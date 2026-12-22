@@ -3329,7 +3329,7 @@ func _label_draw_state_local(key: String, rect: Rect2) -> Dictionary:
 	for i in _settlements.size():
 		if String(_pin_name_row(_settlements[i]).get("key", "")) != key:
 			continue
-		if not _show_settlements or _hidden_settlement_kinds.has(_settlements[i]["kind"]):
+		if not _show_settlements or _hidden_settlement_kinds.has(_settlements[i]["kind"]) or _tl_absent(_settlements[i]):
 			return {"drawn": false, "off": true}
 		if _urban_revealed.has(i):
 			return {"drawn": false, "too_close": true}
@@ -3903,8 +3903,8 @@ func set_civ_data(settlements: Array, roads: Array, sea_routes: Array, gw: int, 
 ## draw the same thing.
 ##
 ## Keyed by `tid`, never by array index, so it must NOT be cleared by
-## `set_civ_data()`: the Exist-only filter and every place edit re-push the
-## settlement array, and a tid means the same settlement across all of them.
+## `set_civ_data()`: every place edit re-pushes the settlement array, and a tid
+## means the same settlement across all of them.
 ## The workspace re-pushes on every cursor move and world change, which is what
 ## keeps it from going stale.
 
@@ -3924,6 +3924,12 @@ var _tl_ghost_ways: Array = []
 ## `tid -> true` over `_tl_ghost_ways`: a live way with one of these tids is
 ## drawn once, as its ghost, for the reason `_tl_ghost_tids` gives for pins.
 var _tl_ghost_way_tids: Dictionary = {}
+## *Exist only*: `tid -> true` for every settlement and way in the cursor's year, empty when the filter is off. The
+## rosters stay WHOLE and the absent rows are not drawn (`_tl_absent`), because a row's position in `_settlements` and
+## `_roads` is its id everywhere else: the click, the hover card, the context picks, the town layouts, the bank offsets
+## and the trade load all pass it to the engine. Until 2026-12-22 a shortened roster was pushed instead, so with the
+## filter on a click opened (and Delete would have deleted) another town (Ruling LC item 28).
+var _tl_present: Dictionary = {}
 
 ## Ring gap past the pin for the new-settlement halo, in `sc` units: the
 ## reference's own `sz+3*lsc` (v2.11 line 16267). A capital adds
@@ -3948,8 +3954,18 @@ const TL_GHOST_WAY_DASH := 2.0
 ## means "no halos", `ghosts`/`ghost_ways` empty mean "no ghosts". Never
 ## fetches: this control is handed finished data (see `set_civ_data`'s doc
 ## comment). `ghost_ways` defaults empty so a caller with no way ghosts draws
-## none, rather than keeping an earlier call's.
-func set_timeline_marks(added_tids: PackedInt64Array, ghosts: Array, ghost_ways: Array = []) -> void:
+## none, rather than keeping an earlier call's. `present` is *Exist only*'s set (`_tl_present`); empty means every
+## row is drawn, so the caller must not pass an empty year here to mean "hide everything".
+func set_timeline_marks(added_tids: PackedInt64Array, ghosts: Array, ghost_ways: Array = [],
+		present: PackedInt64Array = PackedInt64Array()) -> void:
+	var was_present := _tl_present
+	_tl_present = {}
+	for t in present:
+		_tl_present[int(t)] = true
+	if _tl_present != was_present:
+		_fan_rev += 1   ## the declutter, tilt and town-claim layouts are built from the drawn settlements
+		if _hover_index >= 0 and _hover_index < _settlements.size() and _tl_absent(_settlements[_hover_index]):
+			_hover_index = -1
 	_tl_added_tids = {}
 	for t in added_tids:
 		if t != 0:   ## `0` is the unassigned-tid sentinel; it names nothing.
@@ -3963,6 +3979,13 @@ func set_timeline_marks(added_tids: PackedInt64Array, ghosts: Array, ghost_ways:
 	for gw: Dictionary in ghost_ways:
 		_tl_ghost_way_tids[int(gw.get("tid", 0))] = true
 	queue_redraw()
+
+
+## True when *Exist only* is on and settlement or way `row` is not in the cursor's year: it is not drawn, not picked and
+## takes no room. A row with no `tid` (a hand-drawn way, which the timeline never records) is never absent, the
+## reference's own `rt.tid!=null` guard (v2.11 line 15982). Not for a ghost row, whose tid is absent by definition.
+func _tl_absent(row: Dictionary) -> bool:
+	return not _tl_present.is_empty() and row.has("tid") and not _tl_present.has(int(row["tid"]))
 
 
 ## Introspection for probes: how many marks this control currently holds.
@@ -4052,7 +4075,7 @@ func _draw_tl_ghost(g: Dictionary, rect: Rect2, interior: Rect2, sc: float, k: f
 	var kind: String = String(g.get("kind", "town"))
 	## The same visibility gates a live pin of this kind passes, so a ghost
 	## never shows where its living counterpart would not.
-	if _hidden_settlement_kinds.has(kind) or _settlement_hidden(g):
+	if _hidden_settlement_kinds.has(kind) or _addon_hidden(g):
 		return
 	var pos := _cell_to_screen(Vector2(float(g.get("x", 0)), float(g.get("y", 0))), rect)
 	if not interior.has_point(pos):
@@ -4089,10 +4112,9 @@ func _draw_tl_ghost(g: Dictionary, rect: Rect2, interior: Rect2, sc: float, k: f
 ## hold a bridge handle hands these over with the rest.
 var _faction_colors: Array[Color] = []
 
-## Deliberately NOT cleared by `set_civ_data()`. A filtered settlement list
-## (the Timeline's "Exist only" box) is pushed through that call several
-## times a session with no faction change behind it, and wiping the swatches
-## there would drop every pin back to the fallback palette until the next
+## Deliberately NOT cleared by `set_civ_data()`. The settlement list is
+## pushed through that call several times a session with no faction change
+## behind it, and wiping the swatches there would drop every pin back to the fallback palette until the next
 ## full refresh -- a flicker with no cause the user could see.
 func set_faction_colors(colors: Array) -> void:
 	var out: Array[Color] = []
@@ -4174,11 +4196,9 @@ func set_faction_religions(keys: PackedStringArray) -> void:
 ## A settlement's trait keys, keyed by `tid` -- **not** by index into
 ## `_settlements`.
 ##
-## `tid` because the roster this control is handed is sometimes a filtered one
-## (`civilization_workspace.gd` pushes `_tl_apply_filters(bridge.settlements())`
-## through `set_civ_data` whenever the Timeline's "Exist only" box is on), and
-## a parallel array indexed alongside a filtered roster puts one settlement's
-## badges under another settlement's pin. Every dictionary `get_settlements()`
+## `tid` because this table is pushed on its own, not with the roster: a place
+## dropped or deleted in between would put one settlement's badges under
+## another settlement's pin in a parallel array. Every dictionary `get_settlements()`
 ## emits carries `tid`, and `civ_settlement_details()` returns the same `tid`
 ## beside the traits, so the join is total.
 ##
@@ -4206,7 +4226,7 @@ var _trait_glyphs: Dictionary = {}
 ## trait keys; `glyphs` maps a trait key -> its glyph.
 ##
 ## Deliberately **not** cleared by `set_civ_data()`, for the reason
-## `_faction_colors` is not: a filtered roster is pushed through that call
+## `_faction_colors` is not: the roster is pushed through that call
 ## several times a session with no trait edit behind it, and wiping the map
 ## there would drop every badge until the next full refresh.
 ##
@@ -5971,7 +5991,14 @@ func _settlement_below_lod(kind: String) -> bool:
 ## In an export copy the export's tier decides instead of the zoom: addon
 ## villages draw only at tier `"all"` (`export_options.rs`'s
 ## `SettlementTier::includes("village_addon")`), never at `"hamlet"`.
+##
+## Also true for a settlement *Exist only* leaves out (`_tl_absent`): every draw, pick and layout walk already asks here,
+## so the filter reaches all of them. `_addon_hidden` is the village half alone, for a timeline ghost.
 func _settlement_hidden(s: Dictionary) -> bool:
+	return _tl_absent(s) or _addon_hidden(s)
+
+## The addon-village half of `_settlement_hidden` (see there).
+func _addon_hidden(s: Dictionary) -> bool:
 	if s["kind"] != "hamlet" or int(s.get("population", 1)) != VILLAGE_ADDON_POP:
 		return false
 	if _export_mode:
@@ -7178,6 +7205,8 @@ func _draw_roads_chunk(rect: Rect2, idx: int, count: int) -> void:
 		## once, as its ghost below -- the pins' rule (`_tl_ghost_tids`).
 		## `has()` first: hand-drawn ways carry no `tid` (see `get_roads`).
 		if way.has("tid") and _tl_ghost_way_tids.has(int(way["tid"])):
+			continue
+		if _tl_absent(way):   ## *Exist only*; a `continue`, so `wi` still names the way in the trade load
 			continue
 		var style: Dictionary = way_style_for(String(way["way_type"]))
 		var load_k := _trade_width_k(wi)
@@ -8672,6 +8701,8 @@ func _town_pin_membership() -> Dictionary:
 	var bsz := 1.0
 	var towns: Array = []   ## [centre in cells, reach in cells]
 	for s in _settlements:
+		if _tl_absent(s):
+			continue   ## a town *Exist only* leaves out never comes into view, so it must not hold pins back
 		var rad := _town_half_km(s) / cell_km
 		bsz = maxf(bsz, rad)
 		towns.append([Vector2(float(s["x"]) + 0.5, float(s["y"]) + 0.5), rad])
@@ -12011,7 +12042,7 @@ func _urban_plan_update(rect: Rect2, interior: Rect2) -> void:
 	var need := PackedInt32Array()
 	for i in _settlements.size():
 		var s: Dictionary = _settlements[i]
-		if _hidden_settlement_kinds.has(s["kind"]):
+		if _hidden_settlement_kinds.has(s["kind"]) or _tl_absent(s):
 			continue
 		var pos := _cell_to_screen(Vector2(s["x"], s["y"]), rect)
 		var lay = _urban_layouts.get(i)
