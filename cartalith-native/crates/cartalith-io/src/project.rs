@@ -2397,6 +2397,22 @@ mod tests {
         (params, fields)
     }
 
+    /// Edits the member `name`'s two headers in place: `edit(record, crc_at, name_at)` sees each one from its signature on,
+    /// with the offsets of its CRC-32 and of its name (APPNOTE 4.3.7 and 4.3.12). Panics unless exactly one of each is found, so a test cannot pass on an unedited file.
+    fn edit_headers(zip: &mut [u8], name: &str, edit: impl Fn(&mut [u8], usize, usize)) {
+        for (signature, crc_at, name_len_at, name_at) in [(b"PK\x03\x04", 14, 26, 30), (b"PK\x01\x02", 16, 28, 46)] {
+            let hits: Vec<usize> = (0..zip.len().saturating_sub(name_at + name.len()))
+                .filter(|&i| {
+                    zip[i..].starts_with(signature)
+                        && usize::from(u16::from_le_bytes([zip[i + name_len_at], zip[i + name_len_at + 1]])) == name.len()
+                        && zip[i + name_at..].starts_with(name.as_bytes())
+                })
+                .collect();
+            assert_eq!(hits.len(), 1, "{name}");
+            edit(&mut zip[hits[0]..], crc_at, name_at);
+        }
+    }
+
     /// Writes `project` to an in-memory buffer, panicking on failure -- the
     /// common case every round-trip test starts from.
     fn write_to_vec(project: &ProjectWrite<'_>) -> Vec<u8> {
@@ -2857,6 +2873,54 @@ mod tests {
             "an entry this build cannot read must survive being re-saved by it"
         );
         assert_eq!(back.save.fields, fields, "and the world must be unharmed");
+    }
+
+    /// Protects: a member whose bytes do not match its checksum is never handed over as data. Damage to the manifest or the
+    /// heightmap refuses the save, in both layouts and in the thumbnail reader; damage to an optional raster costs that
+    /// raster, with a warning naming it. Without this, a reader told to ignore checksums passed every test (FX-09).
+    #[test]
+    fn a_save_with_a_wrong_checksum_is_refused() {
+        let break_crc = |buf: &[u8], name: &str| {
+            let mut bad = buf.to_vec();
+            edit_headers(&mut bad, name, |record, crc_at, _| record[crc_at] ^= 1);
+            bad
+        };
+        let (params, fields) = sample(6, 5);
+        let buf = write_to_vec(&ProjectWrite::new(&params, &fields));
+        assert!(read_project(Cursor::new(&buf)).unwrap().warnings.is_empty(), "control: the undamaged save opens clean");
+        for name in ["project.json", "rasters/heightmap.delta-shuffled.f32"] {
+            let bad = break_crc(&buf, name);
+            assert!(matches!(read_project(Cursor::new(&bad)), Err(LoadError::Io(_))), "{name}");
+            assert!(matches!(read_height_samples(Cursor::new(&bad), 2, 2), Err(LoadError::Io(_))), "{name}");
+        }
+        let got = read_project(Cursor::new(break_crc(&buf, "rasters/rainfall.delta-shuffled.f32"))).unwrap();
+        assert!(got.warnings.iter().any(|w| w.contains("rainfall") && w.contains("checksum")), "{:?}", got.warnings);
+        assert_eq!(*got.save.fields.rainfall, vec![0.0; 30], "the unverified values are not used");
+
+        let mut flat = Vec::new();
+        let state = serde_json::json!({});
+        crate::write_save(Cursor::new(&mut flat), &crate::SaveWrite { params: &params, state, fields: &fields }).unwrap();
+        assert!(read_project(Cursor::new(&flat)).is_ok(), "control: the undamaged flat save opens");
+        for name in ["params.json", "heightmap.f32"] {
+            assert!(matches!(read_project(Cursor::new(break_crc(&flat, name))), Err(LoadError::Io(_))), "flat {name}");
+        }
+    }
+
+    /// Protects: a file someone added to a save with a tool that writes names in the DOS code page without the UTF-8 flag
+    /// (Explorer, Windows `tar`) is carried and saved again under its real name. Byte 0x94 is `ö` in code page 437.
+    #[test]
+    fn a_foreign_name_that_is_not_utf8_is_carried_and_saved_again() {
+        let (params, fields) = sample(4, 4);
+        let mut write = ProjectWrite::new(&params, &fields);
+        write.foreign.insert("notes/h_hle.txt".into(), b"cave".to_vec());
+        let mut buf = write_to_vec(&write);
+        edit_headers(&mut buf, "notes/h_hle.txt", |record, _, name_at| record[name_at + "notes/h".len()] = 0x94);
+
+        let opened = read_project(Cursor::new(&buf)).unwrap();
+        let carried = BTreeMap::from([("notes/höhle.txt".to_string(), b"cave".to_vec())]);
+        assert_eq!(opened.foreign, carried);
+        write.foreign = opened.foreign;
+        assert_eq!(read_project(Cursor::new(write_to_vec(&write))).unwrap().foreign, carried, "and again from the re-save");
     }
 
     // -- cartography/tiles/: owner ruling 28's optional stored pyramid ----

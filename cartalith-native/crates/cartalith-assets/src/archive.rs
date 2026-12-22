@@ -411,6 +411,24 @@ mod tests {
         assert!(manifest.warnings.is_empty());
     }
 
+    /// Protects: a pack with one member whose bytes do not match its checksum is refused by both pack readers, stored or
+    /// deflated, rather than handing damaged art on. Without this, a reader told to ignore checksums passed every test (FX-09).
+    #[test]
+    fn a_pack_with_a_wrong_checksum_is_refused() {
+        for method in [CompressionMethod::Stored, CompressionMethod::Deflated] {
+            let mut zip = build(&[("pack.json", MANIFEST, method)], &[]);
+            let limits = crate::ImportLimits::DEFAULT;
+            assert!(read_pack_entries(Cursor::new(&zip)).is_ok(), "control: {method:?}");
+            assert!(crate::read_pack_entries_limited(&zip, &limits).is_ok(), "control: {method:?}");
+            // The CRC-32 is 14 bytes into the local header and 16 into the central record (APPNOTE 4.3.7, 4.3.12).
+            let cd = zip.windows(4).position(|w| w == [0x50, 0x4b, 0x01, 0x02]).unwrap();
+            zip[14] ^= 1;
+            zip[cd + 16] ^= 1;
+            assert!(matches!(read_pack_entries(Cursor::new(&zip)), Err(ArchiveError::Io(_))), "{method:?}");
+            assert!(crate::read_pack_entries_limited(&zip, &limits).is_err(), "{method:?}");
+        }
+    }
+
     /// The reference walks the central directory and keeps whatever it finds,
     /// directory records included. Harmless — no manifest path ends in `/` —
     /// and a pack made by right-click-compress really does carry them.
