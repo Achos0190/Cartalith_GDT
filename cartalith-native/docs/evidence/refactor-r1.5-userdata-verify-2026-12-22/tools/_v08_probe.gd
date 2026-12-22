@@ -1536,3 +1536,40 @@ func stale() -> void:
 		print("  forced lake ", nudge, ": sea cells read as land ", s, " (reopened ", s2, "); map pixels unlike the reopened world's ", d, " of ", a.get_width() * a.get_height())
 		a.save_png(out.path_join("stale_%s_live.png" % nudge))
 		b.save_png(out.path_join("stale_%s_reopened.png" % nudge))
+
+# --- baked tiles and the button
+func baked() -> void:
+	var g := world()
+	g.atlas_set_root(out.path_join("atlas_baked"))
+	g.bake_all(0)
+	var k := String(g.atlas_world_key())
+	print("  baked ", g.atlas_status().get("chunks"))
+	g.center_landmasses()
+	print("  after the button: same key ", String(g.atlas_world_key()) == k, " chunks ", g.atlas_status().get("chunks"))
+
+# --- NQ-5, the user's side: the file on disk, and what each damaged file says
+func damaged() -> void:
+	for n in ["sound", "maps", "no_height", "flow"]:
+		var p := "C:/cw/fx08v/dam/%s.ctl" % n
+		var h0 := FileAccess.get_sha256(p)
+		var m0 := FileAccess.get_modified_time(p)
+		var g := WorldGen.new()
+		var r: Dictionary = g.project_open(p)
+		g.sample_cell(10, 10)
+		var ok := bool(r.get("ok", false))
+		if ok:
+			g.poi_add(10.0, 10.0, "ruin", "x")
+			g.build_debug_texture("fjord")
+			g.recompute_civilisation()
+			regen(g)
+		print("  ", n, ": ok ", ok, " size ", g.get_width(), " error '", r.get("error", ""), "' warnings ", r.get("warnings"), " file untouched ", FileAccess.get_sha256(p) == h0 and FileAccess.get_modified_time(p) == m0, " others beside it ", DirAccess.get_files_at("C:/cw/fx08v/dam").size())
+
+# --- what is being measured or drawn when the button is pressed
+func measuring() -> void:
+	var g := world()
+	g.measure_begin()
+	g.measure_add_point(120.0, 60.0)
+	g.measure_add_point(150.0, 62.0)
+	print("  ", g.measure_result())
+	g.center_landmasses()
+	print("  ", g.measure_result())

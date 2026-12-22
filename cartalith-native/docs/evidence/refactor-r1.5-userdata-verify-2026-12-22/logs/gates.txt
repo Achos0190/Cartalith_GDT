@@ -1,0 +1,28 @@
+par rc 0
+par_test: OK  passed 7714  failed 0  ignored 249  binaries 88  wall 343s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+switch rc 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+clippy capped rc 0
+world rc 0
+420
+cfc29afb2a500b3360f2786710cf2308ce9acdeeab7e1f6b1af3cb6234d23fc6 *-
+bench rc 0
+      1 DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+coast rc 0
+base 7840 now 7963 added 123 gone 0
+ALLDONE
+old steps done
+func_shape probe: PASS
+267a268,269
+> WorldGen.regenerate_kept	noworld	Array[]
+> WorldGen.regenerate_unfitted	noworld	Array[]
+534a537,538
+> WorldGen.regenerate_kept	world	Array[{count:int,kind:String}]
+> WorldGen.regenerate_unfitted	world	Array[]
+has_func_join: OK (the unmatched set is exactly the expected one)
+resavefix probe: PASS
+regenkeep probe: PASS
+checks 351
+regenkeep cases: PASS
+PROBESDONE
+coast: 30 of 30 tuples equal; damaged saves, debug and release library: PASS
