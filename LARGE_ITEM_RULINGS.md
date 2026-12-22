@@ -3395,6 +3395,11 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     are open again. Fewer crater lakes is accepted as realistic. The starting depth blends from 2 to 4 km instead of
     jumping at 3.2 km. The slider's reach is a quarter to four times.
 
+30. **Towns may move, come or go when they simply follow the changed ground** (owner, 2026-12-22: *"If it simply follows
+    the terrain and changes that lead to the placement it's alright"*). For every world-mover: a change in settlements is
+    accepted once its cause is traced to the terrain and what placement reads from it; a change without such a cause is a
+    fault. It is still reported.
+
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
 The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
