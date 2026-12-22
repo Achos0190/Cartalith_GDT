@@ -1082,9 +1082,11 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("regen_bridge.rs", 185),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): what a same-seed regenerate keeps. Here because its rules read `CivData`, `PlaceExtras`,
     // `FactionRoster` and `SculptEditor`, which are still this crate's; it moves with them (T2-d).
-    ("regen_keep.rs", 1462),
+    // 1462 + 2: R1.5 FX-08c (Ruling LC item 40): `Flag::at`, where a waiting settlement stood, so that the list beside the map can show it.
+    ("regen_keep.rs", 1464),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): its unit tests.
-    ("regen_keep_tests.rs", 758),
+    // 758 + 1: R1.5 FX-08c: its check.
+    ("regen_keep_tests.rs", 759),
     // 0 + 329: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
     ("regen_turn.rs", 329),
     ("region_edit_bridge.rs", 39),

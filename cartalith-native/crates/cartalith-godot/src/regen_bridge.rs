@@ -824,7 +824,7 @@ fn event_row(e: &cartalith_vault::timelines::ImportedEvent) -> Flag {
     Flag::stored("event", e.id, &e.title, format!("the imported event is kept, but {}", not_there(&e.entity_kind)))
 }
 
-/// `Flag` rows as the dictionaries the shell reads. `id` and `name` are left out when there is none.
+/// `Flag` rows as the dictionaries the shell reads. `id`, `name` and `x`, `y` (a cell) are left out when there is none.
 pub(crate) fn flag_rows(flags: &[Flag]) -> Array<VarDictionary> {
     flags
         .iter()
@@ -838,6 +838,10 @@ pub(crate) fn flag_rows(flags: &[Flag]) -> Array<VarDictionary> {
             }
             if f.count > 0 {
                 d.set("count", f.count as i64);
+            }
+            if let Some((x, y)) = f.at {
+                d.set("x", x as i64);
+                d.set("y", y as i64);
             }
             d
         })
@@ -956,8 +960,9 @@ impl WorldGen {
     }
 
     /// What the last [`Self::regenerate_sized`] kept without being able to attach it, and what it could not carry:
-    /// `[{kind, id, name, reason, stored}]`, `id` and `name` left out when there is none. `stored` true is an item that
-    /// is still saved with the project; false is an edit of the ground that is gone. Empty when everything fitted. For a
+    /// `[{kind, id, name, reason, stored, x, y}]`, `id` and `name` left out when there is none; `x`, `y`, the
+    /// cell where it stood, only on a `place`. `stored` true is an item that is still saved with the project; false is an
+    /// edit of the ground that is gone. Empty when everything fitted. For a
     /// project just opened it holds the settlement edits that wait in the file; nothing for any other world.
     ///
     /// Edits of generated labels, landmark names and notes on landmarks join the list only after the next labelling run
