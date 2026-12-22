@@ -416,6 +416,8 @@ var _paint_brush := {
 ## GF-8 (`GEOLOGY_FIRST_SCOPE.md` §4.13): the Rock target's shared vocabulary
 ## (`rock_paint_ui.gd`), preloaded rather than a `class_name` (see its header).
 const RockPaintUI := preload("res://shell/rock_paint_ui.gd")
+## FX-08b: the words and cards around a regenerate.
+const RegenerateCards := preload("res://shell/regenerate_cards.gd")
 ## The Rock layer (`rock_top` / `rock_sub` / `rock_cap`) a Rock selection reopens on,
 ## so leaving Rock for Biome and coming back keeps Surface / Beneath / Cap thickness.
 var _rock_layer_last := RockPaintUI.DEFAULT_LAYER
@@ -984,9 +986,9 @@ func _build_generate_head(parent: Control) -> void:
 	var centre := DccWidgets.action(sec, "Center landmasses", func(): app._center_landmasses())
 	DccWidgets.as_command(centre, "center_landmasses")
 	## Ruling DZ (2026-11-01): the tool-options bar's copy of this button is gone, and it carried
-	## the full disclosure (`DccApp.CENTRE_TOOLTIP`: cannot be undone, drops the civilisation layer,
-	## hand-placed layers do not rotate). This dock button is the pass's only home now, so it says it.
+	## the full disclosure (`DccApp.CENTRE_TOOLTIP`). This dock button is the pass's only home now, so it says it.
 	centre.tooltip_text = DccApp.CENTRE_TOOLTIP
+	RegenerateCards.button(sec, app, bridge)
 
 	_build_import(parent)
 
@@ -2866,18 +2868,9 @@ func _stale_note_text() -> String:
 ## staleness to track -- by the time this returns, the map matches the dials
 ## again, same as it always did in the app being ported.
 ##
-## **Guarded since 2026-09-01, because it is destructive and did not say so.**
-## `WorldGen::absorb` (`lib.rs`) replaces `self.icons`, `self.labels`,
-## `self.paint`, `self.infra`, `self.civ_tools` and `self.sculpt` with fresh,
-## empty editors on every `generate()` -- deliberately, since grid coordinates
-## from a previous generation mean nothing over a new one. That is defensible
-## for File ▸ New world. It was not defensible here: releasing a slider is not
-## an action a person reads as "throw away every icon, label, painted cell,
-## hand-drawn way and route on this map", and nothing asked them first.
-##
-## So the prompt fires only when there is something to lose, which makes it
-## self-limiting: once the user accepts, the layers are gone and the count is
-## zero, so the next twenty slider drags are silent again.
+## **The user's own work is kept** (FX-08b, Ruling LC items 3, 10 and 12): the open world made again goes through
+## `regenerate_sized`. So it asks only when something is lost after all: changes to the ground that cannot be made again,
+## or everything, when the seed, size or type now make it a different world (`RegenerateCards.ask`).
 ##
 ## **Cancel leaves the parameter written and the world not rebuilt**, which
 ## is a state this dock already has a name and a readout for: the value went
@@ -2886,11 +2879,8 @@ func _stale_note_text() -> String:
 ## last Generate" until a Generate actually happens. Reverting the dial on
 ## Cancel would be the surprising behaviour, not this one.
 ##
-## **One Generate button is still outside this guard**, and it is not in this
-## file: `app.gd`'s tool-options row calls its own `_run_pipeline()`, which
-## skips this discard prompt (it does pass the phone memory question, through
-## `NewWorldDialog.generate_checked()`). `_on_generate_pressed()` -- the
-## dock's own copy of that button -- routes through here and does prompt.
+## Every way to regenerate comes through here: the dials, the dock's button, the menu, the assistant and
+## `app.gd::_run_pipeline()`.
 func _regenerate_live() -> void:
 	if app == null or app.new_world_dialog == null or bridge.generating:
 		return
@@ -2901,11 +2891,16 @@ func _regenerate_live() -> void:
 		if is_instance_valid(_gen_lock_note):
 			_gen_lock_note.visible = true
 		return
-	var at_stake := _authored_inventory()
-	if at_stake.is_empty():
-		_regenerate_now()
+	## A finalized world refuses every run, so asking what may be lost would be asking for nothing.
+	var final := bridge.finalize_check("generation")
+	if final != "":
+		app._report_failure(final)
 		return
-	_confirm_discard(at_stake)
+	var plan := bridge.regenerate_plan()
+	if (bridge.has_world or bridge.regenerate_held()) and RegenerateCards.must_ask(plan):
+		_ask_before_regenerate(plan)
+		return
+	_regenerate_now()
 
 ## Through `NewWorldDialog.generate_checked()`, not `bridge.generate()`: on a
 ## phone, a grid above Ruling AH's 2048 x 1311 cells asks about memory first
@@ -2917,57 +2912,7 @@ func _regenerate_now() -> void:
 		return
 	app.new_world_dialog.generate_checked()
 
-## What a regenerate would destroy, as ready-to-print phrases. Empty when the
-## world carries no hand-authored work at all.
-##
-## **Not exhaustive, and the prompt is worded so that it does not have to be.**
-## `paint_painted_counts()` reports the *active* paint layer only
-## (`paint_bridge::PaintEditor::painted_counts` reads `active_layer()`), so
-## committed dabs on a layer the panel is not currently showing are not counted
-## here; `paint_draft_count()` covers all three layers but only their pending
-## halves. Iterating the layers to close that would mean calling
-## `paint_set_layer()` three times as a side effect of a read, and `set_layer`
-## clamps the brush value -- a read that quietly edits the brush is worse than
-## an undercount. The dialog therefore names every category in prose and counts
-## the ones it can count.
-func _authored_inventory() -> PackedStringArray:
-	var out := PackedStringArray()
-	if not bridge.has_world:
-		return out
-	var stamps := bridge.sculpt_stamp_count()
-	if stamps > 0:
-		out.append("%d sculpt stamp%s on the draft" % [stamps, "" if stamps == 1 else "s"])
-	var icons := bridge.icon_list().size()
-	if icons > 0:
-		out.append("%d placed map icon%s" % [icons, "" if icons == 1 else "s"])
-	var labels := bridge.label_list().size()
-	if labels > 0:
-		out.append("%d map label%s" % [labels, "" if labels == 1 else "s"])
-	var painted := int(bridge.paint_painted_counts().get("total", 0)) + bridge.paint_draft_count()
-	if painted > 0:
-		out.append("%d painted cell%s" % [painted, "" if painted == 1 else "s"])
-	## GF-8 (`GEOLOGY_FIRST_SCOPE.md` §4.13 "Regeneration"): a committed Rock paint is
-	## baked into the geology column, which a regenerate replaces, so it is at stake
-	## too. Counted from the column's own painted mask (`painted_cells`, absent when
-	## nobody painted), not from a paint layer: there is no committed Rock layer.
-	var rock_cells := int(bridge.rock_paint_status().get("painted_cells", 0))
-	if rock_cells > 0:
-		out.append("%d cell%s of painted rock (and the erosion it drove)" % [rock_cells, "" if rock_cells == 1 else "s"])
-	var routes := bridge.route_count()
-	if routes > 0:
-		out.append("%d route%s" % [routes, "" if routes == 1 else "s"])
-	var ways := 0
-	for w in bridge.roads():
-		if (w as Dictionary).get("manual", false):
-			ways += 1
-	for w in bridge.sea_routes():
-		if (w as Dictionary).get("manual", false):
-			ways += 1
-	if ways > 0:
-		out.append("%d hand-drawn way%s" % [ways, "" if ways == 1 else "s"])
-	return out
-
-## The discard question while it is up (`_confirm_discard`), else null or freed.
+## The question before a regenerate while it is up (`_ask_before_regenerate`), else null or freed.
 ## **One question at a time.** On the phone (and on the tablet, measured the same
 ## day) `DccWidgets.modal_present()` opens the card (on the phone through
 ## `phone_present()`'s `dlg.popup()`) inside the Generate button's own release, and the button
@@ -2978,49 +2923,19 @@ func _authored_inventory() -> PackedStringArray:
 ## 2026-12-08, `tools/jr_lock_drive.gd` C7 "one press asks the question once").
 ## A second request while the card is up (that, or a real double tap) is dropped.
 var _discard_card: AcceptDialog = null
-## True while `_confirm_discard` is still building and presenting its card: the
+## True while `_ask_before_regenerate` is still building and presenting its card: the
 ## second `pressed` arrives from inside that call, before `_discard_card` is set,
 ## so the card reference alone cannot catch it (measured: the first guard, on the
 ## reference only, still stacked two cards on the phone).
 var _discard_opening := false
 
-## The destructive answer is named after what it does, never "OK" -- the same
-## wording rule `app.gd`'s own `_confirm()` follows, and since 2026-12-08 that
-## helper draws it: a `DccWidgets.modal_card` (destructive variant) with Cancel
-## and "Regenerate and discard".
-##
-## **Why the card and not the stock `ConfirmationDialog` this used to build**
-## (`OUTSTANDING_WORK.md`, "Found by the Ruling JR probe", 2026-12-08): on a
-## phone (393 x 852) the stock dialog drew an empty title bar, its prose ran
-## off the right edge and neither button was on screen
-## (`tools/jr_lock_drive.gd`'s `phone_04_discard_question.png`). Ruling JR's
-## unlock makes this question reachable there. The card wraps its prose, is
-## sized by `DccWidgets.modal_present()`'s phone path and floors its buttons at
-## `DccTheme.PHONE_TAP_MIN`; it is also the form the New-world route's own
-## discard question already uses (`app.gd::confirm_unsaved_world`), so the two
-## questions on the generate path now look alike on every form.
-##
-## Must never: regenerate on Cancel, Esc or the card's close box (only the
-## destructive button calls `_regenerate_now`), or name the answer "OK", or stack
-## a second card over one already up (see `_discard_card`).
-func _confirm_discard(at_stake: PackedStringArray) -> void:
+## Asks before a regenerate that loses something (`RegenerateCards.ask` has the words); one question at a time (see
+## `_discard_card`). Must never regenerate on Cancel, Esc or the close box: only the answer named after it does.
+func _ask_before_regenerate(plan: Dictionary) -> void:
 	if _discard_opening or (is_instance_valid(_discard_card) and _discard_card.visible and not _discard_card.is_queued_for_deletion()):
 		return
 	_discard_opening = true
-	## GF-8: "save first" keeps painted rock only on an engine that saves the geology
-	## column (`saved`, GF-8's save slice). On an older binary the advice says so
-	## whenever painted rock is at stake (the engine's own `save_note`, not a second
-	## wording); on this one the plain advice is true and needs no rider.
-	var st := bridge.rock_paint_status()
-	var rock_note := ("\n" + String(st.get("save_note", EngineBridge.ROCK_PAINT_SAVE_NOTE_FALLBACK))) if int(st.get("painted_cells", 0)) > 0 and not bool(st.get("saved", false)) else ""
-	_discard_card = app._confirm("Regenerate this world?",
-		"Generating rebuilds the world from stage 01 and starts every "
-		+ "hand-authored layer over it empty again: sculpt drafts, painted cells, painted "
-		+ "rock, map icons and labels, hand-drawn ways and routes. None of it is recoverable -- "
-		+ "there is no undo across a generate.\n\nOn this world right now:\n  • "
-		+ "\n  • ".join(at_stake),
-		"Regenerate and discard", _regenerate_now,
-		"Save the project first if you want to keep it." + rock_note)
+	_discard_card = RegenerateCards.ask(app, plan, _regenerate_now)
 	_discard_opening = false
 
 ## Clears per-stage timing and the log, then repaints -- for the start of a
@@ -3189,7 +3104,7 @@ func _build_generate_lock(sec: Control, gen: Button) -> void:
 	gen.draw.connect(_refit_generate_lock_icon)
 	_gen_lock_cb = CheckBox.new()
 	_gen_lock_cb.name = "GenerateUnlock"
-	_gen_lock_cb.text = "I understand generating discards my sculpting"
+	_gen_lock_cb.text = "I understand my sculpting is lost"
 	_gen_lock_cb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_gen_lock_cb.focus_mode = Control.FOCUS_NONE
 	## The dock's own toggle size (`DccWidgets.toggle`): prose on the tablet, the small size elsewhere.

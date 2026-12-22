@@ -624,6 +624,12 @@ static var _measure_points: PackedVector2Array = PackedVector2Array()
 static func measure_points() -> PackedVector2Array:
 	return _measure_points
 
+## FX-08b: the chain after "Center landmasses" (`DccApp._on_world_turned`); the engine has turned its own.
+static func turn_measure(app, turn: Callable) -> void:
+	_measure_points = turn.call(_measure_points)
+	if app.armed_tool == "measure":
+		_push(app)
+
 ## Puts a saved measurement back on the map: its mode, and the points it was
 ## taken from, through the same two entry points a live click uses
 ## (`measure_begin` / `measure_add_point`) rather than assigning the array and

@@ -4917,7 +4917,7 @@ static func reparent_over(win: Window, home: Node) -> void:
 ## six reaches the phone at all**: `faction_roster_window.gd::_confirm_remove`,
 ## `place_editor_window.gd::confirm_delete`, `right_dock.gd::_confirm_revert`,
 ## `civilization_workspace.gd::_confirm_destructive` and `::_tl_show_confirm`,
-## `world_workspace.gd::_confirm_discard` (the last moved to `app.gd::_confirm`'s
+## `world_workspace.gd::_ask_before_regenerate` (the last moved to `app.gd::_confirm`'s
 ## `modal_card()` on 2026-12-08, the form the New-world route's own discard
 ## question already used, after the phone drew it with no buttons on screen).
 ##

@@ -385,12 +385,8 @@ func _ready() -> void:
 	_check(redone == after, "redo reapplies the field AND the column byte for byte")
 	st = bridge.rock_paint_status()
 	_check(int(st.get("painted_cells", 0)) > 0, "after redo the column marks %d cells painted" % int(st.get("painted_cells", 0)))
-	var inv: PackedStringArray = ws._authored_inventory()
-	var inv_rock := false
-	for s2 in inv:
-		if "painted rock" in String(s2):
-			inv_rock = true
-	_check(inv_rock, "the regenerate prompt's inventory lists the painted rock: %s" % [inv])
+	var lost: Array = bridge.regenerate_plan().get("lost", [])
+	_check(lost.any(func(r): return "rock" in String(r["name"]).to_lower()), "the question before a regenerate names the painted rock: %s" % [lost])
 	await _shot("B_after_redo")
 
 	# ---------------- Leg C: save, reopen, the painted rock is still there ----------------

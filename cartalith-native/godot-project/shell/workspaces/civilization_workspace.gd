@@ -3,6 +3,7 @@ class_name CivilizationWorkspace
 
 ## The one route name (Ruling FO item 2): "Route N" from 1, a typed name wins.
 const RouteName := preload("res://shell/route_name.gd")
+const RegenerateCards := preload("res://shell/regenerate_cards.gd")  ## FX-08b: the waiting list's button.
 
 ## CIVIL domain (§3): settlements, population, economy, politics, culture,
 ## and (§4.5.3) the Settlement and Territory tools.
@@ -2591,9 +2592,7 @@ func _analyse_influence() -> void:
 			"No territory to analyse. Either this world has no capitals to project "
 			+ "territory from, or it was opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24): "
 			+ "the analysis needs the terrain behind the borders, which such a save does "
-			+ "not carry even though it keeps its borders and settlements. Regenerate to use it -- "
-			+ "but regenerating replaces that world's imported settlements, labels and icons with a "
-			+ "new world's; nothing carries them across.")
+			+ "not carry even though it keeps its borders and settlements. " + EngineBridge.REGENERATE_KEEPS_NOTE)
 		## `civ_territory_influence` returns `{}` whenever `sample_refs()` is None,
 		## i.e. on a `WorldSource::Loaded` world. Since Ruling AR (2026-09-24) a
 		## project saved with its substrate reopens complete and answers here;
@@ -2734,6 +2733,8 @@ func _build_recompute(parent: Control) -> void:
 		+ "still. Measured in a release build: about 1.0 s at 512², 1.6 s at 1024² and 4.2 s at "
 		+ "2048², roughly half the cost of a full Generate of the same world. That is why it is "
 		+ "a button and not an automatic cascade after every brush stroke.")
+	## Where a user looks for a settlement that is no longer on the map.
+	RegenerateCards.button(sec, app, bridge)
 	_recompute_note = DccWidgets.note(sec,
 		"A terrain or place edit leaves the civ layer stale on purpose -- press this when you "
 		+ "want roads, territory, provinces and economy to catch up with it.")

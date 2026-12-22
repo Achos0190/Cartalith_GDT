@@ -498,7 +498,12 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 	## archive's text. The clear below handles it, and
 	## `restore_journeys_document()`'s own identity guard means a later stray
 	## call with those same bytes cannot undo it.
-	bridge.generation_finished.connect(func(ok: bool): if ok: clear_journeys())
+	##   FX-08b: a run that keeps the user's work keeps the journeys in the engine, some laid again: read from there.
+	bridge.generation_finished.connect(func(ok: bool):
+		if ok:
+			clear_journeys()
+			if bridge.last_run_kept:
+				_restore_from_engine())
 	## F6: the backdrop texture is re-fetched only after one of these says it may have changed
 	## (`_refresh_route_map_layer_texture`), not on every compute.
 	bridge.generation_finished.connect(func(_ok: bool): _layer_tex_fresh = false)

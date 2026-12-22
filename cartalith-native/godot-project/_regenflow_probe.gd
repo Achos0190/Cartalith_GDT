@@ -1,0 +1,557 @@
+extends Node
+
+## **FX-08b: "a regenerate keeps the user's data", walked in the real shell** with real input, on desktop, tablet and phone
+## (`docs/evidence/refactor-r1.5-fx08b-2026-12-22/README.md`). The engine side has its own gates (`_regenkeep_probe.gd`,
+## `_regenkeep_cases_probe.gd`); this one holds what the user reads and presses, and what the shell itself keeps.
+##
+##   same      one of everything, Generate pressed: nothing is asked, and the saved project is the one before it
+##   ask       an erosion pass: the question names it with its count; Cancel runs nothing; the answer runs it
+##   waiting   a dial moved: the waiting list opens by itself, "Put it on the map" puts one back, a drowned one says why;
+##             the dock's button opens it again, also after a save and an open
+##   fail      a run that fails: the card, the empty map, the question before opening and before closing, and generating
+##             again brings the project back
+##   center    "Center landmasses" twice: the question, the offer to regenerate, the shell's own points turned
+##   other     another seed on a sculpted world: the lock, then the question with what would be lost
+##   old       an older project says what it cannot know; a save without a usable height shows the engine's reason
+##
+##   Godot --path <project copy> _regenflow_probe.tscn -- --vp 1600x900 --out <dir> --fixtures <crates dir> [--legs a,b]
+##         [--damaged <file>] [--force-touch] [--density D] [--shots-only]
+## Windowed (it takes frames). Forms: 1600x900; 1280x800 --force-touch; 393x852 --force-touch. `--shots-only` presses through
+## `pressed` instead of the pointer, for frames of a phone at its own density, where a pushed tap cannot reach an embedded
+## window (`MISTAKES.md`). Needs a DEBUG library (`fail`). Must never write outside `--out`; run it under a scratch APPDATA.
+## Prints `FLOW ok|FAIL`; exit 0, 1 on a failure, 2 when it could not run, 3 on the watchdog.
+
+const Finger := preload("res://_finger_helper.gd")
+const Cards := preload("res://shell/regenerate_cards.gd")
+const SEED := 24601
+const KM := 800.0
+const LEGS := ["same", "ask", "waiting", "fail", "center", "other", "old"]
+
+var app: Node
+var bridge: EngineBridge
+var ww: Node
+var _vp: SubViewport
+var _fails := 0
+var _checks := 0
+var _out := ""
+var _form := "desktop"
+var _touch := false
+var _emit := false
+## The frames taken so far, with the texts of their card.
+var _shots := {}
+
+func _arg(n: String, dflt := "") -> String:
+	var a := OS.get_cmdline_user_args()
+	var i := a.find(n)
+	if i >= 0 and i + 1 < a.size():
+		return a[i + 1]
+	# `run_probe.py` has no way to pass more, so REGENFLOW_LEGS and REGENFLOW_DAMAGED do.
+	var e := OS.get_environment("REGENFLOW_" + n.trim_prefix("--").to_upper())
+	return e if e != "" else dflt
+
+func _check(what: String, ok: bool, got: Variant = "") -> bool:
+	_checks += 1
+	_fails += 0 if ok else 1
+	print("FLOW %s %s%s" % ["ok  " if ok else "FAIL", what, "" if ok else "  -- " + str(got).left(500)])
+	return ok
+
+func _frames(n := 6) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+func _shot(n: String) -> void:
+	if DisplayServer.get_name() == "headless":   ## while writing the probe only: nothing is drawn there
+		return
+	await _frames(3)
+	await RenderingServer.frame_post_draw
+	_vp.get_texture().get_image().save_png(_out.path_join("%s_%s.png" % [_form, n]))
+	# Where each text of the open card lies, for `judge.py`.
+	var labels := []
+	for d in _vp.find_children("*", "AcceptDialog", true, false):
+		if d.visible and d.has_meta(DccWidgets.TRANSIENT_CARD_META):
+			for l in d.find_children("*", "Label", true, false):
+				var r := _rect(l)
+				if l.is_visible_in_tree() and l.text != "" and Rect2(d.position, d.size).encloses(r):
+					labels.append([l.text, r.position.x, r.position.y, r.size.x, r.size.y])
+	_shots["%s_%s" % [_form, n]] = labels
+	var f := FileAccess.open(_out.path_join("cards.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(_shots))
+	f.close()
+
+## Where a control lies in the shell's viewport: its own window's place and scale included.
+func _rect(c: Control) -> Rect2:
+	return c.get_screen_transform() * Rect2(Vector2.ZERO, c.size)
+
+## Presses `b` near its corner, as a finger or a mouse does. A button off the screen or covered does not get it, and fails.
+func _press(b: Button, what: String) -> bool:
+	if not _check("there is a button: " + what, b != null and b.is_visible_in_tree() and not b.disabled, b):
+		return false
+	var up := b.get_parent()
+	while up != null and not (up is Window):
+		if up is ScrollContainer:
+			(up as ScrollContainer).ensure_control_visible(b)
+		up = up.get_parent()
+	# Until it lies still: the phone's sheet glides to where it was scrolled.
+	var was := Rect2()
+	for i in 60:
+		await _frames(3)
+		if _rect(b) == was:
+			break
+		was = _rect(b)
+	if _emit:
+		b.pressed.emit()
+		await _frames()
+		return true
+	var hit := [0]
+	var count := func(): hit[0] += 1
+	b.pressed.connect(count)
+	var r := _rect(b)
+	_check("it is on the screen: " + what, Rect2(Vector2.ZERO, _vp.size).encloses(r.grow(-1.0)), r)
+	if _touch:
+		_check("a finger can hit it: " + what, r.size.y >= 43.5, r)
+	var at := r.position + r.size * Vector2(0.12, 0.2)
+	var move := InputEventMouseMotion.new()
+	move.position = at
+	move.global_position = at
+	_vp.push_input(move)
+	await _frames(2)
+	var over := _vp.gui_get_hovered_control()
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = at
+		e.global_position = at
+		if _touch:
+			e.device = InputEvent.DEVICE_ID_EMULATION
+		Finger.push_twin(_vp, e)
+		await _frames(2)
+	if is_instance_valid(b) and b.pressed.is_connected(count):
+		b.pressed.disconnect(count)
+	return _check("the press arrives: " + what, hit[0] == 1, [hit[0], at, over.get_path() if is_instance_valid(over) else null])
+
+## The open card called `title`, or null.
+func _card(title: String) -> AcceptDialog:
+	var up := _vp.find_children("*", "AcceptDialog", true, false).filter(func(d): return d.visible and not d.is_queued_for_deletion() and d.title == title)
+	# On a phone one press used to raise two (`world_workspace.gd::_discard_card`): Cancel then closed only the upper.
+	if up.size() > 1:
+		_check("one '%s', not a stack" % title, false, up.size())
+	return up[0] if not up.is_empty() else null
+
+func _button(d: Node, text: String) -> Button:
+	if d != null:
+		for b in d.find_children("*", "Button", true, false):
+			if b.is_visible_in_tree() and b.text == text:
+				return b
+	return null
+
+## Every line a card shows, and whether each lies inside the screen and its own card.
+func _texts(d: AcceptDialog) -> String:
+	var out := PackedStringArray()
+	if d == null:
+		return ""
+	var card := Rect2(d.position, d.size)
+	var outside := PackedStringArray()
+	for l in d.find_children("*", "Label", true, false):
+		if l.is_visible_in_tree() and l.text != "":
+			out.append(l.text)
+			var r := _rect(l)
+			if r.position.x < card.position.x - 0.5 or r.end.x > card.end.x + 0.5:
+				outside.append("%s %s" % [l.text.left(20), r])
+	_check("'%s' fits its card, and the card the screen" % d.title, outside.is_empty() and Rect2(Vector2.ZERO, _vp.size).grow(1).encloses(card), [outside, card])
+	return "\n".join(out)
+
+func _idle() -> void:
+	await _frames()
+	while bridge.generating:
+		await _frames(2)
+	await _frames(20)
+	while app.busy_overlay != null and app.busy_overlay.visible:
+		await _frames(2)
+
+## WORLD ▸ Generate brought up, the way each form shows it; its Generate button.
+func _generate_button() -> Button:
+	app.select_domain_mode("world", "a")
+	await _frames()
+	if DccTheme.is_phone():
+		app.phone_hide_right_sheet()   ## what is selected has a sheet of its own there, over the dock
+		app.set_phone_detent("full")
+		await get_tree().create_timer(0.8).timeout
+	return ww._gen_btn
+
+func _dock_button(n: String) -> Button:
+	await _generate_button()
+	for b in app.find_children(n + "*", "Button", true, false):
+		if b.is_visible_in_tree():
+			return b
+	return null
+
+func _new_world(params := {}, gh := 164, km := KM) -> void:
+	bridge.world_gen.reset_params()
+	bridge.world_gen.set_params({"tect.plates": 9})
+	bridge.world_gen.set_params(params)
+	bridge.generate({"seed": SEED, "width_km": km, "grid_w": 256, "grid_h": gh, "archetype": "", "villages": true, "sea_level": bridge.param_get("sea_level")}, true)
+	await _idle()
+	app.new_world_dialog.adopt_opened_world(SEED, bridge.grid_size(), bridge.last_width_km)
+	_check("a world with settlements", bridge.has_world and bridge.settlements().size() > 5, bridge.settlements().size())
+
+func _save(n: String) -> Dictionary:
+	var p := _out.path_join(n + ".ctl")
+	_check("save " + n, bridge.save_project(p, app._project_documents()), bridge.last_error if "last_error" in bridge else "")
+	var z := ZIPReader.new()
+	z.open(p)
+	var d := {}
+	for f in z.get_files():
+		d[f] = z.read_file(f)
+	z.close()
+	return d
+
+## The members of two saves that differ, but for what a run writes anew (`_regenkeep_probe.gd`'s gate has the reasons).
+func _differ(a: Dictionary, b: Dictionary) -> Array:
+	var out := []
+	for k in a.keys() + b.keys():
+		if a.get(k) != b.get(k) and k not in out and k != "entities/landmarks.json" and k != "manifest.json" and k != "preview.png":
+			out.append(k)
+	return out
+
+# -------------------------------------------------------------------------------------------------- the user's things ---
+
+## One of everything the engine holds, and of what only the shell does: a saved measurement, a bookmark, a drawn line that
+## is not finished.
+func _everything() -> void:
+	var g = bridge.world_gen
+	var t: Array = g.get_settlements()
+	var a := Vector2(float(t[0]["x"]), float(t[0]["y"]))
+	g.label_create(50.5, 40.0, "My label")
+	g.poi_add(51.0, 60.0, "ruin", "My ruin")
+	g.load_asset_pack(_arg("--fixtures").path_join("cartalith-assets/tests/fixtures/reference_pack.zip"))
+	g.icon_arm("feature", 0, 1.0, 0.0, 0.0)
+	g.icon_place(a.x + 4.0, a.y)
+	g.route_begin("land")
+	for i in [0, 2]:
+		g.route_append_stop(float(t[i]["x"]), float(t[i]["y"]))
+	g.route_commit()
+	g.journey_save("My journey", "", g.route_count() - 1, 100)
+	g.way_begin("track")
+	g.way_append_point(a.x, a.y)
+	g.way_append_point(a.x + 9.0, a.y + 2.0)
+	g.way_commit()
+	g.conflict_add({"name": "My war", "kind": "siege", "start_year": 1, "sides": [1, 2], "points": PackedVector2Array([a])})
+	g.region_set(20.0, 20.0, 30.0, 10.0)
+	g.colour_paint_add_mark(JSON.stringify({"shape": {"kind": "line", "points_km": [[100.0, 100.0], [140.0, 140.0]], "radius_km": 6.0}, "rgb": [200, 120, 40], "opacity": 0.8, "hardness": 0.5, "blend": "colour", "land_only": true}))
+	g.paint_set_layer("biome")
+	g.paint_set_brush(3, 3.0, 1.0, 0.0, false, true)
+	g.paint_stroke_at(int(a.x), int(a.y))
+	g.paint_commit()
+	g.sculpt_set_feature("hills")
+	g.sculpt_begin_stroke()
+	g.sculpt_add_point(60.0, 60.0)
+	g.sculpt_end_stroke()
+	g.sculpt_commit("My hill")
+	g.civ_territory_paint_at(a.x, a.y, 2, 4.0, false)
+	g.civ_territory_commit()
+	for i in g.get_settlements().size():
+		g.civ_edit_settlement(i, {"name": "Town %d" % i})
+	# After the renames: roads are called after their towns when they are laid.
+	g.recompute_civilisation()
+	g.town_freeze(0)
+	g.civ_add_year(100)
+	app.toggle_bookmark({"kind": "settlement", "id": 3})
+	GlobalTools.recall_measurement(app, "distance", PackedVector2Array([a, a + Vector2(10, 0)]))
+	app.right_dock_ctrl._measure_mode = "distance"
+	app.right_dock_ctrl._on_measure_save()
+	app.arm_tool("inspect")
+	app.journey_planner_view._restore_from_engine()
+	bridge.world_loaded.emit()
+	await _frames(20)
+	_check("premise: a saved measurement and a bookmark", app.right_dock_ctrl._saved_measurements.size() == 1 and app.context_bookmarks.size() == 1)
+
+func _bookmarked() -> String:
+	return app.right_dock_ctrl.subject_name(app.context_bookmarks[0]) if app.context_bookmarks.size() == 1 else "(none)"
+
+# --------------------------------------------------------------------------------------------------------------- legs ---
+
+func same() -> void:
+	await _new_world()
+	await _everything()
+	var town := _bookmarked()
+	var journeys: int = app.journey_planner_view._journeys.size()
+	var before := _save("same_before")
+	_check("a sculpted world is not locked at its own seed", not bridge.generate_locked())
+	_check("every kind the world holds has words", not "\n".join(Cards.counted(bridge.regenerate_plan()["kept"])).contains("_") and bridge.regenerate_plan()["kept"].all(func(r): return Cards.KINDS.has(r["kind"])), bridge.regenerate_plan())
+	var epoch := bridge.world_epoch
+	await _press(await _generate_button(), "Generate world")
+	_check("nothing is asked, nothing is lost", _card("Regenerate this world?") == null and bridge.last_run_kept)
+	await _idle()
+	_check("the world was made again", bridge.world_epoch == epoch + 1 and bridge.has_world)
+	_check("nothing waits", bridge.regenerate_unfitted().is_empty() and _card("Waiting list") == null, bridge.regenerate_unfitted())
+	var after := _save("same_after")
+	_check("the saved project is the same", _differ(before, after).is_empty() and before.size() > 20, _differ(before, after))
+	_check("the bookmark still names its town", _bookmarked() == town and town != "", [_bookmarked(), town])
+	_check("the planner still lists the journey", app.journey_planner_view._journeys.size() == journeys and journeys > 0, [app.journey_planner_view._journeys.size(), journeys])
+
+func ask() -> void:
+	await _new_world()
+	bridge.world_gen.label_create(50.5, 40.0, "My label")
+	bridge.world_gen.erode_op({"droplets": 200})
+	bridge.world_gen.erode_op({"droplets": 200})
+	bridge.world_gen.carve_fjords()
+	var epoch := bridge.world_epoch
+	await _press(await _generate_button(), "Generate world")
+	var d := _card("Regenerate this world?")
+	var said := _texts(d)
+	_check("the question names each with its count", said.contains("Erode (droplet), 2 times") and said.contains("Carve fjords, once"), said)
+	_check("and says that the rest is kept", said.contains("Your own work is kept"), said)
+	await _shot("1_before_a_regenerate")
+	await _press(_button(d, "Cancel"), "Cancel")
+	await _idle()
+	_check("Cancel runs nothing", bridge.world_epoch == epoch and _card("Regenerate this world?") == null)
+	await _press(await _generate_button(), "Generate world")
+	await _press(_button(_card("Regenerate this world?"), "Regenerate"), "Regenerate")
+	await _idle()
+	_check("the answer runs it, and the label is there", bridge.world_epoch == epoch + 1 and bridge.label_list().size() > 0)
+	_check("nothing is asked twice", _card("Waiting list") == null and bridge.regenerate_plan()["lost"].is_empty())
+
+func waiting() -> void:
+	await _new_world()
+	var g = bridge.world_gen
+	for i in g.get_settlements().size():
+		g.civ_edit_settlement(i, {"name": "Town %d" % i})
+	g.route_begin("land")
+	for i in [0, 2]:
+		g.route_append_stop(float(g.get_settlements()[i]["x"]), float(g.get_settlements()[i]["y"]))
+	g.route_commit()
+	g.journey_save("My journey", "", g.route_count() - 1, 100)
+	var n: int = g.get_settlements().size()
+	bridge.param_set("climate.lat_n", 67.0)
+	await _press(await _generate_button(), "Generate world")
+	await _idle()
+	var d := _card("Waiting list")
+	_check("the list opens by itself", d != null, bridge.regenerate_unfitted())
+	var rows := Cards.shown_rows(bridge.regenerate_unfitted())
+	var places := rows.filter(func(r): return r["kind"] == "place")
+	var said := _texts(d)
+	_check("each settlement with its name and why", places.size() > 1 and places.all(func(r): return said.contains(r["name"]) and said.contains(Cards.sentence(r["reason"]))), [places, said])
+	_check("the status line says it", app._status_text("hint").contains("wait") if app.has_method("_status_text") else true)
+	await _shot("2_waiting_list")
+	if d == null:
+		return
+	var gone := String(places[0]["name"])
+	await _press(_button(d, "Put it on the map"), "Put it on the map")
+	await _frames(10)
+	_check("it is on the map, as edited", bridge.settlements().any(func(s): return s["name"] == gone and int(s["tid"]) == int(places[0]["id"])), gone)
+	_check("and off the list", Cards.shown_rows(bridge.regenerate_unfitted()).filter(func(r): return r["kind"] == "place").size() == places.size() - 1)
+	_check("the map draws it", app.viewport.overlay.settlements.any(func(s): return s["name"] == gone) if "settlements" in app.viewport.overlay else true)
+	await _press(_button(_card("Waiting list"), "Close"), "Close")
+	var b := await _dock_button("WaitingListButton")
+	_check("the dock says how many wait", b != null and b.text.contains(str(rows.size() - 1)), b.text if b != null else "no button")
+	await _press(b, "Waiting list…")
+	_check("the button opens the list", _card("Waiting list") != null)
+	_card("Waiting list").hide()
+	# The sea over what is left: the press is refused, and says why.
+	bridge.param_set("sea_level", 0.6)
+	await _press(await _generate_button(), "Generate world")
+	await _idle()
+	d = _card("Waiting list")
+	var wet := []
+	for r in bridge.regenerate_unfitted():
+		if r["kind"] == "place" and d != null:
+			wet.append(r)
+	_check("premise: something waits under water", not wet.is_empty())
+	var refused := false
+	for i in wet.size():
+		var row := d.find_children("WaitingPlace*", "", true, false)[i] if d != null else null
+		if row == null:
+			break
+		await _press(_button(row, "Put it on the map"), "Put it on the map, %d" % i)
+		await _frames(10)
+		if _texts(d).contains("is water in this world"):
+			refused = true
+			break
+	_check("a drowned place is refused with the reason, and still waits", refused, _texts(d))
+	await _shot("2_waiting_list_refused")
+	if d != null:
+		d.hide()
+	await _frames(10)
+	var left := Cards.shown_rows(bridge.regenerate_unfitted()).filter(func(r): return r["kind"] == "place").size()
+	_save("waiting")
+	_check("open it again", await app.open_project_busy(_out.path_join("waiting.ctl")))
+	await _idle()
+	b = await _dock_button("WaitingListButton")
+	_check("after an open the button is there", b != null and b.text.contains(str(left)), [b.text if b != null else "no button", left])
+	await _press(b, "Waiting list…")
+	_check("and the list", _texts(_card("Waiting list")).contains("Put it on the map") or _button(_card("Waiting list"), "Put it on the map") != null)
+	_card("Waiting list").hide()
+	_check("n settlements kept in all", bridge.settlements().size() + left >= n, [bridge.settlements().size(), left, n])
+
+func fail() -> void:
+	await _new_world()
+	await _everything()
+	var town := _bookmarked()
+	var before := _save("fail_before")
+	app.current_project_path = _out.path_join("fail_before.ctl")
+	OS.set_environment("CARTALITH_FAIL_AT", "replay")
+	await _press(await _generate_button(), "Generate world")
+	await _idle()
+	OS.set_environment("CARTALITH_FAIL_AT", "")
+	var d := _card("The world could not be made")
+	_check("the user is told", _texts(d).contains("Your work is safe, but only while Cartalith stays open"), _texts(d))
+	_check("there is no world on the map, and it cannot be saved", not bridge.has_world and bridge.regenerate_held() and not bridge.save_project(_out.path_join("never.ctl")))
+	await _shot("3_after_a_failed_run")
+	await _press(_button(d, "Not now"), "Not now")
+	var opened := [null]
+	var open := func(): opened[0] = await app.open_project_busy(_out.path_join("same_before.ctl"))
+	open.call()
+	await _frames(20)
+	d = _card("Open project")
+	_check("opening another asks first", _texts(d).contains("It is lost if you go on"), _texts(d))
+	await _shot("3_before_opening_another")
+	await _press(_button(d, "Cancel"), "Cancel")
+	await _idle()
+	_check("Cancel opens nothing and keeps the work", opened[0] == false and bridge.regenerate_held(), opened)
+	app._close_requested()
+	await _frames(10)
+	d = _card("Exit Cartalith")
+	_check("closing the app asks first", _texts(d).contains("It is lost if you go on") and _button(d, "Discard and exit") != null, _texts(d))
+	await _press(_button(d, "Cancel"), "Cancel")
+	app.new_world_dialog._on_create()
+	await _frames(10)
+	d = _card("New world")
+	_check("a new world asks first", _texts(d).contains("It is lost if you go on"), _texts(d))
+	await _press(_button(d, "Generate again"), "Generate again")
+	await _idle()
+	_check("generating again brings the world back", bridge.has_world and not bridge.regenerate_held())
+	var after := _save("fail_after")
+	_check("with everything in it", _differ(before, after).is_empty(), _differ(before, after))
+	_check("the bookmark, the measurement and the file too", _bookmarked() == town and app.right_dock_ctrl._saved_measurements.size() == 1 and app.current_project_path.ends_with("fail_before.ctl"), [_bookmarked(), town])
+
+func center() -> void:
+	await _new_world({"world": true}, 128)
+	await _everything()
+	var town := _bookmarked()
+	var from: PackedVector2Array = app.right_dock_ctrl._saved_measurements[0]["points"].duplicate()
+	var towns := bridge.settlements().map(func(s): return [s["tid"], s["name"], s["x"]])
+	await _press(await _dock_button_text("Center landmasses"), "Center landmasses")
+	var d := _card("Center landmasses")
+	var said := _texts(d)
+	_check("the question says what happens", said.contains("moves with the land") and said.contains("Settlements, roads and borders leave the map") and said.contains("no longer be undone"), said)
+	await _shot("4_center_landmasses")
+	await _press(_button(d, "Cancel"), "Cancel")
+	_check("Cancel turns nothing", bridge.settlements().size() == towns.size())
+	await _press(await _dock_button_text("Center landmasses"), "Center landmasses")
+	var seen := [0]
+	bridge.world_turned.connect(func(o): seen[0] = o, CONNECT_ONE_SHOT)
+	await _press(_button(_card("Center landmasses"), "Center the map"), "Center the map")
+	await _idle()
+	var off: int = seen[0]
+	d = _card("The map is centered")
+	_check("it turned, and the settlements are away", off != 0 and bridge.settlements().is_empty() and _texts(d).contains("come back when you regenerate"), off)
+	await _shot("4_centered")
+	var now: PackedVector2Array = app.right_dock_ctrl._saved_measurements[0]["points"]
+	_check("the saved measurement turned with the land", is_equal_approx(now[0].x, fposmod(from[0].x - off, 256.0)), [now, from, off])
+	await _press(_button(d, "Regenerate now"), "Regenerate now")
+	await _idle()
+	var back := bridge.settlements().map(func(s): return [s["tid"], s["name"], posmod(int(s["x"]) + off, 256)])
+	_check("the settlements are back on their land, as edited", back == towns.map(func(s): return [s[0], s[1], int(s[2])]), [back, towns])
+	_check("the bookmark names its town again", _bookmarked() == town, [_bookmarked(), town])
+	await _press(await _dock_button_text("Center landmasses"), "Center landmasses")
+	await _press(_button(_card("Center landmasses"), "Center the map"), "Center the map")
+	await _idle()
+	_check("a second time there is nothing to turn, and nothing leaves", bridge.settlements().size() == towns.size() and _card("The map is centered") == null, bridge.settlements().size())
+
+func _dock_button_text(t: String) -> Button:
+	await _generate_button()
+	for b in app.find_children("*", "Button", true, false):
+		if b.is_visible_in_tree() and b.text.to_lower() == t.to_lower():
+			return b
+	return null
+
+func other() -> void:
+	await _new_world()
+	await _everything()
+	app.new_world_dialog.seed_input.value = SEED + 1
+	await _frames()
+	var b := await _generate_button()
+	_check("another seed locks a sculpted world", b.disabled and bridge.generate_locked() and ww._gen_lock_cb.visible)
+	_check("the box says what is lost", ww._gen_lock_cb.text == "I understand my sculpting is lost", ww._gen_lock_cb.text)
+	bridge.set_generate_unlocked(true)
+	await _frames()
+	var epoch := bridge.world_epoch
+	await _press(b, "Generate world")
+	var d := _card("Regenerate this world?")
+	var said := _texts(d)
+	_check("it says why, and what is lost", said.contains("The seed is different, so this is another world.") and said.contains("1 label") and said.contains("1 saved journey") and said.contains("settlements you changed"), said)
+	await _shot("5_another_seed")
+	await _press(_button(d, "Cancel"), "Cancel")
+	_check("Cancel keeps the world", bridge.world_epoch == epoch and bridge.label_list().size() > 0)
+	app.new_world_dialog.seed_input.value = SEED
+	await _frames()
+	_check("its own seed again: no lock", not bridge.generate_locked() and not ww._gen_btn.disabled)
+
+func old() -> void:
+	var fx := _arg("--fixtures").path_join("cartalith-godot/tests/fixtures")
+	_check("an older project opens", await app.open_project_busy(fx.path_join("project_pre_substrate_2026-09-24.zip")))
+	await _idle()
+	_check("the plan would keep its work", bool(bridge.regenerate_plan().get("ok", false)), bridge.regenerate_plan())
+	await _press(await _generate_button(), "Generate world")
+	var said := _texts(_card("Regenerate this world?"))
+	_check("the question says what such a project cannot know", said.contains("This project was saved before the app recorded what you remove"), said)
+	await _shot("6_older_project")
+	await _press(_button(_card("Regenerate this world?"), "Regenerate"), "Regenerate")
+	await _idle()
+	_check("it regenerates", bridge.has_world and bridge.last_run_kept, bridge.last_summary)
+	if _card("Waiting list") != null:
+		_card("Waiting list").hide()
+	# A project of another width than the form shows, and not a whole number of kilometres: it is still its own world.
+	await _new_world({}, 164, 612.5)
+	bridge.world_gen.label_create(50.5, 40.0, "My label")
+	_save("odd")
+	await _new_world()
+	_check("a project 612.5 km wide opens", await app.open_project_busy(_out.path_join("odd.ctl")))
+	await _idle()
+	_check("and regenerates as itself", bool(bridge.regenerate_plan().get("ok", false)), bridge.regenerate_plan())
+	var damaged := _arg("--damaged")
+	if damaged != "":
+		_check("a save without a usable height is refused", not await app.open_project_busy(damaged))
+		_check("with the engine's reason", app.last_open_refusal.contains("no cell holds a usable height"), app.last_open_refusal)
+
+# ------------------------------------------------------------------------------------------------------------------ run ---
+
+func _ready() -> void:
+	get_tree().create_timer(900.0).timeout.connect(func():
+		print("FLOW WATCHDOG")
+		get_tree().quit(3))
+	_out = _arg("--out")
+	_emit = OS.get_cmdline_user_args().has("--shots-only")
+	_touch = OS.get_cmdline_user_args().has("--force-touch")
+	if _out == "" or _arg("--fixtures") == "" or not ClassDB.class_exists("WorldGen"):
+		print("FLOW could not run")
+		get_tree().quit(2)
+		return
+	DirAccess.make_dir_recursive_absolute(_out)
+	var size := _arg("--vp", "1600x900").split("x")
+	_vp = SubViewport.new()
+	_vp.size = Vector2i(int(size[0]), int(size[1]))
+	_vp.gui_embed_subwindows = true
+	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_vp)
+	app = load("res://shell/app.tscn").instantiate()
+	_vp.add_child(app)
+	await get_tree().create_timer(2.0).timeout
+	for n in ["open_project_dialog", "phone_project_picker"]:
+		if n in app and app.get(n) != null:
+			app.get(n).hide()
+	bridge = app.bridge
+	ww = app._world_workspace()
+	_form = "phone" if DccTheme.is_phone() else ("tablet" if DccTheme.is_tablet() else "desktop")
+	print("FLOW form ", _form, " ", _vp.size)
+	var legs := _arg("--legs", ",".join(LEGS)).split(",")
+	for l in legs:
+		print("=== ", l)
+		await call(l)
+		for d in _vp.find_children("*", "AcceptDialog", true, false):
+			if d.visible:
+				d.hide()
+		await _frames()
+	print("FLOW RESULT %d checks, %d failed (%s)" % [_checks, _fails, _form])
+	get_tree().quit(1 if _fails > 0 else 0)

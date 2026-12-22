@@ -581,8 +581,9 @@ func _regen_legs() -> void:
 	_ok(_text_of(card["box"]).contains("press Generate to rebuild it") or (card["reason"] as Label).text.contains("press Generate to rebuild it"), "10: the undone card says the world was not rebuilt")
 
 	print("== 10b. hand edits: ask first, Cancel keeps the settings ==")
-	## A hand-drawn route between the two farthest settlements is the cheapest authored work the
-	## discard question counts (`world_workspace.gd::_authored_inventory`).
+	## Something a regenerate cannot make again is what it asks about since FX-08b: an erosion pass. The hand-drawn route
+	## between the two farthest settlements is kept, so it raises no question.
+	_bridge.world_gen.erode_op({"droplets": 50})
 	var towns: Array = _bridge.settlements()
 	var ridx := -1
 	if towns.size() >= 2:
