@@ -4,7 +4,7 @@
 rule and its constants are those of `refactor-r1.5-c6a-2026-12-21/CRATER_CALIBRATION_SHEET.md`. Behind `crater.own_age`, **off in the
 app until the owner has seen the frames** (OG-10).
 
-STATUS_LINE
+Not merged and not switched on. Runs that had not finished are named in section 6.
 
 ## 1. What was built
 
@@ -30,4 +30,107 @@ mountainside a 200 m deep bowl became a hill about 1 800 m high (`a_protection_w
 escapes that only because Ruling II already keeps basins. So the craters are lifted off, the ground levelled, and each crater put back at
 its own depth: 200 m stays 200 m, on flat ground and on a slope. Without either, the bowl on the slope kept 49 m of its 200.
 
-RESULTS
+## 2. The sheet's nine bars
+
+Six worlds are the sheet's own (its section 6); "all" adds 14 more (`data/census_tables.txt`, every crater in `data/census.tsv`).
+
+| # | Bar | Result | |
+|---|---|---|---|
+| 1 | The sheet's 16 rows within 0.01, miss at most 0.21 | all 16 equal the sheet's two-decimal column; miss under 0.21 (today 0.47) | HIT |
+| 2 | Belt: at most 10 % keep over a quarter. Quiet: 45 to 70 % | belt 2 of 48 (4 %), quiet 70 of 118 (59 %); all worlds 3 % and 58 % | HIT |
+| 3 | Kept never rises with age or speed, never passes 1, rises with size | all true but one: **across 3.2 km it falls**, because the approved depth law drops from 459 m to 237 m there | **NOT HIT** at that one width |
+| 4 | Surface 10 000 years old: bowl at least 80 %, rim 99 % | 81 % and 99.7 % for a 1.2 km crater | HIT |
+| 5 | Same depth in metres at every grid; never deeper in the finished map than a new one | see below | HIT for the grid; see below |
+| 6 | Count, place and size the same; switch off byte-identical | same craters and the same shock-mark cells in every pair; off-gates in section 5 | HIT |
+| 7 | Crater lakes before and after | reported below | done |
+| 8 | CO-10: crater depth survives the levelling, height curve in its bar | on a levelled world without later stages every crater standing alone keeps its depth within 10 % and 8 m; land height quantiles of the classic worlds move by 0 to 1 m | HIT |
+| 9 | Frames at four zooms: a belt, a quiet lowland, a large old crater, a young surface | `sheets/` | made; the owner judges |
+
+**Bar 3, for the owner.** A 3.1 km crater starts 444 m deep and a 3.3 km one 240 m. The sheet took the two depth laws from different
+sources and they do not meet. I built them as approved. The simplest repair is to let the simple-crater law end where the complex one
+passes it (about 1.1 km), which makes craters of 1.1 to 3.2 km up to half as deep; the other is a smooth join between about 2 and 6 km,
+which has no source. Neither is in this branch.
+
+**Bar 5.** On the sheet's six worlds no crater is deeper than a new one (0 of 607; today 295). On all worlds 8 of 2 144 are (today 803).
+One of the 8 lies inside a 139 km crater. The other seven are 1.5 to 4.8 km wide, on quiet land, and 18 to 230 m too deep. The bar allows
+"where other terrain lowers it"; a river that now runs through the bowl is the likely cause, but **I did not trace it**.
+
+**The 16 dated craters through the engine's own code** (`the_rule_is_the_sheets_on_its_sixteen_craters`): the share kept is the sheet's
+"Proposal" column. The large misses are therefore the same: Pingualuit 0.51 against 0.89, Meteor Crater 0.54 against 0.86, Deep Bay 0.20
+against 0.52 (too worn), Wolfe Creek 0.52 against 0.28 (too fresh).
+
+## 3. What changes
+
+2 144 craters on 20 worlds, 749 on land and 1 395 at sea.
+
+| Land craters | Number | Over a quarter kept | Median depth in the finished map, before -> after | Crater lakes, before -> after |
+|---|---|---|---|---|
+| in a belt (weight 0.5 up) | 163 | 3 % | 146 -> 0 m | 18 -> 0 |
+| between | 44 | 11 % | 192 -> 3 m | 11 -> 1 |
+| quiet (under 0.1) | 542 | 58 % | 186 -> 57 m | 209 -> 62 |
+
+- By age on quiet land, median share kept: under 10 million years 0.48, 10 to 50 0.37, older 0.18.
+- **A sharp young crater is rare**: 5 of 749 land craters are under a million years old, none under 100 000 years. To show one I had to
+  make a surface 2 million years old with the crater count at 2 500 (the slider's normal is 100).
+- By width on land: 294 under 2 km, 112 to 3.2 km, 224 to 20 km, 75 to 60 km, 44 wider.
+- **Lakes.** LAKES. A bowl of a few tens of metres often holds none.
+- **The finished map holds 81 % of the stamped depth** (median; half the craters 59 to 93 %). Carving and ice take the rest. On planets
+  70 %.
+
+**Better.** Craters in mountains vanish instead of standing brand new; depth no longer depends on the grid; no 1 600 m deep pit from a
+13 km crater, no 2 700 m one from a 139 km crater.
+
+**Worse, or a cost.**
+- About two thirds of the crater lakes go, on quiet ground too. Lakes are already short in the app (`POST_REFACTOR_DECISIONS.md` item 1).
+- Craters are harder to see at x1 and x4. Few are sharp.
+- The sea level moves a little on Earth-like worlds, because it is solved on the land with its craters: 0 to 0.0003 height units, at most
+  about 11 m. The coast moves on 0 to 0.2 % of the map's cells (most: seed 4242, 3 437 cells at 800 km and 4 768 at 1 600 km).
+- The step in the depth law at 3.2 km.
+
+**Settlements, time and memory.** CIVTIME
+
+## 4. Frames (`sheets/`, before left, after right, rows x1, x4, x16, x64)
+
+`tools/judge.py` compared every pair (`data/judge.txt`): the change lies inside the crater, 0 to 2.5 % of the pixels round it move at x1 and
+x4, and the detail outside is the same to within about 2 %. More moves round the craters at x16 and x64 where a lake or a river changed.
+**I judged by numbers, not by eye**, as the brief asked.
+
+- `old_*`: an old, wide crater on quiet ground. After: a soft, shallow, rimless bowl. The clearest is `old_4242_earth_planet` (136 km).
+- `belt_*`: a crater in a mountain belt. After: all but gone. The clearest is `belt_246371_earth_800` (12 km).
+- `lowland_*`: a crater in quiet lowland. After: shallower, still there.
+- `young_*`: the youngest land crater of each map, 1 to 12 million years old.
+- `youngsurface_*`: the 2-million-year surface. `youngsurface_young` is 20 000 years old, 1.2 km, with its rim.
+- `region_*`: the whole map. Under 0.3 % of it changes at x1.
+- `slider_*`: the switch on, the slider at its left end, middle and right end.
+
+## 5. Gates with the switch off
+
+GATES
+
+19 mutants, one or more per rule, all killed (`data/mutants.txt`, `tools/mutants.py`). Three survived the first run (the slider's hold on
+rims, each crater's own age, metres per unit); the first two got a test, the third a sharper mutant, since its value lay within 3 % of the
+right one.
+
+## 6. Not run, and open
+
+OPEN
+
+## 7. For the merge
+
+- **C-2** (drivers, tails, stage graph): `lib.rs` `generate_terrain_inner`, the calls of `relief::craters` (two arguments more, returns
+  `crater_relief`) and `relief::remap_land` (one argument more); `CraterParams::own_age` beside C-2's fields. `tests/stage_graph.txt`: two
+  rules added by hand (S6 before S9, S9 before S12), one allowance (`crater_relief <- field`), the generated part to be rewritten with
+  `STAGE_GRAPH_WRITE=1` on the merged tree; `tests/stage_graph.rs` names `stamp_craters_on` in I-7.
+- **C-5** (volcanoes): `cartalith-terrain/src/lib.rs`, only the crater functions touched (`stamp_one_crater`, `stamp_craters`, new
+  `place_craters` and `stamp_craters_on`) and one `pub mod` line; `cartalith-godot/tests/volcano_appearance.rs`, one `mod` line. The frame
+  harness draws without C-5's `with_edifice_frame`, so rebuild it after that merge if its frames are to show the furrows.
+- `relief::ceiling` lost its inline "old top" to `under_old_top`, which S9 shares. Same arithmetic.
+
+**The switch-on commit** waits for `R15_FIXES` from C-2 (D-2 as corrected). It adds together: `crater.own_age` on in `params::defaults`, a
+`PARAMS` row, `NOT_OFFERED`, `EXCLUDED`, `JS_PATHS`, `R15_FIXES`, the roster line in `params_mapping.rs`, the `DECISIONS.md` §7p line, and
+these texts, which become false that day:
+- `GENERATION_PARAMETERS.md`, `crater.age`: "How fast craters wear down. Middle: as measured on Earth. Left: slower (a quarter of the speed),
+  right: faster (four times). Never stops the wear. Each crater's own age and the ground it lies on decide the rest."
+- `param_catalogue.rs`, the help line of `crater.age` ("Raise: older, shallower, infilled craters..."): "Raise: craters wear down faster.
+  Lower: slower; they never stay as new."
+- `DECISIONS.md` §7l-i's amendment ("effective when C-6b lands") becomes effective then, not at this merge.
