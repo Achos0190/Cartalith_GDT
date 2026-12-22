@@ -49,7 +49,7 @@ pub fn js_pow(x: f64, y: f64) -> f64 {
 
 /// FDLIBM `__ieee754_pow`: `log2(x)` in two pieces, times `y`, then `2^` of that.
 /// Not public: it answers 1 where JavaScript answers NaN (see [`js_pow`]).
-#[allow(clippy::excessive_precision, clippy::approx_constant, clippy::eq_op, clippy::many_single_char_names)]
+#[allow(clippy::excessive_precision, clippy::approx_constant, clippy::eq_op, clippy::needless_late_init)]
 fn ieee754_pow(x: f64, y: f64) -> f64 {
     const BP: [f64; 2] = [1.0, 1.5]; // fdlibm e_pow.c
     const DP_H: [f64; 2] = [0.0, 5.84962487220764160156e-01]; // fdlibm e_pow.c 0x3fe2b803_40000000
@@ -474,7 +474,7 @@ fn kernel_tan(mut x: f64, mut y: f64, odd: i32) -> f64 {
 
 /// `Math.log2(x)`: FDLIBM's `log` kernel, scaled by a two-part `1 / ln 2` so that a
 /// power of two gives its exact exponent.
-#[allow(clippy::excessive_precision, clippy::eq_op)]
+#[allow(clippy::excessive_precision, clippy::eq_op, clippy::needless_late_init)]
 pub fn js_log2(mut x: f64) -> f64 {
     const IVLN2HI: f64 = 1.44269504072144627571e+00; // fdlibm e_log2.c 0x3ff71547, 0x65200000
     const IVLN2LO: f64 = 1.67517131648865118353e-10; // fdlibm e_log2.c 0x3de705fc, 0x2eefa200
