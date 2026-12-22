@@ -626,6 +626,7 @@ impl WorldGen {
         let Some(civ) = self.civ.as_ref() else { return out };
         out.extend(rk::waiting_rows(&civ.places));
         out.extend(rk::years_row(civ));
+        out.extend(rk::GivenNames::rows(civ));
         let waiting = |t: u64| civ.places.parked.iter().find(|q| q.tid == t).and_then(|q| q.live.as_ref()).map_or("", |l| &l.name);
         let place = |t: u64| civ.settlements.iter().any(|s| s.tid == t);
         let known = |kind: EntityKind, id: i64| match kind {

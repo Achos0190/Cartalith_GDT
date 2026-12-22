@@ -355,6 +355,12 @@ struct SettlementsDoc {
     /// user removed. Omitted when not recorded.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     network: Option<NetworkDto>,
+    /// FX-08a: the names Rename all gave ([`regen_keep::GivenNames`]): `[seat, name]`, and `[[cells, min x, min y, max x,
+    /// max y], name]`. Omitted when there is none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    named_provinces: Vec<(u64, String)>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    named_landmasses: Vec<([usize; 5], String)>,
     /// FX-08a: `"claims"`, `"places"`: what the user cleared as a whole and nothing made again since.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     cleared: Vec<String>,
@@ -2670,6 +2676,7 @@ fn place_record_from_doc(doc: &SettlementsDoc) -> regen_keep::PlaceRecord {
         road_order: doc.road_order.clone(),
         seat_order: doc.seat_order.clone(),
         network: doc.network.as_ref().map(regen_keep::Network::from),
+        given: regen_keep::GivenNames { provinces: doc.named_provinces.clone(), continents: doc.named_landmasses.clone() },
         claims_cleared: doc.cleared.iter().any(|c| c == CLEARED_CLAIMS),
         places_cleared: doc.cleared.iter().any(|c| c == CLEARED_PLACES),
     }
@@ -3006,6 +3013,7 @@ pub(crate) fn save_and_reopen_for_tests(p: &cartalith_engine::WorldParams, ws: &
 /// (`FactionsDoc::garrison_exposure_scale`'s own doc comment).
 fn civ_documents(civ: &CivData, tools: Option<&crate::civ_tools_bridge::CivTools>, out: &mut BTreeMap<String, String>) {
     let extras = &civ.place_extras.0;
+    let given = regen_keep::GivenNames::in_force(civ);
     let settlements = SettlementsDoc {
         next_id: civ.next_tid,
         name_stream: tools.map(|t| t.name_rng.state()),
@@ -3028,6 +3036,8 @@ fn civ_documents(civ: &CivData, tools: Option<&crate::civ_tools_bridge::CivTools
         road_order: civ.places.road_order.clone(),
         seat_order: civ.places.seat_order.clone(),
         network: civ.places.network.as_ref().map(NetworkDto::from),
+        named_provinces: given.provinces,
+        named_landmasses: given.continents,
         cleared: [(civ.places.claims_cleared, CLEARED_CLAIMS), (civ.places.places_cleared, CLEARED_PLACES)]
             .into_iter()
             .filter(|c| c.0)

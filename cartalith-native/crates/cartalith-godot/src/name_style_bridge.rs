@@ -307,6 +307,8 @@ pub(crate) fn rename_all(
         c.name = new;
         report.continents += 1;
     }
+    let renamed: Vec<i32> = undo.provinces.iter().map(|p| p.0).collect();
+    crate::regen_keep::GivenNames::note(civ, &renamed);
     (report, undo)
 }
 

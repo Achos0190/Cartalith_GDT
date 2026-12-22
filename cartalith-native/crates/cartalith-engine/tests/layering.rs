@@ -1046,8 +1046,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 311 + 2: R1.5 FX-08a (as `regen_keep.rs`).
     ("legacy_import.rs", 313),
     // 8706 + 4: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)] mod world_digest;` and its comment.
-    // 8710 + 85: R1.5 FX-08a (as `regen_keep.rs`).
-    ("lib.rs", 8795),
+    // 8710 + 88: R1.5 FX-08a (as `regen_keep.rs`).
+    ("lib.rs", 8798),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1058,7 +1058,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("lod_tile_bench.rs", 169),
     ("lod_worker.rs", 3813),
     ("measure_bridge.rs", 1185),
-    ("name_style_bridge.rs", 587),
+    // 587 + 2: R1.5 FX-08a (as `regen_keep.rs`).
+    ("name_style_bridge.rs", 589),
     ("ops_bridge.rs", 106),
     ("pack.rs", 1539),
     ("paint_bridge.rs", 2395),
@@ -1071,15 +1072,15 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("print_sheet.rs", 583),
     ("progress_bridge.rs", 8),
     // 9976 + 90: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `save_and_reopen_for_tests` (`ReopenedForTests`).
-    // 10066 + 322: R1.5 FX-08a (as `regen_keep.rs`).
-    ("project_bridge.rs", 10388),
+    // 10066 + 332: R1.5 FX-08a (as `regen_keep.rs`).
+    ("project_bridge.rs", 10398),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     ("regen_bridge.rs", 170),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): what a same-seed regenerate keeps. Here because its rules read `CivData`, `PlaceExtras`,
     // `FactionRoster` and `SculptEditor`, which are still this crate's; it moves with them (T2-d).
-    ("regen_keep.rs", 1206),
+    ("regen_keep.rs", 1278),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): its unit tests.
-    ("regen_keep_tests.rs", 575),
+    ("regen_keep_tests.rs", 615),
     ("region_edit_bridge.rs", 39),
     ("render.rs", 16764),
     ("river_delta.rs", 2101),

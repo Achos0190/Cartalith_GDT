@@ -573,3 +573,43 @@ fn recorded_years_keep_naming_their_towns() {
     assert_eq!(back.ways.iter().map(|w| w.tid).collect::<Vec<_>>(), vec![9, 8]);
     assert!(back.places.parked.is_empty());
 }
+
+/// Protects: a name Rename all gave is kept while its landmass or province is not in the world, reported, and put back
+/// when it is; a name taken back, or whose thing the open world's own recompute took away, is not.
+#[test]
+fn a_given_region_name_waits_for_its_region() {
+    let prov = |id, name: &str, seat| Province { id, faction: 1, name: name.into(), capital_settlement_index: seat };
+    let land = |name: &str, cells| Continent { id: 1, name: name.into(), cells, min_x: 0, min_y: 0, max_x: 9, max_y: 9, cx: 5.0, cy: 5.0, faction: 1 };
+    let world = |name: &str, cells| {
+        let mut c = placed(generated(), 10);
+        (c.province_list, c.continents) = (vec![prov(1, name, 1)], vec![land(name, cells)]);
+        c
+    };
+    let mut c = world("Given", 90);
+    GivenNames::note(&mut c, &[1]);
+    let lands = c.continents.clone();
+    let none = (&BTreeSet::new(), &BTreeSet::new());
+
+    let mut away = world("Made", 80);
+    away.province_list.clear();
+    hold_regions(&OldCiv::from(c), &mut away, none.0, none.1);
+    assert_eq!(away.continents[0].name, "Made");
+    assert_eq!(GivenNames::rows(&away).iter().map(|f| f.kind).collect::<Vec<_>>(), vec!["province", "continent"]);
+    // A recompute of that world leaves what waits alone.
+    let now = away.continents.clone();
+    GivenNames::follow(&mut away, &[], &now);
+    assert_eq!(GivenNames::rows(&away).len(), 2);
+
+    let mut back = world("Made", 90);
+    hold_regions(&OldCiv::from(away), &mut back, none.0, none.1);
+    assert_eq!((back.province_list[0].name.as_str(), back.continents[0].name.as_str()), ("Given", "Given"));
+    assert!(GivenNames::rows(&back).is_empty());
+
+    // The open world's own coast moved.
+    back.continents = vec![land("Other", 91)];
+    GivenNames::follow(&mut back, &[], &lands);
+    assert!(GivenNames::rows(&back).is_empty());
+    // Taken back.
+    back.province_list[0].name = "Made".into();
+    assert_eq!(GivenNames::in_force(&back), GivenNames::default());
+}

@@ -396,11 +396,72 @@ pub(crate) struct PlaceRecord {
     pub seat_order: Vec<u64>,
     /// See [`Network`]. `None` is "not recorded": then a removed road cannot be told from one that never was.
     pub network: Option<Network>,
+    /// See [`GivenNames`].
+    pub given: GivenNames,
     /// The user cleared the claims, and nothing computed them again since.
     pub claims_cleared: bool,
     /// The user cleared every settlement. Whether a regenerate may then make a full set again is an **open owner
     /// question**; today it does, and says so ([`lost_rows`]).
     pub places_cleared: bool,
+}
+
+/// The names Rename all gave to provinces and landmasses, each with what it was given to. A regenerate names both afresh, so
+/// without this a name whose landmass changed its coast was gone without a word.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct GivenNames {
+    /// The seat's id, the name.
+    pub provinces: Vec<(u64, String)>,
+    /// The landmass' shape ([`shape`]), the name.
+    pub continents: Vec<([usize; 5], String)>,
+}
+
+/// What a landmass is known by: its cell count and bounds. One whose coast moved is another one, for lack of a better key.
+fn shape(c: &Continent) -> [usize; 5] {
+    [c.cells, c.min_x, c.min_y, c.max_x, c.max_y]
+}
+
+impl GivenNames {
+    /// Records the names that the provinces `ids` and every landmass of `civ` have now. Must be called right after they
+    /// were given. An earlier name of the same thing is replaced.
+    pub fn note(civ: &mut CivData, ids: &[i32]) {
+        let provinces: Vec<_> = seats(civ).into_iter().filter(|p| ids.contains(&p.id)).map(|p| (p.seat, p.name)).collect();
+        let continents: Vec<_> = civ.continents.iter().map(|c| (shape(c), c.name.clone())).collect();
+        let g = &mut civ.places.given;
+        g.provinces.retain(|o| !provinces.iter().any(|n| n.0 == o.0));
+        g.continents.retain(|o| !continents.iter().any(|n| n.0 == o.0));
+        g.provinces.extend(provinces);
+        g.continents.extend(continents);
+    }
+
+    /// The names still in force in `civ`: one whose province or landmass is there under another name was taken back.
+    /// This is what a save records, so a save and a regenerate say the same.
+    pub fn in_force(civ: &CivData) -> Self {
+        let mut g = civ.places.given.clone();
+        let seats = seats(civ);
+        g.provinces.retain(|(seat, name)| seats.iter().find(|p| p.seat == *seat).is_none_or(|p| p.name == *name));
+        g.continents.retain(|(at, name)| civ.continents.iter().find(|c| shape(c) == *at).is_none_or(|c| c.name == *name));
+        g
+    }
+
+    /// A pass over the open world has built `civ`'s provinces or landmasses again, `seats` and `lands` being those before
+    /// it: a name whose thing it took off the map goes with it, as the pass always did. One that was not on the map
+    /// before either waits for another world and stays. Must not be used by a regenerate, which reports instead.
+    pub fn follow(civ: &mut CivData, was_seats: &[OldProvince], was_lands: &[Continent]) {
+        let (seats, lands): (HashSet<u64>, HashSet<_>) = (seats(civ).iter().map(|p| p.seat).collect(), civ.continents.iter().map(shape).collect());
+        let g = &mut civ.places.given;
+        g.provinces.retain(|(s, _)| seats.contains(s) || !was_seats.iter().any(|p| p.seat == *s));
+        g.continents.retain(|(at, _)| lands.contains(at) || !was_lands.iter().any(|c| shape(c) == *at));
+    }
+
+    /// The report rows of the names whose province or landmass `civ` does not have.
+    pub fn rows(civ: &CivData) -> Vec<Flag> {
+        let seats = seats(civ);
+        let why = |kind: &str| format!("the {kind} you named is not the same in this world; the name is kept for when it is");
+        let g = &civ.places.given;
+        let provinces = g.provinces.iter().filter(|(seat, _)| !seats.iter().any(|p| p.seat == *seat));
+        let continents = g.continents.iter().filter(|(at, _)| !civ.continents.iter().any(|c| shape(c) == *at));
+        provinces.map(|(_, n)| Flag::stored("province", n, n, why("province"))).chain(continents.map(|(_, n)| Flag::stored("continent", n, n, why("landmass")))).collect()
+    }
 }
 
 /// The roads and sea lanes as the app last laid them, beside the live ones the user can delete from. What is in here and
@@ -619,6 +680,8 @@ pub(crate) struct OldCiv {
     pub way_tids: HashMap<WayIdentity, u64>,
     /// What the user removed from that network.
     pub removed: Network,
+    /// The names Rename all gave.
+    pub given: GivenNames,
     /// The faction roster.
     pub roster: FactionRoster,
     /// The custom religions the roster names.
@@ -652,6 +715,7 @@ impl OldCiv {
             next_tid: highest.saturating_add(1),
             way_tids: HashMap::new(),
             removed: Network::default(),
+            given: GivenNames::default(),
             roster: FactionRoster(Vec::new()),
             religions: Default::default(),
             timeline: Vec::new(),
@@ -664,12 +728,12 @@ impl OldCiv {
         }
     }
 
-    /// The settlement ids that this layer itself names: the towns of the recorded years, and the ends of removed roads and
-    /// lanes. As with a note's town (`BoundIds`), such a place must have its id again when it comes back, edited or not: the
+    /// The settlement ids that this layer itself names: the towns of the recorded years, the ends of removed roads and
+    /// lanes, and the seats of provinces with a given name. As with a note's town (`BoundIds`), such a place must have its id again when it comes back, edited or not: the
     /// timeline would otherwise show it as gone and another as new, and a removed road would return with it.
     pub fn held_ids(&self) -> impl Iterator<Item = u64> + '_ {
         let ends = self.removed.gone_roads.iter().chain(&self.removed.gone_lanes).flat_map(|r| [r.0, r.1]);
-        ends.chain(recorded_ids(&self.timeline))
+        ends.chain(recorded_ids(&self.timeline)).chain(self.given.provinces.iter().map(|p| p.0))
     }
 
     /// The same, from a layer that stays in use: Auto-populate still needs it to merge from. Copies the recorded years.
@@ -678,6 +742,7 @@ impl OldCiv {
             way_tids: known_road_ids(c),
             removed: c.places.network.as_ref().map(|n| n.removed(&c.ways, &c.sea_routes)).unwrap_or_default(),
             provinces: seats(c),
+            given: GivenNames::in_force(c),
             settlements: c.settlements.clone(),
             places: c.places.clone(),
             extras: c.place_extras.clone(),
@@ -727,6 +792,7 @@ impl From<CivData> for OldCiv {
             way_tids: known_road_ids(&c),
             removed: c.places.network.as_ref().map(|n| n.removed(&c.ways, &c.sea_routes)).unwrap_or_default(),
             provinces: seats(&c),
+            given: GivenNames::in_force(&c),
             settlements: c.settlements,
             places: c.places,
             extras: c.place_extras,
@@ -1093,15 +1159,20 @@ pub(crate) fn hold_regions(old: &OldCiv, civ: &mut CivData, bound_provinces: &BT
         {
             p.name.clone_from(&o.name);
         }
+        if let Some((_, name)) = seat.and_then(|s| old.given.provinces.iter().find(|g| g.0 == s.tid)) {
+            p.name.clone_from(name);
+        }
         rows.push((p.id, same.map(|o| o.id)));
     }
     renumber_provinces(civ, &hold_ids(&rows, bound_provinces));
-    let shape = |c: &Continent| (c.cells, c.min_x, c.min_y, c.max_x, c.max_y);
     let mut rows = Vec::new();
     for c in &mut civ.continents {
         let same = old.continents.iter().find(|o| shape(o) == shape(c));
         if let Some(o) = same {
             c.name.clone_from(&o.name);
+        }
+        if let Some((_, name)) = old.given.continents.iter().find(|g| g.0 == shape(c)) {
+            c.name.clone_from(name);
         }
         rows.push((c.id, same.map(|o| o.id)));
     }
@@ -1109,6 +1180,7 @@ pub(crate) fn hold_regions(old: &OldCiv, civ: &mut CivData, bound_provinces: &BT
     for c in &mut civ.continents {
         c.id = ids.get(&c.id).copied().unwrap_or(c.id);
     }
+    civ.places.given.clone_from(&old.given);
 }
 
 /// Everything a regenerate of the open world cannot carry: the ground edits of `log`, and, for a civilisation saved

@@ -888,7 +888,8 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             (old, false)
         }
         CivRebuild::Downstream | CivRebuild::Villages => {
-            regen_keep::keep_province_ids(&regen_keep::seats(&old), &mut fresh);
+            let was_seats = regen_keep::seats(&old);
+            regen_keep::keep_province_ids(&was_seats, &mut fresh);
             // Boundary state with no terrain input: moved across rather
             // than rebuilt, which is the whole difference between this and
             // `generate`.
@@ -908,6 +909,7 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             // Laid and computed again, so nothing is removed any more.
             fresh.places.network = Some(regen_keep::Network::of(&fresh.ways, &fresh.sea_routes, &fresh.settlements));
             fresh.places.claims_cleared = false;
+            regen_keep::GivenNames::follow(&mut fresh, &was_seats, &old.continents);
             (fresh, true)
         }
         CivRebuild::Replace => {
@@ -1036,6 +1038,7 @@ fn civ_reprovince(civ: &mut CivData, gw: usize, gh: usize) {
     civ.provinces = provinces;
     civ.province_list = province_list;
     regen_keep::keep_province_ids(&was, civ);
+    regen_keep::GivenNames::follow(civ, &was, &[]);
 }
 
 /// Leaves no cell of the `n` claimed and no province, and records that the user wanted it so (FX-08a).

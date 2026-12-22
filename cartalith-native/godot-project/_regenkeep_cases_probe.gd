@@ -14,7 +14,7 @@ extends SceneTree
 const SEED := 24601
 const KM := 800.0
 ## Every case, in the order they run.
-const CASES := ["die", "centre", "populate", "coincide", "removals", "faction", "cleared", "dangling", "listed", "years", "journey", "flags"]
+const CASES := ["die", "centre", "populate", "coincide", "removals", "faction", "cleared", "dangling", "listed", "years", "journey", "flags", "regions"]
 
 ## Failed checks so far.
 var _fails := 0
@@ -428,9 +428,21 @@ func regions() -> void:
 	_again(g)
 	_step("nothing changed: the same names", g.get_continents().map(func(c): return c["name"]) == given)
 	_step("and nothing to report", _rows(g, "continent").is_empty() and _rows(g, "province").is_empty(), g.regenerate_unfitted())
+	var level = g.get_params()["sea_level"]
 	_again(g, {"sea_level": 0.45})
 	var now: Array = g.get_continents().map(func(c): return c["name"])
 	var lost := given.filter(func(n): return not now.has(n))
 	_step("premise: a coast moved", lost.size() > 0)
 	var told: Array = _rows(g, "continent").values().map(func(r): return r["name"])
 	_step("each given name that is gone is listed", lost.all(func(n): return told.has(n)), [lost, told])
+	var h := _reopen(g, "regions")
+	_again(h, {"sea_level": level})
+	_step("and is back with its landmass, also after a reopen", h.get_continents().map(func(c): return c["name"]) == given, h.get_continents().map(func(c): return c["name"]))
+	_step("with nothing left to report", _rows(h, "continent").is_empty() and _rows(h, "province").is_empty())
+	# A rename taken back is not given any more.
+	g = _world()
+	var made: Array = g.get_continents().map(func(c): return c["name"])
+	g.ns_rename_all("desert", false)
+	g.ns_rename_undo()
+	_again(g)
+	_step("an undone rename is gone", g.get_continents().map(func(c): return c["name"]) == made)
