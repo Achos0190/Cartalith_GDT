@@ -3388,6 +3388,13 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     colours go stale after a colour change or a move into a new faction. **The crash at exit** (0xC0000005 after
     `fgui2_walk`, 2 of 10 on the base) is investigated now.
 
+    **LC-25, continued:** the frame zooms out for the drawn river **only where the river hardly shows**; towns whose river
+    already shows well keep their size.
+29. **Craters, first look at C-6b's frames** (owner, 2026-12-22): **too much is gone, craters should stay more visible.**
+    Softer variants within the sources are shown next to the approved rule before anything is chosen; item 20's constants
+    are open again. Fewer crater lakes is accepted as realistic. The starting depth blends from 2 to 4 km instead of
+    jumping at 3.2 km. The slider's reach is a quarter to four times.
+
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
 The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
