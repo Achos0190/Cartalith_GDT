@@ -1,0 +1,81 @@
+FX12P form tablet=false phone=false touchscreen=true canvas=(1600.0, 900.0)
+FX12P -- e1 at text size 1.00
+FX12P FAIL  e1 the tester fills its window (it draws, and hears a stroke anywhere)  -- (0.0, 0.0) in (560.0, 600.0)
+FX12P ok    e1 the window keeps its size  -- (560, 600)
+FX12P FAIL  e1 the content scrolls  -- no ScrollContainer; Reset at [P: (16.0, 519.0), S: (420.0, 29.0)] in (560, 600)
+FX12P -- e2 at text size 1.00
+FX12P ok    e2 the window keeps its size  -- (980, 660)
+FX12P ok    e2 as opened: the footer is inside the window  -- [P: (12.0, 621.0), S: (968.0, 12.0)] in (980, 660), column (980.0, 636.0) min (767.0, 430.0)
+FX12P ok    e2 as opened: the panes end above the footer
+FX12P info e2 as opened: column needs 767 wide of 980
+FX12P ok    e2 as opened: the wheel reaches the left pane's last line  -- [P: (28.0, 338.0), S: (252.0, 57.0)] in [P: (-4000.0, 99.0), S: (8000.0, 518.0)]
+FX12P ok    e2 as opened: and its first  -- [P: (14.0, 114.0), S: (132.0, 14.0)] in [P: (-4000.0, 99.0), S: (8000.0, 518.0)]
+FX12P ok    e2 as opened: the wheel reaches the right pane's last line  -- [P: (329.0, 574.0), S: (408.0, 27.0)] in [P: (-4000.0, 99.0), S: (8000.0, 518.0)]
+FX12P ok    e2 as opened: and its first  -- [P: (329.0, 115.0), S: (46.0, 14.0)] in [P: (-4000.0, 99.0), S: (8000.0, 518.0)]
+FX12P ok    e2 at its minimum size: the footer is inside the window  -- [P: (12.0, 481.0), S: (755.0, 12.0)] in (760, 520), column (767.0, 496.0) min (767.0, 430.0)
+FX12P ok    e2 at its minimum size: the panes end above the footer
+FX12P info e2 at its minimum size: column needs 767 wide of 760
+FX12P ok    e2 at its minimum size: the wheel reaches the left pane's last line  -- [P: (28.0, 338.0), S: (252.0, 57.0)] in [P: (-4000.0, 99.0), S: (8000.0, 378.0)]
+FX12P ok    e2 at its minimum size: and its first  -- [P: (14.0, 114.0), S: (132.0, 14.0)] in [P: (-4000.0, 99.0), S: (8000.0, 378.0)]
+FX12P ok    e2 at its minimum size: the wheel reaches the right pane's last line  -- [P: (329.0, 434.0), S: (408.0, 27.0)] in [P: (-4000.0, 99.0), S: (8000.0, 378.0)]
+FX12P ok    e2 at its minimum size: and its first  -- [P: (329.0, 115.0), S: (46.0, 14.0)] in [P: (-4000.0, 99.0), S: (8000.0, 378.0)]
+FX12P ok    e2 grown back: the footer is inside the window  -- [P: (12.0, 621.0), S: (968.0, 12.0)] in (980, 660), column (980.0, 636.0) min (767.0, 430.0)
+FX12P ok    e2 grown back: the panes end above the footer
+FX12P info e2 grown back: column needs 767 wide of 980
+FX12P ok    e2 grown back: the wheel reaches the left pane's last line  -- [P: (28.0, 338.0), S: (252.0, 57.0)] in [P: (-4000.0, 99.0), S: (8000.0, 518.0)]
+FX12P ok    e2 grown back: and its first  -- [P: (14.0, 114.0), S: (132.0, 14.0)] in [P: (-4000.0, 99.0), S: (8000.0, 518.0)]
+FX12P ok    e2 grown back: the wheel reaches the right pane's last line  -- [P: (329.0, 574.0), S: (408.0, 27.0)] in [P: (-4000.0, 99.0), S: (8000.0, 518.0)]
+FX12P ok    e2 grown back: and its first  -- [P: (329.0, 115.0), S: (46.0, 14.0)] in [P: (-4000.0, 99.0), S: (8000.0, 518.0)]
+FX12P ok    e2 opened again: the footer is inside the window  -- [P: (12.0, 621.0), S: (968.0, 12.0)] in (980, 660), column (980.0, 636.0) min (767.0, 430.0)
+FX12P ok    e2 opened again: the panes end above the footer
+FX12P info e2 opened again: column needs 767 wide of 980
+FX12P ok    e2 opened again: the wheel reaches the left pane's last line  -- [P: (28.0, 338.0), S: (252.0, 57.0)] in [P: (-4000.0, 99.0), S: (8000.0, 518.0)]
+FX12P ok    e2 opened again: and its first  -- [P: (14.0, 114.0), S: (132.0, 14.0)] in [P: (-4000.0, 99.0), S: (8000.0, 518.0)]
+FX12P ok    e2 opened again: the wheel reaches the right pane's last line  -- [P: (329.0, 574.0), S: (408.0, 27.0)] in [P: (-4000.0, 99.0), S: (8000.0, 518.0)]
+FX12P ok    e2 opened again: and its first  -- [P: (329.0, 115.0), S: (46.0, 14.0)] in [P: (-4000.0, 99.0), S: (8000.0, 518.0)]
+FX12P -- e1 at text size 1.50
+FX12P FAIL  e1 the tester fills its window (it draws, and hears a stroke anywhere)  -- (0.0, 0.0) in (560.0, 600.0)
+FX12P ok    e1 the window keeps its size  -- (560, 600)
+FX12P FAIL  e1 the content scrolls  -- no ScrollContainer; Reset at [P: (16.0, 711.0), S: (490.0, 37.0)] in (560, 600)
+FX12P -- e2 at text size 1.50
+FX12P ok    e2 the window keeps its size  -- (980, 660)
+FX12P ok    e2 as opened: the footer is inside the window  -- [P: (12.0, 615.0), S: (1035.0, 18.0)] in (980, 660), column (1047.0, 636.0) min (1047.0, 615.0)
+FX12P ok    e2 as opened: the panes end above the footer
+FX12P info e2 as opened: column needs 1047 wide of 980
+FX12P ok    e2 as opened: the wheel reaches the left pane's last line  -- [P: (28.0, 472.0), S: (318.0, 102.0)] in [P: (-4000.0, 148.0), S: (8000.0, 463.0)]
+FX12P ok    e2 as opened: and its first  -- [P: (14.0, 159.0), S: (198.0, 21.0)] in [P: (-4000.0, 148.0), S: (8000.0, 463.0)]
+FX12P ok    e2 as opened: the wheel reaches the right pane's last line  -- [P: (395.0, 556.0), S: (579.0, 39.0)] in [P: (-4000.0, 148.0), S: (8000.0, 463.0)]
+FX12P ok    e2 as opened: and its first  -- [P: (395.0, 164.0), S: (64.0, 21.0)] in [P: (-4000.0, 148.0), S: (8000.0, 463.0)]
+FX12P FAIL  e2 at its minimum size: the footer is inside the window  -- [P: (12.0, 594.0), S: (1035.0, 18.0)] in (760, 520), column (1047.0, 615.0) min (1047.0, 615.0)
+FX12P ok    e2 at its minimum size: the panes end above the footer
+FX12P info e2 at its minimum size: column needs 1047 wide of 760
+FX12P FAIL  e2 at its minimum size: the wheel reaches the left pane's last line  -- [P: (28.0, 472.0), S: (318.0, 102.0)] in [P: (-4000.0, 148.0), S: (8000.0, 372.0)]
+FX12P ok    e2 at its minimum size: and its first  -- [P: (14.0, 159.0), S: (198.0, 21.0)] in [P: (-4000.0, 148.0), S: (8000.0, 372.0)]
+FX12P FAIL  e2 at its minimum size: the wheel reaches the right pane's last line  -- [P: (395.0, 535.0), S: (579.0, 39.0)] in [P: (-4000.0, 148.0), S: (8000.0, 372.0)]
+FX12P ok    e2 at its minimum size: and its first  -- [P: (395.0, 164.0), S: (64.0, 21.0)] in [P: (-4000.0, 148.0), S: (8000.0, 372.0)]
+FX12P ok    e2 grown back: the footer is inside the window  -- [P: (12.0, 615.0), S: (1035.0, 18.0)] in (980, 660), column (1047.0, 636.0) min (1047.0, 615.0)
+FX12P ok    e2 grown back: the panes end above the footer
+FX12P info e2 grown back: column needs 1047 wide of 980
+FX12P ok    e2 grown back: the wheel reaches the left pane's last line  -- [P: (28.0, 472.0), S: (318.0, 102.0)] in [P: (-4000.0, 148.0), S: (8000.0, 463.0)]
+FX12P ok    e2 grown back: and its first  -- [P: (14.0, 159.0), S: (198.0, 21.0)] in [P: (-4000.0, 148.0), S: (8000.0, 463.0)]
+FX12P ok    e2 grown back: the wheel reaches the right pane's last line  -- [P: (395.0, 556.0), S: (579.0, 39.0)] in [P: (-4000.0, 148.0), S: (8000.0, 463.0)]
+FX12P ok    e2 grown back: and its first  -- [P: (395.0, 164.0), S: (64.0, 21.0)] in [P: (-4000.0, 148.0), S: (8000.0, 463.0)]
+FX12P ok    e2 opened again: the footer is inside the window  -- [P: (12.0, 615.0), S: (1035.0, 18.0)] in (980, 660), column (1047.0, 636.0) min (1047.0, 615.0)
+FX12P ok    e2 opened again: the panes end above the footer
+FX12P info e2 opened again: column needs 1047 wide of 980
+FX12P ok    e2 opened again: the wheel reaches the left pane's last line  -- [P: (28.0, 472.0), S: (318.0, 102.0)] in [P: (-4000.0, 148.0), S: (8000.0, 463.0)]
+FX12P ok    e2 opened again: and its first  -- [P: (14.0, 159.0), S: (198.0, 21.0)] in [P: (-4000.0, 148.0), S: (8000.0, 463.0)]
+FX12P ok    e2 opened again: the wheel reaches the right pane's last line  -- [P: (395.0, 556.0), S: (579.0, 39.0)] in [P: (-4000.0, 148.0), S: (8000.0, 463.0)]
+FX12P ok    e2 opened again: and its first  -- [P: (395.0, 164.0), S: (64.0, 21.0)] in [P: (-4000.0, 148.0), S: (8000.0, 463.0)]
+FX12P ok    g1 control: a fresh world has no stale slot
+FX12P ok    g1 fixture: the settlement edit was accepted
+FX12P ok    g1 control: the poll shows the stale slot and its button
+FX12P FAIL  g1 the bar does not move when the stale slot appears  -- clean [P: (0.0, 874.0), S: (1600.0, 26.0)] stale [P: (0.0, 873.0), S: (1600.0, 27.0)] button (96.0, 26.0)
+FX12P ok    g1 the button is inside the bar  -- [P: (297.0, 874.0), S: (96.0, 26.0)] in [P: (0.0, 873.0), S: (1600.0, 27.0)]
+FX12P ok    g1 the bar is no taller than its tallest content and border  -- 27.0
+FX12P FAIL  g1 text size 0.90: same bar with and without the slot  -- shown [P: (0.0, 873.0), S: (1600.0, 27.0)] hidden [P: (0.0, 874.0), S: (1600.0, 26.0)]
+FX12P FAIL  g1 text size 1.15: same bar with and without the slot  -- shown [P: (0.0, 872.0), S: (1600.0, 28.0)] hidden [P: (0.0, 874.0), S: (1600.0, 26.0)]
+FX12P FAIL  g1 text size 1.30: same bar with and without the slot  -- shown [P: (0.0, 871.0), S: (1600.0, 29.0)] hidden [P: (0.0, 874.0), S: (1600.0, 26.0)]
+FX12P FAIL  g1 text size 1.50: same bar with and without the slot  -- shown [P: (0.0, 867.0), S: (1600.0, 33.0)] hidden [P: (0.0, 874.0), S: (1600.0, 26.0)]
+FX12P FAIL  g1 text size 1.00: same bar with and without the slot  -- shown [P: (0.0, 873.0), S: (1600.0, 27.0)] hidden [P: (0.0, 874.0), S: (1600.0, 26.0)]
+FX12P RESULT FAIL checks=67 fails=13

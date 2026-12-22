@@ -447,7 +447,8 @@ static func _ramp_sample(stops: Array, mode: String, t: float) -> Array:
 
 
 ## sRGB EOTF (IEC 61966-2-1) on an encoded 0..1 value, mirrored through zero so an
-## out-of-gamut channel stays continuous (`adjust.rs::eotf`).
+## out-of-gamut channel stays continuous (`adjust.rs::eotf`). The shell's only copy of the curve: the pin and label
+## contrast (`map_overlay.gd::_lin`) and the note editor's inks (`markdown_highlighter.gd::_luminance`) read it here (S-05).
 static func _eotf(v: float) -> float:
 	var a := absf(v)
 	var l := a / 12.92 if a <= 0.04045 else pow((a + 0.055) / 1.055, 2.4)

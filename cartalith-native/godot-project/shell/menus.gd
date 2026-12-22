@@ -4219,8 +4219,8 @@ func _sole_checked_text(sub: PopupMenu, first_group_only := false) -> String:
 ## idempotent however many times `about_to_popup` fires.
 ##
 ## **This cannot disturb the searchable command index.** `command_index.gd`'s
-## `_walk_popup()` recurses into a submenu and `continue`s *before* it reads a
-## row's text, so a parent row's wording has never been indexed as a command --
+## `_index_item()` skips a row that owns a submenu (the walk goes into it instead),
+## so a parent row's wording has never been indexed as a command --
 ## checked at that function rather than assumed, because `MISTAKES.md`'s
 ## "move a command off the menu bar" row is exactly this hazard one class over.
 func _stamp_pref_values(p: PopupMenu) -> void:
@@ -6365,13 +6365,7 @@ func _pyramid_tiles(depth: int) -> String:
 	var n := 0
 	for z in range(0, depth + 1):
 		n += (1 << z) * (1 << z)
-	var out := ""
-	var txt := str(n)
-	for i in txt.length():
-		if i > 0 and (txt.length() - i) % 3 == 0:
-			out += " "
-		out += txt[i]
-	return out
+	return DccUnits.thousands(n)
 
 ## Ticks the bake-depth ladder (LOD 0-8) from `DccSettings.bake_depth()`, the same key
 ## the WORLD dock's Finalize foot reads. Settings only; baking is not triggered here.

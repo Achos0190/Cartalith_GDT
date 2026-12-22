@@ -235,7 +235,19 @@ func _rebuild() -> void:
 func _build() -> void:
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 0)
-	add_child(outer)
+	if _phone:
+		add_child(outer)
+	else:
+		## The column sits in a plain `Control`, not directly in the dialog. `AcceptDialog` sizes its child ONCE per window
+		## size, never below the child's minimum at that moment, and at the first open that minimum is far too tall: a
+		## wrapping note is measured at its 190-unit floor before it has a width (many lines, not three). The dialog wrote
+		## that height into the column's offsets and nothing asked again when the notes settled, so on the tablet the column
+		## stayed about 1 000 units tall in a 660 window and its footer was never on screen. A plain `Control` has no
+		## minimum, so it takes the window's exact size, and the column anchored inside it follows its own minimum back down.
+		var frame := Control.new()
+		add_child(frame)
+		frame.add_child(outer)
+		outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var head_pad := MarginContainer.new()
 	head_pad.add_theme_constant_override("margin_left", 12)
@@ -372,14 +384,25 @@ func _rebuild_presets() -> void:
 func _build_sliders_pane() -> Control:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
-	if not _phone:
-		col.custom_minimum_size.x = 300
 	var pad := MarginContainer.new()
 	pad.add_theme_constant_override("margin_left", 14)
 	pad.add_theme_constant_override("margin_top", 10)
 	pad.add_theme_constant_override("margin_right", 12)
 	pad.add_theme_constant_override("margin_bottom", 10)
-	col.add_child(pad)
+	if _phone:
+		col.add_child(pad)   ## the phone's page is one column; this pane keeps its whole height there
+	else:
+		## This pane scrolls like the tables beside it (Ruling LC item 17). Without a scroller its height was a floor under
+		## the whole window: at the tablet's text size the column needed 692 units of the 636 the window gives it, and the
+		## footer went off the bottom. On the PC it fits, and nothing scrolls.
+		col.custom_minimum_size.x = 300
+		var scroll := ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		scroll.add_theme_stylebox_override("panel", StyleBoxEmpty.new())   ## the theme's inset would widen the pane by 20
+		pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(pad)
+		col.add_child(scroll)
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 14)
 	pad.add_child(body)

@@ -1,0 +1,56 @@
+== desktop_s125
+FX12P form tablet=false phone=false touchscreen=true canvas=(1280.0, 720.0)
+FX12P ok    g1 control: a fresh world has no stale slot
+FX12P ok    g1 fixture: the settlement edit was accepted
+FX12P ok    g1 control: the poll shows the stale slot and its button
+FX12P ok    g1 the bar does not move when the stale slot appears  -- clean [P: (0.0, 693.0), S: (1280.0, 27.0)] stale [P: (0.0, 693.0), S: (1280.0, 27.0)] button (96.0, 26.0)
+FX12P ok    g1 the button is inside the bar  -- [P: (297.0, 694.0), S: (96.0, 26.0)] in [P: (0.0, 693.0), S: (1280.0, 27.0)]
+FX12P ok    g1 the bar is no taller than its tallest content and border  -- 27.0
+FX12P ok    g1 text size 0.90: same bar with and without the slot  -- shown [P: (0.0, 693.0), S: (1280.0, 27.0)] hidden [P: (0.0, 693.0), S: (1280.0, 27.0)]
+FX12P ok    g1 text size 1.15: same bar with and without the slot  -- shown [P: (0.0, 692.0), S: (1280.0, 28.0)] hidden [P: (0.0, 692.0), S: (1280.0, 28.0)]
+FX12P ok    g1 text size 1.30: same bar with and without the slot  -- shown [P: (0.0, 691.0), S: (1280.0, 29.0)] hidden [P: (0.0, 691.0), S: (1280.0, 29.0)]
+FX12P ok    g1 text size 1.50: same bar with and without the slot  -- shown [P: (0.0, 687.0), S: (1378.0, 33.0)] hidden [P: (0.0, 687.0), S: (1378.0, 33.0)]
+FX12P ok    g1 text size 1.00: same bar with and without the slot  -- shown [P: (0.0, 693.0), S: (1280.0, 27.0)] hidden [P: (0.0, 693.0), S: (1280.0, 27.0)]
+FX12P RESULT PASS checks=11 fails=0
+== desktop_s150
+FX12P form tablet=false phone=false touchscreen=true canvas=(1067.0, 600.0)
+FX12P ok    g1 control: a fresh world has no stale slot
+FX12P ok    g1 fixture: the settlement edit was accepted
+FX12P ok    g1 control: the poll shows the stale slot and its button
+FX12P ok    g1 the bar does not move when the stale slot appears  -- clean [P: (0.0, 573.0), S: (1071.0, 27.0)] stale [P: (0.0, 573.0), S: (1071.0, 27.0)] button (96.0, 26.0)
+FX12P ok    g1 the button is inside the bar  -- [P: (297.0, 574.0), S: (96.0, 26.0)] in [P: (0.0, 573.0), S: (1071.0, 27.0)]
+FX12P ok    g1 the bar is no taller than its tallest content and border  -- 27.0
+FX12P ok    g1 text size 0.90: same bar with and without the slot  -- shown [P: (0.0, 573.0), S: (1067.0, 27.0)] hidden [P: (0.0, 573.0), S: (1067.0, 27.0)]
+FX12P ok    g1 text size 1.15: same bar with and without the slot  -- shown [P: (0.0, 572.0), S: (1187.0, 28.0)] hidden [P: (0.0, 572.0), S: (1187.0, 28.0)]
+FX12P ok    g1 text size 1.30: same bar with and without the slot  -- shown [P: (0.0, 571.0), S: (1242.0, 29.0)] hidden [P: (0.0, 571.0), S: (1242.0, 29.0)]
+FX12P ok    g1 text size 1.50: same bar with and without the slot  -- shown [P: (0.0, 567.0), S: (1378.0, 33.0)] hidden [P: (0.0, 567.0), S: (1378.0, 33.0)]
+FX12P ok    g1 text size 1.00: same bar with and without the slot  -- shown [P: (0.0, 573.0), S: (1071.0, 27.0)] hidden [P: (0.0, 573.0), S: (1071.0, 27.0)]
+FX12P RESULT PASS checks=11 fails=0
+== tablet_s125
+FX12P form tablet=true phone=false touchscreen=true canvas=(1024.0, 640.0)
+FX12P ok    g1 control: a fresh world has no stale slot
+FX12P ok    g1 fixture: the settlement edit was accepted
+FX12P ok    g1 control: the poll shows the stale slot and its button
+FX12P ok    g1 the bar does not move when the stale slot appears  -- clean [P: (0.0, 595.0), S: (1024.0, 45.0)] stale [P: (0.0, 595.0), S: (1024.0, 45.0)] button (115.0, 44.0)
+FX12P ok    g1 the button is inside the bar  -- [P: (356.0, 596.0), S: (115.0, 44.0)] in [P: (0.0, 595.0), S: (1024.0, 45.0)]
+FX12P ok    g1 the bar is no taller than its tallest content and border  -- 45.0
+FX12P ok    g1 text size 0.90: same bar with and without the slot  -- shown [P: (0.0, 595.0), S: (1024.0, 45.0)] hidden [P: (0.0, 595.0), S: (1024.0, 45.0)]
+FX12P ok    g1 text size 1.15: same bar with and without the slot  -- shown [P: (0.0, 595.0), S: (1024.0, 45.0)] hidden [P: (0.0, 595.0), S: (1024.0, 45.0)]
+FX12P ok    g1 text size 1.30: same bar with and without the slot  -- shown [P: (0.0, 595.0), S: (1024.0, 45.0)] hidden [P: (0.0, 595.0), S: (1024.0, 45.0)]
+FX12P ok    g1 text size 1.50: same bar with and without the slot  -- shown [P: (0.0, 593.0), S: (1124.0, 47.0)] hidden [P: (0.0, 593.0), S: (1024.0, 47.0)]
+FX12P ok    g1 text size 1.00: same bar with and without the slot  -- shown [P: (0.0, 595.0), S: (1024.0, 45.0)] hidden [P: (0.0, 595.0), S: (1024.0, 45.0)]
+FX12P RESULT PASS checks=11 fails=0
+== tablet_s150
+FX12P form tablet=true phone=false touchscreen=true canvas=(853.0, 533.0)
+FX12P ok    g1 control: a fresh world has no stale slot
+FX12P ok    g1 fixture: the settlement edit was accepted
+FX12P ok    g1 control: the poll shows the stale slot and its button
+FX12P ok    g1 the bar does not move when the stale slot appears  -- clean [P: (0.0, 582.0), S: (853.0, 45.0)] stale [P: (0.0, 582.0), S: (853.0, 45.0)] button (115.0, 44.0)
+FX12P ok    g1 the button is inside the bar  -- [P: (356.0, 583.0), S: (115.0, 44.0)] in [P: (0.0, 582.0), S: (853.0, 45.0)]
+FX12P ok    g1 the bar is no taller than its tallest content and border  -- 45.0
+FX12P ok    g1 text size 0.90: same bar with and without the slot  -- shown [P: (0.0, 582.0), S: (853.0, 45.0)] hidden [P: (0.0, 582.0), S: (853.0, 45.0)]
+FX12P ok    g1 text size 1.15: same bar with and without the slot  -- shown [P: (0.0, 584.0), S: (911.0, 45.0)] hidden [P: (0.0, 584.0), S: (853.0, 45.0)]
+FX12P ok    g1 text size 1.30: same bar with and without the slot  -- shown [P: (0.0, 586.0), S: (1014.0, 45.0)] hidden [P: (0.0, 586.0), S: (915.0, 45.0)]
+FX12P ok    g1 text size 1.50: same bar with and without the slot  -- shown [P: (0.0, 590.0), S: (1124.0, 47.0)] hidden [P: (0.0, 590.0), S: (988.0, 47.0)]
+FX12P ok    g1 text size 1.00: same bar with and without the slot  -- shown [P: (0.0, 582.0), S: (853.0, 45.0)] hidden [P: (0.0, 582.0), S: (853.0, 45.0)]
+FX12P RESULT PASS checks=11 fails=0

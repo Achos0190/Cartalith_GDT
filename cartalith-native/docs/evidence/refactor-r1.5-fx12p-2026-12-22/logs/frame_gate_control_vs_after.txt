@@ -1,0 +1,22 @@
+# ref = control copy (old code, status bar hard-set to 27 / 45), run = after
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+declutter desktop             2      2    1        540        0       70          0  PASS
+declutter tablet              2      2    1      22546     4440       70          0  PASS
+      i info: declutter_tablet_circles_fit.png: 4376 px outside the mask, bbox x123..1362 y164..975 (frame 1700x1000)
+      i info: declutter_tablet_fit.png: 64 px outside the mask, bbox x123..1346 y974..975 (frame 1700x1000)
+exportdialog desktop          1      5    0       1346        0       48          6  FAIL
+      - _exportdialog_desktop.png: 105 px differ OUTSIDE the mask, bbox x115..295 y610..827 (frame 1600x900)
+      - _exportdialog_jpeg_desktop.png: 105 px differ OUTSIDE the mask, bbox x115..295 y610..827 (frame 1600x900)
+      - _exportdialog_look_desktop.png: 105 px differ OUTSIDE the mask, bbox x115..295 y610..827 (frame 1600x900)
+      - _exportdialog_overwrite_desktop.png: 105 px differ OUTSIDE the mask, bbox x115..295 y610..827 (frame 1600x900)
+exportdialog tablet           1      5    0        652        0       48          6  FAIL
+      - _exportdialog_desktop.png: 54 px differ OUTSIDE the mask, bbox x123..919 y774..775 (frame 1280x800)
+      - _exportdialog_jpeg_desktop.png: 54 px differ OUTSIDE the mask, bbox x123..919 y774..775 (frame 1280x800)
+      - _exportdialog_look_desktop.png: 54 px differ OUTSIDE the mask, bbox x123..919 y774..775 (frame 1280x800)
+      - _exportdialog_overwrite_desktop.png: 54 px differ OUTSIDE the mask, bbox x123..919 y774..775 (frame 1280x800)
+factionhub desktop            0     28    0      10105      237      569         13  PASS
+      i info: factionhub_desktop_history.png: 79 px outside the mask, bbox x116..273 y610..827 (frame 1600x900)
+      i info: factionhub_desktop_identity.png: 79 px outside the mask, bbox x116..273 y610..827 (frame 1600x900)
+      i info: factionhub_desktop_settlements.png: 79 px outside the mask, bbox x116..273 y610..827 (frame 1600x900)
+factionhub tablet             0     28    0      13438        0      569         15  PASS
+6 cells, 76 frames compared, 1414 reference check lines, 2 cell(s) failed -> FAIL

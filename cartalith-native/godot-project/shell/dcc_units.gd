@@ -77,7 +77,7 @@ static func label(mode: String) -> String:
 static func format(km: float, decimals: int = 0) -> String:
 	return "%.*f %s" % [decimals, to_unit(km), suffix()]
 
-## An **area** in the current unit, squared suffix included — `"1,234 mi²"`.
+## An **area** in the current unit, squared suffix included — `"1 234 mi²"`.
 ##
 ## The factor is the linear one squared, which is the whole reason this cannot
 ## reuse [`to_unit`]: 100 km² is 38.6 mi², not 62.1. Added 2026-09-03 because
@@ -120,20 +120,36 @@ static func format_adaptive(km: float) -> String:
 static func format_thousands(km: float) -> String:
 	return "%s %s" % [_group_thousands(to_unit(km)), suffix()]
 
-## Space-group an **already-converted** number's integer part. No unit, no
-## conversion — the two callers convert differently ([`format_thousands`] by the
-## linear factor, [`format_area`] by its square), and sharing the grouping loop
-## is what stops them growing two separators that disagree.
+## Groups an **already-converted** number's integer part. No unit, no
+## conversion -- the two callers convert differently ([`format_thousands`] by the
+## linear factor, [`format_area`] by its square).
 static func _group_thousands(v: float) -> String:
-	var s := "%.0f" % v
-	var neg := s.begins_with("-")
-	if neg:
-		s = s.substr(1)
-	var out := ""
-	var count := 0
-	for i in range(s.length() - 1, -1, -1):
-		out = s[i] + out
-		count += 1
-		if count % 3 == 0 and i > 0:
-			out = " " + out
-	return ("-" if neg else "") + out
+	return group_digits("%.0f" % v)
+
+## The app's one thousands separator (owner, Ruling LC item 7, FX-13): U+202F NARROW NO-BREAK SPACE, so a grouped number
+## never breaks over two lines and never reads as two numbers. Written as an escape because an editor may eat the
+## character. IBM Plex Mono carries it, one cell wide. Fira Sans does not, and the text shaper then draws its own space
+## glyph at about half a space's width, so no system font is needed on any device (`_shellc_dump_probe.gd` measures both).
+const THOUSANDS_SEP := "\u202f"
+
+## `text`, a plain decimal number such as `str(n)` or `"%.1f" % v`, with its integer part in groups of three. The sign
+## and the decimals are left as they are, so `-123456` reads `-123 456` and never `- 123 456` (DUP S-02). **The only
+## place the shell groups digits.** For the screen only: text that is saved, exported, copied or compared goes through
+## [`plain`], or is formatted without grouping.
+static func group_digits(text: String) -> String:
+	var from := 1 if text.begins_with("-") else 0
+	var dot := text.find(".")
+	var i := (dot if dot >= 0 else text.length()) - 3
+	while i > from:
+		text = text.insert(i, THOUSANDS_SEP)
+		i -= 3
+	return text
+
+## A whole number, grouped for the screen: `1234567` reads `1 234 567`.
+static func thousands(n: int) -> String:
+	return group_digits(str(n))
+
+## `text` with the separator written as an ordinary space, which is what a person can type: for a name that will be
+## saved in the project and for both sides of a text search.
+static func plain(text: String) -> String:
+	return text.replace(THOUSANDS_SEP, " ")

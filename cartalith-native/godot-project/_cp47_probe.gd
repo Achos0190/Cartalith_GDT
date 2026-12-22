@@ -439,8 +439,9 @@ func _leg_c() -> void:
 	_check(not s.is_empty() and is_equal_approx(float(s["old"]), 800.0) and is_equal_approx(float(s["new"]), 1200.0), "the regenerate at 1200 km raises the notice from 800 km (%s)" % str(s))
 	_check(bridge.colour_paint_document() == doc_before, "the marks kept their kilometres: the document is unchanged")
 	var sent: String = notice.sentence(s) if not s.is_empty() else ""
-	## The widths follow Preferences > Units (800 and 1 200 km as literals per mode, not read back from the code under test).
-	var widths: Dictionary = {"km": "800 km → 1,200 km", "mi": "497 mi → 746 mi", "nmi": "432 nm → 648 nm"}
+	## The widths follow Preferences > Units (800 and 1 200 km as literals per mode, not read back from the code under test;
+	## the separator is U+202F, Ruling LC item 7, Q-4).
+	var widths: Dictionary = {"km": "800 km → 1\u202f200 km", "mi": "497 mi → 746 mi", "nmi": "432 nm → 648 nm"}
 	var want_w: String = String(widths.get(DccSettings.units_mode(), ""))
 	_check(want_w != "" and sent.begins_with("Map width %s: 2 paint marks kept their real size and position" % want_w), "the sentence is the scope's in the %s unit (%s)" % [DccSettings.units_mode(), sent])
 	var wet = bridge.colour_paint_marks_on_water()

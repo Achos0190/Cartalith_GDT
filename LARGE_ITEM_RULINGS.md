@@ -3342,19 +3342,6 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
       off, is met by never reaching zero).
     - **Ages stay evenly spread,** so a sharp young crater is rare. The design's "a few sharp young ones" is dropped.
     C-6b still shows its frames first (OG-10).
-
-## Ruling LD: work on the globe (owner, 2026-12-22)
-
-The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
-become a thing also in cartalith to create on a globe"*. Asked how far, they chose **"Work on the globe"**: a globe is a
-place to create on, so painting, sculpting and placing things happen directly on it, besides seeing the world on it and
-computing plates on the sphere (Ruling IV). Asked when, they chose **with world-scale terrain**, after the refactor.
-
-- **It amends Ruling IS item 1** ("keep the map ... no spherical fly-through"): a globe view and editing on it are now
-  wanted. The rest of IS stands, including the bar that a 40 075 km world zoomed to 200 km looks like a native map.
-- **Not decided:** whether the world model itself moves off the equirectangular grid, or the globe is a view and an input
-  surface over today's grid. That is the design's first question, with the cost of each.
-- **Nothing is built before the refactor closes.** Fable designs it with world-scale terrain (Fable's scope, 2026-12-06).
 21. **Night answers** (owner, 2026-12-22):
     - **The remaining maths calls are matched to the reference too, the town generator first** (new step FX-10c, after
       FX-10b): ported `sin`, `cos`, `atan2`, `log`, `log10` and `acos` lines take their helper.
@@ -3388,3 +3375,62 @@ computing plates on the sphere (Ruling IV). Asked when, they chose **with world-
       keep at least about 60 % of their size. Pictures first.
     - **The faction names in CIVIL's "Territory, food and resources" are fixed now** (`_fill_faction_economy` used the
       faction id as an array index).
+25. **Wide rivers approved on their pictures** (owner, 2026-12-22, OG-10): `r1.5-shell-followup` merges once checked. **The
+    town framing will also read the drawn river** (`drawn_river`), as its own step with pictures: hamlet 86 on seed 1200
+    loses its river because the frame follows the town model's river instead.
+26. **The lake fixes are approved on their pictures** (owner, 2026-12-22, OG-10): `r1.5-og11a-lakes` (L-05, L-06, L-07 and
+    two more paint paths) merges once checked; its H-02 assert only together with NQ-5's wiring. **"Center landmasses"
+    turns the forced lakes too**, fixed now with the regenerate work.
+27. **"Center landmasses" moves the user's marks at the moment it is pressed** (owner, 2026-12-22): everything placed by
+    hand turns with the land at once, not at the next regenerate.
+
+28. **Two older shell bugs are fixed now** (owner, 2026-12-22): Timeline "Exist only" opens the wrong place, and pin
+    colours go stale after a colour change or a move into a new faction. **The crash at exit** (0xC0000005 after
+    `fgui2_walk`, 2 of 10 on the base) is investigated now.
+
+    **LC-25, continued:** the frame zooms out for the drawn river **only where the river hardly shows**; towns whose river
+    already shows well keep their size.
+29. **Craters, first look at C-6b's frames** (owner, 2026-12-22): **too much is gone, craters should stay more visible.**
+    Softer variants within the sources are shown next to the approved rule before anything is chosen; item 20's constants
+    are open again. Fewer crater lakes is accepted as realistic. The starting depth blends from 2 to 4 km instead of
+    jumping at 3.2 km. The slider's reach is a quarter to four times.
+
+30. **Towns may move, come or go when they simply follow the changed ground** (owner, 2026-12-22: *"If it simply follows
+    the terrain and changes that lead to the placement it's alright"*). For every world-mover: a change in settlements is
+    accepted once its cause is traced to the terrain and what placement reads from it; a change without such a cause is a
+    fault. It is still reported.
+
+31. **C-2, the causal re-order: approved on its pictures, to be switched on** (owner, 2026-12-22, OG-10), after an
+    independent check and a timing run on a quiet machine; more than 10 % slower comes back to the owner first (OG-7).
+    - The switch-on may update the expected numbers in tests and records, limited to what the new order really changes,
+      each with its reason, `cartalith-godot/src/lib.rs`'s test included.
+    - **The river carve's depth on flat ground is its own step after it:** today a river lowers 6 to 17 m per cell even on
+      level land, which leaves deep slots. With its own pictures.
+
+## Ruling LD: work on the globe (owner, 2026-12-22)
+
+The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
+become a thing also in cartalith to create on a globe"*. Asked how far, they chose **"Work on the globe"**: a globe is a
+place to create on, so painting, sculpting and placing things happen directly on it, besides seeing the world on it and
+computing plates on the sphere (Ruling IV). Asked when, they chose **with world-scale terrain**, after the refactor.
+
+- **It amends Ruling IS item 1** ("keep the map ... no spherical fly-through"): a globe view and editing on it are now
+  wanted. The rest of IS stands, including the bar that a 40 075 km world zoomed to 200 km looks like a native map.
+- **Not decided:** whether the world model itself moves off the equirectangular grid, or the globe is a view and an input
+  surface over today's grid. That is the design's first question, with the cost of each.
+- **Nothing is built before the refactor closes.** Fable designs it with world-scale terrain (Fable's scope, 2026-12-06).
+
+## Ruling LE: our own standard instead of the HTML (owner, 2026-12-22)
+
+*"not sure if after all this time we should compare with the html anymore. We've advanced quite a bit"*. Asked how:
+
+1. **The comparison with the HTML app ends.** After the owner has approved the new worlds (C-2, C-5, C-6b and the other
+   world-movers), our own results **with the app's settings** are recorded as the standard the tests guard. Then the old
+   HTML path, and the switches that exist only for it, are removed. Opening old HTML saves keeps working. Until that
+   moment the JS goldens stay as they are: they still guard the steps that must move nothing.
+2. **The maths calls (FX-10b, FX-10c) are switched so that one seed gives one world on every device,** no longer for the
+   HTML's sake: the platform's own `sin`, `exp`, `hypot` and the like may round differently on Windows and Android, while
+   `cartalith-jsmath` is our code. The scope is therefore every such call that shapes a world, port-only ones included.
+
+This ends `PARITY_TESTING.md`'s premise and amends Ruling LC item 2 ("JS goldens never move") from that moment on. For
+new work it takes effect in planning now: no new switch is designed to outlive the owner's approval only for parity.

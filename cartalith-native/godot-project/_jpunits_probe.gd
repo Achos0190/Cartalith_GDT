@@ -108,10 +108,10 @@ func _value_after(lines: Array, key: String) -> String:
 	return "<missing:%s>" % key
 
 ## The leading number of a formatted readout: "1 234 km" -> 1234.0,
-## "31.2 mi/d" -> 31.2. Space-grouping is removed first because that is this
-## view's own thousands separator.
+## "31.2 mi/d" -> 31.2. The thousands separator, U+202F (Ruling LC item 7, Q-4), is removed
+## first; an ordinary space is not, so a view that went back to one reads as `1`.
 func _lead_num(s: String) -> float:
-	var t := s.replace(" ", "")
+	var t := s.replace("\u202f", "")
 	var out := ""
 	for i in t.length():
 		var c := t[i]

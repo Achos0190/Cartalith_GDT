@@ -253,18 +253,6 @@ func _build_tab(label_text: String) -> VBoxContainer:
 	_tabs.add_child(scroll)
 	return body
 
-## `20655` -> `20 655`. A thin-space group, because the phone row's whole point
-## is that a number is read rather than parsed, and 240 populations in a column
-## of unbroken digits is the thing that makes a list look like a dump.
-static func _thousands(n: int) -> String:
-	var s := str(absi(n))
-	var out := ""
-	for i in s.length():
-		if i > 0 and (s.length() - i) % 3 == 0:
-			out += " "
-		out += s[i]
-	return ("-" if n < 0 else "") + out
-
 ## Removes and frees every child of `body` before a rebuild. Removal precedes
 ## `queue_free` so a rebuilt row never coexists with its predecessor in layout.
 func _clear(body: VBoxContainer) -> void:
@@ -458,7 +446,7 @@ func _rebuild_settlements() -> void:
 	var rows: Array = bridge.settlements().duplicate()
 	var fnames := _faction_names()
 	if _sort_by_pop:
-		rows.sort_custom(func(a, b): return int((a as Dictionary).get("population", 0)) > int((b as Dictionary).get("population", 0)))
+		rows = DccWidgets.largest_first(rows, func(d): return int((d as Dictionary).get("population", 0)))
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
 	head.add_child(DccTheme.mono_label("%d settlements" % rows.size(), "text_faint", DccTheme.FS_MICRO))
@@ -484,7 +472,7 @@ func _rebuild_settlements() -> void:
 		var kind_lc := String(d.get("kind", "?")).to_lower()
 		var facts := PackedStringArray([
 			kind_lc,
-			"pop %s" % _thousands(int(d.get("population", 0))),
+			"pop %s" % DccUnits.thousands(int(d.get("population", 0))),
 			_faction_label(int(d.get("faction", 0)), fnames),
 		])
 		if d.get("coastal", false):

@@ -1,0 +1,836 @@
+extends Node
+## R1.5 block C verifier's own probe (evidence/refactor-r1.5-shell-verify-2026-12-22). Runs on the tree before the two lanes and on the merged
+## tree; it uses none of the lanes' probes. One leg per run: `-- --vp WxH [--force-touch ...] --leg <name> --out <dir> [--ref <boxes file>]`.
+##   sort | menus | boxes | save   headless is enough
+##   thumbs | tester | rules | bar  windowed (they rasterise, or need real layout)
+## Prints `SHV ok|FAIL <what>` and `SHV RESULT`. Exit 0 held, 1 failed, 2 could not run, 3 watchdog. Writes only under --out and the scratch profile.
+
+var app: Node
+var _vp: SubViewport
+var _out := ""
+var _leg := ""
+var _ref := ""
+var _seed := 1200
+var _touch := false
+var _arch := ""
+var _cap := 3          ## towns per group; `--cap 999` takes every town
+var _ids: Array = []   ## `--ids 1,2`: only these, whatever their group
+var _n := 0
+var _bad := 0
+var _after := false      ## true on the merged tree
+
+
+func _ok(what: String, cond: bool, detail: String = "") -> void:
+	_n += 1
+	_bad += int(not cond)
+	print("SHV %s %s%s" % ["ok  " if cond else "FAIL", what, "  -- " + detail if detail != "" else ""])
+
+
+func _frames(k: int) -> void:
+	for _i in k:
+		await get_tree().process_frame
+
+
+func _write(name: String, text: String) -> void:
+	var f := FileAccess.open(_out.path_join(name), FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+
+
+func _ready() -> void:
+	var size := Vector2i(1600, 900)
+	var a := OS.get_cmdline_user_args()
+	for i in a.size():
+		match a[i]:
+			"--vp": size = Vector2i(int(a[i + 1].get_slice("x", 0)), int(a[i + 1].get_slice("x", 1)))
+			"--leg": _leg = a[i + 1]
+			"--out": _out = a[i + 1]
+			"--ref": _ref = a[i + 1]
+			"--seed": _seed = int(a[i + 1])
+			"--arch": _arch = a[i + 1]
+			"--cap": _cap = int(a[i + 1])
+			"--ids": _ids = Array(a[i + 1].split(",")).map(func(t): return int(t))
+			"--force-touch": _touch = true
+	DirAccess.make_dir_recursive_absolute(_out)
+	_after = FileAccess.get_file_as_string("res://shell/dcc_units.gd").contains("func group_digits")
+	get_tree().create_timer(420.0).timeout.connect(func() -> void:
+		print("SHV FAIL watchdog")
+		get_tree().quit(3))
+	if _leg == "sort":
+		_sort()
+		_done()
+		return
+	_vp = SubViewport.new()
+	_vp.size = size
+	_vp.gui_embed_subwindows = true
+	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_vp)
+	app = load("res://shell/app.tscn").instantiate()
+	_vp.add_child(app)
+	await get_tree().create_timer(1.4).timeout
+	app.open_project_dialog.hide()
+	_vp.notification(Node.NOTIFICATION_VP_MOUSE_ENTER)
+	if _leg in ["menus", "boxes", "thumbs", "save", "bar", "gap", "factions", "frame", "viewer", "colours"]:
+		app.bridge.generate({"seed": _seed, "width_km": 800.0, "grid_w": 384, "grid_h": 288, "archetype": _arch, "villages": true})
+		while app.bridge.generating:
+			await get_tree().create_timer(0.25).timeout
+		await get_tree().create_timer(1.0).timeout
+	print("SHV form phone=%s tablet=%s after=%s leg=%s units=%s" % [DccTheme.is_phone(), DccTheme.is_tablet(), _after, _leg, _vp.get_visible_rect().size])
+	match _leg:
+		"menus": _menus()
+		"boxes": _boxes()
+		"thumbs": await _thumbs()
+		"save": await _save()
+		"tester": await _tester()
+		"rules": await _rules()
+		"bar": await _bar_leg()
+		"gap": await _gap()
+		"factions": await _factions()
+		"frame": _frame()
+		"viewer": await _viewer()
+		"colours": await _colours()
+		_: _ok("known leg", false, _leg)
+	_done()
+
+
+func _done() -> void:
+	print("SHV RESULT %s checks=%d fails=%d" % ["PASS" if _bad == 0 and _n > 0 else "FAIL", _n, _bad])
+	get_tree().quit(0 if _bad == 0 and _n > 0 else 1)
+
+
+# -- 1. FX-03: strict order ---------------------------------------------------------------------------------------------
+
+## Fifty generated lists: ints, floats, booleans of "missing key" (read as 0 by every caller's key), infinities, long tie runs.
+## The expected order is made here by a stable selection, never by the function under test.
+func _sort() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var wrong := 0
+	var nonstrict := 0
+	for c in 50:
+		var rows: Array = []
+		for i in rng.randi_range(17, 90):
+			var r := {"index": i}
+			match rng.randi_range(0, 5):
+				0: pass                                                ## no key at all
+				1: r["population"] = rng.randi_range(0, 4)
+				2: r["population"] = float(rng.randi_range(0, 4))      ## 3.0 ties with 3
+				3: r["population"] = rng.randf_range(0.0, 4.0)
+				4: r["population"] = -rng.randi_range(0, 2)
+				5: r["population"] = INF if rng.randi_range(0, 9) == 0 else 9007199254740993
+			rows.append(r)
+		for key in [func(d): return d.get("population", 0), func(d): return int(d.get("population", 0)) if d.get("population", 0) != INF else 1 << 60]:
+			var left := rows.duplicate()
+			var want: Array = []
+			while not left.is_empty():
+				var b := 0
+				for j in left.size():
+					if key.call(left[j]) > key.call(left[b]):
+						b = j
+				want.append(left[b]["index"])
+				left.remove_at(b)
+			var got: Array = ((DccWidgets as GDScript).call("largest_first", rows, key) as Array).map(func(d): return d["index"])
+			wrong += int(got != want)
+	_ok("FX-03 100 sorts over 50 lists (missing keys, int and float mixed, INF, 17 to 90 rows) equal a stable selection", wrong == 0, "%d wrong" % wrong)
+	## The comparator's own algebra, on the text of the comparator in the file.
+	var src := FileAccess.get_file_as_string("res://shell/dcc_widgets.gd")
+	var body := src.get_slice("keyed.sort_custom(func(a: Array, b: Array) -> bool: return ", 1).get_slice("\n", 0).strip_edges().trim_suffix(")")
+	var gs := GDScript.new()
+	gs.source_code = "extends RefCounted\nstatic func less(a: Array, b: Array) -> bool:\n\treturn %s\n" % body
+	_ok("FX-03 the comparator's text was found and compiles", gs.reload() == OK, body)
+	var el: Array = []
+	for v in [0, 0.0, 1, 1.0, 1.5, -1, INF, -INF, 700, 700.0]:
+		el.append([v, el.size()])
+	for v in [[1, 5, 9], [1, 5, 9], [1, 0, 9], [0, 0, 9], [1, 5, 8]]:
+		el.append([v, el.size()])
+	for x in el:
+		for y in el:
+			if (x[0] is Array) != (y[0] is Array):
+				continue
+			var xy: bool = gs.less(x, y)
+			var yx: bool = gs.less(y, x)
+			nonstrict += int(xy and yx) + int(x == y and xy) + int(x[1] != y[1] and not xy and not yx)
+			for z in el:
+				if (z[0] is Array) == (x[0] is Array):
+					nonstrict += int(xy and gs.less(y, z) and not gs.less(x, z))
+	_ok("FX-03 irreflexive, asymmetric, total and transitive over %d keys" % el.size(), nonstrict == 0, "%d violations" % nonstrict)
+	var nan_bad := int(gs.less([NAN, 0], [NAN, 1])) + int(gs.less([NAN, 0], [5, 1])) + int(gs.less([5, 0], [NAN, 1]))
+	print("SHV info FX-03 a NAN key compares true %d times of 3; int(NAN) = %d" % [nan_bad, int(NAN)])
+
+
+# -- 3. S-03: every row of each surface ------------------------------------------------------------------------------------
+
+func _menus() -> void:
+	for mode in [false, true]:
+		var idx := CommandIndex.new()
+		idx.build(app, app.bridge, mode)
+		var out := PackedStringArray()
+		for r in idx.all():
+			var d: Dictionary = r
+			var line := PackedStringArray()
+			for k in d:         ## in the row's own key order: a changed order is a change too
+				var v = d[k]
+				if v is Object:
+					line.append("%s=<%s %s>" % [k, v.get_class(), String((v as Node).name) if v is Node else ""])
+				elif v is Callable:
+					line.append("%s=<callable %s>" % [k, v.is_valid()])
+				else:
+					line.append("%s=%s" % [k, var_to_str(v)])
+			out.append("\t".join(line).replace("\n", "\\n").replace(char(0x202F), " "))
+		_write("index_%s.txt" % ("refreshed" if mode else "built"), "\n".join(out))
+		_ok("S-03 command index rows (refresh %s)" % mode, out.size() > 400, str(out.size()))
+	var acc := PackedStringArray()
+	for e in app.shortcuts_dialog._collect_from_menus():
+		acc.append("%s|%s|%s|%s|%s|%s" % [e[0], e[1], e[2], e[3], (e[4] as Node).name, e[5]])
+	_write("shortcuts.txt", "\n".join(acc))
+	_ok("S-03 shortcut rows", acc.size() > 20, str(acc.size()))
+	## Blank-titled submenus in the live menus, counted here.
+	var blank := 0
+	var subs := 0
+	var stack: Array = []
+	for mb in app.find_children("*", "MenuButton", true, false):
+		stack.append((mb as MenuButton).get_popup())
+	while not stack.is_empty():
+		var p: PopupMenu = stack.pop_back()
+		for i in p.item_count:
+			var s := p.get_item_submenu(i)
+			if s != "":
+				subs += 1
+				blank += int(p.get_item_text(i).strip_edges() == "")
+				var node := p.get_node_or_null(NodePath(s))
+				if node is PopupMenu:
+					stack.append(node)
+	print("SHV info S-03 submenu rows %d, blank-titled %d" % [subs, blank])
+
+
+# -- 4. S-04 ------------------------------------------------------------------------------------------------------------------
+
+## Up to `cap` towns of each (kind, site, walled) group, in row order: the same towns on both trees.
+func _towns(cap: int) -> Array:
+	var seen := {}
+	var out: Array = []
+	var places: Array = app.bridge.settlements()
+	for k in places.size():
+		if not _ids.is_empty() and not _ids.has(k):
+			continue
+		var got: Array = app.bridge.urban_layouts(PackedInt32Array([k]))
+		if got.is_empty():
+			continue
+		var lay: Dictionary = got[0]
+		var g := "%s/%s/%s" % [places[k]["kind"], lay.get("site_kind", "?"), "wall" if (lay.get("wall_ring", PackedVector2Array()) as PackedVector2Array).size() > 2 else "open"]
+		seen[g] = int(seen.get(g, 0)) + 1
+		if seen[g] <= cap or not _ids.is_empty():
+			out.append([k, g, lay])
+	print("SHV info S-04 groups %s" % str(seen))
+	return out
+
+
+func _viewer_box(lay: Dictionary) -> Rect2:
+	var cv := CityViewerWindow.new()
+	cv._layout = lay
+	var b: Rect2 = cv._fit_box()
+	cv.free()
+	return b
+
+
+func _boxes() -> void:
+	var lines := PackedStringArray()
+	for t in _towns(_cap):
+		var dock: Rect2 = (CityViewerWindow as GDScript).call("fit_box", t[2]) if _after else app.right_dock_ctrl._plan_fit_box(t[2])
+		lines.append("%d\t%s\t%s\t%s" % [t[0], t[1], var_to_str(_viewer_box(t[2])), var_to_str(dock)])
+	_write("boxes.tsv", "\n".join(lines))
+	_ok("S-04 boxes written", lines.size() >= 20, str(lines.size()))
+
+
+## The dock's own thumbnail control against a drawing made here with the box the City Viewer had BEFORE the lane (`--ref`).
+func _thumbs() -> void:
+	var ref := {}
+	for l in FileAccess.get_file_as_string(_ref).split("\n", false):
+		var c := l.split("\t")
+		ref[int(c[0])] = str_to_var(c[2])
+	var draw: GDScript = load("res://shell/urban_layout_draw.gd")
+	var vps: Array = []
+	for _k in 2:
+		var vp := SubViewport.new()
+		vp.size = Vector2i(92, 92)
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		add_child(vp)
+		vps.append(vp)
+	var worst := 0
+	var moved := 0
+	var n := 0
+	for t in _towns(_cap):
+		if not ref.has(t[0]):
+			_ok("S-04 town %d is in the reference" % t[0], false)
+			continue
+		var lay: Dictionary = t[2]
+		var box: Rect2 = ref[t[0]]
+		moved += int(box != _viewer_box(lay))
+		var dock: Control = app.right_dock_ctrl._plan_thumb(lay)
+		var mine: Control = app.right_dock_ctrl._plan_thumb(lay)    ## the same frame and style, its canvas replaced
+		mine.get_child(0).free()
+		var cv := Control.new()
+		cv.set_anchors_preset(Control.PRESET_FULL_RECT)
+		mine.add_child(cv)
+		cv.draw.connect(func() -> void:
+			var s := cv.size
+			draw.draw_ground(cv, Rect2(Vector2.ZERO, s), lay)
+			var fit: float = minf(s.x / maxf(1.0, box.size.x), s.y / maxf(1.0, box.size.y))
+			var o := (s - box.size * fit) * 0.5 - box.position * fit
+			draw.draw_layout(cv, lay, func(p: Vector2) -> Vector2: return o + p * fit, fit, 1.0, 1.0, false, 0.0))
+		vps[0].add_child(dock)
+		vps[1].add_child(mine)
+		dock.position = Vector2(4, 4)
+		mine.position = Vector2(4, 4)
+		dock.size = Vector2(84, 84)
+		mine.size = Vector2(84, 84)
+		await _frames(3)
+		await RenderingServer.frame_post_draw
+		var img: Image = vps[0].get_texture().get_image()
+		var img2: Image = vps[1].get_texture().get_image()
+		var d := 0
+		var ink := {}
+		for y in 84:
+			for x in 84:
+				var pa := img.get_pixel(4 + x, 4 + y)
+				d += int(pa != img2.get_pixel(4 + x, 4 + y))
+				ink[pa.to_rgba32()] = true
+		worst = maxi(worst, d)
+		n += 1
+		print("SHV info S-04 town %d %s: %d px differ, %d colours" % [t[0], t[1], d, ink.size()])
+		if ink.size() < 5:
+			_ok("S-04 control: town %d drew something" % t[0], false, str(ink.size()))
+		dock.free()
+		mine.free()
+	_ok("S-04 %d towns: the dock's picture is the one the City Viewer's old box gives" % n, worst == 0 and n >= 20, "worst %d px" % worst)
+	_ok("S-04 the City Viewer's own box is what it was", moved == 0, "%d moved" % moved)
+
+
+# -- 2. FX-13: nothing that leaves the screen carries U+202F ---------------------------------------------------------------------
+
+func _has(s: String) -> bool:
+	return s.contains(char(0x202F))
+
+
+func _save() -> void:
+	var b = app.bridge
+	var places: Array = b.settlements()
+	## A long measured route turned into a journey through the dock's own button, then a journey saved through the prompt's own text.
+	app.select("settlement", 0)
+	GlobalTools.set_measure_mode(app, "distance")
+	await _frames(4)
+	var far := [0, 0]
+	var best := 0.0
+	for i in mini(40, places.size()):
+		for j in mini(40, places.size()):
+			var dd := Vector2(places[i]["x"], places[i]["y"]).distance_to(Vector2(places[j]["x"], places[j]["y"]))
+			if dd > best:
+				best = dd
+				far = [i, j]
+	var name: String = app.right_dock_ctrl.plan_route_name("Distance", 12345.0)
+	_ok("FX-13 plan_route_name is plain", not _has(name) and name.contains("12 345"), name)
+	b.route_begin("mixed")
+	for k in far:
+		b.route_append_stop(float(places[k]["x"]), float(places[k]["y"]))
+	var ri: int = b.route_commit()
+	_ok("FX-13 fixture: a route was committed", ri >= 0)
+	## What the assistant is told, what a pin would store, and the plain-text reports.
+	var facts: Dictionary = load("res://shell/llm_actions.gd").facts(app, b)
+	_ok("FX-13 the assistant's action facts", not _has(JSON.stringify(facts)) and (facts["menu_rows"] as Array).size() > 20, "%d rows" % (facts["menu_rows"] as Array).size())
+	var idx := CommandIndex.new()
+	idx.build(app, b, true)
+	var titled := 0
+	var pinnable: Array = []
+	for r in idx.all():
+		if _has(String(r["title"])) or _has(String(r["blurb"])) or _has(String(r["why"])):
+			titled += 1
+			if bool(r.get("pinnable", false)):
+				pinnable.append(r["title"])
+	print("SHV info FX-13 command rows with the separator: %d; pinnable: %s" % [titled, pinnable])
+	_ok("FX-13 no pinnable command stores the separator in its title", pinnable.is_empty(), str(pinnable))
+	var rep: String = load("res://shell/diagnostic_report.gd").build_text(app, b, {})
+	_ok("FX-13 the diagnostic report", not _has(rep) and rep.length() > 500, "%d characters" % rep.length())
+	var gi: String = app.gen_info_dialog._dump_text() if app.get("gen_info_dialog") != null else ""
+	_ok("FX-13 the generation info text", not _has(gi) and gi.length() > 100, "%d characters" % gi.length())
+	## The project itself: every entry of the archive, decompressed by the engine's own reader when Godot's cannot.
+	app.open_journey_planner_with_route(ri)
+	await _frames(30)
+	var jp = null
+	for n in app.find_children("*", "", true, false):
+		if n.has_method("_commit_saved_journey"):
+			jp = n
+	_ok("FX-13 fixture: the planner is open", jp != null)
+	if jp != null:
+		var seen := [""]
+		jp._save_journey()
+		await _frames(6)
+		for w in app.find_children("*", "Window", true, false):
+			for le in (w as Window).find_children("*", "LineEdit", true, false):
+				if String((le as LineEdit).text).begins_with("Journey "):
+					seen[0] = (le as LineEdit).text
+					(le as LineEdit).text_submitted.emit(seen[0])
+		await _frames(6)
+		_ok("FX-13 the suggested journey name is plain", seen[0] != "" and not _has(seen[0]), seen[0])
+	## The real button of the measure panel: its points become a committed route whose name says the length.
+	GlobalTools._measure_points = PackedVector2Array([Vector2(places[far[0]]["x"], places[far[0]]["y"]), Vector2(places[far[1]]["x"], places[far[1]]["y"])])
+	b.measure_clear() if b.has_method("measure_clear") else null
+	app.right_dock_ctrl._measure_mode = "distance"
+	app.right_dock_ctrl._measure_result = {"total_km": 4321.0, "km": 4321.0, "point_count": 2}
+	app.right_dock_ctrl._on_plan_journey()
+	await _frames(20)
+	var saved: bool = b.save_project(_out.path_join("world.ctl"), app._project_documents())
+	_ok("FX-13 the project was saved for the byte scan", saved)
+	for r in b.committed_routes() if b.has_method("committed_routes") else []:
+		print("SHV info FX-13 route name '%s'" % str((r as Dictionary).get("name", "")))
+	var texts := 0
+	for n in app.find_children("*", "Label", true, false):
+		texts += int(_has((n as Label).text))
+	_ok("FX-13 control: labels on screen do carry it (merged tree)", texts > 0 or not _after, "%d labels" % texts)
+	## Editable fields: text a person can change and commit must not start with it.
+	var fields: Array = []
+	for n in app.find_children("*", "LineEdit", true, false) + app.find_children("*", "TextEdit", true, false):
+		if _has(String(n.text)):
+			fields.append(n.text)
+	_ok("FX-13 no editable field holds it", fields.is_empty(), str(fields))
+
+
+# -- 6. e1: overlap of the gauge and the dial with the readouts ---------------------------------------------------------------------
+
+func _tester() -> void:
+	for ts in [1.0, 1.3, 1.5]:
+		DccSettings.set_text_size(ts)
+		app.apply_text_size()
+		await get_tree().create_timer(1.2).timeout
+		app.menus._on_stylus_choice(app.menus.ID_PREF_TESTER)
+		await _frames(12)
+		var w: Window = null
+		for x in _vp.find_children("*", "Window", true, false):
+			if (x as Window).title == "Stylus tester":
+				w = x
+		var t = w.find_children("*", "StylusTester", true, false)[0]
+		t.feed("InputEventMouseMotion", 0, Vector2(200, 300), 0.7345, Vector2(0.4, -0.3), false, true, true)
+		await _frames(4)
+		var r: Vector2 = t.size
+		var bar := Rect2(r.x - 56.0, 80.0, 24.0, maxf(r.y - 160.0, 10.0))
+		var o := Vector2(r.x - 120.0, r.y - 120.0)
+		var scs: Array = w.find_children("*", "ScrollContainer", true, false)
+		print("SHV info e1 text %.2f tester %s window %s bar %s dial %s r48 scrollers %d" % [ts, r, w.size, bar, o, scs.size()])
+		for at_end in [false, true]:
+			if not scs.is_empty():
+				scs[0].scroll_vertical = 100000 if at_end else 0
+			await _frames(3)
+			var on_bar := 0
+			var on_dial := {}
+			for l in t.find_children("*", "Label", true, false):
+				if not l.is_visible_in_tree():
+					continue
+				for i in String(l.text).length():
+					if String(l.text)[i] == " ":
+						continue
+					var c: Rect2 = l.get_character_bounds(i)
+					c.position += l.global_position
+					if c.end.y < 0.0 or c.position.y > r.y:
+						continue
+					on_bar += int(c.intersects(bar))
+					var q := Vector2(clampf(o.x, c.position.x, c.end.x), clampf(o.y, c.position.y, c.end.y))
+					if q.distance_to(o) < 48.0:
+						on_dial[String(l.text).left(26)] = int(on_dial.get(String(l.text).left(26), 0)) + 1
+			var btn_hit := false
+			for bt in t.find_children("*", "Button", true, false):
+				var br: Rect2 = bt.get_global_rect()
+				var q := Vector2(clampf(o.x, br.position.x, br.end.x), clampf(o.y, br.position.y, br.end.y))
+				btn_hit = btn_hit or br.intersects(bar) or q.distance_to(o) < 48.0
+				var hid := 0
+				var all := 0
+				for yy in range(-48, 49):
+					for xx in range(-48, 49):
+						if xx * xx + yy * yy <= 48 * 48:
+							all += 1
+							hid += int(br.has_point(o + Vector2(xx, yy)))
+				print("SHV info e1 text %.2f %s: button '%s' at %s covers %.0f %% of the dial" % [ts, "end" if at_end else "top", bt.text, br, 100.0 * hid / all])
+			var vb: VScrollBar = scs[0].get_v_scroll_bar() if not scs.is_empty() else null
+			print("SHV info e1 text %.2f %s: glyphs over the bar %d, over the dial %s, a button over either %s, scrollbar %s" % [ts, "end" if at_end else "top", on_bar, on_dial, btn_hit,
+				vb.get_global_rect() if vb != null and vb.visible else "none"])
+			_ok("e1 text %.2f %s: no readout or button lies over the pressure bar" % [ts, "end" if at_end else "top"], on_bar == 0)
+			_ok("e1 text %.2f %s: no button lies over the dial" % [ts, "end" if at_end else "top"], not btn_hit)
+			await RenderingServer.frame_post_draw
+			_vp.get_texture().get_image().get_region(Rect2i(w.position, w.size)).save_png(_out.path_join("tester_%d_%s.png" % [roundi(ts * 100), "end" if at_end else "top"]))
+		w.close_requested.emit()
+		await _frames(4)
+	DccSettings.set_text_size(1.0)
+
+
+# -- 7. e2 ------------------------------------------------------------------------------------------------------------------------
+
+func _rules_state(w, what: String) -> void:
+	var foot: Label = w._status_label
+	var outer: Control = foot.get_parent().get_parent()
+	var ok: bool = foot.get_global_rect().end.y <= w.size.y and foot.is_visible_in_tree()
+	print("SHV info e2 %s: window %s column %.0f tall, its minimum now %.0f, footer ends %.0f" % [what, w.size, outer.size.y, outer.get_combined_minimum_size().y, foot.get_global_rect().end.y])
+	_ok("e2 %s: footer on screen" % what, ok)
+
+
+func _rules() -> void:
+	var w = app.generation_rules_window
+	## The first open is the case; the notes' minimum is read at the moment the dialog lays its child out.
+	var foot: Label = w._status_label
+	var trace: Array = []
+	if _ref == "widen":      ## the experiment on the cause: the notes get a real width BEFORE the first open
+		for l in w.find_children("*", "Label", true, false):
+			if (l as Label).autowrap_mode != TextServer.AUTOWRAP_OFF:
+				l.autowrap_mode = TextServer.AUTOWRAP_OFF      ## one line each: their height no longer depends on a width
+				l.clip_text = true
+	if foot != null:
+		for l in w.find_children("*", "Label", true, false):
+			if (l as Label).autowrap_mode != TextServer.AUTOWRAP_OFF and l.custom_minimum_size.x > 0.0:
+				print("SHV info e2 note floor %.0f wide, %d characters, needs %.0f tall before the first open" % [l.custom_minimum_size.x, String(l.text).length(), l.get_combined_minimum_size().y])
+	if foot != null:
+		var o: Control = foot.get_parent().get_parent()
+		o.resized.connect(func() -> void: trace.append([o.size, o.get_combined_minimum_size()]))
+	w.open()
+	await _frames(20)
+	print("SHV info e2 column sizes on first open [size, minimum]: %s" % str(trace.slice(0, 8)))
+	_rules_state(w, "first open")
+	w.size += Vector2i(0, 1)       ## a new window size makes the dialog ask again
+	await _frames(8)
+	_rules_state(w, "1 px taller")
+	w.size -= Vector2i(0, 1)
+	await _frames(8)
+	_rules_state(w, "back")
+	w.size = w.min_size
+	await _frames(8)
+	_rules_state(w, "minimum size")
+	w.size = Vector2i(980, 660)
+	await _frames(8)
+	for ts in [1.15, 1.5, 0.9, 1.0]:
+		DccSettings.set_text_size(ts)
+		app.apply_text_size()
+		await get_tree().create_timer(1.2).timeout
+		## The tablet rebuilds its windows for a text size: the open one is then freed and closed, on both trees.
+		if not is_instance_valid(w) or not w.visible:
+			print("SHV info e2 text size %.2f: the open window was %s by the change" % [ts, "closed" if is_instance_valid(w) else "rebuilt"])
+			w = app.generation_rules_window
+			w.open()
+			await _frames(20)
+		_rules_state(w, "text size %.2f chosen while open" % ts)
+	w.hide()
+	await _frames(4)
+	w.open()
+	await _frames(12)
+	_rules_state(w, "second open")
+	w.hide()
+
+
+# -- 8. g1 ------------------------------------------------------------------------------------------------------------------------
+
+func _bar_leg() -> void:
+	var btn: Button = app._stale_recompute
+	if DccTheme.is_phone():
+		_ok("g1 phone: the status bar is not drawn", not app.status_row.is_visible_in_tree())
+		return
+	var map: Control = app.viewport
+	var texts := {
+		"stale": ["", "stale: hydrology · climate · biomes · civilisation · urban · roads · trade -- a settlement was edited by hand in year 412"],
+		"pass": ["", "generated · 12.3s", "Hurngarngarnhaskcairn is a faction: 143 places, 91234 cells", "undid ▸ 山田 ⧉ Ångström"],
+		"atlas": ["", "atlas 1365 tiles · FINALIZED"],
+		"progress": ["", "pass 11 / 25"],
+		"autosave": ["", "autosave waiting for a saved project"],
+		"mid": ["", "last pass urban morphology · 123456 ms"],
+		"hint": ["", "File ▸ New world… to begin", "A catchment is every cell whose water leaves through this one; click a river to see the whole of it, or press Esc to go back to selecting."],
+	}
+	for ts in [1.0, 0.9, 1.15, 1.3, 1.5]:
+		DccSettings.set_text_size(ts)
+		app.apply_text_size()
+		await get_tree().create_timer(1.3).timeout
+		btn = app._stale_recompute
+		app._stale_timer.stop()
+		var bar: Control = app.status_row.get_parent().get_parent()
+		var rects := {}
+		var tall := {}
+		var combos: Array = [{}]
+		for s in texts:
+			for v in texts[s]:
+				combos.append({s: v})
+		var full := {}
+		for s in texts:
+			full[s] = (texts[s] as Array).back()
+		combos.append(full)
+		for c in combos:
+			for shown in [false, true]:
+				for s in texts:
+					app.set_status(s, String(c.get(s, "")))
+				btn.visible = shown
+				btn.text = "Recomputing…" if c == full and shown else "Recompute"
+				await _frames(2)
+				var g := bar.get_global_rect()
+				var key := "y=%.2f h=%.2f" % [g.position.y, g.size.y]
+				rects[key] = int(rects.get(key, 0)) + 1
+				if rects[key] == 1:
+					tall[key] = str(c).left(90) + " button " + str(shown)
+		print("SHV info g1 text %.2f: %d states, bars %s, window %s, button min %s, label min %.1f, map %s" % [ts, combos.size() * 2, rects, _vp.get_visible_rect().size,
+			btn.get_combined_minimum_size(), (app._status_labels["pass"] as Label).get_combined_minimum_size().y, map.get_global_rect()])
+		_ok("g1 text %.2f: one bar in every state" % ts, rects.size() == 1, str(tall))
+		btn.text = "Recompute"
+	DccSettings.set_text_size(1.0)
+
+
+# == follow-up branch ==================================================================================================
+
+func _civ_ws() -> Node:
+	for n in app.find_children("*", "", true, false):
+		if n.has_method("_tl_apply_filters"):
+			return n
+	return null
+
+
+## The Timeline's own collapse run, then Exist only at each recorded year: does place k on the map still name place k in the list?
+func _gap() -> void:
+	var ws = _civ_ws()
+	app.select_domain("civilization")
+	await _frames(6)
+	ws._tl_sim_mode = "collapse"
+	ws._tl_sim_severity = 0.9
+	ws._tl_sim_step_years = 50
+	app.tl_override_set(0, 300)
+	ws._tl_run_simulation(true)
+	await _frames(6)
+	print("SHV info gap: %s" % ws._tl_sim_out)
+	var years: PackedInt64Array = app.bridge.get_civ_timeline_years()
+	_ok("gap fixture: the run recorded years", years.size() > 2, str(years))
+	ws.tl_set_filter("exist", true)
+	var worst := [0, -1]
+	for y in years:
+		app.tl_set_year(int(y))
+		await _frames(4)
+		var shown: Array = app.viewport.overlay._settlements
+		var all: Array = app.bridge.settlements()
+		var wrong := 0
+		var first := -1
+		for k in shown.size():
+			if k >= all.size() or int(shown[k]["tid"]) != int(all[k]["tid"]):
+				wrong += 1
+				if first < 0:
+					first = k
+		print("SHV info gap year %d: map shows %d of %d places, %d of them stand at another place's number" % [y, shown.size(), all.size(), wrong])
+		if wrong > worst[0]:
+			worst = [wrong, int(y), first]
+	_ok("gap: with Exist only on, every pin on the map carries its own place's number", worst[0] == 0, "worst year %s" % str(worst))
+	if worst[0] > 0:
+		## What the user gets: a real click on the first such pin.
+		app.tl_set_year(worst[1])
+		await _frames(6)
+		var ov = app.viewport.overlay
+		var hit := 0
+		var said := []
+		for k in range(worst[2], mini(worst[2] + 25, ov._settlements.size())):
+			ov.settlement_selected.emit(ov._settlements[k], k)     ## what `map_overlay.gd`'s press handler emits for pin k
+			await _frames(2)
+			var got: Dictionary = app.bridge.settlements()[int(app.selection.get("id", -1))] if String(app.selection.get("kind", "")) == "settlement" else {}
+			if String(got.get("name", "")) != String(ov._settlements[k]["name"]):
+				hit += 1
+				if said.size() < 3:
+					said.append("%s -> %s" % [ov._settlements[k]["name"], got.get("name", "nothing")])
+		_ok("gap: clicking a pin selects that place", hit == 0, "%d of 25 select another: %s" % [hit, str(said)])
+	ws.tl_set_filter("exist", false)
+
+
+## The roster window's own buttons: add, colour, remove, remove down to none, add again. After each: the list's names, and the pins' colours.
+func _factions() -> void:
+	var ws = _civ_ws()
+	var b = app.bridge
+	var w = app.faction_roster_window
+	app.open_faction_roster(1, "overview")
+	await _frames(10)
+	var state := func(what: String) -> void:
+		var facs: Array = b.get_factions()
+		var ids: Array = facs.map(func(f): return int(f["id"]))
+		_ok("factions %s: ids are 1..%d without a gap" % [what, facs.size()], ids == range(1, facs.size() + 1), str(ids))
+		var ov = app.viewport.overlay
+		var bad := []
+		for f in facs:
+			var want := Color8(int(f["color_r"]), int(f["color_g"]), int(f["color_b"]))
+			var i := int(f["id"]) - 1
+			if i >= ov._faction_colors.size() or ov._faction_colors[i] != want:
+				bad.append([f["name"], want.to_html(false), ov._faction_colors[i].to_html(false) if i < ov._faction_colors.size() else "none"])
+		_ok("factions %s: each pin colour is its faction's" % what, bad.is_empty(), str(bad))
+		var box := VBoxContainer.new()
+		add_child(box)
+		ws._fill_faction_economy(box)
+		var got := {}
+		for l in box.find_children("*", "Label", true, false):
+			var t := String(l.text)
+			if t.contains(" -- ") and t.contains("people"):
+				got[t.get_slice(" -- ", 0)] = t
+		var miss := []
+		for e in b.civ_faction_economy():
+			var nm := ""
+			for f in facs:
+				if int(f["id"]) == int(e["faction"]):
+					nm = String(f["name"])
+			var pop := DccUnits.thousands(int(float(e.get("pop", 0.0))))
+			if nm == "" or not String(got.get(nm, "")).contains(pop + " people"):
+				miss.append([e["faction"], nm, pop, got.get(nm, "")])
+		_ok("factions %s: %d rows, each under its own faction's name" % [what, got.size()], miss.is_empty() and got.size() == b.civ_faction_economy().size(), str(miss).left(300))
+		box.free()
+	state.call("as generated")
+	w._add_faction()
+	await _frames(6)
+	state.call("after + Add faction")
+	var last: int = b.civ_faction_count()
+	b.civ_set_faction_color(last, Color8(250, 10, 200))
+	b.civ_set_faction_color(2, Color8(10, 250, 20))
+	w.roster_changed.emit()
+	await _frames(6)
+	app.viewport.refresh_faction_colors()
+	state.call("after two colour picks")
+	for step in 3:
+		w._confirm_remove()
+		await _frames(6)
+		for d in _vp.find_children("*", "AcceptDialog", true, false):
+			if (d as Window).visible and (d as AcceptDialog).ok_button_text == "Remove":
+				(d as AcceptDialog).get_ok_button().pressed.emit()
+		await _frames(8)
+		state.call("after removal %d" % (step + 1))
+	w._add_faction()
+	await _frames(6)
+	state.call("after adding one back")
+
+
+## Every town: the built box against the frame, in five shapes of window; what lies outside; and the frame itself, exact.
+func _frame() -> void:
+	var lines := PackedStringArray()
+	var under := []
+	var out_new := []
+	var shapes := {"dock 1:1": Vector2(84, 84), "5:3": Vector2(868, 508), "3:5": Vector2(468, 808), "4:1": Vector2(1568, 368), "1:4": Vector2(368, 1568)}
+	for t in _towns(999):
+		var lay: Dictionary = t[2]
+		var box: Rect2 = (CityViewerWindow as GDScript).call("fit_box", lay)
+		var dry := lay.duplicate()
+		for w in ["river", "water_poly", "water_mask_runs"]:
+			dry.erase(w)
+		var dbox: Rect2 = (CityViewerWindow as GDScript).call("fit_box", dry)
+		var built := Rect2(dbox.position + dbox.size * (0.08 / 1.16), dbox.size / 1.16)
+		for sh in shapes:
+			var v: Vector2 = shapes[sh]
+			var k := minf(v.x / box.size.x, v.y / box.size.y) / minf(v.x / dbox.size.x, v.y / dbox.size.y)
+			if k < 0.5999:
+				under.append([t[0], sh, snappedf(k, 0.001)])
+		var n := 0
+		for key in ["buildings"]:
+			for poly in lay.get(key, []):
+				for p in poly:
+					n += int(not box.has_point(p) and dbox.has_point(p))
+		for p in lay.get("wall_ring", PackedVector2Array()):
+			n += int(not box.has_point(p))
+		if not box.grow(0.001).encloses(built) or n > 0:
+			out_new.append([t[0], n])
+		var out_q := 0
+		for p in (lay.get("streets", {}) as Dictionary).get("quay", PackedVector2Array()):
+			out_q += int(not box.has_point(p))
+		var hs := 0
+		for poly in lay.get("buildings", []):
+			for p in poly:
+				hs += int(not box.has_point(p))
+		lines.append("%d\t%s\t%s\t%d\t%d" % [t[0], t[1], var_to_str(box), hs, out_q])
+	_write("frames.tsv", "\n".join(lines))
+	_ok("frame: houses keep 60 % in five window shapes, all towns", under.is_empty(), str(under.slice(0, 8)))
+	_ok("frame: nothing of the built mass is lost to the water", out_new.is_empty(), str(out_new.slice(0, 8)))
+	if not _after:
+		return
+	## Generated cases: the limit, the 10 m rule, and that the water is reached.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 24
+	var bad := []
+	var small := 0
+	for c in 50:
+		var b := Rect2(rng.randf_range(-200, 200), rng.randf_range(-200, 200), rng.randf_range(8, 400), rng.randf_range(8, 400))
+		var rw := rng.randf_range(2, 700)
+		var ang := rng.randf() * TAU
+		var gap := rng.randf_range(0.5, maxf(maxf(b.size.x, b.size.y) * 0.6, 30.0) * 0.98)
+		var dir := Vector2.from_angle(ang)
+		var edge := b.get_center() + Vector2(clampf(dir.x * 1e4, -b.size.x * 0.5, b.size.x * 0.5), clampf(dir.y * 1e4, -b.size.y * 0.5, b.size.y * 0.5))
+		var at := edge + dir * gap
+		var g := CityViewerWindow.fit_with_water(b, {"river_w": rw, "river": PackedVector2Array([at, at + dir * 0.5])})
+		var near := Vector2(clampf(at.x, b.position.x, b.end.x), clampf(at.y, b.position.y, b.end.y))
+		if near.distance_to(at) > maxf(maxf(b.size.x, b.size.y) * 0.6, 30.0):
+			continue
+		var need := minf(rw, 10.0) - 0.01
+		var shown := g.grow(0.01).encloses(Rect2(at - Vector2(need, need), Vector2(need, need) * 2.0))
+		var share := minf(b.size.x / g.size.x, b.size.y / g.size.y)
+		## Below 60 % only where the water's own distance plus 10 m asks for it.
+		var forced := b.merge(Rect2(at - Vector2(10, 10), Vector2(20, 20)))
+		var ok := g.grow(0.01).encloses(b) and shown and (share >= 0.5999 or (g.size.x <= maxf(forced.size.x, b.size.x / 0.6) + 0.01 and g.size.y <= maxf(forced.size.y, b.size.y / 0.6) + 0.01))
+		small += int(share < 0.5999)
+		if not ok:
+			bad.append([c, b, rw, at, g])
+	_ok("frame: 50 generated towns: built mass inside, water reached by 10 m, 60 % kept unless those 10 m ask for more", bad.is_empty(), str(bad.slice(0, 2)))
+	print("SHV info frame: %d of 50 generated towns fall under 60 %% through the 10 m rule" % small)
+
+
+## The real window in several shapes: every house corner and wall point of the town is inside its canvas at the opening view.
+func _viewer() -> void:
+	var w = app.city_viewer_window
+	for id in _ids:
+		app.open_city_viewer(id)
+		await _frames(20)
+		for sz in ([Vector2i(900, 560), Vector2i(460, 780), Vector2i(1200, 460)] if not DccTheme.is_phone() else [Vector2i.ZERO]):
+			if sz != Vector2i.ZERO:
+				w.size = sz
+				await _frames(8)
+			var vt: Dictionary = w._view_transform()
+			var lay: Dictionary = w._layout
+			var n := 0
+			var out := 0
+			var pts: Array = [lay.get("wall_ring", PackedVector2Array())]
+			if (pts[0] as PackedVector2Array).is_empty():
+				pts = lay.get("buildings", [])
+			for poly in pts:
+				for p in poly:
+					var q: Vector2 = vt["origin"] + p * float(vt["scale"])
+					n += 1
+					out += int(not Rect2(Vector2.ZERO, w._canvas.size).has_point(q))
+			var bb: Rect2 = w._fit_box()
+			_ok("viewer town %d in a %s canvas: %d built points, all on it" % [id, w._canvas.size, n], n > 0 and out == 0, "%d outside, frame %s" % [out, bb.size])
+		w.hide()
+		await _frames(4)
+
+
+## What a user does with colours and factions, and no refresh but the app's own: is each faction's pin colour its roster colour afterwards?
+func _colours() -> void:
+	var b = app.bridge
+	var w = app.faction_roster_window
+	var ov = app.viewport.overlay
+	app.open_faction_roster(1, "overview")
+	await _frames(10)
+	var check := func(what: String) -> void:
+		var bad := []
+		for f in b.get_factions():
+			var want := Color8(int(f["color_r"]), int(f["color_g"]), int(f["color_b"]))
+			var i := int(f["id"]) - 1
+			if i >= ov._faction_colors.size() or ov._faction_colors[i] != want:
+				bad.append("%s roster %s, map %s (%d places)" % [f["name"], want.to_html(false), ov._faction_colors[i].to_html(false) if i < ov._faction_colors.size() else "fallback " + ov._faction_color(i + 1).to_html(false), int(f["settlement_count"])])
+		_ok("colours %s" % what, bad.is_empty(), str(bad))
+	check.call("as generated")
+	b.civ_set_faction_color(2, Color8(10, 250, 20))
+	w.roster_changed.emit()          ## what the picker's handler does after the engine write
+	await _frames(20)
+	check.call("after a colour pick for faction 2")
+	w._add_faction()
+	await _frames(20)
+	check.call("after + Add faction")
+	var id: int = b.civ_faction_count()
+	app.transfer_settlement(0, id)
+	await _frames(20)
+	for d in _vp.find_children("*", "AcceptDialog", true, false):
+		if (d as Window).visible and (d as AcceptDialog).ok_button_text != "" and not d.title.contains("FACTION"):
+			print("SHV info colours: dialog '%s' ok '%s'" % [d.title, d.ok_button_text])
+			(d as AcceptDialog).get_ok_button().pressed.emit()
+	await _frames(20)
+	check.call("after the largest place joins the new faction")
+	w._confirm_remove()
+	await _frames(6)
+	for d in _vp.find_children("*", "AcceptDialog", true, false):
+		if (d as Window).visible and (d as AcceptDialog).ok_button_text == "Remove":
+			(d as AcceptDialog).get_ok_button().pressed.emit()
+	await _frames(20)
+	check.call("after removing it again")

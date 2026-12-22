@@ -116,15 +116,9 @@ func sentence(s: Dictionary) -> String:
 		out += "; %d now on water %s hidden, not deleted" % [int(wet), "is" if int(wet) == 1 else "are"]
 	return out + "."
 
-## A map width in the current unit, whole numbers, comma-grouped: `1,200 km`, `746 mi`.
+## A map width in the current unit, whole numbers, grouped: `1 200 km`, `746 mi`.
 func _km(km: float) -> String:
-	var v := int(round(DccUnits.to_unit(km)))
-	var s := str(absi(v))
-	var out := ""
-	while s.length() > 3:
-		out = "," + s.substr(s.length() - 3) + out
-		s = s.substr(0, s.length() - 3)
-	return "%s%s%s %s" % ["-" if v < 0 else "", s, out, DccUnits.suffix()]
+	return "%s %s" % [DccUnits.thousands(int(round(DccUnits.to_unit(km)))), DccUnits.suffix()]
 
 # -- Bookkeeping the tool calls ---------------------------------------------------
 

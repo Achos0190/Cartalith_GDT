@@ -5738,7 +5738,8 @@ func _pwn_compute(kind: String) -> Dictionary:
 					"faction": int(s.get("faction", 0)), "x": float(s.get("x", 0)),
 					"y": float(s.get("y", 0)), "index": i})
 			## A5: "Sorted by class, then population" (largest first), then name
-			## so equal rows keep one order between rebuilds.
+			## and the row index (FX-03: two places can share class, population
+			## and name) so equal rows keep one order between rebuilds.
 			rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 				var ra := PWN_CLASSES.find(String(a["class"]))
 				var rb := PWN_CLASSES.find(String(b["class"]))
@@ -5746,7 +5747,9 @@ func _pwn_compute(kind: String) -> Dictionary:
 					return ra < rb
 				if int(a["population"]) != int(b["population"]):
 					return int(a["population"]) > int(b["population"])
-				return String(a["name"]) < String(b["name"]))
+				if String(a["name"]) != String(b["name"]):
+					return String(a["name"]) < String(b["name"])
+				return int(a["index"]) < int(b["index"]))
 		"province", "continent", "faction":
 			var src: Array = bridge.provinces() if kind == "province" \
 				else (bridge.continents() if kind == "continent" else bridge.get_factions())

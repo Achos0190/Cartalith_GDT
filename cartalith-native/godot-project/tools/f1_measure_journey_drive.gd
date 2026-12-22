@@ -60,12 +60,13 @@ func _screen(gx: float, gy: float) -> Vector2:
 	return ov.get_global_transform_with_canvas() * ov._point_to_screen(Vector2(gx, gy), rect)
 
 
-## `DccUnits.format_thousands` as the planner prints it: whole km, a space between thousands.
-func _thousands(km: float) -> String:
+## Whole km in groups of three with `sep` between them: U+202F on screen, an ordinary space in a name the project saves
+## (Ruling LC item 7, Q-4, and FX-13). Written out here, never read from the shell.
+func _thousands(km: float, sep: String) -> String:
 	var n := str(int(round(km)))
 	var out := ""
 	while n.length() > 3:
-		out = " " + n.substr(n.length() - 3) + out
+		out = sep + n.substr(n.length() - 3) + out
 		n = n.substr(0, n.length() - 3)
 	return n + out
 
@@ -192,14 +193,14 @@ func _one_mode(ctx, form: String, mode: String, gs: Vector2) -> void:
 	_check(ctx, "%s/%s the journey is never shorter than the measured chain" % [form, mode], want > 0.0 and rkm >= want * 0.99, "measure %.1f, route %.1f" % [want, rkm])
 	## 3. F1's fix: the journey says what it came from and why its km differ. Literals, not the dock's own helpers.
 	var label: String = {"distance": "Distance", "area": "Area", "radius": "Radius"}.get(mode, mode)
-	var want_name := "From %s measure (%s km straight)" % [label, _thousands(want)]
+	var want_name := "From %s measure (%s km straight)" % [label, _thousands(want, " ")]
 	_check(ctx, "%s/%s the route is named for its measure" % [form, mode], String(rt.get("name", "")) == want_name, "name '%s', wanted '%s'" % [rt.get("name", ""), want_name])
 	var shown := DriveCtx.dump_ui(ctx, want_name)
 	ctx.log("F1 %s/%s: the name is drawn by %s" % [form, mode, str(shown.map(func(e): return e["path"]))])
 	_check(ctx, "%s/%s the planner's route list shows that name" % [form, mode], not shown.is_empty())
 	## The status bar tail slot is dropped by the tablet and phone fit pass, so the line is asserted where it is drawn.
 	if form == "desktop":
-		_check(ctx, "%s/%s the status line says why the km differ" % [form, mode], not DriveCtx.dump_ui(ctx, "Planned along terrain: %s km; as measured (straight between the points): %s km" % [_thousands(rkm), _thousands(want)]).is_empty())
+		_check(ctx, "%s/%s the status line says why the km differ" % [form, mode], not DriveCtx.dump_ui(ctx, "Planned along terrain: %s km; as measured (straight between the points): %s km" % [_thousands(rkm, "\u202f"), _thousands(want, "\u202f")]).is_empty())
 	if form == "phone":
 		app.phone_hide_right_sheet()
 	# back to the map for the next mode: Escape closes the desktop planner window; the swap forms return to WORLD

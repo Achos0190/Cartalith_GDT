@@ -20,6 +20,44 @@ const _TextSize := preload("res://shell/dcc_text_size.gd")
 ## These functions are the only sanctioned way to draw those levels, so the
 ## rule is enforced by there being nothing deeper to call.
 
+# -- Row order ----------------------------------------------------------------
+
+## A new array of `rows`, largest `key.call(row)` first; rows with equal keys keep the order they came in, which is
+## the engine's own row index. Every "by population" list goes through this (Ruling LC item 7, FX-03): `sort_custom`
+## is not stable, so a comparator on population alone let equal places swap when anything else in the list changed.
+## `key` may return a number, or an `Array` compared element by element for a second key. `rows` itself is not touched.
+## Must stay a STRICT order (never `>=`): the engine's introsort reads out of order, or errors, on a comparator that
+## calls two rows each before the other.
+static func largest_first(rows: Array, key: Callable) -> Array:
+	var keyed: Array = []
+	for i in rows.size():
+		keyed.append([key.call(rows[i]), i, rows[i]])
+	keyed.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
+	return keyed.map(func(k: Array) -> Variant: return k[2])
+
+
+# -- Menu walk ----------------------------------------------------------------
+
+## The one recursive walk over a live menu (Ruling LC item 18, S-03): calls `visit(popup, i)` for EVERY item of `popup`,
+## separators and blank rows included, in menu order, then goes into the item's submenu when it has one. Which rows a
+## surface lists is its visitor's business (`CommandIndex._index_item`, `ShortcutsDialog._list_item`); the descent is not,
+## so no surface can lose the commands of a submenu by the order of its own tests. A visitor that returns `true` stops the
+## descent into that item's submenu; returning nothing goes on. `enter(popup)`, when given, runs once per popup before its
+## items are counted. Must never emit `about_to_popup` itself: some of those handlers act (`command_index.gd`'s header).
+## The phone's MENU (`phone_menu.gd`) is not a caller: it draws one popup per page and never recurses.
+static func walk_menu(popup: PopupMenu, visit: Callable, enter := Callable()) -> void:
+	if enter.is_valid():
+		enter.call(popup)
+	for i in popup.item_count:
+		var stop: Variant = visit.call(popup, i)
+		var sub := popup.get_item_submenu(i)
+		if stop == true or sub == "":
+			continue
+		var node := popup.get_node_or_null(NodePath(sub))
+		if node is PopupMenu:
+			walk_menu(node as PopupMenu, visit, enter)
+
+
 # -- L2 category --------------------------------------------------------------
 
 ## A collapsible category. Returns the body VBox (the caller fills it). There is

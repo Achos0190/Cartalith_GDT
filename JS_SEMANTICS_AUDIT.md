@@ -29,6 +29,12 @@ proved. §2.4, §2.5, §3, §4.4, §5 and §6.2 carry the result.
 The document is kept current rather than superseded, because it is meant to be
 read *before* porting, not after.
 
+**2026-12-22, why the helpers matter now (Ruling LE item 2).** The reason is no longer the HTML: the platform's own `sin`, `exp`
+or `hypot` may round differently on Windows and Android, and `cartalith-jsmath` is our own code, so one seed gives one world on
+every device. A call that shapes a world therefore takes a helper even where it ports no reference line (`REFACTOR_PLAN.md`
+FX-10b, FX-10c). The list for `sin`, `cos`, `atan2`, `log`, `log10` and `acos`, with those that have no helper (`pow`, `tan`, `log2`), is
+`cartalith-native/docs/evidence/refactor-r1.5-fx10c-2026-12-22/README.md`.
+
 ---
 
 ## 1. The catalogue

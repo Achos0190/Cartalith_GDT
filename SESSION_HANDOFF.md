@@ -223,7 +223,8 @@ relaunch.
   unique `config/name` and a cleared user-data dir (Godot has no
   `--user-data-dir`), and a probe restores any persisted
   `cartalith_settings.cfg` setting it changes, at every exit path.
-- **A golden re-baseline needs an owner ruling.** Divergence ships `false` in
+- **A golden re-baseline needs an owner ruling.** (Ruling LE gives it for `REFACTOR_PLAN.md` RR-4, once the owner has approved
+  every world-mover, and not before.) Divergence ships `false` in
   `cartalith_engine::WorldParams::defaults()`, `true` in
   `cartalith_godot::params::defaults()`; new params need `PARAMS` + `JS_PATHS`
   rows. Prefer identity by **control flow** over identity by arithmetic. A
