@@ -1,0 +1,5 @@
+use std::io::Read; use std::hint::black_box as bb;
+fn main(){let mut b=vec![];std::io::stdin().read_to_end(&mut b).unwrap();let n=b.len()/32;let mut t=std::collections::BTreeMap::<u64,(u32,u32,u32)>::new();
+for k in 0..n{let g=|j:usize|f64::from_le_bytes(b[k*32+j*8..k*32+j*8+8].try_into().unwrap());let(f,x,y,v)=(g(0) as u64,bb(g(1)),bb(g(2)),g(3));let s=match f/10{0=>x.powf(y),1=>x.tan(),2=>x.log2(),_=>if y==2.0{x*x}else{x*x*x}};let e=t.entry(f).or_default();e.0+=1;e.1+=(s!=v) as u32;e.2+=(s as f32!=v as f32) as u32;}
+let nm=|f|match f{0=>"pow, site exponents (0.15 to 3, -2 to -0.22), bases 0 to 5",1=>"pow(area, m), bases 1 to 1e6",2=>"pow(10, x)",3=>"_umHarbourScale pow(pop/3000, 0.4), pops 1..40000",4=>"channelThreshold pow, density 0.5 to 2",10=>"tan, 0 to 89 degrees",20=>"log2, 1e-3 to 4e4",21=>"log2, whole numbers 1..20000 (assign_plates)",30=>"pow(x, 2) against x*x (powi)",31=>"pow(x, 3) against x*x*x (powi)",_=>"?"};
+println!("function\targuments\tstd differs from V8\tas f32");for(f,e) in t{println!("{}\t{}\t{}\t{}",nm(f),e.0,e.1,e.2)}}

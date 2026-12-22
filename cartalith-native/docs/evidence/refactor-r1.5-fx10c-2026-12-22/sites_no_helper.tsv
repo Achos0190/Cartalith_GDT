@@ -1,0 +1,123 @@
+class	site at c7a3e8d61	function	calls	reference line (v2.10 unless named)	line
+PARITY-BOUND	civ/src/lib.rs:1743	forager_floor_km2	powf	6185	10f64.powf(FORAGER_NPP_SLOPE * npp_c + FORAGER_NPP_INTERCEPT)
+PARITY-BOUND	civ/src/lib.rs:13623	jp_consumption_factors	powi	18172	1.0 + (pm - 1.0).powi(2) * 2.0
+PARITY-BOUND	civ/src/lib.rs:17003	civ_transfer_overhead	powi	19205	.powi(n_transshipments.max(0).min(i32::MAX as i64) as i32)
+PARITY-BOUND	civ/src/lib.rs:19476	jp_plan_full	powi	19356	let camp_r2 = (world.gw as f64 / 60.0).max(5.0).powi(2);
+PARITY-BOUND	civ/src/timeline.rs:1486	civ_gravity_migrate	powf	24756	dist_w[j] = 1.0 / d_km.powf(CIV_MIGRATE_BETA);
+PARITY-BOUND	civ/src/timeline.rs:1682	civ_collapse_step	powf	24810	let surv_frac = (1.0 - rates.m).powf(f64::from(step_years));
+PARITY-BOUND	civ/src/timeline.rs:1683	civ_collapse_step	powf	24810	let mig_frac = 1.0 - (1.0 - rates.g).powf(f64::from(step_years));
+PARITY-BOUND	civ/src/trade.rs:454	deliverable	powf	24008	2f64.powf(-dist_km / d)
+PARITY-BOUND	civ/src/urban_adapter.rs:565	um_harbour_scale	powf	22148	let s = (js_max(1.0, pop) / 3000.0).powf(0.4);
+PARITY-BOUND	civ/src/wildlife.rs:530	wild_sig2	powf	6568	let d = 10f64.powf(x.log10().floor() - 1.0);
+PARITY-BOUND	civ/src/wildlife.rs:568	region_richness	powf	6574	js_min(1.6, js_max(1e-6, (rec.lat_abs * std::f64::consts::PI / 180.0).cos()).powf(-0.5)),
+PARITY-BOUND	civ/src/wildlife.rs:570	region_richness	powf	6575	o.c * area_km2.powf(z) * js_max(0.0, rec.nppn).powf(0.7) * (1.0 + o.k_h * tri_n) * lat_f
+PARITY-BOUND	civ/src/wildlife.rs:652	assign_wildlife	powf	6596	let demand = 70.0 * en.mass_kg.powf(0.75) * 365.0 * 2.0;
+PARITY-BOUND	climate/src/geoid.rs:127	geoid_rot_k	powi	5000,5011	(24.0 / rotation_hours.max(1.0)).powi(2) * radius_rel / g.max(0.05)
+PARITY-BOUND	climate/src/lib.rs:42	rotation_contrast_k	powf	5104	(24.0 / rotation_hours.max(1.0)).powf(0.25)
+PARITY-BOUND	climate/src/tides.rs:114	compute_tide_field	powf	5032	let green = js_min(3.0, (depth.max(0.02) / 0.4).powf(-0.25));
+PARITY-BOUND	erosion/src/lib.rs:1035	stream_power_core_with	powf	4184	area.par_iter().map(|&a| 0.005 * (a as f64).powf(0.5)).collect()
+PARITY-BOUND	erosion/src/lib.rs:1260	mfd_area_scatter_serial	powf	4150	sw += sl.powf(1.1);
+PARITY-BOUND	erosion/src/lib.rs:1283	mfd_area_scatter_serial	powf	4153	area[j] = (area[j] as f64 + a * sl.powf(1.1) / sw) as f32;
+PARITY-BOUND	erosion/src/lib.rs:1338	mfd_area_scatter_blocked	powf	4150,4153	let pw = sl.powf(1.1);
+PARITY-BOUND	erosion/src/lib.rs:1782	stream_power_routing	powf	4173	*cc_i = k_coef * (1.0 + ck * 2.0 * rain[i] as f64) * dt * (area[i] as f64).powf(m) / l;
+PARITY-BOUND	erosion/src/lib.rs:1793	stream_power_routing	powf	4173	*cc_i = ki * dt * (area[i] as f64).powf(m) / l;
+PARITY-BOUND	erosion/src/passes.rs:925	glacial_core	powf	4246	let e = p.kg * p.g * (flow[i] as f64).powf(p.mg) * slope * 0.001;
+PARITY-BOUND	godot/src/render.rs:4272	build_sun_shadow	tan	8060	let tan_alt = alt_deg.to_radians().tan();
+PARITY-BOUND	godot/src/render.rs:4506	build_crest	powf	8016	let sg = (g / CREST_SLOPE_HI).min(1.0).powf(1.5);
+PARITY-BOUND	godot/src/render.rs:6585	geo_exposure	powf	7810	let gr2 = (slope / 0.08).min(1.0).powf(1.5);
+PARITY-BOUND	godot/src/render.rs:6902	material_weights	powf	7675	let vp0 = m_adj.powf(0.7) * tn.powf(0.5) * sd0.max(0.0).powf(0.8);
+PARITY-BOUND	godot/src/render.rs:6908	material_weights	powf	7682	let vp_raw = meff.powf(0.7) * tn.powf(0.5) * soil_d.max(0.0).powf(0.8);
+PARITY-BOUND	godot/src/render.rs:6921	material_weights	powf	7689	let rexp = sl.powf(1.8) * (1.0 - vp) * (1.0 - meff) + convex * 0.25;
+PARITY-BOUND	godot/src/render.rs:7386	rock_slope_mix	powf	7789	clamp01((slope / 0.08).min(1.0).powf(1.5) * k)
+PARITY-BOUND	godot/src/render.rs:8445	land_color	powf	7867	let light = appearance.relief_ambient + appearance.relief_gain * shade.powf(0.85);
+PARITY-BOUND	godot/src/render.rs:8517	land_color	powf	7882	let dist = clamp01(dx.hypot(dy) * 1.9).powf(2.2);
+PARITY-BOUND	godot/src/render.rs:9067	apply_waves	powi	8556	.powi(3);
+PARITY-BOUND	godot/src/sample_bridge.rs:1366	flow_px	powf	8528	let t = (a.powf(1.6) * 2.4).min(1.0);
+PARITY-BOUND	hydrology/src/lib.rs:689	channel_threshold	powf	4553	(base_thresh / density) * (1.0 + RIVER_SLOPE_K * slope_n).powf(-dexp)
+PARITY-BOUND	spatial/src/pyramid.rs:115	pyramid_level_for_zoom	log2	10602	let lvl = cartalith_jsmath::js_round(want.log2());
+PARITY-BOUND	terrain/src/lib.rs:580	assign_plates	log2	2791	let max_step = 1u32 << (max_dim.log2().ceil() as u32);
+PARITY-BOUND	terrain/src/lib.rs:2761	stamp_one_volcano	powf	3470	let mut add = h * (1.0 - t).powf(1.6 - age * 0.8);
+PARITY-BOUND	terrain/src/lib.rs:4167	stamp_craters	powf	3573	let rad_cells = clamp_feature_radius_cells(rad_km * g.powf(-0.22) / cell_km, gw, gh);
+PARITY-BOUND	terrain/src/sculpt.rs:1762	eval	powf	8897	let peak = r.powf(peak_sharpness);
+PARITY-BOUND	terrain/src/sculpt.rs:1827	eval	powf	8934	let wall = wall.powf(1.0 / (0.35 + wall_steepness * 1.4));
+PARITY-BOUND	terrain/src/sculpt.rs:1895	eval	powf	8966	let bowl = (1.0 - t).powf(1.6);
+PARITY-BOUND	terrain/src/sculpt.rs:2007	freehand_shape	powf	8999	(false, amount * 1.5 * 0.0f64.max(1.0 - t).powf(1.8))
+PARTNER	godot/src/render.rs:7731	flat_land_light	powf	partner:land_color(7867)	a.relief_ambient + a.relief_gain * shade.powf(0.85)
+PARTNER	gpu/src/lib.rs:2418	dispatch_gpu_assign_plates	log2	partner:assign_plates(2791)	let max_step = 1u32 << (max_dim.log2().ceil() as u32);
+UNSURE	civ/src/manpower.rs:1342	duration_coefficient	powf	v2.71:19466	d_long * s_long.powf(duration_exponent())
+UNSURE	civ/src/manpower.rs:1373	sustainable_days	powf	v2.71:19515	let raw = duration_coefficient() / share.powf(duration_exponent()) * capability;
+UNSURE	civ/src/manpower.rs:1388	share_for_days	powf	v2.71:19511	(duration_coefficient() * capability / days).powf(1.0 / duration_exponent())
+UNSURE	terrain/src/lib.rs:3946	crater_diameter_km	powf	v2.71:4657	let ratio_b = (d_min / d_max).powf(b);
+UNSURE	terrain/src/lib.rs:3951	crater_diameter_km	powf	v2.71:4659	(d_min * denom.powf(-1.0 / b)).min(d_max)
+PORT-ONLY	civ/src/belief.rs:1495	belief_step_in	powf	-	let freq = prev[i].share[r].max(0.0).powf(BELIEF_CONFORMITY_K);
+PORT-ONLY	civ/src/border_terrain.rs:197	territory_friction	powf	-	let biome = crate::civ_biome_friction(t.biome[i]).powf(s);
+PORT-ONLY	civ/src/border_terrain.rs:198	territory_friction	powf	-	let marsh = crate::civ_swamp_penalty(Some(t.flow), t.flow_thresh, t.field[i] as f64, t.sea, i).powf(s);
+PORT-ONLY	civ/src/landmark.rs:4000	influence	powf	-	acc += p / d_km.powf(GRAVITY_BETA);
+PORT-ONLY	civ/src/landmark/raised_kinds.rs:318	pool_temple	powf	-	(pop / ((pd[i] as f64) * cell).max(cell).powf(GRAVITY_BETA)) as f32
+PORT-ONLY	civ/src/landmark/raised_kinds.rs:639	pool_monument	powf	-	weight += s.population / d.powf(GRAVITY_BETA);
+PORT-ONLY	civ/src/landmark/raised_kinds.rs:760	pool_pilgrimage	powf	-	.map(|(d, s)| if s.population.is_finite() && s.population > 0.0 { s.population / d.max(cell).powf(GRAVITY_BETA) } else { 0.0 })
+PORT-ONLY	civ/src/manpower.rs:310	soldier_upkeep	powf	-	base * (fee / INDUSTRIAL_UPKEEP_REFERENCE_FEE).powf(INDUSTRIAL_UPKEEP_FEE_EXPONENT)
+PORT-ONLY	civ/src/manpower.rs:1617	manpower_with_levy_bonus	powf	-	e.powf(BUDGET_ECOLOGY_EXPONENT)
+PORT-ONLY	civ/src/manpower.rs:1663	manpower_with_levy_bonus	powf	-	if e > 1.0 { js_min(FIELD_CAP, field_share * e.powf(FORAGE_EXPONENT)) } else { field_share };
+PORT-ONLY	civ/src/river_class.rs:223	depth_m	powf	-	DEPTH_COEFF_C * q_m3s.max(0.0).powf(DEPTH_EXPONENT_F)
+PORT-ONLY	civ/src/river_class.rs:236	current_ms	powf	-	Some((depth_m(q_m3s).powf(2.0 / 3.0) * slope.max(SLOPE_MIN).sqrt() / MANNING_N).min(CURRENT_CAP_MS))
+PORT-ONLY	engine/src/continuous_lod.rs:175	entry_gain	log2	-	smoothstep01((zoom / zoom_entry).log2())
+PORT-ONLY	engine/src/continuous_lod.rs:232	boost_level	log2	-	let l = ((gw as f64 - 1.0) / BOOST_FOOTPRINT_CELLS).log2();
+PORT-ONLY	engine/src/lib.rs:3738	peak_law	powf	-	PEAK_BASE_M + PEAK_RANGE_M * (1.0 - (-(energy_cm_yr.max(0.0) / scale_cm).powf(PEAK_SHAPE)).exp()) * (1.0 - (-map_width_km.max(0.0) / size_km).exp())
+PORT-ONLY	erosion/src/construction.rs:633	construct_with_budget	powf	-	let kc = |r: Rock| (r.props().kappa as f64).powf(inp.contrast);
+PORT-ONLY	erosion/src/lib.rs:442	critical_talus	tan	-	theta_c_deg.to_radians().tan() * cell_m * (1.0 - sea) / peak_m
+PORT-ONLY	erosion/src/lib.rs:771	kappa_multiplier	powf	-	(rock.props().kappa as f64).powf(contrast)
+PORT-ONLY	erosion/src/passes.rs:665	table	powf	-	cartalith_terrain::geology::Rock::ALL.map(|r| (prop(r.props()) as f64).powf(self.contrast))
+PORT-ONLY	erosion/src/passes.rs:685	gamma_multiplier	powf	-	(rock.props().gamma as f64).powf(contrast)
+PORT-ONLY	erosion/src/passes.rs:692	rho_multiplier	powf	-	(rock.props().rho as f64).powf(contrast)
+PORT-ONLY	godot/src/adjust.rs:455	levels_channel	powf	-	let t = t.powf(1.0 / gamma);
+PORT-ONLY	godot/src/adjust.rs:571	eotf	powf	-	let l = if a <= 0.04045 { a / 12.92 } else { ((a + 0.055) / 1.055).powf(2.4) };
+PORT-ONLY	godot/src/adjust.rs:578	oetf	powf	-	let e = if a <= 0.0031308 { a * 12.92 } else { 1.055 * a.powf(1.0 / 2.4) - 0.055 };
+PORT-ONLY	godot/src/colour_import.rs:357	srgb_oetf	powf	-	if l <= 0.003_130_8 { 12.92 * l } else { 1.055 * l.powf(1.0 / 2.4) - 0.055 }
+PORT-ONLY	godot/src/export_raster.rs:246	file_model_scale	powf	-	(w as f64 / FILE_MODEL_REF).powf(-decay) * (gw as f64 / FILE_MODEL_REF).powf(grid_exp)
+PORT-ONLY	godot/src/export_raster.rs:317	jpeg_quality_factor	log2	-	let t = upsample.max(1.0).log2() / 2.0;
+PORT-ONLY	godot/src/lod_bridge.rs:291	max_level_for_map	log2	-	let z = f64::from(z_base()) + margin + (l / DETAIL_FLOOR_KM).log2();
+PORT-ONLY	godot/src/lod_bridge.rs:407	continuous_level	log2	-	want.log2()
+PORT-ONLY	godot/src/print_gamut.rs:217	linear_rgb	powf	-	let t = (1.0 - x + x * self.solid[i][c].powf(1.0 / YULE_NIELSEN_N)).powf(YULE_NIELSEN_N);
+PORT-ONLY	godot/src/print_gamut.rs:559	srgb_eotf	powf	-	if v <= 0.040_45 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+PORT-ONLY	godot/src/print_sheet.rs:185	nice_floor	powf	-	let p = 10f64.powf(x.log10().floor());
+PORT-ONLY	godot/src/print_sheet.rs:192	ratio_text	powf	-	let p = 10f64.powf(n.log10().floor() - 2.0).max(1.0);
+PORT-ONLY	godot/src/render.rs:4718	build_lights	powf	-	let w = ((1.0 + theta.cos()) * 0.5).powf(p);
+PORT-ONLY	godot/src/render.rs:6629	apply_ice_cover	powf	-	let gr2 = (slope / 0.08).min(1.0).powf(1.5);
+PORT-ONLY	godot/src/render.rs:7358	apply_canopy	powf	-	let d = d.signum() * d.abs().powf(0.8);
+PORT-ONLY	godot/src/render.rs:7399	rock_slope_mix_deg	powf	-	clamp01((deg / knee_deg).min(1.0).powf(1.5) * k)
+PORT-ONLY	godot/src/render.rs:8355	land_color	powf	-	let d = d.signum() * d.abs().powf(0.65);
+PORT-ONLY	godot/src/render.rs:10423	gamma_channel	powf	-	255.0 * (v / 255.0).max(0.0).powf(exponent)
+PORT-ONLY	godot/src/render.rs:10607	srgb_eotf	powf	-	((v + 0.055) / 1.055).powf(2.4)
+PORT-ONLY	godot/src/render.rs:10617	srgb_oetf	powf	-	1.055 * v.powf(1.0 / 2.4) - 0.055
+PORT-ONLY	godot/src/render.rs:12831	detail_scale_u	log2	-	(-cells_per_px.log2() / DETAIL_SCALE_OCTAVES).clamp(-1.0, 1.0)
+PORT-ONLY	godot/src/render.rs:12956	crest_step_for_scale	powf	-	let s = (1.0 / cells_per_px).powf(k);
+PORT-ONLY	godot/src/render.rs:12985	tile_river_thresh	powf	-	let t = base * cells_per_px.powf(RIVER_THRESH_SCALE_EXP * k);
+PORT-ONLY	godot/src/river_realism.rs:61	hydraulic_full_width	powf	-	Some(w_max * (q / q_max).min(1.0).powf(HYDRAULIC_B))
+PORT-ONLY	godot/src/river_realism.rs:128	tone_order	powf	-	TONE_ORDER_HEAD + (TONE_ORDER_TRUNK - TONE_ORDER_HEAD) * (1.0 - u).powf(TONE_GAMMA)
+PORT-ONLY	godot/src/river_stroke.rs:1415	visible_share_at	powf	-	start.max(1e-6).powf(1.0 - z.ln() / Z_FULL.ln()).min(1.0)
+PORT-ONLY	godot/src/volcano_look.rs:698	trap_riser	tan	-	let band_km = RISER_SHARE * step / 1000.0 / slope_deg.to_radians().tan().max(1e-6);
+PORT-ONLY	gpu/src/lib.rs:2702	dispatch_gpu_flow	log2	-	let rounds = (n as f64).log2().ceil().max(1.0) as u32;
+PORT-ONLY	spatial/src/colour_paint/material.rs:239	new	powf	-	plate_km: PLATE_KM_COARSE * (PLATE_KM_FINE / PLATE_KM_COARSE).powf(d),
+PORT-ONLY	spatial/src/colour_paint/material.rs:293	base_heat	powf	-	let prof = (s / self.depth_km).clamp(0.0, 1.0).powf(0.8);
+PORT-ONLY	spatial/src/colour_paint/material.rs:324	sample	powf	-	let mut width = CRACK_COLD + CRACK_HOT * t.powf(1.5);
+PORT-ONLY	terrain/src/amplify.rs:415	new	log2	-	let j_lo = (lam_ref / l).log2().floor() as i32 + 1;
+PORT-ONLY	terrain/src/amplify.rs:416	new	log2	-	let j_hi = (2.0 * lam_ref / lam_min).log2().ceil() as i32 - 1;
+PORT-ONLY	terrain/src/amplify.rs:422	new	log2	-	let h_exp = -km.octave_gain.log2();
+PORT-ONLY	terrain/src/amplify.rs:427	new	log2	-	let w = smooth01((l / lam).log2()) * smooth01((lam / lam_min).log2() + 1.0);
+PORT-ONLY	terrain/src/amplify.rs:438	new	powf	-	oct.push((lam, s, c, (lam / l).powf(h_exp), w, seed));
+PORT-ONLY	terrain/src/amplify.rs:1089	z_base_for_tile_size	log2	-	AmplifyOpts::default().z_base + (1024.0 / tile_size.max(1) as f64).log2().round() as i32
+PORT-ONLY	terrain/src/belt/structure.rs:867	nose	powf	-	let mut v = (std::f64::consts::PI * t).sin().max(0.0).powf(NOSE);
+PORT-ONLY	terrain/src/lava_flows.rs:581	fissure	powf	-	let len_km = FISSURE_LEN_KM.0 * (FISSURE_LEN_KM.1 / FISSURE_LEN_KM.0).powf(h(0, 11));
+PORT-ONLY	terrain/src/lava_flows.rs:630	fissure	powf	-	let budget = FED_LEN_KM.0 * (FED_LEN_KM.1 / FED_LEN_KM.0).powf(h(j as i32, 37));
+PORT-ONLY	terrain/src/lava_flows.rs:812	trace	powf	-	let budget = lmin * (lmax / lmin).powf(u_len);
+PORT-ONLY	terrain/src/lava_flows.rs:817	trace	powf	-	let lgj = if newest { lg } else { lg + (lb - lg) * h(j, 9017).powf(0.6) };
+PORT-ONLY	terrain/src/lava_flows.rs:838	trace	powf	-	flows.push(LavaFlow { edifice: k as u32, years: if newest { volcano_attr::years(e) } else { 10f64.powf(lgj) }, active: newest && act == Activity::Active, basaltic, source
+PORT-ONLY	terrain/src/lava_flows.rs:846	trace	powf	-	let lg_old = lg + (lb - lg) * h(0, 9101).powf(0.6);
+PORT-ONLY	terrain/src/lava_flows.rs:849	trace	powf	-	for (f, (years, active, off, fed)) in [(volcano_attr::years(e), act == Activity::Active, 0.0, 4usize), (10f64.powf(lg_old), false, off_km, 2)].into_iter().enumerate() {
+PORT-ONLY	terrain/src/lib.rs:1883	edifice_cone	powf	-	h * (1.0 - t.powf(a)).powf(b)
+PORT-ONLY	terrain/src/lib.rs:3848	crater_lambda	powf	-	let size_factor = (CRATER_RATE_REF_D_KM / d_min_km).powf(CRATER_SFD_EXPONENT);
+PORT-ONLY	terrain/src/planet_window.rs:152	coast_detail_km	powf	-	let fall = 0.5f64.powf(COAST_DETAIL_H);
+PORT-ONLY	terrain/src/volcano_attr.rs:77	legacy_age_years	powf	-	10f64.powf(AGE_LOG10_MIN + AGE_LOG10_SPAN * age01.clamp(0.0, 1.0))
+PORT-ONLY	terrain/src/volcano_attr.rs:119	respread_age_years	powf	-	10f64.powf(lg)
+PORT-ONLY	urban/src/plaza.rs:364	square_scale	powf	-	let law_m2 = SETTLED_LAW.0 * pop.max(1.0).powf(SETTLED_LAW.1) * 1e4;
