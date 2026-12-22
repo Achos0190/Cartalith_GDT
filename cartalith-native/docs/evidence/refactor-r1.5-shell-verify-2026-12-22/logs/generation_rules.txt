@@ -1,0 +1,102 @@
+# before, tablet
+== before_rules_tablet rc=1 19s script_errors=0
+SHV form phone=false tablet=true after=false leg=rules units=(1280.0, 800.0)
+SHV info e2 note floor 190 wide, 340 characters, needs 270 tall before the first open
+SHV info e2 note floor 190 wide, 261 characters, needs 207 tall before the first open
+SHV info e2 note floor 190 wide, 97 characters, needs 81 tall before the first open
+SHV info e2 note floor 190 wide, 204 characters, needs 165 tall before the first open
+SHV info e2 note floor 190 wide, 168 characters, needs 144 tall before the first open
+SHV info e2 column sizes on first open [size, minimum]: [[(779.0, 1004.0), (779.0, 1004.0)], [(980.0, 1004.0), (779.0, 1004.0)], [(980.0, 1028.0), (779.0, 1028.0)], [(980.0, 1004.0), (779.0, 818.0)]]
+SHV info e2 first open: window (980, 660) column 1004 tall, its minimum now 692, footer ends 1001
+SHV FAIL e2 first open: footer on screen
+SHV info e2 1 px taller: window (980, 661) column 692 tall, its minimum now 692, footer ends 689
+SHV FAIL e2 1 px taller: footer on screen
+SHV info e2 back: window (980, 660) column 692 tall, its minimum now 692, footer ends 689
+SHV FAIL e2 back: footer on screen
+SHV info e2 minimum size: window (760, 520) column 692 tall, its minimum now 692, footer ends 689
+SHV FAIL e2 minimum size: footer on screen
+SHV info e2 text size 1.15: the open window was rebuilt by the change
+SHV info e2 text size 1.15 chosen while open: window (980, 660) column 739 tall, its minimum now 739, footer ends 736
+SHV FAIL e2 text size 1.15 chosen while open: footer on screen
+SHV info e2 text size 1.50 chosen while open: window (980, 660) column 961 tall, its minimum now 961, footer ends 958
+SHV FAIL e2 text size 1.50 chosen while open: footer on screen
+SHV info e2 text size 0.90: the open window was rebuilt by the change
+SHV info e2 text size 0.90 chosen while open: window (980, 660) column 647 tall, its minimum now 647, footer ends 644
+SHV ok   e2 text size 0.90 chosen while open: footer on screen
+SHV info e2 text size 1.00 chosen while open: window (980, 660) column 692 tall, its minimum now 692, footer ends 689
+SHV FAIL e2 text size 1.00 chosen while open: footer on screen
+SHV info e2 second open: window (980, 660) column 692 tall, its minimum now 692, footer ends 689
+SHV FAIL e2 second open: footer on screen
+SHV RESULT FAIL checks=9 fails=8
+# before, tablet, notes on one line each before the first open
+SHV form phone=false tablet=true after=false leg=rules units=(1280.0, 800.0)
+SHV info e2 column sizes on first open [size, minimum]: [[(779.0, 353.0), (779.0, 353.0)], [(980.0, 606.0), (779.0, 353.0)]]
+SHV info e2 first open: window (980, 660) column 606 tall, its minimum now 377, footer ends 603
+SHV ok   e2 first open: footer on screen
+SHV info e2 1 px taller: window (980, 661) column 607 tall, its minimum now 377, footer ends 604
+SHV ok   e2 1 px taller: footer on screen
+SHV info e2 back: window (980, 660) column 606 tall, its minimum now 377, footer ends 603
+SHV ok   e2 back: footer on screen
+SHV info e2 minimum size: window (760, 520) column 466 tall, its minimum now 377, footer ends 463
+SHV ok   e2 minimum size: footer on screen
+SHV info e2 text size 1.15: the open window was rebuilt by the change
+SHV info e2 text size 1.15 chosen while open: window (980, 660) column 739 tall, its minimum now 739, footer ends 736
+SHV FAIL e2 text size 1.15 chosen while open: footer on screen
+SHV info e2 text size 1.50 chosen while open: window (980, 660) column 961 tall, its minimum now 961, footer ends 958
+SHV FAIL e2 text size 1.50 chosen while open: footer on screen
+SHV info e2 text size 0.90: the open window was rebuilt by the change
+SHV info e2 text size 0.90 chosen while open: window (980, 660) column 647 tall, its minimum now 647, footer ends 644
+SHV ok   e2 text size 0.90 chosen while open: footer on screen
+SHV info e2 text size 1.00 chosen while open: window (980, 660) column 692 tall, its minimum now 692, footer ends 689
+SHV FAIL e2 text size 1.00 chosen while open: footer on screen
+SHV info e2 second open: window (980, 660) column 692 tall, its minimum now 692, footer ends 689
+SHV FAIL e2 second open: footer on screen
+SHV RESULT FAIL checks=9 fails=4
+# after, tablet
+== after_rules_tablet rc=0 19s script_errors=0
+SHV form phone=false tablet=true after=true leg=rules units=(1280.0, 800.0)
+SHV info e2 column sizes on first open [size, minimum]: [[(980.0, 606.0), (787.0, 349.0)]]
+SHV info e2 first open: window (980, 660) column 606 tall, its minimum now 163, footer ends 603
+SHV ok   e2 first open: footer on screen
+SHV info e2 1 px taller: window (980, 661) column 607 tall, its minimum now 163, footer ends 604
+SHV ok   e2 1 px taller: footer on screen
+SHV info e2 back: window (980, 660) column 606 tall, its minimum now 163, footer ends 603
+SHV ok   e2 back: footer on screen
+SHV info e2 minimum size: window (760, 520) column 466 tall, its minimum now 163, footer ends 463
+SHV ok   e2 minimum size: footer on screen
+SHV info e2 text size 1.15: the open window was rebuilt by the change
+SHV info e2 text size 1.15 chosen while open: window (980, 660) column 606 tall, its minimum now 175, footer ends 603
+SHV ok   e2 text size 1.15 chosen while open: footer on screen
+SHV info e2 text size 1.50 chosen while open: window (980, 660) column 606 tall, its minimum now 238, footer ends 603
+SHV ok   e2 text size 1.50 chosen while open: footer on screen
+SHV info e2 text size 0.90: the open window was rebuilt by the change
+SHV info e2 text size 0.90 chosen while open: window (980, 660) column 606 tall, its minimum now 156, footer ends 603
+SHV ok   e2 text size 0.90 chosen while open: footer on screen
+SHV info e2 text size 1.00 chosen while open: window (980, 660) column 606 tall, its minimum now 163, footer ends 603
+SHV ok   e2 text size 1.00 chosen while open: footer on screen
+SHV info e2 second open: window (980, 660) column 606 tall, its minimum now 163, footer ends 603
+SHV ok   e2 second open: footer on screen
+SHV RESULT PASS checks=9 fails=0
+# after, desktop
+== after_rules_desktop rc=0 14s script_errors=0
+SHV form phone=false tablet=false after=true leg=rules units=(1600.0, 900.0)
+SHV info e2 column sizes on first open [size, minimum]: [[(980.0, 636.0), (775.0, 196.0)]]
+SHV info e2 first open: window (980, 660) column 636 tall, its minimum now 130, footer ends 633
+SHV ok   e2 first open: footer on screen
+SHV info e2 1 px taller: window (980, 661) column 637 tall, its minimum now 130, footer ends 634
+SHV ok   e2 1 px taller: footer on screen
+SHV info e2 back: window (980, 660) column 636 tall, its minimum now 130, footer ends 633
+SHV ok   e2 back: footer on screen
+SHV info e2 minimum size: window (760, 520) column 496 tall, its minimum now 130, footer ends 493
+SHV ok   e2 minimum size: footer on screen
+SHV info e2 text size 1.15 chosen while open: window (980, 660) column 636 tall, its minimum now 138, footer ends 633
+SHV ok   e2 text size 1.15 chosen while open: footer on screen
+SHV info e2 text size 1.50 chosen while open: window (980, 660) column 636 tall, its minimum now 185, footer ends 633
+SHV ok   e2 text size 1.50 chosen while open: footer on screen
+SHV info e2 text size 0.90 chosen while open: window (980, 660) column 636 tall, its minimum now 124, footer ends 633
+SHV ok   e2 text size 0.90 chosen while open: footer on screen
+SHV info e2 text size 1.00 chosen while open: window (980, 660) column 636 tall, its minimum now 130, footer ends 633
+SHV ok   e2 text size 1.00 chosen while open: footer on screen
+SHV info e2 second open: window (980, 660) column 636 tall, its minimum now 130, footer ends 633
+SHV ok   e2 second open: footer on screen
+SHV RESULT PASS checks=9 fails=0

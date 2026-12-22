@@ -1287,7 +1287,7 @@ func _fill_ecology(parent: Control) -> void:
 			+ "temperature and a precipitation ceiling, both capped at 3000 -- and "
 			+ "it is the same field the wildlife scorer reads.")
 			% [int(round(float(eco.get("npp_mean", 0.0)))),
-				_thousands(int(eco.get("land_cells", 0))),
+				DccUnits.thousands(int(eco.get("land_cells", 0))),
 				int(round(float(eco.get("npp_max", 0.0))))])
 	var npp := DccWidgets.action(sec, "Show productivity on the map",
 		func():
@@ -1349,16 +1349,6 @@ func _fill_ecology(parent: Control) -> void:
 		+ "species-level counterpart to the fauna rosters. The wildlife tables are "
 		+ "animals only -- there is no plant-species list in Cartalith or in the "
 		+ "original, and biome class is as fine as the vegetation answer gets.")
-
-## `1234567` -> `1,234,567`. Local rather than a `DccWidgets` addition: the two
-## call sites are both in this file's Ecology readout.
-func _thousands(v: int) -> String:
-	var s := str(absi(v))
-	var out := ""
-	while s.length() > 3:
-		out = "," + s.substr(s.length() - 3) + out
-		s = s.substr(0, s.length() - 3)
-	return ("-" if v < 0 else "") + s + out
 
 ## v3 WORLD DATA's foot: the field browser and the GeoJSON export, both of
 ## which already exist as program windows.
@@ -1472,13 +1462,7 @@ func _pyramid_tiles(depth: int) -> String:
 	var n := 0
 	for z in range(0, depth + 1):
 		n += (1 << z) * (1 << z)
-	var out := ""
-	var s := str(n)
-	for i in s.length():
-		if i > 0 and (s.length() - i) % 3 == 0:
-			out += " "
-		out += s[i]
-	return out
+	return DccUnits.thousands(n)
 
 ## Builds the Finalize section: bake-depth choice (LOD 0-8, tile cost in the
 ## label), the Bake ALL button, Un-finalize, Clear atlas and status notes.

@@ -70,7 +70,7 @@ func _thousands(n: int) -> String:
 	# Same formatter `place_editor_window.gd` reuses from
 	# `FactionRosterWindow._thousands` -- re-stated here rather than
 	# reaching into another window's static, so this probe's oracle does not
-	# depend on that window loading.
+	# depend on that window loading. The separator is U+202F by the owner's ruling (LC item 7, Q-4).
 	var s := str(absi(n))
 	var out := ""
 	var c := 0
@@ -78,7 +78,7 @@ func _thousands(n: int) -> String:
 		out = s[i] + out
 		c += 1
 		if c % 3 == 0 and i > 0:
-			out = " " + out
+			out = "\u202f" + out
 	return ("-" if n < 0 else "") + out
 
 

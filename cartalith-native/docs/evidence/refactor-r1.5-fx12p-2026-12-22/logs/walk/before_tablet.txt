@@ -1,0 +1,10 @@
+WALK 624 command rows
+WALK windows walked: 65
+WALK ISSUE OUTSIDE window (560.0, 600.0): Stylus tester [Stylus tester] | Button 'Reset observed span' rect=[P: (16.0, 711.0), S: (490.0, 37.0)]
+WALK ISSUE OUTSIDE window (560.0, 600.0): Stylus tester [Stylus tester] | Label 'pen last: —' rect=[P: (16.0, 595.0), S: (490.0, 25.0)]
+WALK ISSUE OUTSIDE window (560.0, 600.0): Stylus tester [Stylus tester] | Label 'sculpt maps: no pen pres' rect=[P: (16.0, 624.0), S: (490.0, 25.0)]
+WALK ISSUE OUTSIDE window (560.0, 600.0): Stylus tester [Stylus tester] | Label 'paint maps: pressure ign' rect=[P: (16.0, 653.0), S: (490.0, 25.0)]
+WALK ISSUE OUTSIDE window (560.0, 600.0): Stylus tester [Stylus tester] | Label 'colour maps: no pen pres' rect=[P: (16.0, 682.0), S: (490.0, 25.0)]
+WALK ISSUE OUTSIDE window (980.0, 660.0): ⌧ GENERATION RULES [Generation rules] | Label 'Active rules match the d' rect=[P: (12.0, 989.0), S: (968.0, 12.0)]
+WALK FAIL  every walked window keeps its controls inside it and clear of each other  -- 6 issues in 65 windows
+WALK ---- 1 checks, 1 FAILED ----

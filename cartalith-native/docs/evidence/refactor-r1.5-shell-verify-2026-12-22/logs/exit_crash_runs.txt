@@ -1,0 +1,53 @@
+final desktop: 1 crashes in 10 plain runs
+final tablet: 3 crashes in 7 plain runs
+final phone: 0 crashes in 1 plain runs
+before tablet: 2 crashes in 10 plain runs
+fonly tablet: 1 crashes in 3 plain runs
+sonly tablet: 0 crashes in 3 plain runs
+fg tablet: 1 crashes in 5 plain runs
+fnog tablet: 1 crashes in 5 plain runs
+
+under the stack catcher (tools/dbg.py), no crash in any:
+WD after desktop 4 rc=0x0 98s ['WALK ---- 1 checks, PASS ----']
+WD after tablet 2 rc=0x0 98s ['WALK ---- 1 checks, PASS ----']
+WD after tablet 3 rc=0x0 113s ['WALK ---- 1 checks, PASS ----']
+WD after tablet 4 rc=0x0 103s ['WALK ---- 1 checks, PASS ----']
+
+plain runs: walks.txt w0/w1 and the probe table (after); bis*.txt below
+BIS before tablet 0 rc=0x1 ['---- 1 checks, 1 FAILED ----']
+BIS fol tablet 0 rc=0x0 ['---- 1 checks, PASS ----']
+BIS fonly tablet 0 rc=0x0 ['---- 1 checks, PASS ----']
+BIS sonly tablet 0 rc=0x1 ['---- 1 checks, 1 FAILED ----']
+BIS before tablet 1 rc=0x1 ['---- 1 checks, 1 FAILED ----']
+BIS fol tablet 1 rc=0xc0000005 ['---- 1 checks, PASS ----']
+BIS fonly tablet 1 rc=0x0 ['---- 1 checks, PASS ----']
+BIS sonly tablet 1 rc=0x1 ['---- 1 checks, 1 FAILED ----']
+BIS before tablet 2 rc=0x1 ['---- 1 checks, 1 FAILED ----']
+BIS fol tablet 2 rc=0x0 ['---- 1 checks, PASS ----']
+BIS fonly tablet 2 rc=0xc0000005 ['---- 1 checks, PASS ----']
+BIS sonly tablet 2 rc=0x1 ['---- 1 checks, 1 FAILED ----']
+BIS before tablet 3 rc=0x1 ['---- 1 checks, 1 FAILED ----']
+BIS fol tablet 3 rc=0x0 ['---- 1 checks, PASS ----']
+BIS fg tablet 0 rc=0x1 ['---- 1 checks, 1 FAILED ----']
+BIS fnog tablet 0 rc=0x0 ['---- 1 checks, PASS ----']
+BIS fol desktop 10 rc=0x0 ['---- 1 checks, PASS ----']
+BIS fg tablet 1 rc=0x1 ['---- 1 checks, 1 FAILED ----']
+BIS fnog tablet 1 rc=0x0 ['---- 1 checks, PASS ----']
+BIS fol desktop 11 rc=0x0 ['---- 1 checks, PASS ----']
+BIS fg tablet 2 rc=0x1 ['---- 1 checks, 1 FAILED ----']
+BIS fnog tablet 2 rc=0x0 ['---- 1 checks, PASS ----']
+BIS fol desktop 12 rc=0x0 ['---- 1 checks, PASS ----']
+BIS fg tablet 3 rc=0xc0000005 ['---- 1 checks, 1 FAILED ----']
+BIS fnog tablet 3 rc=0xc0000005 ['---- 1 checks, PASS ----']
+BIS fol desktop 13 rc=0x0 ['---- 1 checks, PASS ----']
+BIS fg tablet 4 rc=0x1 ['---- 1 checks, 1 FAILED ----']
+BIS fnog tablet 4 rc=0x0 ['---- 1 checks, PASS ----']
+BIS before tablet 40 rc=0xc0000005 ['---- 1 checks, 1 FAILED ----']
+BIS before tablet 41 rc=0x1 ['---- 1 checks, 1 FAILED ----']
+BIS fol desktop 42 rc=0x0 ['---- 1 checks, PASS ----']
+BIS before tablet 43 rc=0xc0000005 ['---- 1 checks, 1 FAILED ----']
+BIS before tablet 44 rc=0x1 ['---- 1 checks, 1 FAILED ----']
+BIS fol desktop 45 rc=0x0 ['---- 1 checks, PASS ----']
+BIS before tablet 46 rc=0x1 ['---- 1 checks, 1 FAILED ----']
+BIS before tablet 47 rc=0x1 ['---- 1 checks, 1 FAILED ----']
+BIS fol desktop 48 rc=0x0 ['---- 1 checks, PASS ----']

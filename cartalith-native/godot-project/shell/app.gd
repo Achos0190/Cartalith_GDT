@@ -3431,6 +3431,17 @@ func _build_stale_recompute() -> void:
 	## than built into that function, because the row is shell geometry and this
 	## is composition, which is the split `app.gd`'s own header states.
 	status_row.move_child(_stale_recompute, 2)
+	## The bar keeps this button's height reserved while the button is hidden, and follows it when Preferences ▸ Text size
+	## rewrites its font. Deferred: the signal fires before `Button` has re-measured its text. A method, not a lambda: a
+	## queued call on a freed shell is dropped, which matters when the app quits with one pending.
+	_stale_recompute.theme_changed.connect(_refit_status_height, CONNECT_DEFERRED)
+	_refit_status_height()
+
+## Settles the status bar's height on the Recompute button (`DccShell._fit_status_height()`). Does nothing when a
+## composition swap freed the button before a deferred call ran: the rebuilt button makes its own call.
+func _refit_status_height() -> void:
+	if is_instance_valid(_stale_recompute):
+		_fit_status_height(_stale_recompute)
 
 ## Reads the engine's stage graph and writes the `stale` status slot. Public
 ## because a control that has just cleared staleness (the Civilization dock's

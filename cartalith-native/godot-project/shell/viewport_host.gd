@@ -4754,34 +4754,12 @@ func _coords_text(gx: float, gy: float) -> String:
 	## word, so only the direction letter is written here now, not a
 	## hard-coded "km". Elevation stays metres unconditionally: SS2.5's Units
 	## row is `#calUnitSeg`, a horizontal-distance toggle with no vertical-unit
-	## half to honour, so it keeps the local `_fmt_thousands` below.
+	## half to honour, so it is only grouped.
 	var text := "%s E  ·  %s N" % [DccUnits.format_thousands(east_km), DccUnits.format_thousands(north_km)]
 	var cell := _bridge.sample_cell(int(round(gx)), int(round(gy)))
 	if cell.has("elevation_m"):
-		text += "  ·  %s m" % _fmt_thousands(float(cell["elevation_m"]), 0)
+		text += "  ·  %s m" % DccUnits.group_digits("%.0f" % float(cell["elevation_m"]))
 	return text
-
-## Space-grouped thousands ("4 812"), matching the design mockup's own
-## formatting. The same small helper as `journey_planner_view.gd`'s own
-## `_fmt_thousands` -- duplicated rather than shared, matching this
-## project's existing pattern of a private per-file formatter rather than a
-## new cross-file utility for one call site each.
-func _fmt_thousands(v: float, decimals: int) -> String:
-	var s := ("%.*f" % [decimals, v])
-	var neg := s.begins_with("-")
-	if neg:
-		s = s.substr(1)
-	var dot := s.find(".")
-	var int_part := s if dot < 0 else s.substr(0, dot)
-	var frac_part := "" if dot < 0 else s.substr(dot)
-	var out := ""
-	var count := 0
-	for i in range(int_part.length() - 1, -1, -1):
-		out = int_part[i] + out
-		count += 1
-		if count % 3 == 0 and i > 0:
-			out = " " + out
-	return ("-" if neg else "") + out + frac_part
 
 # -- Deep-zoom tile compositing (`LOD_TILING_INTEGRATION_SCOPE.md` M1) --------
 

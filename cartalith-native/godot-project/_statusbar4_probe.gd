@@ -30,7 +30,8 @@ extends Node
 ## dark=... accent=... line_soft=...`, `SB4 NOTE autosave slot = [...]`, `SB4 NOTE mid slot      = [...]` and `SB4 <n>
 ## failed`. Exit 0 when no check failed, 1 otherwise (including `SB4  !! app.gd did not compile`).
 
-const ARTBOARD_SB_H := 26          ## `--sbH:26px`
+const ARTBOARD_SB_H := 26          ## `--sbH:26px`: the least the bar may be; the ruling below makes it taller
+const ARTBOARD_BORDER := 1         ## the bar's `border-top:1px`
 const ARTBOARD_PAD := 14           ## `--pad:14px`
 const ARTBOARD_SLOT_GAP := 12      ## rules sit in `padding:0 12px`
 const ARTBOARD_RULE_H := 12        ## `height:12px`
@@ -184,8 +185,17 @@ func _ready() -> void:
 
 	# -- 0. The frame the four states are drawn in ----------------------------
 	var bar: Control = app.status_row.get_parent().get_parent()
-	_check("bar is --sbH tall", int(bar.custom_minimum_size.y) == ARTBOARD_SB_H,
-		"drawn %d, artboard %d" % [int(bar.custom_minimum_size.y), ARTBOARD_SB_H])
+	## Ruling LC item 17 (FX-12p-g1): the bar has one height, the stale slot shown or not, so it always holds the Recompute
+	## button beside that slot: the button's own minimum and the border, never under `--sbH`.
+	var btn: Button = app._stale_recompute
+	var want_h := maxi(ARTBOARD_SB_H, int(btn.get_combined_minimum_size().y) + ARTBOARD_BORDER)
+	_check("bar holds its tallest content, never under --sbH", int(bar.size.y) == want_h,
+		"drawn %d, button %d, artboard %d" % [int(bar.size.y), int(btn.get_combined_minimum_size().y), ARTBOARD_SB_H])
+	btn.visible = true
+	await _frames(2)
+	_check("the button showing does not move the bar", int(bar.size.y) == want_h, "drawn %d, want %d" % [int(bar.size.y), want_h])
+	btn.visible = false
+	await _frames(2)
 	var pad: MarginContainer = app.status_row.get_parent()
 	_check("bar pads by --pad both sides",
 		pad.get_theme_constant("margin_left") == ARTBOARD_PAD

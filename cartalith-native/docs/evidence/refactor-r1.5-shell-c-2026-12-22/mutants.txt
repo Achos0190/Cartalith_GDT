@@ -1,0 +1,14 @@
+control: green
+no_row_key                 FX-03  KILLED      FAIL FX-03 60 rows, three populations: largest first, ties in row order
+absent_garrison_is_zero    FX-03  KILLED      FAIL FX-03 garrison places: garrison, then population, then row order; no figure sorts last
+vault_no_row_key           FX-03  KILLED      FAIL FX-03 places without notes: 60 alike places in row order
+sign_is_a_digit            FX-13  KILLED      FAIL FX-13 group_digits(-999) = -|999
+ordinary_space             FX-13  KILLED      FAIL FX-13 group_digits(1000) = 1 000
+plain_does_nothing         FX-13  KILLED      FAIL FX-13 a measured route's saved name holds an ordinary space
+route_name_not_plain       FX-13  KILLED      FAIL FX-13 a measured route's saved name holds an ordinary space
+blank_submenu_lost         S-03   KILLED      FAIL S-03 every item once, in menu order, submenus where they hang [101, -1, 103, 105, 104]
+visitor_cannot_stop        S-03   KILLED      FAIL S-03 a visitor that returns true stops that descent and no other
+shortcut_on_submenu_lost   S-03   KILLED      FAIL S-03 the shortcuts list keeps a submenu row that has an accelerator [102]
+fit_without_water          S-04   KILLED      FAIL S-04 a river 30 m outside the built mass is inside the box [P: (92.0, 92.0), S: (116.0, 116.0)]
+old_threshold              S-05   KILLED      FAIL S-05 0.04 is on the straight part
+restored: green

@@ -566,7 +566,7 @@ static func size_refusal(est: Dictionary) -> String:
 ## dash with why when the engine gave no estimate.
 static func size_text(width: int, est: Dictionary) -> String:
 	if est.is_empty() or not bool(est.get("ok", true)):
-		return "%s px wide  --  not priced" % _thousands(width)
+		return "%s px wide  --  not priced" % DccUnits.thousands(width)
 	var file := "file size --  (no model for this format)"
 	if est.has("file_bytes"):
 		## `file_bytes_extrapolated`: the engine's JPEG model was not measured at
@@ -579,15 +579,7 @@ static func size_text(width: int, est: Dictionary) -> String:
 	## The file's size: the map plus the plate frame's margin on each side (Ruling LA (a); `margin_px` absent on an
 	## older binary, which wrote no frame).
 	var fm := 2 * int(est.get("margin_px", 0))
-	return "%s x %s px  ·  %s" % [_thousands(int(est["width"]) + fm), _thousands(int(est["height"]) + fm), file]
-
-static func _thousands(n: int) -> String:
-	var s := str(n)
-	var out := ""
-	while s.length() > 3:
-		out = " " + s.substr(s.length() - 3) + out
-		s = s.substr(0, s.length() - 3)
-	return s + out
+	return "%s x %s px  ·  %s" % [DccUnits.thousands(int(est["width"]) + fm), DccUnits.thousands(int(est["height"]) + fm), file]
 
 ## Re-reads the size ladder and each size's estimate, and redraws the list.
 ## Keeps the current selection when it is still enabled.

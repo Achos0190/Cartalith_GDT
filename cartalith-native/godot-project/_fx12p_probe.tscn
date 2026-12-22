@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://_fx12p_probe.gd" id="1"]
+
+[node name="Fx12p" type="Node"]
+script = ExtResource("1")
