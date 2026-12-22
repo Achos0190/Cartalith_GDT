@@ -3180,7 +3180,10 @@ impl RockContext {
     /// Isostatic rebound; when on, the contact rises by the same increment
     /// (§4.2, `cartalith_erosion::lift_column`). Off, a column that exists is
     /// not lifted, so its bed boundary then stands too low by the rebound
-    /// (FR-1's fault 5b, expected under a cell; R1.5's C-8 measures it).
+    /// (FR-1's fault 5b). Measured 2026-12-22 on three 2 048-cell worlds: a
+    /// median of 1.3 to 2.4 m, at most 102 m, which shows another rock on
+    /// 0.03 to 0.16 % of the land (`refactor-r1.5-c2-prep-2026-12-22/contact.txt`).
+    /// What to do about it is R1.5's C-8.
     #[allow(clippy::too_many_arguments)]
     fn rebound(&self, geology: &mut Geology, field: &mut [f32], pre: &[f32], gw: usize, gh: usize, blur_r: f64, world: bool) {
         match geology.column_mut().filter(|_| self.on) {

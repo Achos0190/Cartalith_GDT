@@ -40,7 +40,7 @@ ALLOWED STALE VALUES: product <- input | order | step that ends it | reason
     field <- rainfall | causal | stays | for the erosion by design, as above. The trace's part is C-2's: it then reads the rain of the eroded land, and the line stays for the erosion
     field <- temperature | both | stays | the ice age is not the present climate. That the ice reads a climate computed on the land it meets is I-4, checked apart; S19e, on the first temperature, ends with C-2
     field <- flow_discharge | both | stays | the coastal pass of a world without a carve ran on the discharge it found
-    geology <- field | both | stays | a bed boundary is an absolute height, so the rock at the surface follows the erosion for every reader that passes the current field. Two things do not follow: the regolith, and, with geology_processes off, the rebound's lift of the boundary (FR-1 5b; C-8 measures it). Karst writes the column under its own switch (Rulings CG and CP)
+    geology <- field | both | stays | a bed boundary is an absolute height, so the rock at the surface follows the erosion for every reader that passes the current field. Two things do not follow: the regolith, and, with geology_processes off, the rebound's lift of the boundary (FR-1 5b; it shows another rock on 0.03 to 0.16 % of the land, C-8 decides). Karst writes the column under its own switch (Rulings CG and CP)
     geology <- rainfall | both | stays | the rock passes' regolith records erosion under the climate of its time
     geology <- temperature | both | stays | as rainfall, for the ice
     geology <- flow_discharge | both | stays | as rainfall, for the coastal pass
