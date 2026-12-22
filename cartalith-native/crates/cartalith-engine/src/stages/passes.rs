@@ -15,52 +15,15 @@ use cartalith_hydrology::compute_flow_routed_with;
 /// hillslope, evolve cycles, sediment fill, tidal flats, `erodeFinish`'s clamp, a climate refresh. The app runs the ice
 /// only; with every toggle off (the parity default) nothing here runs.
 ///
-/// Reads `s`; rewrites `st` through the passes it calls. The ice reads S19h's `temperature`. The rivers are not traced
+/// Reads `s`; rewrites `st` through the passes it calls, S20a to S20i, whose signatures say which fields; each checks its
+/// own toggle. The ice reads S19h's `temperature`. The rivers are not traced
 /// again after it, so `st.river` goes stale here; R1.5's C-2 runs the passes before the trace.
 pub(crate) fn erosion_passes(p: &WorldParams, s: &Settled<'_>, st: &mut GenState) {
-    let (gw, gh, world) = (p.gw, p.gh, p.world);
     if p.passes.any() {
-        let q = &p.passes;
-        if q.velocity {
-            velocity_pass(p, s.sea_level, &st.rainfall, &mut st.field);
-        }
-        // GF-4 (Ruling CH): with the processes on and a trace, glacial already
-        // ran ahead of it (the carve block); only the other worlds run it here.
-        if q.glacial && !(s.rock.on && p.carve_rivers) {
-            s.rock.glacial(&mut st.geology, &mut st.resistance_field, &mut st.field, &st.temperature, gw, gh, s.sea_level, world, p);
-        }
-        if q.coastal && !p.carve_rivers {
-            s.rock.coastal(
-                &mut st.geology,
-                &mut st.field,
-                &st.flow_discharge,
-                gw,
-                gh,
-                s.sea_level,
-                world,
-                p.planet.g,
-                &CoastalParams {
-                    wave_str: q.wave_str,
-                    estuary_depth: q.estuary_depth,
-                    marsh_band: q.marsh_band,
-                    // Saturating in τ when GF-7's clock acts (§4.12).
-                    passes: s.rock.clock.coastal_passes(q.coastal_passes).n,
-                },
-            );
-        }
-        if q.hillslope {
-            // The one call site that knows the map's real extent, so the one
-            // that can correct for it. `diffuse_d` is a coefficient over a
-            // one-cell Laplacian, so it must scale as 1/cell_km^2; without
-            // this a 5 km region and a 40 000 km world diffused identically,
-            // wrong by the same 64 000 000x factor `DECISIONS.md` §7l cites
-            // for craters. Exactly 1.0 at the app's own 800 km / 2048 default,
-            // so nothing moves there. `DECISIONS.md` §7m.
-            let d_scale =
-                cartalith_erosion::hillslope_extent_scale(p.map_width_km, gw, q.diffuse_d);
-            // `world_top`: 1.0 unless Ruling DB's higher ceiling is on.
-            cartalith_erosion::hillslope_diffuse_to(&mut st.field, gw, gh, q.diffuse_passes, q.diffuse_d, d_scale, world, s.world_top);
-        }
+        velocity_pass(p, s.sea_level, &st.rainfall, &mut st.field);
+        glacial_pass(p, s.sea_level, &s.rock, &st.temperature, &mut st.geology, &mut st.resistance_field, &mut st.field);
+        coastal_pass(p, s.sea_level, &s.rock, &st.flow_discharge, &mut st.geology, &mut st.field);
+        hillslope_pass(p, s.world_top, &mut st.field);
         evolve_cycles(
             p,
             s.sea_level,
@@ -75,36 +38,26 @@ pub(crate) fn erosion_passes(p: &WorldParams, s: &Settled<'_>, st: &mut GenState
             &mut st.rainfall,
             &mut st.flow_discharge,
         );
-        if q.sediment_fill {
-            sediment_fill(
-                p,
-                s.sea_level,
-                s.routing,
-                &s.rock,
-                s.stress_field,
-                &st.resistance_field,
-                &st.rainfall,
-                &mut st.geology,
-                &mut st.field,
-                &mut st.flow_discharge,
-            );
-        }
-        if q.tidal_flats {
-            tidal_flats(p, s.sea_level, &mut st.field);
-        }
-        erode_finish_clamp(s.world_top, &mut st.field);
-
-        // `computeFlow(true); refreshClimate();` -- the tail every one of
-        // these ops has in the reference, paid once for the whole sequence
-        // rather than once per pass. Composing several of them in one run is
-        // this port's own addition (the reference never does), so there is no
-        // reference behaviour to differ from here -- see `ErosionPassParams`.
-        refresh_climate(
+        sediment_fill(
             p,
             s.sea_level,
-            &st.field,
+            s.routing,
+            &s.rock,
+            s.stress_field,
+            &st.resistance_field,
+            &st.rainfall,
+            &mut st.geology,
+            &mut st.field,
+            &mut st.flow_discharge,
+        );
+        tidal_flats(p, s.sea_level, &mut st.field);
+        erode_finish_clamp(s.world_top, &mut st.field);
+        passes_refresh(
+            p,
+            s.sea_level,
             s.climate_params,
             s.weather_params,
+            &st.field,
             &mut st.temperature,
             &mut st.rainfall,
             &mut st.flow_discharge,
@@ -113,35 +66,113 @@ pub(crate) fn erosion_passes(p: &WorldParams, s: &Settled<'_>, st: &mut GenState
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S20 erosion passes", "ran" => p.passes.any(), "field" => st.field, "resistance_field" => st.resistance_field, "temperature" => st.temperature, "rainfall" => st.rainfall, "flow_discharge" => st.flow_discharge, "rock_top" => st.geology.column().map(|c| &c.rock_top), "rock_sub" => st.geology.column().map(|c| &c.rock_sub), "contact" => st.geology.column().map(|c| &c.contact), "regolith" => st.geology.column().map(|c| &c.regolith), "volcanic_setting" => st.geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", st.geology.column().map(|c| &c.construction)));
 }
 
-/// The velocity-erosion pass (`passes.velocity`; reference HTML line 3995): a shallow-water simulation. Reads `rainfall`;
+/// **S20a, velocity erosion** (`passes.velocity`; reference HTML line 3995): a shallow-water simulation. Reads `rainfall`;
 /// writes `field`.
 fn velocity_pass(p: &WorldParams, sea_level: f64, rainfall: &[f32], field: &mut [f32]) {
     let (gw, gh) = (p.gw, p.gh);
     let q = &p.passes;
-    // veloParams() (reference HTML line 3995), verbatim -- including
-    // its own `Math.max(10,Math.min(160,...))` on the iteration count.
-    let vp = VelocityParams {
-        iters: q.velo_iters.clamp(10, 160),
-        dt: 0.02,
-        gravity: 9.8 * p.planet.g,
-        rain_rate: 0.012,
-        evap: 0.05,
-        capacity: 0.5 + 1.5 * q.velo_strength,
-        erode_k: 0.05 + 0.5 * q.velo_strength,
-        deposit_k: 0.25,
-        min_slope: 0.001,
-        centrifugal_k: 1.4 * q.velo_meander,
-        sea: sea_level,
-    };
-    // The returned water/vx/vy are the reference's Velocity debug
-    // view and Pillar-3 flow-map, neither of which this port has a
-    // consumer for -- dropped rather than carried on `WorldState`.
-    // `veloFinish()` is deliberately *not* an isostatic rebound: the
-    // reference's own comment says so ("it's a full hydraulic sim").
-    let _ = velocity_erode_kernel(field, Some(rainfall), gw, gh, &vp);
+    if q.velocity {
+        // veloParams() (reference HTML line 3995), verbatim -- including
+        // its own `Math.max(10,Math.min(160,...))` on the iteration count.
+        let vp = VelocityParams {
+            iters: q.velo_iters.clamp(10, 160),
+            dt: 0.02,
+            gravity: 9.8 * p.planet.g,
+            rain_rate: 0.012,
+            evap: 0.05,
+            capacity: 0.5 + 1.5 * q.velo_strength,
+            erode_k: 0.05 + 0.5 * q.velo_strength,
+            deposit_k: 0.25,
+            min_slope: 0.001,
+            centrifugal_k: 1.4 * q.velo_meander,
+            sea: sea_level,
+        };
+        // The returned water/vx/vy are the reference's Velocity debug
+        // view and Pillar-3 flow-map, neither of which this port has a
+        // consumer for -- dropped rather than carried on `WorldState`.
+        // `veloFinish()` is deliberately *not* an isostatic rebound: the
+        // reference's own comment says so ("it's a full hydraulic sim").
+        let _ = velocity_erode_kernel(field, Some(rainfall), gw, gh, &vp);
+    }
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20a velocity", "ran" => q.velocity, "field" => field);
 }
 
-/// `evolveCoupled(cycles)` (`passes.evolve_cycles`; reference HTML lines 4270-4279): stream power, rebound, the resistance
+/// **S20b, the ice** (`passes.glacial`): the app's one pass. Reads `temperature` (S19h's, or S17's without a carve); writes
+/// `field`, `resistance_field` and the column. Not here where S19e ran it already.
+fn glacial_pass(
+    p: &WorldParams,
+    sea_level: f64,
+    rock: &RockContext,
+    temperature: &[f32],
+    geology: &mut Geology,
+    resistance_field: &mut [f32],
+    field: &mut Vec<f32>,
+) {
+    let (gw, gh, world) = (p.gw, p.gh, p.world);
+    let q = &p.passes;
+    // GF-4 (Ruling CH): with the processes on and a trace, glacial already
+    // ran ahead of it (the carve block); only the other worlds run it here.
+    if q.glacial && !(rock.on && p.carve_rivers) {
+        rock.glacial(geology, resistance_field, field, temperature, gw, gh, sea_level, world, p);
+    }
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20b glacial", "ran" => q.glacial && !(rock.on && p.carve_rivers), "field" => field, "resistance_field" => resistance_field, "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith));
+}
+
+/// **S20c, the coastal pass on a world without a carve** (`passes.coastal`; S19f's on every other world). Reads
+/// `flow_discharge` (S18's); writes `field` and the column.
+fn coastal_pass(
+    p: &WorldParams,
+    sea_level: f64,
+    rock: &RockContext,
+    flow_discharge: &[f32],
+    geology: &mut Geology,
+    field: &mut [f32],
+) {
+    let (gw, gh, world) = (p.gw, p.gh, p.world);
+    let q = &p.passes;
+    if q.coastal && !p.carve_rivers {
+        rock.coastal(
+            geology,
+            field,
+            flow_discharge,
+            gw,
+            gh,
+            sea_level,
+            world,
+            p.planet.g,
+            &CoastalParams {
+                wave_str: q.wave_str,
+                estuary_depth: q.estuary_depth,
+                marsh_band: q.marsh_band,
+                // Saturating in τ when GF-7's clock acts (§4.12).
+                passes: rock.clock.coastal_passes(q.coastal_passes).n,
+            },
+        );
+    }
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20c coastal", "ran" => q.coastal && !p.carve_rivers, "field" => field, "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith));
+}
+
+/// **S20d, hillslope diffusion** (`passes.hillslope`). Reads and writes `field`.
+fn hillslope_pass(p: &WorldParams, world_top: f32, field: &mut [f32]) {
+    let (gw, gh, world) = (p.gw, p.gh, p.world);
+    let q = &p.passes;
+    if q.hillslope {
+        // The one call site that knows the map's real extent, so the one
+        // that can correct for it. `diffuse_d` is a coefficient over a
+        // one-cell Laplacian, so it must scale as 1/cell_km^2; without
+        // this a 5 km region and a 40 000 km world diffused identically,
+        // wrong by the same 64 000 000x factor `DECISIONS.md` §7l cites
+        // for craters. Exactly 1.0 at the app's own 800 km / 2048 default,
+        // so nothing moves there. `DECISIONS.md` §7m.
+        let d_scale =
+            cartalith_erosion::hillslope_extent_scale(p.map_width_km, gw, q.diffuse_d);
+        // `world_top`: 1.0 unless Ruling DB's higher ceiling is on.
+        cartalith_erosion::hillslope_diffuse_to(field, gw, gh, q.diffuse_passes, q.diffuse_d, d_scale, world, world_top);
+    }
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20d hillslope", "ran" => q.hillslope, "field" => field);
+}
+
+/// **S20e, `evolveCoupled(cycles)`** (`passes.evolve_cycles`; reference HTML lines 4270-4279): stream power, rebound, the resistance
 /// update and a climate refresh per cycle, so each cycle's rain follows the last one's relief. Writes everything it takes
 /// by `&mut`. Nothing at 0 cycles (both boundaries).
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
@@ -196,9 +227,10 @@ fn evolve_cycles(
             flow_discharge,
         );
     }
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20e evolve cycles", "ran" => q.evolve_cycles > 0, "field" => field, "resistance_field" => resistance_field, "temperature" => temperature, "rainfall" => rainfall, "flow_discharge" => flow_discharge, "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith));
 }
 
-/// `depositSediment()` (`passes.sediment_fill`; reference HTML lines 4310-4320): erodes, then routes what was cut to where
+/// **S20f, `depositSediment()`** (`passes.sediment_fill`; reference HTML lines 4310-4320): erodes, then routes what was cut to where
 /// the flow drops it. Reads `rainfall`, `resistance_field`, `stress_field`; writes `field`, the column and
 /// `flow_discharge` (the carved surface's, which [`erosion_passes`]' closing refresh replaces).
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
@@ -216,39 +248,42 @@ fn sediment_fill(
 ) {
     let (gw, gh, world) = (p.gw, p.gh, p.world);
     let q = &p.passes;
-    let pre = field.to_vec();
-    let sp = StreamPowerParams {
-        k: p.stream.k,
-        uplift: p.stream.uplift,
-        deposit: p.stream.deposit,
-        climate_k: p.stream.climate_k,
-        // `iters` today; `max(4, round(iters·τ))` when GF-7's clock
-        // acts (§4.12).
-        iters: rock.clock.sediment_fill_iters(p.stream.iters).n,
-        resist: p.tect.resist,
-        g: p.planet.g,
-        world,
-        sea: sea_level,
-    };
-    rock.stream_power(geology, field, stress_field, resistance_field, rainfall, gw, gh, &sp);
-    // the eroded column *is* the sediment supply
-    let mut supply = vec![0f32; gw * gh];
-    for i in 0..gw * gh {
-        let d = (pre[i] as f64 - field[i] as f64) as f32;
-        if d > 0.0 {
-            supply[i] = d;
+    if q.sediment_fill {
+        let pre = field.to_vec();
+        let sp = StreamPowerParams {
+            k: p.stream.k,
+            uplift: p.stream.uplift,
+            deposit: p.stream.deposit,
+            climate_k: p.stream.climate_k,
+            // `iters` today; `max(4, round(iters·τ))` when GF-7's clock
+            // acts (§4.12).
+            iters: rock.clock.sediment_fill_iters(p.stream.iters).n,
+            resist: p.tect.resist,
+            g: p.planet.g,
+            world,
+            sea: sea_level,
+        };
+        rock.stream_power(geology, field, stress_field, resistance_field, rainfall, gw, gh, &sp);
+        // the eroded column *is* the sediment supply
+        let mut supply = vec![0f32; gw * gh];
+        for i in 0..gw * gh {
+            let d = (pre[i] as f64 - field[i] as f64) as f32;
+            if d > 0.0 {
+                supply[i] = d;
+            }
         }
+        // discharge on the carved surface, before routing
+        *flow_discharge =
+            compute_flow_routed_with(gw, gh, field, Some(rainfall), true, world, sea_level, routing.integrate, routing.rough.as_ref(), routing.tilt);
+        // GF-2 (§4.9): what routing deposits is regolith.
+        let pre_route = rock.on.then(|| field.to_vec());
+        route_sediment(field, flow_discharge, &supply, gw, gh, sea_level, q.sediment_capacity, world);
+        rock.deposit(geology, pre_route.as_deref(), field);
     }
-    // discharge on the carved surface, before routing
-    *flow_discharge =
-        compute_flow_routed_with(gw, gh, field, Some(rainfall), true, world, sea_level, routing.integrate, routing.rough.as_ref(), routing.tilt);
-    // GF-2 (§4.9): what routing deposits is regolith.
-    let pre_route = rock.on.then(|| field.to_vec());
-    route_sediment(field, flow_discharge, &supply, gw, gh, sea_level, q.sediment_capacity, world);
-    rock.deposit(geology, pre_route.as_deref(), field);
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20f sediment fill", "ran" => q.sediment_fill, "field" => field, "flow_discharge" => flow_discharge, "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith));
 }
 
-/// `applyTidalSedimentation()` (`passes.tidal_flats`; reference HTML lines 4324-4334): mudflats. Reads and writes `field`.
+/// **S20g, `applyTidalSedimentation()`** (`passes.tidal_flats`; reference HTML lines 4324-4334): mudflats. Reads and writes `field`.
 ///
 /// Last, as it is in the reference's own source order (immediately
 /// after `depositSediment`), and because mudflats accrete onto the
@@ -263,18 +298,21 @@ fn sediment_fill(
 fn tidal_flats(p: &WorldParams, sea_level: f64, field: &mut [f32]) {
     let (gw, gh) = (p.gw, p.gh);
     let q = &p.passes;
-    let tide = compute_tide_field(
-        gw,
-        gh,
-        field,
-        None,
-        sea_level,
-        &TideParams { g: p.planet.g, ..TideParams::default() },
-    );
-    apply_tidal_sedimentation(field, &tide, sea_level, gw, gh, q.tidal_k);
+    if q.tidal_flats {
+        let tide = compute_tide_field(
+            gw,
+            gh,
+            field,
+            None,
+            sea_level,
+            &TideParams { g: p.planet.g, ..TideParams::default() },
+        );
+        apply_tidal_sedimentation(field, &tide, sea_level, gw, gh, q.tidal_k);
+    }
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20g tidal flats", "ran" => q.tidal_flats, "field" => field);
 }
 
-/// `erodeFinish`'s own clamp statement (reference HTML line 3894),
+/// **S20h, `erodeFinish`'s own clamp statement** (reference HTML line 3894),
 /// borrowed from the droplet op's tail. **A deliberate deviation,
 /// disclosed** (`CLAUDE.md`'s no-silent-deviation rule): the reference
 /// runs this clamp only after the droplet pass, and `veloFinish` /
@@ -303,4 +341,27 @@ fn erode_finish_clamp(world_top: f32, field: &mut [f32]) {
             *v = world_top;
         }
     }
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20h clamp", "field" => field);
+}
+
+/// **S20i, the refresh after the passes** ([`refresh_climate`]): `temperature`, `rainfall` and `flow_discharge` on the field
+/// the passes left. REPLACES all three, and reads none of them. The last write of each: S21 to S24 move the field after it.
+#[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
+fn passes_refresh(
+    p: &WorldParams,
+    sea_level: f64,
+    climate_params: &ClimateParams,
+    weather_params: &WeatherParams,
+    field: &[f32],
+    temperature: &mut Vec<f32>,
+    rainfall: &mut Vec<f32>,
+    flow_discharge: &mut Vec<f32>,
+) {
+    // `computeFlow(true); refreshClimate();` -- the tail every one of
+    // these ops has in the reference, paid once for the whole sequence
+    // rather than once per pass. Composing several of them in one run is
+    // this port's own addition (the reference never does), so there is no
+    // reference behaviour to differ from here -- see `ErosionPassParams`.
+    refresh_climate(p, sea_level, field, climate_params, weather_params, temperature, rainfall, flow_discharge);
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20i refresh", "temperature" => temperature, "rainfall" => rainfall, "flow_discharge" => flow_discharge);
 }

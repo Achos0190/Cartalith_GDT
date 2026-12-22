@@ -35,7 +35,7 @@ fn median_land(m: &[f64]) -> f64 {
 }
 
 /// MUTATION: set `hypsometry_il: true` in `WorldParams::defaults`, pass `0.0` instead of `IL_KEEP_SHARE` in
-/// `generate_terrain_inner`'s remap call, or set `IL_KEEP_SHARE` to 0, and this goes red.
+/// `level_land`'s remap call, or set `IL_KEEP_SHARE` to 0, and this goes red.
 /// Protects: Ruling IL: the switch is off in `WorldParams::defaults` and moves nothing without the remap; on, the land median sits between the remap's and the substrate's, the coast does not move, the belt's plateaus keep their height and the lowland is cooler than under Ruling II.
 #[test]
 fn gentler_remap_keeps_more_height_and_the_coast() {

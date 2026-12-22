@@ -1,0 +1,15 @@
+control: red = []
+KILLED   swap S21 and S22 -- the_graph_file_matches_the_source, the_recorded_worlds_follow_the_graph, a_live_world_follows_the_graph
+KILLED   swap S21 and S22 and regenerate the graph file unread -- the_recorded_worlds_follow_the_graph, a_live_world_follows_the_graph
+KILLED   swap S19b and S19c -- the_graph_file_matches_the_source, the_recorded_worlds_follow_the_graph, a_live_world_follows_the_graph
+KILLED   the river trace also reads the stale discharge -- the_stale_values_are_exactly_the_allowed_ones, the_graph_file_matches_the_source
+KILLED   drop a write: the tidal flats write into a copy -- a_live_world_follows_the_graph, todays_invariants_hold, the_graph_file_matches_the_source, the_stale_values_are_exactly_the_allowed_ones, the_recorded_worlds_follow_the_graph
+KILLED   drop a write: S20b no longer rewrites the resistance -- the_graph_file_matches_the_source, the_recorded_worlds_follow_the_graph
+KILLED   drop a stage: no edifice pit fill -- the_recorded_worlds_follow_the_graph, the_graph_file_matches_the_source, a_live_world_follows_the_graph
+KILLED   a dead allowance -- the_stale_values_are_exactly_the_allowed_ones
+KILLED   an allowance removed -- the_stale_values_are_exactly_the_allowed_ones
+KILLED   an allowance that names no step -- the_stale_values_are_exactly_the_allowed_ones
+KILLED   S20i refreshes only sometimes -- replacing_stages_replace
+KILLED   the sea level is solved twice (I-5) -- todays_invariants_hold, the_graph_file_matches_the_source, the_recorded_worlds_follow_the_graph, a_live_world_follows_the_graph
+KILLED   a recorded world printed two rows the other way round -- the_recorded_worlds_follow_the_graph
+control after: red = []

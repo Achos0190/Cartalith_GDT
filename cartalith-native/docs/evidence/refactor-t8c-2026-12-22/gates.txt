@@ -1,0 +1,8 @@
+03:30 commit e55eb76b T8-c 4: the stage graph, its test and the stale-value allow-list
+03:31 engine, feature on: test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured;  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured;  
+03:40 GT-trace bench: 54 rows, the old 44 IDENTICAL; DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+03:49 GT-par par_test: OK  passed 7630  failed 0  ignored 239  binaries 86  wall 506s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+03:50 GT-layer test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+03:51 GT-lint base 991 new 988 new (line-insensitive) extra 5 gone 8 
+03:51 clippy as configured exit 0
+03:51 done

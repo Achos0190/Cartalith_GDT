@@ -125,6 +125,14 @@ fn worlds() -> Vec<(&'static str, WorldParams)> {
             p.stream.uplift = 0.002;
             p
         }),
+        // A sea so low that the tide's band reaches under height 0, where velocity erosion leaves cells the clamp raises: the
+        // only world here on which S20g before S20h differs from S20h before S20g.
+        ("low_sea_tides", {
+            let mut p = golden(4242);
+            p.sea_level = 0.02;
+            (p.passes.velocity, p.passes.velo_strength, p.passes.velo_iters, p.passes.tidal_flats) = (true, 1.0, 160, true);
+            p
+        }),
         // An ice world: polar latitudes, so the ice covers the land and the reference's own snowline is in reach.
         ("ice", {
             let mut p = app_ws(810_621, 800.0);

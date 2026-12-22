@@ -29,7 +29,8 @@ pub(crate) fn warp(p: &WorldParams) -> Option<(Vec<f32>, Vec<f32>)> {
 }
 
 /// **S4b, the plates**: their centres, motions and bases, and in a planet window (BR-1) the per-cell plate map and the map's
-/// frame on the planet. ADDS: a root input; draws the plate stream (or the window's), which no other stage may draw.
+/// frame on the planet. ADDS: a root input. Draws the plate stream (a window's, the planet's);
+/// S4j draws the planet's again from the same seed for a causal belt, a second copy and not a continuation. No other stage may.
 ///
 /// Reads the seed, `tect.lloyd`, `tect.warp`, the derived plate count and, off a window, the continentality field (each
 /// plate's base). `windowed` is whether BR-1's window applies.
