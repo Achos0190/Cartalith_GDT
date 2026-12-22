@@ -3457,6 +3457,15 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     `refactor-r1.5-lc31-2026-12-22/`: 150 km, 400 km, 3,200 km and 800 km lowland). In the causal order a river's depth and fall follow its
     discharge and the distance. The flatter valley floors on close maps (about 1.5 times today's flat low land) were named in the
     question and accepted. It merges after its independent check; it goes live with the causal order. No drawing step follows (item 39).
+42. **The app's texts and dead controls** (owner, 2026-12-22, on `gui-text-audit-2026-12-22/`, asked "find gui texts where function is
+    described but missing"):
+    - The 48 wrong or outdated texts are corrected and all developer language becomes plain sentences. The owner sees the old and new
+      texts before the merge.
+    - All "Not built" blocks and the controls that do nothing are removed. A control returns when its function is built. Each removed
+      one has a row in `OUTSTANDING_WORK.md` first.
+    - "Bake ALL levels & finalize" and the controls round it are hidden until the map reads baked tiles; that reader is a row for after
+      the refactor, with world-scale terrain. The code stays.
+    - The 35 generation settings that Search offers without a control: **open**, the owner chooses from the list.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
