@@ -287,6 +287,9 @@ mod tests {
         assert!(at(0.0).bowl < 0.50 && at(0.0).rim < 0.12, "the left end still wears: {:?}", at(0.0));
         assert_eq!(kept(5.0, 30.0, 0.0, 0.5, 4.0 * D), at(1.0), "four times the diffusivity is four times the speed");
         assert!((kept(5.0, 30.0, 0.0, 0.5, 0.0).bowl - 0.52).abs() < 1e-12);
+        // Rims fade by the slider too: at the left end 0.30 per Myr is 0.075, so 10 Myr leave exp(-0.75) of a rim whose bowl
+        // (940 m new) the ground has barely worn; at the middle speed exp(-3) would be left.
+        assert!((kept(100.0, 10.0, 0.0, 0.0, D).rim - 0.467).abs() < 0.002);
     }
 
     /// Craters on flat ground at 0.5 through the real stamp: the field, the shock mark. `ground` as [`crate::stamp_craters_on`].
@@ -316,6 +319,30 @@ mod tests {
         let g = CraterGround { m_per_unit: M, belt: None };
         let marks = |v: Vec<f32>| v.iter().map(|&x| x > 0.0).collect::<Vec<_>>();
         assert!(marks(stamp(256, 100.0, Some(&g)).1) == marks(stamp(256, 100.0, None).1), "the switch moved a crater");
+    }
+
+    /// Protects: each crater wears by its **own** age, its draw times the surface's (CO-4), not by the surface's: every crater
+    /// standing alone on flat ground is as deep as the rule leaves one of its size and age.
+    #[test]
+    fn each_crater_has_its_own_age() {
+        const M: f64 = 20_000.0;
+        let f = stamp(1024, 100.0, Some(&CraterGround { m_per_unit: M, belt: None })).0;
+        let all = crate::place_craters(1024, 1024, 4242, 100.0, 1.0, 12, true, 1.0);
+        let (mut seen, mut ages) = (0, (1.0f64, 0.0f64));
+        for c in &all {
+            let reach = |o: &crate::PlacedCrater| 1.3 * (o.rad_cells.max(1.5) + c.rad_cells.max(1.5));
+            if all.iter().filter(|o| (o.cx - c.cx).hypot(o.cy - c.cy) < reach(o)).count() > 1 {
+                continue;
+            }
+            let d = 2.0 * c.rad_cells * 100.0 / 1024.0;
+            let k = kept(d, 100.0 * c.age_draw, 0.0, 0.5, D);
+            let want = fresh_depth_m(d) * (k.bowl - 0.2 * k.rim);
+            let got = (0.5 - f64::from(f[c.cy as usize * 1024 + c.cx as usize])) * M;
+            assert!((got - want).abs() < 0.01, "{d:.1} km, draw {:.2}: {got:.2} m against {want:.2}", c.age_draw);
+            seen += 1;
+            ages = (ages.0.min(c.age_draw), ages.1.max(c.age_draw));
+        }
+        assert!(seen >= 5 && ages.1 - ages.0 > 0.4, "{seen} craters alone, draws {ages:?}: nothing to tell apart");
     }
 
     /// Protects: rim crest to floor is the share kept times the depth of a new crater (the quantity the sheet measured), and a
