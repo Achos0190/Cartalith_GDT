@@ -1686,6 +1686,7 @@ but which reached about 5.4 m past it. About ten houses for 140 m were built und
 
 ### Godot 4.8 (Ruling KT, 2026-12-15)
 
+**Checked 2026-12-22 (docs pass 6): the build template was not 4.8 then.** `cartalith-native/godot-project/android/.build_version` read `4.7.2.stable` in the main checkout (the folder is not in git, so this holds for that checkout only; `android/build/build.gradle` dated 17 August). Plan row R4-4 reinstalls it before the next APK. The editor and the export templates are 4.8 stable, and the sentence below was written about all three:
 The editor, the export templates and the Android build template are 4.8 stable; the recipe is `ANDROID_BUILD_SCOPE.md` §3.14 and
 the editor's path is in `TOOLCHAIN.md`. Both trial exports work: the Windows release starts to the shell, and the release APK has
 the permissions, signer, launcher, pen plugin and minSdk/targetSdk of the 4.7.2 build and carries the fresh `.so`. **Nothing built

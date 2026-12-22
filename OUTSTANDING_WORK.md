@@ -38,7 +38,7 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
       - the FX-12 triage and its probe repairs had no independent check (the builder's two green passes and 22 mutants stand): closes with RR-2's records;
       - FX-04's exclusion list was never seen in an export: closes with a listing of the Windows `.pck`, at the first export after builds resume (owner's call; Ruling LC item 10).
       - GT-frame's shell cells, and the save gate's app route with FX-06, FX-15, FX-09 and T8 together, on the merged tree: closes when G0-k reruns every gate;
-      - C-2's check ran (verdict SWITCH ON, `r1.5-c2-verify`); what is owed is its **quiet timing run** (OG-7), not yet taken, and the second half of the check: C-3's count was taken inside C-2's lane and verified there;
+      - C-2's check ran (verdict SWITCH ON, `r1.5-c2-verify`); what is owed is its **quiet timing run** (OG-7), not yet taken. C-3's count was taken inside C-2's lane and verified there;
       - C-5, C-6b and NQ-6 (`r1.5-c5c6-verify`), and FX-08a, FX-08b, OG-11a, NQ-5, LC-25, FX-16a and FX-16b (`r1.5-shell3-verify`), have independent checks running, no verdicts yet; the seam fixes and FX-10b/c's first half have none started;
       - **one seed on two devices** (Ruling LE item 2): after FX-10b and FX-10c, generate the same seed on the PC and on an Android device and compare the digests; when devices are in use again;
       - FX-15d on Android arm64 (OG-9): run leg D of `godot-project/_fx15_probe.gd` on a device, when devices are in use again and **before T6 switches the paint tool** to `cartalith_spatial::stroke_simplify::simplify_keep`;
