@@ -92,7 +92,9 @@ that every text stands out from its ground (at least 3 : 1 as drawn). They were 
 ## Checks
 
 The code the engine gates cover did not change after them. After the last gate the shell changed in one place (the count under
-"GT-frame"); that was checked again by itself.
+"GT-frame"); that was checked again by itself. The windowed flow runs are from before two small fixes: that count, and a bookmark that
+lost its town when "Center landmasses" had nothing to turn. After the bookmark fix `center` ran again on the three forms and `waiting` on
+desktop, after the count both on phone, without a window: 75, 40, 40 and 89 checks, none failed.
 
 | Check | Result |
 |---|---|
