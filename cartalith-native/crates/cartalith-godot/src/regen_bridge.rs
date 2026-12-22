@@ -35,6 +35,7 @@ use cartalith_engine::staleness::PipelineStage;
 use cartalith_engine::WorldParams;
 use cartalith_vault::links::{EntityKind, KnowledgeLink};
 
+use crate::regen_turn::{turn_ground, Turn};
 use crate::regen_keep::{self as rk, Flag, OldCiv, WorldId};
 use crate::story_bridge::JourneyCarry;
 use crate::{bake_bridge, civ_rebase_territory_paint, civ_reprovince, civ_unclaim_all, civ_roster_bridge, civ_year_loaded, gen_watch, CivRebuild, WorldGen, WorldSource};
@@ -71,7 +72,7 @@ pub(crate) struct KeptUser {
     ground: u64,
     /// Whether each POI, then each icon, stood on land.
     on_land: Vec<bool>,
-    /// The marks made after the map was re-centred.
+    /// The marks that could not be turned whole with a re-centred map.
     turned: Vec<Flag>,
 }
 
@@ -142,63 +143,6 @@ impl WorldGen {
         self.pois.iter().map(|p| (p.x, p.y)).chain(icons).map(|(x, y)| is_dry(field, water, dims, self.sea_level, x, y)).collect()
     }
 
-    /// Every mark that has a place on the map, as `(kind, id, name, print)`. The print says where it is and nothing else, so
-    /// it changes when the mark moves and not when it is renamed. A painted layer is one mark: its cells cannot be told
-    /// apart.
-    pub(crate) fn mark_prints(&self) -> Vec<(&'static str, String, String, String)> {
-        let print = |s: String| cartalith_civ::town_freeze::hex16(cartalith_civ::town_freeze::fnv1a64(s.as_bytes()));
-        let mut out = Vec::new();
-        let mut add = |kind: &'static str, id: String, name: &str, place: String| out.push((kind, id, name.to_string(), print(format!("{kind} {place}"))));
-        for (i, l) in self.labels.iter().flat_map(|e| e.labels.iter()).enumerate() {
-            add("label", i.to_string(), &l.name, format!("{:?} {:?}", l.x, l.y));
-        }
-        for (i, c) in self.icons.iter().flat_map(|e| e.icons.iter()).enumerate() {
-            add("icon", i.to_string(), "", format!("{:?} {:?}", c.x, c.y));
-        }
-        for q in &self.pois {
-            add("poi", q.id.to_string(), &q.name, format!("{} {:?} {:?}", q.id, q.x, q.y));
-        }
-        if let Some(t) = self.infra.as_ref() {
-            for (i, w) in t.ways.iter().enumerate() {
-                add("way", i.to_string(), &w.name, format!("{:?}", w.pts));
-            }
-            for (i, r) in t.routes.iter().enumerate() {
-                add("route", i.to_string(), &r.name, format!("{:?}", r.pts));
-            }
-            for j in &t.journeys {
-                add("journey", j.id.to_string(), &j.name, format!("{:?}", j.route.points));
-            }
-            if let Some(r) = t.region {
-                add("region", String::new(), "", format!("{:?} {:?} {:?} {:?}", r.x, r.y, r.w, r.h));
-            }
-        }
-        if let Some(e) = self.paint.as_ref() {
-            use crate::paint_bridge::PaintTarget as T;
-            for t in [T::Biome, T::Terrain, T::Splat] {
-                if let Some(c) = e.layer_cells(t).filter(|c| c.iter().any(|&v| v != 0)) {
-                    add("painted_cells", String::new(), t.key(), format!("{} {c:?}", t.key()));
-                }
-            }
-        }
-        if let Some(m) = self.forced_lake_mask() {
-            add("forced_lake_cells", String::new(), "", format!("{m:?}"));
-        }
-        if let Some(l) = self.colour_paint_layer().filter(|l| l.len() > 0) {
-            add("colour_marks", String::new(), "", format!("{:?}", l.layers()));
-        }
-        out
-    }
-
-    /// The marks made or moved since the map was re-centred, each as a report row; empty when it never was.
-    fn marks_since_turn(&self) -> Vec<Flag> {
-        let Some(before) = self.height_log.before_turn() else { return Vec::new() };
-        self.mark_prints()
-            .into_iter()
-            .filter(|m| !before.contains(&m.3))
-            .map(|(kind, id, name, _)| Flag::stored(kind, id, name, "made after the map was re-centred; the regenerated map is not turned, so it stands on other ground"))
-            .collect()
-    }
-
     /// Generates `p` and replaces the world with it: the one tail of `generate_sized`, `generate_world_structure_sized`
     /// and [`Self::regenerate_sized`]. Without `keep` this is a new world and everything of the old one goes; every
     /// refusal must already have returned. With `keep` the user's data goes across.
@@ -223,7 +167,7 @@ impl WorldGen {
             let cultures: Option<Vec<String>> = roster.as_ref().map(|r| r.0.iter().map(|e| e.culture.clone()).collect());
             self.make_world(p, seed, cultures.as_deref());
             gen_watch::mark("regenerate: putting the user's data back");
-            self.regen_apply(&k, roster, p)
+            self.regen_apply(&k, roster, p, seed)
         }));
         match done {
             Ok(done) => {
@@ -267,7 +211,9 @@ impl WorldGen {
         if self.source.is_none() && self.regen_held.is_some() {
             return;
         }
-        let (id, on_land, turned) = (self.world_id(), self.marks_on_land(), self.marks_since_turn());
+        // First of all: from here on every mark stands on the turned map.
+        let turned = self.turn_old_marks();
+        let (id, on_land) = (self.world_id(), self.marks_on_land());
         let ground = rk::ground_hash(self.live_field());
         // The parts of the editors that are grids of the outgoing world, not the user's: dropped before the generate.
         let mut paint = self.paint.take();
@@ -320,7 +266,7 @@ impl WorldGen {
     /// Everything of a restore that computes, over the world [`Self::absorb`] has just made; see the module doc for the
     /// order. **It only reads `k`**, so a failure anywhere in here leaves the user's data whole in the caller's hands
     /// ([`Self::run_generation`]). Runs on the shell's worker thread: it must not build a Godot value.
-    fn regen_apply(&mut self, k: &KeptUser, roster: Option<civ_roster_bridge::FactionRoster>, p: &WorldParams) -> Applied {
+    fn regen_apply(&mut self, k: &KeptUser, roster: Option<civ_roster_bridge::FactionRoster>, p: &WorldParams, seed: i32) -> Applied {
         let dims = (p.gw, p.gh);
         let sea = self.sea_level;
         // The user's data by the id it names, gathered before anything is numbered.
@@ -329,18 +275,28 @@ impl WorldGen {
 
         // Which hand-placed settlements can stand, asked of the generated ground first: a place on ground the user then
         // sculpted or flooded stood there before, too.
-        let by_hand: Vec<&NamedSettlement> = k.civ.iter().flat_map(|c| c.settlements.iter().chain(c.places.parked.iter().filter_map(|q| q.live.as_ref()))).collect();
-        let dry_now = |w: &WorldGen, s: &NamedSettlement| {
-            is_dry(w.live_field(), w.civ.as_ref().map_or(&[], |c| &c.water_bodies), dims, sea, s.placement.x as f64, s.placement.y as f64)
-        };
-        let mut stands: HashSet<u64> = by_hand.iter().filter(|s| dry_now(self, s)).map(|s| s.tid).collect();
+        let waiting = k.civ.iter().flat_map(|c| &c.places.parked).chain(k.height_log.dropped().into_iter().flat_map(|d| &d.towns)).filter_map(|q| q.live.as_ref());
+        let by_hand: Vec<&NamedSettlement> = k.civ.iter().flat_map(|c| &c.settlements).chain(waiting).collect();
+        let dry_now = |w: &WorldGen, x: usize, y: usize| is_dry(w.live_field(), w.civ.as_ref().map_or(&[], |c| &c.water_bodies), dims, sea, x as f64, y as f64);
+        // The marks and the old settlements stand on the turned map, when it was turned; the ground just made is not yet.
+        let turn = k.height_log.turned().then(|| Turn { off: k.height_log.total_offset() % p.gw, gw: p.gw });
+        let before = |x: usize| turn.map_or(x, |t| t.col_before(x));
+        let mut stands: HashSet<u64> = by_hand.iter().filter(|s| dry_now(self, before(s.placement.x), s.placement.y)).map(|s| s.tid).collect();
 
         // The ground: the recorded commits are baked again, on the new world's own locks.
         fail_point("replay");
         let mut stamps = 0;
+        if let (Some(t), Some(WorldSource::Generated(ws))) = (turn, self.source.as_mut()) {
+            stamps = turn_ground(ws, &k.height_log, dims, seed);
+            self.sculpt = Some(crate::sculpt_bridge::SculptEditor::new(p.gw, p.gh, ws.river_mask.clone(), ws.river_floor.clone(), seed as u32));
+            if let Some(c) = self.civ.as_mut() {
+                cartalith_terrain::center::shift_grid_x(&mut c.water_bodies, p.gw, p.gh, t.off as isize);
+            }
+        }
         if let (Some(ed), Some(WorldSource::Generated(ws))) = (self.sculpt.as_mut(), self.source.as_mut()) {
-            stamps = rk::replay_sculpt(ed, Arc::make_mut(&mut ws.field).as_mut_slice(), &k.height_log, sea);
-            if stamps > 0 {
+            let n = rk::replay_sculpt(ed, Arc::make_mut(&mut ws.field).as_mut_slice(), k.height_log.after_last_turn(), sea);
+            stamps += n;
+            if n > 0 {
                 crate::store_sculpt_locks(ws, &ed.water);
             }
         }
@@ -348,7 +304,7 @@ impl WorldGen {
             let n = self.stages.tile_count();
             self.stages.mark_changed_tiles(PipelineStage::Height.id(), 0..n, "regenerate");
         }
-        stands.extend(by_hand.iter().filter(|s| dry_now(self, s)).map(|s| s.tid));
+        stands.extend(by_hand.iter().filter(|s| dry_now(self, s.placement.x, s.placement.y)).map(|s| s.tid));
         let lakes = k.forced_lakes.as_deref().is_some_and(|m| self.merge_forced_lakes(m));
         let same_ground = rk::ground_hash(self.live_field()) == k.ground;
 
@@ -356,15 +312,19 @@ impl WorldGen {
         if let (Some(kept), Some(fresh)) = (k.civ_tools.as_ref(), self.civ_tools.as_mut()) {
             fresh.territory_paint = kept.territory_paint.clone();
         }
+        let claims = k.height_log.dropped().map_or(&[][..], |d| &d.claims);
+        if let Some(fresh) = self.civ_tools.as_mut().filter(|_| claims.len() == p.gw * p.gh) {
+            fresh.territory_paint.cells_mut(claims.len()).copy_from_slice(claims);
+        }
         let unknown;
         let old = match k.civ.as_ref() {
             Some(old) => old,
             None => {
-                unknown = OldCiv::unknown(bound.settlements.iter().copied().max().unwrap_or(0));
+                unknown = OldCiv::unknown(k.height_log.dropped().cloned().unwrap_or_default(), bound.settlements.iter().copied().max().unwrap_or(0));
                 &unknown
             }
         };
-        self.regen_apply_civ(old, roster, p, &stands, &bound, stamps > 0 || lakes);
+        self.regen_apply_civ(old, roster, p, &stands, &bound, stamps > 0 || lakes, turn);
         let (journeys, flags) = self.regen_lay_journeys(k, same_ground);
         Applied { journeys, flags, same_ground }
     }
@@ -437,8 +397,10 @@ impl WorldGen {
 
     /// The civ half of [`Self::regen_apply`]: boundary state moves across, place edits re-attach, and the layer is
     /// derived again over the result when anything it is derived from changed (`ground` is that answer for the
-    /// terrain).
-    fn regen_apply_civ(&mut self, old: &OldCiv, roster: Option<civ_roster_bridge::FactionRoster>, p: &WorldParams, stands: &HashSet<u64>, bound: &BoundIds, ground: bool) {
+    /// terrain). `turn`: the ground was turned by this much and the new settlements, placed before that, still have to be;
+    /// the ones of `old` are.
+    #[allow(clippy::too_many_arguments)]
+    fn regen_apply_civ(&mut self, old: &OldCiv, roster: Option<civ_roster_bridge::FactionRoster>, p: &WorldParams, stands: &HashSet<u64>, bound: &BoundIds, ground: bool, turn: Option<Turn>) {
         let Some(civ) = self.civ.as_mut() else { return };
         civ.year = old.year;
         if let Some(r) = roster {
@@ -448,12 +410,18 @@ impl WorldGen {
         // The seeds of more factions than this world has stay known: a removed one is a seed without a row.
         let seeded = civ.places.factions.len();
         civ.places.factions.extend(old.places.factions.iter().skip(seeded).cloned());
-        let ground = rk::unclaim(civ) || ground;
+        let ground = rk::unclaim(civ) || ground || turn.is_some();
         civ.religions.clone_from(&old.religions);
         civ.names_tracked = old.names_tracked;
         let radius = cartalith_civ::jp_stop_radius_cells(p.gw);
-        let derive = rk::reattach(old, civ, radius, p.world.then_some(p.gw), &|s| stands.contains(&s.tid), &bound.settlements, ground);
+        let back = turn.map(|t| old.with_columns(|x| t.col_before(x)));
+        let (live, places) = back.as_ref().map_or((&old.settlements, &old.places), |b| (&b.0, &b.1));
+        let derive = rk::reattach(old, live, places, civ, radius, p.world.then_some(p.gw), &|s| stands.contains(&s.tid), &bound.settlements, ground);
         civ.next_tid = civ.next_tid.max(cartalith_civ::timeline::civ_resync_next_tid_with_timeline(&civ.settlements, &civ.ways, &old.timeline));
+        if let Some(t) = turn {
+            civ.settlements.iter_mut().for_each(|s| s.placement.x = t.col(s.placement.x));
+            civ.places.each_settlement(|s| s.placement.x = t.col(s.placement.x));
+        }
         fail_point("second_pass");
         if derive || ground {
             if let Err(e) = self.civ_rebuild_core(CivRebuild::Downstream, &old.way_tids) {
@@ -506,10 +474,8 @@ impl WorldGen {
     fn belief_lost(&self, had: bool) -> Option<Flag> {
         (had && self.civ.as_ref().is_none_or(|c| c.belief.is_empty())).then(|| Flag {
             kind: "belief",
-            id: String::new(),
-            name: String::new(),
             reason: "the faith simulation was run over other places; run it again".to_string(),
-            stored: false,
+            ..Default::default()
         })
     }
 
@@ -542,7 +508,7 @@ impl WorldGen {
         let stands = hand.filter(|s| is_dry(self.live_field(), water, (p.gw, p.gh), self.sea_level, s.placement.x as f64, s.placement.y as f64)).map(|s| s.tid).collect();
         let had_belief = !old.belief.0.is_empty();
         let roster = Some(rk::merge_roster(&old.roster, &old.places, &self.seeded_roster(&p)));
-        self.regen_apply_civ(&old, roster, &p, &stands, &bound, false);
+        self.regen_apply_civ(&old, roster, &p, &stands, &bound, false, None);
         self.settle_civ(old, true);
         self.name_styles.undo = None;
         self.village_seed_last = None;
@@ -712,7 +678,7 @@ impl WorldGen {
             out.push(("painted_cells", [T::Biome, T::Terrain, T::Splat].into_iter().map(|t| painted(e.layer_cells(t))).sum()));
         }
         out.extend([
-            ("claimed_cells", self.civ_tools.as_ref().map_or(0, |t| painted(t.territory_paint.cells()))),
+            ("claimed_cells", self.civ_tools.as_ref().map_or(0, |t| painted(t.territory_paint.cells())) + painted(self.height_log.dropped().map(|d| d.claims.as_slice()))),
             ("colour_marks", self.colour_paint_layer().map_or(0, |l| l.len())),
             ("sculpt_strokes", self.height_log.sculpts().map(Vec::len).sum()),
             ("sculpt_draft", self.sculpt.as_ref().map_or(0, |s| s.draft.len())),
@@ -726,6 +692,8 @@ impl WorldGen {
             ("conflicts", self.conflicts.conflicts.len()),
             ("landmark_names", self.landmark_user_names.len() + self.landmark_kind_overrides.len()),
         ]);
+        // Dropped with the settlement layer when the map was turned; a regenerate brings them back.
+        out.push(("place_edits", self.height_log.dropped().map_or(0, |d| d.towns.iter().filter(|q| q.is_edit()).count())));
         if let Some(c) = self.civ.as_ref() {
             out.extend([
                 ("place_edits", rk::place_edits(c)),
@@ -837,6 +805,9 @@ fn flag_rows(flags: &[Flag]) -> Array<VarDictionary> {
             if !f.name.is_empty() {
                 d.set("name", f.name.as_str());
             }
+            if f.count > 0 {
+                d.set("count", f.count as i64);
+            }
             d
         })
         .collect()
@@ -887,7 +858,7 @@ impl WorldGen {
     ///   is what a plain generate would drop.
     /// - `held`: present and `true` when the last regenerate failed and its data waits. There is no open world; the same
     ///   call again brings the data back, and anything else that makes or opens a world drops it, so ask first.
-    /// - `lost`: `[{kind, name, reason, stored}]`, the edits of the ground a regenerate cannot apply again.
+    /// - `lost`: `[{kind, name, count, reason, stored}]`: **show these before the run** (Ruling LC item 22). The edits of the ground a regenerate cannot apply again.
     ///
     /// What will no longer *fit* cannot be known before the world is made; ask [`Self::regenerate_unfitted`] afterwards.
     #[func]

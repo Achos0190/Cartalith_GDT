@@ -570,6 +570,19 @@ impl PaintEditor {
         }
     }
 
+    /// The committed cells of a layer of `n` cells, to be moved with a re-centred map (`regen_turn.rs`); no other caller may
+    /// write them past a commit. Empty for a Rock target, which has no committed layer. Must be asked only for a layer
+    /// that has cells: it allocates one that has not.
+    pub(crate) fn committed_cells_mut(&mut self, target: PaintTarget, n: usize) -> &mut [u8] {
+        self.epoch += 1;
+        match target {
+            PaintTarget::Biome => self.biome.cells_mut(n),
+            PaintTarget::Terrain => self.terrain.cells_mut(n),
+            PaintTarget::Splat => self.splat.cells_mut(n),
+            PaintTarget::RockTop | PaintTarget::RockSub | PaintTarget::RockCap => &mut [],
+        }
+    }
+
     /// The pending (uncommitted) draft of the currently selected layer, read-only.
     /// Pairs with [`PaintEditor::active_layer`]; the live picture is the composite
     /// of the two (`PassBuffer::preview_into`), never either alone.

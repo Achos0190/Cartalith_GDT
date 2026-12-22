@@ -14,7 +14,7 @@ extends SceneTree
 const SEED := 24601
 const KM := 800.0
 ## Every case, in the order they run.
-const CASES := ["die", "centre", "populate", "coincide", "removals", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions"]
+const CASES := ["die", "centre", "lost", "populate", "coincide", "removals", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions"]
 
 ## Failed checks so far.
 var _fails := 0
@@ -147,11 +147,21 @@ func die() -> void:
 		_step(at + ": and everything is back", str(g.regenerate_kept()) == had, "%s was %s" % [g.regenerate_kept(), had])
 		_step(at + ": the places too", str(g.get_settlements()) == towns)
 
-## Fault 2. Re-centring drops the settlements but not what is filed by their ids; no such reference may open on another
-## town. Marks made after the turn stand on the unturned ground and are listed one by one; those from before are right.
+## The height of every eighth cell, to compare two grounds.
+func _ground(g: WorldGen) -> Array:
+	var a := []
+	for y in range(0, g.get_height(), 8):
+		for x in range(0, g.get_width(), 8):
+			a.append(g.sample_cell(x, y).get("elevation_m"))
+	return a
+
+## Fault 2 and the owner's answer to it (Ruling LC item 22). "Center landmasses" is applied again: the ground is the
+## turned one, the marks from before the turn stand on their land, the ones made since stay, every id is kept, the
+## settlements the button dropped are back with their edits, and no note opens on another town.
 func centre() -> void:
 	var g := _world({"world": true}, 256, 128)
 	_vault(g)
+	g.civ_edit_settlement(3, {"name": "Edited", "history": "note"})
 	var was := _towns(g)
 	for id in was:
 		_note(g, "settlement", id)
@@ -162,26 +172,81 @@ func centre() -> void:
 	for i in range(g.get_settlements().size()):
 		if frozen < 0 and g.town_freeze(i):
 			frozen = int(g.get_settlements()[i]["tid"])
+	_step("premise: a frozen town", frozen > 0)
 	g.label_create(50.0, 60.0, "Before")
 	g.poi_add(51.0, 60.0, "ruin", "Before")
-	_step("the map turns", int(g.center_landmasses().get("offset", 0)) != 0)
+	var pin := int(g.poi_list()[0]["id"])
+	var town: Dictionary = g.get_settlements()[0]
+	g.paint_set_layer("biome")
+	g.paint_set_brush(3, 2.0, 1.0, 0.0, false, true)
+	g.paint_stroke_at(town["x"], town["y"])
+	g.paint_commit()
+	g.civ_territory_paint_at(town["x"], town["y"], 2, 2.0, false)
+	g.civ_territory_commit()
+	g.sculpt_set_feature("hills")
+	g.sculpt_begin_stroke()
+	g.sculpt_add_point(float(town["x"]) + 6.0, float(town["y"]))
+	g.sculpt_end_stroke()
+	g.sculpt_commit("before the turn")
+	g.recompute_civilisation()
+	was = _towns(g)
+	var painted: int = _rows_count(g, "painted_cells")
+	var claimed: int = _rows_count(g, "claimed_cells")
+	var off := int(g.center_landmasses().get("offset", 0))
+	_step("the map turns", off != 0, off)
+	var ground := _ground(g)
 	g.label_create(80.0, 60.0, "After")
 	g.poi_add(81.0, 60.0, "ruin", "After")
+	_step("the turn is not among what will be lost", g.regenerate_plan(SEED, KM, 256, 128)["lost"].is_empty(), g.regenerate_plan(SEED, KM, 256, 128)["lost"])
 	var h := _reopen(g, "turned")
+	var there := func(x: float) -> float: return fposmod(x - off, 256.0)
 	for w in [g, h]:
 		var tag := "live: " if w == g else "reopened: "
-		_step(tag + "regenerate", _again(w, {"climate.lat_n": 43.0, "sea_level": 0.45}))
-		var now := _towns(w)
-		var wrong := was.keys().filter(func(id): return not _same_or_gone(id, was, now))
-		_step(tag + "no note opens on another town", wrong.is_empty(), wrong)
-		_step(tag + "each note without a town is listed", was.keys().all(func(id): return now.has(id)) or _rows(w, "link").size() >= was.keys().filter(func(id): return not now.has(id)).size())
-		_step(tag + "the map picture is listed", now.has(was.keys()[2]) or _rows(w, "snapshot").size() == 1, _rows(w, "snapshot"))
-		_step(tag + "the frozen town is listed", frozen < 0 or now.has(frozen) or _rows(w, "town").has(str(frozen)), _rows(w, "town"))
-		var turned := []
-		for r in w.regenerate_unfitted():
-			if r["stored"] and String(r["reason"]).contains("re-centred"):
-				turned.append("%s %s" % [r["kind"], r.get("name", "")])
-		_step(tag + "exactly the marks made after the turn are listed", turned == ["label After", "poi After"], turned)
+		for round in [1, 2]:
+			_step(tag + "regenerate", _again(w))
+			_step(tag + "the ground is the turned one", _ground(w) == ground)
+			_step(tag + "the labels", w.label_list().map(func(l): return [l["text"], l["x"]]) == [["Before", there.call(50.0)], ["After", 80.0]], w.label_list())
+			_step(tag + "the pins, by id", w.poi_list().map(func(p): return [p["name"], p["x"]]) == [["Before", there.call(51.0)], ["After", 81.0]] and int(w.poi_list()[0]["id"]) == pin, w.poi_list())
+			var now := _towns(w)
+			var at := func(id): return now.has(id) and int(now[id]["x"]) == int(there.call(was[id]["x"])) and now[id]["y"] == was[id]["y"] and now[id]["name"] == was[id]["name"]
+			var back := was.keys().filter(at)
+			_step(tag + "every settlement is back on its land, under its id", back.size() == was.size(), "%d of %d" % [back.size(), was.size()])
+			_step(tag + "the paint too", _rows_count(w, "painted_cells") == painted and _rows_count(w, "claimed_cells") == claimed)
+			_step(tag + "nothing to report", w.regenerate_unfitted().is_empty(), w.regenerate_unfitted())
+			w.sculpt_commit("nothing")
+	# The dial moves: what has no town is listed, and nothing names another one.
+	_step("regenerate elsewhere", _again(g, {"climate.lat_n": 43.0, "sea_level": 0.45}))
+	var now := _towns(g)
+	var wrong := was.keys().filter(func(id): return now.has(id) and (absf(float(now[id]["x"]) - there.call(was[id]["x"])) > 3.0 or absf(float(now[id]["y"]) - float(was[id]["y"])) > 3.0))
+	_step("no note opens on another town", wrong.is_empty(), wrong)
+	var gone := was.keys().filter(func(id): return not now.has(id))
+	_step("premise: some towns are gone", gone.size() > 0)
+	_step("each note without a town is listed", _rows(g, "link").size() >= gone.size(), [_rows(g, "link").size(), gone.size()])
+	_step("the map picture is listed", now.has(was.keys()[2]) or _rows(g, "snapshot").size() == 1)
+	_step("the frozen town is listed", now.has(frozen) or _rows(g, "town").has(str(frozen)))
+
+## The count of `kind` in what the world holds.
+func _rows_count(g: WorldGen, kind: String) -> int:
+	for r in g.regenerate_kept():
+		if r["kind"] == kind:
+			return int(r["count"])
+	return 0
+
+## Owner, Ruling LC item 22: the edits of the ground that are not made again are named, with how often, before the run.
+func lost() -> void:
+	var g := _world()
+	_step("nothing done, nothing lost", g.regenerate_plan(SEED, KM, 256, 164)["lost"].is_empty())
+	g.erode_op({"droplets": 200})
+	g.erode_op({"droplets": 200})
+	g.carve_fjords()
+	var names := {}
+	for r in g.regenerate_plan(SEED, KM, 256, 164)["lost"]:
+		names[r["name"]] = int(r.get("count", 0))
+		_step("%s is said to be gone" % r["name"], not bool(r["stored"]))
+	_step("each with its count", names == {"Carve fjords": 1, "Erode (droplet)": 2}, names)
+	_again(g)
+	_step("the report says it once more", _rows(g, "terrain").size() == 1)
+	_step("and then it is over", g.regenerate_plan(SEED, KM, 256, 164)["lost"].is_empty())
 
 ## Fault 3. Auto-populate deals new ids; none may be one that waits or that something names.
 func populate() -> void:

@@ -162,6 +162,7 @@ mod sample_bridge;
 mod sculpt_bridge;
 mod regen_bridge;
 mod regen_keep;
+mod regen_turn;
 mod region_edit_bridge;
 mod sea_live_bridge;
 mod selection;
@@ -10804,8 +10805,11 @@ impl WorldGen {
     /// old grid; the reference does not shift them either
     /// (`centerLandmasses` clears its own derived caches and leaves
     /// `state.civ` alone), but this port would then render places over
-    /// terrain that has moved out from under them. Re-run `generate()` for
-    /// a civilisation layer over the centred world.
+    /// terrain that has moved out from under them. A same-seed regenerate
+    /// (`regenerate_sized`) turns the new world by the same number of
+    /// columns, brings the settlements back with their ids and edits, and
+    /// moves the marks named below along with their land (`regen_turn.rs`,
+    /// Ruling LC item 22); a plain `generate()` starts over.
     ///
     /// The generated landmark set is invalidated for the same reason
     /// [`absorb`] and the project loader already invalidate it: a landmark
@@ -10854,7 +10858,7 @@ impl WorldGen {
         if r.offset != 0 {
             // Both hold coordinates into the grid that just rotated under
             // them. Dropping beats silently drifting.
-            self.civ = None;
+            let civ = self.civ.take();
             self.sculpt = None;
             // Same line, same reason, that `absorb()` and the project loader
             // already run: a landmark is a grid coordinate plus terrain
@@ -10864,9 +10868,8 @@ impl WorldGen {
             self.landmark_store.invalidate();
             // SP-4: conflicts are grid coordinates too, and `civ` is gone.
             self.conflicts = cartalith_civ::conflict::ConflictStore::new();
-            // FX-08a: a regenerate rebuilds the un-rotated world, so it must say the turn is gone.
-            let marks = self.mark_prints().into_iter().map(|m| m.3).collect();
-            self.height_log.commit(regen_keep::HeightOp::Turn(marks));
+            // FX-08a: a same-seed regenerate turns the world again, with everything from before this turn.
+            self.log_turn(r.offset, civ);
             // ED-02: this rewrites the height field (and ~20 sibling grids)
             // with no undo step, so the history window is the only place it
             // can be seen at all. Inside the `offset != 0` branch for the

@@ -46,8 +46,13 @@ fn generated() -> Vec<NamedSettlement> {
 /// [`reattach`] with no wrap, every hand-placed town on dry ground and nothing bound: the ordinary call.
 fn run(old: CivData, fresh: &mut CivData) -> (OldCiv, bool) {
     let old = OldCiv::from(old);
-    let d = reattach(&old, fresh, 5.0, None, &|_| true, &HashSet::new(), false);
+    let d = attach(&old, fresh, 5.0, None, &|_| true, &HashSet::new(), false);
     (old, d)
+}
+
+/// [`reattach`] on a map that was not turned.
+fn attach(old: &OldCiv, fresh: &mut CivData, radius: f64, wrap_w: Option<usize>, stands: &dyn Fn(&NamedSettlement) -> bool, bound: &HashSet<u64>, later: bool) -> bool {
+    reattach(old, &old.settlements, &old.places, fresh, radius, wrap_w, stands, bound, later)
 }
 
 /// The settlement with `tid`, by reference.
@@ -161,7 +166,7 @@ fn an_edit_without_a_place_is_parked_and_never_lands_on_another() {
 fn a_place_the_users_data_names_waits_for_its_return() {
     let mut fresh = placed(vec![town(1, "Ard", 10, 10)], 10);
     let old = OldCiv::from(placed(generated(), 10));
-    reattach(&old, &mut fresh, 5.0, None, &|_| true, &HashSet::from([3]), false);
+    attach(&old, &mut fresh, 5.0, None, &|_| true, &HashSet::from([3]), false);
     assert_eq!(fresh.places.parked.iter().map(|p| p.tid).collect::<Vec<_>>(), vec![3]);
 }
 
@@ -213,14 +218,14 @@ fn a_hand_placed_settlement_is_put_back_or_waits() {
     now.push(town(4, "Intruder", 55, 55));
     let mut fresh = placed(now.clone(), 10);
     let o = OldCiv::from(old);
-    assert!(reattach(&o, &mut fresh, 5.0, None, &|_| true, &HashSet::new(), false));
+    assert!(attach(&o, &mut fresh, 5.0, None, &|_| true, &HashSet::new(), false));
     assert_eq!(by_tid(&fresh, 12), Some(&town(12, "My Hold", 55, 55)));
     assert!(fresh.place_extras.get(12).name_given);
     assert!(fresh.settlements.iter().all(|s| s.name != "Intruder"), "one settlement to a cell");
 
     let mut wet = placed(generated(), 10);
     let o = OldCiv::from(fresh);
-    reattach(&o, &mut wet, 5.0, None, &|_| false, &HashSet::new(), false);
+    attach(&o, &mut wet, 5.0, None, &|_| false, &HashSet::new(), false);
     assert!(by_tid(&wet, 12).is_none());
     // The displaced Intruder waits too, as a deletion: it stays off the map, which is what the user made of that cell.
     let waiting: Vec<_> = wet.places.parked.iter().filter(|p| p.live.is_some()).map(|p| (p.tid, p.reason)).collect();
@@ -391,7 +396,7 @@ fn replaying_the_log_reproduces_the_commits_exactly() {
         let mut ed = SculptEditor::new(64, 64, None, None, 1);
         ed.draft.push(stamp(Feature::Mountains, 10.0));
         let mut got = ground.clone();
-        assert_eq!(replay_sculpt(&mut ed, &mut got, &log, 0.5), 3);
+        assert_eq!(replay_sculpt(&mut ed, &mut got, &log.ops, 0.5), 3);
         assert_eq!(ground_hash(&got), ground_hash(&want));
         assert_eq!(ed.water, by_hand.water);
         assert!(ed.committed);
@@ -399,22 +404,42 @@ fn replaying_the_log_reproduces_the_commits_exactly() {
     }
 }
 
-/// Protects: a map whose civilisation is gone (re-centred) gives none of the ids still in use to a new town, and says
-/// which marks were there before the **first** turn.
+/// Protects: a map whose civilisation is gone (re-centred) gives none of the ids still in use to a new town, and the
+/// settlements the turn held on to come back with their ids and edits; one that is nobody's edit is not kept waiting.
 #[test]
-fn without_an_old_civilisation_every_id_in_use_stays_free() {
+fn after_a_turn_ids_in_use_stay_free_and_towns_come_back() {
     let mut fresh = placed(generated(), 10);
-    reattach(&OldCiv::unknown(37), &mut fresh, 5.0, None, &|_| true, &HashSet::from([2, 37]), false);
+    attach(&OldCiv::unknown(Dropped::default(), 37), &mut fresh, 5.0, None, &|_| true, &HashSet::from([2, 37]), false);
     assert_eq!(fresh.settlements.iter().map(|s| s.tid).collect::<Vec<_>>(), vec![38, 39, 40]);
     assert!(fresh.ways[0].tid > 40 && fresh.next_tid > fresh.ways[0].tid);
 
-    let marks = |s: &str| HeightOp::Turn(BTreeSet::from([s.to_string()]));
+    let mut c = placed(vec![town(21, "Ard", 10, 10), town(22, "Bel", 40, 10), town(23, "Off", 90, 10)], 50);
+    c.settlements[1].name = "Kingsport".into();
+    c.province_list = vec![Province { id: 4, faction: 1, name: String::new(), capital_settlement_index: 1 }];
+    let d = OldCiv::from(c).into_dropped();
+    assert_eq!((d.towns.len(), d.next_tid, d.provinces.clone()), (3, 50, vec![(4, 22)]));
+    let mut fresh = placed(generated(), 10);
+    attach(&OldCiv::unknown(d, 7), &mut fresh, 5.0, None, &|_| true, &HashSet::new(), false);
+    assert_eq!(fresh.settlements.iter().map(|s| (s.tid, s.name.as_str())).collect::<Vec<_>>(), vec![(21, "Ard"), (22, "Kingsport"), (50, "Cor")]);
+    assert!(fresh.places.parked.is_empty());
+}
+
+/// Protects: which edits belong before the last turn, by how much a mark has to move, and what the log is once a
+/// regenerate has applied it: the turn stays in it, with nothing left to move.
+#[test]
+fn the_log_knows_what_a_turn_moves() {
+    let turn = |offset, m: &[&str]| HeightOp::Turn { offset, marks: m.iter().map(|s| s.to_string()).collect(), dropped: Dropped::default() };
     let mut log = HeightLog::default();
-    assert!(log.before_turn().is_none());
-    log.commit(marks("first"));
-    log.commit(marks("second"));
-    assert_eq!(log.before_turn(), Some(&BTreeSet::from(["first".to_string()])));
-    assert_eq!(log.lost().iter().map(|f| f.name.as_str()).collect::<Vec<_>>(), vec![TURN_LABEL]);
+    assert!(!log.turned() && log.after_last_turn().is_empty());
+    log.commit(HeightOp::Other("Carve fjords".into()));
+    log.commit(turn(100, &["old"]));
+    log.commit(turn(30, &["old", "mid"]));
+    log.commit(HeightOp::Sculpt(vec![stamp(Feature::Hills, 50.0)]));
+    assert_eq!((log.until_last_turn().len(), log.after_last_turn().len()), (3, 1));
+    assert_eq!(["old", "mid", "new"].map(|p| log.offset_of(p)), [130, 30, 0]);
+    assert_eq!(log.lost().iter().map(|f| (f.name.as_str(), f.count)).collect::<Vec<_>>(), vec![("Carve fjords", 1)]);
+    let after = log.after_regenerate();
+    assert_eq!((after.ops.len(), after.offset_of("old"), after.turned()), (3, 0, true));
 }
 
 /// Protects: a deleted settlement leaves the roads and provinces indexing the longer list, and their identity is still
@@ -560,7 +585,7 @@ fn recorded_years_keep_naming_their_towns() {
     let bound: HashSet<u64> = old.held_ids().collect();
     let mut away = placed(vec![town(1, "Ard", 10, 10)], 10);
     away.ways.clear();
-    reattach(&old, &mut away, 5.0, None, &|_| true, &bound, false);
+    attach(&old, &mut away, 5.0, None, &|_| true, &bound, false);
     away.timeline = years;
     assert_eq!(away.places.parked.iter().map(|p| p.tid).collect::<Vec<_>>(), vec![2, 3]);
     assert!(waiting_rows(&away.places).is_empty() && place_edits(&away) == 0);
@@ -568,7 +593,7 @@ fn recorded_years_keep_naming_their_towns() {
     let old = OldCiv::from(away);
     let mut back = placed(generated(), 10);
     back.ways = vec![way(1, 0, 1), way(2, 1, 2)];
-    reattach(&old, &mut back, 5.0, None, &|_| true, &bound, false);
+    attach(&old, &mut back, 5.0, None, &|_| true, &bound, false);
     assert_eq!(back.settlements.iter().map(|s| s.tid).collect::<Vec<_>>(), vec![1, 2, 3]);
     assert_eq!(back.ways.iter().map(|w| w.tid).collect::<Vec<_>>(), vec![9, 8]);
     assert!(back.places.parked.is_empty());

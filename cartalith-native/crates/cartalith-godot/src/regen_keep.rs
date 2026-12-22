@@ -78,11 +78,12 @@ pub(crate) fn keep_refusal(open: Option<WorldId>, origin: Option<&str>, next: Wo
 // ------------------------------------------------------------------------------------------------- the report ---
 
 /// One item that is kept but no longer fits, or one thing a regenerate cannot carry.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Flag {
-    /// What it is: `place`, `link`, `snapshot`, `conflict`, `town`, `poi`, `icon`, `journey`, `label`,
-    /// `landmark_name`, `terrain`, `borders`, `belief`; and for a mark made after the map was re-centred also `way`,
-    /// `route`, `region`, `painted_cells`, `forced_lake_cells`, `colour_marks`.
+    /// What it is: `place`, `years`, `province`, `continent`, `link`, `snapshot`, `timeline_decision`, `event`,
+    /// `conflict`, `town`, `poi`, `icon`, `journey`, `label`, `landmark_name`, `terrain`, `borders`, `belief`; and for a
+    /// mark that could not be turned whole with a re-centred map `region`, `painted_cells`, `claims`,
+    /// `forced_lake_cells`, `colour_marks`.
     pub kind: &'static str,
     /// The item's own id as text (a `tid`, a link id, a POI id); empty for a row that stands for several.
     pub id: String,
@@ -92,12 +93,14 @@ pub(crate) struct Flag {
     pub reason: String,
     /// `true`: still stored, only not attached. `false`: not carried (an edit of the ground no rule re-applies).
     pub stored: bool,
+    /// How many times, for an edit of the ground that is not made again; `0` where there is nothing to count.
+    pub count: usize,
 }
 
 impl Flag {
     /// A flag for an item that is still stored.
     pub fn stored(kind: &'static str, id: impl ToString, name: impl Into<String>, reason: impl Into<String>) -> Self {
-        Flag { kind, id: id.to_string(), name: name.into(), reason: reason.into(), stored: true }
+        Flag { kind, id: id.to_string(), name: name.into(), reason: reason.into(), stored: true, count: 0 }
     }
 }
 
@@ -115,11 +118,28 @@ pub(crate) enum HeightOp {
     /// Any other edit of the ground (erosion, fjords, painted rock, an assistant edit), by its undo label. **Not
     /// applied again**: no ruling covers it (`REFACTOR_PLAN.md` §4.5 names sculpt only), so it is reported instead.
     Other(String),
-    /// The map was re-centred ("Center landmasses"): everything turned but the user's marks. Holds a print of every mark
-    /// there was at that moment (`WorldGen::mark_prints`), so that the marks made since can be told apart: a regenerate
-    /// makes the unturned ground, on which the earlier marks stand right again and the later ones do not. **The turn is
-    /// not applied again** (an open owner question).
-    Turn(BTreeSet<String>),
+    /// The map was re-centred ("Center landmasses") by `offset` columns. Applied again (owner, Ruling LC item 22):
+    /// `regen_turn.rs`.
+    Turn {
+        offset: usize,
+        /// The prints of the marks there were (`WorldGen::mark_prints`): the ones to turn along. Empty once they were.
+        marks: BTreeSet<String>,
+        /// What the button dropped. Empty once a regenerate has brought it back.
+        dropped: Dropped,
+    },
+}
+
+/// What is left of a settlement layer that a turn of the map dropped, in the columns of the turned map.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct Dropped {
+    /// Every settlement: a regenerate gives the ones that come back their ids and edits again.
+    pub towns: Vec<ParkedPlace>,
+    /// The id counter.
+    pub next_tid: u64,
+    /// Each province's id and its seat's.
+    pub provinces: Vec<(i32, u64)>,
+    /// The painted borders: one faction a cell, empty for none.
+    pub claims: Vec<u8>,
 }
 
 /// The label of a [`HeightOp::Turn`], in the log and in the save.
@@ -131,7 +151,7 @@ impl HeightOp {
         match self {
             HeightOp::Sculpt(_) => SCULPT_LABEL,
             HeightOp::Other(l) => l,
-            HeightOp::Turn(_) => TURN_LABEL,
+            HeightOp::Turn { .. } => TURN_LABEL,
         }
     }
 }
@@ -174,49 +194,104 @@ impl HeightLog {
         }
     }
 
+    /// Whether the map was turned.
+    pub fn turned(&self) -> bool {
+        !self.until_last_turn().is_empty()
+    }
+
+    /// The edits up to and with the last turn, and the ones after it.
+    fn split(&self) -> (&[HeightOp], &[HeightOp]) {
+        self.ops.split_at(self.ops.iter().rposition(|o| matches!(o, HeightOp::Turn { .. })).map_or(0, |i| i + 1))
+    }
+
+    /// See [`Self::split`]: what has to be done to the ground before anything is made from it.
+    pub fn until_last_turn(&self) -> &[HeightOp] {
+        self.split().0
+    }
+
+    /// See [`Self::split`].
+    pub fn after_last_turn(&self) -> &[HeightOp] {
+        self.split().1
+    }
+
+    /// How many columns the mark with `print` has to move: by every turn it was there for. `0` for one made since.
+    pub fn offset_of(&self, print: &str) -> usize {
+        self.ops.iter().map(|o| if let HeightOp::Turn { offset, marks, .. } = o && marks.contains(print) { *offset } else { 0 }).sum()
+    }
+
+    /// The marks stand on the turned map now.
+    pub fn marks_turned(&mut self) {
+        for o in &mut self.ops {
+            if let HeightOp::Turn { marks, .. } = o {
+                marks.clear();
+            }
+        }
+    }
+
+    /// What the turns dropped. Only the newest turn that holds something can hold any: a later one takes it over.
+    pub fn dropped(&self) -> Option<&Dropped> {
+        self.ops.iter().rev().find_map(|o| if let HeightOp::Turn { dropped, .. } = o { (*dropped != Dropped::default()).then_some(dropped) } else { None })
+    }
+
+    /// The same, taken out of the log.
+    pub fn take_dropped(&mut self) -> Dropped {
+        let held = self.dropped().cloned().unwrap_or_default();
+        for o in &mut self.ops {
+            if let HeightOp::Turn { dropped, .. } = o {
+                *dropped = Dropped::default();
+            }
+        }
+        held
+    }
+
+    /// By how many columns the ground stands turned, all turns together.
+    pub fn total_offset(&self) -> usize {
+        self.ops.iter().map(|o| if let HeightOp::Turn { offset, .. } = o { *offset } else { 0 }).sum()
+    }
+
     /// The sculpt commits that baked at least one stamp, in order.
     pub fn sculpts(&self) -> impl Iterator<Item = &Vec<SculptStamp>> {
-        self.ops.iter().filter_map(|o| match o {
-            HeightOp::Sculpt(s) if !s.is_empty() => Some(s),
-            _ => None,
-        })
+        sculpts(&self.ops)
     }
 
-    /// The prints of the marks from before the map was first re-centred, `None` when it never was. A later turn does not
-    /// count: a mark made between two stands wrong all the same.
-    pub fn before_turn(&self) -> Option<&BTreeSet<String>> {
-        self.ops.iter().find_map(|o| match o {
-            HeightOp::Turn(m) => Some(m),
-            _ => None,
-        })
-    }
-
-    /// What a regenerate cannot carry, one row per kind of edit with how often it was made.
+    /// What a regenerate cannot carry, one row per kind of edit with how often it was made (`count`), so that the shell can
+    /// name each one before the run.
     pub fn lost(&self) -> Vec<Flag> {
-        let row = |name: &str, reason: String| Flag { kind: "terrain", id: String::new(), name: name.to_string(), reason, stored: false };
+        let row = |name: &str, count: usize, reason: String| Flag { kind: "terrain", name: name.to_string(), reason, count, ..Default::default() };
         let mut n: BTreeMap<&str, usize> = BTreeMap::new();
         for o in &self.ops {
-            if !matches!(o, HeightOp::Sculpt(_)) {
+            if matches!(o, HeightOp::Other(_)) {
                 *n.entry(o.label()).or_insert(0) += 1;
             }
         }
         let mut out: Vec<Flag> = n
             .into_iter()
-            .map(|(l, c)| row(l, format!("applied {c} time{} to the ground; a regenerate rebuilds the ground without it", if c == 1 { "" } else { "s" })))
+            .map(|(l, c)| row(l, c, format!("applied {c} time{} to the ground; a regenerate rebuilds the ground without it", if c == 1 { "" } else { "s" })))
             .collect();
         if self.unlogged {
-            out.push(row(SCULPT_LABEL, "sculpted and saved before the app recorded strokes, so those strokes cannot be applied again".into()));
+            out.push(row(SCULPT_LABEL, 0, "sculpted and saved before the app recorded strokes, so those strokes cannot be applied again".into()));
         }
         out
     }
 
-    /// The log of the ground a regenerate just made: the sculpting that was applied again, and nothing else.
-    pub fn after_regenerate(self) -> Self {
-        HeightLog { ops: self.ops.into_iter().filter(|o| matches!(o, HeightOp::Sculpt(_))).collect(), undone: Vec::new(), unlogged: false }
+    /// The log of the ground a regenerate just made: the sculpting and the turns that were applied again, and nothing else.
+    pub fn after_regenerate(mut self) -> Self {
+        self.take_dropped();
+        self.marks_turned();
+        self.ops.retain(|o| !matches!(o, HeightOp::Other(_)));
+        HeightLog { ops: self.ops, undone: Vec::new(), unlogged: false }
     }
 }
 
-/// Bakes every sculpt commit of `log` into `field` again, each as its own commit in the order it was made, through
+/// The sculpt commits among `ops` that baked at least one stamp.
+fn sculpts(ops: &[HeightOp]) -> impl Iterator<Item = &Vec<SculptStamp>> {
+    ops.iter().filter_map(|o| match o {
+        HeightOp::Sculpt(s) if !s.is_empty() => Some(s),
+        _ => None,
+    })
+}
+
+/// Bakes every sculpt commit of `ops` into `field` again, each as its own commit in the order it was made, through
 /// `commit_sculpt_pass`: the function the Commit button runs, so a painted river locks its channel and a painted lake
 /// deposits its mask as they did. Returns how many stamps were applied.
 ///
@@ -224,10 +299,10 @@ impl HeightLog {
 /// carves its own, so merging two would let the second one's mountain bury the first one's river.
 ///
 /// `ed.water` must be the lock state of the **new** ground. The user's own draft in `ed` is not touched.
-pub(crate) fn replay_sculpt(ed: &mut SculptEditor, field: &mut [f32], log: &HeightLog, sea_level: f64) -> usize {
+pub(crate) fn replay_sculpt(ed: &mut SculptEditor, field: &mut [f32], ops: &[HeightOp], sea_level: f64) -> usize {
     let (w, h) = (ed.draft.width(), ed.draft.height());
     let mut applied = 0;
-    for stamps in log.sculpts() {
+    for stamps in sculpts(ops) {
         let mut pass: PassBuffer<SculptStamp> = PassBuffer::new(w, h, SCULPT_TILE_SIZE);
         for s in stamps {
             pass.push(s.clone());
@@ -601,15 +676,22 @@ impl PlaceRecord {
     /// The last faction (its index was `idx`) was removed. The places as generated follow, or each of its settlements would
     /// read as one the user edited. The seeds stay longer than the roster: that is what says it was removed.
     pub fn faction_removed(&mut self, idx: i32) {
-        let parked = self.parked.iter_mut().flat_map(|p| p.generated.iter_mut().chain(p.live.iter_mut()));
-        for s in self.generated.iter_mut().flatten().chain(parked).filter(|s| s.placement.faction == idx) {
-            s.placement.faction = 0;
-        }
+        self.each_settlement(|s| {
+            if s.placement.faction == idx {
+                s.placement.faction = 0;
+            }
+        });
     }
 
     /// Records what `roster` was seeded with. Must be called before any user's roster is put over it.
     pub fn note_factions(&mut self, roster: &FactionRoster) {
         self.factions = roster.0.iter().map(|e| (e.culture.clone(), e.ag_tech.clone())).collect();
+    }
+
+    /// Runs `f` on every settlement this record holds.
+    pub fn each_settlement(&mut self, mut f: impl FnMut(&mut NamedSettlement)) {
+        let held = self.parked.iter_mut().chain(self.placed.iter_mut()).flat_map(|p| p.generated.iter_mut().chain(p.live.iter_mut()));
+        self.generated.iter_mut().flatten().chain(held).for_each(&mut f);
     }
 
     /// Must be called before a settlement is taken out of `settlements` without the ways and provinces being built again.
@@ -712,15 +794,15 @@ pub(crate) struct OldCiv {
 
 impl OldCiv {
     /// What stands in for a civilisation that is not there: re-centring the map drops it, and what the user filed against
-    /// its settlements stays. Nothing is known of it but the ids in use, so the new settlements are numbered above
-    /// `highest` and none of those ids comes to mean another town.
-    pub fn unknown(highest: u64) -> Self {
+    /// its settlements stays. Known of it are what the turn held on to (`d`) and the ids in use: new settlements are
+    /// numbered above `highest` as well, so none of those ids comes to mean another town.
+    pub fn unknown(d: Dropped, highest: u64) -> Self {
         OldCiv {
             settlements: Vec::new(),
-            places: PlaceRecord { generated: Some(Vec::new()), ..Default::default() },
+            places: PlaceRecord { generated: Some(Vec::new()), parked: d.towns, ..Default::default() },
             extras: PlaceExtrasTable::default(),
             village_tids: HashSet::new(),
-            next_tid: highest.saturating_add(1),
+            next_tid: d.next_tid.max(highest.saturating_add(1)),
             way_tids: HashMap::new(),
             removed: Network::default(),
             given: GivenNames::default(),
@@ -730,10 +812,26 @@ impl OldCiv {
             year: 0,
             territory_year: None,
             names_tracked: true,
-            provinces: Vec::new(),
+            // Without a name: a province takes its seat's.
+            provinces: d.provinces.into_iter().map(|(id, seat)| OldProvince { id, seat, seat_name: String::new(), name: String::new() }).collect(),
             continents: Vec::new(),
             belief: Default::default(),
         }
+    }
+
+    /// This layer with every settlement's column changed by `col`, for the match against settlements in other columns.
+    pub fn with_columns(&self, col: impl Fn(usize) -> usize) -> (Vec<NamedSettlement>, PlaceRecord) {
+        let (mut live, mut places) = (self.settlements.clone(), self.places.clone());
+        live.iter_mut().for_each(|s| s.placement.x = col(s.placement.x));
+        places.each_settlement(|s| s.placement.x = col(s.placement.x));
+        (live, places)
+    }
+
+    /// What is left of this layer when the map is turned, still in its own columns: every settlement as something that
+    /// waits for its place. The painted borders are the caller's to add.
+    pub fn into_dropped(self) -> Dropped {
+        let (made, by_hand) = candidates(&self, &self.settlements, &self.places);
+        Dropped { towns: made.into_iter().chain(by_hand).collect(), next_tid: self.next_tid, provinces: self.provinces.iter().map(|p| (p.id, p.seat)).collect(), claims: Vec::new() }
     }
 
     /// The settlement ids that this layer itself names: the towns of the recorded years, the ends of removed roads and
@@ -888,6 +986,55 @@ fn is_user_row(row: &PlaceExtras) -> bool {
     PlaceExtras { founded: None, ..row.clone() } != PlaceExtras::default()
 }
 
+/// The settlements of `old` that have to find their place in a new world: the ones a generator made (whether it did is
+/// what a match is asked of), and the ones the user put down. Parked ones are among both.
+fn candidates(old: &OldCiv, live: &[NamedSettlement], places: &PlaceRecord) -> (Vec<ParkedPlace>, Vec<ParkedPlace>) {
+    let recorded = places.generated.is_some();
+    let base: Vec<NamedSettlement> = places.generated.clone().unwrap_or_else(|| {
+        live.iter().filter(|s| s.placement.suit != 0.0 || old.village_tids.contains(&s.tid)).cloned().collect()
+    });
+    let known: HashSet<u64> = base.iter().map(|s| s.tid).chain(places.placed.iter().map(|q| q.tid)).collect();
+    let mut on_map: HashMap<u64, NamedSettlement> = live.iter().map(|s| (s.tid, s.clone())).collect();
+
+    // The candidates: the old world's generated places, then what earlier regenerates parked.
+    let mut want: Vec<ParkedPlace> = base
+        .into_iter()
+        .map(|g| ParkedPlace {
+            tid: g.tid,
+            live: on_map.remove(&g.tid),
+            extras: old.extras.0.get(&g.tid).cloned(),
+            village: old.village_tids.contains(&g.tid),
+            set: places.set.get(&g.tid).copied().unwrap_or_default(),
+            generated: Some(g),
+            placed: false,
+            reason: if recorded { ParkReason::NoPlace } else { ParkReason::Unrecorded },
+        })
+        .collect();
+    want.extend(places.placed.iter().map(|q| ParkedPlace {
+        live: on_map.remove(&q.tid),
+        extras: old.extras.0.get(&q.tid).cloned(),
+        village: old.village_tids.contains(&q.tid),
+        ..q.clone()
+    }));
+    let (parked_generated, parked_by_hand): (Vec<_>, Vec<_>) = places.parked.iter().cloned().partition(|p| p.generated.is_some());
+    want.extend(parked_generated);
+    let by_hand = live
+        .iter()
+        .filter(|s| !known.contains(&s.tid))
+        .map(|s| ParkedPlace {
+            tid: s.tid,
+            generated: None,
+            live: Some(s.clone()),
+            extras: old.extras.0.get(&s.tid).cloned(),
+            village: old.village_tids.contains(&s.tid),
+            set: PlaceSet::default(),
+            placed: false,
+            reason: ParkReason::Water,
+        })
+        .chain(parked_by_hand);
+    (want, by_hand.collect())
+}
+
 /// Puts the user's place edits onto the freshly generated `civ`, and gives its settlements and ways the old world's
 /// ids. Returns whether the settlement list, or a value the derived layers read (tier, faction, population), changed,
 /// so that roads, territory and trade must be derived again.
@@ -904,10 +1051,14 @@ fn is_user_row(row: &PlaceExtras) -> bool {
 /// place keeps all of its old values, a place with zero suitability that is no village is taken for hand-placed (what
 /// `civ_drop_settlement` writes, and placement does not), and every other unmatched place is parked.
 ///
+/// `old_live` and `old_places` are `old`'s own, in the columns of `civ` ([`OldCiv::with_columns`]).
+///
 /// `derive_later`: the caller will derive the layer again whatever this returns, so a way that matches no old one keeps
 /// the unassigned id and draws none from the counter; two regenerates of one world then end at the same counter.
 pub(crate) fn reattach(
     old: &OldCiv,
+    old_live: &[NamedSettlement],
+    old_places: &PlaceRecord,
     civ: &mut CivData,
     radius: f64,
     wrap_w: Option<usize>,
@@ -915,54 +1066,12 @@ pub(crate) fn reattach(
     bound: &HashSet<u64>,
     derive_later: bool,
 ) -> bool {
-    let recorded = old.places.generated.is_some();
-    let base: Vec<NamedSettlement> = old.places.generated.clone().unwrap_or_else(|| {
-        old.settlements.iter().filter(|s| s.placement.suit != 0.0 || old.village_tids.contains(&s.tid)).cloned().collect()
-    });
-    let known: HashSet<u64> = base.iter().map(|s| s.tid).chain(old.places.placed.iter().map(|q| q.tid)).collect();
-    let mut live: HashMap<u64, NamedSettlement> = old.settlements.iter().map(|s| (s.tid, s.clone())).collect();
+    let recorded = old_places.generated.is_some();
     // A founding year of `None` is the user's own clearing only in a world whose places were given years at all.
     let years_given = old.extras.0.values().any(|e| e.founded.is_some());
-
-    // The candidates: the old world's generated places, then what earlier regenerates parked.
-    let mut want: Vec<ParkedPlace> = base
-        .into_iter()
-        .map(|g| ParkedPlace {
-            tid: g.tid,
-            live: live.remove(&g.tid),
-            extras: old.extras.0.get(&g.tid).cloned(),
-            village: old.village_tids.contains(&g.tid),
-            set: old.places.set.get(&g.tid).copied().unwrap_or_default(),
-            generated: Some(g),
-            placed: false,
-            reason: if recorded { ParkReason::NoPlace } else { ParkReason::Unrecorded },
-        })
-        .collect();
-    let first_parked = want.len();
-    want.extend(old.places.placed.iter().map(|q| ParkedPlace {
-        live: live.remove(&q.tid),
-        extras: old.extras.0.get(&q.tid).cloned(),
-        village: old.village_tids.contains(&q.tid),
-        ..q.clone()
-    }));
-    let (parked_generated, parked_by_hand): (Vec<_>, Vec<_>) = old.places.parked.iter().cloned().partition(|p| p.generated.is_some());
-    want.extend(parked_generated);
-    let by_hand = old
-        .settlements
-        .iter()
-        .filter(|s| !known.contains(&s.tid))
-        .map(|s| ParkedPlace {
-            tid: s.tid,
-            generated: None,
-            live: Some(s.clone()),
-            extras: old.extras.0.get(&s.tid).cloned(),
-            village: old.village_tids.contains(&s.tid),
-            set: PlaceSet::default(),
-            placed: false,
-            reason: ParkReason::Water,
-        })
-        .chain(parked_by_hand);
-
+    let (want, by_hand) = candidates(old, old_live, old_places);
+    // An unrecorded world's own places come first and say so; everything else was measured when it was parked.
+    let measured = |w: &ParkedPlace| recorded || w.reason != ParkReason::Unrecorded || old_places.parked.iter().any(|q| q.tid == w.tid);
     let refs: Vec<&NamedSettlement> = want.iter().filter_map(|w| w.generated.as_ref()).collect();
     let hit = match_places(&refs, &civ.settlements, radius, wrap_w);
 
@@ -986,7 +1095,7 @@ pub(crate) fn reattach(
         s.tid = t;
     }
     // Cleared on purpose: what was generated goes again, and its ids are not used up. Only the user's own come back below.
-    let emptied = old.places.places_cleared;
+    let emptied = old_places.places_cleared;
     let mut gone: BTreeSet<usize> = if emptied { (0..civ.settlements.len()).collect() } else { BTreeSet::new() };
     if emptied {
         next = first_new;
@@ -999,9 +1108,9 @@ pub(crate) fn reattach(
     let mut parked: Vec<ParkedPlace> = Vec::new();
     let mut put_back: Vec<ParkedPlace> = Vec::new();
     civ.places.set.clear();
-    for (n, (mut w, h)) in want.into_iter().zip(hit).enumerate() {
+    for (mut w, h) in want.into_iter().zip(hit) {
         let Some(g) = w.generated.clone() else { continue };
-        let measured = recorded || n >= first_parked;
+        let measured = measured(&w);
         if let Some(l) = w.live.as_ref().filter(|_| measured) {
             w.set = w.set.or(PlaceSet::differing(l, w.extras.as_ref(), &g, years_given));
         }
@@ -1010,8 +1119,7 @@ pub(crate) fn reattach(
                 put_back.push(w);
                 continue;
             }
-            let edited = w.live.is_none() || w.set.any() || w.extras.as_ref().is_some_and(is_user_row);
-            if edited || !measured || n >= first_parked || bound.contains(&w.tid) {
+            if w.is_edit() || bound.contains(&w.tid) {
                 parked.push(w);
             }
             continue;
@@ -1050,7 +1158,7 @@ pub(crate) fn reattach(
     }
 
     // The places the user put down.
-    for p in by_hand.chain(put_back) {
+    for p in by_hand.into_iter().chain(put_back) {
         let Some(s) = p.live.as_ref() else { continue };
         if !stands(s) {
             parked.push(ParkedPlace { reason: ParkReason::Water, ..p });
@@ -1256,10 +1364,8 @@ pub(crate) fn lost_rows(log: &HeightLog, places: Option<&PlaceRecord>) -> Vec<Fl
     if places.is_some_and(|p| p.generated.is_none()) {
         out.push(Flag {
             kind: "borders",
-            id: String::new(),
-            name: String::new(),
             reason: "this project was saved before the app recorded painted borders, so any you painted are computed afresh".to_string(),
-            stored: false,
+            ..Default::default()
         });
     }
     out

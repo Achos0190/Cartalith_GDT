@@ -79,6 +79,13 @@ pub fn center_landmasses(ws: &mut WorldState, gw: usize, gh: usize, world: bool)
     if off == 0 {
         return Some(CenterResult { offset: 0, seam_column: 0, channels_dropped: false });
     }
+    Some(turn_world(ws, gw, gh, off))
+}
+
+/// Turns `ws` so that column `off` becomes column 0, whatever stands there: the body of [`center_landmasses`], and on its
+/// own how a same-seed regenerate applies a turn the user made before (`cartalith-godot`'s `regen_turn.rs`). The caller
+/// has checked that this is a whole world of `gw * gh` cells.
+pub fn turn_world(ws: &mut WorldState, gw: usize, gh: usize, off: usize) -> CenterResult {
     let o = off as isize;
 
     // `&mut [f32]`, not `&mut Vec<f32>`: eight of these eleven are
@@ -221,7 +228,7 @@ pub fn center_landmasses(ws: &mut WorldState, gw: usize, gh: usize, world: bool)
         feather_seam_x(a, gw, gh, sc, 2);
     }
 
-    Some(CenterResult { offset: off, seam_column: sc, channels_dropped })
+    CenterResult { offset: off, seam_column: sc, channels_dropped }
 }
 
 /// Exercises `center_landmasses` against a real generated world.

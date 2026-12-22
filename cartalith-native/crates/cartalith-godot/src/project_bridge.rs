@@ -5227,7 +5227,7 @@ impl WorldGen {
                     s.committed = doc.committed;
                 }
                 // FX-08a: and its record of the strokes, for the same reason only here.
-                self.height_log = height_log_from_doc(&doc);
+                self.height_log = height_log_from_doc(&doc, (self.gw.max(0) as usize) * (self.gh.max(0) as usize));
             }
         }
 
@@ -5561,9 +5561,22 @@ struct HeightOpDto {
     op: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     stamps: Vec<SculptStampDto>,
-    /// For a re-centring ([`regen_keep::HeightOp::Turn`]): the prints of the marks there were.
+    /// For a re-centring ([`regen_keep::HeightOp::Turn`]): by how many columns, the prints of the marks there were, the
+    /// settlements it dropped and their id counter. Without `offset` it cannot be applied again, and reads as any other edit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    offset: Option<usize>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     marks: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    towns: Vec<ParkedDto>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    next_id: Option<u64>,
+    /// The provinces it dropped, `[id, seat]`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    provinces: Vec<(i32, u64)>,
+    /// The painted borders it dropped, as [`SettlementsDoc::claim_paint`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    claim_paint: Vec<u32>,
 }
 
 /// `op`'s word for a sculpt commit.
@@ -5581,7 +5594,16 @@ fn height_log_members(log: &regen_keep::HeightLog) -> (Vec<HeightOpDto>, bool) {
             regen_keep::HeightOp::Sculpt(s) if s.is_empty() => None,
             regen_keep::HeightOp::Sculpt(s) => Some(HeightOpDto { op: OP_SCULPT.to_string(), stamps: s.iter().map(|s| sculpt_stamp_to_dto(s, false)).collect(), ..Default::default() }),
             regen_keep::HeightOp::Other(l) => Some(HeightOpDto { op: l.clone(), ..Default::default() }),
-            regen_keep::HeightOp::Turn(m) => Some(HeightOpDto { op: regen_keep::TURN_LABEL.to_string(), marks: m.iter().cloned().collect(), ..Default::default() }),
+            regen_keep::HeightOp::Turn { offset, marks, dropped } => Some(HeightOpDto {
+                op: regen_keep::TURN_LABEL.to_string(),
+                offset: Some(*offset),
+                marks: marks.iter().cloned().collect(),
+                towns: parked_dtos(&dropped.towns),
+                next_id: (dropped.next_tid > 0).then_some(dropped.next_tid),
+                provinces: dropped.provinces.clone(),
+                claim_paint: paint_runs(Some(&dropped.claims)),
+                ..Default::default()
+            }),
         })
         .collect();
     let unlogged = log.unlogged && baked.iter().any(|o| o.op == OP_SCULPT);
@@ -5589,16 +5611,22 @@ fn height_log_members(log: &regen_keep::HeightLog) -> (Vec<HeightOpDto>, bool) {
 }
 
 /// The log back. A stamp of a feature this build does not know cannot be baked again, so it sets `unlogged` rather
-/// than disappearing.
-fn height_log_from_doc(doc: &SculptDoc) -> regen_keep::HeightLog {
+/// than disappearing. `cells`: the size of the grid.
+fn height_log_from_doc(doc: &SculptDoc, cells: usize) -> regen_keep::HeightLog {
     let mut log = regen_keep::HeightLog { unlogged: doc.unlogged || (doc.committed && !doc.baked.iter().any(|o| o.op == OP_SCULPT)), ..Default::default() };
     for o in &doc.baked {
         if o.op == OP_SCULPT {
             let stamps: Vec<_> = o.stamps.iter().filter_map(sculpt_stamp_from_dto).collect();
             log.unlogged |= stamps.len() < o.stamps.len();
             log.ops.push(regen_keep::HeightOp::Sculpt(stamps));
-        } else if o.op == regen_keep::TURN_LABEL {
-            log.ops.push(regen_keep::HeightOp::Turn(o.marks.iter().cloned().collect()));
+        } else if let (regen_keep::TURN_LABEL, Some(offset)) = (o.op.as_str(), o.offset) {
+            let dropped = regen_keep::Dropped {
+                towns: parked_from_dtos(&o.towns),
+                next_tid: o.next_id.unwrap_or_default(),
+                provinces: o.provinces.clone(),
+                claims: paint_from_runs(&o.claim_paint, cells).unwrap_or_default(),
+            };
+            log.ops.push(regen_keep::HeightOp::Turn { offset, marks: o.marks.iter().cloned().collect(), dropped });
         } else {
             log.ops.push(regen_keep::HeightOp::Other(o.op.clone()));
         }
@@ -8086,16 +8114,24 @@ mod tests {
         log.commit(stroke(6));
         log.undo(SCULPT_LABEL);
         let text = serde_json::to_string(&doc(&log)).unwrap();
-        let back = height_log_from_doc(&serde_json::from_str(&document_round_trip(SLOT_SCULPT, &text)).unwrap());
+        let back = height_log_from_doc(&serde_json::from_str(&document_round_trip(SLOT_SCULPT, &text)).unwrap(), 4);
         assert_eq!((back.ops, back.unlogged), (vec![stroke(5), HeightOp::Other("Carve fjords".into())], false));
 
+        // A turn of the map, whole; and one without its number of columns, which cannot be applied again.
+        let dropped = regen_keep::Dropped { next_tid: 9, provinces: vec![(3, 7)], claims: vec![0, 2, 2, 0], ..Default::default() };
+        let turn = HeightOp::Turn { offset: 3, marks: std::collections::BTreeSet::from(["a".to_string()]), dropped };
+        let text = serde_json::to_string(&doc(&HeightLog { ops: vec![turn.clone()], ..Default::default() })).unwrap();
+        assert_eq!(height_log_from_doc(&serde_json::from_str(&document_round_trip(SLOT_SCULPT, &text)).unwrap(), 4).ops, vec![turn]);
+        let bare = serde_json::from_str(r#"{"gw":4,"gh":3,"baked":[{"op":"Center landmasses"}]}"#).unwrap();
+        assert_eq!(height_log_from_doc(&bare, 4).lost().len(), 1);
+
         let old: SculptDoc = serde_json::from_str(r#"{"gw":4,"gh":3,"committed":true}"#).unwrap();
-        let mut old = height_log_from_doc(&old);
+        let mut old = height_log_from_doc(&old, 4);
         assert!(old.unlogged && old.ops.is_empty());
         let again = serde_json::to_string(&doc(&old)).unwrap();
         assert!(!again.contains("baked") && !again.contains("unlogged"), "{again}");
         old.commit(stroke(7));
-        let mixed = height_log_from_doc(&serde_json::from_str(&serde_json::to_string(&doc(&old)).unwrap()).unwrap());
+        let mixed = height_log_from_doc(&serde_json::from_str(&serde_json::to_string(&doc(&old)).unwrap()).unwrap(), 4);
         assert!(mixed.unlogged && mixed.sculpts().count() == 1);
     }
 
