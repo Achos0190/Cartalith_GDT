@@ -1,0 +1,396 @@
+//! Tests of [`super`]'s rules on small hand-built worlds: no Godot runtime and no generate. The whole path through
+//! `WorldGen`, item by item on a generated world, is `tests/regen_keep_gate.rs` over `_regenkeep_probe.gd`'s archives.
+
+use super::*;
+use crate::civ_timeline_tests::empty_civ;
+use cartalith_civ::{Province, SettlementKind, SettlementPlacement, Way, WayType};
+use cartalith_terrain::sculpt::{Feature, Point};
+
+/// A generated town: suitability 0.5 (a hand-placed one has 0), population 1000.
+fn town(tid: u64, name: &str, x: usize, y: usize) -> NamedSettlement {
+    NamedSettlement {
+        tid,
+        placement: SettlementPlacement { x, y, suit: 0.5, faction: 1, capital: false, kind: SettlementKind::Town, coastal: false },
+        name: name.into(),
+        pop: 1000,
+    }
+}
+
+/// A civ layer as a placement leaves it: `towns` recorded as generated, and one road between the first two.
+fn placed(towns: Vec<NamedSettlement>, next_tid: u64) -> CivData {
+    let mut c = empty_civ(towns, vec![0; 100]);
+    c.next_tid = next_tid;
+    c.places = PlaceRecord::of(&c.settlements, &c.faction_roster);
+    c.ways = vec![way(9, 0, 1)];
+    c
+}
+
+/// A second copy of the members these tests read (`CivData` is not `Clone`: the app never holds two).
+fn copy(c: &CivData) -> CivData {
+    let mut o = empty_civ(c.settlements.clone(), c.territory.clone());
+    (o.ways, o.places, o.next_tid) = (c.ways.clone(), c.places.clone(), c.next_tid);
+    (o.place_extras, o.village_tids) = (c.place_extras.clone(), c.village_tids.clone());
+    o
+}
+
+/// A road between two settlement indices.
+fn way(tid: u64, a: usize, b: usize) -> Way {
+    Way { tid, pts: vec![], brks: vec![], km: 1.0, name: String::new(), way_type: WayType::Road, a_idx: a, b_idx: b, hidden: false }
+}
+
+/// Three towns at the same cells and names a second generate of the same world gives, numbered from 1 again.
+fn generated() -> Vec<NamedSettlement> {
+    vec![town(1, "Ard", 10, 10), town(2, "Bel", 40, 10), town(3, "Cor", 70, 10)]
+}
+
+/// [`reattach`] with no wrap, every hand-placed town on dry ground and nothing bound: the ordinary call.
+fn run(old: CivData, fresh: &mut CivData) -> (OldCiv, bool) {
+    let mut old = OldCiv::from(old);
+    let d = reattach(&mut old, fresh, 5.0, None, &|_| true, &HashSet::new(), false);
+    (old, d)
+}
+
+/// The settlement with `tid`, by reference.
+fn by_tid(c: &CivData, tid: u64) -> Option<&NamedSettlement> {
+    c.settlements.iter().find(|s| s.tid == tid)
+}
+
+/// Protects: §4.5's rule for "the same world": every one of the five identity parts refuses on its own, an imported or
+/// a cut-out world refuses at its own seed, and an origin an old archive never recorded does not.
+#[test]
+fn only_the_same_seed_grid_width_and_type_keep_the_data() {
+    let w = WorldId { seed: 7, gw: 256, gh: 164, map_width_km: 800.0, world: false };
+    assert_eq!(keep_refusal(Some(w), Some("gen"), w), None);
+    assert_eq!(keep_refusal(Some(w), None, w), None);
+    for other in [WorldId { seed: 8, ..w }, WorldId { gw: 255, ..w }, WorldId { gh: 163, ..w }, WorldId { map_width_km: 801.0, ..w }, WorldId { world: true, ..w }] {
+        assert!(keep_refusal(Some(w), Some("gen"), other).is_some(), "{other:?} is another world");
+    }
+    assert!(keep_refusal(None, None, w).is_some(), "no world to keep anything of");
+    assert!(keep_refusal(Some(w), Some("import"), w).is_some());
+    assert!(keep_refusal(Some(w), Some("region"), w).is_some());
+}
+
+/// Protects: with nothing changed, a regenerate gives back the same ids, roads and counter, asks for no second pass and
+/// parks nothing, twice over (the second equals the first).
+#[test]
+fn an_unedited_world_comes_back_as_it_was() {
+    // The live ids are not 1..=3: this world has been through a regenerate before.
+    let mut start = placed(vec![town(21, "Ard", 10, 10), town(22, "Bel", 40, 10), town(23, "Cor", 70, 10)], 30);
+    start.ways[0].tid = 25;
+    let mut one = placed(generated(), 10);
+    let (_, derive) = run(copy(&start), &mut one);
+    assert!(!derive, "nothing the roads read has changed");
+    assert_eq!(one.settlements, start.settlements);
+    assert_eq!((one.ways[0].tid, one.next_tid), (25, 30));
+    assert!(one.places.parked.is_empty());
+    let mut two = placed(generated(), 10);
+    run(copy(&one), &mut two);
+    assert_eq!((two.settlements, two.places, two.next_tid), (one.settlements, one.places, one.next_tid));
+}
+
+/// Protects: each field a person can change on a place comes across, and only those: the unedited population follows
+/// the new world. One assertion a field, so dropping any one turns this red.
+#[test]
+fn every_edited_field_is_carried_and_unedited_ones_follow_the_new_world() {
+    let mut old = placed(generated(), 10);
+    {
+        let s = &mut old.settlements[0];
+        s.name = "Kingsport".into();
+        s.pop = 4321;
+        s.placement.faction = 3;
+        s.placement.kind = SettlementKind::Capital;
+        s.placement.capital = true;
+    }
+    old.place_extras.set_history(1, "Founded by exiles");
+    let mut now = generated();
+    now[0].pop = 1111;
+    now[1].pop = 2222;
+    let mut fresh = placed(now, 10);
+    let (_, derive) = run(old, &mut fresh);
+    let s = by_tid(&fresh, 1).expect("the place is here");
+    assert_eq!(s.name, "Kingsport");
+    assert_eq!(s.pop, 4321);
+    assert_eq!(s.placement.faction, 3);
+    assert_eq!((s.placement.kind, s.placement.capital), (SettlementKind::Capital, true));
+    assert_eq!(fresh.place_extras.get(1).history, "Founded by exiles");
+    assert_eq!(by_tid(&fresh, 2).unwrap().pop, 2222, "an unedited value is generated data");
+    assert_eq!(fresh.places.generated.as_ref().unwrap()[0].pop, 1111, "the record is the new placement's, so the edit still shows as one");
+    assert!(derive, "a changed tier, polity or population moves roads and territory");
+}
+
+/// Protects: a rename alone asks for no second pass (roads and trade do not read a name).
+#[test]
+fn a_rename_alone_does_not_derive_the_layer_again() {
+    let mut old = placed(generated(), 10);
+    old.settlements[1].name = "Nareth".into();
+    let mut fresh = placed(generated(), 10);
+    let (_, derive) = run(old, &mut fresh);
+    assert_eq!(by_tid(&fresh, 2).unwrap().name, "Nareth");
+    assert!(!derive);
+}
+
+/// Protects: the owner's central rule. When the edited place is not in the new world, its edit is parked whole, no other
+/// place takes its id or its name, and when the place comes back so does the edit.
+#[test]
+fn an_edit_without_a_place_is_parked_and_never_lands_on_another() {
+    let mut old = placed(generated(), 10);
+    old.settlements[1].name = "Nareth".into();
+    old.place_extras.set_history(2, "The old crossing");
+    // Bel is gone; a new town deals the name "Bel" far away, which is what names in placement order do.
+    let mut fresh = placed(vec![town(1, "Ard", 10, 10), town(2, "Bel", 90, 90), town(3, "Cor", 70, 10)], 10);
+    let (_, _) = run(old, &mut fresh);
+    assert!(by_tid(&fresh, 2).is_none(), "id 2 is Nareth's and names nothing now");
+    assert!(fresh.settlements.iter().all(|s| s.name != "Nareth"));
+    let far = fresh.settlements.iter().find(|s| s.placement.x == 90).unwrap();
+    assert_eq!((far.tid, far.name.as_str()), (10, "Bel"), "a new place gets an id the old world never issued");
+    assert_eq!(fresh.places.parked.len(), 1);
+    let p = &fresh.places.parked[0];
+    assert_eq!((p.tid, p.live.as_ref().unwrap().name.as_str(), p.reason), (2, "Nareth", ParkReason::NoPlace));
+    assert_eq!(p.extras.as_ref().unwrap().history, "The old crossing");
+
+    let mut back = placed(generated(), 10);
+    run(fresh, &mut back);
+    assert_eq!(by_tid(&back, 2).unwrap().name, "Nareth");
+    assert_eq!(back.place_extras.get(2).history, "The old crossing");
+    assert!(back.places.parked.is_empty());
+}
+
+/// Protects: an unedited place that something else is filed against (a link, a conflict, a frozen town) waits too, and
+/// one nothing names is simply gone.
+#[test]
+fn a_place_the_users_data_names_waits_for_its_return() {
+    let mut fresh = placed(vec![town(1, "Ard", 10, 10)], 10);
+    let mut old = OldCiv::from(placed(generated(), 10));
+    reattach(&mut old, &mut fresh, 5.0, None, &|_| true, &HashSet::from([3]), false);
+    assert_eq!(fresh.places.parked.iter().map(|p| p.tid).collect::<Vec<_>>(), vec![3]);
+}
+
+/// Protects: a place that moved a little is still the same one; the same name beyond the radius is not, and neither is
+/// another name nearby. Across the seam of a wrapped map the short way round counts.
+#[test]
+fn a_place_is_followed_only_within_the_stop_radius() {
+    let was = [town(1, "Ard", 10, 10)];
+    let refs: Vec<&NamedSettlement> = was.iter().collect();
+    let hit = |now: NamedSettlement, wrap| match_places(&refs, &[now], 5.0, wrap)[0];
+    assert_eq!(hit(town(1, "Ard", 13, 13), None), Some(0), "4.2 cells off");
+    assert_eq!(hit(town(1, "Ard", 14, 13), None), None, "5 cells off: outside");
+    assert_eq!(hit(town(1, "Bel", 11, 10), None), None, "a neighbour with another name");
+    assert_eq!(hit(town(1, "Bel", 10, 10), None), Some(0), "the same cell is the same place, whatever its name");
+    assert_eq!(hit(town(1, "Ard", 98, 10), None), None);
+    assert_eq!(hit(town(1, "Ard", 98, 10), Some(100)), None, "12 cells round the seam");
+    assert_eq!(match_places(&[&town(1, "Ard", 1, 10)], &[town(1, "Ard", 98, 10)], 5.0, Some(100))[0], Some(0), "3 cells round the seam");
+}
+
+/// Protects: a deleted settlement stays deleted, with its road, and is not read as an edit that lost its place; the
+/// indices of what is left still name the right towns.
+#[test]
+fn a_deleted_place_stays_deleted() {
+    let mut old = placed(generated(), 10);
+    old.settlements.remove(0);
+    let mut fresh = placed(generated(), 10);
+    fresh.ways = vec![way(8, 0, 1), way(9, 1, 2)];
+    fresh.province_list = vec![Province { id: 1, faction: 1, name: "P".into(), capital_settlement_index: 2 }];
+    let (_, derive) = run(old, &mut fresh);
+    assert_eq!(fresh.settlements.iter().map(|s| s.tid).collect::<Vec<_>>(), vec![2, 3]);
+    assert_eq!(fresh.ways.iter().map(|w| (w.a_idx, w.b_idx)).collect::<Vec<_>>(), vec![(0, 1)]);
+    assert_eq!(fresh.province_list[0].capital_settlement_index, 1);
+    assert!(derive);
+    // Deleted once is deleted for good.
+    let mut again = placed(generated(), 10);
+    run(fresh, &mut again);
+    assert_eq!(again.settlements.len(), 2);
+}
+
+/// Protects: a settlement the user put down keeps its id, name and place-editor row, takes a newly generated one's cell
+/// over, and waits (rather than vanishing) while its ground is water.
+#[test]
+fn a_hand_placed_settlement_is_put_back_or_waits() {
+    let mut old = placed(generated(), 10);
+    old.settlements.push(town(12, "My Hold", 55, 55));
+    old.place_extras.set_name_given(12, true);
+    old.next_tid = 13;
+    let mut now = generated();
+    now.push(town(4, "Intruder", 55, 55));
+    let mut fresh = placed(now.clone(), 10);
+    let mut o = OldCiv::from(old);
+    assert!(reattach(&mut o, &mut fresh, 5.0, None, &|_| true, &HashSet::new(), false));
+    assert_eq!(by_tid(&fresh, 12), Some(&town(12, "My Hold", 55, 55)));
+    assert!(fresh.place_extras.get(12).name_given);
+    assert!(fresh.settlements.iter().all(|s| s.name != "Intruder"), "one settlement to a cell");
+
+    let mut wet = placed(generated(), 10);
+    let mut o = OldCiv::from(fresh);
+    reattach(&mut o, &mut wet, 5.0, None, &|_| false, &HashSet::new(), false);
+    assert!(by_tid(&wet, 12).is_none());
+    // The displaced Intruder waits too, as a deletion: it stays off the map, which is what the user made of that cell.
+    let waiting: Vec<_> = wet.places.parked.iter().filter(|p| p.live.is_some()).map(|p| (p.tid, p.reason)).collect();
+    assert_eq!(waiting, vec![(12, ParkReason::Water)]);
+    let mut dry = placed(generated(), 10);
+    run(wet, &mut dry);
+    assert_eq!(by_tid(&dry, 12).map(|s| s.name.as_str()), Some("My Hold"));
+}
+
+/// Protects: a project saved before the record. Nothing can prove which values are the user's, so every old value that
+/// differs is kept, a zero-suitability place is taken for hand-placed, and an unmatched place waits instead of going.
+#[test]
+fn without_a_record_the_old_values_win_and_nothing_is_dropped() {
+    let mut old = placed(generated(), 10);
+    old.places = PlaceRecord::default();
+    old.settlements[0].name = "Kingsport".into();
+    let mut hand = town(12, "My Hold", 55, 55);
+    hand.placement.suit = 0.0;
+    old.settlements.push(hand);
+    let mut fresh = placed(vec![town(1, "Ard", 10, 10), town(2, "Bel", 40, 10)], 10);
+    run(old, &mut fresh);
+    assert_eq!(by_tid(&fresh, 1).unwrap().name, "Kingsport");
+    assert!(by_tid(&fresh, 12).is_some());
+    assert_eq!(fresh.places.parked.iter().map(|p| (p.tid, p.reason)).collect::<Vec<_>>(), vec![(3, ParkReason::Unrecorded)]);
+    assert!(fresh.places.generated.is_some(), "from here on it is recorded");
+    for r in [ParkReason::NoPlace, ParkReason::Water, ParkReason::Unrecorded] {
+        assert_eq!(ParkReason::from_key(r.key()), r, "the saved word reads back");
+    }
+}
+
+/// Protects: the village flag and the founding year of a generated place follow the new ids, and a year the generator
+/// gave is not mistaken for one the user typed.
+#[test]
+fn flags_and_years_follow_the_new_ids() {
+    let year = generation_founding_year(1000);
+    let mut old = placed(vec![town(21, "Ard", 10, 10), town(22, "Bel", 40, 10)], 30);
+    old.place_extras.set_founded(21, Some(year));
+    old.place_extras.set_founded(22, Some(412));
+    let mut now = vec![town(1, "Ard", 10, 10), town(2, "Bel", 40, 10)];
+    now[0].pop = 90_000;
+    let mut fresh = placed(now, 10);
+    fresh.village_tids.insert(2);
+    fresh.place_extras.set_founded(1, Some(-900));
+    fresh.place_extras.set_founded(2, Some(-60));
+    run(old, &mut fresh);
+    assert_eq!(fresh.place_extras.get(21).founded, Some(-900), "generated then, generated now");
+    assert_eq!(fresh.place_extras.get(22).founded, Some(412), "typed");
+    assert_eq!(fresh.village_tids, HashSet::from([22]));
+}
+
+/// Protects: the roster is the user's, except that a culture or technology nobody changed follows the new parameters,
+/// and a raised faction count adds rows without touching the old ones.
+#[test]
+fn the_kept_roster_follows_a_parameter_only_where_it_was_never_edited() {
+    let seeded = FactionRoster::seeded(2);
+    let mut made = PlaceRecord::default();
+    made.note_factions(&seeded);
+    let mut old = seeded.clone();
+    assert!(old.set_field(1, "name", "The Concord"));
+    assert!(old.set_field(1, "ag_tech", cartalith_civ::roster::AG_TECH_LEVELS[4].key));
+    let fresh = FactionRoster::seeded_with_tech(3, 3);
+    let r = merge_roster(&old, &made.factions, &fresh);
+    assert_eq!(r.0.len(), 4);
+    assert_eq!((r.0[1].name.as_str(), r.0[1].ag_tech.as_str()), ("The Concord", cartalith_civ::roster::AG_TECH_LEVELS[4].key));
+    assert_eq!(r.0[2].ag_tech, cartalith_civ::roster::AG_TECH_LEVELS[3].key, "untouched, so the dial still works");
+    assert_eq!(r.0[3], fresh.0[3]);
+    assert_eq!(merge_roster(&old, &[], &fresh).0[2], old.0[2], "not recorded: nothing is taken for untouched");
+    assert_eq!(faction_edits(&old, &made.factions), 1);
+}
+
+/// Protects: an id the user's note names keeps its meaning or means nothing. The third row is the trap: a different
+/// thing now holds a bound number and must give it up.
+#[test]
+fn a_bound_id_is_never_given_to_another_thing() {
+    let bound = BTreeSet::from([3, 5]);
+    // Now 1 was 3; now 2 was 7 (not bound); now 3 is new; now 4 was 4.
+    let ids = hold_ids(&[(1, Some(3)), (2, Some(7)), (3, None), (4, Some(4))], &bound);
+    assert_eq!(ids, BTreeMap::from([(1, 3), (3, 6)]), "3 moves to its own thing, the squatter past every id, 5 names nothing");
+    assert!(hold_ids(&[(1, Some(2)), (2, Some(1))], &BTreeSet::new()).is_empty(), "nothing bound, nothing renumbered");
+}
+
+/// Protects: provinces keep their identity by seat and landmasses by shape, in the list, the raster and the name.
+#[test]
+fn provinces_and_landmasses_keep_their_ids_and_names() {
+    let land = |id: i32, name: &str, cells: usize| Continent { id, name: name.into(), cells, min_x: 0, min_y: 0, max_x: cells, max_y: 1, cx: 0.0, cy: 0.0, faction: 0 };
+    let prov = |id: i32, name: &str, i: usize| Province { id, faction: 1, name: name.into(), capital_settlement_index: i };
+    let mut old = placed(generated(), 10);
+    old.province_list = vec![prov(1, "Ardmark", 0), prov(2, "Belmark", 1)];
+    old.continents = vec![land(1, "Great", 900), land(2, "Small", 90)];
+    let mut now = placed(generated(), 10);
+    now.province_list = vec![prov(1, "x", 1), prov(2, "y", 2)];
+    now.provinces = vec![0, 1, 2, 1];
+    now.continents = vec![land(1, "a", 950), land(2, "b", 90)];
+    let old = OldCiv::from(old);
+    hold_regions(&old, &mut now, &BTreeSet::from([1, 2]), &BTreeSet::from([1, 2]));
+    assert_eq!(now.province_list.iter().map(|p| (p.id, p.name.as_str())).collect::<Vec<_>>(), vec![(2, "Belmark"), (3, "y")]);
+    assert_eq!(now.provinces, vec![0, 2, 3, 2]);
+    assert_eq!(now.continents.iter().map(|c| (c.id, c.name.as_str())).collect::<Vec<_>>(), vec![(3, "a"), (2, "Small")]);
+}
+
+/// Protects: the parser that finds which entity a stored snapshot key names, on both key forms and on near misses.
+#[test]
+fn an_entity_key_gives_its_number_only_for_its_own_kind() {
+    assert_eq!(key_id("settlement:42", "settlement"), Some(42));
+    assert_eq!(key_id("settlement:42|local", "settlement"), Some(42));
+    assert_eq!(key_id("province:42|local", "settlement"), None);
+    assert_eq!(key_id("settlement:x", "settlement"), None);
+}
+
+/// One stamp of `f` along a dense stroke at row `y` of a 64 x 64 field.
+fn stamp(f: Feature, y: f64) -> SculptStamp {
+    let mut s = SculptStamp::new(f, 1234, (0..=22).map(|k| Point::new(10.0 + f64::from(k) * 2.0, y)).collect(), 0.5);
+    s.globals.brush_size = 12.0;
+    s
+}
+
+/// Protects: the log follows the undo stack (an undone commit is not baked again, a redone one is, a new commit ends the
+/// redo), reports what cannot be applied, and forgets that report once the ground is new.
+#[test]
+fn the_height_log_follows_undo_and_reports_what_it_cannot_apply() {
+    let mut log = HeightLog::default();
+    log.commit(HeightOp::Sculpt(vec![stamp(Feature::Mountains, 20.0)]));
+    log.commit(HeightOp::Other("Carve fjords".into()));
+    log.undo("Carve fjords");
+    assert!(log.lost().is_empty(), "undone, so there is nothing to miss");
+    log.undo(SCULPT_LABEL);
+    assert_eq!(log.sculpts().count(), 0);
+    log.redo(SCULPT_LABEL);
+    assert_eq!(log.sculpts().count(), 1);
+    log.commit(HeightOp::Other("Erode (droplet)".into()));
+    log.commit(HeightOp::Other("Erode (droplet)".into()));
+    log.redo("Carve fjords");
+    assert_eq!(log.ops.len(), 3, "a new edit ended the redo");
+    log.undo("Sculpt commit");
+    assert_eq!(log.ops.len(), 3, "an undo of an edit the log does not hold on top changes nothing");
+    log.unlogged = true;
+    let lost = log.lost();
+    assert_eq!(lost.iter().map(|f| (f.name.as_str(), f.stored)).collect::<Vec<_>>(), vec![("Erode (droplet)", false), (SCULPT_LABEL, false)]);
+    assert!(lost[0].reason.contains("2 times"));
+    let after = log.after_regenerate();
+    assert_eq!((after.sculpts().count(), after.lost().len()), (1, 0));
+}
+
+/// Protects: baking the log again gives, bit for bit, the ground, the river locks and the lake mask the user's own
+/// commits gave, and doing it again on a fresh ground gives the same (the second regenerate equals the first). The river
+/// is committed before the mountains that cross it, so a replay that merged the two commits fails here.
+#[test]
+fn replaying_the_log_reproduces_the_commits_exactly() {
+    let ground: Vec<f32> = (0..64 * 64).map(|i| ((((i * 37) % 101) as f64) / 200.0 + 0.2) as f32).collect();
+    let commits = [vec![stamp(Feature::River, 32.0)], vec![stamp(Feature::Mountains, 32.0), stamp(Feature::Lake, 50.0)]];
+    let mut by_hand = SculptEditor::new(64, 64, None, None, 1);
+    let mut want = ground.clone();
+    let mut log = HeightLog::default();
+    for c in &commits {
+        for s in c {
+            by_hand.draft.push(s.clone());
+        }
+        by_hand.commit(&mut want, 0.5, "sculpt");
+        log.commit(HeightOp::Sculpt(c.clone()));
+    }
+    assert!(by_hand.water.river_any && by_hand.water.lake_mask.is_some(), "premise: both hooks ran");
+    assert_ne!(ground_hash(&want), ground_hash(&ground));
+    for _ in 0..2 {
+        let mut ed = SculptEditor::new(64, 64, None, None, 1);
+        ed.draft.push(stamp(Feature::Mountains, 10.0));
+        let mut got = ground.clone();
+        assert_eq!(replay_sculpt(&mut ed, &mut got, &log, 0.5), 3);
+        assert_eq!(ground_hash(&got), ground_hash(&want));
+        assert_eq!(ed.water, by_hand.water);
+        assert!(ed.committed);
+        assert_eq!(ed.draft.len(), 1, "the draft in progress is not the log's");
+    }
+}

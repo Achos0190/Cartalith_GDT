@@ -1,0 +1,798 @@
+//! **What a same-seed regenerate keeps of the user's own work** (`REFACTOR_PLAN.md` §4.5, step FX-08a; owner Ruling LC
+//! items 3, 10 and 12). The state and the rules, free of any Godot type; `regen_bridge.rs` moves the live editors in
+//! and out of `WorldGen` around the generate.
+//!
+//! The one rule behind every function here (Ruling LC item 10): **what no longer resolves is kept and flagged with its
+//! reason, never deleted, and never attached to something else.**
+//!
+//! ## How the civilisation edits find their places again
+//!
+//! A generate re-issues every `tid` from 1, and everything the user files against a place (vault links, map snapshots,
+//! conflict anchors, frozen towns, the recorded timeline years, `place_extras`) is filed by `tid`. So the new world's
+//! settlements are moved into the old world's id space ([`reattach`]): a settlement that is the same generated place
+//! takes the old `tid`, any other gets one the old world never issued. A reference therefore still names its own place,
+//! or names nothing. It cannot name another place, because no old id is issued twice.
+//!
+//! "The same generated place" is [`match_places`]: the same cell, or the same generated name within the Journey
+//! Planner's stop radius. Both are compared on the values the **generator** gave ([`PlaceRecord::generated`]), never on
+//! the user's edited ones, so a rename or a changed tier cannot break the match.
+//!
+//! What the user changed is the difference between the live settlement and the generated record, field by field; the
+//! rest is generated data and follows the new world.
+
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+
+use cartalith_civ::timeline::{civ_inherit_way_tids, civ_way_tid_index, WayIdentity};
+use cartalith_civ::{Continent, NamedSettlement};
+use cartalith_engine::sculpt_commit::commit_sculpt_pass;
+use cartalith_spatial::PassBuffer;
+use cartalith_terrain::sculpt::SculptStamp;
+
+use crate::civ_roster_bridge::{generation_founding_year, FactionRoster, PlaceExtras, PlaceExtrasTable};
+use crate::sculpt_bridge::{SculptEditor, SCULPT_TILE_SIZE};
+use crate::CivData;
+
+// ------------------------------------------------------------------------------------------- the same world? ---
+
+/// What makes two generates "the same world, regenerated" (`REFACTOR_PLAN.md` §4.5): the seed, the grid, the width in
+/// km and whole-world or region. Every other parameter may differ, because moving one is what a regenerate is for.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct WorldId {
+    /// The generation seed.
+    pub seed: i32,
+    /// Grid width in cells.
+    pub gw: usize,
+    /// Grid height in cells.
+    pub gh: usize,
+    /// The map's width in km. Compared exactly: it is a stored input, not a computed value.
+    pub map_width_km: f64,
+    /// Whole-world (the map wraps) or region.
+    pub world: bool,
+}
+
+/// Why regenerating as `next` cannot keep the user's data of the `open` world, in words for the status line; `None`
+/// when it can. `origin` is `WorldGen::world_origin`: an imported heightmap or a region resample carries a seed that did
+/// not make its ground, so a generate at that seed is another world and never "the same one". An origin the archive did
+/// not record (`None`) passes: marks are kept where they stand rather than dropped on a guess.
+pub(crate) fn keep_refusal(open: Option<WorldId>, origin: Option<&str>, next: WorldId) -> Option<&'static str> {
+    let Some(o) = open else { return Some("there is no open world to regenerate") };
+    match origin {
+        Some(crate::bake_bridge::ORIGIN_IMPORTED) => return Some("this world was imported from a heightmap, so generating makes a different one"),
+        Some(crate::bake_bridge::ORIGIN_REGION) => return Some("this world was cut out of another one, so generating makes a different one"),
+        _ => {}
+    }
+    if o.seed != next.seed {
+        Some("the seed is different, so this is another world")
+    } else if (o.gw, o.gh) != (next.gw, next.gh) {
+        Some("the grid size is different, so nothing would stand where it was placed")
+    } else if o.map_width_km != next.map_width_km {
+        Some("the map width is different, so nothing would stand where it was placed")
+    } else if o.world != next.world {
+        Some("the world type (whole world or region) is different, so this is another world")
+    } else {
+        None
+    }
+}
+
+// ------------------------------------------------------------------------------------------------- the report ---
+
+/// One item that is kept but no longer fits, or one thing a regenerate cannot carry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Flag {
+    /// What it is: `place`, `link`, `snapshot`, `conflict`, `town`, `poi`, `icon`, `journey`, `label`,
+    /// `landmark_name`, `terrain`, `borders`, `belief`.
+    pub kind: &'static str,
+    /// The item's own id as text (a `tid`, a link id, a POI id); empty for a row that stands for several.
+    pub id: String,
+    /// A name a person knows it by; empty when it has none (never invented).
+    pub name: String,
+    /// Why, as a sentence for the user.
+    pub reason: String,
+    /// `true`: still stored, only not attached. `false`: not carried (an edit of the ground no rule re-applies).
+    pub stored: bool,
+}
+
+impl Flag {
+    /// A flag for an item that is still stored.
+    pub fn stored(kind: &'static str, id: impl ToString, name: impl Into<String>, reason: impl Into<String>) -> Self {
+        Flag { kind, id: id.to_string(), name: name.into(), reason: reason.into(), stored: true }
+    }
+}
+
+// ------------------------------------------------------------------------------------- the edits of the ground ---
+
+/// The undo label of a sculpt commit, exactly as `sculpt_commit` pushes it: the log and the undo stack are matched on
+/// these words.
+pub(crate) const SCULPT_LABEL: &str = "Sculpt commit";
+
+/// One committed edit of the height field.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum HeightOp {
+    /// A sculpt commit: the visible stamps it baked, in stack order. A regenerate applies them again.
+    Sculpt(Vec<SculptStamp>),
+    /// Any other edit of the ground (erosion, fjords, painted rock, an assistant edit), by its undo label. **Not
+    /// applied again**: no ruling covers it (`REFACTOR_PLAN.md` §4.5 names sculpt only), so it is reported instead.
+    Other(String),
+}
+
+impl HeightOp {
+    /// The undo label this edit was pushed under.
+    fn label(&self) -> &str {
+        match self {
+            HeightOp::Sculpt(_) => SCULPT_LABEL,
+            HeightOp::Other(l) => l,
+        }
+    }
+}
+
+/// Every committed edit of this world's ground, oldest first.
+///
+/// Why it exists: a commit bakes the stamps into the height field and empties the draft, so until this log the strokes
+/// were nowhere and a regenerate could not apply them again. Saved in `drafts/sculpt.json` (`baked`), because a project
+/// reopened tomorrow is regenerated too.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct HeightLog {
+    /// The edits in effect.
+    pub ops: Vec<HeightOp>,
+    /// Edits the user undid and may redo, newest last. Never saved and never applied.
+    pub undone: Vec<HeightOp>,
+    /// The ground holds a sculpt commit this log does not (a project saved before the log existed). Those strokes
+    /// cannot be applied again; [`Self::lost`] says so instead of dropping them in silence.
+    pub unlogged: bool,
+}
+
+impl HeightLog {
+    /// Records a commit. A new edit ends whatever could be redone, as it does on the undo stack.
+    pub fn commit(&mut self, op: HeightOp) {
+        self.undone.clear();
+        self.ops.push(op);
+    }
+
+    /// Follows an undo of the edit labelled `label`. Changes nothing when the newest recorded edit is another one: the
+    /// undone edit was then made before the log existed.
+    pub fn undo(&mut self, label: &str) {
+        if self.ops.last().is_some_and(|o| o.label() == label) {
+            self.undone.extend(self.ops.pop());
+        }
+    }
+
+    /// Follows a redo, the mirror of [`Self::undo`].
+    pub fn redo(&mut self, label: &str) {
+        if self.undone.last().is_some_and(|o| o.label() == label) {
+            self.ops.extend(self.undone.pop());
+        }
+    }
+
+    /// The sculpt commits that baked at least one stamp, in order.
+    pub fn sculpts(&self) -> impl Iterator<Item = &Vec<SculptStamp>> {
+        self.ops.iter().filter_map(|o| match o {
+            HeightOp::Sculpt(s) if !s.is_empty() => Some(s),
+            _ => None,
+        })
+    }
+
+    /// What a regenerate cannot carry, one row per kind of edit with how often it was made.
+    pub fn lost(&self) -> Vec<Flag> {
+        let row = |name: &str, reason: String| Flag { kind: "terrain", id: String::new(), name: name.to_string(), reason, stored: false };
+        let mut n: BTreeMap<&str, usize> = BTreeMap::new();
+        for o in &self.ops {
+            if let HeightOp::Other(l) = o {
+                *n.entry(l).or_insert(0) += 1;
+            }
+        }
+        let mut out: Vec<Flag> = n
+            .into_iter()
+            .map(|(l, c)| row(l, format!("applied {c} time{} to the ground; a regenerate rebuilds the ground without it", if c == 1 { "" } else { "s" })))
+            .collect();
+        if self.unlogged {
+            out.push(row(SCULPT_LABEL, "sculpted and saved before the app recorded strokes, so those strokes cannot be applied again".into()));
+        }
+        out
+    }
+
+    /// The log of the ground a regenerate just made: the sculpting that was applied again, and nothing else.
+    pub fn after_regenerate(self) -> Self {
+        HeightLog { ops: self.ops.into_iter().filter(|o| matches!(o, HeightOp::Sculpt(_))).collect(), undone: Vec::new(), unlogged: false }
+    }
+}
+
+/// Bakes every sculpt commit of `log` into `field` again, each as its own commit in the order it was made, through
+/// `commit_sculpt_pass`: the function the Commit button runs, so a painted river locks its channel and a painted lake
+/// deposits its mask as they did. Returns how many stamps were applied.
+///
+/// One commit per recorded commit, not one big one: a commit re-clamps the channels *earlier* commits locked before it
+/// carves its own, so merging two would let the second one's mountain bury the first one's river.
+///
+/// `ed.water` must be the lock state of the **new** ground. The user's own draft in `ed` is not touched.
+pub(crate) fn replay_sculpt(ed: &mut SculptEditor, field: &mut [f32], log: &HeightLog, sea_level: f64) -> usize {
+    let (w, h) = (ed.draft.width(), ed.draft.height());
+    let mut applied = 0;
+    for stamps in log.sculpts() {
+        let mut pass: PassBuffer<SculptStamp> = PassBuffer::new(w, h, SCULPT_TILE_SIZE);
+        for s in stamps {
+            pass.push(s.clone());
+        }
+        applied += commit_sculpt_pass(&mut pass, field, &mut ed.water, &mut ed.tracker, "regenerate", sea_level).pass.stamps_applied;
+    }
+    ed.committed = applied > 0;
+    applied
+}
+
+/// FNV-1a over the bits of `field`: "is this the ground it was?" without holding a second height field through the
+/// generate. Only equality is asked of it.
+pub(crate) fn ground_hash(field: &[f32]) -> u64 {
+    // The published 64-bit offset basis and prime (Fowler, Noll, Vo), folded a word at a time for speed.
+    field.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, v| (h ^ u64::from(v.to_bits())).wrapping_mul(0x0000_0100_0000_01b3))
+}
+
+// --------------------------------------------------------------------------------------------------- places ---
+
+/// Why a place's edits are parked rather than on the map.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ParkReason {
+    /// The new world has no settlement there.
+    NoPlace,
+    /// The user put the place there, and the cell is water now.
+    Water,
+    /// As [`Self::NoPlace`], from a project that never recorded what was generated: it may hold no edit at all.
+    Unrecorded,
+}
+
+impl ParkReason {
+    /// The saved word.
+    pub fn key(self) -> &'static str {
+        match self {
+            ParkReason::NoPlace => "no_place",
+            ParkReason::Water => "water",
+            ParkReason::Unrecorded => "unrecorded",
+        }
+    }
+
+    /// The reverse of [`Self::key`]; an unknown word (a newer build's) reads as the general reason.
+    pub fn from_key(k: &str) -> Self {
+        [ParkReason::Water, ParkReason::Unrecorded].into_iter().find(|r| r.key() == k).unwrap_or(ParkReason::NoPlace)
+    }
+
+    /// The sentence the report shows.
+    pub fn sentence(self) -> &'static str {
+        match self {
+            ParkReason::NoPlace => "this world has no settlement there; its edits are kept and come back if one does",
+            ParkReason::Unrecorded => "this world has no settlement there; this project did not record which places you edited, so it is kept",
+            ParkReason::Water => "the place you put there would stand in water; it is kept and comes back when that ground is dry",
+        }
+    }
+}
+
+/// A place whose edits found no place in this world: kept whole and tried again at every later regenerate, so moving a
+/// dial away and back loses nothing.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct ParkedPlace {
+    /// Its id. Never issued again while it is parked.
+    pub tid: u64,
+    /// What the generator made; `None` for a place the user put down.
+    pub generated: Option<NamedSettlement>,
+    /// The place as the user left it; `None` when the user deleted it (the deletion is the edit).
+    pub live: Option<NamedSettlement>,
+    /// Its place-editor row, when it has one.
+    pub extras: Option<PlaceExtras>,
+    /// Whether it was flagged a village (`CivData::village_tids`).
+    pub village: bool,
+    /// Why it is parked.
+    pub reason: ParkReason,
+}
+
+/// The generator's own answer beside the live, editable settlement list: what the user's edits are measured against.
+/// Travels with `CivData` (`civ_merge`) and is saved in `entities/settlements.json` (`generated`, `parked`).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct PlaceRecord {
+    /// Every settlement as the last placement made it, under its live `tid`. **`None` is "not recorded"** (a project
+    /// saved before this record), never "nothing was generated", which is an empty list.
+    pub generated: Option<Vec<NamedSettlement>>,
+    /// Each faction's culture and technology as generation seeded them, by faction id. Empty: not recorded.
+    pub factions: Vec<(String, String)>,
+    /// See [`ParkedPlace`].
+    pub parked: Vec<ParkedPlace>,
+}
+
+impl PlaceRecord {
+    /// The record of a fresh placement.
+    pub fn of(settlements: &[NamedSettlement], roster: &FactionRoster) -> Self {
+        let mut r = PlaceRecord { generated: Some(settlements.to_vec()), ..Default::default() };
+        r.note_factions(roster);
+        r
+    }
+
+    /// Records what `roster` was seeded with. Must be called before any user's roster is put over it.
+    pub fn note_factions(&mut self, roster: &FactionRoster) {
+        self.factions = roster.0.iter().map(|e| (e.culture.clone(), e.ag_tech.clone())).collect();
+    }
+}
+
+/// The part of the outgoing civ layer a regenerate needs. Built from the whole [`CivData`] so that its per-cell grids
+/// (territory, provinces, density, water) are dropped here and not held through the generate.
+pub(crate) struct OldCiv {
+    /// The live settlements, edits included.
+    pub settlements: Vec<NamedSettlement>,
+    /// See [`PlaceRecord`].
+    pub places: PlaceRecord,
+    /// The place-editor rows.
+    pub extras: PlaceExtrasTable,
+    /// The village flags.
+    pub village_tids: HashSet<u64>,
+    /// The id counter. Everything new is numbered from here.
+    pub next_tid: u64,
+    /// The route network by identity, so an unchanged road keeps its id on the timeline.
+    pub way_tids: HashMap<WayIdentity, u64>,
+    /// The faction roster.
+    pub roster: FactionRoster,
+    /// The custom religions the roster names.
+    pub religions: cartalith_civ::religion_library::ReligionLibrary,
+    /// The recorded years.
+    pub timeline: Vec<cartalith_civ::timeline::TimelineSnapshot>,
+    /// The year cursor.
+    pub year: i64,
+    /// The recorded year the claims on screen came from.
+    pub territory_year: Option<i64>,
+    /// Whether hand-given names were recorded (`CivData::names_tracked`).
+    pub names_tracked: bool,
+    /// Every province as `(id, seat's tid, name)`.
+    pub provinces: Vec<(i32, u64, String)>,
+    /// Every landmass.
+    pub continents: Vec<Continent>,
+    /// The belief simulation and the roster column it was run on.
+    pub belief: (Vec<cartalith_civ::belief::SettlementReligionState>, Vec<String>),
+}
+
+impl OldCiv {
+    /// The same, from a layer that stays in use: Auto-populate still needs it to merge from. Copies the recorded years.
+    pub fn copy_of(c: &CivData) -> Self {
+        OldCiv {
+            way_tids: civ_way_tid_index(&c.ways, &c.settlements),
+            provinces: seats(c),
+            settlements: c.settlements.clone(),
+            places: c.places.clone(),
+            extras: c.place_extras.clone(),
+            village_tids: c.village_tids.clone(),
+            next_tid: c.next_tid,
+            roster: c.faction_roster.clone(),
+            religions: c.religions.clone(),
+            timeline: c.timeline.clone(),
+            year: c.year,
+            territory_year: c.territory_year,
+            names_tracked: c.names_tracked,
+            continents: c.continents.clone(),
+            belief: (c.belief.clone(), c.belief_seed_key.clone()),
+        }
+    }
+}
+
+/// Every province as `(id, its seat's tid, name)`: a province's identity is its seat (`conflict_bridge`'s rule).
+fn seats(c: &CivData) -> Vec<(i32, u64, String)> {
+    c.province_list.iter().filter_map(|p| Some((p.id, c.settlements.get(p.capital_settlement_index)?.tid, p.name.clone()))).collect()
+}
+
+impl From<CivData> for OldCiv {
+    /// Takes the small half and drops the grids.
+    fn from(c: CivData) -> Self {
+        OldCiv {
+            way_tids: civ_way_tid_index(&c.ways, &c.settlements),
+            provinces: seats(&c),
+            settlements: c.settlements,
+            places: c.places,
+            extras: c.place_extras,
+            village_tids: c.village_tids,
+            next_tid: c.next_tid,
+            roster: c.faction_roster,
+            religions: c.religions,
+            timeline: c.timeline,
+            year: c.year,
+            territory_year: c.territory_year,
+            names_tracked: c.names_tracked,
+            continents: c.continents,
+            belief: (c.belief, c.belief_seed_key),
+        }
+    }
+}
+
+/// The kept roster over a freshly seeded one. Every row is the user's, except that a culture or a technology level the
+/// user never changed (it still equals what generation seeded, `made`) follows the new parameters: otherwise moving the
+/// base technology dial would silently do nothing on a regenerate. `made` empty (not recorded) keeps every value.
+/// Grown to the new faction count, never shrunk, as `civ_merge`'s Auto-populate arm does.
+pub(crate) fn merge_roster(old: &FactionRoster, made: &[(String, String)], fresh: &FactionRoster) -> FactionRoster {
+    let mut out = old.clone();
+    for (i, e) in out.0.iter_mut().enumerate().skip(1) {
+        let (Some((culture, tech)), Some(f)) = (made.get(i), fresh.0.get(i)) else { continue };
+        if e.culture == *culture {
+            e.culture.clone_from(&f.culture);
+        }
+        if e.ag_tech == *tech {
+            e.ag_tech.clone_from(&f.ag_tech);
+        }
+    }
+    out.0.extend(fresh.0.iter().skip(old.0.len()).cloned());
+    out
+}
+
+/// For each of `was` (generated records), the index in `now` of the same generated place, or `None`.
+///
+/// 1. The same cell.
+/// 2. Otherwise the same **generated** name within `radius` cells: the place moved a little. The radius is the Journey
+///    Planner's stop radius and the name is its key, the rule Ruling AO already uses for which town a journey ends at
+///    (`journey_progress::bind_endpoint`). A name alone would not do: names are dealt in placement order, so after a
+///    change upstream the same name can turn up across the map.
+///
+/// Every exact match is made before any near one, and no place of `now` is given out twice.
+pub(crate) fn match_places(was: &[&NamedSettlement], now: &[NamedSettlement], radius: f64, wrap_w: Option<usize>) -> Vec<Option<usize>> {
+    let by_cell: HashMap<(usize, usize), usize> = now.iter().enumerate().rev().map(|(i, s)| ((s.placement.x, s.placement.y), i)).collect();
+    let mut taken = vec![false; now.len()];
+    let mut out: Vec<Option<usize>> = was
+        .iter()
+        .map(|w| {
+            let i = *by_cell.get(&(w.placement.x, w.placement.y))?;
+            (!std::mem::replace(&mut taken[i], true)).then_some(i)
+        })
+        .collect();
+    for (w, slot) in was.iter().zip(out.iter_mut()).filter(|(_, s)| s.is_none()) {
+        let near = now
+            .iter()
+            .enumerate()
+            .filter(|&(i, s)| !taken[i] && s.name == w.name)
+            .map(|(i, s)| {
+                let mut dx = (s.placement.x as f64 - w.placement.x as f64).abs();
+                if let Some(gw) = wrap_w {
+                    dx = dx.min(gw as f64 - dx);
+                }
+                let dy = s.placement.y as f64 - w.placement.y as f64;
+                (i, dx * dx + dy * dy)
+            })
+            .filter(|&(_, d2)| d2 < radius * radius)
+            .min_by(|a, b| a.1.total_cmp(&b.1));
+        if let Some((i, _)) = near {
+            taken[i] = true;
+            *slot = Some(i);
+        }
+    }
+    out
+}
+
+/// Whether `row` holds anything a person entered. A founding year equal to the generator's own for that population is
+/// not.
+fn is_user_row(row: &PlaceExtras, generated_pop: u32) -> bool {
+    let mut r = row.clone();
+    if r.founded == Some(generation_founding_year(generated_pop)) {
+        r.founded = None;
+    }
+    r != PlaceExtras::default()
+}
+
+/// Whether the user changed a field of the generated place `g`. The cell is not compared: no tool moves a settlement.
+fn differs(l: &NamedSettlement, g: &NamedSettlement) -> bool {
+    l.name != g.name || l.pop != g.pop || l.placement.faction != g.placement.faction || l.placement.kind != g.placement.kind || l.placement.capital != g.placement.capital
+}
+
+/// Puts the user's place edits onto the freshly generated `civ`, and gives its settlements and ways the old world's
+/// ids. Returns whether the settlement list, or a value the derived layers read (tier, faction, population), changed,
+/// so that roads, territory and trade must be derived again.
+///
+/// - A **matched** place takes its old `tid`, every field the user changed, and its place-editor row. One the user
+///   deleted is removed again.
+/// - A place the **user put down** (absent from the record) is put back at its cell when `stands` says it can stand
+///   there. It replaces a newly generated settlement on that very cell.
+/// - Everything else that carries an edit, or that `bound` names (a link, a conflict, a frozen town), is **parked**.
+///   Places parked by earlier regenerates are tried again.
+///
+/// With no record (a project saved before it) the user's own fields cannot be told from generated ones, so a matched
+/// place keeps all of its old values, a place with zero suitability that is no village is taken for hand-placed (what
+/// `civ_drop_settlement` writes, and placement does not), and every other unmatched place is parked.
+///
+/// `derive_later`: the caller will derive the layer again whatever this returns, so a way that matches no old one keeps
+/// the unassigned id and draws none from the counter; two regenerates of one world then end at the same counter.
+pub(crate) fn reattach(
+    old: &mut OldCiv,
+    civ: &mut CivData,
+    radius: f64,
+    wrap_w: Option<usize>,
+    stands: &dyn Fn(&NamedSettlement) -> bool,
+    bound: &HashSet<u64>,
+    derive_later: bool,
+) -> bool {
+    let recorded = old.places.generated.is_some();
+    let base: Vec<NamedSettlement> = old.places.generated.take().unwrap_or_else(|| {
+        old.settlements.iter().filter(|s| s.placement.suit != 0.0 || old.village_tids.contains(&s.tid)).cloned().collect()
+    });
+    let known: HashSet<u64> = base.iter().map(|s| s.tid).collect();
+    let mut live: HashMap<u64, NamedSettlement> = old.settlements.iter().map(|s| (s.tid, s.clone())).collect();
+    // A founding year of `None` is the user's own clearing only in a world whose places were given years at all.
+    let years_given = old.extras.0.values().any(|e| e.founded.is_some());
+
+    // The candidates: the old world's generated places, then what earlier regenerates parked.
+    let mut want: Vec<ParkedPlace> = base
+        .into_iter()
+        .map(|g| ParkedPlace {
+            tid: g.tid,
+            live: live.remove(&g.tid),
+            extras: old.extras.0.get(&g.tid).cloned(),
+            village: old.village_tids.contains(&g.tid),
+            generated: Some(g),
+            reason: if recorded { ParkReason::NoPlace } else { ParkReason::Unrecorded },
+        })
+        .collect();
+    let first_parked = want.len();
+    let (parked_generated, parked_by_hand): (Vec<_>, Vec<_>) = std::mem::take(&mut old.places.parked).into_iter().partition(|p| p.generated.is_some());
+    want.extend(parked_generated);
+    let by_hand = old
+        .settlements
+        .iter()
+        .filter(|s| !known.contains(&s.tid))
+        .map(|s| ParkedPlace {
+            tid: s.tid,
+            generated: None,
+            live: Some(s.clone()),
+            extras: old.extras.0.get(&s.tid).cloned(),
+            village: old.village_tids.contains(&s.tid),
+            reason: ParkReason::Water,
+        })
+        .chain(parked_by_hand);
+
+    let refs: Vec<&NamedSettlement> = want.iter().filter_map(|w| w.generated.as_ref()).collect();
+    let hit = match_places(&refs, &civ.settlements, radius, wrap_w);
+
+    // Ids first: the old one for a matched place, a never-issued one for any other.
+    let first_new = old.next_tid.max(1);
+    let mut next = first_new;
+    let mut tids: Vec<u64> = vec![0; civ.settlements.len()];
+    for (w, h) in want.iter().zip(&hit) {
+        if let Some(i) = *h {
+            tids[i] = w.tid;
+        }
+    }
+    for t in tids.iter_mut().filter(|t| **t == 0) {
+        *t = next;
+        next += 1;
+    }
+    let renumber: HashMap<u64, u64> = civ.settlements.iter().zip(&tids).map(|(s, &t)| (s.tid, t)).collect();
+    civ.village_tids = civ.village_tids.iter().filter_map(|t| renumber.get(t).copied()).collect();
+    civ.place_extras = PlaceExtrasTable(std::mem::take(&mut civ.place_extras.0).into_iter().filter_map(|(t, e)| Some((*renumber.get(&t)?, e))).collect());
+    for (s, &t) in civ.settlements.iter_mut().zip(&tids) {
+        s.tid = t;
+    }
+    civ.places.generated = Some(civ.settlements.clone());
+
+    // The edits.
+    let mut derive = false;
+    let mut gone: BTreeSet<usize> = BTreeSet::new();
+    let mut parked: Vec<ParkedPlace> = Vec::new();
+    for (n, (w, h)) in want.into_iter().zip(hit).enumerate() {
+        let Some(g) = w.generated.as_ref() else { continue };
+        let measured = recorded || n >= first_parked;
+        let Some(i) = h else {
+            let edited = w.live.as_ref().is_none_or(|l| differs(l, g)) || w.extras.as_ref().is_some_and(|e| is_user_row(e, g.pop));
+            if edited || !measured || n >= first_parked || bound.contains(&w.tid) {
+                parked.push(w);
+            }
+            continue;
+        };
+        let Some(l) = w.live.as_ref() else {
+            gone.insert(i);
+            continue;
+        };
+        let s = &mut civ.settlements[i];
+        // Not recorded: measured against the new place itself, so every old value that differs is kept.
+        let against = if measured { g.clone() } else { s.clone() };
+        if l.name != against.name {
+            s.name.clone_from(&l.name);
+        }
+        if (l.placement.kind, l.placement.capital) != (against.placement.kind, against.placement.capital) {
+            (s.placement.kind, s.placement.capital) = (l.placement.kind, l.placement.capital);
+            derive = true;
+        }
+        if l.placement.faction != against.placement.faction {
+            s.placement.faction = l.placement.faction;
+            derive = true;
+        }
+        if l.pop != against.pop {
+            s.pop = l.pop;
+            derive = true;
+        }
+        if let Some(mut row) = w.extras {
+            if row.founded == Some(generation_founding_year(g.pop)) || (row.founded.is_none() && !years_given) {
+                row.founded = civ.place_extras.0.get(&w.tid).and_then(|e| e.founded);
+            }
+            civ.place_extras.0.insert(w.tid, row);
+        }
+    }
+
+    // The places the user put down.
+    for p in by_hand {
+        let Some(s) = p.live.as_ref() else { continue };
+        if !stands(s) {
+            parked.push(ParkedPlace { reason: ParkReason::Water, ..p });
+            continue;
+        }
+        let cell = (s.placement.x, s.placement.y);
+        gone.extend(civ.settlements.iter().enumerate().filter(|(_, o)| (o.placement.x, o.placement.y) == cell && o.tid >= first_new).map(|(i, _)| i));
+        civ.settlements.push(s.clone());
+        if let Some(e) = p.extras {
+            civ.place_extras.0.insert(p.tid, e);
+        }
+        if p.village {
+            civ.village_tids.insert(p.tid);
+        }
+        derive = true;
+    }
+    if !gone.is_empty() {
+        remove_places(civ, &gone);
+        derive = true;
+    }
+    parked.sort_by_key(|p| p.tid);
+    civ.places.parked = parked;
+
+    // The routes: an unchanged one keeps its id.
+    for w in &mut civ.ways {
+        w.tid = 0;
+    }
+    civ_inherit_way_tids(&mut civ.ways, &civ.settlements, &old.way_tids);
+    if !(derive || derive_later) {
+        for w in &mut civ.ways {
+            w.tid = cartalith_civ::timeline::civ_assign_tid(w.tid, &mut next);
+        }
+    }
+    civ.next_tid = next;
+    derive
+}
+
+/// Takes the settlements at `gone` out and moves every index into the list along. A road or a province of a removed
+/// place goes with it; the caller derives the layer again, so this only has to leave the ways that stay correctly
+/// named by their ends.
+fn remove_places(civ: &mut CivData, gone: &BTreeSet<usize>) {
+    let to = |i: usize| (!gone.contains(&i)).then(|| i - gone.range(..i).count());
+    for &i in gone.iter().rev() {
+        let s = civ.settlements.remove(i);
+        civ.place_extras.forget(s.tid);
+        civ.village_tids.remove(&s.tid);
+        if i < civ.trade_balances.len() {
+            civ.trade_balances.remove(i);
+        }
+        if i < civ.explanations.len() {
+            civ.explanations.remove(i);
+        }
+    }
+    civ.ways.retain_mut(|w| match (to(w.a_idx), to(w.b_idx)) {
+        (Some(a), Some(b)) => {
+            (w.a_idx, w.b_idx) = (a, b);
+            true
+        }
+        _ => false,
+    });
+    civ.road_edges.retain_mut(|e| match (to(e.a), to(e.b)) {
+        (Some(a), Some(b)) => {
+            (e.a, e.b) = (a, b);
+            true
+        }
+        _ => false,
+    });
+    civ.province_list.retain_mut(|p| to(p.capital_settlement_index).map(|i| p.capital_settlement_index = i).is_some());
+}
+
+// ------------------------------------------------------------------------------------- provinces and landmasses ---
+
+/// New ids for a renumbered list, so that every id in `bound` (the ids the user's links and snapshots name) means the
+/// same thing as before or nothing at all. `rows` is `(id now, the old id of the same thing)`. Returns only the ids that
+/// change.
+///
+/// Provinces and landmasses are numbered afresh by every generate, so without this a note on province 3 would open on
+/// whatever is third now. The new world is renumbered rather than the links, because a Markdown note carries the id in
+/// its own text (`entity="province:3"`), which this app must not rewrite.
+pub(crate) fn hold_ids(rows: &[(i32, Option<i32>)], bound: &BTreeSet<i32>) -> BTreeMap<i32, i32> {
+    let mut free = rows.iter().map(|r| r.0).chain(bound.iter().copied()).max().unwrap_or(0);
+    let mut out = BTreeMap::new();
+    for &(now, was) in rows {
+        let new = match was.filter(|w| bound.contains(w)) {
+            Some(w) => w,
+            None if bound.contains(&now) => {
+                free += 1;
+                free
+            }
+            None => now,
+        };
+        if new != now {
+            out.insert(now, new);
+        }
+    }
+    out
+}
+
+/// Carries province and landmass identity across: the ids the user's data names ([`hold_ids`]) and the names. The same
+/// province is the one with the same seat (by `tid`); the same landmass is the one with exactly the same cell count
+/// and bounds. A landmass whose coast moved is not guessed at: a note on it is then reported.
+pub(crate) fn hold_regions(old: &OldCiv, civ: &mut CivData, bound_provinces: &BTreeSet<i32>, bound_continents: &BTreeSet<i32>) {
+    let mut rows = Vec::new();
+    for p in &mut civ.province_list {
+        let seat = civ.settlements.get(p.capital_settlement_index).map(|s| s.tid);
+        let same = old.provinces.iter().find(|o| Some(o.1) == seat);
+        if let Some(o) = same {
+            p.name.clone_from(&o.2);
+        }
+        rows.push((p.id, same.map(|o| o.0)));
+    }
+    let ids = hold_ids(&rows, bound_provinces);
+    if !ids.is_empty() {
+        for p in &mut civ.province_list {
+            p.id = ids.get(&p.id).copied().unwrap_or(p.id);
+        }
+        for c in &mut civ.provinces {
+            if let Some(&n) = ids.get(c) {
+                *c = n;
+            }
+        }
+    }
+    let shape = |c: &Continent| (c.cells, c.min_x, c.min_y, c.max_x, c.max_y);
+    let mut rows = Vec::new();
+    for c in &mut civ.continents {
+        let same = old.continents.iter().find(|o| shape(o) == shape(c));
+        if let Some(o) = same {
+            c.name.clone_from(&o.name);
+        }
+        rows.push((c.id, same.map(|o| o.id)));
+    }
+    let ids = hold_ids(&rows, bound_continents);
+    for c in &mut civ.continents {
+        c.id = ids.get(&c.id).copied().unwrap_or(c.id);
+    }
+}
+
+/// Everything a regenerate of the open world cannot carry: the ground edits of `log`, and, for a civilisation saved
+/// before the placement record (`places` without one), the painted borders. Such a save holds them merged into the
+/// claim grid, so nobody can say whether there are any; saying that is better than rebuilding over them unannounced.
+pub(crate) fn lost_rows(log: &HeightLog, places: Option<&PlaceRecord>) -> Vec<Flag> {
+    let mut out = log.lost();
+    if places.is_some_and(|p| p.generated.is_none()) {
+        out.push(Flag {
+            kind: "borders",
+            id: String::new(),
+            name: String::new(),
+            reason: "this project was saved before the app recorded painted borders, so any you painted are computed afresh".to_string(),
+            stored: false,
+        });
+    }
+    out
+}
+
+/// How many places the user edited, put down or deleted, parked ones included. With no record of the placement only a
+/// place-editor row can prove an edit, so then it counts those.
+pub(crate) fn place_edits(civ: &CivData) -> usize {
+    let rows = |s: &NamedSettlement, pop: u32| civ.place_extras.0.get(&s.tid).is_some_and(|e| is_user_row(e, pop));
+    let on_map = match &civ.places.generated {
+        None => civ.settlements.iter().filter(|s| rows(s, s.pop)).count(),
+        Some(made) => {
+            let made: HashMap<u64, &NamedSettlement> = made.iter().map(|g| (g.tid, g)).collect();
+            let kept = civ.settlements.iter().filter(|s| made.contains_key(&s.tid)).count();
+            let edited = civ.settlements.iter().filter(|s| made.get(&s.tid).is_none_or(|g| differs(s, g) || rows(s, g.pop))).count();
+            edited + (made.len() - kept)
+        }
+    };
+    on_map + civ.places.parked.len()
+}
+
+/// How many factions differ from what generation seeded (`made`), counting the ones added since.
+pub(crate) fn faction_edits(roster: &FactionRoster, made: &[(String, String)]) -> usize {
+    let changed = |(i, e): &(usize, &crate::civ_roster_bridge::FactionEntry)| {
+        let mut seeded = crate::civ_roster_bridge::FactionEntry::default_for(*i);
+        if let Some((culture, tech)) = made.get(*i) {
+            (seeded.culture, seeded.ag_tech) = (culture.clone(), tech.clone());
+        }
+        **e != seeded || (!made.is_empty() && *i >= made.len())
+    };
+    roster.0.iter().enumerate().skip(1).filter(changed).count()
+}
+
+/// The number in an entity key of `kind` (`"settlement:42"`, or a snapshot's `"settlement:42|local"`), or `None` for
+/// another kind or a key that is not one.
+pub(crate) fn key_id(key: &str, kind: &str) -> Option<i64> {
+    key.strip_prefix(kind)?.strip_prefix(':')?.split('|').next()?.parse().ok()
+}
+
+/// Tests of the rules above on hand-built worlds (`regen_keep_tests.rs`).
+#[cfg(test)]
+#[path = "regen_keep_tests.rs"]
+mod tests;

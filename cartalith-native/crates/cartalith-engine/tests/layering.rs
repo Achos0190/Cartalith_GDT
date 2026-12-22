@@ -1001,7 +1001,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("colour_import.rs", 646),
     ("colour_import_tests.rs", 704),
     ("colour_paint_bridge.rs", 59),
-    ("conflict_bridge.rs", 269),
+    // 269 + 1: R1.5 FX-08a (as `regen_keep.rs`).
+    ("conflict_bridge.rs", 270),
     ("context_pick_bridge.rs", 1811),
     ("device_stage_bench.rs", 351),
     ("ef9_bridge.rs", 236),
@@ -1031,7 +1032,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("junction_timeline_tests.rs", 148),
     ("knowledge_bridge.rs", 971),
     ("knowledge_service.rs", 404),
-    ("label_bridge.rs", 2771),
+    // 2771 + 11: R1.5 FX-08a (as `regen_keep.rs`).
+    ("label_bridge.rs", 2782),
     ("label_bridge/auto.rs", 2),
     ("label_bridge/generate.rs", 154),
     ("label_bridge/line.rs", 51),
@@ -1041,9 +1043,11 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("label_bridge/style_api.rs", 119),
     ("landmark_bridge.rs", 374),
     ("landmark_bridge/rejects.rs", 77),
-    ("legacy_import.rs", 311),
+    // 311 + 2: R1.5 FX-08a (as `regen_keep.rs`).
+    ("legacy_import.rs", 313),
     // 8706 + 4: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)] mod world_digest;` and its comment.
-    ("lib.rs", 8710),
+    // 8710 + 45: R1.5 FX-08a (as `regen_keep.rs`).
+    ("lib.rs", 8755),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1067,7 +1071,15 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("print_sheet.rs", 583),
     ("progress_bridge.rs", 8),
     // 9976 + 90: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `save_and_reopen_for_tests` (`ReopenedForTests`).
-    ("project_bridge.rs", 10066),
+    // 10066 + 176: R1.5 FX-08a (as `regen_keep.rs`).
+    ("project_bridge.rs", 10242),
+    // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
+    ("regen_bridge.rs", 135),
+    // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): what a same-seed regenerate keeps. Here because its rules read `CivData`, `PlaceExtras`,
+    // `FactionRoster` and `SculptEditor`, which are still this crate's; it moves with them (T2-d).
+    ("regen_keep.rs", 798),
+    // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): its unit tests.
+    ("regen_keep_tests.rs", 396),
     ("region_edit_bridge.rs", 39),
     ("render.rs", 16764),
     ("river_delta.rs", 2101),
@@ -1079,11 +1091,13 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("river_stroke.rs", 3411),
     ("rock_detail_bridge.rs", 55),
     ("sample_bridge.rs", 4279),
-    ("sculpt_bridge.rs", 1539),
+    // 1539 + 1: R1.5 FX-08a (as `regen_keep.rs`).
+    ("sculpt_bridge.rs", 1540),
     ("sea_live_bridge.rs", 306),
     ("sea_site_census.rs", 677),
     ("selection.rs", 390),
-    ("story_bridge.rs", 516),
+    // 516 + 4: R1.5 FX-08a (as `regen_keep.rs`).
+    ("story_bridge.rs", 520),
     ("substrate.rs", 416),
     ("timeline_bridge.rs", 1174),
     // 571 + 7: R1.5 FX-08a, the frozen-town warning.
@@ -1109,7 +1123,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("way_join_census.rs", 531),
     ("world_art.rs", 315),
     // New: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness itself, a `#[cfg(test)]` module (cdylib-only crate, so not `tests/`).
-    ("world_digest.rs", 758),
+    // 758 + 3: R1.5 FX-08a (as `regen_keep.rs`).
+    ("world_digest.rs", 761),
     ("world_summary.rs", 129),
     ("zero_factions_tests.rs", 369),
 ];

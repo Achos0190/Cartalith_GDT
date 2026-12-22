@@ -294,6 +294,9 @@ fn civ_lines(civ: &CivData) -> Lines {
         village_tids,
         belief,
         belief_seed_key,
+        // Not digested: it is a copy of `settlements` and of the roster as generated, both digested above, and a line for
+        // it would move this gate's recorded output for no generated value. FX-08a's own tests cover it.
+        places: _,
     } = civ;
     let mut d = Lines::new();
     put(&mut d, "civ.settlements", &Dbg(settlements));

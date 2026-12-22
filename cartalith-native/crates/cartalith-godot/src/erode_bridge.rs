@@ -272,6 +272,7 @@ impl WorldGen {
         // nothing. The reference's own `#erodeBtn` handler opens with
         // `pushUndo()` and has no such refusals to avoid.
         self.undo.push("Erode (droplet)", &ws.field);
+        self.height_log.commit(crate::regen_keep::HeightOp::Other("Erode (droplet)".to_string()));
         self.ledger.record(
             "height",
             "Erode (droplet)",

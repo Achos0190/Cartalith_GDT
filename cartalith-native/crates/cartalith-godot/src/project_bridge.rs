@@ -167,6 +167,7 @@
 //! register a real `Journey`, still track the richer fields locally for the
 //! duration of the session).
 
+use crate::regen_keep;
 use crate::{
     civ_military_bridge, civ_roster_bridge, icon_bridge, infra_tools_bridge, journey_bridge,
     label_bridge, lod_bridge, params, poi_bridge, world_art, CivData, WorldGen, WorldSource,
@@ -331,6 +332,73 @@ struct SettlementsDoc {
     name_stream: Option<u32>,
     #[serde(default)]
     settlements: Vec<SettlementDto>,
+    /// FX-08a: what the last placement made ([`regen_keep::PlaceRecord`]), so a regenerate of the reopened project can
+    /// still tell the user's edits from generated values. Omitted when it is not recorded; absent in every archive
+    /// written before 2026-12-22, which then reads as "not recorded", never as "nothing was generated".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    generated: Option<GeneratedDto>,
+    /// FX-08a: the place edits a regenerate found no place for ([`regen_keep::ParkedPlace`]). Omitted when there is none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    parked: Vec<ParkedDto>,
+    /// FX-08a: the borders painted by hand (`CivTools::territory_paint`) as runs of `first cell, length, faction`.
+    /// `rasters/territory.i32` holds them merged with the computed ones, so without this nothing could say which are the
+    /// user's and a regenerate would rebuild over them. Omitted when nothing is painted.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    claim_paint: Vec<u32>,
+}
+
+/// [`SettlementsDoc::generated`]: the places as generated, under the ids of `settlements`, and each faction's seeded
+/// `[culture, ag_tech]` by faction id.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+struct GeneratedDto {
+    #[serde(default)]
+    places: Vec<SettlementDto>,
+    #[serde(default)]
+    factions: Vec<(String, String)>,
+}
+
+/// One [`regen_keep::ParkedPlace`]. `generated` absent is a place the user put down; `place` absent is one the user
+/// deleted; its place-editor row, when it has one, is `place.extras`. `reason` is `ParkReason::key`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+struct ParkedDto {
+    #[serde(default)]
+    id: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    generated: Option<SettlementDto>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    place: Option<SettlementDto>,
+    #[serde(default)]
+    reason: String,
+}
+
+/// `cells` (a paint layer, `0` unpainted) as `first cell, length, value` runs: a painted border is a few filled blobs,
+/// so runs are two orders shorter than a pair per cell.
+fn paint_runs(cells: Option<&[u8]>) -> Vec<u32> {
+    let mut out: Vec<u32> = Vec::new();
+    for (i, &v) in cells.unwrap_or_default().iter().enumerate().filter(|(_, v)| **v != 0) {
+        let i = i as u32;
+        match out.as_mut_slice() {
+            [.., first, len, value] if *first + *len == i && *value == u32::from(v) => *len += 1,
+            _ => out.extend([i, 1, u32::from(v)]),
+        }
+    }
+    out
+}
+
+/// The layer back, over `n` cells; `None` for no runs. A cell past the grid or a value past `u8` is skipped: the
+/// document is a file, so it is never trusted to index.
+fn paint_from_runs(runs: &[u32], n: usize) -> Option<Vec<u8>> {
+    if runs.is_empty() {
+        return None;
+    }
+    let mut out = vec![0u8; n];
+    for r in runs.chunks_exact(3) {
+        let Ok(v) = u8::try_from(r[2]) else { continue };
+        let first = (r[0] as usize).min(n);
+        let end = first.saturating_add(r[1] as usize).min(n);
+        out[first..end].fill(v);
+    }
+    Some(out)
 }
 
 /// Just §9.1's `name_stream`, read without materialising the settlements --
@@ -340,6 +408,9 @@ struct SettlementsDoc {
 struct NameStreamOnly {
     #[serde(default)]
     name_stream: Option<u32>,
+    /// [`SettlementsDoc::claim_paint`], read here for the same reason: it is `CivTools`' too.
+    #[serde(default)]
+    claim_paint: Vec<u32>,
 }
 
 /// One settlement as §9.1 spells it, flattened from `NamedSettlement`, its placement, trade balance and place extras.
@@ -2480,6 +2551,63 @@ fn settlement_to_dto(
     }
 }
 
+/// [`SettlementsDoc::generated`] for `r`, `None` when the placement is not recorded.
+fn generated_dto(r: &regen_keep::PlaceRecord) -> Option<GeneratedDto> {
+    r.generated.as_ref().map(|g| GeneratedDto {
+        places: g.iter().map(|s| settlement_to_dto(s, None, None, false)).collect(),
+        factions: r.factions.clone(),
+    })
+}
+
+/// [`SettlementsDoc::parked`] for `r`.
+fn parked_dtos(r: &regen_keep::PlaceRecord) -> Vec<ParkedDto> {
+    r.parked
+        .iter()
+        .map(|p| ParkedDto {
+            id: p.tid,
+            generated: p.generated.as_ref().map(|s| settlement_to_dto(s, None, None, false)),
+            place: p.live.as_ref().map(|s| settlement_to_dto(s, None, p.extras.as_ref(), p.village)),
+            reason: p.reason.key().to_string(),
+        })
+        .collect()
+}
+
+/// The two members back. The reader half of [`generated_dto`] and [`parked_dtos`].
+fn place_record_from_doc(doc: &SettlementsDoc) -> regen_keep::PlaceRecord {
+    regen_keep::PlaceRecord {
+        generated: doc.generated.as_ref().map(|g| g.places.iter().map(dto_to_settlement).collect()),
+        factions: doc.generated.as_ref().map(|g| g.factions.clone()).unwrap_or_default(),
+        parked: doc
+            .parked
+            .iter()
+            .map(|d| regen_keep::ParkedPlace {
+                tid: d.id,
+                generated: d.generated.as_ref().map(dto_to_settlement),
+                live: d.place.as_ref().map(dto_to_settlement),
+                extras: d.place.as_ref().and_then(|s| s.extras.as_ref()).map(dto_to_extras),
+                village: d.place.as_ref().is_some_and(|s| s.village_seeded),
+                reason: regen_keep::ParkReason::from_key(&d.reason),
+            })
+            .collect(),
+    }
+}
+
+/// An [`ExtrasDto`] back to the place-editor row it was written from.
+fn dto_to_extras(e: &ExtrasDto) -> civ_roster_bridge::PlaceExtras {
+    civ_roster_bridge::PlaceExtras {
+        specialisation: e.specialisation.clone(),
+        traits: e.traits.clone(),
+        history: e.history.clone(),
+        age: e.age,
+        walls: e.walls,
+        culture: e.culture.clone(),
+        rules_preset: e.rules_preset.clone(),
+        variant: e.variant,
+        founded: e.founded,
+        name_given: e.name_given,
+    }
+}
+
 /// A [`SettlementDto`]'s settlement half; trade, extras and the village flag are restored by `civ_from_project`. An unrecognised `kind` reads as `Town` (§9.1).
 fn dto_to_settlement(d: &SettlementDto) -> cartalith_civ::NamedSettlement {
     cartalith_civ::NamedSettlement {
@@ -2793,11 +2921,12 @@ pub(crate) fn save_and_reopen_for_tests(p: &cartalith_engine::WorldParams, ws: &
 /// writes separately (`project_open`'s own call site), so this function's
 /// `FactionsDoc` never carries a live value for it, only ever reads one back
 /// (`FactionsDoc::garrison_exposure_scale`'s own doc comment).
-fn civ_documents(civ: &CivData, name_stream: Option<u32>, out: &mut BTreeMap<String, String>) {
+fn civ_documents(civ: &CivData, tools: Option<&crate::civ_tools_bridge::CivTools>, out: &mut BTreeMap<String, String>) {
     let extras = &civ.place_extras.0;
     let settlements = SettlementsDoc {
         next_id: civ.next_tid,
-        name_stream,
+        name_stream: tools.map(|t| t.name_rng.state()),
+        claim_paint: paint_runs(tools.and_then(|t| t.territory_paint.cells())),
         settlements: civ
             .settlements
             .iter()
@@ -2811,6 +2940,8 @@ fn civ_documents(civ: &CivData, name_stream: Option<u32>, out: &mut BTreeMap<Str
                 )
             })
             .collect(),
+        generated: generated_dto(&civ.places),
+        parked: parked_dtos(&civ.places),
     };
     insert_doc(out, SLOT_SETTLEMENTS, &settlements);
 
@@ -3251,21 +3382,7 @@ fn civ_from_project(data: &cartalith_io::ProjectData, n: usize, warnings: &mut V
                 .unwrap_or_default(),
         });
         if let Some(e) = &d.extras {
-            place_extras.insert(
-                d.id,
-                civ_roster_bridge::PlaceExtras {
-                    specialisation: e.specialisation.clone(),
-                    traits: e.traits.clone(),
-                    history: e.history.clone(),
-                    age: e.age,
-                    walls: e.walls,
-                    culture: e.culture.clone(),
-                    rules_preset: e.rules_preset.clone(),
-                    variant: e.variant,
-                    founded: e.founded,
-                    name_given: e.name_given,
-                },
-            );
+            place_extras.insert(d.id, dto_to_extras(e));
         }
         if d.village_seeded {
             village_tids.insert(d.id);
@@ -3274,6 +3391,11 @@ fn civ_from_project(data: &cartalith_io::ProjectData, n: usize, warnings: &mut V
         // stored counter lower than the ids beside it would hand the next
         // hand-placed settlement an id that already exists.
         next_tid = next_tid.max(d.id.saturating_add(1));
+    }
+    // FX-08a: a deleted or a parked place still owns its id, so the counter clears those too.
+    let places = place_record_from_doc(&settlements_doc);
+    for t in places.generated.iter().flatten().map(|s| s.tid).chain(places.parked.iter().map(|p| p.tid)) {
+        next_tid = next_tid.max(t.saturating_add(1));
     }
 
     let ways_doc: WaysDoc = data
@@ -3589,6 +3711,7 @@ fn civ_from_project(data: &cartalith_io::ProjectData, n: usize, warnings: &mut V
 
     let belief = belief_from_data(data, &settlements, warnings);
     let mut civ = CivData {
+        places,
         // Ruling HR: `project_open` sets it from the restored params.
         provinces_follow_terrain: false,
         settlements,
@@ -3649,6 +3772,8 @@ fn civ_from_project(data: &cartalith_io::ProjectData, n: usize, warnings: &mut V
 ///   a blank-named drop after reopening cannot draw a name one before the save
 ///   already drew. Absent (every archive written before 2026-09-24) keeps the
 ///   seed-folded start `CivTools::new` gives.
+/// - **The painted borders** come back as the user's layer (FX-08a), so a recompute or a regenerate keeps them. An
+///   archive without the member (before 2026-12-22) reopens with no paint, as it always did.
 fn civ_tools_for_reopen(
     gw: usize,
     gh: usize,
@@ -3658,16 +3783,15 @@ fn civ_tools_for_reopen(
 ) -> crate::civ_tools_bridge::CivTools {
     let base = if civ.territory.len() == gw * gh { civ.territory.clone() } else { vec![0; gw * gh] };
     let mut tools = crate::civ_tools_bridge::CivTools::new(gw, gh, base, seed);
-    if let Some(state) = civ_name_stream(data) {
+    let doc = data.parse::<NameStreamOnly>(SLOT_SETTLEMENTS).and_then(|r| r.ok());
+    if let Some(state) = doc.as_ref().and_then(|d| d.name_stream) {
         tools.name_rng = cartalith_rng::Mulberry32::new(state);
     }
+    // Only over a claim grid the archive carried: the strokes are already merged into it, so this moves no claim now.
+    if let Some(cells) = doc.and_then(|d| paint_from_runs(&d.claim_paint, gw * gh)).filter(|_| civ.territory.len() == gw * gh) {
+        tools.territory_paint.cells_mut(gw * gh).copy_from_slice(&cells);
+    }
     tools
-}
-
-/// §9.1's `name_stream`, or `None` when the settlements document is absent,
-/// unreadable, or predates the member.
-fn civ_name_stream(data: &cartalith_io::ProjectData) -> Option<u32> {
-    data.parse::<NameStreamOnly>(SLOT_SETTLEMENTS).and_then(|r| r.ok()).and_then(|d| d.name_stream)
 }
 
 // ===================== the Godot surface =====================
@@ -3925,7 +4049,7 @@ impl WorldGen {
 
         let mut documents: BTreeMap<String, String> = BTreeMap::new();
         if let Some(civ) = self.civ.as_ref() {
-            civ_documents(civ, self.civ_tools.as_ref().map(|t| t.name_rng.state()), &mut documents);
+            civ_documents(civ, self.civ_tools.as_ref(), &mut documents);
             civ_rasters(civ, n, &mut write);
         }
         // Ruling BO: the forced-lake mask, beside the civ rasters but not
@@ -4987,6 +5111,8 @@ impl WorldGen {
                 if let Some(s) = self.sculpt.as_mut() {
                     s.committed = doc.committed;
                 }
+                // FX-08a: and its record of the strokes, for the same reason only here.
+                self.height_log = height_log_from_doc(&doc);
             }
         }
 
@@ -5303,6 +5429,55 @@ struct SculptDoc {
     /// `false`: absence is the "no committed sculpt" answer.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     committed: bool,
+    /// FX-08a: every committed edit of the ground, oldest first (`WorldGen::height_log`), so a regenerate of the reopened
+    /// project can bake the strokes again. Omitted when there is none, so an unsculpted world's document is unchanged.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    baked: Vec<HeightOpDto>,
+    /// FX-08a: the ground holds a commit `baked` does not (`HeightLog::unlogged`). Written only when `true`. A document
+    /// with `committed` and no `baked` (every save before 2026-12-22) says the same without the member.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    unlogged: bool,
+}
+
+/// One [`regen_keep::HeightOp`]: `op` is `"sculpt"` with its stamps, or another edit's undo label.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+struct HeightOpDto {
+    #[serde(default)]
+    op: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    stamps: Vec<SculptStampDto>,
+}
+
+/// `op`'s word for a sculpt commit.
+const OP_SCULPT: &str = "sculpt";
+
+/// `log` as the document's `baked` rows. A sculpt commit that baked nothing is left out: it is only there to keep the
+/// log in step with the undo stack, which is not saved.
+fn height_log_to_dto(log: &regen_keep::HeightLog) -> Vec<HeightOpDto> {
+    log.ops
+        .iter()
+        .filter_map(|o| match o {
+            regen_keep::HeightOp::Sculpt(s) if s.is_empty() => None,
+            regen_keep::HeightOp::Sculpt(s) => Some(HeightOpDto { op: OP_SCULPT.to_string(), stamps: s.iter().map(|s| sculpt_stamp_to_dto(s, false)).collect() }),
+            regen_keep::HeightOp::Other(l) => Some(HeightOpDto { op: l.clone(), stamps: Vec::new() }),
+        })
+        .collect()
+}
+
+/// The log back. A stamp of a feature this build does not know cannot be baked again, so it sets `unlogged` rather
+/// than disappearing.
+fn height_log_from_doc(doc: &SculptDoc) -> regen_keep::HeightLog {
+    let mut log = regen_keep::HeightLog { unlogged: doc.unlogged || (doc.committed && !doc.baked.iter().any(|o| o.op == OP_SCULPT)), ..Default::default() };
+    for o in &doc.baked {
+        if o.op == OP_SCULPT {
+            let stamps: Vec<_> = o.stamps.iter().filter_map(sculpt_stamp_from_dto).collect();
+            log.unlogged |= stamps.len() < o.stamps.len();
+            log.ops.push(regen_keep::HeightOp::Sculpt(stamps));
+        } else {
+            log.ops.push(regen_keep::HeightOp::Other(o.op.clone()));
+        }
+    }
+    log
 }
 
 /// One stamp inside `SculptDoc::stamps`: the recipe `PassBuffer` holds for a
@@ -5681,8 +5856,16 @@ impl WorldGen {
     /// kind of loss as losing the stack.
     #[func]
     fn sculpt_document_json(&self) -> GString {
+        let (baked, unlogged) = (height_log_to_dto(&self.height_log), self.height_log.unlogged);
         let Some(s) = self.sculpt.as_ref() else {
-            return GString::new();
+            // Re-centring the map drops the editor but not what was sculpted, and that record must not go with a save.
+            if baked.is_empty() && !unlogged {
+                return GString::new();
+            }
+            let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
+            let committed = self.height_log.sculpts().next().is_some() || unlogged;
+            let doc = SculptDoc { gw, gh, committed, baked, unlogged, ..Default::default() };
+            return serde_json::to_string(&doc).map_or_else(|_| GString::new(), |t| GString::from(&t));
         };
         let doc = SculptDoc {
             gw: self.gw.max(0) as usize,
@@ -5699,6 +5882,8 @@ impl WorldGen {
                 .map(|e| sculpt_stamp_to_dto(&e.stamp, e.hidden))
                 .collect(),
             committed: s.committed,
+            baked,
+            unlogged,
         };
         serde_json::to_string(&doc).map_or_else(|_| GString::new(), |t| GString::from(&t))
     }
@@ -6110,6 +6295,7 @@ mod tests {
             road_edges: Vec::new(),
             belief: Vec::new(),
             belief_seed_key: Vec::new(),
+            places: Default::default(),
             territory_year: None,
             names_tracked: false,
             settlements: vec![
@@ -7804,6 +7990,8 @@ mod tests {
                 },
             ],
             committed: false,
+            baked: Vec::new(),
+            unlogged: false,
         };
         let text = serde_json::to_string(&doc).expect("SculptDoc serializes");
         let back_text = document_round_trip(SLOT_SCULPT, &text);
@@ -11490,7 +11678,7 @@ mod substrate_tests {
         let (gw, gh) = (data.save.params.gw, data.save.params.gh);
         let seed = data.save.params.seed as u32;
         let civ = civ_from_project(&data, gw * gh, &mut Vec::new()).expect("its civ layer restores");
-        assert_eq!(civ_name_stream(&data), None, "premise: written before the member existed");
+        assert_eq!(data.parse::<NameStreamOnly>(SLOT_SETTLEMENTS).unwrap().unwrap().name_stream, None, "premise: written before the member existed");
         // One blank-named drop's draws, in `drop_settlement`'s order.
         let culture = cartalith_civ::civ_default_culture(1);
         let drop = |t: &mut CivTools| {
@@ -11507,7 +11695,7 @@ mod substrate_tests {
 
         // Save with the stream's position, reopen, place five more.
         let mut docs = BTreeMap::new();
-        civ_documents(&civ, Some(session.name_rng.state()), &mut docs);
+        civ_documents(&civ, Some(&session), &mut docs);
         assert!(docs[SLOT_SETTLEMENTS].contains("\"name_stream\":"), "{}", &docs[SLOT_SETTLEMENTS][..80]);
         data.documents.insert(SLOT_SETTLEMENTS.to_string(), serde_json::from_str(&docs[SLOT_SETTLEMENTS]).unwrap());
         let mut reopened = civ_tools_for_reopen(gw, gh, &civ, seed, &data);

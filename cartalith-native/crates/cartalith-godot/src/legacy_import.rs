@@ -147,6 +147,8 @@ pub(crate) fn import(legacy: &LegacyProject, gw: usize, gh: usize) -> Imported {
             village_tids,
             belief: Vec::new(),
             belief_seed_key: Vec::new(),
+            // Not recorded: an export says nothing about what was generated and what was edited.
+            places: Default::default(),
             territory_year: None,
         }
     });

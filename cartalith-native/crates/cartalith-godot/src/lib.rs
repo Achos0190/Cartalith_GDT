@@ -160,6 +160,8 @@ mod river_stroke;
 mod river_straight;
 mod sample_bridge;
 mod sculpt_bridge;
+mod regen_bridge;
+mod regen_keep;
 mod region_edit_bridge;
 mod sea_live_bridge;
 mod selection;
@@ -763,6 +765,12 @@ struct CivData {
     /// `civ_remove_faction` all rewrite this roster too, and a hook on one
     /// setter is exactly the single-consumer-path fix that mistake is about.
     belief_seed_key: Vec<String>,
+    /// FX-08a (Ruling LC item 12): the settlements as the last placement made them, beside the live, editable list, and
+    /// the edits a regenerate found no place for. A regenerate reads the user's own changes as the difference
+    /// ([`regen_keep::reattach`]). Written by a placement (`compute_civilisation` without `keep`), by a regenerate and
+    /// by `project_open`; carried by every rebuild that keeps the settlements (`civ_merge`). No edit may write it: an
+    /// edit is seen precisely because this still holds the old value.
+    places: regen_keep::PlaceRecord,
 }
 
 /// Which civ stage [`WorldGen::civ_rebuild`] is running — the two axes that
@@ -788,6 +796,41 @@ enum CivRebuild {
     /// F24: [`Downstream`](Self::Downstream) with the village pass run over the kept settlements
     /// first -- [`WorldGen::civ_seed_villages_now`]. Merges exactly as `Downstream` does.
     Villages,
+}
+
+/// What [`WorldGen::civ_rebuild_core`] did, for [`WorldGen::civ_rebuild`]'s dictionary.
+struct CivRebuilt {
+    /// Settlements, ways and provinces in the result.
+    settlements: usize,
+    ways: usize,
+    provinces: usize,
+    /// The pipeline stages that ran, by name.
+    recomputed: Vec<&'static str>,
+    /// The stages still stale afterwards, by name.
+    still_stale: Vec<&'static str>,
+}
+
+/// The dictionary every rebuilding civ button returns ([`WorldGen::recompute_civilisation`] lists its keys), for a
+/// rebuild started at `t0`. Main thread only: it builds Godot values.
+fn civ_rebuild_dict(done: Result<CivRebuilt, String>, t0: std::time::Instant) -> VarDictionary {
+    let names = |v: &[&'static str]| -> PackedStringArray { v.iter().map(|s| GString::from(*s)).collect() };
+    match done {
+        Ok(b) => dict! {
+            "ok" => true,
+            "ms" => t0.elapsed().as_secs_f64() * 1000.0,
+            "settlements" => b.settlements as i64,
+            "ways" => b.ways as i64,
+            "provinces" => b.provinces as i64,
+            "recomputed" => &names(&b.recomputed),
+            "still_stale" => &names(&b.still_stale),
+            "reason" => "",
+        },
+        Err(reason) => dict! {
+            "ok" => false, "ms" => 0.0, "settlements" => 0i64, "ways" => 0i64,
+            "provinces" => 0i64, "recomputed" => &PackedStringArray::new(),
+            "still_stale" => &PackedStringArray::new(), "reason" => reason,
+        },
+    }
 }
 
 /// What [`WorldGen::civ_rebuild`] hands [`compute_civilisation`] to hold
@@ -855,6 +898,8 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             fresh.place_extras = old.place_extras;
             // The names are the old ones (kept), so what is known about them is too.
             fresh.names_tracked = old.names_tracked;
+            // FX-08a: the settlements are the kept ones, so what they were generated as is unchanged too.
+            fresh.places = old.places;
             (fresh, true)
         }
         CivRebuild::Replace => {
@@ -872,6 +917,10 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             while fresh.faction_roster.0.len() < want {
                 fresh.faction_roster.add();
             }
+            // FX-08a: the roster survives, so what it was seeded with does too; and edits an earlier regenerate parked
+            // are still the user's (`civ_populate_keep` tries them, this alone does not).
+            fresh.places.factions = old.places.factions;
+            fresh.places.parked = old.places.parked;
             (fresh, true)
         }
     }
@@ -1381,6 +1430,10 @@ fn civ_clear_places_state(civ: &mut CivData, tools: Option<&mut civ_tools_bridge
     let n = civ.territory.len();
     civ.settlements.clear();
     civ.place_extras = civ_roster_bridge::PlaceExtrasTable::default();
+    // FX-08a: cleared on purpose, so nothing is generated and nothing waits. Leaving the record would make the next
+    // regenerate read every settlement as one the user deleted, and an Auto-populate after a clear would stay empty.
+    civ.places.generated = Some(Vec::new());
+    civ.places.parked.clear();
     civ.trade_balances.clear();
     civ.explanations.clear();
     civ.province_list.clear();
@@ -1543,6 +1596,7 @@ mod civ_merge_tests {
             belief_seed_key: Vec::new(),
             territory_year: None,
             names_tracked: false,
+            places: Default::default(),
         }
     }
 
@@ -4143,6 +4197,7 @@ mod civ_timeline_tests {
             belief_seed_key: Vec::new(),
             territory_year: None,
             names_tracked: false,
+            places: Default::default(),
         }
     }
 
@@ -6474,7 +6529,14 @@ fn compute_civilisation(
     // fresh generation gets its `tid` (above). The keep paths discard this table for the old one
     // (`recompute_civilisation`), so a kept place keeps the year it was given, or none.
     let place_extras = civ_roster_bridge::generation_place_extras(&settlements, opts.founding_year);
+    // `civ.base_ag_tech`: the technology level every faction row starts at (default 1 = the reference's own,
+    // so this is `seeded(n)` exactly for a default world).
+    let faction_roster = civ_roster_bridge::FactionRoster::seeded_with_tech(opts.factions.max(0) as usize, opts.base_ag_tech);
+    // FX-08a: what this placement made, for a later regenerate to tell the user's edits by. A keep pass placed
+    // nothing; `civ_merge` hands it the record of the placement it kept.
+    let places = if keeping { Default::default() } else { regen_keep::PlaceRecord::of(&settlements, &faction_roster) };
     CivData {
+        places,
         provinces_follow_terrain: opts.border_friction > 0.0,
         settlements,
         ways,
@@ -6501,9 +6563,7 @@ fn compute_civilisation(
         // the moment this struct is built. (`CIV_FACTION_COUNT` until the civ
         // `PARAMS` group made the count a dial; that constant is now only the
         // default's origin, kept where it is documented.)
-        // `civ.base_ag_tech`: the technology level every faction row starts at (default 1 = the reference's own,
-        // so this is `seeded(n)` exactly for a default world).
-        faction_roster: civ_roster_bridge::FactionRoster::seeded_with_tech(opts.factions.max(0) as usize, opts.base_ag_tech),
+        faction_roster,
         religions: Default::default(),
         place_extras,
         village_tids,
@@ -8079,6 +8139,19 @@ struct WorldGen {
     /// True while a re-lay commits, so the marks it moves do not re-trigger a freeze (`anno_scope_multi`).
     town_relaying: bool,
 
+    /// FX-08a: every committed edit of this world's ground, so a same-seed regenerate can apply the sculpting again and
+    /// say what it cannot ([`regen_keep::HeightLog`]). Appended beside every `self.undo.push`, moved by the height undo
+    /// and redo, saved in `drafts/sculpt.json` (`baked`), emptied with the world (`release_world`, `absorb`,
+    /// `load_save`).
+    height_log: regen_keep::HeightLog,
+    /// FX-08a: the user's own data, taken out of the outgoing world before a keeping regenerate and put into the new one
+    /// after it. `Some` outside that call only when the generate died in between: the next regenerate then still has it
+    /// (`regen_bridge.rs`). Dropped by every other way into a world.
+    regen_held: Option<regen_bridge::KeptUser>,
+    /// FX-08a: what the last regenerate kept, could not attach, or could not carry (`regenerate_kept`,
+    /// `regenerate_unfitted`). Emptied with the world; not saved, since it describes one regenerate.
+    regen_report: regen_bridge::RegenReport,
+
     /// `STORY_PLANNING_SCOPE.md` SP-4: every drawn conflict. Emptied with
     /// the world (`absorb`, `load_save`, a recentre); anchors detached when
     /// `tid`s are reissued (`civ_populate`, `civ_clear_places`). See
@@ -8398,6 +8471,9 @@ impl IRefCounted for WorldGen {
             lat_n: 55.0,
             lat_s: 5.0,
             civ: None,
+            height_log: Default::default(),
+            regen_held: None,
+            regen_report: Default::default(),
             seed: 0,
             asset_pack: None,
             trait_textures: std::collections::HashMap::new(),
@@ -8805,6 +8881,19 @@ impl WorldGen {
         tiles: impl IntoIterator<Item = usize>,
         reason: &str,
     ) -> (PackedStringArray, PackedStringArray) {
+        let (ran, still) = self.mark_and_recompute_names(stage, tiles, reason);
+        let names = |v: Vec<&'static str>| -> PackedStringArray { v.into_iter().map(GString::from).collect() };
+        (names(ran), names(still))
+    }
+
+    /// [`Self::mark_and_recompute`] without a Godot value in it: a regenerate runs on the shell's worker thread, where
+    /// building a `PackedStringArray` panics (`landmark_error`'s note).
+    fn mark_and_recompute_names(
+        &mut self,
+        stage: PipelineStage,
+        tiles: impl IntoIterator<Item = usize>,
+        reason: &str,
+    ) -> (Vec<&'static str>, Vec<&'static str>) {
         // `DirtyTracker` indexes by tile, so an out-of-range id would panic
         // -- and this runs under a `#[func]`, where a panic takes the Godot
         // process with it. Every producer of these ids tiles at 64 px over
@@ -8815,11 +8904,10 @@ impl WorldGen {
         self.stages.mark_changed_tiles(stage.id(), tiles.into_iter().filter(|&t| t < n), reason);
         let p = self.recompute_params();
         let Some(WorldSource::Generated(ws)) = self.source.as_mut() else {
-            return (PackedStringArray::new(), PackedStringArray::new());
+            return (Vec::new(), Vec::new());
         };
         let r = recompute_stale(&mut self.stages, &p, ws);
-        let names = |v: Vec<&'static str>| -> PackedStringArray { v.into_iter().map(GString::from).collect() };
-        (names(r.ran), names(r.still_stale))
+        (r.ran, r.still_stale)
     }
 
     /// `GUI_GAP_REGISTER.md` **SG-03**: records that a parameter moved, over
@@ -8886,41 +8974,12 @@ impl WorldGen {
     /// fail recoverably — a file that will not read or decode — and both
     /// already promise to leave the previous world untouched when they do.
     ///
-    /// # Four of these lines destroy user work, and nothing asks first
+    /// # It drops the user's work, and that is only right for another world
     ///
-    /// `source`, `civ`, `sculpt` and `civ_tools` are derived from, or drafts
-    /// over, the outgoing terrain: dropping them is correct and costs
-    /// nothing a regenerate does not already replace. **`icons`, `labels`,
-    /// `infra` and `paint` are not.** They hold hand-placed marks,
-    /// hand-typed label text, hand-drawn ways and routes, and accumulated
-    /// paint layers — authored by the user, held nowhere else in the process,
-    /// and gone the instant this runs.
-    ///
-    /// That would be a defensible cost for an explicit *Generate world*
-    /// press. It is not one for how the shell actually reaches here:
-    /// `world_workspace.gd::_on_float_row_released` calls
-    /// `_regenerate_live()` on **every generation slider's `drag_ended`**, so
-    /// nudging one dial one notch runs a full generate and takes the lot,
-    /// with no prompt and no way back -- `undo`/`redo` are cleared in this
-    /// same function, and none of the four was ever snapshotted into either
-    /// stack to begin with (both hold height fields, nothing else).
-    ///
-    /// Not changed here, because neither of the two honest repairs is this
-    /// function's alone:
-    ///
-    /// * **Ask.** A confirmation on `_regenerate_live()` when any of the four
-    ///   is non-empty. Shell-side, and the cheaper of the two. This paragraph
-    ///   is the enumeration such a prompt needs.
-    /// * **Keep.** Carry the four across when `p.gw`/`p.gh` are unchanged,
-    ///   clearing them only on a resolution or region-mode change. Every
-    ///   coordinate stays in bounds, but `PaintEditor`'s `water_mask` gate is
-    ///   captured per world and would have to be re-seeded from the new
-    ///   `civ.water_bodies` (`PaintEditor::new`'s own doc), and holding the
-    ///   layers through the generate gives back part of what
-    ///   `MEMORY_OPTIMIZATION_SCOPE.md` R1 bought by introducing this
-    ///   function. Neither is a blocker; both are decisions.
-    ///
-    /// Whichever is chosen, the four names above are the list.
+    /// Everything the user placed, drew, typed or filed goes here with the terrain. A regenerate of the **same** world
+    /// must not lose it (Ruling LC items 3 and 10), so `regenerate_sized` takes it out first (`regen_bridge.rs`,
+    /// `regen_take`) and puts it into the new world afterwards; this function and [`absorb`] are the same for both. A
+    /// new member that holds user work therefore belongs in `KeptUser` as well as here.
     fn release_world(&mut self) {
         // SP-2: the one thing here that is carried rather than dropped --
         // saved journeys are re-snapped onto the next world (Ruling AO).
@@ -8944,6 +9003,8 @@ impl WorldGen {
         self.paint = None;
         self.labels = None;
         self.infra = None;
+        self.height_log = Default::default();
+        self.regen_report = Default::default();
         // Snapshots of the previous world's height field, which `absorb`
         // clears anyway and which are meaningless over the next world.
         self.undo.clear();
@@ -9095,6 +9156,20 @@ impl WorldGen {
         seed: i32,
         origin: &'static str,
     ) {
+        self.absorb_with_cultures(ws, p, seed, origin, None);
+    }
+
+    /// [`Self::absorb`], naming the settlements in `kept_cultures` (a kept roster's culture column, by faction id)
+    /// instead of the seeded ones, as Auto-populate names from the edited roster. The caller puts that roster in place
+    /// afterwards (`regen_restore`); here it only decides the names. `None` is `absorb` exactly.
+    fn absorb_with_cultures(
+        &mut self,
+        ws: cartalith_engine::WorldState,
+        p: &WorldParams,
+        seed: i32,
+        origin: &'static str,
+        kept_cultures: Option<&[String]>,
+    ) {
         // TOOLING_PLAN.md M1: the post-generation work (ocean/wind fields, civilisation) is where the
         // bridge call spends the time `gen::run` does not cover.
         let _span = tracing::info_span!("bridge::absorb", gw = p.gw as u64, gh = p.gh as u64).entered();
@@ -9117,9 +9192,10 @@ impl WorldGen {
         // so every faction is at its default culture -- unless the world has a default name style (Ruling FZ),
         // which every faction then speaks (the roster's culture column is set to it just below).
         let default_key = self.name_styles.world_default.clone();
-        let default_cultures: Vec<&str> = match default_key.as_deref() {
-            Some(k) => vec![k; p.civ.factions.max(0) as usize + 1],
-            None => Vec::new(),
+        let default_cultures: Vec<&str> = match (kept_cultures, default_key.as_deref()) {
+            (Some(kept), _) => kept.iter().map(String::as_str).collect(),
+            (None, Some(k)) => vec![k; p.civ.factions.max(0) as usize + 1],
+            (None, None) => Vec::new(),
         };
         gen_watch::mark("absorb: compute_civilisation");
         let civ_span = tracing::info_span!("bridge::compute_civilisation").entered();
@@ -9135,6 +9211,8 @@ impl WorldGen {
             for e in civ.faction_roster.0.iter_mut().skip(1) {
                 e.culture = k.to_string();
             }
+            // The default is what these factions were seeded with, so it is what an edit is measured against.
+            civ.places.note_factions(&civ.faction_roster);
         }
         if let (Some(st), Some(civ)) = (self.name_styles.resolved_default.as_ref(), self.civ.as_mut()) {
             name_style_bridge::name_unowned_continents(civ, st);
@@ -9260,8 +9338,12 @@ impl WorldGen {
         self.landmark_store.invalidate();
         // SP-4: a new world reissues `tid`s from 1 and has a new grid, so a
         // conflict kept across it would re-bind or float. See
-        // `conflict_bridge.rs`'s module doc.
+        // `conflict_bridge.rs`'s module doc. (A same-seed regenerate puts the
+        // store back once the ids agree again: `regen_restore`.)
         self.conflicts = cartalith_civ::conflict::ConflictStore::new();
+        // Here as well as in `release_world`: an import reaches only this function.
+        self.height_log = Default::default();
+        self.regen_report = Default::default();
         // The project-scoped half of the Markdown Vault, for exactly the reason
         // `undo`/`redo`/`landmark_store` are cleared above: a knowledge link
         // and a map snapshot are both filed against an `entity_id` in the
@@ -10588,13 +10670,7 @@ impl WorldGen {
         self.params.peak_m = p.peak_m;
         // The finalize refusal above is this function's only exit that is
         // not `absorb`, and it has already returned. See [`release_world`].
-        self.release_world();
-        // 004 hang report: every step below is named in logcat (`adb logcat -v time | grep cartalith_godot`; the device tags lines with the module path, MISTAKES.md 2026-12-01) and a watchdog speaks
-        // every few seconds while one holds on; see `gen_watch`.
-        let _run = gen_watch::begin("generate");
-        gen_watch::mark("terrain (generate_terrain, engine stages 1-10)");
-        let ws = generate_terrain(&p);
-        self.absorb(ws, &p, seed, bake_bridge::ORIGIN_GENERATED);
+        self.run_generation(&p, seed, false);
         true
     }
 
@@ -10653,6 +10729,7 @@ impl WorldGen {
                 // parameter tuple in the atlas key does not determine it and
                 // must not name the namespace a generated world at the same
                 // tuple owns.
+                self.regen_held = None;
                 self.absorb(out.state, &out.params, seed, bake_bridge::ORIGIN_IMPORTED);
                 true
             }
@@ -10745,6 +10822,8 @@ impl WorldGen {
             self.landmark_store.invalidate();
             // SP-4: conflicts are grid coordinates too, and `civ` is gone.
             self.conflicts = cartalith_civ::conflict::ConflictStore::new();
+            // FX-08a: a regenerate rebuilds the un-rotated world, so it must say the turn is gone.
+            self.height_log.commit(regen_keep::HeightOp::Other("Center landmasses".to_string()));
             // ED-02: this rewrites the height field (and ~20 sibling grids)
             // with no undo step, so the history window is the only place it
             // can be seen at all. Inside the `offset != 0` branch for the
@@ -10857,6 +10936,7 @@ impl WorldGen {
         // handler's `pushUndo()`). No step is spent on a call that changed
         // nothing.
         self.undo.push("Carve fjords", &ws.field);
+        self.height_log.commit(regen_keep::HeightOp::Other("Carve fjords".to_string()));
         // A new operation truncates the redo tail: what was undone is not
         // reachable from here any more, and holding its snapshots would both
         // lie in the menu and cost a whole field of memory. `RedoTail` would
@@ -11409,31 +11489,38 @@ impl WorldGen {
     /// second one — how much of the fresh result is actually taken.
     fn civ_rebuild(&mut self, mode: CivRebuild) -> VarDictionary {
         let t0 = std::time::Instant::now();
-        let refuse = |reason: &str| -> VarDictionary {
-            dict! {
-                "ok" => false, "ms" => 0.0, "settlements" => 0i64, "ways" => 0i64,
-                "provinces" => 0i64, "recomputed" => &PackedStringArray::new(),
-                "still_stale" => &PackedStringArray::new(), "reason" => reason,
-            }
-        };
+        civ_rebuild_dict(self.civ_rebuild_core(mode, &Default::default()), t0)
+    }
+
+    /// [`Self::civ_rebuild`]'s work, free of any Godot value so that a regenerate can run it on the shell's worker
+    /// thread. `Err` is the refusal, in words; nothing has changed then except that stale hydrology and climate were
+    /// settled.
+    ///
+    /// `held_ways`: route ids to hand back besides the live network's own (`timeline::civ_inherit_way_tids`), the
+    /// live ones winning. A regenerate passes the old world's; every button passes none.
+    fn civ_rebuild_core(
+        &mut self,
+        mode: CivRebuild,
+        held_ways: &std::collections::HashMap<cartalith_civ::timeline::WayIdentity, u64>,
+    ) -> Result<CivRebuilt, String> {
         // Civ sits downstream of both, so settle them before deriving over
         // them. Marks nothing itself (the empty tile list) — it only asks the
         // graph what is already stale, exactly as `recompute_stale_stages`
         // does.
-        let (mut recomputed, _) = self.mark_and_recompute(PipelineStage::Height, [], "recompute_civ");
+        let (mut recomputed, _) = self.mark_and_recompute_names(PipelineStage::Height, [], "recompute_civ");
         let p = self.recompute_params();
         let n = p.gw * p.gh;
         let (Some(civ), Some(WorldSource::Generated(ws))) = (self.civ.as_ref(), self.source.as_ref()) else {
-            return refuse(&format!("Recompute civilisation needs the full world: {}.", self.full_world_refusal()));
+            return Err(format!("Recompute civilisation needs the full world: {}.", self.full_world_refusal()));
         };
         if n == 0 || ws.field.len() != n {
-            return refuse("No world.");
+            return Err("No world.".to_string());
         }
         // The reference's own guard on Generate Roads, verbatim: "Auto-populate
         // the world first." A network over an empty place list is not an empty
         // network, it is a question with no answer.
         if mode == CivRebuild::Routes && civ.settlements.is_empty() {
-            return refuse("Generate roads needs settlements to connect. Auto-populate the world first.");
+            return Err("Generate roads needs settlements to connect. Auto-populate the world first.".to_string());
         }
         let keep = match mode {
             // Placement is an input on both of these: the settlement list is
@@ -11443,7 +11530,13 @@ impl WorldGen {
                 settlements: civ.settlements.clone(),
                 next_tid: civ.next_tid,
                 village_tids: civ.village_tids.clone(),
-                way_tids: cartalith_civ::timeline::civ_way_tid_index(&civ.ways, &civ.settlements),
+                way_tids: {
+                    let mut t = cartalith_civ::timeline::civ_way_tid_index(&civ.ways, &civ.settlements);
+                    for (k, &v) in held_ways {
+                        t.entry(*k).or_insert(v);
+                    }
+                    t
+                },
             }),
             // `None` is the auto-populate path: seeds are found, places
             // dropped, named, populated, villages seeded and the recovery
@@ -11511,23 +11604,10 @@ impl WorldGen {
         // and reports no `civ` in `recomputed` for the same reason.
         civ_settle_staleness(&mut self.stages, &mut self.civ_dirty, rederived);
         if rederived {
-            recomputed.push(&GString::from(PipelineStage::Civ.name()));
+            recomputed.push(PipelineStage::Civ.name());
         }
-        let still_stale: PackedStringArray = PipelineStage::ALL
-            .iter()
-            .filter(|s| self.stages.any_stale(s.id()))
-            .map(|s| GString::from(s.name()))
-            .collect();
-        dict! {
-            "ok" => true,
-            "ms" => t0.elapsed().as_secs_f64() * 1000.0,
-            "settlements" => n_places as i64,
-            "ways" => n_ways as i64,
-            "provinces" => n_prov as i64,
-            "recomputed" => &recomputed,
-            "still_stale" => &still_stale,
-            "reason" => "",
-        }
+        let still_stale = PipelineStage::ALL.iter().filter(|s| self.stages.any_stale(s.id())).map(|s| s.name()).collect();
+        Ok(CivRebuilt { settlements: n_places, ways: n_ways, provinces: n_prov, recomputed, still_stale })
     }
 
     /// What [`Self::import_heightmap`] would resample a given image onto,
@@ -11597,15 +11677,11 @@ impl WorldGen {
         // Both of this function's refusals -- the finalize lock and an
         // unknown archetype name -- have already returned above, so from
         // here the only exit is `absorb`. See [`release_world`].
-        self.release_world();
-        let _run = gen_watch::begin("generate");
-        gen_watch::mark("terrain (generate_terrain, engine stages 1-10)");
-        let ws = generate_terrain(&p);
         // An archetype is a parameter preset, not a different kind of world:
         // `generate_terrain` still produced this field from the tuple the key
         // hashes, so it shares `generate_sized`'s origin rather than getting a
         // fourth one.
-        self.absorb(ws, &p, seed, bake_bridge::ORIGIN_GENERATED);
+        self.run_generation(&p, seed, false);
         true
     }
 
@@ -12022,6 +12098,10 @@ impl WorldGen {
         // fresh world. A save written before `world.name` existed leaves
         // this `None`, exactly as `world_origin` above does for `origin`.
         self.world_name = save.params.name.clone();
+        // FX-08a: the opened world's own log comes with its sculpt document (`project_open`).
+        self.height_log = Default::default();
+        self.regen_held = None;
+        self.regen_report = Default::default();
         // Owner Ruling AU: a legacy flat archive's settlements, faction
         // roster, territory, labels and icons, over this `Loaded` world. After
         // `self.seed` above, which the Territory tool's name stream folds.
@@ -17057,7 +17137,10 @@ impl WorldGen {
         // nothing still costs a snapshot exactly as it does in the reference
         // — matching its step accounting is worth more than saving 16 MB on
         // an empty commit the UI already disables.
-        self.undo.push("Sculpt commit", &ws.field);
+        self.undo.push(regen_keep::SCULPT_LABEL, &ws.field);
+        // FX-08a: the commit below empties the draft, so the strokes are written down first. The visible ones only: a
+        // hidden stamp is not baked.
+        self.height_log.commit(regen_keep::HeightOp::Sculpt(sculpt.draft.entries().iter().filter(|e| !e.hidden).map(|e| e.stamp.clone()).collect()));
         // A new operation truncates the redo tail -- see `carve_fjords`.
         self.redo.clear();
         self.ledger.record(
@@ -17089,13 +17172,7 @@ impl WorldGen {
         // never the channel the user sculpted (`OUTSTANDING_WORK.md` row
         // "RV-3 follow-ups", item 1). Every lock reader tests `!= 0`, so what
         // is locked is exactly what the Sculpt layer locked.
-        ws.river_mask = Some(valley_shade::mark_sculpt_locks(
-            ws.river_mask.as_deref(),
-            ws.river_floor.as_deref(),
-            &sculpt.water.river_mask,
-            &sculpt.water.river_floor,
-        ));
-        ws.river_floor = Some(sculpt.water.river_floor.clone());
+        store_sculpt_locks(ws, &sculpt.water);
 
         let tiles_marked: PackedInt32Array = summary.pass.tiles_marked.iter().map(|&t| t as i32).collect();
         let tiles = summary.pass.tiles_marked.clone();
@@ -18840,6 +18917,7 @@ impl WorldGen {
         };
         // A new operation truncates the redo tail -- see `carve_fjords`.
         self.redo.clear();
+        self.height_log.commit(regen_keep::HeightOp::Other("Rock paint commit".to_string()));
         let stamps: usize = rc.summaries.iter().map(|s| s.stamps_applied).sum();
         self.ledger.record(
             "geology",
@@ -18898,6 +18976,14 @@ impl WorldGen {
             "saved" => true,
         })
     }
+}
+
+/// Writes the Sculpt layer's channel locks (`water`) back into the world, marked as the user's own
+/// (`valley_shade::LOCK_SCULPT`). The tail of a sculpt commit and of a regenerate that applies the commits again; the
+/// call in `sculpt_commit` says why the mask is relabelled.
+fn store_sculpt_locks(ws: &mut cartalith_engine::WorldState, water: &cartalith_engine::sculpt_commit::WaterState) {
+    ws.river_mask = Some(valley_shade::mark_sculpt_locks(ws.river_mask.as_deref(), ws.river_floor.as_deref(), &water.river_mask, &water.river_floor));
+    ws.river_floor = Some(water.river_floor.clone());
 }
 
 /// GF-8: the sentence every Rock-paint surface carries about saving, since
@@ -28907,6 +28993,7 @@ impl WorldGen {
         let Some(label) = undo_one_with(&mut self.undo, &mut self.redo, std::sync::Arc::make_mut(&mut ws.field).as_mut_slice(), ws.geology.column_mut()) else {
             return GString::new();
         };
+        self.height_log.undo(&label);
         // ED-02: the ledger's row for that operation goes with it.
         self.ledger.pop_newest_height();
         // The height field just changed under every stage derived from it.
@@ -29068,6 +29155,7 @@ impl WorldGen {
         let Some(label) = redo_one_with(&mut self.undo, &mut self.redo, std::sync::Arc::make_mut(&mut ws.field).as_mut_slice(), ws.geology.column_mut()) else {
             return false;
         };
+        self.height_log.redo(&label);
         let seq_before = self.ledger.last_seq();
         self.ledger.record(
             "height",
@@ -29213,9 +29301,10 @@ impl WorldGen {
             let Some(WorldSource::Generated(ws)) = self.source.as_mut() else { break };
             // Through the cursor, so a multi-step rollback is as redoable as
             // a single `undo_last()` is -- one `redo_last()` per step.
-            if undo_one_with(&mut self.undo, &mut self.redo, std::sync::Arc::make_mut(&mut ws.field).as_mut_slice(), ws.geology.column_mut()).is_none() {
+            let Some(label) = undo_one_with(&mut self.undo, &mut self.redo, std::sync::Arc::make_mut(&mut ws.field).as_mut_slice(), ws.geology.column_mut()) else {
                 break;
-            }
+            };
+            self.height_log.undo(&label);
             // The row goes with the snapshot, as in `undo_last()`, so the next
             // `next_undo_step()` compares against the row below it.
             self.ledger.pop_newest_height();

@@ -585,8 +585,9 @@ pub struct SculptEditor {
     ///
     /// Set by `WorldGen::sculpt_commit` when a stamp applied; saved as
     /// `drafts/sculpt.json`'s `committed` member (written only when `true`) and
-    /// restored by `project_open`. A fresh editor (every generate) starts `false`,
-    /// which is the "a regenerate discards the sculpting" half of the ruling.
+    /// restored by `project_open`. A fresh editor (every generate) starts `false`;
+    /// a regenerate that keeps the user's data sets it again when it has baked the
+    /// recorded commits (`regen_keep::replay_sculpt`, Ruling LC item 12).
     /// MUST NEVER be set by an import of another file's draft
     /// (`sculpt_restore_document`): that draft's commits are another world's.
     pub committed: bool,
