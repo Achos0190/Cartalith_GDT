@@ -4315,8 +4315,9 @@ impl WorldGen {
             insert_doc(&mut documents, SLOT_COLOUR_PAINT, &doc);
         }
         // Ruling FZ: the name styles, only when there is something to say (a generated world always says
-        // `names_tracked`; an old save with no style and no default writes nothing, so it re-saves its bytes).
-        if let Some(civ) = self.civ.as_ref() {
+        // `names_tracked`; an old save with no style and no default writes nothing, so it re-saves its bytes). Also for a
+        // settlement layer that "Center landmasses" holds off the map: this is the only place its styles are written.
+        if let Some(civ) = self.held_civ() {
             // A faction given a library style through the roster (`set_field`) holds no copy yet: take one now, so
             // the world carries every style it uses (Ruling FZ item 5, "each world saves a copy").
             let used = self.name_style_used_keys();
@@ -5615,9 +5616,12 @@ fn held_layer_dto(civ: &CivData, tools: Option<&crate::civ_tools_bridge::CivTool
 /// rasters step aside for the held ones meanwhile. `n` is the world's cell count.
 fn held_layer_from_dto(dto: &HeldLayerDto, data: &mut cartalith_io::ProjectData, (gw, gh): (usize, usize), seed: u32, warnings: &mut Vec<String>) -> Option<(CivData, crate::civ_tools_bridge::CivTools)> {
     let n = gw * gh;
+    let mut documents = dto.documents.clone();
+    // Whether the layer's names are recorded is written beside the styles, which are the world's, not the layer's.
+    documents.extend(data.documents.get(SLOT_NAME_STYLES).map(|d| (SLOT_NAME_STYLES.to_string(), d.clone())));
     let years = dto.claims.iter().map(|(&y, runs)| (y, grid_from_runs(runs, n).into_iter().map(|v| v as i32).collect())).collect();
     let aside = (
-        std::mem::replace(&mut data.documents, dto.documents.clone()),
+        std::mem::replace(&mut data.documents, documents),
         std::mem::take(&mut data.rasters),
         std::mem::replace(&mut data.history_territory, years),
     );

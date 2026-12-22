@@ -212,7 +212,7 @@ impl WorldGen {
     }
 
     /// The settlement layer: the one on the map, or the one a turn took off it.
-    fn held_civ(&self) -> Option<&crate::CivData> {
+    pub(crate) fn held_civ(&self) -> Option<&crate::CivData> {
         self.civ.as_ref().or(self.turned_civ.as_ref())
     }
 

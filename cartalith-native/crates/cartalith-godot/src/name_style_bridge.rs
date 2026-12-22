@@ -683,9 +683,10 @@ impl WorldGen {
         out
     }
 
-    /// The culture keys the roster uses that name a library style (for the save's `styles`).
+    /// The culture keys the roster uses that name a library style (for the save's `styles`); the roster of a settlement
+    /// layer held off the map ([`WorldGen::held_civ`]) counts too.
     pub(crate) fn name_style_used_keys(&self) -> BTreeSet<String> {
-        self.civ.as_ref().map(|c| c.faction_roster.0.iter().map(|e| e.culture.clone()).filter(|k| k.starts_with(name_style::STYLE_KEY_PREFIX)).collect()).unwrap_or_default()
+        self.held_civ().map(|c| c.faction_roster.0.iter().map(|e| e.culture.clone()).filter(|k| k.starts_with(name_style::STYLE_KEY_PREFIX)).collect()).unwrap_or_default()
     }
 }
 
