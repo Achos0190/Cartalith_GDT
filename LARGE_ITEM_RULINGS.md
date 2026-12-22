@@ -3384,6 +3384,10 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
 27. **"Center landmasses" moves the user's marks at the moment it is pressed** (owner, 2026-12-22): everything placed by
     hand turns with the land at once, not at the next regenerate.
 
+28. **Two older shell bugs are fixed now** (owner, 2026-12-22): Timeline "Exist only" opens the wrong place, and pin
+    colours go stale after a colour change or a move into a new faction. **The crash at exit** (0xC0000005 after
+    `fgui2_walk`, 2 of 10 on the base) is investigated now.
+
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
 The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
