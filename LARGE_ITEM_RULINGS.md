@@ -3407,6 +3407,39 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     - **The river carve's depth on flat ground is its own step after it:** today a river lowers 6 to 17 m per cell even on
       level land, which leaves deep slots. With its own pictures.
 
+32. **The seam fixes RX-07, RX-08 and FU-01 are approved on their pictures** (owner, 2026-12-22, OG-10) and merge once
+    checked, with the mudflats' `wrap` line. **The land itself is made to fit at the seam in this phase too,** as its own
+    step with pictures: land stops against sea there in 12 and 5 rows on two worlds (0 to 4 is normal); the likely cause
+    is `build_age_field`, which does not wrap.
+
+33. **LC-25's second version is approved on its pictures** (owner, 2026-12-22): a town zooms out for the drawn river only
+    when water covers less than 10 % of either of its two pictures. `r1.5-drawn-river` merges once checked.
+
+34. **Craters: variant A is chosen** (owner, 2026-12-22, on `refactor-r1.5-c6b-2026-12-22/sheets/variants/`; it replaces
+    item 20's constants): share after settling 0.59, quiet ground 1 m/Myr, mountain belts 180 m/Myr with the belt weight
+    squared, rims fading 0.13 per Myr, the depth blended from 2 to 4 km. **No extra depth for the eye:** realistic depth.
+    C-6b is approved on its pictures (OG-10) and is switched on after its check. Bar 2 is set again for these constants.
+
+35. **C-5 with NQ-6 is approved on its pictures** (owner, 2026-12-22, OG-2 and OG-10, on
+    `refactor-r1.5-c5-2026-12-22/sheets/`): volcanoes wear by their own recorded age, by kind. It is switched on after its
+    check, and only once the cause of the moved settlements is traced (item 30). C-7 may then start.
+    - **A very old supervolcano may lose its lake.** Exception to Ruling DJ item 3: a caldera that has filled in with age
+      may drain. Younger ones keep theirs.
+    - **Lava domes are capped at 300 m** on every world, whole planets included, as a fix without a switch: planets drew
+      them 9 to 11 km high. Planets that have domes change.
+36. **Rivers are always drawn, with no switch** (owner, 2026-12-22, repeating 2026-12-15): in the app, in exports, and in
+    every picture made for the owner, "terrain only" ones included.
+
+37. **FX-10b/c, first half, is approved on its pictures** (owner, 2026-12-22, OG-10): one sea lane and one hamlet move.
+    `r1.5-fx10bc` merges once checked, together with the seam fixes. Coordinator's reading of Ruling LE, not asked of the
+    owner: `js_pow` follows V8's built-in version, because Node's default `pow` differs per platform.
+
+38. **C-2 is switched on although close maps get more deep cuts, and the fix is the very next step** (owner, 2026-12-22, on
+    pictures of three maps). Item 31 was approved on "2 % more deep cuts", which is the sum over maps of 800 km and wider;
+    cells cut over 500 m are 1.7 times as many at 400 km and 2.7 times at 150 km. LC-31 therefore also covers the belt
+    breach (S22), which fills hollows the rivers then cut through, and a river's last diagonal step into the sea.
+    **`main` and the app builds wait until LC-31 is in.** The timing condition of item 31 stands.
+
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
 The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
