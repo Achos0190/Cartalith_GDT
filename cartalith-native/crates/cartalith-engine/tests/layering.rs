@@ -1012,9 +1012,10 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("export_raster.rs", 2571),
     ("export_session.rs", 2112),
     ("export_stream.rs", 931),
-    // +4 and +6: the re-record notes of the dome cap (Ruling LC item 35), comments only.
-    ("fh_r2_baseline.rs", 1384),
-    ("g1_baseline.rs", 1294),
+    // +4 and +6: the re-record notes of the dome cap (Ruling LC item 35), comments only. +4 and +6 again: those of the seam
+    // fixes and the maths calls (RX-07, RX-08, FX-10b/c; Ruling LC items 32 and 37).
+    ("fh_r2_baseline.rs", 1388),
+    ("g1_baseline.rs", 1300),
     ("gate_world.rs", 73),
     ("gen_watch.rs", 216),
     ("geojson_apply.rs", 893),
