@@ -1,0 +1,14 @@
+control unsaid green
+control movednote green
+control turndrawn green
+control turnstyles green
+map_pictures_not_refiled KILLED | what_is_filed_under | test links::tests::what_is_filed_under_a_mark_follows_it ... FAILED
+live_tiles_stay KILLED | turndrawn | FAIL: no tile of the map as it lay is handed out
+style_of_a_held_faction_not_copied KILLED | turnstyles | FAIL: saved between: copies is kept ([["style:1d559d14c943dcb5"], ["style:1d559d14c943dcb5", "style:f1a6c06f565ab1e0"]])
+f3_paint_draft_uncounted KILLED | unsaid | FLOW FAIL 1 painted stroke not committed yet: asked first, and nothing else named  --
+f3_border_draft_uncounted KILLED | unsaid | FLOW FAIL 1 border stroke not committed yet: asked first, and nothing else named  --
+f3_begun_lines_uncounted KILLED | unsaid | FLOW FAIL 1 road or path you began: asked first, and nothing else named  --
+f3_label_locks_uncounted KILLED | unsaid | FLOW FAIL label places you locked: asked first, and nothing else named  --
+colour_marks_named KILLED | unsaid | FLOW FAIL a colour mark raises no question  --
+f5_no_such_landmass KILLED | movednote | FAIL: a landmass changed, and its note is listed ([{ "kind": "link", "reason": "the note is kept, but this world has no such continent; attach it again", "stored": true, 
+f5_no_such_province KILLED | movednote | FAIL: a province changed, and its note is listed ([{ "kind": "link", "reason": "the note is kept, but this world has no such province; attach it again", "stored": true, "
