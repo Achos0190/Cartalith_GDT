@@ -1,0 +1,51 @@
+//! FX-09 verifier: the product's own save readers over any archive, one line per archive, built once against 926d06b9 (zip 8.6.0)
+//! and once against the merged tree (zip 9.9.0) and diffed. Modes: `list` (paths on stdin; writes each re-save to argv[2]) and
+//! `fuzz FILE` (every byte of FILE set to 10 other values, one at a time). Never writes to an input.
+use cartalith_io::project::{read_document, read_height_samples, read_project, write_project, ProjectData, ProjectWrite};
+use std::io::Cursor;
+fn fnv(b: &[u8]) -> u64 { b.iter().fold(0xcbf29ce484222325, |h, &x| (h ^ x as u64).wrapping_mul(0x100000001b3)) }
+fn cls(e: &dyn std::fmt::Debug) -> String { format!("{e:?}").chars().take_while(|c| c.is_alphanumeric()).collect() }
+/// Digest of everything read except the warnings' wording, which quotes zip's own error text.
+fn dig(d: &ProjectData) -> String {
+    let mut c = d.clone(); let w = std::mem::take(&mut c.warnings); let mut k = c.clone(); k.foreign.clear(); let core = fnv(format!("{k:?}").as_bytes());
+    let f: Vec<String> = d.foreign.iter().map(|(k, v)| format!("{k:?}:{}:{:016x}", v.len(), fnv(v))).collect();
+    format!("core={core:016x} data={:016x} lay={:?} ras={} doc={} hist={} lod={} foreign={:?} warn={}", fnv(format!("{c:?}").as_bytes()), d.layout, d.rasters.len(), d.documents.len(),
+        d.history_territory.len(), d.lod_tiles.as_ref().map_or(0, |l| l.tiles.len()), if f.len() > 8 { vec![format!("{} entries {:016x}", f.len(), fnv(f.join("|").as_bytes()))] } else { f }, w.len())
+}
+fn resave(d: &ProjectData) -> Result<Vec<u8>, String> {
+    let mut w = ProjectWrite::new(&d.save.params, &d.save.fields);
+    w.rasters = d.rasters.clone(); w.documents = d.document_text.clone(); w.history_territory = d.history_territory.clone();
+    w.lod_tiles = d.lod_tiles.clone(); w.preview_png = d.preview_png.clone(); w.foreign = d.foreign.clone();
+    w.substrate = d.substrate.clone(); w.geology = d.geology.clone();
+    if let Some(c) = d.save.state.get("cartalith") { w.cartalith_params = c.clone(); }
+    let mut o = Vec::new(); write_project(Cursor::new(&mut o), &w).map_err(|e| format!("{e:?}"))?; Ok(o)
+}
+fn one(b: &[u8]) -> (String, Option<ProjectData>, String) {
+    let r = std::panic::catch_unwind(|| read_project(Cursor::new(b)));
+    let (s, d, why) = match r { Err(_) => ("PANIC".into(), None, String::new()), Ok(Err(e)) => (format!("ERR {}", cls(&e)), None, format!("{e:?}")), Ok(Ok(d)) => (dig(&d), Some(d.clone()), d.warnings.join(" ; ")) };
+    let h = match std::panic::catch_unwind(|| read_height_samples(Cursor::new(b), 4, 3)) { Err(_) => "PANIC".into(), Ok(Err(e)) => cls(&e), Ok(Ok(h)) => format!("{:016x}", fnv(format!("{h:?}").as_bytes())) };
+    let t = match std::panic::catch_unwind(|| read_document(Cursor::new(b), "entities/settlements.json")) { Err(_) => "PANIC".into(), Ok(Err(e)) => cls(&e), Ok(Ok(h)) => format!("{:08x}", fnv(format!("{h:?}").as_bytes()) as u32) };
+    (format!("{s} thumb={h} settl={t}"), d, why)
+}
+fn main() {
+    std::panic::set_hook(Box::new(|_| {}));
+    let a: Vec<String> = std::env::args().collect();
+    if a[1] == "list" {
+        for p in std::io::stdin().lines() {
+            let p = p.unwrap(); let Ok(b) = std::fs::read(&p) else { println!("UNREADABLE {p}"); continue };
+            let name = p.rsplit(['/', '\\']).next().unwrap().to_string();
+            let (s, d, why) = one(&b); println!("{name}\t{s}"); eprintln!("{name}\t{why}");
+            if let Some(d) = d { match resave(&d) { Err(e) => println!("{name}\tRESAVE FAILED {}", e), Ok(o) => { std::fs::write(format!("{}/{name}", a[2]), &o).unwrap(); let r = read_project(Cursor::new(&o[..])).unwrap(); println!("{name}\tresave ok, reread {}", dig(&r)); } } }
+        }
+    } else if a[1] == "rfuzz" {
+        // xorshift64; 1 to 4 bytes changed or one 16/32-bit field set to an edge value, three quarters of them in the last 40 % (headers)
+        let b = std::fs::read(&a[2]).unwrap(); let mut x: u64 = 0x9E3779B97F4A7C15 ^ b.len() as u64; let mut r = move || { x ^= x << 13; x ^= x >> 7; x ^= x << 17; x };
+        for n in 0..a[3].parse::<u32>().unwrap() { let mut c = b.clone(); let lo = if r() % 4 == 0 { 0 } else { b.len() * 6 / 10 };
+            for _ in 0..1 + r() % 4 { let i = lo + (r() as usize) % (b.len() - lo); if r() % 3 == 0 { let v = [0u32, 1, 0xffff, 0xffffffff, 45, 8, 93, 0x800][(r() % 8) as usize].to_le_bytes(); let w = if r() % 2 == 0 { 2 } else { 4 }; for q in 0..w { if i + q < c.len() { c[i + q] = v[q] } } } else { c[i] = r() as u8 } }
+            let (s, _, w) = one(&c); let s = if std::env::var_os("V09WHY").is_some() { format!("{s} WHY {w}") } else { s }; println!("{n} r {s}"); }
+    } else {
+        let b = std::fs::read(&a[2]).unwrap(); let vals: [fn(u8) -> u8; 10] = [|x| x ^ 1, |x| x ^ 2, |x| x ^ 4, |x| x ^ 8, |x| x ^ 16, |x| x ^ 32, |x| x ^ 64, |x| x ^ 128, |_| 0, |_| 255];
+        for i in 0..b.len() { for (k, f) in vals.iter().enumerate() { let v = f(b[i]); if v == b[i] { continue } let mut c = b.clone(); c[i] = v; let (s, _, w) = one(&c); let s = if std::env::var_os("V09WHY").is_some() { format!("{s} WHY {w}") } else { s }; println!("{i} {k} {s}"); } }
+        for n in 0..b.len() { let (s, _, _) = one(&b[..n]); println!("trunc {n} {s}"); }
+    }
+}

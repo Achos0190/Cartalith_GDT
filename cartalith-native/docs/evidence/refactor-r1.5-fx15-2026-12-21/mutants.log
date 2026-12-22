@@ -1,0 +1,70 @@
+CONTROL A GREEN
+CONTROL B GREEN
+CONTROL D GREEN
+GD a_anchor KILLED
+     nearest rounding boundary: 3.054158554505193e-6 plates at 2172 km
+     assertion `left == right` failed: 3690 km
+       left: 22
+      right: 23
+GD b_levels KILLED
+     curves: Tally { inks: 66753, bits: 0, color: 0, pixels: 0, levels: 0, raw: 0.0 }
+     gradient_map: Tally { inks: 51919, bits: 0, color: 0, pixels: 0, levels: 0, raw: 0.0 }
+     hsl: Tally { inks: 126089, bits: 88919, color: 25765, pixels: 0, levels: 0, raw: 7.986847475649483e-5 }
+     levels: Tally { inks: 89004, bits: 50603, color: 50602, pixels: 4204, levels: 1, raw: 0.09376237782723251 }
+     p3: Tally { inks: 22251, bits: 14930, color: 8501, pixels: 977, levels: 1, raw: 0.09376237254510045 }
+     stack: Tally { inks: 22251, bits: 22176, color: 22170, pixels: 4235, levels: 35, raw: 44.65078344533921 }
+     levels: Tally { inks: 89004, bits: 50603, color: 50602, pixels: 4204, levels: 1, raw: 0.09376237782723251 }
+GD b_curves KILLED
+     curves: Tally { inks: 66753, bits: 21028, color: 20857, pixels: 90, levels: 1, raw: 0.022222205633028125 }
+     gradient_map: Tally { inks: 51919, bits: 0, color: 0, pixels: 0, levels: 0, raw: 0.0 }
+     hsl: Tally { inks: 126089, bits: 88919, color: 25765, pixels: 0, levels: 0, raw: 7.986847475649483e-5 }
+     levels: Tally { inks: 89004, bits: 5660, color: 0, pixels: 0, levels: 0, raw: 5.684341886080802e-14 }
+     p3: Tally { inks: 22251, bits: 9581, color: 1255, pixels: 0, levels: 0, raw: 1.6768233365382912e-5 }
+     stack: Tally { inks: 22251, bits: 19870, color: 9358, pixels: 0, levels: 0, raw: 3.993423916881511e-5 }
+     curves: Tally { inks: 66753, bits: 21028, color: 20857, pixels: 90, levels: 1, raw: 0.022222205633028125 }
+GD b_hsl KILLED
+     curves: Tally { inks: 66753, bits: 0, color: 0, pixels: 0, levels: 0, raw: 0.0 }
+     gradient_map: Tally { inks: 51919, bits: 0, color: 0, pixels: 0, levels: 0, raw: 0.0 }
+     hsl: Tally { inks: 126089, bits: 99395, color: 55592, pixels: 4075, levels: 2, raw: 1.5472086629179955 }
+     levels: Tally { inks: 89004, bits: 5660, color: 0, pixels: 0, levels: 0, raw: 5.684341886080802e-14 }
+     p3: Tally { inks: 22251, bits: 11222, color: 7269, pixels: 454, levels: 1, raw: 0.27101561627607396 }
+     stack: Tally { inks: 22251, bits: 22191, color: 21586, pixels: 5038, levels: 58, raw: 66.767449500251 }
+     hsl: Tally { inks: 126089, bits: 99395, color: 55592, pixels: 4075, levels: 2, raw: 1.5472086629179955 }
+GD b_gradient_map KILLED
+     curves: Tally { inks: 66753, bits: 0, color: 0, pixels: 0, levels: 0, raw: 0.0 }
+     gradient_map: Tally { inks: 51919, bits: 28497, color: 28497, pixels: 7094, levels: 255, raw: 255.0 }
+     hsl: Tally { inks: 126089, bits: 88919, color: 25765, pixels: 0, levels: 0, raw: 7.986847475649483e-5 }
+     levels: Tally { inks: 89004, bits: 5660, color: 0, pixels: 0, levels: 0, raw: 5.684341886080802e-14 }
+     p3: Tally { inks: 22251, bits: 9581, color: 1255, pixels: 0, levels: 0, raw: 1.6768233365382912e-5 }
+     stack: Tally { inks: 22251, bits: 21811, color: 15256, pixels: 820, levels: 1, raw: 0.14459555850319816 }
+     gradient_map: Tally { inks: 51919, bits: 28497, color: 28497, pixels: 7094, levels: 255, raw: 255.0 }
+GD d_tie KILLED
+     10 strokes differ, first [(4, "edge all equal"), (5, "edge duplicates"), (6, "edge collinear"), (7, "edge collinear, 32-bit noise"), (10, "edge there and back")]
+GD d_farthest KILLED
+     15 strokes differ, first [(5, "edge duplicates"), (6, "edge collinear"), (13, "edge duplicates"), (49, "edge long lattice walk"), (63, "captured straight")]
+RUST a anchor KILLED
+     nearest rounding boundary: 1.478844102820176e-5 plates at 88728 km
+     assertion `left == right` failed: 3690 km
+       left: 23
+      right: 22
+RUST d tie KILLED
+     10 strokes differ, first [(4, "edge all equal"), (5, "edge duplicates"), (6, "edge collinear"), (7, "edge collinear, 32-bit noise"), (10, "edge there and back")]
+RUST d farthest KILLED
+     15 strokes differ, first [(5, "edge duplicates"), (6, "edge collinear"), (13, "edge duplicates"), (49, "edge long lattice walk"), (63, "captured straight")]
+RUST d same-point bound KILLED
+     assertion `left == right` failed: of 2400 distances
+       left: 151
+      right: 0
+RUST d fused arithmetic, 20050 strokes KILLED
+     assertion `left == right` failed: of 200000 distances
+       left: 23568
+      right: 0
+     39 strokes differ, first [(319, "captured loop"), (327, "captured retrace"), (753, "captured loop"), (1069, "captured retrace"), (1273, "captured axis")]
+RUST b all four kinds KILLED
+     curves: Tally { inks: 66753, bits: 21028, color: 20857, pixels: 90, levels: 1, raw: 0.022222205633028125 }
+     gradient_map: Tally { inks: 51919, bits: 28497, color: 28497, pixels: 7094, levels: 255, raw: 255.0 }
+     hsl: Tally { inks: 126089, bits: 99395, color: 55591, pixels: 4075, levels: 2, raw: 1.5472086629179955 }
+     levels: Tally { inks: 89004, bits: 50603, color: 50602, pixels: 4204, levels: 1, raw: 0.09376237782726093 }
+     p3: Tally { inks: 22251, bits: 16571, color: 14515, pixels: 1431, levels: 1, raw: 0.27101561627607396 }
+     stack: Tally { inks: 22251, bits: 22217, color: 22215, pixels: 7415, levels: 60, raw: 75.14428562096771 }
+     levels: Tally { inks: 89004, bits: 50603, color: 50602, pixels: 4204, levels: 1, raw: 0.09376237782726093 }

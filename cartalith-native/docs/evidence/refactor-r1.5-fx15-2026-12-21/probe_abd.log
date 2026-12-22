@@ -1,0 +1,8 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+FX15 OK   A the dialog's width field is 1..100000 step 1
+FX15 OK   A the field holds only whole kilometres 1..100000, typed or restored
+FX15 A widths=100000 runs=37
+FX15 B cases=51 inks=7417 documents=35
+FX15 OK   D the simplifier leaves its input alone
+FX15 D strokes=290 points=20599 distances=2400
+FX15 RESULT legs=ABD mutant= fail=0

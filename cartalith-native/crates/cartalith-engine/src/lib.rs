@@ -200,6 +200,10 @@ pub mod rock_paint;
 /// Wired: `cartalith-godot`'s static `WorldGen::preview_land_mask` calls it.
 pub mod preview;
 
+/// The New World dialog's plate count from the map width: the Rust candidate for the shell's rule, measured equal by
+/// FX-15a (`REFACTOR_PLAN.md` §3.3). No production caller until T6.
+pub mod plates;
+
 /// Per-kernel GPU-versus-CPU hashes and timings, run on each device to find
 /// which GPU kernel makes a seed's world differ between devices
 /// (`PERFORMANCE_BENCHMARKS.md` §12.6). An `#[ignore]`d measurement.

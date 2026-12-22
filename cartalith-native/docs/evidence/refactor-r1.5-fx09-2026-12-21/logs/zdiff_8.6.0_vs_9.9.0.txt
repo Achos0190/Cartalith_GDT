@@ -1,0 +1,70 @@
+DIFF new C:/cw/fx09-src/corpus/bsdtar.zip
+   8.6  4 "./icons/é_x.png" Deflated c3005 size 3000 len 3000 81d6d12050179839 byname NOTFOUND
+   new  4 "./icons/é_x.png" Deflated c3005 size 3000 len 3000 81d6d12050179839 byname 81d6d12050179839
+DIFF new C:/cw/fx09-src/corpus/extra_ntfs_bad.zip
+   8.6  OPEN-ERR
+   new  0 "a.json" Deflated c41 size 4800 len 4800 a28777305ea27325 byname a28777305ea27325
+DIFF new C:/cw/fx09-src/corpus/extra_ntfs_tag2.zip
+   8.6  OPEN-ERR
+   new  0 "a.json" Deflated c41 size 4800 len 4800 a28777305ea27325 byname a28777305ea27325
+DIFF new C:/cw/fx09-src/corpus/extra_upath_badcrc.zip
+   8.6  OPEN-ERR
+   new  0 "a.json" Deflated c41 size 4800 len 4800 a28777305ea27325 byname a28777305ea27325
+DIFF new C:/cw/fx09-src/corpus/extra_ut_badlen.zip
+   8.6  OPEN-ERR
+   new  0 "a.json" Deflated c41 size 4800 len 4800 a28777305ea27325 byname a28777305ea27325
+DIFF new C:/cw/fx09-src/corpus/extra_ut_c13f1.zip
+   8.6  OPEN-ERR
+   new  0 "a.json" Deflated c41 size 4800 len 4800 a28777305ea27325 byname a28777305ea27325
+DIFF new C:/cw/fx09-src/corpus/extra_ut_c9f1.zip
+   8.6  OPEN-ERR
+   new  0 "a.json" Deflated c41 size 4800 len 4800 a28777305ea27325 byname a28777305ea27325
+DIFF new C:/cw/fx09-src/corpus/hdr_badutf8flag.zip
+   8.6  0 "�.json" Deflated c41 size 4800 len 4800 a28777305ea27325 byname NOTFOUND
+   new  0 "é.json" Deflated c41 size 4800 len 4800 a28777305ea27325 byname a28777305ea27325
+DIFF new C:/cw/fx09-src/corpus/hdr_cp437.zip
+   8.6  0 "é.json" Deflated c41 size 4800 len 4800 a28777305ea27325 byname NOTFOUND
+   new  0 "é.json" Deflated c41 size 4800 len 4800 a28777305ea27325 byname a28777305ea27325
+DIFF new C:/cw/fx09-src/corpus/hdr_utf8noflag.zip
+   8.6  0 "├⌐.json" Deflated c41 size 4800 len 4800 a28777305ea27325 byname NOTFOUND
+   new  0 "é.json" Deflated c41 size 4800 len 4800 a28777305ea27325 byname a28777305ea27325
+HOSTILE C:/cw/fx09-src/corpus/hostile_badcrc.zip
+   8.6 ["0 \"a.json\" Deflated c41 ERR byname ERR"]
+HOSTILE C:/cw/fx09-src/corpus/hostile_csize_over.zip
+   8.6 ["0 \"a.json\" Deflated c2147483647 size 4800 len 4800 a28777305ea27325 byname a28777305ea27325"]
+HOSTILE C:/cw/fx09-src/corpus/hostile_declared_large.zip
+   8.6 ["0 \"a.json\" Deflated c41 size 2147418112 len 4800 a28777305ea27325 byname a28777305ea27325"]
+HOSTILE C:/cw/fx09-src/corpus/hostile_declared_small.zip
+   8.6 ["0 \"a.json\" Deflated c41 size 10 len 4800 a28777305ea27325 byname a28777305ea27325"]
+DIFF new C:/cw/fx09-src/corpus/hostile_declared_small.zip
+   8.6  0 "a.json" Deflated c41 size 10 len 4800 a28777305ea27325 byname a28777305ea27325
+   new  0 "a.json" Deflated c41 ERR byname ERR
+HOSTILE C:/cw/fx09-src/corpus/hostile_duplicate.zip
+   8.6 ["0 \"dup\" Stored c6 size 6 len 6 a49985ef4cee20bd byname a49985ef4cee20bd"]
+HOSTILE C:/cw/fx09-src/corpus/hostile_empty.zip
+   8.6 ["OPEN-ERR"]
+HOSTILE C:/cw/fx09-src/corpus/hostile_encrypted.zip
+   8.6 ["0 \"a.json\" Deflated c41 ERR byname ERR"]
+HOSTILE C:/cw/fx09-src/corpus/hostile_flipped_byte.zip
+   8.6 ["0 \"a.json\" Stored c4800 ERR byname ERR"]
+HOSTILE C:/cw/fx09-src/corpus/hostile_localname.zip
+   8.6 ["0 \"a.json\" Deflated c41 size 4800 len 4800 a28777305ea27325 byname a28777305ea27325"]
+HOSTILE C:/cw/fx09-src/corpus/hostile_method97.zip
+   8.6 ["0 \"a.json\" Unsupported(97) c41 ERR byname ERR"]
+HOSTILE C:/cw/fx09-src/corpus/hostile_nocd.zip
+   8.6 ["OPEN-ERR"]
+HOSTILE C:/cw/fx09-src/corpus/hostile_prefix_junk.zip
+   8.6 ["0 \"a.json\" Deflated c41 size 4800 len 4800 a28777305ea27325 byname a28777305ea27325"]
+HOSTILE C:/cw/fx09-src/corpus/hostile_suffix_junk.zip
+   8.6 ["0 \"a.json\" Deflated c41 size 4800 len 4800 a28777305ea27325 byname a28777305ea27325"]
+HOSTILE C:/cw/fx09-src/corpus/hostile_text.zip
+   8.6 ["OPEN-ERR"]
+HOSTILE C:/cw/fx09-src/corpus/hostile_traversal.zip
+   8.6 ["0 \"../evil.png\" Stored c1 size 1 len 1 af63f54c86021707 byname af63f54c86021707", "1 \"/etc/passwd\" Stored c1 size 1 len 1 af63f54c86021707 byname af63f54c86021707", "2 \"C:/x.png\" Stored c1 size 1 len 1 af63f54c86021707 byname af63f54c86021707", "3 \"a/../b.png\" Deflated c3 size 1 len 1 af63f54c86021707 byname af63f54c86021707"]
+HOSTILE C:/cw/fx09-src/corpus/hostile_truncated.zip
+   8.6 ["OPEN-ERR"]
+archives 151 entries 1595 differing 11 {"Deflated": 1009, "OPEN-ERR": 12, "Stored": 204, "Zstd": 367, "entry ERR": 4}
+writer zstd level 1: 8.6 3266100 bytes, new equal true; first diff None
+writer zstd level 3: 8.6 3251090 bytes, new equal true; first diff None
+writer zstd level 9: 8.6 3246932 bytes, new equal true; first diff None
+writer zstd level 19: 8.6 3237196 bytes, new equal true; first diff None

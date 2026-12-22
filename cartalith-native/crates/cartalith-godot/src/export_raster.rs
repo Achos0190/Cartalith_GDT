@@ -1195,20 +1195,33 @@ impl WorldGen {
     /// (`sample_bridge::legend_with("bclass", ...)`, the user's biome colours)
     /// **filtered to the classes this world has**, so it names no colour the
     /// map cannot contain. Returns `{ok, path, bytes, page_mm, image_px,
-    /// map_mm, scale_denominator, bar_km, dpi}` or `{ok: false, error}`. Never
+    /// map_mm, scale_denominator, bar_km, dpi}` or `{ok: false, error}`, a
+    /// wrong-typed `page`, `landscape` or `date` included. Never
     /// deletes `jpeg_path`: the caller owns its temporary file.
     #[func]
     fn export_print_sheet(&self, jpeg_path: GString, pdf_path: GString, opts: VarDictionary) -> VarDictionary {
         let fail = |e: String| vdict! { "ok" => false, "error" => e };
-        let page = opts.get("page").map(|v| v.to::<GString>().to_string()).unwrap_or_default();
-        let landscape = opts.get("landscape").is_some_and(|v| v.to::<bool>());
+        // FX-06: `Variant::to` panicked here on a wrong-typed option. Refused by name and logged (the module's own `fail`,
+        // not the closure above); an absent option still reads as before.
+        let wrong = |e: String| self::fail(format!("export_print_sheet: {e}"));
+        let page = match opt_string(&opts, "page") {
+            Ok(p) => p.unwrap_or_default(),
+            Err(e) => return wrong(e),
+        };
+        let landscape = match opt_of::<bool>(&opts, "landscape", "a bool") {
+            Ok(l) => l.unwrap_or(false),
+            Err(e) => return wrong(e),
+        };
         let Some(page_mm) = crate::print_sheet::page_mm(&page, landscape) else {
             return fail(format!("unknown page size {page:?}"));
         };
         let Some(legend) = self.print_sheet_legend() else { return fail("no world yet".into()) };
         let name = self.world_name.clone().unwrap_or_default();
         let title = if name.is_empty() { format!("World {}", self.seed) } else { name };
-        let date = opts.get("date").map(|v| v.to::<GString>().to_string()).unwrap_or_default();
+        let date = match opt_string(&opts, "date") {
+            Ok(d) => d.unwrap_or_default(),
+            Err(e) => return wrong(e),
+        };
         let subtitle = if date.is_empty() { format!("seed {}", self.seed) } else { format!("{date} · seed {}", self.seed) };
         let jpeg = match std::fs::read(jpeg_path.to_string()) {
             Ok(b) => b,

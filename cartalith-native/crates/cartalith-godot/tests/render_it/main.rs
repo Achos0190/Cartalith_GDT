@@ -68,6 +68,7 @@ mod export_options_tests;
 #[path = "export_stream.rs"]
 mod export_stream_tests;
 mod feature_icon_overlay;
+mod fx15_overlay_adjust;
 mod geology_micro_and_sky_fields;
 mod gf6_rock_detail;
 mod gf6_rock_ladder;

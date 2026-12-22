@@ -1,0 +1,10 @@
+unique 991 -> 988
+NEW
+  (('clippy::type_complexity', 'crates/cartalith-engine/tests/layering.rs', 'very complex type used. Consider factoring parts into `type` definitions'), 1)
+  (('clippy::unnecessary_cast', 'crates/cartalith-godot/src/export_digest.rs', 'casting to the same type is unnecessary (`i32` -> `i32`)'), 2)
+  (('clippy::unnecessary_cast', 'crates/cartalith-godot/src/info_tile_digest.rs', 'casting to the same type is unnecessary (`i32` -> `i32`)'), 1)
+GONE
+  (('clippy::approx_constant', 'crates/cartalith-llm/src/edit_actions.rs', 'approximate value of `f{32, 64}::consts::FRAC_1_SQRT_2` found'), 4)
+  (('clippy::approx_constant', 'crates/cartalith-urban/src/fortify/tests.rs', 'approximate value of `f{32, 64}::consts::FRAC_PI_2` found'), 1)
+  (('clippy::while_immutable_condition', 'crates/cartalith-civ/src/city_states.rs', 'variables in the condition are not mutated in the loop body'), 1)
+  (('clippy::approx_constant', 'crates/cartalith-erosion/src/passes.rs', 'approximate value of `f{32, 64}::consts::FRAC_1_SQRT_2` found'), 1)

@@ -1,0 +1,14 @@
+guards 722  funcs 953  unmatched 12
+context_module_registry
+context_panel_modules
+context_tabs
+context_window_back
+current_faction
+erode_defaults
+follow_selection
+pin_context_panel
+planner_in_window
+reset_context_panel
+select_back
+select_forward
+has_func_join: OK (the unmatched set is exactly the expected one)

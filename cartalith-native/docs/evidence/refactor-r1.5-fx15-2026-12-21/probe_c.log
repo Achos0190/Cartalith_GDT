@@ -1,0 +1,53 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+FX15 OK   C 8-bit: 256 channel values, differing map_overlay=0 highlighter=0
+FX15 OK   C mutant 0.05 is seen by the 8-bit sweep: 2 and 2 values
+FX15 OK   C band: 314070 f32 channel values; the luminance moves for 314070 (map_overlay), 314070 (highlighter)
+FX15 OK   C outside the band nothing moves (0)
+FX15 C linear value change -2.328546123281372e-09 .. 7.554812736063239e-07; contrast against white at most 0.0002819556920385935; CIE76 at most 0.0006825923919677734
+FX15 OK   C highlighter palette, dark theme: 13 inks identical
+FX15 OK   C highlighter palette, light theme: 13 inks identical
+FX15 C legible(): 200000 float text colours with red in the band, 1 chosen differently (largest channel change 0.0204)
+FX15 OK   C glyph sweep reaches both inks: 6219820 of 16777216 fills take white
+FX15 C pin glyph ink: 16777216 8-bit fills, 34 choose the other ink
+FX15 C   017cc9 (dark to white, 4.441849:1 white, 4.441854:1 dark)
+FX15 C   018b2a (dark to white, 4.441839:1 white, 4.441864:1 dark)
+FX15 C   098b22 (dark to white, 4.441848:1 white, 4.441855:1 dark)
+FX15 C   2c8294 (dark to white, 4.441839:1 white, 4.441864:1 dark)
+FX15 C   338912 (dark to white, 4.441849:1 white, 4.441854:1 dark)
+FX15 C   3e864f (dark to white, 4.441842:1 white, 4.441861:1 dark)
+FX15 C   46836d (dark to white, 4.441846:1 white, 4.441857:1 dark)
+FX15 C   468704 (dark to white, 4.441849:1 white, 4.441854:1 dark)
+FX15 C   5375c6 (dark to white, 4.441850:1 white, 4.441853:1 dark)
+FX15 C   58806e (dark to white, 4.441842:1 white, 4.441861:1 dark)
+FX15 C   5e830c (dark to white, 4.441844:1 white, 4.441859:1 dark)
+FX15 C   69802e (dark to white, 4.441839:1 white, 4.441864:1 dark)
+FX15 C   707f07 (dark to white, 4.441844:1 white, 4.441858:1 dark)
+FX15 C   73749f (dark to white, 4.441845:1 white, 4.441858:1 dark)
+FX15 C   7d719e (dark to white, 4.441840:1 white, 4.441863:1 dark)
+FX15 C   825bf2 (dark to white, 4.441849:1 white, 4.441854:1 dark)
+FX15 C   927336 (dark to white, 4.441849:1 white, 4.441854:1 dark)
+FX15 C   987128 (dark to white, 4.441839:1 white, 4.441864:1 dark)
+FX15 C   9a5dc3 (dark to white, 4.441839:1 white, 4.441864:1 dark)
+FX15 C   a36b3d (dark to white, 4.441842:1 white, 4.441861:1 dark)
+FX15 C   aa49df (dark to white, 4.441841:1 white, 4.441862:1 dark)
+FX15 C   b056a6 (dark to white, 4.441839:1 white, 4.441864:1 dark)
+FX15 C   ba5f07 (dark to white, 4.441838:1 white, 4.441865:1 dark)
+FX15 C   be5c10 (dark to white, 4.441840:1 white, 4.441863:1 dark)
+FX15 C   bf47ae (dark to white, 4.441843:1 white, 4.441860:1 dark)
+FX15 C   c538c3 (dark to white, 4.441851:1 white, 4.441852:1 dark)
+FX15 C   c932c3 (dark to white, 4.441842:1 white, 4.441861:1 dark)
+FX15 C   d304d3 (dark to white, 4.441837:1 white, 4.441866:1 dark)
+FX15 C   d323bb (dark to white, 4.441849:1 white, 4.441854:1 dark)
+FX15 C   d53c74 (dark to white, 4.441849:1 white, 4.441854:1 dark)
+FX15 C   d83c5e (dark to white, 4.441850:1 white, 4.441853:1 dark)
+FX15 C   e03628 (dark to white, 4.441844:1 white, 4.441858:1 dark)
+FX15 C   ee0936 (dark to white, 4.441839:1 white, 4.441864:1 dark)
+FX15 C   ee120d (dark to white, 4.441847:1 white, 4.441856:1 dark)
+FX15 C pin glyph ink, float grey fills: switch-over at 0.4689138; 30 consecutive f32 values there choose the other ink
+FX15 OK   C 15 style treatments
+FX15 C glyph ink on the factions those guards return: 16380 fills, 0 choose the other ink
+FX15 OK   C guard outcomes reached: ["0 full", "0 lightness", "1 guarded", "2 guarded", "1 stack", "2 original", "2 clamped", "2 stack"]
+FX15 C restyle_factions: 1830 runs, 0 end in another mode, 0 with any colour change (largest 0)
+FX15 C guard_ink_pair_report: 2700 runs, 0 end in another mode, 0 with any colour change (largest 0)
+FX15 C guard_adjusted_factions: 900 runs, 0 end in another mode, 0 with any colour change (largest 0)
+FX15 RESULT legs=C mutant= fail=0

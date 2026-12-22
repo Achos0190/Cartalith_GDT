@@ -106,8 +106,10 @@ Worth knowing so nobody spends a milestone on it:
   `.clamp`.
   **One caveat:** `f64::clamp` *panics* if `lo > hi` or if either bound is NaN,
   where JS would not. Any `.clamp()` whose bounds are computed rather than
-  literal is a panic risk, and a panic crossing the gdext boundary takes the
-  Godot process down (`cartalith-rust-conventions`).
+  literal is a panic risk. In a `#[func]` it cuts off the calling GDScript:
+  gdext 0.5.6 catches the panic and prints an error, and Godot keeps running
+  (seen in a debug build on Windows, FX-06, 2026-12-21; release and Android
+  not checked).
 
 ---
 
@@ -575,51 +577,58 @@ multiply-add, with no JS semantics to get wrong and so nothing to drift.
 
 Counts are live code, excluding doc comments and test bodies.
 
-### 4.1 `f64::hypot` — 44 sites
+### 4.1 `f64::hypot` — 44 sites on 2026-08-18; for today's, read the FX-10a list
 
-| verdict | sites |
+> **The current list is `cartalith-native/docs/evidence/refactor-r1.5-fx10a-2026-12-21/sites.tsv`** (2026-12-21, at `de0c4642`): every std
+> `hypot` and `exp` line outside test modules, with its function and its class, and the reasons in the `README.md` beside it.
+> It replaces this section's counts and line numbers, which were the tree's of 2026-08-18. The policy changed too: Ruling LC
+> item 7 (FX-10) switches the parity-bound sites to the helpers (step FX-10b in `REFACTOR_PLAN.md`), where this section said
+> "reported, not changed". The section below names functions instead of lines, and keeps the reasoning.
+
+| verdict, as counted on 2026-08-18 | sites |
 |---|---|
 | **fixed** | 1 (`-spatial::paint`, §2.1) |
 | **safe, provable invariant** | 6 |
 | **safe, threshold is continuous** | 3 |
 | **1-ulp value divergence, absorbed by an `f32` store** | ~20 |
-| **1-ulp value divergence, survives in `f64` — reported, not changed** | ~14 |
+| **1-ulp value divergence, survives in `f64` — reported, not changed** | superseded: see the list |
 
 **Safe with a hard invariant — do not "fix" these.** The D8 neighbour-distance
-tables at `-erosion:292`, `-gpu:4090`, `-hydrology:78` and `-hydrology:196`
-build `hypot(dx, dy)` for `dx, dy ∈ {-1, 0, 1}`. All nine values are
-**bit-identical** between `f64::hypot` and V8 (verified exhaustively): the
-Kahan sum is exact on `0`, `1` and `2`, so both return exactly `1` and the
-correctly-rounded `√2`. Also safe: `cartalith-spatial::paint`'s own new
-exhaustive test, and `-civ::tools:1196`, which is a test helper.
+tables build `hypot(dx, dy)` for `dx, dy ∈ {-1, 0, 1}`: `d8_table` in
+`-erosion`, `d8_table` and `build_channels_core` in `-hydrology`. All nine
+values are **bit-identical** between `f64::hypot` and V8 (verified
+exhaustively, and again by FX-10a): the Kahan sum is exact on `0`, `1` and `2`,
+so both return exactly `1` and the correctly-rounded `√2`. Two more tables of
+the same shape exist, a test one in `-gpu` and one in `-terrain`'s `trace_ridgelines`.
 
-**Safe because the threshold is continuous.** `-terrain:1418`
-(`<= rad_prov`), `-terrain:1464` (`>= sp`) and `-terrain:1714`
-(`< (br + rad_cells) * 0.8`) compare a distance against a value drawn from
-`rng.next_f64()`. A flip needs an exact tie against a continuously-distributed
-threshold. Worth naming that these are *structurally* dangerous even so:
-`-terrain:1418` sets `cand.len()`, and `cand` is then Fisher-Yates shuffled, so
-one changed candidate shifts the entire downstream RNG stream. Low probability,
-total consequence.
+**Safe because the threshold is continuous.** `place_province_volcanoes` (its
+candidate test and its spacing test) and `stamp_craters` compare a distance
+against a value drawn from `rng.next_f64()`. A flip needs an exact tie against
+a continuously-distributed threshold. Worth naming that these are
+*structurally* dangerous even so: the candidate test sets the length of a list
+that is then Fisher-Yates shuffled, so one changed candidate shifts the entire
+downstream RNG stream. Low probability, total consequence. FX-10b switches them
+with the rest.
 
-**Reported, not changed.** `cartalith-civ` milestone D already recorded the
-policy this audit endorses: its route-geometry chain uses `js_hypot`, and its
-slope-gradient and Journey-Planner sites (`-civ:106, 3863, 4178, 8483, 8546,
-9128, 9143, 9542` and `-civ::tools:537`) were "deliberately left alone: covered
-by their own passing golden tests, and changing them here would be an
-unmeasured edit to verified code". The same applies to `-climate`'s eight
-wind/gradient magnitudes, `-terrain`'s remaining ten, `-erosion:176`, and
-`-hydrology:233`/`:459`. Most store through `f32` (see §4.2's arithmetic).
+**What this sweep missed.** Seven lines spell a reference `Math.hypot` as
+`(dx*dx + dy*dy).sqrt()`, all in `-civ`: `assign_landmass_factions` (three),
+`civ_snap_coast`, `civ_snap_to_water_edge`, `RoadProximityIndex::nearest_dist`
+and `civ_seed_villages_on_rivers`. `sqrt` and V8's `hypot` rank some pairs of
+equal distances differently, so some of these can change which faction or which
+shore cell wins an exact tie. A sweep for `.hypot(` alone does not find them.
 
-**Fork territory, audited not touched.** `-godot::render:964, 1127, 1134, 1174,
-1609` and `-godot::pack:126`. `pack:126` and `render:1127` are the same
-`slope_at` expression as `-civ:106`, triplicated. None is a ported-from-JS
-threshold; all feed shading. No action recommended beyond noting the
-triplication.
+**Chained calls.** `render::shade` and `render::sea_shade_from` write a
+3-argument `Math.hypot` as `nx.hypot(ny).hypot(nz)`. The port of that line is
+`js_hypot3`, not two `js_hypot` calls.
 
-### 4.2 `f64::exp` — 23 sites
+**Triplicated `slope_at`.** `-godot`'s `render`, `pack` and `sample_bridge`
+each hold one; all port reference line 7584 and are on the list.
 
-None fixed. The measured reason:
+### 4.2 `f64::exp` — 23 sites on 2026-08-18; for today's, read the FX-10a list
+
+> Counts and line numbers here are of 2026-08-18; §4.1's note applies. The parity-bound `exp` sites are switched by FX-10b.
+
+None fixed in this sweep. The measured reason:
 
 `cartalith-civ::build_npp` computes `3000 / (1 + exp(1.315 - 0.119 * t))` and
 stores through `f32`. Over **10 million** temperature samples spanning
@@ -695,7 +704,8 @@ a verdict.
 | `-terrain:372` (plate circular mean) | **fixed** — §2.5, with `js_sin`/`js_cos` |
 | `-urban::graph:607` (`ang`) | **fixed** — §2.4 |
 
-**All eight sites are now closed** — five fixed (`build_channels`'s three, plus
+**All eight sites of this sweep are closed** (later code added more std `atan2`, `sin`, `cos`, `ln`, `log10` and `acos` lines
+on reference lines; FX-10a's `README.md`, "Other std functions on reference lines", lists them, not measured) — five fixed (`build_channels`'s three, plus
 `-terrain:372` and `-urban::graph:607`) and three safe with a stated invariant
 (`poly_meta`'s two and `label_rotate_deg`). Nothing in this table is "reported,
 not changed" any more.
@@ -866,7 +876,8 @@ corrected 2026-09-24) also stayed — they are JS
 strings), not floating-point semantics, and pulling them into a math crate would
 have been the wrong boundary.
 
-**Not done, deliberately: `js_acos` and `js_log10`.** `cartalith-urban`
+**Not done then, done since: `js_acos` and `js_log10`** (both are in `cartalith-jsmath/src/libm.rs`; corrected 2026-12-21). The
+reasoning at the time: `cartalith-urban`
 milestones 10 and 15 are known to need them. Adding them now would be two
 hundred lines of FDLIBM with no caller and no golden — exactly the dead code
 this project avoids. The crate is where they go when a milestone needs them.

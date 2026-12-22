@@ -177,6 +177,7 @@ impl WorldGen {
             // `substrate.rs` builds a `WorldState` from `save.params.sea_level`
             // when a loaded save is promoted, so the copy moves too.
             Some(WorldSource::Loaded(save)) => save.params.sea_level = level,
+            // FX-06, cannot fire: `source` was checked above in this body and nothing between writes it.
             None => unreachable!("checked directly above"),
         }
         if changed {

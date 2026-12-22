@@ -1,0 +1,6 @@
+terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60
+TOTAL rep=0 9215.5 ms
+TOTAL rep=1 9075.5 ms
+TOTAL rep=2 9293.1 ms
+TOTAL rep=3 10518.6 ms
+TOTAL rep=4 8805.0 ms

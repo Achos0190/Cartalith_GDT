@@ -1,0 +1,21 @@
+437834 cases
+opened before, refused now:
+   578 Zip(InvalidArchive("Multi-disk ZIP files are not supported"))
+   513 Io(Custom { kind: InvalidData, error: "File is larger than its declared uncompressed size" })
+   72 Io(Custom { kind: Other, error: "invalid Zip archive: Invalid local file header" })
+   36 Io(Custom { kind: Other, error: "invalid Zip archive: Unexpected end of zip::format::blocks::ZipLocalEntryBlock" })
+   16 Zip(InvalidArchive("ZIP64 extra field truncated"))
+   1 Zip(InvalidArchive("Unexpected end of zip::format::blocks::ZipCentralEntryBlock"))
+world differs, by the new warnings:
+   1379 larger
+   338 larger + zero-filled
+   7 larger + rasters/temperature.shuffled.f32: skipped (invalid Zip archive: Unexpected end of zip::format::blocks::ZipLocalEntryBloc
+   5 larger + vault.json: skipped (invalid Zip archive: Unexpected end of zip::format::blocks::ZipLocalEntryBlock)
+   5 larger + vault.json: skipped (invalid Zip archive: Unexpected end of zip::format::blocks::ZipLocalEntryBlock) + zero-filled
+   5 larger + rasters/agrarian_density.shuffled.f32: skipped (invalid Zip archive: Unexpected end of zip::format::blocks::ZipLocalEntr
+   4 larger + rasters/water_bodies.u8: skipped (invalid Zip archive: Unexpected end of zip::format::blocks::ZipLocalEntryBlock)
+   4 larger + rasters/strahler_order.u8: skipped (invalid Zip archive: Unexpected end of zip::format::blocks::ZipLocalEntryBlock) + zero-filled
+   4 larger + rasters/strahler_order.u8: skipped (invalid Zip archive: Unexpected end of zip::format::blocks::ZipLocalEntryBlock)
+   3 larger + rasters/volcanic_field.shuffled.f32: skipped (invalid Zip archive: Unexpected end of zip::format::blocks::ZipLocalEntryB
+   3 larger + rasters/impact_field.shuffled.f32: skipped (invalid Zip archive: Unexpected end of zip::format::blocks::ZipLocalEntryBlo
+   2 larger + rasters/impact_field.shuffled.f32: skipped (invalid Zip archive: Unexpected end of zip::format::blocks::ZipLocalEntryBlo + zero-filled

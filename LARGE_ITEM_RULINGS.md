@@ -3308,3 +3308,50 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     - **g1, status bar:** a fixed height, so the "stale" slot no longer grows it by 1 px.
     Each is an FX-12p row in block C. Every other red was a probe, fixture or timing fault: fixed in the probes, never in
     the product.
+18. **OG-11, the near-duplicates** (owner, 2026-12-21, on Fable's review,
+    `cartalith-native/docs/evidence/refactor-dup-audit-2026-12-21/FABLE_REVIEW.md`; built as it recommends):
+    - **Fixed, lakes:** L-05 (atlas export passes the forced-lake mask), L-06 (no paint on forced lakes in a project
+      opened without a civilisation layer), L-07 (restored maar lakes get the water-edge band).
+    - **Fixed, world seam and craters:** L-13 (a lake across the seam has one name, a label on each visible half; first
+      read how a user's rename of a generated label is keyed), F-04 (flank pits wrap on world maps), F-14 (dry crater
+      floors read the classifier's ocean).
+    - **F-05 / O-09 is fixed in R1.5, after C-2** (the belt breach wraps, with one ocean rule). Only this part of
+      `breach_belt_pits` leaves the parked row: lake loss itself stays parked (`POST_REFACTOR_DECISIONS.md` item 1).
+    - **Approved as a set:** fix S-04, H-02 and L-08 (gate only); merge S-02 (inside FX-13), S-03, S-05 and X-08 (inside
+      FU-01, in the terrain form); keep every other NEAR row, with a comment saying why.
+    - Every item that moves a world or a frame still goes to the owner first (OG-10).
+19. **Three questions from the documentation pass** (owner, 2026-12-21):
+    - **NQ-6, domes and maars may be sited near a world map's seam**, as everywhere else: `late_kinds` learns `world`.
+      A world-mover, built with the volcano steps of block D, frames first (OG-10).
+    - **NQ-5, a saved heightmap with a cell that is not a number opens, is repaired and warns**: bad cells are filled
+      from their neighbours, the user is told how many, and the file is left alone until they save. First measure what
+      the app does today.
+    - **`CLAUDE.md`** may name `claude/codebase-refactor` as a push branch and have its refactor rows corrected.
+
+    **NQ-4 (the coordinator's reading of OG-10, not a new decision):** a world-moving change without a switch waits on
+    its own branch, unmerged, until the owner has seen its frames.
+20. **OG-3, the crater calibration sheet is approved** (owner, 2026-12-22, on
+    `cartalith-native/docs/evidence/refactor-r1.5-c6a-2026-12-21/CRATER_CALIBRATION_SHEET.md`; the owner was told that the
+    ageing beats a flat share only slightly and that many source values came from summaries):
+    - **The rule and its constants as proposed:** settling to a share of 0.52 over 0.02 Myr, then wear with the ground at
+      4 m/Myr on quiet ground and about 370 m/Myr in mountain belts.
+    - **The starting depth is corrected** to the measured size law in the same step and behind the same switch
+      (`crater.own_age`). This widens CO-4, which was about ageing only.
+    - **The "Crater age" slider sets the wear speed:** middle as measured, left slower, right faster, never off. It no
+      longer shallows every crater (amends `DECISIONS.md` §7l-i; its objection, a slider that silently switches the model
+      off, is met by never reaching zero).
+    - **Ages stay evenly spread,** so a sharp young crater is rare. The design's "a few sharp young ones" is dropped.
+    C-6b still shows its frames first (OG-10).
+
+## Ruling LD: work on the globe (owner, 2026-12-22)
+
+The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
+become a thing also in cartalith to create on a globe"*. Asked how far, they chose **"Work on the globe"**: a globe is a
+place to create on, so painting, sculpting and placing things happen directly on it, besides seeing the world on it and
+computing plates on the sphere (Ruling IV). Asked when, they chose **with world-scale terrain**, after the refactor.
+
+- **It amends Ruling IS item 1** ("keep the map ... no spherical fly-through"): a globe view and editing on it are now
+  wanted. The rest of IS stands, including the bar that a 40 075 km world zoomed to 200 km looks like a native map.
+- **Not decided:** whether the world model itself moves off the equirectangular grid, or the globe is a view and an input
+  surface over today's grid. That is the design's first question, with the cost of each.
+- **Nothing is built before the refactor closes.** Fable designs it with world-scale terrain (Fable's scope, 2026-12-06).

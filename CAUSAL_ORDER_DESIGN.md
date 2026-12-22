@@ -390,6 +390,7 @@ counts.
   and size alone. Volcano and crater stamps both **add** to the field `[code: add_rounded in both]`, so which
   runs first does not change the picture; S8 stays before S9.
 - **Visible.** A few sharp young craters, soft old ones on plains, almost none in mountain belts.
+  *(The "few sharp young ones", here and in the summary, are dropped by the owner, 2026-12-22, Ruling LC item 20: ages stay evenly spread, so a sharp young crater is rare.)*
 - **RNG.** None. The crater stream is consumed exactly as today.
 - **Evidence.** A sheet of craters by age and setting at four zooms; relief kept against age, by setting;
   count of craters with over half their relief, in belts and outside; lake counts (crater lakes).

@@ -783,6 +783,8 @@ impl WorldGen {
     fn get_civ_date(&self) -> VarDictionary {
         let year = self.civ.as_ref().map_or(0, |c| c.year);
         let doy = self.get_civ_day_of_year();
+        // FX-06, cannot fire: `civ_day` is written only as 0 and by `civ_set_day_of_year`, which clamps to `0..DAYS_PER_YEAR`,
+        // the whole range `from_day_of_year` accepts.
         let md = MonthDay::from_day_of_year(doy).expect("clamped on write");
         vdict! {
             "year" => year,
