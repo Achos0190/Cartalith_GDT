@@ -3897,6 +3897,13 @@ impl CivData {
         let Some(snap) = cartalith_civ::timeline::civ_territory_at(&self.timeline, year) else {
             return false;
         };
+        self.show_claims(&snap, year);
+        true
+    }
+
+    /// Puts the claims `snap`, recorded for `year`, on the live grid. The caller owes the Territory tool
+    /// [`civ_year_loaded`], as after [`CivData::civ_goto_year`].
+    fn show_claims(&mut self, snap: &[i32], year: i64) {
         // A live grid that was never restored (an archive without
         // `rasters/territory.i32`) takes the recorded year's size: that
         // year's claims are known even though the live ones were not.
@@ -3909,7 +3916,6 @@ impl CivData {
         let n = self.territory.len().min(snap.len());
         self.territory[..n].copy_from_slice(&snap[..n]);
         self.territory_year = Some(year);
-        true
     }
 
     /// The institutions and place overrides in force NOW, as a year's record
@@ -8144,9 +8150,8 @@ struct WorldGen {
     /// and redo, saved in `drafts/sculpt.json` (`baked`), emptied with the world (`release_world`, `absorb`,
     /// `load_save`).
     height_log: regen_keep::HeightLog,
-    /// FX-08a: the user's own data, taken out of the outgoing world before a keeping regenerate and put into the new one
-    /// after it. `Some` outside that call only when the generate died in between: the next regenerate then still has it
-    /// (`regen_bridge.rs`). Dropped by every other way into a world.
+    /// FX-08a: the user's own data after a keeping regenerate that failed (`run_generation`): there is no world then, and
+    /// the next regenerate starts from this. `None` at every other time. Dropped by every other way into a world.
     regen_held: Option<regen_bridge::KeptUser>,
     /// FX-08a: what the last regenerate kept, could not attach, or could not carry (`regenerate_kept`,
     /// `regenerate_unfitted`). Emptied with the world; not saved, since it describes one regenerate.

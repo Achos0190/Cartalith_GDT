@@ -29,6 +29,7 @@ use godot::prelude::*;
 
 use cartalith_civ::conflict::{ConflictAnchor, ConflictStore};
 use cartalith_civ::journey_progress::ResnapOutcome;
+use cartalith_civ::travel_library::Journey;
 use cartalith_civ::NamedSettlement;
 use cartalith_engine::staleness::PipelineStage;
 use cartalith_engine::WorldParams;
@@ -82,6 +83,25 @@ pub(crate) struct RegenReport {
     pub flags: Vec<Flag>,
 }
 
+/// What [`WorldGen::regen_apply`] worked out for [`WorldGen::regen_settle`].
+struct Applied {
+    /// The saved journeys, laid again where they had to be.
+    journeys: Vec<Journey>,
+    /// Their report rows.
+    flags: Vec<Flag>,
+    /// Whether the height field is bit for bit the one it was.
+    same_ground: bool,
+}
+
+/// **Debug builds only: fails on purpose** when the environment variable `CARTALITH_FAIL_AT` is `at`, so that
+/// `_regenkeep_cases_probe.gd` can prove that a failure while the data is put back loses none of it. In a release build
+/// this is nothing.
+fn fail_point(at: &str) {
+    if cfg!(debug_assertions) && std::env::var("CARTALITH_FAIL_AT").is_ok_and(|v| v == at) {
+        panic!("forced failure at {at}");
+    }
+}
+
 /// Whether the ground at cell `(x, y)` is dry by the height field and, when it is a whole grid, the water
 /// classification: the test the Settlement tool makes before it drops a place (`cartalith_civ::tools::civ_drop_place`).
 fn is_dry(field: &[f32], water: &[u8], (gw, gh): (usize, usize), sea: f64, x: f64, y: f64) -> bool {
@@ -121,29 +141,54 @@ impl WorldGen {
     }
 
     /// Generates `p` and replaces the world with it: the one tail of `generate_sized`, `generate_world_structure_sized`
-    /// and [`Self::regenerate_sized`]. With `keep` the user's data goes across ([`Self::regen_take`],
-    /// [`Self::regen_restore`]); without it this is a new world and everything goes. Every refusal must already have
-    /// returned: from here the only way out is a new world.
-    pub(crate) fn run_generation(&mut self, p: &WorldParams, seed: i32, keep: bool) {
-        if keep {
-            self.regen_take();
-        } else {
+    /// and [`Self::regenerate_sized`]. Without `keep` this is a new world and everything of the old one goes; every
+    /// refusal must already have returned. With `keep` the user's data goes across.
+    ///
+    /// **A keeping run that fails loses nothing.** The data stays in one piece outside the world until every step that
+    /// computes is done ([`Self::regen_apply`] only reads it). When one of them panics, the half-made world is dropped,
+    /// so that it can never be saved over the user's file; the data waits in `regen_held`; and the answer is `false`. The
+    /// next regenerate starts from what waits. Returns whether a world was made.
+    pub(crate) fn run_generation(&mut self, p: &WorldParams, seed: i32, keep: bool) -> bool {
+        if !keep {
             self.regen_held = None;
+            self.release_world();
+            self.make_world(p, seed, None);
+            return true;
         }
-        let roster = self.regen_held.as_ref().and_then(|k| k.civ.as_ref()).map(|c| rk::merge_roster(&c.roster, &c.places.factions, &self.seeded_roster(p)));
-        self.release_world();
+        self.regen_take();
+        let Some(k) = self.regen_held.take() else { return false };
+        let roster = k.civ.as_ref().map(|c| rk::merge_roster(&c.roster, &c.places.factions, &self.seeded_roster(p)));
+        // `AssertUnwindSafe`: after a panic nothing of the half-made world is read again, it is released whole.
+        let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            self.release_world();
+            let cultures: Option<Vec<String>> = roster.as_ref().map(|r| r.0.iter().map(|e| e.culture.clone()).collect());
+            self.make_world(p, seed, cultures.as_deref());
+            gen_watch::mark("regenerate: putting the user's data back");
+            self.regen_apply(&k, roster, p)
+        }));
+        match done {
+            Ok(done) => {
+                self.regen_settle(k, done);
+                true
+            }
+            Err(_) => {
+                self.release_world();
+                self.journey_carry = None;
+                self.regen_held = Some(k);
+                false
+            }
+        }
+    }
+
+    /// The ordinary generate over a released world: terrain, then [`Self::absorb`].
+    fn make_world(&mut self, p: &WorldParams, seed: i32, kept_cultures: Option<&[String]>) {
         // 004 hang report: every step below is named in logcat (`adb logcat -v time | grep cartalith_godot`; the device
         // tags lines with the module path, MISTAKES.md 2026-12-01) and a watchdog speaks every few seconds while one
         // holds on; see `gen_watch`.
         let _run = gen_watch::begin("generate");
         gen_watch::mark("terrain (generate_terrain, engine stages 1-10)");
         let ws = crate::generate_terrain(p);
-        let cultures: Option<Vec<String>> = roster.as_ref().map(|r| r.0.iter().map(|e| e.culture.clone()).collect());
-        self.absorb_with_cultures(ws, p, seed, bake_bridge::ORIGIN_GENERATED, cultures.as_deref());
-        if let Some(k) = self.regen_held.take() {
-            gen_watch::mark("regenerate: putting the user's data back");
-            self.regen_restore(k, roster, p);
-        }
+        self.absorb_with_cultures(ws, p, seed, bake_bridge::ORIGIN_GENERATED, kept_cultures);
     }
 
     /// The roster a new world with these parameters starts from: `absorb`'s, with the world's default name style.
@@ -212,47 +257,25 @@ impl WorldGen {
         });
     }
 
-    /// Puts `k` into the world [`Self::absorb`] has just made. See the module doc for the order. Runs on the shell's
-    /// worker thread: it must not build a Godot value.
-    fn regen_restore(&mut self, mut k: KeptUser, roster: Option<civ_roster_bridge::FactionRoster>, p: &WorldParams) {
+    /// Everything of a restore that computes, over the world [`Self::absorb`] has just made; see the module doc for the
+    /// order. **It only reads `k`**, so a failure anywhere in here leaves the user's data whole in the caller's hands
+    /// ([`Self::run_generation`]). Runs on the shell's worker thread: it must not build a Godot value.
+    fn regen_apply(&mut self, k: &KeptUser, roster: Option<civ_roster_bridge::FactionRoster>, p: &WorldParams) -> Applied {
         let dims = (p.gw, p.gh);
         let sea = self.sea_level;
-
         // The user's data by the id it names, gathered before anything is numbered.
         let bound = Named { links: &k.links, snapshots: &k.snapshots, decisions: &k.decisions, conflicts: &k.conflicts, towns: &k.towns }.bound();
 
-        // Marks: positions on the same grid, so they go back as they are.
-        self.icons = k.icons.take().or_else(|| self.icons.take());
-        self.labels = k.labels.take().or_else(|| self.labels.take());
-        if let Some(mut infra) = k.infra.take() {
-            // The way this editor could take back belonged to the undo stack that is gone.
-            infra.way_drag_forget();
-            self.infra = Some(infra);
-        }
-        self.pois = std::mem::take(&mut k.pois);
-        self.poi_next_id = k.poi_next_id;
-        self.custom_pins = std::mem::take(&mut k.custom_pins);
-        self.town_install(Arc::clone(&k.towns));
-
         // Which hand-placed settlements can stand, asked of the generated ground first: a place on ground the user then
         // sculpted or flooded stood there before, too.
-        let by_hand: Vec<NamedSettlement> = k.civ.iter().flat_map(|c| c.settlements.iter().chain(c.places.parked.iter().filter_map(|q| q.live.as_ref()))).cloned().collect();
+        let by_hand: Vec<&NamedSettlement> = k.civ.iter().flat_map(|c| c.settlements.iter().chain(c.places.parked.iter().filter_map(|q| q.live.as_ref()))).collect();
         let dry_now = |w: &WorldGen, s: &NamedSettlement| {
             is_dry(w.live_field(), w.civ.as_ref().map_or(&[], |c| &c.water_bodies), dims, sea, s.placement.x as f64, s.placement.y as f64)
         };
         let mut stands: HashSet<u64> = by_hand.iter().filter(|s| dry_now(self, s)).map(|s| s.tid).collect();
 
-        // The ground: the draft and the tool come back on the new world's locks, then the commits are baked again.
-        // No old editor (a re-centred map, a project opened without one) leaves the new one as `absorb` made it.
-        if let Some(mut kept) = k.sculpt.take() {
-            if let Some(fresh) = self.sculpt.take() {
-                kept.water = fresh.water;
-                kept.tracker = fresh.tracker;
-                kept.committed = false;
-            }
-            self.sculpt = Some(kept);
-        }
-        let lost = rk::lost_rows(&k.height_log, k.civ.as_ref().map(|c| &c.places));
+        // The ground: the recorded commits are baked again, on the new world's own locks.
+        fail_point("replay");
         let mut stamps = 0;
         if let (Some(ed), Some(WorldSource::Generated(ws))) = (self.sculpt.as_mut(), self.source.as_mut()) {
             stamps = rk::replay_sculpt(ed, Arc::make_mut(&mut ws.field).as_mut_slice(), &k.height_log, sea);
@@ -264,24 +287,57 @@ impl WorldGen {
             let n = self.stages.tile_count();
             self.stages.mark_changed_tiles(PipelineStage::Height.id(), 0..n, "regenerate");
         }
-        self.height_log = std::mem::take(&mut k.height_log).after_regenerate();
-        stands.extend(by_hand.iter().filter(|s| dry_now(self, s)).map(|s| s.tid).collect::<Vec<_>>());
-        let lakes = k.forced_lakes.take().is_some_and(|m| self.merge_forced_lakes(&m));
+        stands.extend(by_hand.iter().filter(|s| dry_now(self, s)).map(|s| s.tid));
+        let lakes = k.forced_lakes.as_deref().is_some_and(|m| self.merge_forced_lakes(m));
         let same_ground = rk::ground_hash(self.live_field()) == k.ground;
 
-        // The civilisation.
+        // The civilisation, with the painted borders: the pass that derives it merges them in.
+        if let (Some(kept), Some(fresh)) = (k.civ_tools.as_ref(), self.civ_tools.as_mut()) {
+            fresh.territory_paint = kept.territory_paint.clone();
+        }
+        if let Some(old) = k.civ.as_ref() {
+            self.regen_apply_civ(old, roster, p, &stands, &bound, stamps > 0 || lakes);
+        }
+        let (journeys, flags) = self.regen_lay_journeys(k, same_ground);
+        Applied { journeys, flags, same_ground }
+    }
+
+    /// Moves the user's data into the world [`Self::regen_apply`] made ready for it. Assignments only: nothing here can
+    /// fail between two of them, so the data is always whole either in `k` or in the world.
+    fn regen_settle(&mut self, mut k: KeptUser, done: Applied) {
+        self.icons = k.icons.take().or_else(|| self.icons.take());
+        self.labels = k.labels.take().or_else(|| self.labels.take());
+        if let Some(mut infra) = k.infra.take() {
+            // The way this editor could take back belonged to the undo stack that is gone.
+            infra.way_drag_forget();
+            infra.resnap_report.clear();
+            infra.journeys = done.journeys;
+            self.infra = Some(infra);
+        }
+        self.pois = std::mem::take(&mut k.pois);
+        self.poi_next_id = k.poi_next_id;
+        self.custom_pins = std::mem::take(&mut k.custom_pins);
+        self.town_install(Arc::clone(&k.towns));
+
+        // The draft and the tool, on the new world's locks. No old editor (a re-centred map, a project opened without one)
+        // leaves the new one as it is.
+        if let Some(mut kept) = k.sculpt.take() {
+            if let Some(fresh) = self.sculpt.take() {
+                (kept.water, kept.tracker, kept.committed) = (fresh.water, fresh.tracker, fresh.committed);
+            }
+            self.sculpt = Some(kept);
+        }
+        let mut flags = done.flags;
+        let lost = rk::lost_rows(&k.height_log, k.civ.as_ref().map(|c| &c.places));
+        self.height_log = std::mem::take(&mut k.height_log).after_regenerate();
         if let (Some(kept), Some(fresh)) = (k.civ_tools.take(), self.civ_tools.as_mut()) {
-            fresh.territory_paint = kept.territory_paint;
             fresh.territory_draft = kept.territory_draft;
             fresh.name_rng = kept.name_rng;
         }
-        let mut had_belief = false;
-        let old_places = k.civ.as_ref().map(|c| c.settlements.clone()).unwrap_or_default();
-        if let Some(mut old) = k.civ.take() {
-            had_belief = !old.belief.0.is_empty();
-            self.regen_restore_civ(&mut old, roster, p, &stands, &bound, stamps > 0 || lakes, same_ground);
+        let had_belief = k.civ.as_ref().is_some_and(|c| !c.belief.0.is_empty());
+        if let Some(old) = k.civ.take() {
+            self.settle_civ(old, done.same_ground);
         }
-
         // Paint: the same cells; only the land gate is the new world's.
         if let Some(mut e) = k.paint.take() {
             e.set_water_mask(Arc::from(self.civ.as_ref().map_or(&[][..], |c| c.water_bodies.as_slice())));
@@ -305,38 +361,27 @@ impl WorldGen {
         self.name_styles.undo = None;
         self.village_seed_last = None;
 
-        let mut flags = self.regen_restore_journeys(old_places, same_ground);
         flags.extend(self.regen_flags(&k.on_land));
         flags.extend(lost);
         flags.extend(self.belief_lost(had_belief));
         self.regen_report = RegenReport { ran: true, flags };
     }
 
-    /// The civ half of [`Self::regen_restore`]: boundary state moves across, place edits re-attach, and the layer is
+    /// The civ half of [`Self::regen_apply`]: boundary state moves across, place edits re-attach, and the layer is
     /// derived again over the result when anything it is derived from changed (`ground` is that answer for the
     /// terrain).
-    #[allow(clippy::too_many_arguments)]
-    fn regen_restore_civ(
-        &mut self,
-        old: &mut OldCiv,
-        roster: Option<civ_roster_bridge::FactionRoster>,
-        p: &WorldParams,
-        stands: &HashSet<u64>,
-        bound: &BoundIds,
-        ground: bool,
-        same_ground: bool,
-    ) {
+    fn regen_apply_civ(&mut self, old: &OldCiv, roster: Option<civ_roster_bridge::FactionRoster>, p: &WorldParams, stands: &HashSet<u64>, bound: &BoundIds, ground: bool) {
         let Some(civ) = self.civ.as_mut() else { return };
-        civ.timeline = std::mem::take(&mut old.timeline);
         civ.year = old.year;
         if let Some(r) = roster {
             civ.faction_roster = r;
         }
-        civ.religions = std::mem::take(&mut old.religions);
+        civ.religions.clone_from(&old.religions);
         civ.names_tracked = old.names_tracked;
         let radius = cartalith_civ::jp_stop_radius_cells(p.gw);
         let derive = rk::reattach(old, civ, radius, p.world.then_some(p.gw), &|s| stands.contains(&s.tid), &bound.settlements, ground);
-        civ.next_tid = civ.next_tid.max(cartalith_civ::timeline::civ_resync_next_tid_with_timeline(&civ.settlements, &civ.ways, &civ.timeline));
+        civ.next_tid = civ.next_tid.max(cartalith_civ::timeline::civ_resync_next_tid_with_timeline(&civ.settlements, &civ.ways, &old.timeline));
+        fail_point("second_pass");
         if derive || ground {
             if let Err(e) = self.civ_rebuild_core(CivRebuild::Downstream, &old.way_tids) {
                 // Every refusal of that pass is about a missing world, and this one has just been made.
@@ -349,23 +394,27 @@ impl WorldGen {
 
         // The claims on screen came from a recorded year: show that year again, with the paint made since on top. The
         // year loader drops the paint (Ruling AT), so it is held aside.
-        if let (Some(y), Some(tools)) = (old.territory_year.filter(|y| civ.timeline.iter().any(|s| s.year == *y)), self.civ_tools.as_mut()) {
+        let shown = old.territory_year.and_then(|y| Some((y, cartalith_civ::timeline::civ_territory_at(&old.timeline, y)?)));
+        if let (Some((y, claims)), Some(tools)) = (shown, self.civ_tools.as_mut()) {
             let paint = std::mem::take(&mut tools.territory_paint);
-            let draft = std::mem::replace(&mut tools.territory_draft, cartalith_spatial::PassBuffer::new(p.gw, p.gh, crate::civ_tools_bridge::TERRITORY_TILE_SIZE));
-            let loaded = civ.civ_goto_year(y);
-            civ_year_loaded(Some(tools), civ, loaded);
-            civ.year = old.year;
+            civ.show_claims(&claims, y);
+            civ_year_loaded(Some(tools), civ, true);
             tools.territory_paint = paint;
-            tools.territory_draft = draft;
             if tools.territory_paint.cells().is_some() {
                 tools.recompose(&mut civ.territory);
                 civ_reprovince(civ, p.gw, p.gh);
             }
         }
         rk::hold_regions(old, civ, &bound.provinces, &bound.continents);
-        // A simulation is a reading of these very places on this very ground; over any other it would be a false one.
+    }
+
+    /// The parts of `old` that only have to be moved: the recorded years, and the belief simulation. That one is a reading
+    /// of these very places on this very ground, so over any other it would be a false one.
+    fn settle_civ(&mut self, old: OldCiv, same_ground: bool) {
+        let Some(civ) = self.civ.as_mut() else { return };
+        civ.timeline = old.timeline;
         if same_ground && civ.settlements == old.settlements {
-            (civ.belief, civ.belief_seed_key) = std::mem::take(&mut old.belief);
+            (civ.belief, civ.belief_seed_key) = old.belief;
         }
     }
 
@@ -383,7 +432,7 @@ impl WorldGen {
     /// Auto-populate, then the user's place edits put back on: [`Self::civ_populate_keep`] without its dictionary. The
     /// ground does not change here, so only the civ half of a regenerate is needed.
     fn populate_keep(&mut self) -> Result<crate::CivRebuilt, String> {
-        let Some(mut old) = self.civ.as_ref().map(OldCiv::copy_of) else { return self.civ_rebuild_core(CivRebuild::Replace, &Default::default()) };
+        let Some(old) = self.civ.as_ref().map(OldCiv::copy_of) else { return self.civ_rebuild_core(CivRebuild::Replace, &Default::default()) };
         // The pass detaches every conflict from its place, since the ids it knows start again; here they come back.
         let conflicts = std::mem::take(&mut self.conflicts);
         let mut done = match self.civ_rebuild_core(CivRebuild::Replace, &Default::default()) {
@@ -406,7 +455,8 @@ impl WorldGen {
         let stands = hand.filter(|s| is_dry(self.live_field(), water, (p.gw, p.gh), self.sea_level, s.placement.x as f64, s.placement.y as f64)).map(|s| s.tid).collect();
         let had_belief = !old.belief.0.is_empty();
         let roster = self.civ.as_ref().map(|c| c.faction_roster.clone());
-        self.regen_restore_civ(&mut old, roster, &p, &stands, &bound, false, true);
+        self.regen_apply_civ(&old, roster, &p, &stands, &bound, false);
+        self.settle_civ(old, true);
         self.name_styles.undo = None;
         self.village_seed_last = None;
         let on_land = self.marks_on_land();
@@ -419,15 +469,18 @@ impl WorldGen {
         Ok(done)
     }
 
-    /// The saved journeys. One whose route still holds ([`Self::route_holds`]) stays exactly as saved, because a re-route
-    /// joins only the two ends (the snapshot keeps no stops between them) and would straighten a route the user bent. Any
-    /// other is re-snapped by Ruling AO's own rule and flagged, with one difference: a journey whose end is gone is **kept
-    /// as it was drawn**, not dropped (Ruling LC item 10).
-    fn regen_restore_journeys(&mut self, old_places: Vec<NamedSettlement>, same_ground: bool) -> Vec<Flag> {
-        let Some(infra) = self.infra.as_mut() else { return Vec::new() };
+    /// The saved journeys of `k` for the new world, in their order, with a row for each that could not stay as it was. One
+    /// whose route still holds ([`Self::route_holds`]) stays exactly as saved, because a re-route joins only the two ends
+    /// (the snapshot keeps no stops between them) and would straighten a route the user bent. Any other is re-snapped by
+    /// Ruling AO's own rule, with one difference: a journey whose end is gone is **kept as it was drawn**, not dropped
+    /// (Ruling LC item 10).
+    fn regen_lay_journeys(&mut self, k: &KeptUser, same_ground: bool) -> (Vec<Journey>, Vec<Flag>) {
+        let (Some(kept), Some(infra)) = (k.infra.as_ref(), self.infra.as_mut()) else { return Default::default() };
+        // The route finder reads the hand-drawn ways from the live editor, which is still the new world's empty one.
+        infra.ways.clone_from(&kept.ways);
+        infra.journeys.clear();
         infra.resnap_report.clear();
-        let before = std::mem::take(&mut infra.journeys);
-        let next_id = infra.next_journey_id();
+        let old_places = k.civ.as_ref().map_or(&[][..], |c| &c.settlements);
         // Ruling AO's key is the id and the name, because a generate re-numbers. Here the ids agree, so the id alone
         // says it is the same place: the old list is given today's names.
         let now = self.civ.as_ref().map_or(&[][..], |c| &c.settlements);
@@ -435,31 +488,29 @@ impl WorldGen {
             .iter()
             .map(|s| NamedSettlement { name: now.iter().find(|n| n.tid == s.tid).map_or(&s.name, |n| &n.name).clone(), ..s.clone() })
             .collect();
-        let again: Vec<_> = before.iter().filter(|j| self.civ.is_some() && !same_ground && !self.route_holds(j, &old_places)).cloned().collect();
-        if !again.is_empty() {
-            self.journey_carry = Some(JourneyCarry { journeys: again, next_id, old_places: named, old_dims: (self.gw.max(0) as usize, self.gh.max(0) as usize) });
-            self.resnap_carried_journeys();
+        let again: Vec<_> = kept.journeys.iter().filter(|j| self.civ.is_some() && !same_ground && !self.route_holds(j, old_places)).cloned().collect();
+        if again.is_empty() {
+            return (kept.journeys.clone(), Vec::new());
         }
-        let Some(infra) = self.infra.as_mut() else { return Vec::new() };
+        self.journey_carry = Some(JourneyCarry { journeys: again, next_id: kept.next_journey_id(), old_places: named, old_dims: (self.gw.max(0) as usize, self.gh.max(0) as usize) });
+        self.resnap_carried_journeys();
+        let Some(infra) = self.infra.as_mut() else { return (kept.journeys.clone(), Vec::new()) };
         let mut laid: std::collections::HashMap<u64, _> = std::mem::take(&mut infra.journeys).into_iter().map(|j| (j.id, j)).collect();
-        infra.journeys = before.into_iter().map(|j| laid.remove(&j.id).unwrap_or(j)).collect();
-        infra
-            .resnap_report
-            .iter()
-            .map(|(id, name, o)| {
-                let why = match o {
-                    ResnapOutcome::MissingStop { name: stop } => format!("it ends at {stop}, which is not in this world; the route is kept as it was drawn"),
-                    ResnapOutcome::Resnapped { unreachable_legs: 0 } => "the ground under it changed, so its route was laid again between its two ends".to_string(),
-                    ResnapOutcome::Resnapped { unreachable_legs } => format!("the ground under it changed; its route was laid again and {unreachable_legs} leg(s) cannot be travelled"),
-                };
-                Flag::stored("journey", id, name, why)
-            })
-            .collect()
+        let journeys = kept.journeys.iter().map(|j| laid.remove(&j.id).unwrap_or_else(|| j.clone())).collect();
+        let row = |(id, name, o): &(u64, String, ResnapOutcome)| {
+            let why = match o {
+                ResnapOutcome::MissingStop { name: stop } => format!("it ends at {stop}, which is not in this world; the route is kept as it was drawn"),
+                ResnapOutcome::Resnapped { unreachable_legs: 0 } => "the ground under it changed, so its route was laid again between its two ends".to_string(),
+                ResnapOutcome::Resnapped { unreachable_legs } => format!("the ground under it changed; its route was laid again and {unreachable_legs} leg(s) cannot be travelled"),
+            };
+            Flag::stored("journey", id, name, why)
+        };
+        (journeys, infra.resnap_report.iter().map(row).collect())
     }
 
     /// Whether journey `j`'s saved route still works in this world: each end is still where its town stands (or was in
     /// open country), and every point is on ground its mode can cross (land dry, water wet, mixed either).
-    fn route_holds(&self, j: &cartalith_civ::travel_library::Journey, old_places: &[NamedSettlement]) -> bool {
+    fn route_holds(&self, j: &Journey, old_places: &[NamedSettlement]) -> bool {
         use cartalith_civ::tools::RouteMode;
         let Some(civ) = self.civ.as_ref() else { return true };
         let dims = (self.gw.max(0) as usize, self.gh.max(0) as usize);
@@ -684,8 +735,9 @@ impl WorldGen {
     /// one into the stored parameters, and a text argument could not cross to the worker thread this runs on (gdext
     /// panics converting it there; found by `_regenkeep_probe.gd`'s threaded leg).
     ///
-    /// **Returns `false` and changes nothing** when the world is finalized, or this is not the open world's own seed,
-    /// grid, width and type ([`Self::regenerate_plan`] says why). It never falls back to a generate that drops the data:
+    /// **Returns `false`** in two cases. It refused and changed nothing: the world is finalized, or this is not the open
+    /// world's own seed, grid, width and type ([`Self::regenerate_plan`] says why). Or it failed half way: there is no open
+    /// world then, the data waits, and [`Self::regenerate_plan`] answers `held`. It never falls back to a generate that drops the data:
     /// the shell must ask the user and call `generate_sized` for that. Safe on a worker thread, like `generate_sized`.
     #[func]
     fn regenerate_sized(&mut self, seed: i32, width_km: f64, grid_w: i32, grid_h: i32) -> bool {
@@ -702,8 +754,7 @@ impl WorldGen {
         // Ruling GL / F29, as in `generate_sized`.
         cartalith_engine::resolve_peak(&mut p);
         self.params.peak_m = p.peak_m;
-        self.run_generation(&p, seed, true);
-        true
+        self.run_generation(&p, seed, true)
     }
 
     /// What [`Self::regenerate_sized`] with these arguments would do, changing nothing: `{ok, reason, kept, lost}`.
@@ -711,6 +762,8 @@ impl WorldGen {
     /// - `ok`: it would run and keep the data. `reason` is present only when `ok` is `false`.
     /// - `kept`: `[{kind, count}]`, the user data the open world holds, kinds with none left out. With `ok` false this
     ///   is what a plain generate would drop.
+    /// - `held`: present and `true` when the last regenerate failed and its data waits. There is no open world; the same
+    ///   call again brings the data back, and anything else that makes or opens a world drops it, so ask first.
     /// - `lost`: `[{kind, name, reason, stored}]`, the edits of the ground a regenerate cannot apply again.
     ///
     /// What will no longer *fit* cannot be known before the world is made; ask [`Self::regenerate_unfitted`] afterwards.
@@ -721,6 +774,9 @@ impl WorldGen {
         let mut d = vdict! { "ok" => why.is_none() };
         if let Some(why) = why {
             d.set("reason", why.as_str());
+        }
+        if self.source.is_none() && self.regen_held.is_some() {
+            d.set("held", true);
         }
         d.set("kept", &count_rows(&self.regen_inventory()));
         d.set("lost", &flag_rows(&rk::lost_rows(&self.height_log, self.civ.as_ref().map(|c| &c.places))));

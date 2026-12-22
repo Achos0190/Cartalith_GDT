@@ -501,7 +501,7 @@ fn differs(l: &NamedSettlement, g: &NamedSettlement) -> bool {
 /// `derive_later`: the caller will derive the layer again whatever this returns, so a way that matches no old one keeps
 /// the unassigned id and draws none from the counter; two regenerates of one world then end at the same counter.
 pub(crate) fn reattach(
-    old: &mut OldCiv,
+    old: &OldCiv,
     civ: &mut CivData,
     radius: f64,
     wrap_w: Option<usize>,
@@ -510,7 +510,7 @@ pub(crate) fn reattach(
     derive_later: bool,
 ) -> bool {
     let recorded = old.places.generated.is_some();
-    let base: Vec<NamedSettlement> = old.places.generated.take().unwrap_or_else(|| {
+    let base: Vec<NamedSettlement> = old.places.generated.clone().unwrap_or_else(|| {
         old.settlements.iter().filter(|s| s.placement.suit != 0.0 || old.village_tids.contains(&s.tid)).cloned().collect()
     });
     let known: HashSet<u64> = base.iter().map(|s| s.tid).collect();
@@ -531,7 +531,7 @@ pub(crate) fn reattach(
         })
         .collect();
     let first_parked = want.len();
-    let (parked_generated, parked_by_hand): (Vec<_>, Vec<_>) = std::mem::take(&mut old.places.parked).into_iter().partition(|p| p.generated.is_some());
+    let (parked_generated, parked_by_hand): (Vec<_>, Vec<_>) = old.places.parked.iter().cloned().partition(|p| p.generated.is_some());
     want.extend(parked_generated);
     let by_hand = old
         .settlements

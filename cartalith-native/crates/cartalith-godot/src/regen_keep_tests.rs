@@ -45,8 +45,8 @@ fn generated() -> Vec<NamedSettlement> {
 
 /// [`reattach`] with no wrap, every hand-placed town on dry ground and nothing bound: the ordinary call.
 fn run(old: CivData, fresh: &mut CivData) -> (OldCiv, bool) {
-    let mut old = OldCiv::from(old);
-    let d = reattach(&mut old, fresh, 5.0, None, &|_| true, &HashSet::new(), false);
+    let old = OldCiv::from(old);
+    let d = reattach(&old, fresh, 5.0, None, &|_| true, &HashSet::new(), false);
     (old, d)
 }
 
@@ -160,8 +160,8 @@ fn an_edit_without_a_place_is_parked_and_never_lands_on_another() {
 #[test]
 fn a_place_the_users_data_names_waits_for_its_return() {
     let mut fresh = placed(vec![town(1, "Ard", 10, 10)], 10);
-    let mut old = OldCiv::from(placed(generated(), 10));
-    reattach(&mut old, &mut fresh, 5.0, None, &|_| true, &HashSet::from([3]), false);
+    let old = OldCiv::from(placed(generated(), 10));
+    reattach(&old, &mut fresh, 5.0, None, &|_| true, &HashSet::from([3]), false);
     assert_eq!(fresh.places.parked.iter().map(|p| p.tid).collect::<Vec<_>>(), vec![3]);
 }
 
@@ -212,15 +212,15 @@ fn a_hand_placed_settlement_is_put_back_or_waits() {
     let mut now = generated();
     now.push(town(4, "Intruder", 55, 55));
     let mut fresh = placed(now.clone(), 10);
-    let mut o = OldCiv::from(old);
-    assert!(reattach(&mut o, &mut fresh, 5.0, None, &|_| true, &HashSet::new(), false));
+    let o = OldCiv::from(old);
+    assert!(reattach(&o, &mut fresh, 5.0, None, &|_| true, &HashSet::new(), false));
     assert_eq!(by_tid(&fresh, 12), Some(&town(12, "My Hold", 55, 55)));
     assert!(fresh.place_extras.get(12).name_given);
     assert!(fresh.settlements.iter().all(|s| s.name != "Intruder"), "one settlement to a cell");
 
     let mut wet = placed(generated(), 10);
-    let mut o = OldCiv::from(fresh);
-    reattach(&mut o, &mut wet, 5.0, None, &|_| false, &HashSet::new(), false);
+    let o = OldCiv::from(fresh);
+    reattach(&o, &mut wet, 5.0, None, &|_| false, &HashSet::new(), false);
     assert!(by_tid(&wet, 12).is_none());
     // The displaced Intruder waits too, as a deletion: it stays off the map, which is what the user made of that cell.
     let waiting: Vec<_> = wet.places.parked.iter().filter(|p| p.live.is_some()).map(|p| (p.tid, p.reason)).collect();
