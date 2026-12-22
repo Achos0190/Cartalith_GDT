@@ -1142,6 +1142,9 @@ pub fn coerce_integral_floats(value: &mut serde_json::Value) {
 /// documents, so its document maps are empty and its records arrive there.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ProjectData {
+    /// Whether [`crate::repair::read_project_repaired`] filled damaged cells in. Whatever was made from this world before,
+    /// baked atlas tiles above all, was made from the damage. Always `false` from [`read_project`].
+    pub repaired: bool,
     /// The grid, the six core rasters, and the parameter state — the same
     /// shape [`crate::load_save`] has always returned, so every existing
     /// caller keeps working against either layout.
@@ -2302,6 +2305,7 @@ fn read_tree(
     let geology = manifest.get(GEOLOGY_MEMBER).cloned().unwrap_or(serde_json::Value::Null);
 
     Ok(ProjectData {
+        repaired: false,
         save: SaveData {
             params,
             fields: SaveFields {
@@ -2343,6 +2347,7 @@ fn read_flat(archive: &mut zip::ZipArchive<impl Read + Seek>) -> Result<ProjectD
     let legacy = crate::legacy::read_legacy(&save.state, save.params.gw, save.params.gh);
     let warnings = legacy.unmapped.clone();
     Ok(ProjectData {
+        repaired: false,
         save,
         layout: Layout::Flat,
         format_version: 0,

@@ -4570,7 +4570,8 @@ impl WorldGen {
             Ok(f) => f,
             Err(e) => return err(format!("could not open {path}: {e}")),
         };
-        let mut data = match project::read_project(std::io::BufReader::new(file)) {
+        // NQ-5: repaired here as well, because the world comes from `load_save`'s own read and the warnings from this one.
+        let mut data = match cartalith_io::read_project_repaired(std::io::BufReader::new(file)) {
             Ok(d) => d,
             Err(e) => return err(e),
         };

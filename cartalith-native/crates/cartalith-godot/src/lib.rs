@@ -11873,12 +11873,18 @@ impl WorldGen {
                 return false;
             }
         };
-        // `read_project`, not `cartalith_io::load_save` (which is this call
+        // NQ-5: with damaged heights, temperature and rainfall filled in,
+        // before anything here can classify water over them.
+        let repaired;
+        // `read_project_repaired`, not `cartalith_io::load_save` (which is `read_project`
         // with everything but `save` thrown away): owner Ruling AU needs the
         // flat layout's `legacy` records, and a tree archive's are ignored
         // here because `project_open` restores them from its documents.
-        let (save, legacy, report) = match cartalith_io::read_project(std::io::BufReader::new(file)) {
-            Ok(d) => (d.save, d.legacy, d.warnings),
+        let (save, legacy, report) = match cartalith_io::read_project_repaired(std::io::BufReader::new(file)) {
+            Ok(d) => {
+                repaired = d.repaired;
+                (d.save, d.legacy, d.warnings)
+            }
             Err(e) => {
                 godot_print!("cartalith-godot: load_save failed: {e}");
                 return false;
@@ -12192,6 +12198,11 @@ impl WorldGen {
         // only the index is rebuilt at the new grid's scale.
         self.colour_paint_rescale();
         self.source = Some(WorldSource::Loaded(Box::new(save)));
+        // The world's key is made of its parameters, so tiles baked from the
+        // damaged maps would be drawn over the repaired ones.
+        if repaired {
+            self.atlas_clear();
+        }
         true
     }
 

@@ -1,37 +1,39 @@
-//! Opening a project whose height map holds cells that are not numbers (owner Ruling LC item 19, NQ-5).
+//! Opening a project whose height, temperature or rainfall map holds cells that are not numbers (owner Ruling LC items 19 and
+//! 22, NQ-5).
 //!
-//! **Why it exists.** Everything the app computes from a world reads the heights: the lake flood, the hillshade, the tiles, the
-//! routes. One cell that is NaN or infinite spreads through each of them, and `build_water_bodies` is to assert (H-02) that
-//! there is none. The owner's rule is that such a save still opens: the bad cells are filled in from the cells around them, the
-//! user is told how many, and the file is left alone until they save.
+//! **Why it exists.** Everything the app computes from a world reads these maps: the lake flood, the hillshade, the tiles, the
+//! biomes, the routes. One cell that is NaN or infinite spreads through each of them, and `build_water_bodies` asserts (H-02)
+//! that no height is one. The owner's rule is that such a save still opens: the bad cells are filled in from the cells around
+//! them, the user is told how many in which map, and the file is left alone until they save.
 //!
 //! **What counts as damaged:** every value that is not finite. An infinity is treated exactly as a NaN: heights are fractions of
 //! a bounded range, so an infinity is no more a height than a NaN is, and clamping it would invent a peak or a trench. A finite
-//! but absurd height (`1e30`) is *not* detected: the format states no range for a height, so there is nothing to test it against.
+//! but absurd value (`1e30`) is *not* detected: the format states no range, so there is nothing to test it against.
 //!
-//! **Only the height map is repaired**, because the ruling names only it. Every other `f32` raster is counted and reported
-//! ([`damaged_rasters`]), never changed.
+//! **Only these three maps are repaired**, because the rulings name only them. Every other `f32` raster is counted and reported
+//! ([`damaged_rasters`]), never changed. So is a temperature or rainfall map without one sound cell: there is nothing to fill
+//! it from, and the world opens all the same. A height map without one is refused.
 //!
 //! **This is a separate entry point, not part of [`read_project`]**, which must keep handing back the archive's own bits: the
 //! format tests pin rasters of arbitrary bit patterns, NaNs included, and a re-save tool must not alter what it carries.
 //!
-//! **Must never:** write to the file, change a finite height, or copy a sound field.
+//! **Must never:** write to the file, change a finite value, or copy a sound map.
 
 use crate::project::{read_project, ProjectData, Raster, GEOLOGY_RASTERS};
 use crate::LoadError;
 use std::io::{Read, Seek};
 use std::sync::Arc;
 
-/// A repaired copy of a damaged height field, from [`repair_heights`].
+/// A repaired copy of a damaged map, from [`repair_grid`].
 #[derive(Debug, Clone, PartialEq)]
-pub struct HeightRepair {
-    /// The whole field, `gw * gh`, every value finite; the cells that were sound keep their exact bits.
-    pub heights: Vec<f32>,
+pub struct GridRepair {
+    /// The whole map, `gw * gh`, every value finite; the cells that were sound keep their exact bits.
+    pub values: Vec<f32>,
     /// How many cells were filled in, `>= 1`.
     pub cells: usize,
 }
 
-/// Fills every cell of `heights` that is not finite from the nearest finite ones, or answers `Ok(None)` for a sound field --
+/// Fills every cell of `grid` that is not finite from the nearest finite ones, or answers `Ok(None)` for a sound field --
 /// read once, not copied, so an undamaged project opens to the bits it was saved with.
 ///
 /// The rule: the damage is filled ring by ring from its rim inwards. Each ring is the damaged cells that touch (sides and
@@ -41,14 +43,14 @@ pub struct HeightRepair {
 /// whole-world map; the top and bottom never are. The limit: a large hole comes back smooth, since the detail is not in the file.
 ///
 /// # Errors
-/// [`LoadError::RasterLength`] when the field is not `gw * gh` long, [`LoadError::NoUsableHeights`] when no cell holds a height:
+/// [`LoadError::RasterLength`] when the field is not `gw * gh` long, [`LoadError::NoUsableHeights`] when no cell holds a number:
 /// there is nothing to fill from, and any flat stand-in would be an invented world.
-pub fn repair_heights(heights: &[f32], gw: usize, gh: usize, world: bool) -> Result<Option<HeightRepair>, LoadError> {
-    if gw.checked_mul(gh) != Some(heights.len()) {
-        return Err(LoadError::RasterLength(format!("the height map holds {} cells, not {gw} x {gh}", heights.len())));
+pub fn repair_grid(grid: &[f32], gw: usize, gh: usize, world: bool) -> Result<Option<GridRepair>, LoadError> {
+    if gw.checked_mul(gh) != Some(grid.len()) {
+        return Err(LoadError::RasterLength(format!("a map holds {} cells, not {gw} x {gh}", grid.len())));
     }
-    let damaged: Vec<usize> = heights.iter().enumerate().filter(|(_, h)| !h.is_finite()).map(|(i, _)| i).collect();
-    if damaged.len() == heights.len() {
+    let damaged: Vec<usize> = grid.iter().enumerate().filter(|(_, h)| !h.is_finite()).map(|(i, _)| i).collect();
+    if damaged.len() == grid.len() {
         return Err(LoadError::NoUsableHeights);
     }
     if damaged.is_empty() {
@@ -68,7 +70,7 @@ pub fn repair_heights(heights: &[f32], gw: usize, gh: usize, world: bool) -> Res
         })
     };
 
-    let mut out = heights.to_vec();
+    let mut out = grid.to_vec();
     // Cells already put in a ring, so none is filled twice however many of its neighbours reach it.
     let mut queued = vec![false; out.len()];
     let mut ring: Vec<usize> = damaged.iter().copied().filter(|&i| neighbours(i).any(|j| out[j].is_finite())).collect();
@@ -97,10 +99,10 @@ pub fn repair_heights(heights: &[f32], gw: usize, gh: usize, world: bool) -> Res
         }
         ring = next;
     }
-    Ok(Some(HeightRepair { heights: out, cells: damaged.len() }))
+    Ok(Some(GridRepair { values: out, cells: damaged.len() }))
 }
 
-/// Every `f32` raster of `data` other than the height map that holds values which are not finite, by its archive path, with the
+/// Every `f32` raster of `data` that is not the height map and holds values which are not finite, by its archive path, with the
 /// count. For reporting only.
 ///
 /// The geology rasters are left out: `rasters/rock_contact.f32` is NaN **by design** wherever there is no second rock layer
@@ -124,18 +126,40 @@ pub fn damaged_rasters(data: &ProjectData) -> Vec<(String, usize)> {
         .collect()
 }
 
-/// [`read_project`] for **opening** a project: the same reading, then [`repair_heights`] on the height map before anything can
-/// compute from it, and [`damaged_rasters`] reported. What was found is in [`ProjectData::warnings`], in plain words and first,
-/// because the shell shows the user the first warning.
+/// `"3 damaged cells in the height map"`, `"1 in the rainfall map"`: one map's part of the message. Only the first one says what
+/// is counted.
+fn counted(first: bool, cells: usize, map: &str) -> String {
+    let what = if first { if cells == 1 { " damaged cell" } else { " damaged cells" } } else { "" };
+    format!("{cells}{what} in the {map} map")
+}
+
+/// [`read_project`] for **opening** a project: the same reading, then [`repair_grid`] on the height, temperature and rainfall
+/// maps before anything can compute from them, and [`damaged_rasters`] reported. What was found is in
+/// [`ProjectData::warnings`], in plain words and first, because the shell shows the user the first warning;
+/// [`ProjectData::repaired`] says that something was filled in.
 ///
-/// Stored LOD tiles are dropped with a repair: they were drawn from the damaged heights, and their key matched those.
+/// Stored LOD tiles are dropped with a repair: they were drawn from the damaged maps, and their key matches those.
 ///
 /// # Errors
-/// Everything [`read_project`] refuses, and what [`repair_heights`] refuses.
+/// Everything [`read_project`] refuses, and what [`repair_grid`] refuses of the heights.
 pub fn read_project_repaired<R: Read + Seek>(reader: R) -> Result<ProjectData, LoadError> {
     let mut data = read_project(reader)?;
-    let p = &data.save.params;
-    let repair = repair_heights(&data.save.fields.heightmap, p.gw, p.gh, p.world)?;
+    let (gw, gh, world) = (data.save.params.gw, data.save.params.gh, data.save.params.world);
+    let mut parts: Vec<String> = Vec::new();
+    let mut cells = 0;
+    let f = &mut data.save.fields;
+    for (map, name) in [(&mut f.heightmap, "height"), (&mut f.temperature, "temperature"), (&mut f.rainfall, "rainfall")] {
+        let repair = match repair_grid(map, gw, gh, world) {
+            // A climate map beyond repair is left and named below; without heights there is no world to open.
+            Err(LoadError::NoUsableHeights) if name != "height" => None,
+            r => r?,
+        };
+        if let Some(r) = repair {
+            *map = Arc::new(r.values);
+            cells += r.cells;
+            parts.push(counted(parts.is_empty(), r.cells, name));
+        }
+    }
     let others = damaged_rasters(&data);
     if !others.is_empty() {
         let list: Vec<String> = others
@@ -144,13 +168,14 @@ pub fn read_project_repaired<R: Read + Seek>(reader: R) -> Result<ProjectData, L
             .collect();
         data.warnings.insert(0, format!("some saved maps hold damaged cells and were left as they are: {}", list.join(", ")));
     }
-    if let Some(HeightRepair { heights, cells }) = repair {
-        data.save.fields.heightmap = Arc::new(heights);
+    if let Some((last, first)) = parts.split_last() {
+        data.repaired = true;
         if data.lod_tiles.take().is_some() {
-            data.warnings.push("the stored map tiles were drawn from the damaged heights and were left out".to_string());
+            data.warnings.push("the stored map tiles were drawn from the damaged map and were left out".to_string());
         }
-        let (cells, were) = if cells == 1 { ("1 damaged cell".to_string(), "was") } else { (format!("{cells} damaged cells"), "were") };
-        data.warnings.insert(0, format!("{cells} in the height map {were} filled in from the cells around them; your file is unchanged until you save"));
+        let list = if first.is_empty() { last.clone() } else { format!("{} and {last}", first.join(", ")) };
+        let were = if cells == 1 { "was" } else { "were" };
+        data.warnings.insert(0, format!("{list} {were} filled in from the cells around them; your file is unchanged until you save"));
     }
     Ok(data)
 }
@@ -203,8 +228,8 @@ mod tests {
     fn a_sound_field_is_left_alone() {
         let mut h = ramp(5, 4);
         (h[0], h[1], h[2]) = (-0.0, f32::from_bits(1), 1e30);
-        assert_eq!(repair_heights(&h, 5, 4, false).unwrap(), None);
-        assert_eq!(repair_heights(&h, 5, 4, true).unwrap(), None);
+        assert_eq!(repair_grid(&h, 5, 4, false).unwrap(), None);
+        assert_eq!(repair_grid(&h, 5, 4, true).unwrap(), None);
     }
 
     /// Protects: one damaged cell takes the mean of its eight neighbours for each of the three bad values, is counted, and
@@ -216,8 +241,8 @@ mod tests {
             let h = [1.0, 2.0, 3.0,
                      4.0, bad, 6.0,
                      7.0, 8.0, 17.0];
-            let got = repair_heights(&h, 3, 3, false).unwrap().expect("damaged");
-            assert_eq!(got, HeightRepair { heights: vec![1.0, 2.0, 3.0, 4.0, 6.0, 6.0, 7.0, 8.0, 17.0], cells: 1 }, "{bad}");
+            let got = repair_grid(&h, 3, 3, false).unwrap().expect("damaged");
+            assert_eq!(got, GridRepair { values: vec![1.0, 2.0, 3.0, 4.0, 6.0, 6.0, 7.0, 8.0, 17.0], cells: 1 }, "{bad}");
         }
     }
 
@@ -229,7 +254,7 @@ mod tests {
         let h = [f32::NAN, 1.0, 50.0, 10.0,
                  1.0,      1.0, 50.0, 12.0,
                  90.0,    90.0, 90.0, 90.0];
-        let at = |world| repair_heights(&h, 4, 3, world).unwrap().unwrap().heights[0];
+        let at = |world| repair_grid(&h, 4, 3, world).unwrap().unwrap().values[0];
         assert_eq!(at(false), 1.0);
         assert_eq!(at(true), 5.0, "(1 + 1 + 1 + 10 + 12) / 5");
     }
@@ -240,10 +265,10 @@ mod tests {
     #[test]
     fn a_ring_reads_only_the_ring_before_it() {
         let n = f32::NAN;
-        let got = repair_heights(&[0.0, n, n, 1.0], 4, 1, false).unwrap().unwrap();
-        assert_eq!(got.heights, [0.0, 0.0, 1.0, 1.0]);
-        let got = repair_heights(&[0.0, n, n, n, 1.0], 5, 1, false).unwrap().unwrap();
-        assert_eq!(got, HeightRepair { heights: vec![0.0, 0.0, 0.5, 1.0, 1.0], cells: 3 });
+        let got = repair_grid(&[0.0, n, n, 1.0], 4, 1, false).unwrap().unwrap();
+        assert_eq!(got.values, [0.0, 0.0, 1.0, 1.0]);
+        let got = repair_grid(&[0.0, n, n, n, 1.0], 5, 1, false).unwrap().unwrap();
+        assert_eq!(got, GridRepair { values: vec![0.0, 0.0, 0.5, 1.0, 1.0], cells: 3 });
     }
 
     /// Protects: a block, a whole row, and a field with a single good cell all come back finite, counted, inside the range of
@@ -262,13 +287,13 @@ mod tests {
                 }
                 let good: Vec<f32> = h.iter().copied().filter(|v| v.is_finite()).collect();
                 let (lo, hi) = good.iter().fold((f32::MAX, f32::MIN), |(a, b), &v| (a.min(v), b.max(v)));
-                let got = repair_heights(&h, gw, gh, world).unwrap().expect(shape);
+                let got = repair_grid(&h, gw, gh, world).unwrap().expect(shape);
                 assert_eq!(got.cells, cells.len(), "{shape}");
-                assert!(got.heights.iter().all(|v| (lo..=hi).contains(v)), "{shape}: outside {lo}..={hi}");
+                assert!(got.values.iter().all(|v| (lo..=hi).contains(v)), "{shape}: outside {lo}..={hi}");
                 for i in (0..gw * gh).filter(|&i| h[i].is_finite()) {
-                    assert_eq!(got.heights[i].to_bits(), h[i].to_bits(), "{shape}: sound cell {i} moved");
+                    assert_eq!(got.values[i].to_bits(), h[i].to_bits(), "{shape}: sound cell {i} moved");
                 }
-                assert_eq!(bits(&repair_heights(&h, gw, gh, world).unwrap().unwrap().heights), bits(&got.heights), "{shape}");
+                assert_eq!(bits(&repair_grid(&h, gw, gh, world).unwrap().unwrap().values), bits(&got.values), "{shape}");
             }
         }
     }
@@ -278,13 +303,13 @@ mod tests {
     #[test]
     fn nothing_to_fill_from_is_refused() {
         for bad in BAD {
-            let e = repair_heights(&[bad; 6], 3, 2, false).unwrap_err();
+            let e = repair_grid(&[bad; 6], 3, 2, false).unwrap_err();
             assert!(matches!(e, LoadError::NoUsableHeights), "{e:?}");
             assert!(e.to_string().contains("height map"), "{e}");
         }
-        assert!(matches!(repair_heights(&[], 0, 0, false), Err(LoadError::NoUsableHeights)));
-        assert!(matches!(repair_heights(&[0.5; 6], 3, 3, false), Err(LoadError::RasterLength(_))));
-        assert!(matches!(repair_heights(&[], usize::MAX, 2, false), Err(LoadError::RasterLength(_))));
+        assert!(matches!(repair_grid(&[], 0, 0, false), Err(LoadError::NoUsableHeights)));
+        assert!(matches!(repair_grid(&[0.5; 6], 3, 3, false), Err(LoadError::RasterLength(_))));
+        assert!(matches!(repair_grid(&[], usize::MAX, 2, false), Err(LoadError::RasterLength(_))));
     }
 
     /// Protects: a damaged archive opens with finite heights and says so in the first warning with the exact count, while
@@ -297,7 +322,7 @@ mod tests {
         assert_eq!(bits(&read_project(Cursor::new(&buf)).unwrap().save.fields.heightmap), bits(&h));
 
         let got = read_project_repaired(Cursor::new(&buf)).expect("it opens");
-        assert_eq!(*got.save.fields.heightmap, repair_heights(&h, 8, 6, true).unwrap().unwrap().heights);
+        assert_eq!(*got.save.fields.heightmap, repair_grid(&h, 8, 6, true).unwrap().unwrap().values);
         assert_eq!(got.warnings, ["3 damaged cells in the height map were filled in from the cells around them; your file is unchanged until you save"]);
 
         h[21] = 0.5;
@@ -368,5 +393,31 @@ mod tests {
         let got = read_project_repaired(Cursor::new(&buf)).unwrap();
         assert!(got.lod_tiles.is_none());
         assert!(got.warnings.last().unwrap().contains("map tiles"), "{:?}", got.warnings);
+    }
+    /// Protects: temperature and rainfall are repaired by the same rule, each counted in the one message; sound cells keep
+    /// their bits; a climate map without one sound cell is named and left while the world still opens.
+    #[test]
+    fn a_damaged_climate_is_filled_in_too() {
+        let buf = |t: Vec<f32>, r: Vec<f32>, h: Vec<f32>| {
+            let params = SaveParams { gw: 4, gh: 3, seed: 7, map_width_km: 800.0, sea_level: 0.4, world: true, origin: None, name: None };
+            let fields = SaveFields { heightmap: Arc::new(h), temperature: Arc::new(t), rainfall: Arc::new(r), volcanic_field: vec![0.0; 12], impact_field: vec![0.0; 12], strahler_order: vec![0; 12] };
+            let mut buf = Vec::new();
+            write_project(Cursor::new(&mut buf), &ProjectWrite::new(&params, &fields)).unwrap();
+            buf
+        };
+        let (mut t, mut r, mut h) = (ramp(4, 3), ramp(4, 3), ramp(4, 3));
+        (t[5], t[6], r[0], h[11]) = (f32::NAN, f32::INFINITY, f32::NEG_INFINITY, f32::NAN);
+        let got = read_project_repaired(Cursor::new(buf(t.clone(), r.clone(), h))).unwrap();
+        assert!(got.repaired);
+        assert_eq!(bits(&got.save.fields.temperature), bits(&repair_grid(&t, 4, 3, true).unwrap().unwrap().values));
+        assert_eq!(bits(&got.save.fields.rainfall), bits(&repair_grid(&r, 4, 3, true).unwrap().unwrap().values));
+        assert_eq!(got.warnings, ["1 damaged cell in the height map, 2 in the temperature map and 1 in the rainfall map were filled in from the cells around them; your file is unchanged until you save"]);
+
+        let got = read_project_repaired(Cursor::new(buf(vec![f32::NAN; 12], r, ramp(4, 3)))).unwrap();
+        assert!(got.save.fields.temperature.iter().all(|v| v.is_nan()));
+        assert!(got.warnings[0].starts_with("1 damaged cell in the rainfall map was filled in"), "{:?}", got.warnings);
+        assert_eq!(got.warnings[1], "some saved maps hold damaged cells and were left as they are: temperature (12)");
+        let sound = read_project_repaired(Cursor::new(buf(ramp(4, 3), ramp(4, 3), ramp(4, 3)))).unwrap();
+        assert!(!sound.repaired && sound.warnings.is_empty());
     }
 }
