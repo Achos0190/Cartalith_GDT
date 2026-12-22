@@ -3430,6 +3430,10 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
 36. **Rivers are always drawn, with no switch** (owner, 2026-12-22, repeating 2026-12-15): in the app, in exports, and in
     every picture made for the owner, "terrain only" ones included.
 
+37. **FX-10b/c, first half, is approved on its pictures** (owner, 2026-12-22, OG-10): one sea lane and one hamlet move.
+    `r1.5-fx10bc` merges once checked, together with the seam fixes. Coordinator's reading of Ruling LE, not asked of the
+    owner: `js_pow` follows V8's built-in version, because Node's default `pow` differs per platform.
+
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
 The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
