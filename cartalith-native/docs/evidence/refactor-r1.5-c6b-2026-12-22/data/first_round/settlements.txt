@@ -1,0 +1,6 @@
+C6S	4242	800	settlements 48 -> 40	same cell 21	within 20 cells 31	of the ten largest 4 stay	ways 76 -> 57
+C6S	246371	800	settlements 45 -> 45	same cell 42	within 20 cells 42	of the ten largest 8 stay	ways 60 -> 59
+C6S	314159	800	settlements 41 -> 45	same cell 29	within 20 cells 37	of the ten largest 8 stay	ways 61 -> 62
+C6S	483920	800	settlements 44 -> 44	same cell 42	within 20 cells 43	of the ten largest 9 stay	ways 69 -> 72
+C6S	12345	3200	settlements 47 -> 47	same cell 43	within 20 cells 44	of the ten largest 9 stay	ways 63 -> 62
+C6S	4242	40075	settlements 56 -> 55	same cell 37	within 20 cells 42	of the ten largest 6 stay	ways 72 -> 70

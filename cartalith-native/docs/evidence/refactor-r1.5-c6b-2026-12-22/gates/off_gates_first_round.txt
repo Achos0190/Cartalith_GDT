@@ -1,0 +1,34 @@
+Switch off, on commit 4cd74ea6 (production code unchanged since; later commits touch tests and evidence only).
+
+== cartalith-engine, all tests (goldens inside)
+410 passed, 0 failed, 13 ignored
+== GT-trace, stage_reference --ignored (19 worlds, both orders)
+test stage_reference_worlds_through_the_causal_tail ... ok
+test stage_reference_worlds ... ok
+test traced::stage_reference_traces_through_the_causal_tail ... ok
+test traced::stage_reference_traces ... ok
+test traced::every_switch_reaches_a_reference_world ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 257.98s
+== GT-trace, stage_graph with the trace feature
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+GT-switch DUMPA: 209 lines, this step's ['WorldParams.crater: CraterParams.own_age: false']; the rest equal
+GT-switch DUMPE: 209 lines, this step's ['WorldParams.crater: CraterParams.own_age: false']; the rest equal
+GT-switch DUMPN: 46 lines, this step's []; the rest equal
+GT-switch DUMPK: 200 lines, this step's []; the rest equal
+GT-world: 420 recorded, 420 printed, 413 equal; moved: 7: ['WDIG|fresh|params', 'WDIG|keep|params', 'WDIG|open|params', 'WDIG|ops.erode|params', 'WDIG|ops.recompute|params', 'WDIG|ops.sculpt|params', 'WDIG|ops.sea|params']
+ALL EQUAL
+== GT-bench CPU
+DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+== GT-coast
+r0 90 run 90
+IDENTICAL
+== after the last commit: cartalith-terrain, then engine_it, layering, stage_graph
+test result: ok. 469 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.48s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 121 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 55 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 13.99s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s

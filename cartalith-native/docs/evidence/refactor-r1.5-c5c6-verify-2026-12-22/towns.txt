@@ -1,0 +1,64 @@
+AT|8|c5|28 settlements off, 26 on, 18 of the on ones within 3 cells of an off one
+AT|8|c5|differ: field temperature rainfall flow river_mask sea volcanoes
+AT|8|c5|height and sea level: 26 settlements, 24 of 26 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|8|c5|+ rock: 26 settlements, 24 of 26 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|8|c5|+ discharge: 26 settlements, 24 of 26 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|8|c5|+ climate: 26 settlements, 26 of 26 on ones within 3 cells, positions equal true, everything (names, ranks, roads, lanes) equal false
+AT|8|c5|+ volcano table: 26 settlements, 26 of 26 on ones within 3 cells, positions equal true, everything (names, ranks, roads, lanes) equal false
+AT|8|c5|+ the traced river lines: 26 settlements, 26 of 26 on ones within 3 cells, positions equal true, everything (names, ranks, roads, lanes) equal true
+AT|8|both|28 settlements off, 26 on, 18 of the on ones within 3 cells of an off one
+AT|8|both|differ: field impact temperature rainfall flow river_mask sea volcanoes
+AT|8|both|height and sea level: 26 settlements, 22 of 26 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|8|both|+ rock: 26 settlements, 22 of 26 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|8|both|+ discharge: 26 settlements, 22 of 26 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|8|both|+ climate: 26 settlements, 26 of 26 on ones within 3 cells, positions equal true, everything (names, ranks, roads, lanes) equal false
+AT|8|both|+ volcano table: 26 settlements, 26 of 26 on ones within 3 cells, positions equal true, everything (names, ranks, roads, lanes) equal false
+AT|8|both|+ the traced river lines: 26 settlements, 26 of 26 on ones within 3 cells, positions equal true, everything (names, ranks, roads, lanes) equal true
+AT|246371|c5|44 settlements off, 45 on, 30 of the on ones within 3 cells of an off one
+AT|246371|c5|differ: field volcanic temperature rainfall flow river_mask volcanoes
+AT|246371|c5|height and sea level: 47 settlements, 28 of 45 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|246371|c5|+ rock: 47 settlements, 28 of 45 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|246371|c5|+ discharge: 44 settlements, 30 of 45 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|246371|c5|+ climate: 44 settlements, 30 of 45 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|246371|c5|+ volcano table: 44 settlements, 30 of 45 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|246371|c5|+ the traced river lines: 45 settlements, 45 of 45 on ones within 3 cells, positions equal true, everything (names, ranks, roads, lanes) equal true
+AT|246371|both|44 settlements off, 43 on, 27 of the on ones within 3 cells of an off one
+AT|246371|both|differ: field volcanic impact temperature rainfall flow river_mask volcanoes
+AT|246371|both|height and sea level: 46 settlements, 25 of 43 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|246371|both|+ rock: 46 settlements, 25 of 43 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|246371|both|+ discharge: 43 settlements, 26 of 43 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|246371|both|+ climate: 43 settlements, 26 of 43 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|246371|both|+ volcano table: 43 settlements, 26 of 43 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|246371|both|+ the traced river lines: 43 settlements, 43 of 43 on ones within 3 cells, positions equal true, everything (names, ranks, roads, lanes) equal true
+AT|24601|c5|42 settlements off, 42 on, 28 of the on ones within 3 cells of an off one
+AT|24601|c5|differ: field temperature rainfall flow river_mask sea volcanoes
+AT|24601|c5|height and sea level: 42 settlements, 27 of 42 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|24601|c5|+ rock: 42 settlements, 27 of 42 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|24601|c5|+ discharge: 41 settlements, 30 of 42 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|24601|c5|+ climate: 42 settlements, 33 of 42 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|24601|c5|+ volcano table: 42 settlements, 33 of 42 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|24601|c5|+ the traced river lines: 42 settlements, 42 of 42 on ones within 3 cells, positions equal true, everything (names, ranks, roads, lanes) equal true
+AT|24601|both|42 settlements off, 43 on, 27 of the on ones within 3 cells of an off one
+AT|24601|both|differ: field impact temperature rainfall flow river_mask sea volcanoes
+AT|24601|both|height and sea level: 42 settlements, 25 of 43 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|24601|both|+ rock: 42 settlements, 25 of 43 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|24601|both|+ discharge: 44 settlements, 25 of 43 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|24601|both|+ climate: 44 settlements, 27 of 43 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|24601|both|+ volcano table: 44 settlements, 27 of 43 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|24601|both|+ the traced river lines: 43 settlements, 43 of 43 on ones within 3 cells, positions equal true, everything (names, ranks, roads, lanes) equal true
+AT|4242|c5|45 settlements off, 43 on, 30 of the on ones within 3 cells of an off one
+AT|4242|c5|differ: field temperature rainfall flow river_mask volcanoes
+AT|4242|c5|height and sea level: 43 settlements, 33 of 43 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|4242|c5|+ rock: 43 settlements, 33 of 43 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|4242|c5|+ discharge: 43 settlements, 33 of 43 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|4242|c5|+ climate: 43 settlements, 34 of 43 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|4242|c5|+ volcano table: 43 settlements, 34 of 43 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|4242|c5|+ the traced river lines: 43 settlements, 43 of 43 on ones within 3 cells, positions equal true, everything (names, ranks, roads, lanes) equal true
+AT|4242|both|45 settlements off, 42 on, 30 of the on ones within 3 cells of an off one
+AT|4242|both|differ: field impact temperature rainfall flow river_mask volcanoes
+AT|4242|both|height and sea level: 43 settlements, 33 of 42 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|4242|both|+ rock: 43 settlements, 33 of 42 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|4242|both|+ discharge: 43 settlements, 33 of 42 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|4242|both|+ climate: 41 settlements, 33 of 42 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|4242|both|+ volcano table: 41 settlements, 33 of 42 on ones within 3 cells, positions equal false, everything (names, ranks, roads, lanes) equal false
+AT|4242|both|+ the traced river lines: 42 settlements, 42 of 42 on ones within 3 cells, positions equal true, everything (names, ranks, roads, lanes) equal true

@@ -713,6 +713,17 @@ pub struct VolcanismParams {
     /// (`DECISIONS.md` §7p). A save without the key reloads `false`. Hidden
     /// (`params::NOT_OFFERED`).
     pub maar_water_sites: bool,
+    /// **Volcanoes age** (`REFACTOR_PLAN.md` C-5; owner Ruling LC item 11, CO-1, CO-3 and CO-5): every volcano is
+    /// weathered by its own recorded years (`cartalith_terrain::volcano_age`): an old one lower, rounder, gullied, its
+    /// crater or caldera filled; one under 10 000 years as built. Domes and maars by their parent's years; the deep-zoom
+    /// furrows by the same rule. Placement, draws, `volcanic_field` and the ages themselves do not move. On a planet it
+    /// also lets a dome or a maar be sited across the map's seam (NQ-6, Ruling LC item 19), so those worlds move once.
+    /// Acts with `edifice_model` and `morphometry`; inert without them, and on the reference's cone.
+    ///
+    /// **`false` here and, until the owner has seen its frames (OG-2, OG-10), in the app too** (`DECISIONS.md` §7p, the
+    /// R1.5 amendment: `REFACTOR_PLAN.md` D-2). No `params::PARAMS` row until it is switched on: a row would write
+    /// `false` into every project saved meanwhile.
+    pub age_weathering: bool,
 }
 
 /// `state.crater` (reference HTML line 2267).
@@ -747,6 +758,15 @@ pub struct CraterParams {
     /// morphological 0-1 term for how worn each crater looks. Three different
     /// quantities. See `cartalith_terrain::CRATER_SURFACE_AGE_MYR`.
     pub surface_age_myr: f64,
+
+    /// R1.5 C-6b (CO-4, CO-10; owner Ruling LC items 20 and 34): each crater starts at the measured depth for its size and wears by its
+    /// own age and by the ground it struck, fast in a mountain belt, slowly elsewhere (`cartalith_terrain::crater_age`);
+    /// [`Self::age`] then sets the wear speed (0.5 the owner's choice, 0 slowest, never none); and on a world with no causal belt the
+    /// land levelling leaves the craters' relief alone. Inert without [`Self::physical_model`].
+    ///
+    /// **`false` here and in the app** until its switch-on commit (approved, Ruling LC item 34). It has no `PARAMS` row on purpose: a row
+    /// would write `false` into every project saved meanwhile (`REFACTOR_PLAN.md` D-2). Temporary (Ruling LE).
+    pub own_age: bool,
 }
 
 /// `state.planet` (reference HTML lines 2277-2279), minus `radiusRel`
@@ -2417,6 +2437,8 @@ impl WorldParams {
                 // The "Volcano leftovers" row: off on the parity path (see the fields).
                 super_scalloped_rim: false,
                 maar_water_sites: false,
+                // C-5: off on the parity path (see the field).
+                age_weathering: false,
             },
             // `physical_model: false` HERE and `true` in the shipped app, on
             // purpose. `WorldParams::defaults` is what ~28 golden suites mean
@@ -2435,6 +2457,7 @@ impl WorldParams {
                 age: 0.50,
                 physical_model: false,
                 surface_age_myr: cartalith_terrain::CRATER_SURFACE_AGE_MYR,
+                own_age: false,
             },
             planet: PlanetParams { g: 1.0, rotation_hours: 24.0, axial_tilt_deg: 23.4 },
             climate: ClimateInputParams {
@@ -4390,11 +4413,11 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     let mut volcanic_field = vec![0f32; p.gw * p.gh];
     let mut impact_field = vec![0f32; p.gw * p.gh];
     let mut volcano_trace = relief::volcanism(p, volc_count, &stress, &plate_id, &plates, &mut field, &mut volcanic_field);
-    relief::craters(p, &mut field, &mut impact_field);
+    let crater_relief = relief::craters(p, &sea, belt_weight.as_deref(), &mut field, &mut impact_field);
     let (world_top, early_sea) = relief::ceiling(p, &sea, &mut field);
     let sea_level = relief::settle_sea_level(p, &sea, early_sea, &field);
     let land_at_remap =
-        relief::remap_land(p, sea_level, sea.causal_sea, belt_weight, belt_rock.is_some(), &volcanic_field, &mut field);
+        relief::remap_land(p, sea_level, sea.causal_sea, belt_weight, belt_rock.is_some(), &volcanic_field, crater_relief, &mut field);
     let super_site = relief::old_volcano_kinds(
         p,
         sea_level,

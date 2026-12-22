@@ -1,0 +1,135 @@
+//! Throw-away (C-6b evidence, never committed into `src/`): what `crater.own_age` does to the settlements, and why. Kept in
+//! `docs/evidence/refactor-r1.5-c6b-2026-12-22/tools/`; to run it, copy it to `crates/cartalith-godot/src/`, add
+//! `#[cfg(test)] mod crater_age_civ;` to `lib.rs`, and
+//! `cargo test -p cartalith-godot --lib crater_age_civ -- --ignored --nocapture`.
+use crate::{coarse_ocean_wind_fields, compute_civilisation};
+use cartalith_engine::{WorldParams, WorldState};
+use cartalith_terrain::crater_age::WearRule;
+use std::sync::Arc;
+
+const EARTH: Option<[f64; 5]> = Some([0.30, 0.50, 0.60, 0.60, 0.20]);
+/// The variants, as `tests/support/crater_age_frames.rs` has them.
+const RULES: [(&str, WearRule); 4] = [
+    ("approved", WearRule::APPROVED),
+    ("A", WearRule { settled_share: 0.59, quiet_m_per_myr: 1.0, belt_m_per_myr: 180.0, belt_bite: 2.0, rim_fade_per_myr: 0.13 }),
+    ("B", WearRule { rim_fade_per_myr: 0.0, ..WearRule::APPROVED }),
+    ("C", WearRule { quiet_m_per_myr: 1.0, rim_fade_per_myr: 0.0, ..WearRule::APPROVED }),
+];
+
+fn params(seed: i32, arch: Option<[f64; 5]>, km: f64, planet: bool) -> WorldParams {
+    let mut p = crate::params::defaults();
+    (p.gw, p.gh, p.world, p.map_width_km, p.sea_level, p.use_gpu) = (2048, if planet { 1024 } else { 1311 }, planet, km, 0.42, false);
+    p.tect.seed = seed;
+    if let Some(k) = arch {
+        p.world_structure = cartalith_engine::WorldStructureParams { enabled: true, continentality: k[0], fragmentation: k[1], tectonic_energy: k[2], ocean_depth: k[3], hotspot_density: k[4] };
+        cartalith_engine::apply_world_structure_derivation(&mut p);
+    }
+    cartalith_engine::resolve_peak(&mut p);
+    p
+}
+
+/// Total, the first 40 (the placed ones; the cap of `place_settlements_on_rivers` at this size), the hamlets after them, and the
+/// roads: visible ways and their meeting points away from a place.
+struct Civ {
+    s: Vec<(i64, i64, i64)>,
+    ways: usize,
+    junctions: usize,
+}
+
+fn civ(p: &WorldParams, ws: &WorldState) -> Civ {
+    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
+    let c = compute_civilisation(ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
+    let placed = &c.settlements[..c.settlements.len().min(40)];
+    Civ {
+        s: c.settlements.iter().map(|s| (s.placement.x as i64, s.placement.y as i64, i64::from(s.pop))).collect(),
+        ways: c.ways.iter().filter(|w| !w.hidden).count(),
+        junctions: cartalith_civ::junction::civ_junctions(&c.ways, placed).len(),
+    }
+}
+
+fn line(tag: &str, a: &Civ, b: &Civ) {
+    let near = |s: &(i64, i64, i64), v: &[(i64, i64, i64)], d: i64| v.iter().any(|t| (t.0 - s.0).pow(2) + (t.1 - s.1).pow(2) <= d * d);
+    let base = |c: &Civ| c.s[..c.s.len().min(40)].to_vec();
+    let (pa, pb) = (base(a), base(b));
+    println!(
+        "C6S\t{tag}\tplaces {}\tplaced {}\troadside hamlets {}\tplaced on the same cell as today {}, within 20 cells {}\tways {}\troad meetings {}",
+        b.s.len(), pb.len(), b.s.len() - pb.len(), pa.iter().filter(|s| near(s, &pb, 0)).count(), pa.iter().filter(|s| near(s, &pb, 20)).count(), b.ways, b.junctions
+    );
+}
+
+/// Every rule on six worlds, against today.
+#[test]
+#[ignore = "generates 30 worlds"]
+fn settlements_by_rule() {
+    for (seed, arch, km, planet) in [(4242, EARTH, 800.0, false), (246371, EARTH, 800.0, false), (314159, EARTH, 800.0, false), (483920, None, 800.0, false), (12345, EARTH, 3200.0, false), (4242, EARTH, 40_075.0, true)] {
+        let mut p = params(seed, arch, km, planet);
+        let a = civ(&p, &cartalith_engine::generate_terrain(&p));
+        line(&format!("{seed} {km} today"), &a, &a);
+        p.crater.own_age = true;
+        for (name, rule) in RULES {
+            p.crater.wear = rule;
+            line(&format!("{seed} {km} {name}"), &a, &civ(&p, &cartalith_engine::generate_terrain(&p)));
+        }
+    }
+}
+
+/// Why seed 4242 at 800 km changes so much: today's world with one part at a time taken from the approved rule's world, and today's
+/// world after a change that means nothing.
+#[test]
+#[ignore = "generates 7 worlds"]
+fn why_4242() {
+    let p = params(4242, EARTH, 800.0, false);
+    let mut off = cartalith_engine::generate_terrain(&p);
+    let mut q = p.clone();
+    q.crater.own_age = true;
+    let mut on = cartalith_engine::generate_terrain(&q);
+    let base = civ(&p, &off);
+    // `WorldState` is not `Clone`: `swap` exchanges parts of the two worlds, and doing it again puts them back.
+    let mut show = |off: &mut WorldState, on: &mut WorldState, tag: &str, swap: &mut dyn FnMut(&mut WorldState, &mut WorldState)| {
+        swap(off, on);
+        line(tag, &base, &civ(&p, off));
+        swap(off, on);
+    };
+    use std::mem::swap;
+    let near_crater = {
+        let d_min = cartalith_terrain::crater_min_diameter_km(800.0, 2048);
+        let n = cartalith_terrain::auto_crater_count(4242, p.crater.count, 800.0 * 800.0 * 1311.0 / 2048.0, d_min, 100.0);
+        let mut m = vec![false; 2048 * 1311];
+        for c in cartalith_terrain::place_craters(2048, 1311, 4242, 800.0, p.planet.g, n, true, d_min) {
+            let r = 1.3 * c.rad_cells.max(1.5);
+            for y in (c.cy - r).max(0.0) as usize..=((c.cy + r) as usize).min(1310) {
+                for x in (c.cx - r).max(0.0) as usize..=((c.cx + r) as usize).min(2047) {
+                    m[y * 2048 + x] |= (x as f64 - c.cx).hypot(y as f64 - c.cy) <= r;
+                }
+            }
+        }
+        m
+    };
+    let mix = |inside: bool, off: &WorldState, on: &WorldState| -> Arc<Vec<f32>> { Arc::new((0..off.field.len()).map(|i| if near_crater[i] == inside { on.field[i] } else { off.field[i] }).collect()) };
+    let (mut inside, mut outside) = (mix(true, &off, &on), mix(false, &off, &on));
+    show(&mut off, &mut on, "sea level only", &mut |w, o| swap(&mut w.sea_level, &mut o.sea_level));
+    show(&mut off, &mut on, "ground in the craters only", &mut |w, _| swap(&mut w.field, &mut inside));
+    show(&mut off, &mut on, "ground outside the craters only", &mut |w, _| swap(&mut w.field, &mut outside));
+    show(&mut off, &mut on, "all ground", &mut |w, o| swap(&mut w.field, &mut o.field));
+    show(&mut off, &mut on, "all ground and the sea level", &mut |w, o| { swap(&mut w.field, &mut o.field); swap(&mut w.sea_level, &mut o.sea_level) });
+    show(&mut off, &mut on, "weather only", &mut |w, o| { swap(&mut w.temperature, &mut o.temperature); swap(&mut w.rainfall, &mut o.rainfall) });
+    show(&mut off, &mut on, "rivers only", &mut |w, o| {
+        swap(&mut w.flow_discharge, &mut o.flow_discharge);
+        swap(&mut w.channels, &mut o.channels);
+        swap(&mut w.stream_order, &mut o.stream_order);
+        swap(&mut w.river_mask, &mut o.river_mask);
+        swap(&mut w.river_floor, &mut o.river_floor);
+    });
+    show(&mut off, &mut on, "everything (the approved rule's world)", &mut |w, o| swap(w, o));
+    // Changes that mean nothing: what the placement does with noise alone.
+    for k in [1u32, 2, 3, 4] {
+        let mut r = cartalith_rng::Mulberry32::new(k);
+        let mut noisy = Arc::new(off.field.iter().map(|&h| if f64::from(h) > off.sea_level + 1e-4 { h + (r.next_f64() as f32 - 0.5) * 2.0e-6 } else { h }).collect::<Vec<f32>>());
+        show(&mut off, &mut on, &format!("today, 3 cm of noise on the ground, draw {k}"), &mut |w, _| swap(&mut w.field, &mut noisy));
+    }
+    for (tag, count, age) in [("today, crater count 99", 99, 0.5), ("today, crater count 101", 101, 0.5), ("today, slider 0.49", 100, 0.49), ("today, slider 0.51", 100, 0.51), ("no craters", 0, 0.5)] {
+        let mut r = p.clone();
+        (r.crater.count, r.crater.age) = (count, age);
+        line(tag, &base, &civ(&r, &cartalith_engine::generate_terrain(&r)));
+    }
+}

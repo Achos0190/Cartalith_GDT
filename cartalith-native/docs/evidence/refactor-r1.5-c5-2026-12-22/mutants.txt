@@ -1,0 +1,25 @@
+KILLED      fresh_limit                a_young_edifice_is_as_built, craters_go_before_calderas, late_kinds_are_weathered_by_their_parent, maars_silt_up, test, the_frame_takes_each_rows_age, young_is_fresh_and_age_only_wears
+KILLED      cone_height_scale          scoria_cones_follow_woods_ages, test
+KILLED      crater_for_caldera         an_old_caldera_is_the_aged_stamps, craters_go_before_calderas, test
+KILLED      maar_scale                 late_kinds_are_weathered_by_their_parent, maars_silt_up, test
+KILLED      age_guessed                an_unknown_age_is_not_guessed, test, the_frame_takes_each_rows_age
+KILLED      soft_min_divisor           test, the_soft_minimum_only_lowers
+KILLED      young_gullied              a_young_edifice_is_as_built, an_old_edifice_is_lower_rounder_filled_and_gullied, test
+KILLED      tip_sharp                  an_old_edifice_is_lower_rounder_filled_and_gullied, test
+KILLED      crater_not_filled          an_old_caldera_is_the_aged_stamps, an_old_edifice_is_lower_rounder_filled_and_gullied, test
+KILLED      gully_floor                an_old_gully_never_cuts_under_the_plain, test
+KILLED      caldera_old_profile_blind  an_old_caldera_is_the_aged_stamps, test
+KILLED      maar_not_silted            late_kinds_are_weathered_by_their_parent, test
+KILLED      dome_not_lowered           late_kinds_are_weathered_by_their_parent, test
+KILLED      dome_edge_steep            late_kinds_are_weathered_by_their_parent, test
+KILLED      seam_not_wrapped           a_late_kind_crosses_a_planets_seam, test
+KILLED      seam_distance              a_late_kind_crosses_a_planets_seam, test
+KILLED      super_counted_twice        a_supervolcanos_rim_is_worn_and_its_filled_depth_is_not_counted_twice, test
+KILLED      super_wall_fresh           a_supervolcanos_rim_is_worn_and_its_filled_depth_is_not_counted_twice, test
+KILLED      furrows_blind              furrows_follow_the_edifices_age, test
+KILLED      frame_blind                test, the_frame_takes_each_rows_age
+all killed
+
+real	10m3.116s
+user	0m0.031s
+sys	0m0.078s

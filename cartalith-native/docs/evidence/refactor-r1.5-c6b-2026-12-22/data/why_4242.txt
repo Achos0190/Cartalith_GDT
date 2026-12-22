@@ -1,0 +1,24 @@
+C6S	sea level only	places 45	placed 40	roadside hamlets 5	placed on the same cell as today 16, within 20 cells 30	ways 48	road meetings 20
+C6S	ground in the craters only	places 48	placed 40	roadside hamlets 8	placed on the same cell as today 39, within 20 cells 40	ways 53	road meetings 35
+C6S	ground outside the craters only	places 44	placed 40	roadside hamlets 4	placed on the same cell as today 30, within 20 cells 37	ways 48	road meetings 24
+C6S	all ground	places 44	placed 40	roadside hamlets 4	placed on the same cell as today 30, within 20 cells 37	ways 44	road meetings 18
+C6S	all ground and the sea level	places 44	placed 40	roadside hamlets 4	placed on the same cell as today 23, within 20 cells 33	ways 48	road meetings 21
+C6S	weather only	places 45	placed 40	roadside hamlets 5	placed on the same cell as today 36, within 20 cells 38	ways 50	road meetings 26
+C6S	rivers only	places 45	placed 40	roadside hamlets 5	placed on the same cell as today 34, within 20 cells 38	ways 50	road meetings 27
+C6S	everything (the approved rule's world)	places 40	placed 40	roadside hamlets 0	placed on the same cell as today 21, within 20 cells 31	ways 42	road meetings 9
+C6S	today, 3 cm of noise on the ground, draw 1	places 48	placed 40	roadside hamlets 8	placed on the same cell as today 40, within 20 cells 40	ways 53	road meetings 35
+C6S	today, 3 cm of noise on the ground, draw 2	places 48	placed 40	roadside hamlets 8	placed on the same cell as today 40, within 20 cells 40	ways 53	road meetings 35
+C6S	today, 3 cm of noise on the ground, draw 3	places 48	placed 40	roadside hamlets 8	placed on the same cell as today 40, within 20 cells 40	ways 53	road meetings 35
+C6S	today, 3 cm of noise on the ground, draw 4	places 48	placed 40	roadside hamlets 8	placed on the same cell as today 40, within 20 cells 40	ways 53	road meetings 35
+C6S	today, crater count 99	places 45	placed 40	roadside hamlets 5	placed on the same cell as today 30, within 20 cells 36	ways 50	road meetings 21
+C6S	today, crater count 101	places 48	placed 40	roadside hamlets 8	placed on the same cell as today 40, within 20 cells 40	ways 53	road meetings 35
+C6S	today, slider 0.49	places 48	placed 40	roadside hamlets 8	placed on the same cell as today 40, within 20 cells 40	ways 53	road meetings 35
+C6S	today, slider 0.51	places 48	placed 40	roadside hamlets 8	placed on the same cell as today 40, within 20 cells 40	ways 53	road meetings 35
+
+C6S	sea level 0.688698 -> 0.688740, 1.14 m
+C6S	cells: land to sea 2220, sea to land 1217; today's land under the new sea level 5629
+C6S	today's 40 placed towns: 26 within 6 cells of the sea; of the 19 that move, 17
+C6S	new world, today's sea level	places 42	placed 40	roadside hamlets 2	placed on the same cell as today 24, within 20 cells 33	ways 43	road meetings 14
+C6S	new world, today's ground and sea level	places 43	placed 40	roadside hamlets 3	placed on the same cell as today 30, within 20 cells 36	ways 48	road meetings 20
+C6S	new world, today's rivers	places 43	placed 40	roadside hamlets 3	placed on the same cell as today 23, within 20 cells 32	ways 46	road meetings 18
+C6S	new world, today's weather	places 42	placed 40	roadside hamlets 2	placed on the same cell as today 21, within 20 cells 32	ways 45	road meetings 15

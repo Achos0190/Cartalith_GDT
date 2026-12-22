@@ -67,6 +67,7 @@
 //!   supervolcano.
 
 use crate::{edifice_shape, Edifice, EdificeKind, PlacedEdifice, VolcanicSetting};
+use crate::volcano_age;
 use crate::volcano_attr::{activity, years, Activity};
 use cartalith_jsmath::js_atan2;
 
@@ -147,9 +148,14 @@ fn crater_of(r_cells: f64, cell_km: f64) -> (f64, f64) {
 /// saturation, which acts only near the world's top (a caldera lowers a
 /// summit). Updates each row's `crater` to the shape now in the field.
 ///
+/// `aged` (C-5, CO-3; the same switch the stamps read): both profiles are the
+/// aged ones (`Edifice::aged`), so an old caldera has a filled floor and a worn
+/// rim. It must be what the stamp was given, or the difference is not the
+/// stamp's. A row without its years is re-profiled age-blind.
+///
 /// Must never: touch an edifice that is not a stratocone, or a cell outside
 /// a re-profiled edifice's disc; raise a cell above `top` or below 0.
-pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mut [PlacedEdifice], cell_km: f64, top: f32) -> CalderaReport {
+pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mut [PlacedEdifice], cell_km: f64, top: f32, aged: bool) -> CalderaReport {
     let mut rep = CalderaReport::default();
     for e in edifices.iter_mut() {
         if e.kind != Some(EdificeKind::Strato) {
@@ -175,12 +181,21 @@ pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mu
             (true, false) => rep.to_crater += 1,
             _ => rep.calderas += 1,
         }
-        let old = Edifice::new(old_s, e.h, e.r, e.cx, e.cy, e.age);
-        let new = Edifice::new(new_s, e.h, e.r, e.cx, e.cy, e.age);
+        // The shape with (`collapse`) a caldera or a summit crater, and the share of its depth still open.
+        let shape = |s: crate::EdificeShape, collapse: bool| match e.years.filter(|_| aged) {
+            Some(y) => {
+                let w = volcano_age::weathering(EdificeKind::Strato, collapse, y);
+                (Edifice::aged(s, EdificeKind::Strato, w, e.h, e.r, e.cx, e.cy), w.crater)
+            }
+            None => (Edifice::new(s, e.h, e.r, e.cx, e.cy, e.age), 1.0),
+        };
+        let (old, _) = shape(old_s, e.crater.is_none());
+        let (new, open) = shape(new_s, caldera);
         // The resurgent dome: a smooth bump centred on the floor, `(1-u^2)^2`
         // so it meets the floor with zero slope at its edge.
         let dome_r = new_s.floor * RESURGENT_RADIUS_OF_FLOOR;
-        let dome_h = if caldera { RESURGENT_HEIGHT_OF_DEPTH * new_s.depth * e.h } else { 0.0 };
+        // Buried with the floor it stands on as an aged caldera fills (`open`).
+        let dome_h = if caldera { RESURGENT_HEIGHT_OF_DEPTH * new_s.depth * new.h * open } else { 0.0 };
         let r = e.r;
         let x0 = (((e.cx - r) as i64).max(0)) as usize;
         let x1 = (((e.cx + r) as i64).min(gw as i64 - 1)).max(0) as usize;
@@ -216,10 +231,13 @@ pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mu
 /// A lava dome's height range, metres: Novarupta 200 ft (about 60 m) to
 /// Peléan spines of 300-350 m (research §2.2, cited); the draw is a hash of
 /// the dome's position inside 100-300 m (a judgement inside the cited span).
+/// The upper end is a cap on every world (owner Ruling LC item 35,
+/// 2026-12-22), whatever width the grid forces on the dome.
 pub const DOME_H_M: (f64, f64) = (100.0, 300.0);
 /// A growing dome's height over its width: 0.125-0.35 (Mori & Oshima 2013, 9
 /// domes; research §2.2). The hash picks inside 0.15-0.30, a judgement that
-/// keeps clear of both cited ends.
+/// keeps clear of both cited ends. A dome the grid widens past what 300 m can
+/// carry is flatter than this ([`DOME_H_M`]'s cap).
 pub const DOME_ASPECT: (f64, f64) = (0.15, 0.30);
 /// The fewest grid cells a dome or a maar crater spans across. A labelled
 /// judgement, the grid's resolution floor (as `CINDER_MIN_RADIUS_CELLS` for
@@ -286,6 +304,27 @@ pub struct LateKinds {
     /// `VolcanismParams::maar_water_sites`: a maar's site chosen by water
     /// (see [`late_kinds`]); `false` is the eight-bearing rule bit for bit.
     pub maar_water: bool,
+    /// `VolcanismParams::age_weathering` (C-5, CO-5): each dome and maar is
+    /// weathered by its parent's years (`volcano_age::weathering`). Which are
+    /// placed, and where, does not change. `false` is the fresh form.
+    pub aged: bool,
+    /// The map is a planet whose left and right edges meet, and a site, its
+    /// distances and its stamp may cross that seam (NQ-6, owner Ruling LC item
+    /// 19). `false` is a map with edges, which refuses a site there.
+    pub wrap: bool,
+}
+
+/// `x` as a column of a map `gw` wide: wrapped round a planet, `None` off a map
+/// with edges.
+fn column(x: i64, gw: usize, wrap: bool) -> Option<usize> {
+    if wrap { Some(x.rem_euclid(gw as i64) as usize) } else { (x >= 0 && x < gw as i64).then_some(x as usize) }
+}
+
+/// The distance in cells between two points on a map `gw` wide, the short way
+/// round on a planet.
+fn apart(ax: f64, ay: f64, bx: f64, by: f64, gw: usize, wrap: bool) -> f64 {
+    let dx = (ax - bx).abs();
+    (if wrap { dx.min(gw as f64 - dx) } else { dx }).hypot(ay - by)
 }
 
 /// The distance in cells from `(sx, sy)` to the nearest open water -- a
@@ -293,21 +332,22 @@ pub struct LateKinds {
 /// when there is none in reach (never a stand-in distance). A disc scan;
 /// `reach` is a few cells, so it is cheap per site.
 #[allow(clippy::too_many_arguments)]
-fn nearest_water(field: &[f32], gw: usize, gh: usize, sea: f64, chan: Option<&[u8]>, sx: f64, sy: f64, reach: f64) -> Option<f64> {
+fn nearest_water(field: &[f32], gw: usize, gh: usize, sea: f64, chan: Option<&[u8]>, sx: f64, sy: f64, reach: f64, wrap: bool) -> Option<f64> {
     let r = reach.ceil() as i64;
     let (cx, cy) = (sx as i64, sy as i64);
     let mut best: Option<f64> = None;
     for dy in -r..=r {
         for dx in -r..=r {
-            let (x, y) = (cx + dx, cy + dy);
-            if x < 0 || y < 0 || x >= gw as i64 || y >= gh as i64 {
+            let y = cy + dy;
+            let Some(x) = column(cx + dx, gw, wrap) else { continue };
+            if y < 0 || y >= gh as i64 {
                 continue;
             }
             let d = ((dx * dx + dy * dy) as f64).sqrt();
             if d > reach || best.is_some_and(|b| b <= d) {
                 continue;
             }
-            let i = y as usize * gw + x as usize;
+            let i = y as usize * gw + x;
             if (field[i] as f64) < sea || chan.is_some_and(|c| c.get(i).is_some_and(|&v| v != 0)) {
                 best = Some(d);
             }
@@ -413,6 +453,16 @@ fn lerp(r: (f64, f64), u: f64) -> f64 {
 /// upslope: those pocket cells, and only cells that were not already in a
 /// closed hollow, are raised to the pocket's spill level, so a dome leaves
 /// no new pond behind it.
+///
+/// **`which.aged`** (C-5, CO-5): the form is weathered by the parent's years. A
+/// dome lowers a little and its steep margin becomes a talus slope; a maar's
+/// floor rises as it silts up (its walls stay, so it fills from the bottom)
+/// and its ring wears down with it. The site rules read the fresh form, so
+/// the count and the sites do not change with age. A parent without recorded
+/// years gives the fresh form.
+///
+/// **`which.wrap`** (NQ-6): on a planet a site, the ground it is tested
+/// against and its stamp cross the date line; its row's centre is on the map.
 #[allow(clippy::too_many_arguments)]
 pub fn late_kinds(
     which: LateKinds,
@@ -430,7 +480,8 @@ pub fn late_kinds(
     let mut rep = LateReport::default();
     let n0 = edifices.len();
     let m2n = |m: f64| m / m_per_unit.max(1e-6);
-    let in_grid = |x: f64, y: f64, pad: f64| x >= pad && y >= pad && x < gw as f64 - 1.0 - pad && y < gh as f64 - 1.0 - pad;
+    let wrap = which.wrap;
+    let in_grid = |x: f64, y: f64, pad: f64| (wrap || (x >= pad && x < gw as f64 - 1.0 - pad)) && y >= pad && y < gh as f64 - 1.0 - pad;
     let land_at = |f: &[f32], x: f64, y: f64| f[(y as usize) * gw + x as usize] as f64 >= sea;
     let river_at = |x: usize, y: usize| chan.is_some_and(|c| c.get(y * gw + x).is_some_and(|&v| v != 0));
     for k in 0..n0 {
@@ -446,8 +497,9 @@ pub fn late_kinds(
             let hm = lerp(DOME_H_M, h01(p.cx, p.cy, 0x0D01));
             let aspect = lerp(DOME_ASPECT, h01(p.cx, p.cy, 0x0D02));
             let w_km = (hm / 1000.0 / aspect).max(MIN_ACROSS_CELLS * cell_km);
-            // The width floor keeps the aspect: a floored dome is taller.
-            let hm = aspect * w_km * 1000.0;
+            // The width floor keeps the aspect, so a floored dome is taller, but never over the cited height: on a grid of
+            // 20 km a cell the aspect alone made domes of 9 to 11 km (owner Ruling LC item 35: 300 m on every world).
+            let hm = (aspect * w_km * 1000.0).min(DOME_H_M.1);
             (w_km / cell_km / 2.0, m2n(hm), 0.0, 0.0, DOME_T, 0x0D10)
         } else {
             let d_km = lerp(MAAR_DIAMETER_KM, h01(p.cx, p.cy, 0x3A01)).max(MIN_ACROSS_CELLS * cell_km);
@@ -485,6 +537,8 @@ pub fn late_kinds(
         // cells, ground height, site).
         let mut best: Option<(f64, f64, (f64, f64))> = None;
         for &(sx, sy) in &sites {
+            // On the map: `rem_euclid` rounds a tiny negative up to `gw` itself, which is column 0.
+            let sx = if wrap { Some(sx.rem_euclid(gw as f64)).filter(|&x| x < gw as f64).unwrap_or(0.0) } else { sx };
             // The maar diagnostic: one refused site, by reason.
             let tally = |rep: &mut LateReport, r: MaarRefusal| {
                 if want_maar {
@@ -503,7 +557,9 @@ pub fn late_kinds(
                     if ((dx * dx + dy * dy) as f64).sqrt() > clear_r {
                         continue;
                     }
-                    let (x, y) = ((sx as i64 + dx) as usize, (sy as i64 + dy) as usize);
+                    // `in_grid` cleared the disc of every edge that does not wrap.
+                    let Some(x) = column(sx as i64 + dx, gw, wrap) else { continue };
+                    let y = (sy as i64 + dy) as usize;
                     if river_at(x, y) {
                         bad = Some(MaarRefusal::RiverInCrater);
                         break 'cells;
@@ -517,7 +573,7 @@ pub fn late_kinds(
             // Never on another edifice's summit zone (a crater or caldera).
             if bad.is_none()
                 && edifices[..n0].iter().enumerate().any(|(q, o)| {
-                    q != k && crate::volcano_attr::summit_zone_t(o).is_some_and(|zt| (sx - o.cx).hypot(sy - o.cy) < o.r * zt + clear_r)
+                    q != k && crate::volcano_attr::summit_zone_t(o).is_some_and(|zt| apart(sx, sy, o.cx, o.cy, gw, wrap) < o.r * zt + clear_r)
                 })
             {
                 bad = Some(MaarRefusal::Summit);
@@ -536,11 +592,12 @@ pub fn late_kinds(
                     let mut c = false;
                     'scan: for dy in -reach..=reach {
                         for dx in -reach..=reach {
-                            let (x, y) = (sx as i64 + dx, sy as i64 + dy);
-                            if x < 0 || y < 0 || x >= gw as i64 || y >= gh as i64 || ((dx * dx + dy * dy) as f64).sqrt() * cell_km > MAAR_COAST_KM {
+                            let y = sy as i64 + dy;
+                            let Some(x) = column(sx as i64 + dx, gw, wrap) else { continue };
+                            if y < 0 || y >= gh as i64 || ((dx * dx + dy * dy) as f64).sqrt() * cell_km > MAAR_COAST_KM {
                                 continue;
                             }
-                            if (field[y as usize * gw + x as usize] as f64) < sea {
+                            if (field[y as usize * gw + x] as f64) < sea {
                                 c = true;
                                 break 'scan;
                             }
@@ -552,7 +609,7 @@ pub fn late_kinds(
                 // sea) within `MAAR_WATER_KM` of the site, in cells -- the
                 // phreatomagmatic setting (see the doc); it also makes the
                 // site wet.
-                let water = if by_water { nearest_water(field, gw, gh, sea, chan, sx, sy, MAAR_WATER_KM / cell_km) } else { None };
+                let water = if by_water { nearest_water(field, gw, gh, sea, chan, sx, sy, MAAR_WATER_KM / cell_km, wrap) } else { None };
                 if !(wet || coast || water.is_some()) {
                     tally(&mut rep, MaarRefusal::Dry);
                     why = 1;
@@ -570,7 +627,8 @@ pub fn late_kinds(
                         if ((dx * dx + dy * dy) as f64).sqrt() > rc {
                             continue;
                         }
-                        let v = field[(sy as i64 + dy) as usize * gw + (sx as i64 + dx) as usize] as f64;
+                        let Some(x) = column(sx as i64 + dx, gw, wrap) else { continue };
+                        let v = field[(sy as i64 + dy) as usize * gw + x] as f64;
                         hi = hi.max(v);
                         lo = lo.min(v);
                     }
@@ -614,19 +672,27 @@ pub fn late_kinds(
             let mut b = Vec::new();
             for dy in -win..=win {
                 for dx in -win..=win {
-                    let (x, y) = (sx as i64 + dx, sy as i64 + dy);
-                    if x >= 0 && y >= 0 && x < gw as i64 && y < gh as i64 {
-                        b.push((y as usize * gw + x as usize, field[y as usize * gw + x as usize]));
+                    let y = sy as i64 + dy;
+                    if let Some(x) = column(sx as i64 + dx, gw, wrap)
+                        && y >= 0
+                        && y < gh as i64
+                    {
+                        b.push((y as usize * gw + x, field[y as usize * gw + x]));
                     }
                 }
             }
             before = b;
         }
+        // C-5, CO-5: the form left after the parent's years.
+        let made = if want_dome { EdificeKind::Dome } else { EdificeKind::Maar };
+        let w = p.years.filter(|_| which.aged).map_or(volcano_age::Weathering::FRESH, |y| volcano_age::weathering(made, false, y));
+        let (h_n, ring_n) = (h_n * w.height, ring_n * w.crater);
         let rr = r_cells.ceil() as i64 + 1;
         for dy in -rr..=rr {
             for dx in -rr..=rr {
                 let (x, y) = (sx.round() as i64 + dx, sy.round() as i64 + dy);
-                if x < 0 || y < 0 || x >= gw as i64 || y >= gh as i64 {
+                let Some(xi) = column(x, gw, wrap) else { continue };
+                if y < 0 || y >= gh as i64 {
                     continue;
                 }
                 let t = (x as f64 - sx).hypot(y as f64 - sy) / r_cells;
@@ -636,23 +702,27 @@ pub fn late_kinds(
                 let add = if want_dome {
                     // A low dome (Blake's "torta", OSU Volcano World): flat
                     // top, steep margins.
-                    h_n * (1.0 - t.powi(4)).max(0.0).sqrt()
+                    let fresh = (1.0 - t.powi(4)).max(0.0).sqrt();
+                    // The talus slope an old dome's margin crumbles to: never above the fresh dome.
+                    let talus = (1.0 - t * t).max(0.0).powi(2);
+                    h_n * if w.crater < 1.0 { talus + (fresh - talus) * w.crater } else { fresh }
                 } else {
                     // In crater radii: a parabolic bowl below grade, a low
                     // ring crest just outside the crater rim.
                     let s = t * MAAR_OUTER;
-                    let bowl = if s < 1.0 { -depth_n * (1.0 - s * s) } else { 0.0 };
+                    // Silted up to `w.crater` of its depth: a flat floor between the fresh walls.
+                    let bowl = if s < 1.0 { -(depth_n * (1.0 - s * s)).min(depth_n * w.crater) } else { 0.0 };
                     let u = (s - 1.1) / 0.5;
                     let ring = if u.abs() < 1.0 { ring_n * (1.0 - u * u).powi(2) } else { 0.0 };
                     bowl + ring
                 };
-                let i = y as usize * gw + x as usize;
+                let i = y as usize * gw + xi;
                 // Ruling DJ item 2: a maar's ring, which may now reach past its
                 // cleared crater, never raises a river cell (it would dam the
                 // river the drawn channel follows) or a sea cell (it would
                 // make new land). Maars only: a dome keeps its stamp exactly
                 // as before the ruling (its whole disc was cleared).
-                if !want_dome && add > 0.0 && (river_at(x as usize, y as usize) || (field[i] as f64) < sea) {
+                if !want_dome && add > 0.0 && (river_at(xi, y as usize) || (field[i] as f64) < sea) {
                     continue;
                 }
                 // Bounded by the world's ceiling (`world_top`: 1, or Ruling
@@ -661,7 +731,7 @@ pub fn late_kinds(
             }
         }
         if want_dome {
-            rep.pocket_cells += fill_new_pockets(field, gw, gh, sea, &before, sx, sy, r_cells);
+            rep.pocket_cells += fill_new_pockets(field, gw, sea, &before, sx, sy, r_cells, wrap);
             rep.domes += 1;
         } else {
             rep.maars += 1;
@@ -672,7 +742,7 @@ pub fn late_kinds(
             cy: sy,
             r: r_cells,
             h: if want_dome { h_n } else { ring_n },
-            kind: Some(if want_dome { EdificeKind::Dome } else { EdificeKind::Maar }),
+            kind: Some(made),
             age: p.age,
             years: p.years,
             crater: if want_dome { None } else { Some((0.3 / MAAR_OUTER, 1.0 / MAAR_OUTER)) },
@@ -687,22 +757,27 @@ pub fn late_kinds(
 /// heights before the dome; a window-local priority flood from its border
 /// gives each cell's spill level before and after. A cell is raised only
 /// where the dome made it a pit (pooled after, not before), and never one
-/// inside the dome's own disc. Returns the cells raised.
+/// inside the dome's own disc. `wrap`: the window may cross a planet's seam.
+/// Returns the cells raised.
 #[allow(clippy::too_many_arguments)]
-fn fill_new_pockets(field: &mut [f32], gw: usize, _gh: usize, sea: f64, before: &[(usize, f32)], sx: f64, sy: f64, r_cells: f64) -> usize {
+fn fill_new_pockets(field: &mut [f32], gw: usize, sea: f64, before: &[(usize, f32)], sx: f64, sy: f64, r_cells: f64, wrap: bool) -> usize {
     use std::cmp::Reverse;
     use std::collections::{BinaryHeap, HashMap};
     let pos: HashMap<usize, usize> = before.iter().enumerate().map(|(k, &(i, _))| (i, k)).collect();
+    // The window position of `i`'s neighbour one step along `(dx, dy)`, `None` outside the window or the map.
+    let next = |i: usize, dx: i64, dy: i64| -> Option<usize> {
+        let x = column((i % gw) as i64 + dx, gw, wrap)?;
+        let y = usize::try_from((i / gw) as i64 + dy).ok()?;
+        pos.get(&(y * gw + x)).copied()
+    };
+    const STEPS: [(i64, i64); 4] = [(-1, 0), (1, 0), (0, -1), (0, 1)];
     let flood = |h: &dyn Fn(usize) -> f32| -> Vec<f32> {
         let n = before.len();
         let mut lvl: Vec<f32> = (0..n).map(|k| h(before[k].0)).collect();
         let mut closed = vec![false; n];
         let mut heap = BinaryHeap::new();
         for (k, &(i, _)) in before.iter().enumerate() {
-            let (x, y) = (i % gw, i / gw);
-            let border = [(x as i64 - 1, y as i64), (x as i64 + 1, y as i64), (x as i64, y as i64 - 1), (x as i64, y as i64 + 1)]
-                .iter()
-                .any(|&(a, b)| a < 0 || b < 0 || !pos.contains_key(&(b as usize * gw + a as usize)));
+            let border = STEPS.iter().any(|&(dx, dy)| next(i, dx, dy).is_none());
             if border || (lvl[k] as f64) < sea {
                 closed[k] = true;
                 heap.push(Reverse((lvl[k].max(0.0).to_bits(), k)));
@@ -711,12 +786,8 @@ fn fill_new_pockets(field: &mut [f32], gw: usize, _gh: usize, sea: f64, before: 
         while let Some(Reverse((hb, k))) = heap.pop() {
             let hc = f32::from_bits(hb);
             let i = before[k].0;
-            let (x, y) = (i % gw, i / gw);
-            for (a, b) in [(x as i64 - 1, y as i64), (x as i64 + 1, y as i64), (x as i64, y as i64 - 1), (x as i64, y as i64 + 1)] {
-                if a < 0 || b < 0 {
-                    continue;
-                }
-                let Some(&j) = pos.get(&(b as usize * gw + a as usize)) else { continue };
+            for (dx, dy) in STEPS {
+                let Some(j) = next(i, dx, dy) else { continue };
                 if closed[j] {
                     continue;
                 }
@@ -735,7 +806,7 @@ fn fill_new_pockets(field: &mut [f32], gw: usize, _gh: usize, sea: f64, before: 
     let mut raised = 0;
     for (k, &(i, h0)) in before.iter().enumerate() {
         let (x, y) = ((i % gw) as f64, (i / gw) as f64);
-        if (x - sx).hypot(y - sy) <= r_cells {
+        if apart(x, y, sx, sy, gw, wrap) <= r_cells {
             continue;
         }
         let was_pit = lv_before[k] > h0;
@@ -947,9 +1018,25 @@ fn rim_push(s: &SuperSite, u: f64, v: f64, x: f64, y: f64) -> f64 {
 /// the caldera and falls to 0 at the apron's edge, so the stamp still ends at
 /// exactly [`SUPER_APRON_OUT`] and nothing outside it moves. `false` is the
 /// exact ellipse, bit for bit.
+///
+/// `aged` (C-5, CO-3) is the row's years ([`super_years`]), `None` for the
+/// age-blind stamp. [`SUPER_DEPTH_M`] and [`SUPER_APRON_M`] already describe a
+/// caldera [`SUPER_LAST_ERUPTION_YEARS`] old after its filling, so only the
+/// years past that lower them; the ring-fault wall, stamped as if fresh, is
+/// worn back by its whole age, and the rim's scallops soften with it.
+///
+/// So a caldera far past that age fills until it holds no lake, while one at it
+/// keeps its lake: the exception owner Ruling LC item 35 (2026-12-22) makes to
+/// Ruling DJ item 3 (`cartalith-civ`'s
+/// `an_old_supervolcano_may_lose_its_lake_and_a_younger_one_keeps_it`).
 #[allow(clippy::too_many_arguments)]
-pub fn stamp_supervolcano(field: &mut [f32], volcanic_field: &mut [f32], gw: usize, gh: usize, s: &SuperSite, m_per_unit: f64, top: f32, scalloped: bool) -> usize {
-    let m2n = |m: f64| m / m_per_unit.max(1e-6);
+pub fn stamp_supervolcano(field: &mut [f32], volcanic_field: &mut [f32], gw: usize, gh: usize, s: &SuperSite, m_per_unit: f64, top: f32, scalloped: bool, aged: Option<f64>) -> usize {
+    let open = |y: f64| volcano_age::weathering(EdificeKind::Supervolcano, true, y).crater;
+    // The rim's crispness, the relief left past the age the constants describe, and the wall's inner edge.
+    let (crisp, left) = aged.map_or((1.0, 1.0), |y| (open(y), open(y) / open(SUPER_LAST_ERUPTION_YEARS)));
+    let worn_wall = SUPER_WORN_WALL * (1.0 - crisp);
+    let (wall_in, wall_w) = (0.85 - worn_wall, 0.15 + worn_wall);
+    let m2n = |m: f64| m * left / m_per_unit.max(1e-6);
     let (ca, sa) = (s.angle.cos(), s.angle.sin());
     let reach = s.a * SUPER_APRON_OUT + 1.0;
     let (x0, x1) = (((s.cx - reach).floor().max(0.0)) as usize, ((s.cx + reach).ceil() as usize).min(gw - 1));
@@ -977,7 +1064,7 @@ pub fn stamp_supervolcano(field: &mut [f32], volcanic_field: &mut [f32], gw: usi
             // fading to nothing at the apron's edge.
             let q = if scalloped {
                 let fade = if q <= 1.0 { 1.0 } else { (SUPER_APRON_OUT - q) / (SUPER_APRON_OUT - 1.0) };
-                q / (1.0 + rim_push(s, u, v, x as f64, y as f64) * fade)
+                q / (1.0 + rim_push(s, u, v, x as f64, y as f64) * fade * crisp)
             } else {
                 q
             };
@@ -985,7 +1072,7 @@ pub fn stamp_supervolcano(field: &mut [f32], volcanic_field: &mut [f32], gw: usi
             // 15 % (q 0.85..1), the floor inside it (a judgement: a wall of
             // a few kilometres on a 20-42 km caldera).
             let wall = {
-                let w = ((q - 0.85) / 0.15).clamp(0.0, 1.0);
+                let w = ((q - wall_in) / wall_w).clamp(0.0, 1.0);
                 w * w * (3.0 - 2.0 * w)
             };
             let mut add = -SUPER_DEPTH_M * (1.0 - wall);
@@ -1027,6 +1114,18 @@ pub fn stamp_supervolcano(field: &mut [f32], volcanic_field: &mut [f32], gw: usi
     n
 }
 
+/// How far inward the ring-fault wall is worn back once nothing of it is
+/// crisp, in caldera radii: from the fresh wall's outer 15 % to its outer 40 %.
+/// A labelled judgement: Long Valley's boundary was "enlarged by landslides,
+/// glaciation, and rapid erosion" (USGS); no source gives a width.
+pub const SUPER_WORN_WALL: f64 = 0.25;
+
+/// The years a supervolcano's row records: its parent's, but at least
+/// [`SUPER_LAST_ERUPTION_YEARS`]. One rule for the row and for the stamp.
+pub fn super_years(edifices: &[PlacedEdifice], s: &SuperSite) -> f64 {
+    s.parent.and_then(|k| edifices.get(k)).map_or(SUPER_LAST_ERUPTION_YEARS, |p| years(p).max(SUPER_LAST_ERUPTION_YEARS))
+}
+
 /// **Ruling DJ item 3: the supervolcano's row.** The hotspot edifice the
 /// caldera was stamped on (`s.parent`) becomes the supervolcano -- its
 /// summit is gone into the collapse, so the table names what the field now
@@ -1044,7 +1143,7 @@ pub fn stamp_supervolcano(field: &mut [f32], volcanic_field: &mut [f32], gw: usi
 /// row but the parent.
 pub fn record_supervolcano(edifices: &mut Vec<PlacedEdifice>, s: &SuperSite, m_per_unit: f64) {
     let base = s.parent.and_then(|k| edifices.get(k).copied());
-    let yrs = base.map_or(SUPER_LAST_ERUPTION_YEARS, |p| years(&p).max(SUPER_LAST_ERUPTION_YEARS));
+    let yrs = super_years(edifices, s);
     let row = PlacedEdifice {
         setting: VolcanicSetting::Hotspot,
         cx: s.cx,
@@ -1192,7 +1291,7 @@ mod tests {
         let mut field = stamp(&old);
         let want = stamp(&new);
         let mut rows = vec![e];
-        let rep = reprofile_calderas(GW, GH, &mut field, &mut rows, KPC, 2.0);
+        let rep = reprofile_calderas(GW, GH, &mut field, &mut rows, KPC, 2.0, false);
         assert_eq!(rep.calderas, 1);
         assert_eq!(rows[0].crater, None, "the row names the shape now in the field");
         let floor = edifice_shape(EdificeKind::Strato).floor;
@@ -1214,7 +1313,7 @@ mod tests {
         young.crater = Some((f, rim));
         let mut fy = vec![0.3f32; GW * GH];
         let mut ry = vec![young];
-        assert_eq!(reprofile_calderas(GW, GH, &mut fy, &mut ry, KPC, 2.0).unchanged, 1);
+        assert_eq!(reprofile_calderas(GW, GH, &mut fy, &mut ry, KPC, 2.0, false).unchanged, 1);
         assert!(fy.iter().all(|&v| v == 0.3) && ry[0].crater == Some((f, rim)));
     }
 
@@ -1233,7 +1332,7 @@ mod tests {
     fn a_dormant_arc_cone_grows_one_dome_inside_the_cited_aspect() {
         let (mut f, rain) = flat(0.5);
         let mut rows = vec![ed(EdificeKind::Strato, VolcanicSetting::Arc, 20_000.0, 48.0, 48.0, 30.0)];
-        let rep = late_kinds(LateKinds { dome: true, maar: false, maar_water: false }, &mut rows, &mut f, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
+        let rep = late_kinds(LateKinds { dome: true, maar: false, maar_water: false, aged: false, wrap: false }, &mut rows, &mut f, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
         assert_eq!((rep.domes, rows.len()), (1, 2));
         let d = rows[1];
         assert_eq!(d.kind, Some(EdificeKind::Dome));
@@ -1248,15 +1347,15 @@ mod tests {
         assert!((0.42..=0.65).contains(&t), "on the upper flank, t {t}");
         let (mut f2, _) = flat(0.5);
         let mut rows2 = vec![rows[0]];
-        late_kinds(LateKinds { dome: true, maar: false, maar_water: false }, &mut rows2, &mut f2, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
+        late_kinds(LateKinds { dome: true, maar: false, maar_water: false, aged: false, wrap: false }, &mut rows2, &mut f2, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
         assert_eq!((f2, rows2[1]), (f.clone(), d));
         let (mut f3, _) = flat(0.5);
         let mut ext = vec![ed(EdificeKind::Strato, VolcanicSetting::Arc, 900_000.0, 48.0, 48.0, 30.0)];
-        assert_eq!(late_kinds(LateKinds { dome: true, maar: false, maar_water: false }, &mut ext, &mut f3, GW, GH, SEA, &rain, None, KPC, MPU, 2.0).domes, 0);
+        assert_eq!(late_kinds(LateKinds { dome: true, maar: false, maar_water: false, aged: false, wrap: false }, &mut ext, &mut f3, GW, GH, SEA, &rain, None, KPC, MPU, 2.0).domes, 0);
         let (mut f4, _) = flat(0.5);
         let chan = vec![1u8; GW * GH];
         let mut r4 = vec![rows[0]];
-        let rep4 = late_kinds(LateKinds { dome: true, maar: false, maar_water: false }, &mut r4, &mut f4, GW, GH, SEA, &rain, Some(&chan), KPC, MPU, 2.0);
+        let rep4 = late_kinds(LateKinds { dome: true, maar: false, maar_water: false, aged: false, wrap: false }, &mut r4, &mut f4, GW, GH, SEA, &rain, Some(&chan), KPC, MPU, 2.0);
         assert_eq!((rep4.domes, rep4.refused_site, r4.len()), (0, 1, 1));
         assert!(f4.iter().all(|&v| v == 0.5));
     }
@@ -1272,7 +1371,7 @@ mod tests {
         let cone = ed(EdificeKind::Cinder, VolcanicSetting::Rift, 3_000.0, 48.0, 48.0, 4.0);
         let (mut f, rain) = flat(0.5);
         let mut rows = vec![cone];
-        let rep = late_kinds(LateKinds { dome: false, maar: true, maar_water: false }, &mut rows, &mut f, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
+        let rep = late_kinds(LateKinds { dome: false, maar: true, maar_water: false, aged: false, wrap: false }, &mut rows, &mut f, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
         assert_eq!(rep.maars, 1);
         let m = rows[1];
         assert_eq!(m.kind, Some(EdificeKind::Maar));
@@ -1283,7 +1382,7 @@ mod tests {
         let (mut fd, _) = flat(0.5);
         let dry = vec![0.1f32; GW * GH];
         let mut rd = vec![cone];
-        let repd = late_kinds(LateKinds { dome: false, maar: true, maar_water: false }, &mut rd, &mut fd, GW, GH, SEA, &dry, None, KPC, MPU, 2.0);
+        let repd = late_kinds(LateKinds { dome: false, maar: true, maar_water: false, aged: false, wrap: false }, &mut rd, &mut fd, GW, GH, SEA, &dry, None, KPC, MPU, 2.0);
         assert_eq!((repd.maars, repd.refused_dry), (0, 1));
         assert!(fd.iter().all(|&v| v == 0.5));
         let (mut fc, _) = flat(0.5);
@@ -1293,11 +1392,11 @@ mod tests {
             }
         }
         let mut rc = vec![PlacedEdifice { cx: 54.0, ..cone }];
-        assert_eq!(late_kinds(LateKinds { dome: false, maar: true, maar_water: false }, &mut rc, &mut fc, GW, GH, SEA, &dry, None, KPC, MPU, 2.0).maars, 1);
+        assert_eq!(late_kinds(LateKinds { dome: false, maar: true, maar_water: false, aged: false, wrap: false }, &mut rc, &mut fc, GW, GH, SEA, &dry, None, KPC, MPU, 2.0).maars, 1);
         // Wet but steep: 0.01 a cell is 69 m a cell, past half any cut.
         let mut fs: Vec<f32> = (0..GW * GH).map(|i| 0.45 + 0.01 * (i % GW) as f32).collect();
         let mut rs = vec![cone];
-        let reps = late_kinds(LateKinds { dome: false, maar: true, maar_water: false }, &mut rs, &mut fs, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
+        let reps = late_kinds(LateKinds { dome: false, maar: true, maar_water: false, aged: false, wrap: false }, &mut rs, &mut fs, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
         assert_eq!((reps.maars, reps.refused_steep), (0, 1));
     }
 
@@ -1311,11 +1410,11 @@ mod tests {
         let cone = ed(EdificeKind::Strato, VolcanicSetting::Arc, 20_000.0, 48.0, 48.0, 30.0);
         let (mut f0, rain) = flat(0.5);
         let mut r0 = vec![cone];
-        late_kinds(LateKinds { dome: true, maar: false, maar_water: false }, &mut r0, &mut f0, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
+        late_kinds(LateKinds { dome: true, maar: false, maar_water: false, aged: false, wrap: false }, &mut r0, &mut f0, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
         let sy = r0[1].cy;
         let mut f: Vec<f32> = (0..GW * GH).map(|i| (0.45 + 0.0008 * (i % GW) as f64 + 0.002 * ((i / GW) as f64 - sy).abs()) as f32).collect();
         let mut rows = vec![cone];
-        let rep = late_kinds(LateKinds { dome: true, maar: false, maar_water: false }, &mut rows, &mut f, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
+        let rep = late_kinds(LateKinds { dome: true, maar: false, maar_water: false, aged: false, wrap: false }, &mut rows, &mut f, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
         assert_eq!(rep.domes, 1);
         assert!(rep.pocket_cells > 0, "the slope walls a pocket behind the dome, which is filled");
         for y in 1..GH - 1 {
@@ -1325,6 +1424,155 @@ mod tests {
                 assert!(!(v < f[i - 1] && v < f[i + 1] && v < f[i - GW] && v < f[i + GW]), "pit at {x},{y}");
             }
         }
+    }
+
+    /// Protects owner Ruling LC item 35: a lava dome is at most 300 m high whatever the grid, in the table and on the ground:
+    /// at 0.39 km a cell (an 800 km map), 1.56 km and 19.6 km (a planet), where the shape rule alone made it 9 to 18 km. Where
+    /// the grid does not widen it (0.1 km a cell) the cap changes nothing: domes of many heights, 100 m up.
+    /// MUTATION: `.min(DOME_H_M.1)` dropped.
+    #[test]
+    fn a_dome_is_at_most_300_m_on_every_grid() {
+        for cell_km in [0.1, KPC, 1.5625, 19.57] {
+            let mut heights = Vec::new();
+            for k in 0..24 {
+                let (mut f, rain) = flat(0.5);
+                let mut rows = vec![ed(EdificeKind::Strato, VolcanicSetting::Arc, 5_000.0, 40.0 + k as f64 * 0.7, 48.0, 30.0)];
+                let which = LateKinds { dome: true, maar: false, maar_water: false, aged: false, wrap: false };
+                assert_eq!(late_kinds(which, &mut rows, &mut f, GW, GH, SEA, &rain, None, cell_km, MPU, 2.0).domes, 1);
+                let ground = (f.iter().copied().fold(f32::MIN, f32::max) as f64 - 0.5) * MPU;
+                let row = rows[1].h * MPU;
+                assert!(row <= 300.0 + 1e-6 && ground <= 300.1 && ground > 50.0, "{cell_km} km a cell: row {row}, ground {ground}");
+                heights.push(row);
+            }
+            let (lo, hi) = heights.iter().fold((f64::MAX, 0.0f64), |(l, h), &v| (l.min(v), h.max(v)));
+            if cell_km < 0.2 {
+                assert!((100.0..150.0).contains(&lo) && hi > 250.0, "unwidened domes {lo} to {hi}");
+            } else if cell_km > 1.0 {
+                assert!((lo - 300.0).abs() < 1e-6, "a widened dome {lo}");
+            }
+        }
+    }
+
+    /// Protects CO-5: with `aged`, the same domes and maars stand at the same sites whatever the parent's age; an old
+    /// parent's dome is lower and its maar shallower and without its ring, and a parent under 10 000 years gives the form the
+    /// age-blind stamp gives, bit for bit. A parent without years is not weathered.
+    /// MUTATION: `depth_n * w.crater` as `depth_n` leaves an old maar as deep as a new one.
+    #[test]
+    fn late_kinds_are_weathered_by_their_parent() {
+        // 0.05 km a cell: a maar tens of cells across, so its floor and its ring are both resolved.
+        const K: f64 = 0.05;
+        for (kind, r) in [(EdificeKind::Strato, 30.0), (EdificeKind::Cinder, 12.0)] {
+            let run = |years: Option<f64>, aged: bool| {
+                let (mut f, rain) = flat(0.5);
+                let mut rows = vec![PlacedEdifice { years, ..ed(kind, VolcanicSetting::Arc, 0.0, 48.0, 48.0, r) }];
+                let which = LateKinds { dome: true, maar: true, maar_water: false, aged, wrap: false };
+                late_kinds(which, &mut rows, &mut f, GW, GH, SEA, &rain, None, K, MPU, 2.0);
+                assert_eq!(rows.len(), 2, "one dome or maar beside {kind:?}");
+                (rows[1], f)
+            };
+            let span = |f: &[f32]| (f.iter().copied().fold(f32::MAX, f32::min) as f64 - 0.5, f.iter().copied().fold(f32::MIN, f32::max) as f64 - 0.5);
+            let (young, fy) = run(Some(5_000.0), true);
+            assert_eq!((young, &fy), (run(Some(5_000.0), false).0, &run(Some(5_000.0), false).1), "a young parent's form is the fresh one");
+            let (old, fo) = run(Some(4.0e5), true);
+            assert_eq!((old.cx, old.cy, old.r), (young.cx, young.cy, young.r), "age moved a site");
+            let ((ly, hy), (lo, ho)) = (span(&fy), span(&fo));
+            if kind == EdificeKind::Strato {
+                assert!(ho < 0.95 * hy && ho > 0.5 * hy, "dome {ho} of {hy}");
+                let raised = |f: &[f32]| f.iter().map(|&v| v as f64 - 0.5).sum::<f64>();
+                assert!(raised(&fo) < 0.8 * raised(&fy), "its margin is still steep");
+            } else {
+                assert!(lo > 0.01 * ly && ho < 0.01 * hy, "maar floor {lo} of {ly}, ring {ho} of {hy}");
+            }
+            assert!(run(None, true).1 == run(None, false).1, "an unknown age was weathered");
+        }
+    }
+
+    /// Protects NQ-6: on a planet every dome whose cone stands by the date line is sited (the edge refuses some of them on
+    /// a map with edges), its row's centre is on the map, and its stamp stands whole across the seam: every raised cell is
+    /// within the dome's radius the short way round. MUTATION: `column`'s wrap arm as `None` off the grid leaves half a dome.
+    #[test]
+    fn a_late_kind_crosses_a_planets_seam() {
+        let (mut domes, mut across) = ([0usize; 2], 0usize);
+        for k in 0..24 {
+            for (n, wrap) in [false, true].into_iter().enumerate() {
+                let cx = if k % 2 == 0 { 0.3 + k as f64 * 0.4 } else { GW as f64 - 1.2 - k as f64 * 0.4 };
+                let (mut f, rain) = flat(0.5);
+                let mut rows = vec![ed(EdificeKind::Strato, VolcanicSetting::Arc, 20_000.0, cx, 30.0 + k as f64, 14.0)];
+                let which = LateKinds { dome: true, maar: false, maar_water: false, aged: false, wrap };
+                domes[n] += late_kinds(which, &mut rows, &mut f, GW, GH, SEA, &rain, None, KPC, MPU, 2.0).domes;
+                if !wrap {
+                    continue;
+                }
+                let d = rows[1];
+                assert!((0.0..GW as f64).contains(&d.cx), "the row's centre {} is off the map", d.cx);
+                let up: Vec<(usize, usize)> = (0..GW * GH).filter(|&i| f[i] > 0.5).map(|i| (i % GW, i / GW)).collect();
+                assert!(up.iter().all(|&(x, y)| apart(x as f64, y as f64, d.cx, d.cy, GW, true) <= d.r + 1e-9));
+                // The disc's cells, counted the short way round: none missing (the margin itself adds nothing).
+                let disc = (0..GW * GH).filter(|&i| apart((i % GW) as f64, (i / GW) as f64, d.cx, d.cy, GW, true) < d.r * 0.95).count();
+                assert!(up.len() >= disc, "{} of {disc} cells raised", up.len());
+                across += usize::from(up.iter().any(|&(x, _)| x < 8) && up.iter().any(|&(x, _)| x > GW - 8));
+            }
+        }
+        assert_eq!(domes[1], 24, "a cone by the seam lost its dome");
+        assert!(across > 0, "no dome crossed the seam: the fixture proves nothing");
+        assert_eq!((column(-1, 96, true), column(96, 96, true), column(-1, 96, false), column(96, 96, false)), (Some(95), Some(0), None, None));
+        assert_eq!(apart(1.0, 5.0, 95.0, 5.0, 96, true), 2.0);
+    }
+
+    /// Protects CO-3 on the supervolcano: at the age its constants describe (631 000 years) its floor stays where the
+    /// age-blind stamp puts it and only its wall is worn back; a far older one is shallower too. MUTATION: `left` as `crisp`
+    /// takes 44 % off the floor at 631 000 years.
+    #[test]
+    fn a_supervolcanos_rim_is_worn_and_its_filled_depth_is_not_counted_twice() {
+        const N: usize = 200;
+        let s = SuperSite { cx: 100.0, cy: 100.0, a: 40.0, b: 21.2, angle: 0.0, by_rule: true, parent: None };
+        let stamp = |years: Option<f64>| {
+            let (mut f, mut vf) = (vec![0.6f32; N * N], vec![0f32; N * N]);
+            stamp_supervolcano(&mut f, &mut vf, N, N, &s, MPU, 2.0, false, years);
+            // The centre (between the resurgent domes) and a cell on the inner wall (q 0.8, across the long axis).
+            (f[100 * N + 100] as f64, f[117 * N + 100] as f64, f)
+        };
+        let (c0, w0, _) = stamp(None);
+        let (c1, w1, _) = stamp(Some(631_000.0));
+        let (c2, _, _) = stamp(Some(3.0e6));
+        assert!((c1 - c0).abs() < 1e-6, "floor {c1} against {c0}");
+        assert!(w1 > w0 + 5.0 / MPU, "the wall's foot is no higher: {w1} against {w0}");
+        assert!(c2 > c0 + 100.0 / MPU, "an older caldera is as deep");
+        assert_eq!(super_years(&[], &s), 631_000.0);
+    }
+
+    /// Protects CO-3 on a caldera: re-profiled with `aged`, an old cone's caldera is the one the aged stamp would have made
+    /// (so the difference added is the stamp's own), and is shallower than a 10 000-year one's.
+    /// MUTATION: `aged` not passed to the old profile (`shape(old_s, ..)` built with `Edifice::new`).
+    #[test]
+    fn an_old_caldera_is_the_aged_stamps() {
+        let depth = |years: f64| {
+            let (f, rim) = crater_of(30.0, KPC);
+            let w = |c: bool| volcano_age::weathering(EdificeKind::Strato, c, years);
+            let row = PlacedEdifice { h: 0.4 * w(false).height, crater: Some((f, rim)), ..ed(EdificeKind::Strato, VolcanicSetting::Arc, years, 48.0, 48.0, 30.0) };
+            let build = |s: crate::EdificeShape, c: bool| Edifice::aged(s, EdificeKind::Strato, w(c), row.h, row.r, row.cx, row.cy);
+            let at = |e: &Edifice, x: usize, y: usize| {
+                let (dx, dy) = (x as f64 - 48.0, y as f64 - 48.0);
+                let t = dx.hypot(dy) / 30.0;
+                if t <= 1.0 { e.add_at(t, js_atan2(dy, dx), x as f64, y as f64) } else { 0.0 }
+            };
+            let (was, want) = (build(stamped_shape(&row).unwrap(), false), build(edifice_shape(EdificeKind::Strato), true));
+            let mut field: Vec<f32> = (0..GW * GH).map(|i| (0.3 + at(&was, i % GW, i / GW)) as f32).collect();
+            let mut rows = vec![row];
+            assert_eq!(reprofile_calderas(GW, GH, &mut field, &mut rows, KPC, 2.0, true).calderas, 1);
+            for (i, &h) in field.iter().enumerate() {
+                let (x, y) = (i % GW, i / GW);
+                // Off the resurgent dome (0.6 of the floor's 0.11): the aged caldera exactly.
+                if (x as f64 - 48.0).hypot(y as f64 - 48.0) / 30.0 >= 0.066 {
+                    assert!((h as f64 - 0.3 - at(&want, x, y)).abs() < 1e-5, "cell {x},{y} at {years}");
+                }
+            }
+            // Rim ground over the floor's edge (t 0.1: inside the floor, off the dome), over the fresh summit height.
+            (want.add_at(0.24, 0.0, 55.2, 48.0) - want.add_at(0.1, 0.0, 51.0, 48.0)) / want.h
+        };
+        let (young, old) = (depth(10_000.0), depth(6.0e5));
+        assert!((young - 0.35).abs() < 0.01, "{young}");
+        assert!(old < 0.65 * young && old > 0.3 * young, "{old} of {young}");
     }
 
     /// Protects: the dry-crater exclusion: Ruling CX item 6 dries an active
@@ -1379,7 +1627,7 @@ mod tests {
         // Where the maar goes on open ground, and its crater radius.
         let (mut f0, rain) = flat(0.5);
         let mut r0 = vec![cone];
-        late_kinds(LateKinds { dome: false, maar: true, maar_water: false }, &mut r0, &mut f0, GW, GH, SEA, &rain, None, K, MPU, 2.0);
+        late_kinds(LateKinds { dome: false, maar: true, maar_water: false, aged: false, wrap: false }, &mut r0, &mut f0, GW, GH, SEA, &rain, None, K, MPU, 2.0);
         let m = r0[1];
         let crater_r = m.r / 1.6;
         // A one-cell river column outside the crater, inside the ring.
@@ -1391,7 +1639,7 @@ mod tests {
         }
         let (mut f, _) = flat(0.5);
         let mut rows = vec![cone];
-        let rep = late_kinds(LateKinds { dome: false, maar: true, maar_water: false }, &mut rows, &mut f, GW, GH, SEA, &rain, Some(&chan), K, MPU, 2.0);
+        let rep = late_kinds(LateKinds { dome: false, maar: true, maar_water: false, aged: false, wrap: false }, &mut rows, &mut f, GW, GH, SEA, &rain, Some(&chan), K, MPU, 2.0);
         assert_eq!(rep.maars, 1, "a river across the ring no longer refuses the site");
         assert_eq!((rows[1].cx, rows[1].cy), (m.cx, m.cy), "the same site as on open ground");
         for y in 0..GH {
@@ -1404,7 +1652,7 @@ mod tests {
         let all = vec![1u8; GW * GH];
         let (mut fa, _) = flat(0.5);
         let mut ra = vec![cone];
-        let repa = late_kinds(LateKinds { dome: false, maar: true, maar_water: false }, &mut ra, &mut fa, GW, GH, SEA, &rain, Some(&all), K, MPU, 2.0);
+        let repa = late_kinds(LateKinds { dome: false, maar: true, maar_water: false, aged: false, wrap: false }, &mut ra, &mut fa, GW, GH, SEA, &rain, Some(&all), K, MPU, 2.0);
         assert_eq!((repa.maars, repa.refused_site), (0, 1));
     }
 
@@ -1429,7 +1677,7 @@ mod tests {
         let run = |water: bool, rain: &[f32], ch: Option<&[u8]>| {
             let (mut f, _) = flat(0.5);
             let mut rows = vec![cone];
-            let rep = late_kinds(LateKinds { dome: false, maar: true, maar_water: water }, &mut rows, &mut f, GW, GH, SEA, rain, ch, KPC, MPU, 2.0);
+            let rep = late_kinds(LateKinds { dome: false, maar: true, maar_water: water, aged: false, wrap: false }, &mut rows, &mut f, GW, GH, SEA, rain, ch, KPC, MPU, 2.0);
             (rep, rows.get(1).copied(), f)
         };
         let (old, _, _) = run(false, &dry, Some(&chan));
@@ -1472,7 +1720,7 @@ mod tests {
         let stamp = |sc: bool| {
             let mut f = vec![0.6f32; N * N];
             let mut vf = vec![0.0f32; N * N];
-            stamp_supervolcano(&mut f, &mut vf, N, N, &s, MPU, 2.0, sc);
+            stamp_supervolcano(&mut f, &mut vf, N, N, &s, MPU, 2.0, sc, None);
             f
         };
         let (plain, sc) = (stamp(false), stamp(true));
