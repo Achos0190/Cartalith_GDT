@@ -254,9 +254,8 @@ fn read_f32_entries(bytes: &[u8]) -> Vec<f32> {
 /// one named failure mode (`SAVEFILE_COMPAT.md`), not a generic zip fault.
 fn read_entry(archive: &mut zip::ZipArchive<impl Read + std::io::Seek>, name: &'static str) -> Result<Vec<u8>, LoadError> {
     let mut entry = archive.by_name(name).map_err(|_| LoadError::MissingEntry(name))?;
-    let mut buf = Vec::with_capacity(entry.size() as usize);
-    entry.read_to_end(&mut buf)?;
-    Ok(buf)
+    let declared = entry.size();
+    Ok(project::read_declared(&mut entry, declared)?)
 }
 
 /// A number at a dotted path inside `params.json` (`["state", "seaLevel"]`
@@ -330,6 +329,11 @@ pub(crate) fn load_from_archive(
     let name = params_json.get("name").and_then(|v| v.as_str()).map(str::to_string);
 
     let heightmap = read_f32_entries(&read_entry(archive, "heightmap.f32")?);
+    // The grid is the file's claim and `legacy::read_legacy` allocates by it, so it is held to the heights that are really
+    // there -- the rule the tree layout has always had (`SAVEFILE_COMPAT.md` 6.4).
+    if gw.checked_mul(gh) != Some(heightmap.len()) {
+        return Err(LoadError::RasterLength(format!("heightmap.f32: {} heights for a {gw} x {gh} grid", heightmap.len())));
+    }
     let temperature = read_f32_entries(&read_entry(archive, "temperature.f32")?);
     let rainfall = read_f32_entries(&read_entry(archive, "rainfall.f32")?);
     let volcanic_field = read_f32_entries(&read_entry(archive, "volcanic_field.f32")?);

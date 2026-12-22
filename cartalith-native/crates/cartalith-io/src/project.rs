@@ -1714,8 +1714,32 @@ fn read_entry_bytes(
         Err(zip::result::ZipError::FileNotFound) => return None,
         Err(e) => return Some(Err(std::io::Error::other(e.to_string()))),
     };
-    let mut buf = Vec::with_capacity(entry.size() as usize);
-    Some(entry.read_to_end(&mut buf).map(|_| buf))
+    let declared = entry.size();
+    Some(read_declared(&mut entry, declared))
+}
+
+/// The most memory [`read_declared`] sets aside on an archive's word alone: 64 MiB, one 4-byte raster of a 4096 x 4096 world,
+/// so a save up to that size still reads into one allocation. A larger member grows from there by doubling, as its data
+/// arrives (8192 x 8192: two growths). Judged by measurement (evidence `refactor-r1.5-nq5-2026-12-22/`).
+const MAX_RESERVE: u64 = 64 << 20;
+
+/// Reads `source` to its end, using `declared` -- the size the archive states -- only as a hint for the first allocation.
+///
+/// The size is a claim made by the file. Reserving it whole let one damaged ZIP64 size (2^51 bytes) abort the process, which
+/// nothing can catch. Here memory follows the data: past [`MAX_RESERVE`] the buffer grows only as bytes really arrive, and
+/// running out of memory is an `Err` (`Read::read_to_end` allocates fallibly). A member shorter than it declares, whose
+/// checksum still matches, is intact and is returned.
+///
+/// Must never allocate `declared` unchecked, nor keep the spare room a false size reserved: an archive may hold thousands of
+/// members and each buffer outlives the read.
+pub(crate) fn read_declared(source: &mut impl Read, declared: u64) -> std::io::Result<Vec<u8>> {
+    let mut buf = Vec::new();
+    buf.try_reserve_exact(declared.min(MAX_RESERVE) as usize)?;
+    source.read_to_end(&mut buf)?;
+    if (buf.len() as u64) < declared {
+        buf.shrink_to_fit();
+    }
+    Ok(buf)
 }
 
 /// Walks a nested JSON path (e.g. `["world", "seed"]`) and returns the
@@ -1960,7 +1984,12 @@ fn read_tree(
     if gw == 0 || gh == 0 {
         return Err(LoadError::MissingField("world.grid_width"));
     }
-    let n = gw * gh;
+    // Checked: a damaged grid such as 2^31 x 2^31 wraps to a byte length of 0, which an empty heightmap "matches", and the
+    // zero-filled rasters below would then be allocated at the declared size.
+    let n = gw
+        .checked_mul(gh)
+        .filter(|n| n.checked_mul(4).is_some())
+        .ok_or(LoadError::OutOfRange { field: "world.grid_width x world.grid_height", value: gw as f64 * gh as f64 })?;
 
     // --- params.json: two views, either or both absent -------------------
     let mut cartalith = serde_json::Value::Null;
@@ -2904,6 +2933,101 @@ mod tests {
         for name in ["params.json", "heightmap.f32"] {
             assert!(matches!(read_project(Cursor::new(break_crc(&flat, name))), Err(LoadError::Io(_))), "flat {name}");
         }
+    }
+
+    /// `buf` with the size the central directory declares for `name` replaced by the ZIP64 value `size` (APPNOTE 4.5.3: the
+    /// 32-bit field set to its marker, the number in an extra field). Nothing else changes: the data and checksum stay right.
+    fn declare_zip64_size(buf: &[u8], name: &str, size: u64) -> Vec<u8> {
+        let mut out = buf.to_vec();
+        edit_headers(&mut out, name, |record, _, name_at| {
+            // Local header 30 bytes, central record 46; only the central one is what the reader goes by.
+            if name_at == 46 {
+                assert_eq!(&record[30..32], &[0, 0], "this writer adds no extra field, so the new one can be appended to the name");
+                record[24..28].copy_from_slice(&u32::MAX.to_le_bytes());
+                record[30..32].copy_from_slice(&12u16.to_le_bytes());
+            }
+        });
+        let end = out.len() - 22;
+        assert!(out[end..].starts_with(b"PK\x05\x06"), "no archive comment");
+        // The directory's size and where it starts, from the end record.
+        let cd_len = u32::from_le_bytes(out[end + 12..end + 16].try_into().unwrap());
+        let cd_at = u32::from_le_bytes(out[end + 16..end + 20].try_into().unwrap()) as usize;
+        out[end + 12..end + 16].copy_from_slice(&(cd_len + 12).to_le_bytes());
+        let name_end = cd_at + out[cd_at..end].windows(name.len()).position(|w| w == name.as_bytes()).unwrap() + name.len();
+        let extra: Vec<u8> = [&1u16.to_le_bytes()[..], &8u16.to_le_bytes(), &size.to_le_bytes()].concat();
+        out.splice(name_end..name_end, extra);
+        out
+    }
+
+    /// Protects: a size the archive only claims is never allocated. One member at a time -- each kind the reader treats
+    /// differently, in both layouts -- declares 2^51 bytes; its data is whole and its checksum right, so the save opens to the
+    /// same world. Before the cap this aborted the process ("memory allocation of 2251799813685248 bytes failed"), which no
+    /// test can catch: the whole test binary dying is the failure.
+    #[test]
+    fn a_damaged_zip64_size_neither_aborts_nor_loses_the_save() {
+        let (params, fields) = sample(6, 5);
+        let mut write = ProjectWrite::new(&params, &fields);
+        write.foreign.insert("notes/a.txt".into(), b"kept".to_vec());
+        write.document("vault.json", r#"{"version":1}"#);
+        let buf = write_to_vec(&write);
+        let sound = read_project(Cursor::new(&buf)).unwrap();
+        for name in ["project.json", "rasters/heightmap.delta-shuffled.f32", "rasters/strahler_order.u8", "vault.json", "notes/a.txt"] {
+            let bad = declare_zip64_size(&buf, name, 1 << 51);
+            let mut z = zip::ZipArchive::new(Cursor::new(&bad)).unwrap();
+            assert_eq!(z.by_name(name).unwrap().size(), 1 << 51, "precondition: the reader sees the false size");
+            assert_eq!(read_project(Cursor::new(&bad)).unwrap(), sound, "{name}");
+        }
+        let mut flat = Vec::new();
+        let state = serde_json::json!({});
+        crate::write_save(Cursor::new(&mut flat), &crate::SaveWrite { params: &params, state, fields: &fields }).unwrap();
+        for name in ["params.json", "heightmap.f32"] {
+            let got = read_project(Cursor::new(declare_zip64_size(&flat, name, 1 << 51))).unwrap();
+            assert_eq!(got.save.fields, fields, "flat {name}");
+        }
+    }
+
+    /// Protects: the reservation itself. A false size leaves no spare room behind, a true one up to the cap is one exact
+    /// allocation, and a source that fails or ends early is not padded out to what was declared.
+    #[test]
+    fn a_declared_size_is_only_a_hint() {
+        let lied = read_declared(&mut &b"abc"[..], u64::MAX).unwrap();
+        assert_eq!(lied, b"abc");
+        assert!(lied.capacity() < 1024, "{} bytes kept for 3", lied.capacity());
+        let told = read_declared(&mut &[7u8; 100_000][..], 100_000).unwrap();
+        assert_eq!((told.len(), told.capacity()), (100_000, 100_000));
+        assert_eq!(read_declared(&mut &[7u8; 100][..], 0).unwrap().len(), 100, "a size that is too small loses nothing");
+    }
+
+    /// Protects: a declared grid is not believed before it is checked against the heights. 2^31 x 2^31 cells is 0 bytes once
+    /// the multiplication wraps, which an empty heightmap matches; the substitute rasters would then be allocated at 2^62.
+    #[test]
+    fn a_grid_too_large_to_exist_is_refused() {
+        let (params, fields) = sample(4, 4);
+        let write = ProjectWrite::new(&params, &fields);
+        let mut manifest = manifest_json(&write);
+        manifest["world"]["grid_width"] = serde_json::json!(1u64 << 31);
+        manifest["world"]["grid_height"] = serde_json::json!(1u64 << 31);
+        let mut buf = Vec::new();
+        let mut w = zip::ZipWriter::new(Cursor::new(&mut buf));
+        w.start_file(PROJECT_MANIFEST, zip_opts()).unwrap();
+        w.write_all(&serde_json::to_vec(&manifest).unwrap()).unwrap();
+        w.start_file("rasters/heightmap.f32", zip_opts()).unwrap();
+        w.finish().unwrap();
+        assert!(matches!(read_project(Cursor::new(&buf)), Err(LoadError::OutOfRange { .. })));
+
+        // The flat layout: the declared grid sizes the legacy territory, so it too is held to the heights in the file.
+        let mut flat = Vec::new();
+        let claim = SaveParams { gw: 1 << 20, gh: 1 << 30, ..params };
+        let mut w = zip::ZipWriter::new(Cursor::new(&mut flat));
+        for (name, bytes) in [("params.json", serde_json::to_vec(&crate::params_json(&claim, &serde_json::json!({"civ": {"territory": [0, 1]}}))).unwrap())]
+            .into_iter()
+            .chain(["heightmap.f32", "temperature.f32", "rainfall.f32", "volcanic_field.f32", "impact_field.f32", "strahler_order.bin"].map(|n| (n, vec![0u8; 64])))
+        {
+            w.start_file(name, zip_opts()).unwrap();
+            w.write_all(&bytes).unwrap();
+        }
+        w.finish().unwrap();
+        assert!(matches!(read_project(Cursor::new(&flat)), Err(LoadError::RasterLength(_))));
     }
 
     /// Protects: a file someone added to a save with a tool that writes names in the DOS code page without the UTF-8 flag

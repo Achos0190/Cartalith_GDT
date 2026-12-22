@@ -170,7 +170,9 @@ pub fn read_pack_entries<R: Read + Seek>(reader: R) -> Result<PackEntries, Archi
             return Err(ArchiveError::UnsupportedMethod { method, name });
         }
         let mut entry = archive.by_index(i)?;
-        let mut buf = Vec::with_capacity(entry.size() as usize);
+        // Never `with_capacity(entry.size())`: that size is the archive's claim, and a damaged one aborted the process. The
+        // buffer grows with the data instead, and running out of memory is an `Err`.
+        let mut buf = Vec::new();
         entry.read_to_end(&mut buf)?;
         out.insert(name, buf);
     }
@@ -427,6 +429,29 @@ mod tests {
             assert!(matches!(read_pack_entries(Cursor::new(&zip)), Err(ArchiveError::Io(_))), "{method:?}");
             assert!(crate::read_pack_entries_limited(&zip, &limits).is_err(), "{method:?}");
         }
+    }
+
+    /// Protects: a size a pack only claims is never allocated. The member declares 2^51 bytes in a ZIP64 field and holds its
+    /// real ones, so both readers must come back: this one with the data, the limited one with its refusal. Allocating the
+    /// claim aborts the process, so the failure is this test binary dying.
+    #[test]
+    fn a_damaged_zip64_size_does_not_abort_the_pack_reader() {
+        let mut zip = build(&[("pack.json", MANIFEST, CompressionMethod::Stored)], &[]);
+        let cd = zip.windows(4).position(|w| w == [0x50, 0x4b, 0x01, 0x02]).unwrap();
+        let end = zip.windows(4).position(|w| w == [0x50, 0x4b, 0x05, 0x06]).unwrap();
+        assert_eq!(zip[cd + 30..cd + 32], [0, 0], "no extra field yet");
+        // APPNOTE 4.3.12 and 4.5.3: the 32-bit size set to its ZIP64 marker, the number in a 12-byte extra field after the
+        // name, and the end record's directory size 12 larger.
+        zip[cd + 24..cd + 28].copy_from_slice(&u32::MAX.to_le_bytes());
+        zip[cd + 30] = 12;
+        let cd_len = u32::from_le_bytes(zip[end + 12..end + 16].try_into().unwrap()) + 12;
+        zip[end + 12..end + 16].copy_from_slice(&cd_len.to_le_bytes());
+        let name_end = cd + 46 + "pack.json".len();
+        zip.splice(name_end..name_end, [&[1, 0, 8, 0][..], &(1u64 << 51).to_le_bytes()].concat());
+        assert_eq!(zip::ZipArchive::new(Cursor::new(&zip)).unwrap().by_index(0).unwrap().size(), 1 << 51, "precondition");
+        assert_eq!(read_pack_entries(Cursor::new(&zip)).unwrap()["pack.json"], MANIFEST);
+        let limited = crate::read_pack_entries_limited(&zip, &crate::ImportLimits::DEFAULT);
+        assert!(matches!(limited, Err(crate::ImportRefusal::EntryTooLarge { .. })), "{limited:?}");
     }
 
     /// The reference walks the central directory and keeps whatever it finds,
