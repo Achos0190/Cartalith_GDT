@@ -4219,8 +4219,8 @@ func _sole_checked_text(sub: PopupMenu, first_group_only := false) -> String:
 ## idempotent however many times `about_to_popup` fires.
 ##
 ## **This cannot disturb the searchable command index.** `command_index.gd`'s
-## `_walk_popup()` recurses into a submenu and `continue`s *before* it reads a
-## row's text, so a parent row's wording has never been indexed as a command --
+## `_index_item()` skips a row that owns a submenu (the walk goes into it instead),
+## so a parent row's wording has never been indexed as a command --
 ## checked at that function rather than assumed, because `MISTAKES.md`'s
 ## "move a command off the menu bar" row is exactly this hazard one class over.
 func _stamp_pref_values(p: PopupMenu) -> void:

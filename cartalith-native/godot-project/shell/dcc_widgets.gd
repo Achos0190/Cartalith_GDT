@@ -36,6 +36,28 @@ static func largest_first(rows: Array, key: Callable) -> Array:
 	return keyed.map(func(k: Array) -> Variant: return k[2])
 
 
+# -- Menu walk ----------------------------------------------------------------
+
+## The one recursive walk over a live menu (Ruling LC item 18, S-03): calls `visit(popup, i)` for EVERY item of `popup`,
+## separators and blank rows included, in menu order, then goes into the item's submenu when it has one. Which rows a
+## surface lists is its visitor's business (`CommandIndex._index_item`, `ShortcutsDialog._list_item`); the descent is not,
+## so no surface can lose the commands of a submenu by the order of its own tests. A visitor that returns `true` stops the
+## descent into that item's submenu; returning nothing goes on. `enter(popup)`, when given, runs once per popup before its
+## items are counted. Must never emit `about_to_popup` itself: some of those handlers act (`command_index.gd`'s header).
+## The phone's MENU (`phone_menu.gd`) is not a caller: it draws one popup per page and never recurses.
+static func walk_menu(popup: PopupMenu, visit: Callable, enter := Callable()) -> void:
+	if enter.is_valid():
+		enter.call(popup)
+	for i in popup.item_count:
+		var stop: Variant = visit.call(popup, i)
+		var sub := popup.get_item_submenu(i)
+		if stop == true or sub == "":
+			continue
+		var node := popup.get_node_or_null(NodePath(sub))
+		if node is PopupMenu:
+			walk_menu(node as PopupMenu, visit, enter)
+
+
 # -- L2 category --------------------------------------------------------------
 
 ## A collapsible category. Returns the body VBox (the caller fills it). There is

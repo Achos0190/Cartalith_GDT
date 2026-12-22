@@ -483,114 +483,112 @@ func _add_menu_commands() -> void:
 		if popup != null and String((mb as MenuButton).text).strip_edges() != "":
 			_walk_popup(popup, String((mb as MenuButton).text))
 
-## Appends one row per leaf item of `popup`, recursing into submenus under the same
-## `menu_name`. Skips separators, blank items, marked signposts and silent disabled
+## Indexes `popup` and every submenu under it, all under the same `menu_name`, through the shell's one menu walk
+## (`DccWidgets.walk_menu`, S-03). With `build(..., true)` a popup that needs it is refreshed before it is read.
+func _walk_popup(popup: PopupMenu, menu_name: String) -> void:
+	DccWidgets.walk_menu(popup, _index_item.bind(menu_name), func(p: PopupMenu) -> void:
+		if _refresh_first and _needs_item_state(p):
+			_refresh_popup(p))
+
+## Appends the row of leaf item `i` of `popup`. Skips a row that owns a submenu (its leaves are the
+## commands), separators, blank items, marked signposts and silent disabled
 ## rows (chrome); keeps marked readouts as `kind: "readout"` and unavailable
 ## commands as `available: false` with their tooltip as `why`. Reads the state the
 ## menu was BUILT in, not a state an `about_to_popup` handler would give it.
-func _walk_popup(popup: PopupMenu, menu_name: String) -> void:
-	if _refresh_first and _needs_item_state(popup):
-		_refresh_popup(popup)
-	for i in popup.item_count:
-		var text := popup.get_item_text(i)
-		if text.strip_edges() == "" or popup.is_item_separator(i):
-			continue
-		var sub := popup.get_item_submenu(i)
-		if sub != "":
-			var node := popup.get_node_or_null(NodePath(sub))
-			if node is PopupMenu:
-				_walk_popup(node as PopupMenu, menu_name)
-			continue
-		var disabled := popup.is_item_disabled(i)
-		var tip := popup.get_item_tooltip(i)
-		## The readout marker, set by `menus.gd::_readout()`. Read off the
-		## metadata rather than guessed from the text, because several of these
-		## rows are rewritten wholesale on every `about_to_popup` and any test
-		## over their wording would be a test over a moving string.
-		var meta = popup.get_item_metadata(i)
-		var marker := String(meta) if typeof(meta) == TYPE_STRING else ""
-		var is_readout := marker == DccMenus.META_READOUT
-		## **A signpost is prose, not a command.** Marked at the source rather
-		## than inferred here, so a reworded sentence cannot turn one back into
-		## an indexed action.
-		if marker == DccMenus.META_SIGNPOST:
-			continue
-		## **A disabled row with no tooltip is chrome, not a command** -- unless
-		## it is a marked readout, exempted below.
-		## `menus.gd::_todo(p, text, why)` ALWAYS sets a tooltip -- that is its
-		## whole signature -- so a real not-built-yet row is never silent. What
-		## is disabled and silent is a placeholder -- the Assets menu's
-		## "-- loading --", which is the pack list mid-fetch. (The signposts
-		## that used to be caught here are caught by the marker above; this
-		## rule stays because a placeholder is not authored one row at a time.)
-		## Indexing those as commands put entries in the list that a user could
-		## search for, tap, and get nothing from.
-		##
-		## Found by the probe rather than by reading: it asserted every
-		## unavailable row carries a reason and reported 26 of 29.
-		##
-		## **`is_readout` is exempted from this skip, found 2026-09-05.** A
-		## readout's tooltip is its explanation, not its availability gate --
-		## the marker already answers that (`_readout()`'s own header: "the
-		## marker is the metadata, not the tooltip") -- and one can be genuinely
-		## empty for a frame. `menus.gd`'s lighting-rig provenance row
-		## (`_light_source_idx`) is built via
-		## `_readout(_lighting_popup, "— loading —", "")` and, unlike its
-		## sibling `_atlas_popup` readout, had no eager `_refresh_*` call after
-		## construction, so `about_to_popup` was the only path that ever gave it
-		## a tooltip. A `CommandIndex` built before that submenu was ever opened
-		## -- every index a cold search builds -- hit this exact branch and
-		## dropped a real, correctly-marked row out of the index entirely: not
-		## "unavailable with no reason", gone. Fixed on both sides:
-		## `_build_lighting_menu()` now calls `_refresh_lighting_menu()` at
-		## build time too (matching the atlas pattern it already cited as its
-		## model), and this line no longer trusts that every future readout's
-		## author will remember to add one.
-		if disabled and tip.strip_edges() == "" and not is_readout:
-			continue
-		## A readout is available: it has already told the searcher what they
-		## came for, in its own title. `why` stays empty for the same reason —
-		## there is nothing being withheld to explain.
-		var id := popup.get_item_id(i)
-		## CQ-8 (Ruling EH item 3, scope Q8): a check or radio row is pinnable as a TOGGLE only when the menu
-		## owner registered where its on/off state really lives (`DccMenus.state_source`); every other one
-		## keeps its reason. `_state` is that getter itself, never a copy of its answer.
-		var checkable := popup.is_item_checkable(i) and not is_readout
-		var state_fn := _state_source_for(id) if checkable else Callable()
-		var why_not := _why_not_pinnable(popup, i, id, is_readout, menu_name, state_fn.is_valid())
-		_rows.append({
-			"title": text.replace("…", "").strip_edges(),
-			"blurb": tip if (disabled and tip != "") else (menu_name + " menu"),
-			"group": menu_name,
-			"kind": "readout" if is_readout else "menu",
-			"key": "",
-			"available": is_readout or not disabled,
-			"why": tip if (disabled and not is_readout) else "",
-			## CQ-0 (CUSTOM_QUICK_BAR_SCOPE.md s.3.3). `pin_key` follows the action id
-			## `shortcuts_dialog.gd` already persists, so a reword of the title
-			## cannot orphan a pin. Ids are dispatched per PopupMenu, so a collision
-			## between two popups is possible; `_disambiguate_pin_keys()` resolves it.
-			"pin_key": "menu:%d" % id,
-			"pinnable": why_not == "",
-			"why_not": why_not,
-			## Not stored anywhere: the owning popup and id, so `run_row()` can emit
-			## that popup's own `id_pressed`. Object refs never reach a config.
-			"_popup": popup,
-			"_id": id,
-			## MS-9: the item's own text and its check/radio shape, so a search press can find the item again
-			## (`_item_of`), refuse when the menu has changed since this row was built, and read the state of a
-			## check or radio that registered no state source.
-			"_text": text,
-			"checkable": checkable,
-			"radio": checkable and popup.is_item_radio_checkable(i),
-			## True when the popup refreshes row state on open, so `available` here
-			## is the BUILT state and a chip must not copy it (scope s.3.3).
-			"refreshes_on_open": not _open_handlers(popup).is_empty(),
-			## CQ-8: present only on a toggle row. `toggle` says the chip shows on/off; `_state` is the
-			## getter a chip polls (no key at all on any other row: omit rather than default).
-			"toggle": state_fn.is_valid(),
-			"_state": state_fn,
-		})
+func _index_item(popup: PopupMenu, i: int, menu_name: String) -> void:
+	var text := popup.get_item_text(i)
+	if text.strip_edges() == "" or popup.is_item_separator(i) or popup.get_item_submenu(i) != "":
+		return
+	var disabled := popup.is_item_disabled(i)
+	var tip := popup.get_item_tooltip(i)
+	## The readout marker, set by `menus.gd::_readout()`. Read off the
+	## metadata rather than guessed from the text, because several of these
+	## rows are rewritten wholesale on every `about_to_popup` and any test
+	## over their wording would be a test over a moving string.
+	var meta = popup.get_item_metadata(i)
+	var marker := String(meta) if typeof(meta) == TYPE_STRING else ""
+	var is_readout := marker == DccMenus.META_READOUT
+	## **A signpost is prose, not a command.** Marked at the source rather
+	## than inferred here, so a reworded sentence cannot turn one back into
+	## an indexed action.
+	if marker == DccMenus.META_SIGNPOST:
+		return
+	## **A disabled row with no tooltip is chrome, not a command** -- unless
+	## it is a marked readout, exempted below.
+	## `menus.gd::_todo(p, text, why)` ALWAYS sets a tooltip -- that is its
+	## whole signature -- so a real not-built-yet row is never silent. What
+	## is disabled and silent is a placeholder -- the Assets menu's
+	## "-- loading --", which is the pack list mid-fetch. (The signposts
+	## that used to be caught here are caught by the marker above; this
+	## rule stays because a placeholder is not authored one row at a time.)
+	## Indexing those as commands put entries in the list that a user could
+	## search for, tap, and get nothing from.
+	##
+	## Found by the probe rather than by reading: it asserted every
+	## unavailable row carries a reason and reported 26 of 29.
+	##
+	## **`is_readout` is exempted from this skip, found 2026-09-05.** A
+	## readout's tooltip is its explanation, not its availability gate --
+	## the marker already answers that (`_readout()`'s own header: "the
+	## marker is the metadata, not the tooltip") -- and one can be genuinely
+	## empty for a frame. `menus.gd`'s lighting-rig provenance row
+	## (`_light_source_idx`) is built via
+	## `_readout(_lighting_popup, "— loading —", "")` and, unlike its
+	## sibling `_atlas_popup` readout, had no eager `_refresh_*` call after
+	## construction, so `about_to_popup` was the only path that ever gave it
+	## a tooltip. A `CommandIndex` built before that submenu was ever opened
+	## -- every index a cold search builds -- hit this exact branch and
+	## dropped a real, correctly-marked row out of the index entirely: not
+	## "unavailable with no reason", gone. Fixed on both sides:
+	## `_build_lighting_menu()` now calls `_refresh_lighting_menu()` at
+	## build time too (matching the atlas pattern it already cited as its
+	## model), and this line no longer trusts that every future readout's
+	## author will remember to add one.
+	if disabled and tip.strip_edges() == "" and not is_readout:
+		return
+	## A readout is available: it has already told the searcher what they
+	## came for, in its own title. `why` stays empty for the same reason —
+	## there is nothing being withheld to explain.
+	var id := popup.get_item_id(i)
+	## CQ-8 (Ruling EH item 3, scope Q8): a check or radio row is pinnable as a TOGGLE only when the menu
+	## owner registered where its on/off state really lives (`DccMenus.state_source`); every other one
+	## keeps its reason. `_state` is that getter itself, never a copy of its answer.
+	var checkable := popup.is_item_checkable(i) and not is_readout
+	var state_fn := _state_source_for(id) if checkable else Callable()
+	var why_not := _why_not_pinnable(popup, i, id, is_readout, menu_name, state_fn.is_valid())
+	_rows.append({
+		"title": text.replace("…", "").strip_edges(),
+		"blurb": tip if (disabled and tip != "") else (menu_name + " menu"),
+		"group": menu_name,
+		"kind": "readout" if is_readout else "menu",
+		"key": "",
+		"available": is_readout or not disabled,
+		"why": tip if (disabled and not is_readout) else "",
+		## CQ-0 (CUSTOM_QUICK_BAR_SCOPE.md s.3.3). `pin_key` follows the action id
+		## `shortcuts_dialog.gd` already persists, so a reword of the title
+		## cannot orphan a pin. Ids are dispatched per PopupMenu, so a collision
+		## between two popups is possible; `_disambiguate_pin_keys()` resolves it.
+		"pin_key": "menu:%d" % id,
+		"pinnable": why_not == "",
+		"why_not": why_not,
+		## Not stored anywhere: the owning popup and id, so `run_row()` can emit
+		## that popup's own `id_pressed`. Object refs never reach a config.
+		"_popup": popup,
+		"_id": id,
+		## MS-9: the item's own text and its check/radio shape, so a search press can find the item again
+		## (`_item_of`), refuse when the menu has changed since this row was built, and read the state of a
+		## check or radio that registered no state source.
+		"_text": text,
+		"checkable": checkable,
+		"radio": checkable and popup.is_item_radio_checkable(i),
+		## True when the popup refreshes row state on open, so `available` here
+		## is the BUILT state and a chip must not copy it (scope s.3.3).
+		"refreshes_on_open": not _open_handlers(popup).is_empty(),
+		## CQ-8: present only on a toggle row. `toggle` says the chip shows on/off; `_state` is the
+		## getter a chip polls (no key at all on any other row: omit rather than default).
+		"toggle": state_fn.is_valid(),
+		"_state": state_fn,
+	})
 
 ## Id spans that are generated per item (a ladder, a list), never a fixed command.
 ## A pin on one would point at whatever happens to sit at that index tomorrow.

@@ -19,6 +19,7 @@ func _check(ok: bool, what: String) -> void:
 func _init() -> void:
 	_leg_fx03()
 	_leg_fx13()
+	_leg_s03()
 	print("SHELLC RESULT: %s checks=%d fails=%d" % ["PASS" if _fails == 0 else "FAIL", _checks, _fails])
 	quit(0 if _fails == 0 else 1)
 
@@ -137,3 +138,46 @@ func _leg_fx13() -> void:
 	_check(files.size() > 100 and hits.is_empty(), "FX-13 no other grouping loop in %d shell scripts %s" % [files.size(), hits])
 	_check(loops.search("if i > 0 and (s.length() - i) % 3 == 0:") != null and loops.search('out = " " + s.substr(s.length() - 3) + out') != null
 		and loops.search("if c % 3 == 0 and i > 0:") != null, "FX-13 control: the scan sees all three old loop shapes")
+
+
+# -- S-03: one menu walk ---------------------------------------------------------
+
+## Protects: the walk visits every item, goes into every submenu (a blank-titled one included, which the command index
+## used to lose), and lets a visitor stop a descent; and each surface's own row filter over the same menu. The real menus'
+## lists are dumped before and after by `_shellc_dump_probe.tscn`.
+func _leg_s03() -> void:
+	var root := PopupMenu.new()
+	root.add_item("Alpha", 101)
+	root.add_separator("BAND")
+	var sub := PopupMenu.new()
+	sub.name = "Blank"
+	sub.add_item("Hidden command", 102)
+	sub.set_item_accelerator(0, KEY_MASK_CTRL | KEY_H)
+	root.add_child(sub)
+	root.add_submenu_item("", "Blank", 103)
+	var packs := PopupMenu.new()
+	packs.name = "Packs"
+	packs.add_item("Export", 104)
+	root.add_child(packs)
+	root.add_submenu_item("Art packs", "Packs", 105)
+	root.set_item_accelerator(3, KEY_MASK_CTRL | KEY_P)
+	var seen: Array = []
+	var entered: Array = []
+	DccWidgets.walk_menu(root, func(p: PopupMenu, i: int) -> void: seen.append(p.get_item_id(i)), func(p: PopupMenu) -> void: entered.append(p))
+	_check(seen == [101, -1, 103, 102, 105, 104], "S-03 every item once, in menu order, submenus where they hang %s" % [seen])
+	_check(entered == [root, sub, packs], "S-03 `enter` runs once per popup, before its items")
+	seen.clear()
+	DccWidgets.walk_menu(root, func(p: PopupMenu, i: int) -> bool:
+		seen.append(p.get_item_id(i))
+		return p.get_item_id(i) == 105)
+	_check(seen.has(102) and seen.has(105) and not seen.has(104), "S-03 a visitor that returns true stops that descent and no other")
+	var ci: RefCounted = load("res://shell/command_index.gd").new()
+	ci._walk_popup(root, "Test")
+	_check(ci._rows.map(func(r): return r["title"]) == ["Alpha", "Hidden command", "Export"],
+		"S-03 the command index lists leaves only, a blank-titled submenu's included %s" % [ci._rows.map(func(r): return r["title"])])
+	var out: Array = []
+	var sd := ShortcutsDialog.new()
+	DccWidgets.walk_menu(root, sd._list_item.bind("Test", out))
+	_check(out.map(func(r): return r[3]) == [102, 105], "S-03 the shortcuts list keeps a submenu row that has an accelerator %s" % [out.map(func(r): return r[3])])
+	sd.free()
+	root.free()
