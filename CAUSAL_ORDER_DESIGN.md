@@ -642,8 +642,8 @@ the sea solver's values.*
 *Corrected 2026-12-22, row 20: the coastal pass does not read stage 18's `flow_discharge`, which is older than the ice. It
 **routes its own fresh flow** over the surface it is about to cut (`carve::coastal`, S19f).*
 
-*Corrected 2026-12-22, row 22: S23 is five stages since the C-2 preparation, and its water input is a mask made from stage 18's
-flow, never stage 15's.*
+*Corrected 2026-12-22, row 22: S23 is five stages since the C-2 preparation, and its water input comes from the climate of stage 18,
+never from stage 15's flow.*
 
 After generation, unchanged: `WorldGen::absorb` (civilisation, editors), then `warm_render_inputs` (render
 caches only) `[census E5, E6]`.
