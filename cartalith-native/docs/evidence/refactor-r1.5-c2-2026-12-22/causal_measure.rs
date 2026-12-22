@@ -64,6 +64,8 @@ struct Arm {
     ws: WorldState,
     civ: crate::CivData,
     probe: Vec<cartalith_engine::IceProbe>,
+    /// The land the river carve found.
+    uncut: Vec<f32>,
 }
 
 /// The app's world and civilisation for `p` (`fh_r2_baseline::finish_world`'s calls), with what the ice was handed.
@@ -71,9 +73,10 @@ fn make(name: &'static str, p: WorldParams) -> Arm {
     cartalith_engine::ICE_PROBE.lock().unwrap().clear();
     let ws = cartalith_engine::generate_terrain(&p);
     let probe = std::mem::take(&mut *cartalith_engine::ICE_PROBE.lock().unwrap());
+    let uncut = std::mem::take(&mut *cartalith_engine::CARVE_PROBE.lock().unwrap());
     let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
     let civ = crate::compute_civilisation(&ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
-    Arm { name, p, ws, civ, probe }
+    Arm { name, p, ws, civ, probe, uncut }
 }
 
 /// The eight neighbours of `i` (and itself last), wrapping in x on a planet.
@@ -245,6 +248,14 @@ fn subjects(tag: &str, a: &Arm) {
     println!("CTM|{tag}|{}|rivers|runs={}|channel_cells={chan}|carved_cells={}|under_threshold={under}|under_threshold_pct={:.3}|bed_under_threshold_pct={:.3}|path_cells={path}|ocean_on_path={ocean}|lake_on_path={lake}|to_sea={to_sea}|to_lake={to_lake}|dead_ends={to_land}|floor_not_land={off}|c3_mouth_cells_lifted={lifted}",
         a.name, rivers.len(), mask.iter().filter(|m| **m != 0).count(), 100.0 * under as f64 / chan.max(1) as f64, 100.0 * under2 as f64 / chan.max(1) as f64);
 
+    // How deep the carve cut, and how deep the river cells lie in the finished land: under the highest of their eight neighbours.
+    let cut = |i: usize| (f64::from(a.uncut[i]) - f64::from(floor[i])) * mpu;
+    let gorge = |i: usize| near(i, gw, gh, wrap).iter().map(|&j| f64::from(ws.field[j])).fold(0.0, f64::max) * mpu - f64::from(ws.field[i]) * mpu;
+    let count = |f: &dyn Fn(usize) -> f64, m: f64| (0..n).filter(|&i| mask[i] != 0 && f(i) > m).count();
+    let deepest = (0..n).filter(|&i| mask[i] != 0).max_by(|&x, &y| cut(x).total_cmp(&cut(y))).unwrap_or(0);
+    println!("CTM|{tag}|{}|carve|cut_over_50m={}|cut_over_200m={}|cut_over_500m={}|deepest_cut_m={:.0}|deepest_at={},{}|gorge_over_200m={}|gorge_over_500m={}|metres_per_drop={:.2}",
+        a.name, count(&cut, 50.0), count(&cut, 200.0), count(&cut, 500.0), cut(deepest), deepest % gw, deepest / gw, count(&gorge, 200.0), count(&gorge, 500.0), 0.0006 * mpu);
+
     // The comb (`river_comb_harness.rs`' streak): a drawn order-1 run of four cells or more, 90 % of its steps one way, ending at
     // water; for the world and for its worst block of 128 cells, so one bad flank shows (Ruling KS (e)).
     let route = cartalith_hydrology::build_routing_surface(&ws.field, gw, gh, sea, wrap);
@@ -271,7 +282,8 @@ fn subjects(tag: &str, a: &Arm) {
     let rows = ws.volcanoes.as_ref().map_or(&[][..], |v| v.as_slice());
     let (mut wet, mut maars, mut domes, mut wet_active, mut active) = (0, 0, 0, 0, 0);
     for e in rows {
-        let inside = |r: f64| -> Vec<usize> { (0..n).filter(|i| ((i % gw) as f64 - e.cx).hypot((i / gw) as f64 - e.cy) <= r).collect() };
+        // Whole cells about the site's own cell, as `late_kinds` tests a crater.
+        let inside = |r: f64| -> Vec<usize> { (0..n).filter(|i| ((i % gw) as f64 - e.cx.trunc()).hypot((i / gw) as f64 - e.cy.trunc()) <= r).collect() };
         match e.kind {
             Some(Maar) => {
                 maars += 1;
@@ -362,6 +374,75 @@ fn causal_time() {
                 cartalith_engine::ICE_PROBE.lock().unwrap().clear();
                 println!("CTT|{}|{name}|rep={rep}|terrain_ms={:.0}|civ_ms={:.0}|total_ms={:.0}|towns={}", s.0, (t1 - t0).as_secs_f64() * 1e3, (t2 - t1).as_secs_f64() * 1e3, (t2 - t0).as_secs_f64() * 1e3, civ.settlements.len());
             }
+        }
+    }
+}
+
+/// Protects nothing: the moat (parked row; measured, not fixed), as CB-8's `vmoat18.py` reads it but on the finished land: of the dry ground beside a
+/// belt (belt weight under 0.05), how much rises away from the nearest belt cell, by distance. The height is read one cell ahead and
+/// one behind along that direction.
+#[test]
+#[ignore = "C-2's evidence; run by hand"]
+fn causal_moat() {
+    let only = std::env::var("CM_WORLDS").unwrap_or_default();
+    for s in WORLDS.iter().filter(|s| only.split(',').any(|o| s.0.starts_with(o))) {
+        for causal in [false, true] {
+            let p = params(s, 2048, causal);
+            let ws = cartalith_engine::generate_terrain(&p);
+            cartalith_engine::ICE_PROBE.lock().unwrap().clear();
+            let w = cartalith_engine::orogen_belt_weight(&p);
+            let (gw, gh, cell, mpu) = (p.gw, p.gh, p.map_width_km / p.gw as f64, p.peak_m / (1.0 - ws.sea_level));
+            // Each cell's nearest belt cell, passed on from neighbour to neighbour in order of distance (exact to about a cell).
+            let mut from = vec![usize::MAX; gw * gh];
+            let mut heap = std::collections::BinaryHeap::new();
+            for i in 0..gw * gh {
+                if w[i] >= 0.05 {
+                    heap.push(std::cmp::Reverse((0u64, i, i)));
+                }
+            }
+            let at = |i: usize| ((i % gw) as f64, (i / gw) as f64);
+            let gap = |a: usize, b: usize| { let (dx, dy) = ((at(a).0 - at(b).0).abs(), at(a).1 - at(b).1); let dx = if p.world { dx.min(gw as f64 - dx) } else { dx }; dx.hypot(dy) };
+            while let Some(std::cmp::Reverse((_, i, src))) = heap.pop() {
+                if from[i] != usize::MAX {
+                    continue;
+                }
+                from[i] = src;
+                for j in near(i, gw, gh, p.world) {
+                    if from[j] == usize::MAX && gap(j, src) * cell <= 21.0 {
+                        heap.push(std::cmp::Reverse(((gap(j, src) * 1e6) as u64, j, src)));
+                    }
+                }
+            }
+            let mut out = String::new();
+            for (lo, hi) in [(0.0, 5.0), (5.0, 10.0), (10.0, 20.0)] {
+                let (mut n, mut up, mut steep) = (0usize, 0usize, 0usize);
+                for i in 0..gw * gh {
+                    let src = from[i];
+                    if src == usize::MAX || src == i || f64::from(ws.field[i]) <= ws.sea_level {
+                        continue;
+                    }
+                    let d = gap(i, src);
+                    if d * cell <= lo || d * cell > hi {
+                        continue;
+                    }
+                    let (mut dx, dy) = (at(i).0 - at(src).0, at(i).1 - at(src).1);
+                    if p.world && dx.abs() > gw as f64 / 2.0 {
+                        dx -= dx.signum() * gw as f64;
+                    }
+                    let read = |k: f64| -> Option<f64> {
+                        let (x, y) = ((at(i).0 + k * dx / d).round() as i64, (at(i).1 + k * dy / d).round() as i64);
+                        let x = if p.world { x.rem_euclid(gw as i64) } else { x };
+                        (x >= 0 && x < gw as i64 && y >= 0 && y < gh as i64).then(|| f64::from(ws.field[y as usize * gw + x as usize]))
+                    };
+                    let (Some(a), Some(b)) = (read(1.0), read(-1.0)) else { continue };
+                    let slope = (a - b) * mpu / (2.0 * cell);
+                    n += 1;
+                    up += usize::from(slope > 0.0);
+                    steep += usize::from(slope > 10.0);
+                }
+                out += &format!("|rising_{lo:.0}_{hi:.0}km_pct={:.2}|over_10m_per_km_{lo:.0}_{hi:.0}km_pct={:.2}", 100.0 * up as f64 / n.max(1) as f64, 100.0 * steep as f64 / n.max(1) as f64);
+            }
+            println!("CTM|{}|{}|moat{out}", s.0, if causal { "after" } else { "before" });
         }
     }
 }
