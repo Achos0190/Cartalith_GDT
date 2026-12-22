@@ -953,18 +953,19 @@ func all() -> Array:
 ## Ordered: title matches first, then group, then blurb, each alphabetically,
 ## so the strongest reason a row is present is the reason it sorts.
 func search(q: String) -> Array:
-	var needle := q.strip_edges().to_lower()
+	## `plain` on both sides: a title or tooltip may hold a grouped number, and nobody can type its separator (FX-13).
+	var needle := DccUnits.plain(q).strip_edges().to_lower()
 	if needle == "":
 		return _rows.duplicate()
 	var t: Array = []
 	var g: Array = []
 	var b: Array = []
 	for r in _rows:
-		if String(r["title"]).to_lower().find(needle) >= 0:
+		if DccUnits.plain(String(r["title"])).to_lower().find(needle) >= 0:
 			t.append(r)
 		elif String(r["group"]).to_lower().find(needle) >= 0:
 			g.append(r)
-		elif String(r["blurb"]).to_lower().find(needle) >= 0:
+		elif DccUnits.plain(String(r["blurb"])).to_lower().find(needle) >= 0:
 			b.append(r)
 	var by_title := func(a, c): return String(a["title"]) < String(c["title"])
 	t.sort_custom(by_title)

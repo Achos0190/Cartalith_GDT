@@ -18,6 +18,7 @@ func _check(ok: bool, what: String) -> void:
 
 func _init() -> void:
 	_leg_fx03()
+	_leg_fx13()
 	print("SHELLC RESULT: %s checks=%d fails=%d" % ["PASS" if _fails == 0 else "FAIL", _checks, _fails])
 	quit(0 if _fails == 0 else 1)
 
@@ -84,3 +85,55 @@ func _leg_fx03() -> void:
 	for f in LARGEST_FIRST_SITES:
 		var n: int = FileAccess.get_file_as_string(f).count("DccWidgets.largest_first(")
 		_check(n == LARGEST_FIRST_SITES[f], "FX-03 %s sorts %d population lists through largest_first (%d)" % [f, LARGEST_FIRST_SITES[f], n])
+
+
+# -- FX-13 with S-02: one thousands separator, one helper ------------------------
+
+## Every `.gd` file under `dir`, recursively.
+func _scripts(dir: String) -> Array[String]:
+	var out: Array[String] = []
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".gd"):
+			out.append(dir.path_join(f))
+	for d in DirAccess.get_directories_at(dir):
+		out.append_array(_scripts(dir.path_join(d)))
+	return out
+
+
+## Protects: the grouped text itself, literal by literal (a `|` stands for U+202F here), the negative with a multiple of
+## three digits that the old export form wrote as `- 123 456`, the texts that must stay plain, and that no second
+## grouping loop comes back.
+func _leg_fx13() -> void:
+	var sep := char(0x202F)
+	for c in [["0", "0"], ["999", "999"], ["1000", "1|000"], ["1234567", "1|234|567"], ["-999", "-999"], ["-1000", "-1|000"],
+			["-123456", "-123|456"], ["12345.6", "12|345.6"], ["-123456.789", "-123|456.789"], ["100.25", "100.25"]]:
+		var got := DccUnits.group_digits(c[0])
+		_check(got == String(c[1]).replace("|", sep), "FX-13 group_digits(%s) = %s" % [c[0], got.replace(sep, "|")])
+	_check(DccUnits.thousands(-1234567) == "-1%s234%s567" % [sep, sep], "FX-13 thousands(-1234567)")
+	_check(FactionRosterWindow._thousands(20655) == "20%s655" % sep, "FX-13 the roster's name for it gives the same text")
+	_check(DccUnits.format_thousands(4812.0) == "4%s812 km" % sep and DccUnits.format_area(3500.4) == "3%s500 km²" % sep,
+		"FX-13 distances and areas use it")
+	## Kept plain: a name the project saves, and both sides of a search.
+	var rd: GDScript = load("res://shell/right_dock.gd")
+	_check(rd.plan_route_name("Distance", 1933.0) == "From Distance measure (1 933 km straight)", "FX-13 a measured route's saved name holds an ordinary space")
+	_check(FileAccess.get_file_as_string("res://shell/journey_planner_view.gd").contains('"Journey %d — %s" % [_journeys.size() + 1, DccUnits.plain('),
+		"FX-13 the suggested journey name goes through plain()")
+	var ps: RefCounted = load("res://shell/place_search.gd").new()
+	ps._rows = [{"name": "Kessra", "kind": "town", "subtitle": "Town · pop 20%s655 · none" % sep}]
+	_check(ps.search("20 655").size() == 1 and ps.search("20%s655" % sep).size() == 1 and ps.search("20655").is_empty(),
+		"FX-13 place search finds a population typed with an ordinary space, or pasted")
+	var ci: RefCounted = load("res://shell/command_index.gd").new()
+	ci._rows = [{"title": "LOD 0–5   1%s365 tiles" % sep, "group": "Preferences", "blurb": ""}]
+	_check(ci.search("1 365").size() == 1, "FX-13 command search finds a tile count typed with an ordinary space")
+	## One implementation: the escape and the three loop shapes the old copies had occur in no other shell file.
+	var hits: Array = []
+	var files := _scripts("res://shell")
+	files.append("res://map_overlay.gd")
+	var loops := RegEx.create_from_string("% 3 == 0 and i > 0|\\(\\w+\\.length\\(\\) - i\\) % 3 == 0|substr\\(\\w+\\.length\\(\\) - 3\\) \\+ ")
+	for f in files:
+		var src := FileAccess.get_file_as_string(f)
+		if loops.search(src) != null or (f != "res://shell/dcc_units.gd" and src.contains('"\\u202f"')):
+			hits.append(f)
+	_check(files.size() > 100 and hits.is_empty(), "FX-13 no other grouping loop in %d shell scripts %s" % [files.size(), hits])
+	_check(loops.search("if i > 0 and (s.length() - i) % 3 == 0:") != null and loops.search('out = " " + s.substr(s.length() - 3) + out') != null
+		and loops.search("if c % 3 == 0 and i > 0:") != null, "FX-13 control: the scan sees all three old loop shapes")

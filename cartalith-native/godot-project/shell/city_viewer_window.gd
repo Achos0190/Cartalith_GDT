@@ -373,22 +373,13 @@ func _frozen_button(parent: Control, text: String, on_press: Callable, primary :
 		b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, TOUCH_MIN_DP)
 	return b
 
-## "1 234" for a population, the viewer's own thin-space-free grouping.
-static func _pop_text(n: int) -> String:
-	var s := str(absi(n))
-	var out := ""
-	while s.length() > 3:
-		out = " " + s.substr(s.length() - 3) + out
-		s = s.substr(0, s.length() - 3)
-	return ("-" if n < 0 else "") + s + out
-
 ## The badge text for a frozen town (scope §6): "Frozen · year 412 · pop 2 207 · rules v1 (current v1)".
 static func frozen_badge(st: Dictionary) -> String:
 	var parts := ["Frozen"]
 	if st.has("year"):
 		parts.append("year %d" % int(st["year"]))
 	if st.has("pop"):
-		parts.append("pop " + _pop_text(int(st["pop"])))
+		parts.append("pop " + DccUnits.thousands(int(st["pop"])))
 	if st.has("rules_version"):
 		parts.append("rules v%d (current v%d)" % [int(st["rules_version"]), int(st.get("rules_version_now", 0))])
 	return " · ".join(parts)
@@ -450,7 +441,7 @@ func _refresh_banner() -> void:
 		if not reasons.is_empty():
 			lines.append("Since this town was drawn: " + "; ".join(reasons) + ".")
 		if bool(st.get("chip", false)):
-			lines.append("Drawn at pop %s, year %d; this year pop %s." % [_pop_text(int(st.get("pop", 0))), int(st.get("year", 0)), _pop_text(int(st.get("pop_now", 0)))])
+			lines.append("Drawn at pop %s, year %d; this year pop %s." % [DccUnits.thousands(int(st.get("pop", 0))), int(st.get("year", 0)), DccUnits.thousands(int(st.get("pop_now", 0)))])
 	if lines.is_empty() and _relay_note == "":
 		_banner.visible = false
 		return

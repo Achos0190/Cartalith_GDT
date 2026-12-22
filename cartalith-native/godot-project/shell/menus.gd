@@ -6365,13 +6365,7 @@ func _pyramid_tiles(depth: int) -> String:
 	var n := 0
 	for z in range(0, depth + 1):
 		n += (1 << z) * (1 << z)
-	var out := ""
-	var txt := str(n)
-	for i in txt.length():
-		if i > 0 and (txt.length() - i) % 3 == 0:
-			out += " "
-		out += txt[i]
-	return out
+	return DccUnits.thousands(n)
 
 ## Ticks the bake-depth ladder (LOD 0-8) from `DccSettings.bake_depth()`, the same key
 ## the WORLD dock's Finalize foot reads. Settings only; baking is not triggered here.

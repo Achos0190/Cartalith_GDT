@@ -4258,14 +4258,6 @@ func _color_of(d: Dictionary) -> Color:
 	return Color8(int(d.get("color_r", 150)), int(d.get("color_g", 150)), int(d.get("color_b", 150)))
 
 
-## Formats `n` with a space between each group of three digits and a leading minus for a negative (`1234567` becomes `1 234 567`). Display only.
+## `DccUnits.thousands`, kept under this name because this window, its siblings and several probes call it here.
 static func _thousands(n: int) -> String:
-	var s := str(absi(n))
-	var out := ""
-	var c := 0
-	for i in range(s.length() - 1, -1, -1):
-		out = s[i] + out
-		c += 1
-		if c % 3 == 0 and i > 0:
-			out = " " + out
-	return ("-" if n < 0 else "") + out
+	return DccUnits.thousands(n)

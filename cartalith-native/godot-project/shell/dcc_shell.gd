@@ -11023,7 +11023,7 @@ static func _place_band(row: Dictionary, needle: String) -> int:
 ## contains it, 2 otherwise (description). Mirrors the command ranker; same warning as
 ## `_place_band`.
 static func _command_band(row: Dictionary, needle: String) -> int:
-	if String(row.get("title", "")).to_lower().find(needle) >= 0:
+	if DccUnits.plain(String(row.get("title", ""))).to_lower().find(needle) >= 0:
 		return 0
 	return 1 if String(row.get("group", "")).to_lower().find(needle) >= 0 else 2
 
@@ -11146,7 +11146,7 @@ func _fill_search_results(container: VBoxContainer, res: Dictionary, close_fn: C
 	if matched > SEARCH_ROW_CAP:
 		rows = rows.slice(0, SEARCH_ROW_CAP)
 	var commands: bool = res.has("commands")
-	var needle := String(res.get("query", "")).to_lower()
+	var needle := DccUnits.plain(String(res.get("query", ""))).to_lower()
 	var bands: Array = COMMAND_BANDS if commands else PLACE_BANDS
 	var last_band := -1
 	for row in rows:

@@ -6267,9 +6267,9 @@ func _on_plan_journey() -> void:
 	app.open_journey_planner_with_route(idx)
 
 ## The name a route committed from a Measure reading carries: the mode and the straight length of the points
-## exported, e.g. `From Distance measure (933 km straight)`. Pure.
+## exported, e.g. `From Distance measure (933 km straight)`. `plain`: the name is saved with the project (FX-13). Pure.
 static func plan_route_name(mode_label: String, measured_km: float) -> String:
-	return "From %s measure (%s straight)" % [mode_label, DccUnits.format_thousands(measured_km)]
+	return "From %s measure (%s straight)" % [mode_label, DccUnits.plain(DccUnits.format_thousands(measured_km))]
 
 ## The status line after Plan a journey: both figures and why they differ. Pure.
 static func plan_route_status(measured_km: float, planned_km: float) -> String:
@@ -7719,35 +7719,12 @@ func _wildlife_species_row(parent: Control, e: Dictionary, top: float) -> void:
 		+ "metabolic demand. The bar is that share and not an abundance class -- the "
 		+ "species record carries no such class.")
 
-## `Number.toLocaleString()` (reference line 8265's own km² formatting).
-## **A thin space, not a comma -- the canvas’s own separator.**
-##
-## This emitted commas while `DccUnits._group_thousands()` (behind
-## `format_area`) emits spaces, and the units sweep of 2026-09-08 put the two
-## styles side by side in one panel: River drew "Discharge 4,200" above
-## "Catchment 3 500 km²"; Territory drew "Claimed cells" above "Area".
-##
-## **The canvas decides which is wrong, rather than taste.**
-## `Cartalith DCC Environment.dc.html` writes `4 210`, `1 840`, `2 210`,
-## `120 000`, `38 000` and `6 400` -- spaces throughout, and the only commas
-## in the file are inside `rgba(...)`. So `DccUnits` was conformant and this
-## helper was the odd one out; the mixed panel merely made a pre-existing
-## non-conformance visible.
-##
-## Checked before changing: no probe pins a comma-formatted string from this
-## file. Counts (population, claimed cells) keep using this helper -- they are
-## not distances and must not go through `DccUnits`.
+## A count (population, claimed cells) or a height in metres, rounded to a whole number and grouped by
+## `DccUnits.thousands`. **No unit conversion**: these are not distances, so they never go through
+## `DccUnits.format_*`. A space and not a comma is the canvas's own separator (`Cartalith DCC
+## Environment.dc.html` writes `4 210`, `120 000`); that it is the narrow no-break one is Ruling LC item 7.
 func _thousands(v: float) -> String:
-	var s := "%d" % int(round(v))
-	var neg := s.begins_with("-")
-	if neg:
-		s = s.substr(1)
-	var out := ""
-	for i in range(s.length()):
-		if i > 0 and (s.length() - i) % 3 == 0:
-			out += "\u202f"
-		out += s[i]
-	return ("-" + out) if neg else out
+	return DccUnits.thousands(int(round(v)))
 
 # -- Journey (delegate to journey_planner_view.gd) --------------------------
 

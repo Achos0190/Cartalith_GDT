@@ -3425,23 +3425,9 @@ func _rate_text(km_per_day: float, decimals: int) -> String:
 func _rate_suffix(per: String = "d") -> String:
 	return "%s/%s" % [DccUnits.suffix(), per]
 
-## Formats `v` with `decimals` places and a space as the thousands separator (the shell's house style, e.g. `12 345.6`). Handles negatives; does not convert units.
+## Formats `v` with `decimals` places and the shell's thousands separator (`DccUnits.group_digits`, e.g. `12 345.6`). Handles negatives; does not convert units.
 func _fmt_thousands(v: float, decimals: int) -> String:
-	var s := ("%.*f" % [decimals, v])
-	var neg := s.begins_with("-")
-	if neg:
-		s = s.substr(1)
-	var dot := s.find(".")
-	var int_part := s if dot < 0 else s.substr(0, dot)
-	var frac_part := "" if dot < 0 else s.substr(dot)
-	var out := ""
-	var count := 0
-	for i in range(int_part.length() - 1, -1, -1):
-		out = int_part[i] + out
-		count += 1
-		if count % 3 == 0 and i > 0:
-			out = " " + out
-	return ("-" if neg else "") + out + frac_part
+	return DccUnits.group_digits("%.*f" % [decimals, v])
 
 # ==================================================== Stage inspector (§6) ====
 
@@ -4136,7 +4122,8 @@ func _save_journey() -> void:
 	## planner opens this prompt on its own monitor; docked it is `app`, as before (the note above about `app` still
 	## holds for `phone_window()`: `dialog_host()` returns `app` unless a native pop-out asks).
 	DccWidgets.prompt(PopoutHost.dialog_host(app, _window if _window != null else self), "Save journey", "Name for this journey:",
-		"Journey %d — %s" % [_journeys.size() + 1, DccUnits.format_thousands(km)],
+		## `plain`: this text becomes the saved name (FX-13).
+		"Journey %d — %s" % [_journeys.size() + 1, DccUnits.plain(DccUnits.format_thousands(km))],
 		"Save",
 		func(jname: String): _commit_saved_journey(jname),
 		"Stored in this project — written by File ▸ Save project, restored on open.", 380)
