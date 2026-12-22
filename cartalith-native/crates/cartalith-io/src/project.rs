@@ -1718,10 +1718,11 @@ fn read_entry_bytes(
     Some(read_declared(&mut entry, declared))
 }
 
-/// The most memory [`read_declared`] sets aside on an archive's word alone: 64 MiB, one 4-byte raster of a 4096 x 4096 world,
-/// so a save up to that size still reads into one allocation. A larger member grows from there by doubling, as its data
-/// arrives (8192 x 8192: two growths). Judged by measurement (evidence `refactor-r1.5-nq5-2026-12-22/`).
-const MAX_RESERVE: u64 = 64 << 20;
+/// The most memory [`read_declared`] sets aside on an archive's word alone: 256 MiB, one 4-byte raster of an 8192 x 8192 world,
+/// the largest this app makes, so every sound save still reads into one allocation. 64 MiB was measured first and read an
+/// 8192 x 8192 save about 40 % slower, for the regrowth (evidence `refactor-r1.5-nq5-2026-12-22/`). Setting it aside does not
+/// touch it, and a false size gives it back at once.
+const MAX_RESERVE: u64 = 256 << 20;
 
 /// Reads `source` to its end, using `declared` -- the size the archive states -- only as a hint for the first allocation.
 ///
