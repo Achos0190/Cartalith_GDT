@@ -479,6 +479,11 @@ static func advanced(parent: Control, title: String = "advanced") -> VBoxContain
 ## example the faction roster's colour and religion rows) reuse it so their labels line up. No source
 ## found for the 132 at this line.
 const ROW_LABEL_W := 132
+## Whether the tile bake and the controls round it are offered: WORLD ▸ Generate ▸ Finalize, and Preferences ▸ Tiles & LOD ▸
+## Tile size · LOD levels and Atlas cache. Off (owner, Ruling LC item 42, 2026-12-22): the map does not read baked tiles, so
+## a bake only locked the world. The code stays for the reader (OUTSTANDING R7). A world that IS finalized always keeps its
+## Un-finalize button, whatever this says. A `static var`, not a const, so the bake probes can turn it on before they boot.
+static var bake_offered := false
 ## `width:44px;text-align:right` on the canvas's value column. 56 was 27 % wide
 ## and stole the slack the label needed.
 const ROW_VALUE_W := 44

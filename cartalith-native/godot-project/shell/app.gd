@@ -3666,9 +3666,7 @@ func refresh_atlas_status() -> void:
 	if st.is_empty() or int(st.get("chunks", 0)) == 0:
 		set_status("atlas", "", "text_faint")
 		return
-	var text := "atlas: %d chunks · LOD 0–%d · %s" % [
-		int(st.get("chunks", 0)), int(st.get("deepest_level", 0)),
-		String(st.get("bytes_text", ""))]
+	var text := "baked tiles: %d · %s" % [int(st.get("chunks", 0)), String(st.get("bytes_text", ""))]
 	if bool(st.get("finalized", false)):
 		set_status("atlas", text + " · FINALIZED", "accent")
 	else:

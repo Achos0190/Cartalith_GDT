@@ -111,6 +111,7 @@ func _ranges(spec: Array) -> Array:
 
 
 func _ready() -> void:
+	DccWidgets.bake_offered = true  ## this probe covers the hidden bake controls (Ruling LC item 42)
 	for a in OS.get_cmdline_user_args():
 		if a != "--force-touch":
 			print("ABORT: unrecognised argument %s -- this probe reads --force-touch only" % a)

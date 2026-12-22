@@ -334,6 +334,8 @@ var _bake_depth := 3
 var _bake_depth_choice: OptionButton
 ## The "Bake ALL levels & finalize" button; its text and `disabled` are rewritten while a bake runs ("Baking N tiles") and restored after.
 var _bake_button: Button
+## The Finalize section with its heading; `_refresh_finalize()` hides it whole while there is nothing in it to use.
+var _finalize_box: VBoxContainer
 ## The "Un-finalize" button of the Finalize foot; `_refresh_finalize()` shows it only while the world is finalized.
 var _unfinalize_button: Button
 ## The Finalize foot's status note: bake failure, the baked/skipped result, the finalized state, or the no-world hint, all written by this file.
@@ -1167,24 +1169,11 @@ func _roll_seed_marking_stale() -> void:
 		_mark_stale_from(0)
 	refresh_phone_seed_readout()
 
-## v3 GENERATE's `› Bake & finalize` group, plus the LOD row beside it. The
-## finalize foot is unchanged (WW-01); what v3 adds here is the disclosure that
-## the reference's per-tile refine passes are not part of it.
+## v3 GENERATE's `› Bake & finalize` group (WW-01); shown only where `_build_finalize` says.
 func _build_generate_foot(parent: Control) -> void:
 	_build_finalize(parent)
 
-	var lod := DccWidgets.section(parent, "LOD terrain data")
-	## The tiling system this refers to is pyramid_tile; its own doc records the
-	## missing per-tile refine passes as a deliberate omission, not an oversight.
-	DccWidgets.note(lod,
-		"v3 moves tile refine and atlas bake out of View and into this category, "
-		+ "on the correct reasoning that both produce terrain *data*. The atlas "
-		+ "half is the Bake above -- it writes every tile of the pyramid to disk. "
-		+ "The refine half is not ported: the reference's per-tile Burn rivers and "
-		+ "Micro-erode passes have no equivalent in the tiling system, deliberately, "
-		+ "so deep zoom synthesises detail "
-		+ "rather than re-eroding it. Auto-detail on zoom, tile size and the chunk "
-		+ "debug overlay stay program scope -- Preferences ▸ Tiles & LOD.")
+
 
 	## **The `Not a generation stage` section is gone, 2026-09-21.** Ruling L
 	## removes it outright -- *"the grouping rule says it"*: the re-sorted tree's
@@ -1419,8 +1408,19 @@ func _pyramid_tiles(depth: int) -> String:
 ## `bridge.set_finalized(false)` and `bridge.atlas_clear()`, and
 ## `_refresh_finalize` keeps them in step.
 func _build_finalize(parent: Control) -> void:
-	var foot := DccWidgets.section(parent, "Finalize")
+	## Its own box, so the heading goes with the rows: `_refresh_finalize` shows it while the bake is offered
+	## (`DccWidgets.bake_offered`) or this world is finalized -- a locked world must always show its way out.
+	_finalize_box = VBoxContainer.new()
+	_finalize_box.name = "FinalizeBox"
+	_finalize_box.add_theme_constant_override("separation", 0)
+	_finalize_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(_finalize_box)
+	var foot := DccWidgets.section(_finalize_box, "Finalize")
 	_bake_status = DccWidgets.note(foot, "")
+	if not DccWidgets.bake_offered:
+		_build_unfinalize_button(foot)
+		_refresh_finalize()
+		return
 
 	## §2.5's full 0-8 ladder, not the four rungs this used to offer. The cost
 	## is on the label rather than behind it, because depth 8 is 87 381 tiles
@@ -1454,13 +1454,7 @@ func _build_finalize(parent: Control) -> void:
 	## multiplies in). What the bake really buys -- a persistent store, the
 	## skip, and the finalize lock -- is what this now says instead.
 	_bake_button.tooltip_text = "Pre-render every tile of the pyramid to the on-disk atlas, then lock the world. The store persists across sessions and already-baked chunks are skipped, so a later re-bake or a deeper one only fills the gaps. It does NOT speed up panning: nothing reads the atlas at draw time yet, so the deep-zoom layer still synthesises every tile it draws. This blocks the UI while it runs -- see the size and tile count above before committing."
-	_unfinalize_button = DccWidgets.action(foot, "Un-finalize", func():
-		bridge.set_finalized(false)
-		_refresh_finalize()
-		if app != null and app.has_method("refresh_atlas_status"):
-			app.refresh_atlas_status())
-	DccWidgets.as_command(_unfinalize_button, "unfinalize")
-	_unfinalize_button.tooltip_text = "Unlock the world for further generation and sculpting. The baked atlas is left on disk: re-finalizing needs no re-bake unless a generation parameter actually changed."
+	_build_unfinalize_button(foot)
 
 	var clear := DccWidgets.action(foot, "Clear this world's atlas", func():
 		bridge.atlas_clear()
@@ -1471,6 +1465,16 @@ func _build_finalize(parent: Control) -> void:
 	clear.tooltip_text = "Deletes this world's baked tiles and unlocks the world. The same as Preferences ▸ Memory ▸ Clear this world's baked tiles…."
 
 	_refresh_finalize()
+
+## The Un-finalize button, drawn in both forms of the Finalize section. Unlocks the world; deletes nothing.
+func _build_unfinalize_button(foot: Control) -> void:
+	_unfinalize_button = DccWidgets.action(foot, "Un-finalize", func():
+		bridge.set_finalized(false)
+		_refresh_finalize()
+		if app != null and app.has_method("refresh_atlas_status"):
+			app.refresh_atlas_status())
+	DccWidgets.as_command(_unfinalize_button, "unfinalize")
+	_unfinalize_button.tooltip_text = "Unlocks the world, so you can change its settings and sculpt again."
 
 ## A caption written onto the Finalize pill after the phone fit: upper case on the phone (the Android canvas's pill
 ## rule, `DccWidgets.phone_pill()`), as typed elsewhere.
@@ -1541,7 +1545,7 @@ func on_world_changed() -> void:
 ## world = disabled), the shared bake-depth setting, and tile-count notes. Safe before `_build_finalize` ran (returns when
 ## the button is null). Must not start a bake.
 func _refresh_finalize() -> void:
-	if _bake_button == null:
+	if _finalize_box == null:
 		return
 	## Gated: `atlas_status()` / `bake_estimate()` read the engine, which the worker
 	## owns mid-run. The section keeps its last text and the replay re-syncs it.
@@ -1552,6 +1556,11 @@ func _refresh_finalize() -> void:
 	var st: Dictionary = bridge.atlas_status()
 	var finalized := bool(st.get("finalized", false))
 	var has_world: bool = bridge.has_world
+	_finalize_box.visible = DccWidgets.bake_offered or finalized
+	if not DccWidgets.bake_offered:
+		_unfinalize_button.visible = finalized
+		_bake_status.text = "This world is finalized: its settings and its land are locked. CIVIL and CARTO still work. Un-finalize unlocks it."
+		return
 	## Re-read the shared store: `Preferences > Tiles & LOD > LOD levels` writes
 	## the same key, and this dock is refreshed on every atlas change, so a
 	## change made in the menu shows up here without either surface knowing

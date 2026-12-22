@@ -720,6 +720,8 @@ var _atlas_stats_idx: int = -1
 ## The disabled status row under `Refine viewshed for the current view`
 ## (Ruling AT): fresh / stale / never refined. `-1` until the submenu is built.
 var _viewshed_status_idx: int = -1
+## The popup those two rows are in (`_build_viewshed_rows`).
+var _viewshed_popup: PopupMenu
 ## §2.5 Memory: "Working set — read-only, `1.6 GB of 12 GB`." A disabled row
 ## refreshed in `about_to_popup`, tracked by index because it carries no id.
 var _working_set_row := -1
@@ -5029,8 +5031,15 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## when the camera is not far enough in rather than appearing inert.
 	_build_tiled_lod_menu(t)
 
-	_build_atlas_tiles_menu(t)
-	_build_atlas_cache_menu(t)
+	if DccWidgets.bake_offered:
+		_build_atlas_tiles_menu(t)
+		_build_atlas_cache_menu(t)
+	else:
+		_build_viewshed_rows(t)
+		t.id_pressed.connect(func(id: int):
+			if id == ID_LOD_REFINE_VIEWSHED:
+				refine_viewshed_for_view())
+		t.about_to_popup.connect(_refresh_viewshed_status)
 	## §2.5 puts the chunk-debug overlay in **this** group. It was built under
 	## `Help ▸ LOD debug`, on the stated reasoning that "this shell has no Atlas
 	## panel" and a developer overlay belongs beside `Generation info…`. The
@@ -6377,6 +6386,8 @@ func _on_lod_levels(id: int) -> void:
 ## one world key. Clearing the cache first is the way through, which is why
 ## `Atlas cache ▸ Clear` sits directly below this row.
 func _refresh_tile_size_menu() -> void:
+	if _tile_size_popup == null:  ## not built while the bake is not offered
+		return
 	var st: Dictionary = _bridge.atlas_status()
 	## `st` is `{}` mid-generation (gated) and `atlas_tile_size()` then serves its last-seen value,
 	## so the tick stays on the real size rather than moving to a guessed one.
@@ -6475,14 +6486,7 @@ func _build_atlas_cache_menu(p: PopupMenu) -> void:
 	## pass's visibility analysis at higher fidelity over the view and **saves
 	## the result with the project** (`entities/landmarks.json`). It is gated on
 	## the binding, not on a pyramid being up: it needs only a world and a view.
-	if _engine_has("landmark_refine_view") and _engine_has("landmark_refine_status"):
-		_atlas_popup.add_item("Refine viewshed for the current view", ID_LOD_REFINE_VIEWSHED)
-		_atlas_popup.set_item_tooltip(_atlas_popup.item_count - 1, REFINE_VIEWSHED_TOOLTIP)
-		_viewshed_status_idx = _readout(_atlas_popup, "Viewshed: never refined", "")
-	else:
-		## `landmark_refine_view()` / `landmark_refine_status()` missing.
-		_todo(_atlas_popup, "Refine viewshed for the current view",
-			"This version of the app can't do that yet -- an update is needed to add it.")
+	_build_viewshed_rows(_atlas_popup)
 	_atlas_popup.add_separator()
 	## **The portable pair, wired 2026-09-01.** `atlas_export_zip(gzip)` and
 	## `atlas_import_zip(bytes)` have been bound, wrapped in
@@ -6532,6 +6536,19 @@ func _build_atlas_cache_menu(p: PopupMenu) -> void:
 	p.add_child(_atlas_popup)
 	p.add_submenu_item("Atlas cache", "AtlasCache")
 	_refresh_atlas_cache_menu()
+
+## Ruling AT's manual viewshed refine and its status line, in Atlas cache or, while the bake is not offered
+## (`DccWidgets.bake_offered`), straight in Tiles & LOD: it bakes nothing, so it must not be hidden with the bake.
+func _build_viewshed_rows(p: PopupMenu) -> void:
+	_viewshed_popup = p
+	if _engine_has("landmark_refine_view") and _engine_has("landmark_refine_status"):
+		p.add_item("Refine viewshed for the current view", ID_LOD_REFINE_VIEWSHED)
+		p.set_item_tooltip(p.item_count - 1, REFINE_VIEWSHED_TOOLTIP)
+		_viewshed_status_idx = _readout(p, "Viewshed: never refined", "")
+	else:
+		## `landmark_refine_view()` / `landmark_refine_status()` missing.
+		_todo(p, "Refine viewshed for the current view",
+			"Not available in this version of the app. An update may add it.")
 
 ## §2.5's `Atlas cache ▸ Size cap · GB`, live since 2026-08-31.
 ##
@@ -6817,7 +6834,7 @@ func _clear_caches() -> void:
 	var chunks := int(st.get("chunks", 0))
 	var freed := String(st.get("bytes_text", "0 B"))
 	if chunks <= 0:
-		_host.set_status("hint", "nothing baked for this world — no cache to clear", "text_dim")
+		_host.set_status("hint", "nothing to clear: this world has no baked tiles", "text_dim")
 		return
 	## `DccWidgets.confirm()`. This site was the awkward one of the four -- the
 	## other three build a `body` VBox a `phone_head()` can head, and this one
@@ -6832,16 +6849,15 @@ func _clear_caches() -> void:
 	## "Close" on phones only -- on the most destructive prompt in this file,
 	## whose whole point is naming what it is about to delete.
 	DccWidgets.confirm(_host, "Clear cached tiles?",
-		("Deletes %d baked chunk%s (%s) for this world.\n\n"
-			+ "The world itself, its parameters and every edit are untouched -- only the "
-			+ "rendered tile pyramid goes, and it can be baked again from WORLD > Finalize. "
+		("Deletes %d baked map tile%s (%s) of this world.\n\n"
+			+ "The world, its settings and all your edits stay. "
 			+ "%s") % [chunks, "" if chunks == 1 else "s", freed,
-				"This world is finalized; clearing releases that lock, because a lock protecting nothing would strand it read-only."
+				"This world is finalized; clearing the tiles unlocks it."
 					if bool(st.get("finalized", false)) else ""],
 		"Clear %s" % freed,
 		func():
 			var n := _bridge.atlas_clear()
-			_host.set_status("hint", "cleared %d baked chunk%s (%s)" % [
+			_host.set_status("hint", "cleared %d baked tile%s (%s)" % [
 				n, "" if n == 1 else "s", freed], "text_dim")
 			if _host.has_method("refresh_atlas_status"):
 				_host.refresh_atlas_status()
@@ -8765,10 +8781,10 @@ static func viewshed_status_text(st: Dictionary) -> String:
 ## stale says scoring uses the coarse result, fresh names the covered rectangle. Silent when
 ## the atlas popup, row or bridge is missing.
 func _refresh_viewshed_status() -> void:
-	if _atlas_popup == null or _viewshed_status_idx < 0 or _bridge == null:
+	if _viewshed_popup == null or _viewshed_status_idx < 0 or _bridge == null:
 		return
 	var st: Dictionary = _bridge.landmark_refine_status()
-	_atlas_popup.set_item_text(_viewshed_status_idx, viewshed_status_text(st))
+	_viewshed_popup.set_item_text(_viewshed_status_idx, viewshed_status_text(st))
 	var why := ""
 	var state := String(st.get("state", ""))
 	if state.begins_with("stale"):
@@ -8777,7 +8793,7 @@ func _refresh_viewshed_status() -> void:
 		why = "Scoring reads this result for the area it covers (%d, %d) to (%d, %d)." % [
 			int(st.get("x", 0)), int(st.get("y", 0)),
 			int(st.get("x", 0)) + int(st.get("w", 0)), int(st.get("y", 0)) + int(st.get("h", 0))]
-	_atlas_popup.set_item_tooltip(_viewshed_status_idx, why)
+	_viewshed_popup.set_item_tooltip(_viewshed_status_idx, why)
 
 ## `Atlas cache ▸ Refine viewshed for the current view` (Ruling AT). The
 ## camera's grid rectangle (`visible_grid_rect()`: floats clamped to the grid)

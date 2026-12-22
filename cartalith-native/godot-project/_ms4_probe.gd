@@ -105,6 +105,7 @@ func _clean(text: String) -> String:
 	return out
 
 func _ready() -> void:
+	DccWidgets.bake_offered = true  ## this probe covers the hidden bake controls (Ruling LC item 42)
 	if DisplayServer.get_name() == "headless":
 		print("ABORT: run WINDOWED (the dummy driver cannot rasterise or time a frame)")
 		get_tree().quit(2)
