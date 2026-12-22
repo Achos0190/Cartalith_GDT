@@ -4132,13 +4132,29 @@ var _faction_colors: Array[Color] = []
 ## pushed through that call several times a session with no faction change
 ## behind it, and wiping the swatches there would drop every pin back to the fallback palette until the next
 ## full refresh -- a flicker with no cause the user could see.
+##
+## **Not a content redraw** (FX-16e): the pins are the one thing here drawn in a faction's colour (`_faction_color`), so
+## only their layer is built again. `queue_redraw()` rebuilt the rivers, lanes, roads and labels too, on every tick of a
+## dragged colour: 52 of its 77 ms on a 2048 x 1536 world. Unchanged colours redraw nothing. A new reader of
+## `_faction_color` in another layer must be added to `_redraw_pins`; `_dragcost_probe.gd` counts the layers a tick rebuilds.
 func set_faction_colors(colors: Array) -> void:
 	var out: Array[Color] = []
 	for c in colors:
 		out.append(c as Color)
+	if out == _faction_colors:
+		return
 	_faction_colors = out
 	_refresh_styled_factions()
-	queue_redraw()
+	_redraw_pins()
+
+## Builds the settlement layer again in this frame, and no other cached layer. For a change of the pins' colour alone: a
+## change of what is drawn or where must `queue_redraw()`, since names, roads and labels are laid out around the pins.
+func _redraw_pins() -> void:
+	if _layers.is_empty() or not is_inside_tree():
+		queue_redraw()   ## nothing drawn yet: the first draw builds every layer
+		return
+	_visible_local = _visible_local_rect()
+	_build_now("settlements", _desired_key("settlements"))
 
 ## One faction's swatch. `0` is Unclaimed and has no faction colour at all;
 ## a `faction` past the pushed table falls back to the frozen six, which is
@@ -5069,9 +5085,11 @@ var _faction_custom: Array = []
 
 ## Pushes `get_factions()`' `color_custom` column (`ViewportHost.refresh_faction_colors()`).
 func set_faction_custom(flags: Array) -> void:
+	if flags == _faction_custom:
+		return
 	_faction_custom = flags.duplicate()
 	_refresh_styled_factions()
-	queue_redraw()
+	_redraw_pins()
 
 
 ## `"none"` (no pin keys in the treatment), `"full"`, `"lightness"` or
