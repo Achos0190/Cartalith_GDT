@@ -4,7 +4,7 @@
 
 use super::*;
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};
-use cartalith_terrain::crater_age::{fresh_depth_m, kept, WearRule};
+use cartalith_terrain::crater_age::{fresh_depth_m, kept};
 use cartalith_terrain::PlacedCrater;
 use std::io::Write;
 
@@ -13,18 +13,6 @@ type C6World = (&'static str, i32, Option<[f64; 5]>, f64, bool);
 
 /// `lib.rs`'s Earth-like archetype row, quoted (private to the cdylib).
 const EARTH: Option<[f64; 5]> = Some([0.30, 0.50, 0.60, 0.60, 0.20]);
-
-/// The variants the owner compares (Ruling LC item 29), after the approved numbers. Each is the same rule; the README says where
-/// every number stands in its range.
-const RULES: [(&str, WearRule); 4] = [
-    ("approved", WearRule::APPROVED),
-    // Every lever at its visible end.
-    ("A", WearRule { settled_share: 0.59, quiet_m_per_myr: 1.0, belt_m_per_myr: 180.0, belt_bite: 2.0, rim_fade_per_myr: 0.13 }),
-    // Rims wear only with their ground; bowls as approved.
-    ("B", WearRule { rim_fade_per_myr: 0.0, ..WearRule::APPROVED }),
-    // A's quiet ground, B's rims; bowls settle and belts wear as approved.
-    ("C", WearRule { quiet_m_per_myr: 1.0, rim_fade_per_myr: 0.0, ..WearRule::APPROVED }),
-];
 
 /// The first six are the calibration sheet's (its section 6); the rest bring the lake counts to the 20 worlds
 /// `REFACTOR_PLAN.md` section 5 item 4 asks for: Earth-like and Classic, 800 km to a planet.
@@ -125,10 +113,6 @@ fn c6b_crater_census() {
             let mut p = c6_params(&w, env("C6_GW").unwrap_or(2048.0) as usize, on);
             p.crater.age = env("C6_AGE").unwrap_or(p.crater.age);
             p.crater.surface_age_myr = env("C6_MYR").unwrap_or(p.crater.surface_age_myr);
-            // `C6_RULE`: which of `RULES` the switch-on arm wears by.
-            if let Ok(r) = std::env::var("C6_RULE") {
-                p.crater.wear = RULES.iter().find(|v| v.0 == r).expect("C6_RULE names a rule").1;
-            }
             let list = c6_craters(&p);
             if !craters {
                 p.crater.count = 0;
@@ -167,7 +151,7 @@ fn c6b_crater_census() {
                 let i = c.cy as usize * gw + c.cx as usize;
                 let (d, t) = (2.0 * c.rad_cells * km, c.age_draw * p.crater.surface_age_myr);
                 let b = f64::from(belt[i]);
-                let k = kept(d, t, b, p.crater.age, p.passes.diffuse_d, &p.crater.wear);
+                let k = kept(d, t, b, p.crater.age, p.passes.diffuse_d);
                 // A lake is the crater's when it stands on its middle half and is no wider than the crater (a crater in a great lake is not
                 // a crater lake).
                 let r = c.rad_cells.max(1.5);
@@ -244,35 +228,9 @@ fn c6b_probe() {
     }
 }
 
-/// The rule's miss against the 16 dated craters of the calibration sheet (section 2a), per variant, by the engine's own [`kept`]:
-/// name, width km, age Myr, share kept as observed, and whether it was held out of the fit; and the six rims of its section 4.
-/// Prints only.
-#[test]
-#[ignore = "prints a table; run explicitly"]
-fn c6b_variant_miss() {
-    let bowls = [
-        (1.85, 0.0493, 150.0 / 260.0, false), (1.2, 0.0611, 180.0 / 210.0, true), (0.892, 0.120, 50.0 / 178.0, false), (1.13, 0.220, 119.0 / 209.0, false),
-        (1.88, 0.570, 150.0 / 237.5, false), (14.4, 0.87, 182.0 / 348.0, true), (10.5, 1.07, 358.0 / 598.0, false), (3.44, 1.4, 409.0 / 457.0, false),
-        (1.9, 1.57, 110.0 / 360.0, false), (18.0, 3.58, 350.0 / 665.0, true), (2.5, 4.5, 130.0 / 470.0, false), (24.0, 14.8, 150.0 / 480.0, false),
-        (100.0, 35.7, 334.0 / 740.0, false), (5.0, 50.0, 125.0 / 325.0, true), (13.0, 99.0, 320.0 / 610.0, false), (3.8, 396.0, 60.0 / 700.0, false),
-    ];
-    let rims = [(1.2, 0.0611, 45.0 / 48.0), (1.13, 0.22, 60.0 / 45.2), (1.88, 0.57, 0.5), (14.4, 0.87, 30.3 / 360.0), (10.5, 1.07, 190.0 / 263.0), (3.44, 1.4, 120.0 / 137.6)];
-    let rms = |v: Vec<f64>| (v.iter().map(|x| x * x).sum::<f64>() / v.len() as f64).sqrt();
-    for (name, r) in RULES {
-        let e: Vec<(f64, bool)> = bowls.iter().map(|&(d, t, o, h)| (kept(d, t, 0.0, 0.5, 0.15, &r).bowl - o, h)).collect();
-        let part = |h: bool| rms(e.iter().filter(|x| x.1 == h).map(|x| x.0).collect());
-        let at = |d: f64, t: f64, b: f64| { let k = kept(d, t, b, 0.5, 0.15, &r); format!("{:.2}/{:.2}", k.bowl, k.rim) };
-        println!(
-            "C6V {name}: miss, 12 fitted {:.3}, 4 held out {:.3}, all 16 {:.3}; six rims {:.3}; mean error {:+.3} | bowl/rim left: 1.4 km 50 Myr quiet {}, 24 km 50 Myr quiet {}, 1.4 km 5 Myr half belt {}, 12 km 10 Myr belt {}",
-            part(false), part(true), rms(e.iter().map(|x| x.0).collect()), rms(rims.iter().map(|&(d, t, o)| kept(d, t, 0.0, 0.5, 0.15, &r).rim - o).collect()),
-            e.iter().map(|x| x.0).sum::<f64>() / 16.0, at(1.4, 50.0, 0.0), at(24.0, 50.0, 0.0), at(1.4, 5.0, 0.5), at(12.0, 10.0, 1.0)
-        );
-    }
-}
-
 /// The owner's frames (OG-10): per world, the widest old crater, the youngest one, one on quiet lowland and one in a belt, each before
 /// and after at x1, x4, x16 and x64 as the app draws them (Satellite relief, Quality), and the whole map before and after. With
-/// `C6_SLIDER` the three arms are the switch on with the slider at 0, 0.5 and 1 instead; with `C6_VARIANTS` five: today and each of [`RULES`]. Writes PNG crops and `frames.tsv`;
+/// `C6_SLIDER` the three arms are the switch on with the slider at 0, 0.5 and 1 instead. Writes PNG crops and `frames.tsv`;
 /// `tools/sheets.py` of the evidence folder lays them out. `write_png` refuses an empty frame.
 ///
 /// Run: `C6_OUT=<dir> C6_WORLDS=<tags> cargo test --release -p cartalith-godot --test volcano_appearance c6b_crater_frames --
@@ -284,20 +242,14 @@ fn c6b_crater_frames() {
     let out = std::env::var("C6_OUT").expect("C6_OUT: where the frames go");
     std::fs::create_dir_all(&out).unwrap();
     let mut tsv = std::fs::OpenOptions::new().create(true).append(true).open(format!("{out}/frames.tsv")).unwrap();
-    let ok = WearRule::APPROVED;
-    let arms: Vec<(&str, bool, f64, WearRule)> = if std::env::var("C6_SLIDER").is_ok() {
-        vec![("left", true, 0.0, ok), ("middle", true, 0.5, ok), ("right", true, 1.0, ok)]
-    } else if std::env::var("C6_VARIANTS").is_ok() {
-        std::iter::once(("today", false, 0.5, ok)).chain(RULES.map(|(n, r)| (n, true, 0.5, r))).collect()
-    } else {
-        vec![("before", false, 0.5, ok), ("after", true, 0.5, ok)]
-    };
+    let arms: Vec<(&str, bool, f64)> =
+        if std::env::var("C6_SLIDER").is_ok() { vec![("left", true, 0.0), ("middle", true, 0.5), ("right", true, 1.0)] } else { vec![("before", false, 0.5), ("after", true, 0.5)] };
     for w in c6_picked() {
         let mut picks: Vec<(&str, PlacedCrater, f64)> = Vec::new();
         let mut bare_land: Vec<u8> = Vec::new();
-        for (arm, on, age, rule) in &arms {
+        for (arm, on, age) in &arms {
             let mut p = c6_params(&w, 2048, *on);
-            (p.crater.age, p.crater.wear) = (*age, *rule);
+            p.crater.age = *age;
             // A young surface (bar 9): `C6_MYR` million years old, `C6_COUNT` on the count slider to have craters to show.
             let env = |k: &str| std::env::var(k).ok().and_then(|v| v.parse::<f64>().ok());
             p.crater.surface_age_myr = env("C6_MYR").unwrap_or(p.crater.surface_age_myr);

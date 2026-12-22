@@ -748,18 +748,14 @@ pub struct CraterParams {
     /// quantities. See `cartalith_terrain::CRATER_SURFACE_AGE_MYR`.
     pub surface_age_myr: f64,
 
-    /// R1.5 C-6b (CO-4, CO-10; owner Ruling LC item 20): each crater starts at the measured depth for its size and wears by its
+    /// R1.5 C-6b (CO-4, CO-10; owner Ruling LC items 20 and 34): each crater starts at the measured depth for its size and wears by its
     /// own age and by the ground it struck, fast in a mountain belt, slowly elsewhere (`cartalith_terrain::crater_age`);
-    /// [`Self::age`] then sets the wear speed (0.5 as measured, 0 slowest, never none); and on a world with no causal belt the
+    /// [`Self::age`] then sets the wear speed (0.5 the owner's choice, 0 slowest, never none); and on a world with no causal belt the
     /// land levelling leaves the craters' relief alone. Inert without [`Self::physical_model`].
     ///
-    /// **`false` here and in the app** until the owner has seen the frames (OG-10). It has no `PARAMS` row on purpose: a row
+    /// **`false` here and in the app** until its switch-on commit (approved, Ruling LC item 34). It has no `PARAMS` row on purpose: a row
     /// would write `false` into every project saved meanwhile (`REFACTOR_PLAN.md` D-2). Temporary (Ruling LE).
     pub own_age: bool,
-
-    /// The speeds [`Self::own_age`] wears by, so the owner can compare variants (Ruling LC item 29). **Temporary**: the
-    /// chosen numbers become constants of `crater_age` and this field goes before the switch goes on. No surface offers it.
-    pub wear: cartalith_terrain::crater_age::WearRule,
 }
 
 /// `state.planet` (reference HTML lines 2277-2279), minus `radiusRel`
@@ -2449,7 +2445,6 @@ impl WorldParams {
                 physical_model: false,
                 surface_age_myr: cartalith_terrain::CRATER_SURFACE_AGE_MYR,
                 own_age: false,
-                wear: cartalith_terrain::crater_age::WearRule::APPROVED,
             },
             planet: PlanetParams { g: 1.0, rotation_hours: 24.0, axial_tilt_deg: 23.4 },
             climate: ClimateInputParams {

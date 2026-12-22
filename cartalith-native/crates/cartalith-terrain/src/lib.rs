@@ -4230,7 +4230,7 @@ pub fn stamp_craters_on(
             Some(on) => {
                 // The belt where the crater's centre lies, as the calibration sheet read it.
                 let belt = on.belt.map_or(0.0, |b| b[c.cy as usize * gw + c.cx as usize] as f64);
-                let k = crater_age::kept(diam_km, c.age_draw * surface_age_myr, belt, crater_age, diffuse_d, &on.rule);
+                let k = crater_age::kept(diam_km, c.age_draw * surface_age_myr, belt, crater_age, diffuse_d);
                 crater_age::CraterForm::by_own_age(diam_km, k, on.m_per_unit)
             }
             None => {
