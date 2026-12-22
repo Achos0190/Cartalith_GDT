@@ -1,6 +1,8 @@
 # Causal order of world generation: design
 
 > **Design reasoning, not the plan.** The plan of record is `REFACTOR_PLAN.md` (2026-12-21); it supersedes this document's step list, order, models and gates.
+> **Corrected 2026-12-22** at the places named, each with a dated line, from Fable review 1 (`cartalith-native/docs/evidence/refactor-t8-fable-review-2026-12-22/FR1.md`,
+> section 6) and the C-2 preparation. The design itself is not rewritten.
 
 **What this is.** A design for the order of every stage of world generation, so that each feature is formed
 before the processes that act on it and is weathered by its own age (Ruling LC items 8 and 9, owner,
@@ -22,6 +24,8 @@ memory and must be checked before it is pinned in code.
 **The rule that never moves.** JS goldens do not move. Every change here is a hidden `DECISIONS.md` §7p switch:
 off in `WorldParams::defaults`, on in `cartalith_godot::params::defaults`, off when absent on load. The old
 order stays alive behind the switches, so a saved world's parameters still reproduce that world.
+*(2026-12-22: Ruling LE keeps the goldens fixed only until `REFACTOR_PLAN.md` RR-4; RR-5 removes the old order. And an R1.5 fix
+switch is on, not off, when absent from a save: Ruling LC item 12.)*
 
 ---
 
@@ -369,6 +373,9 @@ counts.
 
 ### 3.5 Craters weathered by their own age and their setting (S9) — CO-4
 
+*(2026-12-22: Ruling LC item 20 and the crater calibration sheet replace this section's numbers and widen the step to the
+starting depth and the `crater.age` slider.)*
+
 - **Nature.** Earth keeps few craters because erosion removes them: fast in mountain belts (hundreds of metres
   per Myr), slowly on old quiet ground (a few metres per Myr) (Hergarten and Kenkmann 2015; Portenga and
   Bierman 2011; both to verify). A young crater is sharp anywhere.
@@ -400,6 +407,10 @@ counts.
 - **Question CO-4.** Weather each crater by its own age and by where it lies? **Recommended: yes.**
 
 ### 3.6 Maars and domes (S23 `late_kinds`) — CO-5
+
+*(Corrected 2026-12-22: there is no fallback to "the first drainage's flow". That flow is unweighted and is dropped after S17, and
+S18's discharge is empty on a carving world. The climate before the ice runs on every world, so its flow always exists. Ruling
+LC item 19 also lets maars and domes stand near a world map's seam.)*
 
 - **Nature.** A maar is a crater blown out where magma met groundwater; its lake silts up and its ring wears
   down within tens to hundreds of thousands of years (Lorenz 1986, to verify). A dome is a small, steep plug
@@ -502,7 +513,8 @@ the rivers are traced, so the rivers are routed on the repaired surface and the 
   | **Closing** | the final field, after the carve, **on every app world** | everything stored: `temperature`, `rainfall`, `flow_discharge`, and all that reads them |
 
   The middle refresh runs when the ice pass or an evolve cycle is on; otherwise the trace reads the first rain,
-  as today.
+  as today. *(Corrected 2026-12-22, Ruling LC item 22: it runs on every world. A world with the ice off then has three
+  weather runs, against two today.)*
 - **Change.** *Move* (S19h's refresh to before the ice; S20's to the end), made unconditional. It is RX-01,
   RX-03 and Q-2 as one change.
 - **RNG.** None.
@@ -622,6 +634,17 @@ corrected.
 | 26 | `flood_basalt_row` | S23 | final field, `base_raw`, table | one table row |
 | 27 | `world_state` | S25 | everything | `WorldState` |
 
+*Corrected 2026-12-22, row 3: S5 (`relief::arc_islands_sea`) writes **no field**. It reads the belt's record and the field and makes
+the sea solver's values.*
+
+*Corrected 2026-12-22, row 18: it runs on every world, and it is `refresh_climate`, not S19h's body (Ruling LC item 22).*
+
+*Corrected 2026-12-22, row 20: the coastal pass does not read stage 18's `flow_discharge`, which is older than the ice. It
+**routes its own fresh flow** over the surface it is about to cut (`carve::coastal`, S19f).*
+
+*Corrected 2026-12-22, row 22: S23 is five stages since the C-2 preparation, and its water input is a mask made from stage 18's
+flow, never stage 15's.*
+
 After generation, unchanged: `WorldGen::absorb` (civilisation, editors), then `warm_render_inputs` (render
 caches only) `[census E5, E6]`.
 
@@ -651,6 +674,10 @@ Nothing else. `river_mask` and `river_floor` are written by the carve itself, so
 | I-9 | With every switch off the stage list equals R0's; JS goldens do not move | §7p |
 | I-10 | The coast hold changes no cell of `river_mask` (it runs before the carve), and no cell that was land at the remap is water in the returned world | Q-8, Ruling IH |
 
+*Corrected 2026-12-22, I-7: "drawn by one stage" is false for the plates. S4b draws them, and S4j draws the planet's plates again
+from the same seed for a causal belt. What must hold: **no stage's draws depend on another stage having drawn; each stream is a
+pure function of the seed, a salt and parameters, and its draw count is equal with every switch on and off.***
+
 ### 4.5 Stale edges that stay, each with its reason (the allow-list)
 
 | Edge | Why it stays |
@@ -661,6 +688,11 @@ Nothing else. `river_mask` and `river_floor` are written by the carve itself, so
 | `sea0`, `sea_for_scale` | named estimates of the sea level; RX-06 measures them |
 | `volcanic_field` is a placement mark and never follows erosion | by design `[code]`: lithology, the pit fill and the table read where an edifice was placed |
 | `fill_edifice_pits` after the carve | **only if** CO-7's flank-lake bar fails with the fill before the carve; then it is one named exception and `river_floor` is re-synced after it |
+
+*Corrected 2026-12-22: this list was not complete. Missing were `flow_discharge <- rainfall` (S19h weights the discharge by the first
+rain) and `river <- geology`, both only in the reference's order, and, in the causal order, `volcanoes <- rainfall` (a maar is
+placed by the rain on the eroded land). The `geology` row's reason is also untrue for karst, which writes the column under its own
+switch. **The full, tested list is `cartalith-native/crates/cartalith-engine/tests/stage_graph.txt`.***
 
 ---
 

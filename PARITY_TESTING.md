@@ -1,5 +1,10 @@
 # Parity testing
 
+> **This method is on its way out (Ruling LE, owner, 2026-12-22), but it still holds today.** Until step RR-4 of
+> `REFACTOR_PLAN.md`, the JS goldens count in full: no golden moves, and a deliberate change stays behind a switch. RR-4 runs once the
+> owner has approved every world-moving fix; from then on the tests guard **our own results at the app's settings**. RR-5
+> then removes the HTML path and rewrites this document. Do not design a new switch only to keep parity after that.
+
 The port must reproduce the JS engine's numbers at fixed seeds, not merely look
 similar (`DECISIONS.md` §7). This is how — **for the CPU reference pipeline**,
 which this document still governs in full.
