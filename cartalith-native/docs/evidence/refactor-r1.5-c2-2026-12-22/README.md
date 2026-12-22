@@ -128,11 +128,12 @@ Release build, seven runs an order, one world a process, the orders alternating 
 | World, 2 048 cells | Total s, today | after | CPU s, today | after | |
 |---|---|---|---|---|---|
 | region 800 km | 24.1 [16.8..44.8] | 27.4 [19.4..34.1] | 35.4 [33.8..35.6] | 34.8 [34.0..36.0] | CPU -2 % |
-| the same, no ice | 20.2 [16.5..23.7] | 20.6 [16.8..27.3] | 33.3 [32.3..34.3] | 35.4 [34.8..36.0] | CPU +6 % |
+| the same, a second set (`time2.txt`) | 18.0 [14.3..55.6] | 18.5 [13.1..22.0] | 34.2 [32.7..36.3] | 35.3 [34.6..35.8] | CPU +3 % |
+| region, no ice | 20.2 [16.5..23.7] | 20.6 [16.8..27.3] | 33.3 [32.3..34.3] | 35.4 [34.8..36.0] | CPU +6 % |
 | planet | 20.9 [18.9..35.4] | 21.9 [19.2..33.8] | 40.8 [39.3..43.6] | 41.8 [40.4..42.6] | CPU +2 % |
 
-**The wall time cannot be judged here (OG-7 is open).** Other lanes were compiling all the while; one world's spread is over 100 %, and the
-region's +14 % in total comes with +26 % in the civilisation, which the switch hardly touches. The CPU time spreads by a few per cent and shows
+**The wall time cannot be judged here (OG-7 is open).** Other lanes were compiling all the while: the region's two sets say +14 % and +3 %, with
+spreads of over 100 %, and the first set's civilisation, which the switch hardly touches, is +26 %. The CPU time spreads by a few per cent and shows
 no rise near 10 %. The 6 % without ice is the extra weather run the owner accepted. **It must be timed again on a quiet machine.**
 
 Peak working set: unchanged (688, 657 and 523 MiB). Peak commit: 877 to 897, 845 to 866 and 689 to 746 MiB, so up to 8 % more on the planet.
