@@ -238,6 +238,10 @@ fn a_dial_moved_and_put_back_loses_nothing() {
     let without_counter = |m: &Members| {
         let mut d = json(m, "entities/settlements.json");
         d.as_object_mut().unwrap().remove("next_id");
+        // `[identity, id]`: the new ids just named.
+        for r in d["network"]["roads"].as_array_mut().unwrap() {
+            r.as_array_mut().unwrap().pop();
+        }
         d
     };
     assert_eq!(without_counter(&before), without_counter(&back));

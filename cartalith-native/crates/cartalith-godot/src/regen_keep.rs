@@ -23,6 +23,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use cartalith_civ::timeline::{civ_inherit_way_tids, civ_way_tid_index, WayIdentity};
+use cartalith_civ::{SeaRoute, Way};
 use cartalith_civ::{Continent, NamedSettlement};
 use cartalith_engine::sculpt_commit::commit_sculpt_pass;
 use cartalith_spatial::PassBuffer;
@@ -384,6 +385,118 @@ pub(crate) struct PlaceRecord {
     /// their indices then point one place too far. Empty when they fit the live list.
     pub road_order: Vec<u64>,
     pub seat_order: Vec<u64>,
+    /// See [`Network`]. `None` is "not recorded": then a removed road cannot be told from one that never was.
+    pub network: Option<Network>,
+    /// The user cleared the claims, and nothing computed them again since.
+    pub claims_cleared: bool,
+    /// The user cleared every settlement. Whether a regenerate may then make a full set again is an **open owner
+    /// question**; today it does, and says so ([`lost_rows`]).
+    pub places_cleared: bool,
+}
+
+/// The roads and sea lanes as the app last laid them, beside the live ones the user can delete from. What is in here and
+/// not on the map was removed by hand, so a deletion, its undo and Clear ways need no bookkeeping of their own.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct Network {
+    /// Every road by what it joins, with its id.
+    pub roads: Vec<(WayIdentity, u64)>,
+    /// Every sea lane by its ends ([`lane_end`]), with a mark that finds it among the live ones ([`lane_mark`]).
+    pub lanes: Vec<(WayIdentity, [i64; 5])>,
+    /// Removed roads and lanes that this world would not have anyway. Kept for the world that has them again.
+    pub gone_roads: BTreeSet<WayIdentity>,
+    pub gone_lanes: BTreeSet<WayIdentity>,
+    /// Every road, or every lane, was removed: also those that another world would lay.
+    pub no_roads: bool,
+    pub no_lanes: bool,
+}
+
+/// One end of a sea lane as a stable number: the settlement on that cell, or the cell itself for a river mouth (bit 52
+/// set, which no settlement id reaches and which JSON numbers still hold exactly).
+fn lane_end(p: Option<&(f64, f64)>, by_cell: &HashMap<(usize, usize), u64>) -> u64 {
+    let (x, y) = p.map_or((0, 0), |p| (p.0.max(0.0) as usize, p.1.max(0.0) as usize));
+    by_cell.get(&(x, y)).copied().unwrap_or((1 << 52) | ((y as u64) << 20) | x as u64)
+}
+
+/// The cells of a lane's ends and its number of points. A lane has no id; these are whole numbers, so they survive a
+/// save exactly.
+fn lane_mark(r: &SeaRoute) -> [i64; 5] {
+    let at = |p: Option<&(f64, f64)>| p.map_or([0, 0], |p| [p.0 as i64, p.1 as i64]);
+    let ([a, b], [c, d]) = (at(r.pts.first()), at(r.pts.last()));
+    [a, b, c, d, r.pts.len() as i64]
+}
+
+/// The identity of every lane, in order: its two ends, lower first, and its ordinal among the lanes of that pair.
+fn lane_identities(lanes: &[SeaRoute], settlements: &[NamedSettlement]) -> Vec<WayIdentity> {
+    let by_cell: HashMap<(usize, usize), u64> = settlements.iter().map(|s| ((s.placement.x, s.placement.y), s.tid)).collect();
+    let mut nth: HashMap<(u64, u64), usize> = HashMap::new();
+    lanes
+        .iter()
+        .map(|r| {
+            let (a, b) = (lane_end(r.pts.first(), &by_cell), lane_end(r.pts.last(), &by_cell));
+            let pair = (a.min(b), a.max(b));
+            let n = nth.entry(pair).or_insert(0);
+            *n += 1;
+            (pair.0, pair.1, *n - 1)
+        })
+        .collect()
+}
+
+impl Network {
+    /// The network as just laid. Must be called before anything is removed from it.
+    pub fn of(ways: &[Way], lanes: &[SeaRoute], settlements: &[NamedSettlement]) -> Self {
+        let mut roads: Vec<_> = civ_way_tid_index(ways, settlements).into_iter().collect();
+        roads.sort_unstable();
+        Network { roads, lanes: lane_identities(lanes, settlements).into_iter().zip(lanes.iter().map(lane_mark)).collect(), ..Default::default() }
+    }
+
+    /// What the user removed from it: the four last members, `ways` and `lanes` being the live ones.
+    pub fn removed(&self, ways: &[Way], lanes: &[SeaRoute]) -> Self {
+        let roads_there: HashSet<u64> = ways.iter().map(|w| w.tid).collect();
+        let lanes_there: HashSet<[i64; 5]> = lanes.iter().map(lane_mark).collect();
+        Network {
+            roads: Vec::new(),
+            lanes: Vec::new(),
+            gone_roads: self.roads.iter().filter(|r| !roads_there.contains(&r.1)).map(|r| r.0).chain(self.gone_roads.iter().copied()).collect(),
+            gone_lanes: self.lanes.iter().filter(|r| !lanes_there.contains(&r.1)).map(|r| r.0).chain(self.gone_lanes.iter().copied()).collect(),
+            no_roads: ways.is_empty() && (self.no_roads || !self.roads.is_empty()),
+            no_lanes: lanes.is_empty() && (self.no_lanes || !self.lanes.is_empty()),
+        }
+    }
+}
+
+/// Records the network of `civ` as laid, then takes out again what the user had removed (`removed`,
+/// [`Network::removed`]). What this world does not have stays recorded.
+pub(crate) fn remove_ways_again(civ: &mut CivData, removed: &Network) {
+    let mut net = Network::of(&civ.ways, &civ.sea_routes, &civ.settlements);
+    let drop_road: HashSet<u64> = net.roads.iter().filter(|r| removed.no_roads || removed.gone_roads.contains(&r.0)).map(|r| r.1).collect();
+    civ.ways.retain(|w| !removed.no_roads && !drop_road.contains(&w.tid));
+    let mut ids = net.lanes.iter().map(|r| r.0);
+    civ.sea_routes.retain(|_| !removed.no_lanes && ids.next().is_none_or(|id| !removed.gone_lanes.contains(&id)));
+    let not_here = |gone: &BTreeSet<WayIdentity>, here: BTreeSet<WayIdentity>| gone.difference(&here).copied().collect();
+    net.gone_roads = not_here(&removed.gone_roads, net.roads.iter().map(|r| r.0).collect());
+    net.gone_lanes = not_here(&removed.gone_lanes, net.lanes.iter().map(|r| r.0).collect());
+    (net.no_roads, net.no_lanes) = (removed.no_roads, removed.no_lanes);
+    civ.places.network = Some(net);
+}
+
+/// Takes the settlements of factions that `civ`'s roster does not have (the user removed them) out of every faction, as
+/// `FactionRoster::remove_last` does. Returns whether there was one; the claims then have to be computed again.
+pub(crate) fn unclaim(civ: &mut CivData) -> bool {
+    let n = civ.faction_roster.0.len() as i32;
+    let mut any = false;
+    for s in civ.settlements.iter_mut().filter(|s| s.placement.faction >= n) {
+        s.placement.faction = 0;
+        any = true;
+    }
+    any
+}
+
+/// How many things the user removed: roads, lanes, the claims (one) and factions. Settlements are counted by
+/// [`place_edits`].
+pub(crate) fn removals(civ: &CivData) -> usize {
+    let r = civ.places.network.as_ref().map(|n| n.removed(&civ.ways, &civ.sea_routes)).unwrap_or_default();
+    let factions = civ.places.factions.len().saturating_sub(civ.faction_roster.0.len());
+    r.gone_roads.len() + r.gone_lanes.len() + usize::from(civ.places.claims_cleared) + factions
 }
 
 impl PlaceRecord {
@@ -405,6 +518,15 @@ impl PlaceRecord {
     pub fn faction_sets(&self, roster: &FactionRoster) -> BTreeMap<usize, (bool, bool)> {
         let rows = roster.0.iter().enumerate().take(self.factions.len()).skip(1);
         rows.map(|(i, e)| (i, self.faction_edits(i, e))).filter(|(_, s)| s.0 || s.1).collect()
+    }
+
+    /// The last faction (its index was `idx`) was removed. The places as generated follow, or each of its settlements would
+    /// read as one the user edited. The seeds stay longer than the roster: that is what says it was removed.
+    pub fn faction_removed(&mut self, idx: i32) {
+        let parked = self.parked.iter_mut().flat_map(|p| p.generated.iter_mut().chain(p.live.iter_mut()));
+        for s in self.generated.iter_mut().flatten().chain(parked).filter(|s| s.placement.faction == idx) {
+            s.placement.faction = 0;
+        }
     }
 
     /// Records what `roster` was seeded with. Must be called before any user's roster is put over it.
@@ -438,6 +560,15 @@ pub(crate) fn road_ids(c: &CivData) -> HashMap<WayIdentity, u64> {
     civ_way_tid_index(&c.ways, list.as_deref().unwrap_or(&c.settlements))
 }
 
+/// [`road_ids`] with the roads the user removed: laid again for a moment and taken out again, each keeps its own id.
+fn known_road_ids(c: &CivData) -> HashMap<WayIdentity, u64> {
+    let mut ids = road_ids(c);
+    for &(k, t) in c.places.network.iter().flat_map(|n| &n.roads) {
+        ids.entry(k).or_insert(t);
+    }
+    ids
+}
+
 /// Moves every settlement and road id of `civ`, a layer numbered from 1, up by `base`.
 ///
 /// Auto-populate deals new ids to new places. Dealt from 1 they would be ids that the old places had, and that notes,
@@ -453,6 +584,9 @@ pub(crate) fn shift_ids(civ: &mut CivData, base: u64) {
     civ.ways.iter_mut().for_each(|w| up(&mut w.tid));
     civ.village_tids = civ.village_tids.iter().map(|t| t + base).collect();
     civ.place_extras = PlaceExtrasTable(std::mem::take(&mut civ.place_extras.0).into_iter().map(|(t, e)| (t + base, e)).collect());
+    for r in civ.places.network.iter_mut().flat_map(|n| n.roads.iter_mut()) {
+        up(&mut r.1);
+    }
     civ.next_tid += base;
 }
 
@@ -471,6 +605,8 @@ pub(crate) struct OldCiv {
     pub next_tid: u64,
     /// The route network by identity, so an unchanged road keeps its id on the timeline.
     pub way_tids: HashMap<WayIdentity, u64>,
+    /// What the user removed from that network.
+    pub removed: Network,
     /// The faction roster.
     pub roster: FactionRoster,
     /// The custom religions the roster names.
@@ -503,6 +639,7 @@ impl OldCiv {
             village_tids: HashSet::new(),
             next_tid: highest.saturating_add(1),
             way_tids: HashMap::new(),
+            removed: Network::default(),
             roster: FactionRoster(Vec::new()),
             religions: Default::default(),
             timeline: Vec::new(),
@@ -515,10 +652,17 @@ impl OldCiv {
         }
     }
 
+    /// The settlement ids that the user's own removals name: the ends of removed roads and lanes. As with a note's town
+    /// (`BoundIds`), such a place must have its id again when it comes back, or the removed road would return with it.
+    pub fn held_ids(&self) -> impl Iterator<Item = u64> + '_ {
+        self.removed.gone_roads.iter().chain(&self.removed.gone_lanes).flat_map(|r| [r.0, r.1])
+    }
+
     /// The same, from a layer that stays in use: Auto-populate still needs it to merge from. Copies the recorded years.
     pub fn copy_of(c: &CivData) -> Self {
         OldCiv {
-            way_tids: road_ids(c),
+            way_tids: known_road_ids(c),
+            removed: c.places.network.as_ref().map(|n| n.removed(&c.ways, &c.sea_routes)).unwrap_or_default(),
             provinces: seats(c),
             settlements: c.settlements.clone(),
             places: c.places.clone(),
@@ -561,7 +705,8 @@ impl From<CivData> for OldCiv {
     /// Takes the small half and drops the grids.
     fn from(c: CivData) -> Self {
         OldCiv {
-            way_tids: road_ids(&c),
+            way_tids: known_road_ids(&c),
+            removed: c.places.network.as_ref().map(|n| n.removed(&c.ways, &c.sea_routes)).unwrap_or_default(),
             provinces: seats(&c),
             settlements: c.settlements,
             places: c.places,
@@ -583,7 +728,8 @@ impl From<CivData> for OldCiv {
 /// The kept roster over a freshly seeded one. Every row is the user's, except that a culture or a technology level the
 /// user never changed ([`PlaceRecord::faction_edits`] in `made`) follows the new parameters: otherwise moving the
 /// base technology dial would silently do nothing on a regenerate. `made` without seeds (not recorded) keeps every value.
-/// Grown to the new faction count, never shrunk, as `civ_merge`'s Auto-populate arm does.
+/// Grown to the new faction count, never shrunk, as `civ_merge`'s Auto-populate arm does; but a faction the user removed
+/// does not come back, so then only as many are added as the count was raised by.
 pub(crate) fn merge_roster(old: &FactionRoster, made: &PlaceRecord, fresh: &FactionRoster) -> FactionRoster {
     let mut out = old.clone();
     for (i, e) in out.0.iter_mut().enumerate().skip(1) {
@@ -596,7 +742,9 @@ pub(crate) fn merge_roster(old: &FactionRoster, made: &PlaceRecord, fresh: &Fact
             e.ag_tech.clone_from(&f.ag_tech);
         }
     }
-    out.0.extend(fresh.0.iter().skip(old.0.len()).cloned());
+    let seeded = made.factions.len();
+    let want = if seeded > old.0.len() { old.0.len() + fresh.0.len().saturating_sub(seeded) } else { fresh.0.len() };
+    out.0.extend(fresh.0.iter().take(want).skip(old.0.len()).cloned());
     out
 }
 
@@ -946,7 +1094,8 @@ pub(crate) fn hold_regions(old: &OldCiv, civ: &mut CivData, bound_provinces: &BT
 
 /// Everything a regenerate of the open world cannot carry: the ground edits of `log`, and, for a civilisation saved
 /// before the placement record (`places` without one), the painted borders. Such a save holds them merged into the
-/// claim grid, so nobody can say whether there are any; saying that is better than rebuilding over them unannounced.
+/// claim grid, so nobody can say whether there are any; saying that is better than rebuilding over them unannounced. Also
+/// the emptiness of a world whose settlements were all cleared ([`PlaceRecord::places_cleared`]).
 pub(crate) fn lost_rows(log: &HeightLog, places: Option<&PlaceRecord>) -> Vec<Flag> {
     let mut out = log.lost();
     if places.is_some_and(|p| p.generated.is_none()) {
@@ -955,6 +1104,15 @@ pub(crate) fn lost_rows(log: &HeightLog, places: Option<&PlaceRecord>) -> Vec<Fl
             id: String::new(),
             name: String::new(),
             reason: "this project was saved before the app recorded painted borders, so any you painted are computed afresh".to_string(),
+            stored: false,
+        });
+    }
+    if places.is_some_and(|p| p.places_cleared) {
+        out.push(Flag {
+            kind: "places",
+            id: String::new(),
+            name: String::new(),
+            reason: "you cleared every settlement; generating again makes a full set, with its roads and borders".to_string(),
             stored: false,
         });
     }

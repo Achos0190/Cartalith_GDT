@@ -479,3 +479,71 @@ fn a_value_that_was_generated_in_between_stays_the_users() {
     assert_eq!(by_tid(&back, 1), Some(&edited));
     assert_eq!(by_tid(&back, 2).unwrap().pop, 1000);
 }
+
+/// Protects: a road and a lane taken off the map are found and taken off again, wait while the world does not have them,
+/// and "all of them" holds for other ones too; a deletion taken back is none.
+#[test]
+fn removed_roads_and_lanes_stay_removed() {
+    let lane = |a: (f64, f64), b: (f64, f64), n: usize| SeaRoute { pts: std::iter::once(a).chain((1..n).map(|_| b)).collect(), brks: vec![], km: 1.0, name: String::new() };
+    let laid = || {
+        let mut c = placed(generated(), 10);
+        c.ways = vec![way(11, 0, 1), way(12, 1, 2), way(13, 0, 1)];
+        // Two lanes of one pair, and one from a river mouth.
+        c.sea_routes = vec![lane((10.0, 10.0), (40.0, 10.0), 5), lane((40.0, 10.0), (10.0, 10.0), 9), lane((3.5, 3.5), (70.0, 10.0), 4)];
+        c.places.network = Some(Network::of(&c.ways, &c.sea_routes, &c.settlements));
+        c
+    };
+    let whole = laid();
+    assert_eq!(removals(&whole), 0);
+    let mut c = laid();
+    c.ways.remove(0);
+    c.sea_routes.remove(1);
+    c.sea_routes.remove(1);
+    assert_eq!(removals(&c), 3);
+    let old = OldCiv::from(c);
+    assert!(old.held_ids().collect::<HashSet<_>>().is_superset(&HashSet::from([1, 2, 3])));
+    assert_eq!(old.way_tids.len(), 3, "a removed road still has its id");
+
+    let mut now = laid();
+    remove_ways_again(&mut now, &old.removed);
+    assert_eq!(now.ways.iter().map(|w| w.tid).collect::<Vec<_>>(), vec![12, 13]);
+    assert_eq!(now.sea_routes.iter().map(|r| r.pts.len()).collect::<Vec<_>>(), vec![5]);
+    assert_eq!(removals(&now), 3);
+
+    // A world without them, and back.
+    let mut away = laid();
+    (away.ways, away.sea_routes) = (vec![way(12, 1, 2)], vec![]);
+    remove_ways_again(&mut away, &OldCiv::from(now).removed);
+    assert_eq!(away.ways.len(), 1);
+    let mut back = laid();
+    remove_ways_again(&mut back, &OldCiv::from(away).removed);
+    assert_eq!((back.ways.len(), back.sea_routes.len()), (2, 1));
+
+    let mut none = laid();
+    none.ways.clear();
+    let old = OldCiv::from(none);
+    let mut other = laid();
+    other.ways = vec![way(20, 0, 2)];
+    remove_ways_again(&mut other, &old.removed);
+    assert!(other.ways.is_empty() && other.sea_routes.len() == 3);
+    assert!(OldCiv::from(other).removed.no_roads, "still so at the next one");
+}
+
+/// Protects: a removed faction stays removed, raising the count still adds, and its settlements are not read as edited.
+#[test]
+fn a_removed_faction_does_not_come_back() {
+    let seeded = FactionRoster::seeded_with_tech;
+    let mut c = placed(generated(), 10);
+    c.faction_roster = seeded(3, 0);
+    c.places.note_factions(&c.faction_roster);
+    c.settlements[1].placement.faction = 3;
+    c.places.generated = Some(c.settlements.clone());
+    c.faction_roster.remove_last(&mut c.settlements, &mut c.territory);
+    c.places.faction_removed(3);
+    assert!(place_sets(&c).is_empty());
+    assert_eq!(removals(&c), 1);
+    assert_eq!(merge_roster(&c.faction_roster, &c.places, &seeded(3, 0)).0.len(), 3);
+    assert_eq!(merge_roster(&c.faction_roster, &c.places, &seeded(5, 0)).0.len(), 5);
+    c.settlements[0].placement.faction = 3;
+    assert!(unclaim(&mut c) && c.settlements[0].placement.faction == 0 && !unclaim(&mut c));
+}

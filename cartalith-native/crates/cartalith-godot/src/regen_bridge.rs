@@ -37,7 +37,7 @@ use cartalith_vault::links::{EntityKind, KnowledgeLink};
 
 use crate::regen_keep::{self as rk, Flag, OldCiv, WorldId};
 use crate::story_bridge::JourneyCarry;
-use crate::{bake_bridge, civ_rebase_territory_paint, civ_reprovince, civ_roster_bridge, civ_year_loaded, gen_watch, CivRebuild, WorldGen, WorldSource};
+use crate::{bake_bridge, civ_rebase_territory_paint, civ_reprovince, civ_unclaim_all, civ_roster_bridge, civ_year_loaded, gen_watch, CivRebuild, WorldGen, WorldSource};
 
 /// Everything the user made in the outgoing world, held while there is no world. Must never hold a per-cell grid of
 /// generated data: the outgoing world is released so that two are not in memory at once
@@ -324,7 +324,8 @@ impl WorldGen {
         let dims = (p.gw, p.gh);
         let sea = self.sea_level;
         // The user's data by the id it names, gathered before anything is numbered.
-        let bound = Named { links: &k.links, snapshots: &k.snapshots, decisions: &k.decisions, conflicts: &k.conflicts, towns: &k.towns }.bound();
+        let mut bound = Named { links: &k.links, snapshots: &k.snapshots, decisions: &k.decisions, conflicts: &k.conflicts, towns: &k.towns }.bound();
+        bound.settlements.extend(k.civ.iter().flat_map(OldCiv::held_ids));
 
         // Which hand-placed settlements can stand, asked of the generated ground first: a place on ground the user then
         // sculpted or flooded stood there before, too.
@@ -444,6 +445,10 @@ impl WorldGen {
             civ.places.faction_set = old.places.faction_sets(&old.roster);
             civ.faction_roster = r;
         }
+        // The seeds of more factions than this world has stay known: a removed one is a seed without a row.
+        let seeded = civ.places.factions.len();
+        civ.places.factions.extend(old.places.factions.iter().skip(seeded).cloned());
+        let ground = rk::unclaim(civ) || ground;
         civ.religions.clone_from(&old.religions);
         civ.names_tracked = old.names_tracked;
         let radius = cartalith_civ::jp_stop_radius_cells(p.gw);
@@ -459,6 +464,17 @@ impl WorldGen {
             civ_rebase_territory_paint(tools, civ, p.gw, p.gh, true);
         }
         let Some(civ) = self.civ.as_mut() else { return };
+        rk::remove_ways_again(civ, &old.removed);
+        if old.places.claims_cleared {
+            civ_unclaim_all(civ, p.gw * p.gh);
+            if let Some(tools) = self.civ_tools.as_mut() {
+                tools.territory_base.clone_from(&civ.territory);
+                if tools.territory_paint.cells().is_some() {
+                    tools.recompose(&mut civ.territory);
+                    civ_reprovince(civ, p.gw, p.gh);
+                }
+            }
+        }
 
         // The claims on screen came from a recorded year: show that year again, with the paint made since on top. The
         // year loader drops the paint (Ruling AT), so it is held aside.
@@ -512,7 +528,8 @@ impl WorldGen {
         };
         self.conflicts = conflicts;
         let store = &self.vault.store;
-        let bound = Named { links: &store.links, snapshots: &store.snapshots, decisions: &store.timelines, conflicts: &self.conflicts, towns: &self.town_layouts }.bound();
+        let mut bound = Named { links: &store.links, snapshots: &store.snapshots, decisions: &store.timelines, conflicts: &self.conflicts, towns: &self.town_layouts }.bound();
+        bound.settlements.extend(old.held_ids());
         // That pass has merged the painted borders in; the restore does it itself, over the computed claims.
         if let (Some(civ), Some(t)) = (self.civ.as_mut(), self.civ_tools.as_ref()) {
             civ.territory.clone_from(&t.territory_base);
@@ -522,7 +539,7 @@ impl WorldGen {
         let hand = old.settlements.iter().chain(old.places.parked.iter().filter_map(|q| q.live.as_ref()));
         let stands = hand.filter(|s| is_dry(self.live_field(), water, (p.gw, p.gh), self.sea_level, s.placement.x as f64, s.placement.y as f64)).map(|s| s.tid).collect();
         let had_belief = !old.belief.0.is_empty();
-        let roster = self.civ.as_ref().map(|c| c.faction_roster.clone());
+        let roster = Some(rk::merge_roster(&old.roster, &old.places, &self.seeded_roster(&p)));
         self.regen_apply_civ(&old, roster, &p, &stands, &bound, false);
         self.settle_civ(old, true);
         self.name_styles.undo = None;
@@ -698,6 +715,7 @@ impl WorldGen {
                 ("faction_edits", rk::faction_edits(&c.faction_roster, &c.places.factions)),
                 ("religions", c.religions.defs().len()),
                 ("recorded_years", c.timeline.len()),
+                ("removals", rk::removals(c)),
             ]);
         }
         out.retain(|r| r.1 > 0);

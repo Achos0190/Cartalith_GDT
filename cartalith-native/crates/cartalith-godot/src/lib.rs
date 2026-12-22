@@ -884,6 +884,7 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             old.road_edges = fresh.road_edges;
             old.sea_routes = fresh.sea_routes;
             old.next_tid = old.next_tid.max(fresh.next_tid);
+            old.places.network = Some(regen_keep::Network::of(&old.ways, &old.sea_routes, &old.settlements));
             (old, false)
         }
         CivRebuild::Downstream | CivRebuild::Villages => {
@@ -904,6 +905,9 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             fresh.places = old.places;
             fresh.places.road_order.clear();
             fresh.places.seat_order.clear();
+            // Laid and computed again, so nothing is removed any more.
+            fresh.places.network = Some(regen_keep::Network::of(&fresh.ways, &fresh.sea_routes, &fresh.settlements));
+            fresh.places.claims_cleared = false;
             (fresh, true)
         }
         CivRebuild::Replace => {
@@ -1032,6 +1036,15 @@ fn civ_reprovince(civ: &mut CivData, gw: usize, gh: usize) {
     civ.provinces = provinces;
     civ.province_list = province_list;
     regen_keep::keep_province_ids(&was, civ);
+}
+
+/// Leaves no cell of the `n` claimed and no province, and records that the user wanted it so (FX-08a).
+fn civ_unclaim_all(civ: &mut CivData, n: usize) {
+    civ.territory = vec![0; n];
+    civ.provinces = vec![0; n];
+    civ.province_list.clear();
+    civ.territory_year = None;
+    civ.places.claims_cleared = true;
 }
 
 /// [`WorldGen::civ_rebuild`]'s paint step: re-anchor the accumulated
@@ -1442,8 +1455,14 @@ fn civ_clear_places_state(civ: &mut CivData, tools: Option<&mut civ_tools_bridge
     civ.place_extras = civ_roster_bridge::PlaceExtrasTable::default();
     // FX-08a: cleared on purpose, so nothing is generated and nothing waits. Leaving the record would make the next
     // regenerate read every settlement as one the user deleted, and an Auto-populate after a clear would stay empty.
-    civ.places.generated = Some(Vec::new());
-    civ.places.parked.clear();
+    // The network and the claims go with the settlements, so they are no removals of their own.
+    civ.places = regen_keep::PlaceRecord {
+        generated: Some(Vec::new()),
+        factions: std::mem::take(&mut civ.places.factions),
+        faction_set: std::mem::take(&mut civ.places.faction_set),
+        places_cleared: true,
+        ..Default::default()
+    };
     civ.trade_balances.clear();
     civ.explanations.clear();
     civ.province_list.clear();
@@ -3926,6 +3945,7 @@ impl CivData {
         let n = self.territory.len().min(snap.len());
         self.territory[..n].copy_from_slice(&snap[..n]);
         self.territory_year = Some(year);
+        self.places.claims_cleared = false;
     }
 
     /// The institutions and place overrides in force NOW, as a year's record
@@ -6550,7 +6570,11 @@ fn compute_civilisation(
     let faction_roster = civ_roster_bridge::FactionRoster::seeded_with_tech(opts.factions.max(0) as usize, opts.base_ag_tech);
     // FX-08a: what this placement made, for a later regenerate to tell the user's edits by. A keep pass placed
     // nothing; `civ_merge` hands it the record of the placement it kept.
-    let places = if keeping { Default::default() } else { regen_keep::PlaceRecord::of(&settlements, &faction_roster) };
+    let places = if keeping {
+        Default::default()
+    } else {
+        regen_keep::PlaceRecord { network: Some(regen_keep::Network::of(&ways, &sea_routes, &settlements)), ..regen_keep::PlaceRecord::of(&settlements, &faction_roster) }
+    };
     CivData {
         places,
         provinces_follow_terrain: opts.border_friction > 0.0,
@@ -11463,10 +11487,7 @@ impl WorldGen {
         // province -- so they are made whole either way.
         let Some(civ) = self.civ.as_mut() else { return dict! { "cleared_cells" => 0i64 } };
         let cleared = (civ.territory.len() == n).then(|| civ.territory.iter().filter(|&&t| t > 0).count());
-        civ.territory = vec![0; n];
-        civ.provinces = vec![0; n];
-        civ.province_list.clear();
-        civ.territory_year = None;
+        civ_unclaim_all(civ, n);
         // The paint layer *and* the base it merges over, or the next commit
         // silently restores what was just cleared -- see this method's doc.
         if let (Some(tools), Some(civ)) = (self.civ_tools.as_mut(), self.civ.as_mut()) {
@@ -27896,7 +27917,11 @@ impl WorldGen {
     fn civ_remove_faction(&mut self) -> bool {
         let Some(civ) = self.civ.as_mut() else { return false };
         let CivData { faction_roster, settlements, territory, .. } = civ;
-        faction_roster.remove_last(settlements, territory)
+        let removed = faction_roster.remove_last(settlements, territory);
+        if removed {
+            civ.places.faction_removed(civ.faction_roster.0.len() as i32);
+        }
+        removed
     }
 
     /// Writes one editable faction field — `key` is `"name"`, `"culture"`,

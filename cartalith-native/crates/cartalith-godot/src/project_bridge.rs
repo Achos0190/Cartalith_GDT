@@ -351,7 +351,63 @@ struct SettlementsDoc {
     road_order: Vec<u64>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     seat_order: Vec<u64>,
+    /// FX-08a: the roads and lanes as the app laid them ([`regen_keep::Network`]), so a regenerate can tell the ones the
+    /// user removed. Omitted when not recorded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    network: Option<NetworkDto>,
+    /// FX-08a: `"claims"`, `"places"`: what the user cleared as a whole and nothing made again since.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    cleared: Vec<String>,
 }
+
+/// [`regen_keep::Network`]. A road or lane is `[end, end, ordinal]`, an end being a settlement id (or a river-mouth cell,
+/// `regen_keep::lane_end`); `roads` add the road's id, `lanes` their mark.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+struct NetworkDto {
+    #[serde(default)]
+    roads: Vec<((u64, u64, usize), u64)>,
+    #[serde(default)]
+    lanes: Vec<((u64, u64, usize), [i64; 5])>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    gone_roads: Vec<(u64, u64, usize)>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    gone_lanes: Vec<(u64, u64, usize)>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    no_roads: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    no_lanes: bool,
+}
+
+impl From<&regen_keep::Network> for NetworkDto {
+    fn from(n: &regen_keep::Network) -> Self {
+        NetworkDto {
+            roads: n.roads.clone(),
+            lanes: n.lanes.clone(),
+            gone_roads: n.gone_roads.iter().copied().collect(),
+            gone_lanes: n.gone_lanes.iter().copied().collect(),
+            no_roads: n.no_roads,
+            no_lanes: n.no_lanes,
+        }
+    }
+}
+
+impl From<&NetworkDto> for regen_keep::Network {
+    fn from(n: &NetworkDto) -> Self {
+        regen_keep::Network {
+            roads: n.roads.clone(),
+            lanes: n.lanes.clone(),
+            gone_roads: n.gone_roads.iter().copied().collect(),
+            gone_lanes: n.gone_lanes.iter().copied().collect(),
+            no_roads: n.no_roads,
+            no_lanes: n.no_lanes,
+        }
+    }
+}
+
+/// The words of [`SettlementsDoc::cleared`].
+const CLEARED_CLAIMS: &str = "claims";
+/// See [`CLEARED_CLAIMS`].
+const CLEARED_PLACES: &str = "places";
 
 /// [`SettlementsDoc::generated`]: the places as generated, under the ids of `settlements`, and each faction's seeded
 /// `[culture, ag_tech]` by faction id.
@@ -2613,6 +2669,9 @@ fn place_record_from_doc(doc: &SettlementsDoc) -> regen_keep::PlaceRecord {
             .collect(),
         road_order: doc.road_order.clone(),
         seat_order: doc.seat_order.clone(),
+        network: doc.network.as_ref().map(regen_keep::Network::from),
+        claims_cleared: doc.cleared.iter().any(|c| c == CLEARED_CLAIMS),
+        places_cleared: doc.cleared.iter().any(|c| c == CLEARED_PLACES),
     }
 }
 
@@ -2968,6 +3027,12 @@ fn civ_documents(civ: &CivData, tools: Option<&crate::civ_tools_bridge::CivTools
         parked: parked_dtos(&civ.places),
         road_order: civ.places.road_order.clone(),
         seat_order: civ.places.seat_order.clone(),
+        network: civ.places.network.as_ref().map(NetworkDto::from),
+        cleared: [(civ.places.claims_cleared, CLEARED_CLAIMS), (civ.places.places_cleared, CLEARED_PLACES)]
+            .into_iter()
+            .filter(|c| c.0)
+            .map(|c| c.1.to_string())
+            .collect(),
     };
     insert_doc(out, SLOT_SETTLEMENTS, &settlements);
 
