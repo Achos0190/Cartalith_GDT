@@ -102,6 +102,8 @@ var _app: Node
 var _bridge
 var _fr
 var _vp: SubViewport = null
+## `strip_zip_entries` for FH9 NOGRID: a raw copy, because `ZIPReader` cannot decode a format-3 project's Zstandard rasters.
+const Kit := preload("res://_probe_kit.gd")
 var _checks := 0
 var _fails := 0
 var _phone := false
@@ -135,9 +137,22 @@ func _shot(tag: String) -> void:
 	var dir := OS.get_environment("FACTIONHUB_SHOT_DIR")
 	if dir == "":
 		return
+	## The `stale` status slot is written by a one-second poll (`app.gd::_stale_timer`), and showing it moves the bottom bar by a pixel,
+	## so without this the frame depended on where the poll fell. `refresh_staleness` is public for exactly this.
+	_app.refresh_staleness()
 	await _frames(3)
 	var tex := _vp.get_texture() if _vp != null else get_viewport().get_texture()
 	tex.get_image().save_png(dir.path_join("factionhub_%s.png" % tag))
+	## Recorded, never waited for and never judged. `after_generate`'s map comes out at one of two sizes (FX-12, g2), and `map=` says
+	## which: a new world is fitted once to the map area of that moment (`viewport_host.gd::_reset_view_2d`), which is a pixel lower on
+	## desktop and more on tablet while the old world's `stale` slot still makes the status bar taller. A fixed bar height ends it.
+	var ov = _app.viewport.overlay
+	print("FACTIONHUB info SHOT %s arriving=[%s] map=%s" % [tag, Kit.unsettled(_app), ov.get_global_transform() * (ov.displayed_rect() as Rect2)])
+	## Silent when it holds (one line per shot would say nothing): the slot the frame shows is the stage graph's answer now.
+	var drawn: bool = (_app._status_labels["stale"] as Label).text != ""
+	var stale: bool = not (_bridge.stale_stages() as Dictionary).is_empty()
+	if drawn != stale:
+		_ok("SHOT %s: the stale slot in the frame agrees with the stage graph" % tag, false, "slot shown=%s, graph stale=%s" % [drawn, stale])
 
 
 func _texts(node: Node, out: PackedStringArray) -> void:
@@ -2884,20 +2899,17 @@ func _click(btn: Button, origin: Vector2) -> void:
 	if win != null:
 		local = win.get_final_transform() * local
 	var pt := origin + local
-	## The phone harness hosts the whole app in a SubViewport, so the embedded
-	## dialog's embedder is that viewport and `Input.parse_input_event` (which
-	## feeds the root window) never reaches it: deliver to the embedder viewport,
-	## in its own canvas units, when it is not the root. On desktop the embedder
-	## IS the root and the plain Input path is used.
-	var embedder: Viewport = null
-	if win != null and win.get_parent() != null:
-		embedder = win.get_parent().get_viewport()
-	var via_vp := embedder != null and embedder != get_tree().root
+	## With `--vp` the harness hosts the whole app in the SubViewport `_vp`, which embeds EVERY window of the shell, one opened from
+	## another window included, and `Input.parse_input_event` (which feeds the root window) never reaches it: deliver to `_vp`, in its
+	## own canvas units. Until 2026-12-21 this pushed into `win.get_parent().get_viewport()`; on tablet and phone the "Move polity?"
+	## dialog's parent is the hub window, so the click went into the hub, hovered nothing and answered nothing. Without `--vp` the root
+	## window embeds and the plain Input path is used. (`Window.get_embedder` is not exposed to GDScript in 4.8.)
+	var via_vp := _vp != null
 	var mv := InputEventMouseMotion.new()
 	mv.position = pt
 	mv.global_position = pt
 	if via_vp:
-		embedder.push_input(mv, true)
+		_vp.push_input(mv, true)
 	else:
 		Input.parse_input_event(mv)
 	await _frames(2)
@@ -2909,7 +2921,7 @@ func _click(btn: Button, origin: Vector2) -> void:
 		ev.pressed = down
 		ev.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
 		if via_vp:
-			embedder.push_input(ev, true)
+			_vp.push_input(ev, true)
 		else:
 			Input.parse_input_event(ev)
 		await _frames(2)
@@ -3128,7 +3140,7 @@ func _run_transfer_nogrid() -> void:
 			break
 		await _frames(2)
 	_ok("FH9 NOGRID control -- the project was written", FileAccess.file_exists(path))
-	_ok("FH9 NOGRID control -- the claim grid was taken out of the copy", _strip_entries(path, stripped, "rasters/territory.") >= 1)
+	_ok("FH9 NOGRID control -- the claim grid was taken out of the copy", Kit.strip_zip_entries(path, stripped, "rasters/territory.") == 1)
 	_ok("FH9 NOGRID control -- the stripped project reopens", bool(_app._load_project(stripped)))
 	await _frames(10)
 	_bridge = _app.bridge
@@ -3161,28 +3173,6 @@ func _run_transfer_nogrid() -> void:
 		_pane("settlements").find_child("SettlementRow_%d" % ni, true, false) == null)
 	_fr.hide()
 	_fh9_ng_done = true
-
-
-## Copies zip `src` to `dst` without entries whose name starts with `prefix`
-## (`_polity_probe.gd`'s helper); returns how many were dropped, -1 on failure.
-func _strip_entries(src: String, dst: String, prefix: String) -> int:
-	var reader := ZIPReader.new()
-	if reader.open(src) != OK:
-		return -1
-	var packer := ZIPPacker.new()
-	if packer.open(dst) != OK:
-		return -1
-	var dropped := 0
-	for entry in reader.get_files():
-		if entry.begins_with(prefix):
-			dropped += 1
-			continue
-		packer.start_file(entry)
-		packer.write_file(reader.read_file(entry))
-		packer.close_file()
-	packer.close()
-	reader.close()
-	return dropped
 
 
 ## Protects: FH-9 D -- World data's Faction columns show the faction's NAME, with

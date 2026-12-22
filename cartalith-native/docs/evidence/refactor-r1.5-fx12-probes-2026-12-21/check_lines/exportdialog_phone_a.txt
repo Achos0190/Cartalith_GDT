@@ -1,0 +1,84 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build f5767be96ce8
+== mode phone, viewport (393.0, 852.0) ==
+== 1. menu row ==
+  ok    File â–¸ Export carries 'Export map imageâ€¦' (SM-3)
+  ok    before a world: disabled, reason 'No world yet. Generate or open one, then export it.'
+  ok    while generating: disabled, reason 'A generation is running. The export snapshots a finished world; wait for it to finish.'
+  ok    with a world: enabled
+== 2. opens and fits ==
+  ok    the row's id opens the dialog
+  ok    dialog [P: (0.0, 0.0), S: (393.0, 832.0)] inside the viewport (393.0, 852.0)
+== 3. sizes ==
+  ok    5 sizes listed: [2048, 4096, 8192, 16384, 32768]
+  ok    2048 is offered and enabled
+  size  2 154 x 1 642 px  Â·  about 3.3 MB (estimate)
+  size  4 310 x 3 286 px  Â·  about 12 MB (estimate)
+  size  8 620 x 6 572 px  Â·  about 42 MB (estimate)
+  size  17 240 x 13 144 px  Â·  about 152 MB (estimate)
+  size  34 480 x 26 288 px  Â·  about 543 MB (estimate)
+  ok    an unaffordable band is refused with its figures
+  ok    no reported memory refuses nothing
+== 4. defaults and refusals ==
+  ok    settlements on, tier from the screen (every class shown -> hamlet): { "ways": true, "labels": true, "icons": true, "territory": false, "coast": false, "routes": false, "colour_paint": true, "settlements": true, "settlement_tier": "hamlet" }
+  ok    villages and hamlets hidden on the screen -> tier town: { "ways": true, "labels": true, "icons": true, "territory": false, "coast": false, "routes": false, "colour_paint": true, "settlements": true, "settlement_tier": "town" }
+  ok    colour space defaults to sRGB
+  ok    no Rivers switch, no rivers key sent: { "ways": true, "labels": true, "icons": true, "territory": false, "coast": false, "routes": false, "colour_paint": true, "settlements": true, "settlement_tier": "hamlet" }
+  ok    no destination: 'Choose where to save the image.'
+  ok    while generating: 'A generation is running. The export snapshots a finished world; wait for it to finish.'
+  ok    2048 with a destination: Export enabled
+SHOT C:/cw/fx12b_scr/exportdialog_phone_a/appdata/Godot/app_userdata/Cartalith fx12bg/_exportdialog_phone.png
+== 5. a real 2048 export, then a cancel ==
+  ok    export ok: { "ok": true, "path": "C:/cw/fx12b_scr/exportdialog_phone_a/appdata/Godot/app_userdata/Cartalith fx12bg/_exportdialog_probe/dlg_phone.png", "width": 2048, "height": 1536, "margin_px": 53, "format": "png", "color_space": "sRGB", "bytes": 3489643, "bands": 1, "ms": 554.0563 }
+  ok    the file is a PNG
+  ok    the PNG decodes as the 2048 px map with its 53 px margin on each side ((2154, 1642))
+  ok    the PNG is (2154, 1642) px, frame included ((2154, 1642))
+  ok    the progress bar reached the end (1.00)
+  ok    status: 'Wrote 2154 x 1642 px, 3.5 MB, in 0.6 s: C:/cw/fx12b_scr/exportdialog_phone_a/appdata/Godot/app_userdata/Cartalith fx12bg/_exportdialog_probe/dlg_phone.png'
+  ok    cancel reports cancelled: { "ok": false, "error": "cancelled", "cancelled": true }
+  ok    a cancelled export leaves no file
+== 6. overwrite confirmation ==
+  ok    an existing destination opens the replace prompt
+  ok    nothing runs while the prompt is open
+SHOT C:/cw/fx12b_scr/exportdialog_phone_a/appdata/Godot/app_userdata/Cartalith fx12bg/_exportdialog_overwrite_phone.png
+  ok    declined: the existing file is untouched
+  ok    declined: no export started
+  ok    asked again on a second Export
+  ok    confirmed: the file is replaced by the export
+== 7. look override ==
+  ok    picker: Current look + the engine's 4 looks, default Current look
+  ok    Current look sends no style key
+  ok    a named look sends style.look: { "look": "Quality tier" }
+  ok    export with a named look ok: { "ok": true, "path": "C:/cw/fx12b_scr/exportdialog_phone_a/appdata/Godot/app_userdata/Cartalith fx12bg/_exportdialog_probe/dlg_phone_look.png", "width": 2048, "height": 1536, "margin_px": 53, "format": "png", "color_space": "sRGB", "bytes": 3416836, "bands": 1, "ms": 499.0166 }
+  ok    the named look changed the exported pixels
+  ok    the live map's look is unchanged (Natural Vibrant)
+SHOT C:/cw/fx12b_scr/exportdialog_phone_a/appdata/Godot/app_userdata/Cartalith fx12bg/_exportdialog_look_phone.png
+== 8. jpeg ==
+  ok    FORMAT: PNG (default), JPEG and Print sheet (PDF)
+  ok    PNG: quality hidden, sends format png and no quality: { "width": 2048, "color_space": "sRGB", "content": { "ways": true, "labels": true, "icons": true, "territory": false, "coast": false, "routes": false, "colour_paint": true, "settlements": true, "settlement_tier": "hamlet" }, "format": "png" }
+  ok    JPEG: quality row shown, sends format jpeg quality 90: jpeg / 90
+  ok    the destination became .jpg: C:/cw/fx12b_scr/exportdialog_phone_a/appdata/Godot/app_userdata/Cartalith fx12bg/_exportdialog_probe/dlg_phone_j.jpg
+  ok    2048 is priced as a JPEG: '2 154 x 1 642 px  Â·  about 0.6 MB (estimate)'
+SHOT C:/cw/fx12b_scr/exportdialog_phone_a/appdata/Godot/app_userdata/Cartalith fx12bg/_exportdialog_jpeg_phone.png
+  ok    q90 export ok, reports jpeg q90: { "ok": true, "path": "C:/cw/fx12b_scr/exportdialog_phone_a/appdata/Godot/app_userdata/Cartalith fx12bg/_exportdialog_probe/dlg_phone_q90.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "sRGB", "bytes": 866968, "bands": 1, "ms": 543.2539, "quality": 90 }
+  ok    baseline JFIF: { "soi": true, "sof0": true, "sof2": false, "icc_segments": 0, "icc_acsp": false }
+  ok    sRGB JPEG carries no ICC profile
+  ok    the JPEG decodes (0)
+  ok    the JPEG decodes as the 2048 px map with its 53 px margin on each side ((2154, 1642))
+  ok    the JPEG is (2154, 1642) px, frame included ((2154, 1642))
+SHOT C:/cw/fx12b_scr/exportdialog_phone_a/appdata/Godot/app_userdata/Cartalith fx12bg/_exportdialog_jpegcrop_phone.png
+  ok    q40 export ok, reports jpeg q40: { "ok": true, "path": "C:/cw/fx12b_scr/exportdialog_phone_a/appdata/Godot/app_userdata/Cartalith fx12bg/_exportdialog_probe/dlg_phone_q40.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "sRGB", "bytes": 331053, "bands": 1, "ms": 522.6991, "quality": 40 }
+  ok    q95 export ok, reports jpeg q95: { "ok": true, "path": "C:/cw/fx12b_scr/exportdialog_phone_a/appdata/Godot/app_userdata/Cartalith fx12bg/_exportdialog_probe/dlg_phone_q95.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "sRGB", "bytes": 1249759, "bands": 1, "ms": 548.4695, "quality": 95 }
+  jpeg sizes at 2048: { 90: 866968, 40: 331053, 95: 1249759 }
+  ok    file grows with quality: { 90: 866968, 40: 331053, 95: 1249759 }
+  ok    Display P3 is offered
+  ok    P3 JPEG export ok: { "ok": true, "path": "C:/cw/fx12b_scr/exportdialog_phone_a/appdata/Godot/app_userdata/Cartalith fx12bg/_exportdialog_probe/dlg_phone_p3.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "Display P3", "bytes": 840092, "bands": 1, "ms": 580.6352, "quality": 90 }
+  ok    P3 JPEG embeds an ICC profile (APP2): { "soi": true, "sof0": true, "sof2": false, "icc_segments": 1, "icc_acsp": true }
+  ok    P3 JPEG decodes
+  ok    the P3 JPEG decodes as the 2048 px map with its 53 px margin on each side ((2154, 1642))
+  ok    the P3 JPEG is (2154, 1642) px, frame included ((2154, 1642))
+  ok    back to PNG: quality hidden and not sent
+RESULT: PASS (0 failed)

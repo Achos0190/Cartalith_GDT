@@ -1,0 +1,159 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build d7bd527579b5
+ERROR: Couldn't open directory at path "C:/cw/v09run/guiscr/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith v09/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_world_grid (res://shell/open_project_dialog.gd:1163)
+       [3] _refresh (res://shell/open_project_dialog.gd:1027)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5663)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2955)
+== mode desktop, viewport (1280.0, 800.0) ==
+== 1. menu row ==
+  ok    File ▸ Export carries 'Export map image…' (SM-3)
+  ok    before a world: disabled, reason 'No world yet. Generate or open one, then export it.'
+  ok    while generating: disabled, reason 'A generation is running. The export snapshots a finished world; wait for it to finish.'
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.5 s)
+[INFO cartalith-gen] [generate +0.5 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +1.2 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.4 s)
+[INFO cartalith-gen] [generate +1.2 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +1.3 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +1.3 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +1.3 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +1.3 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +1.3 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +1.3 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 1.3 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.2 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 238 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 740 ms on the main thread
+  ok    with a world: enabled
+== 2. opens and fits ==
+  ok    the row's id opens the dialog
+  ok    dialog [P: (330.0, 100.0), S: (620.0, 600.0)] inside the viewport (1280.0, 800.0)
+== 3. sizes ==
+  ok    5 sizes listed: [2048, 4096, 8192, 16384, 32768]
+  ok    2048 is offered and enabled
+  size  2 154 x 1 642 px  ·  about 3.3 MB (estimate)
+  size  4 310 x 3 286 px  ·  about 12 MB (estimate)
+  size  8 620 x 6 572 px  ·  about 42 MB (estimate)
+  size  17 240 x 13 144 px  ·  about 152 MB (estimate)
+  size  34 480 x 26 288 px  ·  about 543 MB (estimate)
+  ok    an unaffordable band is refused with its figures
+  ok    no reported memory refuses nothing
+== 4. defaults and refusals ==
+  ok    settlements on, tier from the screen (every class shown -> hamlet): { "ways": true, "labels": true, "icons": true, "territory": false, "coast": false, "routes": false, "colour_paint": true, "settlements": true, "settlement_tier": "hamlet" }
+  ok    villages and hamlets hidden on the screen -> tier town: { "ways": true, "labels": true, "icons": true, "territory": false, "coast": false, "routes": false, "colour_paint": true, "settlements": true, "settlement_tier": "town" }
+  ok    colour space defaults to sRGB
+  ok    no Rivers switch, no rivers key sent: { "ways": true, "labels": true, "icons": true, "territory": false, "coast": false, "routes": false, "colour_paint": true, "settlements": true, "settlement_tier": "hamlet" }
+  ok    no destination: 'Choose where to save the image.'
+  ok    while generating: 'A generation is running. The export snapshots a finished world; wait for it to finish.'
+  ok    2048 with a destination: Export enabled
+SHOT C:/cw/v09run/guiscr/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith v09/_exportdialog_desktop.png
+== 5. a real 2048 export, then a cancel ==
+  ok    export ok: { "ok": true, "path": "C:/cw/v09run/guiscr/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith v09/_exportdialog_probe/dlg_desktop.png", "width": 2048, "height": 1536, "margin_px": 53, "format": "png", "color_space": "sRGB", "bytes": 3576686, "bands": 1, "ms": 624.5305 }
+  ok    the file is a PNG
+  FAIL  decodes at 2048 px wide ((2154, 1642))
+  ok    the progress bar reached the end (1.00)
+  ok    status: 'Wrote 2154 x 1642 px, 3.6 MB, in 0.6 s: C:/cw/v09run/guiscr/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith v09/_exportdialog_probe/dlg_desktop.png'
+  ok    cancel reports cancelled: { "ok": false, "error": "cancelled", "cancelled": true }
+  ok    a cancelled export leaves no file
+== 6. overwrite confirmation ==
+  ok    an existing destination opens the replace prompt
+  ok    nothing runs while the prompt is open
+SHOT C:/cw/v09run/guiscr/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith v09/_exportdialog_overwrite_desktop.png
+  ok    declined: the existing file is untouched
+  ok    declined: no export started
+  ok    asked again on a second Export
+cartalith-godot: export raster failed -- could not replace C:/cw/v09run/guiscr/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith v09/_exportdialog_probe/dlg_desktop.png: Access is denied. (os error 5)
+  FAIL  confirmed: the file is replaced by the export
+== 7. look override ==
+  ok    picker: Current look + the engine's 4 looks, default Current look
+  ok    Current look sends no style key
+  ok    a named look sends style.look: { "look": "Quality tier" }
+  ok    export with a named look ok: { "ok": true, "path": "C:/cw/v09run/guiscr/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith v09/_exportdialog_probe/dlg_desktop_look.png", "width": 2048, "height": 1536, "margin_px": 53, "format": "png", "color_space": "sRGB", "bytes": 3499706, "bands": 1, "ms": 506.4015 }
+WARNING: read beyond end of data
+   at: check_error (drivers/png/png_driver_common.cpp:57)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://_exportdialog_probe.gd:291)
+       [1] _begin_export (res://shell/export_dialog.gd:843)
+       [2] run (res://shell/export_overlay.gd:500)
+ERROR: Condition "!success" is true. Returning: ERR_FILE_CORRUPT
+   at: png_to_image (drivers/png/png_driver_common.cpp:70)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://_exportdialog_probe.gd:291)
+       [1] _begin_export (res://shell/export_dialog.gd:843)
+       [2] run (res://shell/export_overlay.gd:500)
+ERROR: Error loading image: 'C:/cw/v09run/guiscr/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith v09/_exportdialog_probe/dlg_desktop.png'.
+   at: load_image (core/io/image_loader.cpp:102)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://_exportdialog_probe.gd:291)
+       [1] _begin_export (res://shell/export_dialog.gd:843)
+       [2] run (res://shell/export_overlay.gd:500)
+ERROR: Failed to load image. Error 16
+   at: load_from_file (core/io/image.cpp:2901)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://_exportdialog_probe.gd:291)
+       [1] _begin_export (res://shell/export_dialog.gd:843)
+       [2] run (res://shell/export_overlay.gd:500)
+  FAIL  the named look changed the exported pixels
+  ok    the live map's look is unchanged (Natural Vibrant)
+SHOT C:/cw/v09run/guiscr/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith v09/_exportdialog_look_desktop.png
+== 8. jpeg ==
+  ok    FORMAT: PNG (default), JPEG and Print sheet (PDF)
+  ok    PNG: quality hidden, sends format png and no quality: { "width": 2048, "color_space": "sRGB", "content": { "ways": true, "labels": true, "icons": true, "territory": false, "coast": false, "routes": false, "colour_paint": true, "settlements": true, "settlement_tier": "hamlet" }, "format": "png" }
+  ok    JPEG: quality row shown, sends format jpeg quality 90: jpeg / 90
+  ok    the destination became .jpg: C:/cw/v09run/guiscr/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith v09/_exportdialog_probe/dlg_desktop_j.jpg
+  ok    2048 is priced as a JPEG: '2 154 x 1 642 px  ·  about 0.6 MB (estimate)'
+SHOT C:/cw/v09run/guiscr/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith v09/_exportdialog_jpeg_desktop.png
+  ok    q90 export ok, reports jpeg q90: { "ok": true, "path": "C:/cw/v09run/guiscr/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith v09/_exportdialog_probe/dlg_desktop_q90.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "sRGB", "bytes": 842330, "bands": 1, "ms": 569.8404, "quality": 90 }
+  ok    baseline JFIF: { "soi": true, "sof0": true, "sof2": false, "icc_segments": 0, "icc_acsp": false }
+  ok    sRGB JPEG carries no ICC profile
+  FAIL  decodes at 2048 px wide (0, (2154, 1642))
+SHOT C:/cw/v09run/guiscr/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith v09/_exportdialog_jpegcrop_desktop.png
+  ok    q40 export ok, reports jpeg q40: { "ok": true, "path": "C:/cw/v09run/guiscr/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith v09/_exportdialog_probe/dlg_desktop_q40.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "sRGB", "bytes": 318022, "bands": 1, "ms": 556.3768, "quality": 40 }
+  ok    q95 export ok, reports jpeg q95: { "ok": true, "path": "C:/cw/v09run/guiscr/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith v09/_exportdialog_probe/dlg_desktop_q95.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "sRGB", "bytes": 1220920, "bands": 1, "ms": 563.2262, "quality": 95 }
+  jpeg sizes at 2048: { 90: 842330, 40: 318022, 95: 1220920 }
+  ok    file grows with quality: { 90: 842330, 40: 318022, 95: 1220920 }
+  ok    Display P3 is offered
+  ok    P3 JPEG export ok: { "ok": true, "path": "C:/cw/v09run/guiscr/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith v09/_exportdialog_probe/dlg_desktop_p3.jpg", "width": 2048, "height": 1536, "margin_px": 53, "format": "jpeg", "color_space": "Display P3", "bytes": 814348, "bands": 1, "ms": 612.7437, "quality": 90 }
+  ok    P3 JPEG embeds an ICC profile (APP2): { "soi": true, "sof0": true, "sof2": false, "icc_segments": 1, "icc_acsp": true }
+  FAIL  P3 JPEG decodes at 2048 px
+  ok    back to PNG: quality hidden and not sent
+RESULT: FAIL (5 failed)

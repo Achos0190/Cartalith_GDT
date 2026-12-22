@@ -1,0 +1,11 @@
+getrandom v0.4.3
+hashbrown v0.16.1
+hashbrown v0.17.1
+jni-sys v0.3.1
+jni-sys v0.4.1
+libc v0.2.189
+log v0.4.33
+syn v2.0.119
+syn v3.0.3
+weezl v0.1.12
+weezl v0.2.1

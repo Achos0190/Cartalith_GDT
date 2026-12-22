@@ -525,7 +525,7 @@ mod tests {
         write_save(Cursor::new(&mut buf), &SaveWrite { params: &params, state: serde_json::json!({}), fields: &fields })
             .unwrap();
         let mut archive = zip::ZipArchive::new(Cursor::new(&buf)).unwrap();
-        let names: Vec<String> = (0..archive.len()).map(|i| archive.by_index(i).unwrap().name().to_string()).collect();
+        let names: Vec<String> = (0..archive.len()).map(|i| archive.by_index(i).unwrap().name().unwrap().into_owned()).collect();
         assert_eq!(
             names,
             vec![

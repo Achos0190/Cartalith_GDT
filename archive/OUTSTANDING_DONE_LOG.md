@@ -581,3 +581,5 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 ## 2026-12-22 (refactor R1.5: FX-06, FX-15a to FX-15d, C-6a)
 
 - **FX-06, FX-15a to FX-15d and C-6a left the refactor row** (STATUS "Codebase refactor"): FX-06 found the 16 census sites safe and fixed `export_print_sheet`; FX-15 measured the four shell and Rust pairs, which makes FX-15b' a live step and leaves its arm64 check owed; C-6a's sheet is approved (OG-3, Ruling LC item 20). OG-6 does not apply (zip 9.0.5 or later clears all eight advisories).
+- **FX-09a and FX-09c: merged and verified** (STATUS "Codebase refactor"; `cartalith-native/docs/evidence/refactor-r1.5-fx09-verify-2026-12-22/`). The row, as it stood: "merge FX-09c and FX-09a (zip and zstd, on `r1.5-fx09-zip`) once verified".
+- **The combined check of FX-06 and FX-15: done, all matching** (`cartalith-native/docs/evidence/refactor-merge-verify-2026-12-22/`). GT-frame and the save gate's app route were not part of it and stay owed.

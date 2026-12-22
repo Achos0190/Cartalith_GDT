@@ -304,7 +304,10 @@ func _ready() -> void:
 	await get_tree().process_frame
 	var vw := _find(_app, VaultWindow)
 	var vw_text := "\n".join(_texts(vw, []))
-	_ok("panel: the vault window shows the connection", vw_text.findn("ProbeVault") >= 0, vw_text)
+	## The window names the FOLDER it is bound to, not the name the connection was stored under (`vault_saf_connect.gd::vault_label`,
+	## `c3250eda`, the Pad shell defects: a stale stored name was drawn over another folder). The two differ here on purpose, so
+	## both halves are read: the bound folder's leaf is there, the stored "ProbeVault" is not.
+	_ok("panel: the vault window shows the connection", vw_text.find(_root.trim_suffix("/").get_file()) >= 0 and vw_text.findn("ProbeVault") < 0, vw_text)
 	_ok("panel: it lists the attached note", vw_text.findn("Locations/Nareth.md") >= 0, vw_text)
 
 	## Open the link in the reader so §29's working copy and §20's checkbox
