@@ -168,7 +168,10 @@ use crate::urban_adapter::{
 /// `30` (2026-12-20, the straight-shore wall's fourth round): a lot that line spares under its stroke must lie wholly
 /// inside it or under it (`cartalith_urban::wallhug`'s `lot_under_stroke`); 483920 #7 and #10 at 384 x 288 keep their
 /// walls from before the straight-shore work.
-pub const URBAN_RULES_VERSION: u32 = 30;
+/// `31` (2026-12-22, FX-10c, Ruling LE): a town's rotation, its road entries and its main streets are worked out with
+/// `cartalith-jsmath` instead of the platform's `atan2`, `sin` and `cos`. Only a rotated town can move, which takes an
+/// imported heightmap; seen: 4 of 31 turn by one last bit, and 1 is laid out anew with `urban_snap_inputs` off.
+pub const URBAN_RULES_VERSION: u32 = 31;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).
