@@ -13,6 +13,7 @@ pub mod geojson_import;
 pub mod gzip;
 pub mod legacy;
 pub mod project;
+pub mod repair;
 pub mod save;
 pub mod slippy;
 pub mod tiles;
@@ -38,6 +39,7 @@ pub use project::{
     RasterSlot, CORE_RASTERS, DEFAULT_README, DOCUMENT_SLOTS, GEOLOGY_MEMBER, GEOLOGY_RASTERS, HISTORY_TERRITORY_PREFIX, PROJECT_FORMAT,
     PROJECT_FORMAT_VERSION, PROJECT_MANIFEST, RASTER_SLOTS, SHUFFLED_INFIX, SUBSTRATE_MEMBER, SUBSTRATE_RASTERS,
 };
+pub use repair::{damaged_rasters, read_project_repaired, repair_heights, HeightRepair};
 pub use save::{params_json, write_save, SaveError, SaveWrite, SAVE_VERSION};
 pub use tiles::{
     build_tile_manifest, js_num, json_string, manifest_json, pack_height16, unpack_height16, CoarseBounds, TileManifest,
@@ -177,6 +179,9 @@ pub enum LoadError {
     /// §8). Only fatal for the heightmap; every other raster is skipped
     /// with a warning (§6.4).
     RasterLength(String),
+    /// The height map is there and whole, but no cell of it is a finite number, so [`repair::repair_heights`] has nothing to
+    /// fill the damage from. Only the opening path ([`repair::read_project_repaired`]) answers this.
+    NoUsableHeights,
     /// A numeric member is inside `SAVEFILE_COMPAT.md` §14.1's safe-integer
     /// range but outside what this implementation can represent.
     ///
@@ -217,6 +222,7 @@ impl std::fmt::Display for LoadError {
                 write!(f, "project.json says format \"{found}\"; this is not a Cartalith project")
             }
             LoadError::RasterLength(message) => write!(f, "{message}"),
+            LoadError::NoUsableHeights => write!(f, "the height map is damaged beyond repair: no cell holds a usable height"),
             LoadError::OutOfRange { field, value } => write!(
                 f,
                 "{field} is {value}, which this build cannot represent (the format allows the full safe-integer range; this engine seeds with a 32-bit value)"
@@ -254,9 +260,8 @@ fn read_f32_entries(bytes: &[u8]) -> Vec<f32> {
 /// one named failure mode (`SAVEFILE_COMPAT.md`), not a generic zip fault.
 fn read_entry(archive: &mut zip::ZipArchive<impl Read + std::io::Seek>, name: &'static str) -> Result<Vec<u8>, LoadError> {
     let mut entry = archive.by_name(name).map_err(|_| LoadError::MissingEntry(name))?;
-    let mut buf = Vec::with_capacity(entry.size() as usize);
-    entry.read_to_end(&mut buf)?;
-    Ok(buf)
+    let declared = entry.size();
+    Ok(project::read_declared(&mut entry, declared)?)
 }
 
 /// A number at a dotted path inside `params.json` (`["state", "seaLevel"]`
@@ -330,6 +335,11 @@ pub(crate) fn load_from_archive(
     let name = params_json.get("name").and_then(|v| v.as_str()).map(str::to_string);
 
     let heightmap = read_f32_entries(&read_entry(archive, "heightmap.f32")?);
+    // The grid is the file's claim and `legacy::read_legacy` allocates by it, so it is held to the heights that are really
+    // there -- the rule the tree layout has always had (`SAVEFILE_COMPAT.md` 6.4).
+    if gw.checked_mul(gh) != Some(heightmap.len()) {
+        return Err(LoadError::RasterLength(format!("heightmap.f32: {} heights for a {gw} x {gh} grid", heightmap.len())));
+    }
     let temperature = read_f32_entries(&read_entry(archive, "temperature.f32")?);
     let rainfall = read_f32_entries(&read_entry(archive, "rainfall.f32")?);
     let volcanic_field = read_f32_entries(&read_entry(archive, "volcanic_field.f32")?);

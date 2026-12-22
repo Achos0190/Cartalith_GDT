@@ -1,0 +1,24 @@
+before big_512x328.ctl median 3 ms (3..3) n=9 peak working set 10 MiB
+after  big_512x328.ctl median 3 ms (3..3) n=9 peak working set 10 MiB
+before big_512x328.ctl median 4 ms (4..6) n=9 peak working set 10 MiB
+after  big_512x328.ctl median 3 ms (3..4) n=9 peak working set 9 MiB
+before big_4096x2622.ctl median 188 ms (170..194) n=9 peak working set 260 MiB
+after  big_4096x2622.ctl median 166 ms (163..217) n=9 peak working set 260 MiB
+before big_4096x2622.ctl median 208 ms (175..244) n=9 peak working set 260 MiB
+after  big_4096x2622.ctl median 220 ms (209..350) n=9 peak working set 260 MiB
+before big_4096x4096.ctl median 293 ms (250..334) n=9 peak working set 403 MiB
+after  big_4096x4096.ctl median 289 ms (257..310) n=9 peak working set 403 MiB
+before big_4096x4096.ctl median 265 ms (248..375) n=9 peak working set 403 MiB
+after  big_4096x4096.ctl median 293 ms (253..385) n=9 peak working set 403 MiB
+before big_8192x5243.ctl median 802 ms (722..903) n=5 peak working set 1024 MiB
+after  big_8192x5243.ctl median 744 ms (716..787) n=5 peak working set 1024 MiB
+before big_8192x5243.ctl median 755 ms (722..881) n=5 peak working set 1024 MiB
+after  big_8192x5243.ctl median 727 ms (680..914) n=5 peak working set 1024 MiB
+before big_8192x8192.ctl median 1224 ms (1053..1522) n=5 peak working set 1598 MiB
+after  big_8192x8192.ctl median 1133 ms (1078..1368) n=5 peak working set 1598 MiB
+before big_8192x8192.ctl median 1361 ms (1089..1412) n=5 peak working set 1598 MiB
+after  big_8192x8192.ctl median 1025 ms (1010..1220) n=5 peak working set 1598 MiB
+repair 8192x8192 sound: median 14 ms (14..15) n=5
+repair 8192x8192 one cell: median 36 ms (35..37) n=5
+repair 8192x8192 all but one cell: median 2802 ms (2631..2925) n=5
+
