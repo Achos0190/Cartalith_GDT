@@ -762,7 +762,9 @@ fn tile(ctx: &RenderCtx, tf: &TileFields, z: i32, col: u32, row: u32, seed: i32)
     let tb = TileBounds { x: b.x, y: b.y, w: b.w, h: b.h };
     let pad = render::tile_halo_px(ctx, d.w, d.h, tb);
     let opts = render::tile_amplify_opts(ctx, seed, cartalith_terrain::amplify::z_base_for_tile_size(TILE_PX));
-    let (w, h, data) = pyramid_tile_padded(ctx.field, gw, gh, ChunkId::new(z as u32, col, row), TILE_PX, pad, &opts);
+    let (w, h, mut data) = pyramid_tile_padded(ctx.field, gw, gh, ChunkId::new(z as u32, col, row), TILE_PX, pad, &opts);
+    // The volcano furrows, as `lod_bridge::tile_heights` adds them; nothing without an edifice frame on the context.
+    render::add_tile_furrows(ctx, &mut data, w, h, pad, tb);
     let rgba = render::render_biome_tile_rgba_water(ctx, &data, None, w, h, pad, tb, tf, None);
     assert_eq!(rgba.len(), w * h * 4, "the colouriser refused the tile");
     (rgba, w, h, tb)
@@ -795,7 +797,8 @@ fn level_frame(ctx: &RenderCtx, tf: &TileFields, gx: f64, gy: f64, ppc: f64, see
         let cy = (gy + (sy as f64 + 0.5 - SCREEN_H as f64 / 2.0) / ppc).clamp(0.0, (gh - 1) as f64);
         let row = ((cy / step_y) as u32).min(n - 1);
         for sx in 0..SCREEN_W {
-            let cx = (gx + (sx as f64 + 0.5 - SCREEN_W as f64 / 2.0) / ppc).clamp(0.0, (gw - 1) as f64);
+            let cx = gx + (sx as f64 + 0.5 - SCREEN_W as f64 / 2.0) / ppc;
+            let cx = if ctx.world { cx.rem_euclid((gw - 1) as f64) } else { cx.clamp(0.0, (gw - 1) as f64) };
             let col = ((cx / step_x) as u32).min(n - 1);
             let t = cache.entry((col, row)).or_insert_with(|| tile(ctx, tf, z, col, row, seed));
             let (rgba, w, h, tb) = (&t.0, t.1, t.2, t.3);
@@ -835,6 +838,7 @@ fn base_frame(ctx: &RenderCtx, gx: f64, gy: f64, ppc: f64) -> Vec<u8> {
         let cy = gy + (sy as f64 + 0.5 - SCREEN_H as f64 / 2.0) / ppc;
         for sx in 0..SCREEN_W {
             let cx = gx + (sx as f64 + 0.5 - SCREEN_W as f64 / 2.0) / ppc;
+            let cx = if ctx.world { cx.rem_euclid(gw as f64) } else { cx };
             if cx < 0.0 || cy < 0.0 || cx >= gw as f64 || cy >= gh as f64 {
                 continue;
             }
@@ -1215,6 +1219,272 @@ fn volcano_census() {
                 let (sw, sbs) = side_by_side(&f_off, &f_on);
                 write_png(&format!("{o}/{}_{what}_{rung}_before_after.png", w.tag), sw, SCREEN_H, sbs);
             }
+        }
+    }
+}
+
+// ===========================================================================
+// C-5: volcanoes weathered by their own age (`REFACTOR_PLAN.md`), measured and drawn
+// ===========================================================================
+
+/// A C-5 world: tag, seed, archetype, map width in km, and whether it is a planet (2048 x 1024) or a region (2048 x 1311).
+type C5World = (String, i32, Option<[f64; 5]>, f64, bool);
+
+/// The 20 worlds C-5's lake counts and terrain figures are read on (`REFACTOR_PLAN.md` section 5 item 4 asks for 20): the
+/// six volcano census worlds at 800 km, the same seeds and four more at 1 600 and 3 200 km, and four planets.
+fn c5_worlds() -> Vec<C5World> {
+    let mut v: Vec<C5World> = WORLDS.iter().map(|w| (w.tag.to_string(), w.seed, w.archetype, 800.0, false)).collect();
+    for (seed, km) in [(12345, 800.0), (31337, 800.0), (4242, 1600.0), (71077345, 1600.0), (314159, 1600.0), (12345, 3200.0), (71077345, 3200.0), (246371, 3200.0), (483920, 3200.0), (31337, 3200.0)] {
+        v.push((format!("s{seed}_{km}"), seed, None, km, false));
+    }
+    for seed in [810621, 71077345, 4242, 314159] {
+        v.push((format!("s{seed}_planet"), seed, None, 40_075.0, true));
+    }
+    v
+}
+
+/// The app's parameters for a C-5 world, its peak resolved, with the ageing switch `on` or off.
+fn c5_params(w: &C5World, on: bool) -> cartalith_engine::WorldParams {
+    let mut p = params::defaults();
+    (p.gw, p.gh, p.world, p.map_width_km, p.sea_level, p.use_gpu) = (2048, if w.4 { 1024 } else { 1311 }, w.4, w.3, 0.42, false);
+    p.tect.seed = w.1;
+    if let Some(k) = w.2 {
+        p.world_structure = cartalith_engine::WorldStructureParams { enabled: true, continentality: k[0], fragmentation: k[1], tectonic_energy: k[2], ocean_depth: k[3], hotspot_density: k[4] };
+        cartalith_engine::apply_world_structure_derivation(&mut p);
+    }
+    p.volc.age_weathering = on;
+    cartalith_engine::resolve_peak(&mut p);
+    p
+}
+
+/// The worlds named by `C5_WORLDS` (comma-separated tag prefixes), or all of [`c5_worlds`].
+fn c5_picked() -> Vec<C5World> {
+    let only = std::env::var("C5_WORLDS").ok();
+    c5_worlds().into_iter().filter(|w| only.as_ref().is_none_or(|o| o.split(',').any(|x| w.0.starts_with(x)))).collect()
+}
+
+/// The middle value of `v`, or a dash: an empty group must read as absent, never as 0.
+fn mid(mut v: Vec<f64>, digits: usize) -> String {
+    v.sort_by(|a, b| a.total_cmp(b));
+    v.get(v.len() / 2).map_or("-".into(), |x| format!("{x:.digits$}"))
+}
+
+/// Lake cells and lakes (4-connected, round a planet) of a water classification.
+fn c5_lakes(class: &[u8], gw: usize, gh: usize, world: bool) -> (usize, usize, usize) {
+    let (mut seen, mut lakes, mut small) = (vec![false; class.len()], 0, 0);
+    for s in 0..class.len() {
+        if class[s] != 2 || seen[s] {
+            continue;
+        }
+        let (mut stack, mut n) = (vec![s], 0);
+        seen[s] = true;
+        while let Some(i) = stack.pop() {
+            n += 1;
+            let (x, y) = (i % gw, i / gw);
+            let left = if x > 0 { Some(i - 1) } else { world.then(|| i + gw - 1) };
+            let right = if x + 1 < gw { Some(i + 1) } else { world.then(|| i + 1 - gw) };
+            for j in [left, right, (y > 0).then(|| i - gw), (y + 1 < gh).then(|| i + gw)].into_iter().flatten() {
+                if class[j] == 2 && !seen[j] {
+                    seen[j] = true;
+                    stack.push(j);
+                }
+            }
+        }
+        lakes += 1;
+        small += usize::from(n <= 3);
+    }
+    (class.iter().filter(|&&c| c == 2).count(), lakes, small)
+}
+
+/// The mid-flank relief of an edifice in the final field, metres: the ring at 0.6 of its radius, sampled four times a cell,
+/// less its own running mean over 12 cells (so a regional slope does not count), as a root mean square. `None` under 8 cells
+/// of radius or off the grid.
+fn c5_ring(field: &[f32], gw: usize, gh: usize, e: &PlacedEdifice, mpu: f64) -> Option<f64> {
+    let rho = 0.6 * e.r;
+    if e.r < 8.0 || e.cx - rho < 1.0 || e.cy - rho < 1.0 || e.cx + rho > gw as f64 - 2.0 || e.cy + rho > gh as f64 - 2.0 {
+        return None;
+    }
+    let m = (std::f64::consts::TAU * rho * 4.0).ceil() as usize;
+    let at = |x: f64, y: f64| {
+        let (x0, y0) = (x as usize, y as usize);
+        let (tx, ty) = (x - x0 as f64, y - y0 as f64);
+        let v = |x: usize, y: usize| field[y * gw + x] as f64;
+        (v(x0, y0) * (1.0 - tx) + v(x0 + 1, y0) * tx) * (1.0 - ty) + (v(x0, y0 + 1) * (1.0 - tx) + v(x0 + 1, y0 + 1) * tx) * ty
+    };
+    let ring: Vec<f64> = (0..m).map(|k| (k as f64 / m as f64 * std::f64::consts::TAU).sin_cos()).map(|(s, c)| at(e.cx + rho * c, e.cy + rho * s) * mpu).collect();
+    let half = 24usize.min(m / 4);
+    let res = |k: usize| ring[k] - (0..=2 * half).map(|d| ring[(k + m + d - half) % m]).sum::<f64>() / (2 * half + 1) as f64;
+    Some(((0..m).map(|k| res(k).powi(2)).sum::<f64>() / m as f64).sqrt())
+}
+
+/// C-5's measurement: per world of [`c5_worlds`], with the ageing off and on, one `C5W` line (generation time, peak, sea
+/// level, land share, coast cells that changed side, land-height quantiles, lakes, domes and maars and how many stand
+/// within a radius of the seam), and one `C5K` line per kind and age band: how many, height over width and the open crater
+/// in the final field, and the mid-flank relief.
+///
+/// Protects: nothing by itself (a measurement); it asserts only that every world has a volcano table. The input of
+/// `docs/evidence/refactor-r1.5-c5-2026-12-22/`. Run: `cargo test --release -p cartalith-godot --test volcano_appearance
+/// c5_age_census -- --ignored --nocapture` (`C5_WORLDS`: tag prefixes).
+#[test]
+#[ignore = "generates 40 worlds; run explicitly with --release"]
+fn c5_age_census() {
+    for w in c5_picked() {
+        let mut base: Option<(Vec<f32>, f64)> = None;
+        for on in [false, true] {
+            let p = c5_params(&w, on);
+            let (gw, gh, kpc) = (p.gw, p.gh, p.map_width_km / p.gw as f64);
+            let t0 = std::time::Instant::now();
+            let ws = cartalith_engine::generate_terrain(&p);
+            let secs = t0.elapsed().as_secs_f64();
+            let (sea, mpu) = (ws.sea_level, p.peak_m / (1.0 - ws.sea_level));
+            let vt = ws.volcanoes.as_deref().expect("a volcano table");
+            let mut land: Vec<f32> = ws.field.iter().copied().filter(|&v| v as f64 > sea).collect();
+            land.sort_by(|a, b| a.total_cmp(b));
+            let q = |f: f64| (land[((land.len() - 1) as f64 * f) as usize] as f64 - sea) * mpu;
+            let class = render::water_bodies_floored_keep(&ws.field, &ws.rainfall, gw, gh, sea, p.world, None, Some(vt)).classification;
+            let lakes = c5_lakes(&class, gw, gh, p.world);
+            let flipped = base.as_ref().map_or("-".into(), |(f, s)| ws.field.iter().zip(f).filter(|(a, b)| (**a as f64 > sea) != (**b as f64 > *s)).count().to_string());
+            let late = |k: EdificeKind| vt.iter().filter(|e| e.kind == Some(k)).count();
+            let seam = |k: EdificeKind| vt.iter().filter(|e| e.kind == Some(k) && (e.cx < e.r + 1.0 || e.cx > gw as f64 - 2.0 - e.r)).count();
+            println!(
+                "C5W {} {}: {secs:.2} s | peak {:.0} m, sea {sea:.6}, land {:.4}, coast cells flipped {flipped} | land m p10 {:.0} p50 {:.0} p90 {:.0} p99 {:.0} | lake cells {} lakes {} of 1-3 cells {} | domes {} ({} at the seam) maars {} ({} at the seam) | fnv {:016x}",
+                w.0, if on { "on " } else { "off" }, q(1.0), land.len() as f64 / ws.field.len() as f64, q(0.1), q(0.5), q(0.9), q(0.99),
+                lakes.0, lakes.1, lakes.2, late(EdificeKind::Dome), seam(EdificeKind::Dome), late(EdificeKind::Maar), seam(EdificeKind::Maar), fnv(&ws.field)
+            );
+            for (name, pick) in [("cinder", EdificeKind::Cinder), ("strato", EdificeKind::Strato), ("shield", EdificeKind::Shield), ("dome", EdificeKind::Dome), ("maar", EdificeKind::Maar)] {
+                for (band, lo, hi) in [("<10 kyr", 0.0, 1.0e4), ("10-100 kyr", 1.0e4, 1.0e5), ("100-500 kyr", 1.0e5, 5.0e5), (">500 kyr", 5.0e5, 1.0e9)] {
+                    let g: Vec<&PlacedEdifice> = vt
+                        .iter()
+                        .filter(|e| e.kind == Some(pick) && (lo..hi).contains(&volcano_attr::years(e)))
+                        .filter(|e| (e.cx as usize) < gw && (e.cy as usize) < gh && ws.field[e.cy as usize * gw + e.cx as usize] as f64 > sea)
+                        .collect();
+                    let shape: Vec<_> = g.iter().filter(|e| e.r >= 2.5).filter_map(|e| morphometry(&ws.field, gw, gh, e, mpu, kpc).map(|m| (e, m))).collect();
+                    // The open depression: the radial profile's crest over the lowest cell within the rim.
+                    let open = |e: &PlacedEdifice, h_m: f64| -> Option<f64> {
+                        let (_, rim) = volcano_attr::zones(e)?;
+                        let rr = (rim * e.r).max(1.0);
+                        let mut low = f64::MAX;
+                        let mut ring = Vec::new();
+                        for dy in -(rr.ceil() as i64 + 1)..=rr.ceil() as i64 + 1 {
+                            for dx in -(rr.ceil() as i64 + 1)..=rr.ceil() as i64 + 1 {
+                                let (x, y) = (e.cx as i64 + dx, e.cy as i64 + dy);
+                                if x < 0 || y < 0 || x >= gw as i64 || y >= gh as i64 {
+                                    continue;
+                                }
+                                let d = (x as f64 - e.cx).hypot(y as f64 - e.cy);
+                                let v = ws.field[y as usize * gw + x as usize] as f64 * mpu;
+                                if d < 0.6 * rr { low = low.min(v) } else if (rr - 0.8..rr + 0.8).contains(&d) { ring.push(v) }
+                            }
+                        }
+                        ring.sort_by(|a, b| a.total_cmp(b));
+                        let r = *ring.get(ring.len() / 2)?;
+                        (low < f64::MAX && h_m > 0.0).then_some((r - low).max(0.0))
+                    };
+                    println!(
+                        "C5K {} {} {name:<6} {band:<11} n {:>3} | H/W {} | final H m {} | open crater m {} | ring relief m {}",
+                        w.0, if on { "on " } else { "off" }, g.len(),
+                        mid(shape.iter().map(|(_, m)| m.0 / (m.1 * 1000.0)).collect(), 3),
+                        mid(shape.iter().map(|(_, m)| m.0).collect(), 0),
+                        mid(shape.iter().filter_map(|(e, m)| open(e, m.0)).collect(), 0),
+                        mid(g.iter().filter_map(|e| c5_ring(&ws.field, gw, gh, e, mpu)).collect(), 1)
+                    );
+                }
+            }
+            if !on {
+                base = Some((ws.field.to_vec(), sea));
+            }
+        }
+    }
+}
+
+/// C-5's frames for the owner (OG-2): per world, for each kind the youngest under 10 000 years and the oldest with enough
+/// cells to see, and with `C5_SEAM` the late kinds nearest a planet's seam, each with the ageing off and on at x1, x4, x16
+/// and x64 as the app draws them (Satellite relief, Quality, the tiles' furrows included). Writes 480 x 432 crops and a
+/// `frames.tsv` naming each; `docs/evidence/refactor-r1.5-c5-2026-12-22/tools/sheets.py` lays them out.
+///
+/// Protects: nothing by itself; `write_png` refuses an empty frame. Run: `C5_OUT=<dir> C5_WORLDS=<tags> cargo test
+/// --release -p cartalith-godot --test volcano_appearance c5_age_frames -- --ignored --nocapture`.
+#[test]
+#[ignore = "generates worlds and renders frames; run explicitly with --release"]
+fn c5_age_frames() {
+    use std::io::Write;
+    const CROP: (usize, usize) = (480, 432);
+    let out = std::env::var("C5_OUT").expect("C5_OUT: where the frames go");
+    std::fs::create_dir_all(&out).unwrap();
+    let mut tsv = std::fs::OpenOptions::new().create(true).append(true).open(format!("{out}/frames.tsv")).unwrap();
+    let seam = std::env::var("C5_SEAM").is_ok();
+    for w in c5_picked() {
+        // The pick is made on the switch-on world, so a dome or maar that only it has is found.
+        let mut picks: Vec<(String, PlacedEdifice)> = Vec::new();
+        for on in [true, false] {
+            let p = c5_params(&w, on);
+            let (gw, gh, kpc) = (p.gw, p.gh, p.map_width_km / p.gw as f64);
+            let ws = cartalith_engine::generate_terrain(&p);
+            let sea = ws.sea_level;
+            let vt = ws.volcanoes.as_deref().expect("a volcano table");
+            let mut a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(LOOK_SATELLITE);
+            a.npr.peak_m = p.peak_m;
+            let idx = render::volcano_index_for(vt, &ws.field, gw, gh, sea, Some(p.map_width_km), &a);
+            if on {
+                let on_land = |e: &PlacedEdifice| (e.cx as usize) < gw && (e.cy as usize) < gh && ws.field[e.cy as usize * gw + e.cx as usize] as f64 > sea;
+                let owns = |k: usize| idx.winner_at(vt[k].cx, vt[k].cy).is_some_and(|h| h.index == k);
+                let cand: Vec<&PlacedEdifice> = (0..vt.len()).filter(|&k| on_land(&vt[k]) && owns(k)).map(|k| &vt[k]).collect();
+                if seam {
+                    for kind in [EdificeKind::Dome, EdificeKind::Maar] {
+                        let edge = |e: &PlacedEdifice| e.cx.min(gw as f64 - e.cx);
+                        if let Some(e) = cand.iter().filter(|e| e.kind == Some(kind)).min_by(|a, b| edge(a).total_cmp(&edge(b))) {
+                            picks.push((format!("seam_{}", kind.key()), **e));
+                        }
+                    }
+                } else {
+                    for (name, kind, caldera) in [
+                        ("cinder", EdificeKind::Cinder, None), ("strato", EdificeKind::Strato, Some(false)), ("caldera", EdificeKind::Strato, Some(true)),
+                        ("shield", EdificeKind::Shield, None), ("dome", EdificeKind::Dome, None), ("maar", EdificeKind::Maar, None), ("supervolcano", EdificeKind::Supervolcano, None),
+                    ] {
+                        let g: Vec<&&PlacedEdifice> = cand.iter().filter(|e| e.kind == Some(kind) && caldera.is_none_or(|c| e.crater.is_none() == c)).collect();
+                        // Young: under 10 000 years (a caldera is never younger: its youngest). Old: the oldest. Both among the wider half,
+                        // so the shape has cells to show.
+                        let wide = { let mut r: Vec<f64> = g.iter().map(|e| e.r).collect(); r.sort_by(|a, b| a.total_cmp(b)); r.get(r.len() / 2).copied().unwrap_or(0.0) };
+                        let big = |e: &&&&PlacedEdifice| e.r >= wide;
+                        let yr = |e: &&&PlacedEdifice| volcano_attr::years(e);
+                        if let Some(e) = g.iter().filter(big).min_by(|a, b| yr(a).total_cmp(&yr(b))) {
+                            picks.push((format!("{name}_young"), ***e));
+                        }
+                        if let Some(e) = g.iter().filter(big).max_by(|a, b| yr(a).total_cmp(&yr(b))) {
+                            picks.push((format!("{name}_old"), ***e));
+                        }
+                    }
+                }
+            }
+            let lith = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea);
+            let lakes = render::water_bodies_floored_keep(&ws.field, &ws.rainfall, gw, gh, sea, p.world, None, Some(vt)).classification;
+            let pre = GridPrecompute::build(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, sea, p.world, &a, Some(p.map_width_km));
+            let fr = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&ws.volcanic_field, gw, gh);
+            let fr = if on { fr.with_ages(vt) } else { fr };
+            let c = RenderCtx::from_precomputed(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, sea, p.world, p.climate.lat_n, p.climate.lat_s, a.clone(), &pre)
+                .expect("context")
+                .with_lithology(&lith)
+                .with_lakes(&lakes)
+                .with_volcanoes(&idx)
+                .with_edifice_frame(&fr, p.peak_m);
+            let tf = TileFields::new(&c, None).with_maar_lakes(&c, Some(vt));
+            let fit = SCREEN_W as f64 / gw as f64;
+            for (name, e) in &picks {
+                for (rung, ppc) in [("x1", fit), ("x4", 4.0 * fit), ("x16", 16.0 * fit), ("x64", 64.0 * fit)] {
+                    // x64 looks at the flank: at that zoom a big volcano's summit fills the frame.
+                    let gx = if rung == "x64" { e.cx + 0.55 * e.r } else { e.cx };
+                    let f = if rung == "x1" { base_frame(&c, gx, e.cy, ppc) } else { frame(&c, &tf, gx, e.cy, ppc, w.1) };
+                    let (x0, y0) = ((SCREEN_W - CROP.0) / 2, (SCREEN_H - CROP.1) / 2);
+                    let crop: Vec<u8> = (y0..y0 + CROP.1).flat_map(|y| f[(y * SCREEN_W + x0) * 3..(y * SCREEN_W + x0 + CROP.0) * 3].to_vec()).collect();
+                    let file = format!("{}_{name}_{rung}_{}.png", w.0, if on { "after" } else { "before" });
+                    // Mean luma step to the right neighbour inside the crop: the detail a zoom shows.
+                    let l = |i: usize| 0.2126 * crop[i] as f64 + 0.7152 * crop[i + 1] as f64 + 0.0722 * crop[i + 2] as f64;
+                    let g = (0..CROP.0 * CROP.1 - 1).map(|k| (l(3 * k + 3) - l(3 * k)).abs()).sum::<f64>() / (CROP.0 * CROP.1) as f64;
+                    write_png(&format!("{out}/{file}"), CROP.0, CROP.1, crop);
+                    writeln!(tsv, "{file}\t{}\t{name}\t{rung}\t{on}\t{:.0}\t{:.2}\t{:.1}\t{g:.3}", w.0, volcano_attr::years(e), e.r * kpc, e.r * ppc).unwrap();
+                }
+            }
+            println!("C5F {} {}: {} picks", w.0, if on { "on" } else { "off" }, picks.len());
         }
     }
 }

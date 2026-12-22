@@ -262,6 +262,9 @@ pub struct LithoSource {
     /// for the Satellite relief volcano colours in the tiles and the export.
     /// A refcount bump, like the four grids. `None` for a world without one.
     pub volcanoes: Option<Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
+    /// The world was generated with `VolcanismParams::age_weathering` (C-5), so the tiles' volcano furrows follow each
+    /// volcano's years, as the ground does. `false` draws them age-blind, as before.
+    pub volcano_ages: bool,
 }
 
 /// Everything [`LodSnapshot::build`] consumes — assembled on the main thread
@@ -402,6 +405,9 @@ const ROCK_DETAIL_TAG: u64 = 0x004b_434f_5236_4647;
 /// [`SnapshotInputs::fingerprint`]'s separator before the volcano table
 /// (Ruling CW): "VOLCANO" in ASCII, a format word like the two tags here.
 const VOLCANO_TAG: u64 = 0x004f_4e41_434c_4f56;
+/// The separator before the volcanoes' years when the tiles' furrows follow them (C-5): "VOLCAGE" in ASCII, a format word
+/// like [`VOLCANO_TAG`]. Absent on an age-blind world, whose fingerprint is then what it was.
+const VOLCANO_AGE_TAG: u64 = 0x0045_4741_434c_4f56;
 // The separator before the colour-paint table, like [`VOLCANO_TAG`] a format word; its bytes, little-endian, read `NPAINT ` in ASCII. Judgement, source not recorded for the exact word.
 const COLOUR_PAINT_TAG: u64 = 0x0020_544e_4941_504e;
 
@@ -605,6 +611,19 @@ impl SnapshotInputs {
                     }
                     d.word(cartalith_terrain::volcano_attr::setting_key(e.setting).len() as u64 + ((e.setting as u64) << 8));
                     d.word(e.kind.map_or(u64::MAX, |k| k as u64));
+                }
+            }
+            // C-5: what `EdificeFrame::with_ages` reads, under the condition the frame is built on.
+            if l.volcano_ages
+                && appearance.edifice_furrows > 0.0
+                && let Some(v) = l.volcanoes.as_ref()
+            {
+                d.word(VOLCANO_AGE_TAG);
+                for e in v.iter() {
+                    d.f64(e.cx);
+                    d.f64(e.cy);
+                    d.word(e.kind.map_or(u64::MAX, |k| k as u64));
+                    d.word(e.years.map_or(u64::MAX, f64::to_bits));
                 }
             }
         }
@@ -950,7 +969,13 @@ impl LodSnapshot {
         let edifice_frame = litho
             .as_ref()
             .filter(|l| appearance.edifice_furrows > 0.0 && l.volcanic.len() >= gw * gh)
-            .map(|l| cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&l.volcanic, gw, gh));
+            .map(|l| {
+                let frame = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&l.volcanic, gw, gh);
+                match l.volcanoes.as_deref().filter(|_| l.volcano_ages) {
+                    Some(rows) => frame.with_ages(rows),
+                    None => frame,
+                }
+            });
         let volcano_index = litho
             .as_ref()
             .filter(|_| appearance.volcano_look > 0.0)
@@ -2530,7 +2555,7 @@ mod tests {
         let n = gw * gh;
         let mut i = inputs(gw, gh);
         let ramp = |m: usize| -> Arc<Vec<f32>> { Arc::new((0..n).map(|k| (k % m) as f32 / (m - 1) as f32).collect()) };
-        i.litho = Some(LithoSource { age: ramp(17), volcanic: ramp(11), crust: ramp(5), resistance: ramp(7), volcanoes: None });
+        i.litho = Some(LithoSource { age: ramp(17), volcanic: ramp(11), crust: ramp(5), resistance: ramp(7), volcanoes: None, volcano_ages: false });
         i
     }
 
@@ -2873,6 +2898,7 @@ mod tests {
             crust: Arc::clone(&crust),
             resistance: Arc::clone(&resistance),
             volcanoes: None,
+            volcano_ages: false,
         });
         {
             let l = i.litho.as_ref().expect("just set");
@@ -3361,13 +3387,29 @@ mod tests {
         moved.push(("map_width_km", { let mut i = inputs(gw, gh); i.map_width_km = 801.0; i }));
         moved.push(("colour space", { let mut i = inputs(gw, gh); i.color_space = ColorSpace::DisplayP3; i }));
         moved.push(("peak_m", { let mut i = inputs(gw, gh); i.peak_m = 4001.0; i }));
-        moved.push(("litho", { let mut i = inputs(gw, gh); let n = gw * gh; i.litho = Some(LithoSource { age: Arc::new(vec![0.1; n]), volcanic: Arc::new(vec![0.1; n]), crust: Arc::new(vec![0.1; n]), resistance: Arc::new(vec![0.1; n]), volcanoes: None }); i }));
+        moved.push(("litho", { let mut i = inputs(gw, gh); let n = gw * gh; i.litho = Some(LithoSource { age: Arc::new(vec![0.1; n]), volcanic: Arc::new(vec![0.1; n]), crust: Arc::new(vec![0.1; n]), resistance: Arc::new(vec![0.1; n]), volcanoes: None, volcano_ages: false }); i }));
         moved.push(("grid_rgb under local contrast", { let mut i = inputs(gw, gh); i.appearance.local_contrast = 0.5; i.grid_rgb = Some(vec![9u8; gw * gh * 3]); i }));
         // Ruling BO: a forced lake, and a different forced lake.
         moved.push(("forced lakes", { let mut i = inputs(gw, gh); let mut m = vec![0u8; gw * gh]; m[5] = 1; i.forced_lakes = Some(m); i }));
         for (what, i) in moved {
             assert_ne!(i.fingerprint(), base, "{what} did not move the digest");
         }
+        // C-5: a volcano's years move the digest only where the furrows follow them (else an age-blind world's tiles
+        // would be refused for an input they never read).
+        let aged = |years: Option<f64>, ages: bool| {
+            let mut i = inputs(gw, gh);
+            let g = || Arc::new(vec![0.1f32; gw * gh]);
+            let row = cartalith_terrain::PlacedEdifice {
+                setting: cartalith_terrain::VolcanicSetting::Arc, cx: 5.0, cy: 5.0, r: 4.0, h: 0.2, kind: Some(cartalith_terrain::EdificeKind::Strato), age: 0.2, years,
+                crater: None, rift_bearing: None,
+            };
+            i.appearance.edifice_furrows = 1.0;
+            i.appearance.volcano_look = 0.0;
+            i.litho = Some(LithoSource { age: g(), volcanic: g(), crust: g(), resistance: g(), volcanoes: Some(Arc::new(vec![row])), volcano_ages: ages });
+            i.fingerprint()
+        };
+        assert_ne!(aged(Some(5.0e3), true), aged(Some(5.0e5), true), "the years must move the digest of an aged world");
+        assert_eq!(aged(Some(5.0e3), false), aged(Some(5.0e5), false), "an age-blind world never reads them");
         // Gated inputs: a finished grid raster with local contrast OFF is
         // never read by a tile, so it must not refuse a valid seed.
         let mut i = inputs(gw, gh);

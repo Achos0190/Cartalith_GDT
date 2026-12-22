@@ -301,7 +301,7 @@ pub(crate) fn volcanism(
             } else {
                 p.sea_level
             };
-            cartalith_terrain::EdificeModel::Morphometric { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), cinder_grid_law: p.volc.cinder_grid_law, gully_by_kind: p.volc.gully_by_kind, cinder_floor_cull: p.volc.cinder_floor_cull }
+            cartalith_terrain::EdificeModel::Morphometric { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), cinder_grid_law: p.volc.cinder_grid_law, gully_by_kind: p.volc.gully_by_kind, cinder_floor_cull: p.volc.cinder_floor_cull, age_weathering: p.volc.age_weathering }
         } else if p.volc.edifice_model {
             cartalith_terrain::EdificeModel::Morphological
         } else {
@@ -608,7 +608,7 @@ pub(crate) fn old_volcano_kinds(
         let cell_km = p.map_width_km / gw as f64;
         let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
         if p.volc.kind_caldera && p.volc.edifice_model && p.volc.morphometry {
-            cartalith_terrain::volcano_kinds::reprofile_calderas(gw, gh, field, &mut t.edifices, cell_km, world_top);
+            cartalith_terrain::volcano_kinds::reprofile_calderas(gw, gh, field, &mut t.edifices, cell_km, world_top, p.volc.age_weathering);
         }
         let drift = |x: f64, y: f64| {
             let pid = plate_id[(y as usize).min(gh - 1) * gw + (x as usize).min(gw - 1)] as usize;
@@ -617,7 +617,8 @@ pub(crate) fn old_volcano_kinds(
         if p.volc.kind_supervolcano
             && let Some(s) = cartalith_terrain::volcano_kinds::supervolcano_site(&t.edifices, field, base_raw, gw, gh, sea_level, cell_km, &drift, p.volc.kinds_force_rare)
         {
-            cartalith_terrain::volcano_kinds::stamp_supervolcano(field, volcanic_field, gw, gh, &s, m_per_unit, world_top, p.volc.super_scalloped_rim);
+            let aged = p.volc.age_weathering.then(|| cartalith_terrain::volcano_kinds::super_years(&t.edifices, &s));
+            cartalith_terrain::volcano_kinds::stamp_supervolcano(field, volcanic_field, gw, gh, &s, m_per_unit, world_top, p.volc.super_scalloped_rim, aged);
             super_site = Some(s);
         }
     }

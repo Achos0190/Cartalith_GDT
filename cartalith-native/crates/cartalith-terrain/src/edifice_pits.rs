@@ -54,6 +54,10 @@ pub struct RecoveredEdifice {
     /// Noise salt, from the centre cell (deterministic, not an RNG draw);
     /// read only by `crate::edifice_furrows`.
     pub salt: i32,
+    /// The deep-zoom furrows' depth over the age-blind law's; read only by
+    /// `crate::edifice_furrows`. 1 as recovered (the mark holds no years);
+    /// [`EdificeFrame::with_ages`] sets it from the volcano table.
+    pub furrows: f64,
 }
 
 /// Per coarse cell, which recovered edifice owns it.
@@ -65,6 +69,12 @@ pub struct EdificeFrame {
     /// Index into `edifices`, or [`EdificeFrame::NONE`].
     pub owner: Vec<u32>,
 }
+
+/// How far, in cells, a recovered centre may lie from its row's: the frame's
+/// centre is the mark's peak cell, at most `sqrt(2) / 2` from the row's
+/// fractional centre, so 1.5 leaves a cell to spare for a peak an overlapping
+/// edifice shifted. A labelled judgement.
+const AGE_MATCH_CELLS: f64 = 1.5;
 
 impl EdificeFrame {
     /// No edifice owns this cell. Not an index.
@@ -147,10 +157,37 @@ impl EdificeFrame {
             let r = e[e.len() / 2];
             let (cx, cy) = ((p as usize % gw) as f64, (p as usize / gw) as f64);
             index.insert(p, edifices.len() as u32);
-            edifices.push(RecoveredEdifice { cx, cy, r, salt: (p as i32).wrapping_mul(2_654_435_761u32 as i32) ^ 0x5eed });
+            edifices.push(RecoveredEdifice { cx, cy, r, salt: (p as i32).wrapping_mul(2_654_435_761u32 as i32) ^ 0x5eed, furrows: 1.0 });
         }
         let owner = peak_of.iter().map(|p| index.get(p).copied().unwrap_or(EdificeFrame::NONE)).collect();
         EdificeFrame { gw, gh, edifices, owner }
+    }
+
+    /// This frame with each edifice's furrows as deep as its own years cut
+    /// them (`crate::volcano_age`, C-5, CO-1), the gully share the stamp on the
+    /// ground carries, so x16 and x64 show the volcano x1 shows. `rows` is the
+    /// world's volcano table. For a world generated with
+    /// `VolcanismParams::age_weathering` only: on any other the ground is
+    /// age-blind and so must the furrows be.
+    ///
+    /// An edifice takes the row whose centre is nearest its own, within
+    /// [`AGE_MATCH_CELLS`]; one with no such row, or whose row records no years,
+    /// keeps the age-blind depth (an unknown age is never guessed). Domes and
+    /// maars carry no mark of their own, so their rows are not candidates.
+    pub fn with_ages(mut self, rows: &[crate::PlacedEdifice]) -> Self {
+        use crate::EdificeKind::{Dome, FloodBasalt, Maar};
+        for e in &mut self.edifices {
+            let near = rows
+                .iter()
+                .filter(|p| !matches!(p.kind, Some(Dome | Maar | FloodBasalt)))
+                .map(|p| ((p.cx - e.cx).hypot(p.cy - e.cy), p))
+                .filter(|(d, _)| *d <= AGE_MATCH_CELLS)
+                .min_by(|a, b| a.0.total_cmp(&b.0));
+            if let Some(w) = near.and_then(|(_, p)| crate::volcano_age::weathering_of(p)) {
+                e.furrows = w.gully;
+            }
+        }
+        self
     }
 
     /// The edifice owning the coarse cell nearest `(cx, cy)`, if any.
@@ -467,6 +504,31 @@ mod tests {
             }
         }
         v
+    }
+
+    /// Protects C-5's deep zoom: each recovered edifice takes the gully share of its own row's years and kind (a young one
+    /// none, an old one more than the age-blind law), and one without a row in reach, or whose row has no years, keeps the
+    /// age-blind 1. MUTATION: `e.furrows = w.gully` as `= 1.0`.
+    #[test]
+    fn the_frame_takes_each_rows_age() {
+        use crate::{EdificeKind, PlacedEdifice, VolcanicSetting};
+        let (gw, gh) = (160usize, 110usize);
+        let f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh);
+        assert!(f.edifices.iter().all(|e| e.furrows == 1.0));
+        let row = |cx: f64, cy: f64, kind: EdificeKind, years: Option<f64>| PlacedEdifice {
+            setting: VolcanicSetting::Arc, cx, cy, r: 20.0, h: 0.2, kind: Some(kind), age: 0.2, years, crater: None, rift_bearing: None,
+        };
+        let share = |rows: &[PlacedEdifice]| {
+            let g = f.clone().with_ages(rows);
+            let at = |x: f64| g.edifices.iter().find(|e| (e.cx - x).abs() < 1.0).unwrap().furrows;
+            (at(40.0), at(110.0))
+        };
+        let strato = EdificeKind::Strato;
+        // A dome's row beside the old cone's is no candidate, though it lies nearer the recovered centre.
+        let dome = row(40.0, 40.0, EdificeKind::Dome, Some(1.0e6));
+        let (old, young) = share(&[dome, row(40.4, 39.6, strato, Some(1.0e6)), row(110.0, 60.0, strato, Some(5_000.0))]);
+        assert!(old > 1.5 && young == 0.0, "{old} and {young}");
+        assert_eq!(share(&[row(40.0, 40.0, strato, None), row(114.0, 60.0, strato, Some(1.0e6))]), (1.0, 1.0));
     }
 
     /// Protects: the frame recovers both cones' centres to the cell and their

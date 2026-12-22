@@ -1052,7 +1052,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("lod_bridge.rs", 3485),
     ("lod_sweep.rs", 927),
     ("lod_tile_bench.rs", 169),
-    ("lod_worker.rs", 3813),
+    // +42: R1.5 C-5 (REFACTOR_PLAN.md): the snapshot carries whether the world's volcanoes were aged, its fingerprint reads
+    // their years, and the test of it. The law itself is in `cartalith_terrain::volcano_age`.
+    ("lod_worker.rs", 3855),
     ("measure_bridge.rs", 1185),
     ("name_style_bridge.rs", 587),
     ("ops_bridge.rs", 106),

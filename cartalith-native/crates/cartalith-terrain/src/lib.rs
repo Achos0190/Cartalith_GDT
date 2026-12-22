@@ -9,6 +9,7 @@ use rayon::prelude::*;
 pub mod amplify;
 pub mod analysis;
 pub mod belt;
+pub mod volcano_age;
 pub mod volcano_attr;
 pub mod volcano_kinds;
 pub mod lava_flows;
@@ -1450,7 +1451,15 @@ pub enum EdificeModel {
     /// exactly as before.
     /// Needs `cinder_grid_law` (the floor only exists under it). `false`
     /// stamps every cone, by control flow.
-    Morphometric { m_per_unit: f64, cinder_grid_law: bool, gully_by_kind: bool, cinder_floor_cull: bool },
+    ///
+    /// `age_weathering` (R1.5 step C-5, owner Ruling LC item 11, CO-1): the
+    /// height, the summit crater and the flank gullies follow the edifice's
+    /// own years by kind ([`volcano_age::weathering`], [`Edifice::aged`]), in
+    /// place of the draw's one damping for all. No draw is added and
+    /// `volcanic_field` does not move. `gully_by_kind` is not read with it
+    /// (Ruling JG keeps that law off; the ageing has its own gully term).
+    /// `false` is the age-blind stamp, by control flow.
+    Morphometric { m_per_unit: f64, cinder_grid_law: bool, gully_by_kind: bool, cinder_floor_cull: bool, age_weathering: bool },
 }
 
 /// **Ruling CX item 4**: the share of its stamped height a scoria cone keeps
@@ -1903,7 +1912,36 @@ struct Edifice {
     /// cells, and the gullies cut capped by the cone. `None` is the shipped
     /// symmetric `4u(1-u)` gully term.
     capped: Option<(f64, f64)>,
+    /// `Some` on an edifice weathered by its years ([`Edifice::aged`]);
+    /// `None` is the age-blind profile by control flow.
+    worn: Option<Worn>,
 }
+
+/// What [`Edifice::aged`] adds to the fresh profile.
+#[derive(Clone, Copy, Debug)]
+struct Worn {
+    /// The summit's rounding: the squared radius (as a share of the edifice's)
+    /// the cone's tip is cut back to. 0 is a fresh tip.
+    tip2: f64,
+    /// The height over which the crater rim's crest is rounded; 0 is sharp.
+    soft: f64,
+    /// [`volcano_age::Weathering::crater`] and [`volcano_age::Weathering::gully`].
+    crater: f64,
+    gully: f64,
+}
+
+/// How far the crest of a filled crater's rim is worn round, as a share of
+/// the crater's fresh depth ([`volcano_age::soft_min`]'s `k`; the crest loses a
+/// quarter of it). A labelled judgement: a crest that loses 15 % of the
+/// crater's depth reads as worn, and the fill has taken the rest.
+const WORN_RIM_SHARE: f64 = 0.6;
+
+/// The least height an aged edifice's gully leaves, as a share of its cone's
+/// height there: a gully never cuts to the plain the cone stands on, which on
+/// the lower flank would dig a closed hollow at the toe. A labelled judgement;
+/// low, because a cap of half the cone ([`EDIFICE_GULLY_CONE_CAP`]) flattened
+/// the radial fan the owner kept (Ruling JG).
+const WORN_GULLY_FLOOR: f64 = 0.15;
 
 impl Edifice {
     /// Precompute for a peak height `h` (already age-damped), a radius of
@@ -1927,7 +1965,28 @@ impl Edifice {
         // Deterministic per-edifice salt from the centre. Deliberately not an
         // RNG draw: see `edifice_kind`.
         let salt = ((cx * 7919.0) as i32) ^ ((cy * 104_729.0) as i32).wrapping_mul(31);
-        Edifice { s, h, b, rim_h, floor_h, gullies, salt, capped: None }
+        Edifice { s, h, b, rim_h, floor_h, gullies, salt, capped: None, worn: None }
+    }
+
+    /// An edifice weathered by `w` ([`volcano_age::weathering`] of its own
+    /// kind and years), whose summit now stands at `h` (the fresh height times
+    /// `w.height`: what the table's row records).
+    ///
+    /// A scoria cone wastes as a whole, so its profile is the fresh one scaled
+    /// down (Wood 1980: the height falls, the crater's share of the base does
+    /// not). Every other kind loses its height at the summit only: the cone is
+    /// read at `sqrt(t^2 (1 - tip2) + tip2)`, never less than `t`, so weathering
+    /// raises no part of the cone and leaves the ground between the gullies at
+    /// the old surface (the planezes of Davidson & De Silva 2000's stage 3).
+    #[allow(clippy::too_many_arguments)]
+    fn aged(s: EdificeShape, kind: EdificeKind, w: volcano_age::Weathering, h: f64, r: f64, cx: f64, cy: f64) -> Self {
+        let wastes_whole = kind == EdificeKind::Cinder;
+        let tip2 = if wastes_whole { 0.0 } else { (1.0 - w.height.powf(1.0 / s.b)).max(0.0).powf(2.0 / s.a) };
+        let mut e = Edifice::new(s, if wastes_whole { h } else { h / w.height }, r, cx, cy, 0.0);
+        e.worn = Some(Worn { tip2, soft: WORN_RIM_SHARE * s.depth * e.h * (1.0 - w.crater), crater: w.crater, gully: w.gully });
+        e.rim_h = e.cone_at(s.rim);
+        e.floor_h = e.rim_h - e.h * s.depth;
+        e
     }
 
     /// **Ruling CO item 2**: this edifice re-dissected by kind on a grid of
@@ -1948,12 +2007,47 @@ impl Edifice {
 
     /// This edifice's uncollapsed profile at `t`.
     fn cone_at(&self, t: f64) -> f64 {
+        let t = match self.worn {
+            Some(w) if w.tip2 > 0.0 => (t * t * (1.0 - w.tip2) + w.tip2).sqrt().min(1.0),
+            _ => t,
+        };
         edifice_cone(self.h, self.s.a, self.b, t)
+    }
+
+    /// [`Self::add_at`] of an aged edifice ([`Self::aged`]).
+    ///
+    /// Inside the rim the fresh crater, filled to `w.crater` of its depth; the
+    /// rim's crest and a filled summit are rounded together ([`Worn::soft`]).
+    /// The flank keeps the age-blind stamp's gully pattern (one spacing, one
+    /// noise), so the radial fan does not move; only its depth follows age: the
+    /// age-blind relief up to its own depth, and past that cut downward only,
+    /// never below [`WORN_GULLY_FLOOR`] of the cone. At `w` =
+    /// [`volcano_age::Weathering::FRESH`] this is the fresh cone and crater with
+    /// the lumps and no gully.
+    fn worn_at(&self, w: Worn, t: f64, theta: f64, x: f64, y: f64) -> f64 {
+        let mut body = volcano_age::soft_min(self.cone_at(t), self.rim_h, w.soft);
+        if t < self.s.rim {
+            let q = ((t - self.s.floor) / (self.s.rim - self.s.floor)).clamp(0.0, 1.0);
+            body -= (self.rim_h - self.floor_h) * (1.0 - q * q * (3.0 - 2.0 * q)) * w.crater;
+        }
+        let u = (t - self.s.rim) / (1.0 - self.s.rim);
+        if u <= 0.0 {
+            return body;
+        }
+        let relief = self.h * self.s.rough * 4.0 * u * (1.0 - u);
+        let ang = (theta * std::f64::consts::FRAC_1_PI * 0.5 + 0.5) * self.gullies as f64;
+        let p = pridged(ang, t * 2.2, self.salt, self.gullies);
+        let cut = w.gully.min(1.0) * (1.0 - 2.0 * p) - (w.gully - 1.0).max(0.0) * 2.0 * p;
+        let lumps = 2.0 * fbm(x * EDIFICE_LUMP_FREQ_PER_CELL, y * EDIFICE_LUMP_FREQ_PER_CELL, self.salt ^ 0x2f1b) - 1.0;
+        (body + relief * 0.65 * cut).max(WORN_GULLY_FLOOR * body) + relief * 0.35 * lumps
     }
 
     /// Height added at normalized radius `t ∈ [0,1]`, bearing `theta`, in cell
     /// `(x, y)`.
     fn add_at(&self, t: f64, theta: f64, x: f64, y: f64) -> f64 {
+        if let Some(w) = self.worn {
+            return self.worn_at(w, t, theta, x, y);
+        }
         let mut add = self.cone_at(t);
         if t < self.s.rim {
             // A *collapsed* summit, not a crater subtracted from a cone: the
@@ -2040,6 +2134,88 @@ mod edifice_tests {
     fn strato() -> Edifice {
         let h = (2000.0 / 4000.0) * 0.9;
         Edifice::new(edifice_shape(EdificeKind::Strato), h, 40.0, 100.0, 100.0, 0.0)
+    }
+
+    /// The stratocone's shape aged to `years` with a summit crater (`collapse` false) or a caldera, its summit at `h`.
+    fn aged(kind: EdificeKind, collapse: bool, years: f64, h: f64) -> Edifice {
+        let mut s = edifice_shape(kind);
+        if kind == EdificeKind::Strato && !collapse {
+            (s.floor, s.rim, s.depth) = (0.027, 0.06, STRATO_CRATER_DEPTH);
+        }
+        let w = volcano_age::weathering(kind, collapse, years);
+        Edifice::aged(s, kind, w, h * w.height, 40.0, 100.0, 100.0)
+    }
+
+    /// The heights of 720 bearings round the ring at `t`, as `(mean, standard deviation)`.
+    fn ring(e: &Edifice, t: f64) -> (f64, f64) {
+        let v: Vec<f64> = (0..720)
+            .map(|k| {
+                let a = (k as f64 / 720.0 - 0.5) * std::f64::consts::TAU;
+                e.add_at(t, a, 100.0 + 40.0 * t * a.cos(), 100.0 + 40.0 * t * a.sin())
+            })
+            .collect();
+        let m = v.iter().sum::<f64>() / 720.0;
+        (m, (v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / 720.0).sqrt())
+    }
+
+    /// Protects CO-1's "under 10 000 years: fresh": a young aged edifice is the cone and the crater the shape table names,
+    /// as an age-0 edifice has them, and carries no gully (its ring varies by the lumps alone).
+    /// MUTATION: `worn_at`'s `cut` without its `w.gully.min(1.0)` factor gullies a young cone.
+    #[test]
+    fn a_young_edifice_is_as_built() {
+        for (k, c) in [(EdificeKind::Cinder, true), (EdificeKind::Strato, true), (EdificeKind::Strato, false), (EdificeKind::Shield, true)] {
+            let y = aged(k, c, 9_000.0, 0.45);
+            let fresh = Edifice::new(y.s, 0.45, 40.0, 100.0, 100.0, 0.0);
+            for i in 0..=20 {
+                let t = y.s.rim * i as f64 / 20.0;
+                assert!((y.add_at(t, 0.3, 90.0, 95.0) - fresh.add_at(t, 0.3, 90.0, 95.0)).abs() < 1e-12, "{k:?} inside the rim at t {t}");
+            }
+            for t in [0.5, 0.7, 0.9] {
+                assert!((y.cone_at(t) - fresh.cone_at(t)).abs() < 1e-12);
+                assert!(ring(&y, t).1 < 0.5 * ring(&fresh, t).1, "{k:?} at t {t}: a gullied ring");
+            }
+        }
+    }
+
+    /// Protects CO-1 and CO-3's "an old volcano is lower, rounder, gullied, its crater filled", per kind, and that
+    /// weathering raises no part of the cone itself. MUTATION: `tip2: 0.0` in `Edifice::aged` leaves the tip sharp.
+    #[test]
+    fn an_old_edifice_is_lower_rounder_filled_and_gullied() {
+        for (k, c) in [(EdificeKind::Cinder, true), (EdificeKind::Strato, true), (EdificeKind::Strato, false), (EdificeKind::Shield, true)] {
+            let (y, o) = (aged(k, c, 9_000.0, 0.45), aged(k, c, 3.0e6, 0.45));
+            for i in 0..=50 {
+                let t = i as f64 / 50.0;
+                assert!(o.cone_at(t) <= y.cone_at(t) + 1e-12, "{k:?} at t {t}: the old cone stands above the young one");
+            }
+            assert!(o.cone_at(0.0) < 0.75 * y.cone_at(0.0), "{k:?} hardly lower");
+            // The depression: rim crest over floor, against the young one's.
+            let depth = |e: &Edifice| (0..=100).map(|i| ring(e, 1.2 * e.s.rim * i as f64 / 100.0).0).fold(f64::MIN, f64::max) - e.add_at(0.0, 0.0, 100.0, 100.0);
+            assert!(depth(&o) < 0.1 * depth(&y), "{k:?}: old depression {} of {}", depth(&o), depth(&y));
+            // Gullied where the cone still stands: more relief round the mid-flank ring for its height than a young one.
+            assert!(ring(&o, 0.5).1 / o.h > 2.0 * ring(&y, 0.5).1 / y.h, "{k:?}: not gullied");
+        }
+        // Rounder: the old stratocone's upper cone is flatter than the young one's (its fall over the first tenth of the radius).
+        let fall = |e: &Edifice| (e.cone_at(0.0) - e.cone_at(0.1)) / e.cone_at(0.1);
+        let (y, o) = (aged(EdificeKind::Strato, false, 9_000.0, 0.45), aged(EdificeKind::Strato, false, 3.0e6, 0.45));
+        assert!(fall(&o) < 0.5 * fall(&y), "{} against {}", fall(&o), fall(&y));
+    }
+
+    /// Protects the toe: however old, a gully leaves [`WORN_GULLY_FLOOR`] of the cone standing, so it never digs under
+    /// the plain (a closed hollow at the foot). The lumps are taken back out, as in `capped_gullies_leave_no_closed_hollow`.
+    /// MUTATION: `WORN_GULLY_FLOOR` at -9.0.
+    #[test]
+    fn an_old_gully_never_cuts_under_the_plain() {
+        let o = aged(EdificeKind::Strato, true, 3.0e6, 0.45);
+        for t in [0.6, 0.75, 0.9] {
+            for k in 0..720 {
+                let a = (k as f64 / 720.0 - 0.5) * std::f64::consts::TAU;
+                let (x, y) = (100.0 + 40.0 * t * a.cos(), 100.0 + 40.0 * t * a.sin());
+                let u = (t - o.s.rim) / (1.0 - o.s.rim);
+                let lumps = 2.0 * fbm(x * EDIFICE_LUMP_FREQ_PER_CELL, y * EDIFICE_LUMP_FREQ_PER_CELL, o.salt ^ 0x2f1b) - 1.0;
+                let v = o.add_at(t, a, x, y) - o.h * o.s.rough * 4.0 * u * (1.0 - u) * 0.35 * lumps;
+                assert!(v > 0.14 * o.cone_at(t).min(o.rim_h), "t {t}, bearing {a}: {v}");
+            }
+        }
     }
 
     /// A shield at the reference's own large-class draw: 5 000 m (clamped to
@@ -2679,6 +2855,8 @@ fn stamp_one_volcano(
     gully_cell_km: Option<f64>,
     // Ruling IU item 4: record the row and stamp nothing (the scoria-cone cull).
     bare: bool,
+    // C-5 (`EdificeModel::Morphometric::age_weathering`): shape by the edifice's years.
+    aged: bool,
 ) {
     // `kind` is `None` for the reference model, whose stamp has no shape; the
     // morphological model's shape is a pure function of the kind, with VA-5's
@@ -2691,7 +2869,11 @@ fn stamp_one_volcano(
         }
         s
     });
-    let h = (height_m / peak_m) * 0.9 * (1.0 - age * 0.5);
+    let years = volcano_attr::respread_age_years(age);
+    // C-5: the shape left after `years`, by kind. `None` with the switch off, and for the reference's cone, which has no
+    // kind to weather by; both keep the draw's own damping.
+    let worn = kind.filter(|_| aged).map(|k| volcano_age::weathering(k, crater.is_none(), years));
+    let h = (height_m / peak_m) * 0.9 * worn.map_or(1.0 - age * 0.5, |w| w.height);
     let r = rad_cells.max(2.0);
     // GF-1: record this edifice so the geology stage can recover which one won
     // each cell's `volcanic_field` max. Recording only; nothing below reads it.
@@ -2708,7 +2890,7 @@ fn stamp_one_volcano(
             h,
             kind,
             age,
-            years: Some(volcano_attr::respread_age_years(age)),
+            years: Some(years),
             crater: crater.map(|(f, rm, _)| (f, rm)),
             // Filled in by the engine from the plate field after stamping
             // (`rift_trend`), which this stamp does not see.
@@ -2737,6 +2919,9 @@ fn stamp_one_volcano(
     // `gully_cell_km` (Ruling CO item 2): `Some(km per cell)` re-dissects the
     // edifice by kind (`Edifice::by_kind`); `None` is the shipped law.
     let edifice = shape.map(|s| {
+        if let (Some(w), Some(k)) = (worn, kind) {
+            return Edifice::aged(s, k, w, h, r, cx, cy);
+        }
         let e = Edifice::new(s, h, r, cx, cy, age);
         match (gully_cell_km, kind) {
             (Some(c), Some(k)) => e.by_kind(k, r, c),
@@ -2854,6 +3039,7 @@ fn place_sized_volcano(
     let mut rad_km = rad_km;
     let mut crater = None;
     let gully_cell_km = matches!(model, EdificeModel::Morphometric { gully_by_kind: true, .. }).then_some(cell_km);
+    let aged = matches!(model, EdificeModel::Morphometric { age_weathering: true, .. });
     let mut bare = false;
     if let EdificeModel::Morphometric { m_per_unit, cinder_grid_law, cinder_floor_cull, .. } = model {
         // The metres the cone will stand before age damping: the stamp's own
@@ -2902,6 +3088,7 @@ fn place_sized_volcano(
         soft_top,
         gully_cell_km,
         bare,
+        aged,
     );
     Some((x, y))
 }
@@ -5704,9 +5891,9 @@ mod volcano_trace_tests {
             let mut t = traced.then_some(&mut trace);
             // A big young edifice, then a small old one overlapping its flank.
             stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 32.0, 32.0, 10.0, 2000.0, 0.0, None, None,
-                VolcanicSetting::Arc, t.as_deref_mut(), false, None, false);
+                VolcanicSetting::Arc, t.as_deref_mut(), false, None, false, false);
             stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 38.0, 32.0, 4.0, 500.0, 0.9, None, None,
-                VolcanicSetting::Hotspot, t.as_deref_mut(), false, None, false);
+                VolcanicSetting::Hotspot, t.as_deref_mut(), false, None, false, false);
             (field, volc, trace)
         };
         let (f0, v0, _) = run(false);
@@ -5731,7 +5918,7 @@ mod volcano_trace_tests {
         let mut volc = vec![0f32; gw * gh];
         let mut t2 = VolcanoTrace::new(gw * gh);
         stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 10.0, 10.0, 4.0, 500.0, 0.5, None, None,
-            VolcanicSetting::Rift, Some(&mut t2), false, None, false);
+            VolcanicSetting::Rift, Some(&mut t2), false, None, false, false);
         assert_eq!(t2.winner_at(10 * gw + 10).map(|e| e.setting), Some(VolcanicSetting::Rift));
     }
 
@@ -5746,7 +5933,7 @@ mod volcano_trace_tests {
         let (mut field, mut volc) = (vec![0.5f32; gw * gh], vec![0f32; gw * gh]);
         let mut t = VolcanoTrace::new(gw * gh);
         stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 32.0, 32.0, 6.0, 500.0, 0.1,
-            Some(EdificeKind::Cinder), None, VolcanicSetting::Arc, Some(&mut t), false, None, true);
+            Some(EdificeKind::Cinder), None, VolcanicSetting::Arc, Some(&mut t), false, None, true, false);
         assert_eq!(t.edifices.len(), 1, "the row is kept");
         assert_eq!((t.edifices[0].cx, t.edifices[0].r, t.edifices[0].kind), (32.0, 6.0, Some(EdificeKind::Cinder)));
         assert!(field.iter().all(|&v| v == 0.5), "no height");
@@ -5772,7 +5959,7 @@ mod orogen_soft_top_tests {
         let run = |soft: bool| {
             let mut field = vec![0.95f32; gw * gh];
             let mut volc = vec![0f32; gw * gh];
-            stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 24.0, 24.0, 10.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, soft, None, false);
+            stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 24.0, 24.0, 10.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, soft, None, false, false);
             field
         };
         let (clip, soft) = (run(false), run(true));

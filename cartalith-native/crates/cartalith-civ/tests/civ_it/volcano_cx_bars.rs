@@ -144,6 +144,8 @@ fn arm(p: &mut WorldParams, name: &str) {
         }
         "no_rim" => p.volc.super_scalloped_rim = false,
         "no_maar_water" => p.volc.maar_water_sites = false,
+        // R1.5 step C-5: the app with its volcanoes weathered by their own years (off in the app until OG-2).
+        "aged" => p.volc.age_weathering = true,
         other => panic!("unknown arm {other:?}"),
     }
 }
@@ -719,7 +721,7 @@ fn va6_late_kind_refusals() {
         let mut f = ws.field.as_ref().clone();
         let chan = ws.channels.as_ref().map(|c| c.chan.as_slice());
         let rep = cartalith_terrain::volcano_kinds::late_kinds(
-            cartalith_terrain::volcano_kinds::LateKinds { dome: true, maar: true, maar_water: p.volc.maar_water_sites },
+            cartalith_terrain::volcano_kinds::LateKinds { dome: true, maar: true, maar_water: p.volc.maar_water_sites, aged: false, wrap: false },
             &mut rows,
             &mut f,
             p.gw,
@@ -841,7 +843,7 @@ fn volcano_leftovers_census() {
             let cinders = rows.iter().filter(|e| e.kind == Some(EdificeKind::Cinder)).count();
             let mut f = ws.field.as_ref().clone();
             let rep = late_kinds(
-                LateKinds { dome: false, maar: true, maar_water: p.volc.maar_water_sites },
+                LateKinds { dome: false, maar: true, maar_water: p.volc.maar_water_sites, aged: false, wrap: false },
                 &mut rows,
                 &mut f,
                 p.gw,

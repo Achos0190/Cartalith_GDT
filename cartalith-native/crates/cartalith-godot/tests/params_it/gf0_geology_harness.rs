@@ -2764,7 +2764,7 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
     if (p.volc.kind_dome || p.volc.kind_maar)
         && let Some(v) = volcanoes.as_mut()
     {
-        let which = cartalith_terrain::volcano_kinds::LateKinds { dome: p.volc.kind_dome, maar: p.volc.kind_maar, maar_water: p.volc.maar_water_sites };
+        let which = cartalith_terrain::volcano_kinds::LateKinds { dome: p.volc.kind_dome, maar: p.volc.kind_maar, maar_water: p.volc.maar_water_sites, aged: false, wrap: false };
         cartalith_terrain::volcano_kinds::late_kinds(which, std::sync::Arc::make_mut(v), &mut field, gw, gh, sea, &rainfall, Some(&ch.chan), p.map_width_km / gw as f64, p.peak_m / (1.0 - sea).max(1e-6), world_top);
     }
     // Owner Ruling DJ item 4's render-only flood-basalt row, appended last
