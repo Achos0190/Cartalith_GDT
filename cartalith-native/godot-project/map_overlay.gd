@@ -4013,6 +4013,22 @@ func _way_not_shown(way: Dictionary) -> bool:
 	return bool(way.get("village_addon", false)) and (_camera_zoom / _lod_zoom_base()) < VILLAGE_ADDON_LOD
 
 
+## True when land way `way` (a `get_roads()` or `way_pick_all()` row) is left out of the live network at this view: not
+## shown (`_way_not_shown`), drawn once as its ghost by *Ghost removed* (the pins' rule, `_tl_ghost_tids`), or not in
+## *Exist only*'s year. `has()` first: hand-drawn ways carry no `tid`. The road loop and the right-click pick both ask
+## here, so nothing is offered that is not drawn.
+func _road_left_out(way: Dictionary) -> bool:
+	return _way_not_shown(way) or (way.has("tid") and _tl_ghost_way_tids.has(int(way["tid"]))) or _tl_absent(way)
+
+
+## Whether the map draws the way of a `way_pick_all()` row now. A sea lane has only its layer's switch, as
+## `_draw_sea_chunk` has. Not for a ghost row.
+func way_drawn(way: Dictionary) -> bool:
+	if String(way["way_type"]) == "sea_lane":
+		return _show_sea_routes
+	return _show_roads and not _road_left_out(way)
+
+
 ## One polyline run of a timeline way mark -- the new-way halo or a ghost way --
 ## through the same clip-to-screen machinery as `_draw_way_segment`
 ## (`_stroke_points`, `_run_offscreen`, `_segment_chains`, `_dash_phase_track`),
@@ -7196,17 +7212,8 @@ func _draw_roads_chunk(rect: Rect2, idx: int, count: int) -> void:
 		var points: PackedVector2Array = _road_points_drawn(way, town_shown)
 		if points.size() < 2:
 			continue
-		## Type filter and both LOD gates -- one predicate, shared with the
-		## ghost-way pass below so a ghost never shows where its living
-		## counterpart would not. See `_way_not_shown`.
-		if _way_not_shown(way):
-			continue
-		## *Ghost removed*: a live way the cursor's year dropped is drawn
-		## once, as its ghost below -- the pins' rule (`_tl_ghost_tids`).
-		## `has()` first: hand-drawn ways carry no `tid` (see `get_roads`).
-		if way.has("tid") and _tl_ghost_way_tids.has(int(way["tid"])):
-			continue
-		if _tl_absent(way):   ## *Exist only*; a `continue`, so `wi` still names the way in the trade load
+		## A `continue`, so `wi` still names the way in the trade load.
+		if _road_left_out(way):
 			continue
 		var style: Dictionary = way_style_for(String(way["way_type"]))
 		var load_k := _trade_width_k(wi)

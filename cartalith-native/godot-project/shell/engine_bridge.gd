@@ -7167,18 +7167,19 @@ func route_delete(index: int) -> bool:
 	mark_world_dirty()
 	return world_gen.route_delete(index)
 
-## CM-7 (`MAP_CONTEXT_SCOPE.md` §9.2, Ruling BA): the way under a grid point,
-## within `radius_cells` of its drawn curve -- `{store, index, way_type, km,
-## manual, x, y, dist}` plus `name` when it has one, or `{}`. Read-only.
+## CM-7 (`MAP_CONTEXT_SCOPE.md` §9.2, Ruling BA): every way under a grid point, nearest first,
+## within `radius_cells` of its drawn curve -- `{store, index, way_type, km, manual, village_addon,
+## x, y, dist}` plus `tid` and `name` when it has them, or `[]`. Read-only. The engine does not know which ways the map
+## leaves out: offer only one `map_overlay.gd::way_drawn` answers true for (FX-16c).
 ## `store` is "generated", "sea_lane" or "manual"; `way_get`/`way_delete` take
 ## the same pair. `context_pick_bridge.rs` carries the rest.
 ##
 ## Answers its empty default while `generating`: the worker holds `WorldGen`, and any
 ## `#[func]` call then is the `bind() failed` panic (see `param_get`).
-func way_pick(gx: float, gy: float, radius_cells: float) -> Dictionary:
-	if generating or not _has("way_pick"):
-		return {}
-	return world_gen.way_pick(gx, gy, radius_cells)
+func way_pick_all(gx: float, gy: float, radius_cells: float) -> Array:
+	if generating or not _has("way_pick_all"):
+		return []
+	return world_gen.way_pick_all(gx, gy, radius_cells)
 
 ## One way, whole, with its stored control points -- `{}` for an unknown pair.
 ##

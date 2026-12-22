@@ -80,7 +80,7 @@ impl WayStore {
     /// Every store, in the fixed order `WayUndo::live_seqs` walks them.
     pub const ALL: [WayStore; 3] = [WayStore::Generated, WayStore::SeaLane, WayStore::Manual];
 
-    /// The store's wire key as `way_pick`/`way_get` return it and `way_delete`
+    /// The store's wire key as `way_pick_all`/`way_get` return it and `way_delete`
     /// accepts it. Must stay the exact inverse of [`WayStore::parse`].
     pub fn key(self) -> &'static str {
         match self {
@@ -1112,7 +1112,7 @@ fn to_v2(p: (f64, f64)) -> Vector2 {
 /// `#[godot_api(secondary)]` block, like `campaign_bridge.rs`.
 #[godot_api(secondary)]
 impl WorldGen {
-    /// The way under `(gx, gy)` (grid coordinates), within `radius_cells` of
+    /// Every way under `(gx, gy)` (grid coordinates), nearest first, within `radius_cells` of
     /// its **drawn** curve -- the same curve `get_roads()`/`get_sea_routes()` hand the
     /// overlay, breaks honoured. With `civ.bank_sites` on a generated way is drawn in the
     /// frame its towns stand in (half a cell south-east of its stored points, its ends
@@ -1124,12 +1124,16 @@ impl WorldGen {
     /// read as carried but not yet finished, as `get_roads_live` answers it.
     /// Hidden (consolidated-away) ways are not drawn and are not hit.
     ///
-    /// `{store, index, way_type, km, manual, x, y, dist}` plus `name` --
-    /// **omitted** when the way has none. `store`/`index` are what
-    /// [`Self::way_get`] and [`Self::way_delete`] take. Empty when nothing is
+    /// All of them and not the nearest alone (FX-16c): whether a way type is switched off, or the Timeline's *Exist only*
+    /// leaves a way out, is the overlay's to know, and the nearest way may be one of those with a drawn one beside it. The
+    /// caller takes the first that `map_overlay.gd::way_drawn` answers true for; it must not offer the others.
+    ///
+    /// Each `{store, index, way_type, km, manual, village_addon, x, y, dist}` plus `tid` for a generated way and `name` --
+    /// **omitted** when the way has none. `village_addon` is `get_roads()`' flag, which `way_drawn` reads. `store`/`index`
+    /// are what [`Self::way_get`] and [`Self::way_delete`] take. Empty when nothing is
     /// in range. Read-only.
     #[func]
-    fn way_pick(&self, gx: f64, gy: f64, radius_cells: f64) -> VarDictionary {
+    fn way_pick_all(&self, gx: f64, gy: f64, radius_cells: f64) -> Array<VarDictionary> {
         let mut geo: Vec<(WayStore, usize, Vec<(f64, f64)>, Vec<usize>)> = Vec::new();
         let anchors = self.town_anchors();
         let markets = if anchors.is_empty() { None } else { self.market_points_ready() };
@@ -1166,18 +1170,27 @@ impl WorldGen {
                 geo.push((WayStore::Manual, i, p, b));
             }
         }
-        let cands: Vec<(&[(f64, f64)], &[usize])> = geo.iter().map(|g| (g.2.as_slice(), g.3.as_slice())).collect();
-        let Some((ci, dist, at)) = nearest_polyline(&cands, (gx, gy), radius_cells) else {
-            return VarDictionary::new();
-        };
-        let (store, index) = (geo[ci].0, geo[ci].1);
-        let mut d = self.way_get(GString::from(store.key()), index as i64);
-        d.remove("points");
-        d.remove("brks");
-        d.set("x", at.0);
-        d.set("y", at.1);
-        d.set("dist", dist);
-        d
+        let mut hits: Vec<(WayStore, usize, f64, (f64, f64))> = geo
+            .iter()
+            .filter_map(|(store, index, pts, brks)| nearest_polyline(&[(pts, brks)], (gx, gy), radius_cells).map(|(_, dist, at)| (*store, *index, dist, at)))
+            .collect();
+        // Stable, so ways at one distance keep the stores' order, as the single pick had it. No distance is NaN: each
+        // passed `<= radius_cells`.
+        hits.sort_by(|a, b| a.2.total_cmp(&b.2));
+        hits.into_iter()
+            .map(|(store, index, dist, at)| {
+                let mut d = self.way_get(GString::from(store.key()), index as i64);
+                d.remove("points");
+                d.remove("brks");
+                let addon = store == WayStore::Generated
+                    && self.civ.as_ref().is_some_and(|c| c.ways[index].way_type == cartalith_civ::WayType::Ancient);
+                d.set("village_addon", addon);
+                d.set("x", at.0);
+                d.set("y", at.1);
+                d.set("dist", dist);
+                d
+            })
+            .collect()
     }
 
     /// One way, whole: `{store, index, points (raw PackedVector2Array),

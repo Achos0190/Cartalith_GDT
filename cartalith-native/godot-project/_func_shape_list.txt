@@ -84,7 +84,7 @@ WorldGen	conflict_get	&self	1	exclude	takes arguments (no fixed argument table a
 WorldGen	conflicts_attached_to	&self	2	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	conflicts_touching_settlement	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	conflict_sides_manpower	&self	1	exclude	takes arguments (no fixed argument table at G0-e2)
-WorldGen	way_pick	&self	3	exclude	takes arguments (no fixed argument table at G0-e2)
+WorldGen	way_pick_all	&self	3	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	way_get	&self	2	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	way_delete	&mut self	2	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	river_pick	&self	3	exclude	takes arguments (no fixed argument table at G0-e2)
