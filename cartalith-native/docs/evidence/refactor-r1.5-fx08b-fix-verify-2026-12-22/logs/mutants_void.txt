@@ -1,0 +1,5 @@
+VOID (shell mutant left in the copy) label_styles_uncounted | unsaid | RED 2 | FLOW FAIL 1 label style you set: asked first, and nothing else named  --
+VOID (shell mutant left in the copy) events_stay_under_the_old_number | turnnotes | RED 4 | FAIL: live: the event is still label 1's ([{ "key": "imported:1", "source": "Imported", "start_year": 120, "open_end": false, "title": "A thing", "precision": "year", "private": false, "also_linked": true, "l
+VOID (shell mutant left in the copy) UR_numbers_dealt_again |  | DID NOT FINISH
+VOID (shell mutant left in the copy) restored: green
+VOID (shell mutant left in the copy) MUTDONE

@@ -1,0 +1,11 @@
+NOTE ["way", "begun", "[[(222.0, 159.0), (225.0, 159.0)], [], [], 1, [(222.0, 159.0), (225.0, 159.0)]]"]
+FLOW FAIL way: a failed run and the good one after it keep what is begun  -- ["[[(222.0, 159.0), (225.0, 159.0)], [], [], 1, [(222.0, 159.0), (225.0, 159.0)]]", "while held", "[[(222.0, 159.0), (225.0, 159.0)], [], [], 0, [(222.0, 159.0), (225.0, 159.0)]]", "after", "[[(222.0, 159.0), (225.0, 159.0)], [], [], 0, [(222.0, 159.0), (225.0, 159.0)]]"]
+NOTE ["route", "begun", "[[], [(222.0, 159.0), (225.0, 159.0)], [], 1, [(222.0, 159.0), (225.0, 159.0)]]"]
+FLOW FAIL route: a failed run and the good one after it keep what is begun  -- ["[[], [(222.0, 159.0), (225.0, 159.0)], [], 1, [(222.0, 159.0), (225.0, 159.0)]]", "while held", "[[], [(222.0, 159.0), (225.0, 159.0)], [], 0, [(222.0, 159.0), (225.0, 159.0)]]", "after", "[[], [(222.0, 159.0), (225.0, 159.0)], [], 0, [(222.0, 159.0), (225.0, 159.0)]]"]
+NOTE ["conflict", "begun", "[[], [], [(222.0, 159.0), (225.0, 159.0)], 1, [(222.0, 159.0), (225.0, 159.0)]]"]
+FLOW FAIL conflict: a failed run and the good one after it keep what is begun  -- ["[[], [], [(222.0, 159.0), (225.0, 159.0)], 1, [(222.0, 159.0), (225.0, 159.0)]]", "while held", "[[], [], [(222.0, 159.0), (225.0, 159.0)], 0, [(222.0, 159.0), (225.0, 159.0)]]", "after", "[[], [], [(222.0, 159.0), (225.0, 159.0)], 0, [(222.0, 159.0), (225.0, 159.0)]]"]
+NOTE ["conflict begun, then armed", "inspect", "inspect", "drawn points", 0, "conflict points", 0]
+NOTE ["conflict begun, then armed", "measure", "measure", "drawn points", 0, "conflict points", 0]
+NOTE ["conflict begun, then armed", "sculpt", "sculpt", "drawn points", 0, "conflict points", 0]
+NOTE ["conflict begun, then armed", "colour", "colour", "drawn points", 0, "conflict points", 0]
+FLOW RESULT 25 checks, 3 failed (desktop)
