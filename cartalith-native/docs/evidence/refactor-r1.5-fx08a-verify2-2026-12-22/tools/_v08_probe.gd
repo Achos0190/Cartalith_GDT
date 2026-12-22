@@ -1080,3 +1080,19 @@ func turnagain() -> void:
 				var o := posmod(int(t[id]["x"]) - int(n[id]["x"]), 256)
 				off[o] = int(off.get(o, 0)) + 1
 		print("  ", way, ": towns ", n.size(), " of ", mid.size(), " moved by ", off, "; labels ", g.label_get(0)["x"], " (town one ", n[1]["x"] if n.has(1) else "-", ") ", g.label_get(1)["x"], " (want ", posmod(30 - o2, 256), ") ", g.label_get(2)["x"], " (want 200) unfitted ", unfitted(g))
+
+# --- what today's Auto-populate and "seed villages" look like now that ids go on
+func shellids() -> void:
+	var g := fresh(256, 164, {"civ.city_states": true})
+	var col := func(q):
+		var d := {}
+		for s in q.civ_spheres().get("seats", []):
+			d[String(s.get("name", s.get("tid")))] = s.get("color", s.get("rgb"))
+		return d
+	var a: Dictionary = col.call(g)
+	g.civ_populate()
+	var b: Dictionary = col.call(g)
+	var same := 0
+	for k in a:
+		same += 1 if str(a[k]) == str(b.get(k)) else 0
+	print("  city-states ", a.size(), ", same colour after Auto-populate ", same, " keys ", g.civ_spheres().keys(), " e.g. ", a, " -> ", b)

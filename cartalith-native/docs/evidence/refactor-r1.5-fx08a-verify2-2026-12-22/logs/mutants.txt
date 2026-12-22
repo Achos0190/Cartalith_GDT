@@ -1,0 +1,17 @@
+test repair::v08_extra::v08_a_hole_at_an_edge_reads_only_its_own_side ... ok
+test repair::v08_extra::v08_a_repair_does_not_know_where_the_seam_is ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 183 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.00s
+control SURVIVED | ran 1/1/1 | unit: | cases:  | keep fails 0 | gate: 
+turns_new_marks_too KILLED by unit | regen_keep::tests::the_log_knows_what_a_turn_moves 
+resupply_stays SURVIVED by keepgate | 
+turn_forgets_counter KILLED by unit | regen_keep::tests::after_a_turn_ids_in_use_stay_free_and_towns_come_back 
+put_in_water KILLED by unit | regen_keep::tests::a_waiting_edit_is_put_on_the_map_once 
+put_forgets_origin KILLED by unit | regen_keep::tests::a_waiting_edit_is_put_on_the_map_once 
+removes_the_other_lane KILLED by unit | regen_keep::tests::removed_roads_and_lanes_stay_removed 
+removal_does_not_wait KILLED by unit | regen_keep::tests::removed_roads_and_lanes_stay_removed 
+clear_not_saved KILLED by cases |   FAIL: no settlement, road or border;  FAIL: nor under another climate;
+fields_not_saved KILLED by cases |   FAIL: kind of Dagrdagrkrunstokward, set to what { "civ.factions": 7 } makes, survives (hamlet, generated ham;  FAIL: population of Dagrdagrkrunstokward, set to what { "civ.factions": 7 } makes, survives (184, generated ;  FAIL: faction of Abedomarmarch, set to what { "sea_level": 0.425 } makes, survives (3, generated 3);
+failure_drops_data KILLED by cases |   FAIL: replay: the plan says data is waiting;  FAIL: replay: generating again runs;  FAIL: replay: and everything is back ([] was [{ "kind": "labels", "count": 1 }, { "kind": "pois", "count": 1;
+population_not_a_field KILLED by unit | regen_keep::tests::every_edited_field_is_carried_and_unedited_ones_follow_the_new_world regen_keep::tests::a_value_that_was_generated_in_between_stays_the_users 
+MUTDONE

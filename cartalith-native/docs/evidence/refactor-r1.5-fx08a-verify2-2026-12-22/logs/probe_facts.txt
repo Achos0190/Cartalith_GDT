@@ -298,3 +298,101 @@ ERROR: [panic crates\cartalith-terrain\src\center.rs:68]
   ["river_density", 0.1] journeys 12 laid again 2; after the dial is back, drawn route different: 2
   generate true towns 13
   ["climate.lat_n", 2.0] journeys 12 laid again 0; after the dial is back, drawn route different: 0
+##### run a5
+
+=== shellids
+  generate true towns 13
+  city-states 0, same colour after Auto-populate 0 keys ["seats", "aligned"] e.g. {  } -> {  }
+##### run a6
+
+=== die2
+  generate true towns 13
+  attach settlement:2 (Two) true
+   regenerate true 8 kinds, towns 13
+  generate true towns 13
+  attach settlement:2 (Two) true
+ERROR: [panic crates\cartalith-godot\src\regen_turn.rs:268]
+  forced: turn_marks
+  in WorldGen::regenerate_sized
+ERROR: Could not call function 'WorldGen::regenerate_sized' to start thread 39: 'WorldGen::regenerate_sized': .
+  turn_marks: fired true answer <null> held <null> ok true size 256 towns 0
+   open a file that is not there: false still held <null>
+   regenerate true 8 kinds, towns 13
+  generate true towns 13
+  attach settlement:2 (Two) true
+   regenerate true 8 kinds, towns 13
+  generate true towns 13
+  attach settlement:2 (Two) true
+ERROR: [panic crates\cartalith-godot\src\regen_turn.rs:142]
+  forced: turn_ground
+  in WorldGen::regenerate_sized
+  turn_ground: fired true answer false held true ok true size 256 towns 0
+   open a file that is not there: false still held true
+   regenerate true 8 kinds, towns 13
+  generate true towns 13
+  attach settlement:2 (Two) true
+   regenerate true 8 kinds, towns 13
+  generate true towns 13
+  attach settlement:2 (Two) true
+ERROR: [panic crates\cartalith-godot\src\regen_bridge.rs:425]
+  forced: turn_places
+  in WorldGen::regenerate_sized
+  turn_places: fired true answer false held true ok true size 256 towns 0
+   open a file that is not there: false still held true
+   regenerate true 8 kinds, towns 13
+  generate true towns 13
+  attach settlement:2 (Two) true
+   regenerate true 8 kinds, towns 13
+  generate true towns 13
+  attach settlement:2 (Two) true
+ERROR: [panic crates\cartalith-godot\src\lib.rs:9437]
+  forced: absorb
+  in WorldGen::regenerate_sized
+  absorb: fired true answer false held true ok true size 256 towns 0
+   open a file that is not there: false still held true
+   regenerate true 8 kinds, towns 13
+  generate true towns 13
+  attach settlement:2 (Two) true
+   regenerate true 8 kinds, towns 13
+  generate true towns 13
+  attach settlement:2 (Two) true
+ERROR: [panic crates\cartalith-godot\src\regen_bridge.rs:440]
+  forced: derived
+  in WorldGen::regenerate_sized
+  derived: fired true answer false held true ok true size 256 towns 0
+   open a file that is not there: false still held true
+   regenerate true 8 kinds, towns 13
+  generate true towns 13
+  attach settlement:2 (Two) true
+   regenerate true 8 kinds, towns 13
+  generate true towns 13
+  attach settlement:2 (Two) true
+ERROR: [panic crates\cartalith-godot\src\regen_bridge.rs:466]
+  forced: regions
+  in WorldGen::regenerate_sized
+  regions: fired true answer false held true ok true size 256 towns 0
+   open a file that is not there: false still held true
+   regenerate true 8 kinds, towns 13
+  generate true towns 13
+  attach settlement:2 (Two) true
+   regenerate true 8 kinds, towns 13
+  generate true towns 13
+  attach settlement:2 (Two) true
+ERROR: [panic crates\cartalith-godot\src\regen_bridge.rs:331]
+  forced: journeys
+  in WorldGen::regenerate_sized
+  journeys: fired true answer false held true ok true size 256 towns 0
+   open a file that is not there: false still held true
+   regenerate true 8 kinds, towns 13
+  generate true towns 13
+  attach settlement:2 (Two) true
+   regenerate true 8 kinds, towns 13
+  generate true towns 13
+  attach settlement:2 (Two) true
+ERROR: [panic crates\cartalith-godot\src\regen_bridge.rs:377]
+  forced: settle
+  in WorldGen::regenerate_sized
+ERROR: Could not call function 'WorldGen::regenerate_sized' to start thread 53: 'WorldGen::regenerate_sized': .
+  settle: fired true answer <null> held <null> ok true size 256 towns 13
+   open a file that is not there: false still held <null>
+   regenerate true 7 kinds, towns 13

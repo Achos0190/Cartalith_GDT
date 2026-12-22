@@ -1,0 +1,46 @@
+par rc 0
+par_test: OK  passed 7702  failed 0  ignored 248  binaries 87  wall 544s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+base 7840 now 0 added 0 gone 7840
+GONE ('affordance', 'affordance_kernels_match_cpu_on_real_worlds')
+GONE ('assets_it', 'golden_parity_library::add_custom_slot_blank_name_and_set_fall_back_the_same_way_as_the_reference')
+switch rc 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+clippy capped rc 0
+world rc 0
+420
+cfc29afb2a500b3360f2786710cf2308ce9acdeeab7e1f6b1af3cb6234d23fc6 *-
+bench rc 0
+      1 DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+coast rc 0
+base 7840 now 7950 added 110 gone 0
+ALLDONE
+coast: 30 of 30 tuples equal to lane A's b1;c9 rows
+world: cfc29afb... is the C-2 preparation's own record; against lane A's only the five routes' params lines differ
+25c25
+< WDIG|fresh|params|0e3c3b12b548e7de
+---
+> WDIG|fresh|params|6e6a36a12ea8ed71
+85c85
+< WDIG|keep|params|0e3c3b12b548e7de
+---
+> WDIG|keep|params|6e6a36a12ea8ed71
+145c145
+< WDIG|open|params|2895d928083cc17b
+---
+> WDIG|open|params|2b215d97cb6a6250
+205c205
+< WDIG|ops.erode|params|0e3c3b12b548e7de
+---
+> WDIG|ops.erode|params|6e6a36a12ea8ed71
+265c265
+< WDIG|ops.recompute|params|a8acabef0c5a6826
+---
+> WDIG|ops.recompute|params|336b3e73744cd699
+325c325
+< WDIG|ops.sculpt|params|0e3c3b12b548e7de
+---
+> WDIG|ops.sculpt|params|6e6a36a12ea8ed71
+385c385
+< WDIG|ops.sea|params|a8acabef0c5a6826
+---
+> WDIG|ops.sea|params|336b3e73744cd699
