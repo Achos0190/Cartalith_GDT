@@ -26,6 +26,7 @@
 //! - Draw a random number, or read the terrain or the climate.
 
 use crate::{EdificeKind, PlacedEdifice};
+use cartalith_jsmath::js_exp;
 
 /// Under this age, in years, a volcano is fresh. The owner's own rule (Ruling LC item 11, CO-1: "under 10 000 years:
 /// fresh"), which is also about when the last ice left (`CAUSAL_ORDER_DESIGN.md` §3.7).
@@ -91,7 +92,8 @@ fn scales(kind: EdificeKind, collapse: bool) -> Option<(f64, f64, f64)> {
 pub fn weathering(kind: EdificeKind, collapse: bool, years: f64) -> Weathering {
     let Some((height, crater, gully)) = scales(kind, collapse) else { return Weathering::FRESH };
     let old = (years - FRESH_YEARS).max(0.0);
-    let left = |tau: f64| (-old / tau).exp();
+    // `js_exp`, not `f64::exp`: our own code, so a PC and a phone agree to the last bit.
+    let left = |tau: f64| js_exp(-old / tau);
     Weathering { height: left(height), crater: left(crater), gully: GULLY_OLDEST * (1.0 - left(gully)) }
 }
 

@@ -1263,12 +1263,6 @@ fn c5_picked() -> Vec<C5World> {
     c5_worlds().into_iter().filter(|w| only.as_ref().is_none_or(|o| o.split(',').any(|x| w.0.starts_with(x)))).collect()
 }
 
-/// The middle value of `v`, or a dash: an empty group must read as absent, never as 0.
-fn mid(mut v: Vec<f64>, digits: usize) -> String {
-    v.sort_by(|a, b| a.total_cmp(b));
-    v.get(v.len() / 2).map_or("-".into(), |x| format!("{x:.digits$}"))
-}
-
 /// Lake cells and lakes (4-connected, round a planet) of a water classification.
 fn c5_lakes(class: &[u8], gw: usize, gh: usize, world: bool) -> (usize, usize, usize) {
     let (mut seen, mut lakes, mut small) = (vec![false; class.len()], 0, 0);
@@ -1319,8 +1313,9 @@ fn c5_ring(field: &[f32], gw: usize, gh: usize, e: &PlacedEdifice, mpu: f64) -> 
 
 /// C-5's measurement: per world of [`c5_worlds`], with the ageing off and on, one `C5W` line (generation time, peak, sea
 /// level, land share, coast cells that changed side, land-height quantiles, lakes, domes and maars and how many stand
-/// within a radius of the seam), and one `C5K` line per kind and age band: how many, height over width and the open crater
-/// in the final field, and the mid-flank relief.
+/// within a radius of the seam), and one `C5E` line per volcano on land: world, arm, row, kind, crater or wide (the kind's own
+/// depression), years, radius in cells, stamped height in metres, and from the finished field the height, height over width,
+/// open depression and mid-flank relief in metres (a dash where the grid cannot say). `tools/pool.py` pools them.
 ///
 /// Protects: nothing by itself (a measurement); it asserts only that every world has a volcano table. The input of
 /// `docs/evidence/refactor-r1.5-c5-2026-12-22/`. Run: `cargo test --release -p cartalith-godot --test volcano_appearance
@@ -1351,50 +1346,75 @@ fn c5_age_census() {
                 w.0, if on { "on " } else { "off" }, q(1.0), land.len() as f64 / ws.field.len() as f64, q(0.1), q(0.5), q(0.9), q(0.99),
                 lakes.0, lakes.1, lakes.2, late(EdificeKind::Dome), seam(EdificeKind::Dome), late(EdificeKind::Maar), seam(EdificeKind::Maar), fnv(&ws.field)
             );
-            for (name, pick) in [("cinder", EdificeKind::Cinder), ("strato", EdificeKind::Strato), ("shield", EdificeKind::Shield), ("dome", EdificeKind::Dome), ("maar", EdificeKind::Maar)] {
-                for (band, lo, hi) in [("<10 kyr", 0.0, 1.0e4), ("10-100 kyr", 1.0e4, 1.0e5), ("100-500 kyr", 1.0e5, 5.0e5), (">500 kyr", 5.0e5, 1.0e9)] {
-                    let g: Vec<&PlacedEdifice> = vt
-                        .iter()
-                        .filter(|e| e.kind == Some(pick) && (lo..hi).contains(&volcano_attr::years(e)))
-                        .filter(|e| (e.cx as usize) < gw && (e.cy as usize) < gh && ws.field[e.cy as usize * gw + e.cx as usize] as f64 > sea)
-                        .collect();
-                    let shape: Vec<_> = g.iter().filter(|e| e.r >= 2.5).filter_map(|e| morphometry(&ws.field, gw, gh, e, mpu, kpc).map(|m| (e, m))).collect();
-                    // The open depression: the radial profile's crest over the lowest cell within the rim.
-                    let open = |e: &PlacedEdifice, h_m: f64| -> Option<f64> {
-                        let (_, rim) = volcano_attr::zones(e)?;
-                        let rr = (rim * e.r).max(1.0);
-                        let mut low = f64::MAX;
-                        let mut ring = Vec::new();
-                        for dy in -(rr.ceil() as i64 + 1)..=rr.ceil() as i64 + 1 {
-                            for dx in -(rr.ceil() as i64 + 1)..=rr.ceil() as i64 + 1 {
-                                let (x, y) = (e.cx as i64 + dx, e.cy as i64 + dy);
-                                if x < 0 || y < 0 || x >= gw as i64 || y >= gh as i64 {
-                                    continue;
-                                }
-                                let d = (x as f64 - e.cx).hypot(y as f64 - e.cy);
-                                let v = ws.field[y as usize * gw + x as usize] as f64 * mpu;
-                                if d < 0.6 * rr { low = low.min(v) } else if (rr - 0.8..rr + 0.8).contains(&d) { ring.push(v) }
-                            }
-                        }
-                        ring.sort_by(|a, b| a.total_cmp(b));
-                        let r = *ring.get(ring.len() / 2)?;
-                        (low < f64::MAX && h_m > 0.0).then_some((r - low).max(0.0))
-                    };
-                    println!(
-                        "C5K {} {} {name:<6} {band:<11} n {:>3} | H/W {} | final H m {} | open crater m {} | ring relief m {}",
-                        w.0, if on { "on " } else { "off" }, g.len(),
-                        mid(shape.iter().map(|(_, m)| m.0 / (m.1 * 1000.0)).collect(), 3),
-                        mid(shape.iter().map(|(_, m)| m.0).collect(), 0),
-                        mid(shape.iter().filter_map(|(e, m)| open(e, m.0)).collect(), 0),
-                        mid(g.iter().filter_map(|e| c5_ring(&ws.field, gw, gh, e, mpu)).collect(), 1)
-                    );
+            for (k, e) in vt.iter().enumerate() {
+                let Some(kind) = e.kind else { continue };
+                if (e.cx as usize) >= gw || (e.cy as usize) >= gh || ws.field[e.cy as usize * gw + e.cx as usize] as f64 <= sea {
+                    continue;
                 }
+                let m = if e.r >= 2.5 { morphometry(&ws.field, gw, gh, e, mpu, kpc) } else { None };
+                // The open depression: the median height at the crater rim over the median inside 0.6 of it (not over the
+                // lowest cell, which is a river's bed where one has cut the rim).
+                let open = volcano_attr::zones(e).and_then(|(_, rim)| {
+                    let rr = (rim * e.r).max(1.0);
+                    let (mut floor, mut ring, n) = (Vec::new(), Vec::new(), rr.ceil() as i64 + 1);
+                    for (dx, dy) in (-n..=n).flat_map(|dy| (-n..=n).map(move |dx| (dx, dy))) {
+                        let (x, y) = (e.cx as i64 + dx, e.cy as i64 + dy);
+                        if x < 0 || y < 0 || x >= gw as i64 || y >= gh as i64 {
+                            continue;
+                        }
+                        let (d, v) = ((x as f64 - e.cx).hypot(y as f64 - e.cy), ws.field[y as usize * gw + x as usize] as f64 * mpu);
+                        if d < 0.6 * rr { floor.push(v) } else if (rr - 0.8..rr + 0.8).contains(&d) { ring.push(v) }
+                    }
+                    let middle = |v: &mut Vec<f64>| {
+                        v.sort_by(|a, b| a.total_cmp(b));
+                        v.get(v.len() / 2).copied()
+                    };
+                    Some(middle(&mut ring)? - middle(&mut floor)?)
+                });
+                let f = |v: Option<f64>, d: usize| v.map_or("-".into(), |v| format!("{v:.d$}"));
+                println!(
+                    "C5E {} {} {k} {} {} {:.0} {:.1} {:.0} {} {} {} {}",
+                    w.0, if on { "on" } else { "off" }, kind.key(), if e.crater.is_none() { "wide" } else { "crater" }, volcano_attr::years(e), e.r, e.h * mpu,
+                    f(m.map(|m| m.0), 0), f(m.map(|m| m.0 / (m.1 * 1000.0)), 4), f(open, 0), f(c5_ring(&ws.field, gw, gh, e, mpu), 1)
+                );
             }
             if !on {
                 base = Some((ws.field.to_vec(), sea));
             }
         }
     }
+}
+
+/// NQ-6's count: 60 planets at 1 024 x 512 (seeds 1 to 60), the ageing off and on, the domes and maars whose disc comes
+/// within a cell of the seam or crosses it, and the volcanoes that could carry one there. One `C5S` line per world with
+/// such a volcano, and a total.
+///
+/// Protects: nothing by itself (a measurement). Run: `cargo test --release -p cartalith-godot --test volcano_appearance
+/// c5_seam_scan -- --ignored --nocapture`.
+#[test]
+#[ignore = "generates 120 worlds; run explicitly with --release"]
+fn c5_seam_scan() {
+    let mut total = [[0usize; 3]; 2];
+    for seed in 1..=60 {
+        let w: C5World = (format!("s{seed}_planet1k"), seed, None, 40_075.0, true);
+        for on in [false, true] {
+            let mut p = c5_params(&w, on);
+            (p.gw, p.gh) = (1024, 512);
+            let ws = cartalith_engine::generate_terrain(&p);
+            let vt = ws.volcanoes.as_deref().expect("a volcano table");
+            let edge = |e: &PlacedEdifice| e.cx.min(p.gw as f64 - e.cx);
+            // A parent whose late kind's ring of sites reaches the seam: a stratocone's upper flank, a scoria cone's plain.
+            let parents = vt.iter().filter(|e| matches!(e.kind, Some(EdificeKind::Strato | EdificeKind::Cinder)) && edge(e) < 2.6 * e.r + 2.0).count();
+            let late: Vec<&PlacedEdifice> = vt.iter().filter(|e| matches!(e.kind, Some(EdificeKind::Dome | EdificeKind::Maar))).collect();
+            let at = late.iter().filter(|e| edge(e) < e.r + 1.0).count();
+            let t = &mut total[usize::from(on)];
+            (t[0], t[1], t[2]) = (t[0] + parents, t[1] + at, t[2] + late.len());
+            if parents > 0 {
+                println!("C5S {} {}: {parents} volcanoes by the seam, {at} of {} domes and maars at it", w.0, if on { "on " } else { "off" }, late.len());
+            }
+        }
+    }
+    println!("C5S total (volcanoes by the seam, domes and maars at it, all domes and maars): off {:?}, on {:?}", total[0], total[1]);
 }
 
 /// C-5's frames for the owner (OG-2): per world, for each kind the youngest under 10 000 years and the oldest with enough
