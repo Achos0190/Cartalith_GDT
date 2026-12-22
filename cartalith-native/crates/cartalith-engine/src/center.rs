@@ -82,6 +82,14 @@ pub fn center_landmasses(ws: &mut WorldState, gw: usize, gh: usize, world: bool)
     Some(turn_world(ws, gw, gh, off))
 }
 
+/// [`shift_grid_x`] for a grid that need not be there: one that is not `gw * gh` long is left alone. A reopened world has
+/// several empty ones, and a layer nobody ever drew on is empty too; `shift_grid_x` itself would panic on them.
+pub fn turn_grid<T: Copy + Default>(grid: &mut [T], gw: usize, gh: usize, off: isize) {
+    if grid.len() == gw * gh {
+        shift_grid_x(grid, gw, gh, off);
+    }
+}
+
 /// Turns `ws` so that column `off` becomes column 0, whatever stands there: the body of [`center_landmasses`], and on its
 /// own how a same-seed regenerate applies a turn the user made before (`cartalith-godot`'s `regen_turn.rs`). The caller
 /// has checked that this is a whole world of `gw * gh` cells.
@@ -105,20 +113,20 @@ pub fn turn_world(ws: &mut WorldState, gw: usize, gh: usize, off: usize) -> Cent
         Arc::make_mut(&mut ws.rainfall).as_mut_slice(),
         Arc::make_mut(&mut ws.flow_discharge).as_mut_slice(),
     ] {
-        shift_grid_x(a, gw, gh, o);
+        turn_grid(a, gw, gh, o);
     }
-    shift_grid_x(ws.plate_id.as_mut_slice(), gw, gh, o);
+    turn_grid(ws.plate_id.as_mut_slice(), gw, gh, o);
     for a in [&mut ws.boundary_mask, &mut ws.boundary_type] {
-        shift_grid_x(a.as_mut_slice(), gw, gh, o);
+        turn_grid(a.as_mut_slice(), gw, gh, o);
     }
     if let Some(a) = ws.stream_order.as_mut() {
-        shift_grid_x(a.as_mut_slice(), gw, gh, o);
+        turn_grid(a.as_mut_slice(), gw, gh, o);
     }
     if let Some(a) = ws.river_mask.as_mut() {
-        shift_grid_x(a.as_mut_slice(), gw, gh, o);
+        turn_grid(a.as_mut_slice(), gw, gh, o);
     }
     if let Some(a) = ws.river_floor.as_mut() {
-        shift_grid_x(a.as_mut_slice(), gw, gh, o);
+        turn_grid(a.as_mut_slice(), gw, gh, o);
     }
     // **The channel network is shifted, not dropped.** It used to be
     // `ws.channels.take()`, and since `ws.channels` is written in exactly one
@@ -146,12 +154,12 @@ pub fn turn_world(ws: &mut WorldState, gw: usize, gh: usize, off: usize) -> Cent
     // alone. `slope` is released by `generate_terrain` immediately after the
     // build and is empty here, so it is not shifted.
     if let Some(ch) = ws.channels.as_mut() {
-        shift_grid_x(ch.chan.as_mut_slice(), gw, gh, o);
-        shift_grid_x(ch.recv.as_mut_slice(), gw, gh, o);
+        turn_grid(ch.chan.as_mut_slice(), gw, gh, o);
+        turn_grid(ch.recv.as_mut_slice(), gw, gh, o);
         // The stamped width raster is an ordinary value grid. Empty on a
         // loaded save, and `shift_grid_x` no-ops on an empty slice.
         if ch.intensity.len() == gw * gh {
-            shift_grid_x(ch.intensity.as_mut_slice(), gw, gh, o);
+            turn_grid(ch.intensity.as_mut_slice(), gw, gh, o);
         }
         let back = gw - (off % gw);
         for v in ch.recv.iter_mut() {
@@ -201,16 +209,16 @@ pub fn turn_world(ws: &mut WorldState, gw: usize, gh: usize, off: usize) -> Cent
     // thicker cap; nothing reads it as invalid). An absent column has nothing
     // to move.
     if let Some(col) = ws.geology.column_mut() {
-        shift_grid_x(col.rock_top.as_mut_slice(), gw, gh, o);
-        shift_grid_x(col.rock_sub.as_mut_slice(), gw, gh, o);
-        shift_grid_x(col.contact.as_mut_slice(), gw, gh, o);
-        shift_grid_x(col.regolith.as_mut_slice(), gw, gh, o);
-        shift_grid_x(col.volcanic_setting.as_mut_slice(), gw, gh, o);
+        turn_grid(col.rock_top.as_mut_slice(), gw, gh, o);
+        turn_grid(col.rock_sub.as_mut_slice(), gw, gh, o);
+        turn_grid(col.contact.as_mut_slice(), gw, gh, o);
+        turn_grid(col.regolith.as_mut_slice(), gw, gh, o);
+        turn_grid(col.volcanic_setting.as_mut_slice(), gw, gh, o);
         if let Some(m) = col.painted.as_mut() {
-            shift_grid_x(m.as_mut_slice(), gw, gh, o);
+            turn_grid(m.as_mut_slice(), gw, gh, o);
         }
         if let cartalith_terrain::geology::Construction::Built { structural_surface } = &mut col.construction {
-            shift_grid_x(structural_surface.as_mut_slice(), gw, gh, o);
+            turn_grid(structural_surface.as_mut_slice(), gw, gh, o);
         }
     }
 

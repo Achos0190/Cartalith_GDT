@@ -19,7 +19,7 @@ use crate::WorldGen;
 use cartalith_engine::WorldState;
 use cartalith_spatial::colour_paint::{ColourMark, ColourPaint, MarkShape};
 use cartalith_spatial::Region;
-use cartalith_terrain::center::shift_grid_x;
+use cartalith_engine::center::turn_grid;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
@@ -199,6 +199,7 @@ impl WorldGen {
     /// Records a turn by `offset` columns, just made: what stood where before it, and the settlements it drops with `civ`.
     pub(crate) fn log_turn(&mut self, offset: usize, civ: Option<crate::CivData>) {
         let gw = self.gw.max(0) as usize;
+        // The settlements last, and only moved: whatever could fail before has not touched them.
         let prints = self.mark_prints();
         let tokens = prints.iter().filter(|m| GRIDS.contains(&m.0)).map(|m| grid_token(m.0, &m.1));
         let marks = tokens.chain(prints.iter().map(|m| m.2.clone())).collect();
@@ -213,7 +214,7 @@ impl WorldGen {
         for s in dropped.towns.iter_mut().flat_map(|q| q.generated.iter_mut().chain(q.live.iter_mut())) {
             s.placement.x = t.col(s.placement.x);
         }
-        shift_grid_x(&mut dropped.claims, gw, self.gh.max(0) as usize, offset as isize);
+        turn_grid(&mut dropped.claims, gw, self.gh.max(0) as usize, offset as isize);
         self.height_log.commit(HeightOp::Turn { offset, marks, dropped });
     }
 
@@ -303,12 +304,12 @@ impl WorldGen {
         if let Some(e) = self.paint.as_mut() {
             for target in crate::paint_bridge::PaintTarget::ALL {
                 if let Some(t) = turn("painted_cells", target.key().to_string()) {
-                    shift_grid_x(e.committed_cells_mut(target, gw * gh), gw, gh, t.off as isize);
+                    turn_grid(e.committed_cells_mut(target, gw * gh), gw, gh, t.off as isize);
                 }
             }
         }
         if let (Some(m), Some(t)) = (self.forced_lakes.as_mut(), turn("forced_lake_cells", String::new())) {
-            shift_grid_x(m.as_mut_slice(), gw, gh, t.off as isize);
+            turn_grid(m.as_mut_slice(), gw, gh, t.off as isize);
         }
         if let Some(l) = self.colour_paint.as_ref().filter(|_| by.keys().any(|k| k.0 == "colour_mark")) {
             let mut doc = l.layers().clone();
@@ -348,6 +349,7 @@ fn rekey<V>(m: &mut BTreeMap<String, V>, mut f: impl FnMut(&str, &mut V) -> Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+    use cartalith_terrain::center::shift_grid_x;
 
     /// A turn by 110 of 256 columns, the offset of the probe's own world.
     const T: Turn = Turn { off: 110, gw: 256 };

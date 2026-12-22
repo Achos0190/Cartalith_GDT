@@ -14,7 +14,7 @@ extends SceneTree
 const SEED := 24601
 const KM := 800.0
 ## Every case, in the order they run.
-const CASES := ["die", "centre", "lost", "populate", "coincide", "removals", "provinces", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions"]
+const CASES := ["die", "centre", "bare", "turnremoved", "turnfaction", "lost", "populate", "coincide", "removals", "provinces", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions"]
 
 ## Failed checks so far.
 var _fails := 0
@@ -224,6 +224,98 @@ func centre() -> void:
 	_step("each note without a town is listed", _rows(g, "link").size() >= gone.size(), [_rows(g, "link").size(), gone.size()])
 	_step("the map picture is listed", now.has(was.keys()[2]) or _rows(g, "snapshot").size() == 1)
 	_step("the frozen town is listed", now.has(frozen) or _rows(g, "town").has(str(frozen)))
+
+## A whole world, 256 x 128, for the cases about the turn.
+func _whole() -> WorldGen:
+	return _world({"world": true}, 256, 128)
+
+## Presses "Center landmasses" and answers by how many columns the map turned.
+func _turn(g: WorldGen) -> int:
+	return int(g.center_landmasses().get("offset", 0))
+
+## The turn with nothing to turn: no border painted, no mark made, nothing recorded. Also a world that was reopened, whose
+## layers are the file's, and one whose settlements were cleared.
+func bare() -> void:
+	var g := _whole()
+	var was := _towns(g)
+	var h := _reopen(g, "bare")
+	var c := _whole()
+	c.civ_clear_places()
+	for w in [g, h, c]:
+		var tag := "new: " if w == g else ("reopened: " if w == h else "cleared: ")
+		var off := _turn(w)
+		_step(tag + "the map turns", off != 0, off)
+		_step(tag + "it regenerates", _again(w))
+		var now := _towns(w)
+		var home := was.keys().filter(func(id): return now.has(id) and int(now[id]["x"]) == posmod(int(was[id]["x"]) - off, 256))
+		_step(tag + "with the right settlements", home.size() == (0 if w == c else was.size()) and now.size() == home.size(), [home.size(), now.size()])
+
+## Everything the user removed, cleared or named stays so over a turn.
+func turnremoved() -> void:
+	var g := _whole()
+	g.ns_rename_all("desert", false)
+	var names: Array = g.get_continents().map(func(c): return c["name"])
+	var provs: Array = g.get_provinces().map(func(p): return p["name"])
+	g.way_delete("generated", 0)
+	g.way_delete("generated", 0)
+	var lane: bool = g.get_sea_routes().size() > 1
+	if lane:
+		g.way_delete("sea_lane", 0)
+	g.civ_clear_territory()
+	var left := [g.get_roads().size(), g.get_sea_routes().size()]
+	_turn(g)
+	var h := _reopen(g, "turnremoved")
+	for w in [g, h]:
+		_again(w)
+		_step("deleted roads and lanes stay deleted", [w.get_roads().size(), w.get_sea_routes().size()] == left, [w.get_roads().size(), w.get_sea_routes().size(), left])
+		_step("cleared borders stay cleared", int(w.civ_clear_territory()["cleared_cells"]) == 0)
+		_step("the landmasses keep their given names", w.get_continents().map(func(c): return c["name"]) == names, [w.get_continents().map(func(c): return c["name"]), names])
+	var p := _whole()
+	p.ns_rename_all("desert", false)
+	provs = p.get_provinces().map(func(x): return x["name"])
+	_turn(p)
+	_again(p)
+	_step("so do the provinces", p.get_provinces().map(func(x): return x["name"]) == provs, [p.get_provinces().map(func(x): return x["name"]), provs])
+
+## The factions, religions and recorded years come over a turn with the settlements.
+func turnfaction() -> void:
+	var g := _whole()
+	var mine: int = g.civ_add_faction()
+	g.civ_set_faction_field(mine, "name", "Mine")
+	g.civ_edit_settlement(1, {"faction": mine, "name": "Seventhton"})
+	var gone := _whole()
+	gone.civ_remove_faction()
+	var left: int = gone.get_factions().size()
+	g.recompute_civilisation()
+	g.civ_add_year(100)
+	g.civ_delete_settlement(2)
+	g.recompute_civilisation()
+	g.civ_add_year(200)
+	var removed: Array = g.civ_year_diff_removed(200)
+	var owner := func(w: WorldGen, x: int, y: int) -> int: return int(w.sample_cell(x, y).get("faction", -1))
+	var t: Dictionary = g.get_settlements()[1]
+	g.civ_goto_year(100)
+	var claimed := []
+	for x in range(0, 256, 5):
+		claimed.append(owner.call(g, x, int(t["y"])))
+	var off := _turn(g)
+	var h := _reopen(g, "turnfaction")
+	for w in [g, h]:
+		var tag := "live: " if w == g else "reopened: "
+		_again(w)
+		_step(tag + "the added faction is back with its town", _faction(w, mine).get("name") == "Mine" and int(w.get_settlements()[1]["faction"]) == mine, _faction(w, mine))
+		_step(tag + "both years are", Array(w.civ_get_timeline_years()) == [100, 200], w.civ_get_timeline_years())
+		_step(tag + "with the same difference", w.civ_year_diff_removed(200).size() == removed.size() and removed.size() == 1, w.civ_year_diff_removed(200))
+		var r: Dictionary = w.civ_year_diff_removed(200)[0] if w.civ_year_diff_removed(200).size() > 0 else {}
+		_step(tag + "on the turned map", int(r.get("x", -1)) == posmod(int(removed[0]["x"]) - off, 256), [r, removed[0]])
+		w.civ_goto_year(100)
+		var now := []
+		for x in range(0, 256, 5):
+			now.append(owner.call(w, posmod(x - off, 256), int(t["y"])))
+		_step(tag + "a year's borders turned too", now == claimed, [now, claimed])
+	_turn(gone)
+	_again(gone)
+	_step("a removed faction stays removed", gone.get_factions().size() == left, gone.get_factions().size())
 
 ## The count of `kind` in what the world holds.
 func _rows_count(g: WorldGen, kind: String) -> int:

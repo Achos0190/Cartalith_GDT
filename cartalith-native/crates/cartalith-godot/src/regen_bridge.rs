@@ -290,7 +290,7 @@ impl WorldGen {
             stamps = turn_ground(ws, &k.height_log, dims, seed);
             self.sculpt = Some(crate::sculpt_bridge::SculptEditor::new(p.gw, p.gh, ws.river_mask.clone(), ws.river_floor.clone(), seed as u32));
             if let Some(c) = self.civ.as_mut() {
-                cartalith_terrain::center::shift_grid_x(&mut c.water_bodies, p.gw, p.gh, t.off as isize);
+                cartalith_engine::center::turn_grid(&mut c.water_bodies, p.gw, p.gh, t.off as isize);
             }
         }
         if let (Some(ed), Some(WorldSource::Generated(ws))) = (self.sculpt.as_mut(), self.source.as_mut()) {
