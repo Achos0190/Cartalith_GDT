@@ -45,7 +45,7 @@ fn read(name: &str) -> Members {
             let mut m = z.by_index(i).expect("a member");
             let mut b = Vec::new();
             m.read_to_end(&mut b).expect("decompressed bytes");
-            (m.name().to_string(), b)
+            (m.name().expect("a readable member name").to_string(), b)
         })
         .collect()
 }
