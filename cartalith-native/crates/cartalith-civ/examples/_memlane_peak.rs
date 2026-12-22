@@ -365,7 +365,7 @@ fn main() {
         &mut placements, passes, gw, gh, sea_level, &ws.field, &ws.flow_discharge, &river_order, &biome, &wb.classification, world, map_width_km,
     );
     cp("civ_iterative_network", &t0);
-    let cost = cartalith_civ::build_travel_cost(&ws.field, gw, gh, sea_level);
+    let cost = cartalith_civ::build_travel_cost(&ws.field, gw, gh, sea_level, false);
     cp("build_travel_cost", &t0);
     let mut rng = cartalith_civ::civ_name_rng();
     let settlements = cartalith_civ::name_and_populate_settlements_with_rng(&placements, &mut rng, &[]);

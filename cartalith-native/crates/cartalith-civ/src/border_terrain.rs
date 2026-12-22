@@ -1041,7 +1041,7 @@ mod tests {
     fn strength_zero_is_assign_territory() {
         let w = river_world(510);
         let t = w.t();
-        let cost = crate::build_travel_cost(&w.field, 1024, RH, 0.3);
+        let cost = crate::build_travel_cost(&w.field, 1024, RH, 0.3, false);
         let s = [capital(100, 20, 1, 15000), capital(900, 20, 2, 15000)];
         let base = crate::assign_territory(&s, &cost, 1024, RH, false);
         assert_eq!(assign_territory_terrain(&s, &cost, &t, 0.0), base);
@@ -1055,7 +1055,7 @@ mod tests {
     fn a_river_holds_the_border() {
         let w = river_world(510);
         let t = w.t();
-        let cost = crate::build_travel_cost(&w.field, 1024, RH, 0.3);
+        let cost = crate::build_travel_cost(&w.field, 1024, RH, 0.3, false);
         let s = [capital(100, 20, 1, 15000), capital(900, 20, 2, 15000)];
         let base = crate::assign_territory(&s, &cost, 1024, RH, false);
         let got = assign_territory_terrain(&s, &cost, &t, 1.0);
@@ -1254,7 +1254,7 @@ mod tests {
     fn province_seam_grows_and_snaps_to_a_river() {
         let w = river_world(530);
         let t = w.t();
-        let cost = crate::build_travel_cost(&w.field, 1024, RH, 0.3);
+        let cost = crate::build_travel_cost(&w.field, 1024, RH, 0.3, false);
         let s = [capital(100, 20, 1, 15000), city(900, 20, 1, 15000)];
         let territory = vec![1i32; 1024 * RH];
         let (vor, vlist) = crate::civ_generate_provinces(&s, &territory, 1024, RH);
@@ -1289,7 +1289,7 @@ mod tests {
     fn province_snap_never_moves_a_seat() {
         let w = river_world(517);
         let t = w.t();
-        let cost = crate::build_travel_cost(&w.field, 1024, RH, 0.3);
+        let cost = crate::build_travel_cost(&w.field, 1024, RH, 0.3, false);
         let s = [capital(490, 20, 1, 15000), city(512, 20, 1, 15000)];
         let territory = vec![1i32; 1024 * RH];
         let (p, _) = provinces_terrain(&s, &territory, &cost, &t, 1.0);
@@ -1307,7 +1307,7 @@ mod tests {
     fn provinces_stay_inside_their_faction_with_no_gaps() {
         let w = Flat::new(1024, RH);
         let t = w.t();
-        let cost = crate::build_travel_cost(&w.field, 1024, RH, 0.3);
+        let cost = crate::build_travel_cost(&w.field, 1024, RH, 0.3, false);
         let mut territory = vec![0i32; 1024 * RH];
         for (i, o) in territory.iter_mut().enumerate() {
             let x = i % 1024;
@@ -1343,7 +1343,7 @@ mod tests {
     fn carry_keeps_the_grown_shape_over_an_edit() {
         let w = river_world(530);
         let t = w.t();
-        let cost = crate::build_travel_cost(&w.field, 1024, RH, 0.3);
+        let cost = crate::build_travel_cost(&w.field, 1024, RH, 0.3, false);
         let mut s = vec![capital(100, 20, 1, 15000), city(900, 20, 1, 15000), capital(1000, 20, 2, 15000)];
         let mut territory = vec![1i32; 1024 * RH];
         for (i, o) in territory.iter_mut().enumerate() {
@@ -1391,7 +1391,7 @@ mod tests {
     fn carry_ignores_a_seat_on_another_factions_land() {
         let w = river_world(530);
         let t = w.t();
-        let cost = crate::build_travel_cost(&w.field, 1024, RH, 0.3);
+        let cost = crate::build_travel_cost(&w.field, 1024, RH, 0.3, false);
         let territory: Vec<i32> = (0..1024 * RH).map(|i| if i % 1024 >= 980 { 2 } else { 1 }).collect();
         let s = [capital(100, 20, 1, 15000), city(900, 20, 1, 15000), capital(1000, 20, 2, 15000), city(300, 20, 2, 15000)];
         let (grown, list) = provinces_terrain(&s, &territory, &cost, &t, 1.0);

@@ -7111,7 +7111,7 @@ mod tests {
             width_km,
         );
         let territory = {
-            let travel_cost = crate::build_travel_cost(&field, gw, gh, SEA);
+            let travel_cost = crate::build_travel_cost(&field, gw, gh, SEA, false);
             crate::assign_territory(&places, &travel_cost, gw, gh, false)
         };
         World {
@@ -7458,7 +7458,7 @@ mod tests {
         // this is the same cost-distance Voronoi `compute_civilisation`
         // runs, not a fixture invention.
         let territory = {
-            let travel_cost = crate::build_travel_cost(&ws.field, gw, gh, sea);
+            let travel_cost = crate::build_travel_cost(&ws.field, gw, gh, sea, world);
             crate::assign_territory(&settlements, &travel_cost, gw, gh, world)
         };
         // GF-6: the rock view this world's column gives (`None` here: the

@@ -176,7 +176,7 @@ impl World {
             gw: self.gw,
             gh: self.gh,
             sea: self.sea,
-            world: self.world,
+            world: self.world, wrap_slope: false,
             map_width_km: self.map_width_km,
             // Every golden in this file is a value extracted from the
             // reference, so the context that produces them must be the

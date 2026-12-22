@@ -111,7 +111,7 @@ impl TerritoryCost {
     /// the pass makes, in `lib.rs::compute_civilisation`).
     pub(crate) fn build(i: &CostInputs) -> Self {
         let (ws, gw, gh, sea) = (i.ws, i.gw, i.gh, i.ws.sea_level);
-        let cost = cartalith_civ::build_travel_cost(&ws.field, gw, gh, sea);
+        let cost = cartalith_civ::build_travel_cost(&ws.field, gw, gh, sea, i.world);
         if i.civ.border_friction <= 0.0 {
             return TerritoryCost::Road(cost);
         }

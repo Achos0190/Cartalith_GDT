@@ -88,7 +88,7 @@ fn run_civ_layer(ws: &cartalith_engine::WorldState, gw: usize, gh: usize, world:
     };
     let slope_n = cartalith_civ::build_slope_field(&ws.field, gw, gh, world);
     let _suit = cartalith_civ::build_settlement_suitability(&soil, &water_access, &carrying_cap, &ws.field, &slope_n, gw, gh, ws.sea_level, Some(&ctx));
-    let _travel_cost = cartalith_civ::build_travel_cost(&ws.field, gw, gh, ws.sea_level);
+    let _travel_cost = cartalith_civ::build_travel_cost(&ws.field, gw, gh, ws.sea_level, false);
 }
 
 /// Times [`run_civ_layer`] at 128, 512, 1024 and 2048 cells square, seed

@@ -1610,7 +1610,7 @@ pub fn territory_influence(f: &FieldRefs) -> Option<cartalith_civ::TerritoryInfl
     if f.gw == 0 || f.gh == 0 || !settlements.iter().any(|s| s.placement.capital) {
         return None;
     }
-    let cost = cartalith_civ::build_travel_cost(f.field, f.gw, f.gh, f.sea_level);
+    let cost = cartalith_civ::build_travel_cost(f.field, f.gw, f.gh, f.sea_level, f.world);
     Some(cartalith_civ::territory_influence(settlements, &cost, f.gw, f.gh, f.world))
 }
 
@@ -2511,7 +2511,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
             }
         }
         "travel_cost" => {
-            let cost = build_travel_cost(f.field, f.gw, f.gh, sea);
+            let cost = build_travel_cost(f.field, f.gw, f.gh, sea, f.world);
             // `hi` is this world's own measured land-only ceiling -- there
             // is no fixed one, since an unbounded metre-per-cell rise gives
             // an unbounded cost. The floor is the opposite: `1.0` is the
@@ -3766,7 +3766,7 @@ mod tests {
         let (gw, gh) = (9, 3);
         let o = valley(gw, gh);
         let f = view(&o, false);
-        let cost = build_travel_cost(&o.field, gw, gh, f.sea_level);
+        let cost = build_travel_cost(&o.field, gw, gh, f.sea_level, f.world);
         let (flat, steep) = (gw + gw / 2, gw + gw - 2);
         assert_eq!(cost[flat], 1.0, "zero slope must sit at the exact floor `1 + 50*slope^2` guarantees");
         assert!(cost[steep] > cost[flat] * 10.0, "the fixture's own wall must be far dearer than its floor");

@@ -5906,7 +5906,7 @@ fn compute_civilisation(
     // algorithm produced `roads` above -- territory's own Dijkstra runs
     // over this same real terrain-cost field directly, per capital).
     gen_watch::mark("civ: travel cost, names, settlements");
-    let cost = cartalith_civ::build_travel_cost(&ws.field, gw, gh, sea_level);
+    let cost = cartalith_civ::build_travel_cost(&ws.field, gw, gh, sea_level, world);
 
     // Reference `_civIterativeAutoWorld`: placement-naming and village
     // seeding draw from ONE continuous mulberry32 stream, not two
@@ -6094,7 +6094,7 @@ fn compute_civilisation(
                 gw,
                 gh,
                 sea: sea_level,
-                world,
+                world, wrap_slope: world,
                 map_width_km,
                 corridors: None,
                 flow: None,
@@ -19267,7 +19267,7 @@ impl WorldGen {
             gw: self.gw as usize,
             gh: self.gh as usize,
             sea: self.sea_level,
-            world: self.world,
+            world: self.world, wrap_slope: self.world,
             map_width_km: self.map_width_km,
             // DECISIONS.md 7i: the Route/Way tools get the pass detection
             // the reference computes and then offers only to its settlement
@@ -19425,7 +19425,7 @@ impl WorldGen {
             gw: self.gw as usize,
             gh: self.gh as usize,
             sea: self.sea_level,
-            world: self.world,
+            world: self.world, wrap_slope: self.world,
             map_width_km: self.map_width_km,
             corridors: inputs.corridors.as_deref(),
             flow: Some(&ws.flow_discharge),
@@ -19553,7 +19553,7 @@ impl WorldGen {
             gw: self.gw as usize,
             gh: self.gh as usize,
             sea: self.sea_level,
-            world: self.world,
+            world: self.world, wrap_slope: self.world,
             map_width_km: self.map_width_km,
             // DECISIONS.md 7i: the Route/Way tools get the pass detection
             // the reference computes and then offers only to its settlement
@@ -24286,7 +24286,7 @@ impl WorldGen {
             gw: self.gw as usize,
             gh: self.gh as usize,
             sea: self.sea_level,
-            world: self.world,
+            world: self.world, wrap_slope: self.world,
             map_width_km: self.map_width_km,
             // DECISIONS.md 7i: the Route/Way tools get the pass detection
             // the reference computes and then offers only to its settlement

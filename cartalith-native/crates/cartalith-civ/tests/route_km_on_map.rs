@@ -58,7 +58,7 @@ fn ctx(f: &Flat, world: bool) -> RouteContext<'_> {
         gw: f.gw,
         gh: f.gh,
         sea: 0.42,
-        world,
+        world, wrap_slope: world,
         map_width_km: f.gw as f64 * CELL_KM,
         corridors: None,
         flow: None,

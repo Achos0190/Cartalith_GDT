@@ -885,7 +885,7 @@ mod tests {
             gh,
             sea: 0.42,
             corridors: None,
-            world: false,
+            world: false, wrap_slope: false,
             map_width_km: 4.0 * gw as f64,
             flow: None,
             flow_thresh: 0.0,

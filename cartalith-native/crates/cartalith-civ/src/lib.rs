@@ -7360,7 +7360,12 @@ impl DijkstraHeap {
 /// reference's own `opts` defaults -- no caller in this port's current
 /// scope needs a non-default value, so they're hardcoded rather than an
 /// options surface nobody constructs differently yet (`ponytail`).
-pub fn build_travel_cost(field: &[f32], gw: usize, gh: usize, sea: f64) -> Vec<f32> {
+///
+/// `wrap` (RX-08): the first and last columns of a whole-world map are neighbours, so the slope there is a central
+/// difference like everywhere else. The reference takes half of one cell's step instead (its own height for the missing
+/// neighbour), so a golden test passes `false` and the app its `world`. The road network's own grid
+/// ([`civ_enhanced_travel_cost`]) takes its slope separately and still stops at the edge.
+pub fn build_travel_cost(field: &[f32], gw: usize, gh: usize, sea: f64, wrap: bool) -> Vec<f32> {
     /// Slope-squared cost weight, the reference's default `slopeK=50` for
     /// `buildTravelCost` (line 3257). Hardcoded because no caller here passes another.
     const SLOPE_K: f64 = 50.0;
@@ -7374,11 +7379,15 @@ pub fn build_travel_cost(field: &[f32], gw: usize, gh: usize, sea: f64) -> Vec<f
         }
         let xl = if x > 0 {
             field[i - 1] as f64
+        } else if wrap {
+            field[i + gw - 1] as f64
         } else {
             field[i] as f64
         };
         let xr = if x < gw - 1 {
             field[i + 1] as f64
+        } else if wrap {
+            field[i + 1 - gw] as f64
         } else {
             field[i] as f64
         };
@@ -23148,13 +23157,27 @@ Isle {name},1
         );
     }
 
+    /// Protects: RX-08, the travel-cost slope across the seam of a whole-world map. A 4 x 1 row with a cliff between its
+    /// last and first columns: with `wrap` both are steep, by the same central difference as the columns inside, so
+    /// their cost is `1 + 50 * ((0.9 - 0.5) / 2)^2 = 3`; without it neither sees the cliff.
+    /// MUTATION: `else if wrap` made `else if false` in either arm turns this red.
+    #[test]
+    fn the_travel_cost_slope_crosses_the_seam_only_with_wrap() {
+        let field = [0.9f32, 0.9, 0.5, 0.5];
+        let on = build_travel_cost(&field, 4, 1, 0.2, true);
+        let off = build_travel_cost(&field, 4, 1, 0.2, false);
+        assert!(on.iter().all(|c| (c - 3.0).abs() < 1e-5), "{on:?}");
+        assert_eq!((off[0], off[3]), (1.0, 1.0));
+        assert_eq!(on[1..3], off[1..3], "inside the map nothing moves");
+    }
+
     /// Protects: water cells cost infinity and flat land costs exactly 1.0 (no slope
     /// term), the two ends of the travel-cost surface.
     #[test]
     fn build_travel_cost_water_is_infinite_land_is_finite() {
         // 3x3, sea=0.5: row 0 water, rows 1-2 land, all flat (no slope term).
         let field = vec![0.1, 0.1, 0.1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8];
-        let cost = build_travel_cost(&field, 3, 3, 0.5);
+        let cost = build_travel_cost(&field, 3, 3, 0.5, false);
         assert!(cost[0].is_infinite() && cost[1].is_infinite() && cost[2].is_infinite());
         // Cell 7 (row2,col1): all 4 neighbours (row1/row2, clamped at the
         // bottom edge) are the same flat 0.8 land value, so it's the one
@@ -31597,7 +31620,7 @@ Isle {name},1
             gw: 8,
             gh: 6,
             sea: 0.42,
-            world: false,
+            world: false, wrap_slope: false,
             map_width_km: 80.0,
             corridors: None,
             flow: None,
