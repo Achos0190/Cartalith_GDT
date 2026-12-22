@@ -655,3 +655,28 @@ fn a_waiting_edit_is_put_on_the_map_once() {
     c.settlements.retain(|s| s.tid != 3);
     assert_eq!(run_kept(c, generated()).settlements.len(), 2);
 }
+
+/// Protects: a world whose settlements the user cleared stays without, twice over, with only what the user put down since
+/// and no id used up; an empty list alone is no such wish.
+#[test]
+fn a_cleared_world_stays_empty() {
+    let mut c = placed(generated(), 10);
+    crate::civ_clear_places_state(&mut c, None);
+    assert_eq!(removals(&c), 1);
+    let mut mine = town(10, "Mine", 40, 10);
+    mine.placement.suit = 0.0;
+    c.settlements.push(mine.clone());
+    c.next_tid = 11;
+    for _ in 0..2 {
+        let mut now = placed(generated(), 10);
+        let (_, derive) = run(c, &mut now);
+        assert!(derive);
+        assert_eq!(now.settlements, vec![mine.clone()]);
+        assert_eq!((now.places.places_cleared, now.next_tid), (true, 11));
+        c = now;
+    }
+    // Barren, not cleared.
+    let mut now = placed(generated(), 10);
+    run(placed(Vec::new(), 1), &mut now);
+    assert_eq!(now.settlements.len(), 3);
+}

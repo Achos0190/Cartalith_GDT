@@ -407,8 +407,9 @@ pub(crate) struct PlaceRecord {
     pub given: GivenNames,
     /// The user cleared the claims, and nothing computed them again since.
     pub claims_cleared: bool,
-    /// The user cleared every settlement. Whether a regenerate may then make a full set again is an **open owner
-    /// question**; today it does, and says so ([`lost_rows`]).
+    /// The user cleared every settlement, with that button and nothing generated any since. A regenerate then makes none
+    /// either (owner, Ruling LC item 22); Auto-populate does. **Set by the action alone** (`civ_clear_places_state`), never
+    /// concluded from an empty list: a world can also have none because its ground bears none.
     pub places_cleared: bool,
 }
 
@@ -568,12 +569,12 @@ pub(crate) fn unclaim(civ: &mut CivData) -> bool {
     any
 }
 
-/// How many things the user removed: roads, lanes, the claims (one) and factions. Settlements are counted by
-/// [`place_edits`].
+/// How many things the user removed: roads, lanes, the claims (one), factions, and all settlements at once (one). Single
+/// settlements are counted by [`place_edits`].
 pub(crate) fn removals(civ: &CivData) -> usize {
     let r = civ.places.network.as_ref().map(|n| n.removed(&civ.ways, &civ.sea_routes)).unwrap_or_default();
     let factions = civ.places.factions.len().saturating_sub(civ.faction_roster.0.len());
-    r.gone_roads.len() + r.gone_lanes.len() + usize::from(civ.places.claims_cleared) + factions
+    r.gone_roads.len() + r.gone_lanes.len() + usize::from(civ.places.claims_cleared) + usize::from(civ.places.places_cleared) + factions
 }
 
 impl PlaceRecord {
@@ -895,6 +896,7 @@ fn is_user_row(row: &PlaceExtras) -> bool {
 ///   deleted is removed again.
 /// - A place the **user put down** (absent from the record) is put back at its cell when `stands` says it can stand
 ///   there. It replaces a newly generated settlement on that very cell.
+/// - A world whose settlements the user cleared ([`PlaceRecord::places_cleared`]) gets no generated place at all.
 /// - Everything else that carries an edit, or that `bound` names (a link, a conflict, a frozen town), is **parked**.
 ///   Places parked by earlier regenerates are tried again.
 ///
@@ -983,11 +985,17 @@ pub(crate) fn reattach(
     for (s, &t) in civ.settlements.iter_mut().zip(&tids) {
         s.tid = t;
     }
-    civ.places.generated = Some(civ.settlements.clone());
+    // Cleared on purpose: what was generated goes again, and its ids are not used up. Only the user's own come back below.
+    let emptied = old.places.places_cleared;
+    let mut gone: BTreeSet<usize> = if emptied { (0..civ.settlements.len()).collect() } else { BTreeSet::new() };
+    if emptied {
+        next = first_new;
+    }
+    civ.places.places_cleared = emptied;
+    civ.places.generated = Some(if emptied { Vec::new() } else { civ.settlements.clone() });
 
     // The edits.
     let mut derive = false;
-    let mut gone: BTreeSet<usize> = BTreeSet::new();
     let mut parked: Vec<ParkedPlace> = Vec::new();
     let mut put_back: Vec<ParkedPlace> = Vec::new();
     civ.places.set.clear();
@@ -1242,8 +1250,7 @@ pub(crate) fn hold_regions(old: &OldCiv, civ: &mut CivData, bound_provinces: &BT
 
 /// Everything a regenerate of the open world cannot carry: the ground edits of `log`, and, for a civilisation saved
 /// before the placement record (`places` without one), the painted borders. Such a save holds them merged into the
-/// claim grid, so nobody can say whether there are any; saying that is better than rebuilding over them unannounced. Also
-/// the emptiness of a world whose settlements were all cleared ([`PlaceRecord::places_cleared`]).
+/// claim grid, so nobody can say whether there are any; saying that is better than rebuilding over them unannounced.
 pub(crate) fn lost_rows(log: &HeightLog, places: Option<&PlaceRecord>) -> Vec<Flag> {
     let mut out = log.lost();
     if places.is_some_and(|p| p.generated.is_none()) {
@@ -1252,15 +1259,6 @@ pub(crate) fn lost_rows(log: &HeightLog, places: Option<&PlaceRecord>) -> Vec<Fl
             id: String::new(),
             name: String::new(),
             reason: "this project was saved before the app recorded painted borders, so any you painted are computed afresh".to_string(),
-            stored: false,
-        });
-    }
-    if places.is_some_and(|p| p.places_cleared) {
-        out.push(Flag {
-            kind: "places",
-            id: String::new(),
-            name: String::new(),
-            reason: "you cleared every settlement; generating again makes a full set, with its roads and borders".to_string(),
             stored: false,
         });
     }

@@ -1080,7 +1080,7 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // `FactionRoster` and `SculptEditor`, which are still this crate's; it moves with them (T2-d).
     ("regen_keep.rs", 1335),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): its unit tests.
-    ("regen_keep_tests.rs", 657),
+    ("regen_keep_tests.rs", 682),
     ("region_edit_bridge.rs", 39),
     ("render.rs", 16764),
     ("river_delta.rs", 2101),

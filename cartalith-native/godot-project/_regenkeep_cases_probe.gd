@@ -305,20 +305,28 @@ func faction() -> void:
 	_again(g)
 	_step("an added faction stays", _faction(g, mine).get("name") == "Mine")
 
-## An owner question: a world whose settlements were all cleared gets a full set again. It is only reported.
+## Owner, Ruling LC item 22: a world whose settlements were cleared on purpose stays empty; Auto-populate, either one,
+## brings them back. (A world that is empty because its ground bears nothing is not one of those: `regen_keep_tests.rs`.)
 func cleared() -> void:
 	var g := _world()
+	var full := g.get_settlements().size()
+	var pops: PackedInt64Array = [0, 0]
+	pops[0] = g.get_roads().size()
 	g.civ_clear_places()
-	var plan: Dictionary = g.regenerate_plan(SEED, KM, 256, 164)
-	_step("the plan says the settlements come back", plan["lost"].any(func(r): return r["kind"] == "places"), plan["lost"])
+	_step("nothing is lost by it", g.regenerate_plan(SEED, KM, 256, 164)["lost"].is_empty())
 	var h := _reopen(g, "cleared")
 	for w in [g, h]:
 		_again(w)
-		_step("they are back", w.get_settlements().size() > 0)
-		_step("and the report says so", _rows(w, "places").size() == 1)
-		_step("roads are whole, not half cleared", w.get_roads().size() > 0)
+		_step("no settlement, road or border", w.get_settlements().is_empty() and _network(w) == [[], []] and int(w.civ_clear_territory()["cleared_cells"]) == 0)
+		_again(w, {"climate.lat_n": 67.0})
+		_step("nor under another climate", w.get_settlements().is_empty())
+		w.set_params({"climate.lat_n": 55.0})
 		_again(w)
-		_step("said once", _rows(w, "places").is_empty())
+	_step("Auto-populate brings them back", bool(g.civ_populate().get("ok", false)) and g.get_settlements().size() == full, g.get_settlements().size())
+	_step("so does the keeping one", bool(h.civ_populate_keep().get("ok", false)) and h.get_settlements().size() == full, h.get_settlements().size())
+	for w in [g, h]:
+		_again(w)
+		_step("and then they stay, with their roads", w.get_settlements().size() == full and w.get_roads().size() == pops[0], [w.get_settlements().size(), w.get_roads().size()])
 
 ## Fault 6. Timeline decisions, imported events and landmark notes that name nothing are listed.
 func dangling() -> void:

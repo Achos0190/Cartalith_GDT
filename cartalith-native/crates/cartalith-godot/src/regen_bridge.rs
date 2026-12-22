@@ -516,7 +516,9 @@ impl WorldGen {
     /// Auto-populate, then the user's place edits put back on: [`Self::civ_populate_keep`] without its dictionary. The
     /// ground does not change here, so only the civ half of a regenerate is needed.
     fn populate_keep(&mut self) -> Result<crate::CivRebuilt, String> {
-        let Some(old) = self.civ.as_ref().map(OldCiv::copy_of) else { return self.civ_rebuild_core(CivRebuild::Replace, &Default::default()) };
+        let Some(mut old) = self.civ.as_ref().map(OldCiv::copy_of) else { return self.civ_rebuild_core(CivRebuild::Replace, &Default::default()) };
+        // This is the button that brings cleared settlements back.
+        old.places.places_cleared = false;
         // The pass detaches every conflict from its place, since the ids it knows start again; here they come back.
         let conflicts = std::mem::take(&mut self.conflicts);
         let mut done = match self.civ_rebuild_core(CivRebuild::Replace, &Default::default()) {
