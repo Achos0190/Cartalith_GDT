@@ -71,7 +71,13 @@ func _shot(n: String) -> void:
 		if d.visible and d.has_meta(DccWidgets.TRANSIENT_CARD_META):
 			for l in d.find_children("*", "Label", true, false):
 				var r := _rect(l)
-				if l.is_visible_in_tree() and l.text != "" and Rect2(d.position, d.size).encloses(r):
+				var seen := Rect2(d.position, d.size)
+				var up: Node = l.get_parent()
+				while up != d:   # what a list has scrolled away is not on the frame
+					if up is ScrollContainer:
+						seen = seen.intersection(_rect(up))
+					up = up.get_parent()
+				if l.is_visible_in_tree() and l.text != "" and seen.encloses(r):
 					labels.append([l.text, r.position.x, r.position.y, r.size.x, r.size.y])
 	_shots["%s_%s" % [_form, n]] = labels
 	var f := FileAccess.open(_out.path_join("cards.json"), FileAccess.WRITE)
@@ -160,6 +166,10 @@ func _texts(d: AcceptDialog) -> String:
 				outside.append("%s %s" % [l.text.left(20), r])
 	_check("'%s' fits its card, and the card the screen" % d.title, outside.is_empty() and Rect2(Vector2.ZERO, _vp.size).grow(1).encloses(card), [outside, card])
 	return "\n".join(out)
+
+## The status line's sentence, read where it is written: a narrow window leaves some of its cells out.
+func _hint() -> String:
+	return app._status_labels["hint"].text
 
 func _idle() -> void:
 	await _frames()
@@ -332,7 +342,7 @@ func waiting() -> void:
 	var places := rows.filter(func(r): return r["kind"] == "place")
 	var said := _texts(d)
 	_check("each settlement with its name and why", places.size() > 1 and places.all(func(r): return said.contains(r["name"]) and said.contains(Cards.sentence(r["reason"]))), [places, said])
-	_check("the status line says it", app._status_text("hint").contains("wait") if app.has_method("_status_text") else true)
+	_check("the status line says it", _hint().contains("wait") and _hint().contains("Waiting list"), _hint())
 	await _shot("2_waiting_list")
 	if d == null:
 		return
@@ -341,7 +351,7 @@ func waiting() -> void:
 	await _frames(10)
 	_check("it is on the map, as edited", bridge.settlements().any(func(s): return s["name"] == gone and int(s["tid"]) == int(places[0]["id"])), gone)
 	_check("and off the list", Cards.shown_rows(bridge.regenerate_unfitted()).filter(func(r): return r["kind"] == "place").size() == places.size() - 1)
-	_check("the map draws it", app.viewport.overlay.settlements.any(func(s): return s["name"] == gone) if "settlements" in app.viewport.overlay else true)
+	_check("the map draws it", app.viewport.overlay._settlements.any(func(s): return s["name"] == gone))
 	await _press(_button(_card("Waiting list"), "Close"), "Close")
 	var b := await _dock_button("WaitingListButton")
 	_check("the dock says how many wait", b != null and b.text.contains(str(rows.size() - 1)), b.text if b != null else "no button")
@@ -376,6 +386,7 @@ func waiting() -> void:
 	var left := Cards.shown_rows(bridge.regenerate_unfitted()).filter(func(r): return r["kind"] == "place").size()
 	_save("waiting")
 	_check("open it again", await app.open_project_busy(_out.path_join("waiting.ctl")))
+	_check("the open says what waits", _hint().contains("%d settlement" % left), _hint())
 	await _idle()
 	b = await _dock_button("WaitingListButton")
 	_check("after an open the button is there", b != null and b.text.contains(str(left)), [b.text if b != null else "no button", left])
@@ -409,11 +420,18 @@ func fail() -> void:
 	await _press(_button(d, "Cancel"), "Cancel")
 	await _idle()
 	_check("Cancel opens nothing and keeps the work", opened[0] == false and bridge.regenerate_held(), opened)
+	# Asked first, because a shell that would quit takes this probe along, with exit code 0.
+	if not _check("closing the app does not simply close it", not app._would_quit_immediately()):
+		return
 	app._close_requested()
 	await _frames(10)
 	d = _card("Exit Cartalith")
 	_check("closing the app asks first", _texts(d).contains("It is lost if you go on") and _button(d, "Discard and exit") != null, _texts(d))
 	await _press(_button(d, "Cancel"), "Cancel")
+	app._import_heightmap_at(_out.path_join("a_picture.png"))
+	await _frames(10)
+	_check("an import asks first", _texts(_card("Import heightmap")).contains("It is lost if you go on"))
+	await _press(_button(_card("Import heightmap"), "Cancel"), "Cancel")
 	app.new_world_dialog._on_create()
 	await _frames(10)
 	d = _card("New world")
@@ -430,6 +448,8 @@ func center() -> void:
 	await _everything()
 	var town := _bookmarked()
 	var from: PackedVector2Array = app.right_dock_ctrl._saved_measurements[0]["points"].duplicate()
+	# As right after Save measurement: the open chain and the saved one are one array.
+	GlobalTools._measure_points = app.right_dock_ctrl._saved_measurements[0]["points"]
 	var towns := bridge.settlements().map(func(s): return [s["tid"], s["name"], s["x"]])
 	await _press(await _dock_button_text("Center landmasses"), "Center landmasses")
 	var d := _card("Center landmasses")

@@ -58,6 +58,8 @@ const TOLD_BEFORE := ["terrain", "removals", "borders"]
 const LIST_W := 460
 ## The most of a list shown at once there, px; more scrolls. A judgement: the card stays clear of a 800 px high tablet.
 const LIST_MAX_H := 380.0
+## The longest list drawn whole. A judgement: more than the turn's three lines, less than a small phone's sheet.
+const LINES_MAX := 8
 
 ## `text` as a sentence: a capital first, one full stop last.
 static func sentence(text: String) -> String:
@@ -105,7 +107,7 @@ static func ask(app: Node, plan: Dictionary, go: Callable) -> AcceptDialog:
 		answer = "Generate without my work"
 	elif bool(plan["ok"]):
 		DccWidgets.modal_prose(body, "Your own work is kept and put back. This cannot be made again:")
-		_lines(body, lost_lines(plan["lost"]))
+		_lines(card, lost_lines(plan["lost"]))
 	else:
 		answer = "Generate without my work"
 		var why := sentence(String(plan.get("reason", "")))
@@ -113,7 +115,7 @@ static func ask(app: Node, plan: Dictionary, go: Callable) -> AcceptDialog:
 			DccWidgets.modal_prose(body, why + " Your work from the last try is still waiting to be put back, and is lost if you go on.")
 		else:
 			DccWidgets.modal_prose(body, why + " This is lost if you go on:")
-			_lines(body, counted(plan["kept"]) + lost_lines(plan["lost"]))
+			_lines(card, counted(plan["kept"]) + lost_lines(plan["lost"]))
 	if not bool(plan.get("held", false)):
 		_advice(body, "Save the project first if you want to keep a copy.")
 	DccWidgets.modal_choices(card, {"cancel": "Cancel", "destructive": {"text": answer, "on": go}})
@@ -146,7 +148,7 @@ static func ask_center(app: Node, baked: int, go: Callable) -> AcceptDialog:
 	])
 	if baked > 0:
 		lines.append("%d baked map tile%s deleted, because the land in them moves." % [baked, " is" if baked == 1 else "s are"])
-	_lines(card["body"], lines)
+	_lines(card, lines)
 	DccWidgets.modal_choices(card, {"cancel": "Cancel", "destructive": {"text": "Center the map", "on": go}})
 	return _show(card, app)
 
@@ -159,7 +161,7 @@ static func centered(app: Node, rows: Array, regenerate: Callable) -> AcceptDial
 		var lines := PackedStringArray()
 		for r in rows:
 			lines.append("%s: %s" % [_name(r), String(r["reason"])])
-		_lines(card["body"], lines)
+		_lines(card, lines)
 	DccWidgets.modal_choices(card, {"cancel": "Later", "safe": {"text": "Regenerate now", "on": regenerate}})
 	return _show(card, app)
 
@@ -283,9 +285,9 @@ static func _advice(parent: Control, text: String) -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parent.add_child(l)
 
-## A list of plain lines.
-static func _lines(parent: VBoxContainer, lines: PackedStringArray) -> void:
-	var list := DccWidgets.modal_list(parent)
+## A list of plain lines; one of more than `LINES_MAX` scrolls, so that the answers stay on the screen.
+static func _lines(card: Dictionary, lines: PackedStringArray) -> void:
+	var list := DccWidgets.modal_list(card["body"] if lines.size() <= LINES_MAX else _scroller(card))
 	for l in lines:
 		DccWidgets.modal_list_row(list, "accent", l)
 
