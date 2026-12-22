@@ -502,6 +502,64 @@ mod invariants {
         }
     }
 
+    /// How deep each cell of a returned world lies under the level water leaves it at, m, over four neighbours: a flood from the sea and
+    /// the map's edge (the water map's own rule of what is a hollow).
+    fn hollow_m(p: &WorldParams, ws: &WorldState) -> Vec<f64> {
+        use std::cmp::Reverse;
+        let (w, h, f) = (p.gw, p.gh, &ws.field);
+        let key = |v: f32| (f64::from(v) * 1e9) as i64;
+        let mut level = vec![f32::NAN; w * h];
+        let mut heap = std::collections::BinaryHeap::new();
+        for i in 0..w * h {
+            let edge = i / w == 0 || i / w == h - 1 || (!p.world && (i % w == 0 || i % w == w - 1));
+            if edge || f64::from(f[i]) < ws.sea_level {
+                level[i] = f[i];
+                heap.push(Reverse((key(f[i]), i)));
+            }
+        }
+        while let Some(Reverse((_, i))) = heap.pop() {
+            let (x, y) = (i % w, i / w);
+            for (nx, ny) in [((x + w - 1) % w, y), ((x + 1) % w, y), (x, y.wrapping_sub(1)), (x, y + 1)] {
+                let j = ny.wrapping_mul(w).wrapping_add(nx);
+                if ny < h && level[j].is_nan() {
+                    level[j] = f[j].max(level[i]);
+                    heap.push(Reverse((key(level[j]), j)));
+                }
+            }
+        }
+        (0..w * h).map(|i| f64::from(level[i] - f[i]) * p.peak_m / (1.0 - ws.sea_level)).collect()
+    }
+
+    /// Protects Ruling LC items 31 and 38 on worlds that were run: no bed the carve cut is itself a closed hollow. A hollow whose
+    /// lowest ground the carve did not cut is a lake or a dry basin the river crosses, and may be. A region, a close map, an ice
+    /// world's neighbour in size and a wrapped planet. Reported in metres, and 3 m are let pass: a held coast lies one metre above
+    /// the sea and a carved mouth up to two and a half. MUTATION: `Causal(false)` for the carve in `tail_causal`; red.
+    #[test]
+    fn causal_no_river_bed_is_a_closed_hollow() {
+        let mut shut = Vec::new();
+        let mut beds = 0;
+        for (seed, km) in [(31337, 1600.0), (555, 3200.0), (4242, 150.0), (1999, 400.0), (2718, 40_075.0)] {
+            let mut p = if km < 800.0 { app(seed, km) } else { app_ws(seed, km) };
+            resolve_peak(&mut p);
+            let p = causal(p);
+            let ws = generate(&p);
+            let mask = ws.river_mask.as_ref().expect("rivers");
+            beds += mask.iter().filter(|m| **m != 0).count();
+            let deep = hollow_m(&p, &ws);
+            // The lowest cell of a hollow: closed, and no neighbour lies lower.
+            let w = p.gw;
+            for i in (0..w * p.gh).filter(|&i| mask[i] != 0 && deep[i] > 3.0) {
+                let (x, y) = (i % w, i / w);
+                let near = [y * w + (x + w - 1) % w, y * w + (x + 1) % w, y.saturating_sub(1) * w + x, (y + 1).min(p.gh - 1) * w + x];
+                if near.iter().all(|&j| ws.field[j] >= ws.field[i]) {
+                    shut.push((seed, x, y, deep[i].round()));
+                }
+            }
+        }
+        assert!(beds > 5000, "only {beds} carved cells: nothing was checked");
+        assert!(shut.is_empty(), "{} closed beds: {:?}", shut.len(), &shut[..shut.len().min(12)]);
+    }
+
     /// Protects the promise that one function serves generation and a recompute after an edit (`FR1.md` §5.4): on a causal world
     /// with no pass on, an edit, its undo and the recompute give back the generated temperature, rain and discharge bit for bit. In
     /// the reference's order such a world keeps S19h's discharge, weighted by the first rain, and a recompute moves it, which the

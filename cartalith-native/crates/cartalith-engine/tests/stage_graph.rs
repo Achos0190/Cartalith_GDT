@@ -87,14 +87,19 @@ const ALIASES: [(&str, &[&str]); 16] = [
 
 /// **Placement** (`stages::Here`): `(driver, stage, the value it passes)`, every one there is. The reference's order runs these
 /// at one place on some worlds and at another on the rest; the driver says which, never the stage. One more or less fails
-/// ([`the_placements_are_the_listed_ones`]).
-const PLACED: [(&str, &str, &str); 5] = [
+/// ([`the_placements_are_the_listed_ones`]). Here too, which rule a stage follows (`stages::Causal`) where the orders have one each.
+const PLACED: [(&str, &str, &str); 9] = [
     ("generate_terrain_inner", "precarve_discharge", "!p.carve_rivers || force_precarve_flow"),
     ("tail_reference", "rock_glacial", "s.rock.on"),
     ("tail_reference", "glacial_pass", "!(s.rock.on && p.carve_rivers)"),
     ("tail_reference", "coastal_pass", "!p.carve_rivers"),
     // One place for the ice on every world, and the coastal pass needs none: S19f serves every world.
     ("tail_causal", "glacial_pass", "true"),
+    // LC-31: how a river's bed falls, and whether the breach opens valleys that step over a corner.
+    ("tail_reference", "late_belt_breach", "false"),
+    ("tail_reference", "river_carve", "false"),
+    ("tail_causal", "late_belt_breach", "true"),
+    ("tail_causal", "river_carve", "true"),
 ];
 
 /// **The stages of the reference's tail that the causal one does without**, each with the causal stage that does its work.
@@ -444,9 +449,9 @@ impl Walk<'_> {
         let made = |g: &Graph, p: &String| g.stages.iter().any(|q| q.writes().contains(p));
         assert_eq!(args.len(), fun.params.len(), "{func}: arguments against parameters");
         for (arg, (_, ty)) in args.iter().zip(&fun.params) {
-            if ty == "Here" {
-                let value = arg.strip_prefix("Here(").and_then(|v| v.strip_suffix(')'));
-                let value = value.unwrap_or_else(|| panic!("{name}: write {func}'s placement at the call, not `{arg}`"));
+            if ty == "Here" || ty == "Causal" {
+                let value = arg.strip_prefix(ty.as_str()).and_then(|v| v.strip_prefix('(')?.strip_suffix(')'));
+                let value = value.unwrap_or_else(|| panic!("{name}: write {func}'s placement or rule at the call, not `{arg}`"));
                 g.placed.insert((name.to_string(), func.to_string(), value.to_string()));
                 continue;
             }
@@ -791,7 +796,7 @@ fn no_stage_is_lost_between_the_orders() {
 }
 
 /// Protects the rule that a driver, and only a driver, holds a stage's place: the placements passed are exactly [`PLACED`].
-/// MUTATION: run S19e everywhere (`Here(true)`), which cuts a world with ice twice; red.
+/// MUTATION: run S19e everywhere (`Here(true)`), which cuts a world with ice twice, or hand either carve the other's rule; red.
 #[test]
 fn the_placements_are_the_listed_ones() {
     let listed: BTreeSet<_> = PLACED.iter().map(|(d, f, v)| (d.to_string(), f.to_string(), v.to_string())).collect();

@@ -163,7 +163,7 @@ new order true adds its line; one that breaks a line has broken the reason, and 
     K3 vent ground < K4 land to trace | causal | the vents are taken off the land the rivers are traced on, so a maar beside a river does not turn it into its hollow
     K4 land to trace < S19g1 river trace | causal | as above: the trace runs on that land
     S21 edifice pit fill < S19g1 river trace | causal | rivers are routed over cones whose hollows are gone, and no fill closes a carved bed (CO-7)
-    S22 late belt breach < S19g1 river trace | causal | rivers leave the belts through the sills the breach has notched (CO-7)
+    S22 late belt breach < S19g1 river trace | causal | rivers leave the belts through the sills the breach has notched and the valley corners it has opened (CO-7, LC-31)
     S23d dry active craters < S19g1 river trace | causal | a crater floor raised later would bury the bed that ran over it
     S23e lava benches < S19g1 river trace | causal | a bench is new shore, and the rivers behind it run on across it
     S24 coast hold < S19g1 river trace | causal | a held cell is land the rivers cross; held after the carve, the hold lifts river mouths (RX-02, I-10)

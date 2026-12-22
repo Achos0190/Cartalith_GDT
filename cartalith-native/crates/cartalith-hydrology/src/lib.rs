@@ -19,7 +19,7 @@ use rayon::prelude::*;
 // both needed `atan2` and neither of which could see this module -- reach it
 // too. The two `node`-derived goldens moved with it, unchanged, which is the
 // check that the move was pure.
-use cartalith_jsmath::{js_atan2, js_hypot, js_min};
+use cartalith_jsmath::{js_atan2, js_exp, js_hypot, js_log, js_min};
 
 /// Descending-height, ascending-index-on-tie comparison — the ordering
 /// [`flow_sort_desc`] must produce. **The oracle, not the implementation**:
@@ -2564,6 +2564,121 @@ pub fn carve_channel_network(
     sea: f64,
     drop: f64,
 ) -> Vec<usize> {
+    carve_network(fld, w, h, world, polys, half_ws, recv, lake_surface, sea, drop, None)
+}
+
+/// Discharge per km2 of catchment, m3/s: `0.01` (10 l/s a km2, about 315 mm of runoff a year). The figure of
+/// `cartalith_civ::river_class::RUNOFF_M3S_PER_KM2` (a labelled judgement, `RIVER_LEG_CURRENT_SCOPE.md` §3.1), so the planner's
+/// river and the bed it runs in carry one discharge; this crate cannot read that one, and a test of `cartalith-civ` holds them equal.
+pub const RIVER_RUNOFF_M3S_PER_KM2: f64 = 0.01;
+
+/// The fall of a river on level ground, m a m, as `1 / (LACEY_SLOPE Q^(1/6))` with `Q` in m3/s: `3340`. Lacey's regime slope
+/// (1930), the gradient at which a river neither digs into its own sand nor buries it, for a silt factor of 1 (medium sand of
+/// 0.32 mm, `f = 1.76 sqrt(d)`). It gives 0.65 m a km at 0.01 m3/s, 0.30 at 1, 0.08 at 2 200 (the Rhine where it enters the
+/// Netherlands) and 0.04 at 100 000.
+const LACEY_SLOPE: f64 = 3340.0;
+
+/// The depth of a river's bed below its banks, m, as `BED_DEPTH_C Q^BED_DEPTH_F`: the downstream depth law of Leopold and Maddock
+/// (1953), with the coefficient `cartalith_civ::river_class::DEPTH_COEFF_C` judges for it (5.9 m at the Rhine's 2 200 m3/s). The
+/// same test holds the two crates' figures equal.
+pub const BED_DEPTH_C: f64 = 0.27;
+/// See [`BED_DEPTH_C`].
+pub const BED_DEPTH_F: f64 = 0.4;
+
+/// The half-width of the valley a river of Strahler order `order` lies in, in units of [`river_width_scale_k`]'s scale: the
+/// reference's `0.8 + 0.5 (order - 1)`, at most 4 (`carveRiverValleys`, HTML lines 8761-8789). Order 0, a cell that is no
+/// channel, reads as 1, as there.
+pub fn valley_half_width(order: i16) -> f64 {
+    (0.8 + 0.5 * (f64::from(order.max(1)) - 1.0)).min(4.0)
+}
+
+/// What the rivers of [`carve_graded_network`] know of themselves and of the map's scale: from it every point of a river gets its
+/// fall, the depth of its bed and the width of its valley. All of it is per kilometre and per m3/s, never per cell, so a finer grid
+/// or a closer map draws the same river.
+pub struct RiverGrade<'a> {
+    /// Strahler order per cell; 0 off the network.
+    pub order: &'a [i16],
+    /// Discharge per cell as the trace routed it: rain-weighted cells.
+    pub flow: &'a [f32],
+    /// The width of a cell, km.
+    pub cell_km: f64,
+    /// Metres to one unit of the height field.
+    pub unit_m: f64,
+}
+
+impl RiverGrade<'_> {
+    /// The discharge at cell `i`, m3/s. At least one cell's rain: a river point without a routed discharge must not fall infinitely.
+    fn discharge_m3s(&self, i: usize) -> f64 {
+        f64::from(self.flow[i]).max(1.0) * self.cell_km * self.cell_km * RIVER_RUNOFF_M3S_PER_KM2
+    }
+
+    /// How far the bed falls over the step that ends in cell `i`, in field units: [`LACEY_SLOPE`] times the step's length.
+    fn fall(&self, i: usize, diagonal: bool) -> f64 {
+        let step_m = self.cell_km * 1000.0 * if diagonal { std::f64::consts::SQRT_2 } else { 1.0 };
+        step_m / (LACEY_SLOPE * power(self.discharge_m3s(i), 1.0 / 6.0)) / self.unit_m
+    }
+
+    /// How deep the bed at cell `i` lies under its banks, in field units ([`BED_DEPTH_C`]).
+    fn depth(&self, i: usize) -> f64 {
+        BED_DEPTH_C * power(self.discharge_m3s(i), BED_DEPTH_F) / self.unit_m
+    }
+
+    /// The valley's half-width at cell `i` as a share of the one at its run's last cell `last`, by the order of each: a run is
+    /// the whole main stem, and its valley is narrow where the river is still a brook. At most 1.
+    fn taper(&self, i: usize, last: usize) -> f64 {
+        (valley_half_width(self.order[i]) / valley_half_width(self.order[last])).min(1.0)
+    }
+}
+
+/// `x^e` for a positive `x`, the same on every machine: the platform's own `powf` differs in the last bit from one libm to the
+/// next, and the result goes into the terrain (Ruling LE).
+fn power(x: f64, e: f64) -> f64 {
+    js_exp(e * js_log(x))
+}
+
+/// **The causal order's river carve** (Ruling LC items 31 and 38): [`carve_channel_network`] with every rule of its doc but four.
+///
+/// 1. **A bed falls by the river's discharge and the distance** ([`RiverGrade`]), not by a share of the height scale at every
+///    cell. That share was 6 to 17 m a cell whatever the ground, so a river over level land sank into a trench: 112 cells of a
+///    plateau at 2 500 m ended 3 m above the sea. A river is only ever cut as deep as it needs to run on downhill.
+/// 2. **A bed lies a river's depth under its banks**, so a river over level ground has one.
+/// 3. **A valley is as wide as its river is there**, by the order at each point; the reference gives a whole main stem the width
+///    of its mouth, which cut a kilometre away on either side of a brook in the mountains.
+/// 4. **A last step to the sea over a corner is opened** as any other diagonal step is. The sea cell is no point of the run, so
+///    nothing cut the cell beside that step and the river ended behind a wall, 439 m high on one world.
+///
+/// Must never lower land to the sea or leave a bed that rises downstream, as there.
+#[allow(clippy::too_many_arguments)]
+pub fn carve_graded_network(
+    fld: &mut [f32],
+    w: usize,
+    h: usize,
+    world: bool,
+    polys: &[Vec<(f64, f64)>],
+    half_ws: &[f64],
+    recv: &[i32],
+    lake_surface: Option<&[f32]>,
+    sea: f64,
+    grade: &RiverGrade,
+) -> Vec<usize> {
+    carve_network(fld, w, h, world, polys, half_ws, recv, lake_surface, sea, 0.0, Some(grade))
+}
+
+/// The one body of [`carve_channel_network`] (`drop` a cell, no `grade`) and [`carve_graded_network`] (by its `grade`; `drop` is not read).
+#[allow(clippy::too_many_arguments)]
+fn carve_network(
+    fld: &mut [f32],
+    w: usize,
+    h: usize,
+    world: bool,
+    polys: &[Vec<(f64, f64)>],
+    half_ws: &[f64],
+    recv: &[i32],
+    lake_surface: Option<&[f32]>,
+    sea: f64,
+    drop: f64,
+    grade: Option<&RiverGrade>,
+) -> Vec<usize> {
     use std::collections::{HashMap, HashSet};
     // A point standing in a depression `lake_surface` fills deeper than
     // `CARVE_KEEP_LAKE_DEPTH` is in a lake that was there before the carve.
@@ -2577,6 +2692,12 @@ pub fn carve_channel_network(
     let land_floor = sea + CARVE_LAND_MARGIN;
     let cell = |&(px_f, py_f): &(f64, f64)| -> (usize, usize) {
         ((px_f as i64).clamp(0, w as i64 - 1) as usize, (py_f as i64).clamp(0, h as i64 - 1) as usize)
+    };
+
+    // Whether two cells of a run touch only at a corner.
+    let diagonal = |(ax, ay): (usize, usize), (bx, by): (usize, usize)| -> bool {
+        let dx = ax.abs_diff(bx);
+        ay.abs_diff(by) == 1 && (dx == 1 || (world && dx == w - 1))
     };
 
     // A run's last point is a confluence when some run passes THROUGH that
@@ -2599,7 +2720,7 @@ pub fn carve_channel_network(
         for (k, p) in pts.iter().enumerate() {
             let (x, y) = cell(p);
             let i = y * w + x;
-            let want = if k > 0 { prev - drop } else { prev };
+            let want = if k > 0 { prev - grade.map_or(drop, |g| g.fall(i, diagonal(cell(&pts[k - 1]), (x, y)))) } else { prev };
             if k == last && k > 0 && through.contains(&i) {
                 // Report the floor this run arrives at; the run that owns the
                 // confluence floors it (it is visited later in this loop).
@@ -2618,7 +2739,7 @@ pub fn carve_channel_network(
                 prev = level;
                 continue;
             }
-            let mut f = terrain.min(want);
+            let mut f = (terrain - grade.map_or(0.0, |g| g.depth(i))).min(want);
             if let Some(&inf) = inflow.get(&i) {
                 f = f.min(inf);
             }
@@ -2692,34 +2813,45 @@ pub fn carve_channel_network(
 
     // ---- pass 2: cut the discs and the diagonal connectors ----
     let mut out = Vec::new();
+    // A diagonal step: the lower of the two cells sharing an edge with both ends is cut to the floor `f`.
+    let connect = |fld: &mut [f32], out: &mut Vec<usize>, (ax, ay): (usize, usize), (px, py): (usize, usize), f: f64| {
+        if !diagonal((ax, ay), (px, py)) {
+            return;
+        }
+        let c1 = ay * w + px;
+        let c2 = py * w + ax;
+        let c = if fld[c2] < fld[c1] { c2 } else { c1 };
+        let cur = fld[c] as f64;
+        // A held coast lies one metre above the sea, on a tall world under `land_floor`: the cell beside a step goes as low as the
+        // land the river comes from, or the river would end behind a sill of two metres.
+        let from = fld[ay * w + ax] as f64;
+        let land_floor = if grade.is_some() && from >= sea { land_floor.min(from) } else { land_floor };
+        let target = if cur >= sea { f.max(land_floor) } else { f };
+        if target < cur {
+            fld[c] = target as f32;
+            out.push(c);
+        }
+    };
     for (pts, &half_w) in polys.iter().zip(half_ws) {
-        let r = half_w.ceil() as i64;
+        let run_half_w = half_w;
+        let last = pts.last().map_or(0, |p| {
+            let (x, y) = cell(p);
+            y * w + x
+        });
         let mut prev_cell: Option<(usize, usize)> = None;
         for p in pts {
             let (px, py) = cell(p);
             let f = floor[&(py * w + px)];
-            if let Some((ax, ay)) = prev_cell {
-                let dx = px as i64 - ax as i64;
-                let dy = py as i64 - ay as i64;
-                let diag = dy.abs() == 1 && (dx.abs() == 1 || (world && dx.abs() == w as i64 - 1));
-                if diag {
-                    // The two cells sharing an edge with both A and B.
-                    let c1 = ay * w + px;
-                    let c2 = py * w + ax;
-                    let c = if fld[c2] < fld[c1] { c2 } else { c1 };
-                    let cur = fld[c] as f64;
-                    let target = if cur >= sea { f.max(land_floor) } else { f };
-                    if target < cur {
-                        fld[c] = target as f32;
-                        out.push(c);
-                    }
-                }
+            if let Some(a) = prev_cell {
+                connect(fld, &mut out, a, (px, py), f);
             }
             prev_cell = Some((px, py));
             if kept.contains(&(py * w + px)) {
                 // No channel inside a lake: the run is on its surface.
                 continue;
             }
+            let half_w = run_half_w * grade.map_or(1.0, |g| g.taper(py * w + px, last));
+            let r = half_w.ceil() as i64;
             let x0 = (px as i64 - r).max(0) as usize;
             let x1 = (px as i64 + r).min(w as i64 - 1) as usize;
             let y0 = (py as i64 - r).max(0) as usize;
@@ -2745,6 +2877,19 @@ pub fn carve_channel_network(
                     }
                 }
             }
+        }
+    }
+
+    // ---- pass 3: each river's last step, into the sea or whatever else takes it ----
+    //
+    // No point of a run stands in the cell it ends towards, so nothing above opened a last step over a corner. After every disc,
+    // because a neighbour's valley may have cut the end deeper than its own run did. (A tributary's last step is its trunk's.)
+    for pts in polys.iter().filter(|_| grade.is_some()) {
+        let Some((x, y)) = pts.last().map(cell) else { continue };
+        let end = y * w + x;
+        if let Some(to) = recv.get(end).and_then(|&to| usize::try_from(to).ok()).filter(|_| !kept.contains(&end)) {
+            let f = fld[end] as f64;
+            connect(fld, &mut out, (x, y), (to % w, to / w), f);
         }
     }
     out
@@ -4739,6 +4884,101 @@ mod tests {
                 assert!((new[i] as f64) >= RV1_SEA, "land cell ({},{}) cut to {} under sea level", i % w, i / w, new[i]);
             }
         }
+    }
+
+    /// The causal order's carve of one run of order `order` everywhere, half-width `half_w`, over cells of `cell_km` that each carry
+    /// `cells` of rain, on a world of 10 000 m to a unit of height.
+    #[allow(clippy::too_many_arguments)]
+    fn graded(fld: &mut [f32], w: usize, h: usize, poly: &[Vec<(f64, f64)>], recv: &[i32], half_w: f64, cells: f32, cell_km: f64, order: &[i16]) -> Vec<usize> {
+        let flow = vec![cells; w * h];
+        let grade = super::RiverGrade { order, flow: &flow, cell_km, unit_m: 10_000.0 };
+        super::carve_graded_network(fld, w, h, false, poly, &[half_w], recv, None, RV1_SEA, &grade)
+    }
+
+    /// Protects Ruling LC item 31: a river over 40 km of level land sinks by what a river of its discharge falls, and by the same
+    /// on cells of 200 m and of 100 m. The fixed fall a cell (the control) digs 1 200 m and 2 400 m there. The
+    /// literals: 0.1 m3/s falls 0.44 m a km by Lacey's slope, 17.6 m in all, in a bed 0.11 m deep.
+    /// MUTATION: `cell_km * 1000.0` to `100.0` in `fall`; red.
+    #[test]
+    fn a_river_on_level_land_falls_by_the_kilometre() {
+        for (cell_km, cells) in [(0.2, 250.0), (0.1, 1000.0)] {
+            let (w, h) = ((40.0 / cell_km) as usize + 3, 5usize);
+            let mut base = vec![0.60f32; w * h];
+            (0..h).for_each(|y| base[y * w + w - 1] = 0.30);
+            let polys = vec![rv1_centres(&(1..=w - 2).map(|x| (x, 2)).collect::<Vec<_>>())];
+            let recv = rv1_recv(w, h, &polys);
+            let end = 2 * w + w - 2;
+            let mut old = base.clone();
+            super::carve_channel_network(&mut old, w, h, false, &polys, &[0.5], &recv, None, RV1_SEA, 0.0006);
+            assert!((0.60 - f64::from(old[end])) * 10_000.0 > 1000.0, "control: the fixed fall digs a trench");
+            let mut new = base.clone();
+            graded(&mut new, w, h, &polys, &recv, 0.5, cells, cell_km, &vec![1; w * h]);
+            let cut = (0.60 - f64::from(new[end])) * 10_000.0;
+            assert!((cut - 17.7).abs() < 0.2, "cells of {cell_km} km: the bed lies {cut:.2} m under the land at the coast");
+            assert!((1..w - 2).all(|x| new[2 * w + x + 1] < new[2 * w + x]), "the bed falls at every step");
+        }
+    }
+
+    /// Protects the two laws at a river everyone can look up: 2 200 m3/s, the Rhine where it enters the Netherlands, falls 0.08 m a
+    /// km and lies 5.9 m deep; a brook of 1 m3/s falls 0.30 m a km and lies 0.27 m deep. MUTATION: `1.0 / 6.0` to `0.5`; red.
+    #[test]
+    fn a_big_river_falls_less_and_lies_deeper() {
+        for (q, fall, depth) in [(2200.0f32, 0.083, 5.87), (1.0, 0.299, 0.27)] {
+            // A cell of 10 km carries one m3/s for each cell of rain.
+            let g = super::RiverGrade { order: &[1], flow: &[q], cell_km: 10.0, unit_m: 10_000.0 };
+            assert!((g.fall(0, false) * 1000.0 - fall).abs() < 0.001, "{q} m3/s falls {} m a km", g.fall(0, false) * 1000.0);
+            assert!((g.fall(0, true) / g.fall(0, false) - 1.41421).abs() < 1e-4, "a diagonal step is longer");
+            assert!((g.depth(0) * 10_000.0 - depth).abs() < 0.01, "{q} m3/s lies {} m deep", g.depth(0) * 10_000.0);
+        }
+    }
+
+    /// Protects Ruling LC item 38: a river whose last step into the sea goes over a corner reaches it over four neighbours. The
+    /// reference's carve (the control) leaves it behind a wall. MUTATION: drop the last `connect` of `carve_network`; red.
+    #[test]
+    fn a_diagonal_mouth_is_open_to_the_sea() {
+        let (w, h) = (12usize, 12usize);
+        // A plateau at 0.50 with the sea in the south-east corner cell's quarter; the valley runs along the diagonal to it.
+        let mut base = vec![0.50f32; w * h];
+        for i in 0..w * h {
+            let (x, y) = (i % w, i / w);
+            if x >= 8 && y >= 8 {
+                base[i] = 0.30;
+            } else if x == y {
+                base[i] = 0.47 - 0.004 * x as f32;
+            }
+        }
+        let mouth = 7 * w + 7;
+        // The last land cell is a held coast: above the sea, and under the lowest a carve may take land.
+        base[mouth] = (RV1_SEA + 0.5 * super::CARVE_LAND_MARGIN) as f32;
+        let polys = vec![rv1_centres(&(1..=7).map(|k| (k, k)).collect::<Vec<_>>())];
+        let mut recv = rv1_recv(w, h, &polys);
+        recv[mouth] = (8 * w + 8) as i32;
+        let mut old = base.clone();
+        super::carve_channel_network(&mut old, w, h, false, &polys, &[0.5], &recv, None, RV1_SEA, 0.0006);
+        assert!(rv1_pits(&old, w, h, RV1_SEA).contains(&mouth), "control: the old carve ends behind a wall");
+        let mut new = base.clone();
+        graded(&mut new, w, h, &polys, &recv, 0.5, 100.0, 0.4, &vec![1; w * h]);
+        assert_eq!(new[7 * w + 8].min(new[8 * w + 7]), new[mouth], "the cell beside the last step is as low as the mouth");
+        assert_eq!(rv1_pits(&new, w, h, RV1_SEA), Vec::<usize>::new(), "the river reaches the sea");
+        assert!((0..w * h).all(|i| f64::from(base[i]) < RV1_SEA || f64::from(new[i]) >= RV1_SEA), "and no land went under it");
+    }
+
+    /// Protects: a valley is as wide as its river is there. Order 1 upstream and 5 at the mouth, half-widths 1.6 and 5.6 cells: a bank
+    /// four cells off is cut beside the mouth and left beside the brook. MUTATION: `taper` answers 1; red.
+    #[test]
+    fn a_valley_widens_with_its_river() {
+        let (w, h) = (60usize, 15usize);
+        let mut base = vec![0f32; w * h];
+        for i in 0..w * h {
+            let (x, y) = (i % w, i / w);
+            base[i] = if x == w - 1 { 0.30 } else { (0.60 - 0.002 * x as f64 + 0.01 * (y as f64 - 7.0).abs()) as f32 };
+        }
+        let order: Vec<i16> = (0..w * h).map(|i| if i % w < 30 { 1 } else { 5 }).collect();
+        let polys = vec![rv1_centres(&(1..=w - 2).map(|x| (x, 7)).collect::<Vec<_>>())];
+        let mut new = base.clone();
+        graded(&mut new, w, h, &polys, &rv1_recv(w, h, &polys), 5.6, 1000.0, 0.2, &order);
+        assert_eq!(new[11 * w + 10], base[11 * w + 10], "a bank four cells from the brook");
+        assert!(new[11 * w + 50] < base[11 * w + 50], "a bank four cells from the river");
     }
 
     /// Protects: real lakes survive: a run routed THROUGH a depression (integrated

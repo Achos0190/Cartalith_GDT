@@ -1,7 +1,7 @@
 //! Stages S21 to S24 and K2 to K4: the repairs and the late volcano forms on the eroded field. In the reference's order all four move it
 //! after the rivers and the climate were computed from it; in the causal one the rivers and the closing climate follow them. See the parent module for the rules these functions keep.
 
-use super::Routing;
+use super::{Causal, Routing};
 use crate::{breach_leaves_deep_sea, Geology, RockContext, WorldParams};
 use std::sync::Arc;
 
@@ -32,7 +32,8 @@ pub(crate) fn edifice_pit_fill(p: &WorldParams, volcanic_field: &[f32], field: &
 ///   runs), `volcanic_field`, `sea_level`, and `causal_sea` for whether a causal belt was drawn.
 /// - Writes: `field` (notched sills, filled hollows below the sea). Must never touch the open sea.
 ///
-/// In the reference's order it runs after the carve and can move a river cell; the causal order runs it before the trace. Its flood reads the world seam as a
+/// In the reference's order it runs after the carve and can move a river cell; the causal order runs it before the trace, so it finds
+/// no valley the rivers have opened: with `causal` it opens those that step over a corner itself (`orogen::breach_belt_valleys`, Ruling LC item 38). Its flood reads the world seam as a
 /// map edge (F-05, Ruling LC item 18: fixed after C-2).
 pub(crate) fn late_belt_breach(
     p: &WorldParams,
@@ -40,6 +41,7 @@ pub(crate) fn late_belt_breach(
     causal_sea: Option<f64>,
     orogen_belt: Option<Vec<u8>>,
     volcanic_field: &[f32],
+    causal: Causal,
     field: &mut [f32],
 ) {
     let (gw, gh) = (p.gw, p.gh);
@@ -115,7 +117,11 @@ pub(crate) fn late_belt_breach(
                 }
             })
             .collect();
-        cartalith_terrain::orogen::breach_belt_pits(gw, gh, field, &mask, sea_level, max_depth);
+        if causal.0 {
+            cartalith_terrain::orogen::breach_belt_valleys(gw, gh, field, &mask, sea_level, max_depth);
+        } else {
+            cartalith_terrain::orogen::breach_belt_pits(gw, gh, field, &mask, sea_level, max_depth);
+        }
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S22 late belt breach", "field" => field);
 }

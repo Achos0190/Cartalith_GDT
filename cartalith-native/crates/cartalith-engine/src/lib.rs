@@ -2137,7 +2137,9 @@ pub struct WorldParams {
     /// **Off here** (the goldens' baseline, `DECISIONS.md` §7p) and off in the app too until the owner has seen its frames (OG-10).
     /// Until then it has no `PARAMS` row: a row would write `false` into every project saved meanwhile, and such a project would
     /// keep the old order for good, against Ruling LC item 1. The commit that turns it on adds the row. Read once, by
-    /// `generate_terrain_inner`; no stage may know which order it runs in.
+    /// `generate_terrain_inner`; no stage may read it. The breach and the carve have a rule for each order and are told which by
+    /// their driver (`stages::Causal`): in this one a river falls by its discharge and the distance, and the breach opens valleys
+    /// that step over a corner (Ruling LC items 31 and 38).
     pub causal_tail: bool,
     pub tect: TectonicParams,
     pub volc: VolcanismParams,

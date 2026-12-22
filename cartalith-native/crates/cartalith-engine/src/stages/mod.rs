@@ -36,6 +36,11 @@ use cartalith_hydrology::ChannelResult;
 #[derive(Clone, Copy)]
 pub(crate) struct Here(pub(crate) bool);
 
+/// **Which of its two rules a stage follows**, for the two that the orders do differently and not only elsewhere: the late breach
+/// and the river carve (Ruling LC items 31 and 38). `Causal(true)` comes from the causal driver alone. Not a toggle, as [`Here`].
+#[derive(Clone, Copy)]
+pub(crate) struct Causal(pub(crate) bool);
+
 /// Where every flow accumulation and the channel network route: S3 makes it once so they all route one tree.
 pub(crate) struct Routing {
     /// `WorldParams::integrate_drainage`: route over the depression-filled surface.

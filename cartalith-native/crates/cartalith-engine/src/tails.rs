@@ -4,10 +4,11 @@
 //!
 //! A driver holds **where** a stage runs, a stage ([`crate::stages`]) holds what it does and whether the user asked for it.
 //! Neither knows the switch: it is read once, where the driver is chosen. So a driver is a straight list of stage calls: no stage sits under a condition but the named gate `carve_rivers`, and a
-//! process with two possible places is told by [`Here`] whether this is its place. `tests/stage_graph.rs` reads the lists off
+//! process with two possible places is told by [`Here`] whether this is its place, one with a rule for each order by [`Causal`] which
+//! to follow. `tests/stage_graph.rs` reads the lists off
 //! this text, holds them to those rules and to the order rules, and names every gate and placement.
 
-use crate::stages::{carve, late, passes, GenState, Here, Settled};
+use crate::stages::{carve, late, passes, Causal, GenState, Here, Settled};
 use crate::WorldParams;
 
 /// **The reference's order** (`carveRiverValleys`, reference HTML lines 8761-8789, then the port's own stages): light erosion on
@@ -48,7 +49,7 @@ pub(crate) fn tail_reference(
         // fields `WorldState` actually stores -- this stage's real product.
         crate::progress::advance(crate::progress::HYDROLOGY);
         let traced = carve::river_trace(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &st.geology, &st.field);
-        let river = carve::river_carve(p, s.sea_level, &s.rock, traced, &mut st.geology, &mut st.field);
+        let river = carve::river_carve(p, s.sea_level, &s.rock, traced, Causal(false), &mut st.geology, &mut st.field);
         // (3) recompute so overlay + rainfall reflect the carved valleys
         //
         // Climate (stage 7): this refresh -- not the priming pass computed before Erosion (S17) -- is the first of climate's
@@ -138,7 +139,7 @@ pub(crate) fn tail_reference(
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S20 erosion passes", "ran" => p.passes.any(), "field" => st.field, "resistance_field" => st.resistance_field, "temperature" => st.temperature, "rainfall" => st.rainfall, "flow_discharge" => st.flow_discharge, "rock_top" => st.geology.column().map(|c| &c.rock_top), "rock_sub" => st.geology.column().map(|c| &c.rock_sub), "contact" => st.geology.column().map(|c| &c.contact), "regolith" => st.geology.column().map(|c| &c.regolith), "volcanic_setting" => st.geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", st.geology.column().map(|c| &c.construction)));
     // S21 to S24: the repairs and the late volcano forms, on the finished field.
     late::edifice_pit_fill(p, s.volcanic_field, &mut st.field);
-    late::late_belt_breach(p, s.sea_level, s.causal_sea, orogen_belt, s.volcanic_field, &mut st.field);
+    late::late_belt_breach(p, s.sea_level, s.causal_sea, orogen_belt, s.volcanic_field, Causal(false), &mut st.field);
     late::supervolcano_row(p, s.sea_level, s.super_site, &mut st.volcanoes);
     let chan = st.river.as_ref().map(|r| r.channels.chan.as_slice());
     late::late_kinds(p, s.sea_level, s.world_top, &st.rainfall, chan, &mut st.volcanoes, &mut st.field);
@@ -226,7 +227,7 @@ pub(crate) fn tail_causal(
     passes::erode_finish_clamp(p, s.world_top, &mut st.field);
     // The repairs and the young volcano forms, on ground no erosion will touch again but the rivers.
     late::edifice_pit_fill(p, s.volcanic_field, &mut st.field);
-    late::late_belt_breach(p, s.sea_level, s.causal_sea, orogen_belt, s.volcanic_field, &mut st.field);
+    late::late_belt_breach(p, s.sea_level, s.causal_sea, orogen_belt, s.volcanic_field, Causal(true), &mut st.field);
     late::supervolcano_row(p, s.sea_level, s.super_site, &mut st.volcanoes);
     let water = late::water_sites(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &st.geology, st.volcanoes.as_ref(), &st.field);
     let ground = water.is_some().then(|| st.field.clone());
@@ -243,7 +244,7 @@ pub(crate) fn tail_causal(
         let traced = carve::river_trace(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &st.geology, &land);
         drop(land);
         let uncut = p.tect.dynamic_lithology.then(|| st.field.clone());
-        let river = carve::river_carve(p, s.sea_level, &s.rock, traced, &mut st.geology, &mut st.field);
+        let river = carve::river_carve(p, s.sea_level, &s.rock, traced, Causal(true), &mut st.geology, &mut st.field);
         carve::carve_lithology(uncut, &st.field, &mut st.resistance_field);
         st.river = Some(river);
     }

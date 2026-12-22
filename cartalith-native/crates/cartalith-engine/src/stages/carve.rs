@@ -1,15 +1,15 @@
 //! Stage S19, the carve block, and its stages S19a to S19h: the erosion on the first rain, the rivers, and the climate
 //! refresh. See the parent module for the rules these functions keep.
 
-use super::{GenState, Here, RiverNetwork, Routing, Settled};
+use super::{Causal, GenState, Here, RiverNetwork, Routing, Settled};
 use crate::{sea_level_base_temps, Geology, RockContext, WorldParams};
 use cartalith_climate::{
     apply_climate_moisture_correctors_with, apply_ocean_currents, compute_temperature, simulate_weather_with, ClimateParams, WeatherParams,
 };
 use cartalith_erosion::{recompute_resistance_after_erosion, CoastalParams, StreamPowerParams};
 use cartalith_hydrology::{
-    build_channels_routed_with, carve_channel_network, compute_flow_with, river_width_scale_k, routing_view_with, strahler_from_receivers,
-    trace_river_polylines, ChannelResult,
+    build_channels_routed_with, carve_channel_network, carve_graded_network, compute_flow_with, river_width_scale_k, routing_view_with,
+    strahler_from_receivers, trace_river_polylines, valley_half_width, ChannelResult, RiverGrade,
 };
 
 /// **The light block, S19a to S19d**: the rivers' and slopes' erosion of the whole land on the first rain, and the rock it
@@ -209,6 +209,8 @@ pub(crate) struct TracedRivers {
     /// The depression-filled routing surface, whose filled hollows the carve leaves standing as lakes; `None` without
     /// integrated drainage, where nothing is filled.
     lake_surface: Option<Vec<f32>>,
+    /// The discharge the network was found with, rain-weighted cells: what a river of the causal order cuts its bed by.
+    flow: Vec<f32>,
 }
 
 /// **The river network of a land**, as the trace finds it: the routing surface, the discharge over it on karst's runoff, and the
@@ -333,16 +335,12 @@ pub(crate) fn river_trace(
         cartalith_hydrology::river_render_area_bar(p.map_width_km),
     );
 
-    let half_w_cap = 4.0 * width_k;
     let mut half_ws: Vec<f64> = polys
         .iter()
         .map(|poly| {
             let &(lx, ly) = poly.last().expect("trace_river_polylines only returns polylines with >=2 points");
             let li = ((ly as i64) * gw as i64 + lx as i64).clamp(0, (gw * gh) as i64 - 1) as usize;
-            let o_raw = order[li];
-            let o = if o_raw != 0 { o_raw as f64 } else { 1.0 };
-            let half_w = (0.8 + 0.5 * (o - 1.0)) * width_k;
-            if half_w > half_w_cap { half_w_cap } else { half_w }
+            valley_half_width(order[li]) * width_k
         })
         .collect();
     // `carveRiverValleys`' per-run `enforceChannelDescent` loop, replaced
@@ -354,11 +352,15 @@ pub(crate) fn river_trace(
     // half-width takes its `ω`; off, nothing here runs.
     rock.carve_widths(p.geology_carve, geology, field, gw, gh, sea_level, &polys, &mut half_ws);
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S19g1 river trace", "recv" => ch.recv, "chan" => ch.chan, "intensity" => ch.intensity, "order" => order, "runs" => polys.len(), "half_ws" => half_ws, "lake_surface" => lake_surface);
-    TracedRivers { ch, order, polys, half_ws, lake_surface }
+    TracedRivers { ch, order, polys, half_ws, lake_surface, flow: flow_for_network }
 }
 
 /// **S19g, the river carve** (the census's S19g, second half; Ruling BD, RV-1; `carve_channel_network`): cuts the traced network into the
 /// surface. DERIVES.
+///
+/// How deep a bed lies is the driver's to say: in the reference's order it falls by a fixed share of the height scale at every cell
+/// ([`carve_channel_network`]), with `causal` by the river's discharge and the distance ([`carve_graded_network`], Ruling LC items 31
+/// and 38).
 ///
 /// Consumes the trace. Writes `field`, the column's regolith when the rock processes are on, and the returned
 /// [`RiverNetwork`]. Its `river_floor` is the carved height **here**: in the reference's order S20 to S24 can move those
@@ -368,11 +370,12 @@ pub(crate) fn river_carve(
     sea_level: f64,
     rock: &RockContext,
     traced: TracedRivers,
+    causal: Causal,
     geology: &mut Geology,
     field: &mut [f32],
 ) -> RiverNetwork {
     let (gw, gh, world) = (p.gw, p.gh, p.world);
-    let TracedRivers { ch, order, polys, half_ws, lake_surface } = traced;
+    let TracedRivers { ch, order, polys, half_ws, lake_surface, flow } = traced;
     let mut rmask = vec![0u8; gw * gh];
     let mut rfloor = vec![0f32; gw * gh];
     // GF-2 (§4.9): the carve lowers the surface, so it strips regolith
@@ -384,13 +387,19 @@ pub(crate) fn river_carve(
     let cut = if p.streak.skip_channel_carve {
         Vec::new()
     } else {
-        carve_channel_network(field, gw, gh, world, &polys, &half_ws, &ch.recv, lake_surface.as_deref(), sea_level, 0.0006)
+        let lakes = lake_surface.as_deref();
+        if causal.0 {
+            let grade = RiverGrade { order: &order, flow: &flow, cell_km: p.map_width_km / gw as f64, unit_m: p.peak_m / (1.0 - sea_level) };
+            carve_graded_network(field, gw, gh, world, &polys, &half_ws, &ch.recv, lakes, sea_level, &grade)
+        } else {
+            carve_channel_network(field, gw, gh, world, &polys, &half_ws, &ch.recv, lakes, sea_level, 0.0006)
+        }
     };
     for i in cut {
         rmask[i] = 1;
     }
     rock.strip(geology, pre_carve.as_deref(), field);
-    drop(lake_surface);
+    drop((lake_surface, flow));
     for (i, &m) in rmask.iter().enumerate() {
         if m != 0 {
             rfloor[i] = field[i];
