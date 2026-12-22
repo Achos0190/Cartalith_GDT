@@ -3434,6 +3434,12 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     `r1.5-fx10bc` merges once checked, together with the seam fixes. Coordinator's reading of Ruling LE, not asked of the
     owner: `js_pow` follows V8's built-in version, because Node's default `pow` differs per platform.
 
+38. **C-2 is switched on although close maps get more deep cuts, and the fix is the very next step** (owner, 2026-12-22, on
+    pictures of three maps). Item 31 was approved on "2 % more deep cuts", which is the sum over maps of 800 km and wider;
+    cells cut over 500 m are 1.7 times as many at 400 km and 2.7 times at 150 km. LC-31 therefore also covers the belt
+    breach (S22), which fills hollows the rivers then cut through, and a river's last diagonal step into the sea.
+    **`main` and the app builds wait until LC-31 is in.** The timing condition of item 31 stands.
+
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
 The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
