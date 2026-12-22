@@ -55,7 +55,7 @@ regenerating the file does not help: a kernel or a write in a driver, any other 
 trace row, a sub-driver or a module the scan does not know, a product passed as `&*x` or under a new name. The header now says what is
 still only shown, not failed: one more reader of a value that is already allowed to be stale.
 
-`fool.py`, `fool.txt`: the verifier's 18 forms, 11 missed then, and one more (S20i under an `if` at its call). 16 red both ways, the plain
+`fool.py`, `fool.txt`: the verifier's 18 forms, 9 of them wrongly missed then (commit `3b759f99b` says 11; that count is wrong), and one more (S20i under an `if` at its call). 16 red both ways, the plain
 new read red until regenerated, the two harmless ones green.
 
 **Two more reference worlds:** `currents_off` and `gpu` (the GPU path without World Structure). They kill the verifier's V1, V2 and V3. No

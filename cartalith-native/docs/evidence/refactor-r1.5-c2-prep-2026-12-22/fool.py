@@ -1,5 +1,5 @@
 """The T8 verifier's 18 forms of change that tried to pass `tests/stage_graph.rs` unseen (`../refactor-t8-verify-2026-12-22/fool.py`;
-11 were missed then), written for the drivers as they are now (`tails.rs`, the reference's tail). The test reads the sources when it
+9 were wrongly missed then), written for the drivers as they are now (`tails.rs`, the reference's tail). The test reads the sources when it
 runs, so nothing is built. For each: the tests red as it stands, and red after an unread STAGE_GRAPH_WRITE=1. Two forms are
 harmless and must stay green; one, a plain new read of a value already allowed as stale, may go green once regenerated.
   fool.py <crate dir> <stage_graph test exe>"""
