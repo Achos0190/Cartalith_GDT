@@ -2131,13 +2131,13 @@ pub struct WorldParams {
     /// (`params::NOT_OFFERED`).
     pub geology_carve: bool,
     /// **The causal tail** (`REFACTOR_PLAN.md` C-2, there `gen.causal_tail`; owner Ruling LC items 11 and 22): which order the
-    /// surface processes run in, `tails::tail_causal` or the reference's (`tails::tail_reference`). **Off at both boundaries
-    /// until C-2**, and until then the two orders are the same, so it moves nothing.
+    /// surface processes run in. On, `tails::tail_causal`: erosion, the climate of the eroded land, the ice, the repairs, the young
+    /// volcano forms, then the rivers, then the closing climate. Off, `tails::tail_reference`, the reference's.
     ///
-    /// Hidden for now by having no `PARAMS` row at all: a row would write `false` into every project saved before C-2 turns
-    /// the switch on, and such a project would keep the old order for good, against Ruling LC item 1. C-2 adds the row, in
-    /// `params::NOT_OFFERED`, in the commit that turns it on. Read once, by `generate_terrain_inner`; no stage may know
-    /// which order it runs in.
+    /// **Off here** (the goldens' baseline, `DECISIONS.md` §7p) and off in the app too until the owner has seen its frames (OG-10).
+    /// Until then it has no `PARAMS` row: a row would write `false` into every project saved meanwhile, and such a project would
+    /// keep the old order for good, against Ruling LC item 1. The commit that turns it on adds the row. Read once, by
+    /// `generate_terrain_inner`; no stage may know which order it runs in.
     pub causal_tail: bool,
     pub tect: TectonicParams,
     pub volc: VolcanismParams,
@@ -2327,7 +2327,7 @@ impl WorldParams {
             geology_karst: false,
             // GF-6 (§4.7): off at both boundaries; see the field's doc comment.
             geology_carve: false,
-            // C-2: the reference's order. Off at the app boundary too until C-2; see the field's doc comment.
+            // The reference's order, which the goldens stand on; see the field's doc comment.
             causal_tail: false,
             tect: TectonicParams {
                 seed,
@@ -4427,7 +4427,8 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     let climate_params = climate_params_for(p, sea_level);
     let weather_params = weather_params_for(p, sea_level);
     let (temperature, rainfall) = surface::priming_climate(p, sea_level, &climate_params, &weather_params, &flow_area, &field);
-    // S18 only where something reads it before S19h (`DECISIONS.md` §7f), or under the test hatch.
+    // S18 only where the reference's order reads it before S19h (`DECISIONS.md` §7f), or under the test hatch. The causal order
+    // computes its own (K1) and reads this one nowhere.
     let flow_discharge =
         surface::precarve_discharge(p, Here(!p.carve_rivers || force_precarve_flow), sea_level, &routing, &rainfall, &field);
 
@@ -4679,7 +4680,9 @@ fn roughness_seed_bits(seed: i64) -> u64 {
 /// `WorldParams::defaults` -- and so every golden -- leaves off, so the
 /// reference path is bit-identical by control flow. The shipped default
 /// (`passes.glacial`, Ruling AU) does end here, and its drainage and rainfall
-/// move. The refresh after the carve (S19h, `stages::carve::postcarve_refresh`) keeps the
+/// move. So do both refreshes of the causal order (`stages::passes::climate_on_eroded` and `closing_refresh`, on every
+/// world), so there one function serves the climate before the ice, the closing one and the recompute after an edit.
+/// The refresh after the carve (S19h, `stages::carve::postcarve_refresh`) keeps the
 /// reference order, because it is golden-pinned; see `STATUS.md`.
 ///
 /// CPU only. `p.use_gpu` selects GPU paths inside `generate_terrain` where a
@@ -4703,7 +4706,7 @@ pub fn refresh_climate(
     refresh_climate_routed(p, sea_level, &Routing::of(p), field, climate_params, weather_params, temperature, rainfall, flow_discharge);
 }
 
-/// [`refresh_climate`] over a routing already made: what S20e and S20i call, so that a stage which refreshes the climate shows
+/// [`refresh_climate`] over a routing already made: what S20e, S20i, K1 and K4 call, so that a stage which refreshes the climate shows
 /// in its signature that it reads the routing. `routing` must be the world's own ([`Routing::of`] the same `p`): another tilt or
 /// roughness gives a discharge no other flow of this world agrees with.
 #[allow(clippy::too_many_arguments)]

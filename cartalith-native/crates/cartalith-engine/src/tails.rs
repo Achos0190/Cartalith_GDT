@@ -148,12 +148,14 @@ pub(crate) fn tail_reference(
     late::coast_hold(p, s.sea_level, land_at_remap, &mut st.field);
 }
 
-/// **The causal order** (`CAUSAL_ORDER_DESIGN.md` §4.2, stages 16 to 26; owner Ruling LC item 11), with
-/// `WorldParams::causal_tail`: each process before the ones that act on its result, the river carve last, the climate closed
-/// on the finished land.
+/// **The causal order** (`CAUSAL_ORDER_DESIGN.md` §4.2, stages 16 to 26, as `FR1.md` §2.3 h corrects it; owner Ruling LC items
+/// 11 and 22), with `WorldParams::causal_tail`: each process before the ones that act on its result, the river carve the last to
+/// move the land, the climate closed on the finished land. `stage_graph.txt` gives the reason of every place, line by line.
 ///
-/// **Not that order yet.** It starts as a copy of [`tail_reference`], call for call, so that R1.5's C-2 moves named lines and
-/// every move shows in `stage_graph.txt`. Reads and writes as [`tail_reference`].
+/// Reads and writes as [`tail_reference`]. One order for every world: nothing here runs at another place because the rock
+/// processes, the ice or the carve is off, and both refreshes always run. What is still older than it could be, by design:
+/// the trace and the water sites read the climate of the land before the ice (`climate_on_eroded`), because a second weather run
+/// just for them is not worth its time (`CAUSAL_ORDER_DESIGN.md` §4.5).
 pub(crate) fn tail_causal(
     p: &WorldParams,
     s: &Settled<'_>,
@@ -161,47 +163,28 @@ pub(crate) fn tail_causal(
     land_at_remap: Option<Vec<bool>>,
     st: &mut GenState,
 ) {
+    // The progress marks stand outside the gate: a world without a carve passes them just the same.
+    crate::progress::advance(crate::progress::EROSION);
+    // The long past: rivers and slopes wear the land under the first climate.
     if p.carve_rivers {
-        // The marks fall where the reference's do ([`tail_reference`] says why); `advance` never goes back.
-        crate::progress::advance(crate::progress::EROSION);
         carve::light_block(p, s, st);
-        carve::rock_glacial(
-            p,
-            Here(s.rock.on),
-            s.sea_level,
-            &s.rock,
-            &st.temperature,
-            &mut st.geology,
-            &mut st.resistance_field,
-            &mut st.field,
-        );
-        carve::coastal(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &mut st.geology, &mut st.field);
-        crate::progress::advance(crate::progress::HYDROLOGY);
-        let traced = carve::river_trace(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &st.geology, &st.field);
-        let river = carve::river_carve(p, s.sea_level, &s.rock, traced, &mut st.geology, &mut st.field);
-        crate::progress::advance(crate::progress::CLIMATE);
-        carve::postcarve_refresh(
-            p,
-            s.sea_level,
-            s.routing,
-            s.climate_params,
-            s.weather_params,
-            &st.field,
-            &mut st.temperature,
-            &mut st.rainfall,
-            &mut st.flow_discharge,
-        );
-        st.river = Some(river);
-    } else {
-        crate::progress::advance(crate::progress::EROSION);
-        crate::progress::advance(crate::progress::HYDROLOGY);
-        crate::progress::advance(crate::progress::CLIMATE);
     }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S19 carve block", "ran" => p.carve_rivers, "field" => st.field, "rock_top" => st.geology.column().map(|c| &c.rock_top), "rock_sub" => st.geology.column().map(|c| &c.rock_sub), "contact" => st.geology.column().map(|c| &c.contact), "regolith" => st.geology.column().map(|c| &c.regolith), "volcanic_setting" => st.geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", st.geology.column().map(|c| &c.construction)));
     passes::velocity_pass(p, s.sea_level, &st.rainfall, &mut st.field);
+    // The ice age: the climate of the eroded land, and at once the ice it allows (I-4; Ruling LC item 22: on every world).
+    passes::climate_on_eroded(
+        p,
+        s.sea_level,
+        s.routing,
+        s.climate_params,
+        s.weather_params,
+        &st.field,
+        &mut st.temperature,
+        &mut st.rainfall,
+        &mut st.flow_discharge,
+    );
     passes::glacial_pass(
         p,
-        Here(!(s.rock.on && p.carve_rivers)),
+        Here(true),
         s.sea_level,
         &s.rock,
         &st.temperature,
@@ -209,7 +192,8 @@ pub(crate) fn tail_causal(
         &mut st.resistance_field,
         &mut st.field,
     );
-    passes::coastal_pass(p, Here(!p.carve_rivers), s.sea_level, &s.rock, &st.flow_discharge, &mut st.geology, &mut st.field);
+    // Its own flow, over the surface it is about to cut: the ice has just moved the drainage its estuaries follow.
+    carve::coastal(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &mut st.geology, &mut st.field);
     passes::hillslope_pass(p, s.world_top, &mut st.field);
     passes::evolve_cycles(
         p,
@@ -240,7 +224,28 @@ pub(crate) fn tail_causal(
     );
     passes::tidal_flats(p, s.sea_level, &mut st.field);
     passes::erode_finish_clamp(p, s.world_top, &mut st.field);
-    passes::passes_refresh(
+    // The repairs and the young volcano forms, on ground no erosion will touch again but the rivers.
+    let water = late::water_sites(p, &st.flow_discharge);
+    let wet = Some(water.as_slice());
+    late::edifice_pit_fill(p, s.volcanic_field, &mut st.field);
+    late::late_belt_breach(p, s.sea_level, s.causal_sea, orogen_belt, s.volcanic_field, &mut st.field);
+    late::supervolcano_row(p, s.sea_level, s.super_site, &mut st.volcanoes);
+    late::late_kinds(p, s.sea_level, s.world_top, &st.rainfall, wet, &mut st.volcanoes, &mut st.field);
+    late::dry_active_craters(p, s.sea_level, st.volcanoes.as_ref(), &mut st.field);
+    late::lava_benches(p, s.sea_level, st.volcanoes.as_ref(), &mut st.field);
+    late::coast_hold(p, s.sea_level, land_at_remap, &mut st.field);
+    // Today's rivers, on the finished land: the last to move it (I-1).
+    crate::progress::advance(crate::progress::HYDROLOGY);
+    if p.carve_rivers {
+        let traced = carve::river_trace(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &st.geology, &st.field);
+        let uncut = p.tect.dynamic_lithology.then(|| st.field.clone());
+        let river = carve::river_carve(p, s.sea_level, &s.rock, traced, &mut st.geology, &mut st.field);
+        carve::carve_lithology(uncut, &st.field, &mut st.resistance_field);
+        st.river = Some(river);
+    }
+    // Today's climate, on the land as it is returned, on every world (I-3).
+    crate::progress::advance(crate::progress::CLIMATE);
+    passes::closing_refresh(
         p,
         s.sea_level,
         s.routing,
@@ -251,14 +256,6 @@ pub(crate) fn tail_causal(
         &mut st.rainfall,
         &mut st.flow_discharge,
     );
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20 erosion passes", "ran" => p.passes.any(), "field" => st.field, "resistance_field" => st.resistance_field, "temperature" => st.temperature, "rainfall" => st.rainfall, "flow_discharge" => st.flow_discharge, "rock_top" => st.geology.column().map(|c| &c.rock_top), "rock_sub" => st.geology.column().map(|c| &c.rock_sub), "contact" => st.geology.column().map(|c| &c.contact), "regolith" => st.geology.column().map(|c| &c.regolith), "volcanic_setting" => st.geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", st.geology.column().map(|c| &c.construction)));
-    late::edifice_pit_fill(p, s.volcanic_field, &mut st.field);
-    late::late_belt_breach(p, s.sea_level, s.causal_sea, orogen_belt, s.volcanic_field, &mut st.field);
-    late::supervolcano_row(p, s.sea_level, s.super_site, &mut st.volcanoes);
-    let chan = st.river.as_ref().map(|r| r.channels.chan.as_slice());
-    late::late_kinds(p, s.sea_level, s.world_top, &st.rainfall, chan, &mut st.volcanoes, &mut st.field);
+    // Moves no cell: the basalt's row, placed on the finished land.
     late::flood_basalt_row(p, s.sea_level, s.base_raw, &st.field, &mut st.volcanoes);
-    late::dry_active_craters(p, s.sea_level, st.volcanoes.as_ref(), &mut st.field);
-    late::lava_benches(p, s.sea_level, st.volcanoes.as_ref(), &mut st.field);
-    late::coast_hold(p, s.sea_level, land_at_remap, &mut st.field);
 }

@@ -5,7 +5,7 @@
 //!
 //! - **Signatures are the data flow.** A stage takes `&` to what it reads, `&mut` to what it rewrites, and by value what
 //!   it is the last reader of (so the memory goes where it always went). A stage called before its input exists does not
-//!   compile, with one exception: S18's discharge, which exists and is empty on a carving world until S19h. Only the tail
+//!   compile, with one exception: S18's discharge, which exists and is empty on a carving world until S19h or K1. Only the tail
 //!   drivers ([`crate::tails`]) and their sub-driver [`carve::light_block`] take the whole [`GenState`].
 //! - **A stage holds what it does and whether the user asked for it (its toggle); a driver holds where it runs.** A process
 //!   that runs at one of two places takes a [`Here`] from its driver. A stage must never decide its place from `p`: a second
@@ -109,11 +109,11 @@ pub(crate) struct GenState {
     pub(crate) resistance_field: Vec<f32>,
     /// The rock column (S14's).
     pub(crate) geology: Geology,
-    /// S17's temperature, then S19h's, then S20's.
+    /// S17's temperature, then S19h's, then S20's; in the causal order S17's, K1's, K4's. The rain and the discharge likewise.
     pub(crate) temperature: Vec<f32>,
     /// S17's rain, then S19h's, then S20's.
     pub(crate) rainfall: Vec<f32>,
-    /// S18's discharge, then S19h's, then S20's. Empty between S18 and S19h on a carving world (S18's doc): not computed yet,
+    /// S18's discharge, then S19h's, then S20's. Empty between S18 and S19h (K1) on a carving world (S18's doc): not computed yet,
     /// which this type cannot say, so no stage between them may take it.
     pub(crate) flow_discharge: Vec<f32>,
     /// S19g's rivers; `None` without `carve_rivers`.

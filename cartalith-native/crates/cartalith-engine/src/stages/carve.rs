@@ -143,8 +143,8 @@ pub(crate) fn rock_glacial(
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S19e rock glacial", "field" => field, "resistance_field" => resistance_field);
 }
 
-/// **S19f, the coastal pass ahead of the trace** (GF-4, `GEOLOGY_FIRST_SCOPE.md` §4.5), with `passes.coastal`; a world
-/// without a carve runs it in S20. Reads `rainfall` through its own flow over `routing`; writes `field` and the column.
+/// **S19f, the coastal pass ahead of the trace** (GF-4, `GEOLOGY_FIRST_SCOPE.md` §4.5), with `passes.coastal`; in the reference's
+/// order a world without a carve runs it in S20, in the causal one every world runs it here. Reads `rainfall` through its own flow over `routing`; writes `field` and the column.
 pub(crate) fn coastal(
     p: &WorldParams,
     sea_level: f64,
@@ -213,9 +213,9 @@ pub(crate) struct TracedRivers {
 
 /// **S19g1, the river trace** (the first half of the census's S19g): flow, the channel network, orders, polylines and widths. DERIVES.
 ///
-/// Reads `field`, `rainfall` (S17's: the rain of the land before it was eroded, which C-2 replaces in the causal order), the
-/// column (karst runoff, carve widths) and `routing`. Writes nothing but its result. After every erosion of the block, so the network describes the surface it is cut into. The field writers after
-/// the block leave the channels and orders stale, which R1.5's C-2 ends.
+/// Reads `field`, `rainfall` (S17's in the reference's order, the rain of the land before it was eroded; K1's in the causal one), the
+/// column (karst runoff, carve widths) and `routing`. Writes nothing but its result. After every erosion of the block, so the network describes the surface it is cut into. In the
+/// reference's order later field writers leave the channels and orders stale; in the causal order there are none but the carve.
 pub(crate) fn river_trace(
     p: &WorldParams,
     sea_level: f64,
@@ -343,8 +343,8 @@ pub(crate) fn river_trace(
 /// surface. DERIVES.
 ///
 /// Consumes the trace. Writes `field`, the column's regolith when the rock processes are on, and the returned
-/// [`RiverNetwork`]. Its `river_floor` is the carved height **here**; S20 to S24 can move those cells after it (R1.5's
-/// C-2 and invariant I-2 of `CAUSAL_ORDER_DESIGN.md` §4.4).
+/// [`RiverNetwork`]. Its `river_floor` is the carved height **here**: in the reference's order S20 to S24 can move those
+/// cells after it, in the causal one nothing does (invariant I-2 of `CAUSAL_ORDER_DESIGN.md` §4.4).
 pub(crate) fn river_carve(
     p: &WorldParams,
     sea_level: f64,
@@ -382,13 +382,26 @@ pub(crate) fn river_carve(
     RiverNetwork { channels: ch, stream_order: order, river_mask: rmask, river_floor: rfloor }
 }
 
+/// **K3, the lithology after the carve** (FR-1's fault 10, Ruling LC item 22; the causal order's own stage): the river carve, the
+/// deepest cut, exposes other rock as the erosion before it did ([`dynamic_lithology`], the same kernel and constant).
+///
+/// Reads `uncut`, the land before the carve, and `field`; writes `resistance_field`. `uncut` is `None` exactly when
+/// `tect.dynamic_lithology` is off (both boundaries), and nothing runs. The reference's order must never call it: there
+/// `resistance_field` keeps the strength from before the carve, and a gorge floor reads as soft as the plateau beside it.
+pub(crate) fn carve_lithology(uncut: Option<Vec<f32>>, field: &[f32], resistance_field: &mut [f32]) {
+    if let Some(uncut) = uncut {
+        recompute_resistance_after_erosion(resistance_field, &uncut, field, 6.0);
+    }
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "K3 lithology after carve", "resistance_field" => resistance_field);
+}
+
 /// **S19h, the refresh after the carve** (`computeFlow(true); refreshClimate();`): discharge, temperature and rain on the
 /// carved land. REPLACES all three.
 ///
 /// Reads the carved `field` and the **priming** `rainfall`, which weights the discharge before the new rain is simulated:
 /// the reference's order, and the opposite of [`crate::refresh_climate`]'s, which simulates first. The two are not duplicates and
-/// must never be merged. This one belongs to the reference's order alone, where the goldens pin it: R1.5's C-2 gives the
-/// causal order two refreshes, before the ice and after the last field writer, and both are [`crate::refresh_climate`].
+/// must never be merged. This one belongs to the reference's order alone, where the goldens pin it. The
+/// causal order has two refreshes, before the ice and after the last field writer, and both are [`crate::refresh_climate`].
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn postcarve_refresh(
     p: &WorldParams,

@@ -1,13 +1,13 @@
-//! Stages S21 to S24: the repairs and the late volcano forms on the finished field. All four move it after the rivers and
-//! the climate were computed from it. See the parent module for the rules these functions keep.
+//! Stages S21 to S24 and K2: the repairs and the late volcano forms on the eroded field. In the reference's order all four move it
+//! after the rivers and the climate were computed from it; in the causal one the rivers and the closing climate follow them. See the parent module for the rules these functions keep.
 
 use crate::{breach_leaves_deep_sea, WorldParams};
 use std::sync::Arc;
 
 /// **S21, the edifice pit fill** (owner Ruling CO): fills the closed hollows on volcano flanks. DERIVES.
 ///
-/// Reads `volcanic_field`; writes `field`. After every stage that can cut them again, which is why it is this late; flow,
-/// rivers and climate are not recomputed after it. R1.5's C-2 moves it before the trace.
+/// Reads `volcanic_field`; writes `field`. After every stage that can cut them again, which is why it is this late. In the
+/// reference's order flow, rivers and climate are not recomputed after it; the causal order runs it before the trace.
 pub(crate) fn edifice_pit_fill(p: &WorldParams, volcanic_field: &[f32], field: &mut [f32]) {
     let (gw, gh) = (p.gw, p.gh);
     // Owner Ruling CO (2026-10-18): fill the closed hollows left on edifice
@@ -31,7 +31,7 @@ pub(crate) fn edifice_pit_fill(p: &WorldParams, volcanic_field: &[f32], field: &
 ///   runs), `volcanic_field`, `sea_level`, and `causal_sea` for whether a causal belt was drawn.
 /// - Writes: `field` (notched sills, filled hollows below the sea). Must never touch the open sea.
 ///
-/// After the carve, so it can move a river cell; R1.5's C-2 moves it before the trace. Its flood reads the world seam as a
+/// In the reference's order it runs after the carve and can move a river cell; the causal order runs it before the trace. Its flood reads the world seam as a
 /// map edge (F-05, Ruling LC item 18: fixed after C-2).
 pub(crate) fn late_belt_breach(
     p: &WorldParams,
@@ -144,12 +144,12 @@ pub(crate) fn supervolcano_row(
 
 /// **S23b, the late kinds** (VA-6): lava domes and maars, stamped on the field and appended to the table. ADDS.
 ///
-/// - Reads: `sea_level`, `world_top`, `rainfall` and `chan` (the river cells; `None` without a carve, which this reads as
-///   "no river anywhere", so it must never stand in for "not traced yet").
+/// - Reads: `sea_level`, `world_top`, `rainfall` and `chan` (the river cells: the traced ones in the reference's order, K2's mask of where
+///   they will run in the causal one; `None` without a carve, which this reads as "no river anywhere", so it must never stand in
+///   for "not traced yet").
 /// - Writes: `field` and `volcanoes`.
 ///
-/// Late so the young forms stand uncut; the climate and the discharge do not see them. R1.5's C-2 moves it before the trace
-/// and hands it a water mask in place of `chan`.
+/// Late so the young forms stand uncut by erosion and ice. In the reference's order the climate and the discharge do not see them.
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn late_kinds(
     p: &WorldParams,
@@ -178,7 +178,7 @@ pub(crate) fn late_kinds(
 /// **S23c, the flood basalt's row** (Ruling DJ item 4): one table row, drawn and never stamped. ADDS a row; moves no cell.
 ///
 /// Reads `field` and `base_raw` (its site) and `sea_level`; appends to `volcanoes`. Must stay the last stage that appends, so
-/// no row's index moves. R1.5's C-2 runs it on the carved field.
+/// no row's index moves. The causal order runs it on the finished land.
 pub(crate) fn flood_basalt_row(
     p: &WorldParams,
     sea_level: f64,
@@ -247,8 +247,9 @@ pub(crate) fn lava_benches(p: &WorldParams, sea_level: f64, volcanoes: Option<&A
 /// **S24, the coast hold** (Ruling IH): land the remap kept that has since sunk to the sea is set one metre above it. ADDS.
 ///
 /// Reads `sea_level` and `land_at_remap` (S12's, by value: this is its last reader; `None` without the remap, and nothing
-/// runs). Writes `field`. The last field writer, so it holds the coast against every stage above; it can lift a carved
-/// river cell, which R1.5's C-2 ends by carving last (C-3 counts them).
+/// runs). Writes `field`. In the reference's order the last field writer, where it can lift a carved river cell. In the causal
+/// order the river carve follows it: that never takes land under the sea (`carve_channel_network`'s `CARVE_LAND_MARGIN`), so the
+/// coast stays held and no river cell is lifted (I-10).
 pub(crate) fn coast_hold(p: &WorldParams, sea_level: f64, land_at_remap: Option<Vec<bool>>, field: &mut [f32]) {
     // Ruling IH keeps the coastline: the remap lowers the coastal fringe to tens of metres, and the
     // carve and erosion passes then cut 200-850 of its cells per world under the sea (measured
@@ -262,4 +263,21 @@ pub(crate) fn coast_hold(p: &WorldParams, sea_level: f64, land_at_remap: Option<
         }
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S24 coast hold", "field" => field);
+}
+
+/// **K2, the water sites** (the causal order's own stage): 1 on every cell where the rivers will run, as far as is known before they are
+/// traced. DERIVES. [`late_kinds`] reads it where the reference's order hands it the traced channels.
+///
+/// Reads `flow_discharge`, K1's (or, with one of those passes on, what S20e or S20f left). The bar is the trace's own on a world with
+/// integrated drainage (the app): [`cartalith_hydrology::river_flow_thresh`] over the river density, and strictly above it. Without
+/// integration the trace also eases the bar on steep ground (`build_channels_routed_with`), which this leaves out. The
+/// two masks still differ a little: the trace routes the land as it is by then, on karst's thinner runoff. A discharge that was never
+/// computed is a bug and not a dry world, so an empty one panics.
+pub(crate) fn water_sites(p: &WorldParams, flow_discharge: &[f32]) -> Vec<u8> {
+    assert_eq!(flow_discharge.len(), p.gw * p.gh, "no discharge to site water by");
+    let density = if p.river_density > 0.0 { p.river_density } else { 1.0 };
+    let bar = cartalith_hydrology::river_flow_thresh(p.gw, p.gh, p.gw, p.map_width_km) / density;
+    let water: Vec<u8> = flow_discharge.iter().map(|&q| u8::from(f64::from(q) > bar)).collect();
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "K2 water sites", "water" => water);
+    water
 }

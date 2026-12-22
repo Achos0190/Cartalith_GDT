@@ -2,7 +2,7 @@
 //! each, S20a to S20i. The app runs the ice only; with every toggle off (the parity default) none does anything. Each tests its
 //! own toggle and prints its trace row either way. Their order is the tail driver's ([`crate::tails`]); in the reference's, the
 //! ice reads the last climate there is (S19h's, or S17's on a world without a carve) and the rivers are not traced again
-//! after them. See the parent module for the rules these functions keep.
+//! after them; in the causal one they run between the light erosion and the rivers, and K1 and K4 are that order's refreshes. See the parent module for the rules these functions keep.
 
 use super::{Here, Routing};
 use crate::{refresh_climate_routed, Geology, RockContext, WorldParams};
@@ -45,8 +45,9 @@ pub(crate) fn velocity_pass(p: &WorldParams, sea_level: f64, rainfall: &[f32], f
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S20a velocity", "ran" => q.velocity, "field" => field);
 }
 
-/// **S20b, the ice** (`passes.glacial`): the app's one pass. Reads `temperature` (S19h's, or S17's without a carve); writes
-/// `field`, `resistance_field` and the column. The reference order runs it here on every world whose ice S19e did not run.
+/// **S20b, the ice** (`passes.glacial`): the app's one pass. Reads `temperature` (S19h's, or S17's without a carve; K1's, of the
+/// very land it meets, in the causal order); writes `field`, `resistance_field` and the column. The reference order runs it here on
+/// every world whose ice S19e did not run, the causal order on every world.
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn glacial_pass(
     p: &WorldParams,
@@ -324,4 +325,48 @@ pub(crate) fn passes_refresh(
         refresh_climate_routed(p, sea_level, routing, field, climate_params, weather_params, temperature, rainfall, flow_discharge);
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S20i refresh", "temperature" => temperature, "rainfall" => rainfall, "flow_discharge" => flow_discharge);
+}
+
+/// **K1, the climate on the eroded land** (CO-8; owner Ruling LC item 22; the causal order's own stage): [`crate::refresh_climate`] on the
+/// land the ice is about to meet. REPLACES `temperature`, `rainfall` and `flow_discharge`, and reads none of them.
+///
+/// Read by the ice (its temperature), the coastal pass, the river trace (its rain) and [`super::late::water_sites`] (its
+/// discharge). Runs on every world, under no toggle, so none of those ever meets a missing or an older value. Nothing may move
+/// the land between it and the ice (I-4): that is what puts the ice where the climate allows it.
+#[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
+pub(crate) fn climate_on_eroded(
+    p: &WorldParams,
+    sea_level: f64,
+    routing: &Routing,
+    climate_params: &ClimateParams,
+    weather_params: &WeatherParams,
+    field: &[f32],
+    temperature: &mut Vec<f32>,
+    rainfall: &mut Vec<f32>,
+    flow_discharge: &mut Vec<f32>,
+) {
+    refresh_climate_routed(p, sea_level, routing, field, climate_params, weather_params, temperature, rainfall, flow_discharge);
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "K1 climate on eroded", "temperature" => temperature, "rainfall" => rainfall, "flow_discharge" => flow_discharge);
+}
+
+/// **K4, the closing refresh** (Q-2, RX-01; the causal order's own stage): [`crate::refresh_climate`] on the finished land, so the world's
+/// stored climate and discharge are its own, and a recompute with nothing edited changes nothing. REPLACES `temperature`,
+/// `rainfall` and `flow_discharge`, and reads none of them.
+///
+/// Runs on every world, under no toggle (the reference's S20i runs only with a pass on), and after it nothing may move the land
+/// (I-3).
+#[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
+pub(crate) fn closing_refresh(
+    p: &WorldParams,
+    sea_level: f64,
+    routing: &Routing,
+    climate_params: &ClimateParams,
+    weather_params: &WeatherParams,
+    field: &[f32],
+    temperature: &mut Vec<f32>,
+    rainfall: &mut Vec<f32>,
+    flow_discharge: &mut Vec<f32>,
+) {
+    refresh_climate_routed(p, sea_level, routing, field, climate_params, weather_params, temperature, rainfall, flow_discharge);
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "K4 closing refresh", "temperature" => temperature, "rainfall" => rainfall, "flow_discharge" => flow_discharge);
 }
