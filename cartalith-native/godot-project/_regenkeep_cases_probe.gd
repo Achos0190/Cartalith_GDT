@@ -288,11 +288,14 @@ func turnfaction() -> void:
 	var left: int = gone.get_factions().size()
 	g.recompute_civilisation()
 	g.civ_add_year(100)
+	g.civ_add_year(200)
 	g.civ_delete_settlement(2)
 	g.recompute_civilisation()
-	g.civ_add_year(200)
+	# Adding the next year records the one the cursor stands on.
+	g.civ_add_year(300)
+	_step("premise: a settlement went between two years", g.civ_year_diff_removed(200).size() == 1)
 	var removed: Array = g.civ_year_diff_removed(200)
-	var owner := func(w: WorldGen, x: int, y: int) -> int: return int(w.sample_cell(x, y).get("faction", -1))
+	var owner := func(w: WorldGen, x: int, y: int) -> int: return int(w.sample_cell(x, y).get("controlling_faction", -1))
 	var t: Dictionary = g.get_settlements()[1]
 	g.civ_goto_year(100)
 	var claimed := []
@@ -304,7 +307,7 @@ func turnfaction() -> void:
 		var tag := "live: " if w == g else "reopened: "
 		_again(w)
 		_step(tag + "the added faction is back with its town", _faction(w, mine).get("name") == "Mine" and int(w.get_settlements()[1]["faction"]) == mine, _faction(w, mine))
-		_step(tag + "both years are", Array(w.civ_get_timeline_years()) == [100, 200], w.civ_get_timeline_years())
+		_step(tag + "the years are", Array(w.get_civ_timeline_years()) == [100, 200, 300], w.get_civ_timeline_years())
 		_step(tag + "with the same difference", w.civ_year_diff_removed(200).size() == removed.size() and removed.size() == 1, w.civ_year_diff_removed(200))
 		var r: Dictionary = w.civ_year_diff_removed(200)[0] if w.civ_year_diff_removed(200).size() > 0 else {}
 		_step(tag + "on the turned map", int(r.get("x", -1)) == posmod(int(removed[0]["x"]) - off, 256), [r, removed[0]])

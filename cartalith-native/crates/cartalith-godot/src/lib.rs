@@ -8188,6 +8188,10 @@ struct WorldGen {
     /// and redo, saved in `drafts/sculpt.json` (`baked`), emptied with the world (`release_world`, `absorb`,
     /// `load_save`).
     height_log: regen_keep::HeightLog,
+    /// FX-08a: the settlement layer that "Center landmasses" took off the map, turned with it and without its grids
+    /// (`regen_turn.rs`). A same-seed regenerate puts it back; it is saved in `drafts/sculpt.json` until then. `None`
+    /// whenever [`Self::civ`] is not: a layer is on the map or held, never both.
+    turned_civ: Option<CivData>,
     /// FX-08a: the user's own data after a keeping regenerate that failed (`run_generation`): there is no world then, and
     /// the next regenerate starts from this. `None` at every other time. Dropped by every other way into a world.
     regen_held: Option<regen_bridge::KeptUser>,
@@ -8515,6 +8519,7 @@ impl IRefCounted for WorldGen {
             lat_s: 5.0,
             civ: None,
             height_log: Default::default(),
+            turned_civ: None,
             regen_held: None,
             regen_report: Default::default(),
             seed: 0,
@@ -9058,6 +9063,7 @@ impl WorldGen {
         self.labels = None;
         self.infra = None;
         self.height_log = Default::default();
+        self.turned_civ = None;
         self.regen_report = Default::default();
         // Snapshots of the previous world's height field, which `absorb`
         // clears anyway and which are meaningless over the next world.
@@ -9397,6 +9403,7 @@ impl WorldGen {
         self.conflicts = cartalith_civ::conflict::ConflictStore::new();
         // Here as well as in `release_world`: an import reaches only this function.
         self.height_log = Default::default();
+        self.turned_civ = None;
         self.regen_report = Default::default();
         // The project-scoped half of the Markdown Vault, for exactly the reason
         // `undo`/`redo`/`landmark_store` are cleared above: a knowledge link
@@ -10867,9 +10874,9 @@ impl WorldGen {
                 "reason" => "Center landmasses applies only in Whole-world mode -- the map wraps in longitude there. In Region mode the edges are hard borders, so there is nothing to re-centre." };
         };
         if r.offset != 0 {
-            // Both hold coordinates into the grid that just rotated under
-            // them. Dropping beats silently drifting.
-            let civ = self.civ.take();
+            // It holds coordinates into the grid that just rotated under it.
+            // Dropping beats silently drifting. The settlement layer leaves
+            // the map for the same reason, in `log_turn` below.
             self.sculpt = None;
             // Same line, same reason, that `absorb()` and the project loader
             // already run: a landmark is a grid coordinate plus terrain
@@ -10880,7 +10887,7 @@ impl WorldGen {
             // SP-4: conflicts are grid coordinates too, and `civ` is gone.
             self.conflicts = cartalith_civ::conflict::ConflictStore::new();
             // FX-08a: a same-seed regenerate turns the world again, with everything from before this turn.
-            self.log_turn(r.offset, civ);
+            self.log_turn(r.offset);
             // ED-02: this rewrites the height field (and ~20 sibling grids)
             // with no undo step, so the history window is the only place it
             // can be seen at all. Inside the `offset != 0` branch for the
@@ -12154,6 +12161,7 @@ impl WorldGen {
         self.world_name = save.params.name.clone();
         // FX-08a: the opened world's own log comes with its sculpt document (`project_open`).
         self.height_log = Default::default();
+        self.turned_civ = None;
         self.regen_held = None;
         self.regen_report = Default::default();
         // Owner Ruling AU: a legacy flat archive's settlements, faction

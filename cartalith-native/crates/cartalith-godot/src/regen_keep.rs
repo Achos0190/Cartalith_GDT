@@ -124,22 +124,7 @@ pub(crate) enum HeightOp {
         offset: usize,
         /// The prints of the marks there were (`WorldGen::mark_prints`): the ones to turn along. Empty once they were.
         marks: BTreeSet<String>,
-        /// What the button dropped. Empty once a regenerate has brought it back.
-        dropped: Dropped,
     },
-}
-
-/// What is left of a settlement layer that a turn of the map dropped, in the columns of the turned map.
-#[derive(Debug, Clone, Default, PartialEq)]
-pub(crate) struct Dropped {
-    /// Every settlement: a regenerate gives the ones that come back their ids and edits again.
-    pub towns: Vec<ParkedPlace>,
-    /// The id counter.
-    pub next_tid: u64,
-    /// Each province's id and its seat's.
-    pub provinces: Vec<(i32, u64)>,
-    /// The painted borders: one faction a cell, empty for none.
-    pub claims: Vec<u8>,
 }
 
 /// The label of a [`HeightOp::Turn`], in the log and in the save.
@@ -228,22 +213,6 @@ impl HeightLog {
         }
     }
 
-    /// What the turns dropped. Only the newest turn that holds something can hold any: a later one takes it over.
-    pub fn dropped(&self) -> Option<&Dropped> {
-        self.ops.iter().rev().find_map(|o| if let HeightOp::Turn { dropped, .. } = o { (*dropped != Dropped::default()).then_some(dropped) } else { None })
-    }
-
-    /// The same, taken out of the log.
-    pub fn take_dropped(&mut self) -> Dropped {
-        let held = self.dropped().cloned().unwrap_or_default();
-        for o in &mut self.ops {
-            if let HeightOp::Turn { dropped, .. } = o {
-                *dropped = Dropped::default();
-            }
-        }
-        held
-    }
-
     /// By how many columns the ground stands turned, all turns together.
     pub fn total_offset(&self) -> usize {
         self.ops.iter().map(|o| if let HeightOp::Turn { offset, .. } = o { *offset } else { 0 }).sum()
@@ -276,7 +245,6 @@ impl HeightLog {
 
     /// The log of the ground a regenerate just made: the sculpting and the turns that were applied again, and nothing else.
     pub fn after_regenerate(mut self) -> Self {
-        self.take_dropped();
         self.marks_turned();
         self.ops.retain(|o| !matches!(o, HeightOp::Other(_)));
         HeightLog { ops: self.ops, undone: Vec::new(), unlogged: false }
@@ -503,6 +471,24 @@ fn shape(c: &Continent) -> [usize; 5] {
     [c.cells, c.min_x, c.min_y, c.max_x, c.max_y]
 }
 
+/// Where each landmass of `civ` went when the map was turned: takes its new shape from `lands`, the landmasses of the
+/// turned ground, and gives it to the names filed by the old one. A turn changes neither a landmass' rows nor its size, but
+/// for the few cells smoothed at the map's old edge; hence the 2 % (a judgement). One without a match keeps its old shape,
+/// so its given name waits and is reported.
+pub(crate) fn turn_landmasses(civ: &mut CivData, lands: &[Continent]) {
+    let mut free: Vec<&Continent> = lands.iter().collect();
+    for c in &mut civ.continents {
+        let near = |n: &&Continent| n.min_y == c.min_y && n.max_y == c.max_y && n.cells.abs_diff(c.cells) * 50 <= c.cells;
+        let Some(i) = (0..free.len()).filter(|&i| near(&free[i])).min_by_key(|&i| free[i].cells.abs_diff(c.cells)) else { continue };
+        let was = shape(c);
+        let n = free.swap_remove(i);
+        (c.cells, c.min_x, c.max_x, c.cx, c.cy) = (n.cells, n.min_x, n.max_x, n.cx, n.cy);
+        for g in civ.places.given.continents.iter_mut().filter(|g| g.0 == was) {
+            g.0 = shape(c);
+        }
+    }
+}
+
 impl GivenNames {
     /// Records the names that the provinces `ids` and every landmass of `civ` have now. Must be called right after they
     /// were given. An earlier name of the same thing is replaced.
@@ -563,11 +549,14 @@ pub(crate) struct Network {
     pub no_lanes: bool,
 }
 
-/// One end of a sea lane as a stable number: the settlement on that cell, or the cell itself for a river mouth (bit 52
-/// set, which no settlement id reaches and which JSON numbers still hold exactly).
+/// Marks a lane end that is a river mouth: bit 52, which no settlement id reaches and which JSON numbers still hold exactly.
+const MOUTH: u64 = 1 << 52;
+
+/// One end of a sea lane as a stable number: the settlement on that cell, or the cell itself for a river mouth ([`MOUTH`],
+/// the row from bit 20 on, the column below).
 fn lane_end(p: Option<&(f64, f64)>, by_cell: &HashMap<(usize, usize), u64>) -> u64 {
     let (x, y) = p.map_or((0, 0), |p| (p.0.max(0.0) as usize, p.1.max(0.0) as usize));
-    by_cell.get(&(x, y)).copied().unwrap_or((1 << 52) | ((y as u64) << 20) | x as u64)
+    by_cell.get(&(x, y)).copied().unwrap_or(MOUTH | ((y as u64) << 20) | x as u64)
 }
 
 /// The cells of a lane's ends and its number of points. A lane has no id; these are whole numbers, so they survive a
@@ -600,6 +589,19 @@ impl Network {
         let mut roads: Vec<_> = civ_way_tid_index(ways, settlements).into_iter().collect();
         roads.sort_unstable();
         Network { roads, lanes: lane_identities(lanes, settlements).into_iter().zip(lanes.iter().map(lane_mark)).collect(), ..Default::default() }
+    }
+
+    /// Moves every cell in it to the column `col` says, with a re-centred map.
+    pub fn turn(&mut self, col: impl Fn(usize) -> usize) {
+        let end = |e: u64| if e & MOUTH == 0 { e } else { (e & !0xF_FFFF) | col((e & 0xF_FFFF) as usize) as u64 };
+        let id = |(a, b, n): WayIdentity| (end(a).min(end(b)), end(a).max(end(b)), n);
+        for (k, mark) in &mut self.lanes {
+            *k = id(*k);
+            for x in [0, 2] {
+                mark[x] = col(mark[x].max(0) as usize) as i64;
+            }
+        }
+        self.gone_lanes = std::mem::take(&mut self.gone_lanes).into_iter().map(id).collect();
     }
 
     /// What the user removed from it: the four last members, `ways` and `lanes` being the live ones.
@@ -793,16 +795,15 @@ pub(crate) struct OldCiv {
 }
 
 impl OldCiv {
-    /// What stands in for a civilisation that is not there: re-centring the map drops it, and what the user filed against
-    /// its settlements stays. Known of it are what the turn held on to (`d`) and the ids in use: new settlements are
-    /// numbered above `highest` as well, so none of those ids comes to mean another town.
-    pub fn unknown(d: Dropped, highest: u64) -> Self {
+    /// What stands in for a civilisation that is not there, when there are still things filed by its ids: new settlements are
+    /// numbered above `highest`, so none of those ids comes to mean another town.
+    pub fn unknown(highest: u64) -> Self {
         OldCiv {
             settlements: Vec::new(),
-            places: PlaceRecord { generated: Some(Vec::new()), parked: d.towns, ..Default::default() },
+            places: PlaceRecord { generated: Some(Vec::new()), ..Default::default() },
             extras: PlaceExtrasTable::default(),
             village_tids: HashSet::new(),
-            next_tid: d.next_tid.max(highest.saturating_add(1)),
+            next_tid: highest.saturating_add(1),
             way_tids: HashMap::new(),
             removed: Network::default(),
             given: GivenNames::default(),
@@ -812,8 +813,7 @@ impl OldCiv {
             year: 0,
             territory_year: None,
             names_tracked: true,
-            // Without a name: a province takes its seat's.
-            provinces: d.provinces.into_iter().map(|(id, seat)| OldProvince { id, seat, seat_name: String::new(), name: String::new() }).collect(),
+            provinces: Vec::new(),
             continents: Vec::new(),
             belief: Default::default(),
         }
@@ -825,13 +825,6 @@ impl OldCiv {
         live.iter_mut().for_each(|s| s.placement.x = col(s.placement.x));
         places.each_settlement(|s| s.placement.x = col(s.placement.x));
         (live, places)
-    }
-
-    /// What is left of this layer when the map is turned, still in its own columns: every settlement as something that
-    /// waits for its place. The painted borders are the caller's to add.
-    pub fn into_dropped(self) -> Dropped {
-        let (made, by_hand) = candidates(&self, &self.settlements, &self.places);
-        Dropped { towns: made.into_iter().chain(by_hand).collect(), next_tid: self.next_tid, provinces: self.provinces.iter().map(|p| (p.id, p.seat)).collect(), claims: Vec::new() }
     }
 
     /// The settlement ids that this layer itself names: the towns of the recorded years, the ends of removed roads and

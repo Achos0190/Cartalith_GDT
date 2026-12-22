@@ -458,13 +458,30 @@ struct ParkedDto {
 /// `cells` (a paint layer, `0` unpainted) as `first cell, length, value` runs: a painted border is a few filled blobs,
 /// so runs are two orders shorter than a pair per cell.
 fn paint_runs(cells: Option<&[u8]>) -> Vec<u32> {
+    value_runs(cells.unwrap_or_default().iter().map(|&v| u32::from(v)))
+}
+
+/// The cells that are not `0` as `first cell, length, value` runs.
+fn value_runs(cells: impl Iterator<Item = u32>) -> Vec<u32> {
     let mut out: Vec<u32> = Vec::new();
-    for (i, &v) in cells.unwrap_or_default().iter().enumerate().filter(|(_, v)| **v != 0) {
+    for (i, v) in cells.enumerate().filter(|(_, v)| *v != 0) {
         let i = i as u32;
         match out.as_mut_slice() {
-            [.., first, len, value] if *first + *len == i && *value == u32::from(v) => *len += 1,
-            _ => out.extend([i, 1, u32::from(v)]),
+            [.., first, len, value] if *first + *len == i && *value == v => *len += 1,
+            _ => out.extend([i, 1, v]),
         }
+    }
+    out
+}
+
+/// The `n` cells back from [`value_runs`]. A run past the grid is cut: the document is a file, so it is never trusted to
+/// index.
+fn grid_from_runs(runs: &[u32], n: usize) -> Vec<u32> {
+    let mut out = vec![0; n];
+    let (runs, _) = runs.as_chunks::<3>();
+    for &[first, len, v] in runs {
+        let a = (first as usize).min(n);
+        out[a..a.saturating_add(len as usize).min(n)].fill(v);
     }
     out
 }
@@ -5227,7 +5244,12 @@ impl WorldGen {
                     s.committed = doc.committed;
                 }
                 // FX-08a: and its record of the strokes, for the same reason only here.
-                self.height_log = height_log_from_doc(&doc, (self.gw.max(0) as usize) * (self.gh.max(0) as usize));
+                self.height_log = height_log_from_doc(&doc);
+            }
+            if let (Some(l), None) = (doc.layer.as_ref(), self.civ.as_ref())
+                && let Some((civ, tools)) = held_layer_from_dto(l, &mut data, grid, self.seed as u32, &mut restore_warnings)
+            {
+                (self.turned_civ, self.civ_tools) = (Some(civ), Some(tools));
             }
         }
 
@@ -5552,6 +5574,9 @@ struct SculptDoc {
     /// holds a sculpt commit: a document with `committed` and none (every save before 2026-12-22) says it already.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     unlogged: bool,
+    /// FX-08a: the settlement layer held off a re-centred map ([`HeldLayerDto`]). Omitted when there is none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    layer: Option<HeldLayerDto>,
 }
 
 /// One [`regen_keep::HeightOp`]: `op` is `"sculpt"` with its stamps, or another edit's undo label.
@@ -5561,22 +5586,57 @@ struct HeightOpDto {
     op: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     stamps: Vec<SculptStampDto>,
-    /// For a re-centring ([`regen_keep::HeightOp::Turn`]): by how many columns, the prints of the marks there were, the
-    /// settlements it dropped and their id counter. Without `offset` it cannot be applied again, and reads as any other edit.
+    /// For a re-centring ([`regen_keep::HeightOp::Turn`]): by how many columns, and the prints of the marks there were.
+    /// Without `offset` it cannot be applied again, and reads as any other edit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     offset: Option<usize>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     marks: Vec<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    towns: Vec<ParkedDto>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    next_id: Option<u64>,
-    /// The provinces it dropped, `[id, seat]`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    provinces: Vec<(i32, u64)>,
-    /// The painted borders it dropped, as [`SettlementsDoc::claim_paint`].
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    claim_paint: Vec<u32>,
+}
+
+/// FX-08a: the settlement layer a re-centred map holds off the map (`WorldGen::turned_civ`): the documents a project with
+/// that layer on the map would carry, by slot, and each recorded year's claims as [`value_runs`] (they are rasters there).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+struct HeldLayerDto {
+    #[serde(default)]
+    documents: BTreeMap<String, serde_json::Value>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    claims: BTreeMap<i64, Vec<u32>>,
+}
+
+/// `civ` and its tools' part (the painted borders, the name stream) for the save.
+fn held_layer_dto(civ: &CivData, tools: Option<&crate::civ_tools_bridge::CivTools>) -> HeldLayerDto {
+    let mut docs = BTreeMap::new();
+    civ_documents(civ, tools, &mut docs);
+    let claims = |y: &cartalith_civ::timeline::TimelineSnapshot| {
+        let g = cartalith_civ::timeline::civ_territory_at(&civ.timeline, y.year).filter(|g| !g.is_empty())?;
+        Some((y.year, value_runs(g.iter().map(|&v| v as u32))))
+    };
+    HeldLayerDto {
+        documents: docs.into_iter().filter_map(|(slot, t)| Some((slot, serde_json::from_str(&t).ok()?))).collect(),
+        claims: civ.timeline.iter().filter_map(claims).collect(),
+    }
+}
+
+/// The reverse of [`held_layer_dto`], through the readers a layer on the map goes through: `data`'s own documents and
+/// rasters step aside for the held ones meanwhile. `n` is the world's cell count.
+fn held_layer_from_dto(dto: &HeldLayerDto, data: &mut cartalith_io::ProjectData, (gw, gh): (usize, usize), seed: u32, warnings: &mut Vec<String>) -> Option<(CivData, crate::civ_tools_bridge::CivTools)> {
+    let n = gw * gh;
+    let years = dto.claims.iter().map(|(&y, runs)| (y, grid_from_runs(runs, n).into_iter().map(|v| v as i32).collect())).collect();
+    let aside = (
+        std::mem::replace(&mut data.documents, dto.documents.clone()),
+        std::mem::take(&mut data.rasters),
+        std::mem::replace(&mut data.history_territory, years),
+    );
+    let held = civ_from_project(data, n, warnings).map(|mut c| {
+        // The tools take painted borders only over a claim grid; this layer's is made again with the next world.
+        c.territory = vec![0; n];
+        let tools = civ_tools_for_reopen(gw, gh, &c, seed, data);
+        c.territory = Vec::new();
+        (c, tools)
+    });
+    (data.documents, data.rasters, data.history_territory) = aside;
+    held
 }
 
 /// `op`'s word for a sculpt commit.
@@ -5594,16 +5654,7 @@ fn height_log_members(log: &regen_keep::HeightLog) -> (Vec<HeightOpDto>, bool) {
             regen_keep::HeightOp::Sculpt(s) if s.is_empty() => None,
             regen_keep::HeightOp::Sculpt(s) => Some(HeightOpDto { op: OP_SCULPT.to_string(), stamps: s.iter().map(|s| sculpt_stamp_to_dto(s, false)).collect(), ..Default::default() }),
             regen_keep::HeightOp::Other(l) => Some(HeightOpDto { op: l.clone(), ..Default::default() }),
-            regen_keep::HeightOp::Turn { offset, marks, dropped } => Some(HeightOpDto {
-                op: regen_keep::TURN_LABEL.to_string(),
-                offset: Some(*offset),
-                marks: marks.iter().cloned().collect(),
-                towns: parked_dtos(&dropped.towns),
-                next_id: (dropped.next_tid > 0).then_some(dropped.next_tid),
-                provinces: dropped.provinces.clone(),
-                claim_paint: paint_runs(Some(&dropped.claims)),
-                ..Default::default()
-            }),
+            regen_keep::HeightOp::Turn { offset, marks } => Some(HeightOpDto { op: regen_keep::TURN_LABEL.to_string(), offset: Some(*offset), marks: marks.iter().cloned().collect(), ..Default::default() }),
         })
         .collect();
     let unlogged = log.unlogged && baked.iter().any(|o| o.op == OP_SCULPT);
@@ -5611,8 +5662,8 @@ fn height_log_members(log: &regen_keep::HeightLog) -> (Vec<HeightOpDto>, bool) {
 }
 
 /// The log back. A stamp of a feature this build does not know cannot be baked again, so it sets `unlogged` rather
-/// than disappearing. `cells`: the size of the grid.
-fn height_log_from_doc(doc: &SculptDoc, cells: usize) -> regen_keep::HeightLog {
+/// than disappearing.
+fn height_log_from_doc(doc: &SculptDoc) -> regen_keep::HeightLog {
     let mut log = regen_keep::HeightLog { unlogged: doc.unlogged || (doc.committed && !doc.baked.iter().any(|o| o.op == OP_SCULPT)), ..Default::default() };
     for o in &doc.baked {
         if o.op == OP_SCULPT {
@@ -5620,13 +5671,7 @@ fn height_log_from_doc(doc: &SculptDoc, cells: usize) -> regen_keep::HeightLog {
             log.unlogged |= stamps.len() < o.stamps.len();
             log.ops.push(regen_keep::HeightOp::Sculpt(stamps));
         } else if let (regen_keep::TURN_LABEL, Some(offset)) = (o.op.as_str(), o.offset) {
-            let dropped = regen_keep::Dropped {
-                towns: parked_from_dtos(&o.towns),
-                next_tid: o.next_id.unwrap_or_default(),
-                provinces: o.provinces.clone(),
-                claims: paint_from_runs(&o.claim_paint, cells).unwrap_or_default(),
-            };
-            log.ops.push(regen_keep::HeightOp::Turn { offset, marks: o.marks.iter().cloned().collect(), dropped });
+            log.ops.push(regen_keep::HeightOp::Turn { offset, marks: o.marks.iter().cloned().collect() });
         } else {
             log.ops.push(regen_keep::HeightOp::Other(o.op.clone()));
         }
@@ -6011,6 +6056,7 @@ impl WorldGen {
     #[func]
     fn sculpt_document_json(&self) -> GString {
         let (baked, unlogged) = height_log_members(&self.height_log);
+        let layer = self.turned_civ.as_ref().map(|c| held_layer_dto(c, self.civ_tools.as_ref()));
         let Some(s) = self.sculpt.as_ref() else {
             // Re-centring the map drops the editor but not what was sculpted, and that record must not go with a save.
             let committed = self.height_log.sculpts().next().is_some() || self.height_log.unlogged;
@@ -6018,7 +6064,7 @@ impl WorldGen {
                 return GString::new();
             }
             let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
-            let doc = SculptDoc { gw, gh, committed, baked, unlogged, ..Default::default() };
+            let doc = SculptDoc { gw, gh, committed, baked, unlogged, layer, ..Default::default() };
             return serde_json::to_string(&doc).map_or_else(|_| GString::new(), |t| GString::from(&t));
         };
         let doc = SculptDoc {
@@ -6038,6 +6084,7 @@ impl WorldGen {
             committed: s.committed,
             baked,
             unlogged,
+            layer,
         };
         serde_json::to_string(&doc).map_or_else(|_| GString::new(), |t| GString::from(&t))
     }
@@ -8109,24 +8156,23 @@ mod tests {
         log.commit(stroke(6));
         log.undo(SCULPT_LABEL);
         let text = serde_json::to_string(&doc(&log)).unwrap();
-        let back = height_log_from_doc(&serde_json::from_str(&document_round_trip(SLOT_SCULPT, &text)).unwrap(), 4);
+        let back = height_log_from_doc(&serde_json::from_str(&document_round_trip(SLOT_SCULPT, &text)).unwrap());
         assert_eq!((back.ops, back.unlogged), (vec![stroke(5), HeightOp::Other("Carve fjords".into())], false));
 
         // A turn of the map, whole; and one without its number of columns, which cannot be applied again.
-        let dropped = regen_keep::Dropped { next_tid: 9, provinces: vec![(3, 7)], claims: vec![0, 2, 2, 0], ..Default::default() };
-        let turn = HeightOp::Turn { offset: 3, marks: std::collections::BTreeSet::from(["a".to_string()]), dropped };
+        let turn = HeightOp::Turn { offset: 3, marks: std::collections::BTreeSet::from(["a".to_string()]) };
         let text = serde_json::to_string(&doc(&HeightLog { ops: vec![turn.clone()], ..Default::default() })).unwrap();
-        assert_eq!(height_log_from_doc(&serde_json::from_str(&document_round_trip(SLOT_SCULPT, &text)).unwrap(), 4).ops, vec![turn]);
+        assert_eq!(height_log_from_doc(&serde_json::from_str(&document_round_trip(SLOT_SCULPT, &text)).unwrap()).ops, vec![turn]);
         let bare = serde_json::from_str(r#"{"gw":4,"gh":3,"baked":[{"op":"Center landmasses"}]}"#).unwrap();
-        assert_eq!(height_log_from_doc(&bare, 4).lost().len(), 1);
+        assert_eq!(height_log_from_doc(&bare).lost().len(), 1);
 
         let old: SculptDoc = serde_json::from_str(r#"{"gw":4,"gh":3,"committed":true}"#).unwrap();
-        let mut old = height_log_from_doc(&old, 4);
+        let mut old = height_log_from_doc(&old);
         assert!(old.unlogged && old.ops.is_empty());
         let again = serde_json::to_string(&doc(&old)).unwrap();
         assert!(!again.contains("baked") && !again.contains("unlogged"), "{again}");
         old.commit(stroke(7));
-        let mixed = height_log_from_doc(&serde_json::from_str(&serde_json::to_string(&doc(&old)).unwrap()).unwrap(), 4);
+        let mixed = height_log_from_doc(&serde_json::from_str(&serde_json::to_string(&doc(&old)).unwrap()).unwrap());
         assert!(mixed.unlogged && mixed.sculpts().count() == 1);
     }
 
@@ -8157,6 +8203,16 @@ mod tests {
         civ_documents(&civ, None, &mut out);
         let doc: SettlementsDoc = serde_json::from_str(&out[SLOT_SETTLEMENTS]).unwrap();
         assert_eq!(place_record_from_doc(&doc).placed, civ.places.placed);
+    }
+
+    /// Protects: a recorded year's claims as runs, for faction numbers past a byte too, and a damaged row is cut to the grid.
+    #[test]
+    fn a_years_claims_round_trip_as_runs() {
+        let g = [0u32, 300, 300, 1, 0, 1];
+        let runs = value_runs(g.iter().copied());
+        assert_eq!(runs, [1, 2, 300, 3, 1, 1, 5, 1, 1]);
+        assert_eq!(grid_from_runs(&runs, 6), g);
+        assert_eq!(grid_from_runs(&[4, u32::MAX, 7, 9, 1, 7, 1], 6), [0, 0, 0, 0, 7, 7]);
     }
 
     /// Protects: the painted borders' run encoding on the cases it could get wrong: two factions side by side, a run to
@@ -8222,6 +8278,7 @@ mod tests {
             committed: false,
             baked: Vec::new(),
             unlogged: false,
+            layer: None,
         };
         let text = serde_json::to_string(&doc).expect("SculptDoc serializes");
         let back_text = document_round_trip(SLOT_SCULPT, &text);

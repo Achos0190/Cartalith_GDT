@@ -126,7 +126,7 @@ impl WorldGen {
     }
 
     /// The live height field, from either kind of source.
-    fn live_field(&self) -> &[f32] {
+    pub(crate) fn live_field(&self) -> &[f32] {
         match self.source.as_ref() {
             Some(WorldSource::Generated(ws)) => &ws.field,
             Some(WorldSource::Loaded(s)) => &s.fields.heightmap,
@@ -205,6 +205,11 @@ impl WorldGen {
         r
     }
 
+    /// The settlement layer: the one on the map, or the one a turn took off it.
+    fn held_civ(&self) -> Option<&crate::CivData> {
+        self.civ.as_ref().or(self.turned_civ.as_ref())
+    }
+
     /// Moves the user's data out of the outgoing world into `regen_held`. With no world and something still held (the
     /// last regenerate died half way) it leaves what is held alone, so that data is not replaced by nothing.
     fn regen_take(&mut self) {
@@ -256,7 +261,7 @@ impl WorldGen {
             foreign: std::mem::take(&mut self.carried_foreign),
             world_art: std::mem::take(&mut self.world_art),
             world_name: self.world_name.clone(),
-            civ: self.civ.take().map(OldCiv::from),
+            civ: self.civ.take().or_else(|| self.turned_civ.take()).map(OldCiv::from),
             ground,
             on_land,
             turned,
@@ -275,7 +280,7 @@ impl WorldGen {
 
         // Which hand-placed settlements can stand, asked of the generated ground first: a place on ground the user then
         // sculpted or flooded stood there before, too.
-        let waiting = k.civ.iter().flat_map(|c| &c.places.parked).chain(k.height_log.dropped().into_iter().flat_map(|d| &d.towns)).filter_map(|q| q.live.as_ref());
+        let waiting = k.civ.iter().flat_map(|c| &c.places.parked).filter_map(|q| q.live.as_ref());
         let by_hand: Vec<&NamedSettlement> = k.civ.iter().flat_map(|c| &c.settlements).chain(waiting).collect();
         let dry_now = |w: &WorldGen, x: usize, y: usize| is_dry(w.live_field(), w.civ.as_ref().map_or(&[], |c| &c.water_bodies), dims, sea, x as f64, y as f64);
         // The marks and the old settlements stand on the turned map, when it was turned; the ground just made is not yet.
@@ -312,15 +317,11 @@ impl WorldGen {
         if let (Some(kept), Some(fresh)) = (k.civ_tools.as_ref(), self.civ_tools.as_mut()) {
             fresh.territory_paint = kept.territory_paint.clone();
         }
-        let claims = k.height_log.dropped().map_or(&[][..], |d| &d.claims);
-        if let Some(fresh) = self.civ_tools.as_mut().filter(|_| claims.len() == p.gw * p.gh) {
-            fresh.territory_paint.cells_mut(claims.len()).copy_from_slice(claims);
-        }
         let unknown;
         let old = match k.civ.as_ref() {
             Some(old) => old,
             None => {
-                unknown = OldCiv::unknown(k.height_log.dropped().cloned().unwrap_or_default(), bound.settlements.iter().copied().max().unwrap_or(0));
+                unknown = OldCiv::unknown(bound.settlements.iter().copied().max().unwrap_or(0));
                 &unknown
             }
         };
@@ -678,7 +679,7 @@ impl WorldGen {
             out.push(("painted_cells", [T::Biome, T::Terrain, T::Splat].into_iter().map(|t| painted(e.layer_cells(t))).sum()));
         }
         out.extend([
-            ("claimed_cells", self.civ_tools.as_ref().map_or(0, |t| painted(t.territory_paint.cells())) + painted(self.height_log.dropped().map(|d| d.claims.as_slice()))),
+            ("claimed_cells", self.civ_tools.as_ref().map_or(0, |t| painted(t.territory_paint.cells()))),
             ("colour_marks", self.colour_paint_layer().map_or(0, |l| l.len())),
             ("sculpt_strokes", self.height_log.sculpts().map(Vec::len).sum()),
             ("sculpt_draft", self.sculpt.as_ref().map_or(0, |s| s.draft.len())),
@@ -692,9 +693,8 @@ impl WorldGen {
             ("conflicts", self.conflicts.conflicts.len()),
             ("landmark_names", self.landmark_user_names.len() + self.landmark_kind_overrides.len()),
         ]);
-        // Dropped with the settlement layer when the map was turned; a regenerate brings them back.
-        out.push(("place_edits", self.height_log.dropped().map_or(0, |d| d.towns.iter().filter(|q| q.is_edit()).count())));
-        if let Some(c) = self.civ.as_ref() {
+        // The layer that a turn took off the map counts: a regenerate brings it back.
+        if let Some(c) = self.held_civ() {
             out.extend([
                 ("place_edits", rk::place_edits(c)),
                 ("faction_edits", rk::faction_edits(&c.faction_roster, &c.places.factions)),
@@ -873,7 +873,7 @@ impl WorldGen {
             d.set("held", true);
         }
         d.set("kept", &count_rows(&self.regen_inventory()));
-        d.set("lost", &flag_rows(&rk::lost_rows(&self.height_log, self.civ.as_ref().map(|c| &c.places))));
+        d.set("lost", &flag_rows(&rk::lost_rows(&self.height_log, self.held_civ().map(|c| &c.places))));
         d
     }
 

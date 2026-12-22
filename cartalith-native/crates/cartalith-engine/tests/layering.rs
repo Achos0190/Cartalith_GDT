@@ -1072,17 +1072,17 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("print_sheet.rs", 583),
     ("progress_bridge.rs", 8),
     // 9976 + 90: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `save_and_reopen_for_tests` (`ReopenedForTests`).
-    // 10066 + 411: R1.5 FX-08a (as `regen_keep.rs`).
-    ("project_bridge.rs", 10477),
+    // 10066 + 461: R1.5 FX-08a (as `regen_keep.rs`).
+    ("project_bridge.rs", 10527),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     ("regen_bridge.rs", 171),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): what a same-seed regenerate keeps. Here because its rules read `CivData`, `PlaceExtras`,
     // `FactionRoster` and `SculptEditor`, which are still this crate's; it moves with them (T2-d).
     ("regen_keep.rs", 1440),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): its unit tests.
-    ("regen_keep_tests.rs", 715),
-    // 0 + 213: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
-    ("regen_turn.rs", 213),
+    ("regen_keep_tests.rs", 728),
+    // 0 + 252: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
+    ("regen_turn.rs", 252),
     ("region_edit_bridge.rs", 39),
     ("render.rs", 16764),
     ("river_delta.rs", 2101),

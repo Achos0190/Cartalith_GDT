@@ -404,31 +404,21 @@ fn replaying_the_log_reproduces_the_commits_exactly() {
     }
 }
 
-/// Protects: a map whose civilisation is gone (re-centred) gives none of the ids still in use to a new town, and the
-/// settlements the turn held on to come back with their ids and edits; one that is nobody's edit is not kept waiting.
+/// Protects: a map without a civilisation gives none of the ids still in use to a new town.
 #[test]
-fn after_a_turn_ids_in_use_stay_free_and_towns_come_back() {
+fn without_an_old_civilisation_every_id_in_use_stays_free() {
     let mut fresh = placed(generated(), 10);
-    attach(&OldCiv::unknown(Dropped::default(), 37), &mut fresh, 5.0, None, &|_| true, &HashSet::from([2, 37]), false);
+    attach(&OldCiv::unknown(37), &mut fresh, 5.0, None, &|_| true, &HashSet::from([2, 37]), false);
     assert_eq!(fresh.settlements.iter().map(|s| s.tid).collect::<Vec<_>>(), vec![38, 39, 40]);
     assert!(fresh.ways[0].tid > 40 && fresh.next_tid > fresh.ways[0].tid);
 
-    let mut c = placed(vec![town(21, "Ard", 10, 10), town(22, "Bel", 40, 10), town(23, "Off", 90, 10)], 50);
-    c.settlements[1].name = "Kingsport".into();
-    c.province_list = vec![Province { id: 4, faction: 1, name: String::new(), capital_settlement_index: 1 }];
-    let d = OldCiv::from(c).into_dropped();
-    assert_eq!((d.towns.len(), d.next_tid, d.provinces.clone()), (3, 50, vec![(4, 22)]));
-    let mut fresh = placed(generated(), 10);
-    attach(&OldCiv::unknown(d, 7), &mut fresh, 5.0, None, &|_| true, &HashSet::new(), false);
-    assert_eq!(fresh.settlements.iter().map(|s| (s.tid, s.name.as_str())).collect::<Vec<_>>(), vec![(21, "Ard"), (22, "Kingsport"), (50, "Cor")]);
-    assert!(fresh.places.parked.is_empty());
 }
 
 /// Protects: which edits belong before the last turn, by how much a mark has to move, and what the log is once a
 /// regenerate has applied it: the turn stays in it, with nothing left to move.
 #[test]
 fn the_log_knows_what_a_turn_moves() {
-    let turn = |offset, m: &[&str]| HeightOp::Turn { offset, marks: m.iter().map(|s| s.to_string()).collect(), dropped: Dropped::default() };
+    let turn = |offset, m: &[&str]| HeightOp::Turn { offset, marks: m.iter().map(|s| s.to_string()).collect() };
     let mut log = HeightLog::default();
     assert!(!log.turned() && log.after_last_turn().is_empty());
     log.commit(HeightOp::Other("Carve fjords".into()));
@@ -712,4 +702,27 @@ fn a_cleared_world_stays_empty() {
     let mut now = placed(generated(), 10);
     run(placed(Vec::new(), 1), &mut now);
     assert_eq!(now.settlements.len(), 3);
+}
+
+/// Protects: the ends of a sea lane turn with the map: a river mouth's cell does, a settlement's id does not, and the lane
+/// is still found among the turned ones; a landmass is found again by its rows and size, and its given name with it.
+#[test]
+fn a_network_and_the_landmasses_turn_with_the_map() {
+    let lane = |a: (f64, f64), b: (f64, f64)| SeaRoute { pts: vec![a, b], brks: vec![], km: 1.0, name: String::new() };
+    let towns = |off: usize| generated().into_iter().map(|mut s| { s.placement.x = (s.placement.x + 100 - off) % 100; s }).collect::<Vec<_>>();
+    let lanes = |off: f64| [lane((3.5, 3.5), (70.0, 10.0)), lane((10.0, 10.0), (90.5, 8.5))].map(|mut l| { l.pts.iter_mut().for_each(|p| p.0 = (p.0 - off).rem_euclid(100.0)); l });
+    let mut net = Network::of(&[], &lanes(0.0), &towns(0));
+    net.gone_lanes = BTreeSet::from([net.lanes[0].0]);
+    net.turn(|x| (x + 100 - 20) % 100);
+    let now = Network::of(&[], &lanes(20.0), &towns(20));
+    assert_eq!(net.lanes, now.lanes);
+    assert_eq!(net.gone_lanes, BTreeSet::from([now.lanes[0].0]));
+
+    let land = |name: &str, cells, y: usize, x: usize| Continent { id: 1, name: name.into(), cells, min_x: x, min_y: y, max_x: x + 9, max_y: y + 9, cx: 5.0, cy: 5.0, faction: 1 };
+    let mut c = placed(generated(), 10);
+    c.continents = vec![land("Great", 900, 0, 30), land("Small", 300, 40, 60), land("Gone", 200, 70, 0)];
+    GivenNames::note(&mut c, &[]);
+    turn_landmasses(&mut c, &[land("", 301, 40, 40), land("", 895, 0, 10), land("", 260, 70, 80)]);
+    assert_eq!(c.continents.iter().map(|c| (c.name.as_str(), c.cells, c.min_x)).collect::<Vec<_>>(), vec![("Great", 895, 10), ("Small", 301, 40), ("Gone", 200, 0)]);
+    assert_eq!(c.places.given.continents[1], ([301, 40, 40, 49, 49], "Small".to_string()));
 }

@@ -15,7 +15,9 @@
 
 use crate::regen_keep::{self as rk, Flag, HeightLog, HeightOp};
 use crate::sculpt_bridge::SculptEditor;
-use crate::WorldGen;
+use crate::{CivData, WorldGen};
+use cartalith_civ::timeline::TerritoryFrame;
+use cartalith_civ::Continent;
 use cartalith_engine::WorldState;
 use cartalith_spatial::colour_paint::{ColourMark, ColourPaint, MarkShape};
 use cartalith_spatial::Region;
@@ -101,6 +103,33 @@ impl Turn {
         [-by, w_km - by].into_iter().filter(|&dx| here(dx)).map(moved).collect()
     }
 
+    /// Turns a settlement layer that was on the map: every settlement, road, lane, recorded year and landmass of it. What a
+    /// regenerate computes afresh (the claim and province grids, water, density, trade) is dropped, not turned. `lands`: the
+    /// landmasses of the turned ground.
+    fn layer(self, c: &mut CivData, gh: usize, lands: &[Continent]) {
+        c.settlements.iter_mut().for_each(|s| s.placement.x = self.col(s.placement.x));
+        c.places.each_settlement(|s| s.placement.x = self.col(s.placement.x));
+        if let Some(n) = c.places.network.as_mut() {
+            n.turn(|x| self.col(x));
+        }
+        c.ways.iter_mut().for_each(|w| w.brks = self.line(&mut w.pts, &w.brks));
+        c.sea_routes.iter_mut().for_each(|r| r.brks = self.line(&mut r.pts, &r.brks));
+        for y in &mut c.timeline {
+            y.settlements.iter_mut().for_each(|s| s.placement.x = self.col(s.placement.x));
+            y.ways.iter_mut().for_each(|w| w.brks = self.line(&mut w.pts, &w.brks));
+            match &mut y.territory {
+                TerritoryFrame::Key(k) => turn_grid(k, self.gw, gh, self.off as isize),
+                TerritoryFrame::Delta { cells, .. } => {
+                    cells.iter_mut().for_each(|c| c.0 = (c.0 as usize / self.gw * self.gw + self.col(c.0 as usize)) as u32);
+                    cells.sort_unstable_by_key(|c| c.0);
+                }
+            }
+        }
+        rk::turn_landmasses(c, lands);
+        (c.territory, c.provinces, c.water_bodies, c.dens) = Default::default();
+        (c.road_edges, c.trade_balances, c.explanations) = Default::default();
+    }
+
     /// `auto_key` of a generated label (`class|name|x|y`) after the turn; a key of another form as it is.
     fn label_key(self, key: &str) -> String {
         let mut p = key.rsplitn(3, '|');
@@ -144,6 +173,15 @@ pub(crate) fn turn_ground(ws: &mut WorldState, log: &HeightLog, (gw, gh): (usize
         }
     }
     stamps
+}
+
+/// The landmasses of `field`, listed as the settlement pass lists them, without names.
+fn turned_landmasses(field: &[f32], (gw, gh): (usize, usize), sea: f64) -> Vec<Continent> {
+    if field.is_empty() || field.len() != gw * gh {
+        return Vec::new();
+    }
+    let lq = cartalith_civ::build_landmass_quality(field, None, gw, gh, sea, true);
+    cartalith_civ::civ_continents_with_cultures(&lq, gw, gh, crate::CONTINENT_MIN_CELLS, None, &[])
 }
 
 impl WorldGen {
@@ -196,26 +234,32 @@ impl WorldGen {
         out
     }
 
-    /// Records a turn by `offset` columns, just made: what stood where before it, and the settlements it drops with `civ`.
-    pub(crate) fn log_turn(&mut self, offset: usize, civ: Option<crate::CivData>) {
-        let gw = self.gw.max(0) as usize;
-        // The settlements last, and only moved: whatever could fail before has not touched them.
+    /// Records a turn by `offset` columns, just made: what stood where before it. The settlement layer comes off the map, as
+    /// it always did, and is held, turned, until a regenerate puts it back ([`WorldGen::turned_civ`]).
+    pub(crate) fn log_turn(&mut self, offset: usize) {
+        let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
         let prints = self.mark_prints();
         let tokens = prints.iter().filter(|m| GRIDS.contains(&m.0)).map(|m| grid_token(m.0, &m.1));
         let marks = tokens.chain(prints.iter().map(|m| m.2.clone())).collect();
-        let mut dropped = self.height_log.take_dropped();
-        if let Some(c) = civ {
-            dropped = rk::OldCiv::from(c).into_dropped();
-            // The borders are paint over that layer, so they go and come back with it.
-            let paint = self.civ_tools.as_mut().map(|t| std::mem::take(&mut t.territory_paint));
-            dropped.claims = paint.as_ref().and_then(|p| p.cells()).map(<[u8]>::to_vec).unwrap_or_default();
+        self.height_log.commit(HeightOp::Turn { offset, marks });
+
+        // Moved first and turned where it lies: whatever could fail in between leaves it held, never lost.
+        if let Some(c) = self.civ.take() {
+            self.turned_civ = Some(c);
         }
         let t = Turn { off: offset, gw };
-        for s in dropped.towns.iter_mut().flat_map(|q| q.generated.iter_mut().chain(q.live.iter_mut())) {
-            s.placement.x = t.col(s.placement.x);
+        let lands = turned_landmasses(self.live_field(), (gw, gh), self.sea_level);
+        if let Some(c) = self.turned_civ.as_mut() {
+            t.layer(c, gh, &lands);
         }
-        turn_grid(&mut dropped.claims, gw, self.gh.max(0) as usize, offset as isize);
-        self.height_log.commit(HeightOp::Turn { offset, marks, dropped });
+        // The borders are paint over that layer, so they turn with it.
+        if let Some(e) = self.civ_tools.as_mut() {
+            if e.territory_paint.cells().is_some() {
+                turn_grid(e.territory_paint.cells_mut(gw * gh), gw, gh, offset as isize);
+            }
+            e.territory_base = Vec::new();
+            e.discard();
+        }
     }
 
     /// Moves every mark from before a turn to where its land is on the turned map. Everything else about a mark stays, its
