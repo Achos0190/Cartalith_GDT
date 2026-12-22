@@ -1,0 +1,6 @@
+  OK project_open(populated_2026-12-21.ctl)
+  OK project_save_with_documents -> C:/cw/v09gui/app/populated_resaved.ctl
+  OK project_open(project_pre_substrate_2026-09-24.zip)
+  OK project_save_with_documents -> C:/cw/v09gui/app/presub_resaved.ctl
+  OK project_open(legacy_records_seed24601.zip)
+  OK project_save_with_documents -> C:/cw/v09gui/app/legacy_resaved.ctl
