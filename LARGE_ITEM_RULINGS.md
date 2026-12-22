@@ -3376,3 +3376,8 @@ computing plates on the sphere (Ruling IV). Asked when, they chose **with world-
       the map" button; erosion, fjords, painted rock and assistant ground edits are not repeated and the user is warned
       before the run, while Center landmasses is applied again; a journey over changed ground is laid again (as built); a
       world whose towns were cleared on purpose stays empty.
+23. **Claude 5.6 models** (owner, 2026-12-22):
+    - **The app's `External` profile gets no default model: people decide themselves** (*"No default, people. Need. To
+      dexide"*). Amends Ruling DQ item 2, which shipped `claude-sonnet-5-5`. **Report only for now**, no app change until
+      the owner says so (`cartalith-native/docs/evidence/llm-claude-5-6-2026-12-22/README.md`).
+    - **For this project's own agents, Sonnet means `claude-sonnet-5-6`** (`.claude/settings.json`, from the next session).
