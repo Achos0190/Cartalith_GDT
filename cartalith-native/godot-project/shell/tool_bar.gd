@@ -1485,8 +1485,7 @@ func _build_measure_tools(row: HBoxContainer) -> void:
 
 	## `Custom ▾`'s missing field lives in `global_tools.gd`'s SECTION_CHANNELS.
 	_note(row, "measurements answer how far · the Sample dock answers what is here",
-		"The canvas's own principle: Information is passive and always running; Measure is deliberate and persists until cleared; Cross-section is one line read in the strip below. " +
-		"Two of its buttons in this row are not drawn because nothing exists behind them: `Custom ▾` has no user-defined field to choose from yet, and `3D distance` is greyed as \"3D only\" in the canvas itself -- the 3D view draws terrain since 3D-2 but has no picking or measuring in it until 3D-5, and Δ vertical already returns the 3D distance in the dock.")
+		"A measurement stays on the map until you clear it. Cross-section shows its line in the strip below.")
 
 ## Builds the Measure options row: a 'MEASURE . MODE' tag, then per-mode controls and a click-instruction hint (section mode adds the Samples and V. exag sliders: input stores, release re-samples, so a drag does not cross the engine boundary per tick; distance and bearing add an 'unbuilt canvas options' note), then the live status text and a Clear chip. Only reads and sets `GlobalTools` state, so it carries no `_busy` gate.
 func _build_measure_options(row: HBoxContainer) -> void:
@@ -1518,7 +1517,7 @@ func _build_measure_options(row: HBoxContainer) -> void:
 		## handles are **not** built: a third click starts a new section
 		## instead, which is the same two clicks and no new hit-testing.
 		_bar_hint(row, "click A then B · a third click starts a new section · scrub the profile to track the map",
-			"Click the map again to move point A or B.")
+			"A third click starts a new section.")
 	elif mode_id == "area":
 		_bar_hint(row, "the ring closes itself from three points on · water inside it is subtracted",
 			"Projected area is the exact shoelace; the water split, the true surface and the mean elevation are sampled from the cells inside the ring.")

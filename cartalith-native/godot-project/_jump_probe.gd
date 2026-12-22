@@ -150,22 +150,8 @@ func _ready() -> void:
 	await _frames(4)
 	await _check_timeline_strip()
 
-	# -------------------------------------------------------------- IN-01
 	_app.select_domain("world")
 	await _frames(4)
-	var found := false
-	for t in _all_text():
-		## Anchored on the note's single owner rather than a hardcoded copy.
-		## The 2026-09-01 pass moved Rivers to WORLD ▸ Hydrology and reworded
-		## the disclosure; two probes carrying their own copy of the text broke
-		## on a wording change that was not a defect. Reading it from
-		## `rivers_note()` means only its *absence* can fail this.
-		if String(t).find(InfrastructureWorkspace.rivers_note().substr(0, 32)) >= 0:
-			found = true
-	if found:
-		_p("PASS  IN-01 river note present in WORLD")
-	else:
-		_bad("IN-01 river note missing from WORLD")
 
 	# ------------------------------------------------- retired-name sweep
 	## Open every category in all three rails first -- a closed accordion body

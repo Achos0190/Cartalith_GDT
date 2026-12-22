@@ -2514,11 +2514,7 @@ func _build_traits(parent: Control, details: Dictionary) -> void:
 		flow.add_child(b)
 	sec.add_child(flow)
 	DccWidgets.note(sec,
-		"Map-glyph badges, deliberately overlapping Economy on mining/trade hub -- the "
-		+ "reference keeps both vocabularies on purpose. Toggling one draws it under the "
-		+ "settlement's pin immediately (map_overlay.gd's `_draw_trait_badges`, the "
-		+ "reference's own no-art disc-and-glyph branch; no asset-pack sprite reaches a "
-		+ "Godot draw call yet).")
+		"Small badges under the settlement's pin on the map.")
 
 
 # -- Age + walls ------------------------------------------------------------
@@ -2727,7 +2723,7 @@ func _build_actions(parent: Control, s: Dictionary) -> void:
 	cv.disabled = not app.has_method("open_city_viewer")
 	## The reference's `peCityOpen`. `peCityPreview`, the layout thumbnail
 	## inline in this popup, is a separate, still-open item.
-	cv.tooltip_text = "Opens a full, interactive view of this settlement's street layout. The small thumbnail already shown in this panel is a preview only, not this full view."
+	cv.tooltip_text = "Opens a large view of this settlement's street plan."
 	var del := DccWidgets.action(sec, "Delete place", func(): confirm_delete(_index))
 	del.add_theme_color_override("font_color", DccTheme.c("accent"))
 	del.tooltip_text = "The reference confirms first (its own v1.24 data-loss fix); so does this."

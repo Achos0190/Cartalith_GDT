@@ -370,8 +370,7 @@ func _build() -> void:
 	## now draws itself (v3): FOUR of `InfrastructureWorkspace`'s old five are
 	## redrawn here as Routes & ways / Travel / Trade, through its own
 	## `build_*_into()` entry points, and the fifth -- Rivers -- left this dock
-	## entirely for WORLD ▸ Hydrology, which draws its one disclosure from the
-	## same `InfrastructureWorkspace.rivers_note()`. Setting `_dock_hosted` inside
+	## entirely. Setting `_dock_hosted` inside
 	## `build_ways_into()` alone was not enough -- that call happens *after*
 	## `setup()`, so the old Roads/Rivers/Ports/Trade/Logistics categories
 	## still got built once, under the wrong parent, before it ran.
@@ -1120,11 +1119,11 @@ const STORY_CHIP_CITY := 4  ## Open in city viewer….
 
 ## What Add event cannot record yet, on the row (Q7's default: "the tooltip
 ## names the gap").
-const ADD_EVENT_TIP := "Records a conflict at the Timeline cursor's year: a battle or a siege here, or a front or an arrow starting here. Only these four kinds can be recorded -- free timeline events (a founding, a coronation) have no store yet."
+const ADD_EVENT_TIP := "Records a conflict in the year the timeline shows: a battle or siege here, or a front or arrow that starts here. For other events use Place editor ▸ Political history ▸ Add event."
 ## Reason Add event is unavailable on a build without the conflict store.
 const ADD_EVENT_NO_API := "Recording conflicts is not available in this version of Cartalith."
 ## Reason "Journey to here" is unavailable: no origin pending.
-const JOURNEY_TO_NO_ORIGIN := "Pick a start first: right-click it ▸ Plan journey from here (or arm the Route tool and click a first stop)."
+const JOURNEY_TO_NO_ORIGIN := "Pick a start first: open the map card there ▸ Plan journey from here (or arm the Route tool and pick a first stop)."
 
 ## SM-4's card rows: *Add event to timeline here* (Place here) and *Plan
 ## journey from here* / *Journey to here* (Go). §4 adds no section: each verb
@@ -1174,7 +1173,7 @@ func _story_ctx_rows(req: Dictionary, gx: float, gy: float) -> Array:
 			"callable": _start_line_event.bind("", gx, gy)})
 	rows.append({"id": "civ.journey_from", "label": "Plan journey from here", "section": "go",
 		"enabled": true, "chip": STORY_CHIP_JOURNEY, "chip_label": "Journey from here",
-		"tip": "Starts a route here. Right-click the destination ▸ Journey to here (or click more stops and Commit), and the Journey planner opens on it.",
+		"tip": "Starts a route here. %s the destination ▸ Journey to here (or pick more stops and Commit), and the Journey planner opens on it." % ("Hold" if DccTheme.is_touch() else "Right-click"),
 		"callable": _journey_from_here.bind(gx, gy)})
 	var pending := String(app.armed_tool) == "route" and _infra._route_points.size() >= 1
 	if pending:
@@ -1232,7 +1231,7 @@ func _journey_from_here(gx: float, gy: float) -> void:
 	else:
 		app.arm_tool("route")
 	_infra._route_click(gx, gy)
-	app.set_status("hint", "Journey starts here -- right-click the destination ▸ Journey to here.", "text_ghost")
+	app.set_status("hint", "Journey starts here: %s the destination ▸ Journey to here." % ("hold" if DccTheme.is_touch() else "right-click"), "text_ghost")
 
 ## Journey to here: this cell as the last stop, the route committed, and the
 ## Journey planner opened on it. If the engine commits nothing (fewer than two
@@ -1447,7 +1446,7 @@ func _on_ctx_id(id: int) -> void:
 				## its substrate, so only a legacy .zip or an older project is
 				## still that case.
 				app.set_status("hint",
-					"Nothing here. This cell's readings are in the Sample panel (right dock) — biome included. On a world opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24), Biome reads — there; that world's imported settlements, labels and icons stay drawn and editable, and regenerating would replace them with a new world's rather than restore what is missing. Wildlife appears in the same dock while Layers ▸ Wildlife is the drawn view.",
+					"Nothing here. The Sample panel in the right dock describes this spot.",
 					"text_ghost")
 		5:
 			## CM-2 residual: the same call the left dock's own settlement row
@@ -2322,13 +2321,8 @@ func _lasso_discard() -> void:
 func _build_civilizations() -> void:
 	var cat := DccWidgets.category(self, "Populate", categories, true)
 	DccWidgets.note(DccWidgets.section(cat, "How people get placed"),
-		"Settlement placement is not a separate pass: "
-		+ "civilisation is worked out while the world generates, reading the finished "
-		+ "terrain, climate and biome fields. So the act v3 draws here is "
-		+ "the WORLD dock ▸ Generate, and what is tunable is the placement model -- "
-		+ "biome carrying-capacity, the imperial-seat tier, village seeding, "
-		+ "urban layouts and the recovery phase -- which lives in File ▸ New "
-		+ "world ▸ Generation because it is a creation-time choice.")
+		"Generate places settlements. Auto-populate places them again on the same land. The settings " +
+		"for it are in File ▸ New world ▸ Generation ▸ Settlements & people.")
 	var newworld := DccWidgets.action(cat, "Placement model → File ▸ New world…",
 		func(): app.open_new_world())
 	newworld.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -2444,7 +2438,7 @@ func _fill_city_states(parent: Control) -> void:
 		DccWidgets.note(sec, "No world generated yet.")
 		return
 	if bridge.param_get("civ.city_states") != true:
-		DccWidgets.note(sec, "City-states are off for this world (an older save made before they existed). Turn on Generation rules > City-states with spheres of influence to read them; the world is not regenerated.")
+		DccWidgets.note(sec, "This world was made before city-states existed. Update to the new rules, offered when the project opens, turns them on. The world is not regenerated.")
 		return
 	var seats: Array = bridge.civ_spheres().get("seats", [])
 	if seats.is_empty():
@@ -2505,9 +2499,8 @@ func _fill_territories(parent: Control) -> void:
 	var gen_prov := DccWidgets.action(pol, "Generate provinces", _recompute_civ)
 	DccWidgets.as_command(gen_prov, "generate_provinces")
 	gen_prov.disabled = not bridge.has_world
-	gen_prov.tooltip_text = ("The original's province generator. Same one call: Recompute "
-		+ "civilisation rebuilds the province partition and reports how many it produced. "
-		+ "Their map tint is a separate switch — Cartography ▸ Political display.")
+	gen_prov.tooltip_text = ("Recompute civilisation makes the provinces again and tells you how many there are. Show " +
+		"their colours in CARTO ▸ Layers ▸ Political layers.")
 	DccWidgets.note(pol,
 		"The Territory brush is in %s; arming it" % DccWidgets.tools_home()
 		+ " puts the radius in the tool options bar.")
@@ -2538,22 +2531,9 @@ func _fill_territories(parent: Control) -> void:
 		+ "Not undoable. Recalculate territories re-derives the computed borders from the "
 		+ "capitals; erased paint is gone for good.")
 
-	var gaps := DccWidgets.section(parent, "Not built")
-	## `GUI_GAP_REGISTER.md` §42's Not-built anatomy: the noun, the blocker
-	## named specifically, and what does exist instead.
-	## Rewritten 2026-09-24 (`ALIGNMENT_AUDIT.md` B13): it said the timeline
-	## holds no per-year ownership grid. `TimelineSnapshot::territory` is a
-	## `TerritoryFrame` per recorded year, and `civ_goto_year` loads it when the
-	## Timeline cursor moves. What this panel lacks is a history readout of its
-	## own (GUI_GAP_REGISTER.md CV-23's third quantity).
-	DccWidgets.note(gaps,
-		"An occupation history in this panel\n"
-		+ "The Timeline records each year's borders along with its settlements, "
-		+ "and moving its cursor to a recorded year shows that year's territory. "
-		+ "This panel reads the present year only; it has no summary of who held "
-		+ "each place over time.\n"
-		+ "Borders, claims and influence at the present year are built: "
-		+ "Borders & influence, above.")
+	## Who held each place over time is Factions ▸ History (`faction_roster_window.gd`), so the door stands here.
+	var hist := DccWidgets.action(pol, "Territory over time → Factions…", func(): app.open_faction_roster(-1, "history"))
+	hist.tooltip_text = "Opens Factions ▸ History: who held each place, year by year."
 
 ## `GUI_GAP_REGISTER.md` **CV-23**: borders, claims and influence as three
 ## separate quantities rather than one plurality-owner-per-cell grid.
@@ -4016,7 +3996,7 @@ func _religion_state(places: Array) -> Dictionary:
 	return {"state": "secular", "reason":
 		"The diffusion has run and there is nothing to spread: no settlement's faction holds a "
 		+ "religion (each is None or Unclaimed). That is a setting, not an empty result -- give "
-		+ "a faction a religion in the Faction Roster and run again."}
+		+ "a faction a religion in Factions and run again."}
 
 ## The category body, laid out to `design/proposed-2026-09-05/Religion.dc.html`.
 ##
@@ -4166,9 +4146,9 @@ func _religion_pane_diffusion(body: Control, st: Dictionary, state: String) -> v
 	## can, because the field is not on that pane at all -- see there.
 	var go := DccWidgets.action(body, "Run diffusion", func(): _religion_run())
 	DccWidgets.as_command(go, "run_diffusion", "Run diffusion")
-	go.tooltip_text = ("Seeds the layer from the faction roster if it is missing or stale, then "
-		+ "runs the steps. A second press continues from where the first left off rather than "
-		+ "restarting. Nothing is written to the save file.")
+	go.tooltip_text = ("Runs the steps. The first time, or after the factions changed, every settlement starts with " +
+		"its faction's religion; after that a run goes on where the last one stopped. The result is " +
+		"saved with the world.")
 	if not _religion_status.is_empty():
 		var years := int(_religion_status.get("years", 0))
 		var seeded := bool(_religion_status.get("seeded", false))
@@ -4193,7 +4173,7 @@ func _religion_pane_adherence(body: Control, st: Dictionary, state: String,
 	if state != "live":
 		DccWidgets.note(body, String(st["reason"]))
 		if state == "secular":
-			var jump := DccWidgets.action(body, "Set a faction's religion → Faction roster…",
+			var jump := DccWidgets.action(body, "Set a faction's religion → Factions…",
 				func(): app.open_faction_roster())
 			jump.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			jump.tooltip_text = ("The roster inspector's Religion picker is the only thing in "
@@ -4208,8 +4188,8 @@ func _religion_pane_adherence(body: Control, st: Dictionary, state: String,
 				% [_religion_years, "" if _religion_years == 1 else "s"],
 				func(): _religion_run(), true)
 			DccWidgets.as_command(first, "run_diffusion", "Run diffusion")
-			first.tooltip_text = ("Seeds the layer from the faction roster, then runs the span "
-				+ "set in DIFFUSION. Nothing is written to the save file.")
+			first.tooltip_text = ("Gives every settlement its faction's religion, then runs the number of years set in " +
+				"DIFFUSION. The result is saved with the world.")
 		_religion_stranded_layer(body)
 		return
 	_religion_totals(body, places)
@@ -4223,9 +4203,8 @@ func _religion_pane_adherence(body: Control, st: Dictionary, state: String,
 		% [_religion_years, "" if _religion_years == 1 else "s"],
 		func(): _religion_run(), true)
 	DccWidgets.as_command(go, "run_diffusion", "Run diffusion")
-	go.tooltip_text = ("Continues from where the last run left off, over the span set in "
-		+ "DIFFUSION. Re-seeds first if the layer is missing or stale. Nothing is written to "
-		+ "the save file.")
+	go.tooltip_text = ("Goes on where the last run stopped, for the number of years set in DIFFUSION. It starts " +
+		"again if the factions changed. The result is saved with the world.")
 	_religion_footnote(body)
 
 ## The artboard's footnote, with its second sentence corrected against the code.
@@ -5636,7 +5615,7 @@ const LM_LIMIT_WHY := {
 	## present at all" (its own doc in `landmark.rs`), and since GF-6 (2026-10-17)
 	## Cave is the case an app world always hits: it reads GF-5's karst model,
 	## which ships off. The line said only the first half until then.
-	"no_terrain": "Every candidate failed this type's own constraints, or the input it reads is absent from this world (Cave reads the karst model, which is off in this app). The cap is not what is limiting you.",
+	"no_terrain": "No candidate had the ground this type needs, or this world lacks what it reads (Cave needs karst, which older worlds do not have). Raising the limit does not help.",
 	"candidates": "The candidate pool ran out before the cap or the spacing did. The world is too small or too coarse for more of these.",
 	"disarmed": "Disarmed. The cap is retained and the row says what it was.",
 	## The per-type reason is the engine's own `not_built` string, which the row
@@ -8409,12 +8388,9 @@ func _build_timeline_sim(body: Control) -> void:
 	DccWidgets.as_command(DccWidgets.action(grp, "Simulate", func(): _tl_run_simulation(false), true),
 		"simulate", "Simulate (collapse / recovery)")
 	DccWidgets.note(grp,
-		"Runs a year-by-year simulation from the CURRENT settlements and writes one " +
-		"timeline entry per step. Collapse: each settlement's stress (trade/density/ " +
-		"undefended exposure, weighted by Character) drives mortality and gravity-model " +
-		"out-migration each step; a nucleus below its tier's floor demotes or is " +
-		"abandoned. Recovery: logistic regrowth toward each settlement's catchment " +
-		"ceiling. See docs/research/collapse-timeline-dynamics.md.")
+		"Simulates the years ahead from the settlements of now and adds one timeline entry for each " +
+		"step. Collapse: hardship makes people die or leave, and places that become too small shrink " +
+		"or are abandoned. Recovery: settlements grow back to what their land can feed.")
 	if _tl_sim_out != "":
 		DccWidgets.note(grp, _tl_sim_out)
 

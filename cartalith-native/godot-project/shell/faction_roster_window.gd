@@ -1552,7 +1552,7 @@ func _faith_run_button(sec: Control) -> void:
 		_show_active_tab())
 	run.name = "RunBelief"
 	run.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	run.tooltip_text = "Seeds the faith layer from the faction roster if it is missing or stale, then runs the Civilization > Religion category's year count (default 50). A second press continues rather than restarting. Nothing is written to the save file."
+	run.tooltip_text = "Runs the spread of religion for the number of years set in CIVIL ▸ Religion (50 unless you change it). A second press goes on from there. The result is saved with the world."
 
 
 # -- Economy tab: the per-faction readout (FH-6) ------------------------------

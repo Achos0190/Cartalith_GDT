@@ -323,7 +323,7 @@ const SAMPLE_FIELDS := [
 	## engine's own reason (`rock_reason`, `rock_beneath_reason`) -- never a
 	## zero or "none".
 	{"label": "Rock (surface)", "key": "rock",
-		"tip": "The exposed rock of the geology model (11 types), built before erosion from plate crust, the nearest plate boundary's type and distance, structural lows, latitude and the volcanic setting. A volcanic setting (arc, rift, hotspot) is appended where a volcano reached this cell. No erosion process reads it yet."},
+		"tip": "The bare rock here, one of 11 types. It follows from the plates, the nearest plate boundary, old basins, latitude and volcanoes. Where a volcano reached this spot, its kind (arc, rift, hotspot) is added."},
 	{"label": "Beneath", "key": "rock_beneath",
 		"tip": "The unit under the cap and how far down its contact lies, in metres. Dashed with the reason on a single-layer column, or where the cap is already eroded through."},
 	{"label": "Strength", "key": "rock_strength",
@@ -3333,11 +3333,8 @@ func _append_layers(body: Control) -> void:
 		+ "here.")
 	if _relief_is_dark("colour_relief"):
 		DccWidgets.note(sec,
-			"Colour relief is folded to a name and a state because its ramp is "
-			+ "contributing nothing: at Colour relief 0 the renderer skips the "
-			+ "layer, so a dot, an opacity, a blend and an order over it would be four "
-			+ "controls that move no pixel. Raise it in Cartography - Terrain "
-			+ "appearance - Colour relief and the full row comes back here.")
+			"Colour relief is not drawn, because its strength is 0. Raise it in CARTO ▸ Colours ▸ Colour " +
+			"relief to get its controls back here.")
 	DccWidgets.action(sec, "Layer properties...",
 		func(): app.select_domain_category("cartography", "Layers"))
 
@@ -3375,10 +3372,8 @@ func _dark_layer_row(parent: Control, label_text: String) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	row.custom_minimum_size.y = DccTheme.role_px("row_min_h") if tablet else 20
-	row.tooltip_text = "Colour relief is not drawing: its ramp strength is 0, " \
-		+ "so the renderer skips the layer entirely. Raise it in Cartography - " \
-		+ "Terrain appearance - Colour relief and this row's dot, opacity, " \
-		+ "blend and order come back."
+	row.tooltip_text = "Colour relief is not drawn, because its strength is 0. Raise it in CARTO ▸ Colours ▸ Colour " + \
+		"relief to get these controls back."
 	## The dash this shell uses for a field with no value, in the slot the
 	## visibility dot occupies on a live row -- not the "off" glyph, which
 	## would claim the layer had been hidden by hand.
@@ -3626,12 +3621,6 @@ func _build_sample(body: Control) -> void:
 	## both were simply absent rather than disclosed (2026-08-20 menu-structure
 	## audit). Drawn as permanently-dashed rows with their real reason, the
 	## same shape every other unavailable field in this panel already takes.
-	## The Journey Planner's own route-cost solver (`jp_plan`, per-leg, over a
-	## chosen party and season) -- no per-cell traversal cost is computed or exposed.
-	_field(sec, "Route cost", "—",
-		"Not available at a single cell -- travel cost only has meaning for an " +
-		"actual journey, with a party and a season. Plan a journey " +
-		"(CIVIL ▸ Journey planner, ⇧J) for the real figure.", false)
 	## Every input exists (a per-cell reader covers any cell), but there is no
 	## call to fetch a whole row of cells at once, and one call per column per
 	## mouse-move (1 000-4 000 crossings per frame at working resolution) is too
@@ -5061,18 +5050,15 @@ func _route_length_text(pts: PackedVector2Array) -> String:
 ## both over `cartalith_hydrology::river_entities`. `_on_map_clicked_river` in
 ## this file is the trigger the context never had.
 ##
-## Of the seven rows this context used to dash, **six now carry a real
-## reading**; Name is the only genuine remainder, and its reason is narrower
-## than the old blanket one -- it is a missing name generator, not a missing
-## binding. Length is promoted to the accent readout (Route's own shape) and
+## Of the seven rows this context used to dash, all carry a real reading; Name is the engine's own (E1 of the
+## text audit, 2026-12-22). Length is promoted to the accent readout (Route's own shape) and
 ## four rows are new: Order, Fall, At the mouth, and Channel (drawn).
 func _build_river(body: Control) -> void:
 	var sec := DccWidgets.section(body, "River")
 	if _river.is_empty():
 		DccWidgets.note(sec,
-			"No river selected. Arm Inspect and click a river on the map. " +
-			"A river the map does not draw cannot be picked: a world opened from a project " +
-			"file keeps no river channels, so its rivers exist only in the map image.")
+			"No river selected. Arm Inspect and click a river on the map. A world from an older file " +
+			"(.zip) has no rivers to select.")
 		return
 
 	## §6's one big accent readout per context. Length, matching Route's --
@@ -5085,12 +5071,11 @@ func _build_river(body: Control) -> void:
 		"This river's traced length, from its headwater to where it was clicked.")
 
 	var order := int(_river.get("order", 0))
-	## Rivers have no name generator in this engine -- the feature-naming
-	## system covers continents, provinces, bays, mountain ranges and lakes,
-	## but has no river form, so there is no toponym to print.
-	_field(sec, "Name", "—",
-		"Rivers are not named: a name made up here would appear " +
-		"nowhere else in the world.", false)
+	## The name the map draws along this river (`river_at`'s own `name`, Rulings FZ item 5 and JW). The key is
+	## absent on a world whose rivers are not named; then the row is a dash with its reason, never an empty name.
+	var river_name := String(_river.get("name", ""))
+	_field(sec, "Name", river_name if river_name != "" else "—",
+		"" if river_name != "" else "This river has no name on this world.", river_name != "")
 	## The Strahler order, rescanned over every cell of this run and reported
 	## as its maximum, which also decides the drawn stroke's colour. A
 	## tributary's last point is its trunk's junction cell, so a short
@@ -6576,15 +6561,9 @@ func _build_measure_section(body: Control) -> void:
 			var cd: Dictionary = c
 			_field(cr, DccUnits.format(float(cd.get("km", 0.0))), String(cd.get("label", "")),
 				"%.0f m at this crossing." % float(cd.get("elev_m", 0.0)))
-		## **Corrected with §2.2's binding.** This read "no river entity crosses
-		## the GDExtension boundary (see this dock's own River context), so
-		## there is no toponym to print" -- and the first half stopped being
-		## true the day `get_rivers()`/`river_at()` landed. The conclusion is
-		## unchanged and the reason is now the real one: `naming::FeatureKind`
-		## has no river form, so nothing names a river in the first place.
+		## `measure_section`'s labels carry the order, not the river's name.
 		DccWidgets.note(cr,
-			"Rivers are described by Strahler order, not by name: nothing in Cartalith names a river, " +
-			"so there is no name to print here.")
+			"Rivers are listed here by their size (Strahler order).")
 	_build_measure_actions(body)
 
 # ======================================= Saved measurements, on disk (F10) ====
@@ -7804,9 +7783,8 @@ func _build_sculpt(body: Control) -> void:
 	var discard_btn := DccWidgets.action(actions, "Discard draft", _on_sculpt_stack_discard)
 	discard_btn.disabled = stamps.is_empty()
 	DccWidgets.note(body,
-		"Commit bakes the whole stamp stack into the heightfield and marks the tiles it " +
-		"touched stale -- it does not re-run erosion, hydrology or climate " +
-		"(DCC_SHELL_SPEC.md header correction #1).")
+		"Commit puts all stamps into the terrain in one step, then works out rivers and climate " +
+		"again. Erosion does not run again.")
 	if not lock_msg.is_empty():
 		DccWidgets.note(body, lock_msg)
 

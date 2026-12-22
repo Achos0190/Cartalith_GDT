@@ -731,7 +731,7 @@ func _build_data_overlays(parent: Control) -> void:
 			+ "greyed with its reason.") % [n, groups.size()])
 	var open := DccWidgets.action(sec, "Data overlays…", func(): app.layers_popover.open(), true)
 	DccWidgets.as_command(open, "data_overlays")
-	open.tooltip_text = "The map canvas's Layers popover -- the one picker for every analysis field, anchored under the viewport's own Layers button. Hotkeys 1-8 select the first eight available views."
+	open.tooltip_text = "Opens the Layers window on the map, with every data layer in one list. While it is open, keys 1-8 pick the first eight layers."
 
 
 ## Ruling L CARTO ▸ FEATURE STYLE (`left_rail_tree_resorted.md` L301-311): the
@@ -1933,7 +1933,7 @@ static func _set_clear_state(btn: Button, noun: String, n: int, why: String) -> 
 		return
 	btn.text = "Clear all %s" % noun if n == 0 else "Clear all %s (%d)" % [noun, n]
 	btn.disabled = n == 0
-	btn.tooltip_text = why if n == 0 else "Removes all %d placed %s. Not undoable." % [n, noun]
+	btn.tooltip_text = why if n == 0 else "Removes all %d placed %s. Edit ▸ Undo brings them back." % [n, noun]
 
 
 ## Redraws the placed-icon rows from `bridge.icon_list()` and updates the

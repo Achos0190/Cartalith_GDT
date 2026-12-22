@@ -27,8 +27,7 @@ const RouteName := preload("res://shell/route_name.gd")
 ## `get_sea_routes`) -- those two calls are this whole file's read-only data
 ## source, per the task that built it. Rivers are not read *here*, but they do
 ## have bindings: `get_rivers(min_order)` and `river_at()`, which
-## `right_dock.gd`'s River context uses. This line claimed "no binding at all"
-## until 2026-09-03; see `rivers_note()` below for what is and is not there.
+## `right_dock.gd`'s River context uses.
 ## Ports here means coastal settlements, derived from `get_settlements()`'s
 ## real `coastal` field, not a separate concept the engine models. Logistics
 ## (the journey planner) is engine-complete per `JOURNEY_PLANNER_SCOPE.md`
@@ -171,8 +170,7 @@ var _selected_route := -1
 ## The data-backed bodies this class fills, held so `rebuild_readouts()`
 ## can clear and refill exactly those and nothing else -- the same discipline
 ## `civilization_workspace.gd` uses for its own. Rivers has no field because it
-## is no longer a category of this class at all: it moved to WORLD ▸ Hydrology
-## with v3, and `rivers_note()` below is the one owner of its disclosure.
+## is no longer a category of this class at all: a river is read in the right dock (arm Inspect, click it).
 var _roads_body: Control
 ## The civ-authoring ruling's Network row (`LARGE_ITEM_RULINGS.md`,
 ## 2026-08-31). Held as fields because `_generate_roads_now` is a coroutine
@@ -238,9 +236,7 @@ func _build() -> void:
 	##
 	## `_build_rivers()` was a fifth line here until 2026-09-01, and it was the
 	## one that could not be kept: Rivers left this dock for WORLD ▸ Hydrology
-	## in the v3 re-parenting, and the category it drew held a second, drifting
-	## copy of `rivers_note()`'s text -- the same disclosure with one owner and
-	## two spellings, in a function nothing called.
+	## in the v3 re-parenting.
 	if not _dock_hosted:
 		_build_roads()
 		_build_ports()
@@ -1046,10 +1042,8 @@ func build_ways_into(parent: Control) -> void:
 	_fill_roads(_roads_body)
 
 	DccWidgets.note(DccWidgets.section(parent, "Where the style lives"),
-		"Line width, colour, casing and dashes per way class are Cartography ▸ "
-		+ "Roads & routes -- v3's own rule: \"a way exists in the world; a route "
-		+ "is an intention over it. Both are CIVIL. Their colour and line width "
-		+ "are CARTO.\" Nothing in that dock changes where a road runs.")
+		"The width and opacity of ways are in CARTO ▸ Feature style ▸ Ways. They do not change where " +
+		"a road runs.")
 
 ## Ruling L CIVIL ▸ SETTLEMENTS ▸ Coastal settlements (L159, "◄ Routes & ways").
 ## The same `_ports_body` and `_fill_ports()` Routes & ways drew, re-parented,
@@ -1413,53 +1407,6 @@ func _match_trade_flows() -> void:
 	if app != null and app.viewport != null and app.viewport.overlay != null:
 		app.viewport.overlay.set_trade_load(d.get("way_load", PackedFloat32Array()))
 
-## The Rivers category left CIVIL for WORLD ▸ Hydrology, which is where v3
-## puts the river network. Its one honest finding travels with it -- CIVIL had
-## nothing to add to it beyond a heading.
-##
-## **`static`, and called from `world_workspace.gd`.** The v3 re-parenting pass
-## wrote this function for exactly that and then never wired it up, so between
-## 2026-08-24 and 2026-08-25 the IN-01 disclosure existed in the source and
-## appeared nowhere in the app -- CIVIL had stopped drawing it and WORLD had
-## never started. Found by grepping for callers rather than by a user hitting
-## the empty category. One owner of the text, two possible hosts, which is the
-## same discipline `build_*_into()` above uses for the controls.
-##
-## **Corrected twice, and the second correction is the one to read.**
-##
-## 2026-09-01: this note used to say the only river-derived output crossing the
-## boundary was baked into `build_color_texture()`'s raster. Not true then --
-## Strahler order crosses as data in three places (the `strahler` analysis
-## raster, the `river_order` reading on `explain_settlement()`, and
-## `measure_section()`'s crossings, which label a river "River · order 3"
-## precisely because there is no name to give it), and discharge and drainage
-## cross per cell too (Sample ▸ Drainage).
-##
-## 2026-09-03: the *replacement* was false as well, and had been for longer. It
-## said no river crosses as an ENTITY and that there is no `get_rivers()`.
-## There is: `WorldGen::get_rivers(min_order)` over
-## `cartalith_hydrology::river_entities` returns one record per traced run,
-## `WorldGen::river_at()` picks one from a click, and `right_dock.gd`'s River
-## context -- the file this note cited as *agreeing* with it -- had already
-## corrected itself in its own source, saying "every clause of it is now
-## false". Landed under `OUTSTANDING_WORK.md` §2.2; this note did not follow.
-static func rivers_note() -> String:
-	return ("Rivers cross as ENTITIES. WorldGen.get_rivers(min_order) returns one record "
-		+ "per traced channel run -- its polyline, Strahler order, routed length in km, "
-		+ "discharge at the head and at the mouth, catchment_km2, tributary count, source "
-		+ "and mouth elevation, drop, and drawn channel width -- and a map click picks one "
-		+ "from a map click, which is what the right dock's River context is wired to "
-		+ "(arm Inspect, click a river). Per-cell readings cross as well: Strahler order "
-		+ "as an analysis field and on a settlement's own explanation, discharge and "
-		+ "drainage in Sample, and a labelled crossing on every measured section. Of v3's "
-		+ "four per-reach rows, discharge, catchment and tributaries are real readings and "
-		+ "navigability is not: the only navigability test in the engine is the landmark "
-		+ "trade-depot flow threshold, which rates a bank rather than a run. A river also "
-		+ "has no NAME -- Cartalith names Continents, Provinces, "
-		+ "Bays, Mountain ranges and Lakes but not rivers -- and a world opened from a "
-		+ "project file has no rivers to select at all, because the file "
-		+ "keeps no river channels, so its rivers exist only in the map image.")
-
 ## Fill the Routes & ways ▸ Network section: the whole-network actions, a tally
 ## of ways by tier (hand-drawn counted separately so the sentence adds up), the six
 ## longest ways, then the sea lanes and hand-drawn lists. Reads `bridge.roads()`
@@ -1580,9 +1527,8 @@ func _teaser_note(text: String) -> void:
 	DccWidgets.note(_routes_teaser_section, text).custom_minimum_size.x = 180
 
 ## One row: glyph, name, the nearest settlement at each end, length -- click
-## opens the Journey Planner. Reuses `app.open_journey_planner()`, the SAME
-## call `_fill_logistics()` below and `Data ▸ Journey planner… ⇧J`
-## (`menus.gd`) already make -- not a second way to open the same window.
+## opens the Journey planner on this route (`app.open_journey_planner_with_route`, the call the right dock and the
+## map card make).
 func _routes_teaser_row(parent: Control, i: int, r: Dictionary, settlements: Array) -> void:
 	var name := RouteName.display(r, i)
 	var label_text := "➔ %s" % name
@@ -1593,12 +1539,9 @@ func _routes_teaser_row(parent: Control, i: int, r: Dictionary, settlements: Arr
 		if origin != "" and dest != "":
 			label_text += " · %s → %s" % [origin, dest]
 	label_text += " -- %s" % DccUnits.format(float(r.get("km", 0.0)))
-	var b := DccWidgets.action(parent, label_text, func(): app.open_journey_planner())
+	var b := DccWidgets.action(parent, label_text, func(): app.open_journey_planner_with_route(i))
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	## `journey_planner_view.gd` has no per-route preselect hook.
-	b.tooltip_text = ("Opens the Journey Planner. It opens to its own Journeys list -- " +
-		"usually route #1 or the most recently saved journey, not necessarily this " +
-		"one; there is no way to open it already showing this specific route.")
+	b.tooltip_text = "Opens the Journey planner on this route."
 
 ## The nearest settlement to a route endpoint, by straight Euclidean
 ## distance -- valid because `bridge.settlements()`'s `x`/`y` (grid-cell
@@ -2024,10 +1967,7 @@ func _fill_logistics(parent: Control) -> void:
 	var b := DccWidgets.action(g, "Open Journey Planner", func(): app.open_journey_planner(), true)
 	DccWidgets.as_command(b, "open_journey_planner")
 	## The in-shell takeover screen is `journey_planner_view.gd`.
-	b.tooltip_text = ("Arms the Journey tool and swaps to its own in-shell takeover -- " +
-		"the same thing the CIVIL rail's Journey planner node (⇧J) opens. " +
-		"Opens to its own Journeys list: usually route #1 or the most recently saved " +
-		"journey, not necessarily whichever route you were just looking at here.")
+	b.tooltip_text = "Opens the Journey planner (⇧J)."
 	## Ruling L L186: *"Routes [expander] → per-route [button] (opens Journey
 	## Planner) ◄ Routes & ways ▸ Routes"*.
 	_build_routes_teaser(sec)

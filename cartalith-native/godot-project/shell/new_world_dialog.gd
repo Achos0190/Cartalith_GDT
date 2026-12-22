@@ -909,7 +909,7 @@ func _build(body: VBoxContainer, left: VBoxContainer) -> void:
 	archetype_input = DccWidgets.choice(struct_sec, "Archetype", archetype_labels, 0, _on_archetype_selected,
 		"Reference ARCHETYPES. Choosing one applies its continentality/fragmentation/tectonic-energy/ocean-depth/hotspot-density preset immediately and routes Create through generate_world_structure_sized instead of the plain path.")
 	DccWidgets.note(struct_sec,
-		"The five dials that preset sets -- continentality, fragmentation, tectonic energy, ocean depth, hotspot density -- live in the WORLD dock ▸ Generate ▸ 03 World structure, editable there after Create.")
+		"You can change these five settings later in the WORLD dock ▸ Planet ▸ 03 World structure.")
 
 	_build_auto_populate(card)
 	## Owner report 2026-11-13: *"the option for the amount of plates or the world presets such as how much villages and how the
@@ -933,7 +933,7 @@ func _build(body: VBoxContainer, left: VBoxContainer) -> void:
 		"Reference civBiomeKChk, default off. Applies a per-biome disease/climate correction to carrying capacity K -- and, where a cell is a lowland wetland, the wetland residual instead. K feeds settlement suitability and the food-shed ceiling, so turning it on moves where settlements are placed and how large they get. Off short-circuits the whole correction, so output is bit-identical to not having it (the reference's own comment).")
 	_build_lake_balance(gen_sec)
 	DccWidgets.note(gen_sec,
-		"Sea level, dynamic lithology, volcanic provinces, terrain wind deflection and ocean currents are live settings, not part of this dialog -- edit them in World ▸ World data (02 Extent & scale), Geology (04 Tectonics, 05 Volcanism & impacts) and Climate (08) before or after Create; Create reads whatever they currently hold.")
+		"Sea level, rock types, volcanoes, wind and ocean currents are in the WORLD dock: Planet (02 Extent & scale), Geology (04 and 05) and Climate (08). Create uses their current values.")
 
 	## Ruling EV, verifier finding 2026-11-13: Create puts every generation rule an
 	## opened save had off (or on) back to this build's, and nothing on screen said

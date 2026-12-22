@@ -310,7 +310,7 @@ func _add_parameters() -> void:
 			"why": "" if has_world else "Takes effect on the next Generate",
 			"pin_key": "param:" + String(key),
 			"pinnable": false,
-			"why_not": "A generation setting takes effect on Generate and has its own control, so a button would only duplicate it.",
+			"why_not": "A generation setting cannot be pinned: it only takes effect when you generate.",
 		})
 
 ## CQ-8: the state getter `DccMenus.state_source(id)` registered for action `id`, or an invalid `Callable`

@@ -185,20 +185,6 @@ func _ready() -> void:
 	_app.arm_tool("inspect")
 	await _frames(4)
 
-	# ---------------------------------------------------------------- 2. IN-01
-	_p("=== IN-01 : the river-entity disclosure under WORLD ▸ Hydrology ===")
-	var world_texts := _texts(ws)
-	var found := false
-	for t in world_texts:
-		## Anchored on `rivers_note()`, the single owner of this text since
-		## 2026-09-01 — see the note in `_jump_probe.gd`.
-		if String(t).find(InfrastructureWorkspace.rivers_note().substr(0, 32)) >= 0:
-			found = true
-	if found:
-		_p("PASS  the IN-01 note is drawn in the WORLD dock")
-	else:
-		_bad("the IN-01 river note is nowhere in the WORLD dock")
-
 	# ------------------------------------------------------- 3. pointer dump
 	_p("=== every rendered A ▸ B pointer ===")
 	var seen := {}

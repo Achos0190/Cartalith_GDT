@@ -299,7 +299,7 @@ func _desktop() -> void:
 	await _close_all()
 	await _hide_windows()
 	var prows := _rows_of("Preferences")
-	for t in ["Lighting rig defaults for new worlds", "Relief exaggeration for new worlds", "Clear caches (all worlds)…"]:
+	for t in ["Lighting rig defaults for new worlds", "Relief exaggeration for new worlds", "Clear this world's baked tiles…"]:
 		_check(prows.has(t), "Preferences draws '%s'" % t)
 	for t in ["Anti-aliasing · anisotropy", "3D viewport defaults"]:
 		_check(not prows.has(t), "Preferences no longer draws '%s'" % t)

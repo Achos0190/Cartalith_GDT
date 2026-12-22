@@ -1231,7 +1231,7 @@ func _file(p: PopupMenu) -> void:
 	_live(p, "Share project…", ID_SHARE_PROJECT)
 	var share_idx := p.item_count - 1
 	p.set_item_tooltip(share_idx,
-		"Saves the world, then hands the .zip to another app (Android share sheet) or reveals it in the file manager (desktop). Disabled until a world exists.")
+		"Saves the world, then shares the project file with another app (Android) or shows it in its folder (desktop).")
 
 	## IA-3 (Q2): Import beside Export. The Import submenu moved here from Records with its route ids (400-404) and
 	## its node name, so `_on_data` still serves it; a search for "Records ▸ Import" finds the pointer row in
@@ -1607,15 +1607,9 @@ const DESELECT_TIP := "Clears the settlement, label or icon selection in the act
 ## ("With nothing open, it deselects", `app.gd::_unhandled_key_input`).
 const DESELECT_ONE_TIP := "Clears the selection: everything that shows it empties together, and Previous selection (Alt+←) brings it back. Escape does the same once nothing else has a use for it: it closes or puts down what is open first, then clears the selection."
 
-## Why Previous / Next selection are disabled before PC-1. Checked 2026-11-01 at `a38e0ac`: the
-## shell holds three separate selections (`app.gd::clear_selection()`'s own header: "none of them
-## knew about the others"), and nothing in `shell/` records past ones (`grep -rn -i "selection
-## history\|select_back\|previous selection" shell/` finds nothing).
-const SELECTION_HISTORY_TODO := "Not built yet: each workspace keeps its own selection and nothing records the ones before, so there is nothing to step back or forward to. This comes later, with one shared selection."
-
-## Previous selection's tooltip once it is live.
+## Previous selection's tooltip.
 const SELECT_BACK_TIP := "Selects what was selected before, like a browser's Back. Everything that shows the selection follows."
-## Next selection's tooltip once it is live.
+## The context windows' own step back and forward.
 const CTX_BACK_TIP := "Shows the context window you had open before this one (the roster, a place, a city, Conflicts, Saved journeys), as it was left. The same step as the window's BACK button."
 const CTX_FORWARD_TIP := "Undoes a Previous context window. The same step as the window's FORWARD button."
 const CTX_BACK_NONE := "No earlier context window to go back to."
@@ -1646,8 +1640,6 @@ func _deselect_tip() -> String:
 ## Edit ▸ Previous selection (Alt+←) and Next selection (Alt+→), after Deselect, in the mockup's
 ## order (`design/mobile-shell-2026-10-31/Shell.dc.html`, the desktop Edit menu).
 ##
-## Live only when the host has the method each row calls (PC-1's selection history); a `_todo` row
-## with `SELECTION_HISTORY_TODO` before that, so the menu never offers a step it cannot take.
 ## Alt+← and Alt+→ were free: no row in this file binds an Alt chord, and the only Left/Right
 ## handlers in the project belong to a surface that is open at the time (`context_card.gd::_key()`
 ## while the card is open; `quick_bar_window.gd` uses Alt+Up/Down). `check_symbols.sh`, keys section.
@@ -1658,16 +1650,10 @@ func _deselect_tip() -> String:
 ## press that came from the key while a field has focus (`_typed_into_field()`), the guard the map rows
 ## below use, and still acts on a click on the row.
 func _build_selection_rows(p: PopupMenu) -> void:
-	if _host_has("select_back"):
-		_live(p, "Previous selection", ID_EDIT_SELECT_BACK, KEY_MASK_ALT | KEY_LEFT)
-		p.set_item_tooltip(p.item_count - 1, SELECT_BACK_TIP)
-	else:
-		_todo(p, "Previous selection", SELECTION_HISTORY_TODO)
-	if _host_has("select_forward"):
-		_live(p, "Next selection", ID_EDIT_SELECT_FORWARD, KEY_MASK_ALT | KEY_RIGHT)
-		p.set_item_tooltip(p.item_count - 1, SELECT_FORWARD_TIP)
-	else:
-		_todo(p, "Next selection", SELECTION_HISTORY_TODO)
+	_live(p, "Previous selection", ID_EDIT_SELECT_BACK, KEY_MASK_ALT | KEY_LEFT)
+	p.set_item_tooltip(p.item_count - 1, SELECT_BACK_TIP)
+	_live(p, "Next selection", ID_EDIT_SELECT_FORWARD, KEY_MASK_ALT | KEY_RIGHT)
+	p.set_item_tooltip(p.item_count - 1, SELECT_FORWARD_TIP)
 	## The context windows' own trail (PC-7's leftover). Ctrl+[ and Ctrl+] are the browser and editor
 	## "back / forward" pair and are bound nowhere else in this file (`grep BRACKET` was empty); Alt+←/→
 	## above are the map's selection history, so the two histories cannot share keys. Not on the phone and
@@ -2134,10 +2120,7 @@ func _on_reset_stage(id: int) -> void:
 func _undo_empty_reason() -> String:
 	if not _bridge.has_world:
 		return "Nothing to undo: no world yet."
-	return ("Nothing to undo. The stack holds up to 5 snapshots of the height field, pushed by " +
-		"Sculpt ▸ Commit to map and by Carve fjords, and is cleared by every Generate " +
-		"(a snapshot of the previous world is the wrong content, and at a different " +
-		"resolution the wrong length). Cost and depth: Preferences ▸ Memory ▸ Undo history.")
+	return ("Nothing to undo yet.")
 
 ## "N step(s) saved" from an `undo_stats()` dictionary's `depth`. A missing key reads as
 ## 0 steps, which is true of an empty stack but is also what an absent binding yields,
@@ -5119,7 +5102,7 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## Bake. Clearing un-finalizes too -- a lock protecting nothing would
 	## strand the world read-only for no reason.
 	## IA-3 (D-27): the label says its scope, beside the other three "clear" rows that each say theirs.
-	_live(p, "Clear caches (all worlds)…", ID_PREF_CLEAR_CACHES)
+	_live(p, "Clear this world's baked tiles…", ID_PREF_CLEAR_CACHES)
 	## Ruling JQ item 1 (owner, 2026-12-07): the APPLICATION band's rows live in an `Application` submenu, so
 	## Preferences fits at 1600x900 and on the tablet without scrolling (it held 36 rows, 900 px of contents, and
 	## its last eight sat below the fold; `docs/evidence/menu-visual-check-2026-12-05/desktop1600_04.jpg`). The
@@ -6539,7 +6522,7 @@ func _build_atlas_cache_menu(p: PopupMenu) -> void:
 	_atlas_popup.add_separator()
 	_atlas_popup.add_item("Clear atlas cache now…", ID_LOD_CLEAR_ATLAS)
 	_atlas_popup.set_item_tooltip(_atlas_popup.item_count - 1,
-		"The same action as Preferences > Memory > Clear caches (all worlds)..., confirmation and all -- one clearer with two entry points, since SS2.5 lists it in both groups.")
+		"The same as Preferences ▸ Memory ▸ Clear this world's baked tiles….")
 	_atlas_popup.id_pressed.connect(func(id: int):
 		if id == ID_LOD_CLEAR_ATLAS:
 			_clear_caches()
@@ -6688,7 +6671,7 @@ func _refresh_atlas_cache_menu() -> void:
 		_atlas_popup.set_item_tooltip(clear_idx,
 			"Nothing is baked for this world, so there is no cache to clear. Bake ALL levels & finalize (WORLD dock), or Refine detail for the current view above, first."
 			if chunks <= 0 else
-			"Deletes this world's %d baked chunk%s (%s), asking first. The same action as Preferences > Memory > Clear caches (all worlds)..., confirmation and all -- one clearer with two entry points, since SS2.5 lists it in both groups." % [
+			"Deletes this world's %d baked tile%s (%s); asks first. The same as Preferences ▸ Memory ▸ Clear this world's baked tiles…." % [
 				chunks, "" if chunks == 1 else "s", String(st.get("bytes_text", "0 B"))])
 	## Export has exactly the same precondition Clear does -- an empty store
 	## exports an empty `PackedByteArray`, which would write a .zip holding
@@ -7495,7 +7478,7 @@ func _refresh_layouts_menu() -> void:
 	_layouts_popup.add_separator()
 	_layouts_popup.add_item("Save layout as…", ID_WIN_SAVE_LAYOUT)
 	_layouts_popup.set_item_tooltip(_layouts_popup.item_count - 1,
-		"Stores what is on screen now under a name, in this device's settings file beside the storage locations and the GPU selection. Machine state, not world state: a layout is which docks this screen has room for, which says nothing about the world and does not belong in its .zip.")
+		"Saves the arrangement on screen under a name. It is kept on this device, not in the project file.")
 	## The prune half. `DccSettings.forget_layout()` has existed alongside
 	## `save_layout`/`layout` since layouts did and had no caller, so a
 	## mistyped or obsolete name stayed in the config file forever and the
@@ -8179,22 +8162,7 @@ const WIN_REGION_LABELS := {
 ## drift apart.
 const CONTEXT_PANEL_LABEL := "Context panel"
 
-## Why Window ▸ Context panel ▸ Inspect is disabled before PC-4. Checked 2026-11-01 at `a38e0ac`:
-## `right_dock.gd` holds one `_context` at a time and builds no tabs (`grep -c 'TabBar\|TabContainer'
-## shell/right_dock.gd` is 0).
-const CTX_INSPECT_TODO := "Not built yet: the right dock shows one thing at a time and has no tabs. Inspect, Note and Ask come later, with the Context panel."
-## Why Note is disabled before PC-5. Points at the row that does the nearest thing today, which is
-## Story's shipped form until PC-5 (`04_menus_story.gd`).
-const CTX_NOTE_TODO := "Not built yet: the Note tab comes later. Meanwhile Story ▸ Notes for this place opens a settlement's note in the vault window."
-## Why Ask is disabled before PC-6. Points at Story's shipped assistant row.
-const CTX_ASK_TODO := "Not built yet: the Ask tab comes later. Meanwhile Story ▸ Assistant panel… opens the assistant in its own window."
-## Why Pin is disabled before PC-4. `right_dock.gd` has no pinned state of its own: its "pin" words
-## are map pins and the settlement it shows, which every pick replaces.
-const CTX_PIN_TODO := "Not built yet: the right dock always shows the latest pick and cannot hold one subject while you select another. Pinning comes later, with the Context panel."
-## Why Follow is disabled before PC-4: with no pin there is nothing to release.
-const CTX_FOLLOW_TODO := "Not built yet: there is no pin to release, because the right dock always follows the latest pick. This comes later, with the Context panel."
-
-## The five rows' tooltips once each is live, from §3.3 and §3.5. `CTX_NOTE_TIP` follows Ruling DY's VQ4
+## The five rows' tooltips, from §3.3 and §3.5. `CTX_NOTE_TIP` follows Ruling DY's VQ4
 ## (2026-11-01, "Open in Write"): a note opens in Write, with Preview a toggle. It said "in Preview", the
 ## proposal's default before that ruling; if the Note tab is ruled to differ from the vault editor, this
 ## string changes with it.
@@ -8226,29 +8194,7 @@ const CTX_MODULES: Array = [
 	["recent", "Recent & bookmarks", ID_WIN_CTX_MOD_RECENT],
 ]
 
-## Why a MODULES row is disabled when its module is not in this build's registry: `%s` is the module's title,
-## then where that content lives (`CTX_MODULE_TODAY`), so the reason is a door, not only a "not yet". Since
-## PC-10 (2026-11-08) every module is registered (`DccApp.context_module_registry()`), so no row takes this
-## form in a shipped build; it stays as the row's form should a module ever be withdrawn from the registry.
-const CTX_MODULE_TODO := "Not built yet: %s comes later, as a tab of the Context panel. %s"
-
-## Where each module's content lives today, each read at its builder on 2026-11-01 at `3099309`
-## (`90_pc_milestone_stubs.gd::context_module_registry()` names the symbols). Recent & bookmarks has no
-## home today and says so; a "Meanwhile" that pointed nowhere would be a dead control's promise.
-const CTX_MODULE_TODAY: Dictionary = {
-	"history": "Meanwhile the Place editor's Timeline and Political history tabs, and the Factions window's History tab.",
-	"economy": "Meanwhile the Place editor's Economy & notables tab, and the Factions window's Economy tab.",
-	"military": "Meanwhile the Factions window's Military tab; a selected place's garrison is in the right dock.",
-	"faith": "Meanwhile the Factions window's Relations tab (relations and faith) and its Identity tab (culture).",
-	"territory": "Meanwhile the Factions window's Territory tab.",
-	"city": "Meanwhile the Place editor's Layout tab, and the City viewer.",
-	"here": "Meanwhile the right dock's cursor sample, its default view, reads the terrain under the cursor.",
-	"routes": "Meanwhile the right dock shows a picked route, and Story ▸ Journey planner and Saved journeys… plan and list journeys.",
-	"links": "Meanwhile the Place editor's Vault notes tab and the Markdown vault window list a note's backlinks.",
-	"recent": "Nothing shows the selection history yet: it comes later, with one shared selection, and bookmarks are new.",
-}
-
-## Each MODULES row's tooltip once its module is built: what the tab shows, in the words of the owner's
+## Each MODULES row's tooltip: what the tab shows, in the words of the owner's
 ## options (Ruling DY), so the row says what ticking it adds.
 const CTX_MODULE_TIPS: Dictionary = {
 	"history": "Adds a History tab: who held a place over time and its timeline, a faction's history, and the dated entries in the subject's note. Every year moves the timeline.",
@@ -8263,9 +8209,7 @@ const CTX_MODULE_TIPS: Dictionary = {
 	"recent": "Adds a Recent & bookmarks tab: the selection history as a list, and the subjects you bookmark.",
 }
 
-## Why Reset panel is disabled before PC-4: there is no arrangement to reset.
-const CTX_RESET_TODO := "Not built yet: there are no tabs to rearrange. This comes later, with the Context panel."
-## Reset panel's tooltip once it is live.
+## Reset panel's tooltip.
 const CTX_RESET_TIP := "Puts the Context panel back to its three tabs, Inspect · Note · Ask, in that order. Added modules are removed; their content is not touched."
 ## Status line when a module could not be added or removed (`set_context_module_shown()` answered false):
 ## the one refusal its contract allows for a listed module, which is leaving the panel with no tab.
@@ -8320,37 +8264,22 @@ func _build_context_panel_menu(p: PopupMenu) -> void:
 	_shell.style_popup(sub)
 	p.add_child(sub)
 	p.add_submenu_item(CONTEXT_PANEL_LABEL, sub.name)
-	if _context_tab_ready("inspect"):
-		_live(sub, "Inspect", ID_WIN_CTX_INSPECT, KEY_MASK_CTRL | KEY_1)
-		sub.set_item_tooltip(sub.item_count - 1, CTX_INSPECT_TIP)
-	else:
-		_todo(sub, "Inspect", CTX_INSPECT_TODO)
-	if _context_tab_ready("note"):
-		_live(sub, "Note", ID_WIN_CTX_NOTE, KEY_MASK_CTRL | KEY_2)
-		sub.set_item_tooltip(sub.item_count - 1, CTX_NOTE_TIP)
-	else:
-		_todo(sub, "Note", CTX_NOTE_TODO)
-	if _context_tab_ready("ask"):
-		_live(sub, "Ask (assistant)", ID_WIN_CTX_ASK, KEY_MASK_CTRL | KEY_3)
-		sub.set_item_tooltip(sub.item_count - 1, CTX_ASK_TIP)
-	else:
-		_todo(sub, "Ask (assistant)", CTX_ASK_TODO)
+	_live(sub, "Inspect", ID_WIN_CTX_INSPECT, KEY_MASK_CTRL | KEY_1)
+	sub.set_item_tooltip(sub.item_count - 1, CTX_INSPECT_TIP)
+	_live(sub, "Note", ID_WIN_CTX_NOTE, KEY_MASK_CTRL | KEY_2)
+	sub.set_item_tooltip(sub.item_count - 1, CTX_NOTE_TIP)
+	_live(sub, "Ask (assistant)", ID_WIN_CTX_ASK, KEY_MASK_CTRL | KEY_3)
+	sub.set_item_tooltip(sub.item_count - 1, CTX_ASK_TIP)
 	## IA-1, audit X-16 (Ruling IK; `MENU_REORGANISATION_PROPOSAL.md` section 4.3): Pin and Follow are not built on
 	## the phone. The phone has no pin (`app.gd::pin_context_panel` answers false there, `right_dock.gd::pin` needs
 	## the panel chrome) and Follow acts only while pinned, so the two rows did nothing; Ruling DX PQ13's "every row
 	## a meaning there" now drops them, leaving Inspect, Note and Ask.
 	if not _phone_omits("context_pin_follow"):
 		sub.add_separator()
-		if _context_tab_ready("inspect") and _host_has("pin_context_panel"):
-			_live(sub, "Pin to the current subject", ID_WIN_CTX_PIN)
-			sub.set_item_tooltip(sub.item_count - 1, CTX_PIN_TIP)
-		else:
-			_todo(sub, "Pin to the current subject", CTX_PIN_TODO)
-		if _context_tab_ready("inspect") and _host_has("follow_selection"):
-			_live(sub, "Follow the selection", ID_WIN_CTX_FOLLOW)
-			sub.set_item_tooltip(sub.item_count - 1, CTX_FOLLOW_TIP)
-		else:
-			_todo(sub, "Follow the selection", CTX_FOLLOW_TODO)
+		_live(sub, "Pin to the current subject", ID_WIN_CTX_PIN)
+		sub.set_item_tooltip(sub.item_count - 1, CTX_PIN_TIP)
+		_live(sub, "Follow the selection", ID_WIN_CTX_FOLLOW)
+		sub.set_item_tooltip(sub.item_count - 1, CTX_FOLLOW_TIP)
 	## Ruling DY: the modules, on the desktop and the tablet. Not on the phone, which has no panel to add a
 	## tab to (§3.11, "the model, not the panel"); its three rows above (X-16) are its whole submenu.
 	if not _phone_omits("context_modules"):
@@ -8358,11 +8287,8 @@ func _build_context_panel_menu(p: PopupMenu) -> void:
 		for m in CTX_MODULES:
 			_build_context_module_row(sub, m)
 		sub.add_separator()
-		if _host_has("reset_context_panel"):
-			_live(sub, "Reset panel", ID_WIN_CTX_RESET)
-			sub.set_item_tooltip(sub.item_count - 1, CTX_RESET_TIP)
-		else:
-			_todo(sub, "Reset panel", CTX_RESET_TODO)
+		_live(sub, "Reset panel", ID_WIN_CTX_RESET)
+		sub.set_item_tooltip(sub.item_count - 1, CTX_RESET_TIP)
 		sub.about_to_popup.connect(_refresh_context_modules.bind(sub))
 		_refresh_context_modules(sub)
 	sub.id_pressed.connect(_on_context_panel)
@@ -8381,16 +8307,13 @@ func _context_module_ready(key: String) -> bool:
 	return false
 
 ## One MODULES row, `m` being a `CTX_MODULES` entry: a check row with its tooltip once the module is built
-## (`_context_module_ready()`), otherwise a `_todo` whose reason names where that content lives today
-## (`CTX_MODULE_TODAY`). Its tick is not set here: `_refresh_context_modules()` reads it.
+## (`_context_module_ready()`), and no row for a module that is not in the registry. Its tick is not set here: `_refresh_context_modules()` reads it.
 func _build_context_module_row(sub: PopupMenu, m: Array) -> void:
 	var key := String(m[0])
 	var title := String(m[1])
 	if _context_module_ready(key):
 		sub.add_check_item(title, int(m[2]))
 		sub.set_item_tooltip(sub.item_count - 1, String(CTX_MODULE_TIPS[key]))
-	else:
-		_todo(sub, title, CTX_MODULE_TODO % [title, String(CTX_MODULE_TODAY[key])])
 
 ## Ticks each built module's row when that module is in the user's panel (`context_panel_modules()`), on
 ## every popup of the submenu and once at build. A row still a `_todo` has no item with the module's id

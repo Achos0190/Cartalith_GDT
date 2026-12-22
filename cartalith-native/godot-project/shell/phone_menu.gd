@@ -1991,8 +1991,8 @@ const GESTURES: Array = [
 	["Undo chip", "Tap undoes one step; hold opens the step history.",
 		"Confirmed in this build."],
 	## Checked at `dcc_shell.gd`'s `_phone_back()`, and `PhoneMenu.go_back()`.
-	["Back", "Leaves a sheet, then this screen, then the overlay — never the app. "
-		+ "Android's edge swipe and the hardware key are the same gesture.",
+	["Back", "Closes a sheet, then this screen, then the overlay. With nothing left to close it leaves " +
+		"the app; it asks first when a world is open. Android's edge swipe does the same.",
 		"Confirmed in this build."],
 ]
 

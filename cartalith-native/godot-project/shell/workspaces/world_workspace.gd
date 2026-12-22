@@ -923,30 +923,10 @@ func _build_categories() -> void:
 			"Generate": _build_generate_foot(body)
 			"Terrain": body.add_child(_sculpt_body)
 			"Geology": _build_erosion_hillslope(body)
-			"Hydrology": _build_hydrology_foot(body)
 			"Ecology": _build_ecology(body)
 			"Biomes": body.add_child(_paint_body)
 			"World data": _build_world_data_foot(body)
 			_: pass
-
-## v3 puts the **river network** under HYDROLOGY, and asks for per-reach rows
-## (navigability, discharge, catchment, tributaries). Three of those four are
-## real readings now -- `get_rivers(min_order)` carries `discharge`,
-## `catchment_km2` and `tributaries` per traced run -- and navigability is the
-## one v3 asks for that nothing computes per river. CIVIL's old Rivers category
-## was the only place in the shell that disclosed the state of this subject; it
-## was retired in the same pass that moved the subject here, so the finding has
-## to be re-drawn here or it is simply gone. `rivers_note()` is its single
-## owner (`GUI_GAP_REGISTER.md` IN-01).
-func _build_hydrology_foot(parent: Control) -> void:
-	## Deliberately NOT "River network" -- `KEYS_SECTION_TITLES` already gives
-	## the stage's own carve/density dials that heading, and two sections with
-	## one name in one category is how a reader ends up reading the wrong one.
-	## Not "Not built" any more: `get_rivers()`/`river_at()` landed, so a heading
-	## that files the whole subject as absent now disagrees with the first
-	## sentence of the note under it.
-	DccWidgets.note(DccWidgets.section(parent, "River entities"),
-		InfrastructureWorkspace.rivers_note())
 
 ## v3 GENERATE's own top rows: the three global actions the reference calls
 ## `#genBtn` / `#reseedBtn` / `#centerBtn`, then the pipeline-status readout
@@ -1364,7 +1344,7 @@ func _build_world_data_foot(parent: Control) -> void:
 		func(): app.open_data_manager("Export"))
 	DccWidgets.as_command(geo, "export_geojson")
 	geo.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	geo.tooltip_text = "The reference's #exportGeoBtn. File ▸ Export ▸ GIS / GeoJSON writes coastlines, rivers, settlements, ways and territory as one FeatureCollection."
+	geo.tooltip_text = "Writes rivers, settlements, ways, territory and provinces to one GeoJSON file."
 	parent.add_child(_crs_body)
 	_build_crs(_crs_body)
 
@@ -1521,7 +1501,7 @@ func _build_finalize(parent: Control) -> void:
 		if app != null and app.has_method("refresh_atlas_status"):
 			app.refresh_atlas_status())
 	DccWidgets.as_command(clear, "clear_atlas")
-	clear.tooltip_text = "Delete every baked chunk for this world (Preferences ▸ Memory ▸ Clear caches (all worlds)…). Un-finalizes too: a lock protecting nothing would strand the world read-only for no reason."
+	clear.tooltip_text = "Deletes this world's baked tiles and unlocks the world. The same as Preferences ▸ Memory ▸ Clear this world's baked tiles…."
 
 	_refresh_finalize()
 
@@ -3200,7 +3180,7 @@ func _build_sculpt(parent: Control) -> void:
 	var globals_now := bridge.sculpt_get_globals()
 	if globals_now.is_empty():
 		var sec2 := DccWidgets.section(parent, "Sculpt")
-		DccWidgets.note(sec2, "No sculpt editor for this world -- a loaded save has no draft session, only a freshly generated world does.")
+		DccWidgets.note(sec2, "No sculpting on this world: it comes from an older file without river and plate data.")
 		return
 
 	_build_feature_picker(parent)
@@ -4605,7 +4585,7 @@ func _build_paint(parent: Control) -> void:
 	var layers := bridge.get_paint_layers()
 	if layers.is_empty():
 		var sec2 := DccWidgets.section(parent, "Biome & Terrain Paint")
-		DccWidgets.note(sec2, "No paint editor for this world -- a loaded save has no draft session, same ceiling as Sculpt.")
+		DccWidgets.note(sec2, "No painting on this world: it comes from an older file without river and plate data.")
 		return
 
 	var sec := DccWidgets.section(parent, "Biome & Terrain Paint")

@@ -720,7 +720,7 @@ const WD_ATLAS_NOTE := "chanAtlasChk: soil fertility, water access and carrying 
 ## Disclosure for the layer-previews option (`layersPreviewChk`, `_wd_layers`): the four previews written into a `layers/` folder.
 const WD_LAYERS_NOTE := "layersPreviewChk: the reference's own four human-viewable previews of the f32 data layers -- biome, hillshade, temperature, rainfall -- written into a layers/ folder beside whatever this run just wrote. Each is built from the pass the reference's own layerBytes(mode, debug) branch would have taken: bake_rect for biome, render::hillshade_raster for renderNow's mode==='shade' branch, and the temp/rain debug rasters, which are whole-image palette replacements rather than overlays because the reference's debugOpacity defaults to 1. Always at the GRID's size, not the raster width above: the .f32 blobs these preview are one value per cell, and the README line calls them reference only. Generated worlds only."
 ## Disclosure that this route writes loose files and not a project .zip (`cartalith_io::write_save` exists; the full `exportZip` archive is not assembled here).
-const WD_ZIP_NOTE := "This route writes loose files, not one project .zip. Use File ▸ Save for the full project archive."
+const WD_ZIP_NOTE := "Writes separate files. To save the whole project, use File ▸ Save."
 
 ## Session-scoped run log -- `[{stamp, label, bytes, secs, ok}]`, newest first.
 ## DM-12 asks for the canvas's `last run 14:02 · 62 MB`; nothing persists a run
@@ -2791,7 +2791,7 @@ func _build_wd_atlas_column(col: Control, api: bool) -> void:
 		"Every group the reference's channelAtlasGroups builds, and there is no option to omit one: an atlas missing a documented channel is worse than no atlas. A group whose every channel is empty is dropped rather than written black -- channel_atlas::entries' own rule.")
 	if not gen:
 		DccWidgets.note(col,
-			"A world opened from a file -- a .zip save or a reopened project -- carries none of the tectonic fields these are derived from, so the atlas needs a world generated in this session.")
+			"Generate or open a world first.")
 
 ## Export > World Data's OUTPUT column: the exports folder (changeable via
 ## `_pick_exports_root()`), the engine's peak-memory and pixel estimates when the
@@ -3402,7 +3402,7 @@ func _build_output_column(col: Control) -> void:
 
 	var pack_row := _row(col, "Packaging")
 	_segments(pack_row, [
-		{"text": ".ctl", "enabled": true},
+		{"text": ".zip", "enabled": true},
 		{"text": "folder", "enabled": false, "tip": PACKAGING_NOTE},
 		{"text": "MBTiles", "enabled": false, "tip": PACKAGING_NOTE},
 	], 0, func(_i: int): pass)

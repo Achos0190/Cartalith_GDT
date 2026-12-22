@@ -1613,16 +1613,9 @@ func _build_map_style() -> void:
 		"Custom -- controls edited since the last preset.")
 	_custom_note.visible = false
 	DccWidgets.note(body,
-		"Each preset is an absolute bundle: every Painter style and overlay it "
-		+ "manages goes back to off first, so Default reproduces this port's base "
-		+ "look exactly. Parchment is left where the quality tier put it -- see "
-		+ "this file's STYLE_PRESETS for why the reference's own number would "
-		+ "reduce it. The reference's Antique also turns on its mountain/hill/"
-		+ "tree map icons. Those icons are drawn here too, but only while an "
-		+ "asset pack is loaded, and there is no switch to turn them on or off, "
-		+ "so no preset can change them. Dark, Light and Pastel under a tile apply "
-		+ "that preset with one rule over it (the same rule for every preset); "
-		+ "press the lit one again for the preset itself.")
+		"A preset replaces every Painter style and overlay setting. The Parchment strength stays as " +
+		"it is, and so do the map icons. Dark, Light and Pastel under a preset apply it with that " +
+		"change on top; press the lit one again for the plain preset.")
 	## Corrected 2026-09-24 (ALIGNMENT_AUDIT Part 2 B8): the old note said the
 	## glyph layer was "not built". It is `pack.rs::composite_map_icons` +
 	## `draw_icon_glyph` (the reference's `drawMapIcons`/`drawIconGlyph`),
@@ -3235,12 +3228,8 @@ func _build_layer_stack() -> void:
 		+ "alpha, so those are the only two operators reachable with nothing "
 		+ "underneath.")
 	DccWidgets.note(body,
-		"Presentation only, and session-scoped with one exception: Save look "
-		+ "(Style ▸ Saved looks) writes the arrangement into the look file, and Reset to "
-		+ "quality tier drops it. A project .zip does NOT carry it -- the saved "
-		+ "appearance document round-trips the tier, the look, the overrides, the "
-		+ "ramp and the Painter block, and has no layers field -- so this is one "
-		+ "control in the dock that File - Save does not preserve.")
+		"Changes how the map looks, not the world. The layer arrangement is not saved with the " +
+		"project: use Style ▸ Saved looks ▸ Save look to keep it. Reset to quality tier drops it.")
 	## The one funnel. Every accepted write -- this panel's or the right dock's
 	## appended Layers section -- lands here, so the rows, the Custom mark and
 	## the repaint happen once each and in one place. `_apply_layer_stack` below
@@ -3547,11 +3536,9 @@ func _build_look_presets() -> void:
 	DccWidgets.as_command(DccWidgets.action(body, "Load look", _on_load_look), "load_look", "",
 		"Loads the look picked in the Saved list above it, so it cannot be pinned; it runs from search for that pick.")
 	DccWidgets.note(body,
-		"A look is every value in this panel -- Map view, Rendering-advanced, the "
-		+ "ramp and the Painter styles -- written to its own small JSON file "
-		+ "beside the project, not into the world .zip. It is reusable across "
-		+ "worlds, which is the whole reason to save one, and the .zip is the "
-		+ "reference app's format rather than this port's to extend.")
+		"A look holds everything in this panel: the map view, the advanced rendering settings, the " +
+		"colour ramp and the Painter styles. It is saved on this device, not in the project file, so " +
+		"you can use it for every world.")
 	DccWidgets.note(body,
 		"Loading replaces the quality tier as the starting point, so a look saved "
 		+ "at Ultra renders at Ultra wherever it is opened. Reset to quality tier "

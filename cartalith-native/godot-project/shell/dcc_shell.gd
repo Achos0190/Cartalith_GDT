@@ -2957,9 +2957,7 @@ func _refresh_menu_squares() -> void:
 	_menu_undo_btn.disabled = not can_undo
 	var undo_name: String = String(call("undo_target_label")) if routed else bridge.undo_label()
 	_menu_undo_btn.tooltip_text = ("Undo %s (Ctrl+Z)" % undo_name) if can_undo \
-		else ("Nothing to undo. This is the global height undo -- a Sculpt or Paint "
-			+ "commit, a carve, a generate -- not the Sculpt draft's own stamp history, "
-			+ "which has its own Undo in the right dock.")
+		else ("Nothing to undo yet. Sculpt drafts have their own Undo in the right dock.")
 	_paint_menu_square(_menu_undo_btn, can_undo)
 
 	var bound: bool = bridge.world_gen != null \

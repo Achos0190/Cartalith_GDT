@@ -3959,7 +3959,7 @@ func _on_workspace_changed(id: String) -> void:
 			## with its own richer row the moment one of its tools arms.
 			"civilization": _tool_options_simple("CIVIL · INSPECT",
 				## POI is not offered: it has no engine call (`civ_tools_bridge.rs`).
-				"Settlement, Territory, Way and Route tools are armed from the tool bar above. Pins cannot be placed yet.")
+				"Settlement, Territory, Way and Route tools are armed from the tool bar above.")
 		_refresh_rail_foot()
 	LagLog.step_end()
 	## The collapsed left dock's line, from whichever dock is now in the frame.
@@ -8031,7 +8031,7 @@ func open_storage_locations() -> void:
 			## the new root simply starts empty, which is the honest behaviour
 			## and the one a browser cache pane has.
 			var cache_note := DccTheme.label(
-				"The tile atlas baked by WORLD ▸ Generate ▸ Finalize lives here. Moving this root leaves the existing chunks in place and starts the new location empty; clear the old one with Preferences ▸ Memory ▸ Clear caches (all worlds)… before you move it if you want the space back.",
+				"Baked map tiles are kept here. Moving the folder leaves the old tiles where they are. To free that space, first use Preferences ▸ Memory ▸ Clear this world's baked tiles….",
 				"text_ghost", DccTheme.FS_MICRO)
 			cache_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			## Desktop only, and this is load-bearing rather than tidying: a
