@@ -443,6 +443,9 @@ Each cell is the median (min..max) of 18. `[measured]`
 
 ### 14.1 The bar, restated by the owner
 
+> **Amended by Ruling LD (2026-12-22), see §16:** a globe to work on is wanted, and whether the world model leaves the
+> grid is an open design question. The zoom bar below stands.
+
 Keep the map: no vertex/polygon world model, no spherical fly-through. A 40 075 km world zoomed to a 200 km view must
 look like a **native 200 km map at 2k, ideally 4k-8k**. That is 98 m down to 24 m a cell against the world's 19.6 km:
 **200-800 times** the base resolution, with landforms a native map of that width would have, not upsampled noise.
