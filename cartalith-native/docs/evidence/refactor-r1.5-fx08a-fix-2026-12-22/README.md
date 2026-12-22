@@ -8,7 +8,8 @@ listed under "Changed for today's shell".
 
 ## The seven faults
 
-`_regenkeep_cases_probe.gd` has a case for each; before the fixes it had 51 failed checks on the verified build.
+`_regenkeep_cases_probe.gd` has a case for each; run on the verified build before any fix, every fault's case was red. The first
+form of the probe misread faction ids in a few checks; those were corrected and run on that build again.
 
 | # | Fault | Now | Commit | Case |
 |---|---|---|---|---|
@@ -143,4 +144,5 @@ README change after it. The code the gates cover was not changed while they ran.
 ## How to run
 
 `tools/build.sh`, then `tools/cases.sh <tag> [case,case]`, `tools/gate.sh <tag>` (headless, scratch APPDATA and config).
-They need a copy of `godot-project` at `C:/cw/fx08_run` with its import done, as the first README says.
+The scripts call each other as `C:/cw/fx08_b.sh`, `fx08_cases.sh`, `fx08_gate.sh` and `fx08_t.sh`: copy `build.sh`, `cases.sh`,
+`gate.sh` and `test.sh` there under those names first. They need a copy of `godot-project` at `C:/cw/fx08_run` with its import done, as the first README says.
