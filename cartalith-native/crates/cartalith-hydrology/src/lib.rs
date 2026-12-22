@@ -2639,8 +2639,9 @@ fn power(x: f64, e: f64) -> f64 {
 /// **The causal order's river carve** (Ruling LC items 31 and 38): [`carve_channel_network`] with every rule of its doc but four.
 ///
 /// 1. **A bed falls by the river's discharge and the distance** ([`RiverGrade`]), not by a share of the height scale at every
-///    cell. That share was 6 to 17 m a cell whatever the ground, so a river over level land sank into a trench: 112 cells of a
-///    plateau at 2 500 m ended 3 m above the sea. A river is only ever cut as deep as it needs to run on downhill.
+///    cell. That share was 3 to 34 m a cell on the maps it was measured on, whatever the ground, so a river over level land sank
+///    into a trench: one crossed a plateau at 2 500 m in a slot 3 m above the sea. Here a river is only ever cut as deep as it needs
+///    to run on downhill.
 /// 2. **A bed lies a river's depth under its banks**, so a river over level ground has one.
 /// 3. **A valley is as wide as its river is there**, by the order at each point; the reference gives a whole main stem the width
 ///    of its mouth, which cut a kilometre away on either side of a brook in the mountains.
@@ -4927,7 +4928,7 @@ mod tests {
             // A cell of 10 km carries one m3/s for each cell of rain.
             let g = super::RiverGrade { order: &[1], flow: &[q], cell_km: 10.0, unit_m: 10_000.0 };
             assert!((g.fall(0, false) * 1000.0 - fall).abs() < 0.001, "{q} m3/s falls {} m a km", g.fall(0, false) * 1000.0);
-            assert!((g.fall(0, true) / g.fall(0, false) - 1.41421).abs() < 1e-4, "a diagonal step is longer");
+            assert!(((g.fall(0, true) / g.fall(0, false)).powi(2) - 2.0).abs() < 1e-9, "a diagonal step is longer by the square's diagonal");
             assert!((g.depth(0) * 10_000.0 - depth).abs() < 0.01, "{q} m3/s lies {} m deep", g.depth(0) * 10_000.0);
         }
     }
@@ -4937,14 +4938,14 @@ mod tests {
     #[test]
     fn a_diagonal_mouth_is_open_to_the_sea() {
         let (w, h) = (12usize, 12usize);
-        // A plateau at 0.50 with the sea in the south-east corner cell's quarter; the valley runs along the diagonal to it.
+        // A plateau at 0.50 with the sea in its south-east corner; the valley runs along the diagonal to it.
         let mut base = vec![0.50f32; w * h];
-        for i in 0..w * h {
+        for (i, v) in base.iter_mut().enumerate() {
             let (x, y) = (i % w, i / w);
             if x >= 8 && y >= 8 {
-                base[i] = 0.30;
+                *v = 0.30;
             } else if x == y {
-                base[i] = 0.47 - 0.004 * x as f32;
+                *v = 0.47 - 0.004 * x as f32;
             }
         }
         let mouth = 7 * w + 7;
@@ -4968,11 +4969,11 @@ mod tests {
     #[test]
     fn a_valley_widens_with_its_river() {
         let (w, h) = (60usize, 15usize);
-        let mut base = vec![0f32; w * h];
-        for i in 0..w * h {
+        let ground = |i: usize| {
             let (x, y) = (i % w, i / w);
-            base[i] = if x == w - 1 { 0.30 } else { (0.60 - 0.002 * x as f64 + 0.01 * (y as f64 - 7.0).abs()) as f32 };
-        }
+            if x == w - 1 { 0.30 } else { (0.60 - 0.002 * x as f64 + 0.01 * (y as f64 - 7.0).abs()) as f32 }
+        };
+        let base: Vec<f32> = (0..w * h).map(ground).collect();
         let order: Vec<i16> = (0..w * h).map(|i| if i % w < 30 { 1 } else { 5 }).collect();
         let polys = vec![rv1_centres(&(1..=w - 2).map(|x| (x, 7)).collect::<Vec<_>>())];
         let mut new = base.clone();
