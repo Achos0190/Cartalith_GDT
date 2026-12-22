@@ -513,12 +513,15 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 	bridge.world_loaded.connect(func(): if not bridge.has_world: clear_journeys())
 	## PC-8: the stop draft and its undo steps name settlements and a route of the world that made them,
 	## so they go with it. Unlike the journeys list, on EVERY `world_loaded`, not only a close: a project
-	## open replaces every route and settlement, and an in-place op such as Center landmasses moves the
-	## cells a draft stop names. A step that deletes "the route End here made" must never run against
+	## open replaces every route and settlement. A step that deletes "the route End here made" must never run against
 	## another world's route list, and dropping a few stop presses is the cheaper error.
-	## FX-08b: a run that keeps the user's work keeps the stops picked so far; they are places on the same ground.
+	## FX-08b: a run that keeps the user's work keeps the stops picked so far; they are places on the same ground. So do a
+	## failed run whose work waits for the next one (its card promises everything back), and "Center landmasses", which has
+	## turned them with the map by then (`turn_stops`). The steps go in all three.
 	bridge.generation_finished.connect(func(ok: bool): if ok: _clear_stops(bridge.last_run_kept))
-	bridge.world_loaded.connect(func(): _clear_stops())
+	bridge.world_loaded.connect(func():
+		_clear_stops(bridge.regenerate_held() or _stops_turned)
+		_stops_turned = false)
 
 ## MS-1 S4.2: the planner's window and its route-map layer popup are children of the APP, not of this view, so
 ## freeing the view (`DccApp._unmount_app_composition()`) would leave both behind, one more of each per mount.
@@ -812,6 +815,18 @@ func _record_step(entry: Dictionary) -> void:
 ## How many stops are picked for a journey that is not ended yet (`DccApp.own_work`).
 func picked_stop_count() -> int:
 	return _stops_draft.size()
+
+## The stops picked so far, moved along by "Center landmasses" (`DccApp._on_world_turned`); `turn` takes and answers points.
+## The `world_loaded` that follows the turn keeps them; without a turn before it, it means another world.
+func turn_stops(turn: Callable) -> void:
+	for d in _stops_draft:
+		var at: Vector2 = turn.call(PackedVector2Array([Vector2(d["x"], d["y"])]))[0]
+		d["x"] = at.x
+		d["y"] = at.y
+	_stops_turned = true
+
+## True from `turn_stops` to the `world_loaded` of the same turn.
+var _stops_turned := false
 
 ## Drops the draft and every step (a world change; see `setup()`). `keep_draft`: only the steps, and each stop gets the row
 ## its settlement has now (-1: none), which is all a stop knows of the list.

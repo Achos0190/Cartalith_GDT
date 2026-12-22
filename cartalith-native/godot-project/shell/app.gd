@@ -5646,6 +5646,8 @@ func _on_world_turned(offset: int) -> void:
 			ws.turn_drafts(turn)
 	if right_dock_ctrl != null:
 		right_dock_ctrl.turn_measurements(turn)
+	if journey_planner_view != null:
+		journey_planner_view.turn_stops(turn)
 
 ## The "New seed" action: asks the New-world dialog to randomise its seed, or
 ## opens that dialog if it cannot (a dialog without `randomise_seed`).
