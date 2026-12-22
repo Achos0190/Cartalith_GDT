@@ -216,7 +216,7 @@ impl WorldGen {
         }
         self.regen_take();
         let Some(k) = self.regen_held.take() else { return false };
-        let roster = k.civ.as_ref().map(|c| rk::merge_roster(&c.roster, &c.places.factions, &self.seeded_roster(p)));
+        let roster = k.civ.as_ref().map(|c| rk::merge_roster(&c.roster, &c.places, &self.seeded_roster(p)));
         // `AssertUnwindSafe`: after a panic nothing of the half-made world is read again, it is released whole.
         let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             self.release_world();
@@ -441,6 +441,7 @@ impl WorldGen {
         let Some(civ) = self.civ.as_mut() else { return };
         civ.year = old.year;
         if let Some(r) = roster {
+            civ.places.faction_set = old.places.faction_sets(&old.roster);
             civ.faction_roster = r;
         }
         civ.religions.clone_from(&old.religions);

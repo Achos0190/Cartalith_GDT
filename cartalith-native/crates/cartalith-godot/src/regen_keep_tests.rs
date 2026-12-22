@@ -282,12 +282,12 @@ fn the_kept_roster_follows_a_parameter_only_where_it_was_never_edited() {
     assert!(old.set_field(1, "name", "The Concord"));
     assert!(old.set_field(1, "ag_tech", cartalith_civ::roster::AG_TECH_LEVELS[4].key));
     let fresh = FactionRoster::seeded_with_tech(3, 3);
-    let r = merge_roster(&old, &made.factions, &fresh);
+    let r = merge_roster(&old, &made, &fresh);
     assert_eq!(r.0.len(), 4);
     assert_eq!((r.0[1].name.as_str(), r.0[1].ag_tech.as_str()), ("The Concord", cartalith_civ::roster::AG_TECH_LEVELS[4].key));
     assert_eq!(r.0[2].ag_tech, cartalith_civ::roster::AG_TECH_LEVELS[3].key, "untouched, so the dial still works");
     assert_eq!(r.0[3], fresh.0[3]);
-    assert_eq!(merge_roster(&old, &[], &fresh).0[2], old.0[2], "not recorded: nothing is taken for untouched");
+    assert_eq!(merge_roster(&old, &PlaceRecord::default(), &fresh).0[2], old.0[2], "not recorded: nothing is taken for untouched");
     assert_eq!(faction_edits(&old, &made.factions), 1);
 }
 
@@ -454,4 +454,28 @@ fn new_places_take_no_old_id() {
     assert_eq!(c.places.generated.as_ref().unwrap()[0].tid, 41);
     assert_eq!((c.ways[0].tid, c.next_tid), (49, 50));
     assert!(c.village_tids.contains(&42) && c.place_extras.0.contains_key(&43));
+}
+
+/// Protects: a value the user set stays the user's when a world in between generates that very value, through the saved
+/// words too, for each field; and one nobody set still follows the dial.
+#[test]
+fn a_value_that_was_generated_in_between_stays_the_users() {
+    let mut old = placed(generated(), 10);
+    let s = &mut old.settlements[0];
+    (s.name, s.pop, s.placement.faction, s.placement.kind) = ("Kingsport".into(), 4321, 3, SettlementKind::City);
+    let edited = s.clone();
+    // The world in between makes exactly the user's place.
+    let mut between = generated();
+    between[0] = NamedSettlement { tid: 1, ..edited.clone() };
+    between[1].pop = 77;
+    let mut away = placed(between, 10);
+    run(old, &mut away);
+    let set = away.places.set[&1];
+    assert!(set.name && set.tier && set.faction && set.pop && !set.founded, "{set:?}");
+    assert_eq!(PlaceSet::from_words(&set.words()), set);
+    assert_eq!(away.places.set.len(), 1);
+    let mut back = placed(generated(), 10);
+    run(away, &mut back);
+    assert_eq!(by_tid(&back, 1), Some(&edited));
+    assert_eq!(by_tid(&back, 2).unwrap().pop, 1000);
 }

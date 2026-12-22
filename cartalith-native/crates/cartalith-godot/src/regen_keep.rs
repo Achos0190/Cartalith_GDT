@@ -282,6 +282,67 @@ impl ParkReason {
     }
 }
 
+/// Which fields of a generated settlement are the user's. A value that differs from the generated one is the user's, and
+/// **stays** the user's when a later world happens to generate the same value: the difference alone would then say
+/// "not edited", and the next world would overwrite it. So every regenerate adds what differs to what was known.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) struct PlaceSet {
+    pub name: bool,
+    /// The tier and the capital flag, which the place editor sets together.
+    pub tier: bool,
+    pub faction: bool,
+    pub pop: bool,
+    /// The founding year of its place-editor row.
+    pub founded: bool,
+}
+
+impl PlaceSet {
+    /// The saved words, in the order of the fields.
+    const KEYS: [&'static str; 5] = ["name", "tier", "faction", "population", "founded"];
+
+    /// The fields in which `l` (with its row) differs from the generated `g`. The cell is not compared: no tool moves a
+    /// settlement. `years_given`: this world's settlements were given founding years at all; without them a missing year
+    /// is no edit.
+    fn differing(l: &NamedSettlement, row: Option<&PlaceExtras>, g: &NamedSettlement, years_given: bool) -> Self {
+        let founded = row.is_some_and(|r| r.founded != Some(generation_founding_year(g.pop)) && (r.founded.is_some() || years_given));
+        PlaceSet {
+            name: l.name != g.name,
+            tier: (l.placement.kind, l.placement.capital) != (g.placement.kind, g.placement.capital),
+            faction: l.placement.faction != g.placement.faction,
+            pop: l.pop != g.pop,
+            founded,
+        }
+    }
+
+    /// The fields as an array, in [`Self::KEYS`]' order.
+    fn bits(self) -> [bool; 5] {
+        [self.name, self.tier, self.faction, self.pop, self.founded]
+    }
+
+    /// The fields set in either.
+    fn or(self, o: Self) -> Self {
+        let (a, b) = (self.bits(), o.bits());
+        let [name, tier, faction, pop, founded] = std::array::from_fn(|i| a[i] || b[i]);
+        PlaceSet { name, tier, faction, pop, founded }
+    }
+
+    /// Whether any field is the user's.
+    pub fn any(self) -> bool {
+        self != Self::default()
+    }
+
+    /// The saved form.
+    pub fn words(self) -> Vec<String> {
+        Self::KEYS.iter().zip(self.bits()).filter(|(_, b)| *b).map(|(k, _)| k.to_string()).collect()
+    }
+
+    /// The reverse of [`Self::words`]; an unknown word (a newer build's) is skipped.
+    pub fn from_words(w: &[String]) -> Self {
+        let [name, tier, faction, pop, founded] = Self::KEYS.map(|k| w.iter().any(|x| x == k));
+        PlaceSet { name, tier, faction, pop, founded }
+    }
+}
+
 /// A place whose edits found no place in this world: kept whole and tried again at every later regenerate, so moving a
 /// dial away and back loses nothing.
 #[derive(Debug, Clone, PartialEq)]
@@ -296,6 +357,8 @@ pub(crate) struct ParkedPlace {
     pub extras: Option<PlaceExtras>,
     /// Whether it was flagged a village (`CivData::village_tids`).
     pub village: bool,
+    /// The fields the user set.
+    pub set: PlaceSet,
     /// Why it is parked.
     pub reason: ParkReason,
 }
@@ -309,6 +372,11 @@ pub(crate) struct PlaceRecord {
     pub generated: Option<Vec<NamedSettlement>>,
     /// Each faction's culture and technology as generation seeded them, by faction id. Empty: not recorded.
     pub factions: Vec<(String, String)>,
+    /// The fields the user set, by settlement id, as far as an earlier regenerate knew them ([`PlaceSet`]). Edits made
+    /// since are not in here: they are the difference from `generated`.
+    pub set: BTreeMap<u64, PlaceSet>,
+    /// The same for each faction's `(culture, technology)`, by faction id.
+    pub faction_set: BTreeMap<usize, (bool, bool)>,
     /// See [`ParkedPlace`].
     pub parked: Vec<ParkedPlace>,
     /// The settlement ids that the ends of `CivData::ways`, and the seats of `CivData::province_list`, index into, while
@@ -324,6 +392,19 @@ impl PlaceRecord {
         let mut r = PlaceRecord { generated: Some(settlements.to_vec()), ..Default::default() };
         r.note_factions(roster);
         r
+    }
+
+    /// Which of faction `i`'s culture and technology are the user's, its row now being `e`: what was known, and what
+    /// differs from the seeded values. Both, when those were not recorded.
+    fn faction_edits(&self, i: usize, e: &crate::civ_roster_bridge::FactionEntry) -> (bool, bool) {
+        let (c, t) = self.faction_set.get(&i).copied().unwrap_or_default();
+        self.factions.get(i).map_or((true, true), |(culture, tech)| (c || e.culture != *culture, t || e.ag_tech != *tech))
+    }
+
+    /// Every faction of `roster` whose culture or technology is the user's. None when no seeds were recorded.
+    pub fn faction_sets(&self, roster: &FactionRoster) -> BTreeMap<usize, (bool, bool)> {
+        let rows = roster.0.iter().enumerate().take(self.factions.len()).skip(1);
+        rows.map(|(i, e)| (i, self.faction_edits(i, e))).filter(|(_, s)| s.0 || s.1).collect()
     }
 
     /// Records what `roster` was seeded with. Must be called before any user's roster is put over it.
@@ -500,17 +581,18 @@ impl From<CivData> for OldCiv {
 }
 
 /// The kept roster over a freshly seeded one. Every row is the user's, except that a culture or a technology level the
-/// user never changed (it still equals what generation seeded, `made`) follows the new parameters: otherwise moving the
-/// base technology dial would silently do nothing on a regenerate. `made` empty (not recorded) keeps every value.
+/// user never changed ([`PlaceRecord::faction_edits`] in `made`) follows the new parameters: otherwise moving the
+/// base technology dial would silently do nothing on a regenerate. `made` without seeds (not recorded) keeps every value.
 /// Grown to the new faction count, never shrunk, as `civ_merge`'s Auto-populate arm does.
-pub(crate) fn merge_roster(old: &FactionRoster, made: &[(String, String)], fresh: &FactionRoster) -> FactionRoster {
+pub(crate) fn merge_roster(old: &FactionRoster, made: &PlaceRecord, fresh: &FactionRoster) -> FactionRoster {
     let mut out = old.clone();
     for (i, e) in out.0.iter_mut().enumerate().skip(1) {
-        let (Some((culture, tech)), Some(f)) = (made.get(i), fresh.0.get(i)) else { continue };
-        if e.culture == *culture {
+        let Some(f) = fresh.0.get(i) else { continue };
+        let (culture, tech) = made.faction_edits(i, e);
+        if !culture {
             e.culture.clone_from(&f.culture);
         }
-        if e.ag_tech == *tech {
+        if !tech {
             e.ag_tech.clone_from(&f.ag_tech);
         }
     }
@@ -560,19 +642,9 @@ pub(crate) fn match_places(was: &[&NamedSettlement], now: &[NamedSettlement], ra
     out
 }
 
-/// Whether `row` holds anything a person entered. A founding year equal to the generator's own for that population is
-/// not.
-fn is_user_row(row: &PlaceExtras, generated_pop: u32) -> bool {
-    let mut r = row.clone();
-    if r.founded == Some(generation_founding_year(generated_pop)) {
-        r.founded = None;
-    }
-    r != PlaceExtras::default()
-}
-
-/// Whether the user changed a field of the generated place `g`. The cell is not compared: no tool moves a settlement.
-fn differs(l: &NamedSettlement, g: &NamedSettlement) -> bool {
-    l.name != g.name || l.pop != g.pop || l.placement.faction != g.placement.faction || l.placement.kind != g.placement.kind || l.placement.capital != g.placement.capital
+/// Whether `row` holds anything a person entered, the founding year aside ([`PlaceSet::founded`]).
+fn is_user_row(row: &PlaceExtras) -> bool {
+    PlaceExtras { founded: None, ..row.clone() } != PlaceExtras::default()
 }
 
 /// Puts the user's place edits onto the freshly generated `civ`, and gives its settlements and ways the old world's
@@ -618,6 +690,7 @@ pub(crate) fn reattach(
             live: live.remove(&g.tid),
             extras: old.extras.0.get(&g.tid).cloned(),
             village: old.village_tids.contains(&g.tid),
+            set: old.places.set.get(&g.tid).copied().unwrap_or_default(),
             generated: Some(g),
             reason: if recorded { ParkReason::NoPlace } else { ParkReason::Unrecorded },
         })
@@ -635,6 +708,7 @@ pub(crate) fn reattach(
             live: Some(s.clone()),
             extras: old.extras.0.get(&s.tid).cloned(),
             village: old.village_tids.contains(&s.tid),
+            set: PlaceSet::default(),
             reason: ParkReason::Water,
         })
         .chain(parked_by_hand);
@@ -667,11 +741,15 @@ pub(crate) fn reattach(
     let mut derive = false;
     let mut gone: BTreeSet<usize> = BTreeSet::new();
     let mut parked: Vec<ParkedPlace> = Vec::new();
-    for (n, (w, h)) in want.into_iter().zip(hit).enumerate() {
-        let Some(g) = w.generated.as_ref() else { continue };
+    civ.places.set.clear();
+    for (n, (mut w, h)) in want.into_iter().zip(hit).enumerate() {
+        let Some(g) = w.generated.clone() else { continue };
         let measured = recorded || n >= first_parked;
+        if let Some(l) = w.live.as_ref().filter(|_| measured) {
+            w.set = w.set.or(PlaceSet::differing(l, w.extras.as_ref(), &g, years_given));
+        }
         let Some(i) = h else {
-            let edited = w.live.as_ref().is_none_or(|l| differs(l, g)) || w.extras.as_ref().is_some_and(|e| is_user_row(e, g.pop));
+            let edited = w.live.is_none() || w.set.any() || w.extras.as_ref().is_some_and(is_user_row);
             if edited || !measured || n >= first_parked || bound.contains(&w.tid) {
                 parked.push(w);
             }
@@ -683,24 +761,27 @@ pub(crate) fn reattach(
         };
         let s = &mut civ.settlements[i];
         // Not recorded: measured against the new place itself, so every old value that differs is kept.
-        let against = if measured { g.clone() } else { s.clone() };
-        if l.name != against.name {
+        let set = if measured { w.set } else { PlaceSet { founded: w.set.founded, ..PlaceSet::differing(l, None, s, false) } };
+        let was = s.clone();
+        if set.name {
             s.name.clone_from(&l.name);
         }
-        if (l.placement.kind, l.placement.capital) != (against.placement.kind, against.placement.capital) {
+        if set.tier {
             (s.placement.kind, s.placement.capital) = (l.placement.kind, l.placement.capital);
-            derive = true;
         }
-        if l.placement.faction != against.placement.faction {
+        if set.faction {
             s.placement.faction = l.placement.faction;
-            derive = true;
         }
-        if l.pop != against.pop {
+        if set.pop {
             s.pop = l.pop;
-            derive = true;
+        }
+        derive |= (was.pop, &was.placement) != (s.pop, &s.placement);
+        if set.any() {
+            civ.places.set.insert(w.tid, set);
         }
         if let Some(mut row) = w.extras {
-            if row.founded == Some(generation_founding_year(g.pop)) || (row.founded.is_none() && !years_given) {
+            let own_year = if measured { set.founded } else { row.founded != Some(generation_founding_year(g.pop)) && (row.founded.is_some() || years_given) };
+            if !own_year {
                 row.founded = civ.place_extras.0.get(&w.tid).and_then(|e| e.founded);
             }
             civ.place_extras.0.insert(w.tid, row);
@@ -880,16 +961,29 @@ pub(crate) fn lost_rows(log: &HeightLog, places: Option<&PlaceRecord>) -> Vec<Fl
     out
 }
 
+/// Every generated settlement on the map with a field that is the user's: what was known and what differs now. This is
+/// what a save records, so a save and a regenerate say the same.
+pub(crate) fn place_sets(civ: &CivData) -> BTreeMap<u64, PlaceSet> {
+    let made: HashMap<u64, &NamedSettlement> = civ.places.generated.iter().flatten().map(|g| (g.tid, g)).collect();
+    let years_given = civ.place_extras.0.values().any(|e| e.founded.is_some());
+    let set = |s: &NamedSettlement| {
+        let differing = PlaceSet::differing(s, civ.place_extras.0.get(&s.tid), made.get(&s.tid)?, years_given);
+        Some((s.tid, civ.places.set.get(&s.tid).copied().unwrap_or_default().or(differing)))
+    };
+    civ.settlements.iter().filter_map(set).filter(|(_, f)| f.any()).collect()
+}
+
 /// How many places the user edited, put down or deleted, parked ones included. With no record of the placement only a
 /// place-editor row can prove an edit, so then it counts those.
 pub(crate) fn place_edits(civ: &CivData) -> usize {
-    let rows = |s: &NamedSettlement, pop: u32| civ.place_extras.0.get(&s.tid).is_some_and(|e| is_user_row(e, pop));
+    let set = place_sets(civ);
+    let edited = |s: &NamedSettlement| set.contains_key(&s.tid) || civ.place_extras.0.get(&s.tid).is_some_and(is_user_row);
     let on_map = match &civ.places.generated {
-        None => civ.settlements.iter().filter(|s| rows(s, s.pop)).count(),
+        None => civ.settlements.iter().filter(|s| edited(s)).count(),
         Some(made) => {
-            let made: HashMap<u64, &NamedSettlement> = made.iter().map(|g| (g.tid, g)).collect();
-            let kept = civ.settlements.iter().filter(|s| made.contains_key(&s.tid)).count();
-            let edited = civ.settlements.iter().filter(|s| made.get(&s.tid).is_none_or(|g| differs(s, g) || rows(s, g.pop))).count();
+            let made: HashSet<u64> = made.iter().map(|g| g.tid).collect();
+            let kept = civ.settlements.iter().filter(|s| made.contains(&s.tid)).count();
+            let edited = civ.settlements.iter().filter(|s| !made.contains(&s.tid) || edited(s)).count();
             edited + (made.len() - kept)
         }
     };

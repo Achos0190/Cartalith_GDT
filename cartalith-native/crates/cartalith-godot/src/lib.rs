@@ -926,6 +926,7 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             // FX-08a: the roster survives, so what it was seeded with does too; and edits an earlier regenerate parked
             // are still the user's (`civ_populate_keep` tries them, this alone does not).
             fresh.places.factions = old.places.factions;
+            fresh.places.faction_set = old.places.faction_set;
             fresh.places.parked = old.places.parked;
             (fresh, true)
         }
