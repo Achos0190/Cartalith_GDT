@@ -1,7 +1,9 @@
-//! Stage S20: the reference's manual erosion ops as generation-time passes. See the parent module for the rules these
-//! functions keep.
+//! **Stage S20, the generation-time erosion passes** (`ErosionPassParams`): the reference's manual erosion ops, one function
+//! each, S20a to S20i. The app runs the ice only; with every toggle off (the parity default) none does anything. Each tests
+//! its own toggle and prints its trace row either way. Their order is the tail driver's ([`crate::tails`]). See the parent
+//! module for the rules these functions keep.
 
-use super::{GenState, Routing, Settled};
+use super::{Here, Routing};
 use crate::{refresh_climate, Geology, RockContext, WorldParams};
 use cartalith_climate::tides::{compute_tide_field, TideParams};
 use cartalith_climate::{ClimateParams, WeatherParams};
@@ -11,64 +13,9 @@ use cartalith_erosion::{
 };
 use cartalith_hydrology::compute_flow_routed_with;
 
-/// **S20, the generation-time erosion passes** (`ErosionPassParams`), in their fixed order: velocity, glacial, coastal,
-/// hillslope, evolve cycles, sediment fill, tidal flats, `erodeFinish`'s clamp, a climate refresh. The app runs the ice
-/// only; with every toggle off (the parity default) nothing here runs.
-///
-/// Reads `s`; rewrites `st` through the passes it calls, S20a to S20i, whose signatures say which fields; each checks its
-/// own toggle. The ice reads S19h's `temperature`. The rivers are not traced
-/// again after it, so `st.river` goes stale here; R1.5's C-2 runs the passes before the trace.
-pub(crate) fn erosion_passes(p: &WorldParams, s: &Settled<'_>, st: &mut GenState) {
-    if p.passes.any() {
-        velocity_pass(p, s.sea_level, &st.rainfall, &mut st.field);
-        glacial_pass(p, s.sea_level, &s.rock, &st.temperature, &mut st.geology, &mut st.resistance_field, &mut st.field);
-        coastal_pass(p, s.sea_level, &s.rock, &st.flow_discharge, &mut st.geology, &mut st.field);
-        hillslope_pass(p, s.world_top, &mut st.field);
-        evolve_cycles(
-            p,
-            s.sea_level,
-            &s.rock,
-            s.climate_params,
-            s.weather_params,
-            s.stress_field,
-            &mut st.geology,
-            &mut st.field,
-            &mut st.resistance_field,
-            &mut st.temperature,
-            &mut st.rainfall,
-            &mut st.flow_discharge,
-        );
-        sediment_fill(
-            p,
-            s.sea_level,
-            s.routing,
-            &s.rock,
-            s.stress_field,
-            &st.resistance_field,
-            &st.rainfall,
-            &mut st.geology,
-            &mut st.field,
-            &mut st.flow_discharge,
-        );
-        tidal_flats(p, s.sea_level, &mut st.field);
-        erode_finish_clamp(s.world_top, &mut st.field);
-        passes_refresh(
-            p,
-            s.sea_level,
-            s.climate_params,
-            s.weather_params,
-            &st.field,
-            &mut st.temperature,
-            &mut st.rainfall,
-            &mut st.flow_discharge,
-        );
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20 erosion passes", "ran" => p.passes.any(), "field" => st.field, "resistance_field" => st.resistance_field, "temperature" => st.temperature, "rainfall" => st.rainfall, "flow_discharge" => st.flow_discharge, "rock_top" => st.geology.column().map(|c| &c.rock_top), "rock_sub" => st.geology.column().map(|c| &c.rock_sub), "contact" => st.geology.column().map(|c| &c.contact), "regolith" => st.geology.column().map(|c| &c.regolith), "volcanic_setting" => st.geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", st.geology.column().map(|c| &c.construction)));
-}
-
 /// **S20a, velocity erosion** (`passes.velocity`; reference HTML line 3995): a shallow-water simulation. Reads `rainfall`;
 /// writes `field`.
-fn velocity_pass(p: &WorldParams, sea_level: f64, rainfall: &[f32], field: &mut [f32]) {
+pub(crate) fn velocity_pass(p: &WorldParams, sea_level: f64, rainfall: &[f32], field: &mut [f32]) {
     let (gw, gh) = (p.gw, p.gh);
     let q = &p.passes;
     if q.velocity {
@@ -98,9 +45,11 @@ fn velocity_pass(p: &WorldParams, sea_level: f64, rainfall: &[f32], field: &mut 
 }
 
 /// **S20b, the ice** (`passes.glacial`): the app's one pass. Reads `temperature` (S19h's, or S17's without a carve); writes
-/// `field`, `resistance_field` and the column. Not here where S19e ran it already.
-fn glacial_pass(
+/// `field`, `resistance_field` and the column. The reference order runs it here on every world whose ice S19e did not run.
+#[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
+pub(crate) fn glacial_pass(
     p: &WorldParams,
+    here: Here,
     sea_level: f64,
     rock: &RockContext,
     temperature: &[f32],
@@ -110,18 +59,19 @@ fn glacial_pass(
 ) {
     let (gw, gh, world) = (p.gw, p.gh, p.world);
     let q = &p.passes;
-    // GF-4 (Ruling CH): with the processes on and a trace, glacial already
-    // ran ahead of it (the carve block); only the other worlds run it here.
-    if q.glacial && !(rock.on && p.carve_rivers) {
+    if here.0 && q.glacial {
         rock.glacial(geology, resistance_field, field, temperature, gw, gh, sea_level, world, p);
     }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20b glacial", "ran" => q.glacial && !(rock.on && p.carve_rivers), "field" => field, "resistance_field" => resistance_field, "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith));
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20b glacial", "ran" => here.0 && q.glacial, "field" => field, "resistance_field" => resistance_field, "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith));
 }
 
-/// **S20c, the coastal pass on a world without a carve** (`passes.coastal`; S19f's on every other world). Reads
-/// `flow_discharge` (S18's); writes `field` and the column.
-fn coastal_pass(
+/// **S20c, the coastal pass on the discharge it is handed** (`passes.coastal`): the reference order's place for it on a world
+/// without a carve (S18's `flow_discharge`); S19f, which accumulates its own flow, serves every other. Writes `field` and the
+/// column.
+#[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
+pub(crate) fn coastal_pass(
     p: &WorldParams,
+    here: Here,
     sea_level: f64,
     rock: &RockContext,
     flow_discharge: &[f32],
@@ -130,7 +80,7 @@ fn coastal_pass(
 ) {
     let (gw, gh, world) = (p.gw, p.gh, p.world);
     let q = &p.passes;
-    if q.coastal && !p.carve_rivers {
+    if here.0 && q.coastal {
         rock.coastal(
             geology,
             field,
@@ -149,11 +99,11 @@ fn coastal_pass(
             },
         );
     }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20c coastal", "ran" => q.coastal && !p.carve_rivers, "field" => field, "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith));
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20c coastal", "ran" => here.0 && q.coastal, "field" => field, "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith));
 }
 
 /// **S20d, hillslope diffusion** (`passes.hillslope`). Reads and writes `field`.
-fn hillslope_pass(p: &WorldParams, world_top: f32, field: &mut [f32]) {
+pub(crate) fn hillslope_pass(p: &WorldParams, world_top: f32, field: &mut [f32]) {
     let (gw, gh, world) = (p.gw, p.gh, p.world);
     let q = &p.passes;
     if q.hillslope {
@@ -176,7 +126,7 @@ fn hillslope_pass(p: &WorldParams, world_top: f32, field: &mut [f32]) {
 /// update and a climate refresh per cycle, so each cycle's rain follows the last one's relief. Writes everything it takes
 /// by `&mut`. Nothing at 0 cycles (both boundaries).
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
-fn evolve_cycles(
+pub(crate) fn evolve_cycles(
     p: &WorldParams,
     sea_level: f64,
     rock: &RockContext,
@@ -232,9 +182,9 @@ fn evolve_cycles(
 
 /// **S20f, `depositSediment()`** (`passes.sediment_fill`; reference HTML lines 4310-4320): erodes, then routes what was cut to where
 /// the flow drops it. Reads `rainfall`, `resistance_field`, `stress_field`; writes `field`, the column and
-/// `flow_discharge` (the carved surface's, which [`erosion_passes`]' closing refresh replaces).
+/// `flow_discharge` (the carved surface's, which S20i replaces).
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
-fn sediment_fill(
+pub(crate) fn sediment_fill(
     p: &WorldParams,
     sea_level: f64,
     routing: &Routing,
@@ -295,7 +245,7 @@ fn sediment_fill(
 /// reference's own ordering, not a shortcut. No geoid (`None`) --
 /// `PlanetParams` carries none, the same reasoning `compute_temperature`
 /// and `simulate_weather` already give for their own `None`.
-fn tidal_flats(p: &WorldParams, sea_level: f64, field: &mut [f32]) {
+pub(crate) fn tidal_flats(p: &WorldParams, sea_level: f64, field: &mut [f32]) {
     let (gw, gh) = (p.gw, p.gh);
     let q = &p.passes;
     if q.tidal_flats {
@@ -323,7 +273,8 @@ fn tidal_flats(p: &WorldParams, sea_level: f64, field: &mut [f32]) {
 /// whose 0..1 field range every downstream stage and the renderer both
 /// assume (and `generate_terrain`'s own end-to-end test asserts).
 /// Applied once for the sequence, after the last pass, so no pass reads
-/// a clamped value the reference would have left unclamped.
+/// a clamped value the reference would have left unclamped; with no pass
+/// on (the parity default) nothing is clamped.
 /// Not `f32::clamp`: this is the reference's own two-statement
 /// `if(f<0)f=0; else if(f>1)f=1;`, transcribed -- the same reason
 /// `cartalith_erosion::passes` gives for its own copy of this shape.
@@ -333,21 +284,24 @@ fn tidal_flats(p: &WorldParams, sea_level: f64, field: &mut [f32]) {
 /// cut every summit back to the flat cap the ruling removes; the 0..1
 /// assumption above then reads 0..`world_top`.
 #[allow(clippy::manual_clamp)]
-fn erode_finish_clamp(world_top: f32, field: &mut [f32]) {
-    for v in field.iter_mut() {
-        if *v < 0.0 {
-            *v = 0.0;
-        } else if *v > world_top {
-            *v = world_top;
+pub(crate) fn erode_finish_clamp(p: &WorldParams, world_top: f32, field: &mut [f32]) {
+    if p.passes.any() {
+        for v in field.iter_mut() {
+            if *v < 0.0 {
+                *v = 0.0;
+            } else if *v > world_top {
+                *v = world_top;
+            }
         }
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S20h clamp", "field" => field);
 }
 
-/// **S20i, the refresh after the passes** ([`refresh_climate`]): `temperature`, `rainfall` and `flow_discharge` on the field
-/// the passes left. REPLACES all three, and reads none of them. The last write of each: S21 to S24 move the field after it.
+/// **S20i, the refresh after the passes** ([`refresh_climate`]), on a world with any pass on: `temperature`, `rainfall` and
+/// `flow_discharge` on the field the passes left. REPLACES all three, and reads none of them. The last write of each on such
+/// a world, although S21 to S24 move the field after it; with no pass on, S19h's stay.
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
-fn passes_refresh(
+pub(crate) fn passes_refresh(
     p: &WorldParams,
     sea_level: f64,
     climate_params: &ClimateParams,
@@ -362,6 +316,8 @@ fn passes_refresh(
     // rather than once per pass. Composing several of them in one run is
     // this port's own addition (the reference never does), so there is no
     // reference behaviour to differ from here -- see `ErosionPassParams`.
-    refresh_climate(p, sea_level, field, climate_params, weather_params, temperature, rainfall, flow_discharge);
+    if p.passes.any() {
+        refresh_climate(p, sea_level, field, climate_params, weather_params, temperature, rainfall, flow_discharge);
+    }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S20i refresh", "temperature" => temperature, "rainfall" => rainfall, "flow_discharge" => flow_discharge);
 }

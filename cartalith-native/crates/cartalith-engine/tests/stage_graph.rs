@@ -4,8 +4,8 @@
 //! generation is allowed to carry. This file reads the same facts off the source and off the recorded traces, and fails
 //! when they differ, so a moved stage, a new read or a new write has to appear in the text file, where a reviewer sees it.
 //!
-//! - **Order, reads and writes** come from the source: the calls in the four drivers (`generate_terrain_inner`,
-//!   `tectonic_substrate`, `carve_block`, `erosion_passes`), each argument by its name, `&` a read and `&mut` a rewrite.
+//! - **Order, reads and writes** come from the source: the calls in the drivers (`generate_terrain_inner`,
+//!   `tectonic_substrate`, `tails.rs`, `light_block`), each argument by its name, `&` a read and `&mut` a rewrite.
 //!   The compiler holds a stage to its signature, so the scan cannot claim less than a stage touches.
 //! - **The runtime order and the measured writes** come from `fixtures/stage_reference.txt`, the traces of 17 worlds, which
 //!   `stage_reference.rs` compares with the running code. With the `stage-trace` feature this file runs three worlds itself.
@@ -55,20 +55,40 @@ const ALIASES: [(&str, &[&str]); 14] = [
     ("gpu_device", &["gpu_set"]),
     // `HeightFormula`, which borrows the fields S4a to S4i made.
     ("height", &["base_field", "stress", "flexure_field", "heterogeneity_field", "age_field", "warp"]),
-    // The field as S19 found it (`carve_block`'s copy). Never stale: the stages that read it want the old surface.
+    // `SeaSolver::causal_sea`, handed to the tail by itself.
+    ("causal_sea", &["sea"]),
+    // The field as S19 found it (`light_block`'s copy). Never stale: the stages that read it want the old surface.
     ("pre", &[]),
     // The river cells, read off the network.
     ("chan", &["river"]),
-    // The drivers' own arguments beside `p`: the map's real width, and the test hatch.
+    // The driver's own argument beside `p`: the map's real width.
     ("window_km", &[]),
-    ("force_precarve_flow", &[]),
 ];
 
-/// The stages that **replace** what they take by `&mut`: the only writes that end a stale value. The passes that refresh the climate inside an optional loop are not here, because on most worlds they do not run.
-/// [`replacing_stages_replace`] holds each to its body.
-const REPLACES: [(&str, [&str; 3]); 2] = [
-    ("postcarve_refresh", ["flow_discharge", "temperature", "rainfall"]),
-    ("passes_refresh", ["temperature", "rainfall", "flow_discharge"]),
+/// **Placement** (`stages::Here`): `(driver, stage, the value it passes)`, every one there is. The reference's order runs these
+/// at one place on some worlds and at another on the rest; the driver says which, never the stage. One more or less fails
+/// ([`the_placements_are_the_listed_ones`]).
+const PLACED: [(&str, &str, &str); 4] = [
+    ("generate_terrain_inner", "precarve_discharge", "!p.carve_rivers || force_precarve_flow"),
+    ("tail_reference", "rock_glacial", "s.rock.on"),
+    ("tail_reference", "glacial_pass", "!(s.rock.on && p.carve_rivers)"),
+    ("tail_reference", "coastal_pass", "!p.carve_rivers"),
+];
+
+/// The conditions a driver may put a stage call under: these and no other, so that a driver stays a list. A stage tests its own
+/// toggle; a process with two places takes a [`PLACED`] value.
+const GATES: [&str; 1] = ["p.carve_rivers"];
+
+/// The drivers another driver calls, with their files.
+const SUB_DRIVERS: [(&str, &str); 3] = [("tectonic_substrate", "lib"), ("tail_reference", "tails"), ("light_block", "carve")];
+
+/// The stages that **replace** what they take by `&mut`: the only writes that end a stale value, as `(stage, its toggle, what it
+/// replaces)`. A stage with a toggle counts as run, like every stage here; on a world with it off, the value it would have
+/// ended stands. The passes that refresh the climate inside an optional loop are not here, because on most worlds they do
+/// not run. [`replacing_stages_replace`] holds each to its body.
+const REPLACES: [(&str, Option<&str>, [&str; 3]); 2] = [
+    ("postcarve_refresh", None, ["flow_discharge", "temperature", "rainfall"]),
+    ("passes_refresh", Some("p.passes.any()"), ["temperature", "rainfall", "flow_discharge"]),
 ];
 
 /// Of [`REPLACES`], what a stage reads before it replaces it: S19h weights its discharge by the first climate's rain, the
@@ -90,7 +110,7 @@ struct Stage {
     func: String,
     /// Whether the row is printed by the running program under `id`.
     traced: bool,
-    /// Which block it runs in: `""` always, else the sub-driver's name.
+    /// The gate its driver puts it under ([`GATES`]); `""` for none.
     scope: String,
     /// Products read and not written, and those of [`READS_OLD`].
     reads: BTreeSet<String>,
@@ -111,11 +131,14 @@ impl Stage {
     }
 }
 
-/// The whole graph: the stages in order, every printed trace row in order with its scope, and the products `WorldState` keeps.
+/// The whole graph: the stages in order, every printed trace row in order with its gate, the products `WorldState` keeps, and
+/// every placement a driver passes ([`PLACED`]).
+#[derive(Default)]
 struct Graph {
     stages: Vec<Stage>,
     rows: Vec<(String, String)>,
     kept: BTreeSet<String>,
+    placed: BTreeSet<(String, String, String)>,
 }
 
 /// Whether `c` can be part of an identifier.
@@ -216,6 +239,21 @@ fn bound(body: &str, at: usize) -> Vec<String> {
     out
 }
 
+/// What the call at `at` of a driver's `body` sits in: the text before each bracket open around it, outermost first, without
+/// the body's own. Empty for a call that is a statement of its own.
+fn around(body: &str, at: usize) -> Vec<String> {
+    let mut open: Vec<usize> = Vec::new();
+    for (i, c) in body[..at].char_indices() {
+        match c {
+            '(' | '[' | '{' => open.push(i),
+            ')' | ']' | '}' => drop(open.pop()),
+            _ => {}
+        }
+    }
+    let head = |&i: &usize| body[..i].rsplit([';', '{', '}']).next().unwrap_or("").split_whitespace().collect::<Vec<_>>().join(" ");
+    open.iter().skip(1).map(head).collect()
+}
+
 /// The name of the first trace row printed in `body`.
 fn row(body: &str) -> Option<String> {
     let at = body.find("stage_trace!(")?;
@@ -226,14 +264,14 @@ fn row(body: &str) -> Option<String> {
 fn scan() -> Graph {
     let mut texts: BTreeMap<&str, String> = MODULES.iter().map(|m| (*m, source(&format!("stages/{m}.rs")))).collect();
     texts.insert("lib", source("lib.rs"));
-    let mut g = Graph { stages: Vec::new(), rows: Vec::new(), kept: BTreeSet::new() };
-    walk(&texts, "lib", "generate_terrain_inner", "", &mut g);
+    texts.insert("tails", source("tails.rs"));
+    let mut g = Graph::default();
+    let last = walk(&texts, "lib", "generate_terrain_inner", "", &mut g);
 
-    // What the world keeps: the names the driver still uses after its last stage.
+    // What the world keeps: the names the driver still uses after its last stage. The device handle is read there for its
+    // usage, and nobody keeps it.
     let body = function(&texts["lib"], "generate_terrain_inner").expect("the driver").body;
-    let last = body.rfind("late::coast_hold(").expect("the last stage") + "late::coast_hold".len();
-    let tail = &body[close(&body, last)..];
-    let words: BTreeSet<&str> = tail.split(|c| !ident(c)).collect();
+    let words: BTreeSet<&str> = body[last..].split(|c| !ident(c)).filter(|w| *w != "gpu_set").collect();
     for s in &g.stages {
         g.kept.extend(s.writes().into_iter().filter(|w| words.contains(w.as_str())));
     }
@@ -241,10 +279,22 @@ fn scan() -> Graph {
 }
 
 /// Adds the calls and trace rows of the driver `name` of file `file` to `g`, in the order they are written, going into the
-/// drivers it calls.
-fn walk(texts: &BTreeMap<&str, String>, file: &str, name: &str, scope: &str, g: &mut Graph) {
+/// drivers it calls, and returns where its last stage call ends in its body. `scope` is the gate the driver itself runs under.
+///
+/// Fails on a driver that is not a straight list: a stage under anything but one [`GATES`] entry, a stage inside a larger
+/// expression, or an early return. The scan would count such a stage as run on worlds that skip it.
+fn walk(texts: &BTreeMap<&str, String>, file: &str, name: &str, scope: &str, g: &mut Graph) -> usize {
     let t = &texts[file];
     let body = function(t, name).unwrap_or_else(|| panic!("no driver {name}")).body;
+    assert!(!body.split(|c| !ident(c)).any(|w| w == "return"), "the driver {name} returns early");
+    let gate = |at: usize| -> String {
+        let mut all: Vec<String> = around(&body, at).iter().map(|h| h.strip_prefix("if ").unwrap_or(h).to_string()).collect();
+        assert!(all.iter().all(|h| GATES.contains(&h.as_str())), "{name}: a stage call inside {all:?}, which is no named gate");
+        all.extend((!scope.is_empty()).then(|| scope.to_string()));
+        assert!(all.len() < 2, "{name}: a stage call under two gates, {all:?}");
+        all.pop().unwrap_or_default()
+    };
+    let mut last = 0;
     let mut i = 0;
     while let Some(n) = body[i..].find('(') {
         let open = i + n;
@@ -256,35 +306,42 @@ fn walk(texts: &BTreeMap<&str, String>, file: &str, name: &str, scope: &str, g: 
             continue;
         }
         let (module, func) = path.rsplit_once("::").unwrap_or(("", &path));
-        if func == "tectonic_substrate" {
-            walk(texts, "lib", func, scope, g);
-            continue;
-        }
-        if matches!(func, "carve_block" | "erosion_passes") {
-            walk(texts, module, func, func, g);
+        if let Some((_, home)) = SUB_DRIVERS.iter().find(|(d, _)| *d == func) {
+            walk(texts, home, func, &gate(open), g);
+            last = close(&body, open);
             continue;
         }
         let helper = HELPERS.iter().find(|(h, _)| *h == func);
         // A stage is named with its module from `lib.rs`, and bare inside its own module's sub-driver.
-        let home = if MODULES.contains(&module) { module } else if module.is_empty() && file != "lib" { file } else { "lib" };
+        let home = if MODULES.contains(&module) { module } else if module.is_empty() && MODULES.contains(&file) { file } else { "lib" };
         let at_home = home != "lib" || helper.is_some();
         let Some(fun) = at_home.then(|| function(&texts[home], func)).flatten() else { continue };
 
-        let mut s = Stage { func: func.to_string(), scope: scope.to_string(), ..Stage::default() };
+        let mut s = Stage { func: func.to_string(), ..Stage::default() };
         match (row(&fun.body), helper) {
             (Some(r), _) => {
-                g.rows.push((r.clone(), scope.to_string()));
+                g.rows.push((r.clone(), gate(open)));
                 (s.id, s.traced) = (r, true);
             }
             (None, Some((_, id))) => s.id = (*id).to_string(),
             // A pure constructor the driver calls beside a stage (`height_params`).
             (None, None) => continue,
         }
-        let replaced = REPLACES.iter().find(|(f, _)| *f == func).map(|(_, r)| r);
+        s.scope = gate(open);
+        let before = body[..open - path.len()].rsplit([';', '{', '}']).next().unwrap_or("").trim();
+        assert!(before.is_empty() || before.ends_with('=') && !before.ends_with("=="), "{name}: {func} is called inside `{before}`");
+        last = close(&body, open);
+        let replaced = REPLACES.iter().find(|(f, ..)| *f == func).map(|(.., r)| r);
         let made = |g: &Graph, p: &String| g.stages.iter().any(|q| q.writes().contains(p));
         let args = commas(&body[open + 1..close(&body, open) - 1]);
         assert_eq!(args.len(), fun.params.len(), "{func}: arguments against parameters");
         for (arg, (_, ty)) in args.iter().zip(&fun.params) {
+            if ty == "Here" {
+                let value = arg.strip_prefix("Here(").and_then(|v| v.strip_suffix(')'));
+                let value = value.unwrap_or_else(|| panic!("{name}: write {func}'s placement at the call, not `{arg}`"));
+                g.placed.insert((name.to_string(), func.to_string(), value.to_string()));
+                continue;
+            }
             // A write into a temporary is a write dropped (`&mut st.field.clone()`).
             assert!(!arg.starts_with("&mut ") || !arg.contains('('), "{func}: `{arg}` writes into a temporary");
             for p in products(arg) {
@@ -317,6 +374,7 @@ fn walk(texts: &BTreeMap<&str, String>, file: &str, name: &str, scope: &str, g: 
         }
         g.stages.push(s);
     }
+    last
 }
 
 /// The coarse node of [`pipeline_stage_graph`] a product belongs to.
@@ -408,9 +466,8 @@ fn render(g: &Graph) -> String {
         if s.scope != scope {
             scope = &s.scope;
             o += &match scope {
-                "carve_block" => "  -- S19, only with carve_rivers --\n".to_string(),
-                "erosion_passes" => "  -- S20, only with an erosion pass on --\n".to_string(),
-                _ => "  -- every world --\n".to_string(),
+                "" => "  -- every world --\n".to_string(),
+                gate => format!("  -- only with {gate} --\n"),
             };
         }
         o += &format!("{} [{}]\n    reads    {}\n", s.id, s.func, list(&s.reads, &s.takes));
@@ -539,17 +596,33 @@ fn the_order_rules_hold() {
     }
 }
 
+/// Protects the rule that a driver, and only a driver, holds a stage's place: the placements passed are exactly [`PLACED`].
+/// MUTATION: run S19e everywhere (`Here(true)`), which cuts a world with ice twice; red.
+#[test]
+fn the_placements_are_the_listed_ones() {
+    let listed: BTreeSet<_> = PLACED.iter().map(|(d, f, v)| (d.to_string(), f.to_string(), v.to_string())).collect();
+    assert_eq!(scan().placed, listed);
+}
+
 /// Protects [`REPLACES`] and [`READS_OLD`], on which every stale value's end rests: each body assigns each field whole, or
-/// hands all three to `refresh_climate`, outside any condition or loop, and names a field before assigning it only where
-/// [`READS_OLD`] says so. MUTATION: put the call under an `if`; red.
+/// hands all three to `refresh_climate`, outside any condition or loop but the toggle named there, and names a field before
+/// assigning it only where [`READS_OLD`] says so. MUTATION: put S19h's assignment under an `if`; red.
 #[test]
 fn replacing_stages_replace() {
     let texts: Vec<String> = MODULES.iter().map(|m| source(&format!("stages/{m}.rs"))).collect();
-    for (func, fields) in REPLACES {
+    for (func, toggle, fields) in REPLACES {
         let body = texts.iter().find_map(|t| function(t, func)).unwrap_or_else(|| panic!("no {func}")).body;
         // A top-level statement of a stage function is indented by four spaces.
         let top: Vec<&str> = body.lines().filter(|l| l.starts_with("    ") && !l.starts_with("     ")).map(str::trim).collect();
-        let refresh = top.iter().any(|l| l.starts_with("refresh_climate("));
+        let refresh = match toggle {
+            None => top.iter().any(|l| l.starts_with("refresh_climate(")),
+            Some(t) => {
+                let flat = body.split_whitespace().collect::<Vec<_>>().join(" ");
+                let at = format!("if {t} {{ refresh_climate(");
+                assert!(flat.contains(&at) && top.contains(&format!("if {t} {{").as_str()), "{func} does not refresh under `{t}` alone");
+                true
+            }
+        };
         for f in fields {
             let whole = format!("*{f} = ");
             assert!(refresh || top.iter().any(|l| l.starts_with(&whole)), "{func} does not replace {f} unconditionally");
@@ -612,7 +685,7 @@ fn recorded() -> Vec<(String, Vec<(String, Vec<(String, String)>)>)> {
     out
 }
 
-/// The rows the graph says a world prints that prints `rows`: every row, less the block of a sub-driver that did not run.
+/// The rows the graph says a world prints that prints `rows`: every row, less those under a gate that was shut.
 fn expected_rows(g: &Graph, rows: &[String]) -> Vec<String> {
     let ran = |scope: &str| scope.is_empty() || g.rows.iter().any(|(r, s)| s == scope && rows.contains(r));
     g.rows.iter().filter(|(_, s)| ran(s)).map(|(r, _)| r.clone()).collect()
@@ -652,8 +725,8 @@ fn the_recorded_worlds_follow_the_graph() {
     assert!(seen > 300, "only {seen} changes seen: the traces were not read");
 }
 
-/// Protects the same order on the running code, not on the record, for the three shapes a world can take: with a carve and no
-/// pass, with neither block, and with both.
+/// Protects the same order on the running code, not on the record: with a carve, without one, and with an erosion pass on. A
+/// pass prints its row on or off, so only the carve changes how many there are.
 #[cfg(feature = "stage-trace")]
 #[test]
 fn a_live_world_follows_the_graph() {
@@ -661,9 +734,9 @@ fn a_live_world_follows_the_graph() {
     let g = scan();
     let golden = WorldParams::defaults(96, 64, 12345);
     let bare = WorldParams { carve_rivers: false, ..golden.clone() };
-    let mut both = golden.clone();
-    both.passes.hillslope = true;
-    for (p, want) in [(golden, 49), (bare, 40), (both, 58)] {
+    let mut pass = golden.clone();
+    pass.passes.hillslope = true;
+    for (p, want) in [(golden, 58), (bare, 49), (pass, 58)] {
         let (_, lines) = cartalith_terrain::stage_trace::capture(|| generate_terrain(&p));
         let names: Vec<String> = lines.iter().filter_map(|l| l.split('|').nth(2)).map(str::to_string).collect();
         assert_eq!(names, expected_rows(&g, &names));

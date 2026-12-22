@@ -1,7 +1,7 @@
 //! Stage S19, the carve block, and its stages S19a to S19h: the erosion on the first rain, the rivers, and the climate
 //! refresh. See the parent module for the rules these functions keep.
 
-use super::{GenState, RiverNetwork, Routing, Settled};
+use super::{GenState, Here, RiverNetwork, Routing, Settled};
 use crate::{sea_level_base_temps, Geology, RockContext, WorldParams};
 use cartalith_climate::{
     apply_climate_moisture_correctors_with, apply_ocean_currents, compute_temperature, simulate_weather_with, ClimateParams, WeatherParams,
@@ -12,59 +12,16 @@ use cartalith_hydrology::{
     trace_river_polylines, ChannelResult,
 };
 
-/// **S19, the carve block** (`carveRiverValleys`, reference HTML lines 8761-8789): light erosion on the first rain, the
-/// river network traced and carved, then the climate again on the carved land. Called only with `carve_rivers` (on at both
-/// boundaries).
-///
-/// Reads `s`; rewrites `st` through the stages it calls, whose signatures say which fields. Their order is
-/// `GEOLOGY_FIRST_SCOPE.md` §3.1's. The app's ice (S20), the drainage repairs (S21, S22), the late volcano kinds (S23)
-/// and the coast hold (S24) all move the field after this block has carved its rivers and recorded `river_floor`; R1.5's
-/// C-2 puts the trace and the carve behind them.
-pub(crate) fn carve_block(p: &WorldParams, s: &Settled<'_>, st: &mut GenState) {
-    // Erosion (stage 5): the light physical erosion pass below is this
-    // stage's real, generation-time work (`progress.rs`'s own doc
-    // comment on why the earlier climate-priming pass, S17, gets no
-    // bump of its own).
-    crate::progress::advance(crate::progress::EROSION);
+/// **The light block, S19a to S19d**: the rivers' and slopes' erosion of the whole land on the first rain, and the rock it
+/// exposes. A sub-driver, so its four stages keep one order and one `pre` whatever order the tail runs in. Called only with
+/// `carve_rivers`. Reads `s`; rewrites `st` through the stages it calls.
+pub(crate) fn light_block(p: &WorldParams, s: &Settled<'_>, st: &mut GenState) {
     // The surface before the block: the rebound's reference (S19a) and what S19d measures the cut from.
     let pre = st.field.clone();
     light_erosion(p, s.sea_level, &s.rock, s.constructed, s.stress_field, &st.resistance_field, &st.rainfall, &pre, &mut st.geology, &mut st.field);
     threshold_hillslope(p, s.sea_level, &s.rock, &mut st.geology, &mut st.field);
     karst(p, s.sea_level, &s.rock, &st.rainfall, &mut st.geology, &mut st.field);
     dynamic_lithology(p, &pre, &st.field, &mut st.resistance_field);
-    rock_glacial(p, s.sea_level, &s.rock, &st.temperature, &mut st.geology, &mut st.resistance_field, &mut st.field);
-    coastal(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &mut st.geology, &mut st.field);
-    // enforceRiverChannels(): always a no-op here -- see the crate's
-    // doc comment.
-    //
-    // Hydrology (stage 6): `build_channels`/`strahler_from_receivers`/
-    // `trace_river_polylines`/the carve loop below produce the
-    // `channels`/`stream_order`/`river_mask`/`river_floor` fields
-    // `WorldState` actually stores -- this stage's real product.
-    crate::progress::advance(crate::progress::HYDROLOGY);
-    let traced = river_trace(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &st.geology, &st.field);
-    let river = river_carve(p, s.sea_level, &s.rock, traced, &mut st.geology, &mut st.field);
-    // (3) recompute so overlay + rainfall reflect the carved valleys
-    //
-    // Climate (stage 7): this refresh -- not the priming pass computed
-    // before Erosion (S17) -- is climate's real, final, stored state on
-    // this (default) path. `progress.rs`'s own doc comment explains why
-    // the earlier pass gets no bump: showing it would walk the counter
-    // backward from Climate to Erosion/Hydrology, which `advance`'s
-    // monotonic contract forbids.
-    crate::progress::advance(crate::progress::CLIMATE);
-    postcarve_refresh(
-        p,
-        s.sea_level,
-        s.routing,
-        s.climate_params,
-        s.weather_params,
-        &st.field,
-        &mut st.temperature,
-        &mut st.rainfall,
-        &mut st.flow_discharge,
-    );
-    st.river = Some(river);
 }
 
 /// **S19a, the light erosion** (stream power, then isostatic rebound): natural valley networks. DERIVES.
@@ -156,10 +113,13 @@ fn dynamic_lithology(p: &WorldParams, pre: &[f32], field: &[f32], resistance_fie
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S19d dynamic lithology", "resistance_field" => resistance_field);
 }
 
-/// **S19e, ice ahead of the trace** (GF-4, Ruling CH), only with the rock processes on; every other world's ice is S20's.
+/// **S19e, ice ahead of the trace** (GF-4, Ruling CH): the reference order's place for the ice on a world with the rock
+/// processes on; every other world's ice is S20b, the same process under its own trace row.
 /// Reads `temperature` (S17's, the only one yet); writes `field`, `resistance_field` and the column.
-fn rock_glacial(
+#[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
+pub(crate) fn rock_glacial(
     p: &WorldParams,
+    here: Here,
     sea_level: f64,
     rock: &RockContext,
     temperature: &[f32],
@@ -177,7 +137,7 @@ fn rock_glacial(
     // and the parity path -- it stays in S20's passes, after the
     // trace, rock-blind, as before. This moves every processes-on world
     // that runs glacial (the app's own parameters do); none ships.
-    if rock.on && p.passes.glacial {
+    if here.0 && p.passes.glacial {
         rock.glacial(geology, resistance_field, field, temperature, gw, gh, sea_level, world, p);
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S19e rock glacial", "field" => field, "resistance_field" => resistance_field);
@@ -185,7 +145,7 @@ fn rock_glacial(
 
 /// **S19f, the coastal pass ahead of the trace** (GF-4, `GEOLOGY_FIRST_SCOPE.md` §4.5), with `passes.coastal`; a world
 /// without a carve runs it in S20. Reads `rainfall` through its own flow over `routing`; writes `field` and the column.
-fn coastal(
+pub(crate) fn coastal(
     p: &WorldParams,
     sea_level: f64,
     routing: &Routing,
@@ -237,7 +197,7 @@ fn coastal(
 }
 
 /// What [`river_trace`] hands [`river_carve`]: the network on the uncarved surface, and what the carve cuts it with.
-struct TracedRivers {
+pub(crate) struct TracedRivers {
     /// The channel network, its `slope` released and its drawn `intensity` stamped.
     ch: ChannelResult,
     /// Strahler order per cell.
@@ -256,7 +216,7 @@ struct TracedRivers {
 /// Reads `field`, `rainfall` (S17's), the column (karst runoff, carve widths) and `routing`. Writes nothing but its
 /// result. After every erosion of the block, so the network describes the surface it is cut into. The field writers after
 /// the block leave the channels and orders stale, which R1.5's C-2 ends.
-fn river_trace(
+pub(crate) fn river_trace(
     p: &WorldParams,
     sea_level: f64,
     routing: &Routing,
@@ -385,7 +345,7 @@ fn river_trace(
 /// Consumes the trace. Writes `field`, the column's regolith when the rock processes are on, and the returned
 /// [`RiverNetwork`]. Its `river_floor` is the carved height **here**; S20 to S24 can move those cells after it (R1.5's
 /// C-2 and invariant I-2 of `CAUSAL_ORDER_DESIGN.md` §4.4).
-fn river_carve(
+pub(crate) fn river_carve(
     p: &WorldParams,
     sea_level: f64,
     rock: &RockContext,
@@ -429,7 +389,7 @@ fn river_carve(
 /// the reference's order, and the opposite of [`crate::refresh_climate`]'s, which simulates first. The two are not duplicates and
 /// must never be merged. R1.5's C-2 moves this ahead of the ice and adds a closing refresh after the last field writer.
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
-fn postcarve_refresh(
+pub(crate) fn postcarve_refresh(
     p: &WorldParams,
     sea_level: f64,
     routing: &Routing,

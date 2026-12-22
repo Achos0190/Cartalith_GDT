@@ -203,7 +203,8 @@ pub mod preview;
 /// The generation stages `generate_terrain_inner` calls (`REFACTOR_PLAN.md` T8): one function per stage, each declaring
 /// what it reads and writes. Private: nothing outside generation may run a stage on its own.
 mod stages;
-use stages::{carve, late, passes, relief, substrate, surface, GenState, OrogenRelief, Routing, Settled};
+mod tails;
+use stages::{relief, substrate, surface, GenState, Here, OrogenRelief, Routing, Settled};
 
 /// Per-kernel GPU-versus-CPU hashes and timings, run on each device to find
 /// which GPU kernel makes a seed's world differ between devices
@@ -4292,6 +4293,7 @@ fn late_breach_cells(belt: &[f32], pin: f32, zone: Option<&[u8]>) -> Vec<u8> {
 }
 
 /// `generate_terrain`'s body: the generation stages ([`stages`]) in the order they run, and what passes between them. The
+/// head (S1 to S18) and the end (S25) are written here; the surface processes between them (S19 to S24) are [`tails`]'. The
 /// order is the reference's plus the port's own stages; `CAUSAL_ORDER_DESIGN.md` §4.2 is the order R1.5 moves it to. A
 /// stage's work belongs in its function, never here. One test-only escape hatch:
 /// `force_precarve_flow` restores the reference's own literal call order
@@ -4386,7 +4388,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     );
 
     // S14 and S15: the rock under the settled relief.
-    let (mut geology, mut volcanoes) = surface::geology_column(
+    let (mut geology, volcanoes) = surface::geology_column(
         p,
         sea_level,
         &base_raw,
@@ -4405,10 +4407,12 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     let climate_params = climate_params_for(p, sea_level);
     let weather_params = weather_params_for(p, sea_level);
     let (temperature, rainfall) = surface::priming_climate(p, sea_level, &climate_params, &weather_params, &flow_area, &field);
-    let flow_discharge = surface::precarve_discharge(p, force_precarve_flow, sea_level, &routing, &rainfall, &field);
+    // S18 only where something reads it before S19h (`DECISIONS.md` §7f), or under the test hatch.
+    let flow_discharge =
+        surface::precarve_discharge(p, Here(!p.carve_rivers || force_precarve_flow), sea_level, &routing, &rainfall, &field);
 
-    // S19 and S20: the surface processes, over one state.
-    let mut st = GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river: None };
+    // S19 to S24: the surface processes, over one state, in the tail driver's order.
+    let mut st = GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river: None, volcanoes };
     let settled = Settled {
         sea_level,
         world_top,
@@ -4418,44 +4422,18 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         climate_params: &climate_params,
         weather_params: &weather_params,
         stress_field: &stress.stress_field,
+        causal_sea: sea.causal_sea,
+        volcanic_field: &volcanic_field,
+        super_site: super_site.as_ref(),
+        base_raw: &base_raw,
     };
-    if p.carve_rivers {
-        carve::carve_block(p, &settled, &mut st);
-    } else {
-        // No carve pass this run: the direct `flow_discharge` just computed
-        // above IS Hydrology's whole output, and the climate priming pass
-        // already run above is never refreshed
-        // again below -- so Erosion, Hydrology and Climate are all as done
-        // as they are going to get. Erosion itself never actually computed
-        // anything here (no light carve without `carve_rivers`), but the
-        // standalone `passes.*` toggles below (velocity/glacial/coastal/
-        // hillslope/evolveCoupled/sediment/tidal) are that same stage's own
-        // work too and `advance` is monotonic, so ticking through here does
-        // not hide any of it if one fires.
-        crate::progress::advance(crate::progress::EROSION);
-        crate::progress::advance(crate::progress::HYDROLOGY);
-        crate::progress::advance(crate::progress::CLIMATE);
-    }
-    // The geology column's fields too: the rock passes in the carve block and the erosion passes write it (R2-0 lane A fix, verifier finding).
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S19 carve block", "ran" => p.carve_rivers, "field" => st.field, "rock_top" => st.geology.column().map(|c| &c.rock_top), "rock_sub" => st.geology.column().map(|c| &c.rock_sub), "contact" => st.geology.column().map(|c| &c.contact), "regolith" => st.geology.column().map(|c| &c.regolith), "volcanic_setting" => st.geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", st.geology.column().map(|c| &c.construction)));
-    passes::erosion_passes(p, &settled, &mut st);
-
-    // S21 to S24: the repairs and the late volcano forms, on the finished field.
-    late::edifice_pit_fill(p, &volcanic_field, &mut st.field);
-    late::late_belt_breach(p, sea_level, sea.causal_sea, orogen_belt, &volcanic_field, &mut st.field);
-    late::supervolcano_row(p, sea_level, super_site.as_ref(), &mut volcanoes);
-    let chan = st.river.as_ref().map(|r| r.channels.chan.as_slice());
-    late::late_kinds(p, sea_level, world_top, &st.rainfall, chan, &mut volcanoes, &mut st.field);
-    late::flood_basalt_row(p, sea_level, &base_raw, &st.field, &mut volcanoes);
-    late::dry_active_craters(p, sea_level, volcanoes.as_ref(), &mut st.field);
-    late::lava_benches(p, sea_level, volcanoes.as_ref(), &mut st.field);
+    tails::tail_reference(p, &settled, orogen_belt, land_at_remap, &mut st);
     // PR-04: record each active device's real allocation total *before* the
     // set is dropped, so Preferences ▸ Devices can show a measured number
     // without paying its own ~1.3 s adapter/device handshake to ask.
     if let Some(set) = gpu_set.as_ref() {
         cartalith_gpu::record_usage(set);
     }
-    late::coast_hold(p, sea_level, land_at_remap, &mut st.field);
 
     // Ecology & biomes (8) / Resources & soils (9): no code in this function
     // at all -- see `progress.rs`'s own doc comment for what actually
@@ -4469,7 +4447,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     crate::progress::finish();
 
     // S25: the world the rest of the program reads.
-    let GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river } = st;
+    let GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river, volcanoes } = st;
     let Routing { integrate, rough_seed, tilt, .. } = routing;
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S25 world state", "sea_level" => sea_level, "field" => field, "gpu_stages_used" => format!("{gpu_stages_used:?}"), "integrate" => integrate, "rough_seed" => rough_seed, "rock_top" => geology.column().map(|c| &c.rock_top), "rock_sub" => geology.column().map(|c| &c.rock_sub), "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith), "volcanic_setting" => geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", geology.column().map(|c| &c.construction)));
     let (channels, stream_order, river_mask, river_floor) = match river {

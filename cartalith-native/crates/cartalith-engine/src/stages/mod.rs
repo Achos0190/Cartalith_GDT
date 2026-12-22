@@ -4,7 +4,10 @@
 //!
 //! - **Signatures are the data flow.** A stage takes `&` to what it reads, `&mut` to what it rewrites, and by value what
 //!   it is the last reader of (so the memory goes where it always went). A stage called before its input exists does not
-//!   compile. Only the two sub-drivers ([`carve::carve_block`], [`passes::erosion_passes`]) take the whole [`GenState`].
+//!   compile. Only the tail driver ([`crate::tails`]) and its sub-driver [`carve::light_block`] take the whole [`GenState`].
+//! - **A stage holds what it does and whether the user asked for it (its toggle); a driver holds where it runs.** A process
+//!   that runs at one of two places takes a [`Here`] from its driver. A stage must never decide its place from `p`: a second
+//!   driver would lose it there.
 //! - **Kinds**, from the Ruling KK audit: DERIVES (a function of the layer below), ADDS (an independent term on top),
 //!   REPLACES (recomputes wholesale).
 //! - **T8 moved these bodies and changed nothing;** R1.5 then moves stages one step at a time (C-1: S7 ahead of S6), so the
@@ -23,6 +26,13 @@ pub(crate) mod surface;
 use crate::{world_sea_level, world_sea_level_without, Geology, RockContext, WorldParams};
 use cartalith_climate::{ClimateParams, WeatherParams};
 use cartalith_hydrology::ChannelResult;
+
+/// **Placement**: whether the driver runs this process at this call, for the processes the reference's order runs at one
+/// place on some worlds and at another on the rest (the ice, the coastal pass, the first discharge). The stage prints its trace
+/// row either way. Not a toggle: a driver may read `p` to fill it, a stage must only obey it. `tests/stage_graph.rs` lists
+/// every value a driver passes.
+#[derive(Clone, Copy)]
+pub(crate) struct Here(pub(crate) bool);
 
 /// Where every flow accumulation and the channel network route: S3 makes it once so they all route one tree.
 pub(crate) struct Routing {
@@ -94,6 +104,8 @@ pub(crate) struct GenState {
     pub(crate) flow_discharge: Vec<f32>,
     /// S19g's rivers; `None` without `carve_rivers`.
     pub(crate) river: Option<RiverNetwork>,
+    /// The volcano table (S14's, S23's rows added); `None` when there is none.
+    pub(crate) volcanoes: Option<std::sync::Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
 }
 
 /// The traced and carved rivers (S19g's product; `WorldState`'s four river fields).
@@ -108,8 +120,8 @@ pub(crate) struct RiverNetwork {
     pub(crate) river_floor: Vec<f32>,
 }
 
-/// What is settled before the surface processes start and none of them may change: the read-only half of what S19 and S20
-/// pass their stages.
+/// What is settled before the surface processes start and none of them may change: the read-only half of what the tail
+/// driver passes its stages.
 pub(crate) struct Settled<'a> {
     /// S11's.
     pub(crate) sea_level: f64,
@@ -127,4 +139,12 @@ pub(crate) struct Settled<'a> {
     pub(crate) weather_params: &'a WeatherParams,
     /// S4e's signed boundary stress, the uplift source of the stream power.
     pub(crate) stress_field: &'a [f32],
+    /// S5's: `Some` where a causal belt was drawn.
+    pub(crate) causal_sea: Option<f64>,
+    /// S8's and S13's placement marks.
+    pub(crate) volcanic_field: &'a [f32],
+    /// S13's supervolcano, `None` where none was stamped.
+    pub(crate) super_site: Option<&'a cartalith_terrain::volcano_kinds::SuperSite>,
+    /// S4g's crust.
+    pub(crate) base_raw: &'a [f32],
 }

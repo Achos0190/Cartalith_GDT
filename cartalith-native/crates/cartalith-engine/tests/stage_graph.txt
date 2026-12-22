@@ -8,8 +8,9 @@ How to read a stage:
     makes     the first stage to produce it
     rewrites  changes it in place
     replaces  recomputes it whole
-The parameters (`WorldParams`) are read by every stage and never listed. S19 and S20 run only on some worlds; the lists count
-them as run. Ids are the census's (docs/evidence/refactor-r0-2026-12-21/pipeline_dataflow.md); S19g1 and S20a to S20i are finer.
+The parameters (`WorldParams`) are read by every stage and never listed. S19 runs only with `carve_rivers`, and a stage may be
+switched off by its own toggle (all of S20's are, on most worlds); the lists count them all as run. Ids are the census's
+(docs/evidence/refactor-r0-2026-12-21/pipeline_dataflow.md); S19g1, S20a to S20i and S23a to S23e are finer.
 
 A STALE VALUE is a product computed from an input that a later stage then changed, and used after that. Some are the design
 and some are faults. Each must be allowed here, with the R1.5 step that ends it (CAUSAL_ORDER_DESIGN.md section 5) or `stays`,
@@ -191,7 +192,7 @@ S17 priming climate [priming_climate]
 S18 pre-carve discharge [precarve_discharge]
     reads    field, rainfall, routing, sea_level
     makes    flow_discharge
-  -- S19, only with carve_rivers --
+  -- only with p.carve_rivers --
 S19a light stream power [light_erosion]
     reads    constructed, rainfall, resistance_field, rock, sea_level, stress
     rewrites field, geology
@@ -220,7 +221,7 @@ S19g channels and carve [river_carve]
 S19h refresh [postcarve_refresh]
     reads    climate_params, field, rainfall, routing, sea_level, weather_params
     replaces flow_discharge, rainfall, temperature
-  -- S20, only with an erosion pass on --
+  -- every world --
 S20a velocity [velocity_pass]
     reads    rainfall, sea_level
     rewrites field
@@ -248,7 +249,6 @@ S20h clamp [erode_finish_clamp]
 S20i refresh [passes_refresh]
     reads    climate_params, field, sea_level, weather_params
     replaces flow_discharge, rainfall, temperature
-  -- every world --
 S21 edifice pit fill [edifice_pit_fill]
     reads    volcanic_field
     rewrites field
@@ -307,25 +307,25 @@ TRACE ROWS, in the order they print
     S16 priming drainage
     S17 priming climate
     S18 pre-carve discharge
-    S19a light stream power  (carve_block)
-    S19b threshold hillslope  (carve_block)
-    S19c karst  (carve_block)
-    S19d dynamic lithology  (carve_block)
-    S19e rock glacial  (carve_block)
-    S19f coastal  (carve_block)
-    S19g1 river trace  (carve_block)
-    S19g channels and carve  (carve_block)
-    S19h refresh  (carve_block)
+    S19a light stream power  (p.carve_rivers)
+    S19b threshold hillslope  (p.carve_rivers)
+    S19c karst  (p.carve_rivers)
+    S19d dynamic lithology  (p.carve_rivers)
+    S19e rock glacial  (p.carve_rivers)
+    S19f coastal  (p.carve_rivers)
+    S19g1 river trace  (p.carve_rivers)
+    S19g channels and carve  (p.carve_rivers)
+    S19h refresh  (p.carve_rivers)
     S19 carve block
-    S20a velocity  (erosion_passes)
-    S20b glacial  (erosion_passes)
-    S20c coastal  (erosion_passes)
-    S20d hillslope  (erosion_passes)
-    S20e evolve cycles  (erosion_passes)
-    S20f sediment fill  (erosion_passes)
-    S20g tidal flats  (erosion_passes)
-    S20h clamp  (erosion_passes)
-    S20i refresh  (erosion_passes)
+    S20a velocity
+    S20b glacial
+    S20c coastal
+    S20d hillslope
+    S20e evolve cycles
+    S20f sediment fill
+    S20g tidal flats
+    S20h clamp
+    S20i refresh
     S20 erosion passes
     S21 edifice pit fill
     S22 late belt breach

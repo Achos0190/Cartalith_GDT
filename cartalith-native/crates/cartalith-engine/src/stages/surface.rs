@@ -1,7 +1,7 @@
 //! Stages S14 to S18: the rock under the settled relief, and the first drainage and climate on it, before anything erodes.
 //! See the parent module for the rules these functions keep.
 
-use super::{BeltRockRecord, Cb7Record, Routing};
+use super::{BeltRockRecord, Cb7Record, Here, Routing};
 use crate::{geo_clock, sea_level_base_temps, Geology, GeologyAbsent, RockContext, WorldParams};
 use cartalith_climate::{
     apply_climate_moisture_correctors_with, apply_ocean_currents, compute_temperature, simulate_weather_with, ClimateParams, WeatherParams,
@@ -261,14 +261,14 @@ pub(crate) fn priming_climate(
 }
 
 /// **S18, the pre-carve discharge** (`computeFlow(true)` before `carveRiverValleys()`): rain-weighted flow on the uncarved
-/// surface. With `carve_rivers` on nothing reads it, so it is skipped and returned empty until S19h fills it
-/// (`DECISIONS.md` §7f); with it off this is the discharge the world keeps, unless S20 refreshes it.
+/// surface. The driver runs it where something reads it: not with `carve_rivers` on, where it is returned **empty** until S19h
+/// fills it (`DECISIONS.md` §7f); with it off this is the discharge the world keeps, unless S20 refreshes it.
 ///
-/// Reads `field`, `rainfall`, `sea_level` and `routing`; `force_precarve_flow` is the test hatch
-/// `generate_terrain_inner` documents. The carve block must never read its result.
+/// Reads `field`, `rainfall`, `sea_level` and `routing`. Nothing may read its result before S19h on a carving world: empty
+/// means "not computed", never "dry".
 pub(crate) fn precarve_discharge(
     p: &WorldParams,
-    force_precarve_flow: bool,
+    here: Here,
     sea_level: f64,
     routing: &Routing,
     rainfall: &[f32],
@@ -295,11 +295,11 @@ pub(crate) fn precarve_discharge(
     // EZ item 3).
     // `precarve_flow_skip_leaves_generation_bit_identical` holds all of this
     // to `assert_eq!` identity against the unskipped call order.
-    let flow_discharge = if p.carve_rivers && !force_precarve_flow {
-        Vec::new()
-    } else {
+    let flow_discharge = if here.0 {
         let route = routing_view_with(field, gw, gh, sea_level, world, routing.integrate, routing.tilt);
         compute_flow_with(gw, gh, &route, Some(rainfall), true, world, routing.rough.as_ref())
+    } else {
+        Vec::new()
     };
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S18 pre-carve discharge", "carve" => p.carve_rivers, "flow_discharge" => flow_discharge);
     flow_discharge

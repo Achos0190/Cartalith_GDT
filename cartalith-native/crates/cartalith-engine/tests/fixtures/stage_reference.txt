@@ -38,6 +38,15 @@ STAGE_TRACE|generate_terrain_inner|S19g1 river trace|recv=db88cdf26e398fae|chan=
 STAGE_TRACE|generate_terrain_inner|S19g channels and carve|field=95b11f638837497f|recv=db88cdf26e398fae|chan=6240362ac51d0379|intensity=71cf54c284b2af4c|order=f85e1fb171b57fe9|river_mask=419d299c99be2ab6|river_floor=30cb53826a74790e
 STAGE_TRACE|generate_terrain_inner|S19h refresh|flow_discharge=492cf4f568bea3ac|temperature=3d0c0cfec4152511|rainfall=f3a3a071d63908b1
 STAGE_TRACE|generate_terrain_inner|S19 carve block|ran=1|field=95b11f638837497f|rock_top=none|rock_sub=none|contact=none|regolith=none|volcanic_setting=none|construction=a2da50b5cf7b9717
+STAGE_TRACE|generate_terrain_inner|S20a velocity|ran=0|field=95b11f638837497f
+STAGE_TRACE|generate_terrain_inner|S20b glacial|ran=0|field=95b11f638837497f|resistance_field=cd45bd0304fa7d8f|contact=none|regolith=none
+STAGE_TRACE|generate_terrain_inner|S20c coastal|ran=0|field=95b11f638837497f|contact=none|regolith=none
+STAGE_TRACE|generate_terrain_inner|S20d hillslope|ran=0|field=95b11f638837497f
+STAGE_TRACE|generate_terrain_inner|S20e evolve cycles|ran=0|field=95b11f638837497f|resistance_field=cd45bd0304fa7d8f|temperature=3d0c0cfec4152511|rainfall=f3a3a071d63908b1|flow_discharge=492cf4f568bea3ac|contact=none|regolith=none
+STAGE_TRACE|generate_terrain_inner|S20f sediment fill|ran=0|field=95b11f638837497f|flow_discharge=492cf4f568bea3ac|contact=none|regolith=none
+STAGE_TRACE|generate_terrain_inner|S20g tidal flats|ran=0|field=95b11f638837497f
+STAGE_TRACE|generate_terrain_inner|S20h clamp|field=95b11f638837497f
+STAGE_TRACE|generate_terrain_inner|S20i refresh|temperature=3d0c0cfec4152511|rainfall=f3a3a071d63908b1|flow_discharge=492cf4f568bea3ac
 STAGE_TRACE|generate_terrain_inner|S20 erosion passes|ran=0|field=95b11f638837497f|resistance_field=cd45bd0304fa7d8f|temperature=3d0c0cfec4152511|rainfall=f3a3a071d63908b1|flow_discharge=492cf4f568bea3ac|rock_top=none|rock_sub=none|contact=none|regolith=none|volcanic_setting=none|construction=a2da50b5cf7b9717
 STAGE_TRACE|generate_terrain_inner|S21 edifice pit fill|ran=0|field=95b11f638837497f
 STAGE_TRACE|generate_terrain_inner|S22 late belt breach|field=95b11f638837497f
@@ -113,6 +122,15 @@ STAGE_TRACE|generate_terrain_inner|S19g1 river trace|recv=fee25213c00b9b66|chan=
 STAGE_TRACE|generate_terrain_inner|S19g channels and carve|field=781f32d062437951|recv=fee25213c00b9b66|chan=00d6d1909d65e6bb|intensity=cfc899755ea0dd72|order=e827e59da3a1a81c|river_mask=9d652ec2ef07bd29|river_floor=9c3974ec3b0db3b8
 STAGE_TRACE|generate_terrain_inner|S19h refresh|flow_discharge=1be3918cd6ab7b00|temperature=1c96e78f43a921f1|rainfall=125e7afb2b3358a9
 STAGE_TRACE|generate_terrain_inner|S19 carve block|ran=1|field=781f32d062437951|rock_top=none|rock_sub=none|contact=none|regolith=none|volcanic_setting=none|construction=a2da50b5cf7b9717
+STAGE_TRACE|generate_terrain_inner|S20a velocity|ran=0|field=781f32d062437951
+STAGE_TRACE|generate_terrain_inner|S20b glacial|ran=0|field=781f32d062437951|resistance_field=5d9ba96fecca47bd|contact=none|regolith=none
+STAGE_TRACE|generate_terrain_inner|S20c coastal|ran=0|field=781f32d062437951|contact=none|regolith=none
+STAGE_TRACE|generate_terrain_inner|S20d hillslope|ran=0|field=781f32d062437951
+STAGE_TRACE|generate_terrain_inner|S20e evolve cycles|ran=0|field=781f32d062437951|resistance_field=5d9ba96fecca47bd|temperature=1c96e78f43a921f1|rainfall=125e7afb2b3358a9|flow_discharge=1be3918cd6ab7b00|contact=none|regolith=none
+STAGE_TRACE|generate_terrain_inner|S20f sediment fill|ran=0|field=781f32d062437951|flow_discharge=1be3918cd6ab7b00|contact=none|regolith=none
+STAGE_TRACE|generate_terrain_inner|S20g tidal flats|ran=0|field=781f32d062437951
+STAGE_TRACE|generate_terrain_inner|S20h clamp|field=781f32d062437951
+STAGE_TRACE|generate_terrain_inner|S20i refresh|temperature=1c96e78f43a921f1|rainfall=125e7afb2b3358a9|flow_discharge=1be3918cd6ab7b00
 STAGE_TRACE|generate_terrain_inner|S20 erosion passes|ran=0|field=781f32d062437951|resistance_field=5d9ba96fecca47bd|temperature=1c96e78f43a921f1|rainfall=125e7afb2b3358a9|flow_discharge=1be3918cd6ab7b00|rock_top=none|rock_sub=none|contact=none|regolith=none|volcanic_setting=none|construction=a2da50b5cf7b9717
 STAGE_TRACE|generate_terrain_inner|S21 edifice pit fill|ran=0|field=781f32d062437951
 STAGE_TRACE|generate_terrain_inner|S22 late belt breach|field=781f32d062437951
