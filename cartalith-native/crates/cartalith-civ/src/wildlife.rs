@@ -22,7 +22,8 @@
 //! the JS app, so `generate()` and the default render stay bit-identical
 //! whether or not it runs.
 
-use cartalith_jsmath::{js_max, js_min, js_round};
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_atan2, js_cos, js_log10, js_max, js_min, js_round, js_sin};
 
 use crate::CART_BIOMES;
 
@@ -419,8 +420,8 @@ pub fn build_ecoregions(
             s_lat += lat_of(y).abs();
             s_y += y as f64;
             let ang = (x as f64 / w as f64) * 2.0 * std::f64::consts::PI;
-            s_cos += ang.cos();
-            s_sin += ang.sin();
+            s_cos += js_cos(ang);
+            s_sin += js_sin(ang);
 
             // TPI (Weiss 2001) over the 4-neighbour mean: above it is a
             // ridge, below it a valley.
@@ -475,7 +476,7 @@ pub fn build_ecoregions(
             nb(xi, yi + 1, &mut lab, &mut stack, &mut coastal);
         }
 
-        let mut cmx = s_sin.atan2(s_cos);
+        let mut cmx = js_atan2(s_sin, s_cos);
         if cmx < 0.0 {
             cmx += 2.0 * std::f64::consts::PI;
         }
@@ -527,7 +528,7 @@ pub fn wild_sig2(x: f64) -> f64 {
     if !(x > 0.0) {
         return 0.0;
     }
-    let d = 10f64.powf(x.log10().floor() - 1.0);
+    let d = 10f64.powf(js_log10(x).floor() - 1.0);
     js_round(x / d) * d
 }
 
@@ -565,7 +566,7 @@ pub fn region_richness(rec: &Ecoregion, o: &RichnessOpts) -> f64 {
     let tri_n = js_min(1.0, rec.tri / o.tri_ref);
     let lat_f = js_max(
         1.0,
-        js_min(1.6, js_max(1e-6, (rec.lat_abs * std::f64::consts::PI / 180.0).cos()).powf(-0.5)),
+        js_min(1.6, js_max(1e-6, js_cos(rec.lat_abs * std::f64::consts::PI / 180.0)).powf(-0.5)),
     );
     o.c * area_km2.powf(z) * js_max(0.0, rec.nppn).powf(0.7) * (1.0 + o.k_h * tri_n) * lat_f
 }

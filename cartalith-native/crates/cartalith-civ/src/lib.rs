@@ -326,9 +326,9 @@ pub fn build_soil_fertility(
     out.par_iter_mut().enumerate().for_each(|(i, o)| {
         let w = LITH_WEATHER.get(lith[i] as usize).copied().unwrap_or(0.5);
         let t = temp[i] as f64;
-        let t_f = (-((t - t_opt) * (t - t_opt)) / t_var).exp();
+        let t_f = js_exp(-((t - t_opt) * (t - t_opt)) / t_var);
         let m_f = (rain[i] as f64).clamp(0.0, 1.0);
-        let sl_f = (-(slope_n[i] as f64).max(0.0) / slope_k).exp();
+        let sl_f = js_exp(-(slope_n[i] as f64).max(0.0) / slope_k);
         let ti_f = 0.4 + 0.6 * (age[i] as f64).clamp(0.0, 1.0);
         *o = (t_f * m_f * w * sl_f * ti_f).clamp(0.0, 1.0) as f32;
     });
@@ -368,7 +368,7 @@ pub fn build_water_access(
         *o = if (field[i] as f64) < sea {
             1.0
         } else {
-            (-(d[i] as f64) / lam).exp().clamp(0.0, 1.0) as f32
+            js_exp(-(d[i] as f64) / lam).clamp(0.0, 1.0) as f32
         };
     });
     out
@@ -1675,7 +1675,7 @@ pub fn build_carrying_capacity(
             return;
         }
         let t = temp[i] as f64;
-        let t_f = (-((t - t_opt) * (t - t_opt)) / t_var).exp();
+        let t_f = js_exp(-((t - t_opt) * (t - t_opt)) / t_var);
         let w_mod = 0.25 + 0.75 * water[i] as f64;
         let mut resid = biome.map(|b| biome_density_residual(b[i])).unwrap_or(1.0);
         if let Some(w) = wet_mask
@@ -1715,8 +1715,8 @@ pub fn build_npp(
         }
         let t = temp[i] as f64;
         let p = (rain[i] as f64).max(0.0) * max_rain_mm;
-        let n_t = 3000.0 / (1.0 + (1.315 - 0.119 * t).exp());
-        let n_p = 3000.0 * (1.0 - (-0.000664 * p).exp());
+        let n_t = 3000.0 / (1.0 + js_exp(1.315 - 0.119 * t));
+        let n_p = 3000.0 * (1.0 - js_exp(-0.000664 * p));
         *o = n_t.min(n_p) as f32;
     });
     out
@@ -1880,9 +1880,9 @@ pub fn resource_scarcity_cut(key: &str) -> f64 {
     match resource_abundance_ppm(key) {
         None => resource_occupancy(key),
         Some(ppm) => {
-            let lo = 0.005f64.log10();
-            let hi = 50000f64.log10();
-            let t = ((ppm.log10() - lo) / (hi - lo)).clamp(0.0, 1.0);
+            let lo = js_log10(0.005f64);
+            let hi = js_log10(50000f64);
+            let t = ((js_log10(ppm) - lo) / (hi - lo)).clamp(0.0, 1.0);
             0.02 + t * 0.43
         }
     }
@@ -2054,7 +2054,7 @@ pub fn build_resource_potentials(
                     1 => 0.8,
                     _ => 0.55,
                 };
-                let copper_v = ((-(cu_dist[i] as f64) / cu_lam).exp() * cu_mult).min(1.0) as f32;
+                let copper_v = (js_exp(-(cu_dist[i] as f64) / cu_lam) * cu_mult).min(1.0) as f32;
 
                 // tin: pegmatite Sn in old granites, skarn in metamorphic.
                 let tin_v = (if li == 0 && ai > age_old {
@@ -2132,7 +2132,7 @@ pub fn build_resource_potentials(
                 let mut clay_v = 0f32;
                 {
                     let wet = flow
-                        .map(|f| ((1.0 + f[i] as f64).ln() / (1.0 + flow_max * 0.05).ln()).min(1.0))
+                        .map(|f| (js_log(1.0 + f[i] as f64) / js_log(1.0 + flow_max * 0.05)).min(1.0))
                         .unwrap_or(0.0);
                     if r < 0.35 {
                         let v = 0.30 + 0.50 * wet + 0.25 * (ri * 1.6).min(1.0)
@@ -2555,7 +2555,7 @@ pub fn build_landmass_quality(
         .iter()
         .map(|&sz| {
             let r = sz as f64 / max_size;
-            ((r.log10() + 3.0) / 3.0).clamp(0.0, 1.0)
+            ((js_log10(r) + 3.0) / 3.0).clamp(0.0, 1.0)
         })
         .collect();
     let cap_mean: Vec<f64> = sizes
@@ -2979,7 +2979,8 @@ fn clamp01(x: f64) -> f64 {
 // divergence-by-copy `JS_SEMANTICS_AUDIT.md` §3.2/§3.3 already resolved for
 // `js_hypot` and `js_min`. Every call site here passes constant bounds, so
 // nothing moved.
-use cartalith_jsmath::smoothstep;
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_acos, js_exp, js_log, js_log10, smoothstep};
 
 /// `buildFloodField` (reference HTML line 5634): a flood-risk raster from
 /// topographic wetness index (TWI, Beven & Kirkby 1979: `ln(a/tanβ)`) +
@@ -2999,7 +3000,7 @@ pub fn build_flood_field(
 ) -> Vec<f32> {
     let n = gw * gh;
     let mut out = vec![0f32; n];
-    let log_max = (1.0 + (gw * gh) as f64).ln();
+    let log_max = js_log(1.0 + (gw * gh) as f64);
     out.par_iter_mut().enumerate().for_each(|(i, o)| {
         let vw = field[i] as f64;
         if vw < sea {
@@ -3007,8 +3008,8 @@ pub fn build_flood_field(
         }
         let sl = (slope_raw[i] as f64).max(0.002);
         let a = (flow[i] as f64 / (gw * gh) as f64).max(1e-4);
-        let twi = (a / sl).ln();
-        let disc = (1.0 + flow[i] as f64).ln() / log_max;
+        let twi = js_log(a / sl);
+        let disc = js_log(1.0 + flow[i] as f64) / log_max;
         let lowland = smoothstep(0.18, 0.0, vw - sea);
         *o = clamp01(0.5 * smoothstep(-2.0, 6.0, twi) + 0.5 * disc + 0.4 * lowland) as f32;
     });
@@ -5018,7 +5019,7 @@ pub fn build_settlement_suitability(
             }
         }
 
-        *o = clamp01(1.0 / (1.0 + (-6.0 * (z - 0.5)).exp())) as f32;
+        *o = clamp01(1.0 / (1.0 + js_exp(-6.0 * (z - 0.5)))) as f32;
     });
     out
 }
@@ -5297,7 +5298,7 @@ pub fn explain_settlement_suitability(
     SuitExplanation {
         x,
         y,
-        score: clamp01(1.0 / (1.0 + (-6.0 * (z - 0.5)).exp())) as f32,
+        score: clamp01(1.0 / (1.0 + js_exp(-6.0 * (z - 0.5)))) as f32,
         z,
         terms,
         excluded: None,
@@ -7376,7 +7377,7 @@ pub fn build_travel_cost(field: &[f32], gw: usize, gh: usize, sea: f64) -> Vec<f
         } else {
             field[i] as f64
         };
-        let slope = ((xr - xl) * 0.5).hypot((yb - yt) * 0.5);
+        let slope = js_hypot((xr - xl) * 0.5, (yb - yt) * 0.5);
         *c = (1.0 + SLOPE_K * slope * slope) as f32;
     });
     cost
@@ -8333,7 +8334,7 @@ fn civ_enhanced_travel_cost(
             let xr = if x < w - 1 { dfld[i + 1] as f64 } else { d_i };
             let yt = if y > 0 { dfld[i - w] as f64 } else { d_i };
             let yb = if y < h - 1 { dfld[i + w] as f64 } else { d_i };
-            let sl = ((xr - xl) * 0.5).hypot((yb - yt) * 0.5);
+            let sl = js_hypot((xr - xl) * 0.5, (yb - yt) * 0.5);
             let mut c = 1.0 + SLOPE_K * sl * sl;
             let ew_pass = xr > d_i + 0.018 && xl > d_i + 0.018 && d_i > sea + 0.15;
             let ns_pass = yb > d_i + 0.018 && yt > d_i + 0.018 && d_i > sea + 0.15;
@@ -9038,7 +9039,7 @@ const TERRITORY_POP_REF: f64 = 15000.0;
 /// grows without bound but slowly (logarithmic), so no single very-large
 /// capital can swallow the whole map's effective distance scale.
 pub(crate) fn territory_weight(pop: u32) -> f64 {
-    1.0 + (1.0 + pop as f64 / TERRITORY_POP_REF).ln()
+    1.0 + js_log(1.0 + pop as f64 / TERRITORY_POP_REF)
 }
 
 /// Cost-distance Voronoi territory assignment (§7b). For every CAPITAL
@@ -9581,7 +9582,7 @@ pub fn civ_village_accept_prob(
     suit_lo: f64,
     suit_hi: f64,
 ) -> f64 {
-    let road_prob = (-road_dist / road_falloff).exp();
+    let road_prob = js_exp(-road_dist / road_falloff);
     let suit_prob = ((suit_score - suit_lo) / (suit_hi - suit_lo)).clamp(0.0, 1.0);
     road_prob.max(suit_prob)
 }
@@ -9897,10 +9898,9 @@ pub fn civ_seed_villages_on_rivers(
 // Applied to the path-smoothing chain (`civ_rdp_simplify`,
 // `civ_catmull_rom_sample`, `civ_smooth_path`) and `civ_dijkstra_path`'s
 // straight-line fallback -- every `Math.hypot` on the route-geometry path. The
-// crate's other `.hypot()` sites (slope gradients, wrap-aware leg lengths in
-// the Journey Planner) are deliberately left alone: they are covered by their
-// own passing golden tests, and changing them here would be an unmeasured edit
-// to verified code (`JS_SEMANTICS_AUDIT.md` §4.1 endorses that policy).
+// crate's other sites (slope gradients, wrap-aware leg lengths in the Journey
+// Planner) followed on 2026-12-22, so that one seed gives one world on every
+// device (Ruling LE); `cartalith-jsmath/tests/std_maths_ban.rs` keeps it so.
 pub(crate) use cartalith_jsmath::{js_hypot, js_round};
 
 /// `rdpSimplify` (reference line 8701): Ramer-Douglas-Peucker line
@@ -10428,7 +10428,7 @@ fn join_cut_end(cut: (f64, f64), from: &[Way]) -> Option<(f64, f64)> {
             let l2 = sx * sx + sy * sy;
             let t = if l2 > 0.0 { (((cut.0 - p.0) * sx + (cut.1 - p.1) * sy) / l2).clamp(0.0, 1.0) } else { 0.0 };
             let r = (p.0 + sx * t, p.1 + sy * t);
-            let d = (cut.0 - r.0).hypot(cut.1 - r.1);
+            let d = js_hypot(cut.0 - r.0, cut.1 - r.1);
             if best.is_none_or(|(_, bd)| d < bd) {
                 best = Some((r, d));
             }
@@ -10845,7 +10845,7 @@ fn pin_node_onto_trunk(trunk: &mut [Way], pin: (f64, f64), km_per_cell: f64) {
             let (sx, sy) = (q.0 - p.0, q.1 - p.1);
             let l2 = sx * sx + sy * sy;
             let t = if l2 > 0.0 { (((pin.0 - p.0) * sx + (pin.1 - p.1) * sy) / l2).clamp(0.0, 1.0) } else { 0.0 };
-            let d = (pin.0 - (p.0 + sx * t)).hypot(pin.1 - (p.1 + sy * t));
+            let d = js_hypot(pin.0 - (p.0 + sx * t), pin.1 - (p.1 + sy * t));
             if best.is_none_or(|(_, _, bd)| d < bd) {
                 best = Some((wi, j, d));
             }
@@ -10857,7 +10857,7 @@ fn pin_node_onto_trunk(trunk: &mut [Way], pin: (f64, f64), km_per_cell: f64) {
     }
     let w = &mut trunk[wi];
     let (p, q) = (w.pts[j], w.pts[j + 1]);
-    let dist = |a: (f64, f64), b: (f64, f64)| (a.0 - b.0).hypot(a.1 - b.1);
+    let dist = |a: (f64, f64), b: (f64, f64)| js_hypot(a.0 - b.0, a.1 - b.1);
     w.km += (dist(p, pin) + dist(pin, q) - dist(p, q)) * km_per_cell;
     w.pts.insert(j + 1, pin);
     for b in &mut w.brks {
@@ -10974,7 +10974,7 @@ fn civ_sea_time_edge_cost(
         let mut sail = 1.0;
         if wl > 1e-9 {
             let d = (-((wwx / wl) * tx + (wwy / wl) * ty)).clamp(-1.0, 1.0);
-            sail = jp_sail_factor(CIV_LANE_REF_VESSEL, d.acos().to_degrees());
+            sail = jp_sail_factor(CIV_LANE_REF_VESSEL, js_acos(d) * 180.0 / std::f64::consts::PI);
         }
         if sail < CIV_LANE_TACK_FLOOR {
             sail = CIV_LANE_TACK_FLOOR;
@@ -11333,7 +11333,7 @@ pub fn civ_sea_routes_lanes(
             let km_cell = map_width_km / gw as f64;
             for (r, p) in routes.iter_mut().zip(polys) {
                 if !p.is_empty() && p != r.pts {
-                    r.km = p.windows(2).map(|w| (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1)).sum::<f64>() * km_cell;
+                    r.km = p.windows(2).map(|w| js_hypot(w[1].0 - w[0].0, w[1].1 - w[0].1)).sum::<f64>() * km_cell;
                     r.pts = p;
                 }
             }
@@ -15663,7 +15663,7 @@ pub fn jp_stage_dry_km(
         let step_km = if k > i0 {
             let adx = (pts[k].0 - pts[k - 1].0).abs();
             let dy = pts[k].1 - pts[k - 1].1;
-            adx.min(gw as f64 - adx).hypot(dy) * cell_km
+            js_hypot(adx.min(gw as f64 - adx), dy) * cell_km
         } else {
             0.0
         };
@@ -15733,7 +15733,7 @@ pub fn jp_resupply_reach(
     for k in 1..pts.len() {
         let adx = (pts[k].0 - pts[k - 1].0).abs();
         let dy = pts[k].1 - pts[k - 1].1;
-        cum[k] = cum[k - 1] + adx.min(gw as f64 - adx).hypot(dy) * cell_km;
+        cum[k] = cum[k - 1] + js_hypot(adx.min(gw as f64 - adx), dy) * cell_km;
     }
     let total_km = cum[pts.len() - 1];
     #[allow(clippy::neg_cmp_op_on_partial_ord)]
@@ -15941,7 +15941,7 @@ pub fn jp_resupply_walk(
     for k in 1..n {
         let adx = (pts[k].0 - pts[k - 1].0).abs();
         let dy = pts[k].1 - pts[k - 1].1;
-        cum[k] = cum[k - 1] + adx.min(gw as f64 - adx).hypot(dy) * cell_km;
+        cum[k] = cum[k - 1] + js_hypot(adx.min(gw as f64 - adx), dy) * cell_km;
     }
     // Each point's carried range, km: the stage covering it (the later stage
     // wins at a shared boundary point, which is the one the step INTO that
@@ -16579,7 +16579,7 @@ pub fn jp_way_spans(
         .collect();
     let step_km = |k: usize| {
         let adx = (pts[k].0 - pts[k - 1].0).abs();
-        adx.min(world.gw as f64 - adx).hypot(pts[k].1 - pts[k - 1].1) * world.cell_km()
+        js_hypot(adx.min(world.gw as f64 - adx), pts[k].1 - pts[k - 1].1) * world.cell_km()
     };
     let mut out = Vec::new();
     let mut k = 0usize;
@@ -16904,7 +16904,7 @@ pub fn jp_sea_condition(
                 dx += gw as f64;
             }
         }
-        let l = dx.hypot(dy);
+        let l = js_hypot(dx, dy);
         if l < 1e-9 {
             continue;
         }
@@ -16919,10 +16919,10 @@ pub fn jp_sea_condition(
             && let Some(i) = jp_coarse_idx(pts[k].0, pts[k].1, wf.ww, wf.wh, gw, gh)
         {
             let (wx, wy) = (wf.u[i] as f64, wf.v[i] as f64);
-            let wl = wx.hypot(wy);
+            let wl = js_hypot(wx, wy);
             if wl > 1e-9 {
                 let d = (-((wx / wl) * tx + (wy / wl) * ty)).clamp(-1.0, 1.0);
-                sail_sum += jp_sail_factor(vessel_name, d.acos().to_degrees());
+                sail_sum += jp_sail_factor(vessel_name, js_acos(d) * 180.0 / std::f64::consts::PI);
             }
         }
         n += 1;
@@ -17650,7 +17650,7 @@ impl<'a> JpWorld<'a> {
             let (cx, cy) = cell(c);
             let r = net.recv[c] as usize;
             let (rx, ry) = cell(r);
-            (self.height_m(cx, cy) - self.height_m(rx, ry)) / (dx.hypot(dy) * self.cell_km())
+            (self.height_m(cx, cy) - self.height_m(rx, ry)) / (js_hypot(dx, dy) * self.cell_km())
         });
         let delta = (self.field[c] as f64) < self.sea_level + river_class::DELTA_LOWLAND_DH
             && (flow[c] as f64) > self.flow_thresh * river_class::DELTA_FLOW_MULT;
@@ -17681,7 +17681,7 @@ impl<'a> JpWorld<'a> {
             };
             let tx = self.wrap_dx(pts[b].0 - pts[a].0);
             let ty = pts[b].1 - pts[a].1;
-            let (tl, fl) = (tx.hypot(ty), fx.hypot(fy));
+            let (tl, fl) = (js_hypot(tx, ty), js_hypot(fx, fy));
             if tl <= 0.0 || fl <= 0.0 {
                 continue;
             }
@@ -17743,7 +17743,7 @@ impl<'a> JpWorld<'a> {
                 break;
             }
             let (a, b) = (xy(cur), xy(r as usize));
-            walked += self.wrap_dx(b.0 - a.0).hypot(b.1 - a.1) * cell_km;
+            walked += js_hypot(self.wrap_dx(b.0 - a.0), b.1 - a.1) * cell_km;
             cur = r as usize;
             if walked >= river_class::REACH_KM {
                 break;
@@ -17807,7 +17807,7 @@ impl<'a> JpWorld<'a> {
                     break;
                 }
                 let (a, b) = (xy(cur), xy(r as usize));
-                end_walked += self.wrap_dx(b.0 - a.0).hypot(b.1 - a.1) * cell_km;
+                end_walked += js_hypot(self.wrap_dx(b.0 - a.0), b.1 - a.1) * cell_km;
                 cur = r as usize;
             }
             let mouth = (h(c) - h(cur)) / (end_walked * 1000.0);
@@ -17878,7 +17878,7 @@ impl<'a> JpWorld<'a> {
             };
             let tx = self.wrap_dx(pts[b].0 - pts[a].0);
             let ty = pts[b].1 - pts[a].1;
-            let (tl, fl) = (tx.hypot(ty), fx.hypot(fy));
+            let (tl, fl) = (js_hypot(tx, ty), js_hypot(fx, fy));
             if tl <= 0.0 || fl <= 0.0 {
                 continue;
             }
@@ -18214,7 +18214,7 @@ fn jp_derive_stages_core(
             // `pts` is already on the map (`JpWorld::on_map_points` above).
             let adx = (pts[k].0 - pts[k - 1].0).abs();
             let dy = pts[k].1 - pts[k - 1].1;
-            let step_km = adx.min(gw as f64 - adx).hypot(dy) * cell_km; // wrap-aware (cylinder)
+            let step_km = js_hypot(adx.min(gw as f64 - adx), dy) * cell_km; // wrap-aware (cylinder)
             cur.km += step_km;
             if f.cat == "land" {
                 jp_add_biome_km(&mut cur.biome_km, &f.biome, step_km);
@@ -18608,7 +18608,7 @@ pub fn jp_derive_stages_spliced(
     // The chunk loop's own step rule (wrap-aware, cylinder).
     let step_km = |a: (f64, f64), b: (f64, f64)| {
         let adx = (b.0 - a.0).abs();
-        adx.min(gw as f64 - adx).hypot(b.1 - a.1) * cell_km
+        js_hypot(adx.min(gw as f64 - adx), b.1 - a.1) * cell_km
     };
     let dh = |a: (f64, f64), b: (f64, f64)| world.height_m(b.0, b.1) - world.height_m(a.0, a.1);
     // The walked stage that owns each point (and so the step arriving at it).
@@ -23585,6 +23585,33 @@ Isle {name},1
             along > across,
             "a current-aligned edge should cost MORE round-trip than a cross-current edge: {along} vs {across}"
         );
+    }
+
+    /// Protects the sea lanes from the platform's maths (Ruling LE): the step cost under wind equals the reference's own
+    /// `_civSeaTimeEdgeCost` bit for bit on 1 936 steps. MUTATION: `* 180.0 / PI` back to `to_degrees()`, or std `acos`.
+    /// Expected: `sea_cap.js` in `docs/evidence/refactor-r1.5-fx10bc-2026-12-22/`, run on `node` v26.15.1.
+    #[test]
+    fn the_sea_lane_step_cost_answers_as_v8_does() {
+        let mut s = 77u32; // the script's own generator and seed
+        let mut wind = || {
+            s = s.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (f64::from((s >> 8) % 2001) - 1000.0) as f32 / 64.0
+        };
+        let (u, v) = (0..576).map(|_| (wind(), wind())).unzip();
+        let blow = JpCoarseField { ww: 24, wh: 24, u, v, max_speed: 1.0 };
+        let f = civ_sea_time_edge_cost(24, 24, 1.0, 24, 24, None, Some(&blow)).unwrap();
+        let (mut hash, mut n) = (0xcbf2_9ce4_8422_2325u64, 0); // FNV-1a's offset, over whole 64-bit words
+        for y in 1..23usize {
+            for x in 1..23usize {
+                for (dx, dy) in [(1isize, 0isize), (0, 1), (1, 1), (-1, 1)] {
+                    let i = y * 24 + x;
+                    let j = (i as isize + dy * 24 + dx) as usize;
+                    hash = (hash ^ f(i, j, dx, dy).to_bits()).wrapping_mul(0x100_0000_01b3);
+                    n += 1;
+                }
+            }
+        }
+        assert_eq!((n, hash), (1_936, 0x664e_1b14_1027_9b66));
     }
 
     /// Protects: `civ_sea_routes` with real fields supplied end to end -- a

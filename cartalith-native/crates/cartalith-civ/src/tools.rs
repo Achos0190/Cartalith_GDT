@@ -820,7 +820,7 @@ fn civ_mixed_cost_grid(ctx: &RouteContext) -> CostGrid {
             let xr = if x < rw - 1 { g.dfld[i + 1] as f64 } else { d_i };
             let yt = if y > 0 { g.dfld[i - rw] as f64 } else { d_i };
             let yb = if y < rh - 1 { g.dfld[i + rw] as f64 } else { d_i };
-            let sl = ((xr - xl) * 0.5).hypot((yb - yt) * 0.5);
+            let sl = js_hypot((xr - xl) * 0.5, (yb - yt) * 0.5);
             // The pass relief multiplies the slope term only, and lands
             // BEFORE biome friction and the river discount -- the order
             // `_civEnhancedTravelCost` itself uses.

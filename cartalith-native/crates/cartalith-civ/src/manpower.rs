@@ -151,7 +151,8 @@
 //! nothing is saved, and a second call on an unchanged world returns the
 //! same answer. There is no combat, no unit, no campaign and no clock.
 
-use cartalith_jsmath::{js_max, js_min};
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_log, js_max, js_min};
 
 // ============================================================ constants
 
@@ -1332,7 +1333,7 @@ pub struct ManpowerInput<'a> {
 pub fn duration_exponent() -> f64 {
     let (s_long, d_long) = DURATION_ANCHOR_LONG;
     let (s_short, d_short) = DURATION_ANCHOR_SHORT;
-    (d_long / d_short).ln() / (s_short / s_long).ln()
+    js_log(d_long / d_short) / js_log(s_short / s_long)
 }
 
 /// The war-duration curve's coefficient, so that `days = coef / share^exp`

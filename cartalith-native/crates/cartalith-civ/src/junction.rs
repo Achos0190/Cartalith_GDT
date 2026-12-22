@@ -23,6 +23,8 @@
 //!
 //! At generation it runs before the village pass (see `compute_civilisation`). Must never run on the keep path (SG-02): it authors settlements.
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::js_hypot;
 use crate::{name_style, suppression_radius_cells, NamedSettlement, SettlementKind, VillageSettlement, Way, CIV_VILLAGE_CAP, VILLAGE_SPACING_KM};
 use std::collections::HashMap;
 
@@ -80,10 +82,10 @@ pub fn civ_junctions(ways: &[Way], places: &[NamedSettlement]) -> Vec<Junction> 
     let mut put = |wi: usize, x: f64, y: f64, near_end: bool| grid.entry(((x / tol).floor() as i32, (y / tol).floor() as i32)).or_default().push((wi, x, y, near_end));
     for (wi, w) in ways.iter().enumerate().filter(|(_, w)| !w.hidden) {
         let (first, last) = (w.pts.first().copied().unwrap_or((0.0, 0.0)), w.pts.last().copied().unwrap_or((0.0, 0.0)));
-        let ends = |x: f64, y: f64| (x - first.0).hypot(y - first.1) <= tol || (x - last.0).hypot(y - last.1) <= tol;
+        let ends = |x: f64, y: f64| js_hypot(x - first.0, y - first.1) <= tol || js_hypot(x - last.0, y - last.1) <= tol;
         for pair in w.pts.windows(2) {
             let (a, b) = (pair[0], pair[1]);
-            let n = ((b.0 - a.0).hypot(b.1 - a.1).ceil() as usize).max(1);
+            let n = (js_hypot(b.0 - a.0, b.1 - a.1).ceil() as usize).max(1);
             for k in 0..n {
                 let t = k as f64 / n as f64;
                 let (x, y) = (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t);
@@ -97,7 +99,7 @@ pub fn civ_junctions(ways: &[Way], places: &[NamedSettlement]) -> Vec<Junction> 
     let mut out = Vec::new();
     for (wi, w) in ways.iter().enumerate().filter(|(_, w)| !w.hidden) {
         for p in [w.pts.first(), w.pts.last()].into_iter().flatten() {
-            if places.iter().any(|s| (s.placement.x as f64 - p.0).hypot(s.placement.y as f64 - p.1) <= tol) {
+            if places.iter().any(|s| js_hypot(s.placement.x as f64 - p.0, s.placement.y as f64 - p.1) <= tol) {
                 continue;
             }
             let (bx, by) = ((p.0 / tol).floor() as i32, (p.1 / tol).floor() as i32);
@@ -106,7 +108,7 @@ pub fn civ_junctions(ways: &[Way], places: &[NamedSettlement]) -> Vec<Junction> 
             for dy in -1..=1 {
                 for dx in -1..=1 {
                     for &(wj, x, y, near_end) in grid.get(&(bx + dx, by + dy)).into_iter().flatten() {
-                        if wj == wi || (x - p.0).hypot(y - p.1) > tol {
+                        if wj == wi || js_hypot(x - p.0, y - p.1) > tol {
                             continue;
                         }
                         match others.iter_mut().find(|o| o.0 == wj) {
@@ -131,7 +133,7 @@ pub fn midness(x: f64, y: f64, places: &[NamedSettlement], cell_km: f64) -> f64 
     let mut d: Vec<f64> = places
         .iter()
         .filter(|s| matches!(s.placement.kind, SettlementKind::Metropolis | SettlementKind::Capital | SettlementKind::City | SettlementKind::Town))
-        .map(|s| (s.placement.x as f64 - x).hypot(s.placement.y as f64 - y) * cell_km)
+        .map(|s| js_hypot(s.placement.x as f64 - x, s.placement.y as f64 - y) * cell_km)
         .collect();
     d.sort_by(|a, b| a.total_cmp(b));
     match d.as_slice() {
@@ -196,7 +198,7 @@ pub fn civ_junction_settlements(
         let faction = places
             .iter()
             .min_by(|a, b| {
-                let d = |s: &NamedSettlement| (s.placement.x as f64 - x as f64).hypot(s.placement.y as f64 - y as f64);
+                let d = |s: &NamedSettlement| js_hypot(s.placement.x as f64 - x as f64, s.placement.y as f64 - y as f64);
                 d(a).total_cmp(&d(b))
             })
             .map_or(1, |s| s.placement.faction);

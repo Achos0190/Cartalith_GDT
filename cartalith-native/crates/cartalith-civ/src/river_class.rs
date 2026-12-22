@@ -46,6 +46,8 @@
 //! before. And it must never touch lakes: a lake cell stays the reference's
 //! `Calm River` with the reference's elevation condition.
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::js_log;
 use crate::{JP_RIVER_GRAD_MILD, JP_RIVER_GRAD_STRONG, JP_SEA_BAND_MILD, JP_SEA_BAND_STRONG};
 
 /// The Strahler order from which a traced channel is navigable by a river
@@ -69,7 +71,7 @@ pub const DELTA_FLOW_MULT: f64 = 8.0;
 /// 1) / 5)` (v2.11 line 21483). Kept as one expression so the router's bit-exact output cannot
 /// move; [`magnitude`] is the guarded planner entry point.
 pub(crate) fn magnitude_raw(flow: f64, thresh: f64) -> f64 {
-    (((flow / thresh) + 1.0).ln() / 5.0).min(1.0)
+    (js_log((flow / thresh) + 1.0) / 5.0).min(1.0)
 }
 
 /// How strong a river's current is, on `[0, 1]`: [`magnitude_raw`] of the

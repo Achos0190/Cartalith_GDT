@@ -889,9 +889,7 @@ pub fn civ_inherit_way_tids(
 /// Distance uses [`js_hypot`] (V8's `Math.hypot`, not `f64::hypot` --
 /// `cartalith-rust-conventions`'s own standing warning, `js_hypot`'s own
 /// doc comment) and [`js_min`] for the wrap-distance choice, matching the
-/// reference's `Math.hypot`/`Math.min` call-for-call since this is new
-/// code with no existing golden coverage to weigh against changing it
-/// (unlike the crate's other `.hypot()` sites, `lib.rs` lines ~5094-5098).
+/// reference's `Math.hypot`/`Math.min` call-for-call.
 ///
 /// Returns one neighbour list per position, sorted ascending and
 /// deduplicated. The reference stores each node's list as a `Set` --

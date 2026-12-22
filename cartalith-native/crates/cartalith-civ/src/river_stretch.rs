@@ -55,6 +55,8 @@
 //! is walked along its receivers, so every cell has one; a leg whose cells lost
 //! theirs is dropped); or touch generated output.
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::js_hypot;
 use crate::{
     JP_COST_CREW_DAY, JP_COST_PER_TKM_RIVER, JP_COST_WAGE_DAY, JP_STAGE_PICK_MARGIN, JP_VESSEL_PREFERENCE, JpAnimalResolver, JpJourneyPlan, JpLayovers,
     JpPlan, JpStage, JpVesselResolver, JpWorld, jp_calc_water_ex, longship_suits_party, jp_plan_full, river_class,
@@ -247,7 +249,7 @@ impl JpDrawnRivers {
                     if wrap {
                         ddx = ddx.min(gw as f64 - ddx);
                     }
-                    let d = ddx.hypot(py - cy as f64);
+                    let d = js_hypot(ddx, py - cy as f64);
                     let key = (d, l as usize, k as usize);
                     if best.is_none_or(|b| key.0 < b.0 || (key.0 == b.0 && (key.1, key.2) < (b.1, b.2))) {
                         best = Some(key);
@@ -492,7 +494,7 @@ pub fn jp_river_candidates(world: &JpWorld, pts: &[(f64, f64)], radius_cells: f6
     let mut arc = vec![0.0f64; pts.len()];
     for k in 1..pts.len() {
         let adx = (pts[k].0 - pts[k - 1].0).abs();
-        arc[k] = arc[k - 1] + adx.min(gw as f64 - adx).hypot(pts[k].1 - pts[k - 1].1) * cell_km;
+        arc[k] = arc[k - 1] + js_hypot(adx.min(gw as f64 - adx), pts[k].1 - pts[k - 1].1) * cell_km;
     }
     // Every navigable cell inside the corridor, projected onto the nearest
     // segment of the route: (distance in cells, route km at the projection, the
@@ -519,7 +521,7 @@ pub fn jp_river_candidates(world: &JpWorld, pts: &[(f64, f64)], radius_cells: f6
                 }
                 let (ddx, ddy) = (world.wrap_dx(x as f64 - ax), y as f64 - ay);
                 let t = if l2 > 1e-12 { ((ddx * sdx + ddy * sdy) / l2).clamp(0.0, 1.0) } else { 0.0 };
-                let d = (ddx - sdx * t).hypot(ddy - sdy * t);
+                let d = js_hypot(ddx - sdx * t, ddy - sdy * t);
                 if d > r {
                     continue;
                 }
@@ -542,7 +544,7 @@ pub fn jp_river_candidates(world: &JpWorld, pts: &[(f64, f64)], radius_cells: f6
     heads.sort_unstable();
     let step_km = |a: usize, b: usize| {
         let dx = world.wrap_dx((b % gw) as f64 - (a % gw) as f64);
-        dx.hypot((b / gw) as f64 - (a / gw) as f64) * cell_km
+        js_hypot(dx, (b / gw) as f64 - (a / gw) as f64) * cell_km
     };
     // The route points a stretch from cell `a` to cell `b` (in travel order)
     // leaves and rejoins at: the nearer end of each one's segment, or, where both
