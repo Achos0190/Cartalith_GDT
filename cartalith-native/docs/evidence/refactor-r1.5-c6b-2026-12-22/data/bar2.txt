@@ -1,0 +1,7 @@
+(a) quiet land, weight under 0.1: every crater keeps over a quarter: 626 of 626, least 0.30: HIT
+(b) 800 km maps: over half, the rule expects 35% (two sigma 28% to 43% for 160); drawn 38%: HIT
+(b) 1600 km maps: over half, the rule expects 45% (two sigma 36% to 54% for 132); drawn 42%: HIT
+(b) 3200 km maps: over half, the rule expects 50% (two sigma 41% to 58% for 147); drawn 47%: HIT
+(b) 40075 km maps: over half, the rule expects 100% (two sigma 100% to 100% for 187); drawn 100%: HIT
+(c) a belt's middle, weight 0.9 up: at most 10 % keep over a quarter (the rule expects 3% to 4% at weight 0.9): 3 of 106: HIT
+bar 2 HIT

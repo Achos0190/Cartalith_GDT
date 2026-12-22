@@ -92,7 +92,8 @@ impl SeaSolver {
 pub(crate) struct OrogenRelief {
     /// The cells S22's late breach may drain ([`crate::late_breach_cells`]).
     pub(crate) orogen_belt: Option<Vec<u8>>,
-    /// The belt weight itself, kept for Ruling IH's plateau protection (`hypsometry_earth`) only.
+    /// The belt weight itself, kept for Ruling IH's plateau protection (`hypsometry_earth`) and for the craters' setting
+    /// (`crater.own_age`): `None` with both off, or where the relief stage did not run. It never means "quiet ground".
     pub(crate) belt_weight: Option<Vec<f32>>,
     /// CB-7 (`tect.belt_rock`): stage 6 and CB-8's cut in metres, carried to the geology stage; `None` with it off.
     pub(crate) cb7_rock: Option<Cb7Record>,

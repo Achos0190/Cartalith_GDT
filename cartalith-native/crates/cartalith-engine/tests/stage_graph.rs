@@ -40,12 +40,12 @@ const BEGIN: &str = "# BEGIN GENERATED";
 const ORDERS: [(&str, &str); 2] = [("reference", "tail_reference"), ("causal", "tail_causal")];
 
 /// How many order rules speak of each order, so that none is lost or added unseen. A step that writes a rule changes its number.
-const RULES: [(&str, usize); 2] = [("reference", 42), ("causal", 67)];
+const RULES: [(&str, usize); 2] = [("reference", 44), ("causal", 69)];
 
 /// The R1.5 steps (`REFACTOR_PLAN.md` §3.4) still to land, which an allowance may name as the one that ends it. A step takes its
 /// own id out in the commit that lands it, and every allowance that names it. C-1 landed as `e804693d2`, C-2 with the
 /// causal tail.
-const OPEN_STEPS: [&str; 6] = ["C-3", "C-4", "C-5", "C-6b", "C-7", "C-8"];
+const OPEN_STEPS: [&str; 3] = ["C-4", "C-7", "C-8"];
 
 /// The modules of `src/stages/` that hold stages.
 const MODULES: [&str; 6] = ["relief", "substrate", "surface", "carve", "passes", "late"];
@@ -918,7 +918,7 @@ fn invariants_of_every_order(g: &Graph) {
     };
     assert_eq!(drawn_in(&["build_plates", "window_plates", "planet_plates"]), ["S4b plates", "S4j orogeny"], "I-7, plates");
     assert_eq!(drawn_in(&["stamp_volcanoes_provinces_traced", "stamp_volcanoes_simple_traced"]), ["S8 volcanism"], "I-7, volcanoes");
-    assert_eq!(drawn_in(&["auto_crater_count", "stamp_craters"]), ["S9 craters"], "I-7, craters");
+    assert_eq!(drawn_in(&["auto_crater_count", "stamp_craters", "stamp_craters_on"]), ["S9 craters"], "I-7, craters");
 }
 
 /// The worlds of the record `file` as `(name, rows)`, a row being its name and its `key=value` pairs.

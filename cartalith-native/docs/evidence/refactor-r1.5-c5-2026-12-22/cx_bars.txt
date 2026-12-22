@@ -1,0 +1,110 @@
+
+running 1 test
+test volcano_cx_bars::volcano_cx_bars ... VA6 s71077345_classic app caldera #12 Arc D 8.6 km (edifice R 17.9 km), lake cells 0 of 378, dormant 58466 yr
+VA6 s71077345_classic app caldera #13 Arc D 8.1 km (edifice R 16.9 km), lake cells 0 of 338, extinct 507605 yr
+VA6 s71077345_classic app caldera #15 Arc D 29.5 km ABOVE-CITED-24km (edifice R 61.5 km), lake cells 1447 of 4470, dormant 17735 yr
+VA6 s71077345_classic app dome #19 at (974,808) W 1.17 km H NaN m H/W NaN dormant 7377 yr
+VA6 s71077345_classic app maar #20 at (857,893) D 1.81 km depth NaN m below grade (ground falls NaN m across it), lake cells 8 of 16 Arc extinct
+VA6 s71077345_classic app dome #21 at (1591,661) W 1.17 km H NaN m H/W NaN dormant 58466 yr
+VA6 s71077345_classic app dome #22 at (1326,593) W 1.17 km H NaN m H/W NaN dormant 17735 yr
+VA6 s71077345_classic app maar #23 at (1033,708) D 1.27 km depth NaN m below grade (ground falls NaN m across it), lake cells 4 of 9 Arc extinct
+VA6 s71077345_classic app maar #24 at (892,169) D 1.66 km depth NaN m below grade (ground falls NaN m across it), lake cells 9 of 13 Arc extinct
+VA6 s71077345_classic app rows 25 domes 3 maars 3 calderas 3
+COOC s71077345_classic {"arc/cinder/active": 1, "arc/cinder/dormant": 2, "arc/cinder/extinct": 4, "arc/dome/dormant": 3, "arc/maar/extinct": 3, "arc/strato/dormant": 3, "arc/strato/extinct": 1, "rift/cinder/active": 1, "rift/cinder/dormant": 2, "rift/cinder/extinct": 4, "rift/shield/dormant": 1} | old arc strato (caldera rule) 3 | rift cinder 7 of which within 30 km of a rift shield's flank 1 | hotspot edifices on continental crust 0
+CX s71077345_classic app        gen 9.71s fnv 59cdf3eabc69cb1e | B8 ocean 0 lake% 3.852 small 41 (path 29747) lakes 81 (small summit/flank/off 12/0/29) | settlements 40 | landmarks 196 | volcanoes act/dorm/ext 2/11/12 crater-lake cells 0/1460/27
+VA6 s71077345_classic aged caldera #12 Arc D 8.6 km (edifice R 17.9 km), lake cells 0 of 378, dormant 58466 yr
+VA6 s71077345_classic aged caldera #13 Arc D 8.1 km (edifice R 16.9 km), lake cells 0 of 338, extinct 507605 yr
+VA6 s71077345_classic aged caldera #15 Arc D 29.5 km ABOVE-CITED-24km (edifice R 61.5 km), lake cells 1355 of 4470, dormant 17735 yr
+VA6 s71077345_classic aged dome #19 at (974,808) W 1.17 km H 116 m H/W 0.099 dormant 7377 yr
+VA6 s71077345_classic aged maar #20 at (857,893) D 1.81 km depth 11 m below grade (ground falls 91 m across it), lake cells 0 of 16 Arc extinct
+VA6 s71077345_classic aged dome #21 at (1591,661) W 1.17 km H -30 m H/W -0.025 dormant 58466 yr
+VA6 s71077345_classic aged dome #22 at (1326,593) W 1.17 km H 63 m H/W 0.054 dormant 17735 yr
+VA6 s71077345_classic aged maar #23 at (1033,708) D 1.27 km depth 32 m below grade (ground falls 89 m across it), lake cells 0 of 9 Arc extinct
+VA6 s71077345_classic aged maar #24 at (892,169) D 1.66 km depth 14 m below grade (ground falls 148 m across it), lake cells 0 of 13 Arc extinct
+VA6 s71077345_classic aged rows 25 domes 3 maars 3 calderas 3
+CX s71077345_classic aged       gen 10.12s fnv b346f0a09116fe13 | B8 ocean 0 lake% 3.842 small 33 (path 29669) lakes 69 (small summit/flank/off 5/0/28) | settlements 40 | landmarks 196 | volcanoes act/dorm/ext 2/11/12 crater-lake cells 0/1360/0 | vs first: small x0.80 outlets exact 89.94% within5 93.33% settlements within3 0.850 landmarks [] | moved>1m 118563 cells, land->sea 555 sea->land 105, lake cells +58 -187, sea 0.42000 vs 0.42000
+VA6 s24601_archipelago app caldera #3 Arc D 5.4 km (edifice R 11.2 km), lake cells 140 of 150, dormant 162104 yr
+VA6 s24601_archipelago app caldera #4 Arc D 11.7 km (edifice R 24.4 km), lake cells 0 of 706, extinct 513838 yr
+VA6 s24601_archipelago app caldera #12 Arc D 6.8 km (edifice R 14.1 km), lake cells 210 of 237, extinct 639534 yr
+VA6 s24601_archipelago app rows 20 domes 0 maars 0 calderas 3
+COOC s24601_archipelago {"arc/cinder/active": 2, "arc/cinder/dormant": 6, "arc/cinder/extinct": 3, "arc/strato/dormant": 1, "arc/strato/extinct": 2, "rift/cinder/dormant": 3, "rift/cinder/extinct": 3} | old arc strato (caldera rule) 3 | rift cinder 6 of which within 30 km of a rift shield's flank 0 | hotspot edifices on continental crust 0
+CX s24601_archipelago app        gen 25.06s fnv 836614ccc8cc6dcd | B8 ocean 0 lake% 1.459 small 17 (path 9731) lakes 44 (small summit/flank/off 0/0/17) | settlements 40 | landmarks 180 | volcanoes act/dorm/ext 2/10/8 crater-lake cells 0/151/95
+VA6 s24601_archipelago aged caldera #3 Arc D 5.4 km (edifice R 11.2 km), lake cells 132 of 150, dormant 162104 yr
+VA6 s24601_archipelago aged caldera #4 Arc D 11.7 km (edifice R 24.4 km), lake cells 0 of 706, extinct 513838 yr
+VA6 s24601_archipelago aged caldera #12 Arc D 6.8 km (edifice R 14.1 km), lake cells 199 of 237, extinct 639534 yr
+VA6 s24601_archipelago aged rows 20 domes 0 maars 0 calderas 3
+CX s24601_archipelago aged       gen 22.94s fnv 60ebefe0760c2d16 | B8 ocean 0 lake% 1.459 small 17 (path 9734) lakes 43 (small summit/flank/off 0/0/17) | settlements 40 | landmarks 179 | volcanoes act/dorm/ext 2/10/8 crater-lake cells 0/141/87 | vs first: small x1.00 outlets exact 99.31% within5 99.99% settlements within3 0.975 landmarks [river_confluence:15->14] | moved>1m 49880 cells, land->sea 155 sea->land 152, lake cells +4 -26, sea 0.87423 vs 0.87424
+VA6 s314159_classic app supervolcano #6 at (1113,136) caldera semi-major 23.6 km, apron reach 51.9 km, lake cells caldera 0 of 11464 apron 0 of 44052, height moved NaN..NaN m, extinct 631000 yr
+VA6 s314159_classic app caldera #11 Arc D 10.1 km (edifice R 21.1 km), lake cells 10 of 529, extinct 557834 yr
+VA6 s314159_classic app maar #18 at (1043,360) D 1.30 km depth NaN m below grade (ground falls NaN m across it), lake cells 8 of 8 Rift dormant
+VA6 s314159_classic app maar #19 at (1467,393) D 2.03 km depth NaN m below grade (ground falls NaN m across it), lake cells 0 of 22 Rift extinct
+VA6 s314159_classic app flood_basalt #20 at (582,648) R 178 km, land cells 497728 (75947 km^2), extinct 3162278 yr
+VA6 s314159_classic app rows 21 domes 0 maars 2 calderas 1
+COOC s314159_classic {"arc/cinder/dormant": 2, "arc/cinder/extinct": 4, "arc/strato/extinct": 1, "hotspot/flood_basalt/extinct": 1, "hotspot/shield/extinct": 4, "hotspot/supervolcano/extinct": 1, "rift/cinder/active": 1, "rift/cinder/dormant": 2, "rift/cinder/extinct": 2, "rift/maar/dormant": 1, "rift/maar/extinct": 1, "rift/shield/dormant": 1} | old arc strato (caldera rule) 1 | rift cinder 5 of which within 30 km of a rift shield's flank 0 | hotspot edifices on continental crust 3
+CX s314159_classic app        gen 10.54s fnv e194621c176dff54 | B8 ocean 0 lake% 6.940 small 23 (path 37248) lakes 46 (small summit/flank/off 7/0/16) | settlements 40 | landmarks 207 | volcanoes act/dorm/ext 1/6/14 crater-lake cells 0/30/258
+VA6 s314159_classic aged supervolcano #6 at (1113,136) caldera semi-major 23.6 km, apron reach 51.9 km, lake cells caldera 0 of 11464 apron 0 of 44052, height moved -166..327 m, extinct 631000 yr
+VA6 s314159_classic aged caldera #11 Arc D 10.1 km (edifice R 21.1 km), lake cells 0 of 529, extinct 557834 yr
+VA6 s314159_classic aged maar #18 at (1043,360) D 1.30 km depth 0 m below grade (ground falls 102 m across it), lake cells 8 of 8 Rift dormant
+VA6 s314159_classic aged maar #19 at (1467,393) D 2.03 km depth 17 m below grade (ground falls 114 m across it), lake cells 0 of 22 Rift extinct
+VA6 s314159_classic aged flood_basalt #20 at (582,648) R 178 km, land cells 497736 (75948 km^2), extinct 3162278 yr
+VA6 s314159_classic aged rows 21 domes 0 maars 2 calderas 1
+CX s314159_classic aged       gen 9.41s fnv 8e001d2f625cffeb | B8 ocean 0 lake% 6.938 small 18 (path 37285) lakes 39 (small summit/flank/off 4/0/14) | settlements 40 | landmarks 207 | volcanoes act/dorm/ext 1/6/14 crater-lake cells 0/30/230 | vs first: small x0.78 outlets exact 99.55% within5 99.72% settlements within3 0.875 landmarks [] | moved>1m 61064 cells, land->sea 19 sea->land 222, lake cells +22 -35, sea 0.42000 vs 0.42000
+VA6 s483920_classic app caldera #6 Arc D 6.1 km (edifice R 12.8 km), lake cells 106 of 194, extinct 603653 yr
+VA6 s483920_classic app caldera #7 Arc D 4.9 km (edifice R 10.1 km), lake cells 101 of 121, extinct 671697 yr
+VA6 s483920_classic app caldera #10 Arc D 9.5 km (edifice R 19.9 km), lake cells 106 of 466, extinct 615594 yr
+VA6 s483920_classic app maar #18 at (1779,628) D 1.26 km depth NaN m below grade (ground falls NaN m across it), lake cells 0 of 8 Arc extinct
+VA6 s483920_classic app dome #19 at (1404,834) W 1.20 km H NaN m H/W NaN dormant 1233 yr
+VA6 s483920_classic app rows 20 domes 1 maars 1 calderas 3
+COOC s483920_classic {"arc/cinder/dormant": 6, "arc/cinder/extinct": 1, "arc/dome/dormant": 1, "arc/maar/extinct": 1, "arc/strato/dormant": 1, "arc/strato/extinct": 3, "rift/cinder/dormant": 4, "rift/cinder/extinct": 3} | old arc strato (caldera rule) 3 | rift cinder 7 of which within 30 km of a rift shield's flank 0 | hotspot edifices on continental crust 0
+CX s483920_classic app        gen 10.73s fnv 820bede3fc1e9d41 | B8 ocean 0 lake% 1.264 small 18 (path 33059) lakes 41 (small summit/flank/off 3/0/15) | settlements 40 | landmarks 201 | volcanoes act/dorm/ext 0/12/8 crater-lake cells 0/16/122
+VA6 s483920_classic aged caldera #6 Arc D 6.1 km (edifice R 12.8 km), lake cells 98 of 194, extinct 603653 yr
+VA6 s483920_classic aged caldera #7 Arc D 4.9 km (edifice R 10.1 km), lake cells 95 of 121, extinct 671697 yr
+VA6 s483920_classic aged caldera #10 Arc D 9.5 km (edifice R 19.9 km), lake cells 97 of 466, extinct 615594 yr
+VA6 s483920_classic aged maar #18 at (1779,628) D 1.26 km depth 27 m below grade (ground falls 50 m across it), lake cells 0 of 8 Arc extinct
+VA6 s483920_classic aged dome #19 at (1404,834) W 1.20 km H 50 m H/W 0.042 dormant 1233 yr
+VA6 s483920_classic aged rows 20 domes 1 maars 1 calderas 3
+CX s483920_classic aged       gen 16.03s fnv c1f2371af33506dd | B8 ocean 0 lake% 1.312 small 16 (path 33078) lakes 39 (small summit/flank/off 1/0/15) | settlements 40 | landmarks 202 | volcanoes act/dorm/ext 0/12/8 crater-lake cells 0/15/115 | vs first: small x0.89 outlets exact 98.43% within5 99.90% settlements within3 0.975 landmarks [harbour:9->10] | moved>1m 33964 cells, land->sea 381 sea->land 90, lake cells +32 -15, sea 0.42000 vs 0.42000
+VA6 s246371_classic app caldera #0 Arc D 26.8 km ABOVE-CITED-24km (edifice R 55.8 km), lake cells 2076 of 3683, dormant 14277 yr
+VA6 s246371_classic app caldera #1 Arc D 9.0 km (edifice R 18.8 km), lake cells 229 of 421, dormant 113071 yr
+VA6 s246371_classic app supervolcano #11 at (1741,868) caldera semi-major 35.2 km, apron reach 77.3 km, lake cells caldera 12497 of 25454 apron 1759 of 97717, height moved NaN..NaN m, extinct 3050406 yr
+VA6 s246371_classic app caldera #12 Arc D 22.7 km (edifice R 47.3 km), lake cells 5 of 1884, extinct 674384 yr
+VA6 s246371_classic app dome #19 at (456,1061) W 1.17 km H NaN m H/W NaN dormant 14277 yr
+VA6 s246371_classic app dome #20 at (639,850) W 1.22 km H NaN m H/W NaN dormant 113071 yr
+VA6 s246371_classic app maar #21 at (1630,764) D 2.12 km depth NaN m below grade (ground falls NaN m across it), lake cells 15 of 24 Arc extinct
+VA6 s246371_classic app maar #22 at (1611,745) D 1.88 km depth NaN m below grade (ground falls NaN m across it), lake cells 0 of 18 Arc dormant
+VA6 s246371_classic app maar #23 at (1172,1151) D 1.47 km depth NaN m below grade (ground falls NaN m across it), lake cells 6 of 13 Arc dormant
+VA6 s246371_classic app flood_basalt #24 at (1839,524) R 178 km, land cells 284667 (43437 km^2), extinct 3162278 yr
+VA6 s246371_classic app rows 25 domes 2 maars 3 calderas 3
+COOC s246371_classic {"arc/cinder/dormant": 6, "arc/cinder/extinct": 6, "arc/dome/dormant": 2, "arc/maar/dormant": 2, "arc/maar/extinct": 1, "arc/strato/dormant": 3, "arc/strato/extinct": 1, "hotspot/flood_basalt/extinct": 1, "hotspot/shield/extinct": 2, "hotspot/supervolcano/extinct": 1} | old arc strato (caldera rule) 3 | rift cinder 0 of which within 30 km of a rift shield's flank 0 | hotspot edifices on continental crust 3
+CX s246371_classic app        gen 14.61s fnv 0c30511032f2ca86 | B8 ocean 0 lake% 9.020 small 38 (path 39557) lakes 69 (small summit/flank/off 19/5/14) | settlements 40 | landmarks 207 | volcanoes act/dorm/ext 0/13/12 crater-lake cells 0/2331/12568
+VA6 s246371_classic aged caldera #0 Arc D 26.8 km ABOVE-CITED-24km (edifice R 55.8 km), lake cells 2190 of 3683, dormant 14277 yr
+VA6 s246371_classic aged caldera #1 Arc D 9.0 km (edifice R 18.8 km), lake cells 229 of 421, dormant 113071 yr
+VA6 s246371_classic aged supervolcano #11 at (1741,868) caldera semi-major 35.2 km, apron reach 77.3 km, lake cells caldera 0 of 25454 apron 2704 of 97717, height moved -693..558 m, extinct 3050406 yr
+VA6 s246371_classic aged caldera #12 Arc D 22.7 km (edifice R 47.3 km), lake cells 0 of 1884, extinct 674384 yr
+VA6 s246371_classic aged dome #19 at (456,1061) W 1.17 km H -106 m H/W -0.091 dormant 14277 yr
+VA6 s246371_classic aged dome #20 at (639,850) W 1.22 km H -184 m H/W -0.151 dormant 113071 yr
+VA6 s246371_classic aged maar #21 at (1629,766) D 2.12 km depth 34 m below grade (ground falls 177 m across it), lake cells 0 of 22 Arc extinct
+VA6 s246371_classic aged maar #22 at (1608,748) D 1.88 km depth 104 m below grade (ground falls 101 m across it), lake cells 0 of 19 Arc dormant
+VA6 s246371_classic aged maar #23 at (1172,1151) D 1.47 km depth 0 m below grade (ground falls 178 m across it), lake cells 6 of 13 Arc dormant
+VA6 s246371_classic aged flood_basalt #24 at (1839,524) R 178 km, land cells 284756 (43450 km^2), extinct 3162278 yr
+VA6 s246371_classic aged rows 25 domes 2 maars 3 calderas 3
+CX s246371_classic aged       gen 17.99s fnv e7e6547c4f16593e | B8 ocean 0 lake% 8.910 small 25 (path 39731) lakes 51 (small summit/flank/off 11/1/13) | settlements 40 | landmarks 208 | volcanoes act/dorm/ext 0/13/12 crater-lake cells 0/2438/642 | vs first: small x0.66 outlets exact 83.98% within5 85.78% settlements within3 0.800 landmarks [lake:4->3 waterfall:21->23] | moved>1m 215102 cells, land->sea 1610 sea->land 525, lake cells +11447 -13338, sea 0.42000 vs 0.42000
+VA6 s8_hawaii app caldera #0 Arc D 12.7 km (edifice R 26.4 km), lake cells 0 of 828, extinct 544507 yr
+VA6 s8_hawaii app caldera #2 Arc D 11.4 km (edifice R 23.8 km), lake cells 0 of 673, extinct 647466 yr
+VA6 s8_hawaii app caldera #6 Arc D 8.2 km (edifice R 17.1 km), lake cells 0 of 346, extinct 574769 yr
+VA6 s8_hawaii app caldera #12 Arc D 6.9 km (edifice R 14.5 km), lake cells 0 of 252, extinct 718440 yr
+VA6 s8_hawaii app caldera #16 Arc D 12.4 km (edifice R 25.9 km), lake cells 0 of 794, dormant 10092 yr
+VA6 s8_hawaii app rows 20 domes 0 maars 0 calderas 5
+COOC s8_hawaii {"arc/cinder/active": 1, "arc/cinder/dormant": 10, "arc/cinder/extinct": 3, "arc/strato/active": 1, "arc/strato/dormant": 1, "arc/strato/extinct": 4} | old arc strato (caldera rule) 5 | rift cinder 0 of which within 30 km of a rift shield's flank 0 | hotspot edifices on continental crust 0
+CX s8_hawaii app        gen 32.67s fnv 8d187545f5a6d15b | B8 ocean 0 lake% 0.067 small 0 (path 4494) lakes 5 (small summit/flank/off 0/0/0) | settlements 19 | landmarks 134 | volcanoes act/dorm/ext 2/11/7 crater-lake cells 0/0/0
+VA6 s8_hawaii aged caldera #0 Arc D 12.7 km (edifice R 26.4 km), lake cells 0 of 828, extinct 544507 yr
+VA6 s8_hawaii aged caldera #2 Arc D 11.4 km (edifice R 23.8 km), lake cells 0 of 673, extinct 647466 yr
+VA6 s8_hawaii aged caldera #6 Arc D 8.2 km (edifice R 17.1 km), lake cells 0 of 346, extinct 574769 yr
+VA6 s8_hawaii aged caldera #12 Arc D 6.9 km (edifice R 14.5 km), lake cells 0 of 252, extinct 718440 yr
+VA6 s8_hawaii aged caldera #16 Arc D 12.4 km (edifice R 25.9 km), lake cells 0 of 794, dormant 10092 yr
+VA6 s8_hawaii aged rows 20 domes 0 maars 0 calderas 5
+CX s8_hawaii aged       gen 24.16s fnv bd72b8cf6dced642 | B8 ocean 0 lake% 0.045 small 0 (path 4494) lakes 5 (small summit/flank/off 0/0/0) | settlements 21 | landmarks 135 | volcanoes act/dorm/ext 2/11/7 crater-lake cells 0/0/0 | vs first: small x0.00 outlets exact 95.87% within5 99.98% settlements within3 0.524 landmarks [ford:23->21 river_confluence:4->8 rock_formation:20->19] | moved>1m 77165 cells, land->sea 146 sea->land 126, lake cells +0 -0, sea 0.85654 vs 0.85645
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 259 filtered out; finished in 240.61s
+

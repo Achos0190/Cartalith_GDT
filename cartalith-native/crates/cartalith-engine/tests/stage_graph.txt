@@ -57,6 +57,7 @@ ALLOWED STALE VALUES: product <- input | order | step that ends it | reason
     land_at_remap <- volcanic_field | both | stays | the same mask; the remap reads the volcanoes only to protect them
     super_site <- field | both | stays | where the supervolcano was placed
     impact_field <- field | both | stays | where a crater was placed
+    crater_relief <- field | both | stays | what each crater added to the ground, taken as it struck so that S12 can put it back on the levelled ground (CO-10); only under `crater.own_age`
     volcanic_field <- field | both | stays | where an edifice was placed; lithology, the pit fill and the table read it as that (section 4.5)
     volcano_trace <- field | both | stays | the edifice table: placement
     volcanoes <- field | both | stays | the edifice table the world keeps: placement, never re-read off the land. A row's height `h` is the height as stamped, not the summit's today
@@ -109,6 +110,8 @@ new order true adds its line; one that breaks a line has broken the reason, and 
     S6 orogen relief < S8 volcanism | both | cones stand on the ridged belt, not under it
     S7 resistance < S19a light stream power | both | a river cuts by the rock's strength, so the rock is there before it cuts
     S8 volcanism < S11 sea level | both | the land share is solved on the land with its volcanoes on it
+    S6 orogen relief < S9 craters | both | a crater in a mountain belt wears faster, so the belt is known before the crater is struck (CO-4)
+    S9 craters < S12 land remap | both | the remap levels the ground under the craters and puts their relief back, which must be known (CO-10)
     S9 craters < S11 sea level | both | as the volcanoes: a crater floor under the level is sea
     S10 ceiling < S11 sea level | both | the ceiling moves heights the level is solved on, and settles the level itself on some worlds
     S11 sea level < S12 land remap | both | the remap moves the land only, and must know which cells are land
@@ -233,8 +236,8 @@ S8 volcanism [volcanism]
     makes    volcanic_field, volcano_trace
     rewrites field
 S9 craters [craters]
-    reads    -
-    makes    impact_field
+    reads    belt_weight, sea
+    makes    crater_relief, impact_field
     rewrites field
 S10 ceiling [ceiling]
     reads    sea
@@ -244,7 +247,7 @@ S11 sea level [settle_sea_level]
     reads    early_sea, field, sea
     makes    sea_level
 S12 land remap [remap_land]
-    reads    belt_weight*, sea, sea_level, stamps, volcanic_field, window_frame
+    reads    belt_weight*, crater_relief*, sea, sea_level, stamps, volcanic_field, window_frame
     makes    land_at_remap
     rewrites field
 S13 old volcano kinds [old_volcano_kinds]
@@ -446,6 +449,7 @@ COARSE GRAPH (staleness::pipeline_stage_graph), and the stages behind each edge
 STALE VALUES as computed: product <- input | computed at | input changed at
     belt_weight <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     cb7_rock <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    crater_relief <- field | S9 | S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     field <- flow_discharge | S20c | S20i
     field <- rainfall | S19a S19c S19f S19g1 S20a S20f | S19h S20i
     field <- temperature | S19e S20b | S19h S20i
@@ -457,7 +461,7 @@ STALE VALUES as computed: product <- input | computed at | input changed at
     geology <- resistance_field | S19a | S19d S19e S20b S20e
     geology <- temperature | S19e S20b | S19h S20e S20i
     impact_field <- field | S9 | S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
-    land_at_remap <- field | S6 S12 | S8 S9 S10 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    land_at_remap <- field | S6 S9 S12 | S8 S9 S10 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     land_at_remap <- volcanic_field | S12 | S13
     orogen_belt <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     rainfall <- field | S17 S19h S20i | S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
@@ -539,8 +543,8 @@ S8 volcanism [volcanism]
     makes    volcanic_field, volcano_trace
     rewrites field
 S9 craters [craters]
-    reads    -
-    makes    impact_field
+    reads    belt_weight, sea
+    makes    crater_relief, impact_field
     rewrites field
 S10 ceiling [ceiling]
     reads    sea
@@ -550,7 +554,7 @@ S11 sea level [settle_sea_level]
     reads    early_sea, field, sea
     makes    sea_level
 S12 land remap [remap_land]
-    reads    belt_weight*, sea, sea_level, stamps, volcanic_field, window_frame
+    reads    belt_weight*, crater_relief*, sea, sea_level, stamps, volcanic_field, window_frame
     makes    land_at_remap
     rewrites field
 S13 old volcano kinds [old_volcano_kinds]
@@ -757,6 +761,7 @@ COARSE GRAPH (staleness::pipeline_stage_graph), and the stages behind each edge
 STALE VALUES as computed: product <- input | computed at | input changed at
     belt_weight <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
     cb7_rock <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
+    crater_relief <- field | S9 | S10 S12 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
     field <- rainfall | S19a S19c S20a S19f S20f S23b S19g1 | K1 K6
     field <- temperature | S20b | K6
     flow_discharge <- field | K1 | S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
@@ -765,7 +770,7 @@ STALE VALUES as computed: product <- input | computed at | input changed at
     geology <- resistance_field | S19a S20f | S19d S20b S20e K5
     geology <- temperature | S20b | S20e K6
     impact_field <- field | S9 | S10 S12 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
-    land_at_remap <- field | S6 S12 | S8 S9 S10 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
+    land_at_remap <- field | S6 S9 S12 | S8 S9 S10 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
     land_at_remap <- volcanic_field | S12 | S13
     orogen_belt <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
     rainfall <- field | S17 K1 | S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g

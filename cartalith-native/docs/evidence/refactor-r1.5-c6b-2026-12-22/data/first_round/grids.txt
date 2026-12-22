@@ -1,0 +1,7 @@
+The same craters at 2 048 and 4 096 cells, finished maps (census harness, C6_GW=4096). Land craters in both.
+314159_earth_800 switch off: same place, width and age True; 8 land craters the rule leaves over 20 m; finished depth median 428 m at 2 048, 484 m at 4 096; crater by crater 4 096 over 2 048: median 1.38, middle half 1.34 to 1.49
+483920_classic_800 switch off: same place, width and age True; 25 land craters the rule leaves over 20 m; finished depth median 104 m at 2 048, 167 m at 4 096; crater by crater 4 096 over 2 048: median 1.29, middle half 0.95 to 1.76
+314159_earth_800 switch on: same place, width and age True; 8 land craters the rule leaves over 20 m; finished depth median 46 m at 2 048, 57 m at 4 096; crater by crater 4 096 over 2 048: median 1.03, middle half 1.02 to 1.32
+    depth as stamped, 4 096 over 2 048: 1.00 to 1.02 (belt weight read at a finer cell); deeper than new at 4 096: 0 of 95
+483920_classic_800 switch on: same place, width and age True; 25 land craters the rule leaves over 20 m; finished depth median 47 m at 2 048, 61 m at 4 096; crater by crater 4 096 over 2 048: median 1.03, middle half 0.90 to 1.48
+    depth as stamped, 4 096 over 2 048: 0.93 to 1.00 (belt weight read at a finer cell); deeper than new at 4 096: 0 of 75

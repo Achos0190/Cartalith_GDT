@@ -1,0 +1,206 @@
+TT s71077345_classic: 40 towns off, 40 on, 36 of these within 3 cells of one off; sea 0.420000 and 0.420000
+TT stage s71077345_classic height              1480713 of 1562973 land cells differ (94.7 %); where they do, median 0.69948, 95 % 4.48365, most 756.4214
+TT stage s71077345_classic rain                1068043 of 1562973 land cells differ (68.3 %); where they do, median 0.00009, 95 % 0.00600, most 0.2305
+TT stage s71077345_classic temperature         1487475 of 1562973 land cells differ (95.2 %); where they do, median 0.00453, 95 % 0.02879, most 5.1823
+TT stage s71077345_classic flow                1562969 of 1562973 land cells differ (100.0 %); where they do, median 0.00214, 95 % 1.02071, most 107520.4392
+TT stage s71077345_classic lakes                   553 of 1562973 land cells differ (0.0 %); where they do, median 1.00000, 95 % 2.00000, most 2.0000
+TT stage s71077345_classic soil                1339101 of 1562973 land cells differ (85.7 %); where they do, median 0.00002, 95 % 0.00067, most 0.4359
+TT stage s71077345_classic water access         148404 of 1562973 land cells differ (9.5 %); where they do, median 0.01589, 95 % 0.16299, most 0.6415
+TT stage s71077345_classic carrying capacity   1339199 of 1562973 land cells differ (85.7 %); where they do, median 0.00002, 95 % 0.00056, most 0.4051
+TT stage s71077345_classic ores and timber      319706 of 1562973 land cells differ (20.5 %); where they do, median 0.00068, 95 % 0.00927, most 2.3361
+TT stage s71077345_classic corridors            573081 of 1562973 land cells differ (36.7 %); where they do, median 0.00039, 95 % 0.07565, most 1.0000
+TT stage s71077345_classic landmass            1562973 of 1562973 land cells differ (100.0 %); where they do, median 0.00089, 95 % 0.00089, most 0.7810
+TT stage s71077345_classic coast reach           25544 of 1562973 land cells differ (1.6 %); where they do, median 0.00000, 95 % 0.06399, most 0.9308
+TT stage s71077345_classic flood               1561016 of 1562973 land cells differ (99.9 %); where they do, median 0.00019, 95 % 0.00335, most 0.7129
+TT stage s71077345_classic river reach            8373 of 1562973 land cells differ (0.5 %); where they do, median 0.11026, 95 % 0.24000, most 0.3000
+TT stage s71077345_classic suitability         1543930 of 1562973 land cells differ (98.8 %); where they do, median 0.00012, 95 % 0.00895, most 0.6162
+TT mix s71077345_classic its height and rock : 40 towns, 38 of the 40 switch-on towns within 3 cells
+TT mix s71077345_classic and its rivers      : 40 towns, 39 of the 40 switch-on towns within 3 cells
+TT mix s71077345_classic and its climate     : 40 towns, 40 of the 40 switch-on towns within 3 cells
+TT total s71077345_classic: 36 sites kept, 4 lost, 4 new; suppression radius 93 cells
+TT cascade s71077345_classic: 1 sites, set off by lost (1466, 641) score 0.6493 to 0.1742, most by gentle_slope -0.1500; height up to 182.4 m; nearest volcano at 0.6 of its radius
+TT cascade s71077345_classic: 2 sites, set off by lost (1216, 653) score 0.6260 to 0.1993, most by gentle_slope -0.1500; height up to 695.1 m, river; nearest volcano at 1.0 of its radius
+TT site s71077345_classic:   new (1220, 652) score 0.6058 to 0.5858, most by river -0.0154; height up to 746.0 m, river; nearest volcano at 1.0 of its radius
+TT cascade s71077345_classic: 2 sites, set off by new (718, 1278) score 0.5566 to 0.6007, most by river +0.0301; height up to 1.0 m, river; nearest volcano at 5.8 of its radius
+TT site s71077345_classic:   lost (786, 1288) score 0.5930 to 0.5934, most by carrying_capacity +0.0002; height up to 1.4 m; nearest volcano at 5.5 of its radius
+TT cascade s71077345_classic: 1 sites, set off by lost (1321, 664) score 0.5880 to 0.0000, most by water_access -0.1914; height up to 186.1 m, shore or lake; nearest volcano at 0.4 of its radius
+TT cascade s71077345_classic: 1 sites, set off by RANK (the other world's last place went at 0.5866) new (1026, 718) score 0.5847 to 0.5843, most by farmland -0.0015; height up to 3.7 m; nearest volcano at 2.3 of its radius
+TT cascade s71077345_classic: 1 sites, set off by RANK (the other world's last place went at 0.5866) new (993, 1247) score 0.5785 to 0.5787, most by carrying_capacity +0.0000; height up to 1.0 m; nearest volcano at 4.5 of its radius
+TT ground s71077345_classic: 350748 land cells moved over 1 m, 66131 of them on a volcano; metres a unit 10483, the sea level's own move 0.00 m
+TT refill s71077345_classic: calderas with floor lifted back to one metre over the sea (calderas, cells): off (1, 1007), on (1, 962)
+TT ground s71077345_classic: the most, 756 m, at (1359, 671): 0.4251 to 0.4973; 760 cells moved over half as much; at 0.17 of the radius (157.3 cells) of a strato of 17735 years, height 0.6243
+TT s24601_archipelago: 37 towns off, 36 on, 26 of these within 3 cells of one off; sea 0.716850 and 0.716845
+TT stage s24601_archipelago height               336359 of 406130 land cells differ (82.8 %); where they do, median 0.00752, 95 % 290.85204, most 8645.1610
+TT stage s24601_archipelago rain                 361331 of 406130 land cells differ (89.0 %); where they do, median 0.00554, 95 % 0.02744, most 0.8907
+TT stage s24601_archipelago temperature          401084 of 406130 land cells differ (98.8 %); where they do, median 0.00095, 95 % 1.44902, most 15.1034
+TT stage s24601_archipelago flow                 406130 of 406130 land cells differ (100.0 %); where they do, median 0.13901, 95 % 32.22824, most 27050.6770
+TT stage s24601_archipelago lakes                  2449 of 406130 land cells differ (0.6 %); where they do, median 1.00000, 95 % 1.00000, most 2.0000
+TT stage s24601_archipelago soil                 403733 of 406130 land cells differ (99.4 %); where they do, median 0.00031, 95 % 0.00416, most 0.3969
+TT stage s24601_archipelago water access          84883 of 406130 land cells differ (20.9 %); where they do, median 0.03603, 95 % 0.23368, most 0.6650
+TT stage s24601_archipelago carrying capacity    403724 of 406130 land cells differ (99.4 %); where they do, median 0.00021, 95 % 0.00393, most 0.3726
+TT stage s24601_archipelago ores and timber      138808 of 406130 land cells differ (34.2 %); where they do, median 0.00724, 95 % 0.65721, most 2.4706
+TT stage s24601_archipelago corridors            161516 of 406130 land cells differ (39.8 %); where they do, median 0.00004, 95 % 0.23383, most 1.0000
+TT stage s24601_archipelago landmass             406127 of 406130 land cells differ (100.0 %); where they do, median 0.00027, 95 % 0.00027, most 0.6940
+TT stage s24601_archipelago coast reach           34482 of 406130 land cells differ (8.5 %); where they do, median 0.00095, 95 % 0.42658, most 1.0000
+TT stage s24601_archipelago flood                405222 of 406130 land cells differ (99.8 %); where they do, median 0.00077, 95 % 0.03863, most 0.8709
+TT stage s24601_archipelago river reach            5534 of 406130 land cells differ (1.4 %); where they do, median 0.11026, 95 % 0.24000, most 0.3000
+TT stage s24601_archipelago suitability          405873 of 406130 land cells differ (99.9 %); where they do, median 0.00020, 95 % 0.02947, most 0.6593
+TT mix s24601_archipelago its height and rock : 35 towns, 30 of the 36 switch-on towns within 3 cells
+TT mix s24601_archipelago and its rivers      : 36 towns, 33 of the 36 switch-on towns within 3 cells
+TT mix s24601_archipelago and its climate     : 36 towns, 36 of the 36 switch-on towns within 3 cells
+TT total s24601_archipelago: 27 sites kept, 10 lost, 9 new; suppression radius 93 cells
+TT cascade s24601_archipelago: 2 sites, set off by lost (445, 522) score 0.6415 to 0.2669, most by gentle_slope -0.1173; height up to 1336.8 m, shore or lake; nearest volcano at 0.6 of its radius
+TT site s24601_archipelago:   new (417, 495) score 0.2279 to 0.5055, most by gentle_slope +0.1162; height up to 597.2 m, river; nearest volcano at 0.8 of its radius
+TT cascade s24601_archipelago: 2 sites, set off by new (103, 204) score 0.6021 to 0.6259, most by river +0.0232; height up to 283.4 m; nearest volcano at 3.5 of its radius
+TT site s24601_archipelago:   lost (103, 191) score 0.6219 to 0.6158, most by carrying_capacity -0.0042; height up to 0.2 m; nearest volcano at 3.6 of its radius
+TT cascade s24601_archipelago: 2 sites, set off by lost (1428, 556) score 0.5919 to 0.0932, most by gentle_slope -0.1500; height up to 5500.6 m, shore or lake, river; nearest volcano at 0.2 of its radius
+TT site s24601_archipelago:   new (1425, 571) score 0.0000 to 0.5670, most by water_access +0.1938; height up to 8129.6 m, shore or lake, river; nearest volcano at 0.1 of its radius
+TT cascade s24601_archipelago: 2 sites, set off by lost (534, 441) score 0.5805 to 0.0000, most by water_access -0.1879; height up to 403.0 m, shore or lake; nearest volcano at 0.7 of its radius
+TT site s24601_archipelago:   new (510, 407) score 0.4025 to 0.5192, most by gentle_slope +0.0350; height up to 163.1 m, shore or lake; nearest volcano at 0.9 of its radius
+TT cascade s24601_archipelago: 3 sites, set off by lost (39, 472) score 0.6929 to 0.2025, most by gentle_slope -0.1500; height up to 2314.1 m, shore or lake; nearest volcano at 0.1 of its radius
+TT site s24601_archipelago:   new (24, 384) score 0.6498 to 0.6498, most by flood_risk -0.0000; height up to 0.2 m; nearest volcano at 1.8 of its radius
+TT site s24601_archipelago:   lost (11, 380) score 0.5499 to 0.5499, most by flood_risk -0.0000; height up to 0.0 m; nearest volcano at 1.9 of its radius
+TT cascade s24601_archipelago: 6 sites, set off by lost (774, 406) score 0.6113 to 0.0000, most by water_access -0.1938; height up to 245.0 m, shore or lake, river; nearest volcano at 0.7 of its radius
+TT site s24601_archipelago:   new (739, 445) score 0.5863 to 0.5875, most by coastal_access +0.0003; height up to 0.7 m; nearest volcano at 1.3 of its radius
+TT site s24601_archipelago:   lost (635, 561) score 0.5474 to 0.2006, most by gentle_slope -0.1392; height up to 744.3 m, river; nearest volcano at 0.6 of its radius
+TT site s24601_archipelago:   lost (694, 468) score 0.5057 to 0.5109, most by carrying_capacity +0.0028; height up to 0.2 m; nearest volcano at 1.1 of its radius
+TT site s24601_archipelago:   new (652, 488) score 0.0000 to 0.5030, most by water_access +0.1914; height up to 388.9 m, shore or lake; nearest volcano at 0.8 of its radius
+TT site s24601_archipelago:   new (630, 581) score 0.2163 to 0.4228, most by gentle_slope +0.0703; height up to 2401.8 m, shore or lake, river; nearest volcano at 0.6 of its radius
+TT cascade s24601_archipelago: 2 sites, set off by new (333, 170) score 0.4140 to 0.4323, most by minerals +0.0133; height up to 2.2 m; nearest volcano at 2.7 of its radius
+TT site s24601_archipelago:   lost (332, 163) score 0.4317 to 0.4310, most by carrying_capacity -0.0004; height up to 3.7 m; nearest volcano at 2.8 of its radius
+TT town s24601_archipelago: (733, 130) from the kept site (724, 135), snapped elsewhere; within 12 cells of the site: height up to 0.4 m
+TT ground s24601_archipelago: 59411 land cells moved over 1 m, 54131 of them on a volcano; metres a unit 31525, the sea level's own move 0.16 m
+TT refill s24601_archipelago: calderas with floor lifted back to one metre over the sea (calderas, cells): off (7, 2961), on (7, 3274)
+TT ground s24601_archipelago: the most, 8645 m, at (1432, 584): 0.4426 to 0.7169; 381 cells moved over half as much; at 0.11 of the radius (126.1 cells) of a strato of 642804 years, height 0.4574
+TT s314159_classic: 40 towns off, 40 on, 36 of these within 3 cells of one off; sea 0.420000 and 0.420000
+TT stage s314159_classic height              1640111 of 1985987 land cells differ (82.6 %); where they do, median 0.17185, 95 % 0.73064, most 1059.0810
+TT stage s314159_classic rain                1531993 of 1985987 land cells differ (77.1 %); where they do, median 0.00011, 95 % 0.00260, most 0.1560
+TT stage s314159_classic temperature         1675230 of 1985987 land cells differ (84.4 %); where they do, median 0.00109, 95 % 0.00469, most 6.8843
+TT stage s314159_classic flow                1985934 of 1985987 land cells differ (100.0 %); where they do, median 0.00107, 95 % 0.37483, most 247545.0724
+TT stage s314159_classic lakes                    45 of 1985987 land cells differ (0.0 %); where they do, median 1.00000, 95 % 2.00000, most 2.0000
+TT stage s314159_classic soil                1786434 of 1985987 land cells differ (90.0 %); where they do, median 0.00001, 95 % 0.00032, most 0.2631
+TT stage s314159_classic water access         108646 of 1985987 land cells differ (5.5 %); where they do, median 0.02014, 95 % 0.22312, most 0.5174
+TT stage s314159_classic carrying capacity   1787483 of 1985987 land cells differ (90.0 %); where they do, median 0.00000, 95 % 0.00028, most 0.2452
+TT stage s314159_classic ores and timber      670289 of 1985987 land cells differ (33.8 %); where they do, median 0.00018, 95 % 0.00287, most 2.3645
+TT stage s314159_classic corridors            533408 of 1985987 land cells differ (26.9 %); where they do, median 0.00012, 95 % 0.08626, most 1.0000
+TT stage s314159_classic landmass            1985985 of 1985987 land cells differ (100.0 %); where they do, median 0.00004, 95 % 0.00004, most 0.6870
+TT stage s314159_classic coast reach           14569 of 1985987 land cells differ (0.7 %); where they do, median 0.00000, 95 % 0.00015, most 0.2705
+TT stage s314159_classic flood               1984794 of 1985987 land cells differ (99.9 %); where they do, median 0.00005, 95 % 0.00028, most 0.8092
+TT stage s314159_classic river reach           10832 of 1985987 land cells differ (0.5 %); where they do, median 0.12000, 95 % 0.30000, most 0.7000
+TT stage s314159_classic suitability         1906789 of 1985987 land cells differ (96.0 %); where they do, median 0.00004, 95 % 0.00378, most 0.5326
+TT mix s314159_classic its height and rock : 40 towns, 35 of the 40 switch-on towns within 3 cells
+TT mix s314159_classic and its rivers      : 40 towns, 39 of the 40 switch-on towns within 3 cells
+TT mix s314159_classic and its climate     : 40 towns, 40 of the 40 switch-on towns within 3 cells
+TT total s314159_classic: 35 sites kept, 5 lost, 5 new; suppression radius 93 cells
+TT cascade s314159_classic: 4 sites, set off by lost (2017, 1263) score 0.7582 to 0.7522, most by water_access -0.0035; height up to 46.5 m, river; nearest volcano at 3.4 of its radius
+TT site s314159_classic:   new (1998, 1251) score 0.7488 to 0.7572, most by water_access +0.0059; height up to 349.6 m, river; nearest volcano at 3.4 of its radius
+TT site s314159_classic:   lost (1924, 1226) score 0.7410 to 0.7416, most by carrying_capacity +0.0003; height up to 0.8 m; nearest volcano at 3.2 of its radius
+TT site s314159_classic:   new (1898, 1179) score 0.6880 to 0.6878, most by terrain_form -0.0001; height up to 0.8 m; nearest volcano at 3.1 of its radius
+TT cascade s314159_classic: 2 sites, set off by lost (319, 597) score 0.7241 to 0.6186, most by route_corridor -0.0800; height up to 0.0 m, river; nearest volcano at 0.6 of its radius
+TT site s314159_classic:   new (317, 601) score 0.7029 to 0.7030, most by carrying_capacity +0.0001; height up to 0.0 m, river; nearest volcano at 0.6 of its radius
+TT cascade s314159_classic: 1 sites, set off by RANK (the other world's last place went at 0.6388) lost (1104, 1308) score 0.6388 to 0.6387, most by carrying_capacity -0.0000; height up to 0.2 m; nearest volcano at 1.8 of its radius
+TT cascade s314159_classic: 1 sites, set off by RANK (the other world's last place went at 0.6388) lost (1385, 1273) score 0.6372 to 0.6372, most by carrying_capacity -0.0000; height up to 0.0 m; nearest volcano at 2.2 of its radius
+TT cascade s314159_classic: 1 sites, set off by new (1565, 1160) score 0.2557 to 0.7063, most by gentle_slope +0.1451; height up to 108.1 m, river; nearest volcano at 2.4 of its radius
+TT cascade s314159_classic: 1 sites, set off by new (1141, 921) score 0.3739 to 0.6969, most by gentle_slope +0.0803; height up to 17.7 m, river; nearest volcano at 1.1 of its radius
+TT ground s314159_classic: 57679 land cells moved over 1 m, 41250 of them on a volcano; metres a unit 9547, the sea level's own move 0.00 m
+TT refill s314159_classic: calderas with floor lifted back to one metre over the sea (calderas, cells): off (0, 0), on (0, 0)
+TT ground s314159_classic: the most, 1059 m, at (1036, 102): 0.5310 to 0.4201; 503 cells moved over half as much; at 0.64 of the radius (132.9 cells) of a supervolcano of 631000 years, height 0.0157
+TT s483920_classic: 40 towns off, 40 on, 40 of these within 3 cells of one off; sea 0.420000 and 0.420000
+TT stage s483920_classic height              1494488 of 1594436 land cells differ (93.7 %); where they do, median 0.17671, 95 % 0.39066, most 1223.5412
+TT stage s483920_classic rain                1189947 of 1594436 land cells differ (74.6 %); where they do, median 0.00012, 95 % 0.00413, most 0.2638
+TT stage s483920_classic temperature         1518522 of 1594436 land cells differ (95.2 %); where they do, median 0.00113, 95 % 0.00252, most 7.9515
+TT stage s483920_classic flow                1594422 of 1594436 land cells differ (100.0 %); where they do, median 0.00134, 95 % 0.29312, most 192300.7808
+TT stage s483920_classic lakes                   387 of 1594436 land cells differ (0.0 %); where they do, median 1.00000, 95 % 2.00000, most 2.0000
+TT stage s483920_classic soil                1465486 of 1594436 land cells differ (91.9 %); where they do, median 0.00001, 95 % 0.00046, most 0.4009
+TT stage s483920_classic water access          77986 of 1594436 land cells differ (4.9 %); where they do, median 0.01411, 95 % 0.10319, most 0.3488
+TT stage s483920_classic carrying capacity   1466280 of 1594436 land cells differ (92.0 %); where they do, median 0.00001, 95 % 0.00041, most 0.3915
+TT stage s483920_classic ores and timber      459271 of 1594436 land cells differ (28.8 %); where they do, median 0.00014, 95 % 0.00379, most 2.2487
+TT stage s483920_classic corridors            553761 of 1594436 land cells differ (34.7 %); where they do, median 0.00011, 95 % 0.00541, most 1.0000
+TT stage s483920_classic landmass            1594433 of 1594436 land cells differ (100.0 %); where they do, median 0.00016, 95 % 0.00016, most 0.8511
+TT stage s483920_classic coast reach           27188 of 1594436 land cells differ (1.7 %); where they do, median 0.00001, 95 % 0.02433, most 0.9970
+TT stage s483920_classic flood               1593023 of 1594436 land cells differ (99.9 %); where they do, median 0.00006, 95 % 0.00029, most 0.7133
+TT stage s483920_classic river reach            4959 of 1594436 land cells differ (0.3 %); where they do, median 0.09515, 95 % 0.24000, most 0.4000
+TT stage s483920_classic suitability         1590564 of 1594436 land cells differ (99.8 %); where they do, median 0.00005, 95 % 0.00194, most 0.5333
+TT mix s483920_classic its height and rock : 40 towns, 36 of the 40 switch-on towns within 3 cells
+TT mix s483920_classic and its rivers      : 40 towns, 40 of the 40 switch-on towns within 3 cells
+TT mix s483920_classic and its climate     : 40 towns, 40 of the 40 switch-on towns within 3 cells
+TT total s483920_classic: 40 sites kept, 0 lost, 0 new; suppression radius 93 cells
+TT ground s483920_classic: 29236 land cells moved over 1 m, 18893 of them on a volcano; metres a unit 9323, the sea level's own move 0.00 m
+TT refill s483920_classic: calderas with floor lifted back to one metre over the sea (calderas, cells): off (0, 0), on (0, 0)
+TT ground s483920_classic: the most, 1224 m, at (1598, 173): 0.7343 to 0.8656; 47 cells moved over half as much; at 0.10 of the radius (50.8 cells) of a strato of 615594 years, height 0.2254
+TT s246371_classic: 40 towns off, 40 on, 33 of these within 3 cells of one off; sea 0.420000 and 0.420000
+TT stage s246371_classic height              1762942 of 1789947 land cells differ (98.5 %); where they do, median 0.24713, 95 % 33.45189, most 837.1548
+TT stage s246371_classic rain                1453234 of 1789947 land cells differ (81.2 %); where they do, median 0.00278, 95 % 0.03964, most 0.4270
+TT stage s246371_classic temperature         1767527 of 1789947 land cells differ (98.7 %); where they do, median 0.00161, 95 % 0.21722, most 5.4415
+TT stage s246371_classic flow                1789946 of 1789947 land cells differ (100.0 %); where they do, median 0.01860, 95 % 10.68597, most 439086.6808
+TT stage s246371_classic lakes                 20929 of 1789947 land cells differ (1.2 %); where they do, median 2.00000, 95 % 2.00000, most 2.0000
+TT stage s246371_classic soil                1738000 of 1789947 land cells differ (97.1 %); where they do, median 0.00007, 95 % 0.00900, most 0.4726
+TT stage s246371_classic water access         335318 of 1789947 land cells differ (18.7 %); where they do, median 0.03020, 95 % 0.25599, most 0.6867
+TT stage s246371_classic carrying capacity   1738026 of 1789947 land cells differ (97.1 %); where they do, median 0.00005, 95 % 0.00934, most 0.4547
+TT stage s246371_classic ores and timber      388268 of 1789947 land cells differ (21.7 %); where they do, median 0.00331, 95 % 0.67003, most 2.4902
+TT stage s246371_classic corridors            862130 of 1789947 land cells differ (48.2 %); where they do, median 0.00014, 95 % 0.29810, most 1.0000
+TT stage s246371_classic landmass               1871 of 1789947 land cells differ (0.1 %); where they do, median 1.00000, 95 % 1.00000, most 1.0000
+TT stage s246371_classic coast reach           24163 of 1789947 land cells differ (1.3 %); where they do, median 0.00002, 95 % 0.37932, most 0.9977
+TT stage s246371_classic flood               1788688 of 1789947 land cells differ (99.9 %); where they do, median 0.00013, 95 % 0.03017, most 0.7376
+TT stage s246371_classic river reach           23307 of 1789947 land cells differ (1.3 %); where they do, median 0.12000, 95 % 0.30000, most 0.7000
+TT stage s246371_classic suitability         1697965 of 1789947 land cells differ (94.9 %); where they do, median 0.00010, 95 % 0.03989, most 0.6518
+TT mix s246371_classic its height and rock : 40 towns, 35 of the 40 switch-on towns within 3 cells
+TT mix s246371_classic and its rivers      : 40 towns, 39 of the 40 switch-on towns within 3 cells
+TT mix s246371_classic and its climate     : 40 towns, 40 of the 40 switch-on towns within 3 cells
+TT total s246371_classic: 33 sites kept, 7 lost, 7 new; suppression radius 93 cells
+TT cascade s246371_classic: 2 sites, set off by lost (529, 1061) score 0.7193 to 0.5897, most by route_corridor -0.0340; height up to 129.3 m, shore or lake; nearest volcano at 0.2 of its radius
+TT site s246371_classic:   new (537, 1059) score 0.6096 to 0.6758, most by gentle_slope +0.0192; height up to 130.9 m, shore or lake; nearest volcano at 0.2 of its radius
+TT cascade s246371_classic: 2 sites, set off by new (638, 796) score 0.2029 to 0.6589, most by gentle_slope +0.1387; height up to 206.0 m; nearest volcano at 0.6 of its radius
+TT site s246371_classic:   lost (630, 774) score 0.6348 to 0.6393, most by carrying_capacity +0.0014; height up to 13.7 m; nearest volcano at 1.1 of its radius
+TT cascade s246371_classic: 2 sites, set off by new (1739, 863) score 0.0000 to 0.6518, most by water_access +0.1914; height up to 275.8 m, shore or lake, river; nearest volcano at 0.0 of its radius
+TT site s246371_classic:   lost (1789, 885) score 0.6324 to 0.3251, most by route_corridor -0.0776; height up to 130.8 m; nearest volcano at 0.3 of its radius
+TT cascade s246371_classic: 2 sites, set off by new (1651, 1299) score 0.2086 to 0.7092, most by gentle_slope +0.1500; height up to 465.8 m, river; nearest volcano at 0.6 of its radius
+TT site s246371_classic:   lost (1662, 1296) score 0.6293 to 0.1953, most by gentle_slope -0.1304; height up to 262.2 m, river; nearest volcano at 0.7 of its radius
+TT cascade s246371_classic: 1 sites, set off by lost (7, 146) score 0.6274 to 0.6014, most by river -0.0232; height up to 590.7 m, river; nearest volcano at 4.1 of its radius
+TT cascade s246371_classic: 1 sites, set off by RANK (the other world's last place went at 0.6317) lost (1915, 1091) score 0.6272 to 0.6273, most by flood_risk +0.0000; height up to 0.4 m; nearest volcano at 1.3 of its radius
+TT cascade s246371_classic: 2 sites, set off by new (775, 393) score 0.6018 to 0.6349, most by river +0.0232; height up to 0.1 m, river; nearest volcano at 2.3 of its radius
+TT site s246371_classic:   lost (704, 407) score 0.6249 to 0.6249, most by carrying_capacity +0.0001; height up to 0.1 m; nearest volcano at 2.5 of its radius
+TT cascade s246371_classic: 1 sites, set off by new (1548, 1215) score 0.1905 to 0.6666, most by gentle_slope +0.1500; height up to 420.3 m, river; nearest volcano at 0.7 of its radius
+TT cascade s246371_classic: 1 sites, set off by new (151, 282) score 0.5995 to 0.6317, most by route_corridor +0.0218; height up to 0.4 m; nearest volcano at 3.7 of its radius
+TT ground s246371_classic: 174983 land cells moved over 1 m, 126597 of them on a volcano; metres a unit 10470, the sea level's own move 0.00 m
+TT refill s246371_classic: calderas with floor lifted back to one metre over the sea (calderas, cells): off (0, 0), on (0, 0)
+TT ground s246371_classic: the most, 837 m, at (1559, 1310): 0.7918 to 0.8718; 1923 cells moved over half as much; at 0.15 of the radius (121.0 cells) of a strato of 674384 years, height 0.6779
+TT s8_hawaii: 24 towns off, 20 on, 15 of these within 3 cells of one off; sea 0.774331 and 0.774254
+TT stage s8_hawaii height               136924 of 155134 land cells differ (88.3 %); where they do, median 0.00592, 95 % 100.59919, most 7193.8474
+TT stage s8_hawaii rain                 134091 of 155134 land cells differ (86.4 %); where they do, median 0.00351, 95 % 0.01389, most 0.8119
+TT stage s8_hawaii temperature          154986 of 155134 land cells differ (99.9 %); where they do, median 0.01155, 95 % 0.29486, most 11.1271
+TT stage s8_hawaii flow                 155134 of 155134 land cells differ (100.0 %); where they do, median 0.15904, 95 % 16.46576, most 6557.0998
+TT stage s8_hawaii lakes                  3174 of 155134 land cells differ (2.0 %); where they do, median 2.00000, 95 % 2.00000, most 2.0000
+TT stage s8_hawaii soil                 154920 of 155134 land cells differ (99.9 %); where they do, median 0.00019, 95 % 0.00209, most 0.3043
+TT stage s8_hawaii water access          22928 of 155134 land cells differ (14.8 %); where they do, median 0.02038, 95 % 0.08501, most 0.1965
+TT stage s8_hawaii carrying capacity    154926 of 155134 land cells differ (99.9 %); where they do, median 0.00016, 95 % 0.00207, most 0.4958
+TT stage s8_hawaii ores and timber       25682 of 155134 land cells differ (16.6 %); where they do, median 0.00482, 95 % 1.00000, most 1.5875
+TT stage s8_hawaii corridors             75986 of 155134 land cells differ (49.0 %); where they do, median 0.00004, 95 % 0.02557, most 1.0000
+TT stage s8_hawaii landmass             155070 of 155134 land cells differ (100.0 %); where they do, median 0.00109, 95 % 0.00538, most 0.6753
+TT stage s8_hawaii coast reach           28483 of 155134 land cells differ (18.4 %); where they do, median 0.00388, 95 % 0.19841, most 0.9781
+TT stage s8_hawaii flood                155020 of 155134 land cells differ (99.9 %); where they do, median 0.00071, 95 % 0.01500, most 0.8410
+TT stage s8_hawaii river reach            1190 of 155134 land cells differ (0.8 %); where they do, median 0.12000, 95 % 0.24739, most 0.3000
+TT stage s8_hawaii suitability          154942 of 155134 land cells differ (99.9 %); where they do, median 0.00022, 95 % 0.02542, most 0.7980
+TT mix s8_hawaii its height and rock : 21 towns, 17 of the 20 switch-on towns within 3 cells
+TT mix s8_hawaii and its rivers      : 21 towns, 17 of the 20 switch-on towns within 3 cells
+TT mix s8_hawaii and its climate     : 20 towns, 20 of the 20 switch-on towns within 3 cells
+TT total s8_hawaii: 14 sites kept, 10 lost, 6 new; suppression radius 93 cells
+TT cascade s8_hawaii: 4 sites, set off by new (1835, 315) score 0.0000 to 0.7980, most by water_access +0.1938; height up to 0.7 m, shore or lake; nearest volcano at 5.6 of its radius
+TT site s8_hawaii:   lost (1821, 405) score 0.7815 to 0.7849, most by islet_penalty +0.0029; height up to 0.3 m; nearest volcano at 4.8 of its radius
+TT site s8_hawaii:   lost (1820, 307) score 0.7400 to 0.6932, most by coastal_access -0.0405; height up to 0.2 m, shore or lake; nearest volcano at 5.6 of its radius
+TT site s8_hawaii:   new (1806, 427) score 0.6893 to 0.6934, most by islet_penalty +0.0029; height up to 0.4 m; nearest volcano at 4.6 of its radius
+TT cascade s8_hawaii: 3 sites, set off by new (198, 55) score 0.0000 to 0.7220, most by water_access +0.1938; height up to 2.3 m, shore or lake; nearest volcano at 14.6 of its radius
+TT site s8_hawaii:   lost (237, 123) score 0.6927 to 0.6912, most by coastal_access -0.0010; height up to 1.0 m, shore or lake; nearest volcano at 13.6 of its radius
+TT site s8_hawaii:   lost (176, 17) score 0.6703 to 0.6534, most by coastal_access -0.0125; height up to 0.1 m, shore or lake; nearest volcano at 15.2 of its radius
+TT cascade s8_hawaii: 2 sites, set off by lost (74, 909) score 0.6649 to 0.6519, most by coastal_access -0.0090; height up to 0.2 m, shore or lake; nearest volcano at 11.1 of its radius
+TT site s8_hawaii:   new (73, 895) score 0.0000 to 0.6551, most by water_access +0.1938; height up to 0.2 m, shore or lake; nearest volcano at 11.1 of its radius
+TT cascade s8_hawaii: 2 sites, set off by lost (12, 1034) score 0.5866 to 0.5784, most by coastal_access -0.0029; height up to 79.5 m, shore or lake; nearest volcano at 11.3 of its radius
+TT site s8_hawaii:   new (4, 1031) score 0.5851 to 0.5863, most by carrying_capacity +0.0003; height up to 1.9 m; nearest volcano at 11.4 of its radius
+TT cascade s8_hawaii: 1 sites, set off by lost (1407, 883) score 0.5586 to 0.1109, most by gentle_slope -0.1500; height up to 886.9 m, shore or lake; nearest volcano at 0.2 of its radius
+TT cascade s8_hawaii: 1 sites, set off by lost (1651, 945) score 0.4750 to 0.1255, most by gentle_slope -0.1500; height up to 546.5 m, shore or lake; nearest volcano at 0.2 of its radius
+TT cascade s8_hawaii: 3 sites, set off by new (189, 1092) score 0.0000 to 0.6033, most by water_access +0.1938; height up to 0.5 m, shore or lake; nearest volcano at 8.7 of its radius
+TT site s8_hawaii:   lost (232, 1079) score 0.5826 to 0.5822, most by carrying_capacity -0.0002; height up to 0.0 m; nearest volcano at 8.2 of its radius
+TT site s8_hawaii:   lost (185, 1175) score 0.4345 to 0.4343, most by carrying_capacity -0.0002; height up to 1.9 m; nearest volcano at 8.5 of its radius
+TT ground s8_hawaii: 15982 land cells moved over 1 m, 11364 of them on a volcano; metres a unit 24825, the sea level's own move 1.93 m
+TT refill s8_hawaii: calderas with floor lifted back to one metre over the sea (calderas, cells): off (11, 3881), on (11, 3383)
+TT ground s8_hawaii: the most, 7194 m, at (1181, 844): 0.4845 to 0.7743; 61 cells moved over half as much; at 0.08 of the radius (28.0 cells) of a strato of 605136 years, height 0.3485

@@ -2259,9 +2259,12 @@ fn small_world(mut p: cartalith_engine::WorldParams, earth: bool) -> cartalith_e
 #[test]
 fn an_old_save_without_the_causal_belts_regenerates_as_made_and_is_offered_all_three() {
     const BELTS: [&str; 3] = ["tect.belt_causal", "tect.belt_sheets", "tect.belt_rock"];
-    // Recorded at `238ec842` (pre-flip): `small_world(params::defaults(), true)` and `(.., false)`.
-    const OLD_EARTH: u64 = 0x1480_114a_94c4_376c;
-    const OLD_CLASSIC: u64 = 0x98ff_81e4_39e9_bb4f;
+    // Recorded at `238ec842` (pre-flip): `small_world(params::defaults(), true)` and `(.., false)`, then 0x1480_114a_94c4_376c and
+    // 0x98ff_81e4_39e9_bb4f. RE-BASELINED 2026-12-22, for the 300 m cap on lava domes (owner Ruling LC item 35, a fix with no
+    // switch, so it reaches old saves too): both worlds have a dome, 3 km a cell wide here, and nothing else in them moved
+    // (`stage_reference.txt`'s re-record of the same day shows the stages).
+    const OLD_EARTH: u64 = 0x1cb0_c51d_202c_0989;
+    const OLD_CLASSIC: u64 = 0x208c_1e74_0e96_eaa0;
     let state = old_save_without(&BELTS);
     assert_eq!(params::rules_absent_from(&state), BELTS.to_vec());
     let (mut p, behind) = offer_for(&state);

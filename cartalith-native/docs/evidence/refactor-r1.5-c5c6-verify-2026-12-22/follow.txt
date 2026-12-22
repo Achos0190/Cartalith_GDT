@@ -1,0 +1,17 @@
+BODY|8h800|GAINED|787 cells at 1390,881|level 154 m, 153 m deep|other world there {0: 787} (0 land, 1 sea, 2 lake)|0.03 of the radius of a Strato 89328 y, crater None, impact 0.00
+BODY|8h800|GAINED|1336 cells at 1648,923|level 184 m, 183 m deep|other world there {0: 1336} (0 land, 1 sea, 2 lake)|0.02 of the radius of a Strato 172791 y, crater None, impact 0.00
+BODY|4242e800|LOST|207 cells at 1196,604|level 1 m, 88 m deep|other world there {1: 207} (0 land, 1 sea, 2 lake)|1.28 of the radius of a FloodBasalt 3162278 y, crater None, impact 0.00
+BODY|4242e800|LOST|127 cells at 1526,794|level 2 m, 333 m deep|other world there {1: 127} (0 land, 1 sea, 2 lake)|1.24 of the radius of a FloodBasalt 3162278 y, crater None, impact 0.00
+BODY|4242e800|LOST|947 cells at 994,955|level 949 m, 2900 m deep|other world there {0: 947} (0 land, 1 sea, 2 lake)|0.56 of the radius of a FloodBasalt 3162278 y, crater None, impact 1.00
+BODY|4242e800|LOST|183 cells at 387,1130|level 133 m, 134 m deep|other world there {0: 183} (0 land, 1 sea, 2 lake)|1.59 of the radius of a FloodBasalt 3162278 y, crater None, impact 0.00
+BODY|4242e800|LOST|450 cells at 1745,1210|level 380 m, 1565 m deep|other world there {0: 450} (0 land, 1 sea, 2 lake)|1.38 of the radius of a FloodBasalt 3162278 y, crater None, impact 1.00
+BODY|1777c3200|LOST|4079 cells at 650,461|level 131 m, 128 m deep|other world there {0: 3258, 2: 821} (0 land, 1 sea, 2 lake)|6.29 of the radius of a FloodBasalt 3162278 y, crater None, impact 0.99
+BODY|1777c3200|LOST|719 cells at 719,472|level 132 m, 71 m deep|other world there {0: 719} (0 land, 1 sea, 2 lake)|5.81 of the radius of a FloodBasalt 3162278 y, crater None, impact 0.00
+DEEP|1777c3200|on|3.27 km, belt 0.00: 496 m, new 266; river within a cell true
+DEEP|1777c3200|on|1 of 104 land craters deeper than new
+DEEP|1777c3200|on, no river carve|0 of 104 land craters deeper than new
+DEEP|1777c3200|off|12 of 104 land craters deeper than new
+DEEP|9001cP|on|46.67 km, belt 0.00: 845 m, new 693; river within a cell true
+DEEP|9001cP|on|1 of 72 land craters deeper than new
+DEEP|9001cP|on, no river carve|0 of 72 land craters deeper than new
+DEEP|9001cP|off|0 of 72 land craters deeper than new

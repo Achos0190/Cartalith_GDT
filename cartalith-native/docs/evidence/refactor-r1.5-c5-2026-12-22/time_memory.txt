@@ -1,0 +1,12 @@
+C5T s71077345_classic off: 9.72 s [8.23..30.65] over 7
+C5T s71077345_classic on : 9.73 s [7.99..12.55] over 7
+C5T s314159_classic off: 9.83 s [7.98..15.61] over 7
+C5T s314159_classic on : 9.85 s [8.44..12.71] over 7
+C5T s12345_3200 off: 8.88 s [7.06..10.14] over 7
+C5T s12345_3200 on : 8.43 s [7.42..10.60] over 7
+C5T s810621_planet off: 8.44 s [6.11..11.16] over 7
+C5T s810621_planet on : 7.64 s [6.01..14.44] over 7
+s71077345_classic off peak working set 307.4 [307.3..307.8] MiB n=3
+s71077345_classic on  peak working set 307.7 [307.4..307.7] MiB n=3
+s810621_planet off peak working set 259.2 [257.8..259.2] MiB n=3
+s810621_planet on  peak working set 258.7 [258.3..259.2] MiB n=3

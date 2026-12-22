@@ -146,6 +146,8 @@ fn arm(p: &mut WorldParams, name: &str) {
         "no_maar_water" => p.volc.maar_water_sites = false,
         // R1.5 C-2: the app with the causal tail (rivers last, ice on its own climate).
         "causal_tail" => p.causal_tail = true,
+        // R1.5 step C-5: the app with its volcanoes weathered by their own years (off in the app until OG-2).
+        "aged" => p.volc.age_weathering = true,
         other => panic!("unknown arm {other:?}"),
     }
 }
@@ -264,6 +266,26 @@ fn outlets(ws: &WorldState, gw: usize, gh: usize, world: bool) -> Vec<usize> {
 /// The app's default auto-populate chain to placed settlements
 /// (`mountain_relief_civ.rs`' `settlements`, copied).
 fn settlements(ws: &WorldState, p: &WorldParams, wb: &cartalith_civ::WaterBodies) -> Vec<(usize, usize)> {
+    towns(ws, p, wb, &[]).placed
+}
+
+/// What the placement chain read and made, for [`town_trace`].
+struct Towns {
+    /// The settlements, in rank order.
+    placed: Vec<(usize, usize)>,
+    /// The seeds the placement took, best first, and the score of the first it left out (`None` when it took them all).
+    seeds: Vec<cartalith_civ::SettlementSeed>,
+    cut: Option<f32>,
+    /// The suppression radius between seeds, cells.
+    supp_r: f64,
+    /// Every raster the suitability reads, by name in the order they are made, and the suitability last.
+    rasters: Vec<(&'static str, Vec<f32>)>,
+    /// The suitability's own terms at each cell asked for.
+    terms: Vec<cartalith_civ::SuitExplanation>,
+}
+
+/// The chain itself. `explain`: cells whose suitability is taken apart ([`cartalith_civ::explain_settlement_suitability`]).
+fn towns(ws: &WorldState, p: &WorldParams, wb: &cartalith_civ::WaterBodies, explain: &[(usize, usize)]) -> Towns {
     let (gw, gh, world, sea, km) = (p.gw, p.gh, p.world, ws.sea_level, p.map_width_km);
     let opts = &p.civ;
     let want = opts.want_counts();
@@ -310,7 +332,25 @@ fn settlements(ws: &WorldState, p: &WorldParams, wb: &cartalith_civ::WaterBodies
     let placements = cartalith_civ::place_settlements_with_counts(
         &seeds, &suit, &ws.field, &wb.classification, &wb.fill_level, gw, gh, sea, world, opts.factions.max(1), &flood, &ws.flow_discharge, thresh_flow, km, want,
     );
-    placements.iter().map(|s| (s.x, s.y)).collect()
+    // The placement's own cap (`place_settlements_on_rivers`).
+    let most = want.map_or((((gw * gh) as f64 / 65536.0 * 20.0) as i64).clamp(8, 40) as usize, |w| w.iter().sum());
+    let terms = explain.iter().map(|&(x, y)| cartalith_civ::explain_settlement_suitability(&soil, &water, &cap, &ws.field, &soil_slope, gw, gh, sea, Some(&ctx), x, y)).collect();
+    let class = wb.classification.iter().map(|&c| c as f32).collect();
+    let mines = (0..gw * gh)
+        .map(|i| [&resources.copper, &resources.tin, &resources.iron, &resources.gold, &resources.salt, &resources.timber, &resources.lead, &resources.silver, &resources.gems].iter().map(|r| r[i]).sum())
+        .collect();
+    Towns {
+        placed: placements.iter().map(|s| (s.x, s.y)).collect(),
+        cut: seeds.get(most).map(|s| s.score),
+        seeds: seeds.into_iter().take(most).collect(),
+        supp_r,
+        terms,
+        rasters: vec![
+            ("height", ws.field.to_vec()), ("rain", ws.rainfall.to_vec()), ("temperature", ws.temperature.to_vec()), ("flow", ws.flow_discharge.to_vec()),
+            ("lakes", class), ("soil", soil), ("water access", water), ("carrying capacity", cap), ("ores and timber", mines), ("corridors", corridors),
+            ("landmass", landmass.quality), ("coast reach", coast_reach), ("flood", flood), ("river reach", river_reach), ("suitability", suit),
+        ],
+    }
 }
 
 /// Placed landmark count per kind, the full default pass
@@ -663,6 +703,170 @@ fn volcano_cx_bars() {
     }
 }
 
+/// **Why the towns move when volcanoes age** (owner Ruling LC item 30: they may follow changed ground, once that is traced).
+/// For each `CX_WORLDS` world, the app with the ageing off and on:
+/// - `TT stage`: every raster the placement reads, in the order they are made: the land cells that differ and by how much
+///   (heights in metres), so the first that changes is seen;
+/// - `TT mix`: the switch-off world given the switch-on world's height, then its rivers' discharge too, then its climate too:
+///   how many of the switch-on world's towns each makes, within 3 cells. A cause outside the three would leave the last short;
+/// - `TT cascade`: the sites that are not one (within 3 cells) in the other world, joined where one stands within the
+///   placement's suppression radius of another. The placement takes sites best first and each one shuts out its neighbours,
+///   so in such a group only the best changed site needs a cause of its own; the rest follow from it. That site is printed
+///   with its two scores, the term that moved most, and what changed within 3 cells: height over 1 m, shore or lake, river
+///   cells. `RANK`: that site has the same score in both worlds and the other world's last place went to one as good or better;
+///   `NONE`: the same score and no such reason, which would be a fault;
+/// - `TT site`: every site of the group;
+/// - `TT town`: towns whose site stayed and which stand elsewhere, with what changed inside the reach the town is snapped in.
+/// - `TT ground`: how much of the land that moved over 1 m lies on a volcano, and where the most moved;
+/// - `TT refill`: caldera floors the coast hold lifted back over the sea, in each world.
+///
+/// Protects: nothing by itself (a measurement); it asserts that the full mix gives the switch-on world's towns exactly, or the trace
+/// would be missing an input. `CX_RESOLVED=1`: with the app's own peak and archetype tectonics. Run: `CX_WORLDS=s8_hawaii,s246371 cargo test --release -p cartalith-civ --test civ_it town_trace -- --ignored --nocapture`.
+#[test]
+#[ignore = "generates four worlds a tag and runs the civ chain; run explicitly with --release"]
+fn town_trace() {
+    let only = std::env::var("CX_WORLDS").ok();
+    for &(tag, seed, arche) in WORLDS.iter().filter(|w| only.as_ref().is_none_or(|o| o.split(',').any(|t| w.0.starts_with(t)))) {
+        // `CX_RESOLVED`: the world the app makes, its archetype's tectonics and its peak resolved, which `volcano_cx_bars` leaves
+        // out (so an archipelago's towns there are of a world no user gets).
+        let params = |arm: &str| {
+            let mut p = world_params(seed, arche, arm);
+            if std::env::var("CX_RESOLVED").is_ok() {
+                if arche.is_some() {
+                    cartalith_engine::apply_world_structure_derivation(&mut p);
+                }
+                cartalith_engine::resolve_peak(&mut p);
+            }
+            p
+        };
+        let p = params("app");
+        let (gw, gh, world) = (p.gw, p.gh, p.world);
+        let water = |ws: &WorldState| cartalith_civ::build_water_bodies(&ws.field, gw, gh, ws.sea_level, world, Some(&ws.rainfall));
+        let (a, b) = (generate_terrain(&p), generate_terrain(&params("aged")));
+        let (wa, wb) = (water(&a), water(&b));
+        let (ta, tb) = (towns(&a, &p, &wa, &[]), towns(&b, &p, &wb, &[]));
+        let near = |v: &[(usize, usize)], x: usize, y: usize| v.iter().any(|&(q, r)| (q as f64 - x as f64).hypot(r as f64 - y as f64) <= 3.0);
+        let mpu = p.peak_m / (1.0 - a.sea_level);
+        println!("TT {tag}: {} towns off, {} on, {} of these within 3 cells of one off; sea {:.6} and {:.6}", ta.placed.len(), tb.placed.len(), tb.placed.iter().filter(|&&(x, y)| near(&ta.placed, x, y)).count(), a.sea_level, b.sea_level);
+        let land: Vec<usize> = (0..gw * gh).filter(|&i| a.field[i] as f64 >= a.sea_level || b.field[i] as f64 >= b.sea_level).collect();
+        for ((name, ra), (_, rb)) in ta.rasters.iter().zip(&tb.rasters) {
+            let k = if *name == "height" { mpu } else { 1.0 };
+            let mut d: Vec<f64> = land.iter().map(|&i| (ra[i] as f64 - rb[i] as f64).abs() * k).filter(|&d| d > 0.0).collect();
+            d.sort_by(|x, y| x.total_cmp(y));
+            let q = |f: f64| d.get(((d.len().max(1) - 1) as f64 * f) as usize).copied().unwrap_or(0.0);
+            println!("TT stage {tag} {name:<18} {:>8} of {} land cells differ ({:.1} %); where they do, median {:.5}, 95 % {:.5}, most {:.4}", d.len(), land.len(), 100.0 * d.len() as f64 / land.len() as f64, q(0.5), q(0.95), q(1.0));
+        }
+        // The switch-off world, one input at a time turned into the switch-on world's.
+        let mut m = generate_terrain(&p);
+        for step in ["its height and rock", "and its rivers", "and its climate"] {
+            match step {
+                "its height and rock" => {
+                    (m.field, m.volcanic_field, m.resistance_field, m.sea_level) = (b.field.clone(), b.volcanic_field.clone(), b.resistance_field.clone(), b.sea_level);
+                }
+                "and its rivers" => m.flow_discharge = b.flow_discharge.clone(),
+                _ => (m.rainfall, m.temperature) = (b.rainfall.clone(), b.temperature.clone()),
+            }
+            let t = towns(&m, &p, &water(&m), &[]);
+            println!("TT mix {tag} {step:<20}: {} towns, {} of the {} switch-on towns within 3 cells", t.placed.len(), tb.placed.iter().filter(|&&(x, y)| near(&t.placed, x, y)).count(), tb.placed.len());
+            if step == "and its climate" {
+                assert_eq!(t.placed, tb.placed, "{tag}: something else than height, rock, rivers and climate moves the towns");
+            }
+        }
+        // Each lost and each new site, in the groups the suppression radius makes of them.
+        let thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, p.map_width_km);
+        let (sa, sb): (Vec<_>, Vec<_>) = (ta.seeds.iter().map(|s| (s.x, s.y)).collect(), tb.seeds.iter().map(|s| (s.x, s.y)).collect());
+        let lost: Vec<(usize, usize)> = sa.iter().copied().filter(|&(x, y)| !near(&sb, x, y)).collect();
+        let new: Vec<(usize, usize)> = sb.iter().copied().filter(|&(x, y)| !near(&sa, x, y)).collect();
+        let cells: Vec<(usize, usize)> = lost.iter().chain(&new).copied().collect();
+        let (ea, eb) = (towns(&a, &p, &wa, &cells).terms, towns(&b, &p, &wb, &cells).terms);
+        let volcanoes = b.volcanoes.as_deref().expect("a volcano table");
+        // What changed within `r` cells of a place: the most the height moved, a shore or lake, a river cell.
+        let changed = |x: usize, y: usize, r: i64| {
+            let (mut dh, mut shore, mut river) = (0.0f64, false, false);
+            for (q, r) in (-r..=r).flat_map(|v| (-r..=r).map(move |u| (x as i64 + u, y as i64 + v))) {
+                if q < 0 || r < 0 || q >= gw as i64 || r >= gh as i64 {
+                    continue;
+                }
+                let i = r as usize * gw + q as usize;
+                dh = dh.max((a.field[i] as f64 - b.field[i] as f64).abs() * mpu);
+                shore |= wa.classification[i] != wb.classification[i] || (a.field[i] as f64 >= a.sea_level) != (b.field[i] as f64 >= b.sea_level);
+                river |= (a.flow_discharge[i] as f64 > thresh) != (b.flow_discharge[i] as f64 > thresh);
+            }
+            format!("height up to {dh:.1} m{}{}", if shore { ", shore or lake" } else { "" }, if river { ", river" } else { "" })
+        };
+        // The term that moved a site's score most: by how much, and its name.
+        let moved_most = |n: usize| {
+            let part = |k: &str, e: &cartalith_civ::SuitExplanation| e.terms.iter().filter(|t| t.key == k).map(|t| t.contribution).sum::<f64>();
+            let keys: std::collections::BTreeSet<&str> = ea[n].terms.iter().chain(&eb[n].terms).map(|t| t.key).collect();
+            keys.iter().map(|k| (part(k, &eb[n]) - part(k, &ea[n]), *k)).max_by(|p, q| p.0.abs().total_cmp(&q.0.abs())).map_or("-".into(), |t| format!("{} {:+.4}", t.1, t.0))
+        };
+        let best = |n: usize| ea[n].score.max(eb[n].score);
+        let mut group: Vec<usize> = (0..cells.len()).collect();
+        for n in 0..cells.len() {
+            for m in 0..n {
+                if (cells[n].0 as f64 - cells[m].0 as f64).hypot(cells[n].1 as f64 - cells[m].1 as f64) < ta.supp_r && group[n] != group[m] {
+                    let (from, to) = (group[n], group[m]);
+                    group.iter_mut().filter(|g| **g == from).for_each(|g| *g = to);
+                }
+            }
+        }
+        println!("TT total {tag}: {} sites kept, {} lost, {} new; suppression radius {:.0} cells", sa.len() - lost.len(), lost.len(), new.len(), ta.supp_r);
+        for g in group.iter().copied().collect::<std::collections::BTreeSet<_>>() {
+            let mut all: Vec<usize> = (0..cells.len()).filter(|&n| group[n] == g).collect();
+            all.sort_by(|&n, &m| best(m).total_cmp(&best(n)));
+            let line = |n: usize| {
+                let (x, y) = cells[n];
+                let vent = volcanoes.iter().map(|e| (e.cx - x as f64).hypot(e.cy - y as f64) / e.r).fold(f64::MAX, f64::min);
+                format!("{} ({x}, {y}) score {:.4} to {:.4}, most by {}; {}; nearest volcano at {vent:.1} of its radius", if n < lost.len() { "lost" } else { "new" }, ea[n].score, eb[n].score, moved_most(n), changed(x, y, 3))
+            };
+            // The same score in both worlds: then the other world's last place went to a site scored as high (its `cut`, the first site
+            // left out, or its last one taken), or nothing here explains it.
+            let n = all[0];
+            let other = if n < lost.len() { &tb } else { &ta };
+            let last = other.cut.unwrap_or(0.0).max(other.seeds.last().map_or(0.0, |s| s.score));
+            let mark = if (ea[n].score - eb[n].score).abs() > 1e-3 {
+                String::new()
+            } else if last >= best(n) - 2e-3 {
+                format!("RANK (the other world's last place went at {last:.4}) ")
+            } else {
+                "NONE ".into()
+            };
+            println!("TT cascade {tag}: {} sites, set off by {mark}{}", all.len(), line(all[0]));
+            all[1..].iter().for_each(|&n| println!("TT site {tag}:   {}", line(n)));
+        }
+        // A town whose site stayed and which was put elsewhere: `civ_snap_coast`'s reach is a 160th of the map's width.
+        for &(x, y) in ta.placed.iter().filter(|t| !near(&tb.placed, t.0, t.1)) {
+            let from = ta.seeds.iter().map(|s| ((s.x as f64 - x as f64).hypot(s.y as f64 - y as f64), (s.x, s.y))).min_by(|p, q| p.0.total_cmp(&q.0)).expect("a seed").1;
+            if near(&sb, from.0, from.1) {
+                println!("TT town {tag}: ({x}, {y}) from the kept site {from:?}, snapped elsewhere; within {} cells of the site: {}", gw / 160, changed(from.0, from.1, (gw / 160) as i64));
+            }
+        }
+        // Where the height moved most, and how much of all that moved lies on a volcano.
+        let on_volcano = |i: usize| volcanoes.iter().any(|e| ((i % gw) as f64 - e.cx).hypot((i / gw) as f64 - e.cy) <= e.r);
+        let dh = |i: usize| (a.field[i] as f64 - b.field[i] as f64).abs() * mpu;
+        let far: Vec<usize> = land.iter().copied().filter(|&i| dh(i) > 1.0).collect();
+        let most = land.iter().copied().max_by(|&i, &j| dh(i).total_cmp(&dh(j))).expect("land");
+        println!("TT ground {tag}: {} land cells moved over 1 m, {} of them on a volcano; metres a unit {mpu:.0}, the sea level's own move {:.2} m", far.len(), far.iter().filter(|&&i| on_volcano(i)).count(), (a.sea_level - b.sea_level).abs() * mpu);
+        // Caldera floors standing exactly where the coast hold (S24) puts sunken land, one metre over the sea: the collapse (S13) comes
+        // after the land was marked (S12), so a floor that fell under the sea is lifted back, flat.
+        let refilled = |ws: &WorldState| {
+            let lift = (ws.sea_level + cartalith_terrain::geology::m_to_norm(1.0, ws.sea_level, p.peak_m)) as f32;
+            let of = |e: &&cartalith_terrain::PlacedEdifice| {
+                (0..gw * gh).filter(|&i| ws.field[i] == lift && ((i % gw) as f64 - e.cx).hypot((i / gw) as f64 - e.cy) <= 0.24 * e.r).count()
+            };
+            let v: Vec<usize> = ws.volcanoes.as_deref().expect("a table").iter().filter(|e| e.kind == Some(cartalith_terrain::EdificeKind::Strato) && e.crater.is_none()).map(|e| of(&e)).filter(|&n| n > 0).collect();
+            (v.len(), v.iter().sum::<usize>())
+        };
+        println!("TT refill {tag}: calderas with floor lifted back to one metre over the sea (calderas, cells): off {:?}, on {:?}", refilled(&a), refilled(&b));
+        let under = volcanoes.iter().map(|e| (((most % gw) as f64 - e.cx).hypot((most / gw) as f64 - e.cy) / e.r, e)).filter(|v| v.0 <= 1.0).min_by(|p, q| p.0.total_cmp(&q.0));
+        println!(
+            "TT ground {tag}: the most, {:.0} m, at ({}, {}): {:.4} to {:.4}; {} cells moved over half as much; {}",
+            dh(most), most % gw, most / gw, a.field[most], b.field[most], land.iter().filter(|&&i| dh(i) > 0.5 * dh(most)).count(),
+            under.map_or("on no volcano".into(), |(t, e)| format!("at {t:.2} of the radius ({:.1} cells) of a {} of {:.0} years, height {:.4}", e.r, e.kind.map_or("-", |k| k.key()), volcano_attr::years(e), e.h))
+        );
+    }
+}
+
 /// Protects: VA-6's rarity census for the two rare kinds: over seeds `1..=N` (`VA6_N`,
 /// default 40) at 1024 x 656 over 800 km, the classic world and the
 /// archipelago, how many worlds hold a supervolcano row and a flood-basalt
@@ -721,7 +925,7 @@ fn va6_late_kind_refusals() {
         let mut f = ws.field.as_ref().clone();
         let chan = ws.channels.as_ref().map(|c| c.chan.as_slice());
         let rep = cartalith_terrain::volcano_kinds::late_kinds(
-            cartalith_terrain::volcano_kinds::LateKinds { dome: true, maar: true, maar_water: p.volc.maar_water_sites },
+            cartalith_terrain::volcano_kinds::LateKinds { dome: true, maar: true, maar_water: p.volc.maar_water_sites, aged: false, wrap: false },
             &mut rows,
             &mut f,
             p.gw,
@@ -843,7 +1047,7 @@ fn volcano_leftovers_census() {
             let cinders = rows.iter().filter(|e| e.kind == Some(EdificeKind::Cinder)).count();
             let mut f = ws.field.as_ref().clone();
             let rep = late_kinds(
-                LateKinds { dome: false, maar: true, maar_water: p.volc.maar_water_sites },
+                LateKinds { dome: false, maar: true, maar_water: p.volc.maar_water_sites, aged: false, wrap: false },
                 &mut rows,
                 &mut f,
                 p.gw,

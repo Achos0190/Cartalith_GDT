@@ -1,0 +1,11 @@
+837 land craters | median metres rim to floor: quiet, half belt (0.1-0.9), belt (0.9 up) | share with over 50 m left, same groups | rims over 10 m, same groups
+sizes of the groups: [626, 105, 106]
+approved | 88 m 0 m 0 m | 74% 14% 0% | 6% 6% 0%
+A | 143 m 64 m 0 m | 99% 58% 4% | 18% 10% 4%
+B | 88 m 0 m 0 m | 74% 14% 0% | 92% 19% 3%
+C | 125 m 8 m 0 m | 97% 23% 0% | 100% 34% 3%
+bar 2 (sheet section 6: quiet land 45-70 % keep over a quarter, belt weight 0.5 up at most 10 %):
+   approved quiet 62% belt 3%
+   A quiet 100% belt 10%
+   B quiet 62% belt 3%
+   C quiet 100% belt 4%

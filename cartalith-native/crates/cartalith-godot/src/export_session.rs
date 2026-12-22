@@ -1025,7 +1025,7 @@ mod tests {
             temperature: w.temp.clone(),
             rainfall: w.rain.clone(),
             flow: Some(w.flow.clone()),
-            litho: litho.then(|| LithoSource { age: w.age.clone(), volcanic: w.volc.clone(), crust: w.crust.clone(), resistance: w.resist.clone(), volcanoes: None }),
+            litho: litho.then(|| LithoSource { age: w.age.clone(), volcanic: w.volc.clone(), crust: w.crust.clone(), resistance: w.resist.clone(), volcanoes: None, volcano_ages: false }),
             appearance: appearance(),
             color_space: ColorSpace::Srgb,
             ink: Some(w.ink.clone()),
