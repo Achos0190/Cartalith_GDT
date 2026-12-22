@@ -1,0 +1,133 @@
+1,12c1,12
+< r_bsdtar_pop.zip	data=c7cb191b2c59ae42 lay=Tree ras=24 doc=18 hist=0 lod=0 foreign=[] warn=0 thumb=c2b2e0ff4d560af0 settl=f2ab2e41
+< r_bsdtar_pop.zip	resave ok, reread data=b61663b5c01891b4 lay=Tree ras=24 doc=18 hist=0 lod=0 foreign=[] warn=0
+< r_bsdtar_pre.zip	data=709ff6df12d47b05 lay=Tree ras=4 doc=7 hist=0 lod=0 foreign=[] warn=0 thumb=c3ca3e21e6fe4b11 settl=5ed39416
+< r_bsdtar_pre.zip	resave ok, reread data=ec32f7259cf2a919 lay=Tree ras=4 doc=7 hist=0 lod=0 foreign=[] warn=0
+< r_bsdtar_v2.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< r_bsdtar_v2.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+< r_explorer_pop.zip	data=c7cb191b2c59ae42 lay=Tree ras=24 doc=18 hist=0 lod=0 foreign=[] warn=0 thumb=c2b2e0ff4d560af0 settl=f2ab2e41
+< r_explorer_pop.zip	resave ok, reread data=b61663b5c01891b4 lay=Tree ras=24 doc=18 hist=0 lod=0 foreign=[] warn=0
+< r_explorer_pre.zip	data=709ff6df12d47b05 lay=Tree ras=4 doc=7 hist=0 lod=0 foreign=[] warn=0 thumb=c3ca3e21e6fe4b11 settl=5ed39416
+< r_explorer_pre.zip	resave ok, reread data=ec32f7259cf2a919 lay=Tree ras=4 doc=7 hist=0 lod=0 foreign=[] warn=0
+< r_explorer_v2.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< r_explorer_v2.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+---
+> r_bsdtar_pop.zip	data=9df3a6284d66faa3 lay=Tree ras=24 doc=18 hist=0 lod=0 foreign=["\"Notiz über é.txt\":1:af63f54c86021707"] warn=0 thumb=c2b2e0ff4d560af0 settl=f2ab2e41
+> r_bsdtar_pop.zip	resave ok, reread data=36eef5499a368bdd lay=Tree ras=24 doc=18 hist=0 lod=0 foreign=["\"Notiz über é.txt\":1:af63f54c86021707"] warn=0
+> r_bsdtar_pre.zip	data=3794ce13e16d04de lay=Tree ras=4 doc=7 hist=0 lod=0 foreign=["\"Notiz über é.txt\":1:af63f54c86021707"] warn=0 thumb=c3ca3e21e6fe4b11 settl=5ed39416
+> r_bsdtar_pre.zip	resave ok, reread data=fb9bcf118e64ba12 lay=Tree ras=4 doc=7 hist=0 lod=0 foreign=["\"Notiz über é.txt\":1:af63f54c86021707"] warn=0
+> r_bsdtar_v2.zip	data=60959911c52c8d50 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"Notiz über é.txt\":1:af63f54c86021707"] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+> r_bsdtar_v2.zip	resave ok, reread data=d8dd871846194d37 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"Notiz über é.txt\":1:af63f54c86021707"] warn=0
+> r_explorer_pop.zip	data=9df3a6284d66faa3 lay=Tree ras=24 doc=18 hist=0 lod=0 foreign=["\"Notiz über é.txt\":1:af63f54c86021707"] warn=0 thumb=c2b2e0ff4d560af0 settl=f2ab2e41
+> r_explorer_pop.zip	resave ok, reread data=36eef5499a368bdd lay=Tree ras=24 doc=18 hist=0 lod=0 foreign=["\"Notiz über é.txt\":1:af63f54c86021707"] warn=0
+> r_explorer_pre.zip	data=3794ce13e16d04de lay=Tree ras=4 doc=7 hist=0 lod=0 foreign=["\"Notiz über é.txt\":1:af63f54c86021707"] warn=0 thumb=c3ca3e21e6fe4b11 settl=5ed39416
+> r_explorer_pre.zip	resave ok, reread data=fb9bcf118e64ba12 lay=Tree ras=4 doc=7 hist=0 lod=0 foreign=["\"Notiz über é.txt\":1:af63f54c86021707"] warn=0
+> r_explorer_v2.zip	data=60959911c52c8d50 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"Notiz über é.txt\":1:af63f54c86021707"] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+> r_explorer_v2.zip	resave ok, reread data=d8dd871846194d37 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"Notiz über é.txt\":1:af63f54c86021707"] warn=0
+35,38c35,38
+< s01_name_allbytes.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s01_name_allbytes.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+< s01_name_allbytes_flag.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s01_name_allbytes_flag.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+---
+> s01_name_allbytes.zip	data=b5166006a0796194 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"\\u{1}\\u{2}\\u{3}\\u{4}\\u{5}\\u{6}\\u{7}\\u{8}\\t\\n\\u{b}\\u{c}\\r\\u{e}\\u{f}\\u{10}\\u{11}\\u{12}\\u{13}\\u{14}\\u{15}\\u{16}\\u{17}\\u{18}\\u{19}\\u{1a}\\u{1b}\\u{1c}\\u{1d}\\u{1e}\\u{1f} !\\\"#$%&'()*+
+> s01_name_allbytes.zip	resave ok, reread data=12ee9828c1e2d597 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"\\u{1}\\u{2}\\u{3}\\u{4}\\u{5}\\u{6}\\u{7}\\u{8}\\t\\n\\u{b}\\u{c}\\r\\u{e}\\u{f}\\u{10}\\u{11}\\u{12}\\u{13}\\u{14}\\u{15}\\u{16}\\u{17}\\u{18}\\u{19}\\u{1a}\\u{1b}\\u{1c}\\u{1d}\\u{1e}\\u{
+> s01_name_allbytes_flag.zip	data=b5166006a0796194 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"\\u{1}\\u{2}\\u{3}\\u{4}\\u{5}\\u{6}\\u{7}\\u{8}\\t\\n\\u{b}\\u{c}\\r\\u{e}\\u{f}\\u{10}\\u{11}\\u{12}\\u{13}\\u{14}\\u{15}\\u{16}\\u{17}\\u{18}\\u{19}\\u{1a}\\u{1b}\\u{1c}\\u{1d}\\u{1e}\\u{1f} !\\\"#$%&
+> s01_name_allbytes_flag.zip	resave ok, reread data=12ee9828c1e2d597 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"\\u{1}\\u{2}\\u{3}\\u{4}\\u{5}\\u{6}\\u{7}\\u{8}\\t\\n\\u{b}\\u{c}\\r\\u{e}\\u{f}\\u{10}\\u{11}\\u{12}\\u{13}\\u{14}\\u{15}\\u{16}\\u{17}\\u{18}\\u{19}\\u{1a}\\u{1b}\\u{1c}\\u{1d}\\u{1e
+43,44c43,44
+< s01_name_c1ctl.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s01_name_c1ctl.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+---
+> s01_name_c1ctl.zip	data=4825ff07e2a108b3 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"a\\u{85}b\":13:a6e057ee5eb4a392"] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+> s01_name_c1ctl.zip	resave ok, reread data=70962779fb345978 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"a\\u{85}b\":13:a6e057ee5eb4a392"] warn=0
+47,50c47,50
+< s01_name_cp437.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s01_name_cp437.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+< s01_name_cp437_flag.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s01_name_cp437_flag.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+---
+> s01_name_cp437.zip	data=46f3ea6d008d249e lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"néte.txt\":13:008465fe68888fd4"] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+> s01_name_cp437.zip	resave ok, reread data=6b41652aa9844e2d lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"néte.txt\":13:008465fe68888fd4"] warn=0
+> s01_name_cp437_flag.zip	data=46f3ea6d008d249e lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"néte.txt\":13:008465fe68888fd4"] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+> s01_name_cp437_flag.zip	resave ok, reread data=6b41652aa9844e2d lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"néte.txt\":13:008465fe68888fd4"] warn=0
+67,72c67,72
+< s01_name_every_high_byte.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s01_name_every_high_byte.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+< s01_name_ff.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s01_name_ff.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+< s01_name_ff_flag.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s01_name_ff_flag.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+---
+> s01_name_every_high_byte.zip	data=32b0badbf928475b lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["128 entries 4b918d30d011e7bf"] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+> s01_name_every_high_byte.zip	resave ok, reread data=9d134501aab719b2 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["128 entries 4b918d30d011e7bf"] warn=0
+> s01_name_ff.zip	data=1df4a97e10365d88 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"\\u{a0}■²\":10:bbbd7f2130ad8d21"] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+> s01_name_ff.zip	resave ok, reread data=c3475492536b0741 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"\\u{a0}■²\":10:bbbd7f2130ad8d21"] warn=0
+> s01_name_ff_flag.zip	data=1df4a97e10365d88 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"\\u{a0}■²\":10:bbbd7f2130ad8d21"] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+> s01_name_ff_flag.zip	resave ok, reread data=c3475492536b0741 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"\\u{a0}■²\":10:bbbd7f2130ad8d21"] warn=0
+76c76
+< s01_name_long65500.zip	resave ok, reread data=791fcc869d83f6d7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+---
+> s01_name_long65500.zip	RESAVE FAILED Zip(InvalidArchive("Central directory header size exceeds 64KiB: 65546"))
+78c78
+< s01_name_long65535.zip	resave ok, reread data=3b3a2f66149f82ad lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+---
+> s01_name_long65535.zip	RESAVE FAILED Zip(InvalidArchive("ZipLocalBlock + filename + extra fields must be less than 64KiB when combined"))
+87,96c87,96
+< s01_name_overlong.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s01_name_overlong.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+< s01_name_overlong_flag.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s01_name_overlong_flag.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+< s01_name_surrogate.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s01_name_surrogate.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+< s01_name_surrogate_flag.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s01_name_surrogate_flag.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+< s01_name_utf8.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s01_name_utf8.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+---
+> s01_name_overlong.zip	data=13b9184edc7d8976 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"└»x\":16:d5c328243f28d4a5"] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+> s01_name_overlong.zip	resave ok, reread data=5e7a7cf27a871f21 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"└»x\":16:d5c328243f28d4a5"] warn=0
+> s01_name_overlong_flag.zip	data=13b9184edc7d8976 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"└»x\":16:d5c328243f28d4a5"] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+> s01_name_overlong_flag.zip	resave ok, reread data=5e7a7cf27a871f21 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"└»x\":16:d5c328243f28d4a5"] warn=0
+> s01_name_surrogate.zip	data=4ab2934d7f1d8868 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"φáÇx\":17:d9e38ee53d1ecc45"] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+> s01_name_surrogate.zip	resave ok, reread data=a918b8db47701ca1 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"φáÇx\":17:d9e38ee53d1ecc45"] warn=0
+> s01_name_surrogate_flag.zip	data=4ab2934d7f1d8868 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"φáÇx\":17:d9e38ee53d1ecc45"] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+> s01_name_surrogate_flag.zip	resave ok, reread data=a918b8db47701ca1 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"φáÇx\":17:d9e38ee53d1ecc45"] warn=0
+> s01_name_utf8.zip	data=05488f106bfa201e lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"é日本.md\":12:3d33a4409798bd7e"] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+> s01_name_utf8.zip	resave ok, reread data=a5313a26bb9c7ea9 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"é日本.md\":12:3d33a4409798bd7e"] warn=0
+104c104,105
+< s01_upath_badutf8.zip	ERR Zip thumb=Zip settl=Zip
+---
+> s01_upath_badutf8.zip	data=6bd39e50778595b0 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"x.txt\":1:af63db4c8601ead9"] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+> s01_upath_badutf8.zip	resave ok, reread data=99e7d654e96fe911 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"x.txt\":1:af63db4c8601ead9"] warn=0
+132,133c133
+< s04_cd_zero_usize.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s04_cd_zero_usize.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+---
+> s04_cd_zero_usize.zip	ERR Io thumb=Io settl=Io
+142,143c142
+< s05_all_declared_zero.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s05_all_declared_zero.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+---
+> s05_all_declared_zero.zip	ERR Io thumb=Io settl=Io
+146,147c145,146
+< s05_foreign_declared_small.zip	data=19228a2f6bf885cf lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"f.txt\":5000:5d45fa080be4e345"] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s05_foreign_declared_small.zip	resave ok, reread data=2c3852031ea3d6c4 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"f.txt\":5000:5d45fa080be4e345"] warn=0
+---
+> s05_foreign_declared_small.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=1 thumb=b4ccd3844b1726ea settl=d2d9c95b
+> s05_foreign_declared_small.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+150,151c149
+< s05_hm_declared_small.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s05_hm_declared_small.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+---
+> s05_hm_declared_small.zip	ERR Io thumb=Io settl=d2d9c95b
+154,155c152,153
+< s05_stored_csize_ne_usize.zip	data=b857342e0b77171d lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"f.txt\":50:1090cb317ea9638d"] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s05_stored_csize_ne_usize.zip	resave ok, reread data=f9dda78ef978709a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=["\"f.txt\":50:1090cb317ea9638d"] warn=0
+---
+> s05_stored_csize_ne_usize.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=1 thumb=b4ccd3844b1726ea settl=d2d9c95b
+> s05_stored_csize_ne_usize.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+176,177c174
+< s06_disk1.zip	data=2ff68e582f8b2fd7 lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0 thumb=b4ccd3844b1726ea settl=d2d9c95b
+< s06_disk1.zip	resave ok, reread data=86e1efe622b01b0a lay=Tree ras=3 doc=1 hist=1 lod=0 foreign=[] warn=0
+---
+> s06_disk1.zip	ERR Zip thumb=Zip settl=Zip

@@ -702,6 +702,10 @@ would be a bug; a multiplier is what keeps them distinct.
 > flags §7l-i's neighbours were holding open. Nothing above is retracted; the
 > reasoning stands, the answer changed.
 
+> **Amended 2026-12-22 (owner, Ruling LC item 20), effective when C-6b lands.** Behind `crater.own_age`, `crater.age`
+> sets the wear speed (middle as measured, never zero) and no longer multiplies the depth. With the switch off,
+> the text above holds.
+
 ### 7l-ii. The owner's three rulings of 2026-09-02
 
 Three questions were put to the owner on 2026-09-02 and **all three were

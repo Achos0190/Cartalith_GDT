@@ -1,0 +1,52 @@
+109,110c109,110
+< s01_upath_badutf8.zip	plain ERR Zip(InvalidArchive("Invalid UTF-8"))
+< s01_upath_badutf8.zip	limited ERR not a readable .zip (invalid Zip archive: Invalid UTF-8)
+---
+> s01_upath_badutf8.zip	plain ERR UnsupportedMethod { method: 93, name: "rasters/heightmap.shuffled.f32" }
+> s01_upath_badutf8.zip	limited ERR unsupported zip method 93 for rasters/heightmap.shuffled.f32
+141c141
+< s04_cd_zero_usize.zip	plain ERR UnsupportedMethod { method: 93, name: "rasters/heightmap.shuffled.f32" }
+---
+> s04_cd_zero_usize.zip	plain ERR Io(Custom { kind: InvalidData, error: "File is larger than its declared uncompressed size" })
+151c151
+< s05_all_declared_zero.zip	plain ERR UnsupportedMethod { method: 93, name: "rasters/heightmap.shuffled.f32" }
+---
+> s05_all_declared_zero.zip	plain ERR Io(Custom { kind: InvalidData, error: "File is larger than its declared uncompressed size" })
+169,174c169,174
+< s06_cd_cut200.zip	plain ERR Zip(InvalidArchive("Unexpected end of zip::spec::ZipCentralEntryBlock"))
+< s06_cd_cut200.zip	limited ERR not a readable .zip (invalid Zip archive: Unexpected end of zip::spec::ZipCentralEntryBlock)
+< s06_cd_cut46.zip	plain ERR Zip(InvalidArchive("Unexpected end of zip::spec::ZipCentralEntryBlock"))
+< s06_cd_cut46.zip	limited ERR not a readable .zip (invalid Zip archive: Unexpected end of zip::spec::ZipCentralEntryBlock)
+< s06_cd_cut60.zip	plain ERR Zip(InvalidArchive("Unexpected end of zip::spec::ZipCentralEntryBlock"))
+< s06_cd_cut60.zip	limited ERR not a readable .zip (invalid Zip archive: Unexpected end of zip::spec::ZipCentralEntryBlock)
+---
+> s06_cd_cut200.zip	plain ERR Zip(InvalidArchive("Unexpected end of zip::format::blocks::ZipCentralEntryBlock"))
+> s06_cd_cut200.zip	limited ERR not a readable .zip (invalid Zip archive: Unexpected end of zip::format::blocks::ZipCentralEntryBlock)
+> s06_cd_cut46.zip	plain ERR Zip(InvalidArchive("Unexpected end of zip::format::blocks::ZipCentralEntryBlock"))
+> s06_cd_cut46.zip	limited ERR not a readable .zip (invalid Zip archive: Unexpected end of zip::format::blocks::ZipCentralEntryBlock)
+> s06_cd_cut60.zip	plain ERR Zip(InvalidArchive("Unexpected end of zip::format::blocks::ZipCentralEntryBlock"))
+> s06_cd_cut60.zip	limited ERR not a readable .zip (invalid Zip archive: Unexpected end of zip::format::blocks::ZipCentralEntryBlock)
+179,180c179,180
+< s06_count_high.zip	plain ERR Zip(InvalidArchive("Unexpected end of zip::spec::ZipCentralEntryBlock"))
+< s06_count_high.zip	limited ERR not a readable .zip (invalid Zip archive: Unexpected end of zip::spec::ZipCentralEntryBlock)
+---
+> s06_count_high.zip	plain ERR Zip(InvalidArchive("Unexpected end of zip::format::blocks::ZipCentralEntryBlock"))
+> s06_count_high.zip	limited ERR not a readable .zip (invalid Zip archive: Unexpected end of zip::format::blocks::ZipCentralEntryBlock)
+185,186c185,186
+< s06_cut_half_eocd.zip	plain ERR Zip(InvalidArchive("Unexpected end of zip::spec::Zip32CDEBlock"))
+< s06_cut_half_eocd.zip	limited ERR not a readable .zip (invalid Zip archive: Unexpected end of zip::spec::Zip32CDEBlock)
+---
+> s06_cut_half_eocd.zip	plain ERR Zip(InvalidArchive("Unexpected end of zip::format::blocks::Zip32CDEBlock"))
+> s06_cut_half_eocd.zip	limited ERR not a readable .zip (invalid Zip archive: Unexpected end of zip::format::blocks::Zip32CDEBlock)
+191,192c191,192
+< s06_cut_one_byte.zip	plain ERR Zip(InvalidArchive("Unexpected end of zip::spec::Zip32CDEBlock"))
+< s06_cut_one_byte.zip	limited ERR not a readable .zip (invalid Zip archive: Unexpected end of zip::spec::Zip32CDEBlock)
+---
+> s06_cut_one_byte.zip	plain ERR Zip(InvalidArchive("Unexpected end of zip::format::blocks::Zip32CDEBlock"))
+> s06_cut_one_byte.zip	limited ERR not a readable .zip (invalid Zip archive: Unexpected end of zip::format::blocks::Zip32CDEBlock)
+195,196c195,196
+< s06_disk1.zip	plain ERR UnsupportedMethod { method: 93, name: "rasters/heightmap.shuffled.f32" }
+< s06_disk1.zip	limited ERR unsupported zip method 93 for rasters/heightmap.shuffled.f32
+---
+> s06_disk1.zip	plain ERR Zip(InvalidArchive("Multi-disk ZIP files are not supported"))
+> s06_disk1.zip	limited ERR not a readable .zip (invalid Zip archive: Multi-disk ZIP files are not supported)

@@ -1,0 +1,298 @@
+class	site at de0c4642	function	line
+PARITY, LEAVE (D8)	erosion/src/lib.rs:506	d8_table	d8[((dy + 1) * 3 + (dx + 1)) as usize] = (dx as f64).hypot(dy as f64);
+PARITY, LEAVE (D8)	hydrology/src/lib.rs:604	d8_table	d8[((dy + 1) * 3 + (dx + 1)) as usize] = (dx as f64).hypot(dy as f64);
+PARITY, LEAVE (D8)	hydrology/src/lib.rs:1013	build_channels_core	d8[((dy + 1) * 3 + (dx + 1)) as usize] = (dx as f64).hypot(dy as f64);
+PARITY-BOUND	civ/src/lib.rs:329	build_soil_fertility	let t_f = (-((t - t_opt) * (t - t_opt)) / t_var).exp();
+PARITY-BOUND	civ/src/lib.rs:331	build_soil_fertility	let sl_f = (-(slope_n[i] as f64).max(0.0) / slope_k).exp();
+PARITY-BOUND	civ/src/lib.rs:371	build_water_access	(-(d[i] as f64) / lam).exp().clamp(0.0, 1.0) as f32
+PARITY-BOUND	civ/src/lib.rs:1678	build_carrying_capacity	let t_f = (-((t - t_opt) * (t - t_opt)) / t_var).exp();
+PARITY-BOUND	civ/src/lib.rs:1718	build_npp	let n_t = 3000.0 / (1.0 + (1.315 - 0.119 * t).exp());
+PARITY-BOUND	civ/src/lib.rs:1719	build_npp	let n_p = 3000.0 * (1.0 - (-0.000664 * p).exp());
+PARITY-BOUND	civ/src/lib.rs:2057	build_resource_potentials	let copper_v = ((-(cu_dist[i] as f64) / cu_lam).exp() * cu_mult).min(1.0) as f32;
+PARITY-BOUND	civ/src/lib.rs:5021	build_settlement_suitability	*o = clamp01(1.0 / (1.0 + (-6.0 * (z - 0.5)).exp())) as f32;
+PARITY-BOUND	civ/src/lib.rs:7379	build_travel_cost	let slope = ((xr - xl) * 0.5).hypot((yb - yt) * 0.5);
+PARITY-BOUND	civ/src/lib.rs:8336	civ_enhanced_travel_cost	let sl = ((xr - xl) * 0.5).hypot((yb - yt) * 0.5);
+PARITY-BOUND	civ/src/lib.rs:9584	civ_village_accept_prob	let road_prob = (-road_dist / road_falloff).exp();
+PARITY-BOUND	civ/src/lib.rs:15666	jp_stage_dry_km	adx.min(gw as f64 - adx).hypot(dy) * cell_km
+PARITY-BOUND	civ/src/lib.rs:15736	jp_resupply_reach	cum[k] = cum[k - 1] + adx.min(gw as f64 - adx).hypot(dy) * cell_km;
+PARITY-BOUND	civ/src/lib.rs:16907	jp_sea_condition	let l = dx.hypot(dy);
+PARITY-BOUND	civ/src/lib.rs:16922	jp_sea_condition	let wl = wx.hypot(wy);
+PARITY-BOUND	civ/src/lib.rs:18217	jp_derive_stages_core	let step_km = adx.min(gw as f64 - adx).hypot(dy) * cell_km; // wrap-aware (cylinder)
+PARITY-BOUND	civ/src/tools.rs:823	civ_mixed_cost_grid	let sl = ((xr - xl) * 0.5).hypot((yb - yt) * 0.5);
+PARITY-BOUND	climate/src/lib.rs:190	sat_cap	0.16 * (0.058 * t).exp()
+PARITY-BOUND	climate/src/lib.rs:435	deflect_flow	let gn = (bgx[i] as f64).hypot(bgy[i] as f64) + 1e-6;
+PARITY-BOUND	climate/src/lib.rs:467	deflect_flow	let sp = (*u_i as f64).hypot(*v_i as f64);
+PARITY-BOUND	climate/src/lib.rs:540	build_wind	let l = zx.hypot(my);
+PARITY-BOUND	climate/src/lib.rs:590	build_wind	.map(|(gxv, gyv)| gxv.hypot(*gyv))
+PARITY-BOUND	climate/src/lib.rs:597	build_wind	let m = ux.hypot(uy);
+PARITY-BOUND	climate/src/lib.rs:719	current_wind_field	u.par_iter().zip(v.par_iter()).map(|(&uu, &vv)| (uu as f64).hypot(vv as f64)).reduce(|| 1e-6, f64::max);
+PARITY-BOUND	climate/src/lib.rs:875	compute_ocean_current	let sp = (u_row[x] as f64).hypot(v_row[x] as f64);
+PARITY-BOUND	climate/src/lib.rs:1312	simulate_weather_with	let u = (wx[i] as f64).hypot(wy[i] as f64) / step;
+PARITY-BOUND	climate/src/lib.rs:1357	simulate_weather_with	let l = ux.hypot(uy);
+PARITY-BOUND	erosion/src/lib.rs:216	droplet_kernel	let len = dx.hypot(dy);
+PARITY-BOUND	godot/src/lib.rs:5109	coarse_ocean_wind_fields	.map(|((&u, &v), _)| (u as f64).hypot(v as f64))
+PARITY-BOUND	godot/src/pack.rs:528	slope_at	((r - l) * 0.5).hypot((d - u) * 0.5)
+PARITY-BOUND	godot/src/render.rs:4856	sea_shade_from	let il = 1.0 / nx.hypot(ny).hypot(nz);
+PARITY-BOUND	godot/src/render.rs:5990	slope_at	((r - l) * 0.5).hypot((d - u) * 0.5)
+PARITY-BOUND	godot/src/render.rs:6025	vignette_at	1.0 - smoothstep(0.34, 0.74, vx.hypot(vy)) * 0.42
+PARITY-BOUND	godot/src/render.rs:6080	shade	let il = 1.0 / nx.hypot(ny).hypot(nz);
+PARITY-BOUND	godot/src/render.rs:6192	vignette_at_f	1.0 - smoothstep(0.34, 0.74, vx.hypot(vy)) * 0.42
+PARITY-BOUND	godot/src/render.rs:6901	material_weights	let sd0 = (-1.5 * sl).exp() * (0.4 + 0.6 * m_adj);
+PARITY-BOUND	godot/src/render.rs:6903	material_weights	let c0 = 1.0 - (-2.0 * vp0).exp();
+PARITY-BOUND	godot/src/render.rs:6907	material_weights	let soil_d = (-1.5 * sl).exp() * (0.4 + 0.6 * meff);
+PARITY-BOUND	godot/src/render.rs:6910	material_weights	let c = 1.0 - (-2.0 * vp).exp();
+PARITY-BOUND	godot/src/render.rs:8517	land_color	let dist = clamp01(dx.hypot(dy) * 1.9).powf(2.2);
+PARITY-BOUND	godot/src/render.rs:8935	apply_npr	let gl = grad.0.hypot(grad.1);
+PARITY-BOUND	godot/src/sample_bridge.rs:368	slope_at	dx.hypot(dy)
+PARITY-BOUND	godot/src/sample_bridge.rs:2276	debug_raster_with	let sp = u.hypot(v);
+PARITY-BOUND	terrain/src/lib.rs:864	stress_edge	let nl = nx.hypot(ny);
+PARITY-BOUND	terrain/src/lib.rs:1303	compute_height	let rug = (-(age[i] as f64) * (1.0 + p.age_inf * 6.0)).exp();
+PARITY-BOUND	terrain/src/lib.rs:2754	stamp_one_volcano	let d = dx.hypot(dy);
+PARITY-BOUND	terrain/src/lib.rs:3172	place_province_volcanoes	let l = ux.hypot(uy);
+PARITY-BOUND	terrain/src/lib.rs:3211	place_province_volcanoes	(x - cx).hypot(y - cy) <= rad_prov
+PARITY-BOUND	terrain/src/lib.rs:3261	place_province_volcanoes	(x - cxp).hypot(y - cyp) >= sp
+PARITY-BOUND	terrain/src/lib.rs:3677	stamp_one_crater	let d = dx.hypot(dy);
+PARITY-BOUND	terrain/src/lib.rs:4171	stamp_craters	.any(|&(bx, by, br)| (bx - cx).hypot(by - cy) < (br + rad_cells) * 0.8);
+PARITY-BOUND	terrain/src/lib.rs:4615	orogeny_g	(-((u - c) * (u - c)) / (s * s)).exp()
+PARITY-BOUND	terrain/src/lib.rs:4733	build_orogeny_field	let tl = tx.hypot(ty);
+PARITY-BOUND	terrain/src/lib.rs:4769	build_orogeny_field	let d = dx.hypot(dy);
+PARITY-BOUND	terrain/src/lib.rs:4813	build_orogeny_field	let tilt = (-2.4 * frac).exp() - 0.36;
+PARITY-BOUND	terrain/src/lib.rs:4814	build_orogeny_field	let env = (-(de * de) / ((blur_r * 1.7) * (blur_r * 1.7))).exp();
+PARITY-BOUND	terrain/src/sculpt.rs:1783	eval	let perp_fall = (-(c.sd * c.sd) / (wid * wid * 0.5)).exp();
+PARITY-BOUND	terrain/src/sculpt.rs:1974	freehand_shape	let pf = (-(sd * sd) / (r * r * 0.08)).exp();
+PARITY-BOUND (sqrt spelling)	civ/src/lib.rs:5884	civ_snap_to_water_edge	let d = ((dx * dx + dy * dy) as f64).sqrt();
+PARITY-BOUND (sqrt spelling)	civ/src/lib.rs:5973	civ_snap_coast	let d = ((dx * dx + dy * dy) as f64).sqrt();
+PARITY-BOUND (sqrt spelling)	civ/src/lib.rs:6201	assign_landmass_factions	let diag_raw = ((max_x - min_x).powi(2) + (max_y - min_y).powi(2)).sqrt();
+PARITY-BOUND (sqrt spelling)	civ/src/lib.rs:6219	assign_landmass_factions	(dx * dx + dy * dy).sqrt() >= min_sep
+PARITY-BOUND (sqrt spelling)	civ/src/lib.rs:6246	assign_landmass_factions	let d = (dx * dx + dy * dy).sqrt();
+PARITY-BOUND (sqrt spelling)	civ/src/lib.rs:9670	RoadProximity nearest_dist	let d = ((qx - x).powi(2) + (qy - y).powi(2)).sqrt();
+PARITY-BOUND (sqrt spelling)	civ/src/lib.rs:9847	civ_seed_villages	((p.placement.x as f64 - cx).powi(2) + (p.placement.y as f64 - cy).powi(2)).sqrt();
+PORT-ONLY	assets/src/lineart.rs:1059	gaussian_blur	let mut k: Vec<f64> = (-radius..=radius).map(|i| (-0.5 * (i as f64 / sigma).powi(2)).exp()).collect();
+PORT-ONLY	civ/src/junction.rs:83	civ_junctions	let ends = |x: f64, y: f64| (x - first.0).hypot(y - first.1) <= tol || (x - last.0).hypot(y - last.1) <= tol;
+PORT-ONLY	civ/src/junction.rs:86	civ_junctions	let n = ((b.0 - a.0).hypot(b.1 - a.1).ceil() as usize).max(1);
+PORT-ONLY	civ/src/junction.rs:100	civ_junctions	if places.iter().any(|s| (s.placement.x as f64 - p.0).hypot(s.placement.y as f64 - p.1) <= tol) {
+PORT-ONLY	civ/src/junction.rs:109	civ_junctions	if wj == wi || (x - p.0).hypot(y - p.1) > tol {
+PORT-ONLY	civ/src/junction.rs:134	midness	.map(|s| (s.placement.x as f64 - x).hypot(s.placement.y as f64 - y) * cell_km)
+PORT-ONLY	civ/src/junction.rs:199	civ_junction_settlements	let d = |s: &NamedSettlement| (s.placement.x as f64 - x as f64).hypot(s.placement.y as f64 - y as f64);
+PORT-ONLY	civ/src/labels.rs:380	line_label_layouts	(b.0 - a.0).hypot(b.1 - a.1) / len
+PORT-ONLY	civ/src/labels.rs:452	distance_to_line	(p.0 - a.0 - t * dx).hypot(p.1 - a.1 - t * dy)
+PORT-ONLY	civ/src/labels.rs:463	cumulative	acc += (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1);
+PORT-ONLY	civ/src/labels.rs:515	place_along	if (g.x - p.x).hypot(g.y - p.y) < LINE_LABEL_MIN_SPREAD * along {
+PORT-ONLY	civ/src/landmark.rs:5970	volcanic_sub_kind	(y0..=y1).any(|yy| (x0..=x1).any(|xx| (xx as f64 - e.cx).hypot(yy as f64 - e.cy) <= rr && w[(yy * gw + xx) as usize] == 2))
+PORT-ONLY	civ/src/lib.rs:10431	join_cut_end	let d = (cut.0 - r.0).hypot(cut.1 - r.1);
+PORT-ONLY	civ/src/lib.rs:10848	pin_node_onto_trunk	let d = (pin.0 - (p.0 + sx * t)).hypot(pin.1 - (p.1 + sy * t));
+PORT-ONLY	civ/src/lib.rs:10860	pin_node_onto_trunk	let dist = |a: (f64, f64), b: (f64, f64)| (a.0 - b.0).hypot(a.1 - b.1);
+PORT-ONLY	civ/src/lib.rs:11336	civ_sea_routes_lanes	r.km = p.windows(2).map(|w| (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1)).sum::<f64>() * km_cell;
+PORT-ONLY	civ/src/lib.rs:16582	jp_way_spans	adx.min(world.gw as f64 - adx).hypot(pts[k].1 - pts[k - 1].1) * world.cell_km()
+PORT-ONLY	civ/src/lib.rs:17653	channel_terrain	(self.height_m(cx, cy) - self.height_m(rx, ry)) / (dx.hypot(dy) * self.cell_km())
+PORT-ONLY	civ/src/lib.rs:17684	channel_score	let (tl, fl) = (tx.hypot(ty), fx.hypot(fy));
+PORT-ONLY	civ/src/lib.rs:17746	channel_slope	walked += self.wrap_dx(b.0 - a.0).hypot(b.1 - a.1) * cell_km;
+PORT-ONLY	civ/src/lib.rs:17810	channel_slope	end_walked += self.wrap_dx(b.0 - a.0).hypot(b.1 - a.1) * cell_km;
+PORT-ONLY	civ/src/lib.rs:17881	channel_current	let (tl, fl) = (tx.hypot(ty), fx.hypot(fy));
+PORT-ONLY	civ/src/river_port.rs:127	river_port_mouth	km += dx.hypot(dy) * cell_km;
+PORT-ONLY	civ/src/river_stretch.rs:250	nearest	let d = ddx.hypot(py - cy as f64);
+PORT-ONLY	civ/src/river_stretch.rs:495	jp_river_candidates	arc[k] = arc[k - 1] + adx.min(gw as f64 - adx).hypot(pts[k].1 - pts[k - 1].1) * cell_km;
+PORT-ONLY	civ/src/river_stretch.rs:522	jp_river_candidates	let d = (ddx - sdx * t).hypot(ddy - sdy * t);
+PORT-ONLY	civ/src/river_stretch.rs:545	jp_river_candidates	dx.hypot((b / gw) as f64 - (a / gw) as f64) * cell_km
+PORT-ONLY	civ/src/sea_lanes.rs:613	nearest_on	let d = (p.0 - w[0].0 - t * vx).hypot(p.1 - w[0].1 - t * vy);
+PORT-ONLY	civ/src/setback.rs:315	setback_ctx	let d = |k: usize| ((k % mw) as f64 + 0.5 - centre.0).hypot((k / mw) as f64 + 0.5 - centre.1);
+PORT-ONLY	civ/src/setback.rs:322	setback_ctx	let l = dx.hypot(dy);
+PORT-ONLY	civ/src/town_freeze.rs:1631	len	a.x.hypot(a.y)
+PORT-ONLY	civ/src/urban_adapter.rs:2103	drawn_shore	let l = d.x.hypot(d.y);
+PORT-ONLY	civ/src/way_audit.rs:126	sample_way	let len = dx.hypot(dy);
+PORT-ONLY	civ/src/way_audit.rs:197	near	let d = (x - (a.0 + sx * t)).hypot(y - (a.1 + sy * t));
+PORT-ONLY	civ/src/way_audit.rs:268	bundle_stretches_with	let near_end = [i0, end].iter().any(|&k| (samples[k].x - ex).hypot(samples[k].y - ey) <= reach);
+PORT-ONLY	civ/src/way_audit.rs:373	nearest_other_way	let d = (pt.0 - (a.0 + sx * t)).hypot(pt.1 - (a.1 + sy * t));
+PORT-ONLY	civ/src/way_audit.rs:392	water_samples	if (s.x - first.0).hypot(s.y - first.1) <= 1.0 || (s.x - last.0).hypot(s.y - last.1) <= 1.0 {
+PORT-ONLY	civ/src/way_audit.rs:459	drawn_length	.flat_map(|r| r.windows(2).map(|s| (s[1].0 - s[0].0).hypot(s[1].1 - s[0].1)))
+PORT-ONLY	civ/src/way_join.rs:190	project	let d = (px - gx).hypot(py - gy);
+PORT-ONLY	civ/src/way_join.rs:269	extend_stretch	let len = |l: &[(f64, f64)]| l.windows(2).map(|w| (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1)).sum::<f64>();
+PORT-ONLY	civ/src/way_join.rs:270	extend_stretch	let straight = (stop.0 - far.0).hypot(stop.1 - far.1);
+PORT-ONLY	civ/src/way_join.rs:283	stretch_is_valid	let n = ((b.0 - a.0).hypot(b.1 - a.1) / 0.5).ceil().max(1.0) as usize;
+PORT-ONLY	civ/src/way_merge.rs:560	snap_round	places.get(i).is_some_and(|s| (p.0 - s.placement.x as f64).hypot(p.1 - s.placement.y as f64) <= OWN_PIN_CELLS)
+PORT-ONLY	civ/src/way_merge.rs:594	snap_round	let d = (p.0 - q.0).hypot(p.1 - q.1);
+PORT-ONLY	civ/src/way_merge.rs:661	nearest	let d = (p.0 - q.0).hypot(p.1 - q.1);
+PORT-ONLY	civ/src/way_merge.rs:732	joinable_tail	|| lines[i].ends().any(|e| (e.0 - dest.0).hypot(e.1 - dest.1) <= REACH_PLACE_CELLS)
+PORT-ONLY	civ/src/way_merge.rs:747	joinable_tail	.any(|&(j, m)| chain.contains(&j) && (m.0 - p.0).hypot(m.1 - p.1) <= JUNCTION_SNAP_CELLS)
+PORT-ONLY	civ/src/way_merge.rs:757	joinable_tail	let steps = ((a.0 - b.0).hypot(a.1 - b.1) / TAIL_STEP_CELLS).ceil().max(1.0) as usize;
+PORT-ONLY	civ/src/way_merge.rs:846	civ_join_tracks_to_network	.map(|(_, s)| (s[1].0 - s[0].0).hypot(s[1].1 - s[0].1))
+PORT-ONLY	engine/src/geo_clock.rs:76	f_saturating	(1.0 - (-SATURATION_K * tau).exp()) / (1.0 - (-SATURATION_K).exp())
+PORT-ONLY	engine/src/geo_clock.rs:93	mantle_thickness_m	MANTLE_H0_M * (1.0 + tau * ((MANTLE_H1_M / MANTLE_H0_M).exp() - 1.0)).ln()
+PORT-ONLY	engine/src/importance.rs:582	clipped_length	(t1 - t0) * dx.hypot(dy)
+PORT-ONLY	engine/src/lib.rs:3720	peak_law	PEAK_BASE_M + PEAK_RANGE_M * (1.0 - (-(energy_cm_yr.max(0.0) / scale_cm).powf(PEAK_SHAPE)).exp()) * (1.0 - (-map_width_km.max(0.0) / size_km).exp())
+PORT-ONLY	erosion/src/construction.rs:502	subcell_edge_factor	let g = gx.hypot(gy);
+PORT-ONLY	godot/src/bank_site.rs:140	reach_widths	at[i] = at[i - 1] + f64::from(r.pts[i].0 - r.pts[i - 1].0).hypot(f64::from(r.pts[i].1 - r.pts[i - 1].1));
+PORT-ONLY	godot/src/bank_site.rs:184	segment_hit	let d = (p.0 - foot.0).hypot(p.1 - foot.1);
+PORT-ONLY	godot/src/bank_site.rs:467	bank_point_at_gap	let hit = q.index.nearest(q.geom, centre, (m.0 - centre.0).hypot(m.1 - centre.1) + q.wide)?;
+PORT-ONLY	godot/src/bank_site.rs:603	origin_point	let off = |p: (f64, f64)| (p.0 - c.0).hypot(p.1 - c.1);
+PORT-ONLY	godot/src/bank_site.rs:960	attach_ends	along[i] = along[i - 1] + (pts[i].0 - pts[i - 1].0).hypot(pts[i].1 - pts[i - 1].1);
+PORT-ONLY	godot/src/bank_site.rs:1017	finish_end	along += (orig[i].0 - orig[i - 1].0).hypot(orig[i].1 - orig[i - 1].1);
+PORT-ONLY	godot/src/bank_site.rs:1033	finish_end	let d = |p: (f64, f64)| (p.0 - market.0).hypot(p.1 - market.1);
+PORT-ONLY	godot/src/bank_site.rs:1056	finish_end	let n = (((q.0 - p.0).hypot(q.1 - p.1) / 0.05).ceil() as usize).clamp(1, 4000);
+PORT-ONLY	godot/src/bank_site.rs:1165	route_drawn	.map(|(i, s)| (i, (p.0 - s.placement.x as f64).hypot(p.1 - s.placement.y as f64)))
+PORT-ONLY	godot/src/bank_site.rs:2002	town_bank_census	d.set("origin_m", (b.at.0 - s.placement.x as f64).hypot(b.at.1 - s.placement.y as f64) * mpc);
+PORT-ONLY	godot/src/bank_site.rs:2414	bank_census	d.set(format!("shift_{name}"), (p.0 - c.0).hypot(p.1 - c.1));
+PORT-ONLY	godot/src/bank_site.rs:2461	bank_snap_census	let l = dx.hypot(dy).max(1e-9);
+PORT-ONLY	godot/src/export_raster.rs:318	jpeg_quality_factor	let col = |r: &(u8, f64, f64)| ((1.0 - t) * r.1.ln() + t * r.2.ln()).exp();
+PORT-ONLY	godot/src/export_raster.rs:327	jpeg_quality_factor	return ((1.0 - s) * col(a).ln() + s * col(b).ln()).exp();
+PORT-ONLY	godot/src/info_tile.rs:272	synthesize_info_tile	sb::slope_px(dx.hypot(dy), k)
+PORT-ONLY	godot/src/infra_tools_bridge.rs:948	leg_sections	let d = (p.0 - c.0).hypot(p.1 - c.1);
+PORT-ONLY	godot/src/infra_tools_bridge.rs:1073	way_drag_finish	let at_end = d.waypoints.last().is_some_and(|l| (l.0 - raw.0).hypot(l.1 - raw.1) < TAIL_EPS);
+PORT-ONLY	godot/src/measure_bridge.rs:238	section_profile	length_3d_km += dl_km.hypot(dh_km);
+PORT-ONLY	godot/src/measure_bridge.rs:643	vertical_measure	distance_3d_km: horizontal_km.hypot(dh_km),
+PORT-ONLY	godot/src/measure_bridge.rs:697	chain_relief	total_km_3d += leg.km.hypot(dh_km);
+PORT-ONLY	godot/src/print_gamut.rs:597	ciede2000	let c1 = a1.hypot(b1);
+PORT-ONLY	godot/src/print_gamut.rs:598	ciede2000	let c2 = a2.hypot(b2);
+PORT-ONLY	godot/src/print_gamut.rs:604	ciede2000	let c1p = a1p.hypot(b1);
+PORT-ONLY	godot/src/print_gamut.rs:605	ciede2000	let c2p = a2p.hypot(b2);
+PORT-ONLY	godot/src/print_gamut.rs:645	ciede2000	let dtheta = 30.0 * (-((hbarp - 275.0) / 25.0).powi(2)).exp();
+PORT-ONLY	godot/src/render.rs:8745	tanaka_facing	let m = grad.0.hypot(grad.1);
+PORT-ONLY	godot/src/render.rs:9747	delta	self.a.local_contrast * d * (-(d * d) * self.inv_knee2).exp()
+PORT-ONLY	godot/src/render.rs:13470	tile_cryo_samples	Some((cgx, cgy)) => cgx.hypot(cgy),
+PORT-ONLY	godot/src/render.rs:14118	rock_styled_tile	let slope = gx.hypot(gy);
+PORT-ONLY	godot/src/render.rs:14801	render_biome_tile_rgba_water	Some((gx, gy)) => gx.hypot(gy),
+PORT-ONLY	godot/src/render.rs:15008	render_biome_tile_rgba_water	let mut delta = a.local_contrast * dd * (-(dd * dd) * inv_knee2).exp();
+PORT-ONLY	godot/src/render.rs:15510	keep_maar_lakes	if (x as f64 - e.cx).hypot(y as f64 - e.cy) <= rr && before[i] == 2 && class[i] != 2 {
+PORT-ONLY	godot/src/rock_detail_bridge.rs:176	steepest	let s = (f[i + 1] - f[i - 1]).hypot(f[i + gw] - f[i - gw]);
+PORT-ONLY	godot/src/sample_bridge.rs:447	boundary_dist_cells	let d = ddx.hypot(ddy);
+PORT-ONLY	godot/src/sample_bridge.rs:1397	aspect_px	let steep = ((dx.hypot(dy) * k).atan().to_degrees() / 35.0).min(1.0);
+PORT-ONLY	godot/src/town_layout_bridge.rs:528	town_at	let d = (gx - c.0).hypot(gy - c.1) * mpc;
+PORT-ONLY	godot/src/town_layout_bridge.rs:872	changed_share	!nc.iter().any(|q| (q.x - p.x).hypot(q.y - p.y) <= 2.0)
+PORT-ONLY	godot/src/town_measures.rs:137	bank_frontage	let len = (b.0 - a.0).hypot(b.1 - a.1);
+PORT-ONLY	godot/src/town_measures.rs:152	bank_frontage	let near_b = cents.iter().any(|&p| on_side(p) && (p.0 - q.0).hypot(p.1 - q.1) <= BUILT_REACH_M);
+PORT-ONLY	godot/src/town_measures.rs:157	bank_frontage	let by_bld = verts.iter().any(|&p| on_side(p) && (p.0 - q.0).hypot(p.1 - q.1) <= FRONTED_M);
+PORT-ONLY	godot/src/town_measures.rs:330	footprint_over_parts	let n = ((a.0 - b.0).hypot(a.1 - b.1) / OVER_STEP_M).ceil().max(1.0) as usize;
+PORT-ONLY	godot/src/town_measures.rs:364	footprint_over_parts	let gated = exempt && run.iter().any(|&p| gates.iter().any(|&g| (p.0 - g.0).hypot(p.1 - g.1) <= GATE_NEAR_M));
+PORT-ONLY	godot/src/town_measures.rs:395	footprint_over_parts	(a.0 - b.0).hypot(a.1 - b.1) * v.iter().filter(|&&p| wet(p)).count() as f64 / v.len() as f64
+PORT-ONLY	godot/src/town_measures.rs:407	footprint_over_parts	spans[id] += (edges[j].0.0 - edges[j].1.0).hypot(edges[j].0.1 - edges[j].1.1);
+PORT-ONLY	godot/src/valley_shade.rs:450	recut_run	arc[k] = arc[k - 1] + ((b.0 - a.0) as f64).hypot((b.1 - a.1) as f64);
+PORT-ONLY	godot/src/valley_shade.rs:493	recut_run	let d = (qx - (ax + ex * t)).hypot(qy - (ay + ey * t));
+PORT-ONLY	gpu/src/lib.rs:2931	gpu_height_grid_cpu	let rug = (-age[i] * (1.0 + age_inf * 6.0)).exp();
+PORT-ONLY	llm/src/place_facts.rs:176	distance_km	(bx - ax).hypot(by - ay) * cell_km
+PORT-ONLY	llm/src/place_facts.rs:215	sample_points	let d = ((i * step) as f64).hypot((j * step) as f64) * cell_km;
+PORT-ONLY	llm/src/place_facts.rs:274	select_neighbours	let d = dx.hypot(dy) * ck;
+PORT-ONLY	llm/src/place_facts.rs:905	survey	let d = dx.hypot(dy) * ck;
+PORT-ONLY	llm/src/place_facts.rs:1055	river_distance_km	best = (xy[0].0 - px).hypot(xy[0].1 - py);
+PORT-ONLY	llm/src/place_facts.rs:1062	river_distance_km	best = best.min((a.0 + t * dx - px).hypot(a.1 + t * dy - py));
+PORT-ONLY	llm/src/place_facts.rs:1087	landmarks	let d = dx.hypot(dy) * ck;
+PORT-ONLY	spatial/src/colour_paint.rs:991	prepare	acc += (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1]);
+PORT-ONLY	spatial/src/colour_paint.rs:1339	covers_bucket	let h = size[0].hypot(size[1]) / 2.0;
+PORT-ONLY	spatial/src/colour_paint/fill.rs:313	pour_point	if (x as f64 - cx as f64).hypot(y as f64 - cy as f64) <= SEEK_CELLS as f64 && field[y * gw + x] < field[seed.1 * gw + seed.0] {
+PORT-ONLY	spatial/src/colour_paint/fill.rs:413	capped	if (nx as f64 - half as f64).hypot(ny as f64 - half as f64) > cap || field[(y0 + ny) * gw + x0 + nx] >= level {
+PORT-ONLY	spatial/src/measure.rs:73	measure	let cells = dx.hypot(dy);
+PORT-ONLY	spatial/src/stroke.rs:582	sample_dab	let len = dx.hypot(dy);
+PORT-ONLY	spatial/src/stroke.rs:605	smooth	let d = dx.hypot(dy);
+PORT-ONLY	spatial/src/stroke.rs:627	walk	let len = dx.hypot(dy);
+PORT-ONLY	spatial/src/stroke.rs:667	control	Sensor::TiltElevation => r.tilt.map(|(tx, ty)| 1.0 - tx.hypot(ty).min(1.0)),
+PORT-ONLY	terrain/src/belt.rs:769	subduction	return (-s.trench_m * (-t * t).exp(), if -x <= toff + 2.0 * tw { zone::TRENCH } else { zone::NONE });
+PORT-ONLY	terrain/src/belt.rs:875	mean_within	if ddx.hypot((j / inp.gw) as f64 - y) <= r {
+PORT-ONLY	terrain/src/belt.rs:980	causal_sections	(dx - period * (dx / period).round()).hypot(yk - jy)
+PORT-ONLY	terrain/src/belt.rs:1073	margins	let cos_obl = c / c.hypot(sh);
+PORT-ONLY	terrain/src/belt.rs:1077	margins	let l = dx.hypot(dy).max(1e-9);
+PORT-ONLY	terrain/src/belt.rs:1331	build_belt	let d = ddx.hypot(ddy);
+PORT-ONLY	terrain/src/belt/structure.rs:728	front_field	let g = gx.hypot(gy);
+PORT-ONLY	terrain/src/belt/structure.rs:814	whalebacks	dx.hypot(dy)
+PORT-ONLY	terrain/src/belt/structure.rs:869	nose	v *= 1.0 - (1.0 - cand.low[q]) * (-((t * got - cand.knot[q]) / SADDLE_KM).powi(2)).exp();
+PORT-ONLY	terrain/src/belt/structure.rs:993	candidates	sum += (len_med * (sigma * ndtri(u(DRAW_LENGTHS + q as u64))).exp()).clamp(len_clip.0, len_clip.1);
+PORT-ONLY	terrain/src/belt/structure.rs:1085	place	let nn = ax.hypot(ay);
+PORT-ONLY	terrain/src/belt/structure.rs:1199	strike_share	let d = dx.hypot(dy);
+PORT-ONLY	terrain/src/edifice_furrows.rs:187	edifice_furrow_at	let d = dx.hypot(dy);
+PORT-ONLY	terrain/src/edifice_pits.rs:136	from_volcanic_field	let d = ((i % gw) as f64 - px).hypot((i / gw) as f64 - py);
+PORT-ONLY	terrain/src/edifice_pits.rs:198	flank_mask_from_volcanic_field	if ((i % gw) as f64 - e.cx).hypot((i / gw) as f64 - e.cy) < SUMMIT_T * e.r {
+PORT-ONLY	terrain/src/foreland.rs:267	factors_at	let w = (-(d - dmin) / BLEND_KM2).exp();
+PORT-ONLY	terrain/src/geology.rs:982	build_geology	let t = (x as f64 - e.cx).hypot(y as f64 - e.cy) / e.r;
+PORT-ONLY	terrain/src/geology/beds.rs:410	band	let dz = dx.hypot((i / gw) as f64 - (j / gw) as f64) * c;
+PORT-ONLY	terrain/src/lava_flows.rs:430	normalise	let l = x.hypot(y);
+PORT-ONLY	terrain/src/lava_flows.rs:471	walk	let slope = gx.hypot(gy) * slope_k;
+PORT-ONLY	terrain/src/lava_flows.rs:519	walk	if (x - px).hypot(y - py) * kpc < STALL_NET_KM {
+PORT-ONLY	terrain/src/lava_flows.rs:719	lava_benches	let d = ux.hypot(uy);
+PORT-ONLY	terrain/src/lava_flows.rs:908	hits_at	let d_km = (x - (ax + dx * t)).hypot(y - (ay + dy * t)) * kpc;
+PORT-ONLY	terrain/src/lib.rs:3656	stamp_one_crater	let keep = |frac: f64| tau.map_or(1.0, |t| (-t / (frac * frac)).exp());
+PORT-ONLY	terrain/src/lib.rs:3871	poisson_sample	let l = (-lambda).exp();
+PORT-ONLY	terrain/src/rift_trend.rs:139	rift_trend	if !(rx.is_finite() && ry.is_finite()) || rx.hypot(ry) < 1e-12 {
+PORT-ONLY	terrain/src/vector.rs:416	trace_ridgelines	d8[((dy + 1) * 3 + (dx + 1)) as usize] = (dx as f64).hypot(dy as f64);
+PORT-ONLY	terrain/src/volcano_kinds.rs:520	late_kinds	q != k && crate::volcano_attr::summit_zone_t(o).is_some_and(|zt| (sx - o.cx).hypot(sy - o.cy) < o.r * zt + clear_r)
+PORT-ONLY	terrain/src/volcano_kinds.rs:632	late_kinds	let t = (x as f64 - sx).hypot(y as f64 - sy) / r_cells;
+PORT-ONLY	terrain/src/volcano_kinds.rs:738	fill_new_pockets	if (x - sx).hypot(y - sy) <= r_cells {
+PORT-ONLY	terrain/src/volcano_kinds.rs:856	supervolcano_site	let d = sea_pts.iter().map(|&(a, b)| (a - x as f64).hypot(b - y as f64)).fold(f64::INFINITY, f64::min);
+PORT-ONLY	urban/src/field.rs:460	block_outline_corners	if p.last().is_none_or(|l: &(f64, f64)| (l.0 - v.x).hypot(l.1 - v.y) >= 6.0) {
+PORT-ONLY	urban/src/field.rs:466	block_outline_corners	(a.0 - b.0).hypot(a.1 - b.1) < 6.0
+PORT-ONLY	urban/src/setback.rs:454	tobler_kmh	6.0 * (-3.5 * (slope + 0.05).abs()).exp()
+PORT-ONLY	urban/src/stretch.rs:223	dist	self.max_rf * (ds / reach).hypot(t / self.plan.across_m)
+PORT-ONLY	urban/src/wallhug.rs:263	envelope	let r = dx.hypot(dy);
+TEST-ONLY	civ/src/landmark/m8_geo_tests.rs:23	col_world	cor[y * gw + x] = corridor * (-dd / 20.0).exp();
+TEST-ONLY	civ/src/landmark/raised_kinds_tests.rs:155	temple_world	field[y * gw + x] += h * (-d2 / 4.0).exp();
+TEST-ONLY	godot/src/asset_bridge_move_tests.rs:138	the_session_bake_filter_reaches_the_pack_report	let r = (f64::from(x) + 0.5 - 256.0).hypot(f64::from(y) + 0.5 - 256.0);
+TEST-ONLY	godot/src/asset_bridge_move_tests.rs:167	the_session_bake_filter_reaches_the_line_art_working_image	let r = (f64::from(x) + 0.5 - 256.0).hypot(f64::from(y) + 0.5 - 256.0);
+TEST-ONLY	godot/src/junction_census.rs:67	junction_census	let mut d: Vec<f64> = on.settlements.iter().filter(|t| larger(t)).map(|t| (t.placement.x as f64 - s.placement.x as f64).hypot(t.placement.y as f64 - s.placement.y as f64)
+TEST-ONLY	godot/src/river_leg_current_census.rs:128	poly_len	p.windows(2).filter(|w| (w[1].0 - w[0].0).abs() <= gw as f64 / 2.0).map(|w| (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1)).sum()
+TEST-ONLY	godot/src/river_leg_current_census.rs:168	measure_river_leg_current	let step_km = |a: usize, b: usize| wrap_dx((b % gw) as f64 - (a % gw) as f64).hypot((b / gw) as f64 - (a / gw) as f64) * cell_km;
+TEST-ONLY	godot/src/river_leg_current_census.rs:424	measure_river_leg_current	let d = wrap_dx(places[a].0 - places[b].0).hypot(places[a].1 - places[b].1);
+TEST-ONLY	godot/src/river_leg_current_census.rs:452	measure_river_leg_current	.min_by(|&u, &w| (curve[u].0 - q.0).hypot(curve[u].1 - q.1).total_cmp(&(curve[w].0 - q.0).hypot(curve[w].1 - q.1)))
+TEST-ONLY	godot/src/river_leg_current_census.rs:606	measure_level_flats	let step_km = |a: usize, b: usize| wrap_dx((b % gw) as f64 - (a % gw) as f64).hypot((b / gw) as f64 - (a / gw) as f64) * cell_km;
+TEST-ONLY	godot/src/river_leg_current_census.rs:837	measure_current_model_im6	let step_km = |a: usize, b: usize| wrap_dx((b % gw) as f64 - (a % gw) as f64).hypot((b / gw) as f64 - (a / gw) as f64) * cell_km;
+TEST-ONLY	godot/src/river_leg_current_census.rs:930	measure_current_model_im6	let d = wrap_dx(places[a].0 - places[b].0).hypot(places[a].1 - places[b].1);
+TEST-ONLY	godot/src/river_leg_current_census.rs:1073	measure_current_model_im6	let arc: f64 = lp.windows(2).map(|w| wrap_dx(w[1].0 - w[0].0).hypot(w[1].1 - w[0].1) * cell_km).sum();
+TEST-ONLY	godot/src/river_leg_current_census.rs:1169	measure_carved_reading_ki	let step_km = |a: usize, b: usize| wrap_dx((b % gw) as f64 - (a % gw) as f64).hypot((b / gw) as f64 - (a / gw) as f64) * cell_km;
+TEST-ONLY	godot/src/sea_site_census.rs:292	seg_dist	((p.0 - a.0 - t * vx).hypot(p.1 - a.1 - t * vy)).abs()
+TEST-ONLY	godot/src/sea_site_census.rs:336	sea_row	let is_end = (f.0 - pp.0).hypot(f.1 - pp.1) < 1.0 || (l.0 - pp.0).hypot(l.1 - pp.1) < 1.0;
+TEST-ONLY	godot/src/sea_site_census.rs:361	sea_row	if ports.iter().all(|pp| (pp.0 - q.0).hypot(pp.1 - q.1) > exempt) {
+TEST-ONLY	godot/src/sea_site_census.rs:378	sea_row	let l = (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1);
+TEST-ONLY	godot/src/sea_site_census.rs:393	sea_row	.map(|a| samples.iter().filter(|o| o.0 != a.0).map(|o| (o.1 - a.1).hypot(o.2 - a.2)).fold(f64::INFINITY, f64::min))
+TEST-ONLY	godot/src/sea_site_census.rs:397	sea_row	if ports.iter().any(|pp| (pp.0 - x).hypot(pp.1 - y) <= junction) {
+TEST-ONLY	godot/src/sea_site_census.rs:413	sea_row	.map(|o| (o.1 - x).hypot(o.2 - y))
+TEST-ONLY	godot/src/sea_site_census.rs:425	sea_row	let touch = samples.iter().any(|q| q.0 == li && (q.1 - x).hypot(q.2 - y) <= junction && samples.iter().any(|o| o.0 != li && (o.1 - q.1).hypot(o.2 - q.2) <= lo));
+TEST-ONLY	godot/src/sea_site_census.rs:427	sea_row	let fork = touch && samples.iter().zip(&apart).any(|(q, &far)| q.0 == li && far > hi && (q.1 - x).hypot(q.2 - y) <= part_r);
+TEST-ONLY	godot/src/sea_site_census.rs:439	sea_row	let l = (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1);
+TEST-ONLY	godot/src/sea_site_census.rs:596	river_port_census	[r.pts.first(), r.pts.last()].into_iter().flatten().any(|q| (q.0 - mx).hypot(q.1 - my) <= 1.5)
+TEST-ONLY	godot/src/town_river_census.rs:1230	loop_len	(b.0 - a.0).hypot(b.1 - a.1)
+TEST-ONLY	godot/src/town_river_census.rs:1260	wall_sharp	if d1.0.hypot(d1.1) < 1e-6 || d2.0.hypot(d2.1) < 1e-6 {
+TEST-ONLY	godot/src/town_river_census.rs:2042	both_banks_audit	let d = |a: Vec2, b: Vec2| (a.x - b.x).hypot(a.y - b.y);
+TEST-ONLY	godot/src/town_river_census.rs:2267	both_banks_audit	if u != t && (qx - x).hypot(qy - y) < OVERLAP_M {
+TEST-ONLY	godot/src/town_river_census.rs:2560	harbour_front_audit	let n = ((b.0 - a.0).hypot(b.1 - a.1) / 4.0).ceil().max(1.0) as usize;
+TEST-ONLY	godot/src/town_river_census.rs:2902	parallel_streets_audit	let d = |a: Vec2, b: Vec2| (a.x - b.x).hypot(a.y - b.y);
+TEST-ONLY	godot/src/town_river_census.rs:3107	river_smooth_audit	if a.0.hypot(a.1) < 0.5 || b.0.hypot(b.1) < 0.5 {
+TEST-ONLY	godot/src/town_river_census.rs:3119	river_smooth_audit	(a.0.hypot(a.1) > 0.5 && b.0.hypot(b.1) > 0.5).then(|| (a.0 * b.1 - a.1 * b.0).atan2(a.0 * b.0 + a.1 * b.1).to_degrees().abs())
+TEST-ONLY	godot/src/town_river_census.rs:3131	river_smooth_audit	let len = (seg[1].0 - seg[0].0).hypot(seg[1].1 - seg[0].1).max(1e-9);
+TEST-ONLY	godot/src/town_river_census.rs:3254	cs0_sea_across_river	let d = |k: usize| { let (x, y) = at(k); (x - market.0).hypot(y - market.1) };
+TEST-ONLY	godot/src/town_river_census.rs:3584	cs0_hazard_census	map_err = map_err.max(((gm.0 - sx - 0.5 - mx).hypot(gm.1 - sy - 0.5 - my)) * mpc);
+TEST-ONLY	godot/src/town_river_census.rs:3611	cs0_hazard_census	let n = (((e.2 - e.0).hypot(e.3 - e.1)) / 4.0).ceil().max(1.0) as usize;
+TEST-ONLY	godot/src/town_river_census.rs:3632	cs0_hazard_census	let da = (lat(a) - market.0).hypot(lat_y(a) - market.1);
+TEST-ONLY	godot/src/town_river_census.rs:3633	cs0_hazard_census	let db = (lat(b2) - market.0).hypot(lat_y(b2) - market.1);
+TEST-ONLY	godot/src/town_river_census.rs:3641	cs0_hazard_census	let l = dir.0.hypot(dir.1);
+TEST-ONLY	godot/src/town_river_census.rs:3648	cs0_hazard_census	(0..grid.len()).filter(|&k| grid[k] == b'3').min_by(|&a, &b2| ((lat(a) - market.0).hypot(lat_y(a) - market.1)).total_cmp(&(lat(b2) - market.0).hypot(lat_y(b2) - market.1)
+TEST-ONLY	godot/src/town_river_census.rs:3682	cs0_hazard_census	let in_cap: Vec<usize> = (0..grid.len()).filter(|&k| land[k] && (lat(k) - market.0).hypot(lat_y(k) - market.1) <= cap).collect();
+TEST-ONLY	godot/src/town_river_census.rs:3707	cs0_hazard_census	let l = ux.hypot(uy);
+TEST-ONLY	godot/src/way_census.rs:307	audit_at	let d = |p: (f64, f64), q: (f64, f64)| (p.0 - q.0).hypot(p.1 - q.1);
+TEST-ONLY	godot/src/way_census.rs:622	diagnose_remaining_overlaps	.map(|&o| ((c % rw) as f64 - (o % rw) as f64).hypot((c / rw) as f64 - (o / rw) as f64))
+TEST-ONLY	godot/src/way_census.rs:744	drawn_way_distance	let d = (x as f64 + 0.5 - p.0).hypot(y as f64 + 0.5 - p.1);
+TEST-ONLY	godot/src/way_census.rs:824	drawn_way_cells	let len = (s[1].0 - s[0].0).hypot(s[1].1 - s[0].1);
+TEST-ONLY	godot/src/way_census.rs:851	track_detours	let straight = (a.0 - b.0).hypot(a.1 - b.1);
+TEST-ONLY	godot/src/way_census.rs:995	sea_route_line	let len = (s[1].0 - s[0].0).hypot(s[1].1 - s[0].1);
+TEST-ONLY	godot/src/way_census.rs:1000	sea_route_line	if (x - first.0).hypot(y - first.1) <= 1.0 || (x - last.0).hypot(y - last.1) <= 1.0 {
+TEST-ONLY	godot/src/way_census.rs:1162	diagnose_track_detours	let straight = (a.0 - b.0).hypot(a.1 - b.1);
+TEST-ONLY	godot/src/way_census.rs:1183	diagnose_track_detours	(a.0 - p0.0 - sx * t).hypot(a.1 - p0.1 - sy * t) <= 4.0
+TEST-ONLY	godot/src/way_drag_window_census.rs:43	controls	let len = (b.0 - a.0).hypot(b.1 - a.1);
+TEST-ONLY	godot/src/way_join_census.rs:107	beside_runs	best = best.min((s[0] + dx * t - x).hypot(s[1] + dy * t - y));
+TEST-ONLY	godot/src/way_join_census.rs:129	beside_runs	let m = ((b.0 - a.0).hypot(b.1 - a.1) / BESIDE_STEP).ceil().max(1.0) as usize;
+TEST-ONLY	godot/src/way_join_census.rs:275	measure_planner_way_join_and_river_offers	let d = dx.hypot(pa.1 - pb.1);
+TEST-ONLY	godot/src/way_join_census.rs:293	measure_planner_way_join_and_river_offers	pairs.push((dx.hypot(places[i].1 - places[j].1), i, j));
+TEST-ONLY	godot/src/way_join_census.rs:459	find_v_detours	let d = (places[a].0 - places[b].0).hypot(places[a].1 - places[b].1);
+TEST-ONLY	godot/src/way_join_census.rs:472	find_v_detours	best = best.min((sg[0].0 + dx * t - q.0).hypot(sg[0].1 + dy * t - q.1));
+TEST-ONLY	godot/src/way_join_census.rs:513	find_v_detours	let d = (sg[0].0 + dx * t - q.0).hypot(sg[0].1 + dy * t - q.1);
+TEST-ONLY	terrain/src/belt/dissect/tests.rs:949	the_rock_factor_is_read_at_the_networks_blocks	assert!(f[5 * gw + 13] <= (l4 / 16.0).exp() + 1e-12, "the speck's own cell reads {}", f[5 * gw + 13]);
+TEST-ONLY	terrain/src/belt/structure/tests.rs:297	across_spacing	let n = tx.hypot(ty);
+TEST-ONLY	terrain/src/belt/structure/tests.rs:443	axes_are_ordered_lines_in_planet_km	let d = (w[1].x_km - w[0].x_km).hypot(w[1].y_km - w[0].y_km);
+TEST-ONLY	terrain/src/geology/beds/tests.rs:190	the_warp_moves_every_rock_lookup_by_up_to_fifty_km	big += usize::from(wx.hypot(wy) > 10.0);
+TEST-ONLY	urban/src/astar/tests.rs:396	js_hypot_is_used_for_the_heuristic_not_f64_hypot	.filter(|&(dx, dy)| js_hypot(dx, dy) != dx.hypot(dy))
+TEST-ONLY	urban/src/astar/tests.rs:398	js_hypot_is_used_for_the_heuristic_not_f64_hypot	assert_eq!(disagreements, 1398, "the js_hypot / f64::hypot divergence changed");
+TEST-ONLY	urban/src/astar/tests.rs:402	js_hypot_is_used_for_the_heuristic_not_f64_hypot	assert!(d.hypot(d) < 11.0);
+TEST-ONLY	urban/src/graph/tests.rs:472	hypot_threshold_decides_a_snap_that_f64_hypot_would_decide_differently	assert!(d.hypot(d) < 11.0);
+TEST-ONLY	urban/src/stretch/tests.rs:175	the_frame_reads_along_and_across_the_river_at_their_own_scales	assert!((d(3720.0, RIVER_Y - 180.0) - 720.0 * 0.5f64.hypot(0.5)).abs() < 1e-9);
+UNSURE (paired)	civ/src/lib.rs:5300	explain_settlement_suitability	score: clamp01(1.0 / (1.0 + (-6.0 * (z - 0.5)).exp())) as f32,
+UNSURE (paired)	civ/src/lib.rs:15944	jp_resupply_walk	cum[k] = cum[k - 1] + adx.min(gw as f64 - adx).hypot(dy) * cell_km;
+UNSURE (paired)	civ/src/lib.rs:18611	jp_derive_stages_spliced	adx.min(gw as f64 - adx).hypot(b.1 - a.1) * cell_km
+UNSURE (paired)	terrain/src/volcano_attr.rs:426	winner_at	let d = (x - e.cx).hypot(y - e.cy);
+UNSURE (paired)	terrain/src/volcano_attr.rs:456	top2_at	let d = (x - e.cx).hypot(y - e.cy);
+UNSURE (paired)	terrain/src/volcano_attr.rs:490	owner_of	let d = (x - e.cx).hypot(y - e.cy);
+UNSURE (paired)	terrain/src/volcano_kinds.rs:192	reprofile_calderas	let d = dx.hypot(dy);

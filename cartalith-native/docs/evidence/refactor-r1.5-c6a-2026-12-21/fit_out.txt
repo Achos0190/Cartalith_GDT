@@ -1,0 +1,68 @@
+model | params | RMS fit(12) | RMS held-out(4) | RMS leave-one-out(16)
+today, world age 100 Myr | () | 0.472 | 0.461 | 0.469
+today's rate, own age | () | 0.557 | 0.457 | 0.534
+constant | (0.46,) | 0.208 | 0.207 | 0.219
+diffusion D^2, rate refit | (2.8585,) | 0.325 | 0.374 | 0.353
+settling only | (0.45, 0.0281) | 0.206 | 0.183 | 0.224
+settling x erosion 4 m/Myr | (0.52, 0.0199) | 0.194 | 0.171 | 0.207
+settling x erosion, rate refit | (0.5, 0.0199, 0.8891) | 0.176 | 0.169 | nan
+1-sigma ranges f 0.45 0.59 tau 0.005 0.04999999999999999
+rate 1 best (0.5, 0.022) fit 0.176 held 0.165
+rate 2 best (0.51, 0.02) fit 0.182 held 0.164
+rate 4 best (0.52, 0.02) fit 0.194 held 0.171
+rate 8 best (0.53, 0.018) fit 0.211 held 0.203
+rate 20 best (0.57, 0.013) fit 0.227 held 0.235
+rate 78 best (0.66, 0.005) fit 0.27 held 0.235
+chosen (0.52, 0.02) fit 0.194 held 0.17
+name|D|t|H law|orig|now|kept obs|today world|today own|proposal|resid prop|set
+Yilan|1.85|0.0493|262|260|150|0.58|0.82|1.000|0.56|-0.02|fit
+Meteor Crater|1.2|0.0611|169|210|180|0.86|0.62|1.000|0.54|-0.32|HELD
+Wolfe Creek|0.892|0.12|125|178|50|0.28|0.42|0.999|0.52|+0.24|fit
+Tswaing|1.13|0.22|159|209|119|0.57|0.58|0.999|0.52|-0.05|fit
+Lonar|1.88|0.57|267|237.5|150|0.63|0.82|0.999|0.52|-0.12|fit
+Zhamanshin|14.4|0.87|433|348|182|0.52|1.00|1.000|0.52|-0.01|HELD
+Bosumtwi|10.5|1.07|382|598|358|0.60|0.99|1.000|0.51|-0.08|fit
+Pingualuit|3.44|1.4|244|457|409|0.89|0.94|0.999|0.51|-0.39|fit
+Tenoumer|1.9|1.57|269|360|110|0.31|0.83|0.997|0.51|+0.20|fit
+El'gygytgyn|18|3.58|473|665|350|0.53|1.00|1.000|0.50|-0.02|HELD
+Roter Kamm|2.5|4.5|356|470|130|0.28|0.90|0.995|0.49|+0.22|fit
+Ries|24|14.8|531|480|150|0.31|1.00|1.000|0.47|+0.15|fit
+Popigai|100|35.7|940|740|334|0.45|1.00|1.000|0.45|-0.00|fit
+Goat Paddock|5|50|284|325|125|0.38|0.97|0.986|0.26|-0.13|HELD
+Deep Bay|13|99|416|610|320|0.52|1.00|0.996|0.20|-0.32|fit
+Brent|3.8|396|254|700|60|0.09|0.95|0.827|0.00|-0.08|fit
+
+# sensitivity: every original depth from the cited size law instead (published/fill evidence ignored)
+law x 1.0 best (0.61, 0.005) fit 0.268 held 0.239 today 0.429 capped at 1: ['Meteor Crater', 'Pingualuit']
+law x 1.25 best (0.51, 0.005) fit 0.244 held 0.204 today 0.489 capped at 1: ['Pingualuit']
+
+# contested ages: Lonar 0.0375 Myr, Tenoumer 0.021 Myr, Meteor 0.0497 Myr, Roter Kamm 3.7 Myr, Brent 453 Myr
+best (0.52, 0.005) fit 0.197 held 0.181
+
+# old craters never used in the fit: eroded depth measured (Degeai and Peulvast 2006), predicted share kept
+Clearwater East H 452 measured rate 0.8 m/Myr | rule at 4 m/Myr removes 1148 m, kept 0.04 | with its own measured erosion kept 0.31 | today 0.9973
+Rochechouart H 494 measured rate 3.4 m/Myr | rule at 4 m/Myr removes 828 m, kept 0.1 | with its own measured erosion kept 0.12 | today 0.9983
+Manicouagan H 901 measured rate 8.0 m/Myr | rule at 4 m/Myr removes 856 m, kept 0.2 | with its own measured erosion kept 0.08 | today 0.9999
+Charlevoix H 746 measured rate 3.6 m/Myr | rule at 4 m/Myr removes 1428 m, kept 0.08 | with its own measured erosion kept 0.09 | today 0.9998
+
+# rims: exp(-0.30 t) times exp(-4 t/H); observed = rim now over original rim
+Meteor Crater|1.2|0.0611|45|48|obs 0.94|today 5.9e-06|rule 0.98
+Tswaing|1.13|0.22|60|45.2|obs 1.33|today 1.3e-06|rule 0.93
+Lonar|1.88|0.57|20|40|obs 0.50|today 0.0074|rule 0.84
+Zhamanshin|14.4|0.87|30.3|360|obs 0.08|today 0.92|rule 0.76
+Bosumtwi|10.5|1.07|190|263|obs 0.72|today 0.85|rule 0.72
+Pingualuit|3.44|1.4|120|137.6|obs 0.87|today 0.23|rule 0.64
+
+# the rule by size, age, setting: share of bowl kept (rim kept)
+4 m/Myr 1.2 km ['0.81(1.00)', '0.52(0.97)', '0.51(0.72)', '0.41(0.04)', '0.16(0.00)', '0.05(0.00)']
+4 m/Myr 5 km ['0.81(1.00)', '0.52(0.97)', '0.51(0.73)', '0.45(0.04)', '0.26(0.00)', '0.13(0.00)']
+4 m/Myr 20 km ['0.81(1.00)', '0.52(0.97)', '0.52(0.73)', '0.48(0.05)', '0.35(0.00)', '0.23(0.00)']
+4 m/Myr 60 km ['0.81(1.00)', '0.52(0.97)', '0.52(0.74)', '0.49(0.05)', '0.40(0.00)', '0.31(0.00)']
+38 m/Myr 1.2 km ['0.81(0.99)', '0.51(0.95)', '0.42(0.59)', '0.05(0.01)', '0.00(0.00)', '0.00(0.00)']
+38 m/Myr 5 km ['0.81(1.00)', '0.52(0.96)', '0.45(0.65)', '0.14(0.01)', '0.00(0.00)', '0.00(0.00)']
+38 m/Myr 20 km ['0.81(1.00)', '0.52(0.96)', '0.48(0.69)', '0.24(0.02)', '0.01(0.00)', '0.00(0.00)']
+38 m/Myr 60 km ['0.81(1.00)', '0.52(0.97)', '0.49(0.70)', '0.32(0.03)', '0.04(0.00)', '0.00(0.00)']
+367 m/Myr 1.2 km ['0.79(0.98)', '0.42(0.78)', '0.06(0.08)', '0.00(0.00)', '0.00(0.00)', '0.00(0.00)']
+367 m/Myr 5 km ['0.80(0.98)', '0.46(0.85)', '0.14(0.20)', '0.00(0.00)', '0.00(0.00)', '0.00(0.00)']
+367 m/Myr 20 km ['0.81(0.99)', '0.49(0.90)', '0.25(0.35)', '0.00(0.00)', '0.00(0.00)', '0.00(0.00)']
+367 m/Myr 60 km ['0.81(0.99)', '0.50(0.93)', '0.32(0.46)', '0.00(0.00)', '0.00(0.00)', '0.00(0.00)']

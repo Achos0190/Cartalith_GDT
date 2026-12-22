@@ -1,0 +1,73 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+open ok=true
+CALL page int
+ERROR: [panic crates\cartalith-godot\src\export_raster.rs:1203]
+  FromGodot::from_variant() failed: cannot convert from INT to STRING: 4
+  in WorldGen::export_print_sheet
+   at: godot_core::private::install_godot_rust_hook::{{closure}} (C:\Users\Vincent\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\godot-core-0.5.6\src\private.rs:333)
+   GDScript backtrace (most recent call first):
+       [0] _case (C:/cw/fx06s/wrong_type_probe.gd:26)
+       [1] _init (C:/cw/fx06s/wrong_type_probe.gd:18)
+(backtrace disabled, run application with `RUST_BACKTRACE=1` environment variable)
+SCRIPT ERROR: Bug: Invalid call error code 1337.
+   at: _case (C:/cw/fx06s/wrong_type_probe.gd:26)
+   GDScript backtrace (most recent call first):
+       [0] _case (C:/cw/fx06s/wrong_type_probe.gd:26)
+       [1] _init (C:/cw/fx06s/wrong_type_probe.gd:18)
+CALL page null
+ERROR: [panic crates\cartalith-godot\src\export_raster.rs:1203]
+  FromGodot::from_variant() failed: cannot convert from NIL to STRING: null
+  in WorldGen::export_print_sheet
+   at: godot_core::private::install_godot_rust_hook::{{closure}} (C:\Users\Vincent\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\godot-core-0.5.6\src\private.rs:333)
+   GDScript backtrace (most recent call first):
+       [0] _case (C:/cw/fx06s/wrong_type_probe.gd:26)
+       [1] _init (C:/cw/fx06s/wrong_type_probe.gd:18)
+(backtrace disabled, run application with `RUST_BACKTRACE=1` environment variable)
+SCRIPT ERROR: Bug: Invalid call error code 1337.
+   at: _case (C:/cw/fx06s/wrong_type_probe.gd:26)
+   GDScript backtrace (most recent call first):
+       [0] _case (C:/cw/fx06s/wrong_type_probe.gd:26)
+       [1] _init (C:/cw/fx06s/wrong_type_probe.gd:18)
+CALL landscape string
+ERROR: [panic crates\cartalith-godot\src\export_raster.rs:1204]
+  FromGodot::from_variant() failed: cannot convert from STRING to BOOL: "yes"
+  in WorldGen::export_print_sheet
+   at: godot_core::private::install_godot_rust_hook::{{closure}} (C:\Users\Vincent\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\godot-core-0.5.6\src\private.rs:333)
+   GDScript backtrace (most recent call first):
+       [0] _case (C:/cw/fx06s/wrong_type_probe.gd:26)
+       [1] _init (C:/cw/fx06s/wrong_type_probe.gd:18)
+(backtrace disabled, run application with `RUST_BACKTRACE=1` environment variable)
+SCRIPT ERROR: Bug: Invalid call error code 1337.
+   at: _case (C:/cw/fx06s/wrong_type_probe.gd:26)
+   GDScript backtrace (most recent call first):
+       [0] _case (C:/cw/fx06s/wrong_type_probe.gd:26)
+       [1] _init (C:/cw/fx06s/wrong_type_probe.gd:18)
+CALL date int
+ERROR: [panic crates\cartalith-godot\src\export_raster.rs:1211]
+  FromGodot::from_variant() failed: cannot convert from INT to STRING: 20261221
+  in WorldGen::export_print_sheet
+   at: godot_core::private::install_godot_rust_hook::{{closure}} (C:\Users\Vincent\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\godot-core-0.5.6\src\private.rs:333)
+   GDScript backtrace (most recent call first):
+       [0] _case (C:/cw/fx06s/wrong_type_probe.gd:26)
+       [1] _init (C:/cw/fx06s/wrong_type_probe.gd:18)
+(backtrace disabled, run application with `RUST_BACKTRACE=1` environment variable)
+SCRIPT ERROR: Bug: Invalid call error code 1337.
+   at: _case (C:/cw/fx06s/wrong_type_probe.gd:26)
+   GDScript backtrace (most recent call first):
+       [0] _case (C:/cw/fx06s/wrong_type_probe.gd:26)
+       [1] _init (C:/cw/fx06s/wrong_type_probe.gd:18)
+CALL page absent
+ANSWER page absent -> { "ok": false, "error": "unknown page size \"\"" }
+CALL valid
+ANSWER valid -> { "ok": true, "path": "<out>", "bytes": 6360, "page_mm": [297.0, 210.0], "image_px": [400, 300], "map_mm": [212.0, 159.0], "scale_denominator": 3018867.9245283, "bar_km": 100.0, "dpi": 47.9245283018868 }
+valid pdf sha256 101462831ecfeb203b1fe063665a8508aa25d575944c219b90d72411d711bbbf
+END still running

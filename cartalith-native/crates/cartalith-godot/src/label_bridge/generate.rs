@@ -288,6 +288,9 @@ impl WorldGen {
             out.set("classes", &Array::<VarDictionary>::new());
             return out;
         }
+        // FX-06: the five `expect`s below cannot fire. `self.labels` is `Some` from here on (the return above), and no
+        // call in this body clears it: only `absorb`, `project_open` and the world imports assign it. `generated` is
+        // set by `LabelBridge::place`, called just before it is read.
 
         // ---- fold `options` into the retained settings ----
         let mut lake_min_cells = LAKE_LABEL_MIN_CELLS;

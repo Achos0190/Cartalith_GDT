@@ -94,7 +94,7 @@ fn members(bytes: &[u8]) -> Vec<Member> {
             let mut e = z.by_index_raw(i).expect("a raw member");
             let mut raw = Vec::new();
             e.read_to_end(&mut raw).expect("raw bytes");
-            (e.name().to_string(), method_name(e.compression()), raw)
+            (e.name().unwrap().into_owned(), method_name(e.compression()), raw)
         };
         let mut dec = Vec::new();
         z.by_index(i).expect("a member").read_to_end(&mut dec).expect("decompressed bytes");

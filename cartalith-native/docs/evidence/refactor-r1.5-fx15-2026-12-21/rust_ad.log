@@ -1,0 +1,23 @@
+== plates
+
+running 2 tests
+nearest rounding boundary: 3.054158554505193e-6 plates at 2172 km
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 284 filtered out; finished in 0.01s
+
+== stroke_simplify, committed fixtures
+
+running 2 tests
+distances compared: 2400
+.strokes, points, kept by kind: {"captured axis": (34, 2432, 197), "captured curve": (35, 1828, 1127), "captured loop": (34, 2316, 1269), "captured retrace": (34, 2055, 1006), "captured scribble": (35, 2415, 1906), "captured straight": (34, 1687, 500), "captured zigzag": (34, 2356, 1466), "edge all equal": (3, 27, 6), "edge at the tolerance": (12, 36, 31), "edge beyond the ends": (3, 12, 12), "edge closed loop": (3, 99, 55), "edge closed square": (3, 15, 15), "edge collinear": (3, 120, 7), "edge collinear, 32-bit noise": (3, 120, 6), "edge duplicates": (3, 21, 8), "edge ends nearly equal": (4, 16, 16), "edge equal distances": (2, 12, 10), "edge long lattice walk": (1, 5000, 549), "edge none": (1, 0, 0), "edge not a number": (3, 12, 8), "edge one point": (1, 1, 1), "edge there and back": (3, 15, 9), "edge two equal points": (1, 2, 2), "edge two points": (1, 2, 2)}
+.
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 198 filtered out; finished in 0.01s
+
+== stroke_simplify, 20050 strokes
+
+running 2 tests
+distances compared: 200000
+.strokes, points, kept by kind: {"captured axis": (2857, 186685, 15473), "captured curve": (2858, 187669, 120255), "captured loop": (2857, 189649, 119474), "captured retrace": (2857, 184109, 78949), "captured scribble": (2857, 183040, 154760), "captured straight": (2857, 187367, 74936), "captured zigzag": (2857, 183443, 90829), "edge all equal": (3, 27, 6), "edge at the tolerance": (12, 36, 31), "edge beyond the ends": (3, 12, 12), "edge closed loop": (3, 99, 55), "edge closed square": (3, 15, 15), "edge collinear": (3, 120, 7), "edge collinear, 32-bit noise": (3, 120, 6), "edge duplicates": (3, 21, 8), "edge ends nearly equal": (4, 16, 16), "edge equal distances": (2, 12, 10), "edge long lattice walk": (1, 5000, 549), "edge none": (1, 0, 0), "edge not a number": (3, 12, 8), "edge one point": (1, 1, 1), "edge there and back": (3, 15, 9), "edge two equal points": (1, 2, 2), "edge two points": (1, 2, 2)}
+.
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 198 filtered out; finished in 0.21s
+

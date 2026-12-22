@@ -646,11 +646,11 @@ mod tests {
         let buf = zip_region_export(&e, Some(b"{\"seed\":4242}")).expect("zip");
         let mut a = zip::ZipArchive::new(std::io::Cursor::new(&buf)).expect("a readable zip");
         assert_eq!(a.len(), e.entries.len() + 1);
-        assert_eq!(a.by_index_raw(0).expect("entry").name(), "params.json", "unshifted to the front");
+        assert_eq!(a.by_index_raw(0).expect("entry").name().expect("name"), "params.json", "unshifted to the front");
         for i in 0..a.len() {
             let f = a.by_index_raw(i).expect("entry");
-            if f.name().ends_with(".png") {
-                assert_eq!(f.compression(), zip::CompressionMethod::Stored, "{}", f.name());
+            if f.name().expect("name").ends_with(".png") {
+                assert_eq!(f.compression(), zip::CompressionMethod::Stored, "{}", f.name().expect("name"));
             }
         }
     }

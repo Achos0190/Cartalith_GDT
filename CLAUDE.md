@@ -103,8 +103,8 @@ replace reading `README.md`, `DECISIONS.md` and `ARCHITECTURE.md` properly.
 - **Hard rules are enforced, not just written** (owner, 2026-11-29). `.claude/settings.json` runs `.claude/hooks/guard.py`
   before every Bash, PowerShell, edit, write and agent call, against `.claude/hooks/guard_rules.json` and
   `.claude/hooks/budget_policy.json`. **Change a rule in those files, not in a brief.** The guard:
-  - **refuses** git stash, force-push, pushes to any branch but `main` and `claude/cartalith-rust-godot-setup-lhgtgh`
-    (owner, 2026-11-12), `reset --hard`, `clean -f`, `checkout -- .`, `commit -a`, bulk or `.import`/`.uid`/`project.godot`
+  - **refuses** git stash, force-push, pushes to any branch but `main`, `claude/cartalith-rust-godot-setup-lhgtgh`
+    (owner, 2026-11-12) and, for the refactor, `claude/codebase-refactor` (owner, 2026-12-21), `reset --hard`, `clean -f`, `checkout -- .`, `commit -a`, bulk or `.import`/`.uid`/`project.godot`
     staging, edits in `reference/`, `html/`, the retired CHANGELOG or `archive/` (except `archive/OUTSTANDING_DONE_LOG.md`),
     anything that changes an owner save, `timeout`, killing Godot by name, a device uninstall or clear, and drive-wide
     searches;
@@ -275,11 +275,12 @@ current app**; everything else is in `archive/` (one row below), and a name that
 | `ZOOM_REFINEMENT_SCOPE.md` | per-tile zoom refinement generated once and cached; ZR milestones (its §8 records ZR-0's no-go) |
 | `TERRAIN_COMPUTE_METHODS_RESEARCH.md` | sources for cheaper terrain computations at equal fidelity, with licences and exact-vs-§7p verdicts |
 | `MOUNTAIN_BELT_REALISM_STUDY.md` | real collisional belts measured on DEMs (Zagros, Valley and Ridge, Himalaya, Alps, Andes, Rockies) against the port's belts, the causes found by ablation, and a km-based belt design (BR-1…BR-6) with bars and owner decisions (Ruling KB item 2). Evidence in `cartalith-native/docs/evidence/mountain-belt-study-2026-12-13/` |
-| `CODEBASE_REFACTOR_PROPOSAL.md` | the inventory-and-refactor plan: rules, proof gates, agent roles and ready prompts |
+| `CODEBASE_REFACTOR_PROPOSAL.md` | the refactor's agent rules (§2), proof gates (§5) and model choices (§6.2); its order of work is superseded by `REFACTOR_PLAN.md` |
 | `REFACTOR_PLAN.md` | **the refactor's plan of record** (2026-12-21): phases R2-0, T8, R1.5, RR, R2-R4, every step with its gate, model and rollback; owner decisions are Ruling LC. It supersedes the step lists in the three design documents below |
-| `REFACTOR_DESIGN.md`, `REFACTOR_DESIGN_REVIEW.md`, `CRATE_GRAPH_TARGET.md` | the R1 design reasoning (Fable), its Opus review, the crate-graph target; R0's census is `cartalith-native/docs/evidence/refactor-r0-2026-12-21/` |
+| `REFACTOR_DESIGN.md`, `REFACTOR_DESIGN_REVIEW.md`, `CRATE_GRAPH_TARGET.md` | the R1 design reasoning (Fable), its Opus review, the crate-graph target; R0's census is `cartalith-native/docs/evidence/refactor-r0-2026-12-21/`, the duplicate audit and its Fable review `cartalith-native/docs/evidence/refactor-dup-audit-2026-12-21/` |
+| `POST_REFACTOR_DECISIONS.md` | the owner decisions parked until the refactor lands, each with its evidence and an assumed answer |
 | `CAUSAL_ORDER_DESIGN.md` | the generation pipeline's target causal order (Ruling LC items 8-11): every stage, why it sits where it does, the stage-graph invariants |
-| `CODEBASE_INVENTORY.md` | the refactor's R0 inventory: crate graph, modules, §7p switches read, harnesses, the shell's scripts and menus |
+| `CODEBASE_INVENTORY.md` | a dated inventory (2026-11-16): crate graph, modules, §7p switches read, harnesses, the shell's scripts and menus. The refactor uses the R0 census instead (the `REFACTOR_DESIGN.md` row) |
 | `STYLO2_PEN_PROPOSAL.md` | the OnePlus Stylo 2 pen integration (the Kotlin plugin design behind Ruling EK) |
 | `DELTA_GEOMETRY_RESEARCH.md` | river delta geometry for the river realism work |
 | `CHRONOS_TIMELINE_DESIGN.md` | Ruling GD's design: one `TimelineItem` read model feeding the year strip, vault timelines, saves; CT-0…CT-9 |

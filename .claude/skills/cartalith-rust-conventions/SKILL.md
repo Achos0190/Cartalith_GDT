@@ -5,7 +5,7 @@ description: >
   advice anywhere else: float precision must match the JS engine rather than
   improve on it, floating-point operations must not be reordered without
   re-running golden-parity tests, NaN comparison differs between JS and Rust,
-  and a panic crossing the gdext boundary can take down the Godot process. Use
+  and a panic in a `#[func]` cuts off the calling GDScript mid-action. Use
   when writing or reviewing Rust in the cartalith-native workspace, choosing
   f32 vs f64, sorting or comparing float arrays, or writing anything callable
   from Godot. Trigger on "which float type", "is this safe to unwrap here",
@@ -63,16 +63,16 @@ changes behaviour.
 
 ## A panic must not cross the gdext boundary
 
-Elsewhere, an unexpected panic ends a task. In `cartalith-godot`, a panic
-unwinding through a GDExtension callback can take down the whole Godot process —
-worse than the JS engine, where a thrown exception in one render call leaves the
-app running.
+Elsewhere, an unexpected panic ends a task. In `cartalith-godot`, gdext 0.5.6
+catches a panic in a `#[func]` and prints an `ERROR`: Godot keeps running, but the
+GDScript that made the call is cut off there, with whatever it had half done.
+Measured on Windows with the debug DLL (FX-06, 2026-12-21); a release build and
+Android are not checked, so do not rely on it.
 
 Every `cartalith-godot` function callable from Godot converts errors from the
 crates beneath it into something Godot can see: a return code, a signal, a
-logged error. Confirm what `gdext` itself does about panics at the boundary when
-you implement this — that behaviour is version-specific, and this file states
-the risk rather than an API (`../../TOOLCHAIN.md`).
+logged error. The behaviour above is version-specific: measure it again after a
+`gdext` upgrade (`../../TOOLCHAIN.md`).
 
 Inside the engine and subsystem crates, ordinary `rust-craft` error rules apply:
 `Result` for what a caller can handle, a panic only for a broken invariant, and

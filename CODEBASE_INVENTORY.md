@@ -1,5 +1,8 @@
 # Codebase inventory
 
+> **A dated cut of 2026-11-16, superseded for the refactor.** The refactor works from the fresh R0 census of 2026-12-21, on
+> `926d06b9`: `cartalith-native/docs/evidence/refactor-r0-2026-12-21/`. Where the two disagree, the census wins.
+
 **R0 of `CODEBASE_REFACTOR_PROPOSAL.md`, written 2026-11-16 by the docs audit (`archive/DOCS_AUDIT_2026-11-16.md`) at `c28e3aa3`.** An index, not a status record: what is built and how far is `cartalith-native/docs/STATUS.md`'s answer. Every figure below was produced by a script over the tree at that commit (the method is section 9); re-run it rather than trust a count here once the tree moves.
 
 ## 1. Dependency graph
