@@ -3403,3 +3403,9 @@ computing plates on the sphere (Ruling IV). Asked when, they chose **with world-
 
 This ends `PARITY_TESTING.md`'s premise and amends Ruling LC item 2 ("JS goldens never move") from that moment on. For
 new work it takes effect in planning now: no new switch is designed to outlive the owner's approval only for parity.
+
+(Ruling LC, continued)
+
+25. **Wide rivers approved on their pictures** (owner, 2026-12-22, OG-10): `r1.5-shell-followup` merges once checked. **The
+    town framing will also read the drawn river** (`drawn_river`), as its own step with pictures: hamlet 86 on seed 1200
+    loses its river because the frame follows the town model's river instead.
