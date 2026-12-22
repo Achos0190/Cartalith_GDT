@@ -1,0 +1,28 @@
+# ref = before, run = after
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+declutter desktop             2      2    1        362        0       70          0  FAIL
+      - declutter_desktop_circles_fit.png: 455172 px differ OUTSIDE the mask, bbox x0..1599 y116..874 (frame 1600x900)
+      - declutter_desktop_fit.png: 455047 px differ OUTSIDE the mask, bbox x0..1599 y116..874 (frame 1600x900)
+      - OK LINE MISSING x1: PASS B1 pins in the visible window 151 of 525 candidate places (0.29) <= 0.60
+      - OK LINE MISSING x1: PASS B1 shown at fit 155 >= 8 (the map is not blanked)
+      - OK LINE MISSING x1: PASS B1 shown places at fit 151 <= 160 (155 pins)
+      - OK LINE MISSING x1: PASS B4 2x zoom shows more pins (155 -> 285)
+      - OK LINE MISSING x1: PASS B4b law off: 2x zoom shows more pins (155 -> 285)
+      - OK LINE MISSING x1: PASS B7 every hidden pin (352) has a conflicting shown pin of equal or higher rank (0 without)
+      - OK LINE MISSING x1: PASS C6 the Pins set differs from the Circles set (352 vs 281) and equals its own walk
+      - OK LINE MISSING x1: PASS some pin is hidden at the fit zoom (352)
+declutter tablet              2      2    1     121297  1381725       70          0  FAIL
+      i info: declutter_tablet_circles_fit.png: 690899 px outside the mask, bbox x0..1699 y164..975 (frame 1700x1000)
+      i info: declutter_tablet_fit.png: 690826 px outside the mask, bbox x0..1699 y164..975 (frame 1700x1000)
+      - declutter_tablet_export_circles.png: BYTE MISMATCH, PIXELS DIFFER (246428 px) (sha256 9c2b8724bb89 vs c9ddf6d1846c)
+      - declutter_tablet_export_pins.png: BYTE MISMATCH, PIXELS DIFFER (163095 px) (sha256 9f90722190a1 vs 3618ada57444)
+      - OK LINE MISSING x1: PASS X1 [circles] the export is not blanked (224 landmarks, 183 settlements)
+      - OK LINE MISSING x1: PASS X1 [circles] the export thins (224+183 < 507+246)
+      - OK LINE MISSING x1: PASS X1 [pins] the export is not blanked (163 landmarks, 60 settlements)
+      - OK LINE MISSING x1: PASS X1 [pins] the export thins (163+60 < 507+246)
+      - OK LINE MISSING x1: PASS X4 [pins] the export draws all 186 thinned settlements as dots (0 not)
+      - OK LINE MISSING x1: PASS X6 [circles] an export landmark head follows the screen's pin law, floor magnified by the gain (0 of 60 off; 60 floored; gain 2.04)
+      - OK LINE MISSING x1: PASS X6 [pins] an export landmark head follows the screen's pin law, floor magnified by the gain (0 of 60 off; 60 floored; gain 2.04)
+      - OK LINE MISSING x1: PASS X6b [circles] the size-law branch is reached (law 58.6 px > floor 29.3 px at 40 units)
+      - OK LINE MISSING x1: PASS X6b [pins] the size-law branch is reached (law 58.6 px > floor 29.3 px at 40 units)
+2 cells, 8 frames compared, 140 reference check lines, 2 cell(s) failed -> FAIL
