@@ -3597,14 +3597,16 @@ func _fill_faction_economy(parent: Control) -> void:
 	## is one press away, as it was under the old heading.
 	var sec := category_expander(parent, "By faction")
 	var grp := DccWidgets.group(sec, "Territory, food and resources", false)
-	var names := bridge.get_factions()
+	## Faction id -> name. An id is NOT a place in `get_factions()`: ids start at 1 and the array at 0, so `names[f]` on the
+	## array printed every row under the next faction's name (Ruling LC item 24).
+	var names := {}
+	for fr in bridge.get_factions():
+		names[int((fr as Dictionary).get("id", -1))] = String((fr as Dictionary).get("name", ""))
 	var claims_absent := false
 	for r in rows:
 		var d: Dictionary = r
 		var f := int(d.get("faction", 0))
-		var label := "Faction %d" % f
-		if f < names.size():
-			label = String((names[f] as Dictionary).get("name", label))
+		var label := String(names.get(f, "Faction %d" % f))
 		## `civ_faction_economy`'s own doc: with no claim grid every figure
 		## below except `pop` is omitted, not zero -- the aggregate has no
 		## cells to sum over, and a zero here would read as a real answer.
