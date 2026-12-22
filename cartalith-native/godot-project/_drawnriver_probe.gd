@@ -1,6 +1,6 @@
 extends Node
 ## Ruling LC item 25 (step LC-25, 2026-12-22): a town's opening frame, the dock's thumbnail and the City Viewer alike, is
-## fitted to the river the picture DRAWS (`CityViewerWindow.fit_with_water` over `urban_shore.gd`'s `draws_map_river`).
+## fitted to the river the picture DRAWS wherever it would show little water without that (`CityViewerWindow.fit_with_water` over `urban_shore.gd`'s `draws_map_river`).
 ## HEADLESS: nothing here reads a pixel; the pictures come from `_shellc_dump_probe.tscn` and `_viewerframe_probe.tscn`.
 ##
 ##   godot --headless --path <project copy> _drawnriver_probe.tscn                                 literal checks

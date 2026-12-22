@@ -5,6 +5,8 @@ usage: python -I drawnriver_measure.py <seed>=<file.jsonl> ...
 under the town: the map's strokes where the layout carries them, else the model's band, and the sea and lake quads. Its share is
 measured on the whole picture (letterbox included) of the dock's square and of a wide 5:3 City Viewer, WITHOUT the town drawn
 over it, so a real picture shows somewhat less. "Houses" is their size against a frame that ignores the water (100 %).
+Last, how close each town that a refit to the drawn river would move lies to the threshold (`DRAWN_FIT_SHOWN`): the water of the picture
+that shows least in the frame of before.
 Exit 1 when a frame leaves out a house, wall or quay point that the old one held.
 """
 import json, math, sys
@@ -70,6 +72,7 @@ def load(f):
         t["move"] = moved(t)
         t["out"] = (outside(t, t["old"]), outside(t, t["new"]))
         t["w"] = [water(t, t[b], a) for a in (1, 5 / 3) for b in ("old", "new")]
+        t["least"] = min(t["w"][0], t["w"][2])
         t["h"] = [houses(t, t[b], a) for a in (1, 5 / 3) for b in ("old", "new")]
     return out
 
@@ -95,4 +98,7 @@ if __name__ == "__main__":
             if t["move"] > 10 or t["w"][1] < t["w"][0] - 3:
                 print("| %d %s | %s, %s | %.0f / %.0f | %.0f x %.0f | %.0f x %.0f | %.0f | %.1f -> %.1f | %.1f -> %.1f | %.0f -> %.0f | %.0f -> %.0f |" % (
                     t["id"], t["name"], t["kind"], t["site"], t["river_w"], max(t["drawn_w"]), *t["old"][2:], *t["new"][2:], t["move"], *t["w"], *t["h"]))
+        near = sorted((t for t in M if max(abs(a - b) for a, b in zip(t["refit"], t["old"])) > 0.01), key=lambda t: t["least"])
+        print("\nLeast water of the two pictures before, %; R = refitted to the drawn river, - = left as it was:")
+        print(", ".join("%.1f %s %d" % (t["least"], "R" if t["new"] != t["old"] else "-", t["id"]) for t in near))
     sys.exit(1 if bad else 0)

@@ -1,72 +1,71 @@
-# LC-25: the town framing follows the river that is drawn on the map
+# LC-25: a town's frame follows the river that is drawn on the map, where that helps
 
-2026-12-22, branch `r1.5-drawn-river` from `c1dfc4097`. GDScript only, the DLL is `8b61b6c13`'s. Ruling LC item 25.
-**It moves pictures: it waits unmerged for the owner's eye (`pictures/`, OG-10).**
+2026-12-22, branch `r1.5-drawn-river`. GDScript only, DLL of `8b61b6c13`. Ruling LC item 25 and its continuation ("only where it helps").
+**It moves pictures: it waits unmerged for the owner's eye (`pictures/`, OG-10).** The first form, which refitted every town with a drawn
+river, is commit `9c49d13cb`; its evidence is in `04c53777f`.
 
 ## The rule
 
-- Where the picture draws the map's river (`drawn_river`), the frame is fitted to that river: its bank, and one drawn river width past it.
-  Elsewhere the town model's river counts, as before. `urban_shore.gd::draws_map_river` is the one test; the draws and
-  `CityViewerWindow.fit_with_water` both ask it.
-- Sea and lakes, the 60 % rule and the 10 m rule are unchanged.
-- **One addition, a judgement for the owner: `DRAWN_FIT_MAX_GAP` 0.8.** Water farther from the town than 0.6 of its longer side was never
-  framed. Viknordness's drawn river is 309 m off a town 405 m long (0.76), so without this the town lost even the river it showed.
-  A drawn river may now be 0.8 away. Three hamlets use it, all on seed 1200: 86, 15, 95. The 10 m rule then puts the houses of
-  two just under 60 %: 86 at 59 %, 15 at 58 %. Setting the constant to 0.6 takes this part out alone.
+1. The frame is fitted as before (sea, lakes, the town model's river; the 60 % and 10 m rules).
+2. Where the picture draws the map's river, that frame is judged: does it show its water well? Yes: it stays, to the last digit.
+3. No: the frame is fitted to the drawn river instead: to its bank and one drawn width past it, within the same 60 % and 10 m rules.
 
-## What moves
+- **"Shows its water well"** (`_water_shows`): in both pictures the drawn river, or the sea and lakes, cover at least a tenth
+  (`DRAWN_FIT_SHOWN` 0.1). From the geometry, no pixels. Sea and lakes count, because the water that 31 Revislaislaulabrook shows (38 % of the
+  dock) is mostly its lake; its drawn river alone covers 5 %.
+- **Once per town, not per picture.** The dock previews the City Viewer (S-04), so both keep one frame. It is judged for the dock's square
+  and for a 5:3 canvas, and one of them showing too little is enough to refit. Not for the live window: dragging its edge would
+  make the town jump in size.
+- **Longer reach** (`DRAWN_FIT_MAX_GAP` 0.8, before 0.6) as in the first form. Three towns need it: 86, 15, 95 (seed 1200), which showed no
+  drawn river in the dock at all. Houses there: 59, 58 and 60 %.
 
-| Seed | Towns | With a drawn river | Frame changes | By over 1 % | By over 10 % |
-|---|---|---|---|---|---|
-| 483920 | 238 | 197 | 16 | 16 | 14 |
-| 1200 | 237 | 213 | 16 | 13 | 10 |
+## Why a tenth
 
-"By" is the largest shift of one side of the frame against its longer side. The other 443 towns keep their frame exactly. No town without a
-drawn river moves. Every town over 10 % is in `measure.txt`, with frames in metres, water and houses.
+The drawn river would move the frame of 31 towns. The picture that shows least water, in the frame of before (`measure.txt`):
 
-| Water in the picture, towns with a drawn river | Dock, median | Dock, under 3 % | Viewer, median | Viewer, under 3 % |
+| Seed | Refitted | Left as they were |
+|---|---|---|
+| 483920 | 0.2 0.3 0.9 1.4 2.7 2.7 3.5 3.9 4.2 4.4 5.5 | 14.9 (233), 16.8 (116), 24.1 (31), 34.6, 37.5 |
+| 1200 | 0 0 0 0 0.7 0.9 1.1 2.1 5.2 5.6 7.3 | 18.3, 22.1, 25.2, 31.6 |
+
+Nothing lies between 7.3 and 14.9 %. The nearest town is 2.7 points away (170 Ithlethdell). Two seeds: another world may have a town in that stretch.
+
+## What changes against today
+
+| Seed | Towns | Frame changes | By over 10 % | First form, over 10 % |
 |---|---|---|---|---|
-| 483920 | 18.7 -> 20.1 % | 10 -> 6 | 21.2 -> 23.8 % | 4 -> 1 |
-| 1200 | 20.2 -> 21.2 % | 9 -> 2 | 20.7 -> 22.0 % | 8 -> 3 |
+| 483920 | 238 | 11 | 11 | 14 |
+| 1200 | 237 | 11 | 10 | 10 |
 
-Measured from the geometry without the town drawn over it (`tools/drawnriver_measure.py`); the viewer as a 5:3 canvas.
-86 Viknordness: dock 0.0 -> 3.2 %, viewer 5.3 -> 7.9 %.
+"By" is the largest shift of one side against the frame's longer side. The other 453 towns keep their exact frame. `measure.txt` lists all 21.
 
-**Why 24 towns move by over 10 % though many have nearly the same river.** Three (86, 15, 95) through the longer reach. For 20 the model's
-river touched the houses, and water that touches them asks for no growth; the drawn river is narrower or lies beside it (its bank 0.2 to 49 m
-from the houses), so those towns now get the margin that every town beside a river gets, up to the 60 % limit. One (221) already had a margin,
-now on the drawn river's side.
+- Houses: 19 towns go from 100 % to 58-70 %; 86 from 68 to 59 %, 221 from 70 to 68 %, 150 from 82 to 83 %.
+- The refit helps every one of the 21. Six showed a tenth or more in one picture and hardly any in the other: 96, 109, 215 (483920), 39, 72, 136 (1200).
+- 31, 116 and 233 stay. So do the frames of Ruling LC item 24, except 86, 221 and 150.
+- 86 Viknordness: 0.0 -> 3.2 % water in the dock, 5.3 -> 7.9 % in the viewer.
+- No river at all, before and after: 217 Vikbjorwick (483920) and 29 Qirashushoasis (1200), 0.9 and 1.7 town lengths off. Under 3 % in one
+  picture because the water touches the houses, which asks for no growth: 28, 113, 189, 193, 208 (483920), 59, 131, 227 (1200).
+- No house or wall leaves a frame. In 221 Krunhaskvragpeak one quay street's end is 17 m outside; 66 towns already had such points outside.
 
-**Towns that may be judged worse.** The houses of 22 towns go from 100 % to 58-70 %. In most the river was hardly visible in at least one of the
-two pictures. In 31 Revislaislaulabrook (water in the dock 38 -> 70 %), 116 Vellethshade (30 -> 46 %) and 233 Tibflavoctregum (24 -> 28 %) it
-already showed well in both, so they lose house size for little. 31 and 116 are among the pictures.
-
-**Built parts.** No house or wall that was in a frame leaves it. In 221 Krunhaskvragpeak the end of one quay street is 17 m outside
-(66 towns on the two seeds already had suburb or quay points outside the frame, by the older rule that fits the wall or the houses).
-
-**Still without water:** 29 Qirashushoasis (seed 1200) and 217 Vikbjorwick (483920): the drawn river is 523 and 324 m off, 1.7 and 0.9 of the town.
+Shares are of the picture without the town drawn over it, the viewer as a 5:3 canvas; `water_pixels.txt` has the real pictures' water pixels.
 
 ## Pictures
 
-Left before, right after; dock picture at its real size and enlarged, City Viewer below. `1_` Viknordness; `2_` the five largest changes (many tie
-at 62 %, there the largest gain of water in the dock): 15, 95, 72, 209, 62; `3_` the two doubtful ones, 31 and 116; `4_` two ordinary
-river towns that move by 1 %: 128, 150. `water_pixels.txt`: water-coloured pixels in the real pictures.
-
-In the real pictures of 86 the water goes from 0.2 to 3.3 % in the dock and from 3.9 to 6.3 % in the viewer. No one has looked at the
-sheets yet: they were graded by these numbers only.
+Left today, right with this change; the dock's picture at its real size and enlarged, the City Viewer below. `01_` Viknordness, `02_` to `10_` the
+largest changes (nine; eleven more change by over 10 %, and many tie at 62 %: there those that gain most water), `11_` and `12_` 31 and 116, which stay.
+Graded by the numbers only; nobody has looked at them yet.
 
 ## Gates
 
 | Gate | Result |
 |---|---|
-| `_drawnriver_probe` (headless) | 8 literal checks; both seeds, town 86 included, green |
-| mutants (`mutants.txt`) | 8 of 8 killed; the old line restored is red on the literal case and on the real town 86 |
-| "before" frames against the old code's own (`_shellf_probe --seed` on `c1dfc4097`) | 475 of 475 equal within rounding (0.05 mm) |
-| `_shellf_probe`, `_shellc_probe` | 9 of 9 on both seeds; 42 of 42 |
-| `_viewerframe_probe`, seed 483920 | 10 of 10. It now looks for the water that is drawn |
-| `--check-only` on every touched script, `right_dock.gd`, `shell/app.gd` | 0 errors in the text |
-| GT-has | OK, the 12 known names |
-| not run | GT-frame, the tablet and phone forms, a device, the other probes that open the viewer |
+| `_drawnriver_probe` (headless) | 13 literal checks; both seeds: 86 gets its river, 31, 116 and 233 keep their frame |
+| mutants (`mutants.txt`) | 14 of 14 killed, three of them on the real towns 86 and 31; `no_threshold` takes the threshold away |
+| GT-frame, `factionhub` and `declutter`, desktop, `claude/codebase-refactor`'s scripts against this branch | PASS: 32 frames, 646 check lines, 84 px of note outside the masks, no failure |
+| `_shellf_probe` literal checks, `_shellc_probe` | 6 of 6, 42 of 42 |
+| `_viewerframe_probe`, seed 483920 | 10 of 10 |
+| `--check-only` on every touched script, `right_dock.gd`, `shell/app.gd`; GT-has | 0 errors; the 12 known names |
+| not run | tablet and phone forms, a device, the other probes that open the viewer |
 
 ## Reproduce
 

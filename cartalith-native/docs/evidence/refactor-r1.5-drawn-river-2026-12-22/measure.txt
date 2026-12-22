@@ -1,14 +1,12 @@
 
-## Seed 483920: 238 towns, 197 with drawn strokes, frame changed 16; moved by over 1 % 16, over 10 % 14; new points outside in 1
+## Seed 483920: 238 towns, 197 with drawn strokes, frame changed 11; moved by over 1 % 11, over 10 % 11; new points outside in 1
 dock: water median 18.7 -> 20.1 %, towns under 3 % 10 -> 6, none at all 1 -> 1; houses median 100 -> 100 %, smallest 60 -> 60 %, under 60 % 0 -> 0
-viewer: water median 21.2 -> 23.8 %, towns under 3 % 4 -> 1, none at all 1 -> 1; houses median 100 -> 100 %, smallest 60 -> 60 %, under 60 % 0 -> 0
+viewer: water median 21.2 -> 23.7 %, towns under 3 % 4 -> 1, none at all 1 -> 1; houses median 100 -> 100 %, smallest 60 -> 60 %, under 60 % 0 -> 0
 
 | Town | Site | Model / drawn river, m | Frame before, m | Frame after, m | Moved, % | Water, dock, % | Water, viewer, % | Houses, dock, % | Houses, viewer, % |
 |---|---|---|---|---|---|---|---|---|---|
 | 4 Islaavenmirareach | hamlet, river | 1010 / 1002 | 263 x 139 | 439 x 232 | 62 | 9.8 -> 43.1 | 0.9 -> 38.6 | 100 -> 60 | 100 -> 60 |
-| 116 Vellethshade | hamlet, riverthrough | 284 / 269 | 323 x 115 | 538 x 191 | 62 | 30.1 -> 45.6 | 16.8 -> 43.3 | 100 -> 60 | 100 -> 60 |
 | 62 Tibjunflavarcforum | hamlet, river | 839 / 826 | 287 x 453 | 479 x 755 | 62 | 4.9 -> 40.1 | 4.4 -> 39.5 | 100 -> 60 | 100 -> 60 |
-| 31 Revislaislaulabrook | hamlet, riverthrough | 523 / 515 | 504 x 155 | 840 x 258 | 62 | 38.1 -> 69.5 | 24.1 -> 64.6 | 100 -> 60 | 100 -> 60 |
 | 215 Welailavesnesswick | hamlet, river | 320 / 295 | 291 x 319 | 485 x 532 | 62 | 4.2 -> 41.2 | 21.9 -> 28.9 | 100 -> 60 | 100 -> 60 |
 | 18 Junoctvalulpcastra | hamlet, river | 637 / 616 | 266 x 226 | 444 x 376 | 62 | 1.2 -> 36.3 | 0.2 -> 34.1 | 100 -> 60 | 100 -> 60 |
 | 63 Stokkruntor | hamlet, riverthrough | 400 / 392 | 440 x 286 | 734 x 477 | 62 | 5.9 -> 38.0 | 1.4 -> 32.2 | 100 -> 60 | 100 -> 60 |
@@ -16,11 +14,13 @@ viewer: water median 21.2 -> 23.8 %, towns under 3 % 4 -> 1, none at all 1 -> 1;
 | 96 Florweladeltambend | hamlet, river | 891 / 753 | 329 x 371 | 549 x 618 | 62 | 0.3 -> 35.1 | 11.2 -> 41.1 | 100 -> 60 | 100 -> 60 |
 | 29 Vela'ellorglen | town, river | 415 / 332 | 324 x 789 | 540 x 1189 | 47 | 3.5 -> 27.4 | 4.9 -> 24.9 | 100 -> 66 | 100 -> 66 |
 | 109 Delrevavenshallows | hamlet, river | 1045 / 1037 | 344 x 256 | 573 x 427 | 46 | 16.0 -> 41.8 | 3.9 -> 38.3 | 100 -> 60 | 100 -> 60 |
-| 233 Tibflavoctregum | hamlet, river | 335 / 316 | 746 x 95 | 1089 x 159 | 43 | 23.6 -> 27.5 | 14.9 -> 30.2 | 100 -> 68 | 100 -> 68 |
 | 223 Sevvalopolis | hamlet, river | 207 / 173 | 381 x 262 | 544 x 423 | 40 | 2.7 -> 22.5 | 3.6 -> 22.5 | 100 -> 70 | 100 -> 62 |
 | 221 Krunhaskvragpeak | hamlet, riverthrough | 118 / 110 | 459 x 261 | 473 x 261 | 29 | 12.9 -> 21.6 | 5.5 -> 15.6 | 70 -> 68 | 70 -> 68 |
 
-## Seed 1200: 237 towns, 213 with drawn strokes, frame changed 16; moved by over 1 % 13, over 10 % 10; new points outside in 0
+Least water of the two pictures before, %; R = refitted to the drawn river, - = left as it was:
+0.2 R 18, 0.3 R 96, 0.9 R 4, 1.4 R 63, 2.7 R 209, 2.7 R 223, 3.5 R 29, 3.9 R 109, 4.2 R 215, 4.4 R 62, 5.5 R 221, 14.9 - 233, 16.8 - 116, 24.1 - 31, 34.6 - 128, 37.5 - 235
+
+## Seed 1200: 237 towns, 213 with drawn strokes, frame changed 11; moved by over 1 % 11, over 10 % 10; new points outside in 0
 dock: water median 20.2 -> 21.2 %, towns under 3 % 9 -> 2, none at all 3 -> 1; houses median 100 -> 100 %, smallest 60 -> 58 %, under 60 % 0 -> 2
 viewer: water median 20.7 -> 22.0 %, towns under 3 % 8 -> 3, none at all 4 -> 1; houses median 100 -> 100 %, smallest 60 -> 58 %, under 60 % 0 -> 1
 
@@ -36,3 +36,6 @@ viewer: water median 20.7 -> 22.0 %, towns under 3 % 8 -> 3, none at all 4 -> 1;
 | 191 Morghurngarnward | hamlet, river | 172 / 122 | 263 x 298 | 406 x 444 | 46 | 1.1 -> 16.3 | 0.9 -> 14.1 | 100 -> 67 | 100 -> 67 |
 | 215 Ushharabedir | hamlet, river | 256 / 160 | 367 x 234 | 534 x 369 | 42 | 0.1 -> 18.6 | 0.0 -> 18.2 | 100 -> 69 | 100 -> 63 |
 | 86 Viknordness | hamlet, river | 182 / 163 | 693 x 607 | 799 x 607 | 14 | 0.0 -> 3.2 | 5.3 -> 7.9 | 68 -> 59 | 60 -> 60 |
+
+Least water of the two pictures before, %; R = refitted to the drawn river, - = left as it was:
+0.0 R 15, 0.0 R 95, 0.0 R 215, 0.0 R 86, 0.7 R 123, 0.9 R 191, 1.1 R 72, 2.1 R 136, 5.2 R 150, 5.6 R 39, 7.3 R 170, 18.3 - 153, 22.1 - 187, 25.2 - 165, 31.6 - 147
