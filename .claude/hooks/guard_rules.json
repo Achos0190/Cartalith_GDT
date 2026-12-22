@@ -5,7 +5,8 @@
     "deny_force_push": true,
     "allowed_push_branches": [
       "main",
-      "claude/cartalith-rust-godot-setup-lhgtgh"
+      "claude/cartalith-rust-godot-setup-lhgtgh",
+      "claude/codebase-refactor"
     ],
     "explicit_paths_only": true,
     "deny_stage_regex": "\\.(import|uid)$|project\\.godot$",
