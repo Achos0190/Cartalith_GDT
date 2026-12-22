@@ -10,7 +10,8 @@ extends RefCounted
 ## Must never: run anything the user did not press, or hide a row it has no words for (an unknown kind is shown by its own
 ## name). Preloaded, not a `class_name`, so adding it needs no `--import` pass.
 
-## How the user's own things are called, by the engine's kind (`WorldGen::regen_inventory`): one, then several.
+## How the user's own things are called, by the engine's kind (`WorldGen::regen_inventory`) or the shell's
+## (`DccApp.own_work`): one, then several.
 const KINDS := {
 	"labels": ["label", "labels"],
 	"label_edits": ["change to a map label", "changes to map labels"],
@@ -40,6 +41,16 @@ const KINDS := {
 	"religions": ["religion you made", "religions you made"],
 	"recorded_years": ["recorded year", "recorded years"],
 	"removals": ["thing you removed", "things you removed"],
+	"paint_draft": ["painted stroke not committed yet", "painted strokes not committed yet"],
+	"border_draft": ["border stroke not committed yet", "border strokes not committed yet"],
+	"way_draft": ["road or path you began", "roads and paths you began"],
+	"route_draft": ["route you began", "routes you began"],
+	"label_styles": ["label style you set", "label styles you set"],
+	"label_locks": ["label place you locked", "label places you locked"],
+	"measurements": ["saved measurement", "saved measurements"],
+	"bookmarks": ["bookmark", "bookmarks"],
+	"conflict_draft": ["conflict you began", "conflicts you began"],
+	"stops_draft": ["journey stop you picked", "journey stops you picked"],
 }
 
 ## What a row of the report is about when it has no name of its own, by the engine's kind (`regen_keep::Flag::kind`).

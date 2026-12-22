@@ -12,6 +12,10 @@ extends Node
 ##             again brings the project back
 ##   center    "Center landmasses" twice: the question, the offer to regenerate, the shell's own points turned
 ##   other     another seed on a sculpted world: the lock, then the question with what would be lost
+##   unsaid    one thing of the user's at a time, another seed: the question comes and names it, Cancel keeps it
+##   shape     a project of another extent and shape than the one before it: Generate makes that project again
+##   begun     a road, a conflict and a journey that are begun and not finished: kept by Generate, turned with the map
+##   words     what the assistant says about a rebuild
 ##   old       an older project says what it cannot know; a save without a usable height shows the engine's reason
 ##
 ##   Godot --path <project copy> _regenflow_probe.tscn -- --vp 1600x900 --out <dir> --fixtures <crates dir> [--legs a,b]
@@ -25,7 +29,7 @@ const Finger := preload("res://_finger_helper.gd")
 const Cards := preload("res://shell/regenerate_cards.gd")
 const SEED := 24601
 const KM := 800.0
-const LEGS := ["same", "ask", "waiting", "fail", "center", "other", "old"]
+const LEGS := ["same", "ask", "waiting", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old"]
 
 var app: Node
 var bridge: EngineBridge
@@ -358,6 +362,9 @@ func waiting() -> void:
 	await _press(b, "Waiting list…")
 	_check("the button opens the list", _card("Waiting list") != null)
 	_card("Waiting list").hide()
+	await _press(await _generate_button(), "Generate world")
+	await _idle()
+	_check("made again with nothing new waiting, the list stays shut", _card("Waiting list") == null and Cards.shown_rows(bridge.regenerate_unfitted()).size() > 0)
 	# The sea over what is left: the press is refused, and says why.
 	bridge.param_set("sea_level", 0.6)
 	await _press(await _generate_button(), "Generate world")
@@ -423,6 +430,13 @@ func fail() -> void:
 	# Asked first, because a shell that would quit takes this probe along, with exit code 0.
 	if not _check("closing the app does not simply close it", not app._would_quit_immediately()):
 		return
+	open = func(): opened[0] = await app.open_recent_project(_out.path_join("same_before.ctl"))
+	open.call()
+	await _frames(20)
+	d = _card("Open project")
+	_check("so does the other way to open one", _texts(d).contains("It is lost if you go on"), _texts(d))
+	await _press(_button(d, "Cancel"), "Cancel")
+	_check("and Cancel opens nothing there either", opened[0] == false and bridge.regenerate_held(), opened)
 	app._close_requested()
 	await _frames(10)
 	d = _card("Exit Cartalith")
@@ -501,6 +515,7 @@ func other() -> void:
 	await _press(b, "Generate world")
 	var d := _card("Regenerate this world?")
 	var said := _texts(d)
+	_check("colour marks lie at their kilometres over any world, so they are not named", not said.contains("colour mark"), said)
 	_check("it says why, and what is lost", said.contains("The seed is different, so this is another world.") and said.contains("1 label") and said.contains("1 saved journey") and said.contains("settlements you changed"), said)
 	await _shot("5_another_seed")
 	await _press(_button(d, "Cancel"), "Cancel")
@@ -508,6 +523,153 @@ func other() -> void:
 	app.new_world_dialog.seed_input.value = SEED
 	await _frames()
 	_check("its own seed again: no lock", not bridge.generate_locked() and not ww._gen_btn.disabled)
+
+## One settlement picked for the planner's "Start here", through the app's own selection.
+func _pick_stop(i: int) -> void:
+	app.select("settlement", i)
+	await _frames(3)
+	app.journey_planner_view._stop_start()
+
+## Everything here was lost without a word (checker's fault F3), and alone on a world, so nothing else raises the question.
+func unsaid() -> void:
+	var lone := {
+		"1 painted stroke not committed yet": func(g):
+			g.paint_set_layer("biome")
+			g.paint_set_brush(3, 3.0, 1.0, 0.0, false, true)
+			g.paint_stroke_at(60, 60),
+		"1 border stroke not committed yet": func(g): g.civ_territory_paint_at(60.0, 60.0, 2, 4.0, false),
+		"1 road or path you began": func(g):
+			g.way_begin("track")
+			g.way_append_point(60.0, 60.0),
+		"1 route you began": func(g):
+			g.route_begin("land")
+			g.route_append_stop(60.0, 60.0),
+		"1 label style you set": func(_g): bridge.label_style_set("region", "color", "#aa3322"),
+		"label places you locked": func(g):
+			for q in bridge.auto_label_list():
+				for kind in ["continent", "region", "capital", "city", "town"]:
+					if g.label_lock_set(kind, true, {q["key"]: Vector2(50, 50)}) > 0:
+						return
+					g.label_lock_set(kind, false, {}),
+		"1 conflict you began": func(_g):
+			app.arm_tool("conflict")
+			app._civ_workspace()._conflict_click(60.0, 60.0),
+		"1 saved measurement": func(_g):
+			GlobalTools.recall_measurement(app, "distance", PackedVector2Array([Vector2(50, 50), Vector2(60, 50)]))
+			app.right_dock_ctrl._measure_mode = "distance"
+			app.right_dock_ctrl._on_measure_save()
+			app.arm_tool("inspect"),
+		"1 bookmark": func(_g): app.toggle_bookmark({"kind": "settlement", "id": 3}),
+		"1 journey stop you picked": func(_g): await _pick_stop(3),
+		"1 settlement you changed": func(g):
+			# A drop close to a settlement picks that one and places nothing.
+			var n: int = g.get_settlements().size()
+			for t in g.get_settlements():
+				for d in range(6, 40, 4):
+					g.civ_drop_settlement(float(t["x"]) + d, float(t["y"]), "town", 1, "Handmade", false)
+					if g.get_settlements().size() > n:
+						return,
+	}
+	for words in lone:
+		app.arm_tool("inspect")
+		await _new_world()
+		# But the colour marks an earlier leg drew, which lie over any world.
+		_check("premise: a new world has nothing of the user's", bridge.regenerate_plan()["kept"].all(func(r): return r["kind"] == "colour_marks") and app.own_work().is_empty(), [bridge.regenerate_plan(), app.own_work()])
+		await lone[words].call(bridge.world_gen)
+		await _frames()
+		app.new_world_dialog.seed_input.value = SEED + 1
+		await _frames()
+		var had := str([bridge.regenerate_plan()["kept"], app.own_work()])
+		var epoch := bridge.world_epoch
+		await _press(await _generate_button(), "Generate world")
+		var d := _card("Regenerate this world?")
+		var said := _texts(d)
+		_check("%s: asked first, and nothing else named" % words, said.contains(words) and said.count("●") == 1, said)
+		if d != null:
+			await _press(_button(d, "Cancel"), "Cancel")
+		await _idle()
+		_check("%s: Cancel keeps it" % words, bridge.world_epoch == epoch and str([bridge.regenerate_plan()["kept"], app.own_work()]) == had, had)
+	# The one thing of the user's that another world does not take.
+	await _new_world()
+	bridge.world_gen.colour_paint_add_mark(JSON.stringify({"shape": {"kind": "line", "points_km": [[100.0, 100.0], [140.0, 140.0]], "radius_km": 6.0}, "rgb": [200, 120, 40], "opacity": 0.8, "hardness": 0.5, "blend": "colour", "land_only": true}))
+	var marks: String = bridge.world_gen.colour_paint_document()
+	app.new_world_dialog.seed_input.value = SEED + 1
+	await _press(await _generate_button(), "Generate world")
+	_check("a colour mark raises no question", _card("Regenerate this world?") == null)
+	await _idle()
+	_check("because it lies over the new world as it was", int(bridge.world_gen.get_seed()) == SEED + 1 and bridge.world_gen.colour_paint_document() == marks and marks != "", marks)
+
+## Checker's fault F2: Generate made another world of a project whose extent was not the form's.
+func shape() -> void:
+	for c in [[{}, 100, {"world": true}, 128], [{}, 256, {"world": true}, 128], [{"world": true}, 128, {}, 164], [{}, 100, {}, 164]]:
+		await _new_world(c[0].duplicate(), c[1])
+		bridge.world_gen.label_create(50.5, 40.0, "My label")
+		var before := _save("shape")
+		await _new_world(c[2].duplicate(), c[3])
+		_check("open a project of 256 x %d" % c[1], await app.open_project_busy(_out.path_join("shape.ctl")))
+		await _idle()
+		await _press(await _generate_button(), "Generate world")
+		_check("256 x %d over 256 x %d: nothing is asked" % [c[1], c[3]], _card("Regenerate this world?") == null, _texts(_card("Regenerate this world?")))
+		await _idle()
+		_check("and it is that project", bridge.grid_size() == Vector2i(256, c[1]) and _differ(before, _save("shape_after")).is_empty(), [bridge.grid_size(), _differ(before, _save("shape_after"))])
+
+## Checker's fault F6, and what no check held: things begun and not finished, over Generate and over a turn. Points are put in
+## as the tools do it, by the click handlers.
+func begun() -> void:
+	var civ = app._civ_workspace()
+	for tool in ["way", "conflict"]:
+		await _new_world({"world": true}, 128)
+		app.arm_tool(tool)
+		await _frames()
+		# Two settlements of one road, so that the way between them runs over land and says where the engine's points lie.
+		var road: Array = bridge.world_gen.get_roads().filter(func(r): return r["points"].size() > 6)[0]["points"]
+		var ends := [road[0].floor(), road[-1].floor()]
+		for p in ends:
+			if tool == "way":
+				civ._infra._way_click(p.x, p.y)
+			else:
+				civ._conflict_click(p.x, p.y)
+			await _frames(2)
+		var held := func() -> PackedVector2Array: return civ._infra._way_points if tool == "way" else civ._conflict_points
+		_check("premise: a %s is begun" % tool, held.call().size() == 2, held.call())
+		await _pick_stop(3)
+		await _press(await _generate_button(), "Generate world")
+		await _idle()
+		_check("%s: Generate keeps what is begun, and its line on the map" % tool, held.call().size() == 2 and held.call()[0] == ends[0] and app.viewport.tool_overlay.path_preview == held.call(), [held.call(), app.viewport.tool_overlay.path_preview])
+		_check("%s: and the stops picked" % tool, app.journey_planner_view.picked_stop_count() == 1)
+		var seen := [0]
+		bridge.world_turned.connect(func(o): seen[0] = o, CONNECT_ONE_SHOT)
+		app._do_center_landmasses()
+		await _idle()
+		await _press(_button(_card("The map is centered"), "Later"), "Later")
+		var want := fposmod(ends[0].x - seen[0], 256.0)
+		_check("%s: it turns with the map" % tool, seen[0] != 0 and is_equal_approx(held.call()[0].x, want), [seen[0], held.call()])
+		_check("%s: and is drawn there" % tool, app.viewport.tool_overlay.path_preview == held.call(), app.viewport.tool_overlay.path_preview)
+		if tool == "way":
+			await _press(await _generate_button(), "Generate world")   # a road is laid over the settlement layer's water
+			await _idle()
+			_check("way: drawn there still after Generate", app.viewport.tool_overlay.path_preview == held.call() and held.call().size() == 2, held.call())
+			bridge.way_commit()
+			var line: Array = bridge.world_gen.way_get("manual", 0)["points"]
+			_check("the engine's own lies there too", absf(line[0].x - want) < 0.5, line)   # routed, so its first point is the cell's
+		else:
+			await _new_world()
+			_check("conflict: another world has nothing of it", not civ.conflict_begun() and app.viewport.tool_overlay.path_preview.is_empty())
+		app.arm_tool("inspect")
+
+## Checker's fault F4: the assistant said that hand edits are asked about and dropped.
+func words() -> void:
+	var w = app.assistant_window
+	var before: String = w._apply_effect_text({"valid": [{"key": "tect.plates", "regen": "generate"}]})
+	var note := ""
+	for r in load("res://shell/llm_settings_window.gd").get_script_constant_map().values():
+		if r is Array:
+			for q in r:
+				if q is Dictionary and q.get("key") == "regen_on_apply":
+					note = q["note"]
+	_check("before Apply: kept, and asked only about what cannot be", before.contains("Your own work is kept; you are asked first if something cannot be"), before)
+	_check("the setting says the same", note.contains("asking first if something of yours cannot be kept"), note)
+	_check("nothing says that hand edits are asked about or dropped", not FileAccess.get_file_as_string("res://shell/llm_assistant_window.gd").to_lower().contains("hand edits"))
 
 func old() -> void:
 	var fx := _arg("--fixtures").path_join("cartalith-godot/tests/fixtures")

@@ -3175,7 +3175,11 @@ func _rep_scroll_node() -> Node:
 ## fjord passes and would overwrite a seed the user typed since; a different typed seed still means a new world.
 ## FX-08b: the width `km` too, exactly (the field shows whole kilometres), and the switches the project was saved with: without
 ## them the regenerate asks for another world, and the user's work cannot be kept over it.
+##
+## `_sync_from_engine()` comes first: when the opened world has another extent than the form, it suggests that extent's shape
+## and works the rows out again (`_update_extent_state()`), which would write over the grid adopted here.
 func adopt_opened_world(world_seed: int, grid: Vector2i, km: float) -> void:
+	_sync_from_engine()
 	_set_spin(seed_input, float(world_seed))
 	_seed_dirty = false
 	_set_spin(grid_w_input, float(grid.x))
@@ -3183,7 +3187,6 @@ func adopt_opened_world(world_seed: int, grid: Vector2i, km: float) -> void:
 	_set_spin(width_input, km)
 	_adopted_km = km
 	_adopted_shown = width_input.value
-	_sync_from_engine()
 	bridge.generate_lock_changed.emit()
 
 ## The opened world's exact width, km, and the value its field shows for it; while the field shows that, `request()` asks

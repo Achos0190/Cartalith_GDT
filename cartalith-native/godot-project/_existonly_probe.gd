@@ -44,8 +44,11 @@ func _abort(why: String) -> void:
 	get_tree().quit(2)
 
 
-## A press and release at `p` (the SubViewport's space).
+## A press and release at `p` (the SubViewport's space). First a pause longer than the phone's double tap
+## (`ViewportHost.DOUBLE_TAP_MS`, 300): two towns can lie under one spot of the screen, and two taps there zoom the map.
 func _press(p: Vector2, button := MOUSE_BUTTON_LEFT, finger := false) -> void:
+	if _touch:
+		await get_tree().create_timer(0.45).timeout
 	var mv := InputEventMouseMotion.new()
 	mv.position = p
 	mv.global_position = p

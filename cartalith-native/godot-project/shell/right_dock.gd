@@ -6802,6 +6802,10 @@ func restore_measurements_document(text: String) -> String:
 func clear_measurements() -> void:
 	_saved_measurements = []
 
+## How many measurements are saved with this world (`DccApp.own_work`).
+func saved_measurement_count() -> int:
+	return _saved_measurements.size()
+
 ## FX-08b: the saved measurements' points after "Center landmasses" (`DccApp._on_world_turned`); `turn` takes and answers
 ## a point list. The readings stay: a turn changes no distance.
 func turn_measurements(turn: Callable) -> void:

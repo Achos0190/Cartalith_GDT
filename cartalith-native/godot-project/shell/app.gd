@@ -5551,6 +5551,16 @@ func _do_center_landmasses() -> void:
 
 # -- FX-08b: after a regenerate ------------------------------------------------------------------------------------
 
+## What of the user's only the shell holds and another world drops, as `EngineBridge.regenerate_plan`'s `kept` rows.
+func own_work() -> Array:
+	var n := {"bookmarks": context_bookmarks.size()}
+	if right_dock_ctrl != null:
+		n["measurements"] = right_dock_ctrl.saved_measurement_count()
+	if journey_planner_view != null:
+		n["stops_draft"] = journey_planner_view.picked_stop_count()
+	n["conflict_draft"] = int(_civ_workspace() != null and _civ_workspace().conflict_begun())
+	return n.keys().filter(func(k): return n[k] > 0).map(func(k): return {"kind": k, "count": n[k]})
+
 ## The waiting list's rows that were there the last time it was looked at, as text: only something new opens it by itself.
 var _waiting_seen := {}
 

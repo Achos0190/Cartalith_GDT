@@ -199,12 +199,13 @@ func _popup_button(pick: ColorPickerButton, text: String) -> Button:
 	return null
 
 
-## Opens the picker with a click and drags over its colour field. Answers the slowest and the median frame in ms.
-func _drag_pick(pick: ColorPickerButton, steps: int) -> Vector2:
+## Opens the picker with a click and drags over its colour field to `to`. Answers the slowest and the median frame in ms.
+## Another preview needs another `to`: a drag to the same spot ends on the colour that is there already.
+func _drag_pick(pick: ColorPickerButton, steps: int, to := Vector2(0.75, 0.06)) -> Vector2:
 	await _click(pick)
 	var picker := pick.get_picker()
 	var a := _at(picker, Vector2(0.35, 0.12))
-	var b := _at(picker, Vector2(0.75, 0.06))
+	var b := _at(picker, to)
 	_motion(a, false)
 	await _frames(1)
 	_button(a, true)
@@ -279,16 +280,21 @@ func _run() -> void:
 	# -- pick, then Cancel -----------------------------------------------------------
 	await _open_hub(fid)
 	pick = _picker()
-	await _drag_pick(pick, 10)
-	_ok("control: the second drag moved the colour", pick.color != picked)
+	await _drag_pick(pick, 10, Vector2(0.5, 0.1))
+	_ok("control: the second drag moved the colour", pick.color.to_html(false) != picked.to_html(false), pick.color.to_html(false))
 	await _click(_popup_button(pick, "Cancel"))
 	await _agree("cancelled")
 	_ok("a cancelled pick is back on the first", ov._faction_colors[fid - 1].is_equal_approx(Color8(picked.r8, picked.g8, picked.b8)))
 
 	# -- the picker torn down while open, by a rebuild of the hub ----------------------
-	await _drag_pick(_picker(), 10)
+	## The hub is opened again, or the click on the picker that is just closing opens nothing and this leg tears down no preview.
+	await _open_hub(fid)
+	var held: Array = app.bridge.get_factions()
+	await _drag_pick(_picker(), 10, Vector2(0.5, 0.1))
+	_ok("control: the preview is on the map when the rebuild comes", str(app.bridge.get_factions()) != str(held))
 	hub._rebuild()
 	await _frames(4)
+	_ok("a rebuild takes the preview back", str(app.bridge.get_factions()) == str(held))
 	await _agree("picker torn down by a rebuild")
 
 	# -- Reset ------------------------------------------------------------------------

@@ -70,6 +70,8 @@ var _active_civ_tool := ""
 ## nowhere else: unlike Way/Route there is no engine routing to run on it, so
 ## the click chain is the whole draft and `conflict_add` receives it at commit.
 var _conflict_points := PackedVector2Array()
+## The world (`EngineBridge.world_epoch`) those points were clicked on.
+var _conflict_epoch := 0
 ## The Conflict tool's kind (`front`, `arrow`, `siege`, `battle`; labels in `CONFLICT_KIND_LABELS`); set by `_set_conflict_kind`, sent as `kind` to `conflict_add` at commit. Siege and battle are single-point markers.
 var _conflict_kind := "front"
 ## The Military ▸ Conflicts list's own section, refilled by `refresh_conflicts`
@@ -475,6 +477,25 @@ func _build() -> void:
 	bridge.generation_finished.connect(func(ok: bool): if ok: _on_world_changed())
 	bridge.world_loaded.connect(_on_world_changed)
 
+## FX-08b: the drawn copies of what is begun here and in the nested Infrastructure workspace, after "Center landmasses"
+## (`DccApp._on_world_turned`). `_infra` is this one's child and in no list of the app's, so nobody else can tell it. The
+## conflict's points are held here alone until it is committed.
+func turn_drafts(turn: Callable) -> void:
+	_infra.turn_drafts(turn)
+	_conflict_points = turn.call(_conflict_points)
+
+## Draws again what is begun with the armed tool. After every change of the world, deferred: the sculpt and colour tools wipe
+## the one preview line they all share on the same signals, whether or not it was theirs.
+func _draw_begun() -> void:
+	if _active_civ_tool == "conflict":
+		app.viewport.tool_overlay.set_path_preview(_conflict_points)
+	else:
+		_infra.draw_begun()
+
+## Whether a conflict is begun and not committed (`DccApp.own_work`): the engine knows nothing of it.
+func conflict_begun() -> bool:
+	return not _conflict_points.is_empty()
+
 ## A fresh generate or a loaded save replaces every settlement, province,
 ## trade balance and recorded year this dock reads -- and invalidates the
 ## selection, which is an index into a settlement list that no longer exists.
@@ -488,6 +509,11 @@ func _on_world_changed() -> void:
 	## roster from a different world.
 	_religion_status = {}
 	_religion_culture_key = PackedStringArray()
+	## Points clicked on another world are places on that one. A run that keeps the user's work keeps them (FX-08b).
+	if bridge.world_epoch != _conflict_epoch and not bridge.last_run_kept:
+		_conflict_points = PackedVector2Array()
+	_conflict_epoch = bridge.world_epoch
+	_draw_begun.call_deferred()
 	_rebuild_readouts()
 	_tl_on_world_changed()
 	## Landmarks rebuild here and NOT in `_rebuild_readouts()`: a new world

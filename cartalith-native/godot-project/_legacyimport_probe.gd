@@ -78,11 +78,15 @@ func _with_and_without(ov: Control) -> Array:
 	var s: Array = ov._settlements
 	var l: Array = ov._labels
 	var i: Array = ov._manual_icons
+	## Its lookup by cell goes with it, as in `set_civ_data`: left alone it asks the empty list for a row.
+	var by_cell = ov._settle_by_cell
+	ov._settle_by_cell = {}
 	ov._settlements = []
 	ov._labels = []
 	ov._manual_icons = []
 	ov.queue_redraw()
 	var hidden := await _grab()
+	ov._settle_by_cell = by_cell
 	ov._settlements = s
 	ov._labels = l
 	ov._manual_icons = i

@@ -407,6 +407,9 @@ func _redraft_after_world_change(ok: Variant = true) -> void:
 func turn_drafts(turn: Callable) -> void:
 	_way_points = turn.call(_way_points)
 	_route_points = turn.call(_route_points)
+
+## Draws again what is begun with the armed tool (`CivilizationWorkspace._draw_begun`).
+func draw_begun() -> void:
 	if _active_infra_tool == "way" or _active_infra_tool == "route":
 		app.viewport.tool_overlay.set_path_preview(_way_points if _active_infra_tool == "way" else _route_points)
 

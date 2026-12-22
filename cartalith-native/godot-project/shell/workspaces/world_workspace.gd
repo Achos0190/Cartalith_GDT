@@ -2897,6 +2897,8 @@ func _regenerate_live() -> void:
 		app._report_failure(final)
 		return
 	var plan := bridge.regenerate_plan()
+	if not plan.is_empty() and not bool(plan["ok"]):
+		plan["kept"] += app.own_work()   ## what only the shell holds goes with the world too
 	if (bridge.has_world or bridge.regenerate_held()) and RegenerateCards.must_ask(plan):
 		_ask_before_regenerate(plan)
 		return

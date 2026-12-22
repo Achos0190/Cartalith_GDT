@@ -95,6 +95,22 @@ func _only_where_it_helps() -> void:
 		"drawn_river": PackedVector2Array([Vector2(350, -900), Vector2(350, 1300)]), "drawn_river_w": PackedFloat32Array([400.0])}
 	var g := CityViewerWindow.fit_with_water(tall, town)
 	_check(is_equal_approx(g.position.x, 73.3333) and is_equal_approx(g.end.x, 140.0), "SHOWN a frame that shows the drawn river well stays as it was %s" % g)
+	## The larger of river and sea, not their sum: they overlap at a mouth. A lake 30 m west (x 50 to 70) is what the town
+	## model's frame grows to; both pictures then hold 20 m of lake and 20 m of river, 8.6 % each of the square and 5.2 % each
+	## of the wide one, over 10 % only together. So neither shows its water well, and the frame goes to the river, 10 m east.
+	town = {"river_w": 5.0, "water_mask_runs": [PackedVector2Array([Vector2(50, -900), Vector2(70, -900), Vector2(70, 1300), Vector2(50, 1300)])],
+		"drawn_river": PackedVector2Array([Vector2(160, -900), Vector2(160, 1300)]), "drawn_river_w": PackedFloat32Array([20.0])}
+	g = CityViewerWindow.fit_with_water(tall, town)
+	_check(is_equal_approx(g.position.x, 100.0) and g.end.x > 150.0, "HIDDEN a river and a lake that only together fill a tenth %s" % g)
+	## The picture has 8 % round the frame, and water there is seen: a 40 m river 72 m east (x 212 to 252) fills 24 m of the 232 m
+	## square and 40 of the 387 m wide one, 10.3 % each. Without that edge the square would end at x 220 and show 8 m of it, 4 %.
+	town = {"river_w": 40.0, "drawn_river": PackedVector2Array([Vector2(232, -900), Vector2(232, 1300)]), "drawn_river_w": PackedFloat32Array([40.0])}
+	_check(CityViewerWindow.fit_with_water(tall, town) == tall, "SHOWN a river that comes in with the picture's own edge")
+	## A river that ends 140 m west of the middle of the town's west side. It may be 160 m off (0.8 of 200 m) and lies 172 m from the
+	## nearest corner, so a frame that did not measure that one side would leave it out.
+	town = {"river_w": 10.0, "drawn_river": PackedVector2Array([Vector2(-900, 200), Vector2(-40, 200)]), "drawn_river_w": PackedFloat32Array([10.0])}
+	g = CityViewerWindow.fit_with_water(tall, town)
+	_check(g.position.x < -40.0 and is_equal_approx(g.end.x, 140.0) and is_equal_approx(g.position.y, 100.0) and is_equal_approx(g.end.y, 300.0), "DRAWN a river that ends off the west side %s" % g)
 	## 120 x 60 m with the 400 m river 10 m south: 21 % of the square, 2 % of the wide picture.
 	var wide := Rect2(100, 100, 120, 60)
 	town = {"river_w": 400.0, "drawn_river": PackedVector2Array([Vector2(-900, 370), Vector2(1100, 370)]), "drawn_river_w": PackedFloat32Array([400.0])}
