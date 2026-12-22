@@ -3415,6 +3415,11 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
 33. **LC-25's second version is approved on its pictures** (owner, 2026-12-22): a town zooms out for the drawn river only
     when water covers less than 10 % of either of its two pictures. `r1.5-drawn-river` merges once checked.
 
+34. **Craters: variant A is chosen** (owner, 2026-12-22, on `refactor-r1.5-c6b-2026-12-22/sheets/variants/`; it replaces
+    item 20's constants): share after settling 0.59, quiet ground 1 m/Myr, mountain belts 180 m/Myr with the belt weight
+    squared, rims fading 0.13 per Myr, the depth blended from 2 to 4 km. **No extra depth for the eye:** realistic depth.
+    C-6b is approved on its pictures (OG-10) and is switched on after its check. Bar 2 is set again for these constants.
+
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
 The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
