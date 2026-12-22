@@ -22,9 +22,11 @@ which was the point of doing T8 first.
 1. **A few stages are cut finer or get their toggles tidied**, so that the new order is a plain list of calls and the
    old order stays a plain list of calls beside it. The largest: stage S23 (late volcano steps) becomes five stages,
    not three.
-2. **The guard test is made to protect the order itself.** Today it mostly protects its own text file: if someone
-   moves a stage and regenerates the file, the ordinary test run stays green. I add a short hand-written list of
-   "A must come before B, because ..." rules, and a few checks that run a small world and look at the result.
+2. **The guard test is made to protect the order itself.** Today it protects two recorded files: the graph and the
+   recorded stage traces. Moving a stage turns it red until both are regenerated. From the first re-order on,
+   regenerating both is the normal procedure, and neither file knows *why* an order is right. I add a short
+   hand-written list of "A must come before B, because ..." rules, and a few checks that run a small world and look
+   at the result.
 3. **Four corrections to my own design** (section 6), the main one being that the climate step before the ice runs on
    every world, not only when the ice is on. My design's fallback for the other case read a value that does not
    exist.
@@ -36,13 +38,17 @@ which was the point of doing T8 first.
 - **The rock column's bed boundary does not rise when the land rebounds after erosion** (app worlds). Predicted to be
   smaller than a cell on the map. Not fixed now: measured when the civilisation starts reading the rock column (C-8).
 
-**Nothing for you to decide.** Two notes, no answer needed:
+**One question for you, with a default** (realism against speed is yours, Ruling LC item 2):
 
-- A world generated with the ice pass switched off will take one more weather run than today (about 7 % by the
-  design's estimate, not measured). The default world is unchanged at three runs. This sits inside the 10 % you
-  accepted (Ruling LC item 7, Q-2).
-- The coast hold (Ruling IH) lifts back any land the ice cut below the sea. So the ice cannot open a fjord. That is
-  the ruling working as written; I only record it, for when coasts are next looked at.
+- **Should the climate step before the ice run on every world, also when the ice is switched off?** You approved
+  CO-8 as "no added weather run". That stays true for the default world (three runs today, three after). A world
+  generated with the ice **off** would take one more weather run than today: about 7 % by the design's estimate, not
+  measured, inside the 10 % of Q-2. **My default: yes, run it always.** It keeps one order for every world and
+  removes a case where a value is missing. If you say no, the step stays conditional and the maar test needs a
+  second, weaker water input for ice-off worlds.
+
+**One note, no answer needed.** The coast hold (Ruling IH) lifts back any land the ice cut below the sea, so the ice
+cannot open a fjord. That is the ruling working as written; I only record it, for when coasts are next looked at.
 
 **My answer to the builder's question:** the climate step before the ice uses the **new** rain (section 5.4).
 
@@ -56,13 +62,18 @@ which was the point of doing T8 first.
    `&resistance_field` only at C-4.
 2. Regenerate `stage_graph.txt` and re-record `tests/fixtures/stage_reference.txt` (two rows change places per
    world). Proof of identity: per world, the rows sorted are equal to the old rows sorted, and every `WorldState`
-   digest is equal. Lane A's bench and coast traces likewise.
+   digest is equal. Lane A's bench and coast traces likewise. The plan's GT-trace command runs `--test stage_graph`
+   only; the record is written and checked by `--test stage_reference -- --ignored` with `--features stage-trace`,
+   which C-1 must run by name.
 3. Measure peak memory against the parent (`refactor-t8-2026-12-21/ab_bench.py peak`): the resistance grid
    (10 MiB at 2 048 x 1 311) is now alive through S6. Report it; it is not a stop (C-4 needs the grid there).
 4. Correct the doc sentences of `relief::orogen_relief` ("It dissects rock-blind because ... comes after it") and
    `relief::resistance` ("Its place after the relief stage is an accident ...").
-5. Add the first **order rule** (2.2 step c) with this move: `S7 resistance < S6 orogen relief | rock exists before
-   relief is cut into it (CO-9)`. From C-1 on, every causal move adds its rule in the same commit.
+5. **Before C-1, as its own test-only commit:** the ORDER RULES part of `stage_graph.txt` and the test that asserts
+   it (the third bullet of 2.2 c, alone; it needs nothing else from C-2's preparation). It starts with rules that
+   hold today, for example `S14 geology < S19a light stream power | rock before the erosion that reads it`. C-1 then
+   adds `S7 resistance < S6 orogen relief | rock exists before relief is cut into it (CO-9)` in the commit that makes
+   it true. From C-1 on, every causal move adds its rule in its own commit.
 
 ### 2.2 C-2 (the tail), before the switch exists: identity commits
 
@@ -93,14 +104,17 @@ c. **The test learns to hold more than one order, and to protect order** (`tests
    - The scan fails on a stage call that sits inside an `if`, `match` or loop of a driver, except the gates listed
      by name in the test (today: `carve_rivers`; after step d: the order switch). A stage tests its own toggle.
    - A hand-written **ORDER RULES** part of `stage_graph.txt`: lines `A < B | order | reason`. The test asserts each
-     against the scanned order. `STAGE_GRAPH_WRITE=1` never writes it.
+     against the scanned order. `STAGE_GRAPH_WRITE=1` never writes it. (Landed before C-1, see 2.1 step 5; here it
+     gains the order column.)
    - The allow-list gets an order column (`both`, `reference`, `causal`). The step column accepts only a step that
      exists and is still open (today any `C-1` to `C-9` passes unchecked `[read]`).
 
 d. **Add `gen.causal_tail`, off everywhere, with a second tail driver** (section 5.5). `generate_terrain_inner`
    holds the shared head and one dispatch: `tail_reference` (today's calls, never edited again) or `tail_causal`.
-   Both call the **same** stage functions. A test asserts the switch's name occurs exactly once under `src/`, in
-   that dispatch, so no stage body can branch on it. New thin stages, each a toggle and one kernel call:
+   Both call the **same** stage functions. A test asserts the switch is never named under `src/stages/` and is read
+   once in `lib.rs`'s dispatch, so no stage body can branch on it. `carve_rivers` keeps gating what it gates today:
+   `light_block`, `river_trace` and `river_carve` each run only with it (as a listed driver gate around those three
+   calls, or as each one's own toggle; the builder picks one form and the scan lists it). New thin stages, each a toggle and one kernel call:
    `ice` (runs with `passes.glacial`, on every world), `coastal_before_trace` (S19f's form: its own flow on the
    surface it acts on), `climate_on_eroded` and `closing_refresh` (both call `refresh_climate`; two functions
    because a stage's id is its first trace row), `water_sites` (step g).
@@ -157,9 +171,11 @@ l. **Progress marks.** `progress::advance` is monotonic and the reference tail c
 
 m. **The allow-list after C-2.** The six lines marked `C-2` become `reference | stays | the reference's order`. The
    causal order must list none of them, and two of today's "stays" lines stop being needed there `[predicted]`
-   (`field <- flow_discharge` and `geology <- flow_discharge`; the test will force their order column to `reference`). One new causal
-   line is expected: `water_sites <- field` (the mask is older than the ground the maars land on; bounded by the
-   design's bar, zero maar craters on river cells after the trace).
+   (`field <- flow_discharge` and `geology <- flow_discharge`; the test will force their order column to `reference`). New causal
+   lines are likely `[predicted, not derived from the scan's rules]`: the maar rows are written from a water mask and
+   a rain that are both older than the final ones, so something like `volcanoes <- rainfall` or
+   `volcanoes <- flow_discharge`. The builder reads the exact pairs off the failing test and gives each its reason;
+   the bound is the design's bar, zero maar craters on river cells after the trace.
 
 n. **Reports C-2 owes beyond the plan's §5 list:** the share of river cells whose stored discharge is under the
    channel threshold (design §4.5); timing of a default world **and** of a world with the ice off (one more weather
@@ -190,8 +206,8 @@ n. **Reports C-2 owes beyond the plan's §5 list:** the share of river cells who
 
 | # | What | Seen where | Smallest fix | When |
 |---|---|---|---|---|
-| 10 | With dynamic lithology on, the resistance field is updated after the light erosion and inside the ice, and never after the river carve, the deepest cut. The stored field (kept in `WorldState`, drawn by the resource overlay, read by the user's erosion tools) shows gorge floors as soft as the plateau beside them | `[read]` `tect.dynamic_lithology` has a `ParamSpec` row and the shell lists it (`world_workspace.gd`, `new_world_dialog.gd`), so a user can turn it on; off in both defaults | one `recompute_resistance_after_erosion` after `river_carve`, causal tail only | C-2 (2.3 i) |
-| 5b | With the rock gate off (the app), `RockContext::rebound` lifts the land and not the contact (`lift_column` runs only when `on`). After the light erosion and the ice, the surface stands higher above each bed boundary than it should, so readers of exposed rock (karst runoff and carve widths in the app today; the civilisation after C-8) see a little too much cap rock | `[read]` `RockContext::rebound`; size `[predicted]` under a cell | lift the contact whenever a column exists; it moves app worlds through the karst readers, so measure first: count cells whose exposed rock differs | measured at C-8; fixed there only if the count is not near zero |
+| 10 | With dynamic lithology on, the resistance field is updated after the light erosion and inside the ice, and never after the river carve, the deepest cut. The stored field (kept in `WorldState`; `[read, by grep]` read by `cartalith-civ`'s `lib.rs` and landmark pass, and the shell's resource overlay tests the switch) shows gorge floors as soft as the plateau beside them | `[read]` `tect.dynamic_lithology` has a `ParamSpec` row and the shell lists it (`world_workspace.gd`, `new_world_dialog.gd`), so a user can turn it on; off in both defaults | one `recompute_resistance_after_erosion` after `river_carve`, causal tail only | C-2 (2.3 i) |
+| 5b | With the rock gate off (the app), `RockContext::rebound` lifts the land and not the contact (`lift_column` runs only when `on`). After the light erosion and the ice, the surface stands higher above each bed boundary than it should, so readers of exposed rock (karst runoff and carve widths, both on in the app: `[read]` `params::defaults` sets `geology_karst` and `geology_carve`; the civilisation after C-8) see a little too much cap rock | `[read]` `RockContext::rebound`; size `[predicted]` under a cell | lift the contact whenever a column exists; it moves app worlds through the karst readers, so measure first: count cells whose exposed rock differs | measured at C-8; fixed there only if the count is not near zero |
 
 Not among the 25, but faults of the same kind:
 
@@ -231,7 +247,7 @@ on.
 | 19 | `land_at_remap <- field` | **Right by ruling** | its purpose (Ruling IH). Consequence recorded for the owner: land the ice or the coastal pass cuts below the sea is lifted back, so no fjord and no retreating cliff | stays; with the hold before the carve, the carve's own rule (no land cell cut below `sea + CARVE_LAND_MARGIN`, `[read]` its doc and constant) keeps I-10 |
 | 20 | `land_at_remap <- volcanic_field` | **Right** | the mask reads the volcanoes only to protect them | stays |
 | 21 | `super_site <- field` | **Right** | placement | stays |
-| 22 | `impact_field <- field` | **Right** | placement. `[read]` nothing reads it but saves, centring and export. If a reader ever labels craters from it, C-6b's erased craters would get labels: then the mark must fade with the crater | stays |
+| 22 | `impact_field <- field` | **Right** | placement. `[read, by grep over `.rs`]` only saves, centring, export and copies name it; the shell was not searched. If a reader ever labels craters from it, C-6b's erased craters would get labels: then the mark must fade with the crater | stays |
 | 23 | `volcanic_field <- field` | **Right** | volcanic rock stays volcanic when the cone is cut down | stays |
 | 24 | `volcano_trace <- field` | **Right** | consumed at S14 | stays |
 | 25 | `volcanoes <- field` | **Right** | placement, and `h` is the height as stamped. Any text that prints a summit's height must read the field, not `h` (not checked here) | stays |
@@ -324,7 +340,7 @@ One rule: **a stage holds what it does and whether the user asked for it; a driv
 - Both call the same stage functions and `light_block`. The few stages that exist only for one order are wrappers
   of a toggle and one kernel call (`rock_glacial` and `glacial_pass` on one side, `ice` on the other; all three
   call `RockContext::glacial`). The logic is in the kernel once.
-- The switch's name appears once in the engine's source. A test asserts it.
+- The switch is read once, in the dispatch, and never named under `src/stages/`. A test asserts it.
 - The test scans each tail driver, writes one generated part per order, and reads the allow-list and the order
   rules per order. The reference part must not change at C-2 (I-9).
 - The reference worlds stay as recorded. Six to eight of them are recorded again with the switch on, as the causal
@@ -340,24 +356,32 @@ None generates a world. The tests that run the generator are `a_live_world_follo
 `stage-trace` feature; three 96 x 64 worlds; row order only) and `stage_reference.rs` (all `#[ignore]`d; 17 worlds
 with digests).
 
-So today the order is protected by three things:
+So today the order is protected by four things:
 
-1. the text file equals the source: this fails on any move, and is silenced by `STAGE_GRAPH_WRITE=1`;
-2. the recorded digests, when someone runs the ignored gate;
-3. `todays_invariants_hold`: I-4, I-5, I-7 and "the coast hold is last".
+1. the graph file equals the source: this fails on any move, and `STAGE_GRAPH_WRITE=1` regenerates it;
+2. `the_recorded_worlds_follow_the_graph` (ordinary suite): the recorded traces' row order must equal the scanned
+   order. This is what catches "moved, and the graph regenerated unread" (T8-c's mutant). It is cleared only by
+   re-recording the traces, which runs the real generator (`STAGE_REFERENCE_WRITE=1`, ignored test, feature on);
+3. the recorded digests, when someone runs the ignored gate;
+4. `todays_invariants_hold`: I-4, I-5, I-7 and "the coast hold is last".
 
-From C-2 on, item 2 no longer protects causality, because block D re-records the digests on purpose. What is left
-is a reviewer reading a diff, and four invariants.
+That is a sound guard for an identity step: nothing moves unless two records are deliberately rewritten. **It is
+not yet a guard of causality.** From C-1 on, rewriting both records is what every causal step does, and block D
+re-records the digests on purpose. A wrong order that was regenerated with the same two commands looks exactly
+like a right one. What then stands between a wrong order and the tree is a reviewer reading a diff, the allow-list,
+and four invariants.
 
-**Changes that pass today and break causality** `[predicted from the test's code]`:
+**Changes that pass, once both records are regenerated as a causal step does, and break causality**
+`[predicted from the test's code]`:
 
-- **Any re-order of field writers among themselves**, with the file regenerated. `stale()` treats the field as
-  history, so "pit fill before the ice" or "young volcanoes before erosion" changes no stale pair.
+- **Any re-order of field writers among themselves.** `stale()` treats the field as history, so "pit fill before
+  the ice" or "young volcanoes before erosion" changes no stale pair and no invariant.
 - **Any move covered by an allowed pair** (5.3): the sea solve before the volcanoes, for example.
 - **A refresh called under a condition in a driver.** `replacing_stages_replace` checks the stage's body, not its
   call site. `passes_refresh` sits under `if p.passes.any()` today, which is the census's defect c3, and the test
   counts it as an unconditional replace.
-- **A re-order inside one stage body** (S23's five steps).
+- **A re-order inside one stage body** (S23's five steps): this one passes the ordinary suite with no record
+  regenerated at all, because no signature and no trace row's name changes; only the ignored digests see it.
 - **A stage that computes a stale thing from `p` or inside its body.**
 
 The fixes are in 2.2 c and 2.3 j: order rules written by hand with their reasons, no conditions around stage calls
@@ -409,8 +433,10 @@ S14 onward is what a block runs. The hard part is not in the cut: flow and rain 
 (so "placement draws do not read the field" is still the census's word), `staleness.rs`, and every reader of
 `PlacedEdifice::h`. `stage_reference.rs` was read for its gating only. `MISTAKES.md`: the trigger index.
 
-**Questions, none blocking:**
+**Questions, none blocking** (each has a default the lanes can follow until the owner answers):
 
+0. The climate step before the ice on every world, at the price of one more weather run on ice-off worlds
+   (section 1)? Default: yes.
 1. Fault 10 (dynamic lithology after the carve): inside C-2, or its own step after it? Default: inside C-2.
 2. The coast hold and fjords (section 4, line 19): record only, or a row for after the refactor? Default: record
    only.
