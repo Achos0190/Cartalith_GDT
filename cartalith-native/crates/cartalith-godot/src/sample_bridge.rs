@@ -1417,32 +1417,12 @@ fn u8c(c: (u8, u8, u8)) -> Rgb {
 }
 
 /// `bilC` (reference HTML line 5537): bilinear sample of a coarse `ww*wh`
-/// grid at a fractional `(fx, fy)`, with optional x-wrap. The Wind/Ocean
-/// debug views are the only callers -- both source fields live on a coarse
-/// grid (`min(GW,240)` wide) the way the reference's own `wind`/`ocean`
-/// preview objects do, and this is how the reference upsamples that coarse
-/// grid back onto the full `GW*GH` raster.
+/// grid at a fractional `(fx, fy)`, with optional x-wrap:
+/// [`cartalith_terrain::bil_c`], or 0 on an empty grid, which that one must not
+/// be given. Callers: the Wind and Ocean views, [`flow_fx_raster`], and
+/// `info_tile.rs`, whose windows and patches never wrap.
 pub(crate) fn bil_c(a: &[f32], fx: f64, fy: f64, ww: usize, wh: usize, wrap_x: bool) -> f64 {
-    if ww == 0 || wh == 0 {
-        return 0.0;
-    }
-    let fx = if wrap_x {
-        fx.rem_euclid(ww as f64)
-    } else {
-        fx.clamp(0.0, (ww - 1) as f64)
-    };
-    let fy = fy.clamp(0.0, (wh - 1) as f64);
-    let x0 = fx as usize;
-    let y0 = fy as usize;
-    let x1 = if x0 + 1 >= ww { if wrap_x { 0 } else { ww - 1 } } else { x0 + 1 };
-    let y1 = if y0 + 1 >= wh { wh - 1 } else { y0 + 1 };
-    let tx = fx - x0 as f64;
-    let ty = fy - y0 as f64;
-    let v00 = a[y0 * ww + x0] as f64;
-    let v01 = a[y0 * ww + x1] as f64;
-    let v10 = a[y1 * ww + x0] as f64;
-    let v11 = a[y1 * ww + x1] as f64;
-    (v00 * (1.0 - tx) + v01 * tx) * (1.0 - ty) + (v10 * (1.0 - tx) + v11 * tx) * ty
+    if ww == 0 || wh == 0 { 0.0 } else { cartalith_terrain::bil_c(a, fx, fy, ww, wh, wrap_x) }
 }
 
 /// Encoding half-range of [`flow_fx_raster`]'s packed vectors, in the same
@@ -2847,6 +2827,18 @@ mod tests {
         caps: Vec<cartalith_civ::NamedSettlement>,
         gw: usize,
         gh: usize,
+    }
+
+    /// Protects: FU-01 (X-08), a tiny negative `fx` on the last row stays in its row. Column -1e-20 is column 0; the old
+    /// `rem_euclid` gave column `ww`, past the end of the slice here and the next row's first cell above it.
+    /// MUTATION: `fx.rem_euclid(ww as f64)` as the wrap in `cartalith_terrain::bil_c` panics here.
+    #[test]
+    fn a_wrapped_sample_never_leaves_its_row() {
+        let a = [1.0f32, 2.0, 3.0, 4.0, 5.0, 6.0];
+        assert_eq!(bil_c(&a, -1e-20, 1.0, 3, 2, true), 4.0);
+        assert_eq!(bil_c(&a, -1e-20, 0.0, 3, 2, true), 1.0);
+        assert_eq!(bil_c(&a, -0.5, 1.0, 3, 2, true), 5.0, "half way between the last column and the first");
+        assert_eq!(bil_c(&[], -1e-20, 0.0, 0, 0, true), 0.0, "an empty grid is 0, not a panic");
     }
 
     /// Builds the `owned(gw, gh)` fixture world described on [`Owned`]: a diagonal ramp with water

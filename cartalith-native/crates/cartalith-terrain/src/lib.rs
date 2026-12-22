@@ -167,8 +167,15 @@ pub struct WorldStructure<'a> {
 /// `bilC()` (reference HTML line 5537). Duplicated locally rather than
 /// shared with `cartalith-climate`'s own private `bil_c` (same reasoning
 /// as `js_round`'s per-crate duplication elsewhere in this port): one
-/// line's worth of dependency isn't worth a shared crate for.
-fn bil_c(a: &[f32], fx: f64, fy: f64, ww: usize, wh: usize, wrap_x: bool) -> f64 {
+/// line's worth of dependency isn't worth a shared crate for. The map
+/// sampler in `cartalith-godot` (`sample_bridge::bil_c`) calls this one
+/// (FU-01, X-08, Ruling LC item 18).
+///
+/// The wrap is the reference's `((x%n)+n)%n`: its outer `%` keeps the result
+/// below `ww` even for a tiny negative `fx`, where `rem_euclid` rounds up to
+/// `ww` itself and would read outside the row. Must never be called with a
+/// zero-sized grid.
+pub fn bil_c(a: &[f32], fx: f64, fy: f64, ww: usize, wh: usize, wrap_x: bool) -> f64 {
     let fx = if wrap_x {
         ((fx % ww as f64) + ww as f64) % ww as f64
     } else {
