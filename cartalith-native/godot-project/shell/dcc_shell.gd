@@ -7488,8 +7488,20 @@ func _fit_status_tail() -> void:
 		room -= mid.get_combined_minimum_size().x + float(STATUS_SLOT_GAP)
 	hint.custom_minimum_size.x = clampf(minf(natural, room), 0.0, natural)
 
-## Build the 26 px status bar: one cell per `STATUS_SLOTS` entry, then the
-## `_status_tail` holding `mid` and `hint`. Returns the bar's `PanelContainer`.
+## Fixes the status bar's height at what its tallest content needs, shown or not, so a slot appearing never moves the
+## rows above it (Ruling LC item 17; the "Recompute" button beside the stale readout used to grow the bar by 1 px on the
+## PC and 9 on the tablet each time it was shown). `tallest` is that button (`app.gd::_build_stale_recompute()`): it is
+## taller than any readout, which is text in a smaller size with no box around it. The height is the button's own
+## minimum plus the bar's border, never less than the bar's token, so it follows the density and the text size.
+## Must never read the bar's own minimum, which leaves a hidden child out: that is the defect this removes.
+func _fit_status_height(tallest: Control) -> void:
+	var bar := status_row.get_parent().get_parent() as PanelContainer
+	bar.custom_minimum_size.y = maxf(_scaled(DccTheme.H_STATUS),
+		tallest.get_combined_minimum_size().y + bar.get_theme_stylebox("panel").get_minimum_size().y)
+
+## Build the status bar: one cell per `STATUS_SLOTS` entry, then the
+## `_status_tail` holding `mid` and `hint`. Returns the bar's `PanelContainer`, at the token's 26 px (36 on touch) until
+## `_fit_status_height()` settles it.
 ## Must never let any label's text raise `status_row`'s minimum width through
 ## the tail -- see `_fit_status_tail()`.
 func _build_status_bar() -> Control:
