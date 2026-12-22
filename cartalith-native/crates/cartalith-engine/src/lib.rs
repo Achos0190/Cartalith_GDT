@@ -6826,6 +6826,28 @@ mod tests {
         assert!(moved > 0, "no mudflat accreted — the tide field never reached the kernel");
     }
 
+    /// Protects: RX-07 in the engine (Ruling LC item 32), that on a planet the mudflats' tide sees land across the date
+    /// line. A row of shallow sea with land in column 0 only: on a planet the last column is one cell from that land, as
+    /// column 1 is, and gains as much mud; on a regional map it is 79 cells away and gains less.
+    /// MUTATION: `wrap: p.world` taken out of `stages::passes::tidal_flats` turns this red.
+    #[test]
+    fn the_mudflats_see_land_across_the_date_line_on_a_planet_only() {
+        let mud = |world: bool| {
+            let mut p = WorldParams::defaults(80, 1, 1);
+            // A slow rate, so that no cell fills to the pass's own ceiling, where all are equal.
+            (p.world, p.passes.tidal_flats, p.passes.tidal_k) = (world, true, 0.01);
+            let mut field = vec![0.41f32; 80];
+            field[0] = 0.9;
+            crate::stages::passes::tidal_flats(&p, 0.42, &mut field);
+            field
+        };
+        let (planet, region) = (mud(true), mud(false));
+        assert!(region[1] > 0.41, "premise: mud settles beside the land");
+        assert_eq!(region[1], planet[1]);
+        assert_eq!(planet[79], planet[1]);
+        assert!(region[79] < planet[79], "{} against {}", region[79], planet[79]);
+    }
+
     /// `generate_terrain`'s basic contract on a fresh, default-parameter
     /// world: every returned field present, correctly sized and
     /// range-bounded, with river topology populated (carve_rivers defaults
