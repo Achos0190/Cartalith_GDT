@@ -1,7 +1,7 @@
 THE GENERATION STAGES: what runs, in what order, on what
 
-One picture of `cartalith_engine::generate_terrain`, kept true by `tests/stage_graph.rs`. The part between BEGIN and END is
-read off the source and rewritten by the test; everything above it is written by hand.
+One picture of `cartalith_engine::generate_terrain`, kept true by `tests/stage_graph.rs`. Each part between a BEGIN and an END
+is one order of the tail (`src/tails.rs`), read off the source and rewritten by the test; everything above is written by hand.
 
 How to read a stage:
     reads     takes `&`; an asterisk means by value: this stage is its last reader
@@ -13,82 +13,85 @@ switched off by its own toggle (all of S20's are, on most worlds); the lists cou
 (docs/evidence/refactor-r0-2026-12-21/pipeline_dataflow.md); S19g1, S20a to S20i and S23a to S23e are finer.
 
 A STALE VALUE is a product computed from an input that a later stage then changed, and used after that. Some are the design
-and some are faults. Each must be allowed here, with the R1.5 step that ends it (CAUSAL_ORDER_DESIGN.md section 5) or `stays`,
-and why. The test fails on one that is not listed, and on a line that is no longer needed: a step that ends one deletes it.
+and some are faults. Each must be allowed here, with the order it is in (`reference`, `causal` or `both`), the open R1.5 step
+that ends it (CAUSAL_ORDER_DESIGN.md section 5) or `stays`, and why. The test fails on one that is not listed, and on a line
+that is no longer needed: a step that ends one deletes it. The reference's order never changes, so what it carries stays.
 The `field` itself is listed only against the climate: the land's own history is the model, not a stale value.
 
-ALLOWED STALE VALUES: product <- input | step that ends it | reason
-    river <- field | C-2 | the carve is not the last writer: ice, drainage repairs, late volcanoes and the coast hold move river cells after river_floor is recorded (I-1, I-2)
-    river <- geology | C-2 | with the rock processes on, S20's passes move the column the karst runoff and the carve widths were read from
-    temperature <- field | C-2 | S21 to S24 move the land after the last refresh; the closing refresh ends it (I-3)
-    rainfall <- field | C-2 | as temperature
-    flow_discharge <- field | C-2 | as temperature; without a pass on, S19h's discharge is the world's
-    flow_discharge <- rainfall | C-2 | S19h weights the discharge by the first climate's rain, the reference's order; the closing refresh simulates the rain first. The parity order keeps it
-    river <- rainfall | stays | the network is traced on rain older than the stored rain; bounded, and C-2 reports the share of river cells under the threshold (section 4.5)
-    field <- rainfall | stays | by design: the first climate stands in for the past one that cut the valleys (section 4.5)
-    field <- temperature | stays | the ice carved in the climate before the closing one; that it is computed on the land the ice meets is I-4, checked apart
-    field <- flow_discharge | stays | the coastal pass of a world without a carve ran on the discharge it found
-    geology <- field | stays | the column is built before erosion and nothing updates it while geology_processes is off (section 4.5, Rulings CG and CP)
-    geology <- rainfall | stays | the rock passes' regolith records erosion under the climate of its time
-    geology <- temperature | stays | as rainfall, for the ice
-    geology <- flow_discharge | stays | as rainfall, for the coastal pass
-    geology <- resistance_field | stays | as rainfall, for the strength the stream power cut against
-    resistance_field <- field | stays | dynamic lithology reads the cut so far; off in the app and the parity order
-    resistance_field <- temperature | stays | dynamic lithology inside the ice pass; off as above
-    rock <- geology | stays | the gate reads only whether a column exists, which no later stage changes
-    sea <- field | stays | the island arcs are judged on the substrate's land by design (Ruling KR)
-    sea_level <- field | stays | the sea level is solved once and never again (I-5); its earlier estimates are named (section 4.5)
-    world_top <- field | stays | the top follows the sea level, solved once with it
-    belt_weight <- field | stays | where the belt lies, not how high it stands
-    orogen_belt <- field | stays | as belt_weight
-    cb7_rock <- field | stays | the belt's own beds and the cut made in them, before anything else moved the land
-    land_at_remap <- field | stays | its purpose: it remembers which land the coast hold must keep (Ruling IH)
-    land_at_remap <- volcanic_field | stays | the same mask; the remap reads the volcanoes only to protect them
-    super_site <- field | stays | where the supervolcano was placed
-    impact_field <- field | stays | where a crater was placed
-    volcanic_field <- field | stays | where an edifice was placed; lithology, the pit fill and the table read it as that (section 4.5)
-    volcano_trace <- field | stays | the edifice table: placement
-    volcanoes <- field | stays | the edifice table the world keeps: placement, never re-read off the land
+ALLOWED STALE VALUES: product <- input | order | step that ends it | reason
+    river <- field | reference | stays | the reference's order; the carve is not the last writer: ice, drainage repairs, late volcanoes and the coast hold move river cells after river_floor is recorded (I-1, I-2)
+    river <- geology | reference | stays | the reference's order; with the rock processes on, S20's passes move the column the karst runoff and the carve widths were read from
+    temperature <- field | reference | stays | the reference's order; S21 to S24 move the land after the last refresh; the closing refresh ends it (I-3)
+    rainfall <- field | reference | stays | the reference's order; as temperature
+    flow_discharge <- field | reference | stays | the reference's order; as temperature; without a pass on, S19h's discharge is the world's
+    flow_discharge <- rainfall | reference | stays | the reference's order; S19h weights the discharge by the first climate's rain, the reference's order; the closing refresh simulates the rain first. The parity order keeps it
+    river <- rainfall | both | stays | the network is traced on rain older than the stored rain; bounded, and C-2 reports the share of river cells under the threshold (section 4.5)
+    field <- rainfall | both | stays | by design: the first climate stands in for the past one that cut the valleys (section 4.5)
+    field <- temperature | both | stays | the ice carved in the climate before the closing one; that it is computed on the land the ice meets is I-4, checked apart
+    field <- flow_discharge | both | stays | the coastal pass of a world without a carve ran on the discharge it found
+    geology <- field | both | stays | the column is built before erosion and nothing updates it while geology_processes is off (section 4.5, Rulings CG and CP)
+    geology <- rainfall | both | stays | the rock passes' regolith records erosion under the climate of its time
+    geology <- temperature | both | stays | as rainfall, for the ice
+    geology <- flow_discharge | both | stays | as rainfall, for the coastal pass
+    geology <- resistance_field | both | stays | as rainfall, for the strength the stream power cut against
+    resistance_field <- field | both | stays | dynamic lithology reads the cut so far; off in the app and the parity order
+    resistance_field <- temperature | both | stays | dynamic lithology inside the ice pass; off as above
+    rock <- geology | both | stays | the gate reads only whether a column exists, which no later stage changes
+    sea <- field | both | stays | the island arcs are judged on the substrate's land by design (Ruling KR)
+    sea_level <- field | both | stays | the sea level is solved once and never again (I-5); its earlier estimates are named (section 4.5)
+    world_top <- field | both | stays | the top follows the sea level, solved once with it
+    belt_weight <- field | both | stays | where the belt lies, not how high it stands
+    orogen_belt <- field | both | stays | as belt_weight
+    cb7_rock <- field | both | stays | the belt's own beds and the cut made in them, before anything else moved the land
+    land_at_remap <- field | both | stays | its purpose: it remembers which land the coast hold must keep (Ruling IH)
+    land_at_remap <- volcanic_field | both | stays | the same mask; the remap reads the volcanoes only to protect them
+    super_site <- field | both | stays | where the supervolcano was placed
+    impact_field <- field | both | stays | where a crater was placed
+    volcanic_field <- field | both | stays | where an edifice was placed; lithology, the pit fill and the table read it as that (section 4.5)
+    volcano_trace <- field | both | stays | the edifice table: placement
+    volcanoes <- field | both | stays | the edifice table the world keeps: placement, never re-read off the land
 
 ORDER RULES: what must run before what, and why. A person writes them; `STAGE_GRAPH_WRITE=1` never does, so regenerating the
-graph cannot change them. Each line is `earlier < later | reason`, by the stage names of the list below. A step that makes a
+graph cannot change them. Each line is `earlier < later | order | reason`, by the stage names of the lists below. A step that makes a
 new order true adds its line; one that breaks a line has broken the reason, and must answer it here.
-    S4e stress < S4j orogeny | mountains rise where plates press on each other, so the pressing is known first
-    S4k height < S5 arc islands | the arc's islands are picked out on the substrate's own land, before anything else moves it (Ruling KR)
-    S5 arc islands < S6 orogen relief | the relief is the belt record's last reader and frees it; the sea solver needs it first
-    S7 resistance < S6 orogen relief | rock exists before relief is cut into it (CO-9)
-    S6 orogen relief < S8 volcanism | cones stand on the ridged belt, not under it
-    S7 resistance < S19a light stream power | a river cuts by the rock's strength, so the rock is there before it cuts
-    S8 volcanism < S11 sea level | the land share is solved on the land with its volcanoes on it
-    S9 craters < S11 sea level | as the volcanoes: a crater floor under the level is sea
-    S10 ceiling < S11 sea level | the ceiling moves heights the level is solved on, and settles the level itself on some worlds
-    S11 sea level < S12 land remap | the remap moves the land only, and must know which cells are land
-    S8 volcanism < S12 land remap | the remap spares the cones, which must stand already
-    S12 land remap < S13 old volcano kinds | a caldera is cut into the heights the land settled at, which the remap decides
-    S13 old volcano kinds < S14 geology | the rock column records the old edifices, supervolcano included
-    S8 volcanism < S19a light stream power | an old cone is worn like the ground around it (Ruling LC item 8)
-    S9 craters < S19a light stream power | an old crater is worn like the ground around it (Ruling LC item 8)
-    S13 old volcano kinds < S19a light stream power | an old caldera is worn like the ground around it (Ruling LC item 8)
-    S14 geology < S19a light stream power | rock before the erosion that reads it
-    S14 geology < S19c karst | limestone before what dissolves it
-    S16 priming drainage < S17 priming climate | the first rain is corrected by where water stands and runs
-    S17 priming climate < S19a light stream power | rain before the rivers it feeds; this first climate stands in for the past one
-    S19a light stream power < S19b threshold hillslope | a slope fails after the river at its foot has steepened it
-    S19a light stream power < S20b glacial | ice deepens valleys that rivers cut first
-    S19g1 river trace < S19g channels and carve | the carve cuts the network the trace found
-    S19f coastal < S19g1 river trace | the waves cut the coast before the rivers are traced to it; behind the trace it drowned 154 to 1 933 river cells a world (GF-4)
-    S20h clamp < S20i refresh | the climate reads heights inside the field's range
-    S20b glacial < S21 edifice pit fill | the ice cuts flanks again, so hollows are filled after it (Ruling CO)
-    S20b glacial < S22 late belt breach | the ice leaves closed hollows in the belts, which the breach drains (Ruling CU)
-    S21 edifice pit fill < S23b late kinds | a maar is a hole on purpose; the fill would close it
-    S22 late belt breach < S23b late kinds | a maar is a hole on purpose; the breach would drain it
-    S12 land remap < S24 coast hold | the hold keeps the land the remap knew as land (Ruling IH)
-    S23a supervolcano row < S23b late kinds | a dome or maar is refused on a bigger edifice's summit, which the row records
-    S23a supervolcano row < S23d dry active craters | whether a crater is active is read off its row, and the supervolcano's says it is quiet
-    S23b late kinds < S23c flood basalt row | the basalt's row is appended last, so no other row's index moves
-    S23b late kinds < S24 coast hold | a maar may be dug below the sea near the shore; the land there is held (Ruling IH)
+    S4e stress < S4j orogeny | both | mountains rise where plates press on each other, so the pressing is known first
+    S4k height < S5 arc islands | both | the arc's islands are picked out on the substrate's own land, before anything else moves it (Ruling KR)
+    S5 arc islands < S6 orogen relief | both | the relief is the belt record's last reader and frees it; the sea solver needs it first
+    S7 resistance < S6 orogen relief | both | rock exists before relief is cut into it (CO-9)
+    S6 orogen relief < S8 volcanism | both | cones stand on the ridged belt, not under it
+    S7 resistance < S19a light stream power | both | a river cuts by the rock's strength, so the rock is there before it cuts
+    S8 volcanism < S11 sea level | both | the land share is solved on the land with its volcanoes on it
+    S9 craters < S11 sea level | both | as the volcanoes: a crater floor under the level is sea
+    S10 ceiling < S11 sea level | both | the ceiling moves heights the level is solved on, and settles the level itself on some worlds
+    S11 sea level < S12 land remap | both | the remap moves the land only, and must know which cells are land
+    S8 volcanism < S12 land remap | both | the remap spares the cones, which must stand already
+    S12 land remap < S13 old volcano kinds | both | a caldera is cut into the heights the land settled at, which the remap decides
+    S13 old volcano kinds < S14 geology | both | the rock column records the old edifices, supervolcano included
+    S8 volcanism < S19a light stream power | both | an old cone is worn like the ground around it (Ruling LC item 8)
+    S9 craters < S19a light stream power | both | an old crater is worn like the ground around it (Ruling LC item 8)
+    S13 old volcano kinds < S19a light stream power | both | an old caldera is worn like the ground around it (Ruling LC item 8)
+    S14 geology < S19a light stream power | both | rock before the erosion that reads it
+    S14 geology < S19c karst | both | limestone before what dissolves it
+    S16 priming drainage < S17 priming climate | both | the first rain is corrected by where water stands and runs
+    S17 priming climate < S19a light stream power | both | rain before the rivers it feeds; this first climate stands in for the past one
+    S19a light stream power < S19b threshold hillslope | both | a slope fails after the river at its foot has steepened it
+    S19a light stream power < S20b glacial | both | ice deepens valleys that rivers cut first
+    S19g1 river trace < S19g channels and carve | both | the carve cuts the network the trace found
+    S19f coastal < S19g1 river trace | both | the waves cut the coast before the rivers are traced to it; behind the trace it drowned 154 to 1 933 river cells a world (GF-4)
+    S19g channels and carve < S19h refresh | reference | the climate is computed on the carved land
+    S19h refresh < S20b glacial | reference | the ice reads a climate computed after the rivers cut the land it meets
+    S20h clamp < S20i refresh | reference | the climate reads heights inside the field's range
+    S20b glacial < S21 edifice pit fill | both | the ice cuts flanks again, so hollows are filled after it (Ruling CO)
+    S20b glacial < S22 late belt breach | both | the ice leaves closed hollows in the belts, which the breach drains (Ruling CU)
+    S21 edifice pit fill < S23b late kinds | both | a maar is a hole on purpose; the fill would close it
+    S22 late belt breach < S23b late kinds | both | a maar is a hole on purpose; the breach would drain it
+    S12 land remap < S24 coast hold | both | the hold keeps the land the remap knew as land (Ruling IH)
+    S23a supervolcano row < S23b late kinds | both | a dome or maar is refused on a bigger edifice's summit, which the row records
+    S23a supervolcano row < S23d dry active craters | both | whether a crater is active is read off its row, and the supervolcano's says it is quiet
+    S23b late kinds < S23c flood basalt row | both | the basalt's row is appended last, so no other row's index moves
+    S23b late kinds < S24 coast hold | both | a maar may be dug below the sea near the shore; the land there is held (Ruling IH)
 
-# BEGIN GENERATED (STAGE_GRAPH_WRITE=1 rewrites this part)
+# BEGIN GENERATED reference (STAGE_GRAPH_WRITE=1 rewrites this part)
 
 STAGES, in the order they run
 S1 derived counts [world_structure_derived]
@@ -378,4 +381,4 @@ STALE VALUES as computed: product <- input | computed at | input changed at
     volcanoes <- field | S8 S14 S23c | S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     world_top <- field | S10 | S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
 
-# END GENERATED
+# END GENERATED reference

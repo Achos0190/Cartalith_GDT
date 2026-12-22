@@ -9,6 +9,8 @@
 //!   The compiler holds a stage to its signature, so the scan cannot claim less than a stage touches.
 //! - **The runtime order and the measured writes** come from `fixtures/stage_reference.txt`, the traces of 17 worlds, which
 //!   `stage_reference.rs` compares with the running code. With the `stage-trace` feature this file runs three worlds itself.
+//! - **Two things are per order**: the tail driver ([`ORDERS`]) and so each graph, and the lines of the allow-list and the order
+//!   rules, which name the order they speak of or `both`.
 //! - **Stale values** are computed (see [`stale`]) and must equal the hand-written allow-list exactly: a new one fails, and so
 //!   does an allowance nothing needs any more.
 //! - **Order rules** are written by hand with their reasons (`FR1.md` section 5.6): the graph and the traces are regenerated
@@ -17,7 +19,7 @@
 //! What it cannot see: a switch a stage reads from `p`; a helper a stage calls in another crate; whether a pass that is
 //! declared to write a field did so (the traces show that per world).
 //!
-//! `STAGE_GRAPH_WRITE=1 cargo test -p cartalith-engine --test stage_graph` rewrites the generated half of the file and never
+//! `STAGE_GRAPH_WRITE=1 cargo test -p cartalith-engine --test stage_graph` rewrites the generated parts of the file and never
 //! the allow-list or the order rules. Review the diff: it is the point of the file.
 
 use cartalith_engine::staleness::{pipeline_stage_graph, PipelineStage};
@@ -25,10 +27,16 @@ use std::collections::{BTreeMap, BTreeSet};
 
 /// This crate, for its sources and the two text files.
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
-/// The lines around the generated half of `stage_graph.txt`.
-const BEGIN: &str = "# BEGIN GENERATED (STAGE_GRAPH_WRITE=1 rewrites this part)";
-/// See [`BEGIN`].
-const END: &str = "# END GENERATED";
+/// How each generated part of `stage_graph.txt` starts, before its order's name. The text above the first is written by hand.
+const BEGIN: &str = "# BEGIN GENERATED";
+
+/// The orders the tail can run in, as `(name, its driver in tails.rs)`: one generated part each, and one check each of the
+/// allow-list and the order rules.
+const ORDERS: [(&str, &str); 1] = [("reference", "tail_reference")];
+
+/// The R1.5 steps (`REFACTOR_PLAN.md` §3.4) still to land, which an allowance may name as the one that ends it. A step takes its
+/// own id out in the commit that lands it, and every allowance that names it. C-1 landed as `e804693d2`.
+const OPEN_STEPS: [&str; 7] = ["C-2", "C-3", "C-4", "C-5", "C-6b", "C-7", "C-8"];
 
 /// The modules of `src/stages/` that hold stages.
 const MODULES: [&str; 6] = ["relief", "substrate", "surface", "carve", "passes", "late"];
@@ -79,8 +87,8 @@ const PLACED: [(&str, &str, &str); 4] = [
 /// toggle; a process with two places takes a [`PLACED`] value.
 const GATES: [&str; 1] = ["p.carve_rivers"];
 
-/// The drivers another driver calls, with their files.
-const SUB_DRIVERS: [(&str, &str); 3] = [("tectonic_substrate", "lib"), ("tail_reference", "tails"), ("light_block", "carve")];
+/// The drivers another driver calls, with their files; the tail drivers beside these ([`ORDERS`]).
+const SUB_DRIVERS: [(&str, &str); 2] = [("tectonic_substrate", "lib"), ("light_block", "carve")];
 
 /// The stages that **replace** what they take by `&mut`: the only writes that end a stale value, as `(stage, its toggle, what it
 /// replaces)`. A stage with a toggle counts as run, like every stage here; on a world with it off, the value it would have
@@ -260,13 +268,13 @@ fn row(body: &str) -> Option<String> {
     body[at..].split('"').nth(3).map(str::to_string)
 }
 
-/// Reads the graph off the source.
-fn scan() -> Graph {
+/// Reads the graph of the order whose tail driver is `tail` off the source.
+fn scan(tail: &str) -> Graph {
     let mut texts: BTreeMap<&str, String> = MODULES.iter().map(|m| (*m, source(&format!("stages/{m}.rs")))).collect();
     texts.insert("lib", source("lib.rs"));
     texts.insert("tails", source("tails.rs"));
     let mut g = Graph::default();
-    let last = walk(&texts, "lib", "generate_terrain_inner", "", &mut g);
+    let last = walk(&texts, tail, "lib", "generate_terrain_inner", "", &mut g);
 
     // What the world keeps: the names the driver still uses after its last stage. The device handle is read there for its
     // usage, and nobody keeps it.
@@ -279,11 +287,12 @@ fn scan() -> Graph {
 }
 
 /// Adds the calls and trace rows of the driver `name` of file `file` to `g`, in the order they are written, going into the
-/// drivers it calls, and returns where its last stage call ends in its body. `scope` is the gate the driver itself runs under.
+/// drivers it calls (`tail` for the tail), and returns where its last stage call ends in its body. `scope` is the gate the driver
+/// itself runs under.
 ///
 /// Fails on a driver that is not a straight list: a stage under anything but one [`GATES`] entry, a stage inside a larger
 /// expression, or an early return. The scan would count such a stage as run on worlds that skip it.
-fn walk(texts: &BTreeMap<&str, String>, file: &str, name: &str, scope: &str, g: &mut Graph) -> usize {
+fn walk(texts: &BTreeMap<&str, String>, tail: &str, file: &str, name: &str, scope: &str, g: &mut Graph) -> usize {
     let t = &texts[file];
     let body = function(t, name).unwrap_or_else(|| panic!("no driver {name}")).body;
     assert!(!body.split(|c| !ident(c)).any(|w| w == "return"), "the driver {name} returns early");
@@ -306,8 +315,8 @@ fn walk(texts: &BTreeMap<&str, String>, file: &str, name: &str, scope: &str, g: 
             continue;
         }
         let (module, func) = path.rsplit_once("::").unwrap_or(("", &path));
-        if let Some((_, home)) = SUB_DRIVERS.iter().find(|(d, _)| *d == func) {
-            walk(texts, home, func, &gate(open), g);
+        if let Some((_, home)) = SUB_DRIVERS.iter().chain(&[(tail, "tails")]).find(|(d, _)| *d == func) {
+            walk(texts, tail, home, func, &gate(open), g);
             last = close(&body, open);
             continue;
         }
@@ -453,7 +462,7 @@ fn stale(g: &Graph) -> Stale {
     out
 }
 
-/// The generated half of `stage_graph.txt`.
+/// The generated part of `stage_graph.txt` for one order, between its [`BEGIN`] and `END` lines.
 fn render(g: &Graph) -> String {
     let list = |v: &BTreeSet<String>, mark: &BTreeSet<String>| {
         let v: Vec<String> = v.iter().map(|x| if mark.contains(x) { format!("{x}*") } else { x.clone() }).collect();
@@ -515,16 +524,26 @@ fn file() -> String {
     std::fs::read_to_string(format!("{ROOT}/tests/stage_graph.txt")).expect("tests/stage_graph.txt").replace("\r\n", "\n")
 }
 
-/// The allow-list's entries: `(product, input)`, the R1.5 step that ends it (`stays` for none), the reason.
-fn allowed(text: &str) -> Vec<(String, String, String, String)> {
+/// Whether a hand-written line whose order column says `column` speaks of `order`. Panics on a name that is no order.
+fn speaks_of(column: &str, order: &str, line: &str) -> bool {
+    assert!(column == "both" || ORDERS.iter().any(|(o, _)| *o == column), "`{column}` is no order: {line}");
+    column == "both" || column == order
+}
+
+/// The allow-list's entries for `order`: `(product, input)`, the R1.5 step that ends it (`stays` for none), the reason.
+fn allowed(text: &str, order: &str) -> Vec<(String, String, String, String)> {
     let part = text.split("\nALLOWED STALE VALUES").nth(1).expect("the allow-list").split(BEGIN).next().unwrap_or("");
     part.lines()
         .filter(|l| l.starts_with("    ") && l.contains(" <- "))
-        .map(|l| {
+        .filter_map(|l| {
             let c: Vec<&str> = l.split('|').map(str::trim).collect();
-            let [edge, step, reason] = c[..] else { panic!("an allowance is `product <- input | step | reason`: {l}") };
+            let [edge, column, step, reason] = c[..] else { panic!("an allowance is `product <- input | order | step | reason`: {l}") };
             let (p, f) = edge.split_once(" <- ").expect("product <- input");
-            (p.to_string(), f.to_string(), step.to_string(), reason.to_string())
+            // The reference order never changes, so no step can end what it carries.
+            let known = step == "stays" || OPEN_STEPS.contains(&step) && column == "causal";
+            assert!(known, "`{step}` is neither `stays` nor an open R1.5 step of the causal order: {l}");
+            assert!(reason.len() > 10, "no reason: {l}");
+            speaks_of(column, order, l).then(|| (p.to_string(), f.to_string(), step.to_string(), reason.to_string()))
         })
         .collect()
 }
@@ -533,66 +552,68 @@ fn allowed(text: &str) -> Vec<(String, String, String, String)> {
 /// R0's until a switch says otherwise). MUTATION: swap two stage calls in a driver, or hand a stage one more field; red.
 #[test]
 fn the_graph_file_matches_the_source() {
-    let g = scan();
-    let (text, now) = (file(), render(&g));
+    let text = file();
     let head = text.split(BEGIN).next().expect("a header");
+    let part = |(order, tail): (&str, &str)| {
+        format!("{BEGIN} {order} (STAGE_GRAPH_WRITE=1 rewrites this part)\n{}\n# END GENERATED {order}\n", render(&scan(tail)))
+    };
+    let now = format!("{head}{}", ORDERS.map(part).join("\n"));
     if std::env::var_os("STAGE_GRAPH_WRITE").is_some() {
-        std::fs::write(format!("{ROOT}/tests/stage_graph.txt"), format!("{head}{BEGIN}\n{now}\n{END}\n")).expect("write the graph");
+        std::fs::write(format!("{ROOT}/tests/stage_graph.txt"), now).expect("write the graph");
         return;
     }
-    let was = text.split(BEGIN).nth(1).and_then(|t| t.split(END).next()).expect("the generated half").trim();
-    if let Some((w, n)) = was.lines().zip(now.trim().lines()).find(|(w, n)| w != n) {
+    if let Some((w, n)) = text.lines().zip(now.lines()).find(|(w, n)| w != n) {
         panic!("stage_graph.txt no longer describes the code.\nfile: {w}\ncode: {n}\nIf the change is meant, run with STAGE_GRAPH_WRITE=1 and review the diff.");
     }
-    assert_eq!(was, now.trim(), "stage_graph.txt no longer describes the code");
+    assert_eq!(text, now, "stage_graph.txt no longer describes the code");
 }
 
-/// Protects the allow-list both ways: a stale value nobody allowed fails, and so does an allowance nothing needs, so a step
-/// that ends one must delete its line. Each entry names the R1.5 step that ends it, or says `stays` and why. MUTATION: leave
-/// a line for an edge that does not exist; red.
+/// Protects the allow-list both ways, in each order: a stale value nobody allowed fails, and so does an allowance nothing needs,
+/// so a step that ends one must delete its line. Each entry names the open R1.5 step that ends it, or says `stays` and why.
+/// MUTATIONS: leave a line for an edge that does not exist; name C-1, which has landed, or C-9, which does not exist; red.
 #[test]
 fn the_stale_values_are_exactly_the_allowed_ones() {
-    let found: BTreeSet<(String, String)> = stale(&scan()).into_keys().collect();
-    let list = allowed(&file());
-    let listed: BTreeSet<(String, String)> = list.iter().map(|(p, f, ..)| (p.clone(), f.clone())).collect();
-    assert_eq!(list.len(), listed.len(), "an allowance is listed twice");
-    let new: Vec<_> = found.difference(&listed).collect();
-    let dead: Vec<_> = listed.difference(&found).collect();
-    assert!(new.is_empty(), "stale values with no allowance: {new:?}");
-    assert!(dead.is_empty(), "allowances nothing needs any more, delete them: {dead:?}");
-    for (p, f, step, reason) in &list {
-        let known = step == "stays" || step.starts_with("C-") && step[2..].parse::<u8>().is_ok_and(|n| (1..=9).contains(&n));
-        assert!(known, "{p} <- {f}: `{step}` is neither an R1.5 step nor `stays`");
-        assert!(reason.len() > 10, "{p} <- {f} gives no reason");
+    for (order, tail) in ORDERS {
+        let found: BTreeSet<(String, String)> = stale(&scan(tail)).into_keys().collect();
+        let list = allowed(&file(), order);
+        let listed: BTreeSet<(String, String)> = list.iter().map(|(p, f, ..)| (p.clone(), f.clone())).collect();
+        assert_eq!(list.len(), listed.len(), "{order}: an allowance is listed twice");
+        let new: Vec<_> = found.difference(&listed).collect();
+        let dead: Vec<_> = listed.difference(&found).collect();
+        assert!(new.is_empty(), "{order}: stale values with no allowance: {new:?}");
+        assert!(dead.is_empty(), "{order}: allowances nothing needs any more, delete them: {dead:?}");
     }
 }
 
-/// The hand-written order rules: `(earlier, later, reason)`, each stage by its row name.
-fn rules(text: &str) -> Vec<(String, String, String)> {
+/// The hand-written order rules for `order`: `(earlier, later, reason)`, each stage by its row name.
+fn rules(text: &str, order: &str) -> Vec<(String, String, String)> {
     let part = text.split("\nORDER RULES").nth(1).expect("the order rules").split(BEGIN).next().unwrap_or("");
     part.lines()
         .filter(|l| l.starts_with("    "))
-        .map(|l| {
-            let (order, reason) = l.trim().split_once(" | ").unwrap_or_else(|| panic!("a rule is `earlier < later | reason`: {l}"));
-            let (a, b) = order.split_once(" < ").unwrap_or_else(|| panic!("a rule is `earlier < later | reason`: {l}"));
-            (a.to_string(), b.to_string(), reason.to_string())
+        .filter_map(|l| {
+            let c: Vec<&str> = l.split('|').map(str::trim).collect();
+            let [edge, column, reason] = c[..] else { panic!("a rule is `earlier < later | order | reason`: {l}") };
+            let (a, b) = edge.split_once(" < ").unwrap_or_else(|| panic!("a rule is `earlier < later | order | reason`: {l}"));
+            assert!(reason.len() > 20, "no reason: {l}");
+            speaks_of(column, order, l).then(|| (a.to_string(), b.to_string(), reason.to_string()))
         })
         .collect()
 }
 
-/// Protects **causality itself**: each hand-written rule holds in the scanned order, names stages that exist, and says why.
+/// Protects **causality itself**: each hand-written rule holds in the scanned order it names, between stages that exist there, and says why.
 /// Regenerating the graph and re-recording the traces cannot make a wrong order pass here. MUTATION: put S7 back behind S6,
 /// regenerate the graph file; red.
 #[test]
 fn the_order_rules_hold() {
-    let g = scan();
-    let rules = rules(&file());
-    // A deleted section must not read as "no rule broken"; 34 were written on 2026-12-22.
-    assert!(rules.len() >= 34, "only {} order rules", rules.len());
-    let at = |id: &str| g.stages.iter().position(|s| s.id == id).unwrap_or_else(|| panic!("an order rule names `{id}`, which is no stage"));
-    for (a, b, reason) in &rules {
-        assert!(at(a) < at(b), "`{a}` must run before `{b}`: {reason}");
-        assert!(reason.len() > 20, "`{a} < {b}` gives no reason");
+    for (order, tail) in ORDERS {
+        let g = scan(tail);
+        let rules = rules(&file(), order);
+        // A deleted section must not read as "no rule broken"; 33 lines spoke of both orders on 2026-12-22.
+        assert!(rules.len() >= 33, "{order}: only {} order rules", rules.len());
+        let at = |id: &str| g.stages.iter().position(|s| s.id == id).unwrap_or_else(|| panic!("{order}: an order rule names `{id}`, which is no stage of it"));
+        for (a, b, reason) in &rules {
+            assert!(at(a) < at(b), "{order}: `{a}` must run before `{b}`: {reason}");
+        }
     }
 }
 
@@ -601,7 +622,8 @@ fn the_order_rules_hold() {
 #[test]
 fn the_placements_are_the_listed_ones() {
     let listed: BTreeSet<_> = PLACED.iter().map(|(d, f, v)| (d.to_string(), f.to_string(), v.to_string())).collect();
-    assert_eq!(scan().placed, listed);
+    let placed: BTreeSet<_> = ORDERS.iter().flat_map(|(_, tail)| scan(tail).placed).collect();
+    assert_eq!(placed, listed);
 }
 
 /// Protects [`REPLACES`] and [`READS_OLD`], on which every stale value's end rests: each body assigns each field whole, or
@@ -638,19 +660,33 @@ fn replacing_stages_replace() {
 /// `settle_sea_level` a second time (I-5), or `planet_plates` in one more stage (I-7); red.
 #[test]
 fn todays_invariants_hold() {
-    let g = scan();
-    let writers = |p: &str| -> Vec<&str> { g.stages.iter().filter(|s| s.writes().contains(p)).map(|s| s.id.as_str()).collect() };
+    for (_, tail) in ORDERS {
+        invariants_of_every_order(&scan(tail));
+    }
+    let g = scan("tail_reference");
+    // The coast hold is the last word on the land in the reference's order, or it does not hold the coast (Ruling IH).
+    assert_eq!(writers(&g, "field").last(), Some(&"S24 coast hold"), "the last field writer");
+    // I-4 as far as this order goes: one stage may come between a climate and the ice, the velocity pass (off in the app).
+    assert_eq!(between_climate_and_ice(&g), ["S20a velocity"], "I-4");
+}
+
+/// The stages that write `product`, in order.
+fn writers<'g>(g: &'g Graph, product: &str) -> Vec<&'g str> {
+    g.stages.iter().filter(|s| s.writes().contains(product)).map(|s| s.id.as_str()).collect()
+}
+
+/// The stages that move the land between the last climate computed before the ice (S20b) and the ice (I-4): the ice reads the
+/// climate of a land they have changed since.
+fn between_climate_and_ice(g: &Graph) -> Vec<&str> {
+    let ice = g.stages.iter().position(|s| s.id == "S20b glacial").expect("the ice");
+    let climate = (0..ice).rev().find(|&k| g.stages[k].replaces.contains("temperature")).expect("a refresh");
+    g.stages[climate + 1..ice].iter().filter(|s| s.writes().contains("field")).map(|s| s.id.as_str()).collect()
+}
+
+/// The invariants no order may break: I-5 and I-7.
+fn invariants_of_every_order(g: &Graph) {
     // I-5: the sea level is written once.
-    assert_eq!(writers("sea_level"), ["S11 sea level"], "I-5");
-    // The coast hold is the last word on the land, or it does not hold the coast (Ruling IH).
-    assert_eq!(writers("field").last(), Some(&"S24 coast hold"), "the last field writer");
-    // I-4: the ice reads a temperature computed after the last change of the land before it. Today one stage may come between
-    // them, the velocity pass (off in the app); C-2 empties this list.
-    let at = |id: &str| g.stages.iter().position(|s| s.id == id).expect("a stage");
-    let climate = (0..at("S20b glacial")).rev().find(|&k| g.stages[k].replaces.contains("temperature")).expect("a refresh");
-    let between: Vec<&str> =
-        g.stages[climate + 1..at("S20b glacial")].iter().filter(|s| s.writes().contains("field")).map(|s| s.id.as_str()).collect();
-    assert_eq!(between, ["S20a velocity"], "I-4");
+    assert_eq!(writers(g, "sea_level"), ["S11 sea level"], "I-5");
     // I-7: each seeded stream is drawn by one stage, so no re-order can shift another stage's draws. The plates are the known
     // exception: S4j makes the planet's plates again from the same seed for a causal belt, a second copy of the same draws
     // and not a continuation of S4b's.
@@ -691,11 +727,11 @@ fn expected_rows(g: &Graph, rows: &[String]) -> Vec<String> {
     g.rows.iter().filter(|(_, s)| ran(s)).map(|(r, _)| r.clone()).collect()
 }
 
-/// Protects the link between the graph and the running program: every recorded world printed the graph's rows in the graph's
+/// Protects the link between the graph and the running program, in the reference's order: every recorded world printed the graph's rows in the graph's
 /// order, and every value a trace shows changing was changed by a stage declared to write it.
 #[test]
 fn the_recorded_worlds_follow_the_graph() {
-    let g = scan();
+    let g = scan("tail_reference");
     let worlds = recorded();
     assert!(worlds.len() >= 17, "{} worlds recorded", worlds.len());
     let mut seen = 0usize;
@@ -731,7 +767,7 @@ fn the_recorded_worlds_follow_the_graph() {
 #[test]
 fn a_live_world_follows_the_graph() {
     use cartalith_engine::{generate_terrain, WorldParams};
-    let g = scan();
+    let g = scan("tail_reference");
     let golden = WorldParams::defaults(96, 64, 12345);
     let bare = WorldParams { carve_rivers: false, ..golden.clone() };
     let mut pass = golden.clone();
