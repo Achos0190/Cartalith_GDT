@@ -154,7 +154,9 @@ one: single repetitions of the same binary ranged from 4.6 to 33 s, so read the 
 - One stage's write-back dropped: 6 of 6 killed.
 - A stale or missing input: 12 of 12 killed, 6 of them in the substrate.
 - **Survivor: S20's clamp before the tidal flats instead of after.** The two orders give the same field on all three
-  worlds that run the tidal pass, presumably because no cell is outside `[0, top]` by then (not measured). The next swap inside S20 (sediment fill with tidal
+  worlds that run the tidal pass. **Corrected and closed in T8-c** (`../refactor-t8c-2026-12-22/`): this said no cell was
+  outside `[0, top]` by then, a guess. The clamp does act on two of the three; the tide's band just never reaches a cell under 0
+  there. The `low_sea_tides` world now tells the orders apart. The next swap inside S20 (sediment fill with tidal
   flats) is killed. The clamp's place rests on the moved text, not on a gate.
 
 ## Two mistakes made on the way, both caught
@@ -191,9 +193,9 @@ one: single repetitions of the same binary ranged from 4.6 to 33 s, so read the 
 
 ## Prose now stale in files this lane does not own
 
-The mutation notes of `cartalith-engine/tests/hypsometry_ih.rs`, `_ii.rs`, `_il.rs` and `_ki.rs`, and
-`cartalith-godot/tests/params_it/hypsometry_kq.rs`, name `generate_terrain_inner` for the remap call, which is now
-`stages::relief::remap_land`. `REFACTOR_PLAN.md` §2 calls `stage_graph` the GT-trace test; until T8-c lands,
+The mutation note of `cartalith-godot/tests/params_it/hypsometry_kq.rs` names `p.hypsometry_kq && belt_rock.is_some()` in
+`generate_terrain_inner`; it is now `p.hypsometry_kq && belt_drawn` in `stages::relief::remap_land`. (The same notes in the
+engine's four `hypsometry_*` tests were corrected in T8-c.) `REFACTOR_PLAN.md` §2 calls `stage_graph` the GT-trace test; until T8-c lands,
 `stage_reference` is.
 
 ## What T8-c needs
