@@ -148,7 +148,7 @@ fn every_kind_is_in_the_edited_world() {
     let paint = json(&m, "drafts/paint.json");
     assert!(len(&paint["biome"]) > 0, "painted biome: {paint}");
     let sculpt = json(&m, "drafts/sculpt.json");
-    assert_eq!((len(&sculpt["baked"]), len(&sculpt["stamps"]), &sculpt["committed"]), (2, 1, &Value::Bool(true)), "two commits (the undone one is not a third) and a draft");
+    assert_eq!((len(&sculpt["baked"]), len(&sculpt["stamps"]), &sculpt["committed"]), (3, 1, &Value::Bool(true)), "three commits (the undone one is not a fourth) and a draft");
     let ways = json(&m, "entities/ways.json");
     assert_eq!((len(&ways["manual"]), len(&ways["routes"])), (1, 1));
     assert!(m.contains_key("annotations/regions.json") || m.keys().any(|k| k.contains("region")), "the marquee");
@@ -288,5 +288,6 @@ fn a_save_from_before_the_record_keeps_its_data() {
         assert!(before[n] == after[n], "{n}");
     }
     every_named_place_is_somewhere(&before, &after);
+    assert_eq!((&json(&before, "history/timeline.json")["year"], &json(&after, "history/timeline.json")["year"]), (&Value::from(40), &Value::from(40)));
     assert_eq!(rows("old_again"), vec![("terrain".to_string(), String::new()), ("borders".to_string(), String::new())]);
 }

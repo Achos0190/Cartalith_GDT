@@ -104,6 +104,8 @@ func _init() -> void:
 	for w in opened.get("warnings", []):
 		warned = warned or String(w).contains("frozen town")
 	_step("no false frozen-town warning on open", not warned, opened.get("warnings", []))
+	# A year nobody recorded, so that no year's claims are held and only the cursor itself can carry it across.
+	o.civ_goto_year(40)
 	_save(o, out.path_join("old_before.ctl"))
 	_regenerate(o, "old_again", out)
 	for leg in ["presub", "legacy"]:
@@ -180,7 +182,7 @@ func _build(g: WorldGen, vault: String, pack: String) -> void:
 	if not _step("the world has at least ten settlements", towns.size() >= 10, towns.size()):
 		return
 
-	# --- The ground: a mountain stroke and a lake, two commits; the lake forced into the water.
+	# --- The ground: a mountain stroke, a river and a lake, three commits; the lake forced into the water.
 	var a := Vector2(float(towns[0]["x"]), float(towns[0]["y"]))
 	g.sculpt_set_feature("mountains")
 	g.sculpt_begin_stroke()
@@ -188,6 +190,13 @@ func _build(g: WorldGen, vault: String, pack: String) -> void:
 		g.sculpt_add_point(a.x + 6.0 + k, a.y + 5.0)
 	_step("a mountain stroke", g.sculpt_end_stroke() >= 0)
 	g.sculpt_commit("probe")
+	var r0 := Vector2(float(towns[3]["x"]), float(towns[3]["y"]))
+	g.sculpt_set_feature("river")
+	g.sculpt_begin_stroke()
+	for k in range(12):
+		g.sculpt_add_point(r0.x + 4.0 + k, r0.y + 4.0)
+	_step("a river stroke", g.sculpt_end_stroke() >= 0)
+	_step("the river commit locks its channel", int(g.sculpt_commit("probe").get("cells_locked", 0)) > 0)
 	g.sculpt_set_feature("lake")
 	g.sculpt_begin_stroke()
 	g.sculpt_add_point(a.x - 5.0, a.y - 5.0)
@@ -199,7 +208,7 @@ func _build(g: WorldGen, vault: String, pack: String) -> void:
 	g.sculpt_add_point(a.x + 30.0, a.y + 12.0)
 	g.sculpt_end_stroke()
 	g.sculpt_commit("undone")
-	_step("the third commit is undone", String(g.undo_last()) == "Sculpt commit")
+	_step("the last commit is undone", String(g.undo_last()) == "Sculpt commit")
 
 	# --- Places: one of every edit the place editor makes, a deletion and a hand-placed town.
 	var spot := _free_land(g, int(towns[2]["x"]), int(towns[2]["y"]))
@@ -224,6 +233,8 @@ func _build(g: WorldGen, vault: String, pack: String) -> void:
 	# renaming afterwards would leave the edited world with road names a derivation no longer gives.
 	_step("rename all", bool(g.ns_rename_all("desert", false).get("ok", false)))
 	_step("recompute", bool(g.recompute_civilisation().get("ok", false)))
+	# Once more, then only the roads: the province and landmass names are now the ones Rename all gave, which nothing derives.
+	_step("rename all again", bool(g.ns_rename_all("desert", false).get("ok", false)) and bool(g.civ_auto_routes().get("ok", false)))
 	_step("a border stroke", g.civ_territory_paint_at(a.x + 10.0, a.y, 3, 6.0, false) and g.civ_territory_commit())
 
 	# --- Time: a recorded year, a conflict on a town.
