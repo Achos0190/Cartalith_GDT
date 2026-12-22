@@ -478,6 +478,7 @@ func center() -> void:
 	await _press(_button(_card("Center landmasses"), "Center the map"), "Center the map")
 	await _idle()
 	_check("a second time there is nothing to turn, and nothing leaves", bridge.settlements().size() == towns.size() and _card("The map is centered") == null, bridge.settlements().size())
+	_check("the bookmark still names its town", _bookmarked() == town, [_bookmarked(), town])
 
 func _dock_button_text(t: String) -> Button:
 	await _generate_button()

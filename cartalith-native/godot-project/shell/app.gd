@@ -5538,6 +5538,7 @@ func _center_landmasses() -> void:
 ## it without that question.
 func _do_center_landmasses() -> void:
 	var r: Dictionary = bridge.center_landmasses()
+	_bookmarks_to_rows()   ## when nothing turned the settlements are still there
 	if not bool(r.get("ok", false)):
 		_report_failure(String(r.get("reason", "Centering is not available.")))
 		return
