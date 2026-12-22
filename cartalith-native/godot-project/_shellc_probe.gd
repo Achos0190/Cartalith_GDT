@@ -21,6 +21,7 @@ func _init() -> void:
 	_leg_fx13()
 	_leg_s03()
 	_leg_s04()
+	_leg_s05()
 	print("SHELLC RESULT: %s checks=%d fails=%d" % ["PASS" if _fails == 0 else "FAIL", _checks, _fails])
 	quit(0 if _fails == 0 else 1)
 
@@ -202,3 +203,75 @@ func _leg_s04() -> void:
 	cv.free()
 	var dock := FileAccess.get_file_as_string("res://shell/right_dock.gd")
 	_check(dock.count("CityViewerWindow.fit_box(layout)") == 1 and not dock.contains("func _plan_fit_box"), "S-04 the dock calls it and keeps no copy")
+
+
+# -- S-05: one sRGB threshold ------------------------------------------------------
+
+## The f32 whose bits are `u`; a `Color` channel is an f32.
+func _f32(u: int) -> float:
+	var b := PackedByteArray([0, 0, 0, 0])
+	b.encode_u32(0, u)
+	return b.decode_float(0)
+
+
+## Protects: the overlay's and the highlighter's linear light are the sRGB standard's (IEC 61966-2-1), threshold 0.04045,
+## checked in the band between it and the 0.03928 both scripts used before (0.04 lies in it, where the two arms differ by
+## about 5e-7), and that no 8-bit channel value moved against that old form.
+func _leg_s05() -> void:
+	var ov: GDScript = load("res://map_overlay.gd")
+	var hi: GDScript = load("res://shell/markdown_highlighter.gd")
+	var old := func(v: float) -> float: return v / 12.92 if v <= 0.03928 else pow((v + 0.055) / 1.055, 2.4)
+	_check(ov._lin(0.04) == 0.04 / 12.92 and ov._lin(0.04) != old.call(0.04), "S-05 0.04 is on the straight part")
+	_check(ov._lin(0.0405) == pow(0.0955 / 1.055, 2.4) or is_equal_approx(ov._lin(0.0405), pow(0.0955 / 1.055, 2.4)), "S-05 0.0405 is on the power part")
+	var c := Color(_f32(0x3d23d70a), 0.5, 0.25)   ## 0x3d23d70a = 0.04 as an f32
+	_check(hi._luminance(c) == ov.rel_luminance(c), "S-05 the highlighter and the overlay agree inside the band")
+	var moved := 0
+	for v in 256:
+		moved += int(ov._lin(Color8(v, v, v).r) != old.call(Color8(v, v, v).r))
+	_check(moved == 0, "S-05 no 8-bit channel value moved (%d)" % moved)
+	var files := _scripts("res://shell")
+	files.append("res://map_overlay.gd")
+	var n := {}
+	for f in files:
+		var src := FileAccess.get_file_as_string(f)
+		for t in ["<= 0.03928", "<= 0.04045"]:
+			if src.contains(t):
+				n[f] = src.count(t)
+	_check(n == {"res://shell/overlay_adjust.gd": 1}, "S-05 one script holds the threshold %s" % n)
+	_leg_s05_glyphs(ov, old)
+
+
+## All 16 777 216 8-bit pin fills. Each choice is `contrast(white, fill) >= contrast(PIN_GLYPH_DARK, fill)`, so with
+## Y the fill's luminance only the dark ink's own luminance depends on the threshold: 1.05 / (Y + 0.05) against
+## (max(Y, D) + 0.05) / (min(Y, D) + 0.05). Counted for the shipped D and the old D; the review measured 34 changes.
+func _leg_s05_glyphs(ov: GDScript, old: Callable) -> void:
+	var dark: Color = ov.PIN_GLYPH_DARK
+	var d_new: float = ov.rel_luminance(dark)
+	var d_old: float = 0.2126 * old.call(dark.r) + 0.7152 * old.call(dark.g) + 0.0722 * old.call(dark.b)
+	var lin := PackedFloat64Array()
+	for v in 256:
+		lin.append(ov._lin(Color8(v, 0, 0).r))
+	## White on both sides loses only where (Y + 0.05)^2 > 1.05 * (D + 0.05); the flips lie between the two thresholds.
+	var t_new := sqrt(1.05 * (d_new + 0.05)) - 0.05
+	var t_old := sqrt(1.05 * (d_old + 0.05)) - 0.05
+	var lo := minf(t_new, t_old) - 1e-9
+	var up := maxf(t_new, t_old) + 1e-9
+	var flips := 0
+	var near := 0
+	var to_white := 0
+	for r in 256:
+		for g in 256:
+			var rg := 0.2126 * lin[r] + 0.7152 * lin[g]
+			if rg > up or rg + 0.0722 < lo:
+				continue
+			for b in 256:
+				var y := rg + 0.0722 * lin[b]
+				if y < lo or y > up:
+					continue
+				near += 1
+				var fill := Color8(r, g, b)
+				var was: bool = 1.05 / (y + 0.05) >= (maxf(y, d_old) + 0.05) / (minf(y, d_old) + 0.05)
+				var now: bool = ov.contrast_ratio(Color.WHITE, fill) >= ov.contrast_ratio(dark, fill)
+				flips += int(was != now)
+				to_white += int(now and not was)
+	_check(flips == 34, "S-05 pin fills whose glyph ink changes: %d of 16777216 (%d to white; %d fills within reach)" % [flips, to_white, near])

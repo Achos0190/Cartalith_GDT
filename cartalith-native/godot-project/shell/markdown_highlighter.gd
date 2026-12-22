@@ -32,6 +32,9 @@ extends SyntaxHighlighter
 ##
 ## Never writes a file, never edits the text, and holds no vault knowledge beyond the two hooks.
 
+## The shell's one sRGB curve (`_eotf`), for `_luminance`.
+const _OA := preload("res://shell/overlay_adjust.gd")
+
 ## Role of a run. Integers so a line's roles are a flat array; the order is not significant.
 const BODY := 0
 const MARKER := 1
@@ -482,7 +485,6 @@ static func contrast(a: Color, b: Color) -> float:
 	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
 
 
+## WCAG 2.1 relative luminance of an sRGB colour (alpha ignored), over the shell's one sRGB curve (S-05).
 static func _luminance(c: Color) -> float:
-	var f := func(v: float) -> float:
-		return v / 12.92 if v <= 0.03928 else pow((v + 0.055) / 1.055, 2.4)
-	return 0.2126 * f.call(c.r) + 0.7152 * f.call(c.g) + 0.0722 * f.call(c.b)
+	return 0.2126 * _OA._eotf(c.r) + 0.7152 * _OA._eotf(c.g) + 0.0722 * _OA._eotf(c.b)
