@@ -260,7 +260,8 @@ pub const ICON_BRUSH_MAX_DARTS: usize = 1500;
 // V8's compensated `Math.hypot` alongside it, used by the hit test and the
 // resize handle, both of which compare against a radius where one ULP decides
 // a hit. Both from `cartalith-jsmath` now.
-use cartalith_jsmath::{js_hypot, js_round};
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_cos, js_hypot, js_round, js_sin};
 
 /// `_carIconBrushRule()` (reference line 15046).
 ///
@@ -334,8 +335,8 @@ pub fn icon_brush_stamp(
         let ang = rng() * std::f64::consts::PI * 2.0;
         // sqrt => uniform over the disc, not centre-biased
         let rad = rng().sqrt() * r;
-        let x = js_round(cx + ang.cos() * rad);
-        let y = js_round(cy + ang.sin() * rad);
+        let x = js_round(cx + js_cos(ang) * rad);
+        let y = js_round(cy + js_sin(ang) * rad);
         if x < 0.0 || y < 0.0 || x >= gw as f64 || y >= gh as f64 {
             continue;
         }

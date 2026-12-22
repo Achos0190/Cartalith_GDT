@@ -21,6 +21,8 @@
 //! as it was. Every constant below is a labelled judgement unless it says
 //! otherwise; none is a measurement.
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_atan2, js_cos, js_sin};
 use crate::raster::DecodedImage;
 use crate::slicer::{BLANK_ALPHA_THRESHOLD, trim_transparent_edges};
 
@@ -156,8 +158,8 @@ pub fn mean_hue(img: &DecodedImage) -> Option<(f64, f64)> {
         let (h, s, v) = rgb_to_hsv(p[0], p[1], p[2]);
         let c = s * v;
         let w = a * c;
-        sx += w * h.to_radians().cos();
-        sy += w * h.to_radians().sin();
+        sx += w * js_cos(h.to_radians());
+        sy += w * js_sin(h.to_radians());
         chroma += w;
         alpha += a;
         sat += a * s;
@@ -165,7 +167,7 @@ pub fn mean_hue(img: &DecodedImage) -> Option<(f64, f64)> {
     if alpha == 0.0 || chroma / alpha < MIN_CHROMA {
         return None;
     }
-    Some((sy.atan2(sx).to_degrees().rem_euclid(360.0), sat / alpha))
+    Some((js_atan2(sy, sx).to_degrees().rem_euclid(360.0), sat / alpha))
 }
 
 // ---------------------------------------------------------------------------

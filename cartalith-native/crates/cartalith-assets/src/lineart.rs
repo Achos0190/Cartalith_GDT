@@ -55,6 +55,8 @@
 //! applies. The lab's functions are named beside each port so an auditor can
 //! compare them line by line.
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::js_exp;
 use crate::library::ItemTransform;
 use crate::raster::{BakeFilter, DecodedImage, render_item_with};
 
@@ -1056,7 +1058,7 @@ fn sliding_mean(line: &[f64], win: usize, out: &mut [f64]) {
 /// `truncate=4.0`, radius `int(4σ + 0.5)`) and the `reflect` boundary.
 fn gaussian_blur(src: &[f64], w: usize, h: usize, sigma: f64) -> Vec<f64> {
     let radius = (4.0 * sigma + 0.5) as i64;
-    let mut k: Vec<f64> = (-radius..=radius).map(|i| (-0.5 * (i as f64 / sigma).powi(2)).exp()).collect();
+    let mut k: Vec<f64> = (-radius..=radius).map(|i| js_exp(-0.5 * (i as f64 / sigma).powi(2))).collect();
     let s: f64 = k.iter().sum();
     for v in &mut k {
         *v /= s;
