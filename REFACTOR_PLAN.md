@@ -416,7 +416,7 @@ Block-D rollback notes:
 
 All three move nothing and roll back by revert.
 
-### 3.5 R2: structural families (27 steps)
+### 3.5 R2: structural families (28 steps)
 
 Every R2 step is identity. R2's gate is the RR record. Every R2 step moves nothing and rolls back by revert.
 
@@ -437,6 +437,7 @@ Every R2 step is identity. R2's gate is the RR record. Every R2 step moves nothi
 | T3-c | `lod_bridge`, `lod_worker`, `lod_tile_bench` | §4.3 | Opus high / Opus high | GT-lod in three processes |
 | T3-d | `export_session` and the band export | §4.3 | Opus high / Opus high | GT-export |
 | T3-e | Render harnesses (`peak_refit_harness`, `town_river_census`); layering rule 7 on | §4.1 | Sonnet high / Sonnet high | each harness's digests; GT-layer |
+| T3-f | **Tests that run twice go (owner, 2026-12-22).** About 300 tests are compiled into several programs because `render_it`, `params_it`, `ki_frames`, `mrb_belts` and `volcano_appearance` include `cartalith-godot` source by `#[path]`. After T1 and T3 they use the crates instead. Count before and after, by module path: a test may lose its second home, never its last | the test targets of §4.4 | Sonnet high / Sonnet high | GT-par by name; GT-layer |
 | FR-2 | **Fable review 2** (R2 midpoint, FABLE-ALLOWED) | — | Fable high | report (OG-4) |
 | H1 | `JsMinHeap` and the road step cost, one copy each. The step helper takes the length, `step_cost(len: f64, a: f64, b: f64) = len * 0.5 * (a + b)`: `sea_lanes`' step length is not always √2 or 1, so a `diag: bool` form is not identity there. With it, every listed site is identity, urban `astar` included (`FABLE_REVIEW.md` §3 flag 1; it replaces design §5.2's signature and the design review's refusal). Urban can call it only from a crate below both, such as `cartalith-jsmath`; the lane settles the home. **Needs OG-11a's H-02 first**: the heap merge is identity only for heights that are numbers. Civ and urban gain a debug NaN assert | design §5 H1; `road_dijkstra_multi`, `spheres`, `way_merge::step`, both `path_cost`, `sea_lanes::search`, urban `astar` | Opus high / Opus high | GT-bench civ; GT-base |
 | T4 | Save documents to `cartalith_app::project`: `project_bridge`'s `*Doc` structs, `civ_from_project`, `geology_save`, `substrate`, `legacy_import`, `world_art`, `region_export_zip`; FU-05: one slot list | §4.1 | Opus high / Opus high | GT-save, GT-world project-open route |
@@ -478,7 +479,7 @@ Every R2 step is identity. R2's gate is the RR record. Every R2 step moves nothi
   - block C: 11;
   - block D: 21 (OG-2 and OG-3 counted separately).
 - RR: 3 steps.
-- R2: 27 steps (FR-2 included).
+- R2: 28 steps (FR-2 included).
 - R3: 3 steps.
 - R4: 3 steps (FR-3 included).
 
