@@ -84,15 +84,25 @@ func _arid_spot(g: WorldGen, not_near: Vector2i) -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-## Stamps a Lake at `c`, commits it and counts it as water: the shell's "Count painted lakes as water".
-func _force(g: WorldGen, c: Vector2i) -> int:
+## Stamps a Lake at `c`, commits it and counts it as water: the shell's "Count painted lakes as water". Returns the
+## cells that are lake ONLY because they were forced, nearest to `c` first. Those are the cells to check: the stamp's
+## deepest cells lie below sea level, so they are a natural lake, and every reader had them right before the fix.
+func _force(g: WorldGen, c: Vector2i) -> Array[Vector2i]:
 	g.sculpt_set_feature("lake")
 	g.sculpt_set_globals({"brush_size": 9.0})
 	g.sculpt_begin_stroke()
 	g.sculpt_add_point(c.x + 0.5, c.y + 0.5)
 	g.sculpt_end_stroke()
 	g.sculpt_commit("forced lakes probe")
-	return int(g.apply_force_lake().get("forced", -1))
+	var was_land: Array[Vector2i] = []
+	for y in range(-14, 15):
+		for x in range(-14, 15):
+			if String(g.sample_cell(c.x + x, c.y + y).get("water", "")) == "land":
+				was_land.append(c + Vector2i(x, y))
+	g.apply_force_lake()
+	var out: Array[Vector2i] = was_land.filter(func(p: Vector2i) -> bool: return String(g.sample_cell(p.x, p.y).get("water", "")) == "lake")
+	out.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return (a - c).length_squared() < (b - c).length_squared())
+	return out
 
 
 ## Cells one land-only dab of radius 14 round `c` paints, with the paint drawn over the map saved as `name`.png.
@@ -141,15 +151,15 @@ func _legs() -> void:
 	if spot.x < 0:
 		return
 	var forced := _force(g, spot)
-	_ok(forced > 0 and String(g.sample_cell(spot.x, spot.y).get("water", "")) == "lake", "A1 premise: the stamp is forced, and the map draws lake there", "%d cells" % forced)
+	_ok(forced.size() > 0, "A1 premise: the stamp is forced, and the map draws lake there", "%d cells" % forced.size())
 	_crop(_map(g), spot, "A_map")
 	var r: Dictionary = g.export_channel_atlas(_out + "/atlas_export")
 	var classes := Image.load_from_file(_out + "/atlas_export/atlas/classes.png")
 	_ok(classes != null, "A2 premise: the atlas was written", r.get("reason", r.get("error", "")))
 	if classes == null:
 		return
-	var b := classes.get_pixel(spot.x, spot.y).r8
-	_ok(b == BIOME_LAKE, "A3 the atlas's biome channel holds lake on the forced lake", "biome %d" % b)
+	var held := forced.filter(func(p: Vector2i) -> bool: return classes.get_pixel(p.x, p.y).r8 == BIOME_LAKE).size()
+	_ok(held > 0 and held == forced.size(), "A3 the atlas's biome channel holds lake on every forced cell", "%d of %d" % [held, forced.size()])
 
 	# --- P: a project without a civilisation layer.
 	var path := _out + "/world.ctl"
@@ -180,15 +190,23 @@ func _legs() -> void:
 	if spot2.x < 0:
 		return
 	var forced2 := _force(h, spot2)
-	_ok(forced2 > 0, "Q1 premise: a second lake is forced", "%d cells" % forced2)
+	_ok(forced2.size() > 0, "Q1 premise: a second lake is forced", "%d cells" % forced2.size())
+	if forced2.is_empty():
+		return
+	var cell := forced2[0]
 	h.paint_set_brush(5, 1.0, 1.0, 0.0, false, true)
 	var c0 := int(h.paint_painted_counts().get("total", -1))
-	h.paint_stroke_at(spot2.x, spot2.y)
+	h.paint_stroke_at(cell.x, cell.y)
 	var c1 := int(h.paint_painted_counts().get("total", -1))
-	_ok(c1 == c0, "Q2 the paint gate refuses the newly forced lake", "%d cells painted" % (c1 - c0))
+	# A radius-1 dab is a plus of five cells; those the map draws as land may be painted.
+	var plus_land := 0
+	for o2 in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		if String(h.sample_cell(cell.x + o2.x, cell.y + o2.y).get("water", "")) == "land":
+			plus_land += 1
+	_ok(c1 - c0 == plus_land and plus_land < 5, "Q2 the paint gate refuses the newly forced lake", "%d cells painted, %d of the dab on land" % [c1 - c0, plus_land])
 	var k := KM / GRID.x
-	var p := Vector2(spot2) + Vector2(0.5, 0.5)
-	var mark := {"shape": {"kind": "line", "points_km": [[p.x * k, p.y * k], [(p.x + 1.0) * k, p.y * k]], "radius_km": k},
+	var p := Vector2(cell) + Vector2(0.5, 0.5)
+	var mark := {"shape": {"kind": "line", "points_km": [[p.x * k, p.y * k], [(p.x + 0.2) * k, p.y * k]], "radius_km": k},
 		"rgb": [200, 40, 40], "opacity": 0.8, "hardness": 0.5, "blend": "colour", "land_only": true}
 	var m: Dictionary = h.colour_paint_add_mark(JSON.stringify(mark))
 	_ok(bool(m.get("ok", false)), "Q3 premise: a land-only colour mark on it", m)
