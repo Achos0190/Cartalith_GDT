@@ -1,5 +1,103 @@
 # R1.5 FX-08a, the fixes: a same-seed regenerate loses and misplaces nothing (engine side), 2026-12-22
 
+Two rounds. **The second one, first below, is right where the two differ.** Branch `r1.5-userdata` from
+`r1.5-fx08a-verify2` (`200335ef`), with `claude/codebase-refactor` (`9b80a08f`) and `r1.5-og11a-lakes` (`62c6d00f`) merged in
+without a conflict. Worktree `C:/cw/fx08`, `CARGO_TARGET_DIR=C:/cw/fx08-target`. Not pushed.
+
+# Second round: `r1.5-userdata`
+
+Answers `../refactor-r1.5-fx08a-verify2-2026-12-22/README.md`, and builds the owner's answers of 22 December (Ruling LC items 19,
+22, 26 and 27).
+
+| Item | What | Commit | Case |
+|---|---|---|---|
+| A | "Center landmasses" panicked when no border was ever painted, in today's shell. Every grid of the turn, the engine's too, is left alone when it is not there: a reopened world has several empty ones | `e2c842f1` | `bare` |
+| B, C | The button still takes the settlement layer off the map. It is now held **whole**, turned, until a regenerate puts it back: removals, cleared flags, given names, the roster, custom religions, recorded years with their borders and roads | `fe1ea555` | `turnremoved`, `turnfaction` |
+| Smaller | one settlement a spot (a waiting edit under a town put down there waits as "taken"); deleting every lane one by one is not "all lanes"; the turn clears what could be undone; `regen_settle` only moves, all that computes is in the guard; an older save says before the run that removals come back | `918dfc74` | `put`, `onebyone`, `turnundo`, `die` |
+| Items 26, 27 | **"Center landmasses" turns everything of the user's at the moment it is pressed**, forced lakes included; a regenerate turns only what it makes itself | `8337bbf1` | `together`, `centre` |
+| NQ-5 | a project with damaged height, temperature or rainfall cells opens repaired, with the count per map; H-02's assert never meets an unrepaired save | `093ce2dc` | `_damagedsave_probe.gd` |
+| Q-4 | `landmark.rs::thousands` writes U+202F; notes and the assistant's documents stay plain | `9a9d20c3` | unit tests |
+| L-05 | the lakes lane's missing cargo test; the pin of `export_raster.rs` raised with its reason | `7ce1d31c` | `a_forced_lake_is_water_in_the_channel_atlas` |
+| Tests | the marks no readout shows | `4438e061` | `together` |
+
+A, B and C were red on the merged tree before their fix (12 failed checks in the three cases).
+
+## What turns at the button
+
+Labels and edits of generated labels, icons, pins, ways, routes, journeys with the stops accepted on them, the selected
+region, biome, terrain and ground paint, colour marks, painted borders, forced lakes and the paint gate that follows them,
+conflicts, frozen towns with their pins, landmark names, uncommitted sculpt, paint and border drafts, and what is being
+drawn or measured. Conflicts and the sculpt draft used to be dropped. Map pictures and notes on towns hold no place, only the
+settlement's number, which stays. The last labelling run's own labels are dropped; the shell runs it again.
+
+**The world itself is the same as before**: `turn_world` is the engine's old code, and the case compares a world with marks to
+one without. Pressing it twice turns everything by each turn's own columns, also with a save and reopen in between.
+
+What cannot turn whole is left or cut and is in the button's answer as `not_turned`, with the row form of
+`regenerate_unfitted`: a selection the new edge cuts (its wider part stays), a conflict line across the edge (it has no
+breaks, so it runs over the map), colour marks past their cap, and notes on landmarks (their number is made from the place).
+
+## What FX-08b's shell side must show now
+
+Everything the first round lists, and:
+
+- **"Center landmasses" says the wrong thing**: `app.gd::_center_landmasses` still tells the user that labels, icons,
+  infrastructure and paint "stay where they are" and that the civilisation layer and the sculpt draft "are discarded". Now:
+  everything moves with the land; the settlement layer leaves the map and comes back at the next regenerate; what could be
+  undone is gone. Show the rows of `not_turned` when there are any.
+- **`removals`** is a new row in `regenerate_plan`'s `lost`, for a project saved before the app recorded them: before the run.
+- **A `place` row can say "taken"**: another settlement stands on its spot. "Put it on the map" then refuses with that reason.
+- **A save without any usable height**: `project_open` answers `error`: "the height map is damaged beyond repair: no cell holds a
+  usable height". `engine_bridge.gd::_open_decode` has it as `open_err`, but the user reads "the engine refused the save".
+- The repair message is the first of `warnings`, which `app.gd::_load_project` already shows.
+
+## Saved members
+
+`drafts/sculpt.json`: `layer` (`documents`: the settlement layer's own documents by slot, `claims`: each recorded year's borders
+as runs) and `baked[].offset`. `entities/settlements.json`: `cleared` can hold `"ways"`; `network` lost `no_roads` and `no_lanes`.
+`baked[].marks`, `towns`, `next_id`, `provinces` and `claim_paint` of the first round are gone; no released build wrote them.
+Everything is left out when empty, so older saves keep their bytes (GT-save).
+
+## Limits
+
+- A field the user set and then set back to the generated value stays the user's.
+- A landmass is still numbered by size on a recompute (first round). Over a turn it is followed by its rows and size; one that
+  the smoothing at the old edge changes by more than 2 % keeps its given name waiting.
+- After a failure the held data is only in memory: closing the app before the next regenerate loses what was not saved.
+- A temperature or rainfall map without one sound cell is named and left as it is; the world opens.
+- A city-state's colour follows its number, so it changes at each Auto-populate (the verifier's note; not touched).
+
+## Mutants
+
+`tools/mutants_round2.py`, 39, the control green first (`logs/mutants_round2.txt`): 37 killed. Two of those survived the run
+and got a test after it (`a_missing_grid_is_not_turned`, and a landmass in `a_recorded_years_borders_turn`); the tests were not
+run against their mutant again. One survives: without clearing the marks' own undo steps nothing shows, because such a step is
+refused once the marks have moved. One was not run: the note's plain numbers, for which the case `dangling` got a check
+instead. The verifier's `resupply_stays` is among the killed.
+
+## Gates
+
+On `01d552c7`, the last commit that changes code (`tools/gates_round2.sh`, `logs/gates_round2.txt`). The full suite is the
+verifier's, by the owner's rule.
+
+| Gate | Result |
+|---|---|
+| Keep gate, cases probe | 6 passed; 21 cases, 351 checks, none failed |
+| Damaged saves, debug library | passed |
+| The lakes lane's `_forcedlakes_probe`, windowed | 15 checks, passed |
+| Tests of `cartalith-io`, `-civ`, `-engine`, `-godot` | 4754 passed, 0 failed, 244 ignored (GT-layer among them; pins raised with a comment each) |
+| GT-world | 420 lines, `cfc29afb...`: every line equal to the C-2 preparation's record |
+| GT-save | io 4 passed, app 1 passed |
+| GT-func, GT-has | the same 4 added lines as before; the expected set |
+| clippy | 896 against R0's 898; six not in R0's list, all known from the verifier's list, none of this lane |
+
+## How to run
+
+As in the first round; `tools/cases.sh` needs the asset pack fixture (path inside). `tools/damaged.sh` is the damaged-save
+probe, `tools/mutants_round2.py` the mutants. `_forcedlakes_probe` ran windowed under the window lock with `tools/lakes.sh`.
+
+# First round: `r1.5-fx08a-fix`
+
 Answers `../refactor-r1.5-fx08a-verify-2026-12-22/README.md` (FIX FIRST, seven faults) and builds the owner's four answers
 (Ruling LC item 22). Branch `r1.5-fx08a-fix` from `d8d4d36b`, worktree `C:/cw/fx08`, `CARGO_TARGET_DIR=C:/cw/fx08-target`.
 Not pushed; `claude/codebase-refactor` was not merged in again. `../refactor-r1.5-fx08a-2026-12-22/README.md` describes the
@@ -145,4 +243,4 @@ README change after it. The code the gates cover was not changed while they ran.
 
 `tools/build.sh`, then `tools/cases.sh <tag> [case,case]`, `tools/gate.sh <tag>` (headless, scratch APPDATA and config).
 The scripts call each other as `C:/cw/fx08_b.sh`, `fx08_cases.sh`, `fx08_gate.sh` and `fx08_t.sh`: copy `build.sh`, `cases.sh`,
-`gate.sh` and `test.sh` there under those names first. They need a copy of `godot-project` at `C:/cw/fx08_run` with its import done, as the first README says.
+`gate.sh` and `test.sh` there under those names first. `damaged.sh` is `fx08_dam.sh` there. They need a copy of `godot-project` at `C:/cw/fx08_run` with its import done, as the first README says.
