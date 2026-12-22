@@ -1,0 +1,28 @@
+== base_wel_0
+thread 4952 MAIN (owns the window)
+    ntdll.dll!ZwDelayExecution+0x14
+    ntdll.dll!RtlDelayExecution+0x34
+    KERNELBASE.dll!SleepEx+0x91
+    Godot_v4.8-stable_win64.exe!NoHotPatch+0x6631
+    Godot_v4.8-stable_win64.exe!NoHotPatch+0x729d3
+    Godot_v4.8-stable_win64.exe!NoHotPatch+0x6da75
+    Godot_v4.8-stable_win64.exe!NoHotPatch+0x62fc7e3
+    Godot_v4.8-stable_win64.exe+0x10c9
+    Godot_v4.8-stable_win64.exe+0x13f6
+    KERNEL32.DLL!BaseThreadInitThunk+0x17
+    ntdll.dll!RtlUserThreadStart+0x2c
+
+== merged_wel_0
+thread 1688 MAIN (owns the window)
+    ntdll.dll!ZwDelayExecution+0x14
+    ntdll.dll!RtlDelayExecution+0x34
+    KERNELBASE.dll!SleepEx+0x91
+    Godot_v4.8-stable_win64.exe!NoHotPatch+0x6631
+    Godot_v4.8-stable_win64.exe!NoHotPatch+0x729d3
+    Godot_v4.8-stable_win64.exe!NoHotPatch+0x6da75
+    Godot_v4.8-stable_win64.exe!NoHotPatch+0x62fc7e3
+    Godot_v4.8-stable_win64.exe+0x10c9
+    Godot_v4.8-stable_win64.exe+0x13f6
+    KERNEL32.DLL!BaseThreadInitThunk+0x17
+    ntdll.dll!RtlUserThreadStart+0x2c
+

@@ -48,7 +48,7 @@ is unmapped as before, `logs/editor.txt`).
 | headless, trace on | 18 of 100 | 0 of 180 |
 | `fgui2_walk` tablet | 1 of 6 (2 of 10 and 3 of 7 in the check of block C) | 0 of 8 |
 | `fgui2_walk` desktop | 0 of 4 (1 of 10 there) | 0 of 4 |
-| real app closed by its window, trace on | 1 of 20 | 0 of 19, and one that did not close: see "Open" |
+| real app closed by its window, trace on | 1 of 20 | 0 of 19; one close was dropped by the engine, see below |
 
 The windowed numbers alone are too few to prove anything; the headless ones and the check below do. The headless rows hold three rounds of
 20 in turn, before and after. The "after" rows: 180 and 120 headless runs and the 20 window closes used the first version of the fix (the same call from a
@@ -78,14 +78,34 @@ back key end in the same `get_tree().quit()`. With the trace on, 1 of 20 closes 
 rayon threads there each time: then it needs a close within a moment of heavy work. A long session makes it no likelier by itself; a
 trace left on does. The user sees nothing but, at most, a Windows error report.
 
-## Open: one window close that did nothing
+## The window close that did nothing: an older, separate fault, not the fix
 
-Run 20 of the closes with the fix (`logs/closes.txt`) was still running 60 s after the close message and was ended by the script. Its catcher log stops at the
-moment of the close, 5 s after the start, with no `DEINIT` line: the shutdown never began. The pin acts only after that point, so the order of
-events speaks against it, but this is an argument, not a test. Not known: whether the message was ignored or the main thread hung, and whether the
-old library does it too (20 trace closes and 3 plain ones did not). `tools/close2.py` was written to settle it (closes at six moments
-after the start, both libraries, says whether the window hangs and whether a second close works). It was stopped for the usage window after
-3 closes, all with the old library at 0.5 s, all clean. **Settle this before the merge.**
+Run 20 of the first closes was still running 60 s after the close. **Godot drops the title bar's close while the window has an exclusive child** (`Window`,
+`WINDOW_EVENT_CLOSE_REQUEST`: "has an exclusive child, can't get events until child is closed"; the same lines in 4.5 and 4.8), and the welcome screen is an
+`AcceptDialog`, exclusive by default. `DccApp._close_requested` is never called. That run had met the welcome screen: its log ends with the error line
+`open_welcome` prints under an empty APPDATA, and the catcher shows no shutdown. The other closes came before the screen was up.
+
+| Close, 2 s after the welcome screen is up (`tools/close3.py`) | Ended |
+|---|---|
+| old library | 0 of 3 |
+| fix | 0 of 3; on the merged tree 0 of 2 |
+| old library, the same screen with `exclusive = false` (scratch copy) | **4 of 4, in 0.5 s** |
+
+The main thread does not hang: it runs its idle loop (0.1 to 0.2 s of processor time in 10 s; stacks in `logs/stacks_not_ended.txt`), the window answers messages, and
+Escape, which closes the welcome screen, followed by a new close ends the app (8 of 8 tried; the first three runs, on the old library, were made before the script tried it). `IsHungAppWindow` says "hung" for this window even
+before the close, also in the 4 control runs that ended at once, so it means nothing here.
+
+So the title bar's x does nothing while the welcome screen, or by the same rule any exclusive dialog, is open. Not changed here: it is not the crash, and it is
+a choice (`open_project_dialog.gd` says of the welcome "Nothing about this is a gate").
+
+**48 closes at six moments** (0.5 to 5.8 s after the window is up, trace on, `RAYON_NUM_THREADS=3`, other lanes building):
+
+| Library | Ended cleanly | Crashed (all in the trace writer) | Dropped, welcome screen up |
+|---|---|---|---|
+| old | 19 | **3** | 2 |
+| fix, merged tree | 23 | **0** | 1 |
+
+Every close sent before the welcome screen was up ended the app, within 7 s; every one sent after it was dropped, with either library.
 
 ## Excluded
 
@@ -99,6 +119,7 @@ after the start, both libraries, says whether the window hangs and whether a sec
 
 - `cargo test --workspace` (this lane builds the library only). Run: `layering` (13) and `stage_graph` (14), both green; the first holds the
   line ratchet that made the pin move out of `lod_worker.rs`.
+- Merged with `a7d3bc882` and rebuilt: `exit_check` green 4 of 4 and red on the mutant; headless with the trace on 0 of 60 (old library in turn: 3 of 40), as it is 0 of 60; `fgui2_walk` tablet and desktop clean, one each; `layering` and `stage_graph` green.
 - The release build and an exported app: same code path, not run. Linux and Android: not looked at; the call is Windows only.
 - In the editor (also `--import`) the old rare crash is still possible.
 - The machine was fully loaded by other lanes, which raises the rayon rate. Before and after ran in turn, under the same load.

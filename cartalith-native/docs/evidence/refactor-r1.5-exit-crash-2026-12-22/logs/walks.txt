@@ -20,3 +20,6 @@ RUN final fgui2_walk tablet 7 0x0 101.1s clean ['THREADS other=47 with_library_c
 RUN final fgui2_walk tablet 8 0x0 102.9s clean ['THREADS other=47 with_library_code=0'] []
 RUN final fgui2_walk desktop 4 0x0 108.1s clean ['THREADS other=47 with_library_code=0'] []
 RUN base fgui2_walk desktop 4 0x0 107.5s clean ['THREADS other=50 with_library_code=0', 'THREADS other=50 with_library_code=17'] ["LIVE thread 13080 ''", "LIVE thread 12724 ''", "LIVE thread 3828 ''", "LIVE thread 8692 ''", "LIVE thread 15548 ''", "LIVE thread 16796 ''", "LIVE thread 9180 ''", "LIVE thread 3388 ''", "LIVE thread 15008 ''", "LIVE thread 6784 ''", "LIVE thread 2104 ''", "LIVE thread 7860 ''", "LIVE thread 4240 ''", "LIVE thread 11660 ''", "LIVE thread 22516 ''", "LIVE thread 20744 ''", "LIVE thread 21484 'cartalith-trace'"]
+-- merged tree
+RUN merged fgui2_walk tablet 1 0x0 100.1s clean ['THREADS other=35 with_library_code=0'] []
+RUN merged fgui2_walk desktop 1 0x0 97.7s clean ['THREADS other=35 with_library_code=0'] []

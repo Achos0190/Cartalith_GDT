@@ -30,3 +30,10 @@ trf_3: 0 of 20 ended abnormally
 run 15 rc=139
 p_3: 1 of 20 ended abnormally
 fx_3: 0 of 20 ended abnormally
+-- merged tree in turn: mtr = old with trace, mtrf = fix with trace, mfx = fix as it is
+mtr: 1 of 20 ended abnormally
+mtrf: 0 of 30 ended abnormally
+mfx: 0 of 30 ended abnormally
+mtr: 2 of 20 ended abnormally
+mtrf: 0 of 30 ended abnormally
+mfx: 0 of 30 ended abnormally
