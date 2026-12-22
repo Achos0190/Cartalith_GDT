@@ -102,6 +102,9 @@ mod way_drag_window_census;
 // the default worlds; an ignored measurement that pins nothing.
 #[cfg(test)]
 mod river_leg_current_census;
+// R1.5 RX-07, RX-08: the app passes the seam fixes their `wrap`.
+#[cfg(test)]
+mod seam_wiring_tests;
 mod campaign_bridge;
 mod civ_military_bridge;
 mod civ_roster_bridge;

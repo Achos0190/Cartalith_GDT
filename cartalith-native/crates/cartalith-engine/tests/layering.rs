@@ -1045,7 +1045,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("landmark_bridge/rejects.rs", 77),
     ("legacy_import.rs", 311),
     // 8706 + 4: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)] mod world_digest;` and its comment.
-    ("lib.rs", 8710),
+    // +3: `mod seam_wiring_tests` and its note (RX-07, RX-08), test-only.
+    ("lib.rs", 8713),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1086,6 +1087,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("sculpt_bridge.rs", 1539),
     ("sea_live_bridge.rs", 306),
     ("sea_site_census.rs", 677),
+    // Test-only: the app passes the seam fixes their `wrap` (RX-07, RX-08).
+    ("seam_wiring_tests.rs", 112),
     ("selection.rs", 390),
     ("story_bridge.rs", 516),
     ("substrate.rs", 416),
