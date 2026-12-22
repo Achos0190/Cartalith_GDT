@@ -8334,9 +8334,9 @@ struct WorldGen {
     /// icons Ruling AU imported, and nothing carries them across a regenerate
     /// (`release_world` drops all three). Meaningless for a `Generated` world.
     loaded_legacy_zip: bool,
-    /// Bumped on **every** assignment to [`Self::source`] — the three sites
-    /// `git grep -n 'self\.source = ' crates/cartalith-godot/src` finds
-    /// (`release_world`, `absorb`, `load_save`).
+    /// Bumped on **every** assignment to [`Self::source`] — the sites
+    /// `git grep -n 'self\.source = ' crates/cartalith-godot/src` finds — and
+    /// by `center_landmasses`, which turns every grid of it in place.
     ///
     /// It exists because [`Self::stages`] structurally cannot tell two worlds
     /// apart: every stage in a fresh `pipeline_stage_graph` starts at version
@@ -10841,12 +10841,19 @@ impl WorldGen {
     /// moved whole is in the answer's `not_turned`:
     /// `[{kind, id, name, reason, stored}]`, left out when there is none.
     ///
-    /// Call `build_color_texture()` again afterwards — the same "no
-    /// regeneration needed, the render path reads the field fresh"
-    /// contract [`Self::sculpt_commit`] documents.
+    /// The map's baked tiles show the land where it lay, so they are
+    /// deleted; a **finalized** world, which exists to keep its tiles, is
+    /// refused.
+    ///
+    /// Call `build_color_texture()` again afterwards: the turned world has
+    /// a new `world_epoch`, so no water, river or shading kept from before
+    /// is drawn over it.
     #[func]
     fn center_landmasses(&mut self) -> VarDictionary {
         let (gw, gh, world) = (self.gw.max(0) as usize, self.gh.max(0) as usize, self.world);
+        if let Err(msg) = self.bake.check(cartalith_engine::bake::Mutation::HeightEdit) {
+            return dict! { "ok" => false, "offset" => 0i64, "seam_column" => 0i64, "reason" => msg };
+        }
         let Some(WorldSource::Generated(ws)) = self.source.as_mut() else {
             let reason = format!("Center landmasses needs the full world: {}.", self.full_world_refusal());
             return dict! { "ok" => false, "offset" => 0i64, "seam_column" => 0i64, "reason" => reason };
@@ -10857,6 +10864,12 @@ impl WorldGen {
         };
         let mut not_turned = Vec::new();
         if r.offset != 0 {
+            // No stage version moves when the grids turn, so for every cache this is another world: water, rivers and
+            // shading (`world_epoch`), live tiles and the pyramid of a reopened project, and the tiles baked on disk.
+            self.world_epoch = self.world_epoch.wrapping_add(1);
+            self.lod_worker.invalidate();
+            self.lod_worker.clear_seed();
+            self.atlas_clear();
             // The draft turns with everything else, on the turned ground's own locks.
             self.turn_sculpt_draft(r.offset);
             // Same line, same reason, that `absorb()` and the project loader

@@ -14,7 +14,7 @@ extends SceneTree
 const SEED := 24601
 const KM := 800.0
 ## Every case, in the order they run.
-const CASES := ["die", "together", "centre", "bare", "turnremoved", "turnfaction", "turnundo", "lost", "populate", "coincide", "removals", "onebyone", "provinces", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions"]
+const CASES := ["die", "together", "turnnotes", "turnstyles", "turndrawn", "centre", "bare", "turnremoved", "turnfaction", "turnundo", "lost", "populate", "coincide", "removals", "onebyone", "provinces", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions"]
 
 ## Failed checks so far.
 var _fails := 0
@@ -317,6 +317,104 @@ func together() -> void:
 	var ground := _ground(again)
 	_again(again)
 	_step("and stays there over a regenerate, on the same ground", _marks(again) == want and _ground(again) == ground, [_marks(again), want])
+
+## FX-08b, fault 1: a note on a label or an icon is filed by a number made from the mark's place, so the turn has to file it
+## again. The marks stand one turn apart, so one lands where another stood: moved one after the other, a note would travel
+## twice. With it the three things no other case holds: a conflict's anchor, a border stroke that is not committed, and a
+## measurement that is running.
+func turnnotes() -> void:
+	var probe := _whole()
+	var off := _turn(probe)
+	var g := _whole()
+	_vault(g)
+	_step("an icon", g.load_asset_pack(_pack) and g.icon_arm("feature", 0, 1.0, 0.0, 0.0) and g.icon_place(120.0, 30.0) >= 0)
+	_step("a second", g.icon_place(fposmod(120.0 - off, 256.0), 30.0) >= 0)
+	for i in range(3):
+		g.label_create(fposmod(50.5 - i * off, 256.0), 40.0, "L%d" % i)
+	var id := func(w: WorldGen, kind: String, i: int) -> int:
+		return int((w.vault_label_entity_id(i) if kind == "label" else w.vault_icon_entity_id(i)).get("entity_id", 0))
+	for i in range(3):
+		_step("a note on label %d" % i, bool(g.vault_attach("label", id.call(g, "label", i), "label %d" % i, "Note.md", "").get("ok", false)))
+	_step("a note on the icon", _note(g, "icon", id.call(g, "icon", 0)))
+	var picked: Dictionary = g.timeline_decide("Note.md", "chronos", 0, "import", "label", id.call(g, "label", 1), 0)
+	_step("premise: an event imported on label 1", bool(picked.get("ok", false)), picked)
+	var t: Dictionary = g.get_settlements()[0]
+	var mine: int = 1 if int(t["faction"]) != 1 else 2
+	var war: Dictionary = g.conflict_add({"name": "War", "kind": "siege", "start_year": 1, "sides": [1, 2], "points": PackedVector2Array([Vector2(130, 50)]), "anchor_kind": "settlement", "anchor_tid": int(t["tid"])})
+	_step("a conflict at a settlement", bool(war.get("ok", false)), war)
+	g.civ_territory_paint_at(float(t["x"]), float(t["y"]), mine, 3.0, false)
+	g.measure_begin()
+	g.measure_add_point(120.0, 60.0)
+	_step("the map turns", _turn(g) == off, off)
+	g.measure_add_point(fposmod(121.0 - off, 256.0), 60.0)
+	_step("the measurement goes on from where its point is now", absf(float(g.measure_result().get("total_km", -1.0)) - KM / 256.0) < 0.2, g.measure_result())
+	var at := Vector2(posmod(int(t["x"]) - off, 256), int(t["y"]))
+	var h := _reopen(g, "turnnotes")
+	for w in [g, h]:
+		var tag := "live: " if w == g else "reopened: "
+		for round in ["", "regenerated: "]:
+			for i in range(3):
+				var l: Array = w.vault_links_for("label", id.call(w, "label", i))
+				_step("%s%slabel %d has its own note" % [tag, round, i], l.size() == 1 and l[0]["entity_label"] == "label %d" % i, l)
+			_step("%s%sthe icon has its note" % [tag, round], w.vault_links_for("icon", id.call(w, "icon", 0)).size() == 1 and w.vault_links_for("icon", id.call(w, "icon", 1)).is_empty())
+			# Drawn as far from its settlement as when it was attached: its anchor's own place turned too.
+			var front: Vector2 = w.conflict_list()[0]["points"][0]
+			_step("%s%sthe conflict lies where it lay" % [tag, round], front.distance_to(Vector2(fposmod(130.0 - off, 256.0), 50.0)) < 0.01, front)
+			var ev: Array = w.timeline_items({})["items"].filter(func(e): return e.get("entity_kind") == "label" and e["source"] != "Note")
+			_step("%s%sthe event is still label 1's" % [tag, round], ev.size() == 1 and int(ev[0]["entity_id"]) == id.call(w, "label", 1), ev)
+			if round == "":
+				_again(w)
+	_step("the border stroke is committed", bool(g.civ_territory_commit()), null)
+	_step("on the settlement it was drawn over", int(g.sample_cell(int(at.x), int(at.y)).get("controlling_faction", -1)) == mine, g.sample_cell(int(at.x), int(at.y)))
+
+## FX-08b, fault 2: the world's own name styles over a turn, also when it is saved while the settlement layer is held.
+func turnstyles() -> void:
+	for saved in [false, true]:
+		var g := _whole()
+		var r: Dictionary = g.ns_parse(String(g.ns_builtin_csv("desert")).replace("desert", "Mine").replace("Desert", "Mine"), true)
+		var key := String(r.get("key", ""))
+		g.ns_set_world_default(key)
+		g.ns_assign_faction(2, key)
+		var was: Dictionary = g.ns_world_state()
+		_step("premise: a style of the world's own", bool(r.get("ok", false)) and String(was.get("world_default", "")) == key and bool(was["tracked"]), [r, was])
+		_turn(g)
+		if saved:
+			g = _reopen(g, "turnstyles")
+		_again(g)
+		var now: Dictionary = g.ns_world_state()
+		var tag := "saved between: " if saved else "live: "
+		for k in ["world_default", "tracked", "copies"]:
+			_step(tag + k + " is kept", str(now.get(k)) == str(was.get(k)), [now.get(k), was.get(k)])
+		_step(tag + "Rename all still knows its own names", int(g.ns_rename_all("desert", false).get("renamed", 0)) > 0)
+		_step(tag + "and the faction's", _faction(g, 2).get("culture") == key, _faction(g, 2))
+
+## FX-08b, fault 3: after the button the map is read and drawn from the turned world, not from water and shading kept from
+## before; tiles baked before are gone. The control is the same world reopened, which keeps nothing.
+func turndrawn() -> void:
+	var g := _whole()
+	g.atlas_set_root(_out.path_join("atlas"))
+	g.bake_all(0)
+	_step("premise: tiles are baked", int(g.atlas_status().get("chunks", 0)) > 0, g.atlas_status())
+	g.build_color_texture()
+	g.sample_cell(1, 1)
+	_turn(g)
+	_step("the tiles baked before are gone", int(g.atlas_status().get("chunks", -1)) == 0, g.atlas_status())
+	var drawn: Image = g.build_color_texture().get_image()
+	var h := _reopen(g, "turndrawn")
+	var control: Image = h.build_color_texture().get_image()
+	var read := 0
+	var seen := 0
+	for y in range(128):
+		for x in range(256):
+			read += 1 if str(g.sample_cell(x, y).get("water")) != str(h.sample_cell(x, y).get("water")) else 0
+			seen += 1 if drawn.get_pixel(x, y).to_rgba32() != control.get_pixel(x, y).to_rgba32() else 0
+	_step("every cell's water is the turned world's", read == 0, read)
+	_step("every pixel too", seen == 0 and drawn.get_size() == control.get_size(), seen)
+	# A finished map is read only until it is opened for editing again; turning it would throw its tiles away.
+	g.bake_all(0)
+	g.set_finalized(true)
+	var told: Dictionary = g.center_landmasses()
+	_step("a finalized world is not turned", not bool(told["ok"]) and String(told.get("reason", "")) != "" and int(g.atlas_status().get("chunks", 0)) > 0, told)
 
 ## Fault 2 and the owner's answer to it (Ruling LC item 22). "Center landmasses" is applied again: the ground is the
 ## turned one, the marks stand on their land, every id is kept, the settlements the button dropped are back with their
