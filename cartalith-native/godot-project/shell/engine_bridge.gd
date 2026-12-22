@@ -520,9 +520,14 @@ static func default_gpu_on() -> bool:
 
 ## Joins a still-running worker thread so quitting mid-generate never frees
 ## `world_gen` out from under it. Must not return with a started `Thread` unjoined.
+##
+## The engine is free from here on, so `generating` says so: this node leaves the tree before its parent, whose own
+## `_exit_tree` then writes the asset library (`DccApp.flush_library_store`). While the flag stayed up that write was
+## refused, and a picture imported just before the run was lost (FX-17b). It adds no wait: the join above is the only one.
 func _exit_tree() -> void:
 	if _thread != null and _thread.is_started():
 		_thread.wait_to_finish()
+	generating = false
 
 ## One line into logcat under the tracing target `cartalith-gen`, whose logcat tag is the module path `cartalith_godot::progress_bridge` (read with `adb logcat -v time | grep cartalith_godot`), beside the engine's own step
 ## lines (`gen_watch.rs`; 004 hang report, 2026-11-30). Safe while the worker holds `world_gen`: it goes through the
