@@ -98,13 +98,13 @@ S4k height [height]
 S5 arc islands [arc_islands_sea]
     reads    belt_env, field
     makes    sea
+S7 resistance [resistance]
+    reads    age_field, base_raw, plate_id, plates, window_crust
+    makes    resistance_field
 S6 orogen relief [orogen_relief]
     reads    belt_env*, oro*, stamps, stress, window_frame
     makes    belt_weight, cb7_rock, orogen_belt
     rewrites field
-S7 resistance [resistance]
-    reads    age_field, base_raw, plate_id, plates, window_crust
-    makes    resistance_field
 S8 volcanism [volcanism]
     reads    plate_id, plates, stress, volc_count
     makes    volcanic_field, volcano_trace
@@ -244,8 +244,8 @@ TRACE ROWS, in the order they print
     S4k height
     S4 substrate
     S5 arc islands
-    S6 orogen relief
     S7 resistance
+    S6 orogen relief
     S8 volcanism
     S9 craters
     S10 ceiling

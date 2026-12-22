@@ -7,10 +7,11 @@
 //!   compile. Only the two sub-drivers ([`carve::carve_block`], [`passes::erosion_passes`]) take the whole [`GenState`].
 //! - **Kinds**, from the Ruling KK audit: DERIVES (a function of the layer below), ADDS (an independent term on top),
 //!   REPLACES (recomputes wholesale).
-//! - **T8 moved these bodies and changed nothing.** Where a stage's place is known to be wrong its doc names the R1.5
+//! - **T8 moved these bodies and changed nothing;** R1.5 then moves stages one step at a time (C-1: S7 ahead of S6), so the
+//!   ids do not run in number order. Where a stage's place is known to be wrong its doc names the R1.5
 //!   step that moves it (`CAUSAL_ORDER_DESIGN.md` §4.2, §5); until then the order must not change.
 //! - Under the `stage-trace` feature each stage prints what it wrote (`cartalith_terrain::stage_trace!`), and the trace
-//!   must equal the record made before the split (`tests/stage_reference.rs`).
+//!   must equal the record (`tests/stage_reference.rs`).
 
 pub(crate) mod carve;
 pub(crate) mod late;

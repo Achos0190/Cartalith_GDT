@@ -4,7 +4,7 @@
 //! passes, turns `carve_rivers` off, or runs any erosion pass but the ice. A stage split could therefore misplace one
 //! of those and every gate would stay green. These small worlds cover what lane A's do not: for each, every stage's
 //! trace line and every `WorldState` field's digest, recorded in `fixtures/stage_reference.txt` on the code **before**
-//! the split (`4ef9b46b`).
+//! the split (`4ef9b46b`). R1.5's C-1 re-recorded it with S7's row ahead of S6's and every line otherwise equal.
 //!
 //! All three tests are `#[ignore]`d: the record is this PC's (the kernels call the platform's libm), and the trace needs
 //! the `stage-trace` feature. Run from `cartalith-native/`:
@@ -14,7 +14,8 @@
 //! ```
 //!
 //! `STAGE_REFERENCE_WRITE=1` with `--exact stage_reference_traces` rewrites the record. That is a re-baseline: only a
-//! step that is allowed to move a generated value (R1.5's switches; never T8 or R2) may do it.
+//! step that is allowed to move a generated value (R1.5's switches; never T8 or R2) may do it. A step that only moves a stage
+//! may too, once each world's lines compare equal sorted (`refactor-r1.5-c1-2026-12-22/order_only.py`).
 //!
 //! The app's parameter table is not included by path from `cartalith-godot`: `tests/layering.rs` holds that list closed,
 //! and these worlds need the app's code paths, not its exact values. [`app`] therefore names the terrain switches
@@ -264,8 +265,8 @@ mod traced {
         line.split('|').skip(1).take(2).collect::<Vec<_>>().join(" ")
     }
 
-    /// Protects the order and the output of every stage on every reference world (GT-trace), against the record made
-    /// before T8 split the two functions. With `STAGE_REFERENCE_WRITE` set it writes the record instead (module doc).
+    /// Protects the order and the output of every stage on every reference world (GT-trace), against the record
+    /// (module doc). With `STAGE_REFERENCE_WRITE` set it writes the record instead.
     #[test]
     #[ignore = "a refactor gate against this PC's record; run with --ignored"]
     fn stage_reference_traces() {
