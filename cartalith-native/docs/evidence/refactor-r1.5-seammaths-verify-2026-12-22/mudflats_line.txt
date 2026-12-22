@@ -1,0 +1,25 @@
+r800 identical: 60 fields, places, roads, lanes, layers
+r1600 identical: 60 fields, places, roads, lanes, layers
+r3200 identical: 60 fields, places, roads, lanes, layers
+r400-rivers identical: 60 fields, places, roads, lanes, layers
+arch800 identical: 60 fields, places, roads, lanes, layers
+slow-spin identical: 60 fields, places, roads, lanes, layers
+aged-craters identical: 60 fields, places, roads, lanes, layers
+planet-a moved: ws.field, ws.temperature, ws.rainfall, ws.flow_discharge, civ.settlements, civ.road_edges, civ.explanations, civ.dens
+   height cells 31921 (1.52 %), raised 31921 , on land 0 , now land that was sea 0 , largest 0.019819527864456177 of the height range; farthest from the line 1023 cells
+   places 49 -> 49 kept 49 people or name changed 0 ; drawn roads 52 52 same course 52 ; lanes same 0 of 0 ; layers ['tides', 'rsrc', 'carry', 'settle', 'wind', 'ocean', 'temp', 'rain']
+    land ['1444876', '1444876']
+    lake cells ['193911', '193911']
+    river cells ['126198', '126198']
+planet-b moved: ws.field, ws.temperature, ws.rainfall, ws.flow_discharge, civ.settlements, civ.sea_routes, civ.road_edges, civ.explanations, civ.dens
+   height cells 2470 (0.21 %), raised 2470 , on land 0 , now land that was sea 0 , largest 0.013529330492019653 of the height range; farthest from the line 723 cells
+   places 56 -> 56 kept 56 people or name changed 0 ; drawn roads 67 67 same course 67 ; lanes same 2 of 3 ; layers ['tides', 'water', 'fjord', 'rsrc', 'carry', 'settle', 'wind', 'ocean', 'temp', 'rain']
+    land ['617292', '617292']
+    lake cells ['9141', '9141']
+    river cells ['68398', '68398']
+planet-c moved: ws.field, ws.temperature, ws.rainfall, ws.flow_discharge, civ.settlements, civ.explanations, civ.dens
+   height cells 3043 (0.58 %), raised 3043 , on land 0 , now land that was sea 0 , largest 0.02239087224006653 of the height range; farthest from the line 427 cells
+   places 47 -> 47 kept 47 people or name changed 0 ; drawn roads 53 53 same course 53 ; lanes same 3 of 3 ; layers ['tides', 'fjord', 'rsrc', 'carry', 'settle', 'wind', 'ocean', 'temp', 'rain']
+    land ['271709', '271709']
+    lake cells ['81426', '81426']
+    river cells ['43969', '43969']

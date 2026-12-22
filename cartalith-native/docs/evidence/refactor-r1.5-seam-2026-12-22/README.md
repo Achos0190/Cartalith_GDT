@@ -41,7 +41,7 @@ and after, read by `seam_compare.py`; full output in `compare_after.txt`. One ce
 |---|---|---|
 | **ruler: drawn roads crossing the seam** | **4 -> 4** of 57 | **2 -> 2** of 65 |
 | sea lanes crossing it | 0 -> 0 of 0 | 0 -> 0 of 1 |
-| road lines, settlement places, territory, provinces | identical | identical |
+| road lines, settlement places, territory, provinces | identical, **on these two worlds only** (correction below) | identical |
 | settlements | one town's population, 1834 -> 1835, 60 cells from the seam | two, below |
 | Tides layer: cells that differ, farthest from the seam | 0.34 %, 67 | 1.12 %, 128 |
 | Water access | 0.16 %, 14 | 0.08 %, 20 |
@@ -69,7 +69,12 @@ Mean colour step between the last and the first column (ordinary columns: 1 to 5
 - Contested borders: each cell shows the ratio of two travel costs summed along whole paths, and a path that crosses the seam carries its new
   cost to the end. The owner of every cell is the same.
 
-**Roads did not move, and RX-08 could hardly have moved them.** The plan expects "roads on wrapped worlds", but the generated network does
+**Correction, 2026-12-22, by the independent check** (`../refactor-r1.5-seammaths-verify-2026-12-22/README.md`, finding 1). Places and roads do not
+always stay. Of eleven more planets ten keep every place and road; three of eight change 1 to 18 border cells. The eleventh, seed 66 on 1 024 cells with volcano ageing and craters on, goes
+from 54 settlements to 49 (45 keep their place, three change size class), and 40 of its 65 drawn roads keep their course. The cause is RX-07's copper
+distance alone, not RX-08: a deposit across the date line counts where settlements are weighed. Accepted by Ruling LC item 30.
+
+**Roads did not move here, and RX-08 could hardly have moved them.** The plan expects "roads on wrapped worlds", but the generated network does
 not use `build_travel_cost`: `civ_enhanced_travel_cost` takes its own slope, which still stops at the edge (first row below).
 
 ## Other places that treat the seam as an edge (found, not fixed)

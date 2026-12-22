@@ -6,6 +6,8 @@
 - **Seam fixes: MERGE.** The code is right. The owner must be told one thing first: finding 1.
 - **Maths calls: FIX FIRST.** The code is right, but the branch leaves **one default test red** (finding 2). With it go the ignored baselines that both branches move (finding 3): take them once, on the merged tree. No code changes.
 
+**Updated the same day: the branch is made ready to merge, section 10.** Findings 2, 3 and 6 are closed and the mudflats' line is in; sections 1 to 9 are the check as it stood at `3d3998ebe`.
+
 ## 1. Findings
 
 | # | Branch | How bad | What |
@@ -162,3 +164,48 @@ Read with `git merge-tree` and by hand; C-2 was not merged. The seam fixes and t
 - The town comparison is base against both, not each branch alone; my three imported worlds are regions, which the seam fixes do not touch.
 - `js_pow` was seen with real arguments at 19 of 28 call lines; not reached: landmark gravity (four), river depth and current, the forager floor, industrial upkeep, the harbour scale.
 - Running the ignored knowledge tests rewrote the three fixtures; I put the committed bytes back before the suite ran.
+
+## 10. Made ready to merge
+
+On top of the check, asked for by the coordinator. `claude/codebase-refactor` at `a7d3bc882` is merged in (a ruling text only).
+
+| What | Done | Shown by |
+|---|---|---|
+| Finding 2 | The three knowledge fixtures are taken again | 764 values differ, all `trade[].volume`, by at most 4 steps in the last place (`tools/fixdiff.py`) |
+| Finding 3 | `AT_CURRENT` 17 rows, `G1_0` 17 rows, the six hashes of `ea0`; each says which fix moved it | Written from `records_moved.txt`, then all 12 ignored tests of both files run on this tree: 12 passed |
+| The mudflats' line | `wrap: p.world` in `stages::passes::tidal_flats`, with `the_mudflats_see_land_across_the_date_line_on_a_planet_only` | The test is red without it |
+| Finding 6 | `seam_wiring_tests.rs`, one test: a small planet cut at another column has the same places and layers, bit for bit | The mutants below |
+| The builder's README | Its "identical" is limited to its two worlds, with seed 66 beside it | |
+
+**The mudflats' line, with the pass switched on** (`mudflats_line.txt`, the ten worlds of section 5, with the line and without). The seven regional worlds are identical in all 60 fields, places, roads, lanes and layers. Planets:
+
+| | planet-a | planet-b | planet-c |
+|---|---|---|---|
+| Sea cells raised more | 31 921 (1.5 %) | 2 470 (0.2 %) | 3 043 (0.6 %) |
+| At most, of the height range | 0.020 | 0.014 | 0.022 |
+| Land, lakes, river cells, places, people, drawn roads | the same | the same, one of three sea lanes takes another course | the same |
+
+No cell is lowered, none becomes land. Temperature, rain and discharge follow in small amounts. With the pass off, which is the app's setting, the function does nothing.
+
+**The seam mutants again** (`mutants_wiring.txt`, `tools/mut2.py`), each against the green new test:
+
+| Switched off | |
+|---|---|
+| The five wraps of `compute_civilisation` together; the four layer wraps together (the two that survived) | KILLED, both |
+| Civilisation, one at a time: water access, copper distance, travel cost | KILLED, each by its own check |
+| Layers, one at a time: Tides, Travel cost, Contested borders, Water access, Resources | KILLED, each by its own check |
+| One at a time: ocean distance, village tracks, the Fjord layer | **SURVIVED** |
+
+**Not held by it:** the ocean distance in placement and the slope of the village tracks. Nothing `compute_civilisation` returns shows either alone; their rules have tests of their own in `cartalith-civ`. The Fjord
+layer: no fjord stands at the date line of the test's planet. The `carve_fjords` tool, which needs Godot.
+
+**Finding 7 is left.** Clippy's `disallowed-methods` does resolve the names: with the 25 functions listed it reports exactly the 17 known calls in the library code of the four crates. But it also reports 142 in their tests, and
+its file would cover the whole workspace, where the crates of FX-10d still hold hundreds. It needs exceptions in all those places, a second list beside `ALLOWED`. Worth another look when FX-10d is done.
+
+**Left open:** the `natural_kinds.rs` mutant of section 6 (`log(q)` for `log(1 + q)`) still survives. It is older than both branches.
+
+**Gates.** The full workspace suite once: **7 694 passed, 0 failed,** 250 ignored, 87 binaries, doctests 1 / 0 / 2. `stage_graph` with trace: 15 passed. The 12 ignored tests of `fh_r2_baseline` and `g1_baseline`: 12
+passed. Layering: 13 passed. Clippy showed two new lines in my own test; after mending them and one comment I ran `cartalith-godot` again, all of it (2 485 passed, 0 failed), layering and clippy on that crate:
+nothing new.
+
+Not run again, because nothing here can move them: GT-coast, GT-bench, GT-lod, GT-export, GT-info, GT-world, GT-save. They run no planet with the mudflats' pass, and the rest is tests and records.
