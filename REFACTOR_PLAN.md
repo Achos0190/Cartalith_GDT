@@ -170,6 +170,7 @@ given, it is R0's and will drift. Counts state the command that produced them.
 | Item | Switch | Why it is reachable from `WorldParams::defaults` |
 |---|---|---|
 | C-2 | `gen.causal_tail` | The tail runs on the parity path in reference order (S19h) |
+| LC-31 | **Rivers cut less deep on flat ground (Ruling LC item 31), after C-2 is on.** Today the carve lowers a river 6 to 17 m per cell whatever the slope, so level land gets deep slots (`refactor-r1.5-c2-2026-12-22/`). Find the rule, tie the fall to the ground and the discharge, sources cited | `carve_channel_network` | **Opus xhigh** / Opus high | §5 evidence; river mouths, beds and lakes keep C-2's bars; OG-10 | every app world with rivers |
 | C-4 | None, if the change stays inside `orogen_relief_stage`'s `cb8` branch (`Some` only under `tect.belt_causal`, an app switch: the call site filters `cb8` on `p.tect.belt_causal`). A switch, named by the lane, only if it must reach `apply_orogen_relief`/`orogen_dissect` on the `cb8 = None` path, which the parity defaults run | Proven either way by GT-gold and the parity digests not moving |
 | C-5 | `volc.age_weathering` | Volcano stamps run at defaults |
 | C-6 | `crater.own_age`: own age and setting, the corrected starting depth, and `crater.age` as the wear speed, all behind this one switch (Ruling LC item 20). A stored `crater.age` of 0 then means the slowest wear, never no wear | Crater stamps run at defaults |

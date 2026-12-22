@@ -3400,6 +3400,13 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     accepted once its cause is traced to the terrain and what placement reads from it; a change without such a cause is a
     fault. It is still reported.
 
+31. **C-2, the causal re-order: approved on its pictures, to be switched on** (owner, 2026-12-22, OG-10), after an
+    independent check and a timing run on a quiet machine; more than 10 % slower comes back to the owner first (OG-7).
+    - The switch-on may update the expected numbers in tests and records, limited to what the new order really changes,
+      each with its reason, `cartalith-godot/src/lib.rs`'s test included.
+    - **The river carve's depth on flat ground is its own step after it:** today a river lowers 6 to 17 m per cell even on
+      level land, which leaves deep slots. With its own pictures.
+
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
 The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
