@@ -49,6 +49,41 @@ ALLOWED STALE VALUES: product <- input | step that ends it | reason
     volcano_trace <- field | stays | the edifice table: placement
     volcanoes <- field | stays | the edifice table the world keeps: placement, never re-read off the land
 
+ORDER RULES: what must run before what, and why. A person writes them; `STAGE_GRAPH_WRITE=1` never does, so regenerating the
+graph cannot change them. Each line is `earlier < later | reason`, by the stage names of the list below. A step that makes a
+new order true adds its line; one that breaks a line has broken the reason, and must answer it here.
+    S4e stress < S4j orogeny | mountains rise where plates press on each other, so the pressing is known first
+    S4k height < S5 arc islands | the arc's islands are picked out on the substrate's own land, before anything else moves it (Ruling KR)
+    S5 arc islands < S6 orogen relief | the relief is the belt record's last reader and frees it; the sea solver needs it first
+    S7 resistance < S6 orogen relief | rock exists before relief is cut into it (CO-9)
+    S6 orogen relief < S8 volcanism | cones stand on the ridged belt, not under it
+    S7 resistance < S19a light stream power | a river cuts by the rock's strength, so the rock is there before it cuts
+    S8 volcanism < S11 sea level | the land share is solved on the land with its volcanoes on it
+    S9 craters < S11 sea level | as the volcanoes: a crater floor under the level is sea
+    S10 ceiling < S11 sea level | the ceiling moves heights the level is solved on, and settles the level itself on some worlds
+    S11 sea level < S12 land remap | the remap moves the land only, and must know which cells are land
+    S8 volcanism < S12 land remap | the remap spares the cones, which must stand already
+    S12 land remap < S13 old volcano kinds | a caldera is cut into the heights the land settled at, which the remap decides
+    S13 old volcano kinds < S14 geology | the rock column records the old edifices, supervolcano included
+    S8 volcanism < S19a light stream power | an old cone is worn like the ground around it (Ruling LC item 8)
+    S9 craters < S19a light stream power | an old crater is worn like the ground around it (Ruling LC item 8)
+    S13 old volcano kinds < S19a light stream power | an old caldera is worn like the ground around it (Ruling LC item 8)
+    S14 geology < S19a light stream power | rock before the erosion that reads it
+    S14 geology < S19c karst | limestone before what dissolves it
+    S16 priming drainage < S17 priming climate | the first rain is corrected by where water stands and runs
+    S17 priming climate < S19a light stream power | rain before the rivers it feeds; this first climate stands in for the past one
+    S19a light stream power < S19b threshold hillslope | a slope fails after the river at its foot has steepened it
+    S19a light stream power < S20b glacial | ice deepens valleys that rivers cut first
+    S19g1 river trace < S19g channels and carve | the carve cuts the network the trace found
+    S19f coastal < S19g1 river trace | the waves cut the coast before the rivers are traced to it; behind the trace it drowned 154 to 1 933 river cells a world (GF-4)
+    S20h clamp < S20i refresh | the climate reads heights inside the field's range
+    S20b glacial < S21 edifice pit fill | the ice cuts flanks again, so hollows are filled after it (Ruling CO)
+    S20b glacial < S22 late belt breach | the ice leaves closed hollows in the belts, which the breach drains (Ruling CU)
+    S21 edifice pit fill < S23 late volcano rows | a maar is a hole on purpose; the fill would close it
+    S22 late belt breach < S23 late volcano rows | a maar is a hole on purpose; the breach would drain it
+    S12 land remap < S24 coast hold | the hold keeps the land the remap knew as land (Ruling IH)
+    S23 late volcano rows < S24 coast hold | the hold has the last word on every cell the late forms lowered
+
 # BEGIN GENERATED (STAGE_GRAPH_WRITE=1 rewrites this part)
 
 STAGES, in the order they run

@@ -11,12 +11,14 @@
 //!   `stage_reference.rs` compares with the running code. With the `stage-trace` feature this file runs three worlds itself.
 //! - **Stale values** are computed (see [`stale`]) and must equal the hand-written allow-list exactly: a new one fails, and so
 //!   does an allowance nothing needs any more.
+//! - **Order rules** are written by hand with their reasons (`FR1.md` section 5.6): the graph and the traces are regenerated
+//!   whenever a stage is moved on purpose, and neither knows why an order is right. The rules do.
 //!
 //! What it cannot see: a switch a stage reads from `p`; a helper a stage calls in another crate; whether a pass that is
 //! declared to write a field did so (the traces show that per world).
 //!
 //! `STAGE_GRAPH_WRITE=1 cargo test -p cartalith-engine --test stage_graph` rewrites the generated half of the file and never
-//! the allow-list. Review the diff: it is the point of the file.
+//! the allow-list or the order rules. Review the diff: it is the point of the file.
 
 use cartalith_engine::staleness::{pipeline_stage_graph, PipelineStage};
 use std::collections::{BTreeMap, BTreeSet};
@@ -503,6 +505,35 @@ fn the_stale_values_are_exactly_the_allowed_ones() {
         let known = step == "stays" || step.starts_with("C-") && step[2..].parse::<u8>().is_ok_and(|n| (1..=9).contains(&n));
         assert!(known, "{p} <- {f}: `{step}` is neither an R1.5 step nor `stays`");
         assert!(reason.len() > 10, "{p} <- {f} gives no reason");
+    }
+}
+
+/// The hand-written order rules: `(earlier, later, reason)`, each stage by its row name.
+fn rules(text: &str) -> Vec<(String, String, String)> {
+    let part = text.split("\nORDER RULES").nth(1).expect("the order rules").split(BEGIN).next().unwrap_or("");
+    part.lines()
+        .filter(|l| l.starts_with("    "))
+        .map(|l| {
+            let (order, reason) = l.trim().split_once(" | ").unwrap_or_else(|| panic!("a rule is `earlier < later | reason`: {l}"));
+            let (a, b) = order.split_once(" < ").unwrap_or_else(|| panic!("a rule is `earlier < later | reason`: {l}"));
+            (a.to_string(), b.to_string(), reason.to_string())
+        })
+        .collect()
+}
+
+/// Protects **causality itself**: each hand-written rule holds in the scanned order, names stages that exist, and says why.
+/// Regenerating the graph and re-recording the traces cannot make a wrong order pass here. MUTATION: put S7 back behind S6,
+/// regenerate the graph file; red.
+#[test]
+fn the_order_rules_hold() {
+    let g = scan();
+    let rules = rules(&file());
+    // A deleted section must not read as "no rule broken"; 31 were written on 2026-12-22.
+    assert!(rules.len() >= 31, "only {} order rules", rules.len());
+    let at = |id: &str| g.stages.iter().position(|s| s.id == id).unwrap_or_else(|| panic!("an order rule names `{id}`, which is no stage"));
+    for (a, b, reason) in &rules {
+        assert!(at(a) < at(b), "`{a}` must run before `{b}`: {reason}");
+        assert!(reason.len() > 20, "`{a} < {b}` gives no reason");
     }
 }
 
