@@ -1,0 +1,55 @@
+== world40k seed 12345
+  RULER roads crossing the seam: 4 -> 4 of 57 -> 57; sea lanes 0 -> 0 of 0 -> 0
+  settlements 53 -> 53: gone 0, new 0
+    pop changed at 1 kept places, seam distances [60]
+  roads: 0 lines gone, 0 new; nearest point to the seam [] / []
+  lanes: 0 lines gone, 0 new; nearest point to the seam [] / []
+  territory: identical
+  provinces: identical
+  tides: 7045 cells differ (0.336 %); distance from the seam: median 13, 99 % within 58, farthest 67
+  water: 3455 cells differ (0.165 %); distance from the seam: median 3, 99 % within 11, farthest 14
+  travel_cost: 58 cells differ (0.003 %); distance from the seam: median 0, 99 % within 0, farthest 0
+  fjord: 6 cells differ (0.000 %); distance from the seam: median 0, 99 % within 1, farthest 1
+  rsrc: 13852 cells differ (0.661 %); distance from the seam: median 34, 99 % within 107, farthest 113
+  carry: 89 cells differ (0.004 %); distance from the seam: median 1, 99 % within 6, farthest 7
+  settle: 17980 cells differ (0.857 %); distance from the seam: median 22, 99 % within 87, farthest 232
+  control: identical
+  contested: 588 cells differ (0.028 %); distance from the seam: median 69, 99 % within 352, farthest 404
+  wind: identical
+  ocean: identical
+  cterrain: identical
+  sheet 12345_roads_and_towns_3x.png (1932, 754), pixels that differ between its halves: 0
+  sheet 12345_tides_3x.png (1932, 754), pixels that differ between its halves: 35764
+  sheet 12345_tides_12x.png (1932, 754), pixels that differ between its halves: 314168
+  sheet 12345_water_access_3x.png (1932, 754), pixels that differ between its halves: 18718
+  sheet 12345_water_access_12x.png (1932, 754), pixels that differ between its halves: 95452
+  sheet 12345_travel_cost_3x.png (1932, 754), pixels that differ between its halves: 333
+  sheet 12345_travel_cost_12x.png (1932, 754), pixels that differ between its halves: 3014
+== world40k seed 810621
+  RULER roads crossing the seam: 2 -> 2 of 65 -> 65; sea lanes 0 -> 0 of 1 -> 1
+  settlements 55 -> 55: gone 0, new 0
+    pop changed at 2 kept places, seam distances [9, 282]
+    name changed at 2 kept places, seam distances [9, 282]
+  roads: 0 lines gone, 0 new; nearest point to the seam [] / []
+  lanes: 0 lines gone, 0 new; nearest point to the seam [] / []
+  territory: identical
+  provinces: identical
+  tides: 23417 cells differ (1.117 %); distance from the seam: median 35, 99 % within 117, farthest 128
+  water: 1774 cells differ (0.085 %); distance from the seam: median 2, 99 % within 17, farthest 20
+  travel_cost: 107 cells differ (0.005 %); distance from the seam: median 0, 99 % within 0, farthest 0
+  fjord: 149 cells differ (0.007 %); distance from the seam: median 10, 99 % within 35, farthest 36
+  rsrc: 1143 cells differ (0.055 %); distance from the seam: median 5, 99 % within 20, farthest 24
+  carry: 21 cells differ (0.001 %); distance from the seam: median 1, 99 % within 7, farthest 9
+  settle: 4004 cells differ (0.191 %); distance from the seam: median 9, 99 % within 96, farthest 136
+  control: identical
+  contested: 1161 cells differ (0.055 %); distance from the seam: median 75, 99 % within 325, farthest 526
+  wind: identical
+  ocean: identical
+  cterrain: identical
+  sheet 810621_roads_and_towns_3x.png (1932, 754), pixels that differ between its halves: 0
+  sheet 810621_tides_3x.png (1932, 754), pixels that differ between its halves: 138445
+  sheet 810621_tides_12x.png (1932, 754), pixels that differ between its halves: 345580
+  sheet 810621_water_access_3x.png (1932, 754), pixels that differ between its halves: 11059
+  sheet 810621_water_access_12x.png (1932, 754), pixels that differ between its halves: 75560
+  sheet 810621_travel_cost_3x.png (1932, 754), pixels that differ between its halves: 635
+  sheet 810621_travel_cost_12x.png (1932, 754), pixels that differ between its halves: 5154

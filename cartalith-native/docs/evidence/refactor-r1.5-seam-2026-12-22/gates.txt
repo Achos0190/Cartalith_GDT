@@ -1,0 +1,13 @@
+11:22 HEAD 31456fb42, tracked files changed: 0
+11:38 GT-bench CPU DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+11:40 GT-world lines 420 sha256 cfc29afb2a500b3360f2786710cf2308ce9acdeeab7e1f6b1af3cb6234d23fc6; against the C-2 preparation's: IDENTICAL
+11:42 GT-lod       3 digest-of-digests 4a97a55f7595ebf8 
+11:42 GT-export lines that differ from lane B's record: 0 of 13
+11:42 GT-info lines that differ from lane B's record: 0 of 97
+12:09 GT-coast r0 90 run 90 IDENTICAL 
+12:22 GT-par par_test: OK  passed 7655  failed 0  ignored 242  binaries 86  wall 804s  (workers 3, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+12:25 GT-switch A 6a60b52a E e1410a0a N 6e52791f K 99df3498 
+12:25 GT-layer test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+12:27 GT-lint base 991 new 988 new (line-insensitive) extra 5 gone 8 EXTRA 1 ('clippy::collapsible_if', 'crates/cartalith-engine/src/stages/surface.rs', 'this `if` statement can be collapsed') 
+12:28 clippy as configured exit 0
+12:28 done
