@@ -87,6 +87,7 @@ pub(crate) struct RegenReport {
 }
 
 /// What [`WorldGen::regen_apply`] worked out for [`WorldGen::regen_settle`].
+#[derive(Default)]
 struct Applied {
     /// The saved journeys, laid again where they had to be.
     journeys: Vec<Journey>,
@@ -94,6 +95,11 @@ struct Applied {
     flags: Vec<Flag>,
     /// Whether the height field is bit for bit the one it was.
     same_ground: bool,
+    /// From [`WorldGen::regen_ready`]: the ground's log for the new world, whether the belief simulation still reads true
+    /// over it, and whether there was one.
+    log: rk::HeightLog,
+    belief_holds: bool,
+    had_belief: bool,
 }
 
 /// **Debug builds only: fails on purpose** when the environment variable `CARTALITH_FAIL_AT` is `at`, so that
@@ -159,7 +165,7 @@ impl WorldGen {
             return true;
         }
         self.regen_take();
-        let Some(k) = self.regen_held.take() else { return false };
+        let Some(mut k) = self.regen_held.take() else { return false };
         let roster = k.civ.as_ref().map(|c| rk::merge_roster(&c.roster, &c.places, &self.seeded_roster(p)));
         // `AssertUnwindSafe`: after a panic nothing of the half-made world is read again, it is released whole.
         let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -167,7 +173,9 @@ impl WorldGen {
             let cultures: Option<Vec<String>> = roster.as_ref().map(|r| r.0.iter().map(|e| e.culture.clone()).collect());
             self.make_world(p, seed, cultures.as_deref());
             gen_watch::mark("regenerate: putting the user's data back");
-            self.regen_apply(&k, roster, p, seed)
+            let mut done = self.regen_apply(&k, roster, p, seed);
+            self.regen_ready(&mut k, &mut done);
+            done
         }));
         match done {
             Ok(done) => {
@@ -327,50 +335,63 @@ impl WorldGen {
         };
         self.regen_apply_civ(old, roster, p, &stands, &bound, stamps > 0 || lakes, turn);
         let (journeys, flags) = self.regen_lay_journeys(k, same_ground);
-        Applied { journeys, flags, same_ground }
+        Applied { journeys, flags, same_ground, ..Default::default() }
     }
 
-    /// Moves the user's data into the world [`Self::regen_apply`] made ready for it. Assignments only: nothing here can
-    /// fail between two of them, so the data is always whole either in `k` or in the world.
-    fn regen_settle(&mut self, mut k: KeptUser, done: Applied) {
-        self.icons = k.icons.take().or_else(|| self.icons.take());
-        self.labels = k.labels.take().or_else(|| self.labels.take());
-        if let Some(mut infra) = k.infra.take() {
+    /// Everything of the move that calls a function, done on `k` where it lies: each step only drops what the new world does
+    /// not want, so `k` is whole whenever this stops. Inside the guard of [`Self::run_generation`].
+    fn regen_ready(&self, k: &mut KeptUser, done: &mut Applied) {
+        if let Some(infra) = k.infra.as_mut() {
             // The way this editor could take back belonged to the undo stack that is gone.
             infra.way_drag_forget();
             infra.resnap_report.clear();
-            infra.journeys = done.journeys;
+        }
+        // The draft and the tool stand on the new world's locks.
+        if let (Some(kept), Some(fresh)) = (k.sculpt.as_mut(), self.sculpt.as_ref()) {
+            (kept.water, kept.tracker, kept.committed) = (fresh.water.clone(), fresh.tracker.clone(), fresh.committed);
+        }
+        // Paint: the same cells; only the land gate is the new world's.
+        if let Some(e) = k.paint.as_mut() {
+            e.set_water_mask(Arc::from(self.civ.as_ref().map_or(&[][..], |c| c.water_bodies.as_slice())));
+        }
+        done.flags.extend(rk::lost_rows(&k.height_log, k.civ.as_ref().map(|c| &c.places)));
+        done.log = k.height_log.clone().after_regenerate();
+        done.belief_holds = done.same_ground && k.civ.as_ref().zip(self.civ.as_ref()).is_some_and(|(old, now)| old.settlements == now.settlements);
+        done.had_belief = k.civ.as_ref().is_some_and(|c| !c.belief.0.is_empty());
+        fail_point("settle");
+    }
+
+    /// Moves the user's data into the world that is ready for it. **Moves and nothing else**: no call that computes, so it
+    /// cannot stop half way with a part of the data in neither place.
+    fn regen_settle(&mut self, mut k: KeptUser, mut done: Applied) {
+        self.icons = k.icons.take().or_else(|| self.icons.take());
+        self.labels = k.labels.take().or_else(|| self.labels.take());
+        if let Some(infra) = k.infra.take() {
             self.infra = Some(infra);
+            if let Some(i) = self.infra.as_mut() {
+                i.journeys = std::mem::take(&mut done.journeys);
+            }
         }
         self.pois = std::mem::take(&mut k.pois);
         self.poi_next_id = k.poi_next_id;
         self.custom_pins = std::mem::take(&mut k.custom_pins);
         self.town_install(Arc::clone(&k.towns));
-
-        // The draft and the tool, on the new world's locks. No old editor (a re-centred map, a project opened without one)
-        // leaves the new one as it is.
-        if let Some(mut kept) = k.sculpt.take() {
-            if let Some(fresh) = self.sculpt.take() {
-                (kept.water, kept.tracker, kept.committed) = (fresh.water, fresh.tracker, fresh.committed);
-            }
-            self.sculpt = Some(kept);
-        }
-        let mut flags = done.flags;
-        let lost = rk::lost_rows(&k.height_log, k.civ.as_ref().map(|c| &c.places));
-        self.height_log = std::mem::take(&mut k.height_log).after_regenerate();
+        // No old editor (a project opened without one) leaves the new one as it is.
+        self.sculpt = k.sculpt.take().or_else(|| self.sculpt.take());
+        self.height_log = std::mem::take(&mut done.log);
         if let (Some(kept), Some(fresh)) = (k.civ_tools.take(), self.civ_tools.as_mut()) {
             fresh.territory_draft = kept.territory_draft;
             fresh.name_rng = kept.name_rng;
         }
-        let had_belief = k.civ.as_ref().is_some_and(|c| !c.belief.0.is_empty());
-        if let Some(old) = k.civ.take() {
-            self.settle_civ(old, done.same_ground);
+        // The recorded years; and the belief simulation, which is a reading of these very places on this very ground, so over
+        // any other it would be a false one.
+        if let (Some(old), Some(civ)) = (k.civ.take(), self.civ.as_mut()) {
+            civ.timeline = old.timeline;
+            if done.belief_holds {
+                (civ.belief, civ.belief_seed_key) = old.belief;
+            }
         }
-        // Paint: the same cells; only the land gate is the new world's.
-        if let Some(mut e) = k.paint.take() {
-            e.set_water_mask(Arc::from(self.civ.as_ref().map_or(&[][..], |c| c.water_bodies.as_slice())));
-            self.paint = Some(e);
-        }
+        self.paint = k.paint.take().or_else(|| self.paint.take());
 
         // Filed by id, and the ids agree again.
         self.conflicts = std::mem::take(&mut k.conflicts);
@@ -388,12 +409,13 @@ impl WorldGen {
         // An undo that would write the released world's values into this one.
         self.name_styles.undo = None;
         self.village_seed_last = None;
+        self.regen_report = RegenReport { ran: true, flags: std::mem::take(&mut done.flags) };
 
-        flags.extend(self.drowned_rows(&k.on_land));
-        flags.append(&mut k.turned);
-        flags.extend(lost);
-        flags.extend(self.belief_lost(had_belief));
-        self.regen_report = RegenReport { ran: true, flags };
+        // The data is all in the world now; what follows only adds to the report.
+        let mut more = self.drowned_rows(&k.on_land);
+        more.append(&mut k.turned);
+        more.extend(self.belief_lost(done.had_belief));
+        self.regen_report.flags.extend(more);
     }
 
     /// The civ half of [`Self::regen_apply`]: boundary state moves across, place edits re-attach, and the layer is
@@ -433,7 +455,7 @@ impl WorldGen {
             civ_rebase_territory_paint(tools, civ, p.gw, p.gh, true);
         }
         let Some(civ) = self.civ.as_mut() else { return };
-        rk::remove_ways_again(civ, &old.removed);
+        rk::remove_ways_again(civ, &old.removed, old.places.ways_cleared);
         if old.places.claims_cleared {
             civ_unclaim_all(civ, p.gw * p.gh);
             if let Some(tools) = self.civ_tools.as_mut() {
@@ -459,16 +481,6 @@ impl WorldGen {
             }
         }
         rk::hold_regions(old, civ, &bound.provinces, &bound.continents);
-    }
-
-    /// The parts of `old` that only have to be moved: the recorded years, and the belief simulation. That one is a reading
-    /// of these very places on this very ground, so over any other it would be a false one.
-    fn settle_civ(&mut self, old: OldCiv, same_ground: bool) {
-        let Some(civ) = self.civ.as_mut() else { return };
-        civ.timeline = old.timeline;
-        if same_ground && civ.settlements == old.settlements {
-            (civ.belief, civ.belief_seed_key) = old.belief;
-        }
     }
 
     /// The row that says a belief simulation (`had`) was not carried, when it was not.
@@ -510,7 +522,12 @@ impl WorldGen {
         let had_belief = !old.belief.0.is_empty();
         let roster = Some(rk::merge_roster(&old.roster, &old.places, &self.seeded_roster(&p)));
         self.regen_apply_civ(&old, roster, &p, &stands, &bound, false, None);
-        self.settle_civ(old, true);
+        if let Some(civ) = self.civ.as_mut() {
+            civ.timeline = old.timeline;
+            if civ.settlements == old.settlements {
+                (civ.belief, civ.belief_seed_key) = old.belief;
+            }
+        }
         self.name_styles.undo = None;
         self.village_seed_last = None;
         self.regen_report = RegenReport { ran: true, flags: self.belief_lost(had_belief).into_iter().collect() };

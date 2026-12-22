@@ -14,7 +14,7 @@ extends SceneTree
 const SEED := 24601
 const KM := 800.0
 ## Every case, in the order they run.
-const CASES := ["die", "centre", "bare", "turnremoved", "turnfaction", "lost", "populate", "coincide", "removals", "provinces", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions"]
+const CASES := ["die", "centre", "bare", "turnremoved", "turnfaction", "turnundo", "lost", "populate", "coincide", "removals", "onebyone", "provinces", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions"]
 
 ## Failed checks so far.
 var _fails := 0
@@ -111,7 +111,7 @@ func _reopen(g: WorldGen, name: String) -> WorldGen:
 ## Fault 1. A failure while the data is put back must not lose it: the call says `false`, no half-made world is left to
 ## be saved over the user's file, and generating again brings every kind back.
 func die() -> void:
-	for at in ["replay", "second_pass"]:
+	for at in ["replay", "second_pass", "settle"]:
 		var g := _world()
 		g.civ_edit_settlement(1, {"name": "Edited", "history": "h", "faction": 3})
 		var t: Array = g.get_settlements()
@@ -249,6 +249,34 @@ func bare() -> void:
 		var now := _towns(w)
 		var home := was.keys().filter(func(id): return now.has(id) and int(now[id]["x"]) == posmod(int(was[id]["x"]) - off, 256))
 		_step(tag + "with the right settlements", home.size() == (0 if w == c else was.size()) and now.size() == home.size(), [home.size(), now.size()])
+
+## A turn ends what could be undone: every step would put back a piece of the map as it lay before.
+func turnundo() -> void:
+	var g := _whole()
+	g.sculpt_set_feature("hills")
+	g.sculpt_begin_stroke()
+	g.sculpt_add_point(60.0, 60.0)
+	g.sculpt_end_stroke()
+	g.sculpt_commit("x")
+	g.poi_add(60.0, 60.0, "ruin", "P")
+	g.way_delete("generated", 0)
+	_step("premise: there is something to undo", g.can_undo())
+	_turn(g)
+	var ground := _ground(g)
+	_step("nothing can be undone", not g.can_undo() and String(g.undo_last()) == "" and not g.redo_available())
+	_step("and the ground stays", _ground(g) == ground and g.poi_list().size() == 1)
+
+## Every lane or road deleted one by one: those are gone, another world's own are not.
+func onebyone() -> void:
+	var g := _world()
+	var other := _world()
+	_again(other, {"climate.lat_n": 80.0})
+	while g.get_sea_routes().size() > 0:
+		g.way_delete("sea_lane", 0)
+	_again(g)
+	_step("the deleted lanes stay deleted", g.get_sea_routes().is_empty())
+	_again(g, {"climate.lat_n": 80.0})
+	_step("another climate's lanes are there", g.get_sea_routes().size() == other.get_sea_routes().size() and other.get_sea_routes().size() > 0, [g.get_sea_routes().size(), other.get_sea_routes().size()])
 
 ## Everything the user removed, cleared or named stays so over a turn.
 func turnremoved() -> void:

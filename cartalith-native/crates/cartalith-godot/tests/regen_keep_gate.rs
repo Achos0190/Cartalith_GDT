@@ -293,5 +293,5 @@ fn a_save_from_before_the_record_keeps_its_data() {
     }
     every_named_place_is_somewhere(&before, &after);
     assert_eq!((&json(&before, "history/timeline.json")["year"], &json(&after, "history/timeline.json")["year"]), (&Value::from(40), &Value::from(40)));
-    assert_eq!(rows("old_again"), vec![("terrain".to_string(), String::new()), ("borders".to_string(), String::new())]);
+    assert_eq!(rows("old_again"), ["terrain", "removals", "borders"].map(|k| (k.to_string(), String::new())));
 }

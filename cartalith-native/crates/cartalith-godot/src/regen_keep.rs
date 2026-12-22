@@ -297,6 +297,8 @@ pub(crate) enum ParkReason {
     NoPlace,
     /// The user put the place there, and the cell is water now.
     Water,
+    /// The user put another settlement on that very spot.
+    Taken,
     /// As [`Self::NoPlace`], from a project that never recorded what was generated: it may hold no edit at all.
     Unrecorded,
 }
@@ -307,13 +309,14 @@ impl ParkReason {
         match self {
             ParkReason::NoPlace => "no_place",
             ParkReason::Water => "water",
+            ParkReason::Taken => "taken",
             ParkReason::Unrecorded => "unrecorded",
         }
     }
 
     /// The reverse of [`Self::key`]; an unknown word (a newer build's) reads as the general reason.
     pub fn from_key(k: &str) -> Self {
-        [ParkReason::Water, ParkReason::Unrecorded].into_iter().find(|r| r.key() == k).unwrap_or(ParkReason::NoPlace)
+        [ParkReason::Water, ParkReason::Taken, ParkReason::Unrecorded].into_iter().find(|r| r.key() == k).unwrap_or(ParkReason::NoPlace)
     }
 
     /// The sentence the report shows.
@@ -321,6 +324,7 @@ impl ParkReason {
         match self {
             ParkReason::NoPlace => "this world has no settlement there; its edits are kept and come back if one does",
             ParkReason::Unrecorded => "this world has no settlement there; this project did not record which places you edited, so it is kept",
+            ParkReason::Taken => "another settlement you put down stands on its spot; its edits are kept and come back when that spot is free",
             ParkReason::Water => "the place you put there would stand in water; it is kept and comes back when that ground is dry",
         }
     }
@@ -448,6 +452,9 @@ pub(crate) struct PlaceRecord {
     pub network: Option<Network>,
     /// See [`GivenNames`].
     pub given: GivenNames,
+    /// The user cleared every road and lane at once, and nothing laid them again since: then another world's are not wanted
+    /// either. Set by that button alone; whoever deletes them one by one removed those and no others.
+    pub ways_cleared: bool,
     /// The user cleared the claims, and nothing computed them again since.
     pub claims_cleared: bool,
     /// The user cleared every settlement, with that button and nothing generated any since. A regenerate then makes none
@@ -544,9 +551,6 @@ pub(crate) struct Network {
     /// Removed roads and lanes that this world would not have anyway. Kept for the world that has them again.
     pub gone_roads: BTreeSet<WayIdentity>,
     pub gone_lanes: BTreeSet<WayIdentity>,
-    /// Every road, or every lane, was removed: also those that another world would lay.
-    pub no_roads: bool,
-    pub no_lanes: bool,
 }
 
 /// Marks a lane end that is a river mouth: bit 52, which no settlement id reaches and which JSON numbers still hold exactly.
@@ -604,7 +608,7 @@ impl Network {
         self.gone_lanes = std::mem::take(&mut self.gone_lanes).into_iter().map(id).collect();
     }
 
-    /// What the user removed from it: the four last members, `ways` and `lanes` being the live ones.
+    /// What the user removed from it: the two last members, `ways` and `lanes` being the live ones.
     pub fn removed(&self, ways: &[Way], lanes: &[SeaRoute]) -> Self {
         let roads_there: HashSet<u64> = ways.iter().map(|w| w.tid).collect();
         let lanes_there: HashSet<[i64; 5]> = lanes.iter().map(lane_mark).collect();
@@ -613,25 +617,24 @@ impl Network {
             lanes: Vec::new(),
             gone_roads: self.roads.iter().filter(|r| !roads_there.contains(&r.1)).map(|r| r.0).chain(self.gone_roads.iter().copied()).collect(),
             gone_lanes: self.lanes.iter().filter(|r| !lanes_there.contains(&r.1)).map(|r| r.0).chain(self.gone_lanes.iter().copied()).collect(),
-            no_roads: ways.is_empty() && (self.no_roads || !self.roads.is_empty()),
-            no_lanes: lanes.is_empty() && (self.no_lanes || !self.lanes.is_empty()),
         }
     }
 }
 
 /// Records the network of `civ` as laid, then takes out again what the user had removed (`removed`,
-/// [`Network::removed`]). What this world does not have stays recorded.
-pub(crate) fn remove_ways_again(civ: &mut CivData, removed: &Network) {
+/// [`Network::removed`]), or everything when the user cleared them all (`cleared`, [`PlaceRecord::ways_cleared`]). What this
+/// world does not have stays recorded.
+pub(crate) fn remove_ways_again(civ: &mut CivData, removed: &Network, cleared: bool) {
     let mut net = Network::of(&civ.ways, &civ.sea_routes, &civ.settlements);
-    let drop_road: HashSet<u64> = net.roads.iter().filter(|r| removed.no_roads || removed.gone_roads.contains(&r.0)).map(|r| r.1).collect();
-    civ.ways.retain(|w| !removed.no_roads && !drop_road.contains(&w.tid));
+    let drop_road: HashSet<u64> = net.roads.iter().filter(|r| cleared || removed.gone_roads.contains(&r.0)).map(|r| r.1).collect();
+    civ.ways.retain(|w| !cleared && !drop_road.contains(&w.tid));
     let mut ids = net.lanes.iter().map(|r| r.0);
-    civ.sea_routes.retain(|_| !removed.no_lanes && ids.next().is_none_or(|id| !removed.gone_lanes.contains(&id)));
+    civ.sea_routes.retain(|_| !cleared && ids.next().is_none_or(|id| !removed.gone_lanes.contains(&id)));
     let not_here = |gone: &BTreeSet<WayIdentity>, here: BTreeSet<WayIdentity>| gone.difference(&here).copied().collect();
     net.gone_roads = not_here(&removed.gone_roads, net.roads.iter().map(|r| r.0).collect());
     net.gone_lanes = not_here(&removed.gone_lanes, net.lanes.iter().map(|r| r.0).collect());
-    (net.no_roads, net.no_lanes) = (removed.no_roads, removed.no_lanes);
     civ.places.network = Some(net);
+    civ.places.ways_cleared = cleared;
 }
 
 /// Takes the settlements of factions that `civ`'s roster does not have (the user removed them) out of every faction, as
@@ -1101,6 +1104,8 @@ pub(crate) fn reattach(
     let mut derive = false;
     let mut parked: Vec<ParkedPlace> = Vec::new();
     let mut put_back: Vec<ParkedPlace> = Vec::new();
+    // What was put back on the map with something of the user's, by its index.
+    let mut back: HashMap<usize, ParkedPlace> = HashMap::new();
     civ.places.set.clear();
     for (mut w, h) in want.into_iter().zip(hit) {
         let Some(g) = w.generated.clone() else { continue };
@@ -1122,6 +1127,9 @@ pub(crate) fn reattach(
             gone.insert(i);
             continue;
         };
+        if w.is_edit() || bound.contains(&w.tid) {
+            back.insert(i, w.clone());
+        }
         let s = &mut civ.settlements[i];
         // Not recorded: measured against the new place itself, so every old value that differs is kept.
         let set = if measured { w.set } else { PlaceSet { founded: w.set.founded, ..PlaceSet::differing(l, None, s, false) } };
@@ -1152,14 +1160,27 @@ pub(crate) fn reattach(
     }
 
     // The places the user put down.
-    for p in by_hand.into_iter().chain(put_back) {
+    let made = civ.settlements.len();
+    for p in put_back.into_iter().chain(by_hand) {
         let Some(s) = p.live.as_ref() else { continue };
         if !stands(s) {
             parked.push(ParkedPlace { reason: ParkReason::Water, ..p });
             continue;
         }
         let cell = (s.placement.x, s.placement.y);
-        gone.extend(civ.settlements.iter().enumerate().filter(|(_, o)| (o.placement.x, o.placement.y) == cell && o.tid >= first_new).map(|(i, _)| i));
+        // One settlement a spot. Of two that the user put down the one on the map stays, and one of theirs stays over a
+        // generated one; whatever else is of theirs there waits.
+        if civ.settlements[made..].iter().any(|o| (o.placement.x, o.placement.y) == cell) {
+            parked.push(ParkedPlace { reason: ParkReason::Taken, ..p });
+            continue;
+        }
+        for (i, _) in civ.settlements.iter().enumerate().filter(|(i, o)| (o.placement.x, o.placement.y) == cell && !gone.contains(i)).collect::<Vec<_>>() {
+            gone.insert(i);
+            // Not generated in this world, then: on record it would read as a settlement the user deleted.
+            let tid = civ.settlements[i].tid;
+            civ.places.generated.iter_mut().for_each(|g| g.retain(|s| s.tid != tid));
+            parked.extend(back.remove(&i).map(|w| ParkedPlace { reason: ParkReason::Taken, ..w }));
+        }
         civ.settlements.push(s.clone());
         if let Some(e) = p.extras.clone() {
             civ.place_extras.0.insert(p.tid, e);
@@ -1351,10 +1372,18 @@ pub(crate) fn hold_regions(old: &OldCiv, civ: &mut CivData, bound_provinces: &BT
 }
 
 /// Everything a regenerate of the open world cannot carry: the ground edits of `log`, and, for a civilisation saved
-/// before the placement record (`places` without one), the painted borders. Such a save holds them merged into the
+/// before the app recorded its network, whatever the user had removed; before the placement record, the painted borders. Such a save holds them merged into the
 /// claim grid, so nobody can say whether there are any; saying that is better than rebuilding over them unannounced.
 pub(crate) fn lost_rows(log: &HeightLog, places: Option<&PlaceRecord>) -> Vec<Flag> {
     let mut out = log.lost();
+    // Exactly such a save has no network; every world made or opened since has one.
+    if places.is_some_and(|p| p.network.is_none() && !p.places_cleared) {
+        out.push(Flag {
+            kind: "removals",
+            reason: "this project was saved before the app recorded what you remove: roads, sea lanes, borders, factions or whole settlement layers you removed will come back; what you remove from now on stays removed".to_string(),
+            ..Default::default()
+        });
+    }
     if places.is_some_and(|p| p.generated.is_none()) {
         out.push(Flag {
             kind: "borders",

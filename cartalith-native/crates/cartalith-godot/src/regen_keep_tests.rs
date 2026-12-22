@@ -520,7 +520,7 @@ fn removed_roads_and_lanes_stay_removed() {
     assert_eq!(old.way_tids.len(), 3, "a removed road still has its id");
 
     let mut now = laid();
-    remove_ways_again(&mut now, &old.removed);
+    remove_ways_again(&mut now, &old.removed, false);
     assert_eq!(now.ways.iter().map(|w| w.tid).collect::<Vec<_>>(), vec![12, 13]);
     assert_eq!(now.sea_routes.iter().map(|r| r.pts.len()).collect::<Vec<_>>(), vec![5]);
     assert_eq!(removals(&now), 3);
@@ -528,28 +528,24 @@ fn removed_roads_and_lanes_stay_removed() {
     // A world without them, and back.
     let mut away = laid();
     (away.ways, away.sea_routes) = (vec![way(12, 1, 2)], vec![]);
-    remove_ways_again(&mut away, &OldCiv::from(now).removed);
+    remove_ways_again(&mut away, &OldCiv::from(now).removed, false);
     assert_eq!(away.ways.len(), 1);
     let mut back = laid();
-    remove_ways_again(&mut back, &OldCiv::from(away).removed);
+    remove_ways_again(&mut back, &OldCiv::from(away).removed, false);
     assert_eq!((back.ways.len(), back.sea_routes.len()), (2, 1));
 
-    let mut none = laid();
-    none.ways.clear();
-    let old = OldCiv::from(none);
-    let mut other = laid();
-    other.ways = vec![way(20, 0, 2)];
-    remove_ways_again(&mut other, &old.removed);
-    assert!(other.ways.is_empty() && other.sea_routes.len() == 3);
-    // A world that would lay none anyway does not end the wish.
-    let mut barren = laid();
-    barren.ways.clear();
-    remove_ways_again(&mut barren, &OldCiv::from(other).removed);
-    let mut next = laid();
-    // The second is a road that no world before had, so only the wish itself can remove it.
-    next.ways = vec![way(20, 0, 2), way(21, 0, 2)];
-    remove_ways_again(&mut next, &OldCiv::from(barren).removed);
-    assert!(next.ways.is_empty(), "still so at the next one");
+    // Deleted one by one, down to the last: another world's are not among them. Cleared at once: they are.
+    for cleared in [false, true] {
+        let mut none = laid();
+        none.ways.clear();
+        none.sea_routes.clear();
+        let old = OldCiv::from(none);
+        let mut other = laid();
+        other.ways = vec![way(20, 0, 2)];
+        other.sea_routes = vec![lane((10.0, 10.0), (70.0, 10.0), 3)];
+        remove_ways_again(&mut other, &old.removed, cleared);
+        assert_eq!((other.ways.len(), other.sea_routes.len(), other.places.ways_cleared), if cleared { (0, 0, true) } else { (1, 1, false) });
+    }
 }
 
 /// Protects: a removed faction stays removed, raising the count still adds, and its settlements are not read as edited.
@@ -725,4 +721,38 @@ fn a_network_and_the_landmasses_turn_with_the_map() {
     turn_landmasses(&mut c, &[land("", 301, 40, 40), land("", 895, 0, 10), land("", 260, 70, 80)]);
     assert_eq!(c.continents.iter().map(|c| (c.name.as_str(), c.cells, c.min_x)).collect::<Vec<_>>(), vec![("Great", 895, 10), ("Small", 301, 40), ("Gone", 200, 0)]);
     assert_eq!(c.places.given.continents[1], ([301, 40, 40, 49, 49], "Small".to_string()));
+}
+
+/// Protects: one settlement a spot. When the place under a settlement the user put down is generated again, theirs stays, and
+/// what they had edited there waits and says why.
+#[test]
+fn a_spot_the_user_built_on_is_not_shared() {
+    let mut old = placed(generated(), 10);
+    old.settlements[2].name = "Kingsport".into();
+    let mut away = placed(vec![town(1, "Ard", 10, 10), town(2, "Bel", 40, 10)], 10);
+    run(old, &mut away);
+    let mut mine = town(50, "Mine", 70, 10);
+    mine.placement.suit = 0.0;
+    away.settlements.push(mine);
+    away.next_tid = 51;
+    let mut back = placed(generated(), 10);
+    run(away, &mut back);
+    assert_eq!(back.settlements.iter().map(|s| s.name.as_str()).collect::<Vec<_>>(), vec!["Ard", "Bel", "Mine"]);
+    assert_eq!(waiting_rows(&back.places).iter().map(|f| (f.name.as_str(), f.reason.as_str())).collect::<Vec<_>>(), vec![("Kingsport", ParkReason::Taken.sentence())]);
+    // Theirs gone, the edit is back.
+    back.settlements.retain(|s| s.tid != 50);
+    let mut free = placed(generated(), 10);
+    run(back, &mut free);
+    assert_eq!(by_tid(&free, 3).unwrap().name, "Kingsport");
+}
+
+/// Protects: a save from before the app recorded the network says before the run that removals come back; no other does.
+#[test]
+fn an_older_save_says_that_removals_come_back() {
+    let mut p = placed(generated(), 10).places;
+    let kinds = |p: &PlaceRecord| lost_rows(&HeightLog::default(), Some(p)).iter().map(|f| f.kind).collect::<Vec<_>>();
+    assert_eq!(kinds(&p), vec!["removals"]);
+    p.network = Some(Network::default());
+    assert!(kinds(&p).is_empty());
+    assert!(lost_rows(&HeightLog::default(), None).is_empty(), "no settlement layer, nothing to say");
 }

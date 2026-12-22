@@ -1046,8 +1046,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 311 + 2: R1.5 FX-08a (as `regen_keep.rs`).
     ("legacy_import.rs", 313),
     // 8706 + 4: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)] mod world_digest;` and its comment.
-    // 8710 + 89: R1.5 FX-08a (as `regen_keep.rs`).
-    ("lib.rs", 8799),
+    // 8710 + 91: R1.5 FX-08a (as `regen_keep.rs`).
+    ("lib.rs", 8801),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1075,12 +1075,12 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 10066 + 461: R1.5 FX-08a (as `regen_keep.rs`).
     ("project_bridge.rs", 10527),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
-    ("regen_bridge.rs", 171),
+    ("regen_bridge.rs", 177),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): what a same-seed regenerate keeps. Here because its rules read `CivData`, `PlaceExtras`,
     // `FactionRoster` and `SculptEditor`, which are still this crate's; it moves with them (T2-d).
-    ("regen_keep.rs", 1440),
+    ("regen_keep.rs", 1462),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): its unit tests.
-    ("regen_keep_tests.rs", 728),
+    ("regen_keep_tests.rs", 758),
     // 0 + 252: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
     ("regen_turn.rs", 252),
     ("region_edit_bridge.rs", 39),

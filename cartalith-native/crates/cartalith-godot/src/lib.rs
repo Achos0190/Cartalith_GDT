@@ -886,6 +886,7 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             old.sea_routes = fresh.sea_routes;
             old.next_tid = old.next_tid.max(fresh.next_tid);
             old.places.network = Some(regen_keep::Network::of(&old.ways, &old.sea_routes, &old.settlements));
+            old.places.ways_cleared = false;
             (old, false)
         }
         CivRebuild::Downstream | CivRebuild::Villages => {
@@ -910,6 +911,7 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             // Laid and computed again, so nothing is removed any more.
             fresh.places.network = Some(regen_keep::Network::of(&fresh.ways, &fresh.sea_routes, &fresh.settlements));
             fresh.places.claims_cleared = false;
+            fresh.places.ways_cleared = false;
             regen_keep::GivenNames::follow(&mut fresh, &was_seats, &old.continents);
             (fresh, true)
         }
@@ -10888,6 +10890,15 @@ impl WorldGen {
             self.conflicts = cartalith_civ::conflict::ConflictStore::new();
             // FX-08a: a same-seed regenerate turns the world again, with everything from before this turn.
             self.log_turn(r.offset);
+            // Every step on these stacks holds the map as it lay before.
+            self.undo.clear();
+            self.redo.clear();
+            self.way_undo.clear();
+            self.anno_undo.clear();
+            self.sphere_undo.clear();
+            self.sphere_redo = None;
+            self.name_styles.undo = None;
+            self.village_seed_last = None;
             // ED-02: this rewrites the height field (and ~20 sibling grids)
             // with no undo step, so the history window is the only place it
             // can be seen at all. Inside the `offset != 0` branch for the
@@ -11398,6 +11409,7 @@ impl WorldGen {
             civ.ways.clear();
             civ.road_edges.clear();
             civ.sea_routes.clear();
+            civ.places.ways_cleared = true;
         }
         if let Some(tools) = self.infra.as_mut() {
             manual = tools.ways.len();

@@ -365,7 +365,7 @@ struct SettlementsDoc {
     named_provinces: Vec<(u64, String)>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     named_landmasses: Vec<([usize; 5], String)>,
-    /// FX-08a: `"claims"`, `"places"`: what the user cleared as a whole and nothing made again since.
+    /// FX-08a: `"claims"`, `"ways"`, `"places"`: what the user cleared as a whole and nothing made again since.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     cleared: Vec<String>,
 }
@@ -382,10 +382,6 @@ struct NetworkDto {
     gone_roads: Vec<(u64, u64, usize)>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     gone_lanes: Vec<(u64, u64, usize)>,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    no_roads: bool,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    no_lanes: bool,
 }
 
 impl From<&regen_keep::Network> for NetworkDto {
@@ -395,8 +391,6 @@ impl From<&regen_keep::Network> for NetworkDto {
             lanes: n.lanes.clone(),
             gone_roads: n.gone_roads.iter().copied().collect(),
             gone_lanes: n.gone_lanes.iter().copied().collect(),
-            no_roads: n.no_roads,
-            no_lanes: n.no_lanes,
         }
     }
 }
@@ -408,14 +402,14 @@ impl From<&NetworkDto> for regen_keep::Network {
             lanes: n.lanes.clone(),
             gone_roads: n.gone_roads.iter().copied().collect(),
             gone_lanes: n.gone_lanes.iter().copied().collect(),
-            no_roads: n.no_roads,
-            no_lanes: n.no_lanes,
         }
     }
 }
 
 /// The words of [`SettlementsDoc::cleared`].
 const CLEARED_CLAIMS: &str = "claims";
+/// See [`CLEARED_CLAIMS`].
+const CLEARED_WAYS: &str = "ways";
 /// See [`CLEARED_CLAIMS`].
 const CLEARED_PLACES: &str = "places";
 
@@ -2692,6 +2686,7 @@ fn place_record_from_doc(doc: &SettlementsDoc) -> regen_keep::PlaceRecord {
         network: doc.network.as_ref().map(regen_keep::Network::from),
         given: regen_keep::GivenNames { provinces: doc.named_provinces.clone(), continents: doc.named_landmasses.clone() },
         claims_cleared: doc.cleared.iter().any(|c| c == CLEARED_CLAIMS),
+        ways_cleared: doc.cleared.iter().any(|c| c == CLEARED_WAYS),
         places_cleared: doc.cleared.iter().any(|c| c == CLEARED_PLACES),
     }
 }
@@ -3069,7 +3064,7 @@ fn civ_documents(civ: &CivData, tools: Option<&crate::civ_tools_bridge::CivTools
         network: civ.places.network.as_ref().map(NetworkDto::from),
         named_provinces: given.provinces,
         named_landmasses: given.continents,
-        cleared: [(civ.places.claims_cleared, CLEARED_CLAIMS), (civ.places.places_cleared, CLEARED_PLACES)]
+        cleared: [(civ.places.claims_cleared, CLEARED_CLAIMS), (civ.places.ways_cleared, CLEARED_WAYS), (civ.places.places_cleared, CLEARED_PLACES)]
             .into_iter()
             .filter(|c| c.0)
             .map(|c| c.1.to_string())
