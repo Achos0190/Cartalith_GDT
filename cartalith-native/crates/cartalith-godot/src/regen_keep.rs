@@ -1131,6 +1131,12 @@ pub(crate) fn place_sets(civ: &CivData) -> BTreeMap<u64, PlaceSet> {
     civ.settlements.iter().filter_map(set).filter(|(_, f)| f.any()).collect()
 }
 
+/// The report rows of the place edits that wait. A deletion that waits changes nothing the user can see.
+pub(crate) fn waiting_rows(places: &PlaceRecord) -> Vec<Flag> {
+    let row = |q: &ParkedPlace| q.live.as_ref().map(|l| Flag::stored("place", q.tid, &l.name, q.reason.sentence()));
+    places.parked.iter().filter_map(row).collect()
+}
+
 /// How many places the user edited, put down or deleted, parked ones included. With no record of the placement only a
 /// place-editor row can prove an edit, so then it counts those.
 pub(crate) fn place_edits(civ: &CivData) -> usize {

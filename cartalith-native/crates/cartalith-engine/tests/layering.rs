@@ -1074,10 +1074,10 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 10066 + 322: R1.5 FX-08a (as `regen_keep.rs`).
     ("project_bridge.rs", 10388),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
-    ("regen_bridge.rs", 157),
+    ("regen_bridge.rs", 170),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): what a same-seed regenerate keeps. Here because its rules read `CivData`, `PlaceExtras`,
     // `FactionRoster` and `SculptEditor`, which are still this crate's; it moves with them (T2-d).
-    ("regen_keep.rs", 1172),
+    ("regen_keep.rs", 1178),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): its unit tests.
     ("regen_keep_tests.rs", 549),
     ("region_edit_bridge.rs", 39),

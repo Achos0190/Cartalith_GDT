@@ -324,7 +324,7 @@ impl WorldGen {
         let dims = (p.gw, p.gh);
         let sea = self.sea_level;
         // The user's data by the id it names, gathered before anything is numbered.
-        let mut bound = Named { links: &k.links, snapshots: &k.snapshots, decisions: &k.decisions, conflicts: &k.conflicts, towns: &k.towns }.bound();
+        let mut bound = Named { links: &k.links, snapshots: &k.snapshots, decisions: &k.decisions, conflicts: &k.conflicts, towns: &k.towns, events: &k.events.events }.bound();
         bound.settlements.extend(k.civ.iter().flat_map(OldCiv::held_ids));
 
         // Which hand-placed settlements can stand, asked of the generated ground first: a place on ground the user then
@@ -528,7 +528,7 @@ impl WorldGen {
         };
         self.conflicts = conflicts;
         let store = &self.vault.store;
-        let mut bound = Named { links: &store.links, snapshots: &store.snapshots, decisions: &store.timelines, conflicts: &self.conflicts, towns: &self.town_layouts }.bound();
+        let mut bound = Named { links: &store.links, snapshots: &store.snapshots, decisions: &store.timelines, conflicts: &self.conflicts, towns: &self.town_layouts, events: &self.vault.events.events }.bound();
         bound.settlements.extend(old.held_ids());
         // That pass has merged the painted borders in; the restore does it itself, over the computed claims.
         if let (Some(civ), Some(t)) = (self.civ.as_mut(), self.civ_tools.as_ref()) {
@@ -621,12 +621,7 @@ impl WorldGen {
     fn regen_flags(&self, was_on_land: &[bool]) -> Vec<Flag> {
         let mut out = Vec::new();
         let Some(civ) = self.civ.as_ref() else { return out };
-        for q in &civ.places.parked {
-            // A deletion that waits changes nothing the user can see.
-            if let Some(l) = &q.live {
-                out.push(Flag::stored("place", q.tid, &l.name, q.reason.sentence()));
-            }
-        }
+        out.extend(rk::waiting_rows(&civ.places));
         let waiting = |t: u64| civ.places.parked.iter().find(|q| q.tid == t).and_then(|q| q.live.as_ref()).map_or("", |l| &l.name);
         let place = |t: u64| civ.settlements.iter().any(|s| s.tid == t);
         let known = |kind: EntityKind, id: i64| match kind {
@@ -648,6 +643,18 @@ impl WorldGen {
                 if rk::key_id(key, kind.as_str()).is_some_and(|id| !known(kind, id)) {
                     out.push(Flag::stored("snapshot", key, "", format!("the map picture is kept, but this world has no such {}", kind.as_str())));
                 }
+            }
+        }
+        // A kind this build does not know, and the world-level kind, name nothing that could be missing.
+        let missing = |kind: &str, id: Option<i64>| EntityKind::parse(kind).zip(id).is_some_and(|(kind, id)| !known(kind, id));
+        for d in &self.vault.store.timelines {
+            if let Some(kind) = d.entity_kind.as_deref().filter(|kind| missing(kind, d.entity_id)) {
+                out.push(decision_row(d, kind));
+            }
+        }
+        for e in &self.vault.events.events {
+            if missing(&e.entity_kind, e.entity_id) {
+                out.push(event_row(e));
             }
         }
         for c in &self.conflicts.conflicts {
@@ -740,6 +747,13 @@ impl WorldGen {
             for (key, kind) in self.landmark_kind_overrides.iter().filter(|(key, _)| !there.contains(*key)) {
                 out.push(Flag::stored("landmark_name", key, kind, "the landmark whose kind you changed is not on this world; the change is kept"));
             }
+            let there: HashSet<i64> = there.iter().map(|key| cartalith_vault::links::landmark_entity_id(key)).collect();
+            for l in self.vault.store.links.iter().filter(|l| l.entity_kind.known() == Some(EntityKind::Landmark) && !there.contains(&l.entity_id)) {
+                out.push(Flag::stored("link", &l.link_id, &l.entity_label, "the note is kept, but this world has no such landmark"));
+            }
+            let gone = |kind: Option<&str>, id: Option<i64>| kind == Some(EntityKind::Landmark.as_str()) && id.is_some_and(|id| !there.contains(&id));
+            out.extend(self.vault.store.timelines.iter().filter(|d| gone(d.entity_kind.as_deref(), d.entity_id)).map(|d| decision_row(d, "landmark")));
+            out.extend(self.vault.events.events.iter().filter(|e| gone(Some(&e.entity_kind), e.entity_id)).map(event_row));
         }
         out
     }
@@ -752,11 +766,12 @@ struct Named<'a> {
     decisions: &'a [cartalith_vault::timelines::TimelineDecision],
     conflicts: &'a ConflictStore,
     towns: &'a crate::town_layout_bridge::TownTable,
+    events: &'a [cartalith_vault::timelines::ImportedEvent],
 }
 
 /// The ids those parts name.
 struct BoundIds {
-    /// Settlements, by `tid`: links, map snapshots, timeline decisions, conflict anchors (a province anchor is its seat)
+    /// Settlements, by `tid`: links, map snapshots, timeline decisions, imported events, conflict anchors (a province anchor is its seat)
     /// and frozen towns. A generated place in this set is parked rather than forgotten when the new world does not have
     /// it, so that the reference finds it again if it returns.
     settlements: HashSet<u64>,
@@ -766,12 +781,13 @@ struct BoundIds {
 }
 
 impl Named<'_> {
-    /// Every id of `kind` named by a link, a map snapshot or a timeline decision.
+    /// Every id of `kind` named by a link, a map snapshot, a timeline decision or an imported event.
     fn of(&self, kind: EntityKind) -> impl Iterator<Item = i64> + '_ {
         let links = self.links.iter().filter(move |l| l.entity_kind.known() == Some(kind)).map(|l| l.entity_id);
         let snaps = self.snapshots.keys().filter_map(move |s| rk::key_id(s, kind.as_str()));
         let decisions = self.decisions.iter().filter(move |d| d.entity_kind.as_deref() == Some(kind.as_str())).filter_map(|d| d.entity_id);
-        links.chain(snaps).chain(decisions)
+        let events = self.events.iter().filter(move |e| e.entity_kind == kind.as_str()).filter_map(|e| e.entity_id);
+        links.chain(snaps).chain(decisions).chain(events)
     }
 
     /// See [`BoundIds`].
@@ -786,6 +802,17 @@ impl Named<'_> {
             continents: ids(EntityKind::Continent),
         }
     }
+}
+
+/// The report row of a timeline decision whose `kind` of thing is not in this world.
+fn decision_row(d: &cartalith_vault::timelines::TimelineDecision, kind: &str) -> Flag {
+    let id = format!("{}#{}", d.relative_path, d.ordinal);
+    Flag::stored("timeline_decision", id, &d.relative_path, format!("the choice for this note's timeline is kept, but this world has no such {kind}"))
+}
+
+/// The same for an imported event.
+fn event_row(e: &cartalith_vault::timelines::ImportedEvent) -> Flag {
+    Flag::stored("event", e.id, &e.title, format!("the imported event is kept, but this world has no such {}", e.entity_kind))
 }
 
 /// `Flag` rows as the dictionaries the shell reads. `id` and `name` are left out when there is none.
@@ -887,15 +914,15 @@ impl WorldGen {
 
     /// What the last [`Self::regenerate_sized`] kept without being able to attach it, and what it could not carry:
     /// `[{kind, id, name, reason, stored}]`, `id` and `name` left out when there is none. `stored` true is an item that
-    /// is still saved with the project; false is an edit of the ground that is gone. Empty when everything fitted, and
-    /// for a world that did not come from a regenerate.
+    /// is still saved with the project; false is an edit of the ground that is gone. Empty when everything fitted. For a
+    /// project just opened it holds the settlement edits that wait in the file; nothing for any other world.
     ///
-    /// Edits of generated labels and landmark names join the list only after the next labelling run and landmark pass,
-    /// so ask again after those.
+    /// Edits of generated labels, landmark names and notes on landmarks join the list only after the next labelling run
+    /// and landmark pass, so ask again after those.
     #[func]
     fn regenerate_unfitted(&self) -> Array<VarDictionary> {
         if !self.regen_report.ran {
-            return Array::new();
+            return flag_rows(&self.civ.as_ref().map(|c| rk::waiting_rows(&c.places)).unwrap_or_default());
         }
         let mut rows = self.regen_report.flags.clone();
         rows.extend(self.regen_unmatched_edits());

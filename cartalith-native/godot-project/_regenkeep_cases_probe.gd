@@ -14,7 +14,7 @@ extends SceneTree
 const SEED := 24601
 const KM := 800.0
 ## Every case, in the order they run.
-const CASES := ["die", "centre", "populate", "coincide", "removals", "faction", "cleared", "flags"]
+const CASES := ["die", "centre", "populate", "coincide", "removals", "faction", "cleared", "dangling", "listed", "flags"]
 
 ## Failed checks so far.
 var _fails := 0
