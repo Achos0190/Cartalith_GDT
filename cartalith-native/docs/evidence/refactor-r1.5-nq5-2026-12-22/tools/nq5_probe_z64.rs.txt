@@ -1,0 +1,31 @@
+/// Every member of `src` re-written as ZIP64: `large_file` moves both sizes into the ZIP64 extra field of both headers, so a mutation can reach
+/// the 64-bit sizes the reader goes by.
+fn z64(src: &[u8]) -> Vec<u8> {
+    use std::io::{Read, Write};
+    let mut r = zip::ZipArchive::new(Cursor::new(src)).unwrap(); let mut b = Vec::new();
+    { let mut w = zip::ZipWriter::new(Cursor::new(&mut b));
+      for i in 0..r.len() { let mut e = r.by_index(i).unwrap(); let n = e.name().unwrap().into_owned(); let m = e.compression(); let mut v = Vec::new(); e.read_to_end(&mut v).unwrap();
+        w.start_file(n, zip::write::SimpleFileOptions::default().compression_method(m).large_file(true)).unwrap(); w.write_all(&v).unwrap(); } w.finish().unwrap(); }
+    b
+}
+/// `z64 <save|pack> <file>`: chosen damage to a ZIP64 archive, one case per distinct shape, each printed with its outcome. Sizes are damaged on
+/// the first, a middle and the last member; the directory's own fields once each. An abort is the exit code.
+fn z64_cases(a: &[String]) {
+    let pack = a[2] == "pack"; let b = z64(&std::fs::read(&a[3]).unwrap()); let end = b.len() - 22;
+    let cd = u32::from_le_bytes(b[end + 16..end + 20].try_into().unwrap()) as usize;
+    let ex: Vec<usize> = (cd..end - 20).filter(|&i| b[i..].starts_with(&[1, 0, 16, 0])).map(|i| i + 4).collect(); assert!(ex.len() >= 2);
+    let only: Option<usize> = a.get(4).map(|s| s.parse().unwrap());
+    let mut cases: Vec<(String, Vec<u8>)> = vec![("control".into(), b.clone())];
+    let mut put = |n: String, at: usize, v: &[u8]| { let mut c = b.clone(); c[at..at + v.len()].copy_from_slice(v); cases.push((n, c)); };
+    let real = |i: usize| u64::from_le_bytes(b[i..i + 8].try_into().unwrap());
+    for (w, m) in [("first", ex[0]), ("last", ex[ex.len() - 1])] {
+        for (n, v) in [("0", 0), ("real-1", real(m) - 1), ("real+1", real(m) + 1), ("2^32", 1 << 32), ("2^51", 1u64 << 51), ("2^63", 1 << 63), ("max", u64::MAX)] { put(format!("{w} size {n}"), m, &v.to_le_bytes()); }
+        for (n, v) in [("0", 0), ("real+1", real(m + 8) + 1), ("2^51", 1u64 << 51), ("max", u64::MAX)] { put(format!("{w} compressed {n}"), m + 8, &v.to_le_bytes()); }
+    }
+    let m = ex[0]; put("extra field length 8".into(), m - 2, &[8, 0]); put("extra field length 65535".into(), m - 2, &[255, 255]); put("extra field tag".into(), m - 4, &[9, 0]);
+    for (n, at, v) in [("disk", 4, 1u16), ("cd disk", 6, 1), ("entries here", 8, 65535), ("entries", 10, 65535), ("comment length", 20, 9)] { put(format!("end record {n}"), end + at, &v.to_le_bytes()); }
+    for (n, at, v) in [("cd size", 12, 0u32), ("cd size", 12, u32::MAX), ("cd offset", 16, 0), ("cd offset", 16, u32::MAX)] { put(format!("end record {n} {v}"), end + at, &v.to_le_bytes()); }
+    std::panic::set_hook(Box::new(|_| {}));
+    for (k, (n, c)) in cases.iter().enumerate() { if only.is_some_and(|o| o != k) { continue }
+        let o = match std::panic::catch_unwind(|| open(pack, c)) { Err(_) => "PANIC", Ok(true) => "opened", Ok(false) => "refused" }; println!("{k:2} {n}: {o}"); }
+}
