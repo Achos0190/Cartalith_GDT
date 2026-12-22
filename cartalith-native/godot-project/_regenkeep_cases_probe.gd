@@ -722,6 +722,16 @@ func dangling() -> void:
 	var was := _towns(g)
 	g.landmark_run()
 	var marks: Array = g.landmark_names()
+	# On screen a number never breaks over two lines; in a note it is plain text (Ruling LC item 7, Q-4).
+	var thin := 0
+	for l in g.landmarks():
+		var shown := " → ".join(PackedStringArray(l["causal"]))
+		if shown.contains("\u202f"):
+			thin += 1
+			var id := int(g.vault_landmark_entity_id("%s@%d,%d" % [l["kind"], l["x"], l["y"]]).get("entity_id", -1))
+			if thin <= 3:
+				_step("a note's numbers are plain", String(g.vault_entity_values("landmark", id).get("causal", "")) == shown.replace("\u202f", " "), [shown, g.vault_entity_values("landmark", id)])
+	_step("premise: landmarks with large numbers", thin > 0)
 	var noted := {}
 	for m in marks.slice(0, 40):
 		if _note(g, "landmark", int(m["id"])):

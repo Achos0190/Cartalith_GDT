@@ -23,6 +23,10 @@ func _use(g: WorldGen) -> bool:
 	var c: Dictionary = g.sample_cell(g.get_width() / 2, g.get_height() / 2)
 	return is_finite(float(c.get("elevation_m", NAN))) and is_finite(float(c.get("temperature_c", NAN))) and is_finite(float(c.get("precipitation", NAN)))
 
+## The first thing an opening said, `""` for nothing.
+func _first(r: Dictionary) -> String:
+	return String(r["warnings"][0]) if r.get("warnings", []).size() > 0 else ""
+
 ## The checks.
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -41,12 +45,12 @@ func _init() -> void:
 	var gw: int = g.get_width()
 	r = g.project_open(out.path_join("maps.ctl"))
 	_step("a damaged one opens", bool(r["ok"]), r)
-	_step("and says how many cells in which map, first", String(r["warnings"][0]) == "1 damaged cell in the height map, 64 in the temperature map and %d in the rainfall map were filled in from the cells around them; your file is unchanged until you save" % gw, r["warnings"])
+	_step("and says how many cells in which map, first", _first(r) == "1 damaged cell in the height map, 64 in the temperature map and %d in the rainfall map were filled in from the cells around them; your file is unchanged until you save" % gw, r["warnings"])
 	_step("its water, heights and climate can be read", _use(g))
 	_step("tiles baked before are gone, the key being the same", String(g.atlas_world_key()) == key and int(g.atlas_status()["chunks"]) == 0, g.atlas_status())
 	var saved: Dictionary = g.project_save_with_documents(out.path_join("maps_saved.ctl"), g.project_engine_built_documents())
 	r = g.project_open(out.path_join("maps_saved.ctl"))
-	_step("saved again it is sound", bool(saved["ok"]) and bool(r["ok"]) and r["warnings"].is_empty(), r["warnings"])
+	_step("saved again it is sound", bool(saved["ok"]) and bool(r["ok"]) and r.get("warnings", []).is_empty(), r)
 
 	r = g.project_open(out.path_join("no_height.ctl"))
 	_step("one without any height is refused, and says why", not bool(r["ok"]) and String(r["error"]).contains("no cell holds a usable height"), r)
@@ -55,7 +59,7 @@ func _init() -> void:
 	_step("and repairs the damaged one", WorldGen.new().load_save(out.path_join("maps.ctl")))
 
 	r = g.project_open(out.path_join("flow.ctl"))
-	_step("damage in another map is only named", bool(r["ok"]) and String(r["warnings"][0]) == "some saved maps hold damaged cells and were left as they are: flow discharge (64)", r["warnings"])
+	_step("damage in another map is only named", bool(r["ok"]) and _first(r) == "some saved maps hold damaged cells and were left as they are: flow discharge (64)", r["warnings"])
 	_use(g)
 	print("damaged saves: ", "PASS" if _fails == 0 else "%d FAILURE(S)" % _fails)
 	quit(1 if _fails > 0 else 0)

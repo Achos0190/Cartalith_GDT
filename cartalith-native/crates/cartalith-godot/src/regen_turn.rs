@@ -437,7 +437,10 @@ mod tests {
         c.civ_add_year(2);
         c.timeline[0].territory = TerritoryFrame::Key(vec![1, 2, 3, 4, 5, 6]);
         c.timeline[1].territory = TerritoryFrame::Delta { base_year: 1, cells: vec![(0, 9), (4, 8)] };
-        t.layer(&mut c, 2, &[]);
+        let land = |cells, x| Continent { id: 1, name: "Great".into(), cells, min_x: x, min_y: 0, max_x: x, max_y: 1, cx: 0.0, cy: 0.0, faction: 0 };
+        c.continents = vec![land(100, 2)];
+        t.layer(&mut c, 2, &[land(101, 1)]);
+        assert_eq!((c.continents[0].cells, c.continents[0].min_x), (101, 1), "a landmass is followed to where it lies now");
         assert_eq!(cartalith_civ::timeline::civ_territory_at(&c.timeline, 1), Some(vec![2, 3, 1, 5, 6, 4]));
         assert_eq!(cartalith_civ::timeline::civ_territory_at(&c.timeline, 2), Some(vec![2, 3, 9, 8, 6, 4]));
         assert!(c.territory.is_empty(), "made again with the next world, not carried");

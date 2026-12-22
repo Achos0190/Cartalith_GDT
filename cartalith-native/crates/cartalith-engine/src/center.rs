@@ -257,6 +257,17 @@ mod tests {
         (generate_terrain(&p), gw, gh)
     }
 
+    /// Protects: a grid that is not there is left alone instead of panicking, and a whole one turns.
+    #[test]
+    fn a_missing_grid_is_not_turned() {
+        turn_grid::<u8>(&mut [], 4, 1, 1);
+        let mut short = [1, 2, 3];
+        turn_grid(&mut short, 4, 1, 1);
+        let mut whole = [1, 2, 3, 4];
+        turn_grid(&mut whole, 4, 1, 1);
+        assert_eq!((short, whole), ([1, 2, 3], [2, 3, 4, 1]));
+    }
+
     /// Region mode refuses to rotate anything rather than silently shifting.
     #[test]
     fn region_mode_is_refused_rather_than_silently_rotated() {
