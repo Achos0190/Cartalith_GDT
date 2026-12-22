@@ -10,13 +10,14 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
 src, out = Path(sys.argv[1]), Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
 F = lambda s, b="": ImageFont.truetype(f"arial{b}.ttf", s)
-ARMS = [("today", "TODAY"), ("approved", "APPROVED RULE"), ("A", "A: softest"), ("B", "B: rims last longer"), ("C", "C: slow quiet ground + lasting rims")]
+ARMS = [("today", "TODAY"), ("approved", "APPROVED RULE"), ("A", "A: softest"), ("B", "B: rims last longer"), ("C", "C: slow quiet ground, lasting rims")]
 SHEETS = [
-    ("1_old_large", "4242_earth_planet", "old", "Old and very wide, quiet ground", "Look at the ring round the bowl in the x4 row."),
-    ("2_old", "12345_earth_3200", "old", "Old, quiet ground", "Look at whether you still see a crater at x16."),
+    ("1_old_large", "4242_earth_planet", "old", "Old and very wide, quiet ground", "Look at the lake in the x16 row: only A keeps the bowl deep enough to hold it, as today."),
+    ("2_old", "12345_earth_3200", "old", "Old, quiet ground", "Look at the x16 row: a faint hollow in A, almost nothing in the others."),
     ("3_belt", "246371_earth_800", "belt", "In the middle of a mountain belt", "Look at whether anything is left; no variant keeps this one."),
-    ("4_lowland", "483920_classic_800", "lowland", "Quiet lowland", "Look at the edge of the bowl in the x16 row."),
-    ("5_young", "12345_earth_3200", "young", "Young, quiet ground", "Look at the rim: this is about as sharp as craters on a normal map get."),
+    ("3b_belt_edge", "71077345_classic_1600", "flank", "At the edge of a mountain belt", "Look at the x16 row: A keeps a hollow here, the others nearly nothing."),
+    ("4_lowland", "483920_classic_800", "lowland", "Quiet lowland", "Look at the x16 row: all variants are much shallower than today, A least."),
+    ("5_young", "12345_earth_3200", "young", "Young, quiet ground", "Look at the x16 row: this is about as sharp as a crater on a normal map gets, in every variant."),
     ("6_region", "483920_classic_800", "region", "A whole map, and the part of it with the most craters", "Look at how many craters you notice in the lower row."),
 ]
 rows = defaultdict(dict)
@@ -24,6 +25,9 @@ for r in csv.reader(open(src / "frames.tsv", encoding="utf-8"), delimiter="\t"):
     rows[(r[1], r[2])][(r[3], r[4])] = r
 for name, world, kind, title, look in SHEETS:
     cells = rows[(world, kind)]
+    if not cells:
+        print(name, "has no frames")
+        continue
     zooms = ["x1", "x4"] if kind == "region" else ["x1", "x4", "x16"]
     w, h = (620, 560) if kind == "region" else (480, 432)
     left, top, gap = 54, 116, 8

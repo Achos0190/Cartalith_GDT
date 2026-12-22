@@ -322,6 +322,11 @@ fn c6b_crater_frames() {
                     }
                 };
                 let wide = |a: &&PlacedCrater, b: &&PlacedCrater| a.rad_cells.total_cmp(&b.rad_cells);
+                // `C6_AT=x,y`: the crater nearest that cell besides, under the name "flank".
+                if let Ok(v) = std::env::var("C6_AT") {
+                    let v: Vec<f64> = v.split(',').map(|x| x.trim().parse().unwrap()).collect();
+                    add("flank", all.iter().min_by(|a, b| (a.cx - v[0]).hypot(a.cy - v[1]).total_cmp(&(b.cx - v[0]).hypot(b.cy - v[1]))));
+                }
                 add("old", all.iter().filter(|c| t(c) > 50.0 && belt[at(c)] < 0.1).max_by(wide));
                 add("young", all.iter().filter(|c| belt[at(c)] < 0.5).min_by(|a, b| t(a).total_cmp(&t(b))));
                 add("lowland", all.iter().filter(|c| belt[at(c)] < 0.1 && h(c) < 500.0 && t(c) < 50.0).max_by(wide));

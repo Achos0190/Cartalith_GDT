@@ -2,19 +2,20 @@ KILLED      settled_share        rims_and_belts_are_the_sheets, the_rule_is_the_
 KILLED      settle_time          rims_and_belts_are_the_sheets, the_rule_is_the_sheets_on_its_sixteen_craters
 KILLED      quiet_speed          rims_and_belts_are_the_sheets, the_rule_is_the_sheets_on_its_sixteen_craters
 KILLED      belt_speed           rims_and_belts_are_the_sheets
-KILLED      rim_fade             rims_and_belts_are_the_sheets
+KILLED      rim_fade             rims_and_belts_are_the_sheets, the_slider_sets_the_speed_and_never_stops_it
 KILLED      shock_ratio          rims_and_belts_are_the_sheets
 KILLED      blend_linear         rims_and_belts_are_the_sheets
 KILLED      slider_can_stop      the_slider_sets_the_speed_and_never_stops_it
+KILLED      slider_spares_rims   the_slider_sets_the_speed_and_never_stops_it
 KILLED      simple_law           rims_and_belts_are_the_sheets, the_share_kept_falls_with_age_and_speed_and_rises_with_size
-KILLED      complex_law          rims_and_belts_are_the_sheets, the_rule_is_the_sheets_on_its_sixteen_craters, the_share_kept_falls_with_age_and_speed_and_rises_with_size
-KILLED      rim_on_top           a_crater_is_as_deep_as_the_rule_says_and_reads_its_own_ground
+KILLED      complex_law          rims_and_belts_are_the_sheets, the_rule_is_the_sheets_on_its_sixteen_craters, the_share_kept_falls_with_age_and_speed_and_rises_with_size, the_slider_sets_the_speed_and_never_stops_it
+KILLED      jump_at_4_km         rims_and_belts_are_the_sheets, the_rule_is_the_sheets_on_its_sixteen_craters, the_share_kept_falls_with_age_and_speed_and_rises_with_size
+KILLED      rim_on_top           a_crater_is_as_deep_as_the_rule_says_and_reads_its_own_ground, each_crater_has_its_own_age
+KILLED      depth_not_in_metres  craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map
 KILLED      coast_floor          the_levelling_under_a_crater_never_moves_the_coast
+KILLED      world_age_for_all    each_crater_has_its_own_age
 KILLED      belt_not_read        a_crater_is_as_deep_as_the_rule_says_and_reads_its_own_ground
 KILLED      belt_not_handed_on   craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map
 KILLED      craters_levelled     craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map
 KILLED      needs_no_model       the_switch_is_off_and_inert_without_the_physical_model
-KILLED      slider_spares_rims   the_slider_sets_the_speed_and_never_stops_it
-KILLED      depth_not_in_metres  craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map
-KILLED      world_age_for_all    each_crater_has_its_own_age
 all killed
