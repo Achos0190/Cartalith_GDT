@@ -46,6 +46,17 @@ pub(crate) struct Routing {
     pub(crate) tilt: cartalith_hydrology::FillTilt,
 }
 
+impl Routing {
+    /// The routing `p` asks for: [`crate::roughness_for`] and [`crate::fill_tilt_for`], pure functions of `p`. The one place a
+    /// `Routing` is made, so generation's (S3) and [`crate::refresh_climate`]'s for a caller outside it cannot differ for one
+    /// world's parameters. Builds the roughness grid, so generation makes it once and passes it on.
+    pub(crate) fn of(p: &WorldParams) -> Routing {
+        let rough = crate::roughness_for(p);
+        let rough_seed = rough.as_ref().map(|_| p.tect.seed as i64);
+        Routing { integrate: p.integrate_drainage, rough, rough_seed, tilt: crate::fill_tilt_for(p) }
+    }
+}
+
 /// How this world's sea level is solved from a field (S5's product; S10 and S11 solve with it).
 pub(crate) struct SeaSolver {
     /// CB-4b: the cells an island arc raised out of the sea, left out of the solve; `None` where there are none.

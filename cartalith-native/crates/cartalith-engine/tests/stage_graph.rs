@@ -605,7 +605,7 @@ fn the_placements_are_the_listed_ones() {
 }
 
 /// Protects [`REPLACES`] and [`READS_OLD`], on which every stale value's end rests: each body assigns each field whole, or
-/// hands all three to `refresh_climate`, outside any condition or loop but the toggle named there, and names a field before
+/// hands all three to `refresh_climate_routed`, outside any condition or loop but the toggle named there, and names a field before
 /// assigning it only where [`READS_OLD`] says so. MUTATION: put S19h's assignment under an `if`; red.
 #[test]
 fn replacing_stages_replace() {
@@ -615,10 +615,10 @@ fn replacing_stages_replace() {
         // A top-level statement of a stage function is indented by four spaces.
         let top: Vec<&str> = body.lines().filter(|l| l.starts_with("    ") && !l.starts_with("     ")).map(str::trim).collect();
         let refresh = match toggle {
-            None => top.iter().any(|l| l.starts_with("refresh_climate(")),
+            None => top.iter().any(|l| l.starts_with("refresh_climate_routed(")),
             Some(t) => {
                 let flat = body.split_whitespace().collect::<Vec<_>>().join(" ");
-                let at = format!("if {t} {{ refresh_climate(");
+                let at = format!("if {t} {{ refresh_climate_routed(");
                 assert!(flat.contains(&at) && top.contains(&format!("if {t} {{").as_str()), "{func} does not refresh under `{t}` alone");
                 true
             }

@@ -3,7 +3,7 @@
 
 use super::{BeltRockRecord, OrogenRelief, Routing, SeaSolver};
 use crate::{
-    fill_tilt_for, late_breach_cells, level_land, open_gpu_set, orogen_relief_stage, roughness_for, BeltEnvelope, Cb8Ground, WorldParams,
+    late_breach_cells, level_land, open_gpu_set, orogen_relief_stage, BeltEnvelope, Cb8Ground, WorldParams,
 };
 use cartalith_terrain::{
     apply_world_structure_sea_level, compute_resistance, generate_continentality_field, stamp_craters, Plate, StressResult,
@@ -101,15 +101,13 @@ pub(crate) fn devices_and_routing(p: &WorldParams) -> (Option<cartalith_gpu::Gpu
     // the channel tree are one tree. `None` (rough routing off, or no
     // integrated drainage) is plain D8: every call below is then the call it
     // was before, cell for cell.
-    let rough = roughness_for(p);
-    let rough_seed = rough.as_ref().map(|_| p.tect.seed as i64);
     // The basin-routing tilt (2026-11-13; `WorldParams::basin_routing`), the
     // same for every routing surface below so the accumulation and channel
     // trees are one tree. `Breadth` (off, or no integrated drainage) is the
     // surface every call below built before, cell for cell.
-    let tilt = fill_tilt_for(p);
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S3 routing", "gpu_set" => gpu_set.is_some(), "rough_seed" => rough_seed, "tilt" => format!("{tilt:?}"));
-    (gpu_set, Routing { integrate: p.integrate_drainage, rough, rough_seed, tilt })
+    let routing = Routing::of(p);
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S3 routing", "gpu_set" => gpu_set.is_some(), "rough_seed" => routing.rough_seed, "tilt" => format!("{:?}", routing.tilt));
+    (gpu_set, routing)
 }
 
 /// **S5, the island arcs and the choice of sea solver** (CB-4, CB-4b; owner Ruling KR).

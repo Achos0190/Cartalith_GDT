@@ -4665,10 +4665,31 @@ fn roughness_seed_bits(seed: i64) -> u64 {
 /// device handle is in scope; per `HARDWARE_ACCELERATION.md` §27 a CPU path
 /// is always a valid outcome for any stage, and `WorldState.gpu_stages_used`
 /// reports what actually ran rather than what was asked for.
+///
+/// For callers outside generation: it makes the world's [`Routing`] from `p` ([`Routing::of`]), which builds the roughness
+/// grid. Generation hands over the one S3 made ([`refresh_climate_routed`]).
 #[allow(clippy::too_many_arguments)]
 pub fn refresh_climate(
     p: &WorldParams,
     sea_level: f64,
+    field: &[f32],
+    climate_params: &ClimateParams,
+    weather_params: &WeatherParams,
+    temperature: &mut Vec<f32>,
+    rainfall: &mut Vec<f32>,
+    flow_discharge: &mut Vec<f32>,
+) {
+    refresh_climate_routed(p, sea_level, &Routing::of(p), field, climate_params, weather_params, temperature, rainfall, flow_discharge);
+}
+
+/// [`refresh_climate`] over a routing already made: what S20e and S20i call, so that a stage which refreshes the climate shows
+/// in its signature that it reads the routing. `routing` must be the world's own ([`Routing::of`] the same `p`): another tilt or
+/// roughness gives a discharge no other flow of this world agrees with.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn refresh_climate_routed(
+    p: &WorldParams,
+    sea_level: f64,
+    routing: &Routing,
     field: &[f32],
     climate_params: &ClimateParams,
     weather_params: &WeatherParams,
@@ -4681,9 +4702,9 @@ pub fn refresh_climate(
     *rainfall = simulate_weather_with(gw, gh, field, p.climate.w_iters, 0.0, weather_params, p.climate.rain_upsample());
     // Routed with the rainfall computed one line up, never the one this call
     // was handed -- see this function's own doc for why.
-    // Ruling ER: the same roughness generation routed with (`roughness_for`).
+    // Ruling ER: the same roughness generation routed with.
     *flow_discharge =
-        compute_flow_routed_with(gw, gh, field, Some(rainfall), true, world, sea_level, p.integrate_drainage, roughness_for(p).as_ref(), fill_tilt_for(p));
+        compute_flow_routed_with(gw, gh, field, Some(rainfall), true, world, sea_level, routing.integrate, routing.rough.as_ref(), routing.tilt);
     apply_climate_moisture_correctors_with(
         gw,
         gh,

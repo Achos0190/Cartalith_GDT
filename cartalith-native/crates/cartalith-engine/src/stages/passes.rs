@@ -4,7 +4,7 @@
 //! module for the rules these functions keep.
 
 use super::{Here, Routing};
-use crate::{refresh_climate, Geology, RockContext, WorldParams};
+use crate::{refresh_climate_routed, Geology, RockContext, WorldParams};
 use cartalith_climate::tides::{compute_tide_field, TideParams};
 use cartalith_climate::{ClimateParams, WeatherParams};
 use cartalith_erosion::{
@@ -129,6 +129,7 @@ pub(crate) fn hillslope_pass(p: &WorldParams, world_top: f32, field: &mut [f32])
 pub(crate) fn evolve_cycles(
     p: &WorldParams,
     sea_level: f64,
+    routing: &Routing,
     rock: &RockContext,
     climate_params: &ClimateParams,
     weather_params: &WeatherParams,
@@ -166,9 +167,10 @@ pub(crate) fn evolve_cycles(
         if p.tect.dynamic_lithology {
             recompute_resistance_after_erosion(resistance_field, &pre, field, 6.0);
         }
-        refresh_climate(
+        refresh_climate_routed(
             p,
             sea_level,
+            routing,
             field,
             climate_params,
             weather_params,
@@ -297,13 +299,14 @@ pub(crate) fn erode_finish_clamp(p: &WorldParams, world_top: f32, field: &mut [f
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S20h clamp", "field" => field);
 }
 
-/// **S20i, the refresh after the passes** ([`refresh_climate`]), on a world with any pass on: `temperature`, `rainfall` and
+/// **S20i, the refresh after the passes** ([`crate::refresh_climate`]), on a world with any pass on: `temperature`, `rainfall` and
 /// `flow_discharge` on the field the passes left. REPLACES all three, and reads none of them. The last write of each on such
 /// a world, although S21 to S24 move the field after it; with no pass on, S19h's stay.
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn passes_refresh(
     p: &WorldParams,
     sea_level: f64,
+    routing: &Routing,
     climate_params: &ClimateParams,
     weather_params: &WeatherParams,
     field: &[f32],
@@ -317,7 +320,7 @@ pub(crate) fn passes_refresh(
     // this port's own addition (the reference never does), so there is no
     // reference behaviour to differ from here -- see `ErosionPassParams`.
     if p.passes.any() {
-        refresh_climate(p, sea_level, field, climate_params, weather_params, temperature, rainfall, flow_discharge);
+        refresh_climate_routed(p, sea_level, routing, field, climate_params, weather_params, temperature, rainfall, flow_discharge);
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S20i refresh", "temperature" => temperature, "rainfall" => rainfall, "flow_discharge" => flow_discharge);
 }

@@ -97,6 +97,7 @@ pub(crate) fn tail_reference(
     passes::evolve_cycles(
         p,
         s.sea_level,
+        s.routing,
         &s.rock,
         s.climate_params,
         s.weather_params,
@@ -125,6 +126,7 @@ pub(crate) fn tail_reference(
     passes::passes_refresh(
         p,
         s.sea_level,
+        s.routing,
         s.climate_params,
         s.weather_params,
         &st.field,

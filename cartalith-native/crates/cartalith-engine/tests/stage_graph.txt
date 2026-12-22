@@ -235,7 +235,7 @@ S20d hillslope [hillslope_pass]
     reads    world_top
     rewrites field
 S20e evolve cycles [evolve_cycles]
-    reads    climate_params, rock, sea_level, stress, weather_params
+    reads    climate_params, rock, routing, sea_level, stress, weather_params
     rewrites field, flow_discharge, geology, rainfall, resistance_field, temperature
 S20f sediment fill [sediment_fill]
     reads    rainfall, resistance_field, rock, routing, sea_level, stress
@@ -247,7 +247,7 @@ S20h clamp [erode_finish_clamp]
     reads    world_top
     rewrites field
 S20i refresh [passes_refresh]
-    reads    climate_params, field, sea_level, weather_params
+    reads    climate_params, field, routing, sea_level, weather_params
     replaces flow_discharge, rainfall, temperature
 S21 edifice pit fill [edifice_pit_fill]
     reads    volcanic_field
@@ -341,7 +341,7 @@ COARSE GRAPH (staleness::pipeline_stage_graph), and the stages behind each edge
     height -> hydrology (an edge of it): S16 S18 S19g1 S19g S19h S20e S20f S20i
     height -> climate (an edge of it): S17 S19h S20e S20i
     hydrology -> height (generation only): S19f S19g S20c S20e S20f S23b
-    hydrology -> climate (an edge of it): S17 S19h S20e
+    hydrology -> climate (an edge of it): S17 S19h S20e S20i
     climate -> height (generation only): S19a S19c S19e S19f S20a S20b S20e S20f S23b
     climate -> hydrology (generation only): S18 S19g1 S19h S20e S20f S20i
 
