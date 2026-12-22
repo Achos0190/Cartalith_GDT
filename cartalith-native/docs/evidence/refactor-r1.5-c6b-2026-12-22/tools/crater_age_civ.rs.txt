@@ -1,0 +1,35 @@
+//! Throw-away (C-6b evidence, never committed into `src/`): which settlements move when `crater.own_age` goes on. Kept in
+//! `docs/evidence/refactor-r1.5-c6b-2026-12-22/tools/`; to run it, copy it to `crates/cartalith-godot/src/`, add
+//! `#[cfg(test)] mod crater_age_civ;` to `lib.rs`, and
+//! `cargo test --release -p cartalith-godot --lib crater_age_civ -- --ignored --nocapture`.
+use crate::{coarse_ocean_wind_fields, compute_civilisation};
+
+#[test]
+#[ignore = "generates 12 worlds"]
+fn settlements_that_move() {
+    const EARTH: Option<[f64; 5]> = Some([0.30, 0.50, 0.60, 0.60, 0.20]);
+    for (seed, arch, km, planet) in [(4242, EARTH, 800.0, false), (246371, EARTH, 800.0, false), (314159, EARTH, 800.0, false), (483920, None, 800.0, false), (12345, EARTH, 3200.0, false), (4242, EARTH, 40_075.0, true)] {
+        let run = |on: bool| {
+            let mut p = crate::params::defaults();
+            (p.gw, p.gh, p.world, p.map_width_km, p.sea_level, p.use_gpu) = (2048, if planet { 1024 } else { 1311 }, planet, km, 0.42, false);
+            p.tect.seed = seed;
+            if let Some(k) = arch {
+                p.world_structure = cartalith_engine::WorldStructureParams { enabled: true, continentality: k[0], fragmentation: k[1], tectonic_energy: k[2], ocean_depth: k[3], hotspot_density: k[4] };
+                cartalith_engine::apply_world_structure_derivation(&mut p);
+            }
+            p.crater.own_age = on;
+            cartalith_engine::resolve_peak(&mut p);
+            let ws = cartalith_engine::generate_terrain(&p);
+            let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
+            let c = compute_civilisation(&ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
+            (c.settlements.iter().map(|s| (s.placement.x as i64, s.placement.y as i64, i64::from(s.pop))).collect::<Vec<_>>(), c.ways.len())
+        };
+        let ((a, wa), (b, wb)) = (run(false), run(true));
+        let same = a.iter().filter(|s| b.iter().any(|t| (t.0, t.1) == (s.0, s.1))).count();
+        // Near: within 1 % of the map's width, a town that took the next good site.
+        let near = a.iter().filter(|s| b.iter().any(|t| ((t.0 - s.0).pow(2) + (t.1 - s.1).pow(2)) as f64 <= 20.0f64.powi(2))).count();
+        let big = |v: &[(i64, i64, i64)]| { let mut v = v.to_vec(); v.sort_by_key(|s| -s.2); v.truncate(10); v };
+        let top = big(&a).iter().filter(|s| big(&b).iter().any(|t| ((t.0 - s.0).pow(2) + (t.1 - s.1).pow(2)) as f64 <= 20.0f64.powi(2))).count();
+        println!("C6S\t{seed}\t{km}\tsettlements {} -> {}\tsame cell {same}\twithin 20 cells {near}\tof the ten largest {top} stay\tways {wa} -> {wb}", a.len(), b.len());
+    }
+}
