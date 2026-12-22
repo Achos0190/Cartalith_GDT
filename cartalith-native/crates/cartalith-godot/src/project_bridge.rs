@@ -5581,12 +5581,9 @@ struct HeightOpDto {
     op: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     stamps: Vec<SculptStampDto>,
-    /// For a re-centring ([`regen_keep::HeightOp::Turn`]): by how many columns, and the prints of the marks there were.
-    /// Without `offset` it cannot be applied again, and reads as any other edit.
+    /// For a re-centring ([`regen_keep::HeightOp::Turn`]): by how many columns. Without `offset` it cannot be applied again, and reads as any other edit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     offset: Option<usize>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    marks: Vec<String>,
 }
 
 /// FX-08a: the settlement layer a re-centred map holds off the map (`WorldGen::turned_civ`): the documents a project with
@@ -5649,7 +5646,7 @@ fn height_log_members(log: &regen_keep::HeightLog) -> (Vec<HeightOpDto>, bool) {
             regen_keep::HeightOp::Sculpt(s) if s.is_empty() => None,
             regen_keep::HeightOp::Sculpt(s) => Some(HeightOpDto { op: OP_SCULPT.to_string(), stamps: s.iter().map(|s| sculpt_stamp_to_dto(s, false)).collect(), ..Default::default() }),
             regen_keep::HeightOp::Other(l) => Some(HeightOpDto { op: l.clone(), ..Default::default() }),
-            regen_keep::HeightOp::Turn { offset, marks } => Some(HeightOpDto { op: regen_keep::TURN_LABEL.to_string(), offset: Some(*offset), marks: marks.iter().cloned().collect(), ..Default::default() }),
+            regen_keep::HeightOp::Turn { offset } => Some(HeightOpDto { op: regen_keep::TURN_LABEL.to_string(), offset: Some(*offset), ..Default::default() }),
         })
         .collect();
     let unlogged = log.unlogged && baked.iter().any(|o| o.op == OP_SCULPT);
@@ -5666,7 +5663,7 @@ fn height_log_from_doc(doc: &SculptDoc) -> regen_keep::HeightLog {
             log.unlogged |= stamps.len() < o.stamps.len();
             log.ops.push(regen_keep::HeightOp::Sculpt(stamps));
         } else if let (regen_keep::TURN_LABEL, Some(offset)) = (o.op.as_str(), o.offset) {
-            log.ops.push(regen_keep::HeightOp::Turn { offset, marks: o.marks.iter().cloned().collect() });
+            log.ops.push(regen_keep::HeightOp::Turn { offset });
         } else {
             log.ops.push(regen_keep::HeightOp::Other(o.op.clone()));
         }
@@ -6128,7 +6125,7 @@ impl WorldGen {
     /// with no world has nothing to gate against, and the honest gate is the
     /// one that lets every dab through rather than one that silently
     /// mis-sizes.
-    fn loaded_water_mask(&self, n: usize) -> std::sync::Arc<[u8]> {
+    pub(crate) fn loaded_water_mask(&self, n: usize) -> std::sync::Arc<[u8]> {
         // `absorb()`'s own source first: the civ layer's classification, which
         // a reopened project restores from `rasters/water_bodies.u8`.
         if let Some(civ) = self.civ.as_ref().filter(|c| c.water_bodies.len() == n) {
@@ -8155,7 +8152,7 @@ mod tests {
         assert_eq!((back.ops, back.unlogged), (vec![stroke(5), HeightOp::Other("Carve fjords".into())], false));
 
         // A turn of the map, whole; and one without its number of columns, which cannot be applied again.
-        let turn = HeightOp::Turn { offset: 3, marks: std::collections::BTreeSet::from(["a".to_string()]) };
+        let turn = HeightOp::Turn { offset: 3 };
         let text = serde_json::to_string(&doc(&HeightLog { ops: vec![turn.clone()], ..Default::default() })).unwrap();
         assert_eq!(height_log_from_doc(&serde_json::from_str(&document_round_trip(SLOT_SCULPT, &text)).unwrap()).ops, vec![turn]);
         let bare = serde_json::from_str(r#"{"gw":4,"gh":3,"baked":[{"op":"Center landmasses"}]}"#).unwrap();

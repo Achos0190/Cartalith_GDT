@@ -72,8 +72,6 @@ pub(crate) struct KeptUser {
     ground: u64,
     /// Whether each POI, then each icon, stood on land.
     on_land: Vec<bool>,
-    /// The marks that could not be turned whole with a re-centred map.
-    turned: Vec<Flag>,
 }
 
 /// What the last keeping regenerate did. Label edits and landmark names are not in it: they can be judged only once
@@ -224,8 +222,6 @@ impl WorldGen {
         if self.source.is_none() && self.regen_held.is_some() {
             return;
         }
-        // First of all: from here on every mark stands on the turned map.
-        let turned = self.turn_old_marks();
         let (id, on_land) = (self.world_id(), self.marks_on_land());
         let ground = rk::ground_hash(self.live_field());
         // The parts of the editors that are grids of the outgoing world, not the user's: dropped before the generate.
@@ -272,7 +268,6 @@ impl WorldGen {
             civ: self.civ.take().or_else(|| self.turned_civ.take()).map(OldCiv::from),
             ground,
             on_land,
-            turned,
         });
     }
 
@@ -413,7 +408,6 @@ impl WorldGen {
 
         // The data is all in the world now; what follows only adds to the report.
         let mut more = self.drowned_rows(&k.on_land);
-        more.append(&mut k.turned);
         more.extend(self.belief_lost(done.had_belief));
         self.regen_report.flags.extend(more);
     }
@@ -811,7 +805,7 @@ fn event_row(e: &cartalith_vault::timelines::ImportedEvent) -> Flag {
 }
 
 /// `Flag` rows as the dictionaries the shell reads. `id` and `name` are left out when there is none.
-fn flag_rows(flags: &[Flag]) -> Array<VarDictionary> {
+pub(crate) fn flag_rows(flags: &[Flag]) -> Array<VarDictionary> {
     flags
         .iter()
         .map(|f| {

@@ -1196,6 +1196,14 @@ impl InfraTools {
     pub fn way_drag_forget(&mut self) {
         self.last_drag = None;
     }
+
+    /// Moves the columns of what is being drawn or measured with a re-centred map (`regen_turn.rs`). A drag in progress ends.
+    pub(crate) fn turn_drafts(&mut self, x: impl Fn(f64) -> f64) {
+        let drafts = self.way_draft.iter_mut().flat_map(|d| d.points.iter_mut()).chain(self.route_draft.iter_mut().flat_map(|d| d.points.iter_mut()));
+        drafts.chain(self.measure_points.iter_mut()).for_each(|p| p.0 = x(p.0));
+        self.way_drag = None;
+        self.last_drag = None;
+    }
 }
 
 // ===================== Route inputs (water/biome/river order) =====================

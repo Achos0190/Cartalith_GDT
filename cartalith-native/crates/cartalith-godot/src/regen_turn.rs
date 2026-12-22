@@ -1,38 +1,32 @@
-//! FX-08a, Ruling LC item 22: **a same-seed regenerate applies "Center landmasses" again** and turns the user's marks
-//! along with the land.
+//! FX-08a, Ruling LC items 22, 26 and 27: **"Center landmasses" turns everything of the user's along with the land, at the
+//! moment it is pressed**, and a same-seed regenerate applies the turn to the new ground.
 //!
-//! The button turns every grid of the world and drops the settlement layer, but leaves the marks (labels, icons, pins,
-//! ways, paint) at their old columns, so afterwards the map holds two kinds: marks from before the turn, whose land has
-//! moved away from under them, and marks made since, which stand right. The turn therefore records a print of every mark
-//! there was ([`crate::regen_keep::HeightOp::Turn`]). A regenerate turns the new ground by **the same number of
-//! columns** ([`turn_ground`]), moves the marks of the first kind with it ([`WorldGen::turn_old_marks`]) and leaves the
-//! second kind alone. The settlements are placed on the ground as generated and turned with it: placed on the turned
+//! At the button ([`WorldGen::turn_world`]) every mark moves by the same number of columns as the ground: labels, icons, pins,
+//! ways, journeys, paint, colour marks, forced lakes, drafts, conflicts, frozen towns. The settlement layer comes off the map,
+//! as it always did, and is held, turned, until a regenerate puts it back ([`WorldGen::turned_civ`]). What cannot be moved
+//! whole is left or cut, and reported.
+//!
+//! So whatever a regenerate finds stands on the turned map already and is **not moved again**. Only what the generator makes
+//! afresh has to be turned: the ground, by the recorded number of columns ([`turn_ground`]), and the settlements. The number
+//! is the recorded one, not a new search for the emptiest column: another sea level could give another column, and the marks
+//! would then stand wrong. The settlements are placed on the ground as generated and turned with it: placed on the turned
 //! ground, most would stand elsewhere (measured: 1 of 13 at its own place), because placement is not the same in every
-//! column. The number is the recorded one, not a new search for the emptiest column: another sea level could
-//! give another column, and then the marks made since would stand wrong.
+//! column.
 //!
-//! Nothing here may build a Godot value: a regenerate runs on the shell's worker thread.
+//! Nothing in the regenerate's half may build a Godot value: it runs on the shell's worker thread.
 
 use crate::regen_keep::{self as rk, Flag, HeightLog, HeightOp};
 use crate::sculpt_bridge::SculptEditor;
 use crate::{CivData, WorldGen};
 use cartalith_civ::timeline::TerritoryFrame;
+use cartalith_civ::travel_library::Journey;
 use cartalith_civ::Continent;
-use cartalith_engine::WorldState;
-use cartalith_spatial::colour_paint::{ColourMark, ColourPaint, MarkShape};
-use cartalith_spatial::Region;
 use cartalith_engine::center::turn_grid;
-use std::collections::{BTreeMap, HashMap};
+use cartalith_engine::WorldState;
+use cartalith_spatial::colour_paint::{ColourMark, MarkShape};
+use cartalith_spatial::{PassBuffer, Region, Stamp};
+use std::collections::BTreeMap;
 use std::sync::Arc;
-
-/// The kinds of mark that are one painted grid. When one of them was painted on again after a turn, its older cells can no
-/// longer be told from the newer ones; [`grid_token`] is how that is noticed and said.
-const GRIDS: [&str; 2] = ["painted_cells", "forced_lake_cells"];
-
-/// What a turn records beside the print of a painted grid: that the grid was there at all.
-fn grid_token(kind: &str, id: &str) -> String {
-    format!("{kind} {id}")
-}
 
 /// One turn of a map `gw` columns wide: what stood at column `off` stands at column 0.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -45,6 +39,24 @@ impl Turn {
     /// The new column of `x`.
     pub fn x(self, x: f64) -> f64 {
         (x - self.off as f64).rem_euclid(self.gw as f64)
+    }
+
+    /// A draft's stamps turned, each once or, across the new edge, on both sides. `at` moves a stamp by whole columns.
+    fn draft<S: Stamp + Clone>(self, d: &mut PassBuffer<S>, at: impl Fn(&mut S, f64)) {
+        let (w, h) = (d.width(), d.height());
+        let mut out = PassBuffer::new(w, h, d.tile_size());
+        for e in d.entries() {
+            for dx in [-(self.off as f64), (self.gw - self.off) as f64] {
+                let mut s = e.stamp.clone();
+                at(&mut s, dx);
+                let b = s.bounds(w, h);
+                if b.w > 0 && b.h > 0 {
+                    let i = out.push(s);
+                    out.set_hidden(i, e.hidden);
+                }
+            }
+        }
+        *d = out;
     }
 
     /// The new column of the cell column `x`.
@@ -71,6 +83,12 @@ impl Turn {
             if brks.contains(i) { (a.0 - b.0).abs() > MEETS || (a.1 - b.1).abs() > MEETS } else { (was[*i - 1] < off) != (was[*i] < off) }
         };
         (1..pts.len()).filter(broken).collect()
+    }
+
+    /// Turns a journey: its route and the stops the user accepted on it, which hold their own places.
+    fn journey(self, j: &mut Journey) {
+        j.route.breaks = self.line(&mut j.route.points, &j.route.breaks);
+        j.resupply_stops.iter_mut().for_each(|s| s.x = self.x(s.x));
     }
 
     /// The turned rectangle, and whether it was cut: one that the new edge would cut in two keeps its wider part.
@@ -166,7 +184,7 @@ pub(crate) fn turn_ground(ws: &mut WorldState, log: &HeightLog, (gw, gh): (usize
                 }
                 stamps += n;
             }
-            HeightOp::Turn { offset, .. } => {
+            HeightOp::Turn { offset } => {
                 cartalith_engine::center::turn_world(ws, gw, gh, *offset);
             }
             HeightOp::Other(_) => {}
@@ -185,69 +203,30 @@ fn turned_landmasses(field: &[f32], (gw, gh): (usize, usize), sea: f64) -> Vec<C
 }
 
 impl WorldGen {
-    /// Every mark that has a place on the map, as `(kind, id, print)`. The print says where it is and nothing else, so it
-    /// changes when the mark moves and not when it is renamed. A painted grid is one mark: its cells cannot be told apart
-    /// ([`GRIDS`]).
-    pub(crate) fn mark_prints(&self) -> Vec<(&'static str, String, String)> {
-        let print = |s: String| cartalith_civ::town_freeze::hex16(cartalith_civ::town_freeze::fnv1a64(s.as_bytes()));
-        let mut out = Vec::new();
-        let mut add = |kind: &'static str, id: String, place: String| out.push((kind, id, print(format!("{kind} {place}"))));
-        if let Some(e) = self.labels.as_ref() {
-            for (i, l) in e.labels.iter().enumerate() {
-                add("label", i.to_string(), format!("{:?} {:?}", l.x, l.y));
-            }
-            e.overrides.keys().chain(e.style.locks.keys()).for_each(|k| add("label_edit", k.clone(), k.clone()));
+    /// Turns the uncommitted sculpt strokes and gives the editor the turned ground's locks. No editor, no draft.
+    pub(crate) fn turn_sculpt_draft(&mut self, offset: usize) {
+        let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
+        let Some(crate::WorldSource::Generated(ws)) = self.source.as_ref() else { return };
+        if let Some(e) = self.sculpt.as_mut() {
+            let fresh = SculptEditor::new(gw, gh, ws.river_mask.clone(), ws.river_floor.clone(), e.seed);
+            (e.water, e.tracker) = (fresh.water, fresh.tracker);
+            Turn { off: offset, gw }.draft(&mut e.draft, |s, dx| s.points.iter_mut().for_each(|p| p.x += dx));
+            e.points.clear();
+            e.selection.clear();
         }
-        for (i, c) in self.icons.iter().flat_map(|e| e.icons.iter()).enumerate() {
-            add("icon", i.to_string(), format!("{:?} {:?}", c.x, c.y));
-        }
-        for q in &self.pois {
-            add("poi", q.id.to_string(), format!("{} {:?} {:?}", q.id, q.x, q.y));
-        }
-        if let Some(t) = self.infra.as_ref() {
-            t.ways.iter().enumerate().for_each(|(i, w)| add("way", i.to_string(), format!("{:?}", w.pts)));
-            t.routes.iter().enumerate().for_each(|(i, r)| add("route", i.to_string(), format!("{:?}", r.pts)));
-            t.journeys.iter().for_each(|j| add("journey", j.id.to_string(), format!("{:?}", j.route.points)));
-            if let Some(r) = t.region {
-                add("region", String::new(), format!("{:?} {:?} {:?} {:?}", r.x, r.y, r.w, r.h));
-            }
-        }
-        if let Some(e) = self.paint.as_ref() {
-            for t in crate::paint_bridge::PaintTarget::ALL {
-                if let Some(c) = e.layer_cells(t).filter(|c| c.iter().any(|&v| v != 0)) {
-                    add("painted_cells", t.key().to_string(), format!("{} {c:?}", t.key()));
-                }
-            }
-        }
-        if let Some(m) = self.forced_lake_mask() {
-            add("forced_lake_cells", String::new(), format!("{m:?}"));
-        }
-        for (l, layer) in self.colour_paint_layer().iter().flat_map(|c| c.layers().layers.iter()).enumerate() {
-            for (i, m) in layer.marks.iter().enumerate() {
-                add("colour_mark", format!("{l}/{i}"), format!("{:?}", m.shape));
-            }
-        }
-        self.landmark_user_names.keys().chain(self.landmark_kind_overrides.keys()).for_each(|k| add("landmark_name", k.clone(), k.clone()));
-        for (tid, t) in &self.town_layouts.rows {
-            add("town", tid.to_string(), format!("{tid} {:?}", town_cell(&t.row)));
-        }
-        out
     }
 
-    /// Records a turn by `offset` columns, just made: what stood where before it. The settlement layer comes off the map, as
-    /// it always did, and is held, turned, until a regenerate puts it back ([`WorldGen::turned_civ`]).
-    pub(crate) fn log_turn(&mut self, offset: usize) {
+    /// Turns the world's belongings by `offset` columns; the ground has just been turned. Returns a row for each thing that
+    /// could not be moved whole. Must be called once for each turn of the ground, and by nothing but the button.
+    pub(crate) fn turn_world(&mut self, offset: usize) -> Vec<Flag> {
         let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
-        let prints = self.mark_prints();
-        let tokens = prints.iter().filter(|m| GRIDS.contains(&m.0)).map(|m| grid_token(m.0, &m.1));
-        let marks = tokens.chain(prints.iter().map(|m| m.2.clone())).collect();
-        self.height_log.commit(HeightOp::Turn { offset, marks });
+        let t = Turn { off: offset, gw };
+        self.height_log.commit(HeightOp::Turn { offset });
 
         // Moved first and turned where it lies: whatever could fail in between leaves it held, never lost.
         if let Some(c) = self.civ.take() {
             self.turned_civ = Some(c);
         }
-        let t = Turn { off: offset, gw };
         let lands = turned_landmasses(self.live_field(), (gw, gh), self.sea_level);
         if let Some(c) = self.turned_civ.as_mut() {
             t.layer(c, gh, &lands);
@@ -258,127 +237,98 @@ impl WorldGen {
                 turn_grid(e.territory_paint.cells_mut(gw * gh), gw, gh, offset as isize);
             }
             e.territory_base = Vec::new();
-            e.discard();
+            t.draft(&mut e.territory_draft, |s, dx| s.cx += dx as i64);
         }
+        self.turn_marks(t, gh)
     }
 
-    /// Moves every mark from before a turn to where its land is on the turned map. Everything else about a mark stays, its
-    /// id first of all. A moved mark has another print, so it is never moved twice; the log forgets the old prints when the
-    /// regenerate is done ([`HeightLog::after_regenerate`]). Returns a row for what could not be moved whole.
-    ///
-    /// Must run before the marks are taken out of the world for a regenerate, and only then: until a regenerate the app
-    /// shows them where the button left them.
-    pub(crate) fn turn_old_marks(&mut self) -> Vec<Flag> {
-        let gw = self.gw.max(0) as usize;
+    /// The marks' half of [`Self::turn_world`]: each moves to where its land is now. Everything else about it stays, its id
+    /// first of all.
+    fn turn_marks(&mut self, t: Turn, gh: usize) -> Vec<Flag> {
+        let gw = t.gw;
         let mut out = Vec::new();
-        if gw == 0 || !self.height_log.turned() {
-            return out;
-        }
-        // A mark from before two turns moves by both.
-        let by: HashMap<(&str, String), Turn> = self
-            .mark_prints()
-            .into_iter()
-            .filter_map(|(kind, id, print)| {
-                let off = self.height_log.offset_of(&print) % gw;
-                (off > 0).then_some(((kind, id), Turn { off, gw }))
-            })
-            .collect();
-        for (kind, id, _) in self.mark_prints().iter().filter(|m| GRIDS.contains(&m.0) && !by.contains_key(&(m.0, m.1.clone()))) {
-            if self.height_log.offset_of(&grid_token(kind, id)) > 0 {
-                out.push(Flag::stored(kind, id, id, "painted partly before and partly after the map was re-centred; what is from before lies beside its land"));
-            }
-        }
-        let turn = |kind: &'static str, id: String| by.get(&(kind, id)).copied();
-
         if let Some(e) = self.labels.as_mut() {
-            for (i, l) in e.labels.iter_mut().enumerate() {
-                if let Some(t) = turn("label", i.to_string()) {
-                    l.x = t.x(l.x);
-                }
-            }
+            // The last labelling run's own labels name the layer that is off the map; the next run makes new ones.
+            e.forget_generated();
+            e.labels.iter_mut().for_each(|l| l.x = t.x(l.x));
             rekey(&mut e.overrides, |k, o| {
-                turn("label_edit", k.to_string()).map_or_else(|| k.to_string(), |t| {
-                    o.label.x = t.x(o.label.x);
-                    t.label_key(k)
-                })
+                o.label.x = t.x(o.label.x);
+                t.label_key(k)
             });
             rekey(&mut e.style.locks, |k, at| {
-                turn("label_edit", k.to_string()).map_or_else(|| k.to_string(), |t| {
-                    at.0 = t.x(at.0);
-                    t.label_key(k)
-                })
+                at.0 = t.x(at.0);
+                t.label_key(k)
             });
         }
-        for (i, c) in self.icons.iter_mut().flat_map(|e| e.icons.iter_mut()).enumerate() {
-            if let Some(t) = turn("icon", i.to_string()) {
-                c.x = t.x(c.x);
+        self.icons.iter_mut().flat_map(|e| e.icons.iter_mut()).for_each(|c| c.x = t.x(c.x));
+        self.pois.iter_mut().for_each(|q| q.x = t.x(q.x));
+        for m in [&mut self.landmark_user_names, &mut self.landmark_kind_overrides] {
+            rekey(m, |k, _| t.landmark_key(k));
+        }
+        for c in &mut self.conflicts.conflicts {
+            c.anchor_at.0 = t.x(c.anchor_at.0);
+            if !t.line(&mut c.points, &[]).is_empty() {
+                out.push(Flag::stored("conflict", c.id, &c.name, "it lies across the turned map's edge, so its line runs over the whole map"));
             }
         }
-        for q in &mut self.pois {
-            if let Some(t) = turn("poi", q.id.to_string()) {
-                q.x = t.x(q.x);
-            }
-        }
+
         if let Some(e) = self.infra.as_mut() {
-            for (i, w) in e.ways.iter_mut().enumerate() {
-                if let Some(t) = turn("way", i.to_string()) {
-                    w.brks = t.line(&mut w.pts, &w.brks);
-                }
-            }
-            for (i, r) in e.routes.iter_mut().enumerate() {
-                if let Some(t) = turn("route", i.to_string()) {
-                    r.brks = t.line(&mut r.pts, &r.brks);
-                }
-            }
-            for j in &mut e.journeys {
-                if let Some(t) = turn("journey", j.id.to_string()) {
-                    j.route.breaks = t.line(&mut j.route.points, &j.route.breaks);
-                    j.resupply_stops.iter_mut().for_each(|s| s.x = t.x(s.x));
-                }
-            }
-            if let (Some(r), Some(t)) = (e.region, turn("region", String::new())) {
-                let (r, cut) = t.region(r);
+            e.turn_drafts(|x| t.x(x));
+            e.ways.iter_mut().for_each(|w| w.brks = t.line(&mut w.pts, &w.brks));
+            e.routes.iter_mut().for_each(|r| r.brks = t.line(&mut r.pts, &r.brks));
+            e.journeys.iter_mut().for_each(|j| t.journey(j));
+            if let Some((r, cut)) = e.region.map(|r| t.region(r)) {
                 e.region = Some(r);
                 if cut {
                     out.push(Flag::stored("region", "", "", "it lay across the turned map's edge, so only its wider part is selected"));
                 }
             }
         }
-        let gh = self.gh.max(0) as usize;
-        if let Some(e) = self.paint.as_mut() {
-            for target in crate::paint_bridge::PaintTarget::ALL {
-                if let Some(t) = turn("painted_cells", target.key().to_string()) {
-                    turn_grid(e.committed_cells_mut(target, gw * gh), gw, gh, t.off as isize);
-                }
-            }
-        }
-        if let (Some(m), Some(t)) = (self.forced_lakes.as_mut(), turn("forced_lake_cells", String::new())) {
-            turn_grid(m.as_mut_slice(), gw, gh, t.off as isize);
-        }
-        if let Some(l) = self.colour_paint.as_ref().filter(|_| by.keys().any(|k| k.0 == "colour_mark")) {
+
+        if let Some(l) = self.colour_paint.as_ref() {
             let mut doc = l.layers().clone();
-            for (l, layer) in doc.layers.iter_mut().enumerate() {
-                let moved = |(i, m): (usize, &ColourMark)| turn("colour_mark", format!("{l}/{i}")).map_or_else(|| vec![m.clone()], |t| t.mark(m, self.map_width_km));
-                layer.marks = layer.marks.iter().enumerate().flat_map(moved).collect();
+            for layer in &mut doc.layers {
+                layer.marks = layer.marks.iter().flat_map(|m| t.mark(m, self.map_width_km)).collect();
             }
-            match ColourPaint::from_layers(doc, crate::colour_paint_bridge::index_margin_km(self.map_width_km, gw)) {
-                Ok(l) => self.colour_paint = Some(Arc::new(l)),
-                // Only the cap on the number of marks can refuse here: a mark across the new edge counts twice.
-                Err(e) => out.push(Flag::stored("colour_marks", "", "", format!("they could not be turned with the map ({e}); they are where they were"))),
+            // Only the cap on the number of marks can refuse here: a mark across the new edge counts twice.
+            if let Err(e) = self.colour_paint_install_layers(Some(doc)) {
+                out.push(Flag::stored("colour_marks", "", "", format!("they could not be turned with the map ({e}); they are where they were")));
             }
         }
-        for m in [&mut self.landmark_user_names, &mut self.landmark_kind_overrides] {
-            rekey(m, |k, _| turn("landmark_name", k.to_string()).map_or_else(|| k.to_string(), |t| t.landmark_key(k)));
+
+        // Forced lakes before the paint: its land-only gate is the water as it lies now, forced lakes included.
+        if let Some(m) = self.forced_lakes.as_mut() {
+            turn_grid(m.as_mut_slice(), gw, gh, t.off as isize);
+            self.forced_lakes_epoch = self.forced_lakes_epoch.wrapping_add(1);
         }
+        if self.paint.is_some() {
+            let gate = self.loaded_water_mask(gw * gh);
+            if let Some(e) = self.paint.as_mut() {
+                e.turn(gate, |cells| turn_grid(cells, gw, gh, t.off as isize), |d| t.draft(d, |s, dx| s.cx += dx as i64));
+            }
+        }
+
         let towns = Arc::make_mut(&mut self.town_layouts);
-        for (tid, row) in &mut towns.rows {
-            if let (Some(t), Some([x, y])) = (turn("town", tid.to_string()), town_cell(&row.row)) {
-                Arc::make_mut(row).row["recipe"]["cell"] = serde_json::json!([t.col(x), y]);
+        for row in towns.rows.values_mut() {
+            let row = Arc::make_mut(row);
+            if let Some([x, y]) = town_cell(&row.row) {
+                row.row["recipe"]["cell"] = serde_json::json!([t.col(x), y]);
             }
+            for a in row.anchors.values_mut() {
+                a.at.0 = (a.at.0 - t.off as i64 * ANCHOR_UNITS).rem_euclid(gw as i64 * ANCHOR_UNITS);
+            }
+        }
+
+        let notes = self.vault.store.links.iter().filter(|l| l.entity_kind.known() == Some(cartalith_vault::links::EntityKind::Landmark)).count();
+        if notes > 0 {
+            out.push(Flag::stored("link", "", "", format!("{notes} note(s) on landmarks are kept, but a landmark is known by its place, so they open nothing until you attach them again")));
         }
         out
     }
 }
+
+/// [`crate::town_layout_bridge::StoredAnchor::at`] counts thousandths of a cell.
+const ANCHOR_UNITS: i64 = 1000;
 
 /// The cell a frozen town was laid out at (`entities/town_layouts.json`, `recipe.cell`). Its drawing is relative to that.
 fn town_cell(row: &serde_json::Value) -> Option<[usize; 2]> {
@@ -444,5 +394,34 @@ mod tests {
         assert_eq!(T.label_key("range|The A|B Hills|10.50|7.00"), "range|The A|B Hills|156.50|7.00");
         assert_eq!(T.landmark_key("peak@169,114"), "peak@59,114");
         assert_eq!((T.label_key("odd"), T.landmark_key("odd")), ("odd".to_string(), "odd".to_string()));
+    }
+    /// Protects: a journey turns whole: route, the break at the new edge, and the resupply stops the user accepted.
+    #[test]
+    fn a_journeys_stops_turn_with_its_route() {
+        use cartalith_civ::travel_library::JourneyRoute;
+        let stop = |x: f64| cartalith_civ::JpAcceptedStop { key: "k".into(), kind: "settlement".into(), name: "S".into(), x, y: 5.0 };
+        let mut j = Journey {
+            id: 1, name: String::new(), party_preset: String::new(), start_year: 0, start_day: None, plan: None,
+            route: JourneyRoute { points: vec![(108.0, 5.0), (111.0, 5.0)], breaks: vec![], length_km: 3.0, mode: cartalith_civ::tools::RouteMode::Land },
+            resupply_stops: vec![stop(109.0), stop(110.5)],
+        };
+        T.journey(&mut j);
+        assert_eq!((j.route.points, j.route.breaks), (vec![(254.0, 5.0), (1.0, 5.0)], vec![1]));
+        assert_eq!(j.resupply_stops.iter().map(|s| s.x).collect::<Vec<_>>(), vec![255.0, 0.5]);
+    }
+
+    /// Protects: a recorded year turns with the layer, in both ways its borders are kept.
+    #[test]
+    fn a_recorded_years_borders_turn() {
+        let t = Turn { off: 1, gw: 3 };
+        let mut c = crate::civ_timeline_tests::empty_civ(Vec::new(), vec![0; 6]);
+        c.civ_add_year(1);
+        c.civ_add_year(2);
+        c.timeline[0].territory = TerritoryFrame::Key(vec![1, 2, 3, 4, 5, 6]);
+        c.timeline[1].territory = TerritoryFrame::Delta { base_year: 1, cells: vec![(0, 9), (4, 8)] };
+        t.layer(&mut c, 2, &[]);
+        assert_eq!(cartalith_civ::timeline::civ_territory_at(&c.timeline, 1), Some(vec![2, 3, 1, 5, 6, 4]));
+        assert_eq!(cartalith_civ::timeline::civ_territory_at(&c.timeline, 2), Some(vec![2, 3, 9, 8, 6, 4]));
+        assert!(c.territory.is_empty(), "made again with the next world, not carried");
     }
 }

@@ -10820,16 +10820,10 @@ impl WorldGen {
     ///
     /// # What it invalidates
     ///
-    /// The civilisation layer and the Sculpt draft are **dropped**, not
-    /// shifted. Settlement, way and route coordinates are indices into the
-    /// old grid; the reference does not shift them either
-    /// (`centerLandmasses` clears its own derived caches and leaves
-    /// `state.civ` alone), but this port would then render places over
-    /// terrain that has moved out from under them. A same-seed regenerate
-    /// (`regenerate_sized`) turns the new world by the same number of
-    /// columns, brings the settlements back with their ids and edits, and
-    /// moves the marks named below along with their land (`regen_turn.rs`,
-    /// Ruling LC item 22); a plain `generate()` starts over.
+    /// The civilisation layer comes **off the map** and is held, turned: a
+    /// same-seed regenerate (`regenerate_sized`) puts it back with its ids,
+    /// edits, factions and recorded years; a plain `generate()` starts over.
+    /// The undo history is cleared: every step holds the map as it lay.
     ///
     /// The generated landmark set is invalidated for the same reason
     /// [`absorb`] and the project loader already invalidate it: a landmark
@@ -10838,28 +10832,14 @@ impl WorldGen {
     /// `landmark_run()` is a user-triggered pass that rebuilds from the
     /// current field.
     ///
-    /// # What still drifts, and is not fixed here
+    /// # What turns with it
     ///
-    /// **Every other hand-authored editor keeps its old-grid coordinates.**
-    /// `self.icons` (hand-placed marks), `self.labels`, `self.infra`
-    /// (committed ways/routes, the Measure chain, the Region-select
-    /// marquee) and `self.paint`'s accumulated layers all survive this call
-    /// untouched, so after a non-zero rotation they sit `offset` columns
-    /// away from the terrain they were authored against.
-    ///
-    /// They are **not** dropped, because dropping them is the one outcome
-    /// worse than the drift: a user loses hand work to a button whose
-    /// tooltip promises only that "the civilisation layer is dropped". The
-    /// correct repair is a shift, not a drop — the map wraps, so a point
-    /// feature's new column is `(x - offset).rem_euclid(gw)`, exactly the
-    /// inverse of [`cartalith_terrain::center::shift_grid_x`]'s own "new
-    /// column `x` reads old column `(x + off) % W`". It is not done here
-    /// because two of the five editors cannot be shifted correctly from
-    /// this file: `PaintEditor`'s three layers are private sparse buffers
-    /// (a grid shift, not a coordinate one), and `InfraTools`' polylines
-    /// would need per-point wrapping that splits any way crossing the
-    /// relocated seam into two pieces rather than drawing a streak across
-    /// the map. Half of that is worse than the disclosure.
+    /// Everything the user made (Ruling LC items 26 and 27): labels, icons,
+    /// pins, ways, routes, journeys, the selected region, paint, colour
+    /// marks, painted borders, forced lakes, conflicts, frozen towns and
+    /// drafts that are not committed (`regen_turn.rs`). What cannot be
+    /// moved whole is in the answer's `not_turned`:
+    /// `[{kind, id, name, reason, stored}]`, left out when there is none.
     ///
     /// Call `build_color_texture()` again afterwards — the same "no
     /// regeneration needed, the render path reads the field fresh"
@@ -10875,21 +10855,18 @@ impl WorldGen {
             return dict! { "ok" => false, "offset" => 0i64, "seam_column" => 0i64,
                 "reason" => "Center landmasses applies only in Whole-world mode -- the map wraps in longitude there. In Region mode the edges are hard borders, so there is nothing to re-centre." };
         };
+        let mut not_turned = Vec::new();
         if r.offset != 0 {
-            // It holds coordinates into the grid that just rotated under it.
-            // Dropping beats silently drifting. The settlement layer leaves
-            // the map for the same reason, in `log_turn` below.
-            self.sculpt = None;
+            // The draft turns with everything else, on the turned ground's own locks.
+            self.turn_sculpt_draft(r.offset);
             // Same line, same reason, that `absorb()` and the project loader
             // already run: a landmark is a grid coordinate plus terrain
             // readings taken at it, and the terrain under it just moved.
             // Missing here while both siblings had it, so a centred world
             // drew the pre-rotation landmark set.
             self.landmark_store.invalidate();
-            // SP-4: conflicts are grid coordinates too, and `civ` is gone.
-            self.conflicts = cartalith_civ::conflict::ConflictStore::new();
-            // FX-08a: a same-seed regenerate turns the world again, with everything from before this turn.
-            self.log_turn(r.offset);
+            // FX-08a, Ruling LC item 27: everything of the user's turns with the land, now.
+            not_turned = self.turn_world(r.offset);
             // Every step on these stacks holds the map as it lay before.
             self.undo.clear();
             self.redo.clear();
@@ -10924,7 +10901,12 @@ impl WorldGen {
                 ),
             );
         }
-        dict! { "ok" => true, "offset" => r.offset as i64, "seam_column" => r.seam_column as i64 }
+        let mut d = dict! { "ok" => true, "offset" => r.offset as i64, "seam_column" => r.seam_column as i64 };
+        // The rows `regenerate_unfitted` uses, for what could not turn whole; left out when everything did.
+        if !not_turned.is_empty() {
+            d.set("not_turned", &regen_bridge::flag_rows(&not_turned));
+        }
+        d
     }
 
     /// The reference's `#fjordBtn` (`carveFjordsOp`, reference HTML line

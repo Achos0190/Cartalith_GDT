@@ -1026,7 +1026,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("icon_bridge/pick.rs", 2),
     ("info_tile.rs", 540),
     ("info_tile_digest.rs", 92),
-    ("infra_tools_bridge.rs", 2439),
+    // 2439 + 8: R1.5 FX-08a (as `regen_keep.rs`).
+    ("infra_tools_bridge.rs", 2447),
     ("journey_bridge.rs", 1290),
     ("junction_census.rs", 96),
     ("junction_timeline_tests.rs", 148),
@@ -1062,7 +1063,7 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("name_style_bridge.rs", 589),
     ("ops_bridge.rs", 106),
     ("pack.rs", 1539),
-    ("paint_bridge.rs", 2408),
+    ("paint_bridge.rs", 2411),
     ("param_catalogue.rs", 432),
     ("params.rs", 2867),
     ("peak_refit_harness.rs", 1089),
@@ -1081,8 +1082,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("regen_keep.rs", 1462),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): its unit tests.
     ("regen_keep_tests.rs", 758),
-    // 0 + 252: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
-    ("regen_turn.rs", 252),
+    // 0 + 302: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
+    ("regen_turn.rs", 302),
     ("region_edit_bridge.rs", 39),
     ("render.rs", 16764),
     ("river_delta.rs", 2101),

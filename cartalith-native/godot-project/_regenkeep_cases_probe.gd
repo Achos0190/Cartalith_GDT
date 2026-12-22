@@ -6,7 +6,7 @@ extends SceneTree
 ## `FAIL:`. `_regenkeep_probe.gd` holds the whole keep set on one world; this one holds the corners.
 ##
 ##   Godot_v4.8-stable_win64_console.exe --headless --path <project copy> --script _regenkeep_cases_probe.gd -- \
-##       --out <scratch dir> [--cases a,b,c]
+##       --out <scratch dir> --pack <reference_pack.zip> [--cases a,b,c]
 ## Headless is right: no pixel is read. It must never write outside `--out`, and never read the owner's settings (run it
 ## under a scratch APPDATA). `die` needs a debug library: it asks for a forced failure (`regen_bridge.rs::fail_point`).
 
@@ -14,12 +14,14 @@ extends SceneTree
 const SEED := 24601
 const KM := 800.0
 ## Every case, in the order they run.
-const CASES := ["die", "centre", "bare", "turnremoved", "turnfaction", "turnundo", "lost", "populate", "coincide", "removals", "onebyone", "provinces", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions"]
+const CASES := ["die", "together", "centre", "bare", "turnremoved", "turnfaction", "turnundo", "lost", "populate", "coincide", "removals", "onebyone", "provinces", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions"]
 
 ## Failed checks so far.
 var _fails := 0
 ## The scratch directory.
 var _out := ""
+## An asset pack, for the icons.
+var _pack := ""
 
 ## One checked fact.
 func _step(what: String, ok: bool, got: Variant = null) -> bool:
@@ -31,6 +33,7 @@ func _step(what: String, ok: bool, got: Variant = null) -> bool:
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	_out = args[args.find("--out") + 1]
+	_pack = args[args.find("--pack") + 1]
 	DirAccess.make_dir_recursive_absolute(_out.path_join("vault"))
 	var i := args.find("--cases")
 	for c in (Array(args[i + 1].split(",")) if i >= 0 else CASES):
@@ -155,9 +158,146 @@ func _ground(g: WorldGen) -> Array:
 			a.append(g.sample_cell(x, y).get("elevation_m"))
 	return a
 
+## Where everything of the user's stands, by column: one entry for each kind of mark that "Center landmasses" turns.
+func _marks(g: WorldGen) -> Dictionary:
+	var col := func(l: Array, n: String) -> Array: return l.map(func(q): return [q.get(n, ""), snappedf(float(q["x"]), 0.001)])
+	var ways := []
+	while not g.way_get("manual", ways.size()).is_empty():
+		ways.append(Array(g.way_get("manual", ways.size())["points"]).map(func(p): return snappedf(p.x, 0.01)))
+	return {"labels": col.call(g.label_list(), "text"), "pins": col.call(g.poi_list(), "name"), "icons": col.call(g.icon_list(), "slot"), "ways": ways,
+		"journeys": g.journey_list().map(func(j): return Array(g.journey_get(j["id"])["points"]).map(func(p): return snappedf(p.x, 0.01))),
+		"conflicts": g.conflict_list().map(func(c): return Array(c["points"]).map(func(p): return snappedf(p.x, 0.01))),
+		"lakes": _lakes(g), "paint": _painted(g), "region": [["", float(g.region_get().get("x", -1))]], "colour marks": _colour(g)}
+
+## Each colour mark's points, in columns, west to east by its first point.
+func _colour(g: WorldGen) -> Array:
+	var a := []
+	for l in (JSON.parse_string(g.colour_paint_document()) if g.colour_paint_document() != "" else {"layers": []}).get("layers", []):
+		for m in l["marks"]:
+			a.append(m["shape"]["points_km"].map(func(p): return snappedf(p[0] * g.get_width() / KM, 0.01)))
+	a.sort_custom(func(p, q): return p[0] < q[0])
+	return a
+
+## The columns of the forced lakes' cells in row 100, where the case puts one.
+func _lakes(g: WorldGen) -> Array:
+	return range(0, g.get_width()).filter(func(x): return g.sample_cell(x, 100).get("water") == "lake")
+
+## The columns of the painted biome cells in row 64.
+func _painted(g: WorldGen) -> Array:
+	var pairs: Array = JSON.parse_string(g.paint_document_json()).get("biome", []) if g.paint_document_json() != "" else []
+	var a := []
+	for i in range(0, pairs.size(), 2):
+		if int(pairs[i]) / g.get_width() == 64:
+			a.append(int(pairs[i]) % g.get_width())
+	return a
+
+## Owner, Ruling LC items 26 and 27: every mark turns with the land when the button is pressed, once: not again at a
+## regenerate, after a save and reopen, or for the marks made since. A second turn turns everything by its own columns.
+func together() -> void:
+	var g := _whole()
+	var plain := _whole()
+	_vault(g)
+	g.label_create(50.5, 40.0, "L")
+	g.poi_add(51.25, 60.0, "ruin", "P")
+	_step("an icon", g.load_asset_pack(_pack) and g.icon_arm("feature", 0, 1.0, 0.0, 0.0) and g.icon_place(120.0, 30.0) >= 0)
+	var t: Array = g.get_settlements()
+	g.route_begin("land")
+	for i in [0, 2]:
+		g.route_append_stop(float(t[i]["x"]), float(t[i]["y"]))
+	g.route_commit()
+	g.journey_save("J", "", g.route_count() - 1, 100)
+	g.way_begin("track")
+	g.way_append_point(100.0, 60.0)
+	g.way_append_point(125.0, 62.0)
+	g.way_commit()
+	g.conflict_add({"name": "War", "kind": "siege", "start_year": 1, "sides": [1, 2], "points": PackedVector2Array([Vector2(130, 50), Vector2(140, 52)])})
+	g.region_set(20.0, 20.0, 30.0, 10.0)
+	for x in [100.0, 480.0]:
+		g.colour_paint_add_mark(JSON.stringify({"shape": {"kind": "line", "points_km": [[x, 100.0], [x + 40.0, 140.0]], "radius_km": 6.0}, "rgb": [200, 120, 40], "opacity": 0.8, "hardness": 0.5, "blend": "colour", "land_only": true}))
+	g.paint_set_layer("biome")
+	g.paint_set_brush(3, 3.0, 1.0, 0.0, false, false)
+	g.paint_stroke_at(108, 64)
+	g.paint_commit()
+	g.sculpt_set_feature("lake")
+	g.sculpt_begin_stroke()
+	g.sculpt_add_point(104.0, 100.0)
+	g.sculpt_add_point(116.0, 100.0)
+	g.sculpt_end_stroke()
+	g.sculpt_commit("a lake")
+	plain.sculpt_set_feature("lake")
+	plain.sculpt_begin_stroke()
+	plain.sculpt_add_point(104.0, 100.0)
+	plain.sculpt_add_point(116.0, 100.0)
+	plain.sculpt_end_stroke()
+	plain.sculpt_commit("a lake")
+	_step("premise: a forced lake", bool(g.apply_force_lake().get("ok", false)))
+	g.sculpt_set_feature("hills")
+	g.sculpt_begin_stroke()
+	g.sculpt_add_point(105.0, 20.0)
+	g.sculpt_add_point(118.0, 20.0)
+	g.sculpt_end_stroke()
+	var was := _marks(g)
+	for k in was:
+		_step("premise: there are %s" % k, not was[k].is_empty(), was[k])
+	var r: Dictionary = g.center_landmasses()
+	var off := int(r["offset"])
+	_turn(plain)
+	_step("the ground is the same with and without marks", _ground(g) == _ground(plain))
+	_step("nothing is left standing", not r.has("not_turned"), r.get("not_turned"))
+	var moved := func(before: Dictionary, by: int) -> Dictionary:
+		var one := func(x: float) -> float: return snappedf(fposmod(x - by, 256.0), 0.01)
+		var row := func(l: Array) -> Array: return l.map(func(q): return [q[0], snappedf(fposmod(q[1] - by, 256.0), 0.001)])
+		var grid := func(l: Array) -> Array:
+			var a := l.map(func(x): return posmod(x - by, 256))
+			a.sort()
+			return a
+		var line := func(l: Array) -> Array: return l.map(func(p): return p.map(one))
+		var colour := func(l: Array) -> Array:
+			l.sort_custom(func(p, q): return p[0] < q[0])
+			return l
+		return {"labels": row.call(before["labels"]), "pins": row.call(before["pins"]), "icons": row.call(before["icons"]), "ways": line.call(before["ways"]),
+			"journeys": line.call(before["journeys"]), "conflicts": line.call(before["conflicts"]), "lakes": grid.call(before["lakes"]), "paint": grid.call(before["paint"]), "region": row.call(before["region"]), "colour marks": colour.call(line.call(before["colour marks"]))}
+	var want: Dictionary = moved.call(was, off)
+	var now := _marks(g)
+	for k in want:
+		_step("%s turned at once" % k, now[k] == want[k], [now[k], want[k]])
+	var cells: int = _rows_count(g, "painted_cells")
+	g.paint_set_brush(3, 0.0, 1.0, 0.0, false, true)
+	g.paint_stroke_at(now["lakes"][now["lakes"].size() / 2], 100)
+	g.paint_commit()
+	_step("land paint stays off the lake where it lies now", _rows_count(g, "painted_cells") == cells, [_rows_count(g, "painted_cells"), cells])
+	_step("the sculpt draft turned, on both sides of the edge", g.sculpt_list_stamps().size() == 2, g.sculpt_list_stamps())
+	g.poi_add(10.0, 10.0, "ruin", "After")
+	want["pins"].append(["After", 10.0])
+	var h := _reopen(g, "together")
+	for w in [g, h]:
+		var tag := "live: " if w == g else "reopened: "
+		for round in [1, 2]:
+			_again(w)
+			now = _marks(w)
+			for k in want:
+				_step("%s%s not turned again" % [tag, k], now[k] == want[k], [now[k], want[k]])
+	# Land raised on the edge moves the emptiest column, so a second press turns again; saved in between.
+	h.sculpt_discard()
+	h.sculpt_set_feature("mountains")
+	h.sculpt_begin_stroke()
+	for y in range(6, 124, 6):
+		h.sculpt_add_point(2.0, float(y))
+	h.sculpt_end_stroke()
+	h.sculpt_commit("a wall on the edge")
+	var again := _reopen(h, "together2")
+	was = _marks(again)
+	off = _turn(again)
+	_step("a second press turns again", off != 0, off)
+	want = moved.call(was, off)
+	_step("everything turned by it", _marks(again) == want, [_marks(again), want])
+	var ground := _ground(again)
+	_again(again)
+	_step("and stays there over a regenerate, on the same ground", _marks(again) == want and _ground(again) == ground, [_marks(again), want])
+
 ## Fault 2 and the owner's answer to it (Ruling LC item 22). "Center landmasses" is applied again: the ground is the
-## turned one, the marks from before the turn stand on their land, the ones made since stay, every id is kept, the
-## settlements the button dropped are back with their edits, and no note opens on another town.
+## turned one, the marks stand on their land, every id is kept, the settlements the button dropped are back with their
+## edits, and no note opens on another town.
 func centre() -> void:
 	var g := _world({"world": true}, 256, 128)
 	_vault(g)

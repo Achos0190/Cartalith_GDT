@@ -414,22 +414,20 @@ fn without_an_old_civilisation_every_id_in_use_stays_free() {
 
 }
 
-/// Protects: which edits belong before the last turn, by how much a mark has to move, and what the log is once a
-/// regenerate has applied it: the turn stays in it, with nothing left to move.
+/// Protects: which edits belong before the last turn, the total of two turns, and that the turns stay in the log of a
+/// regenerated world while what is not made again leaves it.
 #[test]
-fn the_log_knows_what_a_turn_moves() {
-    let turn = |offset, m: &[&str]| HeightOp::Turn { offset, marks: m.iter().map(|s| s.to_string()).collect() };
+fn the_log_knows_what_belongs_before_a_turn() {
     let mut log = HeightLog::default();
     assert!(!log.turned() && log.after_last_turn().is_empty());
     log.commit(HeightOp::Other("Carve fjords".into()));
-    log.commit(turn(100, &["old"]));
-    log.commit(turn(30, &["old", "mid"]));
+    log.commit(HeightOp::Turn { offset: 100 });
+    log.commit(HeightOp::Turn { offset: 30 });
     log.commit(HeightOp::Sculpt(vec![stamp(Feature::Hills, 50.0)]));
-    assert_eq!((log.until_last_turn().len(), log.after_last_turn().len()), (3, 1));
-    assert_eq!(["old", "mid", "new"].map(|p| log.offset_of(p)), [130, 30, 0]);
+    assert_eq!((log.until_last_turn().len(), log.after_last_turn().len(), log.total_offset()), (3, 1, 130));
     assert_eq!(log.lost().iter().map(|f| (f.name.as_str(), f.count)).collect::<Vec<_>>(), vec![("Carve fjords", 1)]);
     let after = log.after_regenerate();
-    assert_eq!((after.ops.len(), after.offset_of("old"), after.turned()), (3, 0, true));
+    assert_eq!((after.ops.len(), after.total_offset(), after.lost().len()), (3, 130, 0));
 }
 
 /// Protects: a deleted settlement leaves the roads and provinces indexing the longer list, and their identity is still

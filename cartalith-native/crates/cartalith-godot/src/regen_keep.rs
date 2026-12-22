@@ -118,13 +118,9 @@ pub(crate) enum HeightOp {
     /// Any other edit of the ground (erosion, fjords, painted rock, an assistant edit), by its undo label. **Not
     /// applied again**: no ruling covers it (`REFACTOR_PLAN.md` §4.5 names sculpt only), so it is reported instead.
     Other(String),
-    /// The map was re-centred ("Center landmasses") by `offset` columns. Applied again (owner, Ruling LC item 22):
-    /// `regen_turn.rs`.
-    Turn {
-        offset: usize,
-        /// The prints of the marks there were (`WorldGen::mark_prints`): the ones to turn along. Empty once they were.
-        marks: BTreeSet<String>,
-    },
+    /// The map was re-centred ("Center landmasses") by `offset` columns. Applied again to the new ground (owner, Ruling LC
+    /// item 22); everything of the user's turned when the button was pressed (`regen_turn.rs`).
+    Turn { offset: usize },
 }
 
 /// The label of a [`HeightOp::Turn`], in the log and in the save.
@@ -199,23 +195,9 @@ impl HeightLog {
         self.split().1
     }
 
-    /// How many columns the mark with `print` has to move: by every turn it was there for. `0` for one made since.
-    pub fn offset_of(&self, print: &str) -> usize {
-        self.ops.iter().map(|o| if let HeightOp::Turn { offset, marks, .. } = o && marks.contains(print) { *offset } else { 0 }).sum()
-    }
-
-    /// The marks stand on the turned map now.
-    pub fn marks_turned(&mut self) {
-        for o in &mut self.ops {
-            if let HeightOp::Turn { marks, .. } = o {
-                marks.clear();
-            }
-        }
-    }
-
     /// By how many columns the ground stands turned, all turns together.
     pub fn total_offset(&self) -> usize {
-        self.ops.iter().map(|o| if let HeightOp::Turn { offset, .. } = o { *offset } else { 0 }).sum()
+        self.ops.iter().map(|o| if let HeightOp::Turn { offset } = o { *offset } else { 0 }).sum()
     }
 
     /// The sculpt commits that baked at least one stamp, in order.
@@ -245,7 +227,6 @@ impl HeightLog {
 
     /// The log of the ground a regenerate just made: the sculpting and the turns that were applied again, and nothing else.
     pub fn after_regenerate(mut self) -> Self {
-        self.marks_turned();
         self.ops.retain(|o| !matches!(o, HeightOp::Other(_)));
         HeightLog { ops: self.ops, undone: Vec::new(), unlogged: false }
     }
