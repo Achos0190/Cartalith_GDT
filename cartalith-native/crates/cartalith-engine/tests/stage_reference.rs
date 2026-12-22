@@ -473,7 +473,7 @@ mod invariants {
     }
 
     /// Protects I-2: on every river cell the recorded floor is the height of the returned land, so the water is drawn in the bed.
-    /// MUTATION: run S24 behind the carve; red.
+    /// MUTATION: run S22 behind the carve; red.
     #[test]
     fn causal_i2_the_river_floor_is_the_land() {
         let ws = generate(&causal(small()));
@@ -514,7 +514,7 @@ mod invariants {
         for (p, same) in [(causal(p.clone()), true), (p, false)] {
             let made = generate(&p);
             let mut ws = generate(&p);
-            let mut edit = |ws: &mut WorldState, land: Vec<f32>| {
+            let edit = |ws: &mut WorldState, land: Vec<f32>| {
                 ws.field = land.into();
                 let mut g = pipeline_stage_graph(1);
                 g.mark_changed(PipelineStage::Height.id(), 0, "edit");

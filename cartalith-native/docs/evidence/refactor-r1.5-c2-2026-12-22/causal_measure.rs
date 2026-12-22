@@ -335,3 +335,33 @@ fn causal_measure() {
         }
     }
 }
+
+/// Protects nothing: the time of generation and civilisation, the two orders alternating (which goes first changes every round), one
+/// round thrown away. `CM_ARM=before|after` runs that arm alone, once, for the peak memory of the process (`peak_c2.py`).
+#[test]
+#[ignore = "C-2's evidence; run alone, in release"]
+fn causal_time() {
+    let gw: usize = std::env::var("CM_GW").ok().map_or(2048, |v| v.parse().unwrap());
+    let reps: usize = std::env::var("CM_REPS").ok().map_or(7, |v| v.parse().unwrap());
+    let (only, one) = (std::env::var("CM_WORLDS").unwrap_or_default(), std::env::var("CM_ARM").ok());
+    cartalith_engine::ensure_thread_pool();
+    for s in WORLDS.iter().filter(|s| only.split(',').any(|o| s.0 == o)) {
+        for rep in 0..=reps {
+            for causal in if rep % 2 == 0 { [false, true] } else { [true, false] } {
+                let name = if causal { "after" } else { "before" };
+                if one.as_ref().is_some_and(|o| o != name || rep > 0) {
+                    continue;
+                }
+                let p = params(s, gw, causal);
+                let t0 = std::time::Instant::now();
+                let ws = cartalith_engine::generate_terrain(&p);
+                let t1 = std::time::Instant::now();
+                let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
+                let civ = crate::compute_civilisation(&ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
+                let t2 = std::time::Instant::now();
+                cartalith_engine::ICE_PROBE.lock().unwrap().clear();
+                println!("CTT|{}|{name}|rep={rep}|terrain_ms={:.0}|civ_ms={:.0}|total_ms={:.0}|towns={}", s.0, (t1 - t0).as_secs_f64() * 1e3, (t2 - t1).as_secs_f64() * 1e3, (t2 - t0).as_secs_f64() * 1e3, civ.settlements.len());
+            }
+        }
+    }
+}
