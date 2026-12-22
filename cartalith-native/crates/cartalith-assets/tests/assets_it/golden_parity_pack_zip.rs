@@ -240,7 +240,7 @@ fn write_pack_reproduces_the_reference_exporters_archive() {
         let file = archive.by_index_raw(i).expect("entry");
         let name = want["name"].as_str().expect("name");
         // Order: the exporter's family walk, with pack.json appended last.
-        assert_eq!(file.name(), name, "entry {i} out of order");
+        assert_eq!(file.name().expect("name"), name, "entry {i} out of order");
         assert_eq!(
             u64::from(file.crc32()),
             want["crc"].as_u64().expect("crc"),
@@ -271,7 +271,7 @@ fn write_pack_reproduces_the_reference_exporters_archive() {
     // The entry ORDER the reference's exporter itself produced.
     let mut archive = zip::ZipArchive::new(Cursor::new(&buf)).expect("zip");
     let ours: Vec<String> = (0..archive.len())
-        .map(|i| archive.by_index_raw(i).expect("entry").name().to_string())
+        .map(|i| archive.by_index_raw(i).expect("entry").name().expect("name").into_owned())
         .collect();
     assert_eq!(ours, strs(&cap["exporterEntryOrder"]));
     drop(archive);

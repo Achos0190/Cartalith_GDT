@@ -1,0 +1,11 @@
+CONTROL (False, [], 544, 0)
+skip_path_check KILLED 543 passed 1 failed ['pack_import::tests::path_traversal_names_refuse_the_pack']
+accept_wrong_crc_save BUILD_ERROR 0 passed 0 failed []
+drop_non_ascii_foreign_name SURVIVED 544 passed 0 failed []
+name_error_becomes_empty_pack_name KILLED 542 passed 2 failed ['pack_import::tests::a_deflate_bomb_is_refused_at_the_cap', 'pack_import::tests::an_ordinary_pack_reads_like_the_renderers_reader']
+unlimited_entry SURVIVED 544 passed 0 failed []
+restored; git diff: clean
+CONTROL (False, [], 544, 0)
+accept_wrong_crc_save SURVIVED 544 passed 0 failed []
+accept_wrong_crc_pack SURVIVED 544 passed 0 failed []
+restored; git diff: clean
