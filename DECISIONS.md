@@ -1272,6 +1272,30 @@ fix (fixes are default behaviour, Ruling LA (ar)). Every other switch keeps the 
   move together: `tect.belt_causal`'s `set_fn` writes all three and `params::rules_behind` offers them as one group
   (`params::BELT_PIPELINE`), while a save still loads each key as written. Classic worlds never read them. Evidence:
   `cartalith-native/docs/evidence/cb9-switch-2026-12-21/`.
+- 2026-12-22 - **lava domes are at most 300 m high, on every world, with no switch** (owner Ruling LC item 35; built with C-5).
+  Planets drew them up to 11 km high. No JS golden moves. Evidence: `cartalith-native/docs/evidence/refactor-r1.5-c5-2026-12-22/`.
+- 2026-12-22 - **a planet's distances see across the date line, with no switch** (owner Ruling LC item 32; RX-07, RX-08, FU-01): the
+  distance to water, copper and sea, the tide (the mudflats' too) and the travel cost. Regional maps are identical. The wrap is an
+  argument and every JS golden passes `false`, so none moves. Evidence:
+  `cartalith-native/docs/evidence/refactor-r1.5-seammaths-verify-2026-12-22/`.
+- 2026-12-22 - **climate, hydrology, civ and assets use our own maths functions, with no switch** (owner Rulings LC items 21 and 37, LE item 2;
+  FX-10b and FX-10c, first half), so that one seed gives one world on every device. `js_pow` follows the `pow` V8 ships itself, not
+  the platform's one that `node` calls by default, because that one differs per device. No JS golden moves. Evidence:
+  `cartalith-native/docs/evidence/refactor-r1.5-fx10bc-2026-12-22/`.
+- 2026-12-22 - **built, OFF at both boundaries: the causal order of the last stages** (owner Ruling LC items 11, 22, 31 and 38; C-2). Erosion, the
+  climate of the eroded land, the ice, the repairs, the young volcano forms, then the rivers, then the closing climate, where the reference
+  carves its rivers in the middle and repairs after them. Approved to be switched on; that is SW-1's commit, which adds the row, and an
+  old save then regenerates with it on (the R1.5 amendment above). Until then no world has it. Keys named: `gen.causal_tail`
+  (`WorldParams::causal_tail`; no `PARAMS` row yet). Evidence: `cartalith-native/docs/evidence/refactor-r1.5-c2-verify-2026-12-22/`.
+- 2026-12-22 - **built, acts only with `causal_tail`, so OFF: how deep rivers cut, in the causal order** (owner Ruling LC items 31, 38 and 41;
+  LC-31). The reference lowers a river's bed by a fixed share of the height scale at every cell, so level land gets a trench, deeper the
+  closer the map. In the causal order a bed falls by the river's discharge and the distance (Lacey's regime slope) and lies a river's depth
+  under its banks (Leopold and Maddock); on steeper ground it follows the ground, a valley is as wide as its river is there, and a last
+  diagonal step to the sea is open. The belt breach there opens valleys that step over a corner instead of reading them as hollows and
+  filling them. No switch of its own; today's order and the goldens do not move. Evidence:
+  `cartalith-native/docs/evidence/refactor-r1.5-lc31-2026-12-22/README.md`.
+
+  `volc.age_weathering` (C-5) and `crater.own_age` (C-6b) are built and off in the same way; their entries come with SW-1.
 
 ## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
 

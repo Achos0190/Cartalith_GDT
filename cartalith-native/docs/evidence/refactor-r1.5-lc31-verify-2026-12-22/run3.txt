@@ -1,0 +1,199 @@
+
+running 1 test
+test lv::lv_measure ... LV|z800|c2|base|land=811567|chan=19627|towns=49|lakes=80|lake_cells=8297|cell_km=0.391|unit_m=21781
+LV|z800|c2|zero_fall_level_steps|1833 of 3151: ground flat too=175 next to a lake=6 neither cell carved=166 both cells cut to one level=1667
+LV|z800|c2|lacey|level steps bed fall / Lacey's p10/50/90=0.00/0.00/134.35|Q m3/s p10/50/90/max=2.111/6.228/48.9/225|final flow / trace flow p10/50/90=0.001/0.820/1.273
+LV|z800|c2|rivers|ends=176|dry_ends=0|sea_mouths=129|shut_mouths=2|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=221|steps_up_5m=156|level_steps=3151|fall_m_per_km_level p10/50/90=0.000/0.000/33.455|all_steps=17799 p10/50/90=0.000/23.656/62.657
+LV|z800|c2|seconds=29
+LV|z800|new|base|land=811567|chan=19614|towns=48|lakes=78|lake_cells=3522|cell_km=0.391|unit_m=21781
+LV|z800|new|zero_fall_level_steps|228 of 3481: ground flat too=172 next to a lake=2 neither cell carved=172 both cells cut to one level=56
+LV|z800|new|lacey|level steps bed fall / Lacey's p10/50/90=0.00/1.00/1.21|Q m3/s p10/50/90/max=2.224/7.398/68.8/225|final flow / trace flow p10/50/90=0.001/0.873/1.271
+LV|z800|new|rivers|ends=175|dry_ends=0|sea_mouths=128|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=148|steps_up_5m=63|level_steps=3481|fall_m_per_km_level p10/50/90=0.000/0.219/0.273|all_steps=19210 p10/50/90=0.203/8.992/57.021
+LV|z800|new|seconds=28
+LV|z800|towns_new_vs_c2|n_new=48 n_c2=49|nearest c2 town p50/p90/max cells=9.1/76.5/204.7|within 3 cells=23|over 12 cells=23 of them with no ground or water change within 12 cells=7
+LV|z800|lakes_c2_not_new|cells=4786 bodies=38 bodies_over_30=7
+LV|z800|lost_lake|cells=2968|height above sea m, c2: p10/50/90=2/2/2|new: 132/225/361|c2 before the breach: 134/226/363|new before the breach: 134/226/363|still other water in 0
+LV|z800|lost_lake|cells=1016|height above sea m, c2: p10/50/90=2/2/38|new: 98/172/302|c2 before the breach: 125/181/319|new before the breach: 125/181/319|still other water in 0
+LV|z800|lost_lake|cells=293|height above sea m, c2: p10/50/90=2/2/2|new: 487/815/904|c2 before the breach: 498/821/909|new before the breach: 498/821/909|still other water in 0
+LV|z800|lost_lake|cells=161|height above sea m, c2: p10/50/90=2/2/2|new: 390/485/744|c2 before the breach: 391/487/745|new before the breach: 391/487/745|still other water in 0
+LV|z800|lakes_new_not_c2|cells=11 bodies=9 bodies_over_30=0
+LV|z800|hollows_of_new_with_no_cell_in_a_hollow_of_c2|of 205 hollows: 8|cells p50/p90/max=1/9/13|depth m p50/p90/max=24/36/39|within 3 cells of a channel=8|touching ground the breach raised over 20 m=0|a lake the app draws=0
+LV|z800|hollows_of_c2_with_no_cell_in_a_hollow_of_new|of 197 hollows: 0|cells p50/p90/max=NaN/NaN/NaN|depth m p50/p90/max=NaN/NaN/NaN|within 3 cells of a channel=0|touching ground the breach raised over 20 m=0|a lake the app draws=0
+LV|z60|c2|base|land=1644499|chan=111132|towns=40|lakes=9|lake_cells=89|cell_km=0.029|unit_m=4090
+LV|z60|c2|zero_fall_level_steps|6027 of 45574: ground flat too=348 next to a lake=0 neither cell carved=14 both cells cut to one level=6013
+LV|z60|c2|lacey|level steps bed fall / Lacey's p10/50/90=-59.84/85.53/446.65|Q m3/s p10/50/90/max=0.001/0.009/0.2/4|final flow / trace flow p10/50/90=0.000/0.015/0.660
+LV|z60|c2|rivers|ends=591|dry_ends=0|sea_mouths=491|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=17788|steps_up_5m=5558|level_steps=45574|fall_m_per_km_level p10/50/90=-41.033/57.768/282.173|all_steps=110530 p10/50/90=-64.858/59.490/405.522
+LV|z60|c2|seconds=37
+LV|z60|new|base|land=1644499|chan=110512|towns=40|lakes=21|lake_cells=471|cell_km=0.029|unit_m=4090
+LV|z60|new|zero_fall_level_steps|854 of 34276: ground flat too=422 next to a lake=0 neither cell carved=195 both cells cut to one level=659
+LV|z60|new|lacey|level steps bed fall / Lacey's p10/50/90=-0.83/0.79/166.04|Q m3/s p10/50/90/max=0.001/0.009/0.2/4|final flow / trace flow p10/50/90=0.000/0.016/0.793
+LV|z60|new|rivers|ends=584|dry_ends=0|sea_mouths=486|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=8633|steps_up_5m=3555|level_steps=34276|fall_m_per_km_level p10/50/90=-0.499/0.433/107.257|all_steps=109878 p10/50/90=-2.413/2.913/405.802
+LV|z60|new|seconds=30
+LV|z60|towns_new_vs_c2|n_new=40 n_c2=40|nearest c2 town p50/p90/max cells=17.0/98.1/415.8|within 3 cells=11|over 12 cells=25 of them with no ground or water change within 12 cells=4
+LV|z60|lakes_c2_not_new|cells=10 bodies=3 bodies_over_30=0
+LV|z60|lakes_new_not_c2|cells=392 bodies=18 bodies_over_30=1
+LV|z60|lost_lake|cells=295|height above sea m, new: p10/50/90=2785/2841/2871|c2: 2654/2789/2862|new before the breach: 2785/2841/2871|c2 before the breach: 2785/2841/2871|still other water in 0
+LV|z60|hollows_of_new_with_no_cell_in_a_hollow_of_c2|of 34 hollows: 20|cells p50/p90/max=1/20/27|depth m p50/p90/max=24/51/59|within 3 cells of a channel=4|touching ground the breach raised over 20 m=0|a lake the app draws=8
+LV|z60|hollows_of_c2_with_no_cell_in_a_hollow_of_new|of 18 hollows: 2|cells p50/p90/max=1/1/1|depth m p50/p90/max=39/39/61|within 3 cells of a channel=0|touching ground the breach raised over 20 m=1|a lake the app draws=0
+LV|z150|c2|base|land=2048147|chan=88127|towns=40|lakes=22|lake_cells=1538|cell_km=0.073|unit_m=4910
+LV|z150|c2|zero_fall_level_steps|10007 of 41081: ground flat too=712 next to a lake=0 neither cell carved=48 both cells cut to one level=9959
+LV|z150|c2|lacey|level steps bed fall / Lacey's p10/50/90=0.00/67.59/218.37|Q m3/s p10/50/90/max=0.018/0.109/2.8/21|final flow / trace flow p10/50/90=0.000/0.008/0.891
+LV|z150|c2|rivers|ends=279|dry_ends=0|sea_mouths=196|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=3468|steps_up_5m=923|level_steps=41081|fall_m_per_km_level p10/50/90=0.000/31.204/99.010|all_steps=87649 p10/50/90=0.000/39.117/242.389
+LV|z150|c2|seconds=25
+LV|z150|new|base|land=2048147|chan=90007|towns=40|lakes=25|lake_cells=1696|cell_km=0.073|unit_m=4910
+LV|z150|new|zero_fall_level_steps|1663 of 33803: ground flat too=930 next to a lake=0 neither cell carved=731 both cells cut to one level=932
+LV|z150|new|lacey|level steps bed fall / Lacey's p10/50/90=0.00/1.00/42.35|Q m3/s p10/50/90/max=0.018/0.103/3.2/21|final flow / trace flow p10/50/90=0.000/0.012/1.111
+LV|z150|new|rivers|ends=279|dry_ends=0|sea_mouths=196|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=1316|steps_up_5m=513|level_steps=33803|fall_m_per_km_level p10/50/90=0.000/0.400/18.098|all_steps=89513 p10/50/90=0.002/15.712/242.151
+LV|z150|new|seconds=26
+LV|z150|towns_new_vs_c2|n_new=40 n_c2=40|nearest c2 town p50/p90/max cells=42.5/119.6/510.1|within 3 cells=8|over 12 cells=29 of them with no ground or water change within 12 cells=0
+LV|z150|lakes_c2_not_new|cells=21 bodies=7 bodies_over_30=0
+LV|z150|lakes_new_not_c2|cells=179 bodies=58 bodies_over_30=1
+LV|z150|lost_lake|cells=33|height above sea m, new: p10/50/90=1340/1369/1378|c2: 1094/1189/1257|new before the breach: 1340/1369/1378|c2 before the breach: 1340/1369/1378|still other water in 0
+LV|z150|hollows_of_new_with_no_cell_in_a_hollow_of_c2|of 69 hollows: 17|cells p50/p90/max=1/7/32|depth m p50/p90/max=45/73/96|within 3 cells of a channel=4|touching ground the breach raised over 20 m=0|a lake the app draws=4
+LV|z150|hollows_of_c2_with_no_cell_in_a_hollow_of_new|of 55 hollows: 0|cells p50/p90/max=NaN/NaN/NaN|depth m p50/p90/max=NaN/NaN/NaN|within 3 cells of a channel=0|touching ground the breach raised over 20 m=0|a lake the app draws=0
+LV|z400|c2|base|land=1420026|chan=43762|towns=44|lakes=42|lake_cells=9289|cell_km=0.195|unit_m=7737
+LV|z400|c2|zero_fall_level_steps|2138 of 13481: ground flat too=105 next to a lake=0 neither cell carved=5 both cells cut to one level=2133
+LV|z400|c2|lacey|level steps bed fall / Lacey's p10/50/90=0.00/62.25/110.19|Q m3/s p10/50/90/max=0.290/1.083/9.2/103|final flow / trace flow p10/50/90=0.001/0.606/1.174
+LV|z400|c2|rivers|ends=305|dry_ends=0|sea_mouths=224|shut_mouths=1|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=1195|steps_up_5m=245|level_steps=13481|fall_m_per_km_level p10/50/90=0.000/18.782/26.342|all_steps=42705 p10/50/90=0.000/21.224/120.594
+LV|z400|c2|seconds=16
+LV|z400|new|base|land=1420026|chan=43541|towns=42|lakes=46|lake_cells=9756|cell_km=0.195|unit_m=7737
+LV|z400|new|zero_fall_level_steps|181 of 11040: ground flat too=85 next to a lake=0 neither cell carved=10 both cells cut to one level=171
+LV|z400|new|lacey|level steps bed fall / Lacey's p10/50/90=0.00/1.00/4.78|Q m3/s p10/50/90/max=0.291/1.083/11.5/103|final flow / trace flow p10/50/90=0.001/0.841/1.205
+LV|z400|new|rivers|ends=306|dry_ends=0|sea_mouths=224|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=1033|steps_up_5m=189|level_steps=11040|fall_m_per_km_level p10/50/90=0.000/0.285/1.316|all_steps=42453 p10/50/90=0.224/5.691/117.498
+LV|z400|new|seconds=16
+LV|z400|towns_new_vs_c2|n_new=42 n_c2=44|nearest c2 town p50/p90/max cells=29.5/88.1/260.0|within 3 cells=11|over 12 cells=29 of them with no ground or water change within 12 cells=4
+LV|z400|lakes_c2_not_new|cells=6 bodies=5 bodies_over_30=0
+LV|z400|lakes_new_not_c2|cells=473 bodies=231 bodies_over_30=1
+LV|z400|lost_lake|cells=30|height above sea m, new: p10/50/90=449/451/452|c2: 449/451/452|new before the breach: 449/451/452|c2 before the breach: 449/451/452|still other water in 0
+LV|z400|hollows_of_new_with_no_cell_in_a_hollow_of_c2|of 114 hollows: 5|cells p50/p90/max=2/5/7|depth m p50/p90/max=22/22/24|within 3 cells of a channel=4|touching ground the breach raised over 20 m=0|a lake the app draws=0
+LV|z400|hollows_of_c2_with_no_cell_in_a_hollow_of_new|of 117 hollows: 0|cells p50/p90/max=NaN/NaN/NaN|depth m p50/p90/max=NaN/NaN/NaN|within 3 cells of a channel=0|touching ground the breach raised over 20 m=0|a lake the app draws=0
+LV|z1600|c2|base|land=809920|chan=22476|towns=52|lakes=153|lake_cells=49232|cell_km=0.781|unit_m=24354
+LV|z1600|c2|zero_fall_level_steps|2498 of 4808: ground flat too=81 next to a lake=4 neither cell carved=50 both cells cut to one level=2448
+LV|z1600|c2|lacey|level steps bed fall / Lacey's p10/50/90=0.00/0.00/91.79|Q m3/s p10/50/90/max=4.281/14.262/147.2/468|final flow / trace flow p10/50/90=0.004/0.958/1.193
+LV|z1600|c2|rivers|ends=319|dry_ends=0|sea_mouths=236|shut_mouths=13|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=228|steps_up_5m=158|level_steps=4808|fall_m_per_km_level p10/50/90=0.000/0.000/18.703|all_steps=20132 p10/50/90=0.000/13.225/30.489
+LV|z1600|c2|seconds=30
+LV|z1600|new|base|land=809920|chan=22376|towns=52|lakes=153|lake_cells=47080|cell_km=0.781|unit_m=24354
+LV|z1600|new|zero_fall_level_steps|246 of 4725: ground flat too=67 next to a lake=0 neither cell carved=65 both cells cut to one level=181
+LV|z1600|new|lacey|level steps bed fall / Lacey's p10/50/90=0.01/1.00/1.01|Q m3/s p10/50/90/max=4.304/14.897/169.2/468|final flow / trace flow p10/50/90=0.002/0.929/1.177
+LV|z1600|new|rivers|ends=318|dry_ends=0|sea_mouths=235|shut_mouths=1|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=164|steps_up_5m=91|level_steps=4725|fall_m_per_km_level p10/50/90=0.002/0.188/0.239|all_steps=21422 p10/50/90=0.162/4.391/29.956
+LV|z1600|new|seconds=29
+LV|z1600|towns_new_vs_c2|n_new=52 n_c2=52|nearest c2 town p50/p90/max cells=18.6/74.0/146.7|within 3 cells=21|over 12 cells=29 of them with no ground or water change within 12 cells=11
+LV|z1600|lakes_c2_not_new|cells=2162 bodies=55 bodies_over_30=9
+LV|z1600|lost_lake|cells=1069|height above sea m, c2: p10/50/90=2/2/2|new: 298/712/1304|c2 before the breach: 301/720/1337|new before the breach: 301/720/1337|still other water in 0
+LV|z1600|lost_lake|cells=189|height above sea m, c2: p10/50/90=2/2/2|new: 104/256/610|c2 before the breach: 112/264/621|new before the breach: 112/264/621|still other water in 0
+LV|z1600|lost_lake|cells=129|height above sea m, c2: p10/50/90=2/2/14|new: 281/350/398|c2 before the breach: 295/379/407|new before the breach: 295/379/407|still other water in 0
+LV|z1600|lost_lake|cells=112|height above sea m, c2: p10/50/90=2/2/2|new: 88/212/487|c2 before the breach: 89/213/495|new before the breach: 89/213/495|still other water in 0
+LV|z1600|lakes_new_not_c2|cells=10 bodies=9 bodies_over_30=0
+LV|z1600|hollows_of_new_with_no_cell_in_a_hollow_of_c2|of 379 hollows: 8|cells p50/p90/max=1/3/3|depth m p50/p90/max=21/26/28|within 3 cells of a channel=7|touching ground the breach raised over 20 m=0|a lake the app draws=0
+LV|z1600|hollows_of_c2_with_no_cell_in_a_hollow_of_new|of 377 hollows: 6|cells p50/p90/max=1/4/34|depth m p50/p90/max=27/33/47|within 3 cells of a channel=3|touching ground the breach raised over 20 m=1|a lake the app draws=0
+LV|z3200|c2|base|land=811999|chan=29753|towns=54|lakes=624|lake_cells=69177|cell_km=1.562|unit_m=20229
+LV|z3200|c2|zero_fall_level_steps|1267 of 9541: ground flat too=21 next to a lake=8 neither cell carved=19 both cells cut to one level=1248
+LV|z3200|c2|lacey|level steps bed fall / Lacey's p10/50/90=-9.19/36.25/53.33|Q m3/s p10/50/90/max=8.660/23.246/116.9/965|final flow / trace flow p10/50/90=0.007/0.873/1.315
+LV|z3200|c2|rivers|ends=754|dry_ends=0|sea_mouths=370|shut_mouths=16|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=1775|steps_up_5m=1423|level_steps=9541|fall_m_per_km_level p10/50/90=-1.614/5.493/7.769|all_steps=24166 p10/50/90=0.000/7.768/24.795
+LV|z3200|c2|seconds=20
+LV|z3200|new|base|land=811999|chan=29809|towns=51|lakes=631|lake_cells=65918|cell_km=1.562|unit_m=20229
+LV|z3200|new|zero_fall_level_steps|333 of 7470: ground flat too=19 next to a lake=2 neither cell carved=19 both cells cut to one level=314
+LV|z3200|new|lacey|level steps bed fall / Lacey's p10/50/90=-21.51/1.00/1.00|Q m3/s p10/50/90/max=8.643/23.417/129.1/1009|final flow / trace flow p10/50/90=0.004/0.862/1.280
+LV|z3200|new|rivers|ends=759|dry_ends=0|sea_mouths=374|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=1700|steps_up_5m=1343|level_steps=7470|fall_m_per_km_level p10/50/90=-3.676/0.170/0.211|all_steps=26124 p10/50/90=0.135/3.620/31.385
+LV|z3200|new|seconds=20
+LV|z3200|towns_new_vs_c2|n_new=51 n_c2=54|nearest c2 town p50/p90/max cells=1.4/77.4/195.8|within 3 cells=27|over 12 cells=22 of them with no ground or water change within 12 cells=2
+LV|z3200|lakes_c2_not_new|cells=3565 bodies=299 bodies_over_30=20
+LV|z3200|lost_lake|cells=397|height above sea m, c2: p10/50/90=1732/1910/2041|new: 1523/1842/2033|c2 before the breach: 1561/1877/2046|new before the breach: 1561/1877/2046|still other water in 0
+LV|z3200|lost_lake|cells=257|height above sea m, c2: p10/50/90=2/2/242|new: 504/752/783|c2 before the breach: 552/754/784|new before the breach: 552/754/784|still other water in 0
+LV|z3200|lost_lake|cells=209|height above sea m, c2: p10/50/90=2/2/198|new: 276/392/481|c2 before the breach: 296/421/496|new before the breach: 296/421/496|still other water in 0
+LV|z3200|lost_lake|cells=134|height above sea m, c2: p10/50/90=2/2/129|new: 306/361/487|c2 before the breach: 325/378/520|new before the breach: 325/378/520|still other water in 0
+LV|z3200|lakes_new_not_c2|cells=306 bodies=201 bodies_over_30=0
+LV|z3200|hollows_of_new_with_no_cell_in_a_hollow_of_c2|of 1861 hollows: 84|cells p50/p90/max=1/4/6|depth m p50/p90/max=24/35/147|within 3 cells of a channel=82|touching ground the breach raised over 20 m=0|a lake the app draws=5
+LV|z3200|hollows_of_c2_with_no_cell_in_a_hollow_of_new|of 1798 hollows: 18|cells p50/p90/max=2/6/73|depth m p50/p90/max=27/79/101|within 3 cells of a channel=18|touching ground the breach raised over 20 m=2|a lake the app draws=5
+LV|z40k|c2|base|land=629574|chan=60943|towns=44|lakes=78|lake_cells=16686|cell_km=19.568|unit_m=16539
+LV|z40k|c2|zero_fall_level_steps|9543 of 31339: ground flat too=81 next to a lake=3 neither cell carved=81 both cells cut to one level=9462
+LV|z40k|c2|lacey|level steps bed fall / Lacey's p10/50/90=0.00/3.23/6.62|Q m3/s p10/50/90/max=309.258/1161.397/11836.3/704613|final flow / trace flow p10/50/90=0.013/0.761/1.798
+LV|z40k|c2|rivers|ends=1003|dry_ends=0|sea_mouths=878|shut_mouths=15|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=2033|steps_up_5m=963|level_steps=31339|fall_m_per_km_level p10/50/90=0.000/0.359/0.507|all_steps=56820 p10/50/90=0.000/0.507/1.783
+LV|z40k|c2|seconds=17
+LV|z40k|new|base|land=629574|chan=60933|towns=50|lakes=71|lake_cells=16865|cell_km=19.568|unit_m=16539
+LV|z40k|new|zero_fall_level_steps|3522 of 31268: ground flat too=84 next to a lake=3 neither cell carved=81 both cells cut to one level=3441
+LV|z40k|new|lacey|level steps bed fall / Lacey's p10/50/90=0.00/1.00/2.81|Q m3/s p10/50/90/max=309.271/1160.510/12019.4/706342|final flow / trace flow p10/50/90=0.012/0.744/1.803
+LV|z40k|new|rivers|ends=1002|dry_ends=0|sea_mouths=877|shut_mouths=2|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=2001|steps_up_5m=709|level_steps=31268|fall_m_per_km_level p10/50/90=0.000/0.105/0.262|all_steps=56818 p10/50/90=0.025/0.246/1.604
+LV|z40k|new|seconds=17
+LV|z40k|towns_new_vs_c2|n_new=50 n_c2=44|nearest c2 town p50/p90/max cells=0.0/74.4/132.5|within 3 cells=30|over 12 cells=17 of them with no ground or water change within 12 cells=6
+LV|z40k|lakes_c2_not_new|cells=142 bodies=65 bodies_over_30=0
+LV|z40k|lakes_new_not_c2|cells=321 bodies=176 bodies_over_30=0
+LV|z40k|hollows_of_new_with_no_cell_in_a_hollow_of_c2|of 91 hollows: 2|cells p50/p90/max=1/1/1|depth m p50/p90/max=21/21/22|within 3 cells of a channel=2|touching ground the breach raised over 20 m=0|a lake the app draws=0
+LV|z40k|hollows_of_c2_with_no_cell_in_a_hollow_of_new|of 100 hollows: 11|cells p50/p90/max=5/38/105|depth m p50/p90/max=23/36/36|within 3 cells of a channel=11|touching ground the breach raised over 20 m=0|a lake the app draws=0
+LV|zice1200|c2|base|land=1989732|chan=48446|towns=41|lakes=88|lake_cells=135757|cell_km=0.586|unit_m=10374
+LV|zice1200|c2|zero_fall_level_steps|2743 of 11003: ground flat too=25 next to a lake=2 neither cell carved=21 both cells cut to one level=2722
+LV|zice1200|c2|lacey|level steps bed fall / Lacey's p10/50/90=-5.75/31.35/57.36|Q m3/s p10/50/90/max=3.355/13.814/143.2/1326|final flow / trace flow p10/50/90=0.002/0.957/1.135
+LV|zice1200|c2|rivers|ends=201|dry_ends=0|sea_mouths=144|shut_mouths=10|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=2089|steps_up_5m=441|level_steps=11003|fall_m_per_km_level p10/50/90=-0.986/7.511/10.623|all_steps=42274 p10/50/90=0.000/7.512/19.087
+LV|zice1200|c2|seconds=18
+LV|zice1200|new|base|land=1989732|chan=48308|towns=45|lakes=93|lake_cells=132355|cell_km=0.586|unit_m=10374
+LV|zice1200|new|zero_fall_level_steps|261 of 9893: ground flat too=50 next to a lake=1 neither cell carved=49 both cells cut to one level=212
+LV|zice1200|new|lacey|level steps bed fall / Lacey's p10/50/90=-6.63/1.00/1.00|Q m3/s p10/50/90/max=3.502/16.806/161.7/1303|final flow / trace flow p10/50/90=0.001/0.935/1.117
+LV|zice1200|new|rivers|ends=202|dry_ends=0|sea_mouths=144|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=1904|steps_up_5m=264|level_steps=9893|fall_m_per_km_level p10/50/90=-1.129/0.176/0.248|all_steps=43914 p10/50/90=0.153/2.600/22.814
+LV|zice1200|new|seconds=18
+LV|zice1200|towns_new_vs_c2|n_new=45 n_c2=41|nearest c2 town p50/p90/max cells=30.5/80.4/202.0|within 3 cells=19|over 12 cells=24 of them with no ground or water change within 12 cells=5
+LV|zice1200|lakes_c2_not_new|cells=3960 bodies=139 bodies_over_30=20
+LV|zice1200|lost_lake|cells=968|height above sea m, c2: p10/50/90=1/1/105|new: 283/397/498|c2 before the breach: 287/399/500|new before the breach: 287/399/500|still other water in 0
+LV|zice1200|lost_lake|cells=673|height above sea m, c2: p10/50/90=40/215/308|new: 15/120/286|c2 before the breach: 26/125/287|new before the breach: 26/125/287|still other water in 0
+LV|zice1200|lost_lake|cells=497|height above sea m, c2: p10/50/90=1/1/112|new: 195/263/389|c2 before the breach: 209/264/395|new before the breach: 209/264/395|still other water in 0
+LV|zice1200|lost_lake|cells=337|height above sea m, c2: p10/50/90=1/1/147|new: 256/391/433|c2 before the breach: 284/414/442|new before the breach: 284/414/442|still other water in 0
+LV|zice1200|lakes_new_not_c2|cells=558 bodies=215 bodies_over_30=3
+LV|zice1200|lost_lake|cells=103|height above sea m, new: p10/50/90=472/473/475|c2: 472/473/475|new before the breach: 472/473/475|c2 before the breach: 472/473/475|still other water in 0
+LV|zice1200|lost_lake|cells=71|height above sea m, new: p10/50/90=1017/1023/1029|c2: 1017/1023/1029|new before the breach: 1017/1023/1029|c2 before the breach: 1017/1023/1029|still other water in 0
+LV|zice1200|lost_lake|cells=35|height above sea m, new: p10/50/90=1019/1023/1029|c2: 1019/1023/1029|new before the breach: 1019/1023/1029|c2 before the breach: 1019/1023/1029|still other water in 0
+LV|zice1200|hollows_of_new_with_no_cell_in_a_hollow_of_c2|of 172 hollows: 5|cells p50/p90/max=1/4/13|depth m p50/p90/max=32/36/58|within 3 cells of a channel=4|touching ground the breach raised over 20 m=0|a lake the app draws=0
+LV|zice1200|hollows_of_c2_with_no_cell_in_a_hollow_of_new|of 171 hollows: 1|cells p50/p90/max=700/700/700|depth m p50/p90/max=344/344/344|within 3 cells of a channel=1|touching ground the breach raised over 20 m=1|a lake the app draws=1
+LV|z2400|c2|base|land=1233202|chan=53011|towns=47|lakes=74|lake_cells=4706|cell_km=1.172|unit_m=12257
+LV|z2400|c2|zero_fall_level_steps|3803 of 12635: ground flat too=28 next to a lake=0 neither cell carved=26 both cells cut to one level=3777
+LV|z2400|c2|lacey|level steps bed fall / Lacey's p10/50/90=0.00/22.75/41.01|Q m3/s p10/50/90/max=7.100/31.330/515.6/3611|final flow / trace flow p10/50/90=0.004/0.884/1.175
+LV|z2400|c2|rivers|ends=322|dry_ends=0|sea_mouths=279|shut_mouths=11|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=1327|steps_up_5m=621|level_steps=12635|fall_m_per_km_level p10/50/90=0.000/4.437/6.276|all_steps=51991 p10/50/90=0.000/6.276/19.878
+LV|z2400|c2|seconds=12
+LV|z2400|new|base|land=1233202|chan=52963|towns=49|lakes=76|lake_cells=4803|cell_km=1.172|unit_m=12257
+LV|z2400|new|zero_fall_level_steps|456 of 12144: ground flat too=27 next to a lake=0 neither cell carved=26 both cells cut to one level=430
+LV|z2400|new|lacey|level steps bed fall / Lacey's p10/50/90=0.00/1.00/1.34|Q m3/s p10/50/90/max=7.120/33.231/561.4/3611|final flow / trace flow p10/50/90=0.002/0.909/1.142
+LV|z2400|new|rivers|ends=322|dry_ends=0|sea_mouths=279|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=999|steps_up_5m=253|level_steps=12144|fall_m_per_km_level p10/50/90=0.000/0.169/0.245|all_steps=51949 p10/50/90=0.130/1.159/19.668
+LV|z2400|new|seconds=12
+LV|z2400|towns_new_vs_c2|n_new=49 n_c2=47|nearest c2 town p50/p90/max cells=15.8/96.9/279.4|within 3 cells=23|over 12 cells=25 of them with no ground or water change within 12 cells=2
+LV|z2400|lakes_c2_not_new|cells=95 bodies=31 bodies_over_30=1
+LV|z2400|lost_lake|cells=47|height above sea m, c2: p10/50/90=916/917/917|new: 916/917/917|c2 before the breach: 916/917/917|new before the breach: 916/917/917|still other water in 0
+LV|z2400|lakes_new_not_c2|cells=192 bodies=96 bodies_over_30=0
+LV|z2400|hollows_of_new_with_no_cell_in_a_hollow_of_c2|of 167 hollows: 3|cells p50/p90/max=2/2/6|depth m p50/p90/max=23/23/23|within 3 cells of a channel=3|touching ground the breach raised over 20 m=0|a lake the app draws=0
+LV|z2400|hollows_of_c2_with_no_cell_in_a_hollow_of_new|of 172 hollows: 3|cells p50/p90/max=2/2/13|depth m p50/p90/max=22/22/23|within 3 cells of a channel=3|touching ground the breach raised over 20 m=1|a lake the app draws=0
+LV|z800b|c2|base|land=817916|chan=17061|towns=43|lakes=84|lake_cells=3778|cell_km=0.391|unit_m=31285
+LV|z800b|c2|zero_fall_level_steps|2651 of 3644: ground flat too=58 next to a lake=5 neither cell carved=54 both cells cut to one level=2597
+LV|z800b|c2|lacey|level steps bed fall / Lacey's p10/50/90=0.00/0.00/178.73|Q m3/s p10/50/90/max=2.304/8.003/77.7/135|final flow / trace flow p10/50/90=0.000/0.818/1.235
+LV|z800b|c2|rivers|ends=179|dry_ends=0|sea_mouths=119|shut_mouths=6|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=121|steps_up_5m=79|level_steps=3644|fall_m_per_km_level p10/50/90=0.000/0.000/47.854|all_steps=16527 p10/50/90=0.000/0.000/48.057
+LV|z800b|c2|seconds=30
+LV|z800b|new|base|land=817916|chan=17062|towns=43|lakes=84|lake_cells=3031|cell_km=0.391|unit_m=31285
+LV|z800b|new|zero_fall_level_steps|104 of 3780: ground flat too=51 next to a lake=4 neither cell carved=51 both cells cut to one level=53
+LV|z800b|new|lacey|level steps bed fall / Lacey's p10/50/90=0.71/1.00/1.49|Q m3/s p10/50/90/max=2.309/7.731/77.5/135|final flow / trace flow p10/50/90=0.001/0.918/1.246
+LV|z800b|new|rivers|ends=179|dry_ends=0|sea_mouths=119|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=71|steps_up_5m=24|level_steps=3780|fall_m_per_km_level p10/50/90=0.119/0.223/0.290|all_steps=16879 p10/50/90=0.192/4.763/39.318
+LV|z800b|new|seconds=29
+LV|z800b|towns_new_vs_c2|n_new=43 n_c2=43|nearest c2 town p50/p90/max cells=1.0/40.0/110.3|within 3 cells=26|over 12 cells=14 of them with no ground or water change within 12 cells=3
+LV|z800b|lakes_c2_not_new|cells=765 bodies=5 bodies_over_30=3
+LV|z800b|lost_lake|cells=554|height above sea m, c2: p10/50/90=3/3/119|new: 230/271/346|c2 before the breach: 256/279/349|new before the breach: 256/279/349|still other water in 0
+LV|z800b|lost_lake|cells=128|height above sea m, c2: p10/50/90=3/3/3|new: 259/322/328|c2 before the breach: 265/329/346|new before the breach: 265/329/346|still other water in 0
+LV|z800b|lost_lake|cells=81|height above sea m, c2: p10/50/90=3/3/101|new: 238/318/334|c2 before the breach: 242/319/347|new before the breach: 242/319/347|still other water in 0
+LV|z800b|lakes_new_not_c2|cells=18 bodies=15 bodies_over_30=0
+LV|z800b|hollows_of_new_with_no_cell_in_a_hollow_of_c2|of 76 hollows: 4|cells p50/p90/max=3/7/7|depth m p50/p90/max=24/26/37|within 3 cells of a channel=3|touching ground the breach raised over 20 m=0|a lake the app draws=0
+LV|z800b|hollows_of_c2_with_no_cell_in_a_hollow_of_new|of 73 hollows: 1|cells p50/p90/max=20/20/20|depth m p50/p90/max=34/34/34|within 3 cells of a channel=1|touching ground the breach raised over 20 m=0|a lake the app draws=0
+LV|z400b|c2|base|land=812224|chan=23038|towns=41|lakes=31|lake_cells=35255|cell_km=0.195|unit_m=25915
+LV|z400b|c2|zero_fall_level_steps|1271 of 1996: ground flat too=10 next to a lake=7 neither cell carved=10 both cells cut to one level=1261
+LV|z400b|c2|lacey|level steps bed fall / Lacey's p10/50/90=0.00/0.00/236.96|Q m3/s p10/50/90/max=0.379/2.766/34.7/94|final flow / trace flow p10/50/90=0.000/0.049/1.289
+LV|z400b|c2|rivers|ends=247|dry_ends=0|sea_mouths=194|shut_mouths=1|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=206|steps_up_5m=134|level_steps=1996|fall_m_per_km_level p10/50/90=0.000/0.000/75.353|all_steps=22581 p10/50/90=0.000/0.749/115.686
+LV|z400b|c2|seconds=35
+LV|z400b|new|base|land=812224|chan=23046|towns=40|lakes=28|lake_cells=34222|cell_km=0.195|unit_m=25915
+LV|z400b|new|zero_fall_level_steps|54 of 2033: ground flat too=48 next to a lake=1 neither cell carved=47 both cells cut to one level=7
+LV|z400b|new|lacey|level steps bed fall / Lacey's p10/50/90=0.06/1.01/31.13|Q m3/s p10/50/90/max=0.393/2.738/37.4/94|final flow / trace flow p10/50/90=0.001/0.809/1.319
+LV|z400b|new|rivers|ends=244|dry_ends=0|sea_mouths=192|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=151|steps_up_5m=25|level_steps=2033|fall_m_per_km_level p10/50/90=0.011/0.280/7.181|all_steps=22800 p10/50/90=0.654/12.891/90.923
+LV|z400b|new|seconds=36
+LV|z400b|towns_new_vs_c2|n_new=40 n_c2=41|nearest c2 town p50/p90/max cells=6.1/42.0/111.0|within 3 cells=16|over 12 cells=17 of them with no ground or water change within 12 cells=1
+LV|z400b|lakes_c2_not_new|cells=1038 bodies=4 bodies_over_30=2
+LV|z400b|lost_lake|cells=709|height above sea m, c2: p10/50/90=3/3/3|new: 169/275/406|c2 before the breach: 174/279/416|new before the breach: 174/279/416|still other water in 0
+LV|z400b|lost_lake|cells=314|height above sea m, c2: p10/50/90=3/3/3|new: 172/239/305|c2 before the breach: 179/244/311|new before the breach: 179/244/311|still other water in 0
+LV|z400b|lakes_new_not_c2|cells=5 bodies=2 bodies_over_30=0
+LV|z400b|hollows_of_new_with_no_cell_in_a_hollow_of_c2|of 2 hollows: 1|cells p50/p90/max=115/115/115|depth m p50/p90/max=53/53/53|within 3 cells of a channel=1|touching ground the breach raised over 20 m=0|a lake the app draws=0
+LV|z400b|hollows_of_c2_with_no_cell_in_a_hollow_of_new|of 1 hollows: 0|cells p50/p90/max=NaN/NaN/NaN|depth m p50/p90/max=NaN/NaN/NaN|within 3 cells of a channel=0|touching ground the breach raised over 20 m=0|a lake the app draws=0
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1636 filtered out; finished in 549.59s
+

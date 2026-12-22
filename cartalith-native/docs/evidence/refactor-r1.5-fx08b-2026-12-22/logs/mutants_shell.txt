@@ -1,0 +1,27 @@
+control green
+control, phone green
+plain_generate KILLED | same | the saved project is the same
+locked_at_its_own_seed KILLED | same | a sculpted world is not locked at its own seed
+never_locked KILLED | other | another seed locks a sculpted world
+planner_forgets KILLED | same | the planner still lists the journey
+measurements_dropped KILLED | same | the saved project is the same
+measurements_dropped_on_failure KILLED | fail | with everything in it
+bookmarks_dropped KILLED | same | the saved project is the same
+bookmarks_not_mapped_back KILLED | same | the saved project is the same
+a_kind_without_words KILLED | same | every kind the world holds has words
+nothing_asked KILLED | ask | the question names each with its count
+count_not_said KILLED | ask | the question names each with its count
+list_stays_shut KILLED | waiting | the list opens by itself
+refusal_not_said KILLED | waiting | SCRIPT ERROR: Out of bounds get index '99' (on base: 'Array[Node]')
+button_not_kept_up KILLED | waiting | the dock says how many wait
+failure_not_seen KILLED | fail | the user is told
+opens_without_asking KILLED | fail | opening another asks first
+closes_without_asking KILLED | fail | closing the app does not simply close it (after the probe asked first: before, the shell quit and took it along)
+new_world_without_asking KILLED | fail | a new world asks first
+shell_points_stay KILLED | center | it turned, and the settlements are away
+shared_points_turn_twice KILLED | center | the saved measurement turned with the land (after the leg shares the array, as Save measurement does)
+turn_does_not_say KILLED | center | the question says what happens
+width_not_adopted KILLED | old | the plan would keep its work
+reason_not_shown KILLED | old | with the engine's reason
+older_project_not_told KILLED | old | the question says what such a project cannot know
+card_too_wide KILLED | ask | 'Regenerate this world?' fits its card, and the card the screen

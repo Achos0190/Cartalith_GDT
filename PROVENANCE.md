@@ -67,6 +67,16 @@ layer; Diocletian's Price Edict and Broadberry & Gardner (2013) for transport an
 agricultural ratios. The credits modal and `docs/research/` carry the full list —
 this is a sample, not a replacement.
 
+**River depth in the causal order (LC-31, 2026-12-22; built, off until SW-1).** `cartalith_hydrology::carve_graded_network` rests on two sources.
+Lacey is new here; Leopold and Maddock is cited above, but the reference has no such rule for a river's bed:
+
+| Source | What is taken | What was read, and what was not |
+|---|---|---|
+| Lacey (1930), regime slope of a river in its own sand | `S = 1 / (3340 Q^(1/6))`, `Q` in m3/s, silt factor 1 (`LACEY_SLOPE`) | Read in textbook form only: two pages by the builder, two others by the independent check, which confirmed that 3340 is the metric constant. **The 1930 paper was not opened** |
+| Leopold and Maddock (1953), USGS Professional Paper 252 | the downstream depth exponent 0.40 in `0.27 Q^0.4` (`BED_DEPTH_F`) | **The paper was not opened by the builder**, and the check does not say that it was. The coefficient 0.27 is **not** from it: it is this project's judgement, shared with the journey planner (`cartalith_civ::river_class::DEPTH_COEFF_C`) |
+
+The runoff that turns rain-weighted cells into m3/s, 0.01 m3/s a km2, is a judgement too (`RIVER_RUNOFF_M3S_PER_KM2`).
+
 One studied-not-copied source sits outside the academic list **and outside the
 credits modal**: the reference's map-icon placement takes its elevation
 thresholds (`mountainTh: 0.58`, `hillTh: 0.53`, `placeMapIcons`'s own defaults)
@@ -97,6 +107,7 @@ to be *correct* can come from a crate.
 | **Brandes betweenness** | settlement centrality | **Crate is fine** (`petgraph`). Civ-layer, post-MVP. |
 | **Catmull-Rom, RDP simplify** | route smoothing and thinning | **Crate is fine.** Presentation geometry, no parity claim. |
 | **FNV-1a** | cache keys, test hashes | **Crate is fine** (`fnv`) — or hand-port, it is six lines. Must match only where golden hashes are compared. |
+| **`Math.pow`, `tan`, `log2`** (`js_pow`, `js_tan`, `js_log2`) | every world-shaping formula, on every device | **Hand-port.** From `libm` 0.2.16's translation of FreeBSD msun; `js_pow` carries V8's own bracket. The platform's functions differ per device. See "Third-party code" |
 | **CRC32** | ZIP integrity | **Crate** (`crc32fast`). Standard, no parity surface. |
 
 The rule behind the table: **hand-port anything upstream of the heightmap;
@@ -158,6 +169,8 @@ source (richdem-rs, GPL-3.0-only) is an oracle only: never linked, copied or ada
 
 | File or symbol here | Upstream project, file and commit | Upstream licence | What was changed |
 |---|---|---|---|
-| *none yet* | RustGIS is the candidate source (Apache-2.0, reusable with attribution; `RUSTGIS_STUDY.md`) | | |
+| `cartalith-jsmath/src/libm/pow.rs` (`js_pow`, `js_tan`, `js_log2`; 2026-12-22, FX-10b/c) | the Rust `libm` crate 0.2.16, its translation of FreeBSD msun `e_pow.c`, `k_tan.c`, `e_log2.c` | MIT (the crate); Sun Microsystems' permissive notice, kept in the file | hand-ported to this crate's helpers; `js_pow` divides by the wider bracket of V8's own port |
+
+RustGIS is a candidate source, nothing taken yet (Apache-2.0, reusable with attribution; `RUSTGIS_STUDY.md`).
 
 Rules and constants learned from a source without copying its code are in section 4 above (RustGIS `line_labels.rs`, Ruling IT item 2: no code copied, so no row here).

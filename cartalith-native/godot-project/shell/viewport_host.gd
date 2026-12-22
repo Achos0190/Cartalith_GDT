@@ -3924,18 +3924,12 @@ func refresh_campaigns() -> void:
 ## it. `get_factions()` enumerates `1..=roster.len()`, so the array covers
 ## every faction that exists, including appended ones past the base six.
 ##
-## Called from `refresh()` -- generate, load, and every other full rebuild --
-## and from nowhere hotter, for the reason `refresh_annotations()` states at
-## its own head.
-##
-## **One path is still open and is not this pass's file.** A roster edit that
-## changes only a colour goes through `civilization_workspace.gd`'s
-## `_on_roster_changed` -> `_refresh_civ_data`, which calls
-## `overlay.set_civ_data()` directly and touches nothing here, so the pins
-## keep the previous swatch until the next `refresh()`. One added line there
-## -- `app.viewport.refresh_faction_colors()`, beside the territory-texture
-## write that handler already does for exactly this reason -- closes it, and
-## this method is public so that line is the whole change.
+## Called from `refresh()` (generate, load, and every other full rebuild), and
+## from `civilization_workspace.gd`'s two routes: `_refresh_civ_data`, which
+## every roster and place edit, undo, redo and Timeline pill ends in, and
+## `_on_faction_colour_dragged`, a picker's live tick. No other caller: one that
+## edits the roster emits `roster_changed` or `place_changed` instead, so the
+## pins, the wash, the lines and the docks move together (Ruling LC item 28).
 ## The trait keys `map_overlay.gd` draws its badge row from
 ## (`_civDrawTraitBadges`), keyed by `tid`, plus the `key -> glyph`
 ## vocabulary it labels them with.
@@ -4014,6 +4008,18 @@ func refresh_settlement_traits() -> void:
 	if _bridge != null and overlay.has_method("set_feature_icon_source"):
 		overlay.set_feature_icon_source(Callable(_bridge, "feature_icon_draw_list"), Callable(_bridge, "feature_icon_gen"))
 
+
+## Re-reads what the claim grid draws, after an edit that moved claimed cells, without `refresh()`'s camera reset: the
+## wash, the national border lines, and the coast (whose runs along a border are left out of the stroke, so its trace is
+## marked stale and made again when next drawn). The wash alone was refreshed until 2026-12-22, so after a faction was
+## removed or the Timeline's year changed, the lines still ran round the claims of before. The province lines are not
+## here: a claim edit does not move provinces.
+func refresh_territory() -> void:
+	if not _engine_readable():
+		return
+	territory_view.texture = _bridge.territory_texture()
+	overlay.set_border_lines(_bridge.border_lines())
+	_refresh_coast_lines()
 
 ## Push the bridge's faction colours, and which of them the user picked by hand (Ruling BX item 2),
 ## into the overlay. The custom flags go first so the restyle `set_faction_colors()` runs already

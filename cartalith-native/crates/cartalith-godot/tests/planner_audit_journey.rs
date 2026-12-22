@@ -80,7 +80,7 @@ impl Fx {
             gw: GW,
             gh: GH,
             sea: self.ws.sea_level,
-            world: false,
+            world: false, wrap_slope: false,
             map_width_km: self.p.map_width_km,
             corridors: None,
             flow: Some(&self.ws.flow_discharge),

@@ -91,22 +91,22 @@ use crate::sculpt_bridge::{mirrored_polylines, StrokeSymmetry};
 /// A waypoint chain being drawn for the Way tool, before `way_commit` turns
 /// it into a real [`ManualWay`] (`DCC_SHELL_SPEC.md` §4.5.4: "Click appends
 /// a waypoint; Esc commits").
-struct WayDraft {
+pub(crate) struct WayDraft {
     /// Fixed at `way_begin`; decides the commit's `RouteMode` and the stored way's type.
     way_type: ManualWayType,
     /// Clicked waypoints in click order, grid coordinates; not yet routed.
-    points: Vec<(f64, f64)>,
+    pub(crate) points: Vec<(f64, f64)>,
 }
 
 /// The Route tool's mirror of [`WayDraft`] — stops instead of waypoints, and
 /// a `RouteMode` chosen once at `route_begin` rather than derived from a
 /// type the way `WayDraft`'s is (see the module doc's "no equivalent to
 /// `ManualWayType::SeaLane`" note: a route may be `Mixed`, a way never is).
-struct RouteDraft {
+pub(crate) struct RouteDraft {
     /// The cost domain given to `route_begin`; used unchanged at commit.
     mode: RouteMode,
     /// Clicked stops in click order, grid coordinates; not yet routed.
-    points: Vec<(f64, f64)>,
+    pub(crate) points: Vec<(f64, f64)>,
 }
 
 /// One committed route. The reference has no dedicated
@@ -153,9 +153,9 @@ pub struct CommittedRoute {
 /// the first click.
 pub struct InfraTools {
     /// `Some` between `way_begin` and the commit/discard that consumes it.
-    way_draft: Option<WayDraft>,
+    pub(crate) way_draft: Option<WayDraft>,
     /// `Some` between `route_begin` and the commit/discard that consumes it.
-    route_draft: Option<RouteDraft>,
+    pub(crate) route_draft: Option<RouteDraft>,
     /// Committed hand-drawn ways, in commit order — `way_commit`'s returned
     /// index is always `self.ways.len() - 1` at the moment it was pushed.
     pub ways: Vec<ManualWay>,
@@ -1196,6 +1196,14 @@ impl InfraTools {
     pub fn way_drag_forget(&mut self) {
         self.last_drag = None;
     }
+
+    /// Moves the columns of what is being drawn or measured with a re-centred map (`regen_turn.rs`). A drag in progress ends.
+    pub(crate) fn turn_drafts(&mut self, x: impl Fn(f64) -> f64) {
+        let drafts = self.way_draft.iter_mut().flat_map(|d| d.points.iter_mut()).chain(self.route_draft.iter_mut().flat_map(|d| d.points.iter_mut()));
+        drafts.chain(self.measure_points.iter_mut()).for_each(|p| p.0 = x(p.0));
+        self.way_drag = None;
+        self.last_drag = None;
+    }
 }
 
 // ===================== Route inputs (water/biome/river order) =====================
@@ -1456,7 +1464,7 @@ mod tests {
 
     /// Test fixture: a `RouteContext` over [`route_fixture`]'s 24x16 grid, sea level 0.42, 240 km wide; no places, biome or river data.
     fn route_ctx<'a>(field: &'a [f32], wb: &'a [u8], ways: &'a [WayRef<'a>]) -> RouteContext<'a> {
-        RouteContext { field, water_bodies: wb, biome: None, river_order: None, places: &[], ways, gw: 24, gh: 16, sea: 0.42, corridors: None, world: false, map_width_km: 240.0, flow: None, flow_thresh: 0.0 }
+        RouteContext { field, water_bodies: wb, biome: None, river_order: None, places: &[], ways, gw: 24, gh: 16, sea: 0.42, corridors: None, world: false, wrap_slope: false, map_width_km: 240.0, flow: None, flow_thresh: 0.0 }
     }
 
     /// Protects: a click with no armed way draft is refused (`false`), not buffered.

@@ -1,0 +1,14 @@
+control                                        SURVIVED
+civ water access                               KILLED   assertion `left == right` failed: water_access at the date line depends on where the map is cut
+civ copper distance                            KILLED   assertion `left == right` failed: minerals at the date line depends on where the map is cut
+civ travel cost                                KILLED   assertion `left == right` failed: the travel cost at the date line depends on where the map is cut
+layer tides                                    KILLED   the tides layer depends on where the map is cut
+layer travel cost                              KILLED   the travel_cost layer depends on where the map is cut
+layer contested borders                        KILLED   Contested borders depends on where the map is cut
+layer fjord                                    SURVIVED
+layer water access                             KILLED   the water layer depends on where the map is cut
+layer resources                                KILLED   the rsrc layer depends on where the map is cut
+civ ocean distance                             SURVIVED
+civ village tracks                             SURVIVED
+S2: all five wraps of compute_civilisation off KILLED   assertion `left == right` failed: water_access at the date line depends on where the map is cut
+S3: four layer wraps off                       KILLED   the tides layer depends on where the map is cut

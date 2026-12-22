@@ -19,6 +19,8 @@
 //! Called only behind `labels_follow_lines` (`cartalith_godot::name_style_bridge`'s `range_names`); nothing here reads
 //! a switch. Must never read outside the slices handed in, and never answer a line point off the range's own cells.
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_cos, js_sin};
 use super::follow::{axis_line, principal_axis, FollowLine};
 
 /// The height a cell must stand above sea to belong to a range, in metres. 1 500 m is the lower bound of the
@@ -116,7 +118,7 @@ pub fn range_features(field: &[f32], gw: usize, gh: usize, sea: f64, peak_m: f64
         if l2 > 0.0 && (l1 / l2).sqrt() < RANGE_MIN_ELONGATION {
             continue;
         }
-        let (ux, uy) = (theta.cos(), theta.sin());
+        let (ux, uy) = (js_cos(theta), js_sin(theta));
         let (mut smin, mut smax) = (f64::INFINITY, f64::NEG_INFINITY);
         for &i in &cells {
             let s = ((i % gw) as f64 - mx) * ux + ((i / gw) as f64 - my) * uy;

@@ -1,0 +1,14 @@
+V|vice800|before|ice_cut|ice_ground=395395|cut=201047|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=-1.15|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=198936
+V|vice800|before|ice_drawn|cells=215856|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=112679|drawn_where_the_ice_never_cut=51643|cut_cells_warm_now=0
+V|vice800|after|ice_cut|ice_ground=400430|cut=221245|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=-1.15|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=182485
+V|vice800|after|ice_drawn|cells=215203|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=0|drawn_where_the_ice_never_cut=49028|cut_cells_warm_now=0
+V|vice2400|world|sea_same=true|towns=45->43
+V|vice2400|before|ice_cut|ice_ground=440886|cut=150501|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=-1.87|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=293348
+V|vice2400|before|ice_drawn|cells=432704|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=127670|drawn_where_the_ice_never_cut=191121|cut_cells_warm_now=0
+V|vice2400|after|ice_cut|ice_ground=444309|cut=218446|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=-1.87|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=226789
+V|vice2400|after|ice_drawn|cells=433078|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=0|drawn_where_the_ice_never_cut=97324|cut_cells_warm_now=0
+V|vwarm800|world|sea_same=true|towns=47->42
+V|vwarm800|before|ice_cut|ice_ground=3872|cut=3433|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=7.58|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=538
+V|vwarm800|before|ice_drawn|cells=4059|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=9709|drawn_where_the_ice_never_cut=69|cut_cells_warm_now=89
+V|vwarm800|after|ice_cut|ice_ground=3872|cut=3433|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=7.58|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=538
+V|vwarm800|after|ice_drawn|cells=4066|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=0|drawn_where_the_ice_never_cut=70|cut_cells_warm_now=89

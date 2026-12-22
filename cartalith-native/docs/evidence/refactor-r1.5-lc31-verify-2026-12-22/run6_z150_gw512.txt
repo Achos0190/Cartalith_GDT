@@ -1,0 +1,10 @@
+LV|z150|new|zero_step|cell (98,0) -> (99,0) order 3 trace flow 1070.0393 | before the carve i 628.44 r 628.44 | after i 627.87 r 627.87 | steps below r: 
+LV|z150|new|zero_step|cell (261,195) -> (260,196) order 1 trace flow 92.351715 | before the carve i 0.50 r 0.50 | after i 0.49 r 0.49 | steps below r: 0.49 0.49 0.49 0.17 
+LV|z150|new|zero_step|cell (153,198) -> (154,198) order 3 trace flow 2983.2437 | before the carve i 0.14 r 0.14 | after i 0.14 r 0.14 | steps below r: 0.14 0.14 0.14 0.14 
+LV|z150|new|zero_step|cell (247,205) -> (247,206) order 1 trace flow 98.49465 | before the carve i 0.50 r 0.50 | after i 0.49 r 0.49 | steps below r: 0.49 0.49 0.49 0.49 
+LV|z150|new|zero_step|cell (155,237) -> (154,237) order 1 trace flow 226.73485 | before the carve i 2.50 r 2.50 | after i 0.49 r 0.49 | steps below r: 0.49 0.49 0.49 0.49 
+LV|z150|new|zero_step|cell (239,237) -> (238,237) order 1 trace flow 85.13316 | before the carve i 2.50 r 2.50 | after i 0.49 r 0.49 | steps below r: 0.49 0.49 0.49 0.49 
+LV|z150|new|zero_step|cell (203,239) -> (202,239) order 1 trace flow 138.78082 | before the carve i 2.50 r 2.50 | after i 0.49 r 0.49 | steps below r: 0.49 0.49 0.49 0.49 
+LV|z150|new|zero_step|cell (172,245) -> (171,245) order 1 trace flow 126.22919 | before the carve i 0.60 r 0.60 | after i 0.49 r 0.49 | steps below r: 0.49 0.49 0.49 0.49 
+LV|z150|new|lacey|level steps bed fall / Lacey's p10/50/90=0.00/0.00/5.83|Q m3/s p10/50/90/max=0.084/0.948/8.5/26|final flow / trace flow p10/50/90=0.002/0.081/1.431
+LV|z150|new|rivers|ends=158|dry_ends=0|sea_mouths=131|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=216|steps_up_5m=131|level_steps=2666|fall_m_per_km_level p10/50/90=0.000/0.000/1.966|all_steps=9557 p10/50/90=0.000/13.059/167.043

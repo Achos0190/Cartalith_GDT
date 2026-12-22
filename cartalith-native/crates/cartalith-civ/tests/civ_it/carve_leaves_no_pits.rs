@@ -21,6 +21,15 @@ use cartalith_hydrology::{carve_channel_network, enforce_channel_descent};
 // tests against.
 const SEA: f64 = 0.42;
 
+/// Protects: the discharge the planner reads a river by and the one its bed is cut by are one figure, and so is the depth law. The two
+/// crates each hold their own (hydrology cannot read civ); a change of either alone would put a deep hull on a shallow bed.
+#[test]
+fn the_planner_and_the_carve_read_one_river() {
+    use cartalith_civ::river_class::{DEPTH_COEFF_C, DEPTH_EXPONENT_F, RUNOFF_M3S_PER_KM2};
+    use cartalith_hydrology::{BED_DEPTH_C, BED_DEPTH_F, RIVER_RUNOFF_M3S_PER_KM2};
+    assert_eq!((BED_DEPTH_C, BED_DEPTH_F, RIVER_RUNOFF_M3S_PER_KM2), (DEPTH_COEFF_C, DEPTH_EXPONENT_F, RUNOFF_M3S_PER_KM2));
+}
+
 /// Converts integer cells to cell-centre points (`x + 0.5`, `y + 0.5`), the
 /// form `carve_channel_network` and `enforce_channel_descent` take their
 /// polylines in.

@@ -160,7 +160,7 @@ impl WorldGen {
         );
         let soil = cartalith_civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
         let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
-        let water_access = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, flow_thresh);
+        let water_access = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, flow_thresh, world);
         let wetland = if self.params.civ.biome_k {
             Some(cartalith_civ::build_wetland_mask(&civ.water_bodies, &ws.field, &ws.rainfall, &soil_slope, sea))
         } else {
@@ -412,6 +412,7 @@ impl WorldGen {
         // parameters alone, this one reads the outgoing `field` to build the
         // incoming one, so dropping the source first would drop its input.
         let seed = self.seed;
+        self.regen_held = None;
         self.release_world();
         // `ORIGIN_REGION`: this field is an amplified crop of the *parent's*,
         // and `seed` above is the parent's own, so its parameter tuple is

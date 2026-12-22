@@ -105,7 +105,7 @@ const _SWITCHES := [
 	{"key": "actions_pre", "label": "Find matching actions first",
 		"note": "Before asking the model, Cartalith looks through its menus, layers, windows and tools for the ones your words name, and sends their descriptions along. Only Cartalith's own action names are sent, never your world. On by default because it helped a local model pick the right action; turn it off to send only the Commands button's short list."},
 	{"key": "regen_on_apply", "label": "Regenerate when I apply a proposal",
-		"note": "Applying a settings suggestion also regenerates the world (asking first if you have hand edits). Turn off to change only the settings and press Generate yourself."},
+		"note": "Applying a settings suggestion also regenerates the world (asking first if something of yours cannot be kept). Turn off to change only the settings and press Generate yourself."},
 	{"key": "conv_save", "label": "Save the assistant conversation with the world",
 		"note": "The conversation is stored inside the world file (a separate member of the .zip) and comes back when the world is opened. It travels with the file when you share it. Never the key, never a source, never a private note's text. Off by default."},
 	{"key": "edit", "label": "Edit actions: raise, lower, smooth",

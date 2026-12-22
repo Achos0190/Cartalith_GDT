@@ -1,0 +1,4 @@
+par_test: FAIL  passed 7646  failed 7  ignored 242  binaries 86  wall 734s  (workers 3, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+  PROBLEM: cartalith_godot-909636b241eb928f.exe: exit 101, 2 failed: civ_pipeline_tests::port_candidates_move_onto_the_shore, knowledge_bridge::tests::committed_fixture_worlds_equal_what_the_engine_produces_today
+  PROBLEM: params_mapping-84d71dfec888d2cd.exe: exit 101, 3 failed: a_fully_non_default_table_round_trips_exactly, exactly_the_ruled_divergences_ship_at_the_app_boundary, an_old_save_without_the_causal_belts_regenerates_as_made_and_is_offered_all_three
+  PROBLEM: layering-36f4c96fd444569f.exe: exit 101, 2 failed: godot_free_lines_never_rise, the_ratchets_fail_on_growth_and_on_a_new_include

@@ -223,12 +223,17 @@ static func _fill_category_count(body: Node, label: Label) -> void:
 	var n := _count_controls(body)
 	label.text = "%d" % n if n > 0 else ""
 
+## On a control that is there only now and then, so that a category's count does not promise it (FX-08b's Waiting list).
+const UNCOUNTED_META := "dcc_uncounted"
+
 ## Recursive control counter behind [`_fill_category_count`]: `SpinBox` and
 ## `OptionButton` count once and are not descended (their internals are several
 ## controls), buttons/ranges/line and text edits count once, containers recurse.
 static func _count_controls(node: Node) -> int:
 	var n := 0
 	for child in node.get_children():
+		if child.has_meta(UNCOUNTED_META):
+			continue
 		if child is SpinBox or child is OptionButton:
 			n += 1
 			continue
@@ -4917,7 +4922,7 @@ static func reparent_over(win: Window, home: Node) -> void:
 ## six reaches the phone at all**: `faction_roster_window.gd::_confirm_remove`,
 ## `place_editor_window.gd::confirm_delete`, `right_dock.gd::_confirm_revert`,
 ## `civilization_workspace.gd::_confirm_destructive` and `::_tl_show_confirm`,
-## `world_workspace.gd::_confirm_discard` (the last moved to `app.gd::_confirm`'s
+## `world_workspace.gd::_ask_before_regenerate` (the last moved to `app.gd::_confirm`'s
 ## `modal_card()` on 2026-12-08, the form the New-world route's own discard
 ## question already used, after the phone drew it with no buttons on screen).
 ##

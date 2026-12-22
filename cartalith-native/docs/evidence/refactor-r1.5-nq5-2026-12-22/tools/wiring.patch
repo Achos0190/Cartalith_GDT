@@ -1,0 +1,26 @@
+diff --git a/cartalith-native/crates/cartalith-godot/src/lib.rs b/cartalith-native/crates/cartalith-godot/src/lib.rs
+index 8fd21afb..7586cc36 100644
+--- a/cartalith-native/crates/cartalith-godot/src/lib.rs
++++ b/cartalith-native/crates/cartalith-godot/src/lib.rs
+@@ -11743,7 +11743,7 @@ impl WorldGen {
+         // with everything but `save` thrown away): owner Ruling AU needs the
+         // flat layout's `legacy` records, and a tree archive's are ignored
+         // here because `project_open` restores them from its documents.
+-        let (save, legacy, report) = match cartalith_io::read_project(std::io::BufReader::new(file)) {
++        let (save, legacy, report) = match cartalith_io::read_project_repaired(std::io::BufReader::new(file)) {
+             Ok(d) => (d.save, d.legacy, d.warnings),
+             Err(e) => {
+                 godot_print!("cartalith-godot: load_save failed: {e}");
+diff --git a/cartalith-native/crates/cartalith-godot/src/project_bridge.rs b/cartalith-native/crates/cartalith-godot/src/project_bridge.rs
+index d60cf100..59eefac7 100644
+--- a/cartalith-native/crates/cartalith-godot/src/project_bridge.rs
++++ b/cartalith-native/crates/cartalith-godot/src/project_bridge.rs
+@@ -4319,7 +4319,7 @@ impl WorldGen {
+             Ok(f) => f,
+             Err(e) => return err(format!("could not open {path}: {e}")),
+         };
+-        let mut data = match project::read_project(std::io::BufReader::new(file)) {
++        let mut data = match cartalith_io::read_project_repaired(std::io::BufReader::new(file)) {
+             Ok(d) => d,
+             Err(e) => return err(e),
+         };

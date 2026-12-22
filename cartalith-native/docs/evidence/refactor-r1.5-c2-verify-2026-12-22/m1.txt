@@ -1,0 +1,101 @@
+V|v800b|before|rivers|channel_cells=14689|carved=42351|mouths=171|mouths_of_3_cells_or_less=19|max_order=4|end_sea=60|end_lake=28|end_sunken_hollow=0|end_map_edge=8|end_beside_water=0|END_DRY=75|dry_gap_1=27|gap_2=26|gap_3_5=10|gap_6_40=12|gap_over_40=0|uphill_steps=88|uphill_max_m=196|bed_not_land=15191|bed_off_10m=70|lifted_mouth_cells=23|lakes_fed=21|lakes_fed_no_outlet=20|links_over_seam=0|dry_ends_at_seam=0
+V|v800b|before|straight|mouth_at_the_water=2|mouth_within_6_cells=3|of_all_plain_ones=58|within_6=93
+V|v800b|before|ice_cut|ice_ground=407|cut=550|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=-3.81|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=2
+V|v800b|before|ice_drawn|cells=127|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=6793|drawn_where_the_ice_never_cut=0|cut_cells_warm_now=0
+V|v800b|before|vents|domes_and_maars=3|river_cell_inside=0|ring_cut_over_5m=1|deepest_ring_cut_m=40|maars_no_longer_a_hollow=0
+V|v800b|after|rivers|channel_cells=15418|carved=43658|mouths=170|mouths_of_3_cells_or_less=17|max_order=4|end_sea=131|end_lake=31|end_sunken_hollow=0|end_map_edge=8|end_beside_water=0|END_DRY=0|dry_gap_1=0|gap_2=0|gap_3_5=0|gap_6_40=0|gap_over_40=0|uphill_steps=78|uphill_max_m=222|bed_not_land=0|bed_off_10m=0|lifted_mouth_cells=0|lakes_fed=15|lakes_fed_no_outlet=14|links_over_seam=0|dry_ends_at_seam=0
+V|v800b|after|straight|mouth_at_the_water=4|mouth_within_6_cells=4|of_all_plain_ones=101|within_6=101
+V|v800b|after|ice_cut|ice_ground=407|cut=550|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=-3.81|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=2
+V|v800b|after|ice_drawn|cells=127|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=0|drawn_where_the_ice_never_cut=0|cut_cells_warm_now=0
+V|v800b|after|vents|domes_and_maars=3|river_cell_inside=0|ring_cut_over_5m=0|deepest_ring_cut_m=0|maars_no_longer_a_hollow=0
+V|v800b|old_not_in_new|cells_over_3_away=44|rivers_of_10_cells_or_more=123|of_them_mostly_gone=0|largest_gone=None|top20_mouths_moved=4|(875,1095) q65387 (1321,1175) q28007 (381,721) q24784 (602,861) q11432
+V|v800b|new_not_in_old|cells_over_3_away=471|rivers_of_10_cells_or_more=127|of_them_mostly_gone=6|largest_gone=Some((73, 1197, 686))|top20_mouths_moved=6|(504,833) q84893 (1305,1214) q40780 (516,851) q31913 (421,749) q25485 (391,738) q25430 (220,1035) q15590
+V|v800b|lakes_lost|bodies=60|cells=18002
+V|v800b|lake_lost|cells=1916|deepest_at=487,835|bed_here_m=1|bed_there_m=1|spill_here_m=105.9|spill_there_m=1.9|volcanic=0.00|q_here=85415|q_there=84283
+V|v800b|lake_lost_history|before|bed/spill light_block:-153/-153 rock_glacial:-153/-153 coastal:-153/-153 river_carve:-3185/-3185 postcarve_refresh:-3185/-3185 velocity_pass:-3185/-3185 glacial_pass:-3185/-3185 coastal_pass:-3185/-3185 hillslope_pass:-3185/-3185 evolve_cycles:-3185/-3185 sediment_fill:-3185/-3185 tidal_flats:-3185/-3185 erode_finish_clamp:-3185/-3185 passes_refresh:-3185/-3185 edifice_pit_fill:-3185/-3185 late_belt_breach:-3185/-3185 supervolcano_row:-3185/-3185 late_kinds:-3185/-3185 flood_basalt_row:-3185/-3185 dry_active_craters:-3185/-3185 lava_benches:-3185/-3185 coast_hold:1/106
+V|v800b|lake_lost_history|after|bed/spill light_block:-153/-153 velocity_pass:-153/-153 climate_on_eroded:-153/-153 glacial_pass:-153/-153 coastal:-153/-153 hillslope_pass:-153/-153 evolve_cycles:-153/-153 sediment_fill:-153/-153 tidal_flats:-153/-153 erode_finish_clamp:-153/-153 edifice_pit_fill:-153/-153 late_belt_breach:-153/-153 supervolcano_row:-153/-153 late_kinds:-153/-153 dry_active_craters:-153/-153 lava_benches:-153/-153 coast_hold:1/106 river_carve:1/2 closing_refresh:1/2 flood_basalt_row:1/2
+V|v800b|lakes_new|bodies=54|cells=15817
+V|v1600b|world|sea_same=true|towns=46->47
+V|v1600b|before|rivers|channel_cells=24711|carved=27121|mouths=266|mouths_of_3_cells_or_less=32|max_order=5|end_sea=84|end_lake=79|end_sunken_hollow=0|end_map_edge=6|end_beside_water=0|END_DRY=97|dry_gap_1=66|gap_2=19|gap_3_5=10|gap_6_40=2|gap_over_40=0|uphill_steps=1346|uphill_max_m=210|bed_not_land=2112|bed_off_10m=34|lifted_mouth_cells=3|lakes_fed=104|lakes_fed_no_outlet=45|links_over_seam=0|dry_ends_at_seam=0
+V|v1600b|before|straight|mouth_at_the_water=4|mouth_within_6_cells=4|of_all_plain_ones=109|within_6=142
+V|v1600b|before|ice_cut|ice_ground=11548|cut=10239|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=2.00|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=1813
+V|v1600b|before|ice_drawn|cells=12435|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=41715|drawn_where_the_ice_never_cut=549|cut_cells_warm_now=3
+V|v1600b|before|vents|domes_and_maars=1|river_cell_inside=0|ring_cut_over_5m=0|deepest_ring_cut_m=0|maars_no_longer_a_hollow=0
+V|v1600b|after|rivers|channel_cells=25080|carved=27442|mouths=270|mouths_of_3_cells_or_less=33|max_order=5|end_sea=180|end_lake=84|end_sunken_hollow=0|end_map_edge=6|end_beside_water=0|END_DRY=0|dry_gap_1=0|gap_2=0|gap_3_5=0|gap_6_40=0|gap_over_40=0|uphill_steps=1335|uphill_max_m=210|bed_not_land=0|bed_off_10m=0|lifted_mouth_cells=0|lakes_fed=105|lakes_fed_no_outlet=46|links_over_seam=0|dry_ends_at_seam=0
+V|v1600b|after|straight|mouth_at_the_water=7|mouth_within_6_cells=7|of_all_plain_ones=147|within_6=147
+V|v1600b|after|ice_cut|ice_ground=11549|cut=10236|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=2.00|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=1818
+V|v1600b|after|ice_drawn|cells=12379|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=0|drawn_where_the_ice_never_cut=549|cut_cells_warm_now=3
+V|v1600b|after|vents|domes_and_maars=1|river_cell_inside=0|ring_cut_over_5m=0|deepest_ring_cut_m=0|maars_no_longer_a_hollow=0
+V|v1600b|old_not_in_new|cells_over_3_away=107|rivers_of_10_cells_or_more=171|of_them_mostly_gone=0|largest_gone=None|top20_mouths_moved=0|
+V|v1600b|new_not_in_old|cells_over_3_away=191|rivers_of_10_cells_or_more=173|of_them_mostly_gone=1|largest_gone=Some((19, 1755, 1106))|top20_mouths_moved=1|(1256,1196) q13867
+V|v1600b|lakes_lost|bodies=280|cells=44791
+V|v1600b|lakes_new|bodies=269|cells=43038
+V|v3200b|world|sea_same=true|towns=52->45
+V|v3200b|before|rivers|channel_cells=34897|carved=32234|mouths=683|mouths_of_3_cells_or_less=120|max_order=5|end_sea=257|end_lake=274|end_sunken_hollow=0|end_map_edge=60|end_beside_water=0|END_DRY=92|dry_gap_1=76|gap_2=9|gap_3_5=7|gap_6_40=0|gap_over_40=0|uphill_steps=662|uphill_max_m=451|bed_not_land=11494|bed_off_10m=707|lifted_mouth_cells=2|lakes_fed=170|lakes_fed_no_outlet=133|links_over_seam=0|dry_ends_at_seam=0
+V|v3200b|before|straight|mouth_at_the_water=26|mouth_within_6_cells=29|of_all_plain_ones=299|within_6=332
+V|v3200b|before|ice_cut|ice_ground=105427|cut=65280|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=8.42|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=42510
+V|v3200b|before|ice_drawn|cells=115695|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=66305|drawn_where_the_ice_never_cut=16204|cut_cells_warm_now=263
+V|v3200b|before|vents|domes_and_maars=1|river_cell_inside=0|ring_cut_over_5m=0|deepest_ring_cut_m=0|maars_no_longer_a_hollow=0
+V|v3200b|after|rivers|channel_cells=35238|carved=37562|mouths=691|mouths_of_3_cells_or_less=118|max_order=5|end_sea=348|end_lake=279|end_sunken_hollow=0|end_map_edge=64|end_beside_water=0|END_DRY=0|dry_gap_1=0|gap_2=0|gap_3_5=0|gap_6_40=0|gap_over_40=0|uphill_steps=582|uphill_max_m=332|bed_not_land=0|bed_off_10m=0|lifted_mouth_cells=0|lakes_fed=174|lakes_fed_no_outlet=133|links_over_seam=0|dry_ends_at_seam=0
+V|v3200b|after|straight|mouth_at_the_water=28|mouth_within_6_cells=28|of_all_plain_ones=338|within_6=339
+V|v3200b|after|ice_cut|ice_ground=105726|cut=65828|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=8.42|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=42241
+V|v3200b|after|ice_drawn|cells=115679|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=0|drawn_where_the_ice_never_cut=16392|cut_cells_warm_now=232
+V|v3200b|after|vents|domes_and_maars=1|river_cell_inside=0|ring_cut_over_5m=0|deepest_ring_cut_m=0|maars_no_longer_a_hollow=0
+V|v3200b|old_not_in_new|cells_over_3_away=688|rivers_of_10_cells_or_more=393|of_them_mostly_gone=3|largest_gone=Some((17, 750, 1026))|top20_mouths_moved=3|(724,899) q37347 (951,1030) q35591 (2047,1080) q9123
+V|v3200b|new_not_in_old|cells_over_3_away=499|rivers_of_10_cells_or_more=397|of_them_mostly_gone=2|largest_gone=Some((38, 1431, 1139))|top20_mouths_moved=4|(67,217) q36144 (951,1009) q35848 (603,765) q17602 (525,708) q9763
+V|v3200b|lakes_lost|bodies=335|cells=57243
+V|v3200b|lake_lost|cells=147|deepest_at=725,899|bed_here_m=1|bed_there_m=1|spill_here_m=213.6|spill_there_m=152.7|volcanic=0.00|q_here=37359|q_there=36
+V|v3200b|lake_lost_history|before|bed/spill light_block:-66/-66 rock_glacial:-66/-66 coastal:-66/-66 river_carve:-66/-66 postcarve_refresh:-66/-66 velocity_pass:-66/-66 glacial_pass:-66/-66 coastal_pass:-66/-66 hillslope_pass:-66/-66 evolve_cycles:-66/-66 sediment_fill:-66/-66 tidal_flats:-66/-66 erode_finish_clamp:-66/-66 passes_refresh:-66/-66 edifice_pit_fill:-66/-66 late_belt_breach:-66/-66 supervolcano_row:-66/-66 late_kinds:-66/-66 flood_basalt_row:-66/-66 dry_active_craters:-66/-66 lava_benches:-66/-66 coast_hold:1/214
+V|v3200b|lake_lost_history|after|bed/spill light_block:-66/-66 velocity_pass:-66/-66 climate_on_eroded:-66/-66 glacial_pass:-66/-66 coastal:-66/-66 hillslope_pass:-66/-66 evolve_cycles:-66/-66 sediment_fill:-66/-66 tidal_flats:-66/-66 erode_finish_clamp:-66/-66 edifice_pit_fill:-66/-66 late_belt_breach:-66/-66 supervolcano_row:-66/-66 late_kinds:-66/-66 dry_active_craters:-66/-66 lava_benches:-66/-66 coast_hold:1/214 river_carve:1/153 closing_refresh:1/153 flood_basalt_row:1/153
+V|v3200b|lakes_new|bodies=337|cells=57172
+V|v3200b|lake_new|cells=186|deepest_at=1572,1061|bed_here_m=3|bed_there_m=903|spill_here_m=438.9|spill_there_m=903.5|volcanic=0.00|q_here=18817|q_there=18527
+V|v3200b|lake_new_history|before|bed/spill light_block:1954/2412 rock_glacial:1954/2412 coastal:1954/2412 river_carve:903/903 postcarve_refresh:903/903 velocity_pass:903/903 glacial_pass:903/903 coastal_pass:903/903 hillslope_pass:903/903 evolve_cycles:903/903 sediment_fill:903/903 tidal_flats:903/903 erode_finish_clamp:903/903 passes_refresh:903/903 edifice_pit_fill:903/903 late_belt_breach:903/903 supervolcano_row:903/903 late_kinds:903/903 flood_basalt_row:903/903 dry_active_craters:903/903 lava_benches:903/903 coast_hold:903/903
+V|v3200b|lake_new_history|after|bed/spill light_block:1954/2412 velocity_pass:1954/2412 climate_on_eroded:1954/2412 glacial_pass:1954/2412 coastal:1954/2412 hillslope_pass:1954/2412 evolve_cycles:1954/2412 sediment_fill:1954/2412 tidal_flats:1954/2412 erode_finish_clamp:1954/2412 edifice_pit_fill:1954/2412 late_belt_breach:2502/2502 supervolcano_row:2502/2502 late_kinds:2502/2502 dry_active_craters:2502/2502 lava_benches:2502/2502 coast_hold:2502/2502 river_carve:3/439 closing_refresh:3/439 flood_basalt_row:3/439
+V|v40k|world|sea_same=true|towns=49->50
+V|v40k|before|rivers|channel_cells=68792|carved=74998|mouths=774|mouths_of_3_cells_or_less=288|max_order=6|end_sea=418|end_lake=126|end_sunken_hollow=0|end_map_edge=35|end_beside_water=0|END_DRY=195|dry_gap_1=167|gap_2=22|gap_3_5=6|gap_6_40=0|gap_over_40=0|uphill_steps=1386|uphill_max_m=2195|bed_not_land=35721|bed_off_10m=126|lifted_mouth_cells=5|lakes_fed=29|lakes_fed_no_outlet=17|links_over_seam=39|dry_ends_at_seam=2
+V|v40k|before|straight|mouth_at_the_water=22|mouth_within_6_cells=28|of_all_plain_ones=141|within_6=165
+V|v40k|before|ice_cut|ice_ground=231832|cut=82049|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=15.36|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=151897
+V|v40k|before|ice_drawn|cells=239710|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=16119|drawn_where_the_ice_never_cut=94781|cut_cells_warm_now=248
+V|v40k|before|vents|domes_and_maars=0|river_cell_inside=0|ring_cut_over_5m=0|deepest_ring_cut_m=0|maars_no_longer_a_hollow=0
+V|v40k|after|rivers|channel_cells=68337|carved=74195|mouths=770|mouths_of_3_cells_or_less=280|max_order=6|end_sea=606|end_lake=132|end_sunken_hollow=0|end_map_edge=32|end_beside_water=0|END_DRY=0|dry_gap_1=0|gap_2=0|gap_3_5=0|gap_6_40=0|gap_over_40=0|uphill_steps=952|uphill_max_m=2009|bed_not_land=0|bed_off_10m=0|lifted_mouth_cells=0|lakes_fed=28|lakes_fed_no_outlet=16|links_over_seam=36|dry_ends_at_seam=1
+V|v40k|after|straight|mouth_at_the_water=25|mouth_within_6_cells=25|of_all_plain_ones=169|within_6=169
+V|v40k|after|ice_cut|ice_ground=233964|cut=122658|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=15.36|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=112417
+V|v40k|after|ice_drawn|cells=239712|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=0|drawn_where_the_ice_never_cut=50728|cut_cells_warm_now=196
+V|v40k|after|vents|domes_and_maars=0|river_cell_inside=0|ring_cut_over_5m=0|deepest_ring_cut_m=0|maars_no_longer_a_hollow=0
+V|v40k|old_not_in_new|cells_over_3_away=247|rivers_of_10_cells_or_more=334|of_them_mostly_gone=0|largest_gone=None|top20_mouths_moved=0|
+V|v40k|new_not_in_old|cells_over_3_away=27|rivers_of_10_cells_or_more=331|of_them_mostly_gone=0|largest_gone=None|top20_mouths_moved=7|(277,963) q89339 (259,526) q66027 (2047,289) q34187 (440,847) q31452 (2011,173) q26171 (239,0) q16507 (265,492) q15241
+V|v40k|lakes_lost|bodies=57|cells=12988
+V|v40k|lakes_new|bodies=56|cells=12952
+V|v800c|world|sea_same=true|towns=48->45
+V|v800c|before|rivers|channel_cells=36475|carved=84803|mouths=46|mouths_of_3_cells_or_less=6|max_order=5|end_sea=3|end_lake=6|end_sunken_hollow=0|end_map_edge=31|end_beside_water=0|END_DRY=6|dry_gap_1=1|gap_2=2|gap_3_5=3|gap_6_40=0|gap_over_40=0|uphill_steps=1111|uphill_max_m=121|bed_not_land=4275|bed_off_10m=334|lifted_mouth_cells=3|lakes_fed=29|lakes_fed_no_outlet=1|links_over_seam=0|dry_ends_at_seam=0
+V|v800c|before|straight|mouth_at_the_water=0|mouth_within_6_cells=0|of_all_plain_ones=4|within_6=7
+V|v800c|before|ice_cut|ice_ground=4027|cut=4486|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=1.46|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=49
+V|v800c|before|ice_drawn|cells=1601|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=48929|drawn_where_the_ice_never_cut=0|cut_cells_warm_now=18
+V|v800c|before|vents|domes_and_maars=3|river_cell_inside=0|ring_cut_over_5m=0|deepest_ring_cut_m=0|maars_no_longer_a_hollow=0
+V|v800c|after|rivers|channel_cells=36615|carved=88872|mouths=48|mouths_of_3_cells_or_less=7|max_order=5|end_sea=16|end_lake=0|end_sunken_hollow=0|end_map_edge=32|end_beside_water=0|END_DRY=0|dry_gap_1=0|gap_2=0|gap_3_5=0|gap_6_40=0|gap_over_40=0|uphill_steps=1005|uphill_max_m=121|bed_not_land=0|bed_off_10m=0|lifted_mouth_cells=0|lakes_fed=31|lakes_fed_no_outlet=0|links_over_seam=0|dry_ends_at_seam=0
+V|v800c|after|straight|mouth_at_the_water=0|mouth_within_6_cells=0|of_all_plain_ones=8|within_6=8
+V|v800c|after|ice_cut|ice_ground=4027|cut=4486|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=1.46|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=49
+V|v800c|after|ice_drawn|cells=1603|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=0|drawn_where_the_ice_never_cut=0|cut_cells_warm_now=18
+V|v800c|after|vents|domes_and_maars=3|river_cell_inside=0|ring_cut_over_5m=0|deepest_ring_cut_m=0|maars_no_longer_a_hollow=0
+V|v800c|old_not_in_new|cells_over_3_away=863|rivers_of_10_cells_or_more=39|of_them_mostly_gone=1|largest_gone=Some((96, 1349, 656))|top20_mouths_moved=1|(1779,843) q3085
+V|v800c|new_not_in_old|cells_over_3_away=740|rivers_of_10_cells_or_more=39|of_them_mostly_gone=1|largest_gone=Some((46, 946, 517))|top20_mouths_moved=2|(1774,1187) q317299 (799,770) q2258
+V|v800c|lakes_lost|bodies=56|cells=227707
+V|v800c|lake_lost|cells=1653|deepest_at=1471,256|bed_here_m=1|bed_there_m=300|spill_here_m=169.0|spill_there_m=300.5|volcanic=0.00|q_here=29540|q_there=1
+V|v800c|lake_lost_history|before|bed/spill light_block:300/300 rock_glacial:300/300 coastal:300/300 river_carve:1/1 postcarve_refresh:1/1 velocity_pass:1/1 glacial_pass:1/1 coastal_pass:1/1 hillslope_pass:1/1 evolve_cycles:1/1 sediment_fill:1/1 tidal_flats:1/1 erode_finish_clamp:1/1 passes_refresh:1/1 edifice_pit_fill:1/1 late_belt_breach:1/169 supervolcano_row:1/169 late_kinds:1/169 flood_basalt_row:1/169 dry_active_craters:1/169 lava_benches:1/169 coast_hold:1/169
+V|v800c|lake_lost_history|after|bed/spill light_block:300/300 velocity_pass:300/300 climate_on_eroded:300/300 glacial_pass:300/300 coastal:300/300 hillslope_pass:300/300 evolve_cycles:300/300 sediment_fill:300/300 tidal_flats:300/300 erode_finish_clamp:300/300 edifice_pit_fill:300/300 late_belt_breach:300/300 supervolcano_row:300/300 late_kinds:300/300 dry_active_craters:300/300 lava_benches:300/300 coast_hold:300/300 river_carve:300/300 closing_refresh:300/300 flood_basalt_row:300/300
+V|v800c|lakes_new|bodies=57|cells=226247
+V|v400c|world|sea_same=true|towns=44->40
+V|v400c|before|rivers|channel_cells=27866|carved=155669|mouths=306|mouths_of_3_cells_or_less=26|max_order=5|end_sea=161|end_lake=0|end_sunken_hollow=0|end_map_edge=19|end_beside_water=0|END_DRY=126|dry_gap_1=94|gap_2=19|gap_3_5=8|gap_6_40=5|gap_over_40=0|uphill_steps=693|uphill_max_m=181|bed_not_land=15579|bed_off_10m=632|lifted_mouth_cells=85|lakes_fed=2|lakes_fed_no_outlet=0|links_over_seam=0|dry_ends_at_seam=0
+V|v400c|before|straight|mouth_at_the_water=6|mouth_within_6_cells=9|of_all_plain_ones=136|within_6=207
+V|v400c|before|ice_cut|ice_ground=20532|cut=15440|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=0.85|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=5691
+V|v400c|before|ice_drawn|cells=4899|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=27275|drawn_where_the_ice_never_cut=405|cut_cells_warm_now=5
+V|v400c|before|vents|domes_and_maars=5|river_cell_inside=0|ring_cut_over_5m=1|deepest_ring_cut_m=62|maars_no_longer_a_hollow=0
+V|v400c|after|rivers|channel_cells=28736|carved=171411|mouths=307|mouths_of_3_cells_or_less=30|max_order=4|end_sea=288|end_lake=0|end_sunken_hollow=0|end_map_edge=19|end_beside_water=0|END_DRY=0|dry_gap_1=0|gap_2=0|gap_3_5=0|gap_6_40=0|gap_over_40=0|uphill_steps=325|uphill_max_m=513|bed_not_land=0|bed_off_10m=0|lifted_mouth_cells=0|lakes_fed=2|lakes_fed_no_outlet=0|links_over_seam=0|dry_ends_at_seam=0
+V|v400c|after|straight|mouth_at_the_water=9|mouth_within_6_cells=9|of_all_plain_ones=205|within_6=205
+V|v400c|after|ice_cut|ice_ground=20661|cut=15514|cut_over_1_cell_from_ice_ground=0|furthest=1|warmest_cut_C=0.85|temp_handed_differs=0|by_up_to_C=0.00|ice_ground_not_cut=5734
+V|v400c|after|ice_drawn|cells=4976|over_1_cell_from_ice_ground=0|furthest=1|stored_temp_off=0|drawn_where_the_ice_never_cut=467|cut_cells_warm_now=5
+V|v400c|after|vents|domes_and_maars=5|river_cell_inside=0|ring_cut_over_5m=2|deepest_ring_cut_m=257|maars_no_longer_a_hollow=0
+V|v400c|old_not_in_new|cells_over_3_away=999|rivers_of_10_cells_or_more=204|of_them_mostly_gone=0|largest_gone=None|top20_mouths_moved=9|(1856,1043) q295483 (625,777) q88267 (588,1284) q12881 (521,508) q11234 (1971,1043) q6779 (1442,287) q5531 (1210,252) q5142 (1120,239) q5120 (567,917) q4668
+V|v400c|new_not_in_old|cells_over_3_away=1272|rivers_of_10_cells_or_more=207|of_them_mostly_gone=1|largest_gone=Some((282, 1460, 649))|top20_mouths_moved=3|(584,607) q65193 (1020,268) q40132 (603,631) q9664
+V|v400c|lakes_lost|bodies=13|cells=1051
+V|v400c|lakes_new|bodies=13|cells=1052

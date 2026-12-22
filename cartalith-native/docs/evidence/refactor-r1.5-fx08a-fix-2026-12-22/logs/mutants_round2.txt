@@ -1,0 +1,40 @@
+control green
+empty_grid_not_skipped KILLED by unit (added after): engine center::tests::a_missing_grid_is_not_turned
+layer_not_held KILLED by cases: FAIL: deleted roads and lanes stay deleted ([14, 4, [12, 3]])
+network_not_turned KILLED by cases: FAIL: deleted roads and lanes stay deleted ([12, 4, [12, 3]])
+landmasses_not_followed KILLED by unit (extended after): regen_turn::tests::a_recorded_years_borders_turn
+year_towns_not_turned KILLED by cases: FAIL: live: on the turned map ([{ "tid": 3, "x": 85, "y": 123, "name": "Ghalbahrghaltazdune", "kind": "capital", "faction": 3, "capital": tr
+year_borders_not_turned KILLED by unit: regen_turn::tests::a_recorded_years_borders_turn
+held_layer_not_saved KILLED by cases: FAIL: reopened: the added faction is back with its town ({  })
+held_years_borders_not_saved KILLED by cases: FAIL: reopened: a year's borders turned too ([[-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -
+borders_not_turned KILLED by cases: FAIL: live: the painted border is where the town is
+two_on_one_spot KILLED by unit: regen_keep::tests::a_hand_placed_settlement_is_put_back_or_waits regen_keep::tests::a_spot_the_user_built_on_is_not_shar
+taken_edit_lost KILLED by unit: regen_keep::tests::a_spot_the_user_built_on_is_not_shared
+clear_ways_not_recorded KILLED by cases: FAIL: also where other towns stand ([["Sevjuniana → Arcjunjunlucforum", "Arcjunjunlucforum → Aelsila\'elshade", "Aelsila\'elshade → Velielsh
+old_save_row_missing KILLED by unit: regen_keep::tests::an_older_save_says_that_removals_come_back
+undo_survives_a_turn KILLED by cases: FAIL: nothing can be undone
+mark_undo_survives_a_turn SURVIVED: a mark's undo step is refused anyway once the marks have moved, so nothing shows
+t_labels KILLED by cases: FAIL: labels turned at once ([[["L", 50.5]], [["L", 199.5]]])
+t_icons KILLED by cases: FAIL: icons turned at once ([[["mountain", 120.0]], [["mountain", 13.0]]])
+t_pins KILLED by cases: FAIL: pins turned at once ([[["P", 51.25]], [["P", 200.25]]])
+t_ways KILLED by cases: FAIL: ways turned at once ([[[98.66, 99.0, 101.0, 101.0, 102.0, 103.0, 105.0, 106.0, 134.0, 125.0]], [[247.66, 248.0, 250.0, 250.0, 251.0, 2
+t_routes KILLED by cases: FAIL: routes turned at once ([[[208.0, 210.0, 211.8, 215.0, 218.0, 221.0, 224.0, 227.0, 229.0, 232.0, 234.0, 235.0, 238.0, 240.0, 242.0, 245
+t_journeys KILLED by cases: FAIL: journeys turned at once ([[[208.0, 210.0, 211.8, 215.0, 218.0, 221.0, 224.0, 227.0, 229.0, 232.0, 234.0, 235.0, 238.0, 240.0, 242.0, 2
+t_region KILLED by cases: FAIL: region turned at once ([[["", 20.0]], [["", 169.0]]])
+t_forced_lakes KILLED by cases: FAIL: lakes turned at once ([[89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 1
+t_label_edits KILLED by cases: FAIL: label edits turned at once ([[[-107.0, 17.349]], [[0.0, 17.349]]])
+t_landmark_names KILLED by cases: FAIL: landmark names turned at once ([[["", 214.0]], [["", 107.0]]])
+t_conflicts KILLED by cases: FAIL: conflicts turned at once ([[[130.0]], [[23.0]]])
+t_colour_marks KILLED by cases: FAIL: colour marks turned at once ([[[32.0, 44.8], [153.6, 166.4]], [[46.6, 59.4], [181.0, 193.8]]])
+t_frozen_towns KILLED by unit: regen_turn::tests::a_frozen_town_turns_with_its_pins
+t_town_pins KILLED by unit: regen_turn::tests::a_frozen_town_turns_with_its_pins
+t_paint KILLED by cases: FAIL: paint turned at once ([[105, 106, 107, 108, 109, 110, 111], [0, 1, 2, 3, 4, 254, 255]])
+t_paint_gate KILLED by cases: FAIL: land paint stays off the lake where it lies now ([34, 29])
+t_sculpt_draft KILLED by cases: FAIL: the sculpt draft turned, on both sides of the edge ([{ "index": 0, "hidden": false, "feature": "hills", "label": "Hills", "point_count
+t_one_side_of_the_edge KILLED by cases: FAIL: the sculpt draft turned, on both sides of the edge ([{ "index": 0, "hidden": false, "feature": "hills", "label": "Hills", "point_count
+t_resupply_stops KILLED by unit: regen_turn::tests::a_journeys_stops_turn_with_its_route
+turned_twice KILLED by cases: FAIL: live: pins not turned again ([[["P", 93.25], ["After", 159.0]], [["P", 200.25], ["After", 10.0]]])
+open_reads_unrepaired KILLED by damaged saves: FAIL: its water, heights and climate can be read
+project_open_says_nothing KILLED by damaged saves: and says how many cells in which map, first (run by hand: the probe hung on this mutant and was mended)
+damaged_atlas_stays KILLED by damaged saves: tiles baked before are gone, the key being the same
+note_keeps_thin_space NOT RUN: a check was added instead (case dangling, "a note's numbers are plain")

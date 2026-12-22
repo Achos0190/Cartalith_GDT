@@ -1,0 +1,64 @@
+shell: merged
+exo_m1 exit 1 50s script_errors 0 lines 233
+EXO S3V wrong at pin 1 wanted [38, 39, "Wahabedqirfarwell", (523.9893, 1159.652)] got tid 37 selection { "kind": "settlement", "id": 36 } previous pin 37 marker now { "kind": "settlement", "id": 38 } wanted row { "x": 229, "y": 269, "name": "Wahabedqirfarwell", "population": 0, "kind": "hamlet", "faction": 3, "capital": false, "coastal": false, "tid": 39, "founded": -60, "bank": (0.104781, -0.4027
+EXO FAIL a press selects the town under it  -- 1 of 25 wrong  Wahabedqirfarwell opened ["Wynoraglen"]
+EXO FAIL the right dock's place is the town pressed  -- 1 of 25 wrong
+EXO RESULT FAIL checks=17 fails=2
+exo_m2 exit 1 48s script_errors 0 lines 231
+EXO S3V wrong at pin 1 wanted [38, 39, "Wahabedqirfarwell", (523.9893, 1159.652)] got tid 37 selection { "kind": "settlement", "id": 36 } previous pin 37 marker now { "kind": "settlement", "id": 38 } wanted row { "x": 229, "y": 269, "name": "Wahabedqirfarwell", "population": 0, "kind": "hamlet", "faction": 3, "capital": false, "coastal": false, "tid": 39, "founded": -60, "bank": (0.105879, -0.4070
+EXO FAIL a press selects the town under it  -- 1 of 25 wrong  Wahabedqirfarwell opened ["Wynoraglen"]
+EXO FAIL the right dock's place is the town pressed  -- 1 of 25 wrong
+EXO RESULT FAIL checks=17 fails=2
+exo_m3 exit 1 50s script_errors 0 lines 227
+EXO S3V wrong at pin 1 wanted [38, 39, "Wahabedqirfarwell", (523.9893, 1159.652)] got tid 37 selection { "kind": "settlement", "id": 36 } previous pin 37 marker now { "kind": "settlement", "id": 38 } wanted row { "x": 229, "y": 269, "name": "Wahabedqirfarwell", "population": 0, "kind": "hamlet", "faction": 3, "capital": false, "coastal": false, "tid": 39, "founded": -60, "bank": (0.105879, -0.4070
+EXO FAIL a press selects the town under it  -- 1 of 25 wrong  Wahabedqirfarwell opened ["Wynoraglen"]
+EXO FAIL the right dock's place is the town pressed  -- 1 of 25 wrong
+EXO RESULT FAIL checks=17 fails=2
+exo_m4 exit 0 52s script_errors 0 lines 297
+EXO RESULT PASS checks=17 fails=0
+exo_m5 exit 0 50s script_errors 0 lines 303
+EXO RESULT PASS checks=17 fails=0
+legacy2 exit 1 9s script_errors 0 lines 122
+LEGACYIMPORT FAIL  NEGATIVE CONTROL: points far from every mark show no difference  -- 39 of 41 quiet
+LEGACYIMPORT ---- 1 FAILED ----
+shell: r1.5-shell-bugs
+exo_b1 exit 1 49s script_errors 0 lines 237
+EXO S3V wrong at pin 1 wanted [38, 39, "Wahabedqirfarwell", (523.9893, 1159.652)] got tid 37 selection { "kind": "settlement", "id": 36 } previous pin 37 marker now { "kind": "settlement", "id": 38 } wanted row { "x": 229, "y": 269, "name": "Wahabedqirfarwell", "population": 0, "kind": "hamlet", "faction": 3, "capital": false, "coastal": false, "tid": 39, "founded": -60, "bank": (0.105879, -0.4070
+EXO FAIL a press selects the town under it  -- 1 of 25 wrong  Wahabedqirfarwell opened ["Wynoraglen"]
+EXO FAIL the right dock's place is the town pressed  -- 1 of 25 wrong
+EXO RESULT FAIL checks=17 fails=2
+exo_b2 exit 1 48s script_errors 0 lines 231
+EXO S3V wrong at pin 1 wanted [38, 39, "Wahabedqirfarwell", (523.9893, 1159.652)] got tid 37 selection { "kind": "settlement", "id": 36 } previous pin 37 marker now { "kind": "settlement", "id": 38 } wanted row { "x": 229, "y": 269, "name": "Wahabedqirfarwell", "population": 0, "kind": "hamlet", "faction": 3, "capital": false, "coastal": false, "tid": 39, "founded": -60, "bank": (0.104781, -0.4027
+EXO FAIL a press selects the town under it  -- 1 of 25 wrong  Wahabedqirfarwell opened ["Wynoraglen"]
+EXO FAIL the right dock's place is the town pressed  -- 1 of 25 wrong
+EXO RESULT FAIL checks=17 fails=2
+exo_b3 exit 0 50s script_errors 0 lines 310
+EXO RESULT PASS checks=17 fails=0
+exo_b4 exit 0 50s script_errors 0 lines 309
+EXO RESULT PASS checks=17 fails=0
+exo_b5 exit 0 52s script_errors 0 lines 298
+EXO RESULT PASS checks=17 fails=0
+shell: claude/codebase-refactor
+legacy_base exit 1 9s script_errors 2 lines 136
+SCRIPT ERROR: Out of bounds get index '4' (on base: 'Array')
+SCRIPT ERROR: Out of bounds get index '4' (on base: 'Array')
+LEGACYIMPORT FAIL  NEGATIVE CONTROL: points far from every mark show no difference  -- 39 of 41 quiet
+LEGACYIMPORT ---- 1 FAILED ----
+factionhub_desktop: PASS exit=0 wall=69s frames=28 script_errors=0 fails=0
+factionhub_phone: PASS exit=0 wall=73s frames=29 script_errors=0 fails=0
+declutter_desktop: PASS exit=0 wall=20s frames=5 script_errors=0 fails=0
+declutter_phone: PASS exit=0 wall=36s frames=5 script_errors=0 fails=0
+factionhub_phone_b: PASS exit=0 wall=72s frames=29 script_errors=0 fails=0
+shell: merged
+factionhub_desktop: PASS exit=0 wall=68s frames=28 script_errors=0 fails=0
+factionhub_phone: PASS exit=0 wall=73s frames=29 script_errors=0 fails=0
+declutter_desktop: PASS exit=0 wall=20s frames=5 script_errors=0 fails=0
+declutter_phone: PASS exit=0 wall=35s frames=5 script_errors=0 fails=0
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+declutter desktop             2      2    1        334        0       70          0  PASS
+declutter phone               2      2    1        702        0       70          0  PASS
+factionhub desktop            0     28    0       4853      229      576          0  PASS
+      i info: factionhub_desktop_military.png: 229 px outside the mask, bbox x294..1599 y475..588 (frame 1600x900)
+factionhub phone              0     29    0        327        0      621          0  PASS
+4 cells, 65 frames compared, 1337 reference check lines, 0 cell(s) failed -> PASS
+CHAINC

@@ -15,9 +15,11 @@ extends Node
 ##   1. NO OFFER before Apply, and none when Apply did not rebuild (the switch off, or live-only keys).
 ##   2. OFFER after "Apply and regenerate": a button reading "Undo and regenerate", enabled once the
 ##      rebuild finished.
-##   3. ONE PRESS: starts EXACTLY one generate, restores all five settings, and the world digest
-##      equals the pre-Apply digest (generation is deterministic in settings and seed); the card and its
-##      group read undone; the grouped stack did not grow (no second undo stack); Redo is offered.
+##   3. ONE PRESS: starts EXACTLY one generate and restores all five settings; the card and its group read undone; the
+##      grouped stack did not grow (no second undo stack); Redo is offered. The world is the previous one (generation is
+##      deterministic in settings and seed), which takes two checks since a regenerate never deals a number twice (FX-08):
+##      a. everything but the numbers of places, roads, provinces and landmasses is the same, a road being known by the towns it joins;
+##      b. a town that carries a note has its number still, and no number of before names another town now.
 ##   4. V13: the offer is disabled while a world generates, and once used.
 ##   5. NEWEST ONLY: with a newer group on top the older card's offer is disabled with its reason, and
 ##      pressing it changes nothing and starts no generate.
@@ -103,6 +105,76 @@ func _digest() -> Dictionary:
 	return (_bridge.edit_state_digest() as Dictionary).duplicate()
 
 
+## The world as a person sees it: the digest without its one part that holds numbers (`ways_generated`), and every place,
+## road, lane, province, landmass, faction and claimed cell without them. Lists are sorted, because a number can also decide
+## the order. A road names the towns at its ends by number (`town_a`, `town_b`, absent at an end without one): here they go by name. Reads only.
+func _world_without_numbers() -> Dictionary:
+	var g = _bridge.world_gen
+	var out := _digest()
+	_ok(out.has("ways_generated"), "(the digest still has the part that is left out here)")
+	out.erase("ways_generated")
+	var named := {}
+	var towns: Array = g.get_settlements()
+	for t in towns:
+		named[int(t["tid"])] = [t["name"], t["x"], t["y"]]
+	var bare := func(row: Dictionary, number: String) -> Dictionary:
+		var d := row.duplicate()
+		d.erase(number)
+		return d
+	var sorted := func(rows: Array) -> Array:
+		var a := rows.map(func(q): return var_to_str(q))
+		a.sort()
+		return a
+	out["towns"] = sorted.call(towns.map(func(t): return bare.call(t, "tid")))
+	out["roads"] = sorted.call(g.get_roads().map(func(w):
+		var d: Dictionary = bare.call(w, "tid")
+		for end in ["town_a", "town_b"]:
+			if d.has(end):
+				d[end] = named.get(int(d[end]), "a number no town has")
+		return d))
+	out["lanes"] = sorted.call(g.get_sea_routes().map(func(w): return bare.call(w, "tid")))
+	out["provinces"] = sorted.call(g.get_provinces().map(func(q): return bare.call(q, "id")))
+	out["lands"] = sorted.call(g.get_continents().map(func(q): return bare.call(q, "id")))
+	out["factions"] = sorted.call(_bridge.get_factions())
+	out["claims"] = _bridge.territory_texture().get_image().get_data().hex_encode().md5_text()
+	return out
+
+
+## The parts of two worlds that differ, each with the first row that does.
+func _differs(a: Dictionary, b: Dictionary) -> Array:
+	var out := []
+	for k in a:
+		if a[k] != b.get(k):
+			var row = a[k].filter(func(q): return q not in b[k]).slice(0, 1) if a[k] is Array else a[k]
+			out.append("%s %s" % [k, str(row).left(220)])
+	return out
+
+
+## Which town each number names: `tid -> [name, x, y]`.
+func _numbers() -> Dictionary:
+	var out := {}
+	for t in _bridge.settlements():
+		out[int(t["tid"])] = [String(t["name"]), int(t["x"]), int(t["y"])]
+	return out
+
+
+## A note on every second town, in a vault of this probe's own under the scratch user folder. Returns their numbers. Must run
+## before the first Apply, so that the rebuild has notes to keep apart.
+func _note_towns() -> Array:
+	var dir := OS.get_user_data_dir().path_join("undoregen_vault")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var f := FileAccess.open(dir.path_join("N.md"), FileAccess.WRITE)
+	f.store_string("# N\n")
+	f.close()
+	_bridge.world_gen.vault_connect(dir, "undoregen")
+	var out := []
+	for i in range(0, _bridge.settlements().size(), 2):
+		var t: Dictionary = _bridge.settlements()[i]
+		if bool(_bridge.world_gen.vault_attach("settlement", int(t["tid"]), String(t["name"]), "N.md", "").get("ok", false)):
+			out.append(int(t["tid"]))
+	return out
+
+
 func _generate() -> void:
 	## Through the New World dialog's own request, because "Apply and regenerate" rebuilds from THAT dialog's
 	## seed and size (`NewWorldDialog.generate_checked`): the world a press rebuilds is the previous world
@@ -121,6 +193,9 @@ func _wait_idle() -> void:
 	while _bridge.generating:
 		await get_tree().create_timer(0.2).timeout
 	await _settle(45)  ## the busy overlay fades out over about half a second
+	## A rebuild that leaves a town with a note without a place opens the waiting list, over the card this probe presses.
+	for d in get_tree().root.find_children("WaitingList", "AcceptDialog", true, false):
+		d.hide()
 	if _app.open_project_dialog:
 		_app.open_project_dialog.hide()
 
@@ -207,7 +282,11 @@ func _ready() -> void:
 
 	print("== 1. no offer before Apply, none without a rebuild ==")
 	var peak0 := float(_bridge.param_get("peak_m"))
+	var noted := _note_towns()
+	_ok(noted.size() >= 3, "(control: %d towns carry a note)" % noted.size())
 	var d0 := _digest()
+	var world0 := _world_without_numbers()
+	var numbers0 := _numbers()
 	var card := _propose(WANT, "generate", "Less ocean moisture and a lower relief ceiling.")
 	_ok(card.get("undo_regen") == null, "no offer before Apply")
 	DccSettings.set_llm_value("regen_on_apply", false)
@@ -282,7 +361,12 @@ func _ready() -> void:
 	await _wait_idle()
 	_ok(_gen_started == g0 + 1, "EXACTLY one generate for the press (%d)" % (_gen_started - g0))
 	_ok(absf(float(_bridge.param_get("peak_m")) - peak0) < 1e-9 and absf(float(_bridge.param_get("tect.alpha")) - 0.85) < 1e-9, "the previous settings are back (peak_m %.0f, tect.alpha %.2f)" % [float(_bridge.param_get("peak_m")), float(_bridge.param_get("tect.alpha"))])
-	_ok(_digest() == d0, "the world is the previous world again (digest equals the pre-Apply digest)")
+	var apart := _differs(world0, _world_without_numbers())
+	_ok(apart.is_empty() and world0["towns"].size() > 5 and world0["roads"].size() > 5, "a. the world is the previous world again, all but its numbers (%d towns, %d roads) %s" % [world0["towns"].size(), world0["roads"].size(), str(apart)])
+	var numbers1 := _numbers()
+	_ok(noted.all(func(n): return numbers1.get(n) == numbers0[n]), "b. every town that carries a note has its number: %s" % str(noted.filter(func(n): return numbers1.get(n) != numbers0[n])))
+	_ok(numbers0.keys().all(func(n): return numbers1.get(n, numbers0[n]) == numbers0[n]), "b. no number of before names another town now")
+	_ok(numbers0.keys().any(func(n): return not numbers1.has(n)), "(control: some number was dealt anew, %d of %d are gone)" % [numbers0.keys().filter(func(n): return not numbers1.has(n)).size(), numbers0.size()])
 	_ok(card["state"] == "undone" and String(_app.undo_groups.state_of(int(card["group_id"]))) == "undone", "the card and its group read undone")
 	_ok(_app.undo_groups.groups.size() == n_groups, "through the existing grouped stack, no second one (%d groups)" % _app.undo_groups.groups.size())
 	_ok(_app.undo_groups.wants_redo(), "Edit > Redo can re-apply the settings")

@@ -1,6 +1,7 @@
 extends RefCounted
-## Ruling JR (owner, 2026-12-07): a sculpted world locks Generate until the user ticks "I understand generating
-## discards my sculpting". Real shell, real input, one form per launch (desktop, tablet, phone; text size and UI scale
+## Ruling JR (owner, 2026-12-07): a sculpted world locks Generate until the user ticks "I understand my sculpting is
+## lost". **Since FX-08b (Ruling LC item 12, NQ-1) only while Generate would make another world**: the open world made again
+## keeps its sculpting, so every lock check here first asks for another seed (`_other_seed`). Real shell, real input, one form per launch (desktop, tablet, phone; text size and UI scale
 ## come from the launcher's settings file and `--ui-scale`).
 ##
 ## Checks, in order (each prints ok / FAIL; the launcher exits 1 on any FAIL):
@@ -20,7 +21,7 @@ extends RefCounted
 ##   C6  a world saved with a draft and reopened (after a fresh generate) is locked; the fresh world was not.
 ##   C7  (2026-12-08) the discard question is usable on this form: its title drawn, every line inside the screen, both
 ##       answers on screen and tappable; a real tap on Cancel leaves the world and its stamp, a real tap on
-##       "Regenerate and discard" regenerates. Red on the phone while it was a stock `ConfirmationDialog`.
+##       "Generate without my work" regenerates. Red on the phone while it was a stock `ConfirmationDialog`.
 ##   C10 (Ruling JT item 2, 2026-12-08) the save's committed-sculpt marker: commit the reopened draft, save (the
 ##       archive's `drafts/sculpt.json` carries `"committed":true`), reopen -> locked with an empty draft; an unsculpted
 ##       world's save carries no `committed` key and reopens unlocked; the committed world reopened, unlocked by a real
@@ -273,7 +274,7 @@ func _check_discard_layout(d: AcceptDialog) -> Dictionary:
 		var r := DriveCtx.rect_of(lab)
 		if lab.text.strip_edges().to_upper() == "REGENERATE THIS WORLD?":
 			title_drawn = true
-		if lab.text.begins_with("Generating rebuilds the world"):
+		if lab.text.begins_with("The seed is different"):
 			prose_seen = true
 		if not screen.encloses(r.grow(-0.5)):
 			outside.append("%s @ %s" % [lab.text.left(24), str(r)])
@@ -283,7 +284,7 @@ func _check_discard_layout(d: AcceptDialog) -> Dictionary:
 	_check_card_hugs_content(d)
 	var out := {}
 	var floor_px := 44.0 if _touch else 1.0
-	for t in ["Cancel", "Regenerate and discard"]:
+	for t in ["Cancel", "Generate without my work"]:
 		var b := _button_in(d, t)
 		var r := DriveCtx.rect_of(b) if b != null else Rect2()
 		## A touch form's floor is 44 dp, which is 44 window px times the root's content scale.
@@ -333,7 +334,7 @@ func _check_card_hugs_content(d: AcceptDialog) -> void:
 				text_low = maxf(text_low, r.end.y)
 			if (ctl as Label).text.strip_edges().to_upper() == "REGENERATE THIS WORLD?":
 				title_bottom = r.end.y
-		elif (ctl as Button).text.strip_edges() in ["Cancel", "Regenerate and discard"]:
+		elif (ctl as Button).text.strip_edges() in ["Cancel", "Generate without my work"]:
 			btn_top = minf(btn_top, r.position.y)
 	var card_bottom := float(d.position.y + d.size.y) * f
 	var screen_h: float = _app.get_tree().root.size.y
@@ -350,6 +351,7 @@ func _stamp(fx: float) -> void:
 	_bridge.sculpt_add_point(gs.x * fx, gs.y * 0.50)
 	_bridge.sculpt_add_point(gs.x * (fx + 0.04), gs.y * 0.52)
 	_bridge.sculpt_end_stroke()
+	_other_seed()
 	await _frames(6)
 
 
@@ -358,7 +360,12 @@ func _stamp(fx: float) -> void:
 func _small_world(s: int) -> void:
 	_bridge.generate({"seed": s, "width_km": 400.0, "grid_w": 256, "grid_h": 160, "archetype": "", "villages": true, "sea_level": 0.45}, true)
 	await _wait_idle()
-	_app.new_world_dialog.adopt_opened_world(s, _bridge.grid_size())
+	_app.new_world_dialog.adopt_opened_world(s, _bridge.grid_size(), _bridge.last_width_km)
+
+
+## Asks for a world other than the open one: the only Generate that still loses the sculpting.
+func _other_seed() -> void:
+	_app.new_world_dialog.seed_input.value = int(_bridge.world_gen.get_seed()) + 1
 
 
 ## The dock's Generate button brought on screen (the phone's sheet pulled up first).
@@ -513,6 +520,11 @@ func run(ctx) -> void:
 
 	# C1 one stamp locks
 	await _stamp(0.40)
+	_app.new_world_dialog.seed_input.value = int(_bridge.world_gen.get_seed())
+	await _frames(6)
+	_check("C1 at the world's own seed the sculpting is kept, so nothing is locked", not _bridge.generate_locked() and not _ww._gen_btn.disabled)
+	_other_seed()
+	await _frames(6)
 	_check("setup: a stamp is on the draft", _bridge.sculpt_stamp_count() == 1, str(_bridge.sculpt_stamp_count()))
 	gb = await _gen_btn()
 	var cb: CheckBox = _ww._gen_lock_cb
@@ -634,14 +646,13 @@ func run(ctx) -> void:
 	await _frames(6)
 	_check("C4b the box unlocks again", not _bridge.generate_locked())
 	var s3b := _gen_starts
-	_app._run_pipeline()
-	await _ctx.wait(0.5)
-	_check("C3b positive control: the tool-options _run_pipeline generates once unlocked", _gen_starts == s3b + 1, "starts %d->%d" % [s3b, _gen_starts])
+	await _run_and_answer()
+	_check("C3b positive control: the tool-options _run_pipeline asks and generates once unlocked", _gen_starts == s3b + 1, "starts %d->%d" % [s3b, _gen_starts])
 	await _wait_idle()
 	_check("C3b a generate clears the lock state (the world holds no sculpting now)", not _bridge.generate_locked() and not _ww._gen_lock_cb.visible)
 
 	# C7 the discard question's destructive answer, by a real tap: stamp, unlock by the box, Generate, then
-	# "Regenerate and discard" regenerates (one generation, the stamp gone).
+	# "Generate without my work" regenerates (one generation, the stamp gone).
 	await _stamp(0.35)
 	gb = await _gen_btn()
 	await _reveal(cb)
@@ -653,16 +664,16 @@ func run(ctx) -> void:
 	await _ctx.wait(0.8)
 	var dq2 := _discard_dialog()
 	_check("C7 setup: the unlocked Generate asks the discard question again", dq2 != null and _gen_starts == s7b)
-	var ok_btn: Button = _button_in(dq2, "Regenerate and discard") if dq2 != null else null
+	var ok_btn: Button = _button_in(dq2, "Generate without my work") if dq2 != null else null
 	if ok_btn != null:
 		await _tap(DriveCtx.rect_of(ok_btn).get_center())
 		await _ctx.wait(0.5)
-		_check("C7 a real tap on \"Regenerate and discard\" closes the question and regenerates",
+		_check("C7 a real tap on \"Generate without my work\" closes the question and regenerates",
 			_discard_dialog() == null and _gen_starts == s7b + 1, "open=%s starts %d->%d" % [str(_discard_dialog() != null), s7b, _gen_starts])
 		await _wait_idle()
 		_check("C7 ... and the regenerated world holds no stamp", _bridge.sculpt_stamp_count() == 0, str(_bridge.sculpt_stamp_count()))
 	else:
-		_check("C7 the \"Regenerate and discard\" answer exists", false)
+		_check("C7 the \"Generate without my work\" answer exists", false)
 	await _close_discard()
 
 	# C5 commit keeps it locked
@@ -686,6 +697,7 @@ func run(ctx) -> void:
 	_check("C6 a different, fresh world is not locked", not _bridge.generate_locked())
 	var opened: bool = await _app._load_project(path)
 	await _wait_idle()
+	_other_seed()
 	gb = await _gen_btn()
 	_check("C6 the saved world reopened with its draft", opened and _bridge.sculpt_stamp_count() > 0, "opened=%s stamps=%d" % [str(opened), _bridge.sculpt_stamp_count()])
 	_check("C6 ... and Generate is locked again", _bridge.generate_locked() and gb.disabled and gb.icon != null and not _ww._gen_lock_cb.button_pressed)
@@ -717,8 +729,7 @@ func run(ctx) -> void:
 	await _frames(6)
 	_check("C10c setup: the reopened committed world unlocks by a real tap on the box", not _bridge.generate_locked())
 	var s9 := _gen_starts
-	_app._run_pipeline()
-	await _ctx.wait(0.5)
+	await _run_and_answer()
 	await _wait_idle()
 	_check("C10c setup: Generate ran", _gen_starts == s9 + 1, "starts %d->%d" % [s9, _gen_starts])
 	var p_regen := OS.get_user_data_dir().path_join("jt_regen.ctl")
@@ -729,6 +740,17 @@ func run(ctx) -> void:
 	_check("C10c ... and reopens unlocked", not _bridge.sculpt_committed() and not _bridge.generate_locked() and not gb.disabled)
 	await _shot("07_regenerated_reopened_unlocked")
 	_log("jr lock drive (%s): %d checks, %d failure(s)" % [_form, _checks, _fails])
+
+
+## The tool-options route, and the answer that runs it.
+func _run_and_answer() -> void:
+	_app._run_pipeline()
+	await _ctx.wait(0.8)
+	var d := _discard_dialog()
+	var b: Button = _button_in(d, "Generate without my work") if d != null else null
+	if b != null:
+		b.pressed.emit()
+	await _ctx.wait(0.5)
 
 
 ## Saves the open world to `path` through the shell's own writer (`DccApp._write_project`) and waits for it.
@@ -745,6 +767,7 @@ func _save(path: String) -> void:
 func _reopen(path: String) -> Button:
 	await _app._load_project(path)
 	await _wait_idle()
+	_other_seed()
 	var b := await _gen_btn()
 	await _frames(6)
 	return b

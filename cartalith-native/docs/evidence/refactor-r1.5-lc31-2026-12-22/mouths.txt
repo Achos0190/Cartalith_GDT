@@ -1,0 +1,9 @@
+V|v40k|new|more	sea_mouths=607|shut=0|worst_shut_m=0|shut_and_no_run=0|river_cells_in_the_sea=0
+V|v800c|new|more	sea_mouths=9|shut=0|worst_shut_m=0|shut_and_no_run=0|river_cells_in_the_sea=0
+V|v400c|new|more	sea_mouths=289|shut=0|worst_shut_m=0|shut_and_no_run=0|river_cells_in_the_sea=0
+V|vice2400|new|more	sea_mouths=195|shut=0|worst_shut_m=0|shut_and_no_run=0|river_cells_in_the_sea=0
+V|near150_4242|new|more	sea_mouths=224|shut=0|worst_shut_m=0|shut_and_no_run=0|river_cells_in_the_sea=0
+V|b800_4242|new|more	sea_mouths=129|shut=1|worst_shut_m=18|shut_and_no_run=1|river_cells_in_the_sea=0
+V|w40k_31337|new|more	sea_mouths=1073|shut=0|worst_shut_m=0|shut_and_no_run=0|river_cells_in_the_sea=0
+V|b3200_810621|new|more	sea_mouths=307|shut=1|worst_shut_m=1|shut_and_no_run=1|river_cells_in_the_sea=0
+V|near60_4242|new|more	sea_mouths=352|shut=0|worst_shut_m=0|shut_and_no_run=0|river_cells_in_the_sea=0

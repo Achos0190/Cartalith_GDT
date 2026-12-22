@@ -1417,32 +1417,12 @@ fn u8c(c: (u8, u8, u8)) -> Rgb {
 }
 
 /// `bilC` (reference HTML line 5537): bilinear sample of a coarse `ww*wh`
-/// grid at a fractional `(fx, fy)`, with optional x-wrap. The Wind/Ocean
-/// debug views are the only callers -- both source fields live on a coarse
-/// grid (`min(GW,240)` wide) the way the reference's own `wind`/`ocean`
-/// preview objects do, and this is how the reference upsamples that coarse
-/// grid back onto the full `GW*GH` raster.
+/// grid at a fractional `(fx, fy)`, with optional x-wrap:
+/// [`cartalith_terrain::bil_c`], or 0 on an empty grid, which that one must not
+/// be given. Callers: the Wind and Ocean views, [`flow_fx_raster`], and
+/// `info_tile.rs`, whose windows and patches never wrap.
 pub(crate) fn bil_c(a: &[f32], fx: f64, fy: f64, ww: usize, wh: usize, wrap_x: bool) -> f64 {
-    if ww == 0 || wh == 0 {
-        return 0.0;
-    }
-    let fx = if wrap_x {
-        fx.rem_euclid(ww as f64)
-    } else {
-        fx.clamp(0.0, (ww - 1) as f64)
-    };
-    let fy = fy.clamp(0.0, (wh - 1) as f64);
-    let x0 = fx as usize;
-    let y0 = fy as usize;
-    let x1 = if x0 + 1 >= ww { if wrap_x { 0 } else { ww - 1 } } else { x0 + 1 };
-    let y1 = if y0 + 1 >= wh { wh - 1 } else { y0 + 1 };
-    let tx = fx - x0 as f64;
-    let ty = fy - y0 as f64;
-    let v00 = a[y0 * ww + x0] as f64;
-    let v01 = a[y0 * ww + x1] as f64;
-    let v10 = a[y1 * ww + x0] as f64;
-    let v11 = a[y1 * ww + x1] as f64;
-    (v00 * (1.0 - tx) + v01 * tx) * (1.0 - ty) + (v10 * (1.0 - tx) + v11 * tx) * ty
+    if ww == 0 || wh == 0 { 0.0 } else { cartalith_terrain::bil_c(a, fx, fy, ww, wh, wrap_x) }
 }
 
 /// Encoding half-range of [`flow_fx_raster`]'s packed vectors, in the same
@@ -1610,7 +1590,7 @@ pub fn territory_influence(f: &FieldRefs) -> Option<cartalith_civ::TerritoryInfl
     if f.gw == 0 || f.gh == 0 || !settlements.iter().any(|s| s.placement.capital) {
         return None;
     }
-    let cost = cartalith_civ::build_travel_cost(f.field, f.gw, f.gh, f.sea_level);
+    let cost = cartalith_civ::build_travel_cost(f.field, f.gw, f.gh, f.sea_level, f.world);
     Some(cartalith_civ::territory_influence(settlements, &cost, f.gw, f.gh, f.world))
 }
 
@@ -1874,7 +1854,7 @@ pub fn wildlife_regions(f: &FieldRefs) -> Option<cartalith_civ::wildlife::Ecoreg
     let slope_n = build_slope_field(f.field, f.gw, f.gh, f.world);
     let soil = build_soil_fertility(&lith, f.temperature, f.rainfall, &slope_n, f.age_field);
     let flow_thresh = cartalith_hydrology::river_flow_thresh(f.gw, f.gh, f.gw, f.map_width_km);
-    let water = build_water_access(f.flow_discharge, f.field, f.gw, f.gh, sea, flow_thresh);
+    let water = build_water_access(f.flow_discharge, f.field, f.gw, f.gh, sea, flow_thresh, f.world);
     let biome = build_biome_raster(wb, f.temperature, f.rainfall);
     let carry = build_carrying_capacity(
         &soil,
@@ -2336,7 +2316,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
         }
         "water" => {
             let flow_thresh = cartalith_hydrology::river_flow_thresh(f.gw, f.gh, f.gw, f.map_width_km);
-            let water = build_water_access(f.flow_discharge, f.field, f.gw, f.gh, sea, flow_thresh);
+            let water = build_water_access(f.flow_discharge, f.field, f.gw, f.gh, sea, flow_thresh, f.world);
             for (i, &wv) in water.iter().enumerate().take(n) {
                 if is_water(i) {
                     push(&mut out, (30.0, 90.0, 150.0));
@@ -2376,7 +2356,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
                 sea,
                 Some(f.volcanic_field),
                 true,
-                false,
+                false, f.world,
             );
             // Only the six the reference's own `rsrc` view shows (line
             // 8494's `rkeys`) -- the nine v1.31 scarcity-thinned resources
@@ -2405,7 +2385,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
             let slope_n_field = build_slope_field(f.field, f.gw, f.gh, f.world);
             let soil = build_soil_fertility(&lith, f.temperature, f.rainfall, &slope_n_field, f.age_field);
             let flow_thresh = cartalith_hydrology::river_flow_thresh(f.gw, f.gh, f.gw, f.map_width_km);
-            let water = build_water_access(f.flow_discharge, f.field, f.gw, f.gh, sea, flow_thresh);
+            let water = build_water_access(f.flow_discharge, f.field, f.gw, f.gh, sea, flow_thresh, f.world);
             let biome = f.water_bodies.map(|wb| build_biome_raster(wb, f.temperature, f.rainfall));
             let carry = build_carrying_capacity(&soil, &water, biome.as_deref(), f.temperature, f.field, sea, 0.0, None);
             for &cv in carry.iter().take(n) {
@@ -2419,7 +2399,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
             let raw_slope = build_raw_slope_field(f.field, f.gw, f.gh, f.world);
             let soil = build_soil_fertility(&lith, f.temperature, f.rainfall, &slope_n_field, f.age_field);
             let flow_thresh = cartalith_hydrology::river_flow_thresh(f.gw, f.gh, f.gw, f.map_width_km);
-            let water = build_water_access(f.flow_discharge, f.field, f.gw, f.gh, sea, flow_thresh);
+            let water = build_water_access(f.flow_discharge, f.field, f.gw, f.gh, sea, flow_thresh, f.world);
             let biome = f.water_bodies.map(|wb| build_biome_raster(wb, f.temperature, f.rainfall));
             let carry = build_carrying_capacity(&soil, &water, biome.as_deref(), f.temperature, f.field, sea, 0.0, None);
             let flood = build_flood_field(f.field, f.flow_discharge, &raw_slope, f.gw, f.gh, sea);
@@ -2447,7 +2427,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
                 sea,
                 Some(f.volcanic_field),
                 true,
-                false,
+                false, f.world,
             );
             // Ruling N's river term (`LARGE_ITEM_RULINGS.md`, 2026-09-20):
             // proximity to a real traced river, not a `flow`/order sample.
@@ -2511,7 +2491,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
             }
         }
         "travel_cost" => {
-            let cost = build_travel_cost(f.field, f.gw, f.gh, sea);
+            let cost = build_travel_cost(f.field, f.gw, f.gh, sea, f.world);
             // `hi` is this world's own measured land-only ceiling -- there
             // is no fixed one, since an unbounded metre-per-cell rise gives
             // an unbounded cost. The floor is the opposite: `1.0` is the
@@ -2533,7 +2513,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
         // default `{}` opts.
         "fjord" => {
             let sea_mask: Vec<u8> = (0..n).map(|i| u8::from(is_water(i))).collect();
-            let coast_d = chamfer_dist(&sea_mask, f.gw, f.gh);
+            let coast_d = chamfer_dist(&sea_mask, f.gw, f.gh, f.world);
             let lith = build_lithology(f.field, f.age_field, f.volcanic_field, f.crust_field, f.resistance_field, f.rainfall, sea);
             let mask = build_fjord_mask(
                 f.field,
@@ -2628,7 +2608,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
                 sea,
                 None,
                 &TideParams {
-                    g: f.g,
+                    g: f.g, wrap: f.world,
                     ..TideParams::default()
                 },
             );
@@ -2847,6 +2827,18 @@ mod tests {
         caps: Vec<cartalith_civ::NamedSettlement>,
         gw: usize,
         gh: usize,
+    }
+
+    /// Protects: FU-01 (X-08), a tiny negative `fx` on the last row stays in its row. Column -1e-20 is column 0; the old
+    /// `rem_euclid` gave column `ww`, past the end of the slice here and the next row's first cell above it.
+    /// MUTATION: `fx.rem_euclid(ww as f64)` as the wrap in `cartalith_terrain::bil_c` panics here.
+    #[test]
+    fn a_wrapped_sample_never_leaves_its_row() {
+        let a = [1.0f32, 2.0, 3.0, 4.0, 5.0, 6.0];
+        assert_eq!(bil_c(&a, -1e-20, 1.0, 3, 2, true), 4.0);
+        assert_eq!(bil_c(&a, -1e-20, 0.0, 3, 2, true), 1.0);
+        assert_eq!(bil_c(&a, -0.5, 1.0, 3, 2, true), 5.0, "half way between the last column and the first");
+        assert_eq!(bil_c(&[], -1e-20, 0.0, 0, 0, true), 0.0, "an empty grid is 0, not a panic");
     }
 
     /// Builds the `owned(gw, gh)` fixture world described on [`Owned`]: a diagonal ramp with water
@@ -3766,7 +3758,7 @@ mod tests {
         let (gw, gh) = (9, 3);
         let o = valley(gw, gh);
         let f = view(&o, false);
-        let cost = build_travel_cost(&o.field, gw, gh, f.sea_level);
+        let cost = build_travel_cost(&o.field, gw, gh, f.sea_level, f.world);
         let (flat, steep) = (gw + gw / 2, gw + gw - 2);
         assert_eq!(cost[flat], 1.0, "zero slope must sit at the exact floor `1 + 50*slope^2` guarantees");
         assert!(cost[steep] > cost[flat] * 10.0, "the fixture's own wall must be far dearer than its floor");

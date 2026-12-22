@@ -77,7 +77,7 @@ fn ctx<'a>(w: &'a World, ways: &'a [WayRef<'a>], world: bool) -> RouteContext<'a
         gw: w.gw,
         gh: w.gh,
         sea: 0.42,
-        world,
+        world, wrap_slope: world,
         map_width_km: w.gw as f64 * 4.0,
         corridors: None,
         flow: None,

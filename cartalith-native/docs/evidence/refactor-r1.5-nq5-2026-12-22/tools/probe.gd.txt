@@ -1,0 +1,37 @@
+extends SceneTree
+# One damaged archive per process: open it as the shell does, then read what a user would see.
+func img(t) -> PackedByteArray:
+	return PackedByteArray() if t == null else (t.get_image() as Image).get_data()
+func diff(a: PackedByteArray, b: PackedByteArray, cells: int) -> String:
+	if a.size() != b.size(): return "SIZE"
+	var n := 0
+	var bpp: int = 4 if cells == 0 else a.size() / cells
+	for i in range(0, a.size(), bpp):
+		if a[i] != b[i] or a[i+1] != b[i+1] or a[i+2] != b[i+2]: n += 1
+	return "%d/%d" % [n, a.size() / bpp]
+func look(p: String) -> Dictionary:
+	var w = ClassDB.instantiate("WorldGen")
+	var r: Dictionary = w.project_open(p)
+	var o := {"ok": r.get("ok"), "err": r.get("error"), "sub": r.get("substrate"), "geo": r.get("geology"), "warn": r.get("warnings"), "w": w}
+	if not r.get("ok"): return o
+	print("STEP opened"); o["map"] = img(w.build_color_texture())
+	print("STEP map"); o["dig"] = w.drawn_water_digest().get("fnv1a")
+	var gw: int = w.get_width(); var gh: int = w.get_height()
+	var s: Dictionary = w.sample_cell(gw/2, gh/2)
+	o["cell"] = "elev_m=%s slope=%s temp=%s rain=%s" % [s.get("elevation_m"), s.get("slope_deg"), s.get("temperature_c"), s.get("precipitation")]
+	print("STEP cell"); o["tile"] = img(w.lod_synthesize_tile(0, 0, 0))
+	print("STEP tile")
+	return o
+func _init():
+	var a := OS.get_cmdline_user_args()
+	var good := look(a[0]); var bad := look(a[1])
+	var res := "RESULT %s ok=%s err=%s sub=%s/%s geo=%s/%s" % [a[1].get_file(), bad.ok, bad.err, bad.sub, good.sub, bad.geo, good.geo]
+	if bad.ok:
+		res += " mapdiff=%s tilediff=%s water=%s cell[%s] warn=%s" % [diff(good.map, bad.map, bad.w.get_width() * bad.w.get_height()), diff(good.tile, bad.tile, 0), "same" if good.dig == bad.dig else "DIFFERS", bad.cell, bad.warn]
+		var out := a[1].get_basename() + ".resave.ctl"
+		if a.size() > 2:
+			res += " saved=%s" % [bad.w.project_save(out).get("ok")]
+			for i in [["map", bad.map]]:
+				Image.create_from_data(bad.w.get_width(), bad.w.get_height(), false, Image.FORMAT_RGBA8 if bad.map.size() == 4 * bad.w.get_width() * bad.w.get_height() else Image.FORMAT_RGB8, bad.map).save_png(a[1].get_basename() + ".png")
+	print(res)
+	quit()

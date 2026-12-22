@@ -1,0 +1,9 @@
+probe exit 0
+6
+total 372
+drwxr-xr-x 1 Vincent 197121      0 Dec 22 15:27 .
+drwxr-xr-x 1 Vincent 197121      0 Dec 22 15:27 ..
+-rw-r--r-- 1 Vincent 197121  63811 Dec 22 15:27 legacy_resaved.ctl
+-rw-r--r-- 1 Vincent 197121 214117 Dec 22 15:27 populated_resaved.ctl
+-rw-r--r-- 1 Vincent 197121  92322 Dec 22 15:27 presub_resaved.ctl
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s

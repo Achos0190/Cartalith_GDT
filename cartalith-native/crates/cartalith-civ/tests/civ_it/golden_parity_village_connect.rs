@@ -166,7 +166,7 @@ fn run_world(w: &Value) {
         gw,
         gh,
         sea,
-        world: w["world"].as_bool().unwrap(),
+        world: w["world"].as_bool().unwrap(), wrap_slope: false,
         map_width_km: w["map_width_km"].as_f64().unwrap(),
         // The reference's plain `_civLandCostGrid`: no §7i terms.
         corridors: None,

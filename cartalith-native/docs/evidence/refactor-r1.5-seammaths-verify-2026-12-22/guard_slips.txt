@@ -1,0 +1,18 @@
+CAUGHT  plain method | std `sin`
+CAUGHT  method after a line break | std `exp`
+CAUGHT  path form as a value | std `cos`
+PASSED  qualified path <f64>::sin | 
+PASSED  space before the bracket | 
+PASSED  space inside the path | 
+PASSED  a type alias | 
+PASSED  name on the line after the path | 
+PASSED  comment between dot and name | 
+CAUGHT  gamma, a libm call not on the list | std `asinh`
+PASSED  sin behind a macro | 
+CAUGHT  after #[cfg(test)] on a field | std `cos`
+CAUGHT  after #[cfg(test)] on a match arm or const list | std `sin`
+CAUGHT  inside cfg(not(test)) | std `sin`
+PASSED  a second function with an allowed name | 
+PASSED  a new file called x_tests.rs that is not a test | 
+PASSED  libm by crate path | 
+PASSED  a helper in an unguarded crate: control, must pass | 

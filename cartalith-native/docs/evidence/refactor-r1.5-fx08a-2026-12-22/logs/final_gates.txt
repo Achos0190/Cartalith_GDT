@@ -1,0 +1,29 @@
+par_test: FAIL  passed 7638  failed 0  ignored 246  binaries 85  wall 167s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+  PROBLEM: multi_gpu-71bbccb944dbf691.exe: exit 3221226505 with 0 `test result:` lines (expected exactly 1); stderr tail: (empty)
+---- multi_gpu-71bbccb944dbf691.exe (no result line) ----
+running 13 tests
+exit 0
+resavefix probe: PASS
+func_shape probe: PASS
+== GT-save app
+== GT-func diff
+398a399,402
+> WorldGen.regenerate_kept	noworld	Array[]
+> WorldGen.regenerate_kept	world	Array[{count:int,kind:String}]
+> WorldGen.regenerate_unfitted	noworld	Array[]
+> WorldGen.regenerate_unfitted	world	Array[]
+has_func_join: OK (the unmatched set is exactly the expected one)
+== GT-world
+BENCHCHECK terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60
+== GT-bench
+      1 DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+      1 TOTAL rep=0 7624.8 ms
+      1 TOTAL rep=1 8094.8 ms
+      1 TOTAL rep=2 7808.3 ms
+      1 TOTAL rep=3 7997.3 ms
+      1 TOTAL rep=4 7494.4 ms
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1654 filtered out; finished in 46.81s
+== GT-coast
+== GT-switch
+== GT-save io
+== done

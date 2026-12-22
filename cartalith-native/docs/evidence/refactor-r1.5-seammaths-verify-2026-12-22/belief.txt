@@ -1,0 +1,40 @@
+BEL|12345|800|6|std pow|settlements 32 32|largest share change 2.776e-16|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|12345|800|6|seam wraps off|settlements 32 32|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|12345|800|24|std pow|settlements 33 33|largest share change 3.331e-16|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|12345|800|24|seam wraps off|settlements 33 33|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|12345|40075|6|std pow|settlements 29 29|largest share change 1.110e-16|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|12345|40075|6|seam wraps off|settlements 29 29|largest share change 0.000e0|main faith changed in 0|territory cells changed 1|settlements changed 0
+BEL|12345|40075|24|std pow|settlements 29 29|largest share change 2.082e-17|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|12345|40075|24|seam wraps off|settlements 29 29|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|314159|800|6|std pow|settlements 32 32|largest share change 2.220e-16|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|314159|800|6|seam wraps off|settlements 32 32|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|314159|800|24|std pow|settlements 33 33|largest share change 3.331e-16|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|314159|800|24|seam wraps off|settlements 33 33|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|314159|40075|6|std pow|settlements 30 30|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|314159|40075|6|seam wraps off|settlements 30 30|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|314159|40075|24|std pow|settlements 29 29|largest share change 3.469e-18|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|314159|40075|24|seam wraps off|settlements 29 29|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|404|800|6|std pow|settlements 30 30|largest share change 2.220e-16|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|404|800|6|seam wraps off|settlements 30 30|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|404|800|24|std pow|settlements 33 33|largest share change 1.665e-16|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|404|800|24|seam wraps off|settlements 33 33|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|404|40075|6|std pow|settlements 31 31|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|404|40075|6|seam wraps off|settlements 31 31|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|404|40075|24|std pow|settlements 36 36|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|404|40075|24|seam wraps off|settlements 36 36|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|707|800|6|std pow|settlements 31 31|largest share change 1.110e-16|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|707|800|6|seam wraps off|settlements 31 31|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|707|800|24|std pow|settlements 34 34|largest share change 3.331e-16|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|707|800|24|seam wraps off|settlements 34 34|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|707|40075|6|std pow|settlements 30 30|largest share change 6.939e-18|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|707|40075|6|seam wraps off|settlements 30 30|largest share change 2.910e-5|main faith changed in 0|territory cells changed 0|settlements changed 1
+BEL|707|40075|24|std pow|settlements 33 33|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|707|40075|24|seam wraps off|settlements 33 33|largest share change 2.927e-5|main faith changed in 0|territory cells changed 0|settlements changed 1
+BEL|24601|800|6|std pow|settlements 32 32|largest share change 2.220e-16|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|24601|800|6|seam wraps off|settlements 32 32|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|24601|800|24|std pow|settlements 33 33|largest share change 4.441e-16|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|24601|800|24|seam wraps off|settlements 33 33|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|24601|40075|6|std pow|settlements 27 27|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|24601|40075|6|seam wraps off|settlements 27 27|largest share change 0.000e0|main faith changed in 0|territory cells changed 14|settlements changed 0
+BEL|24601|40075|24|std pow|settlements 33 33|largest share change 0.000e0|main faith changed in 0|territory cells changed 0|settlements changed 0
+BEL|24601|40075|24|seam wraps off|settlements 33 33|largest share change 0.000e0|main faith changed in 0|territory cells changed 1|settlements changed 0

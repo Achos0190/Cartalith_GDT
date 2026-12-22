@@ -1,0 +1,25 @@
+control before: []
+KILLED    the fall is taken for a tenth of the distance -- tests::a_big_river_falls_less_and_lies_deeper, tests::a_river_on_level_land_falls_by_the_kilometre
+KILLED    a diagonal step falls like a straight one -- tests::a_big_river_falls_less_and_lies_deeper
+KILLED    a big river falls by the square root of its discharge -- tests::a_big_river_falls_less_and_lies_deeper, tests::a_river_on_level_land_falls_by_the_kilometre
+KILLED    the bed has no depth -- tests::a_big_river_falls_less_and_lies_deeper
+KILLED    a valley is as wide at its head as at its mouth -- tests::a_valley_widens_with_its_river
+KILLED    a last diagonal step stays shut -- invariants::causal_no_river_bed_is_a_closed_hollow, tests::a_diagonal_mouth_is_open_to_the_sea
+KILLED    a mouth on a held coast stays behind its sill -- tests::a_diagonal_mouth_is_open_to_the_sea
+KILLED    the planner and the carve read two rivers -- carve_leaves_no_pits::the_planner_and_the_carve_read_one_river, tests::a_big_river_falls_less_and_lies_deeper
+KILLED    a wall is cut under the bed beside it -- orogen::tests::a_canyon_that_steps_over_corners_keeps_its_bed
+KILLED    a wall is cut down to the sea -- orogen::tests::the_causal_breach_fills_a_true_hollow_and_opens_no_inlet
+KILLED    no corner is opened -- orogen::tests::a_canyon_that_steps_over_corners_keeps_its_bed, orogen::tests::the_causal_breach_fills_a_true_hollow_and_opens_no_inlet
+KILLED    the causal order carves by the reference's rule -- invariants::causal_no_river_bed_is_a_closed_hollow, the_placements_are_the_listed_ones
+KILLED    the causal order breaches by the reference's rule -- the_placements_are_the_listed_ones
+KILLED    the reference's order carves by the causal rule -- landmark::tests::saddle_and_river_crossing_on_a_generated_world, the_placements_are_the_listed_ones
+control after: []
+14 mutants, 0 not killed
+
+record:
+control before: []
+KILLED    the height scale forgets the sea level -- stage_reference_worlds_causal
+KILLED    a cell is measured by the rows -- stage_reference_worlds_causal
+KILLED    the discharge counts double -- stage_reference_worlds_causal
+control after: []
+3 mutants, 0 not killed

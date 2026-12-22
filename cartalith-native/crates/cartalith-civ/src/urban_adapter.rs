@@ -134,9 +134,10 @@
 //! `js_cos`/`js_sin` — so the two could put a market on two different points
 //! from identical inputs (milestone 6 measured 1 942 and 2 160 disagreements
 //! with V8 over 80 214 arguments). There is now one copy of that block, inside
-//! `generate()`, and it is the `js_*` one. Two native calls remain in the
-//! block-2 rotation helpers ([`um_terrain_orient`], [`um_route_ends`]), which
-//! no golden covers either way.
+//! `generate()`, and it is the `js_*` one. The block-2 rotation helpers
+//! ([`um_terrain_orient`], [`um_route_ends`], [`um_primary_paths_reach`]) and the
+//! pin in [`layout_from_town`] follow since 2026-12-22 (Ruling LE), held by
+//! `the_town_rotation_answers_as_v8_does`.
 //!
 //! # `run_layout` **is** `generate()`
 //!
@@ -227,7 +228,8 @@ pub use cartalith_urban::burgage::UNBUILT_REACH_M as BURGAGE_UNBUILT_REACH_M;
 
 /// `Math.atan2` and `x||0`; neither is re-exported by `cartalith-urban`, and
 /// `military.rs` already takes them from `cartalith-jsmath` directly.
-use cartalith_jsmath::{js_atan2, js_num_or_zero};
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_atan2, js_cos, js_log10, js_num_or_zero, js_pow, js_sin};
 
 use std::collections::HashMap;
 
@@ -525,7 +527,7 @@ pub fn um_site_kind_from_terrain(w: &UrbanWorld, px: f64, py: f64) -> &'static s
 /// monotone log mapping clamped to UME's accepted 30-1000 domain.
 pub fn um_infer_age(pop: f64) -> f64 {
     let p = js_max(1.0, if pop.is_nan() { 0.0 } else { pop });
-    js_max(30.0, js_min(1000.0, js_round(60.0 + 240.0 * js_max(1.0, p / 100.0).log10())))
+    js_max(30.0, js_min(1000.0, js_round(60.0 + 240.0 * js_log10(js_max(1.0, p / 100.0)))))
 }
 
 /// `_umHarbourScale` (reference lines 22146-22150) — the multiplier on the
@@ -562,7 +564,7 @@ pub fn um_harbour_scale(pop: f64, site_kind: &str) -> f64 {
     if site_kind == "landlocked" {
         return 1.0;
     }
-    let s = (js_max(1.0, pop) / 3000.0).powf(0.4);
+    let s = js_pow(js_max(1.0, pop) / 3000.0, 0.4);
     js_max(0.6, js_min(3.0, s))
 }
 
@@ -685,8 +687,8 @@ pub fn um_route_ends(
     if bearings.is_empty() {
         return None;
     }
-    let c = (-orient).cos();
-    let s = (-orient).sin();
+    let c = js_cos(-orient);
+    let s = js_sin(-orient);
     Some(
         bearings
             .iter()
@@ -739,8 +741,8 @@ pub fn um_primary_paths_reach(
     let grid_per_meter = gw as f64 / (map_width_km * 1000.0);
     let step_g = js_max(1e-4, 55.0 * grid_per_meter);
     let max_g = max_off_m * grid_per_meter;
-    let c = (-orient).cos();
-    let s = (-orient).sin();
+    let c = js_cos(-orient);
+    let s = js_sin(-orient);
     let to_local = |gx: f64, gy: f64| -> Vec2 {
         let ox = (gx - px) / grid_per_meter;
         let oy = (gy - py) / grid_per_meter;
@@ -849,7 +851,7 @@ pub fn um_terrain_orient(w: &UrbanWorld, px: f64, py: f64, kind: &str) -> f64 {
             if h == 0.0 { 1.0 } else { h }
         };
         // R(theta) . (0,1) = the sea direction
-        return (-sx / l).atan2(sy / l);
+        return js_atan2(-sx / l, sy / l);
     }
 
     if !w.flow.is_empty() {
@@ -898,7 +900,7 @@ pub fn um_terrain_orient(w: &UrbanWorld, px: f64, py: f64, kind: &str) -> f64 {
                 return 0.0;
             }
             // R(theta) . (1,0) = the river axis
-            return vy.atan2(vx);
+            return js_atan2(vy, vx);
         }
     }
     0.0
@@ -2100,7 +2102,7 @@ pub fn drawn_shore(drawn: &dyn Fn(f64, f64) -> bool, mw: usize, mh: usize, cell_
     let mut stack: Vec<(Vec2, Vec2, usize)> = out.into_iter().rev().map(|(a, b)| (a, b, 0)).collect();
     while let Some((a, b, depth)) = stack.pop() {
         let d = b - a;
-        let l = d.x.hypot(d.y);
+        let l = js_hypot(d.x, d.y);
         if depth >= SHORE_REFINE_DEPTH || l <= 2.0 * SHORE_REFINE_M {
             fine.push((a, b));
             continue;
@@ -2206,8 +2208,9 @@ fn grad_at(field: &[f32], gw: usize, gh: usize, world: bool, x: usize, y: usize)
 /// already documents, with the call itself unchanged.
 ///
 /// Returns an empty vector for a wrong-length field, which is the reference's
-/// own `null` return.
-pub fn civ_coast_dist_field(field: &[f32], gw: usize, gh: usize, sea: f64) -> Vec<f32> {
+/// own `null` return. `wrap` (RX-07): the distance runs across the seam of a whole-world map. No app code calls this
+/// today (`urban_bridge` hands [`SiteProfileWorld::coast_dt`] an empty slice); a caller that starts to passes `world`.
+pub fn civ_coast_dist_field(field: &[f32], gw: usize, gh: usize, sea: f64, wrap: bool) -> Vec<f32> {
     let n = gw * gh;
     if n == 0 || field.len() != n {
         return Vec::new();
@@ -2218,7 +2221,7 @@ pub fn civ_coast_dist_field(field: &[f32], gw: usize, gh: usize, sea: f64) -> Ve
             src[i] = 1;
         }
     }
-    cartalith_terrain::infer::chamfer_dist(&src, gw, gh)
+    cartalith_terrain::infer::chamfer_dist(&src, gw, gh, wrap)
 }
 
 /// `_civPlaceConnectedRoads` (reference lines 23813-23822, the range read
@@ -4236,7 +4239,7 @@ fn layout_from_town(ctx: &UrbanContext, mut t: cartalith_urban::generate::Town) 
         pin: match ctx.origin_m {
             Some(m) => {
                 let base = if ctx.water.is_some() { Vec2::new(t.wm / 2.0, t.hm / 2.0) } else { t.pin };
-                let (sn, cs) = (-ctx.orient).sin_cos();
+                let (sn, cs) = (js_sin(-ctx.orient), js_cos(-ctx.orient));
                 Vec2::new(base.x - (m.x * cs - m.y * sn), base.y - (m.x * sn + m.y * cs))
             }
             None => t.pin,

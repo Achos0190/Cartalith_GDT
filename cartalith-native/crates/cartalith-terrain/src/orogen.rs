@@ -615,6 +615,26 @@ pub fn apply_orogen_relief(field: &mut [f32], inp: &OrogenInputs, tn: &OrogenTun
 /// Connectivity is the water-body classifier's (4-connected), as in the fill.
 /// Returns `(cells lowered, cells raised)`.
 pub fn breach_belt_pits(gw: usize, gh: usize, field: &mut [f32], mask: &[u8], sea: f64, max_depth: f64) -> (usize, usize) {
+    breach(gw, gh, field, mask, sea, max_depth, false)
+}
+
+/// **The causal order's breach** (Ruling LC item 38): [`breach_belt_pits`], and water also passes over a corner.
+///
+/// The erosion before it cuts its valleys along eight directions, and the rivers after it are routed along eight; the flood
+/// here, like the water map, knows four. A valley that takes one diagonal step is therefore closed to it by the two cells beside
+/// that step, however deep the valley, and it filled whole canyons to 50 m under their rims: 67 m above the sea became 867 m. In
+/// the reference's order the rivers have opened those steps before it runs. Here it opens them itself: where two cells touch at a
+/// corner and both cells beside it stand higher, the lower of these is cut down to the higher of the two, the level at which
+/// the water passes. A hollow that has no way out over a corner either is notched and filled as there.
+///
+/// It may open a gully that also had a way round over four neighbours no higher than its own bed (3 to 7 % of the cells it cuts, on
+/// three worlds); telling them apart takes a second flood. It must never cut a wall outside the mask, nor any cell down to the sea.
+pub fn breach_belt_valleys(gw: usize, gh: usize, field: &mut [f32], mask: &[u8], sea: f64, max_depth: f64) -> (usize, usize) {
+    breach(gw, gh, field, mask, sea, max_depth, true)
+}
+
+/// The one body of [`breach_belt_pits`] and [`breach_belt_valleys`] (which passes `corners`).
+fn breach(gw: usize, gh: usize, field: &mut [f32], mask: &[u8], sea: f64, max_depth: f64, corners: bool) -> (usize, usize) {
     use crate::edifice_pits::FLANK_FLANK;
     use std::cmp::Reverse;
     use std::collections::BinaryHeap;
@@ -708,6 +728,36 @@ pub fn breach_belt_pits(gw: usize, gh: usize, field: &mut [f32], mask: &[u8], se
                 }
             }
             heap.push(Reverse((bits(field[j]), j)));
+        }
+        if !corners {
+            continue;
+        }
+        // Water passes on over each corner of `c`. The wall beside it is still in the queue at its old height (every neighbour of
+        // `c` is, by now, and it stands above `c`): cut, it is queued again at its new one, and what lies behind it is reached from
+        // there. The old entry then finds nothing left to reach.
+        let (x, y) = (c % gw, c / gw);
+        for (nx, ny) in [(x.wrapping_sub(1), y.wrapping_sub(1)), (x + 1, y.wrapping_sub(1)), (x.wrapping_sub(1), y + 1), (x + 1, y + 1)] {
+            if nx >= gw || ny >= gh {
+                continue;
+            }
+            let j = ny * gw + nx;
+            if closed[j] || mask[j] != FLANK_FLANK {
+                continue;
+            }
+            // The two cells that share an edge with both `c` and `j`: a wall where even the lower one stands above both.
+            let (a, b) = (y * gw + nx, ny * gw + x);
+            let wall = if field[b] < field[a] { b } else { a };
+            // One step above the sea at least: a cell at it could read as water.
+            let level = field[c].max(field[j]).max(f32::from_bits(sea_bits + 1));
+            if mask[wall] == FLANK_FLANK && field[wall] > level {
+                field[wall] = level;
+                lowered += 1;
+                parent[wall] = c as u32;
+                root_bits[wall] = root_bits[c];
+                depth[wall] = depth[c] + 1;
+                pass[wall] = pass[c].max(level);
+                heap.push(Reverse((bits(level), wall)));
+            }
         }
     }
     (lowered, raised)
@@ -1231,6 +1281,63 @@ mod tests {
         assert!(f[2] < f[3] && f[1] < f[2] && f[0] < f[1], "the notch descends to the outlet: {f:?}");
         assert!(lowered >= 2 && raised == 0, "lowered {lowered} raised {raised}");
         assert!(f[4] > f[3], "the far wall drains into the notched floor");
+    }
+
+    /// A square of `n` cells with a canyon from its north-west corner to its south-east one, all of its steps diagonal: the bed of
+    /// cell `(k, k)` is `bed(k)`, everything else stands at 0.80. All of it may be breached; the map's edge lets the water out.
+    fn canyon(n: usize, bed: impl Fn(usize) -> f32) -> (Vec<f32>, Vec<u8>) {
+        let mut f = vec![0.80f32; n * n];
+        for k in 0..n {
+            f[k * n + k] = bed(k);
+        }
+        (f, vec![FLANK_FLANK; n * n])
+    }
+
+    /// Protects (Ruling LC item 38): a canyon whose steps are diagonal keeps its bed, and only cells beside a step are cut, each to
+    /// the bed and no lower. The breach of the reference's order (the control) fills the same canyon to under its rim.
+    /// MUTATION: `field[c].max(field[j])` to `field[c].min(field[j])`, which cuts under the bed, or `corners` never read; red.
+    #[test]
+    fn a_canyon_that_steps_over_corners_keeps_its_bed() {
+        let n = 12;
+        let bed = |k: usize| 0.60 - 0.01 * k as f32;
+        let (base, m) = canyon(n, bed);
+        let mut old = base.clone();
+        breach_belt_pits(n, n, &mut old, &m, 0.42, 0.05);
+        assert!(old[5 * n + 5] > 0.74, "control: the four-neighbour breach fills the canyon, {}", old[5 * n + 5]);
+        let mut new = base.clone();
+        breach_belt_valleys(n, n, &mut new, &m, 0.42, 0.05);
+        for k in 0..n {
+            assert!((new[k * n + k] - bed(k)).abs() < 1e-5, "bed {k}: {} for {}", new[k * n + k], bed(k));
+        }
+        // (The level plateau is drained too, by single `f32` steps.)
+        for i in (0..n * n).filter(|&i| base[i] - new[i] > 1e-3) {
+            let (x, y) = (i % n, i / n);
+            assert_eq!(x.abs_diff(y), 1, "({x},{y}) is beside no step");
+            assert!(new[i] > bed(x.max(y)) - 1e-5, "({x},{y}) is cut below the canyon: {}", new[i]);
+        }
+        // The water passes from bed to bed over four neighbours, falling all the way.
+        for k in 1..n - 2 {
+            let step = new[k * n + k + 1].min(new[(k + 1) * n + k]);
+            assert!(step <= new[k * n + k] && step >= new[(k + 1) * n + k + 1], "step {k} is shut or a pit: {step}");
+        }
+    }
+
+    /// Protects: a hollow without a way out over a corner is treated as in the reference's order, and no wall is cut down to the
+    /// sea, so an inlet never opens over a corner. MUTATION: `sea_bits + 1` to `0`; red.
+    #[test]
+    fn the_causal_breach_fills_a_true_hollow_and_opens_no_inlet() {
+        let (f, m, w) = strip(&[0.50, 0.70, 0.55, 0.70, 0.80]);
+        let (mut old, mut new) = (f.clone(), f);
+        breach_belt_pits(w, 3, &mut old, &m, 0.42, 0.05);
+        breach_belt_valleys(w, 3, &mut new, &m, 0.42, 0.05);
+        assert_eq!(old, new, "a straight sill");
+        // The canyon runs out under the sea: its steps are opened down to the shore and no further.
+        let n = 12;
+        let (mut wet, m) = canyon(n, |k| 0.46 - 0.01 * k as f32);
+        let base = wet.clone();
+        breach_belt_valleys(n, n, &mut wet, &m, 0.42, 0.05);
+        assert!(wet.iter().zip(&base).any(|(a, b)| a < b), "some step was opened");
+        assert!(wet.iter().zip(&base).all(|(a, b)| a >= b || f64::from(*a) > 0.42), "land was cut down to the sea");
     }
 
     /// Protects: the depth cap -- a floor deeper than `max_depth` below its

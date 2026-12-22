@@ -272,6 +272,7 @@ impl WorldGen {
         // nothing. The reference's own `#erodeBtn` handler opens with
         // `pushUndo()` and has no such refusals to avoid.
         self.undo.push("Erode (droplet)", &ws.field);
+        self.height_log.commit(crate::regen_keep::HeightOp::Other("Erode (droplet)".to_string()));
         self.ledger.record(
             "height",
             "Erode (droplet)",
@@ -338,13 +339,12 @@ impl WorldGen {
     #[func]
     fn apply_force_lake(&mut self) -> VarDictionary {
         let Some(sculpt) = self.sculpt.as_ref() else {
-            // A legacy import is not told to regenerate: that discards the
-            // settlements, labels and icons it imported (`substrate::
-            // LEGACY_NEEDS_SUBSTRATE`'s own note).
+            // A legacy import is told that its land can change
+            // (`substrate::LEGACY_NEEDS_SUBSTRATE`'s own note).
             return refuse(if self.loaded_legacy_zip {
-                "Force lake needs a Sculpt session, which a world imported from a legacy .zip does not have: that format stores no hydrology and tectonic rasters. Regenerating would replace the imported settlements, labels and icons, and nothing carries them across."
+                "Force lake needs a Sculpt session, which a world imported from a legacy .zip does not have: that format stores no hydrology and tectonic rasters. Regenerating keeps the imported settlements, labels and icons, but makes the land again by this app's rules, so it can look different."
             } else {
-                "Force lake needs a Sculpt session, which a world opened from a project saved without its hydrology and tectonic rasters (saved before 2026-09-24) does not have -- regenerate to use it; that places the settlements afresh and does not keep the project's labels and icons."
+                "Force lake needs a Sculpt session, which a world opened from a project saved without its hydrology and tectonic rasters (saved before 2026-09-24) does not have -- regenerate to use it; your labels, icons and other work are kept."
             });
         };
         let Some(mask) = sculpt.water.lake_mask.clone() else {
@@ -369,18 +369,24 @@ impl WorldGen {
         // from everything read above. `CivData` is a private type of the
         // crate root; this module is a descendant of it, which is the whole
         // reason the `#[godot_api(secondary)]` split works.
-        if let Some(civ) = self.civ.as_mut().filter(|c| !c.water_bodies.is_empty()) {
+        //
+        // The Paint editor's land-only gate is a copy of the civ array when
+        // there is one, and of the drawn water when there is not (a project
+        // saved without a civ layer, `WorldGen::loaded_water_mask`). Until
+        // 2026-12-22 the second kind was not refreshed, so a lake forced there
+        // stayed paintable (OG-11a, the same fault as L-06).
+        let refreshed: std::sync::Arc<[u8]> = if let Some(civ) = self.civ.as_mut().filter(|c| !c.water_bodies.is_empty()) {
             force_lakes(&mut civ.water_bodies, &mask);
-            // The Paint editor's land-only gate is a copy of exactly this
-            // array, taken at `generate()` time (`WorldGen::absorb`).
             // Refreshed here and only here: this is the one op that edits the
             // classification, so the per-dab cache stays a cache. A cheap
             // `Arc` allocation once per press against the 417 ms per stroke
             // that recomputing it would cost.
-            let refreshed: std::sync::Arc<[u8]> = std::sync::Arc::from(civ.water_bodies.as_slice());
-            if let Some(paint) = self.paint.as_mut() {
-                paint.set_water_mask(refreshed);
-            }
+            std::sync::Arc::from(civ.water_bodies.as_slice())
+        } else {
+            std::sync::Arc::from(after)
+        };
+        if let Some(paint) = self.paint.as_mut() {
+            paint.set_water_mask(refreshed);
         }
         vdict! { "ok" => true, "reason" => "", "forced" => forced, "lake_cells" => lake_cells }
     }

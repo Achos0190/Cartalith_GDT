@@ -3,6 +3,7 @@
 
 use super::*;
 use cartalith_civ::urban_adapter::{PlaceOverrides, UrbanWorld, run_layout, um_place_context_with};
+use std::collections::BTreeSet;
 use cartalith_civ::{NamedSettlement, SettlementKind, SettlementPlacement};
 
 mod census;
@@ -275,6 +276,32 @@ fn a_town_is_found_round_the_point_it_is_laid_round() {
     let o = cartalith_civ::urban_adapter::BankOrigin { at: (10.2, 5.1), river_m: 400.0 };
     assert_eq!(super::town_centre((10, 5), Some(o)), ((10.7, 5.6), 2500.0));
     assert_eq!(super::town_centre((10, 5), None), ((10.5, 5.5), 1700.0));
+}
+
+/// Protects: the open report compares like with like. The record of a town ([`tf::switch_record`]) and today's parameters
+/// ([`param_switches`]) name the same switches, apart from the per-town ones the record alone can hold
+/// ([`tf::PER_TOWN_SWITCHES`]). A switch added to one and not the other made every frozen town read as "drawn by other
+/// switches" on every open (`civ_bank_origin`, found by the R2-0 lane C verifier); this fails instead.
+#[test]
+fn the_record_and_the_parameters_name_the_same_switches() {
+    let recorded: BTreeSet<String> = tf::switch_record(&cartalith_civ::urban_adapter::PlaceOverrides::default(), false).into_keys().collect();
+    let params: BTreeSet<String> = param_switches(&cartalith_engine::WorldParams::defaults(64, 64, 1)).into_keys().collect();
+    let per_town: BTreeSet<String> = tf::PER_TOWN_SWITCHES.iter().map(|s| s.to_string()).collect();
+    assert_eq!(recorded.difference(&params).cloned().collect::<BTreeSet<_>>(), per_town);
+    assert_eq!(params.difference(&recorded).count(), 0, "a parameter no town records");
+}
+
+/// Protects: a town laid round the drawn river's edge is current while the world's switches are its own, and a switch
+/// that really changed still says so.
+#[test]
+fn a_riverside_town_is_not_other_switches_and_a_changed_one_is() {
+    let now = param_switches(&cartalith_engine::WorldParams::defaults(64, 64, 1));
+    let mut town = now.clone();
+    town.insert("civ_bank_origin".into(), true);
+    assert!(!other_switches(&town, &now));
+    let hug = town["urban_wall_hug"];
+    town.insert("urban_wall_hug".into(), !hug);
+    assert!(other_switches(&town, &now));
 }
 
 /// Protects: [`param_switches`] reads the Ruling IX switch as in effect, the way `town_freeze::switch_record` reads

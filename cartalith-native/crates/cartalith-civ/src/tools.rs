@@ -456,6 +456,10 @@ pub struct RouteContext<'a> {
     pub gh: usize,
     pub sea: f64,
     pub world: bool,
+    /// RX-08: whether [`civ_land_cost_grid`]'s slope runs across the seam. The app passes `world`; the golden tests pass
+    /// `false`, because the reference's stops at the edge and one of them (`golden_parity_village_connect`'s wrapped
+    /// world) moves with it. [`civ_mixed_cost_grid`] does not read it: its own slope still stops at the edge.
+    pub wrap_slope: bool,
     pub map_width_km: f64,
     /// [`crate::build_route_corridors`]' full-resolution output: `0`
     /// almost everywhere, rising to `1` at a genuine pinch point — cheap
@@ -730,7 +734,7 @@ fn civ_pass_relief(corridors: Option<&[f32]>, fi: usize) -> f64 {
 /// over every existing caller.
 fn civ_land_cost_grid(ctx: &RouteContext) -> CostGrid {
     let g = civ_routing_grid(ctx.field, ctx.gw, ctx.gh);
-    let mut cost = build_travel_cost(&g.dfld, g.rw, g.rh, ctx.sea);
+    let mut cost = build_travel_cost(&g.dfld, g.rw, g.rh, ctx.sea, ctx.wrap_slope);
     for y in 0..g.rh {
         for x in 0..g.rw {
             let fx = ((x as f64 / g.sc) as usize).min(ctx.gw - 1);
@@ -820,7 +824,7 @@ fn civ_mixed_cost_grid(ctx: &RouteContext) -> CostGrid {
             let xr = if x < rw - 1 { g.dfld[i + 1] as f64 } else { d_i };
             let yt = if y > 0 { g.dfld[i - rw] as f64 } else { d_i };
             let yb = if y < rh - 1 { g.dfld[i + rw] as f64 } else { d_i };
-            let sl = ((xr - xl) * 0.5).hypot((yb - yt) * 0.5);
+            let sl = js_hypot((xr - xl) * 0.5, (yb - yt) * 0.5);
             // The pass relief multiplies the slope term only, and lands
             // BEFORE biome friction and the river discount -- the order
             // `_civEnhancedTravelCost` itself uses.
@@ -1987,7 +1991,23 @@ mod tests {
     /// off, so a test enables exactly the one it is about. 240 km map width is a
     /// test-local choice, not a reference constant.
     fn route_ctx<'a>(field: &'a [f32], wb: &'a [u8], places: &'a [NamedSettlement], ways: &'a [WayRef<'a>]) -> RouteContext<'a> {
-        RouteContext { field, water_bodies: wb, biome: None, river_order: None, places, ways, gw: 24, gh: 16, sea: 0.42, corridors: None, world: false, map_width_km: 240.0, flow: None, flow_thresh: 0.0 }
+        RouteContext { field, water_bodies: wb, biome: None, river_order: None, places, ways, gw: 24, gh: 16, sea: 0.42, corridors: None, world: false, wrap_slope: false, map_width_km: 240.0, flow: None, flow_thresh: 0.0 }
+    }
+
+    /// Protects: RX-08, that `wrap_slope` reaches the land grid's slope at the seam and nowhere else. Flat ground with a
+    /// step between the last and the first column: with the flag both edge columns cost more, without it neither sees
+    /// the step, and every other column is the same either way.
+    /// MUTATION: `false` for `ctx.wrap_slope` in `civ_land_cost_grid` turns this red.
+    #[test]
+    fn the_land_grid_sees_a_step_at_the_seam_only_with_its_flag() {
+        let field: Vec<f32> = (0..24 * 16).map(|i| if i % 24 < 12 { 0.5 } else { 0.9 }).collect();
+        let wb = vec![0u8; 24 * 16];
+        let grid = |wrap_slope| civ_land_cost_grid(&RouteContext { world: true, wrap_slope, ..route_ctx(&field, &wb, &[], &[]) }).cost;
+        let (on, off) = (grid(true), grid(false));
+        for i in 0..24 * 16 {
+            assert_eq!(on[i] > off[i], i % 24 == 0 || i % 24 == 23, "column {}", i % 24);
+        }
+        assert_eq!(off[0], off[5], "without the flag the edge is flat ground");
     }
 
     /// Protects: `DECISIONS.md` §7i, the discrimination test: the relief scales with
@@ -2023,7 +2043,7 @@ mod tests {
         let mut corr = vec![0.0f32; gw * gh];
         corr[8 * gw + 12] = 1.0;  // a full-strength pass
         corr[7 * gw + 12] = 0.5;  // half strength, one cell north
-        let plain = RouteContext { field: &field, water_bodies: &wb, biome: None, river_order: None, places: &[], ways: &[], gw, gh, sea: 0.42, corridors: None, world: false, map_width_km: 240.0, flow: None, flow_thresh: 0.0 };
+        let plain = RouteContext { field: &field, water_bodies: &wb, biome: None, river_order: None, places: &[], ways: &[], gw, gh, sea: 0.42, corridors: None, world: false, wrap_slope: false, map_width_km: 240.0, flow: None, flow_thresh: 0.0 };
         let aware = RouteContext { corridors: Some(&corr), ..plain };
 
         // gw <= 384, so the routing grid is 1:1 and indices map directly.
@@ -2098,7 +2118,7 @@ mod tests {
 
         let dry = RouteContext {
             field: &field, water_bodies: &wb, biome: None, river_order: None, places: &[], ways: &[],
-            gw, gh, sea, corridors: None, world: false, map_width_km: 240.0, flow: None, flow_thresh: 0.0,
+            gw, gh, sea, corridors: None, world: false, wrap_slope: false, map_width_km: 240.0, flow: None, flow_thresh: 0.0,
         };
         let wet = RouteContext { flow: Some(&flow), flow_thresh, river_order: Some(&river_order), ..dry };
 

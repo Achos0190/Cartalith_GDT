@@ -1,0 +1,35 @@
+exo_z1 exit 1 50s script_errors 0 lines 227
+EXO S3V zoom before the press 14.4444444444444 wrong at pin 1 wanted [38, 39, "Wahabedqirfarwell", (523.9893, 1159.652)] got tid 37 selection { "kind": "settlement", "id": 36 } previous pin 37 marker 
+EXO FAIL a press selects the town under it  -- 1 of 25 wrong  Wahabedqirfarwell opened ["Wynoraglen"]
+EXO FAIL the right dock's place is the town pressed  -- 1 of 25 wrong
+EXO RESULT FAIL checks=17 fails=2
+exo_z2 exit 1 49s script_errors 0 lines 233
+EXO S3V zoom before the press 14.4444444444444 wrong at pin 1 wanted [38, 39, "Wahabedqirfarwell", (523.9893, 1159.652)] got tid 37 selection { "kind": "settlement", "id": 36 } previous pin 37 marker 
+EXO FAIL a press selects the town under it  -- 1 of 25 wrong  Wahabedqirfarwell opened ["Wynoraglen"]
+EXO FAIL the right dock's place is the town pressed  -- 1 of 25 wrong
+EXO RESULT FAIL checks=17 fails=2
+exo_z3 exit 1 49s script_errors 0 lines 223
+EXO S3V zoom before the press 14.4444444444444 wrong at pin 1 wanted [38, 39, "Wahabedqirfarwell", (523.9893, 1159.652)] got tid 37 selection { "kind": "settlement", "id": 36 } previous pin 37 marker 
+EXO FAIL a press selects the town under it  -- 1 of 25 wrong  Wahabedqirfarwell opened ["Wynoraglen"]
+EXO FAIL the right dock's place is the town pressed  -- 1 of 25 wrong
+EXO RESULT FAIL checks=17 fails=2
+exo_w1 exit 0 62s script_errors 0 lines 309
+EXO RESULT PASS checks=17 fails=0
+exo_w2 exit 0 61s script_errors 0 lines 306
+EXO RESULT PASS checks=17 fails=0
+exo_w3 exit 0 61s script_errors 0 lines 306
+EXO RESULT PASS checks=17 fails=0
+exo_w4 exit 0 60s script_errors 0 lines 300
+EXO RESULT PASS checks=17 fails=0
+exo_w5 exit 0 61s script_errors 0 lines 297
+EXO RESULT PASS checks=17 fails=0
+exo_w6 exit 0 61s script_errors 0 lines 303
+EXO RESULT PASS checks=17 fails=0
+exo_w7 exit 0 62s script_errors 0 lines 309
+EXO RESULT PASS checks=17 fails=0
+exo_w8 exit 0 61s script_errors 0 lines 308
+EXO RESULT PASS checks=17 fails=0
+newworld_sync_desktop_s3v: PASS exit=0 wall=693s frames=0 script_errors=0 fails=0
+newworld_sync_phone_s3v: PASS exit=0 wall=671s frames=0 script_errors=0 fails=0
+newworld_sync_tablet_s3v: PASS exit=0 wall=670s frames=0 script_errors=0 fails=0
+CHAINE

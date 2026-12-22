@@ -72,7 +72,7 @@ fn the_corridor_relief_is_sparse_and_reaches_real_routes() {
         gw,
         gh,
         sea: ws.sea_level,
-        world: false,
+        world: false, wrap_slope: false,
         map_width_km: 5120.0,
         corridors: None,
         flow: None,

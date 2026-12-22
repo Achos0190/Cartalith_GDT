@@ -1,0 +1,38 @@
+== shape
+FLOW FAIL a region project of (256, 100) opened over a whole world: Generate means it  -- ["the grid size is different, so nothing would stand where it was placed", "asks for", 256, 164, 800.0]
+NOTE ["the user reads", "REGENERATE THIS WORLD?\nThe grid size is different, so nothing would stand where it was placed. This is lost if you go on:\n●\n1 label\nSave the project first if you want to keep a copy."]
+FLOW FAIL a region project of (256, 256) opened over a whole world: Generate means it  -- ["the grid size is different, so nothing would stand where it was placed", "asks for", 256, 164, 500.0]
+NOTE ["the user reads", "REGENERATE THIS WORLD?\nThe grid size is different, so nothing would stand where it was placed. This is lost if you go on:\n●\n1 label\nSave the project first if you want to keep a copy."]
+FLOW RESULT 28 checks, 2 failed (desktop)
+== gone
+NOTE ["a plain project opened over a whole world, Generate: cards", []]
+FLOW FAIL it is still that world  -- [(256, 100), (256, 164)]
+NOTE ["drafts, a measurement and a bookmark, another seed, Generate: cards", []]
+FLOW FAIL asked, or still there  -- [[1, 1, 1], [0, 0, 0], "border stroke commits", false, "road commits", -1]
+FLOW RESULT 13 checks, 2 failed (desktop)
+== failopen
+NOTE ["kinds held", 27, ["labels", "label_edits", "icons", "pois", "custom_pins", "ways", "routes", "journeys", "region", "painted_cells", "claimed_cells", "colour_marks", "sculpt_strokes", "sculpt_draft", "forced_lake_cells", "frozen_towns", "vault_links", "map_snapshots", "timeline_decisions", "timeline_events", "timeline_range", "conflicts", "landmark_names", "place_edits", "faction_edits", "religions", "recorded_years"], "lost", []]
+NOTE ["", "says", " is no longer on disk", "held", true, "plan", true, []]
+NOTE ["not_there.ctl", "says", "not_there.ctl is no longer on disk", "held", true, "plan", true, []]
+NOTE ["bad picture says", "Generation failed — the heightmap could not be imported", "held", true, "plan", true, ["The world could not be made"]]
+NOTE ["what is back after a refused open and a refused picture", 0, []]
+FLOW RESULT 28 checks, 0 failed (desktop)
+== heldsave
+NOTE ["kinds held", 27, ["labels", "label_edits", "icons", "pois", "custom_pins", "ways", "routes", "journeys", "region", "painted_cells", "claimed_cells", "colour_marks", "sculpt_strokes", "sculpt_draft", "forced_lake_cells", "frozen_towns", "vault_links", "map_snapshots", "timeline_decisions", "timeline_events", "timeline_range", "conflicts", "landmark_names", "place_edits", "faction_edits", "religions", "recorded_years"], "lost", []]
+NOTE ["pressed again while held", [110], [], "The map is centered already: its edge runs through the emptiest part."]
+FLOW RESULT 41 checks, 0 failed (desktop)
+== unheld
+NOTE ["workspaces the turn is told to", 0]
+FLOW FAIL and the engine's own is at the same place (turned false)  -- [{ "points": [(100.0913, 60.37334), (99.94151, 60.57506), (99.77255, 60.77445), (99.59593, 60.97292), (99.42315, 61.17185), (99.26568, 61.37263), (99.135, 61.57666), (99.04262, 61.78532), (99.0, 62.0), (99.01289, 62.21034), (99.07182, 62.42625), (99.16758, 62.64661), (99.29097, 62.87032), (99.43278, 63.09626), (99.58379, 63.32331), (99.7348, 63.55036), (99.87661, 63.77629), (100.0, 64.0), (100.1013, 64.23952), (100.1879, 64.5
+NOTE ["workspaces the turn is told to", 0]
+FLOW FAIL a road begun is still drawn at its land (turned true)  -- [[(100.0, 60.0), (110.0, 62.0)], 246.0]
+FLOW FAIL and the engine's own is at the same place (turned true)  -- [{ "points": [(246.0913, 60.37334), (245.9415, 60.57506), (245.7726, 60.77445), (245.5959, 60.97292), (245.4231, 61.17185), (245.2657, 61.37263), (245.135, 61.57666), (245.0426, 61.78532), (245.0, 62.0), (245.0129, 62.21034), (245.0718, 62.42625), (245.1676, 62.64661), (245.291, 62.87032), (245.4328, 63.09626), (245.5838, 63.32331), (245.7348, 63.55036), (245.8766, 63.77629), (246.0, 64.0), (246.1017, 64.23988), (246.1892, 64.
+FLOW RESULT 10 checks, 3 failed (desktop)
+== selection
+NOTE ["selected", { "kind": "settlement", "id": 108 }, "dock", 108]
+NOTE ["editor alone", 108, true, "AcceptDialog"]
+NOTE ["editor index", 108, false, "viewer", 108, true]
+NOTE ["towns", 214, "was", 109, "order", [1, 3, 4, 2, 65, 9, 443, 48, 7, 8, 21, 444, 445, 446, 55, 148, 20, 25, 447, 19, 23, 12, 10, 27, 448, 28, 26, 39, 57, 30, 32, 449, 156, 38, 117, 36, 37, 33, 34, 70, 450, 42, 44, 45, 41, 451, 125, 50, 78, 49, 452, 453, 5, 60, 56, 87, 62, 454, 455, 53, 83, 17, 80, 79, 66, 456, 77, 74, 72, 85, 457, 97, 63, 458, 459, 84, 95, 89, 88, 460, 91, 69, 46, 461, 462, 86, 202, 463, 464, 104, 92, 102, 465, 105, 98, 108, 466, 107, 467, 110, 106, 96, 133, 112, 81, 141, 46
+NOTE ["Place editor now", false, 108, 122, "Town 108", "viewer title", "Town 121", "was Town", 108]
+FLOW FAIL the City Viewer holds the same town or is shut  -- [108, 109, 122]
+FLOW RESULT 4 checks, 1 failed (desktop)

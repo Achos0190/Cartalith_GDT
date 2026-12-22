@@ -1,0 +1,165 @@
+r800: 60 fields; moved: none 
+    land 1087878 ; lake cells 3882 ; river cells 56561 ; settlements 48, roads 69, lanes 13
+r1600: 60 fields; moved: none 
+    land 889741 ; lake cells 9365 ; river cells 46582 ; settlements 45, roads 65, lanes 10
+r3200: 60 fields; moved: none 
+    land 1892219 ; lake cells 77359 ; river cells 80421 ; settlements 48, roads 69, lanes 0
+r400-rivers: 60 fields; moved: none 
+    land 399138 ; lake cells 4113 ; river cells 111959 ; settlements 40, roads 55, lanes 3
+arch800: 60 fields; moved: none 
+    land 102102 ; lake cells 2358 ; river cells 7748 ; settlements 39, roads 52, lanes 21
+slow-spin: 60 fields; moved: none 
+    land 483935 ; lake cells 8983 ; river cells 34760 ; settlements 44, roads 62, lanes 8
+aged-craters: 60 fields; moved: none 
+    land 466343 ; lake cells 949 ; river cells 46936 ; settlements 41, roads 60, lanes 14
+planet-a: 60 fields; moved: civ.settlements, civ.ways, civ.road_edges, civ.trade_balances, civ.explanations, civ.dens, civ.place_extras 
+    land 1444876 ; lake cells 193978 ; river cells 126198 ; settlements 55, roads 75, lanes 1
+    layer tides: seam 3.272 -> seam 3.316 (ordinary: median 0.307, p99 2.471, max 5.801)
+    layer water: seam 5.504 -> seam 0.849 (ordinary: median 1.120, p99 1.888, max 3.228)
+    layer travel_cost: seam 0.173 -> seam 0.177 (ordinary: median 0.301, p99 3.289, max 9.186)
+    layer rsrc: seam 5.988 -> seam 5.225 (ordinary: median 0.615, p99 2.895, max 5.593)
+    layer carry: seam 0.032 -> seam 0.032 (ordinary: median 0.218, p99 0.710, max 0.924)
+    layer settle: seam 1.670 -> seam 1.440 (ordinary: median 1.988, p99 3.272, max 8.190)
+    layer contested: seam 3.561 -> seam 3.562 (ordinary: median 0.571, p99 7.695, max 8.949)
+    settlement at 2044,887 (seam 3): ['21', '2044,887', '197', 'Hamlet', '2', 'false', 'Grimthornkarandtor'] -> ['20', '2044,887', '193', 'Hamlet', '2', 'false', 'Dunbrukcairn']
+    settlement at 2006,557 (seam 41): ['36', '2006,557', '204', 'Hamlet', '2', 'false', 'Dunstokthornbrukpeak'] -> ['36', '2006,557', '205', 'Hamlet', '2', 'false', 'Dunstokthornbrukpeak']
+    settlement at 1836,509 (seam 211): ['29', '1836,509', '187', 'Hamlet', '2', 'false', 'Haskbrukhurnmorgridge'] -> ['28', '1836,509', '151', 'Hamlet', '2', 'false', 'Brakstokward']
+    settlement at 1456,738 (seam 591): ['28', '1456,738', '505', 'Village', '4', 'false', 'Avenrevshallows'] -> ['29', '1456,738', '623', 'Village', '4', 'false', 'Mirailaanweovareach']
+    settlement at 493,434 (seam 493): ['20', '493,434', '193', 'Hamlet', '5', 'false', "El'amirabloom"] -> ['21', '493,434', '197', 'Hamlet', '5', 'false', 'Yllethielaelhollow']
+    road 0 Regional 33-20: km 3294.2662 -> 3294.2662, points 61 -> 61, farthest aside 0.00/0.00 cells
+    road 1 Regional 20-15: km 1831.5121 -> 1831.5121, points 36 -> 36, farthest aside 0.00/0.00 cells
+    road 2 Regional 20-18: km 2182.7029 -> 2182.7029, points 41 -> 41, farthest aside 0.00/0.00 cells
+    road 11 Regional 4-27: km 2230.1337 -> 2230.1337, points 41 -> 41, farthest aside 0.00/0.00 cells
+    road 12 Regional 27-39: km 2136.6409 -> 2136.6409, points 40 -> 40, farthest aside 0.00/0.00 cells
+    road 14 Regional 27-32: km 3121.8159 -> 3121.8159, points 60 -> 60, farthest aside 0.00/0.00 cells
+    road 15 Regional 27-29: km 3350.4339 -> 3350.4339, points 60 -> 60, farthest aside 0.00/0.00 cells
+    road 49 Road 13-28: km 3226.3300 -> 3226.3300, points 59 -> 59, farthest aside 0.00/0.00 cells
+    road 50 Road 28-35: km 3823.8565 -> 3823.8565, points 71 -> 71, farthest aside 0.00/0.00 cells
+    road 55 Road 31-19: km 2604.9186 -> 2604.9186, points 50 -> 50, farthest aside 0.00/0.00 cells
+    road 58 Track 19-9: km 4955.8406 -> 4955.8406, points 93 -> 93, farthest aside 0.00/0.00 cells
+    road 67 Ancient 41-27: km 0.7267 -> 0.7267, points 2 -> 2, farthest aside 0.00/0.00 cells
+planet-b: 60 fields; moved: civ.settlements, civ.explanations, civ.dens 
+    land 617292 ; lake cells 9164 ; river cells 68398 ; settlements 54, roads 69, lanes 4
+    layer tides: seam 12.108 -> seam 4.419 (ordinary: median 0.664, p99 3.781, max 8.753)
+    layer water: seam 0.893 -> seam 0.736 (ordinary: median 1.156, p99 2.627, max 3.811)
+    layer travel_cost: seam 2.603 -> seam 2.646 (ordinary: median 0.771, p99 5.447, max 14.345)
+    layer rsrc: seam 7.308 -> seam 1.591 (ordinary: median 0.898, p99 3.151, max 4.670)
+    layer settle: seam 0.314 -> seam 0.309 (ordinary: median 1.390, p99 3.690, max 4.116)
+    layer contested: seam 0.461 -> seam 0.461 (ordinary: median 0.650, p99 10.260, max 14.254)
+planet-c: 60 fields; moved: civ.settlements, civ.ways, civ.sea_routes, civ.road_edges, civ.trade_balances, civ.explanations, civ.next_tid, civ.dens, civ.place_extras, civ.village_tids 
+    land 271709 ; lake cells 81426 ; river cells 43969 ; settlements 54, roads 91, lanes 4
+    layer tides: seam 11.964 -> seam 3.798 (ordinary: median 0.578, p99 5.549, max 10.102)
+    layer water: seam 1.805 -> seam 0.769 (ordinary: median 1.244, p99 3.916, max 5.770)
+    layer travel_cost: seam 2.313 -> seam 2.322 (ordinary: median 0.458, p99 8.007, max 16.092)
+    layer rsrc: seam 1.774 -> seam 0.353 (ordinary: median 0.894, p99 4.093, max 7.791)
+    layer settle: seam 0.510 -> seam 0.440 (ordinary: median 1.485, p99 4.524, max 5.206)
+    layer contested: seam 0.545 -> seam 0.545 (ordinary: median 0.379, p99 20.199, max 27.188)
+    settlement at 952,374 (seam 71): None -> ['39', '952,374', '140', 'Hamlet', '1', 'false', 'Novcasopolis']
+    settlement at 483,231 (seam 483): None -> ['44', '483,231', '0', 'Hamlet', '2', 'false', 'Gormhaskcrag']
+    settlement at 718,448 (seam 305): ['50', '718,448', '0', 'Hamlet', '4', 'false', 'Nesselybrook'] -> None
+    settlement at 187,319 (seam 187): None -> ['46', '187,319', '0', 'Hamlet', '3', 'false', 'Haryuswell']
+    settlement at 686,418 (seam 337): ['39', '686,418', '140', 'Hamlet', '4', 'false', 'Ovabrynvale'] -> ['40', '686,418', '140', 'Hamlet', '4', 'false', 'Eshbrynbrook']
+    settlement at 750,156 (seam 273): ['35', '750,156', '2405', 'Town', '6', 'false', 'Skerulvebrenkellskerry'] -> ['35', '750,156', '192', 'Hamlet', '6', 'false', 'Skerulvebrenkellskerry']
+    settlement at 979,435 (seam 44): ['49', '979,435', '0', 'Hamlet', '1', 'false', 'Dommarcoctiana'] -> ['45', '979,435', '0', 'Hamlet', '1', 'false', 'Prispriscoriana']
+    settlement at 219,152 (seam 219): ['54', '219,152', '0', 'Hamlet', '3', 'false', 'Nashashgate'] -> None
+    settlement at 607,115 (seam 416): ['42', '607,115', '0', 'Hamlet', '5', 'false', 'Ilylorlorleaf'] -> None
+    settlement at 815,451 (seam 208): ['30', '815,451', '152', 'Hamlet', '1', 'false', 'Octaursevum'] -> ['30', '815,451', '1901', 'Town', '1', 'false', 'Octaursevum']
+    settlement at 567,89 (seam 456): ['40', '567,89', '140', 'Hamlet', '5', 'false', "Ilyel'awood"] -> None
+    settlement at 606,94 (seam 417): ['51', '606,94', '0', 'Hamlet', '5', 'false', 'Oralethoraaelbough'] -> None
+    settlement at 713,302 (seam 310): ['52', '713,302', '0', 'Hamlet', '4', 'false', 'Lorislasilavale'] -> ['47', '713,302', '0', 'Hamlet', '4', 'false', 'Eshwelaanweanwebrook']
+    settlement at 617,9 (seam 406): ['46', '617,9', '0', 'Hamlet', '5', 'false', 'Miraennedell'] -> None
+    settlement at 902,233 (seam 121): ['43', '902,233', '0', 'Hamlet', '1', 'false', 'Valaurlucportus'] -> None
+    settlement at 663,103 (seam 360): ['16', '663,103', '621', 'Village', '5', 'false', 'Taeltaelielhollow'] -> ['16', '663,103', '186', 'Hamlet', '5', 'false', 'Taeltaelielhollow']
+    settlement at 706,299 (seam 317): ['48', '706,299', '0', 'Hamlet', '4', 'false', 'Silasilamill'] -> ['43', '706,299', '0', 'Hamlet', '4', 'false', 'Orenavenmirabend']
+    settlement at 658,118 (seam 365): ['45', '658,118', '0', 'Hamlet', '5', 'false', 'Wynwynielshade'] -> None
+    settlement at 546,189 (seam 477): ['41', '546,189', '0', 'Hamlet', '2', 'false', 'Gormmorgcairn'] -> None
+    settlement at 921,201 (seam 102): ['44', '921,201', '0', 'Hamlet', '1', 'false', 'Domlucora'] -> ['41', '921,201', '0', 'Hamlet', '1', 'false', 'Domnovforum']
+    settlement at 636,36 (seam 387): None -> ['49', '636,36', '0', 'Hamlet', '5', 'false', "Velaelel'athorn"]
+    settlement at 690,296 (seam 333): ['53', '690,296', '0', 'Hamlet', '4', 'false', 'Weladelanwewick'] -> ['48', '690,296', '0', 'Hamlet', '4', 'false', 'Silarevvesford']
+    settlement at 738,304 (seam 285): ['47', '738,304', '0', 'Hamlet', '4', 'false', 'Eshwelaanweanwebrook'] -> ['42', '738,304', '0', 'Hamlet', '4', 'false', 'Eshvesvesford']
+    roads 91 -> 85
+    road 0 Regional 20-38: km 1979.9878 -> 1894.8396, points 21 -> 18, farthest aside 2.24/2.24 cells
+    road 1 Regional 38-17: km 2413.7396 -> 2417.5664, points 24 -> 24, farthest aside 2.24/2.24 cells
+    road 2 Regional 38-33: km 4510.5059 -> 4501.1754, points 43 -> 42, farthest aside 7.00/7.07 cells
+    road 6 Regional 39-4: km 5207.7011 -> 2777.7641, points 50 -> 28, farthest aside 277.62/251.54 cells
+    road 7 Regional 4-28: km 3882.2492 -> 3098.6620, points 39 -> 30, farthest aside 250.46/225.18 cells
+    road 8 Regional 24-5: km 2777.7641 -> 2361.2224, points 28 -> 23, farthest aside 58.25/56.08 cells
+    road 9 Regional 5-27: km 3098.6620 -> 2050.3244, points 30 -> 21, farthest aside 485.50/455.69 cells
+    road 10 Regional 5-8: km 2361.2224 -> 2566.5625, points 23 -> 24, farthest aside 657.14/658.22 cells
+    road 11 Regional 2-38: km 2050.3244 -> 2576.5754, points 21 -> 24, farthest aside 494.41/537.22 cells
+    road 12 Regional 3-14: km 2566.5625 -> 4808.8703, points 24 -> 45, farthest aside 501.84/555.02 cells
+    road 13 Regional 4-16: km 1808.0071 -> 0.0000, points 19 -> 2, farthest aside 153.08/237.08 cells
+    road 14 Regional 4-35: km 2110.8773 -> 0.0000, points 20 -> 2, farthest aside 227.12/207.18 cells
+    road 15 Regional 4-15: km 6655.3279 -> 0.0000, points 61 -> 2, farthest aside 285.25/294.50 cells
+    road 16 Regional 5-31: km 2576.5754 -> 0.0000, points 24 -> 2, farthest aside 667.32/641.82 cells
+    road 17 Regional 5-35: km 4808.8703 -> 0.0000, points 45 -> 2, farthest aside 329.62/350.60 cells
+    road 18 Regional 8-24: km 0.0000 -> 2135.2500, points 2 -> 20, farthest aside 489.92/427.08 cells
+    road 19 Regional 8-27: km 0.0000 -> 0.0000, points 2 -> 2, farthest aside 425.44/492.49 cells
+    road 20 Regional 10-9: km 0.0000 -> 3808.1812, points 2 -> 36, farthest aside 171.29/178.05 cells
+    road 21 Regional 10-25: km 0.0000 -> 7816.0335, points 2 -> 71, farthest aside 112.60/201.90 cells
+    road 22 Regional 19-4: km 4676.8206 -> 0.0000, points 44 -> 2, farthest aside 459.24/395.41 cells
+    road 23 Regional 19-28: km 0.0000 -> 0.0000, points 2 -> 2, farthest aside 459.24/310.50 cells
+    road 24 Regional 21-3: km 7816.0335 -> 0.0000, points 71 -> 2, farthest aside 289.71/189.23 cells
+    road 25 Regional 0-22: km 2446.3592 -> 2974.2811, points 24 -> 28, farthest aside 178.81/227.18 cells
+    road 26 Regional 22-1: km 1974.0555 -> 4132.7527, points 19 -> 41, farthest aside 121.92/134.95 cells
+    road 27 Regional 22-36: km 2745.9551 -> 78.2715, points 26 -> 3, farthest aside 189.55/141.30 cells
+    road 28 Regional 33-2: km 0.0000 -> 941.5706, points 2 -> 10, farthest aside 222.76/213.51 cells
+    road 29 Regional 33-7: km 2974.2811 -> 110.6926, points 28 -> 3, farthest aside 304.57/287.10 cells
+    road 30 Regional 33-9: km 4132.7527 -> 4806.0701, points 41 -> 44, farthest aside 74.24/137.44 cells
+    road 31 Regional 25-14: km 78.2715 -> 4301.6551, points 3 -> 43, farthest aside 175.11/274.83 cells
+    road 32 Regional 14-37: km 941.5706 -> 4517.2431, points 10 -> 42, farthest aside 299.17/360.06 cells
+    road 33 Regional 14-37: km 110.6926 -> 6951.4998, points 3 -> 64, farthest aside 268.12/410.33 cells
+    road 34 Regional 17-20: km 0.0000 -> 3882.2492, points 2 -> 39, farthest aside 298.40/239.40 cells
+    road 35 Regional 17-32: km 2075.8196 -> 1028.3073, points 20 -> 11, farthest aside 190.92/145.93 cells
+    road 36 Regional 17-33: km 0.0000 -> 94.4820, points 2 -> 3, farthest aside 128.34/39.91 cells
+    road 37 Regional 17-29: km 3914.7039 -> 142.8565, points 38 -> 3, farthest aside 199.63/158.10 cells
+    road 38 Regional 21-14: km 0.0000 -> 0.0000, points 2 -> 2, farthest aside 250.28/213.51 cells
+    road 39 Regional 36-12: km 2540.0428 -> 1808.0071, points 26 -> 19, farthest aside 521.53/474.68 cells
+    road 40 Regional 1-29: km 3980.7545 -> 2110.8773, points 38 -> 20, farthest aside 422.68/429.41 cells
+    road 41 Regional 29-20: km 0.0000 -> 0.0000, points 2 -> 2, farthest aside 302.08/308.46 cells
+    road 42 Regional 20-32: km 0.0000 -> 0.0000, points 2 -> 2, farthest aside 343.76/459.24 cells
+    road 43 Regional 37-21: km 0.0000 -> 0.0000, points 2 -> 2, farthest aside 329.22/411.59 cells
+    road 44 Regional 21-30: km 4128.7824 -> 0.0000, points 39 -> 2, farthest aside 289.71/250.78 cells
+    road 45 Regional 2-34: km 4806.0701 -> 0.0000, points 44 -> 2, farthest aside 213.51/200.26 cells
+    road 46 Regional 34-15: km 4206.9324 -> 2446.3592, points 42 -> 24, farthest aside 335.60/265.69 cells
+    road 47 Regional 15-39: km 2311.8379 -> 1974.0555, points 22 -> 19, farthest aside 391.65/358.45 cells
+    road 48 Regional 15-39: km 1635.3808 -> 2147.9368, points 17 -> 22, farthest aside 424.66/446.68 cells
+    road 49 Regional 39-19: km 3893.1326 -> 2745.9551, points 36 -> 26, farthest aside 461.91/501.48 cells
+    road 50 Regional 28-16: km 0.0000 -> 2540.0428, points 2 -> 26, farthest aside 471.27/522.53 cells
+    road 51 Regional 28-35: km 0.0000 -> 0.0000, points 2 -> 2, farthest aside 506.70/470.48 cells
+    road 52 Regional 35-6: km 2185.7446 -> 4128.7824, points 20 -> 39, farthest aside 475.10/514.57 cells
+    road 53 Regional 35-24: km 0.0000 -> 0.0000, points 2 -> 2, farthest aside 98.86/57.01 cells
+    road 54 Regional 27-31: km 0.0000 -> 2185.7446, points 2 -> 20, farthest aside 240.68/187.97 cells
+    road 55 Regional 0-1: km 110.6926 -> 0.0000, points 3 -> 2, farthest aside 464.00/554.00 cells
+    road 56 Regional 0-36: km 0.0000 -> 0.0000, points 2 -> 2, farthest aside 713.31/720.77 cells
+    road 57 Regional 0-12: km 0.0000 -> 0.0000, points 2 -> 2, farthest aside 117.80/101.12 cells
+    road 58 Regional 0-29: km 0.0000 -> 0.0000, points 2 -> 2, farthest aside 116.11/98.84 cells
+    road 59 Regional 1-36: km 0.0000 -> 2626.4483, points 2 -> 24, farthest aside 118.30/64.85 cells
+    road 60 Regional 2-7: km 1028.3073 -> 0.0000, points 11 -> 2, farthest aside 165.23/232.73 cells
+    road 61 Regional 2-7: km 94.4820 -> 3084.3534, points 3 -> 28, farthest aside 508.44/541.61 cells
+    road 62 Regional 2-7: km 142.8565 -> 7405.2855, points 3 -> 68, farthest aside 257.05/289.39 cells
+    road 63 Regional 2-9: km 0.0000 -> 0.0000, points 2 -> 2, farthest aside 163.09/250.28 cells
+    road 64 Regional 11-27: km 3084.3534 -> 5746.3768, points 28 -> 53, farthest aside 583.60/612.30 cells
+    road 65 Regional 19-15: km 0.0000 -> 2119.8128, points 2 -> 21, farthest aside 561.42/502.09 cells
+    road 66 Regional 19-34: km 0.0000 -> 4098.4190, points 2 -> 39, farthest aside 461.30/328.67 cells
+    road 67 Regional 21-25: km 0.0000 -> 0.0000, points 2 -> 2, farthest aside 470.48/421.63 cells
+    road 68 Regional 10-29: km 5047.1480 -> 0.0000, points 50 -> 2, farthest aside 672.94/686.00 cells
+    road 69 Road 31-11: km 0.0000 -> 3336.3566, points 2 -> 32, farthest aside 79.40/72.69 cells
+    road 70 Road 11-13: km 3336.3566 -> 2134.5300, points 32 -> 23, farthest aside 72.55/49.73 cells
+    road 71 Road 23-11: km 2134.5300 -> 2587.1601, points 23 -> 26, farthest aside 32.87/56.44 cells
+    road 72 Road 30-34: km 5752.2113 -> 5005.1765, points 53 -> 50, farthest aside 301.16/302.08 cells
+    road 73 Road 8-23: km 2587.1601 -> 0.0000, points 26 -> 2, farthest aside 767.01/754.76 cells
+    road 74 Road 12-18: km 2158.9485 -> 0.0000, points 21 -> 2, farthest aside 812.96/816.65 cells
+    road 75 Road 13-23: km 0.0000 -> 2608.6926, points 2 -> 27, farthest aside 50.60/61.81 cells
+    road 76 Road 13-26: km 2608.6926 -> 1.1612, points 27 -> 2, farthest aside 875.59/817.27 cells
+    road 77 Ancient 49-20: km 166.0389 -> 560.4367, points 3 -> 7, farthest aside 542.14/546.44 cells
+    road 78 Ancient 53-31: km 19.2385 -> 0.9465, points 2 -> 2, farthest aside 492.83/492.53 cells
+    road 79 Ancient 45-19: km 18.3710 -> 792.1060, points 2 -> 8, farthest aside 319.20/335.44 cells
+    road 80 Ancient 48-12: km 1.1612 -> 1.3832, points 2 -> 2, farthest aside 305.00/305.00 cells
+    road 81 Ancient 42-25: km 463.4306 -> 944.4584, points 5 -> 10, farthest aside 47.17/45.65 cells
+    road 82 Ancient 44-15: km 722.5570 -> 21.4544, points 8 -> 2, farthest aside 204.83/192.04 cells
+    road 83 Ancient 52-7: km 0.9465 -> 1141.5317, points 2 -> 12, farthest aside 198.29/216.97 cells
+    road 84 Ancient 46-33: km 792.1060 -> 22.5381, points 8 -> 2, farthest aside 303.60/287.32 cells
+    lanes 4 -> 5
+    lane 2 Sevjuniana → Sahmirashrest 15239.3262: km 15239.3262 -> 2058.2663, points 134 -> 21, farthest aside 824.11/147.83 cells
+    lane 3 Sahmirashrest → Fornbrakhaskridge 15982.9461: km 15982.9461 -> 15239.3262, points 136 -> 134, farthest aside 302.95/495.09 cells

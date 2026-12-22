@@ -1,0 +1,31 @@
+mutants.py ... graph (one of the first list, "maars: sited with no water known", is a build mutant now: the graph cannot see it)
+control before: red = []
+KILLED   I-1 and I-10 the coast hold behind the carve, regenerated -- causal_i1_the_carve_is_the_last_field_writer, causal_i10_the_coast_is_held_before_the_rivers, the_order_rules_hold, the_stale_values_are_exactly_the_allowed_ones, the_recorded_worlds_follow_the_graph
+KILLED   I-3 the closing refresh inside the carve gate, regenerated -- causal_i3_every_world_ends_in_a_climate_refresh, the_recorded_worlds_follow_the_graph
+KILLED   I-3 the closing refresh under a toggle in its body -- replacing_stages_replace
+KILLED   I-4 the velocity pass between the climate and the ice, regenerated -- causal_i4_the_ice_reads_the_climate_of_the_land_it_meets, the_order_rules_hold, the_recorded_worlds_follow_the_graph
+KILLED   I-4 no climate before the ice, regenerated -- causal_i4_the_ice_reads_the_climate_of_the_land_it_meets, no_stage_is_lost_between_the_orders, the_order_rules_hold, the_stale_values_are_exactly_the_allowed_ones, the_recorded_worlds_follow_the_graph
+KILLED   I-8 the basalt row ahead of the late kinds, regenerated -- the_stale_values_are_exactly_the_allowed_ones, the_order_rules_hold, the_recorded_worlds_follow_the_graph
+KILLED   I-9 the pit fill moved in the reference order, regenerated -- the_recorded_worlds_follow_the_graph
+KILLED   the hillslope pass behind the carve, regenerated -- causal_i1_the_carve_is_the_last_field_writer, the_order_rules_hold, the_stale_values_are_exactly_the_allowed_ones, the_recorded_worlds_follow_the_graph
+KILLED   the ice lost from the causal order, regenerated -- the_placements_are_the_listed_ones
+KILLED   fault 10: the update ahead of the carve, regenerated -- the_order_rules_hold, the_recorded_worlds_follow_the_graph
+control after: red = []
+10 graph mutants, 0 not killed
+
+mutants.py ... build (the first I-2 mutant, the coast hold behind the carve, survived: on that world the hold then finds nothing to
+lift. It is replaced by the belt breach, which moves river cells; its run is the last block)
+control before: red = []
+KILLED   I-3 the same, on a run world with no pass on -- invariants::causal_a_recompute_after_an_undone_edit_gives_the_generated_climate, invariants::causal_i3_the_stored_climate_is_the_lands_own
+KILLED   I-8 the same, on a run world -- invariants::i8_the_volcano_table_keeps_its_order
+KILLED   I-10 the coast hold lifts nothing -- invariants::i10_no_settled_land_ends_under_the_sea
+KILLED   maars: the rivers traced over them -- invariants::causal_no_river_runs_through_a_maar
+KILLED   maars: sited with no water known -- invariants::causal_no_river_runs_through_a_maar
+KILLED   fault 10: the resistance left as it was before the carve -- stage_reference_worlds_causal
+KILLED   the two orders exchanged at the switch -- stage_reference_worlds_causal, stage_reference_worlds
+KILLED   a recompute that differs from the closing refresh: K6 is S19h -- invariants::causal_i3_the_stored_climate_is_the_lands_own, invariants::causal_a_recompute_after_an_undone_edit_gives_the_generated_climate
+control after: red = []
+control before: red = []
+KILLED   I-2 the belt breach behind the carve, on a run world -- invariants::causal_i2_the_river_floor_is_the_land
+control after: red = []
+1 build mutants, 0 not killed

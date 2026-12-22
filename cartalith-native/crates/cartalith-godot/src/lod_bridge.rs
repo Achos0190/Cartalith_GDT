@@ -3310,7 +3310,7 @@ mod tests {
     #[allow(clippy::type_complexity)]
     fn water_decisions(shade: &[f32], water: &[f32], temp: &[f32], rain: &[f32], gw: usize, gh: usize) -> (Vec<Vec<u8>>, Vec<u64>, Vec<u64>, Vec<(f64, f64, f64)>) {
         let a = TestWorld::appearance();
-        let pre = render::GridPrecompute::build_split(shade, water, temp, rain, Some(water), gw, gh, TEST_SEA, false, &a, Some(800.0), None);
+        let pre = render::GridPrecompute::build_split(shade, water, temp, rain, Some(water), gw, gh, TEST_SEA, false, &a, Some(800.0), None, None);
         let ctx = render::RenderCtx::from_precomputed(shade, temp, rain, Some(water), gw, gh, TEST_SEA, false, 55.0, 5.0, a, &pre).unwrap().with_precomputed_water_height(water);
         let tf = TileFields::new(&ctx, None);
         let mut tiles = Vec::new();
@@ -3393,7 +3393,7 @@ mod tests {
             inland[24 * gw + x] = 0.6;
         }
         let differs = |shade: &[f32], z: i32| -> Vec<bool> {
-            let pre = render::GridPrecompute::build_split(shade, &f, &temp, &rain, Some(&f), gw, gh, TEST_SEA, false, &a, Some(800.0), None);
+            let pre = render::GridPrecompute::build_split(shade, &f, &temp, &rain, Some(&f), gw, gh, TEST_SEA, false, &a, Some(800.0), None, None);
             let ctx = render::RenderCtx::from_precomputed(shade, &temp, &rain, Some(&f), gw, gh, TEST_SEA, false, 55.0, 5.0, a.clone(), &pre).unwrap().with_precomputed_water_height(&f);
             let tf = TileFields::new(&ctx, None);
             let n = tiles_per_axis(z) as i32;

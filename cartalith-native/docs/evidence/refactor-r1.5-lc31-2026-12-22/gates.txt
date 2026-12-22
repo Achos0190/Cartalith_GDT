@@ -1,0 +1,5 @@
+HEAD cc2a3abd0, crates tree 9ee3e66c8127f703d2eba9e1e5d7e2820640fbf3, uncommitted under crates: 1
+GT-bench CPU: DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+GT-world against C-2's record: identical, 1841 lines
+GT-coast: r0 90 run 90 IDENTICAL 
+done

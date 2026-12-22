@@ -98,6 +98,8 @@
 // reason rather than argued with eleven times.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_hypot, js_pow};
 use cartalith_terrain::analysis;
 use rayon::prelude::*;
 use std::collections::BTreeMap;
@@ -2982,7 +2984,17 @@ fn norm_term(raw: &[f32]) -> Vec<f32> {
 // Formatting for the causal chain
 // ===========================================================================
 
-/// `12400` → `12 400`. The design's own worked example writes flow that way.
+/// The thousands separator on screen: a narrow no-break space (U+202F), as the shell's own `_thousands` writes, so a number
+/// never breaks over two lines (Ruling LC item 7, Q-4).
+const THIN: char = '\u{202f}';
+
+/// `text` with every [`THIN`] as an ordinary space, for whatever leaves the screen: a note, an export, the assistant's
+/// knowledge. Such text is searched, compared and typed again, where a character nobody sees only gets in the way.
+pub fn plain_numbers(text: &str) -> String {
+    text.replace(THIN, " ")
+}
+
+/// `12400` → `12 400`, with [`THIN`]. The design's own worked example writes flow that way.
 fn thousands(v: f64) -> String {
     let neg = v < 0.0;
     let s = format!("{}", v.abs().round() as i64);
@@ -2990,7 +3002,7 @@ fn thousands(v: f64) -> String {
     let b = s.as_bytes();
     for (k, ch) in b.iter().enumerate() {
         if k > 0 && (b.len() - k) % 3 == 0 {
-            out.push(' ');
+            out.push(THIN);
         }
         out.push(*ch as char);
     }
@@ -3997,7 +4009,7 @@ impl<'a> Ctx<'a> {
             let dy = s.y as f64 - y as f64;
             let d_km = ((dx * dx + dy * dy).sqrt() * cell).max(cell);
             let p = if s.population.is_finite() && s.population > 0.0 { s.population } else { 0.0 };
-            acc += p / d_km.powf(GRAVITY_BETA);
+            acc += p / js_pow(d_km, GRAVITY_BETA);
         }
         acc
     }
@@ -5967,7 +5979,7 @@ fn volcanic_sub_kind(c: &Ctx<'_>, x: usize, y: usize) -> String {
         let rr = (e.r * rim).max(1.0);
         let (x0, x1) = (((e.cx - rr).floor() as i64).max(0), ((e.cx + rr).ceil() as i64).min(gw - 1));
         let (y0, y1) = (((e.cy - rr).floor() as i64).max(0), ((e.cy + rr).ceil() as i64).min(gh - 1));
-        (y0..=y1).any(|yy| (x0..=x1).any(|xx| (xx as f64 - e.cx).hypot(yy as f64 - e.cy) <= rr && w[(yy * gw + xx) as usize] == 2))
+        (y0..=y1).any(|yy| (x0..=x1).any(|xx| js_hypot(xx as f64 - e.cx, yy as f64 - e.cy) <= rr && w[(yy * gw + xx) as usize] == 2))
     });
     let sub = if crater_lake {
         "crater lake"
@@ -7111,7 +7123,7 @@ mod tests {
             width_km,
         );
         let territory = {
-            let travel_cost = crate::build_travel_cost(&field, gw, gh, SEA);
+            let travel_cost = crate::build_travel_cost(&field, gw, gh, SEA, false);
             crate::assign_territory(&places, &travel_cost, gw, gh, false)
         };
         World {
@@ -7291,7 +7303,7 @@ mod tests {
         );
         let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, width_km);
         let water_access =
-            crate::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, flow_thresh);
+            crate::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, flow_thresh, world);
         let carrying_cap = crate::build_carrying_capacity(
             &soil,
             &water_access,
@@ -7316,7 +7328,7 @@ mod tests {
             sea,
             Some(&ws.volcanic_field),
             true,
-            false,
+            false, world,
         );
         let raw_slope = crate::build_raw_slope_field(&ws.field, gw, gh, world);
         let corridors = crate::build_route_corridors(
@@ -7458,7 +7470,7 @@ mod tests {
         // this is the same cost-distance Voronoi `compute_civilisation`
         // runs, not a fixture invention.
         let territory = {
-            let travel_cost = crate::build_travel_cost(&ws.field, gw, gh, sea);
+            let travel_cost = crate::build_travel_cost(&ws.field, gw, gh, sea, world);
             crate::assign_territory(&settlements, &travel_cost, gw, gh, world)
         };
         // GF-6: the rock view this world's column gives (`None` here: the
@@ -10596,14 +10608,16 @@ mod tests {
 
 
 
-    /// Protects: `thousands` groups with a space ("12 400") and handles 0 and negatives.
+    /// Protects: `thousands` groups with a narrow no-break space ("12 400") and handles 0 and negatives; as plain text the
+    /// same number holds ordinary spaces.
     #[test]
     fn thousands_groups_the_way_the_design_writes_it() {
-        assert_eq!(thousands(12400.0), "12 400");
+        assert_eq!(thousands(12400.0), "12\u{202f}400");
         assert_eq!(thousands(84.0), "84");
-        assert_eq!(thousands(1000.0), "1 000");
+        assert_eq!(plain_numbers(&format!("local relief {}", fmt_m(-1240.0))), "local relief -1 240 m");
+        assert_eq!(thousands(1000.0), "1\u{202f}000");
         assert_eq!(thousands(0.0), "0");
-        assert_eq!(thousands(-1500.0), "-1 500");
+        assert_eq!(thousands(-1500.0), "-1\u{202f}500");
     }
 
     /// Protects: **The wire format, pinned.**

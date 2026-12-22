@@ -382,6 +382,11 @@ func _redraft_after_world_change(ok: Variant = true) -> void:
 	## is still the engine's, so leave it. Opening, generating, closing, importing or resampling bumps `world_epoch` first.
 	if bridge.world_epoch == _epoch_seen:
 		return
+	## FX-08b: nor does a run that keeps the user's work, or one that failed and left it waiting: the draft is part of it.
+	if bridge.last_run_kept:
+		if bridge.has_world:
+			_epoch_seen = bridge.world_epoch
+		return
 	_epoch_seen = bridge.world_epoch
 	match _active_infra_tool:
 		"way":
@@ -396,6 +401,17 @@ func _redraft_after_world_change(ok: Variant = true) -> void:
 			app.viewport.tool_overlay.set_path_preview(_route_points)
 			_tool_options_route()
 			_push_way_draft()
+
+## FX-08b: the drawn copies of the open drafts after "Center landmasses" (`DccApp._on_world_turned`); the engine has turned
+## its own.
+func turn_drafts(turn: Callable) -> void:
+	_way_points = turn.call(_way_points)
+	_route_points = turn.call(_route_points)
+
+## Draws again what is begun with the armed tool (`CivilizationWorkspace._draw_begun`).
+func draw_begun() -> void:
+	if _active_infra_tool == "way" or _active_infra_tool == "route":
+		app.viewport.tool_overlay.set_path_preview(_way_points if _active_infra_tool == "way" else _route_points)
 
 ## Reacts to ANY tool arming anywhere in the app (`app.tool_armed` is one
 ## shared signal across every domain), not just ours -- see `_active_infra_
@@ -1385,7 +1401,7 @@ func _match_trade_flows() -> void:
 		DccWidgets.note(_flows_body,
 			"Nothing to match: this world has no settlements, or it was opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24). "
 			+ "Matching trade needs the terrain under the settlements, which such a save "
-			+ "does not carry even though it keeps its settlements and roads. Regenerating gives it those rasters but builds a new world: a legacy .zip's imported settlements, labels and icons, and a project's labels and icons, are not kept.")
+			+ "does not carry even though it keeps its settlements and roads. " + EngineBridge.REGENERATE_KEEPS_NOTE)
 		## `civ_trade_bridge.rs` returns nothing unless the source is
 		## `WorldSource::Generated`, which since Ruling AR (2026-09-24) includes a
 		## project reopened with its substrate (SAVEFILE_COMPAT.md §8.3).

@@ -1,0 +1,20 @@
+recents_unasked | _regenflow_probe.tscn same,fail | green (SURVIVES) | 
+recents_unasked | _s3v_probe.tscn leave | RED 2 | FLOW FAIL a recent project asks first  -- []
+import_unasked | _regenflow_probe.tscn same,fail | RED 2 | FLOW FAIL an import asks first  -- 
+create_keeps_too | _regenflow_probe.tscn same,ask,waiting,fail,center,other,old | RED 2 | FLOW FAIL premise: a saved measurement and a bookmark  -- 
+create_keeps_too | _s3v_probe.tscn existwait,leave | green (SURVIVES) | 
+open_draft_forgotten | _regenflow_probe.tscn same,ask,waiting,fail,center,other,old | green (SURVIVES) | 
+waiting_not_said_on_open | _regenflow_probe.tscn waiting | RED 1 | FLOW FAIL the open says what waits  -- waiting.ctl -- 256 x 164 cells
+list_opens_each_time | _regenflow_probe.tscn same,ask,waiting,fail,center,other,old | green (SURVIVES) | 
+drafts_do_not_turn | _regenflow_probe.tscn center | green (SURVIVES) | 
+roads_ignore_the_filter | _existonly_probe  | green (SURVIVES) | 
+roads_ignore_the_filter | _tlpins_probe  | RED 1 | FAIL  EO(way) ...and the pixels agree: year 0 filtered differs from year 0 unfiltered there  -- changed=0
+drag_leaves_the_pins | _factioncolour_probe  | RED 2 | FCO FAIL while the picker is open: the pins' colours are the engine's, one per faction  -- 6 colours for 6 factions
+cancel_in_a_rebuild_untold | _factioncolour_probe  | green (SURVIVES) | 
+river_and_sea_added | _drawnriver_probe.tscn  | green (SURVIVES) | 
+judged_without_the_edge | _drawnriver_probe.tscn  | green (SURVIVES) | 
+three_sides_only | _drawnriver_probe.tscn  | green (SURVIVES) | 
+map_pictures_not_refiled | turnnotes | green (SURVIVES)
+live_tiles_stay | turndrawn | green (SURVIVES)
+style_of_a_held_faction_not_copied | turnstyles | green (SURVIVES)
+restored: green

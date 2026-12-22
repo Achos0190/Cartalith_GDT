@@ -27,6 +27,8 @@
 //!
 //! The input order of `landmarks` never changes any name (a test permutes it).
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::js_atan2;
 use super::{kind_spec, Landmark};
 use std::collections::BTreeMap;
 
@@ -83,7 +85,7 @@ fn bearing(dx: f64, dy: f64) -> &'static str {
         "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west",
     ];
     // Degrees clockwise from north, in [0, 360).
-    let deg = dx.atan2(-dy).to_degrees().rem_euclid(360.0);
+    let deg = js_atan2(dx, -dy).to_degrees().rem_euclid(360.0);
     WORDS[(((deg + 22.5) / 45.0) as usize) % 8]
 }
 

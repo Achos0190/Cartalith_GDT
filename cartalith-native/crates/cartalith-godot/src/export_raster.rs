@@ -582,8 +582,8 @@ impl WorldGen {
         // capability wired to one consumer path and not the other is this
         // file's own documented failure. Inert unless `sdf_rivers` or
         // `sdf_biomes` is up, so no export moves at the default. The forced
-        // lakes too (Ruling BO), as the screen passes them.
-        ctx = ctx.with_map_scale_forced(self.map_width_km, self.forced_lake_mask());
+        // lakes (Ruling BO) and the kept maar lakes (L-07) too, as on screen.
+        ctx = ctx.with_map_scale_forced(self.map_width_km, self.forced_lake_mask(), self.volcano_table());
         if let Some(loaded) = self.asset_pack.as_ref() {
             ctx = ctx.with_splat(SplatTextures {
                 grass: loaded.splat.get("grass"),
@@ -2075,7 +2075,8 @@ impl WorldGen {
             return fail(&format!("the channel atlas needs the full world: {}", self.full_world_refusal()));
         };
 
-        let f = AtlasFields::build(self, ws);
+        let grid = (self.gw as usize, self.gh as usize);
+        let f = AtlasFields::build(ws, &self.params, grid, (self.world, self.sea_level, self.map_width_km), self.forced_lake_mask());
         let mut groups = vec![ChannelGroup {
             file: "atlas/habitat.png".into(),
             channels: vec![
@@ -2235,26 +2236,29 @@ struct AtlasFields {
 }
 
 impl AtlasFields {
-    /// Recomputes every field the atlas needs from `wg` and `ws` (the struct doc
-    /// says why they are not stored). Same call order and arguments as
-    /// `compute_civilisation`, so the data is what the civ layer scored against.
-    fn build(wg: &WorldGen, ws: &cartalith_engine::WorldState) -> Self {
-        let (gw, gh) = (wg.gw as usize, wg.gh as usize);
-        let (world, sea) = (wg.world, wg.sea_level);
-        let map_width_km = wg.map_width_km;
-        let biome_k = wg.params.civ.biome_k;
+    /// Recomputes every field the atlas needs from `ws` and the open world's parameters, grid, `(whole world, sea level, width)`
+    /// and forced-lake mask (the struct doc says why they are not stored), in `compute_civilisation`'s call order. Its water is that function's too,
+    /// forced lakes included (Ruling BO; left out, so exported as land, until 2026-12-22: L-05, Ruling LC item 18).
+    fn build(
+        ws: &cartalith_engine::WorldState,
+        p: &cartalith_engine::WorldParams,
+        (gw, gh): (usize, usize),
+        (world, sea, map_width_km): (bool, f64, f64),
+        forced: Option<&[u8]>,
+    ) -> Self {
+        let biome_k = p.civ.biome_k;
 
-        // Ruling CC's floor, as `compute_civilisation` applies it
-        // (`render::water_bodies_floored`); no forced-lake mask, as before.
+        // Ruling CC's floor and Ruling BO's forced lakes, as
+        // `compute_civilisation` applies them (`render::water_bodies_floored`).
         // Owner Ruling DJ item 2: the maar lakes kept, as the civ layer keeps them.
         // Ruling ET: and the water balance, as the civ layer applies it.
-        let wb = render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, gw, gh, sea, world, None, ws.volcanoes.as_deref().map(|v| v.as_slice()), render::LakeBalanceInputs::when(wg.params.lake_balance, wg.params.lake_inflow_fill, Some(&ws.flow_discharge), &ws.temperature));
+        let wb = render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, gw, gh, sea, world, forced, ws.volcanoes.as_deref().map(|v| v.as_slice()), render::LakeBalanceInputs::when(p.lake_balance, p.lake_inflow_fill, Some(&ws.flow_discharge), &ws.temperature));
         let biome = cartalith_civ::build_biome_raster(&wb.classification, &ws.temperature, &ws.rainfall);
         let soil_slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, world);
         let lithology = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea);
         let soil = cartalith_civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
         let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
-        let water = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, flow_thresh);
+        let water = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, flow_thresh, world);
         let wetland = if biome_k {
             Some(cartalith_civ::build_wetland_mask(&wb.classification, &ws.field, &ws.rainfall, &soil_slope, sea))
         } else {
@@ -2266,7 +2270,7 @@ impl AtlasFields {
         );
         let resources = cartalith_civ::build_resource_potentials(
             &lithology, Some(&ws.boundary_type), Some(&ws.shear_field), Some(&ws.flow_discharge), Some(&biome),
-            &ws.field, &ws.rainfall, &ws.age_field, gw, gh, sea, Some(&ws.volcanic_field), true, false,
+            &ws.field, &ws.rainfall, &ws.age_field, gw, gh, sea, Some(&ws.volcanic_field), true, false, world,
         );
         let raw_slope = cartalith_civ::build_raw_slope_field(&ws.field, gw, gh, world);
         let corridors = cartalith_civ::build_route_corridors(&ws.field, &raw_slope, Some(&ws.flow_discharge), gw, gh, sea, world, flow_thresh);
@@ -2284,10 +2288,10 @@ impl AtlasFields {
         // FF item 5's `civ.map_rivers` for Ruling N's river term, and the map's
         // network for Ruling EX's frontage term (each falling back to the
         // rebuild on a world without one).
-        let civ = &wg.params.civ;
+        let civ = &p.civ;
         let map_net = if civ.river_front || civ.map_rivers || civ.site_map_terms { crate::map_river_network(ws, gw, gh) } else { None };
         let (river_order, river_polys) =
-            crate::civ_river_network(ws, gw, gh, sea, world, wg.params.river_density, map_width_km, civ.map_rivers, map_net.as_ref());
+            crate::civ_river_network(ws, gw, gh, sea, world, p.river_density, map_width_km, civ.map_rivers, map_net.as_ref());
         let river_reach = cartalith_civ::build_river_reach(&river_polys, &river_order, gw, gh);
         // Ruling EX's river frontage term, exactly as `compute_civilisation` builds it.
         let river_front = civ.river_front.then(|| {
@@ -2362,6 +2366,27 @@ impl AtlasFields {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Protects: OG-11a's L-05. A lake the user forced is a lake in the exported atlas, in the channels that read the water,
+    /// and forcing it moves no other cell's biome.
+    #[test]
+    fn a_forced_lake_is_water_in_the_channel_atlas() {
+        let p = cartalith_engine::WorldParams::defaults(96, 64, 24601);
+        let ws = cartalith_engine::generate_terrain(&p);
+        let atlas = |forced: Option<&[u8]>| AtlasFields::build(&ws, &p, (p.gw, p.gh), (p.world, ws.sea_level, p.map_width_km), forced);
+        let plain = atlas(None);
+        // A block of dry land: the first 4 x 4 one the generated map has.
+        let lake = cartalith_civ::build_biome_raster(&[2], &[10.0], &[0.5])[0];
+        let at = |x: usize, y: usize| (0..16).map(move |k| (y + k / 4) * 96 + x + k % 4);
+        let dry = |i: usize| f64::from(ws.field[i]) >= ws.sea_level && plain.biome[i] != lake;
+        let (x, y) = (0..60).flat_map(|y| (0..92).map(move |x| (x, y))).find(|&(x, y)| at(x, y).all(dry)).expect("dry land");
+        let mut mask = vec![0u8; 96 * 64];
+        at(x, y).for_each(|i| mask[i] = 1);
+        let forced = atlas(Some(&mask));
+        assert!(at(x, y).all(|i| forced.biome[i] == lake), "every forced cell is lake");
+        assert!((0..mask.len()).filter(|&i| mask[i] == 0).all(|i| forced.biome[i] == plain.biome[i]), "and no other cell moved");
+        assert!(at(x, y).any(|i| plain.suit[i] > 0.0) && at(x, y).all(|i| forced.suit[i] == 0.0), "nobody settles in it");
+    }
 
     /// The written files [`FILE_BYTES_PER_PX`]'s doc fits: `(gw, seed, written width, written height, PNG bytes,
     /// JPEG q90 bytes)`, one row per world, default look with the plate frame, `_exportestimate_probe.gd` on

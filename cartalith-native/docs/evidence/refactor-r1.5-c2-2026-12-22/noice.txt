@@ -1,0 +1,34 @@
+CTM|b800_12345|before|land|pct=30.2082|median_m=539.5|mean_m=758.1|top_m=11145|b0_250=23.66|b250_500=22.61|b500_1000=31.15|b1000_2000=17.27|b2000_3000=1.94|b3000_4000=1.68|b4000_up=1.70|frozen_pct=1.710|mean_t=18.943|mean_rain=0.3439
+CTM|b800_12345|before|lakes|cells=4913|bodies=108|one_cell=14|up_to_3=25|flank_up_to_3=0|largest=1437
+CTM|b800_12345|before|rivers|runs=400|channel_cells=14919|carved_cells=35618|under_threshold=4963|under_threshold_pct=33.266|bed_under_threshold_pct=1.341|path_cells=14772|ocean_on_path=0|lake_on_path=454|to_sea=28|to_lake=11|dead_ends=90|floor_not_land=5524|c3_mouth_cells_lifted=20
+CTM|b800_12345|before|carve|cut_over_50m=22441|cut_over_200m=8690|cut_over_500m=1660|deepest_cut_m=2903|deepest_at=1480,823|gorge_over_200m=7992|gorge_over_500m=1198|metres_per_drop=15.85
+CTM|b800_12345|before|comb|drawn_runs=365|streaks=0|streak_pct=0.000|worst_block=0
+CTM|b800_12345|before|volcanoes|rows=13|domes=1|maars=0|maars_with_a_river=0|active_summits=2|active_summits_with_a_lake=1
+CTM|b800_12345|before|ice|not_run=1
+CTM|b800_12345|before|drawn_ice|cells=4855|p3_off_its_rule=0|largest_speck_left_out=9.9e-5|stored_temp_cells_not_own=1697013|eroded=0|eroded_still_ice_pct=0.00|drawn_that_ice_eroded_pct=0.00
+CTM|b800_12345|after|land|pct=30.2082|median_m=538.5|mean_m=757.5|top_m=11145|b0_250=23.72|b250_500=22.64|b500_1000=31.05|b1000_2000=17.27|b2000_3000=1.94|b3000_4000=1.67|b4000_up=1.70|frozen_pct=1.711|mean_t=18.943|mean_rain=0.3414
+CTM|b800_12345|after|lakes|cells=4931|bodies=104|one_cell=13|up_to_3=24|flank_up_to_3=0|largest=1529
+CTM|b800_12345|after|rivers|runs=410|channel_cells=15313|carved_cells=37457|under_threshold=5335|under_threshold_pct=34.840|bed_under_threshold_pct=2.697|path_cells=15161|ocean_on_path=0|lake_on_path=419|to_sea=122|to_lake=12|dead_ends=0|floor_not_land=0|c3_mouth_cells_lifted=0
+CTM|b800_12345|after|carve|cut_over_50m=24102|cut_over_200m=9660|cut_over_500m=2245|deepest_cut_m=1446|deepest_at=213,471|gorge_over_200m=8844|gorge_over_500m=1542|metres_per_drop=15.85
+CTM|b800_12345|after|comb|drawn_runs=376|streaks=2|streak_pct=0.532|worst_block=1
+CTM|b800_12345|after|volcanoes|rows=13|domes=1|maars=0|maars_with_a_river=0|active_summits=2|active_summits_with_a_lake=1
+CTM|b800_12345|after|ice|not_run=1
+CTM|b800_12345|after|drawn_ice|cells=4701|p3_off_its_rule=0|largest_speck_left_out=9.8e-5|stored_temp_cells_not_own=0|eroded=0|eroded_still_ice_pct=0.00|drawn_that_ice_eroded_pct=0.00
+CTM|b800_12345|after|moved|sea_level_equal=true|land_cells_changed=17139|dh_median_m=14.507|dh_p95_m=398.9|dh_max_m=1000|land_to_sea=0|sea_to_land=0|rivers_within_a_cell_pct=96.29|settlements=43->43|settlements_kept=27|maars_gone_new=(0, 0)|domes_gone_new=(0, 0)|basalt_gone_new=(0, 0)
+CTM|ice800_810621|before|land|pct=30.1927|median_m=392.6|mean_m=597.5|top_m=7085|b0_250=35.40|b250_500=26.90|b500_1000=21.18|b1000_2000=10.83|b2000_3000=3.65|b3000_4000=1.42|b4000_up=0.63|frozen_pct=99.994|mean_t=-13.489|mean_rain=0.3736
+CTM|ice800_810621|before|lakes|cells=68585|bodies=93|one_cell=8|up_to_3=16|flank_up_to_3=1|largest=59185
+CTM|ice800_810621|before|rivers|runs=413|channel_cells=14092|carved_cells=35375|under_threshold=5465|under_threshold_pct=38.781|bed_under_threshold_pct=0.050|path_cells=13872|ocean_on_path=0|lake_on_path=288|to_sea=55|to_lake=64|dead_ends=94|floor_not_land=13754|c3_mouth_cells_lifted=19
+CTM|ice800_810621|before|carve|cut_over_50m=20716|cut_over_200m=8046|cut_over_500m=258|deepest_cut_m=3161|deepest_at=224,292|gorge_over_200m=7680|gorge_over_500m=320|metres_per_drop=13.46
+CTM|ice800_810621|before|comb|drawn_runs=382|streaks=3|streak_pct=0.785|worst_block=1
+CTM|ice800_810621|before|volcanoes|rows=14|domes=2|maars=0|maars_with_a_river=0|active_summits=2|active_summits_with_a_lake=1
+CTM|ice800_810621|before|ice|not_run=1
+CTM|ice800_810621|before|drawn_ice|cells=513460|p3_off_its_rule=0|largest_speck_left_out=1.0e-4|stored_temp_cells_not_own=1241966|eroded=0|eroded_still_ice_pct=0.00|drawn_that_ice_eroded_pct=0.00
+CTM|ice800_810621|after|land|pct=30.1929|median_m=392.9|mean_m=598.0|top_m=7085|b0_250=35.33|b250_500=26.95|b500_1000=21.19|b1000_2000=10.83|b2000_3000=3.65|b3000_4000=1.42|b4000_up=0.63|frozen_pct=100.000|mean_t=-13.496|mean_rain=0.3679
+CTM|ice800_810621|after|lakes|cells=68524|bodies=90|one_cell=6|up_to_3=14|flank_up_to_3=0|largest=59185
+CTM|ice800_810621|after|rivers|runs=425|channel_cells=14223|carved_cells=35193|under_threshold=6448|under_threshold_pct=45.335|bed_under_threshold_pct=7.312|path_cells=14007|ocean_on_path=0|lake_on_path=362|to_sea=121|to_lake=88|dead_ends=0|floor_not_land=0|c3_mouth_cells_lifted=0
+CTM|ice800_810621|after|carve|cut_over_50m=20392|cut_over_200m=7899|cut_over_500m=209|deepest_cut_m=3832|deepest_at=986,986|gorge_over_200m=7560|gorge_over_500m=299|metres_per_drop=13.46
+CTM|ice800_810621|after|comb|drawn_runs=394|streaks=4|streak_pct=1.015|worst_block=1
+CTM|ice800_810621|after|volcanoes|rows=14|domes=2|maars=0|maars_with_a_river=0|active_summits=2|active_summits_with_a_lake=1
+CTM|ice800_810621|after|ice|not_run=1
+CTM|ice800_810621|after|drawn_ice|cells=445892|p3_off_its_rule=0|largest_speck_left_out=1.0e-4|stored_temp_cells_not_own=0|eroded=0|eroded_still_ice_pct=0.00|drawn_that_ice_eroded_pct=0.00
+CTM|ice800_810621|after|moved|sea_level_equal=true|land_cells_changed=27917|dh_median_m=4.837|dh_p95_m=205.5|dh_max_m=1760|land_to_sea=0|sea_to_land=5|rivers_within_a_cell_pct=94.58|settlements=41->45|settlements_kept=23|maars_gone_new=(0, 0)|domes_gone_new=(0, 0)|basalt_gone_new=(0, 0)

@@ -1,0 +1,10 @@
+control before: red = []
+KILLED   an else-if after the gate, with a kernel in it, regenerated -- the_drivers_do_nothing_else, the_graph_file_matches_the_source, the_stale_values_are_exactly_the_allowed_ones, the_placements_are_the_listed_ones, the_recorded_worlds_follow_the_graph, no_stage_is_lost_between_the_orders, todays_invariants_hold, the_order_rules_hold
+KILLED   work inside an argument, regenerated -- no_stage_is_lost_between_the_orders, the_order_rules_hold, the_graph_file_matches_the_source, the_drivers_do_nothing_else, the_placements_are_the_listed_ones, the_recorded_worlds_follow_the_graph, the_stale_values_are_exactly_the_allowed_ones, todays_invariants_hold
+KILLED   a changed copy of an input, regenerated -- no_stage_is_lost_between_the_orders, the_drivers_do_nothing_else, the_order_rules_hold, the_graph_file_matches_the_source, the_stale_values_are_exactly_the_allowed_ones, the_placements_are_the_listed_ones, todays_invariants_hold, the_recorded_worlds_follow_the_graph
+KILLED   the Erosion mark moved behind the light block -- the_graph_file_matches_the_source
+KILLED   the tail handed no belt, regenerated -- the_drivers_do_nothing_else
+KILLED   S13 behind the first drainage in the rules -- the_order_rules_hold
+KILLED   a rule lost -- the_order_rules_hold
+control after: red = []
+7 graph mutants, 0 not killed

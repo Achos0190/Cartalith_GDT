@@ -190,10 +190,14 @@ fn journey_key(
 
 /// See [`WorldGen::journey_carry`].
 pub(crate) struct JourneyCarry {
-    journeys: Vec<cartalith_civ::travel_library::Journey>,
-    next_id: u64,
-    old_places: Vec<cartalith_civ::NamedSettlement>,
-    old_dims: (usize, usize),
+    /// The outgoing world's journeys, as saved.
+    pub(crate) journeys: Vec<cartalith_civ::travel_library::Journey>,
+    /// The id the next journey gets.
+    pub(crate) next_id: u64,
+    /// The outgoing world's settlements: which town each end was.
+    pub(crate) old_places: Vec<cartalith_civ::NamedSettlement>,
+    /// Its grid.
+    pub(crate) old_dims: (usize, usize),
 }
 
 /// The owned half of a `JpWorld`: what `JourneyWorld::build` derives plus the
@@ -612,14 +616,15 @@ impl WorldGen {
         let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
         let (world, map_width_km, sea, river_density) = (self.world, self.map_width_km, self.sea_level, self.params.river_density);
         // The same network `route_commit`/`jp_reroute` route over (Ruling CD
-        // item 4): generated ways plus the credited raw edges; no hand-drawn
-        // ways exist yet on a fresh generate.
+        // item 4): generated ways, the hand-drawn ones (none on a fresh
+        // generate; a same-seed regenerate has put them back by now) and the
+        // credited raw edges.
+        let manual_ways = self.infra.as_ref().map(|i| i.ways.clone()).unwrap_or_default();
         let credited = cartalith_civ::tools::civ_credited_road_edges(&civ.ways, &civ.road_edges);
         let edge_polys = cartalith_civ::tools::civ_road_edge_polylines(&credited, gw);
-        let way_refs: Vec<WayRef> = cartalith_civ::tools::civ_network_way_refs(&civ.ways, &[], &edge_polys);
+        let way_refs: Vec<WayRef> = cartalith_civ::tools::civ_network_way_refs(&civ.ways, &manual_ways, &edge_polys);
         let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
-        // The same context `route_commit`/`jp_reroute` build, over the new
-        // world (a fresh generate has no hand-drawn ways yet).
+        // The same context `route_commit`/`jp_reroute` build, over the new world.
         let ctx_for = |mode: RouteMode, f: &mut dyn FnMut(&RouteContext)| {
             let inputs =
                 infra_tools_bridge::RouteInputs::build(ws, gw, gh, world, map_width_km, river_density, mode, self.forced_lakes.as_deref(), self.params.lake_balance, self.params.lake_inflow_fill, self.params.civ.jp_river_current_im);
@@ -633,7 +638,7 @@ impl WorldGen {
                 gw,
                 gh,
                 sea,
-                world,
+                world, wrap_slope: world,
                 map_width_km,
                 corridors: inputs.corridors.as_deref(),
                 flow: Some(&ws.flow_discharge),
@@ -642,14 +647,13 @@ impl WorldGen {
         };
         let mut fresh = infra_tools_bridge::InfraTools::new();
         // Ruling EU item 2: a re-snap joins ways like a fresh commit (owner
-        // question Q5's default); the drawn ways are the generated ones (a fresh
-        // generate has no hand-drawn ways yet).
-        let join = self.route_join_ways.then(|| cartalith_civ::way_join::WayJoin::new(civ.ways.len()));
+        // question Q5's default), riding the generated and then the hand-drawn ways.
+        let join = self.route_join_ways.then(|| cartalith_civ::way_join::WayJoin::new(civ.ways.len() + manual_ways.len()));
         fresh.adopt_resnapped(&carry.journeys, carry.next_id, &carry.old_places, carry.old_dims, &ctx_for, join.as_ref());
         for (_, name, outcome) in &fresh.resnap_report {
             match outcome {
                 ResnapOutcome::MissingStop { name: stop } => {
-                    godot_print!("cartalith-godot: journey \"{name}\" dropped on regenerate -- its stop \"{stop}\" no longer exists")
+                    godot_print!("cartalith-godot: journey \"{name}\" could not follow the regenerate -- its stop \"{stop}\" no longer exists")
                 }
                 ResnapOutcome::Resnapped { unreachable_legs } if *unreachable_legs > 0 => godot_print!(
                     "cartalith-godot: journey \"{name}\" re-snapped with {unreachable_legs} unreachable leg(s) -- straight-line fallback kept"

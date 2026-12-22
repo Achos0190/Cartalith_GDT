@@ -1,0 +1,83 @@
+control green
+half_made_world_stays KILLED by cases: FAIL: replay: nothing half-made can be saved
+held_dropped_on_failure KILLED by cases: FAIL: replay: the plan says data is waiting
+failure_says_true KILLED by cases: FAIL: replay: the call answers false
+plan_hides_held KILLED by cases: FAIL: replay: the plan says data is waiting
+no_ids_above_bound KILLED by unit: regen_keep::tests::after_a_turn_ids_in_use_stay_free_and_towns_come_back
+populate_ids_from_one KILLED by cases: FAIL: its towns have ids nobody had ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
+shift_not_generated KILLED by unit: regen_keep::tests::new_places_take_no_old_id
+reprovince_renumbers KILLED by cases (added after): provinces
+recompute_renumbers KILLED by cases (added after): provinces
+delete_moves_indices KILLED by cases (added after): provinces
+set_forgotten KILLED by unit: regen_keep::tests::a_value_that_was_generated_in_between_stays_the_users
+faction_set_forgotten KILLED by cases: FAIL: a technology the user set survives the dial (traditionalAgrarian)
+set_not_saved KILLED by cases (reopen added after): coincide
+faction_set_not_saved KILLED by cases: FAIL: a technology the user set survives the dial (traditionalAgrarian)
+ways_not_removed_again KILLED by cases: FAIL: a deleted road and lane stay deleted ([["Sevjuniana → Octcoriana", "Octcoriana → Flavquincastra", "Octcoriana → Ennethalmiradell", "Se
+lanes_not_removed KILLED by unit: regen_keep::tests::removed_roads_and_lanes_stay_removed
+gone_roads_forgotten KILLED by unit: regen_keep::tests::removed_roads_and_lanes_stay_removed
+cleared_ways_forgotten KILLED by unit (extended after): removed_roads_and_lanes_stay_removed
+claims_return KILLED by cases: FAIL: cleared territory stays cleared
+network_not_saved KILLED by cases: FAIL: after save and reopen too ([["Sevjuniana → Octcoriana", "Octcoriana → Flavquincastra", "Octcoriana → Ennethalmiradell", "Sevjuniana → 
+cleared_not_saved KILLED by cases: FAIL: and only the borders painted since are claimed (33539)
+faction_returns KILLED by unit: regen_keep::tests::a_removed_faction_does_not_come_back
+removed_faction_holds_towns KILLED by cases: FAIL: no settlement is under it
+report_drops_decisions KILLED by cases: FAIL: their timeline decisions are listed
+report_drops_events KILLED by cases: FAIL: their imported events are listed
+report_drops_landmark_notes KILLED by cases: FAIL: each landmark note without a landmark is listed (0 of 20)
+waiting_hidden_after_reopen KILLED by cases: FAIL: the same ones are listed after a reopen ([])
+report_drops_conflicts KILLED by cases: FAIL: each conflict without its place is listed ([0, 11])
+report_drops_towns KILLED by cases: FAIL: each frozen town without its settlement is listed ([])
+report_drops_drowned KILLED by cases: FAIL: each of them is listed ([["3", "4", "5", "6", "9", "10"], []])
+years_not_bound KILLED by unit: regen_keep::tests::recorded_years_keep_naming_their_towns
+year_roads_new_ids KILLED by unit: regen_keep::tests::recorded_years_keep_naming_their_towns
+years_row_missing KILLED by cases: FAIL: one row says how many ({  })
+unedited_called_edit KILLED by unit: regen_keep::tests::a_place_the_users_data_names_waits_for_its_return regen_keep::tests::a_waiting_edit_is_put_on_the_map
+journey_end_by_nearness KILLED by cases: FAIL: back: nothing to report ({ "1": { "kind": "journey", "reason": "it ends at Brenyistsound, which is not in this world; the route is kep
+landmass_name_not_put_back KILLED by unit: regen_keep::tests::a_given_region_name_waits_for_its_region
+region_names_not_reported KILLED by cases: FAIL: each given name that is gone is listed ([["The Yusrahfarmarch Expanse", "Zafzafomargate"], []])
+landmass_names_not_saved KILLED by cases: FAIL: and is back with its landmass, also after a reopen (["Orentamwash", "The Skalholvtorvfjorport Reach"])
+put_on_water KILLED by unit: regen_keep::tests::a_waiting_edit_is_put_on_the_map_once
+put_forgets_origin KILLED by unit: regen_keep::tests::a_waiting_edit_is_put_on_the_map_once
+placed_not_saved KILLED by unit (added after): waiting_and_put_back_places_round_trip
+cleared_world_refills KILLED by unit: regen_keep::tests::a_cleared_world_stays_empty
+cleared_not_recorded KILLED by unit: regen_keep::tests::a_cleared_world_stays_empty
+populate_keeps_it_empty KILLED by cases: FAIL: so does the keeping one (0)
+lost_count_missing KILLED by cases: FAIL: each with its count ({ "Carve fjords": 0, "Erode (droplet)": 0 })
+ground_not_turned KILLED by cases: FAIL: live: the ground is the turned one
+early_sculpt_lost KILLED by cases: FAIL: live: the ground is the turned one
+marks_not_turned KILLED by cases: FAIL: live: the labels ([{ "x": 50.0, "y": 60.0, "text": "Before", "angle": 0.0, "arc": 0.0, "size": 16.0, "size_mode": "zoom", "font": "Geo
+marks_turned_twice SURVIVED, equivalent: the line was redundant and is gone
+towns_not_held KILLED by cases: FAIL: live: every settlement is back on its land, under its id (0 of 13)
+claims_not_held KILLED by cases: FAIL: the map turns (0)
+towns_not_turned KILLED by cases: FAIL: live: every settlement is back on its land, under its id (0 of 13)
+turn_forgotten_after KILLED by unit: regen_keep::tests::the_log_knows_what_a_turn_moves
+dropped_not_saved KILLED by cases: FAIL: reopened: every settlement is back on its land, under its id (0 of 13)
+k_labels KILLED by gate: test a_save_from_before_the_record_keeps_its_data ... FAILED
+k_icons KILLED by gate: test a_save_from_before_the_record_keeps_its_data ... FAILED
+k_pois KILLED by gate: FAIL: a refusal leaves the world alone
+k_custom_pins KILLED by gate: test a_save_from_before_the_record_keeps_its_data ... FAILED
+k_towns KILLED by gate: test a_save_from_before_the_record_keeps_its_data ... FAILED
+k_height_log KILLED by gate: test a_regenerate_with_nothing_changed_gives_back_every_member ... FAILED
+k_conflicts KILLED by gate: test a_regenerate_with_nothing_changed_gives_back_every_member ... FAILED
+k_links KILLED by gate: test a_save_from_before_the_record_keeps_its_data ... FAILED
+k_decisions KILLED by gate: test a_save_from_before_the_record_keeps_its_data ... FAILED
+k_range KILLED by gate: test a_save_from_before_the_record_keeps_its_data ... FAILED
+k_snapshots KILLED by gate: test a_regenerate_with_nothing_changed_gives_back_every_member ... FAILED
+k_events KILLED by gate: test a_regenerate_with_nothing_changed_gives_back_every_member ... FAILED
+k_foreign KILLED by gate: test a_regenerate_with_nothing_changed_gives_back_every_member ... FAILED
+k_world_art SURVIVED: the map holds something only between opening a project and restoring its library, and no regenerate comes between
+k_world_name KILLED by gate: test a_regenerate_with_nothing_changed_gives_back_every_member ... FAILED
+k_name_stream KILLED by gate: test a_regenerate_with_nothing_changed_gives_back_every_member ... FAILED
+k_timeline KILLED by gate: test a_regenerate_with_nothing_changed_gives_back_every_member ... FAILED
+k_paint KILLED by gate: test a_regenerate_with_nothing_changed_gives_back_every_member ... FAILED
+k_sculpt_draft KILLED by gate: test a_regenerate_with_nothing_changed_gives_back_every_member ... FAILED
+k_infra KILLED by gate: test a_regenerate_with_nothing_changed_gives_back_every_member ... FAILED
+k_claims KILLED by gate: test a_regenerate_with_nothing_changed_gives_back_every_member ... FAILED
+k_sculpt_replay KILLED by gate: test a_regenerate_with_nothing_changed_gives_back_every_member ... FAILED
+k_forced_lakes KILLED by gate: test a_save_from_before_the_record_keeps_its_data ... FAILED
+k_shown_year KILLED by gate: test a_regenerate_with_nothing_changed_gives_back_every_member ... FAILED
+k_parked KILLED by unit: regen_keep::tests::a_hand_placed_settlement_is_put_back_or_waits regen_keep::tests::a_place_the_users_data_names_waits_f
+k_deleted_places KILLED by unit: regen_keep::tests::a_deleted_place_stays_deleted regen_keep::tests::a_waiting_edit_is_put_on_the_map_once
+k_journeys KILLED by gate: test a_regenerate_with_nothing_changed_gives_back_every_member ... FAILED
+END

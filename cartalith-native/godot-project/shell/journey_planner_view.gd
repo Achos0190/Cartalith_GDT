@@ -498,7 +498,12 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 	## archive's text. The clear below handles it, and
 	## `restore_journeys_document()`'s own identity guard means a later stray
 	## call with those same bytes cannot undo it.
-	bridge.generation_finished.connect(func(ok: bool): if ok: clear_journeys())
+	##   FX-08b: a run that keeps the user's work keeps the journeys in the engine, some laid again: read from there.
+	bridge.generation_finished.connect(func(ok: bool):
+		if ok:
+			clear_journeys()
+			if bridge.last_run_kept:
+				_restore_from_engine())
 	## F6: the backdrop texture is re-fetched only after one of these says it may have changed
 	## (`_refresh_route_map_layer_texture`), not on every compute.
 	bridge.generation_finished.connect(func(_ok: bool): _layer_tex_fresh = false)
@@ -511,7 +516,8 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 	## open replaces every route and settlement, and an in-place op such as Center landmasses moves the
 	## cells a draft stop names. A step that deletes "the route End here made" must never run against
 	## another world's route list, and dropping a few stop presses is the cheaper error.
-	bridge.generation_finished.connect(func(ok: bool): if ok: _clear_stops())
+	## FX-08b: a run that keeps the user's work keeps the stops picked so far; they are places on the same ground.
+	bridge.generation_finished.connect(func(ok: bool): if ok: _clear_stops(bridge.last_run_kept))
 	bridge.world_loaded.connect(func(): _clear_stops())
 
 ## MS-1 S4.2: the planner's window and its route-map layer popup are children of the APP, not of this view, so
@@ -803,9 +809,19 @@ func _record_step(entry: Dictionary) -> void:
 	app.set_status("hint", "%s · Ctrl+Z undoes it" % String(entry["label"]), "text_ghost")
 	app._refresh_undo_ui()
 
-## Drops the draft and every step (a world change; see `setup()`).
-func _clear_stops() -> void:
-	_stops_draft = []
+## How many stops are picked for a journey that is not ended yet (`DccApp.own_work`).
+func picked_stop_count() -> int:
+	return _stops_draft.size()
+
+## Drops the draft and every step (a world change; see `setup()`). `keep_draft`: only the steps, and each stop gets the row
+## its settlement has now (-1: none), which is all a stop knows of the list.
+func _clear_stops(keep_draft := false) -> void:
+	if keep_draft:
+		var towns: Array = bridge.settlements()
+		for d in _stops_draft:
+			d["index"] = towns.find_custom(func(t): return int(t["x"]) == int(d["x"]) and int(t["y"]) == int(d["y"]))
+	else:
+		_stops_draft = []
 	_stops_hist = []
 	_stops_cursor = 0
 	_stops_redo_sig = ""

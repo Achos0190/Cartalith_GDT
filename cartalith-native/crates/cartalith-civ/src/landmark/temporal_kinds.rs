@@ -30,6 +30,8 @@
 //! open and `LANDMARK_GENERATION_SCOPE.md` called a guess (see [`pool_historic_crossing`] for what
 //! was chosen and why it is labelled rather than cited).
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::js_log;
 use super::*;
 
 /// Which era of a drawn battle a pool takes.
@@ -270,7 +272,7 @@ pub(super) fn pool_historic_crossing(c: &Ctx<'_>) -> Option<Pool> {
             }
             p.cands.push(Cand { i, x, y, facts });
             t_rank.push(rank as f32);
-            t_flow.push(q.ln_1p() as f32);
+            t_flow.push(js_log(1.0 + q) as f32);
             t_battle.push(battles as f32);
         };
         for (i, _) in &samples {

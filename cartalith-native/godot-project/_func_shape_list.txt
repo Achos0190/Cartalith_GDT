@@ -928,3 +928,9 @@ WorldGen	vault_frontmatter_remove	&self	2	exclude	takes arguments (no fixed argu
 WorldGen	vault_mention_spans	&self	2	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	vault_link_mention	&self	4	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	vault_connect_saf	&mut self	3	exclude	takes arguments (no fixed argument table at G0-e2)
+WorldGen	regenerate_sized	&mut self	4	exclude	takes arguments (no fixed argument table at G0-e2)
+WorldGen	regenerate_plan	&self	4	exclude	takes arguments (no fixed argument table at G0-e2)
+WorldGen	civ_populate_keep	&mut self	0	exclude	&mut self: may change state
+WorldGen	civ_put_on_map	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
+WorldGen	regenerate_kept	&self	0	call	no-argument readout (body read; callees traced two hops)
+WorldGen	regenerate_unfitted	&self	0	call	no-argument readout (body read; callees traced two hops)

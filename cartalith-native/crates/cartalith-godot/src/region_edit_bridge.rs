@@ -382,6 +382,7 @@ impl WorldGen {
             return fail("The edit would not change any cell, so nothing was applied.");
         }
         self.undo.push("Assistant edit", &ws.field);
+        self.height_log.commit(crate::regen_keep::HeightOp::Other("Assistant edit".to_string()));
         self.redo.clear();
         self.ledger.record("height", if label.is_empty() { "Assistant edit".to_owned() } else { label }, format!("{} cells", rep.changed), undo::EntryKind::HeightSnapshot);
         re::write_back(&win, &mask, std::sync::Arc::make_mut(&mut ws.field).as_mut_slice(), gw);
