@@ -3450,6 +3450,10 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     owner answered "only the last few". So the app's river drawing is fine as it is and **no drawing step is planned**;
     LC-31's own pictures, drawn by the app, show whether the new beds still fit it. Only a misfit there reopens this item.
 
+40. **FX-08b's screens and texts are approved** (owner, 2026-12-22, on `refactor-r1.5-fx08b-2026-12-22/`); `r1.5-fx08b` merges
+    once checked, with the lake fixes and the repair of damaged saves it carries. **The waiting list moves beside the map**
+    (side panel, so the map stays usable while it is open): a step of its own, FX-08c, after that merge.
+
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
 The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
