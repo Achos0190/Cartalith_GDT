@@ -118,6 +118,12 @@ impl<T: TraceValue + ?Sized> TraceValue for &T {
         (**self).trace_value()
     }
 }
+/// A stage function holds the field it rewrites by `&mut`; it prints as the field.
+impl<T: TraceValue + ?Sized> TraceValue for &mut T {
+    fn trace_value(&self) -> String {
+        (**self).trace_value()
+    }
+}
 impl<T: TraceValue> TraceValue for Option<T> {
     fn trace_value(&self) -> String {
         match self {
@@ -127,7 +133,24 @@ impl<T: TraceValue> TraceValue for Option<T> {
     }
 }
 
-/// Prints one stage-trace line from the given values; the macro's expansion calls it. Not for direct use.
+thread_local! {
+    /// The lines [`capture`] is collecting on this thread, or `None` (the default), when [`emit`] prints. Per thread,
+    /// because the two traced functions emit from the thread that called them, never from a worker, so tests that run
+    /// side by side cannot mix their lines.
+    static SINK: std::cell::RefCell<Option<Vec<String>>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Runs `f` and returns its value with every stage-trace line it emitted on this thread, in order, instead of printing
+/// them. For tests that compare a generation's stages with a committed record (`cartalith-engine`'s
+/// `tests/stage_reference.rs`). Must never be nested: the inner call would take the outer call's lines.
+pub fn capture<R>(f: impl FnOnce() -> R) -> (R, Vec<String>) {
+    SINK.with(|s| *s.borrow_mut() = Some(Vec::new()));
+    let r = f();
+    (r, SINK.with(|s| s.borrow_mut().take()).unwrap_or_default())
+}
+
+/// Prints one stage-trace line from the given values, or hands it to [`capture`]; the macro's expansion calls it. Not
+/// for direct use.
 #[doc(hidden)]
 pub fn emit(func: &str, stage: &str, values: &[(&str, String)]) {
     let mut line = format!("STAGE_TRACE|{func}|{stage}");
@@ -137,7 +160,10 @@ pub fn emit(func: &str, stage: &str, values: &[(&str, String)]) {
         line.push('=');
         line.push_str(v);
     }
-    println!("{line}");
+    SINK.with(|s| match s.borrow_mut().as_mut() {
+        Some(lines) => lines.push(line),
+        None => println!("{line}"),
+    });
 }
 
 #[cfg(test)]

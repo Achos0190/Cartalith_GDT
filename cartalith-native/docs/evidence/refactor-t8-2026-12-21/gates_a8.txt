@@ -1,0 +1,20 @@
+00:53 commit 78946ed3 T8-a 8: S21 to S24 into stages::late, and the driver
+01:07 GT-bench CPU DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]; trace lines 0
+01:08 GT-bench GPU DIGEST terrain=1cc4d6f53d934736 civ=8e0465ff7dce3852 settlements=45 ways=65 gpu_stages_used=["plate_assignment", "base_field_blur"]
+01:09 GT-world lines 420 sha256 a24bdcc1abe33e8a407d939fc283c45db692c86b66c97bfbc7f649da9db7cb7b
+01:09 GT-lod digest-of-digests 4a97a55f7595ebf8 
+01:09 GT-export 13 lines IDENTICAL; GT-info 97 lines IDENTICAL
+01:27 GT-coast r0 90 run 90 IDENTICAL ; trace lines 0
+01:29 reference worlds, feature off: 16/16 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.38s
+01:43 GT-trace bench 44 lines IDENTICAL; DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+02:00 GT-trace coast 4050 lines (lane A 4050) IDENTICAL
+02:01 reference traces, feature on: 16/16 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 8.20s
+02:02 trace format test: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 459 filtered out; finished in 0.00s
+02:11 GT-par par_test: OK  passed 7625  failed 0  ignored 239  binaries 85  wall 534s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+02:11 names: 7840 7864 removed 0 added 24 
+02:11 GT-switch A 99490df0 E 5ec467e2 N 6e52791f K 99df3498 
+02:11 GT-save io test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.07s
+02:12 GT-layer test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+02:13 GT-lint base 991 new 988 new (line-insensitive) extra 5 gone 8 
+02:13 clippy as configured exit 0
+02:13 done

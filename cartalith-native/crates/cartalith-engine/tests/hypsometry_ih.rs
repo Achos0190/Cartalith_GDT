@@ -27,8 +27,8 @@ fn land_metres(ws: &WorldState, p: &WorldParams) -> Vec<f64> {
     m
 }
 
-/// MUTATION: set `hypsometry_earth: true` in `WorldParams::defaults`, move `EARTH_MEDIAN_LAND_M`, drop the remap call
-/// or the end-of-run coast guard in `generate_terrain_inner`, or drop the volcanic weight from the protection, and this
+/// MUTATION: set `hypsometry_earth: true` in `WorldParams::defaults`, move `EARTH_MEDIAN_LAND_M`, drop the
+/// `stages::relief::remap_land` or the `stages::late::coast_hold` call from `generate_terrain_inner`, or drop the volcanic weight from the protection, and this
 /// goes red (each killed 2026-11-29).
 /// Protects: Ruling IH: the switch is off in `WorldParams::defaults`; on, the land median falls to within 25 % of Earth's 420.5 m from well above it, the coast is held, volcanic edifices keep their height and the highest point keeps its height within 1 %.
 #[test]

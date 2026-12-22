@@ -204,6 +204,11 @@ pub mod preview;
 /// FX-15a (`REFACTOR_PLAN.md` §3.3). No production caller until T6.
 pub mod plates;
 
+/// The generation stages `generate_terrain_inner` calls (`REFACTOR_PLAN.md` T8): one function per stage, each declaring
+/// what it reads and writes. Private: nothing outside generation may run a stage on its own.
+mod stages;
+use stages::{carve, late, passes, relief, substrate, surface, GenState, OrogenRelief, Routing, Settled};
+
 /// Per-kernel GPU-versus-CPU hashes and timings, run on each device to find
 /// which GPU kernel makes a seed's world differ between devices
 /// (`PERFORMANCE_BENCHMARKS.md` §12.6). An `#[ignore]`d measurement.
@@ -214,22 +219,14 @@ use cartalith_climate::{
     apply_climate_moisture_correctors_with, apply_ocean_currents, compute_temperature, simulate_weather_with,
     ClimateParams, CoarseUpsample, WeatherParams,
 };
-use cartalith_climate::tides::{compute_tide_field, TideParams};
 use cartalith_erosion::{
-    apply_tidal_sedimentation, isostatic_rebound,
-    recompute_resistance_after_erosion, route_sediment, stream_power_kernel, velocity_erode_kernel, CoastalParams,
-    GlacialParams, StreamPowerParams, VelocityParams,
+    isostatic_rebound, recompute_resistance_after_erosion, stream_power_kernel, CoastalParams, GlacialParams,
+    StreamPowerParams,
 };
-use cartalith_hydrology::{
-    build_channels_routed_with, compute_flow_routed_with, compute_flow_with, carve_channel_network, river_width_scale_k,
-    routing_view_with, strahler_from_receivers, trace_river_polylines, ChannelResult,
-};
+use cartalith_hydrology::{compute_flow_routed_with, ChannelResult};
 use cartalith_terrain::{
-    apply_world_structure_sea_level, assign_plates, build_age_field, build_orogeny_field, build_plates,
-    compute_flexure, compute_height, compute_heterogeneity, compute_resistance, compute_stress, compute_warp,
-    gauss_blur, generate_continentality_field, normalize_field, smooth_orogeny, stamp_craters,
-    tag_boundary_types, trace_boundaries,
-    HeightParams, OrogenyParams, WorldStructure,
+    apply_world_structure_sea_level, assign_plates, build_plates, compute_stress, compute_warp,
+    generate_continentality_field, WorldStructure,
 };
 
 // `Math.round` (ties toward `+Infinity`), from `cartalith-jsmath`.
@@ -237,7 +234,7 @@ use cartalith_jsmath::js_round;
 
 use std::sync::Arc;
 
-/// `(fold_k, trench_k, fault_block_k)` for [`OrogenyParams`] with World
+/// `(fold_k, trench_k, fault_block_k)` for [`cartalith_terrain::OrogenyParams`] with World
 /// Structure on — the reference's own values on that path (Ruling AS,
 /// 2026-09-24). `deriveFromWorldStructure()` (v2.10 2536-2538) sets
 /// `foldIntensity = +(0.6 + tectonicEnergy·1.0).toFixed(3)` and
@@ -3098,7 +3095,7 @@ pub(crate) fn flexure_gpu(
     Some(broad.iter().map(|&v| (v as f64 / mx) as f32).collect())
 }
 
-/// GF-2's switch point inside `generate_terrain_inner` (`GEOLOGY_FIRST_SCOPE.md`
+/// GF-2's switch point inside the generation stages (`GEOLOGY_FIRST_SCOPE.md`
 /// §4.1, §4.2, §4.9; owner Rulings BH and BJ): each landform call site goes
 /// through one of these methods, which take the rock-reading form when `on`
 /// and the legacy call **verbatim** otherwise.
@@ -3511,7 +3508,7 @@ pub struct BeltEnvelope {
     /// CB-4b: how many ocean-ocean margin stamps ([`cartalith_terrain::btype::ARC_OO`] polylines) are left in the stamped
     /// field `S0` is built from, counted after [`belt_replaces_stamp`] took the belt's own off: 0 at the front tier, which
     /// draws the island arc itself, and the margin's own at the full tier. Lets a test see the call in
-    /// [`tectonic_substrate`], not only the rule.
+    /// `stages::substrate::orogeny`, not only the rule.
     pub arc_stamps: usize,
     /// CB-6 (study section 11.10, round 4): stage 5's record ([`cartalith_terrain::belt::structure::Structure`]): the
     /// whalebacks in metres and their axes in planet km (both empty with `tect.belt_folds` off). Its `field`, stage 5's
@@ -3859,7 +3856,7 @@ pub const GPU_PATH_KERNELS: [&str; 2] = ["plate_assignment", "base_field_blur"];
 /// The GPU device set a generation of `p` runs on, or `None` for the CPU path:
 /// `None` unless `p.use_gpu` is on, the VRAM budget allows `p`'s grid
 /// (`gpu_allowed_for_grid`), a device opens, and it supports the grid (the hard
-/// device limit -- see the long comment at this call in `generate_terrain_inner`).
+/// device limit -- see the long comment in `stages::relief::devices_and_routing`).
 /// One function so the New World preview (`preview::preview_field`) takes the
 /// path Create takes: the GPU path is a different world for the same seed (its
 /// plate assignment and plate-base blur differ slightly from the CPU's,
@@ -3909,7 +3906,7 @@ pub(crate) struct Substrate {
 /// **The land levelling, with this world's switches** (Ruling IH's `hypsometry::remap_land_heights`, with Ruling II's
 /// basins, Ruling IL's keep share and Ruling KI's bound as `p` turns them on; nothing when `p.hypsometry_earth` is off):
 /// `field` in the normalised field's units, `sea` its sea level, `protect` the per-cell protection weight (`None`:
-/// none). One body for its two call sites, so they cannot drift apart: the old site in `generate_terrain_inner`, after
+/// none). One body for its two call sites, so they cannot drift apart: the old site, S12's `stages::relief::remap_land`, after
 /// the belts, volcanoes and the sea-level solve (every world but a causal belt's), and CB-3's site in the tectonic
 /// substrate, on the ground under a causal belt before its envelope joins (study section 11.1, stage 3: "with today's
 /// arguments ... and no belt protection").
@@ -4015,137 +4012,26 @@ pub(crate) fn tectonic_substrate(
     gpu_stages_used: &mut Vec<String>,
 ) -> Substrate {
     let gw = p.gw;
-    let gh = p.gh;
-    let world = p.world;
     let gpu_device: Option<&cartalith_gpu::GpuDevice> = gpu_set.map(|s| s.primary());
 
-    // Warp is CPU on both paths (Ruling EZ item 3, [`GPU_PATH_KERNELS`]): its
-    // GPU kernel's f32 value noise gave a different field on each device
-    // measured (PC `b6f9c648`, 6T `abb0cb86`), and every later stage inherits
-    // the warp, so the GPU world was a different world per device. The
-    // split-tiles mode's row bands (`warp_grid_gpu_split`) split only this
-    // kernel, so that mode has nothing to split in generation now.
-    let warp = compute_warp(gw, gh, p.tect.seed, p.tect.warp, world);
+    let warp = substrate::warp(p);
     let (warp_x, warp_y) = match &warp {
         Some((wx, wy)) => (Some(wx.as_slice()), Some(wy.as_slice())),
         None => (None, None),
     };
-
-    // Refactor gate GT-trace (REFACTOR_PLAN.md G0-c): every `stage_trace!` in this function prints one line per stage
-    // (names and ids from refactor-r0-2026-12-21/pipeline_dataflow.md) under the `stage-trace` feature and compiles to
-    // nothing without it; each reads its arguments only.
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4a warp", "warp_x" => warp_x, "warp_y" => warp_y);
-    // BR-1 (owner Ruling KC D1): a region under World Structure is a window
-    // onto a planet's plates. Its plates and per-cell plate map come from
-    // `planet_window::window_plates` (CPU: a nearest-plate search at each
-    // cell's planet position, not the JFA), and its crust per cell from
-    // `window_crust`; the map's own warp still shapes heterogeneity and height
-    // below. Off (the switch, a world map, a Classic world) nothing here moves.
     let window_cf = world_structure_arg
         .as_ref()
         .map(|ws| (ws.ocean_depth, ws.continental_field))
         .filter(|_| planet_window_on(p, window_km));
-    let (plates, window_id, window_frame) = if window_cf.is_some() {
-        let (plates, id, frame) = cartalith_terrain::planet_window::window_plates(gw, gh, window_km, p.tect.seed, tect_plates, p.tect.lloyd, p.tect.warp);
-        (plates, Some(id), Some(frame))
-    } else {
-        (build_plates(gw, gh, p.tect.seed as u32, tect_plates, p.tect.lloyd, world, world_structure_arg), None, None)
-    };
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4b plates", "plates" => format!("{plates:?}"), "window_frame" => format!("{window_frame:?}"));
-
-    // `world` reaches the kernel: a world map's plates wrap at the x seam on
-    // the GPU exactly as `assign_plates` wraps them on the CPU. Until
-    // 2026-09-24 it was never passed, and the kernel had no wrap, so the
-    // shipped shell (GPU on at boot) cut every seam-straddling plate in two.
-    let plate_id = if let Some(id) = window_id {
-        id
-    } else if p.use_gpu {
-        let plate_x: Vec<f32> = plates.iter().map(|pl| pl.x as f32).collect();
-        let plate_y: Vec<f32> = plates.iter().map(|pl| pl.y as f32).collect();
-        gpu_device
-            .as_ref()
-            .and_then(|gpu| {
-                cartalith_gpu::assign_plates_grid_gpu_with(gpu, gw as u32, gh as u32, &plate_x, &plate_y, warp_x, warp_y, world)
-            })
-            // Any unassigned cell => treat as a failed dispatch, fall back. So is
-            // an id past the last plate: the CPU stress loop indexes `plates` by
-            // it, and an out-of-range index is a panic in the Godot process, not
-            // a wrong map (seen once, `cartalith_gpu::read_back`'s lost-device note).
-            .filter(|ids| ids.iter().all(|&id| id >= 0 && (id as usize) < plates.len()))
-            .map(|ids| {
-                gpu_stages_used.push("plate_assignment".to_string());
-                ids.into_iter().map(|id| id as u16).collect::<Vec<u16>>()
-            })
-            .unwrap_or_else(|| assign_plates(gw, gh, world, &plates, warp_x, warp_y))
-    } else {
-        assign_plates(gw, gh, world, &plates, warp_x, warp_y)
-    };
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4c plate_id", "plate_id" => plate_id);
-
-    // Stress is CPU on both paths (Ruling EZ item 3, [`GPU_PATH_KERNELS`]):
-    // its GPU form is the same on every device measured but slower than the
-    // CPU on the 6T (648 against 570 ms), and a GPU stage on some devices only
-    // would make two worlds again.
-    // In a window the margins are typed by the crust they cross (one plate there
-    // spans continent and ocean); `None` is `compute_stress` exactly. The
-    // window also returns its coast relief, laid on the base field after the
-    // blur below (`planet_window::window_crust`; the BR-1 coast fix, 2026-12-13).
-    let (window_crust, coast_relief) = match window_cf.map(|(ocean_depth, cf)| {
-        let cell_km = window_km / gw as f64;
-        cartalith_terrain::planet_window::window_crust(cf, &plate_id, &plates, p.world_structure.continentality, ocean_depth, gw, cell_km, p.tect.seed)
-    }) {
-        Some((crust, relief)) => (Some(crust), Some(relief)),
-        None => (None, None),
-    };
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4d window crust", "window_crust" => window_crust, "coast_relief" => coast_relief);
-    let stress = cartalith_terrain::compute_stress_typed(gw, gh, world, &plate_id, &plates, tect_vel, p.tect.blur_r, window_crust.as_deref());
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4e stress", "stress_field" => stress.stress_field, "boundary_mask" => stress.boundary_mask, "boundary_type" => stress.boundary_type, "shear_field" => stress.shear_field);
-
-    // Flexure is CPU on both paths (Ruling EZ item 3, [`GPU_PATH_KERNELS`]):
-    // its blur runs at three times the base blur's radius, and the box
-    // kernel's per-cell cost grows with the radius, so on the 6T the GPU was
-    // slower (485 against 369 ms). `flexure_gpu` stays for the bench.
-    let flexure_field = compute_flexure(gw, gh, &stress.boundary_mask, &stress.stress_field, p.tect.blur_r, world);
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4f flexure", "flexure_field" => flexure_field);
-
+    let (plates, window_id, window_frame) = substrate::plates(p, tect_plates, window_km, window_cf.is_some(), world_structure_arg);
+    let plate_id = substrate::plate_id(p, gpu_device, &plates, window_id, warp_x, warp_y, gpu_stages_used);
+    let (window_crust, coast_relief) = substrate::window_crust(p, window_km, window_cf, &plate_id, &plates);
+    let stress = substrate::stress(p, tect_vel, &plate_id, &plates, window_crust.as_deref());
+    let flexure_field = substrate::flexure(p, &stress);
     let window = window_crust.is_some();
-    let base_raw: Vec<f32> = match window_crust {
-        Some(crust) => crust,
-        None => plate_id.iter().map(|&pid| plates[pid as usize].base as f32).collect(),
-    };
-    let base_blur_r = plate_base_blur_r(&p.tect);
-    let base_field = if p.use_gpu {
-        match gpu_device.and_then(|gpu| {
-            cartalith_gpu::gauss_blur_grid_gpu_with(gpu, &base_raw, base_blur_r, gw as u32, gh as u32, world)
-        }) {
-            Some(v) => {
-                gpu_stages_used.push("base_field_blur".to_string());
-                v
-            }
-            None => gauss_blur(&base_raw, base_blur_r, gw, gh, world),
-        }
-    } else {
-        gauss_blur(&base_raw, base_blur_r, gw, gh, world)
-    };
-
-    // BR-1's coast (`planet_window::window_crust`): the window's coast relief
-    // goes on after the blur, which would otherwise erase every octave finer
-    // than a few cells and leave the coast the level set of a smooth ramp.
-    // Outside a window there is none and the base field is the blur's.
-    let base_field = match coast_relief {
-        Some(relief) => base_field.iter().zip(&relief).map(|(&b, &r)| b + r).collect(),
-        None => base_field,
-    };
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4g base field", "base_raw" => base_raw, "base_field" => base_field);
-
-    let age_field = build_age_field(gw, gh, &stress.boundary_mask);
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4h age", "age_field" => age_field);
-
-    // Heterogeneity is CPU on both paths (Ruling EZ item 3,
-    // [`GPU_PATH_KERNELS`]): its GPU kernel's f32 noise differed between the
-    // devices measured (PC `29a576a9`, 6T `3e7f9860`).
-    let heterogeneity_field = compute_heterogeneity(gw, gh, p.tect.seed, p.map_width_km, world, &age_field, warp_x, warp_y);
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4i heterogeneity", "heterogeneity_field" => heterogeneity_field);
+    let (base_raw, base_field) = substrate::base_field(p, gpu_device, &plate_id, &plates, window_crust, coast_relief, gpu_stages_used);
+    let age_field = substrate::age(p, &stress);
+    let heterogeneity_field = substrate::heterogeneity(p, &age_field, warp_x, warp_y);
 
     // resistanceToOrogeny() (reference HTML lines 3433-3444): T2+T3,
     // gated on `state.tect.tectonicGraph`, which JS's own
@@ -4164,262 +4050,23 @@ pub(crate) fn tectonic_substrate(
     // magnitude, as the stamps join each other. Off, or without a frame, the
     // stamps run exactly as before.
     let belt_frame = window_frame
-        .or_else(|| world.then(|| cartalith_terrain::planet_window::PlanetFrame::world(window_km, gw)))
+        .or_else(|| p.world.then(|| cartalith_terrain::planet_window::PlanetFrame::world(window_km, gw)))
         .filter(|_| p.world_structure.enabled && p.tect.belt_zones);
-    // The height formula (reference HTML lines 3361-3363), a pure function of the fields above and the orogeny it is
-    // given; defined here, before the orogeny, so CB-2 can read the field without the belt (`S0`) before drawing it.
-    let height_params = HeightParams {
-        nf: 5.0 * cartalith_terrain::terrain_detail_k(gw, p.map_width_km),
-        seed: p.tect.seed,
-        a: p.tect.alpha,
-        b: p.tect.beta,
-        age_inf: p.tect.age_inf,
-        fwt: p.tect.flexure,
-        hwt: p.tect.hetero,
-        world,
-        ridged: p.tect.ridged,
+    let height = substrate::HeightFormula {
+        gw,
+        gh: p.gh,
+        base_field: &base_field,
+        stress_field: &stress.stress_field,
+        flexure_field: &flexure_field,
+        heterogeneity_field: &heterogeneity_field,
+        age_field: &age_field,
+        warp_x,
+        warp_y,
+        params: substrate::height_params(p),
     };
-    let height = |o: Option<&[f32]>| {
-        compute_height(gw, gh, &base_field, &stress.stress_field, &flexure_field, &heterogeneity_field, &age_field, warp_x, warp_y, o, &height_params)
-    };
-    // CB-2 (`tect.belt_causal`, owner Rulings KK and KM): the field without the belt (`compute_height` over the stamps
-    // alone), the envelope in metres and the margins as drawn, when the belts are drawn with the switch on.
-    // CB-3b: with the stamped field's top (`stamped_top` below), the scale the ground is read at.
-    // CB-6: with the margin's normal per cell (`belt::Belt::normal`), which stage 5's strike reads.
-    #[allow(clippy::type_complexity)] // one private hand-off from the orogeny to the join, named field by field where it is read
-    let mut envelope: Option<(Vec<f32>, Vec<f32>, Vec<f32>, Vec<cartalith_terrain::belt::MarginLine>, f32, bool, cartalith_terrain::belt::Arcs, Vec<[f32; 2]>)> = None;
-    // The smoothed field before the belt joins it, and the belt's zones and fold field (BR-3), kept when a belt is
-    // drawn (`belt::keep_coast` below; the zones and the folds for the rock column).
-    let mut stamps: Option<(Vec<f32>, Vec<u8>, Vec<f32>)> = None;
-    let mut arc_stamps = 0usize;
-    let oro = if p.world_structure.enabled {
-        let mut graph = trace_boundaries(&stress.boundary_mask, gw, gh, p.tect.boundary_crossing_number);
-        tag_boundary_types(&mut graph, &stress.boundary_type, gw);
-        let (fold_k, trench_k, fault_block_k) = world_structure_orogeny_ks(&p.world_structure);
-        let belt_inputs = belt_frame.map(|frame| cartalith_terrain::belt::BeltInputs {
-            gw,
-            gh,
-            world,
-            frame,
-            seed: p.tect.seed,
-            plate_id: &plate_id,
-            plates: &plates,
-            vel: tect_vel,
-            cm_per_unit: PEAK_CM_PER_UNIT,
-            crust: &base_raw,
-            boundary_type: &stress.boundary_type,
-            stress: &stress.stress_field,
-            peak_m: p.peak_m,
-            trench_k,
-            // CB-6 (`tect.belt_causal`; study section 11.10, step 1): under the causal switch BR-3's fold field does not
-            // join the envelope; `tect.belt_folds` there turns CB-6's whalebacks on instead (`belt::structure`, below).
-            // Off, BR-3's field as before, by control flow.
-            folds: p.tect.belt_folds && !p.tect.belt_causal,
-            // Ruling KF's gate reads BR-2's sections under CB-2 as well (since CB-4 it chooses the tier, `front` below, and
-            // stays `belt::belts_on`); the causal inputs join below, for the belt itself.
-            causal: None,
-        });
-        // Ruling KF (owner, 2026-12-13, with both amendments): the planet and windows of 3 200 km and wider always
-        // draw the belts; a narrower window only where it shows a long enough collision margin for a belt of its
-        // width (`belt::belts_on`, a pure function of the map's geometry). Otherwise the stamps, as with the switch
-        // off (CB-4: the front tier under the switch, below). `window_km` is the map's real width, so the New World
-        // preview reads the same rule.
-        // CB-3: under the planet unit anchor the gate reads BR-2's sections at the map's own anchor ([`gate_peak_m`]).
-        let gate_peak = gate_peak_m(p);
-        let gate_open = belt_inputs.as_ref().is_some_and(|inp| {
-            cartalith_terrain::belt::belts_on(&cartalith_terrain::belt::BeltInputs { peak_m: gate_peak, ..*inp }, &graph.polylines, window_km)
-        });
-        // CB-4 (`tect.belt_causal`; owner Ruling KM O1, study section 11.3): the gate no longer chooses between the belt and
-        // the stamps but between the full tier and the front tier, so under the switch every framed map draws its collision
-        // and ocean-continent margins as a km belt (`front` marks the shut gate); the cell-sized stamps for those margins
-        // are gone. With the switch off, as before: the belt where the gate is open and the stamps where it is shut.
-        let front = !gate_open && p.tect.belt_causal;
-        let belt_inputs = belt_inputs.filter(|_| gate_open || front);
-        let oro_params = OrogenyParams {
-            blur_r: p.tect.blur_r,
-            seed: p.tect.seed,
-            shear: Some(&stress.shear_field),
-            fold_k,
-            trench_k,
-            fault_block_k,
-        };
-        // CB-3b (owner Ruling KP (b), "scale on the old field"): where a causal belt will be drawn, the highest value of
-        // the stamped field, `compute_height` over the orogeny with every margin's old stamp (the collision and
-        // ocean-continent stamps the belt replaces included, before they are dropped below): the field the map had with
-        // its old mountains, the belt-free world bar B13b compares with. `belt::ground_field` reads the causal belt's
-        // ground at its scale. `Some` exactly where the switch is on and a belt is drawn (either tier, CB-4), which is the
-        // causal branch's condition below; nothing else reads it, so the switch off computes nothing more.
-        let stamped_top = belt_inputs.as_ref().filter(|_| p.tect.belt_causal).map(|_| {
-            let old = smooth_orogeny(&build_orogeny_field(&graph.polylines, &stress.stress_field, &base_raw, gw, gh, &oro_params), gw, gh, p.tect.blur_r, world);
-            height(Some(&old)).into_iter().fold(f32::NEG_INFINITY, f32::max)
-        });
-        if belt_inputs.is_some() {
-            // CB-4b: the front tier draws island arcs (ocean-ocean margins) as the belt's arcs, so their stamps go too.
-            graph.polylines.retain(|pl| !belt_replaces_stamp(pl.kind, front));
-        }
-        arc_stamps = graph.polylines.iter().filter(|pl| pl.kind == cartalith_terrain::btype::ARC_OO).count();
-        let raw = build_orogeny_field(&graph.polylines, &stress.stress_field, &base_raw, gw, gh, &oro_params);
-        let mut oro = smooth_orogeny(&raw, gw, gh, p.tect.blur_r, world);
-        if let Some(inp) = &belt_inputs {
-            let belt = if let Some(top) = stamped_top {
-                // CB-2: `S0`, the field without the belt, says which cells lie under the sea (a collision crest plunges
-                // where its margin runs out to sea), and each pair's length and junctions come from the planet's grid,
-                // for a window and a world map alike, so a margin's length is one number in every map of the planet
-                // (bar CB-C4 (b); a world map read on its own 2 048-cell grid gave 7 377 km where the windows gave
-                // 7 746 km for one pair, 3 200 km 12345, 2026-12-14).
-                let raw0 = height(Some(&oro));
-                let sea = cartalith_terrain::belt::sea_of(&raw0, 1.0 - p.world_structure.continentality);
-                let planet = cartalith_terrain::planet_window::planet_plates(p.tect.seed, tect_plates, p.tect.lloyd);
-                let pairs = cartalith_terrain::planet_window::planet_margins(&planet, p.tect.seed, p.tect.warp);
-                let summit = if p.peak_earth { peak_from_energy_earth } else { peak_from_energy };
-                // CB-7 (Ruling LA (ai)): the zones and `E` read through the rock's warp, with the rock switch and the folds.
-                let warp = p.tect.belt_rock && p.tect.belt_folds;
-                let causal = cartalith_terrain::belt::Causal { summit, pairs: &pairs, sea: &sea, front, warp };
-                let mut belt = cartalith_terrain::belt::build_belt(&cartalith_terrain::belt::BeltInputs { causal: Some(causal), ..*inp });
-                // `t_scale` is 0 only where no margin carries stress, and then the uplift is all zeros.
-                let per_m = if belt.t_scale > 0.0 { 1.0 / belt.t_scale } else { 0.0 };
-                let env_m = belt.uplift.iter().map(|&u| (f64::from(u) * per_m) as f32).collect();
-                // The ground the envelope stands on: `S0` with the stamps under the drawn zones taken off
-                // (`belt::ground_under`, which says why).
-                let under = cartalith_terrain::belt::ground_under(&oro, &belt.zone, gw, gh, world, inp.frame.cell_km);
-                let normal = std::mem::take(&mut belt.normal);
-                envelope = Some((raw0, height(Some(&under)), env_m, belt.lines.clone(), top, front, belt.arc.clone(), normal));
-                belt
-            } else {
-                cartalith_terrain::belt::build_belt(inp)
-            };
-            let before = oro.clone();
-            for (o, &b) in oro.iter_mut().zip(&belt.uplift) {
-                if b.abs() > o.abs() {
-                    *o = b;
-                }
-            }
-            stamps = Some((before, belt.zone, belt.fold));
-        }
-        Some(oro)
-    } else {
-        None
-    };
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4j orogeny", "oro" => oro, "stamp_before" => stamps.as_ref().map(|s| &s.0), "zone" => stamps.as_ref().map(|s| &s.1), "fold" => stamps.as_ref().map(|s| &s.2), "causal_envelope" => envelope.is_some(), "arc_stamps" => arc_stamps);
-
-    // ---- height -> normalize (reference HTML lines 3361-3363) ----
-    // (`height`, defined above the orogeny so CB-2 can read the field without the belt before drawing it.)
-    let raw_height = if envelope.is_some() { Vec::new() } else { height(oro.as_deref()) };
-    // BR-2: the belt shapes the land and does not move the coast (`belt::keep_coast`): the same field without the
-    // belt says which cells the sea-level solve (`apply_world_structure_sea_level`, the archetype's land share) will
-    // put under the sea, and those keep the values they would have had.
-    // CB-2 (`tect.belt_causal`): the envelope joins in metres after the normalisation (`belt::join_envelope`), not
-    // through `compute_height`; the coast is held as `keep_coast` holds it.
-    // CB-3 (owner Ruling KK item 2; study section 11.1, stage 3): the ground the envelope stands on is levelled first,
-    // against `S0`'s sea level, on its own land with no belt protection ([`level_land`], Rulings IH, II, IL and KI,
-    // fitted per map as Ruling KM O6 keeps it); then the envelope is added and nothing levels it afterwards
-    // (`generate_terrain_inner` skips the old remap site when this branch ran, and solves the world's sea level as
-    // before, after the volcanoes).
-    // CB-3b (owner Ruling KP (b)): that ground is read at the stamped field's scale (`belt::ground_field`'s `top`), not
-    // `S0`'s own, so the plains keep the metres they had with the old mountains before the levelling runs.
-    let share = 1.0 - p.world_structure.continentality;
-    let mut belt_env = None;
-    let field = match (&stamps, envelope) {
-        (Some((_, zone, fold)), Some((raw0, under, env_m, lines, top, front, arc, normal))) => {
-            let (mut ground, sea) = cartalith_terrain::belt::ground_field(&raw0, &under, zone, share, top);
-            // Ruling LA (an): the levelling finds Ruling II's basins on the ground with the envelope joined (the surface
-            // the world will have), and keeps each one's depth on that surface: its floor goes its ground depth under
-            // where the curve puts its overflow point's ground, so with the envelope joined again it is as deep as
-            // before (`remap_land_heights_on`). Read on the ground alone, the levelling flattened the upland hollows
-            // the belt rims (71077345 at 800 km, 2 048 cells: 701 lake cells against 3 823 unlevelled).
-            let joined = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
-            level_land(p, &mut ground, sea, None, false, substrate_basin_ref(Some(&joined)), gw, gh, world);
-            let s3 = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
-            // CB-6 (study section 11.10, round 4; Rulings KS, KX and KZ): stage 5 over stage 3, in metres on the join's
-            // own scale (`per_m` is `join_envelope`'s): stage 3's own basins filled, then with `tect.belt_folds` the
-            // whalebacks and their synclines filled. `belt_frame` is `Some` wherever a belt was drawn (`stamps` is).
-            let frame = belt_frame.expect("a causal belt is drawn only with a planet frame");
-            let inputs = |folds: bool| cartalith_terrain::belt::structure::StructureInputs {
-                gw,
-                gh,
-                world,
-                frame,
-                seed: p.tect.seed,
-                field: &s3,
-                c0: sea,
-                per_m: (1.0 - sea) / p.peak_m.max(1.0),
-                env_m: &env_m,
-                zone,
-                normal: &normal,
-                boundary_type: &stress.boundary_type,
-                folds,
-                // Step 5b, the thrust sheets on wide bare flanks (study section 11.10; Ruling LA (e)): read only here,
-                // under the causal switch, and by `build_structure` only with the folds on.
-                sheets: p.tect.belt_sheets,
-                // CB-7's rock types (study section 11.11): likewise, read by `build_structure` only with the folds on.
-                rock: p.tect.belt_rock,
-            };
-            let mut structure = cartalith_terrain::belt::structure::build_structure(&inputs(p.tect.belt_folds));
-            let field = std::mem::take(&mut structure.field);
-            // CB-8 (study section 11.10, "CB-8's build specification, rock-free", row D5): what each cell's envelope and
-            // stage 3's fill raised, which the erosion lifts back while the folds and the thrust sheets stand from the
-            // start. Its `bare` is stage 5 with the folds left out (CB-6's own switch-off arm: stage 3 filled; the
-            // sheets come only with the folds, so they are left out with them); with the folds off that is the field
-            // itself. Only where the relief stage runs, the one place CB-8 does.
-            let rise = if p.tect.orogen_relief {
-                let bare = if p.tect.belt_folds { cartalith_terrain::belt::structure::build_structure(&inputs(false)).field } else { field.clone() };
-                cartalith_terrain::belt::dissect::rise(&raw0, &under, &ground, zone, share, &bare)
-            } else {
-                Vec::new()
-            };
-            // CB-7 (study section 11.11, G-R3-G-R5, G-R11): stage 6 on stage 5, where the rock switch, the folds and the
-            // relief stage (the only place CB-8 runs) are on.
-            let beds = (p.tect.belt_rock && p.tect.belt_folds && p.tect.orogen_relief).then(|| {
-                let land: Vec<bool> = s3.iter().map(|&v| f64::from(v) >= sea).collect();
-                let mut beds = cartalith_terrain::geology::beds::BeltBeds::new(&cartalith_terrain::geology::beds::BedsInputs {
-                    gw,
-                    gh,
-                    world,
-                    frame,
-                    seed: p.tect.seed,
-                    zone,
-                    env_m: &env_m,
-                    land: &land,
-                    lens_share: &structure.lens_share,
-                    fill_m: &structure.fill_m,
-                    sheet_ground: &structure.sheet_ground,
-                    prism: &structure.prism,
-                });
-                // The stage-6 column off the intersect ground, before any volcano (CB-8 runs before volcanism), on stage
-                // 5 at the sea the belt was joined at: what CB-8's rock read takes off the ground (G-R8).
-                let row_lat: Vec<f64> = (0..gh).map(|y| cartalith_climate::lat_at(y, gh, world, p.climate.lat_n, p.climate.lat_s)).collect();
-                let col = cartalith_terrain::geology::build_geology(&cartalith_terrain::geology::GeologyInputs {
-                    gw,
-                    gh,
-                    world,
-                    seed: p.tect.seed,
-                    field: &field,
-                    sea_level: sea,
-                    peak_m: p.peak_m,
-                    crust: &base_raw,
-                    boundary_mask: &stress.boundary_mask,
-                    boundary_type: &stress.boundary_type,
-                    volcanic_field: &vec![0.0; gw * gh],
-                    volcano: None,
-                    row_lat_deg: &row_lat,
-                    blur_r: p.tect.blur_r,
-                    belt: Some(cartalith_terrain::geology::BeltRock {
-                        zone,
-                        frame,
-                        fold,
-                        cb7: Some(cartalith_terrain::geology::Cb7Rock { beds: &beds, cut_m: &[] }),
-                    }),
-                });
-                beds.set_stage6(&col, &field, p.peak_m / (1.0 - sea).max(1e-6));
-                beds
-            });
-            belt_env = Some(BeltEnvelope { env_m, lines, raw0, under, ground, sea, front, arc, arc_stamps, structure, rise, beds });
-            field
-        }
-        (Some((stamps, zone, _)), None) => cartalith_terrain::belt::keep_coast(&raw_height, &height(Some(stamps)), zone, share),
-        (None, _) => normalize_field(&raw_height),
-    };
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4k height", "field" => field, "causal_belt" => belt_env.is_some());
+    let substrate::Orogeny { oro, stamps, envelope, arc_stamps } =
+        substrate::orogeny(p, tect_plates, tect_vel, window_km, belt_frame, &plate_id, &plates, &stress, &base_raw, &height);
+    let (field, belt_env) = substrate::height(p, belt_frame, &stress, &base_raw, &height, oro.as_deref(), stamps.as_ref(), envelope, arc_stamps);
 
     // LB-4: the zones the belt drew, with the frame it drew them in, for the rock column.
     let belt_rock = stamps.map(|(_, zone, fold)| (zone, fold)).zip(belt_frame).map(|((zone, fold), frame)| (zone, fold, frame));
@@ -4463,7 +4110,7 @@ fn world_sea_level_without(islands: &[bool], field: &[f32], continentality: f64)
 /// **Whether the late breach leaves a cell out of its mask as deep sea** (CB-4, `tect.belt_causal`): true only where a
 /// causal belt was drawn (`causal_drawn`) and the cell `h` lies more than the notch cap `max_depth` (field units, the
 /// 50 m `OrogenTuning::breach_max_depth_m`) under `sea_level`: an enclosed forearc sea is a sea, not a hollow for
-/// `orogen::breach_belt_pits` to fill (800 km seed 2, `generate_terrain_inner`'s late breach says more). Must never
+/// `orogen::breach_belt_pits` to fill (800 km seed 2, `stages::late::late_belt_breach` says more). Must never
 /// answer true with `causal_drawn` false: the switch-off arm's mask is the old one, bit for bit.
 fn breach_leaves_deep_sea(causal_drawn: bool, h: f32, sea_level: f64, max_depth: f64) -> bool {
     causal_drawn && f64::from(h) < sea_level - max_depth
@@ -4561,7 +4208,7 @@ struct Cb8Ground<'a> {
 }
 
 /// **The orogen relief stage** (owner Ruling CU item 1; CB-0; CB-8's steps 1-3 in `MOUNTAIN_BELT_REALISM_STUDY.md`
-/// section 11.10, "CB-8's build specification, rock-free"), as [`generate_terrain_inner`] runs it after the substrate
+/// section 11.10, "CB-8's build specification, rock-free"), as S6 (`stages::relief::orogen_relief`) runs it after the substrate
 /// and before volcanism: the relief term ([`cartalith_terrain::orogen::apply_orogen_relief`]), the dissection stand-in
 /// ([`orogen_dissect`]) and, on a causal belt, CB-8's erosion ([`cartalith_terrain::belt::dissect::dissect`]).
 /// Returns the belt weight the relief used (the late breach and the plateau protection read it).
@@ -4635,7 +4282,7 @@ fn cb8_relief_zones(zone: &[u8]) -> Vec<u8> {
     zone.iter().map(|&z| if z == NONE { NONE } else { FOLD_BELT }).collect()
 }
 
-/// The cells the late breach (`orogen::breach_belt_pits`, at the end of [`generate_terrain_inner`]) may lower, or
+/// The cells the late breach (`orogen::breach_belt_pits`, in S22, `stages::late::late_belt_breach`) may lower, or
 /// where it must fill raise: 1 for the dissected belt (belt weight at or over `pin`, every cell
 /// [`orogen_dissect`] did not pin), 0 elsewhere. With `zone` (CB-0, `tect.belt_causal`; owner Rulings KK and KM,
 /// `MOUNTAIN_BELT_REALISM_STUDY.md` sections 11.1 and 11.7) also every cell a belt zone covers: the BR-4 ablation
@@ -4648,10 +4295,12 @@ fn late_breach_cells(belt: &[f32], pin: f32, zone: Option<&[u8]>) -> Vec<u8> {
         .collect()
 }
 
-/// `generate_terrain`'s body, with one test-only escape hatch:
+/// `generate_terrain`'s body: the generation stages ([`stages`]) in the order they run, and what passes between them. The
+/// order is the reference's plus the port's own stages; `CAUSAL_ORDER_DESIGN.md` §4.2 is the order R1.5 moves it to. A
+/// stage's work belongs in its function, never here. One test-only escape hatch:
 /// `force_precarve_flow` restores the reference's own literal call order
 /// (the pre-carve `computeFlow(true)` that the carve path never reads --
-/// see its call site below and `DECISIONS.md` §7f). Nothing but
+/// see `stages::surface::precarve_discharge` and `DECISIONS.md` §7f). Nothing but
 /// `precarve_flow_skip_leaves_generation_bit_identical` passes `true`; it
 /// exists so that "the skip changes nothing" is a proof this crate can run
 /// rather than an argument in a comment.
@@ -4669,127 +4318,38 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     crate::progress::begin_run();
     crate::progress::advance(crate::progress::EXTENT_SCALE);
 
-    let gw = p.gw;
-    let gh = p.gh;
-    let world = p.world;
-
-    // `deriveFromWorldStructure()` (reference HTML lines 2528-2538): once a
+    // S1. `deriveFromWorldStructure()` (reference HTML lines 2528-2538): once a
     // World-Structure archetype is active, plates/velocity/volcano count
     // are ALWAYS the archetype-derived values, not independently
     // configurable -- these three overrides replace `p.tect.plates`/
     // `p.tect.vel`/`p.volc.count` wherever WS is enabled, everywhere below.
     let (tect_plates, tect_vel, volc_count) = world_structure_derived(p);
-    // Refactor gate GT-trace (REFACTOR_PLAN.md G0-c): every `stage_trace!` in this function prints one line per stage
-    // (names and ids from refactor-r0-2026-12-21/pipeline_dataflow.md) under the `stage-trace` feature and compiles to
-    // nothing without it; each reads its arguments only.
+    // Refactor gate GT-trace (REFACTOR_PLAN.md G0-c): every `stage_trace!` here and in the stages prints one line per
+    // stage (names and ids from refactor-r0-2026-12-21/pipeline_dataflow.md) under the `stage-trace` feature and compiles
+    // to nothing without it; each reads its arguments only.
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S1 init", "tect_plates" => tect_plates, "tect_vel" => tect_vel, "volc_count" => volc_count);
 
-    // ---- buildTectonicSubstrate (reference HTML lines 3396-3462) ----
-    // World structure (stage 2): the continentality field is this stage's
+    // World structure (progress stage 2): the continentality field is this stage's
     // own product, and it precedes the real tectonics work below despite
-    // sharing this banner with it (`progress.rs`'s own doc comment).
+    // sharing the `buildTectonicSubstrate` banner with it (`progress.rs`'s own doc comment).
     crate::progress::advance(crate::progress::WORLD_STRUCTURE);
-    // generateContinentalityField(): a no-op (`None`) at World-Structure's
-    // default `enabled:false` -- bit-identical to omitting it entirely.
-    let continental_field = if p.world_structure.enabled {
-        Some(generate_continentality_field(
-            gw,
-            gh,
-            world,
-            p.tect.seed,
-            p.world_structure.continentality,
-            p.world_structure.fragmentation,
-        ))
-    } else {
-        None
-    };
+    let continental_field = relief::continentality(p);
     let world_structure_arg = continental_field.as_ref().map(|cf| WorldStructure {
         ocean_depth: p.world_structure.ocean_depth,
         continental_field: cf.as_slice(),
     });
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S2 continentality", "continental_field" => continental_field);
 
-    // Tectonics (stage 3): plates, stress, flexure, resistance and the
-    // finished height field, through `compute_height`/`normalize_field`
-    // below -- the rest of the "buildTectonicSubstrate" banner once World
+    // Tectonics (progress stage 3): plates, stress, flexure, resistance and the
+    // finished height field -- the rest of the "buildTectonicSubstrate" banner once World
     // structure's own slice (just above) is subtracted from its front.
     crate::progress::advance(crate::progress::TECTONICS);
-
     let mut gpu_stages_used: Vec<String> = Vec::new();
+    let (gpu_set, routing) = relief::devices_and_routing(p);
 
-    // ---- GPU_LAYER_INTEGRATION_SCOPE.md milestone 6: opt-in partial-GPU
-    // substrate path. `p.use_gpu=false` (the default) takes the exact same
-    // code path as before this milestone -- every `if p.use_gpu` branch
-    // below is additive, never altering the `else` arm's behaviour.
-    //
-    // Milestone 8 (context reuse): one `GpuDevice` is requested here, once,
-    // and threaded through every stage below via the `_with` wrappers --
-    // milestone 6 found each of the five GPU dispatches paying its own
-    // ~1.3-1.4s adapter/device handshake independently, the dominant cost
-    // at every size this port ships at by default below 2048x2048. A
-    // `None` here (no adapter, or device-creation failure) makes every
-    // stage below fall through to its existing CPU fallback exactly as it
-    // did before this milestone -- one failure point instead of five
-    // independent (and independently wasteful) retries of a failing
-    // handshake.
-    //
-    // Multi-GPU (`GUI_GAP_REGISTER.md` PR-01/PR-02/PR-04/PR-05): the single
-    // `init_gpu_shared_device()` call became `init_gpu_device_set()`, which
-    // honours the process-wide device selection and multi-GPU mode. With no
-    // preference set -- the default, and what every existing test and every
-    // untouched install has -- the set holds exactly one device, obtained by
-    // the exact same `PowerPreference::HighPerformance` request as before,
-    // so nothing below changes. `gpu_allowed_for_grid` is the VRAM budget
-    // gate and is unconditionally `true` while no budget is set.
-    //
-    // `supports_grid` is the second gate, and it is a *hard device* limit
-    // rather than the user-set budget `gpu_allowed_for_grid` applies: a
-    // whole-grid dispatch binds a `gw*gh*f32` storage buffer, and a device
-    // opened with limits below that does not fail softly -- `create_bind_group`
-    // raises a wgpu validation error, which panics, which takes the Godot
-    // process down (`cartalith-rust-conventions`). Found by measurement, not by
-    // reading: `use_gpu = true` at 8192² (a `RESOLUTION_PRESETS` entry, with the
-    // shell's GPU default of on) died on exactly that during
-    // `PERFORMANCE_BENCHMARKS.md`'s run. `cartalith-gpu` now opens devices at
-    // the adapter's own ceilings, which covers every size this port offers on
-    // real hardware; this check is what makes an adapter that still cannot
-    // reach a size fall back to CPU (`HARDWARE_ACCELERATION.md` §27) instead.
-    let gpu_set = open_gpu_set(p);
-
-    // What this generation actually opened, for `diagnostic_report.gd` to
-    // report instead of inferring (owner ruling 19, 2026-09-06, deleted the
-    // Performance window this used to be read for; the reading moved to
-    // Diagnostics). Recorded HERE and not beside the
-    // `record_usage` call at the tail of this function: that one is inside an
-    // `if let Some(set)`, so a CPU-only run would leave the last GPU run's
-    // reading standing. Every path through this line has just decided, so
-    // both answers -- a backend, or "no device at all" -- are written on every
-    // call. See `multi::record_opened_backend`.
-    cartalith_gpu::record_opened_backend(gpu_set.as_ref());
-
-    // Flow accumulation is CPU on both paths (Ruling EZ item 3,
-    // [`GPU_PATH_KERNELS`]): the milestone 9 kernel gave the same bits on the
-    // PC, the 6T and the Pad 3, but was slower than the CPU on the Pad (132
-    // against 101 ms), and the app's defaults (rough routing) never reached
-    // it anyway. Its pipeline is therefore no longer built per world either.
-    // Ruling ER: the routing roughness, built once and handed to every flow
-    // routing below and to the channel network, so the accumulation tree and
-    // the channel tree are one tree. `None` (rough routing off, or no
-    // integrated drainage) is plain D8: every call below is then the call it
-    // was before, cell for cell.
-    let rough = roughness_for(p);
-    let rough_seed = rough.as_ref().map(|_| p.tect.seed as i64);
-    // The basin-routing tilt (2026-11-13; `WorldParams::basin_routing`), the
-    // same for every routing surface below so the accumulation and channel
-    // trees are one tree. `Breadth` (off, or no integrated drainage) is the
-    // surface every call below built before, cell for cell.
-    let tilt = fill_tilt_for(p);
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S3 routing", "gpu_set" => gpu_set.is_some(), "rough_seed" => rough_seed, "tilt" => format!("{tilt:?}"));
-
-    // The tectonic substrate, warp to `normalize_field`: one function shared
+    // S4. The tectonic substrate, warp to `normalize_field`: one function shared
     // with the New World preview (`preview::land_mask`), so the two can never
     // run different copies of it (`NEW_WORLD_PREVIEW_PROPOSAL.md` §7 risk 2).
-    let Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock, mut belt_env } = tectonic_substrate(
+    let Substrate { plates, plate_id, stress, base_raw, age_field, mut field, oro, window, belt_rock, belt_env } = tectonic_substrate(
         p,
         tect_plates,
         tect_vel,
@@ -4798,605 +4358,76 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         gpu_set.as_ref(),
         &mut gpu_stages_used,
     );
-    let mut field = field;
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S4 substrate", "field" => field, "plate_id" => plate_id, "base_raw" => base_raw, "age_field" => age_field, "oro" => oro, "window" => window);
-    // CB-3 (`tect.belt_causal`, a causal belt drawn): the sea level the substrate levelled the ground against (study
-    // section 11.1, stage 3, step 1, `S0`'s), `None` everywhere else. The world does not keep it: every level below is
-    // solved after the volcanoes (section 11.8's fallback for bar B13a: kept, `S0`'s level left a rim of land a few metres
-    // high round the coasts, +0.010 of the map on 3 200 km 31337 and +0.007 on 71077345, measured 2026-12-14, against
-    // 0.005), on the exact order statistic under the switch (`solve_sea` below). Read to skip the old remap site and to
-    // choose the solve; the rest of stage 3's record is a harness's.
-    // CB-4b (owner Ruling KR): the cells an island arc raised out of `S0`'s sea stand on arc crust, so the solve leaves
-    // them out of its pool (`belt::arc_islands` says why); empty off the front tier.
-    let arc_islands: Option<Vec<bool>> = belt_env
-        .as_ref()
-        .filter(|b| b.front)
-        .map(|b| cartalith_terrain::belt::arc_islands(&b.raw0, &field, &b.arc, b.sea, 1.0 - p.world_structure.continentality))
-        .filter(|m| m.iter().any(|&k| k));
-    let causal_sea = belt_env.as_ref().map(|b| b.sea);
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S5 arc islands", "arc_islands" => arc_islands, "causal_sea" => causal_sea);
-    // CB-4 (`tect.belt_causal`, a causal belt drawn; owner decision 2026-12-15): the world's own sea level, solved after
-    // the volcanoes, is the exact order statistic (`cartalith_terrain::exact_world_structure_sea_level`) and not the
-    // reference's 2 000-bin histogram, whose coast bin goes whole to land (B13a on 3 200 km 31337: +0.0073 at the solve).
-    // Every other world, the switch off included, keeps the reference's solve, golden-pinned, by control flow.
-    let solve_sea = |f: &[f32]| match &arc_islands {
-        Some(m) => world_sea_level_without(m, f, p.world_structure.continentality),
-        None => world_sea_level(causal_sea.is_some(), f, p.world_structure.continentality),
-    };
-    // ---- OROGEN RELIEF (Ruling CU item 1; `TectonicParams::orogen_relief`) ----
-    // After the substrate and before volcanism, so the cones stand on the
-    // ridged belt. Off (the parity path) nothing here runs. The term reads
-    // `compute_height`'s own uplift term `t` (rebuilt here exactly as that
-    // function forms it) and judges land against the sea level this world will
-    // be split at: `p.sea_level` on a classic world, the archetype's histogram
-    // anchor otherwise (re-taken after volcanism below; the term never moves a
-    // cell across the split, so the anchor's sea/land count is unchanged).
-    let mut orogen_belt: Option<Vec<u8>> = None;
-    // The belt weight itself, kept for Ruling IH's plateau protection (`hypsometry_earth`) only.
-    let mut belt_weight: Option<Vec<f32>> = None;
-    // CB-7 (`tect.belt_rock`): stage 6 and CB-8's cut in metres, carried to the geology stage; `None` with it off.
-    let mut cb7_rock: Option<(cartalith_terrain::geology::beds::BeltBeds, Vec<f32>)> = None;
-    if p.tect.orogen_relief {
-        let t: Vec<f32> = match oro.as_deref() {
-            Some(o) => o.iter().zip(&stress.stress_field).map(|(&o, &s)| (o as f64 + (s as f64).min(0.0)) as f32).collect(),
-            None => stress.stress_field.clone(),
-        };
-        let sea0 = if p.world_structure.enabled {
-            apply_world_structure_sea_level(&field, p.world_structure.continentality)
-        } else {
-            p.sea_level
-        };
-        let tune = cartalith_terrain::orogen::OrogenTuning::default();
-        // CB-0 (`tect.belt_causal`, Rulings KK and KM): the zones the belt drew, where one was drawn (`belt_rock` is
-        // `None` on Classic worlds, without a planet frame and where Ruling KF's gate kept the stamps). Off, `None`,
-        // and the relief and the breach below are as before by control flow.
-        let causal_zone = belt_rock.as_ref().filter(|_| p.tect.belt_causal).map(|(zone, _, _)| zone.as_slice());
-        // CB-8 (study section 11.10, "CB-8's build specification, rock-free", steps 1-3): where a causal belt is drawn,
-        // `None` with the switch off or no causal belt drawn ([`orogen_relief_stage`] says what it changes).
-        let cb8 = belt_env
-            .as_ref()
-            .zip(belt_rock.as_ref())
-            .filter(|(b, _)| p.tect.belt_causal && !b.rise.is_empty())
-            .map(|(b, (zone, _, frame))| Cb8Ground { zone, env_m: &b.env_m, rise: &b.rise, cell_km: frame.cell_km, beds: b.beds.as_ref() });
-        let (belt, cut_m) = orogen_relief_stage(
-            &mut field,
-            &cartalith_terrain::orogen::OrogenInputs {
-                gw,
-                gh,
-                world,
-                seed: p.tect.seed,
-                map_width_km: p.map_width_km,
-                peak_m: p.peak_m,
-                sea: sea0,
-                t: &t,
-                irregular: p.tect.orogen_gully_irregular,
-                zone: causal_zone,
-            },
-            cb8,
-            &tune,
-        );
-        // CB-7: stage 6 and CB-8's cut, for the finished geology (G-R8).
-        cb7_rock = belt_env.as_mut().and_then(|b| b.beds.take()).map(|b| (b, cut_m));
-        orogen_belt = Some(late_breach_cells(&belt, tune.dissect_pin_below, causal_zone));
-        if p.hypsometry_earth {
-            belt_weight = Some(belt);
-        }
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S6 orogen relief", "ran" => p.tect.orogen_relief, "field" => field, "orogen_belt" => orogen_belt, "belt_weight" => belt_weight, "cb7_cut_m" => cb7_rock.as_ref().map(|c| &c.1));
-    drop(oro);
-    // Stage 3's record served the relief stage (CB-8) and the sea solve's choice; nothing below reads it.
-    drop(belt_env);
-    // Was computed between heterogeneity and orogeny, inside what is now the
-    // substrate; moved after it unchanged. A pure function of `plate_id`,
-    // `plates` and `age_field`, all final before it in either position, and
-    // nothing in the substrate reads it -- so the order cannot change a byte
-    // (verified: `nwprev_generate_identity`, NWP-1 acceptance (i)).
-    // BR-1: in a window the crust is per cell (`base_raw`), not per plate.
-    let mut resistance_field = if window {
-        cartalith_terrain::planet_window::resistance_from_crust(&base_raw, &age_field)
-    } else {
-        compute_resistance(gw, gh, &plate_id, &plates, &age_field)
-    };
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S7 resistance", "resistance_field" => resistance_field);
 
-    // ---- volcanism + craters (reference HTML lines 3365-3369) ----
+    // S5 to S7: the relief on the belts, and the rock's resistance.
+    let sea = relief::arc_islands_sea(p, belt_env.as_ref(), &field);
+    let OrogenRelief { orogen_belt, belt_weight, cb7_rock } =
+        relief::orogen_relief(p, oro, &stress, belt_rock.as_ref(), belt_env, &mut field);
+    let resistance_field = relief::resistance(p, window, &base_raw, &age_field, &plate_id, &plates);
+
+    // S8 to S13: volcanoes and craters, then the settled top, sea level and land heights (reference HTML lines 3365-3369).
     crate::progress::advance(crate::progress::VOLCANISM);
-    let mut volcanic_field = vec![0f32; gw * gh];
-    let mut impact_field = vec![0f32; gw * gh];
-    // GF-1: with the geology model on, the stampers also record each edifice
-    // and its setting (arc/rift/hotspot), which they otherwise discard after
-    // placement. Recording only -- `field` and `volcanic_field` are the same
-    // bytes either way. Dropped once the geology stage has read it.
-    let mut volcano_trace = (p.geology_model && volc_count > 0).then(|| cartalith_terrain::VolcanoTrace::new(gw * gh));
-    if volc_count > 0 {
-        // `EdificeModel::Reference` is `stampOneVolcano` exactly; the
-        // morphological model is opt-in and needs its own owner ruling before
-        // it can be the default. See `VolcanismParams::edifice_model`.
-        let edifice = if p.volc.edifice_model && p.volc.morphometry {
-            // VA-5: the stamp's normalised heights stand at `peak_m / (1 -
-            // sea)` metres per unit (`cartalith_terrain::geology::m_to_norm`'s
-            // relation), with the sea level as configured -- a World
-            // Structure archetype re-anchors it later, after the stamps.
-            // Ruling CX item 4: with the grid-aware cinder law, the metres
-            // per unit the FINAL field will have -- on a World Structure
-            // world the sea is re-anchored after the stamps
-            // (`apply_world_structure_sea_level`, below), so it is estimated
-            // here from the same rule on the pre-volcano field. Measured: on
-            // 24601's archipelago the configured sea gave 6 897 m per unit
-            // where the final field has 12 557, so every cone the law sized
-            // stood about 1.8 times as steep as intended (H/W 0.28, mean
-            // flank 44°, past scoria's angle of repose); with the estimate,
-            // H/W 0.167 and 29.9°. Without the law the configured sea is
-            // kept, VA-5's arithmetic exactly.
-            let sea_for_scale = if p.volc.cinder_grid_law && p.world_structure.enabled {
-                cartalith_terrain::apply_world_structure_sea_level(&field, p.world_structure.continentality)
-            } else {
-                p.sea_level
-            };
-            cartalith_terrain::EdificeModel::Morphometric { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), cinder_grid_law: p.volc.cinder_grid_law, gully_by_kind: p.volc.gully_by_kind, cinder_floor_cull: p.volc.cinder_floor_cull }
-        } else if p.volc.edifice_model {
-            cartalith_terrain::EdificeModel::Morphological
-        } else {
-            cartalith_terrain::EdificeModel::Reference
-        };
-        // stampVolcanoes() (reference HTML lines 3474-3478): dispatches on
-        // state.volc.provinces, JS default true.
-        if p.volc.provinces {
-            cartalith_terrain::stamp_volcanoes_provinces_traced(
-                gw,
-                gh,
-                p.tect.seed as u32,
-                p.map_width_km,
-                p.peak_m,
-                &stress.boundary_mask,
-                &stress.stress_field,
-                p.volc.exclude_transform.then_some(&stress.boundary_type[..]),
-                &plate_id,
-                &plates,
-                volc_count,
-                p.volc.age,
-                &mut field,
-                &mut volcanic_field,
-                edifice,
-                volcano_trace.as_mut(),
-                p.tect.orogen_relief,
-            );
-        } else {
-            cartalith_terrain::stamp_volcanoes_simple_traced(
-                gw,
-                gh,
-                p.tect.seed as u32,
-                p.map_width_km,
-                p.peak_m,
-                &stress.boundary_mask,
-                volc_count,
-                p.volc.age,
-                &mut field,
-                &mut volcanic_field,
-                edifice,
-                volcano_trace.as_mut(),
-                p.tect.orogen_relief,
-            );
-        }
-    }
-    // Owner Ruling DB item 1 (2026-10-25): every rift edifice records the
-    // trend of the plate boundary it sits on (`rift_trend`), read from this
-    // generation's own plate field, which nothing after this point keeps.
-    // Recorded beside the edifice only: no field value moves, and every other
-    // setting keeps `None`.
-    if let Some(t) = volcano_trace.as_mut() {
-        for e in t.edifices.iter_mut().filter(|e| e.setting == cartalith_terrain::VolcanicSetting::Rift) {
-            e.rift_bearing = cartalith_terrain::rift_trend::rift_trend(&plate_id, &plates, gw, gh, world, e.cx, e.cy);
-        }
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S8 volcanism", "field" => field, "volcanic_field" => volcanic_field, "edifices" => format!("{:?}", volcano_trace.as_ref().map(|t| &t.edifices)));
-    // Craters as a density over the map's real area, not an absolute count
-    // (`DECISIONS.md` §7l). `physical_model: false` restores the reference's
-    // own path exactly.
-    let crater_d_min = cartalith_terrain::crater_min_diameter_km(p.map_width_km, gw);
-    let crater_count = if p.crater.physical_model {
-        let height_km = p.map_width_km * gh as f64 / gw.max(1) as f64;
-        cartalith_terrain::auto_crater_count(
-            p.tect.seed as u32,
-            p.crater.count,
-            p.map_width_km * height_km,
-            crater_d_min,
-            p.crater.surface_age_myr,
-        )
-    } else {
-        p.crater.count
-    };
-    stamp_craters(
-        gw,
-        gh,
-        p.tect.seed as u32,
-        p.map_width_km,
-        p.planet.g,
-        crater_count,
-        p.crater.age,
-        p.crater.physical_model,
-        crater_d_min,
-        // One geological exposure age drives both how many craters accumulated
-        // and how far each has since relaxed -- see
-        // `cartalith_terrain::crater_degradation_tau`. Inert under
-        // `physical_model: false`.
-        p.crater.surface_age_myr,
-        // One world, one diffusivity: crater relaxation is the same physics as
-        // `hillslope_diffuse` (`DECISIONS.md` §7m) at a different scale, so it
-        // reads the same coefficient rather than a private anchor -- owner
-        // ruling 2, 2026-09-02, §7l-ii. Read RAW, not through
-        // `hillslope_extent_scale`: that correction is a discretisation fix for
-        // the one-cell Laplacian below, while `crater_degradation_tau` works in
-        // km and Myr and wants the physical quantity. Read whether or not
-        // `passes.hillslope` is on, because a diffusivity is a property of the
-        // landscape rather than of which passes the user enabled. Also inert
-        // under `physical_model: false`.
-        p.passes.diffuse_d,
-        // The grey-bar fix (owner, 2026-12-21: "Fix the grey bar", and "Shouldn't
-        // be behind a switch, default behaviour"): with H2's soft top on, a
-        // crater clamps only the cells it changed, and only at the bottom, so
-        // it no longer flattens soft-top volcano ground to a rectangle of 1.0.
-        // Gated on the same condition the volcano stamps' `soft_top` is (the
-        // orogen switch), which is what put ground above 1 before this stage
-        // and what saturates the top after it (`soft_ceiling_to` below). Off,
-        // the reference's square-window clamp runs unchanged.
-        p.tect.orogen_relief,
-        &mut field,
-        &mut impact_field,
-    );
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S9 craters", "field" => field, "impact_field" => impact_field, "crater_count" => crater_count);
-    // H2 (Ruling CU item 1, app-side): with the orogen switch on, the stamps
-    // above did not cut summits flat at 1 (`soft_top`) and the relief term may
-    // have lifted crests past 1, so the top saturates smoothly here first; the
-    // clamp below then bounds only the bottom. Off, the clamp alone runs, as
-    // the reference does.
-    //
-    // Ruling DB item 3 (`TectonicParams::high_ceiling`): the same smooth top
-    // saturating toward `orogen::high_ceiling_top(sea_level)` instead of 1 --
-    // twice the world's land range above the sea, so twice `peak_m` in metres
-    // whatever the sea level. Because that top depends on the sea level, the
-    // sea level is settled first, and from the field as the old top would
-    // have left it (through `soft_ceiling` and the clamp at 1): the World
-    // Structure solve bins the histogram over the field's own min..max, so a
-    // higher maximum would widen every bin and move the threshold by up to
-    // one bin, which moves coasts on a flat archipelago (Ruling DA's
-    // cone-scaling trial failed 24601's bars this way). Read through the old
-    // top, the solve sees the same numbers as before, so the sea level is
-    // identical by construction. Off, the order is the reference's: top,
-    // clamp, then the solve on the clamped field.
-    let high_top = p.tect.orogen_relief && p.tect.high_ceiling;
-    let early_sea: Option<f64> = if high_top {
-        Some(if p.world_structure.enabled {
-            let old_top: Vec<f32> = field
-                .iter()
-                .map(|&v| (cartalith_terrain::orogen::soft_ceiling(v as f64) as f32).clamp(0.0, 1.0))
-                .collect();
-            solve_sea(&old_top)
-        } else {
-            p.sea_level
-        })
-    } else {
-        None
-    };
-    // Ruling IE (`WorldParams::peak_earth`): the cones are capped near 1.3x `peak_m`, not twice it.
-    let headroom = if p.peak_earth { cartalith_terrain::orogen::EARTH_CONE_HEADROOM } else { cartalith_terrain::orogen::HIGH_CEILING_HEADROOM };
-    let top = early_sea.map_or(1.0, |s| cartalith_terrain::orogen::high_ceiling_top_with(s, headroom));
-    if p.tect.orogen_relief {
-        for v in &mut field {
-            *v = cartalith_terrain::orogen::soft_ceiling_to(*v as f64, top) as f32;
-        }
-    }
-    // The clamp bounds the bottom at 0 and the top at the world's ceiling: 1
-    // as the reference clips, or the higher top under Ruling DB (where the
-    // saturation above already holds the field under it).
-    let world_top = top as f32;
-    for v in &mut field {
-        *v = v.clamp(0.0, world_top);
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S10 ceiling", "field" => field, "world_top" => world_top, "early_sea" => early_sea);
-
-    // applyWorldStructureSeaLevel() (reference HTML lines 2603-2617): a
-    // no-op at World-Structure's default `enabled:false` -- `sea_level`
-    // stays `p.sea_level` unchanged. When enabled, re-anchors sea level
-    // against the ACTUAL generated field's histogram so the archetype's
-    // promised land fraction holds regardless of how tectonicEnergy/
-    // oceanDepth reshaped the height distribution -- everything from here
-    // down reads `sea_level`, not `p.sea_level`. Under Ruling DB the level
-    // was settled above (`early_sea`), from the old-top field. CB-3: under a
-    // causal belt too (`causal_sea` above says why).
-    let sea_level = if let Some(s) = early_sea {
-        s
-    } else if p.world_structure.enabled {
-        solve_sea(&field)
-    } else {
-        p.sea_level
-    };
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S11 sea level", "sea_level" => sea_level);
-
-    // ---- Ruling IH: land heights toward Earth's curve (`WorldParams::hypsometry_earth`) ----
-    // Here because it needs the settled sea level (the land/sea split it must keep) and must come
-    // before every stage that reads relief: the geology column, erosion, rivers, lakes, climate,
-    // glaciers and settlements all then see one terrain (`HEIGHT_DISTRIBUTION_SCOPE.md` §4 rejects
-    // a metres-only remap, H3, because a field that erodes as a plateau and draws as a lowland
-    // disagrees with itself). After the World Structure solve, so the solve reads the field it
-    // always read and the coast is the same. Off, nothing runs.
-    // The protection weight: the orogen belt (its plateaus) or a volcanic edifice (its own
-    // proximity weight, `volcanic_field`), whichever is larger, so the crests -- range summits and
-    // the cones that are most worlds' highest points -- keep their heights (Ruling IH).
-    // The land the remap kept, so the coast can be held end to end (below, before `WorldState`).
-    // CB-3 (`tect.belt_causal`, a causal belt drawn): the land was levelled in the substrate, before the envelope joined
-    // (`causal_sea` is that branch's sea level), and nothing levels it again here; the coast hold still runs.
-    let mut land_at_remap: Option<Vec<bool>> = None;
-    if p.hypsometry_earth {
-        land_at_remap = Some(field.iter().map(|&h| h as f64 > sea_level).collect());
-    }
-    if p.hypsometry_earth && causal_sea.is_none() {
-        // Ruling II (`WorldParams::hypsometry_ii`): the belt's protection spread outward so the
-        // plateau's drop to the plain is not a wall, and each basin's depth kept below its sill.
-        // Off, the belt's own weight and no basin rule: exactly Ruling IH's remap.
-        let skirt = belt_weight.as_deref().map(|b| {
-            if p.hypsometry_ii {
-                let r = (cartalith_terrain::hypsometry::SKIRT_KM / (p.map_width_km / gw as f64)).round().max(0.0) as i64;
-                cartalith_terrain::hypsometry::soften_belt_skirt(b, gw, gh, r, world)
-            } else {
-                b.to_vec()
-            }
-        });
-        let protect: Vec<f32> = match skirt.as_deref() {
-            Some(b) => b.iter().zip(&volcanic_field).map(|(&b, &v)| b.max(v)).collect(),
-            None => volcanic_field.clone(),
-        };
-        // Ruling KQ (d) (`WorldParams::hypsometry_kq`): only where belts were drawn in km. Classic worlds and shut gates
-        // also reach `GAMMA_MAX` now and then, and their heights are the ones Rulings KI and KJ accepted.
-        level_land(p, &mut field, sea_level, Some(&protect), p.hypsometry_kq && belt_rock.is_some(), None, gw, gh, world);
-    }
-    drop(belt_weight);
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S12 land remap", "ran" => p.hypsometry_earth && causal_sea.is_none(), "field" => field, "land_at_remap" => land_at_remap);
-
-    // ---- VA-6 old volcano kinds (calderas, the supervolcano) ----
-    // After the sea level is settled, so a World Structure world's solve
-    // reads the field without them and no coast moves through it; before the
-    // geology column and erosion, which act on them as on every edifice.
-    // Each is off in `WorldParams::defaults`, so the parity path skips them
-    // by control flow. See `VolcanismParams::kind_caldera`. The flood basalt
-    // (Ruling DJ item 4) is render-only and placed with the late kinds.
-    // The supervolcano's site, kept for its table row, which is written
-    // after the geology column has read the stamped rows (so the column
-    // reads exactly the rows it read before the ruling).
-    let mut super_site: Option<cartalith_terrain::volcano_kinds::SuperSite> = None;
-    if let Some(t) = volcano_trace.as_mut() {
-        let cell_km = p.map_width_km / gw as f64;
-        let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
-        if p.volc.kind_caldera && p.volc.edifice_model && p.volc.morphometry {
-            cartalith_terrain::volcano_kinds::reprofile_calderas(gw, gh, &mut field, &mut t.edifices, cell_km, world_top);
-        }
-        let drift = |x: f64, y: f64| {
-            let pid = plate_id[(y as usize).min(gh - 1) * gw + (x as usize).min(gw - 1)] as usize;
-            plates[pid].vy.atan2(plates[pid].vx)
-        };
-        if p.volc.kind_supervolcano
-            && let Some(s) = cartalith_terrain::volcano_kinds::supervolcano_site(&t.edifices, &field, &base_raw, gw, gh, sea_level, cell_km, &drift, p.volc.kinds_force_rare)
-        {
-            cartalith_terrain::volcano_kinds::stamp_supervolcano(&mut field, &mut volcanic_field, gw, gh, &s, m_per_unit, world_top, p.volc.super_scalloped_rim);
-            super_site = Some(s);
-        }
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S13 old volcano kinds", "field" => field, "volcanic_field" => volcanic_field, "super_site" => format!("{super_site:?}"), "edifices" => format!("{:?}", volcano_trace.as_ref().map(|t| &t.edifices)));
-
-    // ---- GEOLOGY (GF-1, `GEOLOGY_FIRST_SCOPE.md` §2.4, §3.1) ----
-    // After volcanism, craters, the clamp and sea level; before the first
-    // flow. Every input is final here and none is a product of erosion or of
-    // climate -- which is what makes this the model and not the legacy
-    // `build_lithology` label (defined on the finished, eroded, rained-on
-    // surface). With `geology_processes` on (GF-2) the landform calls below
-    // read it through `RockContext` (§4.1, §4.2, §4.9).
-    let mut geology = if p.geology_model {
-        let row_lat: Vec<f64> =
-            (0..gh).map(|y| cartalith_climate::lat_at(y, gh, world, p.climate.lat_n, p.climate.lat_s)).collect();
-        Geology::Column(Box::new(cartalith_terrain::geology::build_geology(&cartalith_terrain::geology::GeologyInputs {
-            gw,
-            gh,
-            world,
-            seed: p.tect.seed,
-            field: &field,
-            sea_level,
-            peak_m: p.peak_m,
-            crust: &base_raw,
-            boundary_mask: &stress.boundary_mask,
-            boundary_type: &stress.boundary_type,
-            volcanic_field: &volcanic_field,
-            volcano: volcano_trace.as_ref(),
-            row_lat_deg: &row_lat,
-            blur_r: p.tect.blur_r,
-            // LB-4 (owner Ruling KE LD5): where BR-2's belts were drawn, a collision's rock follows their zones in km.
-            // CB-7 (`tect.belt_rock`): stage 6 cut as CB-8 cut it (`None` with the switch off: LB-4 as before).
-            belt: belt_rock.as_ref().map(|(zone, fold, frame)| cartalith_terrain::geology::BeltRock {
-                zone,
-                frame: *frame,
-                fold,
-                cb7: cb7_rock.as_ref().map(|(beds, cut_m)| cartalith_terrain::geology::Cb7Rock { beds, cut_m }),
-            }),
-        })))
-    } else {
-        Geology::Absent(GeologyAbsent::ModelOff)
-    };
-    // VA-1: keep the edifice table (small: one record per volcano) and drop
-    // the per-cell winner, which nothing after the geology stage reads. An
-    // empty table is no record (`WorldState::volcanoes`' doc).
-    let mut volcanoes = volcano_trace.take().map(|t| t.edifices).filter(|e| !e.is_empty()).map(Arc::new);
-    drop(volcano_trace);
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S14 geology", "rock_top" => geology.column().map(|c| &c.rock_top), "rock_sub" => geology.column().map(|c| &c.rock_sub), "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith), "volcanic_setting" => geology.column().map(|c| &c.volcanic_setting), "volcanoes" => format!("{volcanoes:?}"));
-    // GF-2: whether the landform processes below read the column. Off
-    // whenever the column is absent (`geology_model` off: the parity path) or
-    // `geology_processes` is off (the app today, §5.6) -- and then every call
-    // below is the legacy statement, verbatim.
-    let rock_on = p.geology_processes && geology.column().is_some();
-    let rock = RockContext {
-        on: rock_on,
-        contrast: p.tect.resist,
-        r_expose: cartalith_terrain::geology::m_to_norm(cartalith_terrain::geology::R_EXPOSE_M, sea_level, p.peak_m) as f32,
-        // GF-7 (§4.12): the clock shares the rock gate, so with the processes
-        // off (the app today) or at τ = 1 every count below is today's.
-        clock: geo_clock::GeoClock::new(rock_on, p.geo_age),
-        // 1.0 unless Ruling DB's higher ceiling is on (`world_top` above).
-        top: world_top,
-    };
-
-    // ---- CONSTRUCTION (GF-11, `GEOLOGY_FIRST_SCOPE.md` §4.14, §4.16) ----
-    // With the relief switch on (and the rock gate, which it needs): lower
-    // the structural surface through the column just derived from it, fill
-    // what that opens, and record the structural surface on the column. The
-    // priming flow and climate below then read the constructed surface
-    // (§4.16's order). Off, this block is skipped and nothing below differs.
-    if rock_on && p.relief_model {
-        if let Some(column) = geology.column_mut() {
-            if p.world_structure.enabled {
-                // The budget's orogeny term is not available here, and GF-11
-                // was measured without world-structure; see the variant.
-                column.construction =
-                    cartalith_terrain::geology::Construction::Skipped(cartalith_terrain::geology::ConstructionSkip::WorldStructureOn);
-            } else {
-                // A skip (no land, no two-layer land) is recorded on the
-                // column by the call itself, and leaves `field` untouched.
-                let _ = cartalith_erosion::construct_relief(
-                    &mut field,
-                    column,
-                    &cartalith_erosion::ConstructionInputs {
-                        gw,
-                        gh,
-                        world,
-                        sea: sea_level,
-                        peak_m: p.peak_m,
-                        blur_r: p.tect.blur_r,
-                        // The clock's clamped τ, the same value every count
-                        // under the gate reads.
-                        tau: rock.clock.age(),
-                        contrast: p.tect.resist,
-                        stress: &stress.stress_field,
-                        boundary_mask: &stress.boundary_mask,
-                        boundary_type: &stress.boundary_type,
-                        crust: &base_raw,
-                    },
-                );
-            }
-        }
-    }
-    // Whether construction actually lowered this world. A requested but
-    // skipped construction (its reason is on the column) leaves the light
-    // pass to run as it does without the switch, so a skip yields the
-    // processes-on world rather than one with no denudation at all.
-    let constructed = matches!(
-        geology.column().map(|c| &c.construction),
-        Some(cartalith_terrain::geology::Construction::Built { .. })
-    );
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S15 construction", "ran" => rock_on && p.relief_model, "constructed" => constructed, "field" => field);
-
-    // ---- natural order: structural drainage -> climate -> discharge-
-    // weighted drainage (reference HTML lines 3382-3386) ----
-    // Every flow accumulation here is `compute_flow_with`, on both paths
-    // (Ruling EZ item 3; milestone 9's GPU kernel is kept in `cartalith-gpu`
-    // and measured by `gpu_divergence_bench`).
-    //
-    // Integrated drainage (`p.integrate_drainage`, `RC_ENGINE_CHANGES.md`
-    // §6g): every flow accumulation below routes over the depression-filled
-    // surface of the field *as it is at that call* -- the carve moves the
-    // field between them, so each takes its own. `routing_view` borrows
-    // `field` unchanged when the flag is off, so the off path is the old call.
-    // The GPU kernel takes the surface the same way the CPU one does: it only
-    // orders and picks receivers by the heights it is handed.
-    let integrate = p.integrate_drainage;
-    let flow_area = {
-        let route = routing_view_with(&field, gw, gh, sea_level, world, integrate, tilt);
-        compute_flow_with(gw, gh, &route, None, false, world, rough.as_ref())
-    };
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S16 priming drainage", "flow_area" => flow_area);
-
-    let climate_params = climate_params_for(p, sea_level);
-    let mut temperature = compute_temperature(gw, gh, &field, None, &climate_params);
-
-    let weather_params = weather_params_for(p, sea_level);
-    // decl=0: refreshClimate()'s own simulateWeather(state.climate.wIters)
-    // call passes no declination argument, which defaults to 0 (annual
-    // mean, no seasonal tilt) -- reference HTML line 5154.
-    // Weather is CPU on both paths (Ruling EZ item 3, [`GPU_PATH_KERNELS`]):
-    // its GPU loop (milestone 7) differed between the devices measured (PC
-    // `effcd018`, 6T `3bcde0dd`: `exp` and division precision) and was slower
-    // than the CPU on both (PC 74 / 28 ms, 6T 414 / 359).
-    let mut rainfall = simulate_weather_with(gw, gh, &field, p.climate.w_iters, 0.0, &weather_params, p.climate.rain_upsample());
-
-    // applyClimateMoistureCorrectors() -- unconditional, see
-    // cartalith-climate's own doc comment on this function.
-    apply_climate_moisture_correctors_with(
-        gw,
-        gh,
-        &field,
-        &flow_area,
-        &mut rainfall,
+    let mut volcanic_field = vec![0f32; p.gw * p.gh];
+    let mut impact_field = vec![0f32; p.gw * p.gh];
+    let mut volcano_trace = relief::volcanism(p, volc_count, &stress, &plate_id, &plates, &mut field, &mut volcanic_field);
+    relief::craters(p, &mut field, &mut impact_field);
+    let (world_top, early_sea) = relief::ceiling(p, &sea, &mut field);
+    let sea_level = relief::settle_sea_level(p, &sea, early_sea, &field);
+    let land_at_remap =
+        relief::remap_land(p, sea_level, sea.causal_sea, belt_weight, belt_rock.is_some(), &volcanic_field, &mut field);
+    let super_site = relief::old_volcano_kinds(
+        p,
         sea_level,
-        world,
-        p.climate.lat_n,
-        p.climate.lat_s,
-        p.climate.zonal_k,
-        p.climate.rain_upsample(),
+        world_top,
+        &plate_id,
+        &plates,
+        &base_raw,
+        volcano_trace.as_mut(),
+        &mut field,
+        &mut volcanic_field,
     );
-    // applyOceanCurrents() (reference HTML lines 5270-5288): gated on
-    // p.climate.currents, off by default in this port -- see
-    // WeatherParams::currents's own doc comment. computeSeasons() stays
-    // deferred (module doc comment).
-    if p.climate.currents {
-        apply_ocean_currents(
-            gw,
-            gh,
-            &field,
-            &mut temperature,
-            &mut rainfall,
-            sea_level,
-            world,
-            p.climate.lat_n,
-            p.climate.lat_s,
-            sea_level_base_temps(p).0,
-            sea_level_base_temps(p).1,
-            p.planet.axial_tilt_deg,
-            p.planet.rotation_hours,
-            p.climate.wind_manual,
-            p.climate.wind_dir_deg,
-            p.climate.press_k,
-            p.climate.current_k,
-        );
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S17 priming climate", "temperature" => temperature, "rainfall" => rainfall);
 
-    // `computeFlow(true)` before `carveRiverValleys()` (reference HTML line
-    // 8760). **Deliberate deviation from the reference's own call order,
-    // disclosed here and in `DECISIONS.md` §7f rather than taken silently**
-    // (`CLAUDE.md`): in JS `flowField` is a module global the renderer and
-    // every overlay may read at any moment, so the reference has to keep it
-    // current between the two ops. Here it is a *local*, and when
-    // `p.carve_rivers` is on (the default) every statement in the carve
-    // block below reads `field`, `pre`, `stress`, `resistance_field`,
-    // `rainfall` and its own `flow_for_network` -- never `flow_discharge` --
-    // before step (3) overwrites it wholesale. So on the default path the
-    // call's result is discarded unread: 402 ms of a measured 4.83 s
-    // generation at 2048^2 (~8 %), for a skip rather than an algorithm.
-    //
-    // When `carve_rivers` is off this call **is** the output, so the skip is
-    // conditional, never unconditional.
-    //
-    // `gpu_stages_used` is unaffected: no flow call reaches the GPU (Ruling
-    // EZ item 3).
-    // `precarve_flow_skip_leaves_generation_bit_identical` holds all of this
-    // to `assert_eq!` identity against the unskipped call order.
-    let mut flow_discharge = if p.carve_rivers && !force_precarve_flow {
-        Vec::new()
-    } else {
-        let route = routing_view_with(&field, gw, gh, sea_level, world, integrate, tilt);
-        compute_flow_with(gw, gh, &route, Some(&rainfall), true, world, rough.as_ref())
+    // S14 and S15: the rock under the settled relief.
+    let (mut geology, mut volcanoes) = surface::geology_column(
+        p,
+        sea_level,
+        &base_raw,
+        &stress,
+        &volcanic_field,
+        volcano_trace,
+        belt_rock.as_ref(),
+        cb7_rock.as_ref(),
+        &field,
+    );
+    let rock = surface::rock_context(p, sea_level, world_top, &geology);
+    let constructed = surface::construction(p, sea_level, &rock, &base_raw, &stress, &mut geology, &mut field);
+
+    // S16 to S18: the first drainage and climate, on the uncarved land.
+    let flow_area = surface::priming_drainage(p, sea_level, &routing, &field);
+    let climate_params = climate_params_for(p, sea_level);
+    let weather_params = weather_params_for(p, sea_level);
+    let (temperature, rainfall) = surface::priming_climate(p, sea_level, &climate_params, &weather_params, &flow_area, &field);
+    let flow_discharge = surface::precarve_discharge(p, force_precarve_flow, sea_level, &routing, &rainfall, &field);
+
+    // S19 and S20: the surface processes, over one state.
+    let mut st = GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river: None };
+    let settled = Settled {
+        sea_level,
+        world_top,
+        rock,
+        constructed,
+        routing: &routing,
+        climate_params: &climate_params,
+        weather_params: &weather_params,
+        stress_field: &stress.stress_field,
     };
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S18 pre-carve discharge", "carve" => p.carve_rivers, "flow_discharge" => flow_discharge);
-    if !p.carve_rivers {
+    if p.carve_rivers {
+        carve::carve_block(p, &settled, &mut st);
+    } else {
         // No carve pass this run: the direct `flow_discharge` just computed
         // above IS Hydrology's whole output, and the climate priming pass
-        // already run above (the "natural order" block) is never refreshed
+        // already run above is never refreshed
         // again below -- so Erosion, Hydrology and Climate are all as done
         // as they are going to get. Erosion itself never actually computed
         // anything here (no light carve without `carve_rivers`), but the
@@ -5408,677 +4439,31 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         crate::progress::advance(crate::progress::HYDROLOGY);
         crate::progress::advance(crate::progress::CLIMATE);
     }
-
-    let mut channels = None;
-    let mut stream_order = None;
-    let mut river_mask = None;
-    let mut river_floor = None;
-
-    if p.carve_rivers {
-        // ---- carveRiverValleys (reference HTML lines 8761-8789) ----
-        // Erosion (stage 5): the light physical erosion pass below is this
-        // stage's real, generation-time work (`progress.rs`'s own doc
-        // comment on why the earlier climate-priming pass above gets no
-        // bump of its own).
-        crate::progress::advance(crate::progress::EROSION);
-        // (1) light physical erosion pass -- natural, discharge-weighted
-        // valley networks. `rainfall` here is still the PRE-carve field
-        // JS computed above; refreshClimate() doesn't run again until
-        // step (3), exactly matching the reference's own read order.
-        let pre = field.clone();
-        // `max(4, round(iters·0.6))` today; GF-7's clock scales it by τ
-        // (linear, §4.12) only with the processes on and τ ≠ 1.
-        let light_iters = rock.clock.light_pass_iters(p.stream.iters).n;
-        let stream_params = StreamPowerParams {
-            k: p.stream.k,
-            uplift: p.stream.uplift,
-            deposit: p.stream.deposit,
-            climate_k: p.stream.climate_k,
-            iters: light_iters,
-            resist: p.tect.resist,
-            g: p.planet.g,
-            world,
-            sea: sea_level,
-        };
-        // GF-11 (§4.16, Ruling BY): once construction has denuded the
-        // surface (the relief switch on, and not skipped) these two do not run; GF-12's
-        // uplift-driven stage, which §4.16 puts in their place, is not built
-        // (Ruling BY item 1), so nothing replaces them. That is the arm
-        // GF-11's pre-registered bars were measured on.
-        // `p.streak.skip_light_pass` is the streak spike's ablation (off at both
-        // boundaries; `StreakSpikeParams`): it removes exactly these two calls.
-        if !constructed && !p.streak.skip_light_pass {
-            rock.stream_power(&mut geology, &mut field, &stress.stress_field, &resistance_field, &rainfall, gw, gh, &stream_params);
-            rock.rebound(&mut geology, &mut field, &pre, gw, gh, p.tect.blur_r, world);
-        }
-        cartalith_terrain::stage_trace!("generate_terrain_inner", "S19a light stream power", "field" => field);
-        // GF-3 (§4.3): the threshold hillslope, in §3.1's order -- after
-        // stream power and its rebound, before the channels are traced, so the
-        // network and the carve describe the relaxed surface. It runs only
-        // with `geology_processes` on, and only here: §3.1 places it once, in
-        // the light pass that `carve_rivers` already gates (§3.2 item 2).
-        rock.threshold_hillslope(&mut geology, &mut field, gw, gh, world, p.map_width_km, sea_level, p.peak_m);
-        cartalith_terrain::stage_trace!("generate_terrain_inner", "S19b threshold hillslope", "field" => field);
-        // GF-5 (§4.6, §3.1's order: after the threshold hillslope, before
-        // glacial): karst dissolution on exposed soluble rock, reading the
-        // priming climate's `rainfall` (the post-carve refresh is below).
-        // Only with `geology_karst` on; otherwise no statement runs.
-        rock.karst(p.geology_karst, &mut geology, &mut field, &rainfall, sea_level, p.peak_m);
-        cartalith_terrain::stage_trace!("generate_terrain_inner", "S19c karst", "field" => field);
-        if p.tect.dynamic_lithology {
-            // recomputeResistanceAfterErosion(reference HTML line 3144):
-            // JS's own call site (`eroFinish`) passes no `opts`, so `k`
-            // uses the function's built-in default of 6.0.
-            recompute_resistance_after_erosion(&mut resistance_field, &pre, &field, 6.0);
-        }
-        cartalith_terrain::stage_trace!("generate_terrain_inner", "S19d dynamic lithology", "resistance_field" => resistance_field);
-        // GF-4 (Ruling CH; `GEOLOGY_FIRST_SCOPE.md` §3.2 item 2, §4.4): with
-        // the processes on, glacial runs here, ahead of the trace and of the
-        // coastal pass (§3.1's order: glacial, rebound, coastal), reading
-        // rock, so the network and the carve describe the surface the ice
-        // left. It reads the priming climate's `temperature` (the only one
-        // computed by now; the post-carve refresh is below). Off -- the app
-        // and the parity path -- it stays in the passes block, after the
-        // trace, rock-blind, as before. This moves every processes-on world
-        // that runs glacial (the app's own parameters do); none ships.
-        if rock.on && p.passes.glacial {
-            rock.glacial(&mut geology, &mut resistance_field, &mut field, &temperature, gw, gh, sea_level, world, p);
-        }
-        cartalith_terrain::stage_trace!("generate_terrain_inner", "S19e rock glacial", "field" => field, "resistance_field" => resistance_field);
-        // GF-4 (`GEOLOGY_FIRST_SCOPE.md` §3.2 item 2, §4.5): the coastal pass
-        // runs here, ahead of the trace, whenever it is on, so the channel
-        // network and the carve describe the surface it leaves. After the
-        // trace (where it ran until GF-4) it turned land the trace had
-        // already routed through into sea: measured on the app's own worlds
-        // with the pass on, 154 to 1 933 ocean cells on river paths per seed
-        // at 2048 x 1311 against B8's hard 0, and 0 on every seed after the
-        // move (`cartalith-godot/tests/params_it/gf4_glacial_coastal.rs`, `gf4_bars`;
-        // `GEOLOGY_FIRST_SCOPE.md` §7 "GF-4 measured"). Off -- the app and the parity path today --
-        // nothing here runs. With `carve_rivers` off there is no trace, and
-        // the pass stays in the passes block below.
-        //
-        // Its estuary cut reads a discharge; here that is the same quantity
-        // the passes block used to hand it (rain-weighted flow over the
-        // routing surface), taken on this pre-trace surface, so it costs one
-        // extra flow accumulation on worlds with the pass on.
-        if p.passes.coastal {
-            let route = routing_view_with(&field, gw, gh, sea_level, world, integrate, tilt);
-            let coast_flow = compute_flow_with(gw, gh, &route, Some(&rainfall), true, world, rough.as_ref());
-            drop(route);
-            rock.coastal(
-                &mut geology,
-                &mut field,
-                &coast_flow,
-                gw,
-                gh,
-                sea_level,
-                world,
-                p.planet.g,
-                &CoastalParams {
-                    wave_str: p.passes.wave_str,
-                    estuary_depth: p.passes.estuary_depth,
-                    marsh_band: p.passes.marsh_band,
-                    // Saturating in τ when GF-7's clock acts (§4.12).
-                    passes: rock.clock.coastal_passes(p.passes.coastal_passes).n,
-                },
-            );
-        }
-        cartalith_terrain::stage_trace!("generate_terrain_inner", "S19f coastal", "field" => field);
-        // enforceRiverChannels(): always a no-op here -- see the module
-        // doc comment.
-        //
-        // Hydrology (stage 6): `build_channels`/`strahler_from_receivers`/
-        // `trace_river_polylines`/the carve loop below produce the
-        // `channels`/`stream_order`/`river_mask`/`river_floor` fields
-        // `WorldState` actually stores -- this stage's real product.
-        crate::progress::advance(crate::progress::HYDROLOGY);
-        // One routing surface for BOTH trees -- the accumulation and the
-        // channel network's own receivers (`RC_ENGINE_CHANGES.md` §6g: filling
-        // one and not the other makes the flow and the traced network describe
-        // two different objects). Slope stays on the real field inside
-        // `build_channels_routed`.
-        let route = routing_view_with(&field, gw, gh, sea_level, world, integrate, tilt);
-        // GF-5 (§4.6, §3.1: "flow uses permeability-reduced runoff"): with
-        // `geology_karst` on, the network's accumulation seeds with the
-        // runoff permeable outcrops leave at the surface; off, `rainfall`
-        // itself (borrowed: the same call as before).
-        let runoff = rock.runoff(p.geology_karst, &geology, &field, &rainfall, sea_level);
-        let flow_for_network = compute_flow_with(gw, gh, &route, Some(&runoff), true, world, rough.as_ref());
-        drop(runoff);
-
-        // (2) vector network -> distance-field channel carve + lock
-        let mut ch = build_channels_routed_with(
-            &field,
-            &route,
-            &flow_for_network,
-            gw,
-            gh,
-            sea_level,
-            world,
-            p.river_density,
-            p.map_width_km,
-            // The integrated path drops the slope ease away from density 1
-            // (`build_channels_routed`'s `integrated` section, owner
-            // 2026-10-05); off, this is the reference's threshold.
-            integrate,
-            // Ruling ER: channels follow the rough accumulation tree.
-            rough.as_ref(),
-        );
-        // Kept past the channel build for one more reader: the carve below
-        // leaves the depressions this surface fills standing as lakes rather
-        // than trenching their rims (`carve_channel_network`, Ruling BD). Only
-        // the integrated surface is an owned fill; without integration it is
-        // the field itself, and there are no filled depressions to keep.
-        let lake_surface: Option<Vec<f32>> = match route {
-            std::borrow::Cow::Owned(v) => Some(v),
-            std::borrow::Cow::Borrowed(_) => None,
-        };
-        // `MEMORY_OPTIMIZATION_SCOPE.md` R2: `ChannelResult::slope` has no
-        // reader anywhere in this workspace -- `strahler_from_receivers` and
-        // `trace_river_polylines` below take `recv`/`chan` only, and the
-        // slope-area test that produced it already consumed it inside
-        // `build_channels`. Released here rather than deleted from
-        // `build_channels` itself, because `golden_parity_river.rs` asserts
-        // it cell for cell against the JS reference and that check is worth
-        // more than the transient it costs for the length of one call.
-        // 10.24 MiB a world at 2048x1311, off the resident set for good.
-        ch.slope = Vec::new();
-        let order = strahler_from_receivers(&ch.recv, &flow_for_network, &ch.chan);
-        let polys = trace_river_polylines(&order, &ch.recv, gw, gh, 1);
-
-        let width_k = river_width_scale_k(p.map_width_km);
-
-        // The drawn river's width, which until 2026-08-30 did not exist: the
-        // renderer tested `chan[i] != 0`, so every river was one grid cell
-        // wide whatever its order and whatever the world's real extent. This
-        // is the reference's own disc stamp (HTML 4528-4543), and it is
-        // computed here rather than in `build_channels` because it needs
-        // Strahler order, which is `strahler_from_receivers`' output above.
-        //
-        // Costs one `gw*gh` f32 grid, and is skipped entirely when the stamp
-        // would be uniform anyway -- see `stamp_river_intensity`'s own note on
-        // the 0.5 half-width floor, which binds at world scale.
-        //
-        // `river_render_area_bar` is recorded as v2.72's second, independent
-        // gate -- "a detection ease is not a display threshold" -- but v2.72
-        // is not a real source version (owner, 2026-09-28); this gate is a
-        // port-original improvement, not a v2.72 port -- see `STATUS.md` --
-        // on top of
-        // `river_flow_thresh`'s own already-eased channelization threshold
-        // above. See `stamp_river_intensity`'s own doc comment for why this
-        // is a per-cell drainage bar and not a re-use of `river_flow_thresh`.
-        ch.intensity = cartalith_hydrology::stamp_river_intensity(
-            &field,
-            &flow_for_network,
-            &ch.chan,
-            &ch.recv,
-            &order,
-            gw,
-            gh,
-            world,
-            cartalith_hydrology::river_flow_thresh(gw, gh, gw, p.map_width_km),
-            width_k,
-            cartalith_hydrology::river_render_area_bar(p.map_width_km),
-        );
-
-        let half_w_cap = 4.0 * width_k;
-        let mut rmask = vec![0u8; gw * gh];
-        let mut rfloor = vec![0f32; gw * gh];
-        let mut half_ws: Vec<f64> = polys
-            .iter()
-            .map(|poly| {
-                let &(lx, ly) = poly.last().expect("trace_river_polylines only returns polylines with >=2 points");
-                let li = ((ly as i64) * gw as i64 + lx as i64).clamp(0, (gw * gh) as i64 - 1) as usize;
-                let o_raw = order[li];
-                let o = if o_raw != 0 { o_raw as f64 } else { 1.0 };
-                let half_w = (0.8 + 0.5 * (o - 1.0)) * width_k;
-                if half_w > half_w_cap { half_w_cap } else { half_w }
-            })
-            .collect();
-        // `carveRiverValleys`' per-run `enforceChannelDescent` loop, replaced
-        // by one carve over the whole network (Ruling BD, RV-1): the per-run
-        // loop left pits at confluences, on every diagonal step and wherever a
-        // lowland floor walked under sea level, and `build_water_bodies`
-        // classified each one as a lake. See `carve_channel_network`.
-        // GF-6 (§4.7): with `geology_carve` and the rock gate on, each run's
-        // half-width takes its `ω`; off, nothing here runs.
-        rock.carve_widths(p.geology_carve, &geology, &field, gw, gh, sea_level, &polys, &mut half_ws);
-        // GF-2 (§4.9): the carve lowers the surface, so it strips regolith
-        // before bedrock like any erosion.
-        let pre_carve = rock.on.then(|| field.clone());
-        // The streak spike's ablation (`StreakSpikeParams`, off at both
-        // boundaries): `skip_channel_carve` cuts nothing. Off, this is
-        // `carve_channel_network` by control flow.
-        let cut = if p.streak.skip_channel_carve {
-            Vec::new()
-        } else {
-            carve_channel_network(&mut field, gw, gh, world, &polys, &half_ws, &ch.recv, lake_surface.as_deref(), sea_level, 0.0006)
-        };
-        for i in cut {
-            rmask[i] = 1;
-        }
-        rock.strip(&mut geology, pre_carve.as_deref(), &field);
-        drop(lake_surface);
-        for (i, &m) in rmask.iter().enumerate() {
-            if m != 0 {
-                rfloor[i] = field[i];
-            }
-        }
-        cartalith_terrain::stage_trace!("generate_terrain_inner", "S19g channels and carve", "field" => field, "recv" => ch.recv, "chan" => ch.chan, "intensity" => ch.intensity, "order" => order, "river_mask" => rmask, "river_floor" => rfloor);
-
-        // (3) recompute so overlay + rainfall reflect the carved valleys
-        //
-        // Climate (stage 7): this refresh -- not the priming pass computed
-        // before Erosion above -- is climate's real, final, stored state on
-        // this (default) path. `progress.rs`'s own doc comment explains why
-        // the earlier pass gets no bump: showing it would walk the counter
-        // backward from Climate to Erosion/Hydrology, which `advance`'s
-        // monotonic contract forbids.
-        crate::progress::advance(crate::progress::CLIMATE);
-        flow_discharge = {
-            let route = routing_view_with(&field, gw, gh, sea_level, world, integrate, tilt);
-            compute_flow_with(gw, gh, &route, Some(&rainfall), true, world, rough.as_ref())
-        };
-        temperature = compute_temperature(gw, gh, &field, None, &climate_params);
-        // CPU on both paths, as the first weather pass above (Ruling EZ item 3).
-        rainfall = simulate_weather_with(gw, gh, &field, p.climate.w_iters, 0.0, &weather_params, p.climate.rain_upsample());
-        apply_climate_moisture_correctors_with(
-            gw,
-            gh,
-            &field,
-            &flow_discharge,
-            &mut rainfall,
-            sea_level,
-            world,
-            p.climate.lat_n,
-            p.climate.lat_s,
-            p.climate.zonal_k,
-            p.climate.rain_upsample(),
-        );
-        // applyOceanCurrents() -- refreshClimate()'s own next step
-        // (reference HTML line 8783: `computeFlow(true); refreshClimate();`).
-        if p.climate.currents {
-            apply_ocean_currents(
-                gw,
-                gh,
-                &field,
-                &mut temperature,
-                &mut rainfall,
-                sea_level,
-                world,
-                p.climate.lat_n,
-                p.climate.lat_s,
-                sea_level_base_temps(p).0,
-                sea_level_base_temps(p).1,
-                p.planet.axial_tilt_deg,
-                p.planet.rotation_hours,
-                p.climate.wind_manual,
-                p.climate.wind_dir_deg,
-                p.climate.press_k,
-                p.climate.current_k,
-            );
-        }
-
-        cartalith_terrain::stage_trace!("generate_terrain_inner", "S19h refresh", "flow_discharge" => flow_discharge, "temperature" => temperature, "rainfall" => rainfall);
-        channels = Some(ch);
-        stream_order = Some(order);
-        river_mask = Some(rmask);
-        river_floor = Some(rfloor);
-    }
     // The geology column's fields too: the rock passes in the carve block and the erosion passes write it (R2-0 lane A fix, verifier finding).
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S19 carve block", "ran" => p.carve_rivers, "field" => field, "rock_top" => geology.column().map(|c| &c.rock_top), "rock_sub" => geology.column().map(|c| &c.rock_sub), "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith), "volcanic_setting" => geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", geology.column().map(|c| &c.construction)));
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S19 carve block", "ran" => p.carve_rivers, "field" => st.field, "rock_top" => st.geology.column().map(|c| &c.rock_top), "rock_sub" => st.geology.column().map(|c| &c.rock_sub), "contact" => st.geology.column().map(|c| &c.contact), "regolith" => st.geology.column().map(|c| &c.regolith), "volcanic_setting" => st.geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", st.geology.column().map(|c| &c.construction)));
+    passes::erosion_passes(p, &settled, &mut st);
 
-    // ---- the reference's manual erosion ops, as generation-time passes ----
-    // `ErosionPassParams`; `GUI_GAP_REGISTER.md` §19, WW-02/MS-04/MS-05.
-    // Runs here, at the very end, because "the finished field" is what every
-    // one of these buttons operates on in the reference -- except the coastal
-    // pass on a world with a trace, which GF-4 moved ahead of it (the carve
-    // block, `ErosionPassParams`' doc). Entirely skipped
-    // when every toggle is off -- which is the default, so a default world is
-    // bit-identical to one generated before this block existed.
-    if p.passes.any() {
-        let q = &p.passes;
-        if q.velocity {
-            // veloParams() (reference HTML line 3995), verbatim -- including
-            // its own `Math.max(10,Math.min(160,...))` on the iteration count.
-            let vp = VelocityParams {
-                iters: q.velo_iters.clamp(10, 160),
-                dt: 0.02,
-                gravity: 9.8 * p.planet.g,
-                rain_rate: 0.012,
-                evap: 0.05,
-                capacity: 0.5 + 1.5 * q.velo_strength,
-                erode_k: 0.05 + 0.5 * q.velo_strength,
-                deposit_k: 0.25,
-                min_slope: 0.001,
-                centrifugal_k: 1.4 * q.velo_meander,
-                sea: sea_level,
-            };
-            // The returned water/vx/vy are the reference's Velocity debug
-            // view and Pillar-3 flow-map, neither of which this port has a
-            // consumer for -- dropped rather than carried on `WorldState`.
-            // `veloFinish()` is deliberately *not* an isostatic rebound: the
-            // reference's own comment says so ("it's a full hydraulic sim").
-            let _ = velocity_erode_kernel(&mut field, Some(&rainfall), gw, gh, &vp);
-        }
-        // GF-4 (Ruling CH): with the processes on and a trace, glacial already
-        // ran ahead of it (the carve block); only the other worlds run it here.
-        if q.glacial && !(rock.on && p.carve_rivers) {
-            rock.glacial(&mut geology, &mut resistance_field, &mut field, &temperature, gw, gh, sea_level, world, p);
-        }
-        if q.coastal && !p.carve_rivers {
-            rock.coastal(
-                &mut geology,
-                &mut field,
-                &flow_discharge,
-                gw,
-                gh,
-                sea_level,
-                world,
-                p.planet.g,
-                &CoastalParams {
-                    wave_str: q.wave_str,
-                    estuary_depth: q.estuary_depth,
-                    marsh_band: q.marsh_band,
-                    // Saturating in τ when GF-7's clock acts (§4.12).
-                    passes: rock.clock.coastal_passes(q.coastal_passes).n,
-                },
-            );
-        }
-        if q.hillslope {
-            // The one call site that knows the map's real extent, so the one
-            // that can correct for it. `diffuse_d` is a coefficient over a
-            // one-cell Laplacian, so it must scale as 1/cell_km^2; without
-            // this a 5 km region and a 40 000 km world diffused identically,
-            // wrong by the same 64 000 000x factor `DECISIONS.md` §7l cites
-            // for craters. Exactly 1.0 at the app's own 800 km / 2048 default,
-            // so nothing moves there. `DECISIONS.md` §7m.
-            let d_scale =
-                cartalith_erosion::hillslope_extent_scale(p.map_width_km, gw, q.diffuse_d);
-            // `world_top`: 1.0 unless Ruling DB's higher ceiling is on.
-            cartalith_erosion::hillslope_diffuse_to(&mut field, gw, gh, q.diffuse_passes, q.diffuse_d, d_scale, world, world_top);
-        }
-        // ---- evolveCoupled(cycles) (reference HTML lines 4270-4279) ----
-        // Pure orchestration in the reference too; the per-cycle
-        // `refreshClimate()` is the whole point -- the rain driving the next
-        // cycle's incision reflects the orography the last one built.
-        for _ in 0..q.evolve_cycles.max(0) {
-            let pre = field.clone();
-            let sp = StreamPowerParams {
-                k: p.stream.k,
-                uplift: p.stream.uplift,
-                deposit: p.stream.deposit,
-                climate_k: p.stream.climate_k,
-                // evolveCoupled's own `Math.max(4,Math.round(iters*0.6))`,
-                // scaled by GF-7's clock only when it acts (§4.12).
-                iters: rock.clock.light_pass_iters(p.stream.iters).n,
-                resist: p.tect.resist,
-                g: p.planet.g,
-                world,
-                sea: sea_level,
-            };
-            rock.stream_power(&mut geology, &mut field, &stress.stress_field, &resistance_field, &rainfall, gw, gh, &sp);
-            rock.rebound(&mut geology, &mut field, &pre, gw, gh, p.tect.blur_r, world);
-            if p.tect.dynamic_lithology {
-                recompute_resistance_after_erosion(&mut resistance_field, &pre, &field, 6.0);
-            }
-            refresh_climate(
-                p,
-                sea_level,
-                &field,
-                &climate_params,
-                &weather_params,
-                &mut temperature,
-                &mut rainfall,
-                &mut flow_discharge,
-            );
-        }
-        // ---- depositSediment() (reference HTML lines 4310-4320) ----
-        if q.sediment_fill {
-            let pre = field.clone();
-            let sp = StreamPowerParams {
-                k: p.stream.k,
-                uplift: p.stream.uplift,
-                deposit: p.stream.deposit,
-                climate_k: p.stream.climate_k,
-                // `iters` today; `max(4, round(iters·τ))` when GF-7's clock
-                // acts (§4.12).
-                iters: rock.clock.sediment_fill_iters(p.stream.iters).n,
-                resist: p.tect.resist,
-                g: p.planet.g,
-                world,
-                sea: sea_level,
-            };
-            rock.stream_power(&mut geology, &mut field, &stress.stress_field, &resistance_field, &rainfall, gw, gh, &sp);
-            // the eroded column *is* the sediment supply
-            let mut supply = vec![0f32; gw * gh];
-            for i in 0..gw * gh {
-                let d = (pre[i] as f64 - field[i] as f64) as f32;
-                if d > 0.0 {
-                    supply[i] = d;
-                }
-            }
-            // discharge on the carved surface, before routing
-            flow_discharge = compute_flow_routed_with(gw, gh, &field, Some(&rainfall), true, world, sea_level, integrate, rough.as_ref(), tilt);
-            // GF-2 (§4.9): what routing deposits is regolith.
-            let pre_route = rock.on.then(|| field.clone());
-            route_sediment(&mut field, &flow_discharge, &supply, gw, gh, sea_level, q.sediment_capacity, world);
-            rock.deposit(&mut geology, pre_route.as_deref(), &field);
-        }
-        // ---- applyTidalSedimentation() (reference HTML lines 4324-4334) ----
-        // Last, as it is in the reference's own source order (immediately
-        // after `depositSediment`), and because mudflats accrete onto the
-        // coastline the passes above finished shaping.
-        //
-        // The reference's own `if(!tideField) return;` gate is satisfied here
-        // by *building* the field: `refreshTides()` recomputes it from the
-        // live surface, so reading it off the just-finished `field` is the
-        // reference's own ordering, not a shortcut. No geoid (`None`) --
-        // `PlanetParams` carries none, the same reasoning `compute_temperature`
-        // and `simulate_weather` already give for their own `None`.
-        if q.tidal_flats {
-            let tide = compute_tide_field(
-                gw,
-                gh,
-                &field,
-                None,
-                sea_level,
-                &TideParams { g: p.planet.g, ..TideParams::default() },
-            );
-            apply_tidal_sedimentation(&mut field, &tide, sea_level, gw, gh, q.tidal_k);
-        }
-        // `erodeFinish`'s own clamp statement (reference HTML line 3894),
-        // borrowed from the droplet op's tail. **A deliberate deviation,
-        // disclosed** (`CLAUDE.md`'s no-silent-deviation rule): the reference
-        // runs this clamp only after the droplet pass, and `veloFinish` /
-        // `routeSediment` genuinely can leave a cell outside 0..1 -- velocity
-        // erosion carries only a +-1e9 finite guard, and sediment routing adds
-        // without an upper bound. In the reference that is a transient a user
-        // sees and re-runs past; here it would be baked into a `WorldState`
-        // whose 0..1 field range every downstream stage and the renderer both
-        // assume (and `generate_terrain`'s own end-to-end test asserts).
-        // Applied once for the sequence, after the last pass, so no pass reads
-        // a clamped value the reference would have left unclamped.
-        // Not `f32::clamp`: this is the reference's own two-statement
-        // `if(f<0)f=0; else if(f>1)f=1;`, transcribed -- the same reason
-        // `cartalith_erosion::passes` gives for its own copy of this shape.
-        //
-        // The top is `world_top`, exactly 1.0 unless the world was generated
-        // under Ruling DB item 3's higher ceiling, where a clamp at 1 would
-        // cut every summit back to the flat cap the ruling removes; the 0..1
-        // assumption above then reads 0..`world_top`.
-        #[allow(clippy::manual_clamp)]
-        for v in field.iter_mut() {
-            if *v < 0.0 {
-                *v = 0.0;
-            } else if *v > world_top {
-                *v = world_top;
-            }
-        }
-
-        // `computeFlow(true); refreshClimate();` -- the tail every one of
-        // these ops has in the reference, paid once for the whole sequence
-        // rather than once per pass. Composing several of them in one run is
-        // this port's own addition (the reference never does), so there is no
-        // reference behaviour to differ from here -- see `ErosionPassParams`.
-        refresh_climate(
-            p,
-            sea_level,
-            &field,
-            &climate_params,
-            &weather_params,
-            &mut temperature,
-            &mut rainfall,
-            &mut flow_discharge,
-        );
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20 erosion passes", "ran" => p.passes.any(), "field" => field, "resistance_field" => resistance_field, "temperature" => temperature, "rainfall" => rainfall, "flow_discharge" => flow_discharge, "rock_top" => geology.column().map(|c| &c.rock_top), "rock_sub" => geology.column().map(|c| &c.rock_sub), "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith), "volcanic_setting" => geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", geology.column().map(|c| &c.construction)));
-
-    // Owner Ruling CO (2026-10-18): fill the closed hollows left on edifice
-    // flanks in the FINAL field, after every stage that can re-cut them (a
-    // stamp-time fill measured almost no change in the 1-3-cell lakes on
-    // edifices: erosion and the carve cut them again downstream). Flow,
-    // channels and climate are not recomputed -- integrated drainage already
-    // routes over a filled surface -- so this moves only `field` and what is
-    // derived from it later. See `VolcanismParams::fill_edifice_pits`; off in
-    // `WorldParams::defaults`, so the parity path skips it by control flow.
-    if p.volc.fill_edifice_pits && p.volc.edifice_model {
-        cartalith_terrain::edifice_pits::fill_edifice_pits(gw, gh, &mut field, &volcanic_field);
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S21 edifice pit fill", "ran" => p.volc.fill_edifice_pits && p.volc.edifice_model, "field" => field);
-    // Ruling CU item 1, the late drain over the orogen belt: the dissected
-    // relief and every stage after it (light pass, carve, glacial) leave
-    // closed hollows there, which the water-body classifier pools into
-    // 1-3-cell lakes (measured: 63-355 per world against 16-61 with the term
-    // off; `MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md` §7). Drained by
-    // `orogen::breach_belt_pits` over the belt's land and its enclosed
-    // below-sea hollows (never the open sea; a volcano's summit depression is
-    // never touched). Until the 2026-10-19 follow-up (§7.7) this was the CO
-    // fill's Priority-Flood+ε, which left every filled hollow dead flat (flat
-    // basins at x4-x16); the breach notches the sill instead and fills only
-    // what it must (below-sea floors, the part of a hollow deeper than the
-    // notch cap). Off (`tect.orogen_relief` false: the parity path),
-    // `orogen_belt` is `None`. Under CB-0 (`tect.belt_causal`) the mask also
-    // takes every belt zone cell ([`late_breach_cells`]); and, with a causal belt drawn (CB-4), a cell more than the notch cap
-    // under the sea is left out of the mask whatever put it in (an enclosed forearc sea is a sea, not a hollow to fill).
-    if let Some(belt) = orogen_belt {
-        use cartalith_terrain::edifice_pits::{flank_mask_from_volcanic_field, FLANK_CALDERA, FLANK_FLANK, FLANK_NONE};
-        let flank = flank_mask_from_volcanic_field(&volcanic_field, gw, gh);
-        // The open sea: below-sea cells 4-connected to the map edge. A
-        // below-sea cell the sea does not reach is a closed hollow too (a
-        // carved gorge floor dropping under sea level inland -- measured on
-        // 24601's archipelago, where those were most of the remaining
-        // 1-3-cell lakes), so it is drained like one (the breach fills a
-        // below-sea floor rather than opening it to the sea); the open sea
-        // never is.
-        let open_sea = {
-            let n = gw * gh;
-            let mut sea_open = vec![false; n];
-            let mut stack: Vec<usize> = (0..n)
-                .filter(|&i| {
-                    let (x, y) = (i % gw, i / gw);
-                    (x == 0 || y == 0 || x + 1 == gw || y + 1 == gh) && (field[i] as f64) < sea_level
-                })
-                .collect();
-            for &i in &stack {
-                sea_open[i] = true;
-            }
-            while let Some(i) = stack.pop() {
-                let (x, y) = (i % gw, i / gw);
-                for j in [(x > 0).then(|| i - 1), (x + 1 < gw).then(|| i + 1), (y > 0).then(|| i - gw), (y + 1 < gh).then(|| i + gw)]
-                    .into_iter()
-                    .flatten()
-                {
-                    if !sea_open[j] && (field[j] as f64) < sea_level {
-                        sea_open[j] = true;
-                        stack.push(j);
-                    }
-                }
-            }
-            sea_open
-        };
-        let tune = cartalith_terrain::orogen::OrogenTuning::default();
-        let max_depth = cartalith_terrain::geology::m_to_norm(tune.breach_max_depth_m, sea_level, p.peak_m);
-        // CB-4 (`tect.belt_causal`, a causal belt drawn): a below-sea cell deeper than the notch cap under the sea is a
-        // sea, not a hollow, even where the belt's arc and the continent enclose it (the front tier's forearc basin: an
-        // 800 km window whose ocean-continent margin shut off 3.5 % of the map, which the fill raised out of the sea,
-        // land share 0.30 -> 0.336, 800 km seed 2; `cartalith-native/docs/evidence/causal-belts-cb4-2026-12-15/README.md`
-        // section 2). The hollows this mask is for (a carved gorge floor dropping under the sea inland) are within the
-        // cap of it. Off, `deep_sea` is false everywhere and the mask is the old one ([`breach_leaves_deep_sea`]).
-        let causal_drawn = causal_sea.is_some();
-        let deep_sea = |i: usize| breach_leaves_deep_sea(causal_drawn, field[i], sea_level, max_depth);
-        let mask: Vec<u8> = (0..gw * gh)
-            .map(|i| {
-                if flank[i] == FLANK_CALDERA {
-                    FLANK_CALDERA
-                } else if belt[i] != 0 && !open_sea[i] && !deep_sea(i) {
-                    FLANK_FLANK
-                } else {
-                    FLANK_NONE
-                }
-            })
-            .collect();
-        cartalith_terrain::orogen::breach_belt_pits(gw, gh, &mut field, &mask, sea_level, max_depth);
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S22 late belt breach", "field" => field);
-    // Ruling DJ item 3: the supervolcano stamped above becomes its hotspot
-    // parent's row (an old quiet caldera), before the late kinds read the
-    // table's summit zones and before the dry craters and the flows read
-    // activity. Moves no cell. See `VolcanismParams::kind_supervolcano`.
-    if let (Some(s), Some(v)) = (super_site.as_ref(), volcanoes.as_mut()) {
-        let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
-        cartalith_terrain::volcano_kinds::record_supervolcano(Arc::make_mut(v), s, m_per_unit);
-    }
-    // VA-6 young volcano kinds (lava domes, maars): stamped on the finished
-    // field, off river cells, and appended to the volcano table, before the
-    // dry craters and the benches read it. Off in `WorldParams::defaults`.
-    // See `VolcanismParams::kind_dome`.
-    if (p.volc.kind_dome || p.volc.kind_maar)
-        && let Some(v) = volcanoes.as_mut()
-    {
-        let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
-        let which = cartalith_terrain::volcano_kinds::LateKinds { dome: p.volc.kind_dome, maar: p.volc.kind_maar, maar_water: p.volc.maar_water_sites };
-        let chan = channels.as_ref().map(|c| c.chan.as_slice());
-        cartalith_terrain::volcano_kinds::late_kinds(which, Arc::make_mut(v), &mut field, gw, gh, sea_level, &rainfall, chan, p.map_width_km / gw as f64, m_per_unit, world_top);
-    }
-    // Ruling DJ item 4: the flood basalt, render-only -- one row appended
-    // last (no index moves), placed on the finished field; it never moves a
-    // cell. Off in `WorldParams::defaults`. See
-    // `VolcanismParams::kind_flood_basalt`.
-    if p.volc.kind_flood_basalt
-        && let Some(v) = volcanoes.as_mut()
-        && let Some(row) = cartalith_terrain::volcano_kinds::flood_basalt_row(v, &field, &base_raw, gw, gh, sea_level, p.map_width_km / gw as f64)
-    {
-        Arc::make_mut(v).push(row);
-    }
-    // Owner Ruling CX item 6 (2026-10-24): an active volcano keeps a dry
-    // crater. Last of the field's shaping steps, so nothing after it can pool
-    // the crater again; it reads the volcano table (so it needs the geology
-    // model's trace) and moves only active summit zones. Off in
-    // `WorldParams::defaults` (the parity path skips it by control flow).
-    // See `VolcanismParams::dry_active_craters`.
-    if p.volc.dry_active_craters
-        && let Some(v) = volcanoes.as_deref()
-    {
-        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, world, &mut field, sea_level, v);
-    }
-    // Owner Ruling DB item 2 (2026-10-25): lava benches where young flows
-    // meet the sea, after every other field step (`VolcanismParams::
-    // lava_bench`). Off in `WorldParams::defaults` by control flow.
-    if p.volc.lava_bench
-        && let Some(v) = volcanoes.as_deref()
-    {
-        let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
-        cartalith_terrain::lava_flows::lava_benches(v, &mut field, gw, gh, sea_level, p.map_width_km / gw as f64, m_per_unit);
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S23 late volcano rows", "field" => field, "volcanoes" => format!("{volcanoes:?}"));
-
+    // S21 to S24: the repairs and the late volcano forms, on the finished field.
+    late::edifice_pit_fill(p, &volcanic_field, &mut st.field);
+    late::late_belt_breach(p, sea_level, sea.causal_sea, orogen_belt, &volcanic_field, &mut st.field);
+    late::late_volcano_rows(
+        p,
+        sea_level,
+        world_top,
+        super_site.as_ref(),
+        &base_raw,
+        &st.rainfall,
+        st.river.as_ref().map(|r| r.channels.chan.as_slice()),
+        &mut volcanoes,
+        &mut st.field,
+    );
     // PR-04: record each active device's real allocation total *before* the
     // set is dropped, so Preferences ▸ Devices can show a measured number
     // without paying its own ~1.3 s adapter/device handshake to ask.
     if let Some(set) = gpu_set.as_ref() {
         cartalith_gpu::record_usage(set);
     }
+    late::coast_hold(p, sea_level, land_at_remap, &mut st.field);
 
     // Ecology & biomes (8) / Resources & soils (9): no code in this function
     // at all -- see `progress.rs`'s own doc comment for what actually
@@ -6087,24 +4472,18 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // domain's ten-stage pipeline this counter represents). Both tick
     // through together, honestly reporting "no engine work here" rather
     // than lingering as if real computation were happening.
-    // Ruling IH keeps the coastline: the remap lowers the coastal fringe to tens of metres, and the
-    // carve and erosion passes then cut 200-850 of its cells per world under the sea (measured
-    // 2026-11-29 on `peak_refit_harness::measure_height_distribution`'s 32 worlds: all but a handful
-    // within two cells of the sea). Any cell that was land when the remap ran and is now at or under
-    // the sea is set one metre above it. Off (`hypsometry_earth` false), nothing runs.
-    if let Some(land) = land_at_remap {
-        let lift = (sea_level + cartalith_terrain::geology::m_to_norm(1.0, sea_level, p.peak_m)) as f32;
-        for (h, _) in field.iter_mut().zip(&land).filter(|(h, l)| **l && **h as f64 <= sea_level) {
-            *h = lift;
-        }
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S24 coast hold", "field" => field);
-
     crate::progress::advance(crate::progress::ECOLOGY_BIOMES);
     crate::progress::advance(crate::progress::RESOURCES_SOILS);
     crate::progress::finish();
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S25 world state", "sea_level" => sea_level, "field" => field, "gpu_stages_used" => format!("{gpu_stages_used:?}"), "integrate" => integrate, "rough_seed" => rough_seed, "rock_top" => geology.column().map(|c| &c.rock_top), "rock_sub" => geology.column().map(|c| &c.rock_sub), "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith), "volcanic_setting" => geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", geology.column().map(|c| &c.construction)));
 
+    // S25: the world the rest of the program reads.
+    let GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river } = st;
+    let Routing { integrate, rough_seed, tilt, .. } = routing;
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S25 world state", "sea_level" => sea_level, "field" => field, "gpu_stages_used" => format!("{gpu_stages_used:?}"), "integrate" => integrate, "rough_seed" => rough_seed, "rock_top" => geology.column().map(|c| &c.rock_top), "rock_sub" => geology.column().map(|c| &c.rock_sub), "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith), "volcanic_setting" => geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", geology.column().map(|c| &c.construction)));
+    let (channels, stream_order, river_mask, river_floor) = match river {
+        Some(r) => (Some(r.channels), Some(r.stream_order), Some(r.river_mask), Some(r.river_floor)),
+        None => (None, None, None, None),
+    };
     WorldState {
         sea_level,
         field: Arc::new(field),
@@ -6546,8 +4925,8 @@ mod tests {
     /// bit-identical to BR-2's belts (folds of 5-14 km are sub-cell there and fade out, `FOLD_MIN_CELLS`); a 3 200 km
     /// window at 1 024 cells (3.1 km) moves, its fold belt far more than the land no belt reaches, and its rock reads
     /// the folds (LB-3: shale in the fold belt's synclines, none without the folds). MUTATIONS: `folds: p.tect.belt_folds`
-    /// as `folds: false` in [`tectonic_substrate`] leaves the fine window unmoved; passing `fold: &[]` to `BeltRock` in
-    /// [`generate_terrain_inner`] leaves its synclines capped.
+    /// as `folds: false` in `stages::substrate::orogeny` leaves the fine window unmoved; passing `fold: &[]` to `BeltRock` in
+    /// `stages::surface::geology_column` leaves its synclines capped.
     #[test]
     fn belt_folds_move_only_drawn_belts_on_a_fine_grid() {
         let mut classic = WorldParams::defaults(160, 102, 12_345);
@@ -6798,7 +5177,7 @@ mod tests {
     /// window of the same seed reads the pairs it shares with the 3 200 km one at the same convergence, length and
     /// summit to the bit (kilometres only: the length is read on the planet's grid, not the window's), and a world map
     /// reads its lengths from the same grid. MUTATIONS:
-    /// `causal: Some(causal)` as `causal: None` in [`tectonic_substrate`] leaves no margin lines; `if p.peak_earth {
+    /// `causal: Some(causal)` as `causal: None` in `stages::substrate::orogeny` leaves no margin lines; `if p.peak_earth {
     /// peak_from_energy_earth } else { peak_from_energy }` with its arms swapped reads the other fit.
     #[test]
     fn belt_causal_draws_each_margins_own_crest() {
@@ -6867,7 +5246,7 @@ mod tests {
     /// convergence. The switch off draws no belt in either. MUTATIONS: `let front = !gate_open && p.tect.belt_causal;` as
     /// `let front = false;` (and `belt_inputs.filter(|_| gate_open || front)` then shuts the window: no envelope);
     /// `let v_cm = if cz.front { 0.0 } else { v_cm };` in `belt::causal_sections` as `let v_cm = v_cm;` (the front tier
-    /// reads its real convergence: summit and plateau); `front` dropped from `Causal { .., front }` in [`tectonic_substrate`]
+    /// reads its real convergence: summit and plateau); `front` dropped from `Causal { .., front }` in `stages::substrate::orogeny`
     /// as `front: false`.
     #[test]
     fn belt_causal_draws_the_front_tier_where_the_gate_is_shut() {
@@ -6893,7 +5272,7 @@ mod tests {
     /// window (the front tier, an island arc to the south-west), the switch on carries arc cells, and some of the cells
     /// that stood under the sea in `S0` finish above it (islands) while most of the arc's S0-sea cells stay under it
     /// (straits: a chain, not a wall). The same window with the switch off, and a window whose gate is open (the full
-    /// tier), carry no arcs. MUTATIONS: `belt.arc.clone()` in [`tectonic_substrate`] as `Default::default()` (no island
+    /// tier), carry no arcs. MUTATIONS: `belt.arc.clone()` in `stages::substrate::orogeny` as `Default::default()` (no island
     /// stands).
     #[test]
     fn belt_causal_stands_an_island_chain_on_the_front_tier_arc() {
@@ -6927,7 +5306,7 @@ mod tests {
         assert!(!belt_replaces_stamp(ARC_OO, false), "the full tier keeps the island arc's stamp");
     }
 
-    /// Protects: the **call** that takes the island arc's stamp off in [`tectonic_substrate`], not only the rule
+    /// Protects: the **call** that takes the island arc's stamp off in `stages::substrate::orogeny`, not only the rule
     /// ([`belt_replaces_stamp`], which the test above reads alone: the verifier found that `belt_replaces_stamp(pl.kind, false)`
     /// at the call survived every belt test). [`BeltEnvelope::arc_stamps`] counts the ocean-ocean polylines left stamped in
     /// `S0`'s field. The 800 km 160 x 102 windows of seeds 1, 2, 3, 5 and 6 draw the front tier and carry island-arc
@@ -7051,7 +5430,7 @@ mod tests {
     /// 2 000 (4 079 as built, 530 with the rule dropped). (2) **Bar B13a on this world, islands included** (the verifier's
     /// finding 5 on `0f5bb3fb`: +0.0064 there, over the 0.005 bar): the finished land share with the switch is within 0.005 of
     /// the switch off's (+0.0030 as built: 0.3009 without, 0.3039 with, 6 802 island cells). MUTATION: `&& !deep_sea(i)`
-    /// dropped from the mask in [`generate_terrain_inner`]'s late breach (the enclosed deep sea falls to 530: red on (1)).
+    /// dropped from the mask in `stages::late::late_belt_breach` (the enclosed deep sea falls to 530: red on (1)).
     /// (2) is the B13a bar's own row for this world and is guarded in the harness by the island constants; no one literal
     /// turns it red.
     #[test]
@@ -7078,7 +5457,7 @@ mod tests {
     /// than the lake classifier's depth (0.004 of the field, `cartalith_civ::LAKE_DEPTH`, which this crate cannot name)
     /// under their Priority-Flood fill, with the reference against the same world levelled on the ground's own basins
     /// (`SUBSTRATE_OWN_BASINS`): at least 10 % more with the reference (measured 2026-12-20: 715 against 581). MUTATION: `substrate_basin_ref(Some(&joined))` as
-    /// `substrate_basin_ref(None)` in [`tectonic_substrate`] (the two arms are then one), and this goes red.
+    /// `substrate_basin_ref(None)` in `stages::substrate::causal_height` (the two arms are then one), and this goes red.
     #[test]
     fn the_substrate_levelling_keeps_the_basins_the_envelope_rims() {
         let mut p = app_flag_window(71_077_345);
@@ -7187,10 +5566,10 @@ mod tests {
     /// under 1 m) has its finished median within 30 m of the levelled ground's (432 m levelled, 429 m finished as built;
     /// 356 m finished with the old remap site run again, 2026-12-15. At CB-3's scale the bound was 80 m, with 546 / 527 /
     /// 358 m: CB-3b's ground stands lower, so the old site's second pass moves it less). MUTATIONS: `level_land(p, &mut ground, sea, None, false, gw, gh, world);` deleted in
-    /// [`tectonic_substrate`] (a, c); `if p.hypsometry_earth && causal_sea.is_none() {` as `if p.hypsometry_earth {` in
-    /// `generate_terrain_inner` (d); `let sea_level = if let Some(s) = early_sea {` as `let sea_level = if let Some(s) =
-    /// early_sea.or(causal_sea) {` there, and `Some(if p.world_structure.enabled {` as `Some(if let Some(s) = causal_sea
-    /// { s } else if p.world_structure.enabled {` (b).
+    /// `stages::substrate::causal_height` (a, c); `if p.hypsometry_earth && causal_sea.is_none() {` as `if p.hypsometry_earth {` in
+    /// `stages::relief::remap_land` (d); `let sea_level = if let Some(s) = early_sea {` as `let sea_level = if let Some(s) =
+    /// early_sea.or(sea.causal_sea) {` in `settle_sea_level`, and `Some(if p.world_structure.enabled {` as `Some(if let Some(s) = sea.causal_sea
+    /// { s } else if p.world_structure.enabled {` in `ceiling` (b).
     #[test]
     fn belt_causal_levels_the_ground_before_the_envelope() {
         let p = cb3_window();
@@ -7246,7 +5625,7 @@ mod tests {
     /// itself: on this window some cells' ground differs from `S0` (the stamps the zones replace), and none does farther
     /// than the zone mask's blur from every drawn zone (three times [`cartalith_terrain::belt::SMOOTH_KM`]). MUTATION:
     /// `envelope = Some((raw0, height(Some(&under)), env_m, belt.lines.clone()));` as `envelope = Some((raw0,
-    /// height(Some(&oro)), env_m, belt.lines.clone()));` in [`tectonic_substrate`] (CB-2's survivor `ground_unused`).
+    /// height(Some(&oro)), env_m, belt.lines.clone()));` in `stages::substrate::orogeny` (CB-2's survivor `ground_unused`).
     #[test]
     fn belt_causal_ground_loses_the_stamps_under_its_zones() {
         use cartalith_terrain::belt::zone;
@@ -7311,7 +5690,7 @@ mod tests {
     /// cells: +6.4 % as built; read at `S0`'s own range (CB-3's scale) the same ground stood far above it (the mutants'
     /// figures are in `causal-belts-cb3b-2026-12-15/README.md` section 8). The belt-free world never reaches the causal
     /// branch, so the reference is independent of the code under test. MUTATIONS: `ground_field(&raw0, &under, share,
-    /// top)` as `ground_field(&raw0, &under, share, f32::NEG_INFINITY)` in [`tectonic_substrate`] (the stamped top never
+    /// top)` as `ground_field(&raw0, &under, share, f32::NEG_INFINITY)` in `stages::substrate::causal_height` (the stamped top never
     /// passed); `smooth_orogeny(&build_orogeny_field(&graph.polylines,` as `smooth_orogeny(&build_orogeny_field(&[],`
     /// there (the stamped field read without its stamps); and `belt::ground_field`'s own (its terrain test's).
     #[test]
@@ -7379,7 +5758,7 @@ mod tests {
     /// least 80 % of them carry the cover's limestone or sandstone (LB-B5's share; the rest may be a volcanic cap).
     /// And a Classic world with the geology model on never reads the switch, its rock included (identity by control
     /// flow: no planet frame, no belt). MUTATIONS: passing `belt: None` to `build_geology` in
-    /// [`generate_terrain_inner`] puts GF-1's band back and this goes red.
+    /// `stages::surface::geology_column` puts GF-1's band back and this goes red.
     #[test]
     fn a_drawn_belt_reaches_the_rock_column() {
         use cartalith_terrain::geology::Rock;

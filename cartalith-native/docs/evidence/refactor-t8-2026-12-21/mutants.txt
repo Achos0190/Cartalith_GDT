@@ -1,0 +1,28 @@
+23
+control: ('SURVIVED', '')
+ 0 KILLED      swap S8/S9: craters before volcanism -- trace red on 16 worlds (first golden:S9 craters), world digests red on 3
+ 1 KILLED      swap S19b/S19c: karst before the hillslope -- trace red on 15 worlds (first golden:S19c karst), world digests red on 0
+ 2 KILLED      swap S19d/S19e: ice before the resistance update -- trace red on 15 worlds (first golden:S19e rock glacial), world digests red on 1
+ 3 KILLED      swap S21/S22: breach before the pit fill -- trace red on 16 worlds (first golden:S22 late belt breach), world digests red on 11
+ 4 SURVIVED    swap S20 clamp/tidal flats -- 
+ 5 KILLED      drop S6 write-back of field -- trace red on 12 worlds (first app_800:S8 volcanism), world digests red on 12
+ 6 KILLED      drop S13 write-back of volcanic_field -- trace red on 2 worlds (first app_3200:S14 geology), world digests red on 2
+ 7 KILLED      drop S19d write-back of resistance -- trace red on 2 worlds (first rock_ws:S19e rock glacial), world digests red on 2
+ 8 KILLED      drop S19h write-back of temperature -- trace red on 3 worlds (first golden:S20 erosion passes), world digests red on 3
+ 9 KILLED      drop S20 evolve write-back of resistance -- trace red on 3 worlds (first rock_ws:S20 erosion passes), world digests red on 3
+10 KILLED      drop S24 write-back of field -- trace red on 12 worlds (first app_800:S25 world state), world digests red on 12
+11 KILLED      stale S19d: compares pre with itself -- trace red on 2 worlds (first rock_ws:S19d dynamic lithology), world digests red on 2
+12 KILLED      stale S19g: trace reads the field before the block -- trace red on 15 worlds (first golden:S19g channels and carve), world digests red on 15
+13 KILLED      stale S11: the configured sea level instead of the solved one -- trace red on 8 worlds (first app_800:S12 land remap), world digests red on 8
+14 KILLED      stale S12: no causal sea, so the land is levelled twice -- trace red on 7 worlds (first app_800:S12 land remap), world digests red on 7
+15 KILLED      stale S14: no CB-7 beds -- trace red on 7 worlds (first app_800:S14 geology), world digests red on 7
+16 KILLED      stale S15: construction reported as skipped -- trace red on 1 worlds (first rock_built:S19a light stream power), world digests red on 1
+17 KILLED      substrate: coast relief dropped -- trace red on 7 worlds (first app_800:S4g base field), world digests red on 7
+18 KILLED      substrate: stress typed without the window crust -- trace red on 7 worlds (first app_800:S4e stress), world digests red on 7
+19 KILLED      substrate: heterogeneity reads the base, not the age -- trace red on 16 worlds (first golden:S4i heterogeneity), world digests red on 16
+20 KILLED      substrate: S4k reads the orogeny before the belt joined it -- trace red on 1 worlds (first belt_uncausal:S4k height), world digests red on 1
+21 KILLED      substrate: the envelope stands on S0, not on the ground under it -- trace red on 2 worlds (first app_3200:S4k height), world digests red on 2
+22 KILLED      substrate: the second join reads the unlevelled ground -- trace red on 7 worlds (first app_800:S4k height), world digests red on 7
+
+[exited with code 0]
+23 KILLED      swap S20 sediment fill/tidal flats -- trace red on 3 worlds (first rock_ws:S20 erosion passes), world digests red on 3
