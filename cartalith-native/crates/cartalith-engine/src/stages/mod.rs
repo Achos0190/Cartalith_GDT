@@ -1,10 +1,12 @@
 //! **The generation stages** (`REFACTOR_PLAN.md` T8; owner Ruling LC items 10 and 12): one function per stage of the
-//! terrain pipeline, called by `generate_terrain_inner` in the order they run. Stage ids (S1 to S25) and names are the
-//! census's (`cartalith-native/docs/evidence/refactor-r0-2026-12-21/pipeline_dataflow.md`).
+//! terrain pipeline, called in the order they run by the drivers: `generate_terrain_inner`, `tectonic_substrate` (S4) and
+//! [`crate::tails`] (S19 to S24). Stage ids (S1 to S25) and names are the census's
+//! (`cartalith-native/docs/evidence/refactor-r0-2026-12-21/pipeline_dataflow.md`).
 //!
 //! - **Signatures are the data flow.** A stage takes `&` to what it reads, `&mut` to what it rewrites, and by value what
 //!   it is the last reader of (so the memory goes where it always went). A stage called before its input exists does not
-//!   compile. Only the tail drivers ([`crate::tails`]) and their sub-driver [`carve::light_block`] take the whole [`GenState`].
+//!   compile, with one exception: S18's discharge, which exists and is empty on a carving world until S19h. Only the tail
+//!   drivers ([`crate::tails`]) and their sub-driver [`carve::light_block`] take the whole [`GenState`].
 //! - **A stage holds what it does and whether the user asked for it (its toggle); a driver holds where it runs.** A process
 //!   that runs at one of two places takes a [`Here`] from its driver. A stage must never decide its place from `p`: a second
 //!   driver would lose it there.
@@ -97,8 +99,8 @@ pub(crate) type Cb7Record = (cartalith_terrain::geology::beds::BeltBeds, Vec<f32
 /// The belt's zones, its fold field and the planet frame they were drawn in ([`crate::Substrate::belt_rock`]).
 pub(crate) type BeltRockRecord = (Vec<u8>, Vec<f32>, cartalith_terrain::planet_window::PlanetFrame);
 
-/// The land as the surface processes rewrite it: what S19 to S24 hand from one to the next. Built only when every field
-/// has a value (after S18), so no stage can read one that is not there yet. Must hold only what a later stage reads and an
+/// The land as the surface processes rewrite it: what S19 to S24 hand from one to the next. Built after S18, when every field
+/// has its first value, but for two: `flow_discharge` may still be empty and `river` is `None` until S19 has carved. Must hold only what a later stage reads and an
 /// earlier one of them writes; anything else is a parameter.
 pub(crate) struct GenState {
     /// The height field, normalised.

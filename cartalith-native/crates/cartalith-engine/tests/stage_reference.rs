@@ -155,6 +155,15 @@ fn worlds() -> Vec<(&'static str, WorldParams)> {
             p.volc.count = 40;
             p
         }),
+        // Ocean currents off (they are on at both boundaries), so a refresh that runs them regardless shows.
+        ("currents_off", {
+            let mut p = golden(12345);
+            p.climate.currents = false;
+            p
+        }),
+        // The two kernels of the GPU path (S4c, S4g), which no World Structure window reaches. Needs this PC's GPU, like the
+        // rest of the record needs this PC.
+        ("gpu", WorldParams { use_gpu: true, ..golden(12345) }),
         // The rare volcano kinds, forced, so the supervolcano (S13, S23a) is stamped.
         ("rare_volcanoes", {
             let mut p = app(4242, 800.0);
@@ -345,6 +354,7 @@ mod traced {
             ("S4b-d planet window", "app_800", |p| p.tect.planet_window = false),
             ("S4a warp", "golden", |p| p.tect.warp = 0.0),
             ("S4g narrow base blur", "app_classic", |p| p.tect.narrow_plate_base_blur = false),
+            ("S4c, S4g on the GPU", "gpu", |p| p.use_gpu = false),
             ("S4j crossing number", "app_800", |p| p.tect.boundary_crossing_number = false),
             ("S4j belts", "belt_uncausal", |p| p.tect.belt_zones = false),
             // BR-3's folds without the causal switch are finer than these cells; lane A's trace of GT-coast's `f1` arm at
@@ -379,6 +389,7 @@ mod traced {
             ("S14 geological clock", "rock_ws", |p| p.geo_age = 1.0),
             ("S17 currents", "golden", |p| p.climate.currents = false),
             ("S17 rain upsample", "app_classic", |p| p.climate.rain_bspline = false),
+            ("S19h currents", "currents_off", |p| p.climate.currents = true),
             ("S18/S19 carve", "golden", |p| p.carve_rivers = false),
             ("S19a light pass", "golden", |p| p.streak.skip_light_pass = true),
             ("S19a uplift", "golden_passes", |p| p.stream.uplift = 0.0),

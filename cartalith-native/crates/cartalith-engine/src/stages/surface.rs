@@ -196,8 +196,9 @@ pub(crate) fn priming_drainage(p: &WorldParams, sea_level: f64, routing: &Routin
 
 /// **S17, the priming climate**: `(temperature, rainfall)` on the uncarved surface. DERIVES.
 ///
-/// Reads `field`, `sea_level`, `flow_area` (S16's) and the climate parameters. Writes nothing but its result, which S18
-/// to S19g read and S19h replaces. Before the erosion it drives, by design: it stands in for the past climate that cut
+/// Reads `field`, `sea_level`, `flow_area` (S16's) and the climate parameters. Writes nothing but its result. S18 and S19
+/// read it until S19h replaces it; on a world without a carve S20's passes read it, and with no pass on either it is the
+/// climate the world keeps. Before the erosion it drives, by design: it stands in for the past climate that cut
 /// the valleys (`CAUSAL_ORDER_DESIGN.md` §2.1, §4.5).
 pub(crate) fn priming_climate(
     p: &WorldParams,
@@ -234,8 +235,8 @@ pub(crate) fn priming_climate(
         p.climate.rain_upsample(),
     );
     // applyOceanCurrents() (reference HTML lines 5270-5288): gated on
-    // p.climate.currents, off by default in this port -- see
-    // WeatherParams::currents's own doc comment. computeSeasons() stays
+    // p.climate.currents, on by default since 2026-08-15, as in the
+    // reference -- see WeatherParams::currents's own doc comment. computeSeasons() stays
     // deferred (crate doc comment).
     if p.climate.currents {
         apply_ocean_currents(

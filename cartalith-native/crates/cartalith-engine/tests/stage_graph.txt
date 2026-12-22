@@ -131,6 +131,7 @@ new order true adds its line; one that breaks a line has broken the reason, and 
     S23a supervolcano row < S23b late kinds | both | a dome or maar is refused on a bigger edifice's summit, which the row records
     S23a supervolcano row < S23d dry active craters | both | whether a crater is active is read off its row, and the supervolcano's says it is quiet
     S23b late kinds < S23c flood basalt row | both | the basalt's row is appended last, so no other row's index moves
+    S23d dry active craters < S23e lava benches | both | the flows that build the benches run over the craters as they stay; 48 worlds did not show the difference, so this line is what holds it
     S23b late kinds < S24 coast hold | both | a maar may be dug below the sea near the shore; the land there is held (Ruling IH)
 
 # BEGIN GENERATED reference (STAGE_GRAPH_WRITE=1 rewrites this part)

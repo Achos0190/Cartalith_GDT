@@ -1,7 +1,8 @@
 //! **Stage S20, the generation-time erosion passes** (`ErosionPassParams`): the reference's manual erosion ops, one function
-//! each, S20a to S20i. The app runs the ice only; with every toggle off (the parity default) none does anything. Each tests
-//! its own toggle and prints its trace row either way. Their order is the tail driver's ([`crate::tails`]). See the parent
-//! module for the rules these functions keep.
+//! each, S20a to S20i. The app runs the ice only; with every toggle off (the parity default) none does anything. Each tests its
+//! own toggle and prints its trace row either way. Their order is the tail driver's ([`crate::tails`]); in the reference's, the
+//! ice reads the last climate there is (S19h's, or S17's on a world without a carve) and the rivers are not traced again
+//! after them. See the parent module for the rules these functions keep.
 
 use super::{Here, Routing};
 use crate::{refresh_climate_routed, Geology, RockContext, WorldParams};

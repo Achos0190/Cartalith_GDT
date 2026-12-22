@@ -9,7 +9,7 @@
 //!   The compiler holds a safe function to its signature, and the scan holds a driver to calls it can read: every statement of
 //!   a driver is a stage, a sub-driver, a trace row, a named gate ([`GATES`]) or one of the plain statements the text file
 //!   lists by hand ([`the_drivers_do_nothing_else`]). Anything else fails, and regenerating the file does not help.
-//! - **The runtime order and the measured writes** come from `fixtures/stage_reference.txt`, the traces of 17 worlds, which
+//! - **The runtime order and the measured writes** come from `fixtures/stage_reference.txt`, the traces of 19 worlds, which
 //!   `stage_reference.rs` compares with the running code. With the `stage-trace` feature this file runs three worlds itself.
 //! - **Two things are per order**: the tail driver ([`ORDERS`]) and so each graph, and the lines of the allow-list and the order
 //!   rules, which name the order they speak of or `both`.
@@ -701,8 +701,8 @@ fn the_order_rules_hold() {
     for (order, tail) in ORDERS {
         let g = scan(tail);
         let rules = rules(&file(), order);
-        // A deleted section must not read as "no rule broken"; 33 lines spoke of both orders on 2026-12-22.
-        assert!(rules.len() >= 33, "{order}: only {} order rules", rules.len());
+        // A deleted section must not read as "no rule broken"; 34 lines spoke of both orders on 2026-12-22.
+        assert!(rules.len() >= 34, "{order}: only {} order rules", rules.len());
         let at = |id: &str| g.stages.iter().position(|s| s.id == id).unwrap_or_else(|| panic!("{order}: an order rule names `{id}`, which is no stage of it"));
         for (a, b, reason) in &rules {
             assert!(at(a) < at(b), "{order}: `{a}` must run before `{b}`: {reason}");
@@ -908,7 +908,7 @@ fn expected_rows(g: &Graph, rows: &[String]) -> Vec<String> {
 fn the_recorded_worlds_follow_the_graph() {
     let g = scan("tail_reference");
     let worlds = recorded();
-    assert!(worlds.len() >= 17, "{} worlds recorded", worlds.len());
+    assert!(worlds.len() >= 19, "{} worlds recorded", worlds.len());
     let mut seen = 0usize;
     for (w, rows) in &worlds {
         let names: Vec<String> = rows.iter().map(|(r, _)| r.clone()).collect();
