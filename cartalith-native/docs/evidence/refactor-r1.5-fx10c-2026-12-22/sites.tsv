@@ -1,0 +1,218 @@
+class	site at c7a3e8d61	function	calls	reference line (v2.10)	stored as	golden that calls it	runs	feeds, or why port-only	line
+PARITY-BOUND	assets/src/manual.rs:337	icon_brush_stamp	cos	15070	f64, rounded to a cell	manual_icons	tool	icon cell, collision test, random stream length	let x = js_round(cx + ang.cos() * rad);
+PARITY-BOUND	assets/src/manual.rs:338	icon_brush_stamp	sin	15070	f64, rounded to a cell	manual_icons	tool	icon cell, collision test, random stream length	let y = js_round(cy + ang.sin() * rad);
+PARITY-BOUND	civ/src/labels.rs:243	arc_label_layout	sin	15265	f64	labels	draw	glyph place only	dx: r * theta.sin(),
+PARITY-BOUND	civ/src/labels.rs:244	arc_label_layout	cos	15265	f64	labels	draw	glyph place only	dy: dir * r * (1.0 - theta.cos()),
+PARITY-BOUND	civ/src/labels.rs:922	label_rotate_deg	atan2	9700	f64	labels	tool	label angle from a pointer (audit 4.4: cosmetic)	let deg = wy.atan2(wx) * 180.0 / std::f64::consts::PI + 90.0;
+PARITY-BOUND	civ/src/labels.rs:940	label_arc_value	cos,sin	9713	f64	labels	tool	label bow, clamped	let ly = -wx * th.sin() + wy * th.cos();
+PARITY-BOUND	civ/src/lib.rs:1883	resource_scarcity_cut	log10	6058-6059	f64 share	resource_potentials	both	how many cells keep a deposit (a sorted cut)	let lo = 0.005f64.log10();
+PARITY-BOUND	civ/src/lib.rs:1884	resource_scarcity_cut	log10	6058-6059	f64 share	resource_potentials	both	how many cells keep a deposit (a sorted cut)	let hi = 50000f64.log10();
+PARITY-BOUND	civ/src/lib.rs:1885	resource_scarcity_cut	log10	6058-6059	f64 share	resource_potentials	both	how many cells keep a deposit (a sorted cut)	let t = ((ppm.log10() - lo) / (hi - lo)).clamp(0.0, 1.0);
+PARITY-BOUND	civ/src/lib.rs:2135	build_resource_potentials	ln	6136	f32	resource_potentials	both	clay, then the scarcity cut's order	.map(|f| ((1.0 + f[i] as f64).ln() / (1.0 + flow_max * 0.05).ln()).min(1.0))
+PARITY-BOUND	civ/src/lib.rs:2558	build_landmass_quality	log10	6003	f32	settlement_prereqs	both	suitability, then settlement order	((r.log10() + 3.0) / 3.0).clamp(0.0, 1.0)
+PARITY-BOUND	civ/src/lib.rs:3002	build_flood_field	ln	5635-5639	f32	settlement_suitability	both	suitability; the town setback's flood raster	let log_max = (1.0 + (gw * gh) as f64).ln();
+PARITY-BOUND	civ/src/lib.rs:3010	build_flood_field	ln	5635-5639	f32	settlement_suitability	both	suitability; the town setback's flood raster	let twi = (a / sl).ln();
+PARITY-BOUND	civ/src/lib.rs:3011	build_flood_field	ln	5635-5639	f32	settlement_suitability	both	suitability; the town setback's flood raster	let disc = (1.0 + flow[i] as f64).ln() / log_max;
+PARITY-BOUND	civ/src/lib.rs:10977	civ_sea_time_edge_cost	acos	21225	f64	none (sea_routes passes no wind)	both	shortest sea lane; needs *180/PI too	sail = jp_sail_factor(CIV_LANE_REF_VESSEL, d.acos().to_degrees());
+PARITY-BOUND	civ/src/lib.rs:16925	jp_sea_condition	acos	18461	f64	none	tool	sea condition bands; needs *180/PI too	sail_sum += jp_sail_factor(vessel_name, d.acos().to_degrees());
+PARITY-BOUND	civ/src/river_class.rs:72	magnitude_raw	ln	20993	f64, then f32 cost	none by name (hierarchical_network by path)	both	router cost, current class	(((flow / thresh) + 1.0).ln() / 5.0).min(1.0)
+PARITY-BOUND	civ/src/urban_adapter.rs:528	um_infer_age	log10	22098	f64, rounded to a year	urban_adapter, military	both	settlement age, wall rung	js_max(30.0, js_min(1000.0, js_round(60.0 + 240.0 * js_max(1.0, p / 100.0).log10())))
+PARITY-BOUND	civ/src/urban_adapter.rs:688	um_route_ends	cos	22239	f64, 0.1 m with urban_snap_inputs	none	app, imported worlds only	where roads enter the town box	let c = (-orient).cos();
+PARITY-BOUND	civ/src/urban_adapter.rs:689	um_route_ends	sin	22239	f64, 0.1 m with urban_snap_inputs	none	app, imported worlds only	where roads enter the town box	let s = (-orient).sin();
+PARITY-BOUND	civ/src/urban_adapter.rs:742	um_primary_paths_reach	cos	22259	f64, 0.1 m with urban_snap_inputs	none	app, imported worlds only	the town's main streets	let c = (-orient).cos();
+PARITY-BOUND	civ/src/urban_adapter.rs:743	um_primary_paths_reach	sin	22259	f64, 0.1 m with urban_snap_inputs	none	app, imported worlds only	the town's main streets	let s = (-orient).sin();
+PARITY-BOUND	civ/src/urban_adapter.rs:852	um_terrain_orient	atan2	22184	f64	none	app, imported worlds only	town rotation, site_hash (its bits)	return (-sx / l).atan2(sy / l);
+PARITY-BOUND	civ/src/urban_adapter.rs:901	um_terrain_orient	atan2	22200	f64	none	app, imported worlds only	town rotation, site_hash (its bits)	return vy.atan2(vx);
+PARITY-BOUND	civ/src/wildlife.rs:422	build_ecoregions	cos	6547, 6556	rounded to a column	wildlife	readout	region centre column	s_cos += ang.cos();
+PARITY-BOUND	civ/src/wildlife.rs:423	build_ecoregions	sin	6547, 6556	rounded to a column	wildlife	readout	region centre column	s_sin += ang.sin();
+PARITY-BOUND	civ/src/wildlife.rs:478	build_ecoregions	atan2	6547, 6556	rounded to a column	wildlife	readout	region centre column	let mut cmx = s_sin.atan2(s_cos);
+PARITY-BOUND	civ/src/wildlife.rs:530	wild_sig2	log10	6568	f64	wildlife	readout	floor() picks the decade	let d = 10f64.powf(x.log10().floor() - 1.0);
+PARITY-BOUND	civ/src/wildlife.rs:568	region_richness	cos	6574	f64	wildlife	readout	species count	js_min(1.6, js_max(1e-6, (rec.lat_abs * std::f64::consts::PI / 180.0).cos()).powf(-0.5)),
+PARITY-BOUND	climate/src/koppen.rs:104	compute_temp_into	cos	7496	f32	koppen	view	Koppen class thresholds	let t_sea = p.pole_temp + (eq_eff - p.pole_temp) * (lat - decl_r).cos().max(0.0);
+PARITY-BOUND	climate/src/lib.rs:27	obliquity_s2	sin	5096	f64	temperature	both	every temperature; exactly 1 at the default tilt	let s = (tilt_deg * std::f64::consts::PI / 180.0).sin();
+PARITY-BOUND	climate/src/lib.rs:159	compute_temperature	cos	5145	f32	temperature	both	temperature	let t_sea = p.pole_temp + (eq_eff - p.pole_temp) * lat.cos().max(0.0);
+PARITY-BOUND	climate/src/lib.rs:518	build_wind	cos	5468	f32	weather (one case, 45 degrees)	both, manual wind only	wind	let ux = (rad.cos() * step) as f32;
+PARITY-BOUND	climate/src/lib.rs:519	build_wind	sin	5468	f32	weather (one case, 45 degrees)	both, manual wind only	wind	let uy = (rad.sin() * step) as f32;
+PARITY-BOUND	climate/src/lib.rs:567	build_wind	sin	5498	f64, then f32 wind	weather	both	sign and size of the Coriolis term	let f = lat_r.sin() * omega;
+PARITY-BOUND	climate/src/lib.rs:704	current_wind_field	cos	5561	f32	windthrow	draw, planner	wind	let t_sea = pole_temp + (eq_eff - pole_temp) * lat_r.cos().max(0.0);
+PARITY-BOUND	climate/src/lib.rs:789	compute_ocean_current	cos	5373	f64, then f32	ocean_current	both	current; the only angle is 25 degrees, where std equals V8	let c_a = (ang * sgn).cos();
+PARITY-BOUND	climate/src/lib.rs:790	compute_ocean_current	sin	5373	f64, then f32	ocean_current	both	current; the only angle is 25 degrees, where std equals V8	let s_a = (ang * sgn).sin();
+PARITY-BOUND	climate/src/lib.rs:932	current_ocean_field	cos	5583	f32	none	both	current	|lat: f64| -> f64 { pole_temp + (eq_eff - pole_temp) * (lat * std::f64::consts::PI / 180.0).cos().max(0.0) };
+PARITY-BOUND	climate/src/lib.rs:1014	ocean_sst_anomaly	cos	5251	f64, then f32	none	both	sea temperature anomaly	|lat: f64| -> f64 { pole_temp + (eq_eff - pole_temp) * (lat * std::f64::consts::PI / 180.0).cos().max(0.0) };
+PARITY-BOUND	climate/src/lib.rs:1443	build_weather_grid	cos	5682	f64, then f32	weather	both	evaporation, coarse temperature	let t_sea = p.pole_temp + (eq_eff - p.pole_temp) * (lat - decl_r).cos().max(0.0);
+PARITY-BOUND	godot/src/label_bridge.rs:1302	handle_circles_scaled	cos,sin	15828	f64	none	draw, tool	handle positions, hit test	let (ca, sa) = (th.cos(), th.sin());
+PARITY-BOUND	godot/src/render.rs:4216	build_svf	cos	8034	f64, rounded to a cell	none	draw	sampled cell	dcos[d] = a.cos();
+PARITY-BOUND	godot/src/render.rs:4217	build_svf	sin	8034	f64, rounded to a cell	none	draw	sampled cell	dsin[d] = a.sin();
+PARITY-BOUND	godot/src/render.rs:4271	build_sun_shadow	cos,sin	8059	f64, rounded to a cell	none	draw	sampled cell; needs *PI/180 too	let (dx, dy) = (az.sin(), -az.cos());
+PARITY-BOUND	godot/src/render.rs:4752	multi_sun_from_normal	cos,sin	8359-8360	f64	npr	draw	shade; needs *PI/180 too	let (l1x, l1y, l1z) = (a1.cos() * az.sin(), -a1.cos() * az.cos(), a1.sin());
+PARITY-BOUND	godot/src/render.rs:4753	multi_sun_from_normal	cos,sin	8359-8360	f64	npr	draw	shade; needs *PI/180 too	let (l2x, l2y, l2z) = (a2.cos() * az2.sin(), -a2.cos() * az2.cos(), a2.sin());
+PARITY-BOUND	godot/src/render.rs:4846	sea_shade_from	cos,sin	8114	f32	render	draw	sea shade; needs *PI/180 too	let (lx, ly, lz) = (alt.cos() * az.sin(), -alt.cos() * az.cos(), alt.sin());
+PARITY-BOUND	godot/src/render.rs:6098	shade	cos,sin	7648, 8348	f64	render	draw	shade; needs *PI/180 too	let (lx, ly, lz) = (alt.cos() * az.sin(), -alt.cos() * az.cos(), alt.sin());
+PARITY-BOUND	godot/src/render.rs:6562	litho_microtexture	sin	7820-7822	f64	none	draw	rock texture	4 => (r * 90.0 + fbm(fx * 30.0, fy * 30.0, 227) * 6.0).sin() * 0.13,
+PARITY-BOUND	godot/src/render.rs:6563	litho_microtexture	sin	7820-7822	f64	none	draw	rock texture	5 => (r * 160.0 + fbm(fx * 36.0, fy * 36.0, 229) * 4.0).sin() * 0.08,
+PARITY-BOUND	godot/src/render.rs:6564	litho_microtexture	sin	7820-7822	f64	none	draw	rock texture	_ => (fx * 70.0 + fbm(fx * 12.0, fy * 12.0, 233) * 9.0).sin() * 0.12,
+PARITY-BOUND	godot/src/render.rs:8216	land_color	sin	7830	f64	none	draw	dune ripples	let rip = (x * 0.55 + y * 0.25 + fbm(fx * 22.0, fy * 22.0, 235) * 8.0).sin() * 0.5 + 0.5;
+PARITY-BOUND	godot/src/render.rs:8939	apply_npr	sin	7926	f64	npr	draw	hachure	let stroke = (u * freq).sin().max(0.0) * sl_n;
+PARITY-BOUND	godot/src/render.rs:8963	apply_npr	sin	7933-7935	f64	npr	draw	crosshatch	let mut h = ((px + py) * F).sin().max(0.0);
+PARITY-BOUND	godot/src/render.rs:8965	apply_npr	sin	7933-7935	f64	npr	draw	crosshatch	h = h.max(((px - py) * F).sin());
+PARITY-BOUND	godot/src/render.rs:8968	apply_npr	sin	7933-7935	f64	npr	draw	crosshatch	h = h.max((px * F * 1.4).sin());
+PARITY-BOUND	godot/src/render.rs:9003	apply_npr	sin	7949	f64	npr	draw	risograph dots	let dot = ((px * 0.70).sin() * (py * 0.70).sin()).max(0.0) * 0.10;
+PARITY-BOUND	godot/src/render.rs:9065	apply_waves	sin	8556	f64	npr	draw	coast waves; the cube is powi(3), see the pow list	.sin()
+PARITY-BOUND	godot/src/render.rs:10821	cell_color_river	ln	8157	f64	render	draw	wetness, biome colour	let twi = (a / beta).ln();
+PARITY-BOUND	godot/src/render.rs:11334	land_px	ln	11964	f64	none by name	draw, export	wetness, biome colour	let twi = (a / beta).ln();
+PARITY-BOUND	godot/src/render.rs:14480	render_biome_tile_rgba_water	cos,sin	11759	f64	tile_biome	draw	tile shade; needs *PI/180 too	let (lx, ly, lz) = (alt.cos() * az.sin(), -alt.cos() * az.cos(), alt.sin());
+PARITY-BOUND	godot/src/render.rs:14811	render_biome_tile_rgba_water	ln	11724	f64	tile_biome	draw	wetness, biome colour	let twi = (acc / beta).ln();
+PARITY-BOUND	godot/src/sample_bridge.rs:1354	flow_log_max	ln	8398	f64	none	draw	River flow view scale	(1.0 + flow.iter().fold(0.0f32, |a, &b| a.max(b)) as f64).ln().max(1e-6)
+PARITY-BOUND	godot/src/sample_bridge.rs:1364	flow_px	ln	8526, 11855	f64	none	draw	River flow view colour	let a = (1.0 + q).ln() / log_max;
+PARITY-BOUND	godot/src/sample_bridge.rs:2279	debug_raster_with	atan2	8513	f64	none	draw	Wind view hue	let bearing = (v.atan2(u) / (2.0 * std::f64::consts::PI) + 0.5).rem_euclid(1.0);
+PARITY-BOUND	hydrology/src/lib.rs:688	channel_threshold	ln	4552	f64	river	both	channel threshold; 0 at density 1	let dexp = density.ln().abs();
+PARITY-BOUND	hydrology/src/lib.rs:1122	build_channels_core	cos,sin	4523-4524	f64	river	both	receiver argmax; audit 2.3 measured 0 of 600 000 changed	da = js_atan2(da.sin(), da.cos()).abs();
+PARITY-BOUND	hydrology/src/lib.rs:1123	build_channels_core	cos	4523-4524	f64	river	both	receiver argmax; audit 2.3 measured 0 of 600 000 changed	let score = drop * (0.5 + 0.5 * da.cos());
+PARITY-BOUND	hydrology/src/lib.rs:2779	channel_lmax	ln	4495	f64	river (by path)	both	channel width and brightness	((n as f64) * 0.05).ln()
+PARITY-BOUND	hydrology/src/lib.rs:2860	channel_disc	ln	4532	f64, then f32	river (by path)	both	which cells a channel inks; river width	let mag = js_min(1.0, (f / thresh).ln() / lmax);
+PARITY-BOUND	terrain/src/lib.rs:3233	place_province_volcanoes	cos	3530	f64	volc_provinces (branch not confirmed)	both, only with no candidate vent	volcano position	cx + a.cos() * r,
+PARITY-BOUND	terrain/src/lib.rs:3234	place_province_volcanoes	sin	3530	f64	volc_provinces (branch not confirmed)	both, only with no candidate vent	volcano position	cy + a.sin() * r,
+PARITY-BOUND	terrain/src/lib.rs:3696	stamp_one_crater	cos	3565	f32	volc_craters	both	value only	(t * std::f64::consts::PI * 3.0).cos() * depth * 0.08 * rings_keep,
+PARITY-BOUND	terrain/src/lib.rs:4799	build_orogeny_field	cos	3040	f64, then f32	orogeny	app (World Structure)	value; largest magnitude wins	* (1.0 + p.fold_k * (2.0 * std::f64::consts::PI * de / d1).cos())
+PARITY-BOUND	terrain/src/sculpt.rs:1206	meander	sin	8874	f64, then f32	sculpt	tool	centre line of river, canyon, valley	amp * (0.7 * (s * 0.04).sin() + 0.3 * (s * 0.11 + 1.3).sin())
+PARITY-BOUND	terrain/src/sculpt.rs:1841	eval	cos	8941	f32	sculpt	tool	value only	let u = (t * std::f64::consts::PI * 0.5).cos();
+PARITY-BOUND	terrain/src/tile_render.rs:204	render_height_tile_rgba	cos,sin	11612	8-bit	tile_render	draw	value only	let (lx, ly, lz) = (alt.cos() * az.sin(), -alt.cos() * az.cos(), alt.sin());
+PARITY-BOUND	terrain/src/tile_render.rs:266	shade_tile	cos,sin	11631	f64	none by name	draw	value only	let (lx, ly, lz) = (alt.cos() * az.sin(), -alt.cos() * az.cos(), alt.sin());
+PARTNER	civ/src/urban_adapter.rs:4239	layout_from_town	sin_cos	partner: um_route_ends (22239)	f64	none	inert: orient is 0 wherever origin_m is set	the pin; same rotation as the roads	let (sn, cs) = (-ctx.orient).sin_cos();
+PARTNER	godot/src/render.rs:4718	build_lights	cos	partner: shade (7648), through toon_flat_shade	f64	none	draw, relief_lights > 1	same sun; flat ground must equal sin(altitude)	let w = ((1.0 + theta.cos()) * 0.5).powf(p);
+PARTNER	godot/src/render.rs:4720	build_lights	cos,sin	partner: shade (7648), through toon_flat_shade	f64	none	draw, relief_lights > 1	same sun; flat ground must equal sin(altitude)	out.push((alt.cos() * az.sin(), -alt.cos() * az.cos(), alt.sin(), w));
+PARTNER	godot/src/render.rs:7584	toon_flat_shade	sin	partner: shade (7648)	f64	none	draw	the light flat ground gets from that sun	let single = a.sun_alt_deg.to_radians().sin();
+PARTNER	godot/src/render.rs:7728	flat_land_light	sin	partner: shade (7648)	f64	none	draw	the light flat ground gets from that sun	let sun = a.sun_alt_deg.to_radians().sin().max(0.0);
+PARTNER	godot/src/render.rs:13488	tile_cryo_samples	ln	partner: render_biome_tile_rgba (11724)	f64	none	metrics	a test holds the metrics equal to the picture	let twi = (acc / slope.max(0.002)).ln();
+PARTNER	gpu/src/affordance.rs:442	resource_potentials_grid_gpu_with	ln	partner: build_resource_potentials (6136)	f32	none	app, GPU path	clay on the GPU	ln_den: (1.0 + inp.flow_max * 0.05).ln() as f32,
+UNSURE	civ/src/manpower.rs:1335	duration_exponent	ln	v2.71 19465 (not in v2.10)	f64	none	readout	war duration; measured equal to V8, so nothing changes either way	(d_long / d_short).ln() / (s_short / s_long).ln()
+PORT-ONLY	assets/src/refine.rs:159	mean_hue	cos	-	-	-	-	asset-pack hue tool	sx += w * h.to_radians().cos();
+PORT-ONLY	assets/src/refine.rs:160	mean_hue	sin	-	-	-	-	asset-pack hue tool	sy += w * h.to_radians().sin();
+PORT-ONLY	assets/src/refine.rs:168	mean_hue	atan2	-	-	-	-	asset-pack hue tool	Some((sy.atan2(sx).to_degrees().rem_euclid(360.0), sat / alpha))
+PORT-ONLY	civ/src/labels.rs:494	place_along	atan2	-	-	-	-	line-following labels	let angle = (b.1 - a.1).atan2(b.0 - a.0);
+PORT-ONLY	civ/src/labels.rs:503	place_along	cos,sin	-	-	-	-	line-following labels	let g = LineGlyph { x: m.0 + offset * angle.sin(), y: m.1 - offset * angle.cos(), angle };
+PORT-ONLY	civ/src/labels/follow.rs:69	axis_line	cos,sin	-	-	-	-	line-following labels	let (u, v) = ((theta.cos(), theta.sin()), (-theta.sin(), theta.cos()));
+PORT-ONLY	civ/src/labels/follow.rs:172	principal_axis	atan2	-	-	-	-	line-following labels	Some((mx, my, half_tr + disc, half_tr - disc, 0.5 * (2.0 * sxy).atan2(sxx - syy)))
+PORT-ONLY	civ/src/labels/range.rs:119	range_features	cos,sin	-	-	-	-	line-following labels	let (ux, uy) = (theta.cos(), theta.sin());
+PORT-ONLY	civ/src/landmark/place_name.rs:86	bearing	atan2	-	-	-	-	landmark names	let deg = dx.atan2(-dy).to_degrees().rem_euclid(360.0);
+PORT-ONLY	civ/src/lib.rs:9041	territory_weight	ln	-	-	-	-	power-weighted territory (DECISIONS 7b)	1.0 + (1.0 + pop as f64 / TERRITORY_POP_REF).ln()
+PORT-ONLY	civ/src/town_freeze.rs:1636	rot	sin_cos	-	-	-	-	frozen towns (Ruling GZ)	let (s, c) = a.sin_cos();
+PORT-ONLY	civ/src/town_freeze.rs:1804	bearing	atan2	-	-	-	-	frozen towns (Ruling GZ)	t.y.atan2(t.x)
+PORT-ONLY	civ/src/way_audit.rs:240	bundle_stretches_with	cos	-	-	-	-	road audit	let cos_max = max_angle_deg.to_radians().cos();
+PORT-ONLY	engine/src/geo_clock.rs:93	mantle_thickness_m	ln	-	-	-	-	port's own model	MANTLE_H0_M * (1.0 + tau * ((MANTLE_H1_M / MANTLE_H0_M).exp() - 1.0)).ln()
+PORT-ONLY	engine/src/plates.rs:26	raw_plates	ln	-	-	-	-	port's own model	6.0 + 30.0 * (k / 200.0).ln() / (40075.0f64 / 200.0).ln()
+PORT-ONLY	engine/src/stages/relief.rs:615	old_volcano_kinds	atan2	-	-	-	-	port's own model	plates[pid].vy.atan2(plates[pid].vx)
+PORT-ONLY	godot/src/adjust.rs:626	hsl_oklch	sin_cos	-	-	-	-	port's own tool or readout	let (s, co) = th.sin_cos();
+PORT-ONLY	godot/src/bank_site.rs:443	near_market	cos,sin	-	-	-	-	town siting	let p = (m.0 + r * ang.cos(), m.1 + r * ang.sin());
+PORT-ONLY	godot/src/bank_site.rs:487	bank_point_at_gap	atan2	-	-	-	-	town siting	let (steps, start) = (8usize, n.1.atan2(n.0));
+PORT-ONLY	godot/src/bank_site.rs:494	bank_point_at_gap	cos,sin	-	-	-	-	town siting	let p = (centre.0 + r * ang.cos(), centre.1 + r * ang.sin());
+PORT-ONLY	godot/src/export_digest.rs:113	river	sin	-	-	-	-	port's own tool or readout	(20.0 + 340.0 * t, 120.0 + 40.0 * (t * 6.0).sin() + 20.0 * t)
+PORT-ONLY	godot/src/export_raster.rs:318	jpeg_quality_factor	ln	-	-	-	-	port's own tool or readout	let col = |r: &(u8, f64, f64)| ((1.0 - t) * r.1.ln() + t * r.2.ln()).exp();
+PORT-ONLY	godot/src/export_raster.rs:327	jpeg_quality_factor	ln	-	-	-	-	port's own tool or readout	return ((1.0 - s) * col(a).ln() + s * col(b).ln()).exp();
+PORT-ONLY	godot/src/infra_tools_bridge.rs:1344	compass_bearing	atan2	-	-	-	-	port's own tool or readout	(m.dx != 0.0 || m.dy != 0.0).then(|| m.dx.atan2(-m.dy).to_degrees().rem_euclid(360.0))
+PORT-ONLY	godot/src/print_gamut.rs:610	ciede2000	atan2	-	-	-	-	print tools	let h = b.atan2(a).to_degrees();
+PORT-ONLY	godot/src/print_gamut.rs:630	ciede2000	sin	-	-	-	-	print tools	let dhp_big = 2.0 * (c1p * c2p).sqrt() * (dhp.to_radians() / 2.0).sin();
+PORT-ONLY	godot/src/print_gamut.rs:642	ciede2000	cos	-	-	-	-	print tools	let t = 1.0 - 0.17 * (hbarp - 30.0).to_radians().cos() + 0.24 * (2.0 * hbarp).to_radians().cos()
+PORT-ONLY	godot/src/print_gamut.rs:643	ciede2000	cos	-	-	-	-	print tools	+ 0.32 * (3.0 * hbarp + 6.0).to_radians().cos()
+PORT-ONLY	godot/src/print_gamut.rs:644	ciede2000	cos	-	-	-	-	print tools	- 0.20 * (4.0 * hbarp - 63.0).to_radians().cos();
+PORT-ONLY	godot/src/print_gamut.rs:652	ciede2000	sin	-	-	-	-	print tools	let rt = -(2.0 * dtheta * PI / 180.0).sin() * rc;
+PORT-ONLY	godot/src/print_sheet.rs:185	nice_floor	log10	-	-	-	-	print tools	let p = 10f64.powf(x.log10().floor());
+PORT-ONLY	godot/src/print_sheet.rs:192	ratio_text	log10	-	-	-	-	print tools	let p = 10f64.powf(n.log10().floor() - 2.0).max(1.0);
+PORT-ONLY	godot/src/render.rs:4394	build_hydro_wetness	ln	-	-	-	-	port's own look or gate	let (lo, hi) = (WET_AREA_LO.ln(), WET_AREA_HI.ln());
+PORT-ONLY	godot/src/render.rs:4395	build_hydro_wetness	ln	-	-	-	-	port's own look or gate	let gate: Vec<f32> = flow.iter().map(|&f| smoothstep(lo, hi, (((f as f64) / denom).max(1e-4)).ln()) as f32).collect();
+PORT-ONLY	godot/src/render.rs:5591	canopy_scale	cos,sin	-	-	-	-	port's own look or gate	light: (az.sin(), -az.cos()),
+PORT-ONLY	godot/src/render.rs:8750	tanaka_facing	cos,sin	-	-	-	-	port's own look or gate	let (lx, ly) = (az.sin(), -az.cos());
+PORT-ONLY	godot/src/river_delta.rs:618	downhill	atan2	-	-	-	-	river drawing	(gx != 0.0 || gy != 0.0).then(|| (-gy).atan2(-gx))
+PORT-ONLY	godot/src/river_delta.rs:762	grow	sin	-	-	-	-	river drawing	let h = hm + amp * ramp * (std::f32::consts::TAU * s / lambda + phase).sin();
+PORT-ONLY	godot/src/river_delta.rs:763	grow	cos,sin	-	-	-	-	river drawing	let next = (p.0 + h.cos() * STEP_CELLS, p.1 + h.sin() * STEP_CELLS);
+PORT-ONLY	godot/src/river_delta.rs:1041	delta_fans	atan2	-	-	-	-	river drawing	let hc = (fwd.1 - back.1).atan2(fwd.0 - back.0);
+PORT-ONLY	godot/src/river_delta.rs:1252	shape_of	atan2	-	-	-	-	river drawing	.flat_map(|(i, v)| v.windows(2).map(move |s| (i, ((s[0].0 + s[1].0) * 0.5, (s[0].1 + s[1].1) * 0.5), (s[1].1 - s[0].1).atan2(s[1].0 - s[0].0), dist(s[0], s[1]))))
+PORT-ONLY	godot/src/river_delta.rs:1278	shape_of	atan2	-	-	-	-	river drawing	(e.1 - v[0].1).atan2(e.0 - v[0].0)
+PORT-ONLY	godot/src/river_meander.rs:156	display_meander	sin	-	-	-	-	river drawing	let mut off = MEANDER_AMP_CELLS * fade * (theta[k] + phase).sin();
+PORT-ONLY	godot/src/river_straight.rs:60	straight_stats	atan2	-	-	-	-	river drawing	let ang = (p[best].1 - p[i].1).atan2(p[best].0 - p[i].0).to_degrees().rem_euclid(45.0);
+PORT-ONLY	godot/src/river_straight.rs:153	comb_stats	cos	-	-	-	-	river drawing	let cos_max = COMB_ANGLE_DEG.to_radians().cos();
+PORT-ONLY	godot/src/river_stroke.rs:1415	visible_share_at	ln	-	-	-	-	river drawing	start.max(1e-6).powf(1.0 - z.ln() / Z_FULL.ln()).min(1.0)
+PORT-ONLY	godot/src/sample_bridge.rs:397	aspect_of_gradient	atan2	-	-	-	-	port's own readout	let deg = (-dx).atan2(dy).to_degrees();
+PORT-ONLY	godot/src/volcano_look.rs:299	from_hit	log10	-	-	-	-	port's own tool or readout	log_years: volcano_attr::years(e).log10(),
+PORT-ONLY	godot/src/volcano_look.rs:882	flow_px	log10	-	-	-	-	port's own tool or readout	out.layers[n] = Some(FlowSample { flow: h.flow, log_years: f.years.max(1.0).log10(), active: f.active, basaltic: f.basaltic, cov, inside_km: inside, d_km: h.d_km, hw_km:
+PORT-ONLY	knowledge/src/bm25.rs:198	idf	ln	-	-	-	-	search ranking	(1.0 + (n as f64 - df as f64 + 0.5) / (df as f64 + 0.5)).ln()
+PORT-ONLY	llm/src/action_tools.rs:256	ranked	ln	-	-	-	-	assistant	let idf = (1.0 + (n - dfv + 0.5) / (dfv + 0.5)).ln();
+PORT-ONLY	llm/src/edit_actions.rs:315	axis_words	atan2	-	-	-	-	assistant	let deg = (-ax[1]).atan2(ax[0]).to_degrees();
+PORT-ONLY	llm/src/grounding.rs:346	check	log10	-	-	-	-	assistant	let mag = 10f64.powi(v.log10().floor() as i32 + 1 - digits);
+PORT-ONLY	llm/src/place_facts.rs:169	bearing	atan2	-	-	-	-	assistant	let deg = dx.atan2(-dy).to_degrees().rem_euclid(360.0);
+PORT-ONLY	spatial/src/colour_paint/fill.rs:270	rim_of	cos,sin	-	-	-	-	brush and paint tools	let (qx, qy) = ((x as f64 + r as f64 * a.cos()).round() as usize, (y as f64 + r as f64 * a.sin()).round() as usize);
+PORT-ONLY	spatial/src/stroke.rs:692	emit	atan2	-	-	-	-	brush and paint tools	angle += uy.atan2(ux);
+PORT-ONLY	spatial/src/stroke.rs:762	symmetry_copy	cos,sin	-	-	-	-	brush and paint tools	let (ux, uy) = (phi.cos(), phi.sin());
+PORT-ONLY	spatial/src/stroke.rs:777	symmetry_copy	sin_cos	-	-	-	-	brush and paint tools	let (s, co) = th.sin_cos();
+PORT-ONLY	terrain/src/amplify.rs:434	new	sin_cos	-	-	-	-	post-reference terrain model	let (s, c) = ((j + 1) as f64 * KM_OCTAVE_ROTATION).sin_cos();
+PORT-ONLY	terrain/src/analysis.rs:192	aspect	atan2	-	-	-	-	post-reference terrain model	let mut a = (-dx).atan2(dy);
+PORT-ONLY	terrain/src/belt.rs:500	fold_profile	cos	-	-	-	-	post-reference terrain model	let rise = |u: f64| 0.5 - 0.5 * (std::f64::consts::PI * u).cos();
+PORT-ONLY	terrain/src/belt.rs:559	fold_relief	cos,sin	-	-	-	-	post-reference terrain model	let phi = (a.d_km * a.theta.cos() - a.side * a.s_km * a.theta.sin()) / lam;
+PORT-ONLY	terrain/src/belt.rs:709	foreland	sin	-	-	-	-	post-reference terrain model	(-BASIN_DEPTH_M * (std::f64::consts::PI * (u - toe) / basin).sin(), zone::FORELAND_BASIN)
+PORT-ONLY	terrain/src/belt.rs:725	foreland	cos	-	-	-	-	post-reference terrain model	let bump = (std::f64::consts::PI * (v - 0.5)).cos().max(0.0).powi(4);
+PORT-ONLY	terrain/src/belt.rs:1140	margins	atan2	-	-	-	-	post-reference terrain model	let theta = (0.5 * sh.abs().atan2(c)).min(EN_ECHELON_MAX_DEG.to_radians());
+PORT-ONLY	terrain/src/belt/structure.rs:465	wander_noise	cos,sin	-	-	-	-	post-reference terrain model	(a.cos() * kk, a.sin() * kk, ph)
+PORT-ONLY	terrain/src/belt/structure.rs:472	wander_noise	cos	-	-	-	-	post-reference terrain model	let s: f64 = waves.iter().map(|&(kx, ky, ph)| (kx * xk + ky * yk + ph).cos()).sum();
+PORT-ONLY	terrain/src/belt/structure.rs:817	whalebacks	cos	-	-	-	-	post-reference terrain model	let v = high * nose * lens / hw * (std::f64::consts::PI * d / (2.0 * hw)).cos().powi(2);
+PORT-ONLY	terrain/src/belt/structure.rs:867	nose	sin	-	-	-	-	post-reference terrain model	let mut v = (std::f64::consts::PI * t).sin().max(0.0).powf(NOSE);
+PORT-ONLY	terrain/src/belt/structure.rs:917	strike_field	atan2	-	-	-	-	post-reference terrain model	let th = 0.5 * f64::from(2.0 * xy[i]).atan2(f64::from(xx[i] - yy[i]));
+PORT-ONLY	terrain/src/belt/structure.rs:972	candidates	ln	-	-	-	-	post-reference terrain model	let sigma = (LEN_P90_KM * k / len_med).ln() / Z90;
+PORT-ONLY	terrain/src/belt/structure.rs:988	candidates	ln	-	-	-	-	post-reference terrain model	let many = ((1.0 + (u(DRAW_LINKS).ln() / LINK.ln()).floor()) as usize).clamp(1, MOST);
+PORT-ONLY	terrain/src/belt/structure.rs:1055	place	cos,sin	-	-	-	-	post-reference terrain model	let (ct, st) = (cand.turn.cos(), cand.turn.sin());
+PORT-ONLY	terrain/src/belt/structure.rs:1073	place	cos,sin	-	-	-	-	post-reference terrain model	let (sx, sy) = (a.cos(), a.sin());
+PORT-ONLY	terrain/src/belt/structure.rs:1177	ndtri	ln	-	-	-	-	post-reference terrain model	tail((-2.0 * p.ln()).sqrt())
+PORT-ONLY	terrain/src/belt/structure.rs:1179	ndtri	ln	-	-	-	-	post-reference terrain model	-tail((-2.0 * (1.0 - p).ln()).sqrt())
+PORT-ONLY	terrain/src/belt/structure.rs:1192	strike_share	cos	-	-	-	-	post-reference terrain model	let lim = deg.to_radians().cos();
+PORT-ONLY	terrain/src/belt/structure.rs:1205	strike_share	cos,sin	-	-	-	-	post-reference terrain model	ok += usize::from((dx * s.cos() + dy * s.sin()).abs() / d >= lim);
+PORT-ONLY	terrain/src/belt/structure.rs:1228	crest_loops	atan2	-	-	-	-	post-reference terrain model	let a0 = (f[k - 1].y_km - f[k - 2].y_km).atan2(f[k - 1].x_km - f[k - 2].x_km);
+PORT-ONLY	terrain/src/belt/structure.rs:1229	crest_loops	atan2	-	-	-	-	post-reference terrain model	let a1 = (f[k].y_km - f[k - 1].y_km).atan2(f[k].x_km - f[k - 1].x_km);
+PORT-ONLY	terrain/src/belt/structure/flank.rs:240	piece	atan2	-	-	-	-	post-reference terrain model	let th = 0.5 * (2.0 * sxy).atan2(sxx - syy);
+PORT-ONLY	terrain/src/belt/structure/flank.rs:241	piece	cos,sin	-	-	-	-	post-reference terrain model	let (mut tx, mut ty) = (th.cos(), th.sin());
+PORT-ONLY	terrain/src/edifice_furrows.rs:199	edifice_furrow_at	atan2	-	-	-	-	post-reference terrain model	let ang = (dy.atan2(dx) * std::f64::consts::FRAC_1_PI * 0.5 + 0.5) * g as f64;
+PORT-ONLY	terrain/src/lava_flows.rs:414	turn_toward	atan2	-	-	-	-	post-reference terrain model	let a = (from.0 * to.1 - from.1 * to.0).atan2(from.0 * to.0 + from.1 * to.1);
+PORT-ONLY	terrain/src/lava_flows.rs:424	rotate	sin_cos	-	-	-	-	post-reference terrain model	let (s, c) = a.sin_cos();
+PORT-ONLY	terrain/src/lava_flows.rs:579	fissure	cos,sin	-	-	-	-	post-reference terrain model	let (ux, uy) = (bearing.cos(), bearing.sin());
+PORT-ONLY	terrain/src/lava_flows.rs:796	trace	log10	-	-	-	-	post-reference terrain model	let lg = volcano_attr::years(e).log10();
+PORT-ONLY	terrain/src/lava_flows.rs:826	trace	cos,sin	-	-	-	-	post-reference terrain model	let dir = (bearing.cos(), bearing.sin());
+PORT-ONLY	terrain/src/lib.rs:3887	poisson_sample	cos,ln	-	-	-	-	physical crater model	let z = (-2.0 * u1.ln()).sqrt() * (std::f64::consts::TAU * u2).cos();
+PORT-ONLY	terrain/src/rift_trend.rs:132	rift_trend	atan2	-	-	-	-	post-reference terrain model	return Some(axis(0.5 * (2.0 * sxy).atan2(sxx - syy)));
+PORT-ONLY	terrain/src/rift_trend.rs:142	rift_trend	atan2	-	-	-	-	post-reference terrain model	Some(axis(ry.atan2(rx) + std::f64::consts::FRAC_PI_2))
+PORT-ONLY	terrain/src/volcano_attr.rs:112	respread_age_years	log10	-	-	-	-	post-reference terrain model	let knee = DORMANT_LIMIT_YEARS.log10();
+PORT-ONLY	terrain/src/volcano_attr.rs:197	active_youth	log10	-	-	-	-	post-reference terrain model	let span = limit.log10() - AGE_LOG10_MIN;
+PORT-ONLY	terrain/src/volcano_attr.rs:198	active_youth	log10	-	-	-	-	post-reference terrain model	(1.0 - (years(e).log10() - AGE_LOG10_MIN) / span).clamp(0.0, 1.0)
+PORT-ONLY	terrain/src/volcano_kinds.rs:476	late_kinds	cos,sin	-	-	-	-	post-reference terrain model	.map(|(t, b)| (p.cx + b.cos() * t * p.r, p.cy + b.sin() * t * p.r))
+PORT-ONLY	terrain/src/volcano_kinds.rs:479	late_kinds	cos,sin	-	-	-	-	post-reference terrain model	(0..8).map(|j| b0 + j as f64 * std::f64::consts::TAU / 8.0).map(|b| (p.cx + b.cos() * tt * p.r, p.cy + b.sin() * tt * p.r)).collect()
+PORT-ONLY	terrain/src/volcano_kinds.rs:801	ellipse_on_land	cos,sin	-	-	-	-	post-reference terrain model	let (u, v) = (th.cos() * s.a * k, th.sin() * s.b * k);
+PORT-ONLY	terrain/src/volcano_kinds.rs:802	ellipse_on_land	cos,sin	-	-	-	-	post-reference terrain model	let (x, y) = (s.cx + u * s.angle.cos() - v * s.angle.sin(), s.cy + u * s.angle.sin() + v * s.angle.cos());
+PORT-ONLY	terrain/src/volcano_kinds.rs:908	rim_push	atan2	-	-	-	-	post-reference terrain model	let phi = (v / s.b).atan2(u / s.a);
+PORT-ONLY	terrain/src/volcano_kinds.rs:953	stamp_supervolcano	cos,sin	-	-	-	-	post-reference terrain model	let (ca, sa) = (s.angle.cos(), s.angle.sin());
+PORT-ONLY	urban/src/field.rs:244	approach_bearings	atan2	-	-	-	-	port's own town stages; its ported lines already use the helpers	out.push((p.y - market.y).atan2(p.x - market.x));
+PORT-ONLY	urban/src/field.rs:376	at	atan2	-	-	-	-	port's own town stages; its ported lines already use the helpers	let th = (b.y - a.y).atan2(b.x - a.x);
+PORT-ONLY	urban/src/field.rs:378	at	cos	-	-	-	-	port's own town stages; its ported lines already use the helpers	c += w * (2.0 * th).cos();
+PORT-ONLY	urban/src/field.rs:379	at	sin	-	-	-	-	port's own town stages; its ported lines already use the helpers	s += w * (2.0 * th).sin();
+PORT-ONLY	urban/src/field.rs:387	at	atan2	-	-	-	-	port's own town stages; its ported lines already use the helpers	Grain { axis: 0.5 * s.atan2(c), strength: (coherence * wsum.min(1.0) * ramp).clamp(0.0, 1.0) }
+PORT-ONLY	urban/src/field.rs:401	sources_for	cos,sin	-	-	-	-	port's own town stages; its ported lines already use the helpers	let ray = |th: f64| market + Vec2::new(th.cos(), th.sin()) * max_rf;
+PORT-ONLY	urban/src/field.rs:432	sources_for	atan2	-	-	-	-	port's own town stages; its ported lines already use the helpers	let th = (b.y - a.y).atan2(b.x - a.x);
+PORT-ONLY	urban/src/field.rs:434	sources_for	cos	-	-	-	-	port's own town stages; its ported lines already use the helpers	c += l * (2.0 * th).cos();
+PORT-ONLY	urban/src/field.rs:435	sources_for	sin	-	-	-	-	port's own town stages; its ported lines already use the helpers	s += l * (2.0 * th).sin();
+PORT-ONLY	urban/src/field.rs:437	sources_for	atan2	-	-	-	-	port's own town stages; its ported lines already use the helpers	let mean = 0.5 * s.atan2(c);
+PORT-ONLY	urban/src/field.rs:479	block_outline_corners	atan2	-	-	-	-	port's own town stages; its ported lines already use the helpers	let t1 = (b.1 - a.1).atan2(b.0 - a.0);
+PORT-ONLY	urban/src/field.rs:480	block_outline_corners	atan2	-	-	-	-	port's own town stages; its ported lines already use the helpers	let t2 = (c.1 - b.1).atan2(c.0 - b.0);
+PORT-ONLY	urban/src/field.rs:506	block_mabr	atan2	-	-	-	-	port's own town stages; its ported lines already use the helpers	let th = (b.y - a.y).atan2(b.x - a.x);
+PORT-ONLY	urban/src/field.rs:507	block_mabr	cos,sin	-	-	-	-	port's own town stages; its ported lines already use the helpers	let (c, s) = (th.cos(), th.sin());
+PORT-ONLY	urban/src/generate.rs:398	disc_land_share	cos,sin	-	-	-	-	port's own town stages; its ported lines already use the helpers	let p = Vec2::new(c.x + rr * a.cos(), c.y + rr * a.sin());
+PORT-ONLY	urban/src/riverbank.rs:662	lay_back_street	cos	-	-	-	-	port's own town stages; its ported lines already use the helpers	let cos_par = BACK_PARALLEL_DEG.to_radians().cos();
+PORT-ONLY	urban/src/wallhug.rs:217	ring_is_jagged	atan2	-	-	-	-	port's own town stages; its ported lines already use the helpers	d1.len() > 1e-6 && d2.len() > 1e-6 && d1.cross(d2).atan2(d1.dot(d2)).abs() > JAG_TURN_RAD
+PORT-ONLY	urban/src/wallhug.rs:264	envelope	atan2	-	-	-	-	port's own town stages; its ported lines already use the helpers	let s = ((dy.atan2(dx) / (2.0 * PI)).rem_euclid(1.0) * SECTORS as f64).floor() as usize % SECTORS;
+PORT-ONLY	urban/src/wallhug.rs:294	envelope	cos,sin	-	-	-	-	port's own town stages; its ported lines already use the helpers	Vec2::new(c0.x + r * a.cos(), c0.y + r * a.sin())
+PORT-ONLY	urban/src/wallhug.rs:941	js_acos_clamped	acos	-	-	-	-	port's own town stages; its ported lines already use the helpers	c.clamp(-1.0, 1.0).acos()
+PORT-ONLY	urban/src/wallhug.rs:2026	total_turn	acos	-	-	-	-	port's own town stages; its ported lines already use the helpers	if l > 0.0 { (u.dot(v) / l).clamp(-1.0, 1.0).acos() } else { 0.0 }
+PORT-ONLY	urban/src/wallhug.rs:2325	settle_on_shore	cos	-	-	-	-	port's own town stages; its ported lines already use the helpers	let back = p.dot(q) < -(150.0f64.to_radians().cos().abs()) * p.dot(p).sqrt() * q.dot(q).sqrt();
+PORT-ONLY	urban/src/water.rs:212	drawn_edge	cos,sin	-	-	-	-	port's own town stages; its ported lines already use the helpers	let d = Vec2::new(a.cos(), a.sin());
+OUT OF SCOPE (atan only)	godot/src/measure_bridge.rs:297	sample_along	atan	-	-	-	-	port's own slope readout, no reference line	slope_deg: grade.atan().to_degrees(),
+OUT OF SCOPE (atan only)	godot/src/measure_bridge.rs:645	vertical_measure	atan	-	-	-	-	port's own slope readout, no reference line	angle_deg: (grade_pct / 100.0).atan().to_degrees(),
+OUT OF SCOPE (atan only)	godot/src/render.rs:7856	land_color	atan	-	-	-	-	port's own slope readout, no reference line	let slope_deg = slope_k.map(|k| (slope * k).atan().to_degrees());
+OUT OF SCOPE (atan only)	godot/src/render.rs:14067	ridge_slope_gate	atan	-	-	-	-	port's own slope readout, no reference line	let deg = (slope.abs() * m_per_unit / cell_m).atan().to_degrees();
+OUT OF SCOPE (atan only)	godot/src/sample_bridge.rs:640	sample_cell	atan	-	-	-	-	port's own slope readout, no reference line	slope_deg: grade.atan().to_degrees(),
+OUT OF SCOPE (atan only)	godot/src/sample_bridge.rs:1386	slope_px	atan	-	-	-	-	port's own slope readout, no reference line	let deg = (slope * k).atan().to_degrees();
+OUT OF SCOPE (atan only)	godot/src/sample_bridge.rs:1397	aspect_px	atan	-	-	-	-	port's own slope readout, no reference line	let steep = ((dx.hypot(dy) * k).atan().to_degrees() / 35.0).min(1.0);
