@@ -1446,7 +1446,7 @@ mod tests {
             }
             let (lo, hi) = heights.iter().fold((f64::MAX, 0.0f64), |(l, h), &v| (l.min(v), h.max(v)));
             if cell_km < 0.2 {
-                assert!(lo >= 100.0 && lo < 150.0 && hi > 250.0, "unwidened domes {lo} to {hi}");
+                assert!((100.0..150.0).contains(&lo) && hi > 250.0, "unwidened domes {lo} to {hi}");
             } else if cell_km > 1.0 {
                 assert!((lo - 300.0).abs() < 1e-6, "a widened dome {lo}");
             }

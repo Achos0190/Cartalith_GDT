@@ -193,7 +193,7 @@ cones until C-7.
 | GT-export, GT-info | 12 and 96 lines, equal to lane B's |
 | GT-save, io route | 4 passed |
 | GT-layer | 13 passed; the pin of `lod_worker.rs` raised by 42 lines, reason beside it |
-| Clippy | no new warning from this step (one in a new test, fixed after the run) |
+| Clippy | run again after the dome cap: no new warning from this step (one in the cap's test, fixed; the terrain crate then run alone) |
 
 Not run: GT-bench GPU, GT-frame, the app route of GT-save, a device. The renderer changed only where the furrow share is
 read, which is 1 with the switch off (GT-lod).
