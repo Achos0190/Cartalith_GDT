@@ -428,7 +428,7 @@ impl WorldGen {
         self.name_styles.undo = None;
         self.village_seed_last = None;
 
-        flags.extend(self.regen_flags(&k.on_land));
+        flags.extend(self.drowned_rows(&k.on_land));
         flags.append(&mut k.turned);
         flags.extend(lost);
         flags.extend(self.belief_lost(had_belief));
@@ -544,10 +544,7 @@ impl WorldGen {
         self.settle_civ(old, true);
         self.name_styles.undo = None;
         self.village_seed_last = None;
-        let on_land = self.marks_on_land();
-        let mut flags = self.regen_flags(&on_land);
-        flags.extend(self.belief_lost(had_belief));
-        self.regen_report = RegenReport { ran: true, flags };
+        self.regen_report = RegenReport { ran: true, flags: self.belief_lost(had_belief).into_iter().collect() };
         if let Some(c) = self.civ.as_ref() {
             (done.settlements, done.ways, done.provinces) = (c.settlements.len(), c.ways.len(), c.province_list.len());
         }
@@ -619,9 +616,9 @@ impl WorldGen {
             })
     }
 
-    /// Every kept item that names something this world does not have, or that now stands in water it did not stand in
-    /// before (`was_on_land`, in [`Self::marks_on_land`]'s order).
-    fn regen_flags(&self, was_on_land: &[bool]) -> Vec<Flag> {
+    /// Every kept item that names something this world does not have, as it is now: a row goes when its settlement is put
+    /// back on the map ([`rk::put_on_map`]) or the item is deleted.
+    fn missing_rows(&self) -> Vec<Flag> {
         let mut out = Vec::new();
         let Some(civ) = self.civ.as_ref() else { return out };
         out.extend(rk::waiting_rows(&civ.places));
@@ -678,6 +675,12 @@ impl WorldGen {
                 }
             }
         }
+        out
+    }
+
+    /// The marks that stand in water and did not before (`was_on_land`, in [`Self::marks_on_land`]'s order).
+    fn drowned_rows(&self, was_on_land: &[bool]) -> Vec<Flag> {
+        let mut out = Vec::new();
         let names = self.pois.iter().map(|q| ("poi", q.id.to_string(), q.name.clone())).chain(self.icons.iter().flat_map(|e| (0..e.icons.len()).map(|i| ("icon", i.to_string(), String::new()))));
         for (((kind, id, name), was), now) in names.zip(was_on_land).zip(self.marks_on_land()) {
             if *was && !now {
@@ -911,6 +914,32 @@ impl WorldGen {
         crate::civ_rebuild_dict(self.populate_keep(), t0)
     }
 
+    /// Puts the waiting settlement edit `id` (a `place` row of [`Self::regenerate_unfitted`]) on the map at its old spot, as
+    /// a settlement placed by hand, with its edits and its id. Returns `{ok, reason, index}`: `reason` (a sentence) only
+    /// when `ok` is `false`, and then nothing has changed: the spot is water, off the map or taken, or nothing waits under
+    /// that id. `index` is its place in `get_settlements`. Roads and borders are stale afterwards, as after any new
+    /// settlement. When a later world generates the place itself, that one becomes this one; there are never two.
+    #[func]
+    fn civ_put_on_map(&mut self, id: i64) -> VarDictionary {
+        let dims = (self.gw.max(0) as usize, self.gh.max(0) as usize);
+        let sea = self.sea_level;
+        let Some(mut civ) = self.civ.take() else { return vdict! { "ok" => false, "reason" => "there is no civilisation to put it in" } };
+        let field = self.live_field();
+        let water = std::mem::take(&mut civ.water_bodies);
+        let dry = |x: usize, y: usize| is_dry(field, &water, dims, sea, x as f64, y as f64);
+        let done = rk::put_on_map(&mut civ, u64::try_from(id).unwrap_or(0), dims, &dry);
+        civ.water_bodies = water;
+        self.civ = Some(civ);
+        match done {
+            Ok(i) => {
+                self.civ_dirty = true;
+                self.sync_pin_name(i, true);
+                vdict! { "ok" => true, "index" => i as i64 }
+            }
+            Err(why) => vdict! { "ok" => false, "reason" => why.as_str() },
+        }
+    }
+
     /// The user data the open world holds, `[{kind, count}]`; after a regenerate, what it kept. Empty with no world.
     #[func]
     fn regenerate_kept(&self) -> Array<VarDictionary> {
@@ -929,7 +958,8 @@ impl WorldGen {
         if !self.regen_report.ran {
             return flag_rows(&self.civ.as_ref().map(|c| rk::waiting_rows(&c.places)).unwrap_or_default());
         }
-        let mut rows = self.regen_report.flags.clone();
+        let mut rows = self.missing_rows();
+        rows.extend(self.regen_report.flags.iter().cloned());
         rows.extend(self.regen_unmatched_edits());
         flag_rows(&rows)
     }

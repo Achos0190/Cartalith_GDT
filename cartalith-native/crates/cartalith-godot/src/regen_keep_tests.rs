@@ -613,3 +613,45 @@ fn a_given_region_name_waits_for_its_region() {
     back.province_list[0].name = "Made".into();
     assert_eq!(GivenNames::in_force(&back), GivenNames::default());
 }
+
+/// Protects: a waiting edit put on the map stands there by hand, survives a world without it, becomes the generated
+/// place when that is back (never a second one), and every refusal changes nothing.
+#[test]
+fn a_waiting_edit_is_put_on_the_map_once() {
+    let dims = (100, 100);
+    let run_kept = |old: CivData, towns: Vec<NamedSettlement>| {
+        let mut c = placed(towns, 10);
+        run(old, &mut c);
+        c
+    };
+    let mut old = placed(generated(), 10);
+    old.settlements[2].name = "Kingsport".into();
+    old.place_extras.set_history(3, "note");
+    let mut c = run_kept(old, vec![town(1, "Ard", 10, 10)]);
+    let before = (c.settlements.clone(), c.places.clone());
+    for (tid, dims, dry, word) in [(3, dims, false, "water"), (3, (50, 50), true, "outside"), (7, dims, true, "waits")] {
+        assert!(put_on_map(&mut c, tid, dims, &|_, _| dry).unwrap_err().contains(word));
+    }
+    c.settlements[0].placement.x = 70;
+    assert!(put_on_map(&mut c, 3, dims, &|_, _| true).unwrap_err().contains("already"));
+    c.settlements[0].placement.x = 10;
+    assert_eq!((&c.settlements, &c.places), (&before.0, &before.1));
+
+    assert_eq!(put_on_map(&mut c, 3, dims, &|x, y| (x, y) == (70, 10)), Ok(1));
+    assert!(waiting_rows(&c.places).is_empty() && c.places.parked.is_empty());
+    assert!(put_on_map(&mut c, 3, dims, &|_, _| true).is_err(), "only once");
+    // Still nothing there: it stays, by hand.
+    let c = run_kept(c, vec![town(1, "Ard", 10, 10)]);
+    assert_eq!(by_tid(&c, 3).map(|s| s.name.as_str()), Some("Kingsport"));
+    assert_eq!((c.places.placed.len(), c.places.parked.len()), (1, 0));
+    // The place is back, one cell on.
+    let mut c = run_kept(c, vec![town(1, "Ard", 10, 10), town(2, "Cor", 71, 10)]);
+    assert_eq!(c.settlements.len(), 2);
+    let s = by_tid(&c, 3).expect("under its id");
+    assert_eq!((s.name.as_str(), s.placement.x), ("Kingsport", 71));
+    assert_eq!(c.place_extras.get(3).history, "note");
+    assert!(c.places.placed.is_empty());
+    // Deleted after that, it is a deletion like any other.
+    c.settlements.retain(|s| s.tid != 3);
+    assert_eq!(run_kept(c, generated()).settlements.len(), 2);
+}

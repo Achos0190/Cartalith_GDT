@@ -340,6 +340,10 @@ struct SettlementsDoc {
     /// FX-08a: the place edits a regenerate found no place for ([`regen_keep::ParkedPlace`]). Omitted when there is none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     parked: Vec<ParkedDto>,
+    /// FX-08a: what the generator had made of the waiting places the user put back on the map
+    /// ([`regen_keep::PlaceRecord::placed`]). Omitted when there is none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    placed: Vec<ParkedDto>,
     /// FX-08a: the borders painted by hand (`CivTools::territory_paint`) as runs of `first cell, length, faction`.
     /// `rasters/territory.i32` holds them merged with the computed ones, so without this nothing could say which are the
     /// user's and a regenerate would rebuild over them. Omitted when nothing is painted.
@@ -446,6 +450,9 @@ struct ParkedDto {
     /// The fields the user set, as [`GeneratedDto::set`].
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     set: Vec<String>,
+    /// [`regen_keep::ParkedPlace::placed`].
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    placed: bool,
 }
 
 /// `cells` (a paint layer, `0` unpainted) as `first cell, length, value` runs: a painted border is a few filled blobs,
@@ -2639,9 +2646,9 @@ fn generated_dto(civ: &CivData) -> Option<GeneratedDto> {
     })
 }
 
-/// [`SettlementsDoc::parked`] for `r`.
-fn parked_dtos(r: &regen_keep::PlaceRecord) -> Vec<ParkedDto> {
-    r.parked
+/// [`SettlementsDoc::parked`] and `placed`, from the places they hold.
+fn parked_dtos(places: &[regen_keep::ParkedPlace]) -> Vec<ParkedDto> {
+    places
         .iter()
         .map(|p| ParkedDto {
             id: p.tid,
@@ -2649,6 +2656,7 @@ fn parked_dtos(r: &regen_keep::PlaceRecord) -> Vec<ParkedDto> {
             place: p.live.as_ref().map(|s| settlement_to_dto(s, None, p.extras.as_ref(), p.village)),
             reason: p.reason.key().to_string(),
             set: p.set.words(),
+            placed: p.placed,
         })
         .collect()
 }
@@ -2660,19 +2668,8 @@ fn place_record_from_doc(doc: &SettlementsDoc) -> regen_keep::PlaceRecord {
         factions: doc.generated.as_ref().map(|g| g.factions.clone()).unwrap_or_default(),
         set: doc.generated.iter().flat_map(|g| &g.set).map(|(&t, w)| (t, regen_keep::PlaceSet::from_words(w))).collect(),
         faction_set: doc.generated.as_ref().map(|g| g.faction_set.clone()).unwrap_or_default(),
-        parked: doc
-            .parked
-            .iter()
-            .map(|d| regen_keep::ParkedPlace {
-                tid: d.id,
-                generated: d.generated.as_ref().map(dto_to_settlement),
-                live: d.place.as_ref().map(dto_to_settlement),
-                extras: d.place.as_ref().and_then(|s| s.extras.as_ref()).map(dto_to_extras),
-                village: d.place.as_ref().is_some_and(|s| s.village_seeded),
-                reason: regen_keep::ParkReason::from_key(&d.reason),
-                set: regen_keep::PlaceSet::from_words(&d.set),
-            })
-            .collect(),
+        parked: parked_from_dtos(&doc.parked),
+        placed: parked_from_dtos(&doc.placed),
         road_order: doc.road_order.clone(),
         seat_order: doc.seat_order.clone(),
         network: doc.network.as_ref().map(regen_keep::Network::from),
@@ -2680,6 +2677,22 @@ fn place_record_from_doc(doc: &SettlementsDoc) -> regen_keep::PlaceRecord {
         claims_cleared: doc.cleared.iter().any(|c| c == CLEARED_CLAIMS),
         places_cleared: doc.cleared.iter().any(|c| c == CLEARED_PLACES),
     }
+}
+
+/// The reverse of [`parked_dtos`].
+fn parked_from_dtos(rows: &[ParkedDto]) -> Vec<regen_keep::ParkedPlace> {
+    rows.iter()
+        .map(|d| regen_keep::ParkedPlace {
+            tid: d.id,
+            generated: d.generated.as_ref().map(dto_to_settlement),
+            live: d.place.as_ref().map(dto_to_settlement),
+            extras: d.place.as_ref().and_then(|s| s.extras.as_ref()).map(dto_to_extras),
+            village: d.place.as_ref().is_some_and(|s| s.village_seeded),
+            reason: regen_keep::ParkReason::from_key(&d.reason),
+            set: regen_keep::PlaceSet::from_words(&d.set),
+            placed: d.placed,
+        })
+        .collect()
 }
 
 /// An [`ExtrasDto`] back to the place-editor row it was written from.
@@ -3032,7 +3045,8 @@ fn civ_documents(civ: &CivData, tools: Option<&crate::civ_tools_bridge::CivTools
             })
             .collect(),
         generated: generated_dto(civ),
-        parked: parked_dtos(&civ.places),
+        parked: parked_dtos(&civ.places.parked),
+        placed: parked_dtos(&civ.places.placed),
         road_order: civ.places.road_order.clone(),
         seat_order: civ.places.seat_order.clone(),
         network: civ.places.network.as_ref().map(NetworkDto::from),

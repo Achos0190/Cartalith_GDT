@@ -14,7 +14,7 @@ extends SceneTree
 const SEED := 24601
 const KM := 800.0
 ## Every case, in the order they run.
-const CASES := ["die", "centre", "populate", "coincide", "removals", "faction", "cleared", "dangling", "listed", "years", "journey", "flags", "regions"]
+const CASES := ["die", "centre", "populate", "coincide", "removals", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions"]
 
 ## Failed checks so far.
 var _fails := 0
@@ -359,6 +359,46 @@ func listed() -> void:
 	_step("premise: some edits wait", waiting.size() > 0)
 	var h := _reopen(g, "waiting")
 	_step("the same ones are listed after a reopen", _rows(h, "place").keys() == waiting, _rows(h, "place").keys())
+
+## Owner, Ruling LC item 22: a waiting edit is put on the map by a button, at its old spot with its edits and id. When its
+## place is generated again there is one of it.
+func put() -> void:
+	var g := _world()
+	var was := _towns(g)
+	for i in range(was.size()):
+		g.civ_edit_settlement(i, {"name": "Edited %d" % i, "history": "note"})
+	_vault(g)
+	for id in was:
+		_note(g, "settlement", id)
+	_again(g, {"climate.lat_n": 67.0})
+	var waiting := _rows(g, "place").keys()
+	var dead := _rows(g, "link").size()
+	_step("premise: several edits wait", waiting.size() > 1, waiting)
+	_step("an unknown id is refused", not bool(g.civ_put_on_map(999999)["ok"]))
+	var id := int(waiting[0])
+	var r: Dictionary = g.civ_put_on_map(id)
+	_step("one is put on the map", bool(r["ok"]) and int(g.get_settlements()[r["index"]]["tid"]) == id, r)
+	_step("where it stood, as edited", _same_or_gone(id, was, _towns(g)) and String(_towns(g)[id]["name"]).begins_with("Edited"))
+	_step("not a second time", not bool(g.civ_put_on_map(id)["ok"]))
+	_step("it is off the list, and so is its note", _rows(g, "place").size() == waiting.size() - 1 and _rows(g, "link").size() == dead - 1)
+	_step("the borders are asked for again", g.is_civ_dirty() if g.has_method("is_civ_dirty") else true)
+	var h := _reopen(g, "put")
+	for w in [g, h]:
+		_again(w)
+		_step("it stays while its place is not generated", _towns(w).has(id) and _rows(w, "place").size() == waiting.size() - 1)
+		_again(w, {"climate.lat_n": 55.0})
+		var now := _towns(w)
+		_step("its place is back: one of it, and everyone else", now.keys().size() == was.size() and was.keys().all(func(t): return now.has(t) and _same_or_gone(t, was, now)), now.keys())
+		_step("with the edits", String(now.get(id, {}).get("name", "")).begins_with("Edited") and _rows(w, "place").is_empty())
+	# The ground is water in the next world: refused with a reason, and it still waits.
+	_again(g, {"sea_level": 0.55})
+	var wet := 0
+	for t in _rows(g, "place"):
+		if float(g.sample_cell(int(was[int(t)]["x"]), int(was[int(t)]["y"])).get("elevation_m", 1.0)) < 0.0:
+			wet += 1
+			var no: Dictionary = g.civ_put_on_map(int(t))
+			_step("a drowned spot is refused, with the reason", not bool(no["ok"]) and String(no["reason"]).contains("water") and _rows(g, "place").has(t), no)
+	_step("premise: a spot drowned", wet > 0)
 
 ## Fault 7. Recorded years keep naming the towns they recorded, edited or not.
 func years() -> void:

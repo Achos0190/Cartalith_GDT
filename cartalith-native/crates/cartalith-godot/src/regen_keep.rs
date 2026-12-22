@@ -360,6 +360,9 @@ pub(crate) struct ParkedPlace {
     pub village: bool,
     /// The fields the user set.
     pub set: PlaceSet,
+    /// The user put it back on the map by hand ([`put_on_map`]). It then stays there whatever a world generates, until one
+    /// generates the place itself again.
+    pub placed: bool,
     /// Why it is parked.
     pub reason: ParkReason,
 }
@@ -389,6 +392,10 @@ pub(crate) struct PlaceRecord {
     pub faction_set: BTreeMap<usize, (bool, bool)>,
     /// See [`ParkedPlace`].
     pub parked: Vec<ParkedPlace>,
+    /// The places that were parked and are on the map by the user's hand ([`put_on_map`]): what the generator had made of
+    /// each, so that the place it makes again is known to be this one and there are never two. `live` and `extras` are
+    /// `None` here; the settlement itself is in the live list.
+    pub placed: Vec<ParkedPlace>,
     /// The settlement ids that the ends of `CivData::ways`, and the seats of `CivData::province_list`, index into, while
     /// that list is longer than the live one: deleting a settlement leaves both as they are until the next recompute, so
     /// their indices then point one place too far. Empty when they fit the live list.
@@ -910,7 +917,7 @@ pub(crate) fn reattach(
     let base: Vec<NamedSettlement> = old.places.generated.clone().unwrap_or_else(|| {
         old.settlements.iter().filter(|s| s.placement.suit != 0.0 || old.village_tids.contains(&s.tid)).cloned().collect()
     });
-    let known: HashSet<u64> = base.iter().map(|s| s.tid).collect();
+    let known: HashSet<u64> = base.iter().map(|s| s.tid).chain(old.places.placed.iter().map(|q| q.tid)).collect();
     let mut live: HashMap<u64, NamedSettlement> = old.settlements.iter().map(|s| (s.tid, s.clone())).collect();
     // A founding year of `None` is the user's own clearing only in a world whose places were given years at all.
     let years_given = old.extras.0.values().any(|e| e.founded.is_some());
@@ -925,10 +932,17 @@ pub(crate) fn reattach(
             village: old.village_tids.contains(&g.tid),
             set: old.places.set.get(&g.tid).copied().unwrap_or_default(),
             generated: Some(g),
+            placed: false,
             reason: if recorded { ParkReason::NoPlace } else { ParkReason::Unrecorded },
         })
         .collect();
     let first_parked = want.len();
+    want.extend(old.places.placed.iter().map(|q| ParkedPlace {
+        live: live.remove(&q.tid),
+        extras: old.extras.0.get(&q.tid).cloned(),
+        village: old.village_tids.contains(&q.tid),
+        ..q.clone()
+    }));
     let (parked_generated, parked_by_hand): (Vec<_>, Vec<_>) = old.places.parked.iter().cloned().partition(|p| p.generated.is_some());
     want.extend(parked_generated);
     let by_hand = old
@@ -942,6 +956,7 @@ pub(crate) fn reattach(
             extras: old.extras.0.get(&s.tid).cloned(),
             village: old.village_tids.contains(&s.tid),
             set: PlaceSet::default(),
+            placed: false,
             reason: ParkReason::Water,
         })
         .chain(parked_by_hand);
@@ -974,6 +989,7 @@ pub(crate) fn reattach(
     let mut derive = false;
     let mut gone: BTreeSet<usize> = BTreeSet::new();
     let mut parked: Vec<ParkedPlace> = Vec::new();
+    let mut put_back: Vec<ParkedPlace> = Vec::new();
     civ.places.set.clear();
     for (n, (mut w, h)) in want.into_iter().zip(hit).enumerate() {
         let Some(g) = w.generated.clone() else { continue };
@@ -982,6 +998,10 @@ pub(crate) fn reattach(
             w.set = w.set.or(PlaceSet::differing(l, w.extras.as_ref(), &g, years_given));
         }
         let Some(i) = h else {
+            if w.placed && w.live.is_some() {
+                put_back.push(w);
+                continue;
+            }
             let edited = w.live.is_none() || w.set.any() || w.extras.as_ref().is_some_and(is_user_row);
             if edited || !measured || n >= first_parked || bound.contains(&w.tid) {
                 parked.push(w);
@@ -1022,7 +1042,7 @@ pub(crate) fn reattach(
     }
 
     // The places the user put down.
-    for p in by_hand {
+    for p in by_hand.chain(put_back) {
         let Some(s) = p.live.as_ref() else { continue };
         if !stands(s) {
             parked.push(ParkedPlace { reason: ParkReason::Water, ..p });
@@ -1031,11 +1051,14 @@ pub(crate) fn reattach(
         let cell = (s.placement.x, s.placement.y);
         gone.extend(civ.settlements.iter().enumerate().filter(|(_, o)| (o.placement.x, o.placement.y) == cell && o.tid >= first_new).map(|(i, _)| i));
         civ.settlements.push(s.clone());
-        if let Some(e) = p.extras {
+        if let Some(e) = p.extras.clone() {
             civ.place_extras.0.insert(p.tid, e);
         }
         if p.village {
             civ.village_tids.insert(p.tid);
+        }
+        if p.placed {
+            civ.places.placed.push(ParkedPlace { live: None, extras: None, ..p });
         }
         derive = true;
     }
@@ -1058,6 +1081,40 @@ pub(crate) fn reattach(
     }
     civ.next_tid = next;
     derive
+}
+
+/// Puts the waiting edit `tid` on the map as a settlement the user placed, at its old cell and with its id, its values
+/// and its place-editor row (owner, Ruling LC item 22). Returns its index, or why not; nothing has changed then.
+///
+/// `dry` says whether a settlement can stand on a cell of the `dims` map. The roads and borders do not know it until they
+/// are computed again; the caller marks them stale.
+pub(crate) fn put_on_map(civ: &mut CivData, tid: u64, dims: (usize, usize), dry: &dyn Fn(usize, usize) -> bool) -> Result<usize, String> {
+    let at = civ.places.parked.iter().position(|q| q.tid == tid && q.is_edit() && q.live.is_some());
+    let Some((at, s)) = at.and_then(|i| Some((i, civ.places.parked[i].live.clone()?))) else {
+        return Err("no edited settlement waits under that number".to_string());
+    };
+    let (x, y) = (s.placement.x, s.placement.y);
+    if x >= dims.0 || y >= dims.1 {
+        return Err(format!("{} stood outside this map", s.name));
+    }
+    if !dry(x, y) {
+        return Err(format!("the ground where {} stood is water in this world", s.name));
+    }
+    if let Some(o) = civ.settlements.iter().find(|o| (o.placement.x, o.placement.y) == (x, y) || o.tid == tid) {
+        return Err(format!("{} stands on that spot already", o.name));
+    }
+    let q = civ.places.parked.remove(at);
+    if let Some(e) = q.extras.clone() {
+        civ.place_extras.0.insert(tid, e);
+    }
+    if q.village {
+        civ.village_tids.insert(tid);
+    }
+    if q.generated.is_some() {
+        civ.places.placed.push(ParkedPlace { live: None, extras: None, placed: true, ..q });
+    }
+    civ.settlements.push(s);
+    Ok(civ.settlements.len() - 1)
 }
 
 /// Takes the settlements at `gone` out and moves every index into the list along. A road or a province of a removed
