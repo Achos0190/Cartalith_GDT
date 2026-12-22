@@ -111,7 +111,8 @@ pub(crate) struct GenState {
     pub(crate) temperature: Vec<f32>,
     /// S17's rain, then S19h's, then S20's.
     pub(crate) rainfall: Vec<f32>,
-    /// S18's discharge, then S19h's, then S20's. Empty between S18 and S19h on a carving world (S18's doc).
+    /// S18's discharge, then S19h's, then S20's. Empty between S18 and S19h on a carving world (S18's doc): not computed yet,
+    /// which this type cannot say, so no stage between them may take it.
     pub(crate) flow_discharge: Vec<f32>,
     /// S19g's rivers; `None` without `carve_rivers`.
     pub(crate) river: Option<RiverNetwork>,

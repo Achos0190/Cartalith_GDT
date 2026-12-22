@@ -213,8 +213,8 @@ pub(crate) struct TracedRivers {
 
 /// **S19g1, the river trace** (the first half of the census's S19g): flow, the channel network, orders, polylines and widths. DERIVES.
 ///
-/// Reads `field`, `rainfall` (S17's), the column (karst runoff, carve widths) and `routing`. Writes nothing but its
-/// result. After every erosion of the block, so the network describes the surface it is cut into. The field writers after
+/// Reads `field`, `rainfall` (S17's: the rain of the land before it was eroded, which C-2 replaces in the causal order), the
+/// column (karst runoff, carve widths) and `routing`. Writes nothing but its result. After every erosion of the block, so the network describes the surface it is cut into. The field writers after
 /// the block leave the channels and orders stale, which R1.5's C-2 ends.
 pub(crate) fn river_trace(
     p: &WorldParams,
@@ -387,7 +387,8 @@ pub(crate) fn river_carve(
 ///
 /// Reads the carved `field` and the **priming** `rainfall`, which weights the discharge before the new rain is simulated:
 /// the reference's order, and the opposite of [`crate::refresh_climate`]'s, which simulates first. The two are not duplicates and
-/// must never be merged. R1.5's C-2 moves this ahead of the ice and adds a closing refresh after the last field writer.
+/// must never be merged. This one belongs to the reference's order alone, where the goldens pin it: R1.5's C-2 gives the
+/// causal order two refreshes, before the ice and after the last field writer, and both are [`crate::refresh_climate`].
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn postcarve_refresh(
     p: &WorldParams,

@@ -252,7 +252,8 @@ pub(crate) fn resistance(
 /// **S8, volcanism** (`stampVolcanoes`, reference HTML lines 3474-3478): places the edifices and stamps them. ADDS.
 ///
 /// - Reads: `stress` (the boundary mask, field and types choose the sites), `plate_id`, `plates`, `volc_count` (S1's), and
-///   for the cinder law an estimate of the sea level S11 settles. Draws the volcano stream (`seed ^ 0x5bf03635`), which no
+///   for the cinder law `sea_for_scale`, an estimate of the sea level S11 settles, solved here on the field without
+///   volcanoes (a named estimate, like S6's `sea0`: no signature shows it). Draws the volcano stream (`seed ^ 0x5bf03635`), which no
 ///   other stage may draw.
 /// - Writes: `field`, `volcanic_field`, and the returned edifice table with each rift edifice's trend (`None` with the
 ///   geology model off or no volcano).

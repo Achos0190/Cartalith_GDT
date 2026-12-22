@@ -17,8 +17,10 @@ use std::sync::Arc;
 ///   its last reader), `belt_rock` and `cb7_rock` (the belt's stage 6 and CB-8's cut).
 /// - Writes: nothing but its result.
 ///
-/// Here because every input is final and none is a product of erosion or climate. With `geology_processes` off (the app)
-/// no later stage updates the column, a stale edge `CAUSAL_ORDER_DESIGN.md` §4.5 keeps.
+/// Here because every input is final and none is a product of erosion or climate. The bed boundary is an absolute height, so
+/// erosion after this exposes the right rock to every reader that passes the current field. With `geology_processes` off (the
+/// app) only karst (S19c, its own switch) still writes the column: the regolith stays as made, and a rebound lifts the land and
+/// not the boundary (`stage_graph.txt`, `geology <- field`).
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn geology_column(
     p: &WorldParams,

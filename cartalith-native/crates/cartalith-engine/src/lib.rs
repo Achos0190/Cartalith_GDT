@@ -3174,7 +3174,9 @@ impl RockContext {
     }
 
     /// Isostatic rebound; when on, the contact rises by the same increment
-    /// (§4.2, `cartalith_erosion::lift_column`).
+    /// (§4.2, `cartalith_erosion::lift_column`). Off, a column that exists is
+    /// not lifted, so its bed boundary then stands too low by the rebound
+    /// (FR-1's fault 5b, expected under a cell; R1.5's C-8 measures it).
     #[allow(clippy::too_many_arguments)]
     fn rebound(&self, geology: &mut Geology, field: &mut [f32], pre: &[f32], gw: usize, gh: usize, blur_r: f64, world: bool) {
         match geology.column_mut().filter(|_| self.on) {
@@ -4670,7 +4672,7 @@ fn roughness_seed_bits(seed: i64) -> u64 {
 /// `WorldParams::defaults` -- and so every golden -- leaves off, so the
 /// reference path is bit-identical by control flow. The shipped default
 /// (`passes.glacial`, Ruling AU) does end here, and its drainage and rainfall
-/// move. The carve block's own inline climate in `generate_terrain` keeps the
+/// move. The refresh after the carve (S19h, `stages::carve::postcarve_refresh`) keeps the
 /// reference order, because it is golden-pinned; see `STATUS.md`.
 ///
 /// CPU only. `p.use_gpu` selects GPU paths inside `generate_terrain` where a

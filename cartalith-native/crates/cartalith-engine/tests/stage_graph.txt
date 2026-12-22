@@ -12,6 +12,10 @@ The parameters (`WorldParams`) are read by every stage and never listed. S19 run
 switched off by its own toggle (all of S20's are, on most worlds); the lists count them all as run. Ids are the census's
 (docs/evidence/refactor-r0-2026-12-21/pipeline_dataflow.md); S19g1, S20a to S20i and S23a to S23e are finer.
 
+WHAT THE LISTS CANNOT SHOW: a switch a stage reads from the parameters, and a value it works out inside its own body. Two of those
+are early estimates of the sea level, taken from the field before S11 settles it (CAUSAL_ORDER_DESIGN.md section 4.5; RX-06
+measures them): `sea0` in S6, and `sea_for_scale` in S8.
+
 A STALE VALUE is a product computed from an input that a later stage then changed, and used after that. Some are the design
 and some are faults. Each must be allowed here, with the order it is in (`reference`, `causal` or `both`), the open R1.5 step
 that ends it (CAUSAL_ORDER_DESIGN.md section 5) or `stays`, and why. The test fails on one that is not listed, and on a line
@@ -27,35 +31,36 @@ ALLOWED STALE VALUES: product <- input | order | step that ends it | reason
     flow_discharge <- rainfall | reference | stays | the reference's order; S19h weights the discharge by the first climate's rain, the reference's order; the closing refresh simulates the rain first. The parity order keeps it
     river <- field | causal | C-2 | the carve is not yet the last writer: ice, drainage repairs, late volcanoes and the coast hold move river cells after river_floor is recorded (I-1, I-2)
     river <- geology | causal | C-2 | the ice still runs behind the trace, and moves the column the karst runoff and the carve widths were read from
-    temperature <- field | causal | C-2 | S21 to S24 move the land after the last refresh; the closing refresh ends it (I-3)
+    temperature <- field | causal | C-2 | S21 to S24 move the land after the last refresh; the closing refresh ends that for the kept value (I-3). The climate before the ice is still read after the land has moved (by the trace and the water test), so C-2 rewords this line rather than deleting it
     rainfall <- field | causal | C-2 | as temperature
     flow_discharge <- field | causal | C-2 | as temperature
     flow_discharge <- rainfall | causal | C-2 | S19h weights the discharge by the first climate's rain; both causal refreshes simulate the rain first
     river <- rainfall | both | stays | the network is traced on rain older than the stored rain; bounded, and C-2 reports the share of river cells under the threshold (section 4.5)
-    field <- rainfall | both | stays | by design: the first climate stands in for the past one that cut the valleys (section 4.5)
-    field <- temperature | both | stays | the ice carved in the climate before the closing one; that it is computed on the land the ice meets is I-4, checked apart
+    field <- rainfall | reference | stays | for the erosion by design: the first climate stands in for the past one that cut the valleys (section 4.5). The rivers are traced on it too (S19g1), which is the reference's order
+    field <- rainfall | causal | stays | for the erosion by design, as above. The trace's part is C-2's: it then reads the rain of the eroded land, and the line stays for the erosion
+    field <- temperature | both | stays | the ice age is not the present climate. That the ice reads a climate computed on the land it meets is I-4, checked apart; S19e, on the first temperature, ends with C-2
     field <- flow_discharge | both | stays | the coastal pass of a world without a carve ran on the discharge it found
-    geology <- field | both | stays | the column is built before erosion and nothing updates it while geology_processes is off (section 4.5, Rulings CG and CP)
+    geology <- field | both | stays | a bed boundary is an absolute height, so the rock at the surface follows the erosion for every reader that passes the current field. Two things do not follow: the regolith, and, with geology_processes off, the rebound's lift of the boundary (FR-1 5b; C-8 measures it). Karst writes the column under its own switch (Rulings CG and CP)
     geology <- rainfall | both | stays | the rock passes' regolith records erosion under the climate of its time
     geology <- temperature | both | stays | as rainfall, for the ice
     geology <- flow_discharge | both | stays | as rainfall, for the coastal pass
     geology <- resistance_field | both | stays | as rainfall, for the strength the stream power cut against
-    resistance_field <- field | both | stays | dynamic lithology reads the cut so far; off in the app and the parity order
+    resistance_field <- field | both | stays | dynamic lithology (off by default) hardens the rock by the cut so far, and never by the river carve, the deepest cut (FR-1, fault 10). C-2 adds an update after the carve in the causal order: the kept value is then current, and only the passes read an older one
     resistance_field <- temperature | both | stays | dynamic lithology inside the ice pass; off as above
-    rock <- geology | both | stays | the gate reads only whether a column exists, which no later stage changes
+    rock <- geology | both | stays | the gate holds a flag, three numbers and the clock, and no column data; the flag asks only whether a column exists, which no later stage changes
     sea <- field | both | stays | the island arcs are judged on the substrate's land by design (Ruling KR)
-    sea_level <- field | both | stays | the sea level is solved once and never again (I-5); its earlier estimates are named (section 4.5)
+    sea_level <- field | both | stays | the sea level is a boundary condition, solved once and never again (I-5): solving it after the erosion it steers would run in a circle
     world_top <- field | both | stays | the top follows the sea level, solved once with it
     belt_weight <- field | both | stays | where the belt lies, not how high it stands
     orogen_belt <- field | both | stays | as belt_weight
-    cb7_rock <- field | both | stays | the belt's own beds and the cut made in them, before anything else moved the land
-    land_at_remap <- field | both | stays | its purpose: it remembers which land the coast hold must keep (Ruling IH)
+    cb7_rock <- field | both | stays | the belt's own beds and the cut made in them, taken by depth, cell by cell, before anything else moved the land
+    land_at_remap <- field | both | stays | its purpose: it remembers which land the coast hold must keep (Ruling IH). So land the ice cuts below the sea is lifted back and no fjord opens; the owner fixes that after the refactor (Ruling LC item 22)
     land_at_remap <- volcanic_field | both | stays | the same mask; the remap reads the volcanoes only to protect them
     super_site <- field | both | stays | where the supervolcano was placed
     impact_field <- field | both | stays | where a crater was placed
     volcanic_field <- field | both | stays | where an edifice was placed; lithology, the pit fill and the table read it as that (section 4.5)
     volcano_trace <- field | both | stays | the edifice table: placement
-    volcanoes <- field | both | stays | the edifice table the world keeps: placement, never re-read off the land
+    volcanoes <- field | both | stays | the edifice table the world keeps: placement, never re-read off the land. A row's height `h` is the height as stamped, not the summit's today
 
 ORDER RULES: what must run before what, and why. A person writes them; `STAGE_GRAPH_WRITE=1` never does, so regenerating the
 graph cannot change them. Each line is `earlier < later | order | reason`, by the stage names of the lists below. A step that makes a
