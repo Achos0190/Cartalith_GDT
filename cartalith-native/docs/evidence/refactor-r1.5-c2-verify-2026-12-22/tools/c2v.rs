@@ -504,6 +504,18 @@ fn pits(tag: &str, name: &str, a: &Arm) {
         while up.len() < 60 && ch.recv[i] >= 0 { i = ch.recv[i] as usize; up.push(i); }
         let s: Vec<String> = up.iter().map(|&i| format!("{},{}:{:.0}/{:.0}>{:.0}", i % w, i / w, m(pre[i], a.ws.sea_level as f32), m(was[i], a.ws.sea_level as f32), m(f[i], a.ws.sea_level as f32))).collect();
         println!("V|{tag}|{name}|river_through_the_worst|x,y:land/water level before the cut>bed now|{}", s.join(" "));
+        // On downstream until the water ends: every place where the bed rises by over 5 m, and what stands there.
+        let mut out = vec![];
+        let mut i = start;
+        for k in 0..3000 {
+            let r = ch.recv[i];
+            if r < 0 { out.push(format!("step {k} {},{} no receiver, bed {:.0}, water map {}", i % w, i / w, m(f[i], a.ws.sea_level as f32), a.civ.water_bodies[i])); break; }
+            let r = r as usize;
+            if m(f[r], f[i]) > 5.0 || ch.chan[r] == 0 { out.push(format!("step {k} {},{}>{},{} bed {:.0}>{:.0} land before {:.0}>{:.0} filled {:.0}>{:.0} carved {}>{} channel {}", i % w, i / w, r % w, r / w, m(f[i], a.ws.sea_level as f32), m(f[r], a.ws.sea_level as f32), m(pre[i], a.ws.sea_level as f32), m(pre[r], a.ws.sea_level as f32), m(was[i], a.ws.sea_level as f32), m(was[r], a.ws.sea_level as f32), mask[i], mask[r], ch.chan[r])); }
+            if ch.chan[r] == 0 || out.len() > 30 { break; }
+            i = r;
+        }
+        println!("V|{tag}|{name}|downstream_of_the_worst|{}", out.join(" ; "));
     }
 }
 

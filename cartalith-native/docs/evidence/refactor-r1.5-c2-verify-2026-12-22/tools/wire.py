@@ -5,7 +5,7 @@ import os, re, shutil, subprocess, sys
 W, OUT = sys.argv[1] + '/', sys.argv[2]; HERE = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/')
 E = W + 'crates/cartalith-engine/src/'; TAILS, LIB, GOD = E + 'tails.rs', E + 'lib.rs', W + 'crates/cartalith-godot/src/lib.rs'
 MUT = [m.split('@@') for m in sys.argv[3:] if '@@' in m]
-files = {TAILS, LIB, GOD} | {W + m[0] for m in MUT}
+files = {TAILS, LIB, GOD, E + 'stages/late.rs'} | {W + m[0] for m in MUT}
 orig = {f: open(f, 'rb').read() for f in files}
 def write(f, t): open(f, 'wb').write((t.replace('\n', '\r\n') if b'\r\n' in orig[f] else t).encode())
 SKIP = ('land_to_trace', 'river_trace', 'water_sites', 'vent_ground', 'carve_lithology')
@@ -13,6 +13,8 @@ try:
     cur = {f: orig[f].decode().replace('\r\n', '\n') for f in files}
     for f, a, b in MUT:
         assert cur[W + f].count(a) == 1, (f, cur[W + f].count(a)); cur[W + f] = cur[W + f].replace(a, b)
+    LATE = E + 'stages/late.rs'; b = '    if let Some(belt) = orogen_belt {\n'; assert cur[LATE].count(b) == 1  # V_NOBREACH=1 leaves S22 out
+    cur[LATE] = cur[LATE].replace(b, '    if let Some(belt) = orogen_belt.filter(|_| std::env::var("V_NOBREACH").is_err()) {\n')
     out, name = [], None
     for l in cur[TAILS].split('\n'):
         out.append(l)

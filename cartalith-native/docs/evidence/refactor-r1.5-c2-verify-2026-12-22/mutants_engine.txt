@@ -1,0 +1,9 @@
+control before: []
+KILLED    a dome stays on the land the rivers are traced on (K3 keeps lowered cells only) -- invariants::causal_no_river_runs_through_a_maar, stage_reference_worlds_causal, traced::stage_reference_traces_causal
+KILLED    the climate before the ice only where the ice is on (against LC 22) -- replacing_stages_replace
+KILLED    the ice reads the temperature a degree too cold -- stage_reference_worlds_causal, traced::stage_reference_traces_causal
+KILLED    a recompute after an edit routes without the roughness -- invariants::causal_a_recompute_after_an_undone_edit_gives_the_generated_climate, invariants::causal_i3_the_stored_climate_is_the_lands_own
+SURVIVED  water sites unknown on a world with domes off -- 
+KILLED    the carve is told of no lakes -- stage_reference_worlds_causal, traced::stage_reference_traces_causal
+control after: []
+6 mutants, 1 not killed
