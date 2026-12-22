@@ -25,6 +25,8 @@
 //! Lakes are excluded (research Q5): the sea is the open water that is not a lake. Must never read a field of the
 //! wrong size (it answers no flag there), and must never be the only test: `cartalith_urban::setback` decides.
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::js_hypot;
 use cartalith_urban::setback::{CLIFF, FLOODPLAIN, MARSH, SEA, SURGE, SetbackCtx, WETLAND};
 /// The layout side's record, for a host that cannot name `cartalith_urban` (`cartalith-godot`).
 pub use cartalith_urban::setback::{Setback, SetbackWater};
@@ -312,14 +314,14 @@ pub fn setback_ctx(w: &UrbanWorld, f: &SetbackFields, water: &WaterCtx, bx: f64,
     // The shore's exposure, once per town: the half-disc in front of the sea point nearest the box centre.
     let centre = (wm / 2.0 / c, hm / 2.0 / c);
     let shore = (0..n).filter(|&k| bits[k] & SEA != 0).min_by(|&a, &b| {
-        let d = |k: usize| ((k % mw) as f64 + 0.5 - centre.0).hypot((k / mw) as f64 + 0.5 - centre.1);
+        let d = |k: usize| js_hypot((k % mw) as f64 + 0.5 - centre.0, (k / mw) as f64 + 0.5 - centre.1);
         d(a).total_cmp(&d(b))
     });
     let exposed = shore.is_some_and(|k| {
         let (gx, gy) = to_grid(k % mw, k / mw);
         let (cx, cy) = (bx, by);
         let (dx, dy) = (gx - cx, gy - cy);
-        let l = dx.hypot(dy);
+        let l = js_hypot(dx, dy);
         let dir = if l > 1e-9 { (dx / l, dy / l) } else { (1.0, 0.0) };
         let ocean = |i: i64, j: i64| i >= 0 && j >= 0 && (i as usize) < w.gw && (j as usize) < w.gh && w.water_bodies.get(j as usize * w.gw + i as usize).copied() == Some(1);
         // The adapter's frame puts cell `c` at `c`; the half-disc counts cells by `floor`, so shift by a half.
