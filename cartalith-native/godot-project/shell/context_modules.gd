@@ -168,6 +168,7 @@ func _roster_host(parent: Control, fid: int) -> FactionRosterWindow:
 	var real: FactionRosterWindow = app.faction_roster_window
 	if real != null:
 		h.roster_changed.connect(real.roster_changed.emit)
+		h.faction_colour_dragged.connect(real.faction_colour_dragged.emit)
 		h.tariff_changed.connect(real.tariff_changed.emit)
 		h.belief_run_requested.connect(real.belief_run_requested.emit)
 	_bind_lifetime(parent, h)

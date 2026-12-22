@@ -28,7 +28,7 @@ extends Node
 ##          year 0 (removed at 10). Each leg centres the camera on its way.
 ##   EO     Exist only re-applies on a STRIP scrub (`DccShell.tl_set_year`),
 ##          for the dropped pin and for way W: year 0 filtered vs year 0
-##          unfiltered must differ at the object, and it must leave the overlay.
+##          unfiltered must differ at the object, and the overlay must leave it out (`_tl_absent`).
 ##   RC     a recompute that changes nothing marks nothing (2026-09-28): years
 ##          20 and 25 recorded either side of an unchanged recompute diff empty,
 ##          every way keeps its tid, and both toggles on move no pixel.
@@ -422,8 +422,8 @@ func _run() -> void:
 	## SAME year with Exist only off, so terrain and territory are identical and
 	## only the filter can differ. Before this fix the scrub left year 10's
 	## filtered arrays in place, both frames matched, and these checks read 0.
-	await _eo_leg(ws, ov, new_px, (gone_xy + new_xy) * 0.5, "pin", func(): return _row_by_tid(ov._settlements, new_tid).is_empty())
-	await _eo_leg(ws, ov, Vector2.ZERO, w_pt, "way", func(): return _row_by_tid(ov._roads, w_tid).is_empty())
+	await _eo_leg(ws, ov, new_px, (gone_xy + new_xy) * 0.5, "pin", func(): return ov._tl_absent(_row_by_tid(ov._settlements, new_tid)))
+	await _eo_leg(ws, ov, Vector2.ZERO, w_pt, "way", func(): return ov._tl_absent(_row_by_tid(ov._roads, w_tid)))
 
 	await _recompute_leg(ws, ov)
 

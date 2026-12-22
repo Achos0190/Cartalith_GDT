@@ -1,0 +1,20 @@
+EXO form phone=true tablet=false places=237
+EXO year 10: 114 of 237 places are gone, 90 of the rest stand after one of them
+EXO ok   the filter hides every place the year lost  -- 33 pins drawn, 0 of them gone
+EXO ok   there are pins to press  -- 25
+EXO FAIL a press selects the town under it  -- 25 of 25 wrong  Wynoraglen opened ["Brynlorvessilawash"]
+EXO FAIL the right dock's place is the town pressed  -- 25 of 25 wrong
+EXO FAIL the hover signal's row and id are one town  -- 25 of 25 wrong
+EXO ok   no pick answers a place the year lost  -- 0 hits over 40 places
+EXO FAIL the overlay's rows are the engine's, place for place  -- 123 rows against 237
+EXO ok   the ways too (the trade load is keyed by position)  -- 235 against 235
+EXO FAIL the town plan drawn there is that town's own  -- Nymsaeleaf: Wynfaeleaf
+EXO FAIL Edit opens the town pressed  -- Regoctprisprisiana
+EXO FAIL moving it to another faction moves it and no other  -- 49 wanted, moved [43]
+EXO FAIL Open in city viewer opens the town pressed  -- Regoctprisprisiana
+EXO FAIL delete by key asks about the town pressed  -- Nymsaeleaf; asked:   DELETE PLACE? Delete Wynfaeleaf?
+EXO FAIL delete by key deletes it and no other  -- wanted 58, lost [47]
+EXO FAIL delete by menu asks about the town pressed  -- Wahabedqirfarwell; asked:   DELETE PLACE? Delete Ulaanweelybend?
+EXO FAIL delete by menu deletes it and no other  -- wanted 39, lost [35]
+EXO ok   with the filter off no place is left out  -- 0
+EXO RESULT FAIL checks=17 fails=12
