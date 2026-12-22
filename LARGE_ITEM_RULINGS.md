@@ -3440,6 +3440,13 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     breach (S22), which fills hollows the rivers then cut through, and a river's last diagonal step into the sea.
     **`main` and the app builds wait until LC-31 is in.** The timing condition of item 31 stands.
 
+39. **Rivers fill their beds, and the drawn line blends into the land** (owner, 2026-12-22, on the pictures of item 38: "the
+    rivers should be filled correctly. Maybe just keep the vector lines and find a balance so this doesnt look like such a
+    contrast with the line vs terrain?"). Direction for a drawing-only step right after LC-31: the vector rivers stay; the
+    water's width follows the carved bed, and its edge and colour go over into the ground beside it, at every zoom level.
+    Pictures first (OG-10). Note: those pictures drew rivers with a test tool's flat blue line, not with the app's own river
+    drawing; the step starts by judging the app's own.
+
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
 The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
