@@ -230,6 +230,29 @@ the next save drops without telling anyone.
 
 ---
 
+### 3.4 Damaged containers and odd member names: what this port's reader does
+
+**Added 2026-12-22 (`zip` 8.6.0 to 9.9.0, refactor step FX-09a). The format did not change, and neither did a byte this
+port writes**, except for the members in the last row. This records one implementation, not a rule for others. Measured
+by reading the same archives with both versions
+(`cartalith-native/docs/evidence/refactor-r1.5-fx09-verify-2026-12-22/README.md`): 55 real archives, none of them an owner
+save, read the same.
+
+| Shape in the file | Before (8.6.0) | Now (9.9.0) | Who can have such a file |
+|---|---|---|---|
+| A member longer than the size it declares, or declared 0 | read | heightmap or manifest: the save is refused; any other member: skipped with a warning (§6.4) | only a damaged file, or a writer that never fills in the size. This port and the HTML app both do |
+| End record with a non-zero disk number, or with unequal member counts | opened | refused ("Multi-disk ZIP files are not supported") | only a damaged file |
+| A ZIP64 field with values the header does not mark | opened | refused | only a damaged ZIP64 archive. A sound one still reads, 6 GiB measured |
+| A malformed timestamp, NTFS or Unicode-path extra field | refused | opened, under the plain header's name; the path checks still run | a few foreign tools |
+| A member name that is not UTF-8, or is UTF-8 without its flag | the member was **dropped without a word** | read as UTF-8, else as CP437, carried under §6.3, and written back as UTF-8 | a save unpacked and zipped again by Windows with a non-ASCII file added |
+
+- One undecodable name cannot refuse a save: every byte has a CP437 character.
+- A carried member whose name is longer than about 65 400 bytes opens, but the next save fails. Windows names stop far
+  below that.
+- Unchanged: a wrong CRC, a truncated directory, encryption, `..`, absolute paths and backslashes are treated as before;
+  duplicate names still give the first.
+- An archive written now opens in a build with 8.6.0.
+
 ## 4. Telling the two layouts apart
 
 **The test is the presence of the entry `project.json` at the archive root.**
