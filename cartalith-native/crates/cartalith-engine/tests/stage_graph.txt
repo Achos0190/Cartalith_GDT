@@ -62,6 +62,37 @@ ALLOWED STALE VALUES: product <- input | order | step that ends it | reason
     volcano_trace <- field | both | stays | the edifice table: placement
     volcanoes <- field | both | stays | the edifice table the world keeps: placement, never re-read off the land. A row's height `h` is the height as stamped, not the summit's today
 
+PLAIN STATEMENTS: what the drivers do beside calling stages: `driver | statement`, on one line. Written by hand and never
+regenerated, so nothing gets into a driver unseen (progress marks are not listed). `else` starts one that runs with `carve_rivers` off;
+there is none today. None of them may change the land, the rock, the climate or the rivers but by handing on what a stage made.
+    generate_terrain_inner | ensure_thread_pool();
+    generate_terrain_inner | let world_structure_arg = continental_field.as_ref().map(|cf| WorldStructure { ocean_depth: p.world_structure.ocean_depth, continental_field: cf.as_slice(), });
+    generate_terrain_inner | let mut gpu_stages_used: Vec<String> = Vec::new();
+    generate_terrain_inner | let mut volcanic_field = vec![0f32; p.gw * p.gh];
+    generate_terrain_inner | let mut impact_field = vec![0f32; p.gw * p.gh];
+    generate_terrain_inner | let mut st = GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river: None, volcanoes };
+    generate_terrain_inner | let settled = Settled { sea_level, world_top, rock, constructed, routing: &routing, climate_params: &climate_params, weather_params: &weather_params, stress_field: &stress.stress_field, causal_sea: sea.causal_sea, volcanic_field: &volcanic_field, super_site: super_site.as_ref(), base_raw: &base_raw, };
+    generate_terrain_inner | let tail = if p.causal_tail { tails::tail_causal } else { tails::tail_reference };
+    generate_terrain_inner | if let Some(set) = gpu_set.as_ref() { cartalith_gpu::record_usage(set); }
+    generate_terrain_inner | let GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river, volcanoes } = st;
+    generate_terrain_inner | let Routing { integrate, rough_seed, tilt, .. } = routing;
+    generate_terrain_inner | let (channels, stream_order, river_mask, river_floor) = match river { Some(r) => (Some(r.channels), Some(r.stream_order), Some(r.river_mask), Some(r.river_floor)), None => (None, None, None, None), };
+    generate_terrain_inner | WorldState { sea_level, field: Arc::new(field), plate_id, boundary_mask: stress.boundary_mask, stress_field: stress.stress_field, age_field: Arc::new(age_field), resistance_field: Arc::new(resistance_field), crust_field: Arc::new(base_raw), boundary_type: stress.boundary_type, shear_field: stress.shear_field, volcanic_field: Arc::new(volcanic_field), impact_field, temperature: Arc::new(temperature), rainfall: Arc::new(rainfall), flow_discharge: Arc::new(flow_discharge), integrated_drainage: integrate, routing_roughness: rough_seed, basin_routing: tilt == cartalith_hydrology::FillTilt::Floor, channels, stream_order, river_mask, river_floor, gpu_stages_used, geology, volcanoes, }
+    tectonic_substrate | let gw = p.gw;
+    tectonic_substrate | let gpu_device: Option<&cartalith_gpu::GpuDevice> = gpu_set.map(|s| s.primary());
+    tectonic_substrate | let (warp_x, warp_y) = match &warp { Some((wx, wy)) => (Some(wx.as_slice()), Some(wy.as_slice())), None => (None, None), };
+    tectonic_substrate | let window_cf = world_structure_arg .as_ref() .map(|ws| (ws.ocean_depth, ws.continental_field)) .filter(|_| planet_window_on(p, window_km));
+    tectonic_substrate | let window = window_crust.is_some();
+    tectonic_substrate | let belt_frame = window_frame .or_else(|| p.world.then(|| cartalith_terrain::planet_window::PlanetFrame::world(window_km, gw))) .filter(|_| p.world_structure.enabled && p.tect.belt_zones);
+    tectonic_substrate | let height = substrate::HeightFormula { gw, gh: p.gh, base_field: &base_field, stress_field: &stress.stress_field, flexure_field: &flexure_field, heterogeneity_field: &heterogeneity_field, age_field: &age_field, warp_x, warp_y, params: substrate::height_params(p), };
+    tectonic_substrate | let belt_rock = stamps.map(|(_, zone, fold)| (zone, fold)).zip(belt_frame).map(|((zone, fold), frame)| (zone, fold, frame));
+    tectonic_substrate | Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock, belt_env }
+    light_block | let pre = st.field.clone();
+    tail_reference | st.river = Some(river);
+    tail_reference | let chan = st.river.as_ref().map(|r| r.channels.chan.as_slice());
+    tail_causal | st.river = Some(river);
+    tail_causal | let chan = st.river.as_ref().map(|r| r.channels.chan.as_slice());
+
 ORDER RULES: what must run before what, and why. A person writes them; `STAGE_GRAPH_WRITE=1` never does, so regenerating the
 graph cannot change them. Each line is `earlier < later | order | reason`, by the stage names of the lists below. A step that makes a
 new order true adds its line; one that breaks a line has broken the reason, and must answer it here.

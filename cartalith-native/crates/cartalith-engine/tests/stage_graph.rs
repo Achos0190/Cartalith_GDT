@@ -6,7 +6,9 @@
 //!
 //! - **Order, reads and writes** come from the source: the calls in the drivers (`generate_terrain_inner`,
 //!   `tectonic_substrate`, `tails.rs`, `light_block`), each argument by its name, `&` a read and `&mut` a rewrite.
-//!   The compiler holds a stage to its signature, so the scan cannot claim less than a stage touches.
+//!   The compiler holds a safe function to its signature, and the scan holds a driver to calls it can read: every statement of
+//!   a driver is a stage, a sub-driver, a trace row, a named gate ([`GATES`]) or one of the plain statements the text file
+//!   lists by hand ([`the_drivers_do_nothing_else`]). Anything else fails, and regenerating the file does not help.
 //! - **The runtime order and the measured writes** come from `fixtures/stage_reference.txt`, the traces of 17 worlds, which
 //!   `stage_reference.rs` compares with the running code. With the `stage-trace` feature this file runs three worlds itself.
 //! - **Two things are per order**: the tail driver ([`ORDERS`]) and so each graph, and the lines of the allow-list and the order
@@ -16,8 +18,9 @@
 //! - **Order rules** are written by hand with their reasons (`FR1.md` section 5.6): the graph and the traces are regenerated
 //!   whenever a stage is moved on purpose, and neither knows why an order is right. The rules do.
 //!
-//! What it cannot see: a switch a stage reads from `p`; a helper a stage calls in another crate; whether a pass that is
-//! declared to write a field did so (the traces show that per world).
+//! What it cannot see: a switch a stage reads from `p`, and a value it works out from its inputs inside its body; whether a pass
+//! that is declared to write a field did so (the traces show that per world). And what it only shows, without failing once the
+//! file is regenerated: one more reader of a value that is already allowed to be stale. Read the file's diff for that.
 //!
 //! `STAGE_GRAPH_WRITE=1 cargo test -p cartalith-engine --test stage_graph` rewrites the generated parts of the file and never
 //! the allow-list or the order rules. Review the diff: it is the point of the file.
@@ -95,7 +98,8 @@ const REPLACED_IN_CAUSAL: [(&str, &str); 0] = [];
 const DISPATCH: &str = "let tail = if p.causal_tail { tails::tail_causal } else { tails::tail_reference };";
 
 /// The conditions a driver may put a stage call under: these and no other, so that a driver stays a list. A stage tests its own
-/// toggle; a process with two places takes a [`PLACED`] value.
+/// toggle; a process with two places takes a [`PLACED`] value. Any other `if`, loop, `match` or closure is read as one plain
+/// statement, so the stages in it vanish from the graph and the statement is on nobody's list.
 const GATES: [&str; 1] = ["p.carve_rivers"];
 
 /// The drivers another driver calls, with their files; the tail drivers beside these ([`ORDERS`]).
@@ -150,14 +154,15 @@ impl Stage {
     }
 }
 
-/// The whole graph: the stages in order, every printed trace row in order with its gate, the products `WorldState` keeps, and
-/// every placement a driver passes ([`PLACED`]).
+/// The whole graph: the stages in order, every printed trace row in order with its gate, the products `WorldState` keeps,
+/// every placement a driver passes ([`PLACED`]), and every statement of a driver that is none of these, as `(driver, text)`.
 #[derive(Default)]
 struct Graph {
     stages: Vec<Stage>,
     rows: Vec<(String, String)>,
     kept: BTreeSet<String>,
     placed: BTreeSet<(String, String, String)>,
+    plain: Vec<(String, String)>,
 }
 
 /// Whether `c` can be part of an identifier.
@@ -207,10 +212,10 @@ fn commas(t: &str) -> Vec<String> {
     out.iter().map(|s| s.split_whitespace().collect::<Vec<_>>().join(" ")).filter(|s| !s.is_empty()).collect()
 }
 
-/// The function `name` of the comment-free source `t`, or `None`.
+/// The function `name` of the comment-free source `t`, with or without lifetime parameters, or `None`.
 fn function(t: &str, name: &str) -> Option<Fun> {
-    let at = t.find(&format!("fn {name}("))?;
-    let open = at + 3 + name.len();
+    let at = t.find(&format!("fn {name}(")).or_else(|| t.find(&format!("fn {name}<")))?;
+    let open = at + t[at..].find('(')?;
     let end = close(t, open);
     let params = commas(&t[open + 1..end - 1])
         .iter()
@@ -222,12 +227,14 @@ fn function(t: &str, name: &str) -> Option<Fun> {
 }
 
 /// The products an argument names: its first identifier after the borrow and the `st.`/`s.` prefixes, through [`ALIASES`].
-/// Empty for `p`, literals and `None`.
+/// Empty for `p`, literals and `None`. Panics on an argument that does not start with a name: a reborrow (`&*x`) or an
+/// expression would otherwise read as nothing at all.
 fn products(arg: &str) -> Vec<String> {
     let a = arg.trim_start_matches("&mut ").trim_start_matches('&');
     let a = a.strip_prefix("st.").or_else(|| a.strip_prefix("s.")).unwrap_or(a);
     let name: String = a.chars().take_while(|&c| ident(c)).collect();
-    if matches!(name.as_str(), "p" | "None" | "") || name.starts_with(|c: char| c.is_numeric()) {
+    assert!(!name.is_empty(), "`{arg}` does not name what it hands over");
+    if matches!(name.as_str(), "p" | "None") || name.starts_with(|c: char| c.is_numeric()) {
         return Vec::new();
     }
     match ALIASES.iter().find(|(n, _)| *n == name) {
@@ -236,41 +243,59 @@ fn products(arg: &str) -> Vec<String> {
     }
 }
 
-/// The names bound by the `let` whose right-hand side starts at `at` in `body`; empty when the call is not one. Type names
-/// and paths in the pattern are not names it binds.
-fn bound(body: &str, at: usize) -> Vec<String> {
-    let Some(l) = body[..at].rfind("let ") else { return Vec::new() };
-    let pattern = &body[l + 4..at];
-    let Some(pattern) = pattern.trim_end().strip_suffix('=') else { return Vec::new() };
-    if pattern.contains(';') || pattern.contains('=') {
-        return Vec::new();
-    }
+/// The names a `let` pattern binds. Type names and paths in it are not among them.
+fn bound(pattern: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut rest = pattern;
     while let Some(i) = rest.find(ident) {
         let word: String = rest[i..].chars().take_while(|&c| ident(c)).collect();
         rest = &rest[i + word.len()..];
-        let is_name = word.starts_with(|c: char| c.is_lowercase()) && word != "mut" && !rest.starts_with("::");
-        if is_name {
+        if word.starts_with(|c: char| c.is_lowercase()) && word != "mut" && !rest.starts_with("::") {
             out.push(word);
         }
     }
     out
 }
 
-/// What the call at `at` of a driver's `body` sits in: the text before each bracket open around it, outermost first, without
-/// the body's own. Empty for a call that is a statement of its own.
-fn around(body: &str, at: usize) -> Vec<String> {
-    let mut open: Vec<usize> = Vec::new();
-    for (i, c) in body[..at].char_indices() {
+/// `t` on one line, its white space single.
+fn flat(t: &str) -> String {
+    t.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// The statements of `block` (a function's or a gate's text without its own braces), each on one line. A block expression
+/// (`if`, a loop) ends at its brace unless an `else` follows; the block's last expression is a statement too.
+fn statements(block: &str) -> Vec<String> {
+    let (mut depth, mut from, mut out) = (0i32, 0, Vec::new());
+    for (i, c) in block.char_indices() {
         match c {
-            '(' | '[' | '{' => open.push(i),
-            ')' | ']' | '}' => drop(open.pop()),
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' => depth -= 1,
             _ => {}
         }
+        let first = block[from..].trim_start();
+        let is_block = ["if ", "for ", "while ", "loop ", "match ", "unsafe ", "{"].iter().any(|k| first.starts_with(k));
+        let ends = c == ';' || c == '}' && is_block && !block[i + 1..].trim_start().starts_with("else");
+        if depth == 0 && ends {
+            out.push(flat(&block[from..=i]));
+            from = i + 1;
+        }
     }
-    let head = |&i: &usize| body[..i].rsplit([';', '{', '}']).next().unwrap_or("").split_whitespace().collect::<Vec<_>>().join(" ");
-    open.iter().skip(1).map(head).collect()
+    out.push(flat(&block[from..]));
+    out.retain(|s| !s.is_empty());
+    out
+}
+
+/// A statement that is one call and nothing else, `[let pattern =] path(arguments);`, as `(pattern, path, arguments)`.
+fn call(statement: &str) -> Option<(&str, &str, Vec<String>)> {
+    let s = statement.trim_end_matches(';').trim_end();
+    let (pattern, s) = match s.strip_prefix("let ") {
+        Some(l) => l.split_once(" = ")?,
+        None => ("", s),
+    };
+    let open = s.find('(')?;
+    let path = &s[..open];
+    let whole = !path.is_empty() && path.chars().all(|c| ident(c) || c == ':') && close(s, open) == s.len();
+    whole.then(|| (pattern, path, commas(&s[open + 1..s.len() - 1])))
 }
 
 /// The name of the first trace row printed in `body`.
@@ -285,77 +310,102 @@ fn scan(tail: &str) -> Graph {
     texts.insert("lib", source("lib.rs"));
     texts.insert("tails", source("tails.rs"));
     let mut g = Graph::default();
-    let last = walk(&texts, tail, "lib", "generate_terrain_inner", "", &mut g);
+    let end = Walk { texts: &texts, tail }.driver("lib", "generate_terrain_inner", "", &mut g);
 
     // What the world keeps: the names the driver still uses after its last stage. The device handle is read there for its
     // usage, and nobody keeps it.
-    let body = function(&texts["lib"], "generate_terrain_inner").expect("the driver").body;
-    let words: BTreeSet<&str> = body[last..].split(|c| !ident(c)).filter(|w| *w != "gpu_set").collect();
+    let words: BTreeSet<&str> = end.split(|c| !ident(c)).filter(|w| *w != "gpu_set").collect();
     for s in &g.stages {
         g.kept.extend(s.writes().into_iter().filter(|w| words.contains(w.as_str())));
     }
     g
 }
 
-/// Adds the calls and trace rows of the driver `name` of file `file` to `g`, in the order they are written, going into the
-/// drivers it calls (`tail` for the tail), and returns where its last stage call ends in its body. `scope` is the gate the driver
-/// itself runs under.
-///
-/// Fails on a driver that is not a straight list: a stage under anything but one [`GATES`] entry, a stage inside a larger
-/// expression, or an early return. The scan would count such a stage as run on worlds that skip it.
-fn walk(texts: &BTreeMap<&str, String>, tail: &str, file: &str, name: &str, scope: &str, g: &mut Graph) -> usize {
-    let t = &texts[file];
-    let body = function(t, name).unwrap_or_else(|| panic!("no driver {name}")).body;
-    assert!(!body.split(|c| !ident(c)).any(|w| w == "return"), "the driver {name} returns early");
-    let gate = |at: usize| -> String {
-        let mut all: Vec<String> = around(&body, at).iter().map(|h| h.strip_prefix("if ").unwrap_or(h).to_string()).collect();
-        assert!(all.iter().all(|h| GATES.contains(&h.as_str())), "{name}: a stage call inside {all:?}, which is no named gate");
-        all.extend((!scope.is_empty()).then(|| scope.to_string()));
-        assert!(all.len() < 2, "{name}: a stage call under two gates, {all:?}");
-        all.pop().unwrap_or_default()
-    };
-    let mut last = 0;
-    let mut i = 0;
-    while let Some(n) = body[i..].find('(') {
-        let open = i + n;
-        i = open + 1;
-        let path: String = body[..open].chars().rev().take_while(|&c| ident(c) || c == ':' || c == '!').collect::<Vec<_>>().into_iter().rev().collect();
-        if path.ends_with("stage_trace!") {
-            g.rows.push((row(&body[open - path.len()..]).expect("a row name"), String::new()));
-            i = close(&body, open);
-            continue;
-        }
-        let (module, func) = path.rsplit_once("::").unwrap_or(("", &path));
-        // `tail` is the name the driver chosen by `DISPATCH` is called by.
-        let driver = if func == "tail" { tail } else { func };
-        if let Some((_, home)) = SUB_DRIVERS.iter().chain(&[(tail, "tails")]).find(|(d, _)| *d == driver) {
-            walk(texts, tail, home, driver, &gate(open), g);
-            last = close(&body, open);
-            continue;
-        }
-        let helper = HELPERS.iter().find(|(h, _)| *h == func);
-        // A stage is named with its module from `lib.rs`, and bare inside its own module's sub-driver.
-        let home = if MODULES.contains(&module) { module } else if module.is_empty() && MODULES.contains(&file) { file } else { "lib" };
-        let at_home = home != "lib" || helper.is_some();
-        let Some(fun) = at_home.then(|| function(&texts[home], func)).flatten() else { continue };
+/// What every step of a scan reads: the sources by module, and the tail driver of the order scanned.
+struct Walk<'a> {
+    texts: &'a BTreeMap<&'a str, String>,
+    tail: &'a str,
+}
 
-        let mut s = Stage { func: func.to_string(), ..Stage::default() };
+impl Walk<'_> {
+    /// Adds the driver `name` of file `file`, run under the gate `scope`, to `g`, and returns the text after its last stage.
+    fn driver(&self, file: &str, name: &str, scope: &str, g: &mut Graph) -> String {
+        let body = function(&self.texts[file], name).unwrap_or_else(|| panic!("no driver {name}")).body;
+        self.block(&body[1..body.len() - 1], file, name, scope, g)
+    }
+
+    /// Adds the statements of one block of the driver `name` to `g`, in order, going into the drivers it calls and into its
+    /// gates. Every statement ends up as a stage, a trace row, a driver, a gate, a progress mark, or in [`Graph::plain`]; none is
+    /// skipped.
+    fn block(&self, block: &str, file: &str, name: &str, scope: &str, g: &mut Graph) -> String {
+        let mut end = String::new();
+        for s in statements(block) {
+            if s.starts_with("cartalith_terrain::stage_trace!(") {
+                g.rows.push((row(&s).expect("a row name"), String::new()));
+            } else if let Some(gate) = GATES.iter().find(|x| s.starts_with(&format!("if {x} {{"))) {
+                assert!(scope.is_empty(), "{name}: `{gate}` inside another gate");
+                let open = s.find('{').expect("the gate's block");
+                let shut = close(&s, open);
+                self.block(&s[open + 1..shut - 1], file, name, gate, g);
+                // What runs with the gate shut may not be a stage: the graph has one list, not two.
+                if let Some(other) = s[shut..].trim().strip_prefix("else {").and_then(|o| o.strip_suffix('}')) {
+                    let marks = |o: &String| o.starts_with("crate::progress::") && call(o).is_some();
+                    g.plain.extend(statements(other).into_iter().filter(|o| !marks(o)).map(|o| (name.to_string(), format!("else {o}"))));
+                }
+                end.clear();
+                continue;
+            } else if self.sub_driver(&s, scope, g) || self.stage(&s, file, name, scope, g) {
+                end.clear();
+                continue;
+            } else if !(s.starts_with("crate::progress::") && call(&s).is_some()) {
+                // A progress mark touches a counter and nothing of the world.
+                g.plain.push((name.to_string(), s.clone()));
+            }
+            end += &s;
+            end.push('\n');
+        }
+        end
+    }
+
+    /// Adds the driver the statement `s` calls to `g`, or says that it calls none. `tail` is the name the driver chosen by
+    /// [`DISPATCH`] goes by.
+    fn sub_driver(&self, s: &str, scope: &str, g: &mut Graph) -> bool {
+        let Some((_, path, _)) = call(s) else { return false };
+        let func = path.rsplit("::").next().unwrap_or("");
+        let func = if path == "tail" { self.tail } else { func };
+        let home = if func == self.tail { Some("tails") } else { SUB_DRIVERS.iter().find(|(d, _)| *d == func).map(|(_, f)| *f) };
+        let Some(home) = home else { return false };
+        self.driver(home, func, scope, g);
+        true
+    }
+
+    /// Adds the stage the statement `s` calls to `g`, or says that it calls none this scan knows: a function of a module of
+    /// [`MODULES`] that prints a trace row and does not take the whole state, or one of [`HELPERS`].
+    fn stage(&self, s: &str, file: &str, name: &str, scope: &str, g: &mut Graph) -> bool {
+        let Some((pattern, path, args)) = call(s) else { return false };
+        let (module, func) = path.rsplit_once("::").unwrap_or(("", path));
+        let helper = HELPERS.iter().find(|(h, _)| *h == func);
+        // A stage is named with its module, and bare inside its own module's sub-driver.
+        let home = if module.is_empty() && MODULES.contains(&file) { file } else { module };
+        let home = if helper.is_some() && !MODULES.contains(&home) { "lib" } else { home };
+        if !MODULES.contains(&home) && helper.is_none() {
+            return false;
+        }
+        let Some(fun) = function(&self.texts[home], func) else { return false };
+        if fun.params.iter().any(|(_, ty)| ty.contains("GenState")) {
+            return false;
+        }
+        let mut s = Stage { func: func.to_string(), scope: scope.to_string(), ..Stage::default() };
         match (row(&fun.body), helper) {
             (Some(r), _) => {
-                g.rows.push((r.clone(), gate(open)));
+                g.rows.push((r.clone(), scope.to_string()));
                 (s.id, s.traced) = (r, true);
             }
             (None, Some((_, id))) => s.id = (*id).to_string(),
-            // A pure constructor the driver calls beside a stage (`height_params`).
-            (None, None) => continue,
+            (None, None) => return false,
         }
-        s.scope = gate(open);
-        let before = body[..open - path.len()].rsplit([';', '{', '}']).next().unwrap_or("").trim();
-        assert!(before.is_empty() || before.ends_with('=') && !before.ends_with("=="), "{name}: {func} is called inside `{before}`");
-        last = close(&body, open);
         let replaced = REPLACES.iter().find(|(f, ..)| *f == func).map(|(.., r)| r);
         let made = |g: &Graph, p: &String| g.stages.iter().any(|q| q.writes().contains(p));
-        let args = commas(&body[open + 1..close(&body, open) - 1]);
         assert_eq!(args.len(), fun.params.len(), "{func}: arguments against parameters");
         for (arg, (_, ty)) in args.iter().zip(&fun.params) {
             if ty == "Here" {
@@ -384,7 +434,7 @@ fn walk(texts: &BTreeMap<&str, String>, tail: &str, file: &str, name: &str, scop
                 }
             }
         }
-        for p in bound(&body, open - path.len()) {
+        for p in bound(pattern) {
             s.makes.extend(products(&p));
         }
         for w in s.writes() {
@@ -395,8 +445,8 @@ fn walk(texts: &BTreeMap<&str, String>, tail: &str, file: &str, name: &str, scop
             assert!(made(g, r), "{} ({func}) reads `{r}`, which no earlier stage makes", s.id);
         }
         g.stages.push(s);
+        true
     }
-    last
 }
 
 /// The coarse node of [`pipeline_stage_graph`] a product belongs to.
@@ -596,6 +646,36 @@ fn the_stale_values_are_exactly_the_allowed_ones() {
         assert!(new.is_empty(), "{order}: stale values with no allowance: {new:?}");
         assert!(dead.is_empty(), "{order}: allowances nothing needs any more, delete them: {dead:?}");
     }
+}
+
+/// The hand-written list of the drivers' plain statements: `(driver, text)`.
+fn plain_statements(text: &str) -> BTreeSet<(String, String)> {
+    let part = text.split("\nPLAIN STATEMENTS").nth(1).expect("the plain statements").split("\nORDER RULES").next().unwrap_or("");
+    let lines = part.lines().filter(|l| l.starts_with("    "));
+    lines.map(|l| l.trim().split_once(" | ").unwrap_or_else(|| panic!("a plain statement is `driver | text`: {l}"))).map(|(d, s)| (d.to_string(), s.to_string())).collect()
+}
+
+/// Protects the scan itself: whatever a driver does beside calling stages is on the list a person wrote, so a kernel or a write
+/// put into a driver, a stage behind a new condition or in a closure, a stage without a trace row, a module or a sub-driver
+/// the scan does not know, and a product handed on under another name all fail here, also once the file is regenerated. The
+/// stage modules on disk are the listed ones. MUTATION: put S19h under `if p.climate.currents {`; red.
+#[test]
+fn the_drivers_do_nothing_else() {
+    let listed = plain_statements(&file());
+    let found: BTreeSet<(String, String)> = ORDERS.iter().flat_map(|(_, tail)| scan(tail).plain).collect();
+    let new: Vec<_> = found.difference(&listed).collect();
+    let dead: Vec<_> = listed.difference(&found).collect();
+    assert!(new.is_empty(), "a driver holds statements that are no stage the scan knows: {new:#?}");
+    assert!(dead.is_empty(), "plain statements no driver holds any more, delete them: {dead:#?}");
+    let mut files: Vec<String> = std::fs::read_dir(format!("{ROOT}/src/stages"))
+        .expect("the stage modules")
+        .map(|e| e.expect("an entry").file_name().to_string_lossy().trim_end_matches(".rs").to_string())
+        .filter(|f| f != "mod")
+        .collect();
+    files.sort();
+    let mut modules = MODULES.map(str::to_string);
+    modules.sort();
+    assert_eq!(files, modules, "a stage module the scan does not read");
 }
 
 /// The hand-written order rules for `order`: `(earlier, later, reason)`, each stage by its row name.
