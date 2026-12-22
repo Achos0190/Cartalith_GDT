@@ -582,8 +582,8 @@ impl WorldGen {
         // capability wired to one consumer path and not the other is this
         // file's own documented failure. Inert unless `sdf_rivers` or
         // `sdf_biomes` is up, so no export moves at the default. The forced
-        // lakes too (Ruling BO), as the screen passes them.
-        ctx = ctx.with_map_scale_forced(self.map_width_km, self.forced_lake_mask());
+        // lakes (Ruling BO) and the kept maar lakes (L-07) too, as on screen.
+        ctx = ctx.with_map_scale_forced(self.map_width_km, self.forced_lake_mask(), self.volcano_table());
         if let Some(loaded) = self.asset_pack.as_ref() {
             ctx = ctx.with_splat(SplatTextures {
                 grass: loaded.splat.get("grass"),
@@ -2236,19 +2236,19 @@ struct AtlasFields {
 
 impl AtlasFields {
     /// Recomputes every field the atlas needs from `wg` and `ws` (the struct doc
-    /// says why they are not stored). Same call order and arguments as
-    /// `compute_civilisation`, so the data is what the civ layer scored against.
+    /// says why they are not stored), in `compute_civilisation`'s call order. Its water is that function's too,
+    /// forced lakes included (Ruling BO; left out, so exported as land, until 2026-12-22: L-05, Ruling LC item 18).
     fn build(wg: &WorldGen, ws: &cartalith_engine::WorldState) -> Self {
         let (gw, gh) = (wg.gw as usize, wg.gh as usize);
         let (world, sea) = (wg.world, wg.sea_level);
         let map_width_km = wg.map_width_km;
         let biome_k = wg.params.civ.biome_k;
 
-        // Ruling CC's floor, as `compute_civilisation` applies it
-        // (`render::water_bodies_floored`); no forced-lake mask, as before.
+        // Ruling CC's floor and Ruling BO's forced lakes, as
+        // `compute_civilisation` applies them (`render::water_bodies_floored`).
         // Owner Ruling DJ item 2: the maar lakes kept, as the civ layer keeps them.
         // Ruling ET: and the water balance, as the civ layer applies it.
-        let wb = render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, gw, gh, sea, world, None, ws.volcanoes.as_deref().map(|v| v.as_slice()), render::LakeBalanceInputs::when(wg.params.lake_balance, wg.params.lake_inflow_fill, Some(&ws.flow_discharge), &ws.temperature));
+        let wb = render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, gw, gh, sea, world, wg.forced_lake_mask(), ws.volcanoes.as_deref().map(|v| v.as_slice()), render::LakeBalanceInputs::when(wg.params.lake_balance, wg.params.lake_inflow_fill, Some(&ws.flow_discharge), &ws.temperature));
         let biome = cartalith_civ::build_biome_raster(&wb.classification, &ws.temperature, &ws.rainfall);
         let soil_slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, world);
         let lithology = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea);

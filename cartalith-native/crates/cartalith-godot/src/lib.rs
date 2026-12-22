@@ -8871,6 +8871,17 @@ impl WorldGen {
         self.forced_lakes.as_deref().filter(|m| m.len() == n && n > 0)
     }
 
+    /// The world's volcano table (`WorldState::volcanoes`), whose maar rows
+    /// keep their lakes under every water rule (Ruling DJ item 2). `None` for
+    /// a loaded save or a world without one, never an empty table standing in
+    /// for it. The `keep` argument of the classifiers in `render.rs`.
+    pub(crate) fn volcano_table(&self) -> Option<&[cartalith_terrain::PlacedEdifice]> {
+        match self.source.as_ref()? {
+            WorldSource::Generated(ws) => ws.volcanoes.as_deref().map(|v| v.as_slice()),
+            WorldSource::Loaded(_) => None,
+        }
+    }
+
     /// This instance's persistent parameters with the four call-argument
     /// fields filled in. The single place `gw`/`gh`/`seed`/`map_width_km`
     /// enter a `WorldParams` — everything else comes from `self.params`
@@ -14079,8 +14090,9 @@ impl WorldGen {
         // `sdf_rivers`/`sdf_biomes` is up; `export_raster.rs::export_render`
         // attaches the same one, so screen and PNG cannot disagree. Ruling
         // BO: the forced lakes `lakes` already draws, so `sdf_biomes` bands
-        // their shores as it bands a natural lake's.
-        ctx = ctx.with_map_scale_forced(self.map_width_km, self.forced_lake_mask());
+        // their shores as it bands a natural lake's; the volcano table for the
+        // maar lakes `lakes` keeps (L-07).
+        ctx = ctx.with_map_scale_forced(self.map_width_km, self.forced_lake_mask(), self.volcano_table());
         // Ruling CN's colour paint (CP-2): after the map scale, which its
         // kilometres need; inert layers are not attached (`with_colour_paint`).
         ctx = ctx.with_colour_paint(self.colour_paint_layer());
@@ -17069,7 +17081,7 @@ impl WorldGen {
         // Same attachment as `build_color_texture` above: the sculpt preview
         // is the same picture with a drafted heightfield, so it has to take
         // the same stages or the preview stops predicting the commit.
-        .with_map_scale_forced(self.map_width_km, self.forced_lake_mask())
+        .with_map_scale_forced(self.map_width_km, self.forced_lake_mask(), self.volcano_table())
         .with_lakes(&lakes)
         .with_water_detail(&preview_fill, &preview_playa)
         // Ruling CN: the preview is the map with a drafted heightfield, so it

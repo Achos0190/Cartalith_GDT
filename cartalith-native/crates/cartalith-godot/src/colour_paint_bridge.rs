@@ -359,8 +359,8 @@ impl WorldGen {
 
     /// How many land-only marks lie wholly on water now -- the map-width notice's *"3 now on water
     /// are hidden"* (`COLOUR_PAINT_SCOPE.md` §17 Q5). A mark counts when **every vertex** of its
-    /// shape is on a water cell (the world's own ocean and lake classification when it has one,
-    /// else a height below sea level), in any layer, hidden ones included. A mark that has a vertex
+    /// shape is on a water cell (the civ layer's ocean and lake classification when there is
+    /// one, else the water the map draws), in any layer, hidden ones included. A mark that has a vertex
     /// on land, or that paints water (`land_only` off), never counts. **Absent** (not `0`) when
     /// no world is open or there is no paint, so a caller never reads "none" for "unknown".
     #[func]
@@ -378,7 +378,10 @@ impl WorldGen {
         if field.len() < gw * gh {
             return Variant::nil();
         }
-        let wb = self.civ.as_ref().map(|c| c.water_bodies.as_slice()).filter(|w| w.len() >= gw * gh);
+        // Without a civ layer, the water the map draws, forced and maar lakes
+        // included (until 2026-12-22 only below-sea ground counted, OG-11a).
+        let drawn = if self.civ.is_none() { self.drawn_water_classification() } else { None };
+        let wb = self.civ.as_ref().map(|c| c.water_bodies.as_slice()).or(drawn.as_deref()).filter(|w| w.len() >= gw * gh);
         let kpc = self.map_width_km / gw as f64;
         let on_water = |p: &[f64; 2]| -> bool {
             let (cx, cy) = ((p[0] / kpc).floor(), (p[1] / kpc).floor());

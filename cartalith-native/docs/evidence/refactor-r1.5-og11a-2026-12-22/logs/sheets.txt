@@ -1,0 +1,20 @@
+L-05 lake cells in the whole atlas [np.int64(19715), np.int64(19817)] cells that differ 102 of them now lake 102
+    classes.png changed cells per channel [102, 0, 0]
+    habitat.png changed cells per channel [0, 0, 0]
+    resources_a.png changed cells per channel [0, 0, 0]
+    resources_b.png changed cells per channel [0, 0, 0]
+    resources_c.png changed cells per channel [0, 0, 0]
+    resources_d.png changed cells per channel [0, 0, 0]
+    resources_e.png changed cells per channel [0, 0, 0]
+    settlement.png changed cells per channel [282, 0, 0]
+1_atlas_forced_lake.png (1212, 726)
+L-06 pixels that differ 102
+2_paint_on_forced_lake.png (1212, 726)
+L-07 maar_12345.png (655, 1024) moved pixels 0 largest move 0
+L-07 maar_31337.png (655, 1024) moved pixels 0 largest move 0
+L-07 maar_4242.png (655, 1024) moved pixels 0 largest move 0
+L-07 maar_483920.png (655, 1024) moved pixels 0 largest move 0
+L-07 maar_707.png (655, 1024) moved pixels 0 largest move 0
+L-07 maar_810621.png (655, 1024) moved pixels 802 largest move 21
+L-07 shown: maar_810621.png at (407, 601) moved pixels in window 789 mean move of those 4.2 of 765
+3_maar_lake_biome_band.png (1808, 726)

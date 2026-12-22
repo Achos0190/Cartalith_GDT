@@ -6092,21 +6092,16 @@ impl WorldGen {
         if let Some(civ) = self.civ.as_ref().filter(|c| c.water_bodies.len() == n) {
             return std::sync::Arc::from(civ.water_bodies.as_slice());
         }
-        let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
-        // Otherwise classified from the terrain -- from either source: a
-        // project reopened with its substrate is `Generated` (§8.3), and this
-        // used to answer all-land for it because only `Loaded` was matched.
-        // Owner Ruling DJ item 2: a generated world's table keeps its maar
-        // lakes under the floor, as the drawn map does.
-        let (field, rain, table, balance): (&[f32], &[f32], Option<&[cartalith_terrain::PlacedEdifice]>, Option<crate::render::LakeBalanceInputs>) = match self.source.as_ref() {
-            Some(WorldSource::Loaded(save)) => (&save.fields.heightmap, &save.fields.rainfall, None, None),
-            Some(WorldSource::Generated(ws)) => (&ws.field, &ws.rainfall, ws.volcanoes.as_deref().map(|v| v.as_slice()), crate::render::LakeBalanceInputs::when(self.params.lake_balance, self.params.lake_inflow_fill, Some(&ws.flow_discharge), &ws.temperature)),
-            // No world: nothing to classify.
-            None => return std::sync::Arc::from(vec![0u8; n].as_slice()),
-        };
-        // Ruling CC's floor, as the drawn map applies it; no mask, as before.
-        let wb = crate::render::water_bodies_floored_balanced(field, rain, gw, gh, self.sea_level, self.world, None, table, balance);
-        std::sync::Arc::from(wb.classification.as_slice())
+        // Otherwise the water the map draws (`WorldGen::drawn_water_bodies`),
+        // for a project without a civ layer: the floor, the balance, the maar
+        // lakes, and the forced lakes `project_open` has merged by now. Until
+        // 2026-12-22 this arm classified by itself and left the forced lakes
+        // out, so paint landed on them (L-06, Ruling LC item 18). A world the
+        // classifier cannot read, or none, has nothing to gate: all land.
+        match self.drawn_water_bodies() {
+            Some(wb) if wb.classification.len() == n => std::sync::Arc::from(wb.classification),
+            _ => std::sync::Arc::from(vec![0u8; n]),
+        }
     }
 
     /// [`Self::sculpt_restore_document`]'s body, shared with
