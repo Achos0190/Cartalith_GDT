@@ -1083,8 +1083,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("regen_keep.rs", 1462),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): its unit tests.
     ("regen_keep_tests.rs", 758),
-    // 0 + 302: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
-    ("regen_turn.rs", 302),
+    // 0 + 326: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
+    ("regen_turn.rs", 326),
     ("region_edit_bridge.rs", 39),
     ("render.rs", 16764),
     ("river_delta.rs", 2101),

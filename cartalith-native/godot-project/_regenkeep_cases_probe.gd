@@ -164,15 +164,30 @@ func _marks(g: WorldGen) -> Dictionary:
 	var ways := []
 	while not g.way_get("manual", ways.size()).is_empty():
 		ways.append(Array(g.way_get("manual", ways.size())["points"]).map(func(p): return snappedf(p.x, 0.01)))
-	return {"labels": col.call(g.label_list(), "text"), "pins": col.call(g.poi_list(), "name"), "icons": col.call(g.icon_list(), "slot"), "ways": ways,
+	# Three kinds are kept by a key that holds a cell, or have no readout: read from a saved project.
+	var z := ZIPReader.new()
+	g.project_save_with_documents(_out.path_join("marks.ctl"), g.project_engine_built_documents())
+	z.open(_out.path_join("marks.ctl"))
+	var doc := func(n: String) -> Dictionary: return JSON.parse_string(z.read_file(n).get_string_from_utf8())
+	var towns: Array = doc.call("entities/town_layouts.json").get("towns", [])
+	var saved := {
+		"label edits": doc.call("annotations/labels.json").get("auto_overrides", []).map(func(o): return [snappedf(o["label"]["x"] - float(String(o["key"]).split("|")[-2]), 0.1), snappedf(o["label"]["x"], 0.001)]),
+		"landmark names": doc.call("entities/landmarks.json").get("user_names", {}).keys().map(func(k): return ["", float(String(k).split("@")[1])]),
+		"frozen towns": towns.map(func(t): return ["", float(t["recipe"]["cell"][0])]),
+		"routes": doc.call("entities/ways.json").get("routes", []).map(func(r): return r["points"].map(func(p): return snappedf(p[0], 0.01)))}
+	z.close()
+	saved.merge({"labels": col.call(g.label_list(), "text"), "pins": col.call(g.poi_list(), "name"), "icons": col.call(g.icon_list(), "slot"), "ways": ways,
 		"journeys": g.journey_list().map(func(j): return Array(g.journey_get(j["id"])["points"]).map(func(p): return snappedf(p.x, 0.01))),
 		"conflicts": g.conflict_list().map(func(c): return Array(c["points"]).map(func(p): return snappedf(p.x, 0.01))),
-		"lakes": _lakes(g), "paint": _painted(g), "region": [["", float(g.region_get().get("x", -1))]], "colour marks": _colour(g)}
+		"lakes": _lakes(g), "paint": _painted(g), "region": [["", float(g.region_get().get("x", -1))]], "colour marks": _colour(g)})
+	return saved
 
 ## Each colour mark's points, in columns, west to east by its first point.
 func _colour(g: WorldGen) -> Array:
 	var a := []
-	for l in (JSON.parse_string(g.colour_paint_document()) if g.colour_paint_document() != "" else {"layers": []}).get("layers", []):
+	var doc: Dictionary = JSON.parse_string(g.colour_paint_document()) if g.colour_paint_document() != "" else {"marks": []}
+	# One default layer is written without the layers around it.
+	for l in doc.get("layers", [doc]):
 		for m in l["marks"]:
 			a.append(m["shape"]["points_km"].map(func(p): return snappedf(p[0] * g.get_width() / KM, 0.01)))
 	a.sort_custom(func(p, q): return p[0] < q[0])
@@ -212,6 +227,13 @@ func together() -> void:
 	g.way_commit()
 	g.conflict_add({"name": "War", "kind": "siege", "start_year": 1, "sides": [1, 2], "points": PackedVector2Array([Vector2(130, 50), Vector2(140, 52)])})
 	g.region_set(20.0, 20.0, 30.0, 10.0)
+	g.labels_generate({})
+	_step("a generated label edited", bool(g.auto_label_set(String(g.auto_label_list()[0]["key"]), {"text": "Mine"}).get("ok", false)))
+	g.landmark_run()
+	_step("a landmark named", g.landmark_set_user_name(String(g.landmark_names()[0]["key"]), "Old Smoky"))
+	for i in range(t.size()):
+		if g.town_frozen_count() == 0:
+			g.town_freeze(i)
 	for x in [100.0, 480.0]:
 		g.colour_paint_add_mark(JSON.stringify({"shape": {"kind": "line", "points_km": [[x, 100.0], [x + 40.0, 140.0]], "radius_km": 6.0}, "rgb": [200, 120, 40], "opacity": 0.8, "hardness": 0.5, "blend": "colour", "land_only": true}))
 	g.paint_set_layer("biome")
@@ -255,7 +277,8 @@ func together() -> void:
 		var colour := func(l: Array) -> Array:
 			l.sort_custom(func(p, q): return p[0] < q[0])
 			return l
-		return {"labels": row.call(before["labels"]), "pins": row.call(before["pins"]), "icons": row.call(before["icons"]), "ways": line.call(before["ways"]),
+		return {"label edits": row.call(before["label edits"]), "landmark names": row.call(before["landmark names"]), "frozen towns": row.call(before["frozen towns"]),
+			"routes": line.call(before["routes"]), "labels": row.call(before["labels"]), "pins": row.call(before["pins"]), "icons": row.call(before["icons"]), "ways": line.call(before["ways"]),
 			"journeys": line.call(before["journeys"]), "conflicts": line.call(before["conflicts"]), "lakes": grid.call(before["lakes"]), "paint": grid.call(before["paint"]), "region": row.call(before["region"]), "colour marks": colour.call(line.call(before["colour marks"]))}
 	var want: Dictionary = moved.call(was, off)
 	var now := _marks(g)
@@ -330,6 +353,8 @@ func centre() -> void:
 	g.sculpt_commit("before the turn")
 	g.recompute_civilisation()
 	was = _towns(g)
+	var owned: int = int(g.sample_cell(town["x"], town["y"]).get("controlling_faction", -1))
+	_step("premise: a painted border", owned == 2, owned)
 	var painted: int = _rows_count(g, "painted_cells")
 	var claimed: int = _rows_count(g, "claimed_cells")
 	var off := int(g.center_landmasses().get("offset", 0))
@@ -351,6 +376,7 @@ func centre() -> void:
 			var at := func(id): return now.has(id) and int(now[id]["x"]) == int(there.call(was[id]["x"])) and now[id]["y"] == was[id]["y"] and now[id]["name"] == was[id]["name"]
 			var back := was.keys().filter(at)
 			_step(tag + "every settlement is back on its land, under its id", back.size() == was.size(), "%d of %d" % [back.size(), was.size()])
+			_step(tag + "the painted border is where the town is", int(w.sample_cell(int(there.call(float(town["x"]))), town["y"]).get("controlling_faction", -1)) == owned)
 			_step(tag + "the paint too", _rows_count(w, "painted_cells") == painted and _rows_count(w, "claimed_cells") == claimed)
 			_step(tag + "nothing to report", w.regenerate_unfitted().is_empty(), w.regenerate_unfitted())
 			w.sculpt_commit("nothing")

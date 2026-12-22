@@ -17,6 +17,7 @@
 
 use crate::regen_keep::{self as rk, Flag, HeightLog, HeightOp};
 use crate::sculpt_bridge::SculptEditor;
+use crate::town_layout_bridge::FrozenTown;
 use crate::{CivData, WorldGen};
 use cartalith_civ::timeline::TerritoryFrame;
 use cartalith_civ::travel_library::Journey;
@@ -89,6 +90,16 @@ impl Turn {
     fn journey(self, j: &mut Journey) {
         j.route.breaks = self.line(&mut j.route.points, &j.route.breaks);
         j.resupply_stops.iter_mut().for_each(|s| s.x = self.x(s.x));
+    }
+
+    /// Turns a frozen town: the cell it was laid out at, to which its drawing is relative, and where its pins were.
+    fn town(self, row: &mut FrozenTown) {
+        if let Some([x, y]) = town_cell(&row.row) {
+            row.row["recipe"]["cell"] = serde_json::json!([self.col(x), y]);
+        }
+        for a in row.anchors.values_mut() {
+            a.at.0 = (a.at.0 - self.off as i64 * ANCHOR_UNITS).rem_euclid(self.gw as i64 * ANCHOR_UNITS);
+        }
     }
 
     /// The turned rectangle, and whether it was cut: one that the new edge would cut in two keeps its wider part.
@@ -310,13 +321,7 @@ impl WorldGen {
 
         let towns = Arc::make_mut(&mut self.town_layouts);
         for row in towns.rows.values_mut() {
-            let row = Arc::make_mut(row);
-            if let Some([x, y]) = town_cell(&row.row) {
-                row.row["recipe"]["cell"] = serde_json::json!([t.col(x), y]);
-            }
-            for a in row.anchors.values_mut() {
-                a.at.0 = (a.at.0 - t.off as i64 * ANCHOR_UNITS).rem_euclid(gw as i64 * ANCHOR_UNITS);
-            }
+            t.town(Arc::make_mut(row));
         }
 
         let notes = self.vault.store.links.iter().filter(|l| l.entity_kind.known() == Some(cartalith_vault::links::EntityKind::Landmark)).count();
@@ -408,6 +413,19 @@ mod tests {
         T.journey(&mut j);
         assert_eq!((j.route.points, j.route.breaks), (vec![(254.0, 5.0), (1.0, 5.0)], vec![1]));
         assert_eq!(j.resupply_stops.iter().map(|s| s.x).collect::<Vec<_>>(), vec![255.0, 0.5]);
+    }
+
+    /// Protects: a frozen town turns with its land: its cell and its pins, across the edge too; nothing else of it moves.
+    #[test]
+    fn a_frozen_town_turns_with_its_pins() {
+        use crate::town_layout_bridge::StoredAnchor;
+        use cartalith_civ::town_freeze::{Anchor, FeatKind};
+        let pin = |x: i64| StoredAnchor { a: Anchor { kind: FeatKind::Ground, fid: None, off: (3, 4), tag: String::new(), u: None }, at: (x, 2000), detached: false };
+        let row = serde_json::json!({"id": 5, "recipe": {"cell": [120, 9], "pop": 7}});
+        let mut t = FrozenTown { id: 5, row, layout: None, problem: None, anchors: BTreeMap::from([(1, pin(120_500)), (2, pin(109_250))]) };
+        T.town(&mut t);
+        assert_eq!(t.row, serde_json::json!({"id": 5, "recipe": {"cell": [10, 9], "pop": 7}}));
+        assert_eq!(t.anchors.values().map(|a| a.at).collect::<Vec<_>>(), vec![(10_500, 2000), (255_250, 2000)]);
     }
 
     /// Protects: a recorded year turns with the layer, in both ways its borders are kept.
