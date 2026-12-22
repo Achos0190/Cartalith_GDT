@@ -3412,3 +3412,5 @@ new work it takes effect in planning now: no new switch is designed to outlive t
 26. **The lake fixes are approved on their pictures** (owner, 2026-12-22, OG-10): `r1.5-og11a-lakes` (L-05, L-06, L-07 and
     two more paint paths) merges once checked; its H-02 assert only together with NQ-5's wiring. **"Center landmasses"
     turns the forced lakes too**, fixed now with the regenerate work.
+27. **"Center landmasses" moves the user's marks at the moment it is pressed** (owner, 2026-12-22): everything placed by
+    hand turns with the land at once, not at the next regenerate.
