@@ -238,6 +238,7 @@ static func summary(rows: Array) -> String:
 static func button(parent: Control, app: Node, bridge: EngineBridge) -> Button:
 	var b := DccWidgets.action(parent, "Waiting list…", func(): app.open_waiting_list())
 	b.name = "WaitingListButton"
+	b.set_meta(DccWidgets.UNCOUNTED_META, true)
 	b.tooltip_text = "Settlements and other work of yours that have no place in this world. Put a settlement back on the map from here."
 	var watch := Watch.new()
 	watch.count = func() -> int: return 0 if bridge.generating else shown_rows(bridge.regenerate_unfitted()).size()

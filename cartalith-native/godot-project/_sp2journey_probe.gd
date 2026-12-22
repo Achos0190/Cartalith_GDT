@@ -221,18 +221,18 @@ func _ready() -> void:
 	times.sort()
 	print("SP2 journey_positions(): median %.1f ms (min %.1f .. max %.1f), n=%d" % [times[times.size() / 2], times[0], times[-1], times.size()])
 
-	# -- regenerate: the journey is re-snapped, not dropped -------------------
+	# -- regenerate: the open world made again keeps the journey as it was drawn (FX-08b); only over changed ground is it
+	#    laid again (`_regenkeep_cases_probe.gd`, `journey`) -------------------
+	var drawn: Dictionary = bridge.journey_get(jid)
 	app._run_pipeline()
 	waited = 0
 	while app.bridge.generating and waited < 2400:
 		await get_tree().process_frame
 		waited += 1
 	await _frames(8)
-	var report: Array = bridge.journey_resnap_report()
-	print("SP2 re-snap report: %s" % [report])
 	var kept: Dictionary = bridge.journey_get(jid)
-	_check("regenerate (same seed): the journey survives with its id", not kept.is_empty(), str(report))
-	_check("and the report says resnapped", report.size() == 1 and String(report[0].get("outcome")) == "resnapped", str(report))
+	_check("regenerate (same seed): the journey survives with its id", not kept.is_empty())
+	_check("and with the route as drawn", kept.get("points") == drawn.get("points") and drawn.has("points"), str(bridge.regenerate_unfitted()))
 	app.tl_set_year(year0)
 	app.tl_set_day(mid_day)
 	var pr := _pos(jid)

@@ -223,12 +223,17 @@ static func _fill_category_count(body: Node, label: Label) -> void:
 	var n := _count_controls(body)
 	label.text = "%d" % n if n > 0 else ""
 
+## On a control that is there only now and then, so that a category's count does not promise it (FX-08b's Waiting list).
+const UNCOUNTED_META := "dcc_uncounted"
+
 ## Recursive control counter behind [`_fill_category_count`]: `SpinBox` and
 ## `OptionButton` count once and are not descended (their internals are several
 ## controls), buttons/ranges/line and text edits count once, containers recurse.
 static func _count_controls(node: Node) -> int:
 	var n := 0
 	for child in node.get_children():
+		if child.has_meta(UNCOUNTED_META):
+			continue
 		if child is SpinBox or child is OptionButton:
 			n += 1
 			continue
