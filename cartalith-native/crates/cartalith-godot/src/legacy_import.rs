@@ -12,8 +12,8 @@
 //! everything built here sits over a terrain-only world: it is drawn and
 //! edited, and every readout that needs flow, channels or the tectonic grids
 //! refuses -- with `substrate::LEGACY_NEEDS_SUBSTRATE`, not the tree
-//! project's `NEEDS_SUBSTRATE`, because regenerating would discard what this
-//! module imported (`WorldGen::loaded_legacy_zip` carries which it is).
+//! project's `NEEDS_SUBSTRATE`, because regenerating makes another land than
+//! the browser app's (`WorldGen::loaded_legacy_zip` carries which it is).
 //! Nothing here recomputes anything.
 
 use crate::civ_roster_bridge::{FactionEntry, FactionRoster, PlaceExtras, PlaceExtrasTable};

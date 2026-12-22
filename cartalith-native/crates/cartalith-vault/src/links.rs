@@ -35,7 +35,7 @@
 //!
 //! | Entity | Key | Stability |
 //! |---|---|---|
-//! | Settlement | `NamedSettlement::tid` | Stable across edits, renames and moves within a session. **Not** across save/load — civ is not saved — nor across a fresh `generate()`. |
+//! | Settlement | `NamedSettlement::tid` | Stable across edits, renames and moves within a session. Also across save/load and a same-seed regenerate (`regenerate_sized`), which matches a settlement to its place; not across a `generate()`, which makes another world. |
 //! | Province | `Province::id` | Re-derived by every `civ_recompute()`; a province that gains or loses a seed settlement can change id. |
 //! | Continent | landmass component index | Re-derived from the height field; any terrain edit that merges or splits a landmass renumbers it. |
 //! | Faction | `faction_roster` row index | Stable while the roster is; `civ_remove_faction` renumbers the rows above the one removed. |

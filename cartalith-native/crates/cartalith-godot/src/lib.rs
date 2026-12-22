@@ -8330,9 +8330,8 @@ struct WorldGen {
     /// `load_save`, the one place a `Loaded` world is first installed, and
     /// read only by [`Self::full_world_refusal`] and the other refusals that
     /// explain a `Loaded` world: the two cases need different advice, because
-    /// regenerating a legacy import throws away the settlements, labels and
-    /// icons Ruling AU imported, and nothing carries them across a regenerate
-    /// (`release_world` drops all three). Meaningless for a `Generated` world.
+    /// regenerating a legacy import makes its land again by this app's rules,
+    /// which is not the browser app's land. Meaningless for a `Generated` world.
     loaded_legacy_zip: bool,
     /// Bumped on **every** assignment to [`Self::source`] — the sites
     /// `git grep -n 'self\.source = ' crates/cartalith-godot/src` finds — and
