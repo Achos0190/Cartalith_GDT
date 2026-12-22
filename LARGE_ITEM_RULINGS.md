@@ -3342,19 +3342,6 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
       off, is met by never reaching zero).
     - **Ages stay evenly spread,** so a sharp young crater is rare. The design's "a few sharp young ones" is dropped.
     C-6b still shows its frames first (OG-10).
-
-## Ruling LD: work on the globe (owner, 2026-12-22)
-
-The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
-become a thing also in cartalith to create on a globe"*. Asked how far, they chose **"Work on the globe"**: a globe is a
-place to create on, so painting, sculpting and placing things happen directly on it, besides seeing the world on it and
-computing plates on the sphere (Ruling IV). Asked when, they chose **with world-scale terrain**, after the refactor.
-
-- **It amends Ruling IS item 1** ("keep the map ... no spherical fly-through"): a globe view and editing on it are now
-  wanted. The rest of IS stands, including the bar that a 40 075 km world zoomed to 200 km looks like a native map.
-- **Not decided:** whether the world model itself moves off the equirectangular grid, or the globe is a view and an input
-  surface over today's grid. That is the design's first question, with the cost of each.
-- **Nothing is built before the refactor closes.** Fable designs it with world-scale terrain (Fable's scope, 2026-12-06).
 21. **Night answers** (owner, 2026-12-22):
     - **The remaining maths calls are matched to the reference too, the town generator first** (new step FX-10c, after
       FX-10b): ported `sin`, `cos`, `atan2`, `log`, `log10` and `acos` lines take their helper.
@@ -3388,6 +3375,27 @@ computing plates on the sphere (Ruling IV). Asked when, they chose **with world-
       keep at least about 60 % of their size. Pictures first.
     - **The faction names in CIVIL's "Territory, food and resources" are fixed now** (`_fill_faction_economy` used the
       faction id as an array index).
+25. **Wide rivers approved on their pictures** (owner, 2026-12-22, OG-10): `r1.5-shell-followup` merges once checked. **The
+    town framing will also read the drawn river** (`drawn_river`), as its own step with pictures: hamlet 86 on seed 1200
+    loses its river because the frame follows the town model's river instead.
+26. **The lake fixes are approved on their pictures** (owner, 2026-12-22, OG-10): `r1.5-og11a-lakes` (L-05, L-06, L-07 and
+    two more paint paths) merges once checked; its H-02 assert only together with NQ-5's wiring. **"Center landmasses"
+    turns the forced lakes too**, fixed now with the regenerate work.
+27. **"Center landmasses" moves the user's marks at the moment it is pressed** (owner, 2026-12-22): everything placed by
+    hand turns with the land at once, not at the next regenerate.
+
+## Ruling LD: work on the globe (owner, 2026-12-22)
+
+The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
+become a thing also in cartalith to create on a globe"*. Asked how far, they chose **"Work on the globe"**: a globe is a
+place to create on, so painting, sculpting and placing things happen directly on it, besides seeing the world on it and
+computing plates on the sphere (Ruling IV). Asked when, they chose **with world-scale terrain**, after the refactor.
+
+- **It amends Ruling IS item 1** ("keep the map ... no spherical fly-through"): a globe view and editing on it are now
+  wanted. The rest of IS stands, including the bar that a 40 075 km world zoomed to 200 km looks like a native map.
+- **Not decided:** whether the world model itself moves off the equirectangular grid, or the globe is a view and an input
+  surface over today's grid. That is the design's first question, with the cost of each.
+- **Nothing is built before the refactor closes.** Fable designs it with world-scale terrain (Fable's scope, 2026-12-06).
 
 ## Ruling LE: our own standard instead of the HTML (owner, 2026-12-22)
 
@@ -3403,14 +3411,3 @@ computing plates on the sphere (Ruling IV). Asked when, they chose **with world-
 
 This ends `PARITY_TESTING.md`'s premise and amends Ruling LC item 2 ("JS goldens never move") from that moment on. For
 new work it takes effect in planning now: no new switch is designed to outlive the owner's approval only for parity.
-
-(Ruling LC, continued)
-
-25. **Wide rivers approved on their pictures** (owner, 2026-12-22, OG-10): `r1.5-shell-followup` merges once checked. **The
-    town framing will also read the drawn river** (`drawn_river`), as its own step with pictures: hamlet 86 on seed 1200
-    loses its river because the frame follows the town model's river instead.
-26. **The lake fixes are approved on their pictures** (owner, 2026-12-22, OG-10): `r1.5-og11a-lakes` (L-05, L-06, L-07 and
-    two more paint paths) merges once checked; its H-02 assert only together with NQ-5's wiring. **"Center landmasses"
-    turns the forced lakes too**, fixed now with the regenerate work.
-27. **"Center landmasses" moves the user's marks at the moment it is pressed** (owner, 2026-12-22): everything placed by
-    hand turns with the land at once, not at the next regenerate.
