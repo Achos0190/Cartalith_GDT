@@ -1,0 +1,33 @@
+I-9, the reference part of the graph file unchanged: True
+ok      replacing_stages_replace
+FAILED  causal_i4_the_ice_reads_the_climate_of_the_land_it_meets - should panic
+FAILED  causal_i3_every_world_ends_in_a_climate_refresh - should panic
+FAILED  causal_i10_the_coast_is_held_before_the_rivers - should panic
+FAILED  causal_i1_the_carve_is_the_last_field_writer - should panic
+ok      the_tail_switch_is_read_once
+ok      the_recorded_worlds_follow_the_graph
+ok      the_order_rules_hold
+ok      no_stage_is_lost_between_the_orders
+FAILED  the_placements_are_the_listed_ones
+ok      the_drivers_do_nothing_else
+ok      the_graph_file_matches_the_source
+FAILED  the_stale_values_are_exactly_the_allowed_ones
+ok      todays_invariants_hold
+        note: test did not panic as expected at crates\cartalith-engine\tests\stage_graph.rs:838:4
+        note: test did not panic as expected at crates\cartalith-engine\tests\stage_graph.rs:823:4
+        note: test did not panic as expected at crates\cartalith-engine\tests\stage_graph.rs:845:4
+        note: test did not panic as expected at crates\cartalith-engine\tests\stage_graph.rs:815:4
+        causal: stale values with no allowance: [("volcanoes", "rainfall")]
+ok      invariants::i8_the_volcano_table_keeps_its_order
+ok      invariants::i10_no_settled_land_ends_under_the_sea
+FAILED  invariants::causal_i2_the_river_floor_is_the_land - should panic
+ok      invariants::no_world_keeps_an_uncomputed_climate
+FAILED  invariants::causal_i3_the_stored_climate_is_the_lands_own - should panic
+        note: test did not panic as expected at crates\cartalith-engine\tests\stage_reference.rs:472:8
+        note: test did not panic as expected at crates\cartalith-engine\tests\stage_reference.rs:485:8
+stale values this order adds: ['volcanoes <- rainfall']
+allowances it no longer needs: ['field <- flow_discharge', 'flow_discharge <- rainfall', 'geology <- flow_discharge', 'river <- field', 'river <- geology']
+of the six marked C-2, still there:
+    temperature <- field | C1 | S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
+    rainfall <- field | S17 C1 | S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
+    flow_discharge <- field | C1 | S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g

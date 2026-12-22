@@ -35,6 +35,9 @@
 //! module only has to stay in the same order, which
 //! `progress::tests::stage_names_match_the_declared_count` pins.
 //!
+//! The marks of stages 5 to 7 are in the tail drivers (`tails.rs`), where those stages are called; the rest are in
+//! `generate_terrain_inner` itself.
+//!
 //!  0. **Planet** -- no code of its own in `generate_terrain_inner`
 //!     (`planet.g`/`axial_tilt_deg`/`rotation_hours` are read later, by
 //!     craters and ocean currents, not computed here). Ticked through at

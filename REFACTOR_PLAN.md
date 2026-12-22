@@ -142,6 +142,15 @@ given, it is R0's and will drift. Counts state the command that produced them.
   - `apply_saved_state` first writes every `LOADS_WHEN_ABSENT` row, then the save's own keys.
   - A key in that list that the save lacks therefore loads with the row's value (off for generation rules). Its doc says *"a regenerate from the save's parameters must reproduce that world"* (the Ruling EV convention).
   - A key **not** in the list keeps the value already in the live table (`lib.rs`'s `apply_saved_state(&mut self.params, …)`). For a hidden switch no surface can change, that value is `params::defaults`'s: on.
+  - **Corrected 2026-12-22 (review of the C-2 preparation, its point 6): that last step is not enough.** The live table is
+    never reset when a project opens, so one save holding an explicit `false` switches the fix off for every later
+    project and new world until a restart. Therefore, for every switch of this kind:
+    1. the commit that adds it, off, adds the struct field only and **no `PARAMS` row** (a row would write `false` into
+       every project saved meanwhile);
+    2. before the first switch-on, `apply_saved_state` ends by setting every key of `R15_FIXES` to its app default,
+       whatever the save says, with a test (a save with `false`, then one without the key, then a new world: all on);
+    3. the switch-on commit adds default, row, `NOT_OFFERED`, `EXCLUDED`, `JS_PATHS` and `R15_FIXES` together;
+    4. a rollback removes the row with the switch.
   - So leaving the new switches out of the list makes an old save regenerate with the fix. That is Ruling LC item 1, citing LA (ar): *"Saved worlds regenerate with the fix"*.
   - This is a deliberate exception to the EV convention for R1.5's fixes only (`DECISIONS.md` §7p, amendment of 2026-12-21; Ruling LC item 12), and each switch-on commit's §7p line says so.
 - Tests that each switch-on must extend:

@@ -1,0 +1,10 @@
+control ('SURVIVED', '')
+V1 gate widened: S19h runs the ocean currents when they are switched off: SURVIVED  50-world sweep KILLED (61 lines, first STAGE_TRACE|generate_terrain_inner|S19h refresh|flow_discharge=650c301); engine suite SURVIVED too [235s]
+V2 GPU-only: S4c dispatches with warp_x and warp_y exchanged: SURVIVED  50-world sweep KILLED (735 lines, first STAGE_TRACE|tectonic_substrate|S4c plate_id|plate_id=e9914f9d00f0fbd6); engine suite SURVIVED too [231s]
+V3 GPU-only: S4g does not record that its blur ran: SURVIVED  50-world sweep KILLED (87 lines, first STAGE_TRACE|generate_terrain_inner|S25 world state|sea_level=3fde147ae); engine suite SURVIVED too [257s]
+V4 stale input: S22 is not told a causal belt was drawn: KILLED trace red on 2 (first app_1600:S22 late belt breach), worlds red on 2  [84s]
+V5 gate widened: S5 takes arc islands on the full tier too: SURVIVED  50-world sweep SURVIVED; engine suite SURVIVED too [284s]
+V6 stale sea level: the rock gate converts r_expose at the configured sea: KILLED trace red on 1 (first rock_ws:S19e rock glacial), worlds red on 1  [89s]
+V7 order inside S23: lava benches before the dry craters: SURVIVED  50-world sweep SURVIVED; engine suite SURVIVED too [268s]
+V8 S20 hillslope capped at 1 and not at the world top: KILLED trace red on 1 (first rock_ws:S20d hillslope), worlds red on 1  [73s]
+V9 (the lane's old survivor) S20h clamp before S20g tidal flats: KILLED trace red on 15 (first app_800:S20h clamp), worlds red on 1  [80s]

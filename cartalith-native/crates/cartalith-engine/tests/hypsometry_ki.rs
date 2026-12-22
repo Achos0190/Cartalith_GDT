@@ -46,7 +46,7 @@ fn frozen_land(ws: &WorldState, m: &[f64]) -> f64 {
 /// Ruling IL's share (identity by control flow: the engine passes `None` unless both are on); on, the median sits
 /// between Ruling II's and Ruling IL's, frozen land falls from IL's toward II's, and the belt's plateaus keep their
 /// height. MUTATION: set `hypsometry_ki: true` in `WorldParams::defaults`, drop `p.hypsometry_il &&` from
-/// `generate_terrain_inner`'s `lift_cap_m`, or pass `None` there, and this goes red.
+/// `level_land`'s `lift_cap_m`, or pass `None` there, and this goes red.
 #[test]
 fn bounded_lift_lowers_the_uplands_between_ii_and_il() {
     assert!(!WorldParams::defaults(64, 64, 1).hypsometry_ki, "the parity baseline has no Ruling KI bound");

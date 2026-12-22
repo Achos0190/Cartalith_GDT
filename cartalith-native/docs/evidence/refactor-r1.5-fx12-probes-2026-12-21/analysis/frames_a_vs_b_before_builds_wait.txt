@@ -1,0 +1,56 @@
+ctxphone phone: 22 frames, 1 differ outside the clock/status text (clock/status px 6762)
+    26 px  ctxphone_w_settlement_half.png  x 1072..1079 y 1461..2118
+declutter desktop: 5 frames, 1 differ outside the clock/status text (clock/status px 642)
+    16833 px  declutter_desktop_circles_fit.png  x 382..1318 y 136..831
+declutter phone: 5 frames, 0 differ outside the clock/status text (clock/status px 993)
+declutter tablet: 5 frames, 0 differ outside the clock/status text (clock/status px 789)
+exportdialog desktop: 5 frames, 4 differ outside the clock/status text (clock/status px 848)
+    196 px  _exportdialog_overwrite_desktop.png  x 115..749 y 610..827
+    196 px  _exportdialog_look_desktop.png  x 115..749 y 610..827
+    196 px  _exportdialog_desktop.png  x 115..749 y 610..827
+    184 px  _exportdialog_jpeg_desktop.png  x 115..295 y 610..827
+exportdialog phone: 5 frames, 0 differ outside the clock/status text (clock/status px 0)
+exportdialog tablet: 5 frames, 0 differ outside the clock/status text (clock/status px 344)
+factionhub desktop: 28 frames, 3 differ outside the clock/status text (clock/status px 4019)
+    108 px  factionhub_desktop_settlements.png  x 269..295 y 670..782
+    108 px  factionhub_desktop_identity.png  x 269..295 y 670..782
+    108 px  factionhub_desktop_history.png  x 269..295 y 670..782
+factionhub phone: 29 frames, 0 differ outside the clock/status text (clock/status px 720)
+factionhub tablet: 28 frames, 1 differ outside the clock/status text (clock/status px 4609)
+    5328 px  factionhub_desktop_after_generate.png  x 368..959 y 710..718
+llmpanel desktop: 12 frames, 12 differ outside the clock/status text (clock/status px 2532)
+    3088 px  llm4_desktop_12_retry.png  x 115..1001 y 61..827
+    3088 px  llm3_desktop_9_layout.png  x 115..1001 y 61..827
+    3078 px  llm3_desktop_5_saved.png  x 115..1001 y 61..827
+    3067 px  llm3_desktop_2_ready.png  x 115..1001 y 61..827
+    3063 px  llm3_desktop_4_reply.png  x 115..1001 y 61..827
+    3063 px  llm3_desktop_3_streaming.png  x 115..1001 y 61..827
+    2757 px  llm3_desktop_6_conflict.png  x 115..1001 y 61..827
+    2675 px  llm3_desktop_7_stopped.png  x 115..1001 y 61..827
+llmpanel phone: 12 frames, 12 differ outside the clock/status text (clock/status px 0)
+    850 px  llm3_phone_3_streaming.png  x 78..155 y 95..452
+    784 px  llm3_phone_7_stopped.png  x 73..306 y 95..517
+    693 px  llm3_phone_4_reply.png  x 78..155 y 95..322
+    683 px  llm3_phone_5_saved.png  x 73..155 y 95..322
+    660 px  llm4_phone_11_cap_reached.png  x 78..155 y 95..322
+    660 px  llm4_phone_10_counter.png  x 78..155 y 95..322
+    660 px  llm3_phone_6_conflict.png  x 78..155 y 95..322
+    580 px  llm3_phone_2_ready.png  x 73..155 y 95..322
+llmpanel tablet: 12 frames, 11 differ outside the clock/status text (clock/status px 3132)
+    4187 px  llm3_tablet_6_conflict.png  x 492..875 y 47..291
+    4161 px  llm4_tablet_12_retry.png  x 492..875 y 47..291
+    4161 px  llm3_tablet_9_layout.png  x 492..875 y 47..291
+    4037 px  llm4_tablet_11_cap_reached.png  x 492..875 y 47..291
+    4037 px  llm4_tablet_10_counter.png  x 492..875 y 47..291
+    4008 px  llm3_tablet_5_saved.png  x 492..875 y 47..291
+    3937 px  llm3_tablet_7_stopped.png  x 492..875 y 47..291
+    3855 px  llm3_tablet_4_reply.png  x 492..875 y 47..291
+lmglyph desktop: 4 frames, 2 differ outside the clock/status text (clock/status px 482)
+    180 px  lmglyph_live_selected.png  x 269..1518 y 14..782
+    180 px  lmglyph_live_fit.png  x 269..1518 y 14..782
+polity desktop: 5 frames, 3 differ outside the clock/status text (clock/status px 609)
+    236 px  polity_confirm_dialog.png  x 116..295 y 610..827
+    236 px  polity_before.png  x 116..295 y 610..827
+    236 px  polity_after.png  x 116..295 y 610..827
+townpins desktop: 8 frames, 0 differ outside the clock/status text (clock/status px 1688)
+townpins phone: 8 frames, 0 differ outside the clock/status text (clock/status px 2728)

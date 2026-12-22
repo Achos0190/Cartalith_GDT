@@ -10,8 +10,10 @@ extends Node
 ## Two processes, because `DccShell._touch` is decided once per process from the
 ## command line. Without `--force-touch` this is the DESKTOP leg (1920x1080);
 ## with it, the PHONE leg (1080x2340), where the CIVIL dock is the left sheet
-## and is opened the way a user opens it: `PhoneMenu._go_civilization()`, the
-## MORE ▸ Civilization row.
+## and is opened the way a user opens it: a finger held on the bottom bar's domain
+## cell, slid to CIVIL and lifted (MS-2). Until 2026-12-21 this called
+## `PhoneMenu._go_civilization()`, which MS-4 (`9bae6952`) had removed, so the leg
+## read a hidden dock.
 ##
 ## Flags, after `--`:
 ##   --force-touch   the phone leg (read by `dcc_shell.gd`; echoed here)
@@ -38,7 +40,7 @@ extends Node
 ## desktop, also a rail foot not reading LANDMARKS); a category-level expander
 ## not drawn at the § inset (`INSET_EXPANDERS`); Travel asking for more width
 ## than HEAD's 216; Populate's two buttons not disabled before any world, or not
-## rebuilt enabled over one; on the phone leg, MORE ▸ Simulation model not
+## rebuilt enabled over one; on the phone leg, MENU ▸ Story ▸ Timeline not
 ## landing on Timeline; and
 ## **any SCRIPT ERROR anywhere in the process**, caught by an `OS.add_logger()`
 ## tap installed before the shell loads -- a handler that dies mid-build still
@@ -207,11 +209,7 @@ func _run() -> void:
 		if picker != null and picker.visible:
 			print("  info the phone project picker was still up after generation; the probe hid it")
 			picker.hide()
-		var pm = _app.get("_phone_menu")
-		var can: bool = pm != null and pm.has_method("_go_civilization")
-		_ok("PhoneMenu can open the CIVIL sheet (MORE ▸ Civilization)", can)
-		if can:
-			pm.call("_go_civilization")
+		await _pick_civil_from_domain_cell()
 	else:
 		_app.call("select_domain", "civilization")
 	await _frames(4)
@@ -234,7 +232,7 @@ func _run() -> void:
 		" | ".join(titles) == " | ".join(PackedStringArray(RULING_L_ORDER)),
 		"got=[%s]" % " | ".join(titles))
 	## Ruling L L144: Populate is "the tab's default-open floor", so entering CIVIL
-	## -- the rail on desktop, MORE ▸ Civilization on phone -- lands on it. Read
+	## -- the rail on desktop, the domain cell's fan on phone -- lands on it. Read
 	## before the jump loop below, which opens every category in turn.
 	var open_at_entry := PackedStringArray()
 	for e in cats:
@@ -472,25 +470,105 @@ func _check_travel_width(idx: String, title: String, body: Control, touch: bool)
 ## `select_domain_category()`'s stale-pointer warning. Run last, after every
 ## record is taken, because it changes which category is open.
 func _check_phone_timeline_jump(cats: Array) -> void:
-	var pm = _app.get("_phone_menu")
-	if pm == null or not pm.has_method("_go_simulation"):
-		_ok("PhoneMenu can reach CIVIL ▸ Timeline (MORE ▸ Simulation ▸ Simulation model)", false)
-		return
-	var warned_before := (_tap.take()["warning"] as PackedStringArray).size()
-	pm.call("_go_simulation")
+	## The walk above ends on Timeline, so start from another category: otherwise a row that did nothing would read as a jump.
+	_app.call("select_domain_category", "civilization", "Populate")
 	await _frames(4)
-	var open_now := PackedStringArray()
-	for e in cats:
-		if (e["body"] as Control).visible:
-			open_now.append(String(e["title"]))
+	_ok("control: before the jump the open category is Populate, not Timeline", ", ".join(_open_titles(cats)) == "Populate")
+	var warned_before := (_tap.take()["warning"] as PackedStringArray).size()
+	await _finger(_phone_cell("menu"))
+	for title: String in ["Story", "Timeline"]:
+		var row := _menu_row(title)
+		_ok("the phone MENU draws a '%s' row" % title, row != null)
+		if row == null:
+			return
+		(_app.get("_phone_menu").get("_screen_scroll") as ScrollContainer).ensure_control_visible(row)
+		await _frames(3)
+		await _finger(row.get_global_rect().get_center())
+	var open_now := _open_titles(cats)
 	var warns: PackedStringArray = _tap.take()["warning"]
 	var stale := PackedStringArray()
 	for i in range(warned_before, warns.size()):
 		if warns[i].contains("no category"):
 			stale.append(warns[i])
-	_ok("phone MORE ▸ Simulation model opens CIVIL ▸ Timeline, and only it",
-		", ".join(open_now) == "Timeline" and stale.is_empty(),
+	_ok("phone MENU ▸ Story ▸ Timeline opens CIVIL ▸ Timeline, and only it",
+		", ".join(open_now) == "Timeline" and String(_app.call("active_domain")) == "civilization" and stale.is_empty(),
 		"open=[%s] stale=[%s]" % [", ".join(open_now), " | ".join(stale)])
+
+## The titles of the CIVIL categories whose bodies are open.
+func _open_titles(cats: Array) -> PackedStringArray:
+	var out := PackedStringArray()
+	for e in cats:
+		if (e["body"] as Control).visible:
+			out.append(String(e["title"]))
+	return out
+
+## The centre of a phone bottom-bar cell ("map", "domain", "story", "menu"), in the host SubViewport's pixels.
+func _phone_cell(id: String) -> Vector2:
+	return ((_app.get("_phone_tab_cells")[id] as Dictionary)["button"] as Button).get_global_rect().get_center()
+
+## The phone MENU row whose title is `title` on the screen drawn now, or null (`phone_menu.gd::_row`: PanelContainer > margin >
+## line > text column, whose first Label is the title).
+func _menu_row(title: String) -> Control:
+	for row in (_app.get("_phone_menu").get("_screen_body") as Node).get_children():
+		if row is PanelContainer:
+			for col in row.get_child(0).get_child(0).get_children():
+				if col is VBoxContainer and (col.get_child(0) as Label).text == title:
+					return row
+	return null
+
+## Opens CIVIL as a finger does (MS-2): press the domain cell, hold past the fan's 380 ms, slide to the fan's CIVIL target, lift.
+## The fan's target is read from the live fan, the way an eye finds it. A fan that never opens is a FAIL, and CIVIL stays shut.
+func _pick_civil_from_domain_cell() -> void:
+	var cell := _phone_cell("domain")
+	_touch(cell, true)
+	await get_tree().create_timer(0.6).timeout   ## the hold: `DOMAIN_HOLD_MS` is 380
+	var fan = _app.get("_domain_fan")
+	var open: bool = fan != null and bool(fan.call("is_open"))
+	_ok("holding the phone's domain cell opens the fan with a CIVIL target", open and (fan.get("_centres") as Dictionary).has("civilization"))
+	var at := cell
+	if open:
+		at = (fan.get("_centres") as Dictionary).get("civilization", cell)
+		for k in [0.5, 1.0]:
+			_touch_move(cell.lerp(at, k))
+			await _frames(2)
+	_touch(at, false)
+	await get_tree().create_timer(0.25).timeout
+
+## A finger's tap at `at`: down, up, and the time a screen change takes to settle.
+func _finger(at: Vector2) -> void:
+	_touch(at, true)
+	await _frames(2)
+	_touch(at, false)
+	await get_tree().create_timer(0.25).timeout
+	await _frames(3)
+
+## One finger press or release as the engine delivers it (`MISTAKES.md`, "Send a finger from a probe through `push_input`"): the
+## emulated mouse twin first, stamped `DEVICE_ID_EMULATION`, then the touch, into the SubViewport that hosts the shell.
+func _touch(at: Vector2, down: bool) -> void:
+	var m := InputEventMouseButton.new()
+	m.device = InputEvent.DEVICE_ID_EMULATION
+	m.button_index = MOUSE_BUTTON_LEFT
+	m.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	m.pressed = down
+	m.position = at
+	m.global_position = at
+	_app.get_viewport().push_input(m)
+	var t := InputEventScreenTouch.new()
+	t.pressed = down
+	t.position = at
+	_app.get_viewport().push_input(t)
+
+## The same finger moving while down (`_touch`'s pair for a drag).
+func _touch_move(at: Vector2) -> void:
+	var m := InputEventMouseMotion.new()
+	m.device = InputEvent.DEVICE_ID_EMULATION
+	m.button_mask = MOUSE_BUTTON_MASK_LEFT
+	m.position = at
+	m.global_position = at
+	_app.get_viewport().push_input(m)
+	var d := InputEventScreenDrag.new()
+	d.position = at
+	_app.get_viewport().push_input(d)
 
 ## Populate's two buttons, found by caption inside the CIVIL dock's own Populate
 ## category -- upper-cased, since the phone draws action captions in capitals.

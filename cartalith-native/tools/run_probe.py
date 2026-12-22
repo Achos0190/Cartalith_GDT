@@ -4,14 +4,15 @@ Moved here from `docs/evidence/refactor-r0-2026-12-21/baseline_gui/run_probe.py`
 GT-func). The probe table, form flags, lock protocol and result format are unchanged, so a run made with this file is
 comparable with the R0 baseline by `tools/frame_gate.py`. ONLY the three locations below were made overridable, and the lock
 owner string was renamed (`r0-laneP-...` to `frame-gate-run-probe-...`) and `--proj`, `--out-root` and `--scratch` were added and made
-required or overridable; nothing else differs. NOT here: a `func_shape` entry for GT-func (the probe is `_func_shape_probe.tscn` and needs
-`--out <file> --world <fixture>`); whoever wires GT-func adds it to `PROBES`.
+required or overridable. Since then (FX-12, 2026-12-21): `func_shape` (GT-func's shape dump, `<out-root>/frames/func_shape/desktop/func_shape.tsv`)
+and `lay_out_fixtures`, which completes the project copy.
 
 Usage: python -I run_probe.py <probe> <form> [--tag T] [--timeout S] [--out-root DIR] [--proj DIR] [--scratch DIR]
    probe = a key of PROBES below; form = desktop | tablet | phone | headless
    --proj     the PROJECT COPY to run (env CARTALITH_GUI_PROJ), REQUIRED. A step passes its own copy of its own worktree's
               godot-project (with the untracked *.import files and its DLL, see MISTAKES "Run the shell from a copy"); R0's copy is
-              `C:/cw/r0gui/godot-project`.
+              `C:/cw/r0gui/godot-project`. Lay it out as `<copy root>/godot-project` under a root of its own: the DLL is read from
+              `<copy root>/target/debug/`, and the runner puts the fixture files the probes read under `<copy root>/crates/` itself.
    --out-root where `frames/<probe>/<form>[_tag]/` and `logs/<probe>_<form>[_tag].{log,json}` are written (env CARTALITH_GUI_OUT);
               this is exactly the layout `frame_gate.py --ref/--run` reads. REQUIRED (R0's baseline folder was the old default
               and a run there would overwrite the reference).
@@ -27,6 +28,11 @@ It never sends a real OS click: the probes post input inside Godot.
 """
 import hashlib, json, os, pathlib, shutil, subprocess, sys, time
 
+# The `cartalith-native` folder this file is in: where the committed test fixtures are read from.
+NATIVE = pathlib.Path(__file__).resolve().parents[1]
+# Files a probe reads outside `godot-project/`, relative to `cartalith-native/`; a copy of `godot-project/` alone lacks them.
+# `ctxphone` loads this pack as `res://../crates/...` for its icon; without it no icon is placed and three checks fail (FX-12, f4).
+COPY_FIXTURES = ["crates/cartalith-assets/tests/fixtures/reference_pack.zip"]
 GODOT = r"C:\Users\Vincent\Godot\4.8-stable\Godot_v4.8-stable_win64_console.exe"
 # Defaults are R0's; each is overridable (see the docstring). The lock path is shared by every agent and must not change.
 # No default project either: R0's copy was the old default, and a later step that forgot `--proj` would gate R0 against R0 and pass.
@@ -64,13 +70,15 @@ PROBES = {
     "savereopen": dict(script="_savereopen_probe.gd", kind="headless", out=None, extra=[], forms=["headless"]),
     "pc1roster": dict(scene="_pc1roster_probe.tscn", kind="res", out=None, extra=[], forms=["desktop", "tablet"]),
     "factionhub": dict(scene="_factionhub_probe.tscn", kind="vp", out="env:FACTIONHUB_SHOT_DIR", extra=[], vpforms={**VP_FORMS, "phone": ["--force-touch", "--vp", "1080x2340"]}, forms=["desktop", "tablet", "phone"]),
-    "civilcensus": dict(scene="_civilcensus_probe.tscn", kind="census", out="--out", extra=[], forms=["desktop", "phone"]),
+    "civilcensus": dict(scene="_civilcensus_probe.tscn", kind="census", out="--out", out_file="census.tsv", extra=[], forms=["desktop", "phone"]),
     "exportdialog": dict(scene="_exportdialog_probe.tscn", kind="res", out="user", extra=[], forms=["desktop", "tablet", "phone"]),
     "vault": dict(scene="_vault_probe.tscn", kind="res", out=None, extra=[], forms=["desktop"]),
     "llmpanel": dict(scene="_llmpanel_probe.tscn", kind="res", out="--shots", extra=[], forms=["desktop", "tablet", "phone"]),
     "fgui2_walk": dict(scene="_fgui2_walk_probe.tscn", kind="vp", out="--out", extra=[], forms=["desktop", "tablet", "phone"]),
     "lmglyph": dict(scene="_lmglyph_probe.tscn", kind="res", out="--out", extra=[], forms=["desktop"]),
     "ctxphone": dict(scene="_ctxphone_probe.tscn", kind="hdrvp", out="env:CTXPHONE_SHOT_DIR", extra=[], forms=["phone"]),
+    # GT-func's dump: `--out` is a FILE (compared with GT-func's record), and it opens the committed populated save.
+    "func_shape": dict(scene="_func_shape_probe.tscn", kind="plain", out="--out", out_file="func_shape.tsv", extra=["--world", str(NATIVE / "crates/cartalith-godot/tests/fixtures/resave_gate/populated_2026-12-21.ctl")], forms=["desktop"]),
     "townpins": dict(scene="_townpins_probe.tscn", kind="hdrvp", out="--out", tag=True, extra=[], forms=["desktop", "phone"]),
 }
 
@@ -92,8 +100,20 @@ def release_lock(owner):
         LOCK.rmdir()
 
 
+def lay_out_fixtures(proj):
+    """Copy each missing `COPY_FIXTURES` file beside the project copy `proj`, where the probes read it (`res://../...`).
+
+    Never overwrites: with `--proj` set to a real checkout the files are already there and nothing is written."""
+    for rel in COPY_FIXTURES:
+        dst = pathlib.Path(proj).resolve().parent / rel
+        if not dst.exists():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(NATIVE / rel, dst)
+
+
 def run(probe, form, tag="", timeout=1800):
     spec = PROBES[probe]
+    lay_out_fixtures(PROJ)
     name = f"{probe}_{form}{('_' + tag) if tag else ''}"
     scratch = SCRATCH / name
     shutil.rmtree(scratch, ignore_errors=True)
@@ -130,10 +150,8 @@ def run(probe, form, tag="", timeout=1800):
         g.append("res://" + spec["scene"])
     out = spec.get("out")
     if out in ("--out", "--shots"):
-        if kind == "census":
-            user += [out, str(frames / "census.tsv")]
-        else:
-            user += [out, str(frames)]
+        # `out_file`: the probe writes one file, not a folder of frames
+        user += [out, str(frames / spec["out_file"] if "out_file" in spec else frames)]
         if spec.get("tag"):
             user += ["--tag", probe]
     elif out and out.startswith("env:"):

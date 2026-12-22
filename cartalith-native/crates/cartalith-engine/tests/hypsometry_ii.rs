@@ -34,8 +34,8 @@ fn metres(ws: &WorldState, p: &WorldParams) -> Vec<f64> {
     ws.field.iter().map(|&h| ((h as f64 - ws.sea_level) / (1.0 - ws.sea_level) * p.peak_m).max(0.0)).collect()
 }
 
-/// MUTATION: set `hypsometry_ii: true` in `WorldParams::defaults`, drop the `basins` argument or the skirt in
-/// `generate_terrain_inner`, set `SKIRT_KM` to 0, or give each basin cell its own weight in
+/// MUTATION: set `hypsometry_ii: true` in `WorldParams::defaults`, drop the `basins` argument in `level_land` or the skirt in
+/// `stages::relief::remap_land`, set `SKIRT_KM` to 0, or give each basin cell its own weight in
 /// `spill_and_basin_weight`, and this goes red.
 /// Protects: Ruling II: the switch is off in `WorldParams::defaults` and does nothing without the remap; on, the world keeps far more closed basins deeper than the lake classifier's depth than the remap alone, the belt's fade band is less steep and its broad plateaus keep their height.
 #[test]

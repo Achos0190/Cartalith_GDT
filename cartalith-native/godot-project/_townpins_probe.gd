@@ -36,6 +36,10 @@ var _out := ""
 var _tag := "real"
 var _form := "desktop"
 var _circles_only := false
+## `settle`: wait until the busy overlay, the map tiles and any toast are done, so a sampled pixel is the map's.
+const Kit := preload("res://_probe_kit.gd")
+## The longest `_img` waits for that, in ms, before it prints a FAIL: `_declutter_probe.gd`'s bound, a labelled judgement.
+const SETTLE_MS := 60000
 
 
 func _p(s: String) -> void:
@@ -55,8 +59,12 @@ func _frames(n: int) -> void:
 		await get_tree().process_frame
 
 
+## The framebuffer once nothing is still arriving on it. Until 2026-12-21 this waited five frames, and on the phone P1 then read a
+## coach tip fading in over a hamlet's pin as "not the faction colour" (4 of 5 runs).
 func _img() -> Image:
-	await _frames(5)
+	var why: String = await Kit.settle(app, SETTLE_MS)
+	if why != "":
+		_ok("the shell settled before a frame was read", false, "%s after %d ms" % [why, SETTLE_MS])
 	await RenderingServer.frame_post_draw
 	return _vp.get_texture().get_image()
 
@@ -559,8 +567,12 @@ func _run_style(style: String, circ_fit: Image, circ_x4: Image) -> void:
 		var ta: float = ov._tilt_s(cap, nrect)
 		var tb: float = ov._tilt_s(ni, nrect)
 		_p("TILT %s %.1f %.1f" % [style, rad_to_deg(ta), rad_to_deg(tb)])
+		## Ruling FA is about the whole overlapping group, and another pin can stand with the twins: in the Icons and Painted styles an
+		## ancient forest's larger head does, so the twins tilt -60 and 0 in a fan of three. Asserting opposite signs assumed a pair.
+		var group := _tilts_with(ov, ni, nrect)
 		_ok("P3 %s the two capitals tilt apart by Ruling FA (%.1f, %.1f deg)" % [style, rad_to_deg(ta), rad_to_deg(tb)],
-			absf(ta) > 0.1 and absf(tb) > 0.1 and ta * tb < 0.0)
+			group.size() >= 2 and absf(ta - tb) > deg_to_rad(30.0))
+		_ok("P3 %s their whole group follows Ruling FA (%s)" % [style, str(group)], _is_ruling_fa(group))
 		## P5b: a SELECTED small place beside a capital stays shown although the capital (always kept, higher rank) clashes
 		## with it: only the forced flag, not the walk order, can save it.
 		var hut: Dictionary = (ov._settlements[cap] as Dictionary).duplicate()
@@ -581,6 +593,59 @@ func _run_style(style: String, circ_fit: Image, circ_x4: Image) -> void:
 		ov.set_selected_settlement(-1)
 		ov._settlements = saved
 		ov._fan_rev += 1
+
+
+## The tilts in whole degrees, ascending, of every pin fanned together with settlement `start` (itself included): the settlements,
+## landmarks and placed pins the overlay tilts at `rect`, joined while their tips are nearer than their two stems laid end to end,
+## the farthest two tilted heads can meet (a tilted head can reach a neighbour that an upright one does not, which is how the forest
+## joins the twins). A second, separate group inside that reach would be counted in and turn `_is_ruling_fa` red, never green.
+func _tilts_with(ov, start: int, rect: Rect2) -> Array:
+	var canon := Rect2(Vector2.ZERO, rect.size)
+	var iset: String = DccSettings.marker_icon_set()
+	var fan: Dictionary = ov._fan(rect)
+	var pins: Array = []   ## [tip, stem length in px, tilt in whole degrees]
+	var add := func(tip: Vector2, r: float, kind: String, tilt: float) -> void:
+		var sh: Dictionary = ov.PinMarker.shape(r, kind, iset)
+		pins.append([tip, float(sh["stem"]) * float(sh["r"]), roundi(rad_to_deg(tilt))])
+	var first := -1
+	for k in fan["s_a"]:
+		var st: Dictionary = ov._settlements[k]
+		if int(k) == start:
+			first = pins.size()
+		add.call(ov._settle_pos(st, canon), ov._settlement_head_r(String(st["kind"]), canon), ov._settle_display_kind(st), fan["s_a"][k])
+	for k in fan["lm_a"]:
+		var lm: Dictionary = ov._landmarks[k]
+		add.call(ov._cell_to_screen(Vector2(float(lm["x"]), float(lm["y"])), canon), ov._landmark_pin_r(lm), ov.landmark_display_kind(lm), fan["lm_a"][k])
+	for k in fan["poi_a"]:
+		var pd: Dictionary = ov._pois[k]
+		add.call(ov._point_to_screen(Vector2(float(pd["x"]), float(pd["y"])), canon), float(ov._poi_footprint(false)[0]), String(pd.get("kind", "")), fan["poi_a"][k])
+	if first < 0:
+		return []
+	var group := [first]
+	var g := 0
+	while g < group.size():
+		var a: Array = pins[group[g]]
+		for j in pins.size():
+			if not group.has(j) and (a[0] as Vector2).distance_to(pins[j][0]) < float(a[1]) + float(pins[j][1]):
+				group.append(j)
+		g += 1
+	var out: Array = group.map(func(j: int) -> int: return pins[j][2])
+	out.sort()
+	return out
+
+
+## Ruling FA over one group's ascending tilts in whole degrees: two pins stand 45 either side of upright (their stems at the ruling's
+## 90 degrees, "a heart"); three or more "spread as a fan", read here as no two at one angle, the same spread on both sides of
+## upright, and none tilted below the horizontal. A group past four stands on several rings whose angles interleave, still distinct.
+func _is_ruling_fa(tilts: Array) -> bool:
+	if tilts.size() < 2:
+		return false
+	if tilts.size() == 2:
+		return tilts == [-45, 45]
+	for k in tilts.size():
+		if absi(int(tilts[k]) + int(tilts[-1 - k])) > 1 or (k > 0 and tilts[k] == tilts[k - 1]):   ## 1: the rounding of a mirrored pair
+			return false
+	return int(tilts[-1]) <= 90
 
 
 func _count_shown(ov, rect: Rect2, interior: Rect2) -> int:
