@@ -1266,6 +1266,8 @@ func _build_preview(parent: VBoxContainer) -> void:
 	_preview_title = DccTheme.mono_label("", "text_faint", DccTheme.FS_MICRO, 2, true)
 	_preview_title.name = "nw_preview_title"
 	col.add_child(_preview_title)
+	_preview_title.tooltip_text = "A quick sketch of the new world. HEIGHT shows how high the land is, LAND VS OCEAN only where land and sea are."
+	_preview_title.mouse_filter = Control.MOUSE_FILTER_PASS
 
 	## Ruling CE's disclaimer: a bordered caption inside the frame, above the
 	## canvas, wrapping at every width. Not a tooltip -- a tooltip is not on

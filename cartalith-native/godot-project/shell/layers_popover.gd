@@ -274,7 +274,7 @@ func setup(b: EngineBridge, h: ViewportHost) -> void:
 	outer.add_child(search_pad)
 
 	_field = LineEdit.new()
-	_field.placeholder_text = "Filter layers…"
+	_field.placeholder_text = "Type a layer's name…"
 	_field.tooltip_text = SEARCH_HINT
 	## The same two calls `DccShell._ensure_desktop_search_dialog()` makes for
 	## the Find-on-map field: `well()` for the sunken field surface, and the

@@ -132,6 +132,20 @@ const LIVE_LAYERS: Array = [
 	{"id": "territory", "label": "Political — territory", "on": false},
 ]
 
+## What each of `LIVE_LAYERS` shows, as its switch's tooltip.
+const LAYER_TIPS := {
+	"settlements": "The pins of the settlements.",
+	"roads": "Roads, tracks and the ways you drew.",
+	"sea_routes": "The sea lanes between ports.",
+	"urban_layouts": "The street plan of a town, when you zoom in far enough.",
+	"landmarks": "The landmarks the app placed.",
+	"landmark_rejects": "The places where a landmark was considered and not placed, coloured by the reason.",
+	"conflict": "Sieges, fronts and land that changed hands, for the year on the timeline.",
+	"coast": "A line along the coast.",
+	"provinces": "The provinces of each faction.",
+	"territory": "The land of each faction, in its colour.",
+}
+
 ## Which of `LIVE_LAYERS` v3 moves out of Layers and into its own **Political
 ## display** category. Named by id rather than by index so adding a layer above
 ## them cannot silently re-home one.
@@ -524,7 +538,7 @@ func _build() -> void:
 			if String(layer.id) == "landmarks" \
 			else (func(on: bool): app.viewport.set_layer_visible(layer.id, on))
 		_layer_checks[layer.id] = DccWidgets.toggle(body, layer.label,
-			app.viewport.layer_visible(layer.id), write)
+			app.viewport.layer_visible(layer.id), write, LAYER_TIPS.get(layer.id, ""))
 	DccWidgets.note(body,
 		"The three layers of the terrain itself are below.")
 	_build_settlement_class_filter(cat)
@@ -693,7 +707,7 @@ func _build_political_layers(parent: Control) -> void:
 			continue
 		_layer_checks[layer.id] = DccWidgets.toggle(sec, layer.label,
 			app.viewport.layer_visible(layer.id),
-			func(on: bool): app.viewport.set_layer_visible(layer.id, on))
+			func(on: bool): app.viewport.set_layer_visible(layer.id, on), LAYER_TIPS.get(layer.id, ""))
 	DccWidgets.note(sec,
 		"Territory is the land of each faction; provinces divide it. Both are made in CIVIL ▸ " +
 		"Territories. How strongly the colour covers the map is in Feature style ▸ Territories.")

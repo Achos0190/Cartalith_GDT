@@ -3487,6 +3487,7 @@ func _build_inspector() -> Control:
 	## not the pass flooring again; `_text_button` now floors in window units.
 	_insp_star = Button.new()
 	_insp_star.text = "☆"
+	_insp_star.tooltip_text = "Add to Favourites"  ## `_refresh_star` keeps it in step with the slot
 	_insp_star.flat = true
 	_insp_star.focus_mode = Control.FOCUS_NONE
 	_insp_star.custom_minimum_size = Vector2(24, 24)

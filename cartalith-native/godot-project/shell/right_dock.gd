@@ -8172,8 +8172,9 @@ func _build_stops(body: Control) -> void:
 			_stops_row(list, i, stops)
 
 	var edit_group := DccWidgets.group(sec, "Edit")
-	DccWidgets.action(edit_group, "+ add", _on_stops_add)
+	DccWidgets.action(edit_group, "+ add", _on_stops_add).tooltip_text = "Adds a colour stop to the ramp."
 	var reverse_btn := DccWidgets.action(edit_group, "reverse", _on_stops_reverse)
+	reverse_btn.tooltip_text = "Turns the ramp round, so the colours of high and low land change places."
 	reverse_btn.disabled = stops.size() < 2
 
 	if _stops_selected >= 0 and _stops_selected < stops.size():

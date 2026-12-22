@@ -5277,6 +5277,7 @@ static func modal_card(host: Node, title: String, variant: int = MODAL_CONFIRM,
 	head.add_child(t)
 	var closer := Button.new()
 	closer.text = "✕"
+	closer.tooltip_text = "Close"
 	closer.focus_mode = Control.FOCUS_NONE
 	## **`--ctl:24px` is the artboard's desktop figure, and on a phone it is 24
 	## *dp* against §13's 44 dp floor** -- the same trap `_modal_btn()` already
