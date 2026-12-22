@@ -3388,6 +3388,38 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     colours go stale after a colour change or a move into a new faction. **The crash at exit** (0xC0000005 after
     `fgui2_walk`, 2 of 10 on the base) is investigated now.
 
+    **LC-25, continued:** the frame zooms out for the drawn river **only where the river hardly shows**; towns whose river
+    already shows well keep their size.
+29. **Craters, first look at C-6b's frames** (owner, 2026-12-22): **too much is gone, craters should stay more visible.**
+    Softer variants within the sources are shown next to the approved rule before anything is chosen; item 20's constants
+    are open again. Fewer crater lakes is accepted as realistic. The starting depth blends from 2 to 4 km instead of
+    jumping at 3.2 km. The slider's reach is a quarter to four times.
+
+30. **Towns may move, come or go when they simply follow the changed ground** (owner, 2026-12-22: *"If it simply follows
+    the terrain and changes that lead to the placement it's alright"*). For every world-mover: a change in settlements is
+    accepted once its cause is traced to the terrain and what placement reads from it; a change without such a cause is a
+    fault. It is still reported.
+
+31. **C-2, the causal re-order: approved on its pictures, to be switched on** (owner, 2026-12-22, OG-10), after an
+    independent check and a timing run on a quiet machine; more than 10 % slower comes back to the owner first (OG-7).
+    - The switch-on may update the expected numbers in tests and records, limited to what the new order really changes,
+      each with its reason, `cartalith-godot/src/lib.rs`'s test included.
+    - **The river carve's depth on flat ground is its own step after it:** today a river lowers 6 to 17 m per cell even on
+      level land, which leaves deep slots. With its own pictures.
+
+32. **The seam fixes RX-07, RX-08 and FU-01 are approved on their pictures** (owner, 2026-12-22, OG-10) and merge once
+    checked, with the mudflats' `wrap` line. **The land itself is made to fit at the seam in this phase too,** as its own
+    step with pictures: land stops against sea there in 12 and 5 rows on two worlds (0 to 4 is normal); the likely cause
+    is `build_age_field`, which does not wrap.
+
+33. **LC-25's second version is approved on its pictures** (owner, 2026-12-22): a town zooms out for the drawn river only
+    when water covers less than 10 % of either of its two pictures. `r1.5-drawn-river` merges once checked.
+
+34. **Craters: variant A is chosen** (owner, 2026-12-22, on `refactor-r1.5-c6b-2026-12-22/sheets/variants/`; it replaces
+    item 20's constants): share after settling 0.59, quiet ground 1 m/Myr, mountain belts 180 m/Myr with the belt weight
+    squared, rims fading 0.13 per Myr, the depth blended from 2 to 4 km. **No extra depth for the eye:** realistic depth.
+    C-6b is approved on its pictures (OG-10) and is switched on after its check. Bar 2 is set again for these constants.
+
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
 The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
