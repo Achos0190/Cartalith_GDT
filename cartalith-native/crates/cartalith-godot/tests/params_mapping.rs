@@ -2248,6 +2248,37 @@ fn small_world(mut p: cartalith_engine::WorldParams, earth: bool) -> cartalith_e
     p
 }
 
+/// Protects: the load rule of R1.5's fixes (`REFACTOR_PLAN.md` D-2): whatever a save says about a fix's switch, or does not say, the
+/// fix is on after it is opened, so it is on for the next project and the next new world too. The rule itself is shown on a
+/// switch that saves do carry (`geology_carve`), so it is tested whether or not the list has a key; then every listed key
+/// is held to the three conditions `R15_FIXES` states.
+/// MUTATIONS: `settle_fixes` that does nothing; `apply_saved_state` without its call; a listed key in `LOADS_WHEN_ABSENT`; red.
+#[test]
+fn every_fix_switch_is_on_whatever_a_save_says() {
+    let mut p = params::defaults();
+    params::set(&mut p, "geology_carve", Value::Bool(false));
+    params::settle_fixes(&mut p, &["geology_carve"]);
+    assert!(p.geology_carve, "the rule puts a switch back to the app's value");
+    for key in params::R15_FIXES {
+        let on = params::get(&params::defaults(), key);
+        assert_eq!(on, Some(Value::Bool(true)), "{key} is on in the app");
+        assert!(params::NOT_OFFERED.contains(key), "{key} is offered nowhere");
+        assert!(!params::LOADS_WHEN_ABSENT.iter().any(|(k, _)| k == key), "{key} must not load off from an older save");
+        // One live table, as the app keeps: a save with an explicit false, one without the key, one with no native block at
+        // all, then a new world.
+        let mut live = params::defaults();
+        let mut off = params::save_state(&params::defaults());
+        off[params::NATIVE_PARAMS_KEY][*key] = serde_json::json!(false);
+        for (what, state) in [("says false", off), ("lacks the key", old_save_without(&[*key])), ("has no native block", serde_json::json!({}))] {
+            params::set(&mut live, key, Value::Bool(false));
+            params::apply_saved_state(&mut live, &state);
+            assert_eq!(params::get(&live, key), on, "{key} after a save that {what}");
+        }
+        params::restore_new_world_rules(&mut live, &|_| None);
+        assert_eq!(params::get(&live, key), on, "{key} in the next new world");
+    }
+}
+
 /// Protects: CB-9's save rule (2026-12-21; `DECISIONS.md` section 7p, Rulings KM O4, LA (am) and (ap)). A save made
 /// before the causal belts carries none of the three keys: it loads all three off and regenerates the terrain it was
 /// made with, bit for bit (the literal is the digest the build BEFORE the flip, `238ec842`, generated for the same

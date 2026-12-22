@@ -2642,7 +2642,39 @@ pub fn saved_without(state: &serde_json::Value, key: &str) -> bool {
 /// Every value goes through [`set`], so an out-of-range or wrong-typed entry
 /// in a hand-edited (or future-version) save is clamped or rejected on the
 /// same terms as a GUI write, and never panics.
+///
+/// Ends by putting every key of [`R15_FIXES`] at the app's own value ([`settle_fixes`]), whatever the save said, also for a
+/// save with no native block.
 pub fn apply_saved_state(p: &mut WorldParams, state: &serde_json::Value) -> usize {
+    let applied = apply_as_saved(p, state);
+    settle_fixes(p, R15_FIXES);
+    applied
+}
+
+/// **The switches of R1.5's fixes** (`REFACTOR_PLAN.md` D-2; owner Ruling LC items 1 and 12): a fix is on in every world of the app, saved
+/// ones included, so opening a save never turns one off. Its switch exists for the goldens alone.
+///
+/// Three things hold for a key here, and `every_fix_switch_is_on_whatever_a_save_says` checks them: on in [`defaults`], in
+/// [`NOT_OFFERED`], and **never** in [`LOADS_WHEN_ABSENT`], which would load it off from an older save.
+///
+/// Why absence alone does not do it: a key that is missing keeps the live table's value, and nothing resets that table when a
+/// project is opened. One save with an explicit `false` (made while the switch had a row and was off) would leave the fix off for
+/// every project opened after it and for every new world, until a restart, and each of those would save `false` again.
+pub const R15_FIXES: &[&str] = &[];
+
+/// Puts each of `keys` at [`defaults`]' value. The end of [`apply_saved_state`]; a function of its own so that its rule can be tested
+/// on any switch.
+pub fn settle_fixes(p: &mut WorldParams, keys: &[&str]) {
+    let app = defaults();
+    for key in keys {
+        if let Some(v) = get(&app, key) {
+            set(p, key, v);
+        }
+    }
+}
+
+/// [`apply_saved_state`] without its last step: the save's own word on every key.
+fn apply_as_saved(p: &mut WorldParams, state: &serde_json::Value) -> usize {
     // Parameters whose *absence* is information (`LOADS_WHEN_ABSENT`, where
     // each row says why): every row is written first, so a key the save does
     // not carry keeps that value, and one it carries -- an explicit `false`
