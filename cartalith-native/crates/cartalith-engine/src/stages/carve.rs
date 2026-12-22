@@ -251,11 +251,11 @@ struct TracedRivers {
     lake_surface: Option<Vec<f32>>,
 }
 
-/// **S19g, first half: the river trace**: flow, the channel network, orders, polylines and widths. DERIVES.
+/// **S19g1, the river trace** (the first half of the census's S19g): flow, the channel network, orders, polylines and widths. DERIVES.
 ///
 /// Reads `field`, `rainfall` (S17's), the column (karst runoff, carve widths) and `routing`. Writes nothing but its
 /// result. After every erosion of the block, so the network describes the surface it is cut into. The field writers after
-/// the block leave the channels and orders stale, which R1.5's C-2 ends. [`river_carve`] prints S19g's trace line.
+/// the block leave the channels and orders stale, which R1.5's C-2 ends.
 fn river_trace(
     p: &WorldParams,
     sea_level: f64,
@@ -375,10 +375,11 @@ fn river_trace(
     // GF-6 (§4.7): with `geology_carve` and the rock gate on, each run's
     // half-width takes its `ω`; off, nothing here runs.
     rock.carve_widths(p.geology_carve, geology, field, gw, gh, sea_level, &polys, &mut half_ws);
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S19g1 river trace", "recv" => ch.recv, "chan" => ch.chan, "intensity" => ch.intensity, "order" => order, "runs" => polys.len(), "half_ws" => half_ws, "lake_surface" => lake_surface);
     TracedRivers { ch, order, polys, half_ws, lake_surface }
 }
 
-/// **S19g, second half: the river carve** (Ruling BD, RV-1; `carve_channel_network`): cuts the traced network into the
+/// **S19g, the river carve** (the census's S19g, second half; Ruling BD, RV-1; `carve_channel_network`): cuts the traced network into the
 /// surface. DERIVES.
 ///
 /// Consumes the trace. Writes `field`, the column's regolith when the rock processes are on, and the returned
