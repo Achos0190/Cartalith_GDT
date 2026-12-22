@@ -3446,6 +3446,9 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     water's width follows the carved bed, and its edge and colour go over into the ground beside it, at every zoom level.
     Pictures first (OG-10). Note: those pictures drew rivers with a test tool's flat blue line, not with the app's own river
     drawing; the step starts by judging the app's own.
+    **Narrowed the same day:** asked whether the ice-world picture, which the app drew itself, has the same problem, the
+    owner answered "only the last few". So the app's river drawing is fine as it is and **no drawing step is planned**;
+    LC-31's own pictures, drawn by the app, show whether the new beds still fit it. Only a misfit there reopens this item.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
