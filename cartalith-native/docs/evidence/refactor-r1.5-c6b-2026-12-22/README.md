@@ -4,7 +4,7 @@
 rule and its constants are those of `refactor-r1.5-c6a-2026-12-21/CRATER_CALIBRATION_SHEET.md`. Behind `crater.own_age`, **off in the
 app until the owner has seen the frames** (OG-10).
 
-Not merged and not switched on. Runs that had not finished are named in section 6.
+Not merged and not switched on. What was not run is in section 6.
 
 ## 1. What was built
 
@@ -40,7 +40,7 @@ Six worlds are the sheet's own (its section 6); "all" adds 14 more (`data/census
 | 2 | Belt: at most 10 % keep over a quarter. Quiet: 45 to 70 % | belt 2 of 48 (4 %), quiet 70 of 118 (59 %); all worlds 3 % and 64 % | HIT |
 | 3 | Kept never rises with age or speed, never passes 1, rises with size | all true but one: **across 3.2 km it falls**, because the approved depth law drops from 459 m to 237 m there | **NOT HIT** at that one width |
 | 4 | Surface 10 000 years old: bowl at least 80 %, rim 99 % | 81 % and 99.7 % for a 1.2 km crater | HIT |
-| 5 | Same depth in metres at every grid; never deeper in the finished map than a new one | see below | HIT for the grid; see below |
+| 5 | Same depth in metres at every grid; never deeper in the finished map than a new one | as stamped 0.93 to 1.02 of itself from 2 048 to 4 096 cells; 8 of 2 270 deeper than new, 6 of them under a river | HIT for the grid; depth HIT with one land crater unexplained |
 | 6 | Count, place and size the same; switch off byte-identical | same craters and the same shock-mark cells in every pair; off-gates in section 5 | HIT |
 | 7 | Crater lakes before and after | reported below | done |
 | 8 | CO-10: crater depth survives the levelling, height curve in its bar | on a levelled world without later stages every crater standing alone keeps its depth within 10 % and 8 m; land height quantiles of the classic worlds move by 0 to 1 m | HIT |
@@ -51,9 +51,15 @@ sources and they do not meet. I built them as approved. The simplest repair is t
 passes it (about 1.1 km), which makes craters of 1.1 to 3.2 km up to half as deep; the other is a smooth join between about 2 and 6 km,
 which has no source. Neither is in this branch.
 
-**Bar 5.** On the sheet's six worlds no crater is deeper than a new one (0 of 607; today 295). On all worlds 8 of 2 270 are (today 803).
-One of the 8 lies inside a 139 km crater. The other seven are 1.5 to 4.8 km wide, on quiet land, and 18 to 230 m too deep. The bar allows
-"where other terrain lowers it"; a river that now runs through the bowl is the likely cause, but **I did not trace it**.
+**Bar 5.**
+- *Grid.* The same craters at 2 048 and 4 096 cells (`data/grids.txt`): stamped depth 0.93 to 1.02 of itself. In the finished map the
+  typical crater is 1.03 times as deep at 4 096 (before: 1.29 to 1.38 times), but single ones differ more (middle half 0.90 to 1.48),
+  because rivers and ice fall differently on the finer grid. **8 192 cells was not run as a whole world** (memory, with two other lanes
+  working); the unit test covers three grids at the stamp only.
+- *Never deeper than new.* On the sheet's six worlds 0 of 607 (today 295). On all worlds 8 of 2 270 (today 803; `data/deeper_than_new.txt`).
+  One lies at sea inside a 139 km crater. Six of the seven on land have a carved river through their middle, against 27 of 316 land craters
+  on those worlds, so the river cut them (the bar allows that). The seventh (3.45 km on 4242 at 1 600 km, 343 m against 245) has none and
+  **I did not find its cause**.
 
 **The 16 dated craters through the engine's own code** (`the_rule_is_the_sheets_on_its_sixteen_craters`): the share kept is the sheet's
 "Proposal" column. The large misses are therefore the same: Pingualuit 0.51 against 0.89, Meteor Crater 0.54 against 0.86, Deep Bay 0.20
@@ -87,7 +93,14 @@ against 0.52 (too worn), Wolfe Creek 0.52 against 0.28 (too fresh).
   about 8 m. The coast moves on 0 to 0.2 % of the map's cells (most: seed 4242, 3 437 cells at 800 km and 4 768 at 1 600 km).
 - The step in the depth law at 3.2 km.
 
-**Settlements, time and memory.** CIVTIME
+**Settlements, time and memory.** 
+- Settlements (`data/settlements.txt`, before -> after): five of the six worlds keep 41 to 56 towns within 4 of the old count, and 37 to 44 stand
+  within 20 cells of where they were. **4242 at 800 km changes much more: 48 -> 40 towns, 21 on the same cell, 4 of the ten largest stay**, and its
+  roads go from 76 to 57. Its coast is flat and moved most. 314159 goes from 41 to 45.
+- Time: 16.4 s [10.4..33.0] off against 18.4 s [8.4..35.5] on (median of 5 pairs, seed 12345 Classic, 800 km, 2 048 cells). Two other lanes
+  were building, so the spread is far wider than any difference: **no time cost can be read from this**.
+- Memory, counted from the code and not measured: two more grids of 4 bytes a cell between S9 and S12 on worlds the substrate did not level
+  (21 MB at 2 048 x 1 311), and one short-lived one for the sea estimate.
 
 ## 4. Frames (`sheets/`, before left, after right, rows x1, x4, x16, x64)
 
@@ -107,7 +120,17 @@ planet it falls by up to 12 % (`lowland`, x64) and 9 % (`young`, x4): neighbouri
 
 ## 5. Gates with the switch off
 
-GATES
+`gates/off_gates.txt`; run again with `tools/gates_off.sh`.
+
+| Gate | Result |
+|---|---|
+| `cartalith-terrain`, `cartalith-engine` tests, goldens untouched | 603 and 410 passed, 0 failed |
+| GT-coast | 90 of 90 identical |
+| GT-bench CPU | `terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235` |
+| GT-world | 413 of 420 lines equal; the other 7 are the `params` folds, which hold the whole parameter table |
+| GT-trace, `stage_reference` | 19 worlds, both orders, equal; `stage_graph` 15 passed, its text extended (section 7) |
+| GT-switch | only `CraterParams.own_age: false` is new |
+| GT-layer, clippy | 13 passed; no diagnostic in the new files or `relief.rs` |
 
 19 mutants, one or more per rule, all killed (`data/mutants.txt`, `tools/mutants.py`). Three survived the first run (the slider's hold on
 rims, each crater's own age, metres per unit); the first two got a test, the third a sharper mutant, since its value lay within 3 % of the
@@ -115,7 +138,13 @@ right one.
 
 ## 6. Not run, and open
 
-OPEN
+- **Not run:** the full workspace suite (the verifier's), GT-save, GT-base, GT-lod, GT-export, GT-info, GT-frame, the GPU arm of GT-bench,
+  the whole-workspace lint comparison, a finished world at 8 192 cells, the app itself in a window (the frames come from the shipped render
+  functions, not the shell), a clean timing.
+- **Open for the owner:** the step in the depth law at 3.2 km; whether two thirds fewer crater lakes is acceptable; the slider's reach of 4.
+- **Unexplained:** one crater deeper than new (section 2, bar 5); why 4242 at 800 km loses 8 towns (its coast moved most, but the link was
+  not shown).
+- Craters at sea wear at the quiet speed, as the sheet says, with no source.
 
 ## 7. For the merge
 

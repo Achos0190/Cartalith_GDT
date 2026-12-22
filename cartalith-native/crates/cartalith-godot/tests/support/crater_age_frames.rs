@@ -99,8 +99,8 @@ fn c6_lakes(class: &[u8], gw: usize, gh: usize, world: bool) -> (usize, Vec<u32>
 
 /// Per world of [`C6_WORLDS`], with the switch off and on: one `C6W` line (time, sea level, land share, coast cells that changed
 /// side, height quantiles, lakes) and one `C6C` line per crater: centre, width, age, belt weight, height of the bare ground, how far
-/// its middle lies under that ground (the same world made with no crater), what the rule leaves, the depth of a new one, and whether a
-/// lake stands in it. `C6_GW` sets the grid (2048), `C6_AGE` the "Crater age" slider, `C6_MYR` the surface age.
+/// its middle lies under that ground (the same world made with no crater), what the rule leaves, the depth of a new one, whether a
+/// lake stands in it, and whether a carved river runs through its middle. `C6_GW` sets the grid (2048), `C6_AGE` the "Crater age" slider, `C6_MYR` the surface age.
 ///
 /// Asserts bar 6 (no crater moved, came or went, and the sea level did not either beyond the solve's own reading of the heights). Run:
 /// `cargo test --release -p cartalith-godot --test volcano_appearance c6b_crater_census -- --ignored --nocapture`.
@@ -168,9 +168,10 @@ fn c6b_crater_census() {
                 }
                 let own = lake > 0 && (id.iter().filter(|&&v| v == lake).count() as f64) <= std::f64::consts::PI * (1.3 * r).powi(2);
                 println!(
-                    "C6C\t{}\t{}\t{}\t{}\t{:.2}\t{d:.2}\t{t:.2}\t{b:.3}\t{:.0}\t{:.1}\t{:.3}\t{:.3}\t{:.0}\t{}\t{}",
+                    "C6C\t{}\t{}\t{}\t{}\t{:.2}\t{d:.2}\t{t:.2}\t{b:.3}\t{:.0}\t{:.1}\t{:.3}\t{:.3}\t{:.0}\t{}\t{}\t{}",
                     w.0, if on { "on" } else { "off" }, c.cx, c.cy, c.rad_cells, (f64::from(bare.field[i]) - bare.sea_level) * p.peak_m / (1.0 - bare.sea_level),
-                    f64::from(bare.field[i] - ws.field[i]) * m, k.bowl, k.rim, fresh_depth_m(d), u8::from(f64::from(bare.field[i]) > bare.sea_level), u8::from(own)
+                    f64::from(bare.field[i] - ws.field[i]) * m, k.bowl, k.rim, fresh_depth_m(d), u8::from(f64::from(bare.field[i]) > bare.sea_level), u8::from(own),
+                    ws.river_mask.as_ref().map_or("-".into(), |r| r[i].to_string())
                 );
             }
             if !on {

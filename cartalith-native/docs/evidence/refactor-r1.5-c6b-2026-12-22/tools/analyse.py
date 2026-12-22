@@ -12,7 +12,7 @@ for path in sys.argv[1:]:
         if f[0] == "C6W":
             W.append(f[1:])
         elif f[0] == "C6C":
-            C[(f[1], f[2])].append(dict(zip("cx cy r d t b h deep bowl rim new land lake".split(), map(float, f[3:]))))
+            C[(f[1], f[2])].append(dict(zip("cx cy r d t b h deep bowl rim new land lake".split(), map(float, f[3:17]))))
 SIX = ["4242_earth_800", "246371_earth_800", "314159_earth_800", "483920_classic_800", "12345_earth_3200", "4242_earth_planet"]
 med = lambda v: sorted(v)[len(v) // 2] if v else float("nan")
 tags = list(dict.fromkeys(w[0] for w in W))
