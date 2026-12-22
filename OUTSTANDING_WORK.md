@@ -19,9 +19,9 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
    - **R2-0:** G0-k, the "before" records not yet confirmed, a quiet GT-time run and the `func_shape` entry in `tools/run_probe.py`.
    - **T8:** a reference trace with `geology_processes` on, then T8-a, T8-b, T8-c. Then Fable review 1 (**OG-4**).
    - **R1.5 A:** the FX-12a to FX-12f probe repairs. g2's cause (`factionhub` desktop map region) is unknown.
-   - **R1.5 B:** merge FX-09c and FX-09a (zip and zstd, on `r1.5-fx09-zip`) once verified; C-1 (after T8); RX-05.
+   - **R1.5 B:** C-1 (after T8); RX-05.
    - **R1.5 C:** FX-03, FX-13 with S-02, FX-15b' (the overlay adjustments through Rust; its row has three notes), S-03, S-04 (**OG-10**), S-05, FX-08a, FX-08b, FX-12p-e1, -e2 and -g1. FX-08a carries the false "drawn by other town switches" warning on open (`town_layout_bridge::param_switches` lacks `civ_bank_origin`, which `town_freeze::switch_record` writes).
-   - **R1.5 D**, each world-mover shown to the owner first (**OG-10**): RX-07, RX-08, FU-01 with X-08, FX-10b (six commits), OG-11a, C-2, C-3, OG-11b, OG-11c, C-4, C-5 with NQ-6 (domes and maars near the seam), then **OG-2** (go or no for C-7), C-6b (Ruling LC item 20; judged by the calibration sheet's nine bars), C-7, C-8, RX-06 (**OG-8**), NQ-5 (a damaged heightmap opens, repaired, with a warning), OG-11d. A change with no switch waits on its own branch, unmerged, until the owner has seen it. A ruled bar that fails is **OG-5**; time over the limit is **OG-7**.
+   - **R1.5 D**, each world-mover shown to the owner first (**OG-10**): RX-07, RX-08, FU-01 with X-08, FX-10b (six commits), OG-11a, C-2, C-3, OG-11b, OG-11c, C-4, C-5 with NQ-6 (domes and maars near the seam), then **OG-2** (go or no for C-7), C-6b (Ruling LC item 20; judged by the calibration sheet's nine bars), C-7, C-8, RX-06 (**OG-8**), NQ-5 (a damaged heightmap opens, repaired, with a warning: first `cartalith-io` with the reservation cap and three tests, then the wiring after FX-08a and the shell steps), OG-11d. A change with no switch waits on its own branch, unmerged, until the owner has seen it. A ruled bar that fails is **OG-5**; time over the limit is **OG-7**.
    - **RR:** first L-08 and the four clippy warnings of the gate files (`export_digest.rs` x2, `info_tile_digest.rs`, `tests/layering.rs`), then every baseline once, with a committed list of the clippy diagnostics.
    - **R2** (Fable review 2 at its midpoint), **R3**, **R4** (Fable review 3).
    - **Checks still owed**, each with the step that closes it:
@@ -29,7 +29,8 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
       - lane D's fix round (the frame gate and its INFO cells) had no second verifier: closes when G0-k reruns GT-frame;
       - the FX-12 triage had no independent check: closes when the probe repairs are verified;
       - FX-04's exclusion list was never seen in an export: closes with a listing of the Windows `.pck`, at the first export after builds resume (owner's call; Ruling LC item 10).
-      - FX-06 and FX-15 together on the merged tree: closes when the running combined check reports;
+      - GT-frame, and the save gate's app route with FX-06, FX-15 and FX-09 together, on the merged tree: closes when G0-k reruns every gate;
+      - `exportdialog` on the phone form after FX-09 (its verifier could not get the window lock): closes when the FX-12c repair is verified on three forms;
       - FX-15d on Android arm64 (OG-9): run leg D of `godot-project/_fx15_probe.gd` on a device, when devices are in use again and **before T6 switches the paint tool** to `cartalith_spatial::stroke_simplify::simplify_keep`;
       - what a panic in a `#[func]` does in a release build and on Android (FX-06 saw only a Windows debug build: caught, an error printed, the calling GDScript cut off): try one at the next device or release run;
       - two skills still say such a panic can take down Godot (`cartalith-rust-conventions`, "A panic must not cross the gdext boundary"; `godot-shell`): stale for gdext 0.5.6. `.claude/` needs the owner's word.

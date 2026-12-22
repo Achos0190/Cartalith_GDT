@@ -202,6 +202,11 @@ def current_tier(pol):
     h5 = (rl.get("five_hour") or {}).get("used_percentage")
     wk = (rl.get("seven_day") or {}).get("used_percentage")
     if h5 is None or wk is None or now - use.get("saved_at", 0) > 1800:
+        # The owner's override also counts when the usage reading is missing (the desktop app supplies none).
+        ov = load(OVERRIDE_FILE, {})
+        if ov.get("until", 0) > now:
+            name = f"owner override until {time.strftime('%H:%M', time.localtime(ov['until']))} (no usage data)"
+            return {"name": name, "max_total": int(ov.get("max_total", 1)), "max_opus": int(ov.get("max_opus", 1))}, running, opus
         return dict(pol.get("no_usage_data", {"name": "no usage data", "max_total": 3, "max_opus": 2})), running, opus
     ov = load(OVERRIDE_FILE, {})
     if ov.get("until", 0) > now:

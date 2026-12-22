@@ -11768,7 +11768,7 @@ mod substrate_tests {
             let mut w = zip::ZipWriter::new(Cursor::new(&mut out));
             for i in 0..src.len() {
                 let e = src.by_index_raw(i).unwrap();
-                if e.name() == entry {
+                if e.name().unwrap() == entry {
                     continue;
                 }
                 w.raw_copy_file(e).unwrap();
@@ -12232,7 +12232,7 @@ mod geology_save_tests {
         ws.geology = cartalith_engine::Geology::Absent(cartalith_engine::GeologyAbsent::Restored);
         let (bytes, wrote) = archive(&p, &ws);
         assert!(!wrote);
-        let names: Vec<String> = zip::ZipArchive::new(Cursor::new(&bytes)).unwrap().file_names().map(str::to_string).collect();
+        let names: Vec<String> = zip::ZipArchive::new(Cursor::new(&bytes)).unwrap().file_names().map(|n| n.unwrap().into_owned()).collect();
         for path in cartalith_io::GEOLOGY_RASTERS {
             assert!(!names.iter().any(|n| n.as_str() == path), "{path} written for a world with no column");
         }

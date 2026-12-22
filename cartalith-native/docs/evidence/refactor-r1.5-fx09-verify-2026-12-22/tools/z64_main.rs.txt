@@ -1,0 +1,17 @@
+//! Archives past 4 GiB: does zip 9.9.0 read what zip 8.6.0 wrote, and the reverse? Members: two 3 GiB Stored ones (each under the 4 GiB
+//! limit that needs large_file), then small ones whose header offset is past 4 GiB; second archive: small members marked large_file.
+use std::{fs::File, io::{BufReader, BufWriter, Cursor, Read, Write, Seek}};
+macro_rules! wr { ($f:ident, $z:ident) => { fn $f<W: Write + Seek>(w: W, big: bool) -> W {
+    let mut w = $z::ZipWriter::new(w); let st = $z::write::SimpleFileOptions::default().compression_method($z::CompressionMethod::Stored); let zs = st.compression_method($z::CompressionMethod::Zstd);
+    if big { let b = vec![7u8; 1 << 20]; for n in ["a.bin", "b.bin"] { w.start_file(n, st).unwrap(); for _ in 0..3072 { w.write_all(&b).unwrap() } } }
+    for i in 0..3 { w.start_file(format!("rasters/{i}.f32"), if big { zs } else { zs.large_file(true) }).unwrap(); w.write_all(&vec![i as u8; 5000]).unwrap() }
+    w.finish().unwrap() } } }
+macro_rules! rd { ($f:ident, $z:ident) => { fn $f<R: Read + Seek>(r: R) -> String { match $z::ZipArchive::new(r) { Err(e) => format!("OPEN {e}"), Ok(mut a) => { let n = a.len(); let mut s = format!("{n} members; ");
+    for i in 0..3u8 { let mut v = vec![]; s += &match a.by_name(&format!("rasters/{i}.f32")) { Err(e) => format!("[{e}]"), Ok(mut f) => match f.read_to_end(&mut v) { Err(e) => format!("[{e}]"), Ok(_) => (v == vec![i; 5000]).to_string() } }; s += " " } s } } } } }
+wr!(w_old, old); wr!(w_new, new); rd!(r_old, old); rd!(r_new, new);
+fn main() {
+    for (n, b) in [("8.6.0", w_old(Cursor::new(vec![]), false).into_inner()), ("9.9.0", w_new(Cursor::new(vec![]), false).into_inner())] { println!("large_file(true), written by {n}: 8.6.0 reads {} | 9.9.0 reads {}", r_old(Cursor::new(&b[..])), r_new(Cursor::new(&b[..]))); }
+    for n in ["8.6.0", "9.9.0"] { let f = BufWriter::new(File::create("big.zip").unwrap()); if n == "8.6.0" { w_old(f, true).flush().unwrap() } else { w_new(f, true).flush().unwrap() }
+        println!("6 GiB archive, written by {n}: {} bytes; 8.6.0 reads {} | 9.9.0 reads {}", std::fs::metadata("big.zip").unwrap().len(), r_old(BufReader::new(File::open("big.zip").unwrap())), r_new(BufReader::new(File::open("big.zip").unwrap()))); }
+    std::fs::remove_file("big.zip").unwrap();
+}

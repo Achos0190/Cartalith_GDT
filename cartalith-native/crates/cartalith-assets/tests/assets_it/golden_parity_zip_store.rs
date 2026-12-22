@@ -115,7 +115,7 @@ fn the_method_rule_matches_the_reference_entry_for_entry() {
     for (i, &(name, data, method, crc, usize_)) in want.iter().enumerate() {
         {
             let f = a.by_index_raw(i).expect("entry");
-            assert_eq!(f.name(), name, "entry {i} out of order");
+            assert_eq!(f.name().expect("name"), name, "entry {i} out of order");
             assert_eq!(f.compression(), method, "compression method for {name}");
             assert_eq!(f.crc32(), crc, "CRC-32 for {name} (over the UNCOMPRESSED bytes)");
             assert_eq!(f.size(), usize_, "uncompressed size for {name}");

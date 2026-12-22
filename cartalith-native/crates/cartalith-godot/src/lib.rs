@@ -31370,7 +31370,7 @@ mod region_export_params_tests {
         let mut s = String::new();
         {
             let mut f = a.by_index(0).expect("first entry");
-            assert_eq!(f.name(), "params.json", "params.json is unshifted to the front, as the reference does");
+            assert_eq!(f.name().unwrap(), "params.json", "params.json is unshifted to the front, as the reference does");
             f.read_to_string(&mut s).expect("utf-8");
         }
         let v: serde_json::Value = serde_json::from_str(&s).expect("params.json parses");

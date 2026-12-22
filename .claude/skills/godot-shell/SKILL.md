@@ -147,6 +147,5 @@ this skill should stay narrow rather than grow to meet them.
 
 For the Rust on the other side of the boundary, see `rust-craft` and
 `cartalith-rust-conventions` — the latter carries the rule that matters most
-here: a Rust panic crossing the GDExtension boundary can take down the whole
-Godot process, so `cartalith-godot` converts errors rather than letting them
-unwind.
+here: a Rust panic in a `#[func]` cuts off the calling GDScript in the middle of
+its work, so `cartalith-godot` converts errors rather than letting them unwind.
