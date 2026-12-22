@@ -551,7 +551,15 @@ fn removed_roads_and_lanes_stay_removed() {
     other.ways = vec![way(20, 0, 2)];
     remove_ways_again(&mut other, &old.removed);
     assert!(other.ways.is_empty() && other.sea_routes.len() == 3);
-    assert!(OldCiv::from(other).removed.no_roads, "still so at the next one");
+    // A world that would lay none anyway does not end the wish.
+    let mut barren = laid();
+    barren.ways.clear();
+    remove_ways_again(&mut barren, &OldCiv::from(other).removed);
+    let mut next = laid();
+    // The second is a road that no world before had, so only the wish itself can remove it.
+    next.ways = vec![way(20, 0, 2), way(21, 0, 2)];
+    remove_ways_again(&mut next, &OldCiv::from(barren).removed);
+    assert!(next.ways.is_empty(), "still so at the next one");
 }
 
 /// Protects: a removed faction stays removed, raising the count still adds, and its settlements are not read as edited.

@@ -8135,6 +8135,35 @@ mod tests {
         assert!(mixed.unlogged && mixed.sculpts().count() == 1);
     }
 
+    /// Protects: a waiting place, and one the user put back on the map, come back from the file as they were: the generated
+    /// place, the fields set, the row and the flags (FX-08a).
+    #[test]
+    fn waiting_and_put_back_places_round_trip() {
+        use regen_keep::{ParkReason, ParkedPlace, PlaceSet};
+        let s = |tid, name: &str| cartalith_civ::NamedSettlement {
+            tid,
+            placement: cartalith_civ::SettlementPlacement { x: 3, y: 4, suit: 0.5, faction: 1, capital: false, kind: cartalith_civ::SettlementKind::Town, coastal: true },
+            name: name.into(),
+            pop: 700,
+        };
+        let row = crate::civ_roster_bridge::PlaceExtras { history: "note".into(), ..Default::default() };
+        let waits = ParkedPlace {
+            tid: 5, generated: Some(s(5, "Ard")), live: Some(s(5, "Kingsport")), extras: Some(row), village: true,
+            set: PlaceSet { name: true, ..Default::default() }, placed: false, reason: ParkReason::Water,
+        };
+        let put = ParkedPlace { tid: 6, live: None, extras: None, village: false, placed: true, ..waits.clone() };
+        for rows in [vec![waits], vec![put]] {
+            let text = serde_json::to_string(&parked_dtos(&rows)).unwrap();
+            assert_eq!(parked_from_dtos(&serde_json::from_str::<Vec<ParkedDto>>(&text).unwrap()), rows);
+        }
+        let mut civ = crate::civ_timeline_tests::empty_civ(Vec::new(), vec![0; 4]);
+        civ.places.placed = vec![ParkedPlace { tid: 6, generated: Some(s(6, "Ard")), live: None, extras: None, village: false, set: Default::default(), placed: true, reason: ParkReason::NoPlace }];
+        let mut out = BTreeMap::new();
+        civ_documents(&civ, None, &mut out);
+        let doc: SettlementsDoc = serde_json::from_str(&out[SLOT_SETTLEMENTS]).unwrap();
+        assert_eq!(place_record_from_doc(&doc).placed, civ.places.placed);
+    }
+
     /// Protects: the painted borders' run encoding on the cases it could get wrong: two factions side by side, a run to
     /// the last cell, an unpainted layer, and a damaged row that names cells past the grid.
     #[test]

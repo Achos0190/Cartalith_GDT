@@ -1055,6 +1055,7 @@ fn candidates(old: &OldCiv, live: &[NamedSettlement], places: &PlaceRecord) -> (
 ///
 /// `derive_later`: the caller will derive the layer again whatever this returns, so a way that matches no old one keeps
 /// the unassigned id and draws none from the counter; two regenerates of one world then end at the same counter.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn reattach(
     old: &OldCiv,
     old_live: &[NamedSettlement],

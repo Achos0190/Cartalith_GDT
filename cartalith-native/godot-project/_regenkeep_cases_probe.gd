@@ -14,7 +14,7 @@ extends SceneTree
 const SEED := 24601
 const KM := 800.0
 ## Every case, in the order they run.
-const CASES := ["die", "centre", "lost", "populate", "coincide", "removals", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions"]
+const CASES := ["die", "centre", "lost", "populate", "coincide", "removals", "provinces", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions"]
 
 ## Failed checks so far.
 var _fails := 0
@@ -285,6 +285,7 @@ func coincide() -> void:
 			var u := _world()
 			u.civ_edit_settlement(ta.keys().find(id), {f: tb[id][f]})
 			_again(u, dial)
+			u = _reopen(u, "between")
 			_again(u, back)
 			var z: Dictionary = _towns(u).get(id, {})
 			_step("%s of %s, set to what %s makes, survives" % [f, ta[id]["name"], dial], z.get(f) == tb[id][f], "%s, generated %s" % [z.get(f), ta[id][f]])
@@ -351,6 +352,38 @@ func removals() -> void:
 		_again(w)
 		var n := int(w.civ_clear_territory()["cleared_cells"])
 		_step("and only the borders painted since are claimed", n > 0 and n < 200, n)
+
+## Each province's id and the settlement that is its seat.
+func _seats(g: WorldGen) -> Dictionary:
+	var t: Array = g.get_settlements()
+	var d := {}
+	for p in g.get_provinces():
+		d[int(p["id"])] = int(t[p["capital_settlement_index"]]["tid"])
+	return d
+
+## The fault class of fault 3, on provinces: they were numbered by their seat's position, so one city less moved the ids of
+## all after it. Each way to that: a recompute, a painted border, and a regenerate straight after the deletion.
+func provinces() -> void:
+	for how in ["recompute", "border", "regenerate"]:
+		var g := _world()
+		_vault(g)
+		var was := _seats(g)
+		for id in was:
+			_note(g, "province", id)
+		_step("premise: several provinces", was.size() > 3, was)
+		var t: Array = g.get_settlements()
+		var first: int = g.get_provinces()[0]["capital_settlement_index"]
+		g.civ_delete_settlement(first)
+		if how == "recompute":
+			g.recompute_civilisation()
+		elif how == "border":
+			g.civ_territory_paint_at(t[first + 1]["x"], t[first + 1]["y"], 2, 2.0, false)
+			g.civ_territory_commit()
+		else:
+			_again(g)
+		var now := _seats(g)
+		_step(how + ": the seat is gone", now.size() == was.size() - 1, [now, was])
+		_step(how + ": every other province keeps its id", now.keys().all(func(id): return was.get(id) == now[id]), [now, was])
 
 ## Fault 5, a removed faction: it stays removed, and what it would have held is unclaimed.
 func faction() -> void:

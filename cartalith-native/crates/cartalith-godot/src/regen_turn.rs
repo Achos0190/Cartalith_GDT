@@ -217,8 +217,9 @@ impl WorldGen {
         self.height_log.commit(HeightOp::Turn { offset, marks, dropped });
     }
 
-    /// Moves every mark from before a turn to where its land is on the turned map, and forgets that it was from before.
-    /// Everything else about a mark stays, its id first of all. Returns a row for what could not be moved whole.
+    /// Moves every mark from before a turn to where its land is on the turned map. Everything else about a mark stays, its
+    /// id first of all. A moved mark has another print, so it is never moved twice; the log forgets the old prints when the
+    /// regenerate is done ([`HeightLog::after_regenerate`]). Returns a row for what could not be moved whole.
     ///
     /// Must run before the marks are taken out of the world for a regenerate, and only then: until a regenerate the app
     /// shows them where the button left them.
@@ -330,7 +331,6 @@ impl WorldGen {
                 Arc::make_mut(row).row["recipe"]["cell"] = serde_json::json!([t.col(x), y]);
             }
         }
-        self.height_log.marks_turned();
         out
     }
 }
