@@ -1071,7 +1071,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("pack.rs", 1539),
     ("paint_bridge.rs", 2411),
     ("param_catalogue.rs", 432),
-    ("params.rs", 2867),
+    // Raised from 2867 by R1.5: the load rule of its fixes (`R15_FIXES`, `settle_fixes`; `REFACTOR_PLAN.md` D-2).
+    ("params.rs", 2899),
     ("peak_refit_harness.rs", 1089),
     ("poi_bridge.rs", 436),
     ("print_gamut.rs", 662),
