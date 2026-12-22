@@ -33,7 +33,7 @@ func _ready() -> void:
 
 
 ## Protects the choice of river, its bank and its margin. Every number is worked by hand from a town of 120 x 60 m whose model
-## river lies 10 m north (y 90 and up, 40 m wide) while the map draws a 20 m river along x = 60, its bank 30 m west of the town.
+## river lies 10 m north (y 90 and up, 40 m wide) while the map draws a 10 m river along x = 60, its bank 35 m west of the town.
 func _literal() -> void:
 	var built := Rect2(100, 100, 120, 60)
 	var town := {"river_w": 40.0, "river": PackedVector2Array([Vector2(-900, 70), Vector2(1100, 70)]),
@@ -41,9 +41,9 @@ func _literal() -> void:
 	var g := CityViewerWindow.fit_with_water(built, town)
 	_check(is_equal_approx(g.position.y, 60.0) and is_equal_approx(g.end.x, 220.0), "MODEL no strokes: the frame grows north to the model's river %s" % g)
 	town["drawn_river"] = PackedVector2Array([Vector2(60, -500), Vector2(60, 800)])
-	town["drawn_river_w"] = PackedFloat32Array([20.0])
+	town["drawn_river_w"] = PackedFloat32Array([10.0])
 	g = CityViewerWindow.fit_with_water(built, town)
-	_check(is_equal_approx(g.position.x, 50.0) and is_equal_approx(g.end.x, 220.0) and is_equal_approx(g.position.y, 80.0) and is_equal_approx(g.end.y, 160.0),
+	_check(is_equal_approx(g.position.x, 55.0) and is_equal_approx(g.end.x, 220.0) and is_equal_approx(g.position.y, 90.0) and is_equal_approx(g.end.y, 160.0),
 		"DRAWN the frame grows west, one stroke width past the bank at its nearest corner, and no longer 40 m north %s" % g)
 	## A lake quad nearer than the river still wins, with the margin it always had (`river_w`, here held to 200 m by the 60 % rule).
 	town["water_mask_runs"] = [PackedVector2Array([Vector2(230, 120), Vector2(300, 120), Vector2(300, 140), Vector2(230, 140)])]
@@ -62,14 +62,43 @@ func _literal() -> void:
 	town["drawn_river"] = PackedVector2Array([Vector2(-10, -900), Vector2(-10, 1100)])
 	_check(CityViewerWindow.fit_with_water(built, town) == built, "REACH a drawn river 100 m off is left outside")
 	town["drawn_river_w"] = PackedFloat32Array([400.0])
+	_only_where_it_helps()
 	## Its band over the town's edge, its middle line 150 m off: the water is in the frame already.
 	town["drawn_river"] = PackedVector2Array([Vector2(370, -900), Vector2(370, 1100)])
-	_check(CityViewerWindow.fit_with_water(built, town) == built, "DRAWN a band that covers the town's edge needs no growth")
+	var alone := {"drawn_river": town["drawn_river"], "drawn_river_w": town["drawn_river_w"]}
+	_check(CityViewerWindow.fit_with_water(built, alone) == built, "DRAWN a band that covers the town's edge needs no growth")
 	## Strokes without their widths draw nothing: draw and frame must fall back to the model's river together.
 	town.erase("drawn_river_w")
 	g = CityViewerWindow.fit_with_water(built, town)
 	_check(is_equal_approx(g.position.y, 60.0) and SHORE.smooth_water_poly(town).size() >= 3 and SHORE.smooth_river(town).size() == 2,
 		"ONE TEST strokes without widths: the model's river is framed and drawn %s" % g)
+
+
+## Protects "only where it helps" (Ruling LC item 25, continued): the frame of the model's river stays unless at least one of the
+## two pictures, the square and the 5:3 one, is then under a tenth water. The shares are worked by hand.
+func _only_where_it_helps() -> void:
+	## 40 x 200 m, so the pictures are 232 m high and 232 and 387 m wide round x = 120. A 400 m river, bank 10 m east at x = 150,
+	## fills 37 and 42 % of them.
+	var tall := Rect2(100, 100, 40, 200)
+	var town := {"river_w": 400.0, "drawn_river": PackedVector2Array([Vector2(350, -900), Vector2(350, 1300)]), "drawn_river_w": PackedFloat32Array([400.0])}
+	_check(CityViewerWindow.fit_with_water(tall, town) == tall, "SHOWN a river that fills 37 and 42 % of the pictures: the houses keep their size")
+	## A 20 m river there fills 8.6 and 5.2 %.
+	town["drawn_river"] = PackedVector2Array([Vector2(160, -900), Vector2(160, 1300)])
+	town["drawn_river_w"] = PackedFloat32Array([20.0])
+	_check(is_equal_approx(CityViewerWindow.fit_with_water(tall, town).end.x, 166.6667), "HIDDEN a river of 8.6 and 5.2 %: the frame grows to it, to the 60 % limit")
+	## With a lake over the pictures' west, over a third of them, 20 m off and so farther than the river, the water shows.
+	town["water_mask_runs"] = [PackedVector2Array([Vector2(-200, -100), Vector2(80, -100), Vector2(80, 500), Vector2(-200, 500)])]
+	var no_strokes := {"river_w": 400.0, "water_mask_runs": town["water_mask_runs"]}
+	_check(CityViewerWindow.fit_with_water(tall, town) == CityViewerWindow.fit_with_water(tall, no_strokes), "SHOWN a lake that fills the pictures counts as their water")
+	## The model's river west, the map's 400 m one east: the frame of before grew west and shows the east river well, so it stays.
+	town = {"river_w": 20.0, "river": PackedVector2Array([Vector2(90, -900), Vector2(90, 1300)]),
+		"drawn_river": PackedVector2Array([Vector2(350, -900), Vector2(350, 1300)]), "drawn_river_w": PackedFloat32Array([400.0])}
+	var g := CityViewerWindow.fit_with_water(tall, town)
+	_check(is_equal_approx(g.position.x, 73.3333) and is_equal_approx(g.end.x, 140.0), "SHOWN a frame that shows the drawn river well stays as it was %s" % g)
+	## 120 x 60 m with the 400 m river 10 m south: 21 % of the square, 2 % of the wide picture.
+	var wide := Rect2(100, 100, 120, 60)
+	town = {"river_w": 400.0, "drawn_river": PackedVector2Array([Vector2(-900, 370), Vector2(1100, 370)]), "drawn_river_w": PackedFloat32Array([400.0])}
+	_check(is_equal_approx(CityViewerWindow.fit_with_water(wide, town).size.y, 100.0), "HIDDEN a river that only the square shows: the frame grows for the wide picture")
 
 
 ## Frame, water and houses of every town of a real world, at the settings of `_shellf_probe.gd`'s worlds. On seed 1200 it also
@@ -111,9 +140,17 @@ func _world(seed_n: int, out: String) -> void:
 		line["buildings"] = Array(lay.get("buildings", [])).map(pts)
 		line["new"] = box.call(CityViewerWindow.fit_box(lay))
 		line["old"] = box.call(CityViewerWindow.fit_box(old))
+		## The frame if every town were refitted, whatever it shows: which towns the threshold decides about.
+		var built := CityViewerWindow.fit_box(dry)
+		built = built.grow_individual(-built.size.x * 0.08 / 1.16, -built.size.y * 0.08 / 1.16, -built.size.x * 0.08 / 1.16, -built.size.y * 0.08 / 1.16)
+		var refit := CityViewerWindow._padded(CityViewerWindow._grown_to_water(built, lay, true)) if line["mapped"] else CityViewerWindow.fit_box(old)
+		line["refit"] = box.call(refit)
 		line["dry"] = box.call(CityViewerWindow.fit_box(dry))
 		f.store_line(JSON.stringify(line))
 		n += 1
+		## The three the owner's answer was about: their pictures show water well, so they keep the frame they had.
+		if seed_n == 483920 and k in [31, 116, 233]:
+			_check(line["new"] == line["old"], "TOWN %d %s keeps its size" % [k, places[k]["name"]])
 		if seed_n == 1200 and k == 86:
 			var fr := CityViewerWindow.fit_box(lay)
 			var ends: PackedVector2Array = lay["drawn_river"]
