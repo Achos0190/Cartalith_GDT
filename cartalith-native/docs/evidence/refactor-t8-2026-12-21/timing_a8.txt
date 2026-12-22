@@ -1,0 +1,16 @@
+0 old {'terrain': [4840.4, 4825.7, 5229.1], 'total': [7278.5, 7597.9, 7755.6]} DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+0 new {'terrain': [5399.9, 4751.1, 6027.3], 'total': [7891.2, 7220.4, 9001.6]} DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+1 new {'terrain': [5484.6, 4952.2, 6400.2], 'total': [8000.1, 7783.5, 9021.6]} DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+1 old {'terrain': [8422.1, 5188.0, 5853.7], 'total': [11786.4, 7880.6, 8604.1]} DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+2 old {'terrain': [5312.8, 5154.0, 5241.9], 'total': [8119.5, 7965.1, 7786.4]} DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+2 new {'terrain': [5130.0, 5105.1, 4966.4], 'total': [7921.1, 7893.1, 7483.1]} DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+3 new {'terrain': [5503.5, 5099.8, 5187.9], 'total': [8071.2, 7758.9, 8091.3]} DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+3 old {'terrain': [5633.7, 6148.1, 5058.3], 'total': [8716.3, 8815.7, 8418.8]} DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+4 old {'terrain': [5521.0, 5268.9, 5675.7], 'total': [8200.2, 7896.2, 8371.3]} DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+4 new {'terrain': [5606.7, 5319.3, 5814.3], 'total': [8525.3, 8278.6, 8471.4]} DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+5 new {'terrain': [5226.4, 5399.2, 5200.3], 'total': [8731.6, 8478.7, 7814.1]} DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+5 old {'terrain': [5659.4, 6186.6, 5487.7], 'total': [8506.4, 8959.5, 8220.6]} DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+terrain total ms       old:   5400.2 [4825.7..8422.1] n=18
+terrain total ms       new:   5272.9 [4751.1..6400.2] n=18
+TOTAL ms               old:   8210.4 [7278.5..11786.4] n=18
+TOTAL ms               new:   8035.6 [7220.4..9021.6] n=18
