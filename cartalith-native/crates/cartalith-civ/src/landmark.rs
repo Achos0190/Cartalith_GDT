@@ -99,7 +99,7 @@
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
 // Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
-use cartalith_jsmath::js_hypot;
+use cartalith_jsmath::{js_hypot, js_pow};
 use cartalith_terrain::analysis;
 use rayon::prelude::*;
 use std::collections::BTreeMap;
@@ -3999,7 +3999,7 @@ impl<'a> Ctx<'a> {
             let dy = s.y as f64 - y as f64;
             let d_km = ((dx * dx + dy * dy).sqrt() * cell).max(cell);
             let p = if s.population.is_finite() && s.population > 0.0 { s.population } else { 0.0 };
-            acc += p / d_km.powf(GRAVITY_BETA);
+            acc += p / js_pow(d_km, GRAVITY_BETA);
         }
         acc
     }

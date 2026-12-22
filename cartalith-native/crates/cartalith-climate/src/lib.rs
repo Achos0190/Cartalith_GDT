@@ -13,7 +13,7 @@ pub mod windthrow;
 // `cartalith-jsmath` — this copy guarded a zero width but not a NaN one, and
 // the reference's `||` is JS truthiness, which is falsy for both.
 // Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
-use cartalith_jsmath::{js_cos, js_exp, js_hypot, js_sin, smoothstep};
+use cartalith_jsmath::{js_cos, js_exp, js_hypot, js_pow, js_sin, smoothstep};
 
 /// This file's own Earth-default axial tilt (reference HTML line 5099) —
 /// `insolationContrastK` is normalized to `1.0` here so `equatorTemp`/
@@ -40,7 +40,7 @@ fn insolation_contrast_k(tilt_deg: f64) -> f64 {
 /// `rotationContrastK()` (reference HTML line 5105): a slower rotator's
 /// weaker Coriolis constraint flattens the pole-equator gradient.
 fn rotation_contrast_k(rotation_hours: f64) -> f64 {
-    (24.0 / rotation_hours.max(1.0)).powf(0.25)
+    js_pow(24.0 / rotation_hours.max(1.0), 0.25)
 }
 
 /// `climEffectiveEquatorTemp()` (reference HTML line 5115): the one place

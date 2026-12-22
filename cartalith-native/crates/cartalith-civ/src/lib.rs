@@ -1740,7 +1740,7 @@ const NPP_DRYMATTER_TO_CARBON: f64 = 0.45;
 /// floor from NPP alone (persons/km^2).
 pub fn forager_floor_km2(npp_dry_matter: f64) -> f64 {
     let npp_c = npp_dry_matter * NPP_DRYMATTER_TO_CARBON;
-    10f64.powf(FORAGER_NPP_SLOPE * npp_c + FORAGER_NPP_INTERCEPT)
+    js_pow(10f64, FORAGER_NPP_SLOPE * npp_c + FORAGER_NPP_INTERCEPT)
 }
 
 /// `RAINFED_CEILING_KM2`/`INTENSIVE_CEILING_KM2` (reference line 6216):
@@ -2980,7 +2980,7 @@ fn clamp01(x: f64) -> f64 {
 // `js_hypot` and `js_min`. Every call site here passes constant bounds, so
 // nothing moved.
 // Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
-use cartalith_jsmath::{js_acos, js_exp, js_log, js_log10, smoothstep};
+use cartalith_jsmath::{js_acos, js_exp, js_log, js_log10, js_pow, smoothstep};
 
 /// `buildFloodField` (reference HTML line 5634): a flood-risk raster from
 /// topographic wetness index (TWI, Beven & Kirkby 1979: `ln(a/tanβ)`) +

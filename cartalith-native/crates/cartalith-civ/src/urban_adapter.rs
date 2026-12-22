@@ -229,7 +229,7 @@ pub use cartalith_urban::burgage::UNBUILT_REACH_M as BURGAGE_UNBUILT_REACH_M;
 /// `Math.atan2` and `x||0`; neither is re-exported by `cartalith-urban`, and
 /// `military.rs` already takes them from `cartalith-jsmath` directly.
 // Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
-use cartalith_jsmath::{js_atan2, js_cos, js_log10, js_num_or_zero, js_sin};
+use cartalith_jsmath::{js_atan2, js_cos, js_log10, js_num_or_zero, js_pow, js_sin};
 
 use std::collections::HashMap;
 
@@ -564,7 +564,7 @@ pub fn um_harbour_scale(pop: f64, site_kind: &str) -> f64 {
     if site_kind == "landlocked" {
         return 1.0;
     }
-    let s = (js_max(1.0, pop) / 3000.0).powf(0.4);
+    let s = js_pow(js_max(1.0, pop) / 3000.0, 0.4);
     js_max(0.6, js_min(3.0, s))
 }
 

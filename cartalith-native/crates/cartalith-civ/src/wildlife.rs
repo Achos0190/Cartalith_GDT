@@ -23,7 +23,7 @@
 //! whether or not it runs.
 
 // Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
-use cartalith_jsmath::{js_atan2, js_cos, js_log10, js_max, js_min, js_round, js_sin};
+use cartalith_jsmath::{js_atan2, js_cos, js_log10, js_max, js_min, js_pow, js_round, js_sin};
 
 use crate::CART_BIOMES;
 
@@ -528,7 +528,7 @@ pub fn wild_sig2(x: f64) -> f64 {
     if !(x > 0.0) {
         return 0.0;
     }
-    let d = 10f64.powf(js_log10(x).floor() - 1.0);
+    let d = js_pow(10f64, js_log10(x).floor() - 1.0);
     js_round(x / d) * d
 }
 
@@ -566,9 +566,9 @@ pub fn region_richness(rec: &Ecoregion, o: &RichnessOpts) -> f64 {
     let tri_n = js_min(1.0, rec.tri / o.tri_ref);
     let lat_f = js_max(
         1.0,
-        js_min(1.6, js_max(1e-6, js_cos(rec.lat_abs * std::f64::consts::PI / 180.0)).powf(-0.5)),
+        js_min(1.6, js_pow(js_max(1e-6, js_cos(rec.lat_abs * std::f64::consts::PI / 180.0)), -0.5)),
     );
-    o.c * area_km2.powf(z) * js_max(0.0, rec.nppn).powf(0.7) * (1.0 + o.k_h * tri_n) * lat_f
+    o.c * js_pow(area_km2, z) * js_pow(js_max(0.0, rec.nppn), 0.7) * (1.0 + o.k_h * tri_n) * lat_f
 }
 
 /// `assignWildlife`'s own knobs — `cellKm` feeds the energy cascade's real
@@ -650,7 +650,7 @@ pub fn assign_wildlife(rec: &mut Ecoregion, o: &WildlifeOpts) {
             Trophic::Scav => n_scav,
         };
         let share = if cnt > 0 { pool(tr) / cnt as f64 } else { 0.0 };
-        let demand = 70.0 * en.mass_kg.powf(0.75) * 365.0 * 2.0;
+        let demand = 70.0 * js_pow(en.mass_kg, 0.75) * 365.0 * 2.0;
         let mut pop = if demand > 0.0 { (share / demand).floor() } else { 0.0 };
         if pop < 1.0 {
             pop = 1.0;

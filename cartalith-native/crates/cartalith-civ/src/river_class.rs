@@ -47,7 +47,7 @@
 //! `Calm River` with the reference's elevation condition.
 
 // Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
-use cartalith_jsmath::js_log;
+use cartalith_jsmath::{js_log, js_pow};
 use crate::{JP_RIVER_GRAD_MILD, JP_RIVER_GRAD_STRONG, JP_SEA_BAND_MILD, JP_SEA_BAND_STRONG};
 
 /// The Strahler order from which a traced channel is navigable by a river
@@ -222,7 +222,7 @@ pub const CURRENT_CAP_MS: f64 = 4.0;
 
 /// The depth `d = c Q^f`, m, of a channel carrying `q_m3s` (clamped at 0).
 pub fn depth_m(q_m3s: f64) -> f64 {
-    DEPTH_COEFF_C * q_m3s.max(0.0).powf(DEPTH_EXPONENT_F)
+    DEPTH_COEFF_C * js_pow(q_m3s.max(0.0), DEPTH_EXPONENT_F)
 }
 
 /// The current, m/s, of a wide channel carrying `q_m3s` on an energy slope `slope`
@@ -235,7 +235,7 @@ pub fn current_ms(q_m3s: f64, slope: f64) -> Option<f64> {
     if !q_m3s.is_finite() || !slope.is_finite() {
         return None;
     }
-    Some((depth_m(q_m3s).powf(2.0 / 3.0) * slope.max(SLOPE_MIN).sqrt() / MANNING_N).min(CURRENT_CAP_MS))
+    Some((js_pow(depth_m(q_m3s), 2.0 / 3.0) * slope.max(SLOPE_MIN).sqrt() / MANNING_N).min(CURRENT_CAP_MS))
 }
 
 /// The speed a crew still makes upstream by hauling from the bank (tracking, the

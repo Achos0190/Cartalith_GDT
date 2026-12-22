@@ -677,9 +677,9 @@ fn harbour_scale_is_sublinear_not_linear() {
     // 10^0.4 ~ 2.51x the quay, not 10x -- and the value is pinned exactly, so
     // 0.4 -> 0.5 (3.16) or 0.3 (2.00) both fail here rather than merely
     // staying "sub-linear".
-    assert_eq!(um_harbour_scale(30_000.0, "coast"), 10f64.powf(0.4));
+    assert_eq!(um_harbour_scale(30_000.0, "coast"), js_pow(10.0, 0.4));
     // Half the anchor: still above the floor, so this reads the exponent too.
-    assert_eq!(um_harbour_scale(1_500.0, "coast"), 0.5f64.powf(0.4));
+    assert_eq!(um_harbour_scale(1_500.0, "coast"), js_pow(0.5, 0.4));
 }
 
 /// Protects: the 0.6 floor (also for zero and negative populations, with no NaN) and
@@ -699,7 +699,7 @@ fn harbour_scale_is_clamped_at_both_ends() {
     // (46 765 souls is where `(pop/3000)^0.4` reaches 3.)
     let inner = um_harbour_scale(40_000.0, "coast");
     assert!(inner < 3.0 && inner > 2.5, "expected ~2.82, got {inner}");
-    assert_eq!(inner, (40_000.0f64 / 3_000.0).powf(0.4));
+    assert_eq!(inner, js_pow(40_000.0 / 3_000.0, 0.4));
 }
 
 // ------------------------------------------------------------ _umOreBearing --

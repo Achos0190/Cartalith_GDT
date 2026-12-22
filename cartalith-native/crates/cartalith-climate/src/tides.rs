@@ -10,7 +10,8 @@
 //! `planet.tides.enabled` is off, so every consumer's `tideField ? … : 0`
 //! collapses.
 
-use cartalith_jsmath::{js_exp, js_min};
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_exp, js_min, js_pow};
 use cartalith_terrain::infer::chamfer_dist;
 
 /// One entry of `state.planet.tides.moons`. `phase` exists on the
@@ -111,7 +112,7 @@ pub fn compute_tide_field(gw: usize, gh: usize, field: &[f32], geoid: Option<&[f
         }
         let depth = sea - h;
         // Green's law: shallow water amplifies tides, capped at 3x.
-        let green = js_min(3.0, (depth.max(0.02) / 0.4).powf(-0.25));
+        let green = js_min(3.0, js_pow(depth.max(0.02) / 0.4, -0.25));
         // Funnelling/resonance near coasts (Bay-of-Fundy proxy).
         let coast = 1.0 + 1.8 * js_exp(-(cd[i] as f64) / cscale);
         out[i] = (a0 * green * coast) as f32;

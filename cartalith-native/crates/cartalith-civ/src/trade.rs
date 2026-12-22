@@ -98,7 +98,8 @@ use crate::{
     Way, BIOME_BOREAL, BIOME_CONIFER, BIOME_LAKE, BIOME_TEMP_FOREST, BIOME_TEMP_RAIN,
     BIOME_TROP_WET, CIV_CONSUMED_RESOURCES, CIV_RESOURCE_KEYS,
 };
-use cartalith_jsmath::{js_hypot, js_max, js_min, js_round};
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_hypot, js_max, js_min, js_pow, js_round};
 
 // ---------------------------------------------------------------- constants
 
@@ -451,7 +452,7 @@ pub fn deliverable(dist_km: f64, mode: TradeMode) -> f64 {
     if !(dist_km >= 0.0) || dist_km > max {
         return 0.0;
     }
-    2f64.powf(-dist_km / d)
+    js_pow(2f64, -dist_km / d)
 }
 
 /// Disjoint-set forest over settlement indices — `_civRoadComponents`'

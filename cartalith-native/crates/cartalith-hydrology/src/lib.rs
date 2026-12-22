@@ -20,7 +20,7 @@ use rayon::prelude::*;
 // too. The two `node`-derived goldens moved with it, unchanged, which is the
 // check that the move was pure.
 // Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
-use cartalith_jsmath::{js_atan2, js_cos, js_hypot, js_log, js_min, js_sin};
+use cartalith_jsmath::{js_atan2, js_cos, js_hypot, js_log, js_min, js_pow, js_sin};
 
 /// Descending-height, ascending-index-on-tie comparison — the ordering
 /// [`flow_sort_desc`] must produce. **The oracle, not the implementation**:
@@ -686,7 +686,7 @@ pub fn river_flow_thresh(gw: usize, gh: usize, world_gw: usize, map_width_km: f6
 fn channel_threshold(base_thresh: f64, slope_n: f64, density: f64) -> f64 {
     let density = if density > 0.0 { density } else { 1.0 };
     let dexp = js_log(density).abs();
-    (base_thresh / density) * (1.0 + RIVER_SLOPE_K * slope_n).powf(-dexp)
+    (base_thresh / density) * js_pow(1.0 + RIVER_SLOPE_K * slope_n, -dexp)
 }
 
 /// Output of `build_channels` — the channel mask, single-receiver tree,

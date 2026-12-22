@@ -152,7 +152,7 @@
 //! same answer. There is no combat, no unit, no campaign and no clock.
 
 // Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
-use cartalith_jsmath::{js_log, js_max, js_min};
+use cartalith_jsmath::{js_log, js_max, js_min, js_pow};
 
 // ============================================================ constants
 
@@ -308,7 +308,7 @@ pub fn soldier_upkeep(alpha: f64, fee: f64) -> f64 {
     let b = alpha_bracket(alpha);
     let base = SOLDIER_UPKEEP_BY_BRACKET[b];
     if b >= INDUSTRIAL_UPKEEP_FIRST_BRACKET && fee.is_finite() && fee > 0.0 {
-        base * (fee / INDUSTRIAL_UPKEEP_REFERENCE_FEE).powf(INDUSTRIAL_UPKEEP_FEE_EXPONENT)
+        base * js_pow(fee / INDUSTRIAL_UPKEEP_REFERENCE_FEE, INDUSTRIAL_UPKEEP_FEE_EXPONENT)
     } else {
         base
     }
@@ -1340,7 +1340,7 @@ pub fn duration_exponent() -> f64 {
 /// passes through both anchors. See [`duration_exponent`].
 pub fn duration_coefficient() -> f64 {
     let (s_long, d_long) = DURATION_ANCHOR_LONG;
-    d_long * s_long.powf(duration_exponent())
+    d_long * js_pow(s_long, duration_exponent())
 }
 
 /// How much better or worse than the median polity this one can keep an army
@@ -1371,7 +1371,7 @@ pub fn sustainable_days(share: f64, capability: f64) -> f64 {
     if !(share > 0.0) {
         return DURATION_MAX_DAYS;
     }
-    let raw = duration_coefficient() / share.powf(duration_exponent()) * capability;
+    let raw = duration_coefficient() / js_pow(share, duration_exponent()) * capability;
     js_max(DURATION_MIN_DAYS, js_min(DURATION_MAX_DAYS, raw))
 }
 
@@ -1386,7 +1386,7 @@ pub fn share_for_days(days: f64, capability: f64) -> f64 {
     if !(days > 0.0) {
         return 1.0;
     }
-    (duration_coefficient() * capability / days).powf(1.0 / duration_exponent())
+    js_pow(duration_coefficient() * capability / days, 1.0 / duration_exponent())
 }
 
 /// Which [`ERA_BANDS`] row these variables put a polity in.
@@ -1615,7 +1615,7 @@ fn manpower_with_levy_bonus(input: &ManpowerInput, levy_bonus: Option<f64>, impr
     // Ruling FV: on the industrial brackets the budget factor is floored at
     // INDUSTRIAL_BUDGET_ECOLOGY_FLOOR (max, not min: it raises E < 1 readings).
     let budget_ecology = if e > 1.0 {
-        e.powf(BUDGET_ECOLOGY_EXPONENT)
+        js_pow(e, BUDGET_ECOLOGY_EXPONENT)
     } else if alpha_bracket(d.agricultural_labour_ratio) >= INDUSTRIAL_UPKEEP_FIRST_BRACKET {
         js_max(e, INDUSTRIAL_BUDGET_ECOLOGY_FLOOR)
     } else {
@@ -1661,7 +1661,7 @@ fn manpower_with_levy_bonus(input: &ManpowerInput, levy_bonus: Option<f64>, impr
     // the `E <= 1` arm is the pre-ruling share by control flow.
     let field_share = FIELD_BASE + FIELD_LOGISTICS * field_logistics;
     let field_share =
-        if e > 1.0 { js_min(FIELD_CAP, field_share * e.powf(FORAGE_EXPONENT)) } else { field_share };
+        if e > 1.0 { js_min(FIELD_CAP, field_share * js_pow(e, FORAGE_EXPONENT)) } else { field_share };
     let field = emergency * field_share;
 
     // ---- Chain 3: how long any of it can stay away from the fields.

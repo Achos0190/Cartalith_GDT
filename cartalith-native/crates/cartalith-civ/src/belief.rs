@@ -172,6 +172,9 @@
 //! asserted in prose — and the test's failure message says so, because it
 //! would otherwise read as a spurious break.
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::js_pow;
+
 /// The stated neutral. Not an affinity estimate: the arithmetic midpoint of
 /// [`Compat`]'s declared `[0.0, 1.0]` range, returned whenever no component
 /// of §9 could be evaluated. It is the numeric form of the `None` that
@@ -1492,7 +1495,7 @@ pub fn belief_step_in(
             }
             let key = religion_key(r).unwrap_or("");
             let c = compat_value(key, culture);
-            let freq = prev[i].share[r].max(0.0).powf(BELIEF_CONFORMITY_K);
+            let freq = js_pow(prev[i].share[r].max(0.0), BELIEF_CONFORMITY_K);
             // R2-2 term 2: §18's `Competition_r = Σ_q w_rq · p_q` over this
             // settlement's own shares. Zero for a single-faith settlement.
             let mut comp = 0.0f64;
