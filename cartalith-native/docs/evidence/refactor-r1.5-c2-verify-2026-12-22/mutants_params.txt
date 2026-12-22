@@ -1,0 +1,6 @@
+control before: ['a_fully_non_default_table_round_trips_exactly', 'an_old_save_without_the_causal_belts_regenerates_as_made_and_is_offered_all_three', 'exactly_the_ruled_divergences_ship_at_the_app_boundary']
+KILLED    opening a save does not settle the fixes -- every_fix_switch_is_on_whatever_a_save_says
+KILLED    the switch also loads off when a save lacks it -- every_fix_switch_is_on_whatever_a_save_says, param_catalogue_tests::internal_switches_keep_their_rows_and_are_offered_nowhere
+KILLED    the app ships the old order -- every_fix_switch_is_on_whatever_a_save_says, project_round_trip::a_flat_legacy_export_still_opens_through_the_project_reader, project_round_trip::a_real_world_survives_the_tree_and_regenerates_bit_for_bit, save_round_trip::a_generated_world_survives_save_and_reload
+control after: ['a_fully_non_default_table_round_trips_exactly', 'an_old_save_without_the_causal_belts_regenerates_as_made_and_is_offered_all_three', 'exactly_the_ruled_divergences_ship_at_the_app_boundary']
+3 mutants, 0 not killed
