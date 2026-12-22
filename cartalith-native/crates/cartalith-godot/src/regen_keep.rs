@@ -364,6 +364,15 @@ pub(crate) struct ParkedPlace {
     pub reason: ParkReason,
 }
 
+impl ParkedPlace {
+    /// Whether it holds an edit. A place can also be kept only because something names it ([`OldCiv::held_ids`], a note):
+    /// then that thing is reported, not the place.
+    pub fn is_edit(&self) -> bool {
+        let differs = |g| self.live.as_ref().is_some_and(|l| PlaceSet::differing(l, None, g, false).any());
+        self.reason != ParkReason::NoPlace || self.live.is_none() || self.set.any() || self.extras.as_ref().is_some_and(is_user_row) || self.generated.as_ref().is_none_or(differs)
+    }
+}
+
 /// The generator's own answer beside the live, editable settlement list: what the user's edits are measured against.
 /// Travels with `CivData` (`civ_merge`) and is saved in `entities/settlements.json` (`generated`, `parked`).
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -560,10 +569,13 @@ pub(crate) fn road_ids(c: &CivData) -> HashMap<WayIdentity, u64> {
     civ_way_tid_index(&c.ways, list.as_deref().unwrap_or(&c.settlements))
 }
 
-/// [`road_ids`] with the roads the user removed: laid again for a moment and taken out again, each keeps its own id.
+/// [`road_ids`], then the roads the user removed (laid again for a moment and taken out again, each keeps its own id),
+/// then those of the recorded years, newest first: a road that was away with its town is the same road to the timeline.
 fn known_road_ids(c: &CivData) -> HashMap<WayIdentity, u64> {
     let mut ids = road_ids(c);
-    for &(k, t) in c.places.network.iter().flat_map(|n| &n.roads) {
+    let removed = c.places.network.iter().flat_map(|n| n.roads.iter().copied());
+    let recorded = c.timeline.iter().rev().flat_map(|y| civ_way_tid_index(&y.ways, &y.settlements));
+    for (k, t) in removed.chain(recorded) {
         ids.entry(k).or_insert(t);
     }
     ids
@@ -652,10 +664,12 @@ impl OldCiv {
         }
     }
 
-    /// The settlement ids that the user's own removals name: the ends of removed roads and lanes. As with a note's town
-    /// (`BoundIds`), such a place must have its id again when it comes back, or the removed road would return with it.
+    /// The settlement ids that this layer itself names: the towns of the recorded years, and the ends of removed roads and
+    /// lanes. As with a note's town (`BoundIds`), such a place must have its id again when it comes back, edited or not: the
+    /// timeline would otherwise show it as gone and another as new, and a removed road would return with it.
     pub fn held_ids(&self) -> impl Iterator<Item = u64> + '_ {
-        self.removed.gone_roads.iter().chain(&self.removed.gone_lanes).flat_map(|r| [r.0, r.1])
+        let ends = self.removed.gone_roads.iter().chain(&self.removed.gone_lanes).flat_map(|r| [r.0, r.1]);
+        ends.chain(recorded_ids(&self.timeline))
     }
 
     /// The same, from a layer that stays in use: Auto-populate still needs it to merge from. Copies the recorded years.
@@ -699,6 +713,11 @@ pub(crate) fn seats(c: &CivData) -> Vec<OldProvince> {
         Some(OldProvince { id: p.id, seat: s.tid, seat_name: s.name.clone(), name: p.name.clone() })
     };
     c.province_list.iter().filter_map(row).collect()
+}
+
+/// Every settlement id in `years`, with repeats.
+fn recorded_ids(years: &[cartalith_civ::timeline::TimelineSnapshot]) -> impl Iterator<Item = u64> + '_ {
+    years.iter().flat_map(|y| y.settlements.iter().map(|s| s.tid))
 }
 
 impl From<CivData> for OldCiv {
@@ -1134,7 +1153,16 @@ pub(crate) fn place_sets(civ: &CivData) -> BTreeMap<u64, PlaceSet> {
 /// The report rows of the place edits that wait. A deletion that waits changes nothing the user can see.
 pub(crate) fn waiting_rows(places: &PlaceRecord) -> Vec<Flag> {
     let row = |q: &ParkedPlace| q.live.as_ref().map(|l| Flag::stored("place", q.tid, &l.name, q.reason.sentence()));
-    places.parked.iter().filter_map(row).collect()
+    places.parked.iter().filter(|q| q.is_edit()).filter_map(row).collect()
+}
+
+/// The report row for the settlements of the recorded years that this world does not have: one for all of them, because
+/// the years themselves are whole.
+pub(crate) fn years_row(civ: &CivData) -> Option<Flag> {
+    let recorded: HashSet<u64> = recorded_ids(&civ.timeline).collect();
+    let n = civ.places.parked.iter().filter(|q| q.live.is_some() && recorded.contains(&q.tid)).count();
+    let why = format!("{n} settlement(s) of the recorded years are not in this world; the years keep them as recorded");
+    (n > 0).then(|| Flag::stored("years", "", "", why))
 }
 
 /// How many places the user edited, put down or deleted, parked ones included. With no record of the placement only a
@@ -1151,7 +1179,7 @@ pub(crate) fn place_edits(civ: &CivData) -> usize {
             edited + (made.len() - kept)
         }
     };
-    on_map + civ.places.parked.len()
+    on_map + civ.places.parked.iter().filter(|q| q.is_edit()).count()
 }
 
 /// How many factions differ from what generation seeded (`made`), counting the ones added since.

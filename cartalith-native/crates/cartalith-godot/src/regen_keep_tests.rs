@@ -547,3 +547,29 @@ fn a_removed_faction_does_not_come_back() {
     c.settlements[0].placement.faction = 3;
     assert!(unclaim(&mut c) && c.settlements[0].placement.faction == 0 && !unclaim(&mut c));
 }
+
+/// Protects: a town that only a recorded year names comes back under its id, with its road; while it is away it is
+/// counted for the years and not called an edit.
+#[test]
+fn recorded_years_keep_naming_their_towns() {
+    let mut old = placed(generated(), 20);
+    old.ways = vec![way(9, 0, 1), way(8, 1, 2)];
+    old.civ_add_year(100);
+    let years = old.timeline.clone();
+    let old = OldCiv::from(old);
+    let bound: HashSet<u64> = old.held_ids().collect();
+    let mut away = placed(vec![town(1, "Ard", 10, 10)], 10);
+    away.ways.clear();
+    reattach(&old, &mut away, 5.0, None, &|_| true, &bound, false);
+    away.timeline = years;
+    assert_eq!(away.places.parked.iter().map(|p| p.tid).collect::<Vec<_>>(), vec![2, 3]);
+    assert!(waiting_rows(&away.places).is_empty() && place_edits(&away) == 0);
+    assert!(years_row(&away).unwrap().reason.starts_with("2 "));
+    let old = OldCiv::from(away);
+    let mut back = placed(generated(), 10);
+    back.ways = vec![way(1, 0, 1), way(2, 1, 2)];
+    reattach(&old, &mut back, 5.0, None, &|_| true, &bound, false);
+    assert_eq!(back.settlements.iter().map(|s| s.tid).collect::<Vec<_>>(), vec![1, 2, 3]);
+    assert_eq!(back.ways.iter().map(|w| w.tid).collect::<Vec<_>>(), vec![9, 8]);
+    assert!(back.places.parked.is_empty());
+}

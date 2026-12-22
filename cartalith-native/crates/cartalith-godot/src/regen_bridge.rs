@@ -594,14 +594,17 @@ impl WorldGen {
     }
 
     /// Whether journey `j`'s saved route still works in this world: each end is still where its town stands (or was in
-    /// open country), and every point is on ground its mode can cross (land dry, water wet, mixed either).
+    /// open country), or a town stands on it that the last world did not have (the route waited for it, and whichever
+    /// town was merely near is not its end); and every point is on ground its mode can cross (land dry, water wet, mixed either).
     fn route_holds(&self, j: &Journey, old_places: &[NamedSettlement]) -> bool {
         use cartalith_civ::tools::RouteMode;
         let Some(civ) = self.civ.as_ref() else { return true };
         let dims = (self.gw.max(0) as usize, self.gh.max(0) as usize);
         let pts = &j.route.points;
+        let on = |l: &[NamedSettlement], p: &(f64, f64)| l.iter().any(|s| (s.placement.x, s.placement.y) == (p.0.max(0.0) as usize, p.1.max(0.0) as usize));
         let end_holds = |p: &(f64, f64)| match cartalith_civ::journey_progress::bind_endpoint(*p, old_places, dims.0, self.world) {
             None => true,
+            Some(_) if !on(old_places, p) && on(&civ.settlements, p) => true,
             Some((tid, _)) => {
                 let cell = |l: &[NamedSettlement]| l.iter().find(|s| s.tid == tid).map(|s| (s.placement.x, s.placement.y));
                 cell(&civ.settlements).is_some_and(|c| Some(c) == cell(old_places))
@@ -622,6 +625,7 @@ impl WorldGen {
         let mut out = Vec::new();
         let Some(civ) = self.civ.as_ref() else { return out };
         out.extend(rk::waiting_rows(&civ.places));
+        out.extend(rk::years_row(civ));
         let waiting = |t: u64| civ.places.parked.iter().find(|q| q.tid == t).and_then(|q| q.live.as_ref()).map_or("", |l| &l.name);
         let place = |t: u64| civ.settlements.iter().any(|s| s.tid == t);
         let known = |kind: EntityKind, id: i64| match kind {
