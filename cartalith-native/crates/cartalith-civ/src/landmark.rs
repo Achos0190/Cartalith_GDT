@@ -7111,7 +7111,7 @@ mod tests {
             width_km,
         );
         let territory = {
-            let travel_cost = crate::build_travel_cost(&field, gw, gh, SEA);
+            let travel_cost = crate::build_travel_cost(&field, gw, gh, SEA, false);
             crate::assign_territory(&places, &travel_cost, gw, gh, false)
         };
         World {
@@ -7291,7 +7291,7 @@ mod tests {
         );
         let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, width_km);
         let water_access =
-            crate::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, flow_thresh);
+            crate::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, flow_thresh, world);
         let carrying_cap = crate::build_carrying_capacity(
             &soil,
             &water_access,
@@ -7316,7 +7316,7 @@ mod tests {
             sea,
             Some(&ws.volcanic_field),
             true,
-            false,
+            false, world,
         );
         let raw_slope = crate::build_raw_slope_field(&ws.field, gw, gh, world);
         let corridors = crate::build_route_corridors(
@@ -7458,7 +7458,7 @@ mod tests {
         // this is the same cost-distance Voronoi `compute_civilisation`
         // runs, not a fixture invention.
         let territory = {
-            let travel_cost = crate::build_travel_cost(&ws.field, gw, gh, sea);
+            let travel_cost = crate::build_travel_cost(&ws.field, gw, gh, sea, world);
             crate::assign_territory(&settlements, &travel_cost, gw, gh, world)
         };
         // GF-6: the rock view this world's column gives (`None` here: the

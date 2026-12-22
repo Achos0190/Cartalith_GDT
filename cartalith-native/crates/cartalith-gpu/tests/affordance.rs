@@ -50,7 +50,7 @@ fn affordance_kernels_match_cpu_on_real_worlds() {
         );
         let soil = civ::build_soil_fertility(&lith, &ws.temperature, &ws.rainfall, &slope_n, &ws.age_field);
         let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, p.map_width_km);
-        let water = civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, flow_thresh);
+        let water = civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, flow_thresh, false);
         let wet = civ::build_wetland_mask(&wb.classification, &ws.field, &ws.rainfall, &slope_n, sea);
 
         // Biome: bit-identical, and not vacuously so -- land, ocean and lake
@@ -78,10 +78,10 @@ fn affordance_kernels_match_cpu_on_real_worlds() {
         let res_cpu = |scarcity| {
             civ::build_resource_potentials(
                 &lith, Some(&ws.boundary_type), Some(&ws.shear_field), Some(&ws.flow_discharge), Some(&biome), &ws.field,
-                &ws.rainfall, &ws.age_field, gw, gh, sea, Some(&ws.volcanic_field), scarcity, false,
+                &ws.rainfall, &ws.age_field, gw, gh, sea, Some(&ws.volcanic_field), scarcity, false, false,
             )
         };
-        let cu_dist = civ::resource_copper_dist(Some(&ws.boundary_type), gw, gh);
+        let cu_dist = civ::resource_copper_dist(Some(&ws.boundary_type), gw, gh, false);
         let fields = cartalith_gpu::resource_potentials_grid_gpu_with(
             gpu,
             &cartalith_gpu::ResourceGpuInputs {

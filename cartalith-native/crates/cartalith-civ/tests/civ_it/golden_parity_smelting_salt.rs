@@ -244,7 +244,7 @@ fn build_real(gw: usize, gh: usize, seed: i32, world: bool) -> Case {
         ws.sea_level,
         Some(&ws.volcanic_field),
         true,
-        false,
+        false, false,
     );
     Case {
         field: ws.field.as_ref().clone(),

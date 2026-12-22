@@ -381,7 +381,7 @@ fn measure_river_leg_current() {
             gw,
             gh,
             sea: ws.sea_level,
-            world: p.world,
+            world: p.world, wrap_slope: p.world,
             map_width_km: p.map_width_km,
             corridors: inputs.corridors.as_deref(),
             flow: Some(&ws.flow_discharge),
@@ -917,7 +917,7 @@ fn measure_current_model_im6() {
         let way_refs = tools::civ_network_way_refs(&civ.ways, &[], &edge_polys);
         let ctx = RouteContext {
             field: &ws.field, water_bodies: &inputs.water_bodies, biome: inputs.biome.as_deref(), river_order: inputs.river_order.as_deref(),
-            places: &civ.settlements, ways: &way_refs, gw, gh, sea: ws.sea_level, world: p.world, map_width_km: p.map_width_km,
+            places: &civ.settlements, ways: &way_refs, gw, gh, sea: ws.sea_level, world: p.world, wrap_slope: p.world, map_width_km: p.map_width_km,
             corridors: inputs.corridors.as_deref(), flow: Some(&ws.flow_discharge), flow_thresh: thresh,
         };
         let places: Vec<(f64, f64)> = civ.settlements.iter().map(|t| (t.placement.x as f64, t.placement.y as f64)).collect();

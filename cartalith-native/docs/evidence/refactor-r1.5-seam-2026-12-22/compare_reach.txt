@@ -1,0 +1,38 @@
+== world40k seed 12345
+  RULER roads crossing the seam: 4 -> 4 of 57 -> 57; sea lanes 0 -> 0 of 0 -> 0
+  settlements 53 -> 53: gone 0, new 0
+  roads: 0 lines gone, 0 new; nearest point to the seam [] / []
+  lanes: 0 lines gone, 0 new; nearest point to the seam [] / []
+  territory: identical
+  provinces: identical
+  tides: identical
+  water: identical
+  travel_cost: identical
+  fjord: identical
+  rsrc: identical
+  carry: identical
+  settle: 1241 cells differ (0.059 %); distance from the seam: median 1, 99 % within 3, farthest 3
+  control: identical
+  contested: identical
+  wind: identical
+  ocean: identical
+  cterrain: identical
+== world40k seed 810621
+  RULER roads crossing the seam: 2 -> 2 of 65 -> 65; sea lanes 0 -> 0 of 1 -> 1
+  settlements 55 -> 55: gone 0, new 0
+  roads: 0 lines gone, 0 new; nearest point to the seam [] / []
+  lanes: 0 lines gone, 0 new; nearest point to the seam [] / []
+  territory: identical
+  provinces: identical
+  tides: identical
+  water: identical
+  travel_cost: identical
+  fjord: identical
+  rsrc: identical
+  carry: identical
+  settle: 200 cells differ (0.010 %); distance from the seam: median 1, 99 % within 3, farthest 3
+  control: identical
+  contested: identical
+  wind: identical
+  ocean: identical
+  cterrain: identical

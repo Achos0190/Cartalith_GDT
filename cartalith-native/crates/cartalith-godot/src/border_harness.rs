@@ -418,7 +418,7 @@ fn province_harness() {
                 field: &ws.field, river_order: &order, biome: &biome, corridors: &corridors, flow: &ws.flow_discharge,
                 flow_thresh, gw, gh, sea, world: p.world,
             };
-            let cost = cartalith_civ::build_travel_cost(&ws.field, gw, gh, sea);
+            let cost = cartalith_civ::build_travel_cost(&ws.field, gw, gh, sea, p.world);
             let t0 = std::time::Instant::now();
             let (before, list) = cartalith_civ::civ_generate_provinces(&civ.settlements, &civ.territory, gw, gh);
             let t_before = t0.elapsed().as_secs_f64();

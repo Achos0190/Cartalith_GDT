@@ -113,7 +113,7 @@ fn settlement_prereqs_case_0_region() {
     );
     let soil = cartalith_civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
     let flow_thresh = cartalith_hydrology::river_flow_thresh(14, 11, 14, p.map_width_km);
-    let water_access = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, 14, 11, ws.sea_level, flow_thresh);
+    let water_access = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, 14, 11, ws.sea_level, flow_thresh, false);
     let carrying_cap = cartalith_civ::build_carrying_capacity(
         &soil, &water_access, Some(&biome), &ws.temperature, &ws.field, ws.sea_level, 0.0, None,
     );
@@ -158,7 +158,7 @@ fn settlement_prereqs_case_1_world_wrap() {
     );
     let soil = cartalith_civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
     let flow_thresh = cartalith_hydrology::river_flow_thresh(16, 12, 16, p.map_width_km);
-    let water_access = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, 16, 12, ws.sea_level, flow_thresh);
+    let water_access = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, 16, 12, ws.sea_level, flow_thresh, false);
     let carrying_cap = cartalith_civ::build_carrying_capacity(
         &soil, &water_access, Some(&biome), &ws.temperature, &ws.field, ws.sea_level, 0.0, None,
     );
@@ -204,7 +204,7 @@ fn settlement_prereqs_case_2_larger_corridors_check() {
     );
     let soil = cartalith_civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
     let flow_thresh = cartalith_hydrology::river_flow_thresh(48, 40, 48, p.map_width_km);
-    let water_access = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, 48, 40, ws.sea_level, flow_thresh);
+    let water_access = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, 48, 40, ws.sea_level, flow_thresh, false);
     let carrying_cap = cartalith_civ::build_carrying_capacity(
         &soil, &water_access, Some(&biome), &ws.temperature, &ws.field, ws.sea_level, 0.0, None,
     );

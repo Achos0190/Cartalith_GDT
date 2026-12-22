@@ -276,7 +276,7 @@ impl WorldGen {
             civ,
             ws,
             gw: self.gw.max(0) as usize,
-            gh: self.gh.max(0) as usize,
+            gh: self.gh.max(0) as usize, world: self.world,
             sea: self.sea_level,
             map_width_km: self.map_width_km,
             seed: self.seed,
@@ -302,6 +302,7 @@ pub(crate) struct MilWorld<'a> {
     pub(crate) ws: &'a cartalith_engine::WorldState,
     pub(crate) gw: usize,
     pub(crate) gh: usize,
+    pub(crate) world: bool, // `WorldGen::world`: the map wraps
     /// `WorldGen::sea_level`, the effective sea level (kept equal to
     /// `ws.sea_level` by that field's own invariant).
     pub(crate) sea: f64,
@@ -362,8 +363,7 @@ impl MilWorld<'_> {
             gh,
             sea,
             Some(&ws.volcanic_field),
-            true,
-            false,
+            true, false, self.world,
         );
         self.aggregate_call(view, defences, Some(&resources))
     }

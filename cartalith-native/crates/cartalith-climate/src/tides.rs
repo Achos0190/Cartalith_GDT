@@ -57,6 +57,10 @@ pub struct TideParams {
     /// Love number `k₂`; the reference's `t.k2 != null ? t.k2 : 1`.
     pub k2: f64,
     pub moons: Vec<Moon>,
+    /// Whether the map is a whole world whose left and right edges meet (`WorldParams::world`), so that the coast
+    /// distance runs across the seam (RX-07). Not the reference's: `computeTideField` has the seam, so the golden
+    /// tests and [`TideParams::default`] leave it off.
+    pub wrap: bool,
 }
 
 impl Default for TideParams {
@@ -69,6 +73,7 @@ impl Default for TideParams {
             g: 1.0,
             k2: 1.0,
             moons: vec![Moon::DEFAULT],
+            wrap: false,
         }
     }
 }
@@ -100,7 +105,7 @@ pub fn compute_tide_field(gw: usize, gh: usize, field: &[f32], geoid: Option<&[f
     // diagonal, differing only in how the seed is spelled. One
     // implementation, in `cartalith_terrain::infer`.
     let land: Vec<u8> = (0..n).map(|i| u8::from(!((eff[i] as f64) < sea))).collect();
-    let cd = chamfer_dist(&land, gw, gh);
+    let cd = chamfer_dist(&land, gw, gh, p.wrap);
     let cscale = (gw as f64 / 40.0).max(4.0);
 
     let mut out = vec![0f32; n];
@@ -245,6 +250,21 @@ mod tests {
         let field = vec![0.1f32; 4];
         assert!(build_tide_field(2, 2, &field, None, 0.42, false, &TideParams::default()).is_none());
         assert!(build_tide_field(2, 2, &field, None, 0.42, true, &TideParams::default()).is_some());
+    }
+
+    /// Protects: RX-07, that the coast term crosses the seam of a whole-world map. An 80-wide row of one depth with land
+    /// in column 0: with `wrap` the tide in the last column equals the one in column 1, both one cell from land;
+    /// without it that column is 79 cells away and its tide is the lower open-sea one.
+    /// MUTATION: `chamfer_dist(&land, gw, gh, false)` turns this red.
+    #[test]
+    fn the_coast_term_crosses_the_seam_only_with_wrap() {
+        let mut field = vec![0.1f32; 80];
+        field[0] = 0.9;
+        let tide = |wrap| compute_tide_field(80, 1, &field, None, 0.42, &TideParams { wrap, ..TideParams::default() });
+        let (on, off) = (tide(true), tide(false));
+        assert_eq!(on[79], on[1]);
+        assert_eq!(off[1], on[1]);
+        assert!(off[79] < on[79] * 0.5, "{} against {}", off[79], on[79]);
     }
 
     /// Protects: `current_tide_field`'s empty-roster substitution of

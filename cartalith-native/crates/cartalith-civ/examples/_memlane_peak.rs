@@ -264,7 +264,7 @@ fn main() {
     let soil = cartalith_civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
     cp("build_soil_fertility", &t0);
     let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
-    let water_access = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea_level, flow_thresh);
+    let water_access = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea_level, flow_thresh, false);
     cp("build_water_access", &t0);
     let carrying_cap = cartalith_civ::build_carrying_capacity(
         &soil, &water_access, Some(&biome), &ws.temperature, &ws.field, sea_level, 0.0, None,
@@ -272,7 +272,7 @@ fn main() {
     cp("build_carrying_capacity", &t0);
     let mut resources = cartalith_civ::build_resource_potentials(
         &lithology, Some(&ws.boundary_type), Some(&ws.shear_field), Some(&ws.flow_discharge), Some(&biome),
-        &ws.field, &ws.rainfall, &ws.age_field, gw, gh, sea_level, Some(&ws.volcanic_field), true, false,
+        &ws.field, &ws.rainfall, &ws.age_field, gw, gh, sea_level, Some(&ws.volcanic_field), true, false, false,
     );
     cp("build_resource_potentials", &t0);
     drop(lithology);
@@ -365,7 +365,7 @@ fn main() {
         &mut placements, passes, gw, gh, sea_level, &ws.field, &ws.flow_discharge, &river_order, &biome, &wb.classification, world, map_width_km,
     );
     cp("civ_iterative_network", &t0);
-    let cost = cartalith_civ::build_travel_cost(&ws.field, gw, gh, sea_level);
+    let cost = cartalith_civ::build_travel_cost(&ws.field, gw, gh, sea_level, false);
     cp("build_travel_cost", &t0);
     let mut rng = cartalith_civ::civ_name_rng();
     let settlements = cartalith_civ::name_and_populate_settlements_with_rng(&placements, &mut rng, &[]);

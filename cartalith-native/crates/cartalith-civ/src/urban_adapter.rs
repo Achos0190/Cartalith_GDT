@@ -2206,8 +2206,9 @@ fn grad_at(field: &[f32], gw: usize, gh: usize, world: bool, x: usize, y: usize)
 /// already documents, with the call itself unchanged.
 ///
 /// Returns an empty vector for a wrong-length field, which is the reference's
-/// own `null` return.
-pub fn civ_coast_dist_field(field: &[f32], gw: usize, gh: usize, sea: f64) -> Vec<f32> {
+/// own `null` return. `wrap` (RX-07): the distance runs across the seam of a whole-world map. No app code calls this
+/// today (`urban_bridge` hands [`SiteProfileWorld::coast_dt`] an empty slice); a caller that starts to passes `world`.
+pub fn civ_coast_dist_field(field: &[f32], gw: usize, gh: usize, sea: f64, wrap: bool) -> Vec<f32> {
     let n = gw * gh;
     if n == 0 || field.len() != n {
         return Vec::new();
@@ -2218,7 +2219,7 @@ pub fn civ_coast_dist_field(field: &[f32], gw: usize, gh: usize, sea: f64) -> Ve
             src[i] = 1;
         }
     }
-    cartalith_terrain::infer::chamfer_dist(&src, gw, gh)
+    cartalith_terrain::infer::chamfer_dist(&src, gw, gh, wrap)
 }
 
 /// `_civPlaceConnectedRoads` (reference lines 23813-23822, the range read

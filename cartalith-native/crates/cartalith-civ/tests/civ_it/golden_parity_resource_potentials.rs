@@ -107,7 +107,7 @@ fn resource_potentials_case_0_region() {
         ws.sea_level,
         Some(&ws.volcanic_field),
         true,
-        false,
+        false, false,
     );
 
     assert_close(&rp.copper, &expected_copper, "copper case0_region");
@@ -182,7 +182,7 @@ fn resource_potentials_case_1_world_wrap() {
         ws.sea_level,
         Some(&ws.volcanic_field),
         true,
-        false,
+        false, false,
     );
 
     assert_close(&rp.copper, &expected_copper, "copper case1_world_wrap");

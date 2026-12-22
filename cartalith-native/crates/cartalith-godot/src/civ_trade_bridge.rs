@@ -266,7 +266,7 @@ impl WorldGen {
             sea_level,
             Some(&ws.volcanic_field),
             true,
-            false,
+            false, self.world,
         );
         (biome, resources)
     }

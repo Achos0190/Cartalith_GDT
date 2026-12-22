@@ -346,6 +346,9 @@ use cartalith_terrain::infer::chamfer_dist;
 /// is the caller-supplied `riverFlowThresh()` value (`cartalith_hydrology::
 /// river_flow_thresh`) -- threaded explicitly rather than recomputed here,
 /// matching this port's existing convention of passing former-globals in.
+///
+/// `wrap` (RX-07): the distance runs across the seam of a whole-world map. The reference does not; its golden
+/// tests pass `false`, the app its own `world`.
 pub fn build_water_access(
     flow: &[f32],
     field: &[f32],
@@ -353,6 +356,7 @@ pub fn build_water_access(
     gh: usize,
     sea: f64,
     flow_thresh: f64,
+    wrap: bool,
 ) -> Vec<f32> {
     let n = gw * gh;
     let lam = (gw as f64 / 64.0).max(3.0);
@@ -362,7 +366,7 @@ pub fn build_water_access(
             *s = 1;
         }
     });
-    let d = chamfer_dist(&src, gw, gh);
+    let d = chamfer_dist(&src, gw, gh, wrap);
     let mut out = vec![0f32; n];
     out.par_iter_mut().enumerate().for_each(|(i, o)| {
         *o = if (field[i] as f64) < sea {
@@ -421,6 +425,7 @@ pub fn compute_affordance_fields(
         gh,
         state.sea_level,
         flow_thresh,
+        false, // only the golden tests call this function, and the reference does not wrap (RX-07)
     );
 
     AffordanceFields {
@@ -1965,6 +1970,8 @@ pub struct ResourcePotentials {
 /// false` -- meaning the original six (copper/tin/iron/gold/salt/timber)
 /// are genuinely NOT scarcity-thinned by default; only the nine v1.31
 /// additions are.
+///
+/// `wrap` is [`resource_copper_dist`]'s: the app passes `world`, a golden test `false`.
 #[allow(clippy::too_many_arguments)]
 pub fn build_resource_potentials(
     lith: &[u8],
@@ -1981,12 +1988,13 @@ pub fn build_resource_potentials(
     volcanic: Option<&[f32]>,
     scarcity: bool,
     scarcity_legacy: bool,
+    wrap: bool,
 ) -> ResourcePotentials {
     let n = gw * gh;
     let denom = (1.0 - sea).max(1e-6);
     let age_old = 0.60;
     let cu_lam = (gw as f64 / 24.0).max(3.0);
-    let cu_dist = resource_copper_dist(boundary_type, gw, gh);
+    let cu_dist = resource_copper_dist(boundary_type, gw, gh, wrap);
 
     let mut copper = vec![0f32; n];
     let mut tin = vec![0f32; n];
@@ -2247,8 +2255,9 @@ pub fn build_resource_potentials(
 /// distance from every subductionOC (2) / arcOO (3) boundary cell. A
 /// whole-raster two-pass sweep, not a per-cell function -- split out so the
 /// GPU path (`cartalith_gpu::resource_potentials_grid_gpu_with`) can run it
-/// on the CPU and hand the kernel its result.
-pub fn resource_copper_dist(boundary_type: Option<&[u8]>, gw: usize, gh: usize) -> Vec<f32> {
+/// on the CPU and hand the kernel its result. `wrap` (RX-07): distances run across the seam of a whole-world map,
+/// which the reference's do not.
+pub fn resource_copper_dist(boundary_type: Option<&[u8]>, gw: usize, gh: usize, wrap: bool) -> Vec<f32> {
     let n = gw * gh;
     let mut cu_src = vec![0u8; n];
     if let Some(bt) = boundary_type {
@@ -2258,7 +2267,7 @@ pub fn resource_copper_dist(boundary_type: Option<&[u8]>, gw: usize, gh: usize) 
             }
         }
     }
-    chamfer_dist(&cu_src, gw, gh)
+    chamfer_dist(&cu_src, gw, gh, wrap)
 }
 
 /// `build_resource_potentials`' clay normaliser: the whole-raster maximum
@@ -3402,13 +3411,15 @@ use cartalith_jsmath::{js_max, js_min, js_num_or_zero, js_truthy_num};
 /// transform to the nearest **ocean** cell (`wb[i]===1`, ocean only -- lakes
 /// are not coast, matching `_civIsCoastal`'s own convention). Falls back to
 /// `field[i] < sea` when no water-body classification is available, exactly
-/// as the reference's `wb?...:...` does.
+/// as the reference's `wb?...:...` does. `wrap` (RX-07): an ocean across the seam of a whole-world map is near; the
+/// reference does not see it, so a golden test passes `false`.
 pub fn civ_ocean_dist_field(
     water_bodies: Option<&[u8]>,
     field: &[f32],
     gw: usize,
     gh: usize,
     sea: f64,
+    wrap: bool,
 ) -> Vec<f32> {
     let n = gw * gh;
     let mut src = vec![0u8; n];
@@ -3418,7 +3429,7 @@ pub fn civ_ocean_dist_field(
             None => u8::from((field[i] as f64) < sea),
         };
     }
-    chamfer_dist(&src, gw, gh)
+    chamfer_dist(&src, gw, gh, wrap)
 }
 
 /// The five terrain-mix axes (`_civFactionAggregates`'s v1.55 Territory Fit),
@@ -6363,7 +6374,7 @@ pub fn place_settlements_with_counts(
 ) -> Vec<SettlementPlacement> {
     place_settlements_on_rivers(
         seeds, suit, field, wb, lake_fill, gw, gh, sea, world, faction_count, flood, flow, flow_thresh, map_width_km, want_counts,
-        None, false, false,
+        None, false, false, false,
     )
 }
 
@@ -6403,7 +6414,11 @@ pub struct RiverOn<'a> {
 /// [`civ_port_radius_cells`]. It decides the badge everywhere this function
 /// takes it, so it also decides which towns the shore nudge may move.
 ///
-/// `None`, `false` and `false` are [`place_settlements_with_counts`] by control flow:
+/// `wrap_ocean` (RX-07): the distance to the ocean that widens the water-edge search runs across the seam. The app
+/// passes `world`. It is not `world` itself because the golden tests run wrapped worlds through this body and the
+/// reference's distance stops at the edge.
+///
+/// `None`, `false`, `false` and `false` are [`place_settlements_with_counts`] by control flow:
 /// the reference boundary (`DECISIONS.md` section 7p) and every golden-parity
 /// caller.
 #[allow(clippy::too_many_arguments)]
@@ -6426,6 +6441,7 @@ pub fn place_settlements_on_rivers(
     river: Option<RiverOn<'_>>,
     shore: bool,
     port_reach: bool,
+    wrap_ocean: bool,
 ) -> Vec<SettlementPlacement> {
     let max_places = match want_counts {
         Some(w) => w.iter().sum(),
@@ -6483,7 +6499,7 @@ pub fn place_settlements_on_rivers(
     // the ocean chamfer distance field this crate ports elsewhere
     // (`civ_ocean_dist_field`), so that's what drives the seaNear widening
     // here instead of porting `_umSiteProfile` for one number.
-    let ocean_dist = civ_ocean_dist_field(Some(wb), field, gw, gh, sea);
+    let ocean_dist = civ_ocean_dist_field(Some(wb), field, gw, gh, sea, wrap_ocean);
     // Final positions so far, rank order: the river constraint's and the shore
     // nudge's spacing test.
     let mut placed: Vec<(usize, usize)> = Vec::new();
@@ -7344,7 +7360,12 @@ impl DijkstraHeap {
 /// reference's own `opts` defaults -- no caller in this port's current
 /// scope needs a non-default value, so they're hardcoded rather than an
 /// options surface nobody constructs differently yet (`ponytail`).
-pub fn build_travel_cost(field: &[f32], gw: usize, gh: usize, sea: f64) -> Vec<f32> {
+///
+/// `wrap` (RX-08): the first and last columns of a whole-world map are neighbours, so the slope there is a central
+/// difference like everywhere else. The reference takes half of one cell's step instead (its own height for the missing
+/// neighbour), so a golden test passes `false` and the app its `world`. The road network's own grid
+/// ([`civ_enhanced_travel_cost`]) takes its slope separately and still stops at the edge.
+pub fn build_travel_cost(field: &[f32], gw: usize, gh: usize, sea: f64, wrap: bool) -> Vec<f32> {
     /// Slope-squared cost weight, the reference's default `slopeK=50` for
     /// `buildTravelCost` (line 3257). Hardcoded because no caller here passes another.
     const SLOPE_K: f64 = 50.0;
@@ -7358,11 +7379,15 @@ pub fn build_travel_cost(field: &[f32], gw: usize, gh: usize, sea: f64) -> Vec<f
         }
         let xl = if x > 0 {
             field[i - 1] as f64
+        } else if wrap {
+            field[i + gw - 1] as f64
         } else {
             field[i] as f64
         };
         let xr = if x < gw - 1 {
             field[i + 1] as f64
+        } else if wrap {
+            field[i + 1 - gw] as f64
         } else {
             field[i] as f64
         };
@@ -21159,10 +21184,31 @@ mod tests {
     fn chamfer_dist_zero_at_seed_grows_outward() {
         // 3x3 grid, seed at the center.
         let src = [0u8, 0, 0, 0, 1, 0, 0, 0, 0];
-        let d = chamfer_dist(&src, 3, 3);
+        let d = chamfer_dist(&src, 3, 3, false);
         assert_eq!(d[4], 0.0);
         assert!((d[1] - 1.0).abs() < 1e-6); // directly above the seed
         assert!((d[0] - std::f64::consts::SQRT_2 as f32).abs() < 1e-5); // diagonal
+    }
+
+    /// Protects: RX-07, that each civ distance field runs across the seam of a whole-world map when asked and stops at
+    /// the edge otherwise. One source cell in column 0 of a 200-wide row: the last column is 1 cell from it with
+    /// `wrap`, 199 without. Water access falls off as `exp(-d / lam)` with `lam = 200 / 64 = 3.125`.
+    /// MUTATION: `chamfer_dist(&src, gw, gh, false)` in any of the three turns this red.
+    #[test]
+    fn civ_distances_cross_the_seam_only_with_wrap() {
+        let mut field = vec![0.9f32; 200];
+        field[0] = 0.1;
+        let mut bt = vec![0u8; 200];
+        bt[0] = 2; // subductionOC, a copper source
+        let last = |wrap| {
+            let water = build_water_access(&[0.0; 200], &field, 200, 1, 0.4, 1e9, wrap)[199];
+            (resource_copper_dist(Some(&bt), 200, 1, wrap)[199], civ_ocean_dist_field(None, &field, 200, 1, 0.4, wrap)[199], water)
+        };
+        let (on, off) = (last(true), last(false));
+        assert_eq!((on.0, on.1), (1.0, 1.0));
+        assert_eq!((off.0, off.1), (199.0, 199.0));
+        assert!((on.2 - 0.726_149).abs() < 1e-5, "exp(-1/3.125) = 0.726149, got {}", on.2);
+        assert!(off.2 < 1e-20);
     }
 
     /// Protects: water access is 1.0 for a cell below sea level, whatever the flow.
@@ -21170,7 +21216,7 @@ mod tests {
     fn build_water_access_is_one_underwater() {
         let flow = [0.0f32; 4];
         let field = [0.1f32, 0.9, 0.9, 0.9];
-        let out = build_water_access(&flow, &field, 2, 2, 0.4, 1e9);
+        let out = build_water_access(&flow, &field, 2, 2, 0.4, 1e9, false);
         assert_eq!(out[0], 1.0);
     }
 
@@ -22265,7 +22311,7 @@ mod tests {
             0.4,
             None,
             false,
-            false,
+            false, false,
         );
         assert_eq!(
             rp.copper[2], 1.0,
@@ -22300,7 +22346,7 @@ mod tests {
             0.4,
             None,
             false,
-            false,
+            false, false,
         );
         assert!(rp.lead[0] > 0.0);
         assert!((rp.silver[0] as f64 - rp.lead[0] as f64 * 0.55).abs() < 1e-6);
@@ -22321,7 +22367,7 @@ mod tests {
         let rain = vec![0.5f32; n];
         let age = vec![0.3f32; n];
         let rp = build_resource_potentials(
-            &lith, None, None, None, None, &field, &rain, &age, 10, 10, 0.4, None, true, false,
+            &lith, None, None, None, None, &field, &rain, &age, 10, 10, 0.4, None, true, false, false,
         );
         let buildstone_nonzero = rp.buildstone.iter().filter(|&&v| v > 0.0).count();
         assert_eq!(
@@ -23111,13 +23157,27 @@ Isle {name},1
         );
     }
 
+    /// Protects: RX-08, the travel-cost slope across the seam of a whole-world map. A 4 x 1 row with a cliff between its
+    /// last and first columns: with `wrap` both are steep, by the same central difference as the columns inside, so
+    /// their cost is `1 + 50 * ((0.9 - 0.5) / 2)^2 = 3`; without it neither sees the cliff.
+    /// MUTATION: `else if wrap` made `else if false` in either arm turns this red.
+    #[test]
+    fn the_travel_cost_slope_crosses_the_seam_only_with_wrap() {
+        let field = [0.9f32, 0.9, 0.5, 0.5];
+        let on = build_travel_cost(&field, 4, 1, 0.2, true);
+        let off = build_travel_cost(&field, 4, 1, 0.2, false);
+        assert!(on.iter().all(|c| (c - 3.0).abs() < 1e-5), "{on:?}");
+        assert_eq!((off[0], off[3]), (1.0, 1.0));
+        assert_eq!(on[1..3], off[1..3], "inside the map nothing moves");
+    }
+
     /// Protects: water cells cost infinity and flat land costs exactly 1.0 (no slope
     /// term), the two ends of the travel-cost surface.
     #[test]
     fn build_travel_cost_water_is_infinite_land_is_finite() {
         // 3x3, sea=0.5: row 0 water, rows 1-2 land, all flat (no slope term).
         let field = vec![0.1, 0.1, 0.1, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8];
-        let cost = build_travel_cost(&field, 3, 3, 0.5);
+        let cost = build_travel_cost(&field, 3, 3, 0.5, false);
         assert!(cost[0].is_infinite() && cost[1].is_infinite() && cost[2].is_infinite());
         // Cell 7 (row2,col1): all 4 neighbours (row1/row2, clamped at the
         // bottom edge) are the same flat 0.8 land value, so it's the one
@@ -25364,7 +25424,7 @@ Isle {name},1
             on[y * gw + 13] = true;
         }
         let place = |river: Option<RiverOn<'_>>| {
-            place_settlements_on_rivers(&seeds, &suit, &field, &wb, &lake_fill, gw, gh, 0.2, false, 1, &zeros, &zeros, 1.0, 800.0, None, river, false, false)
+            place_settlements_on_rivers(&seeds, &suit, &field, &wb, &lake_fill, gw, gh, 0.2, false, 1, &zeros, &zeros, 1.0, 800.0, None, river, false, false, false)
         };
         let off = place(None);
         assert_eq!((off[0].x, off[0].y), (10, 10), "premise: suitability put it at (10, 10)");
@@ -25398,7 +25458,7 @@ Isle {name},1
         suit[20 * gw + 40] = 0.85;
         let seeds = vec![SettlementSeed { x: 15, y: 20, score: 0.9 }, SettlementSeed { x: 40, y: 20, score: 0.85 }];
         let (sea, km) = (0.42, 51.2);
-        let place = |shore: bool| place_settlements_on_rivers(&seeds, &suit, &field, &wb, &lake_fill, gw, gh, sea, false, 1, &zeros, &zeros, 1.0, km, None, None, shore, false);
+        let place = |shore: bool| place_settlements_on_rivers(&seeds, &suit, &field, &wb, &lake_fill, gw, gh, sea, false, 1, &zeros, &zeros, 1.0, km, None, None, shore, false, false);
         let box_sea = |x: usize, y: usize| urban_adapter::um_box_has_sea(&field, &wb, gw, gh, sea, km, x as f64, y as f64);
         assert!(box_sea(10, 20) && !box_sea(11, 20), "premise: only x = 10 has sea in the box");
         let off = place(false);
@@ -25413,7 +25473,7 @@ Isle {name},1
         // sees "sea", but the radius test does not badge the town, so it is no
         // port candidate and stays.
         let wb0 = vec![0u8; n];
-        let basin = place_settlements_on_rivers(&seeds, &suit, &field, &wb0, &lake_fill, gw, gh, sea, false, 1, &zeros, &zeros, 1.0, km, None, None, true, false);
+        let basin = place_settlements_on_rivers(&seeds, &suit, &field, &wb0, &lake_fill, gw, gh, sea, false, 1, &zeros, &zeros, 1.0, km, None, None, true, false, false);
         assert_eq!((basin[0].x, basin[0].coastal), (15, false), "not a port candidate: not moved");
         // The badge is re-taken where the town lands: ocean (`wb` 1) only at x < 2, and a low basin the
         // water-body pass did not call ocean (`wb` 0) east of x = 12. The town at x = 7 is a port
@@ -25424,7 +25484,7 @@ Isle {name},1
         let mut suit2 = vec![0.5f32; n];
         suit2[20 * gw + 7] = 0.9;
         let seeds2 = vec![SettlementSeed { x: 7, y: 20, score: 0.9 }];
-        let place2 = |shore: bool| place_settlements_on_rivers(&seeds2, &suit2, &field2, &wb2, &lake_fill, gw, gh, sea, false, 1, &zeros, &zeros, 1.0, km, None, None, shore, false);
+        let place2 = |shore: bool| place_settlements_on_rivers(&seeds2, &suit2, &field2, &wb2, &lake_fill, gw, gh, sea, false, 1, &zeros, &zeros, 1.0, km, None, None, shore, false, false);
         let off2 = place2(false);
         assert_eq!((off2[0].x, off2[0].coastal), (7, true), "premise: a port candidate at x = 7");
         let on2 = place2(true);
@@ -25456,7 +25516,7 @@ Isle {name},1
         suit[30 * gw + 15] = 0.85;
         let seeds = vec![SettlementSeed { x: 13, y: 10, score: 0.9 }, SettlementSeed { x: 15, y: 30, score: 0.85 }];
         let (sea, km) = (0.42, 51.2);
-        let place = |reach: bool| place_settlements_on_rivers(&seeds, &suit, &field, &wb, &lake_fill, gw, gh, sea, false, 1, &zeros, &zeros, 1.0, km, None, None, true, reach);
+        let place = |reach: bool| place_settlements_on_rivers(&seeds, &suit, &field, &wb, &lake_fill, gw, gh, sea, false, 1, &zeros, &zeros, 1.0, km, None, None, true, reach, false);
         let off = place(false);
         assert_eq!((off[0].x, off[0].coastal, off[1].x, off[1].coastal), (10, true, 10, true), "premise: off, both are port candidates and both reach the shore");
         let on = place(true);
@@ -31052,14 +31112,14 @@ Isle {name},1
         // 5x1: [ocean, land, lake, land, land]
         let field = [0.1f32, 0.9, 0.3, 0.9, 0.9];
         let wb = [1u8, 0, 2, 0, 0];
-        let with_wb = civ_ocean_dist_field(Some(&wb), &field, 5, 1, 0.42);
+        let with_wb = civ_ocean_dist_field(Some(&wb), &field, 5, 1, 0.42, false);
         assert_eq!(with_wb[0], 0.0);
         assert!(
             with_wb[2] > 1.0,
             "the lake cell is not a distance-zero source, got {}",
             with_wb[2]
         );
-        let without = civ_ocean_dist_field(None, &field, 5, 1, 0.42);
+        let without = civ_ocean_dist_field(None, &field, 5, 1, 0.42, false);
         assert_eq!(
             without[2], 0.0,
             "the fallback treats every sub-sea cell as ocean"
@@ -31560,7 +31620,7 @@ Isle {name},1
             gw: 8,
             gh: 6,
             sea: 0.42,
-            world: false,
+            world: false, wrap_slope: false,
             map_width_km: 80.0,
             corridors: None,
             flow: None,
