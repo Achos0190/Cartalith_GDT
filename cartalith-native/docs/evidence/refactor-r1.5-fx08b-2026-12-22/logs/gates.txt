@@ -1,0 +1,13 @@
+check | CHECKED 20 
+keep | regenkeep cases: PASS (410 checks); probe exit 0 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s 
+save | io: test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.08s; app: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+func | 398a399,402 > WorldGen.regenerate_kept	noworld	Array[] > WorldGen.regenerate_kept	world	Array[{count:int,kind:String}] > WorldGen.regenerate_unfitted	noworld	Array[] > WorldGen.regenerate_unfitted	world	Array[] 
+has | reset_context_panel select_back select_forward has_func_join: OK (the unmatched set is exactly the expected one) 
+damaged | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s  damaged saves: PASS 
+lakes | FORCEDLAKES ---- 15 checks, PASS ----
+crates | rc 0 3167 passed 0 failed 201 ignored in 22 programs
+clippy | rc 0
+world | 420 lines cfc29afb2a500b3360f2786710cf2308ce9acdeeab7e1f6b1af3cb6234d23fc6 *-
+sync | newworld_sync_desktop_final: PASS exit=0 wall=524s frames=0 script_errors=0 fails=0 newworld_sync_phone_final: PASS exit=0 wall=558s frames=0 script_errors=0 fails=0 newworld_sync_tablet_final: PASS exit=0 wall=481s frames=0 script_errors=0 fails=0 
+frames | rc 1       - factionhub_phone_territory_influence.png: 8 px differ OUTSIDE the mask, bbox x630..630 y1357..1364 (frame 1080x2340)       - factionhub_phone_territory_stale.png: 9 px differ OUTSIDE the mask, bbox x630..630 y1512..1520 (frame 1080x2340) 4 cells, 65 frames compared, 1337 reference check lines, 1 cell(s) failed -> FAIL 
+ALLDONE

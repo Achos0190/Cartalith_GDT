@@ -1,0 +1,12 @@
+control green
+notes_not_refiled KILLED | turnnotes | FAIL: live: label 0 has its own note ([{ "link_id": "link_520eb691a0c0f20b", "path": "Note.md", "selection": "", "selection_label": "Whole document", "status": "connected
+notes_one_after_another KILLED | turnnotes | FAIL: live: label 1 has its own note ([])
+events_not_refiled KILLED | turnnotes | FAIL: live: the event is still label 1's ([{ "key": "imported:1", "source": "Imported", "start_year": 120, "open_end": false, "title": "A thing", "precision": "year", "pr
+styles_not_saved_while_held KILLED | turnstyles | FAIL: saved between: world_default is kept ([<null>, "style:1d559d14c943dcb5"])
+names_record_lost KILLED | turnstyles | FAIL: saved between: tracked is kept ([false, true])
+same_world_for_the_caches KILLED | turndrawn | FAIL: every pixel too (25354)
+baked_tiles_stay KILLED | turndrawn | FAIL: the tiles baked before are gone ({ "chunks": 1, "bytes": 2502455, "bytes_text": "2.4 MiB", "deepest_level": 0, "text": "Atlas: 1 chunk baked to LOD 0 (2.4 MiB)", "f
+turns_a_finalized_world KILLED | turndrawn | FAIL: a finalized world is not turned ({ "ok": true, "offset": 0, "seam_column": 0 })
+conflict_anchor_stays KILLED | turnnotes | FAIL: live: regenerated: the conflict lies where it lay ((-90.0, 50.0))
+border_draft_stays KILLED | turnnotes | FAIL: on the settlement it was drawn over ({ "x": 98, "y": 65, "elevation": 0.42271211743355, "elevation_m": 24.9013663813566, "slope_deg": 0.24375579394168, "slope_n": 0
+measurement_stays KILLED | turnnotes | FAIL: the measurement goes on from where its point is now ({ "segments": [{ "cells": 109.0, "km": 340.625, "bearing_deg": 270.0 }], "total_cells": 109.0, "total_km": 340.

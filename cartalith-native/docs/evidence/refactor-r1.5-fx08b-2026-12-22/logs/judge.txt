@@ -1,0 +1,19 @@
+desktop_1_before_a_regenerate: 7 texts, weakest ink 5.0 : 1 ('REGENERATE THIS WORLD?') ok
+desktop_2_waiting_list: 8 texts, weakest ink 3.7 : 1 ('WAITING LIST') ok
+desktop_2_waiting_list_refused: 9 texts, weakest ink 3.7 : 1 ('WAITING LIST') ok
+desktop_3_after_a_failed_run: 3 texts, weakest ink 3.8 : 1 ('THE WORLD COULD NOT BE MADE') ok
+desktop_3_before_opening_another: 3 texts, weakest ink 3.9 : 1 ('OPEN PROJECT') ok
+desktop_4_center_landmasses: 6 texts, weakest ink 4.4 : 1 ('CENTER LANDMASSES') ok
+desktop_4_centered: 2 texts, weakest ink 3.9 : 1 ('THE MAP IS CENTERED') ok
+desktop_5_another_seed: 31 texts, weakest ink 5.0 : 1 ('REGENERATE THIS WORLD?') ok
+desktop_6_older_project: 7 texts, weakest ink 5.0 : 1 ('REGENERATE THIS WORLD?') ok
+phone_1_before_a_regenerate: 7 texts, weakest ink 5.0 : 1 ('REGENERATE THIS WORLD?') ok
+phone_2_waiting_list: 11 texts, weakest ink 3.9 : 1 ('WAITING LIST') ok
+phone_2_waiting_list_refused: 11 texts, weakest ink 3.9 : 1 ('WAITING LIST') ok
+phone_3_after_a_failed_run: 3 texts, weakest ink 3.9 : 1 ('THE WORLD COULD NOT BE MADE') ok
+phone_3_before_opening_another: 3 texts, weakest ink 3.9 : 1 ('OPEN PROJECT') ok
+phone_4_center_landmasses: 6 texts, weakest ink 5.0 : 1 ('CENTER LANDMASSES') ok
+phone_4_centered: 2 texts, weakest ink 3.9 : 1 ('THE MAP IS CENTERED') ok
+phone_5_another_seed: 31 texts, weakest ink 5.0 : 1 ('REGENERATE THIS WORLD?') ok
+phone_6_older_project: 7 texts, weakest ink 5.0 : 1 ('REGENERATE THIS WORLD?') ok
+PASS
