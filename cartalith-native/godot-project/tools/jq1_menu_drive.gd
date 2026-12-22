@@ -301,7 +301,7 @@ func _rows() -> void:
 ## opening only. Must never call a handler: every row is reached by Down and Enter.
 func _tiles() -> void:
 	var phone := DccTheme.is_phone()
-	var leaves := ["Tiled LOD", "Tile size", "Atlas cache", "Chunk debug overlay"]
+	var leaves := ["Tiled LOD", "Chunk debug overlay"]  ## Tile size and Atlas cache are hidden (`DccWidgets.bake_offered`)
 	if not phone:
 		await _close_all()
 		await _open(["Preferences"])

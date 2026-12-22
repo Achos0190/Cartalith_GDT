@@ -142,7 +142,7 @@ func _refresh() -> void:
 	_clear(_body)
 	if bool(_bridge.generating):
 		_say("Generating")
-		DccWidgets.note(_body, "A generation is running; name styles are read when it finishes (the engine object belongs to the worker until then).")
+		DccWidgets.note(_body, "A generation is running; name styles are read when it finishes.")
 		return
 	_entries = NameStyleLibrary.register_all(_bridge)
 	if _sections.is_empty():

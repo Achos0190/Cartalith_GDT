@@ -682,7 +682,7 @@ func _stage_text() -> String:
 	return "working · this step reports no stages"
 
 ## The foot line: what is paused and why, and that there is no cancel.
-const FOOT := "Input is paused while the engine has the world. A run can't be cancelled once it starts; it ends on its own."
+const FOOT := "Please wait. This cannot be cancelled; it ends by itself."
 
 ## Computes every rect `_draw` uses (see `layout()`), against this overlay's own size or, for a window mirror,
 ## against `for_size` (the embedded window's). `content_scale` is that window's `content_scale_factor` (1.0

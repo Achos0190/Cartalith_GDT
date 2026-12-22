@@ -266,11 +266,11 @@ func _ready() -> void:
 	# ---------------- 7. the footnote says what the code does ----------------
 	var al: Array = []
 	_harvest(ws._religion_body, al)
-	var foot := _find(al, "Adherence is a result")
+	var foot := _find(al, "To change this, set a faction's religion")
 	print("footnote: '", foot, "'")
-	_chk(foot != "", "the footnote's true half is kept verbatim")
-	_chk(foot.find("not year-indexed") >= 0,
-		"and it states the belief layer is not year-indexed")
+	_chk(foot != "", "the footnote says where a religion is set")
+	_chk(foot.find("whatever year the timeline shows") >= 0,
+		"and that the figures do not follow the year")
 	_chk(_find(al, "re-reads on the Timeline") == "",
 		"the artboard's false claim is NOT shipped")
 	var year_before: int = bridge.get_civ_year()

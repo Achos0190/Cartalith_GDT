@@ -100,7 +100,7 @@ static func _settlement_rows(all: Array) -> Array:
 static func gather(bridge: Object, stream: Object, index: int) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	if stream == null or not stream.has_method("place_bundle"):
-		return {"ok": false, "reason": "This build of the Cartalith library cannot gather place facts. Update it."}
+		return {"ok": false, "reason": "This version of Cartalith cannot gather place facts. Update it."}
 	if not bool(bridge.get("has_world")):
 		return {"ok": false, "reason": "No world is open, so there are no place facts."}
 	if bool(bridge.get("generating")):

@@ -345,8 +345,7 @@ func _ready() -> void:
 		winp.get_item_accelerator(si) == ACCEL and menus.is_rebindable_shortcut(DccMenus.ID_WIN_SESSION_MODE),
 		OS.get_keycode_string(winp.get_item_accelerator(si)))
 	var tip := winp.get_item_tooltip(si)
-	for word in ["New world", "Reset generation parameters", "Workspace ▸ World", "Generate", "Sculpt",
-			"timeline bar", "Journey planner", "Story menu", "Not remembered across restarts", "undo history"]:
+	for word in ["WORLD", "CIVIL", "CARTO", "timeline", "Journey planner", "Story menu", "after a restart"]:
 		_check("the row's tooltip names '%s'" % word, tip.find(word) >= 0)
 	var users: Array = []
 	for k in _accels():

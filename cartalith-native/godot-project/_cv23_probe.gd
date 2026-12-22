@@ -416,7 +416,7 @@ func _dock() -> void:
 	var after := _texts(ws)
 	## "BY FACTION" is Ruling L L203's name for the per-faction group
 	## (`civilization_workspace.gd::_analyse_influence`, was "Per faction").
-	for needle in ["owned land cells", "Mean contest", "BY FACTION", "CONTESTED BORDERS",
+	for needle in ["cells of owned land", "Average contest", "BY FACTION", "CONTESTED BORDERS",
 			"Built on demand and dropped"]:
 		if needle in after:
 			_ok("readout renders: %s" % needle)

@@ -373,7 +373,7 @@ func _note(row: HBoxContainer, text: String, detail: String = "") -> void:
 ## Builds the Sculpt tool row: one segment per engine freehand mode (`get_sculpt_freehand_modes`, read live), lit only while the freehand feature is the active one. With no draft session (a world loaded without its rasters) it shows a note instead and nothing else, because every sculpt binding would fail.
 func _build_sculpt_tools(row: HBoxContainer) -> void:
 	if not bridge.has_world or bridge.sculpt_get_globals().is_empty():
-		_note(row, "no sculpt editor for this world", "A world opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24) has no draft session.")
+		_note(row, "no sculpt editor for this world", "This world comes from an older file without river and plate data, so it cannot be sculpted.")
 		return
 	var current := bridge.sculpt_get_freehand_mode()
 	var on_freehand := bridge.sculpt_get_feature() == "freehand"
@@ -383,7 +383,7 @@ func _build_sculpt_tools(row: HBoxContainer) -> void:
 			"Freehand ▸ %s. Raise/Lower/Smooth follow the drag; Cliff/Ridge/Canyon follow its direction; Mesa/Volcano stamp once at a tap." % key.capitalize(),
 			_on_sculpt_mode.bind(key))
 	_note(row, "hand edits are local — they mark downstream stages stale",
-		"The canvas's Flatten, Noise and Mask have no engine mode at all; these eight are `FreehandMode`'s own list, read live. The 13 geological features live in the WORLD dock's Sculpt panel.")
+		"These eight brushes shape the ground by hand. The 13 landscape features, such as volcano or canyon, are in the WORLD dock ▸ Terrain.")
 
 ## Segment handler: selects the freehand feature and mode in the engine, arms the sculpt tool and redraws. Goes through `_busy` first, so a click during a Generate is skipped, not queued.
 func _on_sculpt_mode(key: String) -> void:
@@ -476,7 +476,7 @@ func _on_sculpt_discard() -> void:
 func _build_paint_tools(row: HBoxContainer) -> void:
 	var layers := bridge.get_paint_layers() if bridge.has_world else PackedStringArray()
 	if layers.is_empty():
-		_note(row, "no paint editor for this world", "A world opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24) has no draft session -- the same ceiling Sculpt has.")
+		_note(row, "no paint editor for this world", "This world comes from an older file without river and plate data, so it cannot be painted.")
 		return
 	## GF-8: read first, because it drops a stale Rock selection back to Biome.
 	var rock_st := _rock_status()
@@ -514,7 +514,7 @@ func _build_paint_tools(row: HBoxContainer) -> void:
 			RockPaintUI.enabled_tip(rock_st))
 		return
 	_note(row, "painting a classification never changes elevation",
-		"Water is not a paintable layer -- there is nothing for a dab to write into -- and Mask has no channel. These three are the paint targets the app actually offers; Rock bakes into the geology column instead, and is drawn beside them.")
+		"What you can paint. Rock is a layer of its own beside these.")
 
 ## The bar's own copy of the brush, mirrored for the same reason
 ## `world_workspace.gd` mirrors it: `paint_set_brush` applies and echoes back,
@@ -716,7 +716,7 @@ func _build_rock_options(row: HBoxContainer, st: Dictionary, layer: String) -> v
 			var pd: Dictionary = palette[i]
 			_write_paint_state("value", int(pd.get("index", 1)))
 			_sync_paint(),
-			"s = strength (0-1), κ = stream-power erodibility, from the engine's rock table. Lower s and higher κ wear down faster.")
+			"s = strength (0-1), κ = how fast rivers cut it. A lower s and a higher κ wear down faster.")
 		## The picker's labels carry `s` and `κ`, which makes them longer than a biome
 		## name: the button must not size itself to the longest one, or it widens the
 		## whole bar (`_note`'s own reason for clipping).
@@ -740,7 +740,7 @@ func _build_rock_options(row: HBoxContainer, st: Dictionary, layer: String) -> v
 	var pending := bridge.paint_draft_count()
 	var commit := DccWidgets.chip(row, "Commit", _on_paint_commit, true)
 	commit.disabled = pending == 0
-	commit.tooltip_text = ("Bake the rock and re-erode the painted box plus %d cells each side. Undo reverts both. %s" % [
+	commit.tooltip_text = ("Puts the rock into the map and lets it erode, with %d cells around it. Undo takes back both. %s" % [
 		int(rst.get("pad_cells", 16)), String(rst.get("save_note", ""))]) if pending > 0 else "Nothing pending. Paint rock on the map to enable this."
 	var discard := DccWidgets.chip(row, "Discard", _on_paint_discard)
 	discard.disabled = pending == 0
@@ -1507,7 +1507,7 @@ func _build_measure_options(row: HBoxContainer) -> void:
 		## 1 024-sample read per drag tick is a boundary crossing per pixel.
 		_fit(DccWidgets.slider(row, "Samples", 32.0, 1024.0, 32.0, float(GlobalTools.section_samples()), "",
 			func(v: float): GlobalTools.set_section_samples(app, int(v)),
-			"Capped at 1 024 engine-side -- a strip 1 920 px wide cannot show more.",
+			"At most 1 024 points.",
 			func(): GlobalTools.recompute_section(app)))
 		_fit(DccWidgets.slider(row, "V. exag", 1.0, SectionStrip.EXAG_MAX, 1.0,
 			float(GlobalTools.section_exaggeration()), "×",

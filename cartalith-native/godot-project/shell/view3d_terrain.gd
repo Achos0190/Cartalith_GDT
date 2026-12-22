@@ -225,7 +225,7 @@ func _ensure_world() -> bool:
 	if not _can_read():
 		reason = "the engine is busy" if _wg != null else "no engine"
 		if _wg != null and not _wg.has_method("view3d_tile"):
-			reason = "this engine build has no WorldGen.view3d_tile() (rebuild the extension)"
+			reason = "not available in this version of the app"
 		return false
 	var d: Dictionary = _wg.view3d_tile(0, 0, 0)
 	if d.is_empty():

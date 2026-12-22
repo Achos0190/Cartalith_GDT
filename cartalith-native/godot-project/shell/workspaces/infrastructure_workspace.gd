@@ -1071,7 +1071,7 @@ func build_travel_into(parent: Control) -> void:
 	var b := DccWidgets.action(lib, "Travel library…" + DccMenus.travel_library_key_suffix(), func(): app.open_travel_library())
 	DccWidgets.as_command(b, "travel_library", "Travel library…")
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.tooltip_text = "Animals, mounts, vehicles, vessels and saved party set-ups -- the reference tables the planner draws its speeds and loads from."
+	b.tooltip_text = "Animals, mounts, vehicles, ships and saved travel parties for the Journey planner."
 
 ## v3 CIVIL ▸ TRADE's four rows, all four backed (`GUI_GAP_REGISTER.md`
 ## **IN-13**, built 2026-08-25) -- CIVIL ▸ ECONOMY ▸ TRADE FLOWS since Ruling L
@@ -1104,12 +1104,8 @@ func _build_flows(parent: Control) -> void:
 	DccWidgets.as_command(_flows_run, "match_trade_flows", "Match trade flows")
 	var run := _flows_run
 	run.disabled = not bridge.has_world
-	run.tooltip_text = ("Matches every settlement's surplus against every deficit it can "
-		+ "actually reach -- the reference's own food-shed machinery (_civFoodShed's supplier "
-		+ "enumeration, _civRoadConnected's union-find over the way network, _civGoodReach's "
-		+ "bulk-needs-water rule) run over all fifteen resources instead of one. Nothing is "
-		+ "retained in the engine: the match is built, read and dropped, and the reading "
-		+ "reports what it cost.")
+	run.tooltip_text = ("Matches what each settlement has too much of with what others lack and can reach, for all " +
+		"fifteen resources. It is a reading only: nothing in the world changes.")
 	_flows_body = VBoxContainer.new()
 	_flows_body.add_theme_constant_override("separation", 4)
 	_flows_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1127,10 +1123,8 @@ func _fill_flows() -> void:
 	var d := TradeStore.last()
 	if d.is_empty():
 		DccWidgets.note(_flows_body,
-			"Not matched yet. The match reads the settlement list, the way network and the "
-			+ "coastline; on a few hundred settlements it takes a fraction of a second and "
-			+ "keeps nothing afterwards. A settlement's own ledger (place editor ▸ Trade) and "
-			+ "the map's way-load overlay read the same match.")
+			"Not matched yet. It takes a moment on a world with many settlements. A settlement's own " +
+			"trade list (Place editor ▸ Trade) and the way loads on the map use the same match.")
 		return
 
 	var flows := int(d.get("flow_count", 0))
@@ -1156,8 +1150,7 @@ func _fill_flows() -> void:
 	_fill_flows_caravans(d)
 
 	DccWidgets.note(_flows_body,
-		("Built on demand and dropped: %.2f MB at its peak, held for the length of the call "
-		+ "and retained nowhere. CivData gained no field and nothing here is saved.")
+		("This match used %.2f MB while it ran. Nothing is saved.")
 		% (float(d.get("transient_bytes", 0)) / 1048576.0))
 
 ## § BY GOOD -- what moves, and how far it gets.
@@ -1180,9 +1173,8 @@ func _fill_flows_goods(d: Dictionary) -> void:
 			String(row.get("dominant_mode", "land")),
 			"bulk" if bool(row.get("bulk", false)) else "luxury"])
 	DccWidgets.note(g,
-		"Reach is the reference's own rule: a luxury travels anywhere, a bulk good needs water "
-		+ "-- sea lane long, river regional, neither local. The same surplus is a regional "
-		+ "export from a river port and a purely local one from an inland hamlet.")
+		"How far goods can go. Luxuries go anywhere. Bulk goods need water: far by sea, less far by " +
+		"river, and only nearby over land.")
 
 ## § PARTNERS -- who, specifically.
 func _fill_flows_partners(d: Dictionary) -> void:
@@ -1231,9 +1223,8 @@ func _fill_flows_partners(d: Dictionary) -> void:
 			% FactionRosterWindow._thousands(rows.size() - shown))
 	if int(d.get("flow_count", 0)) > rows.size():
 		DccWidgets.note(g,
-			"%s flows matched in total; the list is capped so a very large world cannot hand "
-			% FactionRosterWindow._thousands(int(d.get("flow_count", 0)))
-			+ "the shell a hundred-thousand-row array. Every total above counts all of them.")
+			"%s trades in total; the list shows the largest. The totals above count all of them."
+			% FactionRosterWindow._thousands(int(d.get("flow_count", 0))))
 
 ## An amount in world price-index units shown in `faction`'s currency:
 ## `{text, amount, symbol, rate_default, faction}`, or the index value labelled as the
@@ -1280,8 +1271,7 @@ func _fill_flows_unmet(d: Dictionary) -> void:
 	if rows.size() > shown:
 		DccWidgets.note(g, "%d more." % (rows.size() - shown))
 	DccWidgets.note(g,
-		"The reference's own distinction, generalised past food: an unmet need with no viable "
-		+ "supply is not an import relationship. It is a dependency the world cannot carry.")
+		"Needs that no reachable settlement can supply.")
 
 ## § WAY LOAD -- what the network is actually carrying.
 func _fill_flows_ways(d: Dictionary) -> void:
@@ -1289,11 +1279,7 @@ func _fill_flows_ways(d: Dictionary) -> void:
 	var g := DccWidgets.group(_flows_body, "Way load")
 	if rows.is_empty():
 		DccWidgets.note(g,
-			"No way carries anything: every matched flow is either short enough to need no road "
-			## The threshold converts with the flow distances it decides. It is
-			## the reference's own local supply radius, canonically 50 km; the
-			## engine's copy is untouched and only this quotation of it moves.
-			+ "at all (under %s, the reference's own local supply radius) or seaborne."
+			"No way carries goods: every trade is either too close to need a road (under %s) or goes by sea."
 			% DccUnits.format(LOCAL_SUPPLY_RADIUS_KM))
 	else:
 		for r in rows:
@@ -1334,9 +1320,8 @@ func _fill_flows_caravans(d: Dictionary) -> void:
 		DccWidgets.note(g, "By sea:")
 	_caravan_lines(g, sea, sea_total, "more sea lanes.")
 	DccWidgets.note(g,
-		"One caravan per way that carries trade, and one per sea lane -- each pair of ports "
-		+ "that trade by sea: the combined shipment of every matched flow it carries, both "
-		+ "directions together. Rebuilt from the live match each time and never saved.")
+		"One caravan for each way that carries trade and one for each sea lane, with all goods in " +
+		"both directions. Worked out anew each time and not saved.")
 
 ## One note per caravan row of `rows` -- "name -- load: good share%, ..." with
 ## its three largest goods -- up to `CARAVAN_ROWS_SHOWN`, then "N <rest_label>"
@@ -1370,9 +1355,8 @@ func _match_trade_flows() -> void:
 	_clear_body(_flows_body)
 	if d.is_empty():
 		DccWidgets.note(_flows_body,
-			"Nothing to match: this world has no settlements, or it was opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24). "
-			+ "Matching trade needs the terrain under the settlements, which such a save "
-			+ "does not carry even though it keeps its settlements and roads. " + EngineBridge.REGENERATE_KEEPS_NOTE)
+			"Nothing to match: this world has no settlements, or it comes from an older file without " +
+			"river and plate data. " + EngineBridge.REGENERATE_KEEPS_NOTE)
 		## `civ_trade_bridge.rs` returns nothing unless the source is
 		## `WorldSource::Generated`, which since Ruling AR (2026-09-24) includes a
 		## project reopened with its substrate (SAVEFILE_COMPAT.md §8.3).
@@ -1662,7 +1646,7 @@ func _manual_route_row(i: int, r: Dictionary) -> void:
 	## state in a flat row.
 	var sel := DccWidgets.text_button(row, "●" if i == _selected_route else "○",
 		func(): _select_route(-1 if i == _selected_route else i))
-	sel.tooltip_text = "Select this route -- drawn brighter and thicker on the map (the reference's own sel stroke, drawCivLayer block 2b). Click again to deselect."
+	sel.tooltip_text = "Shows this route brighter and thicker on the map. Click again to deselect."
 
 	## `text_changed`, not `text_submitted`: the reference renames on `oninput`,
 	## i.e. per keystroke, and no row rebuild happens here (which would steal
@@ -1690,7 +1674,7 @@ func _manual_route_row(i: int, r: Dictionary) -> void:
 	row.add_child(meta_lbl)
 
 	var del := DccWidgets.text_button(row, "×", func(): _delete_route(i))
-	del.tooltip_text = "Delete this route (the reference's own per-row × , line 17250). Later routes renumber down by one, exactly as civJourneys.splice does."
+	del.tooltip_text = "Delete this route. The numbers of the routes after it go down by one."
 
 	_manual_routes_list.add_child(row)
 
@@ -1742,27 +1726,19 @@ func _build_road_gaps(sec: Control) -> void:
 	_gen_roads_btn = DccWidgets.action(sec, "Generate roads", _generate_roads)
 	DccWidgets.as_command(_gen_roads_btn, "generate_roads", "Generate roads")
 	_gen_roads_btn.disabled = not bridge.has_world
-	_gen_roads_btn.tooltip_text = ("The reference's #civAutoRoutesBtn. Rebuilds the whole route "
-		+ "network over the settlements that exist right now: the hierarchical land topology, the "
-		+ "smoothed and classified ways it becomes, and the port-to-port sea lanes. Settlements, "
-		+ "territory, provinces and the timeline are left alone.\n\n"
-		+ "Needs settlements to connect -- Auto-populate the world first (CIVIL ▸ Populate). "
-		+ "Seconds, not milliseconds, on the main thread: the road builder reads river order, "
-		+ "biome and the water-body map, so it costs a full civilisation pass even though only "
-		+ "the network is kept.\n\n"
-		+ "Manual ways drawn with the Way tool are not touched, and the network prefers no "
-		+ "particular route through them -- draw one and it stays.")
+	_gen_roads_btn.tooltip_text = ("Builds all roads and sea lanes again for the settlements that are there now. Settlements, " +
+		"territory, provinces and the timeline stay as they are.\n\nNeeds settlements: use " +
+		"Auto-populate world first (CIVIL ▸ Populate). It takes a few seconds.\n\nWays you drew " +
+		"yourself are kept.")
 	_roads_note = DccWidgets.note(sec,
 		"Drawing a way or a journey by hand stays available in %s; this is " % DccWidgets.tools_home()
 		+ "the whole-network pass.")
 	_clear_ways_btn = DccWidgets.action(sec, "Clear ways & journeys", _clear_ways)
 	DccWidgets.as_command(_clear_ways_btn, "clear_ways", "Clear ways & journeys")
 	_clear_ways_btn.disabled = not bridge.has_world
-	_clear_ways_btn.tooltip_text = ("The reference's #civClearRoadsBtn. Empties both networks in "
-		+ "one press: the generated ways and sea lanes, and the manual ways and committed "
-		+ "journeys from this session. Settlements stay where they are.\n\n"
-		+ "Not undoable -- Generate roads builds a new network rather than restoring this one. "
-		+ "To remove a single journey instead, use the × on its row in Hand-drawn ▸ Routes committed this session.")
+	_clear_ways_btn.tooltip_text = ("Removes all generated roads and sea lanes, and all ways and routes you drew. Settlements " +
+		"stay.\n\nThis cannot be undone: Generate roads builds a new network, not this one. To " +
+		"remove a single route, use the × on its row in Hand-drawn ▸ Routes committed this session.")
 
 ## Stage 2 of the civ-authoring ruling's five. Same progress affordance as
 ## `civilization_workspace.gd`'s `_recompute_civ`, and for the same reason:
@@ -1853,8 +1829,7 @@ func _fill_ports(parent: Control) -> void:
 	elif coastal.is_empty():
 		DccWidgets.note(sec, "No coastal settlements in this world.")
 	else:
-		var msg := "%d of %d settlements are coastal -- the " + \
-			"engine has no separate \"port\" concept beyond that flag."
+		var msg := "%d of %d settlements lie on the coast."
 		DccWidgets.note(sec, msg % [coastal.size(), settlements.size()])
 		var list := DccWidgets.group(sec, "Coastal settlements")
 		for s in coastal:
@@ -1935,10 +1910,7 @@ func _fill_logistics(parent: Control) -> void:
 		DccWidgets.note(sec, "%d committed route%s available to plan a journey along." %
 			[count, "" if count == 1 else "s"])
 	DccWidgets.note(sec,
-		"The planner itself is TRAVELER, SEASON, CARRIAGE, ROUTE and STOPS -- group " +
-		"size, pace and supplies; season, weather and rest days; carriage and mounts; " +
-		"road quality and closures; and a per-stage override list. All five live in " +
-		"the planner's own window, not copied here.")
+		"The planner holds the travellers, season, transport, route and stops.")
 	var g := DccWidgets.group(sec, "Journey Planner")
 	var b := DccWidgets.action(g, "Open Journey Planner", func(): app.open_journey_planner(), true)
 	DccWidgets.as_command(b, "open_journey_planner")

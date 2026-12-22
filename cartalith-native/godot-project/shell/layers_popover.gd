@@ -148,7 +148,7 @@ var _hotkey_ids: Array = []   ## index 0-7 -> the row id badged with that digit.
 ## re-sorting the overlay rows would scatter digits 1-8 across non-adjacent
 ## groups. Rows stay in build order in both bands and only the non-matching
 ## ones are dropped.
-const SEARCH_HINT := "Filters both lists at once. Matches a layer's name or its engine id (settlements, popdensity, ...); an empty field shows everything."
+const SEARCH_HINT := "Type a part of a layer's name to shorten both lists."
 
 ## The first band's list, taken from `cartography_workspace.gd` rather than
 ## restated -- one enumeration of what this shell can toggle, in one place, so
@@ -358,8 +358,7 @@ func setup(b: EngineBridge, h: ViewportHost) -> void:
 	DccWidgets.slider(foot, "Opacity", 0.0, 100.0, 1.0,
 		host.debug_opacity() * 100.0, "%",
 		func(v: float): host.set_debug_opacity(v / 100.0),
-		"Blends the active field raster over the base map, so terrain reads " +
-		"through it. The reference's own #dbgOpacity.")
+		"How strongly the layer covers the map.")
 
 	## PH-12: a full-screen sheet has no "outside" to tap, so the way out has to
 	## be inside it. (Android back also closes it -- `DccShell::_notification`
@@ -535,8 +534,7 @@ func _live_row(parent: Control, layer: Dictionary) -> CheckBox:
 		else (func(on: bool): host.set_layer_visible(id, on))
 	return DccWidgets.toggle(parent, String(layer["label"]),
 		host.layer_visible(id), write,
-		"A vector overlay drawn from world data: this shows and hides it, it "
-		+ "does not replace the field view below. Same switch as %s." % home)
+		"Shows or hides this on the map. The same switch as %s." % home)
 
 ## Empties and refills the list from `host` and the engine: the Visible layers
 ## band, then the Data overlays groups, filtered by `_query`. Digits 1-8 are
@@ -647,7 +645,7 @@ func rebuild() -> void:
 	## empty needle matches everything in `_matches()`.
 	if live_hits.is_empty() and kept_groups.is_empty() and not groups.is_empty():
 		DccWidgets.note(_list,
-			"No layer matches \"%s\". Names and engine ids are both searched."
+			"No layer matches \"%s\"."
 			% _query.strip_edges())
 
 	if _count != null:

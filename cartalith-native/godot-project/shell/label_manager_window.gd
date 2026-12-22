@@ -1720,7 +1720,7 @@ func locate(key: String, edit: bool) -> void:
 		return
 	var ws = _carto_workspace()
 	if ws == null:
-		_say("Not done: the map's label tools are not built yet.", "warn")
+		_say("Not done.", "warn")
 		return
 	if edit:
 		_host.select_domain_category(ws.domain_id, "Labels")

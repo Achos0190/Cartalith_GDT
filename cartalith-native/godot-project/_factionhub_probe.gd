@@ -406,8 +406,8 @@ func _run() -> void:
 		_text_of(hpane).to_lower().contains("linked notes") and not _text_of(hpane).to_lower().contains("manual entries")
 		and hinputs == 0, "inputs=%d" % hinputs)
 	await _press("relations")
-	_ok("BUILD relations builds a non-empty pane naming Relations, Faith and the not-built Diplomacy line",
-		_text_of(_pane("relations")).to_lower().contains("faith") and _text_of(_pane("relations")).contains("Diplomacy: not built"),
+	_ok("BUILD relations builds a non-empty pane naming Relations and Faith, without a not-built line",
+		_text_of(_pane("relations")).to_lower().contains("faith") and not _text_of(_pane("relations")).contains("not built"),
 		_text_of(_pane("relations")).left(200))
 
 	# -- LAZY, the order the fetches happen in ------------------------------------
@@ -724,7 +724,7 @@ func _run_entry_points(ids: Array) -> void:
 	_ok("FH9 hub carries Linked notes with its open button and the 'what Cartalith fills in' prose",
 		hpane2 != null and hpane2.find_child("HistoryVaultOpen", true, false) is Button
 		and hpane2.find_child("HistoryVaultFillNote", true, false) != null
-		and _text_of(hpane2).to_lower().contains("history, notes and lore"), _text_of(hpane2).left(160))
+		and _text_of(hpane2).to_lower().contains("history and lore"), _text_of(hpane2).left(160))
 	_fr.hide()
 	await _frames(2)
 	await _park(fb, park_tab)
@@ -1026,7 +1026,7 @@ func _fold_check_card(tag: String, fid: int) -> void:
 		not row.is_empty() and txt.contains("Culture profile — %s" % String(row.get("name", "?"))), txt.left(160))
 	var aff := String(row.get("terrain_affinity", ""))
 	_ok("%s: terrain theme read from terrain_affinity (%s)" % [tag, aff],
-		txt.contains("Terrain theme: %s." % aff.capitalize()) if aff != "" else txt.contains("No terrain theme"), txt.left(260))
+		txt.contains("Terrain theme: %s." % aff.capitalize()) if aff != "" else txt.contains("no land it prefers"), txt.left(260))
 	var fc := int(row.get("faction_count", 0))
 	_ok("%s: the reach line states faction_count (%d)" % [tag, fc], txt.contains("%d faction" % fc))
 	var matches: Array = ex.matches
@@ -1873,7 +1873,7 @@ func _run_economy_relations(ids: Array) -> void:
 	var treat := _count(rel, func(n): return n is Button and (String((n as Button).text).to_lower().contains("treaty")
 		or String((n as Button).text).to_lower().contains("declare") or String((n as Button).text).to_lower().contains("alliance")))
 	_ok("FH6 no treaty / war / alliance control", treat == 0, str(treat))
-	_ok("FH6 one honest Diplomacy: not built line", _text_of(rel).count("Diplomacy: not built") == 1)
+	_ok("FH6 no not-built line (Ruling LC item 42)", _text_of(rel).count("not built") == 0)
 	# Economy link.
 	var lnk: Button = null
 	if card_b != null:
@@ -3285,7 +3285,7 @@ func _run_religions() -> void:
 		lib != null and picker != null and picker.get_parent().get_parent() == lib.get_parent()
 		and picker.get_parent().get_index() < lib.get_index())
 	_ok("R1 ... and it says plainly that a custom religion behaves as its base",
-		lib != null and _text_of(lib).contains("behaves as its base religion except for the beliefs you set"),
+		lib != null and _text_of(lib).contains("works like its base religion, except for the beliefs you set"),
 		_text_of(lib).left(300) if lib != null else "none")
 	_ok("R1 ... with an honest empty state", _r1_node("ReligionsEmpty") != null)
 

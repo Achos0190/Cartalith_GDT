@@ -3418,11 +3418,9 @@ func _build_stale_recompute() -> void:
 	## figure. What `recompute_stale_stages` runs is `staleness::recompute_stale`
 	## (hydrology + climate via one `refresh_climate`); civ stays stale by design,
 	## and `recompute_civilisation`'s own doc records its cost (seconds at 2048²).
-	_stale_recompute.tooltip_text = ("Re-runs only what is out of date right now -- after "
-		+ "a terrain edit, that is drainage and climate -- and nothing else. The "
-		+ "civilisation layer is not rebuilt on every edit, because a rebuild takes "
-		+ "seconds on a large world, so \"civ\" usually stays -- Civilization ▸ "
-		+ "Settlements ▸ Recompute civilisation is the one that clears it.")
+	_stale_recompute.tooltip_text = ("Works out again only what is out of date: after a terrain edit, that is rivers and climate. " +
+		"The civilisation is not included, because that takes seconds on a large world: use CIVIL ▸ " +
+		"Settlements ▸ Recompute civilisation.")
 	## `dcc_shell.gd`'s `_build_status_bar()` fills this row in its own fixed
 	## order, one child per slot: `STATUS_SLOTS` -- **pass, stale, atlas,
 	## progress, autosave** -- then the spacer, then `mid` and `hint`. So child
@@ -4166,7 +4164,7 @@ func _build_timeline_collapsed() -> void:
 	hit.flat = false
 	hit.focus_mode = Control.FOCUS_NONE
 	hit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hit.tooltip_text = "Expand the timeline: transport, speed, the year scrub and the six simulation layers."
+	hit.tooltip_text = "Expand the timeline: play, speed and the years."
 	hit.add_theme_stylebox_override("normal", DccTheme.empty())
 	hit.add_theme_stylebox_override("focus", DccTheme.empty())
 	hit.add_theme_stylebox_override("hover", DccTheme.flat(DccTheme.c("line_soft")))
@@ -4899,10 +4897,8 @@ func _build_timeline_scrub() -> Control:
 	track.tooltip_text = ("Drag to move the civilisation year cursor anywhere in "
 		+ ("%d..%d, the range of this world's recorded years and conflicts" % [int(rng0["min"]), int(rng0["max"])]
 			if bool(rng0["from_world"]) else "%d..%d, the default axis (this world has no recorded year or conflict to take a range from)" % [int(rng0["min"]), int(rng0["max"])])
-		+ ". A year CIVIL ▸ Timeline has recorded a snapshot for loads that "
-		+ "snapshot's territory; any other year keeps the territory already shown. "
-		+ "The marks below the rail are those recorded years; hold Shift while dragging to "
-		+ "snap to the nearest one.")
+		+ ". A recorded year shows its own borders; in other years the last borders stay. The marks " +
+		"below the rail are the recorded years; hold Shift while dragging to jump to the nearest one.")
 
 	var rail := ColorRect.new()
 	rail.color = DccTheme.c("sunken")
@@ -7058,13 +7054,10 @@ func new_world_from_selection() -> void:
 	) + "; the seed and the selection's real width in km are carried into the new one"
 	_confirm(
 		"New world from selection",
-		"The current world is replaced by a higher-resolution resample of the"
-		+ " marquee, and this cannot be undone. The civilisation layer is"
-		+ " regenerated over the new terrain; labels, map icons, hand-drawn"
-		+ " ways, committed routes, painted layers, the sculpt draft, saved"
-		+ " journeys and measurements, the landmark store, vault snapshots,"
-		+ " the undo history and every vault link are discarded — each of"
-		+ " them is a cell of a grid that will no longer exist.",
+		"The current world is replaced by the marked area in more detail, and this cannot be undone. " +
+		"Settlements, roads and borders are made anew. Lost are: labels, map icons, ways and routes " +
+		"you drew, painted layers, the sculpt draft, saved journeys and measurements, landmarks, " +
+		"vault snapshots, the undo history and all vault links.",
 		"Replace the world",
 		func():
 			## Re-asked because the modal spans the gap: the bridge wrapper

@@ -597,7 +597,7 @@ func _rebuild() -> void:
 	_add_host.visible = show_controls
 	_reset_btn.visible = show_controls
 	if _unknown:
-		_show_notice("This layer is read from the engine, which is busy generating. It appears again when the world is ready.")
+		_show_notice("This layer is read again when the world is ready.")
 	else:
 		var n := _entries().size()
 		for i in n:
@@ -933,7 +933,7 @@ static func guard_text(layer: String, ov, entries: int, unknown: bool) -> String
 		return ""
 	if layer != OVERLAY:
 		if entries > 0:
-			return "No guard holds this layer back: the engine applies the stack exactly as set, and refuses a value outside its range rather than clamping it."
+			return "Values outside the range are refused."
 		return ""
 	if not _OA.is_live():
 		return ""

@@ -289,7 +289,7 @@ const EXPORT_MAP_IMAGE_TIP := "One flat PNG of the whole map, 2K to 32K, with th
 const EXPORT_PRINT_SHEET_TIP := "One printable page (A4, A3, A2 or Letter) as a PDF: the map at about 300 dpi with a title, the date, its scale, a scale bar and a biome legend."
 const EXPORT_MAP_IMAGE_NO_WORLD := "No world yet. Generate or open one, then export it."
 const EXPORT_MAP_IMAGE_BUSY := "A generation is running. The export snapshots a finished world; wait for it to finish."
-const EXPORT_MAP_IMAGE_NO_API := "This version of the app can't do that yet -- an update is needed to add it (the engine has no export_session_begin)."
+const EXPORT_MAP_IMAGE_NO_API := "Not available in this version of the app. An update may add it."
 
 const ID_WIN_LEFT := 60  ## Window region toggle: Left dock.
 const ID_WIN_RIGHT := 61  ## Window region toggle: Right dock, titled Context panel on every form factor from PC-4 (`_region_label()`).
@@ -641,9 +641,9 @@ func _gpu_status_text() -> String:
 	var used := _bridge.gpu_stages_used()
 	var adapter := _bridge.gpu_last_adapter()
 	if not _bridge.has_world:
-		return "   On: plate assignment and plate-height blur run on the GPU"
+		return "   On: the graphics card is used"
 	if adapter == "" or used.is_empty():
-		return "   On, but the last Generate used no GPU stage (CPU fallback)"
+		return "   On, but the last Generate did not use it"
 	var names: Array[String] = []
 	for k in used:
 		names.append(String(GPU_KERNEL_LABELS.get(String(k), String(k))))
@@ -659,7 +659,7 @@ func _gpu_status_text() -> String:
 ## flow, rainfall and the two civilisation maps left the GPU path because they
 ## gave a different world on each device or were slower on a phone or the
 ## tablet (PERFORMANCE_BENCHMARKS.md 12.8).
-const GPU_TOGGLE_TIP := "Runs plate assignment and the plate-height blur on the GPU during generation, plus the slope-collapse passes of Erode (droplet). Only work that gives the same result on every device measured, and is faster there, goes to the GPU; the rest stays on the CPU. A given seed makes a slightly different world with this on than off -- both are valid, but they don't match each other. Takes effect on the next Generate or Erode."
+const GPU_TOGGLE_TIP := "Uses the graphics card for parts of the generation. The same seed gives a slightly different world with this on than off; both are fine. Counts from the next Generate or Erode."
 
 var _lod_debug_popup: PopupMenu   ## `Help ▸ LOD debug` -- see
 	## `_build_lod_debug_submenu()`. Holds no state of its own; the check
@@ -1118,10 +1118,10 @@ func shortcut_default(id: int) -> int:
 ## name the wrong one twice.
 ## `ops_bridge.rs::region_new_world` / `WorldGen::region_new_world` --
 ## the reference's "Extract as new world".
-const REGION_NEW_WORLD_TIP := "Replaces the live world with a higher-resolution resample of the Region-select marquee. The selection's real width in km is preserved, so a smaller region reads as a closer look rather than a rescaled copy, and fresh tectonics are inferred under it. Asks first: everything positioned in the old grid is discarded."
+const REGION_NEW_WORLD_TIP := "Makes the marked area into a new, more detailed world of its own. You are asked first, because most of what you placed is lost."
 ## Disabled-row reason for `New world from selection…` when the loaded cdylib lacks
 ## `region_new_world`.
-const REGION_NEW_WORLD_NO_API := "This version of the app can't do that yet -- an update is needed to add it."
+const REGION_NEW_WORLD_NO_API := "Not available in this version of the app. An update may add it."
 ## Disabled-row reason when no world is open.
 const REGION_NEW_WORLD_NO_WORLD := "No world yet. Generate or open one, then select a region of it."
 ## Disabled-row reason when no marquee region is selected.
@@ -1264,7 +1264,7 @@ func _file(p: PopupMenu) -> void:
 		p.set_item_disabled(autosave_int_idx, not can_write)
 		p.set_item_text(autosave_int_idx, "Autosave interval   %s" % _autosave_summary())
 		p.set_item_tooltip(autosave_int_idx,
-			"How often the backup above is written. SS2.1 offers off / 1 / 5 / 15 min and names 5 as the default; this install's stored value is %d min."
+			"How often the backup above is written: now every %d min."
 				% DccSettings.autosave_minutes())
 		## Revert reloads the file on disk, so it needs one -- a world that
 		## has never been saved has nothing to revert *to*.
@@ -1496,23 +1496,17 @@ func _build_undo_redo(p: PopupMenu) -> void:
 	else:
 		## `WorldGen.redo_available` missing -- this build predates it.
 		_todo(p, "Redo",
-			"This version of the app can't do that yet -- an update is needed to add it. " +
-			"The Sculpt draft's own stamp history (right dock, while the Sculpt tool is active) " +
-			"has a Redo either way, and is a different stack: it steps back through an " +
-			"uncommitted draft's stamps rather than through committed height operations.")
+			"Not available in this version of the app. An update may add it. Sculpt drafts have their " +
+			"own Redo in the right dock.")
 	## `GUI_GAP_REGISTER.md` **ED-02**, built 2026-08-25 as the *ledger* §7.1
 	## asked for rather than the five-row list a previous pass declined to
 	## ship. It records every commit and reverses the ones it can, saying per
 	## row which is which.
 	_live(p, "Undo history…", ID_UNDO_HISTORY)
 	p.set_item_tooltip(p.item_count - 1,
-		"Opens the history ledger in the right dock: every committed operation this "
-		+ "session, newest first, with the open Sculpt draft above them as its own "
-		+ "tier. A row marked ▲ still has a height snapshot and can be reverted to; "
-		+ "one marked · happened and cannot be walked back, and says exactly what is "
-		+ "not retained; ◼ is a generate or a load, where history starts. Reverting "
-		+ "is linear -- it discards everything after the row -- and asks first when "
-		+ "it would discard more than one step.")
+		"Shows everything you did in this session, newest first. ▲ can be gone back to; · cannot, " +
+		"and says what is missing; ◼ is a generated or opened world, where the history starts. Going " +
+		"back drops everything after that step, and asks first when that is more than one.")
 	## The row's label carries the operation name and the live cost, the way
 	## the reference's own header pairs "↩ Undo" with `#undoMem`'s
 	## "N steps saved · M MB". Rebuilt on every popup because both change
@@ -1602,12 +1596,12 @@ func refresh_undo_rows() -> void:
 		r.call()
 
 ## Deselect's tooltip until PC-1: the shipped string, moved here unchanged.
-const DESELECT_TIP := "Clears the settlement, label or icon selection in the active domain. Not the same as Escape, which puts the tool down and deliberately leaves the selection alone."
+const DESELECT_TIP := "Clears the selection."
 
 ## Deselect's tooltip from PC-1, when `clear_selection()` clears the one shared selection
 ## (`PC_SHELL_PROPOSAL.md` §3.1, finding S1). **Its last sentence says what Escape does since §3.9's Escape change**
 ## ("With nothing open, it deselects", `app.gd::_unhandled_key_input`).
-const DESELECT_ONE_TIP := "Clears the selection: everything that shows it empties together, and Previous selection (Alt+←) brings it back. Escape does the same once nothing else has a use for it: it closes or puts down what is open first, then clears the selection."
+const DESELECT_ONE_TIP := "Clears the selection. Previous selection (Alt+←) brings it back. Escape does the same when nothing else is open."
 
 ## Previous selection's tooltip.
 const SELECT_BACK_TIP := "Selects what was selected before, like a browser's Back. Everything that shows the selection follows."
@@ -2021,10 +2015,10 @@ func _on_bookmark_pick(id: int) -> void:
 	_host.select(String(marks[i]["kind"]), int(marks[i]["id"]))
 
 ## `WorldGen.reset_params`.
-const RESET_ALL_TIP := "Puts every generation parameter, and File ▸ New world's map width, plates, resolution and aspect, back to the app's own default. It does not regenerate: the settings are read once at the start of a run, so this changes what the next Generate builds and leaves the world on screen alone."
+const RESET_ALL_TIP := "Puts every generation setting, and the size, plates and resolution of File ▸ New world, back to the standard value. The world on screen stays; the next Generate uses them."
 ## Tooltip for the reset rows while a generation runs: the engine object belongs to the
 ## worker thread, so `reset_params` must not be called.
-const RESET_BUSY_TIP := "A generation is running. The engine object belongs to the worker thread until it finishes, and a reset landing mid-run could not have affected the world being built anyway."
+const RESET_BUSY_TIP := "A generation is running. Try again when it finishes."
 
 ## `File ▸ Reset one stage` -- the `keys` half of `reset_params(keys)`.
 ##
@@ -2049,7 +2043,7 @@ func _build_reset_stage_menu(p: PopupMenu) -> void:
 	## `reset_params(keys)`, the binding's second form.
 	p.add_submenu_item("Reset one stage", "ResetStage")
 	p.set_item_tooltip(p.item_count - 1,
-		"The same reset narrowed to just one pipeline stage's own parameters. Stage numbering is WORLD's own 01-10.")
+		"The same for one generation stage. The numbers are those of the WORLD dock.")
 	_refresh_reset_stage_menu()
 
 ## Which parameter keys a stage owns: everything in its `groups`, by the
@@ -2090,12 +2084,12 @@ func _refresh_reset_stage_menu() -> void:
 		_reset_stage_popup.set_item_disabled(idx, busy or keys.is_empty())
 		if keys.is_empty():
 			_reset_stage_popup.set_item_tooltip(idx,
-				"This stage exposes no parameters to reset. " + String(stage.get("gap", "")))
+				"This stage has no settings to reset. " + String(stage.get("gap", "")))
 		elif busy:
 			_reset_stage_popup.set_item_tooltip(idx, RESET_BUSY_TIP)
 		else:
 			_reset_stage_popup.set_item_tooltip(idx,
-				"Puts this stage's %d parameter%s back to the engine's default. Takes effect on the next Generate." % [
+				"Puts this stage's %d setting%s back to the standard value, for the next Generate." % [
 					keys.size(), "" if keys.size() == 1 else "s"])
 
 ## Serves File ▸ Reset one stage: resets only that stage's parameter keys (derived from
@@ -2111,7 +2105,7 @@ func _on_reset_stage(id: int) -> void:
 	if keys.is_empty() or _bridge.generating:
 		return
 	_bridge.reset_params(keys)
-	_host.set_status("hint", "%s: %d parameter%s back to default (next Generate)" % [
+	_host.set_status("hint", "%s: %d setting%s back to standard (next Generate)" % [
 		String(stage.get("name", "?")), keys.size(),
 		"" if keys.size() == 1 else "s"], "text_dim")
 
@@ -2185,7 +2179,7 @@ func _reset_all_params() -> void:
 		if nw != null and nw.has_method("reset_size_to_defaults"):
 			nw.reset_size_to_defaults()
 		_host.set_status("hint",
-			"every generation parameter and New world's size back to default (next Generate)", "text_dim")
+			"every generation setting and the size in New world back to standard (next Generate)", "text_dim")
 
 # -- §2.2's clipboard ---------------------------------------------------------
 
@@ -2506,7 +2500,7 @@ func _paste_clipboard() -> void:
 		note = " · %d icon%s needed an asset pack" % [
 			refused_no_pack, "" if refused_no_pack == 1 else "s"]
 	elif refused_unaddressable > 0:
-		note = " · %d icon%s in a family this API cannot arm" % [
+		note = " · %d icon%s of a kind that cannot be pasted" % [
 			refused_unaddressable, "" if refused_unaddressable == 1 else "s"]
 	_host.set_status("pass", "pasted %d%s" % [made_total, note], "text_dim")
 
@@ -2514,9 +2508,9 @@ func _paste_clipboard() -> void:
 ## one "paste failed" for all three would hide the only actionable one.
 func _paste_failure_reason(no_pack: int, unaddressable: int) -> String:
 	if no_pack > 0:
-		return "nothing pasted: no asset pack loaded, and icon_arm refuses without one (Assets ▸ Import asset pack…)"
+		return "nothing pasted: load an asset pack first (Assets ▸ Import asset pack…)"
 	if unaddressable > 0:
-		return "nothing pasted: the clipboard's icons are in a family icon_arm cannot address"
+		return "nothing pasted: these icons are of a kind that cannot be pasted"
 	return "nothing pasted"
 
 ## `Select all`, scoped to the active layer (§2.2). The dispatch `DccApp.
@@ -2583,14 +2577,10 @@ func _refresh_clipboard_rows(p: PopupMenu, cut_idx: int, copy_idx: int, paste_id
 	elif domain == "world":
 		## `sculpt_list_stamps` reports only a stamp's point COUNT, not its
 		## points, so a stamp's shape can't be read back out to copy it.
-		copy_why = ("The clipboard carries Cartography's icons and labels. Sculpt's own "
-			+ "stamps can't go on it -- their shapes can't be read back out to copy, and "
-			+ "nothing can add a stamp back to a draft anyway. Select all does work "
-			+ "here -- selecting needs neither.")
+		copy_why = ("Only icons and labels can be copied, not sculpt stamps.")
 	else:
 		## `selection.rs` covers icons, labels and sculpt stamps, not settlements.
-		copy_why = ("The clipboard carries Cartography's icons and labels. Settlements have "
-			+ "no way to be selected, and no way to be created back from a copied record.")
+		copy_why = ("Only icons and labels can be copied, not settlements.")
 
 	p.set_item_disabled(copy_idx, not can_copy)
 	p.set_item_tooltip(copy_idx, COPY_TIP if can_copy else copy_why)
@@ -2637,9 +2627,9 @@ func _refresh_clipboard_rows(p: PopupMenu, cut_idx: int, copy_idx: int, paste_id
 ## calls it a bind-already-bound panic).
 const CLIP_BUSY_TIP := "A generation is running, so selection can't be read right now."
 ## Tooltip of `Edit ▸ Cut`.
-const CUT_TIP := "Copies the selected icons and labels onto the clipboard and deletes them. The clipboard is in-process: it lasts for this session and does not cross to another window."
+const CUT_TIP := "Cuts the selected icons and labels, to paste them elsewhere on this map."
 ## Tooltip of `Edit ▸ Copy`.
-const COPY_TIP := "Copies the selected icons and labels onto the clipboard. The clipboard is in-process: it lasts for this session and does not cross to another window."
+const COPY_TIP := "Copies the selected icons and labels, to paste them elsewhere on this map."
 ## Tooltip of `Edit ▸ Paste` when the clipboard holds something.
 const PASTE_TIP := "Adds the clipboard's entities back, offset a few cells from where they were copied, and selects what it added."
 ## Tooltip of `Edit ▸ Paste` while the clipboard is empty.
@@ -2877,10 +2867,8 @@ func state_source(id: int) -> Callable:
 # label style) are Assets business.
 
 ## Tooltip of the one row (the old cascade parent's own note, kept).
-const LANDMARK_TYPES_NOTE := ("Every landmark family with its armed and placed "
-	+ "counts, and every type's cap, result and limiting reason. Read-only: the "
-	+ "slider that arms a type lives in CIVIL ▸ Landmarks and only there. "
-	+ "Picking any row opens that panel at the family.")
+const LANDMARK_TYPES_NOTE := ("How many landmarks of each kind are wanted and placed, and what stopped the rest. Pick a " +
+	"row to open CIVIL ▸ Landmarks there.")
 
 ## The window class (`landmark_types_window.gd`); no `class_name`, so no import pass.
 const LANDMARK_TYPES_WINDOW := preload("res://shell/landmark_types_window.gd")
@@ -3086,7 +3074,7 @@ func _build_asset_pack_submenu(p: PopupMenu) -> void:
 		## `Export pack .zip…` happens to write. Dashing an invented megabyte
 		## count here would be the "no value as a plausible value" shape this
 		## project keeps having to undo.
-		["FILLED", "Filled slots out of capacity, counted across all nine families the same way the Asset library's own rail counts them, plus the item total (a slot can hold several variants). The pack's size in bytes is not shown: nothing reports it until Export pack .zip writes the archive."],
+		["FILLED", "How many slots of the asset library are filled, and how many pictures it holds."],
 	]:
 		_ap_read_idx.append(_readout(ap, "%s   — loading —" % String(r[0]), String(r[1])))
 
@@ -3100,7 +3088,7 @@ func _build_asset_pack_submenu(p: PopupMenu) -> void:
 		"A modal editing name / author / license. The change is saved immediately; the three values above are the same record, read back.")
 	ap.add_item("Validate pack", ID_AP_VALIDATE)
 	ap.set_item_tooltip(ap.item_count - 1,
-		"Runs AssetValidator over the live library and reports its warnings. Reads only -- it changes nothing and writes nothing.")
+		"Checks the asset library and lists its warnings. It changes nothing.")
 	## The canvas draws `⌘⇧P` in the popup's own *accelerator column*, right
 	## of the label — not inside the label. Baking it into the text put the
 	## shortcut on the row twice, `Export pack .zip… ⌘⇧P    Ctrl+Shift+P`, one
@@ -3509,7 +3497,7 @@ func _build_generate_world_row(p: PopupMenu) -> void:
 ## "The engine has no partial recompute" removed 2026-09-24 (ALIGNMENT_
 ## AUDIT Part 2 B6): `recompute_stale_stages`/`recompute_civilisation`
 ## exist; Generate itself always runs every stage.
-const RUN_PIPELINE_TIP := "Runs the whole generation pipeline -- the same path the WORLD dock's own Generate button uses: everything you placed, drew, painted or changed is kept, and it asks first if something cannot be. Every stage runs, from the start. With another seed or size it makes a different world; on a sculpted world it is then locked until you tick \"I understand my sculpting is lost\" under the WORLD dock's Generate world."
+const RUN_PIPELINE_TIP := "Makes the world anew, like Generate in the WORLD dock. Everything you placed, drew, painted or changed is kept, and you are asked first if something cannot be. Another seed or size makes a different world."
 
 ## Records ▸ Factions…'s tooltip while the window opens on the last faction viewed (shipped
 ## behaviour, until the host has `current_faction()`). The shipped string, moved here unchanged.
@@ -3582,7 +3570,7 @@ func _add_route_rows(sub: PopupMenu, group: String) -> void:
 ## only Journey routes is a planning layer a DM would hide; nothing in the
 ## engine or the save marks a single place, label or icon "DM only"
 ## (`grep -rn dm_only` over the shell and the crates, 2026-10-17, found none).
-const EXPORT_PLAYER_TIP := "The map image dialog with the players' preset: everything the map shows except Journey routes. This hides whole layers only -- nothing can be marked DM-only one place or label at a time yet, so a secret place on a shown layer still exports. Check the preview before sharing."
+const EXPORT_PLAYER_TIP := "The map image for players: everything the map shows except Journey routes. Only whole layers can be hidden, not one place or label, so a secret place on a shown layer is still exported. Check the preview before sharing."
 ## The DM preset's tooltip: every switch on.
 const EXPORT_DM_TIP := "The map image dialog with every layer switched on, Journey routes included: the full map for the DM's own use."
 
@@ -3885,7 +3873,7 @@ const STORY_BUSY_SELECTION := "A generation is running. The selection is read wh
 ## Inspect shows for each kind; the page itself is PC-4's to build.
 const STORY_POLITICAL_SEL_TIP := "Opens the Context panel's Inspect page on the selection, at its history: who held a place year by year, the places a faction held and its wars, a conflict's years and sides. Every name there selects it and every year moves the timeline."
 ## "Note for the selection"'s tooltip (PC-5), from §3.4.
-const STORY_NOTE_SEL_TIP := "Opens the Context panel's Note tab on the selection's own note, found through its link rather than its name. With no note yet it offers to create one from the kind's template, already linked. The whole vault is Records ▸ Markdown vault… (Ctrl+Shift+V)."
+const STORY_NOTE_SEL_TIP := "Opens the note of what you selected in the Context panel. Without a note it offers to make one from a template. The whole vault is in Records ▸ Markdown vault… (Ctrl+Shift+V)."
 ## "Ask the assistant about the selection"'s tooltip (PC-6), from §3.5. PQ5 is answered by Ruling DY
 ## (2026-11-01): one conversation per session, kept across selections and cleared only by New, which is PC-6's
 ## bar ("opening, closing or reselecting never empties the transcript"), so the tooltip says so. The same
@@ -3991,7 +3979,7 @@ func _refresh_story_menu() -> void:
 	var tip := ""
 	if bool(_bridge.generating):
 		text += " — generating"
-		tip = "A generation is running; the conflict store is read when it finishes."
+		tip = "A generation is running; the conflicts are read when it finishes."
 	elif not bool(_bridge.has_world):
 		text += " — no world"
 		tip = STORY_NO_WORLD
@@ -4103,18 +4091,10 @@ func _build_vault_rows(p: PopupMenu) -> void:
 	## PC-9 (§3.8/§3.9, M8): Ctrl+Shift+V. Free: no row binds it; Paste is Ctrl+V.
 	_live(p, "Markdown vault…", ID_VAULT, KEY_MASK_CTRL | KEY_MASK_SHIFT | KEY_V)
 	p.set_item_tooltip(p.item_count - 1,
-		"Connect or re-link a vault folder (any folder of .md files -- Obsidian is one, "
-		+ "and nothing here requires it), browse it, attach a settlement, province or "
-		+ "continent to a note section, and see every link in this world. Also carries "
-		+ "the frontmatter mapping and sync direction, as a per-write choice rather "
-		+ "than a global setting: the field-fill picker chooses which derived keys go "
-		+ "in, fills only empty ones by default, previews every write, and refuses if "
-		+ "the note changed since the preview. Cartalith never rewrites a note's body. "
-		+ "The panel itself opens on an index of missing & orphan notes "
-		+ "and an Attach-or-create-a-note picker onto any "
-		+ "settlement, province or continent, whose New-note-from-a-template block "
-		+ "writes Settlements/{name}.md (or the matching folder) from one of your own "
-		+ "templates -- Cartalith ships none of its own.")
+		"Connect a vault, which is any folder of .md files, for example an Obsidian vault. Browse " +
+		"it, link settlements, provinces and continents to notes, make new notes from your own " +
+		"templates, and see every link and every note that is missing. Cartalith shows a preview " +
+		"before it writes and never rewrites the text of a note.")
 	## Owner request, 2026-09-21: the file browser gained a raw-text preview
 	## and edit panel, and the owner wanted it reachable without attaching a
 	## note to an entity first. A second row rather than folding it into
@@ -4124,11 +4104,8 @@ func _build_vault_rows(p: PopupMenu) -> void:
 	## seven of v3's rows collapsed onto two ids and not seven onto one.
 	_live(p, "Browse & edit a note…", ID_VAULT_BROWSE)
 	p.set_item_tooltip(p.item_count - 1,
-		"Opens the vault panel with no entity scope: pick any note, see its "
-		+ "frontmatter and filled-in fields, and preview/edit/write its raw text "
-		+ "-- without attaching it to a settlement, province or continent first. "
-		+ "Writing refuses and changes nothing if the note was edited outside "
-		+ "Cartalith since it was opened here.")
+		"Opens the vault: read and edit any note without linking it first. If a note was changed " +
+		"outside Cartalith, nothing is written.")
 
 # -- §2.5 Preferences ---------------------------------------------------------
 
@@ -4294,7 +4271,7 @@ func _build_theme_submenu(p: PopupMenu) -> void:
 	## `is_dark`, no `rebuild_theme` and no palette reference at all, so the map
 	## genuinely cannot follow.
 	_theme_popup.set_item_tooltip(1,
-		"Repaints the shell chrome. The map canvas stays dark either way -- a light map is a style preset, not a theme consequence. The map's own palette is chosen in CARTO ▸ Style ▸ Look, on the style chips (Antique, Ink, Watercolor, Print) and the Base look beside them.")
+		"Light or dark windows. The map keeps its own colours: choose those in CARTO ▸ Style ▸ Look.")
 	_theme_popup.add_radio_check_item("Follow system", ID_PREF_THEME_SYSTEM)
 	if not DisplayServer.is_dark_mode_supported():
 		_theme_popup.set_item_disabled(2, true)
@@ -4397,7 +4374,7 @@ func _build_stylus_submenu(p: PopupMenu) -> void:
 	_stylus_popup.name = "StylusChoice"
 	_stylus_popup.add_check_item("Pen draws, finger pans", ID_PREF_PEN_DRAWS)
 	_stylus_popup.set_item_tooltip(0,
-		"Once a pen has been seen, a finger only moves the map and the pen draws; a finger that lands while the pen is near is ignored as a resting palm. The pen is told from a finger by its input device, which is best-effort. Stored on this device, never in a world.")
+		"Once you use a pen, only the pen draws and a finger moves the map. A palm on the glass is ignored while the pen is near. Saved on this device.")
 	_stylus_popup.add_item("Stylus tester…", ID_PREF_TESTER)
 	_stylus_popup.set_item_tooltip(_stylus_popup.item_count - 1,
 		"Shows what the pen reports: pressure, tilt, hover, the eraser flag, report rate and device. Reads input only; changes nothing.")
@@ -4437,7 +4414,7 @@ func _build_penlink_submenu(p: PopupMenu) -> void:
 	_penlink_popup.name = "PenLinkChoice"
 	_penlink_popup.add_check_item("Pen link on", ID_PEN_LINK_ON)
 	_penlink_popup.set_item_tooltip(0,
-		"Listens to the OnePlus Stylo 2 over Bluetooth for its double tap, side slide and battery. Off by default. Switching it on asks for the Nearby devices permission once. Read-only: it never changes the pen's settings or makes it vibrate. Experimental.")
+		"Reads the double tap, side slide and battery of the OnePlus Stylo 2 over Bluetooth. Android asks once for the Nearby devices permission. It never changes the pen's settings. Experimental.")
 	_penlink_popup.add_item("Status", ID_PEN_STATUS)
 	_penlink_popup.set_item_disabled(_penlink_popup.item_count - 1, true)
 	_penlink_popup.add_check_item("Flip slide direction", ID_PEN_SLIDE_FLIP)
@@ -4682,7 +4659,7 @@ func _build_text_size_submenu(p: PopupMenu) -> void:
 	_text_size_popup.name = "TextSizeChoice"
 	for i in DccSettings.TEXT_SIZES.size():
 		_text_size_popup.add_radio_check_item("%d %%" % roundi(DccSettings.TEXT_SIZES[i] * 100.0), ID_PREF_TEXT_SIZE_FIRST + i)
-		_text_size_popup.set_item_tooltip(i, "Makes the interface's text smaller or larger without resizing the rest (UI scale does that). Stored on this device, never in a world.")
+		_text_size_popup.set_item_tooltip(i, "Makes the text smaller or larger. UI scale resizes everything. Saved on this device.")
 	_refresh_text_size_menu()
 	_text_size_popup.id_pressed.connect(_on_text_size_choice)
 	_shell.style_popup(_text_size_popup)
@@ -4848,7 +4825,7 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 		perf.set_item_text(gpu_idx, "GPU acceleration" if backend == ""
 			else "GPU acceleration   %s · %s" % [backend, "on" if use_gpu else "off"])
 		var busy := _bridge.gpu_settings_locked()
-		var why := "A generation is running. Every setting in this group takes effect on the next generate anyway, and the engine object belongs to the worker thread until this one finishes."
+		var why := "A generation is running. These settings count from the next one."
 		perf.set_item_disabled(gpu_idx, busy)
 		perf.set_item_tooltip(gpu_idx, why if busy else GPU_TOGGLE_TIP)
 		for i in _gpu_pref_rows.size():
@@ -4867,14 +4844,14 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 		_build_gpu_mode_menu(perf)
 	else:
 		## `WorldGen.gpu_enumerate_devices` missing -- this build predates the multi-GPU API.
-		_todo(perf, "Devices", "This version of the app can't do that yet -- an update is needed to add it.")
+		_todo(perf, "Devices", "Not available in this version of the app. An update may add it.")
 		_todo(perf, "Multi-GPU mode", "Same.")
 	if _engine_has("set_cpu_thread_count") and _engine_has("cpu_logical_core_count"):
 		_build_cpu_threads_menu(perf)
 	else:
 		## `WorldGen.set_cpu_thread_count` missing -- this build predates the CPU worker-thread API.
 		_todo(perf, "CPU worker threads",
-			"This version of the app can't do that yet -- an update is needed to add it.")
+			"Not available in this version of the app. An update may add it.")
 	if _bridge.gpu_api:
 		_build_gpu_vram_menu(perf)
 		_build_gpu_fallback_menu(perf)
@@ -5098,7 +5075,7 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## this row's own tooltip (`_refresh_working_set_row`) and on the Render
 	## quality row above.
 	_working_set_row = _readout(p, "Working set",
-		"Memory the whole app process holds (interface and generation engine together), against the machine's physical RAM. Refreshed on every popup.")
+		"The memory this app uses, and the memory of this computer.")
 	_refresh_working_set_row(p)
 	## PR-12, live 2026-08-24. There is now a real cache to clear: the
 	## persistent tile atlas (`bake_bridge.rs`), written by WORLD ▸ Generate ▸ Finalize ▸
@@ -5146,7 +5123,7 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 		var popout_idx := a.item_count - 1
 		a.set_item_checked(popout_idx, DccSettings.popout_enabled())
 		a.set_item_tooltip(popout_idx,
-			"Opens the listed panels as separate operating-system windows you can move to a second monitor. Off keeps every panel inside this window. Applies to the Factions, Settlement types, Place editor, Generation rules, City viewer, Vault and Assistant panels (the Data Manager, the Asset Library and file dialogs stay inside this window), and each one's own Pop out button works with this off. Stored per device, never in a world.")
+			"Opens the Factions, Settlement types, Place editor, Generation rules, City viewer, Vault and Assistant panels in windows of their own, which you can move to a second screen. Each panel's Pop out button works without this. Saved on this device.")
 		_popout_pref_row = popout_idx
 	else:
 		## PW-5: where it cannot work the row is absent on the phone and DISABLED WITH ITS REASON
@@ -5211,9 +5188,9 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	p.id_pressed.connect(_on_preferences.bind(p))
 
 ## Tooltip of `Try the GPU again` while no readback failure is on record (row disabled).
-const GPU_RETRY_NONE_TIP := "Nothing to clear: no GPU readback has failed this session, so nothing is banned. When one does fail, that grid size and every larger one are refused on that adapter until the app restarts -- and this row is what lifts it, after a driver update or on a smaller world."
+const GPU_RETRY_NONE_TIP := "Nothing to clear: the graphics card has had no faults since the start. After a fault, worlds of that size are made without it until you use this row or restart."
 ## Tooltip of `Try the GPU again` while a failure is on record (row enabled).
-const GPU_RETRY_READY_TIP := "A GPU readback failed this session, so that grid size and every larger one are being refused on that adapter and the work is falling back to the CPU. Clearing the record lets the next generate try the GPU again."
+const GPU_RETRY_READY_TIP := "The graphics card failed, so worlds of this size and larger are made without it. Press to try the graphics card again."
 
 ## `Preferences ▸ Performance ▸ Try the GPU again`.
 ##
@@ -5234,7 +5211,7 @@ func _build_gpu_retry_row(p: PopupMenu) -> void:
 		## `cartalith-gpu`'s `multi.rs::clear_readback_failures()` records a GPU
 		## ban and can lift it; this build is missing the binding for it.
 		_todo(p, "Try the GPU again",
-			"This version of the app can't do that yet -- an update is needed to add it.")
+			"Not available in this version of the app. An update may add it.")
 		return
 	_live(p, "Try the GPU again", ID_PREF_GPU_RETRY)
 	_gpu_retry_row = p.item_count - 1
@@ -5303,7 +5280,7 @@ func _build_relief_exag_menu(p: PopupMenu) -> void:
 	## Generate starts from.
 	p.add_submenu_item("Relief exaggeration for new worlds", "ReliefExag")
 	p.set_item_tooltip(p.item_count - 1,
-		"The vertical exaggeration a fresh Generate starts from -- the relief the hillshade is computed from, the reference's own Relief slider. Per world it stays live under CARTO ▸ Relief & light ▸ Map view; this is only where a new world begins. Applied on Generate and never on opening a project, which carries its own stored appearance.")
+		"How steep the relief looks in a new world. For the world on screen use CARTO ▸ Relief & light ▸ Map view.")
 	_refresh_relief_exag_menu()
 
 ## Ticks Preferences ▸ relief exaggeration default: a rung is checked only when a value
@@ -5329,7 +5306,7 @@ func _on_relief_exag(id: int) -> void:
 	if id == ID_GFX_EXAG_ENGINE:
 		DccSettings.clear_relief_exaggeration_default()
 		_refresh_relief_exag_menu()
-		_host.set_status("hint", "relief exaggeration back to the engine's %.1fx (next Generate)" % [
+		_host.set_status("hint", "relief exaggeration back to the standard %.1fx (next Generate)" % [
 			DccSettings.RELIEF_EXAG_ENGINE_DEFAULT], "text_dim")
 		return
 	var i := id - ID_GFX_EXAG_FIRST
@@ -5487,7 +5464,7 @@ func _build_gpu_devices_menu(p: PopupMenu) -> void:
 	_gpu_devices_popup.about_to_popup.connect(_on_gpu_devices_about_to_popup)
 	p.add_child(_gpu_devices_popup)
 	p.add_submenu_item("Devices", "GpuDevices")
-	_track_gpu_pref_row(p, "Which physical GPU(s) the GPU-accelerated work runs on (the stages GPU acceleration lists). Takes effect on the next generate.")
+	_track_gpu_pref_row(p, "Which graphics card is used. Counts from the next Generate.")
 	## Deliberately NOT enumerated here. `build()` runs inside `DccApp._ready`,
 	## and `gpu_devices()` stands up a `wgpu::Instance` and walks its backends
 	## -- doing that while Godot's own GL Compatibility renderer is still
@@ -5558,7 +5535,7 @@ func _refresh_gpu_devices_menu() -> void:
 		_readout(pm, "No GPU detected",
 			## `gpu_devices()` (wgpu) enumerated no adapters. §7p: CPU is not
 			## framed as the standard here; it is the path that runs without one.
-			"No graphics card was found for compute work, so every stage runs on the CPU. Worlds still generate, more slowly, and a given seed comes out as it does with GPU acceleration off.")
+			"No suitable graphics card was found. Worlds are still generated, but more slowly.")
 	for i in _gpu_devices.size():
 		var d: Dictionary = _gpu_devices[i]
 		var label := "%s · %s · %s" % [String(d.get("name", "?")), String(d.get("kind", "?")), String(d.get("backend", "?"))]
@@ -5570,7 +5547,7 @@ func _refresh_gpu_devices_menu() -> void:
 		if bool(d.get("software", false)):
 			pm.set_item_disabled(idx, true)
 			pm.set_item_tooltip(idx,
-				"A software rasterizer, not a GPU. Never dispatched to: it would be slower than the CPU path it is pretending to accelerate. Listed rather than hidden because it is genuinely what the system enumerates.")
+				"Not a real graphics card but a slow stand-in, so it is never used.")
 		else:
 			pm.set_item_tooltip(idx,
 				"driver %s %s.%s Max buffer %d MB.%s" % [
@@ -5583,12 +5560,12 @@ func _refresh_gpu_devices_menu() -> void:
 	var usage := _bridge.gpu_last_device_usage()
 	if usage.is_empty():
 		_readout(pm, "Memory: not measured yet",
-			"Measured during a GPU generation, not polled. Generate once with GPU acceleration on and this shows real numbers.")
+			"Generate once with GPU acceleration on to see figures here.")
 	else:
 		for u in usage:
 			_readout(pm, "%s: %d MB allocated (%d MB reserved)" % [
 				String(u.get("name", "?")), int(u.get("allocated_mb", 0)), int(u.get("reserved_mb", 0))],
-				"This application's own GPU memory at the end of the last GPU generation, from wgpu's allocator. Not system-wide VRAM use, and not a utilisation percentage -- neither is queryable through wgpu on any backend. Read the two together: every dispatch frees its buffers as it returns, so allocated falls back to the idle baseline while reserved is what the allocator still holds from the driver -- reserved is the number that answers how much of the card this app is occupying.")
+				"Graphics memory this app used at the end of the last generation. Reserved is what the app holds in total; allocated is the part in use.")
 	pm.add_separator()
 	pm.add_item("Rescan devices…", GPU_DEV_RESCAN)
 
@@ -5707,7 +5684,7 @@ func _build_cpu_threads_menu(p: PopupMenu) -> void:
 	## still stores the preference, and the readout below says the running
 	## count is unreadable rather than pretending there is no pool.
 	p.set_item_tooltip(p.item_count - 1,
-		"How many Rayon workers the parallel stages spread across. Applied at startup from the stored preference; a change made here reaches the pool only if nothing has used it yet this session, and the submenu says which happened.")
+		"How many processor threads the app uses. A change may need a restart; the submenu tells you.")
 	_refresh_cpu_threads_menu()
 
 ## Ticks the CPU thread-count ladder from `DccSettings.cpu_thread_count()` and rebuilds the
@@ -5730,9 +5707,9 @@ func _refresh_cpu_threads_menu() -> void:
 		## the engine, and 0 also means "no pool yet". Saying "not started"
 		## here would be flatly false -- a generation is the one moment the
 		## pool is certainly running.
-		label = "Running count unreadable while a generation holds the engine"
+		label = "Unknown while a world is being generated"
 	elif active <= 0:
-		label = "Pool not started yet — the next choice applies immediately"
+		label = "Not in use yet: a change works at once"
 	elif stored == 0 or stored == active:
 		label = "Running %d workers now" % active
 	else:
@@ -5741,7 +5718,7 @@ func _refresh_cpu_threads_menu() -> void:
 	## the choice above -- the underlying (Rayon) thread pool is built once
 	## per process launch and can't be resized live.
 	var i2 := _readout(_cpu_threads_popup, label,
-		"This is measured, not just read from the setting above. The worker pool is built once when the app starts and can't be resized while it's running: a new count is stored and takes effect the next time the app launches. Reads 0, and says so, while a generation is in progress.")
+		"The number of threads in use now. A change counts from the next start of the app. 0 while a world is being generated.")
 	_cpu_threads_popup.set_item_id(i2, id)
 
 ## Serves the CPU thread-count ladder: stores the chosen count through the bridge and
@@ -5767,12 +5744,12 @@ func _build_gpu_vram_menu(p: PopupMenu) -> void:
 		var gb: float = GPU_VRAM_CHOICES[i]
 		_gpu_vram_popup.add_radio_check_item("No cap" if gb <= 0.0 else "%d GB" % int(gb), ID_LIST_GPU_VRAM + i)
 	_gpu_vram_popup.set_item_tooltip(0,
-		"The default. The spec asks for 75 percent of the smallest active device, which cannot be computed: wgpu exposes no VRAM size for an adapter on any backend, so there is nothing to take a percentage of.")
+		"No limit.")
 	_gpu_vram_popup.id_pressed.connect(_on_gpu_vram_choice)
 	_gpu_vram_popup.about_to_popup.connect(_refresh_gpu_vram_menu)
 	p.add_child(_gpu_vram_popup)
 	p.add_submenu_item("VRAM budget", "GpuVramBudget")
-	_track_gpu_pref_row(p, "A cap on the GPU working set this pipeline may allocate for a grid. Takes effect on the next generate.")
+	_track_gpu_pref_row(p, "The most graphics memory a generation may use. Counts from the next Generate.")
 	_refresh_gpu_vram_menu()
 
 ## Ticks the GPU VRAM budget ladder from the bridge and rebuilds the estimate row for
@@ -5798,7 +5775,7 @@ func _refresh_gpu_vram_menu() -> void:
 		## Carries an id (so the removal above can find it) and is still a
 		## readout, not a command: `_readout()` marks it, then the id is set.
 		var i2 := _readout(_gpu_vram_popup, label,
-			"An upper bound on what this pipeline's own GPU buffers need, not a measurement of card occupancy: ten f32 grids, the count the heaviest stage (plate assignment) binds plus its staging buffers. Over budget, the fallback below decides what happens.")
+			"The most graphics memory a generation can need. If that is more than the budget, the setting below decides what happens.")
 		_gpu_vram_popup.set_item_id(i2, ID_LIST_GPU_VRAM + GPU_VRAM_CHOICES.size())
 
 ## Serves the GPU VRAM budget ladder: stores the chosen budget (GB) through the bridge
@@ -5825,12 +5802,12 @@ func _build_gpu_fallback_menu(p: PopupMenu) -> void:
 		## Part 2 B11, DECISIONS.md §7p): the old text called CPU "the reference
 		## implementation" and the result unchanged, while the toggle's tip
 		## (correctly) says GPU and CPU produce different worlds from one seed.
-		"The default, and already what happens on any GPU failure: the stage runs on the CPU instead. The world still generates, more slowly -- but that stage comes out as it does with GPU acceleration off, so the same seed can give a different world than a run where the GPU took it.")
+		"That part runs on the processor instead: slower, and the same seed can give a slightly different world.")
 	## IA-3 (Q5, X-3): "Reduce working res" (+1) was a disabled radio here (nothing computes a stage at a reduced grid);
 	## it left the menu and is an `OUTSTANDING_WORK.md` row. Its id stays reserved, so Fail with error keeps +2.
 	_gpu_fallback_popup.add_radio_check_item("Fail with error", ID_LIST_GPU_FALLBACK + 2)
 	_gpu_fallback_popup.set_item_tooltip(1,
-		"Refuse to generate rather than quietly dropping to the CPU. Useful when a benchmark run must be GPU or nothing.")
+		"Do not generate at all when the graphics card cannot be used.")
 	_gpu_fallback_popup.id_pressed.connect(_on_gpu_fallback_choice)
 	_gpu_fallback_popup.about_to_popup.connect(_refresh_gpu_fallback_menu)
 	p.add_child(_gpu_fallback_popup)
@@ -5927,11 +5904,11 @@ func _refresh_working_set_row(p: PopupMenu) -> void:
 	if total > 0:
 		p.set_item_text(_working_set_row, "Working set   %s of %s" % [_gb(used), _gb(total)])
 		p.set_item_tooltip(_working_set_row,
-			"Memory the whole app process holds (interface and generation engine together), against the machine's physical RAM. " + _video_mem_line())
+			"The memory this app uses, and the memory of this computer. " + _video_mem_line())
 	else:
 		p.set_item_text(_working_set_row, "Working set   %s" % _gb(used))
 		p.set_item_tooltip(_working_set_row,
-			"Memory the whole app process holds (interface and generation engine together). This device does not report its total RAM, so no total is shown. " + _video_mem_line())
+			"The memory this app uses. This device does not tell how much it has in total. " + _video_mem_line())
 
 ## The second half of both tooltips above, shared because the sentence is the
 ## same fact whichever branch printed the numerator -- and because writing it
@@ -5959,8 +5936,8 @@ func _refresh_working_set_row(p: PopupMenu) -> void:
 static func _video_mem_line() -> String:
 	var total := int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
 	if total <= 0:
-		return "Video memory is separate and outside this figure, and is not being reported: this session's display server is holding no render memory at all (Godot's own monitors read zero, which is what the headless dummy driver does -- a real window reports tens of MiB)."
-	return "Video memory is separate and outside this figure: %s in total -- textures %s, buffers %s (Godot's own render monitors)." % [
+		return "Graphics memory is not included; it cannot be read now."
+	return "Graphics memory is not included: %s in total, of which textures %s and buffers %s." % [
 		String.humanize_size(total),
 		String.humanize_size(int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED))),
 		String.humanize_size(int(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED))),
@@ -6021,7 +5998,7 @@ func _build_lighting_menu(p: PopupMenu) -> void:
 		"The floor under the shading -- how much light reaches a slope facing away from the sun. 0 makes shadowed faces black.")
 	_light_num_popup = _light_ladder("LightNum", "Multidirectional", LIGHT_NUM_STEPS,
 		ID_LIGHT_NUM_FIRST, "relief_lights",
-		"Hillshade light directions, evenly spaced from the azimuth. 1 is the reference's exact single-sun shading; more reveals ridges running parallel to the primary sun.")
+		"Number of light directions, spread evenly from the sun. More directions show ridges that run parallel to the sun.")
 	_lighting_popup.add_separator()
 	## Named the way `Relief exaggeration`'s own `Use the engine's own 3.4x` is
 	## named, and for the same reason: it erases the stored keys rather than
@@ -6047,7 +6024,7 @@ func _build_lighting_menu(p: PopupMenu) -> void:
 	## `render.rs`'s own rig: six light directions (ten on Ultra), 40 deg
 	## elevation, 0.34 ambient -- not the reference HTML's single-sun shading.
 	_lighting_popup.set_item_tooltip(_lighting_popup.item_count - 1,
-		"Forgets all four stored settings, so this menu stops sending them and a new world takes the app's own default lighting rig instead. That is a multi-light rig, not a single sun. It does NOT undo a setting already applied -- once sent, a value stays an override until CARTO > Relief & light > Reset to quality tier hands it back.")
+		"Forgets these four settings, so a new world starts with the standard light. The world on screen keeps its light until CARTO ▸ Relief & light ▸ Reset to quality tier.")
 	_lighting_popup.id_pressed.connect(_on_lighting)
 	_lighting_popup.about_to_popup.connect(_refresh_lighting_menu)
 	p.add_child(_lighting_popup)
@@ -6171,17 +6148,13 @@ func _refresh_lighting_menu() -> void:
 			else ("All four stored here" if stored == 4
 			else "%d of 4 stored here" % stored))
 		_lighting_popup.set_item_tooltip(_light_source_idx,
-			("Nothing is stored, so this menu sends the engine nothing on the next Generate. "
-				+ "Every rung checked below is the one nearest what the engine is rendering "
-				+ "with right now, not a choice made here."
+			("Nothing chosen: a new world gets the standard light. The ticks show the light in use now."
 				if stored == 0 else
-			"A stored rung is sent on the next Generate and overrides the engine's own value. "
-				+ "Still following the engine (checked against what it renders with right now): "
-				+ " · ".join(following)
-				+ ". Use the engine's own rig below forgets the stored ones."
+			"Your choice counts from the next Generate. Still standard: " + " · ".join(following)
+				+ ". Use the engine's own rig below goes back to standard."
 				if stored < 4 else
-			"All four rungs are stored here and are sent on the next Generate, overriding the "
-				+ "engine's own values. Use the engine's own rig below forgets them."))
+			"All four are your choice and count from the next Generate. Use the engine's own rig below " +
+				"goes back to standard."))
 	## Ruling JQ item 1: each ladder is a submenu again, so its row shows the rung it starts a new world from.
 	_stamp_pref_values(_lighting_popup)
 
@@ -6217,10 +6190,10 @@ func _build_tiled_lod_menu(p: PopupMenu) -> void:
 		## Both gates of `viewport_host.gd::_update_lod()`:
 		## `LOD_PX_PER_CELL_THRESHOLD` (1.0) AND `LOD_AUTO_ZOOM` (2.2). The
 		## second was missing from this tooltip until 2026-09-24 (B12).
-		"The default, and the reference's own: detailed tiles come up by themselves once you have zoomed in past 2.2x and each grid cell covers more than one screen pixel -- both must hold.")
+		"Standard: more detail appears by itself when you zoom in past 2.2×.")
 	_tiled_lod_popup.add_radio_check_item("Manual", ID_LOD_MODE_MANUAL)
 	_tiled_lod_popup.set_item_tooltip(1,
-		"Zooming in never enters the pyramid; use Enter deep detail now below. Panning a deep view stays cheap either way -- the mode is about entering, not about staying.")
+		"Zooming in adds no detail by itself; use Enter deep detail now below.")
 	_tiled_lod_popup.add_separator()
 	_tiled_lod_popup.add_item("Enter deep detail now", ID_LOD_ENTER_NOW)
 	_tiled_lod_popup.add_item("Leave deep detail", ID_LOD_LEAVE_NOW)
@@ -6257,14 +6230,14 @@ func _refresh_tiled_lod_menu() -> void:
 	## Both rows say why they cannot run, rather than only greying out.
 	_tiled_lod_popup.set_item_disabled(enter_i, up)
 	_tiled_lod_popup.set_item_tooltip(enter_i, "Already in the deep-detail view." if up
-		else "Brings the tile pyramid up at the current camera. Needs the camera zoomed past the detail threshold -- it will say so if it is not.")
+		else "Adds detail to the part of the map on screen. Zoom in first.")
 	## Leaving under Auto would be undone by the next camera move, so it is
 	## refused with that as the reason instead of being offered and reverting.
 	_tiled_lod_popup.set_item_disabled(leave_i, not up or auto)
 	_tiled_lod_popup.set_item_tooltip(leave_i,
 		"Not in the deep-detail view." if not up
 		else ("Auto mode would bring it straight back on the next camera move. Switch to Manual first." if auto
-			else "Drops back to the base raster without moving the camera."))
+			else "Back to the normal map, at the same place."))
 
 ## Serves Tiled LOD: the mode rows store the choice in `DccSettings` AND the viewport;
 ## Enter asks the viewport to enter deep detail and reports when the camera is not zoomed
@@ -6332,7 +6305,7 @@ func _build_atlas_tiles_menu(p: PopupMenu) -> void:
 		_lod_levels_popup.add_radio_check_item("LOD 0–%d   %s tile%s" % [
 			d, _pyramid_tiles(d), "" if d == 0 else "s"], ID_LOD_LEVEL_FIRST + d)
 		_lod_levels_popup.set_item_tooltip(_lod_levels_popup.item_count - 1,
-			"How deep Bake ALL levels & finalize goes. The same setting as WORLD > Finalize > Bake depth -- one store, two entry points.")
+			"How many zoom levels a bake makes.")
 	_tile_size_popup.id_pressed.connect(_on_lod_levels)
 	_tile_size_popup.about_to_popup.connect(_refresh_lod_levels_menu)
 	_tile_size_popup.id_pressed.connect(_on_tile_size)
@@ -6504,19 +6477,19 @@ func _build_atlas_cache_menu(p: PopupMenu) -> void:
 	if _engine_has("atlas_export_zip"):
 		_atlas_popup.add_item("Export atlas…", ID_LOD_EXPORT_ATLAS)
 		_atlas_popup.set_item_tooltip(_atlas_popup.item_count - 1,
-			"Writes this world's baked chunks to one portable .zip -- the archive another machine can import to skip the bake. It carries the cache only: the world, its parameters and every edit live in the project .zip and are not in this file.")
+			"Writes this world's baked tiles to one .zip for another computer. It holds the tiles only, not the world.")
 	else:
 		## `atlas_export_zip()` missing.
 		_todo(_atlas_popup, "Export atlas…",
-			"This version of the app can't do that yet -- an update is needed to add it.")
+			"Not available in this version of the app. An update may add it.")
 	if _engine_has("atlas_import_zip"):
 		_atlas_popup.add_item("Import atlas…", ID_LOD_IMPORT_ATLAS)
 		_atlas_popup.set_item_tooltip(_atlas_popup.item_count - 1,
-			"Reads a portable atlas .zip into this machine's store, filed under the world it was baked from. It only helps a matching world, and only by letting Bake skip chunks it already has -- the map's detailed tiles are still drawn fresh either way. The status line says whether this world matches.")
+			"Reads baked tiles from a .zip. They help only the world they were made for.")
 	else:
 		## `atlas_import_zip()` missing.
 		_todo(_atlas_popup, "Import atlas…",
-			"This version of the app can't do that yet -- an update is needed to add it.")
+			"Not available in this version of the app. An update may add it.")
 	_atlas_popup.add_separator()
 	_atlas_popup.add_item("Clear atlas cache now…", ID_LOD_CLEAR_ATLAS)
 	_atlas_popup.set_item_tooltip(_atlas_popup.item_count - 1,
@@ -6569,7 +6542,7 @@ func _build_atlas_cap_menu(p: PopupMenu) -> void:
 	## enforce a cap set here yet.
 	if not (_bridge.has_method("atlas_evict_to") and _engine_has("atlas_evict_to")):
 		_todo(p, "Size cap · GB",
-			"This version of the app can't do that yet -- an update is needed to add it. Setting a cap here would be a number nothing enforces.")
+			"Not available in this version of the app. An update may add it.")
 		return
 	## PC-9 / finding M7 (`PC_SHELL_PROPOSAL.md` s.3.8): "Size cap · GB" was a third-level submenu of Atlas cache
 	## (`Preferences > Atlas cache > Size cap · GB > n GB`). Its rungs are a captioned band of `p` (the Atlas cache
@@ -6589,7 +6562,7 @@ func _build_atlas_cap_menu(p: PopupMenu) -> void:
 				"The default, and what the atlas did before a cap existed: it grows until Clear atlas cache now, and nothing trims it.")
 		else:
 			p.set_item_tooltip(p.item_count - 1,
-			"A ceiling on the baked tile store. Enforced when the cap is set and whenever this menu is opened -- a cap the app honoured only at the moment it was typed would let the very next bake walk past it. Nothing is lost that cannot be rebuilt: every evicted chunk is re-bakeable from WORLD > Finalize, which is why this trims without asking and Clear atlas cache now (which also releases the finalize lock) asks first.")
+			"The most disk space baked tiles may use. The oldest are deleted when it is full.")
 	p.id_pressed.connect(_on_atlas_cap)
 	p.about_to_popup.connect(_refresh_atlas_cap_menu)
 	_refresh_atlas_cap_menu()
@@ -6618,7 +6591,7 @@ func _on_atlas_cap(id: int) -> void:
 	else:
 		_host.set_status("hint",
 			"atlas cap off" if DccSettings.ATLAS_CAP_CHOICES[i] <= 0.0
-			else "atlas cap set -- the store is already under it", "text_dim")
+			else "limit set; nothing had to be deleted", "text_dim")
 	_refresh_atlas_cache_menu()
 
 ## Trim the store to the stored cap; returns the bytes freed. Zero for "no
@@ -6650,7 +6623,7 @@ func _refresh_atlas_cache_menu() -> void:
 		_atlas_popup.set_item_text(_atlas_stats_idx, "No atlas available")
 		## `atlas_status()` missing.
 		_atlas_popup.set_item_tooltip(_atlas_stats_idx,
-			"This version of the app can't report the atlas cache yet -- an update is needed to add it.")
+			"Not available in this version of the app. An update may add it.")
 		return
 	var chunks := int(st.get("chunks", 0))
 	var deepest := int(st.get("deepest_level", -1))
@@ -6700,7 +6673,7 @@ func _refresh_atlas_cache_menu() -> void:
 		_atlas_popup.set_item_tooltip(exp_idx,
 			"Nothing is baked for this world, so there is nothing to export. Bake ALL levels & finalize (WORLD dock), or Refine detail for the current view above, first."
 			if chunks <= 0 else
-			"Writes this world's %d baked chunk%s (%s) to one portable .zip -- the archive another machine can import to skip the bake. It carries the cache only: the world, its parameters and every edit live in the project .zip and are not in this file." % [
+			"Writes this world's %d baked tile%s (%s) to one .zip for another computer. It holds the tiles only, not the world." % [
 				chunks, "" if chunks == 1 else "s", String(st.get("bytes_text", "0 B"))])
 
 ## `Atlas cache ▸ Export atlas…`. One engine call, one file write.
@@ -6941,11 +6914,11 @@ func _on_preferences(id: int, p: PopupMenu) -> void:
 		## as the last `about_to_popup`.
 		if _bridge.gpu_clear_readback_failures():
 			_host.set_status("hint",
-				"GPU readback failures cleared -- the next generate will try the GPU again",
+				"the next Generate will try the graphics card again",
 				"text_dim")
 		else:
 			_host.set_status("hint",
-				"Could not clear the GPU readback record -- a generation is running.",
+				"Not done: a generation is running.",
 				"text_dim")
 		return
 	if id == ID_PREF_CLEAR_CACHES:
@@ -6984,8 +6957,7 @@ func _undo_pref_tip() -> String:
 		_undo_depth_text(s), _mb(int(s.get("bytes", 0))), _mb(int(s.get("budget_bytes", 0)))]
 	if step <= 0:
 		return head + " No world yet, so a step costs nothing."
-	return head + (" One step costs %s at this resolution, so the budget holds %d of the %d " +
-		"steps the reference keeps. Cleared by every Generate.") % [
+	return head + (" One step takes %s at this resolution, so %d of at most %d steps fit. Generate clears them.") % [
 			_mb(step), _steps_affordable(s), int(s.get("max_steps", 5))]
 
 ## How many steps the current budget actually buys at the current step size --
@@ -7042,7 +7014,7 @@ func _refresh_undo_budget_menu() -> void:
 		_undo_budget_popup.set_item_tooltip(clear_idx,
 			"Frees %s immediately. The next destructive edit starts a new stack." % _mb(int(s.get("bytes", 0)))
 			if can_clear else
-			"The undo stack is empty -- nothing has been committed that could be reverted, so there is no history here to drop. It fills again on the next destructive edit. Steps you have already undone sit in the redo tail instead, which Edit > Undo history... lists with its own discard row.")
+			"There is nothing to undo, so nothing to drop. Steps you have undone are listed in Edit ▸ Undo history….")
 
 ## Serves the undo-budget submenu: Clear drops the height undo stack; a rung sets the
 ## budget (MB) and redraws. Ids outside the ladder are ignored. The look history is not affected.
@@ -7468,7 +7440,7 @@ func _build_layouts_menu(p: PopupMenu) -> void:
 	p.add_child(_layouts_popup)
 	p.add_submenu_item("Layouts", "Layouts")
 	p.set_item_tooltip(p.item_count - 1,
-		"Named snapshots of the five region toggles in REGIONS above, the active domain and its mode, and the domain rail's expansion -- plus the tool sheet's detent on the phone, which is recorded and restored for real since 2026-09-01. Reset layout is the built-in first entry; Save layout as… adds one and Forget layout… removes one. Generate, Sculpt, Cartography and Journey are seeded once on a first run and are ordinary saved layouts: forget them, or save over them, like any other.")
+		"Saved arrangements of docks and panels. Save layout as… adds one, Forget layout… removes one, and Reset layout goes back to the standard one.")
 	_refresh_layouts_menu()
 
 ## Rebuilds Window ▸ Layouts on every popup: Default, each saved layout (id = first + 1 +
@@ -7481,7 +7453,7 @@ func _refresh_layouts_menu() -> void:
 	_layout_names.clear()
 	_layouts_popup.add_item("Default (reset layout)", ID_WIN_LAYOUT_FIRST)
 	_layouts_popup.set_item_tooltip(0,
-		"Every region shown and the rail collapsed -- the layout the shell boots into. The same act as Reset layout below.")
+		"Everything shown and the rail closed: the standard layout. The same as Reset layout below.")
 	for name in DccSettings.layout_names():
 		_layout_names.append(String(name))
 		_layouts_popup.add_item(String(name), ID_WIN_LAYOUT_FIRST + _layout_names.size())
@@ -7501,7 +7473,7 @@ func _refresh_layouts_menu() -> void:
 	else:
 		_layouts_popup.add_item("Forget layout…", ID_WIN_FORGET_LAYOUT)
 		_layouts_popup.set_item_tooltip(_layouts_popup.item_count - 1,
-			"Deletes one saved layout from this device's settings file. It does not change what is on screen -- a layout is a stored snapshot, not the live arrangement -- and Default cannot be forgotten because it is built in rather than stored.")
+			"Deletes one saved layout. What is on screen stays. Default cannot be deleted.")
 
 ## WI-01's four task layouts, seeded on first run because `Window ▸ Layouts`
 ## is otherwise **empty but for `Default`**, and a user who has never arranged
@@ -7617,7 +7589,7 @@ const SESSION_LAYOUT := "Session"
 ## readouts; keep the map, notes, timeline bar and planner"), resolved to this
 ## shell's surfaces by `dcc_shell.gd`'s Session-mode block. `_sessionmode_probe`
 ## checks each named item against the live shell.
-const SESSION_MODE_TIP := "For running a game or a writing session at the table. Hides the WORLD domain -- its rail mark and the Generate and Sculpt nodes, its dock (Generate, Planet, Geology, Hydrology, Climate, Ecology, World data, Terrain, Biomes), its sculpt and paint tool palette and RUN bar, and the right dock's pipeline and sculpt-stack readouts -- and disables the rows that start or reshape a world: File ▸ New world…, Generate world, Reset generation parameters, Reset one stage and New world from selection…, Window ▸ Workspace ▸ World, and on a tablet whose bar has a World menu the same rows there, with Generation pipeline, Sculpt and Seed & size…; on a phone the GENERATE tab goes. Keeps the map, CIVIL and CARTO, the timeline bar, notes and the vault, the Journey planner and the Story menu. Switches to the layout named Session (seeded the first time) and back to the previous one when turned off; arrangement changes made meanwhile are kept as Session. The world, its generation settings and the undo history are not touched. Not remembered across restarts."
+const SESSION_MODE_TIP := "For running a game or writing at the table. Hides the WORLD workspace and everything that makes or reshapes a world, so nothing changes by accident. The map, CIVIL, CARTO, the timeline, notes, the Journey planner and the Story menu stay. It uses its own layout, named Session. Off again after a restart."
 ## The reason every gated row carries while the mode is on.
 const SESSION_GATED_TIP := "Hidden by Session mode, which keeps generation out of reach at the table. Window ▸ Session mode, Ctrl+Shift+M, turns it off and brings this back."
 ## Refusal: a generation owns the engine. The draft check below reads the
@@ -7982,13 +7954,13 @@ func _layout_readout(parent: Control, snap: Dictionary) -> void:
 			("Stored as (%s, %s), which is not a place the rail can show." % [domain, mode])
 	else:
 		DccWidgets.modal_stat_absent(stats, "domain · mode",
-			"No domain is active on the shell this modal was opened from, so there is none to record.")
+			"No workspace is open, so there is none to save.")
 	if snap.has("rail_expanded"):
 		DccWidgets.modal_stat(stats, "rail",
 			"expanded" if bool(snap["rail_expanded"]) else "collapsed")
 	else:
 		DccWidgets.modal_stat_absent(stats, "rail",
-			"Not readable: the snapshot carries no rail_expanded key, which only happens when it was not taken off a live DccShell.")
+			"Unknown.")
 	## Phone only, and only when the key is there. The desktop and tablet
 	## compositions draw no tool sheet, so a detent row there would describe a
 	## surface the reader does not have -- `_capture_layout()` still stores the
@@ -8572,7 +8544,7 @@ func _help(p: PopupMenu, full: bool = true) -> void:
 	## than any canvas.
 	_live(p, "Save diagnostic report…", ID_HELP_REPORT)
 	p.set_item_tooltip(p.item_count - 1,
-		"Shows generation info, the project format version, GPU state, the last error this session saw and the end of the log, and writes the ones you keep to a text file. Nothing is sent anywhere and no tracker is opened: attach the file yourself.")
+		"Collects details about this world and the last errors, and writes what you choose to a text file. Nothing is sent: attach the file yourself.")
 	if full:
 		_live(p, "About", ID_HELP_ABOUT)
 	p.id_pressed.connect(_on_help)
@@ -8609,7 +8581,7 @@ func _build_lod_debug_submenu(p: PopupMenu) -> void:
 	## would read as "not built".
 	for i in 3:
 		_lod_debug_popup.set_item_tooltip(i,
-			"Chunk-debug overlay for the deep-zoom tile pyramid. Draws only while the tiled LOD view is up -- zoom in past the threshold to see it.")
+			"For finding faults: shows the tiles the map is made of. Only when zoomed in far enough.")
 	## §2.5's fourth element of this row: "`off · grid · colours` (#lodDbgSeg)
 	## **+ tile borders**".
 	##
@@ -8639,7 +8611,7 @@ func _build_lod_debug_submenu(p: PopupMenu) -> void:
 	_lod_debug_popup.add_separator()
 	_lod_debug_popup.add_check_item("Show tile borders on the map", ID_LOD_TILE_BORDERS)
 	_lod_debug_popup.set_item_tooltip(_lod_debug_popup.item_count - 1,
-		"The export tile split (File ▸ Export ▸ Maps ▸ Tile grid), dashed over the map -- NOT the chunk overlay above. Draws while the deep-zoom pyramid is down, since the split is taken off the full-resolution grid.")
+		"Shows how the map is cut into tiles by File ▸ Export ▸ Maps. Only when not zoomed in far.")
 	_refresh_lod_debug_menu()
 	_lod_debug_popup.id_pressed.connect(_on_lod_debug)
 	_shell.style_popup(_lod_debug_popup)
@@ -8693,7 +8665,7 @@ func _refresh_lod_debug_menu() -> void:
 ## the number moved under a concurrent edit within one session of being written)
 ## and called by no shell file. See `_build_atlas_cache_menu()`'s own header for
 ## why the read cannot simply be switched on.
-const REFINE_TOOLTIP := "Bakes the pyramid chunks the current view touches, at the level this zoom resolves to, into the atlas cache: already-baked chunks are skipped, the store persists across sessions, and Preferences > Tiles & LOD > Chunk debug overlay marks which chunks it covers. It does NOT speed up panning back -- the deep-zoom layer still synthesizes every tile it draws, because nothing reads the cache at draw time yet. Zoom in first: at a fitted view the pyramid is not up and there is nothing to refine."
+const REFINE_TOOLTIP := "Makes the map tiles for the part of the map on screen and stores them on disk. The map does not use them, so it does not become faster."
 
 ## The reference's `#lodRefineBtn`. Live since 2026-08-30: the accessor that was
 ## owed -- `ViewportHost.visible_grid_rect()` -- returns the grid rectangle the
@@ -8754,7 +8726,7 @@ func _refine_current_view_busy() -> void:
 ## Ruling AT's tooltip. States what the pass reads, where the result lives, what
 ## makes it stale and what scoring does then, because the status line below it
 ## is only a few words.
-const REFINE_VIEWSHED_TOOLTIP := "Re-runs the landmark pass's visibility analysis at higher fidelity over the part of the map on screen -- a longer, finer horizon and a denser road sample -- and saves the result with the project. The next Run landmark pass reads it for that area only while it is fresh. Sculpting, regenerating, or changing settlements or roads marks it stale and the pass falls back to the coarse result; refine again to renew it. Zoom in first: a view over about four million cells is refused."
+const REFINE_VIEWSHED_TOOLTIP := "Works out more exactly what can be seen from where, for the part of the map on screen. The next landmark run uses it. It is saved with the project, and is out of date after you change the land, settlements or roads."
 
 ## The status line's text for one `landmark_refine_status()` state. Pure, so the
 ## probe can read every row without a popup. `st` is the status dictionary;

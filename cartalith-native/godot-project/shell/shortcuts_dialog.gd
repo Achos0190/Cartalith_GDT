@@ -260,7 +260,7 @@ func _rebuild() -> void:
 		## repository's own rule: assert non-emptiness rather than let silently
 		## empty output read as success.
 		_group("No menu accelerators found")
-		_note_row("The menu bar reported no shortcuts. That is a bug in this dialog or in the menu build, not an application with none -- see ShortcutsDialog's own doc comment.")
+		_note_row("No shortcuts found. This is a fault in the app.")
 
 	_group("Not on a menu")
 	for u in UNLISTED:
@@ -391,7 +391,7 @@ func _fixed_row(menu_name: String, accel: String, label: String) -> void:
 	row.add_child(what)
 
 	if _editable:
-		row.tooltip_text = "A different keyboard context (an armed tool, or a control with its own binding) -- not part of this table."
+		row.tooltip_text = "Used while a tool is armed or a control has the focus, so it is not in this table."
 	if _phone:
 		row.custom_minimum_size.y = DccTheme.PHONE_TAP_MIN
 	_list.add_child(row)

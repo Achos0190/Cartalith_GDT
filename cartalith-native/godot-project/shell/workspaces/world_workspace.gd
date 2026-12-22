@@ -65,7 +65,7 @@ const WS_OVERRIDDEN_KEYS: Array[String] = ["tect.plates", "tect.vel", "volc.coun
 ## `params.rs`' `world_structure.enabled` -- World structure category, above)
 ## rather than its dotted key.
 ## `deriveFromWorldStructure()` overwrites this value from the archetype.
-const WS_OVERRIDE_REASON := "World Structure is on (Enable continental steering, above) -- the archetype replaces this value every Generate, so this dial has no effect until World Structure is turned off."
+const WS_OVERRIDE_REASON := "No effect while World Structure is on (Enable continental steering, above): the kind of world sets this value."
 
 ## `editable = false` stops the drag; it does not reliably say so -- this
 ## dock's own slider skin (`DccWidgets._style_slider`) draws the filled
@@ -139,22 +139,22 @@ const STAGES: Array = [
 	 ## `refresh_geoid` has no caller, so no world's sea level is offset.
 	 ## Tides: `passes.tidal_flats` is the enable; the moon roster is not
 	 ## exposed because `PlanetParams` carries none.
-	 "gap": "Geoid sea level (the rotation bulge and mantle lifting or lowering local sea level) is computed and can be previewed as Layers ▸ Tectonics ▸ Geoid, but there is no switch yet to apply it during generation, so this world's sea level stays level everywhere. Tides are applied: there is no separate switch here because the Tidal flats (mudflat accretion) switch under Hydrology ▸ 06 Erosion is it -- turning it on computes the tide field, and Layers ▸ Tectonics ▸ Tides previews it. The moons (mass, distance, k₂) have no controls, so the tide field uses one Earth-Moon-like companion at this world's own gravity."},
+	 "gap": "The rise and fall of the sea level from the planet's rotation (the geoid) is a preview only: Layers ▸ Tectonics ▸ Geoid. Tides belong to Tidal flats, under Hydrology ▸ 06 Erosion; preview them in Layers ▸ Tectonics ▸ Tides."},
 	{"name": "Extent & scale", "needs": "01 Planet",
 	 "produces": "land/sea split, all distances → every later stage",
 	 "groups": [], "keys": ["world", "sea_level", "peak_auto", "peak_m"],
-	 "gap": "Working resolution and the extent's grid-height effect are creation-time call arguments, not stored parameters (\"GRID HEIGHT IS A CALL ARGUMENT, NOT A PARAMETER\" -- main.gd's own rule): set in File ▸ New world, not here."},
+	 "gap": "Set the resolution and the map size in File ▸ New world."},
 	{"name": "World structure", "needs": "01 Planet",
 	 "produces": "continentality field → 04 Tectonics",
 	 "groups": ["world_structure"], "keys": [],
-	 "gap": "The archetype NAME (Earth-like, Supercontinent, Archipelago, Volcanic, Rift) picks which generation call runs and is a creation-time argument chosen in File ▸ New world. The five dials below are what that choice sets, and stay editable here afterward."},
+	 "gap": "The kind of world (Earth-like, Supercontinent, Archipelago, Volcanic or Rift) is chosen in File ▸ New world. It sets the five settings below, and you can still change them here."},
 	{"name": "Tectonics", "needs": "01 Planet, 03 World structure",
-	 "produces": "elevation, plate_id, boundary_type, resistance → 05 Volcanism, 06 Erosion, 10 Resources & soils",
+	 "produces": "heights, plates, plate boundaries, rock hardness → 05 Volcanism, 06 Erosion, 10 Resources & soils",
 	 "groups": ["tectonics"], "keys": [],
 	 ## With World Structure on, `world_structure_orogeny_ks` derives the fold
 	 ## and trench strengths the way v2.10 `deriveFromWorldStructure` does
 	 ## (2536-2538) and carries faultBlock 0.6 (2265) — ported under Ruling AS.
-	 "gap": "Mountain-belt shaping (fold intensity, trench depth, fault blocks) has no dials. With World Structure on, fold and trench strength are derived from the world's structure settings, and block-faulted (horst-and-graben) terrain forms at rifts. On every world type but Classic the ranges are built from how their plates met (the causal mountain belts, with thrust sheets and rock types); Classic keeps the older stamped ranges."},
+	 "gap": "Mountain ranges follow from the way the plates meet and have no settings of their own. Worlds of the type Classic use simpler ranges."},
 	{"name": "Volcanism & impacts", "needs": "04 Tectonics",
 	 "produces": "cones, provinces, craters → 06 Erosion",
 	 "groups": ["volcanism"], "keys": [], "gap": ""},
@@ -168,7 +168,7 @@ const STAGES: Array = [
 	 ## and the function that draws these groups is `_build_erosion_water_ice`,
 	 ## not `_build_erosion_passes`. Droplet is `erode_op`, the reference's
 	 ## `#erodeBtn`, never run from `generate()`.
-	 "gap": "Stream-power carve runs in every generation. Hillslope diffuse, Velocity (momentum), Glacial erosion, Coastal, Evolve climate ↔ terrain, Sediment fill and Tidal flats run as switches inside generation. Glacial erosion is on for a new world, so cold mountains carve troughs by default (it adds generation time); the rest are off by default, so a default world is unaffected by them. Two erosion tools run on demand over the finished map instead of during generation: Carve fjords (a button in the Glacial group) and Droplet hydraulic (its own group below)."},
+	 "gap": "Rivers carve every world. The switches below add more processes to the next generation. Glacial erosion is on for a new world; the others are off. Carve fjords and Droplet erosion work on the finished map instead."},
 	{"name": "Hydrology", "needs": "06 Erosion",
 	 "produces": "rivers, lakes, drainage, flow accumulation → 08 Climate, 09 Ecology & biomes",
 	 "groups": [], "keys": ["carve_rivers", "river_density", "integrate_drainage", "lake_balance"],
@@ -176,7 +176,7 @@ const STAGES: Array = [
 	{"name": "Climate", "needs": "01 Planet, 02 Extent & scale, 06 Erosion",
 	 "produces": "temperature, rainfall, wind, currents → 09 Ecology & biomes, 10 Resources & soils",
 	 "groups": ["climate", "weather"], "keys": [],
-	 "gap": "Köppen-Geiger climate classes are available: pick Layers ▸ Climate ▸ Köppen climate to draw them. Two limits apply. The seasons they need are not worked out in this stage; they are computed when that layer is first picked, which takes two more temperature and weather passes, one for each solstice. And no dial below sets the classifier's rainfall scale, which is fixed at 3000 mm."},
+	 "gap": "Show climate zones with Layers ▸ Climate ▸ Köppen climate. The first time takes a moment, because the seasons are worked out then."},
 	{"name": "Ecology & biomes", "needs": "07 Hydrology, 08 Climate",
 	 "produces": "biome classification, ecotones → 10 Resources & soils",
 	 "groups": [], "keys": [],
@@ -234,7 +234,7 @@ const CATEGORIES: Array = [
 	## only, `staleness::recompute_stale`) and `recompute_civilisation`. What is
 	## true is that Generate itself always runs all ten stages.
 	{"name": "Generate", "stages": [],
-	 "lead": "The one act: seed, extent, steering, run -- plus the non-seed way in, and the terminal bake. Every parameter in the categories below feeds Generate, and Generate always runs all ten pipeline stages from the start. Hand edits are lighter: a sculpt or fjord carve re-runs only drainage and climate, and the civilisation layer has its own Recompute."},
+	 "lead": "Sets the seed, the size and the main choices, and generates the world. Every setting in the categories below counts when you generate. Smaller changes are quicker: after a sculpt or fjord carve only rivers and climate are worked out again, and the civilisation has its own Recompute."},
 	{"name": "Planet", "stages": [0, 1, 2],
 	 "lead": "The planet the world sits on, the scale it is measured in, and the continental steering that shapes it. Everything here is an input to generation rather than a product of it."},
 	{"name": "Geology", "stages": [3, 4],
@@ -244,7 +244,7 @@ const CATEGORIES: Array = [
 	{"name": "Climate", "stages": [7],
 	 "lead": "Temperature, rainfall, wind and currents, over the finished surface and under the planet's own geometry."},
 	{"name": "Ecology", "stages": [8],
-	 "lead": "Classification off the finished temperature/rainfall/elevation fields, and what lives on it. Biome *colours* are Cartography's -- v3's own split; the brush that overrides the classification by hand is Sculpt ▸ Biomes."},
+	 "lead": "The biomes that follow from temperature, rain and height, and what lives in them. Their colours are in CARTO ▸ Colours; paint your own biomes in Sculpt ▸ Biomes."},
 	{"name": "World data", "stages": [],
 	 "lead": "Readouts over the finished world: the field browser, the GeoJSON export, and the coordinate frame both are written in."},
 	{"name": "Terrain", "stages": [],
@@ -941,7 +941,7 @@ func _build_categories() -> void:
 func _build_generate_head(parent: Control) -> void:
 	var sec := DccWidgets.section(parent, "Run")
 	var gen := DccWidgets.action(sec, "Generate world", _on_generate_pressed, true)
-	gen.tooltip_text = "The reference's #genBtn. Runs all ten stages against the current parameters and the current seed. The same button sits in the tool options bar above the map."
+	gen.tooltip_text = "Makes the world from the current settings and seed. The same button is in the tool bar above the map."
 	_build_generate_lock(sec, gen)
 	## Ruling EH item 1: the phone's GENERATE column (seed row, dice) is retired and this section is where the
 	## phone now rolls and reads the seed. The readout is phone-only (the desktop's seed lives in File > New
@@ -964,7 +964,7 @@ func _build_generate_head(parent: Control) -> void:
 	## Prose matches `app.gd::_new_seed()` -> `NewWorldDialog.randomise_seed()`, which only
 	## writes the dialog's seed (no-op when `seed_locked`); corrected 2026-10-12, it said
 	## it also regenerated.
-	seed_btn.tooltip_text = "The reference's #reseedBtn. Rolls a new random seed into File ▸ New world's Seed field (and its preview); it does nothing while the seed is locked. It does not regenerate: press Generate world to build from the new seed."
+	seed_btn.tooltip_text = "Picks a new random seed, unless the seed is locked. Press Generate world to make the new world."
 	var centre := DccWidgets.action(sec, "Center landmasses", func(): app._center_landmasses())
 	DccWidgets.as_command(centre, "center_landmasses")
 	## Ruling DZ (2026-11-01): the tool-options bar's copy of this button is gone, and it carried
@@ -1111,15 +1111,11 @@ func _build_generate_head(parent: Control) -> void:
 	## for hand edits -- `recompute_stale_stages`, `recompute_civilisation` --
 	## but not for Generate; "no partial recompute" corrected 2026-09-24, B6.)
 	DccWidgets.note(status,
-		"Live progress for each stage, not an animation. Every Generate runs all "
-		+ "ten stages in full, so \"Stale from NN\" "
-		+ "marks where an edit landed, not where the run starts. The civilisation "
-		+ "layer can go stale on its own over an edited world; it has its own badge "
-		+ "and button: Civilization ▸ Settlements ▸ Recompute.")
+		"The progress of each stage. Generate always runs all ten. \"Stale from NN\" says from which " +
+		"stage your last change counts. The civilisation has its own button: CIVIL ▸ Settlements ▸ " +
+		"Recompute civilisation.")
 	DccWidgets.note(status,
-		"Resolution, working and render, is a creation-time call argument rather "
-		+ "than a stored parameter -- File ▸ New world sets it. Map extent (world "
-		+ "/ region) is the same.")
+		"Set the resolution and the map size in File ▸ New world.")
 
 ## The Run section's phone-only seed field (`PhoneSeedInput`); null off the phone. It holds the seed the NEXT
 ## Generate will use (`NewWorldDialog.request()["seed"]`), which is what the retired GENERATE column's seed row
@@ -1197,13 +1193,13 @@ func _build_import(parent: Control) -> void:
 	var load_btn := DccWidgets.action(sec, "Load heightmap…",
 		func(): app.open_data_manager("Import"))
 	DccWidgets.as_command(load_btn, "load_heightmap")
-	load_btn.tooltip_text = "The reference's #loadBtn. Opens File ▸ Import, whose Heightmaps route decodes a PNG, takes it as the elevation field and infers tectonics under it."
+	load_btn.tooltip_text = "Opens File ▸ Import, where you can use a picture as the heights of a new world."
 	var infer := DccWidgets.action(sec, "Infer tectonics from heightmap…",
 		func(): app.open_data_manager("Import"))
 	DccWidgets.as_command(infer, "infer_tectonics")
 	## Tectonics inference runs as part of the import (`cartalith_engine::import::infer_tectonics`);
 	## there is no separate entry point to re-run it over an already-imported surface.
-	infer.tooltip_text = "The reference's #inferTectBtn. Tectonics inference happens automatically during heightmap import -- there is no way to re-run it on a surface you already imported, so this opens the import dialog again."
+	infer.tooltip_text = "Plates are worked out when you import a heightmap, so this opens the import again."
 	DccWidgets.note(sec,
 		"An imported heightmap replaces the generated surface, and tectonics are "
 		+ "inferred from it rather than kept -- which is why both rows above open "
@@ -1249,14 +1245,10 @@ func _fill_ecology(parent: Control) -> void:
 	var sec := DccWidgets.section(parent, "Productivity")
 	if eco.is_empty():
 		DccWidgets.note(sec,
-			"No world yet. Net primary productivity, ecoregions and their fauna are "
-			+ "all derived from a generated world's climate and biome fields.")
+			"No world yet. Generate one to see its plant growth, ecoregions and animals.")
 	else:
 		DccWidgets.note(sec,
-			("Net primary productivity averages %d g/m²/yr over %s land cells, "
-			+ "peaking at %d. That is the Miami model -- the lower of a "
-			+ "temperature and a precipitation ceiling, both capped at 3000 -- and "
-			+ "it is the same field the wildlife scorer reads.")
+			("Plants grow %d g/m² a year on average over %s cells of land, and %d at most.")
 			% [int(round(float(eco.get("npp_mean", 0.0)))),
 				DccUnits.thousands(int(eco.get("land_cells", 0))),
 				int(round(float(eco.get("npp_max", 0.0))))])
@@ -1267,22 +1259,16 @@ func _fill_ecology(parent: Control) -> void:
 	DccWidgets.as_command(npp, "show_productivity")
 	npp.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	## Backed by `cartalith_civ::build_npp`.
-	npp.tooltip_text = "Net primary productivity: 0-3000 g/m²/yr of dry matter, land only. One of the Layers popover's analysis fields -- this is a shortcut onto that one picker, not a second copy of it."
+	npp.tooltip_text = "How much plants grow each year. Shows this layer on the map."
 
 	var fauna := DccWidgets.section(parent, "Fauna")
 	var regions: Array = eco.get("regions", [])
 	if regions.is_empty():
 		DccWidgets.note(fauna,
-			"No ecoregions. The segmentation runs over the Cartalith biome grid, "
-			+ "which needs the civilisation layer's water bodies -- so a loaded "
-			+ ".zip save has productivity but no fauna, the same condition the "
-			+ "Wildlife and Biomes analysis fields already report.")
+			"No ecoregions: a world from an older file has no data for them.")
 	else:
 		DccWidgets.note(fauna,
-			("%d ecoregions carrying %d species records between them. Each is a "
-			+ "connected component of one biome class, scored on productivity, "
-			+ "terrain ruggedness, water access and latitude, then given a guild "
-			+ "roster with a population estimate per species.")
+			("%d ecoregions with %d animal species. An ecoregion is an area of one biome.")
 			% [int(eco.get("region_count", 0)), int(eco.get("species_total", 0))])
 		for r: Dictionary in regions:
 			DccWidgets.note(fauna,
@@ -1370,9 +1356,8 @@ func _build_crs(parent: Control) -> void:
 				float(crs.get("deg_per_row", 0.0))])
 		if bool(crs.get("world", false)):
 			DccWidgets.note(sec,
-				"World mode, so the latitudes are the planet's own 90°N–90°S and "
-				+ "the Climate stage's own lat_n / lat_s are ignored. Longitude "
-				+ "is not modelled: the X axis is kilometres, and it wraps.")
+				"This map is the whole planet, from 90°N to 90°S, so the latitudes of the Climate settings " +
+				"are not used. From west to east the map is measured in kilometres and joins up at the edges.")
 		else:
 			DccWidgets.note(sec,
 				"Regional mode. Latitude is real and drives the climate model; "
@@ -1437,7 +1422,7 @@ func _build_finalize(parent: Control) -> void:
 			_bake_depth = i
 			DccSettings.set_bake_depth(i)
 			_refresh_finalize(),
-		"How deep the pyramid is baked. Level z holds 2^z x 2^z tiles, so the total is (4^(depth+1)-1)/3. Already-baked chunks are skipped, so raising the depth later only fills the gaps. The same setting lives in Preferences > Tiles & LOD > LOD levels -- one store, two entry points.")
+		"How many zoom levels are baked. Tiles that exist are skipped.")
 	DccWidgets.as_command(_bake_depth_choice, "bake_depth", "Bake depth")
 
 	_bake_button = DccWidgets.action(foot, "Bake ALL levels & finalize", _on_bake_all, true)
@@ -1453,7 +1438,7 @@ func _build_finalize(parent: Control) -> void:
 	## stored picture; a drawn tile is a shade ratio the LOD shader
 	## multiplies in). What the bake really buys -- a persistent store, the
 	## skip, and the finalize lock -- is what this now says instead.
-	_bake_button.tooltip_text = "Pre-render every tile of the pyramid to the on-disk atlas, then lock the world. The store persists across sessions and already-baked chunks are skipped, so a later re-bake or a deeper one only fills the gaps. It does NOT speed up panning: nothing reads the atlas at draw time yet, so the deep-zoom layer still synthesises every tile it draws. This blocks the UI while it runs -- see the size and tile count above before committing."
+	_bake_button.tooltip_text = "Makes all map tiles and stores them on disk, then locks the world. The map does not use them, so it does not become faster. The app waits while it runs."
 	_build_unfinalize_button(foot)
 
 	var clear := DccWidgets.action(foot, "Clear this world's atlas", func():
@@ -1577,9 +1562,9 @@ func _refresh_finalize() -> void:
 	_bake_button.disabled = not has_world
 	var est: Dictionary = bridge.bake_estimate(_bake_depth)
 	if not has_world:
-		_bake_status.text = "No world yet: generate one before baking."
+		_bake_status.text = "No world yet."
 	elif finalized:
-		_bake_status.text = "FINALIZED. %s Generation parameters and sculpting are locked; Cartography stays live." % String(st.get("text", ""))
+		_bake_status.text = "FINALIZED. %s The settings and the land are locked; CARTO still works." % String(st.get("text", ""))
 	else:
 		## The byte figure leads, because it is the one that binds: a depth-3
 		## bake of a 2048x1311 world at 1024 px tiles is 234 MiB (measured),
@@ -1759,9 +1744,8 @@ func _build_erosion_hillslope(parent: Control) -> void:
 ## Ruling L now draws them in two different categories and two divergent
 ## transcriptions of the same disclosure is how a stale one survives.
 func _erosion_pass_note() -> String:
-	return ("This runs as a switch when the world is generated, not as a button: its switch and dials are in "
-		+ "Hydrology ▸ 06 Erosion · water & ice ▸ Stream-power carve, off by default. There is no "
-		+ "separate run button because the pass is part of generating the world.")
+	return ("This is part of generating the world: switch it on in Hydrology ▸ 06 Erosion · water & ice " +
+		"▸ Stream-power carve.")
 
 # -- §23 F11 · the reference's `erode()` op --------------------------------------
 #
@@ -1861,12 +1845,9 @@ func _build_droplet_erosion(grp: Control) -> void:
 		_erode_op_seeded = true
 		_erode_op = _erode_defaults().duplicate()
 	DccWidgets.note(grp,
-		"The reference's #erodeBtn. Particle hydraulic erosion over the finished surface: " +
-		"droplets follow the inertia-blended gradient, erode or deposit against carrying " +
-		"capacity, then thermal talus relaxation, a clamp to [0,1] and isostatic rebound of " +
-		"the unloaded crust. Opt-in, exactly as in the reference -- it never runs during " +
-		"generate, so a default world is unchanged by this control existing. Flow and climate " +
-		"are recomputed afterwards.")
+		"Lets rain wear down the finished terrain: drops cut and fill, steep slopes slide, and the " +
+		"ground rises where weight is lost. It never runs by itself. Rivers and climate are worked " +
+		"out again afterwards.")
 
 	## The reference's own five sliders, in its own panel order, at its own
 	## ranges -- derived from the `<input type=range>` bounds times the
@@ -1875,15 +1856,15 @@ func _build_droplet_erosion(grp: Control) -> void:
 	## op as ints, the same split `_build_param_row` already makes.
 	var rows: Array = [
 		["droplets", "Droplets", 0.0, 150000.0, 1500.0, true,
-			"Reference control #drops (slider 0-100, x1500)."],
+			"How many raindrops run over the map. More drops wear it down further."],
 		["erode", "Strength", 0.0, 1.0, 0.01, false,
-			"Reference control #estr. How hard a droplet cuts when it is under capacity."],
+			"How hard a drop cuts into the ground."],
 		["deposit", "Deposition", 0.0, 1.0, 0.01, false,
-			"Reference control #edep. How much sediment drops when a droplet is over capacity."],
+			"How much sand and mud a drop leaves behind when it carries too much."],
 		["thermal_passes", "Thermal", 0.0, 30.0, 1.0, true,
-			"Reference control #ethr. Talus relaxation passes run after the droplets."],
+			"How often steep slopes slide after the rain."],
 		["talus", "Slope limit", 0.001, 0.040, 0.001, false,
-			"Reference control #etal. The angle of repose the thermal passes relax toward."],
+			"The steepest slope that stays standing."],
 	]
 	var sliders: Array = []
 	for r: Array in rows:
@@ -1907,8 +1888,7 @@ func _build_droplet_erosion(grp: Control) -> void:
 	DccWidgets.as_command(btn, "erode")
 	btn.disabled = not live
 	## The disabled-state message names `WorldGen.erode_op()`, the missing binding.
-	btn.tooltip_text = ("The reference's #erodeBtn. Runs over the whole map and pushes one " +
-		"undo step; 60k droplets is not instant at 2048².") if live else \
+	btn.tooltip_text = ("Runs over the whole map and is one step in Edit ▸ Undo. It takes a while on a large map.") if live else \
 		"Droplet erosion is not available in this version of Cartalith."
 
 	## Writing `HSlider.value` re-emits `value_changed`, which is what updates
@@ -1977,10 +1957,10 @@ func _build_fjord_row(grp: Control) -> void:
 	## `computeFlow(true)` + `refreshClimate()`. Only the vector river network
 	## is left as it was -- `carve_fjords`' own Rust doc comment says exactly
 	## this under "What it re-runs, and what it does not".
-	DccWidgets.note(grp, "Fjord carving is ported: it overdeepens the glacially-carvable coastal valleys into drowned inlets, leaving the ridges between them high. Preview the mask first with Layers ▸ Hydrology ▸ Fjord mask. Flow and climate are recomputed afterwards; the vector river network is not.")
+	DccWidgets.note(grp, "Deepens cold coastal valleys into fjords. See where first with Layers ▸ Hydrology ▸ Fjord mask. Rivers and climate are worked out again afterwards.")
 	var fjord := DccWidgets.action(grp, "Carve fjords", _carve_fjords)
 	DccWidgets.as_command(fjord, "carve_fjords")
-	fjord.tooltip_text = "The reference's #fjordBtn. Cold, steep, competent-rock coast only -- a warm or low-relief world honestly carves nothing."
+	fjord.tooltip_text = "Carves fjords on cold, steep coasts of hard rock. A warm or flat world gets none."
 
 ## The Erode button's handler (2026-10-12): `_run_erode()` under the busy overlay ("erosion
 ## pass…"), since 60k droplets at 2048² hold the main thread for seconds. The two guards are
@@ -2307,10 +2287,10 @@ func param_category(key: String) -> String:
 func focus_param(key: String) -> String:
 	var ctl := _param_control(key)
 	if ctl == null:
-		return "This parameter has no control in the dock."
+		return "This setting has no control."
 	var cat := param_category(key)
 	if cat == "" or not open_category(cat):
-		return "This parameter's control is not in an open category."
+		return "This setting cannot be shown now."
 	var c := ctl as Control
 	## Unfold from the outside in, so an inner fold's header exists in the tree when its turn comes.
 	var body: Control = null
@@ -2377,14 +2357,7 @@ func _build_param_row(parent: Control, key: String, stage_index: int) -> void:
 		return
 	var label := String(info.get("label", key))
 	var unit := String(info.get("unit", ""))
-	var ref_ctrl := String(info.get("reference_control", ""))
-	## An empty `reference_control` asserts nothing (2026-09-24, ALIGNMENT_AUDIT
-	## Part 2 B5). It used to print "Not exposed by the reference app", which
-	## was false for the six erosion-pass toggles: v2.11 has #veloBtn #glacBtn
-	## #coastBtn #diffuseBtn #sedimentBtn #tidalFlatsBtn -- one-shot buttons,
-	## which is why `params.rs` leaves those rows' field empty. An empty field
-	## means "no matching slider recorded", not "no control exists".
-	var hint := ("Reference control #%s." % ref_ctrl) if not ref_ctrl.is_empty() else ""
+	var hint := ""
 	var kind := String(info.get("type", "float"))
 
 	## Per-row "back to the engine's default", off `param_default(key)` --
@@ -2395,7 +2368,9 @@ func _build_param_row(parent: Control, key: String, stage_index: int) -> void:
 	## this go back to?" without being clicked.
 	var reset_to = bridge.param_default(key)
 	if reset_to != null:
-		hint = (hint + " Right-click the row to reset to the engine's default (%s)." % str(reset_to)).strip_edges()
+		hint = "Standard value: %s." % str(reset_to)
+		if not DccTheme.is_touch():
+			hint += " Right-click to go back to it."
 
 	## Tectonics: World-Structure archetype override -- see `WS_OVERRIDDEN_KEYS`
 	## for what this is and why. `_ws_override_base_hint` is recorded whether
@@ -3377,7 +3352,7 @@ func _build_presets(parent: Control) -> void:
 	for i in presets.size():
 		var d: Dictionary = presets[i]
 		DccWidgets.action(grid, String(d.get("name", "Preset %d" % i)), _on_preset_pressed.bind(i))
-	DccWidgets.note(sec, "A preset seeds the feature and its own parameters -- it never paints; draw the stroke yourself afterward.")
+	DccWidgets.note(sec, "A preset sets the feature and its settings. Then draw the stroke on the map yourself.")
 
 ## Preset button handler: `bridge.sculpt_apply_preset(index)`, arms the sculpt
 ## tool, rebuilds the Sculpt body. Applies parameters only -- no stroke, no
@@ -3504,7 +3479,7 @@ func _build_brush_globals(parent: Control) -> void:
 	var seed_now := bridge.sculpt_get_seed()
 	var seed_readout := DccTheme.mono_label(str(seed_now) if seed_now >= 0 else "—", "text", DccTheme.FS_SMALL)
 	if seed_now < 0:
-		seed_readout.tooltip_text = "No sculpt seed yet: generate a world first (the sculpt editor is created with the world)."
+		seed_readout.tooltip_text = "No world yet: generate one first."
 	seed_readout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	seed_row.add_child(seed_readout)
 	var dice := Button.new()
@@ -3542,11 +3517,7 @@ func _on_global_enum_changed(i: int, key: String) -> void:
 ## Said here rather than left for the user to discover by drawing four
 ## identical ridges.
 func _falloff_tooltip() -> String:
-	return ("Shape of the brush's coverage ramp. Hardness sets how WIDE the ramp is; "
-		+ "this sets its shape, which hardness cannot reach at any setting. "
-		+ "Constant has no ramp at all, so edge noise cannot roughen it. "
-		+ "Ridge is the one feature this barely affects -- its own Width frac "
-		+ "gaussian is narrower than the ramp and decides the profile instead.")
+	return ("How the brush fades toward its edge. Hardness sets how wide that edge is. Constant has no fade.")
 
 ## Grid snap: Off plus whatever ladder the engine offers, in grid cells.
 ##
@@ -3666,14 +3637,10 @@ func _build_sculpt_draft(parent: Control) -> void:
 	## CPU_MULTITHREADING_SCOPE.md's full terrain + civ generation at 2048²,
 	## and `recompute_civilisation` measures 4.22 s there.
 	DccWidgets.note(sec,
-		"Commit bakes the whole stamp stack into the heightfield in one pass, then re-runs " +
-		"river flow and climate over the new ground. It does not re-run erosion, and it " +
-		"leaves settlements, roads and borders as they are until you recompute the " +
-		"civilisation, which takes seconds on a large map. Painted biome, terrain and splat " +
-		"overrides under the committed stamps are cleared, because the ground under them " +
-		"changed; Undo restores the height but not that paint. A draft carries no lock state of its " +
-		"own: the lock is per-world and lives in the Finalize section above, which bakes " +
-		"the LOD pyramid and then refuses further sculpting until it is un-finalized.")
+		"Commit puts all stamps into the terrain in one step, then works out rivers and climate " +
+		"again. It does not run erosion again, and settlements, roads and borders stay as they are " +
+		"until you recompute the civilisation. Painted biomes, terrain and textures under the stamps " +
+		"are removed; Undo brings back the terrain, but not that paint.")
 	_build_force_lake_row(sec)
 
 ## Re-gate the Draft section against the live stack. Cheap enough to run on
@@ -3710,11 +3677,9 @@ func _refresh_sculpt_draft() -> void:
 func _build_force_lake_row(parent: Control) -> void:
 	var grp := DccWidgets.group(parent, "Painted lakes", false)
 	DccWidgets.note(grp,
-		"Reclassifies every cell a Lake stamp has deposited as a lake, whether or not its " +
-		"floor ended up below sea level or its basin catches enough rain to pool -- the " +
-		"reference's own forceLake semantic. The map draws them as water, and settlement " +
-		"placement, routing, trade and the Journey Planner read them as water; they are saved " +
-		"with the project and kept by a civ recompute. It does not touch the height field.")
+		"Marks everything a Lake stamp has filled as a lake, even above sea level or in a dry area. " +
+		"Towns, routes, trade and the Journey planner then treat it as water, and it is saved with " +
+		"the project. The heights do not change.")
 	var live := bridge._has("apply_force_lake")
 	var btn := DccWidgets.action(grp, "Count painted lakes as water", _on_force_lake)
 	btn.disabled = not live
@@ -4586,7 +4551,7 @@ func _build_paint(parent: Control) -> void:
 		"Every dab writes 0 (unpainted) regardless of Value. Holding Shift while painting does the same without changing this switch.")
 	## Cites `paint_bridge.rs`'s own module doc.
 	DccWidgets.toggle(sec, "Land only", bool(_paint_brush["land_only"]), _on_paint_land_only_changed,
-		"Gates the dab against this world's water-body classification -- a toggle here, unlike the reference's hard-always gate.")
+		"Keeps the brush off water.")
 
 	_build_phone_brush_extras(sec, "paint")
 
@@ -4623,13 +4588,9 @@ func _build_paint(parent: Control) -> void:
 		commit_btn.tooltip_text = why
 		discard_btn.tooltip_text = why
 	DccWidgets.note(sec,
-		"Commit writes every layer's pending dabs into their own override arrays, refreshes " +
-		"the map (the committed Biome/Terrain layers are blended into it at the reference's " +
-		"own 0.60 weight, landColorCore 7898) and marks ecology/biomes and resources/soils " +
-		"stale -- it never touches height, hydrology or climate. The overlay above is the " +
-		"in-flight draft only: it is opaque, so it stands in for the blend until you commit. " +
-		"Splat has no map colour of its own -- it forces a pack ground texture, and shows " +
-		"nothing without a pack loaded.")
+		"Commit writes the paint of every layer to the map. Heights, rivers and climate do not " +
+		"change. While you paint, the colour covers the map; after the commit it blends in. Splat " +
+		"has no colour of its own: it picks the ground texture of a loaded asset pack.")
 
 ## Target-field dropdown handler: selects `layers[i]` via
 ## `bridge.paint_set_layer`, resets the brush value to 1 (a real first value,
@@ -4840,10 +4801,8 @@ func _build_rock_paint(sec: Control, st: Dictionary) -> void:
 	if pending == 0:
 		commit_btn.tooltip_text = "Nothing pending. Paint rock on the map to enable this."
 		discard_btn.tooltip_text = commit_btn.tooltip_text
-	DccWidgets.note(sec, ("Commit bakes the rock into the geology column and re-erodes the painted cells' "
-		+ "box plus %d cells each side with the generation's own erosion, twice -- on the old rock and the "
-		+ "new -- and adds only the difference, so earlier edits are kept. Undo reverts the rock and the "
-		+ "erosion together.") % int(st.get("pad_cells", 16)))
+	DccWidgets.note(sec, ("Commit puts the rock into the map and lets it erode, in the painted area and %d cells " +
+		"around it. Undo takes back both.") % int(st.get("pad_cells", 16)))
 	if not rock_last_commit.is_empty():
 		var s := RockPaintUI.commit_status({"rock": rock_last_commit})
 		var last := DccWidgets.note(sec, "Last commit: " + String(s[0]))

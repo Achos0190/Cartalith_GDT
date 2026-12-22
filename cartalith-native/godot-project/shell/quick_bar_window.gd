@@ -1178,7 +1178,7 @@ func export_layout() -> void:
 		if why != "":
 			_say(why)
 			return
-		_say(String(app.share_user_file(cache, "application/json", "Share quick bar layout")) if app.has_method("share_user_file") else "This build cannot open the share sheet.", "text_secondary")
+		_say(String(app.share_user_file(cache, "application/json", "Share quick bar layout")) if app.has_method("share_user_file") else "This version of the app cannot open the share sheet.", "text_secondary")
 		return
 	## The picker seam is the DESKTOP half only: the touch half above reaches the share sheet's own seam (`_share_spy`).
 	if _picker_spy.is_valid():

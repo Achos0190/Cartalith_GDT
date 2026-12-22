@@ -379,7 +379,7 @@ func _ensure_world() -> bool:
 	if not _can_read():
 		reason = "the engine is busy" if _wg != null else "no engine"
 		if _wg != null and not _wg.has_method("view3d_request_tile"):
-			reason = "this engine build has no WorldGen.view3d_request_tile() (rebuild the extension)"
+			reason = "not available in this version of the app"
 		return false
 	## The tile context is built on a worker (LOD-D6); 2 means "building".
 	var st: int = _wg.lod_prepare()

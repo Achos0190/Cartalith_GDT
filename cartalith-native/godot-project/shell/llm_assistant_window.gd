@@ -733,7 +733,7 @@ func _rebuild(keep_transcript: bool = false) -> void:
 	var cmd_note := _note_label(_body, "Suggests setting and view changes and answers questions about your world. Nothing changes until you press Apply. It never generates, saves, exports or deletes.")
 	controls["commands_note"] = cmd_note
 	## LLM-7 (scope s.5c): what the Edit task is, and where its region comes from.
-	var edit_note := _note_label(_body, "Edit proposes terrain changes (raise, lower, smooth) to an area YOU choose: paint it on the map or use a box. You see a preview worked out by the app; nothing changes until you press Apply, and one Apply is one undo step. It never generates, erodes or changes settings, and it goes only to a model on this computer or your local network. Turn it on in Settings (Edit actions, and Send: the painted region).")
+	var edit_note := _note_label(_body, "Edit proposes changes to an area you choose: heights, landscape features such as ridges and volcanoes, and colours. Paint the area on the map or use a box. You see a preview first; nothing changes until you press Apply, which is one undo step. It goes only to a model on this computer or your local network. Turn it on in Settings (Edit actions, and Send: the painted region).")
 	controls["edit_note"] = edit_note
 	var region_status := DccTheme.label("", "text_secondary", DccTheme.FS_SMALL)
 	region_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -623,7 +623,7 @@ func _part_f() -> void:
 		_check("HIGH POINT carries the max AND how far along it stands",
 			_row_value(hi).contains("·"), "drew '%s'" % _row_value(hi))
 	_check("the 2D/3D note the owner's ruling stands on survives",
-		_has_text_containing("stays live in both"))
+		_has_text_containing("Works in the 2D and the 3D view"))
 
 # == G. HISTORY's duplicate header, and the dock's width across three seeds ==
 

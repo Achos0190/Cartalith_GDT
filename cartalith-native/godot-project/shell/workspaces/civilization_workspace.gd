@@ -1430,7 +1430,7 @@ func _on_ctx_id(id: int) -> void:
 			## is here and say where to read it, not to build a second panel.
 			if _ctx_hit >= 0:
 				app.select("settlement", _ctx_hit)  ## PC-1: the one selection, not a dock-only pin
-				app.set_status("hint", "Pinned in the right dock — the reference's _civInfoAt readout.", "text_ghost")
+				app.set_status("hint", "Shown in the right dock.", "text_ghost")
 			else:
 				## **Both halves ARE bound, and this message said they were not**
 				## (corrected 2026-09-01). Biome: `sample_cell()` sets a `biome`
@@ -2370,7 +2370,7 @@ func _fill_factions(parent: Control) -> void:
 	## per-faction default into the hub's Identity tab and left only the library here.
 	var roster_btn := DccWidgets.action(sec, "Open factions…", _open_roster_on_current, true)
 	DccWidgets.as_command(roster_btn, "open_factions")
-	roster_btn.tooltip_text = "The Factions window (the reference's Faction Roster, grown into tabs): world overview, per-faction cards, and the inspector (name / culture / religion / government / ag-tech, procedural banner, Territory fit, settlement sublist), plus add and remove faction."
+	roster_btn.tooltip_text = "Opens the Factions window: an overview, and for each faction its name, culture, religion, government, farming, banner and settlements. You can add and remove factions there."
 
 	## `lazy-riding-piglet.md` Batch D, artboard 1f. Beside the roster because the
 	## library feeds it: a faction's default type is chosen on the hub's Identity
@@ -2490,12 +2490,9 @@ func _fill_territories(parent: Control) -> void:
 	var recalc := DccWidgets.action(pol, "Recalculate territories", _recompute_civ)
 	DccWidgets.as_command(recalc, "recalculate_territories")
 	recalc.disabled = not bridge.has_world
-	recalc.tooltip_text = ("The reference's territory recompute. Runs Settlements ▸ Recompute "
-		+ "civilisation, which re-derives the whole civ layer downstream of the settlement "
-		+ "list — territory included — against the current terrain and the current settlements, "
-		+ "hand-dropped and hand-edited ones kept. It does NOT re-place settlements; only "
-		+ "Generate does that. Painting a claim by hand stays available too — the Territory "
-		+ "tool in %s." % DccWidgets.tools_home())
+	recalc.tooltip_text = ("Works out territory, provinces, roads and economy again for the settlements that are there " +
+		"now, including those you placed or changed. It does not move settlements. To claim land by " +
+		"hand, use the Territory tool in %s." % DccWidgets.tools_home())
 	var gen_prov := DccWidgets.action(pol, "Generate provinces", _recompute_civ)
 	DccWidgets.as_command(gen_prov, "generate_provinces")
 	gen_prov.disabled = not bridge.has_world
@@ -2525,11 +2522,9 @@ func _fill_territories(parent: Control) -> void:
 	DccWidgets.as_command(clear_ter, "clear_territory")
 	clear_ter.disabled = not bridge.has_world
 	## The computed borders come from the engine's `assign_territory`.
-	clear_ter.tooltip_text = ("Empties the claim map: both the computed borders "
-		+ "derived from the capitals and every dab of hand-painted territory, plus the provinces "
-		+ "cut out of them. Settlements, roads and the timeline are untouched.\n\n"
-		+ "Not undoable. Recalculate territories re-derives the computed borders from the "
-		+ "capitals; erased paint is gone for good.")
+	clear_ter.tooltip_text = ("Removes all borders, painted territory and provinces. Settlements, roads and the timeline " +
+		"stay.\n\nThis cannot be undone. Recalculate territories makes the borders again, but " +
+		"painted territory is gone for good.")
 
 	## Who held each place over time is Factions ▸ History (`faction_roster_window.gd`), so the door stands here.
 	var hist := DccWidgets.action(pol, "Territory over time → Factions…", func(): app.open_faction_roster(-1, "history"))
@@ -2552,19 +2547,15 @@ func _build_influence(parent: Control) -> void:
 	var run := DccWidgets.action(sec, "Analyse contested borders", _analyse_influence)
 	DccWidgets.as_command(run, "analyse_contested_borders")
 	run.disabled = not bridge.has_world
-	run.tooltip_text = ("Rebuilds the cost-distance influence field the territory pass computes "
-		+ "and discards, and reports it three ways: how far each faction's capitals actually "
-		+ "reach (influence), which rival comes closest to every cell (claims), and which pairs "
-		+ "of factions genuinely meet and how evenly (borders). Nothing is retained -- the field "
-		+ "is dropped before the numbers come back, and the reading reports what it cost. "
-		+ "The map view of the same field is Layers ▸ Civilization ▸ Contested borders.")
+	run.tooltip_text = ("Works out how far each faction's capitals reach, which rival is nearest everywhere, and how " +
+		"evenly matched factions are along their borders. Nothing in the world changes. To see it on " +
+		"the map: Layers ▸ Civilization ▸ Contested borders.")
 	_influence_body = VBoxContainer.new()
 	_influence_body.add_theme_constant_override("separation", 4)
 	_influence_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sec.add_child(_influence_body)
 	DccWidgets.note(_influence_body,
-		"Not run yet. The same field draws as a map layer under "
-		+ "Layers ▸ Civilization ▸ Contested borders.")
+		"Not run yet. You can also show this on the map: Layers ▸ Civilization ▸ Contested borders.")
 
 ## "Analyse contested borders" button: calls `civ_territory_influence()` on demand and prints owned and frontier cells and the cost of the call.
 ## An empty dictionary means no analysis (no capitals, or a save without its rasters), not zero contested cells; the note says so. Retains nothing.
@@ -2575,10 +2566,8 @@ func _analyse_influence() -> void:
 	var d := bridge.civ_territory_influence()
 	if d.is_empty():
 		DccWidgets.note(_influence_body,
-			"No territory to analyse. Either this world has no capitals to project "
-			+ "territory from, or it was opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24): "
-			+ "the analysis needs the terrain behind the borders, which such a save does "
-			+ "not carry even though it keeps its borders and settlements. " + EngineBridge.REGENERATE_KEEPS_NOTE)
+			"No territory to analyse. Either this world has no capitals, or it comes from an older file " +
+			"without river and plate data. " + EngineBridge.REGENERATE_KEEPS_NOTE)
 		## `civ_territory_influence` returns `{}` whenever `sample_refs()` is None,
 		## i.e. on a `WorldSource::Loaded` world. Since Ruling AR (2026-09-24) a
 		## project saved with its substrate reopens complete and answers here;
@@ -2589,7 +2578,7 @@ func _analyse_influence() -> void:
 	var frontier := int(d.get("contested_cells", 0))
 	var pct := (100.0 * float(frontier) / float(owned)) if owned > 0 else 0.0
 	var margin := int(round(100.0 * (1.0 - float(d.get("frontier_threshold", 0.88)))))
-	var head := "%s owned land cells; %s of them (%.1f%%) sit on a frontier -- a rival faction reaches them within %d%% of the owner's own effective cost-distance. Mean contest %.3f (0 = uncontested, 1 = evenly split)."
+	var head := "%s cells of owned land; %s of them (%.1f%%) are frontier, where a rival faction is within %d%% of the owner's reach. Average contest %.3f (0 = safe, 1 = evenly split)."
 	DccWidgets.note(_influence_body, head % [
 		FactionRosterWindow._thousands(owned), FactionRosterWindow._thousands(frontier), pct,
 		margin, float(d.get("mean_contested", 0.0))])
@@ -2709,16 +2698,9 @@ func _build_recompute(parent: Control) -> void:
 	_recompute_btn = DccWidgets.action(sec, "Recompute civilisation", _recompute_civ)
 	DccWidgets.as_command(_recompute_btn, "recompute_civilisation")
 	var b := _recompute_btn
-	b.tooltip_text = ("Re-derives everything downstream of the settlement list against the current "
-		+ "terrain: roads, sea lanes, territory, provinces, trade balances and the suitability "
-		+ "explanations. The settlements themselves are kept exactly as they are -- including "
-		+ "hand-dropped and hand-edited ones, their traits and history, the faction roster and "
-		+ "hand-painted territory. It does NOT re-place settlements; sculpt a mountain under a "
-		+ "city and the city stays put. Re-placing from terrain is what Generate does.\n\n"
-		+ "Seconds, not milliseconds, and it runs on the main thread -- the window will hold "
-		+ "still. Measured in a release build: about 1.0 s at 512², 1.6 s at 1024² and 4.2 s at "
-		+ "2048², roughly half the cost of a full Generate of the same world. That is why it is "
-		+ "a button and not an automatic cascade after every brush stroke.")
+	b.tooltip_text = ("Builds roads, sea lanes, territory, provinces and trade again for the settlements that are " +
+		"there now. The settlements stay as they are, and so do the factions and painted territory. " +
+		"It takes a few seconds.")
 	## Where a user looks for a settlement that is no longer on the map.
 	RegenerateCards.button(sec, app, bridge)
 	_recompute_note = DccWidgets.note(sec,
@@ -2945,10 +2927,9 @@ func _clear_places_now() -> void:
 func _clear_territory() -> void:
 	_confirm_destructive(
 		"Clear all territory?",
-		"Empties the claim map: the computed borders and every hand-painted dab, plus the "
-			+ "provinces cut out of them. Settlements and roads are untouched.\n\n"
-			+ "Recalculate territories re-derives the computed borders; erased paint cannot be "
-			+ "recovered.",
+		"Removes all borders, painted territory and provinces. Settlements and roads " +
+			"stay.\n\nRecalculate territories makes the borders again; painted territory is gone for " +
+			"good.",
 		"Clear",
 		bridge.provinces().is_empty() and not bridge.has_world,
 		func(): _clear_territory_now())
@@ -3051,10 +3032,8 @@ func _build_regional_population(parent: Control) -> void:
 	var btn := DccWidgets.action(parent, "Compute regional population (persons/km²)…",
 		_on_compute_regional_population)
 	DccWidgets.as_command(btn, "regional_population")
-	btn.tooltip_text = ("The reference's OTHER modeled-population figure (currentPopulationDensity's "
-		+ "persons/km² field, integrated over land) -- a conservative regional average that includes "
-		+ "waste ground, as opposed to the settled-core productivity the total above is grounded in. "
-		+ "Recomputed fresh on every press; not automatic.")
+	btn.tooltip_text = ("A second, more careful estimate of the population: an average over all land, including land " +
+		"nobody can use. The total above counts settled land only. Press again to work it out anew.")
 	_regional_pop_note = DccWidgets.note(parent, "")
 
 ## Button on the population estimate: `civ_regional_population()` fills the note with total people, land area and, when above 0,
@@ -3106,28 +3085,20 @@ func _build_settlement_gaps(parent: Control) -> void:
 	_populate_btn = DccWidgets.action(pop_sec, "Auto-populate world", _populate_world)
 	DccWidgets.as_command(_populate_btn, "auto_populate", "Auto-populate world")
 	_populate_btn.disabled = not bridge.has_world
-	_populate_btn.tooltip_text = ("The reference's #civAutoPopulateBtn. Re-places every settlement "
-		+ "from the current suitability field and rebuilds everything under it — roads, sea lanes, "
-		+ "territory, provinces, economy — without re-rolling the terrain. This is how the "
-		+ "civilisation parameters in File ▸ New world ▸ Generation become adjustable: move one, "
-		+ "press this, see the world it makes.\n\n"
-		+ "Replaces every settlement, so names, tiers, populations and per-place notes are all "
-		+ "new; the recorded timeline is dropped with them. Faction names, cultures and colours "
-		+ "survive, and so does hand-painted territory. Not undoable.\n\n"
-		+ "Seconds, not milliseconds, on the main thread — the same cost as Recompute "
-		+ "civilisation, which measured about 1.0 s at 512², 1.6 s at 1024² and 4.2 s at 2048².")
+	_populate_btn.tooltip_text = ("Places every settlement again on the same land and builds roads, sea lanes, territory, " +
+		"provinces and economy around them. Use it to try other settings from File ▸ New world ▸ " +
+		"Generation without a new world.\n\nAll settlements are replaced, so their names, sizes, " +
+		"populations and notes are new, and the recorded timeline is dropped. Factions keep their " +
+		"names, cultures and colours, and territory you painted stays. This cannot be undone.\n\nIt " +
+		"takes a few seconds.")
 	_populate_note = DccWidgets.note(pop_sec,
-		"Keeps the terrain and re-derives the people on it. To re-roll the land as well, "
-		+ "use the WORLD dock ▸ Generate.")
+		"Keeps the land and places the people again. For new land as well, use WORLD ▸ Generate.")
 	## F24 (owner finding 2026-11-21): village seeding after the first generation.
 	_seed_villages_btn = DccWidgets.action(pop_sec, "Seed villages", _seed_villages)
 	DccWidgets.as_command(_seed_villages_btn, "seed_villages", "Seed villages")
 	_seed_villages_btn.disabled = not bridge.has_world or bridge.settlements().is_empty()
-	_seed_villages_btn.tooltip_text = ("Runs the village pass that generation runs, over the settlements already "
-		+ "on the map, and ADDS hamlet-tier villages where there is room: nothing existing is moved, renamed "
-		+ "or replaced, and each new village gets a dirt track to the network. Works whether or not the "
-		+ "Villages generation option was on. Deterministic. Press again for more where room is left. "
-		+ "Seconds on the main thread, like Recompute civilisation.")
+	_seed_villages_btn.tooltip_text = ("Adds villages where there is room, each with a track to the road network. Nothing that " +
+		"exists is moved or changed. Press again for more. It takes a few seconds.")
 	_undo_villages_btn = DccWidgets.action(pop_sec, "Undo village seeding", _undo_seed_villages)
 	DccWidgets.as_command(_undo_villages_btn, "undo_village_seeding", "Undo village seeding")
 	_undo_villages_btn.disabled = not bridge.civ_seed_villages_can_undo()
@@ -3137,12 +3108,9 @@ func _build_settlement_gaps(parent: Control) -> void:
 	_clear_places_btn = DccWidgets.action(pop_sec, "Clear places & routes", _clear_places)
 	DccWidgets.as_command(_clear_places_btn, "clear_places", "Clear places & routes")
 	_clear_places_btn.disabled = not bridge.has_world
-	_clear_places_btn.tooltip_text = ("The reference's #civClearPlacesBtn. Empties the settlement "
-		+ "list and everything indexed by it: per-place notes, trade balances, provinces and the "
-		+ "territory derived from the capitals. Ways and journeys go too — the reference's own "
-		+ "rule, since a route network with no places to connect is meaningless.\n\n"
-		+ "The recorded timeline is dropped: every snapshot refers to settlements that no longer "
-		+ "exist. Not undoable — Auto-populate derives a new set rather than restoring these.")
+	_clear_places_btn.tooltip_text = ("Removes every settlement and what depends on them: their notes, trade, provinces, " +
+		"territory, roads and journeys.\n\nThe recorded timeline is dropped too. This cannot be " +
+		"undone: Auto-populate makes new settlements, not these.")
 
 ## The reference's `#civDiagnosticsChk` (`drawCivLayer` §2.6) fact card, per
 ## settlement -- rewritten 2026-09-02 from a permanently-disabled
@@ -3179,11 +3147,8 @@ func _build_settlement_diagnostics(parent: Control) -> void:
 		return
 
 	DccWidgets.note(sec,
-		"Per settlement: specialisation + the fortification rung on the first line, river "
-		+ "classification on the second. The reference's own third line (bridge/ford/harbour "
-		+ "validity) is not here -- see each card's own tooltip for why -- and harbour "
-		+ "eligibility stands in its place. A dash always carries its reason, in the card "
-		+ "itself, never left blank.")
+		"For each settlement: what it lives from and its walls, then the river it lies on and " +
+		"whether it can have a harbour. Hold the pointer over a — to see why it is empty.")
 	var list := DccWidgets.group(sec, "%d of %d settlements" % [cards.size(), places.size()],
 		cards.size() <= 12)
 	for c in cards:
@@ -3301,16 +3266,8 @@ func _diag_card(parent: Control, settlement: Dictionary, d: Dictionary, index: i
 	## reach printed in km.
 	## The engine deliberately leaves this dashed rather than 0 (`um_site_profile`'s
 	## v1.32 fix: the profile must not claim a river the settlement does not have).
-	second.tooltip_text = ("Distance is always honest, however far, out to the %s context "
-		% DccUnits.format(SITE_RIVER_CONTEXT_KM)
-		+ "range. Strahler order and channel width are a separate question and are filled in "
-		+ "only when the nearest traced stem is inside this site's water reach -- %s, or "
-		% DccUnits.format(SITE_WATER_REACH_KM, 1)
-		+ "1.5 grid cells where those are coarser. Past that reach the site cannot draw on the "
-		+ "river, so the order is dashed rather than printed as 0, which the engine reserves for "
-		+ "a river the settlement genuinely does not have. The confluence marker is dropped in "
-		+ "that state too -- it is evaluated inside the same reach test, so its absence there "
-		+ "would be a question never asked, not an answer of no.")
+	second.tooltip_text = ("The nearest river within %s. Its size is shown only when it is close enough to supply the place with water: %s, or a little more on a coarse map."
+		% [DccUnits.format(SITE_RIVER_CONTEXT_KM), DccUnits.format(SITE_WATER_REACH_KM, 1)])
 	## The reference's third line also carried bridge/ford off its cached town
 	## model (`_umModelCache`). Here the validated crossings arrive with the
 	## town layout (`urban_layouts()`' `"bridges"`/`"ford"`, since 2026-09-05)
@@ -3386,31 +3343,24 @@ func _build_settlement_vault(parent: Control) -> void:
 	var root := String(info.get("root", ""))
 	if root.is_empty():
 		DccWidgets.note(sec,
-			"No vault connected. A vault is any folder of .md files -- Obsidian is "
-			+ "one, and nothing here requires it. Cartalith reads on demand and "
-			+ "writes only on an explicit, previewed action; it never rewrites a "
-			+ "note's body.")
+			"No vault connected. A vault is any folder of .md files, for example an Obsidian vault. " +
+			"Cartalith reads it when needed and writes only what you have seen in a preview. It never " +
+			"rewrites the text of a note.")
 	else:
 		DccWidgets.note(sec, "Vault: %s" % root)
 	var open := DccWidgets.action(sec, "Markdown vault…", func(): app.open_vault_overview(), true)
 	open.tooltip_text = "Connect or re-link a vault folder, browse it, and see every knowledge link in this world -- settlements, provinces and continents together."
 	DccWidgets.note(sec,
-		"A settlement's own notes are on its place editor, under Knowledge -- "
-		+ "click a settlement above, then ✎. The link is keyed to the "
-		+ "settlement's tid, so it survives a rename and a recompute.")
+		"The notes of a settlement are in the Place editor, under Knowledge: click a settlement above, then ✎.")
 
 	## `GUI_GAP_REGISTER.md` **VA-02**, built 2026-08-25.
 	var n_templates := bridge.vault_templates().size()
 	DccWidgets.note(sec,
-		("A settlement with no note yet can be created from one of your own "
-		+ "templates, in the vault panel: %s. Cartalith copies the template "
-		+ "as Obsidian would -- {{title}}, {{date}} and {{time}} filled, the "
-		+ "settlement's name in its own name placeholders -- at "
-		+ "Settlements/{name}.md, and refuses if that path already exists -- it "
-		+ "never overwrites a note. Author-field population is separate and "
-		+ "previewed: OnlyIfEmpty by default, reporting what it skipped.")
+		("You can make a note for a settlement from one of your own templates, in the vault panel: " +
+		"%s. The new note goes to Settlements/{name}.md, with title, date and name filled in. An " +
+		"existing note is never overwritten.")
 		% ("%d found in this vault" % n_templates if n_templates > 0
-			else "none found yet -- templates are the notes in the folder your Obsidian Templates settings name, or, with none set, any .md with \"template\" in its path"))
+			else "none found yet: templates are the notes in your Obsidian templates folder, or else any .md with \"template\" in its path"))
 
 	## `GUI_GAP_REGISTER.md` **VA-01**, built 2026-08-25. What was a "Not
 	## built" note is now a live readout: the index answers both halves, and
@@ -3426,10 +3376,7 @@ func _build_settlement_vault(parent: Control) -> void:
 				int(idx.get("entities", 0))])
 	else:
 		DccWidgets.note(sec,
-			"Backlinks and unlinked mentions are not indexed for this vault yet "
-			+ "Build the index once from the vault "
-			+ "panel above and a settlement's place editor shows what points at it; "
-			+ "after that a refresh only re-opens the notes that changed.")
+			"Links to your settlements have not been looked up in this vault")
 
 ## Fills the Population body: totals and largest settlement, By faction (population sums from `get_factions()`, rows open the faction in the right dock),
 ## Trade balance and the per-faction economy. Read-only; faction colours and names are shown as stored.
@@ -3479,16 +3426,7 @@ func _fill_population(parent: Control) -> void:
 				func(): app.select("faction", int(fd.get("id", 0))))
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			## The engine's own population field (`get_factions()`).
-			b.tooltip_text = "The faction's total population -- the sum of its settlements' population. Opens the faction in the right dock."
-	## Rewritten 2026-09-24 (`ALIGNMENT_AUDIT.md` B13). The old text said no
-	## settlement belongs to a province across the bridge; the per-cell
-	## province raster does cross it (`conflict_bridge.rs::anchors_touching`
-	## resolves a settlement's province). What is missing is a per-province
-	## sum -- `get_provinces()` carries name, faction and capital index only.
-	DccWidgets.note(sec,
-		"Per-settlement population and each faction's total (the sum of its "
-		+ "settlements) are real. Province totals are not shown yet: the map knows "
-		+ "which province each settlement lies in, but nothing adds them up.")
+			b.tooltip_text = "The people in all settlements of this faction. Opens the faction in the right dock."
 
 # -- Economy ----------------------------------------------------------------
 
@@ -3620,11 +3558,9 @@ func _fill_faction_economy(parent: Control) -> void:
 	if claims_absent:
 		DccWidgets.note(grp, FactionRosterWindow.NO_CLAIM_GRID)
 	DccWidgets.note(grp,
-		"Food capacity is the agrarian carrying capacity of the faction's own cells; the " +
-		"surplus is that against the population actually living on them, so a shortfall means " +
-		"a polity that has to import. Strategic resources are catchment means above the " +
-		"reference's own 0.4 bar; exports and imports compare that catchment against the world " +
-		"mean, with food added by the surplus sign.")
+		"Food capacity is what the faction's own land can feed. Surplus is that minus the people who " +
+		"live there, so a shortfall means food must come from elsewhere. Resources, exports and " +
+		"imports compare the faction's land with the world average.")
 
 
 ## Names the largest entry of a `{key: count}` map as "key (N settlements)". Returns the string "none" for an empty map, which is a label, not a key;
@@ -3656,9 +3592,8 @@ func _top_key(counts: Dictionary) -> String:
 func _fill_knowledge(parent: Control, provinces: Array) -> void:
 	var sec := DccWidgets.section(parent, "Linked notes")
 	DccWidgets.note(sec,
-		"Provinces and continents can each be linked to a note in an external Markdown vault " +
-		"(any folder of .md files — Obsidian is one, and nothing here requires it). Cartalith " +
-		"reads on demand and writes only on an explicit, previewed action.")
+		"Link a province or continent to a note in your Markdown vault. A vault is any folder of .md " +
+		"files, for example an Obsidian vault. Cartalith writes only what you have seen in a preview.")
 
 	if provinces.is_empty():
 		DccWidgets.note(sec, "No provinces — generate a world first.")
@@ -3688,9 +3623,8 @@ func _fill_knowledge(parent: Control, provinces: Array) -> void:
 			_knowledge_row(cg, "continent", cid, cname,
 				"%d cells · centre %d, %d" % [int(d.get("cells", 0)), int(d.get("cx", 0)), int(d.get("cy", 0))])
 		DccWidgets.note(cg,
-			"A continent's id is its rank by area, largest first — it is derived from the height " +
-			"field on every generate, not stored. Editing terrain so two landmasses merge will " +
-			"renumber them, so every link also remembers the name it was made against.")
+			"Continents are numbered by size, so the numbers change when you join or split land. A " +
+			"linked note also remembers the name.")
 
 
 ## One Knowledge row (province, continent or culture): a button that opens the Markdown vault scoped to the entity, with a linked-notes count from
@@ -3765,11 +3699,8 @@ func _fill_culture(parent: Control) -> void:
 			% [cultures.size(), placed])
 	else:
 		DccWidgets.note(sec,
-			"%d cultures. They exist without a world -- CIV_CULTURES is a compile-time "
-			% cultures.size()
-			+ "table and a culture id survives both a regenerate and a save/load, which "
-			+ "is why a linked note below stays attached to the right one. The faction, "
-			+ "settlement and population counts are zero until a world is generated.")
+			"%d cultures. The numbers of factions, settlements and people are zero until you generate a world."
+			% cultures.size())
 
 	for c in cultures:
 		var d: Dictionary = c
@@ -3784,14 +3715,9 @@ func _fill_culture(parent: Control) -> void:
 		_knowledge_row(sec, "culture", int(d.get("id", 0)), String(d.get("name", "?")), detail)
 
 	DccWidgets.note(sec,
-		"A culture is set per FACTION, on the Factions window's Identity tab "
-		+ "(its Culture picker, civ_set_faction_field); "
-		+ "a settlement takes its faction's and has no override of its own, which "
-		+ "is why the counts above are counts of factions and of what they hold. "
-		+ "Three things read it: the settlement name pool (_civSettleName), the "
-		+ "roster's Territory fit verdict, and faction relations -- two factions "
-		+ "sharing a culture score one point of affinity toward each other "
-		+ "(the relations code), which is what puts a culture in Relationships above.")
+		"A culture belongs to a faction: set it in Factions ▸ Identity. Its settlements follow. " +
+		"Culture decides the names of settlements and how well territory fits, and two factions with " +
+		"the same culture like each other a little more.")
 	## Inside Profiles, where it was before Ruling L: the tree's L222 lists it
 	## beside `Profiles → per-culture`, but `X → Y` there means "X holds Y" and
 	## cannot show a second child, no `◄` marks a move, and "What changed" does
@@ -3969,15 +3895,10 @@ func _religion_state(places: Array) -> Dictionary:
 	if not any_key:
 		if not _religion_status.is_empty():
 			return {"state": "invalidated", "reason":
-				"The last run has been discarded. Something it was seeded from changed -- a "
-				+ "settlement was added, deleted or moved to another faction, or a faction's "
-				+ "religion was set -- and the engine drops a layer that no longer describes "
-				+ "the world rather than showing adherence from the one before it. Run again; "
-				+ "the model is deterministic, so nothing is lost but the time."}
+				"The last run no longer fits: a settlement or a faction's religion changed. Run it again."}
 		return {"state": "not_run", "reason":
-			"No diffusion has been run in this world. The belief layer is built on demand and "
-			+ "saved with the world once run -- press Run below. It is deterministic, so the "
-			+ "same world and roster always reproduce the same adherence."}
+			"Not run yet: press Run below. The result is saved with the world, and the same world always " +
+			"gives the same result."}
 	for p in places:
 		var d: Dictionary = p
 		if d.has("religion") and String(d["religion"]) != "none":
@@ -4113,12 +4034,7 @@ func _religion_pane(parent: Control) -> VBoxContainer:
 ## drew as its `Diffusion` section before the segment existed.
 func _religion_pane_diffusion(body: Control, st: Dictionary, state: String) -> void:
 	DccWidgets.note(body,
-		"Religion spreads along the generated road network, one step per simulated year "
-		+ "Each settlement starts wholly in its "
-		+ "faction's state religion; exposure is weighted by neighbour population and by the "
-		+ "road network's own carriage decay, so ports and crossroads become hubs without any "
-		+ "spread radius being drawn. Sea lanes carry nothing yet -- SeaRoute has no endpoint "
-		+ "indices, so this port's religion travels overland only.")
+		"Religion spreads along the roads, one step for each year")
 	if state == "no_binding" or state == "no_world":
 		DccWidgets.note(body, String(st["reason"]))
 		_religion_stranded_layer(body)
@@ -4128,10 +4044,8 @@ func _religion_pane_diffusion(body: Control, st: Dictionary, state: String) -> v
 	## of 50 into 51 -- a control that disagrees with the field behind it.
 	DccWidgets.number(body, "Years", 1, 2000, 1, float(_religion_years),
 		func(v: float): _religion_years = int(v),
-		"Diffusion steps to run, one per simulated year. A religion needs roughly 17-25 years "
-		+ "to carry a settlement it has reached at all (BELIEF_STEP_RATE's own measured range), "
-		+ "so fifty is past the far end of it. This is not the CIVIL timeline's year cursor: "
-		+ "the belief layer has no recorded snapshots and does not move with Timeline.")
+		"How many years religion spreads. A religion needs about 17 to 25 years to win over a " +
+		"settlement it has reached. This does not move the year on the timeline.")
 	## Labelled without the year count on purpose **on this pane**: the number
 	## lives in the field directly above it, and this label is built once per
 	## fill, so baking it in would leave the button naming a span the spinbox no
@@ -4169,9 +4083,7 @@ func _religion_pane_adherence(body: Control, st: Dictionary, state: String,
 			var jump := DccWidgets.action(body, "Set a faction's religion → Factions…",
 				func(): app.open_faction_roster())
 			jump.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			jump.tooltip_text = ("The roster inspector's Religion picker is the only thing in "
-				+ "this application that ever writes a religion. Setting one re-seeds the "
-				+ "belief layer on the next run.")
+			jump.tooltip_text = ("Set a faction's religion in Factions ▸ Identity. The next run starts from it.")
 		elif state == "not_run" or state == "invalidated":
 			## Added 2026-10-12: these two states' sentence (`_religion_state`) says
 			## "press Run below", but only the DIFFUSION pane drew a Run control, so a
@@ -4223,16 +4135,10 @@ func _religion_footnote(parent: Control) -> void:
 	## made, and the two readings a percentage can carry that a reader would
 	## otherwise have to guess between.
 	DccWidgets.note(parent,
-		"Adherent counts sum to exactly each settlement's population -- the engine hands the "
-		+ "rounding remainder to the largest fractions rather than rounding every share on its "
-		+ "own, so these percentages can be read as head-counts. A faith with nobody in it is "
-		+ "not listed at all; `<1%` is a real congregation too small to round, and it is not "
-		+ "the same reading as an absent row.")
+		"The numbers add up to the population. A faith without followers is not listed; <1% means a few.")
 	DccWidgets.note(parent,
-		"Adherence is a result, not an input — set a faction's religion in the Faction "
-		+ "Roster, then run. The belief layer is not year-indexed: a Timeline snapshot "
-		+ "restores territory and nothing else, so these shares are the last run's, whatever "
-		+ "year the cursor is on. Nothing here writes to that cursor.")
+		"To change this, set a faction's religion in Factions and run again. The figures are those " +
+		"of the last run, whatever year the timeline shows.")
 
 ## The settlement list, split by whether the rows in it can carry a head-count.
 ##
@@ -4276,8 +4182,7 @@ func _religion_settlement_lists(parent: Control, places: Array) -> void:
 		## Stated, not skipped. An Adherence section whose only list is the
 		## dashed one should say that nobody in this world is counted, rather
 		## than let a collapsed group imply the rows above it were the others.
-		DccWidgets.note(parent, "— no settlement in this world has a population the engine "
-			+ "counts, so every row below carries a leading faith and no head-count")
+		DccWidgets.note(parent, "— no settlement here has a population, so every row shows a leading faith and no numbers")
 	var rest := DccWidgets.group(parent, "%d with no population" % without.size(),
 		without.size() <= 12)
 	for d in without:
@@ -4376,12 +4281,10 @@ func _religion_totals(parent: Control, places: Array) -> void:
 	## rest of this panel counts settlements in two different ways and this is
 	## the sentence that reconciles them.
 	if populated < places.size():
-		DccWidgets.note(parent, "The other %d have no population for the engine to count. "
+		DccWidgets.note(parent, "The other %d have no population. "
 			% (places.size() - populated)
-			+ "That 0 is a real value and not a missing one — the reference creates its "
-			+ "village add-ons at population 0 and this port matches it — so each of them "
-			+ "still carries a real share vector: a leading faith, and no head-count. Every "
-			+ "count below says which of the two it is made of.")
+			+ "Villages have no population of their own, so they count as places with a leading faith but " +
+			"not as people. Every count below says which of the two it is.")
 	## Where each faith LEADS, which the artboard's table has no column for.
 	##
 	## Moved into its own disclosure rather than dropped: the artboard draws
@@ -4555,12 +4458,7 @@ func _religion_table(parent: Control, rows: Array, total: int) -> void:
 			HORIZONTAL_ALIGNMENT_RIGHT, DccTheme.FS_TINY, 0))
 		parent.add_child(line)
 		parent.add_child(_religion_hairline())
-	DccWidgets.note(parent, "TYPE is each faith's category from the engine's religion profile "
-		+ "table; it is dashed for the unaffiliated row and for a faith whose profile names "
-		+ "no category (The Covenant: its source names no institution). TREND is dashed "
-		+ "because the belief layer keeps no history to compare a share against — "
-		+ "a faith run reports only the run it just made and a Timeline snapshot restores "
-		+ "territory only. Neither dash is a zero and neither is guessed.")
+	DccWidgets.note(parent, "TYPE is the kind of faith; — means it has none. TREND is empty, because no history is kept.")
 
 ## Key -> the engine's TYPE word, for every built-in religion whose profile has
 ## one (`civ_religion_vocabulary()`'s `type`, omitted by the engine where there
@@ -4674,9 +4572,7 @@ func _religion_stranded_layer(parent: Control) -> void:
 	if not ov.faith_divergence_visible():
 		return
 	DccWidgets.note(parent,
-		"The faith-divergence ring is still switched on from an earlier world. It is drawing "
-		+ "nothing here -- there is no adherence to compare against a ruler's religion -- and "
-		+ "it will start drawing again by itself once a diffusion has run.")
+		"The divergence ring is on but shows nothing: run the religion first.")
 	DccWidgets.toggle(parent, "Show on map", true,
 		func(on: bool): app.viewport.overlay.set_faith_divergence_visible(on),
 		"Switch the ring off. It is the same control the Adherence section carries once a "
@@ -4724,8 +4620,7 @@ func _religion_divergence(parent: Control, places: Array) -> void:
 	## not absence."* Saying "a ruler with a religion set" would have implied
 	## the denominator counted rulers holding a faith, and it does not.
 	if compared == 0:
-		DccWidgets.note(parent, "No settlement here has a ruler whose state religion this "
-			+ "shell could read, so there is nothing to compare a population against.")
+		DccWidgets.note(parent, "No settlement here has a ruler with a state religion, so there is nothing to compare.")
 	elif n == 0:
 		DccWidgets.note(parent, "All %d settlement%s share their ruler's state religion."
 			% [compared, "" if compared == 1 else "s"])
@@ -5026,12 +4921,8 @@ func _religion_faction_row(parent: Control, row: Dictionary, people: Dictionary,
 			DccWidgets.note(box, "Its ruler has set no state religion, and %s leads its people."
 				% _religion_label(plurality))
 		else:
-			DccWidgets.note(box, "Its state religion is %s; %s leads its people. Which of the "
-				% [_faction_religion_label(row), _religion_label(plurality)]
-				+ "two a faction's religion IS has not been decided -- the dropdown stays "
-				+ "authoritative for diplomacy (relations.rs' religion term reads the flag, "
-				+ "not this), and this is not where the choice "
-				+ "is made.")
+			DccWidgets.note(box, "Its state religion is %s, but %s leads its people."
+				% [_faction_religion_label(row), _religion_label(plurality)])
 	parent.add_child(box)
 
 ## The culture half of the staleness question, which the engine deliberately
@@ -5058,13 +4949,7 @@ func _religion_culture_warning(parent: Control) -> void:
 	## make that comment false in a file this pass does not own, and would
 	## trade a paragraph the reader needs for one word they cannot act on.
 	DccWidgets.note(parent,
-		"STALE — a faction's culture has changed since that run. Culture feeds the "
-		+ "religion/culture "
-		+ "compatibility term on every diffusion step, but the engine's staleness guard covers "
-		+ "only what the layer was SEEDED from -- the settlement list, the roster's religion "
-		+ "column and each settlement's faction -- so it still reports this layer current. "
-		+ "The adherence above was diffused under the old culture. Run again to pick the new "
-		+ "one up; it re-seeds, so the previous run's spread is discarded.")
+		"OUT OF DATE: a faction's culture changed since that run. Run it again.")
 
 ## One settlement: its plurality with a share, then every faith present.
 ##
@@ -5596,7 +5481,7 @@ const LM_LIMIT_WORD := {
 ## limiting you*, which is the sentence the owner's brief is entirely about, so
 ## each one names what to touch instead.
 const LM_LIMIT_WHY := {
-	"at_cap": "The cap was the binding constraint. Dragging this slider right WILL place more.",
+	"at_cap": "The limit stopped it. Drag this slider right to place more.",
 	## **Said "lower Crowding" until 2026-09-03, and that was backwards.**
 	## `LandmarkSettings::radius_km` is `base / crowding_in_force()`, pinned by
 	## `landmark.rs`'s `crowding_higher_packs_tighter` (crowding 2.5 places more
@@ -5659,10 +5544,8 @@ static func _lm_limit_why(raw: String) -> String:
 	if LM_LIMIT_WHY.has(k):
 		return String(LM_LIMIT_WHY[k])
 	if raw.strip_edges().is_empty():
-		return "The engine gave no limiting reason for this type."
-	return ("The engine gave \"%s\" as the limiting reason and this "
-		+ "panel has no wording for it; the funnel is the arithmetic it came "
-		+ "from.") % raw.strip_edges()
+		return "No reason is known."
+	return ("The reason is \"%s\".") % raw.strip_edges()
 
 ## v3 CIVIL ▸ LANDMARKS (`design/landmark-generation/LANDMARK_UI_DESIGN.md`
 ## §1.1). Three L3 sections -- PLACEMENT, TYPES, LAST RUN -- and five
@@ -5807,10 +5690,8 @@ func _lm_placement(parent: Control, st: Dictionary) -> void:
 	var crowd := DccWidgets.dock_slider(sec, "Crowding",
 		LM_CROWDING_MIN, LM_CROWDING_MAX, LM_CROWDING_STEP, _lm_crowding,
 		"", func(v: float): _lm_on_crowding(v),
-		"Divides every class's exclusion radius at once, 0.25x (sparse) to 2.00x "
-		+ "(dense). This is the control the reason token `spacing` is pointing "
-		+ "at: when a type places fewer than its cap because the radius rejected "
-		+ "the rest, this moves the number and the cap does not.",
+		"How close landmarks may stand: 0.25× is sparse, 2.00× is dense. Turn it up when spacing " +
+		"keeps landmarks away.",
 		func(): _lm_write("landmark_set_crowding", [_lm_crowding]))
 	_lm_crowd_readout = crowd["readout"]
 	## Retained so §5's "Raise crowding to × N" chip can drive the dial the user
@@ -5824,10 +5705,8 @@ func _lm_placement(parent: Control, st: Dictionary) -> void:
 	DccWidgets.toggle(sec, "Types compete with each other",
 		bool(st.get("cross_type_competition", true)),
 		func(v: bool): _lm_write("landmark_set_cross_competition", [v]),
-		"On: one exclusion field over every type at once, so a dense Physical "
-		+ "family genuinely crowds out the Religious one. Off: one field per "
-		+ "type, and the families stop interacting. Both are legitimate worlds "
-		+ "and the difference is enormous.")
+		"On: every kind of landmark keeps its distance from all others. Off: only from its own kind, " +
+		"so there are many more.")
 	DccWidgets.note(sec,
 		"Off lets a shrine sit beside a waterfall. On keeps every landmark clear "
 		+ "of every other one.")
@@ -5837,10 +5716,7 @@ func _lm_placement(parent: Control, st: Dictionary) -> void:
 	## crowd and continental ones do not."
 	var adv := DccWidgets.advanced(sec, "advanced")
 	DccWidgets.note(adv,
-		"Exclusion radius per class, before Crowding. Continental landmarks keep "
-		+ "the most ground clear and cultural ones the least, which is what makes "
-		+ "one world landmark per continent and a shrine every few valleys come "
-		+ "out of the same rule.")
+		"How far apart landmarks stand, before Crowding: far for those of a continent, close for local ones.")
 	## **These four stay kilometres whatever `Preferences ▸ Units` says, and
 	## that is deliberate.** A slider is an INPUT, not a readout: its value goes
 	## straight back to the engine on release (`landmark_set_class_radius`,
@@ -5916,10 +5792,7 @@ func _lm_types(parent: Control, kinds: Array, st: Dictionary, funnels: Dictionar
 	## the flag -- a statement of what the type is scored on, not a gap.
 	if unbuildable > 0:
 		DccWidgets.note(sec,
-			"%d are listed and disabled because the generator does not place them " % unbuildable
-			+ "yet; hover a row to see why. Omitting them would be worse -- a reader "
-			+ "who finds no row cannot tell whether the type is unimplemented or "
-			+ "simply hidden.")
+			"%d kinds cannot be placed. Point at a row to see why." % unbuildable)
 
 	## **DIVERGENCE.** §3.1 gives every type row an L5 `+ advanced` fold holding
 	## its own constraints (§7's four hydraulic tests for a waterfall, §8's
@@ -5929,11 +5802,7 @@ func _lm_types(parent: Control, kinds: Array, st: Dictionary, funnels: Dictionar
 	## than draw ~50 folds of permanently dead sliders, the gap is stated once,
 	## here, where a reader looking for the fold will meet it.
 	DccWidgets.note(sec,
-		"No row carries a + advanced fold. A type's own thresholds -- minimum "
-		+ "drop and flow for a waterfall, corridor strength for a pass, its own "
-		+ "minimum separation, its importance floor -- are not exposed by the "
-		+ "landmark bridge, so the four class radii under Placement are the only "
-		+ "spacing controls that exist.")
+		"The four distances under Placement are the only spacing settings.")
 
 	## §3.1's four filter chips, plus `all`. `segment()` is the shell's own
 	## "one of a lit set" control (`dcc_widgets.gd:959`) and `set_segment_on`
@@ -6242,19 +6111,13 @@ func _lm_last_run(parent: Control) -> void:
 	_lm_stale_timer.start()
 	_lm_run_btn = DccWidgets.action(sec, "Run landmark pass", _lm_run, true)
 	DccWidgets.as_command(_lm_run_btn, "run_landmark_pass", "Run landmark pass")
-	_lm_run_btn.tooltip_text = ("Generates candidates for every armed type, scores "
-		+ "them, and spaces them under the exclusion radii above. Seconds, not "
-		+ "milliseconds -- but it runs on a worker thread, so the window stays "
-		+ "live and the map updates itself when it lands.\n\nDeliberately a "
-		+ "button and not a cascade after every slider: a "
-		+ "panel that silently re-ran on every drag would have no *last run* to "
-		+ "report, and '11 placed' is a fact about a run.")
+	_lm_run_btn.tooltip_text = ("Looks for places for every kind that is switched on and keeps the best, with the distances " +
+		"set above. It takes a few seconds; you can go on working.")
 	## Always pressable, for `_build_recompute`'s own reason: pressing it with
 	## nothing stale is a real re-run of the same answer, not an error, and a
 	## greyed button reports a state the badge above it already reports better.
 	_lm_run_note = DccWidgets.note(sec,
-		"Not run yet in this session. Every row's second line will say what the "
-		+ "pass actually did and, in one word, what stopped it.")
+		"Not run yet. After a run, the second line of every row says what was placed and what stopped it.")
 
 	## §1.4: hand-stamped icons keep their own group at the foot and are never
 	## mixed into a generated family's counts. A hand-placed mark has no causal
@@ -6508,32 +6371,21 @@ func _lm_fit_chip(row: Control, plan: Dictionary) -> void:
 	c.disabled = true
 	match state:
 		"capped":
-			c.tooltip_text = ("The cap was the binding constraint for this type, "
-				+ "not the spacing: every candidate it accepted, it placed. Raise "
-				+ "the cap on the row above and run the pass again. Moving "
-				+ "Crowding would change nothing while the cap is full.")
+			c.tooltip_text = ("The limit stopped this type, not the spacing: every candidate that passed was placed. Raise " +
+				"the limit on the row above and run it again.")
 		"none":
 			c.tooltip_text = ("Nothing of this type was rejected by spacing in the "
 				+ "last pass, so there is no candidate a denser setting could "
 				+ "recover. The highlighted row above says what did stop it.")
 		"no_figure":
-			c.tooltip_text = (("All %d of this type's listed spacing rejections "
-				+ "were blocked by a landmark standing on the candidate's own "
-				+ "cell, where no finite Crowding helps. The engine reports that "
-				+ "by omitting the figure rather than sending a zero, so this "
-				+ "chip has no number to offer instead of a rounded one.")
+			c.tooltip_text = (("All %d were on the very spot of another landmark, so Crowding does not help.")
 				% int(plan.get("listed", 0)))
 		"over":
-			c.tooltip_text = (("The best-placed rejected candidate needs Crowding "
-				+ "× %.2f. This dial stops at × %.2f, and the engine does not "
-				+ "clamp the figure precisely so that this reads as *not at any "
-				+ "setting this app offers* rather than as \"set it to the "
-				+ "maximum\". Lower this class's exclusion radius under Placement "
-				+ "▸ advanced, or accept the count.")
+			c.tooltip_text = (("The nearest one needs Crowding × %.2f, but the slider stops at × %.2f. Make the distance " +
+				"for this kind smaller under Placement ▸ advanced.")
 				% [float(plan.get("target", 0.0)), LM_CROWDING_MAX])
 		_:
-			c.tooltip_text = ("This build reported no reject rows for this type, "
-				+ "so no crowding figure can be derived.")
+			c.tooltip_text = ("No list of rejected candidates for this type, so crowding is unknown.")
 
 ## §5's second action. The layer, the legend and the colour-per-reason are all
 ## `map_overlay.gd`'s already; this only turns it on and gets out of the way.
@@ -6541,12 +6393,7 @@ func _lm_show_chip(row: Control, n: int) -> void:
 	if n <= 0:
 		var off := DccWidgets.chip(row, "No rejects to show", Callable())
 		off.disabled = true
-		off.tooltip_text = ("This type produced no rejected candidate with a "
-			+ "position in the last pass. The rejection list covers the score, "
-			+ "spacing and cap rejections; it deliberately does not list the "
-			+ "constraint bucket -- \"this cell is not a waterfall\", counted per "
-			+ "scanned cell, millions of them at this grid size -- and the funnel "
-			+ "above still carries that number.")
+		off.tooltip_text = ("No candidate of this kind was rejected at a known spot in the last run.")
 		return
 	var c := DccWidgets.chip(row, "Show %d rejected" % n, _lm_show_rejects)
 	c.tooltip_text = ("Turns on the map's rejected-candidate layer and closes "
@@ -6935,7 +6782,7 @@ func _lm_refresh_stale() -> void:
 	if _lm_stale_note == null or not is_instance_valid(_lm_stale_note):
 		return
 	if bridge == null or not bridge.has_world:
-		_lm_stale_note.text = "No world yet -- generate one before running a landmark pass."
+		_lm_stale_note.text = "No world yet: generate one first."
 		return
 	var stages: Dictionary = bridge.stale_stages()
 	var civ: Dictionary = stages.get("civ", {})
@@ -7233,11 +7080,8 @@ func _fill_military(parent: Control) -> void:
 		DccWidgets.note(strength, why)
 	else:
 		DccWidgets.note(strength,
-			"_civFactionAggregates' military axis: 45% relative population, 35% "
-			+ "the share of this faction's settlements that are fortified, 20% its "
-			+ "capital's tier. The reference's own words for the whole power "
-			+ "breakdown are \"explicitly derived/heuristic, never presented as "
-			+ "simulated\", and that holds here.")
+			"A score made of population (45%), the share of settlements with walls (35%) and the size of " +
+			"the capital (20%). It is an estimate, not a simulation.")
 		## Descending by military power: the readout's whole job is to let
 		## two factions be compared, and a roster-index order buries that.
 		var rows := factions.duplicate()
@@ -7271,12 +7115,9 @@ func _fill_military(parent: Control) -> void:
 		DccWidgets.note(forts, "No settlements -- generate a world first.")
 	else:
 		DccWidgets.note(forts,
-			"_umWallSpec's ladder -- none · ditch · palisade · stone -- from tier, "
-			+ "function, threat (the fortified trait), wealth, age and command of "
-			+ "the ground. Defensive strength blends the terrain's own ruggedness "
-			+ "with whether the place is walled. The place editor's Walls, Age, "
-			+ "Traits and Specialisation overrides all feed this; before today "
-			+ "Walls and Age reached nothing at all.")
+			"The kind of wall (none, ditch, palisade or stone) follows from a place's size, function, " +
+			"threat, wealth, age and position. Defence combines rough ground with walls. You can change " +
+			"Walls, Age, Traits and Specialisation in the Place editor.")
 		var walled: Array = []
 		for p in places:
 			if bool((p as Dictionary).get("walled", false)):
@@ -7310,7 +7151,7 @@ func _fill_military(parent: Control) -> void:
 	## (MM-8, §5.7) are built; what the ruling excluded is said as excluded.
 	var camp := DccWidgets.section(parent, "Campaigns")
 	DccWidgets.note(camp,
-		"War campaigns over time are drawn on the map in CARTO ▸ Conflict: siege lines, fronts, and the cells that changed hands since each conflict began, following the year cursor. A siege names its besieged place's garrison. The conflict overlay shows each side's manpower.")
+		"Sieges, fronts and land that changed hands are drawn on the map in CARTO ▸ Conflict, for the year on the timeline.")
 
 
 ## MM-8: the reading this panel was filled from, as a key -- the recorded year
@@ -7436,12 +7277,8 @@ func _fill_garrisons(parent: Control, factions: Array, places: Array) -> void:
 		_fill_loose_garrisons(sec, places)
 		return
 	DccWidgets.note(sec,
-		"Where each standing army is quartered when no campaign runs. Each place "
-		+ "weighs its population, times the reference's own military weights for "
-		+ "walls and the capital (0.35 and 0.20 against population's 0.45), times "
-		+ "one plus its border exposure times the dial below: its share of the "
-		+ "faction's frontier with another faction. The parts add up to the "
-		+ "standing army exactly.")
+		"Where the standing army stays in peacetime. Larger and walled places, the capital and " +
+		"places near a border get more. Together the parts are the whole standing army.")
 	## Ruling AZ (2026-09-28, `LARGE_ITEM_RULINGS.md`): the border-exposure
 	## scale is a user setting now, not the fixed `1.0` the rule shipped with
 	## (`MILITARY_MANPOWER_SCOPE.md` §5.6). `0` turns the border term off; the
@@ -7449,12 +7286,8 @@ func _fill_garrisons(parent: Control, factions: Array, places: Array) -> void:
 	DccWidgets.dock_slider(sec, "Border-exposure weight", 0.0, 5.0, 0.1,
 		bridge.get_garrison_exposure_scale(), "×",
 		func(v: float): bridge.set_garrison_exposure_scale(v),
-		"How much more a faction's most-exposed place garrisons than the same "
-		+ "place would in the interior. 0 removes the border term; 1 is the "
-		+ "reference figure this rule shipped with (double); above 5 the "
-		+ "border term alone would already outweigh the whole walls/capital "
-		+ "multiplier, so the split stops being about emphasis and starts "
-		+ "being decided by this dial alone.",
+		"How many more soldiers a place near a border gets than the same place inland. 0 means no " +
+		"difference, 1 means twice as many. Above 5 the border decides almost everything.",
 		func():
 			_clear_body(_military_body)
 			_fill_military(_military_body))
@@ -7600,11 +7433,8 @@ func _fill_manpower(parent: Control, factions: Array) -> void:
 		return
 
 	DccWidgets.note(sec,
-		"Agricultural technology does not set army size. It sets surplus, "
-		+ "labour requirements, transport, the taxation base and administrative "
-		+ "capacity, and manpower is supported out of those -- so this reports "
-		+ "four separate figures that can differ radically for one population, "
-		+ "and the five variables behind them.")
+		"The army follows from population, farming, government, roads and land. That is why there " +
+		"are four different figures for one faction.")
 
 	var rows := factions.duplicate()
 	rows.sort_custom(_by_standing)
@@ -7629,11 +7459,8 @@ func _fill_manpower(parent: Control, factions: Array) -> void:
 	## its densest, and the three headcounts above are what a first read wants.
 	var dur := DccWidgets.group(sec, "How long each can stay out", false)
 	DccWidgets.note(dur,
-		"The largest force sustainable for a given campaign length. 30 days is "
-		+ "feasible, 90 difficult, 180 severe disruption, and a year needs a "
-		+ "substantially different fiscal system -- a feudal obligation typically "
-		+ "expired at about two months. A figure marked ⌈pool⌉ is capped by how "
-		+ "many can be raised at all rather than by how long they can be fed.")
+		"The largest army that can stay in the field for that long. 30 days is easy, 90 is hard, 180 " +
+		"upsets the country. ⌈pool⌉ means there are no more people to call up.")
 	for r in rows:
 		var d: Dictionary = r
 		var m: Dictionary = d.get("manpower", {})
@@ -7649,10 +7476,7 @@ func _fill_manpower(parent: Control, factions: Array) -> void:
 
 	var drv := DccWidgets.group(sec, "What drives it", false)
 	DccWidgets.note(drv,
-		"Five interacting variables. Technology is deliberately not one of "
-		+ "them: it enters only through the agricultural labour ratio, which is "
-		+ "why two factions on the same ag-tech row with different governments, "
-		+ "roads and land get different answers.")
+		"Five settings work together, so two factions with the same farming can have very different armies.")
 	for r in rows:
 		var d: Dictionary = r
 		var m: Dictionary = d.get("manpower", {})
@@ -7755,15 +7579,8 @@ func _fill_manpower(parent: Control, factions: Array) -> void:
 	## denominator the bands are read against is a modelling decision and not
 	## an implementation detail -- it moves every verdict on this screen.
 	DccWidgets.note(sec,
-		"Era bands are a sanity check and never a driver — the era is derived "
-		+ "from the five variables, not chosen, and nothing is clamped into "
-		+ "range. They are shares of the citizen / free population (owner "
-		+ "ruling, 2026-08-25), which is the reading the specification's own "
-		+ "Republican Rome citation states outright and the one that stops its "
-		+ "own Imperial Rome figure — ~250 000 regulars over 45–120 million — "
-		+ "sitting under the classical band's 1 % floor. The four headcounts "
-		+ "above are calibrated on the specification's worked examples and are "
-		+ "unaffected by it.")
+		"The era follows from the five settings above; you do not choose it. It is only a check. The " +
+		"shares are of the free population.")
 
 
 ## v3 CIVIL ▸ RELATIONSHIPS (`GUI_GAP_REGISTER.md` **CV-26**, built 2026-08-25).
@@ -7798,10 +7615,8 @@ func _fill_relationships(parent: Control) -> void:
 			+ "roster window. A relation needs two parties.")
 	else:
 		DccWidgets.note(sec,
-			"Derived, not simulated: shared culture (+30), shared or opposed faith "
-			+ "(±20), how much of what each side lacks the other exports (+25), and "
-			+ "friction along a shared border, weighted by how evenly matched the "
-			+ "two are (−55). Recomputed on every open; nothing here is stored.")
+			"Worked out from shared culture (+30), the same or opposed faith (±20), trade (+25) and " +
+			"tension along a shared border (−55).")
 		var rows := pairs.duplicate()
 		rows.sort_custom(_by_relation_value)
 		var list := DccWidgets.group(sec, "Every pair")
@@ -8130,8 +7945,7 @@ func _build_timeline_scrub(body: Control) -> void:
 	sec.add_child(caps)
 	DccWidgets.dock_slider(sec, "Year", float(lo), float(hi), 1.0, float(cur), "",
 		func(v: float): _tl_goto_year(_tl_nearest_year(years, int(round(v)))),
-		"Real time-scale -- min/max/value are the actual recorded years, not a snapshot-count " +
-			"index (reference v0.91). Dragging snaps to the nearest recorded year.",
+		"The years are real years. Dragging jumps to the nearest recorded year.",
 		func(): _rebuild_timeline())
 	DccWidgets.note(sec, "Active year: %s" % _tl_format_year(cur))
 

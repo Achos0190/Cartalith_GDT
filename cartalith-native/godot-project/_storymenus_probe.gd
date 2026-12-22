@@ -579,8 +579,8 @@ func _sm4() -> void:
 		_check("card: Add event to timeline here ▸ Battle · Siege · Front · Arrow",
 			kids.map(func(k): return String(k["label"])) == ["Battle", "Siege", "Front", "Arrow"],
 			str(kids.map(func(k): return String(k["label"]))))
-		_check("card: Add event's tooltip names the gap (Q7)",
-			String(ev.get("tip", "")).findn("free timeline events") >= 0, String(ev.get("tip", "")))
+		_check("card: Add event's tooltip names where other events go",
+			String(ev.get("tip", "")).findn("Political history") >= 0, String(ev.get("tip", "")))
 		## Battle: recorded at once, at this cell, in the cursor's year.
 		var before: int = bridge.conflict_list().size()
 		if kids.size() == 4:

@@ -75,7 +75,7 @@ const STYLES := [
 	## preset below is a different stage -- banded light over flat colour
 	## (`render.rs`'s `toon_strength`). Two controls under one name would read as
 	## one feature that behaves differently depending on where it is switched on.
-	["cel", "Posterize", "Posterized flat colour bands, texture included (the reference's cel style). The Cel / Toon style preset bands the light instead."],
+	["cel", "Posterize", "Flat colour bands, texture included. The Cel / Toon preset bands the light instead."],
 	["crosshatch", "Engraving", "Antique cross-hatch; more hatch directions as the ground darkens."],
 	["stipple", "Stipple", "Pen dot-density shading, denser in darker regions."],
 	["sepia", "Sepia", "Antique warm brown toning."],
@@ -1220,32 +1220,32 @@ const APPEARANCE_UI := {
 ## One line per control, in the panel. The engine publishes a label but not a
 ## reason, and a slider called "Directionality" teaches nobody anything.
 const APPEARANCE_HELP := {
-	"exag": "Vertical exaggeration of the relief the hillshade is computed from. The reference's own Relief slider.",
+	"exag": "How steep the relief looks in the hill shading.",
 	"sun_az_deg": "Compass bearing the light comes from. 315deg (north-west) is the cartographic convention -- lighting from the south-east makes ridges read as valleys.",
 	"sun_alt_deg": "How high the sun sits. Low angles lengthen the shading and exaggerate small landforms.",
 	"bio_blend": "How far the biome colour pulls away from grey relief. 0 is a pure grey shaded-relief map; 1 is full biome colour.",
-	"relief_lights": "Hillshade light directions, evenly spaced from the sun azimuth. 1 is the reference's exact single-sun shading; more reveals ridges that run parallel to the primary sun.",
+	"relief_lights": "Number of light directions, spread evenly from the sun. More directions show ridges that run parallel to the sun.",
 	"relief_directionality": "How far the primary sun dominates the others. 1 is near-single-light; 0 is fully omnidirectional, which flattens the relief completely.",
 	"relief_ambient": "Floor of the light curve -- how bright fully-shadowed ground stays.",
 	"relief_gain": "Gain of the light curve, above the ambient floor.",
 	"detail_macro_weight": "Weight of the broad relief silhouette in the shading blend -- the same multidirectional hillshade the Relief & light group above lights.",
 	"detail_meso_weight": "Weight of the same hillshade at a smoothed, coarser scale -- keeps large landforms legible once the macro band starts responding to per-cell noise.",
 	"detail_micro_weight": "Weight of a per-pixel high-frequency jitter of the macro band -- fine surface grain, distinct from the sheet's paper grain, which textures colour rather than light.",
-	"ao_strength": "Ambient occlusion: darkens enclosed valleys and gorges that see less sky. The reference's own Ambient occlusion slider.",
+	"ao_strength": "Darkens enclosed valleys and gorges that see less sky.",
 	"ao_radius_frac": "How wide the occlusion samples, as a share of map width -- a basin scale, not a pixel scale.",
-	"svf_strength": "Sky view factor: how much of the sky hemisphere each cell can see, so enclosed valleys and gorge floors lose the diffuse skylight open ridgetops keep. A different measurement from Ambient occlusion above, not a second dial on it -- occlusion compares a cell against a blurred copy of the terrain (does this sit in a hollow), while this ray-casts eight directions for the horizon (how high does the land rise around it). A broad shallow basin is a strong hollow and a weak enclosure; a narrow gorge between two walls is the reverse. The reference multiplies both into one field and so does this. Costs one whole-grid pass when on and nothing when off.",
-	"shadow_strength": "Cast shadows: marches each cell toward the sun and darkens it where terrain rises above the sun ray -- the long soft shadows a mountain range throws, which is the one relief cue a hillshade cannot give however many light directions it is handed, because a hillshade only ever asks about the local surface angle. The sun elevation here is the reference's own fixed 20deg rather than the Sun elevation slider above: a horizon shadow only exists at a low sun, and at this map's 40deg default almost nothing on a real heightfield rises above the ray. Costs one whole-grid pass when on and nothing when off.",
-	"paper_strength": "The paper/vellum ground: fibre, tooth, ageing and a warm tint. The reference's Parchment slider, on by default here because this port's base look is an atlas plate.",
+	"svf_strength": "Darkens places where high ground hides much of the sky, such as narrow gorges. Ambient occlusion works on hollows instead, so a wide basin and a gorge react differently.",
+	"shadow_strength": "The long soft shadows that mountains throw. They use a fixed low sun of 20°, not the Sun elevation slider above.",
+	"paper_strength": "A paper background: fibres, ageing and a warm tint.",
 	"paper_grain": "Amplitude of the sheet's fibre and laid lines.",
 	"paper_mottle": "Amplitude of the broad ageing/staining blotches, at sheet scale.",
 	"paper_wash": "How far the colour is muted toward a paper-coloured grey of the same luminance. Costs chroma only, never relief or biome legibility.",
 	"stipple_strength": "Forest stippling -- canopy texture driven by the real canopy fraction, applied zero-mean so the forest gains texture without darkening.",
 	"border_width_frac": "Width of the plate frame (bare-paper margin plus neatlines), as a share of map width. 0 removes the frame.",
-	"litho_strength": "Geology tint: how far exposed rock moves from the climate heuristic toward the palette of the rock actually underneath. The reference's Geology materials slider. Inert on a loaded save, which stores no lithology.",
+	"litho_strength": "How far bare rock takes the colour of its rock type. No effect on a world whose file holds no rock types.",
 	"litho_exposure": "How strongly bedrock shows through the soil cover, from slope, vegetation and moisture.",
-	"geo_micro": "Rock microtexture: per-rock-type surface detail over the geology tint above -- granite mineral speckle and fracture creases, basalt lava-field patchiness, andesite ash and cinder, limestone karst pitting, sandstone and shale strata banded by elevation, metamorphic folded gneiss -- plus the wind-ripple banding the same slider gives gentle sandy ground. The reference's Geology materials slider drives its texture and its colour from one number; the colour half already arrives here from Geology tint and Bedrock exposure above, over an editable palette the reference does not have, so this row is the texture only rather than a second geology colour disagreeing with the first. Inert on a loaded save, which stores no lithology, and on ground the soil still covers.",
-	"hydro_wet_strength": "Darkens and cools ground near real channels -- a soft halo around the drainage network, applied to the finished pixel. Not the reference's Wetness slider, which this row was mislabelled as until 2026-09-03 and which is the separate Wet ground (TWI) row below. Gated on real upstream drainage area, so it marks the same rivers whatever the map's resolution.",
-	"ramp_strength": "How far the colour relief ramp takes over from the material colour. 0 is the material model alone (climate, slope, relief); 1 is a full hypsometric tint. The ramp is applied before the light, so the hillshade, occlusion and paper still read through it at any strength.",
+	"geo_micro": "Surface detail for each rock type, such as speckled granite, pitted limestone or layered sandstone, and wind ripples on flat sand. No effect where soil covers the rock, or on a world whose file holds no rock types.",
+	"hydro_wet_strength": "Darkens and cools the ground along rivers, as a soft halo. Wet ground (TWI) below does the same for valley bottoms and seeps.",
+	"ramp_strength": "How strongly the height colours cover the ground colours: 0 shows the ground only, 1 the height colours only. The hill shading stays visible.",
 	"local_contrast": "Adds band-limited detail back after the paper wash. The gain falls to zero on strong edges, so coastlines and snowlines cannot halo.",
 	## Checked 2026-09-24 (ALIGNMENT_AUDIT Part 2 B4) at `render.rs::
 	## build_glacier_potential` (gates on height vs `passes.glacial_snowline`,
@@ -1264,24 +1264,24 @@ const APPEARANCE_HELP := {
 	"river_ink_g": "Green of the river ink (0-255).",
 	"river_ink_b": "Blue of the river ink (0-255).",
 	"river_through": "Whether the Painter styles act on the rivers. 1 draws the rivers under them, so sepia tones them and hatching crosses them like everything else on the map; 0 lays the rivers over them as clean lines. The paper, frame and colour grade reach the rivers either way.",
-	"splat_strength": "How strongly a loaded asset pack's ground textures blend in. Inert with no pack loaded. The reference's Texture strength.",
-	"relief_chroma": "How far the relief lighting keeps the map's colour instead of fading it toward grey. 0 is the reference exactly -- shaded ground is pulled toward one fixed neutral, which costs value as well as chroma. At 1 the shading desaturates about each pixel's own luminance, and shadow cools while sunlight warms, the way a real scene's sky-lit shadow and warm sun differ.",
-	"crest_strength": "Thin bright strokes along convex, steep ridge lines -- the reference's Ridge crests. Costs one whole-grid pass when on and nothing when off.",
-	"toon_strength": "Cel shading: cuts the hillshade into four flat light steps with a crisp edge between them, and flattens each biome to one colour per step by removing its fine texture. 0 is the smooth map; 1 is fully banded. Unlike the Posterize style, which bands the finished colour, this bands only the light.",
+	"splat_strength": "How strongly a loaded asset pack's ground textures blend in. No effect without a pack.",
+	"relief_chroma": "How far the relief shading keeps the map's colour. At 0 shaded ground turns grey; at 1 it keeps its colour, with cool shadows and warm sunlight.",
+	"crest_strength": "Thin bright lines along steep ridges.",
+	"toon_strength": "Cuts the light into four flat steps and gives each biome one colour. 0 is off. Posterize does this for the finished colours instead.",
 	"toon_outline": "A dark keyline along every coastline and lake shore, drawn on the land side: two map cells wide on the overview and in exports, two pixels wide on zoomed-in detail. 0 turns it off.",
-	"curve_shade": "Sun-independent lighting straight from the surface curvature: convex ridges brighten, concave valleys darken. Keeps a landform legible where it happens to run parallel to the sun. The reference's Curvature shading.",
-	"ridged_strength": "Folded creases from a ridged multifractal, weighted by elevation squared so they concentrate in the highlands and leave the lowlands alone. The reference's Ridged relief.",
-	"biome_sat": "How colourful the material mix is, about its own luminance -- so it can never make one material lighter or darker relative to its neighbour, only more or less saturated. Negative is toward grey. No reference counterpart: the reference's only chroma control is Relief <-> biome, which pulls toward a fixed grey and therefore flattens as it desaturates.",
-	"tex_strength": "A three-frequency fine surface modulation over the material colour -- the reference's Surface texture. Evaluated in map coordinates, so a tiled export stays seamless.",
-	"rock_slope": "Extra rock exposure on steep ground -- the reference's Slope rock. A tint over the finished material mix rather than a change to it, so the climate/slope blend underneath is untouched. Its steepness threshold is the reference's own, which is measured per cell: a cliff crosses it at any map size, but how much of the middle ground qualifies falls as the grid gets finer.",
-	"wetness": "Darkens and cools ground with a high topographic wetness index -- valley bottoms, seeps and saturated soils. This is the reference's Wetness slider, and a different stage from the near-channel wetness directly above: unblurred, keyed on terrain shape rather than on river flow, and applied to the material before the light rather than to the finished pixel. Both can be on.",
-	"sdf_coast": "Coast bands: a bright wet shore-sand band and a lusher coastal plain behind it, keyed on distance from the coastline itself rather than on elevation, so both hold a constant width whatever the relief does and at whatever resolution the map was generated. The reference's SDF coastlines, and the first of its three distance-keyed rows -- the two below are its siblings. Costs one whole-grid distance transform when on and nothing when off.",
-	"sdf_rivers": "River bands: a damp bank, a wetland green behind it and a wide pale floodplain behind that, in three widening rings out from every watercourse. Measured from the channels themselves rather than from height or rainfall, so a river reads as a valley floor at any resolution instead of a coloured line. Same family as Coast bands above, keyed on rivers instead of the shore. Nothing on a loaded save, which stores no flow field and therefore knows where no rivers are. Costs one whole-grid distance transform when on and nothing when off.",
-	"sdf_biomes": "Biome blend: widens the noise that ragged the boundary between two biomes, in proportion to how close the ground is to that boundary -- so grassland dissolves into forest over a band rather than at a line, while each biome's interior stays as crisp as it was. Not a tint: it moves where the materials meet, not what colour they are. Costs a water-body pass and one whole-grid distance transform when on, and nothing when off.",
-	"land_grain_warp": "Breaks up the square mottle on land at low zoom -- blotches about fourteen cells across, caused by the land colour's jitter noise being sampled on grid-aligned lattices. The default, 1, rotates and warps those lattices so the mottle stays but loses its squares; 0 draws the original grid-aligned lattices.",
-	"canopy_texture": "Forest canopy texture -- lit crowns and shadowed gaps over forest, on a kilometre scale, so finer detail keeps arriving as you zoom in. Needs the map's width; on in Satellite relief, Natural Vibrant and Antique Parchment (the last two add only the finer, sub-kilometre crowns, so their fit view is unchanged), 0 (off) in the Quality tier look.",
-	"sea_grain_warp": "Breaks up the rectangular quilt visible in open ocean at low zoom -- squares about eighty cells across, caused by the sea's colour noise being sampled on a grid-aligned lattice. The default, 1, rotates and warps that lattice so no straight seam survives; lower values fade the warp out, and 0 draws the original grid-aligned lattice, squares included.",
-	"haze_strength": "Atmospheric perspective: how far the plate fades toward sky at its edges. The reference's own fixed 0.18, made adjustable; the shipped look uses 0.09, which reads as air rather than as a vignette.",
+	"curve_shade": "Brightens ridges and darkens valleys, whatever the sun direction.",
+	"ridged_strength": "Folded creases in the highlands. Lowlands stay as they are.",
+	"biome_sat": "How strong the ground colours are. It never makes them lighter or darker; below 0 they turn toward grey.",
+	"tex_strength": "Fine surface texture over the ground colours.",
+	"rock_slope": "Shows more bare rock on steep ground. Cliffs show at every map size; on a finer map fewer middling slopes count as steep.",
+	"wetness": "Darkens and cools ground that stays wet because of its shape: valley bottoms, seeps and soaked soils. It can be used together with the wetness along rivers above.",
+	"sdf_coast": "A bright strip of wet sand along the shore, with a greener coastal plain behind it. Both keep the same width everywhere.",
+	"sdf_rivers": "Wet banks, green wetland and a pale floodplain along every river, so it looks like a valley floor.",
+	"sdf_biomes": "Lets one biome pass gradually into the next, such as grassland into forest.",
+	"land_grain_warp": "Hides the square blotches on land when zoomed out. 1 hides them fully, 0 shows them.",
+	"canopy_texture": "Shows tree crowns and shaded gaps in forests, with more detail as you zoom in.",
+	"sea_grain_warp": "Hides the square pattern in the open sea when zoomed out. 1 hides it fully, 0 shows it.",
+	"haze_strength": "How far the map fades toward sky colour at its edges.",
 	"atmo_desaturation": "How far the outer plate loses colour toward the haze above, same distance as the sky tint. 0 keeps material colour equally saturated everywhere.",
 	"atmo_contrast": "How far the outer plate's material contrast flattens toward the haze above. 0 keeps full material contrast everywhere; the centre is always unaffected.",
 	"grade_exposure": "Overall brightness of the finished map, as a linear gain. The grade is a post-process on the rendered image and touches no world data at all.",
@@ -1294,7 +1294,7 @@ const APPEARANCE_HELP := {
 	"grade_field_biome": "How far the grade above follows biome vegetation cover -- bare ice and desert least, closed forest most. Negative reverses it. Does nothing while the whole grade is at rest.",
 	"grade_field_elevation": "How far the grade above follows relative land elevation, from 0 at the coast to 1 at the highest ground. Water takes the low end. Does nothing while the whole grade is at rest.",
 	"grade_field_moisture": "How far the grade above follows the rainfall field. Does nothing while the whole grade is at rest.",
-	"grade_field_geology": "How far the grade above follows the lightness of the rock underneath, in the current lithology palette -- dark basalt and pale limestone at opposite ends. Inert on a loaded save, which stores no lithology, and while the whole grade is at rest.",
+	"grade_field_geology": "How much the colour grade differs between dark and light rock. No effect without a grade, or on a world whose file holds no rock types.",
 }
 
 
@@ -1462,8 +1462,8 @@ func _build_map_view() -> void:
 		_npr_rows["multi_sun"] = {"check": DccWidgets.toggle(body, "Multi-sun lighting",
 			bool(npr.get("multi_sun", false)),
 			func(v: bool): _push({"multi_sun": v}),
-			"The reference's softer four-light painterly relief: a primary sun, a "
-			+ "fill sun 90° round, a zenith light and an ambient floor.")}
+			"Soft relief with four lights: a main sun, a second sun from the side, light from above and " +
+			"a little light everywhere.")}
 
 ## Ruling L CARTO ▸ Colours ▸ Biome colours (`left_rail_tree_resorted.md`
 ## L294-296): `bio_blend`, which used to sit in Map view among the relief
@@ -1546,10 +1546,10 @@ func _build_biome_colours() -> void:
 		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(name_lbl)
 		var rs := DccWidgets.text_button(row, "Reset", func(): _reset_biome_colour(index))
-		rs.tooltip_text = "Drop your edit to %s: back to the reference's own colour, or to a loaded saved look's." % names[k]
+		rs.tooltip_text = "Drop your edit to %s: back to the standard colour, or to the colour of the look you loaded." % names[k]
 	var all := DccWidgets.action(body, "Reset all biome colours", _reset_biome_colours)
 	DccWidgets.as_command(all, "reset_biome_colours")
-	all.tooltip_text = "Drop every class's edit: back to the reference's own table (CART_BIOME_COLS), or to a loaded saved look's table. Does not touch the look, the ramp or the grade."
+	all.tooltip_text = "Drop every edited colour: back to the standard colours, or to those of the look you loaded. The rest of the look, the ramp and the colour grade stay."
 	DccWidgets.note(body,
 		"Saved with the project. Reset appearance leaves your edits alone; the "
 		+ "resets above drop them. A saved look carries the table it was saved "
@@ -1600,13 +1600,8 @@ func _build_map_style() -> void:
 		_look_pick = DccWidgets.choice(body, "Base look", look_names,
 			maxi(look_names.find(live_look), 0),
 			func(i: int): _on_look(String(look_names[i])),
-			"The colour, chroma, light shaping and grade the map is built on, "
-			+ "layered over the quality tier -- the tier decides what the "
-			+ "renderer spends, the look decides what the picture is, and a "
-			+ "phone answers only the first differently. Quality tier is the "
-			+ "identity. Natural Vibrant is the shipped default. Changing it "
-			+ "moves the Rendering-advanced values below, since that is where "
-			+ "they come from.")
+			"The basic look of the map: its colours and light. Natural Vibrant is the standard. Changing " +
+			"it also changes the values under Rendering, advanced.")
 	_custom_note = DccWidgets.note(body,
 		"Custom -- controls edited since the last preset.")
 	_custom_note.visible = false
@@ -1629,10 +1624,7 @@ func _build_map_style() -> void:
 	## measured cost rather than an omission. See `_preset_tile`'s own comment
 	## for the numbers.
 	DccWidgets.note(body,
-		"A tile lists what its bundle does rather than showing a preview: "
-		+ "there is no way to picture a look without applying it and rendering "
-		+ "the whole map, which costs one full render per preset and would go "
-		+ "stale on the next slider you moved.")
+		"A tile says what the preset does. Press it to see it on the map.")
 
 ## One gallery tile. Returns the parts dictionary `_set_tile_on()` repaints:
 ## `card` (the flat ground), `button` (the whole-card hit target), `name`,
@@ -2819,12 +2811,8 @@ func _build_ramp() -> void:
 	if not modes.is_empty():
 		_ramp_mode_pick = DccWidgets.choice(body, "Blend", modes, maxi(modes.find(bridge.ramp_mode()), 0),
 			func(i: int): _on_ramp_mode(String(modes[i])),
-			"How the colour crosses from one stop to the next. Linear is a "
-			+ "straight blend. Ease flattens the ramp at each stop and puts the "
-			+ "change in the middle of the interval, so the ramp reads as broad "
-			+ "bands with soft joins. Step draws flat bands with a hard edge on "
-			+ "each stop -- the classic banded hypsometric plate. This belongs "
-			+ "to the ramp rather than to a stop, and survives every stop edit.")
+			"How one colour passes into the next: Linear evenly, Ease in soft bands, Step in flat bands " +
+			"with hard edges. It holds for the whole ramp.")
 
 	## The interactive bar (`shell/ramp_bar.gd`, milestone B): drag / add / delete /
 	## double-click-for-colour on the stops, writing the engine ramp live. Above
@@ -2843,17 +2831,11 @@ func _build_ramp() -> void:
 	DccWidgets.as_command(DccWidgets.action(body, "Add stop", _on_add_stop), "add_stop")
 	DccWidgets.as_command(DccWidgets.action(body, "Reverse", _on_reverse_ramp), "reverse_ramp", "Reverse ramp")
 	DccWidgets.note(body,
-		"Stops are keyed to relative land elevation -- 0 at the shoreline, 1 at "
-		+ "the world's highest point -- so a saved ramp means the same picture on "
-		+ "a world with a different peak. The metre readout is that fraction of "
-		+ "this world's own relief. Order is the position: drag a stop past its "
-		+ "neighbour and it takes its place.")
+		"A stop sits between 0 (the shore) and 1 (the highest point), so a ramp works on every " +
+		"world. Drag a stop past another to change the order.")
 	DccWidgets.note(body,
-		"Blending is flat beyond the end stops in every mode -- there is no "
-		+ "neighbour out there to blend towards. A stop's alpha is how far that "
-		+ "band takes part: it multiplies the strength above, so 0 leaves the "
-		+ "material colour showing through at that elevation whatever the "
-		+ "slider says. Water is untouched -- the sea has its own depth ramp.")
+		"Beyond the first and last stop the colour stays the same. A stop that is more transparent " +
+		"lets the ground show through. The sea has its own colours.")
 	_sync_ramp()
 
 ## Pull the engine's ramp and rebuild both the bar and the rows.
@@ -3187,17 +3169,10 @@ func _build_layer_stack() -> void:
 	_layer_host.add_theme_constant_override("separation", 4)
 	body.add_child(_layer_host)
 	DccWidgets.note(body,
-		"The three categories the terrain raster separates into, top of the list "
-		+ "drawn last. They composite inside one pass over the same colour every "
-		+ "consumer reads, so the map, every PNG export and every region crop all "
-		+ "get the arrangement below -- there is no path that can miss it.")
+		"The three layers of the terrain; the top of the list is drawn last. The order holds for the " +
+		"map and for exported pictures.")
 	DccWidgets.note(body,
-		"The composite starts from a white ground, not black. Hide Terrain and "
-		+ "Hillshade's Multiply leaves the grey relief plate a reader means by "
-		+ "\"hillshade alone\", which is the intended reading rather than a bug: "
-		+ "white is Multiply's identity, and Normal ignores the backdrop at full "
-		+ "alpha, so those are the only two operators reachable with nothing "
-		+ "underneath.")
+		"The layers are drawn on white, so with Terrain hidden, Hillshade shows as a grey relief.")
 	DccWidgets.note(body,
 		"Changes how the map looks, not the world. The layer arrangement is not saved with the " +
 		"project: use Style ▸ Saved looks ▸ Save look to keep it. Reset to quality tier drops it.")
@@ -3388,10 +3363,7 @@ func _dark_layer_row(parent: Control, label_text: String) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", DccTheme.role_px("dock_row_gap"))
 	row.custom_minimum_size.y = DccTheme.role_px("row_min_h") if tablet else 22
-	row.tooltip_text = "Colour relief is not drawing: its ramp strength is 0, " \
-		+ "so the renderer skips the layer and a dot, an opacity, a blend and " \
-		+ "an order over it would move no pixel. Raise the Colour relief " \
-		+ "slider under Colours ▸ Colour relief and the full row comes back."
+	row.tooltip_text = "Colour relief is not drawn, because its strength is 0. Raise it in Colours ▸ Colour relief."
 	## The dash this shell writes for a field with no value, in the slot the
 	## visibility dot occupies on a live row -- not the "off" glyph, which would
 	## claim the layer had been hidden by hand.
@@ -3524,11 +3496,8 @@ func _build_look_presets() -> void:
 		## preset's stack without loading it, so there is nothing here to
 		## restore it from.
 		DccWidgets.note(body,
-			"The layer arrangement (Layers - Terrain raster) is saved into a look "
-			+ "and comes back with it -- unless you have moved a layer since this "
-			+ "session started, in which case your arrangement stays and the "
-			+ "look's is ignored. Reset to quality tier first to load a look's "
-			+ "layers exactly.")
+			"The order of the terrain layers is saved in the look too. If you changed the order in this " +
+			"session, yours stays: use Reset to quality tier first to load that of the look.")
 	_refresh_preset_list()
 
 ## Repopulate the saved-look picker from the engine's preset directory, keeping
@@ -3677,8 +3646,8 @@ func _build_npr() -> void:
 
 	var adv := DccWidgets.advanced(body, "contour interval")
 	_npr_slider(adv, "Interval", "contour_m", 50.0, 5.0, " m",
-		"Metres between contour veins. 0 = the reference's own automatic "
-		+ "interval (1/20th of the world's relief). Only affects Contour veins.",
+		"Metres between two contour lines. 0 picks a distance that suits the height of the world. " +
+		"Only for Contour veins.",
 		npr)
 
 	var water := DccWidgets.section(_h(), "Water")
@@ -3692,7 +3661,7 @@ func _build_npr() -> void:
 	if float(npr.get("wave_dist", 0.0)) <= 0.0:
 		npr["wave_dist"] = 1.0
 	_npr_slider(water, "Wave reach", "wave_dist", 3.0, 0.05, "×",
-		"How far the foam reaches offshore. 1× is the reference's own reach.",
+		"How far the foam reaches from the shore. 1× is normal.",
 		npr, 0.25)
 	## v2.70 (`RC_ENGINE_CHANGES.md`): a flat limited-palette look, land and
 	## water both -- see `render.rs`'s `Npr::village`. An on/off replacement,
@@ -3705,10 +3674,7 @@ func _build_npr() -> void:
 	_npr_rows["village"] = {"check": DccWidgets.toggle(water, "Village map",
 		bool(npr.get("village", false)),
 		func(v: bool): _push({"village": v}),
-		"A flat, limited-palette look: quantises the finished shaded colour "
-		+ "into a few flat bands. Pair with zero hillshade weights (the "
-		+ "\"Village\" tile under Style ▸ Look does this for you) or the bands follow "
-		+ "the shading gradient instead of reading as flat colour.")}
+		"A flat look with few colours. It works best without hill shading, as in the Village preset.")}
 
 ## One Painter (NPR) slider row. The value is held in `pending` while dragging
 ## and sent only on release (`_push({key: value})`), because a full-map
@@ -3817,11 +3783,8 @@ func _build_color_management() -> void:
 	_color_space_names = spaces
 	_color_space_pick = DccWidgets.choice(body, "Display", spaces, maxi(spaces.find(bridge.color_space()), 0),
 		func(i: int): _on_color_space(String(spaces[i])),
-		"Which display the finished map is encoded for. sRGB is the default and "
-		+ "is what almost every monitor expects. Choose Display P3 only for a "
-		+ "wide-gamut screen that is NOT colour-managing sRGB input for itself: "
-		+ "on one of those, sRGB numbers read oversaturated and these read "
-		+ "correct. On an ordinary sRGB screen it is the other way round.")
+		"The kind of screen you use. sRGB suits almost every monitor. Choose Display P3 only for a " +
+		"wide-colour screen on which the map looks too bright and saturated with sRGB.")
 
 	## **The one thing a user can get wrong here, said where the choice is
 	## made.** Verified at the symbol 2026-09-06, not taken from a document:
@@ -3842,39 +3805,17 @@ func _build_color_management() -> void:
 	## **removed from below rather than duplicated** -- two statements about
 	## exports in one section is how they drift apart.
 	DccWidgets.note(body,
-		"This picker changes the panel, not your files. Exports are written in "
-		+ "the working space: whichever display is selected here, an exported "
-		+ "map carries the same sRGB numbers. So on the wide-gamut screen "
-		+ "Display P3 is for, a file you export will not match the map you "
-		+ "exported it from -- and on an ordinary screen, or in any viewer that "
-		+ "manages colour, the file is the one that is right. That is "
-		+ "deliberate: the encoder writes no colour profile, an untagged image "
-		+ "is read as sRGB by everything, so P3 numbers in a file would be "
-		+ "misread by every consumer that converts properly and would still not "
-		+ "match this panel. Leave this on sRGB if what you send out has to "
-		+ "match what you see.")
+		"This changes the screen only. Exported maps are always written in sRGB, so with Display P3 " +
+		"an exported map can look different from the one you see here.")
 	DccWidgets.note(body,
-		"Working space: sRGB, 8 bits per channel. A fact, not a choice -- the "
-		+ "renderer composites into an 8-bit buffer, and 8-bit linear is not a "
-		+ "usable working space at that depth: it loses a significant amount of "
-		+ "its information in the darks, which is what Godot's own documentation "
-		+ "warns about too. A linear option would have to wait for the "
-		+ "high-precision pipeline, and it would arrive as a View Transform "
-		+ "beside the grade above, not as a third entry in this picker.")
+		"Maps are drawn in sRGB with 8 bits per colour.")
 	DccWidgets.note(body,
-		"Display P3 re-encodes the map raster, rivers included, and the inks the overlay "
-		+ "resolves (labels, roads, icons, pins, province borders). The interface "
-		+ "around the map, the engine-baked territory wash and the scale bar stay sRGB, "
-		+ "because Godot's compatibility renderer does no colour management.")
+		"Display P3 changes the map, its rivers and what is drawn on it: labels, roads, icons, pins " +
+		"and province borders. The windows around the map, the territory colours and the scale bar " +
+		"stay sRGB.")
 	DccWidgets.note(body,
-		"Display P3 is a real change to the numbers, not a tag: measured on a "
-		+ "2048-wide map it moves 87% of the bytes, by up to 31 levels. Greys, "
-		+ "the paper ground and the neatlines are the exception and do not move "
-		+ "at all. It also costs gradient resolution -- re-encoding 8-bit sRGB "
-		+ "into the wider P3 container collapses about 48% of the 16.7 million "
-		+ "codes, so the smoothest washes (deep sea, edge haze) can lose a "
-		+ "level. That is the 8-bit buffer's cost, and the high-precision "
-		+ "pipeline is what buys it back.")
+		"With Display P3 most colours shift a little; greys and the paper background stay the same. " +
+		"Very smooth areas, such as deep sea, can show slightly coarser steps.")
 
 ## Colour-space picker callback: set the output colour space in the engine and
 ## repaint. A refused name changes nothing. Presentation only; no generation stage

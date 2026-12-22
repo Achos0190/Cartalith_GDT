@@ -69,7 +69,7 @@ func build_into(body: Control) -> void:
 	DccWidgets.as_command(arm, "fill_area")
 	arm.tooltip_text = "Arms the fill helper: tap inside a crater or a basin to outline it, adjust the outline, then Commit."
 	arm.custom_minimum_size = Vector2(maxf(arm.custom_minimum_size.x, _tap()), maxf(arm.custom_minimum_size.y, _tap()))
-	DccWidgets.note(body, "Tap inside a crater or basin. The outline is previewed; Level, Cap and Grow reshape it; Commit paints it with the brush above as one fill, one undo step.")
+	DccWidgets.note(body, "Tap inside a crater or basin. You see the outline first; change it with Level, Cap and Grow. Commit paints it with the brush above, as one undo step.")
 	_level_s = DccWidgets.slider(body, "Level", -LEVEL_MAX_M, LEVEL_MAX_M, 5.0, level_m, "m", func(v: float):
 		level_m = v
 		_run(),
@@ -77,16 +77,16 @@ func build_into(body: Control) -> void:
 	_cap_s = DccWidgets.slider(body, "Cap", CAP_MIN_KM, CAP_MAX_KM, 0.5, 5.0, "km", func(v: float):
 		cap_km = v
 		_run(),
-		"The widest radius a breached crater's fill may reach: the cap closes the breach with an arc instead of a lobe down the gorge. Automatic until moved.")
+		"How far the colour may spread when the crater has a gap in its rim. Automatic until you move it.")
 	var auto := DccWidgets.action(body, "Automatic cap", func():
 		cap_km = null
 		_run())
-	auto.tooltip_text = "Goes back to the cap the engine chose from the crater's own rim."
+	auto.tooltip_text = "Back to the automatic limit."
 	auto.custom_minimum_size = Vector2(maxf(auto.custom_minimum_size.x, _tap()), maxf(auto.custom_minimum_size.y, _tap()))
 	_grow_s = DccWidgets.slider(body, "Grow", 0.0, GROW_MAX_KM, 0.1, cp.fill_grow_km, "km", func(v: float): cp.fill_grow_km = v,
 		"A hard stroke of this radius along the outline, so the walls up to the rim are painted too. 0 paints the fill alone.")
 	DccWidgets.toggle(body, "Land only", cp.fill_land_only, func(v: bool): cp.fill_land_only = v,
-		"Off (the default for a fill): a crater lake inside the outline is painted too. On: water keeps its colour.")
+		"Off: water inside the outline is painted too. On: water keeps its colour.")
 	var row := HFlowContainer.new()
 	row.add_theme_constant_override("h_separation", 6)
 	row.add_theme_constant_override("v_separation", 6)

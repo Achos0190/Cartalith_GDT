@@ -114,7 +114,7 @@ func unavailable_reason(layer: String) -> String:
 	## so there is nothing to show under the paint. Said rather than "no generated
 	## raster", which would be false for rock.
 	if layer.begins_with("rock_"):
-		return "no view draws the generated rock column yet (the Lithology view shows the 7 legacy classes)"
+		return "no layer shows the painted rock"
 	var view := String(ORIGINAL_VIEW.get(layer, ""))
 	if view == "":
 		return "%s has no generated raster" % layer.capitalize()

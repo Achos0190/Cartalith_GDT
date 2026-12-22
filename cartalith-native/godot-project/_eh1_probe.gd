@@ -432,10 +432,10 @@ func _run(vw: int, vh: int) -> void:
 
 	# L8. The canvas fields the column showed dashed or as routes: the dock's notes name File > New world
 	await _open_category("Planet")
-	var res_note := _find_label(_dock_scroll(), "Resolution, working and render")
+	var res_note := _find_label(_dock_scroll(), "Set the resolution and the map size")
 	_ok(res_note != null and String(res_note.text).contains("File ▸ New world"),
 		"L8: the Generate category says resolution is File > New world's")
-	var arch_note := _find_label(_dock_scroll(), "The archetype NAME")
+	var arch_note := _find_label(_dock_scroll(), "The kind of world (Earth-like")
 	_ok(arch_note != null and String(arch_note.text).contains("File ▸ New world"),
 		"L8: the Planet category says the archetype is File > New world's")
 

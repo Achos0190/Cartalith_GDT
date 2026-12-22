@@ -273,7 +273,7 @@ func _no_repair_affordance(body: Control) -> void:
 			run = b
 	_check("the one action re-runs the validators", run != null and not run.disabled)
 	if run != null:
-		_check("and says they are pure", run.tooltip_text.find("pure check") >= 0)
+		_check("and says they are pure", run.tooltip_text.find("Nothing is changed") >= 0)
 
 func _every_dash_has_a_reason(body: Control, expect_asset_dash: bool) -> void:
 	print("[6] every dash carries a reason")
@@ -297,7 +297,7 @@ func _every_dash_has_a_reason(body: Control, expect_asset_dash: bool) -> void:
 	var found := false
 	for l in _labels(body):
 		var lb := l as Label
-		if lb.text == "—" and lb.tooltip_text.find("one ordered sentence per warning") >= 0:
+		if lb.text == "—" and lb.tooltip_text.find("The message says what it is about") >= 0:
 			found = true
 	_check("the asset FIELDS dash says validate() returns strings, not a payload",
 		found)
@@ -306,7 +306,7 @@ func _map_geometry_group(body: Control) -> void:
 	print("[5] the Map geometry group, dashed")
 	var row := _label_containing(body, "Map geometry")
 	_check("the group is drawn", row != null)
-	var why := _label_containing(body, "self-intersection check")
+	var why := _label_containing(body, "does not check the shapes")
 	_check("it carries the code's own reason", why != null)
 	if why != null:
 		_check("the unclosed ring is named as NORMAL output, not an error",

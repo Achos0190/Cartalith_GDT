@@ -268,7 +268,7 @@ func build_into(parent: Control) -> void:
 	for b2 in BLENDS:
 		bl.append(String(b2["label"]))
 	_blend_ob = DccWidgets.choice(body, "Blend", bl, _blend_index(), func(i: int): blend = String(BLENDS[i]["key"]),
-		"Colour (the default): the colour's hue at the ground's own lightness -- keeps texture and relief; cannot make snow deep red. Replace: the colour itself, shaded by the relief. Multiply: a stain that only darkens. Picking a material loads its own default (glow materials use Replace).")
+		"Colour (standard) keeps the light and dark of the ground, so it cannot make snow deep red. Replace paints the colour itself, with the relief on top. Multiply only darkens. Each material starts with the way that suits it.")
 	_radius_slider = DccWidgets.slider(body, "Radius", 0.05, 25.0, 0.05, radius_km, "km", func(v: float):
 		radius_km = v
 		_refresh_ui(),

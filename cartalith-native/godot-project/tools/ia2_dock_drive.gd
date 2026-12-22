@@ -32,8 +32,8 @@ var _fails := 0
 ## The 6.4 list as the index titles them (ellipses dropped, as menu rows are). A title ending in ":" is a prefix (one
 ## row per landmark family). Changing a title here without the dock changing is the regression this list catches.
 const LISTED := {
-	"world": ["New seed", "Center landmasses", "Load heightmap", "Infer tectonics from heightmap", "Bake depth",
-		"Bake ALL levels & finalize", "Un-finalize", "Clear this world's atlas", "Erode (droplet)", "Reset dials",
+	"world": ["New seed", "Center landmasses", "Load heightmap", "Infer tectonics from heightmap",
+		"Un-finalize", "Erode (droplet)", "Reset dials",  ## the bake rows are hidden (`DccWidgets.bake_offered`)
 		"Carve fjords", "Show productivity on the map", "Show fauna on the map", "Commit to map (Sculpt)",
 		"Discard draft (Sculpt)", "World data tables", "Export GeoJSON", "PIPELINE", "SCULPT"],
 	"civilization": ["Auto-populate world", "Seed villages", "Undo village seeding", "Clear places & routes",
@@ -49,7 +49,7 @@ const LISTED := {
 }
 const PLAIN := ["dock:world.new_seed", "dock:civilization.generate_roads", "dock:world.show_fauna",
 	"dock:civilization.settlement_types", "dock:world.mode_a"]
-const NOT_PLAIN := ["dock:world.bake_depth", "dock:cartography.marker_style", "dock:cartography.style_0",
+const NOT_PLAIN := ["dock:cartography.marker_style", "dock:cartography.style_0",
 	"dock:cartography.place_this_family", "dock:cartography.apply_role_base", "dock:cartography.save_look",
 	"dock:cartography.load_look", "dock:world.sculpt_commit"]
 
@@ -189,8 +189,8 @@ func run(ctx) -> void:
 			"Q11: %s is not pinnable, with a reason (%s)" % [k, String(r.get("why_not", "no row"))])
 	var arm := idx.all().filter(func(r): return String(r["title"]).begins_with("Arm all:"))
 	_check(not arm.is_empty() and arm.all(func(r): return not bool(r["pinnable"])), "Q11: the per-family Arm all rows are not pinnable (%d)" % arm.size())
-	var refused := QuickBarWindow.add_refusal(_row(idx, "dock:world.bake_depth"))
-	_check(refused != "" and not _pinned("dock:world.bake_depth"), "Q11: the store refuses an argument row (%s)" % refused)
+	var refused := QuickBarWindow.add_refusal(_row(idx, "dock:cartography.marker_style"))
+	_check(refused != "" and not _pinned("dock:cartography.marker_style"), "Q11: the store refuses an argument row (%s)" % refused)
 
 	## 4. Real input: search, run, pin.
 	await _real_search()

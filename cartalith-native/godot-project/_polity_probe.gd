@@ -72,7 +72,7 @@ func _polity_row() -> HBoxContainer:
 	var all: Array = []
 	_walk(app.place_editor_window, all)
 	for n in all:
-		if n is HBoxContainer and (n as HBoxContainer).tooltip_text.begins_with("Which polity"):
+		if n is HBoxContainer and (n as HBoxContainer).tooltip_text.begins_with("The faction this settlement belongs to"):
 			return n
 	return null
 
@@ -293,7 +293,7 @@ func _run() -> bool:
 	if row == null:
 		return true
 	_check("tooltip: describes the land move (Protects: §5.2 item 10, prose follows behaviour)",
-		row.tooltip_text.contains("moves the settlement's land") and row.tooltip_text.contains("not undoable"))
+		row.tooltip_text.contains("Its land moves along") and row.tooltip_text.contains("cannot be undone"))
 	_check("tooltip: the old 'does not repaint' prose is gone", not row.tooltip_text.contains("does not repaint"))
 
 	# 2. cancel

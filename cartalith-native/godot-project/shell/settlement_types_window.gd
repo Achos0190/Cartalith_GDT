@@ -297,7 +297,7 @@ func _build_detail(parent: Control) -> void:
 	if age_mode == "fixed":
 		DccWidgets.number(sec, "Age (yr)", 30.0, 1000.0, 1.0, float(t.get("age_years", 100)),
 			func(v: float): SettlementTypeStore.set_field(id, "age_years", int(v)),
-			"Clamped to 30..1000 on apply, matching the settlement's own Age field (place_editor_window.gd::_build_urban).")
+			"Between 30 and 1000 years.")
 
 
 

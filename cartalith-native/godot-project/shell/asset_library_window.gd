@@ -3616,7 +3616,7 @@ func _build_inspector() -> Control:
 	rows.add_child(btn_row)
 	_insp_fit_btn = _chip(btn_row, "Fit", func(): _on_insp_fit_or_reset(true))
 	_insp_fit_btn.add_theme_font_size_override("font_size", DccTheme.FS_TINY)
-	_insp_fit_btn.tooltip_text = "Reset the transform, then re-fit to the slot's anchor (fitToBottom for base-anchored families)."
+	_insp_fit_btn.tooltip_text = "Puts the picture back and fits it to the slot."
 	_insp_reset_btn = _chip(btn_row, "Reset", func(): _on_insp_fit_or_reset(false))
 	_insp_reset_btn.add_theme_font_size_override("font_size", DccTheme.FS_TINY)
 	_insp_reset_btn.tooltip_text = "Reset scale to 1.00x and pan to (0, 0)."
@@ -3946,7 +3946,7 @@ func _refresh_inspector() -> void:
 		var tc := _segment(_insp_tags, String(t), Callable())
 		tc.disabled = true
 		## Backed by `as_batch_tag`.
-		tc.tooltip_text = "Tags are added in batch; removing one is not available yet."
+		tc.tooltip_text = "You can add tags to several at once. Tags cannot be removed."
 	var add_tag := _segment(_insp_tags, DccIcons.SYMBOLS["add"], func(): _on_tag_focused())
 	## Backed by `as_batch_tag` on the focused slot.
 	add_tag.tooltip_text = "Add tag(s) to this slot."
@@ -5334,12 +5334,12 @@ func _build_slicer_modal() -> void:
 		"Crops each cell to its content, using the same transparency threshold as Skip empty cells.")
 	_slicer_skip = _slicer_check(side, "Skip empty cells", true,
 		func(v: bool): _slice_skip_empty = v; _refresh_slicer_summary(),
-		"isBlank: a cell with no pixel over alpha 8 is dropped rather than added. On by default, as in the reference.")
+		"Leaves out cells that are empty.")
 	## `background → transparent` -- the reference's *own* second pixel toggle
 	## (`#alChEnable`/`#alChTol`), which the canvas omits. Real, so it is here.
 	_slicer_chroma = _slicer_check(side, "Background → transparent", false,
 		func(v: bool): _slice_chroma = v; _refresh_slicer_summary(),
-		"applyChroma: pixels within Tolerance of the keyed colour have their alpha zeroed, per cell.")
+		"Makes the chosen background colour transparent, within Tolerance.")
 	var chroma_row := _slicer_row(side, "Key · tol")
 	_slicer_chroma_color = ColorPickerButton.new()
 	_slicer_chroma_color.color = Color(1, 1, 1)
@@ -5448,7 +5448,7 @@ func _build_slicer_modal() -> void:
 	_slicer_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_slicer_summary.custom_minimum_size.x = W_SLICER_SIDE - 32
 	## Backed by `cartalith-assets::slicer`, a port of the reference's SpriteSheetImporter.
-	_slicer_summary.tooltip_text = "Every control here is live. The grid, the cell detection and the slice itself all run in the engine; the overlay draws the exact rectangles the slice will cut. Slicing is non-destructive -- the sheet stays loaded, so you can re-slice it with different settings."
+	_slicer_summary.tooltip_text = "Cuts the sheet along the lines you see. The sheet stays open, so you can cut it again with other settings."
 	side.add_child(_slicer_summary)
 
 	var foot := HBoxContainer.new()
@@ -5700,7 +5700,7 @@ func _refresh_slicer_summary() -> void:
 	if _slicer_summary == null or _slice_btn == null:
 		return
 	if not _sheet_loaded:
-		_slicer_summary.text = "Choose a sheet, then set the grid. Slicing is non-destructive; the sheet stays loaded for a re-slice."
+		_slicer_summary.text = "Choose a sheet, then set the grid. You can cut it again as often as you like."
 		_slice_btn.text = "Slice"
 		_slice_btn.disabled = true
 		_slice_btn.tooltip_text = "Choose a sprite sheet first."

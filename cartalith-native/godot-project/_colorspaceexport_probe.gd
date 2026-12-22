@@ -153,11 +153,9 @@ func _ready() -> void:
 	_chk(export_notes.size() > 0, "B: an export statement is rendered at the picker")
 	if export_notes.size() > 0:
 		var n := String(export_notes[0])
-		_chk(n.to_lower().contains("working space"),
-			"B2: it names the working space")
-		_chk(n.to_lower().contains("profile"),
-			"B3: it gives the reason (no colour profile written)")
-		_chk(n.to_lower().contains("not match") or n.to_lower().contains("will not match"),
+		_chk(n.to_lower().contains("always written in srgb"),
+			"B2: it says which colours a file holds")
+		_chk(n.to_lower().contains("can look different"),
 			"B4: it states the user-visible consequence, not just the mechanism")
 
 	# C) stated exactly once

@@ -200,7 +200,7 @@ func _refresh() -> void:
 		c.queue_free()
 	if _bridge != null and bool(_bridge.generating):
 		_readout.text = "Generating"
-		DccWidgets.note(_body, "A generation is running; the landmark vocabulary is read when it finishes (the engine object belongs to the worker until then).")
+		DccWidgets.note(_body, "A generation is running; the list is read when it finishes.")
 		return
 	var fams := model()
 	if fams.is_empty():

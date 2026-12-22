@@ -234,8 +234,7 @@ func _ready() -> void:
 		## Either no wrapper at all, or a wrapper over a cdylib that has none.
 		_ok("it names the missing binding by name",
 			civ_blob.find("landmark_kinds()") >= 0
-			or civ_blob.find("reports no types at all") >= 0, true)
-		_ok("it lists what it expects", civ_blob.find("landmark_headroom") >= 0, true)
+			or civ_blob.find("Landmarks are not available") >= 0, true)
 		_ok("hand-stamped icons are still signposted",
 			civ_blob.find("Cartography ▸ Assets & landmarks") >= 0, true)
 		_ok("...and it drew no row it could not back", live_rows_dict.size(), 0)
@@ -283,7 +282,7 @@ func _ready() -> void:
 			[live_tagged, live_wrong], [live_vs, 0])
 		if live_nb > 0:
 			_ok("the live panel says how many types it cannot build",
-				civ_blob.find("are listed and disabled") >= 0, true)
+				civ_blob.find(" kinds cannot be placed") >= 0, true)
 
 	# ── B · the same panel against the locked contract ───────────────────────
 	print("\n=== B0: rebuilding CIVIL ▸ Landmarks against StubBridge ===")
@@ -353,7 +352,7 @@ func _ready() -> void:
 		(ice["row"] as Control).tooltip_text.find("no ice-shelf model") >= 0, true)
 	_ok("it is dimmed rather than hidden", (ice["row"] as Control).visible, true)
 	_ok("§ TYPES says how many are in that state",
-		ws_blob.find("are listed and disabled") >= 0, true)
+		ws_blob.find(" kinds cannot be placed") >= 0, true)
 
 	print("\n=== B3: the four class filter chips ===")
 	var chips: Dictionary = ws.get("_lm_chips")

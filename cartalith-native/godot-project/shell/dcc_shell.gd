@@ -2967,9 +2967,7 @@ func _refresh_menu_squares() -> void:
 	_menu_redo_btn.disabled = not can_redo
 	## The disabled-state messages name the missing/false `WorldGen.redo_available()` binding.
 	if not bound and not can_redo:
-		_menu_redo_btn.tooltip_text = ("Redo. This build of the app is missing the redo "
-			+ "feature -- almost always because the native library is older than this shell. "
-			+ "Rebuild it.")
+		_menu_redo_btn.tooltip_text = ("Redo is not available.")
 	elif can_redo:
 		var redo_name: String = String(call("redo_target_label")) if routed else bridge.redo_label()
 		_menu_redo_btn.tooltip_text = "Redo %s (Ctrl+Shift+Z or Ctrl+Y)" % redo_name
@@ -6615,7 +6613,7 @@ func _refresh_viewport_context() -> void:
 		## and the first stage tick, so the chip says the state without inventing
 		## a stage number for it.
 		text = ("GENERATING — STAGE %02d" % _vp_stage) if _vp_stage > 0 else "GENERATING"
-		tip = "A generation run is in flight. Stage numbers come from the engine's own generation_stage tick."
+		tip = "The world is being generated. The number is the stage it is working on."
 	elif _active_domain == "world" and active_mode("world") == "b" and String(get("armed_tool")) == "paint":
 		## Arm 2's PAINT form -- a deliberate divergence from the design's string
 		## (DECISIONS.md 7p). WORLD's mode `b` holds BOTH Sculpt and Paint
@@ -6630,7 +6628,7 @@ func _refresh_viewport_context() -> void:
 	elif _active_domain == "world" and active_mode("world") == "b":
 		## Arm 2, verbatim.
 		text = "SCULPT · DRAFT"
-		tip = "Sculpt is armed. Stamps are a draft until they are committed; the height field under them is unchanged."
+		tip = "Sculpt is on. Your stamps are a draft; the land changes when you commit."
 	else:
 		## Arms 3 and 4. `stale_stages()` refuses mid-generation and answers `{}`
 		## for a world-less session, which is also the honest "nothing is stale".
@@ -6643,7 +6641,7 @@ func _refresh_viewport_context() -> void:
 			return
 		if bridge == null or not bridge.has_world:
 			text = rail
-			tip = "No world yet. Generate one and this chip reports whether the map still rests on the last full pass."
+			tip = "No world yet. Once there is one, this shows whether the map is up to date."
 		elif _active_domain != "world":
 			## **The verdict is WORLD's alone.** `ENV:1889` applies
 			## `EDITED`/`RESOLVED` only under `s.domain === 'WORLD'`; every other
@@ -6662,14 +6660,11 @@ func _refresh_viewport_context() -> void:
 			var stale: Dictionary = bridge.stale_stages()
 			text = "%s · %s" % [rail, "EDITED" if not stale.is_empty() else "RESOLVED"]
 			if stale.is_empty():
-				tip = ("Every stage the graph tracks has re-run since the last edit, so the map "
-					+ "is what the current parameters produce.")
+				tip = ("The map is up to date with the settings.")
 			else:
 				var names: Array = stale.keys()
 				names.sort()
-				tip = ("Stale: %s. The design's own chip names the stage NUMBER here; this port's "
-					+ "stage graph is keyed by name and has no index, so the verdict is reported "
-					+ "and the number is not invented. Recompute from the status bar to settle it.") \
+				tip = ("Out of date: %s. Press Recompute in the status bar.") \
 					% ", ".join(names)
 	host.set_viewport_context(text, tip)
 
@@ -6829,7 +6824,7 @@ const TL_LAYERS := [
 ## toggles are *intended* rather than an oversight, and the owner fixed both the
 ## note and where it has to sit ("note on the timeline"). Drawn on the strip by
 ## `app.gd::_fill_timeline_strip()` and repeated as each pill's tooltip.
-const TL_LAYER_NOTE := "they record which layer you want; no layer renders yet"
+const TL_LAYER_NOTE := "saved, but not drawn on the map"
 
 ## Emitted whenever the cursor, the speed, the run state or a layer toggle
 ## moves -- the one notification both views rebuild on, so neither has to know
@@ -10775,10 +10770,10 @@ func _build_phone_overflow() -> Control:
 	panel.add_child(col)
 	## Both absent-reason strings name the missing `DccApp.save_project`/`close_project` methods.
 	_phone_overflow_saved = _phone_overflow_row(col, "Save project", "save_project",
-		"This build of the app can't save.")
+		"This version of the app can't save.")
 	_phone_overflow_theme = _phone_overflow_row(col, "Theme", "toggle_theme", "")
 	_phone_overflow_row(col, "Close world", "close_project",
-		"This build of the app can't close the world.")
+		"This version of the app can't close the world.")
 
 	overlay.add_child(panel)
 	overlay.visible = false
@@ -11274,10 +11269,10 @@ func _run_search_command(d: Dictionary, close_fn: Callable) -> void:
 func reveal_param(key: String) -> String:
 	var panel: Control = _workspace_panels.get("world")
 	if panel == null or not panel.has_method("param_category"):
-		return "This build has no parameter dock to open."
+		return "The settings cannot be opened from here."
 	var cat := String(panel.call("param_category", key))
 	if cat == "":
-		return "This parameter has no control in the dock."
+		return "This setting has no control."
 	var shown := _show_dock_category("world", cat)
 	if shown != "":
 		return shown
@@ -12099,8 +12094,7 @@ func _open_phone_undo_popover() -> void:
 	var rows: Array = bridge.undo_ledger() if bridge != null else []
 	if rows.is_empty():
 		var empty := DccTheme.label(
-			"Nothing committed this session. A generate, a load, a Sculpt or Paint commit, "
-			+ "a carve or a territory commit all enter here.", "text_ghost", _pscale(10))
+			"Nothing yet. What you do to the world is listed here.", "text_ghost", _pscale(10))
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var epad := MarginContainer.new()
 		epad.add_theme_constant_override("margin_left", _pscale(14))

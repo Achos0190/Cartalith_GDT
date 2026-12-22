@@ -317,15 +317,15 @@ const PATTERN_RULE_BOTTOM := 12  ## Space below either `.rule`, 12 in both margi
 ## Prose, not data: each line describes what the route actually does today, and
 ## every one was checked against the code it names in this pass.
 const PANE_PURPOSE := {
-	"import_heightmap": "a PNG becomes the elevation field, with a tectonic substrate inferred under it",
-	"import_gis": "read a FeatureCollection into the world — settlements and faction territory are placed; ways, rivers, poi features and provinces are counted but not yet placed",
-	"import_world": "a .ctl project archive replaces the whole world — the same loader as File ▸ Open project…",
+	"import_heightmap": "a PNG becomes the heights of the world; plates are worked out from it",
+	"import_gis": "read a GeoJSON file into the world: settlements and faction territory are placed; ways, rivers, points of interest and provinces are only counted",
+	"import_world": "a .ctl project replaces the whole world, like File ▸ Open project…",
 	"import_assets": "routes to Assets ▸ Import asset pack .zip… or Assets ▸ Import folder of art…",
-	"export_maps": "the Region-select marquee as a zipped tile grid, or the whole world as an XYZ / TMS / WMTS tile pyramid",
+	"export_maps": "the area marked with Region select, or the whole world, as map tiles",
 	"export_gis": "every generated entity as one document — settlements, ways, rivers, territory, provinces",
-	"export_world": "the whole world as a colour raster, a heightmap and a channel atlas",
+	"export_world": "the whole world as a map picture, heights and data pictures",
 	"export_assets": "routes to the Asset library's own Export pack .zip…",
-	"val_defs": "run every validator the engine has over the definitions it has — nothing is written back",
+	"val_defs": "checks the definitions; nothing is changed",
 }
 
 ## Export ▸ GIS / GeoJSON's INCLUDE row: the entity groups this window can name,
@@ -382,7 +382,7 @@ const ROUTES: Array[Dictionary] = [
 	{"group": "Import", "id": "import_assets", "label": "Assets", "badge": "→ Assets", "kind": "route",
 		"sub": "routes to the Assets menu"},
 	{"group": "Export", "id": "export_maps", "label": "Maps", "badge": "tiles", "kind": "live",
-		"sub": "marquee grid · or world pyramid, XYZ/TMS/WMTS"},
+		"sub": "marked area · or whole world, XYZ/TMS/WMTS"},
 	{"group": "Export", "id": "export_gis", "label": "GIS / GeoJSON", "badge": ".geojson", "kind": "live",
 		"sub": "whole world · planar km"},
 	{"group": "Export", "id": "export_world", "label": "World Data", "badge": "map + atlas", "kind": "live",
@@ -402,15 +402,15 @@ const GROUP_ORDER: Array[String] = ["Import", "Export", "Validation"]
 # ---------------------------------------------------------------------------
 
 ## Disclosure under the Scheme row (Export ▸ Maps): which schemes export the marquee and which the whole-world pyramid. Prose, not a value; keep it in step with `TX_SCHEMES`.
-const SCHEME_NOTE := "grid + index.json exports the Region-select marquee as a flat row/column grid of height and colour tiles plus tiles/index.json (region_export_tiles). XYZ, TMS and WMTS export the WHOLE world's LOD pyramid, levels 0..N, as PNG tiles plus a tiles.json manifest (slippy_export_tiles): XYZ is z/x/y with row 0 at the top, TMS flips y, WMTS is TileMatrixSet/TileMatrix/TileRow/TileCol. There is no CRS -- tiles sit on the world's own planar cell grid, so a web client needs a flat CRS such as Leaflet's L.CRS.Simple."
+const SCHEME_NOTE := "grid + index.json exports the area marked with Region select, as height and colour tiles in rows and columns. XYZ, TMS and WMTS export the whole world in zoom levels, for web maps. The tiles use the world's own flat grid, so choose a flat coordinate system in your web map, such as L.CRS.Simple in Leaflet."
 
 ## The OUTPUT checkboxes around the viewer page. The pyramid export writes
 ## `leaflet-preview.html` beside tiles.json (`cartalith_io::slippy::
 ## leaflet_preview_html`, 2026-09-23); the marquee grid does not, and nothing
 ## writes a style.json.
-const PREVIEW_NOTE := "The pyramid export (XYZ / TMS / WMTS) always writes leaflet-preview.html beside tiles.json: a Leaflet page on L.CRS.Simple that addresses the archive's own tiles -- unzip and open it in a browser. The grid + index.json scheme is not a slippy pyramid, so it has no viewer page."
+const PREVIEW_NOTE := "XYZ, TMS and WMTS also write leaflet-preview.html. Unzip the file and open that page in a browser to look at the map."
 ## Disclosure under the CRS row: the export stays in the world's own cell grid; its own text cites the deleted Conversion group (`GUI_GAP_REGISTER.md` §7.4) as the reason there is no reprojection.
-const CRS_NOTE := "The export is in the world's own cell grid. Cartalith does not reproject: no import or export carries a coordinate system."
+const CRS_NOTE := "The export uses the world's own flat grid, without real-world coordinates."
 
 ## What a tile holds (`region_export::tile_png_bytes`: a hill shading of the tile's own heights; the map view draws the
 ## rest itself, OUTSTANDING R11).
@@ -422,10 +422,10 @@ const LAYER_NOTE := "Tiles show terrain only."
 
 ## The document carries this same sentence as its own `note` property, verbatim
 ## from the reference, so a consumer reading the file learns it too.
-const GEOJSON_CRS_NOTE := "Coordinates are local planar kilometres (east, north) at this world's own scale, with north up -- not WGS84 longitude/latitude. RFC 7946 assumes WGS84, but a procedurally generated world has no true georeference; the reference makes the same call, and the document says so in its own note property."
+const GEOJSON_CRS_NOTE := "Coordinates are kilometres on this world's flat map, with north up. They are not degrees of longitude and latitude."
 
 ## Disclosure under the GeoJSON INCLUDE chips: which layers come from the civilisation layer and which source (generated world, reopened project, legacy .zip) carries them. See the correction note after it.
-const GEOJSON_CIV_NOTE := "Settlements, ways, territory and provinces come from the civilisation layer. A generated world and a reopened project both carry it, and so does a legacy .zip save for its settlements and painted territory -- not its ways, which that import does not bring in yet. Rivers are traced from the drainage network, which a generated world holds and a project saved since 2026-09-24 keeps; a project saved before then, and a legacy .zip save, export their settlements, roads and borders without rivers. Landmarks and pins are not exported yet, so there is no poi layer: every exported place is a settlement."
+const GEOJSON_CIV_NOTE := "Settlements, ways, territory, provinces and rivers. An older file (.zip) has no ways, and a world from an older file has no rivers. Landmarks and pins are not exported."
 ## Civ/river sentences corrected 2026-09-24 (ALIGNMENT_AUDIT Part 1 A1):
 ## `geojson_bridge.rs::export_geojson` reads `self.civ` whatever the source
 ## (a reopened .ctl project restores it) and traces rivers only for
@@ -633,13 +633,13 @@ var _gis_doc_layers: Dictionary = {}
 ## screen's vector rivers at their own resolution and draw water with the
 ## screen's smooth shoreline (`render::paint_vector_rivers`,
 ## `BakeFields::with_shore_field`). The re-render claim is `render::bake_rect`'s.
-const WD_RASTER_NOTE := "The export re-renders the map at each output pixel's own position -- materials, hillshade, shading, the paper ground and the plate frame -- so an 8K export carries four times the material detail of a 2K one rather than the same picture resampled. Rivers are drawn from the same smooth vector lines the screen draws, in the style's own river treatment, at the export's own resolution, and water uses the screen's smooth shoreline, so coasts and lake shores do not step."
+const WD_RASTER_NOTE := "The map is drawn anew at the chosen size, so a larger export shows more detail and smooth coasts and rivers."
 ## Disclosure for the tiles option (World Data): says the raster is rendered once either way and only the file layout differs.
-const WD_TILES_NOTE := "Writes tile_{row}_{col}.png plus index.json instead of one file. The raster is rendered ONCE either way and only the file layout differs, so this cannot change what the map looks like -- unlike the original, which re-renders per tile because a browser canvas has a hard area cap that the desktop and Android apps do not have."
+const WD_TILES_NOTE := "Writes the picture as a set of tiles with an index file, instead of one file. The picture is the same."
 ## Disclosure for the channel-atlas option (`chanAtlasChk`): lists the files it writes.
-const WD_ATLAS_NOTE := "chanAtlasChk: soil fertility, water access and carrying capacity in one RGB8 PNG; settlement suitability in another; the fifteen resource potentials three to a file; biome and lithology indices in a third -- plus atlas/index.json documenting which channel of which file holds which field. Data at grid resolution, not a picture. The Köppen channel is documented and left at zero: this port retains no Köppen raster, exactly as the reference leaves it null when state.climate.seasons never built one."
+const WD_ATLAS_NOTE := "Data as pictures for other programs: soil, water, room for people, suitability for towns, the fifteen resources, biome and rock. A list in atlas/index.json says which colour channel holds what. The climate-zone (Köppen) channel is always empty."
 ## Disclosure for the layer-previews option (`layersPreviewChk`, `_wd_layers`): the four previews written into a `layers/` folder.
-const WD_LAYERS_NOTE := "layersPreviewChk: the reference's own four human-viewable previews of the f32 data layers -- biome, hillshade, temperature, rainfall -- written into a layers/ folder beside whatever this run just wrote. Each is built from the pass the reference's own layerBytes(mode, debug) branch would have taken: bake_rect for biome, render::hillshade_raster for renderNow's mode==='shade' branch, and the temp/rain debug rasters, which are whole-image palette replacements rather than overlays because the reference's debugOpacity defaults to 1. Always at the GRID's size, not the raster width above: the .f32 blobs these preview are one value per cell, and the README line calls them reference only. Generated worlds only."
+const WD_LAYERS_NOTE := "Also writes four small pictures to look at: biome, hill shading, temperature and rainfall. They have the size of the world's grid. Only for a generated world."
 ## Disclosure that this route writes loose files and not a project .zip (`cartalith_io::write_save` exists; the full `exportZip` archive is not assembled here).
 const WD_ZIP_NOTE := "Writes separate files. To save the whole project, use File ▸ Save."
 
@@ -964,7 +964,7 @@ func _build_rail() -> Control:
 	_foot_last_run = DccTheme.mono_label("", "text_ghost", DccTheme.FS_TINY)
 	_foot_last_run.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_foot_last_run.custom_minimum_size.x = _rail_text_w()
-	_foot_last_run.tooltip_text = "Session-scoped. No run history is persisted anywhere (DccSettings stores storage roots and window state only), so this resets when the app closes."
+	_foot_last_run.tooltip_text = "This list is cleared when the app closes."
 	foot.add_child(_foot_last_run)
 	return wrap
 
@@ -1639,7 +1639,7 @@ func _include_chips(row: Control) -> void:
 			tip = String(got.get("why", ""))
 		if not carried:
 			tip = ("%s\n\n" % tip if tip != "" else "") \
-				+ "Not written by this format: export_geojson emits settlement, poi, way, river, territory and province layers, and there is no %s layer among them." % key
+				+ "This format has no %s layer." % key
 		elif has_count:
 			tip = String(got.get("how", ""))
 		_pill(flow, text, bg, ink, tip)
@@ -1658,7 +1658,7 @@ func _gis_count(key: String) -> Dictionary:
 	## A reopened .ctl project restores its civilisation layer, and a legacy
 	## .zip save brings its settlements and painted territory in (owner Ruling
 	## AU) but not its ways or provinces. Corrected 2026-09-24.
-	var civ_absent := "None. Either this world has none (they were cleared, or never placed), or it was opened from a legacy .zip save, whose import brings in settlements and painted territory but no ways or provinces -- this window cannot tell those apart. Either way there is nothing of this group to write."
+	var civ_absent := "None in this world, so nothing of this kind is written."
 	match key:
 		"settlements":
 			## EngineBridge.settlements() -> get_settlements(), the same list
@@ -1698,11 +1698,11 @@ func _gis_count(key: String) -> Dictionary:
 			## h, 2), w, None) pair -- river_entities() calls it on one
 			## side, export_geojson() on the other.
 			var n: int = _bridge.rivers(2).size()
-			return {"count": n, "how": "Rivers of at least the exported channel order. Built from the same trace as the exported file's river lines, so the count and the written document always agree by construction, not by coincidence. The receipt still measures the file itself."} if n > 0 else {"why": "There are no rivers to export. A loaded .zip save keeps no river channels, a generation may still be running, or the world has no river of that order. The exported file carries no river either way."}
+			return {"count": n, "how": "The rivers that are written; the smallest streams are left out."} if n > 0 else {"why": "There are no rivers to export. A loaded .zip save keeps no river channels, a generation may still be running, or the world has no river of that order. The exported file carries no river either way."}
 		"provinces":
 			## EngineBridge.provinces() -> get_provinces().
 			var n: int = _bridge.provinces().size()
-			return {"count": n, "how": "Provinces defined in this world. A province with no cells in the province raster contributes no shape."} if n > 0 else {"why": civ_absent}
+			return {"count": n, "how": "The provinces of this world."} if n > 0 else {"why": civ_absent}
 		"landmarks":
 			## EngineBridge.landmarks(), the last landmark pass's placements.
 			var n: int = _bridge.landmarks().size()
@@ -1725,7 +1725,7 @@ func _gis_count(key: String) -> Dictionary:
 			if not carried_any:
 				return {"why": "The belief layer has not run. No faith figures exist until it does (Civilisation ▸ Religion), and 0 faiths is a different answer from 'not run' -- the same distinction the Civilisation faith count makes."}
 			return {"count": seen.size(), "how": "Faiths with at least one adherent, the unaffiliated group excluded -- the same measure as the Civilisation faith count."}
-	return {"why": "No source in this shell reports this group."}
+	return {"why": "Unknown."}
 
 ## The form region. A `match` that falls through to nothing for every route
 ## whose form would have to be invented -- which is most of them, and is the
@@ -1777,7 +1777,7 @@ func _pattern_prose(col: Control, route: Dictionary) -> void:
 		"import_heightmap":
 			if _bridge != null and _bridge.import_api:
 				DccWidgets.note(col,
-					"Reads a PNG heightmap (white = high), resamples it to the working grid at the image's own aspect ratio, and infers a tectonic substrate from its morphology so lithology, resources and settlement have something to read -- the reference's Import ▸ Load heightmap… followed by Infer tectonics from heightmap. Scale (width, peak) comes from New world…, exactly as the reference's own calibrate step reuses its generate form.")
+					"Reads a PNG as heights (white is high) and works out the plates, rocks and resources that fit them. The width and the highest peak come from File ▸ New world.")
 			else:
 				DccWidgets.note(col,
 					"Heightmap import is not available in this version of Cartalith.")
@@ -1788,11 +1788,11 @@ func _pattern_prose(col: Control, route: Dictionary) -> void:
 			## 2026-09-24 (ALIGNMENT_AUDIT Part 2 B9) -- landmarks exist; the
 			## import simply places no landmark from a poi feature.
 			DccWidgets.note(col,
-				"Reads a FeatureCollection and places what it can: a settlement feature (bounds/occupied/water gates, same as the Settlement tool) and a territory polygon (rasterised cell by cell). A feature naming a faction this world doesn't have creates it -- by its imported name, never a fuzzy remap, never silently dropped to unclaimed.")
+				"Places the settlements and the territory of factions from the file. A faction this world does not have is made, under the name in the file.")
 			DccWidgets.note(col,
-				"Imported territory is laid down as Territory paint: it survives Recompute civilisation, a later Territory stroke paints over it, and a subtract stroke over it shows the computed owner again. A territory polygon naming no faction is skipped, because paint cannot force a cell unclaimed.")
+				"Imported territory counts as painted territory: it survives Recompute civilisation, and the Territory tool can change it. Territory without a faction is skipped.")
 			DccWidgets.note(col,
-				"poi, way, river and province features are read and counted but not placed: the import does not turn a poi feature into a pin or a landmark yet, a way needs real settlement endpoints an import doesn't carry, a river is generated hydrology rather than user data, and a province must stay inside its own faction's territory in a way an arbitrary polygon isn't checked against. The result after importing names each one.")
+				"Points of interest, ways, rivers and provinces are counted but not placed. The result after the import names each of them.")
 			DccWidgets.note(col,
 				"Coordinates are read as this world's own planar kilometres regardless of what the document's own CRS property claims -- the only coordinate system a generated world has.")
 		"import_world":
@@ -1811,7 +1811,7 @@ func _pattern_prose(col: Control, route: Dictionary) -> void:
 			## `cartalith_engine::geojson`, which is golden-verified
 			## character-for-character against the reference's own document.
 			DccWidgets.note(col,
-				"Writes the whole world as one GeoJSON FeatureCollection: settlements, roads, sea lanes, rivers (Strahler order 2 and up), faction territory and provinces, each tagged with its own layer property.")
+				"Writes the whole world to one GeoJSON file: settlements, roads, sea lanes, rivers, territory and provinces.")
 			DccWidgets.note(col, GEOJSON_CRS_NOTE)
 			DccWidgets.note(col, GEOJSON_CIV_NOTE)
 		"export_assets":
@@ -1927,8 +1927,8 @@ func _receipt_absent_reason(route: Dictionary) -> String:
 	if String(route.get("kind", "")) == "route":
 		return "— this route hands off to another window, which reports its own result on the app status line. Nothing runs here to receipt."
 	if String(route["id"]).begins_with("import_"):
-		return "— this route hands the file to the shell's own importer; the result lands on the app status line and in the world itself, not in a receipt here."
-	return "— no export has run on this route in this session. Run history is not kept, so this starts empty at every launch rather than showing a remembered figure."
+		return "— the result appears in the status line and on the map, not here."
+	return "— no export yet since the app started."
 
 ## The newest run recorded for one route, or `{}`. `_runs` is session-scoped and
 ## shared across routes, so entries carry the route they belong to.
@@ -1983,7 +1983,7 @@ func _pattern_actions(route: Dictionary) -> void:
 			var go_import := DccWidgets.chip(_pane_footer, "Import GeoJSON…", func():
 				_pick_geojson_import(), true, 16, 6)
 			go_import.disabled = _bridge == null or not _bridge.has_world
-			go_import.tooltip_text = ("parse_geojson -> geojson_apply -> apply_geojson_document. An unknown faction is created; see the notes above for what isn't placed yet."
+			go_import.tooltip_text = ("Unknown factions are made. See the notes above for what is not placed."
 				if not go_import.disabled else "No world is loaded -- generate or open one first.")
 		"import_world":
 			_footer_note("replaces the whole world")
@@ -2012,7 +2012,7 @@ func _pattern_actions(route: Dictionary) -> void:
 			reveal.tooltip_text = ("Opens %s in the file manager." % wrote.get_file()
 				if wrote != "" else
 				("A touch build has no desktop file manager to open." if DccTheme.is_touch()
-					else "Nothing has been written on this route yet."))
+					else "Nothing written yet."))
 			var go := DccWidgets.modal_safe(_pane_footer, "Export", func():
 				_run_geojson_export_here())
 			go.disabled = _bridge == null or not _bridge.has_world
@@ -2148,11 +2148,11 @@ const CHECKS_STRETCH: Array[float] = [0.8, 0.9, 1.3, 1.8, 3.9, 2.3]
 
 ## `FIELDS`' dash reason on an asset row. The engine call behind it is
 ## AssetLibrarySession::validate(), which returns Vec<String>.
-const CHECKS_ASSET_FIELDS_NOTE := "The asset checker returns one ordered sentence per warning, with the subject inside the sentence, not a separate field list. There is no field list to put here, so this is a dash rather than a guess."
+const CHECKS_ASSET_FIELDS_NOTE := "The message says what it is about."
 
 ## `FIELDS`' dash reason on a conflicting row. Source: ValidationState::Conflicting
 ## in travel_library.rs.
-const CHECKS_CONFLICT_FIELDS_NOTE := "A conflict is reported as sentences, not field names -- \"every detected conflict, as a human-readable sentence\". The fields it is between are named inside the message."
+const CHECKS_CONFLICT_FIELDS_NOTE := "The message says what it is about."
 
 ## `NAME`'s dash reason on an asset row whose pack has no name.
 ## Source: as_pack_info().name is the empty string.
@@ -2167,7 +2167,7 @@ const CHECKS_ASSET_NAME_NOTE := "The pack has not been named. That absence is it
 ## The unclosed-ring behaviour is cartalith-spatial/src/geo.rs (ring_area omits the
 ## closing segment by design; golden_parity_geo.rs asserts the unclosed shape).
 ## Winding is imposed, never checked, by ensure_ccw.
-const CHECKS_GEOMETRY_NOTE := "Cartalith has no check for the validity of map geometry, and that is deliberate rather than a to-do. The only self-intersection check it has covers city blocks, not territory, coastline or province outlines, and cannot be run from here. An unclosed outline is normal output for the traced rings, so reporting one as an error would be wrong, not merely missing. Ring direction is not checked either: a winding direction is set when rings are built, and nothing reports one as invalid."
+const CHECKS_GEOMETRY_NOTE := "Cartalith does not check the shapes of borders and coasts."
 
 ## The four travel-definition validators, as this pane needs them. The asset
 ## one is a single session rather than a list and is drawn separately.
@@ -2305,7 +2305,7 @@ func _checks_summary(col: Control, run: Dictionary) -> void:
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_child(l)
 	DccWidgets.note(col,
-		"Nothing on this route needs a generated world: the travel library starts with its stock entries and the asset library belongs to the session. All five validators only read; nothing here writes.")
+		"These checks need no world. They only read; nothing is changed.")
 
 ## The all-clear, with the counts. **Not an empty pane**: a blank body and a
 ## build that cannot ask look identical, and the difference between "nothing
@@ -2505,7 +2505,7 @@ func _checks_actions() -> void:
 	## validate_party_preset and AssetLibrarySession::validate().
 	## Disabled reason names the missing engine entry points:
 	## WorldGen::tl_list and WorldGen::as_validate.
-	run.tooltip_text = ("Re-checks all five travel and asset validators. Each is a pure check over state already in memory, so re-running them costs nothing and cannot fail differently."
+	run.tooltip_text = ("Runs all five checks again. Nothing is changed."
 		if not run.disabled
 		else "Validators are not available in this version of Cartalith.")
 
@@ -2655,10 +2655,10 @@ func _build_wd_raster_column(col: Control, api: bool) -> void:
 	var dim_row := _row(col, "Output size")
 	if est.is_empty():
 		_well_label(dim_row, "no world",
-			"Generate or load a world first -- bake_dims needs the grid to keep the export at the world's own aspect ratio.")
+			"Generate or open a world first.")
 	else:
 		_well_label(dim_row, "%d × %d px" % [int(est.get("width", 0)), int(est.get("height", 0))],
-			"WorldGen::export_raster_estimate -> render::bake_dims, the reference's own Math.round(W*GH/GW).")
+			"The size of the picture, in the proportions of the world.")
 
 	_build_wd_space_row(col)
 
@@ -2702,7 +2702,7 @@ func _build_wd_atlas_column(col: Control, api: bool) -> void:
 	## atlas/index.json, which is not a PNG and is not counted here.
 	_check(col, "Habitat · settlement · resources · classes", true, func(): pass,
 		"8 PNGs" if gen else "", false,
-		"Every group the reference's channelAtlasGroups builds, and there is no option to omit one: an atlas missing a documented channel is worse than no atlas. A group whose every channel is empty is dropped rather than written black -- channel_atlas::entries' own rule.")
+		"All groups of data are written. A group without any data is left out.")
 	if not gen:
 		DccWidgets.note(col,
 			"Generate or open a world first.")
@@ -2715,7 +2715,7 @@ func _build_wd_output_column(col: Control, api: bool) -> void:
 	_col_header(col, "OUTPUT")
 	var dest_row := _row(col, "Folder")
 	_well_label(dest_row, DccSettings.storage_root("exports"),
-		"DccSettings' own exports root -- the same folder Export ▸ Maps and Export ▸ GIS write into.")
+		"The export folder. All exports go there.")
 	## The owner, 2026-09-07, of this window and of Storage locations: *"it just
 	## accepts a path, it doesn't open a file explorer or browser to manually
 	## navigate and appoint."* Measured on this route the same day: it was the
@@ -2730,7 +2730,7 @@ func _build_wd_output_column(col: Control, api: bool) -> void:
 	if api and not est.is_empty():
 		var peak_row := _row(col, "Peak memory")
 		_well_label(peak_row, _fmt_bytes(int(est.get("peak_bytes", 0))),
-			"3 bytes per output pixel for the raster, 4 for the local-contrast pass' luma and 16 for its blur buffers -- 23 B/px, measured at 21.7. Reported by the engine, not modelled here -- at 16K and 32K the export is refused outright if the device cannot hold it.")
+			"The memory this export needs. A 16K or 32K export is refused when the device cannot hold it.")
 		var px_row := _row(col, "Pixels")
 		_well_label(px_row, "%.1f MP" % (float(est.get("pixels", 0)) / 1_000_000.0))
 
@@ -2753,13 +2753,12 @@ func _build_wd_footer(api: bool) -> void:
 		_pick_atlas_destination(), false, 16, 6)
 	atlas.disabled = not gen
 	if not gen:
-		atlas.tooltip_text = "Generate a world first -- the atlas' fields are all derived from the tectonic substrate."
+		atlas.tooltip_text = "Generate or open a world first."
 	var go := DccWidgets.chip(_pane_footer, "Export %dK map…" % int(round(float(_wd_width) / 1024.0)), func():
 		_pick_raster_destination(), true, 16, 6)
 	go.disabled = _bridge == null or not _bridge.has_world
 	go.name = "wd_export_map"
-	go.tooltip_text = ("export_raster_png -> render::bake_rect, written with std::fs. "
-		+ "Synchronous: an 8K export is seconds of work and the window will not repaint while it runs.")
+	go.tooltip_text = ("Writes the files. A large map takes a while, and the window waits.")
 	## The height field as a 16-bit grayscale PNG. Sits beside the colour
 	## raster because it is the same bake at the same width -- and exists at
 	## all because `import_heightmap` has been able to READ this format since
@@ -2767,11 +2766,8 @@ func _build_wd_footer(api: bool) -> void:
 	var hm := DccWidgets.chip(_pane_footer, "Export heightmap…", func():
 		_pick_heightmap_destination(), false, 16, 6)
 	hm.disabled = _bridge == null or not _bridge.has_world
-	hm.tooltip_text = ("The committed height field as a 16-bit grayscale PNG, at the width "
-		+ "selected above -- for game engines and terrain editors, and readable back by "
-		+ "File ▸ New world ▸ Import a heightmap.\n\n"
-		+ "Does NOT include an open Sculpt draft: that is uncommitted state, so commit it first "
-		+ "if you want it in the export.")
+	hm.tooltip_text = ("The heights as a 16-bit grey PNG, for game engines and terrain programs. You can read it " +
+		"back with File ▸ Import ▸ Heightmaps.\n\nA sculpt draft is not included: commit it first.")
 
 ## The World Data route's `Folder` row picker. Unlike the other two
 ## destinations in this window it does not hold a path of its own: the row
@@ -3171,25 +3167,25 @@ func _build_tiles_column(col: Control) -> void:
 
 	var fmt_row := _row(col, "Format")
 	_well_label(fmt_row, "RG16 .bin" + (" + PNG" if _tx_visual else ""),
-		"Every tile is written as a 16-bit RG height raster (tiles/refined_{row}_{col}_rg16.bin). With visual tiles on, a colour PNG is written alongside it. The tile list is tiles/index.json.")
+		"Every tile holds exact heights. With visual tiles on, a picture is written beside it. tiles/index.json lists the tiles.")
 
 	_check(col, "Visual colour + hillshade tiles", _tx_visual, func():
 		_tx_visual = not _tx_visual
 		_rebuild_tile_export(),
 		"×2 files" if _tx_visual else "", true,
-		"The shaded colour raster the map draws, baked per tile at the world's real sea level. Off, only the RG16 height data is written.")
+		"Also writes a shaded picture of each tile. Off: only the heights.")
 
 	_check(col, "Gzip the height tiles", _tx_gzip, func():
 		_tx_gzip = not _tx_gzip
 		_rebuild_tile_export(),
 		".bin.gz", true,
-		"region_export_tiles' own `gzip` option. The archive itself is stored, not deflated, so this is where compression actually happens.")
+		"Compresses each height tile. The .zip itself is not compressed.")
 
 	_check(col, "Ridged detail amplification", _tx_ridged, func():
 		_tx_ridged = not _tx_ridged
 		_rebuild_tile_export(),
 		"", true,
-		"Adds ridged detail, the same pass the deep-zoom tiles use. Off by default.")
+		"Adds ridges to the fine detail, as when you zoom in. Off by default.")
 
 
 
@@ -3231,13 +3227,13 @@ func _build_pyramid_rows(col: Control) -> void:
 
 	var fmt_row := _row(col, "Format")
 	_well_label(fmt_row, "PNG · tiles.json",
-		"Every tile is a colour + hillshade PNG of the bake's own pyramid tile at that address. tiles.json is a TileJSON 3.0.0 manifest for XYZ/TMS, with the zoom ladder under a cartalith key; WMTS gets the same manifest without the TileJSON claim, since TileJSON has no WMTS scheme.")
+		"Every tile is a picture of the map with hill shading. tiles.json describes the tiles for web map programs.")
 
 	_check(col, "Retina @2x variants", _tx_retina, func():
 		_tx_retina = not _tx_retina
 		_rebuild_tile_export(),
 		"×2 files" if _tx_retina else "", true,
-		"Writes each tile again at twice the pixels over the same ground: z/x/y@2x.png for XYZ/TMS (Leaflet's {r}), a cartalith@2x TileMatrixSet for WMTS.")
+		"Also writes every tile at twice the size, for sharp screens.")
 
 ## Export > Maps' PROJECTION column: the CRS row (only the world's own cell grid
 ## is live), the bounds row (whole world, no marquee, or the live marquee with
@@ -3252,15 +3248,15 @@ func _build_projection_column(col: Control, region: Dictionary) -> void:
 	var bounds_row := _row(col, "World bounds")
 	if _tx_pyramid():
 		_well_label(bounds_row, "whole world",
-			"The pyramid covers the whole world at every level; the Region-select marquee is not used.")
+			"The whole world is exported.")
 	elif region.is_empty():
 		_well_label(bounds_row, "no region selected",
-			"Arm the Region select tool (R) and drag a marquee on the map. region_export_tiles exports that marquee and nothing else -- with none set it returns an empty archive, so Export stays disabled.")
+			"Arm the Region select tool (R) and drag a box on the map. Only that area is exported.")
 	else:
 		_well_label(bounds_row, "%d %d · %d × %d cells" % [
 			int(region.get("x", 0)), int(region.get("y", 0)),
 			int(region.get("w", 0)), int(region.get("h", 0))],
-			"The live Region-select marquee. The marquee and this route's bounds are two views of one rectangle.")
+			"The area marked with Region select.")
 		var km_row := _row(col, "Extent")
 		_well_label(km_row, "%.0f × %.0f km" % [
 			float(region.get("w_km", 0.0)), float(region.get("h_km", 0.0))])
@@ -3273,7 +3269,7 @@ func _build_layers_column(col: Control) -> void:
 	_col_header(col, "LAYERS INCLUDED", LAYER_NOTE)
 	if _tx_pyramid():
 		_check(col, "Relief + hillshade", true, func(): pass, "always", false,
-			"Every pyramid tile is the colour + hillshade raster; a slippy map of blank tiles is not an export.")
+			"Always written.")
 	else:
 		_build_grid_layer_rows(col)
 
@@ -3282,11 +3278,11 @@ func _build_layers_column(col: Control) -> void:
 ## the TILES column's toggle, so both rows drive one field.
 func _build_grid_layer_rows(col: Control) -> void:
 	_check(col, "Elevation (RG16)", true, func(): pass, "always", false,
-		"Every export writes the height tiles; there is no option to omit them.")
+		"Always written.")
 	_check(col, "Relief + hillshade", _tx_visual, func():
 		_tx_visual = not _tx_visual
 		_rebuild_tile_export(), "", true,
-		"The same `visual` option as the TILES column above -- the canvas lists it in both places, so both are drawn and both drive the one flag.")
+		"The same choice as in the TILES column.")
 
 ## Export > Maps' OUTPUT column: the destination well with `Choose…`, the
 ## packaging row (only the stored .zip is live) and the always-on / unbuilt
@@ -3304,10 +3300,10 @@ func _build_output_column(col: Control) -> void:
 
 	if _tx_pyramid():
 		_check(col, "Emit tiles.json", true, func(): pass, "always", false,
-			"slippy_export_tiles always writes tiles.json -- the address template, zoom range, tile size and per-level ground resolution. It is not optional.")
+			"Always written: tiles.json holds the tile addresses, zoom levels and sizes.")
 	else:
 		_check(col, "Emit tiles/index.json", true, func(): pass, "always", false,
-			"export_region_tiles always writes tiles/index.json -- the per-tile file names, dimensions and world metadata. It is not optional.")
+			"Always written: tiles/index.json holds the file names and sizes of the tiles.")
 	if _tx_pyramid():
 		_check(col, "Emit leaflet-preview.html", true, func(): pass, "always", false, PREVIEW_NOTE)
 
@@ -3348,7 +3344,7 @@ func _build_estimate_block(col: Control, region: Dictionary) -> void:
 	## has none, and inventing one would be exactly the kind of plausible fiction
 	## the rest of this window avoids. Dry run measures both for real instead.
 	var note := DccTheme.label(
-		"Size and time are measured, not modelled -- Dry run performs the whole export and reports what it produced without writing it.",
+		"Dry run makes the whole export without writing it, and shows its size and time.",
 		"text_ghost", DccTheme.FS_MICRO)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size.x = 200
@@ -3408,9 +3404,9 @@ func _build_vault_block(col: Control) -> void:
 	block.add_child(head)
 
 	var prose := DccTheme.label(
-		("Settlements, provinces and continents link to notes in this folder; the panel that owns those links is Records ▸ Markdown vault. What is missing HERE is the export half -- exported tiles carry no obsidian:// link and exported GeoJSON carries no note property."
+		("This folder is linked to this world. Manage the links in Records ▸ Markdown vault. The exports do not hold the links."
 			if bound else
-			"Connect any folder of Markdown (.md) notes -- Obsidian is one such folder, and nothing requires it -- and settlements, provinces and continents can be linked to notes in it. Cartalith reads only the folder you choose, and writes only where you tell it to."),
+			"Connect a folder of Markdown (.md) notes, for example an Obsidian vault, to link settlements, provinces and continents to notes. Cartalith reads only the folder you choose and writes only where you tell it to."),
 		"text_ghost", DccTheme.FS_MICRO)
 	prose.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	prose.custom_minimum_size.x = 200
@@ -3459,7 +3455,7 @@ func _build_vault_block(col: Control) -> void:
 		_host.open_vault_overview(), false, 0, 6)
 	change.disabled = _host == null
 	change.tooltip_text = ("Opens Records ▸ Markdown vault, which owns the folder picker and the connection itself."
-		if _host != null else "This window has no shell host to open the vault panel from.")
+		if _host != null else "The vault cannot be opened from this window.")
 
 	## **Persisted, since 2026-09-24**, through the same path Connect uses:
 	## `vault_window.gd` emits `store_changed` after `vault_connect`, and
@@ -3472,7 +3468,7 @@ func _build_vault_block(col: Control) -> void:
 		_vault_store_changed()
 		_rebuild_tile_export(), false, 0, 6)
 	unlink.disabled = not bound
-	unlink.tooltip_text = ("Disconnects this device from the vault folder. The links themselves survive -- that is the difference between disconnecting and detaching."
+	unlink.tooltip_text = ("Forgets the folder on this device. The links to your notes stay."
 		if bound else "Nothing is connected to unlink.")
 
 	for b in [rescan, change, unlink]:
@@ -3488,7 +3484,7 @@ func _build_recent_runs(col: Control) -> void:
 	col.add_child(body)
 	if _runs.is_empty():
 		DccWidgets.note(body,
-			"No export has run in this session. Run history is not kept, so this list starts empty every launch rather than showing an invented figure.")
+			"No export yet since the app started.")
 		return
 	for r in _runs:
 		var run: Dictionary = r
@@ -3504,8 +3500,8 @@ func _build_tile_export_footer(region: Dictionary) -> void:
 	## The pyramid needs no marquee. With no world at all the binding returns
 	## no bytes and `_run_export` reports that as a failed run.
 	var ready: bool = _tx_pyramid() or not region.is_empty()
-	var how := ("slippy_export_tiles (%s) -> one stored .zip, written with FileAccess." % TX_SCHEMES[_tx_scheme].to_upper()
-		if _tx_pyramid() else "region_export_tiles -> zip_region_export, written with FileAccess.")
+	var how := ("Exports the whole world as %s tiles in one .zip." % TX_SCHEMES[_tx_scheme].to_upper()
+		if _tx_pyramid() else "Exports the marked area as tiles in one .zip.")
 	_footer_note("writes to %s" % (_tx_dest if _tx_dest != "" else "—"))
 
 	var dry := DccWidgets.chip(_pane_footer, "Dry run", func(): _run_export(true), false, 14, 6)
@@ -3579,7 +3575,7 @@ func _pick_geojson_destination() -> void:
 	## property anyway.
 	DccBrowseDialog.choose_save_path(self, "Export GeoJSON", "geojson",
 		_gis_dest.get_base_dir() if _gis_dest != "" else DccSettings.storage_root("exports"),
-		"one FeatureCollection describing the whole world; nothing is written until you press Export",
+		"one file for the whole world; nothing is written until you press Export",
 		_gis_dest.get_file() if _gis_dest != "" else GIS_DEFAULT_NAME,
 		func(path: String): _overwrite_guard(path, func():
 			_gis_dest = path
@@ -3655,7 +3651,7 @@ func _pick_geojson_import() -> void:
 	DccBrowseDialog.choose_file(self, "Import GeoJSON",
 		PackedStringArray(["geojson", "json"]),
 		DccSettings.storage_root("exports"),
-		"reads a FeatureCollection and places what it can into the current world",
+		"places what it can from a GeoJSON file in the current world",
 		func(path: String): _run_geojson_import(path))
 
 ## Reads the chosen GeoJSON file and applies it through
@@ -3799,7 +3795,7 @@ func _gis_omitted_line(layers: Dictionary) -> String:
 
 	var manual := _gis_manual_way_count()
 	if manual > 0:
-		parts.append("%d hand-drawn way%s dropped — export_geojson reads civ.ways and civ.sea_routes, not infra.ways"
+		parts.append("%d hand-drawn way%s left out: only roads and sea lanes made by the app are exported"
 			% [manual, "" if manual == 1 else "s"])
 
 	return " · ".join(parts)

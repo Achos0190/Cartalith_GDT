@@ -443,12 +443,7 @@ func _probe_wildlife() -> void:
 				% all.size() + "'N more' collapse row could not be exercised")
 
 	## Flora: an absent state, not four invented chips.
-	_check("FLORA draws its absent state", _has_text("FLORA"))
-	var flora_said := false
-	for t in _texts():
-		if String(t).find("No flora roster") >= 0:
-			flora_said = true
-	_check("and says there is no flora model", flora_said)
+	_check("no flora block: there is no flora model (Ruling LC item 42)", not _has_text("FLORA"))
 
 # ============================================================= RELATIONS =====
 

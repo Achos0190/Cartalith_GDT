@@ -1199,7 +1199,7 @@ func _build_identity_paint_notes(sec: Control) -> void:
 		app.select_domain_category("cartography", "Feature style"))
 	paint.name = "PaintLink"
 	paint.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	paint.tooltip_text = "Which colour a faction is belongs here; how heavily the wash is laid on belongs to CARTO."
+	paint.tooltip_text = "How strongly the colour covers the map is set in CARTO."
 
 
 ## The Relations tab (FH-6, `FACTION_HUB_DESIGN.md` §3.6): the pairs this
@@ -1484,9 +1484,8 @@ func _build_faith_group(pane: VBoxContainer) -> void:
 		return
 	if not any_key:
 		var nr := DccWidgets.note(sec,
-			"The belief model has not been run in this world, or its last run was discarded when "
-			+ "a settlement, faction or religion changed. A run is saved with the world; "
-			+ "running it is deterministic, so the same world reproduces the same adherence.")
+			"Not run yet, or a settlement, faction or religion changed since the last run. A run is " +
+			"saved with the world, and the same world always gives the same result.")
 		nr.name = "FaithNotRun"
 		_faith_run_button(sec)
 		return
@@ -1582,8 +1581,7 @@ func _fill_economy_readout(body: VBoxContainer) -> void:
 			row = r
 	if row.is_empty():
 		DccWidgets.note(body,
-			"—   The engine has no economy figures for this faction: Unclaimed has none, and there are "
-			+ "none before a world is generated or for a project opened without its civilisation layer.")
+			"—   No economy figures for this faction, or no world yet.")
 		return
 	if String(row.get("absent", "")) == "no_claim_grid":
 		DccWidgets.note(body, "%s people. Territory, food and resources: —" % _thousands(int(float(row.get("pop", 0.0))))).name = "EconomyFigures"
@@ -1980,15 +1978,9 @@ func _build_history_vault_row(pane: VBoxContainer) -> void:
 	## worth writing where an author's own prose about them is
 	## (`ALIGNMENT_AUDIT.md` B13 corrected the earlier "drives nothing" claim).
 	DccWidgets.note(sec,
-		"A faction's history, notes and lore live in an external Markdown vault (any folder of "
-		+ ".md files), the same as a settlement's, a province's and a continent's. Cartalith "
-		+ "reads on demand and writes only on an explicit, previewed action. "
-		+ "Cartalith can fill Name, Culture, Government, Religion, its capital's coordinates, "
-		+ "member settlements, total population and claimed area into its own block in that "
-		+ "note. Culture, Government and Religion also shape the world -- culture its "
-		+ "settlement names, government its military manpower, culture and religion its "
-		+ "relations with other factions -- so they are worth writing where an author's "
-		+ "prose about them is.").name = "HistoryVaultFillNote"
+		"Keep a faction's history and lore in a note in your Markdown vault. Cartalith can fill in " +
+		"the faction's name, culture, government, religion, capital, settlements, population and " +
+		"area. It shows a preview before it writes.").name = "HistoryVaultFillNote"
 
 
 # -- Tabs: strip, chooser, switching -----------------------------------------
@@ -2165,7 +2157,7 @@ func _colour_row(parent: Control, d: Dictionary) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	row.custom_minimum_size.y = 24
-	row.tooltip_text = "The colour this faction is drawn in: its territory wash on the map, the Political control analysis field, and its banner here. Unset, it takes the palette's own colour for this index."
+	row.tooltip_text = "The colour of this faction on the map and in its banner. Without a choice it gets a standard colour."
 	var l := DccTheme.mono_label("Colour", "text_dim", DccTheme.FS_SMALL, 0)
 	l.custom_minimum_size.x = DccWidgets.ROW_LABEL_W
 	l.clip_text = true
@@ -2306,7 +2298,7 @@ func _government_choice(parent: Control, d: Dictionary) -> void:
 			var hl: Variant = hint_ref[0]
 			if hl != null and is_instance_valid(hl):
 				(hl as Label).text = String(hints.get(String(keys[i]), "")),
-		"Live since 2026-08-25, and this is its first consumer in either codebase — the reference's own comment says no simulation reads it there. It sets how much of the surplus this faction's state can actually capture, which drives the standing army and half of the mobilization reach (see the Military tab). Forms are grouped by kind; a fresh faction is only ever given one of the reference's nine.")
+		"Sets how much of its surplus the state can use. The size of the armies follows from it.")
 	ob.name = "GovernmentPicker"
 	for i in keys.size():
 		if String(keys[i]) == "":
@@ -2344,7 +2336,7 @@ func _government_row(key: String) -> Dictionary:
 ## simulation reads is said in words, so a recorded-only belief never looks
 ## like it does something (`civ_religion_axes_vocabulary()`'s `read` flag is
 ## the engine's own list; this sentence names the same two).
-const RELIGION_R1_LIMIT := "A custom religion behaves as its base religion except for the beliefs you set on it. Belief spread reads its exclusivity and membership, in the lands of factions that hold it; object of worship, locus and institution are recorded but nothing reads them yet. Relations and the religious power axis read the base."
+const RELIGION_R1_LIMIT := "A custom religion works like its base religion, except for the beliefs you set. Its exclusivity and membership change how it spreads. Object of worship, place and institution are for your own records."
 
 ## Fetches `civ_custom_religions()` once per staleness (`_mark_data_stale`).
 func _ensure_custom_religions() -> void:
@@ -2452,7 +2444,7 @@ func _religious_policy_choice(parent: Control, d: Dictionary) -> void:
 
 
 ## The Religious policy picker's tooltip (FH-R2 R2-6).
-const RELIGIOUS_POLICY_TIP := "How this faction's rulers treat faiths other than the state religion. It changes belief spread only, in this faction's lands, from the next run: minorities leave their faith faster or slower and win converts more or less easily. It never converts anyone by itself."
+const RELIGIOUS_POLICY_TIP := "How the rulers treat other faiths. Minorities in this faction's lands shrink or grow faster or slower from the next run. It never converts anyone by itself."
 
 
 ## What the policy does, in words, for the policy as it now stands: the
@@ -2479,7 +2471,7 @@ func _refresh_policy_note() -> void:
 			"persecuting":
 				text = "Other faiths persecuted: they lose members four times as fast and win converts at a tenth of the usual rate."
 			_:
-				text = "This build does not know this policy, so it changes nothing here; it is kept as saved."
+				text = "This version of Cartalith does not know this policy. It is kept but does nothing."
 	_policy_note.text = text
 
 
@@ -2647,7 +2639,7 @@ func _religion_editor(parent: Control, r: Dictionary) -> void:
 		func(i: int):
 			draft["base"] = String(base_keys[i])
 			_religion_axes_relabel(axis_obs, String(base_keys[i])),
-		"Which built-in religion this one behaves as in the engine, wherever a belief below is left as base. " + RELIGION_R1_LIMIT)
+		"Which built-in religion this one works like, for every belief you leave as it is. " + RELIGION_R1_LIMIT)
 	base_ob.name = "ReligionBase"
 	draft["axes"] = _religion_axes_editor(ed, r.get("axes", {}), start, axis_obs)
 
@@ -2662,7 +2654,7 @@ func _religion_editor(parent: Control, r: Dictionary) -> void:
 	pick.edit_alpha = false
 	pick.custom_minimum_size = Vector2(64, 20)
 	pick.color = Color8(int(r.get("color_r", 200)), int(r.get("color_g", 150)), int(r.get("color_b", 60)))
-	pick.tooltip_text = "The swatch this religion is listed with. Display only: nothing in the engine reads it."
+	pick.tooltip_text = "The colour of this religion in lists."
 	## OK / Cancel / was-now. This swatch writes nothing live (it is read at Save),
 	## so the revert callback has nothing to undo: `confirmable_color` itself puts
 	## `pick.color` back to the opening colour on any non-OK close.
@@ -2717,7 +2709,7 @@ func _religion_axes_editor(ed: VBoxContainer, current: Dictionary, base_key: Str
 		var cur := String(current.get(k, ""))
 		draft[k] = cur if keys.has(cur) else ""
 		var tip := ("Read by belief spread, in the lands of factions holding this religion." if bool(a.get("read", false))
-			else "Recorded with the religion; nothing in the simulation reads it yet.")
+			else "For your own records; it changes nothing in the world.")
 		var ob := DccWidgets.choice(ed, String(a.get("label", k)), labels, maxi(0, keys.find(draft[k])),
 			func(i: int): draft[k] = String(keys[i]), tip)
 		ob.name = "ReligionAxis_%s" % k
@@ -2877,7 +2869,7 @@ func _culture_choice(parent: Control, current: String) -> void:
 		labels.append("a style not in this library")
 	DccWidgets.choice(parent, "Culture", labels, maxi(0, Array(keys).find(current)),
 		func(i: int): _set_field("culture", String(keys[i])),
-		"Naming culture -- the pool _civSettleName draws this faction's settlement names from. Also what the Territory tab's fit verdict judges the land against.")
+		"Decides the names of new settlements and which land suits this faction.")
 
 
 # -- Culture profile card (FH-2, `FACTION_HUB_DESIGN.md` §3.5 Identity) ------
@@ -2990,7 +2982,7 @@ func _fill_culture_card(key: String) -> void:
 	DccWidgets.note(host,
 		("Terrain theme: %s. The Territory tab compares this faction's own land against it." % affinity.capitalize())
 		if affinity != "" else
-		"No terrain theme: Common and Imperial are identity-flavoured, and civ_culture_terrain_fit gives no verdict for either rather than fabricating one.")
+		"This culture has no land it prefers, so no judgement is given.")
 	var reach := "%d faction%s use%s this culture" % [fc, "" if fc == 1 else "s", "s" if fc == 1 else ""]
 	if fc > 0:
 		reach += " · %d settlements · %s people" % [
@@ -3025,7 +3017,7 @@ func _fill_culture_card(key: String) -> void:
 		if matches.size() > shown.size():
 			DccWidgets.note(pool, "+%d more, sorted by population." % (matches.size() - shown.size()))
 		DccWidgets.note(pool,
-			"Names are drawn from the faction's assigned culture -- by Auto-populate, by a Settlement drop left unnamed, and by a reroll. Changing a faction's culture changes the pool those draw from next, and its Territory-fit reading; it does not rename settlements already placed. A new world starts every faction on its default culture.")
+			"New settlements get names from the faction's culture. Changing the culture does not rename settlements that exist.")
 
 	## Everyone on this culture but the faction being edited: "also" is relative
 	## to the selection, and the selected faction is already the page's subject.
@@ -3055,7 +3047,7 @@ func _fill_culture_card(key: String) -> void:
 	## 2026-10-05 against `cartalith-urban/src/rules.rs`: it resolves exactly two
 	## named profiles, "medieval" and "venus".
 	DccWidgets.note(host,
-		"Settlement Style is not part of culture: a settlement's built form (streets, parcels, walls) is a separate axis from naming, and is not assignable per faction. Cartalith has two named profiles, \"medieval\" and \"venus\", chosen each time a town is generated and stored on no faction or settlement.")
+		"The look of a town's streets and walls does not follow from its culture.")
 
 
 ## Reroll settlement `idx`'s name from its faction's culture pool, then bring
@@ -3071,7 +3063,7 @@ func _fill_culture_card(key: String) -> void:
 func _reroll_name(idx: int) -> void:
 	var new_name := bridge.civ_reroll_settlement_name(idx)
 	if new_name == "":
-		app.set_status("hint", "Couldn't reroll that name: the engine returned none.", "accent")
+		app.set_status("hint", "No new name was found.", "accent")
 		return
 	app.set_status("hint", "Rerolled — %s" % new_name, "text_ghost")
 	roster_changed.emit()
@@ -3103,7 +3095,7 @@ func _ag_tech_choice(parent: Control, current: String) -> void:
 			hint = String(d.get("hint", ""))
 	DccWidgets.choice(parent, "Ag. technology", labels, maxi(0, keys.find(current)),
 		func(i: int): _set_field("ag_tech", keys[i]),
-		"Live since 2026-08-25: farmersPerUrbanite is the agricultural labour ratio the manpower model runs on (the Military tab), so changing this moves this faction's standing army, field army, emergency levy and war duration. It is deliberately NOT the driver — it enters as one of five variables, and government, roads, water and the land itself move the answer as much.")
+		"How well this faction farms. Better farming frees more people for towns and armies.")
 	if hint != "":
 		DccWidgets.note(parent, hint)
 
@@ -3187,7 +3179,7 @@ func _build_currency(parent: Control) -> void:
 	_currency_field(sec, "Name", "name", cur, "The currency's name, shown beside this faction's trade values.")
 	_currency_field(sec, "Symbol", "symbol", cur, "Drawn beside every amount in this currency. Up to six characters.")
 	_currency_field(sec, "Rate", "rate", cur,
-		"Units of this currency per one unit of the world price index -- the scarcity price the trade match gives every good, 1 for a good whose world demand and supply balance. At 12, a balanced good costs 12 of this faction's money. You set it; the engine only converts, and no trade flow changes with it.")
+		"How much of this currency a good costs when supply and demand are equal. At 12, such a good costs 12. It changes only how prices are shown, not the trade.")
 	_currency_example = DccWidgets.note(sec, "")
 	_refresh_currency_example()
 
@@ -3311,10 +3303,9 @@ func _build_tariffs(parent: Control) -> void:
 	for d in others:
 		_tariff_row(sec, int(d.get("id", -1)), String(d.get("name", "?")))
 	DccWidgets.note(sec,
-		"The rate this faction charges on goods crossing in FROM the faction named, as importer -- "
-		+ "the reverse direction is that faction's own row, not this one. Applied by the trade match "
-		+ "(Civilization ▸ Economy ▸ Trade flows); the busiest-partners readout below re-matches "
-		+ "itself on an edit when a match is already held, so its numbers move without a manual re-run.")
+		"The tax this faction takes on goods from the faction named. The other direction is set at " +
+		"that other faction. It counts in CIVIL ▸ Economy ▸ Trade flows; a match that is shown " +
+		"updates by itself.")
 
 ## One Tariffs row: the percentage this faction, as importer, levies on goods
 ## from `exporter_id`. Blank is no tariff and 100 an embargo (tooltip). Commits on
@@ -3454,10 +3445,8 @@ func _build_terrain_fit(parent: Control) -> void:
 		sec.add_child(line)
 	else:
 		DccWidgets.note(sec,
-			"%s culture has no terrain theme — composition shown for reference only. The engine "
-			% String(fit.get("culture", "?")).capitalize()
-			+ "returns no verdict for common/imperial rather than fabricating one, which is the "
-			+ "reference's own discipline.")
+			"The %s culture has no land it prefers, so there is no judgement; the land is only shown."
+			% String(fit.get("culture", "?")).capitalize())
 	DccWidgets.note(sec, " · ".join(parts))
 
 
@@ -3623,7 +3612,7 @@ func _build_influence_block(parent: Control) -> void:
 		_influence_ready = true
 		_fill_influence())
 	run.name = "AnalyseInfluence"
-	run.tooltip_text = "Rebuilds the cost-distance influence field from the capitals and reports this faction's reach and the borders it shares. Computed on demand and dropped; the same reading as Territories ▸ Borders & influence."
+	run.tooltip_text = "Works out how far this faction reaches and which borders it shares. The same as CIVIL ▸ Territories ▸ Borders & influence."
 	_influence_body = VBoxContainer.new()
 	_influence_body.name = "InfluenceBody"
 	_influence_body.add_theme_constant_override("separation", 4)
@@ -3640,13 +3629,13 @@ func _fill_influence() -> void:
 	_clear(_influence_body)
 	if not _influence_ready:
 		DccWidgets.note(_influence_body,
-			"Not run yet. Reach is computed from capitals, not read from painted claims.")
+			"Not run yet. It measures how far the capitals reach, not the painted territory.")
 		return
 	if _influence.is_empty():
 		## `{}` is the engine's "nothing to analyse": a world with no capital, or
 		## one reopened from a save without its terrain rasters.
 		DccWidgets.note(_influence_body,
-			"—   No influence to report: this world has no capitals to project territory from, or it was opened from a save without its terrain rasters. Regenerate to use it.")
+			"—   No influence: this world has no capitals, or it comes from an older file without river and plate data. Regenerate to use it.")
 		return
 	var mine: Dictionary = {}
 	for r in (_influence.get("factions", []) as Array):
@@ -4005,7 +3994,7 @@ func _build_settlement_sublist(parent: Control) -> void:
 		var t := DccWidgets.action(row, "Transfer…",
 			func(): _open_transfer_menu(row.get_node("Transfer_%d" % idx) as Control, idx))
 		t.name = "Transfer_%d" % idx
-		t.tooltip_text = "Move this settlement to another faction. Same move as the Place editor's Polity picker: the settlement's land goes with it (a Metropolis, Capital or City takes its whole connected province, a smaller place only its own cell), you are asked to confirm first, and it is not undoable -- repaint with the Territory tool."
+		t.tooltip_text = "Moves this settlement to another faction, with its land: a Metropolis, Capital or City takes its whole province, a smaller place only its own spot. You are asked first. It cannot be undone; repaint with the Territory tool."
 
 
 ## The factions a settlement currently held by `current` can be transferred to,
@@ -4123,7 +4112,7 @@ func _confirm_remove() -> void:
 ## Must commit a focused field first wherever it rebuilds the inspector (FR-02).
 func _set_field(key: String, value: String) -> void:
 	if not bridge.civ_set_faction_field(_selected, key, value):
-		app.set_status("hint", "Rejected — %s is not a value the engine recognises." % value, "accent")
+		app.set_status("hint", "Not changed: %s cannot be used here." % value, "accent")
 	if key == "culture":
 		## The Territory verdict is a function of culture, and the manpower model
 		## reads it too, so both caches go stale and every tab is rebuilt on its

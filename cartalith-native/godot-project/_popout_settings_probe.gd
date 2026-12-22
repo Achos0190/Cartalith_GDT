@@ -605,7 +605,7 @@ func _row() -> void:
 	_ok(DccSettings.popout_enabled() == false and not popup.is_item_checked(at), "choosing it again turns it OFF and unticks the row")
 	_reload()
 	_ok(DccSettings.popout_enabled() == false, "OFF survives a reload")
-	_ok(popup.get_item_tooltip(at).contains("Vault") and popup.get_item_tooltip(at).contains("Assistant") and popup.get_item_tooltip(at).contains("stay inside this window") and not popup.get_item_tooltip(at).contains("today only"), "the tooltip names the seven panels that honour it and the ones that stay docked (PW-3; the PW-2 'today only the faction roster' wording is gone)")
+	_ok(popup.get_item_tooltip(at).contains("Vault") and popup.get_item_tooltip(at).contains("Assistant") and popup.get_item_tooltip(at).contains("second screen") and not popup.get_item_tooltip(at).contains("today only"), "the tooltip names the seven panels that honour it and the ones that stay docked (PW-3; the PW-2 'today only the faction roster' wording is gone)")
 	if _shots != "":
 		DccSettings.set_popout_enabled(true)
 		popup.set_item_checked(at, true)

@@ -135,7 +135,7 @@ func begin(label: String, cap: int = MAX_MEMBERS) -> String:
 		return "the world is generating"
 	var e0: int = b.undo_commit_seq()
 	if e0 < 0:
-		return "this engine build cannot account for grouped undo (no undo_commit_seq)"
+		return "undo is not available for this in this version of Cartalith"
 	var tool = _paint_tool()
 	_open = {
 		"label": label,

@@ -4587,7 +4587,7 @@ static func _print_gamut_refresh(gam: HBoxContainer, c: Color) -> void:
 	var src := "the engine's CMYK profile"
 	match String(d.get("source", "")):
 		"own_icc":
-			src = "the engine's own synthetic coated-paper CMYK profile, not a press profile"
+			src = "a general colour profile for coated paper, not that of a printer"
 		"generic":
 			src = "a generic analytic CMYK approximation, not a press profile"
 	var tip := "Outside the print gamut (ΔE00 %.1f against %s).\nClick the swatch to use the nearest printable colour." \

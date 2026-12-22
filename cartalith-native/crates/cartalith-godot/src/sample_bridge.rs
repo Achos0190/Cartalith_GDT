@@ -696,69 +696,69 @@ pub const LAYER_GROUPS: [LayerGroup; 6] = [
     (
         "Base",
         &[
-            ("off", "No overlay (base map)", "The rendered terrain, with no field drawn over it."),
+            ("off", "No overlay (base map)", "The map without a data layer."),
             (
                 "elevation",
                 "Elevation",
-                "Hypsometric tint over the raw height field (the reference's own hypso() ramp). New view: the reference's base map is elevation, so it never needed one.",
+                "Height, coloured from low to high.",
             ),
         ],
     ),
     (
         "Climate",
         &[
-            ("temp", "Temperature", "tempColor(): -30 C blue through +35 C red."),
+            ("temp", "Temperature", "Average temperature, from blue (−30 °C) to red (+35 °C)."),
             (
                 "koppen",
                 "Köppen climate",
-                "compute_seasons(): the Köppen-Geiger class of every land cell, in the standard Peel et al. 2007 palette. The classifier needs seasonal extremes, so picking this view runs the temperature and weather models twice more (one solstice each) — the same cost the reference's own lazy build pays, and the slowest view here.",
+                "The climate zone of all land, in the usual Köppen-Geiger colours. It needs summer and winter, so it takes longer than the other layers.",
             ),
-            ("rain", "Rainfall", "rainColor(): arid tan through wet blue. Land only."),
+            ("rain", "Rainfall", "Rain, from dry (tan) to wet (blue). Land only."),
             (
                 "wind",
                 "Wind",
-                "current_wind_field(): hue = bearing, brightness = speed (the reference's own hsl-by-direction idiom, not arrows — computed fresh on pick, matching the reference's own uncached currentWindField()).",
+                "The wind: the colour is its direction, the brightness its speed.",
             ),
             (
                 "ocean",
                 "Ocean currents",
-                "ocean_sst_anomaly(): warm poleward current -> orange/red, cold equatorward -> blue/cyan. A scalar SST-anomaly colour derived from the real current field, matching the reference's own currentOceanField() view exactly (not a vector-hue raster).",
+                "Warm currents in orange and red, cold currents in blue.",
             ),
         ],
     ),
     (
         "Tectonics",
         &[
-            ("plates", "Plates", "Plate partition; boundary cells darkened."),
-            ("bounds", "Plate boundaries", "Boundary cells only: red convergent, blue divergent (by stress sign)."),
-            ("btype", "Tectonic type", "BTYPE_COLS: collision, subduction, island arc, rift, transform."),
+            ("plates", "Plates", "The tectonic plates, with dark edges."),
+            ("bounds", "Plate boundaries", "Plate edges only: red where plates collide, blue where they drift apart."),
+            ("btype", "Tectonic type", "The kind of plate edge: collision, subduction, island arc, rift or transform."),
             // F34 (owner 2026-11-21): the Orogeny row was removed. It could never draw: the field is built
             // only with World Structure on (off in the app) and is folded into height and dropped, so the
             // row was a permanently greyed entry. Reinstate it only together with a retained `oro` field.
-            ("stress", "Stress", "divColor(): warm convergent, cool divergent."),
-            ("age", "Crust age", "Dark young (near a boundary), light old."),
+            ("stress", "Stress", "Warm where plates push together, cool where they pull apart."),
+            ("age", "Crust age", "Dark is young crust, near a plate edge; light is old crust."),
             (
                 "geoid",
                 "Geoid",
-                "current_geoid_preview(): the J2 rotational bulge plus seeded low-order harmonics plus low-frequency mantle noise, as a local sea-level offset. Previewed at the reference's own 0.015 default amplitude — PlanetParams carries no geoid knobs yet, which is exactly the state the reference previews in too (its own toggle defaults off).",
+                "How much the planet's spin and its inside would lift or lower the sea. A preview only: this world's sea level is the same everywhere.",
             ),
             (
                 "tides",
                 "Tides",
-                "current_tide_field(): equilibrium spring tidal range from one Earth-Moon-equivalent companion, amplified on shallow shelves (Green's law) and near coasts. Water only. Previewed with the reference's own default moon, since PlanetParams carries no moon roster yet — the same substitution the reference makes while its toggle is off.",
+                "How far the tide rises and falls, with one moon like ours. Strongest in shallow water near the coast.",
             ),
             (
                 "resistance",
                 "Rock resistance",
-                "The erosion-resistance field the Sample panel reads. New view: the reference has no resistance overlay.",
+                "How well the rock withstands erosion.",
             ),
         ],
     ),
     (
         "Hydrology",
         &[
-            ("flow", "River flow", "Log-scaled flow discharge over dim land; hypsometric water."),
-            ("strahler", "Strahler order", "Stream order, headwaters to trunk. Empty when river extraction was off."),
+            ("flow", "River flow", "How much water flows, from streams to large rivers."),
+            ("strahler", "Strahler order", "The size of streams, from small headwaters to the main river. Empty when the world has no rivers."),
             (
                 "velo",
                 "Velocity",
@@ -766,53 +766,53 @@ pub const LAYER_GROUPS: [LayerGroup; 6] = [
                 // velocity erosion is on (`cartalith-engine`'s `let _ = ...`) and its
                 // returned `VelocityField { water, vx, vy }` is discarded. The old
                 // hint said the pass did not exist, which was false.
-                "Not available: the velocity-erosion pass runs during generation when it is switched on, but its water and velocity field is discarded afterwards, so nothing drawable is kept.",
+                "The speed of the water. Not listed: the generator does not keep it.",
             ),
             (
                 "fjord",
                 "Fjord mask",
-                "build_fjord_mask(): the reference's own I_glacial x H_relief x B_crystalline composite, over currentLithology() and the chamfer distance to the sea. Non-zero only on cold, rugged, competent-rock coast.",
+                "Where fjords can form: cold, steep coasts of hard rock.",
             ),
-            ("flood", "Flood", "build_flood_field(): topographic-wetness + discharge + lowland proximity. Land only."),
+            ("flood", "Flood", "Where floods are likely: low, wet land near rivers. Land only."),
         ],
     ),
     (
         "Surface",
         &[
-            ("bclass", "Biomes", "buildCartBiome()'s 15-class paint grid, CART_BIOME_COLS."),
-            ("cterrain", "Terrain", "buildCartTerrain()'s 13-class paint grid, CART_TERRAIN_COLS."),
-            ("lith", "Lithology", "LITH_COLS: the seven rock types."),
+            ("bclass", "Biomes", "The biome of each spot, in 15 classes."),
+            ("cterrain", "Terrain", "The kind of terrain, in 13 classes."),
+            ("lith", "Lithology", "The rock types, in seven classes."),
             (
                 "landform",
                 "Landforms",
-                "build_landform_field(): the reference's own R5 morphometric classification -- cliff, mesa, cirque, dune, badlands, floodplain, first-match-wins, LANDFORM_COLS.",
+                "Cliffs, mesas, cirques, dunes, badlands and floodplains.",
             ),
-            ("soil", "Soil fertility", "Pale to rich green. Land only."),
+            ("soil", "Soil fertility", "How fertile the soil is, from pale (poor) to green (rich). Land only."),
             (
                 "npp",
                 "Net primary productivity",
-                "build_npp(): the Miami model's temperature/precipitation minimum, 0-3000 g/m2/yr of dry matter. Bare rock through closed canopy. Land only, and the same field the Wildlife view's ecoregions are scored on.",
+                "How much plants grow each year, from bare rock to dense forest. Land only.",
             ),
-            ("water", "Water access", "build_water_access(): dry tan near nothing, blue near rivers/coast."),
+            ("water", "Water access", "How easy water is to reach: blue near rivers and coasts, tan far away."),
             (
                 "slope",
                 "Slope",
-                "Ground angle in degrees, flat to vertical. New view: the reference has no slope overlay.",
+                "How steep the ground is.",
             ),
             (
                 "aspect",
                 "Aspect",
-                "Downslope bearing as hue, steepness as brightness. New view and new work: the reference's aspectFactor is a shading scalar, not a bearing.",
+                "The direction slopes face, as a colour. Steeper slopes are brighter.",
             ),
             (
                 "relief",
                 "Local relief",
-                "analysis::local_relief(): max - min height over the landmark pass's own 25 km window, normalised to this world's greatest land relief. Land only. New view: its own doc calls it section 2.2's first named ingredient for \"is this a landmark\", and until now it was drawn nowhere.",
+                "The difference between the highest and lowest ground within 25 km. Land only.",
             ),
             (
                 "tpi_multi",
                 "Topographic position",
-                "analysis::tpi_multiscale(): the two-scale RMS-normalised TPI, signed - warm above the local mean (summit, crest), cool below it (basin, hollow). Land only. New view: the form build_ao arrived at for ambient occlusion, exposed as an analysis field rather than a shading term, at the same window Local relief uses.",
+                "Warm where the ground is higher than its surroundings (peaks, ridges), cool where it is lower (valleys, basins). Land only.",
             ),
         ],
     ),
@@ -822,49 +822,49 @@ pub const LAYER_GROUPS: [LayerGroup; 6] = [
             (
                 "rsrc",
                 "Resources",
-                "build_resource_potentials(): highest of copper/tin/iron/gold/salt/timber at each cell, RESOURCE_COLS.",
+                "The richest resource at each spot: copper, tin, iron, gold, salt or timber.",
             ),
-            ("carry", "Carrying capacity", "build_carrying_capacity(): dark to green, land only."),
+            ("carry", "Carrying capacity", "How many people the land can feed, from dark (few) to green (many). Land only."),
             (
                 "popdensity",
                 "Pop density (persons/km²)",
-                "Not available: cartalith_civ::estimate_regional_density_km2 does build this field per cell, and civ_regional_population() already runs it -- but that binding integrates it away to one world total, so no drawable raster of it exists.",
+                "People per km². Not listed: the generator keeps only the total.",
             ),
             (
                 "settle",
                 "Settlement suitability",
-                "build_settlement_suitability(): dark to warm orange. Full-context scoring minus the reference's own natural-route-corridor term: build_route_corridors is a real, golden-verified field (see the Route corridors row below) but this scoring context doesn't thread it in -- a disclosed gap, not a missing computation. Its river term (Ruling N: proximity to a real traced river) is traced from the stored stream_order/channels pair, while generation scores against a fresh post-carve channel pass, so this view can differ from placement by a cell or two along a channel -- and reads zero for that term on a loaded save, which retains no channel topology at all. Its coastal term (Ruling N: proximity to a real traced ocean coastline) is traced from this view's own field at the current sea level, so it matches generation exactly -- but it too reads zero on a loaded save, which carries no water-body classification and so cannot tell an ocean shore from a lake's.",
+                "How good each spot is for a settlement, from dark (poor) to orange (good). It can differ slightly from where settlements were placed. On a world from an older file, rivers and coasts do not count.",
             ),
             (
                 "siteprofile",
                 "Site profile (buildability)",
-                "Not available: the flood + slope buildability composite has no Rust equivalent beyond its two inputs individually.",
+                "How easy a spot is to build on. Not listed: only Flood and Slope exist.",
             ),
             (
                 "wildlife",
                 "Wildlife",
-                "current_wildlife(): biome regions coloured by species richness, tan (sparse) through deep green. Click a region for its guild roster and population estimates. Needs the civilisation layer's water bodies for the biome raster, so a loaded save cannot draw it.",
+                "Regions coloured by their number of animal species, from tan (few) to green (many). Click a region to see its animals. Not on a world from an older file.",
             ),
             (
                 "windthrow",
                 "Wind-throw",
-                "build_wind_throw_field(): prevailing wind speed x closed-canopy density x slope exposure. Land only. Needs the civilisation layer's water bodies for the biome raster, so a loaded save cannot draw it.",
+                "Where storms blow trees down: strong wind, dense forest and open slopes. Not on a world from an older file.",
             ),
-            ("control", "Political control", "assign_territory()'s owner per cell, in the faction swatch."),
+            ("control", "Political control", "The faction that controls each spot, in its colour."),
             (
                 "contested",
                 "Contested borders",
-                "territory_influence(): how evenly the owner and its nearest rival faction reach each cell, in effective cost-distance. Secure interiors keep a dim owner tint; frontiers glow amber. Built on demand from the capitals (nothing holds an influence grid) — the slowest Civilization view here, one Dijkstra per capital.",
+                "Where a rival faction is almost as close as the owner. Safe land keeps a dim owner colour, frontiers glow amber. It takes longer on a world with many capitals.",
             ),
             (
                 "corridor",
                 "Route corridors",
-                "build_route_corridors(): natural crossroads -- passes, fords, isthmuses -- cheap to cross with expensive flanks on both sides of at least one axis (a MIN across two flanking maxima, not a MAX). Land only. New view: the reference computes this purely as a settlement-scoring input (currentRouteCorridors, line 5950) and never drew it, though the field itself is a straight golden-verified port.",
+                "Natural crossroads such as passes, fords and isthmuses. Land only.",
             ),
             (
                 "travel_cost",
                 "Travel cost",
-                "build_travel_cost(): 1 + 50·slope² per cell, the same field the road/territory Dijkstra (line 20668) and the right dock's per-settlement readout already use. Water is impassable (infinite cost), drawn as its own colour rather than excluded. New view: the reference never drew this field either.",
+                "How hard the ground is to cross: steeper is harder. Water has its own colour.",
             ),
         ],
     ),

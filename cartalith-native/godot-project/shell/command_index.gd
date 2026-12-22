@@ -183,7 +183,7 @@ const EXTRAS: Array = [
 	{"title": "Notes for this place", "blurb": "Now Story ▸ Note for the selection (Ctrl+Shift+N): the Context panel's Note tab, for the selected place or faction (any other subject says why it has no note).", "group": "Story", "alias": true},
 	{"title": "Right dock", "blurb": "Now the Context panel: Window ▸ Context panel (☰ ▸ Window on a tablet; on a phone, the selection sheet) shows or hides it, and the submenu under it opens Inspect, Note and Ask (Ctrl+1, Ctrl+2, Ctrl+3).", "group": "Window", "alias": true},
 	{"title": "Run pipeline", "blurb": "Now Generate world (Ctrl+R): File ▸ Generate world, or the World menu's Generate world on a tablet whose bar has a World menu. The same command under one label.", "group": "File", "alias": true},
-	{"title": "Records (was World)", "blurb": "The menu called World is Records now: ⧉ Data manager, Factions… (Ctrl+Shift+F), Places…, Markdown vault… (Ctrl+Shift+V), Browse & edit a note…, Places without notes…, World data tables…, Name styles…, Label manager…, Settlement types…, Generation rules…, the frozen-town rows and Definitions. Generate world (Ctrl+R) and Import are in File. On a tablet whose bar has a World menu, that menu holds the WORLD domain's own rows.", "group": "Records"},
+	{"title": "Records (was World)", "blurb": "The menu called World is now called Records. Generate world (Ctrl+R) and Import are in File. On a tablet with a World menu in its bar, that menu holds the rows of the WORLD workspace.", "group": "Records"},
 	{"title": "Landmark icons", "blurb": "Moved into Assets ▸ Landmark types…: its foot button opens the Asset library on the Pin icons family, whose slots landmark types draw with.", "group": "Assets"},
 	{"title": "Landmark label style", "blurb": "Moved into Assets ▸ Landmark types…: its foot button opens Cartography ▸ Labels, where a landmark's label style lives.", "group": "Assets"},
 ]
@@ -291,7 +291,6 @@ func _add_parameters() -> void:
 			continue
 		var unit := String(info.get("unit", ""))
 		var group := String(info.get("group", "")).capitalize()
-		var ref_ctrl := String(info.get("reference_control", ""))
 		## The blurb says what the thing IS, using the engine's own wording
 		## plus the one fact a searcher wants: is this a switch or a value,
 		## and in what units.
@@ -299,8 +298,6 @@ func _add_parameters() -> void:
 		var blurb := ("A switch" if kind == "bool" else "A value")
 		if unit != "":
 			blurb += ", in " + unit
-		if ref_ctrl != "":
-			blurb += " · reference control #" + ref_ctrl
 		_rows.append({
 			"title": String(info.get("label", key)),
 			"blurb": blurb,
@@ -445,7 +442,7 @@ func _add_dock_commands() -> void:
 			if why_not == "" and is_choice:
 				why_not = "This asks you to choose a value, so a button cannot run it; search opens its control in the %s dock." % rail
 			if why_not == "" and why != "":
-				why_not = "Not available yet: " + why
+				why_not = "Not available: " + why
 			var row := {
 				"title": title,
 				"blurb": "%s dock command, the same as its button there" % rail,
@@ -666,7 +663,7 @@ func _why_not_pinnable(popup: PopupMenu, i: int, id: int, is_readout: bool, menu
 	if is_readout:
 		return "A readout shows a value; there is nothing to run."
 	if popup.is_item_disabled(i):
-		return "Not available yet: " + popup.get_item_tooltip(i)
+		return "Not available: " + popup.get_item_tooltip(i)
 	if popup.is_item_checkable(i) and not has_state:
 		return "This is an on/off or choice row whose state a button cannot show, so it cannot be pinned."
 	if _is_dynamic_id(id) or _is_index_popup(popup):
@@ -901,7 +898,7 @@ func run_search(row: Dictionary) -> String:
 	match String(row.get("kind", "")):
 		"param":
 			if _app == null or not _app.has_method("reveal_param"):
-				return "This build has no parameter dock to open."
+				return "The settings cannot be opened from here."
 			return String(_app.call("reveal_param", String(row.get("key", ""))))
 		"tool":
 			return "" if _fire(row) else "Could not arm that tool."
