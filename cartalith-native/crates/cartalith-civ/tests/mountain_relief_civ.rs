@@ -141,11 +141,11 @@ fn settlements(ws: &WorldState, p: &WorldParams, wb: &cartalith_civ::WaterBodies
     let lith = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea);
     let soil = cartalith_civ::build_soil_fertility(&lith, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
     let thresh_flow = cartalith_hydrology::river_flow_thresh(gw, gh, gw, km);
-    let water = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, thresh_flow);
+    let water = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, thresh_flow, false);
     let cap = cartalith_civ::build_carrying_capacity(&soil, &water, Some(&biome), &ws.temperature, &ws.field, sea, 0.0, None);
     let resources = cartalith_civ::build_resource_potentials(
         &lith, Some(&ws.boundary_type), Some(&ws.shear_field), Some(&ws.flow_discharge), Some(&biome), &ws.field, &ws.rainfall, &ws.age_field, gw, gh, sea,
-        Some(&ws.volcanic_field), true, false,
+        Some(&ws.volcanic_field), true, false, false,
     );
     let raw_slope = cartalith_civ::build_raw_slope_field(&ws.field, gw, gh, world);
     let corridors = cartalith_civ::build_route_corridors(&ws.field, &raw_slope, Some(&ws.flow_discharge), gw, gh, sea, world, thresh_flow);

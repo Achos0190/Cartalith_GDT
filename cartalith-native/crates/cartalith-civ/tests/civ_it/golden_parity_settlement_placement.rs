@@ -227,7 +227,7 @@ fn compute_placements(
         gw,
         gh,
         ws.sea_level,
-        flow_thresh,
+        flow_thresh, false,
     );
     let carrying_cap = cartalith_civ::build_carrying_capacity(
         &soil,
@@ -254,7 +254,7 @@ fn compute_placements(
         ws.sea_level,
         Some(&ws.volcanic_field),
         true,
-        false,
+        false, false,
     );
 
     let raw_slope = cartalith_civ::build_raw_slope_field(&ws.field, gw, gh, world);

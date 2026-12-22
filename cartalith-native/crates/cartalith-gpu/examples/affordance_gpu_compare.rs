@@ -126,7 +126,7 @@ fn main() {
         );
         let soil = civ::build_soil_fertility(&lith, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
         let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, p.map_width_km);
-        let water = civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, flow_thresh);
+        let water = civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, flow_thresh, false);
         let wet = civ::build_wetland_mask(&wb.classification, &ws.field, &ws.rainfall, &soil_slope, sea);
 
         // -- biome
@@ -165,11 +165,11 @@ fn main() {
         let res_cpu_call = |scarcity: bool| {
             civ::build_resource_potentials(
                 &lith, Some(&ws.boundary_type), Some(&ws.shear_field), Some(&ws.flow_discharge), Some(&b_cpu), &ws.field,
-                &ws.rainfall, &ws.age_field, gw, gh, sea, Some(&ws.volcanic_field), scarcity, false,
+                &ws.rainfall, &ws.age_field, gw, gh, sea, Some(&ws.volcanic_field), scarcity, false, false,
             )
         };
         let res_gpu_call = || {
-            let cu_dist = civ::resource_copper_dist(Some(&ws.boundary_type), gw, gh);
+            let cu_dist = civ::resource_copper_dist(Some(&ws.boundary_type), gw, gh, false);
             let inp = cartalith_gpu::ResourceGpuInputs {
                 lith: &lith,
                 boundary_type: Some(&ws.boundary_type),

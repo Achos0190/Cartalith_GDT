@@ -7291,7 +7291,7 @@ mod tests {
         );
         let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, width_km);
         let water_access =
-            crate::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, flow_thresh);
+            crate::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, flow_thresh, world);
         let carrying_cap = crate::build_carrying_capacity(
             &soil,
             &water_access,
@@ -7316,7 +7316,7 @@ mod tests {
             sea,
             Some(&ws.volcanic_field),
             true,
-            false,
+            false, world,
         );
         let raw_slope = crate::build_raw_slope_field(&ws.field, gw, gh, world);
         let corridors = crate::build_route_corridors(

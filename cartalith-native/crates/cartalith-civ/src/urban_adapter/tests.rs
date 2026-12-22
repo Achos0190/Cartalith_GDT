@@ -1040,7 +1040,7 @@ fn site_profile_on_a_real_world_is_fully_populated() {
     let f = Fixture::new();
     let w = f.world();
     let res = zero_pots(GW * GH);
-    let coast = civ_coast_dist_field(&f.field, GW, GH, SEA);
+    let coast = civ_coast_dist_field(&f.field, GW, GH, SEA, false);
     assert_eq!(coast.len(), GW * GH, "the chamfer produced nothing");
     let temp = vec![11.5f32; GW * GH];
     let rain = vec![0.4f32; GW * GH];
@@ -1447,14 +1447,14 @@ fn site_profile_buildable_fraction_reads_slope_and_sea() {
 #[test]
 fn coast_dist_field_is_a_real_chamfer_and_empty_when_it_cannot_be() {
     let f = Fixture::new();
-    let dt = civ_coast_dist_field(&f.field, GW, GH, SEA);
+    let dt = civ_coast_dist_field(&f.field, GW, GH, SEA, false);
     assert_eq!(dt.len(), GW * GH);
     // The sea starts at y = 48, so a sea cell is 0 and the far north is 48 out.
     assert_eq!(dt[50 * GW + 30], 0.0);
     assert_eq!(dt[30], 48.0);
     // The reference's `null` return.
-    assert!(civ_coast_dist_field(&[], GW, GH, SEA).is_empty());
-    assert!(civ_coast_dist_field(&f.field, 0, 0, SEA).is_empty());
+    assert!(civ_coast_dist_field(&[], GW, GH, SEA, false).is_empty());
+    assert!(civ_coast_dist_field(&f.field, 0, 0, SEA, false).is_empty());
 }
 
 // ------------------------------- mutation survivors, killed one by one -----

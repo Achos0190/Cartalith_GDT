@@ -296,7 +296,7 @@ fn geology_inputs_cost() {
         let t = std::time::Instant::now();
         let _rp = cartalith_civ::build_resource_potentials(
             &lith, Some(&boundary), Some(&shear), Some(&flow), Some(&biome), &field, &rain,
-            &age, gw, gh, SEA, Some(&volc), true, false,
+            &age, gw, gh, SEA, Some(&volc), true, false, false,
         );
         let t_res = t.elapsed().as_secs_f64();
         let t = std::time::Instant::now();

@@ -294,7 +294,7 @@ pub fn build_world(w: &World) -> Fixture {
     // The two derived fields the reference caches; each is the Rust port of
     // exactly the call `_umSiteProfile` makes, and a disagreement in either
     // shows up as a profile mismatch rather than hiding.
-    f.coast_dt = civ_coast_dist_field(&f.field, gw, gh, w.sea_level);
+    f.coast_dt = civ_coast_dist_field(&f.field, gw, gh, w.sea_level, false);
     f.polys = trace_river_polylines(&f.order, &f.recv, gw, gh, 1);
     f
 }

@@ -730,7 +730,7 @@ fn compute_suitability_and_seeds(
     let soil = cartalith_civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
 
     let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
-    let water_access = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, ws.sea_level, flow_thresh);
+    let water_access = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, ws.sea_level, flow_thresh, false);
     let carrying_cap = cartalith_civ::build_carrying_capacity(
         &soil, &water_access, Some(&biome), &ws.temperature, &ws.field, ws.sea_level, 0.0, None,
     );
@@ -749,7 +749,7 @@ fn compute_suitability_and_seeds(
         ws.sea_level,
         Some(&ws.volcanic_field),
         true,
-        false,
+        false, false,
     );
 
     let raw_slope = cartalith_civ::build_raw_slope_field(&ws.field, gw, gh, world);

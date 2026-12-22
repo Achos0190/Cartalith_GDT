@@ -538,7 +538,7 @@ fn weights(mask: &RegionMask, falloff: Falloff, softness: f64) -> Vec<f32> {
             }
         }
     }
-    let d = crate::infer::chamfer_dist(&outside, pw, ph);
+    let d = crate::infer::chamfer_dist(&outside, pw, ph, false);
     let deepest = (0..mask.h)
         .flat_map(|r| (0..mask.w).map(move |c| (r, c)))
         .filter(|&(r, c)| mask.cells[r * mask.w + c])
@@ -787,7 +787,7 @@ fn deepest_cell(mask: &RegionMask) -> (usize, usize, f64) {
             }
         }
     }
-    let d = crate::infer::chamfer_dist(&outside, pw, ph);
+    let d = crate::infer::chamfer_dist(&outside, pw, ph, false);
     let mut best = (0usize, 0usize, -1.0f64);
     for row in 0..mask.h {
         for col in 0..mask.w {

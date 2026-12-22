@@ -1057,7 +1057,7 @@ impl WorldGen {
                 self.sea_level,
                 Some(&ws.volcanic_field),
                 true,
-                false,
+                false, self.world,
             )
         })
     }

@@ -56,7 +56,7 @@ fn settlement_seeds(
     let soil = civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
 
     let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
-    let water_access = civ::build_water_access(flow, &ws.field, gw, gh, sea, flow_thresh);
+    let water_access = civ::build_water_access(flow, &ws.field, gw, gh, sea, flow_thresh, false);
     let carrying_cap = civ::build_carrying_capacity(
         &soil,
         &water_access,
@@ -81,7 +81,7 @@ fn settlement_seeds(
         sea,
         Some(&ws.volcanic_field),
         true,
-        false,
+        false, false,
     );
     let raw_slope = civ::build_raw_slope_field(&ws.field, gw, gh, world);
     let corridors = civ::build_route_corridors(&ws.field, &raw_slope, Some(flow), gw, gh, sea, world, flow_thresh);

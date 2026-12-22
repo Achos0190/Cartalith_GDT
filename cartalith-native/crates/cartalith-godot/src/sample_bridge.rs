@@ -1874,7 +1874,7 @@ pub fn wildlife_regions(f: &FieldRefs) -> Option<cartalith_civ::wildlife::Ecoreg
     let slope_n = build_slope_field(f.field, f.gw, f.gh, f.world);
     let soil = build_soil_fertility(&lith, f.temperature, f.rainfall, &slope_n, f.age_field);
     let flow_thresh = cartalith_hydrology::river_flow_thresh(f.gw, f.gh, f.gw, f.map_width_km);
-    let water = build_water_access(f.flow_discharge, f.field, f.gw, f.gh, sea, flow_thresh);
+    let water = build_water_access(f.flow_discharge, f.field, f.gw, f.gh, sea, flow_thresh, f.world);
     let biome = build_biome_raster(wb, f.temperature, f.rainfall);
     let carry = build_carrying_capacity(
         &soil,
@@ -2336,7 +2336,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
         }
         "water" => {
             let flow_thresh = cartalith_hydrology::river_flow_thresh(f.gw, f.gh, f.gw, f.map_width_km);
-            let water = build_water_access(f.flow_discharge, f.field, f.gw, f.gh, sea, flow_thresh);
+            let water = build_water_access(f.flow_discharge, f.field, f.gw, f.gh, sea, flow_thresh, f.world);
             for (i, &wv) in water.iter().enumerate().take(n) {
                 if is_water(i) {
                     push(&mut out, (30.0, 90.0, 150.0));
@@ -2376,7 +2376,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
                 sea,
                 Some(f.volcanic_field),
                 true,
-                false,
+                false, f.world,
             );
             // Only the six the reference's own `rsrc` view shows (line
             // 8494's `rkeys`) -- the nine v1.31 scarcity-thinned resources
@@ -2405,7 +2405,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
             let slope_n_field = build_slope_field(f.field, f.gw, f.gh, f.world);
             let soil = build_soil_fertility(&lith, f.temperature, f.rainfall, &slope_n_field, f.age_field);
             let flow_thresh = cartalith_hydrology::river_flow_thresh(f.gw, f.gh, f.gw, f.map_width_km);
-            let water = build_water_access(f.flow_discharge, f.field, f.gw, f.gh, sea, flow_thresh);
+            let water = build_water_access(f.flow_discharge, f.field, f.gw, f.gh, sea, flow_thresh, f.world);
             let biome = f.water_bodies.map(|wb| build_biome_raster(wb, f.temperature, f.rainfall));
             let carry = build_carrying_capacity(&soil, &water, biome.as_deref(), f.temperature, f.field, sea, 0.0, None);
             for &cv in carry.iter().take(n) {
@@ -2419,7 +2419,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
             let raw_slope = build_raw_slope_field(f.field, f.gw, f.gh, f.world);
             let soil = build_soil_fertility(&lith, f.temperature, f.rainfall, &slope_n_field, f.age_field);
             let flow_thresh = cartalith_hydrology::river_flow_thresh(f.gw, f.gh, f.gw, f.map_width_km);
-            let water = build_water_access(f.flow_discharge, f.field, f.gw, f.gh, sea, flow_thresh);
+            let water = build_water_access(f.flow_discharge, f.field, f.gw, f.gh, sea, flow_thresh, f.world);
             let biome = f.water_bodies.map(|wb| build_biome_raster(wb, f.temperature, f.rainfall));
             let carry = build_carrying_capacity(&soil, &water, biome.as_deref(), f.temperature, f.field, sea, 0.0, None);
             let flood = build_flood_field(f.field, f.flow_discharge, &raw_slope, f.gw, f.gh, sea);
@@ -2447,7 +2447,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
                 sea,
                 Some(f.volcanic_field),
                 true,
-                false,
+                false, f.world,
             );
             // Ruling N's river term (`LARGE_ITEM_RULINGS.md`, 2026-09-20):
             // proximity to a real traced river, not a `flow`/order sample.
@@ -2533,7 +2533,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
         // default `{}` opts.
         "fjord" => {
             let sea_mask: Vec<u8> = (0..n).map(|i| u8::from(is_water(i))).collect();
-            let coast_d = chamfer_dist(&sea_mask, f.gw, f.gh);
+            let coast_d = chamfer_dist(&sea_mask, f.gw, f.gh, f.world);
             let lith = build_lithology(f.field, f.age_field, f.volcanic_field, f.crust_field, f.resistance_field, f.rainfall, sea);
             let mask = build_fjord_mask(
                 f.field,
@@ -2628,7 +2628,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
                 sea,
                 None,
                 &TideParams {
-                    g: f.g,
+                    g: f.g, wrap: f.world,
                     ..TideParams::default()
                 },
             );
