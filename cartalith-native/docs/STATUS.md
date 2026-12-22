@@ -1280,7 +1280,7 @@ Until `REFACTOR_PLAN.md` RR-4 the JS goldens still count (Ruling LE). Evidence f
 checked: an independent verifier, or a merged-tree check: `refactor-merge-verify-2026-12-21/` (on `cbbc4b51`, merged as `4ef9b46b`) and
 `refactor-merge-verify-2026-12-22/` (on `ca00bbc5`).
 
-**Gates of the tree `cdfd4f7ad`.** A full suite on it was running at this cut; **its result is not in this file.** Each of the three branches had its own full suite, 0 failed:
+**Gates of the tree `cdfd4f7ad`.** Full suite on it: 7,771 passed, 0 failed, 257 ignored, 89 binaries (`tools/par_test.py`). GT-bench CPU on the reference values; GT-world 1,855 lines, none of the 420 recorded lines moved. Each of the three branches also had its own full suite, 0 failed:
 7 715 passed (regenerate and shell), 7 694 (seam and maths), 7 690 (C-2 with LC-31). The other gates were run on the branches, not on this tree: GT-coast,
 GT-bench CPU and GPU, GT-world, GT-lod, GT-export, GT-info, GT-save's io route, GT-layer and clippy, all equal to the values in the plan's §2. **Not run on it or on a branch
 that holds everything:** GT-save's app route, GT-frame, GT-func, GT-has, GT-switch, GT-base, GT-deny, a quiet GT-time.
