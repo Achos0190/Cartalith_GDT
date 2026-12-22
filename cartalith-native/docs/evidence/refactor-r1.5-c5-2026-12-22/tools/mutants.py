@@ -24,6 +24,7 @@ M = [
     ("caldera_old_profile_blind", T / "volcano_kinds.rs", "let (old, _) = shape(old_s, e.crater.is_none());", "let old = Edifice::new(old_s, e.h, e.r, e.cx, e.cy, e.age);", "an_old_caldera"),
     ("maar_not_silted", T / "volcano_kinds.rs", ".min(depth_n * w.crater)", ".min(depth_n)", "late_kinds_are_weathered"),
     ("dome_not_lowered", T / "volcano_kinds.rs", "(h_n * w.height, ring_n * w.crater)", "(h_n, ring_n * w.crater)", "late_kinds_are_weathered"),
+    ("dome_uncapped", T / "volcano_kinds.rs", "(aspect * w_km * 1000.0).min(DOME_H_M.1)", "(aspect * w_km * 1000.0)", "a_dome_is_at_most_300_m"),
     ("dome_edge_steep", T / "volcano_kinds.rs", "talus + (fresh - talus) * w.crater", "talus + (fresh - talus)", "late_kinds_are_weathered"),
     ("seam_not_wrapped", T / "volcano_kinds.rs", "if wrap { Some(x.rem_euclid(gw as i64) as usize) } else", "if false { Some(x.rem_euclid(gw as i64) as usize) } else", "a_late_kind_crosses"),
     ("seam_distance", T / "volcano_kinds.rs", "(if wrap { dx.min(gw as f64 - dx) } else { dx })", "dx", "a_late_kind_crosses"),

@@ -231,10 +231,13 @@ pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mu
 /// A lava dome's height range, metres: Novarupta 200 ft (about 60 m) to
 /// Peléan spines of 300-350 m (research §2.2, cited); the draw is a hash of
 /// the dome's position inside 100-300 m (a judgement inside the cited span).
+/// The upper end is a cap on every world (owner Ruling LC item 35,
+/// 2026-12-22), whatever width the grid forces on the dome.
 pub const DOME_H_M: (f64, f64) = (100.0, 300.0);
 /// A growing dome's height over its width: 0.125-0.35 (Mori & Oshima 2013, 9
 /// domes; research §2.2). The hash picks inside 0.15-0.30, a judgement that
-/// keeps clear of both cited ends.
+/// keeps clear of both cited ends. A dome the grid widens past what 300 m can
+/// carry is flatter than this ([`DOME_H_M`]'s cap).
 pub const DOME_ASPECT: (f64, f64) = (0.15, 0.30);
 /// The fewest grid cells a dome or a maar crater spans across. A labelled
 /// judgement, the grid's resolution floor (as `CINDER_MIN_RADIUS_CELLS` for
@@ -494,8 +497,9 @@ pub fn late_kinds(
             let hm = lerp(DOME_H_M, h01(p.cx, p.cy, 0x0D01));
             let aspect = lerp(DOME_ASPECT, h01(p.cx, p.cy, 0x0D02));
             let w_km = (hm / 1000.0 / aspect).max(MIN_ACROSS_CELLS * cell_km);
-            // The width floor keeps the aspect: a floored dome is taller.
-            let hm = aspect * w_km * 1000.0;
+            // The width floor keeps the aspect, so a floored dome is taller, but never over the cited height: on a grid of
+            // 20 km a cell the aspect alone made domes of 9 to 11 km (owner Ruling LC item 35: 300 m on every world).
+            let hm = (aspect * w_km * 1000.0).min(DOME_H_M.1);
             (w_km / cell_km / 2.0, m2n(hm), 0.0, 0.0, DOME_T, 0x0D10)
         } else {
             let d_km = lerp(MAAR_DIAMETER_KM, h01(p.cx, p.cy, 0x3A01)).max(MIN_ACROSS_CELLS * cell_km);
@@ -1413,6 +1417,33 @@ mod tests {
                 let i = y * GW + x;
                 let v = f[i];
                 assert!(!(v < f[i - 1] && v < f[i + 1] && v < f[i - GW] && v < f[i + GW]), "pit at {x},{y}");
+            }
+        }
+    }
+
+    /// Protects owner Ruling LC item 35: a lava dome is at most 300 m high whatever the grid, in the table and on the ground:
+    /// at 0.39 km a cell (an 800 km map), 1.56 km and 19.6 km (a planet), where the shape rule alone made it 9 to 18 km. Where
+    /// the grid does not widen it (0.1 km a cell) the cap changes nothing: domes of many heights, 100 m up.
+    /// MUTATION: `.min(DOME_H_M.1)` dropped.
+    #[test]
+    fn a_dome_is_at_most_300_m_on_every_grid() {
+        for cell_km in [0.1, KPC, 1.5625, 19.57] {
+            let mut heights = Vec::new();
+            for k in 0..24 {
+                let (mut f, rain) = flat(0.5);
+                let mut rows = vec![ed(EdificeKind::Strato, VolcanicSetting::Arc, 5_000.0, 40.0 + k as f64 * 0.7, 48.0, 30.0)];
+                let which = LateKinds { dome: true, maar: false, maar_water: false, aged: false, wrap: false };
+                assert_eq!(late_kinds(which, &mut rows, &mut f, GW, GH, SEA, &rain, None, cell_km, MPU, 2.0).domes, 1);
+                let ground = (f.iter().copied().fold(f32::MIN, f32::max) as f64 - 0.5) * MPU;
+                let row = rows[1].h * MPU;
+                assert!(row <= 300.0 + 1e-6 && ground <= 300.1 && ground > 50.0, "{cell_km} km a cell: row {row}, ground {ground}");
+                heights.push(row);
+            }
+            let (lo, hi) = heights.iter().fold((f64::MAX, 0.0f64), |(l, h), &v| (l.min(v), h.max(v)));
+            if cell_km < 0.2 {
+                assert!(lo >= 100.0 && lo < 150.0 && hi > 250.0, "unwidened domes {lo} to {hi}");
+            } else if cell_km > 1.0 {
+                assert!((lo - 300.0).abs() < 1e-6, "a widened dome {lo}");
             }
         }
     }
