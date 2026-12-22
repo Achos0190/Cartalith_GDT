@@ -454,6 +454,7 @@ func _build() -> void:
 	app.place_editor_window.place_deleted.connect(_on_civ_edited)
 	app.place_editor_window.polity_moved.connect(_on_polity_moved)
 	app.faction_roster_window.roster_changed.connect(_on_roster_changed)
+	app.faction_roster_window.faction_colour_dragged.connect(_on_faction_colour_dragged)
 	app.faction_roster_window.tariff_changed.connect(_on_tariff_changed)
 	## FH-6: the hub's Faith group has a "Run belief model" button. The run is
 	## THIS workspace's (`_religion_status` and the overlay live here), so the
@@ -528,15 +529,26 @@ func _on_civ_edited() -> void:
 	_refresh_civ_data()
 	_rebuild_readouts()
 	app.right_dock_ctrl.refresh_settlement()
+	## Its faction chips carry the roster's names and colours, and it may stand open beside the hub.
+	if app.label_manager_window != null and app.label_manager_window.visible:
+		app.label_manager_window.refresh()
 
-## `faction_roster_window.roster_changed` handler: a roster edit (removed faction, currency or identity-colour edit) repaints the territory
-## texture, re-asks the Political-control field if it is the debug view, and refills the trade-flow labels. Render-time only: it re-reads faction
+## A tick of the hub's colour picker: the three surfaces that draw a faction colour on the map (claim wash, pins, the
+## Political-control field), and no more, so a drag stays smooth. `_on_roster_changed` runs once when the picker closes.
+func _on_faction_colour_dragged() -> void:
+	app.viewport.territory_view.texture = bridge.territory_texture()
+	app.viewport.refresh_faction_colors()
+	if app.viewport.debug_view() == "control":
+		app.viewport.set_debug_layer("control")
+
+## `faction_roster_window.roster_changed` handler: a roster edit (added or removed faction, currency or identity-colour edit) repaints the
+## territory and its border lines, re-asks the Political-control field if it is the debug view, and refills the trade-flow labels. Render-time only: it re-reads faction
 ## colours from the engine and never writes one back; a rate or colour change must never re-run a trade match (that is `_on_tariff_changed`).
 func _on_roster_changed() -> void:
 	## Removing a faction reverts its settlements AND its territory cells to
-	## Unclaimed, so the territory raster is stale too -- same direct write
-	## `_commit_territory` uses, without `refresh()`'s camera reset.
-	app.viewport.territory_view.texture = bridge.territory_texture()
+	## Unclaimed, so the territory raster and the border lines are stale too --
+	## the write `_commit_territory` uses, without `refresh()`'s camera reset.
+	app.viewport.refresh_territory()
 	## The Political-control analysis field draws in the same swatches
 	## (`GUI_GAP_REGISTER.md` CV-21), so an identity-colour edit leaves it
 	## stale too. Re-asking for whatever view is up is free for every other
@@ -552,17 +564,18 @@ func _on_roster_changed() -> void:
 ## FH-5 (`FACTION_HUB_DESIGN.md` §5.2): the Place editor's Polity picker moved
 ## claim-grid cells (`place_editor_window.gd::_do_polity_move`, emitted after
 ## `civ_polity_reassign`). The same refresh a Territory-tool commit makes
-## (`_commit_territory`: the direct texture write, not `ViewportHost.refresh()`
+## (`_commit_territory`: `refresh_territory()`, not `ViewportHost.refresh()`
 ## and its camera reset), the Political-control field `_on_roster_changed`
 ## re-asks for, the Factions hub when it is open (its claims, provinces and
 ## settlement lists all moved), then `_on_civ_edited` for the pins, this dock and
 ## the right dock -- one handler, so every surface agrees after the move.
 func _on_polity_moved() -> void:
-	app.viewport.territory_view.texture = bridge.territory_texture()
+	app.viewport.refresh_territory()
 	if app.viewport.debug_view() == "control":
 		app.viewport.set_debug_layer("control")
 	if app.faction_roster_window.visible:
 		app.faction_roster_window.refresh_after_edit()
+	app._on_roster_edited()   ## the Context panel's faction page: a promoted sphere adds a faction, its undo removes one
 	_on_civ_edited()
 
 ## A tariff edit (Ruling AE, `faction_roster_window.gd::_set_tariff`) changes
@@ -1961,6 +1974,9 @@ func _refresh_civ_data() -> void:
 	## Ruling IF: a place renamed or added here has its name row at once (`WorldGen.sync_pin_name`), so the pins re-read
 	## the rows with the roster; otherwise the renamed pin draws its record's name, unpickable, until the next labelling pass.
 	app.viewport.overlay.set_settlement_names(bridge.settlement_name_rows())
+	## Ruling LC item 28: the pins' colour table, one entry per faction, goes with the places that index it. A picked
+	## colour never reached the pins, and a place moved into an added faction drew a fallback colour.
+	app.viewport.refresh_faction_colors()
 	## Ruling FQ: a place edit can change a town's size and so its stretched box (`ViewportHost.refresh_urban_boxes`).
 	if app.viewport.has_method("refresh_urban_boxes"):
 		app.viewport.refresh_urban_boxes()
@@ -2138,9 +2154,9 @@ func _territory_drag(gx: float, gy: float) -> void:
 func _commit_territory() -> void:
 	bridge.civ_territory_commit()
 	## Same reasoning as `_refresh_civ_data()`'s own doc comment: the direct
-	## field write `ViewportHost.refresh()` itself would make for the
-	## territory texture, without that call's camera-resetting side effects.
-	app.viewport.territory_view.texture = bridge.territory_texture()
+	## write `ViewportHost.refresh()` itself would make for the territory,
+	## without that call's camera-resetting side effects.
+	app.viewport.refresh_territory()
 	## §4.5.3's own right-dock column: "Faction inspector with live area,
 	## claimed-cell count, and contested-cell warning." **This used to pin
 	## `show_faction()` instead**, with a comment explaining `right_dock.gd`'s
@@ -2778,7 +2794,7 @@ func _recompute_civ() -> void:
 	## `_commit_territory` and `_refresh_civ_data` use, for the same reason
 	## (no camera reset), and `_on_civ_edited` rebuilds the roster readouts --
 	## which is also what puts `_recompute_note` on screen.
-	app.viewport.territory_view.texture = bridge.territory_texture()
+	app.viewport.refresh_territory()
 	_on_civ_edited()
 	## Both SG-01 readouts, immediately rather than up to a second later --
 	## the button that just cleared the state is the one place a lagging
@@ -2952,7 +2968,7 @@ func _clear_territory_now() -> void:
 ## lagging badge reads as "it didn't work". Lifted verbatim out of
 ## `_recompute_civ`'s tail, which is where all four lines came from.
 func _after_civ_layer_replaced() -> void:
-	app.viewport.territory_view.texture = bridge.territory_texture()
+	app.viewport.refresh_territory()
 	_on_civ_edited()
 	_refresh_staleness()
 	if app.has_method("refresh_staleness"):
@@ -8027,7 +8043,7 @@ func _tl_nearest_year(years: Array, target: int) -> int:
 ## reset side effect.
 func _tl_refresh_territory_view() -> void:
 	if app != null and app.viewport != null and app.viewport.territory_view != null:
-		app.viewport.territory_view.texture = bridge.territory_texture()
+		app.viewport.refresh_territory()
 
 ## Moves the Timeline cursor **through the one writer**, `DccShell.tl_set_year()` (PC-2, finding
 ## T1), with `exact` because a pill or the scrub names a recorded year, which must not be clamped

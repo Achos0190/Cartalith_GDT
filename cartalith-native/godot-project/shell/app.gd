@@ -2638,6 +2638,7 @@ func _make_window(field: String) -> Node:
 			## W7 (`PC_SHELL_PROPOSAL.md` §3.6): a roster edit reaches the Context panel's faction page, however many
 			## times a swap rebuilds the window (the CIVIL workspace wires the map's half of it).
 			w.roster_changed.connect(_on_roster_edited)
+			w.faction_colour_dragged.connect(_on_roster_edited)
 		"world_data_window":
 			w = WorldDataWindow.new()
 			add_child(w)
@@ -7476,9 +7477,6 @@ func promote_sphere(index: int) -> void:
 	if not bool(r.get("ok", false)):
 		set_status("hint", "Not made a faction -- %s" % String(r.get("message", "city-states are not available in this version of Cartalith.")), "accent")
 		return
-	## The new faction carries the sphere's colour as its identity colour: the pins take it too.
-	if viewport != null:
-		viewport.refresh_faction_colors()
 	place_editor_window.polity_moved.emit()
 	place_editor_window.place_changed.emit()
 	set_status("pass", "%s is a faction: %d places, %d cells" % [String(r.get("name", "?")), int(r.get("members", 0)), int(r.get("cells", 0))], "text_dim")
@@ -8144,8 +8142,6 @@ func _undo_last_impl() -> void:
 		return
 	## F26: a sphere made a faction, unmade. The claims, the roster and the places moved: the polity-move refresh.
 	if kind == "sphere":
-		if viewport != null:
-			viewport.refresh_faction_colors()
 		place_editor_window.polity_moved.emit()
 		place_editor_window.place_changed.emit()
 		set_status("pass", "undid %s" % label.to_lower(), "text_dim")
@@ -8310,8 +8306,6 @@ func _redo_last_impl() -> void:
 	## F26: a redone "Make this sphere a faction" promoted the sphere again: the polity-move refresh `promote_sphere`
 	## makes, and no height texture changed.
 	if bridge.undo_next_subsystem() == "sphere":
-		if viewport != null:
-			viewport.refresh_faction_colors()
 		place_editor_window.polity_moved.emit()
 		place_editor_window.place_changed.emit()
 		set_status("pass", "redid %s" % label.to_lower(), "text_dim")
