@@ -311,6 +311,11 @@ pub(crate) struct PlaceRecord {
     pub factions: Vec<(String, String)>,
     /// See [`ParkedPlace`].
     pub parked: Vec<ParkedPlace>,
+    /// The settlement ids that the ends of `CivData::ways`, and the seats of `CivData::province_list`, index into, while
+    /// that list is longer than the live one: deleting a settlement leaves both as they are until the next recompute, so
+    /// their indices then point one place too far. Empty when they fit the live list.
+    pub road_order: Vec<u64>,
+    pub seat_order: Vec<u64>,
 }
 
 impl PlaceRecord {
@@ -325,6 +330,49 @@ impl PlaceRecord {
     pub fn note_factions(&mut self, roster: &FactionRoster) {
         self.factions = roster.0.iter().map(|e| (e.culture.clone(), e.ag_tech.clone())).collect();
     }
+
+    /// Must be called before a settlement is taken out of `settlements` without the ways and provinces being built again.
+    pub fn before_delete(&mut self, settlements: &[NamedSettlement]) {
+        for order in [&mut self.road_order, &mut self.seat_order] {
+            if order.is_empty() {
+                *order = settlements.iter().map(|s| s.tid).collect();
+            }
+        }
+    }
+}
+
+/// `settlements` as the indices recorded under `order` see it: one row for each recorded id. `None` when they fit the
+/// live list. Only the ids of the rows are meant; a deleted settlement keeps its place with its id.
+fn indexed(settlements: &[NamedSettlement], order: &[u64]) -> Option<Vec<NamedSettlement>> {
+    let any = settlements.first()?;
+    (!order.is_empty()).then(|| {
+        let row = |&t: &u64| settlements.iter().find(|s| s.tid == t).cloned().unwrap_or_else(|| NamedSettlement { tid: t, name: String::new(), ..any.clone() });
+        order.iter().map(row).collect()
+    })
+}
+
+/// The ids of `c`'s roads by what they join, right also after a settlement was deleted ([`PlaceRecord::road_order`]).
+pub(crate) fn road_ids(c: &CivData) -> HashMap<WayIdentity, u64> {
+    let list = indexed(&c.settlements, &c.places.road_order);
+    civ_way_tid_index(&c.ways, list.as_deref().unwrap_or(&c.settlements))
+}
+
+/// Moves every settlement and road id of `civ`, a layer numbered from 1, up by `base`.
+///
+/// Auto-populate deals new ids to new places. Dealt from 1 they would be ids that the old places had, and that notes,
+/// pictures, frozen towns and waiting edits still name: they would open on unrelated settlements, and an edit that finds
+/// its place again would make two settlements with one id. An id is never dealt twice.
+pub(crate) fn shift_ids(civ: &mut CivData, base: u64) {
+    let up = |t: &mut u64| {
+        if *t != 0 {
+            *t += base;
+        }
+    };
+    civ.settlements.iter_mut().chain(civ.places.generated.iter_mut().flatten()).for_each(|s| up(&mut s.tid));
+    civ.ways.iter_mut().for_each(|w| up(&mut w.tid));
+    civ.village_tids = civ.village_tids.iter().map(|t| t + base).collect();
+    civ.place_extras = PlaceExtrasTable(std::mem::take(&mut civ.place_extras.0).into_iter().map(|(t, e)| (t + base, e)).collect());
+    civ.next_tid += base;
 }
 
 /// The part of the outgoing civ layer a regenerate needs. Built from the whole [`CivData`] so that its per-cell grids
@@ -389,7 +437,7 @@ impl OldCiv {
     /// The same, from a layer that stays in use: Auto-populate still needs it to merge from. Copies the recorded years.
     pub fn copy_of(c: &CivData) -> Self {
         OldCiv {
-            way_tids: civ_way_tid_index(&c.ways, &c.settlements),
+            way_tids: road_ids(c),
             provinces: seats(c),
             settlements: c.settlements.clone(),
             places: c.places.clone(),
@@ -418,9 +466,11 @@ pub(crate) struct OldProvince {
 }
 
 /// Every province of `c` that has a seat.
-fn seats(c: &CivData) -> Vec<OldProvince> {
+pub(crate) fn seats(c: &CivData) -> Vec<OldProvince> {
+    let list = indexed(&c.settlements, &c.places.seat_order);
+    let list = list.as_deref().unwrap_or(&c.settlements);
     let row = |p: &cartalith_civ::Province| {
-        let s = c.settlements.get(p.capital_settlement_index)?;
+        let s = list.get(p.capital_settlement_index)?;
         Some(OldProvince { id: p.id, seat: s.tid, seat_name: s.name.clone(), name: p.name.clone() })
     };
     c.province_list.iter().filter_map(row).collect()
@@ -430,7 +480,7 @@ impl From<CivData> for OldCiv {
     /// Takes the small half and drops the grids.
     fn from(c: CivData) -> Self {
         OldCiv {
-            way_tids: civ_way_tid_index(&c.ways, &c.settlements),
+            way_tids: road_ids(&c),
             provinces: seats(&c),
             settlements: c.settlements,
             places: c.places,
@@ -757,6 +807,30 @@ pub(crate) fn hold_ids(rows: &[(i32, Option<i32>)], bound: &BTreeSet<i32>) -> BT
     out
 }
 
+/// Gives the provinces of `civ` the ids in `ids` (now, new), in the list and in the raster.
+fn renumber_provinces(civ: &mut CivData, ids: &BTreeMap<i32, i32>) {
+    if ids.is_empty() {
+        return;
+    }
+    for p in &mut civ.province_list {
+        p.id = ids.get(&p.id).copied().unwrap_or(p.id);
+    }
+    for c in &mut civ.provinces {
+        if let Some(&n) = ids.get(c) {
+            *c = n;
+        }
+    }
+}
+
+/// Keeps every province's id through a pass that built `civ`'s provinces again: the one with the same seat as one of
+/// `was` ([`seats`] before the pass) gets its id back, and no other gets an id of `was`. The passes number provinces by
+/// their seat's position, so without this a note on province 3 opens on another one as soon as a city is added, deleted
+/// or changes tier. Changes nothing when the seats are the same ones.
+pub(crate) fn keep_province_ids(was: &[OldProvince], civ: &mut CivData) {
+    let rows: Vec<_> = seats(civ).iter().map(|p| (p.id, was.iter().find(|o| o.seat == p.seat).map(|o| o.id))).collect();
+    renumber_provinces(civ, &hold_ids(&rows, &was.iter().map(|o| o.id).collect()));
+}
+
 /// Carries province and landmass identity across: the ids the user's data names ([`hold_ids`]) and the names. The same
 /// province is the one with the same seat (by `tid`), and keeps its name while the seat keeps its own, because the one
 /// is made from the other; the same landmass is the one with exactly the same cell count and bounds. A landmass whose
@@ -773,17 +847,7 @@ pub(crate) fn hold_regions(old: &OldCiv, civ: &mut CivData, bound_provinces: &BT
         }
         rows.push((p.id, same.map(|o| o.id)));
     }
-    let ids = hold_ids(&rows, bound_provinces);
-    if !ids.is_empty() {
-        for p in &mut civ.province_list {
-            p.id = ids.get(&p.id).copied().unwrap_or(p.id);
-        }
-        for c in &mut civ.provinces {
-            if let Some(&n) = ids.get(c) {
-                *c = n;
-            }
-        }
-    }
+    renumber_provinces(civ, &hold_ids(&rows, bound_provinces));
     let shape = |c: &Continent| (c.cells, c.min_x, c.min_y, c.max_x, c.max_y);
     let mut rows = Vec::new();
     for c in &mut civ.continents {

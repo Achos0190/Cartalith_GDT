@@ -416,3 +416,42 @@ fn without_an_old_civilisation_every_id_in_use_stays_free() {
     assert_eq!(log.before_turn(), Some(&BTreeSet::from(["first".to_string()])));
     assert_eq!(log.lost().iter().map(|f| f.name.as_str()).collect::<Vec<_>>(), vec![TURN_LABEL]);
 }
+
+/// Protects: a deleted settlement leaves the roads and provinces indexing the longer list, and their identity is still
+/// read right; a province keeps its id when the seats before it change.
+#[test]
+fn a_deletion_moves_no_road_and_no_province_to_another_town() {
+    let prov = |id, seat| Province { id, faction: 1, name: String::new(), capital_settlement_index: seat };
+    let mut c = placed(generated(), 10);
+    c.ways = vec![way(11, 0, 1), way(12, 1, 2)];
+    c.province_list = vec![prov(1, 0), prov(2, 1), prov(3, 2)];
+    c.provinces = vec![1, 2, 3, 0];
+    let roads = road_ids(&c);
+    let was = seats(&c);
+    c.places.before_delete(&c.settlements);
+    c.settlements.remove(0);
+    assert_eq!(road_ids(&c), roads);
+    assert_eq!(seats(&c).iter().map(|p| (p.id, p.seat)).collect::<Vec<_>>(), was.iter().map(|p| (p.id, p.seat)).collect::<Vec<_>>());
+
+    // The pass that builds them again numbers from 1.
+    c.places = PlaceRecord::default();
+    c.province_list = vec![prov(1, 0), prov(2, 1)];
+    c.provinces = vec![0, 1, 2, 0];
+    keep_province_ids(&was, &mut c);
+    assert_eq!(c.province_list.iter().map(|p| p.id).collect::<Vec<_>>(), vec![2, 3]);
+    assert_eq!(c.provinces, vec![0, 2, 3, 0]);
+}
+
+/// Protects: Auto-populate's ids start above every id ever dealt, in every table that holds one.
+#[test]
+fn new_places_take_no_old_id() {
+    let mut c = placed(generated(), 10);
+    c.ways[0].tid = 9;
+    c.village_tids = HashSet::from([2]);
+    c.place_extras.0.insert(3, PlaceExtras::default());
+    shift_ids(&mut c, 40);
+    assert_eq!(c.settlements.iter().map(|s| s.tid).collect::<Vec<_>>(), vec![41, 42, 43]);
+    assert_eq!(c.places.generated.as_ref().unwrap()[0].tid, 41);
+    assert_eq!((c.ways[0].tid, c.next_tid), (49, 50));
+    assert!(c.village_tids.contains(&42) && c.place_extras.0.contains_key(&43));
+}

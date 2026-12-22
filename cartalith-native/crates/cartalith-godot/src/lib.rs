@@ -879,6 +879,7 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             // narrower than the button beside it (see `civ_auto_routes`).
             // `next_tid` comes with them because the fresh ways were issued
             // ids out of the same counter.
+            old.places.road_order.clear();
             old.ways = fresh.ways;
             old.road_edges = fresh.road_edges;
             old.sea_routes = fresh.sea_routes;
@@ -886,6 +887,7 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             (old, false)
         }
         CivRebuild::Downstream | CivRebuild::Villages => {
+            regen_keep::keep_province_ids(&regen_keep::seats(&old), &mut fresh);
             // Boundary state with no terrain input: moved across rather
             // than rebuilt, which is the whole difference between this and
             // `generate`.
@@ -900,6 +902,8 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             fresh.names_tracked = old.names_tracked;
             // FX-08a: the settlements are the kept ones, so what they were generated as is unchanged too.
             fresh.places = old.places;
+            fresh.places.road_order.clear();
+            fresh.places.seat_order.clear();
             (fresh, true)
         }
         CivRebuild::Replace => {
@@ -910,6 +914,8 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             // `civ.factions` can be raised without leaving a settlement in
             // a faction the roster has no row for. `civ_populate`'s own doc
             // states all three consequences.
+            regen_keep::shift_ids(&mut fresh, old.next_tid.saturating_sub(1));
+            regen_keep::keep_province_ids(&regen_keep::seats(&old), &mut fresh);
             let want = fresh.faction_roster.0.len();
             fresh.faction_roster = old.faction_roster;
             // R1: kept with the roster whose `custom:<id>` keys index it.
@@ -1020,8 +1026,11 @@ fn civ_reprovince(civ: &mut CivData, gw: usize, gh: usize) {
     } else {
         cartalith_civ::civ_generate_provinces(&civ.settlements, &civ.territory, gw, gh)
     };
+    let was = regen_keep::seats(civ);
+    civ.places.seat_order.clear();
     civ.provinces = provinces;
     civ.province_list = province_list;
+    regen_keep::keep_province_ids(&was, civ);
 }
 
 /// [`WorldGen::civ_rebuild`]'s paint step: re-anchor the accumulated
@@ -11173,9 +11182,9 @@ impl WorldGen {
     /// that costs, stated rather than discovered:
     ///
     /// - **`place_extras` is dropped** (traits, specialisation, history,
-    ///   age/walls overrides). It is keyed by `tid`, and `tid`s restart at 1
-    ///   here, so keeping it would silently attach the old settlement 3's
-    ///   notes to an unrelated new town. `civ_delete_settlement` already
+    ///   age/walls overrides). It is keyed by `tid`, and every settlement
+    ///   here is a new one with an id nobody had ([`regen_keep::shift_ids`]),
+    ///   so the rows would belong to nothing. `civ_delete_settlement` already
     ///   forgets one row this way; this forgets all of them.
     /// - **The recorded timeline is dropped** for the same reason: every
     ///   snapshot references settlements that no longer exist.
@@ -11537,7 +11546,7 @@ impl WorldGen {
                 next_tid: civ.next_tid,
                 village_tids: civ.village_tids.clone(),
                 way_tids: {
-                    let mut t = cartalith_civ::timeline::civ_way_tid_index(&civ.ways, &civ.settlements);
+                    let mut t = regen_keep::road_ids(civ);
                     for (k, &v) in held_ways {
                         t.entry(*k).or_insert(v);
                     }
@@ -11565,9 +11574,9 @@ impl WorldGen {
             ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &cultures, keep, (&ocean_f, &wind_f),
             self.forced_lake_mask(), p.lake_balance, p.lake_inflow_fill,
         );
-        // SP-4: auto-populate reissues every `tid` from 1, so an anchor kept
-        // across it would re-bind to an unrelated town. Detach first, while
-        // the old settlements still resolve (`conflict_bridge.rs`).
+        // SP-4: auto-populate makes every settlement anew, so an anchor kept
+        // across it would name none. Detach first, while the old settlements
+        // still resolve (`conflict_bridge.rs`).
         if mode == CivRebuild::Replace {
             conflict_bridge::detach_all(&mut self.conflicts, self.civ.as_ref());
         }
@@ -28541,7 +28550,8 @@ impl WorldGen {
     #[func]
     fn civ_delete_settlement(&mut self, index: i64) -> bool {
         let Some(civ) = self.civ.as_mut() else { return false };
-        let Some(i) = usize::try_from(index).ok() else { return false };
+        let Some(i) = usize::try_from(index).ok().filter(|i| *i < civ.settlements.len()) else { return false };
+        civ.places.before_delete(&civ.settlements);
         match civ_roster_bridge::delete_settlement(&mut civ.settlements, i) {
             Some(tid) => {
                 civ.place_extras.forget(tid);

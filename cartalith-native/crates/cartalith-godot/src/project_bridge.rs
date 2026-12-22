@@ -345,6 +345,12 @@ struct SettlementsDoc {
     /// user's and a regenerate would rebuild over them. Omitted when nothing is painted.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     claim_paint: Vec<u32>,
+    /// FX-08a: [`regen_keep::PlaceRecord::road_order`] and `seat_order`. Omitted unless a settlement was deleted and
+    /// nothing recomputed since.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    road_order: Vec<u64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    seat_order: Vec<u64>,
 }
 
 /// [`SettlementsDoc::generated`]: the places as generated, under the ids of `settlements`, and each faction's seeded
@@ -2589,6 +2595,8 @@ fn place_record_from_doc(doc: &SettlementsDoc) -> regen_keep::PlaceRecord {
                 reason: regen_keep::ParkReason::from_key(&d.reason),
             })
             .collect(),
+        road_order: doc.road_order.clone(),
+        seat_order: doc.seat_order.clone(),
     }
 }
 
@@ -2942,6 +2950,8 @@ fn civ_documents(civ: &CivData, tools: Option<&crate::civ_tools_bridge::CivTools
             .collect(),
         generated: generated_dto(&civ.places),
         parked: parked_dtos(&civ.places),
+        road_order: civ.places.road_order.clone(),
+        seat_order: civ.places.seat_order.clone(),
     };
     insert_doc(out, SLOT_SETTLEMENTS, &settlements);
 
