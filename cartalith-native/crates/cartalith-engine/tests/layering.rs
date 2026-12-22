@@ -1086,8 +1086,10 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("story_bridge.rs", 516),
     ("substrate.rs", 416),
     ("timeline_bridge.rs", 1174),
-    ("town_layout_bridge.rs", 571),
-    ("town_layout_bridge/tests.rs", 320),
+    // 571 + 7: R1.5 FX-08a, the frozen-town warning.
+    ("town_layout_bridge.rs", 578),
+    // 320 + 27: R1.5 FX-08a, the frozen-town warning.
+    ("town_layout_bridge/tests.rs", 347),
     ("town_layout_bridge/tests/census.rs", 244),
     ("town_measures.rs", 510),
     ("town_river_census.rs", 3931),

@@ -793,7 +793,7 @@ impl WorldGen {
             .rows
             .values()
             .filter(|r| r.layout.is_some())
-            .filter(|r| r.rules_version() != Some(i64::from(tf::URBAN_RULES_VERSION)) || !tf::switch_diff(&r.switches(), &now).is_empty())
+            .filter(|r| r.rules_version() != Some(i64::from(tf::URBAN_RULES_VERSION)) || other_switches(&r.switches(), &now))
             .count();
         (n > 0).then(|| format!("{n} frozen town{} {} drawn by older rules or other town switches (open the town in the City Viewer to re-lay)", if n == 1 { "" } else { "s" }, if n == 1 { "was" } else { "were" }))
     }
@@ -1146,6 +1146,13 @@ pub(crate) fn pop_chip(frozen: i64, now: i64) -> bool {
 
 #[cfg(test)]
 mod tests;
+
+/// Whether a frozen town's recorded switches differ from today's parameters (`now`, [`param_switches`]). The per-town
+/// members ([`tf::PER_TOWN_SWITCHES`]) are left out: they say how this one town was laid out, no parameter holds them,
+/// and comparing them made every town laid round a drawn river read as "drawn by other switches" on every open.
+pub(crate) fn other_switches(recorded: &BTreeMap<String, bool>, now: &BTreeMap<String, bool>) -> bool {
+    tf::switch_diff(recorded, now).iter().any(|k| !tf::PER_TOWN_SWITCHES.contains(&k.as_str()))
+}
 
 /// **Today's town switch set from the parameters** (the open report's cheap check, [`WorldGen::town_open_report`]; a
 /// layout records what was in effect, `town_freeze::switch_record`). A pure function of `p`, so it is tested without
