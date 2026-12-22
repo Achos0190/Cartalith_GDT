@@ -288,7 +288,7 @@ None of these changes the product. Every R2-0 step: moves nothing; rollback is r
 | T8-c | `stage_graph.txt`, the stage-graph test, the stale-edge allow-list (`CAUSAL_ORDER_DESIGN.md` §4.5) and the map from the coarse graph | `cartalith-engine/tests/stage_graph.rs` | Opus high / Opus high | GT-trace; a mutant that swaps two stages fails it | nothing | revert |
 | FR-1 | **Fable review 1** of T8-a to T8-c (FABLE-ALLOWED) | — | Fable high | report to the owner (OG-4) | — | — |
 
-### 3.3 R1.5: fixes and causal order (53 rows, 2 owner gates)
+### 3.3 R1.5: fixes and causal order (54 rows, 2 owner gates)
 
 **Block A: FX-12 triage first, in the review's order (§5a).**
 
@@ -373,6 +373,7 @@ Every block-D step rolls back by revert, except where noted.
 | FU-01 | `sample_bridge::bil_c` becomes `cartalith_terrain::bil_c`, with the zero-size guard kept at the bridge (X-08, Ruling LC item 18). Today `x0` can equal `ww` for a tiny negative `fx`: out of the row, and past the slice on the last one | `sample_bridge::bil_c`; its callers in `info_tile.rs` and `sample_bridge.rs` | Sonnet high / Opus high | test at `fx = -1e-20` on the last row; GT-lod, GT-info (may move on wrapped worlds); OG-10 | render samples on wrapped worlds, in the last bits |
 | FX-10a | Classify every std `hypot` and `exp` line, and every `sqrt` spelling of a reference `Math.hypot`: parity-bound or not (`cartalith-native/docs/evidence/refactor-r1.5-fx10a-2026-12-21/`; every site is in its `sites.tsv`) | read only | Opus high / Opus high | the list | nothing |
 | FX-10b | FX-10a's list to `js_hypot` and `js_exp`: 58 std calls and 7 `sqrt` spellings, plus the 7 port-only sites that must agree with a parity-bound partner, each in its partner's commit. `render.rs`'s `shade` and `sea_shade_from` take `js_hypot3`: their two chained calls port one 3-argument call. The three D8 tables and every port-only line stay. **Six commits, in this order:** climate; terrain; erosion; civ's std calls; civ's `sqrt` spellings (alone, so a changed faction can be traced to the tie rule); godot. No switch | `sites.tsv`, by symbol | Sonnet high / Opus high | GT-gold: no golden file moves, none newly fails; if one does, revert that site and document it as fixture-pinned. Digests before and after **per commit** (D-1), GT-bench's time. Climate, terrain and both civ commits may move app worlds: OG-10. Erosion and godot must not move a world digest; godot also runs GT-frame, GT-lod and GT-export, and goes to the owner (OG-10) if any of them moves. After climate, re-measure `golden_parity_weather`'s documented drift | app and parity digests (Ruling LC item 7, FX-10), climate most; the Erode tool's output; tile and frame bytes |
+| FX-10c | **After FX-10b (Ruling LC item 21):** the ported `sin`, `cos`, `atan2`, `log`, `log10` and `acos` lines that still use std take their `cartalith-jsmath` helper, the town generator first (`um_terrain_orient`, `um_route_ends`, `um_primary_paths_reach`). List and class the sites as FX-10a did; `pow`, `tan` and `log2` have no helper, so list them only | per its own list | Opus high / Opus high | as FX-10b; town layouts compared before and after; OG-10 for anything that moves | a street or building in some towns |
 | OG-11a | L-05, L-06, L-07: forced lakes reach the atlas export and, in a project opened without a civilisation layer, the paint mask; restored maar lakes get the water-edge band. H-02: `build_water_bodies` states and asserts (debug) that heights are numbers, which H1 needs | `AtlasFields::build`, `loaded_water_mask`, `grid_biome_boundary_dist` and its two callers (they need the volcano table), `build_water_bodies` | Opus high / Opus high | required set; one test and mutant per item; OG-10 | atlas images, paint and the biome edge on worlds with such lakes |
 | C-2 | **The tail** behind `gen.causal_tail`: stages 17 to 26 (`CAUSAL_ORDER_DESIGN.md` §4.2). Carries CO-6, CO-7, CO-8, Q-1 (carve last), Q-2 (closing refresh on every app world, review c3), RX-01 (without `flood_basalt_row`), RX-03. Lakes are counted with §5's one counter | T8 stages; `refresh_climate`, `fill_edifice_pits`, `breach_belt_pits`, coast hold, `river_carve`, glacial pass | **Opus xhigh** / Opus high | I-1 to I-5, I-9, I-10 as tests; §5 evidence; check at step time that I-8 holds where stage 26 moves the flood-basalt row | every app world |
 | C-3 | RX-02 / Q-8 as a measurement: river cells the coast hold lifts, before and after C-2 | measure only | Sonnet high / Sonnet high | the count, and the DEM coast metrics not worse; no exemption code if the count is 0 | nothing |
@@ -462,11 +463,11 @@ Every R2 step is identity. R2's gate is the RR record. Every R2 step moves nothi
 **Step counts per phase:**
 - R2-0: 13 steps.
 - T8: 4 steps (FR-1 included).
-- R1.5: 53 rows (52 to build, since FX-05 is withdrawn) and 2 owner-gate rows:
+- R1.5: 54 rows (53 to build, since FX-05 is withdrawn) and 2 owner-gate rows:
   - block A: 6;
   - block B: 16 (FX-05 included);
   - block C: 11;
-  - block D: 20 (OG-2 and OG-3 counted separately).
+  - block D: 21 (OG-2 and OG-3 counted separately).
 - RR: 3 steps.
 - R2: 27 steps (FR-2 included).
 - R3: 3 steps.
