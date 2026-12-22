@@ -224,8 +224,16 @@ unsafe impl ExtensionLibrary for CartalithExtension {
     /// and nothing else, and neither can panic. gdext does catch a panic
     /// here, but a logger that took the process down on the editor's second
     /// load of this library would be a poor trade for a diagnostic.
-    fn on_stage_init(_stage: InitStage) {
+    ///
+    /// At `Scene` it also keeps this library mapped until the process ends
+    /// ([`lod_worker::keep_library_mapped`] says why). Not in the editor: its
+    /// extension hot-reload needs the old copy of the library to go away.
+    /// `Scene` because the `Engine` singleton is certain to exist by then.
+    fn on_stage_init(stage: InitStage) {
         install_logger();
+        if stage == InitStage::Scene && !godot::classes::Engine::singleton().is_editor_hint() {
+            lod_worker::keep_library_mapped();
+        }
     }
 
     /// Stop this library's own worker threads before Godot unloads it.
@@ -235,7 +243,8 @@ unsafe impl ExtensionLibrary for CartalithExtension {
     /// the exit crash `_riverstroke_probe` (since deleted) showed (exit 139 after ALL PASS)
     /// because it quits with deep-zoom tiles still being synthesised.
     /// `lod_worker::shutdown_pool` waits those jobs out and joins the pool's
-    /// threads.
+    /// threads. Rayon's global pool cannot be stopped this way; on Windows
+    /// `lod_worker::keep_library_mapped` covers it outside the editor.
     ///
     /// `Scene` because it is the last stage this extension is deinitialised
     /// at (`min_level` is the default, `Scene`), so it runs after the scene
