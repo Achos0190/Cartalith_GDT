@@ -63,8 +63,8 @@ ALLOWED STALE VALUES: product <- input | order | step that ends it | reason
     volcanoes <- field | both | stays | the edifice table the world keeps: placement, never re-read off the land. A row's height `h` is the height as stamped, not the summit's today
 
 PLAIN STATEMENTS: what the drivers do beside calling stages: `driver | statement`, on one line. Written by hand and never
-regenerated, so nothing gets into a driver unseen (progress marks are not listed). `else` starts one that runs with `carve_rivers` off;
-there is none today. None of them may change the land, the rock, the climate or the rivers but by handing on what a stage made.
+regenerated, so nothing gets into a driver unseen (the progress marks stand among the trace rows below). `else` starts one that runs with `carve_rivers` off;
+there is none today. A sub-driver's call is listed with what it is handed. None of them may change the land, the rock, the climate or the rivers but by handing on what a stage made.
     generate_terrain_inner | ensure_thread_pool();
     generate_terrain_inner | let world_structure_arg = continental_field.as_ref().map(|cf| WorldStructure { ocean_depth: p.world_structure.ocean_depth, continental_field: cf.as_slice(), });
     generate_terrain_inner | let mut gpu_stages_used: Vec<String> = Vec::new();
@@ -73,11 +73,13 @@ there is none today. None of them may change the land, the rock, the climate or 
     generate_terrain_inner | let mut st = GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river: None, volcanoes };
     generate_terrain_inner | let settled = Settled { sea_level, world_top, rock, constructed, routing: &routing, climate_params: &climate_params, weather_params: &weather_params, stress_field: &stress.stress_field, causal_sea: sea.causal_sea, volcanic_field: &volcanic_field, super_site: super_site.as_ref(), base_raw: &base_raw, };
     generate_terrain_inner | let tail = if p.causal_tail { tails::tail_causal } else { tails::tail_reference };
+    generate_terrain_inner | tail(p, &settled, orogen_belt, land_at_remap, &mut st);
     generate_terrain_inner | if let Some(set) = gpu_set.as_ref() { cartalith_gpu::record_usage(set); }
     generate_terrain_inner | let GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river, volcanoes } = st;
     generate_terrain_inner | let Routing { integrate, rough_seed, tilt, .. } = routing;
     generate_terrain_inner | let (channels, stream_order, river_mask, river_floor) = match river { Some(r) => (Some(r.channels), Some(r.stream_order), Some(r.river_mask), Some(r.river_floor)), None => (None, None, None, None), };
     generate_terrain_inner | WorldState { sea_level, field: Arc::new(field), plate_id, boundary_mask: stress.boundary_mask, stress_field: stress.stress_field, age_field: Arc::new(age_field), resistance_field: Arc::new(resistance_field), crust_field: Arc::new(base_raw), boundary_type: stress.boundary_type, shear_field: stress.shear_field, volcanic_field: Arc::new(volcanic_field), impact_field, temperature: Arc::new(temperature), rainfall: Arc::new(rainfall), flow_discharge: Arc::new(flow_discharge), integrated_drainage: integrate, routing_roughness: rough_seed, basin_routing: tilt == cartalith_hydrology::FillTilt::Floor, channels, stream_order, river_mask, river_floor, gpu_stages_used, geology, volcanoes, }
+    generate_terrain_inner | let Substrate { plates, plate_id, stress, base_raw, age_field, mut field, oro, window, belt_rock, belt_env } = tectonic_substrate( p, tect_plates, tect_vel, world_structure_arg, p.map_width_km, gpu_set.as_ref(), &mut gpu_stages_used, );
     tectonic_substrate | let gw = p.gw;
     tectonic_substrate | let gpu_device: Option<&cartalith_gpu::GpuDevice> = gpu_set.map(|s| s.primary());
     tectonic_substrate | let (warp_x, warp_y) = match &warp { Some((wx, wy)) => (Some(wx.as_slice()), Some(wy.as_slice())), None => (None, None), };
@@ -88,8 +90,10 @@ there is none today. None of them may change the land, the rock, the climate or 
     tectonic_substrate | let belt_rock = stamps.map(|(_, zone, fold)| (zone, fold)).zip(belt_frame).map(|((zone, fold), frame)| (zone, fold, frame));
     tectonic_substrate | Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock, belt_env }
     light_block | let pre = st.field.clone();
+    tail_reference | carve::light_block(p, s, st);
     tail_reference | st.river = Some(river);
     tail_reference | let chan = st.river.as_ref().map(|r| r.channels.chan.as_slice());
+    tail_causal | carve::light_block(p, s, st);
     tail_causal | st.river = Some(river);
     tail_causal | let chan = st.river.as_ref().map(|r| r.channels.chan.as_slice());
 
@@ -98,7 +102,6 @@ graph cannot change them. Each line is `earlier < later | order | reason`, by th
 new order true adds its line; one that breaks a line has broken the reason, and must answer it here.
     S4e stress < S4j orogeny | both | mountains rise where plates press on each other, so the pressing is known first
     S4k height < S5 arc islands | both | the arc's islands are picked out on the substrate's own land, before anything else moves it (Ruling KR)
-    S5 arc islands < S6 orogen relief | both | the relief is the belt record's last reader and frees it; the sea solver needs it first
     S7 resistance < S6 orogen relief | both | rock exists before relief is cut into it (CO-9)
     S6 orogen relief < S8 volcanism | both | cones stand on the ridged belt, not under it
     S7 resistance < S19a light stream power | both | a river cuts by the rock's strength, so the rock is there before it cuts
@@ -112,17 +115,20 @@ new order true adds its line; one that breaks a line has broken the reason, and 
     S8 volcanism < S19a light stream power | both | an old cone is worn like the ground around it (Ruling LC item 8)
     S9 craters < S19a light stream power | both | an old crater is worn like the ground around it (Ruling LC item 8)
     S13 old volcano kinds < S19a light stream power | both | an old caldera is worn like the ground around it (Ruling LC item 8)
+    S13 old volcano kinds < S16 priming drainage | both | the first climate is that of the settled land, old calderas included
+    S15 construction < S19a light stream power | both | the relief the rocks build stands before rivers wear it (GF-11)
     S14 geology < S19a light stream power | both | rock before the erosion that reads it
     S14 geology < S19c karst | both | limestone before what dissolves it
     S16 priming drainage < S17 priming climate | both | the first rain is corrected by where water stands and runs
     S17 priming climate < S19a light stream power | both | rain before the rivers it feeds; this first climate stands in for the past one
     S19a light stream power < S19b threshold hillslope | both | a slope fails after the river at its foot has steepened it
     S19a light stream power < S20b glacial | both | ice deepens valleys that rivers cut first
+    S19a light stream power < S19g1 river trace | both | today's rivers run in the valleys the long erosion made
+    S19c karst < S19g1 river trace | both | as the light erosion: dissolved limestone steers the rivers that come after it
     S19g1 river trace < S19g channels and carve | both | the carve cuts the network the trace found
     S19f coastal < S19g1 river trace | both | the waves cut the coast before the rivers are traced to it; behind the trace it drowned 154 to 1 933 river cells a world (GF-4)
     S19g channels and carve < S19h refresh | reference | the climate is computed on the carved land
-    S19h refresh < S20b glacial | reference | the ice reads a climate computed after the rivers cut the land it meets
-    S20h clamp < S20i refresh | reference | the climate reads heights inside the field's range
+    S20g tidal flats < S20h clamp | both | the clamp puts right what the passes left outside the field's range, so it follows the last of them
     S20b glacial < S21 edifice pit fill | both | the ice cuts flanks again, so hollows are filled after it (Ruling CO)
     S20b glacial < S22 late belt breach | both | the ice leaves closed hollows in the belts, which the breach drains (Ruling CU)
     S21 edifice pit fill < S23b late kinds | both | a maar is a hole on purpose; the fill would close it
@@ -130,7 +136,10 @@ new order true adds its line; one that breaks a line has broken the reason, and 
     S12 land remap < S24 coast hold | both | the hold keeps the land the remap knew as land (Ruling IH)
     S23a supervolcano row < S23b late kinds | both | a dome or maar is refused on a bigger edifice's summit, which the row records
     S23a supervolcano row < S23d dry active craters | both | whether a crater is active is read off its row, and the supervolcano's says it is quiet
-    S23b late kinds < S23c flood basalt row | both | the basalt's row is appended last, so no other row's index moves
+    S20b glacial < S23d dry active craters | both | nothing may pool an active crater again once it is dried (Ruling CX item 6); the ice cuts hollows
+    S21 edifice pit fill < S23d dry active craters | both | as the ice: the fill moves the ground the crater drains over
+    S22 late belt breach < S23d dry active craters | both | as the ice: the breach moves the sills around it
+    S23b late kinds < S23d dry active craters | both | as the ice: a dome may wall a crater in
     S23d dry active craters < S23e lava benches | both | the flows that build the benches run over the craters as they stay; 48 worlds did not show the difference, so this line is what holds it
     S23b late kinds < S24 coast hold | both | a maar may be dug below the sea near the shore; the land there is held (Ruling IH)
 
@@ -323,9 +332,13 @@ S24 coast hold [coast_hold]
 KEPT in WorldState
     age_field, base_raw, field, flow_discharge, geology, gpu_stages_used, impact_field, plate_id, rainfall, resistance_field, river, routing, sea_level, stress, temperature, volcanic_field, volcanoes
 
-TRACE ROWS, in the order they print
+TRACE ROWS, in the order they print, and the progress marks between them
+    -- begin_run()
+    -- advance(EXTENT_SCALE)
     S1 init
+    -- advance(WORLD_STRUCTURE)
     S2 continentality
+    -- advance(TECTONICS)
     S3 routing
     S4a warp
     S4b plates
@@ -342,6 +355,7 @@ TRACE ROWS, in the order they print
     S5 arc islands
     S7 resistance
     S6 orogen relief
+    -- advance(VOLCANISM)
     S8 volcanism
     S9 craters
     S10 ceiling
@@ -353,15 +367,21 @@ TRACE ROWS, in the order they print
     S16 priming drainage
     S17 priming climate
     S18 pre-carve discharge
+    -- advance(EROSION)  (p.carve_rivers)
     S19a light stream power  (p.carve_rivers)
     S19b threshold hillslope  (p.carve_rivers)
     S19c karst  (p.carve_rivers)
     S19d dynamic lithology  (p.carve_rivers)
     S19e rock glacial  (p.carve_rivers)
     S19f coastal  (p.carve_rivers)
+    -- advance(HYDROLOGY)  (p.carve_rivers)
     S19g1 river trace  (p.carve_rivers)
     S19g channels and carve  (p.carve_rivers)
+    -- advance(CLIMATE)  (p.carve_rivers)
     S19h refresh  (p.carve_rivers)
+    -- advance(EROSION)  (without p.carve_rivers)
+    -- advance(HYDROLOGY)  (without p.carve_rivers)
+    -- advance(CLIMATE)  (without p.carve_rivers)
     S19 carve block
     S20a velocity
     S20b glacial
@@ -381,6 +401,9 @@ TRACE ROWS, in the order they print
     S23d dry active craters
     S23e lava benches
     S24 coast hold
+    -- advance(ECOLOGY_BIOMES)
+    -- advance(RESOURCES_SOILS)
+    -- finish()
     S25 world state
 
 COARSE GRAPH (staleness::pipeline_stage_graph), and the stages behind each edge
@@ -615,9 +638,13 @@ S24 coast hold [coast_hold]
 KEPT in WorldState
     age_field, base_raw, field, flow_discharge, geology, gpu_stages_used, impact_field, plate_id, rainfall, resistance_field, river, routing, sea_level, stress, temperature, volcanic_field, volcanoes
 
-TRACE ROWS, in the order they print
+TRACE ROWS, in the order they print, and the progress marks between them
+    -- begin_run()
+    -- advance(EXTENT_SCALE)
     S1 init
+    -- advance(WORLD_STRUCTURE)
     S2 continentality
+    -- advance(TECTONICS)
     S3 routing
     S4a warp
     S4b plates
@@ -634,6 +661,7 @@ TRACE ROWS, in the order they print
     S5 arc islands
     S7 resistance
     S6 orogen relief
+    -- advance(VOLCANISM)
     S8 volcanism
     S9 craters
     S10 ceiling
@@ -645,15 +673,21 @@ TRACE ROWS, in the order they print
     S16 priming drainage
     S17 priming climate
     S18 pre-carve discharge
+    -- advance(EROSION)  (p.carve_rivers)
     S19a light stream power  (p.carve_rivers)
     S19b threshold hillslope  (p.carve_rivers)
     S19c karst  (p.carve_rivers)
     S19d dynamic lithology  (p.carve_rivers)
     S19e rock glacial  (p.carve_rivers)
     S19f coastal  (p.carve_rivers)
+    -- advance(HYDROLOGY)  (p.carve_rivers)
     S19g1 river trace  (p.carve_rivers)
     S19g channels and carve  (p.carve_rivers)
+    -- advance(CLIMATE)  (p.carve_rivers)
     S19h refresh  (p.carve_rivers)
+    -- advance(EROSION)  (without p.carve_rivers)
+    -- advance(HYDROLOGY)  (without p.carve_rivers)
+    -- advance(CLIMATE)  (without p.carve_rivers)
     S19 carve block
     S20a velocity
     S20b glacial
@@ -673,6 +707,9 @@ TRACE ROWS, in the order they print
     S23d dry active craters
     S23e lava benches
     S24 coast hold
+    -- advance(ECOLOGY_BIOMES)
+    -- advance(RESOURCES_SOILS)
+    -- finish()
     S25 world state
 
 COARSE GRAPH (staleness::pipeline_stage_graph), and the stages behind each edge

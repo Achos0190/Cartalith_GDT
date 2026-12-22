@@ -7,8 +7,10 @@
 //! - **Order, reads and writes** come from the source: the calls in the drivers (`generate_terrain_inner`,
 //!   `tectonic_substrate`, `tails.rs`, `light_block`), each argument by its name, `&` a read and `&mut` a rewrite.
 //!   The compiler holds a safe function to its signature, and the scan holds a driver to calls it can read: every statement of
-//!   a driver is a stage, a sub-driver, a trace row, a named gate ([`GATES`]) or one of the plain statements the text file
-//!   lists by hand ([`the_drivers_do_nothing_else`]). Anything else fails, and regenerating the file does not help.
+//!   a driver is a stage, a trace row, a progress mark, a named gate ([`GATES`]) or one of the plain statements the text file
+//!   lists by hand ([`the_drivers_do_nothing_else`]), a call of a sub-driver among them. A stage's argument is a name and no
+//!   expression ([`products`]). Any other statement or argument fails, and regenerating the file does not help. A progress mark that
+//!   moves shows in the generated part.
 //! - **The runtime order and the measured writes** come from `fixtures/stage_reference.txt`, the traces of 19 worlds, which
 //!   `stage_reference.rs` compares with the running code. With the `stage-trace` feature this file runs three worlds itself.
 //! - **Two things are per order**: the tail driver ([`ORDERS`]) and so each graph, and the lines of the allow-list and the order
@@ -36,6 +38,9 @@ const BEGIN: &str = "# BEGIN GENERATED";
 /// The orders the tail can run in, as `(name, its driver in tails.rs)`: one generated part each, and one check each of the
 /// allow-list and the order rules.
 const ORDERS: [(&str, &str); 2] = [("reference", "tail_reference"), ("causal", "tail_causal")];
+
+/// How many order rules speak of each order, so that none is lost or added unseen. A step that writes a rule changes its number.
+const RULES: [(&str, usize); 2] = [("reference", 42), ("causal", 41)];
 
 /// The R1.5 steps (`REFACTOR_PLAN.md` §3.4) still to land, which an allowance may name as the one that ends it. A step takes its
 /// own id out in the commit that lands it, and every allowance that names it. C-1 landed as `e804693d2`.
@@ -160,6 +165,8 @@ impl Stage {
 struct Graph {
     stages: Vec<Stage>,
     rows: Vec<(String, String)>,
+    /// The progress marks, as `(mark, its gate, how many rows of `rows` print before it)`.
+    marks: Vec<(String, String, usize)>,
     kept: BTreeSet<String>,
     placed: BTreeSet<(String, String, String)>,
     plain: Vec<(String, String)>,
@@ -227,13 +234,17 @@ fn function(t: &str, name: &str) -> Option<Fun> {
 }
 
 /// The products an argument names: its first identifier after the borrow and the `st.`/`s.` prefixes, through [`ALIASES`].
-/// Empty for `p`, literals and `None`. Panics on an argument that does not start with a name: a reborrow (`&*x`) or an
-/// expression would otherwise read as nothing at all.
+/// Empty for `p`, literals and `None`. Panics on an argument that is more than a path (`a.b.c`), a borrow of one, or one of four plain
+/// views of it: a reborrow (`&*x`) would read as nothing at all, and work done inside an argument
+/// (`s.sea_level + f64::from(st.rainfall[0])`) would read as its first name.
 fn products(arg: &str) -> Vec<String> {
     let a = arg.trim_start_matches("&mut ").trim_start_matches('&');
-    let a = a.strip_prefix("st.").or_else(|| a.strip_prefix("s.")).unwrap_or(a);
+    let view = [".as_ref()", ".as_deref()", ".as_mut()", ".is_some()"].iter().find_map(|v| a.strip_suffix(v));
+    let path = view.unwrap_or(a);
+    let whole = path.split('.').all(|n| !n.is_empty() && n.chars().all(ident));
+    assert!(whole, "`{arg}` is more than the name of what it hands over: do the work in a stage");
+    let a = path.strip_prefix("st.").or_else(|| path.strip_prefix("s.")).unwrap_or(path);
     let name: String = a.chars().take_while(|&c| ident(c)).collect();
-    assert!(!name.is_empty(), "`{arg}` does not name what it hands over");
     if matches!(name.as_str(), "p" | "None") || name.starts_with(|c: char| c.is_numeric()) {
         return Vec::new();
     }
@@ -304,6 +315,13 @@ fn row(body: &str) -> Option<String> {
     body[at..].split('"').nth(3).map(str::to_string)
 }
 
+/// The progress mark the statement `s` sets, as written after `crate::progress::`, or `None`. A mark touches a counter and nothing of
+/// the world, but where it stands is what the user sees run.
+fn mark(s: &str) -> Option<String> {
+    let m = s.strip_prefix("crate::progress::")?.strip_suffix(';')?;
+    call(s).map(|_| m.replace("crate::progress::", ""))
+}
+
 /// Reads the graph of the order whose tail driver is `tail` off the source.
 fn scan(tail: &str) -> Graph {
     let mut texts: BTreeMap<&str, String> = MODULES.iter().map(|m| (*m, source(&format!("stages/{m}.rs")))).collect();
@@ -335,8 +353,8 @@ impl Walk<'_> {
     }
 
     /// Adds the statements of one block of the driver `name` to `g`, in order, going into the drivers it calls and into its
-    /// gates. Every statement ends up as a stage, a trace row, a driver, a gate, a progress mark, or in [`Graph::plain`]; none is
-    /// skipped.
+    /// gates. Every statement ends up as a stage, a trace row, a gate, a progress mark, or in [`Graph::plain`], where a sub-driver's
+    /// call goes too, its arguments with it. A gate followed by anything but one plain `else {` panics.
     fn block(&self, block: &str, file: &str, name: &str, scope: &str, g: &mut Graph) -> String {
         let mut end = String::new();
         for s in statements(block) {
@@ -348,17 +366,27 @@ impl Walk<'_> {
                 let shut = close(&s, open);
                 self.block(&s[open + 1..shut - 1], file, name, gate, g);
                 // What runs with the gate shut may not be a stage: the graph has one list, not two.
-                if let Some(other) = s[shut..].trim().strip_prefix("else {").and_then(|o| o.strip_suffix('}')) {
-                    let marks = |o: &String| o.starts_with("crate::progress::") && call(o).is_some();
-                    g.plain.extend(statements(other).into_iter().filter(|o| !marks(o)).map(|o| (name.to_string(), format!("else {o}"))));
+                let rest = s[shut..].trim();
+                let other = rest.strip_prefix("else {").and_then(|o| o.strip_suffix('}'));
+                assert!(rest.is_empty() || other.is_some(), "{name}: `{gate}` goes on with `{rest}`, which the graph cannot show");
+                for o in statements(other.unwrap_or("")) {
+                    match mark(&o) {
+                        Some(m) => g.marks.push((m, format!("without {gate}"), g.rows.len())),
+                        None => g.plain.push((name.to_string(), format!("else {o}"))),
+                    }
                 }
                 end.clear();
                 continue;
-            } else if self.sub_driver(&s, scope, g) || self.stage(&s, file, name, scope, g) {
+            } else if let Some(m) = mark(&s) {
+                g.marks.push((m, scope.to_string(), g.rows.len()));
+            } else if self.sub_driver(&s, scope, g) {
+                g.plain.push((name.to_string(), s));
                 end.clear();
                 continue;
-            } else if !(s.starts_with("crate::progress::") && call(&s).is_some()) {
-                // A progress mark touches a counter and nothing of the world.
+            } else if self.stage(&s, file, name, scope, g) {
+                end.clear();
+                continue;
+            } else {
                 g.plain.push((name.to_string(), s.clone()));
             }
             end += &s;
@@ -551,9 +579,15 @@ fn render(g: &Graph) -> String {
     }
     o += &format!("\nKEPT in WorldState\n    {}\n", list(&g.kept, &none));
 
-    o += "\nTRACE ROWS, in the order they print\n";
-    for (r, scope) in &g.rows {
-        o += &format!("    {r}{}\n", if scope.is_empty() { String::new() } else { format!("  ({scope})") });
+    o += "\nTRACE ROWS, in the order they print, and the progress marks between them\n";
+    let under = |scope: &str| if scope.is_empty() { String::new() } else { format!("  ({scope})") };
+    for at in 0..=g.rows.len() {
+        for (m, scope, _) in g.marks.iter().filter(|m| m.2 == at) {
+            o += &format!("    -- {m}{}\n", under(scope));
+        }
+        if let Some((r, scope)) = g.rows.get(at) {
+            o += &format!("    {r}{}\n", under(scope));
+        }
     }
 
     // The coarse graph: which of its nodes feeds which, stage by stage.
@@ -658,7 +692,8 @@ fn plain_statements(text: &str) -> BTreeSet<(String, String)> {
 /// Protects the scan itself: whatever a driver does beside calling stages is on the list a person wrote, so a kernel or a write
 /// put into a driver, a stage behind a new condition or in a closure, a stage without a trace row, a module or a sub-driver
 /// the scan does not know, and a product handed on under another name all fail here, also once the file is regenerated. The
-/// stage modules on disk are the listed ones. MUTATION: put S19h under `if p.climate.currents {`; red.
+/// stage modules on disk are the listed ones. MUTATIONS: put S19h under `if p.climate.currents {`; hand the
+/// tail `None` for `orogen_belt`; red.
 #[test]
 fn the_drivers_do_nothing_else() {
     let listed = plain_statements(&file());
@@ -701,8 +736,7 @@ fn the_order_rules_hold() {
     for (order, tail) in ORDERS {
         let g = scan(tail);
         let rules = rules(&file(), order);
-        // A deleted section must not read as "no rule broken"; 34 lines spoke of both orders on 2026-12-22.
-        assert!(rules.len() >= 34, "{order}: only {} order rules", rules.len());
+        assert!(RULES.contains(&(order, rules.len())), "{order}: {} order rules, not the number in `RULES`", rules.len());
         let at = |id: &str| g.stages.iter().position(|s| s.id == id).unwrap_or_else(|| panic!("{order}: an order rule names `{id}`, which is no stage of it"));
         for (a, b, reason) in &rules {
             assert!(at(a) < at(b), "{order}: `{a}` must run before `{b}`: {reason}");
