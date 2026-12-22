@@ -1012,8 +1012,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("export_raster.rs", 2571),
     ("export_session.rs", 2112),
     ("export_stream.rs", 931),
-    ("fh_r2_baseline.rs", 1380),
-    ("g1_baseline.rs", 1288),
+    // +4 and +6: the re-record notes of the dome cap (Ruling LC item 35), comments only.
+    ("fh_r2_baseline.rs", 1384),
+    ("g1_baseline.rs", 1294),
     ("gate_world.rs", 73),
     ("gen_watch.rs", 216),
     ("geojson_apply.rs", 893),
@@ -1052,7 +1053,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("lod_bridge.rs", 3485),
     ("lod_sweep.rs", 927),
     ("lod_tile_bench.rs", 169),
-    ("lod_worker.rs", 3813),
+    // +42: R1.5 C-5 (REFACTOR_PLAN.md): the snapshot carries whether the world's volcanoes were aged, its fingerprint reads
+    // their years, and the test of it. The law itself is in `cartalith_terrain::volcano_age`.
+    ("lod_worker.rs", 3855),
     ("measure_bridge.rs", 1185),
     ("name_style_bridge.rs", 587),
     ("ops_bridge.rs", 106),

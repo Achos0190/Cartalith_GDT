@@ -169,7 +169,7 @@ pub(crate) fn late_kinds(
         && let Some(v) = volcanoes.as_mut()
     {
         let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
-        let which = cartalith_terrain::volcano_kinds::LateKinds { dome: p.volc.kind_dome, maar: p.volc.kind_maar, maar_water: p.volc.maar_water_sites };
+        let which = cartalith_terrain::volcano_kinds::LateKinds { dome: p.volc.kind_dome, maar: p.volc.kind_maar, maar_water: p.volc.maar_water_sites, aged: p.volc.age_weathering, wrap: p.world && p.volc.age_weathering };
         cartalith_terrain::volcano_kinds::late_kinds(which, Arc::make_mut(v), field, gw, gh, sea_level, rainfall, chan, p.map_width_km / gw as f64, m_per_unit, world_top);
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S23b late kinds", "field" => field, "volcanoes" => format!("{volcanoes:?}"));

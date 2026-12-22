@@ -713,6 +713,17 @@ pub struct VolcanismParams {
     /// (`DECISIONS.md` §7p). A save without the key reloads `false`. Hidden
     /// (`params::NOT_OFFERED`).
     pub maar_water_sites: bool,
+    /// **Volcanoes age** (`REFACTOR_PLAN.md` C-5; owner Ruling LC item 11, CO-1, CO-3 and CO-5): every volcano is
+    /// weathered by its own recorded years (`cartalith_terrain::volcano_age`): an old one lower, rounder, gullied, its
+    /// crater or caldera filled; one under 10 000 years as built. Domes and maars by their parent's years; the deep-zoom
+    /// furrows by the same rule. Placement, draws, `volcanic_field` and the ages themselves do not move. On a planet it
+    /// also lets a dome or a maar be sited across the map's seam (NQ-6, Ruling LC item 19), so those worlds move once.
+    /// Acts with `edifice_model` and `morphometry`; inert without them, and on the reference's cone.
+    ///
+    /// **`false` here and, until the owner has seen its frames (OG-2, OG-10), in the app too** (`DECISIONS.md` §7p, the
+    /// R1.5 amendment: `REFACTOR_PLAN.md` D-2). No `params::PARAMS` row until it is switched on: a row would write
+    /// `false` into every project saved meanwhile.
+    pub age_weathering: bool,
 }
 
 /// `state.crater` (reference HTML line 2267).
@@ -2426,6 +2437,8 @@ impl WorldParams {
                 // The "Volcano leftovers" row: off on the parity path (see the fields).
                 super_scalloped_rim: false,
                 maar_water_sites: false,
+                // C-5: off on the parity path (see the field).
+                age_weathering: false,
             },
             // `physical_model: false` HERE and `true` in the shipped app, on
             // purpose. `WorldParams::defaults` is what ~28 golden suites mean

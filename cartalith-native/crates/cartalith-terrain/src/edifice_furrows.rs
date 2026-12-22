@@ -174,7 +174,8 @@ pub const FURROW_WARP_RFREQ: f64 = 0.5;
 /// Octave `k` (spacing `s_k = spacing_km / 2^k`, relief
 /// `FURROW_DEPTH_PER_SPACING * s_k`) is weighted by `max(0, w_tile - w_grid)`:
 /// the share the tile can hold beyond what the generation grid already holds,
-/// both from [`resolved_weight`] on the octave's noise-lattice spacing (the
+/// (and by the edifice's own [`crate::edifice_pits::RecoveredEdifice::furrows`],
+/// its age's gully depth: C-5, CO-1), both from [`resolved_weight`] on the octave's noise-lattice spacing (the
 /// smaller of its angular and radial spacing, in texels and in cells). So an
 /// octave the generated field already carries is never added twice, and one
 /// finer than the tile is never drawn.
@@ -222,7 +223,7 @@ pub fn edifice_furrow_at(frame: &EdificeFrame, cx: f64, cy: f64, texel_cells: f6
         let relief_m = FURROW_DEPTH_PER_SPACING * (o.spacing_km / f) * 1000.0;
         sum += -(ridge * ridge - RIDGE_SQ_MEAN) * 2.0 * relief_m / mpu * w;
     }
-    sum * envelope
+    sum * envelope * e.furrows
 }
 
 /// [`edifice_furrow_at`] over a tile carrying `amplify::amplify_region_padded`'s
@@ -305,6 +306,21 @@ mod tests {
         assert_eq!(resolved_weight(1.5), 0.0);
         assert_eq!(resolved_weight(3.0), 1.0);
         assert_eq!(resolved_weight(f64::NAN), 0.0);
+    }
+
+    /// Protects C-5's deep zoom: the furrows scale with the edifice's own share, so a fresh volcano has none and an old one
+    /// deeper ones than the age-blind law. MUTATION: `* e.furrows` dropped from [`edifice_furrow_at`].
+    #[test]
+    fn furrows_follow_the_edifices_age() {
+        let (gw, gh) = (160usize, 110usize);
+        let mut f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh);
+        let at = |f: &EdificeFrame| edifice_furrow_at(f, 58.3, 41.7, 1.0 / 16.0, &opts());
+        let blind = at(&f);
+        assert!(blind != 0.0);
+        f.edifices.iter_mut().for_each(|e| e.furrows = 1.5);
+        assert!((at(&f) - 1.5 * blind).abs() < 1e-15);
+        f.edifices.iter_mut().for_each(|e| e.furrows = 0.0);
+        assert_eq!(at(&f), 0.0);
     }
 
     /// Protects: the band rule. At a texel spacing equal to the coarse cell
