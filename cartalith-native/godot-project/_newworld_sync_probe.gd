@@ -19,7 +19,7 @@ extends Node
 ## Run WINDOWED, under the lock (the colour texture is a no-op headless):
 ##   godot --path . res://_newworld_sync_probe.tscn -- --vp 1280x900 --tag desk
 ##   godot --path . res://_newworld_sync_probe.tscn -- --force-touch --vp 1600x2560 --tag tab
-## Flags: `--vp WxH`, `--tag NAME`, `--force-touch`, `--grid N` (default 192), `--labels` (also run the label leg first), `--only-labels` (that leg alone), `--seed N` (the label leg's seed). Anything else
+## Flags: `--vp WxH`, `--tag NAME`, `--force-touch`, `--density D` (both read by the shell itself, `dcc_shell.gd`), `--grid N` (default 192), `--labels` (also run the label leg first), `--only-labels` (that leg alone), `--seed N` (the label leg's seed). Anything else
 ## aborts. Exit 0 all passed, 1 a check failed, 2 could not run.
 ## Result lines are prefixed `[<tag>] `; the last is `RESULT <tag> fail=<n> checks=<n>`.
 
@@ -38,6 +38,11 @@ const WS_KEYS := ["world_structure.continentality", "world_structure.fragmentati
 ## stale panel (showing 14) cannot pass by coincidence.
 const PLATE_COUNTS := [6, 23, 38]
 const SEED := 777
+## How long one generation may take before the probe calls it a hang, in seconds: a labelled judgement, ten times the slowest of the
+## first full run (9 to 24 s each on 2026-12-21, two cargo builds running beside it) and far below the runner's own 1 800 s limit.
+const GEN_WAIT_S := 240.0
+## Never emitted: what a case awaits once the probe has given up, so no later check runs on a stale world.
+signal _never
 ## `--seed N` overrides it for the label leg only (the MS-8 probe used 4242).
 var _label_seed := SEED
 
@@ -80,7 +85,7 @@ func _ready() -> void:
 	_tag = _arg("--tag", "nwsync")
 	for a in OS.get_cmdline_user_args():
 		var s := String(a)
-		if s.begins_with("--") and not (s in ["--force-touch", "--vp", "--tag", "--grid", "--labels", "--only-labels", "--seed"]):
+		if s.begins_with("--") and not (s in ["--force-touch", "--density", "--vp", "--tag", "--grid", "--labels", "--only-labels", "--seed"]):
 			_log("ABORT unknown flag %s" % s)
 			get_tree().quit(2)
 			return
@@ -176,17 +181,52 @@ func _digest() -> Dictionary:
 		}
 
 
-## Presses the dialog's Generate and waits for the world.
+## The shell's own card with a visible, enabled "Discard and create" button, or null. Found by what the user sees, over every open
+## window but the New World dialog itself.
+func _discard_button() -> Button:
+	for w in app.find_children("*", "AcceptDialog", true, false):
+		if w == dlg or not (w as Window).visible:
+			continue
+		for b in w.find_children("*", "Button", true, false):
+			if (b as Button).text.to_lower() == "discard and create" and (b as Button).is_visible_in_tree() and not (b as Button).disabled:
+				return b
+	return null
+
+
+## Presses the dialog's Generate, answers the shell's unsaved-world question the way a user who wants the new world does, and waits
+## for the world. The question (`new_world_dialog.gd::_on_create` -> `app.gd::confirm_unsaved_world`, since `1e9e72ca`, 2026-11-23) comes
+## exactly when the open world has unsaved changes, and every generate leaves it so; nothing generates until it is answered, which is
+## what hung this probe at its second case. `asks` is read before the press, so a card that is missing or uninvited is a FAIL.
 func _create() -> void:
-	dlg.get_ok_button().pressed.emit()
-	await bridge.generation_finished
-	await _frames(8)
+	var asks: bool = bridge.has_world and bridge.world_dirty
+	await _generate_by(func() -> void:
+		dlg.get_ok_button().pressed.emit()
+		await _frames(2)
+		var discard := _discard_button()
+		if asks or discard != null:
+			_check(asks and discard != null, "Create over a world with unsaved changes asks first, and only then (unsaved=%s, card=%s)" % [asks, discard != null])
+		if discard != null:
+			discard.pressed.emit())
 
 
 ## The dock's own Generate path (`world_workspace.gd::_regenerate_now`, what a slider release and the Generate button reach).
 func _dock_generate() -> void:
-	ws._regenerate_now()
-	await bridge.generation_finished
+	await _generate_by(func() -> void: ws._regenerate_now())
+
+
+## Runs `start` and waits for the generation it causes, at most `GEN_WAIT_S`. A generation that never lands is a FAIL and ends the
+## probe there: every later check would read the previous world. It listens before `start`, so a synchronous finish is not missed.
+func _generate_by(start: Callable) -> void:
+	var done := [false]
+	bridge.generation_finished.connect(func(_ok: bool) -> void: done[0] = true, CONNECT_ONE_SHOT)
+	await start.call()
+	var t0 := Time.get_ticks_msec()
+	while not done[0]:
+		if Time.get_ticks_msec() - t0 > GEN_WAIT_S * 1000.0:
+			_check(false, "a generation finished within %d s of being asked for (generating=%s)" % [int(GEN_WAIT_S), str(bridge.generating)])
+			_finish()
+			await _never   ## parks this case: `_finish` has asked the process to quit at the end of the frame
+		await get_tree().process_frame
 	await _frames(8)
 
 

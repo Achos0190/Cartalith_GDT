@@ -110,8 +110,29 @@ func _shot(tag: String) -> void:
 	var dir := OS.get_environment("CTXPHONE_SHOT_DIR")
 	if dir == "":
 		return
+	await _peek_settled("shot %s" % tag)
+	await RenderingServer.frame_post_draw
 	var img: Image = _vp.get_texture().get_image()
 	img.save_png(dir.path_join("ctxphone_%s.png" % tag))
+
+
+## The longest `_peek_settled` waits, in frames: a labelled judgement, about ten times the card's 0.22 s ease (`_PEEK_CARD_ANIM`).
+const PEEK_SETTLE_FRAMES := 150
+
+
+## Waits until the peek card's rectangle is the same over two frames in a row: the card eases between its detents, and a frame or a
+## rectangle read during the ease differs by a few pixels from run to run. Prints a FAIL naming `what` when it never comes to rest.
+func _peek_settled(what: String) -> void:
+	var last: Rect2 = _menu().peek_panel_rect()
+	var same := 0
+	for _i in PEEK_SETTLE_FRAMES:
+		await get_tree().process_frame
+		var now: Rect2 = _menu().peek_panel_rect()
+		same = same + 1 if now == last else 0
+		last = now
+		if same >= 2:
+			return
+	_ok("%s: the peek card came to rest" % what, last, "the same rectangle over two frames")
 
 
 ## `InputEvent.DEVICE_ID_EMULATION`: `map_overlay.gd`'s own `mb.device < 0`
@@ -173,6 +194,7 @@ func _grab_drag(menu, dy_target: float) -> void:
 	up.position = Vector2(0.0, dy_target)
 	menu.peek_grab_input(up)
 	await _frames(6)
+	await _peek_settled("grab drag")
 
 
 ## CM-5 residual (`PW`/`PC`): the labels a real `ContextCard` would draw for
@@ -367,7 +389,7 @@ func _run() -> void:
 	_ok("SEL the FIRST chip is Select ▸ N (§8.1.4)",
 		sel_chips.size() > 0 and String(sel_chips[0]) == "Select ▸ %d" % stack_hits.size(), true)
 	_ok("SEL not yet in the select list before it is opened", _menu().peek_in_select(), false)
-	_shot("sel_peek_chip")
+	await _shot("sel_peek_chip")
 
 	var chip_row: GridContainer = _menu().get("_peek_chip_row")
 	var sel_btn: Button = null
@@ -383,7 +405,7 @@ func _run() -> void:
 		_menu().peek_detent(), "half")
 	_ok("SEL the sheet is now showing §8.1.4's hit list, not the action rows",
 		_menu().peek_in_select(), true)
-	_shot("sel_half_list")
+	await _shot("sel_half_list")
 	var sel_rows: PackedStringArray = _menu().peek_full_row_labels()
 	print("SEL rows=%s" % [sel_rows])
 	_ok("SEL one row per hit, plus the ‹ Back row", sel_rows.size(), stack_hits.size() + 1)
@@ -518,6 +540,14 @@ func _run() -> void:
 	await _frames(4)
 	ov.clear_sample_pin()
 
+	## The SEL and PC legs' label and icon come off the settlement first: the icon is drawn over the pin, and a tap picks what is drawn
+	## on top (Ruling EW item 4 as amended 2026-12-21), so with it there STL would rightly open the icon.
+	_ok("STL fixture: the label and the icon are removed", bridge.icon_delete(icon_id) and bridge.label_delete(lbl_id), true)
+	app.viewport.refresh_annotations()
+	await _frames(4)
+	var bare: Array = ov.request_at(spos, "touch").get("hits", [])
+	_ok("STL fixture: the spot is back to the settlement alone", bare.size() == 1 and String(bare[0].get("kind", "")) == "settlement", true)
+
 	# -- STL: a settlement TAP (not a hold) opens the phone's right sheet -------
 	app.right_dock.visible = false
 	await _frames(2)
@@ -535,7 +565,7 @@ func _run() -> void:
 	_ok("STL a settlement tap shows the tap chips (`app.gd::_on_element_tapped`)",
 		app.element_chips.visible, true)
 	_ok("STL ... and the chips replace the right sheet over the map", app.right_dock.visible, false)
-	_shot("stl_right_sheet")
+	await _shot("stl_right_sheet")
 	_ok("STL the right dock's own context is Settlement",
 		String(app.right_dock_ctrl.get("_context")), "settlement")
 
@@ -641,11 +671,11 @@ func _leg_faction(ov: Control) -> void:
 	_ok("FR claimed: the long-press opened the sheet", _menu().peek_card_is_open(), true)
 	var chips: PackedStringArray = _menu().peek_chip_labels()
 	print("FR claimed chips=%s" % [chips])
-	_shot("fr_peek_claimed")
+	await _shot("fr_peek_claimed")
 	await _grab_drag(_menu(), -900.0)
 	var rows: PackedStringArray = _menu().peek_full_row_labels()
 	print("FR claimed rows=%s" % [rows])
-	_shot("fr_half_claimed")
+	await _shot("fr_half_claimed")
 	_ok("FR claimed: the full list carries 'Open <faction>…'", rows.has(open_label), true)
 	_ok("FR claimed: the full list carries 'Claim for <faction>'", rows.has(claim_label), true)
 	_menu().go_back()
@@ -680,7 +710,7 @@ func _leg_faction(ov: Control) -> void:
 		_ok("FR ... on the Territory tab (FH-1)", String(app.faction_roster_window.get("_tab")), "territory")
 		_ok("FR ... showing its inspector, not the master list (phone: the pick IS the navigation)",
 			(app.faction_roster_window.get("_phone_list_pane") as Control).visible, false)
-		_shot("fr_roster")
+		await _shot("fr_roster")
 		app.faction_roster_window.hide()
 		await _frames(2)
 	else:
@@ -799,12 +829,12 @@ func _leg_width(vis: Rect2) -> void:
 		await _frames(4)
 		_ok("W %s: the hold opened the card" % key, _menu().peek_card_is_open(), true)
 		var pr: Rect2 = _menu().peek_panel_rect()
-		_shot("w_%s_peek" % key.replace(":", "_"))
+		await _shot("w_%s_peek" % key.replace(":", "_"))
 		await _grab_drag(_menu(), -900.0)
 		var hr: Rect2 = _menu().peek_panel_rect()
 		print("W %s at %s title=%s peek=%s half=%s rows=%s" % [key, at, _menu().peek_title_text(), pr, hr,
 			_menu().peek_full_row_labels()])
-		_shot("w_%s_half" % key.replace(":", "_"))
+		await _shot("w_%s_half" % key.replace(":", "_"))
 		_ok("W %s: the card reached half (taller than peek)" % key, hr.size.y > pr.size.y, true)
 		_ok("W %s: the peek card is %d px wide, no wider than the %d px screen" % [key, int(pr.size.x), int(vis.size.x)],
 			pr.size.x <= vis.size.x + 1.0, true)
@@ -889,7 +919,7 @@ func _leg_faction_absent(ov: Control, what: String, d: Dictionary) -> void:
 	await _grab_drag(_menu(), -900.0)
 	var pr: PackedStringArray = _menu().peek_full_row_labels()
 	print("FR %s chips=%s rows=%s" % [what, pc, pr])
-	_shot("fr_half_%s" % what.replace(" ", "_"))
+	await _shot("fr_half_%s" % what.replace(" ", "_"))
 	_ok("FR %s: neither faction row, in chips or list" % what,
 		_labels_have_faction_row(pc) or _labels_have_faction_row(pr), false)
 	_ok("FR %s: the list is not empty (the control: other rows are there)" % what, pr.size() > 0, true)

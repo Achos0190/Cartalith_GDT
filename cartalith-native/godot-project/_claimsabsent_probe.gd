@@ -31,6 +31,9 @@ extends Node
 ## checks=<n> fails=<n>`. Under `--headless` it prints `CLAIMSABSENT REFUSED: headless` and exits 2; `CLAIMSABSENT
 ## WATCHDOG` exits 3; otherwise exit 0 when no check failed and 1 when one did.
 
+## `strip_zip_entries`: the raw-copy archive stripper this probe first carried (moved to the shared file 2026-12-21).
+const Kit := preload("res://_probe_kit.gd")
+
 var _fails := 0
 var _checks := 0
 
@@ -44,62 +47,6 @@ func _check(what: String, cond: bool, detail: String = "") -> void:
 		("  -- " + detail) if detail != "" else ""])
 	if not cond:
 		_fails += 1
-
-## Copy `src` to `dst` without every entry whose name starts with `prefix`;
-## returns how many entries were dropped (-1 if the archive cannot be parsed).
-## Copies each kept entry's bytes RAW, local header and data untouched: a format-3
-## project stores its rasters as Zstandard (method 93), which Godot's `ZIPReader`
-## cannot decode (`SAVEFILE_COMPAT.md` section 3.3), so the earlier read-and-repack
-## wrote every other raster back as nothing and no stripped project could open
-## (29 of 54 checks, 2026-11-23). No ZIP64, no data descriptors: the app writes neither.
-func _strip(src: String, dst: String, prefix: String) -> int:
-	var b := FileAccess.get_file_as_bytes(src)
-	var n := b.size()
-	var eocd := -1
-	for i in range(n - 22, maxi(n - 70000, -1), -1):
-		if b.decode_u32(i) == 0x06054b50:
-			eocd = i
-			break
-	if eocd < 0:
-		return -1
-	var count := b.decode_u16(eocd + 10)
-	var pos := b.decode_u32(eocd + 16)
-	var body := PackedByteArray()
-	var cd := PackedByteArray()
-	var kept := 0
-	var dropped := 0
-	for _e in count:
-		if b.decode_u32(pos) != 0x02014b50:
-			return -1
-		var nlen := b.decode_u16(pos + 28)
-		var rec := 46 + nlen + b.decode_u16(pos + 30) + b.decode_u16(pos + 32)
-		var name := b.slice(pos + 46, pos + 46 + nlen).get_string_from_utf8()
-		if name.begins_with(prefix):
-			dropped += 1
-		else:
-			var off := b.decode_u32(pos + 42)
-			var lh := 30 + b.decode_u16(off + 26) + b.decode_u16(off + 28)
-			var entry := b.slice(pos, pos + rec)
-			entry.encode_u32(42, body.size())
-			cd.append_array(entry)
-			body.append_array(b.slice(off, off + lh + b.decode_u32(pos + 20)))
-			kept += 1
-		pos += rec
-	var end := PackedByteArray()
-	end.resize(22)
-	end.encode_u32(0, 0x06054b50)
-	end.encode_u16(8, kept)
-	end.encode_u16(10, kept)
-	end.encode_u32(12, cd.size())
-	end.encode_u32(16, body.size())
-	var f := FileAccess.open(dst, FileAccess.WRITE)
-	if f == null:
-		return -1
-	f.store_buffer(body)
-	f.store_buffer(cd)
-	f.store_buffer(end)
-	f.close()
-	return dropped
 
 func _texts(node: Node, out: PackedStringArray) -> void:
 	if node is Label:
@@ -246,7 +193,7 @@ func _ready() -> void:
 	_check("control: garrison_row reads a real figure, not a dash", bool(g0["ok"]) and String(g0["value"]) != "—", str(g0))
 
 	# 2. without the claim grid
-	_check("premise: the claim grid entry was taken out", _strip(path, no_terr, "rasters/territory.") == 1)
+	_check("premise: the claim grid entry was taken out", Kit.strip_zip_entries(path, no_terr, "rasters/territory.") == 1)
 	_check("no claims: it opens", await _open(app, no_terr))
 	wg = bridge.world_gen
 	factions = wg.get_factions()
@@ -320,7 +267,7 @@ func _ready() -> void:
 		_all_rows_have(after, "claimed_cells") and int((after[0] as Dictionary)["claimed_cells"]) == 0, str(after.slice(0, 1)))
 
 	# 3. without the province raster
-	_check("premise: the province entry was taken out", _strip(path, no_prov, "rasters/provinces.") == 1)
+	_check("premise: the province entry was taken out", Kit.strip_zip_entries(path, no_prov, "rasters/provinces.") == 1)
 	var direct: Object = WorldGen.new()
 	var r: Dictionary = direct.project_open(no_prov)
 	var pw: Array = []

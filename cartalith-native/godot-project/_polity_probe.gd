@@ -31,6 +31,9 @@ extends Node
 ## run (headless, no candidate, missing binding: `### POLITY ABORT: ... ###`), plus 3 from the watchdog (`### POLITY
 ## WATCHDOG ###`).
 
+## `strip_zip_entries` for leg 6: a raw copy, because `ZIPReader` cannot decode a format-3 project's Zstandard rasters.
+const Kit := preload("res://_probe_kit.gd")
+
 var app: Node
 var bridge
 var _fails := 0
@@ -390,7 +393,7 @@ func _run() -> bool:
 			break
 		await _frames(2)
 	_check("no grid: the project was written", FileAccess.file_exists(path))
-	_check("no grid: the claim grid was taken out", _strip(path, stripped, "rasters/territory.") == 1)
+	_check("no grid: the claim grid was taken out", Kit.strip_zip_entries(path, stripped, "rasters/territory.") == 1)
 	_check("no grid: it reopens", bool(app._load_project(stripped)))
 	await _frames(10)
 	bridge = app.bridge
@@ -409,25 +412,3 @@ func _run() -> bool:
 	_check("no grid: the status line says the borders did not move", _status().contains("borders not moved"), _status())
 	app.place_editor_window.hide()
 	return true
-
-
-## Copy `src` to `dst` without every entry whose name starts with `prefix`
-## (`_claimsabsent_probe.gd`'s helper); returns how many were dropped.
-func _strip(src: String, dst: String, prefix: String) -> int:
-	var reader := ZIPReader.new()
-	if reader.open(src) != OK:
-		return -1
-	var packer := ZIPPacker.new()
-	if packer.open(dst) != OK:
-		return -1
-	var dropped := 0
-	for name in reader.get_files():
-		if name.begins_with(prefix):
-			dropped += 1
-			continue
-		packer.start_file(name)
-		packer.write_file(reader.read_file(name))
-		packer.close_file()
-	packer.close()
-	reader.close()
-	return dropped
