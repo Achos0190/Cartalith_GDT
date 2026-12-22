@@ -1,0 +1,9 @@
+shown desktop G2 desktop_after_generate host=(950.0, 734.0) slot=
+shown desktop FACTIONHUB info SHOT desktop_after_generate arriving=[] map=[P: (402.434, 151.0755), S: (885.1321, 663.8491)]
+shown tablet G2 desktop_after_generate host=(592.0, 555.0) slot=
+shown tablet FACTIONHUB info SHOT desktop_after_generate arriving=[] map=[P: (334.3396, 194.2547), S: (659.3208, 494.4905)]
+hidden desktop G2 desktop_after_generate host=(950.0, 734.0) slot=
+hidden desktop FACTIONHUB info SHOT desktop_after_generate arriving=[] map=[P: (401.8302, 150.6227), S: (886.3396, 664.7546)]
+hidden tablet G2 desktop_after_generate host=(592.0, 555.0) slot=
+hidden tablet FACTIONHUB info SHOT desktop_after_generate arriving=[] map=[P: (328.9057, 190.1793), S: (670.1887, 502.6415)]
+G2 DONE

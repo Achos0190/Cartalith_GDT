@@ -1,0 +1,20 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+TERRMISSING ok    control: the whole archive opens
+TERRMISSING ok    control: faction 1's claims are known  -- { "faction": 1, "claimed_cells": 178, "contested_cells": 30, "area_km2": 7911.11111111111 }
+TERRMISSING ok    control: there is a territory wash
+TERRMISSING ok    control: no territory warning  -- []
+TERRMISSING ok    premise: exactly the one entry was taken out
+TERRMISSING ok    stripped: it opens
+TERRMISSING ok    stripped: the civ layer still restores  -- ["civ", "landmark settings", "appearance"]
+TERRMISSING ok    stripped: project_open says the claim grid is absent  -- ["rasters/territory.i32: absent -- the settlements came back but their claimed territory did not; paint it, or run Recompute civilisation (which needs the full world), to rebuild it"]
+TERRMISSING ok    stripped: the Territory stats are unknown, not zeros  -- {  }
+TERRMISSING ok    stripped: there is no territory wash
+TERRMISSING ok    re-save: saved
+TERRMISSING ok    re-save: reopened, the claim grid is still reported absent  -- ["rasters/territory.i32: absent -- the settlements came back but their claimed territory did not; paint it, or run Recompute civilisation (which needs the full world), to rebuild it"]
+TERRMISSING ok    paint: a dab is staged
+TERRMISSING ok    paint: the commit reports it
+TERRMISSING ok    paint: the stats are back and count the stroke  -- { "faction": 1, "claimed_cells": 29, "contested_cells": 0, "area_km2": 1288.88888888889 }
+TERRMISSING ok    paint: the wash is back
+RESULT PASS  checks=16 fails=0

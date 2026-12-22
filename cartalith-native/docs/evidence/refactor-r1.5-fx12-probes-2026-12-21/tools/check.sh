@@ -1,0 +1,3 @@
+cd ${1:-C:/cw/fx12bg}/godot-project; export APPDATA=C:/cw/fx12b_s/ap LOCALAPPDATA=C:/cw/fx12b_s/ap CARTALITH_CONFIG_PATH=C:/cw/fx12b_s/ap/c.cfg
+for f in _probe_kit _claimsabsent_probe _polity_probe _terrmissing_probe _factionhub_probe _newworld_sync_probe _exportdialog_probe _civilcensus_probe _vault_probe _lmglyph_probe _ctxphone_probe _townpins_probe _declutter_probe shell/app; do
+ e=$("C:/Users/Vincent/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe" --headless --path . --check-only --script $f.gd 2>&1 >/dev/null | grep -E "Parse Error|Failed to load script|SCRIPT ERROR"); if [ -z "$e" ]; then echo "ok $f"; else echo "BAD $f"; echo "$e"|head -5; fi; done

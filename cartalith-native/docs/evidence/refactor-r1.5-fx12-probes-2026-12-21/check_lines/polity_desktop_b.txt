@@ -1,0 +1,73 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build f5767be96ce8
+ERROR: Couldn't open directory at path "C:/cw/fx12b_scr/polity_desktop_b/appdata/Godot/app_userdata/Cartalith fx12bg/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5663)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2955)
+FORM booted as desktop
+candidate: settlement 0 (Sevjuniana, capital) 1 -> 2, 6282 cells
+POLITY ok    tooltip: the Polity row exists (Protects: the picker is found by its tooltip)
+POLITY ok    tooltip: describes the land move (Protects: Â§5.2 item 10, prose follows behaviour)
+POLITY ok    tooltip: the old 'does not repaint' prose is gone
+POLITY ok    premise: the place stands on its own polity's land
+POLITY ok    cancel: picker selects B
+POLITY ok    cancel: a province move asks first (Protects: Â§5.2 item 7)  -- 1
+POLITY ok    cancel: the dialog states the preview's cell count  -- 6282 cells (552129 kmÂ²) will move from Aurelia to Veldmark -- this place's whole connected province.
+
+This is Aurelia's only capital. Only capitals project terr
+POLITY ok    cancel: the dialog says not undoable (Protects: Â§5.2 item 8)
+POLITY ok    cancel: the dialog names both polities
+POLITY ok    cancel: a capital move names the consequence (Protects: Â§5.2 item 5)  -- 6282 cells (552129 kmÂ²) will move from Aurelia to Veldmark -- this place's whole connected province.
+
+This is Aurelia's only capital. Only capitals project territory, so Aurelia loses its computed borders at the next Recalculate territories; Veldmark gains this capital's zone then.
+
+Aurelia will own no land after this move.
+
+Not undoable; use the Territory tool to repaint.
+6282 cells (552129 kmÂ²) will move from Aurelia to Veldmark -- this place's whole connected province.
+
+This is Aurelia's only capital. Only capitals project territory, so Aurelia loses its computed borders at the next Recalculate territories; Veldmark gains this capital's zone then.
+
+Aurelia will own no land after this move.
+
+Not undoable; use the Territory tool to repaint.
+POLITY ok    cancel: nothing moved (Protects: a dialog is a question, not an apply)
+POLITY ok    cancel: the settlement keeps A
+POLITY ok    cancel: the picker shows A again
+POLITY ok    confirm: picker selects B
+POLITY ok    confirm: the dialog is up (positive control for the no-dialog legs)  -- 1
+POLITY ok    confirm: exactly the previewed number of cells moved (Protects: Â§5.2 item 1)  -- 6282 vs 6282
+POLITY ok    confirm: every moved cell went from A to B
+POLITY ok    confirm: the settlement is B's
+POLITY ok    confirm: the drawn territory raster changed (Protects: the map refresh after the move)  -- 6282
+POLITY ok    confirm: the map shows the new raster
+POLITY ok    confirm: the status line reports the move  -- Polity changed to Veldmark; 6282 cells moved with it. Not undoable -- repaint with the Territory tool. Aurelia now owns no land.
+POLITY ok    confirm: the picker shows B
+POLITY ok    confirm: the Factions hub stayed open and rebuilt
+POLITY ok    recompute: ran
+POLITY ok    recompute: every moved cell is still B's (Protects: the move is paint, it survives Recompute)
+POLITY ok    recompute: the settlement is still B's
+POLITY ok    one cell: a non-seed candidate exists
+POLITY ok    one cell: picker selects B
+POLITY ok    one cell: no dialog (Protects: Â§5.2 item 7, a one-cell move applies directly)
+POLITY ok    one cell: exactly its own cell moved  -- [4552]
+POLITY ok    one cell: the settlement is B's
+POLITY ok    one cell: the status line says so  -- Polity changed to Aurelia; one cell moved -- it is an enclave of Aurelia.
+POLITY ok    no grid: the project was written
+POLITY ok    no grid: the claim grid was taken out
+POLITY ok    no grid: it reopens
+POLITY ok    no grid: the preview says no_claim_grid  -- { "ok": false, "reason": "no_claim_grid", "message": "this project was reopened without its claim grid, so there are no cells to move." }
+POLITY ok    no grid: picker selects B
+POLITY ok    no grid: no dialog
+POLITY ok    no grid: the label still changes (Protects: the Â§5.3 fallback)
+POLITY ok    no grid: the status line says the borders did not move  -- Polity changed; borders not moved -- this project was reopened without its claim grid, so there are no cells to move. Recalculate territories rebuilds one.
+### POLITY RESULT GREEN  40/40 checks passed (form desktop) ###

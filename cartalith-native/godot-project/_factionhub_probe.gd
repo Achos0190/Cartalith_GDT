@@ -143,8 +143,9 @@ func _shot(tag: String) -> void:
 	await _frames(3)
 	var tex := _vp.get_texture() if _vp != null else get_viewport().get_texture()
 	tex.get_image().save_png(dir.path_join("factionhub_%s.png" % tag))
-	## Recorded, never waited for and never judged: `after_generate`'s map has been seen in two states whose cause is not known
-	## (FX-12, g2), so a run that catches the other one must say what was still arriving, and where the map was drawn.
+	## Recorded, never waited for and never judged. `after_generate`'s map comes out at one of two sizes (FX-12, g2), and `map=` says
+	## which: a new world is fitted once to the map area of that moment (`viewport_host.gd::_reset_view_2d`), which is a pixel lower on
+	## desktop and more on tablet while the old world's `stale` slot still makes the status bar taller. A fixed bar height ends it.
 	var ov = _app.viewport.overlay
 	print("FACTIONHUB info SHOT %s arriving=[%s] map=%s" % [tag, Kit.unsettled(_app), ov.get_global_transform() * (ov.displayed_rect() as Rect2)])
 	## Silent when it holds (one line per shot would say nothing): the slot the frame shows is the stage graph's answer now.

@@ -1,0 +1,77 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build f5767be96ce8
+ERROR: Couldn't open directory at path "C:/cw/fx12b_scr/claimsabsent_desktop_b/appdata/Godot/app_userdata/Cartalith fx12bg/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5663)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2955)
+CLAIMSABSENT ok    setup: the project was written  -- C:/cw/fx12b_scr/claimsabsent_desktop_b/appdata/Godot/app_userdata/Cartalith fx12bg/_claimsabsent_probe.zip
+CLAIMSABSENT ok    control: it opens
+CLAIMSABSENT ok    control: get_factions carries claimed_cells  -- 6
+CLAIMSABSENT ok    control: the economy has territory_km2  -- 6
+CLAIMSABSENT ok    control: military rows have overall and a manpower model  -- 6
+CLAIMSABSENT ok    control: relations have values  -- 15
+CLAIMSABSENT ok    control: terrain fits have a mix  -- 6
+CLAIMSABSENT FAIL  control: a province overlay draws
+CLAIMSABSENT ok    control: regional population reports the claimed share
+CLAIMSABSENT ok    control: the roster prints a claimed-cell total
+CLAIMSABSENT ok    control: the roster gives no 'not known' reason
+CLAIMSABSENT ok    control: the CivilizationWorkspace is registered
+CLAIMSABSENT ok    control: Economy By-faction carries no dash and no reason  -- â€º BY FACTION
+â€º TERRITORY, FOOD AND RESOURCES
+Veldmark -- 552 129 kmÂ², 24 655 people, feeds itself with 5 566 569 to spar
+CLAIMSABSENT ok    control: Relationships carries no dash and no reason  -- Â§ STANDING
+Derived, not simulated: shared culture (+30), shared or opposed faith (Â±20), how much of what each side lacks
+CLAIMSABSENT ok    control: garrison_row reads a real figure, not a dash  -- { "value": "12", "ok": true, "why": "Read at the world as it stands. 50.0% of its faction\'s standing army of 24, by population, walls and capital (Ã—1.00) and border exposure 0.10 -- Where the army is quartered, not a deployment." }
+CLAIMSABSENT ok    premise: the claim grid entry was taken out
+CLAIMSABSENT ok    no claims: it opens
+CLAIMSABSENT ok    no claims: get_factions still lists the factions  -- 6
+CLAIMSABSENT ok    no claims: get_factions omits claimed_cells
+CLAIMSABSENT ok    no claims: territory stats are unknown
+CLAIMSABSENT ok    no claims: regional population omits the claimed share  -- { "total": 6629769, "land_km2": 3240527 }
+CLAIMSABSENT ok    no claims: economy rows say no_claim_grid  -- [{ "faction": 1, "pop": 24655.0, "world_mean": { "copper": 0.0672345484625, "tin": 0.19475725038381, "iron": 0.04296311265227, "gold": 0.03557070022434, "salt": 0.24347376527423, "timber": 0.25182541927446, "lead": 0.05606949863587, "silver": 0.03083822441628, "clay": 0.31826472430977, "buildstone": 0.2414605340225, "flint": 0.03406021290754, "obsidian": 0.00088236665448, "gems": 0.03913751017087, "sulfur": 0.00121351384619, "alum": 0.10733401307835 }, "absent": "no_claim_grid" }]
+CLAIMSABSENT ok    no claims: economy omits every claimed-cell figure
+CLAIMSABSENT ok    no claims: economy keeps pop
+CLAIMSABSENT ok    no claims: military rows say no_claim_grid  -- 6
+CLAIMSABSENT ok    no claims: military omits overall and the manpower model
+CLAIMSABSENT ok    no claims: military keeps the walls-and-population axis
+CLAIMSABSENT ok    no claims: relations say no_claim_grid  -- 15
+CLAIMSABSENT ok    no claims: relations omit value, stance and border
+CLAIMSABSENT ok    no claims: terrain fits say no_claim_grid and carry no mix
+CLAIMSABSENT ok    no claims: a claimed town's garrison reading says no_claim_grid  -- tid 1: { "reading": "live", "faction": 1, "absent": "no_claim_grid" }
+CLAIMSABSENT ok    no claims: the roster dashes the claimed-cell total
+CLAIMSABSENT ok    no claims: the roster gives the reason
+CLAIMSABSENT ok    no claims: the roster dashes Territory
+CLAIMSABSENT ok    no claims: the roster dashes the terrain composition
+CLAIMSABSENT ok    no claims: the roster dashes the manpower model
+CLAIMSABSENT ok    no claims: the roster prints no '0 claimed cells'
+CLAIMSABSENT ok    no claims: Economy By-faction dashes territory/food/resources  -- â€º BY FACTION
+â€º TERRITORY, FOOD AND RESOURCES
+Veldmark -- 24 655 people. Territory, food and resources: â€”
+Korrath -- 10 998 people. Territory, food and resources
+CLAIMSABSENT ok    no claims: Economy By-faction gives the reason
+CLAIMSABSENT ok    no claims: Economy By-faction prints no '0 kmÂ²'
+CLAIMSABSENT ok    no claims: Relationships dashes the standing value  -- Â§ STANDING
+Derived, not simulated: shared culture (+30), shared or opposed faith (Â±20), how much of what each side lacks the other exports (+25), and friction a
+CLAIMSABSENT ok    no claims: Relationships gives the reason
+CLAIMSABSENT ok    no claims: Relationships prints no neutral/zero stance
+CLAIMSABSENT ok    no claims: garrison_row dashes the value and gives the reason  -- { "value": "â€”", "ok": false, "why": "Not known: this project was opened without its territory map. Paint territory, or run Recompute civilisation, to rebuild it." }
+CLAIMSABSENT ok    no claims: Clear territory's status line does not print '0 claimed cell'  -- Cleared the claim grid -- count unknown, no claim grid was known before the clear. Computed borders and paint both.
+CLAIMSABSENT ok    no claims: Clear territory's status line says the count is unknown  -- Cleared the claim grid -- count unknown, no claim grid was known before the clear. Computed borders and paint both.
+CLAIMSABSENT ok    no claims: after the clear the claims are known and empty  -- [{ "id": 1, "name": "Aurelia", "culture": "imperial", "religion": "earth_mother", "government": "chiefdom", "ag_tech": "traditionalAgrarian", "religious_policy": "plural", "color_r": 230, "color_g": 159, "color_b": 0, "color_custom": false, "settlement_count": 95, "population": 24655, "claimed_cells": 0 }]
+CLAIMSABSENT ok    premise: the province entry was taken out
+CLAIMSABSENT ok    no provinces: project_open says the raster is absent  -- ["rasters/provinces.i32: absent -- the province list came back but which cells each province covers did not; province boundaries are not drawn until the next territory edit or Recompute civilisation rebuilds them"]
+CLAIMSABSENT ok    no provinces: no boundary overlay, and no panic
+CLAIMSABSENT ok    no provinces: the province list is kept
+CLAIMSABSENT ok    no provinces: a stroke is staged
+CLAIMSABSENT ok    no provinces: the commit reports it
+CLAIMSABSENT FAIL  no provinces: the overlay is back after a territory commit
+CLAIMSABSENT RESULT FAIL  checks=54 fails=2
