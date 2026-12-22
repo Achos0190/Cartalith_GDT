@@ -430,7 +430,7 @@ impl KnowledgeWorld<'_> {
                     y: m.y as i64,
                     region,
                     nearest_settlement: nearest,
-                    cause: Some(m.causal.join(" -> ")).filter(|c| !c.is_empty()),
+                    cause: Some(cartalith_civ::landmark::plain_numbers(&m.causal.join(" -> "))).filter(|c| !c.is_empty()),
                     absent,
                 }
             })

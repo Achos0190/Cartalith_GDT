@@ -187,7 +187,7 @@ fn a_historic_crossing_is_a_river_a_recorded_road_crossed_and_no_live_road_does(
     assert_eq!((lm[0].x, lm[0].y), (40, 32));
     let chain = lm[0].causal.join(" | ");
     assert!(chain.contains("crossed this river, last recorded in 80"), "{chain}");
-    assert!(chain.contains("1 000 cells of flow"), "{chain}");
+    assert!(chain.contains("1\u{202f}000 cells of flow"), "{chain}");
     let live = [straight((30, 32), (50, 32), crate::WayType::Road)];
     let r = run(&live, true);
     assert_eq!(r.placed("historic_crossing"), 0, "a live road still crosses there");
