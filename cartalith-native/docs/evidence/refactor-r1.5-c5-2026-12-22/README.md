@@ -128,7 +128,7 @@ cones until C-7.
 
 | Gate | Result |
 |---|---|
-| GT-par | 7664 passed, 0 failed, 245 ignored |
+| GT-par | 7664 passed, 0 failed, 246 ignored, on the last commit that changes code; the switch-on branch 7665, 0, 246 |
 | GT-coast | 90 of 90 identical |
 | GT-bench CPU | `terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235` |
 | GT-world | 420 lines; only the 7 `params` lines differ from the C-2 preparation's |
