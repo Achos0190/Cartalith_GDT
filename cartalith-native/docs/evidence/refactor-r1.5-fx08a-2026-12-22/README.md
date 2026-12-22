@@ -4,6 +4,9 @@
 worktree `C:/cw/fx08`, `CARGO_TARGET_DIR=C:/cw/fx08-target`. Not pushed. **Today's shell behaves as before**: it calls
 `generate_sized`, which still drops everything. Nothing is kept until FX-08b calls `regenerate_sized`.
 
+**Corrected and continued in `../refactor-r1.5-fx08a-fix-2026-12-22/README.md`** (the verifier's seven faults and the
+owner's answers to the questions below). Where the two differ, that one is right.
+
 ## How it works
 
 `regenerate_sized` takes the user's data out of the outgoing world (`regen_bridge.rs::regen_take`), runs the ordinary
@@ -17,7 +20,8 @@ rules are `regen_keep.rs`, free of Godot types.
 - **Edits** are the difference between the live settlement and the placement as generated, which is now recorded
   (`CivData::places`) and saved.
 - **What finds no place is parked**: stored whole, saved, reported, and tried again at every later regenerate. Moving a
-  dial away and back returned the edited world exactly, except new ids on roads that had gone and come back, the id
+  dial away and back returned the edited world exactly on the probe's world, where every place is edited (unedited towns
+  that only a recorded year names got new ids until the fix), except new ids on roads that had gone and come back, the id
   counter, and the faith simulation.
 
 ### What counts as "same-seed"
