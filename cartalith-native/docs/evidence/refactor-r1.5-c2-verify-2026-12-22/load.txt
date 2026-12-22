@@ -1,0 +1,16 @@
+L|a save that says false, then Update|switch now true
+L|the HTML app's own export|keys applied 0|switch now true|asked in the update offer false|offer has 94 rules
+L|the HTML app's own export, then Update|switch now true
+L|a save that says false again|keys applied 201|switch now true|asked in the update offer false|offer has 0 rules
+L|a save that says false again, then Update|switch now true
+L|a project of September, no substrate|keys applied 100|switch now true|asked in the update offer false|offer has 92 rules
+L|a project of September, no substrate, then Update|switch now true
+L|a legacy archive|keys applied 0|switch now true|asked in the update offer false|offer has 94 rules
+L|a legacy archive, then Update|switch now true
+L|a project of 28 September|keys applied 0|switch now true|asked in the update offer false|offer has 94 rules
+L|a project of 28 September, then Update|switch now true
+L|a value of the wrong type|keys applied 200|switch now true|asked in the update offer false|offer has 0 rules
+L|a value of the wrong type, then Update|switch now true
+L|the next new world|switch now true
+L|offered to the assistant false|in the world key true
+L|atlas key of the opened old world equals the regenerated world's: true|their land is equal: false

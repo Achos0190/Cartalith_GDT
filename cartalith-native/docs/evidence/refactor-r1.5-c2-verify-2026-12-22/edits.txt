@@ -1,0 +1,47 @@
+E|region|causal=false|sea up+down|equal [true, false, false, false]; temp cells off 84595
+E|region|causal=false|recompute|equal [true, false, false, false]; temp off 84595 rain off 192099 flow off 262400
+E|region|causal=false|recompute, then towns placed anew|the same towns: false
+E|region|causal=false|sculpt stroke|tiles 4; cells moved outside them 3789; of them land that is sea now 6
+E|region|causal=false|save+reopen|world equal [true, true, true, true]; towns equal true; reopened causal_tail=true; regenerated equal [false, false, false, false]; warnings 0
+E|region|causal=false|save+reopen+recompute|equal [true, false, false, false]
+E|region|causal=false|forced lake|all six cells water: true; other cells changed: 0
+E|region|causal=true|erode+undo|moved 262392; field/temp/rain/flow equal [true, true, true, true]; flow cells off 0
+E|region|causal=true|sea up+down|equal [true, true, true, true]; temp cells off 0
+E|region|causal=true|recompute|equal [true, true, true, true]; temp off 0 rain off 0 flow off 0
+E|region|causal=true|recompute, then towns placed anew|the same towns: true
+E|region|causal=true|sculpt stroke|tiles 4; cells moved outside them 0; of them land that is sea now 0
+E|region|causal=true|save+reopen|world equal [true, true, true, true]; towns equal true; reopened causal_tail=true; regenerated equal [true, true, true, true]; warnings 0
+E|region|causal=true|save+reopen+recompute|equal [true, true, true, true]
+E|region|causal=true|forced lake|all six cells water: true; other cells changed: 0
+E|planet|causal=false|erode+undo|moved 204799; field/temp/rain/flow equal [true, false, false, false]; flow cells off 204800
+E|planet|causal=false|sea up+down|equal [true, false, false, false]; temp cells off 141940
+E|planet|causal=false|recompute|equal [true, false, false, false]; temp off 141940 rain off 134570 flow off 204800
+E|planet|causal=false|recompute, then towns placed anew|the same towns: false
+E|planet|causal=false|sculpt stroke|tiles 4; cells moved outside them 11023; of them land that is sea now 0
+E|planet|causal=false|save+reopen|world equal [true, true, true, true]; towns equal true; reopened causal_tail=true; regenerated equal [false, false, false, false]; warnings 0
+E|planet|causal=false|save+reopen+recompute|equal [true, false, false, false]
+E|planet|causal=false|forced lake|all six cells water: true; other cells changed: 0
+E|planet|causal=true|erode+undo|moved 204800; field/temp/rain/flow equal [true, true, true, true]; flow cells off 0
+E|planet|causal=true|sea up+down|equal [true, true, true, true]; temp cells off 0
+E|planet|causal=true|recompute|equal [true, true, true, true]; temp off 0 rain off 0 flow off 0
+E|planet|causal=true|recompute, then towns placed anew|the same towns: true
+E|planet|causal=true|sculpt stroke|tiles 4; cells moved outside them 0; of them land that is sea now 0
+E|planet|causal=true|save+reopen|world equal [true, true, true, true]; towns equal true; reopened causal_tail=true; regenerated equal [true, true, true, true]; warnings 0
+E|planet|causal=true|save+reopen+recompute|equal [true, true, true, true]
+E|planet|causal=true|forced lake|all six cells water: true; other cells changed: 0
+E|no ice|causal=false|erode+undo|moved 262398; field/temp/rain/flow equal [true, false, false, false]; flow cells off 262400
+E|no ice|causal=false|sea up+down|equal [true, false, false, false]; temp cells off 111713
+E|no ice|causal=false|recompute|equal [true, false, false, false]; temp off 111713 rain off 149295 flow off 262400
+E|no ice|causal=false|recompute, then towns placed anew|the same towns: false
+E|no ice|causal=false|sculpt stroke|tiles 4; cells moved outside them 9; of them land that is sea now 4
+E|no ice|causal=false|save+reopen|world equal [true, true, true, true]; towns equal true; reopened causal_tail=true; regenerated equal [false, false, false, false]; warnings 0
+E|no ice|causal=false|save+reopen+recompute|equal [true, false, false, false]
+E|no ice|causal=false|forced lake|all six cells water: true; other cells changed: 0
+E|no ice|causal=true|erode+undo|moved 262398; field/temp/rain/flow equal [true, true, true, true]; flow cells off 0
+E|no ice|causal=true|sea up+down|equal [true, true, true, true]; temp cells off 0
+E|no ice|causal=true|recompute|equal [true, true, true, true]; temp off 0 rain off 0 flow off 0
+E|no ice|causal=true|recompute, then towns placed anew|the same towns: true
+E|no ice|causal=true|sculpt stroke|tiles 4; cells moved outside them 0; of them land that is sea now 0
+E|no ice|causal=true|save+reopen|world equal [true, true, true, true]; towns equal true; reopened causal_tail=true; regenerated equal [true, true, true, true]; warnings 0
+E|no ice|causal=true|save+reopen+recompute|equal [true, true, true, true]
+E|no ice|causal=true|forced lake|all six cells water: true; other cells changed: 0

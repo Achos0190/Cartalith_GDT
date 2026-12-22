@@ -1,0 +1,15 @@
+14:40 HEAD e9dc6b047 crates tree f47253a9a53b28f7ec4e30e816b4379586f672ab dirty 0
+14:54 old.exe built; dirty 0
+14:54 GT-bench CPU DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+14:55 GT-bench GPU DIGEST terrain=1cc4d6f53d934736 civ=8e0465ff7dce3852 settlements=45 ways=65 gpu_stages_used=["plate_assignment", "base_field_blur"]
+14:55 GT-world against the preparation: 413 recorded lines, 413 equal; 0 extra lines, not allowed: []; 7 whole-table params lines not compared 
+14:55 GT-world against C-2's own record: identical, 1841 lines
+14:55 GT-lod digest-of-digests 4a97a55f7595ebf8  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1634 filtered out; finished in 20.62s
+14:58 GT-trace: traces 19/19 worlds 19/19; causal traces 8/8 worlds 8/8 test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 82.67s 
+15:13 GT-coast r0 90 run 90 IDENTICAL 
+15:13 GT-switch DUMPA: 208 lines, 1 of causal_tail ['WorldParams.causal_tail: false']; the rest 99490df0ef equal to lane A;DUMPE: 208 lines, 1 of causal_tail ['WorldParams.causal_tail: false']; the rest 5ec467e2b7 equal to lane A;DUMPN: 46 lines, 0 of causal_tail []; the rest 6e52791f9f equal to lane A;DUMPK: 200 lines, 0 of causal_tail []; the rest 99df3498ad equal to lane A;
+15:14 GT-lint base 991 new 988 new (line-insensitive) extra 5 gone 8 
+15:14 clippy as configured exit 0
+15:17 debug dll exit 0
+15:27 mutants 6 mutants, 1 not killed
+15:27 done; dirty 0

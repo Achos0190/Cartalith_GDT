@@ -1,0 +1,199 @@
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:412:9
+    |
+412 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:218:21
+    |
+218 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+300 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `cartalith-vault` (lib) generated 1 warning
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1941:4
+     |
+1941 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2040:4
+     |
+2040 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+warning: unused import: `compute_stress`
+   --> crates\cartalith-engine\src\lib.rs:229:67
+    |
+229 |     apply_world_structure_sea_level, assign_plates, build_plates, compute_stress, compute_warp,
+    |                                                                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:2957:4
+     |
+2957 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:220:5
+    |
+217 | struct TraceRun {
+    |        -------- field in this struct
+...
+220 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+warning: `cartalith-engine` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-engine` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:161:9
+    |
+161 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:396:9
+    |
+396 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8222:9
+     |
+8222 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:371:18
+    |
+371 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+   Compiling cartalith-godot v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-godot)
+    Finished `lc31g` profile [optimized] target(s) in 6.36s
+     Running tests\resave_gate.rs (C:/cw/t8-target\lc31g\deps\resave_gate-6dc93416a71726fe.exe)
+
+running 5 tests
+test a_preview_is_written_stored ... ok
+test app_resave_matches_its_record ... ignored, needs _resavefix_probe.gd's output in RESAVE_APP_OUT (two-step command in the lane README)
+test io_resave_matches_its_record ... == populated_2026-12-21 (io): 51 members
+   Deflated       5794  project.json
+   Deflated       7923  params.json
+   Zstd          24576  rasters/heightmap.delta-shuffled.f32
+   Zstd          24576  rasters/temperature.delta-shuffled.f32
+   Zstd          24576  rasters/rainfall.delta-shuffled.f32
+   Zstd          24576  rasters/volcanic_field.delta-shuffled.f32
+   Zstd          24576  rasters/impact_field.delta-shuffled.f32
+   Zstd           6144  rasters/strahler_order.u8
+   Zstd          24576  rasters/age_field.delta-shuffled.f32
+   Zstd          24576  rasters/agrarian_density.delta-shuffled.f32
+   Zstd           6144  rasters/boundary_mask.u8
+   Zstd           6144  rasters/boundary_type.u8
+   Zstd           6144  rasters/channel_mask.u8
+   Zstd          24576  rasters/channel_receiver.delta-shuffled.i32
+   Zstd          24576  rasters/crust_field.delta-shuffled.f32
+   Zstd          24576  rasters/flow_discharge.delta-shuffled.f32
+   Zstd           6144  rasters/forced_lakes.u8
+   Zstd          24576  rasters/plate_id.delta-shuffled.i32
+   Zstd          24576  rasters/provinces.delta-shuffled.i32
+   Zstd          24576  rasters/regolith.delta-shuffled.f32
+   Zstd          24576  rasters/resistance_field.delta-shuffled.f32
+   Zstd          24576  rasters/river_floor.delta-shuffled.f32
+   Zstd          24576  rasters/river_intensity.delta-shuffled.f32
+   Zstd           6144  rasters/river_mask.u8
+   Zstd          24576  rasters/rock_contact.delta-shuffled.f32
+   Zstd           6144  rasters/rock_sub.u8
+   Zstd           6144  rasters/rock_top.u8
+   Zstd          24576  rasters/shear_field.delta-shuffled.f32
+   Zstd          24576  rasters/stress_field.delta-shuffled.f32
+   Zstd          24576  rasters/territory.delta-shuffled.i32
+   Zstd           6144  rasters/volcanic_setting.u8
+   Zstd           6144  rasters/water_bodies.u8
+   Deflated        157  annotations/icons.json
+   Deflated        252  annotations/labels.json
+   Deflated        100  annotations/measurements.json
+   Deflated        565  annotations/pois.json
+   Deflated        507  appearance.json
+   Deflated        454  appearance_paint.json
+   Deflated        600  drafts/sculpt.json
+   Deflated        752  entities/continents.json
+   Deflated       1951  entities/factions.json
+   Deflated        453  entities/journeys.json
+   Deflated       2696  entities/landmarks.json
+   Deflated         43  entities/name_styles.json
+   Deflated        781  entities/provinces.json
+   Deflated       6413  entities/settlements.json
+   Deflated      90919  entities/town_layouts.json
+   Deflated      12248  entities/ways.json
+   Deflated        645  history/events.json
+   Deflated        995  vault.json
+   Deflated       1388  README.md
+== pre_substrate_2026-09-24 (io): 20 members
+   Deflated        303  project.json
+   Deflated       4736  params.json
+   Zstd          27648  rasters/heightmap.delta-shuffled.f32
+   Zstd          27648  rasters/temperature.delta-shuffled.f32
+   Zstd          27648  rasters/rainfall.delta-shuffled.f32
+   Zstd          27648  rasters/volcanic_field.delta-shuffled.f32
+   Zstd          27648  rasters/impact_field.delta-shuffled.f32
+   Zstd           6912  rasters/strahler_order.u8
+   Zstd          27648  rasters/agrarian_density.delta-shuffled.f32
+   Zstd          27648  rasters/provinces.delta-shuffled.i32
+   Zstd          27648  rasters/territory.delta-shuffled.i32
+   Zstd           6912  rasters/water_bodies.u8
+   Deflated        558  appearance.json
+   Deflated        506  entities/continents.json
+   Deflated       1951  entities/factions.json
+   Deflated       2718  entities/landmarks.json
+   Deflated        776  entities/provinces.json
+   Deflated       4287  entities/settlements.json
+   Deflated       9120  entities/ways.json
+   Deflated       1388  README.md
+== legacy_records_seed24601 (io): 8 members
+   Deflated        251  project.json
+   Deflated      40899  params.json
+   Zstd          23424  rasters/heightmap.delta-shuffled.f32
+   Zstd          23424  rasters/temperature.delta-shuffled.f32
+   Zstd          23424  rasters/rainfall.delta-shuffled.f32
+   Zstd          23424  rasters/volcanic_field.delta-shuffled.f32
+   Zstd          23424  rasters/impact_field.delta-shuffled.f32
+   Zstd           5856  rasters/strahler_order.u8
+ok
+test the_comparator_reports_each_kind_of_difference ... ok
+test the_populated_fixture_carries_every_kind_of_user_data ... ok
+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.09s
+

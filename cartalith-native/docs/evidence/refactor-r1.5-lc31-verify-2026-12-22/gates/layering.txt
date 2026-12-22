@@ -1,0 +1,97 @@
+   Compiling log v0.4.33
+   Compiling thiserror v2.0.20
+   Compiling half v2.7.1
+   Compiling inout v0.2.2
+   Compiling cipher v0.5.2
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:412:9
+    |
+412 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+   Compiling zopfli v0.8.3
+   Compiling naga-types v30.0.0
+   Compiling gpu-allocator v0.28.0
+   Compiling naga v30.0.0
+   Compiling wgpu-types v30.0.0
+   Compiling aes v0.9.2
+   Compiling windows-sys v0.61.2
+   Compiling zip v9.9.0
+   Compiling image v0.25.10
+   Compiling wgpu-naga-bridge v30.0.0
+   Compiling wgpu-hal v30.0.0
+   Compiling wgpu-core-deps-windows-linux-android v30.0.0
+   Compiling wgpu-core v30.0.0
+   Compiling wgpu v30.0.0
+   Compiling tracing-core v0.1.36
+   Compiling tracing v0.1.44
+   Compiling cartalith-gpu v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-gpu)
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1941:4
+     |
+1941 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2040:4
+     |
+2040 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+   Compiling cartalith-assets v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-assets)
+   Compiling cartalith-io v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-io)
+   Compiling cartalith-engine v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-engine)
+warning: unused import: `compute_stress`
+   --> crates\cartalith-engine\src\lib.rs:229:67
+    |
+229 |     apply_world_structure_sea_level, assign_plates, build_plates, compute_stress, compute_warp,
+    |                                                                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:2957:4
+     |
+2957 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:220:5
+    |
+217 | struct TraceRun {
+    |        -------- field in this struct
+...
+220 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+warning: `cartalith-engine` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-engine` to apply 1 suggestion)
+    Finished `lc31g` profile [optimized] target(s) in 58.85s
+     Running tests\layering.rs (C:/cw/t8-target\lc31g\deps\layering-77c9e068cf51521e.exe)
+
+running 13 tests
+test the_godot_free_measure_counts_what_it_says ... ok
+test a_same_line_path_include_is_seen_and_a_comment_is_not ... ok
+test the_reader_refuses_what_it_cannot_classify ... ok
+test control_is_green ... ok
+test workspace_layering_holds ... ok
+test an_upward_dev_edge_fails_and_a_stale_allowance_fails ... ok
+test leaves_godot_wgpu_and_unranked_crates_are_held ... ok
+test stage_trace_on_by_default_fails_and_off_by_default_passes ... ok
+test an_inherited_workspace_rename_is_resolved_to_its_package ... ok
+test an_upward_normal_edge_fails_in_every_form ... ok
+test godot_free_lines_never_rise ... ok
+test the_ratchets_fail_on_growth_and_on_a_new_include ... ok
+test path_includes_are_the_known_26 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

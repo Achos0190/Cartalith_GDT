@@ -1,0 +1,19 @@
+
+running 1 test
+test export_digest::export_digest ... EXPORT banded_png_antique             1295814 bytes 85b19498ab6997b8
+EXPORT banded_tiff_antique            1340071 bytes 760485434380fb1c
+EXPORT banded_jpeg_antique             384820 bytes 80bc7bd5b31c0172
+EXPORT banded_png_antique_p3          1289783 bytes a3d4c1e651f30534
+EXPORT banded_png_vibrant             1160719 bytes 7bb6208e8997e00b
+EXPORT banded_png_antique_noriver     1291472 bytes 8d394ef125c0ce12
+EXPORT mono_png_antique               1295847 bytes d76d3efbc61dbfba
+EXPORT tiles/index.json                   430 bytes 0b83d0931dc0be7a
+EXPORT tiles/tile_0_0.png             1089369 bytes 15232bebeec03407
+EXPORT tiles/tile_0_1.png              207543 bytes 9b16beb7a0b4cf2d
+EXPORT session_png_overlay            3244871 bytes 810ea52f287334b6
+EXPORT print_sheet_pdf                 387097 bytes 50ff9dd15520930c
+EXPORT digest-of-digests ed579ee2496165c2 over 12 artifacts
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1634 filtered out; finished in 4.20s
+

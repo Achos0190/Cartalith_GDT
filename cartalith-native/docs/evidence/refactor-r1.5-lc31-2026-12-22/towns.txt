@@ -1,0 +1,54 @@
+V|v3200b|towns|before=45|after=50|within_3_cells=19|run_twice_equal=true
+V|v3200b|towns_control|discharge one ulp up: 45 towns, 45 within 3 cells
+V|v3200b|towns_mixed|old world with the new field: 49 towns, 23 at an old site, 25 at a new site
+V|v3200b|towns_mixed|old world with the new discharge: 46 towns, 32 at an old site, 20 at a new site
+V|v3200b|towns_mixed|old world with the new climate: 44 towns, 38 at an old site, 16 at a new site
+V|v3200b|towns_mixed|old world with the new channels: 49 towns, 27 at an old site, 20 at a new site
+V|v3200b|towns_mixed|old world with the new field+channels: 50 towns, 21 at an old site, 28 at a new site
+V|v3200b|towns_mixed|old world with the new field+channels+discharge: 49 towns, 19 at an old site, 44 at a new site
+V|v3200b|towns_mixed|old world with the new all: 50 towns, 19 at an old site, 50 at a new site
+V|v40k|towns|before=50|after=56|within_3_cells=22|run_twice_equal=true
+V|v40k|towns_control|discharge one ulp up: 50 towns, 50 within 3 cells
+V|v40k|towns_mixed|old world with the new field: 55 towns, 20 at an old site, 24 at a new site
+V|v40k|towns_mixed|old world with the new discharge: 54 towns, 26 at an old site, 21 at a new site
+V|v40k|towns_mixed|old world with the new climate: 50 towns, 46 at an old site, 22 at a new site
+V|v40k|towns_mixed|old world with the new channels: 50 towns, 50 at an old site, 22 at a new site
+V|v40k|towns_mixed|old world with the new field+channels: 55 towns, 20 at an old site, 24 at a new site
+V|v40k|towns_mixed|old world with the new field+channels+discharge: 55 towns, 23 at an old site, 44 at a new site
+V|v40k|towns_mixed|old world with the new all: 56 towns, 22 at an old site, 56 at a new site
+V|vice2400|towns|before=43|after=50|within_3_cells=18|run_twice_equal=true
+V|vice2400|towns_control|discharge one ulp up: 43 towns, 43 within 3 cells
+V|vice2400|towns_mixed|old world with the new field: 50 towns, 25 at an old site, 26 at a new site
+V|vice2400|towns_mixed|old world with the new discharge: 43 towns, 33 at an old site, 22 at a new site
+V|vice2400|towns_mixed|old world with the new climate: 45 towns, 38 at an old site, 18 at a new site
+V|vice2400|towns_mixed|old world with the new channels: 43 towns, 43 at an old site, 18 at a new site
+V|vice2400|towns_mixed|old world with the new field+channels: 50 towns, 25 at an old site, 26 at a new site
+V|vice2400|towns_mixed|old world with the new field+channels+discharge: 49 towns, 19 at an old site, 44 at a new site
+V|vice2400|towns_mixed|old world with the new all: 50 towns, 18 at an old site, 50 at a new site
+V|near150_4242|towns|before=41|after=40|within_3_cells=5|run_twice_equal=true
+V|near150_4242|towns_control|discharge one ulp up: 41 towns, 41 within 3 cells
+V|near150_4242|towns_mixed|old world with the new field: 40 towns, 12 at an old site, 12 at a new site
+V|near150_4242|towns_mixed|old world with the new discharge: 43 towns, 27 at an old site, 4 at a new site
+V|near150_4242|towns_mixed|old world with the new climate: 41 towns, 33 at an old site, 6 at a new site
+V|near150_4242|towns_mixed|old world with the new channels: 42 towns, 25 at an old site, 9 at a new site
+V|near150_4242|towns_mixed|old world with the new field+channels: 40 towns, 8 at an old site, 17 at a new site
+V|near150_4242|towns_mixed|old world with the new field+channels+discharge: 41 towns, 9 at an old site, 28 at a new site
+V|near150_4242|towns_mixed|old world with the new all: 40 towns, 5 at an old site, 40 at a new site
+V|b1600_810621|towns|before=55|after=44|within_3_cells=25|run_twice_equal=true
+V|b1600_810621|towns_control|discharge one ulp up: 55 towns, 55 within 3 cells
+V|b1600_810621|towns_mixed|old world with the new field: 52 towns, 28 at an old site, 23 at a new site
+V|b1600_810621|towns_mixed|old world with the new discharge: 52 towns, 32 at an old site, 29 at a new site
+V|b1600_810621|towns_mixed|old world with the new climate: 54 towns, 50 at an old site, 25 at a new site
+V|b1600_810621|towns_mixed|old world with the new channels: 54 towns, 45 at an old site, 25 at a new site
+V|b1600_810621|towns_mixed|old world with the new field+channels: 52 towns, 26 at an old site, 22 at a new site
+V|b1600_810621|towns_mixed|old world with the new field+channels+discharge: 48 towns, 24 at an old site, 41 at a new site
+V|b1600_810621|towns_mixed|old world with the new all: 44 towns, 25 at an old site, 44 at a new site
+V|w40k_810621|towns|before=49|after=56|within_3_cells=19|run_twice_equal=true
+V|w40k_810621|towns_control|discharge one ulp up: 49 towns, 49 within 3 cells
+V|w40k_810621|towns_mixed|old world with the new field: 57 towns, 23 at an old site, 32 at a new site
+V|w40k_810621|towns_mixed|old world with the new discharge: 50 towns, 30 at an old site, 25 at a new site
+V|w40k_810621|towns_mixed|old world with the new climate: 45 towns, 41 at an old site, 19 at a new site
+V|w40k_810621|towns_mixed|old world with the new channels: 45 towns, 41 at an old site, 19 at a new site
+V|w40k_810621|towns_mixed|old world with the new field+channels: 57 towns, 23 at an old site, 33 at a new site
+V|w40k_810621|towns_mixed|old world with the new field+channels+discharge: 56 towns, 20 at an old site, 48 at a new site
+V|w40k_810621|towns_mixed|old world with the new all: 56 towns, 19 at an old site, 56 at a new site

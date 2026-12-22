@@ -1,0 +1,74 @@
+
+running 1 test
+test lv::lv_measure ... LV|z1600|new|base|land=809920|chan=22376|towns=52|lakes=153|lake_cells=47080|cell_km=0.781|unit_m=24354
+LV|z1600|new|zero_step|cell (1101,17) -> (1101,16) order 4 trace flow 57516.83 | before the carve i 769.67 r 770.94 | after i 754.58 r 754.58 | steps below r: 754.46 754.33 738.50 737.80 
+LV|z1600|new|zero_step|cell (883,140) -> (882,141) order 4 trace flow 76662.945 | before the carve i 1.00 r 1.00 | after i 1.00 r 1.00 | steps below r: 1.00 -179.24 
+LV|z1600|new|zero_step|cell (1401,357) -> (1400,357) order 1 trace flow 1241.6885 | before the carve i 2.47 r 2.47 | after i 2.44 r 2.44 | steps below r: 2.44 2.44 2.44 2.44 
+LV|z1600|new|shut_mouth|cell (1070,359) bed 6.2 m above the sea, within 3 columns of the seam: false; sea (1071,360): sides 6.8 11.9
+LV|z1600|new|zero_step|cell (1633,515) -> (1633,516) order 3 trace flow 15217.015 | before the carve i 250.99 r 250.99 | after i 250.13 r 250.13 | steps below r: 250.13 250.13 250.13 250.13 
+LV|z1600|new|zero_step|cell (162,765) -> (161,764) order 2 trace flow 2920.2283 | before the carve i 1.00 r 1.00 | after i 1.00 r 1.00 | steps below r: -498.71 
+LV|z1600|new|zero_step|cell (1833,822) -> (1832,823) order 2 trace flow 1585.98 | before the carve i 3.18 r 3.17 | after i 2.44 r 2.44 | steps below r: 2.44 2.44 2.44 2.44 
+LV|z1600|new|zero_step|cell (1291,872) -> (1292,871) order 1 trace flow 836.1439 | before the carve i 6.44 r 8.43 | after i 2.44 r 2.44 | steps below r: 2.44 1.94 -46.94 
+LV|z1600|new|zero_fall_level_steps|246 of 4725: ground flat too=67 next to a lake=0 neither cell carved=65 both cells cut to one level=181
+LV|z1600|new|lacey|level steps bed fall / Lacey's p10/50/90=0.01/1.00/1.01|Q m3/s p10/50/90/max=4.304/14.897/169.2/468|final flow / trace flow p10/50/90=0.002/0.929/1.177
+LV|z1600|new|rivers|ends=318|dry_ends=0|sea_mouths=235|shut_mouths=1|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=164|steps_up_5m=91|level_steps=4725|fall_m_per_km_level p10/50/90=0.002/0.188/0.239|all_steps=21422 p10/50/90=0.162/4.391/29.956
+LV|z1600|new|seconds=30
+LV|z40k|new|base|land=629574|chan=60933|towns=50|lakes=71|lake_cells=16865|cell_km=19.568|unit_m=16539
+LV|z40k|new|zero_step|cell (478,0) -> (479,0) order 2 trace flow 618.62665 | before the carve i 74.49 r 73.85 | after i 41.48 r 41.48 | steps below r: 40.10 38.72 37.34 35.96 
+LV|z40k|new|zero_step|cell (522,8) -> (523,7) order 1 trace flow 75.07604 | before the carve i 15.97 r 14.12 | after i 1.65 r 1.65 | steps below r: 1.65 1.65 1.65 1.65 
+LV|z40k|new|zero_step|cell (532,28) -> (533,28) order 1 trace flow 102.103424 | before the carve i 5.19 r 4.44 | after i 1.65 r 1.65 | steps below r: 1.65 1.65 1.00 -9.35 
+LV|z40k|new|zero_step|cell (520,35) -> (521,35) order 3 trace flow 3669.7156 | before the carve i 28.79 r 26.33 | after i 1.65 r 1.65 | steps below r: 1.65 1.65 1.65 1.65 
+LV|z40k|new|shut_mouth|cell (538,39) bed 0.3 m above the sea, within 3 columns of the seam: false; sea (539,38): sides 1.2 1.6
+LV|z40k|new|zero_step|cell (410,48) -> (409,47) order 1 trace flow 75.07604 | before the carve i 7.16 r 5.97 | after i 1.65 r 1.65 | steps below r: 1.65 1.65 1.65 0.63 
+LV|z40k|new|zero_step|cell (406,55) -> (405,55) order 3 trace flow 4255.306 | before the carve i 6.61 r 4.86 | after i 1.65 r 1.65 | steps below r: 1.65 1.00 -2.49 
+LV|z40k|new|zero_step|cell (415,59) -> (414,59) order 3 trace flow 3657.702 | before the carve i 23.01 r 21.42 | after i 1.65 r 1.65 | steps below r: 1.65 1.65 1.65 1.65 
+LV|z40k|new|zero_step|cell (415,62) -> (414,61) order 2 trace flow 1729.7527 | before the carve i 23.42 r 21.77 | after i 1.65 r 1.65 | steps below r: 1.65 1.65 1.65 1.65 
+LV|z40k|new|shut_mouth|cell (440,173) bed 0.5 m above the sea, within 3 columns of the seam: false; sea (439,174): sides 1.0 1.0
+LV|z40k|new|zero_fall_level_steps|3522 of 31268: ground flat too=84 next to a lake=3 neither cell carved=81 both cells cut to one level=3441
+LV|z40k|new|lacey|level steps bed fall / Lacey's p10/50/90=0.00/1.00/2.81|Q m3/s p10/50/90/max=309.271/1160.510/12019.4/706342|final flow / trace flow p10/50/90=0.012/0.744/1.803
+LV|z40k|new|rivers|ends=1002|dry_ends=0|sea_mouths=877|shut_mouths=2|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=2001|steps_up_5m=709|level_steps=31268|fall_m_per_km_level p10/50/90=0.000/0.105/0.262|all_steps=56818 p10/50/90=0.025/0.246/1.604
+LV|z40k|new|seconds=17
+LV|z3200|new|base|land=811999|chan=29809|towns=51|lakes=631|lake_cells=65918|cell_km=1.562|unit_m=20229
+LV|z3200|new|zero_step|cell (1491,1) -> (1492,1) order 1 trace flow 365.2186 | before the carve i 182.81 r 183.28 | after i 129.13 r 129.13 | steps below r: 128.79 
+LV|z3200|new|zero_step|cell (1834,65) -> (1833,65) order 1 trace flow 875.2764 | before the carve i 453.37 r 453.69 | after i 388.21 r 388.21 | steps below r: 388.21 388.21 388.21 388.21 
+LV|z3200|new|zero_step|cell (957,112) -> (957,113) order 3 trace flow 8115.5215 | before the carve i 207.30 r 207.30 | after i 204.87 r 204.87 | steps below r: 152.58 118.74 86.56 78.39 
+LV|z3200|new|zero_step|cell (531,172) -> (531,171) order 1 trace flow 616.3029 | before the carve i 324.07 r 331.67 | after i 296.29 r 296.29 | steps below r: 296.08 295.86 295.56 295.35 
+LV|z3200|new|zero_step|cell (1851,229) -> (1852,229) order 2 trace flow 2438.598 | before the carve i 466.68 r 489.08 | after i 439.50 r 439.50 | steps below r: 439.50 439.50 422.78 408.59 
+LV|z3200|new|zero_step|cell (231,340) -> (232,340) order 1 trace flow 536.53357 | before the carve i 290.37 r 298.72 | after i 244.95 r 244.95 | steps below r: 244.57 244.30 244.03 243.65 
+LV|z3200|new|zero_step|cell (375,450) -> (375,451) order 2 trace flow 1989.5106 | before the carve i 258.37 r 270.97 | after i 232.82 r 232.82 | steps below r: 232.49 232.26 231.71 231.71 
+LV|z3200|new|zero_step|cell (1932,720) -> (1933,719) order 3 trace flow 9146.585 | before the carve i 669.06 r 671.07 | after i 641.61 r 641.61 | steps below r: 641.61 641.61 641.61 608.38 
+LV|z3200|new|zero_fall_level_steps|333 of 7470: ground flat too=19 next to a lake=2 neither cell carved=19 both cells cut to one level=314
+LV|z3200|new|lacey|level steps bed fall / Lacey's p10/50/90=-21.51/1.00/1.00|Q m3/s p10/50/90/max=8.643/23.417/129.1/1009|final flow / trace flow p10/50/90=0.004/0.862/1.280
+LV|z3200|new|rivers|ends=759|dry_ends=0|sea_mouths=374|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=1700|steps_up_5m=1343|level_steps=7470|fall_m_per_km_level p10/50/90=-3.676/0.170/0.211|all_steps=26124 p10/50/90=0.135/3.620/31.385
+LV|z3200|new|seconds=21
+LV|x38_40075|new|base|land=1135404|chan=103284|towns=44|lakes=82|lake_cells=105979|cell_km=19.568|unit_m=15098
+LV|x38_40075|new|zero_step|cell (1478,0) -> (1479,0) order 1 trace flow 52.46594 | before the carve i 1016.31 r 1015.88 | after i 1011.70 r 1011.70 | steps below r: 
+LV|x38_40075|new|zero_step|cell (935,14) -> (935,13) order 2 trace flow 196.41476 | before the carve i 4635.14 r 4635.14 | after i 4606.00 r 4606.00 | steps below r: 4603.42 4601.61 4599.05 4596.50 
+LV|x38_40075|new|zero_step|cell (1142,34) -> (1143,35) order 1 trace flow 107.84834 | before the carve i 894.65 r 893.43 | after i 891.82 r 891.82 | steps below r: 891.64 891.36 888.50 887.79 
+LV|x38_40075|new|shut_mouth|cell (2024,43) bed 0.4 m above the sea, within 3 columns of the seam: false; sea (2025,44): sides 1.0 1.0
+LV|x38_40075|new|zero_step|cell (1859,45) -> (1859,44) order 2 trace flow 827.4129 | before the carve i 787.78 r 787.53 | after i 724.51 r 724.51 | steps below r: 723.02 721.54 719.45 717.97 
+LV|x38_40075|new|zero_step|cell (1540,57) -> (1540,56) order 7 trace flow 453199.25 | before the carve i 545.08 r 560.11 | after i 521.30 r 521.30 | steps below r: 521.30 521.30 521.30 521.30 
+LV|x38_40075|new|zero_step|cell (1140,78) -> (1139,79) order 1 trace flow 60.93559 | before the carve i 893.96 r 893.36 | after i 891.90 r 891.90 | steps below r: 891.90 891.90 891.90 891.90 
+LV|x38_40075|new|zero_step|cell (1901,91) -> (1901,90) order 1 trace flow 142.77795 | before the carve i 818.79 r 818.12 | after i 792.11 r 792.11 | steps below r: 790.06 788.62 787.19 785.76 
+LV|x38_40075|new|zero_step|cell (1849,108) -> (1848,108) order 2 trace flow 334.25012 | before the carve i 815.96 r 814.68 | after i 806.27 r 806.27 | steps below r: 804.66 803.05 801.45 799.20 
+LV|x38_40075|new|zero_fall_level_steps|5669 of 70384: ground flat too=72 next to a lake=3 neither cell carved=70 both cells cut to one level=5599
+LV|x38_40075|new|lacey|level steps bed fall / Lacey's p10/50/90=0.00/1.00/2.55|Q m3/s p10/50/90/max=292.849/1133.560/17908.9/1748369|final flow / trace flow p10/50/90=0.013/0.934/1.308
+LV|x38_40075|new|rivers|ends=670|dry_ends=0|sea_mouths=631|shut_mouths=1|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=4094|steps_up_5m=817|level_steps=70384|fall_m_per_km_level p10/50/90=0.000/0.101/0.237|all_steps=89152 p10/50/90=0.020/0.112/1.037
+LV|x38_40075|new|seconds=13
+LV|x16_40075|new|base|land=1492242|chan=133594|towns=57|lakes=106|lake_cells=295722|cell_km=19.568|unit_m=13887
+LV|x16_40075|new|zero_step|cell (466,0) -> (467,0) order 2 trace flow 337.73682 | before the carve i 835.66 r 834.00 | after i 807.46 r 807.46 | steps below r: 805.84 804.23 801.95 799.67 
+LV|x16_40075|new|zero_step|cell (1167,28) -> (1166,28) order 1 trace flow 65.35956 | before the carve i 1164.17 r 1162.34 | after i 1145.43 r 1145.43 | steps below r: 1143.69 1141.96 1139.52 1137.07 
+LV|x16_40075|new|zero_step|cell (1995,38) -> (1994,38) order 2 trace flow 267.25674 | before the carve i 961.22 r 961.01 | after i 915.32 r 915.32 | steps below r: 915.32 915.32 915.32 915.32 
+LV|x16_40075|new|zero_step|cell (371,43) -> (372,43) order 3 trace flow 2112.4458 | before the carve i 912.52 r 911.47 | after i 810.80 r 810.80 | steps below r: 806.89 808.33 806.89 805.87 
+LV|x16_40075|new|zero_step|cell (1921,47) -> (1922,47) order 3 trace flow 4421.2593 | before the carve i 971.54 r 971.01 | after i 915.32 r 915.32 | steps below r: 915.32 915.32 915.32 915.32 
+LV|x16_40075|new|zero_step|cell (517,50) -> (518,50) order 1 trace flow 56.945213 | before the carve i 666.64 r 662.05 | after i 658.44 r 658.44 | steps below r: 651.18 647.28 624.52 608.62 
+LV|x16_40075|new|zero_step|cell (1993,54) -> (1994,55) order 3 trace flow 572.8637 | before the carve i 936.40 r 935.05 | after i 915.32 r 915.32 | steps below r: 915.32 915.32 915.32 915.32 
+LV|x16_40075|new|zero_step|cell (477,59) -> (478,59) order 2 trace flow 786.55585 | before the carve i 824.91 r 823.63 | after i 798.54 r 798.54 | steps below r: 797.50 796.47 795.43 793.97 
+LV|x16_40075|new|zero_fall_level_steps|8775 of 91372: ground flat too=37 next to a lake=3 neither cell carved=34 both cells cut to one level=8741
+LV|x16_40075|new|lacey|level steps bed fall / Lacey's p10/50/90=0.00/1.00/2.71|Q m3/s p10/50/90/max=292.023/1143.179/17976.1/932129|final flow / trace flow p10/50/90=0.010/0.929/1.259
+LV|x16_40075|new|rivers|ends=687|dry_ends=0|sea_mouths=598|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=3202|steps_up_5m=547|level_steps=91372|fall_m_per_km_level p10/50/90=0.000/0.104/0.246|all_steps=127111 p10/50/90=0.017/0.120/1.529
+LV|x16_40075|new|seconds=14
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1637 filtered out; finished in 94.71s
+

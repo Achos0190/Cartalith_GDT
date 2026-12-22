@@ -144,8 +144,9 @@ it lifted. App parameters, 2 048 x 1 311.
 
 Nearly always the harder cap (limestone, sandstone) is shown where the shale under it should be. Lifting the boundary as it goes would move
 the land through karst and the carve widths: 277, 7 605 and 164 485 cells, by a median of 2 m, 1 mm and 1 mm, but with single cells up to 66,
-673 and 43 m. **Those large single changes were not traced to a cause.** The count is near zero, so the wrong rock hardly matters by itself;
-the fix is not free.
+673 and 43 m. **Those large single changes were not traced to a cause.** The count is near zero, so the wrong rock hardly matters by itself.
+*Corrected 2026-12-22 (review of this preparation): this said "the fix is not free", which nothing here shows. No control was run that
+moves one cell by a millimetre, and a river that takes the next cell would do as much; C-8 settles it.*
 
 ## Where FR-1 is wrong at the code
 

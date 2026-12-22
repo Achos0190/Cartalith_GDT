@@ -1,0 +1,46 @@
+
+running 1 test
+test lv::lv_seamscan ... LV|seamscan|seed 1|land 39332|land within 3 columns of the seam 293 (63.6 % of what an even spread gives)|channel cells there 279
+LV|seamscan|seed 2|land 39126|land within 3 columns of the seam 216 (47.1 % of what an even spread gives)|channel cells there 91
+LV|seamscan|seed 3|land 39364|land within 3 columns of the seam 640 (138.7 % of what an even spread gives)|channel cells there 274
+LV|seamscan|seed 4|land 39337|land within 3 columns of the seam 263 (57.1 % of what an even spread gives)|channel cells there 123
+LV|seamscan|seed 5|land 39339|land within 3 columns of the seam 801 (173.8 % of what an even spread gives)|channel cells there 321
+LV|seamscan|seed 6|land 39342|land within 3 columns of the seam 755 (163.8 % of what an even spread gives)|channel cells there 197
+LV|seamscan|seed 7|land 39336|land within 3 columns of the seam 354 (76.8 % of what an even spread gives)|channel cells there 149
+LV|seamscan|seed 8|land 39363|land within 3 columns of the seam 780 (169.1 % of what an even spread gives)|channel cells there 401
+LV|seamscan|seed 9|land 39344|land within 3 columns of the seam 332 (72.0 % of what an even spread gives)|channel cells there 209
+LV|seamscan|seed 10|land 39381|land within 3 columns of the seam 629 (136.3 % of what an even spread gives)|channel cells there 370
+LV|seamscan|seed 11|land 39340|land within 3 columns of the seam 159 (34.5 % of what an even spread gives)|channel cells there 69
+LV|seamscan|seed 12|land 39337|land within 3 columns of the seam 284 (61.6 % of what an even spread gives)|channel cells there 276
+LV|seamscan|seed 13|land 39333|land within 3 columns of the seam 461 (100.0 % of what an even spread gives)|channel cells there 337
+LV|seamscan|seed 14|land 39401|land within 3 columns of the seam 1224 (265.1 % of what an even spread gives)|channel cells there 362
+LV|seamscan|seed 15|land 39357|land within 3 columns of the seam 324 (70.2 % of what an even spread gives)|channel cells there 148
+LV|seamscan|seed 16|land 39332|land within 3 columns of the seam 1536 (333.2 % of what an even spread gives)|channel cells there 697
+LV|seamscan|seed 17|land 39338|land within 3 columns of the seam 14 (3.0 % of what an even spread gives)|channel cells there 10
+LV|seamscan|seed 18|land 39114|land within 3 columns of the seam 609 (132.9 % of what an even spread gives)|channel cells there 186
+LV|seamscan|seed 19|land 39350|land within 3 columns of the seam 743 (161.1 % of what an even spread gives)|channel cells there 368
+LV|seamscan|seed 20|land 39335|land within 3 columns of the seam 279 (60.5 % of what an even spread gives)|channel cells there 178
+LV|seamscan|seed 21|land 39179|land within 3 columns of the seam 515 (112.2 % of what an even spread gives)|channel cells there 370
+LV|seamscan|seed 22|land 39354|land within 3 columns of the seam 410 (88.9 % of what an even spread gives)|channel cells there 277
+LV|seamscan|seed 23|land 39343|land within 3 columns of the seam 344 (74.6 % of what an even spread gives)|channel cells there 246
+LV|seamscan|seed 24|land 39386|land within 3 columns of the seam 471 (102.0 % of what an even spread gives)|channel cells there 228
+LV|seamscan|seed 25|land 39358|land within 3 columns of the seam 474 (102.8 % of what an even spread gives)|channel cells there 270
+LV|seamscan|seed 26|land 39369|land within 3 columns of the seam 848 (183.8 % of what an even spread gives)|channel cells there 501
+LV|seamscan|seed 27|land 39345|land within 3 columns of the seam 577 (125.1 % of what an even spread gives)|channel cells there 367
+LV|seamscan|seed 28|land 39359|land within 3 columns of the seam 79 (17.1 % of what an even spread gives)|channel cells there 78
+LV|seamscan|seed 29|land 39335|land within 3 columns of the seam 54 (11.7 % of what an even spread gives)|channel cells there 27
+LV|seamscan|seed 30|land 39343|land within 3 columns of the seam 1142 (247.7 % of what an even spread gives)|channel cells there 600
+LV|seamscan|seed 31|land 39342|land within 3 columns of the seam 86 (18.7 % of what an even spread gives)|channel cells there 86
+LV|seamscan|seed 32|land 39373|land within 3 columns of the seam 169 (36.6 % of what an even spread gives)|channel cells there 167
+LV|seamscan|seed 33|land 39339|land within 3 columns of the seam 34 (7.4 % of what an even spread gives)|channel cells there 33
+LV|seamscan|seed 34|land 39391|land within 3 columns of the seam 1102 (238.7 % of what an even spread gives)|channel cells there 489
+LV|seamscan|seed 35|land 39278|land within 3 columns of the seam 0 (0.0 % of what an even spread gives)|channel cells there 0
+LV|seamscan|seed 36|land 39347|land within 3 columns of the seam 0 (0.0 % of what an even spread gives)|channel cells there 0
+LV|seamscan|seed 37|land 39351|land within 3 columns of the seam 1011 (219.2 % of what an even spread gives)|channel cells there 448
+LV|seamscan|seed 38|land 39331|land within 3 columns of the seam 1391 (301.8 % of what an even spread gives)|channel cells there 601
+LV|seamscan|seed 39|land 39334|land within 3 columns of the seam 398 (86.3 % of what an even spread gives)|channel cells there 282
+LV|seamscan|seed 40|land 39349|land within 3 columns of the seam 655 (142.0 % of what an even spread gives)|channel cells there 159
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1637 filtered out; finished in 44.19s
+

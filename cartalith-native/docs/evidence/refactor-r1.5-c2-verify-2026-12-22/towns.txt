@@ -1,0 +1,199 @@
+V|v800b|towns|before=44|after=45|within_3_cells=21|run_twice_equal=true
+V|v800b|towns_control|discharge one ulp up: 44 towns, 44 within 3 cells
+V|v800b|towns_mixed|old world with the new field: 45 towns, 34 at an old site, 20 at a new site
+V|v800b|towns_mixed|old world with the new discharge: 45 towns, 35 at an old site, 25 at a new site
+V|v800b|towns_mixed|old world with the new climate: 42 towns, 38 at an old site, 21 at a new site
+V|v800b|towns_mixed|old world with the new channels: 41 towns, 23 at an old site, 26 at a new site
+V|v800b|towns_mixed|old world with the new field+channels: 43 towns, 24 at an old site, 31 at a new site
+V|v800b|towns_mixed|old world with the new field+channels+discharge: 45 towns, 22 at an old site, 43 at a new site
+V|v800b|towns_mixed|old world with the new all: 45 towns, 21 at an old site, 45 at a new site
+V|v800b|moved_town|at=1015,875|rank=43|kind=Hamlet|suit=0.000|nearest_new_cells=76|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=0->0|lake_cells=0->0|discharge_here=10->11|max_near=622->659|rain=0.829->0.857|new_towns_within_40=0
+V|v800b|moved_town|at=1363,1259|rank=26|kind=Hamlet|suit=0.802|nearest_new_cells=72|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=3->5|lake_cells=0->0|discharge_here=1->1|max_near=5452->5480|rain=0.459->0.466|new_towns_within_40=0
+V|v800b|moved_town|at=488,1227|rank=41|kind=Hamlet|suit=0.000|nearest_new_cells=72|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=27->27|lake_cells=0->0|discharge_here=8->8|max_near=10331->10348|rain=0.714->0.713|new_towns_within_40=0
+V|v800b|moved_town|at=1784,1089|rank=39|kind=Hamlet|suit=0.741|nearest_new_cells=64|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=0->0|lake_cells=0->0|discharge_here=2->2|max_near=1492->1584|rain=0.479->0.482|new_towns_within_40=0
+V|v800b|moved_town|at=1077,691|rank=27|kind=Town|suit=0.800|nearest_new_cells=64|dh_here_m=0.0|dh_max_12_cells_m=1|cells_moved=1/625|river_cells=20->20|lake_cells=0->0|discharge_here=0->0|max_near=4681->3312|rain=0.080->0.062|new_towns_within_40=0
+V|v800b|moved_town|at=1019,1199|rank=33|kind=Hamlet|suit=0.762|nearest_new_cells=63|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=0->0|lake_cells=0->0|discharge_here=1->1|max_near=637->644|rain=0.426->0.433|new_towns_within_40=0
+V|v800b|moved_town|at=1114,782|rank=23|kind=Hamlet|suit=0.823|nearest_new_cells=63|dh_here_m=0.0|dh_max_12_cells_m=29|cells_moved=2/625|river_cells=8->12|lake_cells=0->0|discharge_here=4->4|max_near=8955->8889|rain=0.766->0.749|new_towns_within_40=0
+V|v800b|moved_town|at=1706,1153|rank=17|kind=Town|suit=0.833|nearest_new_cells=55|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=0->0|lake_cells=3->3|discharge_here=2->2|max_near=366->365|rain=0.598->0.599|new_towns_within_40=0
+V|v800b|moved_town|at=1262,1241|rank=28|kind=Hamlet|suit=0.798|nearest_new_cells=52|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=2->4|lake_cells=0->0|discharge_here=2->2|max_near=981->1362|rain=0.546->0.564|new_towns_within_40=0
+V|v800b|moved_town|at=1669,1277|rank=37|kind=Hamlet|suit=0.747|nearest_new_cells=48|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=13->13|lake_cells=5->5|discharge_here=3->3|max_near=3417->3423|rain=0.740->0.742|new_towns_within_40=0
+V|c800_12345|world|sea_same=true|towns=47->44
+V|c800_12345|towns|before=47|after=44|within_3_cells=19|run_twice_equal=true
+V|c800_12345|towns_control|discharge one ulp up: 47 towns, 47 within 3 cells
+V|c800_12345|towns_mixed|old world with the new field: 44 towns, 24 at an old site, 18 at a new site
+V|c800_12345|towns_mixed|old world with the new discharge: 49 towns, 28 at an old site, 16 at a new site
+V|c800_12345|towns_mixed|old world with the new climate: 48 towns, 40 at an old site, 20 at a new site
+V|c800_12345|towns_mixed|old world with the new channels: 48 towns, 26 at an old site, 25 at a new site
+V|c800_12345|towns_mixed|old world with the new field+channels: 45 towns, 19 at an old site, 27 at a new site
+V|c800_12345|towns_mixed|old world with the new field+channels+discharge: 44 towns, 20 at an old site, 38 at a new site
+V|c800_12345|towns_mixed|old world with the new all: 44 towns, 19 at an old site, 44 at a new site
+V|c800_12345|moved_town|at=1236,273|rank=34|kind=Town|suit=0.738|nearest_new_cells=201|dh_here_m=102.3|dh_max_12_cells_m=284|cells_moved=292/625|river_cells=46->46|lake_cells=0->0|discharge_here=5->5|max_near=12026->11954|rain=1.000->1.000|new_towns_within_40=0
+V|c800_12345|moved_town|at=948,526|rank=31|kind=Hamlet|suit=0.753|nearest_new_cells=141|dh_here_m=-0.0|dh_max_12_cells_m=16|cells_moved=14/625|river_cells=36->36|lake_cells=0->0|discharge_here=0->0|max_near=26878->26637|rain=0.169->0.165|new_towns_within_40=0
+V|c800_12345|moved_town|at=110,358|rank=21|kind=City|suit=0.861|nearest_new_cells=122|dh_here_m=2.2|dh_max_12_cells_m=58|cells_moved=137/625|river_cells=38->39|lake_cells=0->0|discharge_here=21->21623|max_near=22385->22305|rain=0.898->0.881|new_towns_within_40=0
+V|c800_12345|moved_town|at=1033,757|rank=39|kind=Hamlet|suit=0.714|nearest_new_cells=112|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=1->1|lake_cells=0->0|discharge_here=5->5|max_near=2728->2725|rain=0.938->0.938|new_towns_within_40=0
+V|c800_12345|moved_town|at=374,99|rank=41|kind=Hamlet|suit=0.000|nearest_new_cells=97|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=29->29|lake_cells=123->123|discharge_here=5->5|max_near=209790->603186|rain=0.440->0.433|new_towns_within_40=0
+V|c800_12345|moved_town|at=357,469|rank=46|kind=Hamlet|suit=0.000|nearest_new_cells=75|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=0->0|lake_cells=0->0|discharge_here=6->6|max_near=341->342|rain=0.047->0.047|new_towns_within_40=0
+V|c800_12345|moved_town|at=1993,725|rank=45|kind=Hamlet|suit=0.000|nearest_new_cells=71|dh_here_m=0.0|dh_max_12_cells_m=8|cells_moved=24/625|river_cells=41->41|lake_cells=0->0|discharge_here=24->24|max_near=15612->15574|rain=0.858->0.858|new_towns_within_40=0
+V|c800_12345|moved_town|at=739,1075|rank=38|kind=Hamlet|suit=0.722|nearest_new_cells=59|dh_here_m=0.0|dh_max_12_cells_m=214|cells_moved=59/625|river_cells=36->40|lake_cells=0->0|discharge_here=1->1|max_near=11309->11353|rain=0.301->0.286|new_towns_within_40=0
+V|c800_12345|moved_town|at=799,560|rank=29|kind=Hamlet|suit=0.770|nearest_new_cells=59|dh_here_m=0.0|dh_max_12_cells_m=64|cells_moved=51/625|river_cells=25->25|lake_cells=5->5|discharge_here=0->0|max_near=31475->31229|rain=0.005->0.005|new_towns_within_40=0
+V|c800_12345|moved_town|at=1687,919|rank=44|kind=Hamlet|suit=0.000|nearest_new_cells=54|dh_here_m=0.0|dh_max_12_cells_m=154|cells_moved=79/625|river_cells=26->25|lake_cells=0->0|discharge_here=2->2|max_near=10806->10831|rain=0.292->0.274|new_towns_within_40=0
+V|b1600_810621|world|sea_same=true|towns=47->55
+V|b1600_810621|towns|before=47|after=55|within_3_cells=30|run_twice_equal=true
+V|b1600_810621|towns_control|discharge one ulp up: 47 towns, 47 within 3 cells
+V|b1600_810621|towns_mixed|old world with the new field: 49 towns, 40 at an old site, 31 at a new site
+V|b1600_810621|towns_mixed|old world with the new discharge: 51 towns, 38 at an old site, 34 at a new site
+V|b1600_810621|towns_mixed|old world with the new climate: 48 towns, 47 at an old site, 30 at a new site
+V|b1600_810621|towns_mixed|old world with the new channels: 52 towns, 29 at an old site, 36 at a new site
+V|b1600_810621|towns_mixed|old world with the new field+channels: 52 towns, 27 at an old site, 41 at a new site
+V|b1600_810621|towns_mixed|old world with the new field+channels+discharge: 55 towns, 30 at an old site, 54 at a new site
+V|b1600_810621|towns_mixed|old world with the new all: 55 towns, 30 at an old site, 55 at a new site
+V|b1600_810621|moved_town|at=1950,1119|rank=43|kind=Hamlet|suit=0.000|nearest_new_cells=75|dh_here_m=0.0|dh_max_12_cells_m=139|cells_moved=17/625|river_cells=62->63|lake_cells=0->0|discharge_here=18->18|max_near=37732->37742|rain=1.000->1.000|new_towns_within_40=0
+V|b1600_810621|moved_town|at=1402,881|rank=39|kind=Hamlet|suit=0.740|nearest_new_cells=58|dh_here_m=-15.2|dh_max_12_cells_m=311|cells_moved=36/625|river_cells=49->58|lake_cells=0->0|discharge_here=26593->26617|max_near=28110->28106|rain=0.721->0.713|new_towns_within_40=0
+V|b1600_810621|moved_town|at=1609,1177|rank=46|kind=Hamlet|suit=0.000|nearest_new_cells=58|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=7->7|lake_cells=0->0|discharge_here=1->1|max_near=400->400|rain=0.228->0.228|new_towns_within_40=0
+V|b1600_810621|moved_town|at=1937,1102|rank=7|kind=Village|suit=0.919|nearest_new_cells=58|dh_here_m=0.0|dh_max_12_cells_m=132|cells_moved=16/625|river_cells=44->42|lake_cells=0->0|discharge_here=12->369|max_near=40335->40345|rain=1.000->1.000|new_towns_within_40=0
+V|b1600_810621|moved_town|at=1361,687|rank=5|kind=Capital|suit=0.928|nearest_new_cells=54|dh_here_m=0.0|dh_max_12_cells_m=15|cells_moved=56/625|river_cells=33->41|lake_cells=0->0|discharge_here=1->76247|max_near=76266->76326|rain=0.001->0.000|new_towns_within_40=0
+V|b1600_810621|moved_town|at=1713,1117|rank=40|kind=Hamlet|suit=0.000|nearest_new_cells=49|dh_here_m=-0.0|dh_max_12_cells_m=45|cells_moved=17/625|river_cells=31->33|lake_cells=0->0|discharge_here=3->3|max_near=2585->2587|rain=0.465->0.464|new_towns_within_40=0
+V|b1600_810621|moved_town|at=1397,785|rank=3|kind=City|suit=0.947|nearest_new_cells=39|dh_here_m=0.0|dh_max_12_cells_m=163|cells_moved=96/625|river_cells=64->62|lake_cells=0->0|discharge_here=16->63921|max_near=72335->72421|rain=0.401->0.397|new_towns_within_40=1
+V|b1600_810621|moved_town|at=1531,1007|rank=41|kind=Hamlet|suit=0.000|nearest_new_cells=29|dh_here_m=0.0|dh_max_12_cells_m=13|cells_moved=3/625|river_cells=12->12|lake_cells=0->0|discharge_here=24->24|max_near=42288->42410|rain=0.984->0.984|new_towns_within_40=1
+V|b1600_810621|moved_town|at=1071,871|rank=42|kind=Hamlet|suit=0.000|nearest_new_cells=28|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=39->39|lake_cells=0->0|discharge_here=6->6|max_near=17999->17991|rain=0.045->0.045|new_towns_within_40=1
+V|b1600_810621|moved_town|at=1489,479|rank=13|kind=Village|suit=0.873|nearest_new_cells=22|dh_here_m=0.0|dh_max_12_cells_m=4|cells_moved=1/625|river_cells=16->17|lake_cells=6->6|discharge_here=705->705|max_near=4003->4000|rain=0.969->0.969|new_towns_within_40=1
+V|b800_4242|world|sea_same=true|towns=48->42
+V|b800_4242|towns|before=48|after=42|within_3_cells=22|run_twice_equal=true
+V|b800_4242|towns_control|discharge one ulp up: 48 towns, 48 within 3 cells
+V|b800_4242|towns_mixed|old world with the new field: 45 towns, 36 at an old site, 21 at a new site
+V|b800_4242|towns_mixed|old world with the new discharge: 47 towns, 38 at an old site, 23 at a new site
+V|b800_4242|towns_mixed|old world with the new climate: 47 towns, 44 at an old site, 22 at a new site
+V|b800_4242|towns_mixed|old world with the new channels: 42 towns, 23 at an old site, 31 at a new site
+V|b800_4242|towns_mixed|old world with the new field+channels: 44 towns, 22 at an old site, 28 at a new site
+V|b800_4242|towns_mixed|old world with the new field+channels+discharge: 41 towns, 22 at an old site, 41 at a new site
+V|b800_4242|towns_mixed|old world with the new all: 42 towns, 22 at an old site, 42 at a new site
+V|b800_4242|moved_town|at=1588,1305|rank=37|kind=Hamlet|suit=0.732|nearest_new_cells=182|dh_here_m=122.5|dh_max_12_cells_m=203|cells_moved=97/450|river_cells=23->22|lake_cells=0->0|discharge_here=3->2416|max_near=3750->2538|rain=0.775->0.742|new_towns_within_40=0
+V|b800_4242|moved_town|at=1281,1135|rank=41|kind=Hamlet|suit=0.000|nearest_new_cells=79|dh_here_m=0.0|dh_max_12_cells_m=55|cells_moved=33/625|river_cells=12->15|lake_cells=0->0|discharge_here=2->2|max_near=7583->7126|rain=0.202->0.222|new_towns_within_40=0
+V|b800_4242|moved_town|at=885,1198|rank=15|kind=Hamlet|suit=0.846|nearest_new_cells=76|dh_here_m=0.0|dh_max_12_cells_m=9|cells_moved=21/625|river_cells=70->72|lake_cells=0->0|discharge_here=8->8|max_near=54238->51434|rain=0.699->0.696|new_towns_within_40=0
+V|b800_4242|moved_town|at=1341,526|rank=8|kind=Town|suit=0.892|nearest_new_cells=74|dh_here_m=0.0|dh_max_12_cells_m=748|cells_moved=50/625|river_cells=45->44|lake_cells=15->15|discharge_here=21->20|max_near=22592->22434|rain=0.926->0.923|new_towns_within_40=0
+V|b800_4242|moved_town|at=871,1167|rank=44|kind=Hamlet|suit=0.000|nearest_new_cells=72|dh_here_m=0.0|dh_max_12_cells_m=229|cells_moved=17/625|river_cells=19->22|lake_cells=0->0|discharge_here=3->3|max_near=57035->54402|rain=0.715->0.779|new_towns_within_40=0
+V|b800_4242|moved_town|at=1171,1077|rank=28|kind=Hamlet|suit=0.785|nearest_new_cells=72|dh_here_m=23.7|dh_max_12_cells_m=81|cells_moved=151/625|river_cells=25->0|lake_cells=0->0|discharge_here=0->1|max_near=26960->267|rain=0.174->0.158|new_towns_within_40=0
+V|b800_4242|moved_town|at=988,1129|rank=12|kind=Village|suit=0.860|nearest_new_cells=66|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=13->14|lake_cells=0->0|discharge_here=31->31|max_near=4813->5292|rain=0.861->0.965|new_towns_within_40=0
+V|b800_4242|moved_town|at=1470,1105|rank=40|kind=Hamlet|suit=0.000|nearest_new_cells=51|dh_here_m=-0.0|dh_max_12_cells_m=2|cells_moved=6/625|river_cells=26->26|lake_cells=0->0|discharge_here=26->26|max_near=5525->5497|rain=1.000->1.000|new_towns_within_40=0
+V|b800_4242|moved_town|at=963,1143|rank=46|kind=Hamlet|suit=0.000|nearest_new_cells=46|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=0->0|lake_cells=0->0|discharge_here=5->5|max_near=715->678|rain=0.948->0.938|new_towns_within_40=0
+V|b800_4242|moved_town|at=1254,479|rank=5|kind=Town|suit=0.900|nearest_new_cells=40|dh_here_m=0.0|dh_max_12_cells_m=195|cells_moved=19/625|river_cells=38->40|lake_cells=0->0|discharge_here=5->6|max_near=57746->57727|rain=0.643->0.665|new_towns_within_40=0
+V|w40k_810621|world|sea_same=true|towns=56->49
+V|w40k_810621|towns|before=56|after=49|within_3_cells=28|run_twice_equal=true
+V|w40k_810621|towns_control|discharge one ulp up: 56 towns, 56 within 3 cells
+V|w40k_810621|towns_mixed|old world with the new field: 56 towns, 48 at an old site, 27 at a new site
+V|w40k_810621|towns_mixed|old world with the new discharge: 55 towns, 44 at an old site, 30 at a new site
+V|w40k_810621|towns_mixed|old world with the new climate: 56 towns, 53 at an old site, 28 at a new site
+V|w40k_810621|towns_mixed|old world with the new channels: 55 towns, 34 at an old site, 34 at a new site
+V|w40k_810621|towns_mixed|old world with the new field+channels: 55 towns, 27 at an old site, 36 at a new site
+V|w40k_810621|towns_mixed|old world with the new field+channels+discharge: 45 towns, 29 at an old site, 41 at a new site
+V|w40k_810621|towns_mixed|old world with the new all: 49 towns, 28 at an old site, 49 at a new site
+V|w40k_810621|moved_town|at=1633,982|rank=33|kind=Hamlet|suit=0.853|nearest_new_cells=120|dh_here_m=-0.3|dh_max_12_cells_m=13|cells_moved=73/625|river_cells=53->54|lake_cells=0->0|discharge_here=2->5014|max_near=652->5254|rain=0.157->0.178|new_towns_within_40=0
+V|w40k_810621|moved_town|at=859,962|rank=11|kind=Hamlet|suit=0.932|nearest_new_cells=85|dh_here_m=237.5|dh_max_12_cells_m=427|cells_moved=166/625|river_cells=96->96|lake_cells=0->0|discharge_here=3->870|max_near=472->980|rain=0.116->0.118|new_towns_within_40=0
+V|w40k_810621|moved_town|at=1151,395|rank=21|kind=Hamlet|suit=0.902|nearest_new_cells=80|dh_here_m=-13.2|dh_max_12_cells_m=235|cells_moved=6/625|river_cells=73->82|lake_cells=0->0|discharge_here=1194->1092|max_near=1783->1587|rain=0.589->0.512|new_towns_within_40=0
+V|w40k_810621|moved_town|at=1782,607|rank=15|kind=Village|suit=0.925|nearest_new_cells=76|dh_here_m=0.0|dh_max_12_cells_m=54|cells_moved=9/625|river_cells=98->101|lake_cells=0->0|discharge_here=7355->7087|max_near=8141->7855|rain=0.654->0.643|new_towns_within_40=0
+V|w40k_810621|moved_town|at=1429,970|rank=8|kind=Capital|suit=0.937|nearest_new_cells=72|dh_here_m=0.8|dh_max_12_cells_m=941|cells_moved=121/625|river_cells=72->68|lake_cells=0->0|discharge_here=16->5926|max_near=5616->6340|rain=0.107->0.131|new_towns_within_40=0
+V|w40k_810621|moved_town|at=1801,611|rank=41|kind=Hamlet|suit=0.000|nearest_new_cells=72|dh_here_m=0.0|dh_max_12_cells_m=54|cells_moved=3/625|river_cells=74->77|lake_cells=0->0|discharge_here=30->29|max_near=1086->1045|rain=0.688->0.675|new_towns_within_40=0
+V|w40k_810621|moved_town|at=1799,607|rank=52|kind=Hamlet|suit=0.000|nearest_new_cells=70|dh_here_m=0.0|dh_max_12_cells_m=54|cells_moved=7/625|river_cells=84->87|lake_cells=0->0|discharge_here=4->4|max_near=1399->1377|rain=0.777->0.767|new_towns_within_40=0
+V|w40k_810621|moved_town|at=1074,949|rank=18|kind=Hamlet|suit=0.921|nearest_new_cells=61|dh_here_m=0.1|dh_max_12_cells_m=17|cells_moved=110/625|river_cells=77->74|lake_cells=0->0|discharge_here=36->109928|max_near=878->109977|rain=0.032->0.142|new_towns_within_40=0
+V|w40k_810621|moved_town|at=1031,703|rank=54|kind=Hamlet|suit=0.000|nearest_new_cells=59|dh_here_m=0.0|dh_max_12_cells_m=10|cells_moved=1/625|river_cells=53->54|lake_cells=0->0|discharge_here=6->6|max_near=293->301|rain=0.116->0.123|new_towns_within_40=0
+V|w40k_810621|moved_town|at=1966,691|rank=31|kind=Hamlet|suit=0.867|nearest_new_cells=52|dh_here_m=0.0|dh_max_12_cells_m=143|cells_moved=5/625|river_cells=25->33|lake_cells=0->0|discharge_here=132985->135863|max_near=133134->135998|rain=0.252->0.252|new_towns_within_40=0
+V|w40k_31337|world|sea_same=true|towns=50->55
+V|w40k_31337|towns|before=50|after=55|within_3_cells=27|run_twice_equal=true
+V|w40k_31337|towns_control|discharge one ulp up: 50 towns, 50 within 3 cells
+V|w40k_31337|towns_mixed|old world with the new field: 53 towns, 38 at an old site, 24 at a new site
+V|w40k_31337|towns_mixed|old world with the new discharge: 52 towns, 37 at an old site, 26 at a new site
+V|w40k_31337|towns_mixed|old world with the new climate: 50 towns, 48 at an old site, 27 at a new site
+V|w40k_31337|towns_mixed|old world with the new channels: 47 towns, 26 at an old site, 34 at a new site
+V|w40k_31337|towns_mixed|old world with the new field+channels: 53 towns, 23 at an old site, 32 at a new site
+V|w40k_31337|towns_mixed|old world with the new field+channels+discharge: 55 towns, 27 at an old site, 50 at a new site
+V|w40k_31337|towns_mixed|old world with the new all: 55 towns, 27 at an old site, 55 at a new site
+V|w40k_31337|moved_town|at=207,965|rank=16|kind=Village|suit=0.925|nearest_new_cells=138|dh_here_m=0.2|dh_max_12_cells_m=806|cells_moved=123/625|river_cells=80->81|lake_cells=0->0|discharge_here=1->33237|max_near=420->33290|rain=0.194->0.306|new_towns_within_40=0
+V|w40k_31337|moved_town|at=1834,64|rank=24|kind=Hamlet|suit=0.915|nearest_new_cells=100|dh_here_m=0.1|dh_max_12_cells_m=380|cells_moved=44/625|river_cells=75->69|lake_cells=5->5|discharge_here=1514->1523|max_near=2062->2067|rain=0.099->0.099|new_towns_within_40=0
+V|w40k_31337|moved_town|at=80,100|rank=37|kind=Hamlet|suit=0.866|nearest_new_cells=90|dh_here_m=0.8|dh_max_12_cells_m=56|cells_moved=119/625|river_cells=97->95|lake_cells=0->0|discharge_here=1714->1708|max_near=2358->2348|rain=0.305->0.304|new_towns_within_40=0
+V|w40k_31337|moved_town|at=753,20|rank=38|kind=Hamlet|suit=0.864|nearest_new_cells=88|dh_here_m=-0.2|dh_max_12_cells_m=16|cells_moved=3/625|river_cells=62->58|lake_cells=0->0|discharge_here=45->46|max_near=1129->1137|rain=0.140->0.141|new_towns_within_40=0
+V|w40k_31337|moved_town|at=125,917|rank=10|kind=Town|suit=0.937|nearest_new_cells=88|dh_here_m=0.3|dh_max_12_cells_m=9|cells_moved=77/625|river_cells=62->63|lake_cells=0->0|discharge_here=42->35091|max_near=325->35182|rain=0.273->0.321|new_towns_within_40=0
+V|w40k_31337|moved_town|at=515,305|rank=47|kind=Hamlet|suit=0.000|nearest_new_cells=82|dh_here_m=0.0|dh_max_12_cells_m=15|cells_moved=10/625|river_cells=27->24|lake_cells=0->0|discharge_here=1->1|max_near=201->231|rain=0.137->0.153|new_towns_within_40=0
+V|w40k_31337|moved_town|at=617,413|rank=11|kind=Hamlet|suit=0.936|nearest_new_cells=54|dh_here_m=0.0|dh_max_12_cells_m=9|cells_moved=22/625|river_cells=124->125|lake_cells=0->0|discharge_here=4498->4300|max_near=5932->5558|rain=0.918->0.869|new_towns_within_40=0
+V|w40k_31337|moved_town|at=587,101|rank=44|kind=Hamlet|suit=0.000|nearest_new_cells=41|dh_here_m=-0.1|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=55->55|lake_cells=0->0|discharge_here=1->1|max_near=522->611|rain=0.119->0.121|new_towns_within_40=0
+V|w40k_31337|moved_town|at=1359,248|rank=27|kind=Hamlet|suit=0.898|nearest_new_cells=41|dh_here_m=0.0|dh_max_12_cells_m=18|cells_moved=61/625|river_cells=116->117|lake_cells=0->0|discharge_here=9925->9392|max_near=11106->10490|rain=0.715->0.680|new_towns_within_40=0
+V|w40k_31337|moved_town|at=583,275|rank=46|kind=Hamlet|suit=0.000|nearest_new_cells=38|dh_here_m=0.0|dh_max_12_cells_m=5|cells_moved=2/625|river_cells=61->63|lake_cells=0->0|discharge_here=1->1|max_near=8875->8843|rain=0.303->0.323|new_towns_within_40=1
+V|b3200_4242|world|sea_same=true|towns=50->55
+V|b3200_4242|towns|before=50|after=55|within_3_cells=19|run_twice_equal=true
+V|b3200_4242|towns_control|discharge one ulp up: 50 towns, 50 within 3 cells
+V|b3200_4242|towns_mixed|old world with the new field: 45 towns, 36 at an old site, 19 at a new site
+V|b3200_4242|towns_mixed|old world with the new discharge: 47 towns, 37 at an old site, 18 at a new site
+V|b3200_4242|towns_mixed|old world with the new climate: 47 towns, 44 at an old site, 20 at a new site
+V|b3200_4242|towns_mixed|old world with the new channels: 56 towns, 22 at an old site, 39 at a new site
+V|b3200_4242|towns_mixed|old world with the new field+channels: 53 towns, 20 at an old site, 41 at a new site
+V|b3200_4242|towns_mixed|old world with the new field+channels+discharge: 55 towns, 19 at an old site, 53 at a new site
+V|b3200_4242|towns_mixed|old world with the new all: 55 towns, 19 at an old site, 55 at a new site
+V|b3200_4242|moved_town|at=960,253|rank=24|kind=Hamlet|suit=0.837|nearest_new_cells=76|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=7->7|lake_cells=130->130|discharge_here=10->10|max_near=1729->1725|rain=0.999->0.999|new_towns_within_40=0
+V|b3200_4242|moved_town|at=1373,329|rank=32|kind=Hamlet|suit=0.815|nearest_new_cells=75|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=17->17|lake_cells=36->36|discharge_here=1->1|max_near=964->968|rain=0.244->0.245|new_towns_within_40=0
+V|b3200_4242|moved_town|at=1037,133|rank=44|kind=Hamlet|suit=0.000|nearest_new_cells=74|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=11->11|lake_cells=0->0|discharge_here=37->36|max_near=1473->1465|rain=0.999->0.999|new_towns_within_40=0
+V|b3200_4242|moved_town|at=1437,833|rank=40|kind=Hamlet|suit=0.000|nearest_new_cells=73|dh_here_m=0.0|dh_max_12_cells_m=240|cells_moved=69/625|river_cells=55->50|lake_cells=0->0|discharge_here=5->5|max_near=6852->6876|rain=0.898->0.898|new_towns_within_40=0
+V|b3200_4242|moved_town|at=1622,1001|rank=7|kind=Capital|suit=0.915|nearest_new_cells=68|dh_here_m=0.0|dh_max_12_cells_m=344|cells_moved=52/625|river_cells=40->44|lake_cells=0->0|discharge_here=10->10|max_near=31865->31445|rain=0.986->0.986|new_towns_within_40=0
+V|b3200_4242|moved_town|at=1443,830|rank=39|kind=Hamlet|suit=0.792|nearest_new_cells=67|dh_here_m=0.0|dh_max_12_cells_m=265|cells_moved=86/625|river_cells=67->69|lake_cells=0->0|discharge_here=5287->5270|max_near=7422->7473|rain=0.895->0.895|new_towns_within_40=0
+V|b3200_4242|moved_town|at=1024,128|rank=4|kind=Hamlet|suit=0.924|nearest_new_cells=66|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=9->9|lake_cells=1->1|discharge_here=5->5|max_near=4911->4900|rain=0.999->0.999|new_towns_within_40=0
+V|b3200_4242|moved_town|at=1665,911|rank=37|kind=Hamlet|suit=0.799|nearest_new_cells=57|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=0->0|lake_cells=18->18|discharge_here=5->5|max_near=789->787|rain=0.991->0.991|new_towns_within_40=0
+V|b3200_4242|moved_town|at=1540,875|rank=8|kind=Town|suit=0.914|nearest_new_cells=57|dh_here_m=0.0|dh_max_12_cells_m=78|cells_moved=25/625|river_cells=27->40|lake_cells=0->0|discharge_here=5->3|max_near=4887->6348|rain=0.666->0.693|new_towns_within_40=0
+V|b3200_4242|moved_town|at=1643,1029|rank=41|kind=Hamlet|suit=0.000|nearest_new_cells=56|dh_here_m=-0.0|dh_max_12_cells_m=947|cells_moved=101/625|river_cells=53->54|lake_cells=0->0|discharge_here=5->5|max_near=9036->4052|rain=0.992->0.992|new_towns_within_40=0
+V|b800_810621|world|sea_same=true|towns=44->48
+V|b800_810621|towns|before=44|after=48|within_3_cells=19|run_twice_equal=true
+V|b800_810621|towns_control|discharge one ulp up: 44 towns, 44 within 3 cells
+V|b800_810621|towns_mixed|old world with the new field: 43 towns, 39 at an old site, 20 at a new site
+V|b800_810621|towns_mixed|old world with the new discharge: 47 towns, 32 at an old site, 21 at a new site
+V|b800_810621|towns_mixed|old world with the new climate: 43 towns, 39 at an old site, 19 at a new site
+V|b800_810621|towns_mixed|old world with the new channels: 47 towns, 25 at an old site, 25 at a new site
+V|b800_810621|towns_mixed|old world with the new field+channels: 49 towns, 23 at an old site, 22 at a new site
+V|b800_810621|towns_mixed|old world with the new field+channels+discharge: 48 towns, 19 at an old site, 48 at a new site
+V|b800_810621|towns_mixed|old world with the new all: 48 towns, 19 at an old site, 48 at a new site
+V|b800_810621|moved_town|at=1822,728|rank=18|kind=City|suit=0.807|nearest_new_cells=111|dh_here_m=0.0|dh_max_12_cells_m=318|cells_moved=74/625|river_cells=41->44|lake_cells=0->0|discharge_here=3->10766|max_near=11758->11332|rain=0.431->0.403|new_towns_within_40=0
+V|b800_810621|moved_town|at=1417,501|rank=33|kind=Hamlet|suit=0.736|nearest_new_cells=85|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=4->9|lake_cells=0->0|discharge_here=8->1649|max_near=1691->1838|rain=0.458->0.450|new_towns_within_40=0
+V|b800_810621|moved_town|at=1921,785|rank=41|kind=Hamlet|suit=0.000|nearest_new_cells=78|dh_here_m=0.0|dh_max_12_cells_m=100|cells_moved=101/625|river_cells=4->34|lake_cells=0->0|discharge_here=3->3|max_near=16437->17533|rain=0.521->0.580|new_towns_within_40=0
+V|b800_810621|moved_town|at=223,439|rank=32|kind=Hamlet|suit=0.739|nearest_new_cells=78|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=0->0|lake_cells=30->30|discharge_here=3->3|max_near=342->736|rain=0.543->0.552|new_towns_within_40=0
+V|b800_810621|moved_town|at=1193,1190|rank=22|kind=Hamlet|suit=0.797|nearest_new_cells=69|dh_here_m=0.1|dh_max_12_cells_m=110|cells_moved=14/625|river_cells=13->13|lake_cells=0->0|discharge_here=1->1|max_near=3940->3903|rain=0.223->0.222|new_towns_within_40=0
+V|b800_810621|moved_town|at=995,617|rank=21|kind=Hamlet|suit=0.799|nearest_new_cells=64|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=18->19|lake_cells=0->0|discharge_here=13->13|max_near=13357->13434|rain=0.937->0.936|new_towns_within_40=0
+V|b800_810621|moved_town|at=234,233|rank=3|kind=Capital|suit=0.930|nearest_new_cells=57|dh_here_m=0.0|dh_max_12_cells_m=36|cells_moved=10/625|river_cells=51->50|lake_cells=0->0|discharge_here=1->1|max_near=136962->136970|rain=0.415->0.412|new_towns_within_40=0
+V|b800_810621|moved_town|at=1067,685|rank=12|kind=Capital|suit=0.867|nearest_new_cells=49|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=38->38|lake_cells=0->0|discharge_here=4->4|max_near=10852->10824|rain=0.085->0.084|new_towns_within_40=0
+V|b800_810621|moved_town|at=1538,1236|rank=40|kind=Hamlet|suit=0.000|nearest_new_cells=44|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=10->10|lake_cells=0->0|discharge_here=363->365|max_near=2721->2725|rain=1.000->1.000|new_towns_within_40=0
+V|b800_810621|moved_town|at=1871,1179|rank=5|kind=Capital|suit=0.915|nearest_new_cells=42|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=54->54|lake_cells=0->0|discharge_here=36->35|max_near=17348->17225|rain=0.875->0.866|new_towns_within_40=0
+V|b3200_810621|world|sea_same=true|towns=46->50
+V|b3200_810621|towns|before=46|after=50|within_3_cells=27|run_twice_equal=true
+V|b3200_810621|towns_control|discharge one ulp up: 46 towns, 46 within 3 cells
+V|b3200_810621|towns_mixed|old world with the new field: 50 towns, 38 at an old site, 28 at a new site
+V|b3200_810621|towns_mixed|old world with the new discharge: 48 towns, 31 at an old site, 29 at a new site
+V|b3200_810621|towns_mixed|old world with the new climate: 50 towns, 40 at an old site, 31 at a new site
+V|b3200_810621|towns_mixed|old world with the new channels: 51 towns, 28 at an old site, 34 at a new site
+V|b3200_810621|towns_mixed|old world with the new field+channels: 46 towns, 25 at an old site, 36 at a new site
+V|b3200_810621|towns_mixed|old world with the new field+channels+discharge: 50 towns, 29 at an old site, 44 at a new site
+V|b3200_810621|towns_mixed|old world with the new all: 50 towns, 27 at an old site, 50 at a new site
+V|b3200_810621|moved_town|at=2025,1134|rank=24|kind=Hamlet|suit=0.815|nearest_new_cells=78|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=64->64|lake_cells=0->0|discharge_here=3883->3890|max_near=6898->6910|rain=1.000->1.000|new_towns_within_40=0
+V|b3200_810621|moved_town|at=959,633|rank=17|kind=Hamlet|suit=0.837|nearest_new_cells=61|dh_here_m=0.0|dh_max_12_cells_m=57|cells_moved=7/625|river_cells=26->28|lake_cells=0->0|discharge_here=2720->2731|max_near=3369->3375|rain=0.898->0.891|new_towns_within_40=0
+V|b3200_810621|moved_town|at=1667,709|rank=42|kind=Hamlet|suit=0.000|nearest_new_cells=57|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=45->46|lake_cells=0->0|discharge_here=25->25|max_near=4732->4765|rain=0.864->0.863|new_towns_within_40=0
+V|b3200_810621|moved_town|at=1393,783|rank=14|kind=Village|suit=0.846|nearest_new_cells=50|dh_here_m=-0.1|dh_max_12_cells_m=312|cells_moved=34/625|river_cells=77->72|lake_cells=0->0|discharge_here=39314->38956|max_near=40151->39768|rain=0.306->0.295|new_towns_within_40=0
+V|b3200_810621|moved_town|at=1536,1033|rank=38|kind=Town|suit=0.753|nearest_new_cells=43|dh_here_m=0.0|dh_max_12_cells_m=114|cells_moved=23/625|river_cells=39->26|lake_cells=0->0|discharge_here=0->7710|max_near=7984->7833|rain=0.166->0.167|new_towns_within_40=0
+V|b3200_810621|moved_town|at=139,324|rank=43|kind=Hamlet|suit=0.000|nearest_new_cells=41|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=27->27|lake_cells=0->0|discharge_here=2->2|max_near=656->655|rain=0.561->0.560|new_towns_within_40=0
+V|b3200_810621|moved_town|at=191,53|rank=33|kind=Hamlet|suit=0.764|nearest_new_cells=37|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=41->41|lake_cells=0->0|discharge_here=854->851|max_near=5104->5092|rain=0.325->0.323|new_towns_within_40=1
+V|b3200_810621|moved_town|at=1665,1067|rank=25|kind=Hamlet|suit=0.810|nearest_new_cells=36|dh_here_m=1087.9|dh_max_12_cells_m=1290|cells_moved=101/625|river_cells=50->54|lake_cells=0->0|discharge_here=18->18|max_near=15801->15968|rain=1.000->1.000|new_towns_within_40=1
+V|b3200_810621|moved_town|at=1695,709|rank=16|kind=Village|suit=0.841|nearest_new_cells=30|dh_here_m=0.0|dh_max_12_cells_m=6|cells_moved=1/625|river_cells=11->12|lake_cells=0->0|discharge_here=6->6|max_near=9685->9701|rain=0.901->0.896|new_towns_within_40=1
+V|b3200_810621|moved_town|at=1959,1077|rank=44|kind=Hamlet|suit=0.000|nearest_new_cells=28|dh_here_m=0.0|dh_max_12_cells_m=17|cells_moved=11/625|river_cells=47->48|lake_cells=8->8|discharge_here=8->8|max_near=7625->7626|rain=0.849->0.846|new_towns_within_40=1
+V|b3200_31337|world|sea_same=true|towns=50->47
+V|b3200_31337|towns|before=50|after=47|within_3_cells=28|run_twice_equal=true
+V|b3200_31337|towns_control|discharge one ulp up: 50 towns, 50 within 3 cells
+V|b3200_31337|towns_mixed|old world with the new field: 52 towns, 41 at an old site, 27 at a new site
+V|b3200_31337|towns_mixed|old world with the new discharge: 49 towns, 36 at an old site, 29 at a new site
+V|b3200_31337|towns_mixed|old world with the new climate: 50 towns, 44 at an old site, 29 at a new site
+V|b3200_31337|towns_mixed|old world with the new channels: 47 towns, 29 at an old site, 38 at a new site
+V|b3200_31337|towns_mixed|old world with the new field+channels: 48 towns, 27 at an old site, 37 at a new site
+V|b3200_31337|towns_mixed|old world with the new field+channels+discharge: 48 towns, 28 at an old site, 46 at a new site
+V|b3200_31337|towns_mixed|old world with the new all: 47 towns, 28 at an old site, 47 at a new site
+V|b3200_31337|moved_town|at=611,301|rank=12|kind=Village|suit=0.897|nearest_new_cells=88|dh_here_m=0.0|dh_max_12_cells_m=7|cells_moved=1/625|river_cells=71->70|lake_cells=0->0|discharge_here=8->8|max_near=25374->25441|rain=0.261->0.262|new_towns_within_40=0
+V|b3200_31337|moved_town|at=521,301|rank=46|kind=Hamlet|suit=0.000|nearest_new_cells=72|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=16->16|lake_cells=0->0|discharge_here=2->2|max_near=572->576|rain=0.212->0.213|new_towns_within_40=0
+V|b3200_31337|moved_town|at=2012,856|rank=19|kind=Town|suit=0.871|nearest_new_cells=72|dh_here_m=0.0|dh_max_12_cells_m=0|cells_moved=0/625|river_cells=31->31|lake_cells=0->0|discharge_here=6->7868|max_near=8255->8243|rain=0.924->0.924|new_towns_within_40=0
+V|b3200_31337|moved_town|at=358,262|rank=16|kind=Hamlet|suit=0.877|nearest_new_cells=63|dh_here_m=0.0|dh_max_12_cells_m=15|cells_moved=2/625|river_cells=57->56|lake_cells=0->0|discharge_here=16616->16593|max_near=16690->16667|rain=0.298->0.299|new_towns_within_40=0
+V|b3200_31337|moved_town|at=13,415|rank=38|kind=Hamlet|suit=0.765|nearest_new_cells=57|dh_here_m=0.0|dh_max_12_cells_m=10|cells_moved=1/625|river_cells=44->44|lake_cells=0->0|discharge_here=2617->2608|max_near=4347->4334|rain=0.983->0.983|new_towns_within_40=0
+V|b3200_31337|moved_town|at=470,239|rank=20|kind=City|suit=0.871|nearest_new_cells=56|dh_here_m=0.0|dh_max_12_cells_m=178|cells_moved=44/625|river_cells=68->65|lake_cells=0->0|discharge_here=20800->20849|max_near=22227->22267|rain=0.286->0.286|new_towns_within_40=0
+V|b3200_31337|moved_town|at=974,272|rank=33|kind=Town|suit=0.794|nearest_new_cells=50|dh_here_m=18.2|dh_max_12_cells_m=161|cells_moved=48/625|river_cells=42->42|lake_cells=0->0|discharge_here=3067->3038|max_near=4341->4310|rain=0.994->0.994|new_towns_within_40=0
+V|b3200_31337|moved_town|at=104,451|rank=5|kind=Town|suit=0.935|nearest_new_cells=48|dh_here_m=-0.0|dh_max_12_cells_m=46|cells_moved=24/625|river_cells=87->88|lake_cells=0->0|discharge_here=108->4597|max_near=13169->13183|rain=0.963->0.963|new_towns_within_40=0
+V|b3200_31337|moved_town|at=1022,445|rank=25|kind=Hamlet|suit=0.859|nearest_new_cells=47|dh_here_m=39.9|dh_max_12_cells_m=215|cells_moved=68/625|river_cells=42->43|lake_cells=0->0|discharge_here=3430->3466|max_near=8203->8530|rain=0.840->0.850|new_towns_within_40=0
+V|b3200_31337|moved_town|at=935,387|rank=43|kind=Hamlet|suit=0.000|nearest_new_cells=43|dh_here_m=0.0|dh_max_12_cells_m=332|cells_moved=33/625|river_cells=56->59|lake_cells=0->0|discharge_here=6->6|max_near=56050->55848|rain=0.990->0.990|new_towns_within_40=0

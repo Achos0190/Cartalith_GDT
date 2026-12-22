@@ -16,7 +16,9 @@
 //! cargo test --release -p cartalith-engine --features stage-trace --test stage_reference -- --ignored --nocapture
 //! ```
 //!
-//! `STAGE_REFERENCE_WRITE=1` with `--exact stage_reference_traces` rewrites the record. That is a re-baseline: only a
+//! `fixtures/stage_reference_causal.txt` is the same record for the causal order (C-2), on fewer worlds.
+//!
+//! `STAGE_REFERENCE_WRITE=1` with `--exact traced::stage_reference_traces` (or `..._causal`) rewrites that record. That is a re-baseline: only a
 //! step that is allowed to move a generated value (R1.5's switches; never T8 or R2) may do it. A step that only moves a stage
 //! may too, once each world's lines compare equal sorted (`refactor-r1.5-c1-2026-12-22/order_only.py`).
 //!
@@ -29,6 +31,8 @@ use cartalith_engine::{generate_terrain, resolve_peak, WorldParams, WorldState, 
 /// The committed record: `== <world>`, then that world's `STAGE_TRACE|` lines, then one `WORLD|<field>|<digest>` line
 /// per `WorldState` field.
 const RECORD: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/stage_reference.txt");
+/// The same for [`causal_worlds`], through the causal order. Recorded by C-2, which made that order.
+const RECORD_CAUSAL: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/stage_reference_causal.txt");
 
 /// The region grid: the app's 2 048 x 1 311 at an eighth, so a world takes well under a second in release.
 const REGION: (usize, usize) = (256, 164);
@@ -178,6 +182,21 @@ fn worlds() -> Vec<(&'static str, WorldParams)> {
     v
 }
 
+/// The reference worlds that are also recorded through the causal order: both belt tiers, the planet, ice, the rock passes, a
+/// world without a carve, every pass on with dynamic lithology, and many volcanoes. The rest differ in the head only,
+/// which both orders share.
+fn causal_worlds() -> Vec<(&'static str, WorldParams)> {
+    const NAMES: [&str; 8] = ["app_800", "app_3200", "app_planet", "rock_ws", "no_carve", "golden_passes", "ice", "volcanoes_near"];
+    let v: Vec<_> = worlds().into_iter().filter(|(n, _)| NAMES.contains(n)).map(|(n, p)| (n, causal(p))).collect();
+    assert_eq!(v.len(), NAMES.len(), "a causal reference world has no reference world");
+    v
+}
+
+/// `p` with the causal tail (`WorldParams::causal_tail`).
+fn causal(p: WorldParams) -> WorldParams {
+    WorldParams { causal_tail: true, ..p }
+}
+
 /// One `WORLD|<field>|<digest>` line per `WorldState` field: FNV-1a 64 over the field's `Debug` text, which prints a
 /// float in its shortest round-trip form, so any changed bit but a NaN's payload shows. Destructured with no `..`, so a
 /// new field stops this file compiling. Must never leave a field out.
@@ -211,10 +230,10 @@ fn world_lines(ws: &WorldState) -> Vec<String> {
     )
 }
 
-/// The committed record's lines for `world` that start with `prefix`. Panics if there are none, so a missing world is
+/// The lines of the record `file` for `world` that start with `prefix`. Panics if there are none, so a missing world is
 /// never read as an empty, equal one.
-fn recorded(world: &str, prefix: &str) -> Vec<String> {
-    let text = std::fs::read_to_string(RECORD).expect("the committed record");
+fn recorded(file: &str, world: &str, prefix: &str) -> Vec<String> {
+    let text = std::fs::read_to_string(file).expect("the committed record");
     let head = format!("== {world}");
     let v: Vec<String> = text
         .lines()
@@ -249,36 +268,26 @@ fn generate(p: &WorldParams) -> WorldState {
 #[test]
 #[ignore = "a refactor gate against this PC's record; run with --ignored"]
 fn stage_reference_worlds() {
+    compare_worlds("STAGE_REFERENCE", RECORD, worlds());
+}
+
+/// Protects the causal order's finished worlds the same way. MUTATION: drop `passes::tidal_flats` from `tail_causal`; red.
+#[test]
+#[ignore = "a refactor gate against this PC's record; run with --ignored"]
+fn stage_reference_worlds_causal() {
+    compare_worlds("STAGE_REFERENCE_CAUSAL", RECORD_CAUSAL, causal_worlds());
+}
+
+/// Fails unless every one of `worlds` equals its lines in the record `file`; prints `<tag> <world> ok` for each that does.
+fn compare_worlds(tag: &str, file: &str, worlds: Vec<(&'static str, WorldParams)>) {
     let mut red = Vec::new();
-    for (name, p) in worlds() {
-        let ws = generate(&p);
-        match first_difference(&world_lines(&ws), &recorded(name, "WORLD|")) {
+    for (name, p) in worlds {
+        match first_difference(&world_lines(&generate(&p)), &recorded(file, name, "WORLD|")) {
             Some(d) => red.push(format!("{name}: {d}")),
-            None => println!("STAGE_REFERENCE {name} ok"),
+            None => println!("{tag} {name} ok"),
         }
     }
     assert!(red.is_empty(), "worlds moved:\n{}", red.join("\n"));
-}
-
-/// `p` with the causal tail. Until C-2 the two orders are one, so every recorded world must come out of both.
-fn causal(p: WorldParams) -> WorldParams {
-    WorldParams { causal_tail: true, ..p }
-}
-
-/// Protects the second driver: every reference world is the same, field for field, through `tail_causal`, while that is a copy of
-/// `tail_reference`. C-2, which makes it another order, replaces this with a record of its own. MUTATION: drop
-/// `passes::tidal_flats` from `tail_causal`; red.
-#[test]
-#[ignore = "a refactor gate against this PC's record; run with --ignored"]
-fn stage_reference_worlds_through_the_causal_tail() {
-    let mut red = Vec::new();
-    for (name, p) in worlds() {
-        match first_difference(&world_lines(&generate(&causal(p))), &recorded(name, "WORLD|")) {
-            Some(d) => red.push(format!("{name}: {d}")),
-            None => println!("STAGE_REFERENCE_CAUSAL {name} ok"),
-        }
-    }
-    assert!(red.is_empty(), "the causal tail moved:\n{}", red.join("\n"));
 }
 
 /// The half of the gate that needs the `stage-trace` feature.
@@ -303,40 +312,38 @@ mod traced {
     #[test]
     #[ignore = "a refactor gate against this PC's record; run with --ignored"]
     fn stage_reference_traces() {
+        compare_traces("STAGE_REFERENCE_TRACE", RECORD, worlds());
+    }
+
+    /// Protects the order and the output of every stage of the causal order the same way, on its own record.
+    #[test]
+    #[ignore = "a refactor gate against this PC's record; run with --ignored"]
+    fn stage_reference_traces_causal() {
+        compare_traces("STAGE_REFERENCE_CAUSAL_TRACE", RECORD_CAUSAL, causal_worlds());
+    }
+
+    /// Fails unless every trace of `worlds` equals the record `file`'s; prints `<tag> <world> ok` for each that does. With
+    /// `STAGE_REFERENCE_WRITE` set it writes that record instead.
+    fn compare_traces(tag: &str, file: &str, worlds: Vec<(&'static str, WorldParams)>) {
         if std::env::var_os("STAGE_REFERENCE_WRITE").is_some() {
             let mut out = String::new();
-            for (name, p) in worlds() {
+            for (name, p) in worlds {
                 let (trace, world) = run(&p);
                 out += &format!("== {name}\n{}\n{}\n", trace.join("\n"), world.join("\n"));
             }
-            std::fs::write(RECORD, out).expect("write the record");
-            println!("wrote {RECORD}");
+            std::fs::write(file, out).expect("write the record");
+            println!("wrote {file}");
             return;
         }
         let mut red = Vec::new();
-        for (name, p) in worlds() {
+        for (name, p) in worlds {
             let (trace, _) = run(&p);
-            match first_difference(&trace, &recorded(name, "STAGE_TRACE|")) {
+            match first_difference(&trace, &recorded(file, name, "STAGE_TRACE|")) {
                 Some(d) => red.push(format!("{name}: {d}")),
-                None => println!("STAGE_REFERENCE_TRACE {name} ok ({} lines)", trace.len()),
+                None => println!("{tag} {name} ok ({} lines)", trace.len()),
             }
         }
         assert!(red.is_empty(), "stages moved:\n{}", red.join("\n"));
-    }
-
-    /// Protects every stage of the second driver the same way: order and output, on every reference world
-    /// ([`stage_reference_worlds_through_the_causal_tail`] has the finished worlds).
-    #[test]
-    #[ignore = "a refactor gate against this PC's record; run with --ignored"]
-    fn stage_reference_traces_through_the_causal_tail() {
-        let mut red = Vec::new();
-        for (name, p) in worlds() {
-            match first_difference(&run(&causal(p)).0, &recorded(name, "STAGE_TRACE|")) {
-                Some(d) => red.push(format!("{name}: {d}")),
-                None => println!("STAGE_REFERENCE_CAUSAL_TRACE {name} ok"),
-            }
-        }
-        assert!(red.is_empty(), "the causal tail's stages moved:\n{}", red.join("\n"));
     }
 
     /// Protects the reference set itself: a branch no world reaches is a branch the gate cannot see. Each row flips one
@@ -428,8 +435,8 @@ mod traced {
             flip(&mut p);
             let (trace, lines) = run(&p);
             let moved: Vec<String> =
-                trace.iter().zip(recorded(world, "STAGE_TRACE|")).filter(|(g, w)| *g != w).map(|(g, _)| stage(g)).collect();
-            let fields = lines.iter().zip(recorded(world, "WORLD|")).filter(|(g, w)| *g != w).count();
+                trace.iter().zip(recorded(RECORD, world, "STAGE_TRACE|")).filter(|(g, w)| *g != w).map(|(g, _)| stage(g)).collect();
+            let fields = lines.iter().zip(recorded(RECORD, world, "WORLD|")).filter(|(g, w)| *g != w).count();
             println!("REACH|{what}|{world}|first={}|stages={}|fields={fields}", moved.first().map_or("none", String::as_str), moved.len());
             if fields == 0 {
                 dead.push(what);
@@ -440,7 +447,7 @@ mod traced {
         for (st, prev) in [("S21 edifice pit fill", "S20 erosion passes"), ("S22 late belt breach", "S21 edifice pit fill"), ("S23e lava benches", "S22 late belt breach"), ("S24 coast hold", "S23e lava benches")] {
             let field = |w: &str, s: &str| {
                 let key = format!("STAGE_TRACE|generate_terrain_inner|{s}|");
-                recorded(w, &key)[0].split("|field=").nth(1).map(|r| r.split('|').next().unwrap_or("").to_string())
+                recorded(RECORD, w, &key)[0].split("|field=").nth(1).map(|r| r.split('|').next().unwrap_or("").to_string())
             };
             let hit: Vec<&str> = worlds().iter().map(|(w, _)| *w).filter(|w| field(w, st) != field(w, prev)).collect();
             println!("WRITES|{st}|{}", hit.join(","));
@@ -453,8 +460,7 @@ mod traced {
 }
 
 /// **The invariants, checked on a world that was run.** The graph cannot see whether a stage did what it declares; these read the
-/// finished world. Those marked `should_panic` are the causal order's, true from C-2 on (`stage_graph.rs` says how the marks
-/// work); the rest hold in both orders today.
+/// finished world. Those named `causal_` hold in the causal order only; the rest in both.
 mod invariants {
     use super::*;
     use cartalith_engine::{climate_params_for, refresh_climate, weather_params_for};
@@ -467,8 +473,8 @@ mod invariants {
     }
 
     /// Protects I-2: on every river cell the recorded floor is the height of the returned land, so the water is drawn in the bed.
+    /// MUTATION: run S22 behind the carve; red.
     #[test]
-    #[should_panic(expected = "I-2:")] // C-2: the ice and the repairs still move river cells after the carve recorded them
     fn causal_i2_the_river_floor_is_the_land() {
         let ws = generate(&causal(small()));
         let (mask, floor) = (ws.river_mask.expect("rivers"), ws.river_floor.expect("rivers"));
@@ -480,8 +486,8 @@ mod invariants {
 
     /// Protects I-3: the stored climate and discharge are the returned land's own, with the ice on and with every pass off. The
     /// second world is the one a refresh under a condition would miss.
+    /// MUTATION: put K6 under `if p.passes.any()`; red.
     #[test]
-    #[should_panic(expected = "I-3:")] // C-2: `closing_refresh` does not exist yet
     fn causal_i3_the_stored_climate_is_the_lands_own() {
         let mut no_ice = small();
         no_ice.passes.glacial = false;
@@ -494,6 +500,115 @@ mod invariants {
                 assert!(*new == **kept, "I-3: {name}: the stored {what} is not the returned land's");
             }
         }
+    }
+
+    /// How deep each cell of a returned world lies under the level water leaves it at, m, over four neighbours: a flood from the sea and
+    /// the map's edge (the water map's own rule of what is a hollow).
+    fn hollow_m(p: &WorldParams, ws: &WorldState) -> Vec<f64> {
+        use std::cmp::Reverse;
+        let (w, h, f) = (p.gw, p.gh, &ws.field);
+        let key = |v: f32| (f64::from(v) * 1e9) as i64;
+        let mut level = vec![f32::NAN; w * h];
+        let mut heap = std::collections::BinaryHeap::new();
+        for i in 0..w * h {
+            let edge = i / w == 0 || i / w == h - 1 || (!p.world && (i % w == 0 || i % w == w - 1));
+            if edge || f64::from(f[i]) < ws.sea_level {
+                level[i] = f[i];
+                heap.push(Reverse((key(f[i]), i)));
+            }
+        }
+        while let Some(Reverse((_, i))) = heap.pop() {
+            let (x, y) = (i % w, i / w);
+            for (nx, ny) in [((x + w - 1) % w, y), ((x + 1) % w, y), (x, y.wrapping_sub(1)), (x, y + 1)] {
+                let j = ny.wrapping_mul(w).wrapping_add(nx);
+                if ny < h && level[j].is_nan() {
+                    level[j] = f[j].max(level[i]);
+                    heap.push(Reverse((key(level[j]), j)));
+                }
+            }
+        }
+        (0..w * h).map(|i| f64::from(level[i] - f[i]) * p.peak_m / (1.0 - ws.sea_level)).collect()
+    }
+
+    /// Protects Ruling LC items 31 and 38 on worlds that were run: no bed the carve cut is itself a closed hollow. A hollow whose
+    /// lowest ground the carve did not cut is a lake or a dry basin the river crosses, and may be. A region, a close map, an ice
+    /// world's neighbour in size and a wrapped planet. Reported in metres, and 3 m are let pass: a held coast lies one metre above
+    /// the sea and a carved mouth up to two and a half. MUTATION: `Causal(false)` for the carve in `tail_causal`; red.
+    #[test]
+    fn causal_no_river_bed_is_a_closed_hollow() {
+        let mut shut = Vec::new();
+        let mut beds = 0;
+        for (seed, km) in [(31337, 1600.0), (555, 3200.0), (4242, 150.0), (1999, 400.0), (2718, 40_075.0)] {
+            let mut p = if km < 800.0 { app(seed, km) } else { app_ws(seed, km) };
+            resolve_peak(&mut p);
+            let p = causal(p);
+            let ws = generate(&p);
+            let mask = ws.river_mask.as_ref().expect("rivers");
+            beds += mask.iter().filter(|m| **m != 0).count();
+            let deep = hollow_m(&p, &ws);
+            // The lowest cell of a hollow: closed, and no neighbour lies lower.
+            let w = p.gw;
+            for i in (0..w * p.gh).filter(|&i| mask[i] != 0 && deep[i] > 3.0) {
+                let (x, y) = (i % w, i / w);
+                let near = [y * w + (x + w - 1) % w, y * w + (x + 1) % w, y.saturating_sub(1) * w + x, (y + 1).min(p.gh - 1) * w + x];
+                if near.iter().all(|&j| ws.field[j] >= ws.field[i]) {
+                    shut.push((seed, x, y, deep[i].round()));
+                }
+            }
+        }
+        assert!(beds > 5000, "only {beds} carved cells: nothing was checked");
+        assert!(shut.is_empty(), "{} closed beds: {:?}", shut.len(), &shut[..shut.len().min(12)]);
+    }
+
+    /// Protects the promise that one function serves generation and a recompute after an edit (`FR1.md` §5.4): on a causal world
+    /// with no pass on, an edit, its undo and the recompute give back the generated temperature, rain and discharge bit for bit. In
+    /// the reference's order such a world keeps S19h's discharge, weighted by the first rain, and a recompute moves it, which the
+    /// second half shows. MUTATION: call `postcarve_refresh` in place of K6; red.
+    #[test]
+    fn causal_a_recompute_after_an_undone_edit_gives_the_generated_climate() {
+        use cartalith_engine::staleness::{pipeline_stage_graph, recompute_stale, PipelineStage};
+        let mut p = small();
+        p.passes.glacial = false;
+        for (p, same) in [(causal(p.clone()), true), (p, false)] {
+            let made = generate(&p);
+            let mut ws = generate(&p);
+            let edit = |ws: &mut WorldState, land: Vec<f32>| {
+                ws.field = land.into();
+                let mut g = pipeline_stage_graph(1);
+                g.mark_changed(PipelineStage::Height.id(), 0, "edit");
+                recompute_stale(&mut g, &p, ws);
+            };
+            // A tenth of the height range cut off everywhere: every cell's climate moves.
+            edit(&mut ws, made.field.iter().map(|h| h * 0.9).collect());
+            assert!(ws.temperature != made.temperature && ws.flow_discharge != made.flow_discharge, "the edit moved nothing");
+            edit(&mut ws, made.field.to_vec());
+            let back = ws.temperature == made.temperature && ws.rainfall == made.rainfall && ws.flow_discharge == made.flow_discharge;
+            assert_eq!(back, same, "causal {}: whether the recompute gives the generated climate", p.causal_tail);
+        }
+    }
+
+    /// Protects Ruling DJ item 2 in the causal order, where a maar is dug before the rivers are traced: no river cell lies in a
+    /// maar's crater. The worlds are close maps of 512 cells on which rivers did turn into maars before K4 took the vents off the
+    /// traced land. MUTATION: trace on `&st.field` instead of K4's land; red.
+    #[test]
+    fn causal_no_river_runs_through_a_maar() {
+        use cartalith_terrain::{volcano_kinds::MAAR_OUTER, EdificeKind::Maar};
+        let (mut maars, mut wet) = (0, Vec::new());
+        for (seed, km) in [(1, 100.0), (4, 100.0), (12, 100.0), (11, 250.0), (17, 250.0)] {
+            let mut p = app(seed, km);
+            (p.gw, p.gh, p.volc.count) = (512, 328, 80);
+            resolve_peak(&mut p);
+            let ws = generate(&causal(p.clone()));
+            let chan = &ws.channels.as_ref().expect("rivers").chan;
+            for e in ws.volcanoes.as_ref().expect("a table").iter().filter(|e| e.kind == Some(Maar)) {
+                maars += 1;
+                // The crater as `late_kinds` tests it: whole cells about the site's own cell.
+                let inside = |i: usize| (((i % p.gw) as f64 - e.cx.trunc()).powi(2) + ((i / p.gw) as f64 - e.cy.trunc()).powi(2)).sqrt() <= e.r / MAAR_OUTER;
+                wet.extend((0..chan.len()).filter(|&i| chan[i] != 0 && inside(i)).map(|i| (seed, i)));
+            }
+        }
+        assert!(maars >= 8, "only {maars} maars: nothing was checked");
+        assert!(wet.is_empty(), "river cells in {maars} maars: {wet:?}");
     }
 
     /// Protects I-10 as Ruling IH means it, in both orders: no cell that was land when the heights were settled (S12) is water in the

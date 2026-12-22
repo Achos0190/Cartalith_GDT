@@ -1,0 +1,4 @@
+CTM|b800_71077345|before|drawn_ice|cells=22039|p3_off_its_rule=0|largest_speck_left_out=1.0e-4|stored_temp_cells_not_own=1335850|eroded=29210|eroded_still_ice_pct=97.59|drawn_that_ice_eroded_pct=95.98
+CTM|b800_71077345|after|drawn_ice|cells=22035|p3_off_its_rule=0|largest_speck_left_out=1.0e-4|stored_temp_cells_not_own=0|eroded=29220|eroded_still_ice_pct=97.56|drawn_that_ice_eroded_pct=96.02
+CTM|c800_12345|before|drawn_ice|cells=17696|p3_off_its_rule=0|largest_speck_left_out=9.9e-5|stored_temp_cells_not_own=1197931|eroded=23322|eroded_still_ice_pct=94.48|drawn_that_ice_eroded_pct=92.82
+CTM|c800_12345|after|drawn_ice|cells=17640|p3_off_its_rule=0|largest_speck_left_out=9.9e-5|stored_temp_cells_not_own=0|eroded=23321|eroded_still_ice_pct=94.49|drawn_that_ice_eroded_pct=92.82

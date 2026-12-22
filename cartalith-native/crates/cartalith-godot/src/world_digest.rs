@@ -347,11 +347,42 @@ fn civ_lines(civ: &CivData) -> Lines {
     d
 }
 
-/// Every line of one route: the parameter table it ran under, the world, and the civ layer (`civ` absent is one
+/// One digest line per parameter, `params.<path of the field>`, off the struct's pretty `Debug` text, so a new switch adds its own
+/// line and moves no other. The unnamed parts of a value (an array's elements, an enum's payload) share their field's line, in
+/// order. Must cover every field: it takes whatever `Debug` prints and names none.
+fn param_lines(p: &WorldParams) -> Lines {
+    let mut text: Vec<(String, String)> = Vec::new();
+    // The struct's own opening line is the first of the stack, and not part of a name.
+    let mut stack: Vec<String> = Vec::new();
+    for l in format!("{p:#?}").lines().map(str::trim) {
+        let (name, value) = l.split_once(": ").unwrap_or(("", l));
+        if matches!(l.trim_end_matches(','), "}" | "]" | ")") {
+            stack.pop();
+            continue;
+        }
+        let path: Vec<&str> = stack.iter().skip(1).map(String::as_str).chain([name]).filter(|s| !s.is_empty()).collect();
+        let key = format!("params.{}", path.join("."));
+        let opens = l.ends_with(['{', '[', '(']);
+        if opens {
+            stack.push(name.to_string());
+        }
+        // A struct's opening line says nothing of its own; any other line is a value or part of one.
+        if opens && l.ends_with('{') {
+            continue;
+        }
+        match text.iter_mut().find(|(k, _)| *k == key) {
+            Some((_, v)) => *v += value,
+            None => text.push((key, value.to_string())),
+        }
+    }
+    text.iter().map(|(k, v)| { let mut d = Lines::new(); put(&mut d, k, v.as_str()); d.remove(0) }).collect()
+}
+
+/// Every line of one route: the parameters it ran under, the world, and the civ layer (`civ` absent is one
 /// tagged line, never an empty set).
 fn route_lines(p: &WorldParams, ws: &WorldState, civ: Option<&CivData>) -> Lines {
     let mut d = Lines::new();
-    put(&mut d, "params", &Dbg(p));
+    d.extend(param_lines(p));
     d.extend(world_lines(ws));
     match civ {
         Some(c) => d.extend(civ_lines(c)),
@@ -560,9 +591,30 @@ fn world_digest() {
     print_route("ops.recompute", &lines);
 }
 
+/// Protects the parameter lines: one per field with its own name, a changed switch moves its own line only, and every top-level
+/// field of `WorldParams` has one. MUTATION: fold the nested structs under their first field (drop `chain([name])`); red.
+#[test]
+fn a_changed_parameter_moves_its_own_line_only() {
+    let p = app_params(64, 12345);
+    let base = param_lines(&p);
+    let names: std::collections::BTreeSet<&str> = base.iter().map(|(k, _)| k.as_str()).collect();
+    assert_eq!(names.len(), base.len(), "a name twice");
+    let mut nested = p.clone();
+    nested.tect.belt_rock = !nested.tect.belt_rock;
+    for (q, want) in [(WorldParams { causal_tail: !p.causal_tail, ..p.clone() }, "params.causal_tail"), (nested, "params.tect.belt_rock")] {
+        let moved: Vec<String> = base.iter().zip(param_lines(&q)).filter(|(a, b)| **a != *b).map(|(a, _)| a.0.clone()).collect();
+        assert_eq!(moved, [want]);
+    }
+    // The pretty text indents a top-level field by four spaces.
+    for l in format!("{p:#?}").lines().filter(|l| l.starts_with("    ") && !l.starts_with("     ") && l.contains(": ")) {
+        let key = format!("params.{}", l.trim().split(": ").next().unwrap_or(""));
+        assert!(names.iter().any(|n| *n == key || n.starts_with(&format!("{key}."))), "{key} has no line");
+    }
+}
+
 /// Protects the GT-world harness itself (`MISTAKES.md`, "Write a digest that answers"; the G0-b mutant): flipping one
 /// element of one field changes **exactly** that field's digest line and no other, and undoing the flip restores every
-/// line. Every digest line has a flip, except `params` (not a world field) and the `ws.geology` variant tag (switching
+/// line. Every digest line has a flip, except the `params.` ones (not world fields) and the `ws.geology` variant tag (switching
 /// column and absence moves its sub-lines by design). Run on a small app world (384 wide, seed 12345) because the
 /// property is the harness's, not the world's; a field that is empty on that world is reported as not flipped, and at
 /// least 80 % must flip. Ignored with the harness it guards.
@@ -740,7 +792,7 @@ fn world_digest_flip_isolation() {
     let mut ws = cartalith_engine::generate_terrain(&p);
     let mut civ = fresh_civ(&p, &ws);
     let reference = route_lines(&p, &ws, Some(&civ));
-    let expected: Vec<&str> = reference.iter().map(|(k, _)| k.as_str()).filter(|k| *k != "params" && *k != "ws.geology").collect();
+    let expected: Vec<&str> = reference.iter().map(|(k, _)| k.as_str()).filter(|k| !k.starts_with("params.") && *k != "ws.geology").collect();
     assert_eq!(flips.iter().map(|(k, _)| *k).collect::<Vec<_>>(), expected, "one flip per digest line, in line order");
     let (mut flipped, mut skipped) = (0usize, Vec::new());
     for (label, f) in &flips {

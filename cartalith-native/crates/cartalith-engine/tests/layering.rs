@@ -1137,8 +1137,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("way_join_census.rs", 531),
     ("world_art.rs", 315),
     // New: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness itself, a `#[cfg(test)]` module (cdylib-only crate, so not `tests/`).
-    // 758 + 3: R1.5 FX-08a (as `regen_keep.rs`).
-    ("world_digest.rs", 761),
+    // 758 + 3: R1.5 FX-08a (as `regen_keep.rs`). + 52: R1.5 C-2, one digest line per parameter (`param_lines`) and its test, asked for by the preparation's review.
+    ("world_digest.rs", 813),
     ("world_summary.rs", 129),
     ("zero_factions_tests.rs", 369),
 ];

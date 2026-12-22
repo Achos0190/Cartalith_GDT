@@ -1,0 +1,75 @@
+V|v3200b|today|totals|land=811630|land_share=0.3023|mean_land_m=1972.0|lakes=335|lake_cells=57243|lake_km2=139753|one_cell=43|towns=52
+V|v3200b|today|more|breach_and_carve_over_200,500,1000,2000=[10280, 3986, 1002, 16]|dry_hollows_over_5,20,50,100=[1349, 480, 130, 16]|with_a_lake=[22, 22, 22, 22]|sea_mouths=229|shut=9|worst_shut_m=6|bed_fall_on_level_ground_m_per_km n=765 p5=-0.01 p50=0.06 p95=9.81
+V|v3200b|today|cuts|over 50,100,200,500,1000,2000 m|on_the_line=[10535, 6806, 3642, 941, 149, 1]|beside=[11025, 9256, 6632, 3044, 852, 15]|line_cells=34851|widest_half_w=0.75|cell_m=1562|unit_m=25534
+V|v3200b|today|flats|flat_cells=437|shelves_of_100_cells=1|cells_in_them=166|km2=405|largest=166|at=Some((933, 1156))|cells_in_them_the_breach_raised=166|breach_raised_over_50m=10127|sum_raised_km=2601
+V|v3200b|today|shelves|flat_now=437|raised_by_the_breach=348|flat_before_the_breach_too=88|carved_bed=0|else=1|flat_before_the_breach=97|flat_before_the_carve=103
+V|v3200b|c2|totals|land=811630|land_share=0.3023|mean_land_m=1980.1|lakes=337|lake_cells=57172|lake_km2=139580|one_cell=43|towns=45
+V|v3200b|c2|more|breach_and_carve_over_200,500,1000,2000=[8025, 2391, 663, 101]|dry_hollows_over_5,20,50,100=[1364, 483, 135, 17]|with_a_lake=[28, 25, 25, 24]|sea_mouths=317|shut=22|worst_shut_m=138|bed_fall_on_level_ground_m_per_km n=9911 p5=0.00 p50=9.80 p95=9.81
+V|v3200b|c2|cuts|over 50,100,200,500,1000,2000 m|on_the_line=[12965, 8254, 4486, 1419, 419, 75]|beside=[8466, 5631, 2998, 879, 229, 25]|line_cells=35199|widest_half_w=0.75|cell_m=1562|unit_m=25534
+V|v3200b|c2|flats|flat_cells=1478|shelves_of_100_cells=3|cells_in_them=863|km2=2107|largest=344|at=Some((1607, 1045))|cells_in_them_the_breach_raised=861|breach_raised_over_50m=26108|sum_raised_km=8079
+V|v3200b|c2|shelves|flat_now=1478|raised_by_the_breach=1415|flat_before_the_breach_too=61|carved_bed=0|else=2|flat_before_the_breach=138|flat_before_the_carve=2581
+V|v3200b|new|totals|land=811630|land_share=0.3023|mean_land_m=1971.7|lakes=334|lake_cells=55720|lake_km2=136035|one_cell=43|towns=50
+V|v3200b|new|more|breach_and_carve_over_200,500,1000,2000=[7628, 3288, 804, 15]|dry_hollows_over_5,20,50,100=[1425, 498, 137, 19]|with_a_lake=[20, 20, 20, 20]|sea_mouths=314|shut=4|worst_shut_m=3|bed_fall_on_level_ground_m_per_km n=3751 p5=0.00 p50=0.17 p95=0.22
+V|v3200b|new|cuts|over 50,100,200,500,1000,2000 m|on_the_line=[771, 75, 13, 0, 0, 0]|beside=[3732, 1827, 686, 94, 18, 2]|line_cells=35092|widest_half_w=0.75|cell_m=1562|unit_m=25534
+V|v3200b|new|flats|flat_cells=296|shelves_of_100_cells=0|cells_in_them=0|km2=0|largest=0|at=None|cells_in_them_the_breach_raised=0|breach_raised_over_50m=2063|sum_raised_km=486
+V|v3200b|new|shelves|flat_now=296|raised_by_the_breach=210|flat_before_the_breach_too=85|carved_bed=0|else=1|flat_before_the_breach=148|flat_before_the_carve=664
+V|v3200b|cap4|totals|land=811630|land_share=0.3023|mean_land_m=1971.1|lakes=334|lake_cells=55843|lake_km2=136335|one_cell=43|towns=50
+V|v3200b|cap4|more|breach_and_carve_over_200,500,1000,2000=[7894, 3298, 809, 15]|dry_hollows_over_5,20,50,100=[1424, 497, 136, 18]|with_a_lake=[20, 20, 20, 20]|sea_mouths=314|shut=4|worst_shut_m=3|bed_fall_on_level_ground_m_per_km n=3709 p5=0.00 p50=0.17 p95=0.21
+V|v3200b|cap4|cuts|over 50,100,200,500,1000,2000 m|on_the_line=[774, 75, 13, 0, 0, 0]|beside=[3724, 1825, 691, 94, 18, 2]|line_cells=35080|widest_half_w=0.75|cell_m=1562|unit_m=25534
+V|v3200b|cap4|flats|flat_cells=167|shelves_of_100_cells=0|cells_in_them=0|km2=0|largest=0|at=None|cells_in_them_the_breach_raised=0|breach_raised_over_50m=759|sum_raised_km=218
+V|v3200b|cap4|shelves|flat_now=167|raised_by_the_breach=82|flat_before_the_breach_too=85|carved_bed=0|else=0|flat_before_the_breach=148|flat_before_the_carve=322
+V|v3200b|cap20|totals|land=811630|land_share=0.3023|mean_land_m=1970.2|lakes=334|lake_cells=55936|lake_km2=136562|one_cell=43|towns=51
+V|v3200b|cap20|more|breach_and_carve_over_200,500,1000,2000=[8793, 3843, 865, 19]|dry_hollows_over_5,20,50,100=[1424, 497, 136, 18]|with_a_lake=[20, 20, 20, 20]|sea_mouths=314|shut=4|worst_shut_m=3|bed_fall_on_level_ground_m_per_km n=3863 p5=0.00 p50=0.16 p95=0.21
+V|v3200b|cap20|cuts|over 50,100,200,500,1000,2000 m|on_the_line=[773, 74, 13, 0, 0, 0]|beside=[3698, 1823, 695, 100, 17, 2]|line_cells=35087|widest_half_w=0.75|cell_m=1562|unit_m=25534
+V|v3200b|cap20|flats|flat_cells=134|shelves_of_100_cells=0|cells_in_them=0|km2=0|largest=0|at=None|cells_in_them_the_breach_raised=0|breach_raised_over_50m=147|sum_raised_km=54
+V|v3200b|cap20|shelves|flat_now=134|raised_by_the_breach=49|flat_before_the_breach_too=85|carved_bed=0|else=0|flat_before_the_breach=148|flat_before_the_carve=194
+V|v400c|today|totals|land=1020780|land_share=0.3802|mean_land_m=1693.1|lakes=13|lake_cells=1051|lake_km2=40|one_cell=4|towns=44
+V|v400c|today|more|breach_and_carve_over_200,500,1000,2000=[31007, 10410, 1360, 0]|dry_hollows_over_5,20,50,100=[270, 38, 9, 3]|with_a_lake=[9, 9, 9, 8]|sea_mouths=161|shut=0|worst_shut_m=0|bed_fall_on_level_ground_m_per_km n=521 p5=-0.01 p50=6.08 p95=31.21
+V|v400c|today|cuts|over 50,100,200,500,1000,2000 m|on_the_line=[7896, 4283, 1993, 352, 0, 0]|beside=[77009, 50119, 29009, 10058, 1360, 0]|line_cells=27860|widest_half_w=5.04|cell_m=195|unit_m=7533
+V|v400c|today|flats|flat_cells=9957|shelves_of_100_cells=25|cells_in_them=8062|km2=308|largest=1285|at=Some((1280, 698))|cells_in_them_the_breach_raised=4478|breach_raised_over_50m=2651|sum_raised_km=430
+V|v400c|today|shelves|flat_now=9957|raised_by_the_breach=4737|flat_before_the_breach_too=4776|carved_bed=0|else=444|flat_before_the_breach=5050|flat_before_the_carve=1994
+V|v400c|c2|totals|land=1020780|land_share=0.3802|mean_land_m=1686.6|lakes=13|lake_cells=1052|lake_km2=40|one_cell=4|towns=40
+V|v400c|c2|more|breach_and_carve_over_200,500,1000,2000=[41684, 17515, 5719, 0]|dry_hollows_over_5,20,50,100=[264, 35, 8, 3]|with_a_lake=[9, 9, 9, 8]|sea_mouths=288|shut=7|worst_shut_m=3|bed_fall_on_level_ground_m_per_km n=10906 p5=0.00 p50=20.61 p95=96.26
+V|v400c|c2|cuts|over 50,100,200,500,1000,2000 m|on_the_line=[11788, 8082, 5103, 2217, 800, 0]|beside=[86803, 59696, 36311, 15225, 4892, 0]|line_cells=28728|widest_half_w=5.98|cell_m=195|unit_m=7533
+V|v400c|c2|flats|flat_cells=8598|shelves_of_100_cells=17|cells_in_them=6364|km2=243|largest=1285|at=Some((1280, 698))|cells_in_them_the_breach_raised=3328|breach_raised_over_50m=10931|sum_raised_km=2771
+V|v400c|c2|shelves|flat_now=8598|raised_by_the_breach=4055|flat_before_the_breach_too=3414|carved_bed=733|else=396|flat_before_the_breach=5712|flat_before_the_carve=16046
+V|v400c|new|totals|land=1020780|land_share=0.3802|mean_land_m=1705.1|lakes=16|lake_cells=1332|lake_km2=51|one_cell=4|towns=40
+V|v400c|new|more|breach_and_carve_over_200,500,1000,2000=[12064, 5129, 704, 0]|dry_hollows_over_5,20,50,100=[278, 38, 11, 4]|with_a_lake=[9, 9, 9, 8]|sea_mouths=289|shut=3|worst_shut_m=1|bed_fall_on_level_ground_m_per_km n=7558 p5=0.10 p50=0.29 p95=19.96
+V|v400c|new|cuts|over 50,100,200,500,1000,2000 m|on_the_line=[1217, 370, 86, 5, 0, 0]|beside=[30844, 19064, 10961, 4662, 662, 0]|line_cells=28291|widest_half_w=5.98|cell_m=195|unit_m=7533
+V|v400c|new|flats|flat_cells=12837|shelves_of_100_cells=28|cells_in_them=8063|km2=308|largest=1285|at=Some((1280, 698))|cells_in_them_the_breach_raised=4400|breach_raised_over_50m=3973|sum_raised_km=624
+V|v400c|new|shelves|flat_now=12837|raised_by_the_breach=5820|flat_before_the_breach_too=4202|carved_bed=2377|else=438|flat_before_the_breach=5710|flat_before_the_carve=14190
+V|v400c|cap4|totals|land=1020780|land_share=0.3802|mean_land_m=1704.1|lakes=16|lake_cells=1332|lake_km2=51|one_cell=4|towns=41
+V|v400c|cap4|more|breach_and_carve_over_200,500,1000,2000=[12402, 5129, 704, 0]|dry_hollows_over_5,20,50,100=[278, 38, 11, 4]|with_a_lake=[9, 9, 9, 8]|sea_mouths=289|shut=3|worst_shut_m=1|bed_fall_on_level_ground_m_per_km n=7331 p5=0.10 p50=0.29 p95=22.54
+V|v400c|cap4|cuts|over 50,100,200,500,1000,2000 m|on_the_line=[1289, 396, 87, 5, 0, 0]|beside=[34047, 21403, 11269, 4662, 662, 0]|line_cells=28161|widest_half_w=5.98|cell_m=195|unit_m=7533
+V|v400c|cap4|flats|flat_cells=8815|shelves_of_100_cells=14|cells_in_them=4981|km2=190|largest=1285|at=Some((1280, 698))|cells_in_them_the_breach_raised=1392|breach_raised_over_50m=792|sum_raised_km=160
+V|v400c|cap4|shelves|flat_now=8815|raised_by_the_breach=1751|flat_before_the_breach_too=4233|carved_bed=2418|else=413|flat_before_the_breach=5710|flat_before_the_carve=7984
+V|v400c|cap20|totals|land=1020780|land_share=0.3802|mean_land_m=1703.8|lakes=16|lake_cells=1332|lake_km2=51|one_cell=4|towns=41
+V|v400c|cap20|more|breach_and_carve_over_200,500,1000,2000=[12904, 5292, 704, 0]|dry_hollows_over_5,20,50,100=[278, 38, 11, 4]|with_a_lake=[9, 9, 9, 8]|sea_mouths=289|shut=3|worst_shut_m=1|bed_fall_on_level_ground_m_per_km n=7281 p5=0.10 p50=0.29 p95=23.24
+V|v400c|cap20|cuts|over 50,100,200,500,1000,2000 m|on_the_line=[1299, 410, 103, 6, 0, 0]|beside=[34278, 21746, 11597, 4810, 662, 0]|line_cells=28160|widest_half_w=5.98|cell_m=195|unit_m=7533
+V|v400c|cap20|flats|flat_cells=8570|shelves_of_100_cells=13|cells_in_them=4862|km2=185|largest=1285|at=Some((1280, 698))|cells_in_them_the_breach_raised=1313|breach_raised_over_50m=443|sum_raised_km=106
+V|v400c|cap20|shelves|flat_now=8570|raised_by_the_breach=1521|flat_before_the_breach_too=4230|carved_bed=2406|else=413|flat_before_the_breach=5710|flat_before_the_carve=7637
+V|near150_4242|today|totals|land=2096143|land_share=0.7807|mean_land_m=1149.3|lakes=33|lake_cells=13975|lake_km2=75|one_cell=9|towns=40
+V|near150_4242|today|more|breach_and_carve_over_200,500,1000,2000=[229045, 60963, 12243, 0]|dry_hollows_over_5,20,50,100=[326, 16, 2, 1]|with_a_lake=[19, 19, 4, 2]|sea_mouths=87|shut=0|worst_shut_m=0|bed_fall_on_level_ground_m_per_km n=1048 p5=-0.06 p50=7.51 p95=63.70
+V|near150_4242|today|cuts|over 50,100,200,500,1000,2000 m|on_the_line=[35327, 19504, 8137, 1496, 247, 0]|beside=[698684, 456967, 220866, 59464, 11996, 0]|line_cells=86130|widest_half_w=17.60|cell_m=73|unit_m=5181
+V|near150_4242|today|flats|flat_cells=141492|shelves_of_100_cells=208|cells_in_them=127765|km2=685|largest=9855|at=Some((1752, 585))|cells_in_them_the_breach_raised=39511|breach_raised_over_50m=28653|sum_raised_km=4455
+V|near150_4242|today|shelves|flat_now=141492|raised_by_the_breach=40444|flat_before_the_breach_too=97339|carved_bed=15|else=3694|flat_before_the_breach=104774|flat_before_the_carve=4008
+V|near150_4242|c2|totals|land=2096143|land_share=0.7807|mean_land_m=1090.6|lakes=25|lake_cells=6787|lake_km2=36|one_cell=6|towns=41
+V|near150_4242|c2|more|breach_and_carve_over_200,500,1000,2000=[414364, 162643, 56836, 0]|dry_hollows_over_5,20,50,100=[315, 16, 2, 2]|with_a_lake=[15, 15, 3, 1]|sea_mouths=221|shut=0|worst_shut_m=0|bed_fall_on_level_ground_m_per_km n=36199 p5=-0.08 p50=35.72 p95=259.54
+V|near150_4242|c2|cuts|over 50,100,200,500,1000,2000 m|on_the_line=[57423, 39841, 24548, 9911, 3961, 0]|beside=[877312, 642056, 388919, 152508, 52822, 0]|line_cells=89346|widest_half_w=17.60|cell_m=73|unit_m=5181
+V|near150_4242|c2|flats|flat_cells=35692|shelves_of_100_cells=55|cells_in_them=30836|km2=165|largest=3818|at=Some((1776, 646))|cells_in_them_the_breach_raised=9888|breach_raised_over_50m=58623|sum_raised_km=9747
+V|near150_4242|c2|shelves|flat_now=35692|raised_by_the_breach=11465|flat_before_the_breach_too=1690|carved_bed=20051|else=2486|flat_before_the_breach=7007|flat_before_the_carve=103163
+V|near150_4242|new|totals|land=2096143|land_share=0.7807|mean_land_m=1188.2|lakes=38|lake_cells=8032|lake_km2=43|one_cell=9|towns=40
+V|near150_4242|new|more|breach_and_carve_over_200,500,1000,2000=[102968, 36237, 6416, 0]|dry_hollows_over_5,20,50,100=[358, 14, 2, 2]|with_a_lake=[19, 19, 5, 1]|sea_mouths=224|shut=3|worst_shut_m=1|bed_fall_on_level_ground_m_per_km n=28256 p5=0.00 p50=0.46 p95=57.33
+V|near150_4242|new|cuts|over 50,100,200,500,1000,2000 m|on_the_line=[10933, 5735, 2522, 426, 8, 0]|beside=[334881, 189453, 98950, 35388, 6387, 0]|line_cells=88489|widest_half_w=15.84|cell_m=73|unit_m=5181
+V|near150_4242|new|flats|flat_cells=219808|shelves_of_100_cells=297|cells_in_them=197291|km2=1058|largest=14432|at=Some((1505, 1029))|cells_in_them_the_breach_raised=62438|breach_raised_over_50m=43046|sum_raised_km=6620
+V|near150_4242|new|shelves|flat_now=219808|raised_by_the_breach=64848|flat_before_the_breach_too=5567|carved_bed=146161|else=3232|flat_before_the_breach=7007|flat_before_the_carve=87110
+V|near150_4242|cap4|totals|land=2096143|land_share=0.7807|mean_land_m=1184.9|lakes=38|lake_cells=8032|lake_km2=43|one_cell=9|towns=40
+V|near150_4242|cap4|more|breach_and_carve_over_200,500,1000,2000=[111328, 35651, 6000, 0]|dry_hollows_over_5,20,50,100=[359, 14, 2, 2]|with_a_lake=[19, 19, 5, 1]|sea_mouths=224|shut=3|worst_shut_m=1|bed_fall_on_level_ground_m_per_km n=27518 p5=0.00 p50=0.45 p95=67.21
+V|near150_4242|cap4|cuts|over 50,100,200,500,1000,2000 m|on_the_line=[12016, 6285, 2532, 422, 8, 0]|beside=[359906, 216818, 107166, 34806, 5973, 0]|line_cells=88044|widest_half_w=19.41|cell_m=73|unit_m=5181
+V|near150_4242|cap4|flats|flat_cells=208672|shelves_of_100_cells=287|cells_in_them=186081|km2=998|largest=17606|at=Some((1368, 1070))|cells_in_them_the_breach_raised=41449|breach_raised_over_50m=28745|sum_raised_km=4384
+V|near150_4242|cap4|shelves|flat_now=208672|raised_by_the_breach=43040|flat_before_the_breach_too=5552|carved_bed=156863|else=3217|flat_before_the_breach=7007|flat_before_the_carve=63002
+V|near150_4242|cap20|totals|land=2096143|land_share=0.7807|mean_land_m=1182.9|lakes=38|lake_cells=8032|lake_km2=43|one_cell=9|towns=40
+V|near150_4242|cap20|more|breach_and_carve_over_200,500,1000,2000=[123413, 36266, 6000, 0]|dry_hollows_over_5,20,50,100=[359, 14, 2, 2]|with_a_lake=[19, 19, 5, 1]|sea_mouths=224|shut=3|worst_shut_m=1|bed_fall_on_level_ground_m_per_km n=27451 p5=0.00 p50=0.45 p95=68.77
+V|near150_4242|cap20|cuts|over 50,100,200,500,1000,2000 m|on_the_line=[12133, 6439, 2752, 422, 8, 0]|beside=[364618, 222447, 118357, 35421, 5973, 0]|line_cells=88015|widest_half_w=19.41|cell_m=73|unit_m=5181
+V|near150_4242|cap20|flats|flat_cells=209145|shelves_of_100_cells=280|cells_in_them=186690|km2=1001|largest=17606|at=Some((1368, 1070))|cells_in_them_the_breach_raised=37864|breach_raised_over_50m=26043|sum_raised_km=4043
+V|near150_4242|cap20|shelves|flat_now=209145|raised_by_the_breach=39400|flat_before_the_breach_too=5552|carved_bed=160978|else=3215|flat_before_the_breach=7007|flat_before_the_carve=58812
