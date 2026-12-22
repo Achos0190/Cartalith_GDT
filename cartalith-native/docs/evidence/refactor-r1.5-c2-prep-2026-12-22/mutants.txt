@@ -1,0 +1,30 @@
+control before: red = []
+KILLED   1 a broken order rule: resistance put back behind the relief, graph file regenerated -- the_order_rules_hold, the_recorded_worlds_follow_the_graph
+KILLED   1 a rule turned round in the text -- the_order_rules_hold
+KILLED   2 the flood basalt row ahead of the late kinds, graph file regenerated -- the_order_rules_hold, the_recorded_worlds_follow_the_graph
+KILLED   3 the ice given both of its places -- the_placements_are_the_listed_ones
+KILLED   3 the clamp loses its toggle to a driver condition -- the_order_rules_hold, the_recorded_worlds_follow_the_graph, the_drivers_do_nothing_else
+KILLED   4 the refresh made conditional on something else -- replacing_stages_replace
+KILLED   5 an allowance that names C-1, which has landed -- the_stale_values_are_exactly_the_allowed_ones
+KILLED   5 an allowance that names C-9, which does not exist -- the_stale_values_are_exactly_the_allowed_ones
+KILLED   5 an allowance of the reference order that names a step -- the_stale_values_are_exactly_the_allowed_ones
+KILLED   5 a stage call under a condition that is no named gate, graph file regenerated -- no_stage_is_lost_between_the_orders, the_drivers_do_nothing_else
+KILLED   5 a stage call in a loop, graph file regenerated -- the_drivers_do_nothing_else, no_stage_is_lost_between_the_orders
+KILLED   6 a pass dropped from the second driver, graph file regenerated -- no_stage_is_lost_between_the_orders
+KILLED   6 a stage reads the switch -- the_tail_switch_is_read_once
+KILLED   V7 the lava benches ahead of the dry craters, graph file regenerated (survived then) -- the_order_rules_hold, the_recorded_worlds_follow_the_graph
+control after: red = []
+14 graph mutants, 0 not killed
+control before: red = []
+KILLED   2 the same, on a run world -- invariants::i8_the_volcano_table_keeps_its_order
+KILLED   3 the same, on the reference worlds -- stage_reference_worlds
+KILLED   3 S18 never computed -- invariants::no_world_keeps_an_uncomputed_climate
+KILLED   4 the refresh after the passes given another tilt -- stage_reference_worlds
+KILLED   6 the same, on the reference worlds -- stage_reference_worlds_through_the_causal_tail
+KILLED   V1 S19h runs the ocean currents when they are switched off (survived the T8 verification) -- stage_reference_worlds_through_the_causal_tail, stage_reference_worlds
+KILLED   V2 on the GPU, S4c is handed the warp exchanged (survived then) -- stage_reference_worlds, stage_reference_worlds_through_the_causal_tail
+KILLED   V3 on the GPU, S4g does not record that its blur ran (survived then) -- stage_reference_worlds, stage_reference_worlds_through_the_causal_tail
+KILLED   7 the coast hold lifts nothing -- invariants::i10_no_settled_land_ends_under_the_sea
+control after: red = []
+9 build mutants, 0 not killed
+done

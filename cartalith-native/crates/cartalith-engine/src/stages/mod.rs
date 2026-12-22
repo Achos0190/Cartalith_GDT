@@ -1,16 +1,22 @@
 //! **The generation stages** (`REFACTOR_PLAN.md` T8; owner Ruling LC items 10 and 12): one function per stage of the
-//! terrain pipeline, called by `generate_terrain_inner` in the order they run. Stage ids (S1 to S25) and names are the
-//! census's (`cartalith-native/docs/evidence/refactor-r0-2026-12-21/pipeline_dataflow.md`).
+//! terrain pipeline, called in the order they run by the drivers: `generate_terrain_inner`, `tectonic_substrate` (S4) and
+//! [`crate::tails`] (S19 to S24). Stage ids (S1 to S25) and names are the census's
+//! (`cartalith-native/docs/evidence/refactor-r0-2026-12-21/pipeline_dataflow.md`).
 //!
 //! - **Signatures are the data flow.** A stage takes `&` to what it reads, `&mut` to what it rewrites, and by value what
 //!   it is the last reader of (so the memory goes where it always went). A stage called before its input exists does not
-//!   compile. Only the two sub-drivers ([`carve::carve_block`], [`passes::erosion_passes`]) take the whole [`GenState`].
+//!   compile, with one exception: S18's discharge, which exists and is empty on a carving world until S19h. Only the tail
+//!   drivers ([`crate::tails`]) and their sub-driver [`carve::light_block`] take the whole [`GenState`].
+//! - **A stage holds what it does and whether the user asked for it (its toggle); a driver holds where it runs.** A process
+//!   that runs at one of two places takes a [`Here`] from its driver. A stage must never decide its place from `p`: a second
+//!   driver would lose it there.
 //! - **Kinds**, from the Ruling KK audit: DERIVES (a function of the layer below), ADDS (an independent term on top),
 //!   REPLACES (recomputes wholesale).
-//! - **T8 moved these bodies and changed nothing.** Where a stage's place is known to be wrong its doc names the R1.5
+//! - **T8 moved these bodies and changed nothing;** R1.5 then moves stages one step at a time (C-1: S7 ahead of S6), so the
+//!   ids do not run in number order. Where a stage's place is known to be wrong its doc names the R1.5
 //!   step that moves it (`CAUSAL_ORDER_DESIGN.md` §4.2, §5); until then the order must not change.
 //! - Under the `stage-trace` feature each stage prints what it wrote (`cartalith_terrain::stage_trace!`), and the trace
-//!   must equal the record made before the split (`tests/stage_reference.rs`).
+//!   must equal the record (`tests/stage_reference.rs`).
 
 pub(crate) mod carve;
 pub(crate) mod late;
@@ -23,6 +29,13 @@ use crate::{world_sea_level, world_sea_level_without, Geology, RockContext, Worl
 use cartalith_climate::{ClimateParams, WeatherParams};
 use cartalith_hydrology::ChannelResult;
 
+/// **Placement**: whether the driver runs this process at this call, for the processes the reference's order runs at one
+/// place on some worlds and at another on the rest (the ice, the coastal pass, the first discharge). The stage prints its trace
+/// row either way. Not a toggle: a driver may read `p` to fill it, a stage must only obey it. `tests/stage_graph.rs` lists
+/// every value a driver passes.
+#[derive(Clone, Copy)]
+pub(crate) struct Here(pub(crate) bool);
+
 /// Where every flow accumulation and the channel network route: S3 makes it once so they all route one tree.
 pub(crate) struct Routing {
     /// `WorldParams::integrate_drainage`: route over the depression-filled surface.
@@ -33,6 +46,17 @@ pub(crate) struct Routing {
     pub(crate) rough_seed: Option<i64>,
     /// The basin-routing tilt (`WorldParams::basin_routing`).
     pub(crate) tilt: cartalith_hydrology::FillTilt,
+}
+
+impl Routing {
+    /// The routing `p` asks for: [`crate::roughness_for`] and [`crate::fill_tilt_for`], pure functions of `p`. The one place a
+    /// `Routing` is made, so generation's (S3) and [`crate::refresh_climate`]'s for a caller outside it cannot differ for one
+    /// world's parameters. Builds the roughness grid, so generation makes it once and passes it on.
+    pub(crate) fn of(p: &WorldParams) -> Routing {
+        let rough = crate::roughness_for(p);
+        let rough_seed = rough.as_ref().map(|_| p.tect.seed as i64);
+        Routing { integrate: p.integrate_drainage, rough, rough_seed, tilt: crate::fill_tilt_for(p) }
+    }
 }
 
 /// How this world's sea level is solved from a field (S5's product; S10 and S11 solve with it).
@@ -75,8 +99,8 @@ pub(crate) type Cb7Record = (cartalith_terrain::geology::beds::BeltBeds, Vec<f32
 /// The belt's zones, its fold field and the planet frame they were drawn in ([`crate::Substrate::belt_rock`]).
 pub(crate) type BeltRockRecord = (Vec<u8>, Vec<f32>, cartalith_terrain::planet_window::PlanetFrame);
 
-/// The land as the surface processes rewrite it: what S19 to S24 hand from one to the next. Built only when every field
-/// has a value (after S18), so no stage can read one that is not there yet. Must hold only what a later stage reads and an
+/// The land as the surface processes rewrite it: what S19 to S24 hand from one to the next. Built after S18, when every field
+/// has its first value, but for two: `flow_discharge` may still be empty and `river` is `None` until S19 has carved. Must hold only what a later stage reads and an
 /// earlier one of them writes; anything else is a parameter.
 pub(crate) struct GenState {
     /// The height field, normalised.
@@ -89,10 +113,13 @@ pub(crate) struct GenState {
     pub(crate) temperature: Vec<f32>,
     /// S17's rain, then S19h's, then S20's.
     pub(crate) rainfall: Vec<f32>,
-    /// S18's discharge, then S19h's, then S20's. Empty between S18 and S19h on a carving world (S18's doc).
+    /// S18's discharge, then S19h's, then S20's. Empty between S18 and S19h on a carving world (S18's doc): not computed yet,
+    /// which this type cannot say, so no stage between them may take it.
     pub(crate) flow_discharge: Vec<f32>,
     /// S19g's rivers; `None` without `carve_rivers`.
     pub(crate) river: Option<RiverNetwork>,
+    /// The volcano table (S14's, S23's rows added); `None` when there is none.
+    pub(crate) volcanoes: Option<std::sync::Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
 }
 
 /// The traced and carved rivers (S19g's product; `WorldState`'s four river fields).
@@ -107,8 +134,8 @@ pub(crate) struct RiverNetwork {
     pub(crate) river_floor: Vec<f32>,
 }
 
-/// What is settled before the surface processes start and none of them may change: the read-only half of what S19 and S20
-/// pass their stages.
+/// What is settled before the surface processes start and none of them may change: the read-only half of what a tail
+/// driver passes its stages.
 pub(crate) struct Settled<'a> {
     /// S11's.
     pub(crate) sea_level: f64,
@@ -126,4 +153,12 @@ pub(crate) struct Settled<'a> {
     pub(crate) weather_params: &'a WeatherParams,
     /// S4e's signed boundary stress, the uplift source of the stream power.
     pub(crate) stress_field: &'a [f32],
+    /// S5's: `Some` where a causal belt was drawn.
+    pub(crate) causal_sea: Option<f64>,
+    /// S8's and S13's placement marks.
+    pub(crate) volcanic_field: &'a [f32],
+    /// S13's supervolcano, `None` where none was stamped.
+    pub(crate) super_site: Option<&'a cartalith_terrain::volcano_kinds::SuperSite>,
+    /// S4g's crust.
+    pub(crate) base_raw: &'a [f32],
 }

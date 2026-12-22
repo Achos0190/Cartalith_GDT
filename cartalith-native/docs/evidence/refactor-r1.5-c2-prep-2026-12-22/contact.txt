@@ -1,0 +1,9 @@
+CONTACT bench: land 1319304 two-layer 443567 other rock 416 (0.032 % of land) | off by, m: all two-layer land median 1.34 p95 14.17 p99 22.19 max 41.24 min 0.000 | where it flips median 4.86 p95 36.20 p99 40.00 max 41.06 min 0.238
+CONTACT bench: {"Limestone -> Shale": 285, "Sandstone -> Shale": 131}
+CONTACT bench: lifted as it goes: 277 cells of the land move, median 1.886 m, max 65.86 m
+CONTACT belt_3200: land 810266 two-layer 220886 other rock 1287 (0.159 % of land) | off by, m: all two-layer land median 2.36 p95 30.45 p99 59.75 max 102.28 min 0.185 | where it flips median 23.92 p95 61.76 p99 79.53 max 97.03 min 0.792
+CONTACT belt_3200: {"Limestone -> Shale": 1078, "Sandstone -> Shale": 48, "Schist -> Gneiss": 69, "Shale -> Gneiss": 86, "Shale -> Limestone": 5, "Tuff -> Granite": 1}
+CONTACT belt_3200: lifted as it goes: 7605 cells of the land move, median 0.001 m, max 673.48 m
+CONTACT ice_800: land 810649 two-layer 434977 other rock 734 (0.091 % of land) | off by, m: all two-layer land median 1.40 p95 8.77 p99 22.36 max 46.31 min 0.134 | where it flips median 1.69 p95 4.84 p99 12.08 max 14.05 min 0.370
+CONTACT ice_800: {"Sandstone -> Shale": 709, "Schist -> Gneiss": 10, "Shale -> Gneiss": 4, "Shale -> Sandstone": 11}
+CONTACT ice_800: lifted as it goes: 164485 cells of the land move, median 0.001 m, max 43.18 m

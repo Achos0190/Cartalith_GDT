@@ -207,7 +207,8 @@ pub mod plates;
 /// The generation stages `generate_terrain_inner` calls (`REFACTOR_PLAN.md` T8): one function per stage, each declaring
 /// what it reads and writes. Private: nothing outside generation may run a stage on its own.
 mod stages;
-use stages::{carve, late, passes, relief, substrate, surface, GenState, OrogenRelief, Routing, Settled};
+mod tails;
+use stages::{relief, substrate, surface, GenState, Here, OrogenRelief, Routing, Settled};
 
 /// Per-kernel GPU-versus-CPU hashes and timings, run on each device to find
 /// which GPU kernel makes a seed's world differ between devices
@@ -2129,6 +2130,15 @@ pub struct WorldParams {
     /// reloads with it off (`params::apply_saved_state`). Hidden
     /// (`params::NOT_OFFERED`).
     pub geology_carve: bool,
+    /// **The causal tail** (`REFACTOR_PLAN.md` C-2, there `gen.causal_tail`; owner Ruling LC items 11 and 22): which order the
+    /// surface processes run in, `tails::tail_causal` or the reference's (`tails::tail_reference`). **Off at both boundaries
+    /// until C-2**, and until then the two orders are the same, so it moves nothing.
+    ///
+    /// Hidden for now by having no `PARAMS` row at all: a row would write `false` into every project saved before C-2 turns
+    /// the switch on, and such a project would keep the old order for good, against Ruling LC item 1. C-2 adds the row, in
+    /// `params::NOT_OFFERED`, in the commit that turns it on. Read once, by `generate_terrain_inner`; no stage may know
+    /// which order it runs in.
+    pub causal_tail: bool,
     pub tect: TectonicParams,
     pub volc: VolcanismParams,
     pub crater: CraterParams,
@@ -2317,6 +2327,8 @@ impl WorldParams {
             geology_karst: false,
             // GF-6 (§4.7): off at both boundaries; see the field's doc comment.
             geology_carve: false,
+            // C-2: the reference's order. Off at the app boundary too until C-2; see the field's doc comment.
+            causal_tail: false,
             tect: TectonicParams {
                 seed,
                 plates: 14,
@@ -3166,7 +3178,12 @@ impl RockContext {
     }
 
     /// Isostatic rebound; when on, the contact rises by the same increment
-    /// (§4.2, `cartalith_erosion::lift_column`).
+    /// (§4.2, `cartalith_erosion::lift_column`). Off, a column that exists is
+    /// not lifted, so its bed boundary then stands too low by the rebound
+    /// (FR-1's fault 5b). Measured 2026-12-22 on three 2 048-cell worlds: a
+    /// median of 1.3 to 2.4 m, at most 102 m, which shows another rock on
+    /// 0.03 to 0.16 % of the land (`refactor-r1.5-c2-prep-2026-12-22/contact.txt`).
+    /// What to do about it is R1.5's C-8.
     #[allow(clippy::too_many_arguments)]
     fn rebound(&self, geology: &mut Geology, field: &mut [f32], pre: &[f32], gw: usize, gh: usize, blur_r: f64, world: bool) {
         match geology.column_mut().filter(|_| self.on) {
@@ -4296,6 +4313,7 @@ fn late_breach_cells(belt: &[f32], pin: f32, zone: Option<&[u8]>) -> Vec<u8> {
 }
 
 /// `generate_terrain`'s body: the generation stages ([`stages`]) in the order they run, and what passes between them. The
+/// head (S1 to S18) and the end (S25) are written here; the surface processes between them (S19 to S24) are [`tails`]'. The
 /// order is the reference's plus the port's own stages; `CAUSAL_ORDER_DESIGN.md` §4.2 is the order R1.5 moves it to. A
 /// stage's work belongs in its function, never here. One test-only escape hatch:
 /// `force_precarve_flow` restores the reference's own literal call order
@@ -4360,11 +4378,12 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     );
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S4 substrate", "field" => field, "plate_id" => plate_id, "base_raw" => base_raw, "age_field" => age_field, "oro" => oro, "window" => window);
 
-    // S5 to S7: the relief on the belts, and the rock's resistance.
+    // S5, S7, S6: the sea solver, the rock's resistance, then the relief on the belts (`CAUSAL_ORDER_DESIGN.md` CO-9: rock
+    // before the relief cut into it). S6 does not read `resistance_field` yet; R1.5's C-4 will hand it over.
     let sea = relief::arc_islands_sea(p, belt_env.as_ref(), &field);
+    let resistance_field = relief::resistance(p, window, &base_raw, &age_field, &plate_id, &plates);
     let OrogenRelief { orogen_belt, belt_weight, cb7_rock } =
         relief::orogen_relief(p, oro, &stress, belt_rock.as_ref(), belt_env, &mut field);
-    let resistance_field = relief::resistance(p, window, &base_raw, &age_field, &plate_id, &plates);
 
     // S8 to S13: volcanoes and craters, then the settled top, sea level and land heights (reference HTML lines 3365-3369).
     crate::progress::advance(crate::progress::VOLCANISM);
@@ -4389,7 +4408,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     );
 
     // S14 and S15: the rock under the settled relief.
-    let (mut geology, mut volcanoes) = surface::geology_column(
+    let (mut geology, volcanoes) = surface::geology_column(
         p,
         sea_level,
         &base_raw,
@@ -4408,10 +4427,12 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     let climate_params = climate_params_for(p, sea_level);
     let weather_params = weather_params_for(p, sea_level);
     let (temperature, rainfall) = surface::priming_climate(p, sea_level, &climate_params, &weather_params, &flow_area, &field);
-    let flow_discharge = surface::precarve_discharge(p, force_precarve_flow, sea_level, &routing, &rainfall, &field);
+    // S18 only where something reads it before S19h (`DECISIONS.md` §7f), or under the test hatch.
+    let flow_discharge =
+        surface::precarve_discharge(p, Here(!p.carve_rivers || force_precarve_flow), sea_level, &routing, &rainfall, &field);
 
-    // S19 and S20: the surface processes, over one state.
-    let mut st = GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river: None };
+    // S19 to S24: the surface processes, over one state, in the tail driver's order.
+    let mut st = GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river: None, volcanoes };
     let settled = Settled {
         sea_level,
         world_top,
@@ -4421,49 +4442,19 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         climate_params: &climate_params,
         weather_params: &weather_params,
         stress_field: &stress.stress_field,
+        causal_sea: sea.causal_sea,
+        volcanic_field: &volcanic_field,
+        super_site: super_site.as_ref(),
+        base_raw: &base_raw,
     };
-    if p.carve_rivers {
-        carve::carve_block(p, &settled, &mut st);
-    } else {
-        // No carve pass this run: the direct `flow_discharge` just computed
-        // above IS Hydrology's whole output, and the climate priming pass
-        // already run above is never refreshed
-        // again below -- so Erosion, Hydrology and Climate are all as done
-        // as they are going to get. Erosion itself never actually computed
-        // anything here (no light carve without `carve_rivers`), but the
-        // standalone `passes.*` toggles below (velocity/glacial/coastal/
-        // hillslope/evolveCoupled/sediment/tidal) are that same stage's own
-        // work too and `advance` is monotonic, so ticking through here does
-        // not hide any of it if one fires.
-        crate::progress::advance(crate::progress::EROSION);
-        crate::progress::advance(crate::progress::HYDROLOGY);
-        crate::progress::advance(crate::progress::CLIMATE);
-    }
-    // The geology column's fields too: the rock passes in the carve block and the erosion passes write it (R2-0 lane A fix, verifier finding).
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S19 carve block", "ran" => p.carve_rivers, "field" => st.field, "rock_top" => st.geology.column().map(|c| &c.rock_top), "rock_sub" => st.geology.column().map(|c| &c.rock_sub), "contact" => st.geology.column().map(|c| &c.contact), "regolith" => st.geology.column().map(|c| &c.regolith), "volcanic_setting" => st.geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", st.geology.column().map(|c| &c.construction)));
-    passes::erosion_passes(p, &settled, &mut st);
-
-    // S21 to S24: the repairs and the late volcano forms, on the finished field.
-    late::edifice_pit_fill(p, &volcanic_field, &mut st.field);
-    late::late_belt_breach(p, sea_level, sea.causal_sea, orogen_belt, &volcanic_field, &mut st.field);
-    late::late_volcano_rows(
-        p,
-        sea_level,
-        world_top,
-        super_site.as_ref(),
-        &base_raw,
-        &st.rainfall,
-        st.river.as_ref().map(|r| r.channels.chan.as_slice()),
-        &mut volcanoes,
-        &mut st.field,
-    );
+    let tail = if p.causal_tail { tails::tail_causal } else { tails::tail_reference };
+    tail(p, &settled, orogen_belt, land_at_remap, &mut st);
     // PR-04: record each active device's real allocation total *before* the
     // set is dropped, so Preferences ▸ Devices can show a measured number
     // without paying its own ~1.3 s adapter/device handshake to ask.
     if let Some(set) = gpu_set.as_ref() {
         cartalith_gpu::record_usage(set);
     }
-    late::coast_hold(p, sea_level, land_at_remap, &mut st.field);
 
     // Ecology & biomes (8) / Resources & soils (9): no code in this function
     // at all -- see `progress.rs`'s own doc comment for what actually
@@ -4477,7 +4468,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     crate::progress::finish();
 
     // S25: the world the rest of the program reads.
-    let GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river } = st;
+    let GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river, volcanoes } = st;
     let Routing { integrate, rough_seed, tilt, .. } = routing;
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S25 world state", "sea_level" => sea_level, "field" => field, "gpu_stages_used" => format!("{gpu_stages_used:?}"), "integrate" => integrate, "rough_seed" => rough_seed, "rock_top" => geology.column().map(|c| &c.rock_top), "rock_sub" => geology.column().map(|c| &c.rock_sub), "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith), "volcanic_setting" => geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", geology.column().map(|c| &c.construction)));
     let (channels, stream_order, river_mask, river_floor) = match river {
@@ -4688,17 +4679,38 @@ fn roughness_seed_bits(seed: i64) -> u64 {
 /// `WorldParams::defaults` -- and so every golden -- leaves off, so the
 /// reference path is bit-identical by control flow. The shipped default
 /// (`passes.glacial`, Ruling AU) does end here, and its drainage and rainfall
-/// move. The carve block's own inline climate in `generate_terrain` keeps the
+/// move. The refresh after the carve (S19h, `stages::carve::postcarve_refresh`) keeps the
 /// reference order, because it is golden-pinned; see `STATUS.md`.
 ///
 /// CPU only. `p.use_gpu` selects GPU paths inside `generate_terrain` where a
 /// device handle is in scope; per `HARDWARE_ACCELERATION.md` §27 a CPU path
 /// is always a valid outcome for any stage, and `WorldState.gpu_stages_used`
 /// reports what actually ran rather than what was asked for.
+///
+/// For callers outside generation: it makes the world's [`Routing`] from `p` ([`Routing::of`]), which builds the roughness
+/// grid. Generation hands over the one S3 made ([`refresh_climate_routed`]).
 #[allow(clippy::too_many_arguments)]
 pub fn refresh_climate(
     p: &WorldParams,
     sea_level: f64,
+    field: &[f32],
+    climate_params: &ClimateParams,
+    weather_params: &WeatherParams,
+    temperature: &mut Vec<f32>,
+    rainfall: &mut Vec<f32>,
+    flow_discharge: &mut Vec<f32>,
+) {
+    refresh_climate_routed(p, sea_level, &Routing::of(p), field, climate_params, weather_params, temperature, rainfall, flow_discharge);
+}
+
+/// [`refresh_climate`] over a routing already made: what S20e and S20i call, so that a stage which refreshes the climate shows
+/// in its signature that it reads the routing. `routing` must be the world's own ([`Routing::of`] the same `p`): another tilt or
+/// roughness gives a discharge no other flow of this world agrees with.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn refresh_climate_routed(
+    p: &WorldParams,
+    sea_level: f64,
+    routing: &Routing,
     field: &[f32],
     climate_params: &ClimateParams,
     weather_params: &WeatherParams,
@@ -4711,9 +4723,9 @@ pub fn refresh_climate(
     *rainfall = simulate_weather_with(gw, gh, field, p.climate.w_iters, 0.0, weather_params, p.climate.rain_upsample());
     // Routed with the rainfall computed one line up, never the one this call
     // was handed -- see this function's own doc for why.
-    // Ruling ER: the same roughness generation routed with (`roughness_for`).
+    // Ruling ER: the same roughness generation routed with.
     *flow_discharge =
-        compute_flow_routed_with(gw, gh, field, Some(rainfall), true, world, sea_level, p.integrate_drainage, roughness_for(p).as_ref(), fill_tilt_for(p));
+        compute_flow_routed_with(gw, gh, field, Some(rainfall), true, world, sea_level, routing.integrate, routing.rough.as_ref(), routing.tilt);
     apply_climate_moisture_correctors_with(
         gw,
         gh,

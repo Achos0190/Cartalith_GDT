@@ -4,9 +4,12 @@
 //! passes, turns `carve_rivers` off, or runs any erosion pass but the ice. A stage split could therefore misplace one
 //! of those and every gate would stay green. These small worlds cover what lane A's do not: for each, every stage's
 //! trace line and every `WorldState` field's digest, recorded in `fixtures/stage_reference.txt` on the code **before**
-//! the split (`4ef9b46b`).
+//! the split (`4ef9b46b`). R1.5's C-1 re-recorded it with S7's row ahead of S6's and every line otherwise equal.
 //!
-//! All three tests are `#[ignore]`d: the record is this PC's (the kernels call the platform's libm), and the trace needs
+//! **The invariants on a generated world** (the last section, `CAUSAL_ORDER_DESIGN.md` §4.4) run in the ordinary suite: they compare
+//! a world with itself or with another of the same process, so no platform's record is in them.
+//!
+//! The gate tests are `#[ignore]`d: the record is this PC's (the kernels call the platform's libm), and the trace needs
 //! the `stage-trace` feature. Run from `cartalith-native/`:
 //!
 //! ```text
@@ -14,7 +17,8 @@
 //! ```
 //!
 //! `STAGE_REFERENCE_WRITE=1` with `--exact stage_reference_traces` rewrites the record. That is a re-baseline: only a
-//! step that is allowed to move a generated value (R1.5's switches; never T8 or R2) may do it.
+//! step that is allowed to move a generated value (R1.5's switches; never T8 or R2) may do it. A step that only moves a stage
+//! may too, once each world's lines compare equal sorted (`refactor-r1.5-c1-2026-12-22/order_only.py`).
 //!
 //! The app's parameter table is not included by path from `cartalith-godot`: `tests/layering.rs` holds that list closed,
 //! and these worlds need the app's code paths, not its exact values. [`app`] therefore names the terrain switches
@@ -151,7 +155,16 @@ fn worlds() -> Vec<(&'static str, WorldParams)> {
             p.volc.count = 40;
             p
         }),
-        // The rare volcano kinds, forced, so the supervolcano (S13, S23) is stamped.
+        // Ocean currents off (they are on at both boundaries), so a refresh that runs them regardless shows.
+        ("currents_off", {
+            let mut p = golden(12345);
+            p.climate.currents = false;
+            p
+        }),
+        // The two kernels of the GPU path (S4c, S4g), which no World Structure window reaches. Needs this PC's GPU, like the
+        // rest of the record needs this PC.
+        ("gpu", WorldParams { use_gpu: true, ..golden(12345) }),
+        // The rare volcano kinds, forced, so the supervolcano (S13, S23a) is stamped.
         ("rare_volcanoes", {
             let mut p = app(4242, 800.0);
             p.volc.kinds_force_rare = true;
@@ -247,6 +260,27 @@ fn stage_reference_worlds() {
     assert!(red.is_empty(), "worlds moved:\n{}", red.join("\n"));
 }
 
+/// `p` with the causal tail. Until C-2 the two orders are one, so every recorded world must come out of both.
+fn causal(p: WorldParams) -> WorldParams {
+    WorldParams { causal_tail: true, ..p }
+}
+
+/// Protects the second driver: every reference world is the same, field for field, through `tail_causal`, while that is a copy of
+/// `tail_reference`. C-2, which makes it another order, replaces this with a record of its own. MUTATION: drop
+/// `passes::tidal_flats` from `tail_causal`; red.
+#[test]
+#[ignore = "a refactor gate against this PC's record; run with --ignored"]
+fn stage_reference_worlds_through_the_causal_tail() {
+    let mut red = Vec::new();
+    for (name, p) in worlds() {
+        match first_difference(&world_lines(&generate(&causal(p))), &recorded(name, "WORLD|")) {
+            Some(d) => red.push(format!("{name}: {d}")),
+            None => println!("STAGE_REFERENCE_CAUSAL {name} ok"),
+        }
+    }
+    assert!(red.is_empty(), "the causal tail moved:\n{}", red.join("\n"));
+}
+
 /// The half of the gate that needs the `stage-trace` feature.
 #[cfg(feature = "stage-trace")]
 mod traced {
@@ -264,8 +298,8 @@ mod traced {
         line.split('|').skip(1).take(2).collect::<Vec<_>>().join(" ")
     }
 
-    /// Protects the order and the output of every stage on every reference world (GT-trace), against the record made
-    /// before T8 split the two functions. With `STAGE_REFERENCE_WRITE` set it writes the record instead (module doc).
+    /// Protects the order and the output of every stage on every reference world (GT-trace), against the record
+    /// (module doc). With `STAGE_REFERENCE_WRITE` set it writes the record instead.
     #[test]
     #[ignore = "a refactor gate against this PC's record; run with --ignored"]
     fn stage_reference_traces() {
@@ -290,6 +324,21 @@ mod traced {
         assert!(red.is_empty(), "stages moved:\n{}", red.join("\n"));
     }
 
+    /// Protects every stage of the second driver the same way: order and output, on every reference world
+    /// ([`stage_reference_worlds_through_the_causal_tail`] has the finished worlds).
+    #[test]
+    #[ignore = "a refactor gate against this PC's record; run with --ignored"]
+    fn stage_reference_traces_through_the_causal_tail() {
+        let mut red = Vec::new();
+        for (name, p) in worlds() {
+            match first_difference(&run(&causal(p)).0, &recorded(name, "STAGE_TRACE|")) {
+                Some(d) => red.push(format!("{name}: {d}")),
+                None => println!("STAGE_REFERENCE_CAUSAL_TRACE {name} ok"),
+            }
+        }
+        assert!(red.is_empty(), "the causal tail's stages moved:\n{}", red.join("\n"));
+    }
+
     /// Protects the reference set itself: a branch no world reaches is a branch the gate cannot see. Each row flips one
     /// switch of one world and the trace must move; the first stage that moves is printed (the README's table). A row
     /// that moves nothing fails here. Must never be satisfied by the parameter echo of a stage (`ran=`) alone, so the
@@ -305,6 +354,7 @@ mod traced {
             ("S4b-d planet window", "app_800", |p| p.tect.planet_window = false),
             ("S4a warp", "golden", |p| p.tect.warp = 0.0),
             ("S4g narrow base blur", "app_classic", |p| p.tect.narrow_plate_base_blur = false),
+            ("S4c, S4g on the GPU", "gpu", |p| p.use_gpu = false),
             ("S4j crossing number", "app_800", |p| p.tect.boundary_crossing_number = false),
             ("S4j belts", "belt_uncausal", |p| p.tect.belt_zones = false),
             // BR-3's folds without the causal switch are finer than these cells; lane A's trace of GT-coast's `f1` arm at
@@ -339,6 +389,7 @@ mod traced {
             ("S14 geological clock", "rock_ws", |p| p.geo_age = 1.0),
             ("S17 currents", "golden", |p| p.climate.currents = false),
             ("S17 rain upsample", "app_classic", |p| p.climate.rain_bspline = false),
+            ("S19h currents", "currents_off", |p| p.climate.currents = true),
             ("S18/S19 carve", "golden", |p| p.carve_rivers = false),
             ("S19a light pass", "golden", |p| p.streak.skip_light_pass = true),
             ("S19a uplift", "golden_passes", |p| p.stream.uplift = 0.0),
@@ -364,11 +415,11 @@ mod traced {
             ("S20 sediment fill, rock", "rock_ws", |p| p.passes.sediment_fill = false),
             ("S20 tidal flats", "golden_passes", |p| p.passes.tidal_flats = false),
             ("S21 edifice pit fill", "app_classic", |p| p.volc.fill_edifice_pits = false),
-            ("S23 domes", "app_800", |p| p.volc.kind_dome = false),
-            ("S23 maars", "volcanoes_near", |p| p.volc.kind_maar = false),
-            ("S23 flood basalt", "app_3200", |p| p.volc.kind_flood_basalt = false),
-            ("S23 dry craters", "volcanoes_near", |p| p.volc.dry_active_craters = false),
-            ("S23 lava benches", "volcanoes_near", |p| p.volc.lava_bench = false),
+            ("S23b domes", "app_800", |p| p.volc.kind_dome = false),
+            ("S23b maars", "volcanoes_near", |p| p.volc.kind_maar = false),
+            ("S23c flood basalt", "app_3200", |p| p.volc.kind_flood_basalt = false),
+            ("S23d dry craters", "volcanoes_near", |p| p.volc.dry_active_craters = false),
+            ("S23e lava benches", "volcanoes_near", |p| p.volc.lava_bench = false),
         ];
         let base: std::collections::HashMap<&str, WorldParams> = worlds().into_iter().collect();
         let mut dead = Vec::new();
@@ -386,7 +437,7 @@ mod traced {
         }
         // The stages whose own gate is not one switch: each must change the field on some reference world, read off the
         // record as a field digest unlike the line before it.
-        for (st, prev) in [("S21 edifice pit fill", "S20 erosion passes"), ("S22 late belt breach", "S21 edifice pit fill"), ("S23 late volcano rows", "S22 late belt breach"), ("S24 coast hold", "S23 late volcano rows")] {
+        for (st, prev) in [("S21 edifice pit fill", "S20 erosion passes"), ("S22 late belt breach", "S21 edifice pit fill"), ("S23e lava benches", "S22 late belt breach"), ("S24 coast hold", "S23e lava benches")] {
             let field = |w: &str, s: &str| {
                 let key = format!("STAGE_TRACE|generate_terrain_inner|{s}|");
                 recorded(w, &key)[0].split("|field=").nth(1).map(|r| r.split('|').next().unwrap_or("").to_string())
@@ -398,5 +449,114 @@ mod traced {
             }
         }
         assert!(dead.is_empty(), "no reference world reaches: {dead:?}");
+    }
+}
+
+/// **The invariants, checked on a world that was run.** The graph cannot see whether a stage did what it declares; these read the
+/// finished world. Those marked `should_panic` are the causal order's, true from C-2 on (`stage_graph.rs` says how the marks
+/// work); the rest hold in both orders today.
+mod invariants {
+    use super::*;
+    use cartalith_engine::{climate_params_for, refresh_climate, weather_params_for};
+
+    /// The app's 1 600 km world: belts, ice, rivers, volcanoes and a held coast on one small map.
+    fn small() -> WorldParams {
+        let mut p = app_ws(31337, 1600.0);
+        resolve_peak(&mut p);
+        p
+    }
+
+    /// Protects I-2: on every river cell the recorded floor is the height of the returned land, so the water is drawn in the bed.
+    #[test]
+    #[should_panic(expected = "I-2:")] // C-2: the ice and the repairs still move river cells after the carve recorded them
+    fn causal_i2_the_river_floor_is_the_land() {
+        let ws = generate(&causal(small()));
+        let (mask, floor) = (ws.river_mask.expect("rivers"), ws.river_floor.expect("rivers"));
+        let rivers: Vec<usize> = (0..mask.len()).filter(|&i| mask[i] != 0).collect();
+        assert!(rivers.len() > 500, "only {} river cells: nothing was checked", rivers.len());
+        let off = rivers.iter().filter(|&&i| floor[i].to_bits() != ws.field[i].to_bits()).count();
+        assert_eq!(off, 0, "I-2: {off} of {} river cells left their recorded floor", rivers.len());
+    }
+
+    /// Protects I-3: the stored climate and discharge are the returned land's own, with the ice on and with every pass off. The
+    /// second world is the one a refresh under a condition would miss.
+    #[test]
+    #[should_panic(expected = "I-3:")] // C-2: `closing_refresh` does not exist yet
+    fn causal_i3_the_stored_climate_is_the_lands_own() {
+        let mut no_ice = small();
+        no_ice.passes.glacial = false;
+        for (name, p) in [("ice", causal(small())), ("no pass", causal(no_ice))] {
+            let ws = generate(&p);
+            let (mut t, mut r, mut q) = (Vec::new(), Vec::new(), Vec::new());
+            let sea = ws.sea_level;
+            refresh_climate(&p, sea, &ws.field, &climate_params_for(&p, sea), &weather_params_for(&p, sea), &mut t, &mut r, &mut q);
+            for (what, new, kept) in [("temperature", &t, &ws.temperature), ("rainfall", &r, &ws.rainfall), ("discharge", &q, &ws.flow_discharge)] {
+                assert!(*new == **kept, "I-3: {name}: the stored {what} is not the returned land's");
+            }
+        }
+    }
+
+    /// Protects I-10 as Ruling IH means it, in both orders: no cell that was land when the heights were settled (S12) is water in the
+    /// returned world. The land of S12 is read off the same world with nothing after it: no carve, no pass, and a map without
+    /// volcanoes or belt relief, whose late stages have nothing to move. MUTATION: drop S24's lift; red.
+    #[test]
+    fn i10_no_settled_land_ends_under_the_sea() {
+        let mut p = app(12345, 800.0);
+        (p.volc.count, p.tect.orogen_relief) = (0, false);
+        resolve_peak(&mut p);
+        let mut settled = WorldParams { carve_rivers: false, ..p.clone() };
+        settled.passes.glacial = false;
+        let settled = generate(&settled);
+        for p in [p.clone(), causal(p)] {
+            let ws = generate(&p);
+            assert_eq!(ws.sea_level, settled.sea_level, "one sea level");
+            let dry = |w: &WorldState, i: usize| f64::from(w.field[i]) > w.sea_level;
+            let land: Vec<usize> = (0..ws.field.len()).filter(|&i| dry(&settled, i)).collect();
+            assert_eq!(land.iter().filter(|&&i| !dry(&ws, i)).count(), 0, "I-10: settled land under the sea");
+            // The hold sets a cell one metre above the sea; with none there it did nothing and this checked nothing.
+            let metre = (ws.sea_level + cartalith_terrain::geology::m_to_norm(1.0, ws.sea_level, p.peak_m)) as f32;
+            let held = land.iter().filter(|&&i| ws.field[i] == metre).count();
+            assert!(held > 0, "the hold lifted no cell of {}", land.len());
+        }
+    }
+
+    /// Protects I-8: the volcano table's order is one in both orders, because saves and the volcano index name a row by its place.
+    /// The stamped volcanoes come first and are equal; the late kinds follow; the flood basalt, if any, is last. C-2 may site a
+    /// maar elsewhere, so the late rows are held to their place and not to their values. MUTATION: append the flood basalt ahead
+    /// of the late kinds; red.
+    #[test]
+    fn i8_the_volcano_table_keeps_its_order() {
+        use cartalith_terrain::EdificeKind::{Dome, FloodBasalt, Maar};
+        // A classic world with a dome and a flood basalt beside its cones.
+        let mut p = app(31337, 800.0);
+        resolve_peak(&mut p);
+        let rank = |e: &cartalith_terrain::PlacedEdifice| match e.kind {
+            Some(Dome | Maar) => 1,
+            Some(FloodBasalt) => 2,
+            _ => 0,
+        };
+        let [a, b] = [p.clone(), causal(p)].map(|p| generate(&p).volcanoes.expect("a table"));
+        for t in [&a, &b] {
+            assert!(t.iter().map(rank).is_sorted(), "a late row stands before a stamped one");
+            assert!((0..3).all(|r| t.iter().any(|e| rank(e) == r)), "the world has all three sorts of row");
+        }
+        let stamped = |t: &[cartalith_terrain::PlacedEdifice]| t.iter().filter(|e| rank(e) == 0).cloned().collect::<Vec<_>>();
+        assert_eq!(stamped(&a), stamped(&b));
+    }
+
+    /// Protects every shape of world against S18's empty discharge ("not computed yet") being the one it keeps, in both orders: with
+    /// and without a carve, with and without a pass. MUTATION: `Here(false)` for S18; red.
+    #[test]
+    fn no_world_keeps_an_uncomputed_climate() {
+        for (carve, ice) in [(true, true), (true, false), (false, true), (false, false)] {
+            let mut p = WorldParams { carve_rivers: carve, ..WorldParams::defaults(96, 64, 12345) };
+            p.passes.glacial = ice;
+            for p in [p.clone(), causal(p)] {
+                let ws = generate(&p);
+                for f in [&ws.temperature, &ws.rainfall, &ws.flow_discharge] {
+                    assert_eq!(f.len(), 96 * 64, "carve {carve}, ice {ice}, causal {}", p.causal_tail);
+                }
+            }
+        }
     }
 }

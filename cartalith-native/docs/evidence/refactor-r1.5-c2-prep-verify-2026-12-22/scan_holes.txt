@@ -1,0 +1,8 @@
+self check: stages 22 | plain ['st.river = Some(river);', 'let chan = st.river.as_ref().map(|r| r.channels.chan.as_slice());'] | dropped []
+seen    control: a kernel in the else []
+UNSEEN  else becomes `else if p.world`, with a kernel in it [('SILENTLY DROPPED', 'else if p.world { cartalith_erosion::anything(&mut st.field); crate::progress::advance(crate::progress::EROSIO')]
+UNSEEN  the coastal pass handed a sea level worked out from the rain in the call []
+UNSEEN  a stage handed a changed copy of its input []
+UNSEEN  the Erosion mark moved behind the carve []
+seen    control: a stage under a new if []
+arguments today that are more than a path: ['Here(!(s.rock.on && p.carve_rivers))', 'Here(!p.carve_rivers || force_precarve_flow)', 'Here(!p.carve_rivers)', 'belt_env.as_ref()', 'belt_rock.as_ref()', 'belt_rock.is_some()', 'cb7_rock.as_ref()', 'crate::progress::ECOLOGY_BIOMES', 'crate::progress::EXTENT_SCALE', 'crate::progress::RESOURCES_SOILS', 'crate::progress::TECTONICS', 'crate::progress::VOLCANISM', 'crate::progress::WORLD_STRUCTURE', 'gpu_set.as_ref()', 'oro.as_deref()', 'st.volcanoes.as_ref()', 'stamps.as_ref()', 'volcano_trace.as_mut()', 'window_cf.is_some()', 'window_crust.as_deref()']

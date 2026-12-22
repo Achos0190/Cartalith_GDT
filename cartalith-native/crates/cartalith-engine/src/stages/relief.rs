@@ -3,7 +3,7 @@
 
 use super::{BeltRockRecord, OrogenRelief, Routing, SeaSolver};
 use crate::{
-    fill_tilt_for, late_breach_cells, level_land, open_gpu_set, orogen_relief_stage, roughness_for, BeltEnvelope, Cb8Ground, WorldParams,
+    late_breach_cells, level_land, open_gpu_set, orogen_relief_stage, BeltEnvelope, Cb8Ground, WorldParams,
 };
 use cartalith_terrain::{
     apply_world_structure_sea_level, compute_resistance, generate_continentality_field, stamp_craters, Plate, StressResult,
@@ -101,15 +101,13 @@ pub(crate) fn devices_and_routing(p: &WorldParams) -> (Option<cartalith_gpu::Gpu
     // the channel tree are one tree. `None` (rough routing off, or no
     // integrated drainage) is plain D8: every call below is then the call it
     // was before, cell for cell.
-    let rough = roughness_for(p);
-    let rough_seed = rough.as_ref().map(|_| p.tect.seed as i64);
     // The basin-routing tilt (2026-11-13; `WorldParams::basin_routing`), the
     // same for every routing surface below so the accumulation and channel
     // trees are one tree. `Breadth` (off, or no integrated drainage) is the
     // surface every call below built before, cell for cell.
-    let tilt = fill_tilt_for(p);
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S3 routing", "gpu_set" => gpu_set.is_some(), "rough_seed" => rough_seed, "tilt" => format!("{tilt:?}"));
-    (gpu_set, Routing { integrate: p.integrate_drainage, rough, rough_seed, tilt })
+    let routing = Routing::of(p);
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S3 routing", "gpu_set" => gpu_set.is_some(), "rough_seed" => routing.rough_seed, "tilt" => format!("{:?}", routing.tilt));
+    (gpu_set, routing)
 }
 
 /// **S5, the island arcs and the choice of sea solver** (CB-4, CB-4b; owner Ruling KR).
@@ -143,8 +141,8 @@ pub(crate) fn arc_islands_sea(p: &WorldParams, belt_env: Option<&BeltEnvelope>, 
 /// - Writes: `field`, and [`OrogenRelief`]. Nothing with `tect.orogen_relief` off (the parity path).
 ///
 /// After the substrate and before volcanism, so the cones stand on the ridged belt. Takes `oro` and `belt_env` by value
-/// because it is their last reader and must free both before the volcano fields are allocated. It dissects rock-blind
-/// because the resistance field (S7) comes after it; R1.5's C-1 moves S7 up and C-4 lets it read rock.
+/// because it is their last reader and must free both before the volcano fields are allocated. Outside the drawn
+/// belts it dissects rock-blind although the resistance field (S7) is ready before it: R1.5's C-4 lets it read that.
 pub(crate) fn orogen_relief(
     p: &WorldParams,
     oro: Option<Vec<f32>>,
@@ -224,8 +222,9 @@ pub(crate) fn orogen_relief(
 /// age.
 ///
 /// Reads `base_raw` and `age_field` in a planet window, else `plate_id`, `plates` and `age_field`. Writes the returned
-/// field, which S19a, S19d, S19e and S20 read. Its place after the relief stage is an accident of the substrate's
-/// extraction: rock comes before relief, and R1.5's C-1 moves it ahead of S6 (an identity today, nothing between reads it).
+/// field, which S19a, S19d, S19e and S20 read. Runs ahead of the relief stage (S6) because rock comes before the relief cut
+/// into it (`CAUSAL_ORDER_DESIGN.md` CO-9; moved there by R1.5's C-1, so the ids no longer run in number order). The move
+/// changed no value: S6 writes none of this stage's inputs and does not read its output until C-4.
 pub(crate) fn resistance(
     p: &WorldParams,
     window: bool,
@@ -236,7 +235,7 @@ pub(crate) fn resistance(
 ) -> Vec<f32> {
     let (gw, gh) = (p.gw, p.gh);
     // Was computed between heterogeneity and orogeny, inside what is now the
-    // substrate; moved after it unchanged. A pure function of `plate_id`,
+    // substrate; moved out of it unchanged. A pure function of `plate_id`,
     // `plates` and `age_field`, all final before it in either position, and
     // nothing in the substrate reads it -- so the order cannot change a byte
     // (verified: `nwprev_generate_identity`, NWP-1 acceptance (i)).
@@ -253,7 +252,8 @@ pub(crate) fn resistance(
 /// **S8, volcanism** (`stampVolcanoes`, reference HTML lines 3474-3478): places the edifices and stamps them. ADDS.
 ///
 /// - Reads: `stress` (the boundary mask, field and types choose the sites), `plate_id`, `plates`, `volc_count` (S1's), and
-///   for the cinder law an estimate of the sea level S11 settles. Draws the volcano stream (`seed ^ 0x5bf03635`), which no
+///   for the cinder law `sea_for_scale`, an estimate of the sea level S11 settles, solved here on the field without
+///   volcanoes (a named estimate, like S6's `sea0`: no signature shows it). Draws the volcano stream (`seed ^ 0x5bf03635`), which no
 ///   other stage may draw.
 /// - Writes: `field`, `volcanic_field`, and the returned edifice table with each rift edifice's trend (`None` with the
 ///   geology model off or no volcano).
@@ -575,7 +575,7 @@ pub(crate) fn remap_land(
 /// **S13, the old volcano kinds** (VA-6, Ruling DJ): calderas cut into their cones, and the supervolcano. ADDS.
 ///
 /// - Reads: `sea_level`, `world_top`, `plate_id` and `plates` (the hotspot drift), `base_raw`, the edifice table.
-/// - Writes: `field`, `volcanic_field`, the table's caldera rows, and the returned supervolcano site, whose own row S23
+/// - Writes: `field`, `volcanic_field`, the table's caldera rows, and the returned supervolcano site, whose own row S23a
 ///   writes.
 ///
 /// After the sea level and the remap, so no coast moves through the solve; before the geology column and erosion, which

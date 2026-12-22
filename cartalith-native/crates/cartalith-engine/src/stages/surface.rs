@@ -1,7 +1,7 @@
 //! Stages S14 to S18: the rock under the settled relief, and the first drainage and climate on it, before anything erodes.
 //! See the parent module for the rules these functions keep.
 
-use super::{BeltRockRecord, Cb7Record, Routing};
+use super::{BeltRockRecord, Cb7Record, Here, Routing};
 use crate::{geo_clock, sea_level_base_temps, Geology, GeologyAbsent, RockContext, WorldParams};
 use cartalith_climate::{
     apply_climate_moisture_correctors_with, apply_ocean_currents, compute_temperature, simulate_weather_with, ClimateParams, WeatherParams,
@@ -17,8 +17,10 @@ use std::sync::Arc;
 ///   its last reader), `belt_rock` and `cb7_rock` (the belt's stage 6 and CB-8's cut).
 /// - Writes: nothing but its result.
 ///
-/// Here because every input is final and none is a product of erosion or climate. With `geology_processes` off (the app)
-/// no later stage updates the column, a stale edge `CAUSAL_ORDER_DESIGN.md` §4.5 keeps.
+/// Here because every input is final and none is a product of erosion or climate. The bed boundary is an absolute height, so
+/// erosion after this exposes the right rock to every reader that passes the current field. With `geology_processes` off (the
+/// app) only karst (S19c, its own switch) still writes the column: the regolith stays as made, and a rebound lifts the land and
+/// not the boundary (`stage_graph.txt`, `geology <- field`).
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn geology_column(
     p: &WorldParams,
@@ -194,8 +196,9 @@ pub(crate) fn priming_drainage(p: &WorldParams, sea_level: f64, routing: &Routin
 
 /// **S17, the priming climate**: `(temperature, rainfall)` on the uncarved surface. DERIVES.
 ///
-/// Reads `field`, `sea_level`, `flow_area` (S16's) and the climate parameters. Writes nothing but its result, which S18
-/// to S19g read and S19h replaces. Before the erosion it drives, by design: it stands in for the past climate that cut
+/// Reads `field`, `sea_level`, `flow_area` (S16's) and the climate parameters. Writes nothing but its result. S18 and S19
+/// read it until S19h replaces it; on a world without a carve S20's passes read it, and with no pass on either it is the
+/// climate the world keeps. Before the erosion it drives, by design: it stands in for the past climate that cut
 /// the valleys (`CAUSAL_ORDER_DESIGN.md` §2.1, §4.5).
 pub(crate) fn priming_climate(
     p: &WorldParams,
@@ -232,8 +235,8 @@ pub(crate) fn priming_climate(
         p.climate.rain_upsample(),
     );
     // applyOceanCurrents() (reference HTML lines 5270-5288): gated on
-    // p.climate.currents, off by default in this port -- see
-    // WeatherParams::currents's own doc comment. computeSeasons() stays
+    // p.climate.currents, on by default since 2026-08-15, as in the
+    // reference -- see WeatherParams::currents's own doc comment. computeSeasons() stays
     // deferred (crate doc comment).
     if p.climate.currents {
         apply_ocean_currents(
@@ -261,14 +264,14 @@ pub(crate) fn priming_climate(
 }
 
 /// **S18, the pre-carve discharge** (`computeFlow(true)` before `carveRiverValleys()`): rain-weighted flow on the uncarved
-/// surface. With `carve_rivers` on nothing reads it, so it is skipped and returned empty until S19h fills it
-/// (`DECISIONS.md` §7f); with it off this is the discharge the world keeps, unless S20 refreshes it.
+/// surface. The driver runs it where something reads it: not with `carve_rivers` on, where it is returned **empty** until S19h
+/// fills it (`DECISIONS.md` §7f); with it off this is the discharge the world keeps, unless S20 refreshes it.
 ///
-/// Reads `field`, `rainfall`, `sea_level` and `routing`; `force_precarve_flow` is the test hatch
-/// `generate_terrain_inner` documents. The carve block must never read its result.
+/// Reads `field`, `rainfall`, `sea_level` and `routing`. Nothing may read its result before S19h on a carving world: empty
+/// means "not computed", never "dry".
 pub(crate) fn precarve_discharge(
     p: &WorldParams,
-    force_precarve_flow: bool,
+    here: Here,
     sea_level: f64,
     routing: &Routing,
     rainfall: &[f32],
@@ -295,11 +298,11 @@ pub(crate) fn precarve_discharge(
     // EZ item 3).
     // `precarve_flow_skip_leaves_generation_bit_identical` holds all of this
     // to `assert_eq!` identity against the unskipped call order.
-    let flow_discharge = if p.carve_rivers && !force_precarve_flow {
-        Vec::new()
-    } else {
+    let flow_discharge = if here.0 {
         let route = routing_view_with(field, gw, gh, sea_level, world, routing.integrate, routing.tilt);
         compute_flow_with(gw, gh, &route, Some(rainfall), true, world, routing.rough.as_ref())
+    } else {
+        Vec::new()
     };
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S18 pre-carve discharge", "carve" => p.carve_rivers, "flow_discharge" => flow_discharge);
     flow_discharge
