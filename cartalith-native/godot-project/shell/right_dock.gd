@@ -9369,8 +9369,9 @@ func _factor_row(parent: Control, label_text: String, value_text: String,
 ## * `show_route_ends = false` — the approach-road terminals sit outside the
 ##   built mass and the fit below deliberately crops to it.
 ##
-## No margin is added around `_plan_fit_box()`: that box already carries the
-## reference's own 8 % padding, and the City Viewer's further 16 px would be a
+## The box is `CityViewerWindow.fit_box()`, the City Viewer's own opening frame, water included (Ruling LC item 18,
+## S-04): the thumbnail previews that view, and a river town drawn without its river reads as a dry town. No margin is
+## added around it: that box already carries the reference's own 8 % padding, and the City Viewer's further 16 px would be a
 ## fifth of this frame.
 ##
 ## **One pre-existing engine warning is visible through this, and it is not
@@ -9401,7 +9402,7 @@ func _plan_thumb(layout: Dictionary) -> Control:
 	canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(canvas)
-	var box := _plan_fit_box(layout)
+	var box := CityViewerWindow.fit_box(layout)
 	canvas.draw.connect(func() -> void:
 		var size := canvas.size
 		if size.x <= 0.0 or size.y <= 0.0:
@@ -9412,39 +9413,6 @@ func _plan_thumb(layout: Dictionary) -> Control:
 		var to_screen := func(p: Vector2) -> Vector2: return origin + p * fit
 		URBAN_DRAW.draw_layout(canvas, layout, to_screen, fit, 1.0, 1.0, false, 0.0))
 	return frame
-
-## The model-metre box the thumbnail fits, in `city_viewer_window.gd::
-## _fit_box()`'s order and for its reasons: the wall ring, else the building
-## footprints, else the street graph, else the site box. That order is the
-## reference's own (`_umDrawLayoutPreview`, lines 22909-22911) and exists so
-## the long approach roads running to the box edge do not shrink the town to a
-## speck — which at 84 px is the difference between a plan and a dot.
-##
-## Duplicated rather than shared: `_fit_box()` is an instance method reading
-## that window's own `_layout`, and `urban_layout_draw.gd` is not this lane's
-## file. If one moves the other must move with it.
-func _plan_fit_box(layout: Dictionary) -> Rect2:
-	var lo := Vector2(INF, INF)
-	var hi := Vector2(-INF, -INF)
-	for p in (layout.get("wall_ring", PackedVector2Array()) as PackedVector2Array):
-		lo = lo.min(p)
-		hi = hi.max(p)
-	if not (hi.x > lo.x and hi.y > lo.y):
-		for b: PackedVector2Array in layout.get("buildings", []) as Array:
-			for p in b:
-				lo = lo.min(p)
-				hi = hi.max(p)
-	if not (hi.x > lo.x and hi.y > lo.y):
-		var streets: Dictionary = layout.get("streets", {})
-		for cls in streets.keys():
-			for p in (streets[cls] as PackedVector2Array):
-				lo = lo.min(p)
-				hi = hi.max(p)
-	if not (hi.x > lo.x and hi.y > lo.y):
-		return Rect2(Vector2.ZERO,
-			Vector2(float(layout.get("wm", 1700.0)), float(layout.get("hm", 1250.0))))
-	var pad := (hi - lo) * 0.08
-	return Rect2(lo - pad, (hi - lo) + pad * 2.0)
 
 ## `05-right-dock-and-bars.md` §5.7's cross-section strip, at dock width.
 ##

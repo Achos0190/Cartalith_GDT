@@ -20,6 +20,7 @@ func _init() -> void:
 	_leg_fx03()
 	_leg_fx13()
 	_leg_s03()
+	_leg_s04()
 	print("SHELLC RESULT: %s checks=%d fails=%d" % ["PASS" if _fails == 0 else "FAIL", _checks, _fails])
 	quit(0 if _fails == 0 else 1)
 
@@ -181,3 +182,23 @@ func _leg_s03() -> void:
 	_check(out.map(func(r): return r[3]) == [102, 105], "S-03 the shortcuts list keeps a submenu row that has an accelerator %s" % [out.map(func(r): return r[3])])
 	sd.free()
 	root.free()
+
+
+# -- S-04: the dock thumbnail fits the City Viewer's box --------------------------
+
+## Protects: one box for both pictures, water included, literal by literal. The before/after crops of real towns are
+## `_shellc_dump_probe.tscn`'s `thumb_*` frames.
+func _leg_s04() -> void:
+	var town := {"buildings": [PackedVector2Array([Vector2(100, 100), Vector2(200, 100), Vector2(200, 200)])],
+		"river": PackedVector2Array([Vector2(230, 0), Vector2(230, 300)]), "river_w": 10.0}
+	var box := CityViewerWindow.fit_box(town)
+	## Built 100..200 square; the river 30 m east pulls the box to x = 240 (one river width past it); then 8 % each side.
+	_check(box.is_equal_approx(Rect2(88.8, 92.0, 162.4, 116.0)), "S-04 a river 30 m outside the built mass is inside the box %s" % box)
+	town.erase("river")
+	_check(CityViewerWindow.fit_box(town).is_equal_approx(Rect2(92, 92, 116, 116)), "S-04 the same town without a river fits its built mass")
+	var cv := CityViewerWindow.new()
+	cv._layout = {"wall_ring": PackedVector2Array([Vector2(0, 0), Vector2(50, 0), Vector2(50, 50)])}
+	_check(cv._fit_box() == CityViewerWindow.fit_box(cv._layout) and cv._fit_box().is_equal_approx(Rect2(-4, -4, 58, 58)), "S-04 the viewer's own frame is that function")
+	cv.free()
+	var dock := FileAccess.get_file_as_string("res://shell/right_dock.gd")
+	_check(dock.count("CityViewerWindow.fit_box(layout)") == 1 and not dock.contains("func _plan_fit_box"), "S-04 the dock calls it and keeps no copy")
