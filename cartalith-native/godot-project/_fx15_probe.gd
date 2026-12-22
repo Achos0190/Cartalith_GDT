@@ -4,15 +4,15 @@ extends SceneTree
 ##
 ##   A  `new_world_dialog.gd::plates_for_km`      -> `plates_for_km_gdscript.tsv`
 ##   B  `overlay_adjust.gd` (every kind, stacks, Display P3, refusals) -> `adjust.json`, `adjust.bin`, `oklab.bin`
-##   C  the luminance threshold 0.03928 against 0.04045 in `markdown_highlighter.gd` and `map_overlay.gd`; compared
-##      here, because both sides are GDScript -> printed
+##   C  the luminance threshold: `markdown_highlighter.gd` and `map_overlay.gd` as they ship (0.04045 since S-05)
+##      against the 0.03928 both held before; compared here, because both sides are GDScript -> printed
 ##   D  `colour_paint_tool.gd::_simplify_keep`    -> `simplify_keep_gdscript.tsv`, `segment_distance_gdscript.tsv`
 ##
 ## The Rust sides: `cartalith-engine` `plates::tests`, `cartalith-spatial` `stroke_simplify::tests`, and
 ## `cartalith-godot` `render_it fx15_overlay_adjust::` (`#[ignore]`d, reads leg B's files).
 ##
 ## **Never re-implements the code under test.** Every number comes from a call into the shell's own script, or into
-## the same source text with ONE literal replaced (`_variant`): that is how leg C gets the merged threshold and how
+## the same source text with ONE literal replaced (`_variant`): that is how leg C gets the threshold from before S-05 and how
 ## `--mutant` plants a defect. Never writes outside `--out`, and never touches the engine or a project.
 ##
 ##   godot --headless --path <copy> -s res://_fx15_probe.gd -- --out DIR [--legs ABCD] [--strokes N] [--stacks N] [--mutant NAME]
@@ -361,10 +361,13 @@ func _leg_b() -> void:
 
 # -- C: the luminance threshold ---------------------------------------------------------
 
-## The shipped comparison in both scripts (WCAG 2.x's printed value); each source holds it exactly once.
-const OLD_LIN := "v <= 0.03928 else"
-## The merged threshold (Ruling LC item 18): the sRGB standard's own value, IEC 61966-2-1.
-const NEW_LIN := "v <= 0.04045 else"
+## Where each script reads the shell's one curve (`overlay_adjust.gd::_eotf`, Ruling LC item 18: the sRGB standard's own
+## threshold, IEC 61966-2-1); each source holds its line exactly once.
+const OV_LIN := "	return _OA._eotf(v)\n"
+const HI_LIN := "	return 0.2126 * _OA._eotf(c.r) + 0.7152 * _OA._eotf(c.g) + 0.0722 * _OA._eotf(c.b)\n"
+## What the two scripts held before S-05, with the threshold left open: 0.03928 (WCAG 2.x's printed value), or a mutant's.
+const OV_OWN := "	return v / 12.92 if v <= %s else pow((v + 0.055) / 1.055, 2.4)\n"
+const HI_OWN := "	var f := func(v: float) -> float: return v / 12.92 if v <= %s else pow((v + 0.055) / 1.055, 2.4)\n	return 0.2126 * f.call(c.r) + 0.7152 * f.call(c.g) + 0.0722 * f.call(c.b)\n"
 
 ## The f32 whose bits are `u`.
 func _f32(u: int) -> float:
@@ -390,16 +393,16 @@ func _colour_gap(a: Array, b: Array) -> float:
 	return m
 
 
-## Both scripts as they are (0.03928) against the same source with 0.04045, over every 8-bit channel value, every
+## Both scripts with their old 0.03928 (`ov`, `hi`) against the shipped ones (`ov2`, `hi2`), over every 8-bit channel value, every
 ## float a `Color` channel can hold between the two thresholds, and then each decision the result feeds. A second
 ## variant at 0.05 is the mutant: the 8-bit sweep must see it.
 func _leg_c() -> void:
-	var ov: GDScript = load(OVERLAY)
-	var ov2 := _variant(OVERLAY, OLD_LIN, NEW_LIN)
-	var ovm := _variant(OVERLAY, OLD_LIN, "v <= 0.05 else")
-	var hi: GDScript = load(HILITE)
-	var hi2 := _variant(HILITE, OLD_LIN, NEW_LIN)
-	var him := _variant(HILITE, OLD_LIN, "v <= 0.05 else")
+	var ov := _variant(OVERLAY, OV_LIN, OV_OWN % "0.03928")
+	var ov2: GDScript = load(OVERLAY)
+	var ovm := _variant(OVERLAY, OV_LIN, OV_OWN % "0.05")
+	var hi := _variant(HILITE, HI_LIN, HI_OWN % "0.03928")
+	var hi2: GDScript = load(HILITE)
+	var him := _variant(HILITE, HI_LIN, HI_OWN % "0.05")
 	var diff8 := [0, 0]
 	var mut8 := [0, 0]
 	for v in 256:
@@ -493,7 +496,8 @@ func _leg_c_glyph(ov: GDScript, ov2: GDScript) -> void:
 					flips.append("%s (%s to %s, %.6f:1 white, %.6f:1 dark)" % [c.to_html(false), "white" if x == Color.WHITE else "dark", "dark" if x == Color.WHITE else "white",
 						ov.contrast_ratio(Color.WHITE, c), ov.contrast_ratio(ov.PIN_GLYPH_DARK, c)])
 	_check(whites > 0 and whites < 16777216, "C glyph sweep reaches both inks: %d of 16777216 fills take white" % whites)
-	print("FX15 C pin glyph ink: 16777216 8-bit fills, %d choose the other ink" % flips.size())
+	## 34 is `REFACTOR_PLAN.md`'s S-05 row, what the owner approved the merge on (Ruling LC item 18).
+	_check(flips.size() == 34, "C pin glyph ink: 16777216 8-bit fills, %d choose the other ink" % flips.size())
 	for f in flips:
 		print("FX15 C   ", f)
 	## Grey float fills: bisect the switch-over, then walk every f32 around it.

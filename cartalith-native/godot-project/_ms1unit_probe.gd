@@ -25,7 +25,7 @@ extends Node
 ## failure ("nothing drawn"), never a pass.
 ##
 ## Legs:
-##   tablet  menu bar height = 52 dp, rail width = 48 dp, status bar height = 36 dp, each x density x UI
+##   tablet  menu bar height = 52 dp, rail width = 48 dp, status bar height = 45 dp, each x density x UI
 ##           scale, +-1 px; a 12 px theme label's glyph box passes HD-01's edge test (max adjacent |dLum|
 ##           >= 0.9, a labelled judgement between HD-01's 0.98 native and 0.27 magnified); the 3D view's
 ##           `SubViewport.size` equals its rect in physical px (+-1); `_capture_preview_png()`'s image has
@@ -227,7 +227,9 @@ func _tablet() -> void:
 	var rb := await _drawn(rail)
 	_ok(absf(mb.size.y - 52.0 * k) <= 1.0, "menu bar drawn %d px tall; want 52 dp = %.1f px (+-1)" % [mb.size.y, 52.0 * k])
 	_ok(absf(rb.size.x - 48.0 * k) <= 1.0, "rail drawn %d px wide; want 48 dp = %.1f px (+-1)" % [rb.size.x, 48.0 * k])
-	_ok(absf(sb.size.y - 36.0 * k) <= 1.0, "status bar drawn %d px tall; want 36 dp = %.1f px (+-1)" % [sb.size.y, 36.0 * k])
+	## 45, not the canvas's 36: Ruling LC item 17 gives the bar one height, so it always has room for the Recompute button beside
+	## the stale slot, which has the 44 dp touch floor, plus the bar's own 1 dp border.
+	_ok(absf(sb.size.y - 45.0 * k) <= 1.0, "status bar drawn %d px tall; want 44 + 1 dp = %.1f px (+-1)" % [sb.size.y, 45.0 * k])
 	## A 12 px label: the first visible Label in the status bar whose resolved font size is 12.
 	var labels: Array = []
 	_all(_app, labels)
