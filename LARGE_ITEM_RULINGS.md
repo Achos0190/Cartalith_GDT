@@ -3409,3 +3409,6 @@ new work it takes effect in planning now: no new switch is designed to outlive t
 25. **Wide rivers approved on their pictures** (owner, 2026-12-22, OG-10): `r1.5-shell-followup` merges once checked. **The
     town framing will also read the drawn river** (`drawn_river`), as its own step with pictures: hamlet 86 on seed 1200
     loses its river because the frame follows the town model's river instead.
+26. **The lake fixes are approved on their pictures** (owner, 2026-12-22, OG-10): `r1.5-og11a-lakes` (L-05, L-06, L-07 and
+    two more paint paths) merges once checked; its H-02 assert only together with NQ-5's wiring. **"Center landmasses"
+    turns the forced lakes too**, fixed now with the regenerate work.
