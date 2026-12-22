@@ -82,7 +82,7 @@ verifier's, by the owner's rule.
 
 | Gate | Result |
 |---|---|
-| Keep gate, cases probe | 6 passed; 21 cases, 351 checks, none failed |
+| Keep gate, cases probe | 6 passed; 22 cases, 351 checks, none failed |
 | Damaged saves, debug library | passed |
 | The lakes lane's `_forcedlakes_probe`, windowed | 15 checks, passed |
 | Tests of `cartalith-io`, `-civ`, `-engine`, `-godot` | 4754 passed, 0 failed, 244 ignored (GT-layer among them; pins raised with a comment each) |
