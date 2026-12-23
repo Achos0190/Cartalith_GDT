@@ -1,0 +1,27 @@
+cbv-saveexit_desktop_new-idle: PASS exit=0 wall=13s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS saveexit first save exists=true bound=true at 1797995081
+  MEAS saveexit idle: generating=false offers save=true muted=false
+  RESULT PASS  CLOSED BY the x  checks=2 fails=0 
+   ended 1797995085.6
+cbv-saveexit_desktop_new-dialog: PASS exit=0 wall=12s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS saveexit first save exists=true bound=true at 1797995373
+  MEAS saveexit dialog: generating=false offers save=true muted=false
+  RESULT PASS  CLOSED BY the x  checks=2 fails=0 
+   ended 1797995377.3
+cbv-saveexit_desktop_new-run: PASS exit=0 wall=20s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS saveexit first save exists=true bound=true at 1797995459
+  MEAS saveexit run: generating=true offers save=false muted=false
+  MEAS saveexit run over: offers save=true
+  RESULT PASS  CLOSED BY the x  checks=2 fails=0 
+   ended 1797995471.3
+cbv-saveexit_desktop_old-run: PASS exit=0 wall=20s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS saveexit first save exists=true bound=true at 1797995518
+  MEAS saveexit run: generating=true offers save=true muted=true
+  MEAS saveexit run, Save pressed: [] generating=true hint=Could not save verify.ctl. Nothing already on disk was chang saved=false
+  MEAS saveexit run, idle: [] saved=false dirty=true
+  RESULT PASS  checks=1 fails=0 
+   ended 1797995530.6

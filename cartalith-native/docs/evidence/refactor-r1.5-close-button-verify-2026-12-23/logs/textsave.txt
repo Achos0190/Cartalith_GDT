@@ -1,0 +1,18 @@
+cbv-textsave_desktop_new: PASS exit=0 wall=12s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS textsave window=Factions exclusive=false typed=ZyxAurelia
+  MEAS textsave asked=true
+  RESULT PASS  CLOSED BY the x  checks=2 fails=0 
+   ended 1797997412.8
+cbv-textsave_tablet_new: PASS exit=0 wall=11s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS textsave window=Factions exclusive=true typed=Aurelia
+  MEAS textsave asked=true
+  RESULT PASS  CLOSED BY the x  checks=2 fails=0 
+   ended 1797997424.2
+cbv-textsave_desktop_old: PASS exit=0 wall=11s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS textsave window=Factions exclusive=false typed=ZyxAurelia
+  MEAS textsave asked=true
+  RESULT PASS  CLOSED BY the x  checks=2 fails=0 
+   ended 1797997435.1

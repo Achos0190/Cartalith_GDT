@@ -1,0 +1,33 @@
+cbv-lib_desktop_new: PASS exit=0 wall=14s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS lib added=60
+  MEAS lib at the question: generating=true
+  RESULT PASS  CLOSED BY the x  checks=2 fails=0 
+   ended 1797995545.0
+cbv-lib_desktop_old: PASS exit=0 wall=15s frames=60 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS lib added=60
+  MEAS lib at the question: generating=true
+  MEAS lib answered after the run
+  RESULT PASS  CLOSED BY the x  checks=2 fails=0 
+   ended 1797995560.7
+cbv-libidle_desktop_new: PASS exit=0 wall=9s frames=60 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS lib added=60
+  MEAS lib at the question: generating=false
+  RESULT PASS  CLOSED BY the x  checks=2 fails=0 
+   ended 1797995570.2
+pictures on disk: new lib 0, old lib 60, new libidle 60
+== the line tried in a copy
+cbv-lib_desktop_fixidea: PASS exit=0 wall=14s frames=60 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS lib added=60
+  MEAS lib at the question: generating=true
+  RESULT PASS  CLOSED BY the x  checks=2 fails=0 
+   ended 1797997696.3
+pictures on disk: 60
+== --time
+MEAS form touch=false phone=false window=(1600, 900)
+MEAS lib added=60
+MEAS lib: the store caught up after 1602 ms, 60 pictures
+RESULT PASS  checks=1 fails=0

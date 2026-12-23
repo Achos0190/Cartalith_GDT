@@ -1,0 +1,14 @@
+cbv-export_desktop_new-early: PASS exit=0 wall=27s frames=1 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS export replace: width=16384 format=png refusal=
+  MEAS export running=true bar=0.00 busy overlay=false file exists=true
+  MEAS export: x asked, still running=true, words:  | EXIT CARTALITH | This world has unsaved changes. Exit the app? | SEED | 1200 | PROJECT FILE | — | EDITS SINCE SAVE | — | LAST AUTOSAVE | — | the autosave is a separate slot — it is not overwritten by closing
+  RESULT PASS  CLOSED BY the x  checks=2 fails=0 
+   ended 1797997680.9
+total 9
+drwxr-xr-x 1 Vincent 197121   0 Dec 23 04:47 .
+drwxr-xr-x 1 Vincent 197121   0 Dec 23 04:47 ..
+drwxr-xr-x 1 Vincent 197121   0 Dec 23 04:47 Godot
+-rw-r--r-- 1 Vincent 197121 667 Dec 23 04:47 cartalith_settings.cfg
+-rw-r--r-- 1 Vincent 197121  28 Dec 23 04:47 verify_map.png
+AN OLDER PICTURE OF THE USER

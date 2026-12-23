@@ -1,0 +1,29 @@
+cbv-export_desktop_new-replace: PASS exit=0 wall=29s frames=1 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS export replace: width=8192 format=png refusal=
+  MEAS export running=true bar=0.25 busy overlay=false file exists=true
+  MEAS export: x asked, still running=true, words:  | EXIT CARTALITH | This world has unsaved changes. Exit the app? | SEED | 1200 | PROJECT FILE | — | EDITS SINCE SAVE | — | LAST AUTOSAVE | — | the autosave is a separate slot — it is not overwritten by closing
+  RESULT PASS  CLOSED BY the x  checks=2 fails=0 
+   ended 1797997333.4
+-rw-r--r-- 1 Vincent 197121 46956078 Dec 23 04:42 scr/new-replace/cbv-export_desktop_new-replace/appdata/verify_map.png
+(a whole PNG)
+cbv-export_desktop_new-fresh: PASS exit=0 wall=32s frames=1 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS export fresh: width=8192 format=png refusal=
+  MEAS export running=true bar=0.25 busy overlay=false file exists=false
+  MEAS export: x asked, still running=true, words:  | EXIT CARTALITH | This world has unsaved changes. Exit the app? | SEED | 1200 | PROJECT FILE | — | EDITS SINCE SAVE | — | LAST AUTOSAVE | — | the autosave is a separate slot — it is not overwritten by closing
+  RESULT PASS  CLOSED BY the x  checks=2 fails=0 
+   ended 1797997365.8
+total 45860
+drwxr-xr-x 1 Vincent 197121        0 Dec 23 04:42 .
+drwxr-xr-x 1 Vincent 197121        0 Dec 23 04:42 ..
+drwxr-xr-x 1 Vincent 197121        0 Dec 23 04:42 Godot
+-rw-r--r-- 1 Vincent 197121      667 Dec 23 04:42 cartalith_settings.cfg
+-rw-r--r-- 1 Vincent 197121 46956078 Dec 23 04:42 verify_map.png
+cbv-export_desktop_old-replace: PASS exit=0 wall=32s frames=1 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS export replace: width=8192 format=png refusal=
+  MEAS export running=true bar=0.25 busy overlay=false file exists=true
+  MEAS export: x NOT asked, running=false
+  RESULT PASS  checks=1 fails=0 
+   ended 1797997398.5

@@ -1,0 +1,20 @@
+cbv-text_desktop_new: PASS exit=0 wall=12s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS text open_settlement_types: no field
+  MEAS text open_travel_library: no field
+  MEAS text open_faction_roster: x asked=true field= text=xAurelia committed by the question=false
+  MEAS text open_name_styles: no field
+  MEAS text open_quick_bar_window: no field
+  MEAS text open_assistant_settings: x asked=true field=choose a provider, or type an address text=x committed by the question=false
+  RESULT PASS  checks=1 fails=0 
+   ended 1797995730.7
+cbv-text_tablet_new: PASS exit=0 wall=13s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS text open_settlement_types: no field
+  MEAS text open_travel_library: no field
+  MEAS text open_faction_roster: x asked=true field= text=Aurelia committed by the question=false
+  MEAS text open_name_styles: no field
+  MEAS text open_quick_bar_window: no field
+  MEAS text open_assistant_settings: x asked=true field=choose a provider, or type an address text= committed by the question=false
+  RESULT PASS  checks=1 fails=0 
+   ended 1797995743.4
