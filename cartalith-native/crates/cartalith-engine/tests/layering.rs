@@ -987,7 +987,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("asset_store_tests.rs", 327),
     // 664 + 243: R1.5 AK-1, the land digest (`field_digest`) and its tests: the atlas key follows the heights.
     ("bake_bridge.rs", 907),
-    ("bank_site.rs", 1900),
+    // 1900 + 1: FX-10d, the import of the maths helpers.
+    ("bank_site.rs", 1901),
     // +7: R1.5 SW-1, a test asks for a seat on its own land and takes another seed, with the reasons.
     ("border_harness.rs", 599),
     ("bugsweep_seed707.rs", 212),
@@ -1023,7 +1024,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +5 and +10: the re-record notes of R1.5 SW-1, comments only.
     // + 1: R1.5 C-8 (as `lib.rs`).
     ("fh_r2_baseline.rs", 1393),
-    ("g1_baseline.rs", 1311),
+    // 1311 + 2: FX-10d, the note on its re-recorded hashes.
+    ("g1_baseline.rs", 1313),
     ("gate_world.rs", 73),
     ("gen_watch.rs", 216),
     ("geojson_apply.rs", 893),

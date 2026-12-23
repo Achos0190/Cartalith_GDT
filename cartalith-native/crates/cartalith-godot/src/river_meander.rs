@@ -29,7 +29,6 @@
 //! but the curve, the traced cells and the run's own first cell (deterministic,
 //! the same on every path).
 
-use cartalith_jsmath::js_sin;
 use std::collections::HashSet;
 
 /// The wander's amplitude on the ground, in grid cells. **Labelled
@@ -154,7 +153,7 @@ pub fn display_meander(rp: &mut [(f64, f64)], traced: &[(f64, f64)], widths: &[f
             continue;
         }
         let (nx, ny) = (-ty / tl, tx / tl);
-        let mut off = MEANDER_AMP_CELLS * fade * js_sin(theta[k] + phase);
+        let mut off = MEANDER_AMP_CELLS * fade * cartalith_jsmath::js_sin(theta[k] + phase);
         for _ in 0..=SHRINK_STEPS {
             let q = (orig[k].0 + nx * off, orig[k].1 + ny * off);
             if cells.contains(&cell(q)) {
