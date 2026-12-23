@@ -98,3 +98,20 @@ turned in all 511 waiting [] before []; now 7 labels
 chain seed 7: 7 lakes, 8 undone and redone, differ 2 [["54.64|59.58", "55.64|59.58", ["N3", false, 55.64, 15.0, true, 114.87, 61.25, true], [], ["54.98|59.78", "496.80|108.18"]], ["496.37|107.86", "497.37|107.86", ["N3", false, 497.37, 15.0, true, 497.37, 107.86, false], [], ["54.98|59.78", "496.80|108.18"]]]; waiting 0
 turned in all 7 waiting ["Lake Valarccastra"] before ["Lake Valarccastra"]; now 3 labels
 chain seed 8: 3 lakes, 8 undone and redone, differ 0 []; waiting 1
+== chain, without turns and without a save
+turned in all 0 waiting [] before []; now 9 labels
+chain seed 1: 9 lakes, 8 undone and redone, differ 0 []; waiting 0
+turned in all 0 waiting [] before []; now 6 labels
+chain seed 2: 6 lakes, 8 undone and redone, differ 0 []; waiting 0
+turned in all 0 waiting ["Lake Valarccastra"] before ["Lake Valarccastra"]; now 7 labels
+chain seed 3: 7 lakes, 8 undone and redone, differ 0 []; waiting 1
+turned in all 0 waiting [] before []; now 9 labels
+chain seed 4: 9 lakes, 8 undone and redone, differ 0 []; waiting 0
+turned in all 0 waiting [] before []; now 14 labels
+chain seed 5: 14 lakes, 8 undone and redone, differ 0 []; waiting 0
+turned in all 0 waiting [] before []; now 2 labels
+chain seed 6: 2 lakes, 2 undone and redone, differ 0 []; waiting 0
+turned in all 0 waiting [] before []; now 7 labels
+chain seed 7: 7 lakes, 8 undone and redone, differ 0 []; waiting 0
+turned in all 0 waiting ["Lake Valarccastra"] before ["Lake Valarccastra"]; now 3 labels
+chain seed 8: 3 lakes, 8 undone and redone, differ 0 []; waiting 1

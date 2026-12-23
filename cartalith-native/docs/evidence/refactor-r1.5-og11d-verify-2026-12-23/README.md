@@ -7,7 +7,7 @@
 - The failing runs again (`there_and_back2.txt`): 48 with every lake named, 16 with every second one, 16 of the leg `there`: all as they were.
 - `chain`, 8 planets: eight random sea levels in a row, three turns between, saved and reopened half way, then the first sea level. Every
   edit is on its lake. On 4 planets some anchors moved by up to a few cells, or a lake over the line has its labels elsewhere; that is
-  the water a turn changes (known, older). Without turns 0 edits differ (4 planets looked at). A rename, undo, redo and undo on each changed world: right every time.
+  the water a turn changes (known, older). Without turns and without the save 0 edits differ, on all 8. A rename, undo, redo and undo on each changed world: right every time.
 - Lakes that ran together (`attacks2.txt`): a rename, a move or a hide changes **the edit the label shows**. When only the small lake was named,
   the new name goes back with the small lake and the large one has its generated name. A choice, not a loss (A1 to A3).
 - Empty text: an empty label on both sides, also after a save; Reset brings the name back. Hide and lock mixed: each lake has its own again.
