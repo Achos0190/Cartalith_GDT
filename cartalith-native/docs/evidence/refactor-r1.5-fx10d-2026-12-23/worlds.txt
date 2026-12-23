@@ -1,0 +1,67 @@
+world | heights that differ, % | largest, m | over 1 m, cells | sea level | land, lake, river cells | river cells swapped | places n/moved | pop or name only | roads n/moved | lanes n/moved | town plans n/moved | fields moved
+r150a | 0.034 | 0.0003088 | 0 | same | 287844, 149, 168216 | 0 | 40/0 | 0 | 59/0 | 13/0 | 40/3 (sites 0) | 9
+    fields: ws.field ws.temperature ws.rainfall ws.flow_discharge ws.channels.intensity ws.river_floor ws.geology.contact ws.volcanoes civ.dens
+    plan ['27', '581,147', '1975', 'Some(("8799b58c5fee58ee", 876, 43))'] -> Some(("534de12589d5dba0", 876, 43))
+    plan ['11', '677,464', '2495', 'Some(("b2f64ea69dec0a17", 1048, 44))'] -> Some(("88f6d3400ca63bd9", 1049, 44))
+    plan ['1', '80,156', '21609', 'Some(("844260919d913ab7", 3497, 258))'] -> Some(("e7e41ce04f98bd38", 3502, 258))
+r150b | 0.000 | 0 | 0 | same | 173754, 57, 100375 | 0 | 42/0 | 0 | 57/0 | 22/0 | 42/1 (sites 0) | 1
+    fields: ws.volcanoes
+    plan ['7', '514,402', '24928', 'Some(("ea2804876800bdb8", 4895, 322))'] -> Some(("4804df3676a5af0c", 4895, 322))
+r250 | 0.000 | 0 | 0 | same | 183833, 178, 59808 | 0 | 40/0 | 0 | 63/0 | 16/0 | 40/1 (sites 0) | 1
+    fields: ws.volcanoes
+    plan ['23', '673,337', '8153', 'Some(("8cf5b264a23207a7", 2658, 178))'] -> Some(("9e8067bf3724244a", 2660, 178))
+r400a | 0.000 | 0 | 0 | same | 154169, 2, 26953 | 0 | 41/0 | 0 | 61/0 | 22/0 | 41/1 (sites 0) | 1
+    fields: ws.volcanoes
+    plan ['15', '383,100', '8025', 'Some(("37ee12417f02726f", 2213, 185))'] -> Some(("894e49d12a2db0c1", 2076, 189))
+r400b | 0.000 | 0 | 0 | same | 177394, 88, 39659 | 0 | 42/0 | 0 | 64/0 | 12/0 | 42/1 (sites 0) | 0
+    plan ['15', '250,85', '20794', 'Some(("aeb453dfe8ad2a3f", 3670, 258))'] -> Some(("83070c5f898280cb", 3661, 258))
+r600 | 0.005 | 0.0004781 | 0 | same | 152741, 130, 22968 | 0 | 41/0 | 0 | 58/0 | 19/0 | 41/1 (sites 0) | 5
+    fields: ws.field ws.temperature ws.river_floor ws.volcanoes civ.dens
+    plan ['22', '331,98', '21555', 'Some(("cccf671e1e504d30", 5054, 366))'] -> Some(("c455a4b784155ced", 5051, 366))
+r800a | 0.000 | 0 | 0 | same | 1318877, 32792, 53735 | 0 | 44/0 | 0 | 67/0 | 1/0 | 44/1 (sites 0) | 1
+    fields: ws.volcanoes
+    plan ['13', '786,394', '20881', 'Some(("9bad4e0b06d6b410", 5272, 354))'] -> Some(("410665d7b9944bd6", 4946, 347))
+r800b | 0.000 | 0 | 0 | same peak 5857.77583236346>5857.775832363459 | 263104, 3370, 26448 | 0 | 43/0 | 0 | 68/0 | 8/0 | 43/4 (sites 0) | 2
+    fields: params.peak_m ws.volcanoes
+    plan ['24', '352,237', '7549', 'Some(("60628a3b89a50320", 2132, 152))'] -> Some(("3b2d1a0b3716581b", 1961, 152))
+    plan ['37', '416,338', '1781', 'Some(("d60ba5986d45d55a", 440, 41))'] -> Some(("30f3aedc34289f4f", 449, 41))
+    plan ['1', '761,461', '21368', 'Some(("da390be71e59a726", 4355, 341))'] -> Some(("b39989af91a4204e", 4331, 342))
+    plan ['23', '323,207', '7936', 'Some(("ba16d7d5158a8785", 3058, 169))'] -> Some(("675d810754d88b8e", 3148, 171))
+r800c | 0.000 | 0 | 0 | same peak 5410.231412407933>5410.231412407931 | 259747, 40897, 22411 | 0 | 42/0 | 0 | 67/0 | 11/0 | 42/0 (sites 0) | 2
+    fields: params.peak_m ws.volcanoes
+r800d | 0.002 | 0.000586 | 0 | same | 187978, 6333, 20806 | 0 | 40/0 | 0 | 64/0 | 14/0 | 40/3 (sites 0) | 5
+    fields: ws.field ws.temperature ws.rainfall ws.volcanoes civ.dens
+    plan ['8', '558,410', '8301', 'Some(("ba66e7e95ad271f2", 2479, 175))'] -> Some(("352fbbeeb08ebfb3", 2483, 175))
+    plan ['4', '532,469', '18012', 'Some(("ee96c757b45b9ed1", 5087, 291))'] -> Some(("65a778fb404f7c85", 4884, 294))
+    plan ['1', '27,55', '21379', 'Some(("ba5b2a1fdfc7c738", 5386, 321))'] -> Some(("e5e9a985411004dc", 5404, 316))
+arch800 | 0.000 | 0 | 0 | same | 57073, 2696, 7165 | 0 | 43/0 | 0 | 58/0 | 17/0 | 43/2 (sites 0) | 0
+    plan ['36', '745,338', '1915', 'Some(("594d72b68dc6176d", 792, 29))'] -> Some(("5679183921667967", 795, 29))
+    plan ['2', '35,79', '8718', 'Some(("fdc66585f2b3bc31", 2291, 184))'] -> Some(("560d23f3bd3944ed", 2293, 184))
+r1200 | 0.000 | 0.0006577 | 0 | same peak 6400.241255572908>6400.241255572909 | 224377, 5802, 19119 | 0 | 42/0 | 0 | 66/0 | 2/0 | 42/2 (sites 0) | 5
+    fields: params.peak_m ws.field ws.temperature ws.volcanoes civ.dens
+    plan ['3', '647,331', '24567', 'Some(("18adb0978a4dff3e", 4982, 315))'] -> Some(("57d568d62b36cddb", 4426, 321))
+    plan ['10', '683,401', '1988', 'Some(("22588f2cb2dd7507", 599, 46))'] -> Some(("94ddc7249c37e8d6", 592, 46))
+r1600a | 0.000 | 0 | 0 | same peak 7706.854211922349>7706.85421192235 | 230815, 822, 25543 | 0 | 45/0 | 0 | 69/0 | 8/0 | 45/1 (sites 0) | 2
+    fields: params.peak_m ws.volcanoes
+    plan ['32', '255,129', '2421', 'Some(("bab7799059345665", 812, 70))'] -> Some(("00044a17c49c50ab", 810, 70))
+r1600b | 0.000 | 0 | 0 | same peak 7114.325980927132>7114.325980927133 | 227598, 2187, 24634 | 0 | 48/0 | 0 | 78/0 | 3/0 | 48/1 (sites 0) | 2
+    fields: params.peak_m ws.volcanoes
+    plan ['20', '726,403', '9398', 'Some(("c1d88b4f61fd95d2", 3926, 200))'] -> Some(("a3f1213208626779", 3926, 200))
+r3200a | 0.000 | 0 | 0 | same | 414916, 6023, 42034 | 0 | 47/0 | 0 | 76/0 | 2/0 | 47/0 (sites 0) | 1
+    fields: ws.volcanoes
+r3200b | 0.000 | 0 | 0 | same | 482434, 6263, 50705 | 0 | 43/0 | 0 | 73/0 | 1/0 | 43/0 (sites 0) | 1
+    fields: ws.volcanoes
+planet-a | 0.000 | 0 | 0 | same | 353590, 46645, 78320 | 0 | 51/0 | 0 | 64/0 | 7/0 | 51/1 (sites 0) | 1
+    fields: ws.volcanoes
+    plan ['6', '6,284', '23125', 'Some(("5f0fda9b056c5a5f", 5685, 296))'] -> Some(("85773397dc38191b", 5688, 296))
+planet-b | 0.000 | 0 | 0 | same | 360723, 4397, 77552 | 0 | 47/0 | 0 | 69/0 | 11/0 | 47/1 (sites 0) | 1
+    fields: ws.volcanoes
+    plan ['9', '880,50', '19361', 'Some(("4c8e49e971bc79bb", 5088, 300))'] -> Some(("f37c6bababcb6666", 5088, 300))
+planet-c | 0.000 | 0 | 0 | same peak 8021.736974255374>8021.736974255373 | 271709, 81307, 68458 | 0 | 45/0 | 0 | 73/0 | 6/0 | 45/2 (sites 0) | 2
+    fields: params.peak_m ws.volcanoes
+    plan ['35', '820,37', '24187', 'Some(("84d516e8c8a6a282", 3836, 337))'] -> Some(("7430f512c875bbb8", 3830, 337))
+    plan ['3', '531,208', '24857', 'Some(("b47430ad7f72a05a", 5881, 335))'] -> Some(("781dc648a8ed46f7", 5888, 335))
+planet-d | 0.000 | 0 | 0 | same | 287514, 116020, 66183 | 0 | 52/0 | 0 | 82/0 | 6/0 | 52/2 (sites 0) | 1
+    fields: ws.volcanoes
+    plan ['4', '940,234', '7277', 'Some(("7476840e9d049b42", 3112, 154))'] -> Some(("3188031069be7ad1", 3101, 154))
+    plan ['11', '188,387', '2466', 'Some(("913bad610bb60f3c", 865, 47))'] -> Some(("ff4e239e551c6eea", 866, 47))

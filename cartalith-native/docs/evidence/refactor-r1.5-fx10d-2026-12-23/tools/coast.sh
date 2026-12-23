@@ -1,0 +1,5 @@
+F=C:/cw/t8-target/fx10d; cd C:/cw/t8/cartalith-native; export CARGO_TARGET_DIR=C:/cw/t8-target; . $F/wait.sh
+cargo test --config 'profile.quick.inherits="release"' --config profile.quick.lto=false --config profile.quick.codegen-units=16 --profile quick -j 3 -p cartalith-godot --test coast_detail --no-run > $F/coast_build.log 2>&1 || { grep -A8 "^error" $F/coast_build.log | head; exit 1; }
+E=$(grep -ao '(.*coast_detail-[0-9a-f]*\.exe)' $F/coast_build.log | tr -d '()' | tr '\\' '/' | tail -1); cp "$E" $F/fin/coast.exe; cd crates/cartalith-godot
+COAST_ARMS="b1;c9;w1;k1;f1;c0" COAST_WORLDS="region800,region3200,world40k" $F/fin/coast.exe --ignored --nocapture --test-threads 1 > $F/fin/coast.log 2>&1; grep -a "test result" $F/fin/coast.log
+tr -d '\r' < $F/fin/coast.log | grep -ao 'COAST .*height digest 0x[0-9a-f]*' | sort > $F/fin/coast.txt; wc -l < $F/fin/coast.txt; diff <(sort ../../docs/evidence/refactor-r1.5-sw1-2026-12-23/merge/coast_digests.txt | tr -d '\r') $F/fin/coast.txt | grep -c '^>'; diff <(sort ../../docs/evidence/refactor-r1.5-sw1-2026-12-23/merge/coast_digests.txt| tr -d '\r') $F/fin/coast.txt | head -8

@@ -1,0 +1,481 @@
+file:line at 98f567cf7	function	call	what became of it
+cartalith-urban/src/field.rs:244	approach_bearings	atan2	helper
+cartalith-urban/src/field.rs:376	at	atan2	helper
+cartalith-urban/src/field.rs:378	at	cos	helper
+cartalith-urban/src/field.rs:379	at	sin	helper
+cartalith-urban/src/field.rs:387	at	atan2	helper
+cartalith-urban/src/field.rs:401	sources_for	cos	helper
+cartalith-urban/src/field.rs:401	sources_for	sin	helper
+cartalith-urban/src/field.rs:432	sources_for	atan2	helper
+cartalith-urban/src/field.rs:434	sources_for	cos	helper
+cartalith-urban/src/field.rs:435	sources_for	sin	helper
+cartalith-urban/src/field.rs:437	sources_for	atan2	helper
+cartalith-urban/src/field.rs:460	block_outline_corners	hypot	helper
+cartalith-urban/src/field.rs:466	block_outline_corners	hypot	helper
+cartalith-urban/src/field.rs:479	block_outline_corners	atan2	helper
+cartalith-urban/src/field.rs:480	block_outline_corners	atan2	helper
+cartalith-urban/src/field.rs:506	block_mabr	atan2	helper
+cartalith-urban/src/field.rs:507	block_mabr	cos	helper
+cartalith-urban/src/field.rs:507	block_mabr	sin	helper
+cartalith-urban/src/generate.rs:398	disc_land_share	cos	helper
+cartalith-urban/src/generate.rs:398	disc_land_share	sin	helper
+cartalith-urban/src/plaza.rs:364	square_scale	powf	helper
+cartalith-urban/src/riverbank.rs:662	lay_back_street	cos	helper
+cartalith-urban/src/setback.rs:454	tobler_kmh	exp	helper
+cartalith-urban/src/stretch.rs:223	dist	hypot	helper
+cartalith-urban/src/wallhug.rs:217	ring_is_jagged	atan2	helper
+cartalith-urban/src/wallhug.rs:263	envelope	hypot	helper
+cartalith-urban/src/wallhug.rs:264	envelope	atan2	helper
+cartalith-urban/src/wallhug.rs:294	envelope	cos	helper
+cartalith-urban/src/wallhug.rs:294	envelope	sin	helper
+cartalith-urban/src/wallhug.rs:941	js_acos_clamped	acos	helper
+cartalith-urban/src/wallhug.rs:2026	total_turn	acos	helper
+cartalith-urban/src/wallhug.rs:2325	settle_on_shore	cos	helper
+cartalith-urban/src/water.rs:212	drawn_edge	cos	helper
+cartalith-urban/src/water.rs:212	drawn_edge	sin	helper
+cartalith-terrain/src/amplify.rs:412	new	exp2	std: LATER: the detail between the grid's cells, which a cut-out region is made from; the map-look lane is changing this file
+cartalith-terrain/src/amplify.rs:415	new	log2	std: LATER: the detail between the grid's cells, which a cut-out region is made from; the map-look lane is changing this file
+cartalith-terrain/src/amplify.rs:416	new	log2	std: LATER: the detail between the grid's cells, which a cut-out region is made from; the map-look lane is changing this file
+cartalith-terrain/src/amplify.rs:422	new	log2	std: LATER: the detail between the grid's cells, which a cut-out region is made from; the map-look lane is changing this file
+cartalith-terrain/src/amplify.rs:427	new	log2	std: LATER: the detail between the grid's cells, which a cut-out region is made from; the map-look lane is changing this file
+cartalith-terrain/src/amplify.rs:427	new	log2	std: LATER: the detail between the grid's cells, which a cut-out region is made from; the map-look lane is changing this file
+cartalith-terrain/src/amplify.rs:434	new	sin_cos	std: LATER: the detail between the grid's cells, which a cut-out region is made from; the map-look lane is changing this file
+cartalith-terrain/src/amplify.rs:438	new	powf	std: LATER: the detail between the grid's cells, which a cut-out region is made from; the map-look lane is changing this file
+cartalith-terrain/src/amplify.rs:487	soft_cap	tanh	std: LATER: the detail between the grid's cells, which a cut-out region is made from; the map-look lane is changing this file
+cartalith-terrain/src/amplify.rs:1089	z_base_for_tile_size	log2	std: LATER: the detail between the grid's cells, which a cut-out region is made from; the map-look lane is changing this file
+cartalith-terrain/src/analysis.rs:192	aspect	atan2	helper
+cartalith-terrain/src/belt.rs:500	fold_profile	cos	helper
+cartalith-terrain/src/belt.rs:559	fold_relief	cos	helper
+cartalith-terrain/src/belt.rs:559	fold_relief	sin	helper
+cartalith-terrain/src/belt.rs:709	foreland	sin	helper
+cartalith-terrain/src/belt.rs:725	foreland	cos	helper
+cartalith-terrain/src/belt.rs:769	subduction	exp	helper
+cartalith-terrain/src/belt.rs:875	mean_within	hypot	helper
+cartalith-terrain/src/belt.rs:980	causal_sections	hypot	helper
+cartalith-terrain/src/belt.rs:1073	margins	hypot	helper
+cartalith-terrain/src/belt.rs:1077	margins	hypot	helper
+cartalith-terrain/src/belt.rs:1140	margins	atan2	helper
+cartalith-terrain/src/belt.rs:1331	build_belt	hypot	helper
+cartalith-terrain/src/belt/structure.rs:465	wander_noise	cos	helper
+cartalith-terrain/src/belt/structure.rs:465	wander_noise	sin	helper
+cartalith-terrain/src/belt/structure.rs:472	wander_noise	cos	helper
+cartalith-terrain/src/belt/structure.rs:728	front_field	hypot	helper
+cartalith-terrain/src/belt/structure.rs:814	whalebacks	hypot	helper
+cartalith-terrain/src/belt/structure.rs:817	whalebacks	cos	helper
+cartalith-terrain/src/belt/structure.rs:867	nose	sin	helper
+cartalith-terrain/src/belt/structure.rs:867	nose	powf	helper
+cartalith-terrain/src/belt/structure.rs:869	nose	exp	helper
+cartalith-terrain/src/belt/structure.rs:917	strike_field	atan2	helper
+cartalith-terrain/src/belt/structure.rs:972	candidates	ln	helper
+cartalith-terrain/src/belt/structure.rs:988	candidates	ln	helper
+cartalith-terrain/src/belt/structure.rs:988	candidates	ln	helper
+cartalith-terrain/src/belt/structure.rs:993	candidates	exp	helper
+cartalith-terrain/src/belt/structure.rs:1055	place	cos	helper
+cartalith-terrain/src/belt/structure.rs:1055	place	sin	helper
+cartalith-terrain/src/belt/structure.rs:1073	place	cos	helper
+cartalith-terrain/src/belt/structure.rs:1073	place	sin	helper
+cartalith-terrain/src/belt/structure.rs:1085	place	hypot	helper
+cartalith-terrain/src/belt/structure.rs:1177	ndtri	ln	helper
+cartalith-terrain/src/belt/structure.rs:1179	ndtri	ln	helper
+cartalith-terrain/src/belt/structure.rs:1192	strike_share	cos	helper
+cartalith-terrain/src/belt/structure.rs:1199	strike_share	hypot	helper
+cartalith-terrain/src/belt/structure.rs:1205	strike_share	cos	helper
+cartalith-terrain/src/belt/structure.rs:1205	strike_share	sin	helper
+cartalith-terrain/src/belt/structure.rs:1228	crest_loops	atan2	helper
+cartalith-terrain/src/belt/structure.rs:1229	crest_loops	atan2	helper
+cartalith-terrain/src/belt/structure/flank.rs:240	piece	atan2	helper
+cartalith-terrain/src/belt/structure/flank.rs:241	piece	cos	helper
+cartalith-terrain/src/belt/structure/flank.rs:241	piece	sin	helper
+cartalith-terrain/src/crater_age.rs:155	by_size	exp	helper
+cartalith-terrain/src/edifice_furrows.rs:188	edifice_furrow_at	hypot	std: draw only: the furrows a close-up tile shows on a volcano; the land keeps its own heights
+cartalith-terrain/src/edifice_furrows.rs:200	edifice_furrow_at	atan2	std: draw only: the furrows a close-up tile shows on a volcano; the land keeps its own heights
+cartalith-terrain/src/edifice_pits.rs:146	from_volcanic_field	hypot	helper
+cartalith-terrain/src/edifice_pits.rs:183	with_ages	hypot	helper
+cartalith-terrain/src/edifice_pits.rs:235	flank_mask_from_volcanic_field	hypot	helper
+cartalith-terrain/src/foreland.rs:267	factors_at	exp	helper
+cartalith-terrain/src/geology.rs:986	build_geology	hypot	helper
+cartalith-terrain/src/geology/beds.rs:410	band	hypot	helper
+cartalith-terrain/src/lava_flows.rs:414	turn_toward	atan2	helper
+cartalith-terrain/src/lava_flows.rs:424	rotate	sin_cos	helper
+cartalith-terrain/src/lava_flows.rs:430	normalise	hypot	helper
+cartalith-terrain/src/lava_flows.rs:471	walk	hypot	helper
+cartalith-terrain/src/lava_flows.rs:519	walk	hypot	helper
+cartalith-terrain/src/lava_flows.rs:579	fissure	cos	helper
+cartalith-terrain/src/lava_flows.rs:579	fissure	sin	helper
+cartalith-terrain/src/lava_flows.rs:581	fissure	powf	helper
+cartalith-terrain/src/lava_flows.rs:630	fissure	powf	helper
+cartalith-terrain/src/lava_flows.rs:719	lava_benches	hypot	helper
+cartalith-terrain/src/lava_flows.rs:796	trace	log10	helper
+cartalith-terrain/src/lava_flows.rs:812	trace	powf	helper
+cartalith-terrain/src/lava_flows.rs:817	trace	powf	helper
+cartalith-terrain/src/lava_flows.rs:826	trace	cos	helper
+cartalith-terrain/src/lava_flows.rs:826	trace	sin	helper
+cartalith-terrain/src/lava_flows.rs:838	trace	powf	helper
+cartalith-terrain/src/lava_flows.rs:846	trace	powf	helper
+cartalith-terrain/src/lava_flows.rs:849	trace	powf	helper
+cartalith-terrain/src/lava_flows.rs:908	hits_at	hypot	helper
+cartalith-terrain/src/lib.rs:591	assign_plates	log2	helper
+cartalith-terrain/src/lib.rs:875	stress_edge	hypot	helper
+cartalith-terrain/src/lib.rs:1297	compute_height	exp	helper
+cartalith-terrain/src/lib.rs:1885	edifice_cone	powf	helper
+cartalith-terrain/src/lib.rs:1885	edifice_cone	powf	helper
+cartalith-terrain/src/lib.rs:1977	aged	powf	helper
+cartalith-terrain/src/lib.rs:1977	aged	powf	helper
+cartalith-terrain/src/lib.rs:2935	stamp_one_volcano	hypot	helper
+cartalith-terrain/src/lib.rs:2942	stamp_one_volcano	powf	helper
+cartalith-terrain/src/lib.rs:3362	place_province_volcanoes	hypot	helper
+cartalith-terrain/src/lib.rs:3402	place_province_volcanoes	hypot	helper
+cartalith-terrain/src/lib.rs:3424	place_province_volcanoes	cos	helper
+cartalith-terrain/src/lib.rs:3425	place_province_volcanoes	sin	helper
+cartalith-terrain/src/lib.rs:3453	place_province_volcanoes	hypot	helper
+cartalith-terrain/src/lib.rs:3867	stamp_one_crater	hypot	helper
+cartalith-terrain/src/lib.rs:3886	stamp_one_crater	cos	helper
+cartalith-terrain/src/lib.rs:4038	crater_lambda	powf	helper
+cartalith-terrain/src/lib.rs:4061	poisson_sample	exp	helper
+cartalith-terrain/src/lib.rs:4077	poisson_sample	ln	helper
+cartalith-terrain/src/lib.rs:4077	poisson_sample	cos	helper
+cartalith-terrain/src/lib.rs:4136	crater_diameter_km	powf	helper
+cartalith-terrain/src/lib.rs:4141	crater_diameter_km	powf	helper
+cartalith-terrain/src/lib.rs:4384	place_craters	powf	helper
+cartalith-terrain/src/lib.rs:4388	place_craters	hypot	helper
+cartalith-terrain/src/lib.rs:4871	orogeny_g	exp	helper
+cartalith-terrain/src/lib.rs:4989	build_orogeny_field	hypot	helper
+cartalith-terrain/src/lib.rs:5025	build_orogeny_field	hypot	helper
+cartalith-terrain/src/lib.rs:5055	build_orogeny_field	cos	helper
+cartalith-terrain/src/lib.rs:5069	build_orogeny_field	exp	helper
+cartalith-terrain/src/lib.rs:5070	build_orogeny_field	exp	helper
+cartalith-terrain/src/planet_window.rs:152	coast_detail_km	powf	helper
+cartalith-terrain/src/rift_trend.rs:132	rift_trend	atan2	helper
+cartalith-terrain/src/rift_trend.rs:139	rift_trend	hypot	helper
+cartalith-terrain/src/rift_trend.rs:142	rift_trend	atan2	helper
+cartalith-terrain/src/sculpt.rs:1206	meander	sin	helper
+cartalith-terrain/src/sculpt.rs:1206	meander	sin	helper
+cartalith-terrain/src/sculpt.rs:1762	eval	powf	helper
+cartalith-terrain/src/sculpt.rs:1783	eval	exp	helper
+cartalith-terrain/src/sculpt.rs:1827	eval	powf	helper
+cartalith-terrain/src/sculpt.rs:1841	eval	cos	helper
+cartalith-terrain/src/sculpt.rs:1895	eval	powf	helper
+cartalith-terrain/src/sculpt.rs:1974	freehand_shape	exp	helper
+cartalith-terrain/src/sculpt.rs:2007	freehand_shape	powf	helper
+cartalith-terrain/src/tile_render.rs:204	render_height_tile_rgba	cos	std: draw only: the direction of the light over a tile's picture
+cartalith-terrain/src/tile_render.rs:204	render_height_tile_rgba	sin	std: draw only: the direction of the light over a tile's picture
+cartalith-terrain/src/tile_render.rs:204	render_height_tile_rgba	cos	std: draw only: the direction of the light over a tile's picture
+cartalith-terrain/src/tile_render.rs:204	render_height_tile_rgba	cos	std: draw only: the direction of the light over a tile's picture
+cartalith-terrain/src/tile_render.rs:204	render_height_tile_rgba	sin	std: draw only: the direction of the light over a tile's picture
+cartalith-terrain/src/tile_render.rs:266	shade_tile	cos	std: draw only: the direction of the light over a tile's picture
+cartalith-terrain/src/tile_render.rs:266	shade_tile	sin	std: draw only: the direction of the light over a tile's picture
+cartalith-terrain/src/tile_render.rs:266	shade_tile	cos	std: draw only: the direction of the light over a tile's picture
+cartalith-terrain/src/tile_render.rs:266	shade_tile	cos	std: draw only: the direction of the light over a tile's picture
+cartalith-terrain/src/tile_render.rs:266	shade_tile	sin	std: draw only: the direction of the light over a tile's picture
+cartalith-terrain/src/vector.rs:416	trace_ridgelines	hypot	helper
+cartalith-terrain/src/volcano_attr.rs:77	legacy_age_years	powf	helper
+cartalith-terrain/src/volcano_attr.rs:112	respread_age_years	log10	helper
+cartalith-terrain/src/volcano_attr.rs:119	respread_age_years	powf	helper
+cartalith-terrain/src/volcano_attr.rs:197	active_youth	log10	helper
+cartalith-terrain/src/volcano_attr.rs:198	active_youth	log10	helper
+cartalith-terrain/src/volcano_attr.rs:396	stands_over_the_line	hypot	helper
+cartalith-terrain/src/volcano_attr.rs:490	winner_at	hypot	helper
+cartalith-terrain/src/volcano_attr.rs:521	top2_at	hypot	helper
+cartalith-terrain/src/volcano_attr.rs:558	owner_of	hypot	helper
+cartalith-terrain/src/volcano_kinds.rs:210	reprofile_calderas	hypot	helper
+cartalith-terrain/src/volcano_kinds.rs:330	apart	hypot	helper
+cartalith-terrain/src/volcano_kinds.rs:531	late_kinds	cos	helper
+cartalith-terrain/src/volcano_kinds.rs:531	late_kinds	sin	helper
+cartalith-terrain/src/volcano_kinds.rs:534	late_kinds	cos	helper
+cartalith-terrain/src/volcano_kinds.rs:534	late_kinds	sin	helper
+cartalith-terrain/src/volcano_kinds.rs:701	late_kinds	hypot	helper
+cartalith-terrain/src/volcano_kinds.rs:875	ellipse_on_land	cos	helper
+cartalith-terrain/src/volcano_kinds.rs:875	ellipse_on_land	sin	helper
+cartalith-terrain/src/volcano_kinds.rs:876	ellipse_on_land	cos	helper
+cartalith-terrain/src/volcano_kinds.rs:876	ellipse_on_land	sin	helper
+cartalith-terrain/src/volcano_kinds.rs:876	ellipse_on_land	sin	helper
+cartalith-terrain/src/volcano_kinds.rs:876	ellipse_on_land	cos	helper
+cartalith-terrain/src/volcano_kinds.rs:930	supervolcano_site	hypot	helper
+cartalith-terrain/src/volcano_kinds.rs:982	rim_push	atan2	helper
+cartalith-terrain/src/volcano_kinds.rs:1045	stamp_supervolcano	cos	helper
+cartalith-terrain/src/volcano_kinds.rs:1045	stamp_supervolcano	sin	helper
+cartalith-erosion/src/construction.rs:502	subcell_edge_factor	hypot	helper
+cartalith-erosion/src/construction.rs:633	construct_with_budget	powf	helper
+cartalith-erosion/src/lib.rs:216	droplet_kernel	hypot	helper
+cartalith-erosion/src/lib.rs:442	critical_talus	tan	helper
+cartalith-erosion/src/lib.rs:506	d8_table	hypot	helper
+cartalith-erosion/src/lib.rs:771	kappa_multiplier	powf	helper
+cartalith-erosion/src/lib.rs:1035	stream_power_core_with	powf	helper
+cartalith-erosion/src/lib.rs:1260	mfd_area_scatter_serial	powf	helper
+cartalith-erosion/src/lib.rs:1283	mfd_area_scatter_serial	powf	helper
+cartalith-erosion/src/lib.rs:1338	mfd_area_scatter_blocked	powf	helper
+cartalith-erosion/src/lib.rs:1782	stream_power_routing	powf	helper
+cartalith-erosion/src/lib.rs:1793	stream_power_routing	powf	helper
+cartalith-erosion/src/passes.rs:665	table	powf	helper
+cartalith-erosion/src/passes.rs:685	gamma_multiplier	powf	helper
+cartalith-erosion/src/passes.rs:692	rho_multiplier	powf	helper
+cartalith-erosion/src/passes.rs:925	glacial_core	powf	helper
+cartalith-engine/src/continuous_lod.rs:175	entry_gain	log2	std: draw only: which level of map tiles is shown, and how it fades in
+cartalith-engine/src/continuous_lod.rs:232	boost_level	log2	std: draw only: which level of map tiles is shown, and how it fades in
+cartalith-engine/src/geo_clock.rs:76	f_saturating	exp	helper
+cartalith-engine/src/geo_clock.rs:76	f_saturating	exp	helper
+cartalith-engine/src/geo_clock.rs:93	mantle_thickness_m	exp	helper
+cartalith-engine/src/geo_clock.rs:93	mantle_thickness_m	ln	helper
+cartalith-engine/src/importance.rs:582	clipped_length	hypot	std: draw only: in which order map tiles of one level are made
+cartalith-engine/src/lib.rs:3803	peak_law	powf	helper
+cartalith-engine/src/lib.rs:3803	peak_law	exp	helper
+cartalith-engine/src/lib.rs:3803	peak_law	exp	helper
+cartalith-engine/src/plates.rs:26	raw_plates	ln	helper
+cartalith-engine/src/plates.rs:26	raw_plates	ln	helper
+cartalith-engine/src/stages/relief.rs:667	old_volcano_kinds	atan2	helper
+cartalith-spatial/src/colour_paint.rs:991	prepare	hypot	std: draw only: how a stored colour mark is painted; the mark keeps its own points
+cartalith-spatial/src/colour_paint.rs:1339	covers_bucket	hypot	std: draw only: how a stored colour mark is painted; the mark keeps its own points
+cartalith-spatial/src/colour_paint/fill.rs:270	rim_of	cos	helper
+cartalith-spatial/src/colour_paint/fill.rs:270	rim_of	sin	helper
+cartalith-spatial/src/colour_paint/fill.rs:313	pour_point	hypot	helper
+cartalith-spatial/src/colour_paint/fill.rs:413	capped	hypot	helper
+cartalith-spatial/src/colour_paint/material.rs:239	new	powf	std: draw only: the colours inside a stored lava mark
+cartalith-spatial/src/colour_paint/material.rs:293	base_heat	powf	std: draw only: the colours inside a stored lava mark
+cartalith-spatial/src/colour_paint/material.rs:324	sample	powf	std: draw only: the colours inside a stored lava mark
+cartalith-spatial/src/measure.rs:73	measure	hypot	helper
+cartalith-spatial/src/pyramid.rs:115	pyramid_level_for_zoom	log2	std: draw only: which level of map tiles fits the zoom
+cartalith-spatial/src/stroke.rs:582	sample_dab	hypot	helper
+cartalith-spatial/src/stroke.rs:605	smooth	hypot	helper
+cartalith-spatial/src/stroke.rs:627	walk	hypot	helper
+cartalith-spatial/src/stroke.rs:667	control	hypot	helper
+cartalith-spatial/src/stroke.rs:692	emit	atan2	helper
+cartalith-spatial/src/stroke.rs:762	symmetry_copy	cos	helper
+cartalith-spatial/src/stroke.rs:762	symmetry_copy	sin	helper
+cartalith-spatial/src/stroke.rs:777	symmetry_copy	sin_cos	helper
+cartalith-gpu/src/affordance.rs:442	resource_potentials_grid_gpu_with	ln	helper
+cartalith-gpu/src/lib.rs:2418	dispatch_gpu_assign_plates	log2	helper
+cartalith-gpu/src/lib.rs:2702	dispatch_gpu_flow	log2	helper
+cartalith-gpu/src/lib.rs:2931	gpu_height_grid_cpu	exp	helper
+cartalith-knowledge/src/bm25.rs:198	idf	ln	std: talk only: how rare a word is, for the order of search results
+cartalith-llm/src/action_tools.rs:256	ranked	ln	std: talk only: the order in which the assistant is shown its actions
+cartalith-llm/src/edit_actions.rs:315	axis_words	atan2	std: talk only: a compass word in a sentence
+cartalith-llm/src/grounding.rs:346	check	log10	std: talk only: whether a number in an answer is a rounded one
+cartalith-llm/src/place_facts.rs:169	bearing	atan2	std: talk only: distances and directions the assistant reads out about a place
+cartalith-llm/src/place_facts.rs:176	distance_km	hypot	std: talk only: distances and directions the assistant reads out about a place
+cartalith-llm/src/place_facts.rs:215	sample_points	hypot	std: talk only: distances and directions the assistant reads out about a place
+cartalith-llm/src/place_facts.rs:274	select_neighbours	hypot	std: talk only: distances and directions the assistant reads out about a place
+cartalith-llm/src/place_facts.rs:905	survey	hypot	std: talk only: distances and directions the assistant reads out about a place
+cartalith-llm/src/place_facts.rs:1055	river_distance_km	hypot	std: talk only: distances and directions the assistant reads out about a place
+cartalith-llm/src/place_facts.rs:1062	river_distance_km	hypot	std: talk only: distances and directions the assistant reads out about a place
+cartalith-llm/src/place_facts.rs:1087	landmarks	hypot	std: talk only: distances and directions the assistant reads out about a place
+cartalith-godot/src/adjust.rs:455	levels_channel	powf	std: draw only: colour adjustment of the picture
+cartalith-godot/src/adjust.rs:571	eotf	powf	std: draw only: colour adjustment of the picture
+cartalith-godot/src/adjust.rs:578	oetf	powf	std: draw only: colour adjustment of the picture
+cartalith-godot/src/adjust.rs:586	srgb_to_oklab	cbrt	std: draw only: colour adjustment of the picture
+cartalith-godot/src/adjust.rs:586	srgb_to_oklab	cbrt	std: draw only: colour adjustment of the picture
+cartalith-godot/src/adjust.rs:586	srgb_to_oklab	cbrt	std: draw only: colour adjustment of the picture
+cartalith-godot/src/adjust.rs:626	hsl_oklch	sin_cos	std: draw only: colour adjustment of the picture
+cartalith-godot/src/bank_site.rs:140	reach_widths	hypot	helper
+cartalith-godot/src/bank_site.rs:184	segment_hit	hypot	helper
+cartalith-godot/src/bank_site.rs:443	near_market	cos	helper
+cartalith-godot/src/bank_site.rs:443	near_market	sin	helper
+cartalith-godot/src/bank_site.rs:467	bank_point_at_gap	hypot	helper
+cartalith-godot/src/bank_site.rs:487	bank_point_at_gap	atan2	helper
+cartalith-godot/src/bank_site.rs:494	bank_point_at_gap	cos	helper
+cartalith-godot/src/bank_site.rs:494	bank_point_at_gap	sin	helper
+cartalith-godot/src/bank_site.rs:603	origin_point	hypot	helper
+cartalith-godot/src/bank_site.rs:960	attach_ends	hypot	helper
+cartalith-godot/src/bank_site.rs:1017	finish_end	hypot	helper
+cartalith-godot/src/bank_site.rs:1033	finish_end	hypot	helper
+cartalith-godot/src/bank_site.rs:1056	finish_end	hypot	helper
+cartalith-godot/src/bank_site.rs:1165	route_drawn	hypot	helper
+cartalith-godot/src/bank_site.rs:2002	town_bank_census	hypot	std: measurement only: censuses of towns beside rivers
+cartalith-godot/src/bank_site.rs:2414	bank_census	hypot	std: measurement only: censuses of towns beside rivers
+cartalith-godot/src/bank_site.rs:2461	bank_snap_census	hypot	std: measurement only: censuses of towns beside rivers
+cartalith-godot/src/colour_import.rs:357	srgb_oetf	powf	std: draw only: the colours of an imported picture
+cartalith-godot/src/export_raster.rs:246	file_model_scale	powf	std: talk only: the expected size of an export file
+cartalith-godot/src/export_raster.rs:246	file_model_scale	powf	std: talk only: the expected size of an export file
+cartalith-godot/src/export_raster.rs:317	jpeg_quality_factor	log2	std: talk only: the expected size of an export file
+cartalith-godot/src/export_raster.rs:318	jpeg_quality_factor	ln	std: talk only: the expected size of an export file
+cartalith-godot/src/export_raster.rs:318	jpeg_quality_factor	ln	std: talk only: the expected size of an export file
+cartalith-godot/src/export_raster.rs:318	jpeg_quality_factor	exp	std: talk only: the expected size of an export file
+cartalith-godot/src/export_raster.rs:327	jpeg_quality_factor	ln	std: talk only: the expected size of an export file
+cartalith-godot/src/export_raster.rs:327	jpeg_quality_factor	ln	std: talk only: the expected size of an export file
+cartalith-godot/src/export_raster.rs:327	jpeg_quality_factor	exp	std: talk only: the expected size of an export file
+cartalith-godot/src/info_tile.rs:272	synthesize_info_tile	hypot	std: draw only: the slope colours of an information layer
+cartalith-godot/src/infra_tools_bridge.rs:948	leg_sections	hypot	helper
+cartalith-godot/src/infra_tools_bridge.rs:1073	way_drag_finish	hypot	helper
+cartalith-godot/src/infra_tools_bridge.rs:1352	compass_bearing	atan2	std: talk only: the direction the measuring tool shows
+cartalith-godot/src/label_bridge.rs:1313	handle_circles_scaled	cos	std: draw only: where a selected label's handles are
+cartalith-godot/src/label_bridge.rs:1313	handle_circles_scaled	sin	std: draw only: where a selected label's handles are
+cartalith-godot/src/lib.rs:5269	coarse_ocean_wind_fields	hypot	helper
+cartalith-godot/src/lod_bridge.rs:291	max_level_for_map	log2	std: draw only: which level of map tiles is shown
+cartalith-godot/src/lod_bridge.rs:407	continuous_level	log2	std: draw only: which level of map tiles is shown
+cartalith-godot/src/lod_sweep.rs:119	linearize	powf	std: measurement only: the lightness of drawn tiles
+cartalith-godot/src/lod_sweep.rs:156	lstar_lut	cbrt	std: measurement only: the lightness of drawn tiles
+cartalith-godot/src/measure_bridge.rs:238	section_profile	hypot	std: talk only: the measuring tool's slopes and lengths over the ground
+cartalith-godot/src/measure_bridge.rs:287	sample_along	atan	std: talk only: the measuring tool's slopes and lengths over the ground
+cartalith-godot/src/measure_bridge.rs:633	vertical_measure	hypot	std: talk only: the measuring tool's slopes and lengths over the ground
+cartalith-godot/src/measure_bridge.rs:635	vertical_measure	atan	std: talk only: the measuring tool's slopes and lengths over the ground
+cartalith-godot/src/measure_bridge.rs:687	chain_relief	hypot	std: talk only: the measuring tool's slopes and lengths over the ground
+cartalith-godot/src/pack.rs:528	slope_at	hypot	std: draw only: where a map picture shows marsh icons
+cartalith-godot/src/print_gamut.rs:217	linear_rgb	powf	std: draw only: which colours a printer can reach
+cartalith-godot/src/print_gamut.rs:217	linear_rgb	powf	std: draw only: which colours a printer can reach
+cartalith-godot/src/print_gamut.rs:559	srgb_eotf	powf	std: draw only: which colours a printer can reach
+cartalith-godot/src/print_gamut.rs:566	linear_srgb_to_lab	cbrt	std: draw only: which colours a printer can reach
+cartalith-godot/src/print_gamut.rs:597	ciede2000	hypot	std: draw only: which colours a printer can reach
+cartalith-godot/src/print_gamut.rs:598	ciede2000	hypot	std: draw only: which colours a printer can reach
+cartalith-godot/src/print_gamut.rs:604	ciede2000	hypot	std: draw only: which colours a printer can reach
+cartalith-godot/src/print_gamut.rs:605	ciede2000	hypot	std: draw only: which colours a printer can reach
+cartalith-godot/src/print_gamut.rs:610	ciede2000	atan2	std: draw only: which colours a printer can reach
+cartalith-godot/src/print_gamut.rs:630	ciede2000	sin	std: draw only: which colours a printer can reach
+cartalith-godot/src/print_gamut.rs:642	ciede2000	cos	std: draw only: which colours a printer can reach
+cartalith-godot/src/print_gamut.rs:642	ciede2000	cos	std: draw only: which colours a printer can reach
+cartalith-godot/src/print_gamut.rs:643	ciede2000	cos	std: draw only: which colours a printer can reach
+cartalith-godot/src/print_gamut.rs:644	ciede2000	cos	std: draw only: which colours a printer can reach
+cartalith-godot/src/print_gamut.rs:645	ciede2000	exp	std: draw only: which colours a printer can reach
+cartalith-godot/src/print_gamut.rs:652	ciede2000	sin	std: draw only: which colours a printer can reach
+cartalith-godot/src/print_sheet.rs:185	nice_floor	powf	std: draw only: the scale bar and the scale text of a printed sheet
+cartalith-godot/src/print_sheet.rs:185	nice_floor	log10	std: draw only: the scale bar and the scale text of a printed sheet
+cartalith-godot/src/print_sheet.rs:192	ratio_text	powf	std: draw only: the scale bar and the scale text of a printed sheet
+cartalith-godot/src/print_sheet.rs:192	ratio_text	log10	std: draw only: the scale bar and the scale text of a printed sheet
+cartalith-godot/src/render.rs:4216	build_svf	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4217	build_svf	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4271	build_sun_shadow	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4271	build_sun_shadow	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4272	build_sun_shadow	tan	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4394	build_hydro_wetness	ln	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4394	build_hydro_wetness	ln	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4395	build_hydro_wetness	ln	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4506	build_crest	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4718	build_lights	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4718	build_lights	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4720	build_lights	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4720	build_lights	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4720	build_lights	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4720	build_lights	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4720	build_lights	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4752	multi_sun_from_normal	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4752	multi_sun_from_normal	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4752	multi_sun_from_normal	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4752	multi_sun_from_normal	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4752	multi_sun_from_normal	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4753	multi_sun_from_normal	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4753	multi_sun_from_normal	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4753	multi_sun_from_normal	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4753	multi_sun_from_normal	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4753	multi_sun_from_normal	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4846	sea_shade_from	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4846	sea_shade_from	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4846	sea_shade_from	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4846	sea_shade_from	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4846	sea_shade_from	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4856	sea_shade_from	hypot	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:4856	sea_shade_from	hypot	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:5591	canopy_scale	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:5591	canopy_scale	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:5990	slope_at	hypot	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6025	vignette_at	hypot	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6080	shade	hypot	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6080	shade	hypot	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6098	shade	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6098	shade	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6098	shade	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6098	shade	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6098	shade	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6192	vignette_at_f	hypot	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6562	litho_microtexture	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6563	litho_microtexture	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6564	litho_microtexture	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6585	geo_exposure	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6629	apply_ice_cover	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6901	material_weights	exp	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6902	material_weights	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6902	material_weights	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6902	material_weights	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6903	material_weights	exp	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6907	material_weights	exp	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6908	material_weights	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6908	material_weights	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6908	material_weights	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6910	material_weights	exp	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:6921	material_weights	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:7358	apply_canopy	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:7386	rock_slope_mix	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:7399	rock_slope_mix_deg	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:7584	toon_flat_shade	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:7728	flat_land_light	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:7731	flat_land_light	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:7856	land_color	atan	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:8216	land_color	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:8355	land_color	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:8445	land_color	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:8517	land_color	hypot	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:8517	land_color	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:8745	tanaka_facing	hypot	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:8750	tanaka_facing	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:8750	tanaka_facing	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:8935	apply_npr	hypot	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:8939	apply_npr	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:8963	apply_npr	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:8965	apply_npr	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:8968	apply_npr	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:9003	apply_npr	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:9003	apply_npr	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:9065	apply_waves	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:9747	delta	exp	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:10423	gamma_channel	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:10430	grade_pixel	exp2	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:10607	srgb_eotf	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:10617	srgb_oetf	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:10821	cell_color_river	ln	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:11334	land_px	ln	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:12831	detail_scale_u	log2	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:12956	crest_step_for_scale	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:12985	tile_river_thresh	powf	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:13470	tile_cryo_samples	hypot	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:13488	tile_cryo_samples	ln	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:13714	micro_relief_tone	tanh	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:14067	ridge_slope_gate	atan	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:14118	rock_styled_tile	hypot	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:14480	render_biome_tile_rgba_water	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:14480	render_biome_tile_rgba_water	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:14480	render_biome_tile_rgba_water	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:14480	render_biome_tile_rgba_water	cos	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:14480	render_biome_tile_rgba_water	sin	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:14801	render_biome_tile_rgba_water	hypot	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:14811	render_biome_tile_rgba_water	ln	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:15008	render_biome_tile_rgba_water	exp	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/render.rs:15510	keep_maar_lakes	hypot	std: draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file
+cartalith-godot/src/river_delta.rs:618	downhill	atan2	std: draw only: the arms of a drawn delta; towns read the river without them (`bank_site::StrokeIndex`)
+cartalith-godot/src/river_delta.rs:762	grow	sin	std: draw only: the arms of a drawn delta; towns read the river without them (`bank_site::StrokeIndex`)
+cartalith-godot/src/river_delta.rs:763	grow	cos	std: draw only: the arms of a drawn delta; towns read the river without them (`bank_site::StrokeIndex`)
+cartalith-godot/src/river_delta.rs:763	grow	sin	std: draw only: the arms of a drawn delta; towns read the river without them (`bank_site::StrokeIndex`)
+cartalith-godot/src/river_delta.rs:1041	delta_fans	atan2	std: draw only: the arms of a drawn delta; towns read the river without them (`bank_site::StrokeIndex`)
+cartalith-godot/src/river_delta.rs:1252	shape_of	atan2	std: draw only: the arms of a drawn delta; towns read the river without them (`bank_site::StrokeIndex`)
+cartalith-godot/src/river_delta.rs:1278	shape_of	atan2	std: draw only: the arms of a drawn delta; towns read the river without them (`bank_site::StrokeIndex`)
+cartalith-godot/src/river_meander.rs:156	display_meander	sin	helper
+cartalith-godot/src/river_realism.rs:61	hydraulic_full_width	powf	helper
+cartalith-godot/src/river_realism.rs:128	tone_order	powf	std: draw only: the colour of a river by its rank
+cartalith-godot/src/river_straight.rs:60	straight_stats	atan2	std: measurement only: how straight drawn rivers are
+cartalith-godot/src/river_straight.rs:153	comb_stats	cos	std: measurement only: how straight drawn rivers are
+cartalith-godot/src/river_stroke.rs:1415	visible_share_at	powf	std: draw only: how many rivers show at a zoom
+cartalith-godot/src/river_stroke.rs:1415	visible_share_at	ln	std: draw only: how many rivers show at a zoom
+cartalith-godot/src/river_stroke.rs:1415	visible_share_at	ln	std: draw only: how many rivers show at a zoom
+cartalith-godot/src/rock_detail_bridge.rs:176	steepest	hypot	std: draw only: which spot a rock picture is taken of
+cartalith-godot/src/sample_bridge.rs:371	slope_at	hypot	std: talk and draw only: the readout under the pointer and the information layers
+cartalith-godot/src/sample_bridge.rs:400	aspect_of_gradient	atan2	std: talk and draw only: the readout under the pointer and the information layers
+cartalith-godot/src/sample_bridge.rs:450	boundary_dist_cells	hypot	std: talk and draw only: the readout under the pointer and the information layers
+cartalith-godot/src/sample_bridge.rs:664	sample_cell	atan	std: talk and draw only: the readout under the pointer and the information layers
+cartalith-godot/src/sample_bridge.rs:1378	flow_log_max	ln	std: talk and draw only: the readout under the pointer and the information layers
+cartalith-godot/src/sample_bridge.rs:1388	flow_px	ln	std: talk and draw only: the readout under the pointer and the information layers
+cartalith-godot/src/sample_bridge.rs:1390	flow_px	powf	std: talk and draw only: the readout under the pointer and the information layers
+cartalith-godot/src/sample_bridge.rs:1410	slope_px	atan	std: talk and draw only: the readout under the pointer and the information layers
+cartalith-godot/src/sample_bridge.rs:1421	aspect_px	hypot	std: talk and draw only: the readout under the pointer and the information layers
+cartalith-godot/src/sample_bridge.rs:1421	aspect_px	atan	std: talk and draw only: the readout under the pointer and the information layers
+cartalith-godot/src/sample_bridge.rs:2277	debug_raster_with	hypot	std: talk and draw only: the readout under the pointer and the information layers
+cartalith-godot/src/sample_bridge.rs:2280	debug_raster_with	atan2	std: talk and draw only: the readout under the pointer and the information layers
+cartalith-godot/src/town_layout_bridge.rs:528	town_at	hypot	helper
+cartalith-godot/src/town_layout_bridge.rs:872	changed_share	hypot	std: talk only: the share of houses a new plan would change, shown before the user decides
+cartalith-godot/src/town_measures.rs:137	bank_frontage	hypot	std: measurement only: town censuses; nothing generates from it
+cartalith-godot/src/town_measures.rs:152	bank_frontage	hypot	std: measurement only: town censuses; nothing generates from it
+cartalith-godot/src/town_measures.rs:157	bank_frontage	hypot	std: measurement only: town censuses; nothing generates from it
+cartalith-godot/src/town_measures.rs:330	footprint_over_parts	hypot	std: measurement only: town censuses; nothing generates from it
+cartalith-godot/src/town_measures.rs:364	footprint_over_parts	hypot	std: measurement only: town censuses; nothing generates from it
+cartalith-godot/src/town_measures.rs:395	footprint_over_parts	hypot	std: measurement only: town censuses; nothing generates from it
+cartalith-godot/src/town_measures.rs:407	footprint_over_parts	hypot	std: measurement only: town censuses; nothing generates from it
+cartalith-godot/src/valley_shade.rs:450	recut_run	hypot	std: draw only: the ground the light is worked out on; the land keeps its own heights
+cartalith-godot/src/valley_shade.rs:493	recut_run	hypot	std: draw only: the ground the light is worked out on; the land keeps its own heights
+cartalith-godot/src/volcano_look.rs:299	from_hit	log10	std: draw only: the colours of volcanoes and lava
+cartalith-godot/src/volcano_look.rs:698	trap_riser	tan	std: draw only: the colours of volcanoes and lava
+cartalith-godot/src/volcano_look.rs:882	flow_px	log10	std: draw only: the colours of volcanoes and lava

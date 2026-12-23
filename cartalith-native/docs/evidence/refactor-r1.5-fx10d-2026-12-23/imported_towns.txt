@@ -1,0 +1,13 @@
+same towns True 514
+55501-made snap=true towns 42 rotated 0 | angle 0 | plan 2 | site digest 0 | place or people 0
+55501-made snap=false towns 42 rotated 0 | angle 0 | plan 1 | site digest 0 | place or people 0
+55501-imported snap=true towns 44 rotated 22 | angle 0 | plan 6 | site digest 0 | place or people 0
+55501-imported snap=false towns 44 rotated 22 | angle 0 | plan 7 | site digest 0 | place or people 0
+90210-made snap=true towns 44 rotated 0 | angle 0 | plan 1 | site digest 0 | place or people 0
+90210-made snap=false towns 44 rotated 0 | angle 0 | plan 3 | site digest 0 | place or people 0
+90210-imported snap=true towns 44 rotated 39 | angle 0 | plan 6 | site digest 0 | place or people 0
+90210-imported snap=false towns 44 rotated 39 | angle 0 | plan 8 | site digest 0 | place or people 0
+7701-made snap=true towns 41 rotated 0 | angle 0 | plan 1 | site digest 0 | place or people 0
+7701-made snap=false towns 41 rotated 0 | angle 0 | plan 1 | site digest 0 | place or people 0
+7701-imported snap=true towns 42 rotated 26 | angle 0 | plan 5 | site digest 0 | place or people 0
+7701-imported snap=false towns 42 rotated 26 | angle 0 | plan 7 | site digest 0 | place or people 0
