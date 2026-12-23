@@ -3511,6 +3511,14 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     - **The sediment cover (C-10, `geology_cover`) goes live with the towns on the real rock (C-8), once its checks have passed**, the
       mountain belt bars first (on the four sheets of `refactor-r1.5-c10-2026-12-23/`). If the mountains get worse it goes back to the
       owner. Named and accepted: belts get lower in places, and all land changes once at the next generation.
+50. **The code clean-up (R2 to R4), after `refactor-r2-prep-2026-12-23/` and Fable's review of it** (owner, 2026-12-23, question dialog):
+    - **It waits until every world change is live.** Nothing of it starts before, the proof tool included.
+    - **T5, the split of `cartalith-godot`: "Safe first, the full design later."** First the review's cheaper target: fields into
+      `WorldSession`, free helpers out unchanged, function bodies only from `self.` to `self.s.`, proved by a script. The designed
+      rewrite of the bodies comes afterwards as a step of its own.
+    - **T2-e, T3-e and T5-f are dropped** (they only move test harnesses, about 15,500 lines).
+    - **RR-5: a very old project that is generated again takes today's rules for the land**, so the 18 generation-only switches can go.
+      Rules that act on opening (towns, planner, lakes, labels, armies) stay. Opening a project never changes anything.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
