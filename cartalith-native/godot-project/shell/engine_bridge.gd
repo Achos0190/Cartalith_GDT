@@ -3681,7 +3681,16 @@ func save_project(path: String, extra_documents: Dictionary = {},
 func close_world() -> void:
 	if generating:
 		return
+	## The asset library belongs to the device, not to the world: what the old engine has not written yet goes to disk, and
+	## the new one opens the same folder and reads it back. Until 2026-12-23 the new engine had no folder, so nothing added
+	## after a close was kept.
+	if _library_dir != "":
+		var r := as_store_sync(0)
+		if not bool(r.get("ok", false)):
+			push_warning("Cartalith: the asset library could not be written before the project closed (%s)." % String(r.get("error", "unknown")))
 	world_gen = WorldGen.new()
+	if _library_dir != "":
+		as_store_open(_library_dir, "")
 	_apply_sprite_filters()
 	has_world = false
 	_held = false
@@ -5593,7 +5602,13 @@ func as_store_open(dir: String, legacy_pins: String) -> Dictionary:
 		return {"ok": false, "error": _BUSY_TEXT}
 	if not _has("as_store_open"):
 		return {"ok": false, "error": "This action is not available in this version of Cartalith."}
-	return world_gen.as_store_open(dir, legacy_pins)
+	var r: Dictionary = world_gen.as_store_open(dir, legacy_pins)
+	if bool(r.get("ok", false)):
+		_library_dir = dir
+	return r
+
+## The folder of the open asset library, "" before `as_store_open`: `close_world` opens it again in the engine it makes.
+var _library_dir := ""
 
 ## Ruling FR: brings the store on disk in step with the library, incrementally; `budget_ms` bounds the work (`0` = unbounded, the
 ## flush at exit). `{ok, written, removed, index_written, pending, unchanged}` (+ `error`). Not a world edit; refused (`ok: false`
