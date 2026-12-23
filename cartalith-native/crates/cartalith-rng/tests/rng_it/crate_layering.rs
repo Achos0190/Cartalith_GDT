@@ -79,7 +79,7 @@ const ALLOWED: &[(&str, &[&str])] = &[
             "cartalith-vault",
         ],
     ),
-    ("cartalith-gpu", &["cartalith-noise"]),
+    ("cartalith-gpu", &["cartalith-jsmath", "cartalith-noise"]),
     ("cartalith-hydrology", &["cartalith-jsmath", "cartalith-terrain"]),
     ("cartalith-io", &["cartalith-spatial"]),
     ("cartalith-jsmath", &[]),

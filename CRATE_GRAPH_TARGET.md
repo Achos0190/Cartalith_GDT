@@ -30,7 +30,7 @@ Workspace dependencies only (external crates left out, except where a rule names
 | 3 | `cartalith-climate` | jsmath, noise, terrain | |
 | 3 | `cartalith-hydrology` | jsmath, terrain | |
 | 3 | `cartalith-erosion` | jsmath, noise, rng, terrain | |
-| 4 | `cartalith-gpu` | noise | terrain, climate, hydrology, **engine, civ** |
+| 4 | `cartalith-gpu` | jsmath, noise | terrain, climate, hydrology, **engine, civ** |
 | 5 | `cartalith-engine` | jsmath, terrain, climate, hydrology, erosion, spatial, io, assets, gpu | |
 | 6 | `cartalith-civ` | jsmath, engine, hydrology, rng, terrain, erosion, urban, vault, noise | spatial |
 | 7 | `cartalith-godot` | engine, io, noise, civ, hydrology, assets, climate, jsmath, terrain, spatial, rng, gpu, vault, trace, llm, knowledge | erosion |
