@@ -1675,11 +1675,11 @@ mod tests {
         }
         let maar = PlacedEdifice { crater: Some((0.3 / MAAR_OUTER, 1.0 / MAAR_OUTER)), ..ed(EdificeKind::Maar, VolcanicSetting::Rift, 20.0, 48.0, 48.0, 6.0) };
         let mut fm = f.clone();
-        let r = crate::edifice_pits::dry_active_craters(GW, GH, false, false, &mut fm, SEA, &[maar]);
+        let r = crate::edifice_pits::dry_active_craters(GW, GH, false, false, &mut fm, SEA, None, &[maar]);
         assert_eq!((r.craters, fm == f), (0, true), "an active maar is not dried");
         let cone = ed(EdificeKind::Cinder, VolcanicSetting::Rift, 20.0, 48.0, 48.0, 6.0);
         let mut fc = f.clone();
-        crate::edifice_pits::dry_active_craters(GW, GH, false, false, &mut fc, SEA, &[cone]);
+        crate::edifice_pits::dry_active_craters(GW, GH, false, false, &mut fc, SEA, None, &[cone]);
         assert_ne!(fc, f, "control: an active cone's pit is dried");
     }
 

@@ -1859,6 +1859,8 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.causal_tail = false; // R1.5 C-2 with LC-31, Ruling LC items 31, 38 and 41 (SW-1, 2026-12-23)
     neutral.crater.own_age = false; // R1.5 C-6b, Ruling LC item 34 (SW-1)
     neutral.volc.age_weathering = false; // R1.5 C-5, Ruling LC item 35 (SW-1)
+    neutral.seam_fit = false; // R1.5 LC-32 with OG-11b, Ruling LC items 32, 43 and 44 (2026-12-23)
+    neutral.largest_sea_open = false; // R1.5 OG-11c, Ruling LC items 43 and 44 (2026-12-23)
     neutral.passes.glacial_ela = false; // Ruling IQ item 1 (2026-12-01)
     neutral.geology_karst = false; // Ruling IU item 1 (2026-12-05)
     neutral.geology_carve = false; // Ruling IU item 1 (2026-12-05)
@@ -2292,9 +2294,25 @@ fn every_fix_switch_is_on_whatever_a_save_says() {
 #[test]
 fn an_old_save_regenerates_with_the_fixes() {
     // Named here, not read from `R15_FIXES`: the test must notice a key that falls out of that list.
-    const FIXES: [&str; 3] = ["gen.causal_tail", "crater.own_age", "volc.age_weathering"];
-    let land = |p: &cartalith_engine::WorldParams| height_digest(&cartalith_engine::generate_terrain(&small_world(p.clone(), true)).field);
-    let new = land(&params::defaults());
+    const FIXES: [&str; 5] = ["gen.causal_tail", "crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open"];
+    let settled = |p: &cartalith_engine::WorldParams| small_world(p.clone(), true);
+    // The other two act on worlds of their own: the date line on a planet, the largest sea on a region that holds it whole. That one is
+    // the one 400 km region of 40 the check of OG-11 found to move (seed 105887, 90 % land; 8 to 10 cells), at the size it was found at.
+    let planet = |p: &cartalith_engine::WorldParams| {
+        let mut p = settled(p);
+        (p.world, p.map_width_km) = (true, 40_075.0);
+        cartalith_engine::resolve_peak(&mut p);
+        p
+    };
+    let inland_sea = |p: &cartalith_engine::WorldParams| {
+        let mut p = p.clone();
+        (p.gw, p.gh, p.tect.seed, p.map_width_km, p.use_gpu) = (1024, 655, 105_887, 400.0, false);
+        (p.world_structure.enabled, p.world_structure.continentality) = (true, 0.9);
+        cartalith_engine::resolve_peak(&mut p);
+        p
+    };
+    let land = |p: &cartalith_engine::WorldParams| height_digest(&cartalith_engine::generate_terrain(p).field);
+    let new = land(&settled(&params::defaults()));
     let reopened = |state: &serde_json::Value| {
         // The live table as it may stand, a fix off: opening settles it.
         let mut live = params::defaults();
@@ -2306,17 +2324,25 @@ fn an_old_save_regenerates_with_the_fixes() {
     };
     let own = reopened(&params::save_state(&params::defaults()));
     assert_eq!(own, params::defaults(), "the app's own project reopens as itself");
-    assert_eq!(land(&own), new, "and regenerates equal to itself");
+    assert_eq!(land(&settled(&own)), new, "and regenerates equal to itself");
     let mut says_off = params::save_state(&params::defaults());
     FIXES.iter().for_each(|k| says_off[params::NATIVE_PARAMS_KEY][*k] = serde_json::json!(false));
     for (what, state) in [("lacks the keys", old_save_without(&FIXES)), ("says false", says_off)] {
-        assert_eq!(land(&reopened(&state)), new, "a save that {what}");
+        let p = reopened(&state);
+        assert_eq!(FIXES.map(|k| params::get(&p, k)), FIXES.map(|_| Some(Value::Bool(true))), "a save that {what}");
+        assert_eq!(land(&settled(&p)), new, "a save that {what}");
     }
-    // Each fix moves this world by itself, so the equalities above hold every one of them.
+    // Each fix moves its world by itself, so the equalities above are worth something.
     for k in FIXES {
+        let made: &dyn Fn(&cartalith_engine::WorldParams) -> cartalith_engine::WorldParams = match k {
+            "gen.seam_fit" => &planet,
+            "gen.largest_sea_open" => &inland_sea,
+            _ => &settled,
+        };
         let mut p = params::defaults();
         params::set(&mut p, k, Value::Bool(false));
-        assert_ne!(land(&p), new, "{k} moves nothing here: the fixture does not hold it");
+        assert_eq!(FIXES.map(|q| params::get(&p, q)), FIXES.map(|q| Some(Value::Bool(q != k))), "each key reads and writes its own switch");
+        assert_ne!(land(&made(&p)), land(&made(&params::defaults())), "{k} moves nothing here: the fixture does not hold it");
     }
 }
 

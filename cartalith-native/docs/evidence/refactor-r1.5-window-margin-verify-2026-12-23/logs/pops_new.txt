@@ -1,0 +1,19 @@
+wmv-pops_x_d900: PASS exit=0 wall=28s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false tablet=false window (1600, 900) units (1600.0, 900.0) scale 1.0
+  MEAS pops city_viewer_window: in 940x660 | OUT 940x660 | in 940x660 | OUT 940x660 | in 940x660 | OUT 940x660 | in 940x660
+  MEAS pops city_viewer_window: opened again in 940x660
+  MEAS pops place_editor_window: in 400x640 | OUT 400x640 | in 400x640 | OUT 400x640 | in 400x640 | OUT 400x640 | in 400x640
+  MEAS pops place_editor_window: opened again in 400x640
+  MEAS pops faction_roster_window: in 880x620 | OUT 880x620 | in 880x620 | OUT 880x620 | in 880x620 | OUT 880x620 | in 880x620
+  MEAS pops faction_roster_window: opened again in 880x620
+  MEAS pops settlement_types_window: in 900x560 | OUT 900x560 | in 900x560 | OUT 900x560 | in 900x560 | OUT 900x560 | in 900x560
+  MEAS pops settlement_types_window: opened again in 900x560
+  MEAS pops generation_rules_window: in 980x660 | OUT 980x660 | in 980x660 | OUT 980x660 | in 980x660 | OUT 980x660 | in 980x660
+  MEAS pops generation_rules_window: opened again in 980x660
+  MEAS pops llm_assistant_window: in 560x800 | OUT 560x800 | in 560x800 | OUT 560x800 | in 560x800 | OUT 560x800 | in 560x800
+  MEAS pops llm_assistant_window: opened again in 560x800
+  MEAS pops vault_window: in 560x720 | OUT 560x720 | in 560x720 | OUT 560x720 | in 560x720 | OUT 560x720 | in 560x720
+  MEAS pops vault_window: opened again in 560x720
+  MEAS pops planner_window: in 1280x800 | OUT 1280x800 | in 1280x800 | OUT 1280x800 | in 1280x800 | OUT 1280x800 | in 1280x800
+  MEAS pops planner_window: opened again in 1280x800
+  RESULT PASS  checks=2 fails=0

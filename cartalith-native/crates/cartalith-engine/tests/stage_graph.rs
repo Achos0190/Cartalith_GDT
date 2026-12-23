@@ -52,11 +52,13 @@ const MODULES: [&str; 6] = ["relief", "substrate", "surface", "carve", "passes",
 
 /// The driver's calls that are not in `src/stages/` but make something a stage reads, with the row name each gets here.
 /// They print no trace row of their own under that name.
-const HELPERS: [(&str, &str); 4] = [
+const HELPERS: [(&str, &str); 5] = [
     ("world_structure_derived", "S1 derived counts"),
     ("rock_context", "S14 rock gate"),
     ("climate_params_for", "S17 climate parameters"),
     ("weather_params_for", "S17 weather parameters"),
+    // OG-11c: prints no row, so that the recorded traces stand while its rule is off.
+    ("open_sea", "S21b open sea"),
 ];
 
 /// Names in the drivers that stand for other products: a borrow of one, a flag read off one, or a bundle.

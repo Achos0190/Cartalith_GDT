@@ -508,7 +508,7 @@ All symbols below were opened at `8b2fc431`; behavioural details beyond what is 
   Balanced); `lod_worker::budget_for_tier` sets the LOD budget per tier.
 - **Deep zoom** (`LOD_DETAIL_SCOPE.md`, Ruling FG). `lod_bridge::{TILE_PX, BASE_MAX_LEVEL, level_for_zoom_to, tile_bounds}`;
   the maximum level follows kilometres per cell (`lod_bridge::{max_level_for_map, tier_max_for_map, DETAIL_FLOOR_KM,
-  MAX_LEVEL}`), with a separate render-side floor `render::ZOOM_DETAIL_FLOOR_KM`. Tiles are re-synthesised by
+  MAX_LEVEL}`); the added relief's floor is per cell on every map (`amplify::ZOOM_DETAIL_KM_RELIEF_FLOOR`). Tiles are re-synthesised by
   `lod_bridge::synthesize_tile_rgba_rivers` (and `synthesize_tile_rgba_rivers_conformed`), off the main thread in
   `lod_worker::LodWorker` under a `LodBudget`.
 - **EF-9 refinement** (Ruling CL). `LodBudget::ef9_refine` is off on Performance and on elsewhere; the shell override is

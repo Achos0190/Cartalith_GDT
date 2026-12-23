@@ -1,0 +1,199 @@
+wmv-opens_x_t720: FAIL exit=1 wall=275s frames=0 script_errors=0 fails=55
+  MEAS form touch=true phone=true tablet=false window (1280, 720) units (1280.0, 720.0) scale 1.0
+  CLOSEBTN FAIL  open 1 Share project [Save project as]: content needs (714.0, 701.0) in (1280, 685)
+  MEAS jump Share project [Save project as] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Share project [Save project as]: content needs (714.0, 701.0) in (1280, 685)
+  MEAS sizes Share project: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Heightmaps   PNG [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Heightmaps   PNG: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump GIS / GeoJSON [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes GIS / GeoJSON: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump World Data   .ctl [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes World Data   .ctl: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Assets   → Assets [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Assets   → Assets: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Player map [Export map image · Player map] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Player map: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump DM / full map [Export map image · DM / full map] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes DM / full map: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Export map image [Export map image] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Export map image: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Print sheet (PDF) [Print sheet (PDF)] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Print sheet (PDF): 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Maps   tiles [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Maps   tiles: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump GIS / GeoJSON   .geojson [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes GIS / GeoJSON   .geojson: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump World Data   map + atlas [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes World Data   map + atlas: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Assets   .zip [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Assets   .zip: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 ⧉ Asset library [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS jump ⧉ Asset library [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 ⧉ Asset library [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS sizes ⧉ Asset library: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 ⧉ Sprite sheet slicer [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS jump ⧉ Sprite sheet slicer [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 ⧉ Sprite sheet slicer [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS sizes ⧉ Sprite sheet slicer: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Open pack in library [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS jump Open pack in library [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Open pack in library [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS sizes Open pack in library: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Pack report [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS jump Pack report [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Pack report [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS sizes Pack report: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Compare pack with library [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS jump Compare pack with library [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Compare pack with library [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS sizes Compare pack with library: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Pack metadata [Pack metadata]: body lies 12 px over the button row
+  MEAS jump Pack metadata [Pack metadata] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Pack metadata [Pack metadata]: body lies 12 px over the button row
+  MEAS sizes Pack metadata: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Validate pack [Validation · 2 warnings] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Validate pack: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Export pack .zip [Export without a licence] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Export pack .zip: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Feature icons   0/10 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS jump Feature icons   0/10 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Feature icons   0/10 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS sizes Feature icons   0/10: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Settlement pins   0/9 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS jump Settlement pins   0/9 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Settlement pins   0/9 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS sizes Settlement pins   0/9: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Settlement traits   0/7 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS jump Settlement traits   0/7 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Settlement traits   0/7 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS sizes Settlement traits   0/7: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Pin icons   0/10 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS jump Pin icons   0/10 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Pin icons   0/10 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS sizes Pin icons   0/10: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Sea marks   0/8 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS jump Sea marks   0/8 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Sea marks   0/8 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS sizes Sea marks   0/8: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Custom icons   0/0 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS jump Custom icons   0/0 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Custom icons   0/0 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS sizes Custom icons   0/0: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Pins   0/0 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS jump Pins   0/0 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Pins   0/0 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS sizes Pins   0/0: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Splat channels   0/7 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS jump Splat channels   0/7 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Splat channels   0/7 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS sizes Splat channels   0/7: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Biome textures   0/15 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS jump Biome textures   0/15 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Biome textures   0/15 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS sizes Biome textures   0/15: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Terrain textures   0/13 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS jump Terrain textures   0/13 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Terrain textures   0/13 [⧉ ASSET LIBRARY]: content needs (575.0, 796.0) in (1280, 685)
+  MEAS sizes Terrain textures   0/13: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Landmark types [Landmark types] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Landmark types: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump ⧉ Data manager [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes ⧉ Data manager: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Factions [Factions] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Factions: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Markdown vault [Markdown vault] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Markdown vault: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Places without notes [Markdown vault] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Places without notes: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump World data tables [World data] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes World data tables: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Name styles [Name styles] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Name styles: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Label manager [Label manager]: content needs (465.0, 853.0) in (1280, 685)
+  CLOSEBTN FAIL  open 1 Label manager [Label manager]: body lies 98 px over the button row
+  MEAS jump Label manager [Label manager] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Label manager [Label manager]: content needs (465.0, 853.0) in (1280, 685)
+  CLOSEBTN FAIL  open 4 Label manager [Label manager]: body lies 98 px over the button row
+  MEAS sizes Label manager: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Settlement types [Settlement types] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Settlement types: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Generation rules [⌧ GENERATION RULES]: content needs (423.0, 797.0) in (1280, 685)
+  MEAS jump Generation rules [⌧ GENERATION RULES] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Generation rules [⌧ GENERATION RULES]: content needs (423.0, 797.0) in (1280, 685)
+  MEAS sizes Generation rules: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Check frozen towns [Check frozen towns] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Check frozen towns: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Re-lay all frozen towns [Check frozen towns] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Re-lay all frozen towns: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Definitions [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Definitions: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Faction history [Factions] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Faction history: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Travel library [⧉ TRAVEL LIBRARY] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Travel library: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Conflicts [Conflicts] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Conflicts: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Quick bar [Quick bar] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Quick bar: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 Stylus tester [Stylus tester]: off the screen: [P: (0.0, -36.0), S: (1280.0, 721.0)] with its title bar in (1280.0, 720.0)
+  MEAS jump Stylus tester [Stylus tester] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 Stylus tester [Stylus tester]: off the screen: [P: (0.0, -36.0), S: (1280.0, 721.0)] with its title bar in (1280.0, 720.0)
+  MEAS sizes Stylus tester: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Keyboard shortcuts [Keyboard shortcuts] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Keyboard shortcuts: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Basic [Force 3D Basic?] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Basic: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Full [Force 3D Full?] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Full: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Note [Markdown vault — Browse a note] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Note: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Forget layout [Forget layout] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Forget layout: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Keyboard reference [Keyboard reference] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Keyboard reference: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Credits & academic principles [Credits & academic principles] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Credits & academic principles: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Generation info [Generation info] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Generation info: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 About [About Cartalith]: body lies 1821 px over the button row
+  MEAS jump About [About Cartalith] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 About [About Cartalith]: body lies 1821 px over the button row
+  MEAS sizes About: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump Change locations [Storage locations] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes Change locations: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump start screen [Cartalith] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes start screen: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump new world [New world] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes new world: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 save browser [Save project as]: content needs (714.0, 701.0) in (1280, 685)
+  MEAS jump save browser [Save project as] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 save browser [Save project as]: content needs (714.0, 701.0) in (1280, 685)
+  MEAS sizes save browser: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 assistant [Assistant]: content needs (600.0, 1444.0) in (1280, 685)
+  CLOSEBTN FAIL  open 1 assistant [Assistant]: body lies 436 px over the button row
+  MEAS jump assistant [Assistant] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 assistant [Assistant]: content needs (600.0, 1444.0) in (1280, 685)
+  CLOSEBTN FAIL  open 4 assistant [Assistant]: body lies 436 px over the button row
+  MEAS sizes assistant: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump assistant settings [Assistant] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes assistant settings: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump regenerate [Regenerate this world?] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes regenerate: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump center [Center landmasses] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes center: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump confirm [Confirm] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes confirm: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump long confirm [Confirm] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes long confirm: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump prompt [Name] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes prompt: 1280x685 1280x685 1280x685 1280x685
+  MEAS jump place editor [Place — Sevjuniana] steps 0:[P: (0, 0), S: (1280, 685)]
+  MEAS sizes place editor: 1280x685 1280x685 1280x685 1280x685
+  CLOSEBTN FAIL  open 1 city viewer [City viewer]: content needs (523.0, 983.0) in (1280, 685)
+  CLOSEBTN FAIL  open 1 city viewer [City viewer]: body lies 172 px over the button row
+  MEAS jump city viewer [City viewer] steps 0:[P: (0, 0), S: (1280, 685)]
+  CLOSEBTN FAIL  open 4 city viewer [City viewer]: content needs (523.0, 983.0) in (1280, 685)
+  CLOSEBTN FAIL  open 4 city viewer [City viewer]: body lies 172 px over the button row
+  MEAS sizes city viewer: 1280x685 1280x685 1280x685 1280x685
+  RESULT FAIL  checks=57 fails=54

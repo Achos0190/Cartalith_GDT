@@ -1843,7 +1843,7 @@ mod tests {
                 }
             }
         }
-        let frame = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&volc, gw, gh);
+        let frame = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&volc, gw, gh, false);
         let w = TestWorld::new(field, gw, gh);
         // Level 5: 32 x 32 tiles, about 4 cells each; (22, 16) covers the
         // cone's east flank at t ~ 0.6.
@@ -2954,7 +2954,7 @@ mod tests {
             let ctx = render::RenderCtx::from_precomputed(&field, &temp, &rain, Some(&field), gw, gh, TEST_SEA, false, 55.0, 5.0, TestWorld::appearance(), &pre).expect("the precompute is for this grid");
             let tf = TileFields::new(&ctx, None);
             let ctx_ms = t0.elapsed().as_secs_f64() * 1000.0;
-            let map_max = max_level_for_map(render::zoom_detail_km_law(Some(km), gw, TestWorld::appearance().zoom_detail_km, 0.0, 0.0).map(|k| k.km_per_cell));
+            let map_max = max_level_for_map(render::zoom_detail_km_law(Some(km), gw, TestWorld::appearance().zoom_detail_km, 0.0).map(|k| k.km_per_cell));
             println!("map {km} km: km/cell {:.3}, map max level {map_max}, context+fields {ctx_ms:.0} ms, peak {}", km / gw as f64, peak_rss_mb());
             for &lz in &levels {
                 let z = lz as i32;

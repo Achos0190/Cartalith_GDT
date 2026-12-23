@@ -1,0 +1,5 @@
+FRAME|switch false, ages and new order false|worlds 30|as made: asked round 0, frames unlike before 0, cells 0, volcanoes over the line 0 of them one 0|turned: asked round 0, unlike before 0, cells 0, over the line 0 of them one 0|reopened alike 8
+FRAME|switch false, ages and new order true|worlds 30|as made: asked round 0, frames unlike before 0, cells 0, volcanoes over the line 0 of them one 0|turned: asked round 0, unlike before 0, cells 0, over the line 0 of them one 0|reopened alike 8
+FRAME|switch true, ages and new order false|worlds 30|as made: asked round 0, frames unlike before 0, cells 0, volcanoes over the line 0 of them one 0|turned: asked round 0, unlike before 0, cells 0, over the line 0 of them one 0|reopened alike 8
+FRAME|switch true, ages and new order true|worlds 30|as made: asked round 0, frames unlike before 0, cells 0, volcanoes over the line 0 of them one 0|turned: asked round 0, unlike before 0, cells 0, over the line 0 of them one 0|reopened alike 8
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1694 filtered out; finished in 348.80s

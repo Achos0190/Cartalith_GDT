@@ -9567,6 +9567,11 @@ fn reference_grid_h(gw: usize, world: bool) -> usize {
     ((gw as f64 * k).round() as usize).max(4)
 }
 
+/// The volcano the Sample panel names at cell `(x, y)`: on a planet both halves of one over the date line (LC-32).
+fn volcano_under<'a>(table: &'a [cartalith_terrain::PlacedEdifice], marks: &[f32], world: bool, gw: usize, x: f64, y: f64) -> Option<cartalith_terrain::volcano_attr::VolcanoHit<'a>> {
+    cartalith_terrain::volcano_attr::owner_of(table, x, y, world.then_some((marks, gw)))
+}
+
 /// `p` with the four call-argument fields of a generation filled in -- the body
 /// `WorldGen::call_params` always had, lifted out so the New World preview
 /// ([`preview_world_params`]) fills them **the same way** without a `WorldGen`.
@@ -10917,8 +10922,8 @@ impl WorldGen {
     /// moved whole is in the answer's `not_turned`:
     /// `[{kind, id, name, reason, stored}]`, left out when there is none.
     ///
-    /// The map's baked tiles show the land where it lay, so they are
-    /// deleted; a **finalized** world, which exists to keep its tiles, is
+    /// The map's baked tiles show the land where it lay, so they are no
+    /// longer used (AK-1: their key follows the land); a **finalized** world, which exists to keep its tiles, is
     /// refused.
     ///
     /// Call `build_color_texture()` again afterwards: the turned world has
@@ -22552,7 +22557,7 @@ impl WorldGen {
             return lod_bridge::BASE_MAX_LEVEL;
         }
         let a = self.appearance();
-        let km = render::zoom_detail_km_law(Some(self.map_width_km), gw, a.zoom_detail_km, 0.0, 0.0).map(|k| k.km_per_cell);
+        let km = render::zoom_detail_km_law(Some(self.map_width_km), gw, a.zoom_detail_km, 0.0).map(|k| k.km_per_cell);
         lod_bridge::max_level_for_map(km)
     }
 
@@ -25433,7 +25438,7 @@ impl WorldGen {
         // for an edifice the reference model drew (no morphology).
         if let Some(WorldSource::Generated(ws)) = self.source.as_ref()
             && let Some(v) = ws.volcanoes.as_ref()
-            && let Some(h) = cartalith_terrain::volcano_attr::owner_of(v, s.x as f64, s.y as f64, self.world.then_some((ws.volcanic_field.as_slice(), self.gw.max(0) as usize)))
+            && let Some(h) = volcano_under(v, &ws.volcanic_field, self.world, self.gw.max(0) as usize, s.x as f64, s.y as f64)
         {
             if let Some(k) = h.edifice.kind {
                 d.set("volcano_kind", k.key());

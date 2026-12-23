@@ -79,7 +79,7 @@ fn furrows_are_on_in_the_shipped_look_and_off_on_the_parity_path() {
 fn every_gate_leaves_the_tile_untouched_and_all_three_move_it() {
     let (field, volc) = world();
     let (t, r) = (vec![12f32; N * N], vec![0.5f32; N * N]);
-    let frame = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&volc, N, N);
+    let frame = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&volc, N, N, false);
     assert_eq!(frame.edifices.len(), 1, "the fixture's cone must be recovered");
     let (base, w, h, pad, b) = tile(&field);
     let ctx_with = |a: TerrainAppearance, frame_on: bool, km: Option<f64>| {
@@ -133,7 +133,7 @@ fn a_frame_for_another_grid_is_not_attached() {
         }
         ((), v)
     };
-    let other = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&small_volc, 48, 48);
+    let other = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&small_volc, 48, 48, false);
     assert_eq!(other.edifices.len(), 1);
     let c = RenderCtx::with_appearance(&field, &t, &r, None, N, N, SEA, false, 45.0, 35.0, TerrainAppearance::default())
         .with_map_scale(37.5)

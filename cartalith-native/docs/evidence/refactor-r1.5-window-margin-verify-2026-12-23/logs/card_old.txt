@@ -1,0 +1,9 @@
+wmv-card_x_d900: PASS exit=0 wall=164s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false tablet=false window (1600, 900) units (1600.0, 900.0) scale 1.0
+  MEAS card dark card: line 464646 body 121314 beside 758540; contrast line/body 1.97 line/beside 2.33 body/beside 4.59
+  MEAS card dark confirm: line 696969 body 121314 beside 86944f; contrast line/body 3.39 line/beside 1.66 body/beside 5.64
+  MEAS card dark browser: line 727272 body 0d0e0f beside 4f7e86; contrast line/body 4.02 line/beside 1.07 body/beside 4.29
+  MEAS card light card: line 1b1b1b body fbfaf7 beside 758540; contrast line/body 16.50 line/beside 4.25 body/beside 3.88
+  MEAS card light confirm: line 3d3d3d body fbfaf7 beside 86944f; contrast line/body 10.41 line/beside 3.29 body/beside 3.16
+  MEAS card light browser: line 3a3a3a body f4f2ee beside 4f7e86; contrast line/body 10.17 line/beside 2.52 body/beside 4.03
+  RESULT PASS  checks=2 fails=0

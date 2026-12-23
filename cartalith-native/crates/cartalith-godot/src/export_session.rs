@@ -1163,6 +1163,22 @@ mod tests {
         }
     }
 
+    /// Protects (LC-32): the export session's volcano over a planet's date line has its far half too. MUTATION: `i.world.then_some(marks..)` as `None`.
+    #[test]
+    fn a_snapshot_knows_the_far_half_of_a_volcano_over_the_line() {
+        let w = world();
+        let far = |cut: bool| {
+            let (e, marks) = crate::seam_wiring_tests::cone_over_the_line(GW, GH, cut);
+            let mut i = inputs(&w, 800.0, true);
+            (i.world, i.appearance.volcano_look) = (true, 1.0);
+            let l = i.litho.as_mut().expect("lithology");
+            (l.volcanic, l.volcanoes) = (Arc::new(marks), Some(Arc::new(vec![e])));
+            let s = ExportSnapshot::build(i, None, None).expect("snapshot");
+            s.parts.volcano_index.as_ref().expect("an index").winner_at(GW as f64 - 3.0, e.cy).is_some()
+        };
+        assert!(far(false) && !far(true));
+    }
+
     /// Protects: RV-5's snapshot half: the overlay session's snapshot draws
     /// the same vector rivers and smooth shores `export_render_with` does,
     /// byte for byte, and both of them actually move pixels -- a snapshot

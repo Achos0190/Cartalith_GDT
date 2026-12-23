@@ -1,0 +1,25 @@
+FLOW form desktop (1600, 900)
+FLOW ok   the New world form is open with its button
+FLOW ok   there is a button: the form's button
+FLOW ok   it is on the screen: the form's button
+FLOW ok   the press arrives: the form's button
+FLOW ok   a world by the form
+FLOW note switches [["gen.causal_tail", true], ["crater.own_age", true], ["volc.age_weathering", true], ["gen.seam_fit", true], ["gen.largest_sea_open", true]]
+FLOW ok   the five fixes are on
+FLOW note grid (2048, 1311) towns 43 rivers 675
+FLOW ok   zoomed by the wheel
+FLOW ok   saved
+FLOW note after opening []
+FLOW ok   opened: the same land and towns
+FLOW ok   there is a button: Generate
+FLOW ok   it is on the screen: Generate
+FLOW ok   the press arrives: Generate
+FLOW note cards []
+FLOW ok   Generate again: the same land and towns
+FLOW ok   nothing waits
+FLOW ok   there is a button: Generate with a higher sea
+FLOW ok   it is on the screen: Generate with a higher sea
+FLOW ok   the press arrives: Generate with a higher sea
+FLOW note cards []
+FLOW note waiting 0 list open false
+FLOW RESULT 17 checks, 0 failed (desktop)

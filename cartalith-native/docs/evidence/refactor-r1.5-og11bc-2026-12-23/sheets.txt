@@ -1,0 +1,9 @@
+planet       x1   clearly different  0.002 % of the picture, in x 469 to 478, y 425 to 435
+planet       x8   clearly different  0.125 % of the picture, in x 434 to 504, y 339 to 423
+planet       x32  clearly different  2.019 % of the picture, in x 310 to 607, y 261 to 600
+small        x1   clearly different  0.001 % of the picture, in x 474 to 476, y 304 to 331
+small        x8   clearly different  0.080 % of the picture, in x 464 to 487, y 140 to 663
+small        x32  clearly different  0.749 % of the picture, in x 398 to 540, y 233 to 716
+dry          x1   clearly different  0.004 % of the picture, in x 473 to 476, y 257 to 383
+dry          x8   clearly different  0.079 % of the picture, in x 452 to 485, y 0 to 711
+dry          x32  clearly different  0.289 % of the picture, in x 451 to 530, y 330 to 558
