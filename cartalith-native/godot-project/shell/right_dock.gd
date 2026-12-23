@@ -1164,6 +1164,7 @@ var _waiting_places := {}   ## Each drawn row's place on the map by its key, as 
 var _waiting_fill_due := false
 var _waiting_landscape := false   ## How the phone was held when the list took its sheet: turned, it takes it again.
 var _waiting_centre := Vector2.INF   ## `_map_centre()` as the last shown place left it.
+var _waiting_held := []   ## `_waiting_back_to`'s entry, the px it came to (-1 on the way there) and the number of entries then.
 var _waiting_coming := {}   ## `import_waiting`'s, until the list is open again: a form left at once passes it on.
 var _waiting_owed := false   ## The last place was shown in 3D: the 2D map has not been moved to it yet.
 var _waiting_moving := false   ## The list's own sheet is being shown afresh, which hides it first: not the list's end.
@@ -1723,7 +1724,11 @@ func _waiting_turned(top: Vector2) -> void:
 
 ## FX-08c. Where the list is scrolled to, as the number of the entry at its top and how far that one is past it (0 to 1): in
 ## another width every entry has another height, so px would be another place.
+## While it stands as `_waiting_back_to` left it, that is the answer: measured anew at every change of form, half laid out at
+## times, it drifted by an entry or more each time.
 func _waiting_top() -> Vector2:
+	if _waiting_held.size() == 3 and (_waiting_held[1] == -1 or _waiting_held[1] == _waiting_scroll.scroll_vertical) and _waiting_held[2] == _waiting_col.get_child_count():
+		return _waiting_held[0]
 	for c in _waiting_col.get_children():
 		var past: float = _waiting_scroll.scroll_vertical - _waiting_col.position.y - c.position.y
 		if past < c.size.y:
@@ -1741,13 +1746,16 @@ func _waiting_in_view() -> bool:
 ## map is still as the row's press left it), or if the dock covers the place now. Over a few frames: wrapped text takes that long to find its
 ## height.
 func _waiting_back_to(top: Vector2, in_view := false) -> void:
+	_waiting_held = [top, -1, _waiting_col.get_child_count()]
 	for i in 6:
 		await app.get_tree().process_frame
 		if not _waiting_on or top.x >= _waiting_col.get_child_count():
+			_waiting_held = []
 			return
 		var c: Control = _waiting_col.get_child(int(top.x))
 		if top != Vector2.ZERO:
 			_waiting_scroll.scroll_vertical = roundi(_waiting_col.position.y + c.position.y + top.y * c.size.y)
+	_waiting_held[1] = _waiting_scroll.scroll_vertical
 	if _waiting_places.has(_waiting_chosen):
 		var vp: ViewportHost = app.viewport
 		var p: Vector2 = vp.grid_to_view(_waiting_places[_waiting_chosen].x, _waiting_places[_waiting_chosen].y)
@@ -1906,16 +1914,14 @@ func _waiting_move_map(at: Vector2) -> void:
 	if vp.is_3d():
 		vp.view3d().move_view_to(at, free.get_center())
 		_waiting_owed = true
-		for i in 8:   # each pass leaves a fraction of the last one's error
+		for i in 4:   # the ground under the camera is another one there, and lifts it
 			await app.get_tree().process_frame
 			await app.get_tree().process_frame
 			if not vp.is_3d() or _waiting_places.get(_waiting_chosen, Vector2.INF) != at:
 				return   # out of 3D, or another row by now
 			if free.grow(-WAITING_EDGE).has_point(vp.view3d().project_cell(at)):
 				return
-			if i > 2:   # that camera does not leave the map: from far above, only nearer brings the place clear
-				vp.zoom_step(ViewportHost.ZOOM_BUTTON_STEP)
-			vp.view3d().move_view_to(at, free.get_center(), true)
+			vp.view3d().move_view_to(at, free.get_center())
 		return
 	_waiting_owed = false
 	var edge := minf(WAITING_EDGE, minf(free.size.x, free.size.y) * 0.25)

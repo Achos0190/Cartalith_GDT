@@ -67,15 +67,30 @@ The fixes of 2026-12-23 added none.
 
 | # | Cause, and what it is now | Red before |
 |---|---|---|
-| 1 | The report names an icon by its place in the list, which every deletion deals anew. `EngineBridge` notes these icons at the end of the run and finds each again by its art and its point; it goes along with a move, an Undo and a turned map. Gone, its row is flat. No change to the engine or the save. Marks were also ringed half a cell beside their point | leg `marks`: 7 of 12 |
+| 1 | The report names an icon by its place in the list, which every deletion deals anew. `EngineBridge` notes these icons at the end of the run and keeps each one's place in the list up to date: a move and its Undo leave it, a deletion moves the later ones up, and an Undo of a deletion or a turned map finds it again by its art and its point. Gone, its row is flat. (Until the check of the merged shell the Undo of a **move** was not followed, though this line said so.) No change to the engine or the save. Marks were also ringed half a cell beside their point | leg `marks`: 7 of 12 |
 | 9 | the list hears that marks were edited and reads its places again | the same leg |
 | 2 | the list has a state of its own beside the panel's, on every form (`export_waiting`, `import_waiting`), and its ring is set again from it. The panel's own state no longer names the list's tab, which mends "closed from behind EVENTS" | leg `form`: desktop 5 of 12, tablet 5 of 15, phone 2 of 11 |
 | 3 | what was seen is kept without the cell (`RegenerateCards.seen_key`) | leg `turned`: the list opened |
 | 4 | showing the sheet afresh hides it first, and a hidden sheet ended the list; told apart now. The scroll is kept by entry, not by px, since the other width gives other heights | leg `beside`, phone: 2 |
-| 5 | the 3D view's marks draw the ring as well, and the camera moves there, nearer only where it must: it cannot leave the map | leg `threed`, windowed: 2 of 12 |
+| 5 | the 3D view's marks draw the ring as well, and the camera moves there | leg `threed`, windowed: 2 of 12 |
 | 6, 7 | the map had to cover the sheet's part of the view too, so a place stayed under it and the row zoomed in to free it. It has to cover only the free part now (`ViewportHost.move_view_to`, `within`), and the zoom is never touched. A left dock over the map counts as covered. How much map a small phone leaves is as it was: 45 px high at 320 x 568 with CIVIL open | leg `small`: desktop 1, tablet 3, phone 5 |
 | 8 | no row is pressable while the map is not shown | leg `planner`, tablet: 1 |
 | the five mutants | leg `rest` | the mutants themselves |
+
+### After the check of the merged shell (2026-12-23)
+
+`../refactor-r1.5-shell-merge-2026-12-23/README.md`, its letters. Each was red on the shell from before first.
+
+| | Cause, and what it is now | Red before | Mutant |
+|---|---|---|---|
+| A | the Undo of a move, see 1 above | leg `marks`: 2 | `move_taken_back_unheard` |
+| B | the camera was moved by a rough reckoning, held over the map, and brought nearer when that did not do. Now by the sight line through the free part, at once and at the camera's own height; for a place at the map's edge it looks past the edge | leg `threed`: tablet 8 (four from above, four at 18 degrees), desktop 4 | `camera_held_to_the_map` |
+| C | the entry at the top was measured anew at every change of form, half laid out at times. While the list stands as the last change left it, it is not measured | leg `form`, tablet: after 21 changes at entry 15 instead of 17 | `list_drifts` |
+| E | the ring is a layer of its own, in 2D and 3D, that is off while the project's picture is taken | leg `picture`: 29 and 15 pixels | `ring_in_the_picture` |
+| older | a press beside a dialog took its keyboard: `modal_gate.gd` gives it back, so Esc, Tab and Enter work again | the checker's `m:xlist`: 1 | its new line taken out |
+| older | `_refresh_geo_age_row` asked the engine during a run | leg `making`, tablet: a script error | `asked_during_the_run` |
+
+D stays: two equal icons that a deletion or a turned map finds on exactly one point are told apart by order only.
 
 **Proposed, not done:** more map on very small phones (the domain sheet and the bars take it, not the list).
 
@@ -103,7 +118,7 @@ Judged by script (`tools/sheets.py`, `logs/sheets.txt`): no text of the list ove
 **The three pixels.** They are repeatable (three runs of three; the base never), so not noise. `dcc_shell.gd` alone brings them, though nothing added there runs in that probe. An unused variable and
 a function nobody calls, added to the base's `dcc_shell.gd`, bring exactly the same three (`logs/frame_bisect.txt`, `tools/frame_bisect.sh`). So they follow the script file and not what it does.
 
-**Mutants**, 33 of 33 killed, control green, without a window (`logs/mutants.txt`, `tools/mutants.py`): the first 16, the check's five survivors, 12 for the fixes.
+**Mutants**, 39 of 39 killed, control green, without a window (`logs/mutants.txt`, `tools/mutants.py`): the first 16, the check's five survivors, 12 for the fixes, 6 for the leftovers (three of them in a window).
 `list_over_the_map_again` puts the card back: 4 checks red. Three new ones survived at first; two showed lines that did nothing, which are gone, one a missing check.
 The check's own probe without a window, legs `swap turn icons pinned small users narrow edge again putback`: two lines are still red, both by their premise. `icons` asks a row read
 before the deletion, which the list no longer holds; `users` on the tablet presses a row behind the planner, where none is pressable now.

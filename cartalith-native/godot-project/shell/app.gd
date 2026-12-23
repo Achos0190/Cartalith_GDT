@@ -6720,7 +6720,9 @@ func _capture_preview_png() -> PackedByteArray:
 	cam.msaa_2d = root.msaa_2d
 	cam.render_target_update_mode = SubViewport.UPDATE_ONCE
 	root.add_child(cam)
+	viewport.show_place_ring(false)
 	RenderingServer.force_draw(false)
+	viewport.show_place_ring(true)
 	var img := cam.get_texture().get_image()
 	cam.free()
 	if img == null:

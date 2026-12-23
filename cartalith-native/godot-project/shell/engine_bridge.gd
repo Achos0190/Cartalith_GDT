@@ -150,18 +150,18 @@ func regenerate_unfitted() -> Array:
 	if generating or not has_world or not _has("regenerate_unfitted"):
 		return []
 	var rows: Array = world_gen.regenerate_unfitted()
-	if not _unfitted_icons.is_empty():
-		var icons := icon_list()
-		for r in rows:
-			var i := _own_icon(String(r.get("id", "")), icons) if r["kind"] == "icon" else -1
-			if i >= 0:
-				r["x"] = icons[i]["x"]
-				r["y"] = icons[i]["y"]
+	for r in rows if not _unfitted_icons.is_empty() else []:
+		var own: Dictionary = _unfitted_icons.get(String(r.get("id", "")), {}) if r["kind"] == "icon" else {}
+		var q := icon_get(own["at"]) if not own.is_empty() and own["at"] >= 0 else {}
+		if not q.is_empty():
+			r["x"] = q["x"]
+			r["y"] = q["y"]
 	return rows
 
-## The icons the report of the last kept run names, by the id it gives them: their place in the list THEN. Icons have no
-## other name, and deleting, undoing or turning the map deals those places anew, so a row is held to its icon by what it is
-## and where it stands. A row whose icon is gone gets no `x` and `y`, never a neighbour's (FX-08c).
+## The icons the report of the last kept run names, by the id it gives them, which is their place in the list THEN. Icons have
+## no other name, and what adds, deletes or turns icons deals those places anew. So each row keeps `at`, its icon's place in
+## the list now (-1 when it is gone), and `was`, the icon as it last stood, by which an Undo finds it again. A row whose icon
+## is gone gets no `x` and `y`, never a neighbour's (FX-08c).
 var _unfitted_icons := {}
 
 ## Notes them, at the end of a run and before anything can change the list.
@@ -170,17 +170,29 @@ func _note_unfitted_icons(ok: bool) -> void:
 	if ok and last_run_kept:
 		for r in regenerate_unfitted():
 			if r["kind"] == "icon":
-				_unfitted_icons[String(r["id"])] = icon_get(int(r["id"]))
+				_unfitted_icons[String(r["id"])] = {"at": int(r["id"]), "was": icon_get(int(r["id"]))}
 
-## Where in `icons` (`icon_list()`) the icon of row `id` is now, or -1. Two of the same art on one spot are one place.
-func _own_icon(id: String, icons: Array) -> int:
-	var own: Dictionary = _unfitted_icons.get(id, {})
-	for i in icons.size() if not own.is_empty() else 0:
-		var q: Dictionary = icons[i]
-		if q["slot"] == own["slot"] and q["family"] == own["family"] and q["set"] == own["set"] \
-				and is_equal_approx(q["x"], own["x"]) and is_equal_approx(q["y"], own["y"]):
-			return i
-	return -1
+## After a change that kept every icon's place in the list (a move, a move taken back): how each stands now.
+func _follow_unfitted_icons() -> void:
+	for own in _unfitted_icons.values():
+		if own["at"] >= 0:
+			own["was"] = icon_get(own["at"])
+
+## After a change that dealt the places anew (an Undo or Redo of adding or deleting, a turned map): each found again by its
+## art and its point. No icon is two rows', so of two of the same art on one point each row gets one.
+func _find_unfitted_icons() -> void:
+	var icons := icon_list() if not _unfitted_icons.is_empty() else []
+	var taken := {}
+	for own in _unfitted_icons.values():
+		own["at"] = -1
+		for i in icons.size():
+			var q: Dictionary = icons[i]
+			var w: Dictionary = own["was"]
+			if not taken.has(i) and q["slot"] == w["slot"] and q["family"] == w["family"] and q["set"] == w["set"] \
+					and is_equal_approx(q["x"], w["x"]) and is_equal_approx(q["y"], w["y"]):
+				own["at"] = i
+				taken[i] = true
+				break
 
 ## Puts the waiting settlement `id` back on the map (`WorldGen.civ_put_on_map`): `{ok, reason?, index?}`. Roads and borders
 ## are stale afterwards, as after any new settlement.
@@ -3851,8 +3863,9 @@ func center_landmasses() -> Dictionary:
 	world_about_to_move.emit()
 	var r: Dictionary = world_gen.center_landmasses()
 	if bool(r.get("ok", false)) and int(r.get("offset", 0)) != 0:
-		for q in _unfitted_icons.values():
-			q["x"] = fposmod(q["x"] - float(r["offset"]), float(grid_size().x))
+		for own in _unfitted_icons.values():
+			own["was"]["x"] = fposmod(own["was"]["x"] - float(r["offset"]), float(grid_size().x))
+		_find_unfitted_icons()
 		world_turned.emit(int(r["offset"]))
 		world_loaded.emit()
 	return r
@@ -4639,6 +4652,11 @@ func _publish_annotation_step() -> void:
 	_anno_step_seen = int(st["n"])
 	var store := String(st.get("store", ""))
 	var shifted := bool(st.get("shifted", false))
+	if store == "icon":
+		if shifted:
+			_find_unfitted_icons()
+		else:
+			_follow_unfitted_icons()
 	if shifted and (store == "label" or store == "icon" or store == "poi"):
 		annotations_removed.emit(store)
 	annotations_restored.emit(store, shifted)
@@ -5535,6 +5553,8 @@ func icon_delete(index: int) -> bool:
 		return false
 	mark_world_dirty()
 	var ok: bool = world_gen.icon_delete(index)
+	for own in _unfitted_icons.values() if ok else []:   ## the later ones move up
+		own["at"] = -1 if own["at"] == index else own["at"] - int(own["at"] > index)
 	_annotations_edited()
 	if ok:
 		annotations_removed.emit("icon")
@@ -5557,6 +5577,7 @@ func icon_clear_all() -> void:
 		return
 	mark_world_dirty()
 	world_gen.icon_clear_all()
+	_find_unfitted_icons()
 	_annotations_edited()
 	annotations_removed.emit("icon")
 
@@ -8141,13 +8162,8 @@ func icon_move(index: int, gx: float, gy: float) -> bool:
 	if generating or not _has("icon_move"):
 		return false
 	mark_world_dirty()
-	var moved := []   ## the waiting list's rows of this icon go with it
-	if not _unfitted_icons.is_empty():
-		var icons := icon_list()
-		moved = _unfitted_icons.keys().filter(func(id): return _own_icon(id, icons) == index)
 	var r: bool = world_gen.icon_move(index, gx, gy)
-	for id in moved:
-		_unfitted_icons[id] = icon_get(index)
+	_follow_unfitted_icons()
 	_annotations_edited()
 	return r
 
