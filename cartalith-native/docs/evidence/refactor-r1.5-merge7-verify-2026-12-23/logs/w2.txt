@@ -1,0 +1,14 @@
+m7__m7x_probe_rdesk exit 1 29s script_errors 0 FAIL lines 2
+m7__m7x_probe_rdesk_free1 exit 0 11s script_errors 0 FAIL lines 0
+m7__m7x_probe_rdesk_storm1 exit 0 11s script_errors 0 FAIL lines 0
+m7__m7x_probe_rdesk_xmain1 exit 0 16s script_errors 0 FAIL lines 0
+m7__popicon_probe_pdesk exit 0 21s script_errors 0 FAIL lines 0
+m7__shellmerge_x_probe_rdesk exit 0 11s script_errors 0 FAIL lines 0
+m7__shellmerge_probe_desktop exit 2 8s script_errors 0 FAIL lines 0
+m7__shellmerge_probe_tablet exit 0 93s script_errors 0 FAIL lines 0
+m7__regenflow_probe_desktop exit 0 48s script_errors 0 FAIL lines 0
+m7__closebutton_probe_rdesk exit 0 93s script_errors 0 FAIL lines 0
+m7__closebutton_probe_rphone exit 0 93s script_errors 0 FAIL lines 0
+m7__closebutton_probe_rtab exit 0 18s script_errors 0 FAIL lines 0
+m7__m7x_probe_rdesk_quit2 exit 0 10s script_errors 0 FAIL lines 0
+W2DONE

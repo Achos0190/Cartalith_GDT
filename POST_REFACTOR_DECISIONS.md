@@ -6,6 +6,18 @@ questions, not status: what is built is in `cartalith-native/docs/STATUS.md`, wh
 `OUTSTANDING_WORK.md`. Ask the owner each question after the refactor, with the evidence named; each "assumed" line is
 the default used meanwhile, not a ruling. Move a question to `LARGE_ITEM_RULINGS.md` once it is answered, and delete it here.
 
+## Settled since this list was written: do not ask again
+
+Ruling LC items 43 to 47 (owner, 2026-12-23) answer none of the five questions below, but they settle these, which could otherwise be asked after the refactor:
+
+- **The new generation order, with 42 % less lake area and more snow on a 150 km map,** and other land when an old project is regenerated: accepted (item 43). This is a second cause of lake loss, apart from question 1's.
+- **The land's fit at a planet's date line,** with mostly new towns, roads and names on a regenerated planet: accepted (items 43 and 44).
+- **When the towns read the real rock:** after the rock column has its sediment cover, not before (item 43).
+- **The generation settings without a control** get none for now (item 43).
+- **The look:** the rich palette for Natural Vibrant (item 46), calm plains although they gain hardly any detail between 4 and 16 times zoom, and the sea coloured by depth in metres (item 47). **Still the owner's to refuse:** the pale edge along the coast, on its pictures.
+
+**The figures in questions 1 and 2 are older than the new order.** Measure both again on today's worlds before asking.
+
 ## 1. Lake loss under the causal belts
 
 With CB-9's causal belts on, net lake area is about 19 % lower. The lakes mostly move rather than vanish: CB-8's

@@ -1,0 +1,3 @@
+FLOW note 76 rows
+FLOW note map [P: (370.0, 116.0), S: (950.0, 733.0)], free of it [P: (380.0, 126.0), S: (930.0, 723.0)], dock [P: (1320.0, 116.0), S: (280.0, 733.0)]
+FLOW RESULT 55 checks, 0 failed (desktop)

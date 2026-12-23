@@ -1,0 +1,8 @@
+m7__shellmerge_probe_tablet_t exit 0 30s script_errors 0 FAIL lines 0
+m7__shellmerge_probe_phone393_t exit 0 30s script_errors 0 FAIL lines 0
+m7__guitext_probe_desktop_g exit 0 105s script_errors 0 FAIL lines 0
+m7__searchsettings_probe_desktop exit 0 17s script_errors 0 FAIL lines 0
+m7__guitext_probe_tablet_g exit 0 107s script_errors 0 FAIL lines 0
+m7__searchsettings_probe_tablet exit 0 17s script_errors 0 FAIL lines 0
+m7__guitext_probe_phone393_g exit 0 142s script_errors 0 FAIL lines 0
+m7__searchsettings_probe_phone393 exit 0 19s script_errors 0 FAIL lines 0

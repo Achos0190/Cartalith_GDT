@@ -1304,6 +1304,11 @@ fix (fixes are default behaviour, Ruling LA (ar)). Every other switch keeps the 
   rock contradicts. A stored civilisation keeps the rock it was placed on (`rock_column` in `entities/settlements.json`), a world without a
   column keeps the label, and the drawn map keeps it too (GF-9). Keys named: `civ.rock_column` (`CivParams::rock_column`; no `PARAMS` row
   yet). Evidence: as above.
+- 2026-12-23 - **the stream power's uplift follows the belt's envelope, with no switch; dormant** (Ruling LC item 10; RX-05). With `tect.belt_causal` on and
+  `stream.uplift` above 0, the uplift lifts the ground where the range stands (`stages::relief::uplift_envelope`) instead of along the signed boundary stress. The strength
+  keeps its meaning, the rate at the pattern's peak, but the envelope covers less ground, so one setting lifts less land in total. `stream.uplift` is 0 at both boundaries,
+  so no default world and no golden moves; **a saved project with Uplift above 0 regenerates to other land.** Evidence: `cartalith-native/docs/evidence/refactor-r1.5-ak1-2026-12-23/`,
+  checked in `refactor-r1.5-ak1-verify-2026-12-23/`.
 - 2026-12-23 - **SW-1: R1.5's first three fixes switched on in the app together** (owner Ruling LC items 1, 12, 31, 34, 35, 38, 41 and 43):
   `gen.causal_tail` (the two entries of 2026-12-22 above), `crater.own_age` (C-6b: a crater starts at the measured depth for its size and wears by
   its own age and by the ground it struck) and `volc.age_weathering` (C-5 with NQ-6: a volcano wears by its own years, by kind; a dome or a maar may

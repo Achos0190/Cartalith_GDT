@@ -89,7 +89,7 @@ map looks). The menus are File, Edit, Assets, Records, Story, Preferences, Windo
   canyons, valleys, rivers, lakes, basins, coastlines and volcanoes. Includes mirror and radial symmetry; drainage and
   climate update after each edit. *All.*
 - **Biome & Terrain Paint** (B): paint biome and terrain classes by hand. *All.*
-- **Pen pressure and tilt** shape the brush where a stylus is present (Preferences ▸ Stylus). *All, with a pen.*
+- **Pen pressure** shapes the brush where a stylus is present (Preferences ▸ Stylus). *All, with a pen.*
 - **Brush edge sliders**: radius and strength on the screen edge while a brush is armed. *Tablet only.*
 
 ### Reading the world
@@ -181,7 +181,7 @@ map looks). The menus are File, Edit, Assets, Records, Story, Preferences, Windo
   sets (XYZ, TMS or WMTS), and GeoJSON of the whole world. *All.*
 - **3D view** (Window ▸ 3D view): a navigable 3D terrain view. Each device measures what it can draw and sets a tier
   (Off, Basic, Standard or Full), which you can override. *All, as the device allows.*
-- **Deep zoom**: terrain detail follows the viewed scale through tiled detail and an atlas cache (Preferences). *All.*
+- **Deep zoom**: terrain detail follows the viewed scale through tiled detail. *All.*
 
 ---
 
