@@ -1,0 +1,10 @@
+grows_each_time b red 6 wmv-window_frame_probe_x_grows_each_time_b: FAIL exit=1 wall=123s frames=0 script_errors=0 fails=5
+grows_each_time v red 5 MEAS sizes Factions: 884x624 888x628 892x632 896x636  CHANGES
+no_limit b GREEN 0 RESULT PASS  checks=360 fails=0
+no_limit v GREEN 0 RESULT PASS  checks=3 fails=0
+title_forgotten b GREEN 0 RESULT PASS  checks=360 fails=0
+title_forgotten v GREEN 0 RESULT PASS  checks=3 fails=0
+left_does_not_scroll b GREEN 0 RESULT PASS  checks=360 fails=0
+left_does_not_scroll v red 6 wmv-opens_x_left_does_not_scroll_v: FAIL exit=1 wall=29s frames=0 script_errors=0 fails=5
+no_limit v at 150 % red 4 CLOSEBTN FAIL  open 1 Quick bar [Quick bar]: off the screen: [P: (123.0, 0.0), S: (820.0, 614.0)] with its title bar in (1066.667, 600.0)
+title_forgotten v at 150 % red 4 CLOSEBTN FAIL  open 1 Quick bar [Quick bar]: off the screen: [P: (123.0, -14.0), S: (820.0, 614.0)] with its title bar in (1066.667, 600.0)

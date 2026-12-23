@@ -1,0 +1,88 @@
+wmv-grip_x_d900: PASS exit=0 wall=150s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false tablet=false window (1600, 900) units (1600.0, 900.0) scale 1.0
+  MEAS grip Share project [Save project as]: (760, 640) -> (560, 460), min (560, 460)
+  MEAS frame smallest Share project: NOT ONE COLOUR: left 66% 696969 then 727272 | right 66% 696969 then 727272
+  MEAS grip Share project opened again: (760, 640)
+  MEAS grip Heightmaps   PNG [⧉ DATA MANAGER]: (1600, 864) -> (1024, 640), min (1024, 640)
+  MEAS grip Heightmaps   PNG opened again: (1600, 864)
+  MEAS grip Player map [Export map image · Player map]: (620, 600) -> (1, 1), min (0, 0)  | content needs (387.0, 56.0) in (1, 1); button 'Close' cut: [P: (4.0, -28.0), S: (52.0, 29.0)] in (1.0, 1.0); body lies 40 px over the button row
+  MEAS frame smallest Player map: one colour all round
+  MEAS grip Player map opened again: (1, 1)
+  MEAS grip ⧉ Asset library [⧉ ASSET LIBRARY]: (1600, 864) -> (1024, 640), min (1024, 640)  | content needs (1091.0, 169.0) in (1024, 640)
+  MEAS grip ⧉ Asset library opened again: (1600, 864)
+  MEAS grip Landmark types [Landmark types]: (620, 600) -> (420, 360), min (420, 360)
+  MEAS frame smallest Landmark types: NOT ONE COLOUR: left 66% 727272 then 696969 | right 66% 727272 then 696969 | bottom 86% 696969 then 7e7e7e
+  MEAS grip Landmark types opened again: (420, 360)
+  MEAS grip Factions [Factions]: (880, 620) -> (620, 420), min (620, 420)  | content needs (812.0, 134.0) in (620, 420)
+  MEAS frame smallest Factions: NOT ONE COLOUR: left 71% 727272 then 696969 | right 56% 0d0e0f then 696969 | bottom 76% 696969 then 818181
+  MEAS grip Factions opened again: (620, 420)
+  MEAS grip Markdown vault [Markdown vault]: (560, 720) -> (380, 460), min (380, 460)
+  MEAS frame smallest Markdown vault: NOT ONE COLOUR: left 90% 727272 then 696969 | right 90% 727272 then 696969 | top 98% 727272 then 6c6c6c | bottom 75% 696969 then 7e7e7e
+  MEAS grip Markdown vault opened again: (380, 460)
+  MEAS grip World data tables [World data]: (760, 620) -> (560, 400), min (560, 400)
+  MEAS frame smallest World data tables: NOT ONE COLOUR: left 71% 202122 then 696969 | right 71% 202122 then 696969 | top 61% 696969 then 191c1e | bottom 89% 696969 then 7e7e7e
+  MEAS grip World data tables opened again: (560, 400)
+  MEAS grip Name styles [Name styles]: (1060, 700) -> (640, 420), min (640, 420)  | content needs (731.0, 106.0) in (640, 420)
+  MEAS frame smallest Name styles: NOT ONE COLOUR: left 75% 727272 then 696969 | right 54% 0d0e0f then 696969 | bottom 91% 696969 then 7e7e7e
+  MEAS grip Name styles opened again: (640, 420)
+  MEAS grip Label manager [Label manager]: (1180, 760) -> (1000, 300), min (1000, 300)  | content needs (1016.0, 158.0) in (1000, 300)
+  MEAS frame smallest Label manager: NOT ONE COLOUR: left 61% 727272 then 696969 | right 32% 141515 then 727373 | bottom 95% 696969 then 7e7e7e
+  MEAS grip Label manager opened again: (1000, 300)
+  MEAS grip Settlement types [Settlement types]: (900, 560) -> (640, 420), min (640, 420)
+  MEAS frame smallest Settlement types: NOT ONE COLOUR: left 89% 727272 then 696969 | right 89% 727272 then 696969 | top 99% 727272 then 6c6c6c | bottom 85% 696969 then 7e7e7e
+  MEAS grip Settlement types opened again: (640, 420)
+  MEAS grip Generation rules [⌧ GENERATION RULES]: (980, 660) -> (760, 520), min (760, 520)
+  MEAS frame smallest Generation rules: NOT ONE COLOUR: left 99% 696969 then 787878 | right 75% 0d0e0f then 696969
+  MEAS grip Generation rules opened again: (760, 520)
+  MEAS grip Check frozen towns [Check frozen towns]: (560, 260) -> (300, 96), min (0, 0)
+  MEAS frame smallest Check frozen towns: NOT ONE COLOUR: left 96% 696969 then a4a6a7 | bottom 81% 696969 then 7e7e7e
+  MEAS grip Check frozen towns opened again: (560, 260)
+  MEAS grip Journey planner [Journey planner · no route]: (1280, 800) -> (1127, 560), min (1127, 560)
+  MEAS frame smallest Journey planner: NOT ONE COLOUR: left 66% 727272 then 696969 | right 66% 727272 then 696969 | bottom 91% 696969 then 7e7e7e
+  MEAS grip Journey planner opened again: (1127, 560)
+  MEAS grip Travel library [⧉ TRAVEL LIBRARY]: (1180, 780) -> (940, 620), min (940, 620)
+  MEAS frame smallest Travel library: NOT ONE COLOUR: left 62% 1f201e then 111210 | right 80% 727272 then 696969
+  MEAS grip Travel library opened again: (940, 620)
+  MEAS grip Conflicts [Conflicts]: (860, 540) -> (600, 360), min (600, 360)
+  MEAS frame smallest Conflicts: NOT ONE COLOUR: left 69% 727272 then 696969 | right 69% 727272 then 696969 | bottom 81% 696969 then 818181
+  MEAS grip Conflicts opened again: (600, 360)
+  MEAS grip Quick bar [Quick bar]: (820, 660) -> (660, 520), min (660, 520)  | content needs (725.0, 566.0) in (660, 520); body lies 36 px over the button row
+  MEAS frame smallest Quick bar: NOT ONE COLOUR: right 48% 696969 then 191c1e | bottom 92% 696969 then 7e7e7e
+  MEAS grip Quick bar opened again: (660, 520)
+  MEAS grip Keyboard shortcuts [Keyboard shortcuts]: (560, 520) -> (1, 1), min (0, 0)  | content needs (190.0, 138.0) in (1, 1); button 'Close' cut: [P: (4.0, -28.0), S: (52.0, 29.0)] in (1.0, 1.0); body lies 127 px over the button row
+  MEAS frame smallest Keyboard shortcuts: one colour all round
+  MEAS grip Keyboard shortcuts opened again: (1, 1)
+  MEAS grip Basic [Force 3D Basic?]: (460, 220) -> (460, 220), min (460, 220)
+  MEAS frame smallest Basic: NOT ONE COLOUR: left 95% 696969 then b6b9ba | bottom 67% 696969 then 7e7e7e
+  MEAS grip Basic opened again: (460, 220)
+  MEAS grip Full [Force 3D Full?]: (460, 220) -> (460, 220), min (460, 220)
+  MEAS frame smallest Full: NOT ONE COLOUR: left 95% 696969 then b6b9ba | bottom 69% 696969 then 7e7e7e
+  MEAS grip Full opened again: (460, 220)
+  MEAS grip Credits & academic principles [Credits & academic principles]: (720, 640) -> (1, 1), min (0, 0)  | content needs (688.0, 599.0) in (1, 1); button 'Close' cut: [P: (4.0, -28.0), S: (52.0, 29.0)] in (1.0, 1.0); body lies 588 px over the button row
+  MEAS frame smallest Credits & academic principles: one colour all round
+  MEAS grip Credits & academic principles opened again: (1, 1)
+  MEAS grip Generation info [Generation info]: (560, 480) -> (1, 1), min (0, 0)  | content needs (216.0, 143.0) in (1, 1); button 'Close' cut: [P: (4.0, -28.0), S: (52.0, 29.0)] in (1.0, 1.0); body lies 132 px over the button row
+  MEAS frame smallest Generation info: one colour all round
+  MEAS grip Generation info opened again: (1, 1)
+  MEAS grip About [About Cartalith]: (260, 100) -> (260, 96), min (0, 0)
+  MEAS frame smallest About: NOT ONE COLOUR: left 89% 696969 then 6a6a6a | right 94% 696969 then 6b6b6b | bottom 78% 696969 then 7e7e7e
+  MEAS grip About opened again: (260, 100)
+  MEAS grip Change locations [Storage locations]: (680, 340) -> (620, 252), min (0, 0)
+  MEAS frame smallest Change locations: NOT ONE COLOUR: left 83% 696969 then 696a6a | right 70% 696969 then 191c1e | bottom 90% 696969 then 7e7e7e
+  MEAS grip Change locations opened again: (620, 253)
+  MEAS grip start screen [Open project]: (1180, 760) -> (880, 560), min (880, 560)
+  MEAS frame smallest start screen: one colour all round
+  MEAS grip start screen opened again: (880, 560)
+  MEAS grip new world [New world]: (1000, 780) -> (960, 720), min (960, 720)  | content needs (1020.0, 755.0) in (960, 720); body lies 25 px over the button row
+  MEAS frame smallest new world: NOT ONE COLOUR: right 51% 0d0e0f then 191c1e | bottom 82% 696969 then e0a34a
+  MEAS grip new world opened again: (960, 720)
+  MEAS grip assistant settings [Assistant]: (560, 760) -> (440, 480), min (440, 480)
+  MEAS frame smallest assistant settings: NOT ONE COLOUR: left 90% 727272 then 696969 | right 90% 727272 then 696969 | top 98% 727272 then 6c6c6c | bottom 87% 696969 then 7e7e7e
+  MEAS grip assistant settings opened again: (440, 480)
+  MEAS grip confirm [Confirm]: (380, 100) -> (380, 56), min (380, 0)
+  MEAS frame smallest confirm: NOT ONE COLOUR: left 94% 696969 then 757575 | bottom 73% 696969 then 7e7e7e
+  MEAS grip confirm opened again: (380, 100)
+  MEAS grip prompt [Name]: (360, 100) -> (360, 1), min (360, 0)  | content needs (162.0, 81.0) in (360, 1); button 'Rename' cut: [P: (70.0, -28.0), S: (68.0, 29.0)] in (360.0, 1.0); button 'Cancel' cut: [P: (212.0, -28.0), S: (60.0, 29.0)] in (360.0, 1.0); body lies 70 px over the button row
+  MEAS frame smallest prompt: NOT ONE COLOUR: top 30% 292b2c then 252526 | bottom 30% 292b2c then 252526
+  MEAS grip prompt opened again: (360, 100)
+  RESULT PASS  checks=2 fails=0

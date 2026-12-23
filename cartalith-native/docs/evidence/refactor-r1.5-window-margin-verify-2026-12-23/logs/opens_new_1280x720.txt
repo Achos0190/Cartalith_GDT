@@ -1,0 +1,186 @@
+wmv-opens_x_d720: PASS exit=0 wall=258s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false tablet=false window (1280, 720) units (1280.0, 720.0) scale 1.0
+  MEAS jump Share project [Save project as] steps 0:[P: (260, 40), S: (760, 640)]
+  MEAS sizes Share project: 760x640 760x640 760x640 760x640
+  MEAS jump Heightmaps   PNG [⧉ DATA MANAGER] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Heightmaps   PNG: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump GIS / GeoJSON [⧉ DATA MANAGER] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes GIS / GeoJSON: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump World Data   .ctl [⧉ DATA MANAGER] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes World Data   .ctl: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Assets   → Assets [⧉ DATA MANAGER] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Assets   → Assets: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Player map [Export map image · Player map] steps 0:[P: (330, 60), S: (620, 600)]
+  MEAS sizes Player map: 620x600 620x600 620x600 620x600
+  MEAS jump DM / full map [Export map image · DM / full map] steps 0:[P: (330, 60), S: (620, 600)]
+  MEAS sizes DM / full map: 620x600 620x600 620x600 620x600
+  MEAS jump Export map image [Export map image] steps 0:[P: (330, 60), S: (620, 600)]
+  MEAS sizes Export map image: 620x600 620x600 620x600 620x600
+  MEAS jump Print sheet (PDF) [Print sheet (PDF)] steps 0:[P: (330, 60), S: (620, 600)]
+  MEAS sizes Print sheet (PDF): 620x600 620x600 620x600 620x600
+  MEAS jump Maps   tiles [⧉ DATA MANAGER] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Maps   tiles: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump GIS / GeoJSON   .geojson [⧉ DATA MANAGER] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes GIS / GeoJSON   .geojson: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump World Data   map + atlas [⧉ DATA MANAGER] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes World Data   map + atlas: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Assets   .zip [⧉ DATA MANAGER] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Assets   .zip: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Search [Search] steps 0:[P: (420, 120), S: (440, 480)]
+  MEAS sizes Search: 440x480 440x480 440x480 440x480
+  MEAS jump ⧉ Asset library [⧉ ASSET LIBRARY] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes ⧉ Asset library: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump ⧉ Sprite sheet slicer [⧉ ASSET LIBRARY] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes ⧉ Sprite sheet slicer: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Open pack in library [⧉ ASSET LIBRARY] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Open pack in library: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Pack report [⧉ ASSET LIBRARY] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Pack report: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Compare pack with library [⧉ ASSET LIBRARY] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Compare pack with library: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Pack metadata [Pack metadata] steps 0:[P: (450, 235), S: (380, 249)]
+  MEAS sizes Pack metadata: 380x249 380x249 380x249 380x249
+  MEAS jump Validate pack [Validation · 2 warnings] MOVES steps 0:[P: (429, 0), S: (422, 2372)] 1:[P: (429, 238), S: (422, 243)]
+  MEAS jump again Validate pack [Validation · 2 warnings] opening 2: [P: (429, 0), S: (422, 2372)] -> [P: (429, 238), S: (422, 243)]
+  MEAS jump again Validate pack [Validation · 2 warnings] opening 3: [P: (429, 0), S: (422, 2372)] -> [P: (429, 238), S: (422, 243)]
+  MEAS jump again Validate pack [Validation · 2 warnings] opening 4: [P: (429, 0), S: (422, 2372)] -> [P: (429, 238), S: (422, 243)]
+  MEAS sizes Validate pack: 422x243 422x243 422x243 422x243
+  MEAS jump Export pack .zip [Export without a licence] MOVES steps 0:[P: (439, 0), S: (402, 3480)] 1:[P: (439, 263), S: (402, 193)]
+  MEAS jump again Export pack .zip [Export without a licence] opening 2: [P: (439, 0), S: (402, 3480)] -> [P: (439, 263), S: (402, 193)]
+  MEAS jump again Export pack .zip [Export without a licence] opening 3: [P: (439, 0), S: (402, 3480)] -> [P: (439, 263), S: (402, 193)]
+  MEAS jump again Export pack .zip [Export without a licence] opening 4: [P: (439, 0), S: (402, 3480)] -> [P: (439, 263), S: (402, 193)]
+  MEAS sizes Export pack .zip: 402x193 402x193 402x193 402x193
+  MEAS jump Feature icons   0/10 [⧉ ASSET LIBRARY] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Feature icons   0/10: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Settlement pins   0/9 [⧉ ASSET LIBRARY] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Settlement pins   0/9: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Settlement traits   0/7 [⧉ ASSET LIBRARY] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Settlement traits   0/7: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Pin icons   0/10 [⧉ ASSET LIBRARY] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Pin icons   0/10: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Sea marks   0/8 [⧉ ASSET LIBRARY] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Sea marks   0/8: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Custom icons   0/0 [⧉ ASSET LIBRARY] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Custom icons   0/0: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Pins   0/0 [⧉ ASSET LIBRARY] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Pins   0/0: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Splat channels   0/7 [⧉ ASSET LIBRARY] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Splat channels   0/7: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Biome textures   0/15 [⧉ ASSET LIBRARY] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Biome textures   0/15: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Terrain textures   0/13 [⧉ ASSET LIBRARY] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Terrain textures   0/13: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Landmark types [Landmark types] steps 0:[P: (330, 60), S: (620, 600)]
+  MEAS sizes Landmark types: 620x600 620x600 620x600 620x600
+  MEAS jump ⧉ Data manager [⧉ DATA MANAGER] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes ⧉ Data manager: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Factions [Factions] steps 0:[P: (200, 50), S: (880, 620)]
+  MEAS sizes Factions: 880x620 880x620 880x620 880x620
+  MEAS jump Markdown vault [Markdown vault] steps 0:[P: (360, 36), S: (560, 684)]
+  MEAS sizes Markdown vault: 560x684 560x684 560x684 560x684
+  MEAS jump Places without notes [Markdown vault] steps 0:[P: (360, 36), S: (760, 684)]
+  MEAS sizes Places without notes: 760x684 760x684 760x684 760x684
+  MEAS jump World data tables [World data] steps 0:[P: (260, 50), S: (760, 620)]
+  MEAS sizes World data tables: 760x620 760x620 760x620 760x620
+  MEAS jump Name styles [Name styles] steps 0:[P: (110, 36), S: (1060, 684)]
+  MEAS sizes Name styles: 1060x684 1060x684 1060x684 1060x684
+  MEAS jump Label manager [Label manager] steps 0:[P: (50, 36), S: (1180, 684)]
+  MEAS sizes Label manager: 1180x684 1180x684 1180x684 1180x684
+  MEAS jump Settlement types [Settlement types] steps 0:[P: (190, 80), S: (900, 560)]
+  MEAS sizes Settlement types: 900x560 900x560 900x560 900x560
+  MEAS jump Generation rules [⌧ GENERATION RULES] steps 0:[P: (150, 36), S: (980, 660)]
+  MEAS sizes Generation rules: 980x660 980x660 980x660 980x660
+  MEAS jump Check frozen towns [Check frozen towns] steps 0:[P: (360, 230), S: (560, 260)]
+  MEAS sizes Check frozen towns: 560x260 560x260 560x260 560x260
+  MEAS jump Re-lay all frozen towns [Check frozen towns] steps 0:[P: (360, 230), S: (560, 260)]
+  MEAS sizes Re-lay all frozen towns: 560x260 560x260 560x260 560x260
+  MEAS jump Definitions [⧉ DATA MANAGER] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Definitions: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Faction history [Factions] steps 0:[P: (200, 50), S: (880, 620)]
+  MEAS sizes Faction history: 880x620 880x620 880x620 880x620
+  MEAS jump Journey planner [Journey planner · no route] steps 0:[P: (0, 36), S: (1280, 684)]
+  MEAS sizes Journey planner: 1280x684 1280x684 1280x684 1280x684
+  MEAS jump Travel library [⧉ TRAVEL LIBRARY] steps 0:[P: (50, 36), S: (1180, 684)]
+  MEAS sizes Travel library: 1180x684 1180x684 1180x684 1180x684
+  MEAS jump Conflicts [Conflicts] steps 0:[P: (210, 90), S: (860, 540)]
+  MEAS sizes Conflicts: 860x540 860x540 860x540 860x540
+  MEAS jump Quick bar [Quick bar] steps 0:[P: (230, 36), S: (820, 660)]
+  MEAS sizes Quick bar: 820x660 820x660 820x660 820x660
+  MEAS jump Stylus tester [Stylus tester] steps 0:[P: (360, 60), S: (560, 600)]
+  MEAS sizes Stylus tester: 560x600 560x600 560x600 560x600
+  MEAS jump Keyboard shortcuts [Keyboard shortcuts] steps 0:[P: (360, 100), S: (560, 520)]
+  MEAS sizes Keyboard shortcuts: 560x520 560x520 560x520 560x520
+  MEAS jump Basic [Force 3D Basic?] steps 0:[P: (410, 250), S: (460, 220)]
+  MEAS sizes Basic: 460x220 460x220 460x220 460x220
+  MEAS jump Full [Force 3D Full?] steps 0:[P: (410, 250), S: (460, 220)]
+  MEAS sizes Full: 460x220 460x220 460x220 460x220
+  MEAS jump Forget layout [Forget layout] steps 0:[P: (460, 284), S: (360, 152)]
+  MEAS sizes Forget layout: 360x152 360x152 360x152 360x152
+  MEAS jump Keyboard reference [Keyboard reference] steps 0:[P: (360, 100), S: (560, 520)]
+  MEAS sizes Keyboard reference: 560x520 560x520 560x520 560x520
+  MEAS jump Credits & academic principles [Credits & academic principles] steps 0:[P: (280, 40), S: (720, 640)]
+  MEAS sizes Credits & academic principles: 720x640 720x640 720x640 720x640
+  MEAS jump Generation info [Generation info] steps 0:[P: (360, 120), S: (560, 480)]
+  MEAS sizes Generation info: 560x480 560x480 560x480 560x480
+  MEAS jump About [About Cartalith] steps 0:[P: (506, 306), S: (268, 108)]
+  MEAS sizes About: 268x108 268x108 268x108 268x108
+  MEAS jump Find on map [Search] steps 0:[P: (420, 120), S: (440, 480)]
+  MEAS sizes Find on map: 440x480 440x480 440x480 440x480
+  MEAS jump Change locations [Storage locations] steps 0:[P: (300, 190), S: (680, 340)]
+  MEAS sizes Change locations: 680x340 680x340 680x340 680x340
+  MEAS jump start screen [Open project] steps 0:[P: (50, 0), S: (1180, 720)]
+  MEAS sizes start screen: 1180x720 1180x720 1180x720 1180x720
+  MEAS jump new world [New world] MOVES steps 0:[P: (140, 36), S: (1000, 684)] 1:[P: (126, 36), S: (1028, 684)]
+  MEAS sizes new world: 1028x684 1028x684 1028x684 1028x684
+  MEAS jump save browser [Save project as] steps 0:[P: (260, 40), S: (760, 640)]
+  MEAS sizes save browser: 760x640 760x640 760x640 760x640
+  MEAS jump assistant settings [Assistant] steps 0:[P: (360, 36), S: (560, 684)]
+  MEAS sizes assistant settings: 560x684 560x684 560x684 560x684
+  MEAS jump regenerate [Regenerate this world?] MOVES steps 0:[P: (409, 0), S: (462, 2538)] 1:[P: (409, 269), S: (462, 182)]
+  MEAS jump again regenerate [Regenerate this world?] opening 2: [P: (409, 0), S: (462, 2538)] -> [P: (409, 269), S: (462, 182)]
+  MEAS jump again regenerate [Regenerate this world?] opening 3: [P: (409, 0), S: (462, 2538)] -> [P: (409, 269), S: (462, 182)]
+  MEAS jump again regenerate [Regenerate this world?] opening 4: [P: (409, 0), S: (462, 2538)] -> [P: (409, 269), S: (462, 182)]
+  MEAS sizes regenerate: 462x182 462x182 462x182 462x182
+  MEAS jump center [Center landmasses] MOVES steps 0:[P: (409, 0), S: (462, 4663)] 1:[P: (409, 228), S: (462, 263)]
+  MEAS jump again center [Center landmasses] opening 2: [P: (409, 0), S: (462, 4663)] -> [P: (409, 228), S: (462, 263)]
+  MEAS jump again center [Center landmasses] opening 3: [P: (409, 0), S: (462, 4663)] -> [P: (409, 228), S: (462, 263)]
+  MEAS jump again center [Center landmasses] opening 4: [P: (409, 0), S: (462, 4663)] -> [P: (409, 228), S: (462, 263)]
+  MEAS sizes center: 462x263 462x263 462x263 462x263
+  MEAS jump confirm [Confirm] steps 0:[P: (450, 310), S: (380, 100)]
+  MEAS sizes confirm: 380x100 380x100 380x100 380x100
+  MEAS jump long confirm [Confirm] steps 0:[P: (450, 266), S: (380, 188)]
+  MEAS sizes long confirm: 380x188 380x188 380x188 380x188
+  MEAS jump prompt [Name] MOVES steps 0:[P: (460, 310), S: (360, 100)] 1:[P: (460, 313), S: (360, 93)]
+  MEAS jump again prompt [Name] opening 2: [P: (460, 310), S: (360, 100)] -> [P: (460, 313), S: (360, 93)]
+  MEAS jump again prompt [Name] opening 3: [P: (460, 310), S: (360, 100)] -> [P: (460, 313), S: (360, 93)]
+  MEAS jump again prompt [Name] opening 4: [P: (460, 310), S: (360, 100)] -> [P: (460, 313), S: (360, 93)]
+  MEAS sizes prompt: 360x93 360x93 360x93 360x93
+  SIZE open_project_dialog@desktop 1180 720
+  SIZE browse_dialog@desktop 760 640
+  SIZE data_manager_window@desktop 1280 684
+  SIZE export_dialog@desktop 620 600
+  SIZE asset_library_window@desktop 1280 684
+  SIZE ▦ SPRITE SHEET SLICER@desktop 760 575
+  SIZE landmark_types_window@desktop 620 600
+  SIZE faction_roster_window@desktop 880 620
+  SIZE vault_window@desktop 760 684
+  SIZE world_data_window@desktop 760 620
+  SIZE name_styles_window@desktop 1060 684
+  SIZE label_manager_window@desktop 1180 684
+  SIZE settlement_types_window@desktop 900 560
+  SIZE generation_rules_window@desktop 980 660
+  SIZE Check frozen towns@desktop 560 260
+  SIZE planner_window@desktop 1280 684
+  SIZE travel_library_window@desktop 1180 684
+  SIZE conflicts_window@desktop 860 540
+  SIZE quick_bar_window@desktop 820 660
+  SIZE shortcuts_dialog@desktop 560 520
+  SIZE Force 3D Basic?@desktop 460 220
+  SIZE Force 3D Full?@desktop 460 220
+  SIZE Credits & academic principles@desktop 720 640
+  SIZE gen_info_dialog@desktop 560 480
+  SIZE Storage locations@desktop 680 340
+  SIZE new_world_dialog@desktop 1028 684
+  SIZE llm_settings_window@desktop 560 684
+  SIZE Confirm@desktop 380 188
+  RESULT PASS  checks=3 fails=0

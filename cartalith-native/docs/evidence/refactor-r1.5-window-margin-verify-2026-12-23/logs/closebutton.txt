@@ -1,0 +1,15 @@
+1600x900 0
+wmv-closebutton_probe_x_cb: PASS exit=0 wall=88s frames=0 script_errors=0 fails=0
+  RESULT PASS  checks=271 fails=0
+wmv-closebutton_verify_probe_x_cv: PASS exit=0 wall=17s frames=0 script_errors=0 fails=0
+  RESULT PASS  checks=52 fails=0
+1280x800 1
+wmv-closebutton_probe_x_cb: PASS exit=0 wall=88s frames=0 script_errors=0 fails=0
+  RESULT PASS  checks=264 fails=0
+wmv-closebutton_verify_probe_x_cv: PASS exit=0 wall=19s frames=0 script_errors=0 fails=0
+  RESULT PASS  checks=52 fails=0
+393x852 1
+wmv-closebutton_probe_x_cb: PASS exit=0 wall=88s frames=0 script_errors=0 fails=0
+  RESULT PASS  checks=232 fails=0
+wmv-closebutton_verify_probe_x_cv: PASS exit=0 wall=18s frames=0 script_errors=0 fails=0
+  RESULT PASS  checks=52 fails=0

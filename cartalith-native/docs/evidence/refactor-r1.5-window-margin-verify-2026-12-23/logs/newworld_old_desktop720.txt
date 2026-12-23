@@ -1,0 +1,12 @@
+wmv-newworld_x_w720: FAIL exit=1 wall=12s frames=0 script_errors=0 fails=2
+  MEAS form touch=false phone=false tablet=false window (1280, 720) units (1280.0, 720.0) scale 1.0
+  MEAS newworld size (1000, 684) at (140, 36) needs (1020.0, 755.0) faults ["content needs (1020.0, 755.0) in (1000, 684)", "body lies 61 px over the button row"]
+  MEAS newworld button 'Cancel' [P: (791.0, 655.0), S: (60.0, 29.0)] whole=true
+  MEAS newworld button 'Generate world' [P: (855.0, 655.0), S: (119.0, 29.0)] whole=true
+  MEAS newworld scroller @ScrollContainer@182 [P: (678.0, 10.0), S: (332.0, 696.0)] follows the focus=false range 684 of 999 bar shown=true
+  CLOSEBTN FAIL  newworld: every field can be scrolled into view  -- 6 of 10: SpinBoxLineEdit '6', SpinBoxLineEdit '0', SpinBoxLineEdit '0', SpinBoxLineEdit '0', SpinBoxLineEdit '0', SpinBoxLineEdit '0'
+  MEAS newworld fields by focus mode (0 none, 1 click, 2 all) { 2: 9, 0: 26 }; Tab ended on @Button@169:<Button#349435857363>
+  MEAS newworld Tab went through 9 controls; 6 had the focus out of sight: SpinBoxLineEdit '6' in @ScrollContainer@182, SpinBoxLineEdit '0' in @ScrollContainer@182, SpinBoxLineEdit '0' in @ScrollContainer@182, SpinBoxLineEdit '0' in @ScrollContainer@182, SpinBoxLineEdit '0' in @ScrollContainer@182, SpinBoxLineEdit '0' in @ScrollContainer@182
+  MEAS newworld finger over @ScrollContainer@182: scrolled to 315
+  MEAS newworld wheel over @ScrollContainer@182: scrolled to 85
+  RESULT FAIL  checks=3 fails=1

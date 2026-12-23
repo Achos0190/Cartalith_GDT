@@ -1,0 +1,15 @@
+wmv-popups_x_d900: PASS exit=0 wall=120s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false tablet=false window (1600, 900) units (1600.0, 900.0) scale 1.0
+  MEAS popup layers list dark size (300, 617) at (380, 160) border 1 margins 1.0
+  MEAS frame popup layers list dark: NOT ONE COLOUR: left 8% 60523e then 5b4d3a | right 1% e9e9e9 then e9e9e1 | top 4% d29202 then 0e0c09 | bottom 2% 74643d then 746943
+  MEAS popup layers list dark: controls on its edge: Panel '@Panel@1543' [P: (0.0, 0.0), S: (300.0, 617.0)], Button 'Wind' [P: (25.0, 598.0), S: (244.0, 26.0)], Button 'Ocean currents' [P: (25.0, 626.0), S: (244.0, 26.0)], Button 'Plates' [P: (25.0, 685.0), S: (244.0, 26.0)], Button 'Plate boundaries' [P: (25.0, 713.0), S: (244.0, 26.0)], Button 'Tectonic type' [P: (25.0, 741.0), S: (244.0, 26.0)], Button 'Stress' [P: (25.0, 769.0), S: (244.0, 26.0)], Button 'Crust age' [P: (25.0, 797.0), S: (244.0, 26.0)], Button 'Geoid' [P: (25.0, 825.0), S: (244.0, 26.0)], Button 'Tides' [P: (25.0, 853.0), S: (244.0, 26.0)], Button 'Rock resistance' [P: (25.0
+  MEAS popup context_card.gd dark size (330, 299) at (837, 480) border 1 margins 1.0
+  MEAS frame popup context_card.gd dark: NOT ONE COLOUR: left 3% fbfbfb then e7f6e5 | right 2% 598a7d then 71a6a0 | top 4% 0c0a08 then 487f8a | bottom 2% 5b877b then 009b71
+  MEAS popup context_card.gd dark: controls on its edge: none
+  MEAS popup layers list light size (300, 587) at (380, 160) border 1 margins 1.0
+  MEAS frame popup layers list light: NOT ONE COLOUR: left 8% 594c39 then 584b38 | right 1% dbdbdb then dbdbcc | top 4% c68800 then 0b0907 | bottom 3% 6f603c then 72623d
+  MEAS popup layers list light: controls on its edge: Panel '@Panel@1543' [P: (0.0, 0.0), S: (300.0, 587.0)], Button 'Rainfall' [P: (25.0, 570.0), S: (244.0, 26.0)], Button 'Wind' [P: (25.0, 598.0), S: (244.0, 26.0)], Button 'Ocean currents' [P: (25.0, 626.0), S: (244.0, 26.0)], Button 'Plates' [P: (25.0, 685.0), S: (244.0, 26.0)], Button 'Plate boundaries' [P: (25.0, 713.0), S: (244.0, 26.0)], Button 'Tectonic type' [P: (25.0, 741.0), S: (244.0, 26.0)], Button 'Stress' [P: (25.0, 769.0), S: (244.0, 26.0)], Button 'Crust age' [P: (25.0, 797.0), S: (244.0, 26.0)], Button 'Geoid' [P: (25.0, 825.0), S: (244.0, 26.0)], Button 'Tides' [P: (25.0, 853.0
+  MEAS popup context_card.gd light size (322, 299) at (837, 480) border 1 margins 1.0
+  MEAS frame popup context_card.gd light: NOT ONE COLOUR: left 3% fefefe then fcfef9 | right 2% 5d8f82 then 5e8f82 | top 4% 0d0a08 then 49808b | bottom 1% 458b3e then 009d72
+  MEAS popup context_card.gd light: controls on its edge: none
+  RESULT PASS  checks=2 fails=0

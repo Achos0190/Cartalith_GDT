@@ -1,0 +1,14 @@
+wmv-newworld_x_t640: PASS exit=0 wall=11s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false tablet=true window (1024, 640) units (1024.0, 640.0) scale 1.0
+  MEAS newworld size (1024, 604) at (0, 36) needs (1040.0, 89.0) faults ["content needs (1040.0, 89.0) in (1024, 604)"]
+  MEAS newworld button 'Cancel' [P: (776.0, 551.0), S: (60.0, 44.0)] whole=true
+  MEAS newworld button 'Generate world' [P: (840.0, 551.0), S: (119.0, 44.0)] whole=true
+  MEAS newworld scroller @ScrollContainer@200 [P: (10.0, 10.0), S: (660.0, 530.0)] follows the focus=false range 530 of 721 bar shown=true
+  MEAS newworld scroller @ScrollContainer@201 [P: (686.0, 10.0), S: (344.0, 530.0)] follows the focus=false range 518 of 1627 bar shown=true
+  MEAS newworld fields by focus mode (0 none, 1 click, 2 all) { 0: 34, 2: 1 }; Tab ended on @Button@185:<Button#351298128421>
+  MEAS newworld Tab went through 1 controls; 0 had the focus out of sight: 
+  MEAS newworld finger over @ScrollContainer@200: scrolled to 191
+  MEAS newworld wheel over @ScrollContainer@200: scrolled to 66
+  MEAS newworld finger over @ScrollContainer@201: scrolled to 240
+  MEAS newworld wheel over @ScrollContainer@201: scrolled to 64
+  RESULT PASS  checks=3 fails=0
