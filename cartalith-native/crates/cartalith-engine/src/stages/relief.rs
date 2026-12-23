@@ -187,7 +187,7 @@ pub(crate) fn orogen_relief(
             .as_ref()
             .zip(belt_rock)
             .filter(|(b, _)| p.tect.belt_causal && !b.rise.is_empty())
-            .map(|(b, (zone, _, frame))| Cb8Ground { zone, env_m: &b.env_m, rise: &b.rise, cell_km: frame.cell_km, beds: b.beds.as_ref() });
+            .map(|(b, (zone, _, frame))| Cb8Ground { zone, env_m: &b.env_m, rise: &b.rise, cell_km: frame.cell_km, beds: b.beds.as_ref(), country: p.relief_reads_rock });
         let (belt, cut_m) = orogen_relief_stage(
             field,
             &cartalith_terrain::orogen::OrogenInputs {

@@ -2192,6 +2192,13 @@ pub struct WorldParams {
     /// **Off here** (D-2), **on in every world of the app since SW-2** (2026-12-23), saved ones included at their next regenerate
     /// (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Nothing without [`Self::geology_model`], so the parity path is the same either way.
     pub geology_cover: bool,
+    /// **Relief outside the drawn belts follows the rock** (`REFACTOR_PLAN.md` C-4, Q-9; owner Ruling LC item 7). On, a world that drew a
+    /// causal belt wears the country outside it by the rock its surface shows (`cartalith_terrain::country`): shale becomes low ground,
+    /// hard rock keeps its hills. Off, nothing there reads the rock before the rivers.
+    ///
+    /// **Off here and in the app** until its switch-on (D-2); it has no `PARAMS` row yet. Nothing without a drawn causal belt and its beds
+    /// (`tect.belt_causal`, `tect.belt_rock`), so no parity world can reach it.
+    pub relief_reads_rock: bool,
     /// **The land fits at the date line** (`REFACTOR_PLAN.md` LC-32; owner Ruling LC item 32). Read with [`Self::world`] only: on a
     /// planet the first and the last column are neighbours, and with this on the generation passes that stopped at the map's edge
     /// see across it. Off, and on every regional map, each of them is what it was, bit for bit.
@@ -2411,6 +2418,8 @@ impl WorldParams {
             rebound_lifts_beds: false,
             // Off here (D-2), on in the app; see the field's doc comment.
             geology_cover: false,
+            // Off here (D-2); see the field's doc comment.
+            relief_reads_rock: false,
             seam_fit: false,
             largest_sea_open: false,
             collapse_below_sea: false,
@@ -4324,6 +4333,8 @@ struct Cb8Ground<'a> {
     cell_km: f64,
     /// CB-7's stage 6 (`tect.belt_rock`), which CB-8's rock read takes; `None`: rock-blind.
     beds: Option<&'a cartalith_terrain::geology::beds::BeltBeds>,
+    /// C-4 (`relief_reads_rock`): the country outside the zones wears by its rock; nothing without `beds`.
+    country: bool,
 }
 
 /// **The orogen relief stage** (owner Ruling CU item 1; CB-0; CB-8's steps 1-3 in `MOUNTAIN_BELT_REALISM_STUDY.md`
@@ -4368,7 +4379,7 @@ fn orogen_relief_stage(
         let floor = inp.sea + cartalith_terrain::geology::m_to_norm(tune.floor_m, inp.sea, inp.peak_m);
         let mpu = inp.peak_m / (1.0 - inp.sea).max(1e-6);
         let rock = c.beds.filter(|_| cartalith_terrain::geology::beds::ROCK_C != 0.0).and_then(|b| b.erosion(c.zone, mpu));
-        let cut = cartalith_terrain::belt::dissect::dissect(
+        let mut cut = cartalith_terrain::belt::dissect::dissect(
             field,
             &cartalith_terrain::belt::dissect::DissectInputs {
                 gw: inp.gw,
@@ -4383,6 +4394,24 @@ fn orogen_relief_stage(
                 rock: rock.as_ref(),
             },
         );
+        // C-4: last, on the ground the belt's erosion left and at the beds it reached.
+        if let Some(rock) = rock.as_ref().filter(|_| c.country) {
+            cartalith_terrain::country::wear(
+                field,
+                &mut cut,
+                rock,
+                &cartalith_terrain::country::Country {
+                    gw: inp.gw,
+                    gh: inp.gh,
+                    world: inp.world,
+                    cell_km: c.cell_km,
+                    sea: inp.sea,
+                    peak_m: inp.peak_m,
+                    zone: c.zone,
+                    floor_m: tune.floor_m,
+                },
+            );
+        }
         if c.beds.is_some() {
             cut_m = cut.iter().map(|&v| (f64::from(v) * mpu) as f32).collect();
         }
@@ -5254,7 +5283,7 @@ mod tests {
                 irregular: false,
                 zone: Some(zone),
             };
-            orogen_relief_stage(&mut f, &inputs, Some(Cb8Ground { zone, env_m: env, rise: &rise, cell_km: 5.0, beds: None }), tune);
+            orogen_relief_stage(&mut f, &inputs, Some(Cb8Ground { zone, env_m: env, rise: &rise, cell_km: 5.0, beds: None, country: false }), tune);
             f
         };
         let mpu = peak / (1.0 - sea);
