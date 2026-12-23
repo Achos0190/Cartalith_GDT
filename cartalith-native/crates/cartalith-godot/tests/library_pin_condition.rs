@@ -49,7 +49,7 @@ fn sites() -> Vec<(String, usize, String)> {
     sources(&Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut files);
     let mut v = Vec::new();
     for (f, lines) in &files {
-        for (i, l) in lines.iter().enumerate().filter(|(_, l)| uses_pin(l)) {
+        for i in (0..lines.len()).filter(|&i| uses_pin(&lines[i])) {
             let above = lines[..i].iter().rev().find(|x| { let t = x.trim_start(); t.starts_with("if ") && x.trim_end().ends_with('{') }).cloned().unwrap_or_default();
             v.push((f.clone(), i + 1, above));
         }
