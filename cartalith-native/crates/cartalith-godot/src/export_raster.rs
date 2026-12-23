@@ -3756,6 +3756,7 @@ mod adjust_census_tests {
     /// (no look key changed), and `js_reference` and satellite (both border 0) did not move in any column: the border-0
     /// path is byte-identical. Old rows: default `[0xcbdb4315ea27cedd, 0x4e71285ece7af4b0, 0x91f4d19d17ceeecc, 0xfb2052ac27f27bf8, 0x882b4dc4cf2ee332, 0x882b4dc4cf2ee332, 0xe91b9d7cfaa54ae2, 0x94095e7ed0f65479]`; graded `[0xf43d141c2abd323b, 0x7b9627006a618b94, 0x6e5d16a5bb8e5028, 0xa33c600323061e38, 0x30b84e11ee89a119, 0x30b84e11ee89a119, 0x5ecbe78ce8f865f8, 0xe9851207cb1a7d2b]`; antique `[0xf10ebd9ab138f768, 0x018fcb695a98f3a7, 0xad7f24a87f768e57, 0xcde162940ecd1a96, 0x713bc93d2d17de7b, 0x713bc93d2d17de7b, 0xd9df9403bd1c04b8, 0x65f34e581cecc440]`.
     /// **RE-BASELINED 2026-12-23 under Ruling LC item 47** (calm plains: the look key `zoom_detail_floor_km` is gone, so no look serializes it): the FINGERPRINT column of every row only; no pixel column moved. Old -> new: default fingerprint `57af872be1a119c7` -> `c6a83ebc8f7067f4`; graded fingerprint `7f399783d2778b97` -> `3adcb1fef68f0284`; antique fingerprint `2b296252cbfbddb0` -> `d9c687599389c62b`; js_reference fingerprint `c95a72760f4a02dd` -> `5f5fe52052ec96e2`; satellite fingerprint `2a02ab7c768193ac` -> `fecef9911ec6e77d`.
+    /// **RE-BASELINED 2026-12-23** (`across_date_line`, serialized only where it is off, which is the reference): the FINGERPRINT of `js_reference` only; no pixel column moved. Old -> new: js_reference fingerprint `5f5fe52052ec96e2` -> `b633e5fdb630d192`.
     const HEAD: [(&str, [u64; 9]); 5] = [
         (
             "default",
@@ -3771,7 +3772,7 @@ mod adjust_census_tests {
         ),
         (
             "js_reference",
-            [0xbe78b292ee1c914e, 0x434e89a3c34878f8, 0x3378a07304dc895d, 0xad519d7cdd82285c, 0x3640905f92e03300, 0x3640905f92e03300, 0x640d38b111d38781, 0xd86f0117aa492764, 0x5f5fe52052ec96e2],
+            [0xbe78b292ee1c914e, 0x434e89a3c34878f8, 0x3378a07304dc895d, 0xad519d7cdd82285c, 0x3640905f92e03300, 0x3640905f92e03300, 0x640d38b111d38781, 0xd86f0117aa492764, 0xb633e5fdb630d192],
         ),
         (
             "satellite",

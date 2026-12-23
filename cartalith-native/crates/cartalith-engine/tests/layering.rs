@@ -1016,7 +1016,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 2571 + 24: OG-11a's L-05 test, and `AtlasFields::build` taking its inputs one by one so that a test can call it.
     // + 2: R1.5 C-8 (as `lib.rs`).
     // + 5: the look census prints every row before it stops (Ruling LC item 47).
-    ("export_raster.rs", 2602),
+    // + 1: the re-baseline note of `across_date_line` (R1.5 look, second round).
+    ("export_raster.rs", 2603),
     // + 16: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the export session.
     ("export_session.rs", 2128),
     ("export_stream.rs", 931),

@@ -174,7 +174,7 @@ const COAST_EXPECTED: [f32; 48] = [0f32, 0f32, 1f32, 2f32, 3f32, 4f32, 4f32, 4.4
 /// and that it is neither all-zero nor all-infinite.
 #[test]
 fn coast_distance_matches_js() {
-    let got = render::coast_distance(&COAST_FIELD, 8, 6, 0.5);
+    let got = render::coast_distance(&COAST_FIELD, 8, 6, 0.5, false);
     assert_eq!(got.len(), COAST_EXPECTED.len());
     for (i, (&g, &w)) in got.iter().zip(COAST_EXPECTED.iter()).enumerate() {
         assert!((g - w).abs() < 1e-6, "cell {i}: got {g}, want {w}");
