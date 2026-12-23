@@ -1,0 +1,55 @@
+pinall 0 84
+EDITOR old_new_old 0x0
+FXV 6831 editor hint true loaded ["res://exitc/catcher.gdextension", "res://cartalith.gdextension", "res://addons/fennara/fennara.gdextension"]
+FXV 7874 replaced by new.dll: remove=0 copy=0
+FXV 8068 reload status 0
+FXV 8954 replaced by old.dll: remove=0 copy=0
+FXV 9165 reload status 0
+  379558015 LOAD base 7ffedeed0000 size 44965888 ~cartalith_godot.dll
+  379565890 UNLOAD base 7ffedeed0000 size 44965888 ~cartalith_godot.dll
+   379565921 t18596 THREADS other=29 with_library_code=0
+  379566015 LOAD base 7ffedeed0000 size 44969984 ~cartalith_godot.dll
+  379566968 UNLOAD base 7ffedeed0000 size 44969984 ~cartalith_godot.dll
+   379567015 t18596 THREADS other=29 with_library_code=0
+  379567109 LOAD base 7ffedeed0000 size 44965888 ~cartalith_godot.dll
+   379576656 t18596 DEINIT level 0
+   379576687 t18596 THREADS other=8 with_library_code=0
+  379576687 UNLOAD base 7ffedeed0000 size 44965888 ~cartalith_godot.dll
+   379576718 t18596 THREADS other=8 with_library_code=0
+   379576812 t18596 PROCESS EXIT
+EDITOR new_old_new 0x0
+FXV 13165 editor hint true loaded ["res://exitc/catcher.gdextension", "res://cartalith.gdextension", "res://addons/fennara/fennara.gdextension"]
+FXV 14188 replaced by old.dll: remove=0 copy=0
+FXV 14374 reload status 0
+FXV 15264 replaced by new.dll: remove=0 copy=0
+FXV 15471 reload status 0
+  379577218 LOAD base 7ffedeed0000 size 44969984 ~cartalith_godot.dll
+  379591406 UNLOAD base 7ffedeed0000 size 44969984 ~cartalith_godot.dll
+   379591421 t14816 THREADS other=28 with_library_code=0
+  379591515 LOAD base 7ffedeed0000 size 44965888 ~cartalith_godot.dll
+  379592484 UNLOAD base 7ffedeed0000 size 44965888 ~cartalith_godot.dll
+   379592515 t14816 THREADS other=28 with_library_code=0
+  379592609 LOAD base 7ffedeed0000 size 44969984 ~cartalith_godot.dll
+   379594375 t14816 DEINIT level 0
+   379594390 t14816 THREADS other=8 with_library_code=0
+  379594390 UNLOAD base 7ffedeed0000 size 44969984 ~cartalith_godot.dll
+   379594421 t14816 THREADS other=8 with_library_code=0
+   379594515 t14816 PROCESS EXIT
+EDITOR pinned_in_editor 0x0
+FXV 13597 editor hint true loaded ["res://exitc/catcher.gdextension", "res://cartalith.gdextension", "res://addons/fennara/fennara.gdextension"]
+FXV 14622 replaced by old.dll: remove=0 copy=0
+FXV 14725 reload status 0
+FXV 15630 replaced by new.dll: remove=0 copy=0
+FXV 15723 reload status 0
+  379594843 LOAD base 7ffedeed0000 size 44969984 ~cartalith_godot.dll
+   379612343 t2248 DEINIT level 0
+   379612359 t2248 THREADS other=8 with_library_code=0
+   379612468 t2248 PROCESS EXIT
+old rc 1 exit_check FAIL: the library was unmapped with 3 threads still inside its code 
+new rc 0 exit_check PASS: the library stayed mapped until the process ended 
+old rc 1 exit_check FAIL: the library was unmapped with 3 threads still inside its code 
+new rc 0 exit_check PASS: the library stayed mapped until the process ended 
+nolib rc 1 exit_check FAIL: the probe did not pass 
+probe that quits at once rc 1 exit_check FAIL: the probe did not pass 
+no library, output says PASS rc 1 exit_check FAIL: the library was never loaded, or the catcher was not 
+DONE2

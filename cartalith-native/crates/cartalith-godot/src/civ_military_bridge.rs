@@ -279,6 +279,7 @@ impl WorldGen {
             gh: self.gh.max(0) as usize, world: self.world,
             sea: self.sea_level,
             map_width_km: self.map_width_km,
+            peak_m: self.world_peak_m(),
             seed: self.seed,
             river_kind_map: self.params.urban_river_kind_map,
             improved_agrarian_levy: self.params.improved_agrarian_levy,
@@ -307,6 +308,8 @@ pub(crate) struct MilWorld<'a> {
     /// `ws.sea_level` by that field's own invariant).
     pub(crate) sea: f64,
     pub(crate) map_width_km: f64,
+    /// `WorldParams::peak_m`, read only by [`CivData::lithology`].
+    pub(crate) peak_m: f64,
     /// `WorldGen::seed`, read only as `UrbanWorld::world_seed`.
     pub(crate) seed: i32,
     /// `WorldParams::urban_river_kind_map`, read only as
@@ -339,15 +342,7 @@ impl MilWorld<'_> {
             &ws.temperature,
             &ws.rainfall,
         );
-        let lithology = cartalith_civ::build_lithology(
-            &ws.field,
-            &ws.age_field,
-            &ws.volcanic_field,
-            &ws.crust_field,
-            &ws.resistance_field,
-            &ws.rainfall,
-            sea,
-        );
+        let lithology = civ.lithology(ws, sea, self.peak_m);
         // `scarcity=true, scarcity_legacy=false` — the production defaults
         // `currentResourcePotentials()` runs with, not a choice made here.
         let resources = cartalith_civ::build_resource_potentials(

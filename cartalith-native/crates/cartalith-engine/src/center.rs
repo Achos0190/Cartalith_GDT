@@ -95,6 +95,11 @@ pub fn turn_grid<T: Copy + Default>(grid: &mut [T], gw: usize, gh: usize, off: i
 /// has checked that this is a whole world of `gw * gh` cells.
 pub fn turn_world(ws: &mut WorldState, gw: usize, gh: usize, off: usize) -> CenterResult {
     let o = off as isize;
+    // Asked before the marks move: the volcanoes the old date line did not cut off (LC-32), which the table keeps below.
+    let whole = |e: &cartalith_terrain::PlacedEdifice, marks: &[f32]| {
+        (e.cx - e.r >= 0.0 && e.cx + e.r <= gw as f64 - 1.0) || cartalith_terrain::volcano_attr::stands_over_the_line(e, marks, gw)
+    };
+    let kept: Vec<bool> = ws.volcanoes.iter().flat_map(|v| v.iter()).map(|e| whole(e, &ws.volcanic_field)).collect();
 
     // `&mut [f32]`, not `&mut Vec<f32>`: eight of these eleven are
     // `Arc<Vec<f32>>` on `WorldState` and the other three are plain, so a
@@ -179,17 +184,18 @@ pub fn turn_world(ws: &mut WorldState, gw: usize, gh: usize, off: usize) -> Cent
     // clipped at that edge (`stamp_one_volcano`'s bounding box), and after the
     // shift the clipped half would sit across the old seam, where no cone was
     // ever stamped, so its owner rule would colour ground that is not on it.
-    // An emptied table becomes no table (`WorldState::volcanoes`' doc). Not
-    // handled, stated: a disc straddling the NEW edge (the chosen column,
-    // which `best_empty_column` picks free of land, so only a submarine cone
-    // can sit there) keeps only its in-grid half's colours, because the owner
-    // rule measures plain, not wrapped, distance.
+    // One that was stamped on both sides of it (`WorldParams::seam_fit`) is
+    // whole and moves. An emptied table becomes no table
+    // (`WorldState::volcanoes`' doc). A disc straddling the NEW edge owns both
+    // its halves: its marks moved with it, and they are what is asked
+    // (`volcano_attr::stands_over_the_line`).
     if let Some(v) = ws.volcanoes.as_mut() {
         let w = gw as f64;
         let moved: Vec<cartalith_terrain::PlacedEdifice> = v
             .iter()
-            .filter(|e| e.cx - e.r >= 0.0 && e.cx + e.r <= w - 1.0)
-            .map(|e| cartalith_terrain::PlacedEdifice { cx: (e.cx - off as f64).rem_euclid(w), ..*e })
+            .zip(&kept)
+            .filter(|(_, kept)| **kept)
+            .map(|(e, _)| cartalith_terrain::PlacedEdifice { cx: (e.cx - off as f64).rem_euclid(w), ..*e })
             .collect();
         ws.volcanoes = (!moved.is_empty()).then(|| Arc::new(moved));
     }
@@ -433,7 +439,7 @@ mod tests {
             if col.volcanic_setting[i] == 0 {
                 continue;
             }
-            if let Some(h) = cartalith_terrain::volcano_attr::owner_of(table, (i % gw) as f64, (i / gw) as f64) {
+            if let Some(h) = cartalith_terrain::volcano_attr::owner_of(table, (i % gw) as f64, (i / gw) as f64, None) {
                 owned += 1;
                 agree += usize::from(code(h.edifice.setting) == col.volcanic_setting[i]);
             }

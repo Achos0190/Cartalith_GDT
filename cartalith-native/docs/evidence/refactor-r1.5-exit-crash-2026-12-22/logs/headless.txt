@@ -1,0 +1,39 @@
+-- first batches (base): plain 6 of 60, 1 of 20; trace 6 of 40; wait 3 s 0 of 60. After (first version): trace 0 of 60, plain 0 of 120. After (final): trace 0 of 60, plain 0 of 60. Rounds in turn: tr/p = before, trf/fx = after (trace / plain)
+run 12 rc=139
+run 16 rc=139
+run 17 rc=139
+tr_1: 3 of 20 ended abnormally
+trf_1: 0 of 20 ended abnormally
+p_1: 0 of 20 ended abnormally
+fx_1: 0 of 20 ended abnormally
+run 2 rc=139
+run 3 rc=139
+run 5 rc=139
+run 6 rc=139
+run 11 rc=139
+tr_2: 5 of 20 ended abnormally
+trf_2: 0 of 20 ended abnormally
+run 7 rc=139
+run 8 rc=139
+run 9 rc=139
+run 11 rc=139
+run 12 rc=139
+run 13 rc=139
+p_2: 6 of 20 ended abnormally
+fx_2: 0 of 20 ended abnormally
+run 1 rc=139
+run 2 rc=139
+run 14 rc=139
+run 19 rc=139
+tr_3: 4 of 20 ended abnormally
+trf_3: 0 of 20 ended abnormally
+run 15 rc=139
+p_3: 1 of 20 ended abnormally
+fx_3: 0 of 20 ended abnormally
+-- merged tree in turn: mtr = old with trace, mtrf = fix with trace, mfx = fix as it is
+mtr: 1 of 20 ended abnormally
+mtrf: 0 of 30 ended abnormally
+mfx: 0 of 30 ended abnormally
+mtr: 2 of 20 ended abnormally
+mtrf: 0 of 30 ended abnormally
+mfx: 0 of 30 ended abnormally

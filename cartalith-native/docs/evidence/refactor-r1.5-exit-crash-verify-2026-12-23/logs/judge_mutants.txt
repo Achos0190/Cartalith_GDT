@@ -1,0 +1,15 @@
+ok   pinned -> True the library stayed mapped until the process ended
+ok   unmapped, nobody inside -> True no thread was left in unmapped code
+ok   old library -> False the library was unmapped with 16 threads still inside its code
+ok   probe failed -> False the probe did not pass
+ok   empty output -> False the probe did not pass
+ok   no log -> False the library was never loaded, or the catcher was not
+ok   library never loaded -> False the library was never loaded, or the catcher was not
+ok   crash code -> False the process ended with 0xc0000005
+ok   negative rc -> False the process ended with 0xc0000005
+ok   crash line only -> False the process ended with 0x0
+ok   no process end -> False the catcher saw no process end
+WRONG unmapped, thread list missing -> True the library stayed mapped until the process ended
+WRONG unmapped, list missing, fennara's list after it -> True no thread was left in unmapped code
+ok   only an UNLOAD line names it -> False the library was never loaded, or the catcher was not
+WRONG loaded, unmapped clean, loaded again and unmapped under 5 -> True no thread was left in unmapped code

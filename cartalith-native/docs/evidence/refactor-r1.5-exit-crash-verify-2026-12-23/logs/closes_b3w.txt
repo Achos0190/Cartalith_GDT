@@ -1,0 +1,48 @@
+CLOSE close_old_x_0.0_0 0x0 5.9s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_old_x_0.0_1 0xc0000005 5.7s ended | unmapped with ['4'] | crash ["CRASH code=c0000005 at=7ffef51f0ac5 kind=8 of=7ffef51f0ac5 thread_start=7ffef51fa670 name='cartalith-trace'"] | library loaded True | process end False
+CLOSE close_old_x_0.0_2 0x0 5.5s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_old_x_0.0_3 0x0 5.7s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_old_x_0.0_4 0x0 5.3s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_new_x_0.0_0 0x0 5.4s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_new_x_0.0_1 0x0 5.6s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_new_x_0.0_2 0x0 5.4s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_new_x_0.0_3 0x0 5.2s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_new_x_0.0_4 0x0 5.4s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_old_x_1.0_0 0x0 4.7s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_old_x_1.0_1 0x0 4.5s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_old_x_1.0_2 0x0 4.4s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_old_x_1.0_3 0x0 4.3s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_old_x_1.0_4 0x0 4.3s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_new_x_1.0_0 0x0 4.5s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_new_x_1.0_1 0x0 4.4s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_new_x_1.0_2 0x0 4.6s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_new_x_1.0_3 0x0 4.3s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_new_x_1.0_4 0x0 4.6s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_old_x_12.0_0 0x0 16.9s DROPPED, then Escape and a close | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_old_x_12.0_1 0x0 17.0s DROPPED, then Escape and a close | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_new_x_12.0_0 0x0 16.9s DROPPED, then Escape and a close | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_new_x_12.0_1 0x0 16.9s DROPPED, then Escape and a close | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_ctl_x_12.0_0 0x0 0.4s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_ctl_x_12.0_1 0x0 0.4s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_ctl_x_12.0_2 0x0 0.4s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+RUN old_savenow_0_real_trace_0 0x0 exit after close 0.9 s | deinit->process end 188 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['world saved size=3752002 md5=dcff600b8f5ecd8ac9f7b53ebca3a1cd', 'CLOSE generating=false export=idle', 'savenow returned after 170 ms', 'answered Discard and exit generating=false'] | {'w.ctl': (3752002, 'dcff60')}
+   reopened: 0x0 ['check w.ctl ok=true settlements=244 warnings=[]']
+RUN old_savenow_0_real_trace_1 0x0 exit after close 0.9 s | deinit->process end 187 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['world saved size=3751337 md5=b6f1717f1eff256af052e1f3ddf5afa8', 'CLOSE generating=false export=idle', 'savenow returned after 168 ms', 'answered Discard and exit generating=false'] | {'w.ctl': (3751337, 'b6f171')}
+   reopened: 0x0 ['check w.ctl ok=true settlements=244 warnings=[]']
+RUN old_savenow_0_real_trace_2 0x0 exit after close 0.9 s | deinit->process end 203 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['world saved size=3752358 md5=bb81012743cd8faafdcd3bfeb4ba59d1', 'CLOSE generating=false export=idle', 'savenow returned after 168 ms', 'answered Discard and exit generating=false'] | {'w.ctl': (3752358, 'bb8101')}
+   reopened: 0x0 ['check w.ctl ok=true settlements=244 warnings=[]']
+RUN new_savenow_0_real_trace_0 0x0 exit after close 0.9 s | deinit->process end 187 ms | unmapped with never unmapped [] | crash [] | ['world saved size=3752202 md5=2884d43ed4eee69b1c3a5e970b2c40ed', 'CLOSE generating=false export=idle', 'savenow returned after 171 ms', 'answered Discard and exit generating=false'] | {'w.ctl': (3752202, '2884d4')}
+   reopened: 0x0 ['check w.ctl ok=true settlements=244 warnings=[]']
+RUN new_savenow_0_real_trace_1 0x0 exit after close 0.9 s | deinit->process end 187 ms | unmapped with never unmapped [] | crash [] | ['world saved size=3752020 md5=77b9fb8c9dcc2b80e389f86d56c69458', 'CLOSE generating=false export=idle', 'savenow returned after 171 ms', 'answered Discard and exit generating=false'] | {'w.ctl': (3752020, 'bddab8')}
+   reopened: 0x0 ['check w.ctl ok=true settlements=244 warnings=[]']
+RUN new_savenow_0_real_trace_2 0x0 exit after close 0.9 s | deinit->process end 172 ms | unmapped with never unmapped [] | crash [] | ['world saved size=3751463 md5=552a9df6fd7f6e56782e098c60cbc786', 'CLOSE generating=false export=idle', 'savenow returned after 171 ms', 'answered Discard and exit generating=false'] | {'w.ctl': (3751463, '552a9d')}
+   reopened: 0x0 ['check w.ctl ok=true settlements=244 warnings=[]']
+RUN old_autosave_0_real_trace_0 0x0 exit after close 0.9 s | deinit->process end 203 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['world saved size=3752319 md5=41ae4fde561c07885bdad6423d247e6a', 'CLOSE generating=false export=idle', 'autosave returned after 154 ms', 'answered Discard and exit generating=false'] | {'w.autosave.ctl': (3742086, 'fee4ca'), 'w.ctl': (3752319, '41ae4f')}
+   reopened: 0x0 ['check w.ctl ok=true settlements=244 warnings=[]', 'check w.autosave.ctl ok=true settlements=244 warnings=[]']
+RUN old_autosave_0_real_trace_1 0x0 exit after close 0.8 s | deinit->process end 187 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['world saved size=3751780 md5=cc00ea7e94dffba948e01413464f538f', 'CLOSE generating=false export=idle', 'autosave returned after 152 ms', 'answered Discard and exit generating=false'] | {'w.autosave.ctl': (3742086, '6a29eb'), 'w.ctl': (3751780, 'cc00ea')}
+   reopened: 0x0 ['check w.ctl ok=true settlements=244 warnings=[]', 'check w.autosave.ctl ok=true settlements=244 warnings=[]']
+RUN new_autosave_0_real_trace_0 0x0 exit after close 0.8 s | deinit->process end 172 ms | unmapped with never unmapped [] | crash [] | ['world saved size=3752295 md5=67cf7a541009187b10be9b5f8add7a70', 'CLOSE generating=false export=idle', 'autosave returned after 155 ms', 'answered Discard and exit generating=false'] | {'w.autosave.ctl': (3742086, '420921'), 'w.ctl': (3752295, '67cf7a')}
+   reopened: 0x0 ['check w.ctl ok=true settlements=244 warnings=[]', 'check w.autosave.ctl ok=true settlements=244 warnings=[]']
+RUN new_autosave_0_real_trace_1 0x0 exit after close 0.8 s | deinit->process end 172 ms | unmapped with never unmapped [] | crash [] | ['world saved size=3752397 md5=125b3bb680813aa762ee9ee5e620e605', 'CLOSE generating=false export=idle', 'autosave returned after 153 ms', 'answered Discard and exit generating=false'] | {'w.autosave.ctl': (3742086, '08b28b'), 'w.ctl': (3752397, '125b3b')}
+   reopened: 0x0 ['check w.ctl ok=true settlements=244 warnings=[]', 'check w.autosave.ctl ok=true settlements=244 warnings=[]']
+RUN old_exportclose_0_real_trace_0 0x0 exit after close 1.7 s | deinit->process end 203 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['world saved size=3751896 md5=676bae6dcdc59bc725bb4f70c3d1f291', 'export begun { "ok": true, "path": "C:/cw/exitc_run/v/scr/out/map.png", "width": 8192, "height": 6144, "margin_px": 160, "format": "png", "color_space": "sRGB", "bands": 1, "band_rows": 6144, "apron_rows": 0 }', 'closing { "ok": true, "pending": true }', 'CLOSE generating=false export=closing', 'answered Discard and exit generating=false'] | {'map.png': (47232081, '366584'), 'w.ctl': (3751896, '676bae'), 'map.png complete': True}

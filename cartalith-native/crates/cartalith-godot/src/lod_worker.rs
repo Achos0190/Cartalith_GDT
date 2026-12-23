@@ -995,8 +995,8 @@ impl LodSnapshot {
         let volcano_index = litho
             .as_ref()
             .filter(|_| appearance.volcano_look > 0.0)
-            .and_then(|l| l.volcanoes.as_ref())
-            .map(|v| render::volcano_index_for(v, &field, gw, gh, sea_level, Some(map_width_km), &appearance));
+            .and_then(|l| Some((l.volcanoes.as_ref()?, &l.volcanic)))
+            .map(|(v, marks)| render::volcano_index_for(v, &field, gw, gh, sea_level, Some(map_width_km), &appearance, world.then_some(marks.as_slice())));
         let info_age = litho.as_ref().map(|l| Arc::clone(&l.age));
         let info_resistance = litho.as_ref().map(|l| Arc::clone(&l.resistance));
         let info_flow_log_max = crate::sample_bridge::flow_log_max(flow.as_ref().map_or(&[][..], |v| v.as_slice()));
@@ -1514,9 +1514,9 @@ fn build_pool() -> Option<LodPool> {
 /// the pool is not terminated, and joining would wait forever. It checks
 /// that instead of assuming it and skips the join, reporting why.
 ///
-/// Rayon's *global* pool is not covered: it cannot be dropped, and every use
-/// of it is a synchronous `par_iter` the caller waits for, so it has no work
-/// in flight once the main loop has ended.
+/// Rayon's *global* pool is not covered: it cannot be dropped. It has no work
+/// in flight at exit (every `par_iter` is waited for), but its idle threads
+/// still run this library's code: `lib.rs`, `on_stage_init`, covers them.
 pub fn shutdown_pool() {
     let taken = match POOL.lock() {
         Ok(mut slot) => std::mem::replace(&mut *slot, PoolSlot::Unbuilt),

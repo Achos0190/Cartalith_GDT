@@ -1,0 +1,97 @@
+341146453 t12368 DEINIT level 3
+341146453 t12368 DEINIT level 2
+341146500 t12368 DEINIT level 1
+341146531 t12368 DEINIT level 0
+341146531 t12368 UNLOAD 7fff05a40000 7fff05d18000 C:\cw\exitc_run\base\godot-project\addons\fennara\bin\libfennara.windows.editor.x86_64.dll
+341146562 t12368 THREADS other=49 with_library_code=0
+341146562 t12368 UNLOAD 7ffedefb0000 7ffee19b6000 C:\cw\exitc_run\base\target\debug\cartalith_godot.dll
+341146593 t12368 THREADS other=49 with_library_code=17
+341146609 t4028 CRASH code=c0000005 at=cartalith_godot.dll!std::thread::thread::Thread::park_timeout+0x75 kind=8 of=cartalith_godot.dll!std::thread::thread::Thread::park_timeout+0x75 thread_start=cartalith_godot.dll!std::sys::thread::windows::impl$0::new::thread_start+0x0 name='cartalith-trace'
+341146609 t4028 FRAME 0 cartalith_godot.dll!std::thread::thread::Thread::park_timeout+0x75
+341146609 t4028 FRAME 1 ?112e5f31e
+341146609 t4028 FRAME 2 ?fffffffffffffffe
+341146609 t4028 FRAME 3 ?48b9fe180
+341146609 t4028 FRAME 4 ?31a4bdd2679
+341146609 t4028 FRAME 5 ?ff00000112e5f31e
+341146609 t4028 FRAME 6 ?48b9fe140
+341146609 t4028 FRAME 7 15680b07
+341146609 t4028 FRAME 8 cartalith_godot.dll!std::sync::mpmc::array::impl$1::recv::closure$1<tuple$<> >+0xcf
+341146609 t4028 FRAME 9 ?1689ed96930
+341146609 t4028 FRAME 10 ?fffffffffffffffe
+341146609 t4028 FRAME 11 ?48b9fe140
+341146609 t4028 FRAME 12 ?1689ebffb00
+341146609 t4028 FRAME 13 ?1689ebffb00
+341146609 t4028 FRAME 14 cartalith_godot.dll!std::time::Instant::now+0x35
+341146609 t4028 FRAME 15 ?48b9fe140
+341146609 t4028 FRAME 16 cartalith_godot.dll!std::sys::thread_local::native::lazy::Storage<core::cell::Cell<enum2$<core::option::Option<std::sync::mpmc::context::Context> > >,tuple$<> >::get_or_init_slow<core::cell::Cell<enum2$<core::option::Option<std::sync::mpmc::context::Context> > >,tuple$<>,cor
+341146609 t4028 FRAME 17 ?1689a336090
+341146609 t4028 FRAME 18 ?48b9fe140
+341146609 t4028 FRAME 19 ?48b9fe140
+341146609 t4028 FRAME 20 ?48b9fe140
+341146609 t4028 FRAME 21 ?48b9fe1a0
+341146609 t4028 FRAME 22 ?1689ebffb00
+341146609 t4028 FRAME 23 ?48b9fe1a0
+341146609 t4028 FRAME 24 ?48b9fe170
+341146609 t4028 FRAME 25 ?48b9fe180
+341146609 t4028 FRAME 26 cartalith_godot.dll!std::sync::mpmc::array::Channel<enum2$<cartalith_trace::Msg> >::recv<enum2$<cartalith_trace::Msg> >+0x127
+341146609 t4028 FRAME 27 40057
+341146609 t4028 FRAME 28 1c
+341146609 t4028 FRAME 29 9
+341146609 t4028 FRAME 30 ?1689a725321
+  on the stack:
+    cartalith_godot.dll!std::sync::mpmc::array::impl$1::recv::closure$1<tuple$<> >+0xcf
+    cartalith_godot.dll!std::time::Instant::now+0x35
+    cartalith_godot.dll!std::sys::thread_local::native::lazy::Storage<core::cell::Cell<enum2$<core::option::Option<std::sync::mpmc::context::Context> > >,tuple$<> >::get_or_init_slow<core::cell::Cell<enum2$<core::option::Option<std::sync::mpmc::context::Context> > >,tuple$<>,core::cell::Cell<enum2$<
+    cartalith_godot.dll!std::sync::mpmc::array::Channel<enum2$<cartalith_trace::Msg> >::recv<enum2$<cartalith_trace::Msg> >+0x127
+    cartalith_godot.dll!std::time::Instant::now+0x35
+    cartalith_godot.dll!std::sync::mpmc::Receiver<enum2$<cartalith_trace::Msg> >::recv_timeout<enum2$<cartalith_trace::Msg> >+0x8b
+    cartalith_godot.dll!alloc::raw_vec::RawVecInner<alloc::alloc::Global>::try_allocate_in<alloc::alloc::Global>+0x97
+    cartalith_godot.dll!std::path::Path::file_stem+0xf
+    cartalith_godot.dll!cartalith_trace::writer+0x1e1
+    bcryptPrimitives.dll!ProcessPrng+0x890
+    ntdll.dll!RtlNtdllName+0x5f98
+    ntdll.dll!RtlNtdllName+0x5f98
+    ntdll.dll!wcstombs+0x1743
+    ntdll.dll!wcstombs+0x16f9
+    ntdll.dll!RtlNtdllName+0x5f98
+    ntdll.dll!RtlNtdllName+0x5f99
+    ntdll.dll!RtlNtdllName+0x3aca
+    ntdll.dll!wcstombs+0xdc7
+    ntdll.dll!wcstombs+0xcb5
+    ntdll.dll!RtlNtdllName+0x478c
+    ntdll.dll!RtlNtdllName+0x42a0
+    ntdll.dll!vsnprintf+0x88
+    ntdll.dll!RtlSleepConditionVariableCS+0xff9
+    ntdll.dll!RtlSleepConditionVariableCS+0x122b
+    ntdll.dll!vsnprintf+0x11
+    ntdll.dll!RtlSleepConditionVariableCS+0xd70
+    ntdll.dll!RtlNtdllName+0x5f98
+    ntdll.dll!RtlNtdllName+0x3ab8
+    ntdll.dll!RtlNtdllName+0x42a0
+    ntdll.dll!RtlNtdllName+0x5f98
+
+1 x thread 'cartalith-trace' ['4028']
+  start cartalith_godot.dll!std::sys::thread::windows::impl$0::new::thread_start+0x0
+  ip    ntdll.dll!ZwWaitForAlertByThreadId+0x14
+   cartalith_godot.dll!std::thread::thread::Thread::park_timeout+0x75
+   cartalith_godot.dll!std::sync::mpmc::array::impl$1::recv::closure$1<tuple$<> >+0xcf
+   cartalith_godot.dll!std::time::Instant::now+0x35
+   cartalith_godot.dll!std::sys::thread_local::native::lazy::Storage<core::cell::Cell<enum2$<core::option::Option<std::sync::mpmc::context::Context> > >,tuple$<> >::get_or_init_slow<core::cell::Cell<enum2$<core::option::Option<std::sync::mpmc::context::Context> > >,tuple$<>,core::cell::Cell<enum2$<c
+   cartalith_godot.dll!std::sync::mpmc::array::Channel<enum2$<cartalith_trace::Msg> >::recv<enum2$<cartalith_trace::Msg> >+0x127
+   cartalith_godot.dll!std::time::Instant::now+0x35
+   cartalith_godot.dll!std::sync::mpmc::Receiver<enum2$<cartalith_trace::Msg> >::recv_timeout<enum2$<cartalith_trace::Msg> >+0x8b
+   cartalith_godot.dll!alloc::raw_vec::RawVecInner<alloc::alloc::Global>::try_allocate_in<alloc::alloc::Global>+0x97
+   cartalith_godot.dll!std::path::Path::file_stem+0xf
+
+16 x thread '' ['6872', '9788', '12764', '5940']
+  start cartalith_godot.dll!std::sys::thread::windows::impl$0::new::thread_start+0x0
+  ip    ntdll.dll!ZwWaitForAlertByThreadId+0x14
+   cartalith_godot.dll!crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>::steal<rayon_core::job::JobRef>+0x72
+   cartalith_godot.dll!core::ops::function::FnOnce::call_once<cartalith_godot::llm_bridge::_::__init::__inner_init::closure_env$1,tuple$<> >+0x0
+   cartalith_godot.dll!std::sys::sync::condvar::futex::Condvar::wait+0x33
+   cartalith_godot.dll!RNvNtNtCscx1ptWZUqVR_3std9panicking11panic_count18GLOBAL_PANIC_COUNT+0x0
+   cartalith_godot.dll!rayon_core::sleep::Sleep::sleep<rayon_core::registry::impl$10::wait_until_cold::closure_env$0>+0x225
+   cartalith_godot.dll!crossbeam_epoch::default::pin+0x2e
+   cartalith_godot.dll!rayon_core::registry::WorkerThread::wait_until_cold+0x17e
+   cartalith_godot.dll!rayon_core::latch::impl$6::set+0x62
+   cartalith_godot.dll!rayon_core::registry::ThreadBuilder::run+0x24b

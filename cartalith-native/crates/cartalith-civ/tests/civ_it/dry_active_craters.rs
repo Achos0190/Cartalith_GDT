@@ -72,7 +72,7 @@ fn an_old_supervolcano_may_lose_its_lake_and_a_younger_one_keeps_it() {
         let s = SuperSite { cx: 100.0, cy: 100.0, a: 40.0, b: 21.2, angle: 0.0, by_rule: true, parent: None };
         let mut f: Vec<f32> = (0..N * N).map(|i| (0.6 + 1.5 * (i % N) as f64 / MPU) as f32).collect();
         let mut v = vec![0f32; N * N];
-        stamp_supervolcano(&mut f, &mut v, N, N, &s, MPU, 2.0, false, years);
+        stamp_supervolcano(&mut f, &mut v, N, N, &s, MPU, 2.0, false, years, false);
         let class = cartalith_civ::build_water_bodies(&f, N, N, 0.42, false, None).classification;
         class.iter().filter(|&&c| c == 2).count()
     };
@@ -102,7 +102,7 @@ fn an_active_crater_is_dry_and_a_dormant_or_extinct_one_keeps_its_lake() {
         let before = cartalith_civ::build_water_bodies(&f, GW, GH, SEA, false, Some(&rain));
         assert!(lake_cells(&before.classification, 18.0) > 0 && lake_cells(&before.classification, 46.0) > 0, "premise: both craters pool");
         let f0 = f.clone();
-        let r = dry_active_craters(GW, GH, false, &mut f, SEA, &eds);
+        let r = dry_active_craters(GW, GH, false, false, &mut f, SEA, &eds);
         assert_eq!(r.craters, 1, "one active crater dried");
         assert!(r.cells > 0);
         let after = cartalith_civ::build_water_bodies(&f, GW, GH, SEA, false, Some(&rain));
@@ -134,7 +134,7 @@ fn a_cell_another_edifice_owns_is_not_raised() {
     other.cx = 21.0;
     eds.push(other);
     let f0 = f.clone();
-    dry_active_craters(GW, GH, false, &mut f, SEA, &eds);
+    dry_active_craters(GW, GH, false, false, &mut f, SEA, &eds);
     let idx = cartalith_terrain::volcano_attr::VolcanoIndex::new(&eds, GW, GH);
     let (mut kept, mut raised) = (0, 0);
     for i in 0..GW * GH {
@@ -162,10 +162,10 @@ fn no_active_edifice_means_no_change() {
     let (mut f, mut eds) = world(1_000.0);
     eds[0].years = Some(500.0);
     let f0 = f.clone();
-    assert_eq!(dry_active_craters(GW, GH, false, &mut f, SEA, &eds).cells, 0);
+    assert_eq!(dry_active_craters(GW, GH, false, false, &mut f, SEA, &eds).cells, 0);
     assert_eq!(f, f0);
     eds[0].years = Some(10.0);
     eds[0].kind = None;
-    assert_eq!(dry_active_craters(GW, GH, false, &mut f, SEA, &eds).cells, 0);
+    assert_eq!(dry_active_craters(GW, GH, false, false, &mut f, SEA, &eds).cells, 0);
     assert_eq!(f, f0);
 }

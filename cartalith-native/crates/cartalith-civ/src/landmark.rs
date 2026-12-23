@@ -5957,12 +5957,14 @@ fn pool_volcanic(c: &Ctx<'_>) -> Option<Pool> {
 /// a guessed sub-kind: with no table, no owning edifice, or an edifice with
 /// no morphology, the fact says so and why.
 fn volcanic_sub_kind(c: &Ctx<'_>, x: usize, y: usize) -> String {
-    use cartalith_terrain::volcano_attr::{activity, owner_of, years, zones, Activity};
+    use cartalith_terrain::volcano_attr::{activity, owner_of, stands_over_the_line, years, zones, Activity};
     use cartalith_terrain::EdificeKind;
     let Some(table) = c.inp.volcanoes else {
         return "sub-kind: — (this world has no volcano table: geology model off, an imported heightmap, or a save from before 2026-10-24)".to_string();
     };
-    let Some(h) = owner_of(table, x as f64, y as f64) else {
+    // LC-32: a volcano over a planet's date line is one volcano.
+    let planet = c.inp.volcanism.filter(|v| c.inp.world && v.len() == c.inp.gw * c.inp.gh).map(|v| (v, c.inp.gw));
+    let Some(h) = owner_of(table, x as f64, y as f64, planet) else {
         return "sub-kind: — (no recorded edifice owns this cell)".to_string();
     };
     let e = h.edifice;
@@ -5977,9 +5979,12 @@ fn volcanic_sub_kind(c: &Ctx<'_>, x: usize, y: usize) -> String {
     let crater_lake = c.water.is_some_and(|w| {
         let (gw, gh) = (c.inp.gw as i64, c.inp.gh as i64);
         let rr = (e.r * rim).max(1.0);
-        let (x0, x1) = (((e.cx - rr).floor() as i64).max(0), ((e.cx + rr).ceil() as i64).min(gw - 1));
+        let over = planet.is_some_and(|(v, gw)| stands_over_the_line(e, v, gw));
         let (y0, y1) = (((e.cy - rr).floor() as i64).max(0), ((e.cy + rr).ceil() as i64).min(gh - 1));
-        (y0..=y1).any(|yy| (x0..=x1).any(|xx| js_hypot(xx as f64 - e.cx, yy as f64 - e.cy) <= rr && w[(yy * gw + xx) as usize] == 2))
+        let at = (e.cx - rr).floor() as i64..=(e.cx + rr).ceil() as i64;
+        (y0..=y1).any(|yy| {
+            at.clone().filter(|xx| over || (0..gw).contains(xx)).any(|xx| js_hypot(xx as f64 - e.cx, yy as f64 - e.cy) <= rr && w[(yy * gw + xx.rem_euclid(gw)) as usize] == 2)
+        })
     });
     let sub = if crater_lake {
         "crater lake"

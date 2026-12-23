@@ -53,13 +53,13 @@
 
 use crate::sample_bridge::{self, FieldRefs};
 use cartalith_civ::{
-    build_lithology, classify_biome, BIOME_LAKE, BIOME_OCEAN, LITH_NAMES,
+    classify_biome, BIOME_LAKE, BIOME_OCEAN, LITH_NAMES,
 };
 use cartalith_spatial::{cell_km, measure, point_in_polygon, polygon_area, polygon_centroid, polygon_perimeter_km};
 
 /// The canvas's own default (`samples 1 024`) is the ceiling, not the floor:
 /// a strip 1 920 px wide cannot show more, and every sample is four raster
-/// reads plus a `build_lithology` call.
+/// reads plus one cell of the rock classes.
 pub const MAX_SECTION_SAMPLES: usize = 1024;
 
 /// Cells actually tested when rasterising a measured polygon. 250 000 is
@@ -269,18 +269,8 @@ fn sample_along(f: &FieldRefs, x: usize, y: usize, km: f64) -> SectionSample {
     let denom = if (1.0 - f.sea_level) == 0.0 { 1e-6 } else { 1.0 - f.sea_level };
     let grade = if cell_m > 0.0 { sn * (f.peak_m / denom) / cell_m } else { 0.0 };
 
-    // Single-element slices, exactly as `sample_cell` does it and for the
-    // same reason: `buildLithology` is strictly per-cell, so this is
-    // bit-identical to indexing the full-grid result.
-    let lith = build_lithology(
-        &[f.field[i]],
-        &[f.age_field[i]],
-        &[f.volcanic_field[i]],
-        &[f.crust_field[i]],
-        &[f.resistance_field[i]],
-        &[f.rainfall[i]],
-        f.sea_level,
-    )[0];
+    // The Sample panel's own reading of the cell, so the section and the panel name the same rock.
+    let lith = sample_bridge::civ_lithology_at(f, i);
 
     let water = f.water_bodies.and_then(|w| w.get(i).copied());
     let biome = water.map(|w| match w {
@@ -819,6 +809,7 @@ mod tests {
             g: 9.81,
             seed: 1,
             geology: Err("test fixture: no rock column"),
+            civ_rock_column: false,
         }
     }
 

@@ -1,0 +1,12 @@
+KILLED      age: the diagonal at full precision                  (625 passed) age_field_case_0_scattered, age_field_case_1_line_plus_isolated
+SURVIVED    import: the age stops at the edge                    (1046 passed) 
+SURVIVED    import: a regional import reads the switch           (1046 passed) 
+SURVIVED    volcanoes without provinces are cut off              (1046 passed) 
+KILLED      volcanoes with provinces are cut off                 (1045 passed) volcanoes_and_craters_at_the_date_line_are_whole
+SURVIVED    volcano: lumps read by the column, not the place     (1046 passed) 
+SURVIVED    caldera: the new shape read by the column            (1046 passed) 
+SURVIVED    supervolcano: scallops read by the column            (1046 passed) 
+SURVIVED    calderas re-cut without the wrap                     (1046 passed) 
+KILLED      the fade read from the wrong side                    (625 passed) a_place_warped_over_the_edge_is_the_place_on_the_other_side, noise_meets_itself_at_the_date_line
+SURVIVED    the fade as steep as a cliff                         (1046 passed) 
+SURVIVED    heterogeneity fades on a regional map                (1046 passed) 

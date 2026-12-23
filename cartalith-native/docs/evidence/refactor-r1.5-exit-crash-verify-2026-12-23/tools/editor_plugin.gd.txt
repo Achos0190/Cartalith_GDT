@@ -1,0 +1,28 @@
+@tool
+extends EditorPlugin
+## Scratch: in a headless editor, uses the library, swaps the file on disk, asks Godot to reload the extension, uses it again, twice; then quits.
+const X := "res://cartalith.gdextension"
+func say(s): print("FXV %d %s" % [Time.get_ticks_msec(), s])
+func use_it(tag: String) -> void:
+	var wg: Object = ClassDB.instantiate("WorldGen")
+	var r = wg.project_open(ProjectSettings.globalize_path("res://../crates/cartalith-godot/tests/fixtures/project_pre_substrate_2026-09-24.zip"))
+	say("%s: WorldGen opens a project ok=%s settlements=%d" % [tag, r.get("ok"), wg.get_settlements().size()])
+	wg = null
+func _enter_tree() -> void:
+	go.call_deferred()
+func go() -> void:
+	await get_tree().create_timer(3.0).timeout
+	say("editor hint %s loaded %s" % [Engine.is_editor_hint(), GDExtensionManager.get_loaded_extensions()])
+	use_it("before")
+	var files := OS.get_environment("FXV_DLLS").split(";")
+	for f in files:
+		await get_tree().create_timer(1.0).timeout
+		var dst := ProjectSettings.globalize_path("res://../target/debug/cartalith_godot.dll")
+		var e1 := DirAccess.remove_absolute(dst)
+		var e2 := DirAccess.copy_absolute(f, dst)
+		say("replaced by %s: remove=%d copy=%d" % [f.get_file(), e1, e2])
+		say("reload status %d" % GDExtensionManager.reload_extension(X))
+		await get_tree().process_frame
+		use_it("after " + f.get_file())
+	await get_tree().create_timer(1.0).timeout
+	get_tree().quit()

@@ -1,0 +1,12 @@
+HEAD 5dde1db11, uncommitted under crates: 0
+cartalith-terrain (JS goldens, layering and stage graph inside): 627 passed, 0 failed, 0 ignored in 6 binaries
+cartalith-engine (JS goldens, layering and stage graph inside): 419 passed, 0 failed, 13 ignored in 22 binaries
+cartalith-gpu builds: 0
+cartalith-civ, civ_it: 237 passed, 0 failed, 26 ignored in 1 binaries
+stage graph with trace: 15 passed, 0 failed, 0 ignored in 1 binaries
+stage references, both orders: 5 passed, 0 failed, 0 ignored in 1 binaries
+GT-bench CPU: DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+GT-world: 1862 lines, 0 recorded lines missing or changed, 7 extra:  7 params.seam_fit 
+GT-coast: 90 digests, recorded 90, the same 90 (land share and digest, by world, seed and arm)
+GT-save, io route: 4 passed, 0 failed, 1 ignored in 1 binaries
+done

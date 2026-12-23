@@ -382,7 +382,7 @@ mod tests {
     /// Craters on flat ground at 0.5 through the real stamp: the field, the shock mark. `ground` as [`crate::stamp_craters_on`].
     fn stamp(gw: usize, age: f64, ground: Option<&CraterGround>) -> (Vec<f32>, Vec<f32>) {
         let (mut f, mut i) = (vec![0.5f32; gw * gw], vec![0f32; gw * gw]);
-        crate::stamp_craters_on(gw, gw, 4242, 100.0, 1.0, 12, 0.5, true, 1.0, age, D, true, ground, &mut f, &mut i);
+        crate::stamp_craters_on(gw, gw, 4242, 100.0, 1.0, 12, 0.5, true, 1.0, age, D, true, ground, &mut f, &mut i, false);
         (f, i)
     }
 

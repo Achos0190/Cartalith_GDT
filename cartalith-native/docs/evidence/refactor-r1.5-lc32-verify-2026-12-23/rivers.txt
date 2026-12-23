@@ -1,0 +1,114 @@
+RIVER|along, changing side|fixed fall|half width 0.5|cut 14 times, inland 14|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|along, changing side|fixed fall|half width 1|cut 14 times, inland 14|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|along, changing side|fixed fall|half width 1.5|cut 157 times, inland 157|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 42
+RIVER|along, changing side|fixed fall|half width 2.9|cut 447 times, inland 447|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 120
+RIVER|along, changing side|fixed fall|half width 5|cut 1192 times, inland 1192|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 267
+RIVER|along, changing side|fixed fall|half width 9|cut 3944 times, inland 3944|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 552
+RIVER|along, changing side|by discharge|half width 0.5|cut 42 times, inland 42|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|along, changing side|by discharge|half width 1|cut 42 times, inland 42|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|along, changing side|by discharge|half width 1.5|cut 187 times, inland 187|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 42
+RIVER|along, changing side|by discharge|half width 2.9|cut 477 times, inland 477|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 120
+RIVER|along, changing side|by discharge|half width 5|cut 1211 times, inland 1211|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 264
+RIVER|along, changing side|by discharge|half width 9|cut 3965 times, inland 3965|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 552
+RIVER|along, one column|fixed fall|half width 0.5|cut 0 times, inland 0|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|along, one column|fixed fall|half width 1|cut 0 times, inland 0|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|along, one column|fixed fall|half width 1.5|cut 156 times, inland 156|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 28
+RIVER|along, one column|fixed fall|half width 2.9|cut 448 times, inland 448|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 72
+RIVER|along, one column|fixed fall|half width 5|cut 1171 times, inland 1171|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 143
+RIVER|along, one column|fixed fall|half width 9|cut 3865 times, inland 3865|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 283
+RIVER|along, one column|by discharge|half width 0.5|cut 34 times, inland 34|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|along, one column|by discharge|half width 1|cut 34 times, inland 34|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|along, one column|by discharge|half width 1.5|cut 190 times, inland 190|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 28
+RIVER|along, one column|by discharge|half width 2.9|cut 482 times, inland 482|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 72
+RIVER|along, one column|by discharge|half width 5|cut 1205 times, inland 1205|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 143
+RIVER|along, one column|by discharge|half width 9|cut 3899 times, inland 3899|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 283
+RIVER|over and back|fixed fall|half width 0.5|cut 42 times, inland 42|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|over and back|fixed fall|half width 1|cut 42 times, inland 42|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|over and back|fixed fall|half width 1.5|cut 394 times, inland 394|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 10
+RIVER|over and back|fixed fall|half width 2.9|cut 1067 times, inland 1067|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 36
+RIVER|over and back|fixed fall|half width 5|cut 2749 times, inland 2749|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 95
+RIVER|over and back|fixed fall|half width 9|cut 8164 times, inland 8164|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 267
+RIVER|over and back|by discharge|half width 0.5|cut 52 times, inland 52|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|over and back|by discharge|half width 1|cut 52 times, inland 52|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|over and back|by discharge|half width 1.5|cut 306 times, inland 306|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 7
+RIVER|over and back|by discharge|half width 2.9|cut 763 times, inland 763|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 24
+RIVER|over and back|by discharge|half width 5|cut 1941 times, inland 1941|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 63
+RIVER|over and back|by discharge|half width 9|cut 6384 times, inland 6384|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 228
+RIVER|over by corners|fixed fall|half width 0.5|cut 30 times, inland 30|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|over by corners|fixed fall|half width 1|cut 30 times, inland 30|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|over by corners|fixed fall|half width 1.5|cut 134 times, inland 134|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 3
+RIVER|over by corners|fixed fall|half width 2.9|cut 382 times, inland 382|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 12
+RIVER|over by corners|fixed fall|half width 5|cut 1048 times, inland 1048|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 40
+RIVER|over by corners|fixed fall|half width 9|cut 3583 times, inland 3583|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 148
+RIVER|over by corners|by discharge|half width 0.5|cut 56 times, inland 56|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|over by corners|by discharge|half width 1|cut 56 times, inland 56|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|over by corners|by discharge|half width 1.5|cut 181 times, inland 181|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 3
+RIVER|over by corners|by discharge|half width 2.9|cut 427 times, inland 427|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 12
+RIVER|over by corners|by discharge|half width 5|cut 1086 times, inland 1086|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 40
+RIVER|over by corners|by discharge|half width 9|cut 3623 times, inland 3623|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 147
+RIVER|two joining from both sides|fixed fall|half width 0.5|cut 38 times, inland 38|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|two joining from both sides|fixed fall|half width 1|cut 38 times, inland 38|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|two joining from both sides|fixed fall|half width 1.5|cut 396 times, inland 396|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 29
+RIVER|two joining from both sides|fixed fall|half width 2.9|cut 1010 times, inland 1010|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 75
+RIVER|two joining from both sides|fixed fall|half width 5|cut 2375 times, inland 2375|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 151
+RIVER|two joining from both sides|fixed fall|half width 9|cut 6643 times, inland 6643|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 309
+RIVER|two joining from both sides|by discharge|half width 0.5|cut 54 times, inland 54|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|two joining from both sides|by discharge|half width 1|cut 54 times, inland 54|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|two joining from both sides|by discharge|half width 1.5|cut 346 times, inland 346|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 29
+RIVER|two joining from both sides|by discharge|half width 2.9|cut 829 times, inland 829|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 76
+RIVER|two joining from both sides|by discharge|half width 5|cut 1945 times, inland 1945|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 151
+RIVER|two joining from both sides|by discharge|half width 9|cut 5781 times, inland 5781|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 307
+RIVER|mouth on the line|fixed fall|half width 0.5|cut 0 times, inland 0|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|mouth on the line|fixed fall|half width 1|cut 0 times, inland 0|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|mouth on the line|fixed fall|half width 1.5|cut 126 times, inland 126|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 23
+RIVER|mouth on the line|fixed fall|half width 2.9|cut 363 times, inland 363|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 58
+RIVER|mouth on the line|fixed fall|half width 5|cut 950 times, inland 950|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 120
+RIVER|mouth on the line|fixed fall|half width 9|cut 3146 times, inland 3146|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 243
+RIVER|mouth on the line|by discharge|half width 0.5|cut 27 times, inland 27|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|mouth on the line|by discharge|half width 1|cut 27 times, inland 27|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|mouth on the line|by discharge|half width 1.5|cut 153 times, inland 153|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 23
+RIVER|mouth on the line|by discharge|half width 2.9|cut 390 times, inland 390|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 58
+RIVER|mouth on the line|by discharge|half width 5|cut 977 times, inland 977|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 120
+RIVER|mouth on the line|by discharge|half width 9|cut 3173 times, inland 3173|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 243
+RIVER|mouth on the line, corner step|fixed fall|half width 0.5|cut 0 times, inland 0|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|mouth on the line, corner step|fixed fall|half width 1|cut 0 times, inland 0|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|mouth on the line, corner step|fixed fall|half width 1.5|cut 126 times, inland 126|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 23
+RIVER|mouth on the line, corner step|fixed fall|half width 2.9|cut 363 times, inland 363|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 58
+RIVER|mouth on the line, corner step|fixed fall|half width 5|cut 950 times, inland 950|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 120
+RIVER|mouth on the line, corner step|fixed fall|half width 9|cut 3146 times, inland 3146|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 243
+RIVER|mouth on the line, corner step|by discharge|half width 0.5|cut 27 times, inland 27|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|mouth on the line, corner step|by discharge|half width 1|cut 27 times, inland 27|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|mouth on the line, corner step|by discharge|half width 1.5|cut 153 times, inland 153|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 23
+RIVER|mouth on the line, corner step|by discharge|half width 2.9|cut 390 times, inland 390|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 58
+RIVER|mouth on the line, corner step|by discharge|half width 5|cut 977 times, inland 977|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 120
+RIVER|mouth on the line, corner step|by discharge|half width 9|cut 3173 times, inland 3173|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 243
+RIVER|a lake on the line|fixed fall|half width 0.5|cut 25 times, inland 25|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|a lake on the line|fixed fall|half width 1|cut 25 times, inland 25|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|a lake on the line|fixed fall|half width 1.5|cut 272 times, inland 272|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 5
+RIVER|a lake on the line|fixed fall|half width 2.9|cut 754 times, inland 754|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 18
+RIVER|a lake on the line|fixed fall|half width 5|cut 1958 times, inland 1958|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 46
+RIVER|a lake on the line|fixed fall|half width 9|cut 6255 times, inland 6255|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 217
+RIVER|a lake on the line|by discharge|half width 0.5|cut 43 times, inland 43|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|a lake on the line|by discharge|half width 1|cut 43 times, inland 43|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 0
+RIVER|a lake on the line|by discharge|half width 1.5|cut 225 times, inland 225|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 3
+RIVER|a lake on the line|by discharge|half width 2.9|cut 579 times, inland 579|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 10
+RIVER|a lake on the line|by discharge|half width 5|cut 1513 times, inland 1513|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 29
+RIVER|a lake on the line|by discharge|half width 9|cut 5339 times, inland 5339|cells unlike inland 0|cells cut another number of times 0|raised 0|control, cut off at the line: unlike 197
+NARROW|4 columns round|half width 3|more than once in one disc true|deepest extra cut 0.0017 of a bed about 0.08 below the ground|cells below the bed 0
+NARROW|4 columns round|half width 5|more than once in one disc true|deepest extra cut 0.0027 of a bed about 0.08 below the ground|cells below the bed 32
+NARROW|4 columns round|half width 9|more than once in one disc true|deepest extra cut 0.0036 of a bed about 0.08 below the ground|cells below the bed 84
+NARROW|6 columns round|half width 3|more than once in one disc true|deepest extra cut 0.0000 of a bed about 0.08 below the ground|cells below the bed 0
+NARROW|6 columns round|half width 5|more than once in one disc true|deepest extra cut 0.0028 of a bed about 0.08 below the ground|cells below the bed 0
+NARROW|6 columns round|half width 9|more than once in one disc true|deepest extra cut 0.0037 of a bed about 0.08 below the ground|cells below the bed 135
+NARROW|8 columns round|half width 3|more than once in one disc false|deepest extra cut 0.0000 of a bed about 0.08 below the ground|cells below the bed 0
+NARROW|8 columns round|half width 5|more than once in one disc true|deepest extra cut 0.0020 of a bed about 0.08 below the ground|cells below the bed 0
+NARROW|8 columns round|half width 9|more than once in one disc true|deepest extra cut 0.0037 of a bed about 0.08 below the ground|cells below the bed 21
+NARROW|12 columns round|half width 3|more than once in one disc false|deepest extra cut 0.0000 of a bed about 0.08 below the ground|cells below the bed 0
+NARROW|12 columns round|half width 5|more than once in one disc false|deepest extra cut 0.0000 of a bed about 0.08 below the ground|cells below the bed 0
+NARROW|12 columns round|half width 9|more than once in one disc true|deepest extra cut 0.0045 of a bed about 0.08 below the ground|cells below the bed 0
+NARROW|16 columns round|half width 3|more than once in one disc false|deepest extra cut 0.0000 of a bed about 0.08 below the ground|cells below the bed 0
+NARROW|16 columns round|half width 5|more than once in one disc false|deepest extra cut 0.0000 of a bed about 0.08 below the ground|cells below the bed 0
+NARROW|16 columns round|half width 9|more than once in one disc true|deepest extra cut 0.0027 of a bed about 0.08 below the ground|cells below the bed 0
+NARROW|24 columns round|half width 3|more than once in one disc false|deepest extra cut 0.0000 of a bed about 0.08 below the ground|cells below the bed 0
+NARROW|24 columns round|half width 5|more than once in one disc false|deepest extra cut 0.0000 of a bed about 0.08 below the ground|cells below the bed 0
+NARROW|24 columns round|half width 9|more than once in one disc false|deepest extra cut 0.0000 of a bed about 0.08 below the ground|cells below the bed 0

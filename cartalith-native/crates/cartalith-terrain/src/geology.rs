@@ -22,7 +22,9 @@
 //! erosion's output, and a harness measuring "weak rock became lowland"
 //! against it would find exactly what it defined (§5.1). Every input here
 //! exists before erosion and before any climate is computed. The legacy
-//! function stays, unchanged, for the civ layer until GF-9.
+//! function stays, unchanged, for the drawn map (GF-9), for a world without a
+//! column, and for a civilisation placed before `CivParams::rock_column`
+//! (`cartalith_civ::civ_lithology` chooses; `RockProps::legacy_class` projects).
 //!
 //! # Numbers
 //!
@@ -684,7 +686,7 @@ pub fn m_to_norm(m: f64, sea_level: f64, peak_m: f64) -> f64 {
 /// so its type and plate can be read. Returns `(distance in cells, nearest
 /// boundary index or u32::MAX where the map has no boundary)`.
 ///
-/// Unlike `build_age_field` (whose golden pins its non-wrapping), this wraps
+/// Unlike `build_age_field` (which wraps only when asked, LC-32), this wraps
 /// in x when `world`: each pass reads its seam neighbour, and the pair of
 /// passes runs twice so a distance can cross the seam in either direction.
 /// A separate function, so that golden is untouched (§2.4).
@@ -979,7 +981,9 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
                         Some(Rock::PlateauBasalt)
                     }
                 } else {
-                    let t = (x as f64 - e.cx).hypot(y as f64 - e.cy) / e.r;
+                    // On a planet the nearer way round: the far half of a cone over the date line (LC-32) has its own core.
+                    let at = if inp.world { crate::volcano_attr::beside(x as f64, e.cx, gw) } else { x as f64 };
+                    let t = (at - e.cx).hypot(y as f64 - e.cy) / e.r;
                     Some(if t < ARC_CORE_T { Rock::Andesite } else { Rock::Tuff })
                 };
                 if let Some(r) = cap_rock {

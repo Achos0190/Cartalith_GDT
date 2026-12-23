@@ -109,7 +109,7 @@ fn a_diagonal_trench_no_longer_classifies_as_a_string_of_lakes() {
     assert!(old_lake_on_path >= 4, "positive control: the per-run carve left {old_lake_on_path} lake cells on the channel");
 
     let mut new = base.clone();
-    carve_channel_network(&mut new, w, h, false, &polys, &[0.5], &recv_of(w, h, &polys), None, SEA, 0.0006);
+    carve_channel_network(&mut new, w, h, false, false, &polys, &[0.5], &recv_of(w, h, &polys), None, SEA, 0.0006);
     assert_eq!(lakes(&new), 0, "the network carve leaves no lake anywhere on the map");
 }
 
@@ -143,7 +143,7 @@ fn a_confluence_no_longer_classifies_as_a_lake() {
     assert_eq!(old_cls[junction], 2, "positive control: the per-run carve's confluence pit is a lake");
 
     let mut new = base.clone();
-    carve_channel_network(&mut new, w, h, false, &polys, &[0.5, 0.5], &recv_of(w, h, &polys), None, SEA, 0.0006);
+    carve_channel_network(&mut new, w, h, false, false, &polys, &[0.5, 0.5], &recv_of(w, h, &polys), None, SEA, 0.0006);
     let new_cls = build_water_bodies(&new, w, h, SEA, false, None).classification;
     assert_eq!(new_cls[junction], 0, "the confluence is land");
     assert!(on_path(&new_cls, w, &polys).iter().all(|&c| c == 0), "every channel cell is land");
@@ -176,7 +176,7 @@ fn a_lowland_trunk_is_not_drowned_by_the_ocean() {
     assert!(old_ocean >= 10, "positive control: {old_ocean} channel cells were ocean");
 
     let mut new = base.clone();
-    carve_channel_network(&mut new, w, h, false, &polys, &[1.2], &recv_of(w, h, &polys), None, SEA, 0.0006);
+    carve_channel_network(&mut new, w, h, false, false, &polys, &[1.2], &recv_of(w, h, &polys), None, SEA, 0.0006);
     let new_cls = build_water_bodies(&new, w, h, SEA, false, None).classification;
     assert!(on_path(&new_cls, w, &polys).iter().all(|&c| c == 0), "the whole trunk stays land to its mouth");
     let ocean = |c: &[u8]| c.iter().filter(|&&v| v == 1).count();
@@ -211,6 +211,6 @@ fn a_run_that_stops_short_no_longer_ends_in_a_lake() {
     assert!(lakes(&old) >= 3, "positive control: the per-run carve's dead end is a lake ({} cells)", lakes(&old));
 
     let mut new = base.clone();
-    carve_channel_network(&mut new, w, h, false, &polys, &[0.5], &recv_of(w, h, &polys), None, SEA, 0.0006);
+    carve_channel_network(&mut new, w, h, false, false, &polys, &[0.5], &recv_of(w, h, &polys), None, SEA, 0.0006);
     assert_eq!(lakes(&new), 0, "the run drains through its receiver");
 }

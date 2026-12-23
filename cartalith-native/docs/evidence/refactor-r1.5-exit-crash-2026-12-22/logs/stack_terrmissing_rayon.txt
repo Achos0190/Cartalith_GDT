@@ -1,0 +1,87 @@
+337374437 t16828 DEINIT level 3
+337374437 t16828 DEINIT level 2
+337374484 t16828 DEINIT level 1
+337374531 t16828 DEINIT level 0
+337374531 t16828 UNLOAD 7ffef8410000 7ffef86e8000 C:\cw\exitc_run\base\godot-project\addons\fennara\bin\libfennara.windows.editor.x86_64.dll
+337374640 t16828 THREADS other=22 with_library_code=0
+337374640 t16828 UNLOAD 7ffed9d80000 7ffedc786000 C:\cw\exitc_run\base\target\debug\cartalith_godot.dll
+337374750 t16828 THREADS other=22 with_library_code=16
+337374812 t16428 CRASH code=c0000005 at=cartalith_godot.dll!rayon_core::registry::WorkerThread::wait_until_cold+0x112 kind=8 of=cartalith_godot.dll!rayon_core::registry::WorkerThread::wait_until_cold+0x112 thread_start=cartalith_godot.dll!std::sys::thread::windows::impl$0::new::thread_start+0x0 name
+337374812 t16428 FRAME 0 cartalith_godot.dll!rayon_core::registry::WorkerThread::wait_until_cold+0x112
+  on the stack:
+    cartalith_godot.dll!rayon_core::latch::impl$6::set+0x62
+    cartalith_godot.dll!rayon_core::registry::ThreadBuilder::run+0x24b
+    ntdll.dll!EtwEventWriteNoRegistration+0x95a
+    ntdll.dll!EtwEventWriteNoRegistration+0x7f2
+    cartalith_godot.dll!std::sys::alloc::windows::process_heap_alloc+0x17
+    cartalith_godot.dll!alloc::raw_vec::RawVecInner::grow_amortized<std::alloc::System>+0x40
+    cartalith_godot.dll!std::sys::pal::windows::c::GetTempPath2W::load+0x30
+    cartalith_godot.dll!impl$<std::thread::lifecycle::spawn_unchecked::closure_env$1<rayon_core::registry::impl$2::spawn::closure_env$0,tuple$<> >, core::ops::function::FnOnce<tuple$<> > >::vtable$+0x0
+    ntdll.dll!RtlUserThreadStart+0x0
+    cartalith_godot.dll!impl$<std::thread::lifecycle::spawn_unchecked::closure_env$1<rayon_core::registry::impl$2::spawn::closure_env$0,tuple$<> >, core::ops::function::FnOnce<tuple$<> > >::vtable$+0x0
+    cartalith_godot.dll!std::sys::backtrace::__rust_begin_short_backtrace<cartalith_godot::lod_worker::build_pool::closure$3::closure_env$0,tuple$<> >+0x52
+    cartalith_godot.dll!core::ops::function::FnOnce::call_once<std::thread::lifecycle::spawn_unchecked::closure_env$1<rayon_core::registry::impl$2::spawn::closure_env$0,tuple$<> >,tuple$<> >+0x17c
+
+10 x thread '' ['20924', '12912', '4092', '13748']
+  start cartalith_godot.dll!std::sys::thread::windows::impl$0::new::thread_start+0x0
+  ip    ntdll.dll!ZwWaitForAlertByThreadId+0x14
+   cartalith_godot.dll!crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>::steal<rayon_core::job::JobRef>+0x72
+   cartalith_godot.dll!core::ops::function::FnOnce::call_once<cartalith_godot::llm_bridge::_::__init::__inner_init::closure_env$1,tuple$<> >+0x0
+   cartalith_godot.dll!std::sys::sync::condvar::futex::Condvar::wait+0x33
+   cartalith_godot.dll!RNvNtNtCscx1ptWZUqVR_3std9panicking11panic_count18GLOBAL_PANIC_COUNT+0x0
+   cartalith_godot.dll!rayon_core::sleep::Sleep::sleep<rayon_core::registry::impl$10::wait_until_cold::closure_env$0>+0x225
+   cartalith_godot.dll!crossbeam_epoch::default::pin+0x2e
+   cartalith_godot.dll!rayon_core::registry::WorkerThread::wait_until_cold+0x17e
+   cartalith_godot.dll!rayon_core::latch::impl$6::set+0x62
+   cartalith_godot.dll!rayon_core::registry::ThreadBuilder::run+0x24b
+
+2 x thread '' ['16428', '3456']
+  start cartalith_godot.dll!std::sys::thread::windows::impl$0::new::thread_start+0x0
+  ip    ntdll.dll!ZwDelayExecution+0x14
+   cartalith_godot.dll!rayon_core::registry::WorkerThread::wait_until_cold+0x112
+   cartalith_godot.dll!rayon_core::latch::impl$6::set+0x62
+   cartalith_godot.dll!rayon_core::registry::ThreadBuilder::run+0x24b
+   cartalith_godot.dll!std::sys::alloc::windows::process_heap_alloc+0x17
+   cartalith_godot.dll!alloc::raw_vec::RawVecInner::grow_amortized<std::alloc::System>+0x40
+   cartalith_godot.dll!std::sys::pal::windows::c::GetTempPath2W::load+0x30
+   cartalith_godot.dll!impl$<std::thread::lifecycle::spawn_unchecked::closure_env$1<rayon_core::registry::impl$2::spawn::closure_env$0,tuple$<> >, core::ops::function::FnOnce<tuple$<> > >::vtable$+0x0
+   cartalith_godot.dll!std::sys::backtrace::__rust_begin_short_backtrace<cartalith_godot::lod_worker::build_pool::closure$3::closure_env$0,tuple$<> >+0x52
+
+1 x thread '' ['16160']
+  start cartalith_godot.dll!std::sys::thread::windows::impl$0::new::thread_start+0x0
+  ip    ntdll.dll!ZwDelayExecution+0x14
+   cartalith_godot.dll!rayon_core::registry::WorkerThread::wait_until_cold+0x112
+   cartalith_godot.dll!rayon_core::latch::impl$6::set+0x62
+   cartalith_godot.dll!rayon_core::registry::ThreadBuilder::run+0x24b
+   cartalith_godot.dll!std::sys::alloc::windows::process_heap_alloc+0x17
+   cartalith_godot.dll!alloc::raw_vec::RawVecInner::finish_grow<std::alloc::System>+0x78
+   cartalith_godot.dll!alloc::raw_vec::RawVecInner::grow_amortized<std::alloc::System>+0x40
+   cartalith_godot.dll!std::sys::thread_local::native::eager::destroy<core::cell::Cell<std::thread::spawnhook::SpawnHooks> >+0x0
+   cartalith_godot.dll!std::sys::thread_local::destructors::list::register+0xa4
+   cartalith_godot.dll!std::sys::thread::windows::impl$0::new::thread_start+0x0
+
+1 x thread '' ['10652']
+  start cartalith_godot.dll!std::sys::thread::windows::impl$0::new::thread_start+0x0
+  ip    ntdll.dll!ZwDelayExecution+0x14
+   cartalith_godot.dll!rayon_core::registry::WorkerThread::wait_until_cold+0x112
+   cartalith_godot.dll!rayon_core::latch::impl$6::set+0x62
+   cartalith_godot.dll!rayon_core::registry::ThreadBuilder::run+0x24b
+   cartalith_godot.dll!alloc::raw_vec::RawVecInner::finish_grow<std::alloc::System>+0x78
+   cartalith_godot.dll!std::sys::thread_local::native::eager::destroy<core::cell::Cell<std::thread::spawnhook::SpawnHooks> >+0x0
+   cartalith_godot.dll!std::sys::thread_local::destructors::list::register+0xa4
+   cartalith_godot.dll!std::sys::thread::windows::impl$0::new::thread_start+0x0
+   cartalith_godot.dll!impl$<std::thread::lifecycle::spawn_unchecked::closure_env$1<rayon_core::registry::impl$2::spawn::closure_env$0,tuple$<> >, core::ops::function::FnOnce<tuple$<> > >::vtable$+0x0
+   cartalith_godot.dll!std::thread::spawnhook::ChildSpawnHooks::inherit_and_run+0x11d
+
+2 x thread '' ['19404', '6252']
+  start cartalith_godot.dll!std::sys::thread::windows::impl$0::new::thread_start+0x0
+  ip    ntdll.dll!ZwWaitForAlertByThreadId+0x14
+   cartalith_godot.dll!crossbeam_deque::deque::Stealer<rayon_core::job::JobRef>::steal<rayon_core::job::JobRef>+0x72
+   cartalith_godot.dll!std::sys::sync::condvar::futex::Condvar::wait+0x33
+   cartalith_godot.dll!RNvNtNtCscx1ptWZUqVR_3std9panicking11panic_count18GLOBAL_PANIC_COUNT+0x0
+   cartalith_godot.dll!rayon_core::sleep::Sleep::sleep<rayon_core::registry::impl$10::wait_until_cold::closure_env$0>+0x225
+   cartalith_godot.dll!crossbeam_epoch::default::pin+0x2e
+   cartalith_godot.dll!rayon_core::registry::WorkerThread::wait_until_cold+0x17e
+   cartalith_godot.dll!rayon_core::latch::impl$6::set+0x62
+   cartalith_godot.dll!rayon_core::registry::ThreadBuilder::run+0x24b
+   cartalith_godot.dll!std::sys::alloc::windows::process_heap_alloc+0x17

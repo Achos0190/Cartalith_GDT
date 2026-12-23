@@ -2544,8 +2544,10 @@ pub const CARVE_KEEP_LAKE_DEPTH: f64 = 0.004;
 /// receiver grid the runs were traced along (`-1` for none). `lake_surface` is
 /// the routing surface the runs were routed over, or `None` when routing used
 /// the raw field (there are then no filled depressions to keep). `world` wraps
-/// the x axis for the diagonal-step test only; the disc itself clamps at the
-/// edge, as [`enforce_channel_descent`]'s does. Returns every lowered cell
+/// the x axis for the diagonal-step test. `disc_wraps` (LC-32, `WorldParams::seam_fit`; a
+/// planet only) lets the valley's disc go on across the date line; `false` clamps it at the
+/// edge, as [`enforce_channel_descent`]'s does, which leaves a valley beside the line with a
+/// cliff for its far side where a cell is smaller than about 2 km. Returns every lowered cell
 /// index (with repeats, as [`enforce_channel_descent`] returns them) for the
 /// caller to lock.
 #[allow(clippy::too_many_arguments)]
@@ -2554,6 +2556,7 @@ pub fn carve_channel_network(
     w: usize,
     h: usize,
     world: bool,
+    disc_wraps: bool,
     polys: &[Vec<(f64, f64)>],
     half_ws: &[f64],
     recv: &[i32],
@@ -2561,7 +2564,7 @@ pub fn carve_channel_network(
     sea: f64,
     drop: f64,
 ) -> Vec<usize> {
-    carve_network(fld, w, h, world, polys, half_ws, recv, lake_surface, sea, drop, None)
+    carve_network(fld, w, h, world, disc_wraps, polys, half_ws, recv, lake_surface, sea, drop, None)
 }
 
 /// Discharge per km2 of catchment, m3/s: `0.01` (10 l/s a km2, about 315 mm of runoff a year). The figure of
@@ -2652,6 +2655,7 @@ pub fn carve_graded_network(
     w: usize,
     h: usize,
     world: bool,
+    disc_wraps: bool,
     polys: &[Vec<(f64, f64)>],
     half_ws: &[f64],
     recv: &[i32],
@@ -2659,7 +2663,7 @@ pub fn carve_graded_network(
     sea: f64,
     grade: &RiverGrade,
 ) -> Vec<usize> {
-    carve_network(fld, w, h, world, polys, half_ws, recv, lake_surface, sea, 0.0, Some(grade))
+    carve_network(fld, w, h, world, disc_wraps, polys, half_ws, recv, lake_surface, sea, 0.0, Some(grade))
 }
 
 /// The one body of [`carve_channel_network`] (`drop` a cell, no `grade`) and [`carve_graded_network`] (by its `grade`; `drop` is not read).
@@ -2669,6 +2673,7 @@ fn carve_network(
     w: usize,
     h: usize,
     world: bool,
+    disc_wraps: bool,
     polys: &[Vec<(f64, f64)>],
     half_ws: &[f64],
     recv: &[i32],
@@ -2850,15 +2855,18 @@ fn carve_network(
             }
             let half_w = run_half_w * grade.map_or(1.0, |g| g.taper(py * w + px, last));
             let r = half_w.ceil() as i64;
-            let x0 = (px as i64 - r).max(0) as usize;
-            let x1 = (px as i64 + r).min(w as i64 - 1) as usize;
             let y0 = (py as i64 - r).max(0) as usize;
             let y1 = (py as i64 + r).min(h as i64 - 1) as usize;
             for y in y0..=y1 {
-                for x in x0..=x1 {
+                // `at`: the place as the disc sees it, past the edge of the map where it goes on; `x`: its column.
+                for at in px as i64 - r..=px as i64 + r {
+                    if !disc_wraps && !(0..w as i64).contains(&at) {
+                        continue;
+                    }
+                    let x = at.rem_euclid(w as i64) as usize;
                     // `Math.hypot`, for the reason `enforce_channel_descent`
                     // gives at the same line.
-                    let d = js_hypot(x as f64 - px as f64, y as f64 - py as f64);
+                    let d = js_hypot(at as f64 - px as f64, y as f64 - py as f64);
                     if d > half_w {
                         continue;
                     }
@@ -4725,7 +4733,7 @@ mod tests {
         assert!(old_pits.len() >= 4, "positive control: the per-run carve seals diagonal trench cells, got {old_pits:?}");
 
         let mut new = base.clone();
-        let carved = super::carve_channel_network(&mut new, w, h, false, &polys, &[0.5], &rv1_recv(w, h, &polys), None, RV1_SEA, 0.0006);
+        let carved = super::carve_channel_network(&mut new, w, h, false, false, &polys, &[0.5], &rv1_recv(w, h, &polys), None, RV1_SEA, 0.0006);
         assert!(!carved.is_empty(), "the network carve still cuts the trench");
         assert_eq!(rv1_pits(&new, w, h, RV1_SEA), Vec::<usize>::new(), "no closed depression along the carved channel");
         // The trench is as deep as the old one: the fix opens it, it does not fill it.
@@ -4755,7 +4763,7 @@ mod tests {
         assert!(old_pits.contains(&junction), "positive control: the tributary sinks the confluence below the trunk, got {old_pits:?}");
 
         let mut new = base.clone();
-        super::carve_channel_network(&mut new, w, h, false, &polys, &[0.5, 0.5], &rv1_recv(w, h, &polys), None, RV1_SEA, 0.0006);
+        super::carve_channel_network(&mut new, w, h, false, false, &polys, &[0.5, 0.5], &rv1_recv(w, h, &polys), None, RV1_SEA, 0.0006);
         assert_eq!(rv1_pits(&new, w, h, RV1_SEA), Vec::<usize>::new(), "no pit at or above the confluence");
         // The trunk below the confluence carries the tributary's floor on
         // down to the coast, falling `drop` a step.
@@ -4779,7 +4787,7 @@ mod tests {
         assert!(sunk >= 10, "positive control: the per-run carve drowns the lowland trunk, {sunk} land cells went under");
 
         let mut new = base.clone();
-        let carved = super::carve_channel_network(&mut new, w, h, false, &polys, &[1.2], &rv1_recv(w, h, &polys), None, RV1_SEA, 0.0006);
+        let carved = super::carve_channel_network(&mut new, w, h, false, false, &polys, &[1.2], &rv1_recv(w, h, &polys), None, RV1_SEA, 0.0006);
         assert!(!carved.is_empty());
         for i in 0..w * h {
             if (base[i] as f64) >= RV1_SEA {
@@ -4817,7 +4825,7 @@ mod tests {
         assert!(rv1_pits(&old, w, h, RV1_SEA).contains(&(4 * w + 15)), "positive control: the per-run carve dead-ends in a pit");
 
         let mut new = base.clone();
-        super::carve_channel_network(&mut new, w, h, false, &polys, &[0.5], &rv1_recv(w, h, &polys), None, RV1_SEA, 0.0006);
+        super::carve_channel_network(&mut new, w, h, false, false, &polys, &[0.5], &rv1_recv(w, h, &polys), None, RV1_SEA, 0.0006);
         assert_eq!(rv1_pits(&new, w, h, RV1_SEA), Vec::<usize>::new(), "the run drains through its receiver");
         let outlet = base[4 * w + 16];
         assert_eq!(new[4 * w + 15], outlet, "the run's last cell is floored exactly at its receiver's terrain");
@@ -4849,7 +4857,7 @@ mod tests {
         let surface = super::build_routing_surface(&base, w, h, RV1_SEA, false);
 
         let mut new = base.clone();
-        super::carve_channel_network(&mut new, w, h, false, &polys, &[0.5], &rv1_recv(w, h, &polys), Some(&surface), RV1_SEA, 0.0006);
+        super::carve_channel_network(&mut new, w, h, false, false, &polys, &[0.5], &rv1_recv(w, h, &polys), Some(&surface), RV1_SEA, 0.0006);
         let after = rv1_pits(&new, w, h, RV1_SEA);
         assert!(after.iter().all(|&i| (42..=46).contains(&(i % w))), "no pit outside the basin: {after:?}");
         assert!(!after.is_empty(), "the basin itself is still a lake");
@@ -4874,7 +4882,7 @@ mod tests {
         }
         let polys = vec![rv1_centres(&(1..=22).map(|k| (k, k)).collect::<Vec<_>>())];
         let mut new = base.clone();
-        let carved = super::carve_channel_network(&mut new, w, h, false, &polys, &[0.5], &rv1_recv(w, h, &polys), None, RV1_SEA, 0.0006);
+        let carved = super::carve_channel_network(&mut new, w, h, false, false, &polys, &[0.5], &rv1_recv(w, h, &polys), None, RV1_SEA, 0.0006);
         let connectors = carved.iter().filter(|&&i| i % w != i / w).count();
         assert!(connectors >= 10, "the run cut its diagonal connectors ({connectors})");
         for i in 0..w * h {
@@ -4890,7 +4898,7 @@ mod tests {
     fn graded(fld: &mut [f32], w: usize, h: usize, poly: &[Vec<(f64, f64)>], recv: &[i32], half_w: f64, cells: f32, cell_km: f64, order: &[i16]) -> Vec<usize> {
         let flow = vec![cells; w * h];
         let grade = super::RiverGrade { order, flow: &flow, cell_km, unit_m: 10_000.0 };
-        super::carve_graded_network(fld, w, h, false, poly, &[half_w], recv, None, RV1_SEA, &grade)
+        super::carve_graded_network(fld, w, h, false, false, poly, &[half_w], recv, None, RV1_SEA, &grade)
     }
 
     /// Protects Ruling LC item 31: a river over 40 km of level land sinks by what a river of its discharge falls, and by the same
@@ -4907,7 +4915,7 @@ mod tests {
             let recv = rv1_recv(w, h, &polys);
             let end = 2 * w + w - 2;
             let mut old = base.clone();
-            super::carve_channel_network(&mut old, w, h, false, &polys, &[0.5], &recv, None, RV1_SEA, 0.0006);
+            super::carve_channel_network(&mut old, w, h, false, false, &polys, &[0.5], &recv, None, RV1_SEA, 0.0006);
             assert!((0.60 - f64::from(old[end])) * 10_000.0 > 1000.0, "control: the fixed fall digs a trench");
             let mut new = base.clone();
             graded(&mut new, w, h, &polys, &recv, 0.5, cells, cell_km, &vec![1; w * h]);
@@ -4952,7 +4960,7 @@ mod tests {
         let mut recv = rv1_recv(w, h, &polys);
         recv[mouth] = (8 * w + 8) as i32;
         let mut old = base.clone();
-        super::carve_channel_network(&mut old, w, h, false, &polys, &[0.5], &recv, None, RV1_SEA, 0.0006);
+        super::carve_channel_network(&mut old, w, h, false, false, &polys, &[0.5], &recv, None, RV1_SEA, 0.0006);
         assert!(rv1_pits(&old, w, h, RV1_SEA).contains(&mouth), "control: the old carve ends behind a wall");
         let mut new = base.clone();
         graded(&mut new, w, h, &polys, &recv, 0.5, 100.0, 0.4, &vec![1; w * h]);
@@ -5023,6 +5031,38 @@ mod tests {
         assert!(new[11 * w + 50] < base[11 * w + 50], "a bank four cells from the river");
     }
 
+    #[test]
+    fn a_valley_beside_the_date_line_has_both_sides() {
+        // Protects (LC-32): on a planet a wide river that runs down beside the date line cuts the same valley, with the same bed, as
+        // the same river inland, moved along bit for bit, under both rules of the carve. The control: without `disc_wraps` the ground
+        // on the far side stays uncut and the step to it is a cliff. MUTATION: `at.rem_euclid(w as i64)` read with `disc_wraps` as
+        // `false` in either wrapper.
+        let (w, h) = (48usize, 40usize);
+        let ground: Vec<f32> = (0..w * h).map(|i| 0.9 - 0.005 * (i / w) as f32).collect();
+        let moved = |v: &[f32]| -> Vec<f32> { (0..w * h).map(|i| v[i / w * w + (i % w + 24) % w]).collect() };
+        let carve = |x: usize, wraps: bool, graded: bool| {
+            let run: Vec<(f64, f64)> = (2..h - 2).map(|y| (x as f64 + 0.5, y as f64 + 0.5)).collect();
+            let polys = [run];
+            let recv = rv1_recv(w, h, &polys);
+            let mut f = ground.clone();
+            if graded {
+                // A big river: discharge 5e4 cells on 1 km cells, order 5 all along.
+                let (order, flow) = (vec![5i16; w * h], vec![5e4f32; w * h]);
+                let grade = super::RiverGrade { order: &order, flow: &flow, cell_km: 1.0, unit_m: 9000.0 };
+                super::carve_graded_network(&mut f, w, h, true, wraps, &polys, &[5.0], &recv, None, RV1_SEA, &grade);
+            } else {
+                super::carve_channel_network(&mut f, w, h, true, wraps, &polys, &[5.0], &recv, None, RV1_SEA, 0.004);
+            }
+            f
+        };
+        for graded in [false, true] {
+            let (line, inland, old) = (carve(1, true, graded), carve(25, true, graded), carve(1, false, graded));
+            assert!(line == moved(&inland), "graded {graded}");
+            assert!((0..h).any(|y| line[y * w + w - 1] < ground[y * w + w - 1]), "graded {graded}: the far side is cut");
+            assert!((0..h).all(|y| old[y * w + w - 1] == ground[y * w + w - 1]), "graded {graded}: the control");
+        }
+    }
+
     /// Protects: real lakes survive: a run routed THROUGH a depression (integrated
     /// drainage) leaves it standing when handed the routing surface, and
     /// trenches through its rim -- the old behaviour -- without one.
@@ -5046,7 +5086,7 @@ mod tests {
 
         let surface = super::build_routing_surface(&base, w, h, RV1_SEA, false);
         let mut kept = base.clone();
-        super::carve_channel_network(&mut kept, w, h, false, &polys, &[0.8], &rv1_recv(w, h, &polys), Some(&surface), RV1_SEA, 0.0006);
+        super::carve_channel_network(&mut kept, w, h, false, false, &polys, &[0.8], &rv1_recv(w, h, &polys), Some(&surface), RV1_SEA, 0.0006);
         let lake_after = rv1_pits(&kept, w, h, RV1_SEA).len();
         assert!(lake_after >= lake_before - 1, "the crossed lake survives: {lake_before} -> {lake_after} cells");
 
@@ -5056,14 +5096,14 @@ mod tests {
         // lowering the spill a little: measured here, 11 lake cells -> 9. The
         // lake stays; its shallowest margin does not.)
         let mut wide = base.clone();
-        super::carve_channel_network(&mut wide, w, h, false, &polys, &[2.5], &rv1_recv(w, h, &polys), Some(&surface), RV1_SEA, 0.0006);
+        super::carve_channel_network(&mut wide, w, h, false, false, &polys, &[2.5], &rv1_recv(w, h, &polys), Some(&surface), RV1_SEA, 0.0006);
         for &(x, y) in &[(10usize, 2usize), (10, 6)] {
             assert_eq!(wide[y * w + x], base[y * w + x], "shore ({x},{y}) beside the lake is not cut");
         }
         assert_eq!(rv1_pits(&wide, w, h, RV1_SEA).len(), 9, "the wide disc costs the lake its two shallowest cells, no more");
 
         let mut drained = base.clone();
-        super::carve_channel_network(&mut drained, w, h, false, &polys, &[0.8], &rv1_recv(w, h, &polys), None, RV1_SEA, 0.0006);
+        super::carve_channel_network(&mut drained, w, h, false, false, &polys, &[0.8], &rv1_recv(w, h, &polys), None, RV1_SEA, 0.0006);
         assert!(rv1_pits(&drained, w, h, RV1_SEA).len() < lake_before / 2, "without the surface the run trenches the rim");
     }
 

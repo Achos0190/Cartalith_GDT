@@ -374,10 +374,15 @@ pub struct DryCraters {
 /// exists. What it must never do: lower a cell, touch a cell outside an
 /// active edifice's summit zone, or raise a cell to or above its pool level
 /// (it stays a closed depression, so no new drainage is opened or closed).
+///
+/// `wrap` (LC-32, `WorldParams::seam_fit`; a planet only): the edifices were stamped across the date line, so a crater there is
+/// dried on both sides.
+#[allow(clippy::too_many_arguments)] // the map, the two ways it goes round, the sea and the table
 pub fn dry_active_craters(
     gw: usize,
     gh: usize,
     world: bool,
+    wrap: bool,
     field: &mut [f32],
     sea_level: f64,
     edifices: &[crate::PlacedEdifice],
@@ -449,7 +454,7 @@ pub fn dry_active_craters(
         }
     }
     // Raise each active summit zone's pooled cells to the dry floor.
-    let index = VolcanoIndex::new(edifices, gw, gh);
+    let index = VolcanoIndex::round(edifices, gw, gh, |_| wrap);
     let margin = (DRY_FLOOR_SHARE * CLASSIFIER_LAKE_DEPTH) as f32;
     let mut out = DryCraters::default();
     let mut dried = vec![false; edifices.len()];
@@ -457,10 +462,10 @@ pub fn dry_active_craters(
         let e = &edifices[k];
         let Some(zt) = summit_zone_t(e) else { continue };
         let rr = e.r * zt;
-        let (x0, x1) = ((e.cx - rr).floor().max(0.0) as usize, ((e.cx + rr).ceil().max(0.0) as usize).min(gw - 1));
         let (y0, y1) = ((e.cy - rr).floor().max(0.0) as usize, ((e.cy + rr).ceil().max(0.0) as usize).min(gh - 1));
         for y in y0..=y1 {
-            for x in x0..=x1 {
+            for at in (e.cx - rr).floor() as i64..=(e.cx + rr).ceil() as i64 {
+                let Some(x) = crate::volcano_kinds::column(at, gw, wrap) else { continue };
                 let i = y * gw + x;
                 // The cell belongs to this edifice by the stamp's own owner
                 // rule, inside its summit zone.

@@ -1,0 +1,109 @@
+CLOSE base plain 1 0x0 5.1s after the close ['with_library_code=16'] [] 1 windows
+CLOSE base plain 2 0x0 5.8s after the close ['with_library_code=16'] [] 1 windows
+CLOSE base plain 3 0x0 5.6s after the close ['with_library_code=16'] [] 1 windows
+CLOSE base trace 1 0x0 5.9s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 2 0x0 5.9s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 3 0x0 5.5s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 4 0x0 6.1s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 5 0x0 5.4s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 6 0x0 5.2s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 7 0x0 6.0s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 8 0x0 5.1s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 9 0x0 7.5s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 10 0x0 6.2s after the close ['with_library_code=17'] [] 1 windows
+CLOSE cfix trace 1 0x0 6.0s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 2 0x0 6.1s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 3 0x0 6.3s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 4 0x0 5.0s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 5 0x0 4.0s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 6 0x0 3.8s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 7 0x0 3.7s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 8 0x0 3.9s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 9 0x0 0.7s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 10 0x0 0.5s after the close ['with_library_code=0'] [] 1 windows
+CLOSE base trace 11 0x0 0.5s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 12 0x0 3.9s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 13 0x0 2.1s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 14 0x0 6.5s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 15 0x0 5.7s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 16 0x0 5.2s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 17 0x0 6.0s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 18 0x0 2.8s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 19 0xc0000005 5.8s after the close ['with_library_code=17'] ["CRASH code=c0000005 at=7ffee0d88a25 kind=8 of=7ffee0d88a25 thread_start=7ffee0d925d0 name='cartalith-trace'"] 1 windows
+CLOSE base trace 20 0x0 5.6s after the close ['with_library_code=17'] [] 1 windows
+CLOSE cfix trace 11 0x0 5.4s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 12 0x0 5.8s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 13 0x0 2.9s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 14 0x0 5.3s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 15 0x0 2.6s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 16 0x0 3.7s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 17 0x0 3.1s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 18 0x0 1.6s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 19 0x0 1.1s after the close ['with_library_code=0'] [] 1 windows
+CLOSE cfix trace 20 0xffffffff 60.1s after the close [] [] 1 windows
+-- close2.py, stopped early
+delay 0.5
+CLOSE base trace 150 0x0 9.6s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 151 0x0 10.4s after the close ['with_library_code=17'] [] 1 windows
+CLOSE base trace 152 0x0 9.7s after the close ['with_library_code=17'] [] 1 windows
+-- close3.py: welcome screen up (q4), control, queue at six moments (q5); 'final' = fix before the merge, 'merged' = fix on the merged tree, 'ctl' = old library with a welcome screen that is not exclusive
+CLOSE3 base_wel_0 when=welcome welcome up at close=True windows=['Cartalith Terrain Generator (DEBUG)'] posted=[True] stopped NOT ENDED after 60 s; same window=True answers messages=[True] hung=[True] welcome now=True; a second close did nothing []
+CLOSE3 base_wel_1 when=welcome welcome up at close=True windows=['Cartalith Terrain Generator (DEBUG)'] posted=[True] stopped NOT ENDED after 60 s; same window=True answers messages=[True] hung=[True] welcome now=True; a second close did nothing []
+CLOSE3 base_wel_2 when=welcome welcome up at close=True windows=['Cartalith Terrain Generator (DEBUG)'] posted=[True] stopped NOT ENDED after 60 s; same window=True answers messages=[True] hung=[True] welcome now=True; a second close did nothing []
+CLOSE3 final_wel_0 when=welcome welcome up at close=True windows=1 posted=[True] before the close: hung=[True] 0x0 NOT ENDED after 60 s; same window=True answers messages=[True] hung=[True] welcome now=True; main thread used 0.20 s CPU in the next 10 s; a second close did nothing; Escape (closes the welcome screen) and a third close ended it []
+CLOSE3 final_wel_1 when=welcome welcome up at close=True windows=1 posted=[True] before the close: hung=[True] 0x0 NOT ENDED after 60 s; same window=True answers messages=[True] hung=[True] welcome now=True; main thread used 0.11 s CPU in the next 10 s; a second close did nothing; Escape (closes the welcome screen) and a third close ended it []
+CLOSE3 final_wel_2 when=welcome welcome up at close=True windows=1 posted=[True] before the close: hung=[True] 0x0 NOT ENDED after 60 s; same window=True answers messages=[True] hung=[True] welcome now=True; main thread used 0.16 s CPU in the next 10 s; a second close did nothing; Escape (closes the welcome screen) and a third close ended it []
+CLOSE3 ctl_wel_0 when=welcome welcome up at close=True windows=1 posted=[True] before the close: hung=[True] 0x0 ended after 0.5s []
+CLOSE3 ctl_wel_1 when=welcome welcome up at close=True windows=1 posted=[True] before the close: hung=[True] 0x0 ended after 0.5s []
+CLOSE3 ctl_wel_2 when=welcome welcome up at close=True windows=1 posted=[True] before the close: hung=[True] 0x0 ended after 0.5s []
+CLOSE3 ctl_wel_3 when=welcome welcome up at close=True windows=1 posted=[True] before the close: hung=[True] 0x0 ended after 0.5s []
+CLOSE3 merged_wel_0 when=welcome welcome up at close=True windows=1 posted=[True] before the close: hung=[True] 0x0 NOT ENDED after 60 s; same window=True answers messages=[True] hung=[True] welcome now=True; main thread used 0.03 s CPU in the next 10 s; a second close did nothing; Escape (closes the welcome screen) and a third close ended it []
+CLOSE3 merged_wel_1 when=welcome welcome up at close=True windows=1 posted=[True] before the close: hung=[True] 0x0 NOT ENDED after 60 s; same window=True answers messages=[True] hung=[True] welcome now=True; main thread used 0.08 s CPU in the next 10 s; a second close did nothing; Escape (closes the welcome screen) and a third close ended it []
+CLOSE3 base_d0.5_0 when=0.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 6.1s []
+CLOSE3 base_d0.5_1 when=0.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 5.1s []
+CLOSE3 base_d0.5_2 when=0.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 5.1s []
+CLOSE3 base_d0.5_3 when=0.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 4.9s []
+CLOSE3 merged_d0.5_0 when=0.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 5.1s []
+CLOSE3 merged_d0.5_1 when=0.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 5.0s []
+CLOSE3 merged_d0.5_2 when=0.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 5.4s []
+CLOSE3 merged_d0.5_3 when=0.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 5.8s []
+CLOSE3 base_d1.5_0 when=1.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 4.6s []
+CLOSE3 base_d1.5_1 when=1.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 5.1s []
+CLOSE3 base_d1.5_2 when=1.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0xc0000005 ended after 4.5s ["name='cartalith-trace'"]
+CLOSE3 base_d1.5_3 when=1.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0xc0000005 ended after 4.2s ["name='cartalith-trace'"]
+CLOSE3 merged_d1.5_0 when=1.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 5.0s []
+CLOSE3 merged_d1.5_1 when=1.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 4.8s []
+CLOSE3 merged_d1.5_2 when=1.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 4.4s []
+CLOSE3 merged_d1.5_3 when=1.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 4.5s []
+CLOSE3 base_d2.5_0 when=2.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 4.0s []
+CLOSE3 base_d2.5_1 when=2.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 3.7s []
+CLOSE3 base_d2.5_2 when=2.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0xc0000005 ended after 3.2s ["name='cartalith-trace'"]
+CLOSE3 base_d2.5_3 when=2.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 2.8s []
+CLOSE3 merged_d2.5_0 when=2.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 3.0s []
+CLOSE3 merged_d2.5_1 when=2.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 3.9s []
+CLOSE3 merged_d2.5_2 when=2.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 3.1s []
+CLOSE3 merged_d2.5_3 when=2.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 3.1s []
+CLOSE3 base_d3.5_0 when=3.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 2.3s []
+CLOSE3 base_d3.5_1 when=3.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 1.9s []
+CLOSE3 base_d3.5_2 when=3.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 1.8s []
+CLOSE3 base_d3.5_3 when=3.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 1.6s []
+CLOSE3 merged_d3.5_0 when=3.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 2.2s []
+CLOSE3 merged_d3.5_1 when=3.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 2.0s []
+CLOSE3 merged_d3.5_2 when=3.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 2.1s []
+CLOSE3 merged_d3.5_3 when=3.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 1.5s []
+CLOSE3 base_d4.5_0 when=4.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 1.1s []
+CLOSE3 base_d4.5_1 when=4.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 1.1s []
+CLOSE3 base_d4.5_2 when=4.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 0.7s []
+CLOSE3 base_d4.5_3 when=4.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 0.5s []
+CLOSE3 merged_d4.5_0 when=4.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 1.1s []
+CLOSE3 merged_d4.5_1 when=4.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 1.2s []
+CLOSE3 merged_d4.5_2 when=4.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 0.9s []
+CLOSE3 merged_d4.5_3 when=4.5 welcome up at close=False windows=1 posted=[True] before the close: hung=[False] 0x0 ended after 0.8s []
+CLOSE3 base_d5.4_0 when=5.4 welcome up at close=True windows=1 posted=[True] before the close: hung=[True] 0x0 NOT ENDED after 60 s; same window=True answers messages=[True] hung=[True] welcome now=True; main thread used 0.06 s CPU in the next 10 s; a second close did nothing; Escape (closes the welcome screen) and a third close ended it []
+CLOSE3 base_d5.4_1 when=5.4 welcome up at close=True windows=1 posted=[True] before the close: hung=[True] 0x0 NOT ENDED after 60 s; same window=True answers messages=[True] hung=[True] welcome now=True; main thread used 0.03 s CPU in the next 10 s; a second close did nothing; Escape (closes the welcome screen) and a third close ended it []
+CLOSE3 base_d5.4_2 when=5.4 welcome up at close=False windows=1 posted=[True] before the close: hung=[True] 0x0 ended after 2.8s []
+CLOSE3 base_d5.4_3 when=5.4 welcome up at close=False windows=1 posted=[True] before the close: hung=[True] 0x0 ended after 1.1s []
+CLOSE3 merged_d5.4_0 when=5.4 welcome up at close=False windows=1 posted=[True] before the close: hung=[True] 0x0 ended after 1.4s []
+CLOSE3 merged_d5.4_1 when=5.4 welcome up at close=False windows=1 posted=[True] before the close: hung=[True] 0x0 ended after 0.6s []
+CLOSE3 merged_d5.4_2 when=5.4 welcome up at close=True windows=1 posted=[True] before the close: hung=[True] 0x0 NOT ENDED after 60 s; same window=True answers messages=[True] hung=[True] welcome now=True; main thread used 0.11 s CPU in the next 10 s; a second close did nothing; Escape (closes the welcome screen) and a third close ended it []
+CLOSE3 merged_d5.4_3 when=5.4 welcome up at close=False windows=1 posted=[True] before the close: hung=[True] 0x0 ended after 0.7s []

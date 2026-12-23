@@ -68,9 +68,15 @@ use crate::{btype, classify_boundary, gauss_blur, Plate};
 ///
 /// Must never be given `wrap` for a raster that is not the full width of a world map.
 pub fn chamfer_dist(src: &[u8], w: usize, h: usize, wrap: bool) -> Vec<f32> {
+    // The diagonal at full precision, per the doc's own note on `chamferDist` and `distanceToBoundary`.
+    chamfer(src, w, h, wrap, std::f64::consts::SQRT_2)
+}
+
+/// [`chamfer_dist`] with the cost `diag` of a diagonal step, the one thing the reference's two transforms differ in:
+/// [`crate::build_age_field`] passes `distanceToBoundary`'s shorter literal. Cells no seed reaches keep 1e9.
+pub(crate) fn chamfer(src: &[u8], w: usize, h: usize, wrap: bool, diag: f64) -> Vec<f32> {
     const INF: f32 = 1e9; // an unreached-yet sentinel, large relative to any real grid distance
     const D1: f64 = 1.0; // orthogonal step cost
-    const D2: f64 = std::f64::consts::SQRT_2; // diagonal step cost -- full precision, per the fn doc's own note on chamferDist vs distanceToBoundary
     let n = w * h;
     let mut d = vec![0f32; n];
     for i in 0..n {
@@ -95,10 +101,10 @@ pub fn chamfer_dist(src: &[u8], w: usize, h: usize, wrap: bool) -> Vec<f32> {
                 if y > 0 {
                     m = m.min(d[i - w] as f64 + D1);
                     if let Some(l) = west(x) {
-                        m = m.min(d[(y - 1) * w + l] as f64 + D2);
+                        m = m.min(d[(y - 1) * w + l] as f64 + diag);
                     }
                     if let Some(r) = east(x) {
-                        m = m.min(d[(y - 1) * w + r] as f64 + D2);
+                        m = m.min(d[(y - 1) * w + r] as f64 + diag);
                     }
                 }
                 fell |= (m as f32) < d[i];
@@ -118,10 +124,10 @@ pub fn chamfer_dist(src: &[u8], w: usize, h: usize, wrap: bool) -> Vec<f32> {
                 if y < h - 1 {
                     m = m.min(d[i + w] as f64 + D1);
                     if let Some(r) = east(x) {
-                        m = m.min(d[(y + 1) * w + r] as f64 + D2);
+                        m = m.min(d[(y + 1) * w + r] as f64 + diag);
                     }
                     if let Some(l) = west(x) {
-                        m = m.min(d[(y + 1) * w + l] as f64 + D2);
+                        m = m.min(d[(y + 1) * w + l] as f64 + diag);
                     }
                 }
                 fell |= (m as f32) < d[i];
@@ -481,8 +487,10 @@ pub fn reconstruct_boundary_stress(
 ///
 /// `decay` defaults to `max(3, w/80)`. `Math.exp` is `js_exp`, not Rust's —
 /// they diverge, and this value is consumed directly as a lithology weight.
+///
+/// `wrap` (LC-32, `WorldParams::seam_fit`): on an imported planet the arc fades across the date line; `false` is the reference.
 #[must_use]
-pub fn stamp_volcanic_arcs(boundary_type: &[u8], w: usize, h: usize, decay: Option<f64>) -> Vec<f32> {
+pub fn stamp_volcanic_arcs(boundary_type: &[u8], w: usize, h: usize, decay: Option<f64>, wrap: bool) -> Vec<f32> {
     let n = w * h;
     let mut src = vec![0u8; n];
     for i in 0..n {
@@ -494,7 +502,7 @@ pub fn stamp_volcanic_arcs(boundary_type: &[u8], w: usize, h: usize, decay: Opti
     if !src.iter().any(|&v| v != 0) {
         return vec![0f32; n];
     }
-    let d = chamfer_dist(&src, w, h, false);
+    let d = chamfer_dist(&src, w, h, wrap);
     let decay = decay.unwrap_or_else(|| (w as f64 / 80.0).max(3.0));
     d.iter().map(|&v| js_exp(-(v as f64) / decay) as f32).collect()
 }
@@ -736,7 +744,7 @@ mod tests {
     #[test]
     fn stamp_volcanic_arcs_is_empty_without_arc_boundaries() {
         let bt = vec![btype::COLLISION; 24];
-        assert!(stamp_volcanic_arcs(&bt, 6, 4, None).iter().all(|&v| v == 0.0));
+        assert!(stamp_volcanic_arcs(&bt, 6, 4, None, false).iter().all(|&v| v == 0.0));
     }
 
     /// Protects: the chamfer-distance-driven exponential decay peaking at
@@ -745,7 +753,7 @@ mod tests {
     fn stamp_volcanic_arcs_peaks_at_one_on_an_arc_cell() {
         let mut bt = vec![btype::RIFT; 24];
         bt[9] = btype::ARC_OO;
-        let out = stamp_volcanic_arcs(&bt, 6, 4, None);
+        let out = stamp_volcanic_arcs(&bt, 6, 4, None, false);
         assert_eq!(out[9], 1.0, "exp(-0/decay) == 1 at the arc cell itself");
         assert!(out[8] < 1.0 && out[8] > 0.0, "decays away from it");
     }

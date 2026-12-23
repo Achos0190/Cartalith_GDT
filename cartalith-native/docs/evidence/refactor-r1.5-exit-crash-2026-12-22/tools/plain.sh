@@ -1,0 +1,3 @@
+# plain.sh <copy> <n> <tag>: as head.sh, on a copy WITHOUT the catcher; prints the count of abnormal ends.
+C=$1; T=C:/cw/exitc_run/head_$3; mkdir -p $T/ap; export APPDATA=$T/ap LOCALAPPDATA=$T/ap CARTALITH_CONFIG_PATH=$T/ap/c.cfg; cd C:/cw/exitc_run/$C/godot-project; k=0
+for i in $(seq 1 $2); do "C:/Users/Vincent/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://_terrmissing_probe.gd > $T/r.log 2>&1; e=$?; grep -q "RESULT PASS" $T/r.log || echo "run $i no PASS"; [ $e -ne 0 ] && { k=$((k+1)); echo "run $i rc=$e"; }; done; echo "$3: $k of $2 ended abnormally"

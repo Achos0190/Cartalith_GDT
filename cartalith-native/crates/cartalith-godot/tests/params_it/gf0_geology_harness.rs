@@ -2686,7 +2686,7 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
         .collect();
     let pre_carve = col.as_ref().map(|_| field.clone());
     let mut rmask = vec![0u8; gw * gh];
-    for i in cartalith_hydrology::carve_channel_network(&mut field, gw, gh, world, &polys, &half_ws, &ch.recv, lake_surface.as_deref(), sea, 0.0006) {
+    for i in cartalith_hydrology::carve_channel_network(&mut field, gw, gh, world, false, &polys, &half_ws, &ch.recv, lake_surface.as_deref(), sea, 0.0006) {
         rmask[i] = 1;
     }
     if let (Some(c), Some(b)) = (col.as_mut(), pre_carve.as_ref()) {
@@ -2786,7 +2786,7 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
     if p.volc.dry_active_craters
         && let Some(v) = volcanoes.as_deref()
     {
-        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, p.world, &mut field, sea, v);
+        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, p.world, false, &mut field, sea, v);
     }
     // Ruling IH's end-of-run coast guard (`generate_terrain_inner`, `land_at_remap`), only with the remap on.
     // The land the remap kept is read from the pre-erosion world's final field, which went through the same

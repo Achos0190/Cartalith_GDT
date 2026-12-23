@@ -364,7 +364,7 @@ impl KnowledgeWorld<'_> {
     /// no-claim-grid case reported as absent figures and not as zeros.
     fn relations(&self) -> Vec<RelationIn> {
         let civ = self.civ;
-        let mw = MilWorld { civ, ws: self.ws, gw: self.gw, gh: self.gh, world: self.world, sea: self.sea, map_width_km: self.map_width_km, seed: self.seed, river_kind_map: self.river_kind_map, improved_agrarian_levy: self.improved_agrarian_levy };
+        let mw = MilWorld { civ, ws: self.ws, gw: self.gw, gh: self.gh, world: self.world, sea: self.sea, map_width_km: self.map_width_km, peak_m: self.peak_m, seed: self.seed, river_kind_map: self.river_kind_map, improved_agrarian_levy: self.improved_agrarian_levy };
         let view = CivView::live(civ);
         let defences = mw.defences_of(&civ.settlements, None);
         let agg = mw.aggregates_of(&view, &defences, true);
@@ -979,7 +979,7 @@ mod tests {
     fn relation_documents_equal_civ_faction_relations_and_absent_without_a_claim_grid() {
         let (input, civ, ws, gh) = collect(SEEDS[1]);
         let docs = render_documents(&input);
-        let mw = MilWorld { civ: &civ, ws: &ws, gw: GW, gh, world: false, sea: ws.sea_level, map_width_km: 800.0, seed: SEEDS[1], river_kind_map: crate::params::defaults().urban_river_kind_map, improved_agrarian_levy: crate::params::defaults().improved_agrarian_levy };
+        let mw = MilWorld { civ: &civ, ws: &ws, gw: GW, gh, world: false, sea: ws.sea_level, map_width_km: 800.0, peak_m: 1000.0, seed: SEEDS[1], river_kind_map: crate::params::defaults().urban_river_kind_map, improved_agrarian_levy: crate::params::defaults().improved_agrarian_levy };
         let agg = mw.aggregates_of(&CivView::live(&civ), &mw.defences_of(&civ.settlements, None), true);
         let cultures: Vec<&str> = civ.faction_roster.0.iter().map(|e| e.culture.as_str()).collect();
         let religions: Vec<&str> = civ.faction_roster.engine_religions(&civ.religions);
