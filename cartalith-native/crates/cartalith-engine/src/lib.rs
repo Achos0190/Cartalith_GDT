@@ -4407,7 +4407,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // before the relief cut into it). S6 does not read `resistance_field` yet; R1.5's C-4 will hand it over.
     let sea = relief::arc_islands_sea(p, belt_env.as_ref(), &field);
     let resistance_field = relief::resistance(p, window, &base_raw, &age_field, &plate_id, &plates);
-    let OrogenRelief { orogen_belt, belt_weight, cb7_rock } =
+    let OrogenRelief { orogen_belt, belt_weight, cb7_rock, uplift_env } =
         relief::orogen_relief(p, oro, &stress, belt_rock.as_ref(), belt_env, &mut field);
 
     // S8 to S13: volcanoes and craters, then the settled top, sea level and land heights (reference HTML lines 3365-3369).
@@ -4467,7 +4467,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         routing: &routing,
         climate_params: &climate_params,
         weather_params: &weather_params,
-        stress_field: &stress.stress_field,
+        uplift_field: uplift_env.as_deref().unwrap_or(&stress.stress_field),
         causal_sea: sea.causal_sea,
         volcanic_field: &volcanic_field,
         super_site: super_site.as_ref(),
@@ -5344,6 +5344,79 @@ mod tests {
         }
         assert!(belt_replaces_stamp(ARC_OO, true), "the front tier draws the island arc itself");
         assert!(!belt_replaces_stamp(ARC_OO, false), "the full tier keeps the island arc's stamp");
+    }
+
+    /// A belt world with the stream power's strength set, for RX-05's tests: [`cb4_window`]'s 800 km window and the causal belt on,
+    /// the relief stage on (CB-8 runs there) and the erosion's uplift at `uplift`.
+    fn rx05_world(seed: i32, uplift: f64) -> WorldParams {
+        let mut p = cb4_window(seed, true);
+        p.tect.orogen_relief = true;
+        p.stream.uplift = uplift;
+        p
+    }
+
+    /// Pearson correlation of two equally long series (0 when either is constant), for [`rx05_uplift_follows_the_belt_envelope`].
+    fn pearson(x: &[f64], y: &[f64]) -> f64 {
+        let n = x.len() as f64;
+        let (mx, my) = (x.iter().sum::<f64>() / n, y.iter().sum::<f64>() / n);
+        let (mut sxy, mut sxx, mut syy) = (0.0, 0.0, 0.0);
+        for (a, b) in x.iter().zip(y) {
+            sxy += (a - mx) * (b - my);
+            sxx += (a - mx).powi(2);
+            syy += (b - my).powi(2);
+        }
+        if sxx <= 0.0 || syy <= 0.0 { 0.0 } else { sxy / (sxx * syy).sqrt() }
+    }
+
+    /// Protects: **RX-05**, the stream power's uplift patterned on the causal belt's envelope. With `stream.uplift` above 0
+    /// (here 0.05; the default is 0) under `tect.belt_causal`, what the uplift adds to the finished land (the world with the
+    /// strength, less the same world without it) follows the envelope `E` ([`belt_envelope`]'s `env_m`): on three front-tier
+    /// windows (seeds 4242, 1, 2, where Ruling KF's gate is shut and the stress is no guide to the belts) its correlation with
+    /// `E` is at least 0.75 and exceeds its correlation with the positive part of S4e's stress by at least 0.3. Measured when
+    /// written: 0.85, 0.83 and 0.87 against 0.38, 0.26 and -0.07. The premise is checked too: the strength changed the land
+    /// (some thousands of cells), and the pattern is the only difference between the two worlds.
+    ///
+    /// MUTATIONS: `uplift_envelope` returning `None` (the stress handed back, which is the whole of the old behaviour): the
+    /// correlation with `E` falls to the stress's and the first bound is red; the filter's `p.stream.uplift != 0.0` dropped
+    /// is not seen here (see [`rx05_the_pattern_is_dormant_unless_all_three_ask`]).
+    #[test]
+    fn rx05_uplift_follows_the_belt_envelope() {
+        for seed in [4242, 1, 2] {
+            let (p0, p1) = (rx05_world(seed, 0.0), rx05_world(seed, 0.05));
+            let env = belt_envelope(&p1).expect("a front-tier window draws its belt").env_m;
+            let (w0, w1) = (generate_terrain(&p0), generate_terrain(&p1));
+            let d: Vec<f64> = w1.field.iter().zip(w0.field.iter()).map(|(&a, &b)| f64::from(a) - f64::from(b)).collect();
+            let envd: Vec<f64> = env.iter().map(|&v| f64::from(v)).collect();
+            let st: Vec<f64> = w1.stress_field.iter().map(|&v| f64::from(v).max(0.0)).collect();
+            let changed = d.iter().filter(|v| v.abs() > 1e-7).count();
+            assert!(changed > 1000, "seed {seed}: the strength must change the land ({changed} cells)");
+            let (r_env, r_stress) = (pearson(&d, &envd), pearson(&d, &st));
+            assert!(r_env >= 0.75, "seed {seed}: the uplift's effect follows the envelope (r {r_env:.3})");
+            assert!(r_env >= r_stress + 0.3, "seed {seed}: and follows it more than the stress (r {r_env:.3} against {r_stress:.3})");
+        }
+    }
+
+    /// Protects: **RX-05's dormancy by structure**: [`stages::relief::uplift_envelope`] hands the envelope on only with the
+    /// causal belt on, a belt drawn, `stream.uplift` not 0 **and** the record the world's size. It returns `None` at the
+    /// default strength 0, with the switch off, with no belt (Classic) and for a record of another size; `Some` of exactly
+    /// `env_m` when all ask. That `None` is what keeps both defaults' worlds on S4e's stress as before.
+    ///
+    /// MUTATIONS: `p.stream.uplift != 0.0` dropped from the filter (the strength-0 arm is red), `p.tect.belt_causal` dropped
+    /// (the switch-off arm), the length test dropped (the wrong-size arm).
+    #[test]
+    fn rx05_the_pattern_is_dormant_unless_all_three_ask() {
+        use stages::relief::uplift_envelope;
+        let on = rx05_world(4242, 0.05);
+        let b = belt_envelope(&on).expect("a front-tier window draws its belt");
+        assert_eq!(uplift_envelope(&on, Some(b.clone())).as_deref(), Some(b.env_m.as_slice()), "all three ask: the envelope itself");
+        assert!(uplift_envelope(&rx05_world(4242, 0.0), Some(b.clone())).is_none(), "strength 0 (both defaults): the stress stays");
+        let mut off = on.clone();
+        off.tect.belt_causal = false;
+        assert!(uplift_envelope(&off, Some(b.clone())).is_none(), "the switch off: the stress stays");
+        assert!(uplift_envelope(&on, None).is_none(), "no belt drawn: the stress stays");
+        let mut small = on.clone();
+        small.gw -= 1;
+        assert!(uplift_envelope(&small, Some(b)).is_none(), "a record of another size is not read out of step");
     }
 
     /// Protects: the **call** that takes the island arc's stamp off in `stages::substrate::orogeny`, not only the rule

@@ -60,7 +60,7 @@ const HELPERS: [(&str, &str); 4] = [
 ];
 
 /// Names in the drivers that stand for other products: a borrow of one, a flag read off one, or a bundle.
-const ALIASES: [(&str, &[&str]); 16] = [
+const ALIASES: [(&str, &[&str]); 17] = [
     ("warp_x", &["warp"]),
     ("warp_y", &["warp"]),
     ("world_structure_arg", &["continental_field"]),
@@ -69,6 +69,8 @@ const ALIASES: [(&str, &[&str]); 16] = [
     ("belt_rock", &["stamps", "window_frame"]),
     ("window", &["window_crust"]),
     ("stress_field", &["stress"]),
+    // RX-05: the stream power's uplift source, S4e's stress or (belt_causal, belt drawn, `stream.uplift` not 0) the belt's envelope.
+    ("uplift_field", &["stress", "uplift_env"]),
     ("gpu_device", &["gpu_set"]),
     // `HeightFormula`, which borrows the fields S4a to S4i made.
     ("height", &["base_field", "stress", "flexure_field", "heterogeneity_field", "age_field", "warp"]),

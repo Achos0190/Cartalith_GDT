@@ -213,9 +213,26 @@ pub(crate) fn orogen_relief(
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S6 orogen relief", "ran" => p.tect.orogen_relief, "field" => field, "orogen_belt" => orogen_belt, "belt_weight" => belt_weight, "cb7_cut_m" => cb7_rock.as_ref().map(|c| &c.1));
     drop(oro);
-    // Stage 3's record served the relief stage (CB-8) and the sea solve's choice; no later stage reads it.
-    drop(belt_env);
-    OrogenRelief { orogen_belt, belt_weight, cb7_rock }
+    // Stage 3's record served the relief stage (CB-8) and the sea solve's choice; the stream power reads its envelope only
+    // where RX-05's pattern is on.
+    let uplift_env = uplift_envelope(p, belt_env);
+    OrogenRelief { orogen_belt, belt_weight, cb7_rock, uplift_env }
+}
+
+/// **RX-05: the pattern of the stream power's uplift under the causal belt.** The kernel's uplift source was S4e's signed
+/// boundary stress, whose positive part is a blur along the plate boundaries and says nothing of where the belt stands once
+/// `tect.belt_causal` draws the ranges by their own envelope. Where the belt was drawn, the strength `stream.uplift` is not
+/// 0 and the switch is on, the envelope `E` ([`BeltEnvelope::env_m`], metres per cell, 0 off the belts) is the source
+/// instead: the ranges rise where they stand. The kernel scales any source by its own maximum, so metres are fine.
+///
+/// **Dormant by structure**: with `stream.uplift` at 0, which both defaults have, or `belt_causal` off, or no belt drawn
+/// (Classic, no planet frame), this returns `None` and the stress is read as before; and at strength 0 the stream power
+/// multiplies whatever it reads by 0 (`u = ... * stream.uplift`), so the source could not matter anyway. The field is
+/// `gw * gh` long or it is not used (a record of another size would be read out of step). Takes the record by value: its other fields are of no use after S6, so this is where
+/// it ends, as before. Must never be given a pattern the strength did not ask for: that is the whole of "no default world
+/// moves".
+pub(crate) fn uplift_envelope(p: &WorldParams, belt_env: Option<BeltEnvelope>) -> Option<Vec<f32>> {
+    belt_env.filter(|b| p.tect.belt_causal && p.stream.uplift != 0.0 && b.env_m.len() == p.gw * p.gh).map(|b| b.env_m)
 }
 
 /// **S7, the rock-resistance field** (`computeResistance`): how hard each cell is to cut. DERIVES from the crust and its
