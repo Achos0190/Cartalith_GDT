@@ -1,0 +1,12 @@
+DL|24601|rows land|sea over the line 0|sea cells within 4 of the line 0|with their coast only across it 0
+DL|51203|rows land|sea over the line 53|sea cells within 4 of the line 1278|with their coast only across it 217
+DL|912345|rows land|sea over the line 7|sea cells within 4 of the line 2915|with their coast only across it 72
+DL|1200|rows land|sea over the line 40|sea cells within 4 of the line 3933|with their coast only across it 163
+DL|7|rows land|sea over the line 0|sea cells within 4 of the line 1612|with their coast only across it 0
+DL|99|rows land|sea over the line 1|sea cells within 4 of the line 2310|with their coast only across it 10
+DL|31415|rows land|sea over the line 3|sea cells within 4 of the line 2230|with their coast only across it 26
+DL|4242|rows land|sea over the line 17|sea cells within 4 of the line 1206|with their coast only across it 94
+DL|810621|rows land|sea over the line 2|sea cells within 4 of the line 389|with their coast only across it 29
+DL|5|rows land|sea over the line 0|sea cells within 4 of the line 0|with their coast only across it 0
+DL|11|rows land|sea over the line 2|sea cells within 4 of the line 1477|with their coast only across it 11
+DL|2718|rows land|sea over the line 0|sea cells within 4 of the line 1928|with their coast only across it 0
