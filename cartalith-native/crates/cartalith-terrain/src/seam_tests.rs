@@ -5,6 +5,7 @@
 //! it, or the fixture proves nothing.
 
 use super::*;
+use crate::volcano_kinds::{reprofile_calderas, stamp_supervolcano, SuperSite};
 use cartalith_rng::Mulberry32;
 
 const GW: usize = 96;
@@ -87,4 +88,41 @@ fn a_place_warped_over_the_edge_is_the_place_on_the_other_side() {
     }
     assert!((at(96.0 - 1e-9) - at(0.0)).abs() < 1e-6, "no step at the line");
     assert_eq!(at(40.0), noise(40.0));
+}
+
+/// Protects: a crater, a volcano (its cone and its mark), a caldera's new shape and a supervolcano at the date line are whole: the stamp at column 2
+/// is the stamp at column 50, moved along, bit for bit. The control: with `wrap` off each is cut off at the edge, and nothing lands on the far side.
+/// MUTATION: `wrap` as `false` in any of the five `column` calls.
+#[test]
+fn a_disc_at_the_date_line_is_whole() {
+    const K: usize = 48;
+    type Stamp = Box<dyn Fn(f64, bool, &mut [f32], &mut [f32])>;
+    let form = crater_age::CraterForm::by_size(9.0, 0.0, None);
+    let site = |cx| SuperSite { cx, cy: 24.0, a: 8.0, b: 5.0, angle: 0.4, by_rule: true, parent: None };
+    let stamps: Vec<(&str, Stamp)> = vec![
+        ("crater", Box::new(move |cx, w, f, m| stamp_one_crater(GW, GH, f, m, cx, 24.0, 9.0, true, true, &form, true, w))),
+        ("volcano", Box::new(|cx, w, f, m| stamp_one_volcano(GW, GH, f, m, 4000.0, cx, 24.0, 9.0, 3000.0, 0.1, None, None, VolcanicSetting::Arc, None, true, None, false, false, w))),
+        ("supervolcano", Box::new(move |cx, w, f, m| { stamp_supervolcano(f, m, GW, GH, &site(cx), 9000.0, 2.0, false, None, w); })),
+    ];
+    // Rising ground, the same round both places: the supervolcano's floor is set by the ground at its rim, on both sides of the line.
+    let ground: Vec<f32> = (0..GW * GH).map(|i| 0.4 + 0.002 * (i % GW) as f32).collect();
+    for (name, stamp) in &stamps {
+        let made = |cx: f64, w: bool| {
+            let (mut f, mut m) = (if cx < K as f64 { cut(&ground, K) } else { ground.clone() }, vec![0f32; GW * GH]);
+            stamp(cx, w, &mut f, &mut m);
+            (f, m)
+        };
+        let (line, inland, old) = (made(2.0, true), made(2.0 + K as f64, true), made(2.0, false));
+        assert!(line.0 == cut(&inland.0, K) && line.1 == cut(&inland.1, K), "{name}");
+        assert!(line.0 != old.0 && (0..GW * GH).all(|i| i % GW < K || old.0[i] == ground[i - K]), "{name}: the control");
+        assert!(made(50.0, false) == made(50.0, true), "{name}: away from the line nothing changes");
+    }
+    // The re-cut summit reads noise by the cone's own place, so it is asked only whether its far side is cut too.
+    let far = |wrap| {
+        let mut row = vec![PlacedEdifice { setting: VolcanicSetting::Arc, cx: 1.0, cy: 24.0, r: 11.0, h: 0.4, kind: Some(EdificeKind::Strato), age: 0.5, years: Some(5e6), crater: Some((0.05, 0.1)), rift_bearing: None }];
+        let mut f = vec![0.5f32; GW * GH];
+        assert_eq!(reprofile_calderas(GW, GH, &mut f, &mut row, 20.0, 2.0, false, wrap).calderas, 1);
+        (0..GW * GH).any(|i| i % GW > K && f[i] != 0.5)
+    };
+    assert_eq!((far(false), far(true)), (false, true), "the caldera's far side");
 }

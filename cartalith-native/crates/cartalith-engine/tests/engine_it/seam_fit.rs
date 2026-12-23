@@ -3,7 +3,7 @@
 //! live, `cartalith_terrain::seam_tests`. The worlds are the reference's (`WorldParams::defaults`) with the port's stages the switch reaches
 //! switched on, small enough for a debug build.
 
-use cartalith_engine::{generate_terrain, WorldParams};
+use cartalith_engine::{generate_terrain, WorldParams, WorldState};
 
 const GW: usize = 256;
 const GH: usize = 128;
@@ -25,6 +25,26 @@ fn steps(f: &[f32]) -> Vec<f64> {
 fn steeper(f: &[f32]) -> usize {
     let s = steps(f);
     s[..GW - 1].iter().filter(|&&q| q > s[GW - 1]).count()
+}
+
+/// Protects: the switch ships off here (D-2: JS goldens run these passes on wrapped worlds), and a regional map never reads it: with
+/// volcanoes, craters and the old kinds on, every field is the same bit for bit.
+/// MUTATION: `world && p.seam_fit` as `p.seam_fit` in `volcanism`, `craters`, `old_volcano_kinds` or `age`.
+#[test]
+fn a_regional_map_does_not_change() {
+    assert!(!WorldParams::defaults(64, 64, 1).seam_fit);
+    let made = |seed, fit| {
+        let mut p = world(seed, 300.0, false, fit);
+        (p.volc.count, p.crater.count, p.geology_model) = (40, 200, true);
+        (p.volc.edifice_model, p.volc.morphometry, p.volc.kind_caldera, p.volc.kind_supervolcano, p.volc.kinds_force_rare) = (true, true, true, true, true);
+        generate_terrain(&p)
+    };
+    for seed in 1..5 {
+        let (a, b): (WorldState, WorldState) = (made(seed, false), made(seed, true));
+        assert!(a.field == b.field && a.age_field == b.age_field && a.resistance_field == b.resistance_field);
+        assert!(a.volcanic_field == b.volcanic_field && a.impact_field == b.impact_field);
+        assert!(a.volcanic_field.iter().any(|&v| v > 0.0) && a.impact_field.iter().any(|&v| v > 0.0), "premise: something was stamped");
+    }
 }
 
 /// Protects: on six planets the land and the crust's age step no more at the date line than elsewhere: at least 30 of the 255 other
@@ -55,4 +75,30 @@ fn a_tiny_planet_fits_too() {
     };
     let (old, new) = (made(false), made(true));
     assert!(new >= 30 && old < 20, "{old} and {new} columns step more");
+}
+
+/// Protects: a volcano, a crater and a supervolcano at the date line of a real world are stamped on both sides. Over 48 small
+/// planets the switch adds marked cells beside the line and takes none away; the supervolcano's own marks are those a world with
+/// it has and the same world without it has not. MUTATIONS: `false` for the wrap in `volcanism`, `craters` or `old_volcano_kinds`.
+#[test]
+fn volcanoes_and_craters_at_the_date_line_are_whole() {
+    let mut added = [0usize; 2];
+    let mut both_sides = 0;
+    for seed in 0..48 {
+        let made = |fit: bool, rare: bool| {
+            let mut p = world(seed, 800.0, true, fit);
+            (p.volc.count, p.crater.count, p.geology_model) = (20, 60, true);
+            (p.volc.edifice_model, p.volc.morphometry, p.volc.kind_supervolcano, p.volc.kinds_force_rare) = (true, true, rare, rare);
+            generate_terrain(&p)
+        };
+        let (off, on, rare) = (made(false, false), made(true, false), made(true, true));
+        for (n, (a, b)) in added.iter_mut().zip([(off.volcanic_field.as_slice(), on.volcanic_field.as_slice()), (off.impact_field.as_slice(), on.impact_field.as_slice())]) {
+            assert!(a.iter().zip(b).all(|(a, b)| b >= a), "seed {seed}: a mark was lost");
+            *n += a.iter().zip(b).filter(|(a, b)| **a == 0.0 && **b > 0.0).count();
+        }
+        let more = |x: std::ops::Range<usize>| (0..GW * GH).any(|i| x.contains(&(i % GW)) && rare.volcanic_field[i] > on.volcanic_field[i]);
+        both_sides += usize::from(more(0..4) && more(GW - 4..GW));
+    }
+    assert!(added.iter().all(|&n| n > 0), "volcano and crater cells across the line: {added:?}");
+    assert!(both_sides > 0, "no supervolcano crossed the line: the fixture proves nothing");
 }

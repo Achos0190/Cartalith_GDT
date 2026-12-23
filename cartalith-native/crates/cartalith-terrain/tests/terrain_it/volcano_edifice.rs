@@ -176,6 +176,7 @@ fn provinces_traced(model: EdificeModel) -> (Vec<f32>, cartalith_terrain::Volcan
     let mut trace = cartalith_terrain::VolcanoTrace::new(N);
     cartalith_terrain::stamp_volcanoes_provinces_traced(
         GW, GH, 12345, 800.0, 4000.0, &boundary_mask, &stress_field, None, &plate_id, &plates, 24, 0.4, &mut field, &mut volcanic_field, model, Some(&mut trace), false,
+        false,
     );
     (field, trace)
 }
@@ -244,6 +245,7 @@ fn morphometric_cinder_radius_is_the_cited_aspect_ratio() {
     cartalith_terrain::stamp_volcanoes_simple_traced(
         gw, gh, 4242, 40.0, 4000.0, &boundary_mask, 40, 0.4, &mut field, &mut volcanic_field,
         EdificeModel::Morphometric { m_per_unit, cinder_grid_law: false, gully_by_kind: false, cinder_floor_cull: false, age_weathering: false }, Some(&mut trace), false,
+        false,
     );
     let cell_km = 40.0 / gw as f64;
     let mut exact = 0;
@@ -283,6 +285,7 @@ fn the_grid_aware_cinder_law_sizes_to_the_kept_height_with_a_floor() {
         cartalith_terrain::stamp_volcanoes_simple_traced(
             gw, gh, 4242, 40.0, 4000.0, &boundary_mask, 40, 0.4, &mut field, &mut volcanic_field,
             EdificeModel::Morphometric { m_per_unit, cinder_grid_law: law, gully_by_kind: false, cinder_floor_cull: false, age_weathering: false }, Some(&mut trace), false,
+            false,
         );
         trace.edifices
     };

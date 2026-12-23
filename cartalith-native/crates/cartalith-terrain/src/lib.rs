@@ -2797,6 +2797,7 @@ mod edifice_tests {
                 EdificeModel::Morphological,
                 None,
                 false,
+                false,
             );
             (field, volc)
         };
@@ -2850,6 +2851,8 @@ fn stamp_one_volcano(
     bare: bool,
     // C-5 (`EdificeModel::Morphometric::age_weathering`): shape by the edifice's years.
     aged: bool,
+    // LC-32 (`WorldParams::seam_fit`): the disc goes on across a planet's date line. `false` cuts it off at the map's edge.
+    wrap: bool,
 ) {
     // `kind` is `None` for the reference model, whose stamp has no shape; the
     // morphological model's shape is a pure function of the kind, with VA-5's
@@ -2921,13 +2924,13 @@ fn stamp_one_volcano(
             _ => e,
         }
     });
-    let x0 = (((cx - r) as i64).max(0)) as usize;
-    let x1 = (((cx + r) as i64).min(gw as i64 - 1)).max(0) as usize;
     let y0 = (((cy - r) as i64).max(0)) as usize;
     let y1 = (((cy + r) as i64).min(gh as i64 - 1)).max(0) as usize;
     for y in y0..=y1 {
-        for x in x0..=x1 {
-            let dx = x as f64 - cx;
+        // `at`: the place as the disc sees it, past the edge of the map where it goes on; `x`: its column.
+        for at in (cx - r) as i64..=(cx + r) as i64 {
+            let Some(x) = volcano_kinds::column(at, gw, wrap) else { continue };
+            let dx = at as f64 - cx;
             let dy = y as f64 - cy;
             let d = dx.hypot(dy);
             if d > r {
@@ -2946,7 +2949,7 @@ fn stamp_one_volcano(
                 // this crate uses it: it is a vendored implementation, so a
                 // seeded world renders identically on every platform rather
                 // than tracking whatever libm the host shipped.
-                Some(e) => e.add_at(t, js_atan2(dy, dx), x as f64, y as f64),
+                Some(e) => e.add_at(t, js_atan2(dy, dx), at as f64, y as f64),
             };
             let i = y * gw + x;
             add_rounded(field, i, add);
@@ -3004,6 +3007,7 @@ fn place_sized_volcano(
     model: EdificeModel,
     trace: Option<&mut VolcanoTrace>,
     soft_top: bool,
+    wrap: bool,
 ) -> Option<(f64, f64)> {
     if x < 0.0 || y < 0.0 || x >= gw as f64 - 1.0 || y >= gh as f64 - 1.0 {
         return None;
@@ -3082,6 +3086,7 @@ fn place_sized_volcano(
         gully_cell_km,
         bare,
         aged,
+        wrap,
     );
     Some((x, y))
 }
@@ -3162,6 +3167,7 @@ pub fn stamp_volcanoes_simple_shaped(
         edifice,
         None,
         false,
+        false,
     )
 }
 
@@ -3174,6 +3180,7 @@ pub fn stamp_volcanoes_simple_shaped(
 /// `soft_top` (H2, owner Ruling CU item 1; the engine passes
 /// `TectonicParams::orogen_relief`): `true` leaves what a stamp adds above 1
 /// for `orogen::soft_ceiling` to saturate, `false` is the reference's clip at 1.
+/// `wrap` (LC-32, `WorldParams::seam_fit`): an edifice at a planet's date line is whole; `false` cuts it off at the edge.
 #[allow(clippy::too_many_arguments)]
 pub fn stamp_volcanoes_simple_traced(
     gw: usize,
@@ -3189,6 +3196,7 @@ pub fn stamp_volcanoes_simple_traced(
     edifice: EdificeModel,
     mut trace: Option<&mut VolcanoTrace>,
     soft_top: bool,
+    wrap: bool,
 ) {
     let mut rng = Mulberry32::new(seed ^ 0x5bf03635);
     let bc: Vec<usize> = (0..boundary_mask.len())
@@ -3228,6 +3236,7 @@ pub fn stamp_volcanoes_simple_traced(
             edifice,
             trace.as_deref_mut(),
             soft_top,
+            wrap,
         )
         .is_some()
         {
@@ -3336,6 +3345,7 @@ fn place_province_volcanoes(
     edifice: EdificeModel,
     mut trace: Option<&mut VolcanoTrace>,
     soft_top: bool,
+    wrap: bool,
 ) {
     // The province `kind` the reference draws and then uses only for placement.
     // This is the whole of "the volcanic setting the placement lane classifies"
@@ -3376,6 +3386,7 @@ fn place_province_volcanoes(
                 edifice,
                 trace.as_deref_mut(),
                 soft_top,
+                wrap,
             );
         }
         return;
@@ -3418,6 +3429,7 @@ fn place_province_volcanoes(
                 edifice,
                 trace.as_deref_mut(),
                 soft_top,
+                wrap,
             );
         }
         return;
@@ -3470,6 +3482,7 @@ fn place_province_volcanoes(
             edifice,
             trace.as_deref_mut(),
             soft_top,
+            wrap,
         );
         pc += 1;
     }
@@ -3499,6 +3512,7 @@ fn place_province_volcanoes(
             edifice,
             trace.as_deref_mut(),
             soft_top,
+            wrap,
         );
         pc += 1;
     }
@@ -3603,6 +3617,7 @@ pub fn stamp_volcanoes_provinces_shaped(
         edifice,
         None,
         false,
+        false,
     )
 }
 
@@ -3617,6 +3632,7 @@ pub fn stamp_volcanoes_provinces_shaped(
 /// `soft_top` (H2, owner Ruling CU item 1; the engine passes
 /// `TectonicParams::orogen_relief`): `true` leaves what a stamp adds above 1
 /// for `orogen::soft_ceiling` to saturate, `false` is the reference's clip at 1.
+/// `wrap`: as in [`stamp_volcanoes_simple_traced`].
 #[allow(clippy::too_many_arguments)]
 pub fn stamp_volcanoes_provinces_traced(
     gw: usize,
@@ -3636,6 +3652,7 @@ pub fn stamp_volcanoes_provinces_traced(
     edifice: EdificeModel,
     mut trace: Option<&mut VolcanoTrace>,
     soft_top: bool,
+    wrap: bool,
 ) {
     let mut rng = Mulberry32::new(seed ^ 0x5bf03635);
     let (conv, div) = classify_boundaries(boundary_mask, stress_field, boundary_type);
@@ -3710,6 +3727,7 @@ pub fn stamp_volcanoes_provinces_traced(
             edifice,
             trace.as_deref_mut(),
             soft_top,
+            wrap,
         );
         remaining -= sub;
     }
@@ -3832,17 +3850,19 @@ fn stamp_one_crater(
     basin: bool,
     form: &crater_age::CraterForm,
     soft_top: bool,
+    // LC-32 (`WorldParams::seam_fit`): the disc goes on across a planet's date line. `false` cuts it off at the map's edge.
+    wrap: bool,
 ) {
     // `CraterForm::by_size` is the arithmetic that stood here; on the reference path every share is exactly 1.0.
     let &crater_age::CraterForm { depth, rim, bowl_keep, peak_keep, rings_keep, shock_keep } = form;
     let r = rad_cells.max(1.5);
-    let x0 = (((cx - r * 1.3) as i64).max(0)) as usize;
-    let x1 = (((cx + r * 1.3) as i64).min(gw as i64 - 1)).max(0) as usize;
     let y0 = (((cy - r * 1.3) as i64).max(0)) as usize;
     let y1 = (((cy + r * 1.3) as i64).min(gh as i64 - 1)).max(0) as usize;
     for y in y0..=y1 {
-        for x in x0..=x1 {
-            let dx = x as f64 - cx;
+        // `at` and `x` as in [`stamp_one_volcano`].
+        for at in (cx - r * 1.3) as i64..=(cx + r * 1.3) as i64 {
+            let Some(x) = volcano_kinds::column(at, gw, wrap) else { continue };
+            let dx = at as f64 - cx;
             let dy = y as f64 - cy;
             let d = dx.hypot(dy);
             let t = d / r;
@@ -4294,7 +4314,7 @@ pub fn stamp_craters(
 ) {
     stamp_craters_on(
         gw, gh, seed, map_width_km, g, crater_count, crater_age, physical, d_min_km, surface_age_myr, diffuse_d, soft_top, None,
-        field, impact_field,
+        field, impact_field, false,
     );
 }
 
@@ -4382,6 +4402,8 @@ pub fn place_craters(gw: usize, gh: usize, seed: u32, map_width_km: f64, g: f64,
 /// law's in metres, and `crater_age` sets the wear speed ([`crater_age`]). `None`, or `physical` off, is
 /// [`stamp_craters`] bit for bit. Position, size, count and the number of draws are the same either way, so the switch moves no
 /// crater.
+/// `wrap` (LC-32, `WorldParams::seam_fit`): a crater at a planet's date line is whole, its far part on the other side of the
+/// map; `false` cuts it off at the edge.
 #[allow(clippy::too_many_arguments)] // `stamp_craters`' own list and one more
 pub fn stamp_craters_on(
     gw: usize,
@@ -4399,6 +4421,7 @@ pub fn stamp_craters_on(
     ground: Option<&crater_age::CraterGround>,
     field: &mut [f32],
     impact_field: &mut [f32],
+    wrap: bool,
 ) {
     for c in place_craters(gw, gh, seed, map_width_km, g, crater_count, physical, d_min_km) {
         // Degrade the crater that is actually *drawn*: `rad_cells` is the
@@ -4417,7 +4440,7 @@ pub fn stamp_craters_on(
                 crater_age::CraterForm::by_size(c.rad_cells, c.age_draw * crater_age, tau)
             }
         };
-        stamp_one_crater(gw, gh, field, impact_field, c.cx, c.cy, c.rad_cells, c.large, c.basin, &form, soft_top);
+        stamp_one_crater(gw, gh, field, impact_field, c.cx, c.cy, c.rad_cells, c.large, c.basin, &form, soft_top, wrap);
     }
 }
 
@@ -5661,6 +5684,7 @@ mod crater_degradation_tests {
         let mut impact = vec![0.0f32; gw * gh];
         stamp_one_crater(
             gw, gh, &mut field, &mut impact, 40.0, 40.0, rad_cells, true, true, &crater_age::CraterForm::by_size(rad_cells, 0.0, Some(tau)), false,
+            false,
         );
 
         // The fractions are written out as literals ON PURPOSE. Reusing the
@@ -5838,7 +5862,7 @@ mod crater_degradation_tests {
         let (tau, rad_cells) = (0.35, 20.0);
         let mut field = vec![0.5f32; gw * gh];
         let mut impact = vec![0.0f32; gw * gh];
-        stamp_one_crater(gw, gh, &mut field, &mut impact, 40.0, 40.0, rad_cells, false, false, &crater_age::CraterForm::by_size(rad_cells, 0.0, Some(tau)), false);
+        stamp_one_crater(gw, gh, &mut field, &mut impact, 40.0, 40.0, rad_cells, false, false, &crater_age::CraterForm::by_size(rad_cells, 0.0, Some(tau)), false, false);
 
         // (50, 40) is t = 0.5 exactly, so the undamped write would be 1 - t = 0.5.
         let probe = impact[40 * gw + 50] as f64;
@@ -5866,7 +5890,7 @@ mod crater_degradation_tests {
         let (gw, gh) = (81usize, 81usize);
         let mut field = vec![0.5f32; gw * gh];
         let mut impact = vec![0.0f32; gw * gh];
-        stamp_one_crater(gw, gh, &mut field, &mut impact, 40.0, 40.0, 20.0, false, false, &crater_age::CraterForm::by_size(20.0, 0.0, None), false);
+        stamp_one_crater(gw, gh, &mut field, &mut impact, 40.0, 40.0, 20.0, false, false, &crater_age::CraterForm::by_size(20.0, 0.0, None), false, false);
         assert_eq!(impact[40 * gw + 50] as f64, 0.5, "t = 0.5 must write exactly 1 - t");
         assert_eq!(impact[40 * gw + 40] as f64, 1.0, "the centre must write exactly 1.0");
 
@@ -5937,9 +5961,9 @@ mod volcano_trace_tests {
             let mut t = traced.then_some(&mut trace);
             // A big young edifice, then a small old one overlapping its flank.
             stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 32.0, 32.0, 10.0, 2000.0, 0.0, None, None,
-                VolcanicSetting::Arc, t.as_deref_mut(), false, None, false, false);
+                VolcanicSetting::Arc, t.as_deref_mut(), false, None, false, false, false);
             stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 38.0, 32.0, 4.0, 500.0, 0.9, None, None,
-                VolcanicSetting::Hotspot, t.as_deref_mut(), false, None, false, false);
+                VolcanicSetting::Hotspot, t.as_deref_mut(), false, None, false, false, false);
             (field, volc, trace)
         };
         let (f0, v0, _) = run(false);
@@ -5964,7 +5988,7 @@ mod volcano_trace_tests {
         let mut volc = vec![0f32; gw * gh];
         let mut t2 = VolcanoTrace::new(gw * gh);
         stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 10.0, 10.0, 4.0, 500.0, 0.5, None, None,
-            VolcanicSetting::Rift, Some(&mut t2), false, None, false, false);
+            VolcanicSetting::Rift, Some(&mut t2), false, None, false, false, false);
         assert_eq!(t2.winner_at(10 * gw + 10).map(|e| e.setting), Some(VolcanicSetting::Rift));
     }
 
@@ -5979,7 +6003,7 @@ mod volcano_trace_tests {
         let (mut field, mut volc) = (vec![0.5f32; gw * gh], vec![0f32; gw * gh]);
         let mut t = VolcanoTrace::new(gw * gh);
         stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 32.0, 32.0, 6.0, 500.0, 0.1,
-            Some(EdificeKind::Cinder), None, VolcanicSetting::Arc, Some(&mut t), false, None, true, false);
+            Some(EdificeKind::Cinder), None, VolcanicSetting::Arc, Some(&mut t), false, None, true, false, false);
         assert_eq!(t.edifices.len(), 1, "the row is kept");
         assert_eq!((t.edifices[0].cx, t.edifices[0].r, t.edifices[0].kind), (32.0, 6.0, Some(EdificeKind::Cinder)));
         assert!(field.iter().all(|&v| v == 0.5), "no height");
@@ -6005,7 +6029,7 @@ mod orogen_soft_top_tests {
         let run = |soft: bool| {
             let mut field = vec![0.95f32; gw * gh];
             let mut volc = vec![0f32; gw * gh];
-            stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 24.0, 24.0, 10.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, soft, None, false, false);
+            stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 24.0, 24.0, 10.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, soft, None, false, false, false);
             field
         };
         let (clip, soft) = (run(false), run(true));
@@ -6037,7 +6061,7 @@ mod orogen_soft_top_tests {
         let run = |base: f32, soft: bool| {
             let mut field = vec![base; gw * gh];
             let mut impact = vec![0f32; gw * gh];
-            stamp_one_crater(gw, gh, &mut field, &mut impact, cx, cy, r, false, false, &crater_age::CraterForm::by_size(r, 0.0, None), soft);
+            stamp_one_crater(gw, gh, &mut field, &mut impact, cx, cy, r, false, false, &crater_age::CraterForm::by_size(r, 0.0, None), soft, false);
             field
         };
         let (clip, soft) = (run(1.1, false), run(1.1, true));

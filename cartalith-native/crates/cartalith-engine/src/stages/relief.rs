@@ -328,6 +328,7 @@ pub(crate) fn volcanism(
                 edifice,
                 volcano_trace.as_mut(),
                 p.tect.orogen_relief,
+                world && p.seam_fit,
             );
         } else {
             cartalith_terrain::stamp_volcanoes_simple_traced(
@@ -344,6 +345,7 @@ pub(crate) fn volcanism(
                 edifice,
                 volcano_trace.as_mut(),
                 p.tect.orogen_relief,
+                world && p.seam_fit,
             );
         }
     }
@@ -440,6 +442,7 @@ pub(crate) fn craters(
         ground.as_ref(),
         field,
         impact_field,
+        p.world && p.seam_fit,
     );
     let crater_relief = before.map(|b| field.iter().zip(b).map(|(&h, b)| h - b).collect());
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S9 craters", "field" => field, "impact_field" => impact_field, "crater_count" => crater_count);
@@ -623,6 +626,8 @@ pub(crate) fn old_volcano_kinds(
     volcanic_field: &mut [f32],
 ) -> Option<cartalith_terrain::volcano_kinds::SuperSite> {
     let (gw, gh) = (p.gw, p.gh);
+    // LC-32: as the stamps of S8.
+    let wrap = p.world && p.seam_fit;
     // ---- VA-6 old volcano kinds (calderas, the supervolcano) ----
     // After the sea level is settled, so a World Structure world's solve
     // reads the field without them and no coast moves through it; before the
@@ -638,7 +643,7 @@ pub(crate) fn old_volcano_kinds(
         let cell_km = p.map_width_km / gw as f64;
         let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
         if p.volc.kind_caldera && p.volc.edifice_model && p.volc.morphometry {
-            cartalith_terrain::volcano_kinds::reprofile_calderas(gw, gh, field, &mut t.edifices, cell_km, world_top, p.volc.age_weathering);
+            cartalith_terrain::volcano_kinds::reprofile_calderas(gw, gh, field, &mut t.edifices, cell_km, world_top, p.volc.age_weathering, wrap);
         }
         let drift = |x: f64, y: f64| {
             let pid = plate_id[(y as usize).min(gh - 1) * gw + (x as usize).min(gw - 1)] as usize;
@@ -648,7 +653,7 @@ pub(crate) fn old_volcano_kinds(
             && let Some(s) = cartalith_terrain::volcano_kinds::supervolcano_site(&t.edifices, field, base_raw, gw, gh, sea_level, cell_km, &drift, p.volc.kinds_force_rare)
         {
             let aged = p.volc.age_weathering.then(|| cartalith_terrain::volcano_kinds::super_years(&t.edifices, &s));
-            cartalith_terrain::volcano_kinds::stamp_supervolcano(field, volcanic_field, gw, gh, &s, m_per_unit, world_top, p.volc.super_scalloped_rim, aged);
+            cartalith_terrain::volcano_kinds::stamp_supervolcano(field, volcanic_field, gw, gh, &s, m_per_unit, world_top, p.volc.super_scalloped_rim, aged, wrap);
             super_site = Some(s);
         }
     }

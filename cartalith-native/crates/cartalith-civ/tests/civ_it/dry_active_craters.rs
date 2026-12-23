@@ -72,7 +72,7 @@ fn an_old_supervolcano_may_lose_its_lake_and_a_younger_one_keeps_it() {
         let s = SuperSite { cx: 100.0, cy: 100.0, a: 40.0, b: 21.2, angle: 0.0, by_rule: true, parent: None };
         let mut f: Vec<f32> = (0..N * N).map(|i| (0.6 + 1.5 * (i % N) as f64 / MPU) as f32).collect();
         let mut v = vec![0f32; N * N];
-        stamp_supervolcano(&mut f, &mut v, N, N, &s, MPU, 2.0, false, years);
+        stamp_supervolcano(&mut f, &mut v, N, N, &s, MPU, 2.0, false, years, false);
         let class = cartalith_civ::build_water_bodies(&f, N, N, 0.42, false, None).classification;
         class.iter().filter(|&&c| c == 2).count()
     };
