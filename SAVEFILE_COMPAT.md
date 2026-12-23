@@ -3394,8 +3394,11 @@ another format.)
 Unchanged, and for reason 2 taken to its conclusion: the atlas is the *whole
 map* baked to a chosen depth, ahead of time, as colour PNGs, and it belongs
 outside the project file — keyed so that reopening the same world finds it.
-`project.json` carries `world.seed`, `world.origin` and the grid dimensions,
-which is everything that cache key needs.
+`project.json` carries `world.seed`, `world.origin` and the grid dimensions.
+Since 2026-12-23 (refactor R1.5, AK-1) the key also holds a digest of the
+heights (`bake_bridge::field_digest`), which a save restores bit for bit from
+its heightmap, so a reopened project still finds its atlas and a regenerated
+one with other land does not. Every key written before that date is orphaned.
 
 ### 16.2 Settlement placement inputs
 
