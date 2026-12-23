@@ -66,7 +66,7 @@ Read at the page or in the paper unless it says otherwise. No data set was downl
 |---|---|---|---|
 | 1 | planets: sediments 23 %, crystalline 68, granite 62, limestone 4 | **68, 30, 10, 25** (Earth 71, 22, 8, 24); no planet under 63 % sediments | holds |
 | 2 | regions: 33 and 62 | **65 and 32** | holds |
-| 3 | not measured here | five worlds at 2 048 and 4 096 cells: each group within 2.6 points. Sixteen at 1 024 and 2 048: within 4 but for two regions: seed 555 (4.8) and seed 1999 (5.9, its volcanoes' caps, which this step does not touch) | **two misses** |
+| 3 | not measured here | five worlds at 2 048 and 4 096 cells: each group within 2.6 points. Sixteen at 1 024 and 2 048: within 4 but for two regions, seeds 555 (4.8) and 1999 (5.9): see under the table | **two misses** |
 | 4 | - | 95.9 to 97.8 % on six planets; away from a boundary between two rocks 99.7 to 100 | holds |
 | 5 | under 200 m: 24 % sediments on planets | 76 %; regions 69 | **holds on planets, misses on regions** (the four Classic ones, whose low land lies in a margin's band, and one that is half a shield) |
 | 5 | | speckle at most 2.0 % at 2 048 cells; at 1 024 planets have 3 to 5 | holds at the app's size |
@@ -76,7 +76,10 @@ Read at the page or in the paper unless it says otherwise. No data set was downl
 | 6 | | **belts:** 6 to 66 % of the cells move by over 10 m | misses, section 5 |
 | 7 | | `seam_fit` on: 1.3 to 6.2 % rock edges at the date line, other columns 5 to 8 at the middle and up to 54; steps 12 to 65 m, others up to 720 | holds |
 | 8 | | 0.00 to 0.25 % of the land would show another rock with the full stack | holds: **no third bed** |
-| 9 | | people on planets 1.03 and **0.76** times the old label's, all ten worlds 1.22; lead and flint on 15 to 16 % of the planets' land | **planet 24601 misses** (the label gave it 44 % limestone, now 16) |
+| 9 | | people on planets 1.03 and **0.76** times the old label's, all ten worlds 1.22; lead and flint on 15 to 16 % of the planets' land | **planet 24601 misses** (the label gave it 44 % limestone, now 16): missed, **accepted by the coordinator** on 2026-12-23 for that reason, to be named to the owner; the bar stays where it was |
+
+**Bar 3's two misses are the land's, not the rule's.** On one ground, read at every cell and at every second one, the rule names crystalline rock on 30.48 and 30.42 % of seed 555 and on 3.49 and 3.47 % of seed 1999 (`measure/half_grid.txt`, six worlds, at most 0.15 points apart): nothing in the cover counts cells.
+The land does, as before this step: its plates are blurred over `tect.blur_r` *cells*. Give the 1 024 map the blur the 2 048 one has in kilometres, and their sediments come within 1.3 and 0.2 points (55.2 against 56.5, 50.5 against 50.7).
 
 **Is the land better, or only different?** Three gains I can show. Today limestone carries more rivers than the other sediments on 9 of the 15 worlds that have any, because it lies only in low ground; now it carries fewer on 11 of 14: dry valleys. Closed hollows on limestone, the karst, appear where limestone is (seed 71077345: 94 to 200) while all hollows grow by 3 %. The basement shows in cores, shields and worn arches. The slopes do not improve: section 7.
 
@@ -94,7 +97,31 @@ The movement comes only from the belt's own erosion reading the new rock where i
 
 Small maps that lie wholly in a belt change most: at 400 km (seed 6) the high ground falls from 1 698 to 1 567 m, at 150 km (seed 11) the median from 346 to 285.
 
-So the ranges stand; low arches and one plateau are lower, because shale and sandstone wear faster than the granite they were read as. The belt study's own bars (its Python measure on dumped fields) were **not** run again.
+So the ranges stand; low arches and one plateau are lower, because shale and sandstone wear faster than the granite they were read as. 
+
+**The belt study's own bars, run on its worlds** (coordinator, after the first report): five seeds at 800 and 3 200 km and five planets, cover off against on, read by the study's readers unchanged and by CB-7's (`tools/belts.py`, `measure/belts.txt`).
+
+- **No bar that held fails with the cover. Two that missed now hold** (ridge length and ridge spacing on the folds of seed 31337 at 800 km: 71 > 62 km, 12.1 > 11.7 km). So nothing had to be mended.
+- Many of the study's bars miss with and without the cover, by the same amount: crests per 50 km, spacing and slope nearly everywhere. That is the belts as they ship, not this step.
+- Planets (B10, B11): land over 2 km and over 4 km within 0.04 points, the largest high body within 1 %. No verdict changes.
+- CB-7's readers: coherence within 0.03, no new flank fails its outlets, folds' rock unchanged to the third decimal, relief of the forearc 0.79 to 1.06 times. One figure that is no bar moves: the share of water that gets stuck before it drains, at 800 km from 0.42 to 0.59 on seed 71077345 and from 0.28 to 0.34 on 31337, down from 0.48 to 0.42 on 810621; at 3 200 km it stays within 0.01.
+- The low arches of seed 810621 (255 > 160 m) are the soft cover itself, not the depth it is given: they stand near the old flood level, so nothing was worn off them and their upper bed is shale, which the belt's erosion cuts five times faster than the broken granite it read before.
+
+## 5b. Which land loses its slope
+
+Median slope with the cover over today's, per part of the land (`tools/slopes.py`, `measure/slopes.txt`; 26 worlds; medians summed over the worlds, so steep small maps count most).
+
+| Part of the land | Share of the land | Maps of 150 to 400 km (5) | 800 to 6 400 km (13) | Planets (8) | Its part in the loss |
+|---|---|---|---|---|---|
+| **All land** | 100 % | **0.938** | 0.979 | 1.012 | |
+| Belts: folds, cores, plateaus, basins | 12 | 0.907 | 1.003 | 1.007 | none |
+| Belts: basement arches | 3 | - | 0.939 | 0.920 | 11 % |
+| **Belts: forearc and trench** | 19 | **0.895** | 1.026 | 0.995 | **70 %** |
+| Inside, limestone or sandstone | 25 | 0.998, 1.000 | 0.964, 1.010 | 1.019, 1.011 | 2 % |
+| Inside, shale or basement | 28 | 0.879 | 0.971 | 1.004 | 10 % |
+| A margin's own rock, volcanoes | 14 | 0.987 | 0.933 | 0.999 | 9 % |
+
+So it is the belts, four fifths of it, and there the forearc, on maps so small that they lie wholly in one: two 150 km maps (seeds 11 and 606) lose most. Their low coast now wears 400 m of sandstone, which the belt's erosion cuts 1.6 times faster than the broken granite before it (`beds`, G-R7 and G-R14). From 800 km up the loss is 2 %, inside the bar; planets gain 1 %.
 
 ## 6. Pictures
 

@@ -50,6 +50,8 @@ fn params_of(w: &W, on: bool) -> WorldParams {
     }
     if let Some(l) = w.5 { (p.climate.lat_n, p.climate.lat_s) = l; }
     p.seam_fit = env("C10_SEAM").is_some();
+    // The land's own blur is a radius in cells; C10_BLUR=0.5 gives a map of 1 024 the blur one of 2 048 has in km (as `preview_params` does).
+    if let Some(b) = env("C10_BLUR") { p.tect.blur_r *= b.parse::<f64>().unwrap(); }
     p.rebound_lifts_beds = env("C10_BEDS").is_some();
     cartalith_engine::resolve_peak(&mut p);
     p
@@ -109,6 +111,7 @@ fn c10() {
     for w in &WORLDS {
         if only.as_deref().is_some_and(|o| !o.split(',').any(|n| n == w.0)) { continue; }
         let arms: &[bool] = if env("C10_LAND").is_some() || env("C10_CIV").is_some() { &[false, true] } else if env("C10_OFF").is_some() { &[false] } else { &[true] };
+        let mut slopes: Vec<(Vec<f32>, Vec<u8>)> = vec![];
         let mut before: Option<(std::sync::Arc<Vec<f32>>, f64)> = None;
         for &on in arms {
             let p = params_of(w, on);
@@ -156,6 +159,7 @@ fn c10() {
                 let mut t: Vec<f64> = land.iter().filter(|&&i| cr(i)).map(|&i| f64::from(k.cover.thick_m[i])).collect();
                 say("thick_m", format!("p10 {:.0} p50 {:.0} p90 {:.0}; none {:.1} %", pct(&mut t, 0.1), pct(&mut t, 0.5), pct(&mut t, 0.9), 100.0 * t.iter().filter(|v| **v <= 0.0).count() as f64 / t.len() as f64));
                 if env("C10_SAME").is_some() && p.world { same_ground(w.0, k, &p, sea); }
+                if env("C10_HALF").is_some() { half_grid(w.0, k, &p, sea); }
             }
             if p.world {
                 // The date line against every other pair of neighbouring columns.
@@ -181,6 +185,8 @@ fn c10() {
                 let on = |l: bool| { let c: Vec<usize> = land.iter().copied().filter(|&i| (rock[i] == Rock::Limestone as u8) == l && [Rock::Limestone, Rock::Sandstone, Rock::Shale].iter().any(|q| rock[i] == *q as u8)).collect(); 1000.0 * c.iter().filter(|&&i| ch.chan[i] != 0).count() as f64 / (c.len() as f64).max(1.0) };
                 let karst = hollow.iter().filter(|c| c.iter().filter(|&&i| rock[i] == Rock::Limestone as u8).count() * 2 > c.len()).count();
                 say("karst", format!("rivers per 1000 land cells: limestone {:.1}, other sediments {:.1}; hollows on limestone {karst}", on(true), on(false)));
+                // The land's slope by part, for "which land loses it": the slope of every land cell, kept for the other arm.
+                slopes.push(((0..gw * gh).map(|i| if h(i) >= 0.0 { nb(i, gw, gh, p.world, false).map(|j| (h(i) - h(j)).abs() / cell_m).fold(0.0, f64::max) as f32 } else { f32::NAN }).collect::<Vec<f32>>(), rock.clone()));
                 match &before {
                     None => before = Some((ws.field.clone(), sea)),
                     Some(b) => {
@@ -196,6 +202,23 @@ fn c10() {
                             let rel = |g: &dyn Fn(usize) -> f64, i: usize| { let v = nb(i, gw, gh, p.world, true).map(g).fold((f64::MAX, f64::MIN), |a, x| (a.0.min(x), a.1.max(x))); v.1.max(g(i)) - v.0.min(g(i)) };
                             say(&format!("zone_{n}"), format!("{} {:.1} {:.0} {:.0} {:.0} {:.0} {:.0} {:.0}", c.len(), 100.0 * c.iter().filter(|&&i| d(i) > 10.0).count() as f64 / c.len() as f64, at(&old, 0.5), at(&h, 0.5), at(&old, 0.9), at(&h, 0.9), at(&|i| rel(&old, i), 0.5), at(&|i| rel(&h, i), 0.5)));
                         }
+                        // Median slope today and with the cover on the land both have, by part: the belts' zones, then the land outside them by the rock that
+                        // lies open now, each with its share of the land and what the runoff and the valley width read (soft and thirsty beds against granite).
+                        let k = kept.as_ref().unwrap();
+                        let zn = |i: usize| k.zone.as_ref().map_or(zone::NONE, |z| z[i]);
+                        let margin = |i: usize| !k.covers[i];
+                        let kind = |i: usize| match Rock::from_u8(rock[i]).unwrap() { Rock::Limestone => 0, Rock::Sandstone => 1, Rock::Shale => 2, _ => 3 };
+                        type Part<'a> = (&'a str, &'a dyn Fn(usize) -> bool);
+                        let parts: [Part; 9] = [("all land", &|_| true), ("belts, all zones", &|i| zn(i) != zone::NONE),
+                            ("  folds, cores, plateaus, basins", &|i| ![zone::NONE, zone::BASEMENT_ARCHES, zone::FOREARC, zone::TRENCH].contains(&zn(i))), ("  basement arches", &|i| zn(i) == zone::BASEMENT_ARCHES),
+                            ("  forearc and trench", &|i| [zone::FOREARC, zone::TRENCH].contains(&zn(i))), ("inside, limestone", &|i| zn(i) == zone::NONE && !margin(i) && kind(i) == 0),
+                            ("inside, sandstone", &|i| zn(i) == zone::NONE && !margin(i) && kind(i) == 1), ("inside, shale or basement", &|i| zn(i) == zone::NONE && !margin(i) && kind(i) >= 2), ("a margin's rock, volcanoes", &|i| zn(i) == zone::NONE && margin(i))];
+                        for (n, on) in parts {
+                            let c: Vec<usize> = (0..gw * gh).filter(|&i| slopes[0].0[i] >= 0.0 && slopes[1].0[i] >= 0.0 && on(i)).collect();
+                            if c.is_empty() { continue; }
+                            let at = |q: usize| pct(&mut c.iter().map(|&i| f64::from(slopes[q].0[i])).collect::<Vec<_>>(), 0.5);
+                            say(&format!("slope_{n}"), format!("{} {:.6} {:.6}", c.len(), at(0), at(1)));
+                        }
                         let moved = |cells: &[usize], m: f64| 100.0 * cells.iter().filter(|&&i| d(i) > m).count() as f64 / (cells.len() as f64).max(1.0);
                         say("moved", format!("land by over 1 m {:.2} %, 10 m {:.2} %, 50 m {:.2} %; belts by over 10 m {:.2} %, 50 m {:.2} % of {}; coast cells {}", moved(&land, 1.0), moved(&land, 10.0), moved(&land, 50.0), moved(&belt, 10.0), moved(&belt, 50.0), belt.len(), (0..gw * gh).filter(|&i| (f64::from(ws.field[i]) >= sea) != (f64::from(b.0[i]) >= b.1)).count()));
                     }
@@ -203,6 +226,32 @@ fn c10() {
             }
         }
     }
+}
+
+/// Does the cover's rule count cells? The rule alone on this world's ground, on its own grid and on every second cell of it: the crystalline share of
+/// the land, and how often the two name one rock.
+fn half_grid(name: &str, k: &cover::Kept, p: &WorldParams, sea: f64) {
+    let rocks = |f: usize| -> (Vec<Rock>, Vec<bool>) {
+        let (w, h) = (p.gw / f, p.gh / f);
+        let at = |i: usize| (i / w * f) * p.gw + i % w * f;
+        let ground: Vec<f32> = (0..w * h).map(|i| k.ground[at(i)]).collect();
+        let zone: Option<Vec<u8>> = k.zone.as_ref().map(|z| (0..w * h).map(|i| z[at(i)]).collect());
+        // Cell `x` of the coarse grid is cell `x f` of the fine one: the frame's first centre stays where it was.
+        let cell_km = k.frame.cell_km * f as f64;
+        let shift = 0.5 * (k.frame.cell_km - cell_km);
+        let frame = cartalith_terrain::planet_window::PlanetFrame { x0_km: k.frame.x0_km + shift, y0_km: k.frame.y0_km + shift, cell_km };
+        let plates: Vec<cartalith_terrain::Plate> = k.plates.iter().map(|pl| cartalith_terrain::Plate { x: pl.x / f as f64, y: pl.y / f as f64, ..*pl }).collect();
+        let lat: Vec<f64> = (0..h).map(|y| if p.world { 90.0 - (y * f) as f64 / (p.gh - 1) as f64 * 180.0 } else { p.climate.lat_n + (p.climate.lat_s - p.climate.lat_n) * (y * f) as f64 / (p.gh - 1) as f64 }).collect();
+        let mut c = cover::lay(&cover::CoverInputs { gw: w, gh: h, world: p.world, seed: p.tect.seed, frame, row_lat_deg: &lat, plates: &plates });
+        c.set_depth(&ground, sea, k.mpu, cell_km, (w, h, p.world), zone.as_deref());
+        ((0..w * h).map(|i| c.rock_at(i, f64::from(c.depth_m[i])).0).collect(), ground.iter().map(|&g| f64::from(g) >= sea).collect())
+    };
+    let (fine, coarse) = (rocks(1), rocks(2));
+    let share = |(r, l): &(Vec<Rock>, Vec<bool>)| { let n = l.iter().filter(|&&b| b).count(); 100.0 * r.iter().zip(l).filter(|(r, l)| **l && matches!(r, Rock::Granite | Rock::Gneiss | Rock::Schist)).count() as f64 / n as f64 };
+    let w = p.gw / 2;
+    let land: Vec<usize> = (0..coarse.1.len()).filter(|&i| coarse.1[i]).collect();
+    let same = land.iter().filter(|&&i| coarse.0[i] == fine.0[i / w * 2 * p.gw + i % w * 2]).count();
+    println!("T|{name}|cover|half_grid|crystalline {:.2} % on {} cells, {:.2} % on {}; the same rock on {:.2} % of the land", share(&fine), p.gw, share(&coarse), w, 100.0 * same as f64 / land.len() as f64);
 }
 
 /// Bar 4: a window of the planet, its ground drawn eight times finer between the cells, against the planet's own cells.

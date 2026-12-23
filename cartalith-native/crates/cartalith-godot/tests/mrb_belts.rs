@@ -22,7 +22,8 @@
 //!   (`c0+ma+nil`; `causal-belts-cb3b-2026-12-15/README.md` section 2); CB-6's `+nf` turns `tect.belt_folds` off; and
 //!   `+sh` turns the thrust sheets on wide bare flanks on (`tect.belt_sheets`, step 5b; read only under `c0` with the
 //!   folds on: `c0+sh`); and CB-7's `+rk` turns the rock types on (`tect.belt_rock`, study section 11.11; read only
-//!   under `c0` with the folds on: `c0+sh+rk`, whose rock-blind arm is `c0+sh`).
+//!   under `c0` with the folds on: `c0+sh+rk`, whose rock-blind arm is `c0+sh`); and C-10's `+cv` turns the continents' sediments on
+//!   (`geology_cover`).
 //!
 //! (A `b2` arm, the v2.36 thrust-sheet belt `tect.thrust_sheet_belt`, was measured here until the owner had MRB-2
 //! removed, Ruling KC D3, 2026-12-13; its numbers stay in the two evidence folders.)
@@ -150,6 +151,9 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
             // CB-7 (study section 11.11): the rock types (`tect.belt_rock`, off in `WorldParams::defaults`, held off here per arm); read only under `c0`
             // with the folds on.
             "rk" => p.tect.belt_rock = true,
+            // C-10: the continents' sediments (`WorldParams::geology_cover`), which the belt's own erosion reads off its folded beds: `c0+sh+rk+cv`
+            // against `c0+sh+rk`, the world that ships.
+            "cv" => p.geology_cover = true,
             other => panic!("unknown arm suffix {other:?}"),
         }
     }
