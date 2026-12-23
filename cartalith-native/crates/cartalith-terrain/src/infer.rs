@@ -487,8 +487,10 @@ pub fn reconstruct_boundary_stress(
 ///
 /// `decay` defaults to `max(3, w/80)`. `Math.exp` is `js_exp`, not Rust's —
 /// they diverge, and this value is consumed directly as a lithology weight.
+///
+/// `wrap` (LC-32, `WorldParams::seam_fit`): on an imported planet the arc fades across the date line; `false` is the reference.
 #[must_use]
-pub fn stamp_volcanic_arcs(boundary_type: &[u8], w: usize, h: usize, decay: Option<f64>) -> Vec<f32> {
+pub fn stamp_volcanic_arcs(boundary_type: &[u8], w: usize, h: usize, decay: Option<f64>, wrap: bool) -> Vec<f32> {
     let n = w * h;
     let mut src = vec![0u8; n];
     for i in 0..n {
@@ -500,7 +502,7 @@ pub fn stamp_volcanic_arcs(boundary_type: &[u8], w: usize, h: usize, decay: Opti
     if !src.iter().any(|&v| v != 0) {
         return vec![0f32; n];
     }
-    let d = chamfer_dist(&src, w, h, false);
+    let d = chamfer_dist(&src, w, h, wrap);
     let decay = decay.unwrap_or_else(|| (w as f64 / 80.0).max(3.0));
     d.iter().map(|&v| js_exp(-(v as f64) / decay) as f32).collect()
 }
@@ -742,7 +744,7 @@ mod tests {
     #[test]
     fn stamp_volcanic_arcs_is_empty_without_arc_boundaries() {
         let bt = vec![btype::COLLISION; 24];
-        assert!(stamp_volcanic_arcs(&bt, 6, 4, None).iter().all(|&v| v == 0.0));
+        assert!(stamp_volcanic_arcs(&bt, 6, 4, None, false).iter().all(|&v| v == 0.0));
     }
 
     /// Protects: the chamfer-distance-driven exponential decay peaking at
@@ -751,7 +753,7 @@ mod tests {
     fn stamp_volcanic_arcs_peaks_at_one_on_an_arc_cell() {
         let mut bt = vec![btype::RIFT; 24];
         bt[9] = btype::ARC_OO;
-        let out = stamp_volcanic_arcs(&bt, 6, 4, None);
+        let out = stamp_volcanic_arcs(&bt, 6, 4, None, false);
         assert_eq!(out[9], 1.0, "exp(-0/decay) == 1 at the arc cell itself");
         assert!(out[8] < 1.0 && out[8] > 0.0, "decays away from it");
     }

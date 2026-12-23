@@ -236,7 +236,7 @@ pub fn infer_tectonics(field: Vec<f32>, p: &WorldParams) -> WorldState {
     // height is the image, untouched. So both were pure write-only work,
     // and dropping them makes an import measurably cheaper as well as
     // smaller.
-    let volcanic_field = stamp_volcanic_arcs(&stress.boundary_type, gw, gh, None);
+    let volcanic_field = stamp_volcanic_arcs(&stress.boundary_type, gw, gh, None, world && p.seam_fit);
     infer_plate_velocities(&mut plates, &plate_id, &stress.boundary_mask, &stress.stress_field, gw);
 
     // ---- refreshClimate() (reference HTML line 5154) ----
