@@ -66,7 +66,15 @@ const ALLOWED: &[(&str, &[&str], &str)] = &[
     ("cartalith-llm/src/grounding.rs", &["check"], "talk only: whether a number in an answer is a rounded one"),
     ("cartalith-llm/src/place_facts.rs", &["bearing", "distance_km", "sample_points", "select_neighbours", "survey", "river_distance_km", "landmarks"], "talk only: distances and directions the assistant reads out about a place"),
     // The app.
-    ("cartalith-godot/src/render.rs", &["*"], "draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file"),
+    // Function by function, so that a new one that decides something (as `keep_maar_lakes` does, on the helpers) is seen.
+    ("cartalith-godot/src/render.rs", &[
+        "build_svf", "build_sun_shadow", "build_hydro_wetness", "build_crest", "build_lights", "multi_sun_from_normal", "sea_shade_from",
+        "canopy_scale", "slope_at", "vignette_at", "shade", "vignette_at_f", "litho_microtexture", "geo_exposure", "apply_ice_cover",
+        "material_weights", "apply_canopy", "rock_slope_mix", "rock_slope_mix_deg", "toon_flat_shade", "flat_land_light", "land_color",
+        "tanaka_facing", "apply_npr", "apply_waves", "delta", "gamma_channel", "grade_pixel", "srgb_eotf", "srgb_oetf", "cell_color_river",
+        "land_px", "detail_scale_u", "crest_step_for_scale", "tile_river_thresh", "tile_cryo_samples", "micro_relief_tone", "ridge_slope_gate",
+        "rock_styled_tile", "render_biome_tile_rgba_water",
+    ], "draw only: light, colours and texture of the map picture; heights, waters and towns are decided elsewhere"),
     ("cartalith-godot/src/lod_bridge.rs", &["max_level_for_map", "continuous_level"], "draw only: which level of map tiles is shown"),
     ("cartalith-godot/src/adjust.rs", &["levels_channel", "eotf", "oetf", "srgb_to_oklab", "hsl_oklch"], "draw only: colour adjustment of the picture"),
     ("cartalith-godot/src/colour_import.rs", &["srgb_oetf"], "draw only: the colours of an imported picture"),

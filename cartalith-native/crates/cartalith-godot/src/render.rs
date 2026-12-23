@@ -15670,7 +15670,7 @@ pub fn keep_maar_lakes(class: &mut [u8], before: &[u8], edifices: &[cartalith_te
         for y in y0..=y1 {
             for x in x0..=x1 {
                 let i = y * gw + x;
-                if (x as f64 - e.cx).hypot(y as f64 - e.cy) <= rr && before[i] == 2 && class[i] != 2 {
+                if cartalith_jsmath::js_hypot(x as f64 - e.cx, y as f64 - e.cy) <= rr && before[i] == 2 && class[i] != 2 {
                     class[i] = 2;
                     k += 1;
                 }
