@@ -83,7 +83,7 @@ index f5a494c2e..b67aa5bc9 100644
      // (`WorldParams::causal_tail`): the ice on its own climate, the rivers last, as deep as their water and the distance make them, the
      // closing climate on the finished land. Off in `WorldParams::defaults`; a fix, so on for saved worlds too (`R15_FIXES`). Not a
 diff --git a/cartalith-native/crates/cartalith-godot/src/render.rs b/cartalith-native/crates/cartalith-godot/src/render.rs
-index 14434985d..6205bd9bd 100644
+index 14434985d..d31c8c6ef 100644
 --- a/cartalith-native/crates/cartalith-godot/src/render.rs
 +++ b/cartalith-native/crates/cartalith-godot/src/render.rs
 @@ -3467,6 +3467,55 @@ impl TerrainAppearance {
@@ -150,16 +150,26 @@ index 14434985d..6205bd9bd 100644
      (n_low, n_hi, n_bio)
  }
  
-@@ -9292,6 +9342,8 @@ pub(crate) fn playa_apply(a: &TerrainAppearance, mask: Option<&[u8]>, c: Rgb, gx
+@@ -9292,6 +9342,18 @@ pub(crate) fn playa_apply(a: &TerrainAppearance, mask: Option<&[u8]>, c: Rgb, gx
  /// `tests/render_it/satellite_relief.rs`, which checks the shelf's order against the
  /// surf and tint stages directly.
  pub(crate) fn sea_color_core(appearance: &TerrainAppearance, depth: f64, t: f64, n_low: f64, sh: f64, vig: f64, shelf_km: Option<f64>) -> Rgb {
 +    // STUDY ONLY: the depth stretched so the world's own deep sea reaches the ramp's dark end.
 +    let depth = clamp01(depth * wl(8).unwrap_or(1.0));
++    // STUDY ONLY, the rule in metres: override 9 = metres of water where the floor is at height 0, override 10 = a factor on the
++    // metres (compress only, for a floor deeper than Earth's). Shelf colours to 200 m (ramp 0.2), slope to 3 000 m (0.55), abyss
++    // from 6 000 m (1.0): the continental shelf break, the foot of the continental rise and the deep plains, round numbers.
++    let depth = match wl(9) {
++        Some(m_per) => {
++            let m = depth * m_per * wl(10).unwrap_or(1.0);
++            if m < 200.0 { 0.2 * m / 200.0 } else if m < 3000.0 { 0.2 + 0.35 * (m - 200.0) / 2800.0 } else { (0.55 + 0.45 * (m - 3000.0) / 3000.0).min(1.0) }
++        }
++        None => depth,
++    };
      let mut wc = if depth < 0.2 {
          ramp3(&appearance.w_shelf, n_low)
      } else if depth < 0.55 {
-@@ -13632,7 +13684,9 @@ pub fn tile_amplify_opts(ctx: &RenderCtx, seed: i32, z_base: i32) -> cartalith_t
+@@ -13632,7 +13694,9 @@ pub fn tile_amplify_opts(ctx: &RenderCtx, seed: i32, z_base: i32) -> cartalith_t
      // keep a summit above 1 instead of clipping it flat. One pass over the
      // coarse field per call (a max), small beside the tile it bounds.
      let top = cartalith_terrain::orogen::field_top(ctx.field) as f64;
@@ -170,7 +180,7 @@ index 14434985d..6205bd9bd 100644
  }
  
  /// The grid-scale gradient `(d/dx, d/dy)` at a fractional grid position, in
-@@ -14226,7 +14280,7 @@ pub fn tile_shade_exag(exag: f64, bounds_w: f64, w: usize) -> f64 {
+@@ -14226,7 +14290,7 @@ pub fn tile_shade_exag(exag: f64, bounds_w: f64, w: usize) -> f64 {
      if !(bounds_w > 0.0 && bounds_w.is_finite()) {
          return exag;
      }

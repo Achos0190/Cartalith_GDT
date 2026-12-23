@@ -65,6 +65,11 @@ func _init() -> void:
 		deps.sort()
 		var sea_k: float = 1.0 if deps.is_empty() else maxf(1.0, 0.75 / maxf(deps[int(deps.size() * 0.9)], 1e-3))
 		print("S|", f[0], "|sea stretch ", sea_k)
+		# The sea floor in metres, as the engine reads heights: metres per unit = peak / (1 - sea level) (`world_summary::to_metres`).
+		var ws: Dictionary = g.world_summary()
+		var pk := float(g.get_params().get("peak_m", 0.0))
+		var mpu := pk / maxf(1.0 - sl, 1e-6)
+		print("M|", f[0], "|peak m ", pk, "|sea level ", sl, "|sea depth m p10 p50 p90 p99 max ", int(deps[int(deps.size() * 0.1)] * sl * mpu), " ", int(deps[int(deps.size() * 0.5)] * sl * mpu), " ", int(deps[int(deps.size() * 0.9)] * sl * mpu), " ", int(deps[int(deps.size() * 0.99)] * sl * mpu), " ", int(deps[deps.size() - 1] * sl * mpu), "|floor at height 0 would be m ", int(sl * mpu), "|summary ", ws.get("elevation_m", ws.keys()))
 		var vh := int(round(VW * float(gh) / GW))
 		var c4 := _pick(hgt, wat, gh, 512, int(512.0 * vh / VW), Rect2i(0, 0, GW, gh), 0)
 		var r4 := Rect2i(int(c4.x) - 256, int(c4.y) - int(256.0 * vh / VW), 512, int(512.0 * vh / VW))
@@ -88,7 +93,12 @@ func _init() -> void:
 					g.wl_ramp(name, flat)
 			if q.size() > 1:
 				for kv in q[1].split(",", false):
-					g.wl_set(int(kv.get_slice("=", 0)), sea_k if kv.get_slice("=", 1) == "auto" else float(kv.get_slice("=", 1)))
+					if kv.get_slice("=", 1) == "metres":
+						# the sea rule in metres: override 9 = metres at height 0, 10 = compress only where the 90th percentile is under 6 000 m
+						g.wl_set(9, sl * mpu)
+						g.wl_set(10, minf(1.0, 6000.0 / maxf(deps[int(deps.size() * 0.9)] * sl * mpu, 1.0)))
+					else:
+						g.wl_set(int(kv.get_slice("=", 0)), sea_k if kv.get_slice("=", 1) == "auto" else float(kv.get_slice("=", 1)))
 			if q.size() > 2 and q[2] != "":
 				var d := {}
 				for kv in q[2].split(",", false):
