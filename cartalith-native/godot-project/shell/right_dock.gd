@@ -795,11 +795,12 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 		if _waiting_on and _places_now() != _waiting_places:
 			_refresh_waiting())
 	app.right_dock.visibility_changed.connect(func():
-		if DccTheme.is_phone() and not app.right_dock.visible:
+		if DccTheme.is_phone() and not app.right_dock.visible and not _waiting_moving:
 			close_waiting_list())
 	app.phone_insets_changed.connect(func():
 		if _waiting_on and app.phone_is_landscape() != _waiting_landscape:
-			open_waiting_list.call_deferred())
+			_waiting_landscape = app.phone_is_landscape()
+			_waiting_turned.call_deferred(_waiting_top()))
 	## The stamp-count backstop -- see `_sculpt_draft_backstop()` for why it is
 	## deferred and gated rather than a plain `_rebuild`.
 	bridge.sculpt_draft_changed.connect(_sculpt_draft_backstop, CONNECT_DEFERRED)
@@ -1159,6 +1160,8 @@ var _waiting_chosen := ""   ## `RegenerateCards.key` of the row whose place is r
 var _waiting_places := {}   ## Each drawn row's place on the map by its key, as it was drawn (`_places_now`).
 var _waiting_fill_due := false
 var _waiting_landscape := false   ## How the phone was held when the list took its sheet: turned, it takes it again.
+var _waiting_centre := Vector2.INF   ## `_map_centre()` as the last shown place left it.
+var _waiting_moving := false   ## The list's own sheet is being shown afresh, which hides it first: not the list's end.
 var _waiting_pinned_dock := false   ## The list pinned the tablet's floating dock, so it lets go of it again.
 
 ## PC-4. The landmark the Landmark context shows, as an index into `bridge.landmarks()` (the
@@ -1639,7 +1642,9 @@ func open_waiting_list() -> void:
 			app._right_pin.button_pressed = true
 			_waiting_pinned_dock = true
 	else:
+		_waiting_moving = true
 		app.phone_show_list_sheet(minf(WAITING_SHEET_DP, app.get_viewport_rect().size.y / app.phone_scale() * WAITING_SHEET_SHARE))
+		_waiting_moving = false
 		_waiting_landscape = app.phone_is_landscape()
 		_size_sheet_head(true)
 	if not _waiting_on:
@@ -1676,6 +1681,39 @@ func close_waiting_list() -> void:
 	if DccTheme.is_phone():
 		_size_sheet_head(false)
 		app.phone_hide_right_sheet()
+
+## FX-08c. The phone was turned: the list takes the other sheet, at the row that was at its top (`top`, `_waiting_top()`).
+func _waiting_turned(top: Vector2) -> void:
+	if _waiting_on:
+		open_waiting_list()
+		_waiting_back_to(top)
+
+## FX-08c. Where the list is scrolled to, as the number of the entry at its top and how far that one is past it (0 to 1): in
+## another width every entry has another height, so px would be another place.
+func _waiting_top() -> Vector2:
+	for c in _waiting_col.get_children():
+		var past: float = _waiting_scroll.scroll_vertical - _waiting_col.position.y - c.position.y
+		if past < c.size.y:
+			return Vector2(c.get_index(), clampf(past / maxf(c.size.y, 1.0), 0.0, 1.0))
+	return Vector2.ZERO
+
+## FX-08c. Scrolls to `top`, and brings the ringed place back into the free part of the map if the user still had the map as
+## the row's press left it, or if the dock covers the place now. Over a few frames: wrapped text takes that long to find its
+## height.
+func _waiting_back_to(top: Vector2) -> void:
+	for i in 6:
+		await app.get_tree().process_frame
+		if not _waiting_on or top.x >= _waiting_col.get_child_count():
+			return
+		var c: Control = _waiting_col.get_child(int(top.x))
+		if top != Vector2.ZERO:
+			_waiting_scroll.scroll_vertical = roundi(_waiting_col.position.y + c.position.y + top.y * c.size.y)
+	if _waiting_places.has(_waiting_chosen):
+		var vp: ViewportHost = app.viewport
+		var p: Vector2 = vp.grid_to_view(_waiting_places[_waiting_chosen].x, _waiting_places[_waiting_chosen].y)
+		var covered := Rect2(Vector2.ZERO, vp.size).has_point(p) and not _waiting_free_map().has_point(p)
+		if covered or _waiting_centre.distance_to(_map_centre()) < 1.0:
+			_waiting_bring(_waiting_places[_waiting_chosen])
 
 ## FX-08c. The dock was collapsed, closed or opened again (`DccShell._toggle_dock`, which knows only the scroll).
 func on_dock_toggled() -> void:
@@ -1772,9 +1810,11 @@ func _show_waiting_place(r: Dictionary) -> void:
 		app.phone_lower_right_sheet()   # raised over the map to read, it would hide what was asked for
 	_choose_waiting(RegenerateCards.key(r), at)
 	_refresh_waiting()
+	_waiting_bring(at)
+
+## FX-08c. The part of the map that nothing covers, in the map's own px.
+func _waiting_free_map() -> Rect2:
 	var vp: ViewportHost = app.viewport
-	if vp.is_3d():
-		return
 	var ins: Dictionary = app.phone_content_insets()
 	var free := vp.get_global_rect().grow_individual(-float(ins["left"]), -float(ins["top"]), -float(ins["right"]), 0.0)
 	var dock: Rect2 = app.right_dock.get_global_rect()
@@ -1783,6 +1823,23 @@ func _show_waiting_place(r: Dictionary) -> void:
 	else:
 		free.end.x = minf(free.end.x, dock.position.x)   # the tablet's floating dock lies over the map
 	free.position -= vp.global_position
+	return free
+
+## FX-08c. The point of the map in the middle of the view, in cells: what a change of the view's size keeps in place.
+func _map_centre() -> Vector2:
+	var c: Dictionary = app.viewport.grid_at_view_centre()
+	return Vector2(c["gx"], c["gy"]) if c["valid"] else Vector2.INF
+
+## FX-08c. Moves the map so that the point `at` lies in its free part.
+func _waiting_bring(at: Vector2) -> void:
+	_waiting_move_map(at)
+	_waiting_centre = _map_centre()
+
+func _waiting_move_map(at: Vector2) -> void:
+	var vp: ViewportHost = app.viewport
+	if vp.is_3d():
+		return
+	var free := _waiting_free_map()
 	for i in 12:   # a guard; two or three steps bring any place clear
 		vp.move_view_to(at.x - 0.5, at.y - 0.5, free.get_center())   # it centres a cell
 		if free.grow(-WAITING_EDGE).has_point(vp.grid_to_view(at.x, at.y)):

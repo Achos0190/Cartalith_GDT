@@ -582,12 +582,20 @@ func beside() -> void:
 
 	# The phone turned with the list open, and turned back.
 	if DccTheme.is_phone():
+		await _press(rd._waiting_col.find_children("ShowPlace*", "", true, false)[20], "a row far down")
+		rd._waiting_refused[-1] = "a reason that stays"
+		var top: Vector2 = rd._waiting_top() if rd.has_method("_waiting_top") else Vector2(-1, 0)
+		var chosen: String = rd._waiting_chosen
 		for i in 2:
 			_vp.size = Vector2i(_vp.size.y, _vp.size.x)
 			get_tree().root.size_changed.emit()   # what the shell listens to: here it lives in a viewport of the probe's
 			await get_tree().create_timer(1.5).timeout
 			var side := _rect(app.right_dock)
 			_check("turned: the list is there, on the screen, and not over the free map", _list() != null and Rect2(Vector2.ZERO, _vp.size).grow(1).encloses(side) and not side.intersects(_free_map().grow(-1)) and _free_map().get_area() > 0.25 * _vp.size.x * _vp.size.y, [i, side, _free_map()])
+			var now: Vector2 = rd._waiting_top() if rd.has_method("_waiting_top") else Vector2(rd._waiting_scroll.scroll_vertical, 0)
+			_check("turned: at the same entry, the row marked and ringed on the free map, the reasons kept", absf(now.x + now.y - top.x - top.y) < 0.6 and top.x > 10 and rd._waiting_chosen == chosen
+				and _free_map().has_point(_rect(app.viewport).position + app.viewport.grid_to_view(app.viewport.tool_overlay.place_ring.x, app.viewport.tool_overlay.place_ring.y)) and rd._waiting_refused.has(-1),
+				[i, top, now, chosen, rd._waiting_chosen, app.viewport.tool_overlay.place_ring, rd._waiting_refused])
 		mid = _free_map().get_center()
 
 	# Something else wants the dock: a measurement.
