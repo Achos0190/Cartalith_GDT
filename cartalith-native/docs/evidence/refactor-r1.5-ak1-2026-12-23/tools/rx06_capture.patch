@@ -1,0 +1,45 @@
+diff --git a/cartalith-native/crates/cartalith-engine/src/lib.rs b/cartalith-native/crates/cartalith-engine/src/lib.rs
+index 42272c8e3..f045d1eb8 100644
+--- a/cartalith-native/crates/cartalith-engine/src/lib.rs
++++ b/cartalith-native/crates/cartalith-engine/src/lib.rs
+@@ -3828,6 +3828,9 @@ pub fn glacial_ela_rows_at(gh: usize, world: bool, sea: f64, lat_n: f64, lat_s:
+ }
+ 
+ /// The app boundary's one call: with `peak_auto` on, write [`derived_peak_m`] into `peak_m`.
++/// RX-06 TEMPORARY CAPTURE: the sea-level estimates the relief stages scale to, in the order they are taken. Never committed.
++pub static RX06_CAPTURE: std::sync::Mutex<Vec<(&'static str, f64)>> = std::sync::Mutex::new(Vec::new());
++
+ pub fn resolve_peak(p: &mut WorldParams) {
+     if p.peak_auto {
+         p.peak_m = derived_peak_m(p);
+diff --git a/cartalith-native/crates/cartalith-engine/src/stages/relief.rs b/cartalith-native/crates/cartalith-engine/src/stages/relief.rs
+index 3c6dbeffd..1941e964a 100644
+--- a/cartalith-native/crates/cartalith-engine/src/stages/relief.rs
++++ b/cartalith-native/crates/cartalith-engine/src/stages/relief.rs
+@@ -175,6 +175,7 @@ pub(crate) fn orogen_relief(
+         } else {
+             p.sea_level
+         };
++        crate::RX06_CAPTURE.lock().unwrap().push(("sea0", sea0)); // RX-06 TEMPORARY CAPTURE
+         let tune = cartalith_terrain::orogen::OrogenTuning::default();
+         // CB-0 (`tect.belt_causal`, Rulings KK and KM): the zones the belt drew, where one was drawn (`belt_rock` is
+         // `None` on Classic worlds, without a planet frame and where Ruling KF's gate kept the stamps). Off, `None`,
+@@ -314,7 +315,9 @@ pub(crate) fn volcanism(
+             // H/W 0.167 and 29.9°. Without the law the configured sea is
+             // kept, VA-5's arithmetic exactly.
+             let sea_for_scale = if p.volc.cinder_grid_law && p.world_structure.enabled {
+-                cartalith_terrain::apply_world_structure_sea_level(field, p.world_structure.continentality)
++                let v = cartalith_terrain::apply_world_structure_sea_level(field, p.world_structure.continentality);
++                crate::RX06_CAPTURE.lock().unwrap().push(("sea_volc", v)); // RX-06 TEMPORARY CAPTURE
++                v
+             } else {
+                 p.sea_level
+             };
+@@ -400,6 +403,7 @@ pub(crate) fn craters(
+     let ground = own_age.then(|| {
+         // S10's first step: a World Structure world's level is solved on the field as the old top leaves it.
+         let sea_for_scale = if p.world_structure.enabled { sea.solve(p, &under_old_top(field)) } else { p.sea_level };
++        crate::RX06_CAPTURE.lock().unwrap().push(("sea_crater", sea_for_scale)); // RX-06 TEMPORARY CAPTURE
+         cartalith_terrain::crater_age::CraterGround { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), belt: belt_weight }
+     });
+     let before = (own_age && p.hypsometry_earth && sea.causal_sea.is_none()).then(|| field.to_vec());

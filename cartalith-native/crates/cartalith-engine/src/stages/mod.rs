@@ -97,6 +97,10 @@ pub(crate) struct OrogenRelief {
     pub(crate) belt_weight: Option<Vec<f32>>,
     /// CB-7 (`tect.belt_rock`): stage 6 and CB-8's cut in metres, carried to the geology stage; `None` with it off.
     pub(crate) cb7_rock: Option<Cb7Record>,
+    /// RX-05: the causal belt's envelope `E` (metres per cell), handed on as the stream power's uplift pattern. `Some`
+    /// only with `tect.belt_causal` on, a belt drawn **and `stream.uplift != 0`**; `None` otherwise, which is both
+    /// defaults (the strength is 0 in each), so the field the stream power reads stays S4e's stress by control flow.
+    pub(crate) uplift_env: Option<Vec<f32>>,
 }
 
 /// CB-7's beds and CB-8's cut in metres per cell ([`OrogenRelief::cb7_rock`]).
@@ -157,8 +161,10 @@ pub(crate) struct Settled<'a> {
     pub(crate) climate_params: &'a ClimateParams,
     /// This world's weather model.
     pub(crate) weather_params: &'a WeatherParams,
-    /// S4e's signed boundary stress, the uplift source of the stream power.
-    pub(crate) stress_field: &'a [f32],
+    /// The uplift source of the stream power: S4e's signed boundary stress, **or** (RX-05) the causal belt's envelope `E`
+    /// ([`OrogenRelief::uplift_env`]) where `tect.belt_causal` is on, a belt was drawn and `stream.uplift` is not 0. The
+    /// kernel keeps the positive part, scales it by its own maximum and by `stream.uplift`, so the units do not matter.
+    pub(crate) uplift_field: &'a [f32],
     /// S5's: `Some` where a causal belt was drawn.
     pub(crate) causal_sea: Option<f64>,
     /// S8's and S13's placement marks.

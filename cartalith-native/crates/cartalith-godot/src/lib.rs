@@ -8110,11 +8110,21 @@ struct WorldGen {
     ///
     /// **Not reset by `absorb()`**, and that is the point rather than an
     /// oversight: the atlas root is a machine-level preference and the atlas
-    /// itself is keyed by `atlas_world_key()`, so a regenerate simply moves to
-    /// a different key namespace and the previous world's chunks stay on disk,
-    /// intact, for a caller that regenerates back to the same parameters. What
+    /// itself is keyed by `atlas_world_key()`, so a regenerate that makes other land
+    /// moves to a different key namespace and the previous world's chunks stay on
+    /// disk, intact, for a caller that makes that land again (AK-1: the key holds a
+    /// digest of the heights, so the same parameters on other land are not the same
+    /// namespace). What
     /// *is* cleared there is `finalized` — see `absorb`.
     bake: bake_bridge::BakeState,
+    /// **AK-1: the digest of the heights the atlas tiles are cut from** ([`bake_bridge::field_digest`]), with what it was
+    /// taken at: `((world_epoch, Height version summed over every tile), digest)`. It is an element of [`Self::world_key`],
+    /// which `atlas_is_covered` asks once per chunk, so it is kept; and it is valid only while that pair is unchanged, the
+    /// same pair `drawn_water_key` trusts: a new source bumps the epoch, and every edit of the heights (sculpt commit,
+    /// carve, erode, rock paint, assistant edit, undo, redo) ends in `mark_and_recompute(Height)`, which bumps the
+    /// version. `run_bake` drops it first, so a bake never files tiles under a digest of a field that has since moved.
+    /// Must never be read without comparing the pair ([`Self::land_digest`] does).
+    bake_land: std::cell::RefCell<Option<((u64, u64), u64)>>,
     /// The Markdown Vault session (`vault_bridge.rs`,
     /// `MARKDOWN_VAULT_SCOPE.md` milestone 1) — knowledge links, and the
     /// device-local directory binding when this device has one.
@@ -8680,6 +8690,7 @@ impl IRefCounted for WorldGen {
             stages_before_rules: None,
             civ_dirty: false,
             bake: bake_bridge::BakeState::new(),
+            bake_land: std::cell::RefCell::new(None),
             vault: cartalith_vault::VaultSession::new(),
             knowledge: crate::knowledge_service::KnowledgeState::new(),
             wildlife: None,
@@ -9453,7 +9464,8 @@ impl WorldGen {
         //
         // Nothing is deleted here. The previous world's chunks stay on disk
         // under their own `atlas_world_key()`, so regenerating back to the
-        // same parameters finds them again rather than re-baking.
+        // same land (same parameters, same engine) finds them again rather than
+        // re-baking; other land under the same parameters gets its own (AK-1).
         self.bake.finalized = false;
         // The previous run's landmarks sit at grid coordinates and terrain
         // readings over the *old* field -- meaningless (and potentially
@@ -10928,11 +10940,12 @@ impl WorldGen {
         let mut not_turned = Vec::new();
         if r.offset != 0 {
             // No stage version moves when the grids turn, so for every cache this is another world: water, rivers and
-            // shading (`world_epoch`), live tiles and the pyramid of a reopened project, and the tiles baked on disk.
+            // shading (`world_epoch`), live tiles and the pyramid of a reopened project. The tiles baked on disk are
+            // under the key of the old land and the turned land has another (AK-1: the key holds a digest of the
+            // heights, which `world_epoch` is part of the cache of), so they are left, not read and not cleared.
             self.world_epoch = self.world_epoch.wrapping_add(1);
             self.lod_worker.invalidate();
             self.lod_worker.clear_seed();
-            self.atlas_clear();
             // The draft turns with everything else, on the turned ground's own locks.
             self.turn_sculpt_draft(r.offset);
             // Same line, same reason, that `absorb()` and the project loader
@@ -11952,14 +11965,12 @@ impl WorldGen {
         };
         // NQ-5: with damaged heights, temperature and rainfall filled in,
         // before anything here can classify water over them.
-        let repaired;
         // `read_project_repaired`, not `cartalith_io::load_save` (which is `read_project`
         // with everything but `save` thrown away): owner Ruling AU needs the
         // flat layout's `legacy` records, and a tree archive's are ignored
         // here because `project_open` restores them from its documents.
         let (save, legacy, report) = match cartalith_io::read_project_repaired(std::io::BufReader::new(file)) {
             Ok(d) => {
-                repaired = d.repaired;
                 (d.save, d.legacy, d.warnings)
             }
             Err(e) => {
@@ -12275,11 +12286,9 @@ impl WorldGen {
         // only the index is rebuilt at the new grid's scale.
         self.colour_paint_rescale();
         self.source = Some(WorldSource::Loaded(Box::new(save)));
-        // The world's key is made of its parameters, so tiles baked from the
-        // damaged maps would be drawn over the repaired ones.
-        if repaired {
-            self.atlas_clear();
-        }
+        // AK-1: the world's key holds a digest of its heights, so tiles baked from the damaged maps (NQ-5) are under
+        // another key than the repaired world's and are never read for it. They are left on disk, not cleared: a clear
+        // here would act on the repaired world's own key, which holds nothing, and would no longer reach them.
         true
     }
 
@@ -20709,10 +20718,13 @@ impl WorldGen {
     /// namespace, as lower-case hex.
     ///
     /// Empty before the first `generate()`/`load_save()`. **Changing any
-    /// generation parameter changes this**, which is the whole
-    /// cache-invalidation mechanism: see `bake_bridge.rs`'s own module doc for
-    /// exactly which parameters are in the hash and which are deliberately
-    /// out.
+    /// generation parameter changes this, and so does any change of the land
+    /// itself** (AK-1: a digest of the heights the tiles are cut from is in the
+    /// hash: a sculpt, a carve, an erosion, an undo, or the same parameters
+    /// made by a fixed engine), which is the whole cache-invalidation
+    /// mechanism: see `bake_bridge.rs`'s own module doc for exactly what is in
+    /// the hash and what is deliberately out. A project saved and reopened
+    /// keeps its key, the archive holding the heights bit for bit.
     #[func]
     fn atlas_world_key(&self) -> GString {
         GString::from(self.world_key().as_str())
@@ -21255,6 +21267,9 @@ impl WorldGen {
         if self.gw <= 0 || self.gh <= 0 {
             return String::new();
         }
+        // AK-1: no field to cut tiles from (a regenerate that failed half way leaves no source) is no key, like no
+        // dimensions; a stand-in digest would give two such sessions one namespace.
+        let Some(land) = self.land_digest() else { return String::new() };
         cartalith_io::world_key(&bake_bridge::world_key_signature(
             self.gw,
             self.gh,
@@ -21274,12 +21289,43 @@ impl WorldGen {
             // is paid. `world_origin` itself keeps the `None`, so a re-save
             // still writes no origin rather than starting to claim this one.
             bake_bridge::origin_for_key(self.world_origin.as_deref()),
+            // AK-1: the land itself. The parameters do not say what land they make once a fix changes the engine, so
+            // an old save and the world a regenerate makes from it shared this key while their heights differed, and
+            // a bake skipped the tiles of the old land it found there.
+            land,
             // `world_key_state`, not `save_state`: the civ group is the first
             // thing in the table `generate_terrain` does not read, and hashing
             // it would invalidate a baked terrain atlas that would be
             // byte-identical either way. See that function's own doc.
             params::world_key_state(&self.params),
         ))
+    }
+
+    /// The heights the atlas tiles are cut from, exactly what [`Self::run_bake`] reads: the generated world's field, or a
+    /// loaded save's heightmap. `None` with no world. The one place that says so, for the bake and for the key.
+    fn bake_field(&self) -> Option<&[f32]> {
+        match self.source.as_ref()? {
+            WorldSource::Generated(ws) => Some(ws.field.as_slice()),
+            WorldSource::Loaded(save) => Some(save.fields.heightmap.as_slice()),
+        }
+    }
+
+    /// [`bake_bridge::field_digest`] of [`Self::bake_field`], kept in [`Self::bake_land`] while the world's epoch and Height
+    /// version are unchanged. `None` with no world. A few milliseconds at 8192 x 8192 when it has to be taken (measured in
+    /// `docs/evidence/refactor-r1.5-ak1-2026-12-23/`), nothing when it is kept.
+    fn land_digest(&self) -> Option<u64> {
+        let field = self.bake_field()?;
+        let height: u64 =
+            (0..self.stages.tile_count()).fold(0u64, |a, t| a.wrapping_add(self.stages.version(PipelineStage::Height.id(), t)));
+        let at = (self.world_epoch, height);
+        if let Some((k, d)) = *self.bake_land.borrow() {
+            if k == at {
+                return Some(d);
+            }
+        }
+        let d = bake_bridge::field_digest(field);
+        *self.bake_land.borrow_mut() = Some((at, d));
+        Some(d)
     }
 
     /// The body both `bake_all` and `bake_visible` share. `max_z >= 0` means
@@ -21290,6 +21336,9 @@ impl WorldGen {
     /// system is least able to detect from the outside.
     fn run_bake(&mut self, max_z: i32, ids: &[cartalith_spatial::pyramid::ChunkId]) -> VarDictionary {
         let Some(store) = self.bake.store() else { return bake_error("no atlas root set") };
+        // AK-1: tiles are filed under the key of the heights they are cut from, so take that digest afresh, whatever moved
+        // the field since it was last read.
+        *self.bake_land.borrow_mut() = None;
         let (gw, gh) = (self.gw as usize, self.gh as usize);
         let field: Vec<f32> = match self.source.as_ref() {
             Some(WorldSource::Generated(ws)) => ws.field.as_ref().clone(),

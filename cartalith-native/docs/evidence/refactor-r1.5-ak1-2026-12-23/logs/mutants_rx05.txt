@@ -1,0 +1,10 @@
+m1_filter_always_none RED ['test tests::rx05_the_pattern_is_dormant_unless_all_three_ask ... FAILED', 'test tests::rx05_uplift_follows_the_belt_envelope ... FAILED', 'test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 288 filtered out; finished in 0.93s']
+  restored True
+m2_strength_test_dropped RED ['test tests::rx05_the_pattern_is_dormant_unless_all_three_ask ... FAILED', 'test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 288 filtered out; finished in 2.81s', 'error: test failed, to rerun pass `-p cartalith-engine --lib`']
+  restored True
+m3_switch_test_dropped RED ['test tests::rx05_the_pattern_is_dormant_unless_all_three_ask ... FAILED', 'test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 288 filtered out; finished in 2.71s', 'error: test failed, to rerun pass `-p cartalith-engine --lib`']
+  restored True
+m4_length_test_dropped RED ['test tests::rx05_the_pattern_is_dormant_unless_all_three_ask ... FAILED', 'test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 288 filtered out; finished in 2.87s', 'error: test failed, to rerun pass `-p cartalith-engine --lib`']
+  restored True
+m5_driver_hands_stress_back RED ['test tests::rx05_uplift_follows_the_belt_envelope ... FAILED', 'test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 288 filtered out; finished in 0.90s', 'error: test failed, to rerun pass `-p cartalith-engine --lib`']
+  restored True

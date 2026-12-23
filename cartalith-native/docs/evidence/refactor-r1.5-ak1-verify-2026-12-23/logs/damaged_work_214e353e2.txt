@@ -1,0 +1,14 @@
+  FAIL: a sound project opens with nothing to say (["1 frozen town was drawn by older rules or other town switches (open the town in the City Viewer to re-lay)"])
+  OK premise: it has a baked map
+  OK opening it again keeps that
+  OK a damaged one opens
+  OK and says how many cells in which map, first
+  OK its water, heights and climate can be read
+  OK tiles baked before are gone, the key being the same
+  FAIL: saved again it is sound ({ "ok": true, "error": "", "lod_tiles_held": 0, "substrate": "complete", "geology": "complete", "layout": "tree", "format_version": 3, "warnings": ["1 frozen town was drawn by older rules or other town switches (open the town in the City Viewer to re-lay)"], "foreign
+  OK one without any height is refused, and says why
+  OK the open world is untouched by that
+  OK the other reader refuses it as well
+  OK and repairs the damaged one
+  OK damage in another map is only named
+damaged saves: 2 FAILURE(S)

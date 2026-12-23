@@ -1,0 +1,9 @@
+a_cache_ignores_epoch ['FAIL: it moved the key (ba183e49)', 'FAIL: none is served to the turned land (1)', 'AK1V DONE fails=2']
+restored True
+b_digest_of_first_half ['AK1V DONE fails=0']
+restored True
+Traceback (most recent call last):
+  File "C:\cw\exitc\cartalith-native\docs\evidence\refactor-r1.5-ak1-verify-2026-12-23\tools\ak1v_mutants.py", line 15, in <module>
+    assert orig.count(a) == 1, (name, orig.count(a))
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: ('d_version_of_one_tile', 3)
