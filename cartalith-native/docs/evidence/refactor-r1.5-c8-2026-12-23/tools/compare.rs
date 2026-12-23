@@ -55,46 +55,49 @@ fn c8_compare() {
         for (tag, ws) in &worlds {
             let (gw, gh, sea) = (p.gw, p.gh, ws.sea_level);
             let land: Vec<usize> = (0..gw * gh).filter(|&i| f64::from(ws.field[i]) >= sea).collect();
-            let n = land.len() as f64;
+            // A planet's rows shrink towards the poles: every share is of the area, not of the cells (`sample_bridge`'s latitude).
+            let area = |i: usize| if p.world { cartalith_jsmath::js_cos((90.0 - (i / gw) as f64 / (gh - 1) as f64 * 180.0).to_radians()) } else { 1.0 };
+            let n: f64 = land.iter().map(|&i| area(i)).sum();
             let cell_km2 = (p.map_width_km / gw as f64).powi(2);
             let label = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea);
             let open = cartalith_civ::column_lithology(ws.geology.column().expect("a column"), &ws.field, sea, p.peak_m);
             println!("C8|{name}|both{tag}|land_cells|{}", land.len());
-            println!("C8|{name}|both{tag}|same_class|{:.4}", land.iter().filter(|&&i| label[i] == open[i]).count() as f64 / n);
+            println!("C8|{name}|both{tag}|same_class|{:.4}", land.iter().filter(|&&i| label[i] == open[i]).map(|&i| area(i)).sum::<f64>() / n);
             // How often each class of the label is each class of the column: 7 x 7, share of the land.
-            let mut m = [[0usize; 7]; 7];
-            for &i in &land { m[label[i] as usize][open[i] as usize] += 1; }
-            for (a, r) in m.iter().enumerate() { println!("C8|{name}|both{tag}|from_{a}|{}", r.map(|c| format!("{:.4}", c as f64 / n)).join(" ")); }
+            let mut m = [[0f64; 7]; 7];
+            for &i in &land { m[label[i] as usize][open[i] as usize] += area(i); }
+            for (a, r) in m.iter().enumerate() { println!("C8|{name}|both{tag}|from_{a}|{}", r.map(|c| format!("{:.4}", c / n)).join(" ")); }
             for arm in [false, true] {
                 if !tag.is_empty() && !arm { continue; }
                 let a = format!("{}{tag}", if arm { "column" } else { "label" });
                 let say = |k: &str, v: String| println!("C8|{name}|{a}|{k}|{v}");
                 let lith = if arm { &open } else { &label };
-                let mut share = [0usize; 7];
-                for &i in &land { share[lith[i] as usize] += 1; }
-                say("classes", share.map(|c| format!("{:.4}", c as f64 / n)).join(" "));
+                let mut share = [0f64; 7];
+                for &i in &land { share[lith[i] as usize] += area(i); }
+                say("classes", share.map(|c| format!("{:.4}", c / n)).join(" "));
                 let c = civ(ws, &p, arm);
                 let slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, p.world);
                 let soil = cartalith_civ::build_soil_fertility(lith, &ws.temperature, &ws.rainfall, &slope, &ws.age_field);
-                let mut s: Vec<f64> = land.iter().map(|&i| f64::from(soil[i])).collect();
-                s.sort_by(f64::total_cmp);
-                say("soil_mean", format!("{:.4}", s.iter().sum::<f64>() / n));
-                say("soil_p90", format!("{:.4}", s[(n * 0.9) as usize]));
+                let mut s: Vec<(f64, f64)> = land.iter().map(|&i| (f64::from(soil[i]), area(i))).collect();
+                s.sort_by(|a, b| a.0.total_cmp(&b.0));
+                say("soil_mean", format!("{:.4}", s.iter().map(|a| a.0 * a.1).sum::<f64>() / n));
+                let mut below = 0.0;
+                say("soil_p90", format!("{:.4}", s.iter().find(|a| { below += a.1; below > n * 0.9 }).unwrap().0));
                 let biome = cartalith_civ::build_biome_raster(&c.water_bodies, &ws.temperature, &ws.rainfall);
                 let r = cartalith_civ::build_resource_potentials(lith, Some(&ws.boundary_type), Some(&ws.shear_field), Some(&ws.flow_discharge), Some(&biome),
                     &ws.field, &ws.rainfall, &ws.age_field, gw, gh, sea, Some(&ws.volcanic_field), true, false, p.world);
                 // Where each is found at all (share of the land), and how much there is on the average land cell.
                 for (k, v) in landmark_resource_pairs(&r) {
-                    let (mut cells, mut sum) = (0usize, 0.0);
-                    for &i in &land { if v[i] > 0.0 { cells += 1; sum += f64::from(v[i]); } }
-                    say(&format!("res_{k}"), format!("{:.4} {:.4}", cells as f64 / n, sum / n));
+                    let (mut found, mut sum) = (0.0, 0.0);
+                    for &i in &land { if v[i] > 0.0 { found += area(i); sum += f64::from(v[i]) * area(i); } }
+                    say(&format!("res_{k}"), format!("{:.4} {:.4}", found / n, sum / n));
                 }
                 let by = |k: cartalith_civ::SettlementKind| c.settlements.iter().filter(|s| s.placement.kind == k).count();
                 use cartalith_civ::SettlementKind as K;
                 say("towns", c.settlements.len().to_string());
                 say("kinds", format!("metropolis {} capital {} city {} town {} village {} hamlet {}", by(K::Metropolis), c.settlements.iter().filter(|s| s.placement.capital).count(), by(K::City), by(K::Town), by(K::Village), by(K::Hamlet)));
                 say("people_in_towns", c.settlements.iter().map(|s| s.pop as i64).sum::<i64>().to_string());
-                say("people_on_land", format!("{:.0}", land.iter().map(|&i| f64::from(c.dens[i]) * cell_km2).sum::<f64>()));
+                say("people_on_land", format!("{:.0}", land.iter().map(|&i| f64::from(c.dens[i]) * cell_km2 * area(i)).sum::<f64>()));
                 say("ways", format!("{} {}", c.ways.len(), c.sea_routes.len()));
                 for (what, pick) in [("sells", 0), ("buys", 1)] {
                     let mut t = std::collections::BTreeMap::new();

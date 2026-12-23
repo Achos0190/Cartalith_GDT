@@ -75,9 +75,10 @@ fn a_new_civilisation_is_placed_on_the_rock_that_lies_open() {
     assert_eq!((a.lithology(&ws, ws.sea_level, on.peak_m), b.lithology(&ws, ws.sea_level, on.peak_m)), (label, open));
 }
 
-/// Protects: Ruling LC item 7, Q-3. A civilisation placed before the switch keeps its rock through Recompute civilisation, to
-/// the last term of every town, although the switch is on; one placed on the column stays on it. MUTATION: `keep` left out of
-/// `rock_column` in `compute_civilisation`.
+/// Protects: Ruling LC item 7, Q-3, in all four cases. A civilisation placed before the switch keeps its rock through Recompute
+/// civilisation, to the last term of every town, although the switch is on; one placed on the column stays on it with the switch
+/// on, and with it off (a switch-on that was taken back). MUTATIONS: `keep` left out of `rock_column` in `compute_civilisation`;
+/// `opts.rock_column &&` put before a kept layer's own.
 #[test]
 fn a_kept_civilisation_keeps_the_rock_it_was_placed_on() {
     let (off, on) = (params(false), params(true));
@@ -87,7 +88,10 @@ fn a_kept_civilisation_keeps_the_rock_it_was_placed_on() {
     assert!(!now.rock_column);
     assert_eq!(towns(&was), towns(&now), "an older civilisation was read on the new rock");
     let new = civ(&ws, &on, None);
-    assert!(civ(&ws, &on, Some(kept(&new))).rock_column, "a recompute put a new civilisation back on the label");
+    let (with, without) = (civ(&ws, &on, Some(kept(&new))), civ(&ws, &off, Some(kept(&new))));
+    assert!(with.rock_column, "a recompute put a new civilisation back on the label");
+    assert!(without.rock_column, "with the switch off, a recompute put a civilisation on the column back on the label");
+    assert_eq!(towns(&with), towns(&without), "the live switch reached a kept civilisation");
 }
 
 /// Protects: a world without a rock column (a heightmap, an older project's world) keeps the label whatever the switch says, and
@@ -117,26 +121,32 @@ fn the_rock_a_civilisation_was_placed_on_is_saved() {
 }
 
 /// Protects: one rock per civilisation. Every reading of soil, stone and ore goes through [`CivData::lithology`] or
-/// `sample_bridge::civ_lithology`; the older label is called by name only where it is meant: the drawn map and its exports,
-/// fjords, and the fallback itself. A new line here needs that reason. Reads the sources, so it sees the bridges whose
-/// functions need a running Godot. MUTATION: `build_lithology` for `civ.lithology` in any bridge.
+/// `sample_bridge::civ_lithology`. The three functions behind them are called by name only where it is meant: the older label by
+/// the drawn map and its exports, fjords, and the fallback itself; the chooser (`civ_lithology`, handed `false` it is the label)
+/// and the column by those two and the driver. A new line here needs its reason. Reads the sources, so it sees the bridges
+/// whose functions need a running Godot. MUTATIONS: `build_lithology(..)` or `cartalith_civ::civ_lithology(.., false)` for
+/// `civ.lithology(..)` in any bridge.
 #[test]
-fn nothing_else_calls_the_older_rock_label() {
+fn nothing_else_chooses_a_civilisations_rock() {
+    // Calls of `build_lithology`, `civ_lithology`, `column_lithology`.
     let want = [
-        ("export_digest.rs", 1),  // a gate's own drawing of the map
-        ("export_raster.rs", 1),  // the drawn map, exported
-        ("export_session.rs", 3), // the same, and two tests of it
-        ("lib.rs", 2),            // the drawn map; Carve fjords, which asks how hard the coast is
-        ("lod_worker.rs", 1),     // the drawn map's tiles
-        ("rock_column_tests.rs", 1),
-        ("sample_bridge.rs", 5),  // the fallback, for the grid and for one cell; the fjord view; two tests
+        ("export_digest.rs", [1, 0, 0]),  // a gate's own drawing of the map
+        ("export_raster.rs", [1, 1, 0]),  // the drawn map, exported; the data maps, by the civilisation's own flag
+        ("export_session.rs", [3, 0, 0]), // the drawn map, and two tests of it
+        ("lib.rs", [2, 2, 0]),            // the drawn map; Carve fjords, which asks how hard the coast is. The driver; `CivData::lithology`
+        ("lod_worker.rs", [1, 0, 0]),     // the drawn map's tiles
+        ("rock_column_tests.rs", [1, 1, 1]), // the chooser only as text, in the test below
+        ("sample_bridge.rs", [5, 9, 1]),  // the fallback, for the grid and for one cell; the fjord view; two tests. Its own chooser, six views, two tests
     ];
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-    let mut found: Vec<(String, usize)> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "rs")).map(|p| {
+    let mut found: Vec<(String, [usize; 3])> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "rs")).map(|p| {
         let text = std::fs::read_to_string(&p).unwrap();
-        let calls = text.lines().filter(|l| !l.trim_start().starts_with("//")).map(|l| l.matches(concat!("build_lithology", "(")).count()).sum();
+        let calls = ["build_", "civ_", "column_"].map(|kind| {
+            let name = format!("{kind}lithology(");
+            text.lines().filter(|l| !l.trim_start().starts_with("//")).map(|l| l.matches(&name).count()).sum()
+        });
         (p.file_name().unwrap().to_string_lossy().into_owned(), calls)
-    }).filter(|(_, n)| *n > 0).collect();
+    }).filter(|(_, n)| *n != [0; 3]).collect();
     found.sort();
     assert_eq!(found, want.map(|(f, n)| (f.to_string(), n)));
 }
@@ -153,4 +163,5 @@ fn the_app_hands_on_the_rock_of_its_open_civilisation() {
     once("lib.rs", "rock_column: civ.rock_column,");
     once("lib.rs", "civ_rock_column: self.civ.as_ref().is_some_and(|c| c.rock_column),");
     once("export_raster.rs", "self.forced_lake_mask(), self.civ.as_ref().is_some_and(|c| c.rock_column));");
+    once("export_raster.rs", "cartalith_civ::civ_lithology(ws, sea, p.peak_m, rock_column);");
 }

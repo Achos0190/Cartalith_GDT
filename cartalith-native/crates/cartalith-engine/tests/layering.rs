@@ -1109,7 +1109,7 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("river_stroke.rs", 3411),
     ("rock_detail_bridge.rs", 55),
     // Test-only: C-8's wiring, the keep rule and the guard against a second rock.
-    ("rock_column_tests.rs", 156),
+    ("rock_column_tests.rs", 167),
     // + 72: R1.5 C-8 (as `lib.rs`): the panel and the layers read the civilisation's rock, the wildlife cache hashes it, and their tests.
     ("sample_bridge.rs", 4351),
     // 1539 + 1: R1.5 FX-08a (as `regen_keep.rs`).

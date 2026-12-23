@@ -19,8 +19,8 @@ use std::sync::Arc;
 ///
 /// Here because every input is final and none is a product of erosion or climate. The bed boundary is an absolute height, so
 /// erosion after this exposes the right rock to every reader that passes the current field. With `geology_processes` off (the
-/// app) only karst (S19c, its own switch) still writes the column: the regolith stays as made, and a rebound lifts the land and
-/// not the boundary (`stage_graph.txt`, `geology <- field`).
+/// app) karst (S19c, its own switch) still writes the column, and a rebound lifts the boundary with the land only with
+/// `rebound_lifts_beds`; the regolith stays as made (`stage_graph.txt`, `geology <- field`).
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn geology_column(
     p: &WorldParams,

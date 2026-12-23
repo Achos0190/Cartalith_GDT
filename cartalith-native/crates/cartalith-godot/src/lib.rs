@@ -5638,9 +5638,9 @@ fn compute_civilisation(
     let biome = cartalith_civ::build_biome_raster(&wb.classification, &ws.temperature, &ws.rainfall);
 
     let soil_slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, world);
-    // C-8: the finished land's own rock where the switch is on and the world has a column. A kept layer reads what it was
-    // placed on; only a new world or a re-populate changes it.
-    let rock_column = opts.rock_column && ws.geology.column().is_some() && keep.as_ref().is_none_or(|k| k.rock_column);
+    // C-8: the finished land's own rock where the world has a column. A kept layer reads what it was placed on, whatever the
+    // switch says now; only a new world or a re-populate asks the switch.
+    let rock_column = keep.as_ref().map_or(opts.rock_column, |k| k.rock_column) && ws.geology.column().is_some();
     let lithology = cartalith_civ::civ_lithology(ws, sea_level, peak_m, rock_column);
     let soil = cartalith_civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
 

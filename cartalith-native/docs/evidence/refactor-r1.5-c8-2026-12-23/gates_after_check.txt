@@ -1,0 +1,16 @@
+GT-bench CPU: DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+GT-world: 1876 lines, against the step's record: identical
+layering: test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+step's tests, engine: test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 287 filtered out; finished in 0.10s
+step's tests, civ: test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1291 filtered out; finished in 0.00s
+step's tests, app: test result: ok. 192 passed; 0 failed; 2 ignored; 0 measured; 1494 filtered out; finished in 5.70s
+stage graph: test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+clippy exit 0: diagnostics 1060 on added lines 0 
+killed: the switch is not read: a_kept_civilisation_keeps_the_rock_it_was_placed_on, a_new_civilisation_is_placed_on_the_rock_that_lies_open
+killed: a kept layer follows the switch: a_kept_civilisation_keeps_the_rock_it_was_placed_on
+killed: the switch off takes a kept layer off the column: a_kept_civilisation_keeps_the_rock_it_was_placed_on
+killed: a world without a column says it has one: a_world_without_a_column_keeps_the_label
+killed: the landmarks read the label through the chooser: nothing_else_chooses_a_civilisations_rock
+killed: the data export reads the label through the chooser: the_app_hands_on_the_rock_of_its_open_civilisation
+killed: the trade reads the label: nothing_else_chooses_a_civilisations_rock
+done
