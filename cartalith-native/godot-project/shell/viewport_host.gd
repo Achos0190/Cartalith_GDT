@@ -3749,7 +3749,6 @@ func refresh() -> void:
 		_bridge.set_river_view_size(size)
 	map_view.texture = _bridge.color_texture()
 	territory_view.texture = _bridge.territory_texture()
-	province_view.texture = _bridge.province_boundary_texture(overlay.layer_visible("coast"))
 	## A picked view survives a regenerate: same view id, new world's data.
 	## `set_debug_layer` clears itself if the new world cannot answer it.
 	set_debug_layer(_debug_view)
@@ -3762,9 +3761,7 @@ func refresh() -> void:
 	## Ruling GO's O4: the drawn border line rides with the territory wash.
 	if overlay.has_method("set_border_lines"):
 		overlay.set_border_lines(_bridge.border_lines())
-	## Ruling HR: the province line, with the provinces layer.
-	if overlay.has_method("set_province_lines"):
-		overlay.set_province_lines(_bridge.province_lines(), province_view.texture == null)
+	_refresh_province_lines()
 	## Ruling HV: the coastline, after the borders it must not double.
 	_refresh_coast_lines()
 	refresh_urban_boxes()
@@ -4012,14 +4009,24 @@ func refresh_settlement_traits() -> void:
 ## Re-reads what the claim grid draws, after an edit that moved claimed cells, without `refresh()`'s camera reset: the
 ## wash, the national border lines, and the coast (whose runs along a border are left out of the stroke, so its trace is
 ## marked stale and made again when next drawn). The wash alone was refreshed until 2026-12-22, so after a faction was
-## removed or the Timeline's year changed, the lines still ran round the claims of before. The province lines are not
-## here: a claim edit does not move provinces.
+## removed or the Timeline's year changed, the lines still ran round the claims of before. The province lines come too
+## (FX-16d): they are the seams INSIDE a faction's land, so every claim edit can move them, and Recompute, a place that
+## changes faction with its land, a sphere made a faction and Clear territory cut the provinces themselves anew.
 func refresh_territory() -> void:
 	if not _engine_readable():
 		return
 	territory_view.texture = _bridge.territory_texture()
 	overlay.set_border_lines(_bridge.border_lines())
+	_refresh_province_lines()
 	_refresh_coast_lines()
+
+## Ruling HR: reads the province line again, in the one of its two forms this world has: smoothed polylines, or the raster
+## of a world whose provinces do not follow the terrain (`province_boundary_texture`, null for the others). The caller must
+## have checked `_engine_readable()`.
+func _refresh_province_lines() -> void:
+	province_view.texture = _bridge.province_boundary_texture(overlay.layer_visible("coast"))
+	if overlay.has_method("set_province_lines"):
+		overlay.set_province_lines(_bridge.province_lines(), province_view.texture == null)
 
 ## Push the bridge's faction colours, and which of them the user picked by hand (Ruling BX item 2),
 ## into the overlay. The custom flags go first so the restyle `set_faction_colors()` runs already

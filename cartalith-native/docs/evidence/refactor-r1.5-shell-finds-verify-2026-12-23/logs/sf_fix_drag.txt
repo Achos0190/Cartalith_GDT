@@ -1,0 +1,29 @@
+SF ok   fit view: the frame is the fully redrawn one
+SF ok   fit view: control, the colour is on the map
+SF ok   with every civil layer on: the frame is the fully redrawn one
+SF ok   with every civil layer on: control, the colour is on the map
+SF ok   Political control shown: the frame is the fully redrawn one
+SF ok   Political control shown: control, the colour is on the map
+SF ok   release: the frame is the fully redrawn one
+SF ok   Cancel: the frame is the fully redrawn one
+SF ok   Cancel: control, the colour is on the map
+SF ok   Reset: the frame is the fully redrawn one
+SF ok   Reset: control, the colour is on the map
+SF ok   ghosts and new places marked: the frame is the fully redrawn one
+SF ok   ghosts and new places marked: control, the colour is on the map
+SF ok   closer in, x6.0: the frame is the fully redrawn one
+SF ok   closer in, x6.0: control, the colour is on the map
+SF ok   closer in, x4.0: the frame is the fully redrawn one
+SF ok   closer in, x4.0: control, the colour is on the map
+SF FAIL in the frame of a zoom step: the frame is the fully redrawn one  -- 93720 pixels
+SF ok   in the frame of a zoom step: control, the colour is on the map
+SF FAIL in the frame of a pan: the frame is the fully redrawn one  -- 3463 pixels
+SF ok   in the frame of a pan: control, the colour is on the map
+SF ok   settlements off during the drag, then on: the frame is the fully redrawn one
+SF ok   settlements off during the drag, then on: control, the colour is on the map
+NOTE ["looks", 0]
+SF ok   a pin treatment set: the frame is the fully redrawn one
+NOTE ["3D view", true, "a tick changes it", false, "opened again it is the same", true]
+SF ok   back from 3D: the frame is the fully redrawn one
+SF ok   back from 3D: control, the colour is on the map
+SF RESULT FAIL checks=26 fails=2

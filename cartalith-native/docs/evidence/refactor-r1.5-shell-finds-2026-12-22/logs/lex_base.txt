@@ -1,0 +1,3 @@
+LEX ok   control: the picture stored by the timer is back  -- ["alpha"]
+LEX FAIL the picture imported just before the generation is back  -- ["alpha"]
+LEX RESULT FAIL

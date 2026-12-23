@@ -520,9 +520,14 @@ static func default_gpu_on() -> bool:
 
 ## Joins a still-running worker thread so quitting mid-generate never frees
 ## `world_gen` out from under it. Must not return with a started `Thread` unjoined.
+##
+## The engine is free from here on, so `generating` says so: this node leaves the tree before its parent, whose own
+## `_exit_tree` then writes the asset library (`DccApp.flush_library_store`). While the flag stayed up that write was
+## refused, and a picture imported just before the run was lost (FX-17b). It adds no wait: the join above is the only one.
 func _exit_tree() -> void:
 	if _thread != null and _thread.is_started():
 		_thread.wait_to_finish()
+	generating = false
 
 ## One line into logcat under the tracing target `cartalith-gen`, whose logcat tag is the module path `cartalith_godot::progress_bridge` (read with `adb logcat -v time | grep cartalith_godot`), beside the engine's own step
 ## lines (`gen_watch.rs`; 004 hang report, 2026-11-30). Safe while the worker holds `world_gen`: it goes through the
@@ -7167,18 +7172,19 @@ func route_delete(index: int) -> bool:
 	mark_world_dirty()
 	return world_gen.route_delete(index)
 
-## CM-7 (`MAP_CONTEXT_SCOPE.md` §9.2, Ruling BA): the way under a grid point,
-## within `radius_cells` of its drawn curve -- `{store, index, way_type, km,
-## manual, x, y, dist}` plus `name` when it has one, or `{}`. Read-only.
+## CM-7 (`MAP_CONTEXT_SCOPE.md` §9.2, Ruling BA): every way under a grid point, nearest first,
+## within `radius_cells` of its drawn curve -- `{store, index, way_type, km, manual, village_addon,
+## x, y, dist}` plus `tid` and `name` when it has them, or `[]`. Read-only. The engine does not know which ways the map
+## leaves out: offer only one `map_overlay.gd::way_drawn` answers true for (FX-16c).
 ## `store` is "generated", "sea_lane" or "manual"; `way_get`/`way_delete` take
 ## the same pair. `context_pick_bridge.rs` carries the rest.
 ##
 ## Answers its empty default while `generating`: the worker holds `WorldGen`, and any
 ## `#[func]` call then is the `bind() failed` panic (see `param_get`).
-func way_pick(gx: float, gy: float, radius_cells: float) -> Dictionary:
-	if generating or not _has("way_pick"):
-		return {}
-	return world_gen.way_pick(gx, gy, radius_cells)
+func way_pick_all(gx: float, gy: float, radius_cells: float) -> Array:
+	if generating or not _has("way_pick_all"):
+		return []
+	return world_gen.way_pick_all(gx, gy, radius_cells)
 
 ## One way, whole, with its stored control points -- `{}` for an unknown pair.
 ##

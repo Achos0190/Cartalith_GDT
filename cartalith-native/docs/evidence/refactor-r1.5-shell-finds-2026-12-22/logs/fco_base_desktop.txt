@@ -1,0 +1,9 @@
+FCO ok   control: Recompute moved the engine's province lines  -- 3 lines, then 0
+FCO FAIL Recompute civilisation: the province lines are the engine's  -- 3 lines against 0
+FCO FAIL no faction left: the province lines are the engine's  -- 3 lines against 0
+FCO FAIL a sphere made a faction: the province lines are the engine's  -- 3 lines against 0
+FCO FAIL undone: the province lines are the engine's  -- 3 lines against 0
+FCO FAIL redone: the province lines are the engine's  -- 3 lines against 0
+FCO FAIL year 0 on the strip: the province lines are the engine's  -- 3 lines against 0
+FCO FAIL year 100 on the strip: the province lines are the engine's  -- 3 lines against 0
+FCO RESULT FAIL checks=117 fails=7

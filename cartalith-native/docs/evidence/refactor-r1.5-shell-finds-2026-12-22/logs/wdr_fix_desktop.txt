@@ -1,0 +1,27 @@
+WDR form phone=false tablet=false ways=235
+WDR ok   fit view: no way is offered that is not drawn  -- 0 of 50 presses  
+WDR ok   fit view: a way that is drawn is offered  -- 50 of 50 presses
+WDR ok   control: with everything on every press offers a way  -- 50 of 50
+WDR ok   highway off: no way is offered that is not drawn  -- 0 of 15 presses  
+WDR ok   highway off: a way that is drawn is offered  -- 50 of 50 presses
+WDR ok   regional off: no way is offered that is not drawn  -- 0 of 50 presses  
+WDR ok   regional off: a way that is drawn is offered  -- 50 of 50 presses
+WDR ok   road off: no way is offered that is not drawn  -- 0 of 15 presses  
+WDR ok   road off: a way that is drawn is offered  -- 50 of 50 presses
+WDR ok   track off: no way is offered that is not drawn  -- 0 of 9 presses  
+WDR ok   track off: a way that is drawn is offered  -- 50 of 50 presses
+WDR ok   ancient off: no way is offered that is not drawn  -- 0 of 50 presses  
+WDR ok   ancient off: a way that is drawn is offered  -- 50 of 50 presses
+WDR ok   control: the card of a drawn way offers its Delete  -- ["highway “Luculpjunlucara → Saemirafaeieldell” · way", "", "OBJECT", "Inspect highway “Luculpjunlucara → Saemirafaeieldell”", "Open Mirelle…", "Claim for Mirelle", "Political history of Mirelle", "", "Delete highway “Luculpjunlucara → Saemirafaeieldell” — generated; Generate roads brings it back", "", "PLACE HERE", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event to timeline here", "", "GO / MEASURE", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "", "INFO", "Copy coordinate", "Info here (settlement & ecology)"]
+WDR ok   the card there offers nothing about it once its type is off  -- ["Inspect highway “Luculpjunlucara → Saemirafaeieldell”", "Delete highway “Luculpjunlucara → Saemirafaeieldell” — generated; Generate roads brings it back"], then ["Here", "", "OBJECT", "Open Mirelle…", "Claim for Mirelle", "Political history of Mirelle", "", "PLACE HERE", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event to timeline here", "", "GO / MEASURE", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "", "INFO", "Copy coordinate", "Info here (settlement & ecology)"]
+WDR ok   Ways & routes off: no way is offered that is not drawn  -- 0 of 50 presses  
+WDR ok   control: a sea lane is offered
+WDR ok   Sea lanes off: none is offered
+WDR ok   control: the ways are back in the world  -- 10
+WDR ok   Exist only: no way is offered that is not drawn  -- 0 of 24 presses  
+WDR ok   Exist only: a way that is drawn is offered  -- 50 of 50 presses
+WDR ok   control: the lost ways are drawn as ghosts  -- { "added": 0, "ghosts": 0, "ghost_ways": 8 }
+WDR ok   Ghost removed: no way is offered that is not drawn  -- 0 of 24 presses  
+WDR ok   Ghost removed: a way that is drawn is offered  -- 50 of 50 presses
+WDR ok   control: with the filters off they are offered again
+WDR RESULT PASS checks=25 fails=0
