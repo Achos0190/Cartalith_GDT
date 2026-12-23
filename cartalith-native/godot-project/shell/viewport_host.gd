@@ -948,6 +948,9 @@ func _apply_river_paint() -> void:
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	## A dialog that opens during a pan gets the button's release instead of this node, and the map then followed the mouse
+	## with no button down once it closed. Opening takes the focus from the main window, so a pan ends there.
+	get_window().focus_exited.connect(func(): _panning = false)
 
 	## `_camera`'s own logical `size` always equals the viewport's real size
 	## (full-rect, same as before) -- `scale`/`position` handle zoom/pan on top

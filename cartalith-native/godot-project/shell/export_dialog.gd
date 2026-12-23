@@ -204,6 +204,10 @@ var _runner: Node = null
 ## freed for `tools/print_sheet_drive.gd`'s check. Never read to size anything.
 var last_symbol_gain := 0.0
 var _running := false
+
+## True while a picture is being written. For the exit question (`DccApp._exit_words`).
+func is_exporting() -> bool:
+	return _running
 ## The last `bridge.generating` this dialog drew, so `_process` redraws only on a change.
 var _was_generating := false
 

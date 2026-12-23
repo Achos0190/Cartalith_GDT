@@ -6697,14 +6697,29 @@ func _capture_preview_png() -> PackedByteArray:
 	var rect: Rect2 = get_viewport().get_final_transform() * viewport.get_global_rect()
 	if rect.size.x < 1.0 or rect.size.y < 1.0:
 		return PackedByteArray()
-	var img := get_viewport().get_texture().get_image()
-	if img == null:
-		return PackedByteArray()
+	var root := get_viewport()
 	var region := Rect2i(Vector2i(rect.position), Vector2i(rect.size)) \
-		.intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+		.intersection(Rect2i(Vector2i.ZERO, Vector2i(root.get_texture().get_size())))
 	if region.size.x < 1 or region.size.y < 1:
 		return PackedByteArray()
-	img = img.get_region(region)
+	## A second look at the shell's own canvas, not a copy of the screen: dialogs, menus and the busy card are drawn on
+	## canvases of their own and so are not in it. Until 2026-12-23 it was the last frame, and the project's picture showed
+	## whatever lay over the map, with "Save and exit" always the exit question. `force_draw(false)` draws it now and does
+	## not present a frame, so nothing flickers.
+	var cam := SubViewport.new()
+	cam.size = region.size
+	cam.disable_3d = true
+	cam.world_2d = root.find_world_2d()
+	cam.canvas_transform = Transform2D(0.0, -Vector2(region.position)) * root.get_final_transform() * root.canvas_transform
+	cam.canvas_item_default_texture_filter = root.canvas_item_default_texture_filter
+	cam.msaa_2d = root.msaa_2d
+	cam.render_target_update_mode = SubViewport.UPDATE_ONCE
+	root.add_child(cam)
+	RenderingServer.force_draw(false)
+	var img := cam.get_texture().get_image()
+	cam.free()
+	if img == null:
+		return PackedByteArray()
 	var w := img.get_width()
 	var h := img.get_height()
 	var scale: float = float(PREVIEW_THUMBNAIL_MAX_PX) / float(maxi(w, h))
@@ -6724,9 +6739,8 @@ func _capture_preview_png() -> PackedByteArray:
 ## it explicitly, matching ruling 28's own default.
 ##
 ## `preview_override` (2026-10-12, `_write_project_busy`): a thumbnail captured by the caller. Null
-## (every direct caller) captures it here, as before. The busy path must capture BEFORE the busy
-## overlay is shown, because `_capture_preview_png()` reads the last drawn frame -- which, once
-## the overlay is up, is the scrim and the card, not the map.
+## (every direct caller) captures it here, as before. The busy path captures it first, so the picture is
+## the map as it was when the user pressed Save.
 func _write_project(path: String, then: Callable = Callable(), include_lod_tiles: bool = false,
 		preview_override: Variant = null) -> void:
 	var documents := _project_documents()
@@ -6767,8 +6781,20 @@ func _write_project(path: String, then: Callable = Callable(), include_lod_tiles
 ## nests under it through the depth counter. `_write_project` itself stays synchronous for its
 ## direct callers (probes write then immediately reopen).
 func _write_project_busy(path: String, then: Callable = Callable(), include_lod_tiles: bool = false) -> void:
+	_commit_typed_text()
 	var preview := _capture_preview_png()
 	await busy_run("saving project…", _write_project.bind(path, then, include_lod_tiles, preview))
+
+## Takes over text that was typed but not entered, in every open window, before a save: the shell's fields write on losing
+## the focus, and neither a menu nor the exit question takes it from them. Must run before the project's documents are gathered.
+func _commit_typed_text() -> void:
+	var open: Array = [get_viewport()]
+	open.append_array(get_viewport().get_embedded_subwindows())
+	open.append_array(PopoutHost.native_windows(get_tree()))
+	for vp in open:
+		var field = (vp as Viewport).gui_get_focus_owner()
+		if field is LineEdit or field is TextEdit:
+			field.release_focus()
 
 ## `_load_project` under the busy overlay ("opening project…"), returning its success bool (false
 ## if the call aborted). For Recent worlds, Revert and, since 2026-11-14, both pickers' world
@@ -7223,7 +7249,7 @@ func _back_exhausted() -> void:
 	if not (bridge.has_world or bridge.regenerate_held()):
 		get_tree().quit()
 		return
-	confirm_unsaved_world("Exit Cartalith", "Exit the app?", "Discard and exit",
+	confirm_unsaved_world("Exit Cartalith", _exit_words(), "Discard and exit",
 		"Save and exit", func(): get_tree().quit())
 
 ## The exit prompt raised by the system close, while it is outstanding. `null`
@@ -7292,11 +7318,11 @@ func _close_requested() -> void:
 		_quit_prompt.grab_focus()
 		return
 	if _would_quit_immediately():
-		get_tree().quit()
+		_leave_app()
 		return
 	_quit_asked = true
 	_quit_prompt = _ask_exit_while_busy() if busy_overlay != null and busy_overlay.is_blocking() \
-		else confirm_unsaved_world("Exit Cartalith", "Exit the app?",
+		else confirm_unsaved_world("Exit Cartalith", _exit_words(),
 			"Discard and exit", "Save and exit", func(): get_tree().quit())
 	if not (is_instance_valid(_quit_prompt) and _quit_prompt.visible):
 		get_tree().quit()
@@ -7305,7 +7331,22 @@ func _close_requested() -> void:
 		_quit_prompt = null
 		_quit_asked = false)
 
-## The exit question while the app is busy (a generation, an export, a save). The ordinary one cannot be asked then: its Save
+## The last line of the exit question: a picture export works between frames, is not "busy", and ends with the app.
+func _exit_words() -> String:
+	if export_dialog != null and export_dialog.is_exporting():
+		return "A map picture is still being exported. If you exit now, it stops. Exit the app?"
+	return "Exit the app?"
+
+## Ends the app without a question. During a run the exit waits for the worker (`EngineBridge._exit_tree`), up to tens of
+## seconds in which nothing is drawn, so the busy card says so first, in a frame that is on screen before the wait begins.
+func _leave_app() -> void:
+	if busy_overlay != null and busy_overlay.is_blocking():
+		busy_overlay.show_closing()
+		for i in BusyOverlay.PAINT_FRAMES:
+			await get_tree().process_frame
+	get_tree().quit()
+
+## The exit question while the app is busy (a generation, a save). The ordinary one cannot be asked then: its Save
 ## needs the engine, which the worker holds, and `busy_overlay.gd` takes the input of every window but one marked
 ## `ABOVE_BUSY`. So this one offers to leave without saving or to keep waiting (also Enter and Escape), and the moment the app is
 ## idle again the ordinary question takes its place. Returns the dialog, for `_close_requested`. Must never touch the engine.
@@ -7315,7 +7356,7 @@ func _ask_exit_while_busy() -> AcceptDialog:
 	dlg.set_meta(BusyOverlay.ABOVE_BUSY, true)
 	DccWidgets.modal_prose(card["body"], "Cartalith is still busy, so nothing can be saved until it is done. Exit the app anyway?")
 	DccWidgets.modal_choices(card, {
-		"destructive": {"text": "Discard and exit", "on": func(): get_tree().quit()},
+		"destructive": {"text": "Discard and exit", "on": _leave_app},
 		"safe": {"text": "Keep waiting", "on": func(): pass},
 	})
 	dlg.visibility_changed.connect(func():

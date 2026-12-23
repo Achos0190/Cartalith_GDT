@@ -16,6 +16,10 @@ extends Node
 ##   busy       x during a regenerate: a question that can be answered; it becomes the ordinary one when the run is over.
 ##   busy_exit  x during a regenerate, "Discard and exit" ends the app.
 ##   first_run  x during a first generation (nothing to lose) ends the app.
+##   save       "Save and exit" over a dialog with a name typed but not entered: the name is saved, and the project's picture is
+##              the map, without the dialog or the question.
+##   export     x while a map picture is exported: the question says that the export stops; afterwards it no longer does.
+## `busy_exit` and `first_run` add 60 pictures to the asset library just before the run; all must be on disk at the end.
 ## `CLOSEBUTTON_SHOT=<file.png>` in the environment saves the question of the leg `busy`.
 ## A leg that ends the app has passed only if `CLOSED BY` is printed and the exit code is 0. Exit 1 = a check failed, 2 = could
 ## not run, 3 = the watchdog.
@@ -30,6 +34,14 @@ var _leg := "world"
 var _ending := false
 var _spy: Spy
 var _close_seen := 0
+## What `_exit_tree` still has to check once the shell is gone: "" nothing, "lib" the pictures, "save" the project's file.
+var _after := ""
+var _ref: Image
+var _name_saved := ""
+## Clicks into a dialog that lay under the question; 0 at the end of the walk would mean the check never ran.
+var _under := 0
+
+const PICTURES := 60
 
 ## Counts the presses and keys that get past a dialog into the shell. First in the shell, so it hears an event last.
 class Spy extends Node:
@@ -62,7 +74,20 @@ func _finish() -> void:
 
 ## Said when the app ends without the probe having asked for it: the close did it.
 func _exit_tree() -> void:
-	if _ending:
+	if _ending and _after == "lib":
+		var n := DirAccess.get_files_at("user://asset_library/img").size()
+		_ok("all pictures added just before the run are on disk", n == PICTURES, "%d of %d" % [n, PICTURES])
+	if _ending and _after == "save":
+		_ok("the name that was typed but not entered was saved", _name_saved.contains("Zyx"), _name_saved)
+		var z := ZIPReader.new()
+		var got := Image.new()
+		if z.open(_project()) == OK: got.load_png_from_buffer(z.read_file("preview.png"))
+		var d := _differ(got, _ref)
+		_ok("the project's picture is the map alone", d >= 0.0 and d < 2.0, "mean difference %.2f" % d)
+	if _ending and _fails > 0:
+		print("RESULT FAIL  CLOSED BY the x  checks=%d fails=%d" % [_checks, _fails])
+		get_tree().quit(1)
+	elif _ending:
 		print("CLOSEBTN ok    the x ended the app\nRESULT PASS  CLOSED BY the x  checks=%d fails=%d" % [_checks + 1, _fails])
 
 
@@ -101,6 +126,68 @@ func _key(code: Key) -> void:
 		k.pressed = down
 		get_window().push_input(k)
 		await _frames(2)
+
+
+## One wheel notch up at `at`, over the map unless something is in between.
+func _wheel(at: Vector2) -> void:
+	for down in [true, false]:
+		var b := InputEventMouseButton.new()
+		b.button_index = MOUSE_BUTTON_WHEEL_UP
+		b.pressed = down
+		b.factor = 1.0
+		b.position = at
+		b.global_position = at
+		get_window().push_input(b)
+	await _frames(2)
+
+
+## A point of dialog `w` that the question `q` over it leaves free, in window pixels, or INF.
+func _inside_only(w: Window, q: Window) -> Vector2:
+	var cover := Rect2(Vector2(q.position) - Vector2(8, 40), Vector2(q.size) + Vector2(16, 48))
+	var r := Rect2(w.position, w.size).grow(-14)
+	for p in [r.position, r.end, Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), Vector2(r.position.x, r.get_center().y), Vector2(r.get_center().x, r.end.y)]:
+		if r.size.x > 0 and r.size.y > 0 and not cover.has_point(p): return get_window().get_final_transform() * p
+	return Vector2.INF
+
+
+## Where the leg `save` puts its project: the scratch profile.
+func _project() -> String:
+	return OS.get_environment("APPDATA").replace("\\", "/").path_join("closebutton.ctl")
+
+
+## The map's part of the frame on screen, dialogs and all, at the size of a project's picture. Its own reading, not the app's.
+func _on_screen() -> Image:
+	await RenderingServer.frame_post_draw
+	var img := get_window().get_texture().get_image()
+	img = img.get_region(Rect2i(get_window().get_final_transform() * app.viewport.get_global_rect()))
+	var k := 256.0 / maxf(img.get_width(), img.get_height())
+	img.resize(maxi(1, roundi(img.get_width() * k)), maxi(1, roundi(img.get_height() * k)), Image.INTERPOLATE_LANCZOS)
+	return img
+
+
+## Mean difference of two pictures per channel (0 to 255), or -1 when they cannot be compared.
+func _differ(a: Image, b: Image) -> float:
+	if a == null or b == null or a.get_size() != b.get_size() or a.is_empty(): return -1.0
+	a.convert(Image.FORMAT_RGB8)
+	b.convert(Image.FORMAT_RGB8)
+	var x := a.get_data()
+	var y := b.get_data()
+	var t := 0
+	for i in x.size(): t += absi(x[i] - y[i])
+	return float(t) / x.size()
+
+
+## Adds `PICTURES` small pictures to the asset library, for the run that starts in the same frame.
+func _add_pictures() -> void:
+	var n := 0
+	for i in PICTURES:
+		var img := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = i
+		for k in 3000: img.set_pixel(rng.randi() % 256, rng.randi() % 256, Color(rng.randf(), rng.randf(), rng.randf()))
+		n += int(bool(app.bridge.as_pin_add("close %d" % i, "#aa3322", img.save_png_to_buffer()).get("ok", false)))
+	_ok("CONTROL: the pictures were added", n == PICTURES, str(n))
+	_after = "lib"
 
 
 ## The middle of `c` in window pixels, whichever embedded window it lies in.
@@ -151,9 +238,22 @@ func _x_over(w: Window, what: String) -> void:
 	_ok("... on top of everything and with the keyboard", subs[-1] == q and q.has_focus(), "top=%s" % subs[-1].title)
 	_ok("... and the dialog under it is still open", is_instance_valid(w) and w.visible)
 	_spy.n = 0
+	var zoom: float = app.viewport._zoom
 	await _click(_outside())
 	await _key(KEY_F9)
+	await _wheel(_outside())
 	_ok("... and a click beside it and a key do not reach the shell", _spy.n == 0, "%d events" % _spy.n)
+	## The map reads the wheel in its own `_input`, before `_spy`: this is what says that the gate is asked first.
+	_ok("... and the wheel does not reach the map", app.viewport._zoom == zoom)
+	var at := _inside_only(w, q)
+	if excl and at != Vector2.INF:
+		var heard := [0]
+		var hear := func(e: InputEvent): heard[0] += int(e is InputEventMouseButton)
+		w.window_input.connect(hear)
+		await _click(at)
+		_ok("... and the dialog under it hears no click", heard[0] == 0, "%d" % heard[0])
+		w.window_input.disconnect(hear)
+		_under += 1
 	var cancel := _button(q, "Cancel")
 	if not _ok("CONTROL: the question has its Cancel", cancel != null): return
 	await _click(_mid(cancel))
@@ -207,6 +307,7 @@ func _ready() -> void:
 		"welcome_alt": await _leg_welcome("alt")
 		"first_run":
 			await _put_away(_shown()[0])
+			_add_pictures()
 			_run(1200, 768)
 			await _frames(30)
 			_ok("CONTROL: the app is generating and has no world", app.bridge.generating and not app.bridge.has_world)
@@ -218,6 +319,8 @@ func _ready() -> void:
 			await _until_idle()
 			if not _ok("CONTROL: there is a world", app.bridge.has_world): return _finish()
 			if _leg == "world": await _leg_world(start)
+			elif _leg == "save": await _leg_save()
+			elif _leg == "export": await _leg_export()
 			else: await _leg_busy()
 
 
@@ -282,6 +385,10 @@ func _leg_world(start: Window) -> void:
 			seen[w.get_instance_id()] = true
 			await _put_away(w)
 	_ok("CONTROL: the walk opened windows", seen.size() >= 10, "%d" % seen.size())
+	_ok("CONTROL: dialogs under the question were clicked", _under > 0 or DccTheme.is_phone(), "%d" % _under)
+	var zoom: float = app.viewport._zoom
+	await _wheel(get_window().get_final_transform() * app.viewport.get_global_rect().get_center())
+	_ok("CONTROL: with nothing open the wheel zooms the map", app.viewport._zoom != zoom)
 	## What the walk leaves out.
 	app.open_welcome()
 	var again := _top()
@@ -317,6 +424,7 @@ func _top() -> Window:
 
 
 func _leg_busy() -> void:
+	if _leg == "busy_exit": _add_pictures()
 	_run(1201, 768)
 	while not app.busy_overlay.is_blocking(): await get_tree().process_frame
 	await _frames(6)
@@ -328,6 +436,13 @@ func _leg_busy() -> void:
 		var out := _button(app._quit_prompt, "Discard and exit")
 		if not _ok("CONTROL: it offers to leave", out != null and app.bridge.generating): return _finish()
 		_ending = true
+		var drawn := [0]
+		out.pressed.connect(func(): drawn[0] = Engine.get_frames_drawn())
+		## Seen from the shell's own exit: the words were up for at least one whole frame before the wait began.
+		app.tree_exiting.connect(func(): _ok("the card said that the app is closing", app.busy_overlay._label == "closing…" and Engine.get_frames_drawn() > drawn[0], "%s, %d frames" % [app.busy_overlay._label, Engine.get_frames_drawn() - drawn[0]]))
+		if OS.get_environment("CLOSEBUTTON_SHOT") != "":
+			RenderingServer.frame_post_draw.connect(func():
+				if app.busy_overlay._label == "closing…": get_window().get_texture().get_image().save_png(OS.get_environment("CLOSEBUTTON_SHOT")))
 		await _click(_mid(out))
 		await get_tree().create_timer(120.0).timeout
 		_ending = false
@@ -349,3 +464,69 @@ func _leg_busy() -> void:
 	_ok("the run is over: the ordinary question has taken its place", await _question() and app._quit_prompt != first and _button(app._quit_prompt, "Save and exit") != null)
 	_ok("... and the run was not disturbed", app.bridge.has_world)
 	_finish()
+
+
+func _leg_save() -> void:
+	app._write_project(_project())
+	await _frames(20)
+	_ref = await _on_screen()
+	app.open_faction_roster()
+	await _frames(25)
+	var w := _top()
+	var field: LineEdit = null
+	for l in w.find_children("*", "LineEdit", true, false):
+		if field == null and l.is_visible_in_tree() and l.editable and l.text.length() > 3: field = l
+	if not _ok("CONTROL: the roster has a name field", field != null): return _finish()
+	field.grab_focus()
+	field.edit()
+	field.insert_text_at_caret("Zyx")
+	var with_dialog: Image = await _on_screen()
+	_ok("CONTROL: with the dialog the screen shows another picture", _differ(with_dialog, _ref) > 5.0, "%.2f" % _differ(with_dialog, _ref))
+	_ok("CONTROL: the name is typed and not taken", field.text.contains("Zyx") and not _faction_names().contains("Zyx"))
+	_post()
+	if not _ok("x: the question comes", await _question()): return _finish()
+	await _frames(6)
+	app.bridge.project_saved.connect(func(_p): _name_saved = _faction_names())
+	_after = "save"
+	_ending = true
+	await _click(_mid(_button(app._quit_prompt, "Save and exit")))
+	await get_tree().create_timer(60.0).timeout
+	_ending = false
+	_ok("Save and exit ends the app", false)
+	_finish()
+
+
+## Every faction's name as the engine holds it.
+func _faction_names() -> String:
+	return str(app.bridge.world_gen.get_factions())
+
+
+func _leg_export() -> void:
+	var d = app.open_export_dialog()
+	await _frames(20)
+	var big := 0
+	for i in d._widths.size():
+		if not d._sizes.is_item_disabled(i) and d._widths[i] > d._widths[big] and d._widths[i] <= 8192: big = i
+	d._sizes.select(big)
+	d.set_destination(OS.get_environment("APPDATA").path_join("closebutton.png"))
+	d._begin_export()
+	await _frames(12)
+	if not _ok("CONTROL: an export is running", d._running): return _finish()
+	_post()
+	if not _ok("x during an export: the question comes", await _question()): return _finish()
+	await _frames(4)
+	_ok("... and says that the export stops", d._running and _words().contains("still being exported"), _words().left(200))
+	await _click(_mid(_button(app._quit_prompt, "Cancel")))
+	await _frames(6)
+	_ok("... Cancel leaves the export alone", d._running or d._bar.value >= d._bar.max_value)
+	while d._running: await get_tree().process_frame
+	_post()
+	_ok("x after it: the question no longer says so", await _question() and not _words().contains("exported"), _words().left(200))
+	_finish()
+
+
+## The exit question's text.
+func _words() -> String:
+	var out := PackedStringArray()
+	for l in app._quit_prompt.find_children("*", "Label", true, false): out.append(String(l.text))
+	return " | ".join(out)

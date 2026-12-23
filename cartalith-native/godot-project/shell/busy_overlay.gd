@@ -286,6 +286,18 @@ func busy_run(label: String, work: Callable) -> Variant:
 	hide_busy()
 	return result
 
+## Says that the app is closing, in place of what the card says now. For the last frames before the process ends, in which
+## nothing moves any more, so it leaves stage mode; it must not be used where the app goes on.
+func show_closing() -> void:
+	_stage_mode = false
+	_label = "closing…"
+	_message = "Waiting for the current work to stop. This can take a moment."
+	_since_rotate = 0.0
+	queue_redraw()
+	for m in _mirrors.values():
+		if is_instance_valid(m):
+			(m as Control).queue_redraw()
+
 ## True while input is being swallowed: some source is held and the overlay is enabled.
 func is_blocking() -> bool:
 	return enabled and _depth > 0
