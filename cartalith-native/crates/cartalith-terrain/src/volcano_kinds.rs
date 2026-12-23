@@ -280,15 +280,13 @@ pub fn settle_calderas(field: &mut [f32], floors: &[(usize, f32)], sea: f64, m_p
     let (keep, limit) = (CALDERA_KEPT_DEPTH_M, CALDERA_SEA_DEPTH_M);
     let depth = |h: f32| (sea - f64::from(h)) * m_per_unit;
     let deepest = floors.iter().map(|f| depth(field[f.0])).fold(0.0, f64::max);
-    if deepest <= limit {
-        return;
-    }
     let per_log = (limit - keep) / js_log(deepest / keep);
     for &(i, before) in floors {
         let d = depth(field[i]);
         if d > keep {
-            // `min`: just past `keep` the curve may run deeper than the floor itself.
-            let to = (keep + per_log * js_log(d / keep)).min(d);
+            // The `max`: just past `keep`, and all along in a world whose deepest floor is no deeper than `limit`, the curve runs deeper than the
+            // floor itself, which then stays.
+            let to = keep + per_log * js_log(d / keep);
             field[i] = ((sea - to / m_per_unit).min(f64::from(before)) as f32).max(field[i]);
         }
     }
@@ -1360,7 +1358,7 @@ mod tests {
     /// Protects (C-9, Ruling LC item 51): the depth of such a floor, against literals: the deepest, 5 400 m, comes to 300; 600 m to 189.8
     /// (100 + 200 ln 6 / ln 54) and 100 and 3 m stay, so the order holds; a sea floor that lay at 1 000 m goes back there and not above; a cell above the sea by
     /// now, and one not listed, stay. A world whose deepest is 299 m does not change; in one of 320 m no floor sinks.
-    /// MUTATIONS: the limit at 600; the kept depth at 50; `.min(d)`, `.min(before)` or `deepest <= limit` left out; red.
+    /// MUTATIONS: the limit at 600; the kept depth at 50; `.max(field[i])` or `.min(before)` left out; red.
     #[test]
     fn a_caldera_floor_gets_a_real_calderas_depth() {
         let run = |deep: &[f64], floors: &[(usize, f64)]| -> Vec<f64> {

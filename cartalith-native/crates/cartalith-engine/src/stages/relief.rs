@@ -690,3 +690,35 @@ pub(crate) fn old_volcano_kinds(
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S13 old volcano kinds", "field" => field, "volcanic_field" => volcanic_field, "super_site" => format!("{super_site:?}"), "edifices" => format!("{:?}", volcano_trace.as_ref().map(|t| &t.edifices)));
     (super_site, floors)
 }
+
+/// What S13 hands S24 of a caldera under the sea. The rest of it is tested through whole worlds (`tests/engine_it/caldera_sea.rs`);
+/// of 250 small planets none had such a caldera over the date line, so that is held here.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cartalith_terrain::{EdificeKind, PlacedEdifice, VolcanicSetting, VolcanoTrace};
+
+    /// Protects (C-9): a caldera over a planet's date line gives its floor on both sides, and those cells alone leave the hold; without the switch
+    /// there is no floor and the hold stays whole. MUTATIONS: `wrap` as `false` in `calderas_below_the_sea`'s call; `held[f.0] = false` left out; red.
+    #[test]
+    fn a_caldera_over_the_date_line_leaves_the_hold_on_both_sides() {
+        const GW: usize = 96;
+        const GH: usize = 48;
+        let run = |switch: bool| {
+            let mut p = WorldParams::defaults(GW, GH, 1);
+            (p.world, p.seam_fit, p.collapse_below_sea, p.map_width_km) = (true, true, switch, 800.0);
+            (p.volc.kind_caldera, p.volc.edifice_model, p.volc.morphometry) = (true, true, true);
+            let mut t = VolcanoTrace::new(GW * GH);
+            // An old arc cone that still has its summit crater: S13 makes a caldera of it.
+            t.edifices.push(PlacedEdifice { setting: VolcanicSetting::Arc, cx: 1.0, cy: 24.0, r: 30.0, h: 0.5, kind: Some(EdificeKind::Strato), age: 0.1, years: Some(5e4), crater: Some((0.02, 0.05)), rift_bearing: None });
+            let (mut field, mut marks, mut held) = (vec![0.45f32; GW * GH], vec![0f32; GW * GH], vec![true; GW * GH]);
+            let (_, floors) = old_volcano_kinds(&p, 0.42, 1.0, &[], &[], &[], Some(&mut t), Some(&mut held), &mut field, &mut marks);
+            (floors, held)
+        };
+        let (floors, held) = run(true);
+        let side = |west: bool| floors.iter().filter(|f| (f.0 % GW < 48) == west).count();
+        assert!(side(true) > 40 && side(false) > 40, "{} and {}", side(true), side(false));
+        assert!(floors.iter().all(|f| f.1 == 0.45) && (0..GW * GH).all(|i| held[i] != floors.iter().any(|f| f.0 == i)));
+        assert_eq!(run(false), (vec![], vec![true; GW * GH]));
+    }
+}
