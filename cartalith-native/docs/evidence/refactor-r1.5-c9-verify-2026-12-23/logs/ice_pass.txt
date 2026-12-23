@@ -1,0 +1,20 @@
+C9V|ICEWORLD|cold1|90073|800|rift
+C9V|ICEPASS|land cells lowered 100479|any cell lowered 100708|land taken to or under the sea 2|deepest below the sea 0.2 m
+C9V|ICEWORLD|cold2|11003|400|archipelago
+C9V|ICEPASS|land cells lowered 32596|any cell lowered 32658|land taken to or under the sea 0|deepest below the sea 0.0 m
+C9V|ICEWORLD|cold3|71077|1600|earth
+C9V|ICEPASS|land cells lowered 73847|any cell lowered 74107|land taken to or under the sea 3|deepest below the sea 0.0 m
+C9V|ICEWORLD|cold4|52391|800|isl
+C9V|ICEPASS|land cells lowered 21098|any cell lowered 21587|land taken to or under the sea 0|deepest below the sea 0.0 m
+C9V|ICEWORLD|cold5|64219|1200|volcanic
+C9V|ICEPASS|land cells lowered 16439|any cell lowered 16862|land taken to or under the sea 1|deepest below the sea 1.8 m
+C9V|ICEWORLD|cold6|83117|600|classic
+C9V|ICEPASS|land cells lowered 187897|any cell lowered 187996|land taken to or under the sea 5|deepest below the sea 0.8 m
+C9V|ICEWORLD|pole1|44771|800|earth
+C9V|ICEPASS|land cells lowered 97860|any cell lowered 98278|land taken to or under the sea 3|deepest below the sea 0.1 m
+C9V|ICEWORLD|pole2|55873|1600|archipelago
+C9V|ICEPASS|land cells lowered 54191|any cell lowered 55061|land taken to or under the sea 5|deepest below the sea 0.1 m
+C9V|ICEWORLD|mid1|66977|800|earth
+C9V|ICEPASS|land cells lowered 591|any cell lowered 591|land taken to or under the sea 0|deepest below the sea 0.0 m
+C9V|ICEWORLD|mid2|77183|800|classic
+C9V|ICEPASS|land cells lowered 27072|any cell lowered 27072|land taken to or under the sea 0|deepest below the sea 0.0 m

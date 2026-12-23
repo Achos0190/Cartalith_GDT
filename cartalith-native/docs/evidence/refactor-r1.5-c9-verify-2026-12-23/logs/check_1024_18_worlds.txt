@@ -1,0 +1,143 @@
+C9V|c02|800 km isl|floor cells 573|sea equal true|depth of the floors m: median 257, max 288.9, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c02|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 573 lake 0 dry 0
+C9V|c02|BAYLAKE|4-connected|floors open to the map's edge 573, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c02|BAYLAKE|8-connected|floors open to the map's edge 573, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c02|TOWNS|27 > 25|in water off 0 on 0|on a floor cell 0|ROADS|points 562 > 565|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 36 on 30
+C9V|c02|RIVERS|ends [sea, lake, map edge, dry, hollow] off [94, 6, 5, 0, 0] on [98, 6, 5, 0, 0]|channel cells on a floor 0|river ends on a floor cell 6
+C9V|c02|OUTSIDE|moved 1237 cells, over 1 m 773|within 2 cells of a channel 26, within 6 104, farther 669 (most 10795.4 m)|carve_rivers true|river mask Some(670720)/Some(670720)
+C9V|c02|FAR|first at (459, 209) by -2432.6 m
+C9V|c03|400 km volcanic|floor cells 372|sea equal true|depth of the floors m: median 253, max 286.5, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c03|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 368 lake 4 dry 0
+C9V|c03|BAYLAKE|4-connected|floors open to the map's edge 368, closed 4|called lake though open 0, called sea though closed 0, either 0
+C9V|c03|BAYLAKE|8-connected|floors open to the map's edge 368, closed 4|called lake though open 0, called sea though closed 0, either 0
+C9V|c03|TOWNS|24 > 21|in water off 0 on 0|on a floor cell 0|ROADS|points 483 > 450|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 42 on 36
+C9V|c03|RIVERS|ends [sea, lake, map edge, dry, hollow] off [104, 1, 5, 0, 0] on [102, 1, 5, 0, 0]|channel cells on a floor 0|river ends on a floor cell 1
+C9V|c03|OUTSIDE|moved 2275 cells, over 1 m 2122|within 2 cells of a channel 54, within 6 238, farther 1884 (most 13254.5 m)|carve_rivers true|river mask Some(670720)/Some(670720)
+C9V|c03|FAR|first at (630, 258) by -416.5 m
+C9V|c04|1600 km volcanic|floor cells 168|sea equal true|depth of the floors m: median 273, max 300.0, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c04|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 168 lake 0 dry 0
+C9V|c04|BAYLAKE|4-connected|floors open to the map's edge 168, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c04|BAYLAKE|8-connected|floors open to the map's edge 168, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c04|TOWNS|32 > 30|in water off 0 on 0|on a floor cell 0|ROADS|points 555 > 562|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 37 on 35
+C9V|c04|RIVERS|ends [sea, lake, map edge, dry, hollow] off [192, 13, 5, 0, 0] on [192, 13, 5, 0, 0]|channel cells on a floor 0|river ends on a floor cell 0
+C9V|c04|OUTSIDE|moved 90 cells, over 1 m 90|within 2 cells of a channel 0, within 6 10, farther 80 (most 7324.9 m)|carve_rivers true|river mask Some(670720)/Some(670720)
+C9V|c04|FAR|first at (702, 238) by -1157.3 m
+C9V|c05|800 km archipelago|floor cells 70|sea equal true|depth of the floors m: median 244, max 269.0, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c05|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 70 lake 0 dry 0
+C9V|c05|BAYLAKE|4-connected|floors open to the map's edge 70, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c05|BAYLAKE|8-connected|floors open to the map's edge 70, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c05|TOWNS|42 > 42|in water off 0 on 0|on a floor cell 0|ROADS|points 905 > 905|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 66 on 66
+C9V|c05|RIVERS|ends [sea, lake, map edge, dry, hollow] off [176, 4, 10, 0, 0] on [176, 4, 10, 0, 0]|channel cells on a floor 0|river ends on a floor cell 0
+C9V|c05|OUTSIDE|moved 325 cells, over 1 m 325|within 2 cells of a channel 0, within 6 0, farther 325 (most 3357.9 m)|carve_rivers true|river mask Some(670720)/Some(670720)
+C9V|c05|FAR|first at (534, 321) by -306.1 m
+C9V|c09|800 km isl|floor cells 2170|sea equal true|depth of the floors m: median 248, max 289.9, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c09|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 2170 lake 0 dry 0
+C9V|c09|BAYLAKE|4-connected|floors open to the map's edge 2170, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c09|BAYLAKE|8-connected|floors open to the map's edge 2170, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c09|TOWNS|27 > 26|in water off 0 on 0|on a floor cell 0|ROADS|points 471 > 432|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 36 on 34
+C9V|c09|RIVERS|ends [sea, lake, map edge, dry, hollow] off [87, 3, 13, 0, 0] on [87, 3, 13, 0, 0]|channel cells on a floor 0|river ends on a floor cell 3
+C9V|c09|OUTSIDE|moved 1430 cells, over 1 m 953|within 2 cells of a channel 20, within 6 130, farther 823 (most 8425.5 m)|carve_rivers true|river mask Some(670720)/Some(670720)
+C9V|c09|FAR|first at (739, 9) by -94.1 m
+C9V|c10|400 km archipelago|floor cells 157|sea equal true|depth of the floors m: median 229, max 292.4, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c10|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 157 lake 0 dry 0
+C9V|c10|BAYLAKE|4-connected|floors open to the map's edge 157, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c10|BAYLAKE|8-connected|floors open to the map's edge 157, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c10|TOWNS|38 > 37|in water off 0 on 0|on a floor cell 0|ROADS|points 995 > 1085|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 1 on 1
+C9V|c10|RIVERS|ends [sea, lake, map edge, dry, hollow] off [114, 23, 2, 0, 0] on [113, 23, 2, 0, 0]|channel cells on a floor 0|river ends on a floor cell 1
+C9V|c10|OUTSIDE|moved 877 cells, over 1 m 602|within 2 cells of a channel 36, within 6 163, farther 439 (most 4770.4 m)|carve_rivers true|river mask Some(670720)/Some(670720)
+C9V|c10|FAR|first at (646, 115) by -26.3 m
+C9V|c11|1600 km isl|floor cells 214|sea equal true|depth of the floors m: median 267, max 291.8, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c11|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 214 lake 0 dry 0
+C9V|c11|BAYLAKE|4-connected|floors open to the map's edge 214, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c11|BAYLAKE|8-connected|floors open to the map's edge 214, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c11|TOWNS|22 > 23|in water off 0 on 0|on a floor cell 0|ROADS|points 430 > 493|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 26 on 26
+C9V|c11|RIVERS|ends [sea, lake, map edge, dry, hollow] off [127, 1, 0, 0, 0] on [128, 1, 0, 0, 0]|channel cells on a floor 0|river ends on a floor cell 3
+C9V|c11|OUTSIDE|moved 789 cells, over 1 m 302|within 2 cells of a channel 12, within 6 92, farther 210 (most 7530.4 m)|carve_rivers true|river mask Some(670720)/Some(670720)
+C9V|c11|FAR|first at (846, 353) by -982.8 m
+C9V|c12|800 km volcanic|floor cells 179|sea equal true|depth of the floors m: median 253, max 278.1, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c12|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 179 lake 0 dry 0
+C9V|c12|BAYLAKE|4-connected|floors open to the map's edge 179, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c12|BAYLAKE|8-connected|floors open to the map's edge 179, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c12|TOWNS|31 > 30|in water off 0 on 0|on a floor cell 0|ROADS|points 487 > 487|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 53 on 51
+C9V|c12|RIVERS|ends [sea, lake, map edge, dry, hollow] off [98, 0, 1, 0, 0] on [97, 0, 1, 0, 0]|channel cells on a floor 0|river ends on a floor cell 0
+C9V|c12|OUTSIDE|moved 1134 cells, over 1 m 1064|within 2 cells of a channel 6, within 6 30, farther 1034 (most 7780.1 m)|carve_rivers true|river mask Some(670720)/Some(670720)
+C9V|c12|FAR|first at (913, 273) by -112.8 m
+C9V|c13|2400 km archipelago|floor cells 124|sea equal true|depth of the floors m: median 225, max 283.2, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c13|WATER|dry under the sea off 1 on 1|sea above the sea off 0 on 0|floors: sea 124 lake 0 dry 0
+C9V|c13|BAYLAKE|4-connected|floors open to the map's edge 124, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c13|BAYLAKE|8-connected|floors open to the map's edge 124, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c13|TOWNS|44 > 44|in water off 0 on 0|on a floor cell 0|ROADS|points 1031 > 1032|on water off 1 on 1|on a floor cell 0|LANES|points on dry land off 30 on 32
+C9V|c13|RIVERS|ends [sea, lake, map edge, dry, hollow] off [237, 112, 28, 0, 0] on [235, 112, 28, 0, 0]|channel cells on a floor 0|river ends on a floor cell 0
+C9V|c13|OUTSIDE|moved 775 cells, over 1 m 232|within 2 cells of a channel 4, within 6 4, farther 228 (most 7797.8 m)|carve_rivers true|river mask Some(670720)/Some(670720)
+C9V|c13|FAR|first at (471, 328) by -159.9 m
+C9V|c15|300 km volcanic|floor cells 677|sea equal true|depth of the floors m: median 251, max 281.6, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c15|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 677 lake 0 dry 0
+C9V|c15|BAYLAKE|4-connected|floors open to the map's edge 677, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c15|BAYLAKE|8-connected|floors open to the map's edge 677, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c15|TOWNS|20 > 20|in water off 0 on 0|on a floor cell 0|ROADS|points 479 > 492|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 31 on 31
+C9V|c15|RIVERS|ends [sea, lake, map edge, dry, hollow] off [108, 6, 2, 0, 0] on [107, 6, 2, 0, 0]|channel cells on a floor 0|river ends on a floor cell 8
+C9V|c15|OUTSIDE|moved 2662 cells, over 1 m 2085|within 2 cells of a channel 155, within 6 494, farther 1591 (most 7972.6 m)|carve_rivers true|river mask Some(670720)/Some(670720)
+C9V|c15|FAR|first at (521, 0) by -76.7 m
+C9V|c21|800 km isl|floor cells 664|sea equal true|depth of the floors m: median 270, max 289.2, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c21|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 664 lake 0 dry 0
+C9V|c21|BAYLAKE|4-connected|floors open to the map's edge 664, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c21|BAYLAKE|8-connected|floors open to the map's edge 664, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c21|TOWNS|24 > 22|in water off 0 on 0|on a floor cell 0|ROADS|points 494 > 493|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 26 on 24
+C9V|c21|RIVERS|ends [sea, lake, map edge, dry, hollow] off [86, 13, 10, 0, 0] on [86, 12, 10, 0, 0]|channel cells on a floor 0|river ends on a floor cell 0
+C9V|c21|OUTSIDE|moved 1146 cells, over 1 m 872|within 2 cells of a channel 4, within 6 16, farther 856 (most 5806.1 m)|carve_rivers true|river mask Some(670720)/Some(670720)
+C9V|c21|FAR|first at (139, 300) by -415.4 m
+C9V|c22|600 km volcanic|floor cells 1258|sea equal true|depth of the floors m: median 276, max 287.9, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c22|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 1258 lake 0 dry 0
+C9V|c22|BAYLAKE|4-connected|floors open to the map's edge 1258, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c22|BAYLAKE|8-connected|floors open to the map's edge 1258, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c22|TOWNS|24 > 22|in water off 0 on 0|on a floor cell 0|ROADS|points 476 > 525|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 36 on 30
+C9V|c22|RIVERS|ends [sea, lake, map edge, dry, hollow] off [78, 28, 4, 0, 0] on [78, 28, 4, 0, 0]|channel cells on a floor 0|river ends on a floor cell 1
+C9V|c22|OUTSIDE|moved 1704 cells, over 1 m 1570|within 2 cells of a channel 15, within 6 42, farther 1528 (most 31845.5 m)|carve_rivers true|river mask Some(670720)/Some(670720)
+C9V|c22|FAR|first at (604, 188) by -629.3 m
+C9V|c24|800 km volcanic|floor cells 390|sea equal true|depth of the floors m: median 249, max 281.7, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c24|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 390 lake 0 dry 0
+C9V|c24|BAYLAKE|4-connected|floors open to the map's edge 390, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c24|BAYLAKE|8-connected|floors open to the map's edge 390, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c24|TOWNS|18 > 18|in water off 0 on 0|on a floor cell 0|ROADS|points 293 > 293|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 22 on 22
+C9V|c24|RIVERS|ends [sea, lake, map edge, dry, hollow] off [78, 8, 6, 0, 0] on [78, 8, 6, 0, 0]|channel cells on a floor 0|river ends on a floor cell 3
+C9V|c24|OUTSIDE|moved 827 cells, over 1 m 678|within 2 cells of a channel 19, within 6 132, farther 546 (most 8062.0 m)|carve_rivers true|river mask Some(670720)/Some(670720)
+C9V|c24|FAR|first at (968, 16) by -475.0 m
+C9V|c27|450 km isl|floor cells 1503|sea equal true|depth of the floors m: median 259, max 299.6, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c27|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 1503 lake 0 dry 0
+C9V|c27|BAYLAKE|4-connected|floors open to the map's edge 1503, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c27|BAYLAKE|8-connected|floors open to the map's edge 1503, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c27|TOWNS|23 > 17|in water off 0 on 0|on a floor cell 0|ROADS|points 313 > 314|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 33 on 20
+C9V|c27|RIVERS|ends [sea, lake, map edge, dry, hollow] off [88, 3, 3, 0, 0] on [84, 3, 2, 0, 0]|channel cells on a floor 0|river ends on a floor cell 2
+C9V|c27|OUTSIDE|moved 2444 cells, over 1 m 2043|within 2 cells of a channel 53, within 6 205, farther 1838 (most 12933.9 m)|carve_rivers true|river mask Some(670720)/Some(670720)
+C9V|c27|FAR|first at (369, 0) by -202.0 m
+C9V|c30|200 km volcanic|floor cells 385|sea equal true|depth of the floors m: median 208, max 248.8, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c30|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 385 lake 0 dry 0
+C9V|c30|BAYLAKE|4-connected|floors open to the map's edge 385, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c30|BAYLAKE|8-connected|floors open to the map's edge 385, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c30|TOWNS|24 > 22|in water off 0 on 0|on a floor cell 0|ROADS|points 501 > 528|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 40 on 36
+C9V|c30|RIVERS|ends [sea, lake, map edge, dry, hollow] off [166, 3, 3, 0, 0] on [166, 3, 3, 0, 0]|channel cells on a floor 0|river ends on a floor cell 3
+C9V|c30|OUTSIDE|moved 4764 cells, over 1 m 4743|within 2 cells of a channel 51, within 6 210, farther 4533 (most 5687.2 m)|carve_rivers true|river mask Some(670720)/Some(670720)
+C9V|c30|FAR|first at (745, 57) by -25.9 m
+C9V|c19|40075 km volcanic|floor cells 3|sea equal true|depth of the floors m: median 262, max 300.0, over 300: 1|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c19|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 3 lake 0 dry 0
+C9V|c19|BAYLAKE|4-connected|floors open to the map's edge 3, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c19|BAYLAKE|8-connected|floors open to the map's edge 3, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c19|TOWNS|41 > 41|in water off 0 on 0|on a floor cell 0|ROADS|points 476 > 476|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 32 on 32
+C9V|c19|RIVERS|ends [sea, lake, map edge, dry, hollow] off [1350, 1, 0, 0, 0] on [1350, 1, 0, 0, 0]|channel cells on a floor 0|river ends on a floor cell 0
+C9V|c19|OUTSIDE|moved 1 cells, over 1 m 0|within 2 cells of a channel 0, within 6 0, farther 0 (most 0.0 m)|carve_rivers true|river mask Some(524288)/Some(524288)
+C9V|c25|2400 km volcanic|floor cells 35|sea equal true|depth of the floors m: median 276, max 299.4, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c25|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 0 lake 35 dry 0
+C9V|c25|BAYLAKE|4-connected|floors open to the map's edge 0, closed 35|called lake though open 0, called sea though closed 0, either 0
+C9V|c25|BAYLAKE|8-connected|floors open to the map's edge 0, closed 35|called lake though open 0, called sea though closed 0, either 0
+C9V|c25|TOWNS|34 > 34|in water off 0 on 0|on a floor cell 0|ROADS|points 488 > 489|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 42 on 42
+C9V|c25|RIVERS|ends [sea, lake, map edge, dry, hollow] off [329, 2, 0, 0, 0] on [328, 2, 0, 0, 0]|channel cells on a floor 0|river ends on a floor cell 0
+C9V|c25|OUTSIDE|moved 13 cells, over 1 m 10|within 2 cells of a channel 2, within 6 2, farther 8 (most 2892.1 m)|carve_rivers true|river mask Some(524288)/Some(524288)
+C9V|c25|FAR|first at (419, 473) by -889.6 m
+C9V|c31|40075 km isl|floor cells 3|sea equal true|depth of the floors m: median 225, max 253.1, over 300: 0|sea cells lowered 0, deepest 0 m, of them over 300 m 0
+C9V|c31|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 3 lake 0 dry 0
+C9V|c31|BAYLAKE|4-connected|floors open to the map's edge 3, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c31|BAYLAKE|8-connected|floors open to the map's edge 3, closed 0|called lake though open 0, called sea though closed 0, either 0
+C9V|c31|TOWNS|21 > 21|in water off 0 on 0|on a floor cell 0|ROADS|points 549 > 549|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 2 on 2
+C9V|c31|RIVERS|ends [sea, lake, map edge, dry, hollow] off [514, 239, 7, 0, 0] on [514, 239, 7, 0, 0]|channel cells on a floor 0|river ends on a floor cell 0
+C9V|c31|OUTSIDE|moved 31 cells, over 1 m 2|within 2 cells of a channel 0, within 6 0, farther 2 (most 6461.4 m)|carve_rivers true|river mask Some(524288)/Some(524288)
+C9V|c31|FAR|first at (968, 170) by -2538.2 m

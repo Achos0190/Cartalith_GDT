@@ -1,0 +1,15 @@
+C9V|open|old.ctl|ok true|substrate complete|warnings []
+C9V|old|key after open a7288b14|size 1024x655|seed 2417
+C9V|old|saved true
+C9V|open|old_resaved.ctl|ok true|substrate complete|warnings []
+C9V|old|key after save and reopen a7288b14|same true
+C9V|old|plan ok true|kept []|lost []
+C9V|old|regenerate true|key a7288b14|unfitted 0|kept after 0
+C9V|open|populated_2026-12-21.ctl|ok true|substrate complete|warnings ["1 frozen town was drawn by older rules or other town switches (open the town in the City Viewer to re-lay)"]
+C9V|populated_20|key after open 8e120ebf|size 96x64|seed 24601
+C9V|populated_20|saved true
+C9V|open|populated_20_resaved.ctl|ok true|substrate complete|warnings ["1 frozen town was drawn by older rules or other town switches (open the town in the City Viewer to re-lay)"]
+C9V|populated_20|key after save and reopen 8e120ebf|same true
+C9V|populated_20|plan ok true|kept [{ "kind": "labels", "count": 1 }, { "kind": "icons", "count": 1 }, { "kind": "pois", "count": 2 }, { "kind": "custom_pins", "count": 1 }, { "kind": "routes", "count": 1 }, { "kind": "journeys", "coun|lost [{ "kind": "terrain", "reason": "sculpted and saved before the app recorded strokes, so those strokes cannot be applied 
+C9V|populated_20|regenerate true|key 99e2c359|unfitted 7|kept after 15
+C9V|DONE

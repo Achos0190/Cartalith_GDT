@@ -1,0 +1,7 @@
+control ['cartalith-terrain', '--lib', 'caldera'] green
+control ['cartalith-engine', '--test', 'engine_it', 'caldera_sea'] green
+control ['cartalith-engine', '--lib', 'stages::relief'] green
+SURVIVED cartalith-engine/src/stages/relief.rs | calderas_below_the_sea(gw, gh, field, &before, &t.edifices, super_site > calderas_below_the_sea(gw, gh, field, &before, &t.edifices, None, sea_ | green / green
+KILLED   cartalith-terrain/src/volcano_kinds.rs | floors.iter().map(|f| depth(field[f.0])).fold(0.0, f64::max) > floors.iter().map(|f| depth(f.1)).fold(0.0, f64::max) | red: a_caldera_floor_gets_a_real_calderas_depth / red: a_caldera_that_fell_below_the_sea_stays_there
+KILLED   cartalith-engine/src/stages/late.rs | settle_calderas(field, caldera_floors, sea_level, p.peak_m / (1.0 - se > settle_calderas(field, caldera_floors, sea_level, p.peak_m) | red: a_caldera_that_fell_below_the_sea_stays_there / green
+KILLED   cartalith-terrain/src/volcano_kinds.rs | (cy + a).floor().clamp(0.0, gh as f64 - 1.0) as usize > (cy + b).floor().clamp(0.0, gh as f64 - 1.0) as usize | red: calderas_below_the_sea_are_found_inside_their_rims / green

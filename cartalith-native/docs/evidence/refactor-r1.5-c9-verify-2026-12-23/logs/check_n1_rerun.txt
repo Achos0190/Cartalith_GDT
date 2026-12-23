@@ -1,0 +1,8 @@
+C9V|n1|150 km classic|floor cells 589|sea equal true|depth of the floors m: median 229, max 300.0000, over 300.001: 0, over 300.01: 0|sea cells lowered 4, deepest 5 m, of them over 300 m 0
+C9V|n1|WATER|dry under the sea off 0 on 0|sea above the sea off 0 on 0|floors: sea 0 lake 589 dry 0
+C9V|n1|BAYLAKE|4-connected|floors open to the map's edge 0, closed 589|called lake though open 0, called sea though closed 0, either 0
+C9V|n1|BAYLAKE|8-connected|floors open to the map's edge 0, closed 589|called lake though open 0, called sea though closed 0, either 0
+C9V|n1|TOWNS|40 > 40|in water off 0 on 0|on a floor cell 0|ROADS|points 3268 > 3268|on water off 0 on 0|on a floor cell 0|LANES|points on dry land off 20 on 20
+C9V|n1|RIVERS|ends [sea, lake, map edge, dry, hollow] off [419, 2, 77, 0, 0] on [419, 6, 77, 0, 0]|channel cells on a floor 0|river ends on a floor cell 4
+C9V|n1|OUTSIDE|moved 10920 cells, over 1 m 2594|within 2 cells of a channel 1312, within 6 2574, farther 20 (most 162.5 m)|carve_rivers true|river mask Some(2684928)/Some(2684928)
+C9V|n1|FAR|first at (961, 1174) by -3.0 m

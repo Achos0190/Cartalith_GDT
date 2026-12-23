@@ -1,0 +1,39 @@
+C9V|c22|DET|off twice: cells differ 0
+C9V|c22|DIFF|carve_rivers true|outside the floors, by size [<1 m, 1-10, 10-100, 100-1000, >1 km] [134, 3, 11, 129, 1427]|land in both 144, sea in both 1560, land->sea 0, sea->land 0
+C9V|c22|EDIFICES|56 vs 56|same positions and kinds true
+C9V|c22|BIG|(651, 290) 31845 m|off -32915 m on -1069 m|near edifices ["Some(Strato)@676,318 r44", "Some(Cinder)@645,293 r25", "Some(Strato)@592,202 r79", "Some(Cinder)@652,294 r18", "Some(Strato)@645,299 r79"]
+C9V|c22|BIG|(649, 289) 31096 m|off -31377 m on -281 m|near edifices ["Some(Strato)@676,318 r44", "Some(Cinder)@645,293 r25", "Some(Strato)@592,202 r79", "Some(Cinder)@652,294 r18", "Some(Strato)@645,299 r79", "Some(Cinder)@638,281 r10"]
+C9V|c22|BIG|(654, 293) 30843 m|off -31572 m on -729 m|near edifices ["Some(Strato)@676,318 r44", "Some(Cinder)@645,293 r25", "Some(Strato)@592,202 r79", "Some(Cinder)@652,294 r18", "Some(Strato)@645,299 r79"]
+C9V|c22|BIG|(652, 291) 30691 m|off -32736 m on -2045 m|near edifices ["Some(Strato)@676,318 r44", "Some(Cinder)@645,293 r25", "Some(Strato)@592,202 r79", "Some(Cinder)@652,294 r18", "Some(Strato)@645,299 r79"]
+C9V|c22|DIFF|carve_rivers false|outside the floors, by size [<1 m, 1-10, 10-100, 100-1000, >1 km] [1, 2, 11, 138, 1411]|land in both 0, sea in both 1563, land->sea 0, sea->land 0
+C9V|c22|EDIFICES|56 vs 56|same positions and kinds true
+C9V|c22|BIG|(651, 290) 32077 m|off -33146 m on -1069 m|near edifices ["Some(Strato)@676,318 r44", "Some(Cinder)@645,293 r25", "Some(Strato)@592,202 r79", "Some(Cinder)@652,294 r18", "Some(Strato)@645,299 r79"]
+C9V|c22|BIG|(649, 289) 31330 m|off -31612 m on -281 m|near edifices ["Some(Strato)@676,318 r44", "Some(Cinder)@645,293 r25", "Some(Strato)@592,202 r79", "Some(Cinder)@652,294 r18", "Some(Strato)@645,299 r79", "Some(Cinder)@638,281 r10"]
+C9V|c22|BIG|(654, 293) 31037 m|off -31767 m on -729 m|near edifices ["Some(Strato)@676,318 r44", "Some(Cinder)@645,293 r25", "Some(Strato)@592,202 r79", "Some(Cinder)@652,294 r18", "Some(Strato)@645,299 r79"]
+C9V|c22|BIG|(647, 288) 30920 m|off -31593 m on -673 m|near edifices ["Some(Strato)@676,318 r44", "Some(Cinder)@645,293 r25", "Some(Strato)@592,202 r79", "Some(Cinder)@652,294 r18", "Some(Strato)@645,299 r79", "Some(Cinder)@638,281 r10"]
+C9V|c02|DET|off twice: cells differ 0
+C9V|c02|DIFF|carve_rivers true|outside the floors, by size [<1 m, 1-10, 10-100, 100-1000, >1 km] [464, 3, 18, 152, 600]|land in both 475, sea in both 762, land->sea 0, sea->land 0
+C9V|c02|EDIFICES|53 vs 53|same positions and kinds true
+C9V|c02|BIG|(361, 605) 11187 m|off -11539 m on -352 m|near edifices ["Some(Strato)@347,584 r55", "Some(Strato)@346,582 r38", "Some(Strato)@349,577 r38", "Some(Strato)@355,598 r79"]
+C9V|c02|BIG|(360, 606) 10979 m|off -11268 m on -289 m|near edifices ["Some(Strato)@347,584 r55", "Some(Strato)@346,582 r38", "Some(Strato)@349,577 r38", "Some(Strato)@355,598 r79"]
+C9V|c02|BIG|(364, 602) 10795 m|off -11275 m on -480 m|near edifices ["Some(Strato)@347,584 r55", "Some(Strato)@346,582 r38", "Some(Strato)@349,577 r38", "Some(Strato)@355,598 r79"]
+C9V|c02|BIG|(364, 601) 10697 m|off -10985 m on -288 m|near edifices ["Some(Strato)@347,584 r55", "Some(Strato)@346,582 r38", "Some(Strato)@349,577 r38", "Some(Strato)@355,598 r79"]
+C9V|c02|DIFF|carve_rivers false|outside the floors, by size [<1 m, 1-10, 10-100, 100-1000, >1 km] [0, 2, 23, 138, 601]|land in both 0, sea in both 764, land->sea 0, sea->land 0
+C9V|c02|EDIFICES|53 vs 53|same positions and kinds true
+C9V|c02|BIG|(361, 605) 11256 m|off -11608 m on -352 m|near edifices ["Some(Strato)@347,584 r55", "Some(Strato)@346,582 r38", "Some(Strato)@349,577 r38", "Some(Strato)@355,598 r79"]
+C9V|c02|BIG|(363, 603) 11120 m|off -11443 m on -323 m|near edifices ["Some(Strato)@347,584 r55", "Some(Strato)@346,582 r38", "Some(Strato)@349,577 r38", "Some(Strato)@355,598 r79"]
+C9V|c02|BIG|(360, 606) 11050 m|off -11339 m on -289 m|near edifices ["Some(Strato)@347,584 r55", "Some(Strato)@346,582 r38", "Some(Strato)@349,577 r38", "Some(Strato)@355,598 r79"]
+C9V|c02|BIG|(364, 602) 10881 m|off -11361 m on -480 m|near edifices ["Some(Strato)@347,584 r55", "Some(Strato)@346,582 r38", "Some(Strato)@349,577 r38", "Some(Strato)@355,598 r79"]
+C9V|c13|DET|off twice: cells differ 0
+C9V|c13|DIFF|carve_rivers true|outside the floors, by size [<1 m, 1-10, 10-100, 100-1000, >1 km] [543, 3, 2, 58, 169]|land in both 545, sea in both 230, land->sea 0, sea->land 0
+C9V|c13|EDIFICES|26 vs 26|same positions and kinds true
+C9V|c13|BIG|(992, 412) 7798 m|off -8237 m on -439 m|near edifices ["Some(Strato)@1006,414 r10", "Some(Strato)@997,421 r12", "Some(Strato)@994,412 r33"]
+C9V|c13|BIG|(993, 413) 7797 m|off -8081 m on -284 m|near edifices ["Some(Strato)@1006,414 r10", "Some(Strato)@997,421 r12", "Some(Strato)@994,412 r33"]
+C9V|c13|BIG|(994, 414) 7794 m|off -8078 m on -284 m|near edifices ["Some(Strato)@1006,414 r10", "Some(Strato)@997,421 r12", "Some(Strato)@994,412 r33"]
+C9V|c13|BIG|(996, 411) 7710 m|off -8012 m on -302 m|near edifices ["Some(Strato)@1006,414 r10", "Some(Strato)@997,421 r12", "Some(Strato)@994,412 r33"]
+C9V|c13|DIFF|carve_rivers false|outside the floors, by size [<1 m, 1-10, 10-100, 100-1000, >1 km] [0, 1, 7, 56, 166]|land in both 0, sea in both 230, land->sea 0, sea->land 0
+C9V|c13|EDIFICES|26 vs 26|same positions and kinds true
+C9V|c13|BIG|(992, 412) 7874 m|off -8312 m on -439 m|near edifices ["Some(Strato)@1006,414 r10", "Some(Strato)@997,421 r12", "Some(Strato)@994,412 r33"]
+C9V|c13|BIG|(996, 412) 7857 m|off -8141 m on -284 m|near edifices ["Some(Strato)@1006,414 r10", "Some(Strato)@997,421 r12", "Some(Strato)@994,412 r33"]
+C9V|c13|BIG|(993, 413) 7829 m|off -8113 m on -284 m|near edifices ["Some(Strato)@1006,414 r10", "Some(Strato)@997,421 r12", "Some(Strato)@994,412 r33"]
+C9V|c13|BIG|(994, 414) 7827 m|off -8111 m on -284 m|near edifices ["Some(Strato)@1006,414 r10", "Some(Strato)@997,421 r12", "Some(Strato)@994,412 r33"]
