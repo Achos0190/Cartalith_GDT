@@ -1,0 +1,2 @@
+par_test: OK  passed 7771  failed 0  ignored 257  binaries 89  wall 635s  (workers 3, threads 2/3)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+rc 0

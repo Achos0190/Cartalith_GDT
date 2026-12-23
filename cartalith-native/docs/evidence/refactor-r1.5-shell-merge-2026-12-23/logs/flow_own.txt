@@ -1,0 +1,78 @@
+FLOW form desktop (1600, 900)
+=== same
+=== ask
+=== waiting
+=== beside
+FLOW note 74 rows
+FLOW note map [P: (370.0, 116.0), S: (950.0, 733.0)], free of it [P: (380.0, 126.0), S: (930.0, 723.0)], dock [P: (1320.0, 116.0), S: (280.0, 733.0)]
+=== marks
+=== turned
+=== form
+=== small
+=== threed
+FLOW note 3D card [P: (382.0, 128.0), S: (460.0, 304.0)], free map [P: (380.0, 126.0), S: (930.0, 723.0)], 74 rows pressable
+=== planner
+=== rest
+=== fail
+=== center
+=== other
+=== unsaid
+=== shape
+=== begun
+=== words
+=== old
+FLOW RESULT 532 checks, 0 failed (desktop)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+exit 0
+FLOW form phone (393, 852)
+=== same
+=== ask
+=== waiting
+=== beside
+FLOW note 74 rows
+FLOW note map [P: (0.0, 0.0), S: (393.0, 852.0)], free of it [P: (0.0, 84.0), S: (393.0, 289.0)], dock [P: (0.0, 373.0), S: (393.0, 300.0)]
+=== marks
+=== turned
+=== form
+=== small
+=== threed
+FLOW note 3D card [P: (12.0, 84.0), S: (369.0, 261.0)], free map [P: (0.0, 84.0), S: (393.0, 228.0)], 0 rows pressable
+=== planner
+=== rest
+=== fail
+=== center
+=== other
+=== unsaid
+=== shape
+=== begun
+=== words
+=== old
+FLOW RESULT 606 checks, 0 failed (phone)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+exit 0
+FLOW form tablet (1280, 800)
+=== same
+=== ask
+=== waiting
+=== beside
+FLOW note 74 rows
+FLOW note map [P: (368.0, 164.0), S: (592.0, 546.0)], free of it [P: (378.0, 174.0), S: (572.0, 536.0)], dock [P: (960.0, 164.0), S: (320.0, 546.0)]
+=== marks
+=== turned
+=== form
+=== small
+=== threed
+FLOW note 3D card [P: (380.0, 176.0), S: (460.0, 388.0)], free map [P: (378.0, 174.0), S: (572.0, 536.0)], 74 rows pressable
+=== planner
+=== rest
+=== fail
+=== center
+=== other
+=== unsaid
+=== shape
+=== begun
+=== words
+=== old
+FLOW RESULT 617 checks, 0 failed (tablet)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+exit 0
