@@ -23,6 +23,7 @@
 //! a planted grid either: no world fact says which towns were planted (Q2,
 //! restated by Ruling GC), so [`TownType`] has no such variant.
 
+use cartalith_jsmath::{js_atan2, js_cos, js_hypot, js_sin};
 use crate::geom::{dist_pt_seg, Vec2};
 use crate::graph::Graph;
 use crate::site::Site;
@@ -241,7 +242,7 @@ pub fn approach_bearings(g: &Graph, market: Vec2, r: f64) -> Vec<f64> {
         for t in [(-qb - sq) / (2.0 * qa), (-qb + sq) / (2.0 * qa)] {
             if (0.0..=1.0).contains(&t) {
                 let p = a + d * t;
-                out.push((p.y - market.y).atan2(p.x - market.x));
+                out.push(js_atan2(p.y - market.y, p.x - market.x));
             }
         }
     }
@@ -373,10 +374,10 @@ impl DirectionField {
                 continue;
             }
             let (a, b) = (src.line[best.1], src.line[best.1 + 1]);
-            let th = (b.y - a.y).atan2(b.x - a.x);
+            let th = js_atan2(b.y - a.y, b.x - a.x);
             let w = src.weight / (1.0 + (best.0 / src.reach_m).powi(2));
-            c += w * (2.0 * th).cos();
-            s += w * (2.0 * th).sin();
+            c += w * js_cos(2.0 * th);
+            s += w * js_sin(2.0 * th);
             wsum += w;
         }
         if !(wsum > 0.0) {
@@ -384,7 +385,7 @@ impl DirectionField {
         }
         let coherence = (c * c + s * s).sqrt() / wsum;
         let ramp = if self.ramp_m > 0.0 { ((market_dist - self.core_m) / self.ramp_m).clamp(0.0, 1.0) } else { f64::from(u8::from(market_dist >= self.core_m)) };
-        Grain { axis: 0.5 * s.atan2(c), strength: (coherence * wsum.min(1.0) * ramp).clamp(0.0, 1.0) }
+        Grain { axis: 0.5 * js_atan2(s, c), strength: (coherence * wsum.min(1.0) * ramp).clamp(0.0, 1.0) }
     }
 }
 
@@ -398,7 +399,7 @@ impl DirectionField {
 ///   is the approach road nearest the town's mean road orientation, below);
 /// - `max_rf`: the spine and the one grain run this far each way.
 pub fn sources_for(ty: TownType, pop: f64, site: &Site, g: &Graph, market: Vec2, spine: Option<(f64, f64)>, bearings: &[f64], max_rf: f64) -> Option<Vec<Source>> {
-    let ray = |th: f64| market + Vec2::new(th.cos(), th.sin()) * max_rf;
+    let ray = |th: f64| market + Vec2::new(js_cos(th), js_sin(th)) * max_rf;
     let roads = || -> Vec<Source> {
         g.edges
             .iter()
@@ -429,12 +430,12 @@ pub fn sources_for(ty: TownType, pop: f64, site: &Site, g: &Graph, market: Vec2,
                     if dist_pt_seg(market, a, b) > max_rf {
                         continue;
                     }
-                    let th = (b.y - a.y).atan2(b.x - a.x);
+                    let th = js_atan2(b.y - a.y, b.x - a.x);
                     let l = a.dist(b);
-                    c += l * (2.0 * th).cos();
-                    s += l * (2.0 * th).sin();
+                    c += l * js_cos(2.0 * th);
+                    s += l * js_sin(2.0 * th);
                 }
-                let mean = 0.5 * s.atan2(c);
+                let mean = 0.5 * js_atan2(s, c);
                 let th = bearings.iter().copied().min_by(|x, y| axis_diff(*x, mean).total_cmp(&axis_diff(*y, mean)))?;
                 vec![Source { kind: SourceKind::Road, line: vec![market, ray(th)], weight: SPINE_WEIGHT, reach_m: SPINE_REACH_M }]
             }
@@ -457,13 +458,13 @@ pub fn sources_for(ty: TownType, pop: f64, site: &Site, g: &Graph, market: Vec2,
 pub fn block_outline_corners(poly: &[Vec2], turn_deg: f64) -> Vec<(f64, f64)> {
     let mut p: Vec<(f64, f64)> = Vec::new();
     for v in poly {
-        if p.last().is_none_or(|l: &(f64, f64)| (l.0 - v.x).hypot(l.1 - v.y) >= 6.0) {
+        if p.last().is_none_or(|l: &(f64, f64)| js_hypot(l.0 - v.x, l.1 - v.y) >= 6.0) {
             p.push((v.x, v.y));
         }
     }
     while p.len() > 2 && {
         let (a, b) = (p[0], p[p.len() - 1]);
-        (a.0 - b.0).hypot(a.1 - b.1) < 6.0
+        js_hypot(a.0 - b.0, a.1 - b.1) < 6.0
     } {
         p.pop();
     }
@@ -476,8 +477,8 @@ pub fn block_outline_corners(poly: &[Vec2], turn_deg: f64) -> Vec<(f64, f64)> {
         let mut least = f64::INFINITY;
         for i in 0..n {
             let (a, b, c) = (p[(i + n - 1) % n], p[i], p[(i + 1) % n]);
-            let t1 = (b.1 - a.1).atan2(b.0 - a.0);
-            let t2 = (c.1 - b.1).atan2(c.0 - b.0);
+            let t1 = js_atan2(b.1 - a.1, b.0 - a.0);
+            let t2 = js_atan2(c.1 - b.1, c.0 - b.0);
             let mut d = (t2 - t1).abs() % (2.0 * std::f64::consts::PI);
             if d > std::f64::consts::PI {
                 d = 2.0 * std::f64::consts::PI - d;
@@ -503,8 +504,8 @@ pub fn block_mabr(poly: &[Vec2]) -> (f64, f64) {
     let n = poly.len();
     for i in 0..n {
         let (a, b) = (poly[i], poly[(i + 1) % n]);
-        let th = (b.y - a.y).atan2(b.x - a.x);
-        let (c, s) = (th.cos(), th.sin());
+        let th = js_atan2(b.y - a.y, b.x - a.x);
+        let (c, s) = (js_cos(th), js_sin(th));
         let (mut x0, mut x1, mut y0, mut y1) = (f64::INFINITY, f64::NEG_INFINITY, f64::INFINITY, f64::NEG_INFINITY);
         for v in poly {
             let (x, y) = (v.x * c + v.y * s, -v.x * s + v.y * c);

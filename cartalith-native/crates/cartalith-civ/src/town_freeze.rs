@@ -171,7 +171,10 @@ use crate::urban_adapter::{
 /// `31` (2026-12-22, FX-10c, Ruling LE): a town's rotation, its road entries and its main streets are worked out with
 /// `cartalith-jsmath` instead of the platform's `atan2`, `sin` and `cos`. Only a rotated town can move, which takes an
 /// imported heightmap; seen: 4 of 31 turn by one last bit, and 1 is laid out anew with `urban_snap_inputs` off.
-pub const URBAN_RULES_VERSION: u32 = 31;
+/// `32` (2026-12-23, FX-10d, Ruling LC item 49): the town generator itself (`field`, `wallhug`, `plaza`, `stretch`, `setback`, `riverbank`, `water`,
+/// `generate`) works with `cartalith-jsmath`, so a town is the same on every device. A last digit decides near ties: of 877 towns
+/// on 20 worlds 27 got another plan, most of them by a few houses.
+pub const URBAN_RULES_VERSION: u32 = 32;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).

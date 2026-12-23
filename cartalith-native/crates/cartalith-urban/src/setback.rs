@@ -42,6 +42,7 @@
 //! Must never move a market onto water, across its river, or farther than its cap; and must never act without a
 //! [`SetbackCtx`] (`None` is the layout before the ruling, by control flow).
 
+use cartalith_jsmath::js_exp;
 use crate::geom::{Vec2, dist_pt_seg};
 
 /// Hazard bit: storm surge (low ground near an exposed sea).
@@ -449,9 +450,9 @@ pub fn river_market(sc: &SetbackCtx, river: &[Vec2], mc: Vec2, wet: &dyn Fn(Vec2
 /// Tobler's hiking function, km/h on a slope `dh/dx` (rise over run, uphill positive):
 /// `6 * exp(-3.5 * |slope + 0.05|)`, 5.04 km/h on the flat and fastest (6 km/h) on a 5 % descent. **A source**:
 /// Tobler 1993, the walking speed `COASTAL_SETBACK_RESEARCH.md` section 3.2 names for the landing's walk.
-/// `f64::exp`, not `js_exp`: no reference code computes this, so no V8 value is being matched.
+/// `js_exp`, not `f64::exp`: no reference code computes this, but it places houses, so every device must agree on it (Ruling LE).
 pub fn tobler_kmh(slope: f64) -> f64 {
-    6.0 * (-3.5 * (slope + 0.05).abs()).exp()
+    6.0 * js_exp(-3.5 * (slope + 0.05).abs())
 }
 
 /// The sample spacing of [`walk_minutes`], metres: half the 22 m rasters the heights come from.

@@ -62,6 +62,7 @@
 //! `kind == Market`, since a village green carries no market right and so no
 //! cross stands in it.
 
+use cartalith_jsmath::js_pow;
 use crate::geom::{Vec2, dist_pt_seg, poly_centroid};
 use crate::graph::Graph;
 use crate::rng::stream;
@@ -361,7 +362,7 @@ const SQUARE_SHRINK: f64 = 0.85;
 /// one frame of it looked at (seed 12345 #0 at 384 x 288, 2 039 people: more
 /// of its kept wall's interior left unbuilt).
 pub fn square_scale(pop: f64) -> f64 {
-    let law_m2 = SETTLED_LAW.0 * pop.max(1.0).powf(SETTLED_LAW.1) * 1e4;
+    let law_m2 = SETTLED_LAW.0 * js_pow(pop.max(1.0), SETTLED_LAW.1) * 1e4;
     (SQUARE_LAW_SHARE * law_m2 / DRAW_MEAN_AREA_M2).sqrt()
 }
 

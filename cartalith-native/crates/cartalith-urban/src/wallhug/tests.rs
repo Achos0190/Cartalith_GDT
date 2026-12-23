@@ -224,9 +224,12 @@ fn the_citadel_still_stands_astride_the_curtain() {
 
 /// Protects: the town not being rebuilt by the wall. The street-platted lots
 /// (everything but the wall lots and the faubourg) are the same count, and the
-/// head count `pop` stays within 10 % (measured: -8.4 % to +9.3 %, from the wall
-/// lots, which are platted from the circuit and so move with it; no street lot,
-/// block or street-platted building is added or removed by the refit).
+/// head count `pop` stays within 12 %, from the wall lots, which are platted from
+/// the circuit and so move with it; no street lot, block or street-platted
+/// building is added or removed by the refit. Measured 2026-12-23: -9.6 % to
+/// +10.8 %. The bar was 10 % until the town maths became our own (FX-10d): the
+/// wall chooses between near ties, and in `(1234, 12000, "inland")` a last digit
+/// now chooses a course with ten wall lots more (+9.4 % before). Ruling LC item 49.
 #[test]
 fn the_town_and_its_population_are_kept() {
     for (c, off, on) in pairs() {
@@ -234,7 +237,7 @@ fn the_town_and_its_population_are_kept() {
         assert_eq!(street_lots(&off), street_lots(&on), "{c:?}: street-platted lots moved");
         assert_eq!(off.blocks.len(), on.blocks.len(), "{c:?}: blocks moved");
         let rel = (on.pop - off.pop).abs() / off.pop;
-        assert!(rel <= 0.10, "{c:?}: pop {} -> {}", off.pop, on.pop);
+        assert!(rel <= 0.12, "{c:?}: pop {} -> {}", off.pop, on.pop);
     }
 }
 

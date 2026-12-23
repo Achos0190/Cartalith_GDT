@@ -209,7 +209,7 @@ pub(crate) fn drawn_edge(site: &Site, strokes: &[(Vec2, Vec2, f64)], c: Vec2, n:
     (0..JUNCTION_DIRECTIONS)
         .filter_map(|k| {
             let a = k as f64 * std::f64::consts::TAU / JUNCTION_DIRECTIONS as f64;
-            let d = Vec2::new(a.cos(), a.sin());
+            let d = Vec2::new(js_cos(a), js_sin(a));
             walk_edge(site, strokes, c, d, market, true, pier_reach).map(|(e, q)| (d, e, q))
         })
         .min_by(|x, y| x.2.total_cmp(&y.2))

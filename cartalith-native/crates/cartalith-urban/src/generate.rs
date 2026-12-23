@@ -395,7 +395,7 @@ pub fn disc_land_share(site: &Site, c: Vec2, r: f64) -> f64 {
         .filter(|&k| {
             let rr = r * ((k as f64 + 0.5) / LAND_SHARE_SAMPLES as f64).sqrt();
             let a = k as f64 * golden;
-            let p = Vec2::new(c.x + rr * a.cos(), c.y + rr * a.sin());
+            let p = Vec2::new(c.x + rr * js_cos(a), c.y + rr * js_sin(a));
             p.x >= 40.0 && p.y >= 40.0 && p.x <= site.wm - 40.0 && p.y <= site.hm - 40.0 && !site.is_water(p)
         })
         .count();

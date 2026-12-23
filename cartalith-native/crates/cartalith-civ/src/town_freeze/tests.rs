@@ -356,6 +356,8 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// `wallhug/tests.rs`. The hashes below are the v25 values, unchanged.
 /// v31 (2026-12-22, FX-10c) moves none of the eighteen, since none is rotated, and adds the nineteenth, a rotated
 /// town with a road on a world without a river network (`the_rotated_fixture_turns_on_a_last_bit`).
+/// v32 (2026-12-23, FX-10d, the generator on our own maths) moves 7 of the nineteen: the walled town, the walled coastal town, the rotated
+/// river town and four hamlets. A last digit decides near ties.
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
@@ -363,10 +365,10 @@ fn setback_fields() -> crate::setback::SetbackFields {
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
     let want: (u32, [(&str, &str); 19]) = (
-        31,
+        32,
         [
-            ("hamlet", "f73d0b225a9deadc"),
-            ("walled town", "e35063368a67a961"),
+            ("hamlet", "eb38849fa20c43db"),
+            ("walled town", "213f0c745731b6bb"),
             ("fortified city", "901c5e055bdb2723"),
             ("coastal town", "dd5837456e1f0bca"),
             ("river town", "e4e55c3ac40ff4e6"),
@@ -376,14 +378,14 @@ fn the_rules_version_and_fixture_hashes_are_pinned() {
             ("coastal town on the map's shore", "d58a334ae8e9cdb3"),
             ("coastal town with the setback", "dd5837456e1f0bca"),
             ("walled bank town with parallel streets", "0b334fcb4fc679f7"),
-            ("walled coastal town on the map's shore", "49a2126a924c5652"),
+            ("walled coastal town on the map's shore", "945c4b9dda365d05"),
             ("bank river town with snapped inputs", "59b3cf824351f084"),
-            ("coastal hamlet with a hard", "19782738c7a62ad6"),
-            ("hamlet with a sliver of sea in reach", "8c0e8ffe14628da8"),
-            ("hamlet with a cove out of reach", "d99f135cbab6fd02"),
+            ("coastal hamlet with a hard", "5049344983e3cad4"),
+            ("hamlet with a sliver of sea in reach", "674012bed1e4ee85"),
+            ("hamlet with a cove out of reach", "71217e5b51c096af"),
             ("walled confluence bank town with water cuts", "35d981584943e09b"),
             ("hamlet on an islet", "72054effdef80c97"),
-            ("rotated river town on an imported world", "b8801af3ecd7e084"),
+            ("rotated river town on an imported world", "d26c7bebc535a6c9"),
         ],
     );
     assert_eq!((URBAN_RULES_VERSION, got.iter().map(|(n, h)| (*n, h.as_str())).collect::<Vec<_>>()), (want.0, want.1.to_vec()));

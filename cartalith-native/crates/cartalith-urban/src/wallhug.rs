@@ -84,6 +84,7 @@
 #[cfg(test)]
 mod tests;
 
+use cartalith_jsmath::{js_acos, js_atan2, js_cos, js_hypot, js_sin};
 use crate::blocks::Parcel;
 use crate::cleanup::kill_edge;
 use crate::districts::TERRAIN_BUILD_MIN;
@@ -214,7 +215,7 @@ pub fn ring_is_jagged(ring: &[Vec2]) -> bool {
         .filter(|&i| {
             let (a, b, c) = (ring[(i + n - 1) % n], ring[i], ring[(i + 1) % n]);
             let (d1, d2) = (b - a, c - b);
-            d1.len() > 1e-6 && d2.len() > 1e-6 && d1.cross(d2).atan2(d1.dot(d2)).abs() > JAG_TURN_RAD
+            d1.len() > 1e-6 && d2.len() > 1e-6 && js_atan2(d1.cross(d2), d1.dot(d2)).abs() > JAG_TURN_RAD
         })
         .count();
     let len = |p: &[Vec2]| (0..p.len()).map(|i| p[i].dist(p[(i + 1) % p.len()])).sum::<f64>();
@@ -260,8 +261,8 @@ pub fn envelope(c0: Vec2, pts: &[Vec2], pad: f64) -> Vec<Vec2> {
     let mut far = vec![f64::NAN; SECTORS];
     for p in pts {
         let (dx, dy) = (p.x - c0.x, p.y - c0.y);
-        let r = dx.hypot(dy);
-        let s = ((dy.atan2(dx) / (2.0 * PI)).rem_euclid(1.0) * SECTORS as f64).floor() as usize % SECTORS;
+        let r = js_hypot(dx, dy);
+        let s = ((js_atan2(dy, dx) / (2.0 * PI)).rem_euclid(1.0) * SECTORS as f64).floor() as usize % SECTORS;
         for w in 0..=2 * WINDOW {
             let k = (s + SECTORS + w - WINDOW) % SECTORS;
             if far[k].is_nan() || r > far[k] {
@@ -291,7 +292,7 @@ pub fn envelope(c0: Vec2, pts: &[Vec2], pad: f64) -> Vec<Vec2> {
         .map(|k| {
             let a = (k as f64 + 0.5) * 2.0 * PI / SECTORS as f64;
             let r = far[k] + pad;
-            Vec2::new(c0.x + r * a.cos(), c0.y + r * a.sin())
+            Vec2::new(c0.x + r * js_cos(a), c0.y + r * js_sin(a))
         })
         .collect()
 }
@@ -935,10 +936,10 @@ pub fn simplify_out(pts: &[Vec2], tol: f64, orient: f64, closed: bool) -> Vec<Ve
     r
 }
 
-/// `acos` of `c` clamped to [-1, 1], for [`tauten`]'s turn test (not a ported
-/// expression, so `geom::js_acos` is not needed).
+/// `acos` of `c` clamped to [-1, 1], for [`tauten`]'s turn test. Not a ported
+/// expression; the helper is used so that every device draws the same wall (Ruling LE).
 fn js_acos_clamped(c: f64) -> f64 {
-    c.clamp(-1.0, 1.0).acos()
+    js_acos(c.clamp(-1.0, 1.0))
 }
 
 /// `ring` (a closed loop) with every run longer than [`TAUT_MAX_RUN_M`] split
@@ -2023,7 +2024,7 @@ fn total_turn(line: &[Vec2]) -> f64 {
         .map(|w| {
             let (u, v) = (w[1] - w[0], w[2] - w[1]);
             let l = u.dot(u).sqrt() * v.dot(v).sqrt();
-            if l > 0.0 { (u.dot(v) / l).clamp(-1.0, 1.0).acos() } else { 0.0 }
+            if l > 0.0 { js_acos((u.dot(v) / l).clamp(-1.0, 1.0)) } else { 0.0 }
         })
         .sum()
 }
@@ -2322,7 +2323,7 @@ pub fn settle_on_shore(ring: &[Vec2], shore: &[(Vec2, Vec2)], guard: &[(Vec2, Ve
                 let m = u.len();
                 let (a, v, b) = (u[(k + m - 1) % m], u[k], u[(k + 1) % m]);
                 let (p, q) = (v - a, b - v);
-                let back = p.dot(q) < -(150.0f64.to_radians().cos().abs()) * p.dot(p).sqrt() * q.dot(q).sqrt();
+                let back = p.dot(q) < -(js_cos(150.0f64.to_radians()).abs()) * p.dot(p).sqrt() * q.dot(q).sqrt();
                 if back && p.dot(p).min(q.dot(q)) < SHORE_STEP_M * SHORE_STEP_M {
                     u.remove(k);
                     k = k.saturating_sub(1);

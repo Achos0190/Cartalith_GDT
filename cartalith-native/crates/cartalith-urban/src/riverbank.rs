@@ -35,6 +35,7 @@
 //! quay was no longer dropped as wet it ran the whole 4 km path; so a riverbank
 //! site's centreline is clipped and resampled first ([`fine_river_path`]).
 
+use cartalith_jsmath::js_cos;
 use crate::districts::TERRAIN_BUILD_MIN;
 use crate::geom::{Vec2, dist_pt_seg, js_or, point_in_poly, seg_int, simplify};
 use crate::graph::Graph;
@@ -659,7 +660,7 @@ pub fn lay_back_street(site: &Site, g: &mut Graph, wall: Option<&[Vec2]>, plaza:
         .filter(|e| e.alive && town_cls(e.cls))
         .map(|e| (g.nodes[e.a].pt(), g.nodes[e.b].pt(), e.cls != "primary"))
         .collect();
-    let cos_par = BACK_PARALLEL_DEG.to_radians().cos();
+    let cos_par = js_cos(BACK_PARALLEL_DEG.to_radians());
     let in_plaza = |p: Vec2| plaza.is_some_and(|z| z.len() >= 3 && point_in_poly(p, z));
     // Inside the town's wall, when it has one: the rampart sweep
     // (`cleanup::clear_fort_zone`) kills every street crossing the curtain

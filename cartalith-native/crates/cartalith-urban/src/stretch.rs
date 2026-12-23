@@ -50,6 +50,7 @@
 //! `GenOpts::river_stretch` `None` nothing here is read, so every JS-captured
 //! golden is unmoved by control flow.
 
+use cartalith_jsmath::js_hypot;
 use crate::districts::TERRAIN_BUILD_MIN;
 use crate::geom::Vec2;
 use crate::site::{Site, terrain_suitability};
@@ -220,7 +221,7 @@ impl StretchFrame {
         let (s, t, _) = foot(&self.river, &self.cum, p);
         let ds = s - self.s0;
         let reach = if ds >= 0.0 { self.plan.ahead_m } else { self.plan.behind_m };
-        self.max_rf * (ds / reach).hypot(t / self.plan.across_m)
+        self.max_rf * js_hypot(ds / reach, t / self.plan.across_m)
     }
 
     /// The plan this frame was built from.
