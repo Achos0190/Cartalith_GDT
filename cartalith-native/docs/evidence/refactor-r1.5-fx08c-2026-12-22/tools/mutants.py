@@ -43,6 +43,7 @@ M = {   # name: file, literal, replacement, form (w: in a window), and the legs 
     "camera_held_to_the_map": (W, "	_vcam.pivot_z += to.y - hit.z\n", "	_vcam.pivot_z += to.y - hit.z\n	_vcam._clamp_pivot()\n", "w:tablet", "threed"),
     "ring_in_the_picture": (A, "	viewport.show_place_ring(false)\n", "", "w:desktop", "picture"),
     "asked_during_the_run": (G, "	if bridge.generating:   # the run has the engine", "	if false:   # the run has the engine", "tablet", "making"),
+    "camera_anchored": (V, "	_camera.size = size\n	resized.connect(_fit_camera)", "	_camera.set_anchors_preset(Control.PRESET_FULL_RECT)\n	#", "tablet", "form,small"),
 }
 names = [None if n == "control" else n for n in sys.argv[2:]] or [None, *M]
 for n in names:

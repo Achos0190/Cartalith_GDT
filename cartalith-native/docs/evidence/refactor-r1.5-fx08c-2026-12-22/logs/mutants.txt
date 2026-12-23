@@ -38,3 +38,4 @@ selection_takes_the_phone_sheet (phone393): KILLED  3 red; FLOW FAIL a town is p
 tab_lost_to_a_reading (desktop): KILLED  5 red; FLOW FAIL there is a button: the WAITING tab  -- CtxTabWaiting:<Button#2994078789031>
 turned_phone_forgets (phone393): KILLED  4 red; FLOW FAIL turned: the list is there, on the screen, and not over the free map  -- [0, [P: (100.0, 393.0), S: (752.0, 45.0)], [P: (100.0, 0.0), S: (0.0, 393.0)]]
 turning_ends_the_list (phone393): KILLED  2 red; FLOW FAIL turned: at the same entry, the row marked and ringed on the free map, the reasons kept  -- [0, (21.0, 0.072), (21.0, 0.072), "place 73", "", (inf, inf), {  }]
+camera_anchored (tablet): KILLED  5 red; FLOW FAIL and the map is fitted to its view  -- [(0.0, 0.0), (592.0, 546.0)]
