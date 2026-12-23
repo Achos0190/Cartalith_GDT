@@ -1,19 +1,24 @@
 CONTROL (desktop): GREEN  0 red; 
+asked_during_the_run (tablet): KILLED  1 red; SCRIPT ERROR: Bug: Invalid call error code 1337.
+camera_held_to_the_map (w:tablet): KILLED  3 red; FLOW FAIL high, the row at the edge ["x", 1]: in sight, the camera no nearer  -- [(664.0, 492.1473), [P: (378.0, 174.0), S: (572.0, 536.0)], [P: (380.0, 176.0), S: (460.0
 cell_makes_new (desktop): KILLED  1 red; FLOW FAIL nothing new: the list stays shut  -- 
 chips_close_the_phone_list (phone393): KILLED  3 red; FLOW FAIL a town is picked, and the list stays  -- [{ "kind": "settlement", "id": 0 }, 0, (92.6087, 242.5)]
 closed_list_named_as_tab (desktop): KILLED  1 red; FLOW FAIL the tab from before the list comes back, also after a change  -- inspect
 collapsed_dock_shows_two (desktop): KILLED  2 red; FLOW FAIL collapsed or open, one thing in the dock  -- [0, false]
-edits_not_heard (desktop): KILLED  5 red; FLOW FAIL and its row is not pressable, the ring stays  -- [8, 8]
-icon_by_its_number (desktop): KILLED  6 red; FLOW FAIL the first icon deleted: its row shows nothing, the others their own  -- [[(222.0, 159.0), (235.0, 115.0), (209.0, 156.0), (209.0, 156.0)], [(171.0, 39.0), (222.
+deleted_icon_not_found_again (desktop): KILLED  2 red; FLOW FAIL brought back by Undo: its row shows it again  -- [[(inf, inf), (222.0, 159.0), (inf, inf), (238.0, 115.0)], 8, 6]
+dialog_keyboard_not_given_back (desktop, by hand: modal_gate.gd without its new line, m:xlist): KILLED  1 red; Esc closes the question alone, the list is as it was
+edits_not_heard (desktop): KILLED  6 red; FLOW FAIL and its row is not pressable, the ring stays  -- [8, 8]
+icon_by_its_number (desktop): KILLED  6 red; FLOW FAIL the first icon deleted: its row shows nothing, the others their own  -- [[(222.0, 159.0), (235.0, 115.0), (209.0, 156.0), (inf, inf)], [(171.0, 39.0), (222.0, 1
 left_dock_not_covered (tablet): KILLED  2 red; FLOW FAIL (920, 640), zoom 0.6: every place on the free map, at the zoom the user has  -- [57, 74, [["Town 5", (269.4493, 362.0)], ["Town 12", (255.2464, 362.0)]], [P: (3
+list_drifts (tablet): KILLED  1 red; FLOW FAIL after 21 changes of form the list is where it was  -- [(17.0, 0.552632), (15.0, 0.0)]
 list_not_read_again (desktop): KILLED  1 red; FLOW FAIL a run while it is open: it lists the world that is there now, sea 0.42  -- [74, 146]
-list_not_taken_along (tablet): KILLED  5 red; FLOW FAIL the list is open, far down, its row marked, its ring on the free map, the reasons kept  -- [(393, 852), false, "", "no list", (inf, inf), [P: (0.0, 84.0), S: (3
+list_not_taken_along (tablet): KILLED  4 red; FLOW FAIL the list is open, far down, its row marked, its ring on the free map, the reasons kept  -- [(393, 852), false, "", "no list", (203.5, 151.5), [P: (0.0, 84.0), S
 list_over_the_map_again (desktop): KILLED  4 red; FLOW FAIL the list opens by itself, and is no card  -- [{ "kind": "place", "reason": "this world has no settlement there; its edits are kept and come back if one does", "
 list_stays_after_a_failed_run (desktop): KILLED  1 red; FLOW FAIL a failed run ends the list and its ring  -- [true, true]
 list_stays_in_another_world (desktop): KILLED  1 red; FLOW FAIL another world ends the list  -- 
 list_stays_with_nothing (desktop): KILLED  1 red; FLOW FAIL a run after which nothing waits closes it  -- []
 map_covers_the_sheet_too (phone393): KILLED  4 red; FLOW FAIL (320, 568), zoom 2.5: every place on the free map, at the zoom the user has  -- [68, 74, [["Town 5", (155.8913, 229.9782)], ["Town 10", (160.0, 513.9783)]], [P:
-moved_icon_lost (desktop): KILLED  3 red; FLOW FAIL the third icon moved: row and ring go with it  -- [[(inf, inf), (222.0, 159.0), (inf, inf), (209.0, 156.0)], (inf, inf)]
+move_taken_back_unheard (desktop): KILLED  2 red; FLOW FAIL the move taken back: row and ring too  -- [[(inf, inf), (inf, inf), (inf, inf), (inf, inf)], (inf, inf)]
 no_ring (desktop): KILLED  2 red; FLOW FAIL its place is on the free map and ringed  -- [(755.8591, 487.5), [P: (380.0, 126.0), S: (930.0, 723.0)], (inf, inf)]
 on_its_side_over_the_map (land): KILLED  9 red; FLOW FAIL the list does not lie over the free map, and that is most of the screen's middle  -- [[P: (100.0, 0.0), S: (-100.0, 393.0)], [P: (0.0, 101.0), S: (852.0, 272.0)
 phone_header_not_given_back (phone393): KILLED  1 red; FLOW FAIL and as it was after it  -- (44.0, 44.0)
@@ -24,10 +29,11 @@ place_under_the_sheet (phone393): KILLED  3 red; FLOW FAIL its place is on the f
 pressable_behind_the_planner (tablet): KILLED  1 red; FLOW FAIL rows are pressable only while the map shows  -- [74, 74, false, true]
 refusal_unsaid (desktop): KILLED  1 red; FLOW FAIL a drowned place is refused with the reason, and still waits  -- These settlements are kept, but this world has no place for them.
 refusals_of_the_old_world (desktop): KILLED  1 red; FLOW FAIL another run: the old refusals are gone  -- 71
-ring_not_followed (desktop): KILLED  1 red; FLOW FAIL the third icon moved: row and ring go with it  -- [[(inf, inf), (222.0, 159.0), (238.0, 115.0), (209.0, 156.0)], (235.0, 115.0)]
+ring_in_the_picture (w:desktop): KILLED  1 red; FLOW FAIL no ring in the project's picture  -- [16, 66, (256, 198)]
+ring_not_followed (desktop): KILLED  2 red; FLOW FAIL the third icon moved: row and ring go with it  -- [[(inf, inf), (222.0, 159.0), (238.0, 115.0), (209.0, 156.0)], (235.0, 115.0)]
 ring_stays (desktop): KILLED  1 red; FLOW FAIL the ring goes with it  -- 
 row_raised_stays_raised (phone393): KILLED  5 red; FLOW FAIL its place is on the free map and ringed  -- [(196.5, 426.0), [P: (0.0, 84.0), S: (393.0, -84.0)], (40.5, 64.5)]
-scroll_not_put_back (phone393): KILLED  2 red; FLOW FAIL the list is open, far down, its row marked, its ring on the free map, the reasons kept  -- [(1280, 800), true, "place 73", 0, (203.5, 151.5), [P: (378.0, 174.0)
+scroll_not_put_back (phone393): KILLED  3 red; FLOW FAIL the list is open, far down, its row marked, its ring on the free map, the reasons kept  -- [(1280, 800), true, "place 73", 0, (203.5, 151.5), [P: (378.0, 174.0)
 selection_takes_the_phone_sheet (phone393): KILLED  3 red; FLOW FAIL a town is picked, and the list stays  -- [{ "kind": "settlement", "id": 0 }, 0, (92.6087, 242.5)]
 tab_lost_to_a_reading (desktop): KILLED  5 red; FLOW FAIL there is a button: the WAITING tab  -- CtxTabWaiting:<Button#2994078789031>
 turned_phone_forgets (phone393): KILLED  4 red; FLOW FAIL turned: the list is there, on the screen, and not over the free map  -- [0, [P: (100.0, 393.0), S: (752.0, 45.0)], [P: (100.0, 0.0), S: (0.0, 393.0)]]

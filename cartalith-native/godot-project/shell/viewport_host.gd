@@ -2335,6 +2335,12 @@ func _measure_marks_3d() -> Dictionary:
 		return {"ring": tool_overlay.place_ring}
 	return {"points": GlobalTools.measure_points(), "closed": GlobalTools.measure_mode() == "area", "ring": tool_overlay.place_ring}
 
+## Shows or hides the waiting list's ring, in 2D and 3D. For the project's picture only, which is not the list's.
+func show_place_ring(on: bool) -> void:
+	tool_overlay.ring_layer.visible = on
+	if _view3d != null:
+		_view3d.ring_layer.visible = on
+
 ## Which tool is armed, asked of the app (`app.gd` sets it); "" before it does. Keeps this node ignorant of the app.
 var _armed_tool_3d: Callable = func() -> String: return ""
 

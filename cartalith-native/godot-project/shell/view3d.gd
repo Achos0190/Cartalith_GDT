@@ -263,6 +263,8 @@ var _picker_q: Object = null
 var _bpicker: View3DPickBasic = null
 ## The measure marks' layer: a child control above the terrain that draws `_marks_source`'s cells projected onto it.
 var _marks: Control = null
+## The waiting list's ring, a layer of its own as `ToolOverlay.ring_layer` is.
+var ring_layer := Control.new()
 var _marks_source := Callable()
 var _marks_drawn := false
 ## The camera's height above the drawn ground at the last frame, and how many
@@ -335,6 +337,11 @@ func _ready() -> void:
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.draw.connect(_draw_marks)
 	add_child(_marks)
+	ring_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ring_layer.draw.connect(_draw_place_ring)
+	_marks.add_child(ring_layer)
+	_marks.draw.connect(ring_layer.queue_redraw)
 	_hold = Timer.new()
 	_hold.one_shot = true
 	_hold.timeout.connect(_on_hold)
@@ -807,19 +814,25 @@ func current_detail() -> int:
 func card_rect() -> Rect2:
 	return _card.get_global_rect()
 
-## Moves the camera over the ground, at its own height and angle, so that the point `cell` lies about at `at` (this node's
-## coordinates): what `ViewportHost.move_view_to` is in 2D (the waiting list, FX-08c). About, because the tilt is reckoned at
-## the middle of the view; `nearer` puts right what the last frame shows is left of it. Nothing without a world.
-func move_view_to(cell: Vector2, at: Vector2, nearer := false) -> void:
+## Moves the camera over the ground, at its own height and angle, so that the point `cell` lies at `at` (this node's
+## coordinates): what `ViewportHost.move_view_to` is in 2D (the waiting list, FX-08c). The sight line through `at` meets the
+## ground's height at `cell` somewhere; the camera moves by what lies between the two. The ground under the camera and its
+## clearance change with it, so the caller asks again a frame later. The camera may look past the world's edge for it: a place at
+## that edge has nothing beyond it to move over. Nothing without a world, or when `at` lies above the horizon.
+func move_view_to(cell: Vector2, at: Vector2) -> void:
 	if not _vcam.has_world():
 		return
-	var from := project_cell(cell) if nearer else Vector2.INF
-	if from == Vector2.INF:
-		_vcam.pivot_x = (cell.x - 0.5) * _vcam.cell_m   # sample and cell: `View3DCamera.enter_from_2d`
-		_vcam.pivot_z = (cell.y - 0.5) * _vcam.cell_m
-		from = size * 0.5
-	var off := (at - from) * Vector2(_sv.size) / size
-	_vcam.pan_px(Vector2(off.x, off.y / (1.0 if _vcam.ortho else sin(_vcam.pitch))), float(_sv.size.y))
+	var to := (cell - Vector2(0.5, 0.5)) * _vcam.cell_m   # sample and cell: `View3DCamera.enter_from_2d`
+	var y := picker_height(to.x, to.y)
+	var px := at * Vector2(_sv.size) / size
+	var eye: Array = _vcam.position()   # the camera itself stands at the origin of its own world
+	var from := Vector3(eye[0], eye[1], eye[2]) + _cam.project_ray_origin(px)
+	var way := _cam.project_ray_normal(px)
+	if way.y > -0.01:
+		return
+	var hit := from + way * (((_vcam.pivot_y if is_nan(y) else y) - from.y) / way.y)
+	_vcam.pivot_x += to.x - hit.x
+	_vcam.pivot_z += to.y - hit.z
 
 ## The 3D camera, for probes.
 func camera3d() -> Camera3D:
@@ -1368,6 +1381,13 @@ func project_cell(cell: Vector2) -> Vector2:
 		return Vector2.INF
 	return _cam.unproject_position(rel) * size / Vector2(_sv.size)
 
+## `ring_layer`'s drawing. After `_draw_marks`, which has made the picker ready.
+func _draw_place_ring() -> void:
+	var ring: Vector2 = _marks_source.call().get("ring", Vector2.INF) if _marks_source.is_valid() else Vector2.INF
+	var at := project_cell(ring) if ring != Vector2.INF else Vector2.INF
+	if at != Vector2.INF:
+		ToolOverlay.draw_ring(ring_layer, at, ToolOverlay.PLACE_RING_R * _unit)
+
 func _draw_marks() -> void:
 	if not _marks_source.is_valid() or (uses_quadtree() and _quad == null):
 		return
@@ -1380,8 +1400,6 @@ func _draw_marks() -> void:
 		_picker = View3DPick.new(_quad)
 		_picker_q = _quad
 	var ink := DccTheme.c("accent")
-	if ring != Vector2.INF and project_cell(ring) != Vector2.INF:
-		ToolOverlay.draw_ring(_marks, project_cell(ring), ToolOverlay.PLACE_RING_R * _unit)
 	var screen := PackedVector2Array()
 	for p in pts:
 		var s := project_cell(p)

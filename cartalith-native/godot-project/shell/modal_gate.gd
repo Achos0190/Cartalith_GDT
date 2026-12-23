@@ -56,8 +56,13 @@ func _over_shell(w: Window) -> bool:
 
 
 ## Embedded windows get their events before any `_input`, so what arrives here was meant for the shell behind the dialog.
-func _input(_event: InputEvent) -> void:
+## A press beside it takes the keyboard from the dialog, which Godot gave back to an exclusive child; without it Esc, Tab and
+## Enter do nothing any more. So the one on top gets it again.
+func _input(event: InputEvent) -> void:
 	for w in _taken:
 		if is_instance_valid(w) and w.visible and w.exclusive:
 			get_viewport().set_input_as_handled()
+			if (event is InputEventMouseButton or event is InputEventScreenTouch) and event.is_pressed():
+				var open := get_viewport().get_embedded_subwindows().filter(func(q): return q.visible)
+				open[-1].grab_focus.call_deferred()
 			return

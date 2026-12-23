@@ -1,5 +1,5 @@
 # FX-08c: copies the changed shell and probe files of the worktree into the project copy, then parse-checks them.
-W=C:/cw/fx08c/cartalith-native/godot-project; R=C:/cw/f8c_run/cartalith-native/godot-project
+W=C:/cw/fx08c/cartalith-native/godot-project; R=C:/cw/vm_run/cartalith-native/godot-project
 cd $W; L=$( (git diff --name-only --relative 4277df83a -- '*.gd' '*.tscn'; git ls-files -o --exclude-standard '*.gd' '*.tscn') | sort -u)
 for f in $L; do cp $f $R/$f; done
 export APPDATA=C:/cw/f8c_scr/pc LOCALAPPDATA=C:/cw/f8c_scr/pc CARTALITH_CONFIG_PATH=C:/cw/f8c_scr/pc/cfg; mkdir -p $APPDATA
