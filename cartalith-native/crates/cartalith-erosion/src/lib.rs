@@ -6,6 +6,7 @@
 //! coastal, hillslope, sediment routing, tidal flats — which `generate()`
 //! never runs in the reference either. See that module's own header.
 
+use cartalith_jsmath::{js_hypot, js_pow, js_tan};
 use cartalith_rng::Mulberry32;
 use rayon::prelude::*;
 
@@ -213,7 +214,7 @@ pub fn droplet_kernel(fld: &mut [f32], rain: Option<&[f32]>, w: usize, h: usize,
 
             dx = dx * p.inertia - hg.grad_x * (1.0 - p.inertia);
             dy = dy * p.inertia - hg.grad_y * (1.0 - p.inertia);
-            let len = dx.hypot(dy);
+            let len = js_hypot(dx, dy);
             if len < 1e-6 {
                 break;
             }
@@ -439,7 +440,7 @@ pub struct ThresholdHillslope<'a> {
 /// a negative number, both plausible-looking and wrong.
 pub fn critical_talus(theta_c_deg: f64, cell_m: f64, sea: f64, peak_m: f64) -> f64 {
     assert!(peak_m > 0.0 && cell_m > 0.0, "critical_talus needs a positive peak_m and cell_m (got {peak_m}, {cell_m})");
-    theta_c_deg.to_radians().tan() * cell_m * (1.0 - sea) / peak_m
+    js_tan(theta_c_deg.to_radians()) * cell_m * (1.0 - sea) / peak_m
 }
 
 /// GF-3, `GEOLOGY_FIRST_SCOPE.md` §4.3 (owner Rulings BH, BJ): **the
@@ -503,7 +504,7 @@ pub(crate) fn d8_table() -> [f64; 9] {
     let mut d8 = [0f64; 9];
     for dy in -1i32..=1 {
         for dx in -1i32..=1 {
-            d8[((dy + 1) * 3 + (dx + 1)) as usize] = (dx as f64).hypot(dy as f64);
+            d8[((dy + 1) * 3 + (dx + 1)) as usize] = js_hypot(dx as f64, dy as f64);
         }
     }
     d8
@@ -768,7 +769,7 @@ pub struct StreamPowerRock<'a> {
 /// with the legacy factor, and `κ` is positive for every rock (asserted in
 /// `cartalith_terrain::geology`'s table tests).
 pub fn kappa_multiplier(rock: cartalith_terrain::geology::Rock, contrast: f64) -> f64 {
-    (rock.props().kappa as f64).powf(contrast)
+    js_pow(rock.props().kappa as f64, contrast)
 }
 
 /// [`stream_power_kernel`] reading the GF-2 rock column instead of the legacy
@@ -1027,12 +1028,12 @@ fn stream_power_core_with(
     // parallel, instead of once per cell per iteration inside the serial
     // reverse-order carry (2026-11-15, `PERFORMANCE_BENCHMARKS.md` §12.6).
     // `area` is fixed between routings, and the carry computes
-    // `0.005 * area.powf(0.5) * slope` left to right, so multiplying this
+    // `0.005 * js_pow(area, 0.5) * slope` left to right, so multiplying this
     // stored product by `slope` is the same two roundings on the same values:
     // bit-identical. Empty when the call deposits nothing.
     let cap_k = |area: &[f32]| -> Vec<f64> {
         if dep > 0.0 {
-            area.par_iter().map(|&a| 0.005 * (a as f64).powf(0.5)).collect()
+            area.par_iter().map(|&a| 0.005 * js_pow(a as f64, 0.5)).collect()
         } else {
             Vec::new()
         }
@@ -1195,7 +1196,7 @@ const MFD_AREA_BLOCK: usize = 32_768;
 
 /// One cell's downslope fan for [`mfd_area_scatter`]: the receiving
 /// neighbours in the reference's `dy`-then-`dx` visiting order (`j`, ended by
-/// `-1` when fewer than eight), each neighbour's `sl.powf(1.1)` weight, and
+/// `-1` when fewer than eight), each neighbour's `js_pow(sl, 1.1)` weight, and
 /// their sum `sw` accumulated in that same order.
 #[derive(Clone, Copy)]
 struct MfdFan {
@@ -1257,7 +1258,7 @@ fn mfd_area_scatter_serial(area: &mut [f32], order: &[i32], filled: &[f32], w: u
                 let j = (ny * w as i64 + nx) as usize;
                 let sl = (hh - filled[j] as f64) / d8[((dy + 1) * 3 + (dx + 1)) as usize];
                 if sl > 0.0 {
-                    sw += sl.powf(1.1);
+                    sw += js_pow(sl, 1.1);
                 }
             }
         }
@@ -1280,7 +1281,7 @@ fn mfd_area_scatter_serial(area: &mut [f32], order: &[i32], filled: &[f32], w: u
                     let j = (ny * w as i64 + nx) as usize;
                     let sl = (hh - filled[j] as f64) / d8[((dy + 1) * 3 + (dx + 1)) as usize];
                     if sl > 0.0 {
-                        area[j] = (area[j] as f64 + a * sl.powf(1.1) / sw) as f32;
+                        area[j] = (area[j] as f64 + a * js_pow(sl, 1.1) / sw) as f32;
                     }
                 }
             }
@@ -1335,7 +1336,7 @@ fn mfd_area_scatter_blocked(
                     let j = (ny * w as i64 + nx) as usize;
                     let sl = (hh - filled[j] as f64) / d8[((dy + 1) * 3 + (dx + 1)) as usize];
                     if sl > 0.0 {
-                        let pw = sl.powf(1.1);
+                        let pw = js_pow(sl, 1.1);
                         sw += pw;
                         f.j[m] = j as i32;
                         f.pw[m] = pw;
@@ -1745,7 +1746,7 @@ fn stream_power_routing(
     // additions into one `area[j]` decides its rounding -- so the scatter
     // itself stays serial, in exactly the reference's order. What does not
     // depend on `area` at all is each cell's eight slope weights
-    // `sl.powf(1.1)` and their sum `sw`: they read only `filled`, which is
+    // `js_pow(sl, 1.1)` and their sum `sw`: they read only `filled`, which is
     // fixed for the whole pass. Those (two `powf` per downslope neighbour,
     // most of the cost) are computed in parallel for a block of the order at
     // a time, then the serial scatter replays the reference's arithmetic,
@@ -1779,7 +1780,7 @@ fn stream_power_routing(
                 return;
             }
             let l = rdist[i] as f64;
-            *cc_i = k_coef * (1.0 + ck * 2.0 * rain[i] as f64) * dt * (area[i] as f64).powf(m) / l;
+            *cc_i = k_coef * (1.0 + ck * 2.0 * rain[i] as f64) * dt * js_pow(area[i] as f64, m) / l;
         });
     } else {
         cc.par_iter_mut().enumerate().for_each(|(i, cc_i)| {
@@ -1790,7 +1791,7 @@ fn stream_power_routing(
             let l = rdist[i] as f64;
             let res = p.resist * 0.7 * resist[i] as f64;
             let ki = k_coef * (1.0 - res).max(0.05) * (1.0 + ck * 2.0 * rain[i] as f64);
-            *cc_i = ki * dt * (area[i] as f64).powf(m) / l;
+            *cc_i = ki * dt * js_pow(area[i] as f64, m) / l;
         });
     }
     StreamPowerRouting { order, rcv, rdist, area, cc }

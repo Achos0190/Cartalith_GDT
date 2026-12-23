@@ -62,7 +62,7 @@
 
 use crate::{d8_table, MinHeap};
 use rayon::prelude::*;
-use cartalith_jsmath::{js_hypot, js_log, js_round};
+use cartalith_jsmath::{js_hypot, js_log, js_pow, js_round};
 use cartalith_noise::vnoise;
 use std::cmp::Ordering;
 
@@ -662,7 +662,7 @@ impl PassRock<'_> {
     /// so the per-cell cost is the exposure rule and one load (the same
     /// shape as stream power's `kc` table).
     fn table(&self, prop: impl Fn(&cartalith_terrain::geology::RockProps) -> f32) -> [f64; cartalith_terrain::geology::ROCK_COUNT] {
-        cartalith_terrain::geology::Rock::ALL.map(|r| (prop(r.props()) as f64).powf(self.contrast))
+        cartalith_terrain::geology::Rock::ALL.map(|r| js_pow(prop(r.props()) as f64, self.contrast))
     }
 
     /// The exposed rock's code at cell `i` for surface height `z`. Panics,
@@ -682,14 +682,14 @@ impl PassRock<'_> {
 /// (§2.3: "Judgement. GF-4 reads it"). Exactly `1.0` for every rock at
 /// `c = 0` (`powf(0) = 1`).
 pub fn gamma_multiplier(rock: cartalith_terrain::geology::Rock, contrast: f64) -> f64 {
-    (rock.props().gamma as f64).powf(contrast)
+    js_pow(rock.props().gamma as f64, contrast)
 }
 
 /// The cliff-retreat multiplier of one rock at contrast `c`: `ρ^c`
 /// (`GEOLOGY_FIRST_SCOPE.md` §4.5). `ρ` is `ROCK_PROPS`' judgement column
 /// (§2.3: "Judgement. GF-4 reads it"). Exactly `1.0` at `c = 0`.
 pub fn rho_multiplier(rock: cartalith_terrain::geology::Rock, contrast: f64) -> f64 {
-    (rock.props().rho as f64).powf(contrast)
+    js_pow(rock.props().rho as f64, contrast)
 }
 
 /// [`glacial_kernel`] reading the GF-1 rock column (`GEOLOGY_FIRST_SCOPE.md`
@@ -922,7 +922,7 @@ fn glacial_core(fld: &mut [f32], temp: &[f32], w: usize, h: usize, p: &GlacialPa
                 let dd = dist[i] as f64;
                 let denom = if dd != 0.0 { dd } else { 1.0 };
                 let slope = (fld[i] as f64 - fld[r] as f64).max(0.0) / denom;
-                let e = p.kg * p.g * (flow[i] as f64).powf(p.mg) * slope * 0.001;
+                let e = p.kg * p.g * js_pow(flow[i] as f64, p.mg) * slope * 0.001;
                 // GF-4 (§4.4): scale by the exposed rock's `γ^c`. `fld` is not
                 // written until this pass's `delta` is applied below, so this is
                 // the pass-start surface. Without rock, `e` is the reference's.

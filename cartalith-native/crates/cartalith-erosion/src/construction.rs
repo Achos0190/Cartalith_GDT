@@ -35,6 +35,7 @@
 //! height; leave a new closed depression it can still fill; or run without a
 //! column or with an invented `D₁` (it skips with a reason instead).
 
+use cartalith_jsmath::{js_hypot, js_pow};
 use cartalith_terrain::geology::{m_to_norm, Construction, ConstructionSkip, GeologyColumn, Rock, R_EXPOSE_M};
 
 /// §4.15: weight of the flexural bulge's positive part in the uplift shape.
@@ -499,7 +500,7 @@ pub fn subcell_edge_factor(k: &[f64], part: &[bool], gw: usize, gh: usize, world
         // nb: [NW, N, NE, W, C, E, SW, S, SE].
         let gx = 0.5 * (kb(nb[5]) - kb(nb[3]));
         let gy = 0.5 * (kb(nb[7]) - kb(nb[1]));
-        let g = gx.hypot(gy);
+        let g = js_hypot(gx, gy);
         if !(g > 0.0) {
             continue;
         }
@@ -630,7 +631,7 @@ pub fn construct_with_budget(field: &mut [f32], column: &mut GeologyColumn, inp:
     let r_expose = m_to_norm(R_EXPOSE_M, sea, inp.peak_m) as f32;
     let z0: Vec<f32> = field.to_vec();
     let land0: Vec<bool> = (0..n).map(|i| z0[i] as f64 > sea).collect();
-    let kc = |r: Rock| (r.props().kappa as f64).powf(inp.contrast);
+    let kc = |r: Rock| js_pow(r.props().kappa as f64, inp.contrast);
     let (mut breached, mut two, mut arc, mut land) = (0usize, 0usize, 0usize, 0usize);
     // Each land cell's lowering factor (`D = B·k`); `part` marks the cells
     // the step rule lowers, which are the ones the edge factor may blend.

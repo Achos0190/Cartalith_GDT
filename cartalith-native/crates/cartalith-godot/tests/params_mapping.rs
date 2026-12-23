@@ -2335,8 +2335,8 @@ fn an_old_save_without_the_causal_belts_regenerates_as_made_and_is_offered_all_t
     // 0x98ff_81e4_39e9_bb4f. RE-BASELINED 2026-12-22, for the 300 m cap on lava domes (owner Ruling LC item 35, a fix with no
     // switch, so it reaches old saves too): both worlds have a dome, 3 km a cell wide here, and nothing else in them moved
     // (`stage_reference.txt`'s re-record of the same day shows the stages).
-    const OLD_EARTH: u64 = 0x1cb0_c51d_202c_0989;
-    const OLD_CLASSIC: u64 = 0x208c_1e74_0e96_eaa0;
+    const OLD_EARTH: u64 = 0x2a14_ec40_a2bf_81e5; // 0x1cb0_c51d_202c_0989 before the maths calls of erosion (FX-10d, 2026-12-23; no switch): last digits only
+    const OLD_CLASSIC: u64 = 0x2a09_81f2_61f5_dc1a; // 0x208c_1e74_0e96_eaa0 before the maths calls of erosion (FX-10d, 2026-12-23; no switch): last digits only
     let state = old_save_without(&BELTS);
     assert_eq!(params::rules_absent_from(&state), BELTS.to_vec());
     let (mut p, behind) = offer_for(&state);
