@@ -722,4 +722,22 @@ mod tests {
         assert!(floors.iter().all(|f| f.1 == 0.45) && (0..GW * GH).all(|i| held[i] != floors.iter().any(|f| f.0 == i)));
         assert_eq!(run(false), (vec![], vec![true; GW * GH]));
     }
+
+    /// Protects (C-9; the gap its check found): a supervolcano's floor under the sea leaves the hold too, by its own site and not by a cone's rim: here there is
+    /// no old arc cone at all. MUTATION: `None` for the site in `calderas_below_the_sea`'s call; red.
+    #[test]
+    fn a_supervolcanos_floor_below_the_sea_leaves_the_hold() {
+        const GW: usize = 96;
+        const GH: usize = 64;
+        let mut p = WorldParams::defaults(GW, GH, 1);
+        (p.collapse_below_sea, p.map_width_km, p.volc.kind_supervolcano) = (true, 300.0, true);
+        let mut t = VolcanoTrace::new(GW * GH);
+        t.edifices.push(PlacedEdifice { setting: VolcanicSetting::Hotspot, cx: 48.0, cy: 32.0, r: 12.0, h: 0.1, kind: Some(EdificeKind::Shield), age: 0.1, years: Some(5e4), crater: None, rift_bearing: None });
+        let plate = Plate { x: 48.0, y: 32.0, vx: 1.0, vy: 0.0, base: 0.1 };
+        // 70 m above the sea, and the caldera is 300 m deep.
+        let (mut field, mut marks, mut held) = (vec![0.43f32; GW * GH], vec![0f32; GW * GH], vec![true; GW * GH]);
+        let (site, floors) = old_volcano_kinds(&p, 0.42, 1.0, &vec![0; GW * GH], &[plate], &vec![0.1; GW * GH], Some(&mut t), Some(&mut held), &mut field, &mut marks);
+        assert!(site.is_some(), "premise: a hotspot under a continent");
+        assert!(floors.len() > 20 && floors.iter().all(|f| !held[f.0] && f64::from(field[f.0]) <= 0.42), "{} cells", floors.len());
+    }
 }
