@@ -637,7 +637,7 @@ func _way_drag_start(gx: float, gy: float) -> void:
 	var press := _way_press
 	if not bridge.way_stroke_begin(opts):
 		_way_press = {}
-		app.set_status("hint", "Road drag not started -- the engine refused its options (or there is no world); the press stays a plain waypoint.", "accent")
+		app.set_status("hint", "The road could not be drawn by dragging, so your press placed one point. Is there a world?", "accent")
 		return
 	_last_way_begin = opts.duplicate()
 	_way_press = {}

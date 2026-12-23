@@ -3620,7 +3620,7 @@ func _build_sample(body: Control) -> void:
 		## since reopens complete and samples normally. Said out loud rather
 		## than left looking broken.
 		DccWidgets.note(sec,
-			"This world comes from an older file without river and plate data, so most rows here stay empty. " +
+			"This world comes from an older file without river and plate data: a project saved before 24 September 2026, or a .zip of the old app. Most rows here stay empty. " +
 			EngineBridge.REGENERATE_KEEPS_NOTE)
 
 ## `sample_cell()` omits a key whose backing data genuinely is not there, so
@@ -3761,7 +3761,7 @@ func _build_settlement(body: Control) -> void:
 	if editing:
 		_build_settlement_edit_rows(sec, s)
 	else:
-		_field(sec, "Name", String(s.get("name", "—")))
+		_field(sec, "Name", String(s.get("name", "—")), String(s.get("name", "")))  ## The tip keeps a name the narrow tablet row cuts.
 		_field(sec, "Class", String(s.get("kind", "—")).capitalize())
 	_field(sec, "Population", str(int(s.get("population", 0))))
 	if not editing:
@@ -4786,7 +4786,7 @@ func _build_conflict(body: Control) -> void:
 		if cur < 0:
 			## The anchor no longer resolves: say so in the picker itself rather
 			## than show "None", which would be a lie about what is stored.
-			labels.append("(missing) %s tid %d" % [String(c["anchor_kind"]), int(c.get("anchor_tid", 0))])
+			labels.append("(gone) %s, number %d" % [String(c["anchor_kind"]), int(c.get("anchor_tid", 0))])
 			keys.append([String(c["anchor_kind"]), int(c.get("anchor_tid", 0))])
 			cur = keys.size() - 1
 	DccWidgets.choice(sec, "Attached to", labels, cur,
@@ -4960,7 +4960,7 @@ func _build_route(body: Control) -> void:
 	## `name: ""`), so the em-dash fallback has to catch the empty string,
 	## not just a missing key.
 	var nm := String(e.get("name", ""))
-	_field(sec, "Name", nm if not nm.is_empty() else "—")
+	_field(sec, "Name", nm if not nm.is_empty() else "—", nm)
 	_field(sec, "Type", String(e.get("way_type", "")).capitalize() if _route_kind == "road" else "Sea lane")
 	## `manual` (`GUI_GAP_REGISTER.md` IN-02): the map draws hand-drawn and
 	## generated ways identically, on purpose (the reference styles by
@@ -5035,9 +5035,10 @@ func _build_river(body: Control) -> void:
 	var order := int(_river.get("order", 0))
 	## The name the map draws along this river (`river_at`'s own `name`, Rulings FZ item 5 and JW). The key is
 	## absent on a world whose rivers are not named; then the row is a dash with its reason, never an empty name.
+	## The tip repeats the name, because the tablet's row is too narrow for a long one ("Brynvestamreach River").
 	var river_name := String(_river.get("name", ""))
 	_field(sec, "Name", river_name if river_name != "" else "—",
-		"" if river_name != "" else "This river has no name on this world.", river_name != "")
+		river_name if river_name != "" else "This river has no name on this world.", river_name != "")
 	## The Strahler order, rescanned over every cell of this run and reported
 	## as its maximum, which also decides the drawn stroke's colour. A
 	## tributary's last point is its trunk's junction cell, so a short
@@ -7678,8 +7679,8 @@ func _build_sculpt(body: Control) -> void:
 	var discard_btn := DccWidgets.action(actions, "Discard draft", _on_sculpt_stack_discard)
 	discard_btn.disabled = stamps.is_empty()
 	DccWidgets.note(body,
-		"Commit puts all stamps into the terrain in one step, then works out rivers and climate " +
-		"again. Erosion does not run again.")
+		"Commit puts all stamps into the terrain in one step, then works out the flow of water and the " +
+		"climate again. The rivers on the map keep their course, and erosion does not run again.")
 	if not lock_msg.is_empty():
 		DccWidgets.note(body, lock_msg)
 

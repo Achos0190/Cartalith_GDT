@@ -166,7 +166,7 @@ func civ_put_on_map(id: int) -> Dictionary:
 
 ## What a world opened without its hydrology and tectonic rasters is told, wherever something needs them. The engine's own
 ## refusals say the same (`substrate.rs`).
-const REGENERATE_KEEPS_NOTE := "Regenerating adds them and keeps your settlements, labels, icons and other work. For a legacy .zip the land is made again by this app's rules, so it can look different."
+const REGENERATE_KEEPS_NOTE := "Regenerating adds them and keeps your settlements, labels, icons and other work. For a .zip of the old app the land is made again by this app's rules, so it can look different."
 
 ## The last run once more, as it was: what brings the user's work back after a failed one.
 func regenerate_again() -> void:

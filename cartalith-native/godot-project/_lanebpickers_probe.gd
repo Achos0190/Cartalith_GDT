@@ -218,7 +218,7 @@ func _data_manager() -> void:
 	dm._pick_raster_destination()
 	await _frames(2)
 	d = _one(dm, "raster-single")
-	_shape(d, "raster-single", "Export map raster",
+	_shape(d, "raster-single", "Export the map as an image",
 		DccBrowseDialog.PickKind.SAVE, ["png"], exports)
 	_hint(d, "raster-single", "colour map")
 	if d != null:

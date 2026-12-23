@@ -377,14 +377,14 @@ func _ensure_world() -> bool:
 	if not _world.is_empty():
 		return true
 	if not _can_read():
-		reason = "the engine is busy" if _wg != null else "no engine"
+		reason = "the app is busy" if _wg != null else "no world"
 		if _wg != null and not _wg.has_method("view3d_request_tile"):
 			reason = "not available in this version of the app"
 		return false
 	## The tile context is built on a worker (LOD-D6); 2 means "building".
 	var st: int = _wg.lod_prepare()
 	if st == 0:
-		reason = "the engine has no tile context for this world"
+		reason = "this world cannot be drawn in more detail"
 		return false
 	if st == 2:
 		reason = "preparing tiles"

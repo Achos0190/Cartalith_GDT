@@ -186,7 +186,7 @@ func _ready() -> void:
 		## A tree project, not a legacy import: `substrate::NEEDS_SUBSTRATE`,
 		## which also says what the regenerate keeps.
 		_check("with the project wording, not the legacy-import one",
-			not err.contains("legacy .zip") and err.contains("Your labels, icons and other work are kept"), err)
+			not err.contains(".zip of the old app") and err.contains("Your labels, icons and other work are kept"), err)
 
 	DirAccess.remove_absolute(path)
 	print("JPRESTORE %s  (%d failures)" % ["PASS" if _fails == 0 else "FAIL", _fails])

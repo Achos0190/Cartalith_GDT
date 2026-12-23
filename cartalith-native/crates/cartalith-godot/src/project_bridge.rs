@@ -1166,7 +1166,7 @@ fn belief_from_data(
     let cols: Option<Vec<usize>> =
         doc.religions.iter().map(|r| keys.iter().position(|&(k, _)| k == r.as_str())).collect();
     let Some(cols) = cols else {
-        warnings.push(format!("{SLOT_BELIEF}: names a religion this build does not know -- {LOST}"));
+        warnings.push(format!("{SLOT_BELIEF}: names a religion this version of the app does not know: {LOST}"));
         return Vec::new();
     };
     let tids_match = doc.settlements.len() == settlements.len()
@@ -3581,7 +3581,7 @@ fn civ_from_project(data: &cartalith_io::ProjectData, n: usize, warnings: &mut V
         // wider than the old cap); a decided move is reported below.
         if !decided && sgw.min(cartalith_civ::RW_CAP_BEFORE_RULING_BT) != today_w {
             warnings.push(format!(
-                "{SLOT_WAYS}: road edges carry no grid size (saved before 2026-10-12) and nothing in the save told the old 384-wide grid from today's; read as {w} wide"
+                "{SLOT_WAYS}: this project was saved before 12 October 2026 and does not say how fine its road map is; it is read as {w} cells wide"
             ));
         }
         w

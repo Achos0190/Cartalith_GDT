@@ -234,7 +234,7 @@ const CATEGORIES: Array = [
 	## only, `staleness::recompute_stale`) and `recompute_civilisation`. What is
 	## true is that Generate itself always runs all ten stages.
 	{"name": "Generate", "stages": [],
-	 "lead": "Sets the seed, the size and the main choices, and generates the world. Every setting in the categories below counts when you generate. Smaller changes are quicker: after a sculpt or fjord carve only rivers and climate are worked out again, and the civilisation has its own Recompute."},
+	 "lead": "Sets the seed, the size and the main choices, and generates the world. Every setting in the categories below counts when you generate. Smaller changes are quicker: after a sculpt or fjord carve only the flow of water and the climate are worked out again, and the civilisation has its own Recompute."},
 	{"name": "Planet", "stages": [0, 1, 2],
 	 "lead": "The planet the world sits on, the scale it is measured in, and the continental steering that shapes it. Everything here is an input to generation rather than a product of it."},
 	{"name": "Geology", "stages": [3, 4],
@@ -1846,8 +1846,8 @@ func _build_droplet_erosion(grp: Control) -> void:
 		_erode_op = _erode_defaults().duplicate()
 	DccWidgets.note(grp,
 		"Lets rain wear down the finished terrain: drops cut and fill, steep slopes slide, and the " +
-		"ground rises where weight is lost. It never runs by itself. Rivers and climate are worked " +
-		"out again afterwards.")
+		"ground rises where weight is lost. It never runs by itself. The flow of water and the climate are " +
+		"worked out again afterwards; the rivers on the map keep their course.")
 
 	## The reference's own five sliders, in its own panel order, at its own
 	## ranges -- derived from the `<input type=range>` bounds times the
@@ -1957,7 +1957,7 @@ func _build_fjord_row(grp: Control) -> void:
 	## `computeFlow(true)` + `refreshClimate()`. Only the vector river network
 	## is left as it was -- `carve_fjords`' own Rust doc comment says exactly
 	## this under "What it re-runs, and what it does not".
-	DccWidgets.note(grp, "Deepens cold coastal valleys into fjords. See where first with Layers ▸ Hydrology ▸ Fjord mask. Rivers and climate are worked out again afterwards.")
+	DccWidgets.note(grp, "Deepens cold coastal valleys into fjords. See where first with Layers ▸ Hydrology ▸ Fjord mask. The flow of water and the climate are worked out again afterwards; the rivers on the map keep their course.")
 	var fjord := DccWidgets.action(grp, "Carve fjords", _carve_fjords)
 	DccWidgets.as_command(fjord, "carve_fjords")
 	fjord.tooltip_text = "Carves fjords on cold, steep coasts of hard rock. A warm or flat world gets none."
@@ -3637,8 +3637,8 @@ func _build_sculpt_draft(parent: Control) -> void:
 	## CPU_MULTITHREADING_SCOPE.md's full terrain + civ generation at 2048²,
 	## and `recompute_civilisation` measures 4.22 s there.
 	DccWidgets.note(sec,
-		"Commit puts all stamps into the terrain in one step, then works out rivers and climate " +
-		"again. It does not run erosion again, and settlements, roads and borders stay as they are " +
+		"Commit puts all stamps into the terrain in one step, then works out the flow of water and the " +
+		"climate again. The rivers on the map keep their course. It does not run erosion again, and settlements, roads and borders stay as they are " +
 		"until you recompute the civilisation. Painted biomes, terrain and textures under the stamps " +
 		"are removed; Undo brings back the terrain, but not that paint.")
 	_build_force_lake_row(sec)

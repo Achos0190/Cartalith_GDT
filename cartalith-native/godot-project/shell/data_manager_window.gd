@@ -2861,7 +2861,7 @@ func _pick_raster_destination() -> void:
 			func(path: String): _busy("exporting map…", _run_raster_export.bind(path)))
 	else:
 		## `exportZip`'s own name for this file.
-		DccBrowseDialog.choose_save_path(self, "Export map raster", "png", start,
+		DccBrowseDialog.choose_save_path(self, "Export the map as an image", "png", start,
 			"the colour map as one .png, %d px wide" % _wd_width, "map.png",
 			func(path: String): _overwrite_guard(path, func(): _busy("exporting map…", _run_raster_export.bind(path))))
 

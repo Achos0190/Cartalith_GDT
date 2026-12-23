@@ -602,12 +602,12 @@ func _collect() -> Dictionary:
 		kinds.append(kind)
 	var recorded: int = b.undo_commit_seq() - e0
 	if error == "" and recorded != rows.size():
-		error = "%d engine steps were recorded but %d are still listed" % [recorded, rows.size()]
+		error = "%d steps were recorded but %d are still listed" % [recorded, rows.size()]
 	## The engine steps must be the newest ones (nothing of anyone else's above).
 	var top := _next_engine_seqs(engine.size())
 	top.reverse()
 	if error == "" and top != engine:
-		error = "the engine's newest undo steps are not this change's"
+		error = "something else was changed in between"
 	var lh = app.look_history
 	var look: Array = []
 	for i in lh.cursor:

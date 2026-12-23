@@ -342,9 +342,9 @@ impl WorldGen {
             // A legacy import is told that its land can change
             // (`substrate::LEGACY_NEEDS_SUBSTRATE`'s own note).
             return refuse(if self.loaded_legacy_zip {
-                "Force lake needs a Sculpt session, which a world imported from a legacy .zip does not have: that format stores no hydrology and tectonic rasters. Regenerating keeps the imported settlements, labels and icons, but makes the land again by this app's rules, so it can look different."
+                "Force lake is not available here: this world comes from a .zip of the old app, which has no river and plate data. Regenerating keeps the imported settlements, labels and icons, but makes the land again by this app's rules, so it can look different."
             } else {
-                "Force lake needs a Sculpt session, which a world opened from a project saved without its hydrology and tectonic rasters (saved before 2026-09-24) does not have -- regenerate to use it; your labels, icons and other work are kept."
+                "Force lake is not available here: this project was saved before 24 September 2026 and has no river and plate data. Regenerate to use it; your labels, icons and other work are kept."
             });
         };
         let Some(mask) = sculpt.water.lake_mask.clone() else {

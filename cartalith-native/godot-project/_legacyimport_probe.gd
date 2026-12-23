@@ -284,8 +284,8 @@ func _ready() -> void:
 	## The legacy wording (`substrate::LEGACY_NEEDS_SUBSTRATE`), not the tree
 	## project's: it names the missing rasters and must NOT advise the
 	## regenerate that would discard the records this probe just imported.
-	_check(not bool(r.get("ok", true)) and reason.contains("imported from a legacy .zip")
-		and reason.contains("hydrology and tectonic rasters"),
+	_check(not bool(r.get("ok", true)) and reason.contains("comes from a .zip of the old app")
+		and reason.contains("river and plate data"),
 		"Recompute civilisation refuses with the legacy-import wording", reason.left(200))
 	_check(not reason.contains("regenerate the world") and not reason.contains("save it again"),
 		"and does not advise regenerating an import", reason)
@@ -293,7 +293,7 @@ func _ready() -> void:
 		"and says what the import keeps", reason)
 	var fl: Dictionary = bridge.world_gen.apply_force_lake()
 	var fl_reason := String(fl.get("reason", fl.get("error", "")))
-	_check(not bool(fl.get("ok", true)) and fl_reason.contains("legacy .zip") and not fl_reason.contains("regenerate to use it"),
+	_check(not bool(fl.get("ok", true)) and fl_reason.contains(".zip of the old app") and not fl_reason.contains("regenerate to use it"),
 		"Force lake refuses with the legacy wording too", fl_reason)
 	_check(bridge.settlements().size() == 22, "and the refusal left the settlements alone", str(bridge.settlements().size()))
 

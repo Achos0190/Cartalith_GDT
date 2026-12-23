@@ -3159,7 +3159,7 @@ var _blend_names: Array = []
 func _build_layer_stack() -> void:
 	if not bridge.layer_stack_api:
 		return
-	var body := DccWidgets.section(_h(), "Terrain raster")
+	var body := DccWidgets.section(_h(), "Terrain layers")
 	_blend_names = bridge.blend_modes()
 	_layer_host = VBoxContainer.new()
 	_layer_host.add_theme_constant_override("separation", 4)

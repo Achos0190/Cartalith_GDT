@@ -156,7 +156,7 @@ const PLACEMENTS: Array = [
 	["Layers", "", "", "Label", "§ VISIBLE LAYERS", 1],
 	["Layers", "", "", "Label", "§ WAYS · BY TYPE", 1],
 	["Layers", "", "", "Label", "§ POLITICAL LAYERS", 1],
-	["Layers", "", "", "Label", "§ TERRAIN RASTER", 1],
+	["Layers", "", "", "Label", "§ TERRAIN LAYERS", 1],
 	["Layers", "", "", "Label", "§ DATA OVERLAYS", 1],
 	["Layers", "VISIBLE LAYERS", "", "Label", "Settlements", 1],
 	["Layers", "VISIBLE LAYERS", "", "Label", "Landmark rejects (diagnostic)", 1],

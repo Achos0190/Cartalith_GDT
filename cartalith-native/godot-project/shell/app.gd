@@ -3418,7 +3418,7 @@ func _build_stale_recompute() -> void:
 	## figure. What `recompute_stale_stages` runs is `staleness::recompute_stale`
 	## (hydrology + climate via one `refresh_climate`); civ stays stale by design,
 	## and `recompute_civilisation`'s own doc records its cost (seconds at 2048²).
-	_stale_recompute.tooltip_text = ("Works out again only what is out of date: after a terrain edit, that is rivers and climate. " +
+	_stale_recompute.tooltip_text = ("Works out again only what is out of date: after a terrain edit, that is the flow of water and the climate. " +
 		"The civilisation is not included, because that takes seconds on a large world: use CIVIL ▸ " +
 		"Settlements ▸ Recompute civilisation.")
 	## `dcc_shell.gd`'s `_build_status_bar()` fills this row in its own fixed

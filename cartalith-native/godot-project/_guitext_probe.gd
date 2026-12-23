@@ -7,8 +7,10 @@ extends Node
 ##   bake      the tile bake and the rows round it are nowhere: dock, menus, Search
 ##   locked    a world that IS finalized says so and is unlocked by its own button, pressed
 ##   river     the river panel shows the name the engine gives that river
-##   catch     Show catchment shades the land of that river and not of the one it runs into
-##   defence   a settlement's Defensibility is the figure of CIVIL ▸ Military
+##   catch     Show catchment shades the land of that river and not of the one it runs into (three tributaries)
+##   defence   the Defensibility of forty places is each one's own figure of CIVIL ▸ Military
+##   route     a row of CIVIL ▸ Travel opens the planner on ITS route, for the first and the last of three
+##   packaging the tile export says that it writes a .zip, which is the ending of the file it asks for
 ##   pins      a stored pin of the renamed "Clear this world's baked tiles" row still finds it (a pin is `menu:<id>`)
 ##
 ##   Godot --path <project copy> _guitext_probe.tscn -- --vp 1600x900 [--force-touch] --out <dir> [--dump] [--shots]
@@ -253,8 +255,11 @@ func _ready() -> void:
 		return
 	await _bake(rows)
 	await _river()
+	await _catch_tributaries()
 	await _defence()
+	await _packaging()
 	await _frames_of_screens()
+	await _routes()  ## Last: it leaves the planner open.
 	print("GTXT RESULT %d checks, %d failed (%s)" % [_checks, _fails, _form])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -307,6 +312,8 @@ func _river() -> void:
 	await _open_right()
 	var t := _text(app.right_dock)
 	_check("river: the panel shows its name", t.contains(String(named["name"])), [named["name"], t.left(300)])
+	## The tablet's row cuts a long name, so its tip has to carry the whole one.
+	_check("river: the row's tip has the whole name", app.right_dock.find_children("*", "HBoxContainer", true, false).any(func(h): return h.tooltip_text == String(named["name"])))
 	_check("river: no dead button is left", _button(app.right_dock, "Edit geometry") == null and _button(app.right_dock, "Analyse catchment") == null)
 	var b := _button(app.right_dock, "Show catchment")
 	_check("catch: the button is there", b != null and not b.disabled)
@@ -318,19 +325,91 @@ func _river() -> void:
 	await _shot("river")
 
 
-## The figure the settlement panel prints is the one CIVIL ▸ Military lists.
+## Show catchment on rivers that run into a larger one: the status line's number of cells is that of the river's own last
+## cell, not of the cell it shares with its trunk. Only a river whose two numbers differ by half can tell them apart.
+func _catch_tributaries() -> void:
+	var gw := bridge.grid_size().x
+	var seen := 0
+	var bad := []
+	for r in bridge.rivers(1):
+		var p: PackedVector2Array = r["points"]
+		if p.size() < 8 or seen == 3:
+			continue
+		var own: int = bridge.river_catchment(int(p[-2].y) * gw + int(p[-2].x)).count(1)
+		if bridge.river_catchment(int(p[-1].y) * gw + int(p[-1].x)).count(1) < own * 3 / 2:
+			continue
+		seen += 1
+		app.right_dock_ctrl.show_river(r)
+		await _open_right()
+		_button(app.right_dock, "Show catchment").pressed.emit()
+		await _frames(3)
+		if not app._status_labels["hint"].text.contains("%d cells" % own):
+			bad.append([own, app._status_labels["hint"].text])
+	app.viewport.overlay.clear_river_highlight()
+	_check("catch: three tributaries, each shades its own land", seen == 3 and bad.is_empty(), [seen, bad])
+
+
+## The value of the row `label` in `root`, or "" without that row.
+func _row_value(root: Node, label: String) -> String:
+	for l in root.find_children("*", "Label", true, false):
+		if (l as Label).text == label and l.get_parent() is HBoxContainer and l.get_index() + 1 < l.get_parent().get_child_count():
+			return String(l.get_parent().get_child(l.get_index() + 1).get("text"))
+	return ""
+
+
+## The figure the settlement panel prints is the one CIVIL ▸ Military lists for that place, for up to forty places. The
+## figures must differ among them, or a neighbour's would pass.
 func _defence() -> void:
-	var want := -1
-	var at := -1
+	var want := {}
 	for p in bridge.civ_military_summary_at(bridge.get_civ_year()).get("settlements", []):
-		if (p as Dictionary).has("index") and float(p.get("defensibility", 0.0)) > 0.0:
-			want = int(round(100.0 * float(p["defensibility"])))
-			at = int(p["index"])
-			break
-	_check("defence: the world has a figure", at >= 0)
-	app.select("settlement", at)
-	await _open_right()
-	_check("defence: the panel shows it", _text(app.right_dock).contains("%d %%" % want), [want, _text(app.right_dock).left(400)])
+		if (p as Dictionary).has("index") and p.has("defensibility") and want.size() < 40:
+			want[int(p["index"])] = "%d %%" % int(round(100.0 * float(p["defensibility"])))
+	var kinds := {}
+	var bad := []
+	for at in want:
+		kinds[want[at]] = true
+		app.select("settlement", at)
+		await _open_right()
+		if _row_value(app.right_dock, "Defensibility") != want[at]:
+			bad.append([at, want[at], _row_value(app.right_dock, "Defensibility")])
+	_check("defence: the world has different figures", kinds.size() > 3, kinds.keys())
+	_check("defence: the panel shows each place its own", bad.is_empty() and not want.is_empty(), bad.slice(0, 5))
+	app.select("", -1)
+
+
+## Three routes between large places; the row of the first and of the last each opens the planner on its own route. Writes
+## the three routes into the probe's own world.
+func _routes() -> void:
+	var s: Array = bridge.settlements()
+	s.sort_custom(func(x, y): return int(x.get("population", 0)) > int(y.get("population", 0)))
+	for k in 3:
+		bridge.route_begin("mixed")
+		for q in [s[k], s[k + 4]]:
+			bridge.route_append_stop(float(q["x"]), float(q["y"]))
+		bridge.route_commit()
+	await _open("civilization", "Travel")
+	app.workspace_panel("civilization").find_children("*", "InfrastructureWorkspace", true, false)[0]._refresh_routes_teaser()
+	await _frames(6)
+	var rows := _vp.find_children("*", "Button", true, false).filter(func(x): return x.tooltip_text == "Opens the Journey planner on this route.")
+	_check("route: a row for each route", rows.size() == 3, rows.size())
+	for i in ([0, 2] if rows.size() == 3 else []):
+		rows[i].pressed.emit()
+		await _frames(20)
+		_check("route: row %d opens the planner on its route" % i, app.journey_planner_view._route_index == i, app.journey_planner_view._route_index)
+
+
+## The packaging line of the tile export against the ending that its save dialog asks for.
+func _packaging() -> void:
+	app.open_data_manager_route("export_maps")
+	await _frames(20)
+	## The line's own row: the rail's route "Assets" shows a ".zip" of its own.
+	var got := ""
+	for l in app.data_manager_window.find_children("*", "Label", true, false):
+		if (l as Label).text.to_lower() == "packaging" and l.is_visible_in_tree():
+			got = _text(l.get_parent())
+	_check("packaging: the tile export says .zip", got.ends_with("\n.zip"), got)
+	app.data_manager_window.hide()
+	await _frames(4)
 
 
 ## The screens that changed most, for the owner's before and after.

@@ -322,7 +322,7 @@ impl WorldFacts for DictFacts {
             return Fact::Unavailable("The app did not read the ecology for this lookup.".into());
         };
         if d.is_empty() {
-            return Fact::Unavailable("The engine has no ecology figures for this world.".into());
+            return Fact::Unavailable("The app has no ecology figures for this world.".into());
         }
         let land = dint(&d, "land_cells");
         // `ecology_summary` writes `npp_mean: 0.0` when there is no land to average; that is "no
@@ -379,7 +379,7 @@ impl WorldFacts for DictFacts {
         let (Some(gw), Some(gh), Some(sea), Some(frac), Some(land)) =
             (dint(&d, "grid_width"), dint(&d, "grid_height"), dnum(&d, "sea_level"), dnum(&d, "land_fraction"), dint(&d, "land_cells"))
         else {
-            return Fact::Unavailable("The engine has no summary for this world.".into());
+            return Fact::Unavailable("The app has no summary for this world.".into());
         };
         let elev = d.get("land_elevation_m").and_then(|v| v.try_to::<VarDictionary>().ok());
         let percentiles = elev.as_ref().map(|e| {
@@ -1300,7 +1300,7 @@ impl LlmStream {
             "prose" => Capability::Prose,
             "commands" => Capability::Commands,
             "edit" => Capability::Edit,
-            _ => return refuse("unsupported_capability", "This build runs prose, note assist, setting proposals and region edits only."),
+            _ => return refuse("unsupported_capability", "This version of the app can write texts, help with notes, and propose settings and changes to an area, but not this."),
         };
         let s = settings_from(&settings);
         let consented: Vec<String> = consented.as_slice().iter().map(GString::to_string).collect();
