@@ -72,7 +72,7 @@ the row has the same parameters key and other land, which the digest separates.
 `a_regenerated_old_world_keeps_none_of_its_old_tiles` (real engine worlds, premise checked, control shows the old
 fault), `a_saved_and_reopened_project_keeps_its_key` (both readers), `the_land_digest_sees_every_change_and_is_the_same_on_any_thread_count`
 (one cell, order across cells and across chunks, `-0.0`, length, odd length, a 1-thread pool), the layout pins, and the
-ignored cost measurement. `_ak1_probe.gd` (headless, real library, debug DLL, scratch APPDATA) 28 steps, 0 fails: generate,
+ignored cost measurement. `_ak1_probe.gd` (headless, real library, debug DLL, scratch APPDATA) 29 steps, 0 fails: generate,
 bake, save (tree and flat), reopen both ways (same key, same 5 tiles), an unchanged regenerate keeps the tiles, an erosion
 moves the key and serves no old tile, undo gives the old key and the whole old atlas back, finalize holds and Un-finalize
 works. `_bake_probe.gd`: ALL PASS (0 failures).
@@ -162,7 +162,7 @@ measured. Limits: the 800 km window only (the 3200 km windows and a world map we
 | cartalith-engine tests (release, all targets, `--no-fail-fast`) | all green: 284 lib tests (6 ignored), the JS-golden and belt tests, the layering test (13), `stage_graph` 14 (15 with `stage-trace`), doctests |
 | cartalith-godot tests touched | `bake` 23, `atlas` 5, `finaliz` 1, `damaged_saves` 1, `cartalith-io` 184 + 26 |
 | layering | `bake_bridge.rs` Godot-free ceiling 664 -> 907 (+243: the digest and its tests), in the same commit with a comment |
-| clippy on the touched files | none of my lines warn (`bake_bridge.rs` has two: `too_many_arguments` on `world_key_signature`, which was 8 of 7 on the base and is 9 of 7 now, and none on the digest; engine: 0 in my lines of 119) |
+| clippy on the touched files | no new warning kind: `bake_bridge.rs` keeps the one `too_many_arguments` on `world_key_signature` (8 of 7 on the base, 9 of 7 now; the `chunks_exact` one in my digest I fixed); engine: 0 of 119 warnings on my lines |
 | headless probes | `_ak1_probe.gd` 0 fails; `_bake_probe.gd` ALL PASS; `_damagedsave_probe.gd` see "Not mine, seen" |
 | own mutants | AK-1 six red; RX-05 five red |
 
