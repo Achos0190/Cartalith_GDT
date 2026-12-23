@@ -20,21 +20,32 @@
 - **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-5 of 3D-8 (its light, fog and picking; the Full-tier shadow is research only);
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
-- **Build.** The latest build is **v.26.12.23-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-23
-  with Godot 4.8 from `claude/codebase-refactor` `ccb13e7e1` (Ruling LC item 48): the new generation order and the new
-  map look (`git log 362a56df..ccb13e7e1`). It replaces v.26.12.21-002, the pre-refactor baseline. Both files are in the
-  drop folder (`ANDROID_BUILD_SCOPE.md` section 3.15), md5-verified there; the previous ones are kept beside them as
-  `Cartalith Windows before 2026-12-23\` and `Cartalith before 2026-12-23.apk`.
-  **Windows** (`Cartalith Windows\`): `Cartalith.exe` md5 `f6227c4e3e7fad8304545f656ff401a3`, `Cartalith.pck`
-  `af0e330c2c95c2f35dc7eb1243d5cd7f`, `cartalith_godot.dll` `9e8889fa579cf5abd65ca0eea03ebc91`, equal to the fresh release
-  build. Tried in the exported exe, windowed, scratch APPDATA: an 800 km world (seed 4242) and a whole planet (seed 777)
-  generated, saved and opened again with the same cells, places and picture; Help > About reads the version; it closes with
-  exit 0. Each first save logs one engine error, `!viewport->canvas_map.has(p_canvas)`; the save is sound, cause not traced.
-  **Android** (`Cartalith.apk`): Gradle route, template 4.8, Godot debug keystore, versionCode 261223001, 102 879 701 bytes,
-  md5 `09f31d90c106dd7e8a6ed835ead93dc8`; its `.so` equals the stripped fresh build; package, permissions, manifest names and
-  certificate equal to v.26.12.21-002's; the only `ERROR` line is 4.8's harmless `shutdown_adb_on_exit`. Not installed or
-  run on any device. No installer was built; the v.26.12.09-001 installer is still the one in the folder. Builds are made
-  only when the owner asks.
+- **Build.** The latest build is **v.26.12.23-002** (`cartalith-native/godot-project/version.txt`), built 2026-12-23 (about
+  23:10 to 23:45) with Godot 4.8 from `602401a29` (the third go-live, 7 888 passed by its own commit message; not re-run for the
+  build) plus the version commit `1dcf2e1b1`, in the worktree `C:/cw/c6b`. It replaces v.26.12.23-001 (`ccb13e7e1`); the engine
+  and shell differences are `git log ccb13e7e1..602401a29`. Both files are in the drop folder (`ANDROID_BUILD_SCOPE.md`
+  section 3.15), md5-verified there. v.26.12.23-001 is kept beside them as `Cartalith Windows v.26.12.23-001\` and
+  `Cartalith v.26.12.23-001.apk` (both copied and md5-compared before the overwrite); the two "before 2026-12-23" ones stay.
+  **Windows** (`Cartalith Windows\`): release library built fresh (`cartalith_godot.dll` md5 `c58765784ce3bd46ea6df8823ea36070`,
+  equal to the one in the export), `Cartalith.exe` md5 `f6227c4e3e7fad8304545f656ff401a3` (the template; equal to 001's, the
+  version lives in the pack), `Cartalith.pck` md5 `0de4c08279d84d0efd01711ea119fcda`. The pack's directory was read: 617 files,
+  none named `_*`, none under `tools/` or `addons/`, `version.txt` inside. No `override.cfg` in the folder. Tried in the exported
+  exe itself, windowed, scratch APPDATA, driven by a scratch `override.cfg` autoload beside a scratch copy of the three files:
+  an 800 km world (seed 4242, 512 x 328, 244 places) and a whole planet (seed 777, 1024 x 512, 255 places) generated (4.7 s and
+  28 s) and saved with `EngineBridge.save_project`; the app closed, started again, both opened with `open_project_busy`: the
+  picture (md5 of the colour image), the settlements and the landmarks equal before and after, and equal in a second full run;
+  Help > About text reads `Cartalith v.26.12.23-002 (build 475ab279806f)`; the close message brings the exit question and
+  `Discard and exit` ends the process with exit 0 in under a second, both runs. The only `ERROR` line is the missing `Worlds`
+  folder of a fresh scratch APPDATA. The earlier `canvas_map` error on a first save did not appear (the save here is not the
+  File > Save path). **Android** (`Cartalith.apk`): Gradle route, template 4.8, Godot debug keystore, versionCode 261223002,
+  103 012 557 bytes, md5 `7b5d0bc7cdb94f934b5a2f6a57a69ab1`; the `.so` was built after every source file (`cargo ndk ... --release`),
+  and the one inside the APK (sha256 `a9097dfcd97ed9a4b16e0d5bc5bd251145281c1979302aee578c1fa998c2a9d3`) equals the `llvm-strip
+  --strip-unneeded` of the fresh build while 001's differs; `apksigner verify` passes (v2, certificate SHA-256 `16a77ed2...639d`,
+  CN=Godot, equal to 001's); package `org.cartalith.walkingskeleton`, permissions INTERNET, VIBRATE, BLUETOOTH_CONNECT and the 39
+  manifest names equal 001's; no `_*`, `tools/` or `addons/` asset; the only `ERROR` line is 4.8's harmless
+  `shutdown_adb_on_exit`, and the export ended by itself. **Not done:** nothing installed or run on any device; no click on a
+  menu, no File > Save, no look at the picture in the exported app, no tablet or phone form; no installer (the v.26.12.09-001
+  installer is still the one in the folder). Builds are made only when the owner asks.
 - **Tests.** Latest: `par_test.py` on the refactor branch's third go-live tree (2026-12-23; run on `602401a29`, `r1.5-merge11`), 7 888 passed, 0 failed, 258 ignored, 90 binaries, doctests 1 passed; at main `926d06b9`, 7 608 / 0 / 232 / 81. Before the suite was pruned: `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
