@@ -1,0 +1,16 @@
+planet     whole  clearly different pixels   1.5 %; mean change of brightness +0.10; black or empty [0.2, 0.2]; colours [63500, 63515]; most changed around cell 1780,732
+planet     x4     clearly different pixels   1.0 %; mean change of brightness +0.18; black or empty [0.0, 0.0]; colours [68545, 68195]
+planet     x16    clearly different pixels   2.0 %; mean change of brightness +1.54; black or empty [0.0, 0.0]; colours [81466, 76394]
+planet     rock   clearly different pixels  21.1 %; mean change of brightness -5.72; black or empty [0.0, 0.0]; colours [7, 7]
+k3200      whole  clearly different pixels   1.6 %; mean change of brightness -0.05; black or empty [0.0, 0.0]; colours [139376, 139344]; most changed around cell 296,668
+k3200      x4     clearly different pixels   2.5 %; mean change of brightness -0.08; black or empty [0.0, 0.0]; colours [220956, 220837]
+k3200      x16    clearly different pixels  15.0 %; mean change of brightness +1.45; black or empty [0.0, 0.0]; colours [260940, 259938]
+k3200      rock   clearly different pixels  11.6 %; mean change of brightness -1.96; black or empty [0.0, 0.0]; colours [8, 8]
+k800       whole  clearly different pixels   2.9 %; mean change of brightness -0.07; black or empty [0.2, 0.2]; colours [145364, 142303]; most changed around cell 465,1140
+k800       x4     clearly different pixels  12.6 %; mean change of brightness -1.46; black or empty [0.0, 0.0]; colours [258434, 255362]
+k800       x16    clearly different pixels  31.9 %; mean change of brightness +7.61; black or empty [0.0, 0.0]; colours [220019, 219281]
+k800       rock   clearly different pixels   8.8 %; mean change of brightness -1.93; black or empty [0.0, 0.0]; colours [8, 8]
+k150       whole  clearly different pixels   1.8 %; mean change of brightness -0.07; black or empty [0.2, 0.2]; colours [259686, 259867]; most changed around cell 1734,274
+k150       x4     clearly different pixels   0.9 %; mean change of brightness -1.08; black or empty [0.0, 0.0]; colours [197155, 195831]
+k150       x16    clearly different pixels   3.7 %; mean change of brightness +1.82; black or empty [0.0, 0.0]; colours [230873, 235943]
+k150       rock   clearly different pixels  40.5 %; mean change of brightness -10.95; black or empty [0.0, 0.0]; colours [8, 8]

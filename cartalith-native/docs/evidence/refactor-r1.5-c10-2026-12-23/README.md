@@ -1,0 +1,118 @@
+# C-10: continents wear their sediments (2026-12-23)
+
+Ruling LC item 43: the rock column gets its sedimentary cover first, then the towns read it (C-8). The row is section 8 of
+`refactor-r1.5-c8-2026-12-23/README.md`; why the column was granite is section 2 of its check. Branch `r1.5-c10-cover` from `bacd8704d` (the new order on), worktree `C:/cw/c5`,
+not pushed. One switch, `geology_cover`, off, a struct field only (D-2).
+
+## 1. Sources, before any value
+
+Read at the page or in the paper unless it says otherwise. No data set was downloaded.
+
+| What | Figure | Source |
+|---|---|---|
+| Rock at the surface of the Earth's land | sediments 64 %, a third of it carbonate; metamorphic 13, plutonic 7, volcanic 6, water and ice 10. **Without water and ice: 71, 14, 8, 7; carbonate 24** | Hartmann and Moosdorf 2012 (GLiM), at [its data page](https://csdms.colorado.edu/wiki/Alldata:GLiM) |
+| Within the sediments at the surface | shale 50, sandstone 30, limestone 20 % | [Canadian Encyclopedia, "Sedimentary rock"](https://thecanadianencyclopedia.ca/en/article/sedimentary-rock) (search summary) |
+| Bare shield against covered platform | of the Precambrian platforms of Europe, the Americas and Africa, 68.4 million km2, **23.6 are exposed: 35 %**; Europe 21, Africa 38 | Goodwin 1986, [table 1](https://ntrs.nasa.gov/citations/19860019072), read |
+| Cratonic basins: size, spacing | 0.1 to 3.5 million km2 (360 to 2 100 km across), round or oval; **centres about 1 000 km apart** | Allen and Armitage, "Cratonic basins", chapter 30, read |
+| Their thickness | typically under 5 km, rarely 6 to 7 | the same |
+| Arches between them | the Transcontinental Arch took about 1 km from Cambrian to Permian; domes and arches (Ozark, Cincinnati, Wisconsin) rose between the basins | the same |
+| Order of the beds | shallow-water throughout; **at low palaeolatitude mostly chemical sediments**, clastic near relief and at high latitude | the same; Leighton et al. 1992 (search summary) |
+| How the cover ends against a shield | from a zero edge at the Canadian Shield it thickens over 600 to 1 200 km to 3 to 5 km: about 5 m a km | [Geological Atlas of the Western Canada Sedimentary Basin, chapter 2](https://ags.aer.ca/node/146), opened; about 6 km at most before the mountains, [chapter 1](https://ags.aer.ca/node/144), opened |
+| When erosion shows the basement | Black Hills: 2 463 m gone from the middle, 2 286 of them sediments, where the ground stands at 2 200 m today and 1 070 at the rim | the thicknesses: [GSA 2013, paper 231796](https://studio.m-anage.com/gsa/2013AM/webprogram/Paper231796.html), abstract opened; uplift from about 64 to 37 million years ago. The heights: search summary |
+| High ground that kept its beds | the Colorado Plateau: 3 to 4 km of beds before it rose, about 1.9 km high today | search summary (Karlstrom and others); the height is general knowledge, not looked up |
+| The sea that laid the last beds | about 170 m over today's (85 to 270), or 240 to 250 | Müller et al. 2008, opened at [a page that quotes it](http://news.mongabay.com/2008/03/cretaceous-sea-levels-were-550-feet-higher-than-today/) and at [Penn State's course](https://courses.ems.psu.edu/earth103/node/733), not the paper; Haq 2014: search summary |
+| Between trench and arc | Chile's coastal range: old greywacke, schist and granite | search summary; what the ground there is made of here follows the belt study (its G-R14) |
+| Carbonate by latitude | mostly under 30 degrees; platforms drifted poleward afterwards | Kiessling 2003; Walker et al. 2002 (search summaries) |
+| Shield rock | granitic gneiss with granite and greenstone belts; no share found. Taken from GLiM: plutonic to metamorphic as 7 to 13 | judgement |
+
+## 2. The bars, before the build
+
+"Sediments": limestone, sandstone, shale. "Crystalline": granite, gneiss, schist. By area. Earth without water and ice in brackets. Six planets, ten regions of 150 to 3 200 km.
+
+| # | Bar |
+|---|---|
+| 1 | Planets, mean of six: sediments 60 to 80 % (71), crystalline 12 to 32 (22), granite alone 4 to 15 (8), limestone 12 to 35 (24). No planet under 50 % sediments |
+| 2 | Regions, mean of ten: sediments at least 50 %, crystalline at most 40 |
+| 3 | One planet and one region at 1 024, 2 048 and 4 096 cells: each group within 4 points |
+| 4 | The same ground cut from a planet and drawn 8 times finer names the same rock on at least 95 % of the area |
+| 5 | Pattern. Land under 200 m at least 75 % sediments; at most 3 % of the land in cells that share their rock with fewer than 3 of 8 neighbours; the order of the beds never broken. **Height alone does not strip** (coordinator, before the build; it replaces "land over 1 500 m at least twice as crystalline as land under 500"): belt cores at least 80 % crystalline; fold tiers, inner sheets and foreland basins at least 75 % sediments; the old inside of continents over 1 500 m at least twice as crystalline as under 500; young ground outside belts over 1 500 m at least half sediments |
+| 6 | The land, new against today, summed over the worlds: sea level the same to the bit; land cells within 0.5 %; median and 90th percentile height within 1 % or 10 m; median and 95th percentile slope within 3 %; lakes, number and area, within 15 %, those of 1 to 3 cells at most 1.25 times; closed hollows over 20 m at most 1.15 times; no river cell in the sea, no river ending dry; in the drawn belts at most 1 % of the cells move by over 10 m |
+| 7 | With `seam_fit` on, the date line has no more rock edges and no higher steps than the ordinary columns' highest |
+| 8 | Two beds are enough: after all erosion at most 2 % of the land shows a rock the full stack would not |
+| 9 | With `civ.rock_column` on: planets feed at least 0.8 times the people of the old label; lead and flint on at least 8 % of their land each |
+
+## 3. The rule as built
+
+`cartalith_terrain::geology::cover`, every constant with its source or marked "judgement" or "fitted" there.
+
+1. **Stage S4l lays the cover before the mountains** (order rules `S4l < S4j` and `S4l < S14` in `stage_graph.txt`). Per cell: how thick, and of what. Basins and arches 1 000 km apart, 5 km against 1; nothing on a shield, thickening by 5 m a kilometre away from it. From the bottom: sandstone (a fifth), limestone or shale (two fifths), limestone, shale or sandstone (two fifths). Limestone by latitude and away from the shields. Under it gneiss, granite and schist. Everything in **planet kilometres and the seed**; a region that has no planet gets a place on one from its latitude and seed (`PlanetFrame::region`).
+2. **How deep it was worn.** The engine has no erosion for the time before its own, so this part is a rule:
+   - 1.2 m gone for each metre a district stands over the last sea's level (200 m), **where there was time**; 0.4 of that on young ground. The engine has no clock for uplift. Instead: the distance from a plate margin, 300 to 1 200 km (judgement), as the reference reads the crust's age;
+   - in a belt the zones say it: a core, an arc and a fold tier keep the rock the belt gave them, a basement-cored arch is worn in full, a plateau behind a belt is young;
+   - an arch between two basins has lost up to 900 m without standing high (judgement);
+   - what the belt's own erosion cuts (CB-8) is added, so the bed it met and the bed the map shows are one.
+   Beds are level sheets: a valley cuts down through them, a hill keeps the upper one.
+3. **S14** stores the bed at the ground and the next one under it. The two beds and the save format stay.
+4. **The two old errors are gone.** Nothing is compared with an average that holds the sea floor; every margin band has its width in km (`OROGEN_KM`, `ARC_KM`, `SHEAR_KM`, `RIFT_KM`).
+
+**Two things the measuring found, mended before the commit.** Hills on a shield wore shale (a depth under zero read as the upper bed). And the forearc, given a platform's beds or a thick sandstone over schist, was worn 30 % lower than the belt study drew it; it now has 400 m of sand over its granite, which keeps its height within 2 % on the planets.
+**Also new:** ocean crust that stands over the sea without a volcano wears a cover over its basalt. One planet of six (90210) had 52 % basalt land.
+
+## 4. Against the bars
+
+26 worlds; tables in `measure/`. "Today" is the tree without the switch.
+
+| # | Today | With the cover | Bar |
+|---|---|---|---|
+| 1 | planets: sediments 23 %, crystalline 68, granite 62, limestone 4 | **68, 30, 10, 25** (Earth 71, 22, 8, 24); no planet under 63 % sediments | holds |
+| 2 | regions: 33 and 62 | **65 and 32** | holds |
+| 3 | not measured here | five worlds at 2 048 and 4 096 cells: each group within 2.6 points. Sixteen at 1 024 and 2 048: within 4 but for two regions: seed 555 (4.8) and seed 1999 (5.9, its volcanoes' caps, which this step does not touch) | **two misses** |
+| 4 | - | 95.9 to 97.8 % on six planets; away from a boundary between two rocks 99.7 to 100 | holds |
+| 5 | under 200 m: 24 % sediments on planets | 76 %; regions 69 | **holds on planets, misses on regions** (the four Classic ones, whose low land lies in a margin's band, and one that is half a shield) |
+| 5 | | speckle at most 2.0 % at 2 048 cells; at 1 024 planets have 3 to 5 | holds at the app's size |
+| 5 | | belt cores 97 to 99 % crystalline; fold tiers 93 and 80 % sediments; old inside: over 1 500 m 60 % crystalline, under 500 m 23; young and high: 69 and 97 % sediments | holds |
+| 6 | | all 26 worlds, new over today: land cells within 0.10 %; heights 0.992 and 0.992; steep slopes 0.986, **median slope 0.953**; lakes 0.99, small ones 1.00, hollows 1.04; no river in the sea or ending dry | median slope misses by 1.7 points |
+| 6 | | **sea level** the same to the bit on 15 of 26; on the other 11, all with belts, it moves by at most 0.014 % of the highest ground (a metre or so, on one 150 km map; elsewhere centimetres) | misses |
+| 6 | | **belts:** 6 to 66 % of the cells move by over 10 m | misses, section 5 |
+| 7 | | `seam_fit` on: 1.3 to 6.2 % rock edges at the date line, other columns 5 to 8 at the middle and up to 54; steps 12 to 65 m, others up to 720 | holds |
+| 8 | | 0.00 to 0.25 % of the land would show another rock with the full stack | holds: **no third bed** |
+| 9 | | people on planets 1.03 and **0.76** times the old label's, all ten worlds 1.22; lead and flint on 15 to 16 % of the planets' land | **planet 24601 misses** (the label gave it 44 % limestone, now 16) |
+
+**Is the land better, or only different?** Three gains I can show. Today limestone carries more rivers than the other sediments on 9 of the 15 worlds that have any, because it lies only in low ground; now it carries fewer on 11 of 14: dry valleys. Closed hollows on limestone, the karst, appear where limestone is (seed 71077345: 94 to 200) while all hollows grow by 3 %. The basement shows in cores, shields and worn arches. The slopes do not improve: section 7.
+
+## 5. The belts
+
+The movement comes only from the belt's own erosion reading the new rock where it has no folded beds. With that read blinded (eight worlds, before the forearc was mended) it falls to 0.2 to 20 % of the cells, and 0.0 to 0.8 % by over 50 m. Median height per zone, today > cover:
+
+| Zone | Planets | Regions |
+|---|---|---|
+| Fold tiers | 991 > 990, 1 400 > 1 399, 3 545 > 3 547 | 817 > 817, 1 514 > 1 521 |
+| Cores | 3 856 > 3 848, 4 836 > 4 815, 7 110 > 7 107 | 4 459 > 4 460, 1 458 > 1 413 |
+| Forearc | 1 577 > 1 555, 1 863 > 1 858 | 766 > 728, 3 117 > 3 086 |
+| Basement arches | 1 138 > 1 052, 2 071 > 2 041 | 607 > 596, **255 > 160** (seed 810621) |
+| Plateau | **4 586 > 4 207** (seed 8675), 5 908 > 5 693 | 3 758 > 3 765 |
+
+So the ranges stand; low arches and one plateau are lower, because shale and sandstone wear faster than the granite they were read as. The belt study's own bars (its Python measure on dumped fields) were **not** run again.
+
+## 6. Pictures
+
+`sheets/`, by the app's own route, rivers in; "after" also has the towns on the rock and the beds lifted (`civ.rock_column`, `rebound_lifts_beds`), as it would go live. Judged by script (`sheets.txt`), not looked at. The rock layer changes on most of the land, the map itself on 1.5 to 3 % of its pixels: this step changes what the land is made of far more than how it looks.
+
+## 7. The row for later: hard and soft beds in the slopes
+
+For the plan, if the owner wants it. **Slopes and cliffs follow the rock**: a hard bed stands as a cliff, a soft one lies back.
+
+- It is built and off: GF-2 (rivers cut soft rock faster) and GF-3 (each rock has its own steepest slope), behind `geology_processes`; the switch-on is **GF-9**.
+- It failed its bars in 2026-09 and 10 (relief and slope must follow the rock) on a column that was 60 to 80 % granite. There was little for it to show. With the cover on, its first question is worth asking again.
+- What it takes: (1) run the GF-0 bars again with the cover on. The harness needs two repairs first: its ice replay (B6) and a replay of the new order's tail, both in `refactor-r1.5-sw1-2026-12-23/merge/README.md`. (2) Only if B1, B2 and B4 pass: switch on, new records, pictures. (3) If they fail: nothing to build here; the reason is then the method, not the rock.
+- Size: the measurement about half a day of machine time and no new engine code; the switch-on about SW-1's.
+
+## 8. What going live moves, and what to do before
+
+- Every terrain record once (as C-8's section 8 lists), the Rock row, the Lithology layer and the towns. Together with `civ.rock_column` and `rebound_lifts_beds`, so once.
+- D-2's list: default, `PARAMS` row, `NOT_OFFERED`, `EXCLUDED`, `JS_PATHS`, `R15_FIXES`.
+- Not measured: time (the brief forbids it; S4l adds twelve noises and a look at every plate for each cell), a device, the belt study's bars, landmarks and caves as placed by the app.
+
+## 9. How to repeat it
+
+`tools/wire.py test <exe>` builds the harness and puts the sources back; `measure.sh <exe> <dir>` runs it all; `shares.py`, `land.py` and C-8's `table.py` make the tables; `wire.py dll`, `tiles.sh`, `sheet.py` the pictures; `gates.sh` and `mutants.py` the checks.
