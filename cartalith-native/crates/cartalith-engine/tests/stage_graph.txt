@@ -56,6 +56,7 @@ ALLOWED STALE VALUES: product <- input | order | step that ends it | reason
     cb7_rock <- field | both | stays | the belt's own beds and the cut made in them, taken by depth, cell by cell, before anything else moved the land
     land_at_remap <- field | both | stays | its purpose: it remembers which land the coast hold must keep (Ruling IH). So land the ice cuts below the sea is lifted back and no fjord opens; the owner fixes that after the refactor (Ruling LC item 22)
     land_at_remap <- volcanic_field | both | stays | the same mask; the remap reads the volcanoes only to protect them
+    open_sea <- field | both | stays | the sea as S22 finds it: S22 fills hollows and leaves the open sea alone, and a dome or a maar after it moves a few cells; S23d takes only the cells still under the sea level
     super_site <- field | both | stays | where the supervolcano was placed
     impact_field <- field | both | stays | where a crater was placed
     crater_relief <- field | both | stays | what each crater added to the ground, taken as it struck so that S12 can put it back on the levelled ground (CO-10); only under `crater.own_age`
@@ -340,8 +341,11 @@ S20i refresh [passes_refresh]
 S21 edifice pit fill [edifice_pit_fill]
     reads    volcanic_field
     rewrites field
+S21b open sea [open_sea]
+    reads    field, sea_level
+    makes    open_sea
 S22 late belt breach [late_belt_breach]
-    reads    orogen_belt*, sea, sea_level, volcanic_field
+    reads    open_sea, orogen_belt*, sea, sea_level, volcanic_field
     rewrites field
 S23a supervolcano row [supervolcano_row]
     reads    sea_level, super_site
@@ -353,7 +357,7 @@ S23c flood basalt row [flood_basalt_row]
     reads    base_raw, field, sea_level
     rewrites volcanoes
 S23d dry active craters [dry_active_craters]
-    reads    sea_level, volcanoes
+    reads    open_sea, sea_level, volcanoes
     rewrites field
 S23e lava benches [lava_benches]
     reads    sea_level, volcanoes
@@ -464,6 +468,7 @@ STALE VALUES as computed: product <- input | computed at | input changed at
     impact_field <- field | S9 | S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     land_at_remap <- field | S6 S9 S12 | S8 S9 S10 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     land_at_remap <- volcanic_field | S12 | S13
+    open_sea <- field | S21b | S22 S23b S23d S23e S24
     orogen_belt <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     rainfall <- field | S17 S19h S20i | S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     resistance_field <- field | S19d | S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
@@ -632,8 +637,11 @@ S20h clamp [erode_finish_clamp]
 S21 edifice pit fill [edifice_pit_fill]
     reads    volcanic_field
     rewrites field
+S21b open sea [open_sea]
+    reads    field, sea_level
+    makes    open_sea
 S22 late belt breach [late_belt_breach]
-    reads    orogen_belt*, sea, sea_level, volcanic_field
+    reads    open_sea, orogen_belt*, sea, sea_level, volcanic_field
     rewrites field
 S23a supervolcano row [supervolcano_row]
     reads    sea_level, super_site
@@ -648,7 +656,7 @@ K3 vent ground [vent_ground]
     reads    field
     makes    vents
 S23d dry active craters [dry_active_craters]
-    reads    sea_level, volcanoes
+    reads    open_sea, sea_level, volcanoes
     rewrites field
 S23e lava benches [lava_benches]
     reads    sea_level, volcanoes
@@ -774,6 +782,7 @@ STALE VALUES as computed: product <- input | computed at | input changed at
     impact_field <- field | S9 | S10 S12 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
     land_at_remap <- field | S6 S9 S12 | S8 S9 S10 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
     land_at_remap <- volcanic_field | S12 | S13
+    open_sea <- field | S21b | S22 S23b S23d S23e S24 S19g
     orogen_belt <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
     rainfall <- field | S17 K1 | S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
     resistance_field <- field | S19d | S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g

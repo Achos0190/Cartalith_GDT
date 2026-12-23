@@ -1,0 +1,13 @@
+control green
+KILLED   params.rs | p.seam_fit = true; >  | red: an_old_save_regenerates_with_the_fixes, every_fix_switch_is_on_whatever_a_save_says
+KILLED   params.rs | p.largest_sea_open = true; >  | red: an_old_save_regenerates_with_the_fixes, every_fix_switch_is_on_whatever_a_save_says
+KILLED   params.rs | olc.age_weathering", "gen.seam_fit", "gen.largest_sea_open"]; /// Puts > "volc.age_weathering", "gen.largest_sea_open"]; /// Puts | red: an_old_save_regenerates_with_the_fixes, internal_switches_keep_their_rows_and_are_offered_nowhere
+KILLED   params.rs | olc.age_weathering", "gen.seam_fit", "gen.largest_sea_open"]; /// Puts > "volc.age_weathering", "gen.seam_fit"]; /// Puts | red: an_old_save_regenerates_with_the_fixes, internal_switches_keep_their_rows_and_are_offered_nowhere
+KILLED   params.rs | set_fn: |p, v| p.largest_sea_open = v != 0.0 } > set_fn: |p, v| p.seam_fit = v != 0.0 } | red: a_flat_legacy_export_still_opens_through_the_project_reader, a_generated_world_survives_save_and_reload, a_real_world_survives_the_tree_and_regenerates_bit_for_bit, an_old_save_regenerates_with_the_fixes
+KILLED   params.rs | pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[ > EN_ABSENT: &[(&str, Value)] = &[ ("gen.seam_fit", Value::Bool(false)), | red: every_fix_switch_is_on_whatever_a_save_says, internal_switches_keep_their_rows_and_are_offered_nowhere
+KILLED   param_catalogue.rs | "gen.seam_fit", >  | red: a_broken_catalogue_is_reported, ac1_counts_and_bars_over_the_real_rows, ac3_every_proposable_entry_has_a_click_path_and_the_families_are_counted, ac5_every_entry_has_a_real_description_and_none_is_a_placeholder, describe_parameter_equals_the_registry_for_every_offered_key, every_description_states_both_directions, every_offered_key_has_a_description_and_no_row_is_stale, get_parameters_equals_the_registry_for_every_offered_key, internal_switches_keep_their_rows_and_are_offered_nowhere, query_answers_fit_the_result_cap, the_generated_schema_is_valid_and_small, two_step_flow_over_real_rows
+# survived the first run; killed since the test asks each key for its own switch
+KILLED   params.rs | get_fn: |p| Value::Bool(p.seam_fit) > get_fn: |p| Value::Bool(p.largest_sea_open) | red: an_old_save_regenerates_with_the_fixes
+# the two gaps of the OG-11 check (cartalith-terrain, open_sea and seam_tests)
+KILLED   open_sea.rs | None => edge |= k == 1 | the_open_sea_is_the_polar_ones_and_the_largest
+KILLED   edifice_pits.rs | owner_near clamped instead of wrapped | a_volcano_over_the_date_line_is_recovered_as_one

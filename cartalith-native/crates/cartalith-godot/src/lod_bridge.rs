@@ -1843,7 +1843,7 @@ mod tests {
                 }
             }
         }
-        let frame = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&volc, gw, gh);
+        let frame = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&volc, gw, gh, false);
         let w = TestWorld::new(field, gw, gh);
         // Level 5: 32 x 32 tiles, about 4 cells each; (22, 16) covers the
         // cone's east flank at t ~ 0.6.

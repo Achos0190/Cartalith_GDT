@@ -33,10 +33,10 @@ mod = f'\n#[path = "{SRC}"]\nmod lc32;\n'
 cur[GOD] += mod if OUT.endswith('.dll') else mod.replace('#[path', '#[cfg(test)]\n#[path')
 for f, a, b in MUT: sub(W + f, a, b)
 if OUT.endswith('.dll'):
-    # The library for `app_tiles.gd`: the arm by V_FIT, and the app's own turn made half way round, without its smoothing of the old edge.
+    # The library for `app_tiles.gd`: the arm by V_FIT (OG-11c on a region: V_OPEN), and the app's own turn made half way round, without its smoothing of the old edge.
     P, C = W + 'crates/cartalith-godot/src/params.rs', W + 'crates/cartalith-engine/src/center.rs'
     for f in (P, C): orig[f] = open(f, 'rb').read(); cur[f] = orig[f].decode().replace('\r\n', '\n')
-    a = '    p.passes.glacial_ela = true;\n'; sub(P, a, a + '    p.seam_fit = std::env::var("V_FIT").is_ok();\n')
+    a = '    p.passes.glacial_ela = true;\n'; sub(P, a, a + '    p.seam_fit = std::env::var("V_FIT").is_ok();\n    p.largest_sea_open = std::env::var("V_OPEN").is_ok();\n')
     sub(C, 'let off = best_empty_column(&ws.field, None, gw, gh, ws.sea_level);', 'let off = gw / 2;')
     sub(C, 'feather_seam_x(a, gw, gh, sc, 2);', 'let _ = a;')
 try:

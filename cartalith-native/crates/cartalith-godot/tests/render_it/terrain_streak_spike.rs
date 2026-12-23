@@ -873,7 +873,7 @@ fn streak_spike_measure() {
         // (placement only, so the same in every arm), their size on the
         // ground, and the gully spacing each law gives them at mid-flank.
         let cell_km = base.map_width_km / gw as f64;
-        let frame = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&rws.volcanic_field, gw, gh);
+        let frame = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&rws.volcanic_field, gw, gh, false);
         {
             let mut r_km: Vec<f64> = frame.edifices.iter().map(|e| e.r * cell_km).collect();
             // The shipped law: `round(pi * r / 4).clamp(6, 48)` gullies.

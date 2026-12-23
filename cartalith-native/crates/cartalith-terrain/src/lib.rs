@@ -27,6 +27,7 @@ pub mod planet_window;
 #[cfg(test)]
 mod seam_tests;
 pub mod infer;
+pub mod open_sea;
 pub mod landform;
 pub mod region_edit;
 pub mod region_paint;

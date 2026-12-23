@@ -1,0 +1,153 @@
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|0|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 323548 > 323548, lake 232 > 232|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|1|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 167773 > 167773, lake 45294 > 45294|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|2|planet|40075 km|sea rule differs on 0|cells moved 2, over 1 m 0, far from the line 0, on volcanoes 0, most 0.5 m at 1,455|water map cells changed 0: ocean 435848 > 435848, lake 10858 > 10858|towns 46 > 46, the same place and name 46|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|3|planet|40075 km|sea rule differs on 0|cells moved 5, over 1 m 5, far from the line 0, on volcanoes 0, most 50.0 m at 0,172|water map cells changed 0: ocean 60997 > 60997, lake 143367 > 143367|towns 48 > 48, the same place and name 48|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|4|planet|40075 km|sea rule differs on 0|cells moved 1, over 1 m 1, far from the line 0, on volcanoes 0, most 1.9 m at 1023,276|water map cells changed 0: ocean 311323 > 311323, lake 3215 > 3215|towns 46 > 46, the same place and name 46|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|5|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 366915 > 366915, lake 127 > 127|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|6|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 81955 > 81955, lake 154337 > 154337|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|7|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 444609 > 444609, lake 1072 > 1072|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|8|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 497982 > 497982, lake 0 > 0|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|9|planet|40075 km|sea rule differs on 0|cells moved 7, over 1 m 3, far from the line 0, on volcanoes 0, most 6.3 m at 0,237|water map cells changed 0: ocean 211892 > 211892, lake 1997 > 1997|towns 46 > 46, the same place and name 46|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|10|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 366904 > 366904, lake 403 > 403|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|11|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 206668 > 206668, lake 6173 > 6173|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|12|planet|40075 km|sea rule differs on 30702|cells moved 102, over 1 m 43, far from the line 41, on volcanoes 0, most 83.9 m at 888,253|water map cells changed 0: ocean 40917 > 40917, lake 107667 > 107667|towns 52 > 52, the same place and name 52|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|13|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 497801 > 497801, lake 355 > 355|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|14|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 314514 > 314514, lake 24 > 24|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|15|planet|40075 km|sea rule differs on 19145|cells moved 29, over 1 m 13, far from the line 1, on volcanoes 0, most 107.1 m at 0,491|water map cells changed 0: ocean 126393 > 126393, lake 113667 > 113667|towns 49 > 49, the same place and name 49|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|16|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 208988 > 208988, lake 1493 > 1493|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|17|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 442993 > 442993, lake 2856 > 2856|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|18|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 226414 > 226414, lake 24087 > 24087|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|19|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 314497 > 314497, lake 13 > 13|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|20|planet|40075 km|sea rule differs on 0|cells moved 1, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 1023,374|water map cells changed 0: ocean 353304 > 353304, lake 13952 > 13952|towns 46 > 46, the same place and name 46|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|21|planet|40075 km|sea rule differs on 0|cells moved 18, over 1 m 5, far from the line 0, on volcanoes 0, most 28.6 m at 1022,306|water map cells changed 0: ocean 230406 > 230406, lake 24989 > 24989|towns 52 > 52, the same place and name 52|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|22|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 445580 > 445580, lake 19 > 19|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|23|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 498787 > 498787, lake 18 > 18|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|24|planet|40075 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 51859 > 51859, lake 109496 > 109496|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|25|region|300 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 467724 > 467724, lake 2532 > 2532|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|26|region|600 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 222798 > 222798, lake 49522 > 49522|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|27|region|800 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 193608 > 193608, lake 5509 > 5509|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|28|region|1500 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 631347 > 631347, lake 172 > 172|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|29|region|3500 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 397846 > 397846, lake 4166 > 4166|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|30|region|300 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 370890 > 370890, lake 247 > 247|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|31|region|600 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 266730 > 266730, lake 2048 > 2048|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|32|region|800 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 567109 > 567109, lake 458 > 458|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|33|region|1500 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 223904 > 223904, lake 434 > 434|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|34|region|3500 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 395109 > 395109, lake 8523 > 8523|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|35|region|300 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 458957 > 458957, lake 9685 > 9685|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|36|region|600 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 321480 > 321480, lake 2113 > 2113|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|37|region|800 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 568370 > 568370, lake 200 > 200|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|38|region|1500 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 634368 > 634368, lake 199 > 199|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|39|region|3500 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 265109 > 265109, lake 758 > 758|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|40|region|300 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 418811 > 418811, lake 51518 > 51518|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|41|region|600 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 253971 > 253971, lake 25391 > 25391|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|42|region|800 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 191841 > 191841, lake 18168 > 18168|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|43|region|1500 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 634647 > 634647, lake 183 > 183|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|44|region|3500 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 395773 > 395773, lake 6857 > 6857|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|45|region|300 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 222964 > 222964, lake 1932 > 1932|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|46|region|600 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 266708 > 266708, lake 3701 > 3701|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|47|region|800 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 564098 > 564098, lake 553 > 553|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|48|region|1500 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 390197 > 390197, lake 7474 > 7474|towns not asked|not finite 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+MOMENT|causal false|under the sea and open then, not now 0|open now, not then 0
+FIFTY|49|region|3500 km|sea rule differs on 0|cells moved 0, over 1 m 0, far from the line 0, on volcanoes 0, most 0.0 m at 0,0|water map cells changed 0: ocean 399819 > 399819, lake 2172 > 2172|towns not asked|not finite 0
+FIFTYSUM|planets|new order and ages false|worlds 25, moved 8, cells 165|water map changed on 0, cells 0|lake cells 765711 > 765711|the sea rule differs on 2
+FIFTYSUM|regions|new order and ages false|worlds 25, moved 0, cells 0|water map changed on 0, cells 0|lake cells 204515 > 204515|the sea rule differs on 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1694 filtered out; finished in 428.89s

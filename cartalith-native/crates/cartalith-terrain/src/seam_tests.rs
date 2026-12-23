@@ -202,6 +202,12 @@ fn a_volcano_over_the_date_line_owns_both_halves() {
         // Another volcano's marks on a few cells where the far half would be do not make a cut-off cone whole.
         let near_by: Vec<f32> = (0..GW * GH).map(|i| if i / GW == 24 && i % GW % (GW - 5) < 5 { 1.0 } else { old[i] }).collect();
         assert!(!stands_over_the_line(&e[0], &near_by, GW), "a neighbour's marks");
+        // Nor does a fainter mark all over it; a dome or a maar needs none, and a flood basalt is no stamp.
+        let faint: Vec<f32> = whole.iter().map(|v| v * 0.7).collect();
+        assert!(!stands_over_the_line(&e[0], &faint, GW), "an older volcano's marks");
+        let of = |kind| PlacedEdifice { kind: Some(kind), ..e[0] };
+        assert!([EdificeKind::Dome, EdificeKind::Maar].iter().all(|&k| stands_over_the_line(&of(k), &[0.0; GW * GH], GW)));
+        assert!([EdificeKind::FloodBasalt, EdificeKind::Supervolcano].iter().all(|&k| !stands_over_the_line(&of(k), &whole, GW)));
         let idx = VolcanoIndex::round(&e, GW, GH, |e| stands_over_the_line(e, &whole, GW));
         let cut_off = VolcanoIndex::round(&e, GW, GH, |e| stands_over_the_line(e, &old, GW));
         let mut far = 0;
@@ -232,10 +238,116 @@ fn a_crater_over_the_date_line_is_dried_whole() {
     }).collect();
     let dried = |f: &[f32], cx: f64, wrap| {
         let mut f = f.to_vec();
-        let r = edifice_pits::dry_active_craters(GW, GH, true, wrap, &mut f, 0.42, &[cone(cx, 15.0)]);
+        let r = edifice_pits::dry_active_craters(GW, GH, true, wrap, &mut f, 0.42, None, &[cone(cx, 15.0)]);
         (f, r.cells)
     };
     let (a, b, old) = (dried(&inland, 50.0, true), dried(&cut(&inland, 48), 2.0, true), dried(&cut(&inland, 48), 2.0, false));
     assert!(a.1 > 20 && b.1 == a.1 && b.0 == cut(&a.0, 48), "{} and {} cells", a.1, b.1);
     assert!(old.1 < a.1, "the control");
+}
+
+/// Protects (OG-11c): the belt breach drains a hollow over the date line as it drains the same hollow inland, with and without the
+/// corners; 24 rough patches of belt, each clear of the poles. The control: without the wrap the edge
+/// column is a way off the map and the patch at the line comes out otherwise. MUTATIONS: `wrap` as `false` in `breach`'s `beside4`; its `(west, east)` by the
+/// other branch.
+#[test]
+fn the_belt_breach_is_the_same_wherever_the_planet_is_cut() {
+    use crate::orogen::{breach_belt_pits, breach_belt_valleys};
+    let (mut old, mut ties) = (0, 0);
+    for seed in 0..24 {
+        let mut rng = Mulberry32::new(seed);
+        // Rough ground from 0.5 to 0.6, no two cells alike; the belt lies over columns 30 to 65 of the inland map, the line of the cut one.
+        let ground: Vec<f32> = (0..GW * GH).map(|_| (0.5 + 0.1 * rng.next_f64()) as f32).collect();
+        let mask: Vec<u8> = (0..GW * GH).map(|i| u8::from((30..66).contains(&(i % GW)) && (8..40).contains(&(i / GW)))).collect();
+        for corners in [false, true] {
+            let run = |k: usize, wrap: bool| {
+                let (mut f, m) = (cut(&ground, k), cut(&mask, k));
+                let (low, high) = if corners { breach_belt_valleys(GW, GH, wrap, &mut f, &m, 0.42, 0.05) } else { breach_belt_pits(GW, GH, wrap, &mut f, &m, 0.42, 0.05) };
+                assert!(low + high > 100, "premise: a rough belt has hollows");
+                f
+            };
+            // Two cells cut to the same height are taken in the order of their numbers, which a cut changes: seen once in the 48.
+            let differ = cut(&run(0, true), 48).iter().zip(run(48, true)).filter(|(a, b)| **a != *b).count();
+            ties += usize::from(differ > 0);
+            assert!(differ <= if corners { 8 } else { 0 }, "seed {seed}, corners {corners}: {differ} cells");
+            old += usize::from(cut(&run(0, false), 48) != run(48, false));
+        }
+    }
+    assert!(old == 48 && ties <= 2, "the control {old}, ties {ties}");
+}
+
+/// Protects (OG-11b, F-14): on a planet whose ocean touches neither pole a crater is dried to just under its own rim, not to the height of the
+/// lowest way in from the pole. The land rises from the ocean in the middle to 0.8 at both poles; the crater's rim stands at 0.62. MUTATION: the
+/// open sea's seeds left out of `dry_active_craters`.
+#[test]
+fn a_crater_is_dried_to_its_own_rim_where_the_ocean_misses_the_poles() {
+    let f: Vec<f32> = (0..GW * GH).map(|i| {
+        let t = ((i % GW) as f64 - 50.0).hypot((i / GW) as f64 - 24.0) / 15.0;
+        let pole = ((i / GW) as f64 - 23.5).abs() / 23.5;
+        (if t < 1.0 { 0.62 - 0.2 * (t - 0.3).abs() } else { 0.3 + 0.5 * pole }) as f32
+    }).collect();
+    let open = open_sea::open_sea(&f, 0.42, GW, GH, true, true);
+    assert!(open.iter().any(|&o| o) && (0..GW).all(|x| !open[x] && !open[(GH - 1) * GW + x]), "premise: an ocean that misses the poles");
+    let centre = |sea: Option<&[bool]>| {
+        let mut g = f.clone();
+        edifice_pits::dry_active_craters(GW, GH, true, true, &mut g, 0.42, sea, &[cone(50.0, 15.0)]);
+        g[24 * GW + 50]
+    };
+    let (old, new) = (centre(None), centre(Some(&open)));
+    assert!(old > 0.75, "the control: a floor above the rim, {old}");
+    assert!(new > 0.60 && new < 0.62, "just under the rim: {new}");
+}
+
+/// Protects (OG-11b): a volcano over the date line is recovered as one, whole, with its row's age, and its flanks' gullies in the zoomed tiles run on through the
+/// line; without the wrap its far half is a second volcano at the edge of the map (the control). MUTATIONS: `wrap` as `false` in the
+/// ascent's `column`, in the radius' `seen_from` or in `with_ages`; `owner_near` by its other branch
+/// (the last block: there the clamp reads the last column, which is not the volcano's); `frame.seen_from(e, cx)` as `cx` in `edifice_furrow_at`.
+#[test]
+fn a_volcano_over_the_date_line_is_recovered_as_one() {
+    use crate::edifice_furrows::{edifice_furrow_at, FurrowOpts};
+    use edifice_pits::{flank_mask_from_volcanic_field, EdificeFrame};
+    let marks = |cx: f64| {
+        let (mut f, mut m) = (vec![0f32; GW * GH], vec![0f32; GW * GH]);
+        stamp_one_volcano(GW, GH, &mut f, &mut m, 4000.0, cx, 24.0, 15.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, true, None, false, false, true);
+        m
+    };
+    let frame = |cx: f64, wrap| EdificeFrame::from_volcanic_field(&marks(cx), GW, GH, wrap);
+    let row = |cx: f64| [PlacedEdifice { years: Some(5e5), ..cone(cx, 15.0) }];
+    let (one, inland, old) = (frame(2.0, true).with_ages(&row(2.0)), frame(50.0, true).with_ages(&row(50.0)), frame(2.0, false));
+    assert_eq!((one.edifices.len(), old.edifices.len()), (1, 2));
+    let (a, b) = (&one.edifices[0], &inland.edifices[0]);
+    assert!((a.cx, a.cy, a.r, a.furrows) == (2.0, 24.0, b.r, b.furrows) && a.furrows != 1.0, "{a:?} against {b:?}");
+    let mask = |cx: f64| flank_mask_from_volcanic_field(&marks(cx), GW, GH, true);
+    assert!(mask(2.0) == cut(&mask(50.0), 48));
+    // A row a hair west of the line, its peak cell a hair east of it.
+    assert!(frame(0.0, true).with_ages(&row(95.8)).edifices[0].furrows != 1.0);
+    let o = FurrowOpts { km_per_cell: 1.0, spacing_km: 1.5, peak_m: 4000.0, sea: 0.42 };
+    let at = |x: f64| edifice_furrow_at(&one, x, 20.0, 1.0 / 16.0, &o);
+    let far = (0..64).map(|k| at(88.0 + k as f64 / 8.0)).filter(|v| *v != 0.0).count();
+    assert!(far > 40 && (at(96.0 - 1e-7) - at(0.0)).abs() < 1e-6 && at(0.0) != 0.0, "{far}, {} and {}", at(96.0 - 1e-7), at(0.0));
+    // A volcano whose west foot is the first column: half a cell west of the line, the nearest column is that one and not the last.
+    let foot = frame(14.0, true);
+    let owned = |x: f64| foot.owner_near(x, 24.0).is_some();
+    assert_eq!((owned(0.0), owned(95.0), owned(95.4), owned(95.6)), (true, false, false, true));
+}
+
+/// Protects (OG-11b, F-04): hollows on the flanks of a volcano over the date line are filled as inland. The control: without the wrap the edge
+/// column is a way off the map, and a hollow there stays. MUTATION: `wrap` as `false` in `fill_edifice_flank_pits`' `beside4`.
+#[test]
+fn flank_pits_over_the_date_line_are_filled() {
+    use edifice_pits::{fill_edifice_flank_pits, flank_mask_from_volcanic_field};
+    let mut m = vec![0f32; GW * GH];
+    stamp_one_volcano(GW, GH, &mut vec![0f32; GW * GH], &mut m, 4000.0, 50.0, 24.0, 15.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, true, None, false, false, true);
+    let mask = flank_mask_from_volcanic_field(&m, GW, GH, true);
+    for seed in 0..24 {
+        let mut rng = Mulberry32::new(seed);
+        let ground: Vec<f32> = m.iter().map(|&v| (0.5 + 0.1 * f64::from(v) + 0.05 * rng.next_f64()) as f32).collect();
+        let run = |k: usize, wrap| {
+            let mut f = cut(&ground, k);
+            fill_edifice_flank_pits(GW, GH, wrap, &mut f, &cut(&mask, k));
+            f
+        };
+        assert!(cut(&run(0, true), 48) == run(48, true), "seed {seed}");
+        assert!(cut(&run(0, false), 48) != run(48, false), "seed {seed}: the control");
+    }
 }
