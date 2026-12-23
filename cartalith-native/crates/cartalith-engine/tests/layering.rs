@@ -985,7 +985,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("asset_bridge_pins_tests.rs", 174),
     ("asset_store.rs", 515),
     ("asset_store_tests.rs", 327),
-    ("bake_bridge.rs", 664),
+    // 664 + 243: R1.5 AK-1, the land digest (`field_digest`) and its tests: the atlas key follows the heights.
+    ("bake_bridge.rs", 907),
     ("bank_site.rs", 1900),
     ("border_harness.rs", 592),
     ("bugsweep_seed707.rs", 212),
