@@ -1,0 +1,235 @@
+mrg_popicon exit 0 25s RESULT: PASS (0 failed, 163 checks) form=desktop
+
+mrg_pw5 exit 1 17s RESULT: FAIL (1 failed, 37 checks) form=desktop
+     FAIL  the roster opened as a native window (count 3)
+mrg_pw5_t exit 1 16s RESULT: FAIL (2 failed, 50 checks) form=tablet
+     FAIL  seven listed windows open: OS window count is 2 (want 1)
+     FAIL  still one OS window at the end
+mrg_pw5_p exit 1 16s RESULT: FAIL (2 failed, 47 checks) form=phone
+     FAIL  seven listed windows open: OS window count is 2 (want 1)
+     FAIL  still one OS window at the end
+mrg_popdlg exit 1 26s RESULT: FAIL (5 failed, 97 checks)
+     FAIL  no OS window left behind (2)
+     FAIL  no OS window left behind (2)
+     FAIL  the roster is a native pop-out (count 3)
+     FAIL  OS window count is 3 (main, pop-out, dialog): 4
+   SCRIPT ERROR: Cannot call method 'is_queued_for_deletion' on a previously freed instance.
+     FAIL  the same dialog asking for 700 px of height in a 620 px pop-out is its own window (count 4)
+popx_desktop_popx: PASS exit=0 wall=28s frames=0 script_errors=0 fails=0
+   RESULT PASS  checks=34 fails=0
+popx_tablet_popx: PASS exit=0 wall=9s frames=0 script_errors=0 fails=0
+   RESULT PASS  checks=3 fails=0
+popx_phone_popx: PASS exit=0 wall=9s frames=0 script_errors=0 fails=0
+   RESULT PASS  checks=3 fails=0
+closebutton_verify_desktop_popout: PASS exit=0 wall=23s frames=0 script_errors=0 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS popout visible=true native=true
+   MEAS popout x, no question: heard=1 visible=false
+   MEAS popout question embedded=true its parent is the pop-out=true
+   MEAS popout CANCELLED
+   MEAS popout x with its question open: heard=0 pop-out visible=true question open=false
+   MEAS main x with the pop-out's question open: asked, drawn in the main window=true in the pop-out=false
+   MEAS popout x beside a main dialog: heard=1 visible=false, dialog still open=true
+   MEAS main x in a run beside a pop-out: asked=true pop-out muted=true question muted=false in the main window=true
+   RESULT PASS  checks=2 fails=0
+closebutton_verify_tablet_popout: FAIL exit=1 wall=9s frames=0 script_errors=0 fails=2
+   MEAS form touch=true phone=false window=(1280, 800)
+   MEAS popout visible=true native=false
+   CLOSEBTN FAIL  CONTROL: it is a native window
+   RESULT FAIL  checks=2 fails=1
+closebutton_verify_phone_popout: FAIL exit=1 wall=10s frames=0 script_errors=0 fails=2
+   MEAS form touch=true phone=true window=(393, 852)
+   MEAS popout visible=true native=false
+   CLOSEBTN FAIL  CONTROL: it is a native window
+   RESULT FAIL  checks=2 fails=1
+closebutton_verify_desktop_block: PASS exit=0 wall=27s frames=0 script_errors=0 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS idle state zoom=0.9317 cam=(32.0, 25.0) pan=false tool=inspect L=false R=false ring=false win=
+   MEAS CONTROL nothing open: hover | gui:InputEventMouseMotion=233 input:InputEventMouseMotion=63 mouse_entered=116
+   MEAS CONTROL nothing open: wheel, touch, F9 | gui:InputEventMouseButton=2 gui:InputEventScreenTouch=2 input:InputEventKey=2 input:InputEventMouseButton=3 input:InputEventScreenTouch=2 mouse_entered=1 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled:InputEventMouseButton=1 unhandled_key=2
+   MEAS card focus=true exclusive=true
+   MEAS card hover | mouse_entered=94
+   MEAS card wheel, right, middle, x | mouse_entered=36
+   MEAS card left press-drag-release | mouse_entered=107
+   MEAS card double click, pen | mouse_entered=1
+   MEAS card touch, two fingers | mouse_entered=2
+   MEAS card gestures | nothing
+   MEAS card state unchanged
+   MEAS card after clicks beside it: focus=true visible=true
+   MEAS card, no focus hover | mouse_entered=94
+   MEAS card, no focus wheel, right, middle, x | mouse_entered=36
+   MEAS card, no focus left press-drag-release | mouse_entered=107
+   MEAS card, no focus double click, pen | mouse_entered=1
+   MEAS card, no focus touch, two fingers | mouse_entered=2
+   MEAS card, no focus gestures | nothing
+   MEAS card ANSWERED
+   MEAS card, no focus keys | input:InputEventKey=7 shortcut:InputEventKey=7 unhandled:InputEventKey=6 unhandled_key=7
+   MEAS card, no focus actions, joypad | input:InputEventAction=8 input:InputEventJoypadButton=1 shortcut:InputEventJoypadButton=1 unhandled:InputEventAction=8 unhandled:InputEventJoypadButton=1
+   MEAS card, no focus state CHANGED
+   MEAS card after keys: visible=false
+   MEAS browser hover | mouse_entered=94
+   MEAS browser wheel, right, middle, x | mouse_entered=36
+   MEAS browser left press-drag-release | mouse_entered=107
+   MEAS browser double click, pen | mouse_entered=1
+   MEAS browser touch, two fingers | mouse_entered=2
+   MEAS browser gestures | nothing
+   MEAS browser state unchanged
+   MEAS data manager state unchanged
+   MEAS nested state unchanged
+   MEAS nested still open=true, below still open=true
+   MEAS data manager again keys | input:InputEventKey=3 shortcut:InputEventKey=3 unhandled:InputEventKey=3 unhandled_key=3
+   MEAS data manager again actions, joypad | input:InputEventAction=8 input:InputEventJoypadButton=1 shortcut:InputEventJoypadButton=1 unhandled:InputEventAction=8 unhandled:InputEventJoypadButton=1
+   MEAS data manager again state CHANGED
+   RESULT PASS  checks=3 fails=0
+closebutton_verify_tablet_block: PASS exit=0 wall=27s frames=0 script_errors=0 fails=0
+   MEAS form touch=true phone=false window=(1280, 800)
+   MEAS idle state zoom=1.1137 cam=(-34.0, -31.0) pan=false tool=inspect L=false R=false ring=false win=
+   MEAS CONTROL nothing open: hover | gui:InputEventMouseMotion=228 input:InputEventMouseMotion=63 mouse_entered=117
+   MEAS CONTROL nothing open: wheel, touch, F9 | gui:InputEventMouseButton=2 gui:InputEventScreenTouch=2 input:InputEventKey=2 input:InputEventMouseButton=3 input:InputEventScreenTouch=2 mouse_entered=1 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled:InputEventMouseButton=1 unhandled_key=2
+   MEAS card focus=true exclusive=true
+   MEAS card hover | mouse_entered=99
+   MEAS card wheel, right, middle, x | mouse_entered=18
+   MEAS card left press-drag-release | mouse_entered=108
+   MEAS card double click, pen | mouse_entered=1
+   MEAS card touch, two fingers | mouse_entered=2
+   MEAS card gestures | nothing
+   MEAS card state unchanged
+   MEAS card after clicks beside it: focus=true visible=true
+   MEAS card, no focus hover | mouse_entered=99
+   MEAS card, no focus wheel, right, middle, x | mouse_entered=18
+   MEAS card, no focus left press-drag-release | mouse_entered=108
+   MEAS card, no focus double click, pen | mouse_entered=1
+   MEAS card, no focus touch, two fingers | mouse_entered=2
+   MEAS card, no focus gestures | nothing
+   MEAS card ANSWERED
+   MEAS card, no focus keys | input:InputEventKey=7 shortcut:InputEventKey=7 unhandled:InputEventKey=6 unhandled_key=7
+   MEAS card, no focus actions, joypad | input:InputEventAction=8 input:InputEventJoypadButton=1 shortcut:InputEventJoypadButton=1 unhandled:InputEventAction=8 unhandled:InputEventJoypadButton=1
+   MEAS card, no focus state CHANGED
+   MEAS card after keys: visible=false
+   MEAS browser hover | mouse_entered=66
+   MEAS browser wheel, right, middle, x | mouse_entered=12
+   MEAS browser left press-drag-release | mouse_entered=70
+   MEAS browser double click, pen | nothing
+   MEAS browser touch, two fingers | mouse_entered=2
+   MEAS browser gestures | nothing
+   MEAS browser state unchanged
+   MEAS data manager state unchanged
+   MEAS nested state unchanged
+   MEAS nested still open=true, below still open=true
+   MEAS data manager again keys | input:InputEventKey=3 shortcut:InputEventKey=3 unhandled:InputEventKey=3 unhandled_key=3
+   MEAS data manager again actions, joypad | input:InputEventAction=8 input:InputEventJoypadButton=1 shortcut:InputEventJoypadButton=1 unhandled:InputEventAction=8 unhandled:InputEventJoypadButton=1
+   MEAS data manager again state CHANGED
+   RESULT PASS  checks=3 fails=0
+closebutton_verify_phone_block: PASS exit=0 wall=14s frames=0 script_errors=0 fails=0
+   MEAS form touch=true phone=true window=(393, 852)
+   MEAS idle state zoom=2.6179 cam=(-318.0, -689.0) pan=false tool=inspect L=false R=false ring=false win=
+   MEAS CONTROL nothing open: hover | gui:InputEventMouseMotion=70 input:InputEventMouseMotion=63 mouse_entered=34
+   MEAS CONTROL nothing open: wheel, touch, F9 | gui:InputEventMouseButton=2 gui:InputEventScreenTouch=2 input:InputEventKey=2 input:InputEventMouseButton=3 input:InputEventScreenTouch=2 mouse_entered=1 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled:InputEventMouseButton=1 unhandled_key=2
+   MEAS card focus=true exclusive=true
+   MEAS card state unchanged
+   MEAS card after clicks beside it: focus=true visible=true
+   MEAS card ANSWERED
+   MEAS card, no focus keys | input:InputEventKey=7 shortcut:InputEventKey=7 unhandled:InputEventKey=6 unhandled_key=7
+   MEAS card, no focus actions, joypad | input:InputEventAction=8 input:InputEventJoypadButton=1 shortcut:InputEventJoypadButton=1 unhandled:InputEventAction=8 unhandled:InputEventJoypadButton=1
+   MEAS card, no focus state CHANGED
+   MEAS card after keys: visible=false
+   MEAS browser state unchanged
+   MEAS data manager state unchanged
+   MEAS nested state unchanged
+   MEAS nested still open=true, below still open=true
+   MEAS data manager again keys | input:InputEventKey=3 shortcut:InputEventKey=3 unhandled:InputEventKey=3 unhandled_key=3
+   MEAS data manager again actions, joypad | input:InputEventAction=8 input:InputEventJoypadButton=1 shortcut:InputEventJoypadButton=1 unhandled:InputEventAction=8 unhandled:InputEventJoypadButton=1
+   MEAS data manager again state CHANGED
+   RESULT PASS  checks=3 fails=0
+closebutton_verify_desktop_swap: PASS exit=0 wall=19s frames=0 script_errors=0 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS swap open_shortcuts before: exclusive=true points=48 gate at 34 of 35, state unchanged
+   MEAS swap open_shortcuts before | nothing
+   MEAS swap open_shortcuts before: x asked=true
+   MEAS swap open_shortcuts after: exclusive=true points=48 gate at 34 of 35, state unchanged
+   MEAS swap open_shortcuts after | nothing
+   MEAS swap open_shortcuts after: x asked=true
+   MEAS swap open_gen_info before: exclusive=true points=51 gate at 34 of 35, state unchanged
+   MEAS swap open_gen_info before | nothing
+   MEAS swap open_gen_info before: x asked=true
+   MEAS swap open_gen_info after: exclusive=true points=51 gate at 34 of 35, state unchanged
+   MEAS swap open_gen_info after | nothing
+   MEAS swap open_gen_info after: x asked=true
+   RESULT PASS  checks=1 fails=0
+closebutton_verify_tablet_swap: PASS exit=0 wall=18s frames=0 script_errors=0 fails=0
+   MEAS form touch=true phone=false window=(1280, 800)
+   MEAS swap open_shortcuts before: exclusive=true points=38 gate at 33 of 34, state unchanged
+   MEAS swap open_shortcuts before | nothing
+   MEAS swap open_shortcuts before: x asked=true
+   MEAS swap open_shortcuts after: exclusive=true points=38 gate at 33 of 34, state unchanged
+   MEAS swap open_shortcuts after | nothing
+   MEAS swap open_shortcuts after: x asked=true
+   MEAS swap open_gen_info before: exclusive=true points=38 gate at 33 of 34, state unchanged
+   MEAS swap open_gen_info before | nothing
+   MEAS swap open_gen_info before: x asked=true
+   MEAS swap open_gen_info after: exclusive=true points=38 gate at 33 of 34, state unchanged
+   MEAS swap open_gen_info after | nothing
+   MEAS swap open_gen_info after: x asked=true
+   RESULT PASS  checks=1 fails=0
+closebutton_verify_phone_swap: PASS exit=0 wall=15s frames=0 script_errors=0 fails=0
+   MEAS form touch=true phone=true window=(393, 852)
+   MEAS swap open_shortcuts before: exclusive=true points=0 gate at 36 of 37, state unchanged
+   MEAS swap open_shortcuts before | nothing
+   MEAS swap open_shortcuts before: x asked=true
+   MEAS swap open_shortcuts after: exclusive=true points=0 gate at 36 of 37, state unchanged
+   MEAS swap open_shortcuts after | nothing
+   MEAS swap open_shortcuts after: x asked=true
+   MEAS swap open_gen_info before: exclusive=true points=0 gate at 36 of 37, state unchanged
+   MEAS swap open_gen_info before | nothing
+   MEAS swap open_gen_info before: x asked=true
+   MEAS swap open_gen_info after: exclusive=true points=0 gate at 36 of 37, state unchanged
+   MEAS swap open_gen_info after | nothing
+   MEAS swap open_gen_info after: x asked=true
+   RESULT PASS  checks=1 fails=0
+closebutton_desktop_world: PASS exit=0 wall=87s frames=0 script_errors=0 fails=0
+   RESULT PASS  checks=271 fails=0
+closebutton_tablet_world: PASS exit=0 wall=87s frames=0 script_errors=0 fails=0
+   RESULT PASS  checks=264 fails=0
+closebutton_phone_world: PASS exit=0 wall=87s frames=0 script_errors=0 fails=0
+   RESULT PASS  checks=232 fails=0
+closebutton_recheck_desktop_typing: PASS exit=0 wall=43s frames=0 script_errors=0 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS typing town: typed, focus on LineEdit 'SevjunianaZyx'
+   MEAS typing town: after Ctrl+S saved=true focus on LineEdit 'SevjunianaZyx'
+   MEAS typing town: went on typing: focus on LineEdit 'SevjunianaZyxab m', caret was 13, towns 220 -> 220
+   MEAS typing town: keys that reached the shell | input:InputEventKey=16 shortcut:InputEventKey=8 unhandled:InputEventKey=8 unhandled_key=8
+   MEAS typing town: shell unchanged
+   MEAS typing town: engine has 'Sevjuniana'
+   MEAS typing label: no field here
+   MEAS typing conflict: typed, focus on LineEdit 'Mylabel warZyx'
+   MEAS typing conflict: after Ctrl+S saved=true focus on LineEdit 'Mylabel warZyx'
+   MEAS typing conflict: went on typing: focus on LineEdit 'Mylabel warZyxab m', caret was 14, towns 220 -> 220
+   MEAS typing conflict: keys that reached the shell | input:InputEventKey=16 shortcut:InputEventKey=8 unhandled:InputEventKey=8 unhandled_key=8
+   MEAS typing conflict: shell unchanged
+   RESULT PASS  checks=1 fails=0
+closebutton_recheck_tablet_typing: PASS exit=0 wall=43s frames=0 script_errors=0 fails=0
+   MEAS form touch=true phone=false window=(1280, 800)
+   MEAS typing town: typed, focus on LineEdit 'SevjunianaZyx'
+   MEAS typing town: after Ctrl+S saved=true focus on LineEdit 'SevjunianaZyx'
+   MEAS typing town: went on typing: focus on LineEdit 'SevjunianaZyxab m', caret was 13, towns 220 -> 220
+   MEAS typing town: keys that reached the shell | input:InputEventKey=16 shortcut:InputEventKey=8 unhandled:InputEventKey=8 unhandled_key=8
+   MEAS typing town: shell unchanged
+   MEAS typing town: engine has 'Sevjuniana'
+   MEAS typing label: no field here
+   MEAS typing conflict: typed, focus on LineEdit 'Mylabel warZyx'
+   MEAS typing conflict: after Ctrl+S saved=true focus on LineEdit 'Mylabel warZyx'
+   MEAS typing conflict: went on typing: focus on LineEdit 'Mylabel warZyxab m', caret was 14, towns 220 -> 220
+   MEAS typing conflict: keys that reached the shell | input:InputEventKey=16 shortcut:InputEventKey=8 unhandled:InputEventKey=8 unhandled_key=8
+   MEAS typing conflict: shell unchanged
+   RESULT PASS  checks=1 fails=0
+closebutton_recheck_phone_typing: PASS exit=0 wall=27s frames=0 script_errors=0 fails=0
+   MEAS form touch=true phone=true window=(393, 852)
+   MEAS typing town: no field here
+   MEAS typing label: no field here
+   MEAS typing conflict: typed, focus on LineEdit 'Mylabel warZyx'
+   MEAS typing conflict: after Ctrl+S saved=false focus on LineEdit 'Mylabel warZyx'
+   MEAS typing conflict: went on typing: focus on LineEdit 'Mylabel warZyxab m', caret was 14, towns 220 -> 220
+   MEAS typing conflict: keys that reached the shell | input:InputEventKey=16 shortcut:InputEventKey=8 unhandled:InputEventKey=8 unhandled_key=8
+   MEAS typing conflict: shell unchanged
+   RESULT PASS  checks=1 fails=0
+END

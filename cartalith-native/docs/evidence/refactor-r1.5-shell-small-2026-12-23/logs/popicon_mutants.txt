@@ -1,0 +1,7 @@
+one_glyph KILLED   FAIL  settlement types: the button is the dock icon, no words
+no_name KILLED   FAIL  settlement types: its name and tooltip say "Pop out"
+left_free KILLED   FAIL  place editor: Close stands in the middle (gaps 108 and 108, ends 44 and 54)
+fit_forgotten KILLED   FAIL  settlement types: Close stands in the middle (gaps 309 and 310, ends 151 and 44)
+no_hover KILLED   FAIL  dark palette, hover: drawn in e0a34a on 191c1e (strongest 0.91, other colours 0.449)
+disabled_dark KILLED   FAIL  light palette, disabled: drawn in 9a9d95 on eceae4 (strongest 1.68, other colours 0.041)
+row_dark KILLED   FAIL  light palette, normal: drawn in 3d3f39 on 191c1e (strongest 4.37, other colours 0.126)

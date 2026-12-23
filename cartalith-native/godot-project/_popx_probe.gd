@@ -53,7 +53,7 @@ func _leg_busy() -> void:
 	_said.clear()
 	await _x(r)
 	_ok("a question without a Cancel stays open, unanswered, and so does the window", _said.is_empty() and _live(card["dialog"]) and r.visible, str(_said))
-	card["dialog"].hide()
+	if is_instance_valid(card["dialog"]): card["dialog"].hide()
 	await _frames(6)
 	## A message with only OK.
 	var info := AcceptDialog.new()

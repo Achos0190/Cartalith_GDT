@@ -56,3 +56,22 @@ The docked note's own "Pop out" button (`right_dock.gd`) is another button and s
 ## New words
 
 None.
+
+## Checks
+
+On the merge with `r1.5-shell-merge-texts` (efcaf315f), DLL of this branch.
+
+| Item | Before | After | Mutants caught |
+|---|---|---|---|
+| 1, `_popx_probe` | 18 red, x and Alt+F4 dropped | 34 checks pass; tablet and phone: no pop-outs | 8 of 8 (`popx_mutants.txt`) |
+| 2, `frame_gate_selftest.py` | 2 red | 62 checks pass | 7 of 7 (`rounding_mutants.txt`) |
+| 3, `_searchsettings_probe` | 36 without a control listed | 15 checks pass on each form; `_ms9_probe --only param` presses each setting, 660 to 662 checks | 7 of 7 |
+| 4, `_popicon_probe` | red in every window | 163 checks pass, eight windows, both palettes, four states | 7 of 7 (`popicon_mutants.txt`) |
+
+The close button's own probe (leg `world`) and the checkers' legs (`block`, `swap`, `popout`, `typing`) pass on the desktop, tablet and
+phone, except `popout` on tablet and phone: its control wants a native window, and those forms have none.
+
+**Neighbouring probes** (`neighbours_*.txt`): roster, windows, planner, dialogs, context windows, F3. No line is red that was not red
+before. Many were red before: these probes count one operating system window more than they expect, on every form, also on f2c98867a.
+Not looked into here. The first run in `neighbours_new.txt` shows `popicon` with 6 red lines: the light palette fault above and the
+probe's own mouse events, both mended since (`merged_tree.txt`).
