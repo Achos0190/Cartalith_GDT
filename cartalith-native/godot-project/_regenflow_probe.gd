@@ -12,6 +12,7 @@ extends Node
 ##             reading, another tab, a collapsed dock and a closed list lose nothing
 ##   marks     the rows of icons and points of interest follow their own mark, or show nothing
 ##   turned    a turned map has nothing new waiting, so the list stays shut
+##   form      the shell changes its form with the list open: tablet to phone and back, a desktop mounted again
 ##   fail      a run that fails: the card, the empty map, the question before opening and before closing, and generating
 ##             again brings the project back
 ##   center    "Center landmasses" twice: the question, the offer to regenerate, the shell's own points turned
@@ -33,7 +34,7 @@ const Finger := preload("res://_finger_helper.gd")
 const Cards := preload("res://shell/regenerate_cards.gd")
 const SEED := 24601
 const KM := 800.0
-const LEGS := ["same", "ask", "waiting", "beside", "marks", "turned", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old"]
+const LEGS := ["same", "ask", "waiting", "beside", "marks", "turned", "form", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old"]
 
 var app: Node
 var bridge: EngineBridge
@@ -691,6 +692,69 @@ func marks() -> void:
 	_check("a ruin deleted: its row shows nothing and is not pressable", place.call("poi")[1] == Vector2.INF and place.call("poi").count(Vector2.INF) == 1 and hits.call() == n - 2, [place.call("poi"), n, hits.call()])
 	app.right_dock_ctrl.close_waiting_list()
 	bridge.param_set("sea_level", sea)
+
+## A world whose edited settlements lose their place under a colder north; the list opens by itself.
+func _waiting_world() -> void:
+	app.arm_tool("inspect")
+	await _new_world()
+	for i in bridge.settlements().size():
+		bridge.world_gen.civ_edit_settlement(i, {"name": "Town %d" % i})
+	bridge.param_set("climate.lat_n", 67.0)
+	bridge.generate(app.new_world_dialog.generate_request())
+	await _idle()
+	_check("premise: the list is open with many rows", app.right_dock_ctrl.waiting_list_open() and Cards.shown_rows(bridge.regenerate_unfitted()).size() > 30)
+
+## The window at another size, as the shell hears of it; another form when it is one.
+func _resize(to: Vector2i) -> void:
+	_vp.size = to
+	get_tree().root.size_changed.emit()
+	await get_tree().create_timer(2.5).timeout
+	await _frames(20)
+
+## Whether the place the list has ringed lies on the free map.
+func _ring_free() -> bool:
+	var at: Vector2 = app.viewport.tool_overlay.place_ring
+	return at != Vector2.INF and _free_map().has_point(_rect(app.viewport).position + app.viewport.grid_to_view(at.x, at.y))
+
+## Checker's fault 2: a change of form closed the list and could leave its ring on the map.
+func form() -> void:
+	await _waiting_world()
+	var home := _vp.size
+	var other := Vector2i(1280, 800) if DccTheme.is_phone() else Vector2i(393, 852)
+	await _press(app.right_dock_ctrl._waiting_col.find_children("ShowPlace*", "", true, false)[20], "a row far down")
+	var chosen: String = app.right_dock_ctrl._waiting_chosen
+	app.right_dock_ctrl._waiting_refused[-1] = "a reason that stays"
+	for to in [other, home]:
+		var was := DccTheme.is_phone()
+		if _touch:
+			await _resize(to)
+			_check("premise: another form", DccTheme.is_phone() != was, _vp.size)
+		else:
+			await app._remount_composition()   # a desktop keeps its form; mounted again it goes the same way
+			await _frames(20)
+		var rd = app.right_dock_ctrl
+		_check("the list is open, far down, its row marked, its ring on the free map, the reasons kept", _list() != null and rd._waiting_chosen == chosen and rd._waiting_scroll.scroll_vertical > 1000 and _ring_free() and rd._waiting_refused.has(-1),
+			[_vp.size, rd.waiting_list_open(), rd._waiting_chosen, rd._waiting_scroll.scroll_vertical if _list() != null else "no list", app.viewport.tool_overlay.place_ring, _free_map(), rd._waiting_refused])
+	if not DccTheme.is_phone():
+		# Behind another tab, and closed from behind one.
+		app.right_dock_ctrl.show_tab("inspect")
+		await app._remount_composition()
+		await _frames(20)
+		_check("a list behind another tab is still there, behind it", app.right_dock_ctrl.waiting_list_open() and _list() == null and app._right_dock_scroll.is_visible_in_tree())
+		await _press(app.right_dock.find_child("CtxTabWaiting", true, false), "the WAITING tab")
+		_check("and comes to the front", _list() != null)
+		var ladder := Node.new()
+		add_child(ladder)
+		app.right_dock_ctrl.host_events(ladder)
+		app.right_dock_ctrl.close_waiting_list()
+		app.right_dock_ctrl.release_events(ladder)
+		ladder.queue_free()
+		await app._remount_composition()
+		await _frames(20)
+		_check("closed from behind EVENTS it stays closed", not app.right_dock_ctrl.waiting_list_open() and app._right_dock_scroll.is_visible_in_tree())
+	else:
+		app.right_dock_ctrl.close_waiting_list()
+	_check("no list, no ring", app.viewport.tool_overlay.place_ring == Vector2.INF)
 
 ## Checker's fault 3: the cells in the rows turn with the map, and made every row look new.
 func turned() -> void:

@@ -2529,7 +2529,7 @@ func _reset_timeline_handles() -> void:
 ## `S4_INVENTORY.md` section 15.6 lists, for each, who holds it and how the restore re-derives what draws it.
 ## S4.4 adds `"tools"`: the workspace tool settings held in fields (`Workspace.export_tool_state()`), keyed by the
 ## workspace's node name and handed to the new workspace before its `setup()` builds its controls.
-var _app_memory: Dictionary = {"open": {}, "context": {}, "tools": {}}
+var _app_memory: Dictionary = {"open": {}, "context": {}, "tools": {}, "waiting": {}}
 
 ## Writes `_app_memory` and the shell's `_class_memory` from the composition that is about to go. Reads only.
 func _capture_class_state() -> void:
@@ -2547,6 +2547,7 @@ func _capture_class_state() -> void:
 		var ctx: Dictionary = right_dock_ctrl.export_state()
 		if not ctx.is_empty():
 			_app_memory["context"] = ctx
+		_app_memory["waiting"] = right_dock_ctrl.export_waiting()
 	for ws in _workspaces:
 		if ws is Workspace:
 			var bag: Dictionary = (ws as Workspace).export_tool_state()
@@ -2867,6 +2868,8 @@ func _remount_composition(touch: Variant = null) -> void:
 	restore_status(status)
 	last_swap_sync_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	await _restore_view_state()
+	if right_dock_ctrl != null:   ## last: its sheet stands on the phone's domain sheet, whose height was put back just now
+		right_dock_ctrl.import_waiting(_app_memory["waiting"])
 
 ## **The busy overlay and UI guard** (`busy_overlay.gd`; owner 2026-10-11: loading lines per step
 ## over a relief-trace bar, "That way we can block/save guard the UI"). Its own `CanvasLayer`

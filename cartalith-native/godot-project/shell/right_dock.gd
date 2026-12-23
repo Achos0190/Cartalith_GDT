@@ -790,6 +790,7 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 		if RegenerateCards.shown_rows(bridge.regenerate_unfitted()).is_empty():
 			close_waiting_list()
 		_rebuild())
+	app.viewport.tool_overlay.set_place_ring(Vector2.INF)   # the map outlives a dock; its ring belongs to a list that is open
 	bridge.waiting_changed.connect(_refresh_waiting)
 	bridge.annotations_edited.connect(func():   # a mark was moved, deleted or brought back: its row follows, or is flat
 		if _waiting_on and _places_now() != _waiting_places:
@@ -1161,6 +1162,7 @@ var _waiting_places := {}   ## Each drawn row's place on the map by its key, as 
 var _waiting_fill_due := false
 var _waiting_landscape := false   ## How the phone was held when the list took its sheet: turned, it takes it again.
 var _waiting_centre := Vector2.INF   ## `_map_centre()` as the last shown place left it.
+var _waiting_coming := {}   ## `import_waiting`'s, until the list is open again: a form left at once passes it on.
 var _waiting_moving := false   ## The list's own sheet is being shown afresh, which hides it first: not the list's end.
 var _waiting_pinned_dock := false   ## The list pinned the tablet's floating dock, so it lets go of it again.
 
@@ -1294,7 +1296,7 @@ func is_pinned() -> bool:
 func export_state() -> Dictionary:
 	if not _panel_chrome():
 		return {}
-	return {"pinned": _pinned, "pin_subject": _pin_subject.duplicate(), "tab": _tab}
+	return {"pinned": _pinned, "pin_subject": _pin_subject.duplicate(), "tab": _waiting_prev_tab if _tab == TAB_WAITING else _tab}
 
 ## MS-1 S4.3: the inverse of `export_state()`, called on a freshly built panel after the selection's replay has
 ## NOT yet run (`DccApp._restore_class_state()` orders it so). A pin is restored by showing its subject and
@@ -1309,9 +1311,7 @@ func import_state(d: Dictionary) -> void:
 		show_subject(subject)
 		pin()
 	var tab := String(d.get("tab", TAB_INSPECT))
-	if tab == TAB_WAITING:
-		app.open_waiting_list()
-	elif tab != TAB_INSPECT:
+	if tab != TAB_INSPECT:
 		show_tab(tab)
 
 ## PC-4. Window ▸ Context panel ▸ Pin to the current subject, and the header's pin button: holds what
@@ -1673,6 +1673,8 @@ func close_waiting_list() -> void:
 		for c in box.get_children():
 			box.remove_child(c)
 			c.queue_free()
+	if _events_prev_tab == TAB_WAITING:   # closed from behind the EVENTS tab, which would come back to it
+		_events_prev_tab = _waiting_prev_tab
 	if _tab == TAB_WAITING:
 		_tab = _waiting_prev_tab
 		_apply_tab()
@@ -1681,6 +1683,38 @@ func close_waiting_list() -> void:
 	if DccTheme.is_phone():
 		_size_sheet_head(false)
 		app.phone_hide_right_sheet()
+
+## FX-08c. What a list that is open takes along when the shell changes its form (`DccApp._capture_class_state`), `{}` when none
+## is. Of its own, because `export_state` is the panel's and says nothing on a phone. Reads only.
+func export_waiting() -> Dictionary:
+	if not _waiting_on:
+		return _waiting_coming
+	return {"front": _tab == TAB_WAITING, "top": _waiting_top(), "chosen": _waiting_chosen, "refused": _waiting_refused.duplicate(),
+		"in_view": _waiting_in_view(), "phone": DccTheme.is_phone()}
+
+## FX-08c. The inverse, on the dock of the new form, after the panel's own state and the selection. A list that was behind another
+## tab is there again; the phone has no tabs, so there it comes to the front.
+func import_waiting(d: Dictionary) -> void:
+	if d.is_empty():
+		return
+	_waiting_coming = d
+	for i in 2:   # the new form has to be laid out: the list's sheet stands on another one
+		await app.get_tree().process_frame
+	_waiting_coming = {}
+	if bridge.regenerate_unfitted().is_empty() and not bridge.generating:
+		return
+	_waiting_chosen = d["chosen"]
+	_waiting_refused = d["refused"]
+	if d["front"] or DccTheme.is_phone():
+		open_waiting_list()
+	else:
+		_ensure_waiting_frame(app.get("_right_dock_scroll"))
+		_waiting_on = true
+		_waiting_frame.visible = false
+		_fill_waiting()
+		_rebuild()   # its tab
+	## In another form always: the window had its new size before the old form was asked, so `in_view` says nothing there.
+	_waiting_back_to(d["top"], d["in_view"] or d["phone"] != DccTheme.is_phone())
 
 ## FX-08c. The phone was turned: the list takes the other sheet, at the row that was at its top (`top`, `_waiting_top()`).
 func _waiting_turned(top: Vector2) -> void:
@@ -1697,10 +1731,17 @@ func _waiting_top() -> Vector2:
 			return Vector2(c.get_index(), clampf(past / maxf(c.size.y, 1.0), 0.0, 1.0))
 	return Vector2.ZERO
 
-## FX-08c. Scrolls to `top`, and brings the ringed place back into the free part of the map if the user still had the map as
-## the row's press left it, or if the dock covers the place now. Over a few frames: wrapped text takes that long to find its
+## FX-08c. Whether the ringed place lies in the free part of the map now.
+func _waiting_in_view() -> bool:
+	if not _waiting_places.has(_waiting_chosen):
+		return false
+	var at: Vector2 = _waiting_places[_waiting_chosen]
+	return _waiting_free_map().has_point(app.viewport.grid_to_view(at.x, at.y))
+
+## FX-08c. Scrolls to `top`, and brings the ringed place back into the free part of the map if it was there (`in_view`, or the
+## map is still as the row's press left it), or if the dock covers the place now. Over a few frames: wrapped text takes that long to find its
 ## height.
-func _waiting_back_to(top: Vector2) -> void:
+func _waiting_back_to(top: Vector2, in_view := false) -> void:
 	for i in 6:
 		await app.get_tree().process_frame
 		if not _waiting_on or top.x >= _waiting_col.get_child_count():
@@ -1712,7 +1753,7 @@ func _waiting_back_to(top: Vector2) -> void:
 		var vp: ViewportHost = app.viewport
 		var p: Vector2 = vp.grid_to_view(_waiting_places[_waiting_chosen].x, _waiting_places[_waiting_chosen].y)
 		var covered := Rect2(Vector2.ZERO, vp.size).has_point(p) and not _waiting_free_map().has_point(p)
-		if covered or _waiting_centre.distance_to(_map_centre()) < 1.0:
+		if covered or in_view or _waiting_centre.distance_to(_map_centre()) < 1.0:
 			_waiting_bring(_waiting_places[_waiting_chosen])
 
 ## FX-08c. The dock was collapsed, closed or opened again (`DccShell._toggle_dock`, which knows only the scroll).
