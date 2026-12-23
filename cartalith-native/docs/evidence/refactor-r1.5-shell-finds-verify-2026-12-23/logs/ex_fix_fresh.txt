@@ -1,0 +1,7 @@
+LEX ok   fresh: the control picture is back  -- ["alpha", "beta"]
+LEX ok   fresh: the late picture is back  -- ["alpha", "beta"]
+LEX RESULT PASS
+LEX ok   control: picture alpha was imported  -- { "ok": true, "uid": "custom:default/alpha" } { "ok": true, "error": "", "colour": { "source": "sRGB", "tagged": true, "converted": false, "warnings": [], "tag": "sRGB" } }
+LEX ok   control: picture beta was imported  -- { "ok": true, "uid": "custom:default/beta" } { "ok": true, "error": "", "colour": { "source": "sRGB", "tagged": true, "converted": false, "warnings": [], "tag": "sRGB" } }
+LEX ok   control: the generation runs at the close
+LEX RESULT PASS

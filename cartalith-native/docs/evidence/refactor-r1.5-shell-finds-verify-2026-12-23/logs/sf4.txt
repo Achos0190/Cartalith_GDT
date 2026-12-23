@@ -1,0 +1,6 @@
+##### fix ink exit 0
+=== inkbare
+NOTE ["all on, pins and names hidden", "asked", 246, "offered", 109, "without ink", 0, [], "covered by", []]
+NOTE ["close in, town plans hidden", "asked", 4758, "offered", 3902, "without ink", 0, [], "covered by", ["PanelContainer @30/@PanelContainer@102/@HBoxContainer@84/@PanelContainer@83", "VScrollBar ontainer@84/@VBoxContainer@82/@ScrollContainer@101/_v_scroll", "Button r@100/CivilizationWorkspace/@VBoxContainer@3888/@Button@3889", "ColorRect 00/CivilizationWorkspace/@VBoxContainer@3888/@ColorRect@3891", "Button r@100/CivilizationWorkspace/@VBoxContainer@3904/@Button@3905", "Button r@100/CivilizationWorkspace/@VBoxContainer@3935/@Button@3936", "Button r@100/CivilizationWorkspace/@VBoxContainer@3949/@Button@3950", "Button r@100/CivilizationWorkspace/@VBoxContainer@3989/@Button@3990", "Button r@1
+SF RESULT PASS checks=2 fails=0
+SF4DONE
