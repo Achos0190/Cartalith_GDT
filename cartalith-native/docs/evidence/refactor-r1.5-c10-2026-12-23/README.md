@@ -105,14 +105,14 @@ The movement comes only from the belt's own erosion reading the new rock where i
 | Zone | Planets | Regions |
 |---|---|---|
 | Fold tiers | 991 > 990, 1 400 > 1 399, 3 545 > 3 547 | 817 > 817, 1 514 > 1 521 |
-| Cores | 3 856 > 3 848, 4 836 > 4 815, 7 110 > 7 107 | 4 459 > 4 460, 1 458 > 1 413 |
-| Forearc | 1 577 > 1 555, 1 863 > 1 858 | 766 > 728, 3 117 > 3 086 |
+| Cores | 3 856 > 3 847, 4 836 > 4 815, 7 110 > 7 107 | 4 459 > 4 461, 1 458 > 1 457 |
+| Forearc | 1 576 > 1 555, 1 863 > 1 858 | 766 > 728, 3 117 > 3 086 |
 | Basement arches | 1 138 > 1 080, 2 071 > 2 053 | 607 > 588, **255 > 196** (seed 810621); their highest ground: section 3a |
 | Plateau | **4 586 > 4 207** (seed 8675), 5 908 > 5 693 | 3 758 > 3 765 |
 
-Small maps that lie wholly in a belt change most: at 400 km (seed 6) the high ground falls from 1 698 to 1 567 m, at 150 km (seed 11) the median from 346 to 285.
+Small maps that lie wholly in a belt change most: at 400 km (seed 6) the high ground falls from 1 698 to 1 569 m, at 150 km (seed 11) the median from 346 to 289.
 
-So the ranges stand and the arches' heights with them; the arches' covered flanks and one plateau are lower, because shale and sandstone wear faster than the granite they were read as. 
+So the ranges stand and the arches' heights with them; the arches' covered flanks and one plateau are lower, because shale and sandstone wear faster than the granite they were read as.
 
 **The belt study's own bars, run on its worlds** (coordinator, after the first report): five seeds at 800 and 3 200 km and five planets, cover off against on, read by the study's readers unchanged and by CB-7's (`tools/belts.py`, `measure/belts.txt`).
 
@@ -181,10 +181,10 @@ Not measured: time (S4l adds twelve noises and a look at every plate for each ce
 
 ## 9. Gates, with the switch off
 
-**After the check's faults were mended**, on `GATEHEAD`: all of the below again.
+**After the check's faults were mended**, on `6e5d80408`: all of the below again, clippy too.
 
-`gates.txt`: every value of the switched-on tree, equal: GT-bench CPU, GPU and planet, GT-lod, GT-export, GT-info, GT-world (1 890 lines, 7 new ones for the switch), GT-coast (90), both baselines. TESTS tests of the four crates, none failed.
-GT-trace: the two records got one row a world, S4l's, empty because the switch is off (27 rows); no other line changed. `stage_graph.txt`: the stage, its product `cover`, two order rules. Layering passes with no pin raised. Clippy, run again after the last mend: nothing on the added lines. Mutants: `mutants.txt`.
+`gates.txt`: every value of the switched-on tree, equal: GT-bench CPU, GPU and planet, GT-lod, GT-export, GT-info, GT-world (1 890 lines, 7 new ones for the switch), GT-coast (90), both baselines. 5 245 tests of the four crates, none failed.
+GT-trace: the two records got one row a world, S4l's, empty because the switch is off (27 rows); no other line changed. `stage_graph.txt`: the stage, its product `cover`, two order rules. Layering passes with no pin raised. Clippy, run again after the last mend: nothing on the added lines. Mutants: 40 of 40 killed (`mutants.txt`).
 Not run: the full suite (as asked), a window, a device, timing.
 
 ## 10. How to repeat it
