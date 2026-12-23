@@ -102,13 +102,13 @@ itself is that crude. No reason to act (`stuck.txt`).
 
 ## 9. The switch-on table
 
-It names every file the last switch-on touched. To add: fault 1's repair comes first and moves the numbers again (GT-bench on the trial, `AT_CURRENT`, `G1_0`, the `ea0` lines and the seed 31337 premise are to be taken after it); C-8's and this step's owner notes: the drawn map's old rock tint, the arches. @TRIAL@
+It names every file the last switch-on touched. To add: fault 1's repair comes first and moves the numbers again (GT-bench on the trial, `AT_CURRENT`, `G1_0`, the `ea0` lines and the seed 31337 premise are to be taken after it); C-8's and this step's owner notes: the drawn map's old rock tint, the arches. **Full suite on the trial tree, all three on: 7830 passed, 14 failed. Every red test is in the builder's table**, none is new (`suite_on.txt`).
 
 ## 10. Gates, the switch off
 
 - 48 worlds of mine (256 cells, 150 km to a planet, both orders, belts, cold, the date line on in half, six with the rock processes), base and branch built apart: equal line by line (`many.txt`).
 - GT-world: 1 890 lines equal, 7 new (`params.geology_cover`). GT-bench CPU: `terrain=0ea1661af214cc3c civ=6d83c248aadf3130`.
-- Full suite: @SUITE@
+- Full suite: 7 829 passed, 0 failed, 258 ignored, 89 binaries.
 
 ## 11. Mutants
 

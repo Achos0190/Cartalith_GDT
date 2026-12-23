@@ -1,0 +1,15 @@
+par_test: FAIL  passed 7830  failed 14  ignored 259  binaries 90  wall 830s  (workers 2, threads 3/5)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+test an_old_save_without_the_causal_belts_regenerates_as_made_and_is_offered_all_three ... FAILED
+test civ_pipeline_tests::port_candidates_move_onto_the_shore ... FAILED
+test civ_pipeline_tests::river_frontage_reaches_placement ... FAILED
+test exactly_the_ruled_divergences_ship_at_the_app_boundary ... FAILED
+test gf0_geology_harness::replica_reproduces_generate_terrain ... FAILED
+test gf0_geology_harness::replica_reproduces_generate_terrain_today ... FAILED
+test godot_free_lines_never_rise ... FAILED
+test keys_are_unique_and_grouped ... FAILED
+test knowledge_bridge::tests::committed_fixture_worlds_equal_what_the_engine_produces_today ... FAILED
+test param_catalogue_tests::every_offered_key_has_a_description_and_no_row_is_stale ... FAILED
+test param_catalogue_tests::internal_switches_keep_their_rows_and_are_offered_nowhere ... FAILED
+test project_bridge::substrate_tests::a_saved_world_reopens_as_the_world_that_was_saved ... FAILED
+test the_civ_group_is_a_real_contiguous_group_of_twenty_five ... FAILED
+test the_ratchets_fail_on_growth_and_on_a_new_include ... FAILED
