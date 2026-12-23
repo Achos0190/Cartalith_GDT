@@ -119,3 +119,26 @@ Twelve runs, `mutants.txt`: five killed (the cut twice, 1.7 m a metre, a sea 100
 A window, a device, timing, GT-lod, GT-export, GT-info, GT-frame, GT-coast by me, the belt study's own bars again, clippy (the builder's run read only). The sheets: not looked at. Landmarks and caves.
 
 `tools/`: `wire.py` builds my reader into the library's tests and puts the sources back; `v_c10.rs` is the reader (`V_FIX=1` is the repair); `many.py`, `many.rs`, `mutants.py`.
+
+## 13. Recheck of the mend (`8b4c3ee1f` to `dde3e743a`, 2026-12-23, evening)
+
+**MERGE. Nothing has to be mended before the go-live.** Sections 1 to 12 are from before the mend; its tools are now fitted to the mended code (`V_FIX` is gone). Records: `recheck.txt`, `recheck_mutants.txt`. Measured on the branch itself, not the trial tree.
+
+| Arches, today > new | Highest hundredth, m | Median, m | Bare basement |
+|---|---|---|---|
+| my 1 600 km | 1 960 > 1 894 | 360 > 310 | 9 % |
+| my 3 200 km | 1 956 > 1 935 | 694 > 723 | 12 % |
+| my 6 400 km | 4 353 > 4 312 | 1 577 > 1 523 | 100 % (on a shield) |
+| seed 810621 | 1 254 > 1 248 | 256 > 196 | 11 % |
+| **new:** seed 6037, 1 600 km | 3 908 > 3 852 | 473 > 432 | 50 % |
+| **new:** seed 6053, 800 km | 1 918 > 1 791 | **352 > 222** | 25 % |
+
+- **The basement shows where it should.** By lift, on five of the six maps (the sixth stands on a shield): under 50 m 0 to 1 % bare, 400 to 800 m 33 to 97 %, over 1 500 m 100 %. Speckle inside the zone 0.0 to 0.2 % on regions.
+- **2.2 m for each metre: the right use, the wrong word.** The Black Hills figure is rock lost for each metre the uplift *stands* today, not for each metre it was lifted (that would be about 0.7). The belt's envelope is such a standing height, so the number fits. The comment and `WORN_PER_LIFT` should say so. Lifted by nothing, an arch only loses
+  what old country loses; a negative lift counts as 0; very high (3 000 m and more) it is bare basement and cannot go wrong. The belt's own cut comes on top, so the total is somewhat over the source's.
+- **Small: "at most 2 km of cover" does not hold everywhere.** The cover is read at the cell, the belt drew the arch by the cover elsewhere on its front. On my 3 200 km map the arches wear 2.5 to 3.9 km in the middle, and those lifted 800 to 1 500 m are bare on 16 % only. `min(BASEMENT_COVER_KM)` would mend it; it moves land, so it belongs with the erosion's two beds (section 1, fault 2).
+- **The bed met is the bed shown:** forearc 0.0 to 1.0 % of the cells differ (5 to 85 before), interior 0.00 to 0.02, folds and cores 0.0 to 0.6, arches 0.0 to 3.3, foreland up to 3.9. What is left is the two beds; the plateau of planet 1618 keeps its 15.6 %.
+- **Mutants:** of my six survivors five are killed. One still lives at its call: S14 handing on the ground with its volcanoes (the new helper is tested, its use is not). Of three new ones two are killed; **one lives: S4k not handing on the lift**, which is the arches' whole mend. One assertion in the belt test would hold it.
+- **Switch off:** my 48 worlds and GT-world's 1 890 lines equal the base; 7 new lines, the switch's own.
+
+Not run: the full suite (as asked), clippy, the baselines, a planet but one, the sheets.

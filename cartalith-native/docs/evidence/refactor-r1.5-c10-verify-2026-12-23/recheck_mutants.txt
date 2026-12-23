@@ -1,0 +1,14 @@
+killed | fault 1 back | a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it
+GREEN | S4k does not hand on the lift |
+killed | the lift counts as old country too | a_basement_cored_arch_shows_its_core_where_the_belt_lifted_it
+killed | the cut counts twice | a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it
+killed | no date line in the margins | a_margin_is_as_near_over_the_date_line
+killed | worn 1.7 a metre | a_basement_cored_arch_shows_its_core_where_the_belt_lifted_it, old_high_ground_loses_its_cover_and_young_high_ground_keeps_it
+killed | a sea 100 m high | a_basement_cored_arch_shows_its_core_where_the_belt_lifted_it, old_high_ground_loses_its_cover_and_young_high_ground_keeps_it
+killed | more shields | sediments_cover_the_continents_and_basement_is_the_exception
+killed | less limestone | warm_clear_seas_lay_limestone_and_cold_ones_none
+killed | the forearc wears 1 500 m | the_sea_floor_does_not_reach_into_the_land
+GREEN | volcanoes count as worn ground |
+killed | S14 forgets the cut | the_bed_the_belts_erosion_met_is_the_bed_the_map_shows
+killed | the belt eroded without the cover | the_bed_the_belts_erosion_met_is_the_bed_the_map_shows
+killed | a region at the pole | a_region_without_a_planet_lies_at_its_own_latitude
