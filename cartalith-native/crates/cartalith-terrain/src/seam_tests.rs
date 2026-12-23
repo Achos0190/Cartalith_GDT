@@ -5,6 +5,7 @@
 //! it, or the fixture proves nothing.
 
 use super::*;
+use crate::volcano_attr::{owner_of, stands_over_the_line, VolcanoIndex};
 use crate::volcano_kinds::{reprofile_calderas, stamp_supervolcano, SuperSite};
 use cartalith_rng::Mulberry32;
 
@@ -43,8 +44,9 @@ fn the_age_is_the_same_wherever_the_planet_is_cut() {
 
 /// Protects: noise whose cycle does not fit the map meets itself at the date line, for the crust's heterogeneity and for the
 /// roughness of the land; seven eighths of the way round nothing changes; and noise that fits already is left alone, bit for bit.
-/// The step at the line may be no larger than the largest of the others; without `seam` it is at least three times that.
-/// MUTATIONS: `noise(x - gw)` as `noise(x)`; `joins` as `false` in either pass; `SEAM_BAND` as 0.25 (the untouched share).
+/// The step at the line may be no larger than the largest of the others; without `seam` it is at least three times that. And no
+/// column inside the fade may be far steeper than the steepest outside it: a cliff moved off the line and into the fade is still a cliff.
+/// MUTATIONS: `noise(x - gw)` as `noise(x)`; `if t <= 0.0` as `if t < 0.9`; `joins` as `false` in either pass; `SEAM_BAND` as 0.25 (the untouched share).
 #[test]
 fn noise_meets_itself_at_the_date_line() {
     let flat = vec![0f32; GW * GH];
@@ -57,15 +59,23 @@ fn noise_meets_itself_at_the_date_line() {
     };
     for (name, field) in [("heterogeneity", &hetero as &dyn Fn(i32, bool) -> Vec<f32>), ("roughness", &|s, w| land(s, w, 6.7))] {
         let mut ratio = [0f64; 2];
+        let mut fade = Vec::new();
         for seed in 0..24 {
             for seam in [false, true] {
                 let f = field(seed, seam);
                 let most = (0..GW - 1).map(|x| step(&f, x)).fold(0.0, f64::max);
                 ratio[usize::from(seam)] += step(&f, GW - 1) / most / 24.0;
                 assert!(!seam || step(&f, GW - 1) <= most, "{name}, seed {seed}: the line steps more than any other column");
+                let steepest = |from: usize, to: usize| (from..to).map(|x| step(&f, x)).fold(0.0, f64::max);
+                if seam {
+                    fade.push(steepest(84, GW) / steepest(0, 84));
+                }
             }
         }
         assert!(ratio[0] > 3.0 * ratio[1], "{name}: {ratio:?}");
+        // Two patterns that differ fade into each other over the band, so the noise is steeper there; a cliff is five to ten times.
+        let mean = fade.iter().sum::<f64>() / fade.len() as f64;
+        assert!(mean < 1.6 && fade.iter().all(|&q| q < 2.5), "{name}: the steepest column of the fade over the steepest outside it, {mean:.2}, {fade:?}");
     }
     for seed in 0..24 {
         let (off, on) = (land(seed, false, 6.7), land(seed, true, 6.7));
@@ -125,4 +135,107 @@ fn a_disc_at_the_date_line_is_whole() {
         (0..GW * GH).any(|i| i % GW > K && f[i] != 0.5)
     };
     assert_eq!((far(false), far(true)), (false, true), "the caldera's far side");
+}
+
+/// A row of the volcano table: a young arc stratocone of radius `r` at `(cx, 24)` with a caldera.
+fn cone(cx: f64, r: f64) -> PlacedEdifice {
+    PlacedEdifice { setting: VolcanicSetting::Arc, cx, cy: 24.0, r, h: 0.3, kind: Some(EdificeKind::Strato), age: 0.0, years: Some(10.0), crater: None, rift_bearing: None }
+}
+
+/// Protects: what a disc draws from noise by place runs on through the date line: a volcano's lumps and gullies, a caldera's new shape and a
+/// supervolcano's scallops are, bit for bit, those of the same disc at the same place on a map twice as wide, where nothing is cut.
+/// MUTATIONS: `at as f64` as `x as f64` in `add_at`'s call in `stamp_one_volcano`, in either `add_at` of `reprofile_calderas`, or in `rim_push`'s.
+#[test]
+fn a_disc_keeps_its_own_pattern_over_the_date_line() {
+    type Stamp = Box<dyn Fn(usize, &mut [f32], &mut [f32], bool)>;
+    const CX: f64 = 94.0;
+    let stamps: Vec<(&str, Stamp)> = vec![
+        ("volcano", Box::new(|gw, f, m, w| stamp_one_volcano(gw, GH, f, m, 4000.0, CX, 24.0, 11.0, 3000.0, 0.1, Some(EdificeKind::Strato), None, VolcanicSetting::Arc, None, true, None, false, false, w))),
+        ("caldera", Box::new(|gw, f, _, w| {
+            let mut row = [PlacedEdifice { crater: Some((0.05, 0.1)), years: Some(5e6), age: 0.5, ..cone(CX, 11.0) }];
+            assert_eq!(reprofile_calderas(gw, GH, f, &mut row, 20.0, 2.0, false, w).calderas, 1);
+        })),
+        ("supervolcano", Box::new(|gw, f, m, w| {
+            let s = SuperSite { cx: CX, cy: 24.0, a: 8.0, b: 5.0, angle: 0.4, by_rule: false, parent: None };
+            stamp_supervolcano(f, m, gw, GH, &s, 9000.0, 2.0, true, None, w);
+        })),
+    ];
+    for (name, stamp) in &stamps {
+        let made = |gw: usize, w: bool| {
+            let (mut f, mut m) = (vec![0.5f32; gw * GH], vec![0f32; gw * GH]);
+            stamp(gw, &mut f, &mut m, w);
+            f
+        };
+        let (line, wide) = (made(GW, true), made(2 * GW, false));
+        // Column x of the planet is column x of the wide map, or x + GW where the disc went on.
+        let same = (0..GW * GH).all(|i| line[i] == wide[i / GW * 2 * GW + i % GW + if i % GW < 48 { GW } else { 0 }]);
+        assert!(same && line != made(GW, false), "{name}");
+    }
+}
+
+/// Protects: the volcanic arcs of an imported planet are the same wherever it is cut; without the wrap they are not.
+/// MUTATION: `wrap` as `false` in `stamp_volcanic_arcs`.
+#[test]
+fn an_imported_arc_is_the_same_wherever_the_planet_is_cut() {
+    let mut types = vec![0u8; GW * GH];
+    (10..30).for_each(|y| types[y * GW + 1] = btype::ARC_OO);
+    let arcs = |t: &[u8], w| infer::stamp_volcanic_arcs(t, GW, GH, None, w);
+    assert!(cut(&arcs(&types, true), 48) == arcs(&cut(&types, 48), true));
+    assert!(cut(&arcs(&types, false), 48) != arcs(&cut(&types, 48), false), "the control");
+}
+
+/// Protects: a volcano over the date line owns both its halves, by the index, by the plain scan and with the place its noise is read at running on;
+/// and a finished world says itself, by its marks, whether the far half was stamped. A world whose cone was cut off at the edge answers as it always did.
+/// MUTATIONS: `beside(x, e.cx, self.gw)` as `x` in `winner_at` or `top2_at`; the far half's buckets left out; `far > 0` as `true`; `return false` as `continue`.
+#[test]
+fn a_volcano_over_the_date_line_owns_both_halves() {
+    for cx in [2.0, 93.0] {
+        let e = [cone(cx, 11.0)];
+        let marks = |w| {
+            let (mut f, mut m) = (vec![0f32; GW * GH], vec![0f32; GW * GH]);
+            stamp_one_volcano(GW, GH, &mut f, &mut m, 4000.0, cx, 24.0, 11.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, true, None, false, false, w);
+            m
+        };
+        let (whole, old) = (marks(true), marks(false));
+        assert!(stands_over_the_line(&e[0], &whole, GW) && !stands_over_the_line(&e[0], &old, GW), "the marks tell");
+        assert!(!stands_over_the_line(&cone(50.0, 11.0), &whole, GW), "a cone away from the line");
+        // Another volcano's marks on a few cells where the far half would be do not make a cut-off cone whole.
+        let near_by: Vec<f32> = (0..GW * GH).map(|i| if i / GW == 24 && i % GW % (GW - 5) < 5 { 1.0 } else { old[i] }).collect();
+        assert!(!stands_over_the_line(&e[0], &near_by, GW), "a neighbour's marks");
+        let idx = VolcanoIndex::round(&e, GW, GH, |e| stands_over_the_line(e, &whole, GW));
+        let cut_off = VolcanoIndex::round(&e, GW, GH, |e| stands_over_the_line(e, &old, GW));
+        let mut far = 0;
+        for i in 0..GW * GH {
+            let (x, y) = ((i % GW) as f64, (i / GW) as f64);
+            let hit = idx.winner_at(x, y);
+            assert_eq!(hit.is_some(), whole[i] > 0.0, "cx {cx}: cell ({x}, {y})");
+            assert_eq!(hit, idx.top2_at(x, y).map(|((h, _), _)| h));
+            assert_eq!(hit, owner_of(&e, x, y, Some((&whole, GW))));
+            assert_eq!(cut_off.winner_at(x, y).is_some(), old[i] > 0.0, "cut off as before");
+            assert_eq!(owner_of(&e, x, y, Some((&old, GW))).is_some(), old[i] > 0.0);
+            if let Some(h) = hit {
+                assert!((h.x - cx).hypot(y - 24.0) <= 11.0, "its place on the volcano: {}", h.x);
+                far += usize::from(h.x != x);
+            }
+        }
+        assert!(far > 50, "cx {cx}: {far} cells on the far side");
+    }
+}
+
+/// Protects: an active volcano's crater at the date line is dried on both sides, exactly as inland. MUTATIONS: `wrap` as `false` in
+/// `dry_active_craters`' index or in its `column`.
+#[test]
+fn a_crater_over_the_date_line_is_dried_whole() {
+    let inland: Vec<f32> = (0..GW * GH).map(|i| {
+        let t = ((i % GW) as f64 - 50.0).hypot((i / GW) as f64 - 24.0) / 15.0;
+        (0.5 + if t < 0.3 { 0.1 } else { (0.2 * (1.0 - t)).max(0.0) }) as f32
+    }).collect();
+    let dried = |f: &[f32], cx: f64, wrap| {
+        let mut f = f.to_vec();
+        let r = edifice_pits::dry_active_craters(GW, GH, true, wrap, &mut f, 0.42, &[cone(cx, 15.0)]);
+        (f, r.cells)
+    };
+    let (a, b, old) = (dried(&inland, 50.0, true), dried(&cut(&inland, 48), 2.0, true), dried(&cut(&inland, 48), 2.0, false));
+    assert!(a.1 > 20 && b.1 == a.1 && b.0 == cut(&a.0, 48), "{} and {} cells", a.1, b.1);
+    assert!(old.1 < a.1, "the control");
 }
