@@ -1,0 +1,2 @@
+FCO ok   control: Recompute moved the engine's province lines  -- 3 lines, then 0
+FCO RESULT PASS checks=117 fails=0

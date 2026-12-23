@@ -1,0 +1,4 @@
+test border_harness::provinces_follow_terrain_through_reprovince_and_polity_move ... 
+thread 'border_harness::provinces_follow_terrain_through_reprovince_and_polity_move' (23388) panicked at crates\cartalith-godot\src\border_harness.rs:522:99:
+a reshaped province
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1686 filtered out; finished in 2.57s

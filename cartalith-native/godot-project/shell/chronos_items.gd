@@ -749,7 +749,7 @@ func _build_filters() -> void:
 	_cluster_chip.custom_minimum_size.y = maxf(_cluster_chip.custom_minimum_size.y, float(ChronosPrompt.tap_h()))
 	_doc_btn = DccWidgets.chip(_filters, "Open as document", _open_document) # `.btn`: a plain outline, not the accent
 	_doc_btn.name = "OpenAsDocument"
-	_doc_btn.tooltip_text = "Write the whole timeline as a read-only Markdown document in Chronos syntax (_cartalith/Consolidated timeline.md in your vault) and open it. It is regenerated each time and never replaces a file of yours. Private notes' events are left out."
+	_doc_btn.tooltip_text = "Writes the whole timeline to a note in your vault (_cartalith/Consolidated timeline.md) and opens it. It is written anew each time and never replaces a file of yours. Events from private notes are left out."
 	_doc_btn.custom_minimum_size.y = maxf(_doc_btn.custom_minimum_size.y, float(ChronosPrompt.tap_h()))
 	# the bar's one type size on every form (the mockup's `.l2-bar`): a chip's own 10 px stood beside the menus' 13 px on
 	# the tablet's sheet (2026-12-12 frames); the phone already took the ladder's size

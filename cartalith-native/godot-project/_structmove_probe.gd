@@ -118,6 +118,7 @@ func _button(n: Node, text: String) -> Button:
 	return null
 
 func _ready() -> void:
+	DccWidgets.bake_offered = true  ## this probe covers the hidden bake controls (Ruling LC item 42)
 	app = load("res://shell/app.tscn").instantiate()
 	add_child(app)
 	await get_tree().create_timer(1.2).timeout

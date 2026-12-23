@@ -200,7 +200,7 @@ func scale_with_map() -> bool:
 	var r: Dictionary = cp.bridge.colour_paint_scale(float(s["new"]) / float(s["old"]))
 	if not bool(r.get("ok", false)):
 		if cp.app != null and cp.app.has_method("set_status"):
-			cp.app.set_status("hint", "Not scaled: %s" % String(r.get("error", "the engine is busy")), "warn")
+			cp.app.set_status("hint", "Not scaled: %s" % String(r.get("error", "the app is busy")), "warn")
 		return false
 	cp._push_undo(before, "Scale paint with the map")
 	(cp._undo.back() as Dictionary)["basis"] = s["old"]

@@ -1,0 +1,164 @@
+  ok    no cartalith_settings.cfg at start (the user dir was wiped)
+  ok    the shell booted into the desktop form (got desktop)
+  ok    a probe Vault is connected: 
+  ok    CONTROL: the planner's window exists
+  ok    settlement types: open, docked
+  ok    settlement types: the button is the pop_out icon, no words
+  ok    settlement types: its name and tooltip say "Pop out"
+  ok    settlement types: it lies inside the window
+  ok    settlement types: the button row fits (174 of 900)
+  ok    settlement types: Close stands in the middle (gaps 363 and 363, ends 44 and 44)
+  ok    settlement types: no button of the row is cut off or covered []
+  ok    settlement types: popped out
+  ok    settlement types: the button is the dock icon, no words
+  ok    settlement types: its name and tooltip say "Dock"
+  ok    settlement types: it lies inside the window
+  ok    settlement types: the button row fits (388 of 900)
+  ok    settlement types: Close stands in the middle (gaps 256 and 256, ends 151 and 151)
+  ok    settlement types: no button of the row is cut off or covered []
+  ok    settlement types (docked again): the button is the pop_out icon, no words
+  ok    settlement types (docked again): its name and tooltip say "Pop out"
+  ok    settlement types (docked again): it lies inside the window
+  ok    settlement types (docked again): the button row fits (174 of 900)
+  ok    settlement types (docked again): Close stands in the middle (gaps 363 and 363, ends 44 and 44)
+  ok    settlement types (docked again): no button of the row is cut off or covered []
+  ok    place editor: open, docked
+  ok    place editor: the button is the pop_out icon, no words
+  ok    place editor: its name and tooltip say "Pop out"
+  ok    place editor: it lies inside the window
+  ok    place editor: the button row fits (194 of 400)
+  ok    place editor: Close stands in the middle (gaps 103 and 103, ends 54 and 54)
+  ok    place editor: no button of the row is cut off or covered []
+  ok    place editor: popped out
+  ok    place editor: the button is the dock icon, no words
+  ok    place editor: its name and tooltip say "Dock"
+  ok    place editor: it lies inside the window
+  ok    place editor: the button row fits (388 of 400)
+  ok    place editor: Close stands in the middle (gaps 6 and 6, ends 151 and 151)
+  ok    place editor: no button of the row is cut off or covered []
+  ok    place editor (docked again): the button is the pop_out icon, no words
+  ok    place editor (docked again): its name and tooltip say "Pop out"
+  ok    place editor (docked again): it lies inside the window
+  ok    place editor (docked again): the button row fits (194 of 400)
+  ok    place editor (docked again): Close stands in the middle (gaps 103 and 103, ends 54 and 54)
+  ok    place editor (docked again): no button of the row is cut off or covered []
+  ok    generation rules: open, docked
+  ok    generation rules: the button is the pop_out icon, no words
+  ok    generation rules: its name and tooltip say "Pop out"
+  ok    generation rules: it lies inside the window
+  ok    generation rules: popped out
+  ok    generation rules: the button is the dock icon, no words
+  ok    generation rules: its name and tooltip say "Dock"
+  ok    generation rules: it lies inside the window
+  ok    generation rules (docked again): the button is the pop_out icon, no words
+  ok    generation rules (docked again): its name and tooltip say "Pop out"
+  ok    generation rules (docked again): it lies inside the window
+  ok    city viewer: open, docked
+  ok    city viewer: the button is the pop_out icon, no words
+  ok    city viewer: its name and tooltip say "Pop out"
+  ok    city viewer: it lies inside the window
+  ok    city viewer: the button row fits (194 of 940)
+  ok    city viewer: Close stands in the middle (gaps 373 and 373, ends 54 and 54)
+  ok    city viewer: no button of the row is cut off or covered []
+  ok    city viewer: popped out
+  ok    city viewer: the button is the dock icon, no words
+  ok    city viewer: its name and tooltip say "Dock"
+  ok    city viewer: it lies inside the window
+  ok    city viewer: the button row fits (388 of 940)
+  ok    city viewer: Close stands in the middle (gaps 276 and 276, ends 151 and 151)
+  ok    city viewer: no button of the row is cut off or covered []
+  ok    city viewer (docked again): the button is the pop_out icon, no words
+  ok    city viewer (docked again): its name and tooltip say "Pop out"
+  ok    city viewer (docked again): it lies inside the window
+  ok    city viewer (docked again): the button row fits (194 of 940)
+  ok    city viewer (docked again): Close stands in the middle (gaps 373 and 373, ends 54 and 54)
+  ok    city viewer (docked again): no button of the row is cut off or covered []
+  ok    vault: open, docked
+  ok    vault: the button is the pop_out icon, no words
+  ok    vault: its name and tooltip say "Pop out"
+  ok    vault: it lies inside the window
+  ok    vault: the button row fits (174 of 1260)
+  ok    vault: Close stands in the middle (gaps 543 and 543, ends 44 and 44)
+  ok    vault: no button of the row is cut off or covered []
+  ok    vault: popped out
+  ok    vault: the button is the dock icon, no words
+  ok    vault: its name and tooltip say "Dock"
+  ok    vault: it lies inside the window
+  ok    vault: the button row fits (388 of 1260)
+  ok    vault: Close stands in the middle (gaps 436 and 436, ends 151 and 151)
+  ok    vault: no button of the row is cut off or covered []
+  ok    vault (docked again): the button is the pop_out icon, no words
+  ok    vault (docked again): its name and tooltip say "Pop out"
+  ok    vault (docked again): it lies inside the window
+  ok    vault (docked again): the button row fits (174 of 1260)
+  ok    vault (docked again): Close stands in the middle (gaps 543 and 543, ends 44 and 44)
+  ok    vault (docked again): no button of the row is cut off or covered []
+  ok    assistant: open, docked
+  ok    assistant: the button is the pop_out icon, no words
+  ok    assistant: its name and tooltip say "Pop out"
+  ok    assistant: it lies inside the window
+  ok    assistant: the button row fits (174 of 560)
+  ok    assistant: Close stands in the middle (gaps 193 and 193, ends 44 and 44)
+  ok    assistant: no button of the row is cut off or covered []
+  ok    assistant: popped out
+  ok    assistant: the button is the dock icon, no words
+  ok    assistant: its name and tooltip say "Dock"
+  ok    assistant: it lies inside the window
+  ok    assistant: the button row fits (388 of 560)
+  ok    assistant: Close stands in the middle (gaps 86 and 86, ends 151 and 151)
+  ok    assistant: no button of the row is cut off or covered []
+  ok    assistant (docked again): the button is the pop_out icon, no words
+  ok    assistant (docked again): its name and tooltip say "Pop out"
+  ok    assistant (docked again): it lies inside the window
+  ok    assistant (docked again): the button row fits (174 of 560)
+  ok    assistant (docked again): Close stands in the middle (gaps 193 and 193, ends 44 and 44)
+  ok    assistant (docked again): no button of the row is cut off or covered []
+  ok    roster: open, docked
+  ok    roster: the button is the pop_out icon, no words
+  ok    roster: its name and tooltip say "Pop out"
+  ok    roster: it lies inside the window
+  ok    roster: the button row fits (194 of 880)
+  ok    roster: Close stands in the middle (gaps 343 and 343, ends 54 and 54)
+  ok    roster: no button of the row is cut off or covered []
+  ok    roster: popped out
+  ok    roster: the button is the dock icon, no words
+  ok    roster: its name and tooltip say "Dock"
+  ok    roster: it lies inside the window
+  ok    roster: the button row fits (388 of 880)
+  ok    roster: Close stands in the middle (gaps 246 and 246, ends 151 and 151)
+  ok    roster: no button of the row is cut off or covered []
+  ok    roster (docked again): the button is the pop_out icon, no words
+  ok    roster (docked again): its name and tooltip say "Pop out"
+  ok    roster (docked again): it lies inside the window
+  ok    roster (docked again): the button row fits (194 of 880)
+  ok    roster (docked again): Close stands in the middle (gaps 343 and 343, ends 54 and 54)
+  ok    roster (docked again): no button of the row is cut off or covered []
+  ok    planner: open, docked
+  ok    planner: the button is the pop_out icon, no words
+  ok    planner: its name and tooltip say "Pop out"
+  ok    planner: it lies inside the window
+  ok    planner: the button row fits (174 of 1280)
+  ok    planner: Close stands in the middle (gaps 553 and 553, ends 44 and 44)
+  ok    planner: no button of the row is cut off or covered []
+  ok    planner: popped out
+  ok    planner: the button is the dock icon, no words
+  ok    planner: its name and tooltip say "Dock"
+  ok    planner: it lies inside the window
+  ok    planner: the button row fits (388 of 1280)
+  ok    planner: Close stands in the middle (gaps 446 and 446, ends 151 and 151)
+  ok    planner: no button of the row is cut off or covered []
+  ok    planner (docked again): the button is the pop_out icon, no words
+  ok    planner (docked again): its name and tooltip say "Pop out"
+  ok    planner (docked again): it lies inside the window
+  ok    planner (docked again): the button row fits (174 of 1280)
+  ok    planner (docked again): Close stands in the middle (gaps 553 and 553, ends 44 and 44)
+  ok    planner (docked again): no button of the row is cut off or covered []
+  ok    dark palette, normal: drawn in a9adb0 on 191c1e (strongest 1.00, other colours 0.003)
+  ok    dark palette, hover: drawn in e0a34a on 191c1e (strongest 1.00, other colours 0.003)
+  ok    dark palette, pressed: drawn in e0a34a on 393225 (strongest 1.00, other colours 0.003)
+  ok    dark palette, disabled: drawn in 5f6468 on 191c1e (strongest 1.00, other colours 0.003)
+  ok    light palette, normal: drawn in 3d3f39 on eceae4 (strongest 1.00, other colours 0.003)
+  ok    light palette, hover: drawn in a4650f on eceae4 (strongest 1.00, other colours 0.003)
+  ok    light palette, pressed: drawn in a4650f on 393225 (strongest 1.00, other colours 0.003)
+  ok    light palette, disabled: drawn in 9a9d95 on eceae4 (strongest 1.00, other colours 0.003)
+RESULT: PASS (0 failed, 163 checks) form=desktop

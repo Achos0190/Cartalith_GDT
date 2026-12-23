@@ -223,13 +223,13 @@ func _ensure_world() -> bool:
 	if not _back.is_empty():
 		return true
 	if not _can_read():
-		reason = "the engine is busy" if _wg != null else "no engine"
+		reason = "the app is busy" if _wg != null else "no world"
 		if _wg != null and not _wg.has_method("view3d_tile"):
-			reason = "this engine build has no WorldGen.view3d_tile() (rebuild the extension)"
+			reason = "not available in this version of the app"
 		return false
 	var d: Dictionary = _wg.view3d_tile(0, 0, 0)
 	if d.is_empty():
-		reason = "the engine made no tile for this world"
+		reason = "this world cannot be drawn in 3D"
 		return false
 	var g: Vector2i = Vector2i(_wg.get_width(), _wg.get_height()) if _wg.has_method("get_width") else Vector2i.ZERO
 	if g.x < 2 or g.y < 2:
@@ -395,7 +395,7 @@ func _fill() -> bool:
 		if d.is_empty():
 			## A tile the engine refuses leaves no window rather than a hole
 			## drawn as flat ground; the drawn one stays.
-			reason = "the engine refused tile %d/%d/%d" % [int(_pending["z"]), c.x, c.y]
+			reason = "this part of the map could not be drawn (%d/%d/%d)" % [int(_pending["z"]), c.x, c.y]
 			_pending = {}
 			return false
 		tiles_built += 1

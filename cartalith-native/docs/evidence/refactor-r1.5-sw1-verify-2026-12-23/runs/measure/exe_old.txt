@@ -1,0 +1,3 @@
+DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+DIGEST terrain=b9e6d91a1eeeb199 civ=6d36dbf0f97a102c settlements=55 ways=83 gpu_stages_used=[]
+DIGEST terrain=045ea3479fef630b civ=c1dcf3ed94dba683 settlements=42 ways=60 gpu_stages_used=[]

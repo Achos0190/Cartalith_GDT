@@ -268,7 +268,7 @@ func build_into(parent: Control) -> void:
 	for b2 in BLENDS:
 		bl.append(String(b2["label"]))
 	_blend_ob = DccWidgets.choice(body, "Blend", bl, _blend_index(), func(i: int): blend = String(BLENDS[i]["key"]),
-		"Colour (the default): the colour's hue at the ground's own lightness -- keeps texture and relief; cannot make snow deep red. Replace: the colour itself, shaded by the relief. Multiply: a stain that only darkens. Picking a material loads its own default (glow materials use Replace).")
+		"Colour (standard) keeps the light and dark of the ground, so it cannot make snow deep red. Replace paints the colour itself, with the relief on top. Multiply only darkens. Each material starts with the way that suits it.")
 	_radius_slider = DccWidgets.slider(body, "Radius", 0.05, 25.0, 0.05, radius_km, "km", func(v: float):
 		radius_km = v
 		_refresh_ui(),
@@ -537,7 +537,7 @@ func commit_line(points_km: Array, strengths: Array = []) -> bool:
 		if bridge.colour_paint_layers_api else bridge.colour_paint_add_mark(JSON.stringify(mark))
 	if not bool(r.get("ok", false)):
 		if app != null and app.has_method("set_status"):
-			app.set_status("hint", "Not painted: %s" % String(r.get("error", "the engine refused the stroke")), "warn")
+			app.set_status("hint", "Not painted: %s" % String(r.get("error", "the app could not add this stroke")), "warn")
 		return false
 	_push_undo(before, "Paint stroke" if material == "colour" else "%s stroke" % String(MATERIALS[_material_index()]["label"]))
 	## A new stroke while the map-width notice is pending accepts the new width for the paint (`notice.accept`).
@@ -578,7 +578,7 @@ func commit_marks(marks: Array, label: String) -> bool:
 			if before != "" or marks.find(m) > 0:
 				bridge.colour_paint_set_document(before)
 			if app != null and app.has_method("set_status"):
-				app.set_status("hint", "Not painted: %s" % String(r.get("error", "the engine refused the mark")), "warn")
+				app.set_status("hint", "Not painted: %s" % String(r.get("error", "the app could not add this mark")), "warn")
 			return false
 	_push_undo(before, label)
 	if notice != null:

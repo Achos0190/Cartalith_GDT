@@ -45,9 +45,7 @@ const ContextWindow := preload("res://shell/context_window.gd")
 ## The signpost the cascade carried under every family (kept word for word).
 const NOTE_READ_ONLY := "Rows here read state; they do not arm a type."
 ## Shown instead of an empty list when the native library predates `landmark_kinds()`.
-const NOTE_NO_KINDS := ("No landmark types -- this version of the app returned no landmark vocabulary; "
-	+ "an update is needed to add it. CIVIL ▸ Landmarks says the same thing at greater length. "
-	+ "Neither invents a list to fill the gap.")
+const NOTE_NO_KINDS := "No landmark types: this version of the app has none. An update may add them."
 ## A type row's tooltip (the cascade's own).
 const TIP_TYPE := "Read-only. The slider that arms this type is in CIVIL ▸ Landmarks."
 
@@ -200,7 +198,7 @@ func _refresh() -> void:
 		c.queue_free()
 	if _bridge != null and bool(_bridge.generating):
 		_readout.text = "Generating"
-		DccWidgets.note(_body, "A generation is running; the landmark vocabulary is read when it finishes (the engine object belongs to the worker until then).")
+		DccWidgets.note(_body, "A generation is running; the list is read when it finishes.")
 		return
 	var fams := model()
 	if fams.is_empty():
@@ -262,8 +260,7 @@ func _add_foot() -> void:
 		hand = "Placed by hand   %d" % (_bridge.icon_list() as Array).size()
 	var b := _row_button(hand, true)
 	b.name = "LtHand"
-	b.tooltip_text = ("Icons stamped on the map by hand. Annotation, not entities: no causal "
-		+ "chain and no emergent importance, so they are never counted into a family above.")
+	b.tooltip_text = "Icons you placed on the map by hand. They are only pictures and do not count as landmarks."
 	b.pressed.connect(_dock.bind(""))
 	_body.add_child(b)
 	var ic := _row_button("Landmark icons…", true)
@@ -276,9 +273,7 @@ func _add_foot() -> void:
 	_body.add_child(ic)
 	var lb := _row_button("Landmark label style…", true)
 	lb.name = "LtLabels"
-	lb.tooltip_text = ("→ Cartography ▸ Labels. A landmark's icon and label style are "
-		+ "presentation and stay where presentation lives; its cap and its "
-		+ "spacing are world model and stay in CIVIL.")
+	lb.tooltip_text = "Opens CARTO ▸ Labels. How many landmarks there are and how far apart is set in CIVIL ▸ Landmarks."
 	lb.pressed.connect(_dest.bind("labels"))
 	_body.add_child(lb)
 

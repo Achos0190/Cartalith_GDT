@@ -1,0 +1,74 @@
+cb-mbusylist_desktop_q1: PASS exit=0 wall=57s frames=0 script_errors=0 fails=0
+## m:busylist desktop: RESULT PASS  checks=17 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS busylist during the run: [true, true, "place 14", 0, (274.5, 543.5), true]
+   MEAS busylist during the run: [true, true, "place 3", 0, (280.5, 382.5), true]
+   MEAS busylist Back: [true, true, "place 11", 0, (341.5, 121.5), true]
+cb-mbusylist_tablet_q1: PASS exit=0 wall=58s frames=0 script_errors=0 fails=0
+## m:busylist tablet: RESULT PASS  checks=17 fails=0
+   MEAS form touch=true phone=false window=(1280, 800)
+   MEAS busylist during the run: [true, true, "place 14", 348, (274.5, 543.5), true]
+   MEAS busylist during the run: [true, true, "place 3", 348, (280.5, 382.5), true]
+   MEAS busylist Back: [true, true, "place 11", 230, (341.5, 121.5), true]
+cb-mbusylist_phone_q1: PASS exit=0 wall=65s frames=0 script_errors=0 fails=0
+## m:busylist phone: RESULT PASS  checks=17 fails=0
+   MEAS form touch=true phone=true window=(393, 852)
+   MEAS busylist during the run: [true, true, "place 14", 304, (274.5, 543.5), true]
+   MEAS busylist during the run: [true, true, "place 3", 304, (280.5, 382.5), true]
+   MEAS busylist Back: [false, false, "", 180, (inf, inf), false]
+cb-mleave_desktop_q1: PASS exit=0 wall=24s frames=0 script_errors=0 fails=0
+## m:leave desktop: RESULT PASS  CLOSED BY the x  checks=5 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+cb-mleave_tablet_q1: PASS exit=0 wall=24s frames=0 script_errors=0 fails=0
+## m:leave tablet: RESULT PASS  CLOSED BY the x  checks=5 fails=0
+   MEAS form touch=true phone=false window=(1280, 800)
+cb-mleave_phone_q1: PASS exit=0 wall=26s frames=0 script_errors=0 fails=0
+## m:leave phone: RESULT PASS  CLOSED BY the x  checks=5 fails=0
+   MEAS form touch=true phone=true window=(393, 852)
+cb-mcloselist_desktop_q3: PASS exit=0 wall=17s frames=0 script_errors=0 fails=0
+## m:closelist desktop: RESULT PASS  checks=7 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+cb-mcloselist_tablet_q3: PASS exit=0 wall=18s frames=0 script_errors=0 fails=0
+## m:closelist tablet: RESULT PASS  checks=7 fails=0
+   MEAS form touch=true phone=false window=(1280, 800)
+cb-mcloselist_phone_q3: PASS exit=0 wall=18s frames=0 script_errors=0 fails=0
+## m:closelist phone: RESULT PASS  checks=7 fails=0
+   MEAS form touch=true phone=true window=(393, 852)
+cb-mpending_desktop_q1: PASS exit=0 wall=24s frames=83 script_errors=0 fails=0
+## m:pending desktop: RESULT PASS  checks=8 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS pending: one short write: { "ok": true, "written": 1, "removed": 0, "index_written": false, "pending": true, "unchanged": false } on disk 1
+cb-mflow_desktop_q1: PASS exit=0 wall=31s frames=20 script_errors=0 fails=0
+## m:flow desktop: RESULT PASS  checks=5 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS flow: Close project takes 103 ms
+   MEAS flow: Close project with 20 pictures takes 224 ms
+cb-msaveclose_desktop_q1: PASS exit=0 wall=34s frames=0 script_errors=0 fails=0
+## m:saveclose desktop: RESULT PASS  checks=5 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+cb-mtypedtown_desktop_q1: PASS exit=0 wall=86s frames=0 script_errors=0 fails=0
+## m:typedtown desktop: RESULT PASS  checks=14 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS typedtown dock, Ctrl+S: names now 'SevjunianaZyx', 'Hurngarngarnhaskcairn'
+   MEAS typedtown dock, Share project: names now 'SevjunianaZyxZyx', 'Hurngarngarnhaskcairn'
+   MEAS typedtown editor, Ctrl+S: names now 'SevjunianaZyxZyx', 'HurngarngarnhaskcairnZyx'
+   MEAS typedtown editor, Share project: names now 'SevjunianaZyxZyx', 'HurngarngarnhaskcairnZyxZyx'
+cb-mtypedtown_tablet_q1: PASS exit=0 wall=102s frames=0 script_errors=0 fails=0
+## m:typedtown tablet: RESULT PASS  checks=14 fails=0
+   MEAS form touch=true phone=false window=(1280, 800)
+   MEAS typedtown dock, Ctrl+S: names now 'SevjunianaZyx', 'Hurngarngarnhaskcairn'
+   MEAS typedtown dock, Share project: names now 'SevjunianaZyxZyx', 'Hurngarngarnhaskcairn'
+   MEAS typedtown editor, Ctrl+S: names now 'SevjunianaZyxZyx', 'HurngarngarnhaskcairnZyx'
+   MEAS typedtown editor, Share project: names now 'SevjunianaZyxZyx', 'HurngarngarnhaskcairnZyxZyx'
+cb-mringpic_desktop_q2: PASS exit=0 wall=14s frames=0 script_errors=0 fails=0
+## m:ringpic desktop: RESULT PASS  checks=3 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS ringpic: picture (256, 198), ring-coloured pixels 3547 with the ring, 3551 without; 61 pixels differ
+cb-mringpic_tablet_q2: PASS exit=0 wall=14s frames=0 script_errors=0 fails=0
+## m:ringpic tablet: RESULT PASS  checks=3 fails=0
+   MEAS form touch=true phone=false window=(1280, 800)
+   MEAS ringpic: picture (256, 236), ring-coloured pixels 3327 with the ring, 3316 without; 131 pixels differ
+cb-mringpic_phone_q2: PASS exit=0 wall=15s frames=0 script_errors=0 fails=0
+## m:ringpic phone: RESULT PASS  checks=3 fails=0
+   MEAS form touch=true phone=true window=(393, 852)
+   MEAS ringpic: picture (118, 256), ring-coloured pixels 1747 with the ring, 1751 without; 67 pixels differ

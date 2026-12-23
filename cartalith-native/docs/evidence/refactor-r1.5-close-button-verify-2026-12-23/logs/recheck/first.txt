@@ -1,0 +1,9 @@
+closebutton_desktop_first_run: PASS exit=0 wall=15s frames=60 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=5 fails=0']
+
+closebutton_phone_first_run: PASS exit=0 wall=16s frames=60 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=5 fails=0']
+
+     60 closebutton_desktop_first_run
+     60 closebutton_phone_first_run
+     60 closebutton_tablet_first_run

@@ -655,19 +655,13 @@ func _build_toolbar() -> Control:
 	row.add_child(_build_scopes())
 	return _pad(row, 30, 16, 30, 0)
 
-## Build the `Recent` / `All worlds` / `Shared` chips. `Shared` is drawn disabled with its reason
-## as a tooltip, because the port has no shared or remote-project concept; the others set `_scope`.
+## Build the `Recent` / `All worlds` chips, which set `_scope`.
 func _build_scopes() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 2)
 	for entry in [
 		{"id": "recent", "label": "Recent", "reason": ""},
 		{"id": "all", "label": "All worlds", "reason": ""},
-		## §-less disclosed gap: no sharing, sync or remote-project concept
-		## exists anywhere in the workspace, so the chip is present (the
-		## design draws it) and inert (nothing can answer it).
-		{"id": "shared", "label": "Shared",
-			"reason": "No shared or remote project concept exists in this port — projects are local .ctl saves only."},
 	]:
 		var scope: Dictionary = entry
 		var b := Button.new()
@@ -1052,9 +1046,7 @@ func _refresh_gallery() -> void:
 		shown += 1
 
 	var root := DccSettings.storage_root("projects")
-	if _scope == "shared":
-		_foot_note.text = "Shared projects are not available"
-	elif shown == 0 and query != "":
+	if shown == 0 and query != "":
 		_foot_note.text = "no match · projects read from %s" % root
 	elif shown == 0:
 		_foot_note.text = "nothing here yet · projects read from %s" % root

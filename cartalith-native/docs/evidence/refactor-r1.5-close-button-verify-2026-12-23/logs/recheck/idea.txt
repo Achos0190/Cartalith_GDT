@@ -1,0 +1,10 @@
+cbr-typedel_desktop_idea: PASS exit=0 wall=32s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS typedel after Delete: windows [] focus on LineEdit 'SevjunianaZyx'
+  MEAS typedel after Enter: towns 220 -> 220, first town 'SevjunianaZyx', windows []
+  MEAS typedel after Undo: towns 220
+  RESULT PASS  checks=2 fails=0 
+   ended 1798005730.7 library pictures on disk 0
+closebutton_desktop_save: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=10 fails=0']
+

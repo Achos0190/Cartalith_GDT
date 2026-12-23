@@ -366,6 +366,7 @@ mod tests {
             gpu_stages_used: Vec::new(),
             geology: crate::Geology::Absent(crate::GeologyAbsent::ModelOff),
             volcanoes: None,
+            volcanoes_aged: false,
         }
     }
 

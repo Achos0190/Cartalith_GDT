@@ -1,0 +1,3 @@
+test export_digest::export_digest ... EXPORT banded_png_antique             1299903 bytes e6148ad6b4661abf
+EXPORT digest-of-digests 77b9b4d63b082ad4 over 12 artifacts
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1685 filtered out; finished in 4.28s

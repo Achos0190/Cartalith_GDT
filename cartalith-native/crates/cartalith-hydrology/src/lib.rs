@@ -4969,6 +4969,50 @@ mod tests {
         assert!((0..w * h).all(|i| f64::from(base[i]) < RV1_SEA || f64::from(new[i]) >= RV1_SEA), "and no land went under it");
     }
 
+    /// Protects: a river that crosses a planet's seam is the river it would be anywhere else. A river that falls over corners all
+    /// the way is carved in the middle of a wrapped map and again with the map turned so that it crosses the date line: the two
+    /// must be each other's turn, cell for cell, by either carve, and no step of it may be shut.
+    /// MUTATION: `diagonal` without its `world && dx == w - 1` arm, which leaves the step at the seam shut; red.
+    #[test]
+    fn a_river_across_the_seam_is_carved_like_any_other() {
+        let (w, h) = (24usize, 14usize);
+        // The river runs from (6, 1) to (17, 12); turned by 12 columns it crosses from column 23 to column 0 between its 6th and 7th cell.
+        let at = |turn: usize| {
+            let mut f = vec![0.60f32; w * h];
+            let cells: Vec<(usize, usize)> = (0..12).map(|k| ((6 + k + turn) % w, 1 + k)).collect();
+            for (k, &(x, y)) in cells.iter().enumerate() {
+                f[y * w + x] = 0.55 - 0.004 * k as f32;
+            }
+            // The sea it falls to, east of its last cell.
+            f[12 * w + (18 + turn) % w] = 0.30;
+            let polys = vec![rv1_centres(&cells)];
+            let recv = rv1_recv(w, h, &polys);
+            let (mut old, mut new) = (f.clone(), f);
+            super::carve_channel_network(&mut old, w, h, true, false, &polys, &[0.5], &recv, None, RV1_SEA, 0.0006);
+            let flow = vec![100.0f32; w * h];
+            let grade = super::RiverGrade { order: &vec![1; w * h], flow: &flow, cell_km: 0.4, unit_m: 10_000.0 };
+            super::carve_graded_network(&mut new, w, h, true, false, &polys, &[0.5], &recv, None, RV1_SEA, &grade);
+            [old, new]
+        };
+        for (plain, turned) in at(0).into_iter().zip(at(12)) {
+            for (i, v) in plain.iter().enumerate() {
+                let j = i / w * w + (i % w + 12) % w;
+                assert_eq!(v.to_bits(), turned[j].to_bits(), "cell ({}, {})", i % w, i / w);
+            }
+            // (23, 6) to (0, 7): the lower of the two cells beside the step lies no higher than the bed it comes from.
+            assert!(turned[6 * w].min(turned[7 * w + 23]) <= turned[6 * w + 23], "the step across the seam is shut");
+        }
+    }
+
+    /// Protects: the reference's cap on a valley's width (`carveRiverValleys`, HTML lines 8761-8789: `Math.min(4, ..)`): an
+    /// order-8 river has a valley of 4 units, not 4.3, and every greater one the same. MUTATION: the cap at 8; red.
+    #[test]
+    fn an_order_8_river_has_the_widest_valley() {
+        for (order, want) in [(1, 0.8), (7, 3.8), (8, 4.0), (12, 4.0)] {
+            assert!((super::valley_half_width(order) - want).abs() < 1e-12, "order {order}: {}", super::valley_half_width(order));
+        }
+    }
+
     /// Protects: a valley is as wide as its river is there. Order 1 upstream and 5 at the mouth, half-widths 1.6 and 5.6 cells: a bank
     /// four cells off is cut beside the mouth and left beside the brook. MUTATION: `taper` answers 1; red.
     #[test]

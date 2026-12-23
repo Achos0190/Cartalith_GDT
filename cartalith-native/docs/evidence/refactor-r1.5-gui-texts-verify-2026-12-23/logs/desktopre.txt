@@ -1,0 +1,5 @@
+GV ok   reopened: a world
+GV NOTE ["finalized", false]
+GV FAIL reopened: still finalized  -- 
+GV FAIL reopened: the section stands there without any help  -- 
+GV RESULT 3 checks, 2 failed

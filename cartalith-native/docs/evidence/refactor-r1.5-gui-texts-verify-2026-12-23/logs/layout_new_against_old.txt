@@ -1,0 +1,73 @@
+===== desktop new 178 old 185 only in new 27
+CUT | data ▸ export_gis | C:/cw/gtv/sc/new__gtv_probe_desktopwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports/world.geojso  434 of 666
+CUT | data ▸ export_gis | writes to C:/cw/gtv/sc/new__gtv_probe_desktopwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports/wo  553 of 726
+CUT | data ▸ export_maps | C:/cw/gtv/sc/new__gtv_probe_desktopwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports/region-tiles  110 of 684
+CUT | data ▸ export_maps | writes to C:/cw/gtv/sc/new__gtv_probe_desktopwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports/re  505 of 744
+CUT | data ▸ export_world | C:/cw/gtv/sc/new__gtv_probe_desktopwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports  130 of 582
+CUT | data ▸ export_world | writes into C:/cw/gtv/sc/new__gtv_probe_desktopwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports  258 of 654
+CUT | dock world ▸ Geology | A supervolcano caldera where a hotspot sits under a continent  251 of 314
+CUT | open project | nothing here yet · projects read from C:/cw/gtv/sc/new__gtv_probe_desktopwins/ad/Godot/app_userdata/Cartalith   613 of 804
+CUT | storage | C:/cw/gtv/sc/new__gtv_probe_desktopwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Cache/atlas  383 of 666
+CUT | storage | C:/cw/gtv/sc/new__gtv_probe_desktopwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports  383 of 640
+CUT | storage | C:/cw/gtv/sc/new__gtv_probe_desktopwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Packs  383 of 627
+CUT | storage | C:/cw/gtv/sc/new__gtv_probe_desktopwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Worlds  383 of 633
+OUTSIDE | generation info | The settings of this world as text, to copy into a bug report.
+OVER EACH OTHER | assistant (in the shell) | For each settlement: what it lives from and its walls, then   AND  Recompute
+OVER EACH OTHER | assistant (in the shell) | For each settlement: what it lives from and its walls, then   AND  generated · 1.9s
+OVER EACH OTHER | assistant (in the shell) | For each settlement: what it lives from and its walls, then   AND  stale: civ — place_edited
+OVER EACH OTHER | data ▸ export_maps | No export yet since the app started.  AND  Dry run
+OVER EACH OTHER | data ▸ export_maps | No export yet since the app started.  AND  Export 16 tiles
+OVER EACH OTHER | data ▸ export_maps | RECENT RUNS  AND  Dry run
+OVER EACH OTHER | data ▸ export_maps | RECENT RUNS  AND  Export 16 tiles
+OVER EACH OTHER | new world | Village seeding (additive hamlets)  AND  Cancel
+OVER EACH OTHER | new world | Village seeding (additive hamlets)  AND  Generate world
+OVER EACH OTHER | place editor | Population  AND  Close
+OVER EACH OTHER | undo history (in the shell) | For each settlement: what it lives from and its walls, then   AND  Recompute
+OVER EACH OTHER | undo history (in the shell) | For each settlement: what it lives from and its walls, then   AND  generated · 1.9s
+OVER EACH OTHER | undo history (in the shell) | For each settlement: what it lives from and its walls, then   AND  stale: civ — place_edited
+OVER EACH OTHER | vault | § ALL LINKED NOTES  AND  Close
+===== tablet new 210 old 221 only in new 25
+CUT | data ▸ export_gis | C:/cw/gtv/sc/new__gtv_probe_tabletwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports/world.geojson  413 of 660
+CUT | data ▸ export_gis | writes to C:/cw/gtv/sc/new__gtv_probe_tabletwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports/wor  506 of 720
+CUT | data ▸ export_maps | C:/cw/gtv/sc/new__gtv_probe_tabletwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports/region-tiles.  506 of 678
+CUT | data ▸ export_maps | writes to C:/cw/gtv/sc/new__gtv_probe_tabletwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports/reg  505 of 738
+CUT | data ▸ export_world | C:/cw/gtv/sc/new__gtv_probe_tabletwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports  86 of 576
+CUT | data ▸ export_world | writes into C:/cw/gtv/sc/new__gtv_probe_tabletwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports  258 of 648
+CUT | dock world ▸ Geology | A supervolcano caldera where a hotspot sits under a continent  231 of 399
+CUT | dock world ▸ Geology | Maars beside scoria cones on wet ground  231 of 263
+CUT | dock world ▸ Geology | Old arc stratocones collapse into calderas  231 of 267
+CUT | dock world ▸ Geology | Young lava flows build benches at the sea  231 of 265
+CUT | open project | nothing here yet · projects read from C:/cw/gtv/sc/new__gtv_probe_tabletwins/ad/Godot/app_userdata/Cartalith T  613 of 798
+CUT | right dock ▸ river | Brynvestamreach River  121 of 147
+CUT | storage | C:/cw/gtv/sc/new__gtv_probe_tabletwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Cache/atlas  367 of 660
+CUT | storage | C:/cw/gtv/sc/new__gtv_probe_tabletwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports  367 of 633
+CUT | storage | C:/cw/gtv/sc/new__gtv_probe_tabletwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Packs  367 of 620
+CUT | storage | C:/cw/gtv/sc/new__gtv_probe_tabletwins/ad/Godot/app_userdata/Cartalith Terrain Generator/Worlds  367 of 627
+OUTSIDE | generation info | The settings of this world as text, to copy into a bug report.
+OVER EACH OTHER | new world | Auto-populate the world  AND  Cancel
+OVER EACH OTHER | new world | Auto-populate the world  AND  Generate world
+OVER EACH OTHER | place editor | Small badges under the settlement's pin on the map.  AND  Close
+OVER EACH OTHER | planner (in the shell) | No stages -- pick a committed route and configure the party   AND  A recorded-only row costs nothing -- it is a label and a tim
+OVER EACH OTHER | planner (in the shell) | No stops on this route.  AND  A recorded-only row costs nothing -- it is a label and a tim
+OVER EACH OTHER | undo history (in the shell) | 0  AND  Label armed — Esc to release
+OVER EACH OTHER | undo history (in the shell) | 0  AND  ▴ expand
+OVER EACH OTHER | undo history (in the shell) | Icons  AND  last pass 10 Resources · 1794 ms · repaint 354 ms
+===== phone393 new 154 old 160 only in new 18
+CUT | data ▸ export_gis | C:/cw/gtv/sc/new__gtv_probe_phone393wins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports/world.geojs  327 of 672
+CUT | data ▸ export_gis | writes to C:/cw/gtv/sc/new__gtv_probe_phone393wins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports/w  175 of 732
+CUT | data ▸ export_maps | C:/cw/gtv/sc/new__gtv_probe_phone393wins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports/region-tile  331 of 690
+CUT | data ▸ export_maps | writes to C:/cw/gtv/sc/new__gtv_probe_phone393wins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports/r  127 of 750
+CUT | data ▸ export_world | C:/cw/gtv/sc/new__gtv_probe_phone393wins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports  331 of 588
+CUT | data ▸ export_world | writes into C:/cw/gtv/sc/new__gtv_probe_phone393wins/ad/Godot/app_userdata/Cartalith Terrain Generator/Exports  37 of 660
+CUT | dock world ▸ Geology | A supervolcano caldera where a hotspot sits under a continent  307 of 314
+OVER EACH OTHER | data ▸ export_gis | Browse…  AND  Export
+OVER EACH OTHER | data ▸ export_gis | Browse…  AND  Reveal file
+OVER EACH OTHER | data ▸ export_gis | Browse…  AND  writes to C:/cw/gtv/sc/new__gtv_probe_phone393wins/ad/Godot/
+OVER EACH OTHER | data ▸ export_gis | — no export yet since the app started.  AND  idle · no pass running
+OVER EACH OTHER | data ▸ export_maps | PROJECTION  AND  Dry run
+OVER EACH OTHER | data ▸ export_maps | PROJECTION  AND  Export 16 tiles
+OVER EACH OTHER | data ▸ export_maps | PROJECTION  AND  writes to C:/cw/gtv/sc/new__gtv_probe_phone393wins/ad/Godot/
+OVER EACH OTHER | data ▸ export_maps | World bounds  AND  no region marquee — arm Region select (R) and drag one
+OVER EACH OTHER | data ▸ export_maps | world cell grid  AND  idle · no pass running
+OVER EACH OTHER | data ▸ export_world | Habitat · settlement · resources · classes  AND  writes into C:/cw/gtv/sc/new__gtv_probe_phone393wins/ad/Godo
+OVER EACH OTHER | data ▸ export_world | ☑  AND  writes into C:/cw/gtv/sc/new__gtv_probe_phone393wins/ad/Godo

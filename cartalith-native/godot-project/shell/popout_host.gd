@@ -61,21 +61,18 @@ const BUTTON_NAME := "PopoutButton"
 ## restores. Hidden while docked, so a docked window's button row is exactly what it was.
 const FIT_BUTTON_NAME := "PopoutFitButton"
 const META_FIT_BEFORE := "_popout_fit_before"
+## Size of the button's icon, in the range `DccIcons` gives for canvas buttons (14-17 px): one pixel to a unit of the drawing, so its
+## straight lines stay sharp. It leaves the row's height alone.
+const BUTTON_ICON_PX := 16
 ## Name of the key-forwarding child (`PopoutKeyForwarder`).
 const FORWARDER_NAME := "PopoutKeyForwarder"
 ## Frames `toggle()` waits after re-showing a window before it puts the scroll positions back: the
 ## scrollbars' maxima are only right once the window has been laid out in its new viewport.
 const TOGGLE_SETTLE_FRAMES := 3
-## Width of the per-window button and of its invisible balance control, in pixels. **A labelled
-## judgement**: wider than the natural minimum of either label ("Pop out" measured 81 px with the DCC button padding, "Dock" is
-## shorter, `_popout_roster_probe.gd` asserts both) so the label change never moves the button or, through
-## the balance, Close; the probe pins the two widths equal.
-## **Holds only in a header row** (`add_toggle_button`'s `header_row`). In the dialog's own button row it
-## does not stick: `AcceptDialog` resets the custom minimum size of every `Button` in that row when its theme
-## applies (theme constant `buttons_min_width`, 0 here), measured in PC-7 (`context_window.gd`, the chip's
-## holder note) as a custom minimum of (0, 0) by the first draw. That, not a scale, is why the button lays out
-## at its natural 81 px; the balance below follows the laid-out width, so Close holds either way.
-const BUTTON_MIN_W := 84
+## Name of the box at the left end of a dialog's button row that holds the button and "Fit screen", and of the box at the right
+## end that is kept as wide (`_balance`), so the centred Close never moves, whatever either end holds.
+const LEFT_NAME := "PopoutButtonBox"
+const BALANCE_NAME := "PopoutButtonBalance"
 
 const _META_PREPARED := "_popout_prepared"
 
@@ -174,7 +171,15 @@ static func prepare(dlg: Window, live: PackedStringArray = LIVE_KEYS) -> bool:
 		var f := PopoutKeyForwarder.new()
 		f.name = FORWARDER_NAME
 		dlg.add_child(f)
+	_hear_close(dlg)
 	return true
+
+## Gives a native window the node that turns its x into Cancel while its own question is open (`popout_close.gd`), once.
+static func _hear_close(dlg: Window) -> void:
+	if dlg.get_node_or_null("PopoutClose") == null:
+		var n: Node = preload("res://shell/popout_close.gd").new()
+		n.name = "PopoutClose"
+		dlg.add_child(n)
 
 ## One handler for both directions. **Restore runs on SHOWING, not on `about_to_popup`**: measured in
 ## PW-1, `popup_centered()` sets its own centred rectangle AFTER `about_to_popup`, so a position set
@@ -358,6 +363,7 @@ static func fit_scale(dlg: Window, resize: bool, main_screen_scale: float = -1.0
 	var from := dlg.content_scale_factor
 	dlg.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	dlg.content_scale_factor = f
+	sync_button(dlg)
 	if resize:
 		dlg.size = scaled_size(dlg.size, from, f)
 
@@ -404,7 +410,8 @@ static func forward_action(keycode: int, cmd_or_ctrl: bool, shift: bool, alt: bo
 
 ## Adds the window's "Pop out" / "Dock" button to its button row and returns it, or `null` (and adds
 ## nothing) when this window cannot pop out here: the platform does not support it, or its key is
-## not in `LIVE_KEYS`. The button is the only visible difference between a roster with the setting
+## not in `LIVE_KEYS`. It is an icon (owner, 2026-12-23); its words are the tooltip and the screen reader's name
+## (`sync_button`). The button is the only visible difference between a roster with the setting
 ## off and today's, and it is what makes a manual pop-out possible with the setting off (Ruling DK
 ## Q2: both ship). Idempotent: a second call returns the existing button.
 ##
@@ -422,31 +429,32 @@ static func add_toggle_button(dlg: AcceptDialog, header_row: BoxContainer = null
 	if existing != null:
 		return existing
 	if header_row != null:
-		var hb := DccWidgets.action(header_row, "Pop out", func() -> void: toggle(dlg))
+		var hb := _icon_button(dlg, header_row)
 		header_row.move_child(hb, maxi(header_row.get_child_count() - 2, 0))
-		hb.custom_minimum_size.x = BUTTON_MIN_W
-		hb.name = BUTTON_NAME
 		_add_fit_button(dlg, header_row, hb)
-		hb.tooltip_text = "Opens this panel in its own window, for a second monitor. Press again to dock it back."
 		dlg.visibility_changed.connect(func() -> void: sync_button(dlg))
 		sync_button(dlg)
 		return hb
 	## Built into the dialog's own button row, which is `[spacer][Close][spacer]`. `AcceptDialog.add_button`
 	## was tried first and moved Close (measured by `_popout_roster_id_probe.gd`: it inserts ANOTHER spacer, so
 	## the three spacers share the width and Close left the centre). The row is therefore made symmetric
-	## by hand: the button goes first and an invisible balance control of the same width goes last, so
-	## `[button][spacer][Close][spacer][balance]` keeps Close exactly where it was and the roster with
-	## the setting off differs from the old one only by this button's own pixels.
+	## by hand: a box with the button goes first and an empty box of the same width goes last, so
+	## `[box][spacer][Close][spacer][balance]` keeps Close exactly where it was and the roster with
+	## the setting off differs from the old one only by this button's own pixels. Boxes, and not the bare button: `AcceptDialog`
+	## resets the custom minimum size of every `Button` in its row when its theme applies (measured in PC-7).
 	var row := dlg.get_ok_button().get_parent() as HBoxContainer
 	if row == null:
 		return null
-	var b := DccWidgets.action(row, "Pop out", func() -> void: toggle(dlg))
-	row.move_child(b, 0)
-	b.custom_minimum_size.x = BUTTON_MIN_W
-	var balance := Control.new()
-	balance.name = BUTTON_NAME + "Balance"
+	var left := HBoxContainer.new()
+	left.name = LEFT_NAME
+	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(left)
+	row.move_child(left, 0)
+	var b := _icon_button(dlg, left)
+	_add_fit_button(dlg, left, b)
+	var balance := HBoxContainer.new()
+	balance.name = BALANCE_NAME
 	balance.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	balance.custom_minimum_size.x = BUTTON_MIN_W
 	row.add_child(balance)
 	## The row really ends `[spacer][Close][spacer][resize grip]` (`DccWidgets._desktop_window_size`), so the
 	## balance goes BEFORE the grip: the grip keeps the window's corner, and each spacer still gains the same
@@ -454,19 +462,35 @@ static func add_toggle_button(dlg: AcceptDialog, header_row: BoxContainer = null
 	var last := row.get_child(row.get_child_count() - 2)
 	if last is Control and (last as Control).tooltip_text == "Drag to resize":
 		row.move_child(balance, row.get_child_count() - 2)
-	## The balance must equal the button's LAID-OUT width, not the constant: measured, the button lays out
-	## 3 px narrower than `BUTTON_MIN_W` asks (81 against 84) and an equal-constant balance moved Close
-	## by 1.5 px. So the balance follows the button's own size. (PC-7 found why: `AcceptDialog` clears a
-	## row Button's custom minimum when its theme applies; see `BUTTON_MIN_W`. The balance is a `Control`,
-	## so its own width holds.)
-	b.name = BUTTON_NAME
-	var fit := _add_fit_button(dlg, row, b)
-	b.resized.connect(func() -> void: balance.custom_minimum_size.x = b.size.x + (fit.size.x if fit.visible else 0.0))
-	fit.visibility_changed.connect(func() -> void: balance.custom_minimum_size.x = b.size.x + (fit.size.x if fit.visible else 0.0))
-	fit.resized.connect(func() -> void: balance.custom_minimum_size.x = b.size.x + (fit.size.x if fit.visible else 0.0))
-	b.tooltip_text = "Opens this panel in its own window, for a second monitor. Press again to dock it back."
+	for end in [left, balance]:
+		end.pre_sort_children.connect(_balance.bind(left, balance))
+	_balance(left, balance)
 	dlg.visibility_changed.connect(func() -> void: sync_button(dlg))
 	sync_button(dlg)
+	return b
+
+## Keeps the two ends of a dialog's button row equally wide: as wide as what stands in the wider one. The right end holds the
+## Follow chip where the window has one (`context_window.gd`), wider than the icon alone and narrower than icon and "Fit screen".
+static func _balance(left: Container, right: Container) -> void:
+	var w := 0.0
+	for end: Container in [left, right]:
+		var sum := 0.0
+		for c in end.get_children():
+			if c is Control and c.visible:
+				sum += c.get_combined_minimum_size().x + (end.get_theme_constant("separation") if sum > 0.0 else 0)
+		w = maxf(w, sum)
+	left.custom_minimum_size.x = w
+	right.custom_minimum_size.x = w
+
+## The button itself, in `row`: an ordinary action button with an icon in the ink its words would have.
+static func _icon_button(dlg: Window, row: Control) -> Button:
+	var b := DccWidgets.action(row, "", func() -> void: toggle(dlg))
+	b.name = BUTTON_NAME
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.add_theme_color_override("icon_normal_color", DccTheme.c("text_secondary"))
+	b.add_theme_color_override("icon_hover_color", DccTheme.c("accent"))
+	b.add_theme_color_override("icon_pressed_color", DccTheme.c("accent"))
+	b.add_theme_color_override("icon_disabled_color", DccTheme.c("text_ghost"))
 	return b
 
 ## F30: the "Fit screen" button, placed right after `after` in its row; visible only while the window is native
@@ -479,12 +503,15 @@ static func _add_fit_button(dlg: Window, row: BoxContainer, after: Button) -> Bu
 	fb.tooltip_text = "Makes this window fill the screen it is on (drag it to a second monitor first). Press again to restore its size."
 	return fb
 
-## Sets the button's label from the window's real state: "Dock" while the window is visible and
-## native, "Pop out" otherwise.
+## Sets the button's icon, name and tooltip from the window's real state: "Dock" while the window is visible and
+## native, "Pop out" otherwise. The icon is drawn for the scale of the screen the window is on.
 static func sync_button(dlg: Window) -> void:
 	var b := dlg.find_child(BUTTON_NAME, true, false) as Button
 	if b != null:
-		b.text = "Dock" if (dlg.visible and not dlg.is_embedded()) else "Pop out"
+		var native := dlg.visible and not dlg.is_embedded()
+		b.icon = DccIcons.get_icon("dock" if native else "pop_out", BUTTON_ICON_PX, dlg.content_scale_factor)
+		b.accessibility_name = "Dock" if native else "Pop out"
+		b.tooltip_text = "Dock" if native else "Pop out\nOpens this panel in its own window, for a second monitor. Press again to dock it back."
 	var fb := dlg.find_child(FIT_BUTTON_NAME, true, false) as Button
 	if fb != null:
 		fb.visible = dlg.visible and not dlg.is_embedded()
@@ -630,6 +657,7 @@ static func present(dlg: Window, host: Node, need_hint: Vector2i = Vector2i.ZERO
 		parent.add_child(dlg)
 	if not dlg.is_in_group(GROUP):
 		dlg.add_to_group(GROUP)
+	_hear_close(dlg)   ## it may be asked something itself
 	## The dialog's own window carries the pop-out's content scale, so on a monitor of another scale
 	## (`fit_scale`) it is as large as its asker is; `need` is logical, the window rectangle physical.
 	var phys := Vector2i(Vector2(need) * f)

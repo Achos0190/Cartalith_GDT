@@ -128,6 +128,7 @@ func _title_hits(idx: CommandIndex, q: String) -> int:
 	return k
 
 func _ready() -> void:
+	DccWidgets.bake_offered = true  ## this probe covers the hidden bake controls (Ruling LC item 42)
 	app = load("res://shell/app.tscn").instantiate()
 	add_child(app)
 	await get_tree().create_timer(1.0).timeout
@@ -299,8 +300,8 @@ func _ready() -> void:
 				## constant against itself passes however the constant is
 				## mutated.
 				_ok("A2 new home: its tooltip is the shared refine text",
-					String(atlas.get_item_tooltip(i)).find("does NOT speed up panning back") >= 0
-						and String(atlas.get_item_tooltip(i)).find("Zoom in first") >= 0,
+					String(atlas.get_item_tooltip(i)).find("does not become faster") >= 0
+						and String(atlas.get_item_tooltip(i)).find("on screen") >= 0,
 					String(atlas.get_item_tooltip(i)).substr(0, 60))
 				break
 

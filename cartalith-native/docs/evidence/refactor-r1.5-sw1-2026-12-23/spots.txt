@@ -1,0 +1,20 @@
+SPOT|m150|volcano|815,574|volcanoes 4 craters 0 river cells 307 land moved 85 m on average
+SPOT|m150|crater|509,161|volcanoes 0 craters 1 river cells 904 land moved 64 m on average
+SPOT|m150|world|land cells 2096143 to 2094704|volcanoes 26 (of 10 000 years and more 11)|craters 5 (on land 5)
+SPOT|m400|volcano|404,904|volcanoes 3 craters 0 river cells 502 land moved 84 m on average
+SPOT|m400|crater|1407,727|volcanoes 0 craters 1 river cells 115 land moved 68 m on average
+SPOT|m400|world|land cells 1020780 to 1018142|volcanoes 25 (of 10 000 years and more 13)|craters 18 (on land 7)
+SPOT|m800|volcano|1838,523|volcanoes 2 craters 1 river cells 318 land moved 12 m on average
+SPOT|m800|crater|177,1184|volcanoes 0 craters 2 river cells 264 land moved 14 m on average
+SPOT|m800|world|land cells 1789656 to 1788719|volcanoes 23 (of 10 000 years and more 18)|craters 103 (on land 68)
+SPOT|w3200|volcano|250,500|volcanoes 1 craters 0 river cells 520 land moved 103 m on average
+SPOT|w3200|crater|27,380|volcanoes 0 craters 1 river cells 837 land moved 23 m on average
+SPOT|w3200|world|land cells 811625 to 811617|volcanoes 13 (of 10 000 years and more 11)|craters 130 (on land 37)
+SPOT|isl8|volcano|1648,920|volcanoes 4 craters 0 river cells 113 land moved 266 m on average
+SPOT|isl8|crater|55,90|volcanoes 0 craters 1 river cells 476 land moved 13 m on average
+SPOT|isl8|world|land cells 154377 to 154844|volcanoes 61 (of 10 000 years and more 40)|craters 89 (on land 4)
+SPOT|arch24601|volcano|533,547|volcanoes 3 craters 0 river cells 119 land moved 227 m on average
+SPOT|arch24601|crater|370,377|volcanoes 0 craters 1 river cells 431 land moved 18 m on average
+SPOT|arch24601|world|land cells 404910 to 404905|volcanoes 33 (of 10 000 years and more 19)|craters 90 (on land 7)
+SPOT|planet|crater|1539,440|volcanoes 0 craters 1 river cells 1415 land moved 28 m on average
+SPOT|planet|world|land cells 629471 to 629469|volcanoes 15 (of 10 000 years and more 3)|craters 112 (on land 27)

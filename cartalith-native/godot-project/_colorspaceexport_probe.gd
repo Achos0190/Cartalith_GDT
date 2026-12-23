@@ -153,11 +153,9 @@ func _ready() -> void:
 	_chk(export_notes.size() > 0, "B: an export statement is rendered at the picker")
 	if export_notes.size() > 0:
 		var n := String(export_notes[0])
-		_chk(n.to_lower().contains("working space"),
-			"B2: it names the working space")
-		_chk(n.to_lower().contains("profile"),
-			"B3: it gives the reason (no colour profile written)")
-		_chk(n.to_lower().contains("not match") or n.to_lower().contains("will not match"),
+		_chk(n.to_lower().contains("always written in srgb"),
+			"B2: it says which colours a file holds")
+		_chk(n.to_lower().contains("can look different"),
 			"B4: it states the user-visible consequence, not just the mechanism")
 
 	# C) stated exactly once
@@ -173,7 +171,7 @@ func _ready() -> void:
 	var overlays_ok := false
 	for l in lines:
 		var t := String(l)
-		if t.contains("re-encodes the map raster only") and t.contains("rivers, labels"):
+		if t.begins_with("Display P3 changes the map") and t.contains("labels"):
 			overlays_ok = true
 			_chk(not t.to_lower().contains("export"),
 				"E2: the overlays note no longer talks about exports")

@@ -631,7 +631,7 @@ func _on_element_tapped(raw: Dictionary) -> void:
 	## and the chips are children of the map host, so they would sit UNDER it: measured, a finger on the Rename chip
 	## pressed the sheet's "Why it is here" button instead. With chips up the sheet goes away (it is one swipe off);
 	## a tap that made no chips (a river, bare ground that selected something) keeps the sheet it opened.
-	if element_chips.visible:
+	if element_chips.visible and not right_dock_ctrl.waiting_list_open():   # FX-08c: the list leaves the map free
 		phone_hide_right_sheet()
 	## Placed from the tapped point, which is on the map by definition (a layout guess about the bars is not):
 	## centred above the finger, or below it when there is no room above, clamped inside the host's insets.
@@ -2529,7 +2529,7 @@ func _reset_timeline_handles() -> void:
 ## `S4_INVENTORY.md` section 15.6 lists, for each, who holds it and how the restore re-derives what draws it.
 ## S4.4 adds `"tools"`: the workspace tool settings held in fields (`Workspace.export_tool_state()`), keyed by the
 ## workspace's node name and handed to the new workspace before its `setup()` builds its controls.
-var _app_memory: Dictionary = {"open": {}, "context": {}, "tools": {}}
+var _app_memory: Dictionary = {"open": {}, "context": {}, "tools": {}, "waiting": {}}
 
 ## Writes `_app_memory` and the shell's `_class_memory` from the composition that is about to go. Reads only.
 func _capture_class_state() -> void:
@@ -2547,6 +2547,7 @@ func _capture_class_state() -> void:
 		var ctx: Dictionary = right_dock_ctrl.export_state()
 		if not ctx.is_empty():
 			_app_memory["context"] = ctx
+		_app_memory["waiting"] = right_dock_ctrl.export_waiting()
 	for ws in _workspaces:
 		if ws is Workspace:
 			var bag: Dictionary = (ws as Workspace).export_tool_state()
@@ -2867,6 +2868,8 @@ func _remount_composition(touch: Variant = null) -> void:
 	restore_status(status)
 	last_swap_sync_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	await _restore_view_state()
+	if right_dock_ctrl != null:   ## last: its sheet stands on the phone's domain sheet, whose height was put back just now
+		right_dock_ctrl.import_waiting(_app_memory["waiting"])
 
 ## **The busy overlay and UI guard** (`busy_overlay.gd`; owner 2026-10-11: loading lines per step
 ## over a relief-trace bar, "That way we can block/save guard the UI"). Its own `CanvasLayer`
@@ -3326,7 +3329,7 @@ func _refresh_status_mid() -> void:
 		return
 	var parts := PackedStringArray()
 	if _mid_stage != "":
-		parts.append("last pass %s" % _mid_stage)
+		parts.append("last stage %s" % _mid_stage)
 		## Only alongside a stage, and only once the run that produced it has
 		## actually settled. `last_generate_ms` is written by
 		## `EngineBridge._finish()` right as a run ends (`engine_bridge.gd:515`/
@@ -3418,11 +3421,9 @@ func _build_stale_recompute() -> void:
 	## figure. What `recompute_stale_stages` runs is `staleness::recompute_stale`
 	## (hydrology + climate via one `refresh_climate`); civ stays stale by design,
 	## and `recompute_civilisation`'s own doc records its cost (seconds at 2048²).
-	_stale_recompute.tooltip_text = ("Re-runs only what is out of date right now -- after "
-		+ "a terrain edit, that is drainage and climate -- and nothing else. The "
-		+ "civilisation layer is not rebuilt on every edit, because a rebuild takes "
-		+ "seconds on a large world, so \"civ\" usually stays -- Civilization ▸ "
-		+ "Settlements ▸ Recompute civilisation is the one that clears it.")
+	_stale_recompute.tooltip_text = ("Works out again only what is out of date: after a terrain edit, that is the flow of water and the climate. " +
+		"The civilisation is not included, because that takes seconds on a large world: use CIVIL ▸ " +
+		"Settlements ▸ Recompute civilisation.")
 	## `dcc_shell.gd`'s `_build_status_bar()` fills this row in its own fixed
 	## order, one child per slot: `STATUS_SLOTS` -- **pass, stale, atlas,
 	## progress, autosave** -- then the spacer, then `mid` and `hint`. So child
@@ -3464,13 +3465,10 @@ func refresh_staleness() -> void:
 	var names := PackedStringArray()
 	var reason := ""
 	for stage in stale:
-		names.append(String(stage))
+		names.append(String(EngineBridge.STALE_STAGES.get(stage, stage)))
 		if reason.is_empty():
-			var e: Dictionary = stale[stage]
-			reason = String(e.get("reason", ""))
-			if reason.is_empty():
-				reason = String(e.get("origin", ""))
-	set_status("stale", "stale: %s — %s" % [" · ".join(names), reason], "stale")
+			reason = EngineBridge.stale_reason(stale[stage])
+	set_status("stale", "out of date: %s — %s" % [" · ".join(names), reason], "stale")
 	## Only offered on a binary that can act on it: an older extension answers
 	## `stale_stages()` and not this, and a button that silently does nothing is
 	## worse than no button (`GUI_GAP_REGISTER.md`'s own standing rule).
@@ -3504,11 +3502,11 @@ func _recompute_stale() -> void:
 		## `still_stale` without `recomputed` is the normal answer after a
 		## terrain edit, not a failure: `civ` is re-derived by a full recompute
 		## of its own and this pass deliberately leaves it alone.
-		set_status("hint", ("Nothing recomputed. Still stale: %s." % " · ".join(left))
-			if not left.is_empty() else "Nothing was stale.", "text_ghost")
+		set_status("hint", ("Nothing was worked out again. Still out of date: %s." % " · ".join(left))
+			if not left.is_empty() else "Nothing was out of date.", "text_ghost")
 	else:
 		set_status("hint", "Recomputed %s in %.0f ms.%s" % [" · ".join(ran), float(r.get("ms", 0.0)),
-			(" Still stale: %s." % " · ".join(left)) if not left.is_empty() else ""], "text_ghost")
+			(" Still out of date: %s." % " · ".join(left)) if not left.is_empty() else ""], "text_ghost")
 		## The height/hydrology/climate fields moved, so the textures drawn from
 		## them are a frame behind. Same repaint `render_workspace.gd` runs
 		## after a live appearance change -- not `world_loaded`, which means "a
@@ -3666,9 +3664,7 @@ func refresh_atlas_status() -> void:
 	if st.is_empty() or int(st.get("chunks", 0)) == 0:
 		set_status("atlas", "", "text_faint")
 		return
-	var text := "atlas: %d chunks · LOD 0–%d · %s" % [
-		int(st.get("chunks", 0)), int(st.get("deepest_level", 0)),
-		String(st.get("bytes_text", ""))]
+	var text := "baked tiles: %d · %s" % [int(st.get("chunks", 0)), String(st.get("bytes_text", ""))]
 	if bool(st.get("finalized", false)):
 		set_status("atlas", text + " · FINALIZED", "accent")
 	else:
@@ -3959,7 +3955,7 @@ func _on_workspace_changed(id: String) -> void:
 			## with its own richer row the moment one of its tools arms.
 			"civilization": _tool_options_simple("CIVIL · INSPECT",
 				## POI is not offered: it has no engine call (`civ_tools_bridge.rs`).
-				"Settlement, Territory, Way and Route tools are armed from the tool bar above. Pins cannot be placed yet.")
+				"Settlement, Territory, Way and Route tools are armed from the tool bar above.")
 		_refresh_rail_foot()
 	LagLog.step_end()
 	## The collapsed left dock's line, from whichever dock is now in the frame.
@@ -4168,7 +4164,7 @@ func _build_timeline_collapsed() -> void:
 	hit.flat = false
 	hit.focus_mode = Control.FOCUS_NONE
 	hit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hit.tooltip_text = "Expand the timeline: transport, speed, the year scrub and the six simulation layers."
+	hit.tooltip_text = "Expand the timeline: play, speed and the years."
 	hit.add_theme_stylebox_override("normal", DccTheme.empty())
 	hit.add_theme_stylebox_override("focus", DccTheme.empty())
 	hit.add_theme_stylebox_override("hover", DccTheme.flat(DccTheme.c("line_soft")))
@@ -4901,10 +4897,8 @@ func _build_timeline_scrub() -> Control:
 	track.tooltip_text = ("Drag to move the civilisation year cursor anywhere in "
 		+ ("%d..%d, the range of this world's recorded years and conflicts" % [int(rng0["min"]), int(rng0["max"])]
 			if bool(rng0["from_world"]) else "%d..%d, the default axis (this world has no recorded year or conflict to take a range from)" % [int(rng0["min"]), int(rng0["max"])])
-		+ ". A year CIVIL ▸ Timeline has recorded a snapshot for loads that "
-		+ "snapshot's territory; any other year keeps the territory already shown. "
-		+ "The marks below the rail are those recorded years; hold Shift while dragging to "
-		+ "snap to the nearest one.")
+		+ ". A recorded year shows its own borders; in other years the last borders stay. The marks " +
+		"below the rail are the recorded years; hold Shift while dragging to jump to the nearest one.")
 
 	var rail := ColorRect.new()
 	rail.color = DccTheme.c("sunken")
@@ -5504,7 +5498,7 @@ func _tool_options_simple(context: String, note: String) -> void:
 func _tool_options_cartography_default() -> void:
 	_tool_options_simple("CARTOGRAPHY · " + active_mode("cartography").to_upper(),
 		## These panels drive `render.rs`'s `TerrainAppearance` live.
-		"Presentation only — nothing here marks a generation stage stale. Map view, Map style and Rendering-advanced apply live; the quality tier they start from is set in Preferences.")
+		"These settings change only how the map looks, never the world. Map view, Map style and Rendering-advanced apply live; the quality tier they start from is set in Preferences.")
 
 ## The whole chain, which is the only granularity the engine offers: the one guarded way to regenerate
 ## (`WorldWorkspace._regenerate_live`), which asks before anything is lost.
@@ -5561,15 +5555,15 @@ func own_work() -> Array:
 	n["conflict_draft"] = int(_civ_workspace() != null and _civ_workspace().conflict_begun())
 	return n.keys().filter(func(k): return n[k] > 0).map(func(k): return {"kind": k, "count": n[k]})
 
-## The waiting list's rows that were there the last time it was looked at, as text: only something new opens it by itself.
+## The waiting list's rows that were there the last time it was looked at (`RegenerateCards.seen_key`): only something new opens it by itself.
 var _waiting_seen := {}
 
-## Opens the waiting list (`RegenerateCards.waiting_list`): from WORLD ▸ Generate, CIVIL ▸ Settlements, or by itself after a
+## Opens the waiting list beside the map (`RightDock.open_waiting_list`): from WORLD ▸ Generate, CIVIL ▸ Settlements, or by itself after a
 ## regenerate that left something new without a place.
 func open_waiting_list() -> void:
 	for r in bridge.regenerate_unfitted():
-		_waiting_seen[str(r)] = true
-	RegenerateCards.waiting_list(self, bridge, _put_on_map)
+		_waiting_seen[RegenerateCards.seen_key(r)] = true
+	right_dock_ctrl.open_waiting_list()
 
 ## One press of "Put it on the map". Returns "" or why not.
 func _put_on_map(id: int) -> String:
@@ -5587,12 +5581,13 @@ func _put_on_map(id: int) -> String:
 ## what did not fit. Two frames later, because the labelling pass that runs on the same signal adds rows.
 func _after_run(ok: bool) -> void:
 	_bookmarks_to_rows()
-	if bridge.regenerate_held():
+	if bridge.regenerate_held():   # the waiting list ended with the world (`RightDock`, on `world_loaded`)
 		RegenerateCards.failed(self, bridge.regenerate_again)
 		return
 	if not ok or not bridge.last_run_kept:
 		if ok:
 			_waiting_seen.clear()
+			right_dock_ctrl.close_waiting_list()
 		return
 	for i in 2:
 		await get_tree().process_frame
@@ -5601,9 +5596,10 @@ func _after_run(ok: bool) -> void:
 	var rows := RegenerateCards.shown_rows(bridge.regenerate_unfitted())
 	bridge.waiting_changed.emit()
 	if rows.is_empty():
+		right_dock_ctrl.close_waiting_list()
 		return
 	set_status("hint", RegenerateCards.summary(rows), "accent")
-	if rows.any(func(r): return not _waiting_seen.has(str(r))):
+	if rows.any(func(r): return not _waiting_seen.has(RegenerateCards.seen_key(r))):
 		open_waiting_list()
 
 ## Bookmarks name a settlement by its place in the list. While the settlements leave the map or are placed anew, each holds
@@ -5646,6 +5642,8 @@ func _on_world_turned(offset: int) -> void:
 			ws.turn_drafts(turn)
 	if right_dock_ctrl != null:
 		right_dock_ctrl.turn_measurements(turn)
+	if journey_planner_view != null:
+		journey_planner_view.turn_stops(turn)
 
 ## The "New seed" action: asks the New-world dialog to randomise its seed, or
 ## opens that dialog if it cannot (a dialog without `randomise_seed`).
@@ -6074,7 +6072,7 @@ func _load_project(path: String, warm_on_worker: bool = false) -> bool:
 	## "that .zip is not a Cartalith save" stopped being a rare answer.
 	var refusal := ("%s is no longer on disk" % path.get_file()) \
 		if not FileAccess.file_exists(path) \
-		else "could not open %s — %s" % [path.get_file(), bridge.last_open_error if bridge.last_open_error != "" else "the engine refused the save"]
+		else "could not open %s — %s" % [path.get_file(), bridge.last_open_error if bridge.last_open_error != "" else "the app could not write the file"]
 	set_status("hint", refusal, "accent")
 	_show_phone_toast(refusal, null, 5.0)
 	last_open_refusal = refusal
@@ -6695,14 +6693,31 @@ func _capture_preview_png() -> PackedByteArray:
 	var rect: Rect2 = get_viewport().get_final_transform() * viewport.get_global_rect()
 	if rect.size.x < 1.0 or rect.size.y < 1.0:
 		return PackedByteArray()
-	var img := get_viewport().get_texture().get_image()
-	if img == null:
-		return PackedByteArray()
+	var root := get_viewport()
 	var region := Rect2i(Vector2i(rect.position), Vector2i(rect.size)) \
-		.intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+		.intersection(Rect2i(Vector2i.ZERO, Vector2i(root.get_texture().get_size())))
 	if region.size.x < 1 or region.size.y < 1:
 		return PackedByteArray()
-	img = img.get_region(region)
+	## A second look at the shell's own canvas, not a copy of the screen: dialogs, menus and the busy card are drawn on
+	## canvases of their own and so are not in it. Until 2026-12-23 it was the last frame, and the project's picture showed
+	## whatever lay over the map, with "Save and exit" always the exit question. `force_draw(false)` draws it now and does
+	## not present a frame, so nothing flickers.
+	var cam := SubViewport.new()
+	cam.size = region.size
+	cam.disable_3d = true
+	cam.world_2d = root.find_world_2d()
+	cam.canvas_transform = Transform2D(0.0, -Vector2(region.position)) * root.get_final_transform() * root.canvas_transform
+	cam.canvas_item_default_texture_filter = root.canvas_item_default_texture_filter
+	cam.msaa_2d = root.msaa_2d
+	cam.render_target_update_mode = SubViewport.UPDATE_ONCE
+	root.add_child(cam)
+	viewport.show_place_ring(false)
+	RenderingServer.force_draw(false)
+	viewport.show_place_ring(true)
+	var img := cam.get_texture().get_image()
+	cam.free()
+	if img == null:
+		return PackedByteArray()
 	var w := img.get_width()
 	var h := img.get_height()
 	var scale: float = float(PREVIEW_THUMBNAIL_MAX_PX) / float(maxi(w, h))
@@ -6722,9 +6737,8 @@ func _capture_preview_png() -> PackedByteArray:
 ## it explicitly, matching ruling 28's own default.
 ##
 ## `preview_override` (2026-10-12, `_write_project_busy`): a thumbnail captured by the caller. Null
-## (every direct caller) captures it here, as before. The busy path must capture BEFORE the busy
-## overlay is shown, because `_capture_preview_png()` reads the last drawn frame -- which, once
-## the overlay is up, is the scrim and the card, not the map.
+## (every direct caller) captures it here, as before. The busy path captures it first, so the picture is
+## the map as it was when the user pressed Save.
 func _write_project(path: String, then: Callable = Callable(), include_lod_tiles: bool = false,
 		preview_override: Variant = null) -> void:
 	var documents := _project_documents()
@@ -6767,6 +6781,19 @@ func _write_project(path: String, then: Callable = Callable(), include_lod_tiles
 func _write_project_busy(path: String, then: Callable = Callable(), include_lod_tiles: bool = false) -> void:
 	var preview := _capture_preview_png()
 	await busy_run("saving project…", _write_project.bind(path, then, include_lod_tiles, preview))
+
+## Takes over text that was typed but not entered, in every open window. For "Save and …" in the unsaved-work question only:
+## what is not in the file then is gone. The shell's fields write when the focus leaves them, so it is taken from them. **Never
+## on a save after which the user goes on** (Ctrl+S, Share project): without the cursor the next keys are the shell's, and
+## Delete and Enter then deleted a town (2026-12-23).
+func _commit_typed_text() -> void:
+	var open: Array = [get_viewport()]
+	open.append_array(get_viewport().get_embedded_subwindows())
+	open.append_array(PopoutHost.native_windows(get_tree()))
+	for vp in open:
+		var field = (vp as Viewport).gui_get_focus_owner()
+		if field is LineEdit or field is TextEdit:
+			field.release_focus()
 
 ## `_load_project` under the busy overlay ("opening project…"), returning its success bool (false
 ## if the call aborted). For Recent worlds, Revert and, since 2026-11-14, both pickers' world
@@ -7045,7 +7072,7 @@ func new_world_from_selection() -> void:
 		return
 	if bridge.region_get().is_empty():
 		set_status("hint",
-			"no region selected — arm Region select (R) and drag a marquee on the map",
+			"no area marked — choose Region select (R) and drag a rectangle on the map",
 			"accent")
 		return
 	## Foot text, corrected 2026-09-20 (verifier finding): a world that has
@@ -7060,13 +7087,10 @@ func new_world_from_selection() -> void:
 	) + "; the seed and the selection's real width in km are carried into the new one"
 	_confirm(
 		"New world from selection",
-		"The current world is replaced by a higher-resolution resample of the"
-		+ " marquee, and this cannot be undone. The civilisation layer is"
-		+ " regenerated over the new terrain; labels, map icons, hand-drawn"
-		+ " ways, committed routes, painted layers, the sculpt draft, saved"
-		+ " journeys and measurements, the landmark store, vault snapshots,"
-		+ " the undo history and every vault link are discarded — each of"
-		+ " them is a cell of a grid that will no longer exist.",
+		"The current world is replaced by the marked area in more detail, and this cannot be undone. " +
+		"Settlements, roads and borders are made anew. Lost are: labels, map icons, ways and routes " +
+		"you drew, painted layers, the sculpt draft, saved journeys and measurements, landmarks, " +
+		"vault snapshots, the undo history and all vault links.",
 		"Replace the world",
 		func():
 			## Re-asked because the modal spans the gap: the bridge wrapper
@@ -7183,6 +7207,7 @@ func confirm_unsaved_world(prompt_title: String, question: String,
 		"cancel": "Cancel",
 		"destructive": {"text": discard_text, "on": then},
 		"safe": {"text": save_text, "on": func():
+			_commit_typed_text()
 			if current_project_path == "":
 				save_project_as(then)
 			else:
@@ -7221,8 +7246,7 @@ func _back_exhausted() -> void:
 	if not (bridge.has_world or bridge.regenerate_held()):
 		get_tree().quit()
 		return
-	confirm_unsaved_world("Exit Cartalith", "Exit the app?", "Discard and exit",
-		"Save and exit", func(): get_tree().quit())
+	_ask_exit()
 
 ## The exit prompt raised by the system close, while it is outstanding. `null`
 ## once it resolves; `_quit_asked` records that we *tried*, and is set before the
@@ -7290,17 +7314,69 @@ func _close_requested() -> void:
 		_quit_prompt.grab_focus()
 		return
 	if _would_quit_immediately():
-		get_tree().quit()
+		_leave_app()
 		return
 	_quit_asked = true
-	_quit_prompt = confirm_unsaved_world("Exit Cartalith", "Exit the app?",
-		"Discard and exit", "Save and exit", func(): get_tree().quit())
+	_quit_prompt = _ask_exit_while_busy() if busy_overlay != null and busy_overlay.is_blocking() \
+		else _ask_exit()
 	if not (is_instance_valid(_quit_prompt) and _quit_prompt.visible):
 		get_tree().quit()
 		return
 	_quit_prompt.tree_exiting.connect(func():
 		_quit_prompt = null
 		_quit_asked = false)
+
+## What the exit question adds while a map picture is exported: that works between frames, is not "busy", and ends with the app.
+const EXPORT_STOPS := "A map picture is still being exported. If you exit now, it stops. "
+
+## The ordinary exit question. The sentence about an export goes when the export ends under the open question.
+func _ask_exit() -> AcceptDialog:
+	var exporting: bool = export_dialog != null and export_dialog.is_exporting()
+	var dlg := confirm_unsaved_world("Exit Cartalith", (EXPORT_STOPS if exporting else "") + "Exit the app?",
+		"Discard and exit", "Save and exit", func(): get_tree().quit())
+	if exporting:
+		export_dialog.export_finished.connect(func(_r: Dictionary):
+			if is_instance_valid(dlg):
+				for l in dlg.find_children("*", "Label", true, false):
+					l.text = l.text.replace(EXPORT_STOPS, ""), CONNECT_ONE_SHOT)
+	return dlg
+
+## Ends the app without a question. During a run the exit waits for the worker (`EngineBridge._exit_tree`), up to tens of
+## seconds in which nothing is drawn, so the busy card says so first: `quit()` still finishes and draws the frame it is called in.
+func _leave_app() -> void:
+	if busy_overlay != null and busy_overlay.is_blocking():
+		busy_overlay.show_closing()
+	get_tree().quit()
+
+## The exit question while the app is busy (a generation, a save). The ordinary one cannot be asked then: its Save
+## needs the engine, which the worker holds, and `busy_overlay.gd` takes the input of every window but one marked
+## `ABOVE_BUSY`. So this one offers to leave without saving or to keep waiting (also Enter and Escape), and the moment the app is
+## idle again the ordinary question takes its place. Returns the dialog, for `_close_requested`. Must never touch the engine.
+func _ask_exit_while_busy() -> AcceptDialog:
+	var card := DccWidgets.modal_card(self, "Exit Cartalith", DccWidgets.MODAL_CONFIRM)
+	var dlg: AcceptDialog = card["dialog"]
+	dlg.set_meta(BusyOverlay.ABOVE_BUSY, true)
+	DccWidgets.modal_prose(card["body"], "Cartalith is still busy, so nothing can be saved until it is done. Exit the app anyway?")
+	DccWidgets.modal_choices(card, {
+		"destructive": {"text": "Discard and exit", "on": _leave_app},
+		"safe": {"text": "Keep waiting", "on": func(): pass},
+	})
+	dlg.visibility_changed.connect(func():
+		if not dlg.visible and not dlg.is_queued_for_deletion():
+			dlg.queue_free())
+	DccWidgets.modal_present(card, self)
+	_ask_again_when_idle(dlg)
+	return dlg
+
+## Swaps `dlg`, if it is still open when the app is idle, for the ordinary exit question. Must never answer it.
+func _ask_again_when_idle(dlg: AcceptDialog) -> void:
+	while is_instance_valid(dlg) and dlg.visible and busy_overlay.is_blocking():
+		await get_tree().process_frame
+	if not is_instance_valid(dlg) or not dlg.visible:
+		return
+	dlg.hide()
+	await dlg.tree_exited
+	_close_requested()
 
 ## True once a refused exit has already told the person their note could not be made safe; the NEXT
 ## close request then quits anyway, so a vault that can never be written (a vanished drive) cannot
@@ -8031,7 +8107,7 @@ func open_storage_locations() -> void:
 			## the new root simply starts empty, which is the honest behaviour
 			## and the one a browser cache pane has.
 			var cache_note := DccTheme.label(
-				"The tile atlas baked by WORLD ▸ Generate ▸ Finalize lives here. Moving this root leaves the existing chunks in place and starts the new location empty; clear the old one with Preferences ▸ Memory ▸ Clear caches (all worlds)… before you move it if you want the space back.",
+				"Baked map tiles are kept here. Moving the folder leaves the old tiles where they are. To free that space, first use Preferences ▸ Memory ▸ Clear this world's baked tiles….",
 				"text_ghost", DccTheme.FS_MICRO)
 			cache_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			## Desktop only, and this is load-bearing rather than tidying: a

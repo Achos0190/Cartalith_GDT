@@ -104,7 +104,7 @@ func _ready() -> void:
 	print("== state 'not_run' ==")
 	var l1 := _render(ws)
 	print("  ", _joined(l1))
-	_chk(_joined(l1).contains("No diffusion has been run"),
+	_chk(_joined(l1).contains("Not run yet: press Run"),
 		"a world with no layer says so; it does not show an empty breakdown")
 	_chk(not _joined(l1).contains("<bar:"), "and draws no bar over data it does not have")
 	_chk(_joined(l1).contains("Run diffusion"), "the run control is reachable in that state")
@@ -127,7 +127,7 @@ func _ready() -> void:
 	print("  ", _joined(l2))
 	_chk(_joined(l2).contains("no settlement's faction holds a religion"),
 		"the secular state names its cause rather than showing an empty breakdown")
-	_chk(_joined(l2).contains("Faction Roster"), "with the action that fixes it")
+	_chk(_joined(l2).contains("Factions"), "with the action that fixes it")
 	_chk(_joined(l2d).contains("Last run:"), "and the run is still reported as having happened")
 
 	print("== state 'live' ==")
@@ -151,16 +151,16 @@ func _ready() -> void:
 	var l3v := _render(ws, "divergence")
 	_chk(_joined(l3v).contains("share their ruler"), "the divergence count is stated")
 	_chk(_joined(l3v).contains("Show on map"), "and the map layer is reachable from here")
-	_chk(not _joined(_render(ws, "diffusion")).contains("STALE"),
+	_chk(not _joined(_render(ws, "diffusion")).contains("OUT OF DATE"),
 		"no staleness warning fires immediately after a run")
 
 	print("== state 'invalidated': a religion set AFTER a run drops the layer ==")
 	bridge.civ_set_faction_field(4, "religion", "sea_lords")
 	var li := _render(ws)
 	print("  ", _joined(li).substr(0, 700))
-	_chk(_joined(li).contains("last run has been discarded"),
+	_chk(_joined(li).contains("last run no longer fits"),
 		"the panel says the run was thrown away, not that none ever happened")
-	_chk(not _joined(li).contains("No diffusion has been run"),
+	_chk(not _joined(li).contains("Not run yet: press Run"),
 		"and does not contradict what the user just did")
 	ws._religion_run()
 
@@ -168,7 +168,7 @@ func _ready() -> void:
 	var before_key: PackedStringArray = ws._religion_culture_key.duplicate()
 	bridge.civ_set_faction_field(1, "name", "Renamed Polity")
 	var l4 := _render(ws, "diffusion")
-	_chk(not _joined(l4).contains("culture has changed"),
+	_chk(not _joined(l4).contains("culture changed since"),
 		"a rename does NOT raise the culture warning")
 	print("  culture column before: ", before_key)
 	var cults: PackedStringArray = bridge.civ_culture_vocabulary()
@@ -182,15 +182,15 @@ func _ready() -> void:
 	var l5 := _render(ws, "diffusion")
 	print("  ", _joined(l5).substr(0, 700))
 	_chk(ok, "the culture edit was accepted by the roster")
-	_chk(_joined(l5).contains("culture has changed"),
+	_chk(_joined(l5).contains("culture changed since"),
 		"a CULTURE edit raises the warning the engine's belief_current cannot")
-	_chk(_joined(l5).contains("STALE"), "and it is marked STALE where the reader will see it")
+	_chk(_joined(l5).contains("OUT OF DATE"), "and it is marked STALE where the reader will see it")
 	_chk(bridge.civ_belief_run(0).get("seeded", true) == false,
 		"while the ENGINE still reports the layer current -- which is the whole point")
 
 	ws._religion_run()
 	var l6 := _render(ws, "diffusion")
-	_chk(not _joined(l6).contains("culture has changed"),
+	_chk(not _joined(l6).contains("culture changed since"),
 		"re-running clears the warning")
 
 	print("")

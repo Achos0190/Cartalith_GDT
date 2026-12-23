@@ -4013,6 +4013,22 @@ func _way_not_shown(way: Dictionary) -> bool:
 	return bool(way.get("village_addon", false)) and (_camera_zoom / _lod_zoom_base()) < VILLAGE_ADDON_LOD
 
 
+## True when land way `way` (a `get_roads()` or `way_pick_all()` row) is left out of the live network at this view: not
+## shown (`_way_not_shown`), drawn once as its ghost by *Ghost removed* (the pins' rule, `_tl_ghost_tids`), or not in
+## *Exist only*'s year. `has()` first: hand-drawn ways carry no `tid`. The road loop and the right-click pick both ask
+## here, so nothing is offered that is not drawn.
+func _road_left_out(way: Dictionary) -> bool:
+	return _way_not_shown(way) or (way.has("tid") and _tl_ghost_way_tids.has(int(way["tid"]))) or _tl_absent(way)
+
+
+## Whether the map draws the way of a `way_pick_all()` row now. A sea lane has only its layer's switch, as
+## `_draw_sea_chunk` has. Not for a ghost row.
+func way_drawn(way: Dictionary) -> bool:
+	if String(way["way_type"]) == "sea_lane":
+		return _show_sea_routes
+	return _show_roads and not _road_left_out(way)
+
+
 ## One polyline run of a timeline way mark -- the new-way halo or a ghost way --
 ## through the same clip-to-screen machinery as `_draw_way_segment`
 ## (`_stroke_points`, `_run_offscreen`, `_segment_chains`, `_dash_phase_track`),
@@ -4116,13 +4132,29 @@ var _faction_colors: Array[Color] = []
 ## pushed through that call several times a session with no faction change
 ## behind it, and wiping the swatches there would drop every pin back to the fallback palette until the next
 ## full refresh -- a flicker with no cause the user could see.
+##
+## **Not a content redraw** (FX-16e): the pins are the one thing here drawn in a faction's colour (`_faction_color`), so
+## only their layer is built again. `queue_redraw()` rebuilt the rivers, lanes, roads and labels too, on every tick of a
+## dragged colour: 52 of its 77 ms on a 2048 x 1536 world. Unchanged colours redraw nothing. A new reader of
+## `_faction_color` in another layer must be added to `_redraw_pins`; `_dragcost_probe.gd` counts the layers a tick rebuilds.
 func set_faction_colors(colors: Array) -> void:
 	var out: Array[Color] = []
 	for c in colors:
 		out.append(c as Color)
+	if out == _faction_colors:
+		return
 	_faction_colors = out
 	_refresh_styled_factions()
-	queue_redraw()
+	_redraw_pins()
+
+## Builds the settlement layer again in this frame, and no other cached layer. For a change of the pins' colour alone: a
+## change of what is drawn or where must `queue_redraw()`, since names, roads and labels are laid out around the pins.
+func _redraw_pins() -> void:
+	if _layers.is_empty() or not is_inside_tree():
+		queue_redraw()   ## nothing drawn yet: the first draw builds every layer
+		return
+	_visible_local = _visible_local_rect()
+	_build_now("settlements", _desired_key("settlements"))
 
 ## One faction's swatch. `0` is Unclaimed and has no faction colour at all;
 ## a `faction` past the pushed table falls back to the frozen six, which is
@@ -5053,9 +5085,11 @@ var _faction_custom: Array = []
 
 ## Pushes `get_factions()`' `color_custom` column (`ViewportHost.refresh_faction_colors()`).
 func set_faction_custom(flags: Array) -> void:
+	if flags == _faction_custom:
+		return
 	_faction_custom = flags.duplicate()
 	_refresh_styled_factions()
-	queue_redraw()
+	_redraw_pins()
 
 
 ## `"none"` (no pin keys in the treatment), `"full"`, `"lightness"` or
@@ -7196,17 +7230,8 @@ func _draw_roads_chunk(rect: Rect2, idx: int, count: int) -> void:
 		var points: PackedVector2Array = _road_points_drawn(way, town_shown)
 		if points.size() < 2:
 			continue
-		## Type filter and both LOD gates -- one predicate, shared with the
-		## ghost-way pass below so a ghost never shows where its living
-		## counterpart would not. See `_way_not_shown`.
-		if _way_not_shown(way):
-			continue
-		## *Ghost removed*: a live way the cursor's year dropped is drawn
-		## once, as its ghost below -- the pins' rule (`_tl_ghost_tids`).
-		## `has()` first: hand-drawn ways carry no `tid` (see `get_roads`).
-		if way.has("tid") and _tl_ghost_way_tids.has(int(way["tid"])):
-			continue
-		if _tl_absent(way):   ## *Exist only*; a `continue`, so `wi` still names the way in the trade load
+		## A `continue`, so `wi` still names the way in the trade load.
+		if _road_left_out(way):
 			continue
 		var style: Dictionary = way_style_for(String(way["way_type"]))
 		var load_k := _trade_width_k(wi)

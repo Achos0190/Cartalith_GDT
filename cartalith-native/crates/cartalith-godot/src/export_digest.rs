@@ -167,7 +167,7 @@ fn snapshot_inputs(w: &GateWorld, appearance: TerrainAppearance) -> SnapshotInpu
         temperature: ws.temperature.clone(),
         rainfall: ws.rainfall.clone(),
         flow: Some(ws.flow_discharge.clone()),
-        litho: Some(LithoSource { age: ws.age_field.clone(), volcanic: ws.volcanic_field.clone(), crust: ws.crust_field.clone(), resistance: ws.resistance_field.clone(), volcanoes: ws.volcanoes.clone(), volcano_ages: w.p.volc.age_weathering }),
+        litho: Some(LithoSource::of(ws)),
         appearance,
         color_space: ColorSpace::Srgb,
         ink: ws.river_mask.clone(),

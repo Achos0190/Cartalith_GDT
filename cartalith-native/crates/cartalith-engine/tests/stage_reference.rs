@@ -214,6 +214,8 @@ fn world_lines(ws: &WorldState) -> Vec<String> {
         sea_level, field, plate_id, boundary_mask, stress_field, age_field, resistance_field, crust_field, boundary_type, shear_field,
         volcanic_field, impact_field, temperature, rainfall, flow_discharge, integrated_drainage, routing_roughness, basin_routing, channels,
         stream_order, river_mask, river_floor, gpu_stages_used, geology, volcanoes,
+        // A copy of the switch `volc.age_weathering`, not a thing a stage makes: `volcanoes` and `field` show what it did.
+        volcanoes_aged: _,
     } = ws;
     // `ChannelResult` has no `Debug`; its own fields, again with no `..`.
     let channels = channels.as_ref().map(|c| {
@@ -589,14 +591,16 @@ mod invariants {
 
     /// Protects Ruling DJ item 2 in the causal order, where a maar is dug before the rivers are traced: no river cell lies in a
     /// maar's crater. The worlds are close maps of 512 cells on which rivers did turn into maars before K4 took the vents off the
-    /// traced land. MUTATION: trace on `&st.field` instead of K4's land; red.
+    /// traced land. Each is made with lava domes and without: both are switches the user is offered, and the water a maar is sited by
+    /// must be known either way (C-2b). MUTATIONS: trace on `&st.field` instead of K4's land; `water_sites` reading the water only where `kind_dome` is
+    /// on; red.
     #[test]
     fn causal_no_river_runs_through_a_maar() {
         use cartalith_terrain::{volcano_kinds::MAAR_OUTER, EdificeKind::Maar};
         let (mut maars, mut wet) = (0, Vec::new());
-        for (seed, km) in [(1, 100.0), (4, 100.0), (12, 100.0), (11, 250.0), (17, 250.0)] {
+        for (seed, km, dome) in [(1, 100.0), (4, 100.0), (12, 100.0), (11, 250.0), (17, 250.0)].into_iter().flat_map(|(s, k)| [(s, k, true), (s, k, false)]) {
             let mut p = app(seed, km);
-            (p.gw, p.gh, p.volc.count) = (512, 328, 80);
+            (p.gw, p.gh, p.volc.count, p.volc.kind_dome) = (512, 328, 80, dome);
             resolve_peak(&mut p);
             let ws = generate(&causal(p.clone()));
             let chan = &ws.channels.as_ref().expect("rivers").chan;
@@ -604,10 +608,10 @@ mod invariants {
                 maars += 1;
                 // The crater as `late_kinds` tests it: whole cells about the site's own cell.
                 let inside = |i: usize| (((i % p.gw) as f64 - e.cx.trunc()).powi(2) + ((i / p.gw) as f64 - e.cy.trunc()).powi(2)).sqrt() <= e.r / MAAR_OUTER;
-                wet.extend((0..chan.len()).filter(|&i| chan[i] != 0 && inside(i)).map(|i| (seed, i)));
+                wet.extend((0..chan.len()).filter(|&i| chan[i] != 0 && inside(i)).map(|i| (seed, dome, i)));
             }
         }
-        assert!(maars >= 8, "only {maars} maars: nothing was checked");
+        assert!(maars >= 16, "only {maars} maars: nothing was checked");
         assert!(wet.is_empty(), "river cells in {maars} maars: {wet:?}");
     }
 

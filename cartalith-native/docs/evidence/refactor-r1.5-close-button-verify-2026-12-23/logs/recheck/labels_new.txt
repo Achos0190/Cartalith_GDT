@@ -1,0 +1,6 @@
+cbr-labels_desktop_new: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS labels: fields ["hidden by @VBoxContainer@7824"]
+  MEAS labels: focus on nothing, label 'MylabelZyx'
+  RESULT PASS  checks=2 fails=0 
+   ended 1798005506.1 library pictures on disk 0

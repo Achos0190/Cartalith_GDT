@@ -198,7 +198,10 @@ func zoom(factor: float) -> void:
 
 ## Moves the pivot by a screen drag of `d` physical pixels, so the ground under
 ## the pointer follows it (at the pivot's depth).
+## The pivot stays over the world; one that is past the edge (`View3DScene.move_view_to` put it there) may
+## come back, not go farther, so that a drag does not begin with a jump.
 func pan_px(d: Vector2, view_h_px: float) -> void:
+	var was := Vector2(pivot_x, pivot_z)
 	var m := metres_per_px(view_h_px)
 	var c := cos(yaw)
 	var s := sin(yaw)
@@ -207,7 +210,8 @@ func pan_px(d: Vector2, view_h_px: float) -> void:
 	## moves it toward screen-up.
 	pivot_x += (-d.x * c - d.y * s) * m
 	pivot_z += (d.x * s - d.y * c) * m
-	_clamp_pivot()
+	pivot_x = clampf(pivot_x, minf(0.0, was.x), maxf(world_w_m, was.x))
+	pivot_z = clampf(pivot_z, minf(0.0, was.y), maxf(world_h_m, was.y))
 
 ## Orbits by `dyaw` and tilts by `dpitch` radians. Tilting leaves top-down for
 ## Orbit, since an orthographic camera has no pitch (§3.9's two modes).

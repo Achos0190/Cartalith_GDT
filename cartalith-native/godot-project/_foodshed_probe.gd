@@ -106,7 +106,7 @@ func _ready() -> void:
 	## 1. No row. The one case the owner's standing condition is about: dashed
 	## with its reason, never blank and never silently skipped.
 	var t := _render(null)
-	_expect("no row", t, ["—", "civ_food_shed()", "ECONOMY_SCOPE.md"])
+	_expect("no row", t, ["—", "no figures for this settlement"])
 	if t.strip_edges().is_empty():
 		_bad("no row: drew nothing at all -- a blank field is exactly what is forbidden")
 
@@ -148,8 +148,8 @@ func _ready() -> void:
 	over["over_by"] = 1599.0
 	_expect("unsustainable", _render(over), [
 		"Population 14%s000 when the match ran, over the ceiling by 1%s599." % [SEP, SEP],
-		"A diagnostic, not a correction",
-		"_civApplyFoodShedCeilings is not ported",
+		"A warning only",
+		"nothing here makes the settlement smaller",
 	])
 
 	TradeStore._food_shed = saved

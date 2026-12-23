@@ -1,0 +1,7 @@
+cbr-typedel_desktop_new: PASS exit=0 wall=32s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS typedel after Delete: windows [Delete place?] focus on nothing
+  MEAS typedel after Enter: towns 220 -> 219, first town 'Hurngarngarnhaskcairn', windows []
+  MEAS typedel after Undo: towns 219
+  RESULT PASS  checks=2 fails=0 
+   ended 1798005463.6 library pictures on disk 0

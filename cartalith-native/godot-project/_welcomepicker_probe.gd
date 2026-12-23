@@ -306,9 +306,7 @@ func _gallery_check(dlg) -> void:
 		"got %d cells for %d worlds" % [all_cells, STAGED.size()])
 	dlg._set_scope("recent")
 	await _frames(2)
-	_check("gallery: three scope chips", chips.size() == 3, "got %s" % [chips.keys()])
-	_check("gallery: Shared is disabled and says why",
-		(chips["shared"] as Button).disabled and (chips["shared"] as Button).tooltip_text != "")
+	_check("gallery: two scope chips, no dead Shared (Ruling LC item 42)", chips.size() == 2 and not chips.has("shared"), "got %s" % [chips.keys()])
 	_check("gallery: Open selected starts disabled with a reason",
 		dlg._open_btn.disabled and dlg._open_btn.tooltip_text != "",
 		"tooltip='%s'" % dlg._open_btn.tooltip_text)

@@ -1,0 +1,6 @@
+FLOW note 76 rows
+FLOW note map [P: (368.0, 164.0), S: (592.0, 546.0)], free of it [P: (378.0, 174.0), S: (572.0, 536.0)], dock [P: (960.0, 164.0), S: (320.0, 546.0)]
+FLOW FAIL premise: four icons and four ruins under water  -- [[(219.0, 47.0), (227.0, 72.0), (40.0, 64.0), (62.0, 65.0)], [(227.0, 72.0)], [(227.0, 72.0)]]
+FLOW note threed needs a window
+FLOW note picture needs a window
+FLOW RESULT 600 checks, 1 failed (tablet)

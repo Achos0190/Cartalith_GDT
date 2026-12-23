@@ -1,0 +1,19 @@
+desktop before, 10 rows: 8 texts in view, weakest 3.7 : 1 ('WAITING LIST'), overlaps 0 LOOK
+desktop after, 10 rows: 11 texts in view, weakest 5.9 : 1 ('Nothing selected'), overlaps 0 ok
+desktop before, 74 rows: 8 texts in view, weakest 3.7 : 1 ('WAITING LIST'), overlaps 0 LOOK
+desktop after, 74 rows: 11 texts in view, weakest 5.9 : 1 ('Nothing selected'), overlaps 0 ok
+desktop after: a row pressed, its place ringed: 11 texts in view, weakest 5.9 : 1 ('Nothing selected'), overlaps 0 ok
+desktop after: a town put down with the list open: 11 texts in view, weakest 5.9 : 1 ('Town  pop 1\u202f229  Aurelia'), overlaps 0 ok
+tablet before, 10 rows: 8 texts in view, weakest 3.7 : 1 ('WAITING LIST'), overlaps 0 LOOK
+tablet after, 10 rows: 6 texts in view, weakest 5.9 : 1 ('Nothing selected'), overlaps 0 ok
+tablet before, 74 rows: 8 texts in view, weakest 3.7 : 1 ('WAITING LIST'), overlaps 0 LOOK
+tablet after, 74 rows: 6 texts in view, weakest 5.9 : 1 ('Nothing selected'), overlaps 0 ok
+tablet after: a row pressed, its place ringed: 6 texts in view, weakest 5.9 : 1 ('Nothing selected'), overlaps 0 ok
+tablet after: a town put down with the list open: 7 texts in view, weakest 5.9 : 1 ('Town  pop 1\u202f229  Aurelia'), overlaps 0 ok
+phone before, 10 rows: 11 texts in view, weakest 3.9 : 1 ('WAITING LIST'), overlaps 0 LOOK
+phone after, 10 rows: 5 texts in view, weakest 7.6 : 1 ('This world has no settlement t'), overlaps 0 ok
+phone before, 74 rows: 11 texts in view, weakest 3.9 : 1 ('WAITING LIST'), overlaps 0 LOOK
+phone after, 74 rows: 5 texts in view, weakest 7.6 : 1 ('This world has no settlement t'), overlaps 0 ok
+phone after: a row pressed, its place ringed: 5 texts in view, weakest 7.6 : 1 ('This world has no settlement t'), overlaps 0 ok
+phone after: a town put down with the list open: 5 texts in view, weakest 7.6 : 1 ('This world has no settlement t'), overlaps 0 ok
+PASS

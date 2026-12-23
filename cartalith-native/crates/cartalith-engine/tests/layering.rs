@@ -988,7 +988,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 664 + 243: R1.5 AK-1, the land digest (`field_digest`) and its tests: the atlas key follows the heights.
     ("bake_bridge.rs", 907),
     ("bank_site.rs", 1900),
-    ("border_harness.rs", 592),
+    // +7: R1.5 SW-1, a test asks for a seat on its own land and takes another seed, with the reasons.
+    ("border_harness.rs", 599),
     ("bugsweep_seed707.rs", 212),
     ("campaign_bridge.rs", 12),
     ("chronos_bridge.rs", 123),
@@ -1019,14 +1020,16 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("export_stream.rs", 931),
     // +4 and +6: the re-record notes of the dome cap (Ruling LC item 35), comments only. +4 and +6 again: those of the seam
     // fixes and the maths calls (RX-07, RX-08, FX-10b/c; Ruling LC items 32 and 37).
-    ("fh_r2_baseline.rs", 1388),
+    // +5 and +10: the re-record notes of R1.5 SW-1, comments only.
     // + 1: R1.5 C-8 (as `lib.rs`).
-    ("g1_baseline.rs", 1301),
+    ("fh_r2_baseline.rs", 1393),
+    ("g1_baseline.rs", 1311),
     ("gate_world.rs", 73),
     ("gen_watch.rs", 216),
     ("geojson_apply.rs", 893),
     ("geojson_bridge.rs", 78),
-    ("geology_save.rs", 456),
+    // +11: R1.5 SW-1, a world records how its volcanoes were stamped (`WorldState::volcanoes_aged`, saved with the table).
+    ("geology_save.rs", 467),
     ("icon_bridge.rs", 1938),
     ("icon_bridge/brush.rs", 5),
     ("icon_bridge/generate.rs", 151),
@@ -1057,8 +1060,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 8706 + 4: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)] mod world_digest;` and its comment.
     // 8710 + 91: R1.5 FX-08a (as `regen_keep.rs`).
     // + 3: `mod seam_wiring_tests` and its note (RX-07, RX-08), test-only.
+    // + 10: R1.5 SW-1, `port_candidates_move_onto_the_shore` gets a world of its own, test-only.
     // + 17: R1.5 C-8 (REFACTOR_PLAN.md): the rock a civilisation was placed on, on `CivData` and `KeptCiv`, and the one reader of it.
-    ("lib.rs", 8821),
+    ("lib.rs", 8831),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1069,34 +1073,44 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("lod_tile_bench.rs", 169),
     // +42: R1.5 C-5 (REFACTOR_PLAN.md): the snapshot carries whether the world's volcanoes were aged, its fingerprint reads
     // their years, and the test of it. The law itself is in `cartalith_terrain::volcano_age`.
-    ("lod_worker.rs", 3855),
+    // +39: R1.5 SW-1, a world records how its volcanoes were stamped: `LithoSource::of`, and the test that the tiles follow the years.
+    ("lod_worker.rs", 3894),
     ("measure_bridge.rs", 1185),
     // 587 + 2: R1.5 FX-08a (as `regen_keep.rs`).
     ("name_style_bridge.rs", 589),
     ("ops_bridge.rs", 106),
     ("pack.rs", 1539),
     ("paint_bridge.rs", 2411),
-    ("param_catalogue.rs", 432),
-    ("params.rs", 2867),
+    // +4: R1.5 SW-1, the three switches (REFACTOR_PLAN.md D-2).
+    ("param_catalogue.rs", 436),
+    // Raised from 2867 by R1.5: the load rule of its fixes (`R15_FIXES`, `settle_fixes`; `REFACTOR_PLAN.md` D-2).
+    // +32: R1.5 SW-1, the three switches' defaults, rows and lists.
+    ("params.rs", 2931),
     ("peak_refit_harness.rs", 1089),
     ("poi_bridge.rs", 436),
+    // R1.5 shell-small (Ruling LC item 43): the empty namespace struct of a new bridge file; the total stays under its ceiling.
+    ("popout_close.rs", 7),
     ("print_gamut.rs", 662),
     ("print_gamut_tests.rs", 221),
     ("print_sheet.rs", 583),
     ("progress_bridge.rs", 8),
     // 9976 + 90: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `save_and_reopen_for_tests` (`ReopenedForTests`).
     // 10066 + 461: R1.5 FX-08a (as `regen_keep.rs`).
-    // + 10: R1.5 C-8 (as `lib.rs`): its member in the project file, and a test's view of that document.
-    ("project_bridge.rs", 10537),
+    // 10527 + 22: R1.5 SW-1, a world records how its volcanoes were stamped: the save round trip of it.
+    // + 15: R1.5 C-8 (as `lib.rs`): its member in the project file, and a test's view of that document. (Its own pin said + 10: five lines of
+    // headroom under the pin of its branch, which the exact count of SW-1 had taken up.)
+    ("project_bridge.rs", 10564),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
     ("regen_bridge.rs", 185),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): what a same-seed regenerate keeps. Here because its rules read `CivData`, `PlaceExtras`,
     // `FactionRoster` and `SculptEditor`, which are still this crate's; it moves with them (T2-d).
-    ("regen_keep.rs", 1462),
+    // 1462 + 2: R1.5 FX-08c (Ruling LC item 40): `Flag::at`, where a waiting settlement stood, so that the list beside the map can show it.
+    ("regen_keep.rs", 1464),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): its unit tests.
-    ("regen_keep_tests.rs", 758),
+    // 758 + 1: R1.5 FX-08c: its check.
+    ("regen_keep_tests.rs", 759),
     // 0 + 329: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
     ("regen_turn.rs", 329),
     ("region_edit_bridge.rs", 39),
@@ -1148,8 +1162,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("world_art.rs", 315),
     // New: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness itself, a `#[cfg(test)]` module (cdylib-only crate, so not `tests/`).
     // 758 + 3: R1.5 FX-08a (as `regen_keep.rs`). + 52: R1.5 C-2, one digest line per parameter (`param_lines`) and its test, asked for by the preparation's review.
+    // 813 + 6: R1.5 SW-1, a world records how its volcanoes were stamped: its line.
     // + 3: R1.5 C-8 (as `lib.rs`).
-    ("world_digest.rs", 816),
+    ("world_digest.rs", 822),
     ("world_summary.rs", 129),
     // + 1: R1.5 C-8 (as `lib.rs`).
     ("zero_factions_tests.rs", 370),

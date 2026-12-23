@@ -388,8 +388,8 @@ func _run() -> void:
 	await _press("economy")
 	var eco := _pane("economy")
 	var eco_text := _text_of(eco).to_lower()
-	_ok("BUILD economy owns Currency, Tariffs and the Not-built note",
-		eco_text.contains("currency") and eco_text.contains("tariffs") and eco_text.contains("not built"), eco_text.left(200))
+	_ok("BUILD economy owns Currency and Tariffs, without a not-built note (Ruling LC item 42)",
+		eco_text.contains("currency") and eco_text.contains("tariffs") and not eco_text.contains("not built"), eco_text.left(200))
 	_ok("BUILD economy keeps the Currency_<key> and Tariff_<id> node names",
 		eco.find_child("Currency_name", true, false) != null
 		and eco.find_child("Currency_symbol", true, false) != null
@@ -402,12 +402,12 @@ func _run() -> void:
 	await _press("history")
 	var hpane := _pane("history")
 	var hinputs := _count(hpane, func(n): return n is LineEdit or n is TextEdit or n is OptionButton or n is CheckBox or n is ColorPickerButton or n is SpinBox or n is Range)
-	_ok("BUILD history builds its Linked notes and Manual entries sections and carries no input control",
-		_text_of(hpane).to_lower().contains("linked notes") and _text_of(hpane).to_lower().contains("manual entries")
-		and hpane.find_child("HistoryManualNotBuilt", true, false) != null and hinputs == 0, "inputs=%d" % hinputs)
+	_ok("BUILD history builds its Linked notes section, says nothing about manual entries and carries no input control",
+		_text_of(hpane).to_lower().contains("linked notes") and not _text_of(hpane).to_lower().contains("manual entries")
+		and hinputs == 0, "inputs=%d" % hinputs)
 	await _press("relations")
-	_ok("BUILD relations builds a non-empty pane naming Relations, Faith and the not-built Diplomacy line",
-		_text_of(_pane("relations")).to_lower().contains("faith") and _text_of(_pane("relations")).contains("Diplomacy: not built"),
+	_ok("BUILD relations builds a non-empty pane naming Relations and Faith, without a not-built line",
+		_text_of(_pane("relations")).to_lower().contains("faith") and not _text_of(_pane("relations")).contains("not built"),
 		_text_of(_pane("relations")).left(200))
 
 	# -- LAZY, the order the fetches happen in ------------------------------------
@@ -715,16 +715,16 @@ func _run_entry_points(ids: Array) -> void:
 	_fr.open(fa, "identity")
 	await _frames(6)
 	var ipane := _pane("identity")
-	_ok("FH9 hub carries the identity-colour jump and the emblem 'not built' note (moved off the category)",
+	_ok("FH9 hub carries the identity-colour jump and no 'not built' note",
 		ipane != null and ipane.find_child("PaintLink", true, false) is Button
-		and ipane.find_child("EmblemNotBuilt", true, false) != null
+		and ipane.find_child("EmblemNotBuilt", true, false) == null
 		and _text_of(ipane).contains("Colour"), _text_of(ipane).left(160))
 	await _press("history")
 	var hpane2 := _pane("history")
 	_ok("FH9 hub carries Linked notes with its open button and the 'what Cartalith fills in' prose",
 		hpane2 != null and hpane2.find_child("HistoryVaultOpen", true, false) is Button
 		and hpane2.find_child("HistoryVaultFillNote", true, false) != null
-		and _text_of(hpane2).to_lower().contains("history, notes and lore"), _text_of(hpane2).left(160))
+		and _text_of(hpane2).to_lower().contains("history and lore"), _text_of(hpane2).left(160))
 	_fr.hide()
 	await _frames(2)
 	await _park(fb, park_tab)
@@ -1026,7 +1026,7 @@ func _fold_check_card(tag: String, fid: int) -> void:
 		not row.is_empty() and txt.contains("Culture profile — %s" % String(row.get("name", "?"))), txt.left(160))
 	var aff := String(row.get("terrain_affinity", ""))
 	_ok("%s: terrain theme read from terrain_affinity (%s)" % [tag, aff],
-		txt.contains("Terrain theme: %s." % aff.capitalize()) if aff != "" else txt.contains("No terrain theme"), txt.left(260))
+		txt.contains("Terrain theme: %s." % aff.capitalize()) if aff != "" else txt.contains("no land it prefers"), txt.left(260))
 	var fc := int(row.get("faction_count", 0))
 	_ok("%s: the reach line states faction_count (%d)" % [tag, fc], txt.contains("%d faction" % fc))
 	var matches: Array = ex.matches
@@ -1609,7 +1609,7 @@ func _run_territory_tab(ids: Array) -> void:
 	for r in inf.get("factions", []):
 		if int((r as Dictionary).get("id", -1)) == fa:
 			mine = r
-	var want_reach := "Reach: %s cells, %s on a frontier; mean reach %.1f, mean contest %.3f" % [
+	var want_reach := "Reach: %s cells, %s on a frontier; average reach %.1f, average contest %.3f" % [
 		_fr._thousands(int(mine.get("cells", 0))), _fr._thousands(int(mine.get("frontier_cells", 0))),
 		float(mine.get("mean_influence", 0.0)), float(mine.get("mean_contested", 0.0))]
 	_ok("FH4 the influence reach line is this faction's engine row", not mine.is_empty() and inf_text.contains(want_reach),
@@ -1623,7 +1623,7 @@ func _run_territory_tab(ids: Array) -> void:
 			continue
 		want_nb += 1
 		var other := String(b.get("b_name", "?")) if a_is else String(b.get("a_name", "?"))
-		var w := "%s -- %s frontier cells, mean contest %.3f" % [other, _fr._thousands(int(b.get("cells", 0))), float(b.get("mean_contested", 0.0))]
+		var w := "%s: %s frontier cells, average contest %.3f" % [other, _fr._thousands(int(b.get("cells", 0))), float(b.get("mean_contested", 0.0))]
 		if not inf_text.contains(w):
 			nb_ok = false
 	_ok("FH4 every border this faction takes part in is listed, naming the OTHER side", nb_ok)
@@ -1733,8 +1733,8 @@ func _run_territory_tab(ids: Array) -> void:
 		_fr._rebuild_inspector()
 		await _frames(6)
 		var chip := _pane("territory").find_child("StaleClaimsChip", true, false) as Label
-		_ok("FH4 the stale chip appears and names the engine's reason", chip != null and chip.text.contains("Claims may be stale")
-			and chip.text.contains(String((_bridge.stale_stages().get("civ", {}) as Dictionary).get("reason", "?")).replace("_", " ")),
+		_ok("FH4 the stale chip appears and names the engine's reason", chip != null and chip.text.contains("Claims may be out of date")
+			and chip.text.contains(EngineBridge.stale_reason(_bridge.stale_stages().get("civ", {"reason": "?"}))),
 			chip.text if chip != null else "<none>")
 		await _shot("%s_territory_stale" % ("phone" if _phone else "desktop"))
 		_bridge.civ_delete_settlement(idx)
@@ -1873,7 +1873,7 @@ func _run_economy_relations(ids: Array) -> void:
 	var treat := _count(rel, func(n): return n is Button and (String((n as Button).text).to_lower().contains("treaty")
 		or String((n as Button).text).to_lower().contains("declare") or String((n as Button).text).to_lower().contains("alliance")))
 	_ok("FH6 no treaty / war / alliance control", treat == 0, str(treat))
-	_ok("FH6 one honest Diplomacy: not built line", _text_of(rel).count("Diplomacy: not built") == 1)
+	_ok("FH6 no not-built line (Ruling LC item 42)", _text_of(rel).count("not built") == 0)
 	# Economy link.
 	var lnk: Button = null
 	if card_b != null:
@@ -2364,21 +2364,10 @@ func _run_history_tab(ids: Array) -> void:
 		and _named_like(hp, "HistoryChange_").is_empty()
 		and no_year_zero.search(_text_of(hp)) == null
 		and not _text_of(body).contains("held"), _text_of(body))
-	_ok("FH8 NOTIMELINE the manual-entries line and the vault row are still there",
-		hp.find_child("HistoryManualNotBuilt", true, false) != null
-		and hp.find_child("HistoryVaultOpen", true, false) != null)
+	_ok("FH8 NOTIMELINE the vault row is still there", hp.find_child("HistoryVaultOpen", true, false) != null)
 	_ok("FH8 NO-EDIT (no timeline) no edit control on the pane", _history_violations(hp).is_empty(),
 		str(_history_violations(hp)))
 	await _shot("%s_history_notimeline" % form)
-
-	# ----------------------------------------------------- the manual-entries line
-	var manual := hp.find_child("HistoryManualNotBuilt", true, false) as Label
-	_ok("FH8 MANUAL one honest line: not built, and why (no precedence rule)",
-		manual != null and manual.text.begins_with("Not built") and manual.text.contains("which wins"),
-		manual.text if manual != null else "missing")
-	var msec := hp.find_child("HistoryManual", true, false)
-	_ok("FH8 MANUAL its section holds nothing but that line (no control)",
-		msec != null and _count(msec, func(n): return n is Button or n is LineEdit or n is TextEdit or n is Range) == 0)
 
 	# -------------------------------------------------------------- the fixture
 	var base: Array = _bridge.settlements()
@@ -2816,7 +2805,7 @@ func _on_polity_moved_seen() -> void:
 func _move_dialogs() -> Array:
 	var all: Array = []
 	_collect_of(_app, all, ConfirmationDialog)
-	return all.filter(func(d): return (d as ConfirmationDialog).title == "Move polity?" \
+	return all.filter(func(d): return (d as ConfirmationDialog).title == "Move to another faction?" \
 		and not (d as Node).is_queued_for_deletion())
 
 
@@ -3296,7 +3285,7 @@ func _run_religions() -> void:
 		lib != null and picker != null and picker.get_parent().get_parent() == lib.get_parent()
 		and picker.get_parent().get_index() < lib.get_index())
 	_ok("R1 ... and it says plainly that a custom religion behaves as its base",
-		lib != null and _text_of(lib).contains("behaves as its base religion except for the beliefs you set"),
+		lib != null and _text_of(lib).contains("works like its base religion, except for the beliefs you set"),
 		_text_of(lib).left(300) if lib != null else "none")
 	_ok("R1 ... with an honest empty state", _r1_node("ReligionsEmpty") != null)
 

@@ -948,14 +948,22 @@ func _apply_river_paint() -> void:
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	## A dialog that opens during a pan gets the button's release instead of this node, and the map then followed the mouse
+	## with no button down once it closed. Opening takes the focus from the main window, so a pan ends there.
+	get_window().focus_exited.connect(func(): _panning = false)
 
 	## `_camera`'s own logical `size` always equals the viewport's real size
 	## (full-rect, same as before) -- `scale`/`position` handle zoom/pan on top
 	## of that, which is why `overlay`'s existing `_displayed_rect()` fit-scale
 	## math (written entirely in its own local space) needed no changes at all
 	## to keep working under a scaled parent.
+	##
+	## Its size is set by hand (`_fit_camera`) and not by full-rect anchors: with those, writing `position` works the size out
+	## anew from the parent's, and while this node is out of the tree, as during a change of form, the parent counts as 0 x 0.
+	## After a few quick changes the map was then ten times too large, or gone (2026-12-23).
 	_camera = Control.new()
-	_camera.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_camera.size = size
+	resized.connect(_fit_camera)   # before every other listener: they measure what is fitted to it
 	_camera.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_camera)
 
@@ -2050,7 +2058,9 @@ func _kill_tap_zoom() -> void:
 ## name in the part of the map its own window leaves free (`label_manager_window.gd::_seek`). `Vector2.INF`, the
 ## default, is the centre, so every other caller is unchanged. Either way the map is kept covering the node
 ## (`_keep_map_covering`), so the cell may land short of `at` near a world edge; `grid_to_view` says where it is.
-func move_view_to(gx: float, gy: float, at: Vector2 = Vector2.INF) -> void:
+## `within` (this node's coordinates; the whole node when empty) is all the map has to cover: where a dock or a sheet lies over
+## the rest, no void can show there, and holding the map to it would hold a place under the sheet (the waiting list, FX-08c).
+func move_view_to(gx: float, gy: float, at: Vector2 = Vector2.INF, within := Rect2()) -> void:
 	var rect: Rect2 = overlay.displayed_rect()
 	if rect.size.x <= 0.0:
 		return
@@ -2060,9 +2070,14 @@ func move_view_to(gx: float, gy: float, at: Vector2 = Vector2.INF) -> void:
 	var local := rect.position + Vector2((gx + 0.5) / float(g.x), (gy + 0.5) / float(g.y)) * rect.size
 	## The plate (map plus frame, Ruling LA (a)) is what may cover the view: a town in the map's edge cells can be
 	## brought nearer the centre, with the frame beside it, rather than stopping at the map's own edge.
-	_camera.position = _keep_map_covering((size * 0.5 if at == Vector2.INF else at) - local * _zoom, _plate_rect(rect))
+	_camera.position = _keep_map_covering((size * 0.5 if at == Vector2.INF else at) - local * _zoom, _plate_rect(rect),
+		within if within.has_area() else Rect2(Vector2.ZERO, size))
 	_update_lod()
 
+
+## Keeps the camera node as large as this one. Never moves it.
+func _fit_camera() -> void:
+	_camera.size = size
 
 ## The size this node had at its last resize, for `_keep_view_centre_on_resize()`; `Vector2.ZERO` before the first.
 var _fit_size_last := Vector2.ZERO
@@ -2163,15 +2178,16 @@ func _draw_plate_frame() -> void:
 ## user's own pan, pinch and wheel zoom stay unclamped, exactly as before, so the view can still be dragged
 ## past an edge on purpose. `rect` is the plate in the camera's own space (`_plate_rect`: the map plus the frame drawn
 ## outside it since Ruling LA (a); the map alone without a frame), so the frame may show but never the void past it.
-func _keep_map_covering(pos: Vector2, rect: Rect2) -> Vector2:
+## `area` is what has to stay covered, the node or a part of it.
+func _keep_map_covering(pos: Vector2, rect: Rect2, area: Rect2) -> Vector2:
 	var out := pos
 	for axis in 2:
 		var lo: float = rect.position[axis] * _zoom   # the map's near edge with the camera at offset 0
 		var span: float = rect.size[axis] * _zoom
-		if span >= size[axis]:
-			## Near edge must not pass the node's near edge (pos + lo <= 0); far edge must not stop short of the
-			## node's far edge (pos + lo + span >= size).
-			out[axis] = clampf(pos[axis], size[axis] - lo - span, -lo)
+		if span >= area.size[axis]:
+			## Near edge must not pass the area's near edge (pos + lo <= start); far edge must not stop short of the
+			## area's far edge (pos + lo + span >= end).
+			out[axis] = clampf(pos[axis], area.end[axis] - lo - span, area.position[axis] - lo)
 	return out
 
 ## `_viewFill()` (reference 13294) -- the default/reset view, which in this app
@@ -2321,11 +2337,18 @@ func set_context_pick_3d(cb: Callable) -> void:
 	_context_pick_3d = cb
 
 ## The measure tool's chain as the 3D view draws it (`View3D.set_marks_source`): the points while Measure is the armed
-## tool's, none otherwise; `closed` in Area mode. `GlobalTools` holds the chain (`measure_points()`).
+## tool's, none otherwise; `closed` in Area mode. `GlobalTools` holds the chain (`measure_points()`). `ring` is the waiting
+## list's (`ToolOverlay.place_ring`), `Vector2.INF` without one.
 func _measure_marks_3d() -> Dictionary:
 	if _armed_tool_3d.call() != "measure":
-		return {}
-	return {"points": GlobalTools.measure_points(), "closed": GlobalTools.measure_mode() == "area"}
+		return {"ring": tool_overlay.place_ring}
+	return {"points": GlobalTools.measure_points(), "closed": GlobalTools.measure_mode() == "area", "ring": tool_overlay.place_ring}
+
+## Shows or hides the waiting list's ring, in 2D and 3D. For the project's picture only, which is not the list's.
+func show_place_ring(on: bool) -> void:
+	tool_overlay.ring_layer.visible = on
+	if _view3d != null:
+		_view3d.ring_layer.visible = on
 
 ## Which tool is armed, asked of the app (`app.gd` sets it); "" before it does. Keeps this node ignorant of the app.
 var _armed_tool_3d: Callable = func() -> String: return ""
@@ -3749,7 +3772,6 @@ func refresh() -> void:
 		_bridge.set_river_view_size(size)
 	map_view.texture = _bridge.color_texture()
 	territory_view.texture = _bridge.territory_texture()
-	province_view.texture = _bridge.province_boundary_texture(overlay.layer_visible("coast"))
 	## A picked view survives a regenerate: same view id, new world's data.
 	## `set_debug_layer` clears itself if the new world cannot answer it.
 	set_debug_layer(_debug_view)
@@ -3762,9 +3784,7 @@ func refresh() -> void:
 	## Ruling GO's O4: the drawn border line rides with the territory wash.
 	if overlay.has_method("set_border_lines"):
 		overlay.set_border_lines(_bridge.border_lines())
-	## Ruling HR: the province line, with the provinces layer.
-	if overlay.has_method("set_province_lines"):
-		overlay.set_province_lines(_bridge.province_lines(), province_view.texture == null)
+	_refresh_province_lines()
 	## Ruling HV: the coastline, after the borders it must not double.
 	_refresh_coast_lines()
 	refresh_urban_boxes()
@@ -4012,14 +4032,24 @@ func refresh_settlement_traits() -> void:
 ## Re-reads what the claim grid draws, after an edit that moved claimed cells, without `refresh()`'s camera reset: the
 ## wash, the national border lines, and the coast (whose runs along a border are left out of the stroke, so its trace is
 ## marked stale and made again when next drawn). The wash alone was refreshed until 2026-12-22, so after a faction was
-## removed or the Timeline's year changed, the lines still ran round the claims of before. The province lines are not
-## here: a claim edit does not move provinces.
+## removed or the Timeline's year changed, the lines still ran round the claims of before. The province lines come too
+## (FX-16d): they are the seams INSIDE a faction's land, so every claim edit can move them, and Recompute, a place that
+## changes faction with its land, a sphere made a faction and Clear territory cut the provinces themselves anew.
 func refresh_territory() -> void:
 	if not _engine_readable():
 		return
 	territory_view.texture = _bridge.territory_texture()
 	overlay.set_border_lines(_bridge.border_lines())
+	_refresh_province_lines()
 	_refresh_coast_lines()
+
+## Ruling HR: reads the province line again, in the one of its two forms this world has: smoothed polylines, or the raster
+## of a world whose provinces do not follow the terrain (`province_boundary_texture`, null for the others). The caller must
+## have checked `_engine_readable()`.
+func _refresh_province_lines() -> void:
+	province_view.texture = _bridge.province_boundary_texture(overlay.layer_visible("coast"))
+	if overlay.has_method("set_province_lines"):
+		overlay.set_province_lines(_bridge.province_lines(), province_view.texture == null)
 
 ## Push the bridge's faction colours, and which of them the user picked by hand (Ruling BX item 2),
 ## into the overlay. The custom flags go first so the restyle `set_faction_colors()` runs already

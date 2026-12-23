@@ -1322,6 +1322,26 @@ mod tests {
         }
     }
 
+    /// Protects: the same canyon running from the north-east to the south-west keeps its bed too, and its water passes on over
+    /// four neighbours at every step. MUTATION: `corners` looking only along the other diagonal, which fills it; red.
+    #[test]
+    fn a_canyon_from_north_east_to_south_west_keeps_its_bed() {
+        let n = 12;
+        let bed = |k: usize| 0.60 - 0.01 * k as f32;
+        let mut f = vec![0.80f32; n * n];
+        let at = |k: usize| k * n + (n - 1 - k);
+        (0..n).for_each(|k| f[at(k)] = bed(k));
+        breach_belt_valleys(n, n, &mut f, &vec![FLANK_FLANK; n * n], 0.42, 0.05);
+        for k in 0..n {
+            assert!((f[at(k)] - bed(k)).abs() < 1e-5, "bed {k}: {} for {}", f[at(k)], bed(k));
+        }
+        for k in 1..n - 2 {
+            // The cells west of bed `k` and south of it, which are the two beside the step to bed `k + 1`.
+            let step = f[at(k) - 1].min(f[at(k) + n]);
+            assert!(step <= f[at(k)] && step >= f[at(k + 1)], "step {k} is shut or a pit: {step}");
+        }
+    }
+
     /// Protects: a hollow without a way out over a corner is treated as in the reference's order, and no wall is cut down to the
     /// sea, so an inlet never opens over a corner. MUTATION: `sea_bits + 1` to `0`; red.
     #[test]

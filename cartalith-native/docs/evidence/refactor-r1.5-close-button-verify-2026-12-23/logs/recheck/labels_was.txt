@@ -1,0 +1,6 @@
+cbr-labels_desktop_was: PASS exit=0 wall=11s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS labels: fields ["hidden by @VBoxContainer@7824"]
+  MEAS labels: focus on LineEdit 'MylabelZyxab', label 'MylabelZyxab'
+  RESULT PASS  checks=2 fails=0 
+   ended 1798005517.0 library pictures on disk 0

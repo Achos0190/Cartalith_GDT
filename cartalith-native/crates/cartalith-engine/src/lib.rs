@@ -716,13 +716,14 @@ pub struct VolcanismParams {
     /// **Volcanoes age** (`REFACTOR_PLAN.md` C-5; owner Ruling LC item 11, CO-1, CO-3 and CO-5): every volcano is
     /// weathered by its own recorded years (`cartalith_terrain::volcano_age`): an old one lower, rounder, gullied, its
     /// crater or caldera filled; one under 10 000 years as built. Domes and maars by their parent's years; the deep-zoom
-    /// furrows by the same rule. Placement, draws, `volcanic_field` and the ages themselves do not move. On a planet it
+    /// furrows by the same rule. Placement, draws and the ages themselves do not move, and neither does
+    /// `volcanic_field`, except where a supervolcano stands: its worn rim has softer scallops, so the edge of its volcanic rock moves. On a planet it
     /// also lets a dome or a maar be sited across the map's seam (NQ-6, Ruling LC item 19), so those worlds move once.
     /// Acts with `edifice_model` and `morphometry`; inert without them, and on the reference's cone.
     ///
-    /// **`false` here and, until the owner has seen its frames (OG-2, OG-10), in the app too** (`DECISIONS.md` §7p, the
-    /// R1.5 amendment: `REFACTOR_PLAN.md` D-2). No `params::PARAMS` row until it is switched on: a row would write
-    /// `false` into every project saved meanwhile.
+    /// **`false` here** (the goldens' baseline), **`true` in every world of the app since SW-1** (2026-12-23, Ruling LC item 35), saved
+    /// ones included at their next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Which rule stamped the land a
+    /// world has is `WorldState::volcanoes_aged`, never this. Temporary (Ruling LE).
     pub age_weathering: bool,
 }
 
@@ -764,8 +765,8 @@ pub struct CraterParams {
     /// [`Self::age`] then sets the wear speed (0.5 the owner's choice, 0 slowest, never none); and on a world with no causal belt the
     /// land levelling leaves the craters' relief alone. Inert without [`Self::physical_model`].
     ///
-    /// **`false` here and in the app** until its switch-on commit (approved, Ruling LC item 34). It has no `PARAMS` row on purpose: a row
-    /// would write `false` into every project saved meanwhile (`REFACTOR_PLAN.md` D-2). Temporary (Ruling LE).
+    /// **`false` here** (the goldens' baseline), **`true` in every world of the app since SW-1** (2026-12-23, Ruling LC item 34), saved
+    /// ones included at their next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
     pub own_age: bool,
 }
 
@@ -2165,9 +2166,8 @@ pub struct WorldParams {
     /// surface processes run in. On, `tails::tail_causal`: erosion, the climate of the eroded land, the ice, the repairs, the young
     /// volcano forms, then the rivers, then the closing climate. Off, `tails::tail_reference`, the reference's.
     ///
-    /// **Off here** (the goldens' baseline, `DECISIONS.md` §7p) and off in the app too until the owner has seen its frames (OG-10).
-    /// Until then it has no `PARAMS` row: a row would write `false` into every project saved meanwhile, and such a project would
-    /// keep the old order for good, against Ruling LC item 1. The commit that turns it on adds the row. Read once, by
+    /// **Off here** (the goldens' baseline), **on in every world of the app since SW-1** (2026-12-23, Ruling LC items 31, 38 and 41), saved
+    /// ones included at their next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Read once, by
     /// `generate_terrain_inner`; no stage may read it. The breach and the carve have a rule for each order and are told which by
     /// their driver (`stages::Causal`): in this one a river falls by its discharge and the distance, and the breach opens valleys
     /// that step over a corner (Ruling LC items 31 and 38).
@@ -2787,6 +2787,14 @@ pub struct WorldState {
     /// `cartalith_terrain::volcano_attr::VolcanoIndex` for the Satellite
     /// relief look's volcano colours (VA-2..VA-4).
     pub volcanoes: Option<Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
+
+    /// How the volcanoes of [`Self::volcanoes`] were stamped: `true` when each was weathered by its own years
+    /// ([`VolcanismParams::age_weathering`], C-5), `false` when they were stamped without their age, as every world made
+    /// before that rule was on. A record of the ground, so whatever draws more of it at a closer zoom (the tiles' furrows,
+    /// `edifice_pits::EdificeFrame::with_ages`) agrees with it. **Never replaced by the live parameter:** opening an old project
+    /// puts the parameter on (its next regenerate ages the volcanoes) while its stored ground stays as it was made.
+    /// `false` where there is no table, which nothing then reads.
+    pub volcanoes_aged: bool,
 }
 
 /// Why a world has no geology column. Each is a reason a reader shows; none
@@ -4559,6 +4567,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         gpu_stages_used,
         geology,
         volcanoes,
+        volcanoes_aged: p.volc.age_weathering,
     }
 }
 

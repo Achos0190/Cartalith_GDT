@@ -1,0 +1,43 @@
+Wed Dec 23 02:57:57 WEST 2026
+machine: 1.9 % CPU over 5 s; running: no build, no Godot
+
+== region 800 km (bench world)
+  r0   TOTAL ms     7315 [7218..7433] n=14   DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 wa
+  old  TOTAL ms     7366 [7128..7481] n=14   DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 wa
+  new  TOTAL ms     7508 [7300..7616] n=14   DIGEST terrain=0ea1661af214cc3c civ=6d83c248aadf3130 settlements=45 wa
+      Tectonics                old     2305 [2284..2360] n=14   new     2333 [2300..2437] n=14
+      Volcanism & impacts      old      736 [713..782] n=14   new      755 [713..839] n=14
+      Erosion                  old      449 [433..470] n=14   new     1425 [1381..1504] n=14
+      Hydrology                old      182 [170..194] n=14   new      186 [173..240] n=14
+      Climate                  old      980 [952..1035] n=14   new      191 [180..249] n=14
+      terrain total            old     4666 [4602..4738] n=14   new     4902 [4777..5054] n=14
+      civilisation             old     2699 [2460..2756] n=14   new     2598 [2447..2684] n=14
+  new / old medians 1.019;  OG-7: new median 7508 against 1.10 x the greatest r0 8176: WITHIN
+
+== planet 40 075 km
+  r0   TOTAL ms     6916 [6768..7134] n=14   DIGEST terrain=4e8658818fc66499 civ=bb8cd3c852e494a9 settlements=55 wa
+  old  TOTAL ms     7093 [7011..7213] n=14   DIGEST terrain=b9e6d91a1eeeb199 civ=6d36dbf0f97a102c settlements=55 wa
+  new  TOTAL ms     7370 [7204..7532] n=14   DIGEST terrain=05b8618c45fe2276 civ=7060ab11ee846eaa settlements=56 wa
+      Tectonics                old     2093 [2070..2146] n=14   new     2096 [2082..2153] n=14
+      Volcanism & impacts      old      595 [581..650] n=14   new      587 [575..649] n=14
+      Erosion                  old      335 [322..362] n=14   new     1072 [1045..1120] n=14
+      Hydrology                old      176 [169..207] n=14   new      185 [176..201] n=14
+      Climate                  old      776 [741..815] n=14   new      168 [158..180] n=14
+      terrain total            old     3986 [3951..4024] n=14   new     4145 [4056..4240] n=14
+      civilisation             old     3099 [3017..3200] n=14   new     3241 [3148..3363] n=14
+  new / old medians 1.039;  OG-7: new median 7370 against 1.10 x the greatest r0 7848: WITHIN
+
+== region 800 km, ice off
+  old  TOTAL ms     6935 [6728..7116] n=14   DIGEST terrain=045ea3479fef630b civ=c1dcf3ed94dba683 settlements=42 wa
+  new  TOTAL ms     7273 [7069..7382] n=14   DIGEST terrain=fa2bdbfc4de083e3 civ=1038a40abc7ed0b5 settlements=45 wa
+      Tectonics                old     2315 [2282..2343] n=14   new     2327 [2297..2378] n=14
+      Volcanism & impacts      old      712 [695..765] n=14   new      726 [710..770] n=14
+      Erosion                  old      445 [434..458] n=14   new     1156 [1114..1209] n=14
+      Hydrology                old      184 [172..207] n=14   new      181 [170..225] n=14
+      Climate                  old      538 [528..568] n=14   new      198 [184..235] n=14
+      terrain total            old     4193 [4166..4253] n=14   new     4598 [4549..4667] n=14
+      civilisation             old     2726 [2534..2878] n=14   new     2686 [2479..2782] n=14
+  new / old medians 1.049;  OG-7: new median 7273 against 1.10 x the greatest old 7828: WITHIN
+
+machine after: 2.2 % CPU
+Wed Dec 23 03:18:31 WEST 2026

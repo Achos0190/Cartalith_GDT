@@ -244,7 +244,7 @@ func _probe_history() -> void:
 		"texts=%s" % [_texts().slice(0, 14)])
 	var said := false
 	for t in _texts():
-		if String(t).find("No COMMITTED rule") >= 0:
+		if String(t).find("has not been saved yet") >= 0:
 			said = true
 	_check("and the panel says why it is absent", said)
 
@@ -382,11 +382,10 @@ func _probe_wildlife() -> void:
 			dashes += 1
 			if _ink(l) == "#5f6468":
 				ghosted += 1
-	_check("four fields are dashed rather than filled", dashes >= 4, "dashes=%d" % dashes)
 	_check("and every dash draws in --dis #5f6468", dashes == ghosted,
 		"%d of %d" % [ghosted, dashes])
 	for k in ["Elevation band", "Mean temp", "Precipitation", "Soil · drainage"]:
-		_check("'%s' is a drawn label" % k, _has_text(k))
+		_check("'%s' (never had a value) is gone" % k, not _has_text(k))
 
 	## The live half.
 	_check("Species carries the real richness",
@@ -444,12 +443,7 @@ func _probe_wildlife() -> void:
 				% all.size() + "'N more' collapse row could not be exercised")
 
 	## Flora: an absent state, not four invented chips.
-	_check("FLORA draws its absent state", _has_text("FLORA"))
-	var flora_said := false
-	for t in _texts():
-		if String(t).find("No flora roster") >= 0:
-			flora_said = true
-	_check("and says there is no flora model", flora_said)
+	_check("no flora block: there is no flora model (Ruling LC item 42)", not _has_text("FLORA"))
 
 # ============================================================= RELATIONS =====
 

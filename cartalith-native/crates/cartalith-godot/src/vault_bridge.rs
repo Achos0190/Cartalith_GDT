@@ -118,7 +118,7 @@ pub(crate) fn unresolvable_kind_report(store: &cartalith_vault::LinkStore) -> Op
     kinds.sort_unstable();
     kinds.dedup();
     Some(format!(
-        "{} of this project's {} knowledge links name an entity kind this build does not know ({}); \
+        "{} of this project's {} knowledge links belong to things this version of the app does not know ({}); \
          they are kept, listed in the vault window's overview under the name they were saved with, \
          and written back unchanged. Nothing was discarded.",
         odd.len(),
@@ -3022,7 +3022,7 @@ mod tests {
         let report = unresolvable_kind_report(&store).expect("two links are unresolvable");
         assert_eq!(
             report,
-            "2 of this project's 3 knowledge links name an entity kind this build does not know \
+            "2 of this project's 3 knowledge links belong to things this version of the app does not know \
              (river, road); they are kept, listed in the vault window's overview under the name \
              they were saved with, and written back unchanged. Nothing was discarded."
         );

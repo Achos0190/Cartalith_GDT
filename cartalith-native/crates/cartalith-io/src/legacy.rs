@@ -409,7 +409,7 @@ pub fn read_legacy(state: &Value, gw: usize, gh: usize) -> LegacyProject {
 
     for (k, c) in &poi {
         report.push(format!(
-            "state.places: {} of kind \"{k}\" not imported -- this build has no hand-placed point-of-interest record",
+            "state.places: {} of kind \"{k}\" not imported: points of interest in an older file are not turned into pins",
             plural(*c, "point", "points")
         ));
     }

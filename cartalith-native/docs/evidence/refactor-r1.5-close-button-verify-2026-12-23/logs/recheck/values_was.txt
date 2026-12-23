@@ -1,0 +1,17 @@
+cbr-values_desktop_was: PASS exit=0 wall=59s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS values town '' over 'Sevjuniana': engine 'Sevjuniana' -> 'Sevjuniana', saved=1, runs started=0, dirty after=false, windows []
+  MEAS values town '   ' over 'Sevjuniana': engine 'Sevjuniana' -> 'Sevjuniana', saved=1, runs started=0, dirty after=false, windows []
+  MEAS values town 'Q' over 'Sevjuniana': engine 'Sevjuniana' -> 'Sevjuniana', saved=1, runs started=0, dirty after=false, windows []
+  MEAS values conflict start year '' over 1200: engine 1200 -> 1200, saved=1, runs started=0, dirty after=false, windows []
+  MEAS values conflict start year '-' over 1200: engine 1200 -> 1200, saved=1, runs started=0, dirty after=false, windows []
+  MEAS values conflict start year 'abc' over 1200: engine 1200 -> 1200, saved=1, runs started=0, dirty after=false, windows []
+  MEAS values conflict start year '7' over 1200: engine 1200 -> 1200, saved=1, runs started=0, dirty after=false, windows []
+  MEAS values conflict start year '999999999' over 1200: engine 1200 -> 1200, saved=1, runs started=0, dirty after=false, windows []
+  MEAS values conflict start year '3 / 0' over 1200: engine 1200 -> 1200, saved=1, runs started=0, dirty after=false, windows []
+  MEAS values label: no field
+  MEAS values new world width: field 800.0 -> 800.0, generating=false, world 1200.0 km -> 1200.0 km, form open=true
+  MEAS values new world columns: not on screen
+  MEAS values new world seed: field 544902.0 -> 544902.0, generating=false, world 1200.0 km -> 1200.0 km, form open=true
+  RESULT PASS  checks=1 fails=0 
+   ended 1798005149.1 library pictures on disk 0

@@ -1,0 +1,116 @@
+FLOW form desktop (1600, 900)
+=== twins
+FLOW note after Undo of the deletion: [(171.0, 39.0), (172.0, 39.0), (222.0, 159.0)], icons [(171.0, 39.0), (172.0, 39.0), (222.0, 159.0)]
+FLOW FAIL the equal one moved onto the deleted one's place: the deleted one's row stays flat  -- [(171.0, 39.0), (171.0, 39.0), (222.0, 159.0)]
+FLOW FAIL and moved on: the deleted one's row does not come along  -- [(176.0, 39.0), (176.0, 39.0), (222.0, 159.0)]
+FLOW FAIL Undo of a move: the row is at the icon again  -- [[(171.0, 39.0), (172.0, 39.0), (inf, inf)], [(171.0, 39.0), (172.0, 39.0), (222.0, 159.0)]]
+FLOW note ring after it (inf, inf), chosen ''
+FLOW FAIL moved over the equal one and away: each row at its own icon  -- [(171.0, 35.0), (171.0, 35.0), (222.0, 159.0)]
+FLOW note Undo of Clear all: [(171.0, 39.0), (172.0, 39.0), (222.0, 159.0)]
+=== quick
+=== ring3d
+FLOW note region: of 13 ringed places 0 lie behind other ground
+FLOW note planet: of 13 ringed places 0 lie behind other ground
+FLOW RESULT 104 checks, 4 failed (desktop)
+
+exit 1
+FLOW form desktop (1600, 900)
+=== swap
+FLOW note form phone=false tab=waiting ring=(40.5, 64.5)
+ERROR: Couldn't open directory at path "C:/cw/f8c_scr/runs/_waitverify_probe_desktop_t1/appdata/Godot/app_userdata/Cartalith vt/Worlds".
+=== users
+FLOW note focus mode of a row 0, of its button 0
+FLOW note focus after a press: <Object#null>
+FLOW note after both are let go: _tab waiting, current inspect, scroll visible true, title 'SETTLEMENT'
+FLOW note planner open: list open true shown true, map visible true, dock [P: (1320.0, 116.0), S: (280.0, 733.0)]
+FLOW note a row pressed with the planner open: ring (40.5, 64.5), map visible true
+FLOW FAIL the press arrives: before Esc  -- [0, (1374.76, 338.0), <null>]
+FLOW note after Esc: list true
+=== icons
+FLOW note icons under water ["0", "1", "2", "3"], points ["1", "2", "3", "4"] of -1 and 4
+FLOW note names: ["Show Town 214 on the map", "Show Town 215 on the map", "Show Ruin 0 on the map", "Show Ruin 1 on the map", "Show Ruin 2 on the map", "Show Ruin 3 on the map", "Show Map icon on the map", "Show Map icon on the map", "Show Map icon on the map", "Show Map icon on the map"]
+FLOW note after deleting icon 0: 4 icon rows before, 4 now, drawn 9
+FLOW FAIL the deleted icon's own row points at nothing  -- (171.0, 39.0)
+=== rest
+FLOW note after the run that brought it back: list open false, 71 rows
+=== putback
+FLOW note undo offers: any false, label ''
+FLOW note after Undo: towns 215 -> 215, rows 73, drawn 73, hint: Nothing to undo.
+FLOW note 74 waited, 74 presses, 0 left
+FLOW note empty list: open true, text 'Nothing is waiting: everything you made is on the map.', any row '[]'
+FLOW note button after all are back: none
+=== again
+FLOW note saved parked rows 74, first { "id": 6.0, "generated": { "id": 6.0, "x": 40.0, "y": 64.0, "name": "Saesaesilvelrest", "population": 2283.0, "faction": 5.0, "kind": "town", "capital": false, "coastal": false, "suitability": 0.93673455715179, "village_seeded": false }, "place": { "id": 6.0, "x": 40.0, "y": 64.0, "name": "Town 5",
+FLOW note the same project opened with its list open: list open true, ring (inf, inf), chosen '', drawn 74 of 74
+FLOW note { "grid_w": 512, "grid_h": 328 }: kept false, rows 0, list open false, ring (inf, inf)
+FLOW note { "width_km": 1600.0 }: kept false, rows 0, list open false, ring (inf, inf)
+FLOW RESULT 138 checks, 2 failed (desktop)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+exit 1
+FLOW form desktop (1600, 900)
+=== ask
+=== waiting
+=== beside
+FLOW note 74 rows
+FLOW note map [P: (370.0, 116.0), S: (950.0, 733.0)], free of it [P: (380.0, 126.0), S: (930.0, 723.0)], dock [P: (1320.0, 116.0), S: (280.0, 733.0)]
+=== marks
+=== turned
+=== form
+=== small
+=== threed
+FLOW note 3D card [P: (382.0, 128.0), S: (460.0, 304.0)], free map [P: (380.0, 126.0), S: (930.0, 723.0)], 74 rows pressable
+=== planner
+=== rest
+=== fail
+=== center
+FLOW RESULT 277 checks, 0 failed (desktop)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+exit 0
+cb-mxlist_desktop_t1: FAIL exit=1 wall=17s frames=0 script_errors=0 fails=2
+## m:xlist desktop: RESULT FAIL  checks=20 fails=1
+   MEAS form touch=false phone=false window=(1600, 900)
+   CLOSEBTN FAIL  Esc closes the question alone, the list is as it was  -- [true, true, "place 17", 394, (89.5, 118.5), true], was [true, true, "place 17", 394, (89.5, 118.5), true]
+   MEAS xlist Back with the list alone: [true, true, "place 17", 672, (89.5, 118.5), true] windows []
+   RESULT FAIL  checks=20 fails=1
+cb-mbusylist_desktop_t1: PASS exit=0 wall=58s frames=0 script_errors=0 fails=0
+## m:busylist desktop: RESULT PASS  checks=17 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS busylist during the run: [true, true, "place 14", 0, (274.5, 543.5), true]
+   MEAS busylist during the run: [true, true, "place 3", 0, (280.5, 382.5), true]
+   MEAS busylist Back: [true, true, "place 11", 0, (341.5, 121.5), true]
+cb-mleave_desktop_t1: PASS exit=0 wall=14s frames=0 script_errors=0 fails=0
+## m:leave desktop: RESULT PASS  CLOSED BY the x  checks=5 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+cb-mpending_desktop_t1: PASS exit=0 wall=20s frames=83 script_errors=0 fails=0
+## m:pending desktop: RESULT PASS  checks=8 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS pending: one short write: { "ok": true, "written": 1, "removed": 0, "index_written": false, "pending": true, "unchanged": false } on disk 1
+cb-mflow_desktop_t1: PASS exit=0 wall=24s frames=20 script_errors=0 fails=0
+## m:flow desktop: RESULT PASS  checks=5 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS flow: Close project takes 94 ms
+   MEAS flow: Close project with 20 pictures takes 227 ms
+cb-mtypedtown_desktop_t1: PASS exit=0 wall=85s frames=0 script_errors=0 fails=0
+## m:typedtown desktop: RESULT PASS  checks=14 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS typedtown dock, Ctrl+S: names now 'SevjunianaZyx', 'Hurngarngarnhaskcairn'
+   MEAS typedtown dock, Share project: names now 'SevjunianaZyxZyx', 'Hurngarngarnhaskcairn'
+   MEAS typedtown editor, Ctrl+S: names now 'SevjunianaZyxZyx', 'HurngarngarnhaskcairnZyx'
+   MEAS typedtown editor, Share project: names now 'SevjunianaZyxZyx', 'HurngarngarnhaskcairnZyxZyx'
+cb-msaveclose_desktop_t1: PASS exit=0 wall=33s frames=0 script_errors=0 fails=0
+## m:saveclose desktop: RESULT PASS  checks=5 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+cb-mcloselist_desktop_t1: PASS exit=0 wall=17s frames=0 script_errors=0 fails=0
+## m:closelist desktop: RESULT PASS  checks=7 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+cb-world_desktop_t1: PASS exit=0 wall=85s frames=0 script_errors=0 fails=0
+## world desktop: RESULT PASS  checks=271 fails=0
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@1193, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@893
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@13154, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@893
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@13463, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@893
+cb-save_desktop_t1: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+## save desktop: RESULT PASS  CLOSED BY the x  checks=10 fails=0
+
+cb-export_desktop_t1: PASS exit=0 wall=28s frames=1 script_errors=0 fails=0
+## export desktop: RESULT PASS  checks=9 fails=0
+

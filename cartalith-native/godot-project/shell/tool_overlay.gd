@@ -81,6 +81,11 @@ var path_preview: PackedVector2Array = []
 ## never reads the engine; an empty array draws nothing. Shown once and cleared by its owner, never left on.
 var mark_outlines: Array = []
 
+## FX-08c: the place a row of the waiting list stands for, in grid cells, ringed; `Vector2.INF` draws nothing.
+var place_ring := Vector2.INF
+## What draws it: a layer of its own, so that the project's picture can be taken without it (`DccApp._capture_preview_png`).
+var ring_layer := Control.new()
+
 ## ET-D5. The armed brush tool's symmetry, drawn as an axis / centre marker so the
 ## user sees where the mirror falls BEFORE drawing. Pure presentation: this node
 ## stores what it was told (`set_symmetry`) and the options the engine is given live
@@ -136,6 +141,8 @@ const MARK_OUTLINE_COLOR := Color(0.878, 0.659, 0.251, 0.85)
 ## Screen-pixel radius of a path-preview vertex dot; slightly smaller than a
 ## measure dot so a committed ruler outranks an in-progress path. Judgement.
 const PATH_PREVIEW_POINT_RADIUS := 2.6
+## Radius of `place_ring`, screen px (dp on a phone): round a settlement's pin, not on it. A judgement.
+const PLACE_RING_R := 14.0
 ## Fill of the on-canvas drag handles.
 const HANDLE_COLOR := Color(0.549, 0.816, 1.0, 0.95)   ## `#8fd0ff`, matches the reference's own rotate-handle blue
 ## Near-black ring around a handle so it reads on both light and dark terrain.
@@ -232,6 +239,11 @@ func _crisp_end() -> void:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resized.connect(func(): queue_redraw())
+	ring_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)   # without a size nothing of it was on the screen after a zoom
+	ring_layer.draw.connect(_draw_place_ring)
+	add_child(ring_layer)
+	draw.connect(ring_layer.queue_redraw)   # zoom, size and grid are this node's: whatever draws it anew moves the ring
 	var p := get_parent() as Control
 	if p != null:
 		_camera_zoom = p.scale.x
@@ -304,6 +316,11 @@ func _expire_brush_ring() -> void:
 ## empty array clears it. Only the one armed click-chain tool may call this.
 func set_path_preview(points: PackedVector2Array) -> void:
 	path_preview = points
+	queue_redraw()
+
+## Rings the point `at` (grid cells), or nothing with `Vector2.INF`. Its owner is `RightDock._choose_waiting`.
+func set_place_ring(at: Vector2) -> void:
+	place_ring = at
 	queue_redraw()
 
 ## Replaces the Show marks outlines (an `Array` of `PackedVector2Array`s in grid cells); `[]` clears them.
@@ -383,6 +400,19 @@ func _draw_symmetry(rect: Rect2, k: float) -> void:
 func set_handles(raw: Array) -> void:
 	handles = raw
 	queue_redraw()
+
+## `ring_layer`'s drawing, in screen pixels as `_draw`'s (`_crisp_begin`).
+func _draw_place_ring() -> void:
+	if place_ring == Vector2.INF or _gw <= 0 or _gh <= 0 or overlay == null:
+		return
+	var k := maxf(_camera_zoom, 0.001)
+	ring_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0 / k, 1.0 / k))
+	draw_ring(ring_layer, _grid_to_screen(place_ring, overlay.displayed_rect(), k), PLACE_RING_R * (DccTheme.phone_scale() if DccTheme.is_phone() else 1.0))
+
+## Draws `place_ring`'s ring on `on`, at `at` with radius `r`, px: this map's, and the 3D view's (`View3DScene._draw_marks`).
+static func draw_ring(on: CanvasItem, at: Vector2, r: float) -> void:
+	on.draw_arc(at, r, 0, TAU, 48, HANDLE_OUTLINE, r * 0.4, true)
+	on.draw_arc(at, r, 0, TAU, 48, MEASURE_COLOR, r * 0.2, true)
 
 ## `k` is `_crisp_begin()`'s return: local pixels -> screen pixels. Folded in
 ## here rather than at every call site so no caller can forget it.

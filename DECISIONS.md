@@ -702,7 +702,7 @@ would be a bug; a multiplier is what keeps them distinct.
 > flags §7l-i's neighbours were holding open. Nothing above is retracted; the
 > reasoning stands, the answer changed.
 
-> **Amended 2026-12-22 (owner, Ruling LC item 20), effective when C-6b lands.** Behind `crater.own_age`, `crater.age`
+> **Amended 2026-12-22 (owner, Ruling LC item 20), in force since SW-1, 2026-12-23.** Behind `crater.own_age`, `crater.age`
 > sets the wear speed (middle as measured, never zero) and no longer multiplies the depth. With the switch off,
 > the text above holds.
 
@@ -1282,17 +1282,16 @@ fix (fixes are default behaviour, Ruling LA (ar)). Every other switch keeps the 
   FX-10b and FX-10c, first half), so that one seed gives one world on every device. `js_pow` follows the `pow` V8 ships itself, not
   the platform's one that `node` calls by default, because that one differs per device. No JS golden moves. Evidence:
   `cartalith-native/docs/evidence/refactor-r1.5-fx10bc-2026-12-22/`.
-- 2026-12-22 - **built, OFF at both boundaries: the causal order of the last stages** (owner Ruling LC items 11, 22, 31 and 38; C-2). Erosion, the
+- 2026-12-22 - **the causal order of the last stages, on in the app since SW-1 (2026-12-23)** (owner Ruling LC items 11, 22, 31, 38 and 43; C-2). Erosion, the
   climate of the eroded land, the ice, the repairs, the young volcano forms, then the rivers, then the closing climate, where the reference
-  carves its rivers in the middle and repairs after them. Approved to be switched on; that is SW-1's commit, which adds the row, and an
-  old save then regenerates with it on (the R1.5 amendment above). Until then no world has it. Keys named: `gen.causal_tail`
-  (`WorldParams::causal_tail`; no `PARAMS` row yet). Evidence: `cartalith-native/docs/evidence/refactor-r1.5-c2-verify-2026-12-22/`.
-- 2026-12-22 - **built, acts only with `causal_tail`, so OFF: how deep rivers cut, in the causal order** (owner Ruling LC items 31, 38 and 41;
+  carves its rivers in the middle and repairs after them. An old save regenerates with it on (the R1.5 amendment above). Keys named:
+  `gen.causal_tail` (`WorldParams::causal_tail`; hidden, off in `WorldParams::defaults`). Evidence: `cartalith-native/docs/evidence/refactor-r1.5-c2-verify-2026-12-22/`.
+- 2026-12-22 - **how deep rivers cut, in the causal order; acts only with `causal_tail`, so on in the app since SW-1** (owner Ruling LC items 31, 38 and 41;
   LC-31). The reference lowers a river's bed by a fixed share of the height scale at every cell, so level land gets a trench, deeper the
   closer the map. In the causal order a bed falls by the river's discharge and the distance (Lacey's regime slope) and lies a river's depth
   under its banks (Leopold and Maddock); on steeper ground it follows the ground, a valley is as wide as its river is there, and a last
   diagonal step to the sea is open. The belt breach there opens valleys that step over a corner instead of reading them as hollows and
-  filling them. No switch of its own; today's order and the goldens do not move. Evidence:
+  filling them. No switch of its own; the reference's order and the goldens do not move. Evidence:
   `cartalith-native/docs/evidence/refactor-r1.5-lc31-2026-12-22/README.md`.
 - 2026-12-23 - **built, OFF at both boundaries: a rebound lifts the beds with the land** (C-8, first half; FR-1's fault 5b). Isostatic rebound
   raised the land and left the boundary between two beds where it was, unless the rock processes were on (they are off in the app), so karst, the
@@ -1305,8 +1304,14 @@ fix (fixes are default behaviour, Ruling LA (ar)). Every other switch keeps the 
   rock contradicts. A stored civilisation keeps the rock it was placed on (`rock_column` in `entities/settlements.json`), a world without a
   column keeps the label, and the drawn map keeps it too (GF-9). Keys named: `civ.rock_column` (`CivParams::rock_column`; no `PARAMS` row
   yet). Evidence: as above.
-
-  `volc.age_weathering` (C-5) and `crater.own_age` (C-6b) are built and off in the same way; their entries come with SW-1.
+- 2026-12-23 - **SW-1: R1.5's first three fixes switched on in the app together** (owner Ruling LC items 1, 12, 31, 34, 35, 38, 41 and 43):
+  `gen.causal_tail` (the two entries of 2026-12-22 above), `crater.own_age` (C-6b: a crater starts at the measured depth for its size and wears by
+  its own age and by the ground it struck) and `volc.age_weathering` (C-5 with NQ-6: a volcano wears by its own years, by kind; a dome or a maar may
+  cross a planet's seam). On in `params::defaults`, off in `WorldParams::defaults`, so no golden moves; hidden. **They are the exception to "a save
+  without the key loads it off"**: a saved world regenerates with them whatever its save says (`params::R15_FIXES`), so a regenerate no longer gives an older
+  world back bit for bit. Until then a project keeps the land it was saved with. A world records how its volcanoes were stamped
+  (`WorldState::volcanoes_aged`), so the furrows drawn close up follow the ground and not the switch. Evidence:
+  `cartalith-native/docs/evidence/refactor-r1.5-sw1-2026-12-23/`, checked in `refactor-r1.5-sw1-verify-2026-12-23/`.
 
 ## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
 

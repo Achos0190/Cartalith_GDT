@@ -1,0 +1,125 @@
+FLOW form desktop (1600, 900)
+=== swap
+FLOW note form phone=false tab=waiting ring=(40.5, 64.5)
+=== edge
+FLOW note cell [3, 30] zoom 0.40 -> 0.40
+FLOW note cell [3, 30] zoom 116.77 -> 116.77
+FLOW note cell [243, 136] zoom 0.40 -> 0.40
+FLOW note cell [243, 136] zoom 116.77 -> 116.77
+FLOW note cell [6, 3] zoom 0.40 -> 0.40
+FLOW note cell [6, 3] zoom 116.77 -> 116.77
+FLOW note cell [228, 162] zoom 0.40 -> 0.40
+FLOW note cell [228, 162] zoom 116.77 -> 116.77
+FLOW note cell [2, 71] zoom 0.44 -> 0.44
+FLOW note cell [2, 71] zoom 129.87 -> 129.87
+FLOW note cell [253, 70] zoom 0.44 -> 0.44
+FLOW note cell [253, 70] zoom 129.87 -> 129.87
+FLOW note cell [111, 2] zoom 0.44 -> 0.44
+FLOW note cell [111, 2] zoom 129.87 -> 129.87
+FLOW note cell [250, 126] zoom 0.44 -> 0.44
+FLOW note cell [250, 126] zoom 129.87 -> 129.87
+FLOW note turned, before the run: 0 rows
+FLOW note list over a turned map: 0 pressable, text: Nothing is waiting: everything you made is on the map.
+FLOW note rows 176 before, 176 after, really new 0
+=== icons
+FLOW note icons under water ["0", "1", "2", "3"], points ["1", "2", "3", "4"] of -1 and 4
+FLOW note names: ["Show Town 214 on the map", "Show Town 215 on the map", "Show Ruin 0 on the map", "Show Ruin 1 on the map", "Show Ruin 2 on the map", "Show Ruin 3 on the map", "Show Map icon on the map", "Show Map icon on the map", "Show Map icon on the map", "Show Map icon on the map"]
+FLOW note after deleting icon 0: 4 icon rows before, 4 now, drawn 9
+FLOW FAIL the deleted icon's own row points at nothing  -- (171.0, 39.0)
+=== users
+FLOW note focus mode of a row 0, of its button 0
+FLOW note focus after a press: <Object#null>
+FLOW note after both are let go: _tab waiting, current inspect, scroll visible true, title 'SETTLEMENT'
+FLOW note planner open: list open true shown true, map visible true, dock [P: (1320.0, 116.0), S: (280.0, 733.0)]
+FLOW note a row pressed with the planner open: ring (40.5, 64.5), map visible true
+FLOW note after Esc: list true
+=== narrow
+FLOW note (1024, 600): phone=false viewport [P: (370.0, 116.0), S: (400.0, 433.0)] dock [P: (770.0, 116.0), S: (280.0, 433.0)] free [P: (380.0, 126.0), S: (380.0, 423.0)]
+FLOW note (1024, 600): zoom 0.40 -> 0.40, place at (570.0, 337.5)
+FLOW note (800, 500): phone=false viewport [P: (370.0, 116.0), S: (400.0, 359.0)] dock [P: (770.0, 116.0), S: (280.0, 359.0)] free [P: (380.0, 126.0), S: (380.0, 349.0)]
+FLOW note (800, 500): zoom 0.40 -> 0.40, place at (570.0, 300.5)
+FLOW note (640, 400): phone=false viewport [P: (370.0, 116.0), S: (400.0, 359.0)] dock [P: (770.0, 116.0), S: (280.0, 359.0)] free [P: (380.0, 126.0), S: (380.0, 349.0)]
+FLOW note (640, 400): zoom 0.40 -> 0.40, place at (570.0, 300.5)
+FLOW RESULT 189 checks, 1 failed (desktop)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+exit 1
+FLOW form phone (393, 852)
+=== swap
+FLOW note form phone=true tab=waiting ring=(40.5, 64.5)
+Cartalith: size class change requested (phone=false, (1280.0, 800.0) dp)
+=== turn
+FLOW note turn 0: scroll 2616 -> 2619, chosen 'place 73' -> 'place 73', ring (203.5, 151.5), sheet [P: (460.0, 56.0), S: (392.0, 317.0)]
+FLOW note turn 1: scroll 2616 -> 452, chosen 'place 73' -> 'place 14', ring (141.5, 28.5), sheet [P: (0.0, 401.0), S: (393.0, 300.0)]
+=== small
+FLOW note (320, 568): phone=true sheet [P: (0.0, 190.0), S: (320.0, 227.0)] free [P: (0.0, 84.0), S: (320.0, 106.0)]
+FLOW note (568, 320): phone=true sheet [P: (307.0, 56.0), S: (261.0, 244.0)] free [P: (100.0, 0.0), S: (207.0, 320.0)]
+FLOW note (360, 640): phone=true sheet [P: (0.0, 233.0), S: (360.0, 256.0)] free [P: (0.0, 84.0), S: (360.0, 149.0)]
+=== users
+FLOW note planner open: list open false shown false, map visible true, dock [P: (0.0, 233.0), S: (360.0, 256.0)]
+FLOW note header after Back 44.0 dp
+FLOW note a selection after it: sheet visible true, rect [P: (0.0, 0.0), S: (360.0, 640.0)], title 'SETTLEMENT', list frame visible false
+FLOW note domain sheet detent half -> half
+=== icons
+FLOW note icons under water ["0", "1", "2", "3"], points ["1", "2", "3", "4"] of -1 and 4
+FLOW note names: ["Show Town 214 on the map", "Show Town 215 on the map", "Show Ruin 0 on the map", "Show Ruin 1 on the map", "Show Ruin 2 on the map", "Show Ruin 3 on the map", "Show Map icon on the map", "Show Map icon on the map", "Show Map icon on the map", "Show Map icon on the map"]
+FLOW note after deleting icon 0: 4 icon rows before, 4 now, drawn 9
+FLOW FAIL the deleted icon's own row points at nothing  -- (171.0, 39.0)
+=== rest
+FLOW note after the run that brought it back: list open false, 71 rows
+FLOW RESULT 108 checks, 1 failed (phone)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+exit 1
+FLOW form tablet (1280, 800)
+=== swap
+FLOW note form phone=false tab=waiting ring=(40.5, 64.5)
+Cartalith: size class change requested (phone=true, (393.0, 852.0) dp)
+=== users
+FLOW note focus mode of a row 0, of its button 0
+FLOW note focus after a press: <Object#null>
+FLOW note after both are let go: _tab waiting, current inspect, scroll visible true, title 'SETTLEMENT'
+FLOW note planner open: list open true shown true, map visible false, dock [P: (960.0, 164.0), S: (320.0, 555.0)]
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[Node]')
+   at: users (res://_waitverify_probe.gd:444)
+=== icons
+FLOW note icons under water ["0", "1", "2", "3"], points ["1", "2", "3", "4"] of -1 and 4
+FLOW note names: ["Show Town 214 on the map", "Show Town 215 on the map", "Show Ruin 0 on the map", "Show Ruin 1 on the map", "Show Ruin 2 on the map", "Show Ruin 3 on the map", "Show Map icon on the map", "Show Map icon on the map", "Show Map icon on the map", "Show Map icon on the map"]
+FLOW note after deleting icon 0: 4 icon rows before, 4 now, drawn 9
+FLOW FAIL the deleted icon's own row points at nothing  -- (171.0, 39.0)
+=== pinned
+FLOW note left dock [P: (48.0, 164.0), S: (320.0, 386.0)] floating true pinned true, right [P: (600.0, 164.0), S: (320.0, 386.0)], map [P: (92.0, 164.0), S: (784.0, 386.0)]
+=== rest
+FLOW note after the run that brought it back: list open false, 71 rows
+=== again
+FLOW note saved parked rows 74, first { "id": 6.0, "generated": { "id": 6.0, "x": 40.0, "y": 64.0, "name": "Saesaesilvelrest", "population": 2283.0, "faction": 5.0, "kind": "town", "capital": false, "coastal": false, "suitability": 0.93673455715179, "village_seeded": false }, "place": { "id": 6.0, "x": 40.0, "y": 64.0, "name": "Town 5",
+FLOW note the same project opened with its list open: list open true, ring (inf, inf), chosen '', drawn 74 of 74
+FLOW note { "grid_w": 512, "grid_h": 328 }: kept false, rows 0, list open false, ring (inf, inf)
+FLOW note { "width_km": 1600.0 }: kept false, rows 0, list open false, ring (inf, inf)
+=== putback
+FLOW note undo offers: any false, label ''
+FLOW note after Undo: towns 215 -> 215, rows 73, drawn 73, hint: Nothing to undo.
+FLOW note 74 waited, 74 presses, 0 left
+FLOW note empty list: open true, text 'Nothing is waiting: everything you made is on the map.', any row '[]'
+FLOW note button after all are back: none
+=== edge
+FLOW note cell [3, 30] zoom 0.40 -> 0.40
+FLOW note cell [3, 30] zoom 116.77 -> 116.77
+FLOW note cell [243, 136] zoom 0.40 -> 0.40
+FLOW note cell [243, 136] zoom 116.77 -> 116.77
+FLOW note cell [6, 3] zoom 0.40 -> 0.40
+FLOW note cell [6, 3] zoom 116.77 -> 116.77
+FLOW note cell [228, 162] zoom 0.40 -> 0.40
+FLOW note cell [228, 162] zoom 116.77 -> 116.77
+FLOW note cell [2, 71] zoom 0.40 -> 0.40
+FLOW note cell [2, 71] zoom 116.77 -> 116.77
+FLOW note cell [253, 70] zoom 0.40 -> 0.40
+FLOW note cell [253, 70] zoom 116.77 -> 116.77
+FLOW note cell [111, 2] zoom 0.40 -> 0.40
+FLOW note cell [111, 2] zoom 116.77 -> 116.77
+FLOW note cell [250, 126] zoom 0.40 -> 0.40
+FLOW note cell [250, 126] zoom 116.77 -> 116.77
+FLOW note turned, before the run: 0 rows
+FLOW note list over a turned map: 0 pressable, text: Nothing is waiting: everything you made is on the map.
+FLOW note rows 176 before, 176 after, really new 0
+FLOW RESULT 292 checks, 1 failed (tablet)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+exit 1

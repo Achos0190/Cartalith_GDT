@@ -931,6 +931,9 @@ fn app_params_world(seed: i32, km: f64, gw: usize, gh: usize, today: bool) -> Wo
     p.gh = gh;
     p.tect.seed = seed;
     p.map_width_km = km;
+    // R1.5's three fixes (SW-1, 2026-12-23) stay OFF here: every GF bar was measured on the reference's order with the older
+    // craters and volcanoes, and this harness's own replay of the pipeline is of that order.
+    (p.causal_tail, p.crater.own_age, p.volc.age_weathering) = (false, false, false);
     // The orogen relief term (Ruling CU item 1, 2026-10-19) stays OFF here:
     // every GF bar in `GEOLOGY_FIRST_SCOPE.md` was measured on the app's
     // smooth-belt world, and this harness's test-side replay of the pipeline
@@ -2828,6 +2831,7 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
         gpu_stages_used: Vec::new(),
         geology: cartalith_engine::Geology::Column(Box::new(column)),
         volcanoes,
+        volcanoes_aged: p.volc.age_weathering,
     }
 }
 
@@ -3298,6 +3302,7 @@ fn fixture_world(z0: Vec<f32>, col: GeologyColumn, sea: f64) -> WorldState {
         gpu_stages_used: Vec::new(),
         geology: cartalith_engine::Geology::Column(Box::new(col)),
         volcanoes: None,
+        volcanoes_aged: false,
     }
 }
 

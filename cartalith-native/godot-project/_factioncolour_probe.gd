@@ -146,6 +146,13 @@ func _agree(after: String) -> void:
 		and (fresh == null or wash.get_image().get_data() == fresh.get_image().get_data()))
 	_ok("%s: the border lines are the engine's" % after, ov._border_lines == app.bridge.border_lines(),
 		"%d lines against %d" % [ov._border_lines.size(), app.bridge.border_lines().size()])
+	## FX-16d: the province lines, or their raster on a world whose provinces do not follow the terrain.
+	var raster: Texture2D = app.viewport.province_view.texture
+	var want_raster: Texture2D = app.bridge.province_boundary_texture(ov.layer_visible("coast"))
+	_ok("%s: the province lines are the engine's" % after, ov._province_lines == app.bridge.province_lines()
+		and (raster == null) == (want_raster == null)
+		and (raster == null or raster.get_image().get_data() == want_raster.get_image().get_data()),
+		"%d lines against %d" % [ov._province_lines.size(), app.bridge.province_lines().size()])
 
 
 ## Frame pixels of the map within a small distance of `c` (0.04 a channel: anti-aliased edges are left out), with the
@@ -325,6 +332,22 @@ func _run() -> void:
 				await _click((dlg as ConfirmationDialog).get_ok_button())
 		_ok("− Remove last removed one", bridge.civ_faction_count() == count - k, str(bridge.civ_faction_count()))
 		await _agree("removed (%d)" % (k + 1))
+
+	# -- FX-16d: Recompute civilisation, after a province lost its seat -----------------------
+	## Every other city and town goes, so the provinces they were the seats of are drawn anew. Pressed by the dock's own button.
+	for i in range(bridge.settlements().size() - 1, -1, -1):
+		if i % 2 == 1 and String(bridge.settlements()[i]["kind"]) in ["city", "town"]:
+			bridge.civ_delete_settlement(i)
+	ws._on_civ_edited()
+	await _agree("the seats deleted")
+	var seams: Array = bridge.province_lines()
+	ws._recompute_btn.pressed.emit()
+	await get_tree().create_timer(0.5).timeout
+	while ws._recompute_btn != null and is_instance_valid(ws._recompute_btn) and ws._recompute_btn.disabled:
+		await get_tree().create_timer(0.25).timeout
+	_ok("control: Recompute moved the engine's province lines", not seams.is_empty() and seams != bridge.province_lines(),
+		"%d lines, then %d" % [seams.size(), bridge.province_lines().size()])
+	await _agree("Recompute civilisation")
 
 	# -- a sphere made a faction, undone, redone -------------------------------------------
 	while bridge.civ_faction_count() > 0:

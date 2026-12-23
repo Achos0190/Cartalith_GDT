@@ -558,7 +558,7 @@ func _rebuild_trade() -> void:
 	## it. Tax and four of the five power axes remain undrawn.
 	DccWidgets.note(body,
 		"Each settlement's own surplus and shortfall against its hinterland. Faction totals "
-		+ "(territory, population, food, exports and imports) are under Civilization ▸ "
+		+ "(territory, population, food, exports and imports) are under CIVIL ▸ "
 		+ "Economy ▸ By faction.")
 	body.add_child(DccTheme.rule())
 	_header_row(body, ["Settlement", "Exports", "Imports"])

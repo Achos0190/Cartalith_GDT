@@ -24,7 +24,7 @@ class_name LlmKnowledge
 ## validate, cache a result across requests, or log a note's text.
 
 const _GENERATING := "A world is generating; the knowledge base is not available until it finishes."
-const _NO_BUILD := "This build of the Cartalith library has no knowledge base."
+const _NO_BUILD := "This version of Cartalith has no knowledge base."
 
 
 ## `LlmStream.knowledge_plan` for the current settings: `{ok, world, vault, pre, tools, note, hosted}`.

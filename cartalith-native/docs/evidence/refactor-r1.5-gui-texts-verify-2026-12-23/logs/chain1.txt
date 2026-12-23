@@ -1,0 +1,8 @@
+new__ctxcard_probe_desktop exit 0 34s script_errors 0 FAIL lines 0
+new__ctxcard_probe_tabletbig exit 0 41s script_errors 0 FAIL lines 0
+new__eh1_probe_phoneeh exit 0 25s script_errors 0 FAIL lines 0
+new__sh_probe_phone exit 0 29s script_errors 0 FAIL lines 0
+new__polity_probe_desktop exit 0 25s script_errors 0 FAIL lines 0
+new__popout_settings_probe_pdesk exit 1 108s script_errors 0 FAIL lines 13
+new__popout_settings_probe_ptab exit 1 93s script_errors 0 FAIL lines 5
+new__popout_settings_probe_pphone exit 1 99s script_errors 0 FAIL lines 4

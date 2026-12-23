@@ -1,0 +1,11 @@
+cbr-popout_desktop_new: PASS exit=0 wall=22s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS popout visible=true native=true
+  MEAS popout x, no question: heard=1 visible=false
+  MEAS popout question embedded=true its parent is the pop-out=true
+  MEAS popout x with its question open: heard=0 pop-out visible=true question open=true
+  MEAS main x with the pop-out's question open: asked, drawn in the main window=true in the pop-out=false
+  MEAS popout x beside a main dialog: heard=1 visible=false, dialog still open=true
+  MEAS main x in a run beside a pop-out: asked=true pop-out muted=true question muted=false in the main window=true
+  RESULT PASS  checks=2 fails=0 
+   ended 1798005431.1 library pictures on disk 0

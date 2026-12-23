@@ -1,0 +1,161 @@
+
+running 1 test
+test sv::sv_load ... LD|furrows|ages false furrows 1.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (123,39), running hash 43a4c86f667d9bca
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (493,159), running hash 9e1b484c4139ca55
+LD|furrows|ages true furrows 0.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (123,39), running hash 5c5cc86f667d9bca
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (493,159), running hash 91e7484c4139ca55
+LD|PASS|control: the tiles read the record|seed 24601: tile hash age-blind 9e1b484c4139ca55, with ages 91e7484c4139ca55
+LD|PASS|old project, save says false: opens complete|seed 24601: complete None
+LD|PASS|old project, save says false: the three are on after opening|causal true crater true volc true
+LD|PASS|old project, save says false: the land is as made|seed 24601
+LD|PASS|old project, save says false: the record says unstamped|volcanoes_aged false
+LD|furrows|ages false furrows 1.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (123,39), running hash 43a4c86f667d9bca
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (493,159), running hash 9e1b484c4139ca55
+LD|PASS|old project, save says false: the tiles look as made, under the live switches on|9e1b484c4139ca55 against 9e1b484c4139ca55
+LD|furrows|ages false furrows 1.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (123,39), running hash 43a4c86f667d9bca
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (493,159), running hash 9e1b484c4139ca55
+LD|PASS|old project, save says false: saved and reopened, still unstamped, same land, same tiles|seed 24601
+LD|PASS|old project, save says false: the second save writes the fixes true|Some(Bool(true))
+LD|PASS|old project, save says false: regenerated, it is the new world of its seed, not its old land|moved cells 49042
+LD|PASS|old project, save says false: the export's rock inputs say unstamped|
+LD|PASS|old project, save says false, regenerated, saved: reopens stamped|status complete None
+LD|furrows|ages true furrows 0.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (123,39), running hash 244f547ef3728cee
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (493,159), running hash 1ba517035f09afbb
+LD|furrows|ages true furrows 0.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (123,39), running hash 244f547ef3728cee
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (493,159), running hash 1ba517035f09afbb
+LD|PASS|old project, save says false, regenerated, saved: its tiles are as the regenerated world's|
+LD|PASS|old project, save lacks the keys: opens complete|seed 24601: complete None
+LD|PASS|old project, save lacks the keys: the three are on after opening|causal true crater true volc true
+LD|PASS|old project, save lacks the keys: the land is as made|seed 24601
+LD|PASS|old project, save lacks the keys: the record says unstamped|volcanoes_aged false
+LD|furrows|ages false furrows 1.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (123,39), running hash 43a4c86f667d9bca
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (493,159), running hash 9e1b484c4139ca55
+LD|PASS|old project, save lacks the keys: the tiles look as made, under the live switches on|9e1b484c4139ca55 against 9e1b484c4139ca55
+LD|furrows|ages false furrows 1.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (123,39), running hash 43a4c86f667d9bca
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (493,159), running hash 9e1b484c4139ca55
+LD|PASS|old project, save lacks the keys: saved and reopened, still unstamped, same land, same tiles|seed 24601
+LD|PASS|old project, save lacks the keys: the second save writes the fixes true|Some(Bool(true))
+LD|PASS|old project, save lacks the keys: regenerated, it is the new world of its seed, not its old land|moved cells 49042
+LD|PASS|old project, save lacks the keys: the export's rock inputs say unstamped|
+LD|PASS|old project, save lacks the keys, regenerated, saved: reopens stamped|status complete None
+LD|furrows|ages true furrows 0.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (123,39), running hash 244f547ef3728cee
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (493,159), running hash 1ba517035f09afbb
+LD|furrows|ages true furrows 0.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (123,39), running hash 244f547ef3728cee
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (493,159), running hash 1ba517035f09afbb
+LD|PASS|old project, save lacks the keys, regenerated, saved: its tiles are as the regenerated world's|
+LD|PASS|today's project: reopens stamped and bit for bit|seed 24601
+LD|ODD|volcanoes_aged = string yes|status incomplete|warning true|record false|has a column false|has a volcano table false
+LD|ODD|volcanoes_aged = number 1|status incomplete|warning true|record false|has a column false|has a volcano table false
+LD|ODD|volcanoes_aged = null|status incomplete|warning true|record false|has a column false|has a volcano table false
+LD|ODD|volcanoes_aged = string true|status incomplete|warning true|record false|has a column false|has a volcano table false
+LD|ODD|volcanoes_aged = array|status incomplete|warning true|record false|has a column false|has a volcano table false
+LD|ODD|volcanoes_aged = false|status complete|warning false|record false|has a column true|has a volcano table true
+LD|ODD|volcanoes_aged absent from a stamped project|status complete|warning false|record false|has a column true
+LD|ODD|volcanoes table absent but the flag true|status complete|warning false|record false|volcano table false
+LD|furrows|ages false furrows 1.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (66,99), running hash 6cd1e7d1fb3767f8
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (265,399), running hash 0cc8f2bbc63c2dba
+LD|furrows|ages true furrows 0.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (66,99), running hash 7329e7d1fb3767f8
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (265,399), running hash 0334f2bbc63c2dba
+LD|PASS|control: the tiles read the record|seed 9137: tile hash age-blind 0cc8f2bbc63c2dba, with ages 0334f2bbc63c2dba
+LD|PASS|old project, save says false: opens complete|seed 9137: complete None
+LD|PASS|old project, save says false: the three are on after opening|causal true crater true volc true
+LD|PASS|old project, save says false: the land is as made|seed 9137
+LD|PASS|old project, save says false: the record says unstamped|volcanoes_aged false
+LD|furrows|ages false furrows 1.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (66,99), running hash 6cd1e7d1fb3767f8
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (265,399), running hash 0cc8f2bbc63c2dba
+LD|PASS|old project, save says false: the tiles look as made, under the live switches on|0cc8f2bbc63c2dba against 0cc8f2bbc63c2dba
+LD|furrows|ages false furrows 1.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (66,99), running hash 6cd1e7d1fb3767f8
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (265,399), running hash 0cc8f2bbc63c2dba
+LD|PASS|old project, save says false: saved and reopened, still unstamped, same land, same tiles|seed 9137
+LD|PASS|old project, save says false: the second save writes the fixes true|Some(Bool(true))
+LD|PASS|old project, save says false: regenerated, it is the new world of its seed, not its old land|moved cells 46876
+LD|PASS|old project, save says false: the export's rock inputs say unstamped|
+LD|PASS|old project, save says false, regenerated, saved: reopens stamped|status complete None
+LD|furrows|ages true furrows 0.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (66,99), running hash eeb393d14427ddc5
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (265,399), running hash d8247824fffa51a9
+LD|furrows|ages true furrows 0.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (66,99), running hash eeb393d14427ddc5
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (265,399), running hash d8247824fffa51a9
+LD|PASS|old project, save says false, regenerated, saved: its tiles are as the regenerated world's|
+LD|PASS|old project, save lacks the keys: opens complete|seed 9137: complete None
+LD|PASS|old project, save lacks the keys: the three are on after opening|causal true crater true volc true
+LD|PASS|old project, save lacks the keys: the land is as made|seed 9137
+LD|PASS|old project, save lacks the keys: the record says unstamped|volcanoes_aged false
+LD|furrows|ages false furrows 1.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (66,99), running hash 6cd1e7d1fb3767f8
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (265,399), running hash 0cc8f2bbc63c2dba
+LD|PASS|old project, save lacks the keys: the tiles look as made, under the live switches on|0cc8f2bbc63c2dba against 0cc8f2bbc63c2dba
+LD|furrows|ages false furrows 1.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (66,99), running hash 6cd1e7d1fb3767f8
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (265,399), running hash 0cc8f2bbc63c2dba
+LD|PASS|old project, save lacks the keys: saved and reopened, still unstamped, same land, same tiles|seed 9137
+LD|PASS|old project, save lacks the keys: the second save writes the fixes true|Some(Bool(true))
+LD|PASS|old project, save lacks the keys: regenerated, it is the new world of its seed, not its old land|moved cells 46876
+LD|PASS|old project, save lacks the keys: the export's rock inputs say unstamped|
+LD|PASS|old project, save lacks the keys, regenerated, saved: reopens stamped|status complete None
+LD|furrows|ages true furrows 0.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (66,99), running hash eeb393d14427ddc5
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (265,399), running hash d8247824fffa51a9
+LD|furrows|ages true furrows 0.0000
+LD|tiles|x16 level 7 of 11, 128 per axis, volcano at tile (66,99), running hash eeb393d14427ddc5
+LD|tiles|x64 level 9 of 11, 512 per axis, volcano at tile (265,399), running hash d8247824fffa51a9
+LD|PASS|old project, save lacks the keys, regenerated, saved: its tiles are as the regenerated world's|
+LD|PASS|today's project: reopens stamped and bit for bit|seed 9137
+LD|ODD|volcanoes_aged = string yes|status incomplete|warning true|record false|has a column false|has a volcano table false
+LD|ODD|volcanoes_aged = number 1|status incomplete|warning true|record false|has a column false|has a volcano table false
+LD|ODD|volcanoes_aged = null|status incomplete|warning true|record false|has a column false|has a volcano table false
+LD|ODD|volcanoes_aged = string true|status incomplete|warning true|record false|has a column false|has a volcano table false
+LD|ODD|volcanoes_aged = array|status incomplete|warning true|record false|has a column false|has a volcano table false
+LD|ODD|volcanoes_aged = false|status complete|warning false|record false|has a column true|has a volcano table true
+LD|ODD|volcanoes_aged absent from a stamped project|status complete|warning false|record false|has a column true
+LD|ODD|volcanoes table absent but the flag true|status complete|warning false|record false|volcano table false
+LD|PASS|params.json gen.causal_tail = false|
+LD|PASS|params.json gen.causal_tail = 0|
+LD|PASS|params.json gen.causal_tail = 0.0|
+LD|PASS|params.json gen.causal_tail = "false"|
+LD|PASS|params.json gen.causal_tail = null|
+LD|PASS|params.json gen.causal_tail = []|
+LD|PASS|params.json gen.causal_tail = {}|
+LD|PASS|params.json gen.causal_tail = -1|
+LD|PASS|params.json gen.causal_tail = 1000000000.0|
+LD|PASS|params.json crater.own_age = false|
+LD|PASS|params.json crater.own_age = 0|
+LD|PASS|params.json crater.own_age = 0.0|
+LD|PASS|params.json crater.own_age = "false"|
+LD|PASS|params.json crater.own_age = null|
+LD|PASS|params.json crater.own_age = []|
+LD|PASS|params.json crater.own_age = {}|
+LD|PASS|params.json crater.own_age = -1|
+LD|PASS|params.json crater.own_age = 1000000000.0|
+LD|PASS|params.json volc.age_weathering = false|
+LD|PASS|params.json volc.age_weathering = 0|
+LD|PASS|params.json volc.age_weathering = 0.0|
+LD|PASS|params.json volc.age_weathering = "false"|
+LD|PASS|params.json volc.age_weathering = null|
+LD|PASS|params.json volc.age_weathering = []|
+LD|PASS|params.json volc.age_weathering = {}|
+LD|PASS|params.json volc.age_weathering = -1|
+LD|PASS|params.json volc.age_weathering = 1000000000.0|
+LD|PASS|params.json: no native block|
+LD|PASS|params.json: native block a string|
+LD|PASS|params.json: state null|
+LD|PASS|params.json: native block an array|
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1686 filtered out; finished in 17.75s
+

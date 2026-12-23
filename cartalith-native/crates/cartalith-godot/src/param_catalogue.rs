@@ -104,6 +104,10 @@ pub const EXCLUDED: &[&str] = &[
     "glacier_ela_draw",
     "volc.super_scalloped_rim",
     "volc.maar_water_sites",
+    // R1.5: the order of the surface processes, and how craters and volcanoes wear; on in every world of the app (`params::R15_FIXES`).
+    "gen.causal_tail",
+    "crater.own_age",
+    "volc.age_weathering",
 ];
 
 /// One line per registry group: what a user means by it, in their words (scope
@@ -143,7 +147,7 @@ pub const INERT_WHEN: &[(&str, &str, bool, &str)] = &[
     ("volc.cinder_grid_law", "volc.morphometry", true, "volcano morphometry is off"),
     ("crater.count", "crater.physical_model", false, "the physical crater model is on and sets the count"),
     ("crater.surface_age_myr", "crater.physical_model", true, "the physical crater model is off"),
-    ("geo.age", "geology_processes", true, "landform processes do not read the rock column in this build"),
+    ("geo.age", "geology_processes", true, "the landform processes this setting belongs to are off"),
     ("passes.velo_iters", "passes.velocity", true, "velocity erosion is off"),
     ("passes.velo_strength", "passes.velocity", true, "velocity erosion is off"),
     ("passes.velo_meander", "passes.velocity", true, "velocity erosion is off"),
@@ -192,7 +196,7 @@ pub const DESCS: &[(&str, &str)] = &[
     ("urban_harbour_front", "On: harbour towns are built to their water and their river runs on to the sea (current). Off: centred on the map pin. Read when drawn."),
     ("urban_river_stretch", "On: river towns of about 5 000 and up stretch along their river where the banks allow (current). Off: one square-ish box. Read when drawn."),
     ("urban_market_road_bank", "On: a river town whose map point falls in the river puts its market on the bank its roads reach (current). Off: the first dry point found. Read when drawn."),
-    ("urban_growth_water_widen", "On: a town whose ground is mostly water grows over a wider disc, up to 1.6 times (current). Off: the reference's radius. Read when drawn."),
+    ("urban_growth_water_widen", "On: a town whose ground is mostly water grows over a wider disc, up to 1.6 times (current). Off: every town keeps the normal disc. Read when drawn."),
     ("urban_river_smooth", "On: a river town's river is the same smooth curve the map draws (current). Off: the raw traced bends. Read when drawn."),
     ("urban_town_bridge_search", "On: a big river town whose bridge point fails tries other crossings so its far bank grows (current). Off: that one point only. Read when drawn."),
     ("urban_coastal_setback", "On: on a detailed map a coastal market comes to the water, set back up to 600 m only for surge, a cliff or marsh (current). Off: as before. Read when drawn."),
@@ -244,7 +248,7 @@ pub const DESCS: &[(&str, &str)] = &[
     ("volc.kind_supervolcano", "On: at most one supervolcano caldera where a hotspot sits under a continent (current). Off: none."),
     ("volc.kind_flood_basalt", "On: one dark flood-basalt plateau drawn at an old continental hotspot, no height moves (current). Off: none."),
     ("crater.count", "Raise: more impact craters. Lower: fewer; 0 gives none. Ignored while the physical crater model is on."),
-    ("crater.age", "Raise: older, shallower, infilled craters. Lower: crisp young craters with central peaks."),
+    ("crater.age", "Raise: craters wear down faster, so fewer stand out. Lower: slower, so old ones stay clearer. 0.5 is normal; 0 still wears."),
     ("crater.physical_model", "On: crater numbers and sizes follow surface age and map area (current). Off: a fixed crater count (older)."),
     ("crater.surface_age_myr", "Raise: an older surface with more, more worn craters. Lower: a young surface with few. Physical crater model only."),
     // ---- erosion
@@ -259,7 +263,7 @@ pub const DESCS: &[(&str, &str)] = &[
     ("passes.velo_strength", "Raise: the velocity pass erodes and carries more. Lower: gentler. Velocity erosion only."),
     ("passes.velo_meander", "Raise: more strongly meandering channels. Lower: straighter channels; 0 keeps them straight. Velocity erosion only."),
     ("passes.glacial", "On: glaciers carve U-shaped valleys and cirques where it is high and freezing (current). Off: no glacial carving."),
-    ("passes.glacial_snowline", "Raise: a higher snowline, less ground glaciated. Lower: ice reaches lower ground. New worlds (Ruling IQ) read it only for the drawn glacier layer."),
+    ("passes.glacial_snowline", "Raise: a higher snowline, less ground glaciated. Lower: ice reaches lower ground. New worlds use it only for the glacier layer on the map."),
     ("passes.glacial_kg", "Raise: glaciers carve deeper. Lower: lighter glacial carving. Glacial erosion only."),
     ("passes.glacial_mg", "Raise: big glaciers carve far more than small ones. Lower: carving is more even across sizes. Glacial erosion only."),
     ("passes.glacial_u_factor", "Raise: wider U-shaped glacial valleys. Lower: narrower, more V-shaped valleys. Glacial erosion only."),

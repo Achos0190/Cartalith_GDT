@@ -1,0 +1,2 @@
+DIGEST terrain=2a03108bf9bb0eef civ=e5c247c04553aad8 settlements=44 ways=59 gpu_stages_used=["plate_assignment", "base_field_blur"]
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1685 filtered out; finished in 27.58s

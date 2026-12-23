@@ -1,0 +1,1 @@
+RESULT PASS  CLOSED BY the x  checks=9 fails=0

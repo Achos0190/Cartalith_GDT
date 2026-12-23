@@ -1,0 +1,96 @@
+cbv-drag_desktop_new: PASS exit=0 wall=12s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS drag middle start zoom=3.7269 cam=(-1295.0, -999.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag middle moved zoom=3.7269 cam=(-1255.0, -999.0) pan=true tool=inspect L=false R=false ring=false win=
+  MEAS drag middle under the dialog zoom=3.7269 cam=(-1255.0, -999.0) pan=true tool=inspect L=false R=false ring=false win=Card
+  MEAS drag middle after it closed, no button held: camera MOVES  zoom=3.7269 cam=(-1340.0, -1044.0) pan=true tool=inspect L=false R=false ring=false win=
+  MEAS drag left start zoom=3.7269 cam=(-1340.0, -1044.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag left moved zoom=3.7269 cam=(-1340.0, -1044.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag left under the dialog zoom=3.7269 cam=(-1340.0, -1044.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  MEAS drag left after it closed, no button held: camera still  zoom=3.7269 cam=(-1340.0, -1044.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch start zoom=3.7269 cam=(-1340.0, -1044.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch moved zoom=3.7269 cam=(-1340.0, -1044.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch under the dialog zoom=3.7269 cam=(-1340.0, -1044.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  MEAS drag touch after it closed, no button held: camera still  zoom=3.7269 cam=(-1340.0, -1044.0) pan=false tool=inspect L=false R=false ring=false win=
+  RESULT PASS  checks=1 fails=0 
+   ended 1797993509.3
+cbv-drag_tablet_new: PASS exit=0 wall=12s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS drag middle start zoom=4.4549 cam=(-1023.0, -943.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag middle moved zoom=4.4549 cam=(-983.0, -943.0) pan=true tool=inspect L=false R=false ring=false win=
+  MEAS drag middle under the dialog zoom=4.4549 cam=(-983.0, -943.0) pan=true tool=inspect L=false R=false ring=false win=Card
+  MEAS drag middle after it closed, no button held: camera MOVES  zoom=4.4549 cam=(-1068.0, -988.0) pan=true tool=inspect L=false R=false ring=false win=
+  MEAS drag left start zoom=4.4549 cam=(-1068.0, -988.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag left moved zoom=4.4549 cam=(-1068.0, -988.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag left under the dialog zoom=4.4549 cam=(-1068.0, -988.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  MEAS drag left after it closed, no button held: camera still  zoom=4.4549 cam=(-1068.0, -988.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch start zoom=4.4549 cam=(-1068.0, -988.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch moved zoom=4.4549 cam=(-1028.0, -988.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch under the dialog zoom=4.4549 cam=(-1028.0, -988.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  MEAS drag touch after it closed, no button held: camera still  zoom=4.4549 cam=(-1028.0, -988.0) pan=false tool=inspect L=false R=false ring=false win=
+  RESULT PASS  checks=1 fails=0 
+   ended 1797993521.1
+cbv-drag_phone_new: PASS exit=0 wall=13s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=true window=(393, 852)
+  MEAS drag middle start zoom=10.4716 cam=(-1861.0, -4035.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag middle moved zoom=10.4716 cam=(-1821.0, -4035.0) pan=true tool=inspect L=false R=false ring=false win=
+  MEAS drag middle under the dialog zoom=10.4716 cam=(-1821.0, -4035.0) pan=true tool=inspect L=false R=false ring=false win=Card
+  MEAS drag middle after it closed, no button held: camera MOVES  zoom=10.4716 cam=(-1906.0, -4080.0) pan=true tool=inspect L=false R=false ring=false win=
+  MEAS drag left start zoom=10.4716 cam=(-1906.0, -4080.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag left moved zoom=10.4716 cam=(-1906.0, -4080.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag left under the dialog zoom=10.4716 cam=(-1906.0, -4080.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  MEAS drag left after it closed, no button held: camera still  zoom=10.4716 cam=(-1906.0, -4080.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch start zoom=10.4716 cam=(-1906.0, -4080.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch moved zoom=10.4716 cam=(-1866.0, -4080.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch under the dialog zoom=10.4716 cam=(-1866.0, -4080.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  MEAS drag touch after it closed, no button held: camera still  zoom=10.4716 cam=(-1866.0, -4080.0) pan=false tool=inspect L=false R=false ring=false win=
+  RESULT PASS  checks=1 fails=0 
+   ended 1797993533.9
+cbv-drag_desktop_old: PASS exit=0 wall=11s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS drag middle start zoom=3.7269 cam=(-1295.0, -999.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag middle moved zoom=3.7269 cam=(-1255.0, -999.0) pan=true tool=inspect L=false R=false ring=false win=
+  MEAS drag middle under the dialog zoom=3.7269 cam=(-1255.0, -999.0) pan=true tool=inspect L=false R=false ring=false win=Card
+  MEAS drag middle after it closed, no button held: camera MOVES  zoom=3.7269 cam=(-1340.0, -1044.0) pan=true tool=inspect L=false R=false ring=false win=
+  MEAS drag left start zoom=3.7269 cam=(-1340.0, -1044.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag left moved zoom=3.7269 cam=(-1340.0, -1044.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag left under the dialog zoom=3.7269 cam=(-1340.0, -1044.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  MEAS drag left after it closed, no button held: camera still  zoom=3.7269 cam=(-1340.0, -1044.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch start zoom=3.7269 cam=(-1340.0, -1044.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch moved zoom=3.7269 cam=(-1340.0, -1044.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch under the dialog zoom=3.7269 cam=(-1340.0, -1044.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  MEAS drag touch after it closed, no button held: camera still  zoom=3.7269 cam=(-1340.0, -1044.0) pan=false tool=inspect L=false R=false ring=false win=
+  RESULT PASS  checks=1 fails=0 
+   ended 1797994235.1
+cbv-drag_tablet_old: PASS exit=0 wall=11s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS drag middle start zoom=4.4549 cam=(-1023.0, -943.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag middle moved zoom=4.4549 cam=(-983.0, -943.0) pan=true tool=inspect L=false R=false ring=false win=
+  MEAS drag middle under the dialog zoom=4.4549 cam=(-983.0, -943.0) pan=true tool=inspect L=false R=false ring=false win=Card
+  MEAS drag middle after it closed, no button held: camera MOVES  zoom=4.4549 cam=(-1068.0, -988.0) pan=true tool=inspect L=false R=false ring=false win=
+  MEAS drag left start zoom=4.4549 cam=(-1068.0, -988.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag left moved zoom=4.4549 cam=(-1068.0, -988.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag left under the dialog zoom=4.4549 cam=(-1068.0, -988.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  MEAS drag left after it closed, no button held: camera still  zoom=4.4549 cam=(-1068.0, -988.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch start zoom=4.4549 cam=(-1068.0, -988.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch moved zoom=4.4549 cam=(-1028.0, -988.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch under the dialog zoom=4.4549 cam=(-1028.0, -988.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  MEAS drag touch after it closed, no button held: camera still  zoom=4.4549 cam=(-1028.0, -988.0) pan=false tool=inspect L=false R=false ring=false win=
+  RESULT PASS  checks=1 fails=0 
+   ended 1797994245.9
+cbv-drag_phone_old: PASS exit=0 wall=11s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=true window=(393, 852)
+  MEAS drag middle start zoom=10.4716 cam=(-1861.0, -4035.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag middle moved zoom=10.4716 cam=(-1821.0, -4035.0) pan=true tool=inspect L=false R=false ring=false win=
+  MEAS drag middle under the dialog zoom=10.4716 cam=(-1821.0, -4035.0) pan=true tool=inspect L=false R=false ring=false win=Card
+  MEAS drag middle after it closed, no button held: camera MOVES  zoom=10.4716 cam=(-1906.0, -4080.0) pan=true tool=inspect L=false R=false ring=false win=
+  MEAS drag left start zoom=10.4716 cam=(-1906.0, -4080.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag left moved zoom=10.4716 cam=(-1906.0, -4080.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag left under the dialog zoom=10.4716 cam=(-1906.0, -4080.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  MEAS drag left after it closed, no button held: camera still  zoom=10.4716 cam=(-1906.0, -4080.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch start zoom=10.4716 cam=(-1906.0, -4080.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch moved zoom=10.4716 cam=(-1866.0, -4080.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS drag touch under the dialog zoom=10.4716 cam=(-1866.0, -4080.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  MEAS drag touch after it closed, no button held: camera still  zoom=10.4716 cam=(-1866.0, -4080.0) pan=false tool=inspect L=false R=false ring=false win=
+  RESULT PASS  checks=1 fails=0 
+   ended 1797994256.8

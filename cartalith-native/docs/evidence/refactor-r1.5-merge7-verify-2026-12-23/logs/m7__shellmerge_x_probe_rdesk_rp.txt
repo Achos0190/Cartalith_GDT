@@ -1,0 +1,3 @@
+MEAS form touch=false phone=false window=(1600, 900)
+MEAS ringpic: picture (256, 198), ring-coloured pixels 3489 with the ring, 3489 without; 0 pixels differ
+RESULT PASS  checks=3 fails=0

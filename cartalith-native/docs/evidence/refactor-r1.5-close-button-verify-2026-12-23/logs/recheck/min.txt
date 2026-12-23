@@ -1,0 +1,5 @@
+cbr-min_desktop_new: PASS exit=0 wall=11s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS min: window 1, picture 256x198 mean 137 colours 34836, differs 0.00
+  RESULT PASS  checks=1 fails=0 
+   ended 1798005253.4 library pictures on disk 0

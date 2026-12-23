@@ -287,8 +287,8 @@ func _ready() -> void:
 	_ok(_groups_drawn().size() == 1,
 		"only the group that still has a row keeps its heading")
 
-	_p("--- id-only match: \"popdensity\" is an id, never a printed label ---")
-	await _type("popdensity")
+	_p("--- id-only match: \"bclass\" is an id, never a printed label ---")
+	await _type("bclass")
 	_p("live=%s overlay=%s count=%s" % [
 		str(_live_rows()), str(_overlay_rows()), _count_text()])
 	_ok(_overlay_rows().size() == 1 and _live_rows().is_empty(),

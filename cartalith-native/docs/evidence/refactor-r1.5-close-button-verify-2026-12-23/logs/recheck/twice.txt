@@ -1,0 +1,6 @@
+cbr-twice_phone_new: PASS exit=0 wall=19s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=true window=(393, 852)
+  MEAS twice in a run: generating=true
+  MEAS twice after the run [Exit Cartalith]
+  RESULT PASS  checks=5 fails=0 
+   ended 1798005644.3 library pictures on disk 0

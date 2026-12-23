@@ -158,7 +158,7 @@ static func blocked(bridge, card: Dictionary) -> String:
 	## Ruling FW item 2: the colour is written by the colour-paint tool. (E7 above is about the world's own
 	## paint layer under a HEIGHT edit; a colour mark never conflicts with it.)
 	if p.has("paint_op") and not bool(bridge.colour_paint_api):
-		return "This build has no colour-paint layer, so the colour cannot be applied."
+		return "The colour cannot be applied in this version of Cartalith."
 	return ""
 
 

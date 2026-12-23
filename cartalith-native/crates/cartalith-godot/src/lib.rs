@@ -154,6 +154,7 @@ mod param_catalogue;
 mod params;
 /// ET-E3's print (CMYK) gamut check behind `color_print_gamut`.
 mod print_gamut;
+mod popout_close;
 mod progress_bridge;
 mod project_bridge;
 mod render;
@@ -2700,21 +2701,28 @@ mod civ_pipeline_tests {
     fn world() -> &'static (cartalith_engine::WorldState, cartalith_engine::WorldParams) {
         static W: std::sync::OnceLock<(cartalith_engine::WorldState, cartalith_engine::WorldParams)> =
             std::sync::OnceLock::new();
-        W.get_or_init(|| {
-            let mut p = crate::params::defaults();
-            p.gw = 256;
-            p.gh = 192;
-            p.tect.seed = 12345;
-            p.use_gpu = false;
-            (cartalith_engine::generate_terrain(&p), p)
-        })
+        W.get_or_init(|| world_of(12345))
+    }
+
+    /// The 256x192 world of `seed`, the shipped app's parameters, CPU only.
+    fn world_of(seed: i32) -> (cartalith_engine::WorldState, cartalith_engine::WorldParams) {
+        let mut p = crate::params::defaults();
+        p.gw = 256;
+        p.gh = 192;
+        p.tect.seed = seed;
+        p.use_gpu = false;
+        (cartalith_engine::generate_terrain(&p), p)
     }
 
     /// Runs the real `compute_civilisation` over the shared 256x192 fixture world with the given
     /// faction cultures (`&[]` = default cultures) and no kept layer. Stays CPU-only because
     /// `world()` sets `use_gpu = false`.
     fn civ(p: &cartalith_engine::WorldParams, cultures: &[&str]) -> CivData {
-        let ws = &world().0;
+        civ_on(&world().0, p, cultures)
+    }
+
+    /// [`civ`] over a world of the test's own.
+    fn civ_on(ws: &cartalith_engine::WorldState, p: &cartalith_engine::WorldParams, cultures: &[&str]) -> CivData {
         let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
         compute_civilisation(
             ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, cultures, None, (&o, &w),
@@ -3281,11 +3289,14 @@ mod civ_pipeline_tests {
     /// placed towns all stayed within the reach.
     #[test]
     fn port_candidates_move_onto_the_shore() {
-        let (ws, base) = world();
+        // A world of its own: the shared one lost its only port without sea in its box when R1.5's fixes went on (SW-1, 2026-12-23). Seed 1
+        // has two, and had them before as well; of fifteen seeds tried it is the one with the most.
+        let own = world_of(1);
+        let (ws, base) = (&own.0, &own.1);
         assert!(base.civ.port_shore && base.civ.harbour_box, "premise: the app nudges ports and gates the badge");
         let mut off_p = base.clone();
         off_p.civ.port_shore = false;
-        let (on, off) = (civ(base, &[]), civ(&off_p, &[]));
+        let (on, off) = (civ_on(ws, base, &[]), civ_on(ws, &off_p, &[]));
         let placed = |c: &CivData| c.settlements.iter().filter(|s| !c.village_tids.contains(&s.tid)).cloned().collect::<Vec<_>>();
         let (on_t, off_t) = (placed(&on), placed(&off));
         // Placed towns only; on Ruling II's world (`hypsometry_ii`, 2026-11-29) this fixture founds no village or
@@ -19141,7 +19152,7 @@ fn store_sculpt_locks(ws: &mut cartalith_engine::WorldState, water: &cartalith_e
 /// - the undo history is never saved (`SAVEFILE_COMPAT.md` §16.7);
 /// - a build from before the set carries the rasters as foreign entries but
 ///   drops the `geology` member, so its re-save reopens with no column (§8.4).
-pub(crate) const ROCK_PAINT_SAVE_NOTE: &str = "Committed rock paint is saved with the project, as part of the world's geology column, and is there again when the project is reopened. Not saved: an uncommitted Rock draft (commit it before saving) and the undo history (a reopened project cannot undo the paint). A build from before 2026-10-18 opens the project without its geology column, and saving it from that build drops the column.";
+pub(crate) const ROCK_PAINT_SAVE_NOTE: &str = "Rock paint you committed is saved with the project. Not saved: a draft you did not commit, and the undo history, so a reopened project cannot undo the paint. A version of the app from before 18 October 2026 does not know rock paint: saving the project with it loses the paint.";
 
 /// The Rock picker's label for one rock: its name with its strength `s` and
 /// stream-power multiplier `κ` from `ROCK_PROPS` (the two numbers that most
@@ -22708,14 +22719,7 @@ impl WorldGen {
                 // 2048x1311 before these four were `Arc`s too. Transient
                 // (`LodSnapshot::build` drops the `LithoSource`), so it never
                 // showed in `retained_bytes`; it showed in the peak.
-                Some(lod_worker::LithoSource {
-                    age: ws.age_field.clone(),
-                    volcanic: ws.volcanic_field.clone(),
-                    crust: ws.crust_field.clone(),
-                    resistance: ws.resistance_field.clone(),
-                    volcanoes: ws.volcanoes.clone(),
-                    volcano_ages: self.params.volc.age_weathering,
-                }),
+                Some(lod_worker::LithoSource::of(ws)),
             ),
             WorldSource::Loaded(save) => (
                 save.fields.heightmap.clone(),
@@ -25466,6 +25470,8 @@ impl WorldGen {
             .map(|(group, entries)| {
                 let items: Array<VarDictionary> = entries
                     .iter()
+                    // A view no world can draw is not listed (Ruling LC item 42; OUTSTANDING R14 and R25 build them).
+                    .filter(|(id, _, _)| !sample_bridge::GAP_LAYERS.contains(id))
                     .map(|(id, label, hint)| {
                         let available =
                             refs.as_ref().map(|f| sample_bridge::layer_available(f, id)).unwrap_or(*id == "off");

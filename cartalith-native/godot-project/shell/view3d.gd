@@ -263,6 +263,8 @@ var _picker_q: Object = null
 var _bpicker: View3DPickBasic = null
 ## The measure marks' layer: a child control above the terrain that draws `_marks_source`'s cells projected onto it.
 var _marks: Control = null
+## The waiting list's ring, a layer of its own as `ToolOverlay.ring_layer` is.
+var ring_layer := Control.new()
 var _marks_source := Callable()
 var _marks_drawn := false
 ## The camera's height above the drawn ground at the last frame, and how many
@@ -335,6 +337,11 @@ func _ready() -> void:
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.draw.connect(_draw_marks)
 	add_child(_marks)
+	ring_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ring_layer.draw.connect(_draw_place_ring)
+	_marks.add_child(ring_layer)
+	_marks.draw.connect(ring_layer.queue_redraw)
 	_hold = Timer.new()
 	_hold.one_shot = true
 	_hold.timeout.connect(_on_hold)
@@ -803,6 +810,30 @@ func set_detail(d: int) -> void:
 func current_detail() -> int:
 	return _detail
 
+## Where this view's own card lies, on the screen: it hides the terrain and its marks.
+func card_rect() -> Rect2:
+	return _card.get_global_rect()
+
+## Moves the camera over the ground, at its own height and angle, so that the point `cell` lies at `at` (this node's
+## coordinates): what `ViewportHost.move_view_to` is in 2D (the waiting list, FX-08c). The sight line through `at` meets the
+## ground's height at `cell` somewhere; the camera moves by what lies between the two. The ground under the camera and its
+## clearance change with it, so the caller asks again a frame later. The camera may look past the world's edge for it: a place at
+## that edge has nothing beyond it to move over. Nothing without a world, or when `at` lies above the horizon.
+func move_view_to(cell: Vector2, at: Vector2) -> void:
+	if not _vcam.has_world():
+		return
+	var to := (cell - Vector2(0.5, 0.5)) * _vcam.cell_m   # sample and cell: `View3DCamera.enter_from_2d`
+	var y := picker_height(to.x, to.y)
+	var px := at * Vector2(_sv.size) / size
+	var eye: Array = _vcam.position()   # the camera itself stands at the origin of its own world
+	var from := Vector3(eye[0], eye[1], eye[2]) + _cam.project_ray_origin(px)
+	var way := _cam.project_ray_normal(px)
+	if way.y > -0.01:
+		return
+	var hit := from + way * (((_vcam.pivot_y if is_nan(y) else y) - from.y) / way.y)
+	_vcam.pivot_x += to.x - hit.x
+	_vcam.pivot_z += to.y - hit.z
+
 ## The 3D camera, for probes.
 func camera3d() -> Camera3D:
 	return _cam
@@ -1066,12 +1097,14 @@ func _notification(what: int) -> void:
 		_hover_due = false
 		hovered.emit(0.0, 0.0, false)
 
-## 3D-5: the measure marks follow the camera, so they are re-projected every frame they exist (both tiers).
+## 3D-5: the measure marks and the waiting list's ring follow the camera, so they are re-projected every frame they exist
+## (both tiers).
 func _redraw_marks() -> void:
 	if _marks != null and _marks_source.is_valid():
 		var mk: Dictionary = _marks_source.call()
-		if not (mk.get("points", PackedVector2Array()) as PackedVector2Array).is_empty() or _marks_drawn:
-			_marks_drawn = not (mk.get("points", PackedVector2Array()) as PackedVector2Array).is_empty()
+		var any: bool = not (mk.get("points", PackedVector2Array()) as PackedVector2Array).is_empty() or mk.get("ring", Vector2.INF) != Vector2.INF
+		if any or _marks_drawn:
+			_marks_drawn = any
 			_marks.queue_redraw()
 
 ## §3.9's input, on this node (it is `MOUSE_FILTER_STOP` and covers the map;
@@ -1348,12 +1381,20 @@ func project_cell(cell: Vector2) -> Vector2:
 		return Vector2.INF
 	return _cam.unproject_position(rel) * size / Vector2(_sv.size)
 
+## `ring_layer`'s drawing. After `_draw_marks`, which has made the picker ready.
+func _draw_place_ring() -> void:
+	var ring: Vector2 = _marks_source.call().get("ring", Vector2.INF) if _marks_source.is_valid() else Vector2.INF
+	var at := project_cell(ring) if ring != Vector2.INF else Vector2.INF
+	if at != Vector2.INF:
+		ToolOverlay.draw_ring(ring_layer, at, ToolOverlay.PLACE_RING_R * _unit)
+
 func _draw_marks() -> void:
 	if not _marks_source.is_valid() or (uses_quadtree() and _quad == null):
 		return
 	var m: Dictionary = _marks_source.call()
 	var pts: PackedVector2Array = m.get("points", PackedVector2Array())
-	if pts.is_empty():
+	var ring: Vector2 = m.get("ring", Vector2.INF)
+	if pts.is_empty() and ring == Vector2.INF:
 		return
 	if uses_quadtree() and (_picker == null or _picker_q != _quad):
 		_picker = View3DPick.new(_quad)
@@ -1426,7 +1467,7 @@ func screenshot_3d(path: String, scale: int = SHOT_SCALE, tile_max: int = SHOT_T
 		return {"ok": false, "why": "3D is not drawing terrain"}
 	var wg: Object = _bridge.get("world_gen") if _bridge != null else null
 	if path != "" and (wg == null or not wg.has_method("encode_png_srgb")):
-		return {"ok": false, "why": "this engine build has no WorldGen.encode_png_srgb() (rebuild the extension)"}
+		return {"ok": false, "why": "not available in this version of the app"}
 	_shooting = true
 	_refresh()
 	var full := Vector2i(_sv.size) * maxi(scale, 1)

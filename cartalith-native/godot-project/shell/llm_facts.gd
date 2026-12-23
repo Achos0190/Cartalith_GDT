@@ -46,7 +46,7 @@ static func read(bridge: Object, needs: Dictionary) -> Dictionary:
 		return out
 	var wg: Object = bridge.get("world_gen")
 	if wg == null or not wg.has_method("world_summary") or not wg.has_method("ecology_summary") or not wg.has_method("sample_cell"):
-		out["reason"] = "This build of the Cartalith library cannot read the world for the assistant."
+		out["reason"] = "This version of Cartalith cannot read the world for the assistant."
 		return out
 	out["grid_width"] = int(wg.call("get_width"))
 	out["grid_height"] = int(wg.call("get_height"))

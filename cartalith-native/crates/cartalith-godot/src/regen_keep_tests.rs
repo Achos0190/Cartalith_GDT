@@ -736,6 +736,7 @@ fn a_spot_the_user_built_on_is_not_shared() {
     let mut back = placed(generated(), 10);
     run(away, &mut back);
     assert_eq!(back.settlements.iter().map(|s| s.name.as_str()).collect::<Vec<_>>(), vec!["Ard", "Bel", "Mine"]);
+    assert_eq!(waiting_rows(&back.places)[0].at, Some((70, 10)), "the list says where it stood");
     assert_eq!(waiting_rows(&back.places).iter().map(|f| (f.name.as_str(), f.reason.as_str())).collect::<Vec<_>>(), vec![("Kingsport", ParkReason::Taken.sentence())]);
     // Theirs gone, the edit is back.
     back.settlements.retain(|s| s.tid != 50);

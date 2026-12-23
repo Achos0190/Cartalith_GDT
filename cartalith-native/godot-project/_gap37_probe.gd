@@ -152,7 +152,7 @@ func _ww14() -> void:
 	await _frames(8)
 	var ws = _app._world_workspace()
 	var body := _texts(ws)
-	for needle in ["Net primary productivity averages", "ecoregions carrying",
+	for needle in ["Plants grow ", " ecoregions with ",
 			"Show productivity on the map", "Show fauna on the map"]:
 		if needle in body:
 			_ok("Ecology renders: %s" % needle)
@@ -454,7 +454,7 @@ func _cv22() -> void:
 	await _frames(8)
 	var hub: Node = _app.faction_roster_window
 	var t := _texts(hub).to_lower()
-	if "linked notes" in t and "history, notes and lore" in t:
+	if "linked notes" in t and "history and lore" in t:
 		_ok("Factions ▸ History draws a Linked notes section")
 	else:
 		_bad("Factions ▸ History has no Linked notes section")

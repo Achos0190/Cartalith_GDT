@@ -636,7 +636,7 @@ func _more(box: VBoxContainer, vrow: Container, c: Dictionary, key: String, stl:
 	## width (the line edit grows with what is typed) and stands at the start of the line.
 	off.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	off.get_line_edit().expand_to_text_length = true
-	off.tooltip_text = "Added to the note's years on Import. 0 means the note's year is the engine's year (year 0 is the generated world)."
+	off.tooltip_text = "Added to the years in the note when you import. Year 0 is the generated world."
 	more.add_child(off)
 	_extras(more, c, key, stl)
 	return off

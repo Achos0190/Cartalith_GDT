@@ -1,0 +1,59 @@
+FLOW RESULT 14 checks, 0 failed (tablet)
+exit 0
+FLOW RESULT 12 checks, 0 failed (desktop)
+exit 0
+FLOW RESULT 611 checks, 0 failed (tablet)
+exit 0
+FLOW RESULT 601 checks, 0 failed (phone)
+exit 0
+FLOW RESULT 527 checks, 0 failed (desktop)
+exit 0
+== run desktop 10
+FLOW note towns 245 -> 246
+FLOW note rivers: 12334 points in view, ink at 10651; beside them, at 4060; drawn by the map's own tiles
+FLOW RESULT 1 checks, 0 failed (desktop)
+exit 0
+== run tablet 10
+FLOW note towns 245 -> 246
+FLOW note rivers: 8725 points in view, ink at 7895; beside them, at 4091; drawn by the map's own tiles
+FLOW RESULT 1 checks, 0 failed (tablet)
+exit 0
+== run phone 10
+FLOW note towns 245 -> 246
+FLOW note rivers: 2588 points in view, ink at 2405; beside them, at 753; drawn by the map's own tiles
+FLOW RESULT 2 checks, 0 failed (phone)
+exit 0
+== run desktop 74
+FLOW note towns 245 -> 246
+FLOW note rivers: 12224 points in view, ink at 10609; beside them, at 3953; drawn by the map's own tiles
+FLOW RESULT 1 checks, 0 failed (desktop)
+exit 0
+== run tablet 74
+FLOW note towns 245 -> 246
+FLOW note rivers: 8719 points in view, ink at 7845; beside them, at 3993; drawn by the map's own tiles
+FLOW RESULT 1 checks, 0 failed (tablet)
+exit 0
+== run phone 74
+FLOW note towns 245 -> 246
+FLOW note rivers: 3474 points in view, ink at 3224; beside them, at 690; drawn by the map's own tiles
+FLOW RESULT 2 checks, 0 failed (phone)
+exit 0
+== _shellc_probe.gd desktop
+SHELLC RESULT: PASS checks=42 fails=0
+exit 0
+== _shellf_probe desktop
+SHELLF RESULT: PASS checks=6 fails=0
+exit 0
+== _shellc_probe.gd tablet
+SHELLC RESULT: PASS checks=42 fails=0
+exit 0
+== _shellf_probe tablet
+SHELLF RESULT: PASS checks=6 fails=0
+exit 0
+== _shellc_probe.gd phone
+SHELLC RESULT: PASS checks=42 fails=0
+exit 0
+== _shellf_probe phone
+SHELLF RESULT: PASS checks=6 fails=0
+exit 0
+ALLDONE

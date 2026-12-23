@@ -1,0 +1,37 @@
+control -p cartalith-engine --test engine_it  []
+KILLED    C-6b world_structure_scale -- crater_own_age::craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map
+KILLED    C-6b belt_kept_only_with_hypsometry -- crater_own_age::craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map
+control -p cartalith-terrain --lib  []
+KILLED    C-6b slider_not_read -- crater_age::tests::the_slider_and_the_diffusivity_reach_the_craters
+KILLED    C-6b diffusivity_not_read -- crater_age::tests::the_slider_and_the_diffusivity_reach_the_craters
+KILLED    C-6b peak_never_worn -- crater_age::tests::the_peak_and_the_shock_mark_wear_too
+KILLED    C-6b shock_never_fades -- crater_age::tests::the_peak_and_the_shock_mark_wear_too
+KILLED    C-5 switch_never_reaches_the_stamp -- volcano_ages::every_volcano_is_as_high_as_its_years_leave_it
+KILLED    C-5 calderas_reprofiled_blind -- volcano_ages::calderas_are_cut_as_old_as_their_cones
+KILLED    C-5 seam_open_on_regional_maps -- volcano_ages::late_kinds_cross_a_planets_seam_and_no_regional_maps_edge
+KILLED    C-5 water_not_seen_across_seam -- volcano_kinds::tests::a_maar_finds_water_across_the_seam
+KILLED    C-5 pocket_fill_stops_at_seam -- volcano_kinds::tests::a_dome_by_the_seam_leaves_no_pond_behind_it
+KILLED    C-5 resurgent_dome_not_buried -- volcano_kinds::tests::an_old_caldera_is_the_aged_stamps
+KILLED    C-5 scallops_stay_crisp -- volcano_kinds::tests::a_supervolcanos_rim_is_worn_and_its_filled_depth_is_not_counted_twice
+control -p cartalith-engine --test stage_reference  []
+KILLED    C-2b water sites unknown on a world with domes off -- invariants::causal_no_river_runs_through_a_maar
+control -p cartalith-hydrology --lib  []
+KILLED    LC-31 a diagonal step across the seam is not seen -- tests::a_river_across_the_seam_is_carved_like_any_other
+KILLED    LC-31 a valley may be wider than four units -- tests::an_order_8_river_has_the_widest_valley
+KILLED    LC-31 the breach opens one diagonal only -- orogen::tests::a_canyon_from_north_east_to_south_west_keeps_its_bed
+17 mutants, 0 not killed
+
+control -p cartalith-godot --lib lod_worker []
+KILLED    C-5 tiles_keep_blind_furrows -- lod_worker::tests::the_tiles_furrows_follow_the_volcanos_years
+control -p cartalith-godot --lib geology_save []
+KILLED    SW-1 the tiles always follow the years -- project_bridge::geology_save_tests::a_reopened_world_remembers_whether_its_volcanoes_were_stamped_by_age
+KILLED    SW-1 reopening forgets the record -- project_bridge::geology_save_tests::a_reopened_world_remembers_whether_its_volcanoes_were_stamped_by_age
+KILLED    SW-1 saving claims ages -- project_bridge::geology_save_tests::a_reopened_world_remembers_whether_its_volcanoes_were_stamped_by_age
+
+The load rule's list, after the test named its keys itself (before, three of these four survived):
+control -p cartalith-godot --test params_mapping fix []
+KILLED    SW-1 load rule not applied -- an_old_save_regenerates_with_the_fixes, every_fix_switch_is_on_whatever_a_save_says
+KILLED    SW-1 gen.causal_tail not in the load rule -- an_old_save_regenerates_with_the_fixes
+KILLED    SW-1 crater.own_age not in the load rule -- an_old_save_regenerates_with_the_fixes
+KILLED    SW-1 volc.age_weathering not in the load rule -- an_old_save_regenerates_with_the_fixes
+4 mutants, 0 not killed

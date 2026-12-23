@@ -1170,7 +1170,7 @@ fn belief_from_data(
     let cols: Option<Vec<usize>> =
         doc.religions.iter().map(|r| keys.iter().position(|&(k, _)| k == r.as_str())).collect();
     let Some(cols) = cols else {
-        warnings.push(format!("{SLOT_BELIEF}: names a religion this build does not know -- {LOST}"));
+        warnings.push(format!("{SLOT_BELIEF}: names a religion this version of the app does not know: {LOST}"));
         return Vec::new();
     };
     let tids_match = doc.settlements.len() == settlements.len()
@@ -3594,7 +3594,7 @@ fn civ_from_project(data: &cartalith_io::ProjectData, n: usize, warnings: &mut V
         // wider than the old cap); a decided move is reported below.
         if !decided && sgw.min(cartalith_civ::RW_CAP_BEFORE_RULING_BT) != today_w {
             warnings.push(format!(
-                "{SLOT_WAYS}: road edges carry no grid size (saved before 2026-10-12) and nothing in the save told the old 384-wide grid from today's; read as {w} wide"
+                "{SLOT_WAYS}: this project was saved before 12 October 2026 and does not say how fine its road map is; it is read as {w} cells wide"
             ));
         }
         w
@@ -12172,6 +12172,7 @@ mod substrate_tests {
             gpu_stages_used: Vec::new(),
             geology: ws.geology.clone(),
             volcanoes: ws.volcanoes.clone(),
+            volcanoes_aged: ws.volcanoes_aged,
         }
     }
 }
@@ -12336,6 +12337,32 @@ mod geology_save_tests {
         }
     }
 
+    /// Protects: a reopened world's zoomed furrows agree with its ground (C-5; the check of C-5 and C-6b, fault 1). A project
+    /// remembers whether its volcanoes were stamped by age (`WorldState::volcanoes_aged`), and the tiles read that, never the
+    /// live switch, which opening a save turns on over a ground made without it (`params::R15_FIXES`). Both kinds go through
+    /// save, reopen, save, reopen; the one stamped without ages writes the same member as an archive from before the key.
+    /// MUTATIONS: `write_geology` passing `true`; `restore_into` leaving the record alone; `LithoSource::of` saying `true`; red.
+    #[test]
+    fn a_reopened_world_remembers_whether_its_volcanoes_were_stamped_by_age() {
+        for aged in [false, true] {
+            let (mut p, _) = world(24601, false);
+            p.volc.age_weathering = aged;
+            let ws = cartalith_engine::generate_terrain(&p);
+            let ages = |w: &cartalith_engine::WorldState| {
+                let l = crate::lod_worker::LithoSource::of(w);
+                assert!(l.volcanoes.is_some_and(|v| v.iter().any(|e| e.years.is_some())), "premise: the tiles are handed years to follow");
+                l.volcano_ages
+            };
+            assert_eq!(ages(&ws), aged, "as generated");
+            let (again, _, warning, data) = reopen(&archive(&p, &ws).0);
+            assert_eq!((ages(&again), warning), (aged, None), "reopened");
+            assert_eq!(data.geology.get("volcanoes_aged").is_some(), aged, "the key is written only where it is true");
+            // The app's next save of the old project: the live switch is on by now.
+            p.volc.age_weathering = true;
+            assert_eq!(ages(&reopen(&archive(&p, &again).0).0), aged, "saved again under the live switch");
+        }
+    }
+
     /// Protects: VA-1's save (Ruling CW, `SAVEFILE_COMPAT.md` §8.4
     /// `volcanoes`): a generated world's volcano table reopens equal, every
     /// float by bits; a world without one writes no key and reopens without
@@ -12448,7 +12475,7 @@ mod geology_save_tests {
             construction: Construction::Off,
             painted: None,
         };
-        geology_save::geology_rasters(&col, GW, GH, 1.0, Some(t)).unwrap().1.volcanoes.unwrap()
+        geology_save::geology_rasters(&col, GW, GH, 1.0, Some(t), false).unwrap().1.volcanoes.unwrap()
     }
 
     /// Protects: each `Construction` variant's encoding round-trips -- `Off`,

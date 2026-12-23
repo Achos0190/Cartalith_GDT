@@ -532,12 +532,12 @@ impl FinalizeLock {
         }
         Err(match m {
             Mutation::Generation => {
-                "This world is finalized: its atlas is baked against the current generation \
-                 parameters, so changing them would strand every baked tile. Un-finalize first."
+                "This world is finalized, so its settings are locked. Un-finalize it first: \
+                 WORLD ▸ Generate ▸ Finalize."
             }
             Mutation::HeightEdit => {
-                "This world is finalized: the baked atlas is the authoritative surface, so the \
-                 heightfield is read-only. Un-finalize first."
+                "This world is finalized, so its land is locked. Un-finalize it first: \
+                 WORLD ▸ Generate ▸ Finalize."
             }
             Mutation::Presentation => unreachable!("returned Ok above"),
         })

@@ -114,18 +114,18 @@ func unavailable_reason(layer: String) -> String:
 	## so there is nothing to show under the paint. Said rather than "no generated
 	## raster", which would be false for rock.
 	if layer.begins_with("rock_"):
-		return "no view draws the generated rock column yet (the Lithology view shows the 7 legacy classes)"
+		return "no layer shows the painted rock"
 	var view := String(ORIGINAL_VIEW.get(layer, ""))
 	if view == "":
-		return "%s has no generated raster" % layer.capitalize()
+		return "%s has no generated map to show" % layer.capitalize()
 	if not bridge.has_world:
 		return "no world yet"
 	for g in bridge.debug_layers():
 		for item in (g as Dictionary).get("items", []):
 			var d: Dictionary = item
 			if String(d.get("id", "")) == view:
-				return "" if bool(d.get("available", true)) else "the engine cannot answer %s for this world" % view
-	return "the engine has no %s view" % view
+				return "" if bool(d.get("available", true)) else "this world has no %s map" % view
+	return "this version of the app has no %s map" % view
 
 ## Bring the on-screen layer in line with the current state: shown iff a paint
 ## tool is armed, the slider is above 0 and the layer has an original. Every

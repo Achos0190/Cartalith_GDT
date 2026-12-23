@@ -727,10 +727,7 @@ func _t_sh5(_P: Vector2) -> void:
 	spy.free()
 	var mn = _app.menus
 	if mn != null and mn._stylus_popup != null:
-		mn._on_stylus_choice(mn.ID_PREF_TILT)
-		_ok(not DccSettings.pen_tilt_to_size(), "the Tilt row toggles it (on -> off)")
-		mn._on_stylus_choice(mn.ID_PREF_TILT)
-		_ok(DccSettings.pen_tilt_to_size() and mn._stylus_popup.is_item_checked(mn._stylus_popup.get_item_index(mn.ID_PREF_TILT)), "and back on, ticked")
+		_ok(mn._stylus_popup.get_item_index(mn.ID_PREF_TILT) == -1, "no Tilt row while the engine does not read the tilt (Ruling LC item 42)")
 	DccSettings.set_pen_tilt_to_size(false)
 
 # SH-6 -----------------------------------------------------------------------------------------------------------------

@@ -1,0 +1,35 @@
+10:25:29 on CPU DIGEST terrain=0ea1661af214cc3c civ=6d83c248aadf3130 settlements=45 ways=65 gpu_stages_used=[]
+10:25:52 on world 1890
+10:26:20 off CPU DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+10:26:43 off world 1890
+10:27:10 GPU DIGEST terrain=2a03108bf9bb0eef civ=e5c247c04553aad8 settlements=44 ways=59 gpu_stages_used=["plate_assignment", "base_field_blur"]
+10:27:37 planet DIGEST terrain=05b8618c45fe2276 civ=7060ab11ee846eaa settlements=56 ways=90 gpu_stages_used=[]
+10:28:05 lod export info digest-of-digests 506cbceb63a218e0 digest-of-digests 77b9b4d63b082ad4 digest-of-digests 03089b1bc6c1e6ff 
+10:28:33 seam_fit order=0 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 62 filtered out; finished in 27.11s 
+10:28:35 volcano_record order=0 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 1.55s 
+10:28:36 engine rebound, turn order=0 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.16s 
+10:29:41 seam_fit order=1 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 62 filtered out; finished in 64.69s 
+10:29:44 volcano_record order=1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 2.23s 
+10:29:45 engine rebound, turn order=1 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.21s 
+10:29:48 rock_column, seam wiring on the app's defaults test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1683 filtered out; finished in 1.38s 
+10:30:01 gf0_bars order=0 today=0 thread 'gf0_geology_harness::gf0_bars' (13816) panicked at crates\cartalith-godot\tests\params_it\gf0_geology_harness.rs:1109:13: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 169 filtered out; finished in 12.48s 
+10:30:43 gf0_bars order=0 today=1 thread 'gf0_geology_harness::gf0_bars' (17228) panicked at crates\cartalith-godot\tests\params_it\gf0_geology_harness.rs:1109:13: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 169 filtered out; finished in 40.49s 
+10:30:50 gf0 fast tests order=0 test result: ok. 13 passed; 0 failed; 19 ignored; 0 measured; 138 filtered out; finished in 7.01s 
+10:35:05 gf0_bars order=1 today=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 169 filtered out; finished in 253.69s 
+10:44:40 gf0_bars order=1 today=1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 169 filtered out; finished in 573.71s 
+10:44:45 gf0 fast tests order=1 test gf0_geology_harness::gf11_built_stage_reproduces_the_measured_arm ... FAILED test gf0_geology_harness::replica_reproduces_generate_terrain ... FAILED test gf0_geology_harness::gf11_built_stage_reproduces_the_measured_arm_today ... FAILED test gf0_geology_harness::replica_reproduces_generate_terrain_today ... FAILED test result: FAILED. 9 passed; 4 failed; 19 ignored; 0 measured; 138 filtered out; finished in 4.17s 
+11:00:19 coast test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 933.33s
+done
+11:01:17 built built params_it
+11:04:55 gf0_bars order=0 today=0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 169 filtered out; finished in 217.48s 
+11:13:43 gf0_bars order=0 today=1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 169 filtered out; finished in 526.47s 
+11:25:06 suite par_test: OK  passed 7815  failed 0  ignored 257  binaries 89  wall 683s  (workers 1, threads 3/3)  doctests 1 passed / 0 failed / 2 ignored (19 runs) 
+11:25:47 clippy 0
+11:25:48 switch test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+11:27:31 trace test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 73.52s 
+11:29:29 dll 0
+11:29:30 resave probe 0
+11:29:31 GT-save test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+11:31:54 fh_r2_baseline test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1683 filtered out; finished in 142.11s
+11:33:52 g1_baseline test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1685 filtered out; finished in 117.54s
+done2

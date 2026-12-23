@@ -271,7 +271,7 @@ pub(crate) fn restore(text: Option<&str>, doc: Option<&Value>, live_pois: &[u32]
         return t;
     };
     if v > DOC_VERSION {
-        warnings.push(format!("{SLOT}: version {v} is newer than this build reads ({DOC_VERSION}) -- kept as it is; every town is drawn from the rules"));
+        warnings.push(format!("{SLOT}: the saved town plans come from a newer version of the app ({v}; this one reads {DOC_VERSION}). They are kept as they are, and every town is drawn new"));
         t.verbatim = Some(text.to_string());
         return t;
     }

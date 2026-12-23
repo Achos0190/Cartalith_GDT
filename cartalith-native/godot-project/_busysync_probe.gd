@@ -526,7 +526,8 @@ func _leg_save_open() -> void:
 	bridge.project_saved.disconnect(on_saved)
 	_check(bool(saved_inside.get("vis", false)), "S project_saved fired inside the call with the overlay up")
 	_check(_hint().begins_with("saved"), "S status line says saved (%s)" % _hint().substr(0, 40))
-	# The thumbnail must be the map, not the card. Control: a preview captured WITH the card up.
+	# The thumbnail must be the map, not the card, also when it is captured WITH the card up (since 2026-12-23 it is drawn
+	# from the shell's own canvas). The control that a card would show is `_closebutton_probe.gd`'s leg `save`.
 	await RenderingServer.frame_post_draw
 	var ref := _png(app._capture_preview_png())
 	ov.show_busy("saving project…")
@@ -544,8 +545,8 @@ func _leg_save_open() -> void:
 	var full := Rect2(Vector2.ZERO, Vector2(ref.get_size()) if ref != null else Vector2.ONE)
 	var d_saved := _diff(ref, saved, full) if saved != null and ref != null and saved.get_size() == ref.get_size() else -1.0
 	var d_card := _diff(ref, carded, full) if carded != null and ref != null and carded.get_size() == ref.get_size() else -1.0
-	_check(d_saved >= 0.0 and d_saved < 3.0 and d_card > 10.0,
-		"S the saved preview.png is the map, not the card: diff to a card-free capture %.1f (< 3), card-up control %.1f (> 10)" % [d_saved, d_card])
+	_check(d_saved >= 0.0 and d_saved < 3.0 and d_card >= 0.0 and d_card < 3.0,
+		"S the saved preview.png is the map, not the card: diff to a card-free capture %.1f (< 3), captured with the card up %.1f (< 3)" % [d_saved, d_card])
 	# A failing save: an unwritable path.
 	var bad := "Q:/no_such_drive_busysync/x.ctl"
 	app.current_project_path = bad

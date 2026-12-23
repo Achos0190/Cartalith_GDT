@@ -1,0 +1,68 @@
+
+running 1 test
+test sv::lv_measure ... DBG poly 3579 len 5 half_w 0.04 last5(rev) (843,737) (843,736) (844,735) (845,734) (846,733) recv_of_last 1512266 lake_end 0
+LV|x9001_40075w|order|base|land=629471|chan=62772|towns=50|lakes=30|lake_cells=5628|cell_km=19.568|unit_m=20650
+LV|x9001_40075w|order|zero_step|cell (1084,84) -> (1084,85) order 1 trace flow 148.6537 | before the carve i 36.87 r 32.48 | after i 25.69 r 25.69 | steps below r: 24.17 21.30 19.19 -94.23 
+LV|x9001_40075w|order|zero_step|cell (1176,197) -> (1176,198) order 2 trace flow 212.36244 | before the carve i 883.17 r 878.15 | after i 863.69 r 863.69 | steps below r: 860.53 856.95 855.89 854.40 
+LV|x9001_40075w|order|zero_step|cell (1222,220) -> (1222,221) order 1 trace flow 74.28094 | before the carve i 823.13 r 822.86 | after i 816.92 r 816.92 | steps below r: 814.34 811.78 809.30 717.38 
+LV|x9001_40075w|order|zero_step|cell (1116,238) -> (1116,239) order 2 trace flow 270.76212 | before the carve i 835.50 r 831.30 | after i 826.21 r 826.21 | steps below r: 823.30 820.88 814.52 807.54 
+LV|x9001_40075w|order|zero_step|cell (1298,256) -> (1298,255) order 2 trace flow 543.98456 | before the carve i 808.17 r 808.17 | after i 623.46 r 623.46 | steps below r: 622.32 621.17 620.03 618.89 
+LV|x9001_40075w|order|zero_step|cell (1544,282) -> (1545,282) order 3 trace flow 804.73645 | before the carve i 1022.12 r 1024.56 | after i 988.19 r 988.19 | steps below r: 986.07 983.96 981.85 979.95 
+LV|x9001_40075w|order|zero_step|cell (1251,311) -> (1251,312) order 2 trace flow 656.62366 | before the carve i 717.53 r 715.18 | after i 688.64 r 688.64 | steps below r: 687.24 685.84 683.86 681.87 
+LV|x9001_40075w|order|zero_step|cell (1192,345) -> (1192,346) order 5 trace flow 64742.98 | before the carve i 716.61 r 716.49 | after i 369.18 r 369.18 | steps below r: 368.44 367.41 366.37 365.64 
+LV|x9001_40075w|order|shut_mouth|cell (844,738) bed 1.0 m above the sea, within 3 columns of the seam: false; sea (843,739): sides 40.3 41.5
+LV|x9001_40075w|order|shut_mouth_map|pre  y-3    1.0   93.1  697.9  649.6*1360.9 1998.1 2775.6 
+LV|x9001_40075w|order|shut_mouth_map|pre  y-2 -123.3~   1.0  102.2* 649.6  895.5 1486.8 2007.9 
+LV|x9001_40075w|order|shut_mouth_map|pre  y-1 -703.0~  14.7    1.0* 106.7  539.8  863.7 1554.1 
+LV|x9001_40075w|order|shut_mouth_map|pre  y+0 -982.8~-648.1~  40.3    1.0* 107.9  458.6 1085.1 
+LV|x9001_40075w|order|shut_mouth_map|pre  y+1 -1248.5~-944.1~-619.2~  41.5    1.0  672.9  768.6 
+LV|x9001_40075w|order|shut_mouth_map|pre  y+2 -1409.3~-1224.9~-923.2~-606.9~   1.0   69.4  463.5 
+LV|x9001_40075w|order|shut_mouth_map|pre  y+3 -1499.2~-1390.2~-1210.2~-969.2~-516.3~-172.5~  61.4 
+LV|x9001_40075w|order|shut_mouth_map|post y-3    1.0   93.1  697.9  646.5* 646.5 1998.1 2775.6 
+LV|x9001_40075w|order|shut_mouth_map|post y-2 -123.3~   1.0   99.1*  99.1  895.5 1486.8 2007.9 
+LV|x9001_40075w|order|shut_mouth_map|post y-1 -703.0~   1.0    1.0* 106.7  539.8  863.7 1554.1 
+LV|x9001_40075w|order|shut_mouth_map|post y+0 -982.8~-648.1~  40.3    1.0* 107.9  458.6 1085.1 
+LV|x9001_40075w|order|shut_mouth_map|post y+1 -1248.5~-944.1~-619.2~  41.5    1.0  672.9  768.6 
+LV|x9001_40075w|order|shut_mouth_map|post y+2 -1409.3~-1224.9~-923.2~-606.9~   1.0   69.4  463.5 
+LV|x9001_40075w|order|shut_mouth_map|post y+3 -1499.2~-1390.2~-1210.2~-969.2~-516.3~-172.5~  61.4 
+LV|x9001_40075w|order|shut_mouth_map|end  y-3    1.0   93.1  697.9  646.5* 646.5 1998.1 2775.6 
+LV|x9001_40075w|order|shut_mouth_map|end  y-2 -123.3~   1.0   99.1*  99.1  895.5 1486.8 2007.9 
+LV|x9001_40075w|order|shut_mouth_map|end  y-1 -703.0~   1.0    1.0* 106.7  539.8  863.7 1554.1 
+LV|x9001_40075w|order|shut_mouth_map|end  y+0 -982.8~-648.1~  40.3    1.0* 107.9  458.6 1085.1 
+LV|x9001_40075w|order|shut_mouth_map|end  y+1 -1248.5~-944.1~-619.2~  41.5    1.0  672.9  768.6 
+LV|x9001_40075w|order|shut_mouth_map|end  y+2 -1409.3~-1224.9~-923.2~-606.9~   1.0   69.4  463.5 
+LV|x9001_40075w|order|shut_mouth_map|end  y+3 -1499.2~-1390.2~-1210.2~-969.2~-516.3~-172.5~  61.4 
+LV|x9001_40075w|order|shut_mouth|cell (258,935) bed 0.0 m above the sea, within 3 columns of the seam: false; sea (257,934): sides 1.0 1.0
+LV|x9001_40075w|order|shut_mouth_map|pre  y-3 -994.3~-679.5~-373.4~-199.8~   1.0   13.7   35.8 
+LV|x9001_40075w|order|shut_mouth_map|pre  y-2 -825.6~-548.4~-315.1~ -39.4~   1.0   22.2   73.9 
+LV|x9001_40075w|order|shut_mouth_map|pre  y-1 -667.0~-385.3~-164.9~   1.0   22.0   22.0   86.1 
+LV|x9001_40075w|order|shut_mouth_map|pre  y+0 -505.0~-269.2~   1.0    0.0*  21.0   22.2   98.3 
+LV|x9001_40075w|order|shut_mouth_map|pre  y+1 -317.0~-139.8~   1.0   22.0   66.7  124.9  187.2 
+LV|x9001_40075w|order|shut_mouth_map|pre  y+2 -227.7~  12.7    2.0   40.7  138.9  242.9  316.8 
+LV|x9001_40075w|order|shut_mouth_map|pre  y+3  -97.4~   1.0   22.0   57.3  172.5  303.4  373.2 
+LV|x9001_40075w|order|shut_mouth_map|post y-3 -994.3~-679.5~-373.4~-199.8~   1.0   13.7   35.8 
+LV|x9001_40075w|order|shut_mouth_map|post y-2 -825.6~-548.4~-315.1~ -39.4~   1.0   22.2   73.9 
+LV|x9001_40075w|order|shut_mouth_map|post y-1 -667.0~-385.3~-164.9~   1.0   22.0   22.0   86.1 
+LV|x9001_40075w|order|shut_mouth_map|post y+0 -505.0~-269.2~   1.0    0.0*  21.0   22.2   98.3 
+LV|x9001_40075w|order|shut_mouth_map|post y+1 -317.0~-139.8~   1.0   22.0   66.7  124.9  187.2 
+LV|x9001_40075w|order|shut_mouth_map|post y+2 -227.7~  12.7    2.0   40.7  138.9  242.9  316.8 
+LV|x9001_40075w|order|shut_mouth_map|post y+3  -97.4~   1.0   22.0   57.3  172.5  303.4  373.2 
+LV|x9001_40075w|order|shut_mouth_map|end  y-3 -994.3~-679.5~-373.4~-199.8~   1.0   13.7   35.8 
+LV|x9001_40075w|order|shut_mouth_map|end  y-2 -825.6~-548.4~-315.1~ -39.4~   1.0   22.2   73.9 
+LV|x9001_40075w|order|shut_mouth_map|end  y-1 -667.0~-385.3~-164.9~   1.0   22.0   22.0   86.1 
+LV|x9001_40075w|order|shut_mouth_map|end  y+0 -505.0~-269.2~   1.0    0.0*  21.0   22.2   98.3 
+LV|x9001_40075w|order|shut_mouth_map|end  y+1 -317.0~-139.8~   1.0   22.0   66.7  124.9  187.2 
+LV|x9001_40075w|order|shut_mouth_map|end  y+2 -227.7~  12.7    2.0   40.7  138.9  242.9  316.8 
+LV|x9001_40075w|order|shut_mouth_map|end  y+3  -97.4~   1.0   22.0   57.3  172.5  303.4  373.2 
+LV|x9001_40075w|order|diversion|channel steps 61411: a neighbour lower than the next river cell 17065 (27.8 %), of them already lower before the carve 14227, cut by the carve 11110|discharge / trace flow, p10/50/90: all 0.010/0.900/1.278; steps with a lower neighbour (n 17065) 0.015/0.869/1.305; without (n 44346) 0.008/0.909/1.269
+LV|x9001_40075w|order|drain_ratio|land before the carve: channel cells with trace flow over 20: 62219, discharge / trace flow p10/50/90 0.539/0.990/1.182, under 0.1 in 0.0 %
+LV|x9001_40075w|order|drain_ratio|land right after the carve: channel cells with trace flow over 20: 62219, discharge / trace flow p10/50/90 0.010/0.899/1.283, under 0.1 in 21.9 %
+LV|x9001_40075w|order|drain_ratio|finished land: channel cells with trace flow over 20: 62219, discharge / trace flow p10/50/90 0.010/0.899/1.283, under 0.1 in 21.9 %
+LV|x9001_40075w|order|zero_fall_level_steps|1802 of 41836: ground flat too=95 next to a lake=2 neither cell carved=85 both cells cut to one level=1717
+LV|x9001_40075w|order|lacey|level steps bed fall / Lacey's p10/50/90=1.00/1.00/2.98|Q m3/s p10/50/90/max=302.023/1278.328/21982.6/642154|final flow / trace flow p10/50/90=0.010/0.900/1.278
+LV|x9001_40075w|order|rivers|ends=769|dry_ends=0|sea_mouths=657|shut_mouths=2|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=791|steps_up_5m=206|level_steps=41836|fall_m_per_km_level p10/50/90=0.048/0.109/0.269|all_steps=61411 p10/50/90=0.059/0.160/1.513
+LV|x9001_40075w|order|seconds=19
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1686 filtered out; finished in 19.14s
+

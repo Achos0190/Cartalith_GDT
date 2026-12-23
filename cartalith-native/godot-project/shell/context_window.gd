@@ -99,39 +99,31 @@ static func make_context(dlg: AcceptDialog, host, follows: bool) -> Button:
 	var row := dlg.get_ok_button().get_parent() as HBoxContainer
 	if row == null:
 		return null
-	## Where the chip goes. The row is `[Pop out][spacer][Close][spacer][Pop out's balance][grip]` on
+	## Where the chip goes. The row is `[Pop out's box][spacer][Close][spacer][its balance][grip]` on
 	## a window with a Pop out button (`PopoutHost.add_toggle_button`), `[spacer][Close][spacer][grip]`
-	## without one. **With Pop out, the chip takes its balance's place**: the balance is hidden and the
-	## chip sits in a holder (`CHIP_HOLDER_NAME`) kept at the Pop out button's laid-out width, the same
-	## rule the balance followed, so the two ends match and Close stays exactly where it was. Without Pop
-	## out, the holder goes before the grip and a balance of the holder's width goes first.
+	## without one. **With Pop out, the chip goes into that balance**, which keeps both ends as wide as the wider
+	## one (`PopoutHost._balance`), so Close stays exactly where it was. Without Pop
+	## out, the chip's holder goes before the grip and a balance of the holder's width goes first.
 	##
 	## **The holder is not a Button, and that is load-bearing.** Measured (`_popout_windows_id_probe.gd`):
 	## `AcceptDialog` resets the custom minimum size of every `Button` in its button row when its theme
 	## applies (`buttons_min_width`, 0 in this theme), so a width set on the chip itself, or on Pop out,
-	## was gone by the first draw; that is also why Pop out lays out at its own 81 px and not the 84 its
-	## builder asks (`PopoutHost.BUTTON_MIN_W`). Two earlier builds moved Close by it: a chip beside Pop
+	## was gone by the first draw. Two earlier builds moved Close by it: a chip beside Pop
 	## out with a second balance outgrew the 400 px Place editor (Close 2 px, 475 pixels outside the
 	## buttons), and a chip sized on itself lost its size (Close 3 px).
 	var holder := MarginContainer.new()
 	holder.name = CHIP_HOLDER_NAME
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(holder)
+	var pop_bal := row.get_node_or_null(PopoutHost.BALANCE_NAME) as Control
+	(row if pop_bal == null else pop_bal).add_child(holder)
+	holder.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END if pop_bal != null else Control.SIZE_FILL
 	var chip := DccWidgets.chip(holder, "FOLLOW", func() -> void: _on_chip(dlg, host), false, 7, 2)
 	chip.name = CHIP_NAME
 	chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var end := row.get_child_count() - 1
 	if (row.get_child(end - 1) as Control) != null and (row.get_child(end - 1) as Control).tooltip_text == "Drag to resize":
 		end -= 1
-	var pop := row.get_node_or_null(PopoutHost.BUTTON_NAME) as Control
-	var pop_bal := row.get_node_or_null(PopoutHost.BUTTON_NAME + "Balance") as Control
-	if pop != null and pop_bal != null:
-		row.move_child(holder, pop_bal.get_index())
-		pop_bal.visible = false
-		var fit := func() -> void: holder.custom_minimum_size.x = pop.size.x
-		pop.resized.connect(fit)
-		fit.call()
-	else:
+	if pop_bal == null:
 		row.move_child(holder, end)
 		var balance := Control.new()
 		balance.name = CHIP_BALANCE_NAME

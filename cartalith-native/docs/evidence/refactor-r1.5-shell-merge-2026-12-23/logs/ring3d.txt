@@ -1,0 +1,74 @@
+FLOW form desktop (1600, 900)
+=== ring3d
+FLOW note region: of 0 ringed places 0 lie behind other ground
+FLOW note planet: of 0 ringed places 0 lie behind other ground
+FLOW RESULT 70 checks, 0 failed (desktop)
+
+exit 0
+FLOW form tablet (1280, 800)
+=== ring3d
+FLOW FAIL region, high camera, topmost: ringed on the free map  -- [(664.0, 501.1961), [P: (378.0, 174.0), S: (572.0, 536.0)], 0, [6, 3], 55.0]
+FLOW FAIL region, low camera, leftmost: ringed on the free map  -- [(inf, inf), [P: (378.0, 174.0), S: (572.0, 536.0)], 0, [3, 30], 18.0]
+FLOW FAIL region, low camera, rightmost: ringed on the free map  -- [(inf, inf), [P: (378.0, 174.0), S: (572.0, 536.0)], 0, [243, 136], 18.0]
+FLOW FAIL region, low camera, topmost: ringed on the free map  -- [(inf, inf), [P: (378.0, 174.0), S: (572.0, 536.0)], 0, [6, 3], 18.0]
+FLOW FAIL region, low camera, bottommost: ringed on the free map  -- [(inf, inf), [P: (378.0, 174.0), S: (572.0, 536.0)], 0, [228, 162], 18.0]
+FLOW note region: of 0 ringed places 0 lie behind other ground
+FLOW FAIL planet, high camera, topmost: ringed on the free map  -- [(664.0, 458.3822), [P: (378.0, 174.0), S: (572.0, 536.0)], 0, [111, 2], 55.0]
+FLOW FAIL planet, low camera, leftmost: ringed on the free map  -- [(inf, inf), [P: (378.0, 174.0), S: (572.0, 536.0)], 0, [2, 71], 18.0]
+FLOW FAIL planet, low camera, rightmost: ringed on the free map  -- [(inf, inf), [P: (378.0, 174.0), S: (572.0, 536.0)], 0, [253, 70], 18.0]
+FLOW FAIL planet, low camera, topmost: ringed on the free map  -- [(inf, inf), [P: (378.0, 174.0), S: (572.0, 536.0)], 0, [111, 2], 18.0]
+FLOW FAIL planet, low camera, bottommost: ringed on the free map  -- [(inf, inf), [P: (378.0, 174.0), S: (572.0, 536.0)], 0, [250, 126], 18.0]
+FLOW note planet: of 0 ringed places 0 lie behind other ground
+FLOW RESULT 86 checks, 10 failed (tablet)
+
+exit 1
+FLOW form phone (1080, 2340)
+=== ring3d
+FLOW note region: no row is pressable beside the 3D card
+FLOW FAIL planet, high camera, bottommost: ringed on the free map  -- [(540.0, 1142.081), [P: (0.0, 220.0), S: (1080.0, 940.0)], 21, [250, 126], 55.0]
+FLOW note planet: of 13 ringed places 0 lie behind other ground
+FLOW RESULT 45 checks, 1 failed (phone)
+
+exit 1
+FLOW form desktop (1600, 900)
+=== ring3d
+FLOW note region: of 13 ringed places 0 lie behind other ground
+FLOW note planet: of 13 ringed places 0 lie behind other ground
+FLOW RESULT 70 checks, 0 failed (desktop)
+
+exit 0
+FLOW form tablet (1280, 800)
+=== ringlook
+FLOW note (6.5, 3.5): quad true, picker true same true, height 1442.52381010496; pivot cell (6.0, 0.0) dist 137498 pitch 55 yaw 0.00; ring (6.5, 3.5), card [P: (380.0, 176.0), S: (460.0, 388.0)], free [P: (378.0, 174.0), S: (572.0, 536.0)]; ["(664.0, 471.0) ink 0", "(664.0, 471.0) ink 0", "(664.0, 471.0) ink 0", "(664.0, 471.0) ink 0", "(664.0, 471.0) ink 0"]
+FLOW note (17.5, 5.5): quad true, picker true same true, height 1565.89816072616; pivot cell (17.0, 0.0) dist 55885 pitch 55 yaw 0.00; ring (17.5, 5.5), card [P: (380.0, 176.0), S: (460.0, 388.0)], free [P: (378.0, 174.0), S: (572.0, 536.0)]; ["(664.0, 597.0) ink 32", "(664.0, 597.0) ink 32", "(664.0, 597.0) ink 32", "(664.0, 597.0) ink 32", "(664.0, 597.0) ink 32"]
+FLOW RESULT 10 checks, 0 failed (tablet)
+
+exit 0
+FLOW form tablet (1280, 800)
+=== ringlook
+FLOW note loop 0 at (6.5, 3.5) want (296.0, 473.0) now (296.0, 280.4211) place (6.5, 3.5) dist 616546 pivot (6.0, 0.0) free [P: (10.0, 400.0), S: (572.0, 146.0)]
+FLOW note loop 1 at (6.5, 3.5) want (296.0, 473.0) now (296.0, 280.4211) place (6.5, 3.5) dist 616546 pivot (6.0, 0.0) free [P: (10.0, 400.0), S: (572.0, 146.0)]
+FLOW note loop 2 at (6.5, 3.5) want (296.0, 473.0) now (296.0, 280.4211) place (6.5, 3.5) dist 616546 pivot (6.0, 0.0) free [P: (10.0, 400.0), S: (572.0, 146.0)]
+FLOW note loop 3 at (6.5, 3.5) want (296.0, 473.0) now (296.0, 280.4211) place (6.5, 3.5) dist 616546 pivot (6.0, 0.0) free [P: (10.0, 400.0), S: (572.0, 146.0)]
+FLOW note loop 4 at (6.5, 3.5) want (296.0, 473.0) now (296.0, 283.0499) place (6.5, 3.5) dist 456701 pivot (6.0, 0.0) free [P: (10.0, 400.0), S: (572.0, 146.0)]
+FLOW note loop 5 at (6.5, 3.5) want (296.0, 473.0) now (296.0, 286.6244) place (6.5, 3.5) dist 338297 pivot (6.0, 0.0) free [P: (10.0, 400.0), S: (572.0, 146.0)]
+FLOW note loop 6 at (6.5, 3.5) want (296.0, 473.0) now (296.0, 291.385) place (6.5, 3.5) dist 250590 pivot (6.0, 0.0) free [P: (10.0, 400.0), S: (572.0, 146.0)]
+FLOW note loop 7 at (6.5, 3.5) want (296.0, 473.0) now (296.0, 298.0141) place (6.5, 3.5) dist 185622 pivot (6.0, 0.0) free [P: (10.0, 400.0), S: (572.0, 146.0)]
+FLOW note (6.5, 3.5): quad true, picker true same true, height 1442.52381010496; pivot cell (6.0, 0.0) dist 137498 pitch 55 yaw 0.00; ring (6.5, 3.5), card [P: (380.0, 176.0), S: (460.0, 388.0)], free [P: (378.0, 174.0), S: (572.0, 536.0)]; ["(664.0, 471.0) ink 0", "(664.0, 471.0) ink 0", "(664.0, 471.0) ink 0", "(664.0, 471.0) ink 0", "(664.0, 471.0) ink 0"]
+FLOW note loop 0 at (17.5, 5.5) want (296.0, 473.0) now (296.0, 331.3414) place (17.5, 5.5) dist 137498 pivot (17.0, 0.0) free [P: (10.0, 400.0), S: (572.0, 146.0)]
+FLOW note loop 1 at (17.5, 5.5) want (296.0, 473.0) now (296.0, 331.3414) place (17.5, 5.5) dist 137498 pivot (17.0, 0.0) free [P: (10.0, 400.0), S: (572.0, 146.0)]
+FLOW note loop 2 at (17.5, 5.5) want (296.0, 473.0) now (296.0, 331.3414) place (17.5, 5.5) dist 137498 pivot (17.0, 0.0) free [P: (10.0, 400.0), S: (572.0, 146.0)]
+FLOW note loop 3 at (17.5, 5.5) want (296.0, 473.0) now (296.0, 331.3414) place (17.5, 5.5) dist 137498 pivot (17.0, 0.0) free [P: (10.0, 400.0), S: (572.0, 146.0)]
+FLOW note loop 4 at (17.5, 5.5) want (296.0, 473.0) now (296.0, 353.7273) place (17.5, 5.5) dist 101850 pivot (17.0, 0.0) free [P: (10.0, 400.0), S: (572.0, 146.0)]
+FLOW note loop 5 at (17.5, 5.5) want (296.0, 473.0) now (296.0, 385.7831) place (17.5, 5.5) dist 75445 pivot (17.0, 0.0) free [P: (10.0, 400.0), S: (572.0, 146.0)]
+FLOW note loop 6 at (17.5, 5.5) want (296.0, 473.0) now (296.0, 432.7804) place (17.5, 5.5) dist 55885 pivot (17.0, 0.0) free [P: (10.0, 400.0), S: (572.0, 146.0)]
+FLOW note (17.5, 5.5): quad true, picker true same true, height 1565.89816072616; pivot cell (17.0, 0.0) dist 55885 pitch 55 yaw 0.00; ring (17.5, 5.5), card [P: (380.0, 176.0), S: (460.0, 388.0)], free [P: (378.0, 174.0), S: (572.0, 536.0)]; ["(664.0, 597.0) ink 32", "(664.0, 597.0) ink 32", "(664.0, 597.0) ink 32", "(664.0, 597.0) ink 32", "(664.0, 597.0) ink 32"]
+FLOW RESULT 10 checks, 0 failed (tablet)
+
+exit 0
+FLOW form desktop (1600, 900)
+=== behind
+FLOW note behind other ground 0, in sight 74, not on the view 0; []
+FLOW RESULT 2 checks, 0 failed (desktop)
+
+exit 0

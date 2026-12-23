@@ -183,7 +183,7 @@ func _measure(tag: String, must_fit: bool, prefs_must_fit := false) -> void:
 		await _shot("prefs_" + tag)
 		_scroll("Preferences", p, must_fit or prefs_must_fit)
 	await _close_all()
-	if await _open(["Preferences", "Lighting rig defaults for new worlds"]):
+	if await _open(["Preferences", "Light for new worlds"]):
 		var p := _top_popup()
 		await _shot("light_" + tag)
 		_scroll("Lighting rig defaults", p, must_fit)
@@ -301,7 +301,7 @@ func _rows() -> void:
 ## opening only. Must never call a handler: every row is reached by Down and Enter.
 func _tiles() -> void:
 	var phone := DccTheme.is_phone()
-	var leaves := ["Tiled LOD", "Tile size", "Atlas cache", "Chunk debug overlay"]
+	var leaves := ["Tiled LOD", "Chunk debug overlay"]  ## Tile size and Atlas cache are hidden (`DccWidgets.bake_offered`)
 	if not phone:
 		await _close_all()
 		await _open(["Preferences"])
@@ -343,7 +343,7 @@ func _perf() -> void:
 		var left: Array = []
 		for i in (top.item_count if top != null else 0):
 			var t := top.get_item_text(i)
-			for w in ["GPU acceleration", "Devices", "Multi-GPU mode", "CPU worker threads", "VRAM budget", "Fallback when VRAM full", "Try the GPU again"]:
+			for w in ["GPU acceleration", "Devices", "Multi-GPU mode", "Processor threads", "VRAM budget", "Fallback when VRAM full", "Try the GPU again"]:
 				if t.begins_with(w):
 					left.append(t)
 		_check("PERF no band row is left at the Preferences top level", top != null and left.is_empty(), str(left))
@@ -386,7 +386,7 @@ func _perf() -> void:
 	await _ctx.wait(0.4)
 	_check("PERF GPU acceleration put back", bool(_app.bridge.param_get("use_gpu")) == g0)
 	## The five value groups open their own level.
-	for leaf in ["Devices", "Multi-GPU mode", "CPU worker threads", "VRAM budget", "Fallback when VRAM full"]:
+	for leaf in ["Devices", "Multi-GPU mode", "Processor threads", "VRAM budget", "Fallback when VRAM full"]:
 		await _close_all()
 		var ok := await _open(["Preferences", "Performance", leaf])
 		if phone:
@@ -438,14 +438,14 @@ func _perf() -> void:
 
 func _light() -> void:
 	await _close_all()
-	await _open(["Preferences", "Lighting rig defaults for new worlds", "Azimuth", "270 deg"])
+	await _open(["Preferences", "Light for new worlds", "Azimuth", "270 deg"])
 	await _ctx.wait(0.3)
 	var stored := DccSettings.lighting_defaults()
 	_check("LIGHT Azimuth > 270 deg stores it", DccSettings.has_lighting_default("sun_az_deg")
 		and is_equal_approx(float(stored.get("sun_az_deg", -1.0)), 270.0), "stored %s" % str(stored))
 	await _close_all()
 	if not DccTheme.is_phone():
-		await _open(["Preferences", "Lighting rig defaults for new worlds"])
+		await _open(["Preferences", "Light for new worlds"])
 		var lp := _top_popup()
 		var row := ""
 		for i in (lp.item_count if lp != null else 0):
@@ -454,9 +454,9 @@ func _light() -> void:
 		await _shot("light_after_270")
 		_check("LIGHT the Azimuth row shows the stored rung", row.contains("270 deg"), "row '%s'" % row)
 		await _close_all()
-	await _open(["Preferences", "Lighting rig defaults for new worlds", "Use the engine's own rig"])
+	await _open(["Preferences", "Light for new worlds", "Use the app's own light"])
 	await _ctx.wait(0.3)
-	_check("LIGHT Use the engine's own rig forgets it", not DccSettings.has_lighting_default("sun_az_deg"))
+	_check("LIGHT Use the app's own light forgets it", not DccSettings.has_lighting_default("sun_az_deg"))
 	await _close_all()
 
 
@@ -490,8 +490,8 @@ func run(ctx) -> void:
 		await _measure("default", OS.get_environment("JQ1_FIT") != "0")
 	if DccTheme.is_phone():
 		## Frames of the phone's MENU mirror of the new levels (no popup to measure: the phone's sheet is a list).
-		for chain in [["Preferences"], ["Preferences", "Application"], ["Preferences", "Performance"], ["Preferences", "Lighting rig defaults for new worlds"],
-				["Preferences", "Lighting rig defaults for new worlds", "Azimuth"]]:
+		for chain in [["Preferences"], ["Preferences", "Application"], ["Preferences", "Performance"], ["Preferences", "Light for new worlds"],
+				["Preferences", "Light for new worlds", "Azimuth"]]:
 			await _close_all()
 			_check("PHONE MENU > %s opens" % " > ".join(chain), await _open(chain))
 			await _shot("phone_" + str(chain[-1]).split(" ")[0])

@@ -157,7 +157,7 @@ func _refresh() -> void:
 		c.queue_free()
 	if bool(_bridge.generating):
 		_readout.text = "Generating"
-		DccWidgets.note(_body, "A generation is running; the journey store is read when it finishes (the engine object belongs to the worker until then).")
+		DccWidgets.note(_body, "A generation is running; the journeys are read when it finishes.")
 		return
 	if not bool(_bridge.has_world):
 		_readout.text = "No world"

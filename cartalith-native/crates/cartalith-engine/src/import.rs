@@ -375,6 +375,7 @@ pub fn infer_tectonics(field: Vec<f32>, p: &WorldParams) -> WorldState {
         // world says so rather than carrying a made-up one.
         geology: crate::Geology::Absent(crate::GeologyAbsent::Imported),
         volcanoes: None,
+        volcanoes_aged: false,
     }
 }
 

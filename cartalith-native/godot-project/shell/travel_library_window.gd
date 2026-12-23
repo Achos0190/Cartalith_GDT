@@ -900,7 +900,7 @@ func _refresh_inspector() -> void:
 	## had no live effect while the planner offered it and it re-planned.
 	if _current_kind == "animal" and String(_entry.get("species_slot", "")) == "":
 		DccWidgets.note(_inspector_body,
-			"No effect on journeys yet: this is not one of the four built-in party species (donkey, mule, camel, horse), and its Substitutes for field names none of them. Set Substitutes for to one of the four, or duplicate one of them, and it will affect computed journeys.")
+			"No effect on journeys: this is not one of the four built-in animals (donkey, mule, camel, horse), and Substitutes for names none of them. Choose one there, or duplicate one of them.")
 	elif _current_kind == "animal" and String(_entry.get("species_key", "")) == "":
 		DccWidgets.note(_inspector_body,
 			"Live through its substitute: the Journey planner offers this entry in the %s slot, which its Substitutes for chain reaches, and it changes computed journeys." % String(_entry.get("species_slot", "")))
@@ -914,10 +914,10 @@ func _refresh_inspector() -> void:
 	## is the two halves of one feature disagreeing on screen.
 	elif _current_kind == "vehicle":
 		DccWidgets.note(_inspector_body,
-			"No effect on journeys yet: vehicles are saved and checked, but the journey planner does not use them.")
+			"No effect on journeys: vehicles are saved, but the Journey planner does not use them.")
 	elif _current_kind == "vessel":
 		DccWidgets.note(_inspector_body,
-			"Live: this definition reaches the Journey planner. The planner looks a vessel up by name, so its speed, hold, crew and water rating drive the water legs. An entry still missing one of those four numbers is declined by the resolver -- it falls back to the built-in table rather than sailing a hull with a zero hold, and the planner's Vessel field draws it disabled. One limit worth knowing: the Travel library has no per-water-type blacklist field, so a custom vessel is constrained by its mode and water rating only.")
+			"The Journey planner uses this ship: its speed, hold, crew and water rating. It cannot be chosen while one of those four is empty.")
 
 	for group in GROUPS_BY_KIND.get(_current_kind, []):
 		var g: Dictionary = group
@@ -976,7 +976,7 @@ func _build_validation_banners(parent: Control) -> void:
 		if live:
 			_banner(parent, "water", "Selectable in the party form. Changing capacity, fodder or a constraint re-plans %d saved set-up(s)/journey(s)." % (int(_entry.get("usage_presets", 0)) + _usage_journeys()))
 		else:
-			_banner(parent, "water", "Valid. Editing it changes no computed journey yet -- see the note at the top of this entry.")
+			_banner(parent, "water", "Valid. Changing it has no effect on journeys; see the note at the top of this entry.")
 
 ## How many saved journeys reference this entry (`TRAVEL_LIBRARY_SPEC.md` §4).
 ##

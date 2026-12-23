@@ -36,6 +36,7 @@ func _find_popup(app: Node, id: int) -> PopupMenu:
 	return null
 
 func _ready() -> void:
+	DccWidgets.bake_offered = true  ## this probe covers the hidden bake controls (Ruling LC item 42)
 	await _frames(2)
 	if not ClassDB.class_exists("WorldGen"):
 		print("[FATAL] extension did not load"); get_tree().quit(1); return

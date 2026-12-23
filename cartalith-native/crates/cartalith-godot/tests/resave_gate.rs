@@ -356,10 +356,23 @@ fn io_resave_matches_its_record() {
     assert!(bad.is_empty(), "GT-save io route:\n{}", bad.join("\n"));
 }
 
+/// The parameters the app has gained since the populated fixture was saved (2026-12-21): R1.5's fixes (SW-1, 2026-12-23), which are on after any
+/// project is opened (`params::R15_FIXES`), so its re-save writes them `true`. A step that adds a saved parameter adds it here.
+const KEYS_SINCE_THE_FIXTURE: [&str; 3] = ["gen.causal_tail", "crater.own_age", "volc.age_weathering"];
+
+/// `params.json` of the archive `bytes`, parsed.
+fn params_json(bytes: &[u8]) -> serde_json::Value {
+    let mut z = zip::ZipArchive::new(Cursor::new(bytes)).expect("a zip archive");
+    let mut text = String::new();
+    z.by_name("params.json").expect("params.json").read_to_string(&mut text).expect("text");
+    serde_json::from_str(&text).expect("JSON")
+}
+
 /// Protects (GT-save, app route): the archives `_resavefix_probe.gd` re-saved through the app's own
 /// `project_open` + `project_save_with_documents` equal their committed records, keep the method rule, and -- the
 /// anchor nobody recorded -- the populated fixture's app re-save equals the fixture itself, every member and every
-/// method and (unless `RESAVE_GATE_DECOMPRESSED_ONLY=1`) every compressed byte. Ignored because it needs the probe's
+/// method and (unless `RESAVE_GATE_DECOMPRESSED_ONLY=1`) every compressed byte, but for `params.json`, which equals the fixture's once the
+/// keys of [`KEYS_SINCE_THE_FIXTURE`] are taken out. Ignored because it needs the probe's
 /// output: `RESAVE_APP_OUT=<dir> cargo test -p cartalith-godot --test resave_gate -- --ignored --nocapture`.
 #[test]
 #[ignore = "needs _resavefix_probe.gd's output in RESAVE_APP_OUT (two-step command in the lane README)"]
@@ -374,8 +387,17 @@ fn app_resave_matches_its_record() {
         bad.extend(method_rule(stem, "app", &got));
         bad.extend(against_record(stem, "app", &got));
         if stem.starts_with("populated") {
-            let own = members(&std::fs::read(&path).expect("committed"));
-            bad.extend(diff(&own, &got).into_iter().map(|d| format!("{stem} (app, against the fixture itself): {d}")));
+            let input = std::fs::read(&path).expect("committed");
+            let bytes = |ms: Vec<Member>| ms.into_iter().filter(|m| m.name != "params.json").collect::<Vec<_>>();
+            bad.extend(diff(&bytes(members(&input)), &bytes(got)).into_iter().map(|d| format!("{stem} (app, against the fixture itself): {d}")));
+            let mut now = params_json(&out);
+            let native = now["cartalith"].as_object_mut().expect("the native block");
+            for k in KEYS_SINCE_THE_FIXTURE {
+                assert_eq!(native.remove(k), Some(serde_json::json!(true)), "{stem}: {k}, a fix that opening any project turns on");
+            }
+            if now != params_json(&input) {
+                bad.push(format!("{stem} (app, against the fixture itself): params.json differs by more than the keys added since"));
+            }
         }
     }
     refuse_if_recording();

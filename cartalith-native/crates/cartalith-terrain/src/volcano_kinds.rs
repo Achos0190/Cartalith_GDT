@@ -1530,9 +1530,66 @@ mod tests {
         assert_eq!(apart(1.0, 5.0, 95.0, 5.0, 96, true), 2.0);
     }
 
+    /// Protects NQ-6 where the ground is read: on a planet a maar finds the river on the other side of the date line. Dry
+    /// ground, cones on column 8 to 11 and a river 12 cells west of each, over the seam: every cone gets its maar within
+    /// `MAAR_WATER_KM` of the river, the short way round, and none does on a map with edges, which has no water in reach. MUTATION: `nearest_water` told `false`
+    /// for `wrap`; red.
+    #[test]
+    fn a_maar_finds_water_across_the_seam() {
+        let dry = vec![0.1f32; GW * GH];
+        let mut from_this_side = 0;
+        for k in 0..12 {
+            let cx = 8.2 + 0.3 * k as f64;
+            let rx = (cx as usize + GW - 12) % GW;
+            let chan: Vec<u8> = (0..GW * GH).map(|i| u8::from(i % GW == rx)).collect();
+            let run = |wrap: bool| {
+                let (mut f, _) = flat(0.5);
+                let mut rows = vec![ed(EdificeKind::Cinder, VolcanicSetting::Rift, 3_000.0, cx, 48.0, 4.0)];
+                let which = LateKinds { dome: false, maar: true, maar_water: true, aged: false, wrap };
+                late_kinds(which, &mut rows, &mut f, GW, GH, SEA, &dry, Some(&chan), KPC, MPU, 2.0);
+                rows.get(1).copied()
+            };
+            assert!(run(false).is_none(), "cone at {cx}: a map with edges has no water there");
+            let m = run(true).unwrap_or_else(|| panic!("cone at {cx}: no maar"));
+            let to_river = apart(m.cx, 0.0, rx as f64, 0.0, GW, true);
+            assert!(to_river <= 7.68 + 1.0, "cone at {cx}: {to_river} cells from the river");
+            from_this_side += usize::from(m.cx < 20.0);
+        }
+        assert!(from_this_side >= 3, "only {from_this_side} maars look across the seam: the fixture proves little");
+    }
+
+    /// Protects NQ-6 in the dome's pocket fill: a dome that walls a pocket off beside a planet's seam leaves no pond there. The
+    /// valley of `a_dome_on_a_slope_leaves_no_pond_behind_it`, its slope measured from the dome the short way round, under cones
+    /// placed all about the date line. MUTATION: `fill_new_pockets` told `false` for `wrap`; red.
+    #[test]
+    fn a_dome_by_the_seam_leaves_no_pond_behind_it() {
+        let which = LateKinds { dome: true, maar: false, maar_water: false, aged: false, wrap: true };
+        let mut by_seam = 0;
+        for k in 0..24 {
+            let cone = ed(EdificeKind::Strato, VolcanicSetting::Arc, 20_000.0, (84.0 + k as f64) % GW as f64, 48.0, 30.0);
+            let (mut f0, rain) = flat(0.5);
+            let mut r0 = vec![cone];
+            late_kinds(which, &mut r0, &mut f0, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
+            let (dx, dy) = (r0[1].cx, r0[1].cy);
+            // How far east of the dome a cell lies, the short way: -48..48.
+            let east = |x: usize| (x as f64 - dx + 1.5 * GW as f64).rem_euclid(GW as f64) - 0.5 * GW as f64;
+            let mut f: Vec<f32> = (0..GW * GH).map(|i| (0.5 + 0.0008 * east(i % GW) + 0.002 * ((i / GW) as f64 - dy).abs()) as f32).collect();
+            let mut rows = vec![cone];
+            assert!(late_kinds(which, &mut rows, &mut f, GW, GH, SEA, &rain, None, KPC, MPU, 2.0).pocket_cells > 0, "cone {k}: no pocket");
+            by_seam += usize::from(east(0).abs() < rows[1].r + 4.0);
+            for y in 1..GH - 1 {
+                for x in (0..GW).filter(|&x| east(x).abs() < 40.0) {
+                    let (v, west, next) = (f[y * GW + x], f[y * GW + (x + GW - 1) % GW], f[y * GW + (x + 1) % GW]);
+                    assert!(!(v < west && v < next && v < f[(y - 1) * GW + x] && v < f[(y + 1) * GW + x]), "cone {k}: pit at {x},{y}");
+                }
+            }
+        }
+        assert!(by_seam >= 3, "only {by_seam} domes stand by the seam");
+    }
+
     /// Protects CO-3 on the supervolcano: at the age its constants describe (631 000 years) its floor stays where the
     /// age-blind stamp puts it and only its wall is worn back; a far older one is shallower too. MUTATION: `left` as `crisp`
-    /// takes 44 % off the floor at 631 000 years.
+    /// takes 44 % off the floor at 631 000 years; `* fade * crisp` without `* crisp` keeps the scallops as sharp as new.
     #[test]
     fn a_supervolcanos_rim_is_worn_and_its_filled_depth_is_not_counted_twice() {
         const N: usize = 200;
@@ -1550,11 +1607,25 @@ mod tests {
         assert!(w1 > w0 + 5.0 / MPU, "the wall's foot is no higher: {w1} against {w0}");
         assert!(c2 > c0 + 100.0 / MPU, "an older caldera is as deep");
         assert_eq!(super_years(&[], &s), 631_000.0);
+        // The scalloped outline softens too. Outside the rim only the scallops tell the two stamps apart, by the push times how
+        // crisp the rim still is: exp(-0.621 / 1.1) = 0.569 of it at 631 000 years.
+        let bites = |years: Option<f64>| -> f64 {
+            let [a, b] = [false, true].map(|scalloped| {
+                let (mut f, mut vf) = (vec![0.6f32; N * N], vec![0f32; N * N]);
+                stamp_supervolcano(&mut f, &mut vf, N, N, &s, MPU, 2.0, scalloped, years, false);
+                f
+            });
+            let outside = |i: usize| (((i % N) as f64 - 100.0) / 40.0).hypot(((i / N) as f64 - 100.0) / 21.2) > 1.2;
+            (0..N * N).filter(|&i| outside(i)).map(|i| f64::from((a[i] - b[i]).abs())).sum()
+        };
+        let share = bites(Some(631_000.0)) / bites(None);
+        assert!((share - 0.569).abs() < 0.03, "the scallops keep {share} of their bite");
     }
 
     /// Protects CO-3 on a caldera: re-profiled with `aged`, an old cone's caldera is the one the aged stamp would have made
     /// (so the difference added is the stamp's own), and is shallower than a 10 000-year one's.
-    /// MUTATION: `aged` not passed to the old profile (`shape(old_s, ..)` built with `Edifice::new`).
+    /// Its resurgent dome is buried with the floor it stands on.
+    /// MUTATIONS: `aged` not passed to the old profile (`shape(old_s, ..)` built with `Edifice::new`); `dome_h` without `* open`.
     #[test]
     fn an_old_caldera_is_the_aged_stamps() {
         let depth = |years: f64| {
@@ -1578,10 +1649,14 @@ mod tests {
                     assert!((h as f64 - 0.3 - at(&want, x, y)).abs() < 1e-5, "cell {x},{y} at {years}");
                 }
             }
-            // Rim ground over the floor's edge (t 0.1: inside the floor, off the dome), over the fresh summit height.
-            (want.add_at(0.24, 0.0, 55.2, 48.0) - want.add_at(0.1, 0.0, 51.0, 48.0)) / want.h
+            // Rim ground over the floor's edge (t 0.1: inside the floor, off the dome), over the fresh summit height; and the
+            // resurgent dome's height at the middle of the floor, over the same.
+            let dome = f64::from(field[48 * GW + 48]) - 0.3 - at(&want, 48, 48);
+            ((want.add_at(0.24, 0.0, 55.2, 48.0) - want.add_at(0.1, 0.0, 51.0, 48.0)) / want.h, dome / want.h)
         };
-        let (young, old) = (depth(10_000.0), depth(6.0e5));
+        let ((young, dome0), (old, dome1)) = (depth(10_000.0), depth(6.0e5));
+        // The caldera's own law, 1.1 Myr: exp(-0.59 / 1.1) = 0.585 of the dome still stands clear of the fill.
+        assert!(dome0 > 0.05 && (dome1 / dome0 - 0.585).abs() < 0.002, "the resurgent dome: {dome1} of {dome0}");
         assert!((young - 0.35).abs() < 0.01, "{young}");
         assert!(old < 0.65 * young && old > 0.3 * young, "{old} of {young}");
     }

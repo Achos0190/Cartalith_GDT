@@ -199,16 +199,16 @@ func run(ctx) -> void:
 	app.place_editor_window.polity_moved.emit()
 	await ctx.wait(1.0)
 	_check(ctx, "off: no rows", _count("CityStateRow") == 0)
-	var note := _find(ctx, "City-states are off")
+	var note := _find(ctx, "This world was made before city-states")
 	if note.is_empty():
 		var c := _named("CityStateRow0")
 		for l in app.find_children("*", "Label", true, false):
-			if (l as Label).text.begins_with("City-states are off"):
+			if (l as Label).text.begins_with("This world was made before city-states"):
 				note = {"text": (l as Label).text}
 	_check(ctx, "off: the note says so", not note.is_empty())
 	var nl: Control = null
 	for l in app.find_children("*", "Label", true, false):
-		if (l as Label).text.begins_with("City-states are off"):
+		if (l as Label).text.begins_with("This world was made before city-states"):
 			nl = l
 	if nl != null:
 		var p := nl.get_parent()

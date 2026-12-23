@@ -1,0 +1,6 @@
+MEAS form touch=false phone=false window=(1600, 900)
+MEAS escafter: 0 click(s) beside, then Escape: had the keyboard true, still open false, the cursor moved false
+MEAS escafter: 0 click(s) beside, then Tab: had the keyboard true, still open true, the cursor moved true
+MEAS escafter: 1 click(s) beside, then Escape: had the keyboard true, still open false, the cursor moved false
+MEAS escafter: 1 click(s) beside, then Tab: had the keyboard true, still open true, the cursor moved true
+RESULT PASS  checks=1 fails=0

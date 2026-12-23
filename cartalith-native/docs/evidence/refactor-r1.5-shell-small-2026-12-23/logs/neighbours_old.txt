@@ -1,0 +1,154 @@
+old_roster exit 1 57s RESULT: FAIL (25 failed, 146 checks) form=desktop
+     FAIL  setting off: the roster opens embedded, window count 1
+     FAIL  a 'Pop out' button exists beside Close
+     FAIL  the row's two ends are equally wide (880.0 and 81.0)
+     FAIL  the icon button is 81 px wide (a literal band, not the constant)
+     FAIL  set up: faction 3, tab economy, inspector scroll 70 ({ "sel": 3, "tab": "economy", "iv": 0, "lv": 0 })
+     FAIL  the button popped it out: native, window count 3
+     FAIL  the button now reads 'Dock'
+     FAIL  the button docked it back: embedded, window count 2
+     FAIL  the button reads 'Pop out' again
+     FAIL  pressing the real button pops it out (count 3)
+     FAIL  pressing it again docks it (count 2)
+     FAIL  docked: the colour popup opens where the engine's rule puts it for its button within 2 px (popup (659, 268), expected (659, 276), frame (1400.0, 900.0))
+     FAIL  native: the colour popup opens where the engine's rule puts it for its button within 2 px (popup (399, 8), expected (399, 0), frame (880.0, 620.0))
+     FAIL  setting on: open() pops the roster out (count 3)
+     FAIL  and the button reads 'Dock'
+     FAIL  after the flip the window follows the setting again (native)
+     FAIL  hiding it leaves no OS window (count 2)
+     FAIL  setting off, no choice: embedded again, count 1
+     FAIL  seed 483920: the civ-state hash after ten edits is equal docked and native (bcc3c763c59c856b)
+     FAIL  seed 483920: the world hash is equal (79c6bdb09a83bfe1:79176)
+     FAIL  seed 24601: the civ-state hash after ten edits is equal docked and native (696edfb157552839)
+     FAIL  seed 24601: the world hash is equal (d323ee46a6e96341:78508)
+     FAIL  seed 71077345: the civ-state hash after ten edits is equal docked and native (eab7740786409dd1)
+     FAIL  seed 71077345: the world hash is equal (b4df73189496a19f:78632)
+     FAIL  control: the child had really reached 2 OS windows before it quit ('native windows=3 embedded=false')
+old_windows exit 1 353s RESULT: FAIL (107 failed, 457 checks) form=desktop
+     FAIL  data manager: opens embedded, force_native false, OS window count 2
+     FAIL  asset library: opens embedded, force_native false, OS window count 2
+     FAIL  travel library: opens embedded, force_native false, OS window count 2
+     FAIL  world data: opens embedded, force_native false, OS window count 2
+     FAIL  assistant settings: opens embedded, force_native false, OS window count 2
+     FAIL  quick bar customise: opens embedded, force_native false, OS window count 2
+     FAIL  settlement types, setting OFF: opens embedded, count 1
+     FAIL  settlement types: a 'Pop out' button exists beside Close
+     FAIL  settlement types: the row's two ends are equally wide (900 and 81)
+     FAIL  settlement types: the button popped it out: native, window count 3
+     FAIL  settlement types: the button now reads 'Dock'
+     FAIL  settlement types: the button docked it back: embedded, count 2
+     FAIL  settlement types: the button reads 'Pop out' again
+     FAIL  settlement types: pressing the real button pops it out (count 3)
+     FAIL  settlement types: pressing it again docks it (count 2)
+     FAIL  settlement types, setting ON: open pops it out (count 3)
+     FAIL  settlement types: ...and the button reads 'Dock'
+     FAIL  settlement types: once choices are forgotten it follows the setting again (native)
+     FAIL  settlement types: hiding it leaves no OS window (count 2)
+     FAIL  settlement types: setting off again, no choice: embedded, count 1
+     FAIL  place editor, setting OFF: opens embedded, count 1
+     FAIL  place editor: a 'Pop out' button exists beside Close
+     FAIL  place editor: the row's two ends are equally wide (400 and 81)
+     FAIL  place editor: the button popped it out: native, window count 3
+     FAIL  place editor: the button now reads 'Dock'
+     FAIL  place editor: the button docked it back: embedded, count 2
+     FAIL  place editor: the button reads 'Pop out' again
+     FAIL  place editor: pressing the real button pops it out (count 3)
+     FAIL  place editor: pressing it again docks it (count 2)
+     FAIL  place editor, setting ON: open pops it out (count 3)
+     FAIL  place editor: ...and the button reads 'Dock'
+     FAIL  place editor: once choices are forgotten it follows the setting again (native)
+     FAIL  place editor: hiding it leaves no OS window (count 2)
+     FAIL  place editor: setting off again, no choice: embedded, count 1
+     FAIL  generation rules, setting OFF: opens embedded, count 1
+     FAIL  generation rules: a 'Pop out' button exists beside Close
+     FAIL  generation rules: the button popped it out: native, window count 3
+     FAIL  generation rules: the button now reads 'Dock'
+     FAIL  generation rules: the button docked it back: embedded, count 2
+     FAIL  generation rules: the button reads 'Pop out' again
+     FAIL  generation rules: pressing the real button pops it out (count 3)
+     FAIL  generation rules: pressing it again docks it (count 2)
+     FAIL  generation rules, setting ON: open pops it out (count 3)
+     FAIL  generation rules: ...and the button reads 'Dock'
+     FAIL  generation rules: once choices are forgotten it follows the setting again (native)
+     FAIL  generation rules: hiding it leaves no OS window (count 2)
+     FAIL  generation rules: setting off again, no choice: embedded, count 1
+     FAIL  city viewer, setting OFF: opens embedded, count 1
+     FAIL  city viewer: a 'Pop out' button exists beside Close
+     FAIL  city viewer: the row's two ends are equally wide (940 and 81)
+     FAIL  city viewer: the button popped it out: native, window count 3
+     FAIL  city viewer: the button now reads 'Dock'
+     FAIL  city viewer: the button docked it back: embedded, count 2
+     FAIL  city viewer: the button reads 'Pop out' again
+     FAIL  city viewer: pressing the real button pops it out (count 3)
+     FAIL  city viewer: pressing it again docks it (count 2)
+     FAIL  city viewer, setting ON: open pops it out (count 3)
+     FAIL  city viewer: ...and the button reads 'Dock'
+     FAIL  city viewer: once choices are forgotten it follows the setting again (native)
+     FAIL  city viewer: hiding it leaves no OS window (count 2)
+     FAIL  city viewer: setting off again, no choice: embedded, count 1
+     FAIL  vault, setting OFF: opens embedded, count 1
+     FAIL  vault: a 'Pop out' button exists beside Close
+     FAIL  vault: the row's two ends are equally wide (1260 and 81)
+     FAIL  vault: the button popped it out: native, window count 3
+     FAIL  vault: the button now reads 'Dock'
+     FAIL  vault: the button docked it back: embedded, count 2
+     FAIL  vault: the button reads 'Pop out' again
+     FAIL  vault: pressing the real button pops it out (count 3)
+     FAIL  vault: pressing it again docks it (count 2)
+     FAIL  vault, setting ON: open pops it out (count 3)
+     FAIL  vault: ...and the button reads 'Dock'
+     FAIL  vault: once choices are forgotten it follows the setting again (native)
+     FAIL  vault: hiding it 
+old_pc8 exit 1 55s RESULT: FAIL (11 failed, 111 checks)
+     FAIL  R 4242:0: result and request equal the baseline ([389444885, 253232214] vs [2467951731, 416343692])
+     FAIL  R 4242:1: result and request equal the baseline ([670976475, 253232214] vs [3332414007, 416343692])
+     FAIL  R 24601:0: result and request equal the baseline ([1766988785, 253232214] vs [3646277639, 416343692])
+     FAIL  R 24601:1: result and request equal the baseline ([1587580545, 253232214] vs [574735172, 416343692])
+     FAIL  R 71077345:0: result and request equal the baseline ([4130350622, 253232214] vs [3211709332, 416343692])
+     FAIL  R 71077345:1: result and request equal the baseline ([2076843948, 253232214] vs [3119163115, 416343692])
+     FAIL  P: the button reads Pop out
+     FAIL  P: two OS windows (3)
+     FAIL  P: the main map pans while the planner is native (15.0 px)
+     FAIL  P: the button reads Dock while native
+     FAIL  P: one OS window again
+old_pclpop exit 1 19s RESULT: FAIL (1 failed, 14 checks)
+     FAIL  the window has a Pop out button
+old_pc7 exit 1 130s RESULT: FAIL (18 failed, 146 checks)
+     FAIL  setup: the strip draws pills for 100 and 255
+     FAIL  the strip draws a pill for year 255
+     FAIL  roster Y: a strip pill moved the year to 255 (now 100)
+     FAIL  roster Y: the window was redrawn for the new year (0 new controls)
+     FAIL  the strip draws a pill for year 255
+     FAIL  place Y: a strip pill moved the year to 255 (now 100)
+     FAIL  place Y: the window was redrawn for the new year (0 new controls)
+     FAIL  the strip draws a pill for year 255
+     FAIL  city Y: a strip pill moved the year to 255 (now 100)
+     FAIL  city Y: the window was redrawn for the new year (0 new controls)
+     FAIL  the strip draws a pill for year 255
+     FAIL  conflicts Y: a strip pill moved the year to 255 (now 250)
+     FAIL  conflicts Y: the readout names year 255 ('1 conflict · 1 active in year 250')
+     FAIL  conflicts Y: the ACTIVE chip reads 'ACTIVE IN 255 · 1' (got 'ACTIVE IN 250 · 1')
+     FAIL  the strip draws a pill for year 255
+     FAIL  journeys Y: a strip pill moved the year to 255 (now 250)
+     FAIL  the strip draws a pill for year 255
+     FAIL  H: a year move while the name field is being typed in keeps the typed text ('Hurngarngarnhaskcaixrn')
+old_pc7nav exit 0 189s RESULT: PASS (0 failed, 89 checks)
+
+old_popdlg exit 1 26s RESULT: FAIL (5 failed, 97 checks)
+     FAIL  no OS window left behind (2)
+     FAIL  no OS window left behind (2)
+     FAIL  the roster is a native pop-out (count 3)
+     FAIL  OS window count is 3 (main, pop-out, dialog): 4
+   SCRIPT ERROR: Cannot call method 'is_queued_for_deletion' on a previously freed instance.
+     FAIL  the same dialog asking for 700 px of height in a 620 px pop-out is its own window (count 4)
+old_fgui3 exit 1 39s F3 RESULT 90 checks, 7 failed (desktop_1600x900)
+   F3 FAIL  pressing it opens that note in the Vault (window false, file )
+   F3 FAIL  the model list loaded from the fake server (state=failed msg=could not reach the server. Is it running, and is the address right?)
+   F3 FAIL  the dropdown holds the 12 models the server sent plus Choose and Type a name  -- 2
+   F3 FAIL  a long list shows the search box
+   F3 FAIL  typing narrows the dropdown to the two matches  -- ["Choose a model…", "Type a name…"]
+   SCRIPT ERROR: Invalid call. Nonexistent 'String' constructor.
+   F3 FAIL  choosing a row stores that model
+   F3 FAIL  a search that hides the chosen model keeps it as row 0, never silently dropped  -- Choose a model…
+old_pw5 exit 2 5s 
+   ABORT: --form desktop|tablet|phone is required

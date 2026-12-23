@@ -1,0 +1,3 @@
+FLOW note region: of 13 ringed places 0 lie behind other ground
+FLOW note planet: of 13 ringed places 0 lie behind other ground
+FLOW RESULT 86 checks, 0 failed (tablet)

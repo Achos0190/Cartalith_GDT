@@ -1,0 +1,116 @@
+closebutton_desktop_world: PASS exit=0 wall=83s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=241 fails=0']
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@1193, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@893
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@13132, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@893
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@13438, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@893
+closebutton_tablet_world: PASS exit=0 wall=83s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=235 fails=0']
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@1188, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@888
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@13765, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@888
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@14071, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@888
+closebutton_phone_world: PASS exit=0 wall=84s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=229 fails=0']
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@1430, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@1121
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@13864, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@1121
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@14169, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@1121
+closebutton_desktop_welcome: PASS exit=0 wall=8s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_tablet_welcome: PASS exit=0 wall=8s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_phone_welcome: PASS exit=0 wall=8s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_desktop_busy: PASS exit=0 wall=16s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=10 fails=0']
+
+closebutton_tablet_busy: PASS exit=0 wall=17s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=10 fails=0']
+
+closebutton_phone_busy: PASS exit=0 wall=17s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=10 fails=0']
+
+closebutton_desktop_busy_exit: PASS exit=0 wall=15s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_desktop_first_run: PASS exit=0 wall=16s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=3 fails=0']
+
+closebutton_desktop_welcome_sys: PASS exit=0 wall=8s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_desktop_welcome_alt: PASS exit=0 wall=8s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+cbv-twice_desktop_merged: PASS exit=0 wall=23s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS twice in a run: generating=true
+  MEAS twice after the run [Exit Cartalith]
+  RESULT PASS  checks=5 fails=0 
+   ended 1797997503.9
+cbv-saveexit_desktop_merged: PASS exit=0 wall=13s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS saveexit first save exists=true bound=true at 1797997513
+  MEAS saveexit dialog: generating=false offers save=true muted=false
+  RESULT PASS  CLOSED BY the x  checks=2 fails=0 
+   ended 1797997517.6
+cbv-reopen_desktop_merged: PASS exit=0 wall=18s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS reopen 0 w lies in A0
+  MEAS reopen round 0: over A | nothing
+  MEAS reopen round 0: A again | nothing
+  MEAS reopen round 0: alone | nothing
+  MEAS reopen round 0: popped again while open | nothing
+  MEAS reopen round 0: shut and open in one frame | nothing
+  MEAS reopen round 0 all shut | input:InputEventKey=2 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  MEAS reopen 1 w lies in A1
+  MEAS reopen round 1: over A | nothing
+  MEAS reopen below gone first: w visible=true
+  MEAS reopen round 1: the one below is gone | nothing
+  MEAS reopen round 1: alone | nothing
+  MEAS reopen round 1: popped again while open | nothing
+  MEAS reopen round 1: shut and open in one frame | nothing
+  MEAS reopen round 1 all shut | input:InputEventKey=2 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  MEAS reopen 2 w lies in A2
+  MEAS reopen round 2: over A | nothing
+  MEAS reopen round 2: alone | nothing
+  MEAS reopen round 2: popped again while open | nothing
+  MEAS reopen round 2: shut and open in one frame | nothing
+  MEAS reopen round 2 all shut | input:InputEventKey=2 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  MEAS reopen side by side | nothing
+  MEAS reopen side by side, one shut | nothing
+  RESULT PASS  checks=52 fails=0 
+   ended 1797997535.7
+cbv-reopen_phone_merged: PASS exit=0 wall=19s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=true window=(393, 852)
+  MEAS reopen 0 w lies in A0
+  MEAS reopen round 0: over A | nothing
+  MEAS reopen round 0: A again | nothing
+  MEAS reopen round 0: alone | nothing
+  MEAS reopen round 0: popped again while open | nothing
+  MEAS reopen round 0: shut and open in one frame | nothing
+  MEAS reopen round 0 all shut | input:InputEventKey=2 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  MEAS reopen 1 w lies in A1
+  MEAS reopen round 1: over A | nothing
+  MEAS reopen below gone first: w visible=true
+  MEAS reopen round 1: the one below is gone | nothing
+  MEAS reopen round 1: alone | nothing
+  MEAS reopen round 1: popped again while open | nothing
+  MEAS reopen round 1: shut and open in one frame | nothing
+  MEAS reopen round 1 all shut | input:InputEventKey=2 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  MEAS reopen 2 w lies in A2
+  MEAS reopen round 2: over A | nothing
+  MEAS reopen round 2: alone | nothing
+  MEAS reopen round 2: popped again while open | nothing
+  MEAS reopen round 2: shut and open in one frame | nothing
+  MEAS reopen round 2 all shut | input:InputEventKey=2 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  MEAS reopen side by side | nothing
+  MEAS reopen side by side, one shut | nothing
+  RESULT PASS  checks=52 fails=0 
+   ended 1797997554.5
+cbv-big_desktop_merged2048: PASS exit=0 wall=36s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS big cells=2048 stage=Tectonics pressed at unix 1797997567.5
+  RESULT PASS  CLOSED BY the x  checks=4 fails=0 
+   ended 1797997590.6

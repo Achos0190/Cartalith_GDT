@@ -56,6 +56,8 @@ fn a_real_world() -> (WorldParams, WorldState) {
     p.tect.blur_r = 21.0;
     p.volc.count = 24;
     p.peak_m = 5200.0;
+    // R1.5's fixes are on in every world the app makes, whatever its save says (`params::R15_FIXES`).
+    params::settle_fixes(&mut p, params::R15_FIXES);
     let ws = generate_terrain(&p);
     (p, ws)
 }
