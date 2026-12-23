@@ -1,0 +1,16 @@
+MS|800.0|section 5f7d0e2856487218a3e2987d10a7b16e len 392963
+MS|800.0|chain 6263f7637e02946171b449a5ffd2443a|area 9ed95ba23f44612d5e59fadd658904f3|radius 7acfb4da2eee390ded73c46f361c206f|vertical 2aacdc15fa432e64c407ef9d66c8fd08
+MS|800.0|layer elevation e2aee1bb0bec8c7be2448a62b49d192c
+MS|800.0|layer slope 16b48d8eed23df40f97387384595be69
+MS|800.0|layer flow 8ab3f83f9187cdacacb9ddd005944cce
+MS|800.0|layer biomes none
+MS|800.0|layer temp 7a9ffcf74be85c23022e09c640df5b27
+MS|800.0|heightmap file 829491867a2c871d442cca7399d3789e
+MS|40075.0|section 25e8a91214fc9f5b61ecbda2b34a0c1e len 402180
+MS|40075.0|chain 421c7f2a9bce048cc50147eb69ad1df0|area 62df01d005e669901ea909a4e3304a5a|radius 80f8257c1002766e2102c6ab8727466e|vertical 86d57b1a623238e35ed0aa594fc5f055
+MS|40075.0|layer elevation 08fb2d10ed614889c0274ac1e9b37c7b
+MS|40075.0|layer slope 2e3062c642214142d9084708067b8adb
+MS|40075.0|layer flow 24e1daa6878acfbf5c6f6824cce9edc2
+MS|40075.0|layer biomes none
+MS|40075.0|layer temp cd75b59debf2ed723e70bc4846a23b62
+MS|40075.0|heightmap file f9768e1dbf8ef2f7eaa432d071a456d0
