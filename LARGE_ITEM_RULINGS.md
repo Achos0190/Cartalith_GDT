@@ -3465,7 +3465,24 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
       one has a row in `OUTSTANDING_WORK.md` first.
     - "Bake ALL levels & finalize" and the controls round it are hidden until the map reads baked tiles; that reader is a row for after
       the refactor, with world-scale terrain. The code stays.
-    - The 35 generation settings that Search offers without a control: **open**, the owner chooses from the list.
+    - The 35 generation settings that Search offers without a control: **open**, the owner chooses from the list. Closed by item 43.
+43. **The night's results, decided by the owner on 2026-12-23** (from pictures and question dialogs):
+    - **The new generation order goes live** (SW-1: `gen.causal_tail` with LC-31, `crater.own_age`, `volc.age_weathering`; on the seven
+      sheets of `refactor-r1.5-sw1-2026-12-23/`). Named in the question and accepted: 2 to 5 % slower, 42 % less lake area and more
+      snow on the 150 km map, and other land when an old project is regenerated.
+    - **The date line fix is accepted and switched on** (LC-32, `seam_fit`; three sheets of `refactor-r1.5-lc32-2026-12-23/`), together
+      with its follow-up OG-11b and OG-11c once the owner has seen the pictures of that part. Accepted with it: mostly new towns, roads
+      and names on a regenerated planet, and two volcano ownership corrections that also apply with the switch off.
+    - **C-8 (towns read the real rock column) stays off until the column has its sediment cover.** That cover is a step of its own
+      and is built first (`refactor-r1.5-c8-2026-12-23/README.md`, section 8). It moves all land once.
+    - **The waiting list beside the map (FX-08c)** is approved, with the tab name "WAITING" and its tooltips.
+    - **The new texts of item 42 are approved** on the short list of 24 rows, and so are the words for closing during a run or an export.
+    - **GT-frame may report rounding:** a frame whose only differences are 1/255, in at most 24 pixels, in runs one pixel wide, is
+      printed as `ROUNDING` with its places and does not fail. Two controls must still fail: a colour wash one step lighter, and one
+      letter two steps off.
+    - **The x of a popped-out window that has its own question open counts as Cancel** for that question; the window stays open.
+    - **The 35 generation settings without a control:** none gets a control for now. They leave Search and keep working at their
+      defaults (closes the open point of item 42).
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
