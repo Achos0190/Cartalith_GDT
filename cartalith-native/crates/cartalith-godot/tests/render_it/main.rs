@@ -87,6 +87,7 @@ mod layer_stack;
 mod litho_blend;
 mod lod_d4_ice_and_snow;
 mod lod_d5_scale_aware;
+mod natural_vibrant_sea;
 mod nonsquare;
 mod pack_compositing;
 mod pack_marker_art;

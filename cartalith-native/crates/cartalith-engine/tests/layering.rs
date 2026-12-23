@@ -1115,7 +1115,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("regen_turn.rs", 329),
     ("region_edit_bridge.rs", 39),
     // 16764 + 47: R1.5, the rich palette of Natural Vibrant (Ruling LC item 46).
-    ("render.rs", 16811),
+    // 16811 + 60: R1.5, its sea by metres (item 47).
+    ("render.rs", 16871),
     ("river_delta.rs", 2101),
     ("river_field.rs", 2001),
     ("river_leg_current_census.rs", 1283),

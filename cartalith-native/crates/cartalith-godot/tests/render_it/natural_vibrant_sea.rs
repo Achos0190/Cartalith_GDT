@@ -1,0 +1,154 @@
+//! **The sea of Natural Vibrant** (owner, 2026-12-23, Ruling LC item 47; `docs/evidence/world-look-study-2026-12-23/README.md`
+//! 2.5): coloured by its depth in metres, the same water in the same colour on every map, with no pale bands by latitude over
+//! the deep sea, and lakes that keep their own rule. The numbers are the ruling's, written out, not the code's constants.
+
+use crate::render;
+use render::{BakeFields, RenderCtx, TerrainAppearance, TileBounds, TileFields};
+
+/// Fixture grid, in cells: wide enough for a shore, a shelf and open sea.
+const GW: usize = 64;
+/// Fixture grid height, in cells.
+const GH: usize = 48;
+
+/// One world of the fixture: its height, temperature and rain fields, its sea level, peak altitude and map width.
+struct World {
+    field: Vec<f32>,
+    temp: Vec<f32>,
+    rain: Vec<f32>,
+    sea: f64,
+    peak: f64,
+    km: f64,
+}
+
+/// Land in the ten western columns 500 m up, then sea whose floor is `depth_m(x)` metres down, at `t` degrees everywhere.
+fn world(sea: f64, peak: f64, km: f64, t: f32, depth_m: impl Fn(usize) -> f64) -> World {
+    let unit = (1.0 - sea) / peak;
+    let field = (0..GW * GH).map(|i| { let x = i % GW; (sea + if x < 10 { 500.0 } else { -depth_m(x) } * unit) as f32 }).collect();
+    World { field, temp: vec![t; GW * GH], rain: vec![0.4; GW * GH], sea, peak, km }
+}
+
+/// Natural Vibrant as the app hands it over for `w`: the world's peak altitude filled in.
+fn look(w: &World) -> TerrainAppearance {
+    let mut a = TerrainAppearance::default().with_look(render::LOOK_VIBRANT);
+    a.npr.peak_m = w.peak;
+    a
+}
+
+/// A drawing context for `w` under `a`, with the map's width.
+fn ctx<'a>(w: &'a World, a: TerrainAppearance) -> RenderCtx<'a> {
+    RenderCtx::with_appearance(&w.field, &w.temp, &w.rain, None, GW, GH, w.sea, false, 55.0, 5.0, a).with_map_scale(w.km)
+}
+
+/// CIELAB lightness (D65, 0..100) of an sRGB colour in 0..255.
+fn lightness(c: (f64, f64, f64)) -> f64 {
+    let lin = |v: f64| { let v = (v / 255.0).clamp(0.0, 1.0); if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) } };
+    let y = 0.2126 * lin(c.0) + 0.7152 * lin(c.1) + 0.0722 * lin(c.2);
+    if y > 0.008856 { 116.0 * y.cbrt() - 16.0 } else { 903.3 * y }
+}
+
+/// Protects: the ruling's depths as literals -- shelf colours to 200 m, the slope to 3 000 m, darkest from 6 000 m and beyond.
+#[test]
+fn the_ramp_reads_real_metres() {
+    use render::sea_ramp_by_metres as f;
+    let near = |a: f64, b: f64| assert!((a - b).abs() < 1e-12, "{a} against {b}");
+    near(f(-50.0), 0.0);
+    near(f(0.0), 0.0);
+    near(f(100.0), 0.1);
+    near(f(200.0), 0.2);
+    near(f(1600.0), 0.375);
+    near(f(3000.0), 0.55);
+    near(f(4500.0), 0.775);
+    near(f(6000.0), 1.0);
+    near(f(57_000.0), 1.0);
+}
+
+/// Protects: the same water has the same colour on a planet and on a region cut from it. Two worlds with sea levels 0.42 and
+/// 0.89 and peaks of 4 000 and 7 576 m hold the same floor in metres; every sea pixel agrees. The control is the share rule,
+/// under which they do not. MUTATION: `sea_by_metres: true` -> `false` turns it red.
+#[test]
+fn the_same_depth_has_the_same_colour_on_two_worlds() {
+    let floor = |x: usize| 40.0 * (x - 9) as f64;
+    let (a, b) = (world(0.42, 4000.0, 800.0, 12.0, floor), world(0.89, 7576.0, 40_075.0, 12.0, floor));
+    let worst = |on: bool| {
+        let c = |w: &World| { let mut l = look(w); l.sea_by_metres = on; l };
+        let (ca, cb) = (ctx(&a, c(&a)), ctx(&b, c(&b)));
+        let mut worst = 0f64;
+        // Away from the shore, where the sea floor is smoothed with the land beside it.
+        for x in 20..GW {
+            let (p, q) = (render::cell_color(&ca, x, 20), render::cell_color(&cb, x, 20));
+            worst = worst.max((p.0 - q.0).abs()).max((p.1 - q.1).abs()).max((p.2 - q.2).abs());
+        }
+        worst * 255.0
+    };
+    assert!(worst(true) < 1.0, "the same depth differs by {} levels", worst(true));
+    assert!(worst(false) > 5.0, "the control: the share rule gives two colours, {}", worst(false));
+}
+
+/// Protects: no pale band by latitude over the deep sea -- warm (27 C) and cold (0 C) water 3 000 m deep and more has the
+/// colour of mild water -- while the shelf keeps its tints. MUTATION: `(k, k)` -> `(k, 1.0)` turns the cold row red.
+#[test]
+fn warm_and_cold_water_tint_the_shelf_and_not_the_deep_sea() {
+    let a = TerrainAppearance::default().with_look(render::LOOK_VIBRANT);
+    let at = |m: f64, t: f64| render::sea_color_core(&a, render::sea_ramp_by_metres(m), t, 0.5, 1.0, 1.0, None);
+    for t in [27.0, 0.0] {
+        for m in [3000.0, 5000.0, 20_000.0] {
+            assert_eq!(at(m, t), at(m, 12.0), "{m} m at {t} C");
+        }
+        assert!(lightness(at(100.0, t)) > lightness(at(100.0, 12.0)) + 2.0, "the shelf at {t} C keeps its tint");
+    }
+    // And the deep sea is the darkest thing on the map (the study's bar: under 22).
+    assert!(lightness(at(6000.0, 12.0)) < 22.0);
+}
+
+/// Protects: metres are never guessed -- without a peak altitude the sea is the share rule, byte for byte.
+#[test]
+fn without_a_peak_altitude_the_share_rule_stays() {
+    let w = world(0.42, 4000.0, 800.0, 12.0, |x| 40.0 * (x - 9) as f64);
+    let mut on = look(&w);
+    on.npr.peak_m = 0.0;
+    let off = TerrainAppearance { sea_by_metres: false, ..on.clone() };
+    let (a, b) = (ctx(&w, on), ctx(&w, off));
+    for x in 10..GW {
+        assert_eq!(render::cell_color(&a, x, 20), render::cell_color(&b, x, 20), "x {x}");
+    }
+}
+
+/// Protects: a lake is coloured by its own water depth ([`render::lake_depth_axis`], 0.30 to 0.62 of the ramp) and is never
+/// black, warm, mild or cold. 25 is a labelled judgement: well above the deep sea's 15.
+#[test]
+fn no_lake_is_black() {
+    let a = TerrainAppearance::default().with_look(render::LOOK_VIBRANT);
+    for (depth, t) in [(0.30, 12.0), (0.62, 12.0), (0.62, 27.0), (0.62, 0.0)] {
+        let l = lightness(render::lake_color_depth(&a, depth, t, 0.5, 1.0));
+        assert!(l > 25.0, "a lake at {depth} and {t} C has lightness {l}");
+    }
+}
+
+/// Protects: the screen, the export and a deep-zoom tile draw the same sea under the look (`BakeFields::pixel` and
+/// `render_biome_tile_rgba` against `cell_color`), so none of the three keeps the share rule.
+#[test]
+fn screen_export_and_tile_draw_the_same_sea() {
+    let w = world(0.42, 4000.0, 800.0, 12.0, |x| 60.0 * (x - 9) as f64);
+    let a = TerrainAppearance { exag: 0.0, ..look(&w) };
+    let c = ctx(&w, a.clone());
+    let bake = BakeFields::new(&c);
+    let mut raw = vec![0u8; GW * GH * 3];
+    for (i, px) in raw.chunks_mut(3).enumerate() {
+        let (r, g, b) = render::cell_color(&c, i % GW, i / GW);
+        px.copy_from_slice(&[r, g, b].map(|v| (v.clamp(0.0, 1.0) * 255.0) as u8));
+    }
+    let tf = TileFields::new(&c, Some(&raw)).without_lakes();
+    let tile = render::render_biome_tile_rgba(&c, &w.field, GW, GH, TileBounds { x: 0.0, y: 0.0, w: (GW - 1) as f64, h: (GH - 1) as f64 }, &tf);
+    let mut finished = raw.clone();
+    render::finish_raster(&a, &mut finished, GW, GH, false, &render::build_grade_influence(&c, GW, GH), render::ColorSpace::Srgb);
+    for y in 0..GH {
+        for x in 10..GW {
+            let (s, e) = (render::cell_color(&c, x, y), bake.pixel(&c, x as f64, y as f64));
+            assert!((s.0 - e.0).abs().max((s.1 - e.1).abs()).max((s.2 - e.2).abs()) < 1.0 / 255.0, "export at {x}, {y}");
+            let i = y * GW + x;
+            for ch in 0..3 {
+                assert!(tile[i * 4 + ch].abs_diff(finished[i * 3 + ch]) <= 1, "tile at {x}, {y}");
+            }
+        }
+    }
+}

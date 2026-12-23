@@ -290,7 +290,8 @@ fn the_default_stack_renders_the_pre_change_image() {
         // Ruling IJ climate ecotones (2026-11-29): screen was `0xdd2d_9320_3745_fd23`, bake `0x694a_890b_1d47_a841`.
         // Ruling LA (a), frame outside the world (2026-12-20): screen was `0xe61c_0d3e_81db_cbad`, bake `0x1243_783f_5e22_a8f2`.
         // The rich palette (Ruling LC item 46, 2026-12-23): was screen `0x9222_67e8_1bb9_bfd2`, bake `0x2f43_29d9_0a6f_66e4`.
-        ("vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 0x06f9_76ce_6b7f_a921, 0xb540_6716_819c_1a27),
+        // The sea by metres (Ruling LC item 47, 2026-12-23): its tint rule: was screen `0x06f9_76ce_6b7f_a921`, bake `0xb540_6716_819c_1a27`.
+        ("vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 0x6ba2_2f79_7dae_95de, 0x70bb_249c_5eb6_5214),
         // Screen re-derived 2026-09-23 for Ruling AN (was `0xae24_83aa_9cb4_63bf`):
         // Antique is the one look here whose grade is not at rest, so it is
         // the one whose local-contrast -> grade hand-off lost its intermediate

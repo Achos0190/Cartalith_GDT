@@ -2242,6 +2242,17 @@ pub struct TerrainAppearance {
     /// lake: [`lake_color`] passes no distance.
     #[serde(skip_serializing_if = "is_zero_f64")]
     pub sea_shelf: f64,
+    /// **The sea coloured by its depth in metres** (owner, 2026-12-23, Ruling LC item 47) instead of by its share of sea
+    /// level's height: [`sea_ramp_by_metres`], read through [`RenderCtx::sea_depth`]. The share means nothing on the ground
+    /// (0.26 is 5 000 m on one world and 1 400 m on another), so only 1 % of our seas reached the dark colours; metres give
+    /// the same water the same colour on a planet and on a region cut from it. It also keeps the warm and cold water tints
+    /// off the deep sea ([`sea_color_core`]).
+    ///
+    /// Natural Vibrant only; `false` in every other look and in [`Self::js_reference`], where the sea is byte for byte the
+    /// share rule. It is the share rule too where the peak altitude is unknown: metres are never guessed. Must never depend
+    /// on a statistic of the single world (its deepest point, a percentile): that would undo what it is for.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub sea_by_metres: bool,
     /// The width in km over which [`Self::sea_shelf`]'s ramp runs from the
     /// shore to its navy end. Read only while `sea_shelf > 0`. `0.0` in
     /// `default()` (unread there). Satellite relief's `48` is a labelled
@@ -2931,6 +2942,7 @@ impl Default for TerrainAppearance {
             // four terms, all off here (each field's doc says what `0.0`
             // means); `with_look(LOOK_SATELLITE)` turns them on.
             sea_shelf: 0.0,
+            sea_by_metres: false,
             sea_shelf_km: 0.0,
             snow_shed: 0.0,
             snow_shed_deg: 0.0,
@@ -3277,6 +3289,7 @@ impl TerrainAppearance {
             // Satellite relief look, pinned off here explicitly (the toon
             // keys' rule), each off by control flow at `0.0`.
             sea_shelf: 0.0,
+            sea_by_metres: false,
             sea_shelf_km: 0.0,
             snow_shed: 0.0,
             snow_shed_deg: 0.0,
@@ -3479,10 +3492,13 @@ impl TerrainAppearance {
 /// step darker, a teal shelf and a dark blue deep sea. The order in lightness is kept: wood under grass under savanna under
 /// sand, so the classes can be told apart without colour.
 ///
-/// Must never set anything but colour ramps, and must never be read by another look: Satellite relief starts from
+/// With it the sea rule the palette's deep colours were chosen for ([`TerrainAppearance::sea_by_metres`], item 47).
+///
+/// Must never set the light or the relief, and must never be read by another look: Satellite relief starts from
 /// `vibrant_base`.
 fn rich_palette(base: TerrainAppearance) -> TerrainAppearance {
     TerrainAppearance {
+        sea_by_metres: true,
         grass_temp: [(98.0, 114.0, 47.0), (123.0, 139.0, 58.0), (151.0, 162.0, 73.0)],
         grass_dry: [(140.0, 126.0, 76.0), (162.0, 141.0, 88.0), (177.0, 158.0, 101.0)],
         grass_sav: [(167.0, 147.0, 82.0), (184.0, 163.0, 96.0), (202.0, 179.0, 115.0)],
@@ -5614,9 +5630,28 @@ impl<'a> RenderCtx<'a> {
     /// contour-interval default, not a fact about this world.
     pub fn slope_rise_k(&self) -> Option<f64> {
         let cell_m = self.km_per_cell()? * 1000.0;
+        Some(self.m_per_unit()? / cell_m)
+    }
+
+    /// Metres of real elevation per unit of height, `peak_m / (1 - sea_level)` (`world_summary::to_metres`' relation), or
+    /// `None` when the peak altitude is unknown ([`Self::slope_rise_k`] says when; never a guessed one).
+    fn m_per_unit(&self) -> Option<f64> {
         let peak = self.appearance.npr.peak_m;
         let denom = 1.0 - self.sea_level;
-        (peak.is_finite() && peak > 0.0 && denom > 1e-9).then(|| (peak / denom) / cell_m)
+        (peak.is_finite() && peak > 0.0 && denom > 1e-9).then(|| peak / denom)
+    }
+
+    /// Where the smoothed sea floor `hs` sits on the sea's colour ramp, `0` the shore to `1` the abyss: [`sea_color_core`]'s
+    /// `depth`. By metres when the look asks for it and the peak altitude is known
+    /// ([`TerrainAppearance::sea_by_metres`]), else the reference's share of sea level's height. The one place the screen,
+    /// the export and the tiles take it from, so they agree.
+    fn sea_depth(&self, hs: f64) -> f64 {
+        if self.appearance.sea_by_metres
+            && let Some(k) = self.m_per_unit()
+        {
+            return sea_ramp_by_metres((self.sea_level - hs) * k);
+        }
+        if self.sea_level <= 0.0 { 0.0 } else { clamp01((self.sea_level - hs) / self.sea_level) }
     }
 
     /// [`land_color`]'s canopy-texture input for an output raster whose
@@ -9248,7 +9283,7 @@ const LAKE_DEPTH_REF: f64 = 0.30;
 
 /// [`lake_color`] at an explicit `depth` (`sea_color_core`'s `0..1` depth
 /// axis). `depth == LAKE_DEPTH_REF` is [`lake_color`] by construction.
-fn lake_color_depth(a: &TerrainAppearance, depth: f64, t: f64, n_low: f64, vig: f64) -> Rgb {
+pub(crate) fn lake_color_depth(a: &TerrainAppearance, depth: f64, t: f64, n_low: f64, vig: f64) -> Rgb {
     // No coast distance: a lake is not the sea's shelf (Ruling CI's term is
     // the sea's alone).
     let lc = sea_color_core(a, depth, t, n_low, 0.95, vig, None);
@@ -9330,6 +9365,22 @@ pub(crate) fn playa_apply(a: &TerrainAppearance, mask: Option<&[u8]>, c: Rgb, gx
     mix(c, PLAYA_SALT, (PLAYA_MIX * k * cover * (0.8 + 0.4 * grain)).clamp(0.0, 1.0))
 }
 
+/// **The sea's place on the colour ramp for a real depth `m`** (metres below sea level; land is `0`): the shelf colours to
+/// 200 m, the slope down to 3 000 m, the darkest from 6 000 m (owner, 2026-12-23, Ruling LC item 47), linear between.
+///
+/// The metres are the usual shelf break, the foot of the continental rise and the deep plains, round numbers (a labelled
+/// judgement, world look study 2.5); the ramp positions 0.2, 0.55 and 1 are [`sea_color_core`]'s own band edges. A floor
+/// deeper than 6 000 m stays at 1: our planets go to 57 km (a land matter, its own row), and are drawn as deep sea.
+pub(crate) fn sea_ramp_by_metres(m: f64) -> f64 {
+    if m <= 200.0 {
+        0.2 * m.max(0.0) / 200.0
+    } else if m <= 3000.0 {
+        0.2 + 0.35 * (m - 200.0) / 2800.0
+    } else {
+        (0.55 + 0.45 * (m - 3000.0) / 3000.0).min(1.0)
+    }
+}
+
 /// `seaColorCore` (8122-8130), plus Ruling CI item 2's coast shelf.
 ///
 /// `shelf_km` is the distance to the nearest land in km
@@ -9346,11 +9397,20 @@ pub(crate) fn sea_color_core(appearance: &TerrainAppearance, depth: f64, t: f64,
     } else {
         mix(ramp3(&appearance.w_deep, n_low), ramp3(&appearance.w_abyss, n_low), (depth - 0.55) / 0.45)
     };
+    // Warm and cold water: light tints. The reference thins the warm one with depth and the cold one not at all, so on a
+    // planet they drew pale bands by latitude over the open sea. With the sea by metres both belong to the shelf and are
+    // gone at the foot of the slope (ramp 0.55, 3 000 m).
+    let (warm, cold) = if appearance.sea_by_metres {
+        let k = 1.0 - smoothstep(0.2, 0.55, depth);
+        (k, k)
+    } else {
+        (1.0 - depth, 1.0)
+    };
     if t > 22.0 {
-        wc = mix(wc, ramp3(&appearance.w_trop, n_low), smoothstep(22.0, 28.0, t) * (1.0 - depth) * 0.8);
+        wc = mix(wc, ramp3(&appearance.w_trop, n_low), smoothstep(22.0, 28.0, t) * warm * 0.8);
     }
     if t < 5.0 {
-        wc = mix(wc, ramp3(&appearance.w_glac, n_low), smoothstep(5.0, -3.0, t) * 0.7);
+        wc = mix(wc, ramp3(&appearance.w_glac, n_low), smoothstep(5.0, -3.0, t) * 0.7 * cold);
     }
     // Ruling CI item 2: the coast shelf and shore halo. After the tropical and
     // glacial tints, which it replaces at full strength -- measured
@@ -10846,7 +10906,7 @@ pub fn cell_color_river(ctx: &RenderCtx, x: usize, y: usize, river: Option<[f32;
         // default, not a stretch feature.
         let hs = ctx.sea_h[i] as f64;
         let shw = ctx.sea_shade[i] as f64;
-        let depth = if ctx.sea_level <= 0.0 { 0.0 } else { clamp01((ctx.sea_level - hs) / ctx.sea_level) };
+        let depth = ctx.sea_depth(hs);
         let n_low = sea_grain(&ctx.appearance, x as f64, y as f64, ctx.gw);
         // Ruling CN: water-painting marks (`land_only == false`) only.
         ctx.paint_water(sea_color_core(&ctx.appearance, depth, t, n_low, shw, ctx.vignette_at(x, y), ctx.shelf_km_at(i)), x as f64, y as f64, 1.0)
@@ -11354,7 +11414,7 @@ impl BakeFields {
         let (gw, gh) = (ctx.gw, ctx.gh);
         let hs = sample_arr(&ctx.sea_h, gx, gy, gw, gh);
         let shw = sample_arr(&ctx.sea_shade, gx, gy, gw, gh);
-        let depth = if ctx.sea_level <= 0.0 { 0.0 } else { clamp01((ctx.sea_level - hs) / ctx.sea_level) };
+        let depth = ctx.sea_depth(hs);
         let n_low = sea_grain(&ctx.appearance, gx, gy, gw);
         let c = sea_color_core(&ctx.appearance, depth, t, n_low, shw, vig, ctx.shelf_km_at_f(gx, gy));
         // Waves only when asked: `coast_d` is shared with Ruling CI's shelf.
@@ -14738,7 +14798,7 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
                 // the v1.29 seam fix above.
                 let hs = sample_arr(&ctx.sea_h, wx, wy, gw, gh);
                 let shw = sample_arr(&ctx.sea_shade, wx, wy, gw, gh);
-                let depth = if sl <= 0.0 { 0.0 } else { clamp01((sl - hs) / sl) };
+                let depth = ctx.sea_depth(hs);
                 Some(sea_color_core(a, depth, t, sea_grain(a, wx, wy, gw), shw, vig, ctx.shelf_km_at_f(wx, wy)))
             } else if class == TILE_LAKE {
                 // v1.05 lake (11741-11742) -- see [`lake_color`].
