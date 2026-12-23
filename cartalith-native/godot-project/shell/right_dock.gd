@@ -742,6 +742,7 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 		##
 		## PC-4: a pin holds a subject by its index in a world that no longer exists.
 		_release_pin()
+		_forget_waiting_marks()
 		if _context == CTX_SETTLEMENT:
 			on_settlement_selected(null, -1)
 		## And the Way/Route draft, for the measurements' own reason one line
@@ -785,7 +786,17 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 		if _context == CTX_SETTLEMENT:
 			on_settlement_selected(null, -1)
 		_forget_way_draft()
+		_forget_waiting_marks()
+		if RegenerateCards.shown_rows(bridge.regenerate_unfitted()).is_empty():
+			close_waiting_list()
 		_rebuild())
+	bridge.waiting_changed.connect(_refresh_waiting)
+	app.right_dock.visibility_changed.connect(func():
+		if DccTheme.is_phone() and not app.right_dock.visible:
+			close_waiting_list())
+	app.phone_insets_changed.connect(func():
+		if _waiting_on and app.phone_is_landscape() != _waiting_landscape:
+			open_waiting_list.call_deferred())
 	## The stamp-count backstop -- see `_sculpt_draft_backstop()` for why it is
 	## deferred and gated rather than a plain `_rebuild`.
 	bridge.sculpt_draft_changed.connect(_sculpt_draft_backstop, CONNECT_DEFERRED)
@@ -1121,6 +1132,31 @@ var _events_owner: Node = null
 ## The tab shown before the EVENTS tab took over, restored when the ladder lets it go (never `TAB_EVENTS` itself).
 var _events_prev_tab := TAB_INSPECT
 
+## FX-08c (Ruling LC item 40): the waiting list beside the map, as a tab of this panel that is there only while the list is
+## open, like the EVENTS tab: never in the user's arrangement, never saved. Whatever else wants the panel (a reading, another
+## tab) is shown as always, and the list keeps its tab, its scroll and its place in the strip until its ✕. The phone has no tabs:
+## there the list takes the selection's sheet, low enough to leave the map in use (`phone_show_right_sheet`), and is
+## closed when anything else opens a sheet or a menu. Closing never loses anything: the rows are the engine's.
+const TAB_WAITING := "waiting"
+const RegenerateCards := preload("res://shell/regenerate_cards.gd")
+## The least of the phone's sheet for the list, dp, and the most of the screen's height it takes. Judgements: the header and
+## two rows with their buttons; the share keeps a small phone's map.
+const WAITING_SHEET_DP := 300.0
+const WAITING_SHEET_SHARE := 0.4
+## Clear of the edge of the free part of the map, px, for a place that is shown (`_show_waiting_place`). A judgement.
+const WAITING_EDGE := 24.0
+var _waiting_on := false
+var _waiting_frame: VBoxContainer   ## The tab's frame, built on first use, kept (hidden) after.
+var _waiting_head: VBoxContainer   ## The panel's header, redrawn above the list (none on the phone).
+var _waiting_scroll: ScrollContainer
+var _waiting_col: VBoxContainer   ## What `RegenerateCards.fill_waiting` writes.
+var _waiting_prev_tab := TAB_INSPECT   ## The tab that comes back at the ✕.
+var _waiting_refused := {}   ## Why a "Put it on the map" did not work, by settlement id; of this world only.
+var _waiting_chosen := ""   ## `RegenerateCards.key` of the row whose place is ringed on the map, or "".
+var _waiting_fill_due := false
+var _waiting_landscape := false   ## How the phone was held when the list took its sheet: turned, it takes it again.
+var _waiting_pinned_dock := false   ## The list pinned the tablet's floating dock, so it lets go of it again.
+
 ## PC-4. The landmark the Landmark context shows, as an index into `bridge.landmarks()` (the
 ## selection's id for kind "landmark"), or -1 when it was shown by a path that carries no index.
 var _landmark_index := -1
@@ -1266,7 +1302,9 @@ func import_state(d: Dictionary) -> void:
 		show_subject(subject)
 		pin()
 	var tab := String(d.get("tab", TAB_INSPECT))
-	if tab != TAB_INSPECT:
+	if tab == TAB_WAITING:
+		app.open_waiting_list()
+	elif tab != TAB_INSPECT:
 		show_tab(tab)
 
 ## PC-4. Window ▸ Context panel ▸ Pin to the current subject, and the header's pin button: holds what
@@ -1354,6 +1392,8 @@ func current_tab() -> String:
 func _effective_tab() -> String:
 	if _tab == TAB_EVENTS:
 		return TAB_EVENTS if _events_held() else TAB_INSPECT
+	if _tab == TAB_WAITING:
+		return TAB_WAITING if _waiting_on else TAB_INSPECT
 	if _tab == TAB_INSPECT or _tab == TAB_ASK or app == null:
 		return _tab
 	if _tab == TAB_NOTE:
@@ -1380,7 +1420,7 @@ func show_tab(tab: String) -> bool:
 	## PC-10: a module is shown only while the user's arrangement holds it (`DccApp.open_context_tab()`
 	## adds it first); Inspect and Ask as before.
 	if not (tab in [TAB_INSPECT, TAB_ASK]) and not (tab == TAB_NOTE and app.context_panel_modules().has(TAB_NOTE)) \
-			and not (tab == TAB_EVENTS and _events_held()) \
+			and not (tab == TAB_EVENTS and _events_held()) and not (tab == TAB_WAITING and _waiting_on) \
 			and not (app.context_panel_modules().has(tab) and not ContextModules.spec(tab).is_empty()):
 		return false
 	_tab = tab
@@ -1414,13 +1454,19 @@ func _apply_tab() -> void:
 	var events := _effective_tab() == TAB_EVENTS
 	if _events_frame != null:
 		_events_frame.visible = events
-	scroll.visible = _tab != TAB_ASK and _tab != TAB_NOTE and not events
+	var waiting := _effective_tab() == TAB_WAITING
+	if _waiting_frame != null:
+		_waiting_frame.visible = waiting and (DccTheme.is_phone() or not app.is_dock_collapsed("right"))
+	scroll.visible = _tab != TAB_ASK and _tab != TAB_NOTE and not events and not waiting
+	app.set_right_dock_title(_current_title())
 	if _tab == TAB_ASK:
 		refresh_ask(true)
 	elif _tab == TAB_NOTE:
 		refresh_note(true)
 	elif events:
 		refresh_events()
+	elif waiting:
+		_refresh_waiting_head()
 	else:
 		## The Inspect header's tab strip shows which tab is on; it is in the body, so redraw it.
 		## PC-10: a module tab is drawn in the same body, by the same rebuild.
@@ -1576,6 +1622,176 @@ func refresh_events() -> void:
 		_events_head.remove_child(c)
 		c.queue_free()
 	_build_context_header(_events_head)
+
+## FX-08c. Opens the waiting list beside the map, or brings it to the front. The rows are read afresh.
+func open_waiting_list() -> void:
+	var scroll: Control = app.get("_right_dock_scroll")
+	if scroll == null:
+		return
+	_ensure_waiting_frame(scroll)
+	if _panel_chrome():
+		app.open_context_tab("")   # reveal the panel (shown, not collapsed); "" shows no tab of the arrangement
+		if app._right_floating and not app._right_pinned:   # or the first press on the map would close it
+			app._right_pin.button_pressed = true
+			_waiting_pinned_dock = true
+	else:
+		app.phone_show_list_sheet(minf(WAITING_SHEET_DP, app.get_viewport_rect().size.y / app.phone_scale() * WAITING_SHEET_SHARE))
+		_waiting_landscape = app.phone_is_landscape()
+		_size_sheet_head(true)
+	if not _waiting_on:
+		_waiting_on = true
+		_waiting_scroll.scroll_vertical = 0
+	if _tab != TAB_WAITING:
+		_waiting_prev_tab = _tab
+	_tab = TAB_WAITING
+	_fill_waiting()
+	_apply_tab()
+
+## FX-08c. Whether the list is open, in front or behind another tab.
+func waiting_list_open() -> bool:
+	return _waiting_on
+
+## FX-08c. The ✕, and the end of a list that has nothing left to say. A no-op when it is not open.
+func close_waiting_list() -> void:
+	if not _waiting_on:
+		return
+	_waiting_on = false
+	_forget_waiting_marks()
+	if _waiting_pinned_dock:
+		_waiting_pinned_dock = false
+		app._right_pin.button_pressed = false
+	for box in [_waiting_head, _waiting_col]:
+		for c in box.get_children():
+			box.remove_child(c)
+			c.queue_free()
+	if _tab == TAB_WAITING:
+		_tab = _waiting_prev_tab
+		_apply_tab()
+	elif _panel_chrome():
+		_rebuild()   # its tab leaves the strip
+	if DccTheme.is_phone():
+		_size_sheet_head(false)
+		app.phone_hide_right_sheet()
+
+## FX-08c. The dock was collapsed, closed or opened again (`DccShell._toggle_dock`, which knows only the scroll).
+func on_dock_toggled() -> void:
+	if _effective_tab() == TAB_WAITING:
+		_apply_tab()
+
+## FX-08c. The list's frame, added once to the dock's column: the header stays, the rows scroll under it.
+func _ensure_waiting_frame(scroll: Control) -> void:
+	if _waiting_frame != null:
+		return
+	_waiting_frame = VBoxContainer.new()
+	_waiting_frame.name = "ContextWaitingFrame"
+	_waiting_frame.add_theme_constant_override("separation", 0)
+	_waiting_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_waiting_head = VBoxContainer.new()
+	_waiting_head.name = "ContextWaitingHead"
+	_waiting_head.add_theme_constant_override("separation", 0)
+	_waiting_frame.add_child(_waiting_head)
+	_waiting_scroll = ScrollContainer.new()
+	_waiting_scroll.name = "ContextWaitingScroll"
+	_waiting_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_waiting_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_waiting_scroll.add_theme_stylebox_override("panel", DccTheme.empty())
+	_waiting_frame.add_child(_waiting_scroll)
+	var k := _waiting_k()
+	var pad := DccWidgets.pad(_waiting_scroll, roundi(10 * k), roundi(8 * k), roundi(10 * k), roundi(10 * k))
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_waiting_col = VBoxContainer.new()
+	_waiting_col.name = "WaitingList"
+	_waiting_col.add_theme_constant_override("separation", roundi(11 * k))
+	pad.add_child(_waiting_col)
+	var col := scroll.get_parent()
+	col.add_child(_waiting_frame)
+	col.move_child(_waiting_frame, scroll.get_index() + 1)
+
+## FX-08c, the phone: the sheet's header and ✕ at their 44 dp while the list is open, and as they were afterwards. The shell scales
+## them twice (`DccShell._sheet_close_button` in px, then `phone_fit`), 107 dp at density 2.8, which made the header a third of the
+## list's sheet. The header is every reading's, so its size elsewhere is not this step's to change.
+func _size_sheet_head(for_list: bool) -> void:
+	var head: Control = app.right_dock_title.get_parent()
+	for b in [head] + head.get_children():
+		if b == head or b is Button:
+			if not b.has_meta("size_before"):
+				b.set_meta("size_before", b.custom_minimum_size)
+			b.custom_minimum_size = Vector2.ONE * app.phone_tap(44) if for_list else b.get_meta("size_before")
+			if not for_list:
+				b.remove_meta("size_before")
+
+## The phone's px per dp, for the margins its fit pass does not scale; 1 elsewhere.
+func _waiting_k() -> float:
+	return app.phone_scale() if DccTheme.is_phone() else 1.0
+
+## FX-08c. Reads the list again, once a frame and never inside a press: that frees the button that was pressed.
+func _refresh_waiting() -> void:
+	if _waiting_on and not _waiting_fill_due:
+		_waiting_fill_due = true
+		_fill_waiting.call_deferred()
+
+## FX-08c. Writes the rows. While a run is on there is nothing to read: the old ones stay, and its end reads them again.
+func _fill_waiting() -> void:
+	_waiting_fill_due = false
+	if not _waiting_on or bridge.generating:
+		return
+	if not bridge.regenerate_unfitted().any(func(r): return RegenerateCards.key(r) == _waiting_chosen):
+		_choose_waiting("", Vector2.INF)   # it is on the map now, or gone
+	RegenerateCards.fill_waiting(_waiting_col, bridge, _waiting_refused, _waiting_chosen, _put_waiting, _show_waiting_place, _waiting_k())
+
+## FX-08c. "Put it on the map" of settlement `id`.
+func _put_waiting(id: int) -> void:
+	var why := String(app._put_on_map(id))
+	if why != "":
+		_waiting_refused[id] = why
+	_refresh_waiting()
+
+## FX-08c. A row was pressed: rings the place on the map and brings it into the part of the map that nothing covers, nearer
+## only as far as that needs (a whole map has nowhere to move to). Never selects anything.
+func _show_waiting_place(r: Dictionary) -> void:
+	var at := RegenerateCards.place_of(bridge, r)
+	if at == Vector2.INF:
+		return
+	if DccTheme.is_phone():
+		app.phone_lower_right_sheet()   # raised over the map to read, it would hide what was asked for
+	_choose_waiting(RegenerateCards.key(r), at + Vector2(0.5, 0.5))
+	_refresh_waiting()
+	var vp: ViewportHost = app.viewport
+	if vp.is_3d():
+		return
+	var ins: Dictionary = app.phone_content_insets()
+	var free := vp.get_global_rect().grow_individual(-float(ins["left"]), -float(ins["top"]), -float(ins["right"]), 0.0)
+	var dock: Rect2 = app.right_dock.get_global_rect()
+	if DccTheme.is_phone() and not app.phone_is_landscape():
+		free.end.y = minf(free.end.y, dock.position.y)
+	else:
+		free.end.x = minf(free.end.x, dock.position.x)   # the tablet's floating dock lies over the map
+	free.position -= vp.global_position
+	for i in 12:   # a guard; two or three steps bring any place clear
+		vp.move_view_to(at.x, at.y, free.get_center())
+		if free.grow(-WAITING_EDGE).has_point(vp.grid_to_view(at.x + 0.5, at.y + 0.5)):
+			return
+		vp.zoom_step(ViewportHost.ZOOM_BUTTON_STEP)
+
+## FX-08c. The chosen row and the ring that goes with it, always written together.
+func _choose_waiting(row_key: String, at: Vector2) -> void:
+	_waiting_chosen = row_key
+	if app.viewport != null:
+		app.viewport.tool_overlay.set_place_ring(at)
+
+## FX-08c. What was said and shown about the world before this one.
+func _forget_waiting_marks() -> void:
+	_waiting_refused.clear()
+	_choose_waiting("", Vector2.INF)
+
+## FX-08c. Redraws the list's header, as `refresh_events` does its own. A no-op unless the list is in front, and on the phone.
+func _refresh_waiting_head() -> void:
+	if _waiting_frame == null or not _panel_chrome() or _effective_tab() != TAB_WAITING:
+		return
+	for c in _waiting_head.get_children():
+		_waiting_head.remove_child(c)
+		c.queue_free()
+	_build_context_header(_waiting_head)
 
 ## PC-5. Redraws the Note tab: the panel header and `ContextNote.refresh()` for the panel's subject (the
 ## pinned one, else what it shows). A no-op unless the Note tab is the one shown; a note already docked
@@ -1749,7 +1965,7 @@ func _refresh_sheet_star() -> void:
 	if star == null or not is_instance_valid(star):
 		return
 	var subj := shown_subject()
-	var ok := not subj.is_empty() and ContextNote.BINDABLE.has(String(subj.get("kind", "")))
+	var ok := not subj.is_empty() and not _waiting_on and ContextNote.BINDABLE.has(String(subj.get("kind", "")))
 	star.visible = ok
 	star.set_meta("subject", subj.duplicate() if ok else {})
 	star.text = "★" if ok and app.is_bookmarked(subj) else "☆"
@@ -1913,6 +2129,19 @@ func _build_tab_strip(box: Control) -> void:
 		if tablet:
 			var t := float(DccTheme.role_px("row_min_h"))
 			for x in [eb, xb]:
+				(x as Button).custom_minimum_size = Vector2(maxf((x as Button).custom_minimum_size.x, t), maxf((x as Button).custom_minimum_size.y, t))
+	## FX-08c: the waiting list's tab, only while it is open, with its own ✕; not arranged either.
+	if _waiting_on:
+		var wb := DccWidgets.segment(tabs, "WAITING", func(): show_tab(TAB_WAITING))
+		wb.name = "CtxTabWaiting"
+		wb.tooltip_text = "Waiting list: your work that has no place in this world. The map stays live beside it."
+		DccWidgets.set_segment_on(wb, eff == TAB_WAITING)
+		var wx := DccWidgets.segment(tabs, "✕", close_waiting_list)
+		wx.name = "CtxTabWaitingClose"
+		wx.tooltip_text = "Close the waiting list. It stays under WORLD ▸ Generate."
+		if tablet:
+			var t := float(DccTheme.role_px("row_min_h"))
+			for x in [wb, wx]:
 				(x as Button).custom_minimum_size = Vector2(maxf((x as Button).custom_minimum_size.x, t), maxf((x as Button).custom_minimum_size.y, t))
 	var add := DccWidgets.segment(row, "+", _open_add_menu)
 	add.name = "CtxTabAdd"
@@ -2386,6 +2615,8 @@ func on_icon_selected(data: Variant, index: int) -> void:
 ## set this dock's context to Landmark and put nothing on screen. Desktop and
 ## tablet draw the dock already, so this is a no-op there.
 func _show_on_phone() -> void:
+	if _waiting_on:   # FX-08c: the list keeps the sheet and the map its room; the pick is selected all the same
+		return
 	if app != null and DccTheme.is_phone() and app.has_method("phone_show_right_sheet"):
 		app.phone_show_right_sheet()
 
@@ -2817,7 +3048,7 @@ func _rebuild() -> void:
 	var palette_first := _palette_first()
 	if palette_first:
 		_append_tool(body)
-	elif eff != TAB_INSPECT and eff != TAB_ASK and eff != TAB_NOTE and eff != TAB_EVENTS:
+	elif eff != TAB_INSPECT and eff != TAB_ASK and eff != TAB_NOTE and eff != TAB_EVENTS and eff != TAB_WAITING:
 		_build_module_tab(body, eff)
 	else:
 		_dispatch(body)
@@ -2840,6 +3071,7 @@ func _rebuild() -> void:
 	refresh_note()
 	## Ruling GT: and the timeline's EVENTS tab.
 	refresh_events()
+	_refresh_waiting_head()
 
 ## `_build_settlement` falls back to `_build_sample()` when its own data is
 ## missing (a settlement deselected out from under the dock) -- mirrored here
@@ -2853,6 +3085,8 @@ func _rebuild() -> void:
 ## Reads `_context` only. `_tool_section()` deliberately cannot reach this -- see
 ## `CTX_TITLES`' own note directly above.
 func _current_title() -> String:
+	if _effective_tab() == TAB_WAITING:
+		return "Waiting list"
 	if _context == CTX_SETTLEMENT and _settlement_data == null:
 		return "Sample"
 	return String(CTX_TITLES.get(_context, "Sample"))

@@ -631,7 +631,7 @@ func _on_element_tapped(raw: Dictionary) -> void:
 	## and the chips are children of the map host, so they would sit UNDER it: measured, a finger on the Rename chip
 	## pressed the sheet's "Why it is here" button instead. With chips up the sheet goes away (it is one swipe off);
 	## a tap that made no chips (a river, bare ground that selected something) keeps the sheet it opened.
-	if element_chips.visible:
+	if element_chips.visible and not right_dock_ctrl.waiting_list_open():   # FX-08c: the list leaves the map free
 		phone_hide_right_sheet()
 	## Placed from the tapped point, which is on the map by definition (a layout guess about the bars is not):
 	## centred above the finger, or below it when there is no room above, clamped inside the host's insets.
@@ -5564,12 +5564,12 @@ func own_work() -> Array:
 ## The waiting list's rows that were there the last time it was looked at, as text: only something new opens it by itself.
 var _waiting_seen := {}
 
-## Opens the waiting list (`RegenerateCards.waiting_list`): from WORLD ▸ Generate, CIVIL ▸ Settlements, or by itself after a
+## Opens the waiting list beside the map (`RightDock.open_waiting_list`): from WORLD ▸ Generate, CIVIL ▸ Settlements, or by itself after a
 ## regenerate that left something new without a place.
 func open_waiting_list() -> void:
 	for r in bridge.regenerate_unfitted():
 		_waiting_seen[str(r)] = true
-	RegenerateCards.waiting_list(self, bridge, _put_on_map)
+	right_dock_ctrl.open_waiting_list()
 
 ## One press of "Put it on the map". Returns "" or why not.
 func _put_on_map(id: int) -> String:
@@ -5588,11 +5588,13 @@ func _put_on_map(id: int) -> String:
 func _after_run(ok: bool) -> void:
 	_bookmarks_to_rows()
 	if bridge.regenerate_held():
+		right_dock_ctrl.close_waiting_list()
 		RegenerateCards.failed(self, bridge.regenerate_again)
 		return
 	if not ok or not bridge.last_run_kept:
 		if ok:
 			_waiting_seen.clear()
+			right_dock_ctrl.close_waiting_list()
 		return
 	for i in 2:
 		await get_tree().process_frame
@@ -5601,6 +5603,7 @@ func _after_run(ok: bool) -> void:
 	var rows := RegenerateCards.shown_rows(bridge.regenerate_unfitted())
 	bridge.waiting_changed.emit()
 	if rows.is_empty():
+		right_dock_ctrl.close_waiting_list()
 		return
 	set_status("hint", RegenerateCards.summary(rows), "accent")
 	if rows.any(func(r): return not _waiting_seen.has(str(r))):

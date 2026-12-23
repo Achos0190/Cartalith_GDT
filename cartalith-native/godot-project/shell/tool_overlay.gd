@@ -81,6 +81,9 @@ var path_preview: PackedVector2Array = []
 ## never reads the engine; an empty array draws nothing. Shown once and cleared by its owner, never left on.
 var mark_outlines: Array = []
 
+## FX-08c: the place a row of the waiting list stands for, in grid cells, ringed; `Vector2.INF` draws nothing.
+var place_ring := Vector2.INF
+
 ## ET-D5. The armed brush tool's symmetry, drawn as an axis / centre marker so the
 ## user sees where the mirror falls BEFORE drawing. Pure presentation: this node
 ## stores what it was told (`set_symmetry`) and the options the engine is given live
@@ -136,6 +139,8 @@ const MARK_OUTLINE_COLOR := Color(0.878, 0.659, 0.251, 0.85)
 ## Screen-pixel radius of a path-preview vertex dot; slightly smaller than a
 ## measure dot so a committed ruler outranks an in-progress path. Judgement.
 const PATH_PREVIEW_POINT_RADIUS := 2.6
+## Radius of `place_ring`, screen px (dp on a phone): round a settlement's pin, not on it. A judgement.
+const PLACE_RING_R := 14.0
 ## Fill of the on-canvas drag handles.
 const HANDLE_COLOR := Color(0.549, 0.816, 1.0, 0.95)   ## `#8fd0ff`, matches the reference's own rotate-handle blue
 ## Near-black ring around a handle so it reads on both light and dark terrain.
@@ -304,6 +309,11 @@ func _expire_brush_ring() -> void:
 ## empty array clears it. Only the one armed click-chain tool may call this.
 func set_path_preview(points: PackedVector2Array) -> void:
 	path_preview = points
+	queue_redraw()
+
+## Rings the point `at` (grid cells), or nothing with `Vector2.INF`. Its owner is `RightDock._choose_waiting`.
+func set_place_ring(at: Vector2) -> void:
+	place_ring = at
 	queue_redraw()
 
 ## Replaces the Show marks outlines (an `Array` of `PackedVector2Array`s in grid cells); `[]` clears them.
@@ -507,6 +517,12 @@ func _draw() -> void:
 			draw_polyline(os, MARK_OUTLINE_COLOR, 1.4, true)
 		elif os.size() == 1:
 			draw_circle(os[0], 3.0, MARK_OUTLINE_COLOR, true, -1.0, true)
+
+	if place_ring != Vector2.INF:
+		var ring_at := _grid_to_screen(place_ring, rect, k)
+		var ring_r := PLACE_RING_R * (DccTheme.phone_scale() if DccTheme.is_phone() else 1.0)
+		draw_arc(ring_at, ring_r, 0, TAU, 48, HANDLE_OUTLINE, ring_r * 0.4, true)
+		draw_arc(ring_at, ring_r, 0, TAU, 48, MEASURE_COLOR, ring_r * 0.2, true)
 
 	if path_preview.size() > 0:
 		var pp_screen := PackedVector2Array()

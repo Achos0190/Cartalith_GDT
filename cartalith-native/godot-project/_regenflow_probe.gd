@@ -8,6 +8,8 @@ extends Node
 ##   ask       an erosion pass: the question names it with its count; Cancel runs nothing; the answer runs it
 ##   waiting   a dial moved: the waiting list opens by itself, "Put it on the map" puts one back, a drowned one says why;
 ##             the dock's button opens it again, also after a save and an open
+##   beside    FX-08c: with the list open the map is zoomed, panned, picked from and built on; a row shows its place; another
+##             reading, another tab, a collapsed dock and a closed list lose nothing
 ##   fail      a run that fails: the card, the empty map, the question before opening and before closing, and generating
 ##             again brings the project back
 ##   center    "Center landmasses" twice: the question, the offer to regenerate, the shell's own points turned
@@ -29,7 +31,7 @@ const Finger := preload("res://_finger_helper.gd")
 const Cards := preload("res://shell/regenerate_cards.gd")
 const SEED := 24601
 const KM := 800.0
-const LEGS := ["same", "ask", "waiting", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old"]
+const LEGS := ["same", "ask", "waiting", "beside", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old"]
 
 var app: Node
 var bridge: EngineBridge
@@ -71,11 +73,11 @@ func _shot(n: String) -> void:
 	_vp.get_texture().get_image().save_png(_out.path_join("%s_%s.png" % [_form, n]))
 	# Where each text of the open card lies, for `judge.py`.
 	var labels := []
-	for d in _vp.find_children("*", "AcceptDialog", true, false):
-		if d.visible and d.has_meta(DccWidgets.TRANSIENT_CARD_META):
+	for d in _vp.find_children("*", "AcceptDialog", true, false) + ([_list()] if _list() != null else []):
+		if d == _list() or (d.visible and d.has_meta(DccWidgets.TRANSIENT_CARD_META)):
 			for l in d.find_children("*", "Label", true, false):
 				var r := _rect(l)
-				var seen := Rect2(d.position, d.size)
+				var seen := Rect2(d.position, d.size) if d is Window else _rect(d)
 				var up: Node = l.get_parent()
 				while up != d:   # what a list has scrolled away is not on the frame
 					if up is ScrollContainer:
@@ -169,6 +171,25 @@ func _texts(d: AcceptDialog) -> String:
 			if r.position.x < card.position.x - 0.5 or r.end.x > card.end.x + 0.5:
 				outside.append("%s %s" % [l.text.left(20), r])
 	_check("'%s' fits its card, and the card the screen" % d.title, outside.is_empty() and Rect2(Vector2.ZERO, _vp.size).grow(1).encloses(card), [outside, card])
+	return "\n".join(out)
+
+## The waiting list when it is open and in front, or null.
+func _list() -> Control:
+	var rd = app.right_dock_ctrl
+	return rd._waiting_frame if rd.waiting_list_open() and rd._waiting_frame.is_visible_in_tree() else null
+
+## Every line of the open list, and whether each lies inside the dock and the dock on the screen.
+func _list_texts() -> String:
+	var out := PackedStringArray()
+	if _list() == null:
+		return ""
+	var dock := _rect(app.right_dock)
+	var outside := PackedStringArray()
+	for l in app.right_dock_ctrl._waiting_col.find_children("*", "Label", true, false):
+		out.append(l.text)
+		if _rect(l).position.x < dock.position.x - 0.5 or _rect(l).end.x > dock.end.x + 0.5:
+			outside.append("%s %s" % [l.text.left(20), _rect(l)])
+	_check("the list fits the dock, and the dock the screen", outside.is_empty() and Rect2(Vector2.ZERO, _vp.size).grow(1).encloses(dock), [outside, dock])
 	return "\n".join(out)
 
 ## The status line's sentence, read where it is written: a narrow window leaves some of its cells out.
@@ -298,7 +319,7 @@ func same() -> void:
 	_check("nothing is asked, nothing is lost", _card("Regenerate this world?") == null and bridge.last_run_kept)
 	await _idle()
 	_check("the world was made again", bridge.world_epoch == epoch + 1 and bridge.has_world)
-	_check("nothing waits", bridge.regenerate_unfitted().is_empty() and _card("Waiting list") == null, bridge.regenerate_unfitted())
+	_check("nothing waits", bridge.regenerate_unfitted().is_empty() and _list() == null, bridge.regenerate_unfitted())
 	var after := _save("same_after")
 	_check("the saved project is the same", _differ(before, after).is_empty() and before.size() > 20, _differ(before, after))
 	_check("the bookmark still names its town", _bookmarked() == town and town != "", [_bookmarked(), town])
@@ -324,7 +345,7 @@ func ask() -> void:
 	await _press(_button(_card("Regenerate this world?"), "Regenerate"), "Regenerate")
 	await _idle()
 	_check("the answer runs it, and the label is there", bridge.world_epoch == epoch + 1 and bridge.label_list().size() > 0)
-	_check("nothing is asked twice", _card("Waiting list") == null and bridge.regenerate_plan()["lost"].is_empty())
+	_check("nothing is asked twice", _list() == null and bridge.regenerate_plan()["lost"].is_empty())
 
 func waiting() -> void:
 	await _new_world()
@@ -340,56 +361,53 @@ func waiting() -> void:
 	bridge.param_set("climate.lat_n", 67.0)
 	await _press(await _generate_button(), "Generate world")
 	await _idle()
-	var d := _card("Waiting list")
-	_check("the list opens by itself", d != null, bridge.regenerate_unfitted())
+	_check("the list opens by itself, and is no card", _list() != null and _card("Waiting list") == null, bridge.regenerate_unfitted())
 	var rows := Cards.shown_rows(bridge.regenerate_unfitted())
 	var places := rows.filter(func(r): return r["kind"] == "place")
-	var said := _texts(d)
+	var said := _list_texts()
 	_check("each settlement with its name and why", places.size() > 1 and places.all(func(r): return said.contains(r["name"]) and said.contains(Cards.sentence(r["reason"]))), [places, said])
 	_check("the status line says it", _hint().contains("wait") and _hint().contains("Waiting list"), _hint())
 	await _shot("2_waiting_list")
-	if d == null:
+	if _list() == null:
 		return
 	var gone := String(places[0]["name"])
-	await _press(_button(d, "Put it on the map"), "Put it on the map")
+	await _press(_button(_list(), "Put it on the map"), "Put it on the map")
 	await _frames(10)
 	_check("it is on the map, as edited", bridge.settlements().any(func(s): return s["name"] == gone and int(s["tid"]) == int(places[0]["id"])), gone)
 	_check("and off the list", Cards.shown_rows(bridge.regenerate_unfitted()).filter(func(r): return r["kind"] == "place").size() == places.size() - 1)
 	_check("the map draws it", app.viewport.overlay._settlements.any(func(s): return s["name"] == gone))
-	await _press(_button(_card("Waiting list"), "Close"), "Close")
+	await _close_list()
 	var b := await _dock_button("WaitingListButton")
 	_check("the dock says how many wait", b != null and b.text.contains(str(rows.size() - 1)), b.text if b != null else "no button")
 	await _press(b, "Waiting list…")
-	_check("the button opens the list", _card("Waiting list") != null)
-	_card("Waiting list").hide()
+	_check("the button opens the list", _list() != null)
+	await _close_list()
 	await _press(await _generate_button(), "Generate world")
 	await _idle()
-	_check("made again with nothing new waiting, the list stays shut", _card("Waiting list") == null and Cards.shown_rows(bridge.regenerate_unfitted()).size() > 0)
+	_check("made again with nothing new waiting, the list stays shut", _list() == null and Cards.shown_rows(bridge.regenerate_unfitted()).size() > 0)
 	# The sea over what is left: the press is refused, and says why.
 	bridge.param_set("sea_level", 0.6)
 	await _press(await _generate_button(), "Generate world")
 	await _idle()
-	d = _card("Waiting list")
 	var wet := []
 	for r in bridge.regenerate_unfitted():
-		if r["kind"] == "place" and d != null:
+		if r["kind"] == "place" and _list() != null:
 			wet.append(r)
 	_check("premise: something waits under water", not wet.is_empty())
 	var refused := false
 	for i in wet.size():
-		var row := d.find_children("WaitingPlace*", "", true, false)[i] if d != null else null
-		if row == null:
+		var drawn: Array = app.right_dock_ctrl._waiting_col.find_children("WaitingPlace*", "", true, false) if _list() != null else []
+		if i >= drawn.size():
 			break
+		var row: Node = drawn[i]
 		await _press(_button(row, "Put it on the map"), "Put it on the map, %d" % i)
 		await _frames(10)
-		if _texts(d).contains("is water in this world"):
+		if _list_texts().contains("is water in this world"):
 			refused = true
 			break
-	_check("a drowned place is refused with the reason, and still waits", refused, _texts(d))
+	_check("a drowned place is refused with the reason, and still waits", refused, _list_texts())
 	await _shot("2_waiting_list_refused")
-	if d != null:
-		d.hide()
-	await _frames(10)
+	await _close_list()
 	var left := Cards.shown_rows(bridge.regenerate_unfitted()).filter(func(r): return r["kind"] == "place").size()
 	_save("waiting")
 	_check("open it again", await app.open_project_busy(_out.path_join("waiting.ctl")))
@@ -398,9 +416,224 @@ func waiting() -> void:
 	b = await _dock_button("WaitingListButton")
 	_check("after an open the button is there", b != null and b.text.contains(str(left)), [b.text if b != null else "no button", left])
 	await _press(b, "Waiting list…")
-	_check("and the list", _texts(_card("Waiting list")).contains("Put it on the map") or _button(_card("Waiting list"), "Put it on the map") != null)
-	_card("Waiting list").hide()
+	_check("and the list", _button(_list(), "Put it on the map") != null)
+	_check("a place that waited in the file can be shown", app.right_dock_ctrl._waiting_col.find_children("ShowPlace*", "", true, false).size() >= left)
+	await _close_list()
 	_check("n settlements kept in all", bridge.settlements().size() + left >= n, [bridge.settlements().size(), left, n])
+
+## The ✕ of the list, on the form's own surface.
+func _close_list() -> void:
+	var x: Button = null
+	for b in app.right_dock.find_children("*", "Button", true, false):
+		if b.is_visible_in_tree() and (b.accessibility_name == "Close" if DccTheme.is_phone() else String(b.name).begins_with("CtxTabWaitingClose")):
+			x = b
+	await _press(x, "the list's ✕")
+	await _frames(20)   # the phone's domain sheet comes back up
+	_check("the ✕ closes the list", _list() == null and not app.right_dock_ctrl.waiting_list_open())
+
+## The part of the map that no dock, sheet or bar covers, on the screen.
+func _free_map() -> Rect2:
+	var ins: Dictionary = app.phone_content_insets()
+	var r := _rect(app.viewport).grow_individual(-ins["left"], -ins["top"], -ins["right"], 0.0)
+	var dock := _rect(app.right_dock)
+	if DccTheme.is_phone() and not app.phone_is_landscape():
+		r.end.y = minf(r.end.y, dock.position.y)
+	else:
+		r.end.x = minf(r.end.x, dock.position.x)
+	return r
+
+## One pointer or finger on the map from `a` to `b` (the same point is a click), as the form sends it.
+func _on_map(a: Vector2, b: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
+	await get_tree().create_timer(0.5).timeout   # two quick taps would be one double tap
+	var dev := InputEvent.DEVICE_ID_EMULATION if _touch else 0
+	var last := a
+	for i in 10:
+		var at := a.lerp(b, clampf((i - 1) / 7.0, 0.0, 1.0))
+		if i == 0 or i == 9:
+			if i == 0:
+				var over := InputEventMouseMotion.new()
+				over.position = a
+				over.global_position = a
+				over.device = dev
+				_vp.push_input(over)
+				await _frames(2)
+			var e := InputEventMouseButton.new()
+			e.button_index = button
+			e.pressed = i == 0
+			e.position = at
+			e.global_position = at
+			e.device = dev
+			Finger.push_twin(_vp, e)
+		elif a != b:
+			var m := InputEventMouseMotion.new()
+			m.position = at
+			m.global_position = at
+			m.relative = at - last
+			m.device = dev
+			m.button_mask = MOUSE_BUTTON_MASK_LEFT if button == MOUSE_BUTTON_LEFT else MOUSE_BUTTON_MASK_MIDDLE
+			_vp.push_input(m)
+			if _touch:
+				var d := InputEventScreenDrag.new()
+				d.position = at
+				d.relative = at - last
+				_vp.push_input(d)
+		last = at
+		await _frames(2)
+	await _frames(8)
+
+func _at(x: float, y: float) -> Vector2:
+	return _rect(app.viewport).position + app.viewport.grid_to_view(x + 0.5, y + 0.5)
+
+## FX-08c: the list lies beside the map, and the map is in use while it is open.
+func beside() -> void:
+	await _new_world()
+	var g = bridge.world_gen
+	for i in g.get_settlements().size():
+		g.civ_edit_settlement(i, {"name": "Town %d" % i})
+	var lat = bridge.param_get("climate.lat_n")
+	var sea = bridge.param_get("sea_level")
+	bridge.param_set("climate.lat_n", 67.0)
+	await _press(await _generate_button(), "Generate world")
+	await _idle()
+	var rd = app.right_dock_ctrl
+	if not _check("the list is open", _list() != null):
+		return
+	var free := _free_map()
+	print("FLOW note %d rows" % Cards.shown_rows(bridge.regenerate_unfitted()).size())
+	print("FLOW note map %s, free of it %s, dock %s" % [_rect(app.viewport), free, _rect(app.right_dock)])
+	_check("no window lies over the map", _vp.find_children("*", "Window", true, false).filter(func(w): return w.visible).is_empty())
+	_check("the list does not lie over the free map, and that is most of the screen's middle", not _rect(_list()).intersects(free.grow(-1)) and free.size.x >= 300.0 and free.size.y >= 0.3 * _vp.size.y, [free, _rect(_list())])
+
+	# Zoom, pan, pick.
+	var mid := free.get_center()
+	var z: float = app.viewport.zoom()
+	if _touch:
+		var mg := InputEventMagnifyGesture.new()
+		mg.position = mid
+		mg.factor = 1.6
+		_vp.push_input(mg)
+	else:
+		for i in 4:
+			var wh := InputEventMouseButton.new()
+			wh.button_index = MOUSE_BUTTON_WHEEL_UP
+			wh.pressed = true
+			wh.position = mid
+			wh.global_position = mid
+			_vp.push_input(wh)
+	await _frames(10)
+	_check("the map zooms", app.viewport.zoom() > z * 1.2 and _list() != null, [z, app.viewport.zoom()])
+	var was := _at(100, 80)
+	await _on_map(mid, mid + Vector2(-60, 30) * (1.0 if not DccTheme.is_phone() else app.phone_scale()), MOUSE_BUTTON_LEFT if _touch else MOUSE_BUTTON_MIDDLE)
+	_check("and pans", was.distance_to(_at(100, 80)) > 30.0 and _list() != null, [was, _at(100, 80)])
+	var pick := -1
+	var towns := bridge.settlements()
+	for i in towns.size():   # one whose own mark the map draws there, not a hidden village
+		app.viewport.move_view_to(towns[i]["x"], towns[i]["y"], mid - _rect(app.viewport).position)
+		var p := _at(towns[i]["x"], towns[i]["y"])
+		var under: Dictionary = app.viewport.overlay.marker_at(app.viewport.overlay.get_global_transform_with_canvas().affine_inverse() * p)
+		if free.grow(-30).has_point(p) and under == {"kind": "settlement", "id": i}:
+			pick = i
+			break
+	if _check("premise: a town on the free map", pick >= 0):
+		var p := _at(towns[pick]["x"], towns[pick]["y"])
+		await _on_map(p, p)
+		_check("a town is picked, and the list stays", app.selection.get("kind", "") == "settlement" and _list() != null, [app.selection, pick, p])
+
+	# A row shows its place: the first, and the last of the list after scrolling there.
+	if DccTheme.is_phone() and not app.phone_is_landscape():
+		_put_card_away()
+		var head := _rect(app.right_dock_title).get_center()
+		await _on_map(head, head)
+		_check("a tap on its header raises the list to read it", _rect(app.right_dock).size.y > 0.7 * _vp.size.y and _list() != null, _rect(app.right_dock))
+	var before: Dictionary = app.selection.duplicate()
+	var rows := Cards.shown_rows(bridge.regenerate_unfitted()).filter(func(r): return r["kind"] == "place")
+	for i in [0, rows.size() - 1]:
+		_put_card_away()
+		var hit: Button = rd._waiting_col.find_children("ShowPlace*", "", true, false)[i]
+		await _press(hit, "the row of " + rows[i]["name"])
+		await _frames(10)
+		var scrolled: int = rd._waiting_scroll.scroll_vertical
+		var at := _at(rows[i]["x"], rows[i]["y"])
+		_check("its place is on the free map and ringed", _free_map().has_point(at) and app.viewport.tool_overlay.place_ring == Vector2(rows[i]["x"] + 0.5, rows[i]["y"] + 0.5), [at, _free_map(), app.viewport.tool_overlay.place_ring])
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			var ink := _vp.get_texture().get_image().get_pixelv(Vector2i(at + Vector2(14.0 * (app.phone_scale() if DccTheme.is_phone() else 1.0), 0.0)))
+			_check("the ring is drawn", absf(ink.r - 0.878) + absf(ink.g - 0.639) + absf(ink.b - 0.290) < 0.25, ink)
+		_check("the map has its room", _free_map().size.y >= 0.3 * _vp.size.y, _free_map())
+		_check("the row is marked, the list where it was, the selection too", rd._waiting_chosen == "place %s" % rows[i]["id"] and app.selection == before and rd._waiting_scroll.scroll_vertical == scrolled and (i == 0 or scrolled > 0), [rd._waiting_chosen, app.selection, scrolled])
+	await _shot("7_a_place_shown")
+
+	# A town put down by a click while the list is open.
+	app.arm_tool("settlement")
+	await _frames()
+	var n := bridge.settlements().size()
+	free = _free_map()
+	for t in bridge.settlements():
+		for d in range(5, 40, 3):
+			var q := _at(t["x"] + d, t["y"])
+			if bridge.settlements().size() == n and free.grow(-20).has_point(q) and bridge.settlements().all(func(o): return Vector2(o["x"], o["y"]).distance_to(Vector2(t["x"] + d, t["y"])) > 4.0):
+				await _on_map(q, q)
+	_check("a click puts a town down, and the list stays", bridge.settlements().size() == n + 1 and _list() != null, [n, bridge.settlements().size()])
+	await _shot("8_a_town_placed")
+	app.arm_tool("inspect")
+	await _frames()
+
+	# The phone turned with the list open, and turned back.
+	if DccTheme.is_phone():
+		for i in 2:
+			_vp.size = Vector2i(_vp.size.y, _vp.size.x)
+			get_tree().root.size_changed.emit()   # what the shell listens to: here it lives in a viewport of the probe's
+			await get_tree().create_timer(1.5).timeout
+			var side := _rect(app.right_dock)
+			_check("turned: the list is there, on the screen, and not over the free map", _list() != null and Rect2(Vector2.ZERO, _vp.size).grow(1).encloses(side) and not side.intersects(_free_map().grow(-1)) and _free_map().get_area() > 0.25 * _vp.size.x * _vp.size.y, [i, side, _free_map()])
+		mid = _free_map().get_center()
+
+	# Something else wants the dock: a measurement.
+	rd._waiting_scroll.scroll_vertical = 900
+	await _frames()
+	var scroll_was: int = rd._waiting_scroll.scroll_vertical
+	app.arm_tool("measure")
+	await _on_map(mid, mid)
+	await _on_map(mid + Vector2(40, 0), mid + Vector2(40, 0))
+	_check("a measurement is shown", rd._context == "measure" and _list() == null, [rd._context, rd._tab])
+	app.arm_tool("inspect")
+	await _frames()
+	if DccTheme.is_phone():
+		app.phone_hide_right_sheet()
+		await _press(await _dock_button("WaitingListButton"), "Waiting list…")
+		_check("the button brings the list back", _list() != null)
+	else:
+		await _press(app.right_dock.find_child("CtxTabWaiting", true, false), "the WAITING tab")
+		_check("the tab brings the list back where it was", _list() != null and scroll_was == 900 and rd._waiting_scroll.scroll_vertical == scroll_was, [scroll_was, rd._waiting_scroll.scroll_vertical])
+		# The dock put away and taken out again.
+		for i in 2:
+			app._toggle_dock(false)
+			await _frames()
+			_check("collapsed or open, one thing in the dock", not app._right_dock_scroll.is_visible_in_tree() and (_list() != null) == (i == 1), [i, app._right_dock_scroll.visible])
+	await _close_list()
+	_check("the ring goes with it", app.viewport.tool_overlay.place_ring == Vector2.INF)
+	_check("and what was there before is back", app._right_dock_scroll.visible)
+
+	# The world as it was: nothing waits, so a list that is open has nothing to say.
+	await _press(await _dock_button("WaitingListButton"), "Waiting list…")
+	_check("premise: it is open again", _list() != null)
+	# More waits under a higher sea; with the old sea fewer again, and none that was not there before: nothing opens it afresh.
+	for level in [0.6, sea]:
+		bridge.param_set("sea_level", level)
+		bridge.generate(app.new_world_dialog.generate_request())   # the phone's button lies under the list
+		await _idle()
+		var now := Cards.shown_rows(bridge.regenerate_unfitted()).filter(func(r): return r["kind"] == "place").size()
+		var drawn: int = rd._waiting_col.find_children("WaitingPlace*", "", true, false).size()
+		_check("a run while it is open: it lists the world that is there now, sea %.2f" % level, _list() != null and drawn == now and now > 0, [now, drawn])
+	bridge.param_set("climate.lat_n", lat)
+	bridge.generate(app.new_world_dialog.generate_request())
+	await _idle()
+	_check("a run after which nothing waits closes it", Cards.shown_rows(bridge.regenerate_unfitted()).is_empty() and not rd.waiting_list_open(), bridge.regenerate_unfitted())
+
+## The information card that a click on a town opens, as before (Ruling EW).
+func _put_card_away() -> void:
+	if app.context_broker.card != null:
+		app.context_broker.card.hide()
 
 func fail() -> void:
 	await _new_world()
@@ -683,8 +916,7 @@ func old() -> void:
 	await _press(_button(_card("Regenerate this world?"), "Regenerate"), "Regenerate")
 	await _idle()
 	_check("it regenerates", bridge.has_world and bridge.last_run_kept, bridge.last_summary)
-	if _card("Waiting list") != null:
-		_card("Waiting list").hide()
+	app.right_dock_ctrl.close_waiting_list()
 	# A project of another width than the form shows, and not a whole number of kilometres: it is still its own world.
 	await _new_world({}, 164, 612.5)
 	bridge.world_gen.label_create(50.5, 40.0, "My label")
