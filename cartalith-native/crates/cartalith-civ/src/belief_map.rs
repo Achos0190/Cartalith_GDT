@@ -1,0 +1,663 @@
+//! The religion layer's maths: who follows what, around each point of the map
+//! (Ruling LC item 56, owner 2026-12-24: "a way to visualize the religious
+//! spread/dominance").
+//!
+//! # What it answers
+//!
+//! [`SettlementReligionState`](crate::belief::SettlementReligionState) says what
+//! each *settlement* follows. A map needs an answer for every *place*. This
+//! module averages the settlements around a point, **weighted by their people
+//! and by how near they are**, and reports the leading religion, its share, the
+//! second one and its share. One function ([`Model::mix_at`]) answers one point;
+//! the picture ([`Lattice`], [`ReligionField`]) is that function applied over a
+//! grid and the hover is that function at one cell, so the two cannot disagree.
+//!
+//! # Rules this module must never break
+//!
+//! - **Distances are in km**, never cells, so the same world gives the same
+//!   picture on every grid size ([`lattice_size`] is a function of the map's km
+//!   size alone).
+//! - **"No religion" is an answer** (index [`RELIGION_NONE`](crate::belief::RELIGION_NONE),
+//!   its own neutral tone), never a missing value. A point with *no settlement
+//!   in reach* is the missing value, and it is `None`, never a share of zero.
+//! - **Settlements with no people carry no weight** and cannot make a point
+//!   covered: a village of 0 is a place, not a congregation.
+//! - **The sea (and lakes) are never coloured**: [`ReligionField::at_cell`]
+//!   answers `None` where the land mask says water.
+//! - Ties go to the lower index, as [`SettlementReligionState::plurality`] does,
+//!   and `none` is not skipped.
+//! - **x wraps on a whole planet**, y never.
+//!
+//! # Constants (labelled judgements, not measurements)
+//!
+//! A settlement's reach is [`REACH_NN_FACTOR`] times the distance to its nearest
+//! neighbour, kept between [`REACH_MIN_KM`] and [`REACH_MAX_KM`]. The idea is a
+//! market-town hinterland: it reaches about as far as the next town, so the
+//! settled land is covered without gaps and a lone outpost does not wash a
+//! province. The floor is a day on foot (about 20 km, the usual rule of thumb
+//! for a pre-modern market catchment, Christaller's central-place spacing for
+//! the smallest tier); the ceiling is a few days' travel. Both are the
+//! designer's judgement, as is the 1.5.
+
+use crate::belief::CIV_RELIGION_COUNT as N;
+use cartalith_jsmath::smoothstep;
+use rayon::prelude::*;
+
+/// A settlement's reach is this many times its nearest neighbour's distance.
+pub const REACH_NN_FACTOR: f64 = 1.5;
+/// Smallest reach, km: a day on foot.
+pub const REACH_MIN_KM: f64 = 20.0;
+/// Largest reach, km: a few days' travel. Also what a settlement with no
+/// neighbour at all gets.
+pub const REACH_MAX_KM: f64 = 150.0;
+/// Finest lattice step, km. A coarser one is used when the map is so large the
+/// lattice would pass [`LATTICE_MAX_NODES`].
+pub const LATTICE_MIN_KM: f64 = 4.0;
+/// Most lattice nodes. 400 000 keeps the full evaluation well inside the
+/// 0.3 s bar at 2 048 cells (rows run in parallel) and the texture at about 1.6 MB.
+pub const LATTICE_MAX_NODES: f64 = 400_000.0;
+/// The leader's share below which the wash is hatched in the second religion
+/// ("about 60 %", owner's brief): fully hatched below `HATCH_FULL`, none above
+/// `HATCH_NONE`, centred on 0.6.
+pub const HATCH_FULL: f64 = 0.55;
+/// See [`HATCH_FULL`].
+pub const HATCH_NONE: f64 = 0.65;
+/// Opacity of the wash where the leader's share is at or below
+/// [`SHARE_PALE`]: pale, but readable.
+pub const ALPHA_MIN: f64 = 0.16;
+/// Opacity where the leader's share is at or above [`SHARE_FULL`]: nearly
+/// everyone follows it. Under 1 so the relief still reads through.
+pub const ALPHA_MAX: f64 = 0.72;
+/// Leader share that gets the palest wash.
+pub const SHARE_PALE: f64 = 0.30;
+/// Leader share that gets the strongest wash.
+pub const SHARE_FULL: f64 = 0.95;
+
+/// One settlement as this module reads it. Positions are km from the map's
+/// north-west corner, at the cell's centre.
+#[derive(Debug, Clone)]
+pub struct Town {
+    /// km east of the west edge.
+    pub x_km: f64,
+    /// km south of the north edge.
+    pub y_km: f64,
+    /// People; weight. Zero means the town is dropped by [`Model::build`].
+    pub people: f64,
+    /// Shares per religion, summing to about 1 (`SettlementReligionState::share`).
+    pub share: [f64; N],
+}
+
+/// A bucket grid over the map for neighbour queries; x wraps when `wrap`.
+struct Grid {
+    nx: usize,
+    ny: usize,
+    bw: f64,
+    bh: f64,
+    wrap: bool,
+    start: Vec<u32>,
+    items: Vec<u32>,
+}
+
+impl Grid {
+    fn new(pts: &[(f64, f64)], size_km: f64, width: f64, height: f64, wrap: bool) -> Grid {
+        let nx = ((width / size_km).floor() as usize).clamp(1, 4096);
+        let ny = ((height / size_km).floor() as usize).clamp(1, 4096);
+        let (bw, bh) = (width / nx as f64, height / ny as f64);
+        let cell = |p: &(f64, f64)| {
+            let ix = ((p.0 / bw).floor().max(0.0) as usize).min(nx - 1);
+            let iy = ((p.1 / bh).floor().max(0.0) as usize).min(ny - 1);
+            iy * nx + ix
+        };
+        let mut start = vec![0u32; nx * ny + 1];
+        for p in pts {
+            start[cell(p) + 1] += 1;
+        }
+        for i in 0..nx * ny {
+            start[i + 1] += start[i];
+        }
+        let mut fill = start.clone();
+        let mut items = vec![0u32; pts.len()];
+        for (i, p) in pts.iter().enumerate() {
+            let c = cell(p);
+            items[fill[c] as usize] = i as u32;
+            fill[c] += 1;
+        }
+        Grid { nx, ny, bw, bh, wrap, start, items }
+    }
+
+    fn bucket_of(&self, x: f64, y: f64) -> (i64, i64) {
+        ((x / self.bw).floor() as i64, (y / self.bh).floor() as i64)
+    }
+
+    /// Calls `f(item)` once for every item in the `(2r+1)^2` buckets around
+    /// `(bx, by)`, each bucket once even where a wrapped ring meets itself.
+    fn visit(&self, bx: i64, by: i64, r: i64, mut f: impl FnMut(u32)) {
+        let nx = self.nx as i64;
+        for dy in -r..=r {
+            let iy = by + dy;
+            if iy < 0 || iy >= self.ny as i64 {
+                continue;
+            }
+            let (lo, hi) = if self.wrap && 2 * r + 1 >= nx { (0, nx - 1) } else { (bx - r, bx + r) };
+            for ix in lo..=hi {
+                let ix = if self.wrap { ix.rem_euclid(nx) } else if ix < 0 || ix >= nx { continue } else { ix };
+                let c = iy as usize * self.nx + ix as usize;
+                for k in self.start[c]..self.start[c + 1] {
+                    f(self.items[k as usize]);
+                }
+            }
+        }
+    }
+}
+
+/// The settlements, their reaches and the neighbour grid.
+pub struct Model {
+    towns: Vec<Town>,
+    reach: Vec<f64>,
+    width_km: f64,
+    height_km: f64,
+    wrap: bool,
+    grid: Grid,
+}
+
+/// The mixture of religions at one point.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Mix {
+    /// Shares per religion, summing to 1.
+    pub shares: [f64; N],
+    /// How well settled the point is: the sum of the kernels of the towns in
+    /// reach, at most 1. It fades the wash out towards the edge of a town's
+    /// reach; it is never a share.
+    pub coverage: f64,
+}
+
+impl Mix {
+    /// The leading religion and its share. Ties go to the lower index and
+    /// `none` is not skipped (the same rule as `SettlementReligionState::plurality`).
+    pub fn lead(&self) -> (usize, f64) {
+        let mut best = 0;
+        for i in 1..N {
+            if self.shares[i] > self.shares[best] {
+                best = i;
+            }
+        }
+        (best, self.shares[best])
+    }
+
+    /// The second religion and its share, or `None` when nothing else is held.
+    pub fn second(&self) -> Option<(usize, f64)> {
+        let lead = self.lead().0;
+        let mut best: Option<usize> = None;
+        for i in 0..N {
+            if i != lead && self.shares[i] > 0.0 && best.is_none_or(|b| self.shares[i] > self.shares[b]) {
+                best = Some(i);
+            }
+        }
+        best.map(|b| (b, self.shares[b]))
+    }
+}
+
+/// Squared distance on the map, x wrapped when the map is a whole planet.
+fn dist2(ax: f64, ay: f64, bx: f64, by: f64, width: f64, wrap: bool) -> f64 {
+    let mut dx = (ax - bx).abs();
+    if wrap && dx > width - dx {
+        dx = width - dx;
+    }
+    let dy = ay - by;
+    dx * dx + dy * dy
+}
+
+impl Model {
+    /// Builds the model. Towns with no people (or no finite position or share)
+    /// are dropped: they carry no weight and must not make a point covered.
+    /// `width_km`/`height_km` are the map's size; `wrap_x` is `WorldGen::world`.
+    pub fn build(towns: Vec<Town>, width_km: f64, height_km: f64, wrap_x: bool) -> Model {
+        let towns: Vec<Town> = towns
+            .into_iter()
+            .filter(|t| {
+                t.people > 0.0
+                    && t.people.is_finite()
+                    && t.x_km.is_finite()
+                    && t.y_km.is_finite()
+                    && t.share.iter().all(|s| s.is_finite() && *s >= 0.0)
+                    && t.share.iter().sum::<f64>() > 0.0
+            })
+            .collect();
+        let pts: Vec<(f64, f64)> = towns.iter().map(|t| (t.x_km, t.y_km)).collect();
+        let n = towns.len().max(1) as f64;
+        // About four towns a bucket for the neighbour search.
+        let nn_size = (2.0 * (width_km * height_km / n).sqrt()).clamp(5.0, REACH_MAX_KM * 4.0);
+        let nn_grid = Grid::new(&pts, nn_size, width_km, height_km, wrap_x);
+        let reach: Vec<f64> = (0..towns.len())
+            .into_par_iter()
+            .map(|i| {
+                let (x, y) = pts[i];
+                let (bx, by) = nn_grid.bucket_of(x, y);
+                let min_dim = nn_grid.bw.min(nn_grid.bh);
+                let mut best2 = f64::INFINITY;
+                let mut r = 0i64;
+                let r_max = nn_grid.nx.max(nn_grid.ny) as i64;
+                // Widening squares; stop once nothing outside can be nearer.
+                while r <= r_max {
+                    nn_grid.visit(bx, by, r, |j| {
+                        if j as usize != i {
+                            best2 = best2.min(dist2(x, y, pts[j as usize].0, pts[j as usize].1, width_km, wrap_x));
+                        }
+                    });
+                    if best2.is_finite() && best2.sqrt() <= r as f64 * min_dim {
+                        break;
+                    }
+                    r += 1;
+                }
+                let best = best2.sqrt();
+                if best.is_finite() { (REACH_NN_FACTOR * best).clamp(REACH_MIN_KM, REACH_MAX_KM) } else { REACH_MAX_KM }
+            })
+            .collect();
+        let eval_size = reach.iter().cloned().fold(REACH_MIN_KM, f64::max);
+        let grid = Grid::new(&pts, eval_size, width_km, height_km, wrap_x);
+        Model { towns, reach, width_km, height_km, wrap: wrap_x, grid }
+    }
+
+    /// The settlements kept, in input order minus the dropped ones.
+    pub fn towns(&self) -> &[Town] {
+        &self.towns
+    }
+
+    /// Each kept settlement's reach, km.
+    pub fn reaches(&self) -> &[f64] {
+        &self.reach
+    }
+
+    /// The share of all people who follow each religion, over every kept
+    /// settlement (the legend's column). `None` when nobody lives anywhere.
+    pub fn people_shares(&self) -> Option<[f64; N]> {
+        let total: f64 = self.towns.iter().map(|t| t.people).sum();
+        if total <= 0.0 {
+            return None;
+        }
+        let mut out = [0.0; N];
+        for t in &self.towns {
+            let s: f64 = t.share.iter().sum();
+            for r in 0..N {
+                out[r] += t.people * t.share[r] / s;
+            }
+        }
+        for v in &mut out {
+            *v /= total;
+        }
+        Some(out)
+    }
+
+    /// The mixture at `(x_km, y_km)`: towns in reach, weighted by people times
+    /// a smooth kernel that is 1 at the town and 0 at its reach. `None` when no
+    /// town reaches the point.
+    pub fn mix_at(&self, x_km: f64, y_km: f64) -> Option<Mix> {
+        let (bx, by) = self.grid.bucket_of(x_km, y_km);
+        let mut acc = [0.0f64; N];
+        let (mut sw, mut sk) = (0.0f64, 0.0f64);
+        self.grid.visit(bx, by, 1, |j| {
+            let t = &self.towns[j as usize];
+            let r = self.reach[j as usize];
+            let d2 = dist2(x_km, y_km, t.x_km, t.y_km, self.width_km, self.wrap);
+            let u = d2 / (r * r);
+            if u < 1.0 {
+                let k = (1.0 - u) * (1.0 - u);
+                let w = t.people * k;
+                let total: f64 = t.share.iter().sum();
+                for i in 0..N {
+                    acc[i] += w * t.share[i] / total;
+                }
+                sw += w;
+                sk += k;
+            }
+        });
+        if sw <= 0.0 {
+            return None;
+        }
+        for v in &mut acc {
+            *v /= sw;
+        }
+        Some(Mix { shares: acc, coverage: sk.min(1.0) })
+    }
+}
+
+/// How many lattice nodes the map gets, `(w, h)`: a function of the map's size
+/// in km alone, so the picture is the same on every grid size.
+pub fn lattice_size(width_km: f64, height_km: f64) -> (usize, usize) {
+    let step = LATTICE_MIN_KM.max((width_km * height_km / LATTICE_MAX_NODES).sqrt());
+    (((width_km / step).round() as usize).max(1), ((height_km / step).round() as usize).max(1))
+}
+
+/// The answer at one lattice node.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Node {
+    /// Leading religion.
+    pub lead: u8,
+    /// Its share.
+    pub lead_share: f32,
+    /// Second religion, `None` when nothing else is held.
+    pub second: Option<u8>,
+    /// Its share (0 with no second).
+    pub second_share: f32,
+    /// See [`Mix::coverage`].
+    pub coverage: f32,
+}
+
+/// The mixture sampled on a regular lattice over the whole map. A node with no
+/// town in reach is `None`.
+pub struct Lattice {
+    /// Nodes across.
+    pub w: usize,
+    /// Nodes down.
+    pub h: usize,
+    /// Row-major.
+    pub nodes: Vec<Option<Node>>,
+}
+
+impl Lattice {
+    /// Evaluates every node, rows in parallel. Node `(i, j)` sits at
+    /// `((i + 0.5) * width / w, (j + 0.5) * height / h)` km: the centre of its
+    /// texel, so a linearly filtered texture of it lines up with the map.
+    pub fn build(model: &Model) -> Lattice {
+        let (w, h) = lattice_size(model.width_km, model.height_km);
+        let mut nodes: Vec<Option<Node>> = vec![None; w * h];
+        nodes.par_chunks_mut(w).enumerate().for_each(|(j, row)| {
+            let y = (j as f64 + 0.5) * model.height_km / h as f64;
+            for (i, out) in row.iter_mut().enumerate() {
+                let x = (i as f64 + 0.5) * model.width_km / w as f64;
+                *out = model.mix_at(x, y).map(|m| {
+                    let (lead, ls) = m.lead();
+                    let second = m.second();
+                    Node {
+                        lead: lead as u8,
+                        lead_share: ls as f32,
+                        second: second.map(|s| s.0 as u8),
+                        second_share: second.map_or(0.0, |s| s.1 as f32),
+                        coverage: m.coverage as f32,
+                    }
+                });
+            }
+        });
+        Lattice { w, h, nodes }
+    }
+}
+
+/// The lattice plus the land mask: what is drawn where.
+pub struct ReligionField {
+    /// The sampled mixture.
+    pub lattice: Lattice,
+    /// Grid width, cells.
+    pub gw: usize,
+    /// Grid height, cells.
+    pub gh: usize,
+    /// `true` where the cell is land (not sea, not lake).
+    pub land: Vec<bool>,
+}
+
+impl ReligionField {
+    /// The picture's answer for a grid cell: `None` on water and where no town
+    /// reaches; otherwise the nearest node's leader with the bilinear coverage.
+    pub fn at_cell(&self, cx: usize, cy: usize) -> Option<Node> {
+        if cx >= self.gw || cy >= self.gh || !self.land[cy * self.gw + cx] {
+            return None;
+        }
+        let (w, h) = (self.lattice.w, self.lattice.h);
+        let fx = (cx as f64 + 0.5) / self.gw as f64 * w as f64 - 0.5;
+        let fy = (cy as f64 + 0.5) / self.gh as f64 * h as f64 - 0.5;
+        let near = |a: f64, n: usize| (a.round().max(0.0) as usize).min(n - 1);
+        let mut node = (*self.lattice.nodes.get(near(fy, h) * w + near(fx, w))?)?;
+        let (x0, y0) = (fx.floor(), fy.floor());
+        let (tx, ty) = (fx - x0, fy - y0);
+        let at = |x: f64, y: f64| {
+            let (x, y) = ((x.max(0.0) as usize).min(w - 1), (y.max(0.0) as usize).min(h - 1));
+            self.lattice.nodes[y * w + x].map_or(0.0, |n| n.coverage as f64)
+        };
+        let c = at(x0, y0) * (1.0 - tx) * (1.0 - ty) + at(x0 + 1.0, y0) * tx * (1.0 - ty) + at(x0, y0 + 1.0) * (1.0 - tx) * ty + at(x0 + 1.0, y0 + 1.0) * tx * ty;
+        node.coverage = c as f32;
+        Some(node)
+    }
+}
+
+/// Opacity of the wash for a leader's share: pale where the leader is weak,
+/// strong where nearly everyone follows it. Linear between [`SHARE_PALE`] and
+/// [`SHARE_FULL`].
+pub fn wash_alpha(lead_share: f64) -> f64 {
+    let t = ((lead_share - SHARE_PALE) / (SHARE_FULL - SHARE_PALE)).clamp(0.0, 1.0);
+    ALPHA_MIN + (ALPHA_MAX - ALPHA_MIN) * t
+}
+
+/// How much of the hatch in the second religion's colour to draw, 0 to 1: full
+/// where the leader holds under [`HATCH_FULL`], none above [`HATCH_NONE`], and
+/// none without a second religion.
+pub fn hatch_strength(lead_share: f64, has_second: bool) -> f64 {
+    if has_second { 1.0 - smoothstep(HATCH_FULL, HATCH_NONE, lead_share) } else { 0.0 }
+}
+
+/// A node as the two lattice pixels the shader reads, premultiplied so that
+/// linear filtering across the edge of the covered land blends colour and
+/// opacity together and leaves no dark fringe: pixel 1 is the leader's colour
+/// times `a`, with `a = coverage * wash_alpha` in the alpha byte; pixel 2 is
+/// the second religion's colour times `h`, `h = coverage * hatch_strength`
+/// in the alpha byte. `palette` is the shell's colours in `CIV_RELIGIONS`
+/// order (the single palette, `CivilizationWorkspace._religion_color`).
+/// A node with nothing is all zero.
+pub fn encode_node(node: Option<&Node>, palette: &[[f32; 3]]) -> ([u8; 4], [u8; 4]) {
+    let Some(n) = node else { return ([0; 4], [0; 4]) };
+    let col = |r: u8| palette.get(r as usize).copied().unwrap_or([0.5; 3]);
+    let a = n.coverage as f64 * wash_alpha(n.lead_share as f64);
+    let h = n.coverage as f64 * hatch_strength(n.lead_share as f64, n.second.is_some());
+    let px = |c: [f32; 3], k: f64| {
+        [
+            cartalith_jsmath::u8_clamped((c[0] as f64 * k * 255.0).round()),
+            cartalith_jsmath::u8_clamped((c[1] as f64 * k * 255.0).round()),
+            cartalith_jsmath::u8_clamped((c[2] as f64 * k * 255.0).round()),
+            cartalith_jsmath::u8_clamped((k * 255.0).round()),
+        ]
+    };
+    (px(col(n.lead), a), px(n.second.map_or([0.0; 3], col), h))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn town(x: f64, y: f64, people: f64, faith: usize) -> Town {
+        let mut share = [0.0; N];
+        share[faith] = 1.0;
+        Town { x_km: x, y_km: y, people, share }
+    }
+
+    fn mixed(x: f64, y: f64, people: f64, a: usize, pa: f64, b: usize) -> Town {
+        let mut share = [0.0; N];
+        share[a] = pa;
+        share[b] = 1.0 - pa;
+        Town { x_km: x, y_km: y, people, share }
+    }
+
+    /// Protects: a point at a lone town is that town's religion, with the town's own share.
+    #[test]
+    fn a_town_colours_its_own_surroundings() {
+        let m = Model::build(vec![town(100.0, 100.0, 500.0, 3)], 400.0, 400.0, false);
+        let mix = m.mix_at(100.0, 100.0).unwrap();
+        assert_eq!(mix.lead(), (3, 1.0));
+        assert_eq!(mix.second(), None);
+        assert!((mix.coverage - 1.0).abs() < 1e-12);
+    }
+
+    /// Protects: empty land far from everyone stays uncoloured, at the reach and beyond.
+    #[test]
+    fn land_beyond_every_reach_is_uncovered() {
+        let m = Model::build(vec![town(100.0, 100.0, 500.0, 3)], 800.0, 800.0, false);
+        // A lone town has the largest reach, 150 km.
+        assert!(m.mix_at(100.0 + 149.0, 100.0).is_some());
+        assert!(m.mix_at(100.0 + 151.0, 100.0).is_none());
+    }
+
+    /// Protects: weight by people, so a city outvotes a village between them.
+    #[test]
+    fn people_weigh_more_than_towns() {
+        let m = Model::build(vec![town(100.0, 100.0, 90_000.0, 2), town(160.0, 100.0, 1_000.0, 5)], 400.0, 400.0, false);
+        let mid = m.mix_at(130.0, 100.0).unwrap();
+        assert_eq!(mid.lead().0, 2);
+        assert!(mid.lead().1 > 0.9, "{:?}", mid.lead());
+        assert_eq!(mid.second().unwrap().0, 5);
+    }
+
+    /// Protects: the same weight at equal people falls with distance (the nearer town leads).
+    #[test]
+    fn the_nearer_town_leads_at_equal_people() {
+        let m = Model::build(vec![town(100.0, 100.0, 1_000.0, 2), town(170.0, 100.0, 1_000.0, 5)], 400.0, 400.0, false);
+        assert_eq!(m.mix_at(120.0, 100.0).unwrap().lead().0, 2);
+        assert_eq!(m.mix_at(150.0, 100.0).unwrap().lead().0, 5);
+    }
+
+    /// Protects: "no religion" is an answer with its own index, and it can lead.
+    #[test]
+    fn no_religion_is_an_answer_not_a_gap() {
+        let m = Model::build(vec![town(100.0, 100.0, 500.0, crate::belief::RELIGION_NONE)], 400.0, 400.0, false);
+        let mix = m.mix_at(110.0, 100.0).unwrap();
+        assert_eq!(mix.lead(), (0, 1.0));
+    }
+
+    /// Protects: a tie goes to the lower index, as `plurality` does, and `none` is not skipped.
+    #[test]
+    fn a_tie_goes_to_the_lower_index() {
+        let m = Model::build(vec![mixed(100.0, 100.0, 500.0, 4, 0.5, 0)], 400.0, 400.0, false);
+        assert_eq!(m.mix_at(100.0, 100.0).unwrap().lead().0, 0);
+        assert_eq!(m.mix_at(100.0, 100.0).unwrap().second().unwrap().0, 4);
+    }
+
+    /// Protects: zero-people towns (the add-on villages) carry no weight and cannot cover a point.
+    #[test]
+    fn a_town_of_no_people_covers_nothing() {
+        let m = Model::build(vec![town(100.0, 100.0, 0.0, 3)], 400.0, 400.0, false);
+        assert!(m.mix_at(100.0, 100.0).is_none());
+        assert!(m.people_shares().is_none());
+        let both = Model::build(vec![town(100.0, 100.0, 0.0, 3), town(105.0, 100.0, 10.0, 6)], 400.0, 400.0, false);
+        assert_eq!(both.mix_at(100.0, 100.0).unwrap().lead(), (6, 1.0));
+    }
+
+    /// Protects: a town with no people is not a neighbour either: it must not shorten the reach of the town next to it.
+    #[test]
+    fn a_town_of_no_people_is_not_a_neighbour() {
+        let m = Model::build(vec![town(100.0, 100.0, 0.0, 3), town(160.0, 100.0, 50.0, 6)], 800.0, 800.0, false);
+        assert_eq!(m.reaches(), &[REACH_MAX_KM]);
+        assert!(m.mix_at(160.0 + 120.0, 100.0).is_some());
+    }
+
+    /// Protects: coverage fades from 1 at the town to 0 at its reach (a biweight kernel), so the wash thins out, never stops at a ring.
+    #[test]
+    fn coverage_fades_towards_the_reach() {
+        let m = Model::build(vec![town(200.0, 200.0, 50.0, 3)], 800.0, 800.0, false);
+        let c = m.mix_at(200.0 + 75.0, 200.0).unwrap().coverage;
+        assert!((c - 0.5625).abs() < 1e-9, "{c}");
+        assert!(m.mix_at(200.0 + 149.9, 200.0).unwrap().coverage < 0.001);
+    }
+
+    /// Protects: on a whole planet two towns either side of the date line are neighbours, and reach crosses it.
+    #[test]
+    fn a_planet_wraps_in_x_and_a_flat_map_does_not() {
+        let towns = vec![town(10.0, 100.0, 500.0, 2), town(790.0, 100.0, 500.0, 5)];
+        let globe = Model::build(towns.clone(), 800.0, 400.0, true);
+        let flat = Model::build(towns, 800.0, 400.0, false);
+        // 20 km apart across the seam: reach 30 km each (1.5 x 20).
+        assert!((globe.reaches()[0] - 30.0).abs() < 1e-9);
+        assert!((flat.reaches()[0] - REACH_MAX_KM).abs() < 1e-9);
+        let m = globe.mix_at(0.0, 100.0).unwrap();
+        assert!(m.second().is_some(), "both towns reach the seam");
+        assert!(flat.mix_at(795.0, 100.0).unwrap().second().is_none());
+    }
+
+    /// Protects: reach is nearest-neighbour times the factor, kept between the floor and the ceiling.
+    #[test]
+    fn reach_follows_the_nearest_neighbour_within_its_bounds() {
+        let m = Model::build(
+            vec![town(100.0, 100.0, 5.0, 1), town(160.0, 100.0, 5.0, 1), town(100.0, 107.0, 5.0, 1), town(700.0, 700.0, 5.0, 1)],
+            800.0,
+            800.0,
+            false,
+        );
+        let r = m.reaches();
+        assert!((r[0] - REACH_MIN_KM).abs() < 1e-9, "7 km neighbour: floor, {}", r[0]);
+        assert!((r[1] - 90.0).abs() < 1e-9, "60 km neighbour: 1.5 x 60, {}", r[1]);
+        assert!((r[3] - REACH_MAX_KM).abs() < 1e-9, "a lone outpost gets the ceiling");
+    }
+
+    /// Protects: the people's shares add to 1 and are weighted by population.
+    #[test]
+    fn the_legend_shares_are_people_not_towns() {
+        let m = Model::build(vec![town(100.0, 100.0, 300.0, 2), town(300.0, 300.0, 100.0, 5)], 400.0, 400.0, false);
+        let s = m.people_shares().unwrap();
+        assert!((s[2] - 0.75).abs() < 1e-12 && (s[5] - 0.25).abs() < 1e-12);
+        assert!((s.iter().sum::<f64>() - 1.0).abs() < 1e-12);
+    }
+
+    /// Protects: the lattice depends on the map's km size alone (same picture on every grid size) and stays under its node cap.
+    #[test]
+    fn the_lattice_size_is_a_function_of_kilometres() {
+        assert_eq!(lattice_size(800.0, 520.0), (200, 130));
+        let (w, h) = lattice_size(12_000.0, 7_800.0);
+        assert!((w * h) as f64 <= LATTICE_MAX_NODES * 1.02, "{}", w * h);
+        assert_eq!(lattice_size(12_000.0, 7_800.0), (w, h));
+    }
+
+    /// Protects: the field never colours water or uncovered land, and answers on covered land.
+    #[test]
+    fn the_sea_is_never_coloured() {
+        let m = Model::build(vec![town(40.0, 40.0, 500.0, 3)], 80.0, 80.0, false);
+        let lattice = Lattice::build(&m);
+        let (gw, gh) = (20, 20);
+        let mut land = vec![true; gw * gh];
+        land[5 * gw + 5] = false;
+        let f = ReligionField { lattice, gw, gh, land };
+        assert!(f.at_cell(5, 5).is_none(), "water cell inside the reach");
+        let n = f.at_cell(10, 10).unwrap();
+        assert_eq!(n.lead, 3);
+        assert!(n.coverage > 0.9);
+        assert!(f.at_cell(99, 99).is_none());
+    }
+
+    /// Protects: the picture is the same at two grid sizes for the same kilometres (the cell reads the same religion).
+    #[test]
+    fn the_same_world_reads_the_same_on_two_grids() {
+        let towns = vec![town(150.0, 150.0, 800.0, 2), town(250.0, 150.0, 800.0, 6)];
+        let m = Model::build(towns, 400.0, 300.0, false);
+        let lat = |gw: usize, gh: usize| ReligionField { lattice: Lattice::build(&m), gw, gh, land: vec![true; gw * gh] };
+        let (a, b) = (lat(100, 75), lat(400, 300));
+        // km (160, 150): cell (40, 37) of 100 wide, cell (160, 150) of 400.
+        assert_eq!(a.at_cell(40, 37).unwrap().lead, b.at_cell(160, 150).unwrap().lead);
+    }
+
+    /// Protects: opacity rises with the leader's share between the two named ends and no further.
+    #[test]
+    fn opacity_follows_dominance() {
+        assert!((wash_alpha(0.1) - ALPHA_MIN).abs() < 1e-12);
+        assert!((wash_alpha(1.0) - ALPHA_MAX).abs() < 1e-12);
+        let mid = wash_alpha(0.625);
+        assert!((mid - 0.44).abs() < 1e-9, "{mid}");
+        assert!(wash_alpha(0.5) < wash_alpha(0.8));
+    }
+
+    /// Protects: the hatch is full under 55 %, absent over 65 %, and absent with no second religion.
+    #[test]
+    fn the_hatch_marks_mixed_land_only() {
+        assert_eq!(hatch_strength(0.50, true), 1.0);
+        assert_eq!(hatch_strength(0.70, true), 0.0);
+        assert!((hatch_strength(0.60, true) - 0.5).abs() < 1e-9);
+        assert_eq!(hatch_strength(0.40, false), 0.0);
+    }
+
+    /// Protects: the two lattice pixels carry the palette colours premultiplied, and an empty node is all zero.
+    #[test]
+    fn a_node_encodes_premultiplied() {
+        let pal = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]];
+        let n = Node { lead: 1, lead_share: 1.0, second: Some(2), second_share: 0.0, coverage: 1.0 };
+        let (a, b) = encode_node(Some(&n), &pal);
+        assert_eq!(a, [184, 0, 0, 184]); // 0.72 * 255 = 183.6
+        assert_eq!(b, [0, 0, 0, 0]); // share 1.0: no hatch
+        let weak = Node { lead_share: 0.4, ..n };
+        let (_, b) = encode_node(Some(&weak), &pal);
+        assert_eq!(b, [0, 255, 0, 255]);
+        assert_eq!(encode_node(None, &pal), ([0; 4], [0; 4]));
+    }
+}
