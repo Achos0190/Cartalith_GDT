@@ -22,7 +22,7 @@ The full list, screen by screen, is further down. "Before" is what the app said 
 |---|---|
 | CIVIL ▸ Factions ▸ City-states, on a world from before city-states | Only "Update to the new rules" turns them on. The app offers it **once**, when the project opens. **It turns on every newer rule and generates the world again**, so land and places can change |
 | CIVIL ▸ Territories ▸ Clear territory | Cannot be undone, and painted territory is gone for good |
-| CIVIL ▸ Settlements ▸ Clear places & routes, and CIVIL ▸ Routes & ways ▸ Clear ways & journeys | Cannot be undone. The first also drops the timeline |
+| CIVIL ▸ Populate ▸ Clear places & routes, and CIVIL ▸ Routes & ways ▸ Clear ways & journeys | Cannot be undone. The first also drops the timeline |
 | Preferences ▸ Performance ▸ GPU acceleration | The same seed gives a slightly different world with it on than with it off |
 | File ▸ Export ▸ Maps | The tiles show the terrain only: no borders, names, icons or rivers |
 
@@ -31,19 +31,20 @@ The full list, screen by screen, is further down. "Before" is what the app said 
 | Before | Now |
 |---|---|
 | Preferences ▸ Memory ▸ Clear caches (all worlds)… | Clear this world's baked tiles… It always cleared this world only |
-| Preferences ▸ Lighting for new worlds ▸ Use the engine's own rig | Use the app's own light |
+| Preferences ▸ Lighting rig defaults for new worlds | Light for new worlds |
+| In that menu: Use the engine's own rig | Use the app's own light |
 | CARTO ▸ Layers ▸ Terrain raster | Terrain layers |
 | Data ▸ … in older texts; Civilization ▸ … and Cartography ▸ … | Records ▸ …; CIVIL ▸ … and CARTO ▸ …, as the menus are called |
 
-**Gone, because it did nothing** (each has a row in the work list, so it can come back)
+**Gone, because it did nothing** (each has a row in the work list, so it can come back; except Route cost, which the layer Travel cost already shows)
 
 | Where | What |
 |---|---|
 | WORLD ▸ Generate | Bake ALL levels & finalize and the controls round it: hidden until the map reads baked tiles. A world that is locked still shows Un-finalize |
-| File ▸ Export ▸ Maps | Save as preset, Skip all-ocean tiles, EPSG:3857 and EPSG:4326, world file, three layers, three note-link boxes, folder and MBTiles |
+| File ▸ Export ▸ Maps | Save as preset, Skip all-ocean tiles, three layers, three note-link boxes; EPSG:3857 and EPSG:4326 (real-world map coordinates, which a made-up world does not have); world file (a small file that tells a map program where a picture lies); a folder or an MBTiles file (all tiles in one database file) instead of a .zip |
 | CIVIL, CARTO, WORLD | Every block called "Not built", "Partly built" or "Still owed" |
 | Factions and Place editor | The notes on an emblem, diplomacy and hand-written history |
-| Click a place on the map | Route cost, E–W profile, four empty rows of the ecoregion, Edit geometry of a river, Compare of a colour ramp |
+| Click a place on the map | Route cost, E–W profile, four empty rows of the ecoregion, Edit geometry of a river, Compare in the height colours (it would show the old colours beside the new) |
 | Layers | Velocity, Pop density and Site profile |
 | Preferences ▸ Stylus, Label manager, WORLD ▸ Hydrology | Tilt shapes the brush; Wrap long names; Geological age (hidden while it has no effect) |
 | Help | Documentation, in an installed copy: the files are not there |
@@ -434,9 +435,9 @@ source, and then it has several rows.
 | Preferences ▸ Application | F | Opens the listed panels as separate operating-system windows you can move to a second monitor. Off keeps every panel inside this window. Applies to the Factions, Settlement types, Place editor, Generation rules, City viewer, Vault and Assistant panels (the Data Manager, the Asset Library and file dialogs stay inside this window), and each one's own Pop out button works with this off. Stored per device, never in a world. | Opens the Factions, Settlement types, Place editor, Generation rules, City viewer, Vault and Assistant panels in windows of their own, which you can move to a second screen. Each panel's Pop out button works without this. Saved on this device. |
 | Preferences ▸ Assistant | D6 | The conversation is stored inside the world file (a separate member of the .zip) and comes back when the world is opened. It travels with the file when you share it. Never the key, never a source, never a private note's text. Off by default. | The conversation is saved in the project file and comes back when you open the world. It goes along when you share the file. It never holds the key, a source or the text of a private note. Off by default. |
 | Preferences ▸ Assistant | E3 | The model proposes terrain edits to an area you paint or box on the map (Assistant > Edit). You see a preview computed by the app; nothing changes until you press Apply, and one Apply is one undo step. It never generates, erodes or changes settings. Only raise, lower and smooth in this release; painting colours comes later. Needs the region source below, and goes only to a model on this computer or your network. | The model proposes changes to an area you mark on the map (Assistant > Edit): raise, lower, smooth, landscape features such as ridges and volcanoes, and painted colours. You see a preview first; nothing changes until you press Apply, and Edit ▸ Undo takes it back. It never generates, erodes or changes settings. Needs the region source below, and goes only to a model on this computer or your network. |
-| Preferences ▸ Lighting for new worlds | F | Forgets all four stored settings, so this menu stops sending them and a new world takes the app's own default lighting rig instead. That is a multi-light rig, not a single sun. It does NOT undo a setting already applied -- once sent, a value stays an override until CARTO > Relief & light > Reset to quality tier hands it back. | Forgets these four settings, so a new world starts with the standard light. The world on screen keeps its light until CARTO ▸ Relief & light ▸ Reset to quality tier. |
-| Preferences ▸ Lighting for new worlds | F | Nothing is stored, so this menu sends the engine nothing on the next Generate. Every rung checked below is the one nearest what the engine is rendering with right now, not a choice made here. | Nothing chosen: a new world gets the standard light. The ticks show the light in use now. |
-| Preferences ▸ Lighting for new worlds | F | A stored rung is sent on the next Generate and overrides the engine's own value. Still following the engine (checked against what it renders with right now):  · | Your choice counts from the next Generate. Still standard:  · |
+| Preferences ▸ Light for new worlds | F | Forgets all four stored settings, so this menu stops sending them and a new world takes the app's own default lighting rig instead. That is a multi-light rig, not a single sun. It does NOT undo a setting already applied -- once sent, a value stays an override until CARTO > Relief & light > Reset to quality tier hands it back. | Forgets these four settings, so a new world starts with the standard light. The world on screen keeps its light until CARTO ▸ Relief & light ▸ Reset to quality tier. |
+| Preferences ▸ Light for new worlds | F | Nothing is stored, so this menu sends the engine nothing on the next Generate. Every rung checked below is the one nearest what the engine is rendering with right now, not a choice made here. | Nothing chosen: a new world gets the standard light. The ticks show the light in use now. |
+| Preferences ▸ Light for new worlds | F | A stored rung is sent on the next Generate and overrides the engine's own value. Still following the engine (checked against what it renders with right now):  · | Your choice counts from the next Generate. Still standard:  · |
 | Preferences ▸ Memory | F | The undo stack is empty -- nothing has been committed that could be reverted, so there is no history here to drop. It fills again on the next destructive edit. Steps you have already undone sit in the redo tail instead, which Edit > Undo history... lists with its own discard row. | There is nothing to undo, so nothing to drop. Steps you have undone are listed in Edit ▸ Undo history…. |
 | Preferences ▸ Memory | F | Video memory is separate and outside this figure, and is not being reported: this session's display server is holding no render memory at all (Godot's own monitors read zero, which is what the headless dummy driver does -- a real window reports tens of MiB). | Graphics memory is not included; it cannot be read now. |
 | Preferences ▸ Memory | F | Video memory is separate and outside this figure: %s in total -- textures %s, buffers %s (Godot's own render monitors). | Graphics memory is not included: %s in total, of which textures %s and buffers %s. |
@@ -494,9 +495,12 @@ source, and then it has several rows.
 | Preferences ▸ Performance | F | A generation is running. The engine object belongs to the worker thread until it finishes. | A world is being generated. Wait until it is done. |
 | Preferences ▸ Performance | F | Use the engine's own %.1fx | Use the app's own %.1fx |
 | Preferences ▸ Performance | F | Use the engine's own rig | Use the app's own light |
-| Preferences ▸ Lighting for new worlds | F | Following the engine | Standard light |
-| Preferences ▸ Lighting for new worlds | F | . Use the engine's own rig below forgets the stored ones. | . Use the app's own light below goes back to standard. |
-| Preferences ▸ Lighting for new worlds | F | All four rungs are stored here and are sent on the next Generate, overriding the engine's own values. Use the engine's own rig below forgets them. | All four are your choice and count from the next Generate. Use the app's own light below goes back to standard. |
+| Preferences ▸ Performance | F | Lighting rig defaults for new worlds | Light for new worlds |
+| Preferences ▸ Light for new worlds | F | Following the engine | Standard light |
+| Preferences ▸ Light for new worlds | F | . Use the engine's own rig below forgets the stored ones. | . Use the app's own light below goes back to standard. |
+| Preferences ▸ Light for new worlds | F | All four rungs are stored here and are sent on the next Generate, overriding the engine's own values. Use the engine's own rig below forgets them. | All four are your choice and count from the next Generate. Use the app's own light below goes back to standard. |
+| Preferences ▸ Performance | F | lighting rig defaults forgotten — nothing is sent on the next Generate; CARTO ▸ Relief & light ▸ Reset to quality tier takes back one already applied | back to the standard light for new worlds. For the world on screen: CARTO ▸ Relief & light ▸ Reset to quality tier |
+| Preferences ▸ Performance | F | lighting default %s = %s (next Generate) | light for new worlds: %s = %s (next Generate) |
 | Preferences ▸ Tiles & LOD | F | Deletes this world's %d baked chunk%s (%s), asking first. The same action as Preferences > Memory > Clear caches (all worlds)..., confirmation and all -- one clearer with two entry points, since SS2.5 lists it in both groups. | Deletes this world's %d baked tile%s (%s); asks first. The same as Preferences ▸ Memory ▸ Clear this world's baked tiles…. |
 | Preferences ▸ Memory ▸ Clear this world's baked tiles | F | nothing baked for this world — no cache to clear | nothing to clear: this world has no baked tiles |
 | Preferences ▸ Memory ▸ Clear this world's baked tiles | F | This world is finalized; clearing releases that lock, because a lock protecting nothing would strand it read-only. | This world is finalized; clearing the tiles unlocks it. |

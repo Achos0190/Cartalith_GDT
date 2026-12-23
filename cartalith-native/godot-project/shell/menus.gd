@@ -6029,7 +6029,7 @@ func _build_lighting_menu(p: PopupMenu) -> void:
 	_lighting_popup.about_to_popup.connect(_refresh_lighting_menu)
 	p.add_child(_lighting_popup)
 	## IA-3 (D-21): "for new worlds", as Relief exaggeration's row says it too.
-	p.add_submenu_item("Lighting rig defaults for new worlds", "LightingRig")
+	p.add_submenu_item("Light for new worlds", "LightingRig")
 	## **Missing until 2026-09-05, found auditing `command_index.gd`'s chrome
 	## skip.** `_light_source_idx` is a readout built with an empty `why` --
 	## "Silent chrome for one frame, exactly like the atlas stats row" above --
@@ -6166,7 +6166,7 @@ func _on_lighting(id: int) -> void:
 		DccSettings.reset_lighting_defaults()
 		_refresh_lighting_menu()
 		_host.set_status("hint",
-			"lighting rig defaults forgotten — nothing is sent on the next Generate; CARTO ▸ Relief & light ▸ Reset to quality tier takes back one already applied", "text_dim")
+			"back to the standard light for new worlds. For the world on screen: CARTO ▸ Relief & light ▸ Reset to quality tier", "text_dim")
 		return
 	for row in _light_ladders():
 		var steps: Array = row[1]
@@ -6176,7 +6176,7 @@ func _on_lighting(id: int) -> void:
 		if i >= 0 and i < steps.size():
 			DccSettings.set_lighting_default(key, float(steps[i]))
 			_refresh_lighting_menu()
-			_host.set_status("hint", "lighting default %s = %s (next Generate)" % [
+			_host.set_status("hint", "light for new worlds: %s = %s (next Generate)" % [
 				key, _light_rung_text(key, float(steps[i]))], "text_dim")
 			return
 
