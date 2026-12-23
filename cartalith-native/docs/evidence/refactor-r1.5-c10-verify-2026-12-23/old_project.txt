@@ -1,0 +1,6 @@
+V|old 3606|opened|rows there and taken out [true, true, true]; land the same true, rock column the same true, on the older label true, figures the same true; the switches then: cover true beds true towns' rock true
+V|old 3606|Recompute|on the older label true, trade the same true
+V|old 3606|regenerated|towns on the rock true; sediments 66.6 (lime 11.7 sand 12.0 shale 42.9), crystalline 19.8 (granite 8.0 gneiss 2.6 schist 9.2), volcanic 13.6
+V|old 4123|opened|rows there and taken out [true, true, true]; land the same true, rock column the same true, on the older label true, figures the same true; the switches then: cover true beds true towns' rock true
+V|old 4123|Recompute|on the older label true, trade the same true
+V|old 4123|regenerated|towns on the rock true; sediments 90.6 (lime 31.3 sand 55.6 shale 3.7), crystalline 8.9 (granite 7.0 gneiss 1.1 schist 0.8), volcanic 0.5

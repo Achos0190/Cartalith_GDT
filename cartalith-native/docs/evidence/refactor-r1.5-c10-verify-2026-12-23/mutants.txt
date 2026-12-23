@@ -1,0 +1,12 @@
+GREEN | the repair of fault 1 (not a mutant) |
+killed | the cut counts twice | a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it
+GREEN | no date line in the margins |
+killed | worn 1.7 a metre | old_high_ground_loses_its_cover_and_young_high_ground_keeps_it
+killed | a sea 100 m high | old_high_ground_loses_its_cover_and_young_high_ground_keeps_it
+killed | more shields | sediments_cover_the_continents_and_basement_is_the_exception
+GREEN | less limestone |
+killed | the forearc wears 1 500 m | the_sea_floor_does_not_reach_into_the_land
+GREEN | volcanoes count as worn ground |
+GREEN | S14 forgets the cut |
+GREEN | the belt eroded without the cover |
+GREEN | a region at the pole |

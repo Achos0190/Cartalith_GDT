@@ -1,0 +1,650 @@
+V|150b|rocks off|sediments 17.6 (lime 13.4 sand 3.4 shale 0.8), crystalline 78.1 (granite 78.1 gneiss -0.0 schist -0.0), volcanic 4.3
+V|150b|rocks|sediments 95.6 (lime -0.0 sand 95.6 shale -0.0), crystalline 0.1 (granite 0.1 gneiss -0.0 schist -0.0), volcanic 4.3
+V|150b|under 200 m|sediments 98.9 (lime -0.0 sand 98.9 shale -0.0), crystalline 0.1 (granite 0.1 gneiss -0.0 schist -0.0), volcanic 1.1
+V|150b|over 1500 m, outside belts|sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|150b|zone forearc|27.0 % of the land; sediments 100.0 (lime -0.0 sand 100.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|150b|zone trench|73.0 % of the land; sediments 94.0 (lime -0.0 sand 94.0 shale -0.0), crystalline 0.1 (granite 0.1 gneiss -0.0 schist -0.0), volcanic 5.9
+V|150b|patches|246, 0.05 % of the land in patches under 9 cells, the largest 81.6 %, near-discs of 200 cells and more 1
+V|150b|straight, rock outside belts|longest run down 0, across 0 cells; contacts down 0, across 0
+V|150b|straight, coast|longest run down 38, across 28 cells; contacts down 17706, across 19492
+V|150b|bed met is not the bed shown|forearc 84.60 % of 219777, trench 38.34 % of 536847; 391703 of 391788 cells were cut through two beds
+V|150b|ground lost unseen by the beds, forearc|p5 4 p25 5 p50 5 p75 5 p95 5 m (minus is gained)
+V|150b|ground lost unseen by the beds, trench|p5 4 p25 5 p50 5 p75 5 p95 5 m (minus is gained)
+V|150b|sea and land|sea level 0.619898796081543 > 0.619898796081543; land cells 808720 > 807257
+V|150b|mountain all land|100.0 % of the land; height p50 262 > 210, p90 1031 > 961, p99 3022 > 2883 m; slope p50 181.1 > 145.0, p95 1226 > 1119 m a km; relief p50 602 > 498, p90 2083 > 1863 m
+V|150b|mountain forearc|27.0 % of the land; height p50 362 > 370, p90 984 > 919, p99 1217 > 1080 m; slope p50 211.8 > 173.1, p95 541 > 489 m a km; relief p50 685 > 556, p90 983 > 835 m
+V|150b|mountain trench|73.0 % of the land; height p50 224 > 182, p90 1104 > 1028, p99 3356 > 3219 m; slope p50 162.5 > 124.1, p95 1446 > 1304 m a km; relief p50 557 > 450, p90 2509 > 2239 m
+V|150b|summit|8241 > 8241 m
+V|150b off|stuck|48.6 % of the land drains into 6130 hollows: on limestone 1577 with 11.2 %, sandstone 2373 with 5.5 %, shale 34 with 0.4 %, granite 2143 with 31.4 %; hollows on a carved river take 44.1 %; the ten largest 11.3 % at 839,555 Granite 2 m, lowest side 0.00 m up; 3.7 % at 1769,913 Granite 2 m, lowest side 0.00 m up; 3.7 % at 1683,571 Limestone 2 m, lowest side 0.00 m up; 1.9 % at 852,504 Granite 2 m, lowest side 0.00 m up; 1.5 % at 1215,1243 Granite 2 m, lowest side 0.00 m up; 1.3 % at 450,277 Sandstone 2 m, lowest side 0.00 m up; 1.2 % at 1596,1302 Limestone 2 m, lowest side 0.00 m up; 0.8 % at 1281,562 Limestone 2 m, lowest side 0.00 m up; 0.7 % at 1233,461 Sandstone 2 m, lowest side 0.00 m up; 0.6 % at 323,430 Granite 2 m, lowest side 0.00 m up
+V|150b on|stuck|52.5 % of the land drains into 5403 hollows: on limestone 0 with -0.0 %, sandstone 5340 with 50.6 %, shale 0 with -0.0 %, granite 61 with 1.8 %; hollows on a carved river take 50.3 %; the ten largest 11.2 % at 837,554 Sandstone 2 m, lowest side 0.00 m up; 3.5 % at 1682,569 Sandstone 2 m, lowest side 0.00 m up; 3.0 % at 1769,912 Sandstone 2 m, lowest side 0.00 m up; 1.9 % at 859,501 Sandstone 2 m, lowest side 0.00 m up; 1.5 % at 1213,1242 Sandstone 2 m, lowest side 0.00 m up; 1.1 % at 1514,1158 Sandstone 2 m, lowest side 0.00 m up; 0.9 % at 1603,1309 Sandstone 12 m, lowest side 0.00 m up; 0.9 % at 323,431 Granite 2 m, lowest side 0.00 m up; 0.6 % at 458,280 Sandstone 2 m, lowest side 0.00 m up; 0.6 % at 1588,735 Sandstone 2 m, lowest side 0.00 m up
+V|150b|towns off|40 places, 93772 people in them, 50441 on the land; land with each good / places that sell it: copper 100 % / 9, tin 16 % / 6, iron 29 % / 22, gold 1 % / 1, salt 20 % / 4, timber 57 % / 27, lead 28 % / 21, silver 28 % / 21, clay 55 % / 23, buildstone 50 % / 21, flint 28 % / 21, obsidian 2 % / 1, gems 16 % / 6, sulfur 3 % / 2, alum 31 % / 8
+V|150b|towns on|40 places, 99398 people in them, 47849 on the land (0.95 times); land with each good / places that sell it: copper 100 % / 12, tin 0 % / 0, iron -0 % / 0, gold 0 % / 0, salt 21 % / 6, timber 58 % / 25, lead -0 % / 0, silver -0 % / 0, clay 55 % / 22, buildstone 96 % / 0, flint -0 % / 0, obsidian 2 % / 4, gems -0 % / 0, sulfur 3 % / 6, alum 37 % / 7
+V|150b|towns that stay|9 of 40 on their cell
+V|150b|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 78 % of the land
+V|400b|rocks off|sediments 27.3 (lime 27.0 sand -0.0 shale 0.2), crystalline 70.6 (granite 70.6 gneiss -0.0 schist -0.0), volcanic 2.1
+V|400b|rocks|sediments 83.0 (lime 0.0 sand 83.0 shale 0.0), crystalline 14.9 (granite 14.9 gneiss -0.0 schist -0.0), volcanic 2.1
+V|400b|under 200 m|sediments 74.4 (lime 0.3 sand 74.1 shale 0.0), crystalline 25.1 (granite 25.1 gneiss -0.0 schist -0.0), volcanic 0.5
+V|400b|over 1500 m, outside belts|sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|400b|zone core|5.2 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 100.0 (granite 100.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|400b|zone forearc|94.4 % of the land; sediments 87.6 (lime -0.0 sand 87.6 shale -0.0), crystalline 10.2 (granite 10.2 gneiss -0.0 schist -0.0), volcanic 2.1
+V|400b|zone trench|0.4 % of the land; sediments 61.8 (lime -0.0 sand 61.8 shale -0.0), crystalline 25.8 (granite 25.8 gneiss -0.0 schist -0.0), volcanic 12.4
+V|400b|patches|211, 0.04 % of the land in patches under 9 cells, the largest 62.2 %, near-discs of 200 cells and more 0
+V|400b|straight, rock outside belts|longest run down 0, across 0 cells; contacts down 0, across 0
+V|400b|straight, coast|longest run down 28, across 24 cells; contacts down 7150, across 6756
+V|400b|bed met is not the bed shown|arches 0.00 % of 258, core 0.00 % of 42211, forearc 21.16 % of 743165, trench 73.23 % of 2417; 151621 of 159009 cells were cut through two beds
+V|400b|ground lost unseen by the beds, core|p5 169 p25 178 p50 186 p75 189 p95 199 m (minus is gained)
+V|400b|ground lost unseen by the beds, forearc|p5 156 p25 177 p50 183 p75 192 p95 202 m (minus is gained)
+V|400b|ground lost unseen by the beds, trench|p5 90 p25 121 p50 138 p75 162 p95 199 m (minus is gained)
+V|400b|sea and land|sea level 0.6411614120006561 > 0.6411614120006561; land cells 814853 > 814836
+V|400b|mountain all land|100.0 % of the land; height p50 587 > 601, p90 1175 > 1115, p99 2280 > 2110 m; slope p50 60.2 > 56.0, p95 397 > 364 m a km; relief p50 602 > 493, p90 1372 > 1233 m
+V|400b|mountain core|5.2 % of the land; height p50 642 > 643, p90 1093 > 1120, p99 1431 > 1430 m; slope p50 123.6 > 126.6, p95 500 > 504 m a km; relief p50 973 > 968, p90 1331 > 1311 m
+V|400b|mountain forearc|94.4 % of the land; height p50 584 > 599, p90 1181 > 1115, p99 2289 > 2134 m; slope p50 58.0 > 53.9, p95 382 > 345 m a km; relief p50 581 > 480, p90 1349 > 1185 m
+V|400b|mountain trench|0.4 % of the land; height p50 551 > 453, p90 2248 > 1976, p99 3740 > 3506 m; slope p50 745.7 > 668.8, p95 4543 > 4639 m a km; relief p50 2323 > 2096, p90 4349 > 4087 m
+V|400b|summit|9739 > 9733 m
+V|400b off|stuck|71.6 % of the land drains into 561 hollows: on limestone 394 with 45.8 %, sandstone 0 with -0.0 %, shale 5 with 0.2 %, granite 148 with 25.5 %; hollows on a carved river take 43.8 %; the ten largest 26.7 % at 1145,586 Limestone 94 m, lowest side 0.00 m up; 12.6 % at 1501,1 Limestone 133 m, lowest side 0.00 m up; 7.2 % at 709,1255 Granite 0 m, lowest side 0.00 m up; 4.5 % at 832,701 Granite 1 m, lowest side 0.00 m up; 2.7 % at 658,265 Granite 1 m, lowest side 0.00 m up; 2.0 % at 449,1116 Granite 1 m, lowest side 0.00 m up; 2.0 % at 1000,995 Limestone 2 m, lowest side 0.00 m up; 1.8 % at 558,1195 Granite 1 m, lowest side 0.00 m up; 1.5 % at 914,647 Limestone 2 m, lowest side 0.00 m up; 1.5 % at 1112,724 Granite 0 m, lowest side 0.00 m up
+V|400b on|stuck|45.3 % of the land drains into 548 hollows: on limestone 0 with -0.0 %, sandstone 189 with 17.0 %, shale 0 with -0.0 %, granite 345 with 28.3 %; hollows on a carved river take 26.1 %; the ten largest 14.2 % at 1533,1 Granite 222 m, lowest side 0.00 m up; 6.7 % at 709,1249 Sandstone 2 m, lowest side 0.00 m up; 4.5 % at 832,700 Granite 1 m, lowest side 0.00 m up; 2.6 % at 658,265 Granite 1 m, lowest side 0.00 m up; 2.1 % at 1003,994 Sandstone 1 m, lowest side 0.00 m up; 2.0 % at 451,1116 Sandstone 2 m, lowest side 0.00 m up; 1.7 % at 562,1195 Sandstone 0 m, lowest side 0.00 m up; 1.5 % at 1109,724 Granite 2 m, lowest side 0.00 m up; 1.4 % at 913,650 Granite 1 m, lowest side 0.00 m up; 1.0 % at 887,851 Granite 2 m, lowest side 0.00 m up
+V|400b|towns off|43 places, 180843 people in them, 236196 on the land; land with each good / places that sell it: copper 100 % / 13, tin 88 % / 0, iron 10 % / 8, gold 1 % / 0, salt 0 % / 0, timber 56 % / 18, lead 10 % / 8, silver 10 % / 8, clay 55 % / 17, buildstone 97 % / 4, flint 9 % / 8, obsidian 1 % / 2, gems 88 % / 0, sulfur 1 % / 2, alum 2 % / 4
+V|400b|towns on|41 places, 151262 people in them, 389602 on the land (1.65 times); land with each good / places that sell it: copper 100 % / 9, tin 15 % / 10, iron 1 % / 0, gold 1 % / 0, salt 5 % / 1, timber 58 % / 19, lead 0 % / 0, silver 0 % / 0, clay 55 % / 13, buildstone 98 % / 6, flint 0 % / 0, obsidian 1 % / 2, gems 1 % / 0, sulfur 1 % / 2, alum 13 % / 3
+V|400b|towns that stay|6 of 43 on their cell
+V|400b|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 98 % of the land
+V|800b|rocks off|sediments 27.5 (lime 13.9 sand 11.6 shale 1.9), crystalline 70.6 (granite 62.1 gneiss 3.2 schist 5.3), volcanic 1.9
+V|800b|rocks|sediments 86.2 (lime 31.2 sand 15.9 shale 39.1), crystalline 13.4 (granite 4.4 gneiss 3.7 schist 5.3), volcanic 0.5
+V|800b|under 200 m|sediments 86.4 (lime 35.8 sand 34.1 shale 16.6), crystalline 13.6 (granite 6.9 gneiss 3.1 schist 3.6), volcanic 0.0
+V|800b|over 1500 m, outside belts|sediments 85.9 (lime 11.8 sand -0.0 shale 74.1), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic 14.1
+V|800b|zone foreland|4.4 % of the land; sediments 100.0 (lime -0.0 sand 100.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|800b|zone fold|5.0 % of the land; sediments 52.0 (lime 27.5 sand -0.0 shale 24.5), crystalline 47.7 (granite -0.0 gneiss -0.0 schist 47.7), volcanic 0.2
+V|800b|zone core|9.2 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 99.4 (granite 44.8 gneiss 34.4 schist 20.3), volcanic 0.6
+V|800b|zone retro|2.4 % of the land; sediments 57.2 (lime 28.2 sand -0.0 shale 29.0), crystalline 42.8 (granite -0.0 gneiss 0.4 schist 42.3), volcanic -0.0
+V|800b|zone forearc|7.9 % of the land; sediments 98.4 (lime -0.0 sand 98.4 shale -0.0), crystalline 1.6 (granite 1.6 gneiss -0.0 schist -0.0), volcanic -0.0
+V|800b|zone trench|1.1 % of the land; sediments 100.0 (lime -0.0 sand 100.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|800b|patches|372, 0.07 % of the land in patches under 9 cells, the largest 20.1 %, near-discs of 200 cells and more 3
+V|800b|straight, rock outside belts|longest run down 13, across 27 cells; contacts down 6694, across 7499
+V|800b|straight, coast|longest run down 23, across 23 cells; contacts down 6768, across 6749
+V|800b|bed met is not the bed shown|foreland 0.20 % of 35025, fold 0.02 % of 40739, core 0.00 % of 74792, retro 0.06 % of 19826, forearc 12.54 % of 64390, trench 6.29 % of 8183; 8602 of 8680 cells were cut through two beds
+V|800b|ground lost unseen by the beds, none|p5 6 p25 6 p50 7 p75 7 p95 7 m (minus is gained)
+V|800b|ground lost unseen by the beds, foreland|p5 -2 p25 7 p50 7 p75 7 p95 7 m (minus is gained)
+V|800b|ground lost unseen by the beds, fold|p5 6 p25 6 p50 6 p75 7 p95 7 m (minus is gained)
+V|800b|ground lost unseen by the beds, core|p5 4 p25 5 p50 6 p75 6 p95 7 m (minus is gained)
+V|800b|ground lost unseen by the beds, retro|p5 -77 p25 -8 p50 5 p75 6 p95 7 m (minus is gained)
+V|800b|ground lost unseen by the beds, forearc|p5 -46 p25 2 p50 6 p75 7 p95 7 m (minus is gained)
+V|800b|ground lost unseen by the beds, trench|p5 7 p25 7 p50 7 p75 7 p95 7 m (minus is gained)
+V|800b|sea and land|sea level 0.7854828834533691 > 0.7854812741279602; land cells 817695 > 817670
+V|800b|mountain all land|100.0 % of the land; height p50 536 > 524, p90 1368 > 1367, p99 2571 > 2571 m; slope p50 30.2 > 30.6, p95 188 > 181 m a km; relief p50 264 > 266, p90 987 > 968 m
+V|800b|mountain none|70.0 % of the land; height p50 561 > 559, p90 1323 > 1323, p99 1816 > 1818 m; slope p50 27.1 > 27.0, p95 75 > 75 m a km; relief p50 233 > 233, p90 418 > 418 m
+V|800b|mountain foreland|4.4 % of the land; height p50 47 > 47, p90 358 > 358, p99 591 > 591 m; slope p50 7.3 > 7.4, p95 39 > 39 m a km; relief p50 87 > 85, p90 299 > 295 m
+V|800b|mountain fold|5.0 % of the land; height p50 485 > 497, p90 1286 > 1286, p99 1669 > 1669 m; slope p50 58.9 > 60.0, p95 223 > 222 m a km; relief p50 640 > 636, p90 1211 > 1211 m
+V|800b|mountain core|9.2 % of the land; height p50 1027 > 1003, p90 2324 > 2324, p99 3072 > 3072 m; slope p50 118.2 > 116.8, p95 342 > 339 m a km; relief p50 1119 > 1111, p90 1697 > 1671 m
+V|800b|mountain retro|2.4 % of the land; height p50 625 > 625, p90 1594 > 1592, p99 2150 > 2150 m; slope p50 110.5 > 112.0, p95 318 > 318 m a km; relief p50 1044 > 1050, p90 1838 > 1837 m
+V|800b|mountain forearc|7.9 % of the land; height p50 490 > 431, p90 837 > 783, p99 1254 > 1129 m; slope p50 33.2 > 43.2, p95 239 > 194 m a km; relief p50 425 > 413, p90 874 > 829 m
+V|800b|mountain trench|1.1 % of the land; height p50 73 > 59, p90 504 > 323, p99 722 > 560 m; slope p50 32.4 > 26.4, p95 253 > 206 m a km; relief p50 362 > 279, p90 767 > 647 m
+V|800b|summit|8097 > 8097 m
+V|800b off|stuck|81.6 % of the land drains into 4738 hollows: on limestone 969 with 21.0 %, sandstone 717 with 18.6 %, shale 30 with 2.9 %, granite 2852 with 36.2 %; hollows on a carved river take 34.7 %; the ten largest 1.4 % at 1023,1192 Sandstone 3 m, lowest side 0.00 m up; 1.4 % at 1038,1244 Limestone 3 m, lowest side 0.00 m up; 1.0 % at 1127,1103 Sandstone 0 m, lowest side 0.00 m up; 0.8 % at 1133,844 Shale 1 m, lowest side 0.00 m up; 0.8 % at 102,1033 Limestone 0 m, lowest side 0.00 m up; 0.7 % at 644,1135 Sandstone 3 m, lowest side 0.00 m up; 0.7 % at 1283,989 Granite 1 m, lowest side 0.29 m up; 0.7 % at 779,1159 Schist 23 m, lowest side 0.00 m up; 0.6 % at 957,1233 Shale 149 m, lowest side 0.00 m up; 0.5 % at 682,1240 Shale 86 m, lowest side 0.00 m up
+V|800b on|stuck|76.0 % of the land drains into 4627 hollows: on limestone 2380 with 31.8 %, sandstone 398 with 14.0 %, shale 1557 with 24.9 %, granite 76 with 1.8 %; hollows on a carved river take 25.3 %; the ten largest 1.5 % at 1043,1239 Limestone 0 m, lowest side 0.00 m up; 1.1 % at 1285,987 Sandstone 1 m, lowest side 0.00 m up; 0.9 % at 102,1033 Limestone 0 m, lowest side 0.00 m up; 0.9 % at 1128,1100 Sandstone 0 m, lowest side 0.00 m up; 0.8 % at 1154,876 Limestone 118 m, lowest side 0.00 m up; 0.8 % at 599,1254 Sandstone 242 m, lowest side 0.00 m up; 0.7 % at 644,1135 Sandstone 3 m, lowest side 0.00 m up; 0.7 % at 779,1159 Schist 23 m, lowest side 0.00 m up; 0.5 % at 234,1068 Shale 697 m, lowest side 0.25 m up; 0.5 % at 1248,978 Sandstone 319 m, lowest side 0.00 m up
+V|800b|towns off|47 places, 126656 people in them, 1269040 on the land; land with each good / places that sell it: copper 100 % / 10, tin 76 % / 11, iron 49 % / 11, gold 39 % / 11, salt 7 % / 1, timber 40 % / 29, lead 10 % / 14, silver 10 % / 14, clay 55 % / 31, buildstone 51 % / 25, flint 10 % / 14, obsidian 0 % / 0, gems 39 % / 11, sulfur 0 % / 0, alum 4 % / 2
+V|800b|towns on|41 places, 150346 people in them, 2103702 on the land (1.66 times); land with each good / places that sell it: copper 100 % / 8, tin 13 % / 9, iron 41 % / 20, gold 0 % / 0, salt 12 % / 0, timber 40 % / 25, lead 33 % / 13, silver 33 % / 13, clay 55 % / 28, buildstone 52 % / 18, flint 31 % / 13, obsidian 0 % / 0, gems 9 % / 5, sulfur 0 % / 0, alum 26 % / 4
+V|800b|towns that stay|13 of 47 on their cell
+V|800b|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 94 % of the land
+V|x71077345|rocks off|sediments 45.1 (lime 8.2 sand 18.8 shale 18.0), crystalline 53.0 (granite 41.1 gneiss 3.6 schist 8.3), volcanic 2.0
+V|x71077345|rocks|sediments 58.5 (lime 8.3 sand 29.5 shale 20.6), crystalline 40.4 (granite 14.4 gneiss 17.7 schist 8.3), volcanic 1.1
+V|x71077345|under 200 m|sediments 82.6 (lime 8.3 sand 47.8 shale 26.5), crystalline 16.9 (granite 15.1 gneiss 0.2 schist 1.6), volcanic 0.5
+V|x71077345|over 1500 m, outside belts|sediments 4.5 (lime -0.0 sand 2.1 shale 2.4), crystalline 95.5 (granite 93.5 gneiss 2.0 schist -0.0), volcanic -0.0
+V|x71077345|zone foreland|11.2 % of the land; sediments 100.0 (lime -0.0 sand 100.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|x71077345|zone fold|17.1 % of the land; sediments 77.1 (lime 19.0 sand -0.0 shale 58.1), crystalline 22.9 (granite -0.0 gneiss 1.3 schist 21.6), volcanic -0.0
+V|x71077345|zone core|9.2 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 100.0 (granite 44.2 gneiss 35.2 schist 20.6), volcanic 0.0
+V|x71077345|zone retro|9.6 % of the land; sediments 70.8 (lime 12.8 sand -0.0 shale 58.1), crystalline 29.2 (granite -0.0 gneiss 1.1 schist 28.1), volcanic -0.0
+V|x71077345|zone forearc|21.8 % of the land; sediments 81.0 (lime 2.6 sand 68.3 shale 10.1), crystalline 14.3 (granite 14.0 gneiss 0.2 schist -0.0), volcanic 4.7
+V|x71077345|zone trench|3.2 % of the land; sediments 48.9 (lime 2.3 sand 35.4 shale 11.3), crystalline 47.8 (granite 47.8 gneiss -0.0 schist -0.0), volcanic 3.3
+V|x71077345|patches|440, 0.06 % of the land in patches under 9 cells, the largest 13.2 %, near-discs of 200 cells and more 1
+V|x71077345|straight, rock outside belts|longest run down 33, across 19 cells; contacts down 2635, across 1963
+V|x71077345|straight, coast|longest run down 13, across 35 cells; contacts down 4829, across 5188
+V|x71077345|bed met is not the bed shown|foreland 0.01 % of 90253, fold 0.03 % of 139040, core 0.00 % of 74577, retro 0.00 % of 78107, forearc 14.64 % of 162588, trench 6.33 % of 24405; 25290 of 25391 cells were cut through two beds
+V|x71077345|ground lost unseen by the beds, none|p5 -160 p25 -14 p50 5 p75 6 p95 6 m (minus is gained)
+V|x71077345|ground lost unseen by the beds, foreland|p5 5 p25 6 p50 6 p75 6 p95 6 m (minus is gained)
+V|x71077345|ground lost unseen by the beds, fold|p5 -6 p25 4 p50 5 p75 5 p95 6 m (minus is gained)
+V|x71077345|ground lost unseen by the beds, core|p5 1 p25 3 p50 4 p75 4 p95 5 m (minus is gained)
+V|x71077345|ground lost unseen by the beds, retro|p5 -100 p25 -27 p50 1 p75 4 p95 5 m (minus is gained)
+V|x71077345|ground lost unseen by the beds, forearc|p5 3 p25 5 p50 5 p75 5 p95 5 m (minus is gained)
+V|x71077345|ground lost unseen by the beds, trench|p5 4 p25 5 p50 6 p75 6 p95 6 m (minus is gained)
+V|x71077345|sea and land|sea level 0.6262918412685394 > 0.6262917518615723; land cells 813886 > 813854
+V|x71077345|mountain all land|100.0 % of the land; height p50 826 > 800, p90 1646 > 1633, p99 3795 > 3795 m; slope p50 28.0 > 28.9, p95 245 > 232 m a km; relief p50 314 > 301, p90 1282 > 1261 m
+V|x71077345|mountain none|28.0 % of the land; height p50 1090 > 1108, p90 1504 > 1488, p99 1776 > 1776 m; slope p50 14.4 > 14.6, p95 65 > 58 m a km; relief p50 157 > 154, p90 336 > 316 m
+V|x71077345|mountain foreland|11.2 % of the land; height p50 141 > 141, p90 675 > 675, p99 814 > 812 m; slope p50 8.8 > 8.7, p95 31 > 31 m a km; relief p50 100 > 100, p90 227 > 224 m
+V|x71077345|mountain fold|17.1 % of the land; height p50 402 > 402, p90 1278 > 1282, p99 3470 > 3470 m; slope p50 44.0 > 44.4, p95 221 > 221 m a km; relief p50 423 > 421, p90 1295 > 1295 m
+V|x71077345|mountain core|9.2 % of the land; height p50 1961 > 1962, p90 3705 > 3705, p99 4563 > 4563 m; slope p50 129.4 > 127.3, p95 404 > 400 m a km; relief p50 1421 > 1395, p90 2401 > 2398 m
+V|x71077345|mountain retro|9.6 % of the land; height p50 1288 > 1297, p90 2001 > 2004, p99 2731 > 2731 m; slope p50 42.7 > 38.9, p95 201 > 198 m a km; relief p50 420 > 370, p90 1212 > 1205 m
+V|x71077345|mountain forearc|21.8 % of the land; height p50 752 > 693, p90 1279 > 1225, p99 2065 > 2041 m; slope p50 55.9 > 62.3, p95 319 > 300 m a km; relief p50 634 > 560, p90 1205 > 1142 m
+V|x71077345|mountain trench|3.2 % of the land; height p50 189 > 182, p90 937 > 826, p99 3628 > 3605 m; slope p50 21.7 > 21.7, p95 478 > 458 m a km; relief p50 297 > 294, p90 1831 > 1741 m
+V|x71077345|summit|6799 > 6802 m
+V|x71077345 off|stuck|82.2 % of the land drains into 3857 hollows: on limestone 596 with 14.1 %, sandstone 2607 with 30.4 %, shale 183 with 11.3 %, granite 435 with 23.5 %; hollows on a carved river take 56.2 %; the ten largest 9.0 % at 1356,673 Granite 1 m, lowest side 0.00 m up; 5.5 % at 1729,1109 Sandstone 2 m, lowest side 0.00 m up; 3.6 % at 1534,91 Shale 2 m, lowest side 0.00 m up; 2.3 % at 1459,695 Sandstone 110 m, lowest side 0.00 m up; 2.0 % at 1665,995 Shale 2 m, lowest side 0.00 m up; 1.6 % at 1735,805 Limestone 239 m, lowest side 0.00 m up; 1.5 % at 1772,333 Sandstone 905 m, lowest side 0.00 m up; 1.3 % at 1718,1175 Sandstone 2 m, lowest side 0.00 m up; 1.1 % at 1957,173 Sandstone 1196 m, lowest side 0.00 m up; 1.1 % at 1784,300 Sandstone 906 m, lowest side 0.00 m up
+V|x71077345 on|stuck|75.3 % of the land drains into 4219 hollows: on limestone 690 with 9.6 %, sandstone 217 with 16.6 %, shale 387 with 17.9 %, granite 221 with 14.6 %; hollows on a carved river take 55.3 %; the ten largest 5.8 % at 1729,1109 Sandstone 2 m, lowest side 0.00 m up; 3.5 % at 1534,91 Shale 2 m, lowest side 0.00 m up; 2.0 % at 1663,996 Shale 0 m, lowest side 0.00 m up; 1.5 % at 1805,389 Gneiss 887 m, lowest side 0.00 m up; 1.3 % at 2033,104 Shale 1137 m, lowest side 0.00 m up; 1.2 % at 1747,745 Shale 377 m, lowest side 0.00 m up; 1.1 % at 1489,158 Limestone 2 m, lowest side 0.00 m up; 1.0 % at 1917,139 Shale 1438 m, lowest side 0.00 m up; 1.0 % at 1846,460 Gneiss 930 m, lowest side 0.00 m up; 0.9 % at 1452,229 Shale 0 m, lowest side 0.91 m up
+V|x71077345|towns off|43 places, 165828 people in them, 1196945 on the land; land with each good / places that sell it: copper 100 % / 16, tin 61 % / 17, iron 28 % / 22, gold 8 % / 5, salt 12 % / 6, timber 51 % / 31, lead 21 % / 18, silver 21 % / 18, clay 55 % / 29, buildstone 92 % / 21, flint 21 % / 18, obsidian 0 % / 1, gems 9 % / 5, sulfur 1 % / 1, alum 11 % / 6
+V|x71077345|towns on|43 places, 152000 people in them, 1523845 on the land (1.27 times); land with each good / places that sell it: copper 100 % / 15, tin 40 % / 10, iron 16 % / 12, gold 0 % / 0, salt 13 % / 6, timber 50 % / 27, lead 10 % / 9, silver 10 % / 9, clay 55 % / 26, buildstone 52 % / 23, flint 8 % / 10, obsidian 0 % / 0, gems 5 % / 1, sulfur 1 % / 0, alum 16 % / 6
+V|x71077345|towns that stay|16 of 43 on their cell
+V|x71077345|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 70 % of the land
+V|x11|rocks off|sediments 28.2 (lime 24.2 sand 1.5 shale 2.6), crystalline 65.3 (granite 65.3 gneiss 0.1 schist -0.0), volcanic 6.4
+V|x11|rocks|sediments 63.0 (lime 0.0 sand 61.7 shale 1.3), crystalline 30.5 (granite 30.5 gneiss 0.1 schist -0.0), volcanic 6.4
+V|x11|under 200 m|sediments 48.2 (lime 0.0 sand 46.0 shale 2.2), crystalline 50.5 (granite 50.4 gneiss 0.1 schist -0.0), volcanic 1.3
+V|x11|over 1500 m, outside belts|sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|x11|zone forearc|79.2 % of the land; sediments 54.5 (lime -0.0 sand 52.8 shale 1.6), crystalline 37.4 (granite 37.3 gneiss 0.1 schist -0.0), volcanic 8.1
+V|x11|zone trench|20.8 % of the land; sediments 95.6 (lime -0.0 sand 95.6 shale -0.0), crystalline 4.4 (granite 4.4 gneiss -0.0 schist -0.0), volcanic -0.0
+V|x11|patches|412, 0.07 % of the land in patches under 9 cells, the largest 30.6 %, near-discs of 200 cells and more 1
+V|x11|straight, rock outside belts|longest run down 0, across 0 cells; contacts down 0, across 0
+V|x11|straight, coast|longest run down 25, across 28 cells; contacts down 16852, across 16752
+V|x11|bed met is not the bed shown|forearc 35.61 % of 562613, trench 6.44 % of 169246; 210977 of 211260 cells were cut through two beds
+V|x11|ground lost unseen by the beds, forearc|p5 2 p25 2 p50 3 p75 3 p95 3 m (minus is gained)
+V|x11|ground lost unseen by the beds, trench|p5 2 p25 2 p50 2 p75 2 p95 3 m (minus is gained)
+V|x11|sea and land|sea level 0.6226827502250671 > 0.6226827502250671; land cells 809115 > 809102
+V|x11|mountain all land|100.0 % of the land; height p50 144 > 177, p90 844 > 849, p99 6928 > 6903 m; slope p50 113.3 > 97.4, p95 1081 > 1017 m a km; relief p50 383 > 328, p90 1345 > 1240 m
+V|x11|mountain forearc|79.1 % of the land; height p50 195 > 244, p90 951 > 954, p99 7723 > 7713 m; slope p50 135.3 > 112.2, p95 1358 > 1321 m a km; relief p50 456 > 376, p90 1576 > 1473 m
+V|x11|mountain trench|20.9 % of the land; height p50 87 > 76, p90 265 > 242, p99 676 > 545 m; slope p50 42.5 > 35.9, p95 355 > 335 m a km; relief p50 156 > 128, p90 466 > 413 m
+V|x11|summit|10899 > 10899 m
+V|x11 off|stuck|48.3 % of the land drains into 10294 hollows: on limestone 7207 with 27.6 %, sandstone 39 with 1.2 %, shale 648 with 4.1 %, granite 2026 with 13.6 %; hollows on a carved river take 43.1 %; the ten largest 2.8 % at 972,1165 Granite 2 m, lowest side 0.00 m up; 2.5 % at 2021,794 Limestone 2 m, lowest side 0.00 m up; 2.3 % at 1927,898 Limestone 2 m, lowest side 0.00 m up; 2.0 % at 1411,31 Shale 2 m, lowest side 0.00 m up; 1.8 % at 664,1172 Granite 2 m, lowest side 0.00 m up; 1.6 % at 1141,1211 Limestone 2 m, lowest side 0.00 m up; 1.5 % at 1949,592 Limestone 2 m, lowest side 0.00 m up; 1.1 % at 976,1168 Granite 2 m, lowest side 0.00 m up; 1.1 % at 1079,83 Sandstone 2 m, lowest side 0.00 m up; 1.0 % at 1818,570 Limestone 2 m, lowest side 0.00 m up
+V|x11 on|stuck|44.8 % of the land drains into 4886 hollows: on limestone 0 with -0.0 %, sandstone 1930 with 18.8 %, shale 146 with 0.3 %, granite 2441 with 23.9 %; hollows on a carved river take 41.3 %; the ten largest 3.9 % at 2014,1309 Sandstone 445 m, lowest side 0.00 m up; 3.9 % at 1932,891 Granite 5 m, lowest side 0.00 m up; 1.8 % at 1121,1233 Granite 2 m, lowest side 0.00 m up; 1.8 % at 666,1173 Sandstone 2 m, lowest side 0.00 m up; 1.7 % at 954,1166 Sandstone 2 m, lowest side 0.00 m up; 1.3 % at 1432,36 Granite 2 m, lowest side 0.00 m up; 1.1 % at 1434,1204 Granite 16 m, lowest side 0.00 m up; 1.1 % at 1950,869 Granite 7 m, lowest side 0.00 m up; 1.1 % at 1078,82 Sandstone 2 m, lowest side 0.00 m up; 0.9 % at 1955,589 Granite 2 m, lowest side 0.00 m up
+V|x11|towns off|40 places, 131739 people in them, 41381 on the land; land with each good / places that sell it: copper 100 % / 11, tin 56 % / 19, iron 16 % / 14, gold 4 % / 2, salt 14 % / 5, timber 36 % / 21, lead 12 % / 13, silver 12 % / 13, clay 55 % / 21, buildstone 78 % / 11, flint 12 % / 13, obsidian 3 % / 3, gems 5 % / 4, sulfur 4 % / 4, alum 16 % / 6
+V|x11|towns on|40 places, 123489 people in them, 46210 on the land (1.12 times); land with each good / places that sell it: copper 100 % / 10, tin 31 % / 19, iron 0 % / 0, gold 1 % / 3, salt 20 % / 3, timber 36 % / 21, lead 0 % / 0, silver 0 % / 0, clay 55 % / 20, buildstone 92 % / 11, flint 0 % / 0, obsidian 3 % / 3, gems 0 % / 0, sulfur 4 % / 3, alum 35 % / 5
+V|x11|towns that stay|6 of 40 on their cell
+V|x11|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 92 % of the land
+V|A|rocks off|sediments 16.8 (lime 1.6 sand 14.5 shale 0.7), crystalline 83.2 (granite 77.6 gneiss 0.1 schist 5.5), volcanic 0.0
+V|A|rocks|sediments 65.7 (lime 14.5 sand 20.4 shale 30.8), crystalline 34.3 (granite 10.5 gneiss 17.3 schist 6.4), volcanic 0.0
+V|A|under 200 m|sediments 85.1 (lime 18.5 sand 30.8 shale 35.7), crystalline 14.9 (granite 4.0 gneiss 8.1 schist 2.8), volcanic 0.0
+V|A|over 1500 m, outside belts|sediments 41.1 (lime 12.5 sand 12.5 shale 16.1), crystalline 58.9 (granite 19.4 gneiss 31.1 schist 8.5), volcanic 0.0
+V|A|zone foreland|0.4 % of the land; sediments 100.0 (lime -0.0 sand 99.8 shale 0.2), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|A|zone fold|0.7 % of the land; sediments 97.6 (lime 11.6 sand 32.6 shale 53.5), crystalline 2.4 (granite -0.0 gneiss 1.2 schist 1.2), volcanic -0.0
+V|A|zone arches|0.1 % of the land; sediments 35.0 (lime 12.1 sand 7.1 shale 15.8), crystalline 65.0 (granite 49.1 gneiss 15.9 schist 0.0), volcanic -0.0
+V|A|zone core|0.5 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 100.0 (granite 100.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|A|zone forearc|0.8 % of the land; sediments 12.8 (lime 1.9 sand 2.9 shale 8.0), crystalline 87.2 (granite 82.9 gneiss 4.3 schist -0.0), volcanic -0.0
+V|A|zone internal|0.3 % of the land; sediments 82.8 (lime 8.8 sand 19.2 shale 54.8), crystalline 17.2 (granite -0.0 gneiss 12.2 schist 5.0), volcanic -0.0
+V|A|patches|2332, 0.47 % of the land in patches under 9 cells, the largest 16.1 %, near-discs of 200 cells and more 11
+V|A|straight, rock outside belts|longest run down 25, across 29 cells; contacts down 40396, across 39200
+V|A|straight, coast|longest run down 20, across 19 cells; contacts down 4387, across 3610
+V|A|contacts over a 300 km lattice cell|x 0.8 0.9 1.1 1.1 1.1 1.1 1.1 1.0 0.9 0.8 / y 0.9 1.0 1.1 1.1 1.1 1.1 1.1 0.9 1.0 0.8
+V|A|contacts over a 700 km lattice cell|x 0.9 0.9 0.9 1.1 1.1 1.1 1.2 1.0 1.0 0.9 / y 0.9 1.0 1.0 1.0 1.0 1.0 1.1 0.9 1.0 1.0
+V|A|contacts over a 2200 km lattice cell|x 1.1 1.0 1.0 1.1 1.0 1.1 0.9 1.0 0.9 1.0 / y 1.0 1.0 1.0 0.9 0.9 1.1 1.0 1.1 1.0 0.9
+V|A|date line|rock changes on 2.5 % of 730 rows, other columns 6.6 median 38.0 most; step 16 m, others 18 median 567 most
+V|A|bed met is not the bed shown|foreland 0.53 % of 2646, fold 0.00 % of 4576, arches 1.52 % of 919, core 0.00 % of 3104, forearc 0.86 % of 4912, trench 0.00 % of 8, internal 0.00 % of 1814; 56 of 70 cells were cut through two beds
+V|A|ground lost unseen by the beds, none|p5 0 p25 0 p50 0 p75 0 p95 24 m (minus is gained)
+V|A|ground lost unseen by the beds, foreland|p5 -8 p25 0 p50 0 p75 0 p95 2 m (minus is gained)
+V|A|ground lost unseen by the beds, fold|p5 -6 p25 2 p50 3 p75 5 p95 12 m (minus is gained)
+V|A|ground lost unseen by the beds, arches|p5 -15 p25 0 p50 3 p75 15 p95 139 m (minus is gained)
+V|A|ground lost unseen by the beds, core|p5 8 p25 30 p50 72 p75 169 p95 491 m (minus is gained)
+V|A|ground lost unseen by the beds, forearc|p5 3 p25 4 p50 7 p75 17 p95 132 m (minus is gained)
+V|A|ground lost unseen by the beds, internal|p5 4 p25 6 p50 9 p75 18 p95 53 m (minus is gained)
+V|A|sea and land|sea level 0.8724889159202576 > 0.8724889159202576; land cells 629609 > 629607
+V|A|mountain all land|100.0 % of the land; height p50 592 > 592, p90 2988 > 2987, p99 3868 > 3867 m; slope p50 0.8 > 0.8, p95 6 > 6 m a km; relief p50 68 > 68, p90 236 > 235 m
+V|A|mountain none|97.1 % of the land; height p50 575 > 575, p90 2954 > 2954, p99 3807 > 3807 m; slope p50 0.8 > 0.8, p95 4 > 4 m a km; relief p50 66 > 66, p90 203 > 203 m
+V|A|mountain foreland|0.4 % of the land; height p50 1052 > 1051, p90 2302 > 2301, p99 2819 > 2819 m; slope p50 3.6 > 3.6, p95 17 > 17 m a km; relief p50 296 > 296, p90 849 > 852 m
+V|A|mountain fold|0.7 % of the land; height p50 1450 > 1451, p90 2470 > 2473, p99 3291 > 3300 m; slope p50 18.1 > 18.1, p95 53 > 54 m a km; relief p50 1323 > 1323, p90 2577 > 2577 m
+V|A|mountain arches|0.1 % of the land; height p50 2058 > 1966, p90 3866 > 3847, p99 5224 > 5224 m; slope p50 26.3 > 24.7, p95 63 > 63 m a km; relief p50 1720 > 1691, p90 3593 > 3586 m
+V|A|mountain core|0.5 % of the land; height p50 3944 > 3940, p90 5376 > 5372, p99 6598 > 6590 m; slope p50 44.7 > 44.8, p95 89 > 89 m a km; relief p50 2731 > 2726, p90 3641 > 3635 m
+V|A|mountain forearc|0.8 % of the land; height p50 1767 > 1756, p90 3799 > 3783, p99 5513 > 5513 m; slope p50 54.0 > 53.8, p95 100 > 100 m a km; relief p50 3479 > 3452, p90 4807 > 4780 m
+V|A|mountain internal|0.3 % of the land; height p50 2358 > 2359, p90 3418 > 3418, p99 4318 > 4317 m; slope p50 38.4 > 38.2, p95 81 > 81 m a km; relief p50 2749 > 2741, p90 3587 > 3586 m
+V|A|summit|9519 > 9519 m
+V|A off|stuck|88.0 % of the land drains into 5291 hollows: on limestone 74 with 1.8 %, sandstone 1386 with 27.1 %, shale 303 with 3.2 %, granite 3361 with 53.0 %; hollows on a carved river take 75.3 %; the ten largest 0.6 % at 184,805 Sandstone 122 m, lowest side 0.20 m up; 0.4 % at 86,423 Sandstone 60 m, lowest side 0.00 m up; 0.4 % at 180,196 Sandstone 3070 m, lowest side 0.00 m up; 0.4 % at 358,381 Limestone 347 m, lowest side 0.00 m up; 0.3 % at 197,72 Sandstone 3099 m, lowest side 0.00 m up; 0.3 % at 1990,737 Sandstone 171 m, lowest side 0.04 m up; 0.3 % at 193,104 Sandstone 3031 m, lowest side 0.06 m up; 0.3 % at 168,919 Sandstone 113 m, lowest side 0.12 m up; 0.3 % at 378,267 Sandstone 49 m, lowest side 0.03 m up; 0.2 % at 201,728 Sandstone 767 m, lowest side 0.00 m up
+V|A on|stuck|88.6 % of the land drains into 5526 hollows: on limestone 635 with 10.1 %, sandstone 1526 with 22.2 %, shale 2151 with 31.7 %, granite 354 with 6.9 %; hollows on a carved river take 75.6 %; the ten largest 0.6 % at 184,805 Shale 122 m, lowest side 0.20 m up; 0.4 % at 180,196 Gneiss 3070 m, lowest side 0.00 m up; 0.4 % at 86,423 Limestone 61 m, lowest side 0.00 m up; 0.3 % at 32,128 Sandstone 2162 m, lowest side 0.00 m up; 0.3 % at 197,72 Sandstone 3099 m, lowest side 0.00 m up; 0.3 % at 1990,737 Shale 171 m, lowest side 0.04 m up; 0.3 % at 193,104 Granite 3031 m, lowest side 0.06 m up; 0.3 % at 168,919 Shale 113 m, lowest side 0.12 m up; 0.2 % at 201,728 Schist 767 m, lowest side 0.00 m up; 0.2 % at 369,673 Granite 87 m, lowest side 0.00 m up
+V|A|towns off|55 places, 163216 people in them, 1748168347 on the land; land with each good / places that sell it: copper 100 % / 11, tin 29 % / 10, iron 33 % / 32, gold 8 % / 1, salt 34 % / 8, timber 32 % / 30, lead 25 % / 31, silver 25 % / 31, clay 59 % / 45, buildstone 64 % / 32, flint 25 % / 31, obsidian 0 % / 0, gems 8 % / 1, sulfur 0 % / 0, alum 32 % / 8
+V|A|towns on|55 places, 150676 people in them, 1557474716 on the land (0.89 times); land with each good / places that sell it: copper 100 % / 12, tin 34 % / 5, iron 26 % / 19, gold 2 % / 0, salt 23 % / 9, timber 32 % / 24, lead 15 % / 8, silver 15 % / 8, clay 58 % / 42, buildstone 45 % / 25, flint 15 % / 8, obsidian 0 % / 0, gems 5 % / 1, sulfur 0 % / 0, alum 23 % / 7
+V|A|towns that stay|28 of 55 on their cell
+V|A|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 78 % of the land
+V|B|rocks off|sediments 39.7 (lime 8.6 sand 30.1 shale 1.0), crystalline 59.5 (granite 56.0 gneiss 0.1 schist 3.4), volcanic 0.7
+V|B|rocks|sediments 63.4 (lime 30.4 sand 12.7 shale 20.2), crystalline 36.1 (granite 11.7 gneiss 18.3 schist 6.0), volcanic 0.5
+V|B|under 200 m|sediments 59.8 (lime 19.8 sand 21.2 shale 18.8), crystalline 18.9 (granite 7.0 gneiss 6.2 schist 5.8), volcanic 21.3
+V|B|over 1500 m, outside belts|sediments 57.4 (lime 17.1 sand 13.8 shale 26.5), crystalline 42.6 (granite 12.9 gneiss 23.6 schist 6.0), volcanic 0.0
+V|B|zone foreland|0.4 % of the land; sediments 100.0 (lime -0.0 sand 100.0 shale 0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|B|zone fold|0.8 % of the land; sediments 95.8 (lime 29.2 sand 9.9 shale 56.7), crystalline 4.2 (granite -0.0 gneiss 4.2 schist -0.0), volcanic -0.0
+V|B|zone arches|0.3 % of the land; sediments 19.3 (lime 6.2 sand 8.9 shale 4.2), crystalline 80.7 (granite 25.6 gneiss 46.2 schist 8.9), volcanic -0.0
+V|B|zone core|1.0 % of the land; sediments 0.7 (lime -0.0 sand 0.7 shale 0.0), crystalline 99.3 (granite 98.8 gneiss -0.0 schist 0.5), volcanic -0.0
+V|B|zone plateau|0.8 % of the land; sediments 22.5 (lime 10.4 sand 11.0 shale 1.1), crystalline 77.5 (granite 18.1 gneiss 44.7 schist 14.7), volcanic -0.0
+V|B|zone forearc|1.0 % of the land; sediments 18.2 (lime 3.8 sand 2.8 shale 11.6), crystalline 77.8 (granite 73.4 gneiss 4.3 schist 0.1), volcanic 4.0
+V|B|zone trench|0.5 % of the land; sediments 3.4 (lime -0.0 sand 3.4 shale -0.0), crystalline 12.5 (granite 12.3 gneiss -0.0 schist 0.1), volcanic 84.1
+V|B|zone internal|0.5 % of the land; sediments 80.8 (lime 28.1 sand 6.4 shale 46.3), crystalline 19.2 (granite -0.0 gneiss 12.6 schist 6.6), volcanic -0.0
+V|B|patches|3658, 0.86 % of the land in patches under 9 cells, the largest 8.7 %, near-discs of 200 cells and more 8
+V|B|straight, rock outside belts|longest run down 22, across 25 cells; contacts down 48101, across 48369
+V|B|straight, coast|longest run down 26, across 18 cells; contacts down 3150, across 3380
+V|B|contacts over a 300 km lattice cell|x 0.8 0.9 1.1 1.1 1.2 1.2 1.1 0.9 0.9 0.9 / y 0.9 1.0 1.0 1.1 1.0 1.1 1.1 1.0 0.9 0.9
+V|B|contacts over a 700 km lattice cell|x 0.9 0.9 1.0 1.0 1.1 1.1 1.0 1.1 1.0 0.9 / y 1.0 0.9 1.0 1.0 1.2 1.1 0.9 1.0 0.9 0.9
+V|B|contacts over a 2200 km lattice cell|x 1.0 0.9 0.9 1.1 1.0 1.0 1.1 1.1 0.9 0.9 / y 0.8 1.0 1.0 1.1 1.1 1.2 1.1 0.9 0.9 0.9
+V|B|date line|rock changes on 0.0 % of 0 rows, other columns 8.5 median 60.9 most; step 0 m, others 26 median 284 most
+V|B|bed met is not the bed shown|foreland 0.15 % of 2673, fold 0.00 % of 4814, arches 1.86 % of 2148, core 0.63 % of 6201, plateau 15.63 % of 4965, forearc 1.01 % of 6035, trench 0.00 % of 2881, internal 0.00 % of 2961; 798 of 920 cells were cut through two beds
+V|B|ground lost unseen by the beds, none|p5 1 p25 1 p50 1 p75 1 p95 1 m (minus is gained)
+V|B|ground lost unseen by the beds, foreland|p5 -24 p25 1 p50 1 p75 1 p95 1 m (minus is gained)
+V|B|ground lost unseen by the beds, fold|p5 -1 p25 1 p50 1 p75 2 p95 2 m (minus is gained)
+V|B|ground lost unseen by the beds, arches|p5 -6 p25 1 p50 1 p75 1 p95 2 m (minus is gained)
+V|B|ground lost unseen by the beds, core|p5 0 p25 1 p50 1 p75 1 p95 11 m (minus is gained)
+V|B|ground lost unseen by the beds, plateau|p5 0 p25 1 p50 1 p75 1 p95 2 m (minus is gained)
+V|B|ground lost unseen by the beds, forearc|p5 1 p25 1 p50 2 p75 2 p95 3 m (minus is gained)
+V|B|ground lost unseen by the beds, trench|p5 1 p25 1 p50 1 p75 1 p95 1 m (minus is gained)
+V|B|ground lost unseen by the beds, internal|p5 1 p25 1 p50 2 p75 2 p95 3 m (minus is gained)
+V|B|sea and land|sea level 0.6017856895923615 > 0.6017856895923615; land cells 629309 > 629311
+V|B|mountain all land|100.0 % of the land; height p50 969 > 968, p90 1504 > 1505, p99 5432 > 5262 m; slope p50 0.5 > 0.5, p95 14 > 15 m a km; relief p50 40 > 41, p90 275 > 273 m
+V|B|mountain none|94.8 % of the land; height p50 953 > 951, p90 1412 > 1412, p99 1969 > 1969 m; slope p50 0.4 > 0.4, p95 4 > 4 m a km; relief p50 38 > 39, p90 169 > 173 m
+V|B|mountain foreland|0.4 % of the land; height p50 1574 > 1573, p90 2092 > 2092, p99 2385 > 2384 m; slope p50 2.0 > 2.0, p95 17 > 18 m a km; relief p50 239 > 236, p90 850 > 850 m
+V|B|mountain fold|0.8 % of the land; height p50 1941 > 1943, p90 2860 > 2875, p99 3862 > 3881 m; slope p50 20.6 > 20.6, p95 62 > 55 m a km; relief p50 1375 > 1380, p90 2984 > 2690 m
+V|B|mountain arches|0.3 % of the land; height p50 1877 > 1860, p90 3446 > 3434, p99 5267 > 5124 m; slope p50 24.8 > 22.5, p95 76 > 76 m a km; relief p50 1291 > 1241, p90 3867 > 3617 m
+V|B|mountain core|1.0 % of the land; height p50 5731 > 5693, p90 7162 > 7143, p99 8350 > 8351 m; slope p50 34.5 > 36.5, p95 91 > 91 m a km; relief p50 2646 > 2710, p90 4789 > 4768 m
+V|B|mountain plateau|0.8 % of the land; height p50 4943 > 4510, p90 6080 > 5906, p99 6710 > 6663 m; slope p50 32.5 > 38.6, p95 102 > 89 m a km; relief p50 2400 > 2487, p90 3764 > 3580 m
+V|B|mountain forearc|1.0 % of the land; height p50 1645 > 1655, p90 4028 > 4031, p99 5584 > 5583 m; slope p50 54.5 > 54.2, p95 100 > 100 m a km; relief p50 3979 > 3983, p90 5570 > 5554 m
+V|B|mountain trench|0.5 % of the land; height p50 90 > 90, p90 188 > 188, p99 256 > 256 m; slope p50 9.6 > 9.5, p95 41 > 41 m a km; relief p50 980 > 978, p90 2022 > 2002 m
+V|B|mountain internal|0.5 % of the land; height p50 4134 > 3990, p90 6028 > 5821, p99 6968 > 6922 m; slope p50 38.6 > 40.2, p95 105 > 92 m a km; relief p50 2624 > 2632, p90 3905 > 3756 m
+V|B|summit|8929 > 8926 m
+V|B off|stuck|86.5 % of the land drains into 6261 hollows: on limestone 592 with 9.2 %, sandstone 1603 with 28.4 %, shale 342 with 2.9 %, granite 3582 with 44.0 %; hollows on a carved river take 74.4 %; the ten largest 0.4 % at 1575,676 Sandstone 695 m, lowest side 0.00 m up; 0.4 % at 1335,706 Sandstone 242 m, lowest side 0.71 m up; 0.4 % at 1515,637 Sandstone 629 m, lowest side 0.00 m up; 0.3 % at 1325,732 Sandstone 187 m, lowest side 1.00 m up; 0.3 % at 1350,697 Sandstone 368 m, lowest side 0.00 m up; 0.3 % at 1535,379 Limestone 903 m, lowest side 0.00 m up; 0.3 % at 1250,461 Limestone 1092 m, lowest side 0.46 m up; 0.3 % at 1550,640 Sandstone 125 m, lowest side 1.36 m up; 0.3 % at 1071,476 Sandstone 782 m, lowest side 0.00 m up; 0.2 % at 1374,643 Sandstone 345 m, lowest side 0.00 m up
+V|B on|stuck|86.6 % of the land drains into 6039 hollows: on limestone 1857 with 25.6 %, sandstone 785 with 16.4 %, shale 1296 with 17.3 %, granite 647 with 8.2 %; hollows on a carved river take 74.3 %; the ten largest 0.4 % at 1575,676 Sandstone 695 m, lowest side 0.00 m up; 0.4 % at 1335,706 Sandstone 242 m, lowest side 0.71 m up; 0.4 % at 1515,637 Schist 629 m, lowest side 0.00 m up; 0.3 % at 1325,732 Sandstone 187 m, lowest side 1.00 m up; 0.3 % at 1350,697 Gneiss 368 m, lowest side 0.00 m up; 0.3 % at 1211,529 Limestone 975 m, lowest side 0.71 m up; 0.3 % at 1550,640 Sandstone 125 m, lowest side 1.36 m up; 0.3 % at 1250,461 Limestone 1092 m, lowest side 0.00 m up; 0.2 % at 1374,643 Schist 345 m, lowest side 0.00 m up; 0.2 % at 1328,723 Limestone 180 m, lowest side 2.19 m up
+V|B|towns off|56 places, 182907 people in them, 2604732650 on the land; land with each good / places that sell it: copper 100 % / 15, tin 22 % / 6, iron 31 % / 31, gold 2 % / 3, salt 31 % / 9, timber 37 % / 31, lead 29 % / 30, silver 10 % / 13, clay 57 % / 41, buildstone 66 % / 32, flint 29 % / 30, obsidian 0 % / 0, gems 22 % / 6, sulfur 0 % / 0, alum 37 % / 14
+V|B|towns on|55 places, 196995 people in them, 2273017784 on the land (0.87 times); land with each good / places that sell it: copper 100 % / 16, tin 36 % / 14, iron 39 % / 24, gold 1 % / 4, salt 27 % / 11, timber 37 % / 23, lead 31 % / 19, silver 12 % / 6, clay 57 % / 41, buildstone 55 % / 24, flint 30 % / 19, obsidian 0 % / 0, gems 5 % / 4, sulfur 0 % / 0, alum 16 % / 11
+V|B|towns that stay|13 of 56 on their cell
+V|B|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 78 % of the land
+V|150c|rocks off|sediments 22.0 (lime 8.4 sand 8.2 shale 5.4), crystalline 66.2 (granite 57.0 gneiss 1.3 schist 7.9), volcanic 11.8
+V|150c|rocks|sediments 27.0 (lime 0.4 sand 25.5 shale 1.0), crystalline 63.0 (granite 18.9 gneiss 10.1 schist 34.0), volcanic 10.1
+V|150c|under 200 m|sediments 17.8 (lime 1.5 sand 8.9 shale 7.5), crystalline 68.0 (granite 12.4 gneiss -0.0 schist 55.5), volcanic 14.2
+V|150c|over 1500 m, outside belts|sediments 10.1 (lime 0.6 sand 9.4 shale 0.1), crystalline 63.8 (granite 29.9 gneiss 18.8 schist 15.1), volcanic 26.1
+V|150c|patches|362, 0.03 % of the land in patches under 9 cells, the largest 11.2 %, near-discs of 200 cells and more 3
+V|150c|straight, rock outside belts|longest run down 109, across 171 cells; contacts down 12004, across 9458
+V|150c|straight, coast|longest run down 37, across 32 cells; contacts down 5350, across 5141
+V|150c|sea and land|sea level 0.42 > 0.42; land cells 1400795 > 1400795
+V|150c|mountain all land|100.0 % of the land; height p50 1195 > 1193, p90 1757 > 1758, p99 3291 > 3291 m; slope p50 200.5 > 197.0, p95 1786 > 1762 m a km; relief p50 538 > 538, p90 1926 > 1928 m
+V|150c|mountain none|100.0 % of the land; height p50 1195 > 1193, p90 1757 > 1758, p99 3291 > 3291 m; slope p50 200.5 > 197.0, p95 1786 > 1762 m a km; relief p50 538 > 538, p90 1926 > 1928 m
+V|150c|summit|3786 > 3786 m
+V|150c off|stuck|53.5 % of the land drains into 8742 hollows: on limestone 1998 with 3.1 %, sandstone 1643 with 12.6 %, shale 54 with 1.3 %, granite 2720 with 1.4 %; hollows on a carved river take 46.3 %; the ten largest 6.9 % at 2046,1246 Schist 707 m, lowest side 0.00 m up; 4.7 % at 348,766 Schist 1 m, lowest side 0.00 m up; 4.6 % at 1198,1035 Schist 1 m, lowest side 0.00 m up; 3.7 % at 767,910 Sandstone 1 m, lowest side 0.00 m up; 3.2 % at 1270,397 Schist 1 m, lowest side 0.00 m up; 2.6 % at 1184,241 Schist 1 m, lowest side 0.00 m up; 2.4 % at 716,1 Sandstone 934 m, lowest side 0.00 m up; 2.0 % at 569,5 Sandstone 739 m, lowest side 0.00 m up; 1.7 % at 1437,1 Sandstone 1290 m, lowest side 0.00 m up; 1.5 % at 1916,696 Schist 1 m, lowest side 0.00 m up
+V|150c on|stuck|58.7 % of the land drains into 8910 hollows: on limestone 49 with 0.4 %, sandstone 591 with 22.2 %, shale 53 with 0.0 %, granite 3865 with 1.8 %; hollows on a carved river take 50.5 %; the ten largest 9.3 % at 1,1266 Sandstone 475 m, lowest side 0.00 m up; 7.0 % at 2045,1246 Schist 707 m, lowest side 0.00 m up; 4.7 % at 348,766 Schist 1 m, lowest side 0.00 m up; 4.6 % at 1196,1034 Schist 1 m, lowest side 0.00 m up; 3.7 % at 767,910 Sandstone 1 m, lowest side 0.00 m up; 3.2 % at 1270,398 Schist 1 m, lowest side 0.00 m up; 2.5 % at 1185,243 Schist 1 m, lowest side 0.00 m up; 2.4 % at 716,1 Sandstone 934 m, lowest side 0.00 m up; 2.0 % at 569,5 Sandstone 739 m, lowest side 0.00 m up; 1.4 % at 1198,1273 Schist 0 m, lowest side 0.00 m up
+V|150c|towns off|40 places, 177096 people in them, 27612 on the land; land with each good / places that sell it: copper 100 % / 7, tin 56 % / 14, iron 10 % / 10, gold 5 % / 6, salt 2 % / 0, timber 43 % / 27, lead 6 % / 14, silver 6 % / 12, clay 36 % / 21, buildstone 72 % / 8, flint 5 % / 13, obsidian 3 % / 3, gems 9 % / 6, sulfur 5 % / 3, alum 8 % / 2
+V|150c|towns on|40 places, 150937 people in them, 22562 on the land (0.82 times); land with each good / places that sell it: copper 100 % / 5, tin 63 % / 21, iron 1 % / 0, gold 1 % / 8, salt 4 % / 0, timber 43 % / 28, lead 3 % / 7, silver 3 % / 4, clay 36 % / 23, buildstone 48 % / 12, flint 0 % / 1, obsidian 3 % / 3, gems 5 % / 14, sulfur 5 % / 3, alum 10 % / 2
+V|150c|towns that stay|23 of 40 on their cell
+V|150c|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 76 % of the land
+V|400c|rocks off|sediments 19.0 (lime 5.7 sand 12.5 shale 0.7), crystalline 55.6 (granite 45.0 gneiss 2.7 schist 7.9), volcanic 25.4
+V|400c|rocks|sediments 64.6 (lime 13.5 sand 31.2 shale 19.9), crystalline 31.8 (granite 3.1 gneiss 11.8 schist 17.0), volcanic 3.5
+V|400c|under 200 m|sediments 82.6 (lime 18.8 sand 26.9 shale 36.9), crystalline 12.4 (granite 0.4 gneiss 0.1 schist 12.0), volcanic 4.9
+V|400c|over 1500 m, outside belts|sediments 35.1 (lime 7.2 sand 17.5 shale 10.4), crystalline 63.0 (granite -0.0 gneiss 35.1 schist 27.9), volcanic 1.9
+V|400c|patches|895, 0.07 % of the land in patches under 9 cells, the largest 11.0 %, near-discs of 200 cells and more 1
+V|400c|straight, rock outside belts|longest run down 89, across 73 cells; contacts down 16172, across 17661
+V|400c|straight, coast|longest run down 33, across 36 cells; contacts down 9807, across 8892
+V|400c|sea and land|sea level 0.42 > 0.42; land cells 1905525 > 1905525
+V|400c|mountain all land|100.0 % of the land; height p50 663 > 663, p90 2088 > 2088, p99 2563 > 2563 m; slope p50 33.1 > 32.6, p95 385 > 386 m a km; relief p50 308 > 307, p90 1345 > 1344 m
+V|400c|mountain none|100.0 % of the land; height p50 663 > 663, p90 2088 > 2088, p99 2563 > 2563 m; slope p50 33.1 > 32.6, p95 385 > 386 m a km; relief p50 308 > 307, p90 1345 > 1344 m
+V|400c|summit|3693 > 3693 m
+V|400c off|stuck|75.2 % of the land drains into 9062 hollows: on limestone 819 with 8.8 %, sandstone 1134 with 26.8 %, shale 6 with 0.0 %, granite 2664 with 18.0 %; hollows on a carved river take 33.0 %; the ten largest 5.7 % at 1310,557 Sandstone 1 m, lowest side 0.00 m up; 3.9 % at 1365,1287 Limestone 825 m, lowest side 0.08 m up; 3.9 % at 827,773 Sandstone 6 m, lowest side 0.00 m up; 3.4 % at 1438,547 OceanicBasalt 1 m, lowest side 0.00 m up; 3.2 % at 662,402 Sandstone 1 m, lowest side 0.00 m up; 2.9 % at 956,1280 Sandstone 196 m, lowest side 2.35 m up; 2.1 % at 1232,314 Sandstone 1 m, lowest side 0.00 m up; 1.1 % at 1647,785 Granite 695 m, lowest side 0.30 m up; 1.0 % at 828,739 Sandstone 0 m, lowest side 0.00 m up; 1.0 % at 304,7 OceanicBasalt 1 m, lowest side 0.00 m up
+V|400c on|stuck|73.4 % of the land drains into 41283 hollows: on limestone 33426 with 10.1 %, sandstone 2177 with 34.0 %, shale 2492 with 12.6 %, granite 190 with 3.4 %; hollows on a carved river take 30.6 %; the ten largest 4.6 % at 1310,558 Sandstone 1 m, lowest side 0.00 m up; 3.9 % at 827,773 Sandstone 6 m, lowest side 0.00 m up; 3.9 % at 1365,1287 Shale 832 m, lowest side 0.07 m up; 3.4 % at 1437,548 OceanicBasalt 1 m, lowest side 0.00 m up; 2.5 % at 956,1280 Sandstone 196 m, lowest side 2.35 m up; 2.4 % at 662,402 Sandstone 1 m, lowest side 0.00 m up; 2.0 % at 306,7 Sandstone 1 m, lowest side 0.00 m up; 1.6 % at 1232,313 Sandstone 1 m, lowest side 0.00 m up; 1.3 % at 523,679 Sandstone 1 m, lowest side 0.00 m up; 1.2 % at 1647,785 Granite 695 m, lowest side 0.30 m up
+V|400c|towns off|45 places, 151580 people in them, 814555 on the land; land with each good / places that sell it: copper 100 % / 9, tin 33 % / 4, iron 14 % / 20, gold 2 % / 4, salt 12 % / 3, timber 38 % / 33, lead 14 % / 20, silver 14 % / 20, clay 55 % / 32, buildstone 51 % / 29, flint 13 % / 19, obsidian 1 % / 1, gems 5 % / 2, sulfur 2 % / 1, alum 11 % / 4
+V|400c|towns on|41 places, 157062 people in them, 687208 on the land (0.84 times); land with each good / places that sell it: copper 100 % / 8, tin 32 % / 8, iron 21 % / 17, gold 0 % / 3, salt 16 % / 2, timber 38 % / 29, lead 15 % / 8, silver 15 % / 8, clay 55 % / 30, buildstone 48 % / 15, flint 14 % / 7, obsidian 1 % / 0, gems 5 % / 2, sulfur 2 % / 0, alum 10 % / 1
+V|400c|towns that stay|8 of 45 on their cell
+V|400c|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 78 % of the land
+V|800c|rocks off|sediments 24.4 (lime 6.7 sand 17.6 shale 0.1), crystalline 58.9 (granite 52.1 gneiss 0.8 schist 6.0), volcanic 16.7
+V|800c|rocks|sediments 66.7 (lime 11.1 sand 19.9 shale 35.7), crystalline 29.5 (granite 11.9 gneiss 4.7 schist 12.9), volcanic 3.8
+V|800c|under 200 m|sediments 53.0 (lime 22.6 sand 10.2 shale 20.1), crystalline 42.6 (granite 8.2 gneiss 0.0 schist 34.4), volcanic 4.4
+V|800c|over 1500 m, outside belts|sediments 26.8 (lime 14.2 sand 6.8 shale 5.9), crystalline 62.8 (granite 39.3 gneiss 8.8 schist 14.8), volcanic 10.3
+V|800c|patches|611, 0.11 % of the land in patches under 9 cells, the largest 17.6 %, near-discs of 200 cells and more 5
+V|800c|straight, rock outside belts|longest run down 60, across 22 cells; contacts down 7463, across 7707
+V|800c|straight, coast|longest run down 35, across 31 cells; contacts down 5963, across 4684
+V|800c|sea and land|sea level 0.42 > 0.42; land cells 768572 > 768572
+V|800c|mountain all land|100.0 % of the land; height p50 782 > 782, p90 3194 > 3194, p99 4614 > 4614 m; slope p50 26.4 > 25.8, p95 464 > 463 m a km; relief p50 353 > 353, p90 2081 > 2079 m
+V|800c|mountain none|100.0 % of the land; height p50 782 > 782, p90 3194 > 3194, p99 4614 > 4614 m; slope p50 26.4 > 25.8, p95 464 > 463 m a km; relief p50 353 > 353, p90 2081 > 2079 m
+V|800c|summit|6741 > 6741 m
+V|800c off|stuck|68.9 % of the land drains into 2044 hollows: on limestone 386 with 13.5 %, sandstone 370 with 16.4 %, shale 57 with 3.9 %, granite 975 with 29.5 %; hollows on a carved river take 38.2 %; the ten largest 1.8 % at 1520,1309 Granite 614 m, lowest side 0.00 m up; 1.1 % at 599,387 Shale 1 m, lowest side 0.00 m up; 0.7 % at 668,692 Limestone 3043 m, lowest side 0.00 m up; 0.6 % at 764,636 Granite 2993 m, lowest side 0.00 m up; 0.6 % at 1646,689 Limestone 1173 m, lowest side 0.00 m up; 0.6 % at 1436,629 Sandstone 1026 m, lowest side 0.00 m up; 0.6 % at 1410,972 Limestone 575 m, lowest side 0.00 m up; 0.6 % at 501,627 Sandstone 1793 m, lowest side 0.00 m up; 0.5 % at 1491,630 Sandstone 1256 m, lowest side 0.00 m up; 0.5 % at 1710,759 Shale 25 m, lowest side 0.00 m up
+V|800c on|stuck|69.4 % of the land drains into 1907 hollows: on limestone 394 with 8.8 %, sandstone 362 with 12.6 %, shale 739 with 28.1 %, granite 111 with 8.1 %; hollows on a carved river take 37.4 %; the ten largest 4.5 % at 1520,1309 Gneiss 616 m, lowest side 0.00 m up; 1.7 % at 1418,1190 Sandstone 652 m, lowest side 0.06 m up; 0.9 % at 1535,561 Shale 839 m, lowest side 0.00 m up; 0.7 % at 1713,1071 Schist 1 m, lowest side 0.00 m up; 0.7 % at 668,692 Granite 3043 m, lowest side 0.00 m up; 0.7 % at 1635,611 Shale 924 m, lowest side 0.00 m up; 0.6 % at 764,636 Granite 2993 m, lowest side 0.00 m up; 0.6 % at 1652,682 Schist 1172 m, lowest side 0.00 m up; 0.6 % at 1687,993 Schist 1 m, lowest side 0.00 m up; 0.6 % at 1445,852 Shale 2367 m, lowest side 0.00 m up
+V|800c|towns off|45 places, 177805 people in them, 1053894 on the land; land with each good / places that sell it: copper 100 % / 13, tin 8 % / 4, iron 27 % / 23, gold 0 % / 1, salt 23 % / 2, timber 46 % / 38, lead 27 % / 23, silver 27 % / 23, clay 55 % / 40, buildstone 42 % / 34, flint 27 % / 23, obsidian 2 % / 0, gems 8 % / 4, sulfur 3 % / 0, alum 26 % / 3
+V|800c|towns on|42 places, 156465 people in them, 831257 on the land (0.79 times); land with each good / places that sell it: copper 100 % / 14, tin 30 % / 10, iron 27 % / 26, gold 0 % / 2, salt 10 % / 6, timber 47 % / 34, lead 13 % / 15, silver 13 % / 15, clay 55 % / 35, buildstone 43 % / 20, flint 11 % / 11, obsidian 2 % / 0, gems 5 % / 6, sulfur 3 % / 0, alum 24 % / 3
+V|800c|towns that stay|12 of 45 on their cell
+V|800c|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 87 % of the land
+V|1600b|rocks off|sediments 27.6 (lime 26.7 sand 0.0 shale 0.8), crystalline 71.9 (granite 70.2 gneiss 1.0 schist 0.7), volcanic 0.6
+V|1600b|rocks|sediments 96.2 (lime 78.3 sand 15.5 shale 2.3), crystalline 3.5 (granite 1.8 gneiss 1.0 schist 0.7), volcanic 0.3
+V|1600b|under 200 m|sediments 97.5 (lime 89.6 sand 6.8 shale 1.0), crystalline 2.5 (granite 2.5 gneiss 0.0 schist 0.0), volcanic 0.0
+V|1600b|over 1500 m, outside belts|sediments 100.0 (lime 99.7 sand -0.0 shale 0.3), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|1600b|zone arches|4.8 % of the land; sediments 93.9 (lime 86.1 sand 4.5 shale 3.3), crystalline 5.1 (granite 5.1 gneiss -0.0 schist -0.0), volcanic 1.0
+V|1600b|zone core|2.2 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 86.8 (granite 47.1 gneiss 34.6 schist 5.2), volcanic 13.2
+V|1600b|zone retro|1.3 % of the land; sediments 39.3 (lime 0.2 sand -0.0 shale 39.1), crystalline 60.7 (granite -0.0 gneiss 17.9 schist 42.8), volcanic -0.0
+V|1600b|zone forearc|4.1 % of the land; sediments 87.4 (lime 0.0 sand 86.3 shale 1.1), crystalline 12.6 (granite 12.6 gneiss -0.0 schist -0.0), volcanic -0.0
+V|1600b|zone trench|0.6 % of the land; sediments 99.8 (lime -0.0 sand 99.8 shale -0.0), crystalline 0.2 (granite 0.2 gneiss -0.0 schist -0.0), volcanic -0.0
+V|1600b|patches|303, 0.05 % of the land in patches under 9 cells, the largest 76.9 %, near-discs of 200 cells and more 1
+V|1600b|straight, rock outside belts|longest run down 19, across 77 cells; contacts down 1632, across 1591
+V|1600b|straight, coast|longest run down 38, across 27 cells; contacts down 10483, across 10076
+V|1600b|contacts over a 300 km lattice cell|x 0.3 0.8 2.7 3.2 0.6 0.3 1.1 0.7 0.1 0.0 / y 2.0 1.5 1.3 0.7 0.5 1.0 0.2 1.1 0.5 1.3
+V|1600b|bed met is not the bed shown|foreland 0.00 % of 7, arches 2.24 % of 37880, core 0.06 % of 14515, retro 0.00 % of 10142, forearc 50.00 % of 33000, trench 17.80 % of 4799; 18203 of 18211 cells were cut through two beds
+V|1600b|ground lost unseen by the beds, none|p5 0 p25 1 p50 1 p75 1 p95 1 m (minus is gained)
+V|1600b|ground lost unseen by the beds, arches|p5 -6 p25 0 p50 1 p75 1 p95 1 m (minus is gained)
+V|1600b|ground lost unseen by the beds, core|p5 -46 p25 0 p50 1 p75 1 p95 1 m (minus is gained)
+V|1600b|ground lost unseen by the beds, retro|p5 -193 p25 -74 p50 -20 p75 -1 p95 7 m (minus is gained)
+V|1600b|ground lost unseen by the beds, forearc|p5 -10 p25 1 p50 1 p75 1 p95 1 m (minus is gained)
+V|1600b|ground lost unseen by the beds, trench|p5 0 p25 1 p50 1 p75 1 p95 1 m (minus is gained)
+V|1600b|sea and land|sea level 0.710172712802887 > 0.710172176361084; land cells 809618 > 809565
+V|1600b|mountain all land|100.0 % of the land; height p50 537 > 526, p90 1432 > 1411, p99 2981 > 2885 m; slope p50 19.7 > 18.9, p95 128 > 121 m a km; relief p50 167 > 162, p90 459 > 438 m
+V|1600b|mountain none|87.0 % of the land; height p50 518 > 514, p90 1338 > 1334, p99 1959 > 1952 m; slope p50 17.5 > 16.9, p95 56 > 54 m a km; relief p50 154 > 150, p90 279 > 274 m
+V|1600b|mountain arches|4.8 % of the land; height p50 360 > 317, p90 1052 > 971, p99 1960 > 1356 m; slope p50 34.6 > 32.5, p95 200 > 135 m a km; relief p50 303 > 271, p90 868 > 704 m
+V|1600b|mountain core|2.2 % of the land; height p50 1626 > 1503, p90 4959 > 4940, p99 7651 > 7654 m; slope p50 159.3 > 167.2, p95 512 > 561 m a km; relief p50 1372 > 1483, p90 3390 > 3473 m
+V|1600b|mountain retro|1.3 % of the land; height p50 920 > 876, p90 3339 > 3337, p99 4268 > 4269 m; slope p50 158.3 > 156.2, p95 523 > 527 m a km; relief p50 1532 > 1541, p90 2900 > 2921 m
+V|1600b|mountain forearc|4.1 % of the land; height p50 871 > 730, p90 2245 > 2054, p99 3110 > 2959 m; slope p50 105.2 > 104.6, p95 422 > 389 m a km; relief p50 883 > 837, p90 1894 > 1788 m
+V|1600b|mountain trench|0.6 % of the land; height p50 919 > 847, p90 1644 > 1530, p99 1902 > 1878 m; slope p50 77.3 > 98.7, p95 839 > 841 m a km; relief p50 893 > 905, p90 1910 > 1768 m
+V|1600b|summit|9553 > 9558 m
+V|1600b off|stuck|84.5 % of the land drains into 6211 hollows: on limestone 2268 with 43.8 %, sandstone 0 with -0.0 %, shale 223 with 2.1 %, granite 3709 with 38.1 %; hollows on a carved river take 44.6 %; the ten largest 0.6 % at 1484,117 Limestone 1041 m, lowest side 0.00 m up; 0.4 % at 1024,91 Limestone 283 m, lowest side 1.17 m up; 0.4 % at 1285,211 Limestone 883 m, lowest side 0.27 m up; 0.3 % at 2009,222 Limestone 525 m, lowest side 0.46 m up; 0.3 % at 1491,49 Limestone 1016 m, lowest side 0.00 m up; 0.3 % at 1226,159 Limestone 1166 m, lowest side 0.00 m up; 0.3 % at 948,299 Granite 10 m, lowest side 0.00 m up; 0.3 % at 2040,148 Limestone 363 m, lowest side 0.00 m up; 0.3 % at 1659,134 Limestone 285 m, lowest side 0.00 m up; 0.3 % at 1820,179 Limestone 596 m, lowest side 0.00 m up
+V|1600b on|stuck|85.7 % of the land drains into 7817 hollows: on limestone 7356 with 70.1 %, sandstone 342 with 11.1 %, shale 92 with 2.6 %, granite 19 with 1.4 %; hollows on a carved river take 42.7 %; the ten largest 0.6 % at 1012,219 Limestone 3 m, lowest side 0.00 m up; 0.5 % at 1483,119 Limestone 1041 m, lowest side 0.04 m up; 0.4 % at 1491,49 Limestone 1016 m, lowest side 0.00 m up; 0.4 % at 1226,159 Limestone 1166 m, lowest side 0.00 m up; 0.4 % at 1278,209 Limestone 867 m, lowest side 0.35 m up; 0.3 % at 948,299 Granite 10 m, lowest side 0.00 m up; 0.3 % at 1379,267 Limestone 1048 m, lowest side 0.00 m up; 0.3 % at 1659,134 Limestone 285 m, lowest side 0.00 m up; 0.3 % at 1820,179 Sandstone 604 m, lowest side 0.00 m up; 0.3 % at 1498,64 Limestone 950 m, lowest side 0.00 m up
+V|1600b|towns off|46 places, 209540 people in them, 6141927 on the land; land with each good / places that sell it: copper 100 % / 5, tin 84 % / 27, iron 58 % / 27, gold 49 % / 27, salt -0 % / 0, timber 59 % / 29, lead 9 % / 5, silver 9 % / 5, clay 55 % / 26, buildstone 58 % / 31, flint 9 % / 5, obsidian 0 % / 0, gems 49 % / 27, sulfur 0 % / 0, alum 1 % / 0
+V|1600b|towns on|48 places, 177318 people in them, 12954715 on the land (2.11 times); land with each good / places that sell it: copper 100 % / 4, tin 3 % / 1, iron 79 % / 1, gold 0 % / 0, salt -0 % / 0, timber 60 % / 33, lead 79 % / 0, silver 79 % / 0, clay 55 % / 23, buildstone 78 % / 0, flint 78 % / 0, obsidian 0 % / 0, gems 2 % / 0, sulfur 0 % / 0, alum 0 % / 0
+V|1600b|towns that stay|12 of 46 on their cell
+V|1600b|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 96 % of the land
+V|1600c|rocks off|sediments 35.0 (lime 7.1 sand 27.8 shale 0.2), crystalline 55.3 (granite 42.5 gneiss 3.5 schist 9.4), volcanic 9.6
+V|1600c|rocks|sediments 76.6 (lime 14.3 sand 18.7 shale 43.5), crystalline 20.9 (granite 5.2 gneiss 5.3 schist 10.4), volcanic 2.6
+V|1600c|under 200 m|sediments 70.2 (lime 39.1 sand 22.9 shale 8.2), crystalline 10.7 (granite 4.5 gneiss 0.0 schist 6.1), volcanic 19.1
+V|1600c|over 1500 m, outside belts|sediments 30.0 (lime 9.5 sand 3.4 shale 17.2), crystalline 65.7 (granite 15.2 gneiss 21.0 schist 29.5), volcanic 4.3
+V|1600c|patches|863, 0.07 % of the land in patches under 9 cells, the largest 12.5 %, near-discs of 200 cells and more 3
+V|1600c|straight, rock outside belts|longest run down 43, across 37 cells; contacts down 21111, across 20010
+V|1600c|straight, coast|longest run down 34, across 32 cells; contacts down 6003, across 6201
+V|1600c|contacts over a 300 km lattice cell|x 1.0 1.0 1.2 1.1 1.0 0.9 1.0 0.9 0.8 1.0 / y 0.9 1.1 1.0 1.1 1.3 0.9 1.0 0.9 1.1 0.9
+V|1600c|sea and land|sea level 0.42 > 0.42; land cells 1783644 > 1783644
+V|1600c|mountain all land|100.0 % of the land; height p50 936 > 936, p90 3402 > 3402, p99 5383 > 5383 m; slope p50 6.2 > 6.2, p95 230 > 230 m a km; relief p50 74 > 74, p90 1259 > 1259 m
+V|1600c|mountain none|100.0 % of the land; height p50 936 > 936, p90 3402 > 3402, p99 5383 > 5383 m; slope p50 6.2 > 6.2, p95 230 > 230 m a km; relief p50 74 > 74, p90 1259 > 1259 m
+V|1600c|summit|6918 > 6918 m
+V|1600c off|stuck|81.3 % of the land drains into 6539 hollows: on limestone 461 with 10.0 %, sandstone 1723 with 29.3 %, shale 104 with 1.0 %, granite 2964 with 28.8 %; hollows on a carved river take 36.5 %; the ten largest 0.4 % at 1790,523 Sandstone 722 m, lowest side 0.00 m up; 0.3 % at 1465,62 Granite 643 m, lowest side 0.00 m up; 0.3 % at 761,355 Sandstone 551 m, lowest side 0.69 m up; 0.3 % at 1176,279 Sandstone 756 m, lowest side 0.14 m up; 0.3 % at 1180,423 Sandstone 793 m, lowest side 0.05 m up; 0.3 % at 1184,588 OceanicBasalt 112 m, lowest side 0.00 m up; 0.3 % at 1439,1241 Limestone 880 m, lowest side 0.06 m up; 0.2 % at 755,98 Sandstone 945 m, lowest side 0.05 m up; 0.2 % at 641,102 Sandstone 972 m, lowest side 0.39 m up; 0.2 % at 1190,130 Sandstone 956 m, lowest side 0.10 m up
+V|1600c on|stuck|81.5 % of the land drains into 9337 hollows: on limestone 4193 with 16.8 %, sandstone 1023 with 14.1 %, shale 2797 with 35.7 %, granite 310 with 3.1 %; hollows on a carved river take 34.6 %; the ten largest 0.9 % at 324,224 Schist 1 m, lowest side 0.00 m up; 0.5 % at 859,167 Sandstone 513 m, lowest side 0.93 m up; 0.3 % at 1465,62 Shale 643 m, lowest side 0.00 m up; 0.3 % at 1790,524 Limestone 721 m, lowest side 0.00 m up; 0.3 % at 761,355 Sandstone 551 m, lowest side 0.69 m up; 0.3 % at 1180,423 Shale 793 m, lowest side 0.05 m up; 0.3 % at 1184,588 Limestone 112 m, lowest side 0.00 m up; 0.3 % at 1439,1241 Shale 891 m, lowest side 0.07 m up; 0.2 % at 755,98 Sandstone 945 m, lowest side 0.05 m up; 0.2 % at 641,102 Schist 972 m, lowest side 0.39 m up
+V|1600c|towns off|50 places, 185200 people in them, 7379244 on the land; land with each good / places that sell it: copper 100 % / 9, tin 42 % / 32, iron 13 % / 13, gold 3 % / 3, salt 26 % / 5, timber 38 % / 39, lead 11 % / 10, silver 11 % / 10, clay 55 % / 43, buildstone 42 % / 17, flint 10 % / 10, obsidian 0 % / 0, gems 5 % / 3, sulfur 1 % / 0, alum 20 % / 3
+V|1600c|towns on|47 places, 163486 people in them, 10970390 on the land (1.49 times); land with each good / places that sell it: copper 100 % / 9, tin 21 % / 3, iron 26 % / 24, gold 1 % / 0, salt 22 % / 6, timber 39 % / 34, lead 20 % / 13, silver 20 % / 13, clay 55 % / 40, buildstone 41 % / 24, flint 14 % / 12, obsidian 0 % / 0, gems 5 % / 1, sulfur 1 % / 0, alum 33 % / 9
+V|1600c|towns that stay|12 of 50 on their cell
+V|1600c|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 84 % of the land
+V|3200b|rocks off|sediments 29.1 (lime 5.4 sand 21.2 shale 2.4), crystalline 70.9 (granite 70.4 gneiss 0.0 schist 0.5), volcanic 0.0
+V|3200b|rocks|sediments 80.0 (lime 24.3 sand 35.3 shale 20.4), crystalline 19.9 (granite 10.6 gneiss 5.8 schist 3.5), volcanic 0.0
+V|3200b|under 200 m|sediments 66.0 (lime 9.6 sand 30.6 shale 25.8), crystalline 33.9 (granite 16.3 gneiss 12.2 schist 5.4), volcanic 0.1
+V|3200b|over 1500 m, outside belts|sediments 100.0 (lime 94.0 sand 5.5 shale 0.5), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|3200b|zone foreland|3.6 % of the land; sediments 100.0 (lime -0.0 sand 100.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|3200b|zone fold|3.6 % of the land; sediments 94.0 (lime 33.8 sand -0.0 shale 60.2), crystalline 6.0 (granite -0.0 gneiss 0.2 schist 5.8), volcanic -0.0
+V|3200b|zone arches|4.9 % of the land; sediments 100.0 (lime 83.6 sand 12.5 shale 3.9), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|3200b|zone core|2.3 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 100.0 (granite 100.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|3200b|zone forearc|3.4 % of the land; sediments 69.5 (lime 2.8 sand 61.8 shale 4.9), crystalline 30.1 (granite 30.1 gneiss -0.0 schist 0.1), volcanic 0.3
+V|3200b|zone trench|0.2 % of the land; sediments 14.3 (lime -0.0 sand 14.3 shale -0.0), crystalline 75.1 (granite 75.1 gneiss -0.0 schist -0.0), volcanic 10.6
+V|3200b|zone internal|0.1 % of the land; sediments 67.9 (lime 34.8 sand -0.0 shale 33.0), crystalline 32.1 (granite -0.0 gneiss 4.4 schist 27.7), volcanic -0.0
+V|3200b|patches|886, 0.18 % of the land in patches under 9 cells, the largest 24.9 %, near-discs of 200 cells and more 1
+V|3200b|straight, rock outside belts|longest run down 21, across 22 cells; contacts down 6573, across 6622
+V|3200b|straight, coast|longest run down 29, across 24 cells; contacts down 9859, across 10960
+V|3200b|contacts over a 300 km lattice cell|x 0.8 0.8 1.3 1.3 1.2 1.0 0.9 0.8 0.9 1.0 / y 0.8 1.2 1.0 1.0 1.3 0.7 0.7 1.0 1.2 1.0
+V|3200b|contacts over a 700 km lattice cell|x 0.6 0.8 1.0 0.9 1.3 1.2 1.5 1.6 0.4 0.7 / y 0.1 0.3 0.7 0.8 1.4 2.3 1.6 1.6 0.7 0.4
+V|3200b|bed met is not the bed shown|foreland 0.00 % of 28744, fold 0.00 % of 29021, arches 0.00 % of 39067, core 0.00 % of 18651, forearc 21.93 % of 26768, trench 14.50 % of 1552, internal 0.00 % of 1026; 6096 of 6096 cells were cut through two beds
+V|3200b|ground lost unseen by the beds, none|p5 10 p25 10 p50 11 p75 11 p95 11 m (minus is gained)
+V|3200b|ground lost unseen by the beds, foreland|p5 10 p25 11 p50 11 p75 11 p95 11 m (minus is gained)
+V|3200b|ground lost unseen by the beds, fold|p5 8 p25 9 p50 10 p75 10 p95 11 m (minus is gained)
+V|3200b|ground lost unseen by the beds, arches|p5 9 p25 10 p50 10 p75 11 p95 11 m (minus is gained)
+V|3200b|ground lost unseen by the beds, core|p5 6 p25 7 p50 8 p75 9 p95 11 m (minus is gained)
+V|3200b|ground lost unseen by the beds, forearc|p5 7 p25 8 p50 8 p75 9 p95 10 m (minus is gained)
+V|3200b|ground lost unseen by the beds, trench|p5 8 p25 10 p50 11 p75 11 p95 11 m (minus is gained)
+V|3200b|ground lost unseen by the beds, internal|p5 5 p25 6 p50 7 p75 7 p95 8 m (minus is gained)
+V|3200b|sea and land|sea level 0.6867031455039978 > 0.6867031157016754; land cells 809935 > 809888
+V|3200b|mountain all land|100.0 % of the land; height p50 558 > 558, p90 1370 > 1359, p99 2917 > 2876 m; slope p50 7.7 > 7.7, p95 105 > 102 m a km; relief p50 79 > 78, p90 343 > 334 m
+V|3200b|mountain none|81.9 % of the land; height p50 518 > 517, p90 1154 > 1150, p99 1610 > 1607 m; slope p50 6.4 > 6.4, p95 28 > 28 m a km; relief p50 67 > 67, p90 178 > 177 m
+V|3200b|mountain foreland|3.6 % of the land; height p50 347 > 347, p90 686 > 686, p99 836 > 836 m; slope p50 5.7 > 5.7, p95 22 > 22 m a km; relief p50 57 > 57, p90 157 > 156 m
+V|3200b|mountain fold|3.6 % of the land; height p50 844 > 844, p90 1927 > 1928, p99 2624 > 2624 m; slope p50 80.7 > 80.7, p95 259 > 259 m a km; relief p50 553 > 553, p90 1243 > 1240 m
+V|3200b|mountain arches|4.9 % of the land; height p50 694 > 721, p90 1493 > 1440, p99 1956 > 1747 m; slope p50 27.1 > 27.3, p95 152 > 114 m a km; relief p50 224 > 215, p90 674 > 584 m
+V|3200b|mountain core|2.3 % of the land; height p50 2155 > 2152, p90 3208 > 3208, p99 3714 > 3714 m; slope p50 134.0 > 134.9, p95 588 > 586 m a km; relief p50 1115 > 1118, p90 2713 > 2708 m
+V|3200b|mountain forearc|3.4 % of the land; height p50 2008 > 1901, p90 3002 > 2872, p99 3603 > 3474 m; slope p50 96.5 > 98.2, p95 548 > 514 m a km; relief p50 794 > 774, p90 2141 > 2035 m
+V|3200b|mountain trench|0.2 % of the land; height p50 480 > 475, p90 1577 > 1405, p99 2454 > 2226 m; slope p50 137.2 > 129.9, p95 728 > 723 m a km; relief p50 1159 > 1059, p90 2257 > 2080 m
+V|3200b|mountain internal|0.1 % of the land; height p50 2422 > 2427, p90 3551 > 3551, p99 3926 > 3925 m; slope p50 232.9 > 232.9, p95 871 > 871 m a km; relief p50 2068 > 2068, p90 3035 > 3033 m
+V|3200b|summit|4293 > 4211 m
+V|3200b off|stuck|85.6 % of the land drains into 5395 hollows: on limestone 217 with 7.2 %, sandstone 1475 with 34.6 %, shale 314 with 3.1 %, granite 3370 with 40.5 %; hollows on a carved river take 52.0 %; the ten largest 0.6 % at 230,825 Limestone 580 m, lowest side 0.00 m up; 0.5 % at 338,448 Sandstone 203 m, lowest side 0.12 m up; 0.5 % at 217,725 Limestone 586 m, lowest side 0.00 m up; 0.5 % at 385,631 Sandstone 601 m, lowest side 0.00 m up; 0.4 % at 369,677 Sandstone 382 m, lowest side 0.00 m up; 0.4 % at 154,547 Sandstone 675 m, lowest side 0.00 m up; 0.4 % at 234,768 Limestone 437 m, lowest side 0.49 m up; 0.3 % at 302,367 Sandstone 69 m, lowest side 0.01 m up; 0.3 % at 373,734 Sandstone 338 m, lowest side 0.00 m up; 0.3 % at 425,462 Sandstone 483 m, lowest side 0.00 m up
+V|3200b on|stuck|85.6 % of the land drains into 5484 hollows: on limestone 1016 with 23.2 %, sandstone 1467 with 29.8 %, shale 1185 with 17.3 %, granite 1013 with 8.3 %; hollows on a carved river take 51.8 %; the ten largest 0.6 % at 230,825 Sandstone 583 m, lowest side 0.00 m up; 0.5 % at 338,448 Sandstone 203 m, lowest side 0.12 m up; 0.5 % at 217,725 Limestone 586 m, lowest side 0.00 m up; 0.5 % at 385,631 Sandstone 601 m, lowest side 0.00 m up; 0.4 % at 154,547 Limestone 664 m, lowest side 0.00 m up; 0.4 % at 369,677 Sandstone 382 m, lowest side 0.00 m up; 0.4 % at 302,367 Limestone 57 m, lowest side 0.02 m up; 0.4 % at 234,768 Sandstone 439 m, lowest side 0.53 m up; 0.3 % at 373,734 Sandstone 338 m, lowest side 0.00 m up; 0.3 % at 249,379 Shale 158 m, lowest side 0.27 m up
+V|3200b|towns off|44 places, 155183 people in them, 23003310 on the land; land with each good / places that sell it: copper 100 % / 6, tin 70 % / 13, iron 27 % / 24, gold 14 % / 13, salt 17 % / 1, timber 61 % / 36, lead 12 % / 12, silver 12 % / 12, clay 55 % / 33, buildstone 89 % / 25, flint 12 % / 12, obsidian 0 % / 0, gems 14 % / 13, sulfur 0 % / 0, alum 7 % / 0
+V|3200b|towns on|48 places, 121203 people in them, 36019729 on the land (1.57 times); land with each good / places that sell it: copper 100 % / 4, tin 20 % / 4, iron 37 % / 17, gold 0 % / 0, salt 26 % / 6, timber 60 % / 37, lead 24 % / 8, silver 24 % / 8, clay 55 % / 34, buildstone 70 % / 10, flint 24 % / 8, obsidian 0 % / 0, gems 9 % / 3, sulfur 0 % / 0, alum 15 % / 6
+V|3200b|towns that stay|23 of 44 on their cell
+V|3200b|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 95 % of the land
+V|3200b2|rocks off|sediments 29.2 (lime 0.0 sand 25.8 shale 3.3), crystalline 70.4 (granite 67.7 gneiss 0.9 schist 1.9), volcanic 0.4
+V|3200b2|rocks|sediments 73.3 (lime 0.0 sand 33.2 shale 40.0), crystalline 26.3 (granite 17.1 gneiss 6.7 schist 2.4), volcanic 0.4
+V|3200b2|under 200 m|sediments 95.2 (lime 0.0 sand 38.4 shale 56.9), crystalline 4.6 (granite 3.7 gneiss 0.6 schist 0.4), volcanic 0.1
+V|3200b2|over 1500 m, outside belts|sediments 57.5 (lime -0.0 sand 27.7 shale 29.8), crystalline 42.5 (granite 28.2 gneiss 14.2 schist -0.0), volcanic -0.0
+V|3200b2|zone foreland|5.8 % of the land; sediments 100.0 (lime -0.0 sand 99.9 shale 0.1), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|3200b2|zone fold|6.7 % of the land; sediments 74.2 (lime 0.0 sand 32.0 shale 42.2), crystalline 25.1 (granite -0.0 gneiss 3.7 schist 21.4), volcanic 0.7
+V|3200b2|zone core|4.4 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 98.0 (granite 82.2 gneiss 13.4 schist 2.4), volcanic 2.0
+V|3200b2|zone retro|1.7 % of the land; sediments 77.5 (lime 1.6 sand 49.9 shale 25.9), crystalline 20.4 (granite -0.0 gneiss 1.3 schist 19.1), volcanic 2.1
+V|3200b2|zone forearc|14.0 % of the land; sediments 37.9 (lime 0.0 sand 37.3 shale 0.6), crystalline 60.6 (granite 60.6 gneiss -0.0 schist -0.0), volcanic 1.6
+V|3200b2|zone trench|0.6 % of the land; sediments 21.2 (lime -0.0 sand 19.4 shale 1.8), crystalline 71.4 (granite 71.4 gneiss -0.0 schist -0.0), volcanic 7.5
+V|3200b2|patches|1021, 0.21 % of the land in patches under 9 cells, the largest 24.7 %, near-discs of 200 cells and more 2
+V|3200b2|straight, rock outside belts|longest run down 29, across 17 cells; contacts down 4768, across 3943
+V|3200b2|straight, coast|longest run down 18, across 40 cells; contacts down 10138, across 11206
+V|3200b2|contacts over a 300 km lattice cell|x 0.7 0.4 0.6 1.2 1.1 1.1 1.5 1.2 1.2 0.9 / y 1.2 1.1 1.3 1.4 0.8 0.9 0.8 0.8 0.9 0.8
+V|3200b2|contacts over a 700 km lattice cell|x 1.1 1.3 1.0 1.7 2.1 1.5 0.4 0.4 0.2 0.2 / y 0.2 0.1 1.1 1.4 1.5 1.3 1.5 1.3 1.0 0.6
+V|3200b2|bed met is not the bed shown|foreland 1.07 % of 46748, fold 0.02 % of 53711, core 0.00 % of 34964, retro 0.00 % of 13106, forearc 7.07 % of 110290, trench 5.69 % of 4689; 8051 of 8568 cells were cut through two beds
+V|3200b2|ground lost unseen by the beds, none|p5 8 p25 8 p50 9 p75 11 p95 58 m (minus is gained)
+V|3200b2|ground lost unseen by the beds, foreland|p5 8 p25 8 p50 8 p75 20 p95 61 m (minus is gained)
+V|3200b2|ground lost unseen by the beds, fold|p5 8 p25 8 p50 13 p75 38 p95 73 m (minus is gained)
+V|3200b2|ground lost unseen by the beds, core|p5 8 p25 15 p50 41 p75 72 p95 180 m (minus is gained)
+V|3200b2|ground lost unseen by the beds, retro|p5 19 p25 61 p50 119 p75 231 p95 400 m (minus is gained)
+V|3200b2|ground lost unseen by the beds, forearc|p5 8 p25 13 p50 32 p75 51 p95 118 m (minus is gained)
+V|3200b2|ground lost unseen by the beds, trench|p5 8 p25 8 p50 9 p75 10 p95 26 m (minus is gained)
+V|3200b2|sea and land|sea level 0.8960146307945251 > 0.8960146307945251; land cells 808120 > 808108
+V|3200b2|mountain all land|100.0 % of the land; height p50 909 > 901, p90 2674 > 2669, p99 4128 > 4114 m; slope p50 23.0 > 23.4, p95 188 > 181 m a km; relief p50 212 > 214, p90 796 > 788 m
+V|3200b2|mountain none|66.7 % of the land; height p50 652 > 652, p90 2199 > 2202, p99 3350 > 3350 m; slope p50 16.7 > 16.7, p95 77 > 78 m a km; relief p50 162 > 162, p90 448 > 448 m
+V|3200b2|mountain foreland|5.8 % of the land; height p50 729 > 729, p90 2481 > 2481, p99 3438 > 3438 m; slope p50 16.5 > 16.5, p95 88 > 88 m a km; relief p50 156 > 156, p90 524 > 524 m
+V|3200b2|mountain fold|6.7 % of the land; height p50 1437 > 1444, p90 2651 > 2656, p99 3390 > 3390 m; slope p50 100.8 > 100.3, p95 348 > 347 m a km; relief p50 746 > 742, p90 1384 > 1383 m
+V|3200b2|mountain core|4.4 % of the land; height p50 2399 > 2398, p90 3509 > 3509, p99 7665 > 7665 m; slope p50 88.3 > 88.1, p95 441 > 440 m a km; relief p50 729 > 725, p90 1816 > 1817 m
+V|3200b2|mountain retro|1.7 % of the land; height p50 3343 > 3345, p90 4624 > 4624, p99 6520 > 6509 m; slope p50 107.0 > 105.3, p95 327 > 322 m a km; relief p50 790 > 774, p90 1581 > 1544 m
+V|3200b2|mountain forearc|14.0 % of the land; height p50 2213 > 2189, p90 3139 > 3101, p99 6033 > 5968 m; slope p50 41.2 > 46.3, p95 315 > 300 m a km; relief p50 349 > 364, p90 1261 > 1230 m
+V|3200b2|mountain trench|0.6 % of the land; height p50 385 > 379, p90 2249 > 2058, p99 9019 > 9019 m; slope p50 102.6 > 99.7, p95 1497 > 1490 m a km; relief p50 880 > 820, p90 2642 > 2465 m
+V|3200b2|summit|9629 > 9629 m
+V|3200b2 off|stuck|83.6 % of the land drains into 7498 hollows: on limestone 3 with 0.0 %, sandstone 2521 with 34.9 %, shale 540 with 5.3 %, granite 4070 with 41.5 %; hollows on a carved river take 54.4 %; the ten largest 0.3 % at 1186,134 Sandstone 1274 m, lowest side 0.00 m up; 0.3 % at 1525,66 Granite 37 m, lowest side 0.00 m up; 0.2 % at 938,98 Sandstone 150 m, lowest side 0.00 m up; 0.2 % at 91,732 Sandstone 2459 m, lowest side 0.00 m up; 0.2 % at 121,800 Sandstone 2317 m, lowest side 0.00 m up; 0.2 % at 1224,238 Sandstone 745 m, lowest side 0.00 m up; 0.2 % at 939,168 Sandstone 197 m, lowest side 0.00 m up; 0.2 % at 1246,177 Sandstone 1080 m, lowest side 0.00 m up; 0.2 % at 1417,71 Granite 1498 m, lowest side 0.00 m up; 0.2 % at 1327,108 Granite 1956 m, lowest side 0.00 m up
+V|3200b2 on|stuck|83.5 % of the land drains into 7512 hollows: on limestone 3 with 0.0 %, sandstone 2227 with 21.5 %, shale 3482 with 35.8 %, granite 1199 with 17.3 %; hollows on a carved river take 54.6 %; the ten largest 0.3 % at 1186,134 Gneiss 1274 m, lowest side 0.00 m up; 0.3 % at 1525,66 Shale 37 m, lowest side 0.00 m up; 0.3 % at 91,732 Sandstone 2458 m, lowest side 0.00 m up; 0.2 % at 938,98 Shale 150 m, lowest side 0.00 m up; 0.2 % at 121,800 Granite 2317 m, lowest side 0.00 m up; 0.2 % at 1224,238 Gneiss 745 m, lowest side 0.00 m up; 0.2 % at 939,168 Shale 197 m, lowest side 0.00 m up; 0.2 % at 1246,177 Gneiss 1080 m, lowest side 0.00 m up; 0.2 % at 1417,71 Shale 1498 m, lowest side 0.00 m up; 0.2 % at 1327,108 Gneiss 1956 m, lowest side 0.00 m up
+V|3200b2|towns off|44 places, 132237 people in them, 4424946 on the land; land with each good / places that sell it: copper 100 % / 13, tin 67 % / 24, iron 12 % / 13, gold 3 % / 0, salt 16 % / 2, timber 6 % / 13, lead 9 % / 13, silver 9 % / 13, clay 55 % / 34, buildstone 87 % / 13, flint 9 % / 13, obsidian 0 % / 0, gems 67 % / 24, sulfur 0 % / 0, alum 12 % / 2
+V|3200b2|towns on|44 places, 153731 people in them, 4601532 on the land (1.04 times); land with each good / places that sell it: copper 100 % / 13, tin 26 % / 16, iron 4 % / 5, gold 0 % / 0, salt 18 % / 5, timber 7 % / 12, lead 0 % / 0, silver 0 % / 0, clay 55 % / 29, buildstone 50 % / 28, flint 0 % / 0, obsidian 0 % / 0, gems 9 % / 7, sulfur 0 % / 0, alum 41 % / 8
+V|3200b2|towns that stay|26 of 44 on their cell
+V|3200b2|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 88 % of the land
+V|6400b|rocks off|sediments 24.8 (lime 6.2 sand 16.8 shale 1.9), crystalline 75.2 (granite 74.1 gneiss 0.4 schist 0.7), volcanic 0.0
+V|6400b|rocks|sediments 85.1 (lime 25.7 sand 27.1 shale 32.3), crystalline 14.9 (granite 8.4 gneiss 5.1 schist 1.5), volcanic 0.0
+V|6400b|under 200 m|sediments 91.1 (lime 33.8 sand 33.2 shale 24.1), crystalline 8.9 (granite 3.8 gneiss 4.6 schist 0.5), volcanic 0.0
+V|6400b|over 1500 m, outside belts|sediments 96.4 (lime 24.2 sand 26.6 shale 45.6), crystalline 3.6 (granite 0.0 gneiss 3.0 schist 0.6), volcanic -0.0
+V|6400b|zone foreland|2.2 % of the land; sediments 100.0 (lime 0.0 sand 99.8 shale 0.1), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|6400b|zone fold|3.6 % of the land; sediments 79.7 (lime 43.0 sand -0.0 shale 36.7), crystalline 20.3 (granite -0.0 gneiss 6.2 schist 14.1), volcanic -0.0
+V|6400b|zone arches|0.3 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 100.0 (granite -0.0 gneiss 99.8 schist 0.2), volcanic -0.0
+V|6400b|zone core|1.8 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 100.0 (granite 99.4 gneiss -0.0 schist 0.6), volcanic -0.0
+V|6400b|zone forearc|6.5 % of the land; sediments 24.5 (lime 4.4 sand 11.9 shale 8.2), crystalline 75.5 (granite 73.1 gneiss 2.4 schist -0.0), volcanic 0.0
+V|6400b|zone trench|0.9 % of the land; sediments 21.4 (lime 2.0 sand 18.9 shale 0.6), crystalline 78.6 (granite 78.6 gneiss -0.0 schist -0.0), volcanic -0.0
+V|6400b|zone internal|0.2 % of the land; sediments 16.6 (lime 6.0 sand -0.0 shale 10.6), crystalline 83.4 (granite -0.0 gneiss 2.9 schist 80.5), volcanic -0.0
+V|6400b|patches|2261, 0.47 % of the land in patches under 9 cells, the largest 13.2 %, near-discs of 200 cells and more 0
+V|6400b|straight, rock outside belts|longest run down 26, across 34 cells; contacts down 15946, across 16239
+V|6400b|straight, coast|longest run down 21, across 26 cells; contacts down 17135, across 19056
+V|6400b|contacts over a 300 km lattice cell|x 1.1 1.0 0.8 0.9 0.9 1.0 1.2 1.0 1.1 1.0 / y 1.2 1.2 1.1 1.0 0.9 0.8 0.9 0.9 1.0 1.0
+V|6400b|contacts over a 700 km lattice cell|x 1.1 0.9 1.1 0.9 0.7 1.0 0.8 0.9 1.2 1.4 / y 0.9 0.8 0.9 0.6 0.8 1.2 1.3 1.2 1.4 1.0
+V|6400b|bed met is not the bed shown|foreland 0.93 % of 17403, fold 0.02 % of 28870, arches 0.00 % of 2552, core 0.00 % of 14300, forearc 5.25 % of 52543, trench 0.11 % of 7435, internal 0.00 % of 1696; 2766 of 2932 cells were cut through two beds
+V|6400b|ground lost unseen by the beds, none|p5 -5 p25 -5 p50 -5 p75 -5 p95 -4 m (minus is gained)
+V|6400b|ground lost unseen by the beds, foreland|p5 -5 p25 -5 p50 -5 p75 -4 p95 -4 m (minus is gained)
+V|6400b|ground lost unseen by the beds, fold|p5 -5 p25 -5 p50 -4 p75 -3 p95 2 m (minus is gained)
+V|6400b|ground lost unseen by the beds, arches|p5 -8 p25 -5 p50 -4 p75 -4 p95 -2 m (minus is gained)
+V|6400b|ground lost unseen by the beds, core|p5 -4 p25 -2 p50 9 p75 34 p95 88 m (minus is gained)
+V|6400b|ground lost unseen by the beds, forearc|p5 -5 p25 -3 p50 2 p75 23 p95 79 m (minus is gained)
+V|6400b|ground lost unseen by the beds, trench|p5 -5 p25 -5 p50 -5 p75 -5 p95 -4 m (minus is gained)
+V|6400b|ground lost unseen by the beds, internal|p5 -5 p25 -4 p50 -3 p75 -2 p95 30 m (minus is gained)
+V|6400b|sea and land|sea level 0.8368436396121979 > 0.8368436396121979; land cells 808737 > 808752
+V|6400b|mountain all land|100.0 % of the land; height p50 597 > 596, p90 2891 > 2908, p99 5181 > 5172 m; slope p50 19.1 > 19.0, p95 114 > 113 m a km; relief p50 240 > 239, p90 609 > 606 m
+V|6400b|mountain none|84.6 % of the land; height p50 496 > 494, p90 1544 > 1543, p99 3721 > 3721 m; slope p50 17.3 > 17.2, p95 47 > 47 m a km; relief p50 221 > 220, p90 432 > 431 m
+V|6400b|mountain foreland|2.2 % of the land; height p50 1366 > 1366, p90 1836 > 1837, p99 2090 > 2091 m; slope p50 11.0 > 11.0, p95 47 > 47 m a km; relief p50 139 > 138, p90 392 > 392 m
+V|6400b|mountain fold|3.6 % of the land; height p50 2062 > 2063, p90 3647 > 3647, p99 4604 > 4604 m; slope p50 99.4 > 99.2, p95 270 > 270 m a km; relief p50 953 > 952, p90 1722 > 1721 m
+V|6400b|mountain arches|0.3 % of the land; height p50 1577 > 1523, p90 3094 > 3019, p99 4353 > 4312 m; slope p50 83.2 > 84.9, p95 274 > 284 m a km; relief p50 943 > 951, p90 1916 > 1941 m
+V|6400b|mountain core|1.8 % of the land; height p50 4327 > 4333, p90 5338 > 5338, p99 5892 > 5892 m; slope p50 98.1 > 94.4, p95 353 > 356 m a km; relief p50 1068 > 1031, p90 2136 > 2191 m
+V|6400b|mountain forearc|6.5 % of the land; height p50 4065 > 4031, p90 5221 > 5211, p99 6234 > 6161 m; slope p50 53.1 > 53.1, p95 448 > 444 m a km; relief p50 592 > 586, p90 2979 > 2903 m
+V|6400b|mountain trench|0.9 % of the land; height p50 389 > 392, p90 1508 > 1506, p99 2495 > 2491 m; slope p50 31.7 > 31.7, p95 285 > 281 m a km; relief p50 365 > 371, p90 1338 > 1329 m
+V|6400b|mountain internal|0.2 % of the land; height p50 2961 > 3128, p90 4569 > 4569, p99 5135 > 5135 m; slope p50 170.6 > 149.7, p95 393 > 394 m a km; relief p50 1698 > 1571, p90 2568 > 2625 m
+V|6400b|summit|6827 > 6732 m
+V|6400b off|stuck|76.1 % of the land drains into 8962 hollows: on limestone 770 with 7.0 %, sandstone 1606 with 20.9 %, shale 385 with 2.8 %, granite 6101 with 44.8 %; hollows on a carved river take 34.7 %; the ten largest 0.3 % at 1399,545 Sandstone 365 m, lowest side 0.00 m up; 0.3 % at 1479,665 Sandstone 922 m, lowest side 0.00 m up; 0.2 % at 583,304 Granite 2058 m, lowest side 0.00 m up; 0.2 % at 1169,542 Sandstone 1382 m, lowest side 0.00 m up; 0.2 % at 1107,518 Sandstone 1420 m, lowest side 0.00 m up; 0.2 % at 1418,534 Sandstone 253 m, lowest side 0.56 m up; 0.2 % at 1293,554 Sandstone 1114 m, lowest side 0.00 m up; 0.2 % at 1360,523 Granite 707 m, lowest side 0.00 m up; 0.2 % at 1010,604 Granite 1 m, lowest side 0.00 m up; 0.2 % at 507,340 Granite 2896 m, lowest side 0.00 m up
+V|6400b on|stuck|76.2 % of the land drains into 9035 hollows: on limestone 2363 with 17.8 %, sandstone 2327 with 17.9 %, shale 2820 with 25.9 %, granite 797 with 6.9 %; hollows on a carved river take 34.3 %; the ten largest 0.3 % at 1399,545 Shale 365 m, lowest side 0.00 m up; 0.3 % at 1479,665 Sandstone 922 m, lowest side 0.00 m up; 0.2 % at 583,304 Gneiss 2059 m, lowest side 0.00 m up; 0.2 % at 706,313 Sandstone 576 m, lowest side 0.00 m up; 0.2 % at 1169,542 Shale 1382 m, lowest side 0.00 m up; 0.2 % at 1107,518 Sandstone 1420 m, lowest side 0.00 m up; 0.2 % at 1418,534 Shale 253 m, lowest side 0.55 m up; 0.2 % at 1293,554 Shale 1114 m, lowest side 0.00 m up; 0.2 % at 1360,523 Shale 707 m, lowest side 0.00 m up; 0.1 % at 507,340 Sandstone 2896 m, lowest side 0.00 m up
+V|6400b|towns off|51 places, 153932 people in them, 48687492 on the land; land with each good / places that sell it: copper 100 % / 14, tin 20 % / 6, iron 28 % / 29, gold 0 % / 0, salt 24 % / 2, timber 50 % / 41, lead 28 % / 29, silver 28 % / 29, clay 55 % / 41, buildstone 50 % / 29, flint 28 % / 29, obsidian 0 % / 0, gems 20 % / 6, sulfur 0 % / 0, alum 24 % / 5
+V|6400b|towns on|47 places, 186156 people in them, 46033626 on the land (0.95 times); land with each good / places that sell it: copper 100 % / 10, tin 15 % / 9, iron 34 % / 21, gold 1 % / 1, salt 20 % / 2, timber 50 % / 35, lead 26 % / 11, silver 26 % / 11, clay 55 % / 37, buildstone 61 % / 13, flint 26 % / 11, obsidian 0 % / 0, gems 7 % / 5, sulfur 0 % / 0, alum 20 % / 5
+V|6400b|towns that stay|29 of 51 on their cell
+V|6400b|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 81 % of the land
+V|800b2|rocks off|sediments 32.7 (lime 6.9 sand 15.1 shale 10.6), crystalline 65.6 (granite 55.9 gneiss 2.7 schist 7.0), volcanic 1.7
+V|800b2|rocks|sediments 69.4 (lime 3.5 sand 27.7 shale 38.2), crystalline 29.7 (granite 19.7 gneiss 2.8 schist 7.3), volcanic 0.8
+V|800b2|under 200 m|sediments 86.0 (lime 2.6 sand 18.8 shale 64.6), crystalline 13.9 (granite 9.8 gneiss 1.0 schist 3.1), volcanic 0.1
+V|800b2|over 1500 m, outside belts|sediments 100.0 (lime -0.0 sand -0.0 shale 100.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|800b2|zone foreland|5.6 % of the land; sediments 100.0 (lime -0.0 sand 100.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|800b2|zone fold|8.5 % of the land; sediments 62.9 (lime 15.6 sand -0.0 shale 47.3), crystalline 37.1 (granite -0.0 gneiss -0.0 schist 37.1), volcanic -0.0
+V|800b2|zone core|14.3 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 99.6 (granite 65.8 gneiss 16.8 schist 17.0), volcanic 0.4
+V|800b2|zone retro|1.9 % of the land; sediments 33.6 (lime 1.7 sand -0.0 shale 32.0), crystalline 66.4 (granite -0.0 gneiss -0.0 schist 66.4), volcanic -0.0
+V|800b2|zone forearc|35.1 % of the land; sediments 71.0 (lime 5.7 sand 50.0 shale 15.3), crystalline 28.0 (granite 26.7 gneiss 0.8 schist 0.6), volcanic 0.9
+V|800b2|zone trench|5.0 % of the land; sediments 66.0 (lime 2.0 sand 52.3 shale 11.6), crystalline 24.9 (granite 18.0 gneiss 1.4 schist 5.5), volcanic 9.2
+V|800b2|patches|453, 0.07 % of the land in patches under 9 cells, the largest 11.8 %, near-discs of 200 cells and more 0
+V|800b2|straight, rock outside belts|longest run down 4, across 6 cells; contacts down 205, across 239
+V|800b2|straight, coast|longest run down 26, across 55 cells; contacts down 8830, across 9685
+V|800b2|bed met is not the bed shown|foreland 6.20 % of 45625, fold 0.05 % of 68757, core 0.00 % of 115357, retro 0.00 % of 15592, forearc 5.05 % of 281907, trench 3.69 % of 34264; 13782 of 18365 cells were cut through two beds
+V|800b2|ground lost unseen by the beds, none|p5 -248 p25 3 p50 4 p75 4 p95 4 m (minus is gained)
+V|800b2|ground lost unseen by the beds, foreland|p5 -7 p25 0 p50 3 p75 4 p95 4 m (minus is gained)
+V|800b2|ground lost unseen by the beds, fold|p5 2 p25 3 p50 3 p75 3 p95 3 m (minus is gained)
+V|800b2|ground lost unseen by the beds, core|p5 0 p25 2 p50 3 p75 3 p95 3 m (minus is gained)
+V|800b2|ground lost unseen by the beds, retro|p5 -160 p25 -87 p50 -43 p75 -19 p95 -4 m (minus is gained)
+V|800b2|ground lost unseen by the beds, forearc|p5 -44 p25 2 p50 3 p75 3 p95 3 m (minus is gained)
+V|800b2|ground lost unseen by the beds, trench|p5 2 p25 3 p50 4 p75 4 p95 4 m (minus is gained)
+V|800b2|sea and land|sea level 0.8180369138717651 > 0.8180369436740875; land cells 818998 > 818801
+V|800b2|mountain all land|100.0 % of the land; height p50 860 > 871, p90 1503 > 1447, p99 2573 > 2561 m; slope p50 46.2 > 44.6, p95 264 > 252 m a km; relief p50 408 > 378, p90 1184 > 1170 m
+V|800b2|mountain none|29.6 % of the land; height p50 373 > 372, p90 1347 > 1259, p99 1695 > 1657 m; slope p50 47.9 > 47.4, p95 121 > 116 m a km; relief p50 319 > 317, p90 556 > 554 m
+V|800b2|mountain foreland|5.6 % of the land; height p50 223 > 222, p90 659 > 659, p99 1067 > 1067 m; slope p50 21.8 > 21.7, p95 119 > 120 m a km; relief p50 258 > 258, p90 533 > 534 m
+V|800b2|mountain fold|8.5 % of the land; height p50 410 > 410, p90 1118 > 1117, p99 1476 > 1475 m; slope p50 50.6 > 51.0, p95 254 > 255 m a km; relief p50 465 > 467, p90 1166 > 1166 m
+V|800b2|mountain core|14.3 % of the land; height p50 1291 > 1299, p90 1836 > 1834, p99 2887 > 2887 m; slope p50 79.4 > 77.0, p95 407 > 404 m a km; relief p50 774 > 780, p90 1863 > 1836 m
+V|800b2|mountain retro|1.9 % of the land; height p50 1113 > 1097, p90 1257 > 1255, p99 1428 > 1426 m; slope p50 30.0 > 32.7, p95 149 > 134 m a km; relief p50 335 > 318, p90 675 > 612 m
+V|800b2|mountain forearc|35.1 % of the land; height p50 1094 > 1102, p90 1489 > 1419, p99 2393 > 2271 m; slope p50 39.2 > 36.7, p95 262 > 234 m a km; relief p50 458 > 378, p90 1136 > 1097 m
+V|800b2|mountain trench|5.0 % of the land; height p50 458 > 456, p90 1871 > 1863, p99 6441 > 6441 m; slope p50 44.4 > 46.2, p95 763 > 738 m a km; relief p50 465 > 465, p90 2747 > 2746 m
+V|800b2|summit|9940 > 9940 m
+V|800b2 off|stuck|76.7 % of the land drains into 3878 hollows: on limestone 347 with 13.5 %, sandstone 1044 with 20.7 %, shale 230 with 7.0 %, granite 2198 with 30.3 %; hollows on a carved river take 49.2 %; the ten largest 7.5 % at 1053,612 Granite 0 m, lowest side 1.00 m up; 2.0 % at 1843,729 Limestone 370 m, lowest side 0.00 m up; 1.4 % at 1861,692 Limestone 371 m, lowest side 0.00 m up; 1.0 % at 1975,646 Limestone 0 m, lowest side 0.00 m up; 0.9 % at 1965,687 Limestone 0 m, lowest side 0.00 m up; 0.8 % at 1347,688 Shale 1005 m, lowest side 0.00 m up; 0.8 % at 1643,576 Sandstone 877 m, lowest side 0.00 m up; 0.8 % at 1460,690 Limestone 1025 m, lowest side 0.00 m up; 0.7 % at 1176,444 Sandstone 716 m, lowest side 0.00 m up; 0.7 % at 1518,742 Shale 1076 m, lowest side 0.00 m up
+V|800b2 on|stuck|77.1 % of the land drains into 3203 hollows: on limestone 101 with 3.4 %, sandstone 896 with 12.0 %, shale 1902 with 32.8 %, granite 242 with 24.7 %; hollows on a carved river take 45.8 %; the ten largest 10.2 % at 1009,501 Shale 0 m, lowest side 0.00 m up; 1.5 % at 1490,505 Granite 1033 m, lowest side 0.00 m up; 1.2 % at 1216,290 Granite 11 m, lowest side 0.00 m up; 0.9 % at 1506,734 Granite 1016 m, lowest side 0.00 m up; 0.9 % at 1600,642 Granite 1090 m, lowest side 0.00 m up; 0.9 % at 1807,679 Granite 768 m, lowest side 0.00 m up; 0.8 % at 1856,642 Granite 835 m, lowest side 0.00 m up; 0.7 % at 1967,684 Granite 0 m, lowest side 0.00 m up; 0.7 % at 1961,504 Sandstone 1117 m, lowest side 0.00 m up; 0.7 % at 1875,440 Granite 497 m, lowest side 0.00 m up
+V|800b2|towns off|48 places, 130050 people in them, 1239214 on the land; land with each good / places that sell it: copper 100 % / 8, tin 61 % / 19, iron 38 % / 7, gold 19 % / 7, salt 13 % / 1, timber 48 % / 43, lead 19 % / 24, silver 19 % / 24, clay 55 % / 42, buildstone 49 % / 32, flint 19 % / 24, obsidian 0 % / 2, gems 19 % / 7, sulfur 0 % / 2, alum 12 % / 3
+V|800b2|towns on|47 places, 130996 people in them, 1395887 on the land (1.13 times); land with each good / places that sell it: copper 100 % / 10, tin 30 % / 9, iron 24 % / 27, gold 2 % / 2, salt 21 % / 2, timber 49 % / 41, lead 4 % / 9, silver 4 % / 7, clay 55 % / 39, buildstone 51 % / 19, flint 3 % / 9, obsidian 0 % / 2, gems 5 % / 2, sulfur 0 % / 2, alum 31 % / 4
+V|800b2|towns that stay|13 of 48 on their cell
+V|800b2|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 86 % of the land
+V|x810621|rocks off|sediments 46.0 (lime -0.0 sand 40.8 shale 5.2), crystalline 51.4 (granite 37.6 gneiss 5.0 schist 8.8), volcanic 2.6
+V|x810621|rocks|sediments 81.1 (lime -0.0 sand 28.3 shale 52.8), crystalline 16.5 (granite 2.5 gneiss 5.1 schist 8.8), volcanic 2.4
+V|x810621|under 200 m|sediments 95.6 (lime -0.0 sand 20.1 shale 75.5), crystalline 4.2 (granite 1.4 gneiss 0.3 schist 2.6), volcanic 0.2
+V|x810621|over 1500 m, outside belts|sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|x810621|zone foreland|10.7 % of the land; sediments 100.0 (lime -0.0 sand 99.4 shale 0.6), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|x810621|zone fold|6.4 % of the land; sediments 80.3 (lime -0.0 sand 19.1 shale 61.2), crystalline 19.7 (granite -0.0 gneiss -0.0 schist 19.7), volcanic -0.0
+V|x810621|zone arches|32.0 % of the land; sediments 100.0 (lime -0.0 sand -0.0 shale 100.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|x810621|zone core|11.9 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 88.2 (granite 17.5 gneiss 40.7 schist 29.9), volcanic 11.8
+V|x810621|zone retro|5.7 % of the land; sediments 19.1 (lime -0.0 sand 3.3 shale 15.8), crystalline 74.1 (granite -0.0 gneiss 5.0 schist 69.1), volcanic 6.8
+V|x810621|zone forearc|1.8 % of the land; sediments 72.1 (lime -0.0 sand 72.1 shale -0.0), crystalline 19.8 (granite 19.8 gneiss -0.0 schist -0.0), volcanic 8.1
+V|x810621|zone trench|1.3 % of the land; sediments 55.5 (lime -0.0 sand 55.5 shale -0.0), crystalline 6.3 (granite 6.3 gneiss -0.0 schist -0.0), volcanic 38.2
+V|x810621|patches|416, 0.08 % of the land in patches under 9 cells, the largest 36.2 %, near-discs of 200 cells and more 3
+V|x810621|straight, rock outside belts|longest run down 13, across 12 cells; contacts down 1079, across 1118
+V|x810621|straight, coast|longest run down 17, across 14 cells; contacts down 10535, across 10395
+V|x810621|bed met is not the bed shown|foreland 3.85 % of 86223, fold 0.20 % of 51634, arches 0.00 % of 256384, core 0.00 % of 78821, retro 0.00 % of 40800, forearc 50.48 % of 12383, trench 5.17 % of 6311; 6586 of 10008 cells were cut through two beds
+V|x810621|ground lost unseen by the beds, none|p5 -205 p25 -30 p50 5 p75 6 p95 57 m (minus is gained)
+V|x810621|ground lost unseen by the beds, foreland|p5 5 p25 5 p50 5 p75 6 p95 6 m (minus is gained)
+V|x810621|ground lost unseen by the beds, fold|p5 5 p25 5 p50 6 p75 6 p95 6 m (minus is gained)
+V|x810621|ground lost unseen by the beds, arches|p5 5 p25 6 p50 6 p75 6 p95 6 m (minus is gained)
+V|x810621|ground lost unseen by the beds, core|p5 2 p25 4 p50 5 p75 5 p95 6 m (minus is gained)
+V|x810621|ground lost unseen by the beds, retro|p5 -197 p25 -85 p50 -25 p75 -1 p95 5 m (minus is gained)
+V|x810621|ground lost unseen by the beds, forearc|p5 -113 p25 -34 p50 3 p75 5 p95 6 m (minus is gained)
+V|x810621|ground lost unseen by the beds, trench|p5 5 p25 6 p50 6 p75 6 p95 6 m (minus is gained)
+V|x810621|sea and land|sea level 0.6230038106441498 > 0.6230028569698334; land cells 810801 > 810716
+V|x810621|mountain all land|100.0 % of the land; height p50 397 > 340, p90 1316 > 1257, p99 3572 > 3571 m; slope p50 39.9 > 34.9, p95 267 > 269 m a km; relief p50 306 > 273, p90 1476 > 1491 m
+V|x810621|mountain none|30.1 % of the land; height p50 393 > 374, p90 831 > 758, p99 1194 > 1192 m; slope p50 32.6 > 30.2, p95 191 > 192 m a km; relief p50 267 > 257, p90 584 > 573 m
+V|x810621|mountain foreland|10.7 % of the land; height p50 471 > 471, p90 1031 > 1031, p99 1208 > 1208 m; slope p50 21.7 > 21.7, p95 66 > 69 m a km; relief p50 194 > 197, p90 431 > 439 m
+V|x810621|mountain fold|6.4 % of the land; height p50 121 > 121, p90 715 > 714, p99 1220 > 1220 m; slope p50 27.9 > 27.9, p95 147 > 147 m a km; relief p50 219 > 219, p90 848 > 847 m
+V|x810621|mountain arches|32.0 % of the land; height p50 255 > 160, p90 696 > 492, p99 1257 > 795 m; slope p50 36.2 > 26.9, p95 122 > 88 m a km; relief p50 267 > 214, p90 710 > 431 m
+V|x810621|mountain core|11.9 % of the land; height p50 1459 > 1412, p90 3355 > 3354, p99 5564 > 5564 m; slope p50 151.1 > 154.4, p95 388 > 423 m a km; relief p50 1472 > 1506, p90 2763 > 2970 m
+V|x810621|mountain retro|5.7 % of the land; height p50 875 > 787, p90 2697 > 2696, p99 3769 > 3768 m; slope p50 123.1 > 126.6, p95 399 > 413 m a km; relief p50 1360 > 1409, p90 2411 > 2500 m
+V|x810621|mountain forearc|1.8 % of the land; height p50 742 > 597, p90 2004 > 1866, p99 3110 > 2957 m; slope p50 118.8 > 115.4, p95 529 > 512 m a km; relief p50 1184 > 1122, p90 2545 > 2439 m
+V|x810621|mountain trench|1.3 % of the land; height p50 216 > 210, p90 2228 > 2195, p99 3489 > 3489 m; slope p50 85.3 > 81.2, p95 856 > 855 m a km; relief p50 524 > 516, p90 3882 > 3882 m
+V|x810621|summit|7305 > 7305 m
+V|x810621 off|stuck|73.3 % of the land drains into 2165 hollows: on limestone 0 with -0.0 %, sandstone 1231 with 47.6 %, shale 103 with 3.9 %, granite 745 with 17.3 %; hollows on a carved river take 56.4 %; the ten largest 3.0 % at 246,277 Shale 2 m, lowest side 0.00 m up; 1.4 % at 1381,1001 Schist 186 m, lowest side 0.00 m up; 1.2 % at 1394,716 Sandstone 508 m, lowest side 0.00 m up; 0.9 % at 1337,1059 Sandstone 107 m, lowest side 0.00 m up; 0.8 % at 1260,947 Sandstone 341 m, lowest side 0.00 m up; 0.8 % at 1491,676 Sandstone 162 m, lowest side 0.00 m up; 0.7 % at 1088,802 Sandstone 433 m, lowest side 0.00 m up; 0.7 % at 1019,678 Granite 1 m, lowest side 0.00 m up; 0.7 % at 1620,533 Granite 44 m, lowest side 0.00 m up; 0.6 % at 1275,873 Sandstone 482 m, lowest side 0.00 m up
+V|x810621 on|stuck|68.0 % of the land drains into 2145 hollows: on limestone 0 with -0.0 %, sandstone 557 with 23.6 %, shale 1478 with 39.4 %, granite 20 with 1.7 %; hollows on a carved river take 48.2 %; the ten largest 4.2 % at 1309,1142 Sandstone 2 m, lowest side 0.00 m up; 3.1 % at 246,277 Shale 2 m, lowest side 0.00 m up; 1.3 % at 1339,603 Shale 2 m, lowest side 0.00 m up; 1.0 % at 1613,538 Shale 2 m, lowest side 0.00 m up; 0.9 % at 1931,710 Shale 1 m, lowest side 0.00 m up; 0.8 % at 1645,653 Shale 386 m, lowest side 0.00 m up; 0.8 % at 1020,678 Granite 1 m, lowest side 0.00 m up; 0.8 % at 1392,748 Schist 606 m, lowest side 0.00 m up; 0.8 % at 1280,879 Shale 357 m, lowest side 0.00 m up; 0.8 % at 1492,676 Shale 63 m, lowest side 0.00 m up
+V|x810621|towns off|45 places, 143894 people in them, 71753 on the land; land with each good / places that sell it: copper 100 % / 11, tin 74 % / 2, iron 9 % / 14, gold 4 % / 2, salt 34 % / 4, timber -0 % / 0, lead 6 % / 13, silver 6 % / 12, clay 55 % / 31, buildstone 91 % / 11, flint 6 % / 13, obsidian 1 % / 0, gems 5 % / 2, sulfur 2 % / 0, alum 13 % / 8
+V|x810621|towns on|47 places, 164611 people in them, 121382 on the land (1.69 times); land with each good / places that sell it: copper 100 % / 12, tin 16 % / 10, iron 19 % / 22, gold 0 % / 0, salt 36 % / 4, timber -0 % / 0, lead 3 % / 1, silver 3 % / 1, clay 55 % / 30, buildstone 45 % / 19, flint -0 % / 0, obsidian 1 % / 0, gems 5 % / 2, sulfur 2 % / 0, alum 53 % / 13
+V|x810621|towns that stay|17 of 45 on their cell
+V|x810621|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 91 % of the land
+V|C|rocks off|sediments 20.3 (lime 2.1 sand 17.0 shale 1.2), crystalline 55.5 (granite 46.1 gneiss 0.2 schist 9.2), volcanic 24.2
+V|C|rocks|sediments 64.0 (lime 30.1 sand 13.5 shale 20.3), crystalline 27.6 (granite 10.0 gneiss 13.4 schist 4.2), volcanic 8.4
+V|C|under 200 m|sediments 67.1 (lime 38.2 sand 17.3 shale 11.6), crystalline 0.8 (granite 0.5 gneiss 0.1 schist 0.2), volcanic 32.0
+V|C|over 1500 m, outside belts|sediments 50.9 (lime 34.8 sand 10.3 shale 5.8), crystalline 49.1 (granite 9.3 gneiss 31.9 schist 7.9), volcanic -0.0
+V|C|zone foreland|0.6 % of the land; sediments 100.0 (lime -0.0 sand 99.8 shale 0.2), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|C|zone fold|1.0 % of the land; sediments 95.2 (lime 27.2 sand 10.9 shale 57.0), crystalline 4.8 (granite -0.0 gneiss 3.9 schist 0.9), volcanic -0.0
+V|C|zone arches|0.5 % of the land; sediments 23.5 (lime 12.6 sand 6.2 shale 4.8), crystalline 76.5 (granite 18.2 gneiss 48.9 schist 9.4), volcanic -0.0
+V|C|zone core|0.8 % of the land; sediments 0.0 (lime -0.0 sand 0.0 shale -0.0), crystalline 100.0 (granite 95.1 gneiss 1.7 schist 3.2), volcanic -0.0
+V|C|zone forearc|1.8 % of the land; sediments 10.1 (lime 1.5 sand 2.4 shale 6.2), crystalline 85.1 (granite 82.7 gneiss 2.1 schist 0.3), volcanic 4.8
+V|C|zone trench|1.0 % of the land; sediments 16.5 (lime -0.0 sand 16.4 shale 0.1), crystalline 9.1 (granite 9.1 gneiss -0.0 schist 0.1), volcanic 74.3
+V|C|zone internal|0.5 % of the land; sediments 81.5 (lime 31.0 sand 4.5 shale 46.1), crystalline 18.5 (granite -0.0 gneiss 12.5 schist 6.0), volcanic -0.0
+V|C|patches|3425, 0.73 % of the land in patches under 9 cells, the largest 10.1 %, near-discs of 200 cells and more 20
+V|C|straight, rock outside belts|longest run down 43, across 25 cells; contacts down 41747, across 42978
+V|C|straight, coast|longest run down 22, across 30 cells; contacts down 6023, across 6738
+V|C|contacts over a 300 km lattice cell|x 0.9 1.0 1.0 1.1 1.0 1.0 1.1 1.0 0.9 0.9 / y 0.9 1.0 1.1 1.1 1.1 1.0 1.1 1.0 0.9 0.9
+V|C|contacts over a 700 km lattice cell|x 0.9 0.9 1.0 1.1 1.0 1.0 1.0 1.0 1.0 0.9 / y 1.0 1.0 1.1 1.0 1.1 1.1 1.0 0.9 1.0 0.9
+V|C|contacts over a 2200 km lattice cell|x 0.9 0.9 0.9 1.1 1.0 1.2 1.1 1.0 0.9 1.0 / y 0.8 0.9 1.0 1.0 0.9 1.1 1.1 1.0 1.1 1.0
+V|C|date line|rock changes on 0.0 % of 11 rows, other columns 7.1 median 52.0 most; step 24 m, others 18 median 301 most
+V|C|bed met is not the bed shown|foreland 0.31 % of 3531, fold 0.00 % of 6398, arches 1.78 % of 2928, core 0.02 % of 4813, retro 0.00 % of 78, forearc 1.07 % of 11176, trench 0.00 % of 5990, internal 0.00 % of 3167; 152 of 184 cells were cut through two beds
+V|C|ground lost unseen by the beds, none|p5 0 p25 0 p50 0 p75 0 p95 0 m (minus is gained)
+V|C|ground lost unseen by the beds, foreland|p5 -26 p25 -0 p50 0 p75 0 p95 0 m (minus is gained)
+V|C|ground lost unseen by the beds, fold|p5 -8 p25 0 p50 0 p75 1 p95 1 m (minus is gained)
+V|C|ground lost unseen by the beds, arches|p5 -7 p25 -0 p50 0 p75 0 p95 1 m (minus is gained)
+V|C|ground lost unseen by the beds, core|p5 0 p25 0 p50 0 p75 0 p95 1 m (minus is gained)
+V|C|ground lost unseen by the beds, forearc|p5 0 p25 0 p50 1 p75 1 p95 1 m (minus is gained)
+V|C|ground lost unseen by the beds, trench|p5 -0 p25 0 p50 0 p75 0 p95 0 m (minus is gained)
+V|C|ground lost unseen by the beds, internal|p5 0 p25 1 p50 1 p75 1 p95 2 m (minus is gained)
+V|C|sea and land|sea level 0.39808744192123413 > 0.39808744192123413; land cells 629529 > 629529
+V|C|mountain all land|100.0 % of the land; height p50 958 > 958, p90 1366 > 1365, p99 3933 > 3931 m; slope p50 0.4 > 0.4, p95 16 > 15 m a km; relief p50 34 > 35, p90 348 > 344 m
+V|C|mountain none|93.9 % of the land; height p50 950 > 949, p90 1310 > 1309, p99 1837 > 1834 m; slope p50 0.4 > 0.4, p95 5 > 5 m a km; relief p50 32 > 32, p90 171 > 171 m
+V|C|mountain foreland|0.6 % of the land; height p50 1191 > 1191, p90 1639 > 1639, p99 2550 > 2550 m; slope p50 1.9 > 1.9, p95 15 > 15 m a km; relief p50 267 > 264, p90 752 > 754 m
+V|C|mountain fold|1.0 % of the land; height p50 1604 > 1604, p90 2418 > 2417, p99 3377 > 3373 m; slope p50 17.9 > 17.9, p95 47 > 47 m a km; relief p50 1278 > 1277, p90 2693 > 2695 m
+V|C|mountain arches|0.5 % of the land; height p50 1616 > 1561, p90 3323 > 3212, p99 5147 > 5031 m; slope p50 22.9 > 19.5, p95 67 > 67 m a km; relief p50 1230 > 1069, p90 3857 > 3840 m
+V|C|mountain core|0.8 % of the land; height p50 4785 > 4775, p90 6095 > 6093, p99 7836 > 7835 m; slope p50 39.9 > 40.5, p95 85 > 85 m a km; relief p50 2820 > 2821, p90 3865 > 3870 m
+V|C|mountain forearc|1.8 % of the land; height p50 1886 > 1882, p90 4270 > 4270, p99 6082 > 6080 m; slope p50 41.0 > 40.8, p95 74 > 73 m a km; relief p50 3121 > 3109, p90 4640 > 4630 m
+V|C|mountain trench|1.0 % of the land; height p50 133 > 133, p90 459 > 459, p99 604 > 604 m; slope p50 2.8 > 2.8, p95 34 > 34 m a km; relief p50 636 > 630, p90 1548 > 1544 m
+V|C|mountain internal|0.5 % of the land; height p50 2995 > 2995, p90 4191 > 4191, p99 5040 > 5040 m; slope p50 40.8 > 40.8, p95 89 > 89 m a km; relief p50 2929 > 2930, p90 3934 > 3930 m
+V|C|summit|8750 > 8750 m
+V|C off|stuck|87.0 % of the land drains into 8069 hollows: on limestone 115 with 1.9 %, sandstone 1045 with 25.7 %, shale 485 with 5.5 %, granite 2510 with 34.0 %; hollows on a carved river take 64.1 %; the ten largest 0.5 % at 1581,550 Schist 480 m, lowest side 0.28 m up; 0.5 % at 836,659 Granite 653 m, lowest side 0.48 m up; 0.4 % at 977,700 Sandstone 884 m, lowest side 0.01 m up; 0.3 % at 1067,714 Sandstone 854 m, lowest side 0.21 m up; 0.3 % at 1506,921 Sandstone 1036 m, lowest side 0.25 m up; 0.3 % at 1551,758 Sandstone 940 m, lowest side 0.22 m up; 0.3 % at 1002,713 Sandstone 781 m, lowest side 0.06 m up; 0.3 % at 1396,741 Sandstone 1094 m, lowest side 0.05 m up; 0.3 % at 1509,914 Sandstone 1031 m, lowest side 0.09 m up; 0.3 % at 1192,968 Sandstone 233 m, lowest side 4.78 m up
+V|C on|stuck|88.1 % of the land drains into 10806 hollows: on limestone 5065 with 22.9 %, sandstone 1201 with 13.7 %, shale 1435 with 20.6 %, granite 496 with 9.0 %; hollows on a carved river take 63.9 %; the ten largest 0.5 % at 1581,550 Granite 480 m, lowest side 0.28 m up; 0.5 % at 836,659 Limestone 653 m, lowest side 0.49 m up; 0.4 % at 977,701 Limestone 884 m, lowest side 0.06 m up; 0.3 % at 1067,714 Schist 854 m, lowest side 0.21 m up; 0.3 % at 1506,921 Granite 1036 m, lowest side 0.25 m up; 0.3 % at 1551,758 Sandstone 940 m, lowest side 0.22 m up; 0.3 % at 1396,741 Sandstone 1094 m, lowest side 0.05 m up; 0.3 % at 1509,914 Granite 1031 m, lowest side 0.08 m up; 0.3 % at 1002,714 Limestone 780 m, lowest side 0.00 m up; 0.3 % at 1192,968 Sandstone 233 m, lowest side 5.01 m up
+V|C|towns off|50 places, 112954 people in them, 1855458685 on the land; land with each good / places that sell it: copper 100 % / 15, tin 9 % / 4, iron 24 % / 16, gold 3 % / 1, salt 36 % / 12, timber 39 % / 23, lead 21 % / 16, silver 12 % / 7, clay 62 % / 37, buildstone 48 % / 29, flint 21 % / 16, obsidian -0 % / 0, gems 2 % / 1, sulfur -0 % / 0, alum 35 % / 13
+V|C|towns on|52 places, 124092 people in them, 1654923954 on the land (0.89 times); land with each good / places that sell it: copper 100 % / 13, tin 28 % / 10, iron 37 % / 26, gold 2 % / 1, salt 23 % / 10, timber 39 % / 28, lead 32 % / 23, silver 13 % / 10, clay 61 % / 40, buildstone 62 % / 35, flint 30 % / 23, obsidian -0 % / 0, gems 5 % / 0, sulfur -0 % / 0, alum 19 % / 6
+V|C|towns that stay|13 of 50 on their cell
+V|C|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 76 % of the land
+V|D|rocks off|sediments 28.1 (lime 7.7 sand 20.1 shale 0.3), crystalline 70.5 (granite 53.6 gneiss 3.3 schist 13.6), volcanic 1.4
+V|D|rocks|sediments 64.7 (lime 26.1 sand 12.7 shale 25.9), crystalline 35.0 (granite 9.7 gneiss 18.4 schist 6.9), volcanic 0.3
+V|D|under 200 m|sediments 79.6 (lime 19.1 sand 30.7 shale 29.8), crystalline 14.9 (granite 5.8 gneiss 7.2 schist 1.9), volcanic 5.5
+V|D|over 1500 m, outside belts|sediments 35.9 (lime 13.9 sand 9.4 shale 12.6), crystalline 63.3 (granite 20.5 gneiss 31.0 schist 11.8), volcanic 0.8
+V|D|patches|6391, 0.58 % of the land in patches under 9 cells, the largest 6.9 %, near-discs of 200 cells and more 27
+V|D|straight, rock outside belts|longest run down 29, across 28 cells; contacts down 115313, across 114796
+V|D|straight, coast|longest run down 23, across 29 cells; contacts down 3375, across 2694
+V|D|contacts over a 300 km lattice cell|x 0.9 1.0 1.0 1.1 1.1 1.0 1.0 1.0 0.9 0.9 / y 0.9 1.0 1.0 1.1 1.1 1.1 1.1 1.0 0.9 0.9
+V|D|contacts over a 700 km lattice cell|x 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 / y 1.0 1.0 1.0 1.0 1.1 1.1 1.0 1.0 0.9 0.9
+V|D|contacts over a 2200 km lattice cell|x 0.9 1.0 1.0 1.1 1.1 1.0 1.0 1.0 1.0 0.9 / y 0.9 0.9 1.0 1.1 1.0 1.1 1.1 1.0 1.0 0.9
+V|D|date line|rock changes on 2.3 % of 555 rows, other columns 7.7 median 63.0 most; step 4 m, others 15 median 196 most
+V|D|sea and land|sea level 0.42 > 0.42; land cells 1450414 > 1450414
+V|D|mountain all land|100.0 % of the land; height p50 979 > 979, p90 1455 > 1455, p99 6956 > 6956 m; slope p50 0.3 > 0.3, p95 10 > 10 m a km; relief p50 25 > 25, p90 170 > 168 m
+V|D|mountain none|100.0 % of the land; height p50 979 > 979, p90 1455 > 1455, p99 6956 > 6956 m; slope p50 0.3 > 0.3, p95 10 > 10 m a km; relief p50 25 > 25, p90 170 > 168 m
+V|D|summit|9026 > 9026 m
+V|D off|stuck|90.5 % of the land drains into 17332 hollows: on limestone 1735 with 6.7 %, sandstone 2406 with 21.6 %, shale 470 with 1.8 %, granite 11522 with 43.9 %; hollows on a carved river take 63.4 %; the ten largest 0.7 % at 840,755 Schist 534 m, lowest side 0.04 m up; 0.5 % at 754,847 Schist 552 m, lowest side 0.01 m up; 0.5 % at 1440,766 Sandstone 205 m, lowest side 0.64 m up; 0.4 % at 799,347 Sandstone 35 m, lowest side 0.06 m up; 0.4 % at 888,673 Schist 577 m, lowest side 0.02 m up; 0.4 % at 1452,793 Sandstone 247 m, lowest side 1.24 m up; 0.4 % at 1239,663 Sandstone 486 m, lowest side 0.03 m up; 0.3 % at 1251,683 Sandstone 529 m, lowest side 0.12 m up; 0.3 % at 761,877 Schist 547 m, lowest side 0.12 m up; 0.3 % at 717,660 Granite 737 m, lowest side 0.13 m up
+V|D on|stuck|90.9 % of the land drains into 17840 hollows: on limestone 3410 with 22.6 %, sandstone 1959 with 14.0 %, shale 6331 with 27.2 %, granite 1624 with 7.5 %; hollows on a carved river take 63.3 %; the ten largest 0.5 % at 754,847 Sandstone 552 m, lowest side 0.01 m up; 0.5 % at 1440,766 Shale 205 m, lowest side 0.64 m up; 0.4 % at 799,347 Sandstone 35 m, lowest side 0.06 m up; 0.4 % at 888,675 Limestone 576 m, lowest side 0.00 m up; 0.4 % at 1452,793 Sandstone 247 m, lowest side 1.24 m up; 0.4 % at 847,753 Limestone 536 m, lowest side 0.18 m up; 0.3 % at 761,877 Shale 547 m, lowest side 0.12 m up; 0.3 % at 1239,663 Limestone 486 m, lowest side 0.03 m up; 0.3 % at 1251,683 Sandstone 529 m, lowest side 0.12 m up; 0.3 % at 1186,633 Limestone 540 m, lowest side 0.09 m up
+V|D|towns off|47 places, 151893 people in them, 2400182543 on the land; land with each good / places that sell it: copper 100 % / 12, tin 55 % / 24, iron 15 % / 16, gold 5 % / 4, salt 36 % / 5, timber 22 % / 23, lead 10 % / 14, silver 10 % / 14, clay 51 % / 39, buildstone 43 % / 23, flint 10 % / 14, obsidian 0 % / 0, gems 8 % / 5, sulfur 0 % / 0, alum 27 % / 7
+V|D|towns on|55 places, 187380 people in them, 2836980155 on the land (1.18 times); land with each good / places that sell it: copper 100 % / 11, tin 35 % / 13, iron 35 % / 32, gold 2 % / 1, salt 37 % / 6, timber 22 % / 26, lead 27 % / 20, silver 27 % / 20, clay 50 % / 49, buildstone 49 % / 30, flint 26 % / 20, obsidian 0 % / 0, gems 6 % / 3, sulfur 0 % / 0, alum 23 % / 6
+V|D|towns that stay|11 of 47 on their cell
+V|D|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 79 % of the land
+V|x8675|rocks off|sediments 23.0 (lime 10.3 sand 11.4 shale 1.4), crystalline 77.0 (granite 71.5 gneiss 0.4 schist 5.0), volcanic 0.0
+V|x8675|rocks|sediments 79.4 (lime 44.5 sand 15.5 shale 19.4), crystalline 20.6 (granite 7.2 gneiss 9.9 schist 3.5), volcanic 0.0
+V|x8675|under 200 m|sediments 84.8 (lime 50.2 sand 15.1 shale 19.5), crystalline 15.1 (granite 5.0 gneiss 7.7 schist 2.5), volcanic 0.1
+V|x8675|over 1500 m, outside belts|sediments 65.0 (lime 30.0 sand 15.4 shale 19.7), crystalline 35.0 (granite 7.4 gneiss 13.1 schist 14.6), volcanic -0.0
+V|x8675|zone foreland|0.7 % of the land; sediments 100.0 (lime -0.0 sand 99.9 shale 0.1), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|x8675|zone fold|1.3 % of the land; sediments 95.8 (lime 34.3 sand 7.6 shale 54.0), crystalline 4.2 (granite -0.0 gneiss 2.8 schist 1.5), volcanic -0.0
+V|x8675|zone arches|0.4 % of the land; sediments 27.1 (lime 10.9 sand 7.4 shale 8.7), crystalline 72.9 (granite 31.1 gneiss 35.5 schist 6.2), volcanic 0.0
+V|x8675|zone core|1.3 % of the land; sediments 0.3 (lime -0.0 sand 0.3 shale -0.0), crystalline 99.7 (granite 71.2 gneiss 15.3 schist 13.1), volcanic -0.0
+V|x8675|zone plateau|0.3 % of the land; sediments 21.5 (lime 13.3 sand 8.0 shale 0.2), crystalline 78.5 (granite 17.6 gneiss 44.2 schist 16.6), volcanic -0.0
+V|x8675|zone retro|0.4 % of the land; sediments 81.2 (lime 39.6 sand -0.0 shale 41.6), crystalline 18.8 (granite -0.0 gneiss 16.1 schist 2.7), volcanic -0.0
+V|x8675|zone forearc|1.1 % of the land; sediments 1.0 (lime 0.1 sand 0.8 shale 0.1), crystalline 98.3 (granite 98.3 gneiss -0.0 schist -0.0), volcanic 0.7
+V|x8675|zone internal|0.6 % of the land; sediments 81.6 (lime 24.6 sand 3.2 shale 53.8), crystalline 18.4 (granite -0.0 gneiss 11.6 schist 6.7), volcanic -0.0
+V|x8675|patches|3412, 0.78 % of the land in patches under 9 cells, the largest 8.1 %, near-discs of 200 cells and more 14
+V|x8675|straight, rock outside belts|longest run down 20, across 25 cells; contacts down 37853, across 38527
+V|x8675|straight, coast|longest run down 24, across 21 cells; contacts down 5761, across 5864
+V|x8675|contacts over a 300 km lattice cell|x 0.9 1.0 1.0 1.1 1.1 1.0 1.0 1.0 0.9 0.9 / y 0.9 1.0 1.0 1.0 1.0 1.1 1.0 1.0 1.0 1.0
+V|x8675|contacts over a 700 km lattice cell|x 0.8 0.9 1.0 1.1 1.2 1.1 1.0 1.1 0.9 0.9 / y 1.0 1.0 1.1 1.0 1.1 1.1 1.0 0.9 0.9 0.9
+V|x8675|contacts over a 2200 km lattice cell|x 0.9 0.9 1.0 1.1 1.2 1.1 1.0 1.0 0.9 0.8 / y 0.9 1.1 1.0 1.0 1.0 1.1 1.1 0.9 1.1 0.9
+V|x8675|date line|rock changes on 1.6 % of 502 rows, other columns 7.1 median 30.4 most; step 25 m, others 24 median 263 most
+V|x8675|bed met is not the bed shown|foreland 0.27 % of 4373, fold 0.00 % of 8422, arches 1.63 % of 2707, core 0.26 % of 8028, plateau 13.82 % of 2062, retro 0.00 % of 2224, forearc 1.00 % of 6599, trench 0.00 % of 256, internal 0.00 % of 3551; 383 of 428 cells were cut through two beds
+V|x8675|ground lost unseen by the beds, none|p5 0 p25 0 p50 0 p75 0 p95 0 m (minus is gained)
+V|x8675|ground lost unseen by the beds, foreland|p5 -4 p25 0 p50 0 p75 0 p95 0 m (minus is gained)
+V|x8675|ground lost unseen by the beds, fold|p5 -5 p25 0 p50 0 p75 0 p95 1 m (minus is gained)
+V|x8675|ground lost unseen by the beds, arches|p5 -4 p25 0 p50 0 p75 0 p95 1 m (minus is gained)
+V|x8675|ground lost unseen by the beds, core|p5 0 p25 0 p50 1 p75 18 p95 125 m (minus is gained)
+V|x8675|ground lost unseen by the beds, plateau|p5 0 p25 0 p50 1 p75 2 p95 51 m (minus is gained)
+V|x8675|ground lost unseen by the beds, retro|p5 -90 p25 -18 p50 -3 p75 0 p95 1 m (minus is gained)
+V|x8675|ground lost unseen by the beds, forearc|p5 0 p25 0 p50 0 p75 1 p95 1 m (minus is gained)
+V|x8675|ground lost unseen by the beds, internal|p5 0 p25 1 p50 1 p75 1 p95 8 m (minus is gained)
+V|x8675|sea and land|sea level 0.8025913238525391 > 0.8025913238525391; land cells 629878 > 629878
+V|x8675|mountain all land|100.0 % of the land; height p50 529 > 526, p90 1043 > 1040, p99 4647 > 4553 m; slope p50 0.6 > 0.6, p95 14 > 14 m a km; relief p50 52 > 52, p90 238 > 235 m
+V|x8675|mountain none|93.9 % of the land; height p50 511 > 509, p90 912 > 909, p99 1547 > 1544 m; slope p50 0.6 > 0.6, p95 3 > 3 m a km; relief p50 49 > 49, p90 148 > 147 m
+V|x8675|mountain foreland|0.7 % of the land; height p50 914 > 913, p90 1832 > 1832, p99 2551 > 2571 m; slope p50 2.8 > 2.7, p95 14 > 14 m a km; relief p50 264 > 260, p90 757 > 759 m
+V|x8675|mountain fold|1.3 % of the land; height p50 1381 > 1381, p90 2469 > 2471, p99 3581 > 3561 m; slope p50 18.2 > 18.3, p95 50 > 49 m a km; relief p50 1337 > 1348, p90 2622 > 2516 m
+V|x8675|mountain arches|0.4 % of the land; height p50 1401 > 1349, p90 3230 > 3191, p99 4573 > 4488 m; slope p50 20.9 > 19.2, p95 70 > 69 m a km; relief p50 1127 > 1040, p90 3736 > 3546 m
+V|x8675|mountain core|1.3 % of the land; height p50 4801 > 4780, p90 6460 > 6439, p99 7484 > 7479 m; slope p50 36.5 > 37.5, p95 76 > 78 m a km; relief p50 2511 > 2576, p90 4000 > 4027 m
+V|x8675|mountain plateau|0.3 % of the land; height p50 4552 > 4164, p90 5846 > 5727, p99 6689 > 6640 m; slope p50 45.3 > 46.6, p95 107 > 97 m a km; relief p50 2865 > 2766, p90 3817 > 3750 m
+V|x8675|mountain retro|0.4 % of the land; height p50 1607 > 1606, p90 3234 > 3239, p99 4159 > 4167 m; slope p50 26.3 > 26.2, p95 60 > 60 m a km; relief p50 1723 > 1720, p90 3676 > 3678 m
+V|x8675|mountain forearc|1.1 % of the land; height p50 1861 > 1854, p90 4007 > 3983, p99 5667 > 5669 m; slope p50 54.9 > 54.9, p95 100 > 100 m a km; relief p50 3705 > 3692, p90 5361 > 5337 m
+V|x8675|mountain internal|0.6 % of the land; height p50 3083 > 3055, p90 5034 > 4801, p99 6406 > 6344 m; slope p50 43.6 > 44.3, p95 94 > 88 m a km; relief p50 2804 > 2775, p90 3824 > 3781 m
+V|x8675|summit|7842 > 7843 m
+V|x8675 off|stuck|83.0 % of the land drains into 7569 hollows: on limestone 2300 with 11.4 %, sandstone 867 with 13.1 %, shale 464 with 2.8 %, granite 3813 with 53.9 %; hollows on a carved river take 76.7 %; the ten largest 0.3 % at 931,678 Granite 275 m, lowest side 0.07 m up; 0.3 % at 879,495 Limestone 38 m, lowest side 0.00 m up; 0.3 % at 970,662 Granite 377 m, lowest side 0.30 m up; 0.2 % at 1388,517 Limestone 576 m, lowest side 0.00 m up; 0.2 % at 142,325 Granite 475 m, lowest side 0.19 m up; 0.2 % at 858,526 Granite 178 m, lowest side 0.00 m up; 0.2 % at 947,448 Shale 272 m, lowest side 0.00 m up; 0.2 % at 838,508 Granite 4 m, lowest side 0.00 m up; 0.2 % at 1879,572 Sandstone 194 m, lowest side 0.00 m up; 0.2 % at 1703,1002 Sandstone 227 m, lowest side 0.00 m up
+V|x8675 on|stuck|83.5 % of the land drains into 7921 hollows: on limestone 4589 with 39.1 %, sandstone 917 with 13.3 %, shale 1291 with 18.4 %, granite 309 with 3.5 %; hollows on a carved river take 76.3 %; the ten largest 0.3 % at 931,678 Sandstone 275 m, lowest side 0.07 m up; 0.3 % at 879,495 Limestone 38 m, lowest side 0.00 m up; 0.3 % at 1391,518 Limestone 566 m, lowest side 0.00 m up; 0.3 % at 970,662 Shale 377 m, lowest side 0.30 m up; 0.2 % at 142,325 Shale 475 m, lowest side 0.19 m up; 0.2 % at 858,526 Sandstone 179 m, lowest side 0.00 m up; 0.2 % at 1879,572 Limestone 187 m, lowest side 0.00 m up; 0.2 % at 1559,424 Limestone 271 m, lowest side 0.00 m up; 0.2 % at 1703,1002 Shale 226 m, lowest side 0.00 m up; 0.2 % at 1714,376 Limestone 487 m, lowest side 0.00 m up
+V|x8675|towns off|50 places, 168138 people in them, 4324867616 on the land; land with each good / places that sell it: copper 100 % / 8, tin 5 % / 0, iron 46 % / 38, gold 0 % / 0, salt 23 % / 4, timber 53 % / 36, lead 46 % / 38, silver 10 % / 12, clay 58 % / 40, buildstone 46 % / 38, flint 46 % / 38, obsidian -0 % / 0, gems 5 % / 0, sulfur -0 % / 0, alum 26 % / 6
+V|x8675|towns on|56 places, 161868 people in them, 3864619619 on the land (0.89 times); land with each good / places that sell it: copper 100 % / 16, tin 21 % / 6, iron 54 % / 36, gold 0 % / 0, salt 18 % / 3, timber 53 % / 40, lead 45 % / 26, silver 11 % / 9, clay 58 % / 45, buildstone 52 % / 24, flint 45 % / 26, obsidian -0 % / 0, gems 13 % / 7, sulfur -0 % / 0, alum 11 % / 1
+V|x8675|towns that stay|14 of 50 on their cell
+V|x8675|one rock|towns' rock against the panel's: 0 land cells differ, 0 under a town; the drawn map's own label differs from it on 70 % of the land
