@@ -110,3 +110,28 @@ fn a_planet_cut_at_another_column_has_the_same_places_and_layers() {
     }
     assert!(cut(&one.influence, k) == two.influence, "Contested borders depends on where the map is cut");
 }
+
+/// A cone of radius 9 at column 2 of a planet `gw` by `gh` cells, as its table's row, and its marks: on both sides of the date line, or `cut` off at the edge.
+pub(crate) fn cone_over_the_line(gw: usize, gh: usize, cut: bool) -> (cartalith_terrain::PlacedEdifice, Vec<f32>) {
+    let e = cartalith_terrain::PlacedEdifice {
+        setting: cartalith_terrain::VolcanicSetting::Arc, cx: 2.0, cy: (gh / 2) as f64, r: 9.0, h: 0.2, kind: Some(cartalith_terrain::EdificeKind::Strato), age: 0.0, years: Some(5.0e3), crater: Some((0.05, 0.1)), rift_bearing: None,
+    };
+    let mark = |i: usize| {
+        let x = (i % gw) as f64;
+        let x = if x > gw as f64 / 2.0 && !cut { x - gw as f64 } else { x };
+        (1.0 - (x - e.cx).hypot((i / gw) as f64 - e.cy) / e.r).max(0.0) as f32
+    };
+    (e, (0..gw * gh).map(mark).collect())
+}
+
+/// Protects (LC-32): the Sample panel names a volcano on both its halves; not where the far half was never stamped, nor on a regional map.
+/// MUTATION: `world.then_some(..)` as `None` in `volcano_under`.
+#[test]
+fn the_sample_panel_names_a_volcano_on_both_sides_of_the_line() {
+    let named = |cut: bool, world: bool, x: f64| {
+        let (e, marks) = cone_over_the_line(64, 32, cut);
+        volcano_under(&[e], &marks, world, 64, x, 16.0).is_some()
+    };
+    assert!(named(false, true, 3.0) && named(false, true, 61.0) && !named(false, true, 40.0));
+    assert!(!named(true, true, 61.0) && !named(false, false, 61.0));
+}

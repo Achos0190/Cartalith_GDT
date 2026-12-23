@@ -131,7 +131,7 @@ fn measure_co2_volcano_gullies() {
             let mut hollows = 0usize;
             // Where each hollow sits: the final fill's own mask (`flank_mask_from_volcanic_field`: summit zone, flank, or
             // no recovered edifice), so a hollow the fill cannot reach is told apart from one it should have drained.
-            let mask = cartalith_terrain::edifice_pits::flank_mask_from_volcanic_field(&ws.volcanic_field, gw, gh);
+            let mask = cartalith_terrain::edifice_pits::flank_mask_from_volcanic_field(&ws.volcanic_field, gw, gh, false);
             let mut by_mask = [0usize; 3];
             for e in eds {
                 let r = e.r.ceil() as i64;

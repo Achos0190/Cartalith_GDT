@@ -614,8 +614,8 @@ pub fn apply_orogen_relief(field: &mut [f32], inp: &OrogenInputs, tn: &OrogenTun
 /// below the sea. `mask` is the late belt mask the engine builds.
 /// Connectivity is the water-body classifier's (4-connected), as in the fill.
 /// Returns `(cells lowered, cells raised)`.
-pub fn breach_belt_pits(gw: usize, gh: usize, field: &mut [f32], mask: &[u8], sea: f64, max_depth: f64) -> (usize, usize) {
-    breach(gw, gh, field, mask, sea, max_depth, false)
+pub fn breach_belt_pits(gw: usize, gh: usize, wrap: bool, field: &mut [f32], mask: &[u8], sea: f64, max_depth: f64) -> (usize, usize) {
+    breach(gw, gh, wrap, field, mask, sea, max_depth, false)
 }
 
 /// **The causal order's breach** (Ruling LC item 38): [`breach_belt_pits`], and water also passes over a corner.
@@ -629,12 +629,27 @@ pub fn breach_belt_pits(gw: usize, gh: usize, field: &mut [f32], mask: &[u8], se
 ///
 /// It may open a gully that also had a way round over four neighbours no higher than its own bed (3 to 7 % of the cells it cuts, on
 /// three worlds); telling them apart takes a second flood. It must never cut a wall outside the mask, nor any cell down to the sea.
-pub fn breach_belt_valleys(gw: usize, gh: usize, field: &mut [f32], mask: &[u8], sea: f64, max_depth: f64) -> (usize, usize) {
-    breach(gw, gh, field, mask, sea, max_depth, true)
+pub fn breach_belt_valleys(gw: usize, gh: usize, wrap: bool, field: &mut [f32], mask: &[u8], sea: f64, max_depth: f64) -> (usize, usize) {
+    breach(gw, gh, wrap, field, mask, sea, max_depth, true)
+}
+
+/// The four neighbours of cell `i`: west, east, north, south. `None` past an edge of the map; with `wrap`, a whole planet, the first and the
+/// last column are neighbours and only the poles are edges.
+pub(crate) fn beside4(i: usize, gw: usize, gh: usize, wrap: bool) -> [Option<usize>; 4] {
+    let (x, y) = (i % gw, i / gw);
+    [
+        if x > 0 { Some(i - 1) } else { wrap.then(|| i + gw - 1) },
+        if x + 1 < gw { Some(i + 1) } else { wrap.then(|| i + 1 - gw) },
+        (y > 0).then(|| i - gw),
+        (y + 1 < gh).then(|| i + gw),
+    ]
 }
 
 /// The one body of [`breach_belt_pits`] and [`breach_belt_valleys`] (which passes `corners`).
-fn breach(gw: usize, gh: usize, field: &mut [f32], mask: &[u8], sea: f64, max_depth: f64, corners: bool) -> (usize, usize) {
+///
+/// `wrap` (OG-11c, `WorldParams::seam_fit`; a whole planet): water passes over the date line, which is then no way off the map.
+#[allow(clippy::too_many_arguments)] // the map, its mask and the breach's limits
+fn breach(gw: usize, gh: usize, wrap: bool, field: &mut [f32], mask: &[u8], sea: f64, max_depth: f64, corners: bool) -> (usize, usize) {
     use crate::edifice_pits::FLANK_FLANK;
     use std::cmp::Reverse;
     use std::collections::BinaryHeap;
@@ -651,10 +666,7 @@ fn breach(gw: usize, gh: usize, field: &mut [f32], mask: &[u8], sea: f64, max_de
     let mut depth = vec![0u32; n];
     let mut pass = vec![0f32; n];
     let mut heap: BinaryHeap<Reverse<(u32, usize)>> = BinaryHeap::new();
-    let nb = |i: usize| -> [Option<usize>; 4] {
-        let (x, y) = (i % gw, i / gw);
-        [(x > 0).then(|| i - 1), (x + 1 < gw).then(|| i + 1), (y > 0).then(|| i - gw), (y + 1 < gh).then(|| i + gw)]
-    };
+    let nb = |i: usize| beside4(i, gw, gh, wrap);
     // Heights are non-negative after generation's clamp, so `max(0)`'s bit
     // pattern orders them as `f32` does (one step is one bit).
     let bits = |v: f32| v.max(0.0).to_bits();
@@ -736,7 +748,9 @@ fn breach(gw: usize, gh: usize, field: &mut [f32], mask: &[u8], sea: f64, max_de
         // `c` is, by now, and it stands above `c`): cut, it is queued again at its new one, and what lies behind it is reached from
         // there. The old entry then finds nothing left to reach.
         let (x, y) = (c % gw, c / gw);
-        for (nx, ny) in [(x.wrapping_sub(1), y.wrapping_sub(1)), (x + 1, y.wrapping_sub(1)), (x.wrapping_sub(1), y + 1), (x + 1, y + 1)] {
+        // Past the last column with `wrap` is the first, and the other way round.
+        let (west, east) = if wrap { ((x + gw - 1) % gw, (x + 1) % gw) } else { (x.wrapping_sub(1), x + 1) };
+        for (nx, ny) in [(west, y.wrapping_sub(1)), (east, y.wrapping_sub(1)), (west, y + 1), (east, y + 1)] {
             if nx >= gw || ny >= gh {
                 continue;
             }
@@ -1273,7 +1287,7 @@ mod tests {
         // Outlet 0.50 | 0.60 sill 0.62 | floor 0.55 | 0.60 | wall 0.70.
         let (mut ff, m, w) = strip(&[0.50, 0.60, 0.62, 0.55, 0.60, 0.70]);
         let before = ff.clone();
-        let (lowered, raised) = breach_belt_pits(w, 3, &mut ff, &m, 0.42, 1.0);
+        let (lowered, raised) = breach_belt_pits(w, 3, false, &mut ff, &m, 0.42, 1.0);
         let f = &ff[w..2 * w];
         assert_eq!(f[3], before[w + 3], "the floor keeps its height");
         assert_eq!((f[0], f[5]), (before[w], before[w + 5]), "fixed ground untouched");
@@ -1302,10 +1316,10 @@ mod tests {
         let bed = |k: usize| 0.60 - 0.01 * k as f32;
         let (base, m) = canyon(n, bed);
         let mut old = base.clone();
-        breach_belt_pits(n, n, &mut old, &m, 0.42, 0.05);
+        breach_belt_pits(n, n, false, &mut old, &m, 0.42, 0.05);
         assert!(old[5 * n + 5] > 0.74, "control: the four-neighbour breach fills the canyon, {}", old[5 * n + 5]);
         let mut new = base.clone();
-        breach_belt_valleys(n, n, &mut new, &m, 0.42, 0.05);
+        breach_belt_valleys(n, n, false, &mut new, &m, 0.42, 0.05);
         for k in 0..n {
             assert!((new[k * n + k] - bed(k)).abs() < 1e-5, "bed {k}: {} for {}", new[k * n + k], bed(k));
         }
@@ -1331,7 +1345,7 @@ mod tests {
         let mut f = vec![0.80f32; n * n];
         let at = |k: usize| k * n + (n - 1 - k);
         (0..n).for_each(|k| f[at(k)] = bed(k));
-        breach_belt_valleys(n, n, &mut f, &vec![FLANK_FLANK; n * n], 0.42, 0.05);
+        breach_belt_valleys(n, n, false, &mut f, &vec![FLANK_FLANK; n * n], 0.42, 0.05);
         for k in 0..n {
             assert!((f[at(k)] - bed(k)).abs() < 1e-5, "bed {k}: {} for {}", f[at(k)], bed(k));
         }
@@ -1348,14 +1362,14 @@ mod tests {
     fn the_causal_breach_fills_a_true_hollow_and_opens_no_inlet() {
         let (f, m, w) = strip(&[0.50, 0.70, 0.55, 0.70, 0.80]);
         let (mut old, mut new) = (f.clone(), f);
-        breach_belt_pits(w, 3, &mut old, &m, 0.42, 0.05);
-        breach_belt_valleys(w, 3, &mut new, &m, 0.42, 0.05);
+        breach_belt_pits(w, 3, false, &mut old, &m, 0.42, 0.05);
+        breach_belt_valleys(w, 3, false, &mut new, &m, 0.42, 0.05);
         assert_eq!(old, new, "a straight sill");
         // The canyon runs out under the sea: its steps are opened down to the shore and no further.
         let n = 12;
         let (mut wet, m) = canyon(n, |k| 0.46 - 0.01 * k as f32);
         let base = wet.clone();
-        breach_belt_valleys(n, n, &mut wet, &m, 0.42, 0.05);
+        breach_belt_valleys(n, n, false, &mut wet, &m, 0.42, 0.05);
         assert!(wet.iter().zip(&base).any(|(a, b)| a < b), "some step was opened");
         assert!(wet.iter().zip(&base).all(|(a, b)| a >= b || f64::from(*a) > 0.42), "land was cut down to the sea");
     }
@@ -1367,25 +1381,25 @@ mod tests {
     #[test]
     fn breach_caps_the_notch_and_fills_below_the_sea() {
         let (mut ff, m, w) = strip(&[0.50, 0.70, 0.55, 0.70, 0.80]);
-        breach_belt_pits(w, 3, &mut ff, &m, 0.42, 0.05);
+        breach_belt_pits(w, 3, false, &mut ff, &m, 0.42, 0.05);
         let f = &ff[w..2 * w];
         // Sill 0.70: the floor is raised to 0.65 and the sill notched just below it.
         assert!((f[2] - 0.65).abs() < 1e-6, "floor raised to the cap: {}", f[2]);
         assert!(f[1] < f[2] && f[1] > 0.64, "notch at most the cap deep: {}", f[1]);
         let (mut ss, m, w) = strip(&[0.50, 0.60, 0.40, 0.60, 0.70]);
-        breach_belt_pits(w, 3, &mut ss, &m, 0.42, 1.0);
+        breach_belt_pits(w, 3, false, &mut ss, &m, 0.42, 1.0);
         let s = &ss[w..2 * w];
         // The cap reads the HIGHEST ground on the path, not the last cell:
         // outlet 0.50 | sill 0.80 | 0.70 | floor 0.55 | wall 0.90 -- the floor
         // is raised to 0.80 - 0.05, not 0.70 - 0.05.
         let (mut gg, m, w) = strip(&[0.50, 0.80, 0.70, 0.55, 0.90]);
-        breach_belt_pits(w, 3, &mut gg, &m, 0.42, 0.05);
+        breach_belt_pits(w, 3, false, &mut gg, &m, 0.42, 0.05);
         assert!((gg[w + 3] - 0.75).abs() < 1e-6, "cap from the path's sill: {}", gg[w + 3]);
         // A hollow deeper than its outlet: outlet (fixed) 0.60 | sill 0.70 |
         // floor 0.55 | wall 0.80. The notch cannot go under the outlet, so the
         // floor is raised to just above it and the path still descends to it.
         let (mut hh, m, w) = strip(&[0.60, 0.70, 0.55, 0.80]);
-        breach_belt_pits(w, 3, &mut hh, &m, 0.42, 1.0);
+        breach_belt_pits(w, 3, false, &mut hh, &m, 0.42, 1.0);
         let r = &hh[w..2 * w];
         assert!(r[2] > r[1] && r[1] > r[0] && r[0] == 0.60, "descends to the outlet: {r:?}");
         // Filled to its spill (0.60, give or take the few `f32` steps the

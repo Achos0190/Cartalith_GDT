@@ -2751,7 +2751,7 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
     // (`VolcanismParams::fill_edifice_pits`, on in the app): it moves only
     // `field`, after every stage above.
     if p.volc.fill_edifice_pits && p.volc.edifice_model {
-        cartalith_terrain::edifice_pits::fill_edifice_pits(gw, gh, &mut field, &pre.volcanic_field);
+        cartalith_terrain::edifice_pits::fill_edifice_pits(gw, gh, false, &mut field, &pre.volcanic_field);
     }
     // Ruling CU item 1's late belt breach, transcribed from `generate_terrain_inner` (only with the orogen
     // relief on, so only on a `GF0_TODAY` world here). The belt is `orogen_belt_weight`, which the engine
@@ -2786,7 +2786,7 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
     if p.volc.dry_active_craters
         && let Some(v) = volcanoes.as_deref()
     {
-        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, p.world, false, &mut field, sea, v);
+        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, p.world, false, &mut field, sea, None, v);
     }
     // Ruling IH's end-of-run coast guard (`generate_terrain_inner`, `land_at_remap`), only with the remap on.
     // The land the remap kept is read from the pre-erosion world's final field, which went through the same
@@ -2843,7 +2843,7 @@ fn late_belt_breach(p: &WorldParams, sea: f64, field: &mut [f32], volcanic_field
     let (gw, gh) = (p.gw, p.gh);
     let tune = cartalith_terrain::orogen::OrogenTuning::default();
     let belt: Vec<u8> = cartalith_engine::orogen_belt_weight(p).iter().map(|&b| u8::from(b >= tune.dissect_pin_below)).collect();
-    let flank = flank_mask_from_volcanic_field(volcanic_field, gw, gh);
+    let flank = flank_mask_from_volcanic_field(volcanic_field, gw, gh, false);
     let n = gw * gh;
     let mut open_sea = vec![false; n];
     let mut stack: Vec<usize> = (0..n)
@@ -2876,7 +2876,7 @@ fn late_belt_breach(p: &WorldParams, sea: f64, field: &mut [f32], volcanic_field
         })
         .collect();
     let max_depth = cartalith_terrain::geology::m_to_norm(tune.breach_max_depth_m, sea, p.peak_m);
-    cartalith_terrain::orogen::breach_belt_pits(gw, gh, field, &mask, sea, max_depth);
+    cartalith_terrain::orogen::breach_belt_pits(gw, gh, false, field, &mask, sea, max_depth);
 }
 
 /// The pre-erosion world: carve off, every pass off. `generate_terrain_inner`

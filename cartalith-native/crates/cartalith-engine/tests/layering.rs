@@ -1016,7 +1016,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 2571 + 24: OG-11a's L-05 test, and `AtlasFields::build` taking its inputs one by one so that a test can call it.
     // + 2: R1.5 C-8 (as `lib.rs`).
     ("export_raster.rs", 2597),
-    ("export_session.rs", 2112),
+    // + 16: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the export session.
+    ("export_session.rs", 2128),
     ("export_stream.rs", 931),
     // +4 and +6: the re-record notes of the dome cap (Ruling LC item 35), comments only. +4 and +6 again: those of the seam
     // fixes and the maths calls (RX-07, RX-08, FX-10b/c; Ruling LC items 32 and 37).
@@ -1074,7 +1075,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +42: R1.5 C-5 (REFACTOR_PLAN.md): the snapshot carries whether the world's volcanoes were aged, its fingerprint reads
     // their years, and the test of it. The law itself is in `cartalith_terrain::volcano_age`.
     // +39: R1.5 SW-1, a world records how its volcanoes were stamped: `LithoSource::of`, and the test that the tiles follow the years.
-    ("lod_worker.rs", 3894),
+    // +21: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the tiles.
+    ("lod_worker.rs", 3915),
     ("measure_bridge.rs", 1185),
     // 587 + 2: R1.5 FX-08a (as `regen_keep.rs`).
     ("name_style_bridge.rs", 589),
@@ -1132,7 +1134,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("sea_live_bridge.rs", 306),
     ("sea_site_census.rs", 677),
     // Test-only: the app passes the seam fixes their `wrap` (RX-07, RX-08).
-    ("seam_wiring_tests.rs", 112),
+    // + 25: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line under the Sample panel, and the cone the other two share.
+    ("seam_wiring_tests.rs", 137),
     ("selection.rs", 390),
     // 516 + 4: R1.5 FX-08a (as `regen_keep.rs`).
     ("story_bridge.rs", 520),

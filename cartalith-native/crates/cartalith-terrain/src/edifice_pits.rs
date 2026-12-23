@@ -65,6 +65,8 @@ pub struct RecoveredEdifice {
 pub struct EdificeFrame {
     pub gw: usize,
     pub gh: usize,
+    /// The frame goes round a planet: an edifice over the date line is one ([`Self::from_volcanic_field`]).
+    pub wrap: bool,
     pub edifices: Vec<RecoveredEdifice>,
     /// Index into `edifices`, or [`EdificeFrame::NONE`].
     pub owner: Vec<u32>,
@@ -75,6 +77,11 @@ pub struct EdificeFrame {
 /// fractional centre, so 1.5 leaves a cell to spare for a peak an overlapping
 /// edifice shifted. A labelled judgement.
 const AGE_MATCH_CELLS: f64 = 1.5;
+
+/// `x` as a place at `from` sees it: with `wrap`, a planet `gw` cells round, by the nearer way.
+fn seen_from(from: f64, x: f64, gw: usize, wrap: bool) -> f64 {
+    if wrap { crate::volcano_attr::beside(x, from, gw) } else { x }
+}
 
 impl EdificeFrame {
     /// No edifice owns this cell. Not an index.
@@ -87,7 +94,11 @@ impl EdificeFrame {
     /// toward its centre. An edifice whose radius cannot be recovered (fewer
     /// than three cells in the radius band) is dropped and its cells are
     /// owned by nothing -- no stand-in radius.
-    pub fn from_volcanic_field(v: &[f32], gw: usize, gh: usize) -> Self {
+    ///
+    /// `wrap` (OG-11b, `WorldParams::seam_fit`; a planet whose stamps went on over the date line): the ascent goes on over it
+    /// too. Without it the far half of such an edifice climbs to the map's edge and is recovered as a second volcano that
+    /// stands there. Must be `false` for a planet stamped without the switch, where nothing stands over the line.
+    pub fn from_volcanic_field(v: &[f32], gw: usize, gh: usize, wrap: bool) -> Self {
         let n = gw * gh;
         assert!(v.len() >= n, "EdificeFrame: short volcanic_field");
         // "Not yet assigned" in the peak-of table, kept distinct from `NONE` (`u32::MAX`, a cell with no edifice), so a cell already resolved to "no edifice" is not walked up the gradient again.
@@ -113,11 +124,12 @@ impl EdificeFrame {
                 let mut best = (v[c], c);
                 for dy in -1i64..=1 {
                     for dx in -1i64..=1 {
-                        let (xx, yy) = (x + dx, y + dy);
-                        if (dx, dy) == (0, 0) || xx < 0 || yy < 0 || xx as usize >= gw || yy as usize >= gh {
+                        let yy = y + dy;
+                        let Some(xx) = crate::volcano_kinds::column(x + dx, gw, wrap) else { continue };
+                        if (dx, dy) == (0, 0) || yy < 0 || yy as usize >= gh {
                             continue;
                         }
-                        let j = yy as usize * gw + xx as usize;
+                        let j = yy as usize * gw + xx;
                         if v[j] > best.0 {
                             best = (v[j], j);
                         }
@@ -143,7 +155,7 @@ impl EdificeFrame {
             let t = 1.0 - v[i] as f64 / vp;
             if (0.2..=0.9).contains(&t) {
                 let (px, py) = ((p as usize % gw) as f64, (p as usize / gw) as f64);
-                let d = ((i % gw) as f64 - px).hypot((i / gw) as f64 - py);
+                let d = (seen_from(px, (i % gw) as f64, gw, wrap) - px).hypot((i / gw) as f64 - py);
                 est.entry(p).or_default().push(d / t);
             }
         }
@@ -160,7 +172,7 @@ impl EdificeFrame {
             edifices.push(RecoveredEdifice { cx, cy, r, salt: (p as i32).wrapping_mul(2_654_435_761u32 as i32) ^ 0x5eed, furrows: 1.0 });
         }
         let owner = peak_of.iter().map(|p| index.get(p).copied().unwrap_or(EdificeFrame::NONE)).collect();
-        EdificeFrame { gw, gh, edifices, owner }
+        EdificeFrame { gw, gh, wrap, edifices, owner }
     }
 
     /// This frame with each edifice's furrows as deep as its own years cut
@@ -180,7 +192,7 @@ impl EdificeFrame {
             let near = rows
                 .iter()
                 .filter(|p| !matches!(p.kind, Some(Dome | Maar | FloodBasalt)))
-                .map(|p| ((p.cx - e.cx).hypot(p.cy - e.cy), p))
+                .map(|p| ((seen_from(e.cx, p.cx, self.gw, self.wrap) - e.cx).hypot(p.cy - e.cy), p))
                 .filter(|(d, _)| *d <= AGE_MATCH_CELLS)
                 .min_by(|a, b| a.0.total_cmp(&b.0));
             if let Some(w) = near.and_then(|(_, p)| crate::volcano_age::weathering_of(p)) {
@@ -190,12 +202,17 @@ impl EdificeFrame {
         self
     }
 
+    /// `x` as `e` sees it: with [`Self::wrap`] by the nearer way round.
+    pub fn seen_from(&self, e: &RecoveredEdifice, x: f64) -> f64 {
+        seen_from(e.cx, x, self.gw, self.wrap)
+    }
+
     /// The edifice owning the coarse cell nearest `(cx, cy)`, if any.
     pub fn owner_near(&self, cx: f64, cy: f64) -> Option<&RecoveredEdifice> {
         if self.gw == 0 || self.gh == 0 || !(cx.is_finite() && cy.is_finite()) {
             return None;
         }
-        let x = (cx.round().max(0.0) as usize).min(self.gw - 1);
+        let x = if self.wrap { cx.round().rem_euclid(self.gw as f64) as usize % self.gw } else { (cx.round().max(0.0) as usize).min(self.gw - 1) };
         let y = (cy.round().max(0.0) as usize).min(self.gh - 1);
         match self.owner[y * self.gw + x] {
             EdificeFrame::NONE => None,
@@ -224,15 +241,15 @@ pub const SUMMIT_T: f64 = 0.4;
 /// `volcanic_field` alone: [`FLANK_CALDERA`] within [`SUMMIT_T`] of a
 /// recovered edifice's radius from its centre (the summit depression, never
 /// filled), [`FLANK_FLANK`] on the rest of a recovered edifice, [`FLANK_NONE`]
-/// elsewhere.
-pub fn flank_mask_from_volcanic_field(v: &[f32], gw: usize, gh: usize) -> Vec<u8> {
-    let f = EdificeFrame::from_volcanic_field(v, gw, gh);
+/// elsewhere. `wrap` is [`EdificeFrame::from_volcanic_field`]'s.
+pub fn flank_mask_from_volcanic_field(v: &[f32], gw: usize, gh: usize, wrap: bool) -> Vec<u8> {
+    let f = EdificeFrame::from_volcanic_field(v, gw, gh, wrap);
     (0..gw * gh)
         .map(|i| match f.owner[i] {
             EdificeFrame::NONE => FLANK_NONE,
             k => {
                 let e = &f.edifices[k as usize];
-                if ((i % gw) as f64 - e.cx).hypot((i / gw) as f64 - e.cy) < SUMMIT_T * e.r {
+                if (f.seen_from(e, (i % gw) as f64) - e.cx).hypot((i / gw) as f64 - e.cy) < SUMMIT_T * e.r {
                     FLANK_CALDERA
                 } else {
                     FLANK_FLANK
@@ -255,8 +272,10 @@ pub fn flank_mask_from_volcanic_field(v: &[f32], gw: usize, gh: usize) -> Vec<u8
 /// depression (never filled) and [`FLANK_NONE`] elsewhere. Returns
 /// `(cells raised, largest raise)`.
 ///
+/// `wrap` (OG-11b, F-04): on a planet a flank cell in the first or last column drains over the date line, not off the map.
+///
 /// What it must never do: lower a cell, or touch a cell that is not a flank.
-pub fn fill_edifice_flank_pits(gw: usize, gh: usize, field: &mut [f32], flank: &[u8]) -> (usize, f32) {
+pub fn fill_edifice_flank_pits(gw: usize, gh: usize, wrap: bool, field: &mut [f32], flank: &[u8]) -> (usize, f32) {
     let n = gw * gh;
     assert!(field.len() >= n && flank.len() >= n, "fill_edifice_flank_pits: short field");
     let mut closed = vec![false; n];
@@ -271,10 +290,7 @@ pub fn fill_edifice_flank_pits(gw: usize, gh: usize, field: &mut [f32], flank: &
     // which the classifier still pooled -- flank pits on 24601 fell 372 -> 39
     // but its 1-3-cell edifice lakes only 170 -> 103. A 4-connected drain also
     // drains 8-connected.
-    let nb = |i: usize| -> [Option<usize>; 4] {
-        let (x, y) = (i % gw, i / gw);
-        [(x > 0).then(|| i - 1), (x + 1 < gw).then(|| i + 1), (y > 0).then(|| i - gw), (y + 1 < gh).then(|| i + gw)]
-    };
+    let nb = |i: usize| crate::orogen::beside4(i, gw, gh, wrap);
     // Seeds: the fixed ground around the region -- every non-flank cell that
     // touches a flank (the plain at the toe, a caldera inside the rim) -- and
     // flank cells on the map edge, which drain off the map. Seeding the
@@ -319,9 +335,9 @@ pub fn fill_edifice_flank_pits(gw: usize, gh: usize, field: &mut [f32], flank: &
 /// under `VolcanismParams::fill_edifice_pits`: rebuild the flank mask from
 /// `volcanic_field`, then fill. Returns [`fill_edifice_flank_pits`]'s counts.
 /// A world with no edifice (an all-zero `volcanic_field`) is left untouched.
-pub fn fill_edifice_pits(gw: usize, gh: usize, field: &mut [f32], volcanic_field: &[f32]) -> (usize, f32) {
-    let m = flank_mask_from_volcanic_field(volcanic_field, gw, gh);
-    fill_edifice_flank_pits(gw, gh, field, &m)
+pub fn fill_edifice_pits(gw: usize, gh: usize, wrap: bool, field: &mut [f32], volcanic_field: &[f32]) -> (usize, f32) {
+    let m = flank_mask_from_volcanic_field(volcanic_field, gw, gh, wrap);
+    fill_edifice_flank_pits(gw, gh, wrap, field, &m)
 }
 
 /// The pooled depth the water-body classifier needs before it calls an
@@ -377,6 +393,10 @@ pub struct DryCraters {
 ///
 /// `wrap` (LC-32, `WorldParams::seam_fit`; a planet only): the edifices were stamped across the date line, so a crater there is
 /// dried on both sides.
+///
+/// `open_sea` (OG-11b, F-14; [`crate::open_sea`]) is where water ends besides the map's edge. Without it, on a world whose ocean touches
+/// no edge row, the flood comes over land and reads every pool as high as the lowest way in from the pole: a crater
+/// floor was then raised over its own rim. `None` is the edge rows alone.
 #[allow(clippy::too_many_arguments)] // the map, the two ways it goes round, the sea and the table
 pub fn dry_active_craters(
     gw: usize,
@@ -385,6 +405,7 @@ pub fn dry_active_craters(
     wrap: bool,
     field: &mut [f32],
     sea_level: f64,
+    open_sea: Option<&[bool]>,
     edifices: &[crate::PlacedEdifice],
 ) -> DryCraters {
     use crate::volcano_attr::{activity, summit_zone_t, Activity, VolcanoIndex};
@@ -429,6 +450,9 @@ pub fn dry_active_craters(
             seed(y * gw, &mut closed, &mut heap);
             seed(y * gw + gw - 1, &mut closed, &mut heap);
         }
+    }
+    for i in (0..n).filter(|&i| open_sea.is_some_and(|o| o[i]) && f64::from(field[i]) < sea_level) {
+        seed(i, &mut closed, &mut heap);
     }
     // The open sea: below-sea cells 4-connected to a seeded edge cell.
     let mut stack: Vec<usize> = (0..n).filter(|&i| closed[i] && (field[i] as f64) < sea_level).collect();
@@ -518,7 +542,7 @@ mod tests {
     fn the_frame_takes_each_rows_age() {
         use crate::{EdificeKind, PlacedEdifice, VolcanicSetting};
         let (gw, gh) = (160usize, 110usize);
-        let f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh);
+        let f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh, false);
         assert!(f.edifices.iter().all(|e| e.furrows == 1.0));
         let row = |cx: f64, cy: f64, kind: EdificeKind, years: Option<f64>| PlacedEdifice {
             setting: VolcanicSetting::Arc, cx, cy, r: 20.0, h: 0.2, kind: Some(kind), age: 0.2, years, crater: None, rift_bearing: None,
@@ -541,7 +565,7 @@ mod tests {
     #[test]
     fn frame_recovers_centres_and_radii() {
         let (gw, gh) = (160usize, 110usize);
-        let f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh);
+        let f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh, false);
         assert_eq!(f.edifices.len(), 2, "{:?}", f.edifices);
         let a = f.edifices.iter().find(|e| (e.cx - 40.0).abs() < 1.0).expect("cone at 40,40");
         let b = f.edifices.iter().find(|e| (e.cx - 110.0).abs() < 1.0).expect("cone at 110,60");
@@ -554,7 +578,7 @@ mod tests {
     #[test]
     fn rebuilt_flank_mask_protects_the_summit() {
         let (gw, gh) = (160usize, 110usize);
-        let m = flank_mask_from_volcanic_field(&two_cones(gw, gh), gw, gh);
+        let m = flank_mask_from_volcanic_field(&two_cones(gw, gh), gw, gh, false);
         assert_eq!(m[40 * gw + 40], FLANK_CALDERA, "centre");
         assert_eq!(m[40 * gw + 51], FLANK_CALDERA, "t = 0.37");
         assert_eq!(m[40 * gw + 58], FLANK_FLANK, "t = 0.6");
@@ -573,14 +597,14 @@ mod tests {
         f[pit] = 0.4;
         let mut mask = vec![FLANK_FLANK; gw * gh];
         let mut g = f.clone();
-        let (raised, most) = fill_edifice_flank_pits(gw, gh, &mut g, &mask);
+        let (raised, most) = fill_edifice_flank_pits(gw, gh, false, &mut g, &mask);
         assert_eq!(raised, 1, "only the pit is below its spill");
         // Its lowest neighbour is at x = 2 (0.52, as the f32 sum above makes it).
         assert_eq!(g[pit], f32::from_bits(f[3 * gw + 2].to_bits() + 1));
         assert!((most - (g[pit] - 0.4)).abs() < 1e-7);
         mask[pit] = FLANK_CALDERA;
         let mut h = f.clone();
-        fill_edifice_flank_pits(gw, gh, &mut h, &mask);
+        fill_edifice_flank_pits(gw, gh, false, &mut h, &mask);
         assert_eq!(h[pit], 0.4, "a caldera is never filled");
     }
 
@@ -602,7 +626,7 @@ mod tests {
         f[3 * gw + 1] = 0.5;
         f[3 * gw] = 0.5;
         let mask = vec![FLANK_FLANK; gw * gh];
-        fill_edifice_flank_pits(gw, gh, &mut f, &mask);
+        fill_edifice_flank_pits(gw, gh, false, &mut f, &mask);
         for y in 2..5 {
             for x in 2..5 {
                 let i = y * gw + x;
@@ -627,7 +651,7 @@ mod tests {
         field[flank_pit] -= 0.05;
         field[summit_pit] -= 0.05;
         let before = field.clone();
-        let (raised, _) = fill_edifice_pits(gw, gh, &mut field, &v);
+        let (raised, _) = fill_edifice_pits(gw, gh, false, &mut field, &v);
         assert!(raised >= 1, "nothing was filled");
         let nb = [flank_pit - 1, flank_pit + 1, flank_pit - gw, flank_pit + gw];
         assert!(nb.iter().any(|&j| field[j] < field[flank_pit]), "the flank pit still has no lower neighbour");
@@ -639,7 +663,7 @@ mod tests {
             }
         }
         let mut g = before.clone();
-        assert_eq!(fill_edifice_pits(gw, gh, &mut g, &vec![0f32; gw * gh]), (0, 0.0));
+        assert_eq!(fill_edifice_pits(gw, gh, false, &mut g, &vec![0f32; gw * gh]), (0, 0.0));
         assert_eq!(g, before);
     }
 }
