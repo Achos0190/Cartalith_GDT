@@ -59,7 +59,7 @@ The fixes of 2026-12-23 added none.
 
 `right_dock.gd` (the tab and what the dock does with it), `regenerate_cards.gd` (`fill_waiting`, `place_of`, `_item`), `dcc_shell.gd`
 (`phone_show_list_sheet`, `phone_lower_right_sheet`, one line in `_toggle_dock`), `tool_overlay.gd` (`place_ring`), `app.gd` (`open_waiting_list`, `_after_run`,
-`_on_element_tapped`).
+`_on_element_tapped`). Since the fixes also `engine_bridge.gd` (`_own_icon`), `viewport_host.gd` (`move_view_to`, `_measure_marks_3d`), `view3d.gd` (`move_view_to`, `card_rect`).
 
 ## The faults of its check, mended (2026-12-23)
 
@@ -69,10 +69,10 @@ The fixes of 2026-12-23 added none.
 |---|---|---|
 | 1 | The report names an icon by its place in the list, which every deletion deals anew. `EngineBridge` notes these icons at the end of the run and finds each again by its art and its point; it goes along with a move, an Undo and a turned map. Gone, its row is flat. No change to the engine or the save. Marks were also ringed half a cell beside their point | leg `marks`: 7 of 12 |
 | 9 | the list hears that marks were edited and reads its places again | the same leg |
-| 2 | the list has a state of its own beside the panel's, on every form (`export_waiting`, `import_waiting`), and a new dock takes a left-over ring off the map. The same line mends "closed from behind EVENTS" | leg `form`: desktop 5 of 12, tablet 5 of 15, phone 2 of 11 |
+| 2 | the list has a state of its own beside the panel's, on every form (`export_waiting`, `import_waiting`), and its ring is set again from it. The panel's own state no longer names the list's tab, which mends "closed from behind EVENTS" | leg `form`: desktop 5 of 12, tablet 5 of 15, phone 2 of 11 |
 | 3 | what was seen is kept without the cell (`RegenerateCards.seen_key`) | leg `turned`: the list opened |
 | 4 | showing the sheet afresh hides it first, and a hidden sheet ended the list; told apart now. The scroll is kept by entry, not by px, since the other width gives other heights | leg `beside`, phone: 2 |
-| 5 | the 3D view's marks draw the ring as well, and the camera moves there | leg `threed`, windowed: 2 of 12 |
+| 5 | the 3D view's marks draw the ring as well, and the camera moves there, nearer only where it must: it cannot leave the map | leg `threed`, windowed: 2 of 12 |
 | 6, 7 | the map had to cover the sheet's part of the view too, so a place stayed under it and the row zoomed in to free it. It has to cover only the free part now (`ViewportHost.move_view_to`, `within`), and the zoom is never touched. A left dock over the map counts as covered. How much map a small phone leaves is as it was: 45 px high at 320 x 568 with CIVIL open | leg `small`: desktop 1, tablet 3, phone 5 |
 | 8 | no row is pressable while the map is not shown | leg `planner`, tablet: 1 |
 | the five mutants | leg `rest` | the mutants themselves |
@@ -83,7 +83,8 @@ The fixes of 2026-12-23 added none.
 
 Taken by the app itself (`tools/_waitpics_probe.gd`): desktop 1600 x 900, tablet 1280 x 800, phone 1080 x 2340 at density 2.8125; a world of 800 km, 512 x 328 cells, with a
 colder north, so that 79 settlements lose their place; 74 or 10 of them edited. Each sheet: 10 rows before and after, 74 rows before and after, a row pressed, a town put down
-with the settlement tool while the list is open. The rivers are the app's own: along them the ink stands out at 92 of 100 points, 40 px beside them at 19 to 49 (coasts count).
+with the settlement tool while the list is open. The rivers are the app's own: along them the ink stands out at 86 to 93 of 100 points, 40 px beside them at 20 to 47 (coasts count).
+Taken again after the fixes: only the last two pictures of each sheet changed, because the map now moves there without a change of zoom.
 Judged by script (`tools/sheets.py`, `logs/sheets.txt`): no text of the list overlaps another or leaves the dock, every text at least 5.9 : 1 as drawn (the old card's title was 3.7 : 1).
 **Nobody has looked at them.**
 
@@ -91,18 +92,21 @@ Judged by script (`tools/sheets.py`, `logs/sheets.txt`): no text of the list ove
 
 | Check | Result |
 |---|---|
-| `_regenflow_probe`, all legs, windowed, real input | desktop 457, tablet 529, phone (393 x 852) 530 checks, none failed |
+| `_regenflow_probe`, all legs, windowed, real input | after the fixes desktop 527, tablet 611, phone (393 x 852) 601 checks, none failed; before them 457, 529, 530 |
 | its new leg `beside` | with 74 rows open: zoom (wheel, pinch), pan, a town picked, a town put down, the first and last row shown, a measurement and back, the dock collapsed, the phone turned and turned back, two runs. On a phone on its side (852 x 393), without a window: 50 checks, none failed |
+| `tools/view3d_pick_drive.gd` (the 3D view's marks and picks), after the fixes | desktop: pass. Phone: 12 checks pass, then the drive stops half way with exit 1; the shell from before the fixes stops at the same place |
 | GT-func | the four lines the base already had, nothing else; GT-has: the expected set |
-| `_shellc` 42, `_shellf` 6 | pass on three forms |
+| `_shellc` 42, `_shellf` 6 | pass on three forms, before and after the fixes |
 | `cartalith-godot` | 2 528 passed, 0 failed, 199 ignored; `cartalith-engine --test layering` 13 passed |
 | GT-frame, `factionhub` and `declutter`, desktop and phone, against the base's shell on the same library | **prints FAIL**: 65 frames, 63 the same; in two phone frames 3 pixels of one letter differ by 1 of 255. Below |
 
 **The three pixels.** They are repeatable (three runs of three; the base never), so not noise. `dcc_shell.gd` alone brings them, though nothing added there runs in that probe. An unused variable and
 a function nobody calls, added to the base's `dcc_shell.gd`, bring exactly the same three (`logs/frame_bisect.txt`, `tools/frame_bisect.sh`). So they follow the script file and not what it does.
 
-**Mutants**, 16 of 16 killed, control green, without a window (`logs/mutants.txt`, `tools/mutants.py`). `list_over_the_map_again` puts the card back: 4 checks red. One survived at first
-(the list not read again after a run); the probe now holds it.
+**Mutants**, 33 of 33 killed, control green, without a window (`logs/mutants.txt`, `tools/mutants.py`): the first 16, the check's five survivors, 12 for the fixes.
+`list_over_the_map_again` puts the card back: 4 checks red. Three new ones survived at first; two showed lines that did nothing, which are gone, one a missing check.
+The check's own probe without a window, legs `swap turn icons pinned small users narrow edge again putback`: two lines are still red, both by their premise. `icons` asks a row read
+before the deletion, which the list no longer holds; `users` on the tablet presses a row behind the planner, where none is pressable now.
 
 **Not run:** Android's own touch, the full suite and GT-world (the verifier's; nothing generated changed), clippy, GT-save, a device, the GPU arm.
 
