@@ -1097,10 +1097,12 @@ were routed over the depression-filled surface — and belongs here because it i
 a property of *these* grids, not of the parameters (which may since have
 moved).
 
-**`gen.causal_tail`, `crater.own_age`, `volc.age_weathering`** (booleans in `params.json` → `cartalith`, refactor R1.5 SW-1, 2026-12-23). Generation
-fixes: the order of the last stages, and how craters and volcanoes wear. **The exception to "an absent key means off":** they are on after
+**`gen.causal_tail`, `crater.own_age`, `volc.age_weathering`, `gen.seam_fit`, `gen.largest_sea_open`** (booleans in `params.json` → `cartalith`,
+refactor R1.5, 2026-12-23). Generation fixes: the order of the last stages, how craters and volcanoes wear, a planet's land at its date line, and which
+sea is open sea on a regional map. **The exception to "an absent key means off":** they are on after
 opening any project, also one that lacks them or says `false`, and the next save writes `true`. They apply at the next regenerate; opening a project
-never changes its stored land. A stored `true` therefore does not say how that land was made (`geology.volcanoes_aged`, §8.4, does, for the volcanoes).
+never changes its stored land. A stored `true` therefore does not say how that land was made (`geology.volcanoes_aged`, §8.4, does, for the volcanoes; whether a volcano stands over a
+planet's date line is read from its marks in `volcanic_field`).
 
 **`lake_balance`** (a boolean in `params.json` → `cartalith`, owner Ruling ET,
 2026-11-12). Whether the world's lakes are classified by the per-basin water
@@ -3394,8 +3396,11 @@ another format.)
 Unchanged, and for reason 2 taken to its conclusion: the atlas is the *whole
 map* baked to a chosen depth, ahead of time, as colour PNGs, and it belongs
 outside the project file — keyed so that reopening the same world finds it.
-`project.json` carries `world.seed`, `world.origin` and the grid dimensions,
-which is everything that cache key needs.
+`project.json` carries `world.seed`, `world.origin` and the grid dimensions.
+Since 2026-12-23 (refactor R1.5, AK-1) the key also holds a digest of the
+heights (`bake_bridge::field_digest`), which a save restores bit for bit from
+its heightmap, so a reopened project still finds its atlas and a regenerated
+one with other land does not. Every key written before that date is orphaned.
 
 ### 16.2 Settlement placement inputs
 

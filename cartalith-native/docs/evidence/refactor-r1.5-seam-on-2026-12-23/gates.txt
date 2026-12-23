@@ -1,0 +1,15 @@
+14:29:08 HEAD 81e24c2f4, uncommitted under crates: 0
+14:29:16 cartalith-hydrology: 94 passed, 0 failed, 0 ignored in 3 binaries
+14:29:22 cartalith-terrain: 641 passed, 0 failed, 0 ignored in 6 binaries
+14:32:24 cartalith-engine: 434 passed, 0 failed, 13 ignored in 22 binaries
+14:35:02 cartalith-civ: 1617 passed, 0 failed, 33 ignored in 16 binaries
+14:36:02 cartalith-knowledge: 100 passed, 0 failed, 1 ignored in 3 binaries
+14:43:19 cartalith-godot: 2553 passed, 0 failed, 207 ignored in 18 binaries
+14:43:35 stage graph with trace: 15 passed, 0 failed, 0 ignored in 1 binaries
+14:45:17 stage references, both orders: 13 passed, 0 failed, 0 ignored in 1 binaries
+14:45:19 GT-switch app_defaults against R0: > WorldParams.causal_tail: true > WorldParams.rebound_lifts_beds: false > WorldParams.seam_fit: true > WorldParams.largest_sea_open: true > WorldParams.volc: VolcanismParams.age_weathering: true > WorldParams.crater: CraterParams.own_age: true > WorldParams.civ: CivParams.rock_column: false 
+14:45:21 GT-switch engine_defaults against R0: > WorldParams.causal_tail: false > WorldParams.rebound_lifts_beds: false > WorldParams.seam_fit: false > WorldParams.largest_sea_open: false > WorldParams.volc: VolcanismParams.age_weathering: false > WorldParams.crater: CraterParams.own_age: false > WorldParams.civ: CivParams.rock_column: false 
+14:45:22 GT-switch not_offered against R0: > gen.causal_tail > crater.own_age > volc.age_weathering > gen.seam_fit > gen.largest_sea_open 
+14:45:24 GT-switch params_table_get against R0: > gen.causal_tail|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1 > gen.seam_fit|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1 > gen.largest_sea_open|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1 > volc.age_weathering|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1 > crater.own_age|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1 
+14:46:05 clippy exit 0, 984 warnings, 0 lines with error
+14:46:05 done

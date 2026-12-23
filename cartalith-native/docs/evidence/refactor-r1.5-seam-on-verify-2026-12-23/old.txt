@@ -1,0 +1,8 @@
+OLD|planet|0|warnings []|opened against made: the same|switches after opening true true|settings again equal a new world's|regenerated against a new world: the same|new against old land: 523532 cells
+OLD|planet|1|warnings []|opened against made: the same|switches after opening true true|settings again equal a new world's|regenerated against a new world: the same|new against old land: 524281 cells
+OLD|planet|2|warnings []|opened against made: the same|switches after opening true true|settings again equal a new world's|regenerated against a new world: the same|new against old land: 523130 cells
+OLD|planet|3|warnings []|opened against made: the same|switches after opening true true|settings again equal a new world's|regenerated against a new world: the same|new against old land: 524086 cells
+OLD|region|4|warnings []|opened against made: the same|switches after opening true true|settings again equal a new world's|regenerated against a new world: the same|new against old land: 0 cells
+OLD|region|5|warnings []|opened against made: the same|switches after opening true true|settings again equal a new world's|regenerated against a new world: the same|new against old land: 0 cells
+OLD|region|7|warnings []|opened against made: the same|switches after opening true true|settings again equal a new world's|regenerated against a new world: the same|new against old land: 0 cells
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1697 filtered out; finished in 77.41s

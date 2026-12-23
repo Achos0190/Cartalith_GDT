@@ -1963,9 +1963,13 @@ func refresh_note(present := false) -> void:
 		var prow := HBoxContainer.new()
 		prow.name = "NotePopRow"
 		prow.alignment = BoxContainer.ALIGNMENT_END
-		var pb := DccWidgets.action(prow, "Pop out" if PopoutHost.supported() else "Open in a window", note_pop_out)
+		var pb: Button
+		if PopoutHost.supported():
+			pb = PopoutHost.pop_out_button(prow, note_pop_out)
+		else:
+			pb = DccWidgets.action(prow, "Open in a window", note_pop_out)
+			pb.tooltip_text = "Opens this note in the vault window and, where the system allows, moves that window out of the main one for a second screen. The note keeps autosaving; this tab says where it went."
 		pb.name = "NotePopOut"
-		pb.tooltip_text = "Opens this note in the vault window and, where the system allows, moves that window out of the main one for a second screen. The note keeps autosaving; this tab says where it went."
 		DccWidgets.pad(_note_head, 8, 2, 8, 2).add_child(prow)
 	if present and app.vault_window.is_docked():
 		app.vault_window._refocus_editor.call_deferred()

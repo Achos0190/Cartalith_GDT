@@ -1,0 +1,13 @@
+wmv-newworld_x_t800: PASS exit=0 wall=11s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false tablet=true window (1280, 800) units (1280.0, 800.0) scale 1.0
+  MEAS newworld size (1040, 764) at (120, 36) needs (1040.0, 89.0) faults []
+  MEAS newworld button 'Cancel' [P: (792.0, 711.0), S: (60.0, 44.0)] whole=true
+  MEAS newworld button 'Generate world' [P: (856.0, 711.0), S: (119.0, 44.0)] whole=true
+  MEAS newworld scroller @ScrollContainer@200 [P: (10.0, 10.0), S: (660.0, 690.0)] follows the focus=false range 690 of 721 bar shown=true
+  MEAS newworld scroller @ScrollContainer@201 [P: (686.0, 10.0), S: (344.0, 690.0)] follows the focus=false range 678 of 1627 bar shown=true
+  MEAS newworld Tab went through 1 controls; 0 had the focus out of sight: 
+  MEAS newworld finger over @ScrollContainer@200: scrolled to 31
+  MEAS newworld wheel over @ScrollContainer@200: scrolled to 31
+  MEAS newworld finger over @ScrollContainer@201: scrolled to 444
+  MEAS newworld wheel over @ScrollContainer@201: scrolled to 84
+  RESULT PASS  checks=3 fails=0

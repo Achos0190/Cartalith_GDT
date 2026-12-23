@@ -1,0 +1,226 @@
+== desktop_fold
+CLOSEBTN FAIL  dark, Share project [Save project as]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.074
+CLOSEBTN FAIL  dark, Player map [Export map image · Player map]: nothing covers its frame  -- { "left": 598, "right": 598, "top": 618, "bottom": 618 } of (620, 600), frame (1.0, 1.0, 1.0, 0.16) on (0
+CLOSEBTN FAIL  dark, Search [Search]: nothing covers its frame  -- { "left": 478, "right": 478, "top": 438, "bottom": 438 } of (440, 480), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784, 1.0),
+CLOSEBTN FAIL  dark, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: its content fits  -- (465.0, 575.0) in (760, 560)
+CLOSEBTN FAIL  dark, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: nothing covers its frame  -- { "left": 558, "right": 558, "top": 758, "bottom": 758 } of (760, 560), frame (1.0, 1.0, 1.0, 0.1) 
+CLOSEBTN FAIL  dark, Open pack in library [Open pack in library]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (1.0, 1.0, 1.0, 0.16) on (0
+CLOSEBTN FAIL  dark, Pack report [Pack report · 3 findings]: nothing covers its frame  -- { "left": 270, "right": 270, "top": 460, "bottom": 460 } of (482, 292), frame (1.0, 1.0, 1.0, 0.16) on (0.070
+CLOSEBTN FAIL  dark, Compare pack with library [Compare pack with library]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (1.0, 1.0, 1.0, 0
+CLOSEBTN FAIL  dark, Pack metadata [Pack metadata]: nothing covers its frame  -- { "left": 235, "right": 235, "top": 378, "bottom": 378 } of (380, 237), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745,
+CLOSEBTN FAIL  dark, Validate pack [Validation · 2 warnings]: nothing covers its frame  -- { "left": 221, "right": 221, "top": 400, "bottom": 400 } of (422, 243), frame (1.0, 1.0, 1.0, 0.16) on (0.07
+CLOSEBTN FAIL  dark, Export pack .zip [Export without a licence]: nothing covers its frame  -- { "left": 171, "right": 171, "top": 380, "bottom": 380 } of (402, 193), frame (1.0, 1.0, 1.0, 0.16) on (0
+CLOSEBTN FAIL  dark, Landmark types [Landmark types]: nothing covers its frame  -- { "left": 598, "right": 598, "top": 618, "bottom": 618 } of (620, 600), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.074
+CLOSEBTN FAIL  dark, Factions [Factions]: nothing covers its frame  -- { "left": 618, "right": 618, "top": 878, "bottom": 878 } of (880, 620), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784, 1
+CLOSEBTN FAIL  dark, Markdown vault [Markdown vault]: nothing covers its frame  -- { "left": 718, "right": 718, "top": 558, "bottom": 558 } of (560, 720), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.074
+CLOSEBTN FAIL  dark, World data tables [World data]: nothing covers its frame  -- { "left": 618, "right": 618, "top": 758, "bottom": 758 } of (760, 620), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745
+CLOSEBTN FAIL  dark, Name styles [Name styles]: nothing covers its frame  -- { "left": 698, "right": 698, "top": 1058, "bottom": 1058 } of (1060, 700), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 
+CLOSEBTN FAIL  dark, Label manager [Label manager]: nothing covers its frame  -- { "left": 758, "right": 758, "top": 1178, "bottom": 1178 } of (1180, 760), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.07
+CLOSEBTN FAIL  dark, Settlement types [Settlement types]: nothing covers its frame  -- { "left": 558, "right": 558, "top": 898, "bottom": 898 } of (900, 560), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0
+CLOSEBTN FAIL  dark, Generation rules [⌧ GENERATION RULES]: nothing covers its frame  -- { "left": 658, "right": 658, "top": 978, "bottom": 978 } of (980, 660), frame (1.0, 1.0, 1.0, 0.16) on (0.070
+CLOSEBTN FAIL  dark, Check frozen towns [Check frozen towns]: nothing covers its frame  -- { "left": 258, "right": 258, "top": 558, "bottom": 558 } of (560, 260), frame (1.0, 1.0, 1.0, 0.16) on (0.070
+CLOSEBTN FAIL  dark, Re-lay all frozen towns [Check frozen towns]: nothing covers its frame  -- { "left": 258, "right": 258, "top": 558, "bottom": 558 } of (560, 260), frame (1.0, 1.0, 1.0, 0.16) on (
+CLOSEBTN FAIL  dark, Journey planner [Journey planner · no route]: nothing covers its frame  -- { "left": 798, "right": 798, "top": 1278, "bottom": 1278 } of (1280, 800), frame (1.0, 1.0, 1.0, 0.16) 
+CLOSEBTN FAIL  dark, Travel library [⧉ TRAVEL LIBRARY]: nothing covers its frame  -- { "left": 778, "right": 778, "top": 1178, "bottom": 1178 } of (1180, 780), frame (1.0, 1.0, 1.0, 0.16) on (0.0706
+CLOSEBTN FAIL  dark, Conflicts [Conflicts]: nothing covers its frame  -- { "left": 538, "right": 538, "top": 858, "bottom": 858 } of (860, 540), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784,
+CLOSEBTN FAIL  dark, Quick bar [Quick bar]: nothing covers its frame  -- { "left": 658, "right": 658, "top": 818, "bottom": 818 } of (820, 660), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784,
+CLOSEBTN FAIL  dark, Keyboard shortcuts [Keyboard shortcuts]: nothing covers its frame  -- { "left": 518, "right": 518, "top": 558, "bottom": 558 } of (560, 520), frame (1.0, 1.0, 1.0, 0.16) on (0.070
+CLOSEBTN FAIL  dark, Basic [Force 3D Basic?]: nothing covers its frame  -- { "left": 218, "right": 218, "top": 458, "bottom": 458 } of (460, 220), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.078
+CLOSEBTN FAIL  dark, Full [Force 3D Full?]: nothing covers its frame  -- { "left": 218, "right": 218, "top": 458, "bottom": 458 } of (460, 220), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784,
+CLOSEBTN FAIL  dark, Forget layout [Forget layout]: nothing covers its frame  -- { "left": 138, "right": 138, "top": 358, "bottom": 358 } of (360, 140), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745,
+CLOSEBTN FAIL  dark, Credits & academic principles [Credits & academic principles]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 718, "bottom": 718 } of (720, 640), frame (1.0, 1.0
+CLOSEBTN FAIL  dark, Generation info [Generation info]: nothing covers its frame  -- { "left": 478, "right": 478, "top": 558, "bottom": 558 } of (560, 480), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0
+CLOSEBTN FAIL  dark, About [About Cartalith]: nothing covers its frame  -- { "left": 98, "right": 98, "top": 258, "bottom": 258 } of (260, 100), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784,
+CLOSEBTN FAIL  dark, Change locations [Storage locations]: nothing covers its frame  -- { "left": 338, "right": 338, "top": 678, "bottom": 678 } of (680, 340), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 
+CLOSEBTN FAIL  dark, start screen [Open project]: nothing covers its frame  -- { "left": 758, "right": 758, "top": 1178, "bottom": 1178 } of (1180, 760), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745
+CLOSEBTN FAIL  dark, save browser [Save project as]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745
+CLOSEBTN FAIL  dark, assistant settings [Assistant]: nothing covers its frame  -- { "left": 758, "right": 758, "top": 558, "bottom": 558 } of (560, 760), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745
+CLOSEBTN FAIL  dark, regenerate [Regenerate this world?]: nothing covers its frame  -- { "left": 160, "right": 160, "top": 440, "bottom": 440 } of (462, 182), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0
+CLOSEBTN FAIL  dark, center [Center landmasses]: nothing covers its frame  -- { "left": 241, "right": 241, "top": 440, "bottom": 440 } of (462, 263), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.
+CLOSEBTN FAIL  dark, confirm [Confirm]: nothing covers its frame  -- { "left": 98, "right": 98, "top": 378, "bottom": 378 } of (380, 100), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784, 1.0),
+CLOSEBTN FAIL  dark, prompt [Name]: nothing covers its frame  -- { "left": 98, "right": 98, "top": 358, "bottom": 358 } of (360, 100), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784, 1.0), rea
+CLOSEBTN FAIL  dark, popped out [Factions]: nothing covers its frame  -- { "left": 618, "right": 618, "top": 878, "bottom": 878 } of (880, 620), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784,
+CLOSEBTN FAIL  dark, popped out [Settlement types]: nothing covers its frame  -- { "left": 558, "right": 558, "top": 898, "bottom": 898 } of (900, 560), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745,
+CLOSEBTN FAIL  dark, popped out [⌧ GENERATION RULES]: nothing covers its frame  -- { "left": 658, "right": 658, "top": 978, "bottom": 978 } of (980, 660), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0
+CLOSEBTN FAIL  dark, popped out [Markdown vault]: nothing covers its frame  -- { "left": 718, "right": 718, "top": 758, "bottom": 758 } of (760, 720), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0
+CLOSEBTN FAIL  dark, popped out [Journey planner · no route]: nothing covers its frame  -- { "left": 798, "right": 798, "top": 1278, "bottom": 1278 } of (1280, 800), frame (1.0, 1.0, 1.0, 0.16) on (0
+CLOSEBTN FAIL  light, Share project [Save project as]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.980
+CLOSEBTN FAIL  light, Player map [Export map image · Player map]: nothing covers its frame  -- { "left": 598, "right": 598, "top": 618, "bottom": 618 } of (620, 600), frame (0.0, 0.0, 0.0, 0.2) on (0
+CLOSEBTN FAIL  light, Search [Search]: nothing covers its frame  -- { "left": 478, "right": 478, "top": 438, "bottom": 438 } of (440, 480), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.9686, 1.0),
+CLOSEBTN FAIL  light, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: its content fits  -- (465.0, 575.0) in (760, 560)
+CLOSEBTN FAIL  light, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: nothing covers its frame  -- { "left": 558, "right": 558, "top": 758, "bottom": 758 } of (760, 560), frame (0.0, 0.0, 0.0, 0.14
+CLOSEBTN FAIL  light, Open pack in library [Open pack in library]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (0.0, 0.0, 0.0, 0.2) on (0
+CLOSEBTN FAIL  light, Pack report [Pack report · 3 findings]: nothing covers its frame  -- { "left": 270, "right": 270, "top": 460, "bottom": 460 } of (482, 292), frame (0.0, 0.0, 0.0, 0.2) on (0.984
+CLOSEBTN FAIL  light, Compare pack with library [Compare pack with library]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (0.0, 0.0, 0.0, 
+CLOSEBTN FAIL  light, Pack metadata [Pack metadata]: nothing covers its frame  -- { "left": 235, "right": 235, "top": 378, "bottom": 378 } of (380, 237), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804,
+CLOSEBTN FAIL  light, Validate pack [Validation · 2 warnings]: nothing covers its frame  -- { "left": 221, "right": 221, "top": 400, "bottom": 400 } of (422, 243), frame (0.0, 0.0, 0.0, 0.2) on (0.98
+CLOSEBTN FAIL  light, Export pack .zip [Export without a licence]: nothing covers its frame  -- { "left": 171, "right": 171, "top": 380, "bottom": 380 } of (402, 193), frame (0.0, 0.0, 0.0, 0.2) on (0
+CLOSEBTN FAIL  light, Landmark types [Landmark types]: nothing covers its frame  -- { "left": 598, "right": 598, "top": 618, "bottom": 618 } of (620, 600), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.980
+CLOSEBTN FAIL  light, Factions [Factions]: nothing covers its frame  -- { "left": 618, "right": 618, "top": 878, "bottom": 878 } of (880, 620), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.9686, 1
+CLOSEBTN FAIL  light, Markdown vault [Markdown vault]: nothing covers its frame  -- { "left": 718, "right": 718, "top": 758, "bottom": 758 } of (760, 720), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.980
+CLOSEBTN FAIL  light, World data tables [World data]: nothing covers its frame  -- { "left": 618, "right": 618, "top": 758, "bottom": 758 } of (760, 620), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804
+CLOSEBTN FAIL  light, Name styles [Name styles]: nothing covers its frame  -- { "left": 698, "right": 698, "top": 1058, "bottom": 1058 } of (1060, 700), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 
+CLOSEBTN FAIL  light, Label manager [Label manager]: nothing covers its frame  -- { "left": 758, "right": 758, "top": 1178, "bottom": 1178 } of (1180, 760), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.98
+CLOSEBTN FAIL  light, Settlement types [Settlement types]: nothing covers its frame  -- { "left": 558, "right": 558, "top": 898, "bottom": 898 } of (900, 560), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0
+CLOSEBTN FAIL  light, Generation rules [⌧ GENERATION RULES]: nothing covers its frame  -- { "left": 658, "right": 658, "top": 978, "bottom": 978 } of (980, 660), frame (0.0, 0.0, 0.0, 0.2) on (0.984
+CLOSEBTN FAIL  light, Check frozen towns [Check frozen towns]: nothing covers its frame  -- { "left": 258, "right": 258, "top": 558, "bottom": 558 } of (560, 260), frame (0.0, 0.0, 0.0, 0.2) on (0.984
+CLOSEBTN FAIL  light, Re-lay all frozen towns [Check frozen towns]: nothing covers its frame  -- { "left": 258, "right": 258, "top": 558, "bottom": 558 } of (560, 260), frame (0.0, 0.0, 0.0, 0.2) on (
+CLOSEBTN FAIL  light, Journey planner [Journey planner · no route]: nothing covers its frame  -- { "left": 798, "right": 798, "top": 1278, "bottom": 1278 } of (1280, 800), frame (0.0, 0.0, 0.0, 0.2) 
+CLOSEBTN FAIL  light, Travel library [⧉ TRAVEL LIBRARY]: nothing covers its frame  -- { "left": 778, "right": 778, "top": 1178, "bottom": 1178 } of (1180, 780), frame (0.0, 0.0, 0.0, 0.2) on (0.9843
+CLOSEBTN FAIL  light, Conflicts [Conflicts]: nothing covers its frame  -- { "left": 538, "right": 538, "top": 858, "bottom": 858 } of (860, 540), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.9686,
+CLOSEBTN FAIL  light, Quick bar [Quick bar]: nothing covers its frame  -- { "left": 658, "right": 658, "top": 818, "bottom": 818 } of (820, 660), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.9686,
+CLOSEBTN FAIL  light, Keyboard shortcuts [Keyboard shortcuts]: nothing covers its frame  -- { "left": 518, "right": 518, "top": 558, "bottom": 558 } of (560, 520), frame (0.0, 0.0, 0.0, 0.2) on (0.984
+CLOSEBTN FAIL  light, Forget layout [Forget layout]: nothing covers its frame  -- { "left": 138, "right": 138, "top": 358, "bottom": 358 } of (360, 140), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804,
+CLOSEBTN FAIL  light, Credits & academic principles [Credits & academic principles]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 718, "bottom": 718 } of (720, 640), frame (0.0, 0.
+CLOSEBTN FAIL  light, Generation info [Generation info]: nothing covers its frame  -- { "left": 478, "right": 478, "top": 558, "bottom": 558 } of (560, 480), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9
+CLOSEBTN FAIL  light, About [About Cartalith]: nothing covers its frame  -- { "left": 98, "right": 98, "top": 258, "bottom": 258 } of (260, 100), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.9686,
+CLOSEBTN FAIL  light, Change locations [Storage locations]: nothing covers its frame  -- { "left": 338, "right": 338, "top": 678, "bottom": 678 } of (680, 340), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 
+CLOSEBTN FAIL  light, start screen [Open project]: nothing covers its frame  -- { "left": 758, "right": 758, "top": 1178, "bottom": 1178 } of (1180, 760), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804
+CLOSEBTN FAIL  light, new world [New world]: its content fits  -- (1020.0, 755.0) in (1000, 780)
+CLOSEBTN FAIL  light, new world [New world]: nothing covers its frame  -- { "left": 778, "right": 778, "top": 998, "bottom": 998 } of (1000, 780), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.9686
+CLOSEBTN FAIL  light, save browser [Save project as]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804
+CLOSEBTN FAIL  light, assistant settings [Assistant]: nothing covers its frame  -- { "left": 758, "right": 758, "top": 558, "bottom": 558 } of (560, 760), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804
+CLOSEBTN FAIL  light, regenerate [Regenerate this world?]: nothing covers its frame  -- { "left": 160, "right": 160, "top": 440, "bottom": 440 } of (462, 182), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0
+CLOSEBTN FAIL  light, center [Center landmasses]: nothing covers its frame  -- { "left": 241, "right": 241, "top": 440, "bottom": 440 } of (462, 263), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.
+CLOSEBTN FAIL  light, confirm [Confirm]: nothing covers its frame  -- { "left": 98, "right": 98, "top": 378, "bottom": 378 } of (380, 100), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.9686, 1.0),
+CLOSEBTN FAIL  light, prompt [Name]: nothing covers its frame  -- { "left": 98, "right": 98, "top": 358, "bottom": 358 } of (360, 100), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.9686, 1.0), rea
+RESULT FAIL  checks=350 fails=85
+== desktop_knew
+RESULT PASS  checks=360 fails=0
+== tablet_fold
+CLOSEBTN FAIL  dark, Share project [Save project as]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.074
+CLOSEBTN FAIL  dark, Player map [Export map image · Player map]: nothing covers its frame  -- { "left": 598, "right": 598, "top": 618, "bottom": 618 } of (620, 600), frame (1.0, 1.0, 1.0, 0.16) on (0
+CLOSEBTN FAIL  dark, Search [Search]: nothing covers its frame  -- { "left": 478, "right": 478, "top": 438, "bottom": 438 } of (440, 480), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784, 1.0),
+CLOSEBTN FAIL  dark, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: its content fits  -- (504.0, 622.0) in (760, 566)
+CLOSEBTN FAIL  dark, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: nothing covers its frame  -- { "left": 564, "right": 564, "top": 758, "bottom": 758 } of (760, 566), frame (1.0, 1.0, 1.0, 0.1) 
+CLOSEBTN FAIL  dark, Open pack in library [Open pack in library]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (1.0, 1.0, 1.0, 0.16) on (0
+CLOSEBTN FAIL  dark, Pack report [Pack report · 3 findings]: nothing covers its frame  -- { "left": 286, "right": 286, "top": 460, "bottom": 460 } of (482, 308), frame (1.0, 1.0, 1.0, 0.16) on (0.070
+CLOSEBTN FAIL  dark, Compare pack with library [Compare pack with library]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (1.0, 1.0, 1.0, 0
+CLOSEBTN FAIL  dark, Pack metadata [Pack metadata]: nothing covers its frame  -- { "left": 291, "right": 291, "top": 378, "bottom": 378 } of (380, 297), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745,
+CLOSEBTN FAIL  dark, Validate pack [Validation · 2 warnings]: nothing covers its frame  -- { "left": 237, "right": 237, "top": 400, "bottom": 400 } of (422, 259), frame (1.0, 1.0, 1.0, 0.16) on (0.07
+CLOSEBTN FAIL  dark, Export pack .zip [Export without a licence]: nothing covers its frame  -- { "left": 187, "right": 187, "top": 380, "bottom": 380 } of (402, 209), frame (1.0, 1.0, 1.0, 0.16) on (0
+CLOSEBTN FAIL  dark, Landmark types [Landmark types]: nothing covers its frame  -- { "left": 598, "right": 598, "top": 618, "bottom": 618 } of (620, 600), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.074
+CLOSEBTN FAIL  dark, Factions [Factions]: nothing covers its frame  -- { "left": 618, "right": 618, "top": 878, "bottom": 878 } of (880, 620), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784, 1
+CLOSEBTN FAIL  dark, Markdown vault [Markdown vault]: nothing covers its frame  -- { "left": 718, "right": 718, "top": 558, "bottom": 558 } of (560, 720), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.074
+CLOSEBTN FAIL  dark, World data tables [World data]: nothing covers its frame  -- { "left": 616, "right": 618, "top": 756, "bottom": 758 } of (760, 620), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745
+CLOSEBTN FAIL  dark, Name styles [Name styles]: nothing covers its frame  -- { "left": 698, "right": 698, "top": 1058, "bottom": 1058 } of (1060, 700), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 
+CLOSEBTN FAIL  dark, Label manager [Label manager]: nothing covers its frame  -- { "left": 758, "right": 758, "top": 1178, "bottom": 1178 } of (1180, 760), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.07
+CLOSEBTN FAIL  dark, Settlement types [Settlement types]: nothing covers its frame  -- { "left": 558, "right": 558, "top": 898, "bottom": 898 } of (900, 560), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0
+CLOSEBTN FAIL  dark, Generation rules [⌧ GENERATION RULES]: nothing covers its frame  -- { "left": 658, "right": 658, "top": 978, "bottom": 978 } of (980, 660), frame (1.0, 1.0, 1.0, 0.16) on (0.070
+CLOSEBTN FAIL  dark, Check frozen towns [Check frozen towns]: nothing covers its frame  -- { "left": 258, "right": 258, "top": 558, "bottom": 558 } of (560, 260), frame (1.0, 1.0, 1.0, 0.16) on (0.070
+CLOSEBTN FAIL  dark, Re-lay all frozen towns [Check frozen towns]: nothing covers its frame  -- { "left": 258, "right": 258, "top": 558, "bottom": 558 } of (560, 260), frame (1.0, 1.0, 1.0, 0.16) on (
+CLOSEBTN FAIL  dark, Travel library [⧉ TRAVEL LIBRARY]: nothing covers its frame  -- { "left": 762, "right": 762, "top": 1178, "bottom": 1178 } of (1180, 764), frame (1.0, 1.0, 1.0, 0.16) on (0.0706
+CLOSEBTN FAIL  dark, Conflicts [Conflicts]: nothing covers its frame  -- { "left": 538, "right": 538, "top": 858, "bottom": 858 } of (860, 540), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784,
+CLOSEBTN FAIL  dark, Quick bar [Quick bar]: its content fits  -- (725.0, 681.0) in (820, 660)
+CLOSEBTN FAIL  dark, Quick bar [Quick bar]: nothing covers its frame  -- { "left": 658, "right": 658, "top": 818, "bottom": 818 } of (820, 660), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784,
+CLOSEBTN FAIL  dark, Keyboard shortcuts [Keyboard shortcuts]: nothing covers its frame  -- { "left": 518, "right": 518, "top": 558, "bottom": 558 } of (560, 520), frame (1.0, 1.0, 1.0, 0.16) on (0.070
+CLOSEBTN FAIL  dark, Basic [Force 3D Basic?]: nothing covers its frame  -- { "left": 218, "right": 218, "top": 458, "bottom": 458 } of (460, 220), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.078
+CLOSEBTN FAIL  dark, Full [Force 3D Full?]: nothing covers its frame  -- { "left": 218, "right": 218, "top": 458, "bottom": 458 } of (460, 220), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784,
+CLOSEBTN FAIL  dark, Forget layout [Forget layout]: nothing covers its frame  -- { "left": 177, "right": 177, "top": 358, "bottom": 358 } of (360, 179), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745,
+CLOSEBTN FAIL  dark, Credits & academic principles [Credits & academic principles]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 718, "bottom": 718 } of (720, 640), frame (1.0, 1.0
+CLOSEBTN FAIL  dark, Generation info [Generation info]: nothing covers its frame  -- { "left": 478, "right": 478, "top": 558, "bottom": 558 } of (560, 480), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0
+CLOSEBTN FAIL  dark, About [About Cartalith]: nothing covers its frame  -- { "left": 109, "right": 109, "top": 258, "bottom": 258 } of (260, 111), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.078
+CLOSEBTN FAIL  dark, Change locations [Storage locations]: nothing covers its frame  -- { "left": 338, "right": 338, "top": 678, "bottom": 678 } of (680, 340), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 
+CLOSEBTN FAIL  dark, save browser [Save project as]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745
+CLOSEBTN FAIL  dark, assistant settings [Assistant]: nothing covers its frame  -- { "left": 758, "right": 758, "top": 558, "bottom": 558 } of (560, 760), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745
+CLOSEBTN FAIL  dark, regenerate [Regenerate this world?]: nothing covers its frame  -- { "left": 176, "right": 176, "top": 440, "bottom": 440 } of (462, 198), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0
+CLOSEBTN FAIL  dark, center [Center landmasses]: nothing covers its frame  -- { "left": 274, "right": 274, "top": 440, "bottom": 440 } of (462, 296), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.
+CLOSEBTN FAIL  dark, confirm [Confirm]: nothing covers its frame  -- { "left": 98, "right": 98, "top": 378, "bottom": 378 } of (380, 100), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784, 1.0),
+CLOSEBTN FAIL  dark, prompt [Name]: nothing covers its frame  -- { "left": 98, "right": 98, "top": 358, "bottom": 358 } of (360, 100), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784, 1.0), rea
+CLOSEBTN FAIL  light, Share project [Save project as]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.980
+CLOSEBTN FAIL  light, Player map [Export map image · Player map]: nothing covers its frame  -- { "left": 598, "right": 598, "top": 618, "bottom": 618 } of (620, 600), frame (0.0, 0.0, 0.0, 0.2) on (0
+CLOSEBTN FAIL  light, Search [Search]: nothing covers its frame  -- { "left": 478, "right": 478, "top": 438, "bottom": 438 } of (440, 480), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.9686, 1.0),
+CLOSEBTN FAIL  light, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: its content fits  -- (504.0, 622.0) in (760, 566)
+CLOSEBTN FAIL  light, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: nothing covers its frame  -- { "left": 564, "right": 564, "top": 758, "bottom": 758 } of (760, 566), frame (0.0, 0.0, 0.0, 0.14
+CLOSEBTN FAIL  light, Open pack in library [Open pack in library]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (0.0, 0.0, 0.0, 0.2) on (0
+CLOSEBTN FAIL  light, Pack report [Pack report · 3 findings]: nothing covers its frame  -- { "left": 286, "right": 286, "top": 460, "bottom": 460 } of (482, 308), frame (0.0, 0.0, 0.0, 0.2) on (0.984
+CLOSEBTN FAIL  light, Compare pack with library [Compare pack with library]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (0.0, 0.0, 0.0, 
+CLOSEBTN FAIL  light, Pack metadata [Pack metadata]: nothing covers its frame  -- { "left": 295, "right": 295, "top": 378, "bottom": 378 } of (380, 297), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804,
+CLOSEBTN FAIL  light, Validate pack [Validation · 2 warnings]: nothing covers its frame  -- { "left": 237, "right": 237, "top": 400, "bottom": 400 } of (422, 259), frame (0.0, 0.0, 0.0, 0.2) on (0.98
+CLOSEBTN FAIL  light, Export pack .zip [Export without a licence]: nothing covers its frame  -- { "left": 187, "right": 187, "top": 380, "bottom": 380 } of (402, 209), frame (0.0, 0.0, 0.0, 0.2) on (0
+CLOSEBTN FAIL  light, Landmark types [Landmark types]: nothing covers its frame  -- { "left": 598, "right": 598, "top": 618, "bottom": 618 } of (620, 600), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.980
+CLOSEBTN FAIL  light, Factions [Factions]: nothing covers its frame  -- { "left": 618, "right": 618, "top": 878, "bottom": 878 } of (880, 620), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.9686, 1
+CLOSEBTN FAIL  light, Markdown vault [Markdown vault]: nothing covers its frame  -- { "left": 718, "right": 718, "top": 758, "bottom": 758 } of (760, 720), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.980
+CLOSEBTN FAIL  light, World data tables [World data]: nothing covers its frame  -- { "left": 618, "right": 618, "top": 758, "bottom": 758 } of (760, 620), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804
+CLOSEBTN FAIL  light, Name styles [Name styles]: nothing covers its frame  -- { "left": 698, "right": 698, "top": 1058, "bottom": 1058 } of (1060, 700), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 
+CLOSEBTN FAIL  light, Label manager [Label manager]: nothing covers its frame  -- { "left": 758, "right": 758, "top": 1178, "bottom": 1178 } of (1180, 760), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.98
+CLOSEBTN FAIL  light, Settlement types [Settlement types]: nothing covers its frame  -- { "left": 558, "right": 558, "top": 898, "bottom": 898 } of (900, 560), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0
+CLOSEBTN FAIL  light, Generation rules [⌧ GENERATION RULES]: nothing covers its frame  -- { "left": 658, "right": 658, "top": 978, "bottom": 978 } of (980, 660), frame (0.0, 0.0, 0.0, 0.2) on (0.984
+CLOSEBTN FAIL  light, Check frozen towns [Check frozen towns]: nothing covers its frame  -- { "left": 258, "right": 258, "top": 558, "bottom": 558 } of (560, 260), frame (0.0, 0.0, 0.0, 0.2) on (0.984
+CLOSEBTN FAIL  light, Re-lay all frozen towns [Check frozen towns]: nothing covers its frame  -- { "left": 258, "right": 258, "top": 558, "bottom": 558 } of (560, 260), frame (0.0, 0.0, 0.0, 0.2) on (
+CLOSEBTN FAIL  light, Travel library [⧉ TRAVEL LIBRARY]: nothing covers its frame  -- { "left": 762, "right": 762, "top": 1178, "bottom": 1178 } of (1180, 764), frame (0.0, 0.0, 0.0, 0.2) on (0.9843
+CLOSEBTN FAIL  light, Conflicts [Conflicts]: nothing covers its frame  -- { "left": 538, "right": 538, "top": 858, "bottom": 858 } of (860, 540), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.9686,
+CLOSEBTN FAIL  light, Quick bar [Quick bar]: its content fits  -- (725.0, 681.0) in (820, 660)
+CLOSEBTN FAIL  light, Quick bar [Quick bar]: nothing covers its frame  -- { "left": 658, "right": 658, "top": 818, "bottom": 818 } of (820, 660), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.9686,
+CLOSEBTN FAIL  light, Keyboard shortcuts [Keyboard shortcuts]: nothing covers its frame  -- { "left": 518, "right": 518, "top": 558, "bottom": 558 } of (560, 520), frame (0.0, 0.0, 0.0, 0.2) on (0.984
+CLOSEBTN FAIL  light, Full [Force 3D Full?]: nothing covers its frame  -- { "left": 218, "right": 218, "top": 458, "bottom": 458 } of (460, 220), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.9686,
+CLOSEBTN FAIL  light, Forget layout [Forget layout]: nothing covers its frame  -- { "left": 177, "right": 177, "top": 358, "bottom": 358 } of (360, 179), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804,
+CLOSEBTN FAIL  light, Credits & academic principles [Credits & academic principles]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 718, "bottom": 718 } of (720, 640), frame (0.0, 0.
+CLOSEBTN FAIL  light, Generation info [Generation info]: nothing covers its frame  -- { "left": 478, "right": 478, "top": 558, "bottom": 558 } of (560, 480), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9
+CLOSEBTN FAIL  light, About [About Cartalith]: nothing covers its frame  -- { "left": 109, "right": 109, "top": 258, "bottom": 258 } of (260, 111), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.968
+CLOSEBTN FAIL  light, Change locations [Storage locations]: nothing covers its frame  -- { "left": 338, "right": 338, "top": 678, "bottom": 678 } of (680, 340), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 
+CLOSEBTN FAIL  light, new world [New world]: its content fits  -- (1032.0, 795.0) in (1000, 764)
+CLOSEBTN FAIL  light, new world [New world]: nothing covers its frame  -- { "left": 762, "right": 762, "top": 998, "bottom": 998 } of (1000, 764), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.9686
+CLOSEBTN FAIL  light, save browser [Save project as]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804
+CLOSEBTN FAIL  light, assistant settings [Assistant]: nothing covers its frame  -- { "left": 758, "right": 758, "top": 558, "bottom": 558 } of (560, 760), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804
+CLOSEBTN FAIL  light, regenerate [Regenerate this world?]: nothing covers its frame  -- { "left": 176, "right": 176, "top": 440, "bottom": 440 } of (462, 198), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0
+CLOSEBTN FAIL  light, center [Center landmasses]: nothing covers its frame  -- { "left": 274, "right": 274, "top": 440, "bottom": 440 } of (462, 296), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.
+CLOSEBTN FAIL  light, confirm [Confirm]: nothing covers its frame  -- { "left": 98, "right": 98, "top": 378, "bottom": 378 } of (380, 100), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.9686, 1.0),
+CLOSEBTN FAIL  light, prompt [Name]: nothing covers its frame  -- { "left": 98, "right": 98, "top": 358, "bottom": 358 } of (360, 100), frame (0.0, 0.0, 0.0, 0.2) on (0.9843, 0.9804, 0.9686, 1.0), rea
+RESULT FAIL  checks=305 fails=79
+== tablet_hnew
+RESULT PASS  checks=310 fails=0
+== phone_hold
+CLOSEBTN FAIL  dark, Share project [Save project as]: its content fits  -- (395.0, 400.0) in (393, 832)
+CLOSEBTN FAIL  dark, Share project [Save project as]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.074
+CLOSEBTN FAIL  dark, Player map [Export map image · Player map]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0
+CLOSEBTN FAIL  dark, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.1) 
+CLOSEBTN FAIL  dark, Open pack in library [Open pack in library]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0
+CLOSEBTN FAIL  dark, Pack report [Pack report · 3 findings]: nothing covers its frame  -- { "left": 810, "right": 810, "top": 371, "bottom": 371 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.070
+CLOSEBTN FAIL  dark, Compare pack with library [Compare pack with library]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0
+CLOSEBTN FAIL  dark, Pack metadata [Pack metadata]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745,
+CLOSEBTN FAIL  dark, Validate pack [Validation · 2 warnings]: its content fits  -- (422.0, 279.0) in (393, 832)
+CLOSEBTN FAIL  dark, Validate pack [Validation · 2 warnings]: nothing covers its frame  -- { "left": 810, "right": 810, "top": 371, "bottom": 371 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.07
+CLOSEBTN FAIL  dark, Export pack .zip [Export without a licence]: nothing covers its frame  -- { "left": 810, "right": 810, "top": 371, "bottom": 371 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0
+CLOSEBTN FAIL  dark, Landmark types [Landmark types]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.074
+CLOSEBTN FAIL  dark, Factions [Factions]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784, 1
+CLOSEBTN FAIL  dark, Markdown vault [Markdown vault]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.074
+CLOSEBTN FAIL  dark, World data tables [World data]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745
+CLOSEBTN FAIL  dark, Name styles [Name styles]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0
+CLOSEBTN FAIL  dark, Label manager [Label manager]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745,
+CLOSEBTN FAIL  dark, Settlement types [Settlement types]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0
+CLOSEBTN FAIL  dark, Generation rules [⌧ GENERATION RULES]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.070
+CLOSEBTN FAIL  dark, Check frozen towns [Check frozen towns]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.070
+CLOSEBTN FAIL  dark, Re-lay all frozen towns [Check frozen towns]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (
+CLOSEBTN FAIL  dark, Travel library [⧉ TRAVEL LIBRARY]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0
+CLOSEBTN FAIL  dark, Conflicts [Conflicts]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784,
+CLOSEBTN FAIL  dark, Quick bar [Quick bar]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784,
+CLOSEBTN FAIL  dark, Keyboard shortcuts [Keyboard shortcuts]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.070
+CLOSEBTN FAIL  dark, Basic [Force 3D Basic?]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.078
+CLOSEBTN FAIL  dark, Full [Force 3D Full?]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784,
+CLOSEBTN FAIL  dark, Forget layout [Forget layout]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745,
+CLOSEBTN FAIL  dark, Credits & academic principles [Credits & academic principles]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0
+CLOSEBTN FAIL  dark, Generation info [Generation info]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0
+CLOSEBTN FAIL  dark, About [About Cartalith]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.078
+CLOSEBTN FAIL  dark, Change locations [Storage locations]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 
+CLOSEBTN FAIL  dark, start screen [Cartalith]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.07
+CLOSEBTN FAIL  dark, new world [New world]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784,
+CLOSEBTN FAIL  dark, save browser [Save project as]: its content fits  -- (395.0, 400.0) in (393, 832)
+CLOSEBTN FAIL  dark, save browser [Save project as]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745
+CLOSEBTN FAIL  dark, assistant [Assistant]: its content fits  -- (343.0, 895.0) in (393, 832)
+CLOSEBTN FAIL  dark, assistant [Assistant]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784,
+CLOSEBTN FAIL  dark, assistant settings [Assistant]: its content fits  -- (425.0, 150.0) in (393, 832)
+CLOSEBTN FAIL  dark, assistant settings [Assistant]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745
+CLOSEBTN FAIL  dark, regenerate [Regenerate this world?]: nothing covers its frame  -- { "left": 810, "right": 810, "top": 371, "bottom": 371 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0
+CLOSEBTN FAIL  dark, center [Center landmasses]: nothing covers its frame  -- { "left": 810, "right": 810, "top": 371, "bottom": 371 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.
+CLOSEBTN FAIL  dark, confirm [Confirm]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784, 1.0
+CLOSEBTN FAIL  dark, prompt [Name]: nothing covers its frame  -- { "left": 830, "right": 830, "top": 391, "bottom": 391 } of (393, 832), frame (1.0, 1.0, 1.0, 0.16) on (0.0706, 0.0745, 0.0784, 1.0), r
+RESULT FAIL  checks=157 fails=44
+== phone_knew
+CLOSEBTN FAIL  dark, Share project [Save project as]: its content fits  -- (395.0, 400.0) in (393, 832)
+CLOSEBTN FAIL  dark, Validate pack [Validation · 2 warnings]: its content fits  -- (422.0, 279.0) in (393, 832)
+CLOSEBTN FAIL  dark, Validate pack [Validation · 2 warnings]: nothing covers its frame  -- { "right": 98 } of (393, 832), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0
+CLOSEBTN FAIL  dark, save browser [Save project as]: its content fits  -- (395.0, 400.0) in (393, 832)
+CLOSEBTN FAIL  dark, assistant [Assistant]: its content fits  -- (343.0, 895.0) in (393, 832)
+CLOSEBTN FAIL  dark, assistant settings [Assistant]: its content fits  -- (425.0, 150.0) in (393, 832)
+RESULT FAIL  checks=124 fails=6

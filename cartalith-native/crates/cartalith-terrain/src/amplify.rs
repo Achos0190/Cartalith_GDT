@@ -278,6 +278,9 @@ pub struct KmZoomDetail {
     /// The soft limit on the summed excursion, in normalised height (see
     /// "The excursion cap" above). `f64::INFINITY` is none.
     pub cap: f64,
+    /// How far the **amplitude** is held under the cap before the noise is multiplied in, `0..=1` ([`km_amp_hold`]):
+    /// `0` leaves it to [`soft_cap`] alone, `1` holds it at [`KM_AMP_HOLD_CAPS`] caps. See [`km_detail_delta`].
+    pub amp_hold: f64,
 }
 
 /// [`KmZoomDetail::octave_gain`]'s shipped value -- `H = 1`, the self-similar
@@ -336,6 +339,22 @@ pub const ZOOM_DETAIL_KM_NYQUIST_MARGIN: f64 = 1.0;
 /// (bar B7). `cartalith-godot`'s `render::zoom_detail_km_law` sets
 /// [`KmZoomDetail::cap`] from it and the world's sea level.
 pub const ZOOM_DETAIL_KM_CAP_FRAC: f64 = 0.1;
+
+/// The amplitude, in caps, that [`KmZoomDetail::amp_hold`] holds the law to: **4**, from the octave sum's own spread
+/// (400 000 samples of [`KmOctavePlan::sum`]'s model, `docs/evidence/refactor-r1.5-look-2026-12-23/README.md`: rms 0.126,
+/// 99.9 % under 0.365). At four caps no point comes within 5 % of the cap and 2 % come over 0.8 of it, so a bump keeps its top;
+/// at six 1 %, at eight 6 % and at twelve, what a planet's mountains asked for, 24 % lie flat against it. Less than four gives
+/// away relief for nothing.
+pub const KM_AMP_HOLD_CAPS: f64 = 4.0;
+
+/// [`KmZoomDetail::amp_hold`] for a map of `l` kilometres a coarse cell: `0` up to two anchor cells
+/// ([`ZOOM_DETAIL_REF_CELL_KM`], so an 800 km map on 2 048 or on 1 024 cells keeps the look the owner approved, bit for bit),
+/// rising smoothly over the next two doublings to `1` from eight (3.1 km a cell), a planet's 19.6 km well inside
+/// (Ruling LC item 47: planet mountains without flat tops, maps of 800 km as they are). The two ends are a labelled
+/// judgement; between them a 3 200 km map on 2 048 cells gets half.
+pub fn km_amp_hold(l: f64) -> f64 {
+    if l.is_finite() && l > 0.0 { smooth01(((l / ZOOM_DETAIL_REF_CELL_KM).log2() - 1.0) * 0.5) } else { 0.0 }
+}
 
 /// Per-octave rotation of the noise lattice, in radians: `2π / φ²`
 /// (≈ 137.5°, the golden angle). Value noise is built on an axis-aligned
@@ -491,11 +510,17 @@ pub fn soft_cap(x: f64, cap: f64) -> f64 {
 /// the octave shape `sum` ([`km_zoom_detail_sum`]) times `strength ·
 /// relief_gain · rho · max(relief, relief_floor)`, soft-capped at
 /// [`KmZoomDetail::cap`], times the shore fade on the refined height `base`.
+///
+/// On a coarse map the amplitude itself is first held under [`KM_AMP_HOLD_CAPS`] caps ([`KmZoomDetail::amp_hold`]). Without
+/// that a planet's mountains asked for up to 12 caps, and the `tanh` turned every bump into a plateau at the cap.
 /// `relief` is [`km_local_relief`]; `rho` the caller's [`Roughness`] (`1.0`
 /// when none). Written out in [`KmZoomDetail`]'s doc.
 #[inline]
 pub fn km_detail_delta(sum: f64, relief: f64, rho: f64, base: f64, sea: f64, km: &KmZoomDetail) -> f64 {
-    let amp = km.strength * km.relief_gain * rho * js_max(relief, km.relief_floor);
+    let mut amp = km.strength * km.relief_gain * rho * js_max(relief, km.relief_floor);
+    if km.amp_hold > 0.0 {
+        amp += (soft_cap(amp, KM_AMP_HOLD_CAPS * km.cap) - amp) * km.amp_hold;
+    }
     let shore = smooth01((base - sea) / ZOOM_DETAIL_KM_SHORE_BAND);
     soft_cap(sum * amp, km.cap) * shore
 }
@@ -1972,7 +1997,7 @@ mod tests {
     /// The shipped law at one cell size, every other field literal (no cap,
     /// unit strength, so the tests read the shape and the amplitude directly).
     fn km_at(km_per_cell: f64) -> KmZoomDetail {
-        KmZoomDetail { km_per_cell, octave_gain: 0.5, strength: 1.0, relief_gain: 11.0, relief_floor: 0.00153, max_octaves: 14, nyquist_margin: 1.0, cap: f64::INFINITY }
+        KmZoomDetail { km_per_cell, octave_gain: 0.5, strength: 1.0, relief_gain: 11.0, relief_floor: 0.00153, max_octaves: 14, nyquist_margin: 1.0, cap: f64::INFINITY, amp_hold: 0.0 }
     }
 
     /// Octave `j` of the shape, written out independently of
@@ -2149,6 +2174,24 @@ mod tests {
         assert!(close(soft_cap(-0.02, 0.01), -0.01 * 2.0f64.tanh()));
         assert_eq!(soft_cap(0.7, f64::INFINITY), 0.7);
         assert_eq!(soft_cap(0.7, 0.0), 0.7);
+    }
+
+    /// Protects: planet mountains without flat tops (Ruling LC item 47) -- on a planet's cells a bump taller than 99.9 % of
+    /// them (an octave sum of 0.365) stays under 0.9 of the cap on ground of any relief, where without the hold it is cut off
+    /// flat at the cap; an 800 km map (0.390625 km a cell, and 0.78125 on half the grid) is the same float with and without; and
+    /// more relief still gives more. MUTATION: `KM_AMP_HOLD_CAPS` 4.0 -> 20.0 turns the first check red.
+    #[test]
+    fn a_planets_bumps_keep_their_tops_and_a_regions_do_not_move() {
+        let up = 0.9;
+        let planet = KmZoomDetail { strength: 2.0, cap: 0.031, amp_hold: km_amp_hold(40_075.0 / 2048.0), ..km_at(19.57) };
+        let cut = KmZoomDetail { amp_hold: 0.0, ..planet };
+        for relief in [0.01, 0.05, 0.5] {
+            assert!(km_detail_delta(0.365, relief, 1.0, up, 0.42, &planet) < 0.9 * 0.031, "relief {relief}");
+        }
+        assert!(km_detail_delta(0.365, 0.05, 1.0, up, 0.42, &cut) > 0.998 * 0.031, "the control: cut off at the cap");
+        assert!(km_detail_delta(0.2, 0.001, 1.0, up, 0.42, &planet) < km_detail_delta(0.2, 0.003, 1.0, up, 0.42, &planet));
+        assert_eq!((km_amp_hold(0.390625), km_amp_hold(0.78125), km_amp_hold(150.0 / 2048.0)), (0.0, 0.0, 0.0));
+        assert_eq!((km_amp_hold(1.5625), km_amp_hold(3.125), km_amp_hold(19.57)), (0.5, 1.0, 1.0));
     }
 
     /// Protects: [`km_local_relief`] counts both the slope and the curvature,

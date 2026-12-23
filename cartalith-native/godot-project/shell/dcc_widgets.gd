@@ -1020,7 +1020,9 @@ static func _desktop_window_size(dlg: AcceptDialog) -> void:
 			clampi(saved.y, dlg.min_size.y, maxi(dlg.min_size.y, room.y)))
 	dlg.visibility_changed.connect(func() -> void:
 		if not dlg.visible and _window_size_ok(dlg, dlg.size):
-			DccSettings.set_window_size(key, dlg.size))
+			DccSettings.set_window_size(key, dlg.size)
+		elif dlg.visible:
+			_grow_to_content(dlg))
 	var px := DccTheme.role_px("btn_min_h") if DccTheme.is_tablet() else 14
 	var grip := Control.new()
 	grip.custom_minimum_size = Vector2(px, px)
@@ -1041,6 +1043,23 @@ static func _desktop_window_size(dlg: AcceptDialog) -> void:
 			var want := Vector2(dlg.size) + (ev as InputEventMouseMotion).relative
 			dlg.size = Vector2i(maxi(dlg.min_size.x, int(want.x)), maxi(dlg.min_size.y, int(want.y)))
 			grip.accept_event())
+
+
+## Makes a window that has just opened at least as large as its content needs, as far as the main window has room, and keeps its
+## middle. `phone_window()` takes that growing away from Godot (`wrap_controls`), which has no such limit; without it a body
+## wider than the authored size ran over the frame. Two frames late: the content's minimum is right only once it is laid out.
+static func _grow_to_content(dlg: Window) -> void:
+	for _i in 2:
+		await dlg.get_tree().process_frame
+		if not is_instance_valid(dlg) or not dlg.visible: return
+	var top := Vector2i(0, 0 if dlg.borderless else dlg.get_theme_constant("title_height", "Window"))
+	var room := Vector2i(dlg.get_tree().root.get_visible_rect().size) - top
+	var want := dlg.size.max(Vector2i((dlg.get_contents_minimum_size() * dlg.content_scale_factor).ceil()).min(room))
+	if want != dlg.size:
+		var by := want - dlg.size
+		dlg.size = want
+		if dlg.is_embedded():
+			dlg.position = (dlg.position - by / 2).clamp(top, top + room - want.min(room))
 
 
 ## Applies the shell's menu look to one `PopupMenu`: bordered panel with the
@@ -5031,6 +5050,7 @@ static func prompt(host: Node, title: String, field_label: String,
 		body.add_theme_constant_override("separation", 6)
 		dlg.add_child(body)
 		dlg.min_size = Vector2i(width, 0)
+		dlg.wrap_controls = true   # as `confirm()`: it was Godot's 100 px high whatever it held, and cut the button row off below
 	if field_label != "":
 		body.add_child(DccTheme.label(field_label, "text_dim", DccTheme.FS_SMALL))
 	var le := LineEdit.new()
@@ -5062,6 +5082,7 @@ static func prompt(host: Node, title: String, field_label: String,
 		host.phone_fit(dlg, 1.0)
 	if not phone_present(dlg, host):
 		PopoutHost.present(dlg, host, Vector2i(width, 0))
+		_fit_card_height(dlg)
 	le.grab_focus.call_deferred()
 	return {"dialog": dlg, "field": le, "body": body}
 
@@ -5282,6 +5303,7 @@ static func modal_card(host: Node, title: String, variant: int = MODAL_CONFIRM,
 	card.shadow_color = MODAL_SHADOW_COLOR
 	card.shadow_size = MODAL_SHADOW_SIZE
 	card.shadow_offset = MODAL_SHADOW_OFFSET
+	DccTheme.solid_frame(card)
 	dlg.add_theme_stylebox_override("panel", card)
 
 	var root := VBoxContainer.new()

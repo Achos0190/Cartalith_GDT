@@ -1,0 +1,165 @@
+wmv-opens_x_p360: FAIL exit=1 wall=176s frames=0 script_errors=0 fails=21
+  MEAS form touch=true phone=true tablet=false window (360, 640) units (360.0, 640.0) scale 1.0
+  CLOSEBTN FAIL  open 1 Share project [Save project as]: content needs (395.0, 400.0) in (360, 620)
+  MEAS jump Share project [Save project as] steps 0:[P: (0, 0), S: (360, 620)]
+  CLOSEBTN FAIL  open 2 Share project [Save project as]: content needs (395.0, 400.0) in (360, 620)
+  MEAS sizes Share project: 360x620 360x620
+  MEAS jump Heightmaps   PNG [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Heightmaps   PNG: 360x620 360x620
+  MEAS jump GIS / GeoJSON [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes GIS / GeoJSON: 360x620 360x620
+  MEAS jump World Data   .ctl [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes World Data   .ctl: 360x620 360x620
+  MEAS jump Assets   → Assets [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Assets   → Assets: 360x620 360x620
+  MEAS jump Player map [Export map image · Player map] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Player map: 360x620 360x620
+  MEAS jump DM / full map [Export map image · DM / full map] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes DM / full map: 360x620 360x620
+  MEAS jump Export map image [Export map image] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Export map image: 360x620 360x620
+  MEAS jump Print sheet (PDF) [Print sheet (PDF)] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Print sheet (PDF): 360x620 360x620
+  MEAS jump Maps   tiles [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Maps   tiles: 360x620 360x620
+  MEAS jump GIS / GeoJSON   .geojson [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes GIS / GeoJSON   .geojson: 360x620 360x620
+  MEAS jump World Data   map + atlas [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes World Data   map + atlas: 360x620 360x620
+  MEAS jump Assets   .zip [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Assets   .zip: 360x620 360x620
+  MEAS jump ⧉ Asset library [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes ⧉ Asset library: 360x620 360x620
+  MEAS jump ⧉ Sprite sheet slicer [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes ⧉ Sprite sheet slicer: 360x620 360x620
+  MEAS jump Open pack in library [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Open pack in library: 360x620 360x620
+  MEAS jump Pack report [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Pack report: 360x620 360x620
+  MEAS jump Compare pack with library [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Compare pack with library: 360x620 360x620
+  MEAS jump Pack metadata [Pack metadata] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Pack metadata: 360x620 360x620
+  CLOSEBTN FAIL  open 1 Validate pack [Validation · 2 warnings]: content needs (422.0, 279.0) in (360, 620)
+  MEAS jump Validate pack [Validation · 2 warnings] steps 0:[P: (0, 0), S: (360, 620)]
+  CLOSEBTN FAIL  open 2 Validate pack [Validation · 2 warnings]: content needs (422.0, 279.0) in (360, 620)
+  MEAS sizes Validate pack: 360x620 360x620
+  MEAS jump Export pack .zip [Export without a licence] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Export pack .zip: 360x620 360x620
+  MEAS jump Feature icons   0/10 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Feature icons   0/10: 360x620 360x620
+  MEAS jump Settlement pins   0/9 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Settlement pins   0/9: 360x620 360x620
+  MEAS jump Settlement traits   0/7 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Settlement traits   0/7: 360x620 360x620
+  MEAS jump Pin icons   0/10 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Pin icons   0/10: 360x620 360x620
+  MEAS jump Sea marks   0/8 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Sea marks   0/8: 360x620 360x620
+  MEAS jump Custom icons   0/0 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Custom icons   0/0: 360x620 360x620
+  MEAS jump Pins   0/0 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Pins   0/0: 360x620 360x620
+  MEAS jump Splat channels   0/7 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Splat channels   0/7: 360x620 360x620
+  MEAS jump Biome textures   0/15 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Biome textures   0/15: 360x620 360x620
+  MEAS jump Terrain textures   0/13 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Terrain textures   0/13: 360x620 360x620
+  MEAS jump Landmark types [Landmark types] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Landmark types: 360x620 360x620
+  MEAS jump ⧉ Data manager [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes ⧉ Data manager: 360x620 360x620
+  MEAS jump Factions [Factions] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Factions: 360x620 360x620
+  MEAS jump Markdown vault [Markdown vault] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Markdown vault: 360x620 360x620
+  MEAS jump Places without notes [Markdown vault] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Places without notes: 360x620 360x620
+  MEAS jump World data tables [World data] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes World data tables: 360x620 360x620
+  MEAS jump Name styles [Name styles] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Name styles: 360x620 360x620
+  MEAS jump Label manager [Label manager] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Label manager: 360x620 360x620
+  MEAS jump Settlement types [Settlement types] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Settlement types: 360x620 360x620
+  MEAS jump Generation rules [⌧ GENERATION RULES] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Generation rules: 360x620 360x620
+  MEAS jump Check frozen towns [Check frozen towns] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Check frozen towns: 360x620 360x620
+  MEAS jump Re-lay all frozen towns [Check frozen towns] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Re-lay all frozen towns: 360x620 360x620
+  MEAS jump Definitions [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Definitions: 360x620 360x620
+  MEAS jump Faction history [Factions] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Faction history: 360x620 360x620
+  MEAS jump Travel library [⧉ TRAVEL LIBRARY] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Travel library: 360x620 360x620
+  MEAS jump Conflicts [Conflicts] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Conflicts: 360x620 360x620
+  CLOSEBTN FAIL  open 1 Quick bar [Quick bar]: content needs (376.0, 86.0) in (360, 620)
+  MEAS jump Quick bar [Quick bar] steps 0:[P: (0, 0), S: (360, 620)]
+  CLOSEBTN FAIL  open 2 Quick bar [Quick bar]: content needs (376.0, 86.0) in (360, 620)
+  MEAS sizes Quick bar: 360x620 360x620
+  CLOSEBTN FAIL  open 1 Stylus tester [Stylus tester]: off the screen: [P: (0.0, -36.0), S: (360.0, 656.0)] with its title bar in (360.0, 640.0)
+  MEAS jump Stylus tester [Stylus tester] steps 0:[P: (0, 0), S: (360, 620)]
+  CLOSEBTN FAIL  open 2 Stylus tester [Stylus tester]: off the screen: [P: (0.0, -36.0), S: (360.0, 656.0)] with its title bar in (360.0, 640.0)
+  MEAS sizes Stylus tester: 360x620 360x620
+  MEAS jump Keyboard shortcuts [Keyboard shortcuts] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Keyboard shortcuts: 360x620 360x620
+  MEAS jump Basic [Force 3D Basic?] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Basic: 360x620 360x620
+  MEAS jump Full [Force 3D Full?] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Full: 360x620 360x620
+  MEAS jump Note [Markdown vault — Browse a note] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Note: 360x620 360x620
+  MEAS jump Forget layout [Forget layout] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Forget layout: 360x620 360x620
+  MEAS jump Keyboard reference [Keyboard reference] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Keyboard reference: 360x620 360x620
+  MEAS jump Credits & academic principles [Credits & academic principles] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Credits & academic principles: 360x620 360x620
+  MEAS jump Generation info [Generation info] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Generation info: 360x620 360x620
+  CLOSEBTN FAIL  open 1 About [About Cartalith]: body lies 1593 px over the button row
+  MEAS jump About [About Cartalith] steps 0:[P: (0, 0), S: (360, 620)]
+  CLOSEBTN FAIL  open 2 About [About Cartalith]: body lies 1593 px over the button row
+  MEAS sizes About: 360x620 360x620
+  MEAS jump Change locations [Storage locations] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes Change locations: 360x620 360x620
+  MEAS jump start screen [Cartalith] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes start screen: 360x620 360x620
+  CLOSEBTN FAIL  open 1 new world [New world]: content needs (392.0, 126.0) in (360, 620)
+  MEAS jump new world [New world] steps 0:[P: (0, 0), S: (360, 620)]
+  CLOSEBTN FAIL  open 2 new world [New world]: content needs (392.0, 126.0) in (360, 620)
+  MEAS sizes new world: 360x620 360x620
+  CLOSEBTN FAIL  open 1 save browser [Save project as]: content needs (395.0, 400.0) in (360, 620)
+  MEAS jump save browser [Save project as] steps 0:[P: (0, 0), S: (360, 620)]
+  CLOSEBTN FAIL  open 2 save browser [Save project as]: content needs (395.0, 400.0) in (360, 620)
+  MEAS sizes save browser: 360x620 360x620
+  CLOSEBTN FAIL  open 1 assistant [Assistant]: content needs (343.0, 949.0) in (360, 620)
+  CLOSEBTN FAIL  open 1 assistant [Assistant]: body lies 331 px over the button row
+  MEAS jump assistant [Assistant] steps 0:[P: (0, 0), S: (360, 620)]
+  CLOSEBTN FAIL  open 2 assistant [Assistant]: content needs (343.0, 949.0) in (360, 620)
+  CLOSEBTN FAIL  open 2 assistant [Assistant]: body lies 331 px over the button row
+  MEAS sizes assistant: 360x620 360x620
+  CLOSEBTN FAIL  open 1 assistant settings [Assistant]: content needs (425.0, 150.0) in (360, 620)
+  MEAS jump assistant settings [Assistant] steps 0:[P: (0, 0), S: (360, 620)]
+  CLOSEBTN FAIL  open 2 assistant settings [Assistant]: content needs (425.0, 150.0) in (360, 620)
+  MEAS sizes assistant settings: 360x620 360x620
+  MEAS jump regenerate [Regenerate this world?] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes regenerate: 360x620 360x620
+  MEAS jump center [Center landmasses] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes center: 360x620 360x620
+  MEAS jump confirm [Confirm] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes confirm: 360x620 360x620
+  MEAS jump long confirm [Confirm] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes long confirm: 360x620 360x620
+  MEAS jump prompt [Name] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes prompt: 360x620 360x620
+  MEAS jump place editor [Place — Sevjuniana] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes place editor: 360x620 360x620
+  MEAS jump city viewer [City viewer] steps 0:[P: (0, 0), S: (360, 620)]
+  MEAS sizes city viewer: 360x620 360x620
+  RESULT FAIL  checks=23 fails=20

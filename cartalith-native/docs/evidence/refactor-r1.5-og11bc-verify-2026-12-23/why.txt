@@ -1,0 +1,5 @@
+FIFTY|why 12|open before and not now 30702 cells, now and not before 0|land, open by neither: higher now 5 cells, at most 77 m; land, open by neither: lower now 63 cells, at most 50 m; under the sea, open before, not now: higher now 34 cells, at most 84 m
+FIFTY|why 15|open before and not now 19145 cells, now and not before 0|land, open by neither: higher now 3 cells, at most 107 m; land, open by neither: lower now 25 cells, at most 50 m; under the sea, open before, not now: higher now 1 cells, at most 11 m
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1695 filtered out; finished in 8.28s
+FIFTY|why 12|open before and not now 150568 cells, now and not before 0|land, open by neither: higher now 11 cells, at most 26 m; land, open by neither: lower now 12 cells, at most 211 m; under the sea, open before, not now: higher now 36 cells, at most 122 m
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1695 filtered out; finished in 14.01s

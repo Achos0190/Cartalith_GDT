@@ -3501,6 +3501,24 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
       finer than a few picture pixels.
     - **The sea of Natural Vibrant by real depth in metres:** light shelf to 200 m, slope to 3,000 m, darkest from 6,000 m.
     - **A pale edge in the water along the coast**, wide where the sea is shallow. Pictures first; the owner can still refuse it.
+48. **The new map look is approved** (owner, 2026-12-23, on sheets 1 to 8 of `refactor-r1.5-look-2026-12-23/`): the rich palette, the sea by
+    metres, the calm plains, and the pale coast edge, which stays in Natural Vibrant. The styles Ink, Watercolor, Print, Atlas and
+    Cel / Toon follow the new colours. Once it is merged, app builds for Windows and Android are made and put in the usual folder on
+    D:; nothing is installed on a device.
+49. **Town plans and sediments** (owner, 2026-12-23, question dialog):
+    - **FX-10d may change town plans:** 27 of 877 on 20 worlds, about 7 visibly, on opening a project; frozen towns keep theirs. Land,
+      rivers, places, people and roads stay identical. In exchange every device draws the same town.
+    - **The sediment cover (C-10, `geology_cover`) goes live with the towns on the real rock (C-8), once its checks have passed**, the
+      mountain belt bars first (on the four sheets of `refactor-r1.5-c10-2026-12-23/`). If the mountains get worse it goes back to the
+      owner. Named and accepted: belts get lower in places, and all land changes once at the next generation.
+50. **The code clean-up (R2 to R4), after `refactor-r2-prep-2026-12-23/` and Fable's review of it** (owner, 2026-12-23, question dialog):
+    - **It waits until every world change is live.** Nothing of it starts before, the proof tool included.
+    - **T5, the split of `cartalith-godot`: "Safe first, the full design later."** First the review's cheaper target: fields into
+      `WorldSession`, free helpers out unchanged, function bodies only from `self.` to `self.s.`, proved by a script. The designed
+      rewrite of the bodies comes afterwards as a step of its own.
+    - **T2-e, T3-e and T5-f are dropped** (they only move test harnesses, about 15,500 lines).
+    - **RR-5: a very old project that is generated again takes today's rules for the land**, so the 18 generation-only switches can go.
+      Rules that act on opening (towns, planner, lakes, labels, armies) stay. Opening a project never changes anything.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 

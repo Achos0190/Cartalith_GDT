@@ -1,0 +1,52 @@
+---- godot_free_lines_never_rise stdout ----
+RATCHET Godot-free lines in cartalith-godot/src: 139209 now, ceiling 139284, 136 files; fell in 5 files (pin may be lowered)
+thread 'godot_free_lines_never_rise' (3004) panicked at crates\cartalith-engine\tests\layering.rs:1200:5:
+Godot-free lines rose in cartalith-godot/src (total 139209 against a ceiling of 139284):
+  param_catalogue.rs: 436 -> 438 (+2)
+  params.rs: 2931 -> 2940 (+9)
+---- the_ratchets_fail_on_growth_and_on_a_new_include stdout ----
+thread 'the_ratchets_fail_on_growth_and_on_a_new_include' (5576) panicked at crates\cartalith-engine\tests\layering.rs:1226:5:
+the control (today's measurement) must pass
+failures:
+---- param_catalogue_tests::every_offered_key_has_a_description_and_no_row_is_stale stdout ----
+thread 'param_catalogue_tests::every_offered_key_has_a_description_and_no_row_is_stale' (9072) panicked at crates\cartalith-godot\tests\params_it\param_catalogue.rs:44:5:
+assertion `left == right` failed: registry rows counted 2026-12-23 (200 until `gen.causal_tail`, `crater.own_age` and `volc.age_weathering`, R1.5 SW-1, not offered, 2026-12-23; 199 until `tect.belt_rock`, the causal pipeline's rock types, CB-7, Ruling LA (r), not offered, 2026-12-20; 198 until `tect
+  left: 205
+ right: 203
+---- param_catalogue_tests::internal_switches_keep_their_rows_and_are_offered_nowhere stdout ----
+thread 'param_catalogue_tests::internal_switches_keep_their_rows_and_are_offered_nowhere' (13260) panicked at crates\cartalith-godot\tests\params_it\param_catalogue.rs:572:5:
+assertion `left == right` failed
+  left: ["gen.seam_fit", "gen.largest_sea_open", "urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hu
+ right: ["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ
+---- exactly_the_ruled_divergences_ship_at_the_app_boundary stdout ----
+thread 'exactly_the_ruled_divergences_ship_at_the_app_boundary' (22556) panicked at crates\cartalith-godot\tests\params_mapping.rs:1875:5:
+assertion `left == right` failed: the app boundary diverges from the parity baseline somewhere other than the authorised fields (thirty-three with Ruling FI's `civ.port_shore` and `civ.map_crossings`)
+  left: WorldParams { gw: 0, gh: 0, world: false, sea_level: 0.42, peak_m: 4000.0, peak_auto: false, peak_earth: false, hypsometry_earth: false, hypsometry_ii: false, hypsometry_climate: false, hypsometry_il: false, hypsometry_ki: false, hypsometry_kq: false, map_width_km: 800.0, carve_rivers: true,
+ right: WorldParams { gw: 0, gh: 0, world: false, sea_level: 0.42, peak_m: 4000.0, peak_auto: false, peak_earth: false, hypsometry_earth: false, hypsometry_ii: false, hypsometry_climate: false, hypsometry_il: false, hypsometry_ki: false, hypsometry_kq: false, map_width_km: 800.0, carve_rivers: true,
+DIGEST terrain=0ea1661af214cc3c civ=6d83c248aadf3130 settlements=45 ways=65 gpu_stages_used=[]
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1692 filtered out; finished in 30.81s
+thread 'fh_r2_baseline::fh_r2_m1_moves_zero_bytes_against_m0' (20948) panicked at crates\cartalith-godot\src\fh_r2_baseline.rs:785:5:
+thread 'g1_baseline::ea0_ecological_ordering_diagnostic' (9968) panicked at crates\cartalith-godot\src\g1_baseline.rs:906:5:
+thread 'g1_baseline::g1_0_baseline_columns' (11224) panicked at crates\cartalith-godot\src\g1_baseline.rs:406:5:
+test result: FAILED. 9 passed; 3 failed; 0 ignored; 0 measured; 1681 filtered out; finished in 297.69s
+FHR2 (12345, 800, 6, 0x12ad5407c90b2d2f, 0xd105b3d7cf3467d3, 0x58f38fb1e924d03b, 0x669ebbdded57d0a2), // 32 settlements,
+FHR2 (12345, 800, 24, 0x83fc2cde5ba874d6, 0x1ff5a73de003a481, 0x4dc6e52c704fb00d, 0x7980210a47d3be93), // 33 settlements
+FHR2 (12345, 40075, 6, 0x12ad5407c90b2d2f, 0x6c633915d48992e7, 0xfb786187d70c2fd5, 0x0f17e3d2acfed747), // 29 settlement
+FHR2 (12345, 40075, 24, 0x83fc2cde5ba874d6, 0xbdab5798c42ee146, 0x9ea761a6d77d8051, 0x87c220a46175d13d), // 28 settlemen
+FHR2 (314159, 800, 6, 0x12ad5407c90b2d2f, 0x363628c178682d49, 0x5610dde418f7c351, 0x1535f22c1f4e6213), // 30 settlements
+FHR2 (314159, 800, 24, 0x83fc2cde5ba874d6, 0x54311990d5e6fabe, 0x55941d5406dd835a, 0x2a1b72ebde3d1165), // 32 settlement
+FHR2 (314159, 40075, 6, 0x12ad5407c90b2d2f, 0x2594d0e8e6844db7, 0xe5e7af41b64a5f68, 0xb0f1f700236a5945), // 34 settlemen
+FHR2 (314159, 40075, 24, 0x83fc2cde5ba874d6, 0x525d7eb26aa5f9d8, 0xc3c7819538766069, 0x42fde715e95dd15b), // 30 settleme
+FHR2 (404, 800, 6, 0x12ad5407c90b2d2f, 0xe205f76fa09c1495, 0x57096121b4acff2d, 0x00cf6098a46d2572), // 33 settlements, 1
+FHR2 (404, 800, 24, 0x83fc2cde5ba874d6, 0xd4284b94e635fe91, 0x5d9fe60c9cdfc642, 0x2f390cf14382763a), // 33 settlements, 
+FHR2 (404, 40075, 6, 0x12ad5407c90b2d2f, 0xec4b7eb1b219983a, 0xdce3fa3e5882671b, 0xf8c0d53f47f02314), // 30 settlements,
+FHR2 (404, 40075, 24, 0x83fc2cde5ba874d6, 0x6bea4297bcc597a8, 0x0b2b5fed2986812e, 0x200c890222823e02), // 32 settlements
+FHR2 (707, 800, 6, 0x12ad5407c90b2d2f, 0x47389856c5bf47f3, 0x274193dbe46c6ffd, 0x832ba0992a93e722), // 31 settlements, 1
+FHR2 (707, 800, 24, 0x83fc2cde5ba874d6, 0x7637a3a2fadaa329, 0x7e8165bdc771ef14, 0x68c01b417617b509), // 33 settlements, 
+FHR2 (707, 40075, 6, 0x12ad5407c90b2d2f, 0x9353a9d8fc263d3e, 0x19d6ebebbc72246a, 0x0c77b5439213b7c1), // 27 settlements,
+FHR2 (707, 40075, 24, 0x83fc2cde5ba874d6, 0x5ae6f480d72db065, 0x989d00c78d7717d4, 0xf240692676ac18b4), // 27 settlements
+FHR2 (24601, 800, 6, 0x12ad5407c90b2d2f, 0x85571d83ba646fe3, 0xf68a62313816935e, 0xd54ff284d9181450), // 29 settlements,
+FHR2 (24601, 800, 24, 0x83fc2cde5ba874d6, 0x15a172094036dec2, 0xfe03f92ee3915a58, 0x6a50baa9f59bde08), // 33 settlements
+FHR2 (24601, 40075, 6, 0x12ad5407c90b2d2f, 0x84681a4e6f2c7a4b, 0xfac97188a1b56898, 0x2ac0839c11f09ef2), // 34 settlement
+FHR2 (24601, 40075, 24, 0x83fc2cde5ba874d6, 0xab9d13b0942f81bb, 0x50ebfb6b2310b0b7, 0x6a6584dff8ffb3b6), // 31 settlemen
+M1/M2: 10 of 20 worlds moved:

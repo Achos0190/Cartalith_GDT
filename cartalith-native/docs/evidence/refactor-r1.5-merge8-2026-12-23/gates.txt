@@ -1,0 +1,12 @@
+16:43:22 HEAD 212c0a06c, uncommitted under crates: 0
+16:59:02 suite: par_test: OK  passed 7851  failed 0  ignored 258  binaries 90  wall 940s  (workers 1, threads 3/3)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+16:59:05 GT-switch app_defaults against R0: > WorldParams.causal_tail: true > WorldParams.rebound_lifts_beds: false > WorldParams.seam_fit: true > WorldParams.largest_sea_open: true > WorldParams.volc: VolcanismParams.age_weathering: true > WorldParams.crater: CraterParams.own_age: true > WorldParams.civ: CivParams.rock_column: false 
+16:59:07 GT-switch engine_defaults against R0: > WorldParams.causal_tail: false > WorldParams.rebound_lifts_beds: false > WorldParams.seam_fit: false > WorldParams.largest_sea_open: false > WorldParams.volc: VolcanismParams.age_weathering: false > WorldParams.crater: CraterParams.own_age: false > WorldParams.civ: CivParams.rock_column: false 
+16:59:09 GT-switch not_offered against R0: > gen.causal_tail > crater.own_age > volc.age_weathering > gen.seam_fit > gen.largest_sea_open 
+16:59:10 GT-switch params_table_get against R0: > gen.causal_tail|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1 > gen.seam_fit|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1 > gen.largest_sea_open|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1 > volc.age_weathering|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1 > crater.own_age|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1 
+17:01:54 GT-save, both routes:     Finished `dev` profile [optimized + debuginfo] target(s) in 2m 36s probe exit 0 resavefix probe: PASS test the_comparator_reports_each_kind_of_difference ... ok test the_populated_fixture_carries_every_kind_of_user_data ... ok test app_resave_matches_its_record ... ok test a_preview_is_written_stored ... ok test io_resave_matches_its_record ... ok test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s 
+17:02:36 stage graph with trace: 15 passed, 0 failed, 0 ignored in 1 binaries
+17:04:27 stage references, both orders: 13 passed, 0 failed, 0 ignored in 1 binaries
+17:12:10 GT-base: 12 passed, 0 failed, 0 ignored in 1 binaries
+17:12:52 clippy exit 0, 986 warnings, 0 lines with error
+17:12:52 done

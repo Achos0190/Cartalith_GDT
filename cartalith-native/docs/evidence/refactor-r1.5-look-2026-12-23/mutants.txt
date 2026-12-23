@@ -1,0 +1,13 @@
+RED      palette off -> satellite_relief::natural_vibrant_has_the_rich_palette_in_order_of_lightness
+RED      Satellite on the rich ramps -> satellite_relief::the_satellite_look_sets_its_terms, satellite_relief::a_tile_agrees_with_the_screen_under_the_look
+RED      sea by share again -> natural_vibrant_sea::warm_and_cold_water_tint_the_shelf_and_not_the_deep_sea
+RED      cold tint on the deep sea -> natural_vibrant_sea::warm_and_cold_water_tint_the_shelf_and_not_the_deep_sea
+RED      floor per km again -> render::planet_look_tests::the_relief_floor_is_per_cell_on_every_map
+RED      amplitude held at 20 caps -> amplify::tests::a_planets_bumps_keep_their_tops_and_a_regions_do_not_move
+RED      hold on region maps too -> amplify::tests::a_planets_bumps_keep_their_tops_and_a_regions_do_not_move
+RED      old mottle knees -> render::planet_look_tests::a_blob_of_a_few_pixels_is_faint
+RED      edge off -> natural_vibrant_sea::the_coast_edge_lightens_the_shore_water_and_nothing_else, natural_vibrant_sea::the_coast_edge_reaches_the_export_and_the_tiles
+RED      edge wide everywhere -> natural_vibrant_sea::the_coast_edge_is_wide_over_a_shelf_and_narrow_where_it_falls_off
+RED      edge not in the export -> natural_vibrant_sea::the_coast_edge_reaches_the_export_and_the_tiles
+RED      slope foot at 4 000 m -> natural_vibrant_sea::the_ramp_reads_real_metres (survived first; the row at 3 500 m was added for it)
+RED      one height unit for every world -> natural_vibrant_sea::the_same_depth_has_the_same_colour_on_two_worlds

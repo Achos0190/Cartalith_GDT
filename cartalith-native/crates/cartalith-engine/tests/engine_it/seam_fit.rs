@@ -29,12 +29,15 @@ fn steeper(f: &[f32]) -> usize {
 
 /// Protects: the switch ships off here (D-2: JS goldens run these passes on wrapped worlds), and a regional map never reads it: with
 /// volcanoes, craters and the old kinds on, every field is the same bit for bit.
-/// MUTATION: `world && p.seam_fit` as `p.seam_fit` in `volcanism`, `craters`, `old_volcano_kinds` or `age`.
+/// MUTATION: `world && p.seam_fit` as `p.seam_fit` in `volcanism`, `craters`, `old_volcano_kinds`, `age` or `river_carve`.
 #[test]
 fn a_regional_map_does_not_change() {
     assert!(!WorldParams::defaults(64, 64, 1).seam_fit);
     let made = |seed, fit| {
         let mut p = world(seed, 300.0, false, fit);
+        // Rivers, the belts' and volcanoes' repairs too: every stage that reads the switch runs.
+        (p.carve_rivers, p.causal_tail) = (true, seed % 2 == 0);
+        (p.volc.dry_active_craters, p.volc.fill_edifice_pits, p.tect.orogen_relief, p.volc.age) = (true, true, true, 0.0);
         (p.volc.count, p.crater.count, p.geology_model) = (40, 200, true);
         (p.volc.edifice_model, p.volc.morphometry, p.volc.kind_caldera, p.volc.kind_supervolcano, p.volc.kinds_force_rare) = (true, true, true, true, true);
         generate_terrain(&p)
@@ -215,6 +218,9 @@ fn a_turned_planet_keeps_its_volcanoes_whole() {
             cartalith_engine::center::turn_world(&mut w, GW, GH, 128);
             let turned = w.volcanoes.clone().expect("most volcanoes stand clear of the line");
             assert!(over.iter().all(|e| turned.iter().any(|q| (q.cx, q.cy, q.r) == ((e.cx - 128.0).rem_euclid(GW as f64), e.cy, e.r))), "seed {seed}: a volcano was lost");
+            // The table after the turn holds nothing the old edge cut through but those: without the switch, nothing at all.
+            let clear = |e: &&cartalith_terrain::PlacedEdifice| e.cx - e.r >= 0.0 && e.cx + e.r <= GW as f64 - 1.0;
+            assert_eq!(turned.len(), table.iter().filter(clear).count() + over.len(), "seed {seed}, switch {fit}");
             kept += over.len();
         }
     }

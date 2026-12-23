@@ -1,0 +1,42 @@
+SEA|two oceans, both off the poles|wrap true largest true|under the level 222, open 126|as my own rule true|the water map's ocean not open 0, open and no ocean 0, of them off the poles 0
+SEA|two oceans, both off the poles|wrap true largest false|under the level 222, open 0|as my own rule true
+SEA|two oceans, both off the poles|wrap false largest false|under the level 222, open 0|as my own rule true
+SEA|two oceans, both off the poles|wrap false largest true|under the level 222, open 126|as my own rule true
+SEA|an ocean that misses the poles|wrap true largest true|under the level 360, open 360|as my own rule true|the water map's ocean not open 0, open and no ocean 0, of them off the poles 0
+SEA|an ocean that misses the poles|wrap true largest false|under the level 360, open 0|as my own rule true
+SEA|an ocean that misses the poles|wrap false largest false|under the level 360, open 360|as my own rule true
+SEA|an ocean that misses the poles|wrap false largest true|under the level 360, open 360|as my own rule true
+SEA|an inland sea larger than the ocean at the pole|wrap true largest true|under the level 180, open 180|as my own rule true|the water map's ocean not open 0, open and no ocean 20, of them off the poles 0
+SEA|an inland sea larger than the ocean at the pole|wrap true largest false|under the level 180, open 20|as my own rule true
+SEA|an inland sea larger than the ocean at the pole|wrap false largest false|under the level 180, open 20|as my own rule true
+SEA|an inland sea larger than the ocean at the pole|wrap false largest true|under the level 180, open 180|as my own rule true
+SEA|an ocean joined only over the date line, a larger one if it were not|wrap true largest true|under the level 197, open 133|as my own rule true|the water map's ocean not open 0, open and no ocean 0, of them off the poles 0
+SEA|an ocean joined only over the date line, a larger one if it were not|wrap true largest false|under the level 197, open 0|as my own rule true
+SEA|an ocean joined only over the date line, a larger one if it were not|wrap false largest false|under the level 197, open 133|as my own rule true
+SEA|an ocean joined only over the date line, a larger one if it were not|wrap false largest true|under the level 197, open 133|as my own rule true
+SEA|two seas that touch at a corner, both off the poles|wrap true largest true|under the level 56, open 32|as my own rule true|the water map's ocean not open 0, open and no ocean 0, of them off the poles 0
+SEA|two seas that touch at a corner, both off the poles|wrap true largest false|under the level 56, open 0|as my own rule true
+SEA|two seas that touch at a corner, both off the poles|wrap false largest false|under the level 56, open 0|as my own rule true
+SEA|two seas that touch at a corner, both off the poles|wrap false largest true|under the level 56, open 32|as my own rule true
+SEA|two seas that touch at a corner over the date line|wrap true largest true|under the level 60, open 32|as my own rule true|the water map's ocean not open 0, open and no ocean 0, of them off the poles 0
+SEA|two seas that touch at a corner over the date line|wrap true largest false|under the level 60, open 0|as my own rule true
+SEA|two seas that touch at a corner over the date line|wrap false largest false|under the level 60, open 60|as my own rule true
+SEA|two seas that touch at a corner over the date line|wrap false largest true|under the level 60, open 60|as my own rule true
+SEA|no sea|wrap true largest true|under the level 0, open 0|as my own rule true|the water map's ocean not open 0, open and no ocean 0, of them off the poles 0
+SEA|no sea|wrap true largest false|under the level 0, open 0|as my own rule true
+SEA|no sea|wrap false largest false|under the level 0, open 0|as my own rule true
+SEA|no sea|wrap false largest true|under the level 0, open 0|as my own rule true
+SEA|all sea|wrap true largest true|under the level 800, open 800|as my own rule true|the water map's ocean not open 0, open and no ocean 0, of them off the poles 0
+SEA|all sea|wrap true largest false|under the level 800, open 800|as my own rule true
+SEA|all sea|wrap false largest false|under the level 800, open 800|as my own rule true
+SEA|all sea|wrap false largest true|under the level 800, open 800|as my own rule true
+SEA|one cell of land|wrap true largest true|under the level 799, open 799|as my own rule true|the water map's ocean not open 0, open and no ocean 0, of them off the poles 0
+SEA|one cell of land|wrap true largest false|under the level 799, open 799|as my own rule true
+SEA|one cell of land|wrap false largest false|under the level 799, open 799|as my own rule true
+SEA|one cell of land|wrap false largest true|under the level 799, open 799|as my own rule true
+SEA|one cell of sea|wrap true largest true|under the level 1, open 1|as my own rule true|the water map's ocean not open 0, open and no ocean 0, of them off the poles 0
+SEA|one cell of sea|wrap true largest false|under the level 1, open 0|as my own rule true
+SEA|one cell of sea|wrap false largest false|under the level 1, open 1|as my own rule true
+SEA|one cell of sea|wrap false largest true|under the level 1, open 1|as my own rule true
+SEA|400 rough maps and the ten above|answers unlike my own rule or the water map: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1694 filtered out; finished in 0.07s

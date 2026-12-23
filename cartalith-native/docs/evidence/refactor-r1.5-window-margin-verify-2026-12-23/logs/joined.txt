@@ -1,0 +1,7 @@
+old wmv-popout_windows_probe_x_aold: FAIL exit=1 wall=134s frames=0 script_errors=0 fails=2
+new wmv-popout_windows_probe_x_anew: FAIL exit=1 wall=163s frames=0 script_errors=0 fails=3
+new     FAIL  the worker is joined (live threads 1)
+old wmv-popout_windows_probe_x_aold: FAIL exit=1 wall=100s frames=0 script_errors=0 fails=2
+new wmv-popout_windows_probe_x_anew: FAIL exit=1 wall=124s frames=0 script_errors=0 fails=2
+old wmv-popout_windows_probe_x_aold: FAIL exit=1 wall=98s frames=0 script_errors=0 fails=2
+new wmv-popout_windows_probe_x_anew: FAIL exit=1 wall=109s frames=0 script_errors=0 fails=3
