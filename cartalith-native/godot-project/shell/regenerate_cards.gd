@@ -222,6 +222,13 @@ static func fill_waiting(col: VBoxContainer, bridge: EngineBridge, refused: Dict
 static func key(r: Dictionary) -> String:
 	return "%s %s" % [r["kind"], r.get("id", "")]
 
+## What makes a row new to the user: all it says, but not where on the map, since that turns with "Center landmasses".
+static func seen_key(r: Dictionary) -> String:
+	var said := r.duplicate()
+	said.erase("x")
+	said.erase("y")
+	return str(said)
+
 ## The point on the map (in cells; a settlement's is the middle of its cell) where the row's thing is, or stood;
 ## `Vector2.INF` when there is no such place: a note, a journey, recorded years, a mark that was deleted, or a waiting
 ## settlement from an engine too old to say. Read at the press, because marks move.

@@ -5561,14 +5561,14 @@ func own_work() -> Array:
 	n["conflict_draft"] = int(_civ_workspace() != null and _civ_workspace().conflict_begun())
 	return n.keys().filter(func(k): return n[k] > 0).map(func(k): return {"kind": k, "count": n[k]})
 
-## The waiting list's rows that were there the last time it was looked at, as text: only something new opens it by itself.
+## The waiting list's rows that were there the last time it was looked at (`RegenerateCards.seen_key`): only something new opens it by itself.
 var _waiting_seen := {}
 
 ## Opens the waiting list beside the map (`RightDock.open_waiting_list`): from WORLD ▸ Generate, CIVIL ▸ Settlements, or by itself after a
 ## regenerate that left something new without a place.
 func open_waiting_list() -> void:
 	for r in bridge.regenerate_unfitted():
-		_waiting_seen[str(r)] = true
+		_waiting_seen[RegenerateCards.seen_key(r)] = true
 	right_dock_ctrl.open_waiting_list()
 
 ## One press of "Put it on the map". Returns "" or why not.
@@ -5606,7 +5606,7 @@ func _after_run(ok: bool) -> void:
 		right_dock_ctrl.close_waiting_list()
 		return
 	set_status("hint", RegenerateCards.summary(rows), "accent")
-	if rows.any(func(r): return not _waiting_seen.has(str(r))):
+	if rows.any(func(r): return not _waiting_seen.has(RegenerateCards.seen_key(r))):
 		open_waiting_list()
 
 ## Bookmarks name a settlement by its place in the list. While the settlements leave the map or are placed anew, each holds

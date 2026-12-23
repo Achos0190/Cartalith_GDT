@@ -11,6 +11,7 @@ extends Node
 ##   beside    FX-08c: with the list open the map is zoomed, panned, picked from and built on; a row shows its place; another
 ##             reading, another tab, a collapsed dock and a closed list lose nothing
 ##   marks     the rows of icons and points of interest follow their own mark, or show nothing
+##   turned    a turned map has nothing new waiting, so the list stays shut
 ##   fail      a run that fails: the card, the empty map, the question before opening and before closing, and generating
 ##             again brings the project back
 ##   center    "Center landmasses" twice: the question, the offer to regenerate, the shell's own points turned
@@ -32,7 +33,7 @@ const Finger := preload("res://_finger_helper.gd")
 const Cards := preload("res://shell/regenerate_cards.gd")
 const SEED := 24601
 const KM := 800.0
-const LEGS := ["same", "ask", "waiting", "beside", "marks", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old"]
+const LEGS := ["same", "ask", "waiting", "beside", "marks", "turned", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old"]
 
 var app: Node
 var bridge: EngineBridge
@@ -681,6 +682,31 @@ func marks() -> void:
 	await _frames(10)
 	_check("a ruin deleted: its row shows nothing and is not pressable", place.call("poi")[1] == Vector2.INF and place.call("poi").count(Vector2.INF) == 1 and hits.call() == n - 2, [place.call("poi"), n, hits.call()])
 	app.right_dock_ctrl.close_waiting_list()
+	bridge.param_set("sea_level", sea)
+
+## Checker's fault 3: the cells in the rows turn with the map, and made every row look new.
+func turned() -> void:
+	await _new_world({"world": true}, 128)
+	for i in bridge.settlements().size():
+		bridge.world_gen.civ_edit_settlement(i, {"name": "Town %d" % i})
+	var sea = bridge.param_get("sea_level")
+	bridge.param_set("sea_level", 0.6)
+	bridge.generate(app.new_world_dialog.generate_request())
+	await _idle()
+	var rd = app.right_dock_ctrl
+	var was := bridge.regenerate_unfitted().map(func(r): return [r["kind"], r.get("id"), r["reason"]])
+	_check("premise: the list opened by itself", rd.waiting_list_open() and was.size() > 2, was.size())
+	rd.close_waiting_list()
+	var off := [0]
+	bridge.world_turned.connect(func(o): off[0] = o, CONNECT_ONE_SHOT)
+	app._do_center_landmasses()
+	await _idle()
+	await _press(_button(_card("The map is centered"), "Regenerate now"), "Regenerate now")
+	await _idle()
+	var now := bridge.regenerate_unfitted().map(func(r): return [r["kind"], r.get("id"), r["reason"]])
+	_check("premise: it turned, and nothing waits that did not before", off[0] != 0 and now.size() > 2 and now.all(func(r): return r in was), [off, was.size(), now.size()])
+	_check("nothing new: the list stays shut", not rd.waiting_list_open())
+	rd.close_waiting_list()
 	bridge.param_set("sea_level", sea)
 
 func fail() -> void:
