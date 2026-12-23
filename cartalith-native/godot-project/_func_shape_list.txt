@@ -934,3 +934,4 @@ WorldGen	civ_populate_keep	&mut self	0	exclude	&mut self: may change state
 WorldGen	civ_put_on_map	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	regenerate_kept	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	regenerate_unfitted	&self	0	call	no-argument readout (body read; callees traced two hops)
+WorldGen	drawing_key	&self	0	exclude	a string that is only compared before and after a write (look-2); its text is the tile cache key, which a return-shape record should not pin
