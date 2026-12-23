@@ -215,7 +215,7 @@ var _flows_run: Button
 ## `left_rail_tree_resorted.md` L149-233) re-sort them again without touching
 ## a refresh: the coastal list into CIVIL ▸ Settlements (`build_ports_into`),
 ## the Routes teaser into Travel, and Trade into CIVIL ▸ Economy
-## (`build_trade_into`, `build_trade_gaps_into`), its readout merged into
+## (`build_trade_into`), its readout merged into
 ## Economy's own Trade balance.
 var _dock_hosted := false
 

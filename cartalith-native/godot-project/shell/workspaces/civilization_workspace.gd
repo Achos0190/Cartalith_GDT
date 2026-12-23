@@ -2416,8 +2416,7 @@ func _fill_factions(parent: Control) -> void:
 	## rather than kept as a second copy:
 	## - **Identity colour** (CV-21): the colour picker is the hub's Identity tab's
 	##   first row; the "how heavily it paints -> Cartography > Feature style" link
-	##   and the faction-emblem "not built" note moved to that tab
-	##   (`PaintLink`, `EmblemNotBuilt`).
+	##   moved to that tab (`PaintLink`).
 	## - **Linked notes** (CV-22): the hub's History tab lists the selected
 	##   faction's notes with the same `vault_entity_summary` and `app.open_vault`
 	##   (`HistoryVault`, `HistoryVaultOpen`), and carries the "what Cartalith

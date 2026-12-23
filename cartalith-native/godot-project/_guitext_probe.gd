@@ -9,16 +9,19 @@ extends Node
 ##   river     the river panel shows the name the engine gives that river
 ##   catch     Show catchment shades the land of that river and not of the one it runs into
 ##   defence   a settlement's Defensibility is the figure of CIVIL ▸ Military
-##   pins      every pin key a removed or renamed row had is told below, and a renamed menu row keeps its key
+##   pins      a stored pin of the renamed "Clear this world's baked tiles" row still finds it (a pin is `menu:<id>`)
 ##
 ##   Godot --path <project copy> _guitext_probe.tscn -- --vp 1600x900 [--force-touch] --out <dir> [--dump] [--shots]
 ## `--dump` prints no verdicts: it writes `index_<form>.tsv` (Search) and `layout_<form>.txt` (empty / fits) and the frames, so
 ## the tree before this lane can be compared with the one after. Forms: 1600x900; 1280x800 and 393x852 with --force-touch.
 ## Prints `GTXT ok|FAIL`; exit 0, 1 on a failure, 2 when it could not run, 3 on the watchdog. Mutant: `--mutate bake` (the
-## bake offered) turns the `bake` checks red.
+## bake offered) turns the `bake` checks red, `--mutate empty` (a section with nothing in it) the `empty` one, `--mutate wide` (a row of 2 000 px and a clipped button) the two `fits` ones.
 
-## Menu rows whose title changed: `[pin key, new title]`. A stored pin is found by its key (`CommandIndex.find_pin`).
-const RENAMED := [["menu:149", ""], ["menu:950", ""]]
+## Rows that were too wide before this lane and are as wide after it (2 to 41 px; OUTSTANDING, small finds). A new one, or a
+## wider one, is red.
+const KNOWN_WIDE := ["Layers: the dock grew from 323 to 326", "Labels: the dock grew from 323 to 325",
+	"Icons: the dock grew from 323 to 331", "Religion: the dock grew from 313 to 354", "Colours: the dock grew from 313 to 327",
+	"HBoxContainer '' 324 of 313", "Label '0' 324 of 313"]
 
 var app: Node
 var bridge: EngineBridge
@@ -28,7 +31,8 @@ var _form := ""
 var _dump := false
 var _fails := 0
 var _checks := 0
-var _lines := PackedStringArray()
+## The dock categories the walk had on screen; a walk that saw none proves nothing.
+var _seen := 0
 
 
 func _arg(n: String, dflt := "") -> String:
@@ -89,6 +93,8 @@ func _menus(out: PackedStringArray) -> void:
 		var pm := p as PopupMenu
 		if pm.get_parent() is OptionButton:
 			continue
+		if pm.item_count == 0 and (String(pm.name).begins_with("@") or not pm.about_to_popup.get_connections().is_empty()):
+			continue  ## a text field's own menu, or one that is filled as it opens (Recent worlds, Open windows)
 		if pm.item_count == 0:
 			out.append("MENU empty %s" % pm.name)
 			continue
@@ -100,25 +106,70 @@ func _menus(out: PackedStringArray) -> void:
 				out.append("MENU separator %s row %d '%s'" % [pm.name, i, pm.get_item_text(i)])
 
 
+## One category on screen: on the phone the dock is a sheet, brought up whole.
+func _open(domain: String, category: String) -> void:
+	app.select_domain_category(domain, category)
+	if _form == "phone":
+		app.phone_hide_right_sheet()
+		app.set_phone_detent("full")
+		await get_tree().create_timer(0.4).timeout
+	await _frames(8)
+
+
+## The right dock on screen: on the phone it is a sheet of its own.
+func _open_right() -> void:
+	if _form == "phone":
+		app.phone_show_right_sheet()
+		await get_tree().create_timer(0.6).timeout
+	await _frames(10)
+
+
 ## Opens every category of every dock and writes down what is empty or wider than its dock.
 func _walk(out: PackedStringArray) -> void:
 	var docks := _docks()
+	var width := {}
 	for d in docks:
 		var ws = docks[d]
 		for e in ws.categories:
 			var title := String((e as Dictionary).get("title", ""))
-			app.select_domain_category(d, title)
-			await _frames(8)
+			await _open(d, title)
 			var body: Control = (e as Dictionary).get("body")
 			if body == null or not body.is_visible_in_tree():
 				out.append("CLOSED %s ▸ %s" % [d, title])
 				continue
+			_seen += 1
+			if _arg("--mutate") == "empty" and _seen == 1:
+				DccWidgets.section(body, "Mutant")
+				await _frames(2)
 			_empty_sections(body, "%s ▸ %s" % [d, title], out)
-			var box := body.get_global_rect()
+			## Measured against what scrolls it: the body itself grows with a row that is too wide. The dock may grow with it
+			## too, so its width is held against the one it had with its first category.
+			var frame: Node = body
+			while frame != null and not (frame is ScrollContainer):
+				frame = frame.get_parent()
+			var dock := (frame as Control if frame != null else body)
+			if not width.has(d):
+				width[d] = dock.size.x
+			if _arg("--mutate") == "wide" and _seen == 1:
+				DccWidgets.note(body, "Mutant").custom_minimum_size.x = 2000
+				var cut := DccWidgets.action(body, "A mutant with a text that is much too long for the button it stands on here", func(): pass)
+				cut.autowrap_mode = TextServer.AUTOWRAP_OFF
+				cut.clip_text = true
+				cut.custom_minimum_size.x = 40
+				cut.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+				await _frames(4)
+			if dock.size.x > float(width[d]) + 1.0:
+				out.append("WIDE %s ▸ %s: the dock grew from %d to %d" % [d, title, int(width[d]), int(dock.size.x)])
+			var box := dock.get_global_rect()
 			for c in body.find_children("*", "Control", true, false):
 				if not (c as Control).is_visible_in_tree() or c is SubViewport:
 					continue
 				var r := (c as Control).get_global_rect()
+				if c is Button and c.get_class() == "Button" and (c as Button).text != "":
+					var b := c as Button
+					var need := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
+					if need > b.size.x + 0.5 and b.autowrap_mode == TextServer.AUTOWRAP_OFF:
+						out.append("CUT %s ▸ %s: '%s' %d of %d" % [d, title, b.text.left(80), int(b.size.x), int(need)])
 				if r.size.x > 0.0 and (r.position.x < box.position.x - 1.0 or r.end.x > box.end.x + 1.0):
 					out.append("WIDE %s ▸ %s: %s '%s' %d of %d" % [d, title, c.get_class(), String(c.get("text")).left(40) if "text" in c else "", int(r.end.x - box.position.x), int(box.size.x)])
 
@@ -184,6 +235,9 @@ func _ready() -> void:
 	var f := FileAccess.open("%s/layout_%s.txt" % [_out, _form], FileAccess.WRITE)
 	f.store_string("\n".join(layout) + "\n")
 	f.close()
+	_check("empty: every category was on screen", _seen > 25 and Array(layout).filter(func(l): return l.begins_with("CLOSED")).is_empty(), [_seen, layout])
+	_check("fits: nothing is wider than its dock", Array(layout).filter(func(l): return l.begins_with("WIDE") and not KNOWN_WIDE.any(func(k): return l.ends_with(k))).is_empty(), layout)
+	_check("fits: no button's text is cut", Array(layout).filter(func(l): return l.begins_with("CUT")).is_empty(), layout)
 	_check("empty: no section without a row", Array(layout).filter(func(l): return l.begins_with("EMPTY")).is_empty(), layout)
 	_check("empty: no empty menu and no stray separator", Array(layout).filter(func(l): return l.begins_with("MENU")).is_empty(), layout)
 
@@ -214,10 +268,11 @@ func _bake(rows: Array) -> void:
 		if words.any(func(w): return t.to_lower().contains(w)) and not t.begins_with("Clear this world's baked tiles"):
 			found.append(t)
 	_check("bake: Search offers none of it", found.is_empty(), found)
+	var pin: Dictionary = app._ensure_command_index().find_pin("menu:%d" % DccMenus.ID_PREF_CLEAR_CACHES)
+	_check("pins: the renamed row is found by its old key", String(pin.get("title", "")).begins_with("Clear this world's baked tiles"), pin)
 	_check("bake: Refine viewshed is still offered", rows.any(func(r): return String(r["title"]).begins_with("Refine viewshed")))
 	var ww = app.workspace_panel("world")
-	app.select_domain_category("world", "Generate")
-	await _frames(8)
+	await _open("world", "Generate")
 	var box: Control = ww.find_child("FinalizeBox", true, false)
 	_check("bake: no Finalize section on a world that is not finalized", box != null and not box.visible, box)
 	var res: Dictionary = bridge.bake_all(0)
@@ -249,7 +304,7 @@ func _river() -> void:
 	if named.is_empty():
 		return
 	app.right_dock_ctrl.show_river(named)
-	await _frames(8)
+	await _open_right()
 	var t := _text(app.right_dock)
 	_check("river: the panel shows its name", t.contains(String(named["name"])), [named["name"], t.left(300)])
 	_check("river: no dead button is left", _button(app.right_dock, "Edit geometry") == null and _button(app.right_dock, "Analyse catchment") == null)
@@ -274,7 +329,7 @@ func _defence() -> void:
 			break
 	_check("defence: the world has a figure", at >= 0)
 	app.select("settlement", at)
-	await _frames(10)
+	await _open_right()
 	_check("defence: the panel shows it", _text(app.right_dock).contains("%d %%" % want), [want, _text(app.right_dock).left(400)])
 
 
@@ -284,8 +339,7 @@ func _frames_of_screens() -> void:
 		return
 	app.select("", -1)
 	for s in [["world", "Generate"], ["cartography", "Layers"], ["cartography", "Style"], ["world", "Ecology"], ["civilization", "Relationships"]]:
-		app.select_domain_category(s[0], s[1])
-		await _frames(12)
+		await _open(s[0], s[1])
 		var ws = app.workspace_panel(s[0])
 		var up: Node = ws
 		while up != null and not (up is ScrollContainer):

@@ -4444,8 +4444,7 @@ func on_cursor_sampled(gx: float, gy: float, valid: bool) -> void:
 ## feature (including Lake, whose own table row is "radial, brush = radius"
 ## with no radius control of its own) falls back to the shared global
 ## `brush_size`. A simplification, not a full per-feature falloff-shape
-## reproduction -- §5.2's Brush shape block is explicitly not built (see
-## `_build_sculpt_unbuilt_note`).
+## reproduction -- §5.2's Brush shape block is not built (OUTSTANDING R16).
 func _sculpt_brush_radius_cells() -> float:
 	if not bridge.has_world:
 		return 0.0

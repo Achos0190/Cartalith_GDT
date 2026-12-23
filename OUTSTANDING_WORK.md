@@ -69,6 +69,7 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
 - **The tilt dial of the Stylus tester overlaps** (the shell check's e1, PARTIAL: `refactor-r1.5-shell-verify-2026-12-22/README.md`). The fix of the same lane did not close it.
 - **S-04's text and pin sit over the town on 22 of 208 island towns** (the shell check's measure; the bigger-town frame does not reach them). Not scheduled.
 - **The shell check's list of probes that are red on both the old and the new tree** is in its README; none was caused by the shell lane.
+- **Some CARTO and CIVIL categories make their dock 2 to 41 px wider** (`_guitext_probe.gd`, `KNOWN_WIDE`; the same before the text pass): desktop CARTO ▸ Layers, Labels and Icons; tablet CIVIL ▸ Religion (313 to 354 px), CARTO ▸ Colours and one row of Labels.
 - **The 4.8 Android build template is not installed:** `godot-project/android/.build_version` reads `4.7.2.stable` (2026-12-22). Plan row R4-4: reinstall it (`ANDROID_BUILD_SCOPE.md` §3.14 step 1) before the next APK. `STATUS.md`'s Godot 4.8 section says the template is 4.8: re-open it at that file when the APK is next built.
 
 ### Device passes (owner-run)

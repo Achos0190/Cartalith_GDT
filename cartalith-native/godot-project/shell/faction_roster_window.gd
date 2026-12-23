@@ -74,13 +74,12 @@ class_name FactionRosterWindow
 ## `civ_culture_terrain_fit` verdict over a real `civ_faction_aggregates`
 ## terrain mix), settlement count / population / territory km² / capital.
 ##
-## Not built, and said so in-window rather than only here: the Power
+## Not built (OUTSTANDING R19 to R22; the window itself says nothing about it, Ruling LC item 42): the Power
 ## breakdown's four non-military axes, tax and trade income and craft share
-## (`_civFactionAggregates`' economy half; `_build_gaps`). Food capacity and
+## (`_civFactionAggregates`' economy half). Food capacity and
 ## surplus, exports, imports and strategic resources ARE drawn, on the Economy
 ## tab, off `civ_faction_economy` (FH-6). **Diplomacy** has no model at all, in
-## either codebase; the reference's own inspector says "not yet implemented"
-## there and so does this (the Relations tab's one "Diplomacy: not built" line).
+## either codebase.
 ##
 ## ## Nothing draws this window; here is what it derives from instead
 ##
