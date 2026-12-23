@@ -1609,7 +1609,7 @@ func _run_territory_tab(ids: Array) -> void:
 	for r in inf.get("factions", []):
 		if int((r as Dictionary).get("id", -1)) == fa:
 			mine = r
-	var want_reach := "Reach: %s cells, %s on a frontier; mean reach %.1f, mean contest %.3f" % [
+	var want_reach := "Reach: %s cells, %s on a frontier; average reach %.1f, average contest %.3f" % [
 		_fr._thousands(int(mine.get("cells", 0))), _fr._thousands(int(mine.get("frontier_cells", 0))),
 		float(mine.get("mean_influence", 0.0)), float(mine.get("mean_contested", 0.0))]
 	_ok("FH4 the influence reach line is this faction's engine row", not mine.is_empty() and inf_text.contains(want_reach),

@@ -181,7 +181,7 @@ func _ready() -> void:
 			Vector2(float(old_towns[0]["x"]), float(old_towns[0]["y"])),
 			Vector2(float(old_towns[1]["x"]), float(old_towns[1]["y"]))])})
 		var err := String(r.get("error", ""))
-		_check("it refuses to plan, naming the missing rasters", not bool(r.get("ok", true)) 			and err.contains("hydrology and tectonic rasters") and not err.contains("civilisation layer"), err)
+		_check("it refuses to plan, naming the missing data", not bool(r.get("ok", true)) 			and err.contains("river and plate data") and not err.contains("civilisation layer"), err)
 		_check("and says what to do", err.contains("regenerate"), err)
 		## A tree project, not a legacy import: `substrate::NEEDS_SUBSTRATE`,
 		## which also says what the regenerate keeps.

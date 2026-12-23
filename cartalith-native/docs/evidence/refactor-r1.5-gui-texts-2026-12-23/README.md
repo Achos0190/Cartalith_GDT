@@ -12,7 +12,7 @@ The full list, screen by screen, is further down. "Before" is what the app said 
 | Click a river | A dead button "Analyse catchment" | "Show catchment": shades the land that drains into that river |
 | Click a settlement, row Defensibility | Always empty | The same figure as in CIVIL ▸ Military |
 | CIVIL ▸ Travel, a route in the list | Opened the planner on the list of journeys | Opens the planner on that route |
-| Click a settlement, rows Water access and Why here, after opening a project | "Regenerate this world" | "Recompute civilisation brings it back" (CIVIL ▸ Settlements). Your world stays as it is |
+| Click a settlement, rows Water access and Why here, after opening a project | "Regenerate this world" | "Recompute civilisation brings it back" (CIVIL ▸ Settlements). The land and the settlements stay; roads, borders and trade are worked out again |
 | WORLD: Sculpt, Carve fjords and Droplet erosion | Flow and climate are worked out again | The same, and it now also says that **the rivers on the map keep their course** |
 | Point at the map, row Regolith (loose soil) | "Every cell reads bare rock for now" | The same in plain words: it reads 0 m everywhere, also where there is soil |
 
@@ -156,7 +156,7 @@ the verifier's.
 | `_guitext_probe`: the checker's four legs are in it (three tributaries, 40 places, routes, packaging), and the tip of the river's name | 26 of 26 on desktop, tablet and phone; the checker's seven mutants and one of mine, all red (`tools/mutants.txt`) |
 | GT-func | the four `regenerate_kept` / `_unfitted` lines of FX-08 only |
 | GT-has | OK, the same 8 names |
-| Probes whose text changed: `_jump`, `_cartocensus`, `_cv23`, `_lanedfoodshed` (headless) | pass; `_stage5hud` has one red line ("cells grouped") that the tree before this step has too |
+| Probes whose text changed: `_jump`, `_cartocensus`, `_cv23`, `_lanedfoodshed` headless; `_factionhub`, `_jprestore`, `_legacyimport`, `_m7flat`, `_stage5hud` in a window | pass, but for one line each in `_legacyimport` (39 of 41 quiet points) and `_m7flat` (an azimuth band), both red with the old shell too, and in `_stage5hud` (it wants the number 786,432 with a comma, which Ruling LC item 7 replaced; not compared with the old shell). `_lanebpickers` and the drives in `tools/` were changed by reading only |
 
 **What the script counts as a text:** a string in the shell, in `map_overlay.gd` or in the crates' `src`, joined over `+`. It leaves out names of nodes and keys (one word) and
 lines for the log. **Not run:** a device, the full suite.
