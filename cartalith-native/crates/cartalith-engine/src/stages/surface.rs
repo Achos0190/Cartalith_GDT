@@ -106,35 +106,6 @@ fn without_volcanoes(field: &[f32], volcanic_field: &[f32], trace: Option<&carta
     (0..field.len()).map(|i| field[i] - t.winner_at(i).map_or(0.0, |e| (f64::from(volcanic_field[i]) * e.h) as f32)).collect()
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// Protects C-10's ground under the volcanoes: a cone of 0.2 (its field 1 at the vent, a half beside it) comes off whole, and ground no volcano holds stays. With no table nothing
-    /// comes off. MUTATION: the ground handed on with its volcanoes (`field.to_vec()` for every world).
-    #[test]
-    fn the_sediments_are_worn_on_the_ground_under_the_volcanoes() {
-        let mut t = cartalith_terrain::VolcanoTrace::new(4);
-        t.edifices.push(cartalith_terrain::PlacedEdifice {
-            setting: cartalith_terrain::VolcanicSetting::Unclassified,
-            cx: 0.0,
-            cy: 0.0,
-            r: 2.0,
-            h: 0.2,
-            kind: None,
-            age: 0.0,
-            years: None,
-            crater: None,
-            rift_bearing: None,
-        });
-        t.winner[..2].fill(0);
-        let field = [0.7f32, 0.6, 0.5, 0.5];
-        let under = without_volcanoes(&field, &[1.0, 0.5, 0.0, 0.0], Some(&t));
-        assert!(under.iter().all(|z| (z - 0.5).abs() < 1e-6), "{under:?}");
-        assert_eq!(without_volcanoes(&field, &[1.0; 4], None), field);
-    }
-}
-
 /// The gate every rock-reading process after S14 goes through ([`RockContext`]), from the column S14 made. Pure; must
 /// never be `on` without a column.
 pub(crate) fn rock_context(p: &WorldParams, sea_level: f64, world_top: f32, geology: &Geology) -> RockContext {
@@ -362,4 +333,33 @@ pub(crate) fn precarve_discharge(
     };
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S18 pre-carve discharge", "carve" => p.carve_rivers, "flow_discharge" => flow_discharge);
     flow_discharge
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Protects C-10's ground under the volcanoes: a cone of 0.2 (its field 1 at the vent, a half beside it) comes off whole, and ground no volcano holds stays. With no table nothing
+    /// comes off. MUTATION: the ground handed on with its volcanoes (`field.to_vec()` for every world).
+    #[test]
+    fn the_sediments_are_worn_on_the_ground_under_the_volcanoes() {
+        let mut t = cartalith_terrain::VolcanoTrace::new(4);
+        t.edifices.push(cartalith_terrain::PlacedEdifice {
+            setting: cartalith_terrain::VolcanicSetting::Unclassified,
+            cx: 0.0,
+            cy: 0.0,
+            r: 2.0,
+            h: 0.2,
+            kind: None,
+            age: 0.0,
+            years: None,
+            crater: None,
+            rift_bearing: None,
+        });
+        t.winner[..2].fill(0);
+        let field = [0.7f32, 0.6, 0.5, 0.5];
+        let under = without_volcanoes(&field, &[1.0, 0.5, 0.0, 0.0], Some(&t));
+        assert!(under.iter().all(|z| (z - 0.5).abs() < 1e-6), "{under:?}");
+        assert_eq!(without_volcanoes(&field, &[1.0; 4], None), field);
+    }
 }

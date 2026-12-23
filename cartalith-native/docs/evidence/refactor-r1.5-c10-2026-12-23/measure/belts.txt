@@ -2,29 +2,29 @@ Cover off > on; * a miss of the bar
                             3200_s4242   3200_s71077345      3200_s12345      3200_s31337     3200_s810621        800_s4242    800_s71077345       800_s12345       800_s31337      800_s810621
 B1 coherence             0.86* > 0.87*    0.51* > 0.53*    0.58* > 0.59*    0.49* > 0.49*      0.32 > 0.32    0.83* > 0.83*    0.92* > 0.92*    0.80* > 0.80*    0.89* > 0.89*    0.78* > 0.78*   0.1 to 0.45
 B2 crests a 50 km          1.0* > 1.0*      1.0* > 1.0*      1.0* > 1.0*      1.0* > 1.0*      2.0* > 2.0*      1.0* > 1.0*      1.0* > 1.0*      1.0* > 1.0*      1.0* > 1.0*      1.0* > 1.0*   3 to 6
-B3 ridge p90 km        175.5* > 192.8*    86.9* > 87.0*    75.7* > 91.1*  108.8* > 112.2*    84.5* > 85.2*  137.0* > 137.7*  290.7* > 290.9*  130.8* > 130.8*  193.3* > 193.9*  101.7* > 100.7*   35 to 70
-B4 ends a 100 km           3.3* > 3.0*      3.9* > 3.8*      5.4* > 5.2*      4.2* > 4.2*        7.2 > 7.1      3.8* > 3.6*      1.7* > 1.7*      5.8* > 5.8*      2.7* > 2.7*      4.6* > 4.2*   6 to 12
+B3 ridge p90 km        175.5* > 192.8*    86.9* > 87.0*    75.7* > 91.1*  108.8* > 116.0*    84.5* > 85.3*  137.0* > 137.7*  290.7* > 290.9*  130.8* > 130.8*  193.3* > 193.9*  101.7* > 100.7*   35 to 70
+B4 ends a 100 km           3.3* > 3.0*      3.9* > 3.8*      5.4* > 5.2*      4.2* > 4.1*        7.2 > 7.2      3.8* > 3.6*      1.7* > 1.7*      5.8* > 5.8*      2.7* > 2.7*      4.6* > 4.2*   6 to 12
 B5 spacing km            14.1* > 14.1*    14.1* > 14.1*    14.1* > 14.1*    15.6* > 15.6*    14.1* > 14.1*        7.0 > 7.0    17.6* > 17.6*    14.5* > 14.5*        9.0 > 9.0      nan* > nan*   5 to 12
-B6 width km              146.9 > 146.9  224.2* > 224.2*      nan* > nan*      nan* > nan*    137.5 > 137.5    70.7* > 70.7*      nan* > nan*      nan* > nan*      nan* > nan*    86.3* > 86.3*   90 to 220
-B7 slope m/km            93.3* > 93.3*    85.5* > 85.4*      nan* > nan*      nan* > nan*    76.9* > 76.7*  243.8* > 243.8*      nan* > nan*      nan* > nan*      nan* > nan*  189.3* > 188.6*   0 to 55
+B6 width km              146.9 > 146.9  224.2* > 224.2*      nan* > nan*      nan* > nan*    137.5 > 139.1    70.7* > 70.7*      nan* > nan*      nan* > nan*      nan* > nan*    86.3* > 86.3*   90 to 220
+B7 slope m/km            93.3* > 93.3*    85.5* > 85.4*      nan* > nan*      nan* > nan*    76.9* > 76.3*  243.8* > 243.8*      nan* > nan*      nan* > nan*      nan* > nan*  189.3* > 187.4*   0 to 55
 B8 rivers a 100 km         0.15 > 0.18      0.49 > 0.49    0.00* > 0.00*    0.00* > 0.00*    0.10* > 0.10*    0.00* > 0.00*    0.00* > 0.00*    0.00* > 0.00*    0.00* > 0.00*    0.00* > 0.00*   0.15 to 0.8
 B1 on fold belts         0.47* > 0.47*      0.38 > 0.39      0.42 > 0.42      0.42 > 0.42      0.30 > 0.30      0.33 > 0.33      0.33 > 0.33    0.57* > 0.57*      0.36 > 0.32      0.27 > 0.27   0.1 to 0.45
 B2 on fold belts             3.0 > 3.0      2.0* > 2.0*      2.0* > 2.0*        3.0 > 3.0      2.0* > 2.0*      1.0* > 1.0*      2.0* > 2.0*      1.0* > 1.0*      1.0* > 1.0*      1.0* > 1.0*   3 to 6
-B3 on fold belts         73.5* > 81.1*      55.1 > 52.1      66.4 > 66.4      57.9 > 57.9      56.9 > 56.9  101.0* > 120.1*  147.1* > 148.4*    79.5* > 79.5*     71.0* > 61.5    92.0* > 91.8*   35 to 70
-B4 on fold belts             7.6 > 7.3        9.0 > 9.3        8.6 > 8.6        8.6 > 8.6        8.8 > 8.9      4.7* > 4.2*      4.7* > 4.8*        7.0 > 7.0        7.5 > 8.0      5.5* > 5.5*   6 to 12
+B3 on fold belts         73.5* > 81.1*      55.1 > 52.1      66.4 > 66.4      57.9 > 58.6      56.9 > 56.9  101.0* > 120.1*  147.1* > 148.4*    79.5* > 79.5*     71.0* > 61.5    92.0* > 91.8*   35 to 70
+B4 on fold belts             7.6 > 7.3        9.0 > 9.3        8.6 > 8.6        8.6 > 8.5        8.8 > 9.0      4.7* > 4.2*      4.7* > 4.8*        7.0 > 7.0        7.5 > 8.0      5.5* > 5.5*   6 to 12
 B5 on fold belts         12.5* > 12.5*    12.5* > 12.5*    12.5* > 12.5*    12.5* > 12.5*    12.5* > 12.5*        9.4 > 9.2    14.5* > 15.2*      10.9 > 10.9     12.1* > 11.7    16.0* > 16.0*   5 to 12
 
 CB-7's bars, on over off where a ratio
 region3200_s4242       coherence 0.3 > 0.3; outlet bar fails 0 > 0 []; stuck 0.268 > 0.277; land -0.0, plains +0.1 %; G6 lift 1.891; G10 0.921; G11 0.0021; G13 forearc {'blind': [None, 0], 'rock': [None, 0]} None; G14 {'band_edge': [0.999, 5060], 'fold_ground': [0.999, 114251]}; G15 0.875
 region3200_s71077345   coherence 0.3 > 0.31; outlet bar fails 0 > 0 []; stuck 0.278 > 0.277; land -0.0, plains +0.0 %; G6 lift 1.472; G10 0.942; G11 0.0013; G13 forearc {'blind': [551, 115689], 'rock': [569, 115686]} 1.033; G14 {'band_edge': [0.993, 4688], 'fold_ground': [0.976, 100419]}; G15 1.0
 region3200_s12345      coherence 0.33 > 0.33; outlet bar fails 1 > 1 ['2+']; stuck 0.384 > 0.384; land -1e-05, plains -0.4 %; G6 lift 1.678; G10 1.0; G11 0.0022; G13 forearc {'blind': [1268, 26090], 'rock': [1210, 26090]} 0.954; G14 {'band_edge': [0.997, 2918], 'fold_ground': [0.998, 47962]}; G15 None
-region3200_s31337      coherence 0.38 > 0.38; outlet bar fails 1 > 1 ['0+']; stuck 0.447 > 0.437; land -1e-05, plains -0.0 %; G6 lift 1.714; G10 0.493; G11 0.003; G13 forearc {'blind': [794, 66115], 'rock': [782, 66115]} 0.985; G14 {'band_edge': [1.037, 1876], 'fold_ground': [1.012, 41558]}; G15 0.889
-region3200_s810621     coherence 0.25 > 0.25; outlet bar fails 0 > 0 []; stuck 0.138 > 0.139; land +0.0, plains -1.0 %; G6 lift 1.791; G10 1.021; G11 0.0031; G13 forearc {'blind': [966, 4716], 'rock': [958, 4716]} 0.992; G14 {'band_edge': [1.001, 6232], 'fold_ground': [0.999, 123262]}; G15 1.0
+region3200_s31337      coherence 0.38 > 0.38; outlet bar fails 1 > 1 ['0+']; stuck 0.447 > 0.438; land -0.0, plains -0.0 %; G6 lift 1.71; G10 0.84; G11 0.003; G13 forearc {'blind': [794, 66115], 'rock': [782, 66115]} 0.985; G14 {'band_edge': [1.061, 1876], 'fold_ground': [1.015, 41558]}; G15 0.889
+region3200_s810621     coherence 0.25 > 0.25; outlet bar fails 0 > 0 []; stuck 0.138 > 0.138; land +0.0, plains -1.0 %; G6 lift 1.787; G10 1.021; G11 0.0031; G13 forearc {'blind': [966, 4716], 'rock': [958, 4716]} 0.992; G14 {'band_edge': [1.001, 6232], 'fold_ground': [0.998, 123262]}; G15 1.0
 region800_s4242        coherence 0.4 > 0.4; outlet bar fails 1 > 1 ['0+']; stuck 0.433 > 0.434; land -2e-05, plains -0.1 %; G6 lift 1.461; G10 1.0; G11 0.0006; G13 forearc {'blind': [None, 0], 'rock': [None, 0]} None; G14 {'band_edge': [1.001, 4770], 'fold_ground': [0.998, 191899]}; G15 None
 region800_s71077345    coherence 0.48 > 0.48; outlet bar fails 1 > 1 ['0-']; stuck 0.424 > 0.587; land -1e-05, plains -1.3 %; G6 lift 1.499; G10 None; G11 0.0004; G13 forearc {'blind': [215, 176607], 'rock': [224, 176607]} 1.042; G14 {'band_edge': [0.963, 4507], 'fold_ground': [0.978, 210096]}; G15 0.667
 region800_s12345       coherence 0.17 > 0.17; outlet bar fails 0 > 0 []; stuck 0.395 > 0.401; land -0.0, plains -0.6 %; G6 lift 1.442; G10 None; G11 0.0007; G13 forearc {'blind': [243, 97601], 'rock': [258, 97601]} 1.062; G14 {'band_edge': [0.92, 2381], 'fold_ground': [0.978, 78760]}; G15 None
 region800_s31337       coherence 0.38 > 0.35; outlet bar fails 0 > 0 []; stuck 0.279 > 0.339; land -2e-05, plains -0.3 %; G6 lift 2.366; G10 None; G11 0.0006; G13 forearc {'blind': [187, 205682], 'rock': [147, 205682]} 0.786; G14 {'band_edge': [1.073, 2527], 'fold_ground': [1.047, 72982]}; G15 1.0
-region800_s810621      coherence 0.38 > 0.39; outlet bar fails 0 > 0 []; stuck 0.48 > 0.419; land -1e-05, plains -2.1 %; G6 lift 1.362; G10 None; G11 0.0016; G13 forearc {'blind': [431, 14684], 'rock': [420, 14684]} 0.974; G14 {'band_edge': [1.007, 2384], 'fold_ground': [0.979, 92108]}; G15 1.0
+region800_s810621      coherence 0.38 > 0.39; outlet bar fails 0 > 0 []; stuck 0.48 > 0.421; land -0.0, plains -2.1 %; G6 lift 1.362; G10 None; G11 0.0016; G13 forearc {'blind': [431, 14684], 'rock': [420, 14684]} 0.974; G14 {'band_edge': [1.007, 2384], 'fold_ground': [0.979, 92108]}; G15 1.0
 
 region3200 s4242 c0+sh+rk G4 crests on the member 0.905 (15216), syncline floors weak 0.999 (3275); G12 floors weak with the level 0.780; G5 zone-2 land 54806: cover 1.000 / 0.998, gneiss 0.000 / 0.002 (stage 6 / 7)
 region3200 s4242 c0+sh+rk+cv G4 crests on the member 0.905 (15216), syncline floors weak 0.999 (3275); G12 floors weak with the level 0.780; G5 zone-2 land 54806: cover 1.000 / 0.998, gneiss 0.000 / 0.002 (stage 6 / 7)
@@ -48,10 +48,7 @@ region800 s810621 c0+sh+rk G4 crests on the member 0.972 (27925), syncline floor
 region800 s810621 c0+sh+rk+cv G4 crests on the member 0.972 (27925), syncline floors weak 1.000 (3910); G12 floors weak with the level 0.850; G5 zone-2 land 47936: cover 1.000 / 1.000, gneiss 0.000 / 0.000 (stage 6 / 7)
 
 Planets: B10 (4 to 8 % of the land over 2 km, at most 3 over 4), B11 (largest body over 2 km at most 6 M km2 and 8 000 km; at least 3 of 0.25 M km2)
-world40k_s12345      6.66 / 0.97 %, 5.59 M km2, 11284 km, 5 bodies, land 0.3004, middle 534 m  >  6.64 / 0.96 %, 5.57 M km2, 11256 km, 5 bodies, land 0.3004, middle 531 m
-world40k_s31337      4.90 / 0.85 %, 3.23 M km2, 3190 km, 3 bodies, land 0.3001, middle 966 m  >  4.89 / 0.84 %, 3.23 M km2, 3182 km, 3 bodies, land 0.3001, middle 966 m
-world40k_s4242       2.31 / 0.62 %, 1.23 M km2, 6724 km, 4 bodies, land 0.3003, middle 466 m  >  2.31 / 0.62 %, 1.23 M km2, 6723 km, 4 bodies, land 0.3003, middle 465 m
-world40k_s810621     7.92 / 1.92 %, 12.30 M km2, 15143 km, 2 bodies, land 0.2997, middle 894 m  >  7.92 / 1.92 %, 12.30 M km2, 15142 km, 2 bodies, land 0.2997, middle 893 m
+world40k_s12345      6.66 / 0.97 %, 5.59 M km2, 11284 km, 5 bodies, land 0.3004, middle 534 m  >  6.65 / 0.96 %, 5.57 M km2, 11256 km, 5 bodies, land 0.3004, middle 531 m
 world40k_s71077345   5.89 / 0.50 %, 8.07 M km2, 10731 km, 2 bodies, land 0.3003, middle 528 m  >  5.85 / 0.49 %, 8.01 M km2, 10978 km, 2 bodies, land 0.3003, middle 527 m
 
 Bars whose verdict changes:

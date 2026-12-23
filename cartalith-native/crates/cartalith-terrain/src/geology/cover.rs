@@ -407,8 +407,8 @@ mod tests {
             c.set_depth(&ground(&high.map(|m| 0.5 + m / 8000.0), Some(&[z; 3]), lift));
             (0..3).map(|i| c.rock_at(i, c.deep_m(i, 0.0))).collect::<Vec<_>>()
         };
-        // Lifted so that the wear reaches nothing, three fifths of the cover, and just past its bottom.
-        let lift = [0.0, 0.6 * cover_m / WORN_PER_LIFT, cover_m / WORN_PER_LIFT + 1.0].map(|v| v as f32);
+        // Lifted so that the wear, 2.2 m a metre, reaches nothing, three fifths of the cover, and just past its bottom.
+        let lift = [0.0, 0.6 * cover_m / 2.2, cover_m / 2.2 + 1.0].map(|v| v as f32);
         let arch = made(zone::BASEMENT_ARCHES, lift.map(|v| 200.0 + v), &lift);
         let near = |got: (Rock, Option<(Rock, f64)>), rock: Rock, under: Rock, metres: f64| got.0 == rock && got.1.is_some_and(|(r, m)| r == under && (m - metres).abs() < 1.0);
         assert!(near(arch[0], Rock::Shale, Rock::Limestone, 0.4 * cover_m), "the basin between two arches: {:?}, a cover of {cover_m} m", arch[0]);
@@ -437,8 +437,8 @@ mod tests {
         assert!(margin_cells(5.0, 5.0, 40, true, &plates[..1]).is_infinite(), "one plate has no margin");
     }
 
-    /// Protects how much of the cover is limestone ([`LIME_AT`], fitted to a quarter of a planet's land): in the tropics, away from the shields, 80 % of the middle
-    /// beds and 71 % of the upper ones when this was written; none at 65 degrees. MUTATIONS: `LIME_AT` a fifth higher; `CARBONATE_FADE_DEG` ending at 70.
+    /// Protects how much of the cover is limestone ([`LIME_AT`], fitted to a quarter of a planet's land): in the tropics, away from the shields, 81 % of the middle
+    /// beds and 63 % of the upper ones when this was written; none at 65 degrees. MUTATIONS: `LIME_AT` a fifth higher; `CARBONATE_FADE_DEG` ending at 70.
     #[test]
     fn warm_clear_seas_lay_limestone_and_cold_ones_none() {
         let share = |lat: f64, shift: u8| {
@@ -448,7 +448,7 @@ mod tests {
             far.iter().filter(|&&i| c.beds[i] >> shift & 3 == 2).count() as f64 / far.len() as f64
         };
         let (middle, upper) = (share(15.0, 2), share(15.0, 4));
-        assert!((0.70..0.90).contains(&middle) && (0.60..0.82).contains(&upper), "{middle} {upper}");
+        assert!((0.70..0.90).contains(&middle) && (0.55..0.72).contains(&upper), "{middle} {upper}");
         assert_eq!([share(65.0, 2), share(65.0, 4)], [0.0, 0.0]);
     }
 

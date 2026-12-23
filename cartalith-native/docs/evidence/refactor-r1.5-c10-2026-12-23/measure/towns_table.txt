@@ -3,14 +3,14 @@ world      same        granite       basalt     andesite    limestone    sandsto
 k150         22       5 >   2      2 >   0      2 >   5     12 >   3      4 >  28     33 >  16     42 >  47 
 k400         12       0 >  20     12 >   0      3 >  10      3 >  28      7 >  21     31 >   2     43 >  19 
 k800         21       4 >  15      7 >   0      0 >   3      6 >  21     22 >  42     22 >   2     39 >  16 
-k800b        17      25 >  21      0 >   0      1 >   1     16 >  17     22 >  21      7 >  15     29 >  24 
-k800ice       9       4 >   3      1 >   0      1 >   2      6 >   0     10 >  28      8 >  53     70 >  14 
+k800b        13      25 >  24      0 >   0      1 >   1     16 >  23     22 >  19      7 >  15     29 >  17 
+k800ice      11       4 >   4      1 >   0      1 >   2      6 >   0     10 >  29      8 >  48     70 >  17 
 k1600        13       6 >   9      7 >   0      0 >   1     18 >  18     13 >  12     10 >  49     46 >  10 
-k1600b        6      28 >   8      1 >   0      0 >   0     20 >   3      7 >  51     10 >  31     33 >   6 
-k3200b       16       3 >  26      0 >   0      0 >   1     14 >  22     16 >  14     42 >  20     25 >  17 
+k1600b        6      28 >  10      1 >   0      0 >   0     20 >   3      7 >  49     10 >  31     33 >   6 
+k3200b       16       3 >  27      0 >   0      0 >   1     14 >  22     16 >  13     42 >  20     25 >  17 
 planet       27       3 >  12      0 >   0      0 >   0     25 >  15     21 >  18     19 >  33     32 >  23 
 planet2      23       7 >  11      0 >   0      0 >   0     44 >  16     24 >  16      9 >  31     16 >  26 
-mean                  8 >  13      3 >   0      1 >   2     16 >  14     15 >  25     19 >  25     38 >  20 
+mean                  8 >  13      3 >   0      1 >   2     16 >  15     15 >  25     19 >  25     38 >  20 
 
 Soil, people, towns: label > column
 k150      soil mean 0.030 > 0.034, best tenth 0.110 > 0.106 | people on the land 1.15 x, in towns 1.12 x | places 40 > 42, ways 63 5 > 67 3 | 26 of 40 on their cell, 27 within 3 cells; of the ten largest 6 stand
@@ -19,38 +19,38 @@ k400      soil mean 0.008 > 0.010, best tenth 0.021 > 0.025 | people on the land
           metropolis 0 capital 6 city 5 town 1 village 8 hamlet 25  >  metropolis 0 capital 6 city 0 town 3 village 6 hamlet 26
 k800      soil mean 0.030 > 0.037, best tenth 0.096 > 0.110 | people on the land 1.22 x, in towns 0.77 x | places 40 > 45, ways 55 2 > 59 2 | 33 of 40 on their cell, 34 within 3 cells; of the ten largest 8 stand
           metropolis 0 capital 6 city 2 town 3 village 4 hamlet 26  >  metropolis 0 capital 6 city 1 town 4 village 3 hamlet 33
-k800b     soil mean 0.052 > 0.066, best tenth 0.159 > 0.222 | people on the land 1.24 x, in towns 1.03 x | places 45 > 46, ways 62 22 > 64 23 | 29 of 45 on their cell, 30 within 3 cells; of the ten largest 8 stand
-          metropolis 0 capital 6 city 3 town 4 village 3 hamlet 30  >  metropolis 0 capital 6 city 4 town 8 village 2 hamlet 28
-k800ice   soil mean 0.009 > 0.015, best tenth 0.028 > 0.048 | people on the land 1.55 x, in towns 1.12 x | places 43 > 47, ways 57 26 > 71 27 | 37 of 43 on their cell, 37 within 3 cells; of the ten largest 10 stand
-          metropolis 0 capital 6 city 3 town 5 village 5 hamlet 25  >  metropolis 0 capital 6 city 5 town 11 village 2 hamlet 24
+k800b     soil mean 0.052 > 0.074, best tenth 0.159 > 0.244 | people on the land 1.41 x, in towns 1.04 x | places 45 > 47, ways 64 23 > 73 22 | 24 of 45 on their cell, 25 within 3 cells; of the ten largest 8 stand
+          metropolis 0 capital 6 city 4 town 4 village 2 hamlet 30  >  metropolis 0 capital 6 city 3 town 8 village 6 hamlet 25
+k800ice   soil mean 0.009 > 0.015, best tenth 0.027 > 0.047 | people on the land 1.56 x, in towns 0.67 x | places 45 > 42, ways 62 25 > 58 25 | 35 of 45 on their cell, 35 within 3 cells; of the ten largest 10 stand
+          metropolis 0 capital 6 city 2 town 6 village 6 hamlet 25  >  metropolis 0 capital 6 city 3 town 8 village 9 hamlet 19
 k1600     soil mean 0.062 > 0.078, best tenth 0.199 > 0.230 | people on the land 1.24 x, in towns 1.36 x | places 43 > 43, ways 58 8 > 68 6 | 30 of 43 on their cell, 31 within 3 cells; of the ten largest 10 stand
           metropolis 0 capital 6 city 0 town 10 village 4 hamlet 24  >  metropolis 0 capital 6 city 2 town 6 village 3 hamlet 25
 k1600b    soil mean 0.049 > 0.071, best tenth 0.146 > 0.206 | people on the land 1.45 x, in towns 0.83 x | places 48 > 43, ways 65 18 > 60 20 | 24 of 48 on their cell, 24 within 3 cells; of the ten largest 5 stand
           metropolis 0 capital 6 city 2 town 3 village 7 hamlet 31  >  metropolis 0 capital 6 city 1 town 7 village 6 hamlet 25
-k3200b    soil mean 0.025 > 0.032, best tenth 0.077 > 0.105 | people on the land 1.28 x, in towns 0.92 x | places 50 > 44, ways 70 17 > 65 18 | 34 of 50 on their cell, 34 within 3 cells; of the ten largest 9 stand
-          metropolis 0 capital 6 city 0 town 7 village 4 hamlet 32  >  metropolis 0 capital 6 city 2 town 7 village 0 hamlet 29
-planet    soil mean 0.061 > 0.059, best tenth 0.183 > 0.167 | people on the land 1.03 x, in towns 0.87 x | places 55 > 55, ways 74 7 > 70 5 | 29 of 55 on their cell, 29 within 3 cells; of the ten largest 8 stand
+k3200b    soil mean 0.025 > 0.032, best tenth 0.077 > 0.105 | people on the land 1.28 x, in towns 0.92 x | places 49 > 44, ways 69 17 > 65 18 | 34 of 49 on their cell, 34 within 3 cells; of the ten largest 9 stand
+          metropolis 0 capital 6 city 0 town 7 village 4 hamlet 31  >  metropolis 0 capital 6 city 2 town 7 village 0 hamlet 29
+planet    soil mean 0.061 > 0.059, best tenth 0.183 > 0.167 | people on the land 1.03 x, in towns 0.87 x | places 55 > 55, ways 74 7 > 70 5 | 30 of 55 on their cell, 30 within 3 cells; of the ten largest 8 stand
           metropolis 0 capital 6 city 3 town 3 village 0 hamlet 43  >  metropolis 0 capital 6 city 1 town 3 village 3 hamlet 42
-planet2   soil mean 0.102 > 0.078, best tenth 0.287 > 0.224 | people on the land 0.76 x, in towns 1.10 x | places 54 > 50, ways 69 11 > 64 10 | 36 of 54 on their cell, 38 within 3 cells; of the ten largest 9 stand
-          metropolis 0 capital 6 city 1 town 5 village 2 hamlet 40  >  metropolis 0 capital 6 city 1 town 3 village 4 hamlet 35
+planet2   soil mean 0.102 > 0.078, best tenth 0.287 > 0.224 | people on the land 0.76 x, in towns 1.11 x | places 54 > 52, ways 69 11 > 68 10 | 36 of 54 on their cell, 38 within 3 cells; of the ten largest 9 stand
+          metropolis 0 capital 6 city 1 town 5 village 2 hamlet 40  >  metropolis 0 capital 6 city 1 town 3 village 5 hamlet 36
 
 Where a resource is found, % of the land: label > column (mean of the worlds, then each)
 copper       100 > 100   mean richness 0.100 > 0.100   100>100 100>100 100>100 100>100 100>100 100>100 100>100 100>100 100>100 100>100
-tin           46 >  33   mean richness 0.228 > 0.129   47>48 43>39 43>31 55>45 74>16 52>20 61>15 28>43 35>34 23>37
-iron          25 >  22   mean richness 0.087 > 0.072   17>5 4>29 10>22 41>25 9>19 24>28 48>8 16>29 27>28 51>32
-gold           9 >   1   mean richness 0.011 > 0.006   5>0 1>1 4>2 25>0 4>0 6>2 28>0 3>2 3>2 7>1
-salt          17 >  17   mean richness 0.108 > 0.103   3>2 5>7 22>35 21>15 35>36 17>15 7>13 15>13 19>12 26>19
-timber        41 >  41   mean richness 0.377 > 0.377   45>45 36>36 37>37 55>55 0>0 48>48 52>52 43>43 47>47 43>43
-lead          17 >  17   mean richness 0.050 > 0.044   12>6 5>33 7>24 16>17 6>3 20>21 20>5 14>26 25>16 44>16
-silver        13 >  17   mean richness 0.022 > 0.024   12>6 5>33 7>24 16>17 6>3 20>21 20>5 14>26 13>16 14>16
+tin           46 >  33   mean richness 0.228 > 0.130   47>48 43>39 43>31 55>41 74>21 52>20 61>17 28>44 35>34 23>37
+iron          25 >  23   mean richness 0.087 > 0.073   17>5 4>29 10>22 41>31 9>18 24>28 48>8 16>29 27>28 51>32
+gold           9 >   1   mean richness 0.011 > 0.007   5>0 1>1 4>2 25>0 4>0 6>2 28>1 3>2 3>2 7>1
+salt          17 >  16   mean richness 0.107 > 0.103   3>2 5>7 22>35 21>14 34>35 17>15 7>13 15>13 19>12 26>19
+timber        41 >  41   mean richness 0.377 > 0.377   45>45 36>36 37>37 54>54 0>0 48>48 52>52 43>43 47>47 43>43
+lead          17 >  17   mean richness 0.050 > 0.046   12>6 5>33 7>24 16>23 6>3 20>21 20>5 14>26 25>16 44>16
+silver        13 >  17   mean richness 0.022 > 0.025   12>6 5>33 7>24 16>23 6>3 20>21 20>5 14>26 13>16 14>16
 clay          54 >  54   mean richness 0.333 > 0.332   38>38 45>45 55>55 55>55 55>55 55>55 55>55 55>55 64>63 64>64
-buildstone    59 >  61   mean richness 0.349 > 0.356   65>80 66>48 78>79 41>59 91>45 44>49 49>62 58>48 48>67 51>69
-flint         16 >  14   mean richness 0.099 > 0.086   12>3 3>28 6>21 16>17 6>0 18>18 20>3 14>22 25>15 44>16
+buildstone    59 >  60   mean richness 0.349 > 0.358   65>80 66>48 78>79 41>46 91>50 44>49 49>62 58>49 48>67 51>69
+flint         16 >  15   mean richness 0.099 > 0.090   12>3 3>28 6>21 16>23 6>0 18>18 20>3 14>22 25>15 44>16
 obsidian       1 >   1   mean richness 0.008 > 0.008   2>2 3>3 2>2 0>0 1>1 0>0 0>0 0>0 0>0 0>0
-gems          12 >   7   mean richness 0.037 > 0.029   7>5 5>5 7>5 25>24 5>5 9>5 28>6 28>5 3>5 7>5
+gems          12 >   6   mean richness 0.037 > 0.027   7>5 5>5 7>5 25>17 5>5 9>5 28>6 28>5 3>5 7>5
 sulfur         2 >   2   mean richness 0.010 > 0.010   3>3 5>5 3>3 1>1 2>2 1>1 0>0 0>0 0>0 0>0
-alum          16 >  22   mean richness 0.074 > 0.102   6>6 6>6 26>29 23>10 13>53 13>32 9>39 18>13 24>18 25>18
+alum          16 >  22   mean richness 0.074 > 0.100   6>6 6>6 26>29 23>9 13>50 13>32 9>39 17>13 24>18 25>18
 
 Places that sell and buy, all worlds: label > column
-sells alum 55 > 59, buildstone 223 > 173, clay 317 > 316, copper 110 > 99, flint 158 > 98, gems 81 > 39, gold 66 > 18, iron 179 > 176, lead 161 > 105, obsidian 1 > 1, salt 49 > 43, silver 128 > 105, sulfur 3 > 3, timber 276 > 262, tin 152 > 119
-buys alum 406 > 392, buildstone 133 > 185, clay 98 > 91, copper 295 > 309, iron 249 > 270, lead 296 > 347, salt 414 > 409, timber 133 > 139
+sells alum 55 > 60, buildstone 225 > 176, clay 316 > 313, copper 110 > 95, flint 159 > 107, gems 81 > 32, gold 66 > 19, iron 180 > 183, lead 162 > 113, obsidian 1 > 1, salt 49 > 42, silver 129 > 113, sulfur 3 > 3, timber 275 > 259, tin 151 > 111
+buys alum 405 > 390, buildstone 130 > 186, clay 97 > 94, copper 298 > 310, iron 249 > 261, lead 296 > 338, salt 414 > 408, timber 132 > 145

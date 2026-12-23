@@ -11,7 +11,13 @@ COLS = [(208, 150, 150), (78, 80, 94), (150, 112, 90), (212, 206, 170), (206, 18
 W = 860
 for spec in sys.argv[3:]:
     tag, title = spec.split('=', 1)
-    rows = [('whole', 'The whole map. White dots are towns, gold ones capitals', 'before'), ('x4', 'Four times closer', 'before'), ('x16', 'Sixteen times closer', 'before'), ('rock', 'The rock of the world: before, granite almost everywhere; after, the beds', 'column')]
+    # `<tag>@x,y`: one close sheet around a cell of a map 2 048 wide: 4 and 16 times closer, and the rock layer of the first of the two.
+    tag, _, at = tag.partition('@')
+    if at:
+        for a in ('column', 'after'):
+            q = Image.open(f'{I}{tag}_rock_{a}.png').convert('RGBA'); k = q.width / 2048; x, y = (float(v) * k for v in at.split(',')); w, h = q.width / 4, q.width / 4 * 610 / 950
+            x, y = min(max(x, w / 2), q.width - w / 2), min(max(y, h / 2), q.height - h / 2); q.crop([round(v) for v in (x - w / 2, y - h / 2, x + w / 2, y + h / 2)]).save(f'{I}{tag}_close_{a}.png')
+    rows = [('x4', 'The arch from above, about 200 km across', 'before'), ('close', 'The same ground: what rock lies open', 'column'), ('x16', 'Its highest ground, about 50 km across', 'before')] if at else [('whole', 'The whole map. White dots are towns, gold ones capitals', 'before'), ('x4', 'Four times closer', 'before'), ('x16', 'Sixteen times closer', 'before'), ('rock', 'The rock of the world: before, granite almost everywhere; after, the beds', 'column')]
     ims = [[Image.open(f'{I}{tag}_{k}_{a}.png').convert('RGBA') for a in (b, 'after')] for k, _, b in rows]
     # A planet is wider than the frame: only what the map fills, the same cut for both.
     boxes = [p[0].getchannel('A').getbbox() for p in ims]
@@ -22,7 +28,7 @@ for spec in sys.argv[3:]:
     y = 76
     for (k, text, _), p, h in zip(rows, ims, hs):
         d.text((10, y + 5), text, fill='black', font=S)
-        for c, q in enumerate(p): im.paste(q.resize((W, h), Image.LANCZOS if k != 'rock' else Image.BOX), (c * (W + 10), y + 30))
+        for c, q in enumerate(p): im.paste(q.resize((W, h), Image.LANCZOS if k not in ('rock', 'close') else Image.NEAREST if k == 'close' else Image.BOX), (c * (W + 10), y + 30))
         a, b = (np.asarray(q).astype(int) for q in p); m = np.abs(a - b).max(2) > 30; more = ''
         if k == 'whole':
             # The window a quarter as wide with the most changed pixels, off the map's edge, in cells of a map 2 048 wide.
