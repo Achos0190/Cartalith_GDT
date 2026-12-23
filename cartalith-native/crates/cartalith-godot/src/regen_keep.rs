@@ -95,12 +95,14 @@ pub(crate) struct Flag {
     pub stored: bool,
     /// How many times, for an edit of the ground that is not made again; `0` where there is nothing to count.
     pub count: usize,
+    /// The cell a waiting settlement stood on, so that the shell can show it (FX-08c); `None` for every other row.
+    pub at: Option<(usize, usize)>,
 }
 
 impl Flag {
     /// A flag for an item that is still stored.
     pub fn stored(kind: &'static str, id: impl ToString, name: impl Into<String>, reason: impl Into<String>) -> Self {
-        Flag { kind, id: id.to_string(), name: name.into(), reason: reason.into(), stored: true, count: 0 }
+        Flag { kind, id: id.to_string(), name: name.into(), reason: reason.into(), stored: true, count: 0, at: None }
     }
 }
 
@@ -1389,7 +1391,7 @@ pub(crate) fn place_sets(civ: &CivData) -> BTreeMap<u64, PlaceSet> {
 
 /// The report rows of the place edits that wait. A deletion that waits changes nothing the user can see.
 pub(crate) fn waiting_rows(places: &PlaceRecord) -> Vec<Flag> {
-    let row = |q: &ParkedPlace| q.live.as_ref().map(|l| Flag::stored("place", q.tid, &l.name, q.reason.sentence()));
+    let row = |q: &ParkedPlace| q.live.as_ref().map(|l| Flag { at: Some((l.placement.x, l.placement.y)), ..Flag::stored("place", q.tid, &l.name, q.reason.sentence()) });
     places.parked.iter().filter(|q| q.is_edit()).filter_map(row).collect()
 }
 

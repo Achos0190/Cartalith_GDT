@@ -81,6 +81,9 @@ var path_preview: PackedVector2Array = []
 ## never reads the engine; an empty array draws nothing. Shown once and cleared by its owner, never left on.
 var mark_outlines: Array = []
 
+## FX-08c: the place a row of the waiting list stands for, in grid cells, ringed; `Vector2.INF` draws nothing.
+var place_ring := Vector2.INF
+
 ## ET-D5. The armed brush tool's symmetry, drawn as an axis / centre marker so the
 ## user sees where the mirror falls BEFORE drawing. Pure presentation: this node
 ## stores what it was told (`set_symmetry`) and the options the engine is given live
@@ -136,6 +139,8 @@ const MARK_OUTLINE_COLOR := Color(0.878, 0.659, 0.251, 0.85)
 ## Screen-pixel radius of a path-preview vertex dot; slightly smaller than a
 ## measure dot so a committed ruler outranks an in-progress path. Judgement.
 const PATH_PREVIEW_POINT_RADIUS := 2.6
+## Radius of `place_ring`, screen px (dp on a phone): round a settlement's pin, not on it. A judgement.
+const PLACE_RING_R := 14.0
 ## Fill of the on-canvas drag handles.
 const HANDLE_COLOR := Color(0.549, 0.816, 1.0, 0.95)   ## `#8fd0ff`, matches the reference's own rotate-handle blue
 ## Near-black ring around a handle so it reads on both light and dark terrain.
@@ -306,6 +311,11 @@ func set_path_preview(points: PackedVector2Array) -> void:
 	path_preview = points
 	queue_redraw()
 
+## Rings the point `at` (grid cells), or nothing with `Vector2.INF`. Its owner is `RightDock._choose_waiting`.
+func set_place_ring(at: Vector2) -> void:
+	place_ring = at
+	queue_redraw()
+
 ## Replaces the Show marks outlines (an `Array` of `PackedVector2Array`s in grid cells); `[]` clears them.
 func set_mark_outlines(outlines: Array) -> void:
 	mark_outlines = outlines
@@ -383,6 +393,11 @@ func _draw_symmetry(rect: Rect2, k: float) -> void:
 func set_handles(raw: Array) -> void:
 	handles = raw
 	queue_redraw()
+
+## Draws `place_ring`'s ring on `on`, at `at` with radius `r`, px: this map's, and the 3D view's (`View3DScene._draw_marks`).
+static func draw_ring(on: CanvasItem, at: Vector2, r: float) -> void:
+	on.draw_arc(at, r, 0, TAU, 48, HANDLE_OUTLINE, r * 0.4, true)
+	on.draw_arc(at, r, 0, TAU, 48, MEASURE_COLOR, r * 0.2, true)
 
 ## `k` is `_crisp_begin()`'s return: local pixels -> screen pixels. Folded in
 ## here rather than at every call site so no caller can forget it.
@@ -507,6 +522,9 @@ func _draw() -> void:
 			draw_polyline(os, MARK_OUTLINE_COLOR, 1.4, true)
 		elif os.size() == 1:
 			draw_circle(os[0], 3.0, MARK_OUTLINE_COLOR, true, -1.0, true)
+
+	if place_ring != Vector2.INF:
+		draw_ring(self, _grid_to_screen(place_ring, rect, k), PLACE_RING_R * (DccTheme.phone_scale() if DccTheme.is_phone() else 1.0))
 
 	if path_preview.size() > 0:
 		var pp_screen := PackedVector2Array()

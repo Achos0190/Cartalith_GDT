@@ -1,0 +1,65 @@
+{
+ "cells": [
+  {
+   "probe": "declutter",
+   "form": "desktop",
+   "fails": [],
+   "byte": 2,
+   "masked": 2,
+   "info": [],
+   "info_px": 0,
+   "excluded": 1,
+   "masked_px_inside": 298,
+   "ok_lines": 70,
+   "fail_lines": 0
+  },
+  {
+   "probe": "declutter",
+   "form": "phone",
+   "fails": [],
+   "byte": 2,
+   "masked": 2,
+   "info": [],
+   "info_px": 0,
+   "excluded": 1,
+   "masked_px_inside": 378,
+   "ok_lines": 70,
+   "fail_lines": 0
+  },
+  {
+   "probe": "factionhub",
+   "form": "desktop",
+   "fails": [],
+   "byte": 0,
+   "masked": 28,
+   "info": [
+    "factionhub_desktop_history.png: 59 px outside the mask, bbox x269..273 y685..706 (frame 1600x900)",
+    "factionhub_desktop_identity.png: 59 px outside the mask, bbox x269..273 y685..706 (frame 1600x900)",
+    "factionhub_desktop_settlements.png: 59 px outside the mask, bbox x269..273 y685..706 (frame 1600x900)"
+   ],
+   "info_px": 177,
+   "excluded": 0,
+   "masked_px_inside": 1312,
+   "ok_lines": 576,
+   "fail_lines": 0
+  },
+  {
+   "probe": "factionhub",
+   "form": "phone",
+   "fails": [
+    "factionhub_phone_relations.png: 3 px differ OUTSIDE the mask, bbox x930..930 y1234..1236 (frame 1080x2340)",
+    "factionhub_phone_relations_faith.png: 3 px differ OUTSIDE the mask, bbox x930..930 y1234..1236 (frame 1080x2340)"
+   ],
+   "byte": 0,
+   "masked": 29,
+   "info": [],
+   "info_px": 0,
+   "excluded": 0,
+   "masked_px_inside": 198,
+   "ok_lines": 621,
+   "fail_lines": 0
+  }
+ ],
+ "skipped": [],
+ "failed": 1
+}

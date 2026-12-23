@@ -6506,6 +6506,9 @@ func _toggle_dock(is_left: bool) -> void:
 		btn.text = shut_glyph if collapsed else open_glyph
 	## MS-7: the tablet's slot, tab and overlay follow the flag just written.
 	_sync_dock_slot(is_left)
+	## FX-08c: the waiting list's frame is beside the scroll hidden above.
+	if not is_left and get("right_dock_ctrl") != null:
+		get("right_dock_ctrl").on_dock_toggled()
 
 # -- §9 Viewport --------------------------------------------------------------
 
@@ -13113,8 +13116,10 @@ func _close_requested() -> void:
 ## tabs stay reachable (the first probe of a half sheet found MENU under it until it ended above the nav). A tap on
 ## the sheet's header raises it full-screen (`_on_right_sheet_head_input`). Every other open is full-screen, as
 ## before: `_set_sheet_open()` restores the full rect on each open.
-func phone_show_right_sheet(peek: bool = false) -> void:
+## `peek_dp` is that peek's height; the waiting list asks for more than a reading (`phone_show_list_sheet`).
+func phone_show_right_sheet(peek: bool = false, peek_dp: float = RIGHT_SHEET_PEEK_DP) -> void:
 	if DccTheme.is_phone():
+		_right_sheet_peek_dp = peek_dp
 		_set_sheet_open("right", true)
 		if peek:
 			_right_sheet_peek = true
@@ -13134,6 +13139,25 @@ func phone_show_right_sheet(peek: bool = false) -> void:
 			else:
 				_place_reading_strip()
 
+## FX-08c: the right sheet for a list that is read beside the map in use: upright at a peek of `dp`, which a tap on its header
+## raises; on a phone on its side in the column of the docked tool sheet, under the app bar, so that it takes no map at all.
+func phone_show_list_sheet(dp: float) -> void:
+	if not phone_is_landscape():
+		phone_show_right_sheet(true, dp)
+		return
+	_set_sheet_open("right", true)
+	right_dock.set_anchor(SIDE_LEFT, 1.0, true)
+	right_dock.offset_left = -_phone_land_sheet_width()
+	right_dock.offset_top = _landscape_sheet_top("full")
+	right_dock.offset_bottom = -_safe_bottom()
+
+## FX-08c: puts a right sheet that was raised from its peek (`_on_right_sheet_head_input`) back to it.
+func phone_lower_right_sheet() -> void:
+	if _phone and not _landscape and _right_sheet_open and not _right_sheet_peek:
+		_right_sheet_peek = true
+		right_dock.set_anchor(SIDE_TOP, 1.0, true)
+		_place_reading_strip()
+
 ## Puts the peeked reading strip's foot at `bottom` (an offset from the viewport's foot) or, with none given, on the
 ## domain sheet's drawn top, so the two never overlap. A no-op once the strip is no longer at its peek.
 func _place_reading_strip(bottom: float = NAN) -> void:
@@ -13142,13 +13166,15 @@ func _place_reading_strip(bottom: float = NAN) -> void:
 	if is_nan(bottom) and _phone_tool_sheet != null:
 		bottom = _phone_tool_sheet.get_global_rect().position.y - get_viewport_rect().size.y
 	right_dock.offset_bottom = bottom
-	right_dock.offset_top = bottom - _ptap(RIGHT_SHEET_PEEK_DP)
+	right_dock.offset_top = bottom - _ptap(_right_sheet_peek_dp)
 
 ## The right sheet's peek height in dp: its 44 dp header, the context readout row, a reading's section title, its
 ## lead value (Measure's Total length) and the line under it (the segment count). A labelled judgement: 150 clipped
 ## the segment count on the frame `g15_phone_measure_two_taps` (verifier, 2026-11-29); `tools/g15_measure_drive.gd`
 ## (450 x 975 at density 1.171875) asserts the value and that line are drawn whole inside the strip.
 const RIGHT_SHEET_PEEK_DP := 180.0
+## The peek of the sheet that is open now (`phone_show_right_sheet`).
+var _right_sheet_peek_dp := RIGHT_SHEET_PEEK_DP
 ## The domain sheet's detent before a reading put it at peek (`phone_show_right_sheet(true)`); "" when none is held.
 var _detent_before_reading := ""
 
