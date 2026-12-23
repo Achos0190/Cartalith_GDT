@@ -1,0 +1,16 @@
+CONTROL (desktop): GREEN  0 red; 
+x_and_y_swapped (desktop): KILLED  2 red; FLOW FAIL its place is on the free map and ringed  -- [(677.7798, 635.0794), [P: (380.0, 126.0), S: (930.0, 723.0)], (64.5, 40.5)]
+key_without_id (desktop): KILLED  2 red; FLOW FAIL the row is marked, the list where it was, the selection too  -- ["place", { "kind": "settlement", "id": 0 }, 0]
+never_nearer (desktop): SURVIVED  0 red; 
+no_pan (desktop): KILLED  2 red; FLOW FAIL its place is on the free map and ringed  -- [(-10816.32, 16495.49), [P: (380.0, 126.0), S: (930.0, 723.0)], (12.5, 118.5)]
+pin_not_taken (tab1000): KILLED  16 red; FLOW FAIL and pans  -- [(635.1478, 378.1826), (575.1478, 408.1826)]
+pin_not_let_go (tab1000): SURVIVED  0 red; 
+refusals_of_the_old_world (desktop): SURVIVED  0 red; 
+list_stays_in_another_world (desktop): SURVIVED  0 red; 
+list_stays_after_a_failed_run (desktop): SURVIVED  0 red; 
+phone_header_not_given_back (phone): SURVIVED  0 red; 
+row_selects (desktop): SURVIVED  0 red; 
+never_nearer_phone (phone393): KILLED  1 red; FLOW FAIL its place is on the free map and ringed  -- [(156.2642, 446.0034), [P: (0.0, 84.0), S: (393.0, 317.0)], (12.5, 118.5)]
+row_selects_another (desktop): KILLED  2 red; FLOW FAIL the row is marked, the list where it was, the selection too  -- ["place 6", { "kind": "settlement", "id": 3 }, 0]
+Rust, `waiting_rows` with x and y swapped: KILLED (`a_spot_the_user_built_on_is_not_shared`: left Some((10, 70)), right Some((70, 10)))
+Cause shown, not a mutant: `_waiting_seen` keyed without x and y, leg `edge`: 108 checks, 0 failed (as built: 1 failed, the list opens with 0 new rows)
