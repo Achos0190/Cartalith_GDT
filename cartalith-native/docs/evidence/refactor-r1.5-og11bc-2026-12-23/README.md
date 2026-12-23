@@ -2,7 +2,8 @@
 
 2026-12-23, branch `r1.5-og11bc`, from `r1.5-merge4` (`f7324c8d5`) with the recheck of LC-32 merged in. Ruling LC item 18. All figures are from this lane's own runs, quick release build, CPU.
 
-- **On ordinary maps next to nothing moves.** 20 worlds of 2 048 cells: ten regions unchanged, two of ten planets change 1 to 3 cells, by at most 6 m. No lake and no sea changes.
+- **On ordinary maps little moves.** Regions do not: 0 of 10 here, 0 of 50 in the check. Planets change now and then: 2 of 10 here (1 to 3 cells, at most 6 m); **9 of 25 in the check, at most 102 of 2 million cells, by at most 211 m**, one lake cell in all, no town.
+  *(Corrected 2026-12-23 after the check, `../refactor-r1.5-og11bc-verify-2026-12-23/README.md`, findings 1 to 3; this line said "next to nothing".)*
 - **It shows where a mountain belt or a small planet meets the date line:** up to 347 cells of 524 288, one to five tiny lakes at the line fewer.
 - **Two switches, both off.** Planets: `seam_fit`, with LC-32. Regional maps: the rule moves them too, though barely, so it has its own, `largest_sea_open`.
 
@@ -37,15 +38,20 @@
 - **Both orders** move the same places, with other notches.
 - **The lakes that go are 1 to 3 cells wide and lie at the line:** the repairs already remove such lakes everywhere else. Every other lake stays. The parked lake-loss row is untouched.
 - **A high number is one cell,** where a notch was cut to the map's edge before and now is not, or the other way.
-- **The sea's rule changed** on 0 of the 20 ordinary worlds and on 9 of 36 hard planets (at most 35 274 cells); on 3 the ocean touched no edge (F-14's case). **No sea cell was lost on any world.** The breach never filled such a sea before either, on these: the depth guard of CB-4 held it.
+- **A second sea that touches the map only at the date line is no longer open** (the check, finding 2). The edge column made it so before. It touches no pole and is not the largest, so its shallows inside a mountain belt are a hollow now: on one planet 34 to 36
+  cells of sea floor stand up to 122 m higher, all still under water, on another one cell. The water map calls such a sea a lake too.
+- **The sea's rule changed** on 0 of these 20 ordinary worlds, but on 4 of the check's 25 planets, and on 9 of 36 hard planets (at most 35 274 cells); on 3 the ocean touched no edge (F-14's case). **No sea cell was lost on any world.** The breach never filled such a sea before either, on these: the depth guard of CB-4 held it.
 - Regions: the largest sea lay inland on 2 and 3 of 24, up to 64 139 cells; what moves is a shore strip of at most 16 cells.
 - **Settlements were not counted.** With `seam_fit` a planet's towns are laid out anew anyway (LC-32).
 
-**My advice on the regional switch:** switch it on with `seam_fit`, so that there is one rule. Nobody will see it.
+**A planet that was turned draws other gullies** (the check, finding 3). A world made without the switch is drawn as before as long as it lies as it was made. Turned ("Center landmasses"), a volcano over the new edge is one volcano now and not two: 20 of 40 small planets
+(800 km round, 60 volcanoes) get other gullies in the zoomed tiles, on about 0.1 % of their cells; at the app's settings 0 of 30.
+
+**My advice on the regional switch:** switch it on with `seam_fit`, so that there is one rule. Nobody will see it. (Both on since 2026-12-23: `../refactor-r1.5-seam-on-2026-12-23/README.md`.)
 
 ## 3. Pictures
 
-`sheets/`, by the app's own route with its rivers (`tools/app_tiles.gd`), the date line in the middle, a red box round what differs; judged by script (`sheets.txt`), not looked at. **All three are hard cases: ordinary maps have nothing to show.**
+`sheets/`, by the app's own route with its rivers (`tools/app_tiles.gd`), the date line in the middle, a red box round what differs; judged by script (`sheets.txt`), not looked at. **All three are hard cases: ordinary maps have next to nothing to show.**
 
 | Sheet | Pixels clearly different: whole map, 8 times, 32 times closer | What it is |
 |---|---|---|
