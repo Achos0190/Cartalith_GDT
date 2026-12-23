@@ -2341,6 +2341,7 @@ fn an_old_save_regenerates_with_the_fixes() {
         };
         let mut p = params::defaults();
         params::set(&mut p, k, Value::Bool(false));
+        assert_eq!(FIXES.map(|q| params::get(&p, q)), FIXES.map(|q| Some(Value::Bool(q != k))), "each key reads and writes its own switch");
         assert_ne!(land(&made(&p)), land(&made(&params::defaults())), "{k} moves nothing here: the fixture does not hold it");
     }
 }
