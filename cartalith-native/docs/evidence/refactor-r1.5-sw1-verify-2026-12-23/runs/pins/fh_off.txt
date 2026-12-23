@@ -1,0 +1,27 @@
+test fh_r2_baseline::fh_r2_m1_moves_zero_bytes_against_m0 ... FHR2 (12345, 800, 6, 0x12ad5407c90b2d2f, 0xed98328dda0800d5, 0x54a4379f122ee67f, 0xc12737b35509ae32), // 32 settlements, 15 pairs, 3 towns, 4391 buildings
+FHR2 (12345, 800, 24, 0x83fc2cde5ba874d6, 0x3def669feb05fa45, 0xa96b0b3940f30217, 0x3b88c350567e4c2c), // 33 settlements, 276 pairs, 3 towns, 10742 buildings
+FHR2 (12345, 40075, 6, 0x12ad5407c90b2d2f, 0x4a82be598f685445, 0xb14895df1916d3c0, 0xc63a6ccb775be1f3), // 29 settlements, 15 pairs, 3 towns, 9846 buildings
+FHR2 (12345, 40075, 24, 0x83fc2cde5ba874d6, 0x0caa44d3cfded048, 0x112376064642efe9, 0x57854ae52f02a7ef), // 29 settlements, 276 pairs, 3 towns, 9200 buildings
+FHR2 (314159, 800, 6, 0x12ad5407c90b2d2f, 0x370f7d92f4395d68, 0x645eaa093c820599, 0x9db442163432ce03), // 32 settlements, 15 pairs, 3 towns, 10980 buildings
+FHR2 (314159, 800, 24, 0x83fc2cde5ba874d6, 0x75abe12ded0105b5, 0xa0350859b2aaebe5, 0x38ae975bae58b207), // 33 settlements, 276 pairs, 3 towns, 8187 buildings
+FHR2 (314159, 40075, 6, 0x12ad5407c90b2d2f, 0x9f6fc09bd00755ee, 0x36b3e9a49aecd081, 0x128fd874d0f4422f), // 30 settlements, 15 pairs, 3 towns, 10983 buildings
+FHR2 (314159, 40075, 24, 0x83fc2cde5ba874d6, 0x8bfb59e6d8337f4f, 0x21a2d1684d4a4ac9, 0xda13b40d7ca11392), // 29 settlements, 276 pairs, 3 towns, 9654 buildings
+FHR2 (404, 800, 6, 0x12ad5407c90b2d2f, 0x0bb19bb87b7bd7e6, 0x220fd739d5f23fa3, 0x9b7e70d093fefb47), // 30 settlements, 15 pairs, 3 towns, 6398 buildings
+FHR2 (404, 800, 24, 0x83fc2cde5ba874d6, 0x2bec2797ca4015c3, 0xfd9a9dc09a6c110b, 0xb3bdccecef789855), // 33 settlements, 276 pairs, 3 towns, 10887 buildings
+FHR2 (404, 40075, 6, 0x12ad5407c90b2d2f, 0x1a1ecf7a73fff81a, 0xa45b7d856035f145, 0x143110ffa321cd06), // 31 settlements, 15 pairs, 3 towns, 11660 buildings
+FHR2 (404, 40075, 24, 0x83fc2cde5ba874d6, 0x60b3aef1760e8e61, 0xf08d9040ea87801e, 0xefb59998c92903b3), // 36 settlements, 276 pairs, 3 towns, 10834 buildings
+FHR2 (707, 800, 6, 0x12ad5407c90b2d2f, 0xdc6e2719c5a1e04b, 0xdec618bcb8566eb1, 0x02d73777a22df0a8), // 31 settlements, 15 pairs, 3 towns, 9905 buildings
+FHR2 (707, 800, 24, 0x83fc2cde5ba874d6, 0x1de2b528dc346ac6, 0xfe2f443041314c18, 0x6970cc9f98cde6cf), // 34 settlements, 276 pairs, 3 towns, 11344 buildings
+FHR2 (707, 40075, 6, 0x12ad5407c90b2d2f, 0xe78ba6f27cbc7371, 0x86714b59b7973e6a, 0x5e9bcd8a48f8b027), // 30 settlements, 15 pairs, 3 towns, 11210 buildings
+FHR2 (707, 40075, 24, 0x83fc2cde5ba874d6, 0x5bc7a7b09e2a2dd2, 0xbb56f94d09de10e9, 0xb5dc3e390c4e38f0), // 33 settlements, 276 pairs, 3 towns, 14007 buildings
+FHR2 (24601, 800, 6, 0x12ad5407c90b2d2f, 0x3262bb05ca7eeb8f, 0x160cd7515bee73ea, 0x9541e860e11f5f1c), // 32 settlements, 15 pairs, 3 towns, 9646 buildings
+FHR2 (24601, 800, 24, 0x83fc2cde5ba874d6, 0xcb9488ed91f686fb, 0xf20551cfc6fb75d3, 0x63928c396723278d), // 33 settlements, 276 pairs, 3 towns, 11569 buildings
+FHR2 (24601, 40075, 6, 0x12ad5407c90b2d2f, 0xf8806fc8166a30ad, 0xa148f2580efc7d7f, 0xe4b70a4a528a8b4b), // 27 settlements, 15 pairs, 3 towns, 9440 buildings
+FHR2 (24601, 40075, 24, 0x83fc2cde5ba874d6, 0x066f227fd5290592, 0x614c8b04ed12e0f3, 0xc9e0a72930903a95), // 33 settlements, 276 pairs, 3 towns, 11624 buildings
+test fh_r2_baseline::fh_r2_m2_belief_cost ... COST gw 384: 33 settlements, 828 flows; belief run median 0.631 ms (0.526..0.852); trade_flows median 0.150 ms (0.140..0.243)
+test fh_r2_baseline::fh_r2_m2_coexistence_bars ... M2 seed 12345 800 km 6 f: 28 settlements, 880 flows; hubs 3/3 plural; isolated 0/0 converged
+test fh_r2_baseline::fh_r2_m3_rite_only ... M3: 30 towns with no rite of their own identical; 296 towns given a rite {"church": 13, "mosque": 14, "shrine": 151, "temple": 118}; 519 faith sites changed rite; 124 of those towns' building lists moved {"mosque": 9
+test fh_r2_baseline::fh_r2_m5_custom_axes ... M5 seed 12345 base earth_mother (1 settlements): plain 3def669feb05fa45/859839624025a457 unedited 859839624025a457 same-value 859839624025a457 recorded-only 859839624025a457 membership=Birth 6ef7587498efd494
+test fh_r2_baseline::fh_r2_m6_policy_bars ... M6 policy plural: mean minority share 0.61113 over 166 settlements (5 seeds)
+test fh_r2_baseline::fh_r2_urban_breakdown ... BLD 12345/800/6 #19 at (269,91) pop 23430 proxy riverthrough kind coast real true rpath 0 rw 12 wet 0.686 sea 0.686 tgt 20000 housed 5704 (29%) bld 1172 parcels 1198 street 10098
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1680 filtered out; finished in 145.72s

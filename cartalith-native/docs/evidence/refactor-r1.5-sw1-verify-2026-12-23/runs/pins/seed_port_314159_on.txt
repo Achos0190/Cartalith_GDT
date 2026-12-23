@@ -1,0 +1,4 @@
+test civ_pipeline_tests::port_candidates_move_onto_the_shore ... 
+thread 'civ_pipeline_tests::port_candidates_move_onto_the_shore' (22480) panicked at crates\cartalith-godot\src\lib.rs:3276:9:
+premise: the fixture has a port candidate with no sea in its box
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1686 filtered out; finished in 0.92s

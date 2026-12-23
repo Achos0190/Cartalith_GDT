@@ -1,0 +1,3 @@
+test info_tile_digest::info_tile_digest ... INFO elevation  x1  z3 c2 r3 256x164 c2bb8802e5909c45
+INFO digest-of-digests 2c69715e08a2c163 over 96 tiles (levels [3, 5, 7])
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1685 filtered out; finished in 0.88s

@@ -1,0 +1,6 @@
+test g1_baseline::ea0_ecological_ordering_diagnostic ... EA row 12345 800 6 f1 Ordered E 0.2500 a 0.900 standing 368.8 field 5265.8 levy 11403.7 0x40770cf84ac71cc4 0x40b491d4d9d66066
+test g1_baseline::g1_0_baseline_columns ... G1 (12345, 800, 6, 0x387148c99c9fda6a, 0x780e16a853d946d4), // 6 armed of 6; f1 standing 369 -> 716 under empire
+test g1_baseline::g1_comparison_report ... G1CMP,0,1,chiefdom,2.187300000e5,3.688106182e2,9.144382670e1,5.265831449e3,1.140374485e4,9.782000000e-1,1.153500000e-1,Bronze Age state,below,within
+test g1_baseline::g1_forced_forms_are_ordered_and_near_their_anchor ... G1 forced readings: 160; ordered 160; no ordering broken that the anchor keeps 160; within 0.5x-2x of anchor 160 (ratio 0.735..1.079)
+test g1_baseline::ia_dump_industrial_rows ... IA default 12345 800 6 f1 bracket 1 tech traditionalAgrarian
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1682 filtered out; finished in 118.82s

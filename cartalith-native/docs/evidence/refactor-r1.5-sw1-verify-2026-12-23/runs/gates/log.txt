@@ -1,0 +1,17 @@
+03:34:37 off bench DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[] test result: ok 
+03:35:08 off gpu DIGEST terrain=1cc4d6f53d934736 civ=8e0465ff7dce3852 settlements=45 ways=65 gpu_stages_used=["plate_assignment", "base_field_blur"] test result: ok 
+03:35:38 off planet DIGEST terrain=b9e6d91a1eeeb199 civ=6d36dbf0f97a102c settlements=55 ways=83 gpu_stages_used=[] test result: ok 
+03:35:44 off export digest-of-digests ed579ee2496165c2 over 12 artifacts test result: ok 
+03:35:45 off info digest-of-digests 2c69715e08a2c163 over 96 tiles (levels [3, 5, 7]) test result: ok 
+03:36:10 off lod digest-of-digests 24554e6069c08462 test result: ok 
+03:51:59 off coast test result: ok 
+03:52:23 off world test result: ok 
+03:52:51 on bench DIGEST terrain=0ea1661af214cc3c civ=6d83c248aadf3130 settlements=45 ways=65 gpu_stages_used=[] test result: ok 
+03:53:19 on gpu DIGEST terrain=2a03108bf9bb0eef civ=e5c247c04553aad8 settlements=44 ways=59 gpu_stages_used=["plate_assignment", "base_field_blur"] test result: ok 
+03:53:47 on planet DIGEST terrain=05b8618c45fe2276 civ=7060ab11ee846eaa settlements=56 ways=90 gpu_stages_used=[] test result: ok 
+03:53:52 on export digest-of-digests 77b9b4d63b082ad4 over 12 artifacts test result: ok 
+03:53:53 on info digest-of-digests 03089b1bc6c1e6ff over 96 tiles (levels [3, 5, 7]) test result: ok 
+03:54:16 on lod digest-of-digests 506cbceb63a218e0 test result: ok 
+04:10:15 on coast test result: ok 
+04:10:38 on world test result: ok 
+ALLDONE

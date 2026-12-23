@@ -1,0 +1,2 @@
+DIGEST terrain=05b8618c45fe2276 civ=7060ab11ee846eaa settlements=56 ways=90 gpu_stages_used=[]
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1685 filtered out; finished in 26.87s
