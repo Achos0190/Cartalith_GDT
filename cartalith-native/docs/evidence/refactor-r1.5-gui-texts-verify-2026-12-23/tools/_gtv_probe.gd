@@ -249,7 +249,13 @@ func shut() -> void:
 	await fr(4)
 func say(k: String, where: String, t: String) -> void:
 	_aud["%s | %s | %s" % [k, where, t.replace("\n", " ").left(150)]] = true
+var _txt := {}
+func grab(root: Node, where: String) -> void:
+	for c in root.find_children("*", "Control", true, false):
+		for t in [c.tooltip_text, str(c.text) if "text" in c else "", str(c.placeholder_text) if "placeholder_text" in c else ""]:
+			if t.strip_edges().length() > 2 and not _txt.has(t): _txt[t] = where + (" [tip]" if t == c.tooltip_text else "")
 func audit(root: Node, where: String, frame: Rect2) -> void:
+	grab(root, where)
 	var leaf := []
 	for c in root.find_children("*", "Control", true, false):
 		if not c.is_visible_in_tree(): continue
@@ -326,6 +332,18 @@ func leg_wins() -> void:
 	for k in opens:
 		opens[k].call(); await look(k); await shut()
 	if app.has_method("open_layers_popover"): app.open_layers_popover(); await look("layers"); await shut()
+	for m in _vp.find_children("*", "PopupMenu", true, false):
+		m.about_to_popup.emit()
+		for i in m.item_count:
+			for t in [m.get_item_text(i), m.get_item_tooltip(i)]:
+				if t.length() > 2 and not _txt.has(t): _txt[t] = "menu " + String(m.name)
+	app._command_index = null
+	for r in app._ensure_command_index().all():
+		for k in r:
+			if r[k] is String and String(r[k]).length() > 2 and not _txt.has(r[k]): _txt[r[k]] = "search " + String(k)
+	var tf := FileAccess.open(arg("--texts"), FileAccess.WRITE)
+	for t in _txt: tf.store_line("%s\t%s" % [_txt[t], t.replace("\n", " / ").replace("\t", " ")])
+	tf.close()
 	var K := _aud.keys(); K.sort()
 	for k in K: print("AUD ", k)
 	ok("walk done", true)
@@ -350,3 +368,56 @@ func leg_catch() -> void:
 	ratio.sort()
 	note(["catchments", n, "of", rv.size(), "not holding their whole river", off.size(), off.slice(0, 6), "holding the junction cell", through, "area against the panel's Catchment row: low, middle, high", ratio[0], ratio[ratio.size() / 2], ratio[-1]])
 	ok("catch: the shaded land holds the river itself", off.size() <= n / 10, off.slice(0, 6))
+
+## After each act: what became of the rivers the map draws?
+func rset() -> Dictionary:
+	var o := {}
+	for r in b.rivers(1):
+		for p in r["points"]: o[Vector2i(int(p.x), int(p.y))] = true
+	return o
+func rcmp(what: String, a: Dictionary, na: int, f0) -> void:
+	var c := rset(); var both := 0
+	for k in a: both += int(c.has(k))
+	var f1: PackedFloat32Array = heights(); var moved := 0; var fl := 0
+	for i in range(f0.size()): moved += int(f0[i] != f1[i])
+	print("GV RIV %s | land cells moved %d | rivers %d -> %d | river cells %d -> %d, kept %d, new %d, gone %d" % [what, moved, na, b.rivers(1).size(), a.size(), c.size(), both, c.size() - both, a.size() - both])
+func heights() -> PackedFloat32Array:
+	var o := PackedFloat32Array(); var g: Vector2i = b.grid_size()
+	for y in range(0, g.y, 3):
+		for x in range(0, g.x, 3): o.append(float(b.world_gen.sample_cell(x, y).get("elevation_m", 0.0)))
+	return o
+func stroke(feature: String, pts: Array) -> void:
+	note([feature, b.sculpt_set_feature(feature)])
+	b.sculpt_begin_stroke()
+	for p in pts: b.sculpt_add_point(p.x, p.y)
+	b.sculpt_end_stroke()
+	var r: Dictionary = b.sculpt_commit("gtv"); note(["commit", str(r).left(260)]); await fr(20)
+func leg_riv() -> void:
+	for w in [[24601, 900.0], [5, 3200.0]]:
+		b.generate({"seed": w[0], "width_km": w[1], "grid_w": 384, "grid_h": 246, "carve_fjords": false}); await idle(); print("GV RIV world ", w)
+		var rv: Array = b.rivers(1); rv.sort_custom(func(x, y): return x["points"].size() > y["points"].size())
+		var p: PackedVector2Array = rv[0]["points"]; var m := p[p.size() / 2]
+		var a := rset(); var n := rv.size(); var h := heights()
+		await stroke("mountain", [m + Vector2(-14, -9), m, m + Vector2(14, 9)]); rcmp("sculpt: a mountain across the longest river", a, n, h)
+		a = rset(); n = b.rivers(1).size(); h = heights()
+		await stroke("river", [m + Vector2(-30, 12), m + Vector2(-15, 20), m + Vector2(10, 24)]); rcmp("sculpt: a River stamp", a, n, h)
+		a = rset(); n = b.rivers(1).size(); h = heights()
+		note(["fjords", str(b.carve_fjords()).left(200)]); await fr(20); rcmp("Carve fjords", a, n, h)
+		a = rset(); n = b.rivers(1).size(); h = heights()
+		var ww = app.workspace_panel("world"); var op: Dictionary = ww._erode_defaults(); note(["erode", str(b.world_gen.erode_op(op)).left(200)]); await fr(20); rcmp("Droplet erosion", a, n, h)
+		a = rset(); n = b.rivers(1).size(); h = heights()
+		note(["recompute stale", str(b.world_gen.recompute_stale_stages()).left(200) if b.world_gen.has_method("recompute_stale_stages") else "none"]); await fr(20); rcmp("Recompute (stale stages)", a, n, h)
+		a = rset(); n = b.rivers(1).size(); h = heights()
+		b.civ_recompute(); await fr(20); rcmp("Recompute civilisation", a, n, h)
+
+func leg_place() -> void:
+	await world()
+	for d in ["world", "civilization", "cartography"]:
+		for e in app.workspace_panel(d).categories:
+			for c in (e["body"] as Node).find_children("*", "Control", true, false):
+				if "text" in c and str(c.text).to_lower().lstrip("§ ") in ["clear places & routes", "clear ways & journeys", "recompute civilisation", "terrain layers", "clear territory", "clear territory…", "droplet erosion", "carve fjords", "colour relief", "city-states", "saved looks"]:
+					note([d, e["title"], c.text])
+	var pm = _vp.find_children("*", "PopupMenu", true, false)
+	for m in pm:
+		for i in m.item_count:
+			if m.get_item_text(i) in ["Use the app's own light", "Clear this world's baked tiles…", "GPU acceleration"] or m.get_item_text(i).begins_with("Lighting"): note(["menu", m.name, m.get_parent().name, m.get_item_text(i)])

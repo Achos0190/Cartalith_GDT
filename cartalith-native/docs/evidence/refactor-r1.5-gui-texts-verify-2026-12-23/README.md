@@ -130,3 +130,66 @@ Once, last, on this branch: **7 774 passed, 0 failed**, 257 ignored, 90 binaries
 ## Not run
 
 A device; the drives in `godot-project/tools`; the tree merged with other branches; `r1.5-close-button`'s texts, left alone as asked. The pictures were not opened. The other 496 plain-language rows were compared by script only, not read for meaning.
+
+---
+
+# Recheck of the second round (`40463f4e9`, 2026-12-23)
+
+**Verdict: FIX FIRST, small.** Three statements in the owner's part are wrong, and developer language is still on screen, mostly in what the engine hands over. T1, T2, T3, T7 and T8 are fixed; nothing else misleads.
+
+## 1. The owner's part, 24 rows
+
+Checked at the code and, for names and places, in the running app (leg `place`). 21 are right. The city-states, Regolith and Water access texts say what happens now. Wrong:
+
+| Row | What is wrong |
+|---|---|
+| Warnings, third row | **Clear places & routes** stands under CIVIL ▸ **Populate**, not Settlements |
+| New names, second row | The menu is called "**Lighting rig defaults for new worlds**"; "Lighting for new worlds" does not exist, so the owner cannot find it. "Rig" in that name is developer language too: better to rename the menu and keep the row |
+| Gone, headline "each has a row in the work list" | **Route cost** has none, and none is needed: Layers ▸ Travel cost shows it. Say "except Route cost, which the Travel cost layer shows" |
+
+The part can be read without knowing the code, but for "world file", "EPSG:3857 and EPSG:4326", "MBTiles" and "colour ramp"; a word of explanation helps.
+
+## 2. "The rivers on the map keep their course": true in all five cases
+
+Leg `riv`, two worlds (900 and 3 200 km). After a mountain across the longest river, a sculpted River, Carve fjords, Droplet erosion, Recompute, and Recompute civilisation: the same 632 and 2 612 rivers, the same 7 507 and 13 373 cells, none new, none gone.
+One thing follows that no text says: a river drawn with the Sculpt tool's River cuts a bed, but the engine's list of rivers, which the map draws, does not get it. Older than this lane.
+
+## 3. The list and the difference
+
+Equal by the lane's script. By mine, three short texts are missing, because the lane's script accepts a text when its pieces stand anywhere in the list: "cleared %d baked tile%s (%s)" (`menus.gd` 6833), "marked area · %d × %d cells" (`data_manager_window.gd` 3341), "this world has no %s map" (`paint_original.gd` 127).
+The rest of my hits are headings of removed sections, keys and lines for the log.
+
+## 4. Developer language still on screen
+
+This time every text, tip, menu row and Search row of the running app was collected on three forms (3 931 different ones; `tools/say.py`), so the engine's own sentences are in it. The word check does not see these.
+
+| Where | Text | Source |
+|---|---|---|
+| City viewer ▸ Stages, the whole list | "generate() — the reference's 29 stages in its order, plus this port's wall lots", "buildSite → river", "assignDistricts/buildBuildings → 3390 footprints" and ten more | `urban_bridge.rs` 953 on |
+| City viewer, market and bridges | "... Refs: M-REG-6, lit. review §4." | `routes.rs` 91, `water.rs` 131-137 (golden texts: cut it where it is shown) |
+| CIVIL ▸ Military, tip of each faction | "Ag-tech traditionalAgrarian · government tribal_confederacy. State capacity 0.15, the term both extraction and professionalisation scale from ..." | `civilization_workspace.gd` 7481 |
+| Status bar, landmarks | "out of date: civ — place_edited", "Stale -- place_edited. Recompute to catch it up." | the engine's reason, shown as it is |
+| Rail foot | "Staleness is reported on WORLD, where the generation graph lives. This domain shows its rail alone, as the design does." | `dcc_shell.gd` 6657 |
+| Landmarks, tip of each kind | "Drag to the zero stop to disarm ... a 1-2-3-5 ladder, not a linear 0-200 count." | `civilization_workspace.gd` |
+| Icons | "They are annotation, not entities: no causal chain, no emergent importance"; "suppressed and counted. Measured with the same culler the labelling pass uses" | CARTO, CIVIL |
+| Sculpt, Hills, Basin, Plateau | "Smooth rolling FBM. Softness blends coarse and fine octaves", "terraces quantize the surface" | `sculpt.rs` 535 on |
+| Factions, farming | "The pre-v1.54 default for every faction — unchanged old-save behaviour." | `roster.rs` 504 |
+| WORLD ▸ Generate, World data | "one pass performs both"; "which is what the climate model integrates over"; "Local Planar, X Does Not Wrap" | `world_workspace.gd` 1206 and near |
+| Preferences | "Lighting rig defaults for new worlds" | `menus.gd` 6032 |
+
+## 5. Old names
+
+None left in texts, Search, the assistant's catalogue or a probe that runs: "Terrain raster", "the engine's own rig", "Cartography ▸", "Civilization ▸", "Data ▸". One dead line in `_landmark_probe.gd` 239 (only for a library without landmarks) and five drives in `tools/` that wait for a button "Cartography --", which was gone before this lane.
+
+## 6. `_stage5hud`
+
+Red with the old shell too, on the same one line ("cells grouped"). Not the lane's.
+
+## 7. Trial merge, thrown away
+
+With `r1.5-close-button` (`5d4e022e5`) and `r1.5-fx08c` (`dcaf6dc2b`), all three together: **no conflict**. The stricter word check passes on the merged tree (and turns red on a word put in), `_guitext_probe` gives 26 of 26 on the three forms. Their new texts are plain sentences and name CIVIL, CARTO and WORLD as this lane does.
+The probe ran with this branch's library, not one built from the merged Rust.
+
+Small: on the phone, "no area marked — choose Region select (R) and drag a rectangle" is cut by 11 px (File ▸ Export ▸ Maps); the old text fitted.
+
+Not run: the full suite, a device, windows (all runs here were headless but `_stage5hud`).

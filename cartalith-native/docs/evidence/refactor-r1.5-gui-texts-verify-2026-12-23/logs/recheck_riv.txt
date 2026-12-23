@@ -1,0 +1,29 @@
+GV RIV world [24601, 900.0]
+GV NOTE ["mountain", false]
+GV NOTE ["commit", "{ \"stamps_applied\": 1, \"stamps_skipped\": 0, \"tiles_marked\": [0, 1, 6, 7, 12, 13], \"rivers_carved\": 0, \"cells_locked\": 0, \"lakes_deposited\": 0, \"lake_cells\": 0, \"recomputed\": [\"hydrology\", \"climate\"], \"still_stale\": [\"civ\"], \"paint_cleared\": { \"biome\": 0, \"terr"]
+GV RIV sculpt: a mountain across the longest river | land cells moved 763 | rivers 632 -> 632 | river cells 7507 -> 7507, kept 7507, new 0, gone 0
+GV NOTE ["river", true]
+GV NOTE ["commit", "{ \"stamps_applied\": 1, \"stamps_skipped\": 0, \"tiles_marked\": [0, 1, 6, 7, 12, 13], \"rivers_carved\": 1, \"cells_locked\": 161, \"lakes_deposited\": 0, \"lake_cells\": 0, \"recomputed\": [\"hydrology\", \"climate\"], \"still_stale\": [\"civ\"], \"paint_cleared\": { \"biome\": 0, \"te"]
+GV RIV sculpt: a River stamp | land cells moved 483 | rivers 632 -> 632 | river cells 7507 -> 7507, kept 7507, new 0, gone 0
+GV NOTE ["fjords", "{ \"ok\": true, \"cells_masked\": 1521, \"cells_carved\": 346, \"recomputed\": [\"hydrology\", \"climate\"], \"still_stale\": [\"civ\"] }"]
+GV RIV Carve fjords | land cells moved 47 | rivers 632 -> 632 | river cells 7507 -> 7507, kept 7507, new 0, gone 0
+GV NOTE ["erode", "{ \"ok\": true, \"reason\": \"\", \"cells_changed\": 94463, \"cells_lowered\": 45517, \"cells_raised\": 48946, \"climate_coupled\": true, \"thermal_on_gpu\": false, \"recomputed\": [\"hydrology\", \"climate\"], \"still_stal"]
+GV RIV Droplet erosion | land cells moved 10496 | rivers 632 -> 632 | river cells 7507 -> 7507, kept 7507, new 0, gone 0
+GV NOTE ["recompute stale", "{ \"recomputed\": [], \"still_stale\": [\"civ\"], \"ms\": 0.0221 }"]
+GV RIV Recompute (stale stages) | land cells moved 0 | rivers 632 -> 632 | river cells 7507 -> 7507, kept 7507, new 0, gone 0
+GV RIV Recompute civilisation | land cells moved 0 | rivers 632 -> 632 | river cells 7507 -> 7507, kept 7507, new 0, gone 0
+GV RIV world [5, 3200.0]
+GV NOTE ["mountain", false]
+GV NOTE ["commit", "{ \"stamps_applied\": 1, \"stamps_skipped\": 0, \"tiles_marked\": [0, 1, 2, 3, 6, 7, 8, 9], \"rivers_carved\": 0, \"cells_locked\": 0, \"lakes_deposited\": 0, \"lake_cells\": 0, \"recomputed\": [\"hydrology\", \"climate\"], \"still_stale\": [\"civ\"], \"paint_cleared\": { \"biome\": 0, \""]
+GV RIV sculpt: a mountain across the longest river | land cells moved 608 | rivers 2612 -> 2612 | river cells 13373 -> 13373, kept 13373, new 0, gone 0
+GV NOTE ["river", true]
+GV NOTE ["commit", "{ \"stamps_applied\": 1, \"stamps_skipped\": 0, \"tiles_marked\": [0, 1, 2, 3, 6, 7, 8, 9], \"rivers_carved\": 1, \"cells_locked\": 118, \"lakes_deposited\": 0, \"lake_cells\": 0, \"recomputed\": [\"hydrology\", \"climate\"], \"still_stale\": [\"civ\"], \"paint_cleared\": { \"biome\": 0,"]
+GV RIV sculpt: a River stamp | land cells moved 593 | rivers 2612 -> 2612 | river cells 13373 -> 13373, kept 13373, new 0, gone 0
+GV NOTE ["fjords", "{ \"ok\": true, \"cells_masked\": 1602, \"cells_carved\": 333, \"recomputed\": [\"hydrology\", \"climate\"], \"still_stale\": [\"civ\"] }"]
+GV RIV Carve fjords | land cells moved 37 | rivers 2612 -> 2612 | river cells 13373 -> 13373, kept 13373, new 0, gone 0
+GV NOTE ["erode", "{ \"ok\": true, \"reason\": \"\", \"cells_changed\": 94462, \"cells_lowered\": 46225, \"cells_raised\": 48237, \"climate_coupled\": true, \"thermal_on_gpu\": false, \"recomputed\": [\"hydrology\", \"climate\"], \"still_stal"]
+GV RIV Droplet erosion | land cells moved 10495 | rivers 2612 -> 2612 | river cells 13373 -> 13373, kept 13373, new 0, gone 0
+GV NOTE ["recompute stale", "{ \"recomputed\": [], \"still_stale\": [\"civ\"], \"ms\": 0.0218 }"]
+GV RIV Recompute (stale stages) | land cells moved 0 | rivers 2612 -> 2612 | river cells 13373 -> 13373, kept 13373, new 0, gone 0
+GV RIV Recompute civilisation | land cells moved 0 | rivers 2612 -> 2612 | river cells 13373 -> 13373, kept 13373, new 0, gone 0
+GV RESULT 0 checks, 0 failed

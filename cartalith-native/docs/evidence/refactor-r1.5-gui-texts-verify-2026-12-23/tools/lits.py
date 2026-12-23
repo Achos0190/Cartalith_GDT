@@ -1,6 +1,6 @@
 """String literals of the shell's sources at two commits, joined over `+`, and their multiset difference. Used by listcheck.py."""
 import subprocess, re, collections, sys
-W="C:/cw/fx08"; BASE="cdfd4f7ad351"; HEAD="76629ccbf"
+W="C:/cw/fx08"; BASE="cdfd4f7ad351"; HEAD="40463f4e9"
 def git(*a): return subprocess.run(["git","-C",W,*a],capture_output=True).stdout.decode("utf-8")
 def files(c):
     out=[]
