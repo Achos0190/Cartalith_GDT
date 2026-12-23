@@ -1,0 +1,11 @@
+FLOW form desktop (1600, 900)
+FLOW ok   a planet
+FLOW ok   the land steps no more at the date line than at the steepest column
+FLOW note step at the line over the others 1.79
+FLOW ok   opened: the same land and towns
+FLOW ok   there is a button: Generate
+FLOW ok   it is on the screen: Generate
+FLOW ok   the press arrives: Generate
+FLOW ok   Generate again: the same land
+FLOW note towns 243 cards []
+FLOW RESULT 7 checks, 0 failed (desktop)

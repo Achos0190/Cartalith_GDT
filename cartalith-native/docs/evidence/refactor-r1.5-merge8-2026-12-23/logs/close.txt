@@ -1,0 +1,324 @@
+CLOSEBTN form: touch=false phone=false window=(1600, 900)
+CLOSEBTN ok    CONTROL: the start screen is up
+CLOSEBTN ok    CONTROL: there is a world
+CLOSEBTN ok    CONTROL: the roster has a name field
+CLOSEBTN ok    CONTROL: the tap put the cursor in the field
+CLOSEBTN ok    CONTROL: with the dialog the screen shows another picture  -- 87.11
+CLOSEBTN ok    CONTROL: the name is typed and not taken
+CLOSEBTN ok    x: the question comes
+CLOSEBTN ok    the name that was typed but not entered was saved  -- [{ "id": 1, "name": "AureliaZyx", "culture": "imperial", "religion": "earth_mother", "government": "chiefdom", "ag_tech": "traditionalAgrarian", "religious_policy": "plural", "color_r": 230, "color_g": 159, "color_b": 0, "color_cus
+CLOSEBTN ok    the project's picture is the map alone  -- mean difference 0.00
+CLOSEBTN ok    the x ended the app
+RESULT PASS  CLOSED BY the x  checks=10 fails=0
+CLOSEBTN form: touch=false phone=false window=(1600, 900)
+CLOSEBTN ok    CONTROL: the start screen is up
+CLOSEBTN ok    CONTROL: there is a world
+CLOSEBTN ok    CONTROL: with nothing open the wheel zooms the map
+CLOSEBTN ok    beside a card the wheel does not reach the map
+CLOSEBTN TABLE answers exclusive=true  Share project [Save project as]
+CLOSEBTN ok    x over Share project [Save project as]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Heightmaps   PNG [⧉ DATA MANAGER]
+CLOSEBTN ok    x over Heightmaps   PNG [⧉ DATA MANAGER]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Player map [Export map image · Player map]
+CLOSEBTN ok    x over Player map [Export map image · Player map]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Search [Search]
+CLOSEBTN ok    x over Search [Search]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  ⧉ Asset library [⧉ ASSET LIBRARY]
+CLOSEBTN ok    x over ⧉ Asset library [⧉ ASSET LIBRARY]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]
+CLOSEBTN ok    x over ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Open pack in library [Open pack in library]
+CLOSEBTN ok    x over Open pack in library [Open pack in library]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Pack report [Pack report · 3 findings]
+CLOSEBTN ok    x over Pack report [Pack report · 3 findings]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Compare pack with library [Compare pack with library]
+CLOSEBTN ok    x over Compare pack with library [Compare pack with library]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Pack metadata [Pack metadata]
+CLOSEBTN ok    x over Pack metadata [Pack metadata]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Validate pack [Validation · 2 warnings]
+CLOSEBTN ok    x over Validate pack [Validation · 2 warnings]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Export pack .zip [Export without a licence]
+CLOSEBTN ok    x over Export pack .zip [Export without a licence]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=false  Landmark types [Landmark types]
+CLOSEBTN ok    x over Landmark types [Landmark types]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=false  Factions [Factions]
+CLOSEBTN ok    x over Factions [Factions]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Markdown vault [Markdown vault]
+CLOSEBTN ok    x over Markdown vault [Markdown vault]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  World data tables [World data]
+CLOSEBTN ok    x over World data tables [World data]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Name styles [Name styles]
+CLOSEBTN ok    x over Name styles [Name styles]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=false  Label manager [Label manager]
+CLOSEBTN ok    x over Label manager [Label manager]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Settlement types [Settlement types]
+CLOSEBTN ok    x over Settlement types [Settlement types]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Generation rules [⌧ GENERATION RULES]
+CLOSEBTN ok    x over Generation rules [⌧ GENERATION RULES]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Check frozen towns [Check frozen towns]
+CLOSEBTN ok    x over Check frozen towns [Check frozen towns]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Re-lay all frozen towns [Check frozen towns]
+CLOSEBTN ok    x over Re-lay all frozen towns [Check frozen towns]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=false  Journey planner [Journey planner · no route]
+CLOSEBTN ok    x over Journey planner [Journey planner · no route]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Travel library [⧉ TRAVEL LIBRARY]
+CLOSEBTN ok    x over Travel library [⧉ TRAVEL LIBRARY]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=false  Conflicts [Conflicts]
+CLOSEBTN ok    x over Conflicts [Conflicts]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Quick bar [Quick bar]
+CLOSEBTN ok    x over Quick bar [Quick bar]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=false  Stylus tester [Stylus tester]
+CLOSEBTN ok    x over Stylus tester [Stylus tester]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Keyboard shortcuts [Keyboard shortcuts]
+CLOSEBTN ok    x over Keyboard shortcuts [Keyboard shortcuts]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Basic [Force 3D Basic?]
+CLOSEBTN ok    x over Basic [Force 3D Basic?]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Full [Force 3D Full?]
+CLOSEBTN ok    x over Full [Force 3D Full?]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Forget layout [Forget layout]
+CLOSEBTN ok    x over Forget layout [Forget layout]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Credits & academic principles [Credits & academic principles]
+CLOSEBTN ok    x over Credits & academic principles [Credits & academic principles]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Generation info [Generation info]
+CLOSEBTN ok    x over Generation info [Generation info]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  About [About Cartalith]
+CLOSEBTN ok    x over About [About Cartalith]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  Change locations [Storage locations]
+CLOSEBTN ok    x over Change locations [Storage locations]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN ok    CONTROL: the walk opened windows  -- 35
+CLOSEBTN ok    CONTROL: dialogs under the question were clicked  -- 25
+CLOSEBTN TABLE answers exclusive=true  start screen, over a world [Open project]
+CLOSEBTN ok    x over start screen, over a world [Open project]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN ok    a dialog that closes gets its `transient` back
+CLOSEBTN TABLE answers exclusive=true  save browser [Save project as]
+CLOSEBTN ok    x over save browser [Save project as]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    ... and the dialog under it hears no click  -- 0
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN TABLE answers exclusive=true  question before a regenerate [Regenerate this world?]
+CLOSEBTN ok    x over question before a regenerate [Regenerate this world?]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN ok    CONTROL: a second dialog lies over the first
+CLOSEBTN TABLE answers exclusive=true  confirmation over a dialog [Confirm]
+CLOSEBTN ok    x over confirmation over a dialog [Confirm]: the exit question comes
+CLOSEBTN ok    ... on top of everything and with the keyboard  -- top=Exit Cartalith
+CLOSEBTN ok    ... and the dialog under it is still open
+CLOSEBTN ok    ... and a click beside it and a key do not reach the shell  -- 0 events
+CLOSEBTN ok    CONTROL: the question has its Cancel
+CLOSEBTN ok    ... Cancel closes the question and nothing else
+CLOSEBTN ok    no open question was answered by the x
+CLOSEBTN ok    x with nothing open: the exit question comes
+RESULT PASS  checks=271 fails=0
