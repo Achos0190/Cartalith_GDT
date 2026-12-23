@@ -154,6 +154,8 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
             // C-10: the continents' sediments (`WorldParams::geology_cover`), which the belt's own erosion reads off its folded beds: `c0+sh+rk+cv`
             // against `c0+sh+rk`, the world that ships.
             "cv" => p.geology_cover = true,
+            // C-4: the country outside the belts wears by its rock (`WorldParams::relief_reads_rock`).
+            "rr" => p.relief_reads_rock = true,
             other => panic!("unknown arm suffix {other:?}"),
         }
     }

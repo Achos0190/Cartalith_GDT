@@ -1,0 +1,6 @@
+T|scan|on|150|a belt drawn on 50 of 50; country a middle share of 0 % of the land there, 43 maps with none; most: [(100.0, 21), (100.0, 24), (28.11603442779726, 3), (12.996845425867507, 25)]
+T|scan|on|400|a belt drawn on 50 of 50; country a middle share of 4 % of the land there, 16 maps with none; most: [(52.667882343613734, 19), (33.87223974763407, 27), (33.70644805297178, 37), (32.416844433910086, 46)]
+T|scan|on|800|a belt drawn on 50 of 50; country a middle share of 25 % of the land there, 2 maps with none; most: [(70.79736305132633, 19), (60.91908876669285, 48), (59.48948239186954, 17), (54.498351389543096, 46)]
+T|scan|on|1600|a belt drawn on 50 of 50; country a middle share of 57 % of the land there, 0 maps with none; most: [(83.82073980398356, 3), (83.81726368944295, 19), (83.66814299272382, 48), (81.93599367838799, 38)]
+T|scan|on|3200|a belt drawn on 50 of 50; country a middle share of 73 % of the land there, 0 maps with none; most: [(100.0, 3), (98.51563740276234, 38), (92.74615506579991, 44), (89.17999050182048, 43)]
+T|scan|on|40075|a belt drawn on 50 of 50; country a middle share of 96 % of the land there, 0 maps with none; most: [(100.0, 2), (99.98967155546374, 48), (99.16282963583089, 38), (98.932384341637, 16)]

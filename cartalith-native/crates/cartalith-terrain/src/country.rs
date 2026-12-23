@@ -225,6 +225,10 @@ mod tests {
         let flat = vec![(SEA + 0.03) as f32; gw * gh];
         let (f, _) = worn((gw, gh), 2.0, false, &flat, &vec![zone::NONE; gw * gh], &|i| if i % 7 < 3 { (Rock::Gneiss, None) } else { (Rock::Shale, None) });
         assert!(f.iter().zip(&flat).all(|(a, b)| (a - b).abs() < 1e-6), "flat ground moved");
+        // Nor does a plateau wear towards low ground 30 km off: only what lies within 10 km counts.
+        let step: Vec<f32> = (0..gw * gh).map(|i| (SEA + if i % gw < 60 { 0.03 } else { 0.05 }) as f32).collect();
+        let (_, cut) = worn((gw, gh), 2.0, false, &step, &vec![zone::NONE; gw * gh], &|_| (Rock::Shale, None));
+        assert!(cut[30 * gw + 60] * MPU as f32 > 20.0 && (75..gw).all(|x| cut[30 * gw + x] == 0.0), "the plateau's edge wears, its middle stands");
         // The sea west, a belt east, low hills between.
         let before: Vec<f32> = hills(gw, gh, 8).iter().enumerate().map(|(i, &h)| if i % gw < 30 { (SEA - 0.02) as f32 } else { h - 0.049 }).collect();
         let zones: Vec<u8> = (0..gw * gh).map(|i| if i % gw >= 90 { zone::FOLD_BELT } else { zone::NONE }).collect();
@@ -237,6 +241,11 @@ mod tests {
             }
         }
         assert!((30..90).any(|x| f[30 * gw + x] != before[30 * gw + x]), "premise: the country wore");
+        // The district's loss comes back to the country alone, and none of it beside the sea or the belt, or either would end at a wall.
+        let kept = |x: std::ops::Range<usize>| (16..44).flat_map(|y| x.clone().map(move |x| y * gw + x)).map(|i| f64::from(f[i] - before[i]) * MPU).sum::<f64>() / (28 * x.len()) as f64;
+        assert!(kept(52..68).abs() < 10.0, "the middle of the country ends {:.0} m off", kept(52..68));
+        let up = |x: usize| (0..gh).map(|y| f64::from(f[y * gw + x] - before[y * gw + x]) * MPU).fold(f64::MIN, f64::max);
+        assert!(up(30) < 5.0 && up(89) < 5.0, "a wall at the sea or the belt: {:.0} and {:.0} m", up(30), up(89));
     }
 
     /// Protects: no grid marks and no date line. A map turned on its side wears as the map turned after; a planet rolled by a third wears as the planet rolled after

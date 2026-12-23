@@ -1,0 +1,43 @@
+Cover off > on; * a miss of the bar
+                        3200_s71077345      3200_s31337     3200_s810621    800_s71077345       800_s31337      800_s810621
+B1 coherence             0.53* > 0.53*    0.49* > 0.49*      0.32 > 0.32    0.92* > 0.92*    0.89* > 0.89*    0.79* > 0.79*   0.1 to 0.45
+B2 crests a 50 km          1.0* > 1.0*      1.0* > 1.0*      2.0* > 2.0*      1.0* > 1.0*      1.0* > 1.0*      1.0* > 1.0*   3 to 6
+B3 ridge p90 km          86.6* > 85.6*  116.0* > 118.8*    85.3* > 81.2*  290.9* > 290.9*  193.9* > 193.9*  100.8* > 100.7*   35 to 70
+B4 ends a 100 km           3.8* > 3.8*      4.1* > 4.1*        7.2 > 7.2      1.7* > 1.7*      2.7* > 2.7*      4.2* > 4.2*   6 to 12
+B5 spacing km            14.1* > 14.1*    15.6* > 15.6*    14.1* > 14.1*    17.6* > 17.6*      10.5 > 10.5      nan* > nan*   5 to 12
+B6 width km            224.2* > 224.2*      nan* > nan*    139.1 > 139.1      nan* > nan*      nan* > nan*    86.3* > 86.3*   90 to 220
+B7 slope m/km            85.4* > 85.6*      nan* > nan*    76.3* > 76.3*      nan* > nan*      nan* > nan*  187.4* > 187.4*   0 to 55
+B8 rivers a 100 km         0.49 > 0.49    0.00* > 0.00*    0.10* > 0.10*    0.00* > 0.00*    0.00* > 0.00*    0.00* > 0.00*   0.15 to 0.8
+B1 on fold belts           0.39 > 0.39      0.42 > 0.42      0.30 > 0.30      0.33 > 0.33      0.32 > 0.31      0.27 > 0.27   0.1 to 0.45
+B2 on fold belts           2.0* > 2.0*        3.0 > 3.0      2.0* > 2.0*      2.0* > 2.0*      1.0* > 1.0*      1.0* > 1.0*   3 to 6
+B3 on fold belts           52.3 > 52.3      58.6 > 58.6      56.9 > 56.9  148.4* > 154.8*      61.5 > 61.7    91.8* > 91.8*   35 to 70
+B4 on fold belts             9.3 > 9.3        8.5 > 8.5        9.0 > 9.0      4.8* > 4.5*        8.0 > 7.9      5.5* > 5.5*   6 to 12
+B5 on fold belts         12.5* > 12.5*    12.5* > 12.5*    12.5* > 12.5*    15.2* > 13.9*      11.7 > 11.7    16.0* > 16.0*   5 to 12
+
+CB-7's bars, on over off where a ratio
+region3200_s71077345   coherence 0.31 > 0.31; outlet bar fails 0 > 0 []; stuck 0.277 > 0.277; land -0.00022, plains -1.2 %; G6 lift 1.472; G10 1.0; G11 0.0013; G13 forearc {'blind': [569, 115686], 'rock': [569, 115685]} 1.0; G14 {'band_edge': [1.0, 4688], 'fold_ground': [1.0, 100419]}; G15 0.0
+region3200_s31337      coherence 0.38 > 0.38; outlet bar fails 1 > 1 ['0+']; stuck 0.438 > 0.438; land -0.0003, plains +0.0 %; G6 lift 1.71; G10 1.0; G11 0.003; G13 forearc {'blind': [782, 66115], 'rock': [782, 66113]} 1.0; G14 {'band_edge': [1.0, 1876], 'fold_ground': [1.0, 41558]}; G15 0.875
+region3200_s810621     coherence 0.25 > 0.25; outlet bar fails 0 > 0 []; stuck 0.138 > 0.138; land -0.00014, plains -1.4 %; G6 lift 1.787; G10 1.0; G11 0.0031; G13 forearc {'blind': [958, 4716], 'rock': [958, 4716]} 1.0; G14 {'band_edge': [1.0, 6232], 'fold_ground': [1.0, 123259]}; G15 0.6
+region800_s71077345    coherence 0.48 > 0.48; outlet bar fails 1 > 1 ['0-']; stuck 0.587 > 0.587; land -0.0, plains -5.1 %; G6 lift 1.499; G10 None; G11 0.0004; G13 forearc {'blind': [224, 176607], 'rock': [224, 176607]} 1.0; G14 {'band_edge': [1.0, 4507], 'fold_ground': [1.0, 210096]}; G15 1.0
+region800_s31337       coherence 0.35 > 0.35; outlet bar fails 0 > 0 []; stuck 0.339 > 0.339; land +1e-05, plains -8.0 %; G6 lift 2.366; G10 None; G11 0.0006; G13 forearc {'blind': [147, 205682], 'rock': [147, 205682]} 1.0; G14 {'band_edge': [1.0, 2527], 'fold_ground': [1.0, 72982]}; G15 1.0
+region800_s810621      coherence 0.39 > 0.39; outlet bar fails 0 > 0 []; stuck 0.421 > 0.421; land -9e-05, plains -1.7 %; G6 lift 1.362; G10 None; G11 0.0016; G13 forearc {'blind': [420, 14684], 'rock': [420, 14684]} 1.0; G14 {'band_edge': [1.0, 2384], 'fold_ground': [1.0, 92108]}; G15 1.0
+
+region3200 s71077345 c0+sh+rk+cv G4 crests on the member 0.893 (14328), syncline floors weak 0.999 (3379); G12 floors weak with the level 0.540; G5 zone-2 land 62395: cover 1.000 / 0.982, gneiss 0.000 / 0.018 (stage 6 / 7)
+region3200 s71077345 c0+sh+rk+cv+rr G4 crests on the member 0.893 (14328), syncline floors weak 0.999 (3379); G12 floors weak with the level 0.540; G5 zone-2 land 62395: cover 1.000 / 0.982, gneiss 0.000 / 0.018 (stage 6 / 7)
+region3200 s31337 c0+sh+rk+cv G4 crests on the member 0.885 (8144), syncline floors weak 0.999 (2190); G12 floors weak with the level 0.570; G5 zone-2 land 29820: cover 1.000 / 0.887, gneiss 0.000 / 0.113 (stage 6 / 7)
+region3200 s31337 c0+sh+rk+cv+rr G4 crests on the member 0.885 (8144), syncline floors weak 0.999 (2190); G12 floors weak with the level 0.570; G5 zone-2 land 29820: cover 1.000 / 0.887, gneiss 0.000 / 0.113 (stage 6 / 7)
+region3200 s810621 c0+sh+rk+cv G4 crests on the member 0.885 (16216), syncline floors weak 0.995 (2901); G12 floors weak with the level 0.493; G5 zone-2 land 40003: cover 1.000 / 0.963, gneiss 0.000 / 0.037 (stage 6 / 7)
+region3200 s810621 c0+sh+rk+cv+rr G4 crests on the member 0.885 (16216), syncline floors weak 0.995 (2901); G12 floors weak with the level 0.493; G5 zone-2 land 40003: cover 1.000 / 0.963, gneiss 0.000 / 0.037 (stage 6 / 7)
+region800 s71077345 c0+sh+rk+cv G4 crests on the member 0.889 (34816), syncline floors weak 0.997 (9365); G12 floors weak with the level 0.846; G5 zone-2 land 132842: cover 1.000 / 0.987, gneiss 0.000 / 0.013 (stage 6 / 7)
+region800 s71077345 c0+sh+rk+cv+rr G4 crests on the member 0.889 (34816), syncline floors weak 0.997 (9365); G12 floors weak with the level 0.846; G5 zone-2 land 132842: cover 1.000 / 0.987, gneiss 0.000 / 0.013 (stage 6 / 7)
+region800 s31337 c0+sh+rk+cv G4 crests on the member 0.879 (7231), syncline floors weak 1.000 (1361); G12 floors weak with the level 0.842; G5 zone-2 land 67638: cover 1.000 / 1.000, gneiss 0.000 / 0.000 (stage 6 / 7)
+region800 s31337 c0+sh+rk+cv+rr G4 crests on the member 0.879 (7231), syncline floors weak 1.000 (1361); G12 floors weak with the level 0.842; G5 zone-2 land 67638: cover 1.000 / 1.000, gneiss 0.000 / 0.000 (stage 6 / 7)
+region800 s810621 c0+sh+rk+cv G4 crests on the member 0.972 (27925), syncline floors weak 1.000 (3910); G12 floors weak with the level 0.850; G5 zone-2 land 47936: cover 1.000 / 1.000, gneiss 0.000 / 0.000 (stage 6 / 7)
+region800 s810621 c0+sh+rk+cv+rr G4 crests on the member 0.972 (27925), syncline floors weak 1.000 (3910); G12 floors weak with the level 0.850; G5 zone-2 land 47936: cover 1.000 / 1.000, gneiss 0.000 / 0.000 (stage 6 / 7)
+
+Planets: B10 (4 to 8 % of the land over 2 km, at most 3 over 4), B11 (largest body over 2 km at most 6 M km2 and 8 000 km; at least 3 of 0.25 M km2)
+world40k_s71077345   5.97 / 0.50 %, 7.87 M km2, 11060 km, 2 bodies, land 0.3001, middle 537 m  >  5.91 / 0.50 %, 7.78 M km2, 10679 km, 2 bodies, land 0.3001, middle 536 m
+world40k_s31337      4.89 / 0.85 %, 3.23 M km2, 3193 km, 3 bodies, land 0.3001, middle 964 m  >  4.88 / 0.83 %, 3.23 M km2, 3173 km, 3 bodies, land 0.3001, middle 965 m
+
+Bars whose verdict changes:
+  none

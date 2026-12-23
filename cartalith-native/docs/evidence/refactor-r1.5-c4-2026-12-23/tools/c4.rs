@@ -145,3 +145,27 @@ fn c4() {
         }
     }
 }
+
+/// Which worlds the step reaches: 50 seeds at each of six widths, 256 cells across, as the app makes them. Prints per width how many draw a causal belt, the share of
+/// the land outside it there, and the 150 km maps with the most of it.
+#[test]
+#[ignore]
+fn c4_scan() {
+    for (km, planet) in [(150.0, false), (400.0, false), (800.0, false), (1600.0, false), (3200.0, false), (40_075.0, true)] {
+        let mut got: Vec<(f64, i32)> = vec![];
+        for seed in 1..=50 {
+            let w: W = ("", seed, km, true, planet, None);
+            let mut p = with_call_args(params_of(&w, true), seed, km, 256, reference_grid_h(256, planet));
+            p.relief_reads_rock = true;
+            cartalith_engine::resolve_peak(&mut p);
+            *KEPT.lock().unwrap() = None;
+            let ws = generate_terrain(&p);
+            let Some(k) = KEPT.lock().unwrap().take() else { continue };
+            let Some(z) = k.zone else { continue };
+            let land: Vec<usize> = (0..z.len()).filter(|&i| f64::from(ws.field[i]) >= ws.sea_level).collect();
+            got.push((100.0 * land.iter().filter(|&&i| z[i] == zone::NONE).count() as f64 / land.len().max(1) as f64, seed));
+        }
+        got.sort_by(|a, b| b.0.total_cmp(&a.0));
+        println!("T|scan|on|{km}|a belt drawn on {} of 50; country a middle share of {:.0} % of the land there, {} maps with none; most: {:?}", got.len(), got.get(got.len() / 2).map_or(0.0, |g| g.0), got.iter().filter(|g| g.0 < 1.0).count(), &got[..got.len().min(4)]);
+    }
+}
