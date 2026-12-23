@@ -69,6 +69,15 @@ def edit_pixel(path, x, y):
     Image.fromarray(im, "RGBA").save(path)
 
 
+def shift(path, points, step):
+    """Move all three colours of the pixels `points` ((x, y) pairs) by `step`, up or, near white, down: never past the range, so the
+    size of the difference is exactly `step`."""
+    im = np.array(Image.open(path).convert("RGBA")).astype(int)
+    for x, y in points:
+        im[y, x, :3] += np.where(im[y, x, :3] + step > 255, -step, step)
+    Image.fromarray(im.astype("uint8"), "RGBA").save(path)
+
+
 def edit_log(path, fn):
     """Rewrite a log file's lines through `fn` (a list -> list function): the mutants of the check-line mode."""
     lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -117,13 +126,39 @@ def main():
     check("declutter: one pixel of an *_export_* frame", "declutter", lambda d, l: edit_pixel(frames_of(d, "*_export_pins.png")[0], 3, 3), 1, "BYTE MISMATCH")
     # --- masked mode ---
     check("declutter: one pixel changed OUTSIDE the mask (fit frame)", "declutter",
-          lambda d, l: edit_pixel(d / "declutter_desktop_fit.png", 5, 5), 1, "OUTSIDE the mask")
+          lambda d, l: shift(d / "declutter_desktop_fit.png", [(5, 5)], 2), 1, "OUTSIDE the mask")
     mk = np.array(Image.open(masks / "declutter__desktop__1600x900.png").convert("L")) > 0
     iy, ix = [int(v[0]) for v in np.where(mk)]
     check("declutter: one pixel changed INSIDE the mask (control, must pass)", "declutter",
           lambda d, l: edit_pixel(d / "declutter_desktop_fit.png", ix, iy), 0, "-> PASS")
     check("exportdialog: one pixel outside the mask", "exportdialog",
-          lambda d, l: edit_pixel(d / "_exportdialog_look_desktop.png", 5, 5), 1, "OUTSIDE the mask")
+          lambda d, l: shift(d / "_exportdialog_look_desktop.png", [(5, 5)], 2), 1, "OUTSIDE the mask")
+    # --- ROUNDING (Ruling LC item 43): 1 of 255, at most 24 pixels, runs one pixel wide ---
+    free = ~mk  # 60 x 60 corner of the fit frame with no masked pixel in it, so every pixel moved below is compared
+    oy, ox = next((y, x) for y in range(0, 840, 10) for x in range(0, 1540, 10) if free[y:y + 60, x:x + 60].all())
+
+    def col(n, x=0, y=0):
+        """`n` pixels straight down from (x, y) of the free corner."""
+        return [(ox + x, oy + y + i) for i in range(n)]
+
+    def rounding(name, points, step, passes):
+        """One frame whose only differences are `points` moved by `step`: printed as ROUNDING and passed, or failed as ever."""
+        check(f"rounding: {name}", "declutter", lambda d, l: shift(d / "declutter_desktop_fit.png", points, step), 0 if passes else 1,
+              "ROUNDING declutter_desktop_fit.png" if passes else "OUTSIDE the mask", absent=None if passes else "ROUNDING")
+    rounding("a column of 3, 1 of 255 (the case seen)", col(3), 1, True)
+    rounding("24 pixels in three columns", col(9) + col(9, 5) + col(6, 9), 1, True)
+    rounding("25 pixels in three columns", col(9) + col(9, 5) + col(7, 9), 1, False)
+    rounding("a block of 2 by 2", col(2) + col(2, 1), 1, False)
+    rounding("2 pixels side by side", col(1) + col(1, 1), 1, False)
+    rounding("2 pixels corner to corner", col(1) + col(1, 1, 1), 1, False)
+    rounding("a column of 9 (a letter's stroke), 2 of 255", col(9), 2, False)
+    check("rounding: a column of 3 at 1 of 255 and one more pixel at 2", "declutter", lambda d, l: (shift(d / "declutter_desktop_fit.png", col(3), 1),
+          shift(d / "declutter_desktop_fit.png", col(1, 20), 2)), 1, "OUTSIDE the mask", absent="ROUNDING")
+    letter = [(ox + x, oy + y) for y, row in enumerate(["..#..", ".#.#.", ".#.#.", "#...#", "#####", "#...#", "#...#"]) for x, c in enumerate(row) if c == "#"]
+    rounding("a whole letter A, 2 of 255 (the owner's control)", letter, 2, False)
+    rounding("a colour wash of 40 by 40, 1 of 255 (the owner's control)", [(ox + x, oy + y) for x in range(40) for y in range(40)], 1, False)
+    check("rounding: does not hide a dropped OK line", "declutter", lambda d, l: (shift(d / "declutter_desktop_fit.png", col(3), 1), drop_ok(d, l)), 1, "OK LINE MISSING")
+    check("rounding: not for a byte frame", "declutter", lambda d, l: shift(frames_of(d, "*_export_pins.png")[0], [(3, 3)], 1), 1, "BYTE MISMATCH", absent="ROUNDING")
 
     def resize(d, l):
         """Mutant: crop one column off a frame (a size change)."""

@@ -14,6 +14,8 @@ WHAT IT DOES
                    probe, form and image size (`--masks`, made by `mkmask` from the pixels that differed between EVERY available
                    run of the cell, widened over text lines: the plan's "two runs" was measured insufficient, see lane-D README).
                    Pixels inside the mask are not compared; they are counted so a mask that swallows the frame is visible.
+                   ONE exception to zero (`rounding_places`, Ruling LC item 43): a frame whose only differences are 1 of 255, in at
+                   most 24 pixels, in runs one pixel wide, is printed as ROUNDING with its places and does not fail.
       3. EXCLUDED  `x4` frames, every `townpins` phone frame and every `newproj` frame: not compared for pixels (what moves
                    them is unexplained, review 5a item 3).  Their probe's CHECK LINES still gate (mode 4).
       4. CHECK     per cell: the SET of FAIL-class lines must equal the reference's, and no OK-class line the reference
@@ -27,6 +29,7 @@ WHAT IT MUST NEVER DO
       compared overall, or the reference and run being the very same folder, all fail.
     * Skip a missing frame, a frame of a different size, or a frame with no mask: each fails the cell.
     * Compare a mask that was not derived for exactly that probe, form and size.
+    * Call a difference ROUNDING in a BYTE frame, or silently: every such frame is printed with its places and counted.
     * Treat a probe's own PASS/FAIL verdict as the gate: red probes gate identity through their check lines (a red probe is a
       reference, not an excuse).  `newworld_sync` hangs at its second case, so it gates nothing until FX-12a fixes it and is
       skipped by name (`GATES_NOTHING`) and listed as skipped.
@@ -201,6 +204,32 @@ def _decode(path):
         return None
 
 
+# The most pixels a frame may differ in and still be ROUNDING (Ruling LC item 43).  The most seen is 13 (shell finds check, 2026-12-23).
+ROUNDING_PX = 24
+
+
+def rounding_places(ra, na, out):
+    """The places, as text, where `out` (True = a pixel that differs outside the mask) is only rounding, or None if it is more.
+
+    What it is (measured, `docs/evidence/refactor-r1.5-shell-finds-verify-2026-12-23/README.md` section 1): at a letter's upright edge a few
+    pixels of ONE column take the value next door, 1 of 255.  Which way they fall is settled when the process starts and can change with
+    a line of script that does nothing.  So all of this must hold: no channel moves by more than 1; at most `ROUNDING_PX` pixels; and every
+    run is one pixel wide, that is, no differing pixel touches one in the column beside it, not even at a corner.  A wash of colour touches
+    its neighbours, and a changed letter moves by more than 1.  It must never be widened to make a red gate green: that is the owner's word."""
+    if int(out.sum()) > ROUNDING_PX or int(np.abs(ra.astype(int) - na.astype(int)).max(axis=2)[out].max()) > 1:
+        return None
+    left, right = out[:, :-1], out[:, 1:]
+    if (left & right).any() or (left[:-1] & right[1:]).any() or (left[1:] & right[:-1]).any():
+        return None
+    places = []  # one entry per run, top to bottom within a column
+    for x, y in sorted((int(x), int(y)) for y, x in zip(*np.where(out))):
+        if places and places[-1][0] == x and places[-1][2] == y - 1:
+            places[-1][2] = y
+        else:
+            places.append([x, y, y])
+    return ", ".join(f"x{x} y{y0}" + (f"..{y1}" if y1 > y0 else "") for x, y0, y1 in places)
+
+
 def _mask_path(maskdir, probe, form, w, h):
     """File name of the mask for one probe, form and frame size: a mask is only valid for exactly the size it was measured at."""
     return maskdir / f"{probe}__{form}__{w}x{h}.png"
@@ -233,9 +262,9 @@ def compare_cell(probe, form, ref_root, ref_tag, run_root, run_tag, maskdir, dif
 
 def compare_dirs(probe, form, rd, nd, rl, nl, maskdir, diff_out=None, check_logs=True):
     """Compare one cell given its two frame folders and two logs.  Returns a dict: `fails` (human-readable failures; empty = pass),
-    per-mode frame counts, `info_px` and `info` (the INFO cells' pixels outside the mask, never failures).  `check_logs=False`
+    per-mode frame counts, `rounding` (frames that differ by rounding only, see `rounding_places`), `info_px` and `info` (the INFO cells' pixels outside the mask, never failures).  `check_logs=False`
     (the leave-one-out fold runner, whose runs are spread over several roots) skips mode 4."""
-    res = dict(probe=probe, form=form, fails=[], byte=0, masked=0, info=[], info_px=0, excluded=0, masked_px_inside=0, ok_lines=0, fail_lines=0)
+    res = dict(probe=probe, form=form, fails=[], byte=0, masked=0, info=[], info_px=0, excluded=0, masked_px_inside=0, ok_lines=0, fail_lines=0, rounding=[])
     f = res["fails"]
     if probe in GATES_NOTHING:  # before anything is read: the unfiltered plan command must not need the hanging probe's run
         res["skipped"] = f"{probe} gates nothing until its hang is fixed"
@@ -315,6 +344,8 @@ def compare_dirs(probe, form, rd, nd, rl, nl, maskdir, diff_out=None, check_logs
             if mode == INFO:
                 res["info_px"] += n
                 res["info"].append(f"{name}: {where}")
+            elif (places := rounding_places(ra, na, out)) is not None:
+                res["rounding"].append(f"{name}: {n} px by 1 of 255 at {places}")
             else:
                 f.append(f"{name}: {n} px differ OUTSIDE the mask, bbox x{xs.min()}..{xs.max()} y{ys.min()}..{ys.max()} (frame {w}x{h})")
             if diff_out:
@@ -402,6 +433,8 @@ def cmd_compare(a):
         print(f"{r['probe'] + ' ' + r['form']:<26}{r['byte']:>5}{r['masked']:>7}{r['excluded']:>5}{r['masked_px_inside']:>11}{r['info_px']:>9}{r['ok_lines']:>9}{r['fail_lines']:>11}  {v}{extra}")
         for m in r["info"]:
             print(f"      i info: {m}")
+        for m in r["rounding"]:
+            print(f"      ~ ROUNDING {m}")
         for m in r["fails"]:
             print(f"      - {m}")
         for m in r.get("extra", []):
@@ -411,7 +444,9 @@ def cmd_compare(a):
     if tot_frames == 0 and tot_lines == 0:
         print("REFUSED: nothing was compared (zero frames and zero check lines)")
         return 2
-    print(f"{len(results)} cells, {tot_frames} frames compared, {tot_lines} reference check lines, {bad} cell(s) failed -> {'FAIL' if bad else 'PASS'}")
+    rounded = sum(len(r["rounding"]) for r in results)
+    print(f"{len(results)} cells, {tot_frames} frames compared, {tot_lines} reference check lines, "
+          + (f"{rounded} frame(s) ROUNDING, " if rounded else "") + f"{bad} cell(s) failed -> {'FAIL' if bad else 'PASS'}")
     if a.report:
         pathlib.Path(a.report).write_text(json.dumps(dict(cells=results, skipped=skipped, failed=bad), indent=1, default=str), encoding="utf-8")
     return 1 if bad else 0

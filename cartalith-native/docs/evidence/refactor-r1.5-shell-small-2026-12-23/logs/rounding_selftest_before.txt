@@ -1,0 +1,73 @@
+OK  control viewerframe: R0's two runs pass: rc=0 (want 0) contains '-> PASS'
+OK  control declutter: R0's two runs pass: rc=0 (want 0) contains '-> PASS'
+OK  control exportdialog: R0's two runs pass: rc=0 (want 0) contains '-> PASS'
+OK  control fgui2_walk: R0's two runs pass: rc=0 (want 0) contains '-> PASS'
+OK  control townpins: R0's two runs pass: rc=0 (want 0) contains '-> PASS'
+OK  control declutter_phone: R0's two runs pass: rc=0 (want 0) contains '-> PASS'
+OK  control civilcensus_desktop: R0's two runs pass: rc=0 (want 0) contains '-> PASS'
+OK  control pc1roster: R0's two runs pass: rc=0 (want 0) contains '-> PASS'
+OK  control fgui2_phone: R0's two runs pass: rc=0 (want 0) contains '-> PASS'
+OK  viewerframe: one pixel of one frame: rc=1 (want 1) contains 'BYTE MISMATCH'
+OK  declutter: one pixel of an *_export_* frame: rc=1 (want 1) contains 'BYTE MISMATCH'
+OK  declutter: one pixel changed OUTSIDE the mask (fit frame): rc=1 (want 1) contains 'OUTSIDE the mask'
+OK  declutter: one pixel changed INSIDE the mask (control, must pass): rc=0 (want 0) contains '-> PASS'
+OK  exportdialog: one pixel outside the mask: rc=1 (want 1) contains 'OUTSIDE the mask'
+BAD rounding: a column of 3, 1 of 255 (the case seen): rc=1 (want 0) contains 'ROUNDING declutter_desktop_fit.png'
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+declutter desktop             2      2    1        290        0       70          0  FAIL
+      - declutter_desktop_fit.png: 3 px differ OUTSIDE the mask, bbox x0..0 y0..2 (frame 1600x900)
+1 cells, 4 frames compared, 70 reference check lines, 1 cell(s) failed -> FAIL
+
+BAD rounding: 24 pixels in three columns: rc=1 (want 0) contains 'ROUNDING declutter_desktop_fit.png'
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+declutter desktop             2      2    1        290        0       70          0  FAIL
+      - declutter_desktop_fit.png: 24 px differ OUTSIDE the mask, bbox x0..9 y0..8 (frame 1600x900)
+1 cells, 4 frames compared, 70 reference check lines, 1 cell(s) failed -> FAIL
+
+OK  rounding: 25 pixels in three columns: rc=1 (want 1) contains 'OUTSIDE the mask'
+OK  rounding: a block of 2 by 2: rc=1 (want 1) contains 'OUTSIDE the mask'
+OK  rounding: 2 pixels side by side: rc=1 (want 1) contains 'OUTSIDE the mask'
+OK  rounding: 2 pixels corner to corner: rc=1 (want 1) contains 'OUTSIDE the mask'
+OK  rounding: a column of 9 (a letter's stroke), 2 of 255: rc=1 (want 1) contains 'OUTSIDE the mask'
+OK  rounding: a column of 3 at 1 of 255 and one more pixel at 2: rc=1 (want 1) contains 'OUTSIDE the mask'
+OK  rounding: a whole letter A, 2 of 255 (the owner's control): rc=1 (want 1) contains 'OUTSIDE the mask'
+OK  rounding: a colour wash of 40 by 40, 1 of 255 (the owner's control): rc=1 (want 1) contains 'OUTSIDE the mask'
+OK  rounding: does not hide a dropped OK line: rc=1 (want 1) contains 'OK LINE MISSING'
+OK  rounding: not for a byte frame: rc=1 (want 1) contains 'BYTE MISMATCH'
+OK  declutter: a frame one pixel narrower: rc=1 (want 1) contains 'SIZE MISMATCH'
+OK  declutter: a frame missing: rc=1 (want 1) contains 'MISSING FRAME'
+OK  declutter: a zero-byte frame: rc=1 (want 1) contains 'empty file'
+OK  declutter: a truncated PNG: rc=1 (want 1) contains 'does not decode'
+OK  declutter: no mask directory given: rc=1 (want 1) contains 'NO MASK'
+OK  declutter: empty mask directory: rc=1 (want 1) contains 'NO MASK'
+OK  declutter: x4 frame wrecked (excluded, must pass): rc=0 (want 0) contains '-> PASS'
+OK  townpins phone: every frame wrecked (excluded, must pass): rc=0 (want 0) contains '-> PASS'
+OK  townpins phone: an OK line dropped (excluded frames, lines still gate): rc=1 (want 1) contains 'OK LINE MISSING'
+OK  declutter: the first OK line dropped: rc=1 (want 1) contains 'OK LINE MISSING'
+OK  declutter: a FAIL line added: rc=1 (want 1) contains 'NEW FAIL LINE'
+OK  declutter: a number inside an OK line changed (155 pins -> 156): rc=1 (want 1) contains 'OK LINE MISSING'
+OK  declutter: only a wall-clock number changed in an OK line (control, must pass): rc=0 (want 0) contains '-> PASS'
+OK  exportdialog: a reference FAIL line goes missing: rc=1 (want 1) contains 'FAIL LINE GONE'
+OK  fgui2_walk: a second FAIL line added to a red probe: rc=1 (want 1) contains 'NEW FAIL LINE'
+OK  INFO cell: a pixel changed outside the mask is reported, not failed: rc=0 (want 0) contains 'info: declutter_phone_fit.png: 1 px outside the mask'
+OK  INFO cell: a missing frame still fails: rc=1 (want 1) contains 'MISSING FRAME'
+OK  INFO cell: a size change still fails: rc=1 (want 1) contains 'SIZE MISMATCH'
+OK  INFO cell: a dropped OK line still fails: rc=1 (want 1) contains 'OK LINE MISSING'
+OK  census.tsv: only the scratch path in its ERR row changed (control, must pass): rc=0 (want 0) contains '-> PASS'
+OK  census.tsv: a tooltip's clock text changed (1.0 s -> 9.0 s): rc=1 (want 1) contains 'table fields differ'
+OK  census.tsv: a value moved one tab column to the right: rc=1 (want 1) contains 'table fields differ'
+OK  declutter: '== done: 0 failed ==' becomes '3 failed': rc=1 (want 1) contains 'NEW FAIL LINE'
+OK  pc1roster: 'RESULT: PASS (0 failed, 7 checks)' becomes '(4 failed, 7 checks)': rc=1 (want 1) contains 'NEW FAIL LINE'
+OK  exportdialog: one FAIL line printed 4 times instead of once: rc=1 (want 1) contains 'NEW FAIL LINE x3'
+OK  fgui2_walk phone: 'WALK 619 command rows' becomes 618: rc=1 (want 1) contains 'OK LINE MISSING'
+OK  fgui2_walk phone: 'bake 32 baked' becomes 31: rc=1 (want 1) contains 'OK LINE MISSING'
+OK  fgui2_walk phone: the bake reports 1 failed: rc=1 (want 1) contains 'NEW FAIL LINE'
+OK  a new engine ERROR: line appears: rc=1 (want 1) contains 'NEW ERROR LINE'
+OK  a new backtrace line appears: rc=1 (want 1) contains 'NEW ERROR LINE'
+OK  a reference ERROR: line disappears (allowed, control): rc=0 (want 0) contains '-> PASS'
+OK  only a GDScript line number in a backtrace moves (control, must pass): rc=0 (want 0) contains '-> PASS'
+OK  byte mode: identical pixels, different encoding: rc=1 (want 1) contains 'pixels equal, ENCODING differs'
+OK  byte mode: one pixel differs: rc=1 (want 1) contains 'PIXELS DIFFER'
+OK  an empty run root is refused: rc=2
+OK  reference == run is refused as vacuous: rc=2
+62 checks, 2 bad -> FAIL

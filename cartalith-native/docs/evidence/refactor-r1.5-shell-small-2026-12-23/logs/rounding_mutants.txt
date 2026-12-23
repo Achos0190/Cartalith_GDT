@@ -1,0 +1,7 @@
+px_25 KILLED BAD rounding: 25 pixels in three columns: rc=0 (want 1) contains 'OUTSIDE the mask'
+px_23 KILLED BAD rounding: 24 pixels in three columns: rc=1 (want 0) contains 'ROUNDING declutter_desktop_fit.png'
+step_2 KILLED BAD rounding: a column of 9 (a letter's stroke), 2 of 255: rc=0 (want 1) contains 'OUTSIDE the mask'
+side_by_side KILLED BAD rounding: 2 pixels side by side: rc=0 (want 1) contains 'OUTSIDE the mask'
+corners KILLED BAD rounding: 2 pixels corner to corner: rc=0 (want 1) contains 'OUTSIDE the mask'
+silent KILLED BAD rounding: a column of 3, 1 of 255 (the case seen): rc=0 (want 0) contains 'ROUNDING declutter_desktop_fit.png'
+bytes_too KILLED BAD rounding: not for a byte frame: rc=1 (want 1) contains 'BYTE MISMATCH'
