@@ -19,6 +19,10 @@ extends Node
 ##   save       "Save and exit" over a dialog with a name typed but not entered: the name is saved, and the project's picture is
 ##              the map, without the dialog or the question.
 ##   export     x while a map picture is exported: the question says that the export stops; afterwards it no longer does.
+##   typing     (desktop, tablet) a name typed in a field, then a save: the cursor stays, and Delete and Enter correct the name instead
+##              of deleting the town. For Ctrl+S and Share project, the two saves after which the user goes on.
+##   library    pictures added to the asset library just before and after File > Close project, over another project and a new
+##              world, are on disk and are read by the next start of the app (`library_read`, a second process).
 ## `busy_exit` and `first_run` add 60 pictures to the asset library just before the run; all must be on disk at the end.
 ## `CLOSEBUTTON_SHOT=<file.png>` in the environment saves the question of the leg `busy`.
 ## A leg that ends the app has passed only if `CLOSED BY` is printed and the exit code is 0. Exit 1 = a check failed, 2 = could
@@ -179,15 +183,20 @@ func _differ(a: Image, b: Image) -> float:
 
 ## Adds `PICTURES` small pictures to the asset library, for the run that starts in the same frame.
 func _add_pictures() -> void:
+	_ok("CONTROL: the pictures were added", _make_pictures("close", PICTURES) == PICTURES)
+	_after = "lib"
+
+
+## Adds `count` small pins named after `tag` to the asset library; how many the library took.
+func _make_pictures(tag: String, count: int) -> int:
 	var n := 0
-	for i in PICTURES:
+	for i in count:
 		var img := Image.create(256, 256, false, Image.FORMAT_RGBA8)
 		var rng := RandomNumberGenerator.new()
-		rng.seed = i
+		rng.seed = hash("%s %d" % [tag, i])
 		for k in 3000: img.set_pixel(rng.randi() % 256, rng.randi() % 256, Color(rng.randf(), rng.randf(), rng.randf()))
-		n += int(bool(app.bridge.as_pin_add("close %d" % i, "#aa3322", img.save_png_to_buffer()).get("ok", false)))
-	_ok("CONTROL: the pictures were added", n == PICTURES, str(n))
-	_after = "lib"
+		n += int(bool(app.bridge.as_pin_add("%s %d" % [tag, i], "#aa3322", img.save_png_to_buffer()).get("ok", false)))
+	return n
 
 
 ## The middle of `c` in window pixels, whichever embedded window it lies in.
@@ -278,6 +287,13 @@ func _put_away(w) -> void:
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	if a.has("--leg"): _leg = a[a.find("--leg") + 1]
+	if _leg == "library_read":
+		app = load("res://shell/app.tscn").instantiate()
+		add_child(app)
+		await _frames(30)
+		print("LIBRARY %d" % app.bridge.as_pin_catalog().size())
+		get_tree().quit(0)
+		return
 	if DisplayServer.get_name() != "Windows":
 		print("ABORT run windowed on Windows")
 		get_tree().quit(2)
@@ -317,6 +333,8 @@ func _ready() -> void:
 			if _leg == "world": await _leg_world(start)
 			elif _leg == "save": await _leg_save()
 			elif _leg == "export": await _leg_export()
+			elif _leg == "typing": await _leg_typing()
+			elif _leg == "library": await _leg_library()
 			else: await _leg_busy()
 
 
@@ -535,7 +553,13 @@ func _leg_export() -> void:
 	await _click(_mid(_button(app._quit_prompt, "Cancel")))
 	await _frames(6)
 	_ok("... Cancel leaves the export alone", d._running or d._bar.value >= d._bar.max_value)
+	_post()
+	_ok("... asked again it says so again", await _question() and d._running and _words().contains("still being exported"))
 	while d._running: await get_tree().process_frame
+	await _frames(4)
+	_ok("the export ends under the open question: the sentence is gone, the question is not", is_instance_valid(app._quit_prompt) and app._quit_prompt.visible and not _words().contains("exported") and _words().contains("Exit the app?"), _words().left(200))
+	app._quit_prompt.hide()
+	await _frames(6)
 	_post()
 	_ok("x after it: the question no longer says so", await _question() and not _words().contains("exported"), _words().left(200))
 	_finish()
@@ -546,3 +570,128 @@ func _words() -> String:
 	var out := PackedStringArray()
 	for l in app._quit_prompt.find_children("*", "Label", true, false): out.append(String(l.text))
 	return " | ".join(out)
+
+
+## Letters and keys through the window, as from a keyboard.
+func _type(text: String) -> void:
+	for ch in text:
+		var k := InputEventKey.new()
+		k.keycode = OS.find_keycode_from_string(ch.to_upper())
+		k.physical_keycode = k.keycode
+		k.unicode = ch.unicode_at(0)
+		k.pressed = true
+		get_window().push_input(k)
+		await _frames(1)
+
+
+func _ctrl_s() -> void:
+	var k := InputEventKey.new()
+	k.keycode = KEY_S
+	k.physical_keycode = KEY_S
+	k.ctrl_pressed = true
+	k.pressed = true
+	get_window().push_input(k)
+	await _frames(3)
+	await _until_idle()
+
+
+## Puts the cursor at the end of `field`.
+func _cursor(field: LineEdit) -> bool:
+	field.grab_focus()
+	field.edit()
+	field.caret_column = field.text.length()
+	await _frames(2)
+	return field.has_focus()
+
+
+## Town 0's name field in the right dock, opened if need be.
+func _town_field() -> LineEdit:
+	app.select_domain("civilization")
+	app.select("settlement", 0)
+	await _frames(12)
+	var body: Control = app.right_dock_body
+	if body.find_child("InspectEditName", true, false) == null:
+		(body.find_child("InspectEditToggle", true, false) as Button).pressed.emit()
+		await _frames(12)
+	return app.right_dock_body.find_child("InspectEditName", true, false) as LineEdit
+
+
+## A selected map label's text field; its panel is unfolded by hand, because what is asked is only where the keys go.
+func _label_field() -> LineEdit:
+	app.select_domain("cartography")
+	app.bridge.label_select(app.bridge.label_create(60.0, 60.0, "Mylabel"))
+	for ws in app._workspaces:
+		if ws.has_method("_rebuild_label_panel"): ws._rebuild_label_panel()
+	await _frames(12)
+	for l in app.find_children("*", "LineEdit", true, false):
+		if String(l.text) == "Mylabel":
+			var c: Node = l
+			while c != null and c != app:
+				if c is CanvasItem: c.visible = true
+				c = c.get_parent()
+			await _frames(6)
+			return l
+	return null
+
+
+func _leg_typing() -> void:
+	app._write_project(_project())
+	await _frames(20)
+	var shared := [0]
+	app._share_spy = func(_p): shared[0] += 1
+	var saves := {
+		"Ctrl+S": func(): await _ctrl_s(),
+		"Share project": func(): await app.share_project(),
+	}
+	for how in saves:
+		for what in ["town", "label"]:
+			var field: LineEdit = (await _town_field()) if what == "town" else (await _label_field())
+			if not _ok("CONTROL %s, %s: the cursor is in the field" % [how, what], field != null and await _cursor(field)): continue
+			await _type("Zyx")
+			var towns: int = app.bridge.settlements().size()
+			var text := field.text
+			var caret := field.caret_column
+			var tool: String = app.armed_tool
+			await saves[how].call()
+			await _frames(6)
+			var kept: bool = is_instance_valid(field) and field.has_focus()
+			_ok("%s, %s: cursor, caret and text stay" % [how, what], kept and field.text == text and field.caret_column == caret, "" if kept else "the cursor is gone")
+			await _type("m")
+			await _key(KEY_BACKSPACE)
+			await _key(KEY_LEFT)
+			await _key(KEY_DELETE)
+			await _frames(20)
+			_ok("... the next keys correct the text", is_instance_valid(field) and field.text == text.left(-1), field.text if is_instance_valid(field) else "no field")
+			await _key(KEY_ENTER)
+			await _frames(20)
+			_ok("... and Delete and Enter delete no town, and no tool was taken", app.bridge.settlements().size() == towns and app.armed_tool == tool, "%d towns of %d, tool %s" % [app.bridge.settlements().size(), towns, app.armed_tool])
+			for w in _shown(): await _put_away(w)
+	_ok("CONTROL: the project was shared", shared[0] == 2, str(shared[0]))
+	_finish()
+
+
+func _on_disk() -> int:
+	return DirAccess.get_files_at("user://asset_library/img").size()
+
+
+func _leg_library() -> void:
+	app._write_project(_project())
+	await _frames(10)
+	var n := _make_pictures("before", 40)
+	app._close_world()
+	_ok("40 pictures added in the moment of Close project are on disk and in the library", _on_disk() == n and app.bridge.as_pin_catalog().size() == n and n == 40, "%d on disk, %d in the library" % [_on_disk(), app.bridge.as_pin_catalog().size()])
+	for step in ["after the close", "with another project open", "over a new world", "after a second close"]:
+		match step:
+			"with another project open": await app.open_project_busy(_project())
+			"over a new world":
+				_run(1202)
+				await _until_idle()
+			"after a second close": app._close_world()
+		n += _make_pictures(step, 5)
+		await get_tree().create_timer(4.0).timeout
+		_ok("5 pictures added %s are on disk" % step, _on_disk() == n, "%d of %d" % [_on_disk(), n])
+	_ok("CONTROL: all were added", n == 60, str(n))
+	var said: Array = []
+	OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "res://_closebutton_probe.tscn", "--", "--leg", "library_read"], said)
+	_ok("the next start of the app has all of them", String(said[0]).contains("LIBRARY %d" % n), String(said[0]).get_slice("LIBRARY ", 1).left(12).strip_edges())
+	_finish()

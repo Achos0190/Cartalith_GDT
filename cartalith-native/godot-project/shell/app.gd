@@ -6781,12 +6781,13 @@ func _write_project(path: String, then: Callable = Callable(), include_lod_tiles
 ## nests under it through the depth counter. `_write_project` itself stays synchronous for its
 ## direct callers (probes write then immediately reopen).
 func _write_project_busy(path: String, then: Callable = Callable(), include_lod_tiles: bool = false) -> void:
-	_commit_typed_text()
 	var preview := _capture_preview_png()
 	await busy_run("saving project…", _write_project.bind(path, then, include_lod_tiles, preview))
 
-## Takes over text that was typed but not entered, in every open window, before a save: the shell's fields write on losing
-## the focus, and neither a menu nor the exit question takes it from them. Must run before the project's documents are gathered.
+## Takes over text that was typed but not entered, in every open window. For "Save and …" in the unsaved-work question only:
+## what is not in the file then is gone. The shell's fields write when the focus leaves them, so it is taken from them. **Never
+## on a save after which the user goes on** (Ctrl+S, Share project): without the cursor the next keys are the shell's, and
+## Delete and Enter then deleted a town (2026-12-23).
 func _commit_typed_text() -> void:
 	var open: Array = [get_viewport()]
 	open.append_array(get_viewport().get_embedded_subwindows())
@@ -7211,6 +7212,7 @@ func confirm_unsaved_world(prompt_title: String, question: String,
 		"cancel": "Cancel",
 		"destructive": {"text": discard_text, "on": then},
 		"safe": {"text": save_text, "on": func():
+			_commit_typed_text()
 			if current_project_path == "":
 				save_project_as(then)
 			else:
@@ -7249,8 +7251,7 @@ func _back_exhausted() -> void:
 	if not (bridge.has_world or bridge.regenerate_held()):
 		get_tree().quit()
 		return
-	confirm_unsaved_world("Exit Cartalith", _exit_words(), "Discard and exit",
-		"Save and exit", func(): get_tree().quit())
+	_ask_exit()
 
 ## The exit prompt raised by the system close, while it is outstanding. `null`
 ## once it resolves; `_quit_asked` records that we *tried*, and is set before the
@@ -7322,8 +7323,7 @@ func _close_requested() -> void:
 		return
 	_quit_asked = true
 	_quit_prompt = _ask_exit_while_busy() if busy_overlay != null and busy_overlay.is_blocking() \
-		else confirm_unsaved_world("Exit Cartalith", _exit_words(),
-			"Discard and exit", "Save and exit", func(): get_tree().quit())
+		else _ask_exit()
 	if not (is_instance_valid(_quit_prompt) and _quit_prompt.visible):
 		get_tree().quit()
 		return
@@ -7331,11 +7331,20 @@ func _close_requested() -> void:
 		_quit_prompt = null
 		_quit_asked = false)
 
-## The last line of the exit question: a picture export works between frames, is not "busy", and ends with the app.
-func _exit_words() -> String:
-	if export_dialog != null and export_dialog.is_exporting():
-		return "A map picture is still being exported. If you exit now, it stops. Exit the app?"
-	return "Exit the app?"
+## What the exit question adds while a map picture is exported: that works between frames, is not "busy", and ends with the app.
+const EXPORT_STOPS := "A map picture is still being exported. If you exit now, it stops. "
+
+## The ordinary exit question. The sentence about an export goes when the export ends under the open question.
+func _ask_exit() -> AcceptDialog:
+	var exporting: bool = export_dialog != null and export_dialog.is_exporting()
+	var dlg := confirm_unsaved_world("Exit Cartalith", (EXPORT_STOPS if exporting else "") + "Exit the app?",
+		"Discard and exit", "Save and exit", func(): get_tree().quit())
+	if exporting:
+		export_dialog.export_finished.connect(func(_r: Dictionary):
+			if is_instance_valid(dlg):
+				for l in dlg.find_children("*", "Label", true, false):
+					l.text = l.text.replace(EXPORT_STOPS, ""), CONNECT_ONE_SHOT)
+	return dlg
 
 ## Ends the app without a question. During a run the exit waits for the worker (`EngineBridge._exit_tree`), up to tens of
 ## seconds in which nothing is drawn, so the busy card says so first: `quit()` still finishes and draws the frame it is called in.

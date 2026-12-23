@@ -54,7 +54,7 @@ func _enter(le: LineEdit) -> bool:
 
 
 ## The rename field of town `i` in the right dock.
-func _town_field(i: int) -> LineEdit:
+func _town_field_of(i: int) -> LineEdit:
 	app.select_domain("civilization")
 	app.select("settlement", i)
 	await _frames(12)
@@ -78,7 +78,7 @@ func _v_typing() -> void:
 	await _idle()
 	for what in ["town", "label", "conflict"]:
 		var le: LineEdit = null
-		if what == "town": le = await _town_field(0)
+		if what == "town": le = await _town_field_of(0)
 		elif what == "label":
 			app.select_domain("cartography")
 			var id: int = app.bridge.label_create(60.0, 60.0, "Mylabel")
@@ -132,7 +132,7 @@ func _v_values() -> void:
 	await _idle()
 	app.select_domain("civilization")
 	for t in ["", "   ", "Q"]:
-		var le: LineEdit = await _town_field(0)
+		var le: LineEdit = await _town_field_of(0)
 		var was := _town(0)
 		if not await _enter(le):
 			print("MEAS values town: no field")
@@ -412,7 +412,7 @@ func _v_roster() -> void:
 func _v_typedel() -> void:
 	app._write_project(_path())
 	await _idle()
-	var le := await _town_field(0)
+	var le := await _town_field_of(0)
 	if not _ok("CONTROL: the rename field has the cursor", await _enter(le)): return _finish()
 	await _type("Zyx")
 	var n: int = app.bridge.settlements().size()
