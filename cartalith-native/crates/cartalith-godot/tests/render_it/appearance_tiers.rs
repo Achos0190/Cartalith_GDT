@@ -584,15 +584,16 @@ fn every_tunable_is_load_bearing() {
     // `river_wet_bank`, `playa_tint` and `lake_depth_tone` (Ruling ES/ET follow-ups, 2026-11-12) are the thirty-second to
     // thirty-fourth: `render_serial` has no river layer, lake classification or playa mask. Their proofs are
     // `tests/render_it/playa_and_lake_depth.rs` and `river_field::tests::the_wet_bank_*`.
-    // `zoom_detail_floor_km`, `snow_cell_spread` and `land_data_tint` (planet look, 2026-12-01) are the thirty-fifth
-    // to thirty-seventh. `zoom_detail_floor_km` is a tile-law term (`zoom_detail_km`'s reason: the screen raster
-    // never runs the law). `snow_cell_spread` needs the real-slope factor, which needs the peak altitude this fixture's
+    // `snow_cell_spread` and `land_data_tint` (planet look, 2026-12-01) are the thirty-fifth and thirty-sixth.
+    // `snow_cell_spread` needs the real-slope factor, which needs the peak altitude this fixture's
     // context does not carry (`slope_k` is `None`: off by control flow). `land_data_tint` is weighted by how invisible
     // the km-keyed grain is, and this fixture runs `land_grain_km` at 0 (see the base below), so it is `0` here. Their
     // proofs are `render::planet_look_tests` (`the_spread_follows_the_cells_relief`,
-    // `a_cell_over_the_snowline_is_partly_snow`, `the_data_tint_fills_what_the_noise_cannot`, `the_km_floor_lifts_only_coarse_maps`).
+    // `a_cell_over_the_snowline_is_partly_snow`, `the_data_tint_fills_what_the_noise_cannot`).
+    // `coast_edge` (Ruling LC item 47, 2026-12-23) is the thirty-seventh: it needs the map width and the peak altitude, which
+    // this fixture's context does not carry (off by control flow). Its proofs are `tests/render_it/natural_vibrant_sea.rs`.
     const EXEMPT: [&str; 37] = [
-        "zoom_detail_floor_km",
+        "coast_edge",
         "snow_cell_spread",
         "land_data_tint",
         "splat_strength",
