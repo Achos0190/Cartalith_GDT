@@ -3726,12 +3726,51 @@ const PALETTE_META := "dcc_palette_dark"
 ## [`PALETTE_META`] guards against re-entry; see the comment above).
 static func _palette_watch(ctl: Control, painter: Callable) -> void:
 	ctl.set_meta(PALETTE_META, DccTheme.is_dark())
+	ctl.set_meta(PAINTER_META, painter)
 	painter.call()
 	ctl.theme_changed.connect(func() -> void:
+		## Held: `DccShell.rebuild_theme()` is reading and rewriting colours, and a painter that runs now writes the NEW
+		## palette's ink where that walk then reads it as the old palette's (see `palette_hold()`).
+		if _palette_hold > 0:
+			return
 		if bool(ctl.get_meta(PALETTE_META, DccTheme.is_dark())) == DccTheme.is_dark():
 			return
 		ctl.set_meta(PALETTE_META, DccTheme.is_dark())
 		painter.call())
+
+## The painter a [`_palette_watch`] control repaints itself with, kept on the control so [`palette_release`] can run it
+## without the signal.
+const PAINTER_META := "dcc_palette_painter"
+
+## Depth of the holds taken by [`palette_hold`]; `_palette_watch`'s handlers do nothing while it is above 0.
+static var _palette_hold := 0
+
+## **Stops the painters of [`_palette_watch`] answering `theme_changed`, until [`palette_release`].** Owner, 2026-12-24: the
+## seed and width of New world, and every number field, drew `#eeece7` on a pale field in the light colours. The palette
+## flip (`DccShell.rebuild_theme()`) reads every colour a control carries as the OLD palette's token and writes the
+## new palette's, and it edits the theme and every override on the way, each edit a `theme_changed` that made the painter
+## run at once: the painter wrote the light ink `#111210` (`text_bright`), and the walk, reaching the same control a
+## moment later, took it for the dark palette's `panel_alt` (`#111210` too) and wrote the light `panel_alt`. Held, the
+## walk sees only what was painted before the flip, and the painters run once, after it, from tokens. Counted, so that
+## a hold inside a hold ends with the outer one.
+static func palette_hold() -> void:
+	_palette_hold += 1
+
+## Ends one [`palette_hold`], and at the last one repaints every watched control under `root` that still shows the other
+## palette: the work the held `theme_changed` signals would have done, in the order that cannot be read back as old.
+static func palette_release(root: Node) -> void:
+	_palette_hold = maxi(0, _palette_hold - 1)
+	if _palette_hold == 0:
+		_palette_repaint(root)
+
+static func _palette_repaint(n: Node) -> void:
+	if n is Control and n.has_meta(PAINTER_META) \
+			and bool(n.get_meta(PALETTE_META, DccTheme.is_dark())) != DccTheme.is_dark():
+		## Before the paint, as `_palette_watch` does: each override the painter sets re-emits `theme_changed`.
+		n.set_meta(PALETTE_META, DccTheme.is_dark())
+		(n.get_meta(PAINTER_META) as Callable).call()
+	for c in n.get_children(true):
+		_palette_repaint(c)
 
 ## Draws the four switch icons (checked/unchecked, enabled/disabled) onto `cb`
 ## at the touch or pointer size and neutralises Godot's icon tint. Called via
