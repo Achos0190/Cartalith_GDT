@@ -1,0 +1,12 @@
+lane_new_pc7.log red 12 before 13 NEW 0
+lane_new_pc8.log red 3 before 4 NEW 0
+lane_new_pclpop.log red 0 before 0 NEW 0
+lane_new_popdlg.log red 4 before 4 NEW 0
+lane_new_popicon.log red 0 before 6 NEW 0
+lane_new_roster.log red 15 before 15 NEW 0
+lane_new_roster_p.log no base 1
+lane_new_roster_t.log red 1 before 1 NEW 0
+lane_new_windows.log red 77 before 76 NEW 1
+     FAIL  the worker is joined (live threads 1)
+lane_new_windows_p.log red 6 before 6 NEW 0
+lane_new_windows_t.log red 6 before 6 NEW 0

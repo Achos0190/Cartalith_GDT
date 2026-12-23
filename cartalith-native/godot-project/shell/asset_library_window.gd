@@ -5562,6 +5562,10 @@ func _open_slicer() -> void:
 	if _current_family == "pins" and _slicer_set != null and _slicer_set.text == "Default":
 		_slicer_set.text = PINS_SET
 	_refresh_slicer_target_controls()
+	## At every opening, in the palette of now: the mixed colour is no token, so a palette switch cannot change it.
+	var card := _slicer.get_theme_stylebox("panel") as StyleBoxFlat
+	card.border_color = DccTheme.c("line")
+	DccTheme.solid_frame(card)
 	if DccWidgets.phone_present(_slicer, _host):
 		_host.phone_fit(_slicer, 1.0)   ## PH-12; idempotent, so only new rows pay.
 		return
@@ -5573,6 +5577,7 @@ func _open_slicer() -> void:
 		if ch is Control:
 			need = need.max(Vector2i((ch as Control).get_combined_minimum_size()))
 	_slicer.popup_centered(need)
+	DccWidgets._grow_to_content(_slicer)
 
 ## Closing drops the engine-side sheet too -- a decoded 3072×2048 sheet is
 ## ~24MB of RGBA the session has no reason to hold once the modal is gone.

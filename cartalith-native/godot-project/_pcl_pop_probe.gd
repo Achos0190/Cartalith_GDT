@@ -61,6 +61,10 @@ A note.
 		_ok(nb == null, "D. the tablet's Note tab has no Pop out")
 	elif has_note:
 		_ok(nb != null, "B. a docked note shows Pop out")
+		## The same icon, name and tooltip as every window's own button, or words where nothing can pop out.
+		if nb != null and PopoutHost.supported():
+			_ok(nb.text == "" and nb.icon == DccIcons.get_icon("pop_out", PopoutHost.BUTTON_ICON_PX) and nb.accessibility_name == "Pop out"
+				and nb.tooltip_text.begins_with("Pop out\n"), "B. it is the pop-out icon, named Pop out")
 		## Unsaved typing in the docked editor must be saved before the note moves (`release_dock()` writes it).
 		var te: TextEdit = _app.vault_window._editor.text_edit
 		te.text = te.text + "

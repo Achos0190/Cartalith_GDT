@@ -1896,6 +1896,11 @@ static func panel(token: String = "panel", border: Dictionary = {}) -> StyleBoxF
 	sb.border_width_bottom = border.get("bottom", 0)
 	return sb
 
+## Mixes a box's translucent border with its own ground, for the panel of a `Window`. Godot draws no ground under a border, and
+## behind a window's panel lies the engine's grey clear colour: the line was 105 grey in the dark and almost black in the light.
+static func solid_frame(sb: StyleBoxFlat) -> void:
+	sb.border_color = sb.bg_color.blend(sb.border_color)
+
 ## A hairline *outline* box: border on all four sides, optional fill.
 ##
 ## `panel()` above draws a filled region with the one edge that faces its

@@ -332,7 +332,8 @@ var _outer: Control
 ## footnote) 15 px below the window edge. Re-asserting full-rect anchors resets the offsets to the window's own size.
 func _fit_outer() -> void:
 	if _outer != null:
-		_outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		## Inside the frame, by the margin every dialog keeps (`DccShell._style_window_chrome`).
+		_outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, int(get_theme_stylebox("panel").get_margin(SIDE_LEFT)))
 
 
 ## Builds the window's content once: the header (title, the menu path and the "definitions only" note), the status line

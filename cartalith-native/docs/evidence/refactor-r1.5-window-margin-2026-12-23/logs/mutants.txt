@@ -1,0 +1,6 @@
+no_margin KILLED 70 CLOSEBTN FAIL  dark, Share project [Save project as]: nothing covers its frame  -- { "left": 334, "right": 334 } of (760, 640), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784
+frame_not_mixed KILLED 72 CLOSEBTN FAIL  dark, Share project [Save project as]: nothing covers its frame  -- { "left": 638, "right": 638, "top": 758, "bottom": 758 } of (760, 640), frame (1.0, 1.0, 1.0, 0.16) on (0.0
+travel_full KILLED 2 CLOSEBTN FAIL  dark, Travel library [⧉ TRAVEL LIBRARY]: nothing covers its frame  -- { "left": 722, "right": 690, "bottom": 1175 } of (1180, 780), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0
+prompt_as_it_was KILLED 2 CLOSEBTN FAIL  dark, prompt [Name]: its content fits  -- (174.0, 93.0) in (360, 1)
+not_grown KILLED 4 CLOSEBTN FAIL  dark, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: its content fits  -- (465.0, 575.0) in (760, 560)
+slicer_other_palette KILLED 1 CLOSEBTN FAIL  light, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: nothing covers its frame  -- { "left": 573, "right": 573, "top": 758, "bottom": 758 } of (760, 575), frame (0.1635, 0.167
