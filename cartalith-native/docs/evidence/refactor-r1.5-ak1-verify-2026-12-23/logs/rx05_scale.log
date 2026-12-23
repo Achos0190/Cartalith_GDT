@@ -1,0 +1,9 @@
+RX05S|km=800|seed=4242|front=true|env: >1%=0.432 >10%=0.333 >50%=0.124 mean=0.1515|stress: >1%=0.631 >10%=0.486 >50%=0.252 mean=0.2516|envelope cells>10% 5431 of which stress>10%: 0.806
+RX05S|km=800|seed=1|front=true|env: >1%=0.446 >10%=0.382 >50%=0.122 mean=0.1550|stress: >1%=0.690 >10%=0.548 >50%=0.307 mean=0.3093|envelope cells>10% 6232 of which stress>10%: 0.722
+RX05S|km=800|seed=2|front=true|env: >1%=0.460 >10%=0.440 >50%=0.225 mean=0.2360|stress: >1%=0.710 >10%=0.558 >50%=0.266 mean=0.2692|envelope cells>10% 7185 of which stress>10%: 0.623
+RX05S|km=800|seed=123456|front=false|env: >1%=0.227 >10%=0.170 >50%=0.099 mean=0.1025|stress: >1%=0.473 >10%=0.364 >50%=0.194 mean=0.1939|envelope cells>10% 2782 of which stress>10%: 1.000
+RX05S|km=3200|seed=4242|front=false|env: >1%=0.092 >10%=0.070 >50%=0.024 mean=0.0310|stress: >1%=0.294 >10%=0.220 >50%=0.121 mean=0.1259|envelope cells>10% 4587 of which stress>10%: 0.976
+RX05S|km=3200|seed=1|front=false|env: >1%=0.135 >10%=0.114 >50%=0.062 mean=0.0624|stress: >1%=0.304 >10%=0.226 >50%=0.119 mean=0.1210|envelope cells>10% 7505 of which stress>10%: 0.838
+RX05S|km=3200|seed=2|front=false|env: >1%=0.181 >10%=0.159 >50%=0.088 mean=0.0833|stress: >1%=0.409 >10%=0.279 >50%=0.126 mean=0.1389|envelope cells>10% 10413 of which stress>10%: 0.686
+RX05S|km=3200|seed=123456|front=false|env: >1%=0.066 >10%=0.052 >50%=0.027 mean=0.0272|stress: >1%=0.249 >10%=0.187 >50%=0.102 mean=0.1050|envelope cells>10% 3414 of which stress>10%: 0.993
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.56s
