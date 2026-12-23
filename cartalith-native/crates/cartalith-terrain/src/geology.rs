@@ -979,7 +979,9 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
                         Some(Rock::PlateauBasalt)
                     }
                 } else {
-                    let t = (x as f64 - e.cx).hypot(y as f64 - e.cy) / e.r;
+                    // On a planet the nearer way round: the far half of a cone over the date line (LC-32) has its own core.
+                    let at = if inp.world { crate::volcano_attr::beside(x as f64, e.cx, gw) } else { x as f64 };
+                    let t = (at - e.cx).hypot(y as f64 - e.cy) / e.r;
                     Some(if t < ARC_CORE_T { Rock::Andesite } else { Rock::Tuff })
                 };
                 if let Some(r) = cap_rock {

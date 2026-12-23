@@ -257,10 +257,10 @@ pub mod volcano_look;
 /// map width and `appearance.npr.peak_m`, which `WorldGen` fills from the
 /// world's parameters). The **one** constructor the screen, the direct
 /// export, the export session and the deep-zoom tiles all call, so the four
-/// trace the same flows from the same inputs; without flows it is exactly
-/// `VolcanoIndex::new`.
-pub fn volcano_index_for(edifices: &[cartalith_terrain::PlacedEdifice], field: &[f32], gw: usize, gh: usize, sea_level: f64, map_width_km: Option<f64>, appearance: &TerrainAppearance) -> cartalith_terrain::volcano_attr::VolcanoIndex {
-    let idx = cartalith_terrain::volcano_attr::VolcanoIndex::new(edifices, gw, gh);
+/// trace the same flows from the same inputs. `planet` is a whole planet's
+/// `volcanic_field` (LC-32: volcanoes over its date line); `None` off one.
+pub fn volcano_index_for(edifices: &[cartalith_terrain::PlacedEdifice], field: &[f32], gw: usize, gh: usize, sea_level: f64, map_width_km: Option<f64>, appearance: &TerrainAppearance, planet: Option<&[f32]>) -> cartalith_terrain::volcano_attr::VolcanoIndex {
+    let idx = cartalith_terrain::volcano_attr::VolcanoIndex::round(edifices, gw, gh, |e| planet.is_some_and(|v| cartalith_terrain::volcano_attr::stands_over_the_line(e, v, gw)));
     if appearance.lava_flows <= 0.0 {
         return idx;
     }

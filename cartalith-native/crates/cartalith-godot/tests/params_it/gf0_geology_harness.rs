@@ -2783,7 +2783,7 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
     if p.volc.dry_active_craters
         && let Some(v) = volcanoes.as_deref()
     {
-        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, p.world, &mut field, sea, v);
+        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, p.world, false, &mut field, sea, v);
     }
     // Ruling IH's end-of-run coast guard (`generate_terrain_inner`, `land_at_remap`), only with the remap on.
     // The land the remap kept is read from the pre-erosion world's final field, which went through the same

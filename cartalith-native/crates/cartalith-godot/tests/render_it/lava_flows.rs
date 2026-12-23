@@ -98,7 +98,7 @@ fn sat() -> TerrainAppearance {
 
 /// The index as every app consumer builds it (`render::volcano_index_for`).
 fn index_for(w: &World, years: f64, a: &TerrainAppearance) -> VolcanoIndex {
-    render::volcano_index_for(&[shield(years)], &w.field, GW, GH, SEA, Some(MAP_KM), a)
+    render::volcano_index_for(&[shield(years)], &w.field, GW, GH, SEA, Some(MAP_KM), a, None)
 }
 
 /// The render context over the synthetic world with look `a` and the fixture's map scale, and the volcano index attached when one is given.
@@ -417,7 +417,7 @@ fn flows_are_reproducible_from_the_table_and_the_field() {
     assert_eq!(a.lava_flows().unwrap().flows(), b.lava_flows().unwrap().flows());
     let mut e = shield(20.0);
     e.cx += 1.0;
-    let moved = render::volcano_index_for(&[e], &w.field, GW, GH, SEA, Some(MAP_KM), &sat());
+    let moved = render::volcano_index_for(&[e], &w.field, GW, GH, SEA, Some(MAP_KM), &sat(), None);
     assert_ne!(a.lava_flows().unwrap().flows(), moved.lava_flows().unwrap().flows());
     // And no scale, no flows: an unknown peak altitude traces nothing.
     let mut nopeak = sat();
@@ -665,7 +665,7 @@ fn lava_census() {
         let mut a_off = a_on.clone();
         a_off.lava_flows = 0.0;
         let t0 = std::time::Instant::now();
-        let idx = render::volcano_index_for(vt, &ws.field, gw, gh, ws.sea_level, Some(p.map_width_km), &a_on);
+        let idx = render::volcano_index_for(vt, &ws.field, gw, gh, ws.sea_level, Some(p.map_width_km), &a_on, None);
         let trace_ms = t0.elapsed().as_secs_f64() * 1e3;
         let fl = idx.lava_flows().expect("the app look traces flows");
         let kinds = |k: EdificeKind| vt.iter().filter(|e| e.kind == Some(k)).count();
@@ -823,7 +823,7 @@ fn lava_census() {
         let lakes = render::water_bodies_floored(&ws.field, &ws.rainfall, gw, gh, ws.sea_level, p.world, None).classification;
         let pre_on = GridPrecompute::build(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, ws.sea_level, p.world, &a_on, Some(p.map_width_km));
         let pre_off = GridPrecompute::build(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, ws.sea_level, p.world, &a_off, Some(p.map_width_km));
-        let idx_off = render::volcano_index_for(vt, &ws.field, gw, gh, ws.sea_level, Some(p.map_width_km), &a_off);
+        let idx_off = render::volcano_index_for(vt, &ws.field, gw, gh, ws.sea_level, Some(p.map_width_km), &a_off, None);
         let c_on = RenderCtx::from_precomputed(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, ws.sea_level, p.world, 55.0, 5.0, a_on.clone(), &pre_on)
             .expect("context")
             .with_lithology(&lith)
@@ -1055,7 +1055,7 @@ fn summit_ceiling_frames() {
         let vt = ws.volcanoes.as_ref().expect("a volcano table");
         let mut a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(LOOK_SATELLITE);
         a.npr.peak_m = p.peak_m;
-        let idx = render::volcano_index_for(vt, &ws.field, gw, gh, ws.sea_level, Some(p.map_width_km), &a);
+        let idx = render::volcano_index_for(vt, &ws.field, gw, gh, ws.sea_level, Some(p.map_width_km), &a, None);
         let at = at.unwrap_or_else(|| {
             let capped = |e: &PlacedEdifice| {
                 let (cx, cy, r) = (e.cx as i64, e.cy as i64, e.r.max(1.0) as i64);
@@ -1221,7 +1221,7 @@ fn bench_frames() {
         let vt = ws.volcanoes.as_ref().expect("a volcano table");
         let mut a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(LOOK_SATELLITE);
         a.npr.peak_m = p.peak_m;
-        let idx = render::volcano_index_for(vt, &ws.field, gw, gh, ws.sea_level, Some(p.map_width_km), &a);
+        let idx = render::volcano_index_for(vt, &ws.field, gw, gh, ws.sea_level, Some(p.map_width_km), &a, None);
         let lith = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, ws.sea_level);
         let lakes = render::water_bodies_floored(&ws.field, &ws.rainfall, gw, gh, ws.sea_level, p.world, None).classification;
         let pre = GridPrecompute::build(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, ws.sea_level, p.world, &a, Some(p.map_width_km));
