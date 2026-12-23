@@ -3519,6 +3519,9 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     - **T2-e, T3-e and T5-f are dropped** (they only move test harnesses, about 15,500 lines).
     - **RR-5: a very old project that is generated again takes today's rules for the land**, so the 18 generation-only switches can go.
       Rules that act on opening (towns, planner, lakes, labels, armies) stay. Opening a project never changes anything.
+51. **C-9: a caldera whose floor sinks below the sea stays a bay (rim open) or a lake (rim closed), but shallower than shown** (owner,
+    2026-12-23, on three sheets of `refactor-r1.5-c9-2026-12-23/` made with a limit of 600 m: "Yes, but shallower", 300 m being the
+    example in the question). The limit is 300 m. It goes live after its checks, together with the sediments.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 

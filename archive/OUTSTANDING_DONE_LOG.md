@@ -642,3 +642,23 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   > - **R33** (M) **Owner is choosing (Ruling LC item 42, open):** 35 generation switches that Search offers without a control anywhere. `command_index.gd::_add_parameters`, `world_workspace.gd::STAGES`, `params::NOT_OFFERED`.
 - **"When a landmass splits, which part keeps the note?"** is no longer an open question: the largest, the coordinator's default, to which the owner did not object.
 - **Questions answered by Ruling LC items 43 to 47** (decisions, not status): SW-1's switch-on, LC-32 and its follow-up, when C-8 goes on, the waiting list, the new texts, GT-frame's rounding, a pop-out's x, the settings without a control (43); OG-11b and OG-11c (44); the Pop out icon (45); the palette (46); calm plains, the sea by metres, a pale coast edge with pictures first (47).
+
+## 2026-12-23 (refactor, docs pass 9: the second go-live; Ruling LC items 48 to 50)
+
+- **Five plan steps merged** (STATUS "Codebase refactor", tree `3125d187f`): SW-2, OG-11b, OG-11c, LC-46 and WM-1. The merge order as it stood; its items 1 to 3 are done, and GT-frame's new set moved to RR-2:
+  >    - **What merges next, in this order** (states: `STATUS.md` "Codebase refactor"; each lane runs in its own worktree, `git worktree list`). Each branch merges after its own independent check, as the branch that check ran on:
+  >       1. **`r1.5-window-margin`** (WM-1). The shell only.
+  >       2. **`r1.5-seam-on`** (SW-2: LC-32, OG-11b and OG-11c on together; Ruling LC item 44). It holds `r1.5-og11bc-verify`. The records with a planet in them are taken again.
+  >       3. **`r1.5-look`** (LC-46). **The pale coast edge needs the owner's yes on its pictures; the rest is approved.** After it: **GT-frame's new reference set** (`REFACTOR_PLAN.md` §2, GT-frame).
+  >       4. **`r1.5-c10-cover`** (C-10), off; then its switch-on with `rebound_lifts_beds` and `civ.rock_column` together, **pictures first** (OG-10). The list for it: `refactor-r1.5-c8-2026-12-23/README.md` section 7.
+  >       5. **`r1.5-fx10d`** (FX-10d). Then the rest of the rows below.
+  >      The records move at 2, 3, 4 and 5: each step takes the newest ones as its "before" (`REFACTOR_PLAN.md` D-1).
+  >      **`main` and every app build** waited for the river depth to be live (Ruling LC item 38); it is, on this branch.
+  >      **Due since SW-1:** `PROGRAM_OUTLINE.md` does not describe the causal order, crater ages and volcano ageing.
+- **The C, D and RR rows as they stood** (what is left of them stays in `OUTSTANDING_WORK.md` and the plan):
+  >    - **R1.5 C:** FX-15b' (the overlay adjustments through Rust; its row has three notes); WM-1 (above).
+  >    - **R1.5 D**, each world-mover shown to the owner first (**OG-10**): SW-2, LC-46, C-10 and FX-10d (above; FX-10d is the second half of the maths: terrain, erosion, engine, godot, **urban 29**, spatial, gpu); then C-4, C-7 (free to start: C-5 is on), **C-9 (a caldera that collapses below the sea comes back as a flat floor one metre above it; pictures first; same cause as ice that cannot open a fjord)**, OG-11d. A change with no switch waits on its own branch, unmerged, until the owner has seen it. A ruled bar that fails is **OG-5**; time over the limit is **OG-7**. A change in settlements is accepted once its cause is traced to the terrain (Ruling LC item 30).
+  >    - **RR:** first L-08 and the four clippy warnings of the gate files (`export_digest.rs` x2, `info_tile_digest.rs`, `tests/layering.rs`), then every baseline once, with a committed list of the clippy diagnostics. Then **RR-4**, our own standard instead of the HTML's, and **RR-5**, the HTML path goes (Ruling LE); both after the owner has approved every world-mover.
+- **"Due since SW-1: `PROGRAM_OUTLINE.md`":** its section 3 describes the order that is live (docs pass 9).
+- **"Drawing the new look costs 6 to 11 % on a whole map"** (the look lane's own open line) is not filed: its check measured 0.4 % by processor time.
+- **Answered by the owner** (decisions, not status): the look with its coast edge, the styles that follow, builds (item 48); FX-10d's town plans, the sediment cover's go-live (item 49); when the clean-up starts, how far T5 goes, the three harness moves, the 18 switches (item 50).

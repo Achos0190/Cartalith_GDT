@@ -20,22 +20,22 @@
 - **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-5 of 3D-8 (its light, fog and picking; the Full-tier shadow is research only);
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
-- **Build.** The latest build is **v.26.12.21-002** (`cartalith-native/godot-project/version.txt`), built 2026-12-21
-  with Godot 4.8 (Ruling KT) from main `362a56df`: the **new pre-refactor baseline**, replacing v.26.12.21-001
-  (`d9643be7`). Since 001 (`git log d9643be7..362a56df`): the grey-bar crater fix (`de708efd`, no switch, Ruling LA
-  (ar)); CB-8's fade-share fix (`8e83e7e7`); CB-8's toe and map edge (`81b2c2c3`, no switch); pick what's drawn on top
-  (`d6bcc1c4`, `680d50f6`, Ruling EW item 4 amended); probe fixes (`556e1ff4`, `a01a6d02`); the CB-8 moat fix
-  `ae0bfd11` landed and was **reverted** (`362a56df`, Ruling LA (at)), so this build has no moat fix. Release APK
-  (Gradle route, Godot debug keystore, versionCode 261221002, its `.so` equal to the stripped fresh build; the only
-  `ERROR` line is 4.8's harmless `shutdown_adb_on_exit`; `aapt` permissions INTERNET, VIBRATE, BLUETOOTH_CONNECT only;
-  103 625 899 bytes, md5 `9bdb61c2aafac10afd3f66e3a6720b36`) and the Windows release export in `Cartalith Windows\`
-  (`Cartalith.exe` md5 `f6227c4e3e7fad8304545f656ff401a3`, `Cartalith.pck` `3f5630791dc740134e5c8ddf08b7c879`,
-  `cartalith_godot.dll` `4cae0ebeab3512ce330d912519a60aa2`, equal to the fresh release build), both in the drop folder
-  (`ANDROID_BUILD_SCOPE.md` section 3.15) and md5-verified there. Smoke test of the exported exe, windowed with a
-  scratch APPDATA: shell build `4e00a1f5f7b1`, a default world (seed 160659, 2048×1311, 800×512 km) generated in 8.7 s
-  and the map drew (frame looked at). No installer was built; the v.26.12.09-001 installer is still the one in the
-  folder. Not installed on any device. Builds are made only when the owner asks.
-- **Tests.** Latest: `par_test.py` on the refactor branch at the go-live tree `98f567cf7` (2026-12-23; run on `r1.5-merge7-verify`), 7 823 passed, 0 failed, 258 ignored, 90 binaries; at main `926d06b9`, 7 608 / 0 / 232 / 81. Before the suite was pruned: `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
+- **Build.** The latest build is **v.26.12.23-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-23
+  with Godot 4.8 from `claude/codebase-refactor` `ccb13e7e1` (Ruling LC item 48): the new generation order and the new
+  map look (`git log 362a56df..ccb13e7e1`). It replaces v.26.12.21-002, the pre-refactor baseline. Both files are in the
+  drop folder (`ANDROID_BUILD_SCOPE.md` section 3.15), md5-verified there; the previous ones are kept beside them as
+  `Cartalith Windows before 2026-12-23\` and `Cartalith before 2026-12-23.apk`.
+  **Windows** (`Cartalith Windows\`): `Cartalith.exe` md5 `f6227c4e3e7fad8304545f656ff401a3`, `Cartalith.pck`
+  `af0e330c2c95c2f35dc7eb1243d5cd7f`, `cartalith_godot.dll` `9e8889fa579cf5abd65ca0eea03ebc91`, equal to the fresh release
+  build. Tried in the exported exe, windowed, scratch APPDATA: an 800 km world (seed 4242) and a whole planet (seed 777)
+  generated, saved and opened again with the same cells, places and picture; Help > About reads the version; it closes with
+  exit 0. Each first save logs one engine error, `!viewport->canvas_map.has(p_canvas)`; the save is sound, cause not traced.
+  **Android** (`Cartalith.apk`): Gradle route, template 4.8, Godot debug keystore, versionCode 261223001, 102 879 701 bytes,
+  md5 `09f31d90c106dd7e8a6ed835ead93dc8`; its `.so` equals the stripped fresh build; package, permissions, manifest names and
+  certificate equal to v.26.12.21-002's; the only `ERROR` line is 4.8's harmless `shutdown_adb_on_exit`. Not installed or
+  run on any device. No installer was built; the v.26.12.09-001 installer is still the one in the folder. Builds are made
+  only when the owner asks.
+- **Tests.** Latest: `par_test.py` on the refactor branch's second go-live tree (2026-12-23; run on `212c0a06c`, `r1.5-merge8`), 7 851 passed, 0 failed, 258 ignored, 90 binaries; at main `926d06b9`, 7 608 / 0 / 232 / 81. Before the suite was pruned: `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
   yet (held: no HTML work).
@@ -59,9 +59,9 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `volc.gully_by_kind` (hidden, Ruling CO item 2, 2026-12-01; below).
   **On since CB-9 (2026-12-21), hidden:** `tect.belt_causal`, `tect.belt_sheets`, `tect.belt_rock`, written together
   (Ruling LA (ap); "Mountain belts: CB-9" below).
-  **On since SW-1 (2026-12-23; the refactor branch only, not `main` and in no build), hidden:** `gen.causal_tail`, `crater.own_age`, `volc.age_weathering`. They are on
-  after opening any project, whatever its save says (`params::R15_FIXES`), and act at the next regenerate ("Codebase refactor" below).
-  **Built there and off in the app, with no `PARAMS` row:** `WorldParams::seam_fit`, `WorldParams::rebound_lifts_beds`, `CivParams::rock_column`.
+  **On since SW-1 (2026-12-23; the refactor branch only, not `main` and in no build), hidden:** `gen.causal_tail`, `crater.own_age`, `volc.age_weathering`,
+  and since SW-2 (the same day) `gen.seam_fit` and `gen.largest_sea_open`. They are on after opening any project, whatever its save says (`params::R15_FIXES`), and act at the next regenerate ("Codebase refactor" below).
+  **Built there and off in the app, with no `PARAMS` row:** `WorldParams::rebound_lifts_beds`, `CivParams::rock_column`.
 - **Water:** `integrate_drainage`, `rough_routing`, `basin_routing`, `lake_balance`, `lake_inflow_fill` (hidden, Ruling JN), `name_unnamed_kinds`.
 - **Civilisation and routes:** `civ.merge_ways`, `civ.river_front`, `civ.loose_garrisons`, `civ.border_friction`
   (0.6 in the app, 0 in the baseline), `civ.city_states`, `civ.map_rivers`, `civ.harbour_box`, `civ.port_shore`,
@@ -235,6 +235,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   Blueprint, Ink wash, Woodcut, Vintage atlas, Nautical, Night (rivers dimmer, Ruling BL), Cel / Toon, Tanaka relief and
   Satellite relief (Rulings BI, CI, CU; `render.rs::satellite_relief`); forest canopy below stand scale in Natural
   Vibrant and Antique Parchment (`render.rs::canopy_relief`); hand-drawn effects; relief and multi-sun light.
+  On the refactor branch Natural Vibrant and the styles built on it have the look of Ruling LC items 46 to 48 ("Codebase refactor" below).
 - **Colour.** Editable elevation ramp (`ramp_strength` ships at 0.3, Ruling IC item 6) and biome colours; per-layer
   adjustment stacks (levels, curves, hue/saturation/lightness; `adjust.rs`, `adjust_panel.gd`) with one shared look
   undo history (`look_history.gd`); HDR/wide-gamut finishing in one pass; Display P3 output.
@@ -242,8 +243,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `cartalith_civ::border_terrain::coast_polylines`); the raster province line leaves the coast to the Coastline stroke.
 - **Deep zoom.** A tiled LOD pyramid with the ported per-tile renderer (`render::render_biome_tile_rgba`,
   `lod_bridge.rs::lod_synthesize_tile`), EF-9 importance-driven refinement on every tier but Performance (Ruling CL;
-  `lod_worker.rs::budget_for_tier`), terrain detail that follows the viewed scale rather than the map's grid (Ruling FG),
-  and an atlas cache (Preferences ▸ Tiles & LOD). Zoom past the base grid gains no new landforms yet (ZR-0 was a no-go;
+  `lod_worker.rs::budget_for_tier`), terrain detail that follows the viewed scale rather than the map's grid (Ruling FG).
+  The map does not read baked tiles, so the bake and its cache controls are hidden (Ruling LC item 42; `DccWidgets.bake_offered`). Zoom past the base grid gains no new landforms yet (ZR-0 was a no-go;
   world-scale terrain is parked).
 - **3D view** (Window ▸ 3D view): the capability gate measures each device and sets Off, Basic, Standard or Full
   (`shell/view3d_gate.gd` `TIER_NAMES`); Basic draws the terrain with an orbit and top-down camera (3D-2,
@@ -1256,11 +1257,11 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 
 ## Landings cited by title
 
-### Codebase refactor: the new generation order is on; R2-0 built except G0-k, T8 merged, most of R1.5 merged (2026-12-23, docs pass 8)
+### Codebase refactor: the new generation order, the date line fix and the new map look are on; the clean-up waits for the last world changes (2026-12-23, docs pass 9)
 
 On branch `claude/codebase-refactor`, from main `926d06b9`; not on `main`, and in no build. The plan is `REFACTOR_PLAN.md`
-(steps, gates, order, and the reference value of every gate in its §2), the decisions Ruling LC items 1 to 47, Ruling LD and Ruling LE.
-**This entry describes the tree `98f567cf7`**, the go-live tree.
+(steps, gates, order, and the reference value of every gate in its §2), the decisions Ruling LC items 1 to 50, Ruling LD and Ruling LE.
+**This entry describes the tree `3125d187f`**, the second go-live (`r1.5-merge8`, merged as `ccb13e7e1`).
 
 **What a user of that tree would see, against main:**
 
@@ -1268,7 +1269,12 @@ On branch `claude/codebase-refactor`, from main `926d06b9`; not on `main`, and i
   of the finished land (`WorldParams::causal_tail`, C-2 with LC-31). Craters wear by their own age and ground (`CraterParams::own_age`, C-6b), volcanoes by their own years
   (`VolcanismParams::age_weathering`, C-5). **Every new world differs from what `main` makes.** Generation is 1.9 % slower at 800 km, 3.9 % on a planet, 4.9 % with the ice off (quiet PC).
   Told to the owner and accepted: a 150 km map has 42 % less lake water and more snow.
-- **An old project opens exactly as it was made; the first Generate gives other land** (Ruling LC items 1 and 43), 97 % of the land on the world tried, where one of 234 towns kept its name and place.
+- **On a planet the land fits at the date line** (`gen.seam_fit`, SW-2; LC-32 with OG-11b): coasts, rivers, craters and volcanoes go over it. A regenerated planet keeps its continents and gets mostly
+  new towns, roads and names. **One open sea** (`cartalith_terrain::open_sea`, OG-11c): the largest sea counts as sea wherever it lies (`gen.largest_sea_open` on regions). Regions do not move but for a rare inland sea.
+- **The new map look** (LC-46; drawing only, saved maps too): Natural Vibrant has the "rich" palette, a sea coloured by its depth in metres and a pale edge in the water along the coast; Ink, Watercolor, Print, Atlas
+  and Cel / Toon follow it, Satellite relief and Antique do not. In every look plains stay calm on zooming, planet mountains have tops, and no colour speckle is finer than a few picture pixels.
+  An 800 km map keeps its relief from 1 024 cells up; on 512 cells its plains lose about half of their fine detail from 16 times on.
+- **An old project opens with the land it was made with** (its colours are the new look's); the first Generate gives other land** (Ruling LC items 1 and 43), 97 % of the land on the world tried, where one of 234 towns kept its name and place.
   **Nothing on the screen says so.** That is an owner question in `OUTSTANDING_WORK.md`.
 - **Regenerate keeps the user's own work** (`regenerate_sized`, `regen_keep.rs`): places, borders, roads, labels, icons, notes, journeys, names. What finds no room waits in a list
   **beside the map** (tab WAITING, `right_dock.gd::open_waiting_list`; the lower sheet on a phone), and a row shows its place on the map. What cannot be kept is named before the run.
@@ -1280,6 +1286,7 @@ On branch `claude/codebase-refactor`, from main `926d06b9`; not on `main`, and i
 - **Texts and dead controls (Ruling LC item 42):** about 1 200 texts rewritten in plain sentences or removed; "Not built" blocks and controls that did nothing are gone, each with a row in
   `OUTSTANDING_WORK.md`. The tile bake and Finalize are hidden (`DccWidgets.bake_offered`, false); a locked world can still be unlocked. New on screen: river names and Show catchment in the right dock,
   Defensibility, a route row that opens its own route. Search lists a setting only while it has a control. Pop out and Dock are icons.
+  No window paints over its own frame any more (WM-1).
 - **Shell:** a right click offers no way that is not drawn (`way_pick_all`); province lines follow every claim edit; a colour drag redraws the pins alone; "Exist only" opens the town under the pin; a faction colour
   reaches pins, borders and docks at once; picked journey stops survive a failed run and turn with the map; a town's picture zooms out for the drawn river where the river hardly showed.
 - **A baked atlas belongs to its land** (AK-1: `bake_bridge::field_digest` in the key). Every existing key changed once; old folders stay on disk.
@@ -1288,19 +1295,19 @@ On branch `claude/codebase-refactor`, from main `926d06b9`; not on `main`, and i
   so that one seed gives one world on every device (`URBAN_RULES_VERSION` 31).
 - **No JS golden has moved.**
 
-**Built, merged and OFF: nothing below is live.** The land's fit at the date line (`WorldParams::seam_fit`, LC-32); a rebound that lifts the beds and a civilisation that reads the world's rock column
-(`WorldParams::rebound_lifts_beds`, `CivParams::rock_column`, C-8). All `false` at both boundaries, with no `PARAMS` row and no parameter key. The first waits for SW-2, the other two for the sediment cover (C-10; Ruling LC item 43).
+**Built, merged and OFF: nothing below is live.** A rebound that lifts the beds and a civilisation that reads the world's rock column
+(`WorldParams::rebound_lifts_beds`, `CivParams::rock_column`, C-8). Both `false` at both boundaries, with no `PARAMS` row and no parameter key. They go on with the sediment cover (C-10; Ruling LC items 43 and 49).
 **Dormant:** the stream power's uplift follows the belt's envelope (`stages::relief::uplift_envelope`, RX-05), only with `stream.uplift` above 0, which is 0 in both defaults.
 
 Until `REFACTOR_PLAN.md` RR-4 the JS goldens still count (Ruling LE). Evidence folders are under `cartalith-native/docs/evidence/`. "Verified" names who
 checked: an independent verifier, or a merged-tree check: `refactor-merge-verify-2026-12-21/` (on `cbbc4b51`, merged as `4ef9b46b`),
-`refactor-merge-verify-2026-12-22/` (on `ca00bbc5`) and `refactor-r1.5-merge7-verify-2026-12-23/` (on `59212d4c5`, the go-live tree's code).
+`refactor-merge-verify-2026-12-22/` (on `ca00bbc5`), `refactor-r1.5-merge7-verify-2026-12-23/` (on `59212d4c5`, the first go-live) and `refactor-r1.5-merge8-2026-12-23/` (the joining lane's own gates).
 
-**Gates of the go-live tree** (`refactor-r1.5-merge7-verify-2026-12-23/`). Full suite: **7,823 passed, 0 failed**, 258 ignored, 90 binaries, doctests 1 passed. GT-bench CPU and planet, and GT-world (1,890 of 1,890 lines) equal to
-SW-1's record; GT-save on both routes; GT-func and GT-has as expected; clippy capped, no error. The new order was walked with real presses on desktop, tablet and phone. Run on SW-1's joined tree and not again: GT-coast, GT-bench GPU, GT-lod,
-GT-export, GT-info, GT-switch, GT-base, GT-trace (`refactor-r1.5-sw1-2026-12-23/merge/README.md`). **Not run on it:** GT-frame (its reference frames show the old worlds; a new set follows the look step), GT-deny, GT-lod in three processes, a device.
+**Gates of the second go-live** (`refactor-r1.5-merge8-2026-12-23/`, on `212c0a06c`; after it only evidence and documents were merged). Full suite: **7,851 passed, 0 failed**, 258 ignored, 90 binaries, doctests 1 passed. GT-save on both routes, GT-base,
+GT-switch and GT-trace green; GT-bench (CPU, GPU, planet), GT-lod, GT-export, GT-info, GT-world and GT-coast recorded, the values in the plan's §2; clippy no error. Four windowed runs on the desktop passed; the look's own check walked the 18 styles on desktop, tablet and
+phone, the window margins' check the three forms. **Not run on it:** GT-frame (no reference frames since SW-1; RR-2 makes them), GT-func, GT-has, GT-deny, GT-lod in three processes, a device, a release build.
 
-**Earlier trees**, for the rows below: `cbbc4b51`, `ca00bbc5`, `559f9f6d`, `184f0044` with `66fb1445e`, and `cdfd4f7ad` (7,771 passed). Their gates are in `git show 1f47f6cdf:cartalith-native/docs/STATUS.md` and in the check folders the rows name.
+**Earlier trees**, for the rows below: `cbbc4b51`, `ca00bbc5`, `559f9f6d`, `184f0044` with `66fb1445e`, `cdfd4f7ad` (7,771 passed) and `98f567cf7`, the first go-live (7,823 passed). Their gates are in `git show 1f47f6cdf:cartalith-native/docs/STATUS.md` and in the check folders the rows name.
 
 | Step | State | Commits | Evidence folder |
 |---|---|---|---|
@@ -1336,8 +1343,12 @@ GT-export, GT-info, GT-switch, GT-base, GT-trace (`refactor-r1.5-sw1-2026-12-23/
 | C-2, the causal order of the last stages; C-3, its count | built, **verified (SWITCH ON), merged; on since SW-1**. On close maps it made more deep cuts, which LC-31 cures | `71a5cac84`; check `3915cc4b8`; merge `39e5079c4` | `refactor-r1.5-c2-2026-12-22/`, `refactor-r1.5-c2-verify-2026-12-22/` |
 | LC-31, how deep rivers cut | built, **verified, approved on its pictures (Ruling LC item 41), merged; it acts only in the causal order, so on since SW-1**. With the switch off nothing changes (90 of 90 GT-coast digests). With it on: cells the carve cuts deeper than 500 m on 18 wide maps: 69 446 in today's order, 388 with it; at 150 km 60 960 and 35 814; no channel ends on dry land. **Not met, told:** closed hollows over 20 m, 2.6 % more than C-2's; four river mouths stay behind a low sill | `cc2a3abd0`, `a8ac2100b`; check `36b40831e`, `2dd841f0b`; merge `39e5079c4` | `refactor-r1.5-lc31-2026-12-22/`, `refactor-r1.5-lc31-verify-2026-12-22/` |
 | **SW-1, the switch-on of C-2 with LC-31, C-6b and C-5**; C-2b with it | built, **verified (ready), approved on its seven sheets (Ruling LC item 43), joined with LC-32 and C-8, merged: ON**. With the three forced off the same binary gives every old record. `params::R15_FIXES` holds the load rule; `WorldState::volcanoes_aged` records how the ground was stamped. No ruled bar re-pinned. **Told:** the planner reads too little water on close maps (older than this, a row); the GF-0 bars' harness was broken before it (a row) | `8412edc88` to `805a023f6`; check `9ba3bf708`; join `89e35107b`, `a8ac2b6c5`, `367076b83`; merges `bacd8704d`, `98f567cf7` | `refactor-r1.5-sw1-2026-12-23/`, `refactor-r1.5-sw1-verify-2026-12-23/`, `refactor-r1.5-merge7-verify-2026-12-23/` |
-| LC-32, the land fits at the date line | built, **verified twice, approved on its pictures (Ruling LC item 43), merged; OFF** (`seam_fit`). On nine planets the mean step at the line goes from 131 to 698 m down to 14 to 97 m. **Two causes, not the one the plan named:** the crust's noise first, its age second. The check found the river valley, a volcano's far half and an import's arcs still cut; all three mended. With the switch off one thing changes: a volcano that stands over the new edge of a turned planet is known on both sides (0 of 200 ordinary planets) | `0fea6526d` to `fe3d6a9fa`; checks `7d6a9e5f8`, `6220961a9`, `bf62f0431`; merge `e539eadc0` | `refactor-r1.5-lc32-2026-12-23/`, `refactor-r1.5-lc32-verify-2026-12-23/` |
+| LC-32, the land fits at the date line | built, **verified twice, approved on its pictures (Ruling LC item 43), merged; on since SW-2** (`gen.seam_fit`). On nine planets the mean step at the line goes from 131 to 698 m down to 14 to 97 m. **Two causes, not the one the plan named:** the crust's noise first, its age second. The check found the river valley, a volcano's far half and an import's arcs still cut; all three mended. With the switch off one thing changes: a volcano that stands over the new edge of a turned planet is known on both sides (0 of 200 ordinary planets) | `0fea6526d` to `fe3d6a9fa`; checks `7d6a9e5f8`, `6220961a9`, `bf62f0431`; merge `e539eadc0` | `refactor-r1.5-lc32-2026-12-23/`, `refactor-r1.5-lc32-verify-2026-12-23/` |
 | C-8, the civilisation reads the rock column (RX-04); fault 5b | built, **verified (merge with both switches off), merged; OFF until the sediment cover** (Ruling LC item 43): the column's inside of continents is granite, so a planet would lose a quarter to half of its rural people. A civilisation keeps the rock it was placed on (`CivData::rock_column`). Fault 5b's cause: other rock, other runoff, a river one cell further, and the carve after it | `01190c817`, `1f4b64a01`, `e45e4ca6d`; check `f18e3d600`; merge `e539eadc0` | `refactor-r1.5-c8-2026-12-23/`, `refactor-r1.5-c8-verify-2026-12-23/` |
+| **SW-2, the switch-on of the date line fix and the open sea**; OG-11b, OG-11c with it | built, **verified (OG-11b/c apart, then the switch-on), approved on its sheets (Ruling LC item 44), merged: ON**. Every region's record is SW-1's to the bit; every planet moved. With both forced off the same binary gives SW-1's records. An opened old project keeps its land, bit for bit. **Told by the check:** ordinary planets move by OG-11 more often than the lane said (9 of 25, at most 102 cells); a second sea that touches the map only at the date line is no longer open | `8238b71c9`, `900b1ff59`; check `c9bcacb14`; switch-on `81e24c2f4`, `618320442`; check `18fce2a5a`; merge `ccb13e7e1` | `refactor-r1.5-og11bc-2026-12-23/`, `refactor-r1.5-og11bc-verify-2026-12-23/`, `refactor-r1.5-seam-on-2026-12-23/`, `refactor-r1.5-seam-on-verify-2026-12-23/` |
+| **LC-46, the map's look** | built, **approved on its sheets, coast edge included (Ruling LC item 48), verified after the merge (MERGE)**. Screen, tiles, export and 3D agree. **The lane's "6 to 11 % slower" is not confirmed:** 0.4 % by processor time. One fault, a row: Peak altitude changed without Generate leaves the old map beside new sea tiles. Tundra on a planet reads 5.1 against its bar of 2.5; the check puts that down to the rivers in the measure (2.7 without them) | `c0066d1ac`, `bf052a163`, `b014115e4`, `d82391d87`; merge `ccb13e7e1`; check `dd3acd028`, merged `3125d187f` | `refactor-r1.5-look-2026-12-23/`, `refactor-r1.5-look-verify-2026-12-23/` |
+| WM-1, window margins | built, **verified, merged**. Its check's leftovers are being mended on `r1.5-window-margin-2` | `f0addba9b`; check `4516e5883`; merge `ccb13e7e1` | `refactor-r1.5-window-margin-2026-12-23/`, `refactor-r1.5-window-margin-verify-2026-12-23/` |
+| The R2 preparation and its Fable review (no plan step) | done, read-only; answered by Ruling LC item 50 and worked into the plan. 14 of 40 steps still true, 26 needed new text | `3fc0226d0`, `f717182c9`; merge `4c3b89fec` | `refactor-r2-prep-2026-12-23/` |
 | AK-1, the atlas key follows the land; RX-05; RX-06 (OG-8) | built, **verified, merged**. RX-05 is dormant. RX-06 measured: the early sea-level estimates lie within 0.05 % of the final level; no change | `90d20f905`, `e7f7a3276`, `113b67d14`; check `bcf5ee3ff`; merge `84f830fef` | `refactor-r1.5-ak1-2026-12-23/`, `refactor-r1.5-ak1-verify-2026-12-23/` |
 | FX-17, the crash while the app closes | built, **verified, merged**: 0 crashes in 107 closes against 12 in 110, the exported release app included. Windows only; Linux and Android were not looked at for the same fault. The window close that did nothing was Godot's, under an exclusive dialog; cured by the next row | `a0bacee04`, `d0fc257bf`; check and merge `c5bb7b95e` | `refactor-r1.5-exit-crash-2026-12-22/`, `refactor-r1.5-exit-crash-verify-2026-12-23/` |
 | The title bar's x always gets an answer (no plan step; found by FX-17) | built, **checked twice (the first cure made a worse fault: typing after a save became commands), merged**. With it: the project's picture is taken without dialogs, and the asset library is written out at File > Close project | `fdd14aa49` to `5d4e022e5`; checks `0c23e2618`, `5609bf3f9` | `refactor-r1.5-close-button-2026-12-23/`, `refactor-r1.5-close-button-verify-2026-12-23/` |
@@ -1347,7 +1358,7 @@ GT-export, GT-info, GT-switch, GT-base, GT-trace (`refactor-r1.5-sw1-2026-12-23/
 | Four small shell items (no plan step; Ruling LC items 43 and 45): a pop-out's x, GT-frame's ROUNDING, Search, the icons | built, **verified, merged** | `1ef6fc7b8`, `f50b34b85`, `f9ee3d31c`, `bbfc053ee`; check `7844cae79`; merge `98f567cf7` | `refactor-r1.5-shell-small-2026-12-23/`, `refactor-r1.5-merge7-verify-2026-12-23/` |
 | The world look study (no plan step) | done; evidence only, no product code. Answered by Ruling LC items 46 and 47; the build is LC-46 | `bf2de7f42`, `b037dba5a`, `24748f43b`; merge `12dbceb69` | `world-look-study-2026-12-23/` |
 | FX-01, clippy completes as configured | built, merged, verified on the merged tree | `7f8b95cc`; merge `8c1a4036` | `refactor-merge-verify-2026-12-21/` |
-| FX-04, one `exclude_filter` on both presets | built, merged (`export_presets.cfg`). **No export was built, so no `.pck` was listed** (Ruling LC item 10 asks for it); build v.26.12.21-002 predates it | `a038e996` | none |
+| FX-04, one `exclude_filter` on both presets | built, merged (`export_presets.cfg`). The `.pck` of v.26.12.23-001 was listed (Ruling LC item 10): no `_*`, `tools/` or `addons/` entry | `a038e996` | none |
 | FX-07, stale example digest | done, merged (document only) | `f17cc9b7` | none |
 | FX-09b, FX-09d, FX-09e, crate upgrades | built, merged, verified on the merged tree. `cargo deny`: 16 advisories and 4 yanked at R0, 12 and 0 after these; FX-09a and FX-09c cleared the 12 | `1dd68d7e`, `116edb2f`, `c8d810cb` | `refactor-merge-verify-2026-12-21/` |
 | FX-06, panics in `#[func]` bodies | built, merged, verified on the merged tree (`ca00bbc5`). The 16 census bodies cannot panic from GDScript (each keeps its proof in a comment); the one reachable site, `export_print_sheet`, now refuses a wrong type | `9ae80b58`, `578f7bd7`, `ea9cfc7a`; merge `ab45e717` | `refactor-r1.5-fx06-2026-12-21/`, `refactor-merge-verify-2026-12-22/` |
@@ -1358,27 +1369,26 @@ GT-export, GT-info, GT-switch, GT-base, GT-trace (`refactor-r1.5-sw1-2026-12-23/
 | Duplicate audit (Ruling LC items 15, 16) | done, read-only: 85 rows, 24 true, 29 separate, 32 near | `8d651a2f`, `4d053a8b`; merge `0d2915b7` | `refactor-dup-audit-2026-12-21/` |
 | Fable review of the near-duplicates (OG-11) | done, read-only; answered by Ruling LC item 18. Fixes: the second table | `a2778ae9`, `8807923c`; merge `45a63329` | same, `FABLE_REVIEW.md` |
 
-**How many steps, counted 2026-12-23, docs pass 8: 134 steps, 81 merged, 2 checked and not merged, 5 running, 46 open.** Basis: a step is a table row in `REFACTOR_PLAN.md` §3.1 to §3.7 that is
-neither an owner-gate row (OG-2, OG-3, "OG-3 answer") nor withdrawn (FX-05), read from the file by script; merged means in `98f567cf7`.
+**How many steps, counted 2026-12-23, docs pass 9: 136 steps, 86 merged, 4 running, 46 open.** Basis: a step is a table row in `REFACTOR_PLAN.md` §3.1 to §3.7 that is
+neither an owner-gate row (OG-2, OG-3, "OG-3 answer") nor withdrawn (FX-05, T2-e, T3-e, T5-f), read from the file by script; merged means in `3125d187f`.
 
 | | Steps | Which |
 |---|---|---|
-| **Merged** | **81** | R2-0 12 (G0-a to G0-j); T8 4 (T8-a, T8-b, T8-c, FR-1); block A 6; block B 16 (all); block C 22 (all but FX-15b' and WM-1); block D 21 (RX-07, RX-08, FU-01, LC-32, FX-10a, FX-10b, FX-10c, OG-11a, C-2, C-2b, C-3, C-5, C-6a, C-6b, LC-31, SW-1, AK-1, C-8, RX-06, NQ-5, NQ-6). **LC-32 and C-8 are merged and off** |
-| **Checked, not merged** | **2** | OG-11b, OG-11c (`r1.5-og11bc-verify`: MERGE, both switches off; they come in with SW-2) |
-| **Running** | **5** | SW-2, C-10, LC-46, WM-1, FX-10d |
-| **Open** | **46** | R2-0 1 (G0-k, part done); block C 1 (FX-15b'); block D 4 (C-4, C-7, C-9, OG-11d); RR 5; R2 28; R3 3; R4 4 |
+| **Merged** | **86** | R2-0 12 (G0-a to G0-j); T8 4 (T8-a, T8-b, T8-c, FR-1); block A 6; block B 16 (all); block C 23 (all but FX-15b'); block D 25 (all but the seven below). **C-8 is merged and off** |
+| **Running** | **4** | C-10, FX-10d, C-9, R4-4 (the Android template, with the builds of Ruling LC item 48) |
+| **Open** | **46** | R2-0 1 (G0-k, part done); block C 1 (FX-15b'); block D 4 (FX-10e, C-4, OG-11d, C-7); RR 8; R2 26; R3 3; R4 3 |
 
-81 + 2 + 5 + 46 = 134. Four rows are new since pass 7: SW-2 (the switch-on of the date line fix with the open sea), C-10 (the sediment cover), LC-46 (the map's look, Ruling LC items 46 and 47) and WM-1 (window margins).
+86 + 4 + 46 = 136. Pass 8 had 134: five rows are new (P-1, P-2, P-3, FX-10e, T5-2) and three were withdrawn by the owner (T2-e, T3-e, T5-f; Ruling LC item 50). **RR, R2, R3 and R4 wait for the last world change** (the same item).
 
-**Lanes running at this cut** (no verdict for any; `git log 98f567cf7..<branch>` is newer than this table):
+**Running at this cut** (`git log 3125d187f..<branch>` is newer than this table):
 
-| Branch | Holds |
-|---|---|
-| `r1.5-seam-on` | SW-2: `seam_fit` and `largest_sea_open` on together, on top of OG-11b and OG-11c |
-| `r1.5-c10-cover` | C-10: the sediment cover, off |
-| `r1.5-look` | LC-46: the rich palette, the sea by metres, calm plains, the pale coast edge (pictures first) |
-| `r1.5-window-margin` | WM-1 |
-| `r1.5-fx10d` | FX-10d, the second half of the maths |
+| Branch | Holds | State |
+|---|---|---|
+| `r1.5-c10-cover`, `r1.5-c10-verify` | C-10, the sediment cover, off | built; its check is running, the mountain belt bars first. Then its switch-on with C-8's two (Ruling LC item 49) |
+| `r1.5-fx10d` | FX-10d, the second half of the maths | built, being joined with the working branch; its town plans are accepted (Ruling LC item 49) |
+| `r1.5-c9` | C-9, the caldera below the sea | being built |
+| `build-2026-12-23` | the app builds for Windows and Android (Ruling LC item 48), v.26.12.23-001, from `ccb13e7e1` | in progress. The 4.8 Android template is installed in its worktree, not in the main checkout |
+| `r1.5-window-margin-2` | the leftovers of WM-1 (no plan step) | being built |
 
 - **Never to be merged:** `r1.5-c2-on`, `r1.5-c5-on` and `r1.5-c6b-on`; SW-1 took their code by hand.
 - **Withdrawn:** FX-05 (Ruling LC item 15). **No drawing step for rivers** (Ruling LC items 39 and 41).

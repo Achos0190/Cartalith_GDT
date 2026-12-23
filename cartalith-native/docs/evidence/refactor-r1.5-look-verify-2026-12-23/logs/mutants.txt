@@ -1,0 +1,11 @@
+none | green | passed 554
+tiles take the whole map's pixel | RED natural_vibrant_sea::the_coast_edge_reaches_the_export_and_the_tiles | passed 553
+the shore half a cell off | green | passed 554
+warm water on the deep sea | RED golden_parity_render::cell_color_matches_js_surface_and_sea, golden_parity_render::cell_color_matches_js_world_wrap, golden_parity_tile_biome::golden_the_tile_matches_the_reference_at_default_viz, golden_parity_tile_biome::golden_the_tile_matches_the_reference_with_the_prologue_stages_on | passed 549
+surf over the edge | green | passed 554
+no 80 km limit | RED natural_vibrant_sea::the_coast_edge_is_wide_over_a_shelf_and_narrow_where_it_falls_off | passed 553
+no least width in cells | RED natural_vibrant_sea::the_coast_edge_is_wide_over_a_shelf_and_narrow_where_it_falls_off, natural_vibrant_sea::the_coast_edge_lightens_the_shore_water_and_nothing_else | passed 552
+lakes get the edge | RED golden_parity_tile_biome::the_lake_branch_draws_a_lake_and_follows_the_terrain, playa_and_lake_depth::a_deep_lake_is_darker_than_a_shelf_and_the_reference_look_is_untouched | passed 552
+every look by metres | RED color_space::srgb_leaves_the_finished_render_untouched, color_space::default_render_is_byte_identical_to_the_pre_color_space_tree, color_space::the_graded_wide_gamut_render_is_the_re_baselined_image, color_space::fusing_the_finishing_passes_is_a_bounded_rounding_change | passed 548
+metres without the sea level | RED natural_vibrant_sea::the_same_depth_has_the_same_colour_on_two_worlds | passed 553
+MUTDONE
