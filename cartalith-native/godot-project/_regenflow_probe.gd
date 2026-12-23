@@ -995,8 +995,7 @@ func picture() -> void:
 			var at: Vector2 = _rect(app.viewport).position + app.viewport.grid_to_view(app.viewport.tool_overlay.place_ring.x, app.viewport.tool_overlay.place_ring.y)
 			var ink := _vp.get_texture().get_image().get_pixelv(Vector2i(at + Vector2(14.0 * (app.phone_scale() if DccTheme.is_phone() else 1.0), 0.0)))
 			_check("the ring is on the map, also after the picture was taken", absf(ink.r - 0.878) + absf(ink.g - 0.639) + absf(ink.b - 0.290) < 0.25, ink)
-			app.right_dock_ctrl.close_waiting_list()   # its ring goes with it
-			app.viewport.tool_overlay.set_place_ring(Vector2.INF)
+			app.viewport.tool_overlay.set_place_ring(Vector2.INF)   # the list stays: on a phone its sheet lies in the picture
 			await _frames(5)
 	var other := 0
 	var ringed := 0
@@ -1007,6 +1006,7 @@ func picture() -> void:
 				other += 1
 				ringed += int(absf(c.r - 0.878) + absf(c.g - 0.639) + absf(c.b - 0.290) < 0.5)
 	_check("no ring in the project's picture", ringed == 0, [ringed, other, pics[0].get_size()])
+	app.right_dock_ctrl.close_waiting_list()
 
 func making() -> void:
 	await _new_world()
