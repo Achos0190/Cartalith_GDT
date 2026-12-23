@@ -50,8 +50,9 @@ pub(crate) fn open_sea(p: &WorldParams, sea_level: f64, field: &[f32]) -> Option
 /// - Writes: `field` (notched sills, filled hollows below the sea). Must never touch the open sea.
 ///
 /// In the reference's order it runs after the carve and can move a river cell; the causal order runs it before the trace, so it finds
-/// no valley the rivers have opened: with `causal` it opens those that step over a corner itself (`orogen::breach_belt_valleys`, Ruling LC item 38). Its flood reads the world seam as a
-/// map edge (F-05, Ruling LC item 18: fixed after C-2).
+/// no valley the rivers have opened: with `causal` it opens those that step over a corner itself (`orogen::breach_belt_valleys`, Ruling LC item 38). With `seam_fit` its flood goes
+/// over a planet's date line; without, it reads the line as a map edge (F-05, Ruling LC item 18). `open_sea` is [`open_sea`]'s.
+#[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn late_belt_breach(
     p: &WorldParams,
     sea_level: f64,
