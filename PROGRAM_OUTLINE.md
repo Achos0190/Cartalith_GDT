@@ -13,6 +13,11 @@
 > CB-6's `fill_own` unchanged for CB-9; high belt basins wet end to end is after the refactor, so this outline describes
 > `fill_own` as it is.
 >
+> **Generation refreshed for the causal order (2026-12-23, refactor R1.5).** Section 3's stage list, steps 3 to 10, section 2.3's switch
+> notes and the changed fields of section 3.1 were read again at `3125d187f` on `claude/codebase-refactor` (not on `main`): the stages are
+> named functions (`cartalith_engine::stages`), the order of the last ones is `tails::tail_causal`, and the land of a planet goes
+> over the date line. `tests/stage_graph.txt` lists every stage with what it reads and writes and the reason of every order.
+>
 > **Gap read applied (2026-12-20).** A Fable read found the first draft too thin to serve as the refactor's functional
 > baseline (`CODEBASE_REFACTOR_PROPOSAL.md` §3.2 items 1-6). Sections 2.4, 2.5, 3 (stage list, 3.1 output contract, 3.2
 > civilisation pipeline, 3.3 editing subsystems), 4.6 (the two save paths) and 4.8 (workflows) were added or rewritten, each
@@ -97,6 +102,10 @@ Each switch in `params::defaults` carries a comment naming its ruling.
   LA (e)) and `tect.belt_rock` (CB-7, Ruling LA (r)), read only together with `belt_folds`; they move together
   (`params::BELT_PIPELINE`: `belt_causal`'s `set_fn` writes all three, `rules_behind` offers them as one group; Ruling
   LA (ap)). The "New mountain ranges (early version)" toggle (Ruling KV) is gone.
+- **The fixes of the refactor, on in the app and hidden** (`params::R15_FIXES`): `gen.causal_tail`, `crater.own_age`,
+  `volc.age_weathering`, `gen.seam_fit`, `gen.largest_sea_open`. They are the exception to the rule for old saves: they are on after
+  opening any project, whatever its save says, and act at the next regenerate; opening never moves the stored land.
+- **Built but off in the app, with no `ParamSpec` row:** `WorldParams::rebound_lifts_beds` and `CivParams::rock_column`.
 - **Built but off in the app** (`params::defaults`): `geology_processes`, `relief_model`, `hypsometry_climate`; `volc.gully_by_kind`
   is documented there as built, not yet switched on.
 - **On in the app:** among them `hypsometry_kq` (Ruling KQ (d); it does not run under `belt_causal`, section 3 step 5),
@@ -108,7 +117,8 @@ Each switch in `params::defaults` carries a comment naming its ruling.
   `use_gpu = false` at boot ("off at boot since Ruling HP"). The full switch list with rulings is in `STATUS.md`
   ("Switches on in the app").
 
-Whether a save without a key reloads it as off was not re-opened here: **UNVERIFIED** (`STATUS.md` states it).
+A save without a key: `params::LOADS_WHEN_ABSENT` holds the keys that then load off, `params::R15_FIXES` those that are on whatever the save
+says (`params::apply_saved_state`).
 
 ### 2.4 The name-reached surface
 
@@ -169,9 +179,15 @@ It is private; a public entry wraps it, and `force_precarve_flow` is a test flag
 `STAGE_NAMES`. `progress::begin_run` starts at 0 (Planet has no tick of its own), then `advance` ticks `EXTENT_SCALE`,
 `WORLD_STRUCTURE`, `TECTONICS`, `VOLCANISM`, `EROSION`, `HYDROLOGY`, `CLIMATE`, and at the end `ECOLOGY_BIOMES` and
 `RESOURCES_SOILS` back to back with no work between: biomes and soils are computed by the civ layer after generation.
-When river carving is off (`p.carve_rivers` false), `EROSION`, `HYDROLOGY` and `CLIMATE` tick together.
+In the causal order (the app) `EROSION` ticks at the start of the tail, `HYDROLOGY` before the rivers and `CLIMATE` before the closing refresh, with
+or without a river carve. Only in the reference's order do the three tick together when `p.carve_rivers` is false.
 
-The stages, in the order `generate_terrain_inner` runs them:
+**Stages and drivers.** Every stage is a function in `cartalith-engine/src/stages/` (`substrate`, `relief`, `surface`, `carve`, `passes`, `late`): it
+holds what it does and whether the user asked for it. Where it runs is the driver's: `generate_terrain_inner` runs the head (S1 to S18), then one of
+the two tails in `tails.rs`, `tail_causal` with `WorldParams::causal_tail` (the app) or `tail_reference` (the JS goldens' order). The S and K numbers
+below are the ids of `stage_graph.txt`; they are names, not an order. Both orders are held by `tests/stage_graph.rs` and `tests/stage_reference.rs`.
+
+The stages, in the order an app world runs them (steps 8 and 9 are `tail_causal`; the reference's tail stands at the end of step 9):
 
 1. **Set-up.** `cartalith_engine::ensure_thread_pool` (the CPU worker pool), `progress::begin_run`, then the
    `EXTENT_SCALE` tick. (The GPU is not opened here; see step 3.)
@@ -187,7 +203,11 @@ The stages, in the order `generate_terrain_inner` runs them:
    before the substrate is built. Then `cartalith_engine::tectonic_substrate` (crate-private) builds plates, plate id, stress, age, the base
    height field and, where drawn, the belt rock and belt envelope. Its doc says it must never call `progress::*` or
    record a GPU backend, because the New World preview also calls it (`cartalith_engine::preview::preview_params`, whose
-   module doc repeats the rule). Its internal step order was not re-read: **UNVERIFIED**.
+   module doc repeats the rule). Its order, S4a to S4k (`stages::substrate`): warp, plates, plate id, window crust, stress, flexure, base field, crust
+   age (`build_age_field`), heterogeneity (`compute_heterogeneity`), orogeny, height. **On a whole planet the last column meets the first**
+   (`seam_fit`, LC-32): the age is measured across the date line and the noise fades into itself over the last eighth of the way round (`on_the_circle`).
+   After it, in `generate_terrain_inner`: `relief::arc_islands_sea` (S5), `relief::resistance` (S7, the rock's strength, before any relief is cut into
+   it), then `relief::orogen_relief` (S6).
    - **Planet window (BR-1, Ruling KC D1).** `cartalith_terrain::planet_window::{window_plates, window_crust}`: a region
      map is a window onto a whole planet's plates (`MOUNTAIN_BELT_REALISM_STUDY.md`).
    - **Belts in kilometres (BR-2, LB-2; Rulings KC D2, KE, KF).** `cartalith_terrain::belt::build_belt(&BeltInputs) -> Belt`.
@@ -213,7 +233,7 @@ The stages, in the order `generate_terrain_inner` runs them:
         warp (`belt::Causal::warp`). The finished geology reads it through `geology::{BeltRock, Cb7Rock}` and the erosion
         through `belt::dissect`, whose per-rock coefficient is averaged over the network's blocks (`RockNet`);
      6. `cartalith_engine::orogen_relief_stage` (CB-8) dissects the ground inside the drawn zones only, never below sea, on a
-        `NET_KM` grid (`belt::dissect`), before volcanism; the late breach (step 9) is widened by `late_breach_cells`.
+        `NET_KM` grid (`belt::dissect`), before volcanism; the late breach (step 8) is widened by `late_breach_cells`.
      Volcanoes are stamped after step 6, on the dissected field (checked at `generate_terrain_inner` for CB-9). **After the
      refactor:** high belt basins wet end to end (Ruling LA (aq)); fine belt detail on tiles (BR-6, Ruling LA (s)).
      CB-7's tests are the unit tests in `geology/beds/tests.rs`, `belt/dissect/tests.rs` and `belt/structure/tests.rs` and
@@ -222,78 +242,72 @@ The stages, in the order `generate_terrain_inner` runs them:
      `generate_terrain_inner` when belts are drawn in km (empty off the front tier); the sea-level solve
      (`world_sea_level_without`) then leaves those islands out of its pool.
 
-4. **Volcanism and craters.** The `VOLCANISM` tick, then `cartalith_terrain::stamp_volcanoes_provinces_traced` or
-   `stamp_volcanoes_simple_traced` stamp the edifices (a `VolcanoTrace` records each one when `geology_model` is on), with
-   `cartalith_terrain::auto_crater_count` setting the crater count (`VOLCANO_APPEARANCE_RESEARCH.md`). Then
-   `cartalith_engine::stamp_craters` stamps impact craters, and, when `p.tect.orogen_relief`,
-   `cartalith_terrain::orogen::soft_ceiling_to(v, top)` runs over the whole field (the cap is `EARTH_CONE_HEADROOM` with
-   `peak_earth`, else `HIGH_CEILING_HEADROOM`), followed by the clamp to 0..1. The volcano-kind switches are listed in
-   `STATUS.md`.
+4. **Volcanism and craters.** The `VOLCANISM` tick, then `stages::relief::volcanism` (S8): `cartalith_terrain::stamp_volcanoes_provinces_traced` or
+   `stamp_volcanoes_simple_traced` stamp the edifices (a `VolcanoTrace` records each one when `geology_model` is on). With `volc.age_weathering`
+   (C-5) each volcano is lower, rounder, gullied and filled in **by its own years** (`cartalith_terrain::volcano_age`); a lava dome is at most 300 m high.
+   Then `relief::craters` (S9): `cartalith_terrain::auto_crater_count` sets the count and `cartalith_engine::stamp_craters_on` stamps them. With `crater.own_age`
+   (C-6b, `cartalith_terrain::crater_age`) a crater starts at the measured depth for its size and wears by its own age and the ground it struck, faster in
+   a mountain belt. On a planet a volcano or crater over the date line is whole. Then `relief::ceiling` (S10): with `tect.orogen_relief`
+   `cartalith_terrain::orogen::soft_ceiling_to(v, top)` over the whole field (the cap is `EARTH_CONE_HEADROOM` with `peak_earth`, else
+   `HIGH_CEILING_HEADROOM`), then the clamp to 0..1; and `relief::settle_sea_level` (S11), which solves the sea level **once and never again**. The
+   volcano-kind switches are listed in `STATUS.md`.
 
-5. **Earth-like heights** (`p.hypsometry_earth`; Rulings IH, II, IL, KI, KQ). `cartalith_engine::level_land` calls
+5. **Earth-like heights** (`relief::remap_land`, S12; `p.hypsometry_earth`; Rulings IH, II, IL, KI, KQ). `cartalith_engine::level_land` calls
    `cartalith_terrain::hypsometry::remap_land_heights`, a monotone remap of land heights toward Earth's curve
-   (`HEIGHT_DISTRIBUTION_SCOPE.md`). **Where it sits, belts off (the app today):** after the volcano and crater stamping and
-   the soft ceiling of step 4, and before the old volcano kinds, the geology column, erosion, rivers, lakes and climate. It is **not** before every stage
-   that reads relief: the late volcano kinds and terrain edits of step 9 read and move the field after it, and the end of
-   `generate_terrain_inner` re-lifts any cell that was land at the remap but is under the sea by then to one metre above it
-   (`land_at_remap`). **With a causal belt drawn this site does nothing:** `generate_terrain_inner` runs it only when
-   `causal_sea` is `None`, because the substrate already levelled the land (step 3, causal belts, item 2), so the
-   `hypsometry_kq` refit (`level_land`'s `refit_free`, passed only from this site) does **not** run under `belt_causal`; the
-   substrate's call passes `false` for it (Ruling LA (an), KW (d), measured 2026-12-20 in
-   `cartalith-native/docs/evidence/kw-d-heights-2026-12-20/`). The coast re-lift at the end still runs. Its constants were
-   not re-opened: **UNVERIFIED**.
+   (`HEIGHT_DISTRIBUTION_SCOPE.md`). It runs after the volcanoes, the craters and the ceiling, and before the old volcano kinds, the geology column,
+   erosion, rivers, lakes and climate. Each crater's relief is taken off first and put back on the levelled ground (`crater_age::level_under_craters`).
+   **With a causal belt drawn this site levels nothing:** the substrate already levelled the land (step 3, causal belts, item 2), so the
+   `hypsometry_kq` refit (`level_land`'s `refit_free`, passed only from this site) does **not** run under `belt_causal` (Ruling LA (an), KW (d),
+   `cartalith-native/docs/evidence/kw-d-heights-2026-12-20/`). Either way it remembers which cells were land (`land_at_remap`) for the coast hold of step 8.
+   Its constants were not re-opened: **UNVERIFIED**.
 
-   **Old volcano kinds (VA-6), still before geology.** With `p.volc.kind_caldera` (and `edifice_model` and `morphometry`)
+   **Old volcano kinds (VA-6), still before geology** (`relief::old_volcano_kinds`, S13). With `p.volc.kind_caldera` (and `edifice_model` and `morphometry`)
    `cartalith_terrain::volcano_kinds::reprofile_calderas`; with `kind_supervolcano` a site from `supervolcano_site` and
    `volcano_kinds::stamp_supervolcano` (its table row is written after the geology column has read the stamped rows).
 
-6. **Geology (Rulings BH, BJ; `GEOLOGY_FIRST_SCOPE.md`).** `cartalith_terrain::geology::build_geology(&GeologyInputs) ->
-   GeologyColumn`: a per-cell rock type and column from pre-erosion causes. With `relief_model` on,
-   `cartalith_erosion::construction::construct_relief` shapes relief by rock; the geological clock is
-   `cartalith-engine/src/geo_clock.rs`. Both are off in the app.
+6. **Geology (Rulings BH, BJ; `GEOLOGY_FIRST_SCOPE.md`).** `stages::surface::geology_column` (S14): `cartalith_terrain::geology::build_geology(&GeologyInputs) ->
+   GeologyColumn`, a per-cell rock type and column from pre-erosion causes. `surface::rock_context` makes the `RockContext` every later rock step reads
+   (`on` = `geology_processes` with a column present; off in the app). `surface::construction` (S15), with `relief_model` on, shapes relief by rock
+   (`cartalith_erosion::construction::construct_relief`); the geological clock is `cartalith-engine/src/geo_clock.rs`. Both are off in the app.
 
-7. **Climate, first pass, and the structural flow.** `cartalith_climate::compute_temperature` and
-   `simulate_weather_with` (the weather grid; `climate.rain_bspline` on in the app), then the flow accumulation that
-   `p.integrate_drainage` routes over a depression-filled surface: **every accumulation in this function is
-   `compute_flow_with`** over `routing_view_with(...)` (Ruling EZ item 3), on both the carve and no-carve paths. The
-   filled surface is taken fresh at each call, because the carve moves the field between them.
+7. **The first drainage and climate.** `surface::priming_drainage` (S16) and `surface::priming_climate` (S17): `cartalith_climate::compute_temperature` and
+   `simulate_weather_with` (the weather grid; `climate.rain_bspline` on in the app) on the uncut land. It stands for the old climate that drives the erosion of
+   step 8 and is not kept. **Every accumulation is `compute_flow_with`** over `routing_view_with(...)` (Ruling EZ item 3; `stages::Routing`, made once in S3), and
+   with `p.integrate_drainage` that surface is depression-filled, taken fresh at each call. `surface::precarve_discharge` (S18) runs only for the reference's order
+   without a carve.
 
-8. **Erosion, rivers and the manual passes.**
-   - **With `p.carve_rivers`** (the pre-carve flow skip is `DECISIONS.md` §7f). The `EROSION` tick, then, in order:
-     the light pass, `rock.stream_power` and `rock.rebound` (not when relief was constructed or `streak.skip_light_pass`);
-     `rock.threshold_hillslope` (acts only when `rock.on`); `rock.karst` (with `geology_karst` and a rock column; deliberately
-     **not** gated on `geology_processes`, Ruling IR item 3, so it runs in the app);
-     `recompute_resistance_after_erosion` (only with `tect.dynamic_lithology`); `rock.glacial` if `rock.on &&
-     p.passes.glacial`; `rock.coastal` if `p.passes.coastal`, on the coastal flow. (`rock` is a `RockContext`, `on` =
-     `geology_processes` with a column present. Off, which is the app today, `stream_power`, `rebound`, `glacial` and
-     `coastal` fall through to the plain kernels, `stream_power_kernel`, `isostatic_rebound`, `glacial_kernel_to` and
-     `coastal_process_to`.) Then the
-     `HYDROLOGY` tick, `rock.runoff`, `compute_flow_with`, the river network
-     (`cartalith_hydrology::build_channels_routed_with`, §7o), its polylines (`trace_river_polylines`), the rock-aware
-     widths (`rock.carve_widths`, GF-6) and the one carve over the whole network (`carve_channel_network`, Ruling BD, unless
-     `streak.skip_channel_carve`), then `rock.strip`. Depressions the routing surface fills stay as lakes rather than being
-     trenched. The `CLIMATE` tick follows: flow, `compute_temperature`, `simulate_weather_with`, the moisture correctors
-     and the ocean-current step are recomputed on the carved surface.
-   - **Without it,** `EROSION`, `HYDROLOGY` and `CLIMATE` tick together and nothing above runs.
-   - **The manual passes, `if p.passes.any()`.** This block runs on **every app world**, because
-     `cartalith_godot::params::defaults` sets `p.passes.glacial = true` (Ruling AU: new worlds run the glacial pass for
-     LOD-D4's ice). Inside it: `velocity_erode_kernel` (`q.velocity`); `rock.glacial` when `q.glacial && !(rock.on &&
-     p.carve_rivers)`, which in the app (rock model off) is **here, after the carve**; `rock.coastal` when `q.coastal &&
-     !p.carve_rivers`; `hillslope_diffuse_to` (`q.hillslope`); `evolve_cycles` rounds of stream power, rebound and
-     `refresh_climate`; the sediment pass (`compute_flow_routed_with`, which wraps `compute_flow_with` over the routing
-     view, then `route_sediment` and `rock.deposit`, `q.sediment_fill`); `apply_tidal_sedimentation` (`q.tidal_flats`);
-     and a final `refresh_climate` (temperature, rainfall, discharge, ocean currents) to pay the reference's
-     `computeFlow(true); refreshClimate()` tail once. Which of the other passes are on in the app was not re-opened:
-     **UNVERIFIED**; only `passes.glacial` and `passes.glacial_ela` are set in `params::defaults`.
+8. **The long past: erosion, ice, repairs** (`tails::tail_causal`). In this order, each before the ones that act on its result:
+   - **`carve::light_block`** (with `p.carve_rivers`): S19a stream power and rebound (`RockContext::{stream_power, rebound}`; not when relief was constructed or
+     `streak.skip_light_pass`; the uplift is the belt's envelope with a causal belt, `relief::uplift_envelope`, but `stream.uplift` is 0 by default),
+     S19b `threshold_hillslope` (only with the rock processes), S19c `karst` (with `geology_karst` and a rock column; it runs in the app, Ruling IR
+     item 3), S19d `dynamic_lithology` (only with `tect.dynamic_lithology`). With the rock processes off, `RockContext` falls through to the plain kernels
+     (`stream_power_kernel`, `isostatic_rebound`, `glacial_kernel_to`, `coastal_process_to`).
+   - `passes::velocity_pass` (S20a, off in the app).
+   - **`passes::climate_on_eroded`** (K1, on every world): the climate of the eroded land, and at once **`passes::glacial_pass`** (S20b; on in the app, Ruling AU),
+     so the ice lies where that climate allows it.
+   - `carve::coastal` (S19f), `passes::{hillslope_pass, evolve_cycles, sediment_fill, tidal_flats}` (S20d to S20g): user passes, all off in the app
+     (`ErosionPassParams`; `params::defaults` sets only `glacial` and `glacial_ela`). Then `erode_finish_clamp`.
+   - **The repairs and the young volcano forms**, on ground that only the rivers will still touch: `late::edifice_pit_fill` (S21, Ruling CO);
+     `late::open_sea` (S21b, `cartalith_terrain::open_sea::open_sea`: what touches a pole on a planet or a side on a region, and the largest sea);
+     `late::late_belt_breach` (S22, `orogen::breach_belt_valleys`: opens the belt's closed hollows, never the open sea or a summit depression);
+     `late::supervolcano_row`; `late::water_sites` (K2, where the rivers will run, for siting maars); `late::late_kinds` (S23b, domes and maars);
+     `late::dry_active_craters`; `late::lava_benches`; and `late::coast_hold` (S24, Ruling IH), which sets land that has sunk to the sea since step 5
+     one metre above it. Each volcano-kind step is behind its own switch.
 
-9. **Late terrain edits.** All after the passes, and none recomputes flow or climate afterwards (the doc comments say so:
-   integrated drainage already routes over a filled surface):
-   `cartalith_terrain::edifice_pits::fill_edifice_pits` (Ruling CO, `volc.fill_edifice_pits && edifice_model`);
-   `cartalith_terrain::orogen::breach_belt_pits` (the late breach, when an orogen belt exists: drains the belt's closed
-   hollows, never the open sea or a summit depression; Ruling CU item 1, widened in causal mode by
-   `late_breach_cells`); `volcano_kinds::record_supervolcano`; `volcano_kinds::late_kinds` (dome, maar);
-   `volcano_kinds::flood_basalt_row`; `edifice_pits::dry_active_craters`; `cartalith_terrain::lava_flows::lava_benches`
-   (`volc.lava_bench`); then the coast re-lift of step 5. Each volcano-kind step is behind its own switch.
+9. **Today's rivers, then today's climate.**
+   - **The rivers are the last to move the land** (with `p.carve_rivers`). `carve::river_trace` (S19g1): `rock.runoff`, `compute_flow_with`, the network
+     (`cartalith_hydrology::build_channels_routed_with`, §7o), its polylines (`trace_river_polylines`) and the rock-aware widths (`rock.carve_widths`, GF-6). It reads
+     the land as it was before a dome or a maar came (`late::land_to_trace`), so a vent sited beside a river does not turn it. `carve::river_carve` (S19g):
+     **`cartalith_hydrology::carve_graded_network`** (LC-31): a bed falls by the river's discharge and the distance, lies a river's depth under its banks, and a
+     valley is as wide as its river is there. Filled depressions stay lakes rather than being trenched. On a planet a valley has both its sides at the date line.
+   - **`passes::closing_refresh`** (K6, on every world): `refresh_climate_routed`, that is temperature, weather, discharge, the moisture correctors and, with
+     `climate.currents`, the ocean currents, on the finished land. After it nothing moves the land. This is the climate the world keeps.
+   - `late::flood_basalt_row` (S23c): the plateau's table row; it moves no cell.
+
+   **The reference's tail** (`tails::tail_reference`, `causal_tail` off: `WorldParams::defaults`, so the JS goldens) runs the same stages in another order: the light
+   block, the rivers traced and carved by a fixed share of the height scale at every cell (`carve_channel_network`), `postcarve_refresh` (S19h), then the passes with
+   the ice, the repairs (`orogen::breach_belt_pits`), the late volcano forms and the coast hold, all after the rivers. Neither the flow nor the
+   climate is computed again after those last repairs.
 
 10. **Ecology and soils ticks, then the result.** `ECOLOGY_BIOMES` and `RESOURCES_SOILS` tick back to back, then
     `progress::finish` and the `WorldState` of section 3.1. The work for both stages is in `cartalith-civ` (section 3.2).
@@ -307,11 +321,12 @@ The stages, in the order `generate_terrain_inner` runs them:
 `rainfall`, `flow_discharge: Arc<Vec<f32>>`; the routing record `integrated_drainage: bool`,
 `routing_roughness: Option<i64>`, `basin_routing: bool`; the carve outputs `channels: Option<ChannelResult>`,
 `stream_order: Option<Vec<i16>>`, `river_mask: Option<Vec<u8>>`, `river_floor: Option<Vec<f32>>` (all `None` without
-`carve_rivers`); `gpu_stages_used: Vec<String>`; `geology: Geology` (the column or its absence); and
-`volcanoes: Option<Arc<Vec<PlacedEdifice>>>`.
+`carve_rivers`); `gpu_stages_used: Vec<String>`; `geology: Geology` (the column or its absence);
+`volcanoes: Option<Arc<Vec<PlacedEdifice>>>`; and `volcanoes_aged: bool` (whether they were stamped by their own years, which the
+zoomed tiles and exports read).
 
-`flow_discharge` is the last `compute_flow_with` over `routing_view_with`'s surface (the post-carve one on the carve path,
-the one in step 7 otherwise); `compute_flow_routed_with` is only the sediment pass's wrapper. The public entry is
+`flow_discharge` is the closing refresh's (step 9), over the finished land; in the reference's order it is the last refresh's, before the late
+repairs. The public entry is
 `cartalith_engine::generate_terrain(p)`, which calls `generate_terrain_inner(p, false)`; it returns a world and cannot
 fail, so "refuse and say why" lives in the shell (`engine_bridge.gd::generate`'s VRAM check) and in `WorldGen`
 (section 3.3, error contracts).
@@ -514,8 +529,8 @@ All symbols below were opened at `8b2fc431`; behavioural details beyond what is 
 - **EF-9 refinement** (Ruling CL). `LodBudget::ef9_refine` is off on Performance and on elsewhere; the shell override is
   `viewport_host.gd::set_ef9_refine`; the background boost is `ef9_bridge.rs` (`ef9_boost_inputs`, `ef9_boost_poll`).
 - **Info-view tiles.** `LodWorker::{request_info, take_ready_info}` and `info_tile.rs` (Ruling AV).
-- **Tile cache.** `cartalith_io::atlas::AtlasStore` stores tiles by `world_key`; a deep zoom reads them back with `get`,
-  and eviction is coldest first by `last_access`. `project::lod_source_key` keys the source; `LodWorker::seed` loads a
+- **Tile cache.** `cartalith_io::atlas::AtlasStore` stores baked tiles by `world_key`, which holds a digest of the heights
+  (`bake_bridge::field_digest`). The live map does not read them (`DccWidgets.bake_offered` hides the bake); eviction is coldest first by `last_access`. `project::lod_source_key` keys the source; `LodWorker::seed` loads a
   stored pyramid (`seed_stats` reports it).
 - **3D view** (`DECISIONS.md` §4a, Ruling CS, `3D_VIEWPORT_SCOPE.md`). Rust side: `lod_bridge::{view3d_detail_scale,
   synthesize_tile_rgba_and_relief}`. Shell: `menus.gd::ID_WIN_VIEW_3D`; the gate `view3d_gate.gd` times workloads
@@ -700,8 +715,7 @@ Each was asserted by a reader or a document but not checked at the code for this
 7. Causal-belt specifics: thrust sheets, whether the late breach reaches every zone cell, and CB-7's constants (the bed
    stacks, the warp reach, the band widths). (The `basin_ref` levelling, `ee86f99b`, landed with its fix `75d5ef06` and
    was verified; CB-9's volcano order was checked at `generate_terrain_inner`, 2026-12-21.)
-8. The erosion kernels' numerical behaviour. (The *order* of the erosion tick and of the manual passes block is verified
-   in section 3, step 8; which manual passes besides `glacial` are on in the app is not.)
+8. The erosion kernels' numerical behaviour. (The order of the stages is verified in section 3, steps 8 and 9.)
 9. Biome classification symbols (`classify_biome`, `build_biome_raster`).
 10. `TerrainAppearance`'s replaced-constant count and the `get_appearance`/`set_appearance` names; per-tier feature drops
     other than the Android cap; `LOOK_PRESETS`, `RAMP_PRESETS`, `ElevationRamp::preset`.
@@ -722,6 +736,6 @@ Each was asserted by a reader or a document but not checked at the code for this
 20. (Closed: `generate_sized` now answers `false` on a finalized world and the worker reports it, section 3.1.)
 21. Whether `cartalith-godot`'s tests or other crates still call `place_settlements`, `build_road_network` and
     `civ_sea_routes`; the bodies of the civilisation modules in the table of section 3.2.
-22. Which `passes.*` besides `glacial` and `glacial_ela` are on in the app; `autosave`'s target and cadence; the reconciliation
+22. `autosave`'s target and cadence; the reconciliation
     of the ledger with the separate undo stacks on `undo_revert_to`.
 23. The per-form layouts of the New World, picker and export flows in section 4.8, and the shell's export session gate.
