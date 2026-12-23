@@ -137,7 +137,7 @@ region; the caldera and the lumps in the disc test, which today stamps smooth co
 
 ## 11. Recheck of the five commits after it (`7d6a9e5f8` to `fe3d6a9fa`)
 
-**MERGE, with the switch off.** Findings 1 to 3 of section 1 are cured, by my own cases. Nothing is cut twice that matters. With the switch off exactly two answers change, and on planets as the app makes them neither occurs in 200 turned ones.
+**MERGE, with the switch off.** Findings 1 to 3 of section 1 are cured, by my own cases. Nothing is cut twice that matters. With the switch off exactly two answers change, and on planets as the app makes them neither occurs: 150 planets, 50 of them again at 2 048 cells, 173 of the 200 really turned.
 
 **The river valley** (`valley_recheck.txt`, `rivers.txt`, `tiny.txt`). Step at the line over elsewhere, beside rivers, 12 planets of 512 cells round, switch on:
 
@@ -175,7 +175,7 @@ A volcano that owns its far half gives that ground its colour, its name in the S
 | **(b) Ageing on, not turned, the app's settings** | 50 | 1 178 | **0** | **0** | **0** |
 | (b) forced: 800 km round, 60 volcanoes | 50 | 3 070 | 8 domes and maars | 18 | 18 |
 
-- **"A cone under water" is nearly but not quite right.** The edge goes to the column with the least land, which can still cross an island: on the small planets 24 of the 36 have their centre on land. Of the 200 ordinary ones four had small cones at the new edge, some on an island, and
+- **"A cone under water" is nearly but not quite right.** The edge goes to the column with the least land, which can still cross an island: on the small planets 24 of the 36 have their centre on land. Of the 200 ordinary runs four had small cones at the new edge, some on an island, and
   none reached a cell beyond it.
 - Both changes put right what was wrong (half a volcano without its colour). Volcano ageing is itself off in the app.
 
