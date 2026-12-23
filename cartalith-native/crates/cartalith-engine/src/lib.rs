@@ -2188,6 +2188,13 @@ pub struct WorldParams {
     /// **Off here**, because JS goldens run those passes on wrapped worlds (D-2; `DECISIONS.md` §7p), and off in the app until the
     /// owner has seen its pictures (OG-10). Until then it has no `PARAMS` row, for the reason [`Self::causal_tail`] gives.
     pub seam_fit: bool,
+    /// **On a regional map the largest sea is open sea wherever it lies** (`REFACTOR_PLAN.md` OG-11c; F-05, F-14): the belt breach does not
+    /// take a sea that touches no side of the map for a hollow and fill it, and the drying of craters knows it for water. A
+    /// planet has this with [`Self::seam_fit`] and does not read it. No JS golden runs either stage.
+    ///
+    /// **Off here**, and off in the app until the owner has seen what it moves (OG-10); no `PARAMS` row until then, for the reason
+    /// [`Self::causal_tail`] gives.
+    pub largest_sea_open: bool,
     pub tect: TectonicParams,
     pub volc: VolcanismParams,
     pub crater: CraterParams,
@@ -2381,6 +2388,7 @@ impl WorldParams {
             // Off until C-8's switch-on; see the field's doc comment.
             rebound_lifts_beds: false,
             seam_fit: false,
+            largest_sea_open: false,
             tect: TectonicParams {
                 seed,
                 plates: 14,

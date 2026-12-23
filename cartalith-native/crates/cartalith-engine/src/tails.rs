@@ -139,12 +139,13 @@ pub(crate) fn tail_reference(
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S20 erosion passes", "ran" => p.passes.any(), "field" => st.field, "resistance_field" => st.resistance_field, "temperature" => st.temperature, "rainfall" => st.rainfall, "flow_discharge" => st.flow_discharge, "rock_top" => st.geology.column().map(|c| &c.rock_top), "rock_sub" => st.geology.column().map(|c| &c.rock_sub), "contact" => st.geology.column().map(|c| &c.contact), "regolith" => st.geology.column().map(|c| &c.regolith), "volcanic_setting" => st.geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", st.geology.column().map(|c| &c.construction)));
     // S21 to S24: the repairs and the late volcano forms, on the finished field.
     late::edifice_pit_fill(p, s.volcanic_field, &mut st.field);
-    late::late_belt_breach(p, s.sea_level, s.causal_sea, orogen_belt, s.volcanic_field, Causal(false), &mut st.field);
+    let open_sea = late::open_sea(p, s.sea_level, &st.field);
+    late::late_belt_breach(p, s.sea_level, s.causal_sea, orogen_belt, s.volcanic_field, open_sea.as_deref(), Causal(false), &mut st.field);
     late::supervolcano_row(p, s.sea_level, s.super_site, &mut st.volcanoes);
     let chan = st.river.as_ref().map(|r| r.channels.chan.as_slice());
     late::late_kinds(p, s.sea_level, s.world_top, &st.rainfall, chan, &mut st.volcanoes, &mut st.field);
     late::flood_basalt_row(p, s.sea_level, s.base_raw, &st.field, &mut st.volcanoes);
-    late::dry_active_craters(p, s.sea_level, st.volcanoes.as_ref(), &mut st.field);
+    late::dry_active_craters(p, s.sea_level, st.volcanoes.as_ref(), open_sea.as_deref(), &mut st.field);
     late::lava_benches(p, s.sea_level, st.volcanoes.as_ref(), &mut st.field);
     late::coast_hold(p, s.sea_level, land_at_remap, &mut st.field);
 }
@@ -227,13 +228,14 @@ pub(crate) fn tail_causal(
     passes::erode_finish_clamp(p, s.world_top, &mut st.field);
     // The repairs and the young volcano forms, on ground no erosion will touch again but the rivers.
     late::edifice_pit_fill(p, s.volcanic_field, &mut st.field);
-    late::late_belt_breach(p, s.sea_level, s.causal_sea, orogen_belt, s.volcanic_field, Causal(true), &mut st.field);
+    let open_sea = late::open_sea(p, s.sea_level, &st.field);
+    late::late_belt_breach(p, s.sea_level, s.causal_sea, orogen_belt, s.volcanic_field, open_sea.as_deref(), Causal(true), &mut st.field);
     late::supervolcano_row(p, s.sea_level, s.super_site, &mut st.volcanoes);
     let water = late::water_sites(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &st.geology, st.volcanoes.as_ref(), &st.field);
     let ground = water.is_some().then(|| st.field.clone());
     late::late_kinds(p, s.sea_level, s.world_top, &st.rainfall, water.as_deref(), &mut st.volcanoes, &mut st.field);
     let vents = late::vent_ground(ground, &st.field);
-    late::dry_active_craters(p, s.sea_level, st.volcanoes.as_ref(), &mut st.field);
+    late::dry_active_craters(p, s.sea_level, st.volcanoes.as_ref(), open_sea.as_deref(), &mut st.field);
     late::lava_benches(p, s.sea_level, st.volcanoes.as_ref(), &mut st.field);
     late::coast_hold(p, s.sea_level, land_at_remap, &mut st.field);
     // Today's rivers, on the finished land: the last to move it (I-1).

@@ -25,6 +25,23 @@ pub(crate) fn edifice_pit_fill(p: &WorldParams, volcanic_field: &[f32], field: &
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S21 edifice pit fill", "ran" => p.volc.fill_edifice_pits && p.volc.edifice_model, "field" => field);
 }
 
+/// Whether [`open_sea`] follows OG-11c's rule on this map: on a planet with the date line's switch, on a regional map with its own.
+fn largest_is_open(p: &WorldParams) -> bool {
+    if p.world { p.seam_fit } else { p.largest_sea_open }
+}
+
+/// **The open sea** (OG-11c), once for the two stages that ask: which cells under the sea are sea, and which the floor of a hollow. DERIVES.
+///
+/// Reads `field` before S22 fills any hollow. `None` where neither reader runs. A below-sea cell that is not in it (a carved gorge
+/// floor dropping under sea level inland: measured on 24601's archipelago, where those were most of the remaining 1-3-cell
+/// lakes) is a closed hollow too, and S22 drains it like one; the open sea never is.
+///
+/// Without either switch: the below-sea cells joined to any of the map's four sides, on a planet too, where two of them are no sides.
+pub(crate) fn open_sea(p: &WorldParams, sea_level: f64, field: &[f32]) -> Option<Vec<bool>> {
+    (p.tect.orogen_relief || p.volc.dry_active_craters)
+        .then(|| cartalith_terrain::open_sea::open_sea(field, sea_level, p.gw, p.gh, p.world && p.seam_fit, largest_is_open(p)))
+}
+
 /// **S22, the late breach of the orogen belt** (Ruling CU item 1; CB-0, CB-4): drains the closed hollows the relief and the
 /// stages after it left there. DERIVES.
 ///
@@ -41,10 +58,13 @@ pub(crate) fn late_belt_breach(
     causal_sea: Option<f64>,
     orogen_belt: Option<Vec<u8>>,
     volcanic_field: &[f32],
+    open_sea: Option<&[bool]>,
     causal: Causal,
     field: &mut [f32],
 ) {
     let (gw, gh) = (p.gw, p.gh);
+    // OG-11c: on a planet water passes over the date line.
+    let wrap = p.world && p.seam_fit;
     // Ruling CU item 1, the late drain over the orogen belt: the dissected
     // relief and every stage after it (light pass, carve, glacial) leave
     // closed hollows there, which the water-body classifier pools into
@@ -60,42 +80,9 @@ pub(crate) fn late_belt_breach(
     // `orogen_belt` is `None`. Under CB-0 (`tect.belt_causal`) the mask also
     // takes every belt zone cell ([`late_breach_cells`]); and, with a causal belt drawn (CB-4), a cell more than the notch cap
     // under the sea is left out of the mask whatever put it in (an enclosed forearc sea is a sea, not a hollow to fill).
-    if let Some(belt) = orogen_belt {
+    if let (Some(belt), Some(open_sea)) = (orogen_belt, open_sea) {
         use cartalith_terrain::edifice_pits::{flank_mask_from_volcanic_field, FLANK_CALDERA, FLANK_FLANK, FLANK_NONE};
         let flank = flank_mask_from_volcanic_field(volcanic_field, gw, gh);
-        // The open sea: below-sea cells 4-connected to the map edge. A
-        // below-sea cell the sea does not reach is a closed hollow too (a
-        // carved gorge floor dropping under sea level inland -- measured on
-        // 24601's archipelago, where those were most of the remaining
-        // 1-3-cell lakes), so it is drained like one (the breach fills a
-        // below-sea floor rather than opening it to the sea); the open sea
-        // never is.
-        let open_sea = {
-            let n = gw * gh;
-            let mut sea_open = vec![false; n];
-            let mut stack: Vec<usize> = (0..n)
-                .filter(|&i| {
-                    let (x, y) = (i % gw, i / gw);
-                    (x == 0 || y == 0 || x + 1 == gw || y + 1 == gh) && (field[i] as f64) < sea_level
-                })
-                .collect();
-            for &i in &stack {
-                sea_open[i] = true;
-            }
-            while let Some(i) = stack.pop() {
-                let (x, y) = (i % gw, i / gw);
-                for j in [(x > 0).then(|| i - 1), (x + 1 < gw).then(|| i + 1), (y > 0).then(|| i - gw), (y + 1 < gh).then(|| i + gw)]
-                    .into_iter()
-                    .flatten()
-                {
-                    if !sea_open[j] && (field[j] as f64) < sea_level {
-                        sea_open[j] = true;
-                        stack.push(j);
-                    }
-                }
-            }
-            sea_open
-        };
         let tune = cartalith_terrain::orogen::OrogenTuning::default();
         let max_depth = cartalith_terrain::geology::m_to_norm(tune.breach_max_depth_m, sea_level, p.peak_m);
         // CB-4 (`tect.belt_causal`, a causal belt drawn): a below-sea cell deeper than the notch cap under the sea is a
@@ -118,9 +105,9 @@ pub(crate) fn late_belt_breach(
             })
             .collect();
         if causal.0 {
-            cartalith_terrain::orogen::breach_belt_valleys(gw, gh, field, &mask, sea_level, max_depth);
+            cartalith_terrain::orogen::breach_belt_valleys(gw, gh, wrap, field, &mask, sea_level, max_depth);
         } else {
-            cartalith_terrain::orogen::breach_belt_pits(gw, gh, field, &mask, sea_level, max_depth);
+            cartalith_terrain::orogen::breach_belt_pits(gw, gh, wrap, field, &mask, sea_level, max_depth);
         }
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S22 late belt breach", "field" => field);
@@ -210,11 +197,12 @@ pub(crate) fn flood_basalt_row(
 /// **S23d, dry active craters** (Ruling CX item 6): raises an active volcano's pooled crater to a dry floor. DERIVES.
 ///
 /// Reads `sea_level` and `volcanoes`; writes `field`, summit zones of active edifices only. After every stage that can pool a
-/// crater again. Its flood knows the sea by the map's edge rows; OG-11b gives it the classifier's ocean.
+/// crater again. Its flood knows the sea by the map's edge rows, and with OG-11c's rule by `open_sea` ([`largest_is_open`]).
 pub(crate) fn dry_active_craters(
     p: &WorldParams,
     sea_level: f64,
     volcanoes: Option<&Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
+    open_sea: Option<&[bool]>,
     field: &mut [f32],
 ) {
     let (gw, gh, world) = (p.gw, p.gh, p.world);
@@ -227,7 +215,7 @@ pub(crate) fn dry_active_craters(
     if p.volc.dry_active_craters
         && let Some(v) = volcanoes
     {
-        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, world, world && p.seam_fit, field, sea_level, v);
+        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, world, world && p.seam_fit, field, sea_level, open_sea.filter(|_| largest_is_open(p)), v);
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S23d dry active craters", "field" => field);
 }

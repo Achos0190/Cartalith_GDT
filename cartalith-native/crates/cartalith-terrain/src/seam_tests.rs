@@ -232,10 +232,62 @@ fn a_crater_over_the_date_line_is_dried_whole() {
     }).collect();
     let dried = |f: &[f32], cx: f64, wrap| {
         let mut f = f.to_vec();
-        let r = edifice_pits::dry_active_craters(GW, GH, true, wrap, &mut f, 0.42, &[cone(cx, 15.0)]);
+        let r = edifice_pits::dry_active_craters(GW, GH, true, wrap, &mut f, 0.42, None, &[cone(cx, 15.0)]);
         (f, r.cells)
     };
     let (a, b, old) = (dried(&inland, 50.0, true), dried(&cut(&inland, 48), 2.0, true), dried(&cut(&inland, 48), 2.0, false));
     assert!(a.1 > 20 && b.1 == a.1 && b.0 == cut(&a.0, 48), "{} and {} cells", a.1, b.1);
     assert!(old.1 < a.1, "the control");
+}
+
+/// Protects (OG-11c): the belt breach drains a hollow over the date line as it drains the same hollow inland, with and without the
+/// corners; 24 rough patches of belt, each clear of the poles. The control: without the wrap the edge
+/// column is a way off the map and the patch at the line comes out otherwise. MUTATIONS: `wrap` as `false` in `breach`'s `beside4`; its `(west, east)` by the
+/// other branch.
+#[test]
+fn the_belt_breach_is_the_same_wherever_the_planet_is_cut() {
+    use crate::orogen::{breach_belt_pits, breach_belt_valleys};
+    let (mut old, mut ties) = (0, 0);
+    for seed in 0..24 {
+        let mut rng = Mulberry32::new(seed);
+        // Rough ground from 0.5 to 0.6, no two cells alike; the belt lies over columns 30 to 65 of the inland map, the line of the cut one.
+        let ground: Vec<f32> = (0..GW * GH).map(|_| (0.5 + 0.1 * rng.next_f64()) as f32).collect();
+        let mask: Vec<u8> = (0..GW * GH).map(|i| u8::from((30..66).contains(&(i % GW)) && (8..40).contains(&(i / GW)))).collect();
+        for corners in [false, true] {
+            let run = |k: usize, wrap: bool| {
+                let (mut f, m) = (cut(&ground, k), cut(&mask, k));
+                let (low, high) = if corners { breach_belt_valleys(GW, GH, wrap, &mut f, &m, 0.42, 0.05) } else { breach_belt_pits(GW, GH, wrap, &mut f, &m, 0.42, 0.05) };
+                assert!(low + high > 100, "premise: a rough belt has hollows");
+                f
+            };
+            // Two cells cut to the same height are taken in the order of their numbers, which a cut changes: seen once in the 48.
+            let differ = cut(&run(0, true), 48).iter().zip(run(48, true)).filter(|(a, b)| **a != *b).count();
+            ties += usize::from(differ > 0);
+            assert!(differ <= if corners { 8 } else { 0 }, "seed {seed}, corners {corners}: {differ} cells");
+            old += usize::from(cut(&run(0, false), 48) != run(48, false));
+        }
+    }
+    assert!(old == 48 && ties <= 2, "the control {old}, ties {ties}");
+}
+
+/// Protects (OG-11b, F-14): on a planet whose ocean touches neither pole a crater is dried to just under its own rim, not to the height of the
+/// lowest way in from the pole. The land rises from the ocean in the middle to 0.8 at both poles; the crater's rim stands at 0.62. MUTATION: the
+/// open sea's seeds left out of `dry_active_craters`.
+#[test]
+fn a_crater_is_dried_to_its_own_rim_where_the_ocean_misses_the_poles() {
+    let f: Vec<f32> = (0..GW * GH).map(|i| {
+        let t = ((i % GW) as f64 - 50.0).hypot((i / GW) as f64 - 24.0) / 15.0;
+        let pole = ((i / GW) as f64 - 23.5).abs() / 23.5;
+        (if t < 1.0 { 0.62 - 0.2 * (t - 0.3).abs() } else { 0.3 + 0.5 * pole }) as f32
+    }).collect();
+    let open = open_sea::open_sea(&f, 0.42, GW, GH, true, true);
+    assert!(open.iter().any(|&o| o) && (0..GW).all(|x| !open[x] && !open[(GH - 1) * GW + x]), "premise: an ocean that misses the poles");
+    let centre = |sea: Option<&[bool]>| {
+        let mut g = f.clone();
+        edifice_pits::dry_active_craters(GW, GH, true, true, &mut g, 0.42, sea, &[cone(50.0, 15.0)]);
+        g[24 * GW + 50]
+    };
+    let (old, new) = (centre(None), centre(Some(&open)));
+    assert!(old > 0.75, "the control: a floor above the rim, {old}");
+    assert!(new > 0.60 && new < 0.62, "just under the rim: {new}");
 }

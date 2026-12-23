@@ -377,6 +377,10 @@ pub struct DryCraters {
 ///
 /// `wrap` (LC-32, `WorldParams::seam_fit`; a planet only): the edifices were stamped across the date line, so a crater there is
 /// dried on both sides.
+///
+/// `open_sea` (OG-11b, F-14; [`crate::open_sea`]) is where water ends besides the map's edge. Without it, on a world whose ocean touches
+/// no edge row, the flood comes over land and reads every pool as high as the lowest way in from the pole: a crater
+/// floor was then raised over its own rim. `None` is the edge rows alone.
 #[allow(clippy::too_many_arguments)] // the map, the two ways it goes round, the sea and the table
 pub fn dry_active_craters(
     gw: usize,
@@ -385,6 +389,7 @@ pub fn dry_active_craters(
     wrap: bool,
     field: &mut [f32],
     sea_level: f64,
+    open_sea: Option<&[bool]>,
     edifices: &[crate::PlacedEdifice],
 ) -> DryCraters {
     use crate::volcano_attr::{activity, summit_zone_t, Activity, VolcanoIndex};
@@ -429,6 +434,9 @@ pub fn dry_active_craters(
             seed(y * gw, &mut closed, &mut heap);
             seed(y * gw + gw - 1, &mut closed, &mut heap);
         }
+    }
+    for i in (0..n).filter(|&i| open_sea.is_some_and(|o| o[i]) && f64::from(field[i]) < sea_level) {
+        seed(i, &mut closed, &mut heap);
     }
     // The open sea: below-sea cells 4-connected to a seeded edge cell.
     let mut stack: Vec<usize> = (0..n).filter(|&i| closed[i] && (field[i] as f64) < sea_level).collect();
