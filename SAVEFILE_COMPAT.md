@@ -1097,6 +1097,11 @@ were routed over the depression-filled surface — and belongs here because it i
 a property of *these* grids, not of the parameters (which may since have
 moved).
 
+**`gen.causal_tail`, `crater.own_age`, `volc.age_weathering`** (booleans in `params.json` → `cartalith`, refactor R1.5 SW-1, 2026-12-23). Generation
+fixes: the order of the last stages, and how craters and volcanoes wear. **The exception to "an absent key means off":** they are on after
+opening any project, also one that lacks them or says `false`, and the next save writes `true`. They apply at the next regenerate; opening a project
+never changes its stored land. A stored `true` therefore does not say how that land was made (`geology.volcanoes_aged`, §8.4, does, for the volcanoes).
+
 **`lake_balance`** (a boolean in `params.json` → `cartalith`, owner Ruling ET,
 2026-11-12). Whether the world's lakes are classified by the per-basin water
 balance (`cartalith_civ::lake_balance`: a basin holds water only where its
@@ -1327,6 +1332,11 @@ Every `f32` is byte-plane shuffled under the `.shuffled.f32` name exactly as
   control flow; every other look is unaffected either way), and an older build
   reading a newer archive ignores the unknown key (the member is deserialised
   without `deny_unknown_fields`) and re-saves without it.
+- `volcanoes_aged` (optional, boolean; added 2026-12-23, R1.5 SW-1; `version` stays 1): `true` when the volcanoes of the table were
+  weathered by their own years when they were stamped. Written only when `true`. **Absent means stamped without their age**, which holds for
+  every archive written before; a reader MUST then draw their furrows without it. It records the stored ground: `volc.age_weathering` in
+  `params.json` says only what the next regenerate does. A value that is not a boolean makes the member unreadable, as any known field of
+  the wrong type does. An older build ignores the key.
 
 **Writer obligations.** Write the member and every raster it promises in one
 save, or neither — and only in a save that also writes the substrate. A world

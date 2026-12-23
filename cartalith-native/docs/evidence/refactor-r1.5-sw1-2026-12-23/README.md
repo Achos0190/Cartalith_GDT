@@ -1,5 +1,7 @@
 # R1.5 SW-1: the causal order, crater ages and volcano ageing switched on together
 
+**Corrected 2026-12-23 after the independent check** (`../refactor-r1.5-sw1-verify-2026-12-23/`): sections 5 and 7. The timing is taken (section 9) and the owner said yes (Ruling LC item 43).
+
 2026-12-23, branch `r1.5-sw1`, from `r1.5-merge3` (`cdfd4f7ad`). Worktree `C:/cw/t8`, target `C:/cw/t8-target`, not pushed. Owner decisions: Ruling LC items 31, 34, 35, 38 and 41.
 `REFACTOR_PLAN.md` SW-1, policy D-2. No picture was opened by this lane; it judged by numbers and scripts.
 
@@ -82,9 +84,12 @@ merged after it) and the new field.
 
 **Did not move, as asked:** `stage_reference.txt`, the JS goldens, the two old-save digests, the `resave_gate` io records.
 
-## 5. The planner's discharge on close maps: found, not mended
+## 5. The planner's discharge on close maps: where it is lost is shown, why is not proven
 
-**The water runs beside the drawn river, not in it.** The carve cuts a bowl round every river cell, one after another down the river. Where bowls overlap, and on close maps they are 4 to 11 cells wide each way, a cell beside the river is cut towards the floor
+**Shown, here and by the check: the carve takes the water out of its own channels.** Before the carve no river cell has under a tenth of its trace discharge; right after it 66 % have, at 150 km. **Not proven: the mechanism below.** The check found the
+discharge as low at river cells without a lower neighbour (0.016) as at those with one (0.015). A loss upstream starves every cell below it, so such a count cannot decide. Read the next paragraph as the likely explanation.
+
+**The likely mechanism: the water runs beside the drawn river, not in it.** The carve cuts a bowl round every river cell, one after another down the river. Where bowls overlap, and on close maps they are 4 to 11 cells wide each way, a cell beside the river is cut towards the floor
 of a bowl further down, so it ends lower than the river's own next cell. The closing drainage then follows those side cells, and the river cell keeps only the water of its own bank. The planner reads the river cell.
 
 `discharge.txt`: channel cells with at least 20 cells of trace discharge; stored discharge over the trace's, median.
@@ -99,7 +104,7 @@ of a bowl further down, so it ends lower than the river's own next cell. The clo
 | 3 200 km | 0.2 | 33 % | 0.86 | 1.01 | 1.04 |
 
 - **The water is not lost:** the most within the valley is what the trace had. (4.0 at 60 km: the window is 21 cells wide and takes in other rivers.)
-- **It is the bowls and nothing else.** Route the same land again with the valley beside the bed left uncut and the river has its water back (last column). The routing roughness is not it: without it the 150 km river has 0.05.
+- **Leaving the valley beside the bed uncut gives the river its water back** (last column). That points to the valley cut, but it changes the whole valley at once and does not show which cells divert the water. The routing roughness is not it: without it the 150 km river has 0.05.
 - **Older than LC-31, and older than C-2:** today's order gives 0.018 at 150 km.
 - **Wide maps have it too, less:** there one cell in ten along a river reads next to nothing (p10 0.001 to 0.007), where the cell cut open beside a diagonal step takes the water.
 - **What it reaches:** everything that reads `flow_discharge` at a river cell: the planner's depth, current and hull gate, the ford and bridge price of roads, flow terms of town sites. The planner takes a stage's largest value, which hides part of it.
@@ -139,9 +144,11 @@ One sheet a world in `sheets/`, two columns, "Today" and "All three switched on"
 
 No river cell in the sea on any of them. What could look wrong to a user, most important first:
 
-1. **The 150 km map loses 42 % of its lake water.** In the crater frame of its sheet the lake shrinks from 3 931 to 1 825 cells, by the causal order alone. The C-2 check found the same loss there before LC-31.
+1. **The 150 km map loses 42 % of its lake water.** In the crater frame of its sheet the lake shrinks from 3 931 to 1 825 cells, by the causal order alone. **The lakes are not drained: they never form.** The check followed the twelve
+   largest: not one outlet is cut lower. Today's order leaves pits at sea level there that fill to a lake; in the causal order the same ground stands at 113 to 476 m before its rivers are cut, with no hollow. Which reordered stage removes the pits is not known.
 2. **More snow on that map's volcanic massif:** white ground in the 16-times frame goes from 5 to 24 %. The land there is 2.8 degrees colder with the causal order alone (2.4 to -0.4 on average): the stored climate is now that of the finished land (`windows.txt`).
-3. **One river on the planet of seed 9001 ends behind a wall of 39 m** (cell 844, 738; one cell is 19.6 km). The causal order alone does it, so it is LC-31's, and larger than the sills of 0.9 m at most its check found. Cause not sought.
+3. **Nothing at the planet's "39 m wall"** (seed 9001, cell 844, 738). An earlier version of this list called it a river that ends behind a wall. It is a one-cell channel stub that no drawn river passes; the river beside it reaches the sea. The "mouths
+   shut" of the table count such stubs.
 4. **Volcanoes change height, both ways,** by the ageing alone (the approved C-5 change): on the island world single slopes fall by up to 1 504 m, on the archipelago they rise by up to 1 264 m, because a volcano too young to be worn is no longer
    lowered by its draw. Land in the volcano frames moved 84 to 266 m on average on five of the maps (`windows.txt`).
 5. A project saved before this opens with its old land and keeps it. **Regenerating it gives another land,** by ruling (item 1), and the update offer does not mention it.
@@ -163,7 +170,9 @@ No river cell in the sea on any of them. What could look wrong to a user, most i
 
 ## 9. The timing run, ready and not run
 
-Built, not run: `C:/cw/c2v/old.exe` (today: this code with the three off; its CPU, GPU and planet digests are today's), `new.exe` (all three on) and R0's own `r0.exe`. C-2's two binaries are kept as `old_c2.exe` and `new_c2.exe`.
+**Taken by the coordinator on a quiet PC, within the bar of 10 %:** +1.9 % at 800 km, +3.9 % on the planet, +4.9 % at 800 km without ice (`../refactor-r1.5-sw1-verify-2026-12-23/quiet_sw1.txt`).
+
+The binaries: `C:/cw/c2v/old.exe` (today: this code with the three off; its CPU, GPU and planet digests are today's), `new.exe` (all three on) and R0's own `r0.exe`. C-2's two binaries are kept as `old_c2.exe` and `new_c2.exe`.
 On a quiet machine, with no build and no Godot (the script refuses otherwise), about 25 minutes:
 
 ```
@@ -171,9 +180,9 @@ python -I C:/cw/t8/cartalith-native/docs/evidence/refactor-r1.5-c2-verify-2026-1
 ```
 
 It judges OG-7: the new median against 1.10 times the greatest R0 total, and against `old`. To build them again: `bash docs/evidence/refactor-r1.5-sw1-2026-12-23/tools/timing_build.sh C:/cw/t8/cartalith-native C:/cw/c2v`.
-**Ruling LC item 31 makes the switch-on wait for this number;** the branch must not go further before it.
 
-## 10. Texts due (for the coordinator; I edited none of these files)
+
+## 10. Texts due (put into the three documents on `r1.5-sw1-merge`, on top of what was there)
 
 **`DECISIONS.md` §7p, three lines:**
 
@@ -205,12 +214,11 @@ And where the file lists what an absent parameter means: `gen.causal_tail`, `cra
 
 ## 11. Not run
 
-- **The timing** (section 9).
 - **GT-frame.** Its reference frames show the old worlds, so every probe that draws a generated map differs by design. It needs a new reference, taken in many windowed runs on three forms, on a PC that other lanes were using.
 - The full workspace suite in one go (the verifier's); the crates not named in section 8 were not touched.
 - GT-coast with each switch alone; the GPU and planet benches with each switch alone.
 - GT-has, GT-deny (no `#[func]` and no dependency changed), any device, and any look at a picture.
-- The cause of the 39 m wall (section 7, point 3), and a fix of section 5, as asked.
+- A fix of section 5, as asked, and which stage removes the pits of seed 4242 (section 7, point 1).
 
 ## Files
 
