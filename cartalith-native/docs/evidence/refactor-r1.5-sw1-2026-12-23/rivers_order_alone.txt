@@ -1,0 +1,3 @@
+LV|x555_3200w|new|shut_mouth|cell (72,905) bed 4.6 m above the sea, within 3 columns of the seam: false; sea (71,904): sides 8.1 9.2
+LV|x9001_40075w|new|shut_mouth|cell (844,738) bed 1.0 m above the sea, within 3 columns of the seam: false; sea (843,739): sides 40.3 41.5
+LV|x9001_40075w|new|shut_mouth|cell (258,935) bed 0.0 m above the sea, within 3 columns of the seam: false; sea (257,934): sides 1.0 1.0

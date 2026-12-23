@@ -1,0 +1,84 @@
+DQ|z60|today|stored|at the cell p10/50/90=0.001/0.019/0.864|most within the valley=0.717/4.143/58.085
+DQ|z60|today|again, same land|at the cell p10/50/90=0.001/0.016/0.710|most within the valley=0.770/4.485/67.148
+DQ|z60|today|land before the carve|at the cell p10/50/90=0.675/0.943/1.796|most within the valley=1.177/5.561/77.356
+DQ|z60|today|carved, no roughness|at the cell p10/50/90=0.002/0.050/0.806|most within the valley=0.480/2.788/55.049
+DQ|z60|today|only the bed cut|at the cell p10/50/90=0.621/0.975/1.965|most within the valley=1.184/5.643/77.775
+DQ|z60|today|river cells=108148|valley half-width p50=10.7 cells|a cell beside the river lies lower than its next river cell: 72.0 %
+DQ|z60|new|stored|at the cell p10/50/90=0.000/0.016/0.801|most within the valley=0.824/4.046/60.980
+DQ|z60|new|again, same land|at the cell p10/50/90=0.001/0.017/0.812|most within the valley=0.862/4.019/60.626
+DQ|z60|new|land before the carve|at the cell p10/50/90=0.685/0.962/1.823|most within the valley=1.185/5.561/85.925
+DQ|z60|new|carved, no roughness|at the cell p10/50/90=0.003/0.060/0.805|most within the valley=0.553/2.158/38.842
+DQ|z60|new|only the bed cut|at the cell p10/50/90=0.653/1.000/2.020|most within the valley=1.190/5.639/86.724
+DQ|z60|new|river cells=110512|valley half-width p50=10.7 cells|a cell beside the river lies lower than its next river cell: 69.8 %
+DQ|near150_4242|today|stored|at the cell p10/50/90=0.000/0.018/0.999|most within the valley=0.586/1.173/6.987
+DQ|near150_4242|today|again, same land|at the cell p10/50/90=0.000/0.011/0.915|most within the valley=0.655/1.160/7.637
+DQ|near150_4242|today|land before the carve|at the cell p10/50/90=0.697/0.988/1.202|most within the valley=0.815/1.288/7.795
+DQ|near150_4242|today|carved, no roughness|at the cell p10/50/90=0.001/0.036/0.692|most within the valley=0.457/0.972/6.163
+DQ|near150_4242|today|only the bed cut|at the cell p10/50/90=0.624/0.988/1.271|most within the valley=0.819/1.315/7.938
+DQ|near150_4242|today|river cells=86148|valley half-width p50=4.3 cells|a cell beside the river lies lower than its next river cell: 58.7 %
+DQ|near150_4242|new|stored|at the cell p10/50/90=0.000/0.017/1.007|most within the valley=0.713/1.185/6.855
+DQ|near150_4242|new|again, same land|at the cell p10/50/90=0.000/0.017/0.990|most within the valley=0.809/1.165/6.753
+DQ|near150_4242|new|land before the carve|at the cell p10/50/90=0.789/0.965/1.148|most within the valley=0.868/1.271/7.840
+DQ|near150_4242|new|carved, no roughness|at the cell p10/50/90=0.002/0.049/0.855|most within the valley=0.650/1.017/5.166
+DQ|near150_4242|new|only the bed cut|at the cell p10/50/90=0.740/0.973/1.210|most within the valley=0.873/1.294/8.003
+DQ|near150_4242|new|river cells=88503|valley half-width p50=4.3 cells|a cell beside the river lies lower than its next river cell: 54.5 %
+DQ|z150|today|stored|at the cell p10/50/90=0.000/0.019/1.010|most within the valley=0.582/1.181/6.802
+DQ|z150|today|again, same land|at the cell p10/50/90=0.000/0.011/0.919|most within the valley=0.656/1.208/9.717
+DQ|z150|today|land before the carve|at the cell p10/50/90=0.776/0.951/1.227|most within the valley=0.849/1.303/7.126
+DQ|z150|today|carved, no roughness|at the cell p10/50/90=0.001/0.037/0.705|most within the valley=0.441/1.004/7.908
+DQ|z150|today|only the bed cut|at the cell p10/50/90=0.698/0.967/1.276|most within the valley=0.852/1.328/7.260
+DQ|z150|today|river cells=81211|valley half-width p50=4.3 cells|a cell beside the river lies lower than its next river cell: 60.3 %
+DQ|z150|new|stored|at the cell p10/50/90=0.000/0.012/1.113|most within the valley=0.269/1.261/7.537
+DQ|z150|new|again, same land|at the cell p10/50/90=0.000/0.013/1.097|most within the valley=0.286/1.266/7.438
+DQ|z150|new|land before the carve|at the cell p10/50/90=0.242/1.062/1.416|most within the valley=0.352/1.368/8.871
+DQ|z150|new|carved, no roughness|at the cell p10/50/90=0.001/0.038/0.904|most within the valley=0.262/1.071/5.316
+DQ|z150|new|only the bed cut|at the cell p10/50/90=0.172/1.063/1.467|most within the valley=0.353/1.395/8.926
+DQ|z150|new|river cells=90007|valley half-width p50=4.3 cells|a cell beside the river lies lower than its next river cell: 52.3 %
+DQ|z250|today|stored|at the cell p10/50/90=0.000/0.202/1.298|most within the valley=0.567/1.004/2.624
+DQ|z250|today|again, same land|at the cell p10/50/90=0.000/0.023/1.040|most within the valley=0.641/0.958/2.737
+DQ|z250|today|land before the carve|at the cell p10/50/90=0.686/0.884/1.546|most within the valley=0.727/0.981/2.617
+DQ|z250|today|carved, no roughness|at the cell p10/50/90=0.000/0.038/0.927|most within the valley=0.534/0.895/2.239
+DQ|z250|today|only the bed cut|at the cell p10/50/90=0.637/0.887/1.547|most within the valley=0.728/0.999/2.696
+DQ|z250|today|river cells=62183|valley half-width p50=2.6 cells|a cell beside the river lies lower than its next river cell: 52.5 %
+DQ|z250|new|stored|at the cell p10/50/90=0.000/0.529/1.320|most within the valley=0.622/1.049/2.845
+DQ|z250|new|again, same land|at the cell p10/50/90=0.000/0.669/1.306|most within the valley=0.771/1.030/2.814
+DQ|z250|new|land before the carve|at the cell p10/50/90=0.769/0.941/1.537|most within the valley=0.777/1.041/2.810
+DQ|z250|new|carved, no roughness|at the cell p10/50/90=0.001/0.087/1.109|most within the valley=0.640/0.983/2.383
+DQ|z250|new|only the bed cut|at the cell p10/50/90=0.629/0.942/1.541|most within the valley=0.776/1.051/3.016
+DQ|z250|new|river cells=69740|valley half-width p50=2.6 cells|a cell beside the river lies lower than its next river cell: 41.7 %
+DQ|z400|today|stored|at the cell p10/50/90=0.001/0.614/1.198|most within the valley=0.627/1.002/1.676
+DQ|z400|today|again, same land|at the cell p10/50/90=0.001/0.679/1.136|most within the valley=0.726/1.013/1.676
+DQ|z400|today|land before the carve|at the cell p10/50/90=0.736/0.953/1.178|most within the valley=0.759/1.014/1.612
+DQ|z400|today|carved, no roughness|at the cell p10/50/90=0.002/0.191/1.062|most within the valley=0.602/0.941/1.434
+DQ|z400|today|only the bed cut|at the cell p10/50/90=0.662/0.955/1.204|most within the valley=0.761/1.028/1.691
+DQ|z400|today|river cells=43015|valley half-width p50=1.6 cells|a cell beside the river lies lower than its next river cell: 33.4 %
+DQ|z400|new|stored|at the cell p10/50/90=0.001/0.841/1.207|most within the valley=0.713/1.030/1.692
+DQ|z400|new|again, same land|at the cell p10/50/90=0.001/0.895/1.122|most within the valley=0.839/1.013/1.680
+DQ|z400|new|land before the carve|at the cell p10/50/90=0.833/0.955/1.157|most within the valley=0.851/1.003/1.672
+DQ|z400|new|carved, no roughness|at the cell p10/50/90=0.002/0.330/1.104|most within the valley=0.566/0.973/1.517
+DQ|z400|new|only the bed cut|at the cell p10/50/90=0.749/0.962/1.209|most within the valley=0.850/1.018/1.688
+DQ|z400|new|river cells=43541|valley half-width p50=1.6 cells|a cell beside the river lies lower than its next river cell: 31.4 %
+DQ|z800|today|stored|at the cell p10/50/90=0.001/0.818/1.281|most within the valley=0.717/1.073/1.486
+DQ|z800|today|again, same land|at the cell p10/50/90=0.001/0.938/1.176|most within the valley=0.913/1.041/1.336
+DQ|z800|today|land before the carve|at the cell p10/50/90=0.902/1.005/1.225|most within the valley=0.915/1.031/1.322
+DQ|z800|today|carved, no roughness|at the cell p10/50/90=0.001/0.123/1.128|most within the valley=0.656/1.016/1.331
+DQ|z800|today|only the bed cut|at the cell p10/50/90=0.889/1.016/1.260|most within the valley=0.925/1.047/1.353
+DQ|z800|today|river cells=19270|valley half-width p50=0.8 cells|a cell beside the river lies lower than its next river cell: 25.2 %
+DQ|z800|new|stored|at the cell p10/50/90=0.001/0.873/1.268|most within the valley=0.672/1.051/1.464
+DQ|z800|new|again, same land|at the cell p10/50/90=0.001/0.991/1.154|most within the valley=0.923/1.024/1.299
+DQ|z800|new|land before the carve|at the cell p10/50/90=0.929/0.998/1.182|most within the valley=0.952/1.021/1.263
+DQ|z800|new|carved, no roughness|at the cell p10/50/90=0.001/0.055/1.105|most within the valley=0.252/0.994/1.314
+DQ|z800|new|only the bed cut|at the cell p10/50/90=0.909/1.000/1.202|most within the valley=0.957/1.027/1.289
+DQ|z800|new|river cells=19614|valley half-width p50=0.8 cells|a cell beside the river lies lower than its next river cell: 32.3 %
+DQ|z3200|today|stored|at the cell p10/50/90=0.006/0.853/1.327|most within the valley=0.580/1.009/1.671
+DQ|z3200|today|again, same land|at the cell p10/50/90=0.007/1.028/1.188|most within the valley=0.804/1.089/1.452
+DQ|z3200|today|land before the carve|at the cell p10/50/90=0.808/1.039/1.160|most within the valley=0.836/1.080/1.374
+DQ|z3200|today|carved, no roughness|at the cell p10/50/90=0.004/0.718/1.192|most within the valley=0.659/1.062/1.446
+DQ|z3200|today|only the bed cut|at the cell p10/50/90=0.643/1.049/1.214|most within the valley=0.835/1.095/1.470
+DQ|z3200|today|river cells=30001|valley half-width p50=0.2 cells|a cell beside the river lies lower than its next river cell: 24.7 %
+DQ|z3200|new|stored|at the cell p10/50/90=0.004/0.862/1.277|most within the valley=0.703/1.006/1.659
+DQ|z3200|new|again, same land|at the cell p10/50/90=0.005/1.031/1.144|most within the valley=1.003/1.070/1.449
+DQ|z3200|new|land before the carve|at the cell p10/50/90=1.007/1.033/1.124|most within the valley=1.025/1.064/1.356
+DQ|z3200|new|carved, no roughness|at the cell p10/50/90=0.003/0.585/1.151|most within the valley=0.728/1.058/1.438
+DQ|z3200|new|only the bed cut|at the cell p10/50/90=0.903/1.037/1.172|most within the valley=1.019/1.074/1.459
+DQ|z3200|new|river cells=29809|valley half-width p50=0.2 cells|a cell beside the river lies lower than its next river cell: 33.2 %

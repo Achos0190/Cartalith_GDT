@@ -1,0 +1,87 @@
+00:11:17 off bench DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[] test result: ok 
+00:11:49 on bench DIGEST terrain=0ea1661af214cc3c civ=6d83c248aadf3130 settlements=45 ways=65 gpu_stages_used=[] test result: ok 
+00:12:21 c bench DIGEST terrain=94e0b54e024d1cca civ=3012d1737416a3a1 settlements=42 ways=59 gpu_stages_used=[] test result: ok 
+00:12:55 k bench DIGEST terrain=0a51466be53dc456 civ=6f7b2c0df9fe3942 settlements=45 ways=60 gpu_stages_used=[] test result: ok 
+00:13:26 v bench DIGEST terrain=5069b724d6c1b187 civ=7fc756da1e1dd274 settlements=52 ways=72 gpu_stages_used=[] test result: ok 
+00:38:18 off fh test result: ok 
+00:38:48 off g1 test result: ok 
+00:39:23 off ea0 test result: ok 
+00:39:51 on fh test result: FAILED 
+00:40:15 on g1 test result: FAILED 
+00:40:43 on ea0 test result: FAILED 
+00:41:12 c fh test result: FAILED 
+00:41:36 c g1 test result: FAILED 
+00:42:04 c ea0 test result: FAILED 
+00:42:33 k fh test result: FAILED 
+00:42:59 k g1 test result: FAILED 
+00:43:27 k ea0 test result: FAILED 
+00:43:54 v fh test result: FAILED 
+00:44:17 v g1 test result: FAILED 
+00:44:42 v ea0 test result: FAILED 
+00:45:11 off gpu DIGEST terrain=1cc4d6f53d934736 civ=8e0465ff7dce3852 settlements=45 ways=65 gpu_stages_used=["plate_assignment", "base_field_blur"] test result: ok 
+00:45:38 off planet DIGEST terrain=b9e6d91a1eeeb199 civ=6d36dbf0f97a102c settlements=55 ways=83 gpu_stages_used=[] test result: ok 
+00:46:01 off lod digest-of-digests 24554e6069c08462 test result: ok 
+00:46:06 off export digest-of-digests ed579ee2496165c2 over 12 artifacts test result: ok 
+00:46:08 off info digest-of-digests 2c69715e08a2c163 over 96 tiles (levels [3, 5, 7]) test result: ok 
+00:46:31 off world test result: ok 
+00:46:59 on gpu DIGEST terrain=2a03108bf9bb0eef civ=e5c247c04553aad8 settlements=44 ways=59 gpu_stages_used=["plate_assignment", "base_field_blur"] test result: ok 
+00:47:27 on planet DIGEST terrain=05b8618c45fe2276 civ=7060ab11ee846eaa settlements=56 ways=90 gpu_stages_used=[] test result: ok 
+00:47:50 on lod digest-of-digests 506cbceb63a218e0 test result: ok 
+00:47:55 on export digest-of-digests 77b9b4d63b082ad4 over 12 artifacts test result: ok 
+00:47:56 on info digest-of-digests 03089b1bc6c1e6ff over 96 tiles (levels [3, 5, 7]) test result: ok 
+00:48:19 on world test result: ok 
+01:05:00 off coast test result: ok 
+01:22:08 on coast test result: ok 
+01:22:33 c lod digest-of-digests 5c1a6f4a02e89d6b test result: ok 
+01:22:38 c export digest-of-digests e070a761210caa51 over 12 artifacts test result: ok 
+01:22:40 c info digest-of-digests 7f0b778d181907be over 96 tiles (levels [3, 5, 7]) test result: ok 
+01:23:03 c world test result: ok 
+01:23:27 k lod digest-of-digests 20ea90f746994387 test result: ok 
+01:23:32 k export digest-of-digests 94d24c3f916787fc over 12 artifacts test result: ok 
+01:23:34 k info digest-of-digests ff6dc1094a6897ef over 96 tiles (levels [3, 5, 7]) test result: ok 
+01:23:58 k world test result: ok 
+01:24:25 v lod digest-of-digests ffcc266ce462cf33 test result: ok 
+01:24:30 v export digest-of-digests b5ea38d3fa1393c1 over 12 artifacts test result: ok 
+01:24:32 v info digest-of-digests 1ae508b500b3a145 over 96 tiles (levels [3, 5, 7]) test result: ok 
+01:25:02 v world test result: ok 
+done
+01:30:18 off all12 fh_r2_m1_moves_zero_bytes_against_m0 ... FHR ok fh_r2_m2_belief_cost ... COST ok fh_r2_m2_coexistence_bars ... M ok fh_r2_m3_rite_only ... M ok fh_r2_m5_custom_axes ... M ok fh_r2_m6_policy_bars ... M ok fh_r2_urban_breakdown ... BLD ok test result: ok. 7 passed; 0 failed; 0 ignored ea0_ecological_ordering_diagnostic ... EA ok g1_0_baseline_columns ... G ok g1_comparison_report ... G ok g1_forced_forms_are_ordered_and_near_their_anchor ... G ok ok test result: ok. 5 passed; 0 failed; 0 ignored 
+01:35:19 on all12 fh_r2_m1_moves_zero_bytes_against_m0 ... FHR FAILED fh_r2_m2_belief_cost ... COST ok fh_r2_m2_coexistence_bars ... M ok fh_r2_m3_rite_only ... M ok fh_r2_m5_custom_axes ... M ok fh_r2_m6_policy_bars ... M ok fh_r2_urban_breakdown ... BLD ok test result: FAILED. 6 passed; 1 failed; 0 ignored ea0_ecological_ordering_diagnostic ... EA FAILED g1_0_baseline_columns ... G FAILED g1_comparison_report ... G ok g1_forced_forms_are_ordered_and_near_their_anchor ... G ok ok test result: FAILED. 3 passed; 2 failed; 0 ignored 
+done2
+01:37:30 knowledge fixtures 3
+01:38:22 knowledge test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.29s test result: ok. 23 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.75s test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s 
+01:38:34 godot three test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1680 filtered out; finished in 11.02s 
+01:41:28 dll exit 0
+01:49:01 tiles today exit 127 5 frames
+01:52:40 tiles new exit 0 33 frames
+01:52:40 resave probe exit 0
+01:55:31 lv built C:/cw/t8-target\lc31v\deps\cartalith_godot-b954e7413b72cde8.exe
+02:00:34 lv test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1685 filtered out; finished in 302.47s
+done3
+02:03:45 tiles today exit 0 33 frames
+done4
+02:06:28 lv built C:/cw/t8-target\lc31v\deps\cartalith_godot-b954e7413b72cde8.exe
+02:07:15 lv order test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1685 filtered out; finished in 46.54s
+02:14:12 final tests passed 5387 failed 2 test godot_free_lines_never_rise ... FAILED test the_ratchets_fail_on_growth_and_on_a_new_include ... FAILED 
+02:14:13 switch test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+02:14:45 clippy exit 0
+02:18:53 mutants 8 mutants, 3 not killed
+ M crates/cartalith-engine/tests/layering.rs
+02:37:36 timing build exit 0 old.exe built new.exe built 
+ M crates/cartalith-engine/tests/layering.rs
+ M crates/cartalith-godot/tests/params_mapping.rs
+ M crates/cartalith-hydrology/src/lib.rs
+02:38:02 old CPU DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+02:38:29 old GPU DIGEST terrain=1cc4d6f53d934736 civ=8e0465ff7dce3852 settlements=45 ways=65 gpu_stages_used=["plate_assignment", "base_field_blur"]
+02:38:53 old planet DIGEST terrain=b9e6d91a1eeeb199 civ=6d36dbf0f97a102c settlements=55 ways=83 gpu_stages_used=[]
+02:39:20 new CPU DIGEST terrain=0ea1661af214cc3c civ=6d83c248aadf3130 settlements=45 ways=65 gpu_stages_used=[]
+02:39:47 new GPU DIGEST terrain=2a03108bf9bb0eef civ=e5c247c04553aad8 settlements=44 ways=59 gpu_stages_used=["plate_assignment", "base_field_blur"]
+02:40:15 new planet DIGEST terrain=05b8618c45fe2276 civ=7060ab11ee846eaa settlements=56 ways=90 gpu_stages_used=[]
+02:40:37 world 1862 lines, equal to the measuring binary's: yes
+02:41:05 lod export info digest-of-digests 506cbceb63a218e0 digest-of-digests 77b9b4d63b082ad4 digest-of-digests 03089b1bc6c1e6ff 
+done5
+02:42:23 hydrology layering graph test result: ok. 282 passed; 0 failed; 6 ignored; 0 measured test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 
+02:42:52 params resave test result: ok. 120 passed; 0 failed; 50 ignored; 0 measure test result: ok. 67 passed; 0 failed; 0 ignored; 0 measured; test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured;  
+02:45:30 fh_r2_baseline test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1676 filtered out; finished in 125.10s
+02:47:18 g1_baseline test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1678 filtered out; finished in 107.88s
+done6
