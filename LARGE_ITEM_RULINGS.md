@@ -3531,6 +3531,11 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     heights lower where soft beds cover them; all land changes once at the next generation.
 54. **OG-11d, one name for a lake across the date line** (owner, 2026-12-23, on its picture: "Looks good to me"). Goes live with item 53 after
     its check. A new planet gives other automatic lake names; an opened project keeps its names and edits.
+55. **Generate asks an older project which new rules to apply, with tick boxes** (owner, 2026-12-24: "Ask what new rules to apply with tick
+    boxes."), after his project of seed 51203 kept drawing straight province borders: a project from before 2026-11-22 holds
+    `civ.border_friction` 0, Ctrl+R keeps a project's own rules, the offer at opening came once, and the setting had left Search (item 43).
+    Coordinator's reading, not asked of the owner: rules in plain groups, all ticked at first, the choice remembered in the project; words
+    and pictures come to the owner before it goes live.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
