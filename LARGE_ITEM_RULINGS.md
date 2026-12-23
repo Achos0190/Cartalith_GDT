@@ -3505,6 +3505,12 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     metres, the calm plains, and the pale coast edge, which stays in Natural Vibrant. The styles Ink, Watercolor, Print, Atlas and
     Cel / Toon follow the new colours. Once it is merged, app builds for Windows and Android are made and put in the usual folder on
     D:; nothing is installed on a device.
+49. **Town plans and sediments** (owner, 2026-12-23, question dialog):
+    - **FX-10d may change town plans:** 27 of 877 on 20 worlds, about 7 visibly, on opening a project; frozen towns keep theirs. Land,
+      rivers, places, people and roads stay identical. In exchange every device draws the same town.
+    - **The sediment cover (C-10, `geology_cover`) goes live with the towns on the real rock (C-8), once its checks have passed**, the
+      mountain belt bars first (on the four sheets of `refactor-r1.5-c10-2026-12-23/`). If the mountains get worse it goes back to the
+      owner. Named and accepted: belts get lower in places, and all land changes once at the next generation.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
