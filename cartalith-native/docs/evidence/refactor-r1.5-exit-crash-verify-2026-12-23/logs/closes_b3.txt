@@ -1,0 +1,61 @@
+RUN old_savenow_0_real_trace_0 0x0 exit after close 1.2 s | deinit->process end 204 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['world saved size=3751948 md5=029a935ea6d984ada0bd590e4a4435a3', 'CLOSE generating=false export=idle', 'savenow returned after 266 ms', 'answered Discard and exit generating=false'] | {'w.ctl': (3751948, '029a93')}
+   reopened: 0xc0000005 ['check w.ctl ok=true settlements=244 warnings=[]']
+RUN old_regenerate_1500_trace_Save_0 0x0 exit after close 16.9 s | deinit->process end 218 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['world saved size=3742086 md5=55084d0659b4d809c3e03cb7453d07d3', 'CLOSE generating=true export=', 'answered Save and exit generating=true', 'STILL OPEN after the answer: prompt=false hint=512 x 384 cells, 1200 x 900 km, seed 9137'] | {'w.ctl': (3742086, '55084d')}
+   reopened: 0x0 ['check w.ctl ok=true settlements=244 warnings=[]']
+RUN new_regenerate_1500_trace_Save_0 0x0 exit after close 16.4 s | deinit->process end 218 ms | unmapped with never unmapped [] | crash [] | ['world saved size=3742086 md5=1c0379d58b54b327b0facc2220a66885', 'CLOSE generating=true export=', 'answered Save and exit generating=true', 'STILL OPEN after the answer: prompt=false hint=512 x 384 cells, 1200 x 900 km, seed 9137'] | {'w.ctl': (3742086, '1c0379')}
+   reopened: 0x0 ['check w.ctl ok=true settlements=244 warnings=[]']
+RUN old_generate_4000_trace_gpu_0 0x0 exit after close 14.5 s | deinit->process end 3016 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['use_gpu set true', 'CLOSE generating=true export='] | {}
+RUN new_generate_4000_trace_gpu_0 0x0 exit after close 14.5 s | deinit->process end 2860 ms | unmapped with never unmapped [] | crash [] | ['use_gpu set true', 'CLOSE generating=true export='] | {}
+RUN old_regenerate_2000_trace_gpu_0 0x0 exit after close 2.8 s | deinit->process end 235 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['use_gpu set true', 'world saved size=3745449 md5=e97a5d3687c3bdbb95a1d79567b6f844', 'CLOSE generating=true export=', 'answered Discard and exit generating=true'] | {'w.ctl': (3745449, 'e97a5d')}
+   reopened: 0x0 ['check w.ctl ok=true settlements=242 warnings=[]']
+RUN new_regenerate_2000_trace_gpu_0 0x0 exit after close 3.1 s | deinit->process end 203 ms | unmapped with never unmapped [] | crash [] | ['use_gpu set true', 'world saved size=3745449 md5=8bb57e509665d42e70fc315361412882', 'CLOSE generating=true export=', 'answered Discard and exit generating=true'] | {'w.ctl': (3745449, '8bb57e')}
+   reopened: 0x0 ['check w.ctl ok=true settlements=242 warnings=[]']
+RUN old_idle_300_trace_0 0x0 exit after close 0.6 s | deinit->process end 234 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_300_trace_1 0x0 exit after close 0.6 s | deinit->process end 218 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_300_trace_2 0x0 exit after close 0.5 s | deinit->process end 172 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_300_trace_3 0x0 exit after close 0.5 s | deinit->process end 172 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_300_trace_4 0x0 exit after close 0.6 s | deinit->process end 266 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_300_trace_5 0x0 exit after close 0.5 s | deinit->process end 203 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_300_trace_6 0x0 exit after close 0.6 s | deinit->process end 266 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_300_trace_7 0x0 exit after close 0.5 s | deinit->process end 219 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_300_trace_0 0x0 exit after close 0.5 s | deinit->process end 219 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_300_trace_1 0x0 exit after close 0.7 s | deinit->process end 203 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_300_trace_2 0x0 exit after close 0.5 s | deinit->process end 172 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_300_trace_3 0x0 exit after close 0.5 s | deinit->process end 203 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_300_trace_4 0x0 exit after close 0.5 s | deinit->process end 203 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_300_trace_5 0x0 exit after close 0.5 s | deinit->process end 203 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_300_trace_6 0x0 exit after close 0.9 s | deinit->process end 204 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_300_trace_7 0x0 exit after close 0.5 s | deinit->process end 188 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_600_trace_0 0x0 exit after close 0.5 s | deinit->process end 204 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_600_trace_1 0x0 exit after close 0.5 s | deinit->process end 203 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_600_trace_2 0x0 exit after close 0.6 s | deinit->process end 234 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_600_trace_3 0x0 exit after close 0.6 s | deinit->process end 265 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_600_trace_4 0xc0000005 exit after close 0.6 s | deinit->process end None ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash ["CRASH code=c0000005 at=7ffef51f0ac5 kind=8 of=7ffef51f0ac5 thread_start=7ffef51fa670 name='cartalith-trace'"] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_600_trace_5 0x0 exit after close 0.5 s | deinit->process end 218 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_600_trace_6 0x0 exit after close 0.6 s | deinit->process end 281 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_600_trace_7 0x0 exit after close 0.5 s | deinit->process end 265 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_600_trace_0 0x0 exit after close 0.5 s | deinit->process end 172 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_600_trace_1 0x0 exit after close 0.6 s | deinit->process end 250 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_600_trace_2 0x0 exit after close 0.6 s | deinit->process end 187 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_600_trace_3 0x0 exit after close 0.5 s | deinit->process end 203 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_600_trace_4 0x0 exit after close 0.6 s | deinit->process end 188 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_600_trace_5 0x0 exit after close 0.5 s | deinit->process end 203 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_600_trace_6 0x0 exit after close 0.6 s | deinit->process end 265 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_600_trace_7 0x0 exit after close 0.6 s | deinit->process end 203 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_900_trace_0 0x0 exit after close 0.6 s | deinit->process end 203 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_900_trace_1 0x0 exit after close 0.6 s | deinit->process end 187 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_900_trace_2 0x0 exit after close 0.7 s | deinit->process end 188 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_900_trace_3 0x0 exit after close 0.5 s | deinit->process end 203 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_900_trace_4 0x0 exit after close 0.6 s | deinit->process end 203 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_900_trace_5 0x0 exit after close 0.6 s | deinit->process end 235 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_900_trace_6 0x0 exit after close 0.6 s | deinit->process end 235 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN old_idle_900_trace_7 0x0 exit after close 0.7 s | deinit->process end 219 ms | unmapped with ['4'] ['', 'cartalith-trace'] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_900_trace_0 0x0 exit after close 0.6 s | deinit->process end 219 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_900_trace_1 0x0 exit after close 0.8 s | deinit->process end 250 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_900_trace_2 0x0 exit after close 0.6 s | deinit->process end 188 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_900_trace_3 0x0 exit after close 0.6 s | deinit->process end 250 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_900_trace_4 0x0 exit after close 0.6 s | deinit->process end 234 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_900_trace_5 0x0 exit after close 0.6 s | deinit->process end 250 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_900_trace_6 0x0 exit after close 0.6 s | deinit->process end 219 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+RUN new_idle_900_trace_7 0x0 exit after close 0.7 s | deinit->process end 187 ms | unmapped with never unmapped [] | crash [] | ['CLOSE generating=false export=idle'] | {}
+DONE3

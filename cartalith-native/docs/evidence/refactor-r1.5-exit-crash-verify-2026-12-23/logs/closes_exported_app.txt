@@ -1,0 +1,45 @@
+export new rc 0
+total 148856
+drwxr-xr-x 1 Vincent 197121         0 Dec 23 01:42 .
+drwxr-xr-x 1 Vincent 197121         0 Dec 23 01:42 ..
+-rwxr-xr-x 1 Vincent 197121 104547840 Dec 23 01:42 Cartalith.exe
+-rw-r--r-- 1 Vincent 197121   8271696 Dec 23 01:42 Cartalith.pck
+-rwxr-xr-x 1 Vincent 197121  39458304 Dec 23 01:42 cartalith_godot.dll
+-rwxr-xr-x 1 Vincent 197121    138240 Dec 23 01:42 exit_catcher.dll
+export old rc 0
+total 148856
+drwxr-xr-x 1 Vincent 197121         0 Dec 23 01:42 .
+drwxr-xr-x 1 Vincent 197121         0 Dec 23 01:42 ..
+-rwxr-xr-x 1 Vincent 197121 104547840 Dec 23 01:42 Cartalith.exe
+-rw-r--r-- 1 Vincent 197121   8271696 Dec 23 01:42 Cartalith.pck
+-rwxr-xr-x 1 Vincent 197121  39457280 Dec 23 01:42 cartalith_godot.dll
+-rwxr-xr-x 1 Vincent 197121    138240 Dec 23 01:42 exit_catcher.dll
+CLOSE close_exp_old_x_0.0_0 0x0 3.4s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_exp_old_x_0.0_1 0x0 2.7s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_exp_old_x_0.0_2 0x0 2.8s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_exp_old_x_0.0_3 0x0 2.5s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_exp_old_x_0.0_4 0x0 2.6s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_exp_old_x_0.0_5 0x0 2.5s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_exp_new_x_0.0_0 0x0 3.3s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_exp_new_x_0.0_1 0x0 2.8s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_exp_new_x_0.0_2 0x0 2.6s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_exp_new_x_0.0_3 0x0 2.4s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_exp_new_x_0.0_4 0x0 2.5s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_exp_new_x_0.0_5 0x0 2.4s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_exp_old_x_1.0_0 0x0 1.7s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_exp_old_x_1.0_1 0xc0000005 1.7s ended | unmapped with ['4'] | crash ["CRASH code=c0000005 at=7ffef4cd16b5 kind=8 of=7ffef4cd16b5 thread_start=7ffef53bfa70 name='cartalith-trace'"] | library loaded True | process end False
+CLOSE close_exp_old_x_1.0_2 0xc0000005 1.6s ended | unmapped with ['4'] | crash ["CRASH code=c0000005 at=7ffef4cd16b5 kind=8 of=7ffef4cd16b5 thread_start=7ffef53bfa70 name='cartalith-trace'"] | library loaded True | process end False
+CLOSE close_exp_old_x_1.0_3 0x0 1.5s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_exp_old_x_1.0_4 0x0 1.5s ended | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_exp_old_x_1.0_5 0xc0000005 1.2s ended | unmapped with ['4'] | crash ["CRASH code=c0000005 at=7ffef4cd16b5 kind=8 of=7ffef4cd16b5 thread_start=7ffef53bfa70 name='cartalith-trace'"] | library loaded True | process end False
+CLOSE close_exp_new_x_1.0_0 0x0 1.6s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_exp_new_x_1.0_1 0x0 1.7s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_exp_new_x_1.0_2 0x0 1.6s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_exp_new_x_1.0_3 0x0 1.5s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_exp_new_x_1.0_4 0x0 1.5s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_exp_new_x_1.0_5 0x0 1.3s ended | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_exp_old_x_12.0_0 0xc0000005 16.9s DROPPED, then Escape and a close | unmapped with ['4'] | crash ["CRASH code=c0000005 at=7ffef4cd16b5 kind=8 of=7ffef4cd16b5 thread_start=7ffef53bfa70 name='cartalith-trace'"] | library loaded True | process end False
+CLOSE close_exp_old_x_12.0_1 0x0 16.9s DROPPED, then Escape and a close | unmapped with ['4'] | crash [] | library loaded True | process end True
+CLOSE close_exp_new_x_12.0_0 0x0 16.9s DROPPED, then Escape and a close | unmapped with never unmapped | crash [] | library loaded True | process end True
+CLOSE close_exp_new_x_12.0_1 0x0 16.9s DROPPED, then Escape and a close | unmapped with never unmapped | crash [] | library loaded True | process end True
+DONE5

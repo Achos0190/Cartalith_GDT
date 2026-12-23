@@ -1,0 +1,13 @@
+?? cartalith-native/tools/__pycache__/
+348f3125ee5abb584b65efc35cf438a8b612a69d
+par_test rc 0
+par_test: OK  passed 7771  failed 0  ignored 257  binaries 89  wall 1285s  (workers 1, threads 3/3)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+clippy rc 0
+466
+android rc 0
+
+warning: `cartalith-godot` (lib) generated 30 warnings (run `cargo fix --lib -p cartalith-godot` to apply 1 suggestion)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 1m 15s
+rel_new 0 668
+rel_old 0 451
+DONE4

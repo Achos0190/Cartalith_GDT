@@ -1,0 +1,136 @@
+extends Node
+## Scratch probe of the FX-17 verifier (never in the repository's project): boots the real shell, starts one piece of work, and
+## asks the app to close while it runs, through the shell's own close path; an exit prompt is answered with its own button.
+##   _exitwork_probe.tscn -- --work generate|regenerate|tiles|export|exportclose|save|autosave|idle|check|shot --out DIR [--delay MS] [--real] [--answer Discard|Save]
+## Prints `WORK ...` lines. `--real`: the driver sends the close message; else the notification is propagated here.
+var app: Node
+var bridge: Node
+var out := ""
+var answer := "Discard and exit"
+var asked := false
+
+func _arg(n: String, d := "") -> String:
+	var a := OS.get_cmdline_user_args()
+	var i := a.find(n)
+	return a[i + 1] if i >= 0 and i + 1 < a.size() else d
+
+func say(s: String) -> void:
+	print("WORK %d %s" % [Time.get_ticks_msec(), s])
+
+func _process(_d: float) -> void:
+	if app == null or not asked or app.get("_quit_prompt") == null or not is_instance_valid(app._quit_prompt) or not app._quit_prompt.visible:
+		return
+	for b in app._quit_prompt.find_children("*", "Button", true, false):
+		if b.text == answer:
+			say("answered " + answer + " generating=%s" % bridge.generating)
+			asked = false
+			b.pressed.emit()
+			still_open()
+			return
+
+## Called when the work is running: closes now (or tells the driver to).
+func close() -> void:
+	asked = true
+	var ms := int(_arg("--delay", "0"))
+	if ms > 0:
+		await get_tree().create_timer(ms / 1000.0).timeout
+	say("CLOSE generating=%s export=%s" % [bridge.generating, "" if bridge.generating else str(bridge.world_gen.export_session_state())])
+	if not OS.get_cmdline_user_args().has("--real"):
+		app._close_requested.call_deferred()   ## what DccShell._notification calls for the message; propagating it by hand blocks the prompt's add_child
+
+## An answer that did not end the app is reported, then the app is ended.
+func still_open() -> void:
+	await wait_gen()
+	await get_tree().create_timer(12.0).timeout
+	say("STILL OPEN after the answer: prompt=%s hint=%s" % [is_instance_valid(app._quit_prompt), app._status_labels.get("hint").text if "_status_labels" in app and app._status_labels.has("hint") else "?"])
+	get_tree().quit()
+
+func gen(seed_: int, w := 512, h := 384) -> void:
+	bridge.generate({"seed": seed_, "width_km": 1200.0, "grid_w": w, "grid_h": h, "archetype": "", "villages": true, "sea_level": 0.45})
+
+func wait_gen() -> void:
+	while bridge.generating:
+		await get_tree().process_frame
+
+func _ready() -> void:
+	out = _arg("--out")
+	answer = "Save and exit" if _arg("--answer") == "Save" else "Discard and exit"
+	app = load("res://shell/app.tscn").instantiate()
+	add_child(app)
+	await get_tree().create_timer(1.0).timeout
+	for n in ["open_project_dialog", "phone_project_picker"]:
+		if n in app and app.get(n) != null:
+			app.get(n).hide()
+	bridge = app.bridge
+	var work := _arg("--work")
+	if OS.get_cmdline_user_args().has("--gpu"):
+		say("use_gpu set %s" % bridge.param_set("use_gpu", true))
+	var proj := out.path_join("w.ctl")
+	if work == "idle":
+		close()
+		return
+	if work == "generate":
+		gen(77, 1024, 768)
+		close()
+		return
+	if work == "check":
+		for f in ["w.ctl", "w.autosave.ctl"]:
+			if FileAccess.file_exists(out.path_join(f)):
+				var wg: Object = ClassDB.instantiate("WorldGen")
+				var r: Dictionary = wg.project_open(out.path_join(f))
+				say("check %s ok=%s settlements=%d warnings=%s" % [f, r.get("ok"), wg.get_settlements().size(), r.get("warnings", [])])
+				wg = null
+		get_tree().quit()
+		return
+	gen(9137)
+	await wait_gen()
+	app._write_project(proj)
+	say("world saved size=%d md5=%s" % [FileAccess.get_file_as_bytes(proj).size(), FileAccess.get_md5(proj)])
+	bridge.mark_world_dirty()
+	match work:
+		"regenerate":
+			gen(9137)
+			close()
+		"tiles":
+			var wg = bridge.world_gen
+			while int(wg.lod_prepare()) == 2:
+				await get_tree().process_frame
+			var n := 0
+			for i in 40:
+				if bridge.lod_request_tile(5, 8 + i % 8, 8 + i / 8):
+					n += 1
+			say("tiles in flight %d" % n)
+			close()
+		"export", "exportclose":
+			var W := int(_arg("--width", "16384"))
+			var r: Dictionary = bridge.export_session_begin(out.path_join("map.png"), {"width": W, "content": {}})
+			say("export begun %s" % r)
+			var H := int(r.get("height", 0))
+			var rows := int(r.get("band_rows", 0))
+			var bands := int(r.get("bands", 0))
+			var stop: int = bands if work == "exportclose" else mini(1, bands - 1)
+			for b in stop:
+				while not bool(bridge.world_gen.export_session_poll().get("band_ready", false)):
+					await get_tree().process_frame
+				var hh := mini(rows, H - b * rows)
+				var t := PackedByteArray()
+				t.resize(W * hh * 4)
+				var s: Dictionary = bridge.world_gen.export_session_submit_tile(b, 0, b * rows, W, hh, t)
+				if not bool(s.get("ok", false)):
+					say("submit failed %s" % s)
+			if work == "exportclose":
+				say("closing %s" % bridge.world_gen.export_session_close())
+			close()
+		"save", "autosave", "savenow":
+			close()   ## the request is queued behind the write below when the driver sends it (--real); headless it lands after it
+			var t0 := Time.get_ticks_msec()
+			if work == "save":
+				app._write_project_busy(proj)
+			elif work == "savenow":
+				app._write_project(proj)
+			else:
+				app._autosave_tick()
+			say("%s returned after %d ms" % [work, Time.get_ticks_msec() - t0])
+		_:
+			say("unknown work")
+			get_tree().quit(2)
