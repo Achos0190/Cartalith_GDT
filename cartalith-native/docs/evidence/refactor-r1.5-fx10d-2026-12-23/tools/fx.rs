@@ -13,6 +13,7 @@ fn worlds() -> Vec<(&'static str, i32, f64, i32, usize, Tune)> {
         cartalith_engine::apply_world_structure_derivation(p);
     }
     vec![
+        ("benchplanet", 12_345, 40_075.0, 6, 2048, &|_| {}),
         ("r150a", 4_242, 150.0, 4, 768, &|_| {}),
         ("r150b", 61_803, 150.0, 5, 768, &|_| {}),
         ("r250", 2_024, 250.0, 5, 768, &|_| {}),

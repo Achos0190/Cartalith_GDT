@@ -1,17 +1,20 @@
 # FX-10d: the second half of the maths calls
 
+**Continued the same day, after the map look, the date line switches and the window margins came in: see "On the joined tree" at the end. That section holds the
+values in force.** The sections between are the state at `58a06ef0c`, before that join.
+
 **Purpose (Ruling LE item 2):** one seed gives one world on every device. 236 calls of the platform's maths now use `cartalith-jsmath`, our own code, and a
 guard test holds every crate to it. Branch `r1.5-fx10d`, from `98f567cf7`, not pushed. 2026-12-23, Windows PC, CPU. No switch (Ruling LA (ar)).
 
 ## What a user would notice
 
-- **Land, sea, rivers, places, people, roads, sea lanes: nothing.** On 20 worlds no height moved by more than 0.7 mm, and none of the others moved at all.
+- **Land, sea, rivers, places, people, roads, sea lanes: nothing.** On 20 worlds no height moved by more than 0.7 mm, and none of the others moved at all. **Two more worlds, looked at later, do move a little: on one planet two rivers and a road go one cell aside for a few cells. See the end.**
 - **About one town in thirty has another street plan.** 27 of 877 towns, on 17 of the 20 worlds. Most differ by a few houses; 7 are visibly laid out anew (building
   count 2 to 11 % other). It shows as soon as an old project is opened, without regenerating, because a town that is not frozen is laid out live. On worlds made from
   an imported heightmap it is one in eight (17 of 130). **Allowed by the owner, Ruling LC item 49.**
 - **A frozen town keeps its plan,** and is listed as "drawn by older rules" at each opening until it is laid again: `URBAN_RULES_VERSION` is 32.
 - **One close-up picture changes a little.** Of six tiles compared, one (800 km world, 16 times closer) has 12 % of its pixels changed, nearly all by 1 or 2 of 255,
-  35 of 41 984 by 5 to 10. Two others change by 1 at most, three not at all. I did not trace why this tile moves more than its heights do.
+  35 of 41 984 by 5 to 10. Two others change by 1 at most, three not at all. Why: the water, see the end.
 - **Not yet the same on every device:** worlds made on the graphics card, and what stands under "Left for later".
 
 ## Commits
@@ -84,7 +87,7 @@ They replace those of `../refactor-r1.5-sw1-2026-12-23/merge/README.md`.
 244 calls, each in the guard's `ALLOWED` with its reason: they draw, measure or talk. The large ones: `render.rs` 109, the printing tools, the readouts under the pointer,
 the assistant's place facts, the delta arms (towns read the river without them).
 
-**Left for later, because the map-look lane has these files:**
+**Left for later, because the map-look lane has these files (done since, see the end):**
 
 | File | Calls | What |
 |---|---|---|
@@ -159,7 +162,71 @@ engine, peak law: base and exponent swapped	control green(432)	mutant red	KILLED
 
 ## Texts due
 
-- `STATUS.md`: *FX-10d is built: terrain, erosion, engine, spatial, gpu, urban and the world-shaping part of the app use our own maths; 236 calls; town rules 32; the guard holds every crate.*
-- `OUTSTANDING_WORK.md`: strike FX-10d; new line: *`amplify.rs` (10) and `render.rs::keep_maar_lakes` to our own maths once the map-look lane is in; `js_exp2` and `js_tanh` needed.*
-  The small find about clippy's `disallowed-methods` can be closed.
-- `REFACTOR_PLAN.md`: the reference values above.
+- `STATUS.md`: *FX-10d is built: every call that shapes a world on the processor uses our own maths (248 calls); town rules 32; the guard holds every crate.*
+- `OUTSTANDING_WORK.md`: strike FX-10d. The small find about clippy's `disallowed-methods` can be closed.
+- `REFACTOR_PLAN.md`: the reference values of the last section.
+
+## On the joined tree
+
+`357c950ec` joins `claude/codebase-refactor` (`ccb13e7e1`). Three conflicts: the distances of `edifice_pits.rs` keep both the wrap over the date line and our hypot; `g1_baseline.rs`
+has the other side's planet rows, my four 800 km rows and six hashes taken again; two line pins. The new code of the look and the switches brought no call the guard objects to, but one in `amplify.rs`.
+
+| Commit | What | Calls |
+|---|---|---|
+| `6db408f21` | `keep_maar_lakes`: which cells of a maar's crater stay lake; towns read it | 1 |
+| `200829514` | `amplify.rs`: the detail between the cells. `js_tanh` is new, V8's own (0 of 300 008 arguments differ from `node`, std on 52 498; `tools/tanh.js`); `2^x` is `js_pow(2, x)` | 11 |
+
+**No call that shapes a world on the processor is left on the platform's maths.** The rest of `render.rs` and `lod_bridge.rs` draws only and stays: no key, save or comparison reads a tile's pixels,
+so two devices may differ by a colour step. The guard names `render.rs` function by function now, so a new call there is seen. Shaders stay as they are.
+
+### Why one tile changed more than its heights: the water
+
+`tools/tile.sh`, on the new look, seed 810621 at 800 km: the tile drawn with each grid of the world as it was with the platform's `pow`. 16 times closer, pixels that differ, those by 5 or more, the largest step:
+
+| Everything as before | Only the heights | Only temperature, or rain | **Only the discharge** |
+|---|---|---|---|
+| 5 308, 88, 11 | 378, 0, 1 | 0 | **5 013, 88, 11** |
+
+So it is still there on the new look, and it is the wetness of the ground, read from the discharge. **A last digit in a height can turn the way of the water** where two neighbours lie equally low: on this world 446 of
+2.7 million cells have a discharge that differs by more than a tenth, 61 of them streams of 100 cells of catchment and more, the largest 929 (the world's largest river has 877 000). Where a stream takes another way its bed
+follows: 229 cells moved by over 10 cm, one by over 1 m (1.6 m). The 20 worlds above have the same in small: rivers, as cells of the river mask, did not change on any. It is a tie decided the other way, no worse and no better.
+
+### Values in force
+
+They replace those of `../refactor-r1.5-merge8-2026-12-23/README.md`.
+
+| Gate | Value | |
+|---|---|---|
+| GT-bench CPU | `terrain=497ed02ddc9fcb5f civ=6d83c248aadf3130`, 45 towns, 65 ways | civ as before |
+| GT-bench GPU (this PC's card) | `terrain=bd6bd09d1e6d0bc5 civ=e5c247c04553aad8`, 44 towns, 59 ways | civ as before |
+| GT-bench planet | `terrain=17b3cd2ee56a27e3 civ=ee0ceb94b94db41b`, 52 towns, 76 ways | both moved |
+| GT-lod | `296c00d982b043e5` | |
+| GT-export, GT-info | `f2b53354744fe1e3`, `dd24cce54575b57a` | unchanged |
+| GT-world | `joined/world_lines.txt`, 56 of 1 897 lines moved, the same eight names as above | |
+| GT-coast | `joined/coast_digests.txt`, 38 of 90 moved against `../refactor-r1.5-seam-on-2026-12-23/coast_digests.txt` | |
+| GT-base, GT-trace, knowledge fixtures | in the tree | |
+
+All of it was already so at the join: `keep_maar_lakes` and `amplify.rs` moved none of these values.
+
+### One planet where it can be seen
+
+GT-bench's planet (seed 12345, 2 048 cells, 19.6 km a cell), the same program with the platform's `pow` and with ours. **`pow` in erosion alone explains the whole difference:** with the platform's `pow` put back, the program gives
+the old digests of the join, terrain and civ.
+
+- **Two large rivers run one cell aside for two or three cells** (at column 415 instead of 416, rows 7 to 9; round 384, 99), and a smaller one round 138, 20. The bed goes with them, so single cells there differ by 80 to 520 m: 251 cells by over 1 m,
+  10 by over 100 m, of 2.1 million.
+- **One road of 76 takes a course at most one cell aside.** All 52 places keep their cell, name, kind and people; their stored suitability moves in the sixth to fourth digit, which is what else the civ digest reads.
+- Seven more worlds of the joined tree compared the same way (four planets of 1 024 cells, 800, 1 200 and 3 200 km) and a planet of 2 048 cells with other settings: no river cell, place, road, lane or plan moves.
+
+So over 29 comparisons a river or a road moved on one. It is again a tie decided the other way. **This goes beyond last digits and came to light after the erosion commit was in; the owner has not seen it.**
+
+### Gates on `200829514`
+
+| Gate | Result |
+|---|---|
+| All tests of 14 crates | 7 315 passed, 0 failed, 257 ignored |
+| Stage graph; stage records, with trace; layering | 15; 13; 13 passed |
+| `fh_r2`, `g1`; knowledge | 7; 6; 18 passed |
+| GT-save, io and app route | 4 passed; probe 6 of 6, then 1 passed |
+| Clippy against SW-1's check | 987 against 987, no error; the one new line of mine (`tanh.rs`) is mended in the commit after, `x = x * y` to `x *= y`; jsmath's tests run again |
+| Tile time, before and after `amplify.rs`, twice in turn on a busy PC | no difference established (800 km, 16 times closer: 30.9 and 30.0 ms before, 30.6 and 31.4 after) |
