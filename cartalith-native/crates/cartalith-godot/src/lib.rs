@@ -10,6 +10,7 @@
 //! "Rust never touches the scene tree... only `cartalith-godot` may depend
 //! on `gdext`."
 
+use cartalith_jsmath::js_hypot;
 use cartalith_engine::staleness::{pipeline_stage_graph, recompute_stale, PipelineStage};
 use cartalith_engine::{generate_terrain, WorldParams, WorldStructureParams};
 use godot::classes::image::Format;
@@ -5266,7 +5267,7 @@ fn coarse_ocean_wind_fields(
         .zip(cur.v.iter())
         .zip(cur.ocean.iter())
         .filter(|&(_, &o)| o != 0)
-        .map(|((&u, &v), _)| (u as f64).hypot(v as f64))
+        .map(|((&u, &v), _)| js_hypot(u as f64, v as f64))
         .fold(1e-6_f64, f64::max);
     let ocean_field = cartalith_civ::JpCoarseField { ww, wh, u: cur.u, v: cur.v, max_speed: ocean_max_speed };
 

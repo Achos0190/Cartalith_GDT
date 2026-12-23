@@ -58,7 +58,7 @@ pub fn hydraulic_full_width(q: f64, q_max: f64, w_max: f64) -> Option<f64> {
     if !(q.is_finite() && q > 0.0 && q_max.is_finite() && q_max > 0.0 && w_max.is_finite() && w_max > 0.0) {
         return None;
     }
-    Some(w_max * (q / q_max).min(1.0).powf(HYDRAULIC_B))
+    Some(w_max * cartalith_jsmath::js_pow((q / q_max).min(1.0), HYDRAULIC_B))
 }
 
 /// The largest finite positive discharge over every drawn point, the `Q_max`

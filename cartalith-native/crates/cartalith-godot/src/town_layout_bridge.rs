@@ -26,6 +26,7 @@
 //! caused it (`annotation_undo::AnnoEntry::towns`). So undoing the placement that froze a town unfreezes it, and a
 //! re-lay with all its moved pins, labels and icons undoes in one step.
 
+use cartalith_jsmath::js_hypot;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -525,7 +526,7 @@ impl WorldGen {
                     Some(l) => (self.town_grid(l, s.placement.x, s.placement.y, UVec2 { x: l.wm / 2.0, y: l.hm / 2.0 }), l.wm.max(l.hm)),
                     None => town_centre((s.placement.x, s.placement.y), self.town_origin(s)),
                 };
-                let d = (gx - c.0).hypot(gy - c.1) * mpc;
+                let d = js_hypot(gx - c.0, gy - c.1) * mpc;
                 (d <= TOWN_RADIUS_M.max(long / 2.0)).then_some((i, d))
             })
             .min_by(|a, b| a.1.total_cmp(&b.1).then(a.0.cmp(&b.0)))

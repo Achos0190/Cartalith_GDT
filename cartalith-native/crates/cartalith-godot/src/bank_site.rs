@@ -27,6 +27,7 @@
 //! Must never move a settlement's cell, and must never answer a point in open
 //! water or inside a drawn stroke.
 
+use cartalith_jsmath::{js_atan2, js_cos, js_hypot, js_sin};
 use std::collections::HashMap;
 
 use godot::prelude::*;
@@ -137,7 +138,7 @@ impl StrokeIndex {
                     // Run length to each point, cells.
                     let mut at = vec![0.0f64; r.pts.len()];
                     for i in 1..r.pts.len() {
-                        at[i] = at[i - 1] + f64::from(r.pts[i].0 - r.pts[i - 1].0).hypot(f64::from(r.pts[i].1 - r.pts[i - 1].1));
+                        at[i] = at[i - 1] + js_hypot(f64::from(r.pts[i].0 - r.pts[i - 1].0), f64::from(r.pts[i].1 - r.pts[i - 1].1));
                     }
                     (0..r.widths.len().min(at.len()))
                         .map(|i| {
@@ -181,7 +182,7 @@ fn segment_hit(geom: &RiverGeometry, ri: u32, i: u32, p: (f64, f64)) -> Hit {
     let l2 = dx * dx + dy * dy;
     let t = if l2 > 0.0 { (((p.0 - ax) * dx + (p.1 - ay) * dy) / l2).clamp(0.0, 1.0) } else { 0.0 };
     let foot = (ax + t * dx, ay + t * dy);
-    let d = (p.0 - foot.0).hypot(p.1 - foot.1);
+    let d = js_hypot(p.0 - foot.0, p.1 - foot.1);
     let n = if d > ON_LINE_EPS {
         ((p.0 - foot.0) / d, (p.1 - foot.1) / d)
     } else {
@@ -440,7 +441,7 @@ fn near_market(q: &BankQuery, m: (f64, f64)) -> Option<(f64, f64)> {
         let r = c * SEARCH_REACH * k as f64 / steps as f64;
         for j in 0..SEARCH_DIRS {
             let ang = j as f64 * std::f64::consts::TAU / SEARCH_DIRS as f64;
-            let p = (m.0 + r * ang.cos(), m.1 + r * ang.sin());
+            let p = (m.0 + r * js_cos(ang), m.1 + r * js_sin(ang));
             if clear(p) {
                 return Some(p);
             }
@@ -464,7 +465,7 @@ fn bank_point_at_gap(q: &BankQuery, centre: (f64, f64), market: Option<(f64, f64
         // nearest drawn river (Ruling HM). The search reaches as far as the
         // market is, plus the widest stroke.
         let m = market?;
-        let hit = q.index.nearest(q.geom, centre, (m.0 - centre.0).hypot(m.1 - centre.1) + q.wide)?;
+        let hit = q.index.nearest(q.geom, centre, js_hypot(m.0 - centre.0, m.1 - centre.1) + q.wide)?;
         let n = side_of(&hit, m).filter(|n| n.0 * hit.n.0 + n.1 * hit.n.1 < 0.0)?;
         let c = q.half(hit.point)? + q.gap;
         let p = (hit.foot.0 + n.0 * c, hit.foot.1 + n.1 * c);
@@ -484,14 +485,14 @@ fn bank_point_at_gap(q: &BankQuery, centre: (f64, f64), market: Option<(f64, f64
     if clear(p) {
         return Some(p);
     }
-    let (steps, start) = (8usize, n.1.atan2(n.0));
+    let (steps, start) = (8usize, js_atan2(n.1, n.0));
     for k in 1..=steps {
         let r = c * SEARCH_REACH * k as f64 / steps as f64;
         for j in 0..SEARCH_DIRS {
             // Alternate either way from the centre's own bank: 0, +1, -1, +2, ...
             let turn = if j % 2 == 1 { j.div_ceil(2) as f64 } else { -((j / 2) as f64) };
             let ang = start + turn * std::f64::consts::TAU / SEARCH_DIRS as f64;
-            let p = (centre.0 + r * ang.cos(), centre.1 + r * ang.sin());
+            let p = (centre.0 + r * js_cos(ang), centre.1 + r * js_sin(ang));
             if clear(p) {
                 return Some(p);
             }
@@ -600,7 +601,7 @@ pub fn origin_point(geom: &RiverGeometry, index: &StrokeIndex, dry: &dyn Fn(f64,
     let (hit, half) = q.covering(c)?;
     // Ruling HN: where a road reaches the bank.
     let reach = (half + q.gap) * SEARCH_REACH;
-    let off = |p: (f64, f64)| (p.0 - c.0).hypot(p.1 - c.1);
+    let off = |p: (f64, f64)| js_hypot(p.0 - c.0, p.1 - c.1);
     let landing = roads
         .iter()
         .filter_map(|r| r.iter().copied().find(|&p| dry(p.0, p.1) && q.covering(p).is_none()))
@@ -957,7 +958,7 @@ pub fn attach_ends(pts: &[(f64, f64)], ends: [Option<(f64, f64)>; 2], full: f64)
     }
     let mut along = vec![0.0; pts.len()];
     for i in 1..pts.len() {
-        along[i] = along[i - 1] + (pts[i].0 - pts[i - 1].0).hypot(pts[i].1 - pts[i - 1].1);
+        along[i] = along[i - 1] + js_hypot(pts[i].0 - pts[i - 1].0, pts[i].1 - pts[i - 1].1);
     }
     let len = along[pts.len() - 1];
     let full = full.min(len / 4.0);
@@ -1014,7 +1015,7 @@ fn finish_end(orig: &[(f64, f64)], moved: &[(f64, f64)], market: (f64, f64), zon
     let mut along = 0.0;
     let mut last = 0;
     for i in 1..moved.len() {
-        along += (orig[i].0 - orig[i - 1].0).hypot(orig[i].1 - orig[i - 1].1);
+        along += js_hypot(orig[i].0 - orig[i - 1].0, orig[i].1 - orig[i - 1].1);
         if along > zone {
             break;
         }
@@ -1030,7 +1031,7 @@ fn finish_end(orig: &[(f64, f64)], moved: &[(f64, f64)], market: (f64, f64), zon
     let own = count(orig);
     // It ends at the market, from the moved point nearest it, unless that leg crosses a drawn river; and the end as it
     // will be drawn may cross no river the way itself does not.
-    let d = |p: (f64, f64)| (p.0 - market.0).hypot(p.1 - market.1);
+    let d = |p: (f64, f64)| js_hypot(p.0 - market.0, p.1 - market.1);
     let k = (0..=last).min_by(|&x, &y| d(moved[x]).total_cmp(&d(moved[y]))).unwrap_or(0);
     let tail = moved[k];
     for o in out.iter_mut().take(k + 1) {
@@ -1053,7 +1054,7 @@ fn finish_end(orig: &[(f64, f64)], moved: &[(f64, f64)], market: (f64, f64), zon
     let mut landing = None;
     'walk: for j in 0..=last.min(orig.len() - 2) {
         let (p, q) = (orig[j], orig[j + 1]);
-        let n = (((q.0 - p.0).hypot(q.1 - p.1) / 0.05).ceil() as usize).clamp(1, 4000);
+        let n = ((js_hypot(q.0 - p.0, q.1 - p.1) / 0.05).ceil() as usize).clamp(1, 4000);
         for k in 0..=n {
             let x = (p.0 + (q.0 - p.0) * k as f64 / n as f64, p.1 + (q.1 - p.1) * k as f64 / n as f64);
             if !wet(x) {
@@ -1162,7 +1163,7 @@ impl WorldGen {
             civ.settlements
                 .iter()
                 .enumerate()
-                .map(|(i, s)| (i, (p.0 - s.placement.x as f64).hypot(p.1 - s.placement.y as f64)))
+                .map(|(i, s)| (i, js_hypot(p.0 - s.placement.x as f64, p.1 - s.placement.y as f64)))
                 .filter(|&(_, d)| d < eps)
                 .min_by(|x, y| x.1.total_cmp(&y.1))
                 .map(|(i, _)| i)

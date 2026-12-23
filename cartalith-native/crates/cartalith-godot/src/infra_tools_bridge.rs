@@ -77,6 +77,7 @@
 //! since all three are genuine, tested cost domains a journey may want, not
 //! UI-only labels.
 
+use cartalith_jsmath::js_hypot;
 use cartalith_civ::tools::{
     civ_commit_way, civ_commit_way_guided, civ_join_dijkstra_segs, ManualWay, ManualWayType, RouteContext, RouteGuide, RouteMode,
 };
@@ -945,7 +946,7 @@ pub(crate) fn leg_sections(line: &[(f64, f64)], controls: &[(f64, f64)]) -> Vec<
     for c in controls {
         let mut best = (f64::INFINITY, from);
         for (i, p) in line.iter().enumerate().skip(from) {
-            let d = (p.0 - c.0).hypot(p.1 - c.1);
+            let d = js_hypot(p.0 - c.0, p.1 - c.1);
             if d < best.0 {
                 best = (d, i);
             }
@@ -1070,7 +1071,7 @@ impl InfraTools {
         d.engine.finish(&mut dabs);
         d.push_dabs(&dabs);
         if let Some(raw) = d.last_raw {
-            let at_end = d.waypoints.last().is_some_and(|l| (l.0 - raw.0).hypot(l.1 - raw.1) < TAIL_EPS);
+            let at_end = d.waypoints.last().is_some_and(|l| js_hypot(l.0 - raw.0, l.1 - raw.1) < TAIL_EPS);
             if !at_end {
                 d.waypoints.push(raw);
             }
