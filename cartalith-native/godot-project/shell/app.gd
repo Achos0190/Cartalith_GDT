@@ -5590,8 +5590,7 @@ func _put_on_map(id: int) -> String:
 ## what did not fit. Two frames later, because the labelling pass that runs on the same signal adds rows.
 func _after_run(ok: bool) -> void:
 	_bookmarks_to_rows()
-	if bridge.regenerate_held():
-		right_dock_ctrl.close_waiting_list()
+	if bridge.regenerate_held():   # the waiting list ended with the world (`RightDock`, on `world_loaded`)
 		RegenerateCards.failed(self, bridge.regenerate_again)
 		return
 	if not ok or not bridge.last_run_kept:

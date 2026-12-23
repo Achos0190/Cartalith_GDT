@@ -759,6 +759,13 @@ func form() -> void:
 		await app._remount_composition()
 		await _frames(20)
 		_check("closed from behind EVENTS it stays closed", not app.right_dock_ctrl.waiting_list_open() and app._right_dock_scroll.is_visible_in_tree())
+		app.right_dock_ctrl.show_tab("ask")
+		app.open_waiting_list()
+		await app._remount_composition()
+		await _frames(20)
+		app.right_dock_ctrl.close_waiting_list()
+		_check("the tab from before the list comes back, also after a change", app.right_dock_ctrl.current_tab() == "ask", app.right_dock_ctrl.current_tab())
+		app.right_dock_ctrl.show_tab("inspect")
 	else:
 		app.right_dock_ctrl.close_waiting_list()
 	_check("no list, no ring", app.viewport.tool_overlay.place_ring == Vector2.INF)
@@ -806,6 +813,8 @@ func threed() -> void:
 		print("FLOW note threed needs a window")
 		return
 	await _waiting_world()
+	app.viewport.reset_view()   # from far above, where the camera has least room
+	await _frames()
 	app.viewport.set_3d(true)
 	await get_tree().create_timer(3.0).timeout
 	var v = app.viewport.view3d()

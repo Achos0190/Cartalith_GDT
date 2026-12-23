@@ -790,7 +790,6 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 		if RegenerateCards.shown_rows(bridge.regenerate_unfitted()).is_empty():
 			close_waiting_list()
 		_rebuild())
-	app.viewport.tool_overlay.set_place_ring(Vector2.INF)   # the map outlives a dock; its ring belongs to a list that is open
 	bridge.waiting_changed.connect(_refresh_waiting)
 	app.viewport.view_mode_changed.connect(_on_waiting_view_mode)
 	app.viewport.visibility_changed.connect(_refresh_waiting)
@@ -1677,8 +1676,6 @@ func close_waiting_list() -> void:
 		for c in box.get_children():
 			box.remove_child(c)
 			c.queue_free()
-	if _events_prev_tab == TAB_WAITING:   # closed from behind the EVENTS tab, which would come back to it
-		_events_prev_tab = _waiting_prev_tab
 	if _tab == TAB_WAITING:
 		_tab = _waiting_prev_tab
 		_apply_tab()
@@ -1705,8 +1702,6 @@ func import_waiting(d: Dictionary) -> void:
 	for i in 2:   # the new form has to be laid out: the list's sheet stands on another one
 		await app.get_tree().process_frame
 	_waiting_coming = {}
-	if bridge.regenerate_unfitted().is_empty() and not bridge.generating:
-		return
 	_waiting_chosen = d["chosen"]
 	_waiting_refused = d["refused"]
 	if d["front"] or DccTheme.is_phone():
@@ -1911,11 +1906,15 @@ func _waiting_move_map(at: Vector2) -> void:
 	if vp.is_3d():
 		vp.view3d().move_view_to(at, free.get_center())
 		_waiting_owed = true
-		for i in 3:   # each pass leaves a fraction of the last one's error
+		for i in 8:   # each pass leaves a fraction of the last one's error
 			await app.get_tree().process_frame
 			await app.get_tree().process_frame
 			if not vp.is_3d() or _waiting_places.get(_waiting_chosen, Vector2.INF) != at:
 				return   # out of 3D, or another row by now
+			if free.grow(-WAITING_EDGE).has_point(vp.view3d().project_cell(at)):
+				return
+			if i > 2:   # that camera does not leave the map: from far above, only nearer brings the place clear
+				vp.zoom_step(ViewportHost.ZOOM_BUTTON_STEP)
 			vp.view3d().move_view_to(at, free.get_center(), true)
 		return
 	_waiting_owed = false
