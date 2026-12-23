@@ -2050,7 +2050,9 @@ func _kill_tap_zoom() -> void:
 ## name in the part of the map its own window leaves free (`label_manager_window.gd::_seek`). `Vector2.INF`, the
 ## default, is the centre, so every other caller is unchanged. Either way the map is kept covering the node
 ## (`_keep_map_covering`), so the cell may land short of `at` near a world edge; `grid_to_view` says where it is.
-func move_view_to(gx: float, gy: float, at: Vector2 = Vector2.INF) -> void:
+## `within` (this node's coordinates; the whole node when empty) is all the map has to cover: where a dock or a sheet lies over
+## the rest, no void can show there, and holding the map to it would hold a place under the sheet (the waiting list, FX-08c).
+func move_view_to(gx: float, gy: float, at: Vector2 = Vector2.INF, within := Rect2()) -> void:
 	var rect: Rect2 = overlay.displayed_rect()
 	if rect.size.x <= 0.0:
 		return
@@ -2060,7 +2062,8 @@ func move_view_to(gx: float, gy: float, at: Vector2 = Vector2.INF) -> void:
 	var local := rect.position + Vector2((gx + 0.5) / float(g.x), (gy + 0.5) / float(g.y)) * rect.size
 	## The plate (map plus frame, Ruling LA (a)) is what may cover the view: a town in the map's edge cells can be
 	## brought nearer the centre, with the frame beside it, rather than stopping at the map's own edge.
-	_camera.position = _keep_map_covering((size * 0.5 if at == Vector2.INF else at) - local * _zoom, _plate_rect(rect))
+	_camera.position = _keep_map_covering((size * 0.5 if at == Vector2.INF else at) - local * _zoom, _plate_rect(rect),
+		within if within.has_area() else Rect2(Vector2.ZERO, size))
 	_update_lod()
 
 
@@ -2163,15 +2166,16 @@ func _draw_plate_frame() -> void:
 ## user's own pan, pinch and wheel zoom stay unclamped, exactly as before, so the view can still be dragged
 ## past an edge on purpose. `rect` is the plate in the camera's own space (`_plate_rect`: the map plus the frame drawn
 ## outside it since Ruling LA (a); the map alone without a frame), so the frame may show but never the void past it.
-func _keep_map_covering(pos: Vector2, rect: Rect2) -> Vector2:
+## `area` is what has to stay covered, the node or a part of it.
+func _keep_map_covering(pos: Vector2, rect: Rect2, area: Rect2) -> Vector2:
 	var out := pos
 	for axis in 2:
 		var lo: float = rect.position[axis] * _zoom   # the map's near edge with the camera at offset 0
 		var span: float = rect.size[axis] * _zoom
-		if span >= size[axis]:
-			## Near edge must not pass the node's near edge (pos + lo <= 0); far edge must not stop short of the
-			## node's far edge (pos + lo + span >= size).
-			out[axis] = clampf(pos[axis], size[axis] - lo - span, -lo)
+		if span >= area.size[axis]:
+			## Near edge must not pass the area's near edge (pos + lo <= start); far edge must not stop short of the
+			## area's far edge (pos + lo + span >= end).
+			out[axis] = clampf(pos[axis], area.end[axis] - lo - span, area.position[axis] - lo)
 	return out
 
 ## `_viewFill()` (reference 13294) -- the default/reset view, which in this app

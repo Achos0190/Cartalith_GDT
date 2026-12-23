@@ -1148,7 +1148,8 @@ const RegenerateCards := preload("res://shell/regenerate_cards.gd")
 ## two rows with their buttons; the share keeps a small phone's map.
 const WAITING_SHEET_DP := 300.0
 const WAITING_SHEET_SHARE := 0.4
-## Clear of the edge of the free part of the map, px, for a place that is shown (`_show_waiting_place`). A judgement.
+## Clear of the edge of the free part of the map, px, for a place that is shown (`_waiting_move_map`): the ring and a little; a
+## quarter of a very small part. As much void can show there beside a place at the world's own edge. A judgement.
 const WAITING_EDGE := 24.0
 var _waiting_on := false
 var _waiting_frame: VBoxContainer   ## The tab's frame, built on first use, kept (hidden) after.
@@ -1841,8 +1842,8 @@ func _put_waiting(id: int) -> void:
 		_waiting_refused[id] = why
 	_refresh_waiting()
 
-## FX-08c. A row was pressed: rings the place on the map and brings it into the part of the map that nothing covers, nearer
-## only as far as that needs (a whole map has nowhere to move to). Never selects anything.
+## FX-08c. A row was pressed: rings the place on the map and brings it into the part of the map that nothing covers, at the
+## zoom the user has. Never selects anything.
 func _show_waiting_place(r: Dictionary) -> void:
 	var at := RegenerateCards.place_of(bridge, r)
 	if at == Vector2.INF:
@@ -1862,14 +1863,17 @@ func _waiting_free_map() -> Rect2:
 	if DccTheme.is_phone() and not app.phone_is_landscape():
 		free.end.y = minf(free.end.y, dock.position.y)
 	else:
-		free.end.x = minf(free.end.x, dock.position.x)   # the tablet's floating dock lies over the map
+		free.end.x = minf(free.end.x, dock.position.x)   # the tablet's floating docks lie over the map
+		if app.left_dock.is_visible_in_tree():
+			free = free.grow_side(SIDE_LEFT, -maxf(0.0, app.left_dock.get_global_rect().end.x - free.position.x))
 	free.position -= vp.global_position
 	return free
 
-## FX-08c. The point of the map in the middle of the view, in cells: what a change of the view's size keeps in place.
+## FX-08c. The point in the middle of the view, in cells: what a change of the view's size keeps in place. Beside the map as
+## well, unlike `grid_at_view_centre()`: a place that is shown over a sheet can leave the middle there. `INF` without a map.
 func _map_centre() -> Vector2:
-	var c: Dictionary = app.viewport.grid_at_view_centre()
-	return Vector2(c["gx"], c["gy"]) if c["valid"] else Vector2.INF
+	var o: Vector2 = app.viewport.grid_to_view(0.0, 0.0)
+	return Vector2.INF if o == Vector2.INF else (app.viewport.size * 0.5 - o) / (app.viewport.grid_to_view(1.0, 1.0) - o)
 
 ## FX-08c. Moves the map so that the point `at` lies in its free part.
 func _waiting_bring(at: Vector2) -> void:
@@ -1881,11 +1885,10 @@ func _waiting_move_map(at: Vector2) -> void:
 	if vp.is_3d():
 		return
 	var free := _waiting_free_map()
-	for i in 12:   # a guard; two or three steps bring any place clear
-		vp.move_view_to(at.x - 0.5, at.y - 0.5, free.get_center())   # it centres a cell
-		if free.grow(-WAITING_EDGE).has_point(vp.grid_to_view(at.x, at.y)):
-			return
-		vp.zoom_step(ViewportHost.ZOOM_BUTTON_STEP)
+	if not free.has_area():
+		free = Rect2(Vector2.ZERO, vp.size)
+	var edge := minf(WAITING_EDGE, minf(free.size.x, free.size.y) * 0.25)
+	vp.move_view_to(at.x - 0.5, at.y - 0.5, free.get_center(), free.grow(-edge))   # it centres a cell
 
 ## FX-08c. The chosen row and the ring that goes with it, always written together.
 func _choose_waiting(row_key: String, at: Vector2) -> void:

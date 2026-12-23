@@ -13,6 +13,7 @@ extends Node
 ##   marks     the rows of icons and points of interest follow their own mark, or show nothing
 ##   turned    a turned map has nothing new waiting, so the list stays shut
 ##   form      the shell changes its form with the list open: tablet to phone and back, a desktop mounted again
+##   small     little map left: small phones, a tablet with both docks over the map
 ##   fail      a run that fails: the card, the empty map, the question before opening and before closing, and generating
 ##             again brings the project back
 ##   center    "Center landmasses" twice: the question, the offer to regenerate, the shell's own points turned
@@ -34,7 +35,7 @@ const Finger := preload("res://_finger_helper.gd")
 const Cards := preload("res://shell/regenerate_cards.gd")
 const SEED := 24601
 const KM := 800.0
-const LEGS := ["same", "ask", "waiting", "beside", "marks", "turned", "form", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old"]
+const LEGS := ["same", "ask", "waiting", "beside", "marks", "turned", "form", "small", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old"]
 
 var app: Node
 var bridge: EngineBridge
@@ -209,6 +210,7 @@ func _idle() -> void:
 
 ## WORLD ▸ Generate brought up, the way each form shows it; its Generate button.
 func _generate_button() -> Button:
+	ww = app._world_workspace()   # another one after a change of form
 	app.select_domain_mode("world", "a")
 	await _frames()
 	if DccTheme.is_phone():
@@ -443,6 +445,8 @@ func _free_map() -> Rect2:
 		r.end.y = minf(r.end.y, dock.position.y)
 	else:
 		r.end.x = minf(r.end.x, dock.position.x)
+		if app.left_dock.is_visible_in_tree():   # the tablet's, when it floats over the map
+			r = r.grow_side(SIDE_LEFT, -maxf(0.0, _rect(app.left_dock).end.x - r.position.x))
 	return r
 
 ## One pointer or finger on the map from `a` to `b` (the same point is a click), as the form sends it.
@@ -755,6 +759,43 @@ func form() -> void:
 	else:
 		app.right_dock_ctrl.close_waiting_list()
 	_check("no list, no ring", app.viewport.tool_overlay.place_ring == Vector2.INF)
+
+## Checker's faults 6 and 7: with little map left a press zoomed far in and still showed nothing, and a pinned left dock hid the place.
+func small() -> void:
+	await _waiting_world()
+	var home := _vp.size
+	var rd = app.right_dock_ctrl
+	rd.close_waiting_list()
+	if DccTheme.is_phone():
+		app.select_domain_mode("civilization", "settlements")
+	for s in [Vector2i(320, 568), Vector2i(568, 320), Vector2i(360, 640)] if DccTheme.is_phone() else ([Vector2i(1000, 700), Vector2i(920, 640)] if _touch else [Vector2i(1024, 600), home]):
+		await _resize(s)
+		rd = app.right_dock_ctrl   # another bar at this width is another dock
+		app.open_waiting_list()
+		await get_tree().create_timer(0.8).timeout
+		if _touch and not DccTheme.is_phone():
+			if app.is_dock_collapsed("left"):
+				app._toggle_dock(true)
+			app._left_pin.button_pressed = true
+			await _frames(10)
+		var free := _free_map()
+		var rows := Cards.shown_rows(bridge.regenerate_unfitted()).filter(func(r): return r["kind"] == "place")
+		for zoomed in [false, true]:
+			app.viewport.reset_view()
+			if zoomed:
+				app.viewport.zoom_step(12.0)
+			await _frames(4)
+			var z: float = app.viewport.zoom()
+			var off := []
+			for r in rows:
+				rd._show_waiting_place(r)
+				if not free.has_point(_at(r["x"], r["y"])):
+					off.append([r["name"], _at(r["x"], r["y"])])
+			_check("%s, zoom %.1f: every place on the free map, at the zoom the user has" % [s, z], off.is_empty() and is_equal_approx(app.viewport.zoom(), z), [off.size(), rows.size(), off.slice(0, 2), free, app.viewport.zoom()])
+		if _touch and not DccTheme.is_phone():
+			app._left_pin.button_pressed = false
+		rd.close_waiting_list()
+	await _resize(home)
 
 ## Checker's fault 3: the cells in the rows turn with the map, and made every row look new.
 func turned() -> void:
