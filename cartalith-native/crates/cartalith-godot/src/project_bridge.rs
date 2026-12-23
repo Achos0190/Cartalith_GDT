@@ -1547,6 +1547,10 @@ struct LabelsDoc {
     /// opens exactly as before; omitted when nothing is set, so a save that never touched it is byte-identical.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     style: Option<label_bridge::style::StyleDoc>,
+    /// OG-11d: [`label_bridge::LabelBridge::joined_lakes`]. Written on planets only and omitted when `false`; absent in
+    /// every archive written before 2026-12-23, whose lakes keep the names they had.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    joined_lakes: bool,
 }
 
 /// One override over a generated label: its `auto_key`, whether it is hidden, and the edited label.
@@ -1558,6 +1562,45 @@ struct AutoOverrideDto {
     hidden: bool,
     #[serde(default)]
     label: LabelDto,
+    /// OG-11d: [`label_bridge::AutoOverride::quiet`], `[x, y]`. Omitted unless it is set; a reader that drops it shows the
+    /// edit where it stands now, and loses nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    quiet: Option<(f64, f64)>,
+}
+
+/// The labels document of `l`, `None` when there is nothing to save. The gate asks the whole store: a world whose only
+/// labels are edits over generated ones must still save them, one whose only label change is a style (LM-3) must save that,
+/// and a planet says how its lakes are counted.
+fn labels_to_doc(l: &label_bridge::LabelBridge, world: bool) -> Option<LabelsDoc> {
+    let style = label_bridge::style::StyleDoc::from_store(&l.style, &l.typography);
+    let joined_lakes = world && l.joined_lakes;
+    (!l.labels.is_empty() || !l.overrides.is_empty() || style.is_some() || joined_lakes).then(|| LabelsDoc {
+        labels: l.labels.iter().map(label_to_dto).collect(),
+        auto_overrides: (l.overrides.iter()).map(|(k, o)| AutoOverrideDto { key: k.clone(), hidden: o.hidden, label: label_to_dto(&o.label), quiet: o.quiet }).collect(),
+        style,
+        joined_lakes,
+    })
+}
+
+/// The label store a labels document holds, the reverse of [`labels_to_doc`].
+fn labels_from_doc(doc: LabelsDoc) -> label_bridge::LabelBridge {
+    let mut bridge = label_bridge::LabelBridge::new();
+    bridge.labels = doc.labels.iter().map(label_from_dto).collect();
+    let edit = |d: &AutoOverrideDto| label_bridge::AutoOverride { label: label_from_dto(&d.label), hidden: d.hidden, quiet: d.quiet };
+    bridge.overrides = doc.auto_overrides.iter().map(|d| (d.key.clone(), edit(d))).collect();
+    // LM-3: the style store and the class slots it saved (the shipped table when the member is absent).
+    if let Some(s) = doc.style {
+        (bridge.style, bridge.typography) = s.into_store();
+    }
+    bridge.joined_lakes = doc.joined_lakes;
+    bridge
+}
+
+/// A planet's label store through its saved document and back, for the tests of `label_bridge`.
+#[cfg(test)]
+pub(crate) fn labels_saved_and_opened(l: &label_bridge::LabelBridge) -> label_bridge::LabelBridge {
+    let text = serde_json::to_string(&labels_to_doc(l, true)).unwrap();
+    labels_from_doc(serde_json::from_str(&text).unwrap())
 }
 
 /// The saved form of a hand-placed or overridden map label. Must carry every field [`label_from_dto`] reads back, apart
@@ -4267,23 +4310,8 @@ impl WorldGen {
             }
         }
 
-        // The gate asks the whole store: a world whose only labels are edits over generated ones must still save them, and
-        // (LM-3) a world whose only label change is a style must save that.
-        let style_doc = self.labels.as_ref().and_then(|l| label_bridge::style::StyleDoc::from_store(&l.style, &l.typography));
-        if let Some(labels) = self.labels.as_ref().filter(|l| !l.labels.is_empty() || !l.overrides.is_empty() || style_doc.is_some()) {
-            insert_doc(
-                &mut documents,
-                SLOT_LABELS,
-                &LabelsDoc {
-                    labels: labels.labels.iter().map(label_to_dto).collect(),
-                    auto_overrides: labels
-                        .overrides
-                        .iter()
-                        .map(|(k, o)| AutoOverrideDto { key: k.clone(), hidden: o.hidden, label: label_to_dto(&o.label) })
-                        .collect(),
-                    style: style_doc,
-                },
-            );
+        if let Some(doc) = self.labels.as_ref().and_then(|l| labels_to_doc(l, self.world)) {
+            insert_doc(&mut documents, SLOT_LABELS, &doc);
         }
 
         if let Some(icons) = self.icons.as_ref().filter(|i| !i.icons.is_empty()) {
@@ -4818,18 +4846,7 @@ impl WorldGen {
         }
 
         if let Some(Ok(doc)) = data.parse::<LabelsDoc>(SLOT_LABELS) {
-            let mut bridge = label_bridge::LabelBridge::new();
-            bridge.labels = doc.labels.iter().map(label_from_dto).collect();
-            bridge.overrides = doc
-                .auto_overrides
-                .iter()
-                .map(|d| (d.key.clone(), label_bridge::AutoOverride { label: label_from_dto(&d.label), hidden: d.hidden }))
-                .collect();
-            // LM-3: the style store and the class slots it saved (the shipped table when the member is absent).
-            if let Some(s) = doc.style.clone() {
-                (bridge.style, bridge.typography) = s.into_store();
-            }
-            self.labels = Some(bridge);
+            self.labels = Some(labels_from_doc(doc));
             restored.push("labels");
         }
         // Ruling IF part 3: a world saved with no hand-placed label and no edit over a generated one writes no labels
@@ -4838,7 +4855,7 @@ impl WorldGen {
         // beside that sentence (frame `docs/evidence/labels-leftovers-2026-11-29/stale_before/desktop_01_reopened_labels.png`).
         // A world is open here, so it gets the empty bridge `absorb` gives a generated one. Must never replace a restored one.
         if self.labels.is_none() {
-            self.labels = Some(label_bridge::LabelBridge::new());
+            self.labels = Some(labels_from_doc(LabelsDoc::default()));
         }
 
         if let Some(Ok(doc)) = data.parse::<IconsDoc>(SLOT_ICONS) {
@@ -10157,8 +10174,9 @@ mod tests {
         lb.size = 22.0;
         let doc = LabelsDoc {
             labels: vec![],
-            auto_overrides: vec![AutoOverrideDto { key: "settlement|Auto|5.00|0.00".into(), hidden: true, label: label_to_dto(&lb) }],
+            auto_overrides: vec![AutoOverrideDto { key: "settlement|Auto|5.00|0.00".into(), hidden: true, label: label_to_dto(&lb), quiet: None }],
             style: None,
+            joined_lakes: false,
         };
         let back: LabelsDoc = serde_json::from_str(&serde_json::to_string(&doc).unwrap()).unwrap();
         assert_eq!(back.auto_overrides.len(), 1);
@@ -10182,7 +10200,7 @@ mod tests {
         assert_eq!(serde_json::to_string(&doc).unwrap(), old, "an old document re-serialises byte-identically");
         let mut lb = label_from_dto(&doc.labels[0]);
         lb.hidden = true;
-        let hid = LabelsDoc { labels: vec![label_to_dto(&lb)], auto_overrides: vec![], style: None };
+        let hid = LabelsDoc { labels: vec![label_to_dto(&lb)], auto_overrides: vec![], style: None, joined_lakes: false };
         let text = serde_json::to_string(&hid).unwrap();
         assert!(text.contains(r#""hidden":true"#), "{text}");
         let back: LabelsDoc = serde_json::from_str(&text).unwrap();
@@ -10205,7 +10223,7 @@ mod tests {
         let mut st = LabelStyleStore::default();
         st.set_style("river", "color", StyleValue::Text("#7fb0cc".into()), &mut typo).unwrap();
         st.set_style("settlement", "size", StyleValue::Num(15.0), &mut typo).unwrap();
-        let with = LabelsDoc { labels: vec![], auto_overrides: vec![], style: StyleDoc::from_store(&st, &typo) };
+        let with = LabelsDoc { labels: vec![], auto_overrides: vec![], style: StyleDoc::from_store(&st, &typo), joined_lakes: false };
         let text = serde_json::to_string(&with).unwrap();
         assert!(text.contains(r##""style":{"v":1,"classes":{"settlement":{"size":15.0}},"kinds":{"river":{"color":"#7fb0cc"}}}"##), "{text}");
         let back: LabelsDoc = serde_json::from_str(&text).unwrap();

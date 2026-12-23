@@ -1,0 +1,117 @@
+== wide_new
+seed 1 sea -0.05: 25 lakes (22 on the changed world), lost [], on another lake []
+seed 1 sea -0.02: 25 lakes (21 on the changed world), lost [], on another lake []
+seed 1 sea +0.02: 25 lakes (16 on the changed world), lost [], on another lake []
+seed 1 sea +0.05: 25 lakes (15 on the changed world), lost [], on another lake []
+seed 2 sea -0.05: 13 lakes (11 on the changed world), lost [], on another lake []
+seed 2 sea -0.02: 13 lakes (12 on the changed world), lost [], on another lake []
+seed 2 sea +0.02: 13 lakes (12 on the changed world), lost [], on another lake []
+seed 2 sea +0.05: 13 lakes (9 on the changed world), lost [], on another lake []
+seed 3 sea -0.05: 23 lakes (27 on the changed world), lost [], on another lake []
+seed 3 sea -0.02: 23 lakes (26 on the changed world), lost [], on another lake []
+seed 3 sea +0.02: 23 lakes (17 on the changed world), lost [], on another lake []
+seed 3 sea +0.05: 23 lakes (20 on the changed world), lost [], on another lake []
+seed 4 sea -0.05: 9 lakes (20 on the changed world), lost [], on another lake []
+seed 4 sea -0.02: 9 lakes (11 on the changed world), lost [], on another lake []
+seed 4 sea +0.02: 9 lakes (7 on the changed world), lost [], on another lake []
+seed 4 sea +0.05: 9 lakes (9 on the changed world), lost [], on another lake []
+seed 5 sea -0.05: 25 lakes (27 on the changed world), lost [], on another lake []
+seed 5 sea -0.02: 25 lakes (23 on the changed world), lost [], on another lake []
+seed 5 sea +0.02: 25 lakes (24 on the changed world), lost [], on another lake []
+seed 5 sea +0.05: 25 lakes (20 on the changed world), lost [], on another lake []
+seed 6 sea -0.05: 4 lakes (14 on the changed world), lost [], on another lake []
+seed 6 sea -0.02: 4 lakes (6 on the changed world), lost [], on another lake []
+seed 6 sea +0.02: 4 lakes (4 on the changed world), lost [], on another lake []
+seed 6 sea +0.05: 4 lakes (3 on the changed world), lost [], on another lake []
+seed 7 sea -0.05: 21 lakes (21 on the changed world), lost [], on another lake []
+seed 7 sea -0.02: 21 lakes (21 on the changed world), lost [], on another lake []
+seed 7 sea +0.02: 21 lakes (20 on the changed world), lost [], on another lake []
+seed 7 sea +0.05: 21 lakes (18 on the changed world), lost [], on another lake []
+seed 8 sea -0.05: 13 lakes (19 on the changed world), lost [], on another lake []
+seed 8 sea -0.02: 13 lakes (16 on the changed world), lost [], on another lake []
+seed 8 sea +0.02: 13 lakes (14 on the changed world), lost [], on another lake []
+seed 8 sea +0.05: 13 lakes (14 on the changed world), lost [], on another lake []
+seed 9 sea -0.05: 15 lakes (14 on the changed world), lost [], on another lake []
+seed 9 sea -0.02: 15 lakes (16 on the changed world), lost [], on another lake []
+seed 9 sea +0.02: 15 lakes (13 on the changed world), lost [], on another lake []
+seed 9 sea +0.05: 15 lakes (11 on the changed world), lost [], on another lake []
+seed 10 sea -0.05: 7 lakes (11 on the changed world), lost [], on another lake []
+seed 10 sea -0.02: 7 lakes (8 on the changed world), lost [], on another lake []
+seed 10 sea +0.02: 7 lakes (6 on the changed world), lost [], on another lake []
+seed 10 sea +0.05: 7 lakes (4 on the changed world), lost [], on another lake []
+seed 11 sea -0.05: 10 lakes (10 on the changed world), lost [], on another lake []
+seed 11 sea -0.02: 10 lakes (11 on the changed world), lost [], on another lake []
+seed 11 sea +0.02: 10 lakes (10 on the changed world), lost [], on another lake []
+seed 11 sea +0.05: 10 lakes (10 on the changed world), lost [], on another lake []
+seed 12 sea -0.05: 3 lakes (3 on the changed world), lost [], on another lake []
+seed 12 sea -0.02: 3 lakes (3 on the changed world), lost [], on another lake []
+seed 12 sea +0.02: 3 lakes (3 on the changed world), lost [], on another lake []
+seed 12 sea +0.05: 3 lakes (3 on the changed world), lost [], on another lake []
+== half_new
+seed 1 sea -0.05: 25 lakes (22 on the changed world), lost [], on another lake []
+seed 1 sea -0.02: 25 lakes (21 on the changed world), lost [], on another lake []
+seed 1 sea +0.02: 25 lakes (16 on the changed world), lost [], on another lake []
+seed 1 sea +0.05: 25 lakes (15 on the changed world), lost [], on another lake []
+seed 2 sea -0.05: 13 lakes (11 on the changed world), lost [], on another lake []
+seed 2 sea -0.02: 13 lakes (12 on the changed world), lost [], on another lake []
+seed 2 sea +0.02: 13 lakes (12 on the changed world), lost [], on another lake []
+seed 2 sea +0.05: 13 lakes (9 on the changed world), lost [], on another lake []
+seed 3 sea -0.05: 23 lakes (27 on the changed world), lost [], on another lake []
+seed 3 sea -0.02: 23 lakes (26 on the changed world), lost [], on another lake []
+seed 3 sea +0.02: 23 lakes (17 on the changed world), lost [], on another lake []
+seed 3 sea +0.05: 23 lakes (20 on the changed world), lost [], on another lake []
+seed 4 sea -0.05: 9 lakes (20 on the changed world), lost [], on another lake []
+seed 4 sea -0.02: 9 lakes (11 on the changed world), lost [], on another lake []
+seed 4 sea +0.02: 9 lakes (7 on the changed world), lost [], on another lake []
+seed 4 sea +0.05: 9 lakes (9 on the changed world), lost [], on another lake []
+== there
+seed 1 sea -0.02: 10 lakes, 0 edits not as they were; waiting 0; []
+seed 1 sea +0.02: 10 lakes, 0 edits not as they were; waiting 0; []
+seed 2 sea -0.02: 6 lakes, 0 edits not as they were; waiting 0; []
+seed 2 sea +0.02: 6 lakes, 0 edits not as they were; waiting 0; []
+seed 3 sea -0.02: 8 lakes, 0 edits not as they were; waiting 0; []
+seed 3 sea +0.02: 8 lakes, 0 edits not as they were; waiting 0; []
+seed 4 sea -0.02: 8 lakes, 0 edits not as they were; waiting 0; []
+seed 4 sea +0.02: 8 lakes, 0 edits not as they were; waiting 0; []
+seed 5 sea -0.02: 11 lakes, 0 edits not as they were; waiting 0; []
+seed 5 sea +0.02: 11 lakes, 0 edits not as they were; waiting 0; []
+seed 6 sea -0.02: 2 lakes, 0 edits not as they were; waiting 0; []
+seed 6 sea +0.02: 2 lakes, 0 edits not as they were; waiting 0; []
+seed 7 sea -0.02: 7 lakes, 0 edits not as they were; waiting 0; []
+seed 7 sea +0.02: 7 lakes, 0 edits not as they were; waiting 0; []
+seed 8 sea -0.02: 4 lakes, 0 edits not as they were; waiting 0; []
+seed 8 sea +0.02: 4 lakes, 0 edits not as they were; waiting 0; []
+== chain2
+turned in all 489 waiting [] before []; now 9 labels
+chain seed 1: 9 lakes, 8 undone and redone, differ 2 [["209.56|62.51", "232.56|62.51", ["N1", true, 232.56, 15.0, true], [], ["232.56|62.59"]], ["5.28|215.46", "28.28|215.46", ["N5", false, 30.28, 15.0, true, 30.28, 215.46, true], [], ["28.12|215.58"]]]; waiting 0
+turned in all 1 waiting [] before []; now 6 labels
+chain seed 2: 6 lakes, 8 undone and redone, differ 0 []; waiting 0
+turned in all 3 waiting ["Lake Valarccastra"] before ["Lake Valarccastra"]; now 7 labels
+chain seed 3: 7 lakes, 8 undone and redone, differ 0 []; waiting 1
+turned in all 2 waiting [] before []; now 10 labels
+chain seed 4: 9 lakes, 8 undone and redone, differ 4 [["40.56|219.65", "38.56|219.65", ["N1", true, 38.56, 15.0, true], [], ["39.58|219.74", "503.29|218.99"]], ["25.91|99.44", "23.91|99.44", ["N3", false, 23.91, 15.0, true, 8.81, 96.25, true], [], ["492.71|97.91", "26.64|105.91", "5.26|12.04"]], ["493.53|99.14", "491.53|99.14", ["N3", false, 491.53, 15.0, true, 474.61, 119.49, true], [], ["492.71|97.91", "26.64|105.91", "5.26|12.04"]]]; waiting 0
+turned in all 1 waiting [] before []; now 14 labels
+chain seed 5: 14 lakes, 8 undone and redone, differ 2 [["507.46|22.19", "506.46|22.19", ["N4", true, 506.46, 15.0, true], [], ["507.01|22.72", "2.08|22.17"]], ["2.50|22.68", "1.50|22.68", ["N4", false, 1.5, 15.0, true, 1.5, 22.68, false], [], ["507.01|22.72", "2.08|22.17"]]]; waiting 0
+turned in all 4 waiting [] before []; now 2 labels
+chain seed 6: 2 lakes, 2 undone and redone, differ 0 []; waiting 0
+turned in all 511 waiting [] before []; now 7 labels
+chain seed 7: 7 lakes, 8 undone and redone, differ 2 [["54.64|59.58", "55.64|59.58", ["N3", false, 55.64, 15.0, true, 114.87, 61.25, true], [], ["54.98|59.78", "496.80|108.18"]], ["496.37|107.86", "497.37|107.86", ["N3", false, 497.37, 15.0, true, 497.37, 107.86, false], [], ["54.98|59.78", "496.80|108.18"]]]; waiting 0
+turned in all 7 waiting ["Lake Valarccastra"] before ["Lake Valarccastra"]; now 3 labels
+chain seed 8: 3 lakes, 8 undone and redone, differ 0 []; waiting 1
+== chain, without turns and without a save
+turned in all 0 waiting [] before []; now 9 labels
+chain seed 1: 9 lakes, 8 undone and redone, differ 0 []; waiting 0
+turned in all 0 waiting [] before []; now 6 labels
+chain seed 2: 6 lakes, 8 undone and redone, differ 0 []; waiting 0
+turned in all 0 waiting ["Lake Valarccastra"] before ["Lake Valarccastra"]; now 7 labels
+chain seed 3: 7 lakes, 8 undone and redone, differ 0 []; waiting 1
+turned in all 0 waiting [] before []; now 9 labels
+chain seed 4: 9 lakes, 8 undone and redone, differ 0 []; waiting 0
+turned in all 0 waiting [] before []; now 14 labels
+chain seed 5: 14 lakes, 8 undone and redone, differ 0 []; waiting 0
+turned in all 0 waiting [] before []; now 2 labels
+chain seed 6: 2 lakes, 2 undone and redone, differ 0 []; waiting 0
+turned in all 0 waiting [] before []; now 7 labels
+chain seed 7: 7 lakes, 8 undone and redone, differ 0 []; waiting 0
+turned in all 0 waiting ["Lake Valarccastra"] before ["Lake Valarccastra"]; now 3 labels
+chain seed 8: 3 lakes, 8 undone and redone, differ 0 []; waiting 1

@@ -220,7 +220,7 @@ impl WorldGen {
             pd.set("other", p.other.unwrap_or(false));
             pd.set("lock", p.lock);
             place.set(k.key(), &pd);
-            let n = rows.iter().filter(|r| r.kind == k && st.locks.contains_key(&r.key)).count();
+            let n = rows.iter().filter(|r| r.kind == k && b.lock_of(&r.key).is_some()).count();
             locked_n.set(k.key(), n as i64);
         }
         let settlement = b.typography[LabelClass::Settlement.index()];
@@ -333,8 +333,11 @@ impl WorldGen {
             // FX-06, cannot fire: as in `label_style_set`.
             let b = s.labels.as_mut().expect("checked above");
             let keys = b.keys_of_kind(k);
-            b.style.set_lock(k, pts, &keys);
-            keys.iter().filter(|key| b.style.locks.contains_key(*key)).count() as i64
+            // A lake's lock can be stored under a key of another run (OG-11d), so all of the category go.
+            let old = if k == LabelKind::Lake { b.lake_locks() } else { Vec::new() };
+            b.style.set_lock(k, pts, &[&keys[..], &old].concat());
+            b.settle_lakes();
+            keys.iter().filter(|key| b.lock_of(key).is_some()).count() as i64
         })
     }
 

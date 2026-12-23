@@ -1,0 +1,4 @@
+GREEN | todo.push(((elsewhere, untyped, rank) -> todo.push(((false, untyped, rank)
+GREEN | here.iter().find(|r| !self.style.locks.contains_key(&auto_key(r))) -> here.first()
+labels::tests::a_lake_over_the_date_line_is_one_lake, labels::tests::turning_the_map_renames_no_lake | parts.sort_by(|a, b| size(b).cmp(&size(a)) -> parts.sort_by(|a, b| acc[b[0]].0.cmp(&acc[a[0]].0)
+label_bridge::lake::tests::edits_of_an_older_project_stay_on_their_lakes | if spot(o.label.x, o.label.y) == was { -> if true {

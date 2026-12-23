@@ -1,0 +1,206 @@
+== old make /c/cw/c6b_og/v2 A
+seed 1: 10 lakes edited
+seed 2: 6 lakes edited
+seed 3: 8 lakes edited
+== old read /c/cw/c6b_og/v2 old A
+== new read /c/cw/c6b_og/v2 new A
+same read_old_A read_new_A 1
+same read_old_A read_new_A 2
+same read_old_A read_new_A 3
+== new read /c/cw/c6b_og/v2 new2 Anew
+same read_new_A read_new2_Anew 1
+same read_new_A read_new2_Anew 2
+same read_new_A read_new2_Anew 3
+== new make /c/cw/c6b_og/v2 B
+seed 1: 10 lakes edited
+seed 2: 6 lakes edited
+seed 3: 8 lakes edited
+== new read /c/cw/c6b_og/v2 new B
+== old read /c/cw/c6b_og/v2 old B
+== new read /c/cw/c6b_og/v2 back Bold
+DIFFER read_new_B read_back_Bold 1: 28
+same read_new_B read_back_Bold 2
+DIFFER read_new_B read_back_Bold 3: 24
+== new there /c/cw/c6b_og/v2 new
+seed 1 sea -0.02: 10 lakes, 0 edits not as they were; waiting 0; []
+seed 1 sea +0.02: 10 lakes, 0 edits not as they were; waiting 0; []
+seed 2 sea -0.02: 6 lakes, 0 edits not as they were; waiting 0; []
+seed 2 sea +0.02: 6 lakes, 0 edits not as they were; waiting 0; []
+seed 3 sea -0.02: 8 lakes, 0 edits not as they were; waiting 0; []
+seed 3 sea +0.02: 8 lakes, 0 edits not as they were; waiting 0; []
+seed 4 sea -0.02: 8 lakes, 0 edits not as they were; waiting 0; []
+seed 4 sea +0.02: 8 lakes, 0 edits not as they were; waiting 0; []
+seed 5 sea -0.02: 11 lakes, 0 edits not as they were; waiting 0; []
+seed 5 sea +0.02: 11 lakes, 0 edits not as they were; waiting 0; []
+seed 6 sea -0.02: 2 lakes, 0 edits not as they were; waiting 0; []
+seed 6 sea +0.02: 2 lakes, 0 edits not as they were; waiting 0; []
+seed 7 sea -0.02: 7 lakes, 0 edits not as they were; waiting 0; []
+seed 7 sea +0.02: 7 lakes, 0 edits not as they were; waiting 0; []
+seed 8 sea -0.02: 4 lakes, 0 edits not as they were; waiting 0; []
+seed 8 sea +0.02: 4 lakes, 0 edits not as they were; waiting 0; []
+== old there /c/cw/c6b_og/v2 old
+seed 1 sea -0.02: 10 lakes, 0 edits not as they were; waiting 0; []
+seed 1 sea +0.02: 10 lakes, 0 edits not as they were; waiting 0; []
+seed 2 sea -0.02: 6 lakes, 0 edits not as they were; waiting 0; []
+seed 2 sea +0.02: 6 lakes, 0 edits not as they were; waiting 0; []
+seed 3 sea -0.02: 8 lakes, 0 edits not as they were; waiting 0; []
+seed 3 sea +0.02: 8 lakes, 0 edits not as they were; waiting 0; []
+seed 4 sea -0.02: 8 lakes, 0 edits not as they were; waiting 0; []
+seed 4 sea +0.02: 8 lakes, 0 edits not as they were; waiting 0; []
+seed 5 sea -0.02: 11 lakes, 0 edits not as they were; waiting 0; []
+seed 5 sea +0.02: 11 lakes, 0 edits not as they were; waiting 0; []
+seed 6 sea -0.02: 2 lakes, 0 edits not as they were; waiting 0; []
+seed 6 sea +0.02: 2 lakes, 0 edits not as they were; waiting 0; []
+seed 7 sea -0.02: 7 lakes, 0 edits not as they were; waiting 0; []
+seed 7 sea +0.02: 7 lakes, 0 edits not as they were; waiting 0; []
+seed 8 sea -0.02: 4 lakes, 0 edits not as they were; waiting 0; []
+seed 8 sea +0.02: 4 lakes, 0 edits not as they were; waiting 0; []
+== new turn /c/cw/c6b_og/v2 new
+turn seed 1: offsets 392 0, 10 -> 12 -> 12 labels; missing ["E3/true"]; waiting listed 1; second same true
+turn seed 2: offsets 459 0, 6 -> 6 -> 6 labels; missing []; waiting listed 0; second same true
+turn seed 3: offsets 221 0, 8 -> 7 -> 7 labels; missing []; waiting listed 1; second same true
+== old turn /c/cw/c6b_og/v2 old
+turn seed 1: offsets 392 0, 10 -> 12 -> 12 labels; missing ["Aurtibgalnovum Mere/true", "E0/false", "E3/false", "E4/false", "E7/false", "E8/false", "Lake Prisimparccastra/true"]; waiting listed 0; second same true
+turn seed 2: offsets 459 0, 6 -> 6 -> 6 labels; missing []; waiting listed 0; second same true
+turn seed 3: offsets 221 0, 8 -> 7 -> 7 labels; missing ["Aurtibgalnovum Mere/true", "E0/false", "E3/false", "E4/false", "E7/false", "Lake Prisimparccastra/true"]; waiting listed 0; second same true
+== old region /c/cw/c6b_og/v2 old
+region 1: 0 lakes
+region 2: 0 lakes
+region 3: 4 lakes
+region 4: 2 lakes
+region 5: 1 lakes
+region 6: 0 lakes
+region 7: 5 lakes
+region 8: 2 lakes
+region 9: 1 lakes
+region 10: 1 lakes
+== new region /c/cw/c6b_og/v2 new
+region 1: 0 lakes
+region 2: 0 lakes
+region 3: 4 lakes
+region 4: 2 lakes
+region 5: 1 lakes
+region 6: 0 lakes
+region 7: 5 lakes
+region 8: 2 lakes
+region 9: 1 lakes
+region 10: 1 lakes
+same region_old region_new 1
+same region_old region_new 2
+same region_old region_new 3
+same region_old region_new 4
+same region_old region_new 5
+same region_old region_new 6
+same region_old region_new 7
+same region_old region_new 8
+same region_old region_new 9
+same region_old region_new 10
+same regionre_old regionre_new 1
+same regionre_old regionre_new 2
+same regionre_old regionre_new 3
+same regionre_old regionre_new 4
+same regionre_old regionre_new 5
+same regionre_old regionre_new 6
+same regionre_old regionre_new 7
+same regionre_old regionre_new 8
+same regionre_old regionre_new 9
+same regionre_old regionre_new 10
+== wide 
+seed 1 sea -0.05: 25 lakes (22 on the changed world), lost [], on another lake []
+seed 1 sea -0.02: 25 lakes (21 on the changed world), lost [], on another lake []
+seed 1 sea +0.02: 25 lakes (16 on the changed world), lost [], on another lake []
+seed 1 sea +0.05: 25 lakes (15 on the changed world), lost [], on another lake []
+seed 2 sea -0.05: 13 lakes (11 on the changed world), lost [], on another lake []
+seed 2 sea -0.02: 13 lakes (12 on the changed world), lost [], on another lake []
+seed 2 sea +0.02: 13 lakes (12 on the changed world), lost [], on another lake []
+seed 2 sea +0.05: 13 lakes (9 on the changed world), lost [], on another lake []
+seed 3 sea -0.05: 23 lakes (27 on the changed world), lost [], on another lake []
+seed 3 sea -0.02: 23 lakes (26 on the changed world), lost [], on another lake []
+seed 3 sea +0.02: 23 lakes (17 on the changed world), lost [], on another lake []
+seed 3 sea +0.05: 23 lakes (20 on the changed world), lost [], on another lake []
+seed 4 sea -0.05: 9 lakes (20 on the changed world), lost [], on another lake []
+seed 4 sea -0.02: 9 lakes (11 on the changed world), lost [], on another lake []
+seed 4 sea +0.02: 9 lakes (7 on the changed world), lost [], on another lake []
+seed 4 sea +0.05: 9 lakes (9 on the changed world), lost [], on another lake []
+seed 5 sea -0.05: 25 lakes (27 on the changed world), lost [], on another lake []
+seed 5 sea -0.02: 25 lakes (23 on the changed world), lost [], on another lake []
+seed 5 sea +0.02: 25 lakes (24 on the changed world), lost [], on another lake []
+seed 5 sea +0.05: 25 lakes (20 on the changed world), lost [], on another lake []
+seed 6 sea -0.05: 4 lakes (14 on the changed world), lost [], on another lake []
+seed 6 sea -0.02: 4 lakes (6 on the changed world), lost [], on another lake []
+seed 6 sea +0.02: 4 lakes (4 on the changed world), lost [], on another lake []
+seed 6 sea +0.05: 4 lakes (3 on the changed world), lost [], on another lake []
+seed 7 sea -0.05: 21 lakes (21 on the changed world), lost [], on another lake []
+seed 7 sea -0.02: 21 lakes (21 on the changed world), lost [], on another lake []
+seed 7 sea +0.02: 21 lakes (20 on the changed world), lost [], on another lake []
+seed 7 sea +0.05: 21 lakes (18 on the changed world), lost [], on another lake []
+seed 8 sea -0.05: 13 lakes (19 on the changed world), lost [], on another lake []
+seed 8 sea -0.02: 13 lakes (16 on the changed world), lost [], on another lake []
+seed 8 sea +0.02: 13 lakes (14 on the changed world), lost [], on another lake []
+seed 8 sea +0.05: 13 lakes (14 on the changed world), lost [], on another lake []
+seed 9 sea -0.05: 15 lakes (14 on the changed world), lost [], on another lake []
+seed 9 sea -0.02: 15 lakes (16 on the changed world), lost [], on another lake []
+seed 9 sea +0.02: 15 lakes (13 on the changed world), lost [], on another lake []
+seed 9 sea +0.05: 15 lakes (11 on the changed world), lost [], on another lake []
+seed 10 sea -0.05: 7 lakes (11 on the changed world), lost [], on another lake []
+seed 10 sea -0.02: 7 lakes (8 on the changed world), lost [], on another lake []
+seed 10 sea +0.02: 7 lakes (6 on the changed world), lost [], on another lake []
+seed 10 sea +0.05: 7 lakes (4 on the changed world), lost [], on another lake []
+seed 11 sea -0.05: 10 lakes (10 on the changed world), lost [], on another lake []
+seed 11 sea -0.02: 10 lakes (11 on the changed world), lost [], on another lake []
+seed 11 sea +0.02: 10 lakes (10 on the changed world), lost [], on another lake []
+seed 11 sea +0.05: 10 lakes (10 on the changed world), lost [], on another lake []
+seed 12 sea -0.05: 3 lakes (3 on the changed world), lost [], on another lake []
+seed 12 sea -0.02: 3 lakes (3 on the changed world), lost [], on another lake []
+seed 12 sea +0.02: 3 lakes (3 on the changed world), lost [], on another lake []
+seed 12 sea +0.05: 3 lakes (3 on the changed world), lost [], on another lake []
+== wide half
+seed 1 sea -0.05: 25 lakes (22 on the changed world), lost [], on another lake []
+seed 1 sea -0.02: 25 lakes (21 on the changed world), lost [], on another lake []
+seed 1 sea +0.02: 25 lakes (16 on the changed world), lost [], on another lake []
+seed 1 sea +0.05: 25 lakes (15 on the changed world), lost [], on another lake []
+seed 2 sea -0.05: 13 lakes (11 on the changed world), lost [], on another lake []
+seed 2 sea -0.02: 13 lakes (12 on the changed world), lost [], on another lake []
+seed 2 sea +0.02: 13 lakes (12 on the changed world), lost [], on another lake []
+seed 2 sea +0.05: 13 lakes (9 on the changed world), lost [], on another lake []
+seed 3 sea -0.05: 23 lakes (27 on the changed world), lost [], on another lake []
+seed 3 sea -0.02: 23 lakes (26 on the changed world), lost [], on another lake []
+seed 3 sea +0.02: 23 lakes (17 on the changed world), lost [], on another lake []
+seed 3 sea +0.05: 23 lakes (20 on the changed world), lost [], on another lake []
+seed 4 sea -0.05: 9 lakes (20 on the changed world), lost [], on another lake []
+seed 4 sea -0.02: 9 lakes (11 on the changed world), lost [], on another lake []
+seed 4 sea +0.02: 9 lakes (7 on the changed world), lost [], on another lake []
+seed 4 sea +0.05: 9 lakes (9 on the changed world), lost [], on another lake []
+seed 5 sea -0.05: 25 lakes (27 on the changed world), lost [], on another lake []
+seed 5 sea -0.02: 25 lakes (23 on the changed world), lost [], on another lake []
+seed 5 sea +0.02: 25 lakes (24 on the changed world), lost [], on another lake []
+seed 5 sea +0.05: 25 lakes (20 on the changed world), lost [], on another lake []
+seed 6 sea -0.05: 4 lakes (14 on the changed world), lost [], on another lake []
+seed 6 sea -0.02: 4 lakes (6 on the changed world), lost [], on another lake []
+seed 6 sea +0.02: 4 lakes (4 on the changed world), lost [], on another lake []
+seed 6 sea +0.05: 4 lakes (3 on the changed world), lost [], on another lake []
+seed 7 sea -0.05: 21 lakes (21 on the changed world), lost [], on another lake []
+seed 7 sea -0.02: 21 lakes (21 on the changed world), lost [], on another lake []
+seed 7 sea +0.02: 21 lakes (20 on the changed world), lost [], on another lake []
+seed 7 sea +0.05: 21 lakes (18 on the changed world), lost [], on another lake []
+seed 8 sea -0.05: 13 lakes (19 on the changed world), lost [], on another lake []
+seed 8 sea -0.02: 13 lakes (16 on the changed world), lost [], on another lake []
+seed 8 sea +0.02: 13 lakes (14 on the changed world), lost [], on another lake []
+seed 8 sea +0.05: 13 lakes (14 on the changed world), lost [], on another lake []
+seed 9 sea -0.05: 15 lakes (14 on the changed world), lost [], on another lake []
+seed 9 sea -0.02: 15 lakes (16 on the changed world), lost [], on another lake []
+seed 9 sea +0.02: 15 lakes (13 on the changed world), lost [], on another lake []
+seed 9 sea +0.05: 15 lakes (11 on the changed world), lost [], on another lake []
+seed 10 sea -0.05: 7 lakes (11 on the changed world), lost [], on another lake []
+seed 10 sea -0.02: 7 lakes (8 on the changed world), lost [], on another lake []
+seed 10 sea +0.02: 7 lakes (6 on the changed world), lost [], on another lake []
+seed 10 sea +0.05: 7 lakes (4 on the changed world), lost [], on another lake []
+seed 11 sea -0.05: 10 lakes (10 on the changed world), lost [], on another lake []
+seed 11 sea -0.02: 10 lakes (11 on the changed world), lost [], on another lake []
+seed 11 sea +0.02: 10 lakes (10 on the changed world), lost [], on another lake []
+seed 11 sea +0.05: 10 lakes (10 on the changed world), lost [], on another lake []
+seed 12 sea -0.05: 3 lakes (3 on the changed world), lost [], on another lake []
+seed 12 sea -0.02: 3 lakes (3 on the changed world), lost [], on another lake []
+seed 12 sea +0.02: 3 lakes (3 on the changed world), lost [], on another lake []
+seed 12 sea +0.05: 3 lakes (3 on the changed world), lost [], on another lake []
+end

@@ -156,6 +156,8 @@ pub(crate) fn import(legacy: &LegacyProject, gw: usize, gh: usize) -> Imported {
 
     let labels = (!legacy.labels.is_empty()).then(|| {
         let mut bridge = label_bridge::LabelBridge::new();
+        // An older world opened: its lakes keep the names they had (OG-11d).
+        bridge.joined_lakes = false;
         bridge.labels = legacy
             .labels
             .iter()

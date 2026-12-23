@@ -126,6 +126,7 @@ impl WorldGen {
                     if sizes_moved {
                         l.restamp_class_sizes();
                     }
+                    l.settle_lakes();
                     l.deselect();
                 }
             }

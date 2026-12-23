@@ -1,0 +1,22 @@
+== before
+OG11D seed 1 grid (1024, 512) rows 18
+OG11D label Lake Valarccastra at 18.9440052700922, 186.311594202899
+OG11D label Lake Prisimparccastra at 1016.20555555556, 128.627777777778
+OG11D label Lake Castibregcorium at 951.868421052632, 275.631578947368
+OG11D label Lake Octvaliana at 974.198795180723, 223.322289156627
+OG11D label Aurimpulpcastra Mere at 3.8169014084507, 148.521126760563
+OG11D rows 18 middle 143.0
+OG11D edge (1110, 475) view [P: (370, 116), S: (950, 733)] zoom 16.1419766269453
+OG11D edge (580, 475) view [P: (370, 116), S: (950, 733)] zoom 16.1419766269453
+OG11D saved (964, 613)
+== after
+OG11D seed 1 grid (1024, 512) rows 18
+OG11D label Lake Valarccastra at 18.9440052700922, 186.311594202899
+OG11D label Lake Impvalcastra at 1016.20555555556, 128.627777777778
+OG11D label Lake Castibregcorium at 951.868421052632, 275.631578947368
+OG11D label Lake Octvaliana at 974.198795180723, 223.322289156627
+OG11D label Lake Impvalcastra at 3.8169014084507, 148.521126760563
+OG11D rows 18 middle 143.0
+OG11D edge (1110, 475) view [P: (370, 116), S: (950, 733)] zoom 16.1419766269453
+OG11D edge (580, 475) view [P: (370, 116), S: (950, 733)] zoom 16.1419766269453
+OG11D saved (964, 613)

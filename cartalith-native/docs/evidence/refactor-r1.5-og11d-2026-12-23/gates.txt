@@ -1,0 +1,8 @@
+22:23 GT-save, both routes:     Finished `dev` profile [optimized + debuginfo] target(s) in 1m 05s probe exit 0 resavefix probe: PASS test the_comparator_reports_each_kind_of_difference ... ok test the_populated_fixture_carries_every_kind_of_user_data ... ok test app_resave_matches_its_record ... ok test a_preview_is_written_stored ... ok test io_resave_matches_its_record ... ok test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s 
+22:23 GT-func: 538 shapes, against the older build: 0 differ
+22:23 og11d_probe: og11d --check: PASS og11d --make: PASS  37 checks
+22:23 GT-has: has_func_join: OK (the unmatched set is exactly the expected one)
+22:24 layering: 13 passed, 0 failed, 0 ignored in 1 binaries
+22:27 cartalith-godot: 2574 passed, 0 failed, 207 ignored in 18 binaries
+22:27 clippy exit 0, 926 warnings
+22:27 done

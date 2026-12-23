@@ -157,6 +157,12 @@ fn as_f64(d: &VarDictionary, key: &str) -> Option<f64> {
 }
 
 impl WorldGen {
+    /// Whether the lakes are counted over the date line (OG-11d): a planet's, unless it was opened from an older project
+    /// ([`crate::label_bridge::LabelBridge::joined_lakes`]).
+    fn lakes_wrap(&self) -> bool {
+        self.world && self.labels.as_ref().is_some_and(|b| b.joined_lakes)
+    }
+
     /// Everything the candidate sweep reads, borrowed out of this world.
     ///
     /// Every source degrades to an empty slice rather than to an absent class:
@@ -196,6 +202,7 @@ impl WorldGen {
             lake_min_cells,
             // Ruling FZ: the world default style names the lakes; none means the built-in lake names.
             lake_style: self.name_styles.resolved_default.as_ref(),
+            lakes_wrap: self.lakes_wrap(),
             ranges,
         }
     }
@@ -356,14 +363,19 @@ impl WorldGen {
         let candidates = label_candidates(&self.label_world(water.as_deref(), lake_min_cells, &at, &ranges));
         // Ruling IF: each settlement's `tid`, in the order `label_candidates` read them, so the pins can find their names.
         let tids: Vec<i64> = self.civ.as_ref().map_or_else(Vec::new, |c| c.settlements.iter().map(|s| s.tid as i64).collect());
+        let (gw, gh, wrap) = (self.gw.max(0) as usize, self.gh.max(0) as usize, self.lakes_wrap());
+        let style = self.name_styles.resolved_default.clone();
         let bridge = self.labels.as_mut().expect("checked above");
         bridge.remember_pins(&candidates, &tids);
         bridge.ranges = ranges.iter().zip(range_lines).map(|(r, line)| ((r.x, r.y), line)).collect();
+        bridge.note_lakes(&candidates, water, (gw, gh), wrap, style.as_ref());
+        bridge.settle_lakes();
         bridge.place(&candidates);
         // LM-5 (scope risk 4): a lock whose label this run no longer holds (renamed, its feature gone) is dropped and
         // counted, never left to pin a label that does not exist. River names are not lockable, so the run's own rows,
         // the pin names and the hand labels are every key a lock can name.
-        let live: std::collections::HashSet<String> = bridge.manager_rows().into_iter().map(|r| r.key).collect();
+        // A lake's lock is kept: it holds again when its lake, or its name style, is back (OG-11d).
+        let live: std::collections::HashSet<String> = bridge.manager_rows().into_iter().map(|r| r.key).chain(bridge.lake_locks()).collect();
         let locks_dropped = bridge.style.prune_locks(&live) as i64;
         let g = bridge.generated.as_ref().expect("placed above");
         let classes: Array<VarDictionary> = g.counts.iter().map(count_dict).collect();
@@ -454,12 +466,12 @@ impl WorldGen {
                     // `edited`: the user has changed this generated label (an override exists), so the shell's live cull
                     // treats it as placed by hand and never suppresses it (owner report 2026-11-28: a moved or resized name
                     // vanished under a heavier one after reopening).
-                    d.set("edited", bridge.overrides.contains_key(&k));
+                    d.set("edited", bridge.edit_of(&k).is_some());
                     d.set("key", k.as_str());
                     let rs = bridge.row_style(kind, lb, Some(bridge.auto_base(&k).unwrap_or(lb)));
                     super::style_api::put_row_style(&mut d, &rs, &lb.name);
                     // LM-5: a locked row stands where it stood when its category was locked, placed as by hand.
-                    if let Some(&(x, y)) = bridge.style.locks.get(&k) {
+                    if let Some((x, y)) = bridge.lock_of(&k) {
                         d.set("x", x);
                         d.set("y", y);
                         d.set("locked", true);

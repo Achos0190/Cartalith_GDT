@@ -1053,10 +1053,14 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("knowledge_bridge.rs", 971),
     ("knowledge_service.rs", 404),
     // 2771 + 11: R1.5 FX-08a (as `regen_keep.rs`).
-    ("label_bridge.rs", 2782),
+    // +14: R1.5 OG-11d (as `label_bridge/lake.rs`).
+    // +23: R1.5 OG-11d (as `label_bridge/lake.rs`).
+    ("label_bridge.rs", 2819),
     ("label_bridge/auto.rs", 2),
     ("label_bridge/generate.rs", 154),
-    ("label_bridge/line.rs", 51),
+    // R1.5 OG-11d (REFACTOR_PLAN.md): the edits of generated lake labels follow their lake; they act on `LabelBridge`, which is here.
+    ("label_bridge/lake.rs", 725),
+    ("label_bridge/line.rs", 13),
     ("label_bridge/manager.rs", 15),
     ("label_bridge/pick.rs", 2),
     ("label_bridge/style.rs", 725),
@@ -1065,7 +1069,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("landmark_bridge/rejects.rs", 77),
     // 311 + 2: R1.5 FX-08a (as `regen_keep.rs`).
     // + 1: R1.5 C-8 (as `lib.rs`).
-    ("legacy_import.rs", 314),
+    // +2: R1.5 OG-11d (as `label_bridge/lake.rs`).
+    ("legacy_import.rs", 316),
     // 8706 + 4: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)] mod world_digest;` and its comment.
     // 8710 + 91: R1.5 FX-08a (as `regen_keep.rs`).
     // + 3: `mod seam_wiring_tests` and its note (RX-07, RX-08), test-only.
@@ -1114,7 +1119,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 15: R1.5 C-8 (as `lib.rs`): its member in the project file, and a test's view of that document. (Its own pin said + 10: five lines of
     // headroom under the pin of its branch, which the exact count of SW-1 had taken up.)
     // +5: R1.5 SW-2, test-only, a saved world's rock column, which the towns read.
-    ("project_bridge.rs", 10569),
+    // +5: R1.5 OG-11d (as `label_bridge/lake.rs`).
+    // +39: R1.5 OG-11d (as `label_bridge/lake.rs`).
+    ("project_bridge.rs", 10613),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
@@ -1127,7 +1134,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 758 + 1: R1.5 FX-08c: its check.
     ("regen_keep_tests.rs", 759),
     // 0 + 329: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
-    ("regen_turn.rs", 329),
+    // +20: R1.5 OG-11d (as `label_bridge/lake.rs`).
+    ("regen_turn.rs", 349),
     ("region_edit_bridge.rs", 39),
     // 16764 + 47: R1.5, the rich palette of Natural Vibrant (Ruling LC item 46).
     // 16811 + 60: R1.5, its sea by metres (item 47).

@@ -1550,6 +1550,8 @@ pub struct LakeFeature {
     /// nearest it — [`lake_label_anchors`].
     pub cx: f64,
     pub cy: f64,
+    /// The cells under this label: the lake's, or this side's of a lake that crosses the date line
+    /// ([`lake_features_styled`]), so a small half's label ranks as the small water it stands on.
     pub cells: usize,
 }
 
@@ -1587,18 +1589,60 @@ pub const LAKE_LABEL_MIN_CELLS: usize = 24;
 ///
 /// 4-connected and non-wrapping, matching [`crate::label_land_components`]'s own
 /// choice rather than `build_landmass_quality`'s 8-connected fill: a lake that
-/// touches another diagonally is two lakes. No x-wrap, because a lake spanning
-/// the seam would be two bodies on screen anyway and the map is drawn flat.
+/// touches another diagonally is two lakes. [`lake_features_styled`] is the one
+/// that can join a planet's lakes over the date line.
 ///
 /// Returns no per-cell raster, for the memory reason [`crate::civ_continents`]
 /// gives for the identical decision.
 pub fn lake_features(water: &[u8], gw: usize, gh: usize, min_cells: usize) -> Vec<LakeFeature> {
-    lake_features_styled(water, gw, gh, min_cells, None)
+    lake_features_styled(water, gw, gh, min_cells, None, false)
+}
+
+/// The first `n` lake names of a world: what [`lake_features_styled`] deals out, the largest lake first. The n-th name
+/// never depends on `n` or on the lakes, so a longer list also holds the names an earlier count of the same world gave.
+/// `style` as in [`lake_features_styled`].
+pub fn lake_names(n: usize, style: Option<&crate::name_style::NameStyle>) -> Vec<String> {
+    let mut rng = civ_lake_name_rng();
+    let mut seen: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    (0..n)
+        .map(|_| match style {
+            Some(st) => st.feature_name(&mut rng, "Lakes", &mut seen),
+            None => crate::naming::decorate(
+                &crate::naming::civ_settle_name_bounded(&mut rng, 1, &mut seen),
+                crate::naming::FeatureKind::Lake,
+                &mut rng,
+            ),
+        })
+        .collect()
+}
+
+/// Every cell of the lake (`water` value `2`) holding cell `start`, 4-connected, over the date line with `wrap`: the body
+/// [`lake_features_styled`] names with the same `wrap`. Ascending order.
+pub fn lake_cells(water: &[u8], gw: usize, gh: usize, start: usize, wrap: bool) -> Vec<usize> {
+    let mut seen = std::collections::BTreeSet::from([start]);
+    let mut stack = vec![start];
+    while let Some(i) = stack.pop() {
+        let (x, y) = (i % gw, i / gw);
+        let west = if x > 0 { Some(i - 1) } else { wrap.then(|| i + gw - 1) };
+        let east = if x + 1 < gw { Some(i + 1) } else { wrap.then(|| i + 1 - gw) };
+        for j in [west, east, (y > 0).then(|| i - gw), (y + 1 < gh).then(|| i + gw)].into_iter().flatten() {
+            if water[j] == 2 && seen.insert(j) {
+                stack.push(j);
+            }
+        }
+    }
+    seen.into_iter().collect()
 }
 
 /// [`lake_features`] with Ruling FZ's name style: given one, every lake is named by its `[Lakes]` section
 /// (same stream, same bound, same uniqueness); `None` is the original function byte for byte.
-pub fn lake_features_styled(water: &[u8], gw: usize, gh: usize, min_cells: usize, style: Option<&crate::name_style::NameStyle>) -> Vec<LakeFeature> {
+///
+/// `wrap` (R1.5 OG-11d, Ruling LC item 18; a planet's) joins the lakes over the date line: such a lake is measured and
+/// ranked whole, takes one name, and yields **one row for each visible part**, all of that name, each over its own water,
+/// the largest part first. A part under `min_cells` gets no row, unless every part is, and then the largest has it.
+/// Names follow the whole lakes' sizes, so turning the map does not rename them (only two lakes of exactly one size,
+/// begun in one row, may change places). Without `wrap` each part is a lake of its own.
+pub fn lake_features_styled(water: &[u8], gw: usize, gh: usize, min_cells: usize, style: Option<&crate::name_style::NameStyle>, wrap: bool) -> Vec<LakeFeature> {
     if gw == 0 || gh == 0 || water.len() < gw * gh {
         return Vec::new();
     }
@@ -1640,31 +1684,43 @@ pub fn lake_features_styled(water: &[u8], gw: usize, gh: usize, min_cells: usize
         }
     }
 
+    // `lake_of[c]`: the lowest component of the lake component `c` is part of. Itself, except over the date line.
+    let mut lake_of: Vec<usize> = (0..acc.len()).collect();
+    if wrap {
+        for y in 0..gh {
+            let (Ok(w), Ok(e)) = (usize::try_from(comp[y * gw]), usize::try_from(comp[y * gw + gw - 1])) else { continue };
+            let (a, b) = (lake_of[w].min(lake_of[e]), lake_of[w].max(lake_of[e]));
+            if a != b {
+                lake_of.iter_mut().filter(|l| **l == b).for_each(|l| *l = a);
+            }
+        }
+    }
+    let mut parts: Vec<Vec<usize>> = vec![Vec::new(); acc.len()];
+    for (c, &l) in lake_of.iter().enumerate() {
+        parts[l].push(c);
+    }
+
     let floor = min_cells.max(1);
-    let mut order: Vec<usize> = (0..acc.len()).filter(|&c| acc[c].0 >= floor).collect();
-    // Largest first, ties by component index so the order is total and does not
+    let size = |l: &[usize]| l.iter().map(|&c| acc[c].0).sum::<usize>();
+    // One size test for the whole lake; largest first, ties by component index so the order is total and does not
     // depend on sort stability -- `civ_continents`' own rule.
-    order.sort_by(|&a, &b| acc[b].0.cmp(&acc[a].0).then(a.cmp(&b)));
+    parts.retain(|l| size(l) >= floor);
+    parts.sort_by(|a, b| size(b).cmp(&size(a)).then(a[0].cmp(&b[0])));
+    let names = lake_names(parts.len(), style);
+    for l in &mut parts {
+        l.sort_by(|&a, &b| acc[b].0.cmp(&acc[a].0).then(a.cmp(&b)));
+        let shown = l.iter().take_while(|&&c| acc[c].0 >= floor).count().max(1);
+        l.truncate(shown);
+    }
+    let order: Vec<usize> = parts.iter().flatten().copied().collect();
 
     let anchors = lake_label_anchors(&comp, &acc, &order, gw, gh);
-    let mut rng = civ_lake_name_rng();
-    let mut seen: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    let named = parts.iter().zip(names).flat_map(|(l, name)| l.iter().map(move |_| name.clone()));
     order
-        .into_iter()
+        .iter()
         .zip(anchors)
-        .map(|(c, (cx, cy))| LakeFeature {
-            name: match style {
-                Some(st) => st.feature_name(&mut rng, "Lakes", &mut seen),
-                None => crate::naming::decorate(
-                    &crate::naming::civ_settle_name_bounded(&mut rng, 1, &mut seen),
-                    crate::naming::FeatureKind::Lake,
-                    &mut rng,
-                ),
-            },
-            cx,
-            cy,
-            cells: acc[c].0,
-        })
+        .zip(named)
+        .map(|((&c, (cx, cy)), name)| LakeFeature { name, cx, cy, cells: acc[c].0 })
         .collect()
 }
 
@@ -1740,6 +1796,9 @@ pub struct LabelWorld<'a> {
     pub lake_min_cells: usize,
     /// Ruling FZ: the world's default name style, naming the lakes; `None` is the built-in lake names.
     pub lake_style: Option<&'a crate::name_style::NameStyle>,
+    /// R1.5 OG-11d: a planet's lakes are joined over the date line ([`lake_features_styled`]'s `wrap`). `false` (the
+    /// `Default`) on a region, and on a planet from a project saved before, which keeps its names.
+    pub lakes_wrap: bool,
     /// Ruling HM (owner, 2026-11-23): where each settlement stands on the
     /// map, as a **point** (a cell's centre is `x + 0.5`), parallel to
     /// `settlements`: the bank its town is laid on, for a settlement whose
@@ -1836,7 +1895,7 @@ pub fn label_candidates(world: &LabelWorld<'_>) -> Vec<LabelCandidate> {
 
     if let Some(water) = world.water {
         let floor = if world.lake_min_cells == 0 { LAKE_LABEL_MIN_CELLS } else { world.lake_min_cells };
-        for lake in lake_features_styled(water, world.gw, world.gh, floor, world.lake_style) {
+        for lake in lake_features_styled(water, world.gw, world.gh, floor, world.lake_style, world.lakes_wrap) {
             out.push(LabelCandidate {
                 class: LabelClass::Water,
                 name: lake.name,
@@ -3052,6 +3111,86 @@ mod tests {
         assert!(lake_form > mere && lake_form > water, "forms: {lake_form}/{mere}/{water}");
     }
 
+    /// Protects: a named lake's line is drawn over that lake only: the flood stops at land and does not cross to a
+    /// lake touching it diagonally (`lake_features`' 4-connected rule). MUTATION: adding the diagonal neighbours joins
+    /// the two lakes.
+    #[test]
+    fn lake_cells_takes_one_four_connected_lake() {
+        // 0 land, 2 lake: a 2x2 lake and a lake touching it only at a corner.
+        #[rustfmt::skip]
+        let w = [
+            2, 2, 0, 0,
+            2, 2, 0, 0,
+            0, 0, 2, 2,
+            0, 0, 1, 2,
+        ];
+        assert_eq!(lake_cells(&w, 4, 4, 5, false), vec![0, 1, 4, 5]);
+        assert_eq!(lake_cells(&w, 4, 4, 15, false), vec![10, 11, 15]);
+    }
+
+    /// Rows of `f` as `(name, cx, cy, cells)`.
+    fn lake_rows(f: Vec<LakeFeature>) -> Vec<(String, f64, f64, usize)> {
+        f.into_iter().map(|l| (l.name, l.cx, l.cy, l.cells)).collect()
+    }
+
+    /// Protects (OG-11d): a planet's lake over the date line is one lake: one size, one name, a row for each visible part;
+    /// a region's two lakes at its sides stay two. MUTATIONS: `if wrap` as `if false` or `if true`; `size` as the largest
+    /// part's; `take_while` floor left out; `.max(1)` as `.max(0)`.
+    #[test]
+    fn a_lake_over_the_date_line_is_one_lake() {
+        // Row 1: six cells in the west and four in the east, 10 together. Row 4: a lake of 8 in the middle.
+        let mut cells: Vec<(usize, usize)> = (0..6).chain(16..20).map(|x| (x, 1)).collect();
+        cells.extend((6..14).map(|x| (x, 4)));
+        let w = water_grid(20, 8, &cells);
+        let n = lake_names(3, None);
+        let row = |i: usize, x: f64, y: f64, c: usize| (n[i].clone(), x, y, c);
+        let at = |floor, wrap| lake_rows(lake_features_styled(&w, 20, 8, floor, None, wrap));
+        assert_eq!(at(1, false), [row(0, 9.5, 4.0, 8), row(1, 2.5, 1.0, 6), row(2, 17.5, 1.0, 4)]);
+        assert_eq!(at(1, true), [row(0, 2.5, 1.0, 6), row(0, 17.5, 1.0, 4), row(1, 9.5, 4.0, 8)]);
+        assert_eq!(at(5, true), [row(0, 2.5, 1.0, 6), row(1, 9.5, 4.0, 8)], "the small part has no label, the lake its name");
+        assert_eq!(at(9, true), [row(0, 2.5, 1.0, 6)], "neither part is large enough, the lake is: one label");
+        assert!(at(11, true).is_empty());
+        assert_eq!(lake_cells(&w, 20, 8, 20, true).len(), 10);
+        assert_eq!(lake_cells(&w, 20, 8, 39, true).len(), 10);
+        assert_eq!(lake_cells(&w, 20, 8, 20, false).len(), 6);
+    }
+
+    /// Protects (OG-11d): three parts that meet only over the date line are one lake (two joins, the second onto a lake
+    /// already joined). MUTATION: relabel only component `b` itself, not all that were joined to it.
+    #[test]
+    fn a_lake_of_three_parts_over_the_date_line_is_one_lake() {
+        // By first cell: the bracket that reaches the west side in row 3, the west part of row 1, the east part of rows 1 to 3.
+        let bracket = [(3, 0), (3, 1), (3, 2), (3, 3), (2, 3), (1, 3), (0, 3)];
+        let w = water_grid(9, 6, &[&bracket[..], &[(0, 1), (1, 1)], &[(8, 1), (8, 2), (8, 3)]].concat());
+        let lakes = lake_features_styled(&w, 9, 6, 1, None, true);
+        assert_eq!(lakes.iter().map(|l| l.cells).collect::<Vec<_>>(), [7, 3, 2]);
+        assert!(lakes.iter().all(|l| l.name == lakes[0].name));
+        assert_eq!(lake_cells(&w, 9, 6, 9, true).len(), 12);
+    }
+
+    /// Protects (OG-11d): turning a planet's map renames no lake. Every start column of a planet with a lake over the date
+    /// line and lakes of other sizes gives each lake the name it has at column 0. MUTATION: `if wrap` as `if false`.
+    #[test]
+    fn turning_the_map_renames_no_lake() {
+        let (gw, gh) = (24usize, 12usize);
+        let mut cells: Vec<(usize, usize)> = (0..5).chain(20..24).map(|x| (x, 2)).collect(); // 9, over the line
+        cells.extend((6..13).map(|x| (x, 5))); // 7
+        cells.extend((14..20).map(|x| (x, 8))); // 6
+        let w = water_grid(gw, gh, &cells);
+        let name_at = |w: &[u8], x: usize, y: usize| {
+            let body = lake_cells(w, gw, gh, y * gw + x, true);
+            let on = |l: &LakeFeature| body.contains(&(l.cy.round() as usize * gw + l.cx.round() as usize));
+            lake_features_styled(w, gw, gh, 1, None, true).into_iter().find(on).map(|l| l.name)
+        };
+        for off in 0..gw {
+            let turned: Vec<u8> = (0..gw * gh).map(|i| w[i / gw * gw + (i % gw + off) % gw]).collect();
+            for (x, y) in [(0, 2), (8, 5), (16, 8)] {
+                let now = name_at(&turned, (x + gw - off) % gw, y);
+                assert!(now.is_some() && now == name_at(&w, x, y), "lake at {x},{y} turned by {off}: {now:?}");
+            }
+        }
+    }
+
     /// Protects: a water grid whose length does not match gw * gh (or an empty grid) yields no lakes.
     #[test]
     fn lake_features_refuse_a_grid_that_does_not_match_its_own_dimensions() {
@@ -3136,6 +3275,7 @@ mod tests {
             water: Some(&water),
             gw: 16,
             gh: 16,
+            lakes_wrap: false,
             lake_min_cells: 0, // -> LAKE_LABEL_MIN_CELLS
             lake_style: None,
             settlement_at: &[],
@@ -3217,6 +3357,7 @@ mod tests {
             water: Some(&water),
             gw: 16,
             gh: 16,
+            lakes_wrap: false,
             lake_min_cells: 0,
             lake_style: None,
             settlement_at: &[],

@@ -1,0 +1,20 @@
+OG11D seed 7919 labels 7 lakes 7 over the line [whole, largest part] [] renamed by the count 0 | turn 1706: old project 0 new project 0 as before 0
+OG11D seed 15838 labels 31 lakes 30 over the line [whole, largest part] [[1007, 719]] renamed by the count 18 | turn 93: old project 18 new project 0 as before 3
+OG11D seed 23757 labels 46 lakes 45 over the line [whole, largest part] [[128322, 66448]] renamed by the count 45 | turn 1053: old project 45 new project 0 as before 42
+OG11D seed 31676 labels 29 lakes 27 over the line [whole, largest part] [[2978, 2928], [1353, 1126]] renamed by the count 17 | turn 618: old project 17 new project 0 as before 24
+OG11D seed 39595 labels 13 lakes 13 over the line [whole, largest part] [] renamed by the count 0 | turn 223: old project 0 new project 0 as before 0
+OG11D seed 47514 labels 16 lakes 14 over the line [whole, largest part] [[51533, 39707], [421, 388]] renamed by the count 14 | turn 562: old project 14 new project 0 as before 14
+OG11D seed 55433 labels 37 lakes 36 over the line [whole, largest part] [[15530, 13759]] renamed by the count 26 | turn 1778: old project 26 new project 0 as before 9
+OG11D seed 63352 labels 33 lakes 33 over the line [whole, largest part] [] renamed by the count 0 | turn 24: old project 0 new project 0 as before 0
+OG11D seed 71271 labels 30 lakes 29 over the line [whole, largest part] [[163611, 82200]] renamed by the count 30 | turn 54: old project 30 new project 0 as before 3
+OG11D seed 79190 labels 31 lakes 30 over the line [whole, largest part] [[276813, 265576]] renamed by the count 29 | turn 1691: old project 29 new project 0 as before 2
+OG11D seed 87109 labels 34 lakes 34 over the line [whole, largest part] [] renamed by the count 0 | turn 788: old project 0 new project 0 as before 32
+OG11D seed 95028 labels 44 lakes 44 over the line [whole, largest part] [] renamed by the count 0 | turn 2011: old project 0 new project 0 as before 0
+OG11D seed 102947 labels 36 lakes 34 over the line [whole, largest part] [[93781, 91025], [93698, 93633], [562, 362], [25, 22]] renamed by the count 28 | turn 396: old project 28 new project 0 as before 27
+OG11D seed 110866 labels 28 lakes 26 over the line [whole, largest part] [[388722, 346802], [26971, 23622]] renamed by the count 26 | turn 419: old project 26 new project 0 as before 26
+OG11D seed 118785 labels 25 lakes 25 over the line [whole, largest part] [] renamed by the count 0 | turn 1443: old project 0 new project 0 as before 24
+OG11D seed 126704 labels 53 lakes 51 over the line [whole, largest part] [[25753, 24785]] renamed by the count 37 | turn 1564: old project 37 new project 0 as before 37
+OG11D seed 134623 labels 25 lakes 25 over the line [whole, largest part] [] renamed by the count 0 | turn 1704: old project 0 new project 0 as before 0
+OG11D seed 142542 labels 55 lakes 53 over the line [whole, largest part] [[5877, 5135], [1374, 981]] renamed by the count 41 | turn 1082: old project 41 new project 0 as before 43
+OG11D seed 150461 labels 47 lakes 45 over the line [whole, largest part] [[21846, 10815]] renamed by the count 45 | turn 1276: old project 45 new project 0 as before 45
+OG11D seed 158380 labels 8 lakes 8 over the line [whole, largest part] [] renamed by the count 0 | turn 292: old project 0 new project 0 as before 0

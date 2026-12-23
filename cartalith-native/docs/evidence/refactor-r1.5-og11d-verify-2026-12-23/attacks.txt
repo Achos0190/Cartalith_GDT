@@ -1,0 +1,9 @@
+V2 joined: [("water|Lake Valarccastra|17.00|6.50", "Great")]
+V2 parted: [("water|Lake Valarccastra|20.00|6.50", "Great"), ("water|Lake Impvalcastra|6.00|6.50", "Pond")] stored ["water|Lake Impvalcastra|6.00|6.50", "water|Lake Valarccastra|20.00|6.50"]
+V1 joined: [("water|Lake Valarccastra|17.00|6.50", "Pond")]
+V1 parted: [("water|Lake Valarccastra|20.00|6.50", "Pond"), ("water|Lake Impvalcastra|6.00|6.50", "Lake Impvalcastra")]
+V3 halves: West East
+V3 whole: East
+V3 after Reset and a run: West
+V4 capped: ["water|Lake Impvalcastra|16.00|6.50", "water|Lake Valarccastra|4.50|2.50"]
+V4 after Reset: Mirror Mirror

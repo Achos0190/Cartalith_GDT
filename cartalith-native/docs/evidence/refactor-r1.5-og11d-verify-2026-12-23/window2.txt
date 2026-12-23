@@ -1,0 +1,20 @@
+WIN card: Open project
+WIN 9 lakes named, waiting []
+WIN kept true sea 0.52
+WIN regenerate: the list had to be opened by hand
+WIN regenerate: engine ["My lake 1", "My lake 6", "My lake 4", "My lake 8", "My lake 7", "My lake 0"] | not in the list [] | cut off [] | list open true | says ["This is kept too, but no longer fits this world.", "My lake 1", "The lake it names is not on this world; the change is kept.", "My lake 6", "The lake it names is not on this world; the change is kept.", "My lake 4", "The lake it names is not on this world; the change is kept.", "My lake 8", "The lake it names is not on this world; the change is kept."]
+WIN   lakes on the map 4, edited 3, label pass ran 2203
+WIN   status: 1024 x 512 cells, 40075 x 20038 km, seed 1
+WIN card: The map is centered
+WIN turn: engine ["My lake 1", "My lake 6", "My lake 4", "My lake 8", "My lake 7", "My lake 0"] | not in the list [] | cut off [] | list open true | says ["This is kept too, but no longer fits this world.", "My lake 1", "The lake it names is not on this world; the change is kept.", "My lake 6", "The lake it names is not on this world; the change is kept.", "My lake 4", "The lake it names is not on this world; the change is kept.", "My lake 8", "The lake it names is not on this world; the change is kept."]
+WIN   lakes on the map 7, edited 2, label pass ran 1928
+WIN   status: The map is centered. Settlements come back when you regenerate the world.
+WIN saved true
+WIN opened true
+WIN opened: engine ["My lake 1", "My lake 6", "My lake 4", "My lake 8", "My lake 7", "My lake 0"] | not in the list [] | cut off [] | list open true | says ["This is kept too, but no longer fits this world.", "My lake 1", "The lake it names is not on this world; the change is kept.", "My lake 6", "The lake it names is not on this world; the change is kept.", "My lake 4", "The lake it names is not on this world; the change is kept.", "My lake 8", "The lake it names is not on this world; the change is kept."]
+WIN   lakes on the map 7, edited 2, label pass ran 1928
+WIN   status: opened win.ctl — this older save has no territory or province map — Recompute civilisation rebuilds it · 6 other things no longer fit: see the Waiting list under WORLD ▸ Generate
+WIN reset_all: engine [] | not in the list [] | cut off [] | list open true | says ["This is kept too, but no longer fits this world.", "My lake 1", "The lake it names is not on this world; the change is kept.", "My lake 6", "The lake it names is not on this world; the change is kept.", "My lake 4", "The lake it names is not on this world; the change is kept.", "My lake 8", "The lake it names is not on this world; the change is kept."]
+WIN   lakes on the map 7, edited 0, label pass ran 1928
+WIN   status: opened win.ctl — this older save has no territory or province map — Recompute civilisation rebuilds it · 6 other things no longer fit: see the Waiting list under WORLD ▸ Generate
+exit 0

@@ -31,7 +31,7 @@ impl WorldGen {
     #[func]
     fn auto_label_list(&self) -> Array<VarDictionary> {
         let Some(b) = self.labels.as_ref() else { return Array::new() };
-        b.auto_all().map(|(k, lb, hidden)| row(&k, lb, hidden, b.overrides.contains_key(&k))).collect()
+        b.auto_all().map(|(k, lb, hidden)| row(&k, lb, hidden, b.edit_of(&k).is_some())).collect()
     }
 
     /// Ruling IF (owner, 2026-11-29: *"I want the auto placed ones to follow the same editable logic"*): every named
@@ -79,7 +79,7 @@ impl WorldGen {
         let key = key.to_string();
         let Some(b) = self.labels.as_ref() else { return VarDictionary::new() };
         b.auto_all().find(|(k, ..)| *k == key).map_or_else(VarDictionary::new, |(k, lb, hidden)| {
-            row(&k, lb, hidden, b.overrides.contains_key(&k))
+            row(&k, lb, hidden, b.edit_of(&k).is_some())
         })
     }
 
@@ -124,9 +124,24 @@ impl WorldGen {
         let mut rejected = PackedStringArray::new();
         let mut clamped = PackedStringArray::new();
         let not_ok = |r: &PackedStringArray, c: &PackedStringArray| dict! { "ok" => false, "rejected" => r, "clamped" => c };
-        let Some(o) = self.labels.as_mut().and_then(|b| b.auto_edit(key)) else { return not_ok(&rejected, &clamped) };
+        let Some(b) = self.labels.as_mut() else { return not_ok(&rejected, &clamped) };
+        // OG-11d: a lake has one name, held by the edit of either side of the date line (`LabelBridge::rename_lake`).
+        let text = values.get("text").filter(|_| b.is_lake_label(key));
+        if let Some(t) = text.as_ref() {
+            match variant_to_string(t) {
+                Some(s) => b.rename_lake(key, &s),
+                None => rejected.push(&GString::from("text")),
+            }
+            if values.len() == 1 {
+                return dict! { "ok" => true, "rejected" => &rejected, "clamped" => &clamped };
+            }
+        }
+        let Some(o) = b.auto_edit(key) else { return not_ok(&rejected, &clamped) };
         for (k, v) in values.iter_shared() {
             let k = k.to_string();
+            if k == "text" && text.is_some() {
+                continue;
+            }
             let lb = &mut o.label;
             let outcome = match k.as_str() {
                 "text" => variant_to_string(&v).map_or(label_bridge::Outcome::Rejected, |s| label_bridge::set_text(lb, s)),
@@ -158,12 +173,11 @@ impl WorldGen {
                 label_bridge::Outcome::Rejected => rejected.push(&GString::from(&k)),
             }
         }
+        b.settle_lakes();
         // A Show that leaves the override saying nothing (shown, equal to the generated label) drops it, so the dock's
         // show/hide toggle agrees with the Label manager's (`LabelBridge::auto_prune`). Only on a `hidden` write: an
         // edit that happens to restore every field is left for Reset, as before.
-        if values.contains_key("hidden")
-            && let Some(b) = self.labels.as_mut()
-        {
+        if values.contains_key("hidden") {
             b.auto_prune(key);
         }
         dict! { "ok" => true, "rejected" => &rejected, "clamped" => &clamped }
@@ -182,7 +196,11 @@ impl WorldGen {
     #[func]
     fn auto_label_reset_all(&mut self) -> i64 {
         self.anno_scope(crate::annotation_undo::AnnoStore::Labels, "Restore all generated labels".to_string(), None, None, |s| {
-            s.labels.as_mut().map_or(0, |b| std::mem::take(&mut b.overrides).len() as i64)
+            s.labels.as_mut().map_or(0, |b| {
+                let n = std::mem::take(&mut b.overrides).len() as i64;
+                b.settle_lakes();
+                n
+            })
         })
     }
 
