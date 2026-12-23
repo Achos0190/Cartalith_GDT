@@ -763,6 +763,7 @@ func form() -> void:
 		for c in app.right_dock_ctrl._waiting_col.get_children():   # measured on the screen, not asked of the dock
 			if there == Vector2.ZERO and _rect(c).end.y > _rect(app.right_dock_ctrl._waiting_scroll).position.y:
 				there = Vector2(c.get_index(), 0)
+		_check("and the map is fitted to its view", app.viewport.overlay.size == app.viewport.size, [app.viewport.overlay.size, app.viewport.size])
 		_check("after 21 changes of form the list is where it was", absf(there.x - top.x) <= 1.0 and top.x > 5, [top, there])
 	if not DccTheme.is_phone():
 		# Behind another tab, and closed from behind one.

@@ -87,6 +87,7 @@ The fixes of 2026-12-23 added none.
 | B | the camera was moved by a rough reckoning, held over the map, and brought nearer when that did not do. Now by the sight line through the free part, at once and at the camera's own height; for a place at the map's edge it looks past the edge | leg `threed`: tablet 8 (four from above, four at 18 degrees), desktop 4 | `camera_held_to_the_map` |
 | C | the entry at the top was measured anew at every change of form, half laid out at times. While the list stands as the last change left it, it is not measured | leg `form`, tablet: after 21 changes at entry 15 instead of 17 | `list_drifts` |
 | E | the ring is a layer of its own, in 2D and 3D, that is off while the project's picture is taken | leg `picture`: 29 and 15 pixels | `ring_in_the_picture` |
+| older, found on the way | after a few quick changes of form **the map was ten times too large, or gone**. The node that zooms and pans had full-rect anchors, and writing its position while it is out of the tree works its size out from a parent of 0 x 0. Its size is set by hand now (`ViewportHost._fit_camera`) | leg `form` with `small` after it: tablet 4, phone 4; the overlay 5 789 x 4 515, then 0 x 0, in a view of 592 x 546; also with the list shut | `camera_anchored` |
 | older | a press beside a dialog took its keyboard: `modal_gate.gd` gives it back, so Esc, Tab and Enter work again | the checker's `m:xlist`: 1 | its new line taken out |
 | older | `_refresh_geo_age_row` asked the engine during a run | leg `making`, tablet: a script error | `asked_during_the_run` |
 
@@ -118,7 +119,7 @@ Judged by script (`tools/sheets.py`, `logs/sheets.txt`): no text of the list ove
 **The three pixels.** They are repeatable (three runs of three; the base never), so not noise. `dcc_shell.gd` alone brings them, though nothing added there runs in that probe. An unused variable and
 a function nobody calls, added to the base's `dcc_shell.gd`, bring exactly the same three (`logs/frame_bisect.txt`, `tools/frame_bisect.sh`). So they follow the script file and not what it does.
 
-**Mutants**, 39 of 39 killed, control green, without a window (`logs/mutants.txt`, `tools/mutants.py`): the first 16, the check's five survivors, 12 for the fixes, 6 for the leftovers (three of them in a window).
+**Mutants**, 40 of 40 killed, control green, without a window (`logs/mutants.txt`, `tools/mutants.py`): the first 16, the check's five survivors, 12 for the fixes, 7 for the leftovers (three of them in a window).
 `list_over_the_map_again` puts the card back: 4 checks red. Three new ones survived at first; two showed lines that did nothing, which are gone, one a missing check.
 The check's own probe without a window, legs `swap turn icons pinned small users narrow edge again putback`: two lines are still red, both by their premise. `icons` asks a row read
 before the deletion, which the list no longer holds; `users` on the tablet presses a row behind the planner, where none is pressable now.
