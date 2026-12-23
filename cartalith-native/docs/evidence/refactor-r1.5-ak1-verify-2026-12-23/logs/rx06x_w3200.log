@@ -1,0 +1,130 @@
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:417:9
+    |
+417 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:218:21
+    |
+218 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+300 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `cartalith-vault` (lib) generated 1 warning
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1941:4
+     |
+1941 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2040:4
+     |
+2040 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+warning: unused import: `compute_stress`
+   --> crates\cartalith-engine\src\lib.rs:229:67
+    |
+229 |     apply_world_structure_sea_level, assign_plates, build_plates, compute_stress, compute_warp,
+    |                                                                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:2989:4
+     |
+2989 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:220:5
+    |
+217 | struct TraceRun {
+    |        -------- field in this struct
+...
+220 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+warning: `cartalith-engine` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-engine` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:161:9
+    |
+161 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:396:9
+    |
+396 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8290:9
+     |
+8290 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:373:18
+    |
+373 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.24s
+     Running tests\rx06_ext.rs (C:/cw/exitc-target\release\deps\rx06_ext-f2801b2d7198a1d8.exe)
+
+running 1 test
+test rx06_wider ... RX06X|kind=w3200|arm=app|seed=12345|cont=0.3|peak_m=8573|final=0.60100|land=0.3019|sea0=0.60086|sea0_err=-0.00014|sea0_scale=0.9997|sea0_between=0.0005|sea_volc=0.60096|sea_volc_err=-0.00004|sea_volc_scale=0.9999|sea_volc_between=0.0001
+RX06X|kind=w3200|arm=app|seed=12345|cont=0.55|peak_m=8573|final=0.62690|land=0.5515|sea0=0.62655|sea0_err=-0.00035|sea0_scale=0.9991|sea0_between=0.0013|sea_volc=0.62656|sea_volc_err=-0.00034|sea_volc_scale=0.9991|sea_volc_between=0.0012
+RX06X|kind=w3200|arm=app|seed=4242|cont=0.3|peak_m=8530|final=0.68002|land=0.3005|sea0=0.67962|sea0_err=-0.00040|sea0_scale=0.9988|sea0_between=0.0006|sea_volc=0.67990|sea_volc_err=-0.00012|sea_volc_scale=0.9996|sea_volc_between=0.0002
+RX06X|kind=w3200|arm=app|seed=4242|cont=0.55|peak_m=8530|final=0.63687|land=0.5505|sea0=0.63646|sea0_err=-0.00040|sea0_scale=0.9989|sea0_between=0.0006|sea_volc=0.63681|sea_volc_err=-0.00005|sea_volc_scale=0.9999|sea_volc_between=0.0001
+RX06X|kind=w3200|arm=app|seed=810621|cont=0.3|peak_m=8459|final=0.66283|land=0.3004|sea0=0.66259|sea0_err=-0.00024|sea0_scale=0.9993|sea0_between=0.0003|sea_volc=0.66253|sea_volc_err=-0.00030|sea_volc_scale=0.9991|sea_volc_between=0.0004
+RX06X|kind=w3200|arm=app|seed=810621|cont=0.55|peak_m=8459|final=0.60860|land=0.5505|sea0=0.60842|sea0_err=-0.00018|sea0_scale=0.9995|sea0_between=0.0003|sea_volc=0.60859|sea_volc_err=-0.00001|sea_volc_scale=1.0000|sea_volc_between=0.0000
+RX06X|kind=w3200|arm=own_age|seed=12345|cont=0.3|peak_m=8573|final=0.60100|land=0.3019|sea0=0.60086|sea0_err=-0.00014|sea0_scale=0.9997|sea0_between=0.0005|sea_volc=0.60096|sea_volc_err=-0.00004|sea_volc_scale=0.9999|sea_volc_between=0.0001|sea_crater=0.60100|sea_crater_err=+0.00000|sea_crater_scale=1.0000|sea_crater_between=0.0001
+RX06X|kind=w3200|arm=own_age|seed=12345|cont=0.55|peak_m=8573|final=0.62690|land=0.5515|sea0=0.62655|sea0_err=-0.00035|sea0_scale=0.9991|sea0_between=0.0013|sea_volc=0.62656|sea_volc_err=-0.00034|sea_volc_scale=0.9991|sea_volc_between=0.0012|sea_crater=0.62690|sea_crater_err=+0.00000|sea_crater_scale=1.0000|sea_crater_between=0.0009
+RX06X|kind=w3200|arm=own_age|seed=4242|cont=0.3|peak_m=8530|final=0.68002|land=0.3005|sea0=0.67962|sea0_err=-0.00040|sea0_scale=0.9988|sea0_between=0.0006|sea_volc=0.67990|sea_volc_err=-0.00012|sea_volc_scale=0.9996|sea_volc_between=0.0002|sea_crater=0.68003|sea_crater_err=+0.00001|sea_crater_scale=1.0000|sea_crater_between=0.0001
+RX06X|kind=w3200|arm=own_age|seed=4242|cont=0.55|peak_m=8530|final=0.63687|land=0.5505|sea0=0.63646|sea0_err=-0.00041|sea0_scale=0.9989|sea0_between=0.0007|sea_volc=0.63681|sea_volc_err=-0.00006|sea_volc_scale=0.9998|sea_volc_between=0.0001|sea_crater=0.63690|sea_crater_err=+0.00003|sea_crater_scale=1.0001|sea_crater_between=0.0004
+RX06X|kind=w3200|arm=own_age|seed=810621|cont=0.3|peak_m=8459|final=0.66283|land=0.3004|sea0=0.66259|sea0_err=-0.00024|sea0_scale=0.9993|sea0_between=0.0003|sea_volc=0.66253|sea_volc_err=-0.00030|sea_volc_scale=0.9991|sea_volc_between=0.0004|sea_crater=0.66284|sea_crater_err=+0.00001|sea_crater_scale=1.0000|sea_crater_between=0.0008
+RX06X|kind=w3200|arm=own_age|seed=810621|cont=0.55|peak_m=8459|final=0.60861|land=0.5505|sea0=0.60842|sea0_err=-0.00019|sea0_scale=0.9995|sea0_between=0.0003|sea_volc=0.60859|sea_volc_err=-0.00002|sea_volc_scale=1.0000|sea_volc_between=0.0000|sea_crater=0.60862|sea_crater_err=+0.00001|sea_crater_scale=1.0000|sea_crater_between=0.0007
+RX06X|kind=w3200|arm=after_sw1|seed=12345|cont=0.3|peak_m=8573|final=0.60100|land=0.3019|sea0=0.60086|sea0_err=-0.00014|sea0_scale=0.9997|sea0_between=0.0005|sea_volc=0.60096|sea_volc_err=-0.00004|sea_volc_scale=0.9999|sea_volc_between=0.0001|sea_crater=0.60100|sea_crater_err=+0.00000|sea_crater_scale=1.0000|sea_crater_between=0.0001
+RX06X|kind=w3200|arm=after_sw1|seed=12345|cont=0.55|peak_m=8573|final=0.62690|land=0.5515|sea0=0.62655|sea0_err=-0.00035|sea0_scale=0.9991|sea0_between=0.0013|sea_volc=0.62656|sea_volc_err=-0.00034|sea_volc_scale=0.9991|sea_volc_between=0.0012|sea_crater=0.62690|sea_crater_err=+0.00000|sea_crater_scale=1.0000|sea_crater_between=0.0009
+RX06X|kind=w3200|arm=after_sw1|seed=4242|cont=0.3|peak_m=8530|final=0.68002|land=0.3005|sea0=0.67962|sea0_err=-0.00040|sea0_scale=0.9988|sea0_between=0.0006|sea_volc=0.67990|sea_volc_err=-0.00012|sea_volc_scale=0.9996|sea_volc_between=0.0002|sea_crater=0.68003|sea_crater_err=+0.00001|sea_crater_scale=1.0000|sea_crater_between=0.0001
+RX06X|kind=w3200|arm=after_sw1|seed=4242|cont=0.55|peak_m=8530|final=0.63687|land=0.5505|sea0=0.63646|sea0_err=-0.00041|sea0_scale=0.9989|sea0_between=0.0007|sea_volc=0.63681|sea_volc_err=-0.00006|sea_volc_scale=0.9998|sea_volc_between=0.0001|sea_crater=0.63690|sea_crater_err=+0.00003|sea_crater_scale=1.0001|sea_crater_between=0.0004
+RX06X|kind=w3200|arm=after_sw1|seed=810621|cont=0.3|peak_m=8459|final=0.66283|land=0.3004|sea0=0.66259|sea0_err=-0.00024|sea0_scale=0.9993|sea0_between=0.0003|sea_volc=0.66253|sea_volc_err=-0.00029|sea_volc_scale=0.9991|sea_volc_between=0.0004|sea_crater=0.66284|sea_crater_err=+0.00001|sea_crater_scale=1.0000|sea_crater_between=0.0008
+RX06X|kind=w3200|arm=after_sw1|seed=810621|cont=0.55|peak_m=8459|final=0.60861|land=0.5505|sea0=0.60842|sea0_err=-0.00019|sea0_scale=0.9995|sea0_between=0.0004|sea_volc=0.60859|sea_volc_err=-0.00002|sea_volc_scale=1.0000|sea_volc_between=0.0000|sea_crater=0.60862|sea_crater_err=+0.00001|sea_crater_scale=1.0000|sea_crater_between=0.0007
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 50.74s
+

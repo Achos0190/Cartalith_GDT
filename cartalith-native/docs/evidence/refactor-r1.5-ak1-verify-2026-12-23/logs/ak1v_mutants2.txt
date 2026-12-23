@@ -1,0 +1,6 @@
+b_digest_of_first_half ['AK1V DONE fails=0']
+restored True
+c_digest_of_second_half ['AK1V DONE fails=0']
+restored True
+d_version_of_one_tile ['AK1V DONE fails=0']
+restored True

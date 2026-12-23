@@ -84,6 +84,10 @@ pub fn fnv1a32_hex(s: &str) -> String {
 /// Excludes viz/debug/mode/view state. Same params → same key; a changed seed
 /// (or any gen param) → a fresh atlas."*
 ///
+/// **This port's signature also carries a digest of the heights** (`cartalith-godot`'s `bake_bridge::field_digest`, AK-1,
+/// 2026-12-23): the parameters alone do not say which land they made once a fix changes the engine, and a world edited
+/// after it was generated is other land under the same parameters. So the key here is "same params *and the same land*".
+///
 /// The **signature string is the caller's**, not this function's, and that is
 /// the one real structural difference from the reference. There, `worldKey`
 /// reaches into a `state` global and `JSON.stringify`s thirteen named fields;

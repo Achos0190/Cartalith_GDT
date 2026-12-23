@@ -1,0 +1,7 @@
+m4_chunks_folded_unordered RED ['test bake_bridge::tests::a_save_written_before_origin_existed_reopens_into_the_same_atlas ... FAILED', 'test bake_bridge::tests::the_land_digest_sees_every_change_and_is_the_same_on_any_thread_count ... FAILED', 'test result: FAILED. 15 passed; 2 failed; 1 ignored; 0 measured; 1667 filtered out; finished in 0.31s', 'error: test failed, to rerun pass `-p cartalith-godot --lib`']
+restored True
+m1_key_ignores_land ['  FAIL: it moved the key (4bbd5a1f)', '  FAIL: no tile of the old land is served to the new (5)', '  FAIL: the new land bakes its own tile (5)', 'AK1 DONE fails=3']
+restored True
+m2_cache_ignores_height_version ['  FAIL: it moved the key (3af85892)', '  FAIL: no tile of the old land is served to the new (5)', '  FAIL: baking did not move the key (38ca011a)', '  FAIL: undo gives the old land back: the old key (38ca011a)', '  FAIL: and the old atlas, whole (1)', '  FAIL: the key is the same', '  FAIL: and so are the tiles', '  FAIL: and the tiles are still there', 'AK1 DONE fails=8']
+restored True
+FIN

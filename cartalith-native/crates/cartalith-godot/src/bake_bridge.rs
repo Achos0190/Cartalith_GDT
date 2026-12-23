@@ -21,7 +21,9 @@
 //!
 //! **In**: the grid dimensions, the seed, the map width in km, sea level, the
 //! east-west wrap flag, **how the height field was produced**
-//! ([`ORIGIN_GENERATED`] and friends — see those constants), and every row of
+//! ([`ORIGIN_GENERATED`] and friends — see those constants), **a digest of the
+//! heights the tiles are cut from** ([`field_digest`]; AK-1 — the parameters
+//! alone do not say what land they made once a fix changes the engine), and every row of
 //! `params::world_key_state` — the same
 //! table `SAVEFILE_COMPAT.md`'s writer persists, minus the one group that is
 //! not a terrain input. That sentence read "**every** row of
@@ -187,6 +189,27 @@ pub fn origin_for_key(origin: Option<&str>) -> &str {
 /// and `run_bake` bakes the pyramid again. The chunks under the old key are
 /// orphaned on disk, not corrupted — the same outcome as moving any other
 /// generation dial, which is the mechanism this hash exists to drive.
+///
+/// # The land is in the key (AK-1, 2026-12-23)
+///
+/// `land` is [`field_digest`] of the height field the bake reads. Until AK-1 the
+/// key held only the *parameters* a field is made from, which is the right key
+/// while one build of the engine makes one field from one parameter set. It is
+/// wrong the moment a fix changes what the same parameters make: an old save
+/// opened (its own saved heights) and the world a regenerate makes from the same
+/// parameters (the fixed engine's heights) shared one namespace, and a bake skips
+/// tiles that already exist, so the regenerated world kept the old land's tiles.
+/// Every R1.5 fix is default behaviour, so every reopened project could hit it.
+/// With the digest the key differs exactly when the land does: a sculpt, a
+/// carve, an erosion or an undo moves it too (each used to leave stale tiles
+/// under an unchanged key), and a project saved and reopened keeps it, since
+/// the archive stores the heights bit for bit.
+///
+/// **Consequence, once:** every key this port computed before AK-1 is gone, so a
+/// baked atlas on a user's disk is no longer found. It is not deleted: its
+/// directory stays under the old key until the cache-size cap evicts it.
+///
+/// It sits before the parameter object, which stays the trailing element.
 pub fn world_key_signature(
     gw: i32,
     gh: i32,
@@ -195,10 +218,51 @@ pub fn world_key_signature(
     sea_level: f64,
     world: bool,
     origin: &str,
+    land: u64,
     params_state: serde_json::Value,
 ) -> String {
-    serde_json::json!([gw, gh, seed, map_width_km, sea_level, world, origin, params_state])
+    // Hex text, not a number: `u64` does not survive a JSON number round trip through every reader, and the signature
+    // is only ever hashed, never parsed.
+    serde_json::json!([gw, gh, seed, map_width_km, sea_level, world, origin, format!("{land:016x}"), params_state])
         .to_string()
+}
+
+/// The multiplier of [`field_digest`]'s mixing step: 2^64 divided by the golden ratio, rounded to odd (Knuth, TAOCP vol. 3,
+/// 6.4, multiplicative hashing). Odd, so the multiply is a bijection on 64 bits.
+const DIGEST_MUL: u64 = 0x9E37_79B9_7F4A_7C15;
+
+/// How many floats one [`field_digest`] task hashes. A fixed size, so the digest does not depend on how many threads ran
+/// (the chunks are folded in order); 2^16 floats is 256 KiB, small enough to spread over any pool, large enough that the
+/// fold is cheap. A labelled judgement; changing it changes every digest, hence every atlas key.
+const DIGEST_CHUNK: usize = 1 << 16;
+
+/// A digest of a height field by its **bit patterns** and its length: the "land" element of [`world_key_signature`].
+///
+/// Bits, so `-0.0` and `0.0` differ and a restored field is the same field only if it is the same bytes (the same reading
+/// `undo_group_bridge::field_digest` takes). Order-sensitive: two cells swapped move it. Not cryptographic: it tells two
+/// fields of one world's making apart, which is all a cache key needs.
+///
+/// Why not `undo_group_bridge::field_digest`: that one is FNV-1a over the bytes, one dependent multiply per byte, which is
+/// about a second at 8192 x 8192. This one folds two floats per multiply and hashes fixed chunks in parallel, so it stays
+/// deterministic on every machine (chunks are folded in order, whatever ran them) and costs a few milliseconds there.
+///
+/// Must never be called per tile or per frame: callers keep the answer (`WorldGen::land_digest`).
+pub fn field_digest(field: &[f32]) -> u64 {
+    use rayon::prelude::*;
+    let chunk_hash = |c: &[f32]| -> u64 {
+        let mut h = c.len() as u64;
+        let (pairs, rest) = c.as_chunks::<2>();
+        for p in pairs {
+            let w = u64::from(p[0].to_bits()) | (u64::from(p[1].to_bits()) << 32);
+            h = (h ^ w).wrapping_mul(DIGEST_MUL).rotate_left(29);
+        }
+        if let [last] = rest {
+            h = (h ^ u64::from(last.to_bits())).wrapping_mul(DIGEST_MUL).rotate_left(29);
+        }
+        h
+    };
+    let parts: Vec<u64> = field.par_chunks(DIGEST_CHUNK).map(chunk_hash).collect();
+    parts.into_iter().fold(field.len() as u64, |acc, c| (acc ^ c).wrapping_mul(DIGEST_MUL).rotate_left(29))
 }
 
 /// What the status readout shows (`GUI_GAP_REGISTER.md` SH-07's `atlas` slot,
@@ -350,6 +414,9 @@ pub const PNG_SHARE: f64 = 0.10;
 mod tests {
     use super::*;
 
+    /// A land digest for the tests that vary something else: the value is arbitrary, only that it is the same everywhere.
+    const LAND: u64 = 0x0123_4567_89ab_cdef;
+
     /// Protects: `atlas_status` telling an unconfigured root ("no cache
     /// directory") apart from an empty atlas, so "nowhere to bake to" never
     /// reads as "your bake is gone".
@@ -384,19 +451,19 @@ mod tests {
     fn the_signature_changes_with_every_generation_input() {
         let base = |sea: f64| {
             world_key_signature(
-                512, 512, 7, 800.0, sea, false, ORIGIN_GENERATED, serde_json::json!({"a": 1}),
+                512, 512, 7, 800.0, sea, false, ORIGIN_GENERATED, LAND, serde_json::json!({"a": 1}),
             )
         };
         assert_eq!(base(0.42), base(0.42));
         assert_ne!(base(0.42), base(0.43));
         let g = ORIGIN_GENERATED;
         let a =
-            world_key_signature(512, 512, 7, 800.0, 0.42, false, g, serde_json::json!({"a": 1}));
+            world_key_signature(512, 512, 7, 800.0, 0.42, false, g, LAND, serde_json::json!({"a": 1}));
         let b =
-            world_key_signature(512, 512, 8, 800.0, 0.42, false, g, serde_json::json!({"a": 1}));
-        let c = world_key_signature(512, 512, 7, 800.0, 0.42, true, g, serde_json::json!({"a": 1}));
+            world_key_signature(512, 512, 8, 800.0, 0.42, false, g, LAND, serde_json::json!({"a": 1}));
+        let c = world_key_signature(512, 512, 7, 800.0, 0.42, true, g, LAND, serde_json::json!({"a": 1}));
         let d =
-            world_key_signature(512, 512, 7, 800.0, 0.42, false, g, serde_json::json!({"a": 2}));
+            world_key_signature(512, 512, 7, 800.0, 0.42, false, g, LAND, serde_json::json!({"a": 2}));
         assert_ne!(a, b, "seed");
         assert_ne!(a, c, "wrap flag");
         assert_ne!(a, d, "a parameter row");
@@ -409,10 +476,10 @@ mod tests {
         // Two worlds whose gw and gh are swapped must not collide -- an
         // object-keyed signature with a non-deterministic order could.
         let a = world_key_signature(
-            512, 256, 7, 800.0, 0.42, false, ORIGIN_GENERATED, serde_json::Value::Null,
+            512, 256, 7, 800.0, 0.42, false, ORIGIN_GENERATED, LAND, serde_json::Value::Null,
         );
         let b = world_key_signature(
-            256, 512, 7, 800.0, 0.42, false, ORIGIN_GENERATED, serde_json::Value::Null,
+            256, 512, 7, 800.0, 0.42, false, ORIGIN_GENERATED, LAND, serde_json::Value::Null,
         );
         assert_ne!(cartalith_io::world_key(&a), cartalith_io::world_key(&b));
     }
@@ -439,6 +506,7 @@ mod tests {
                 0.42,
                 false,
                 origin,
+                LAND,
                 serde_json::json!({"cartalith": {"tect.plates": 9}}),
             ))
         };
@@ -460,22 +528,27 @@ mod tests {
     }
 
     /// Protects: the literal JSON layout of the signature: origin between the
-    /// wrap flag and the parameter object, the other six elements undisturbed.
+    /// wrap flag and the land digest, the land digest (sixteen hex digits, AK-1) before
+    /// the parameter object, the other six elements undisturbed.
     ///
-    /// The other half of the same rule: the origin must be the **only** thing
-    /// that changed, so this pins that adding it did not disturb the six
+    /// The other half of the same rule: the origin and the land must be the **only** things
+    /// that changed, so this pins that adding them did not disturb the six
     /// elements already in the array or the object at the tail.
     #[test]
     fn origin_sits_between_the_wrap_flag_and_the_parameter_object() {
         let s = world_key_signature(
-            1024, 512, 42, 800.0, 0.42, true, ORIGIN_IMPORTED, serde_json::json!({"a": 1}),
+            1024, 512, 42, 800.0, 0.42, true, ORIGIN_IMPORTED, LAND, serde_json::json!({"a": 1}),
         );
-        assert_eq!(s, r#"[1024,512,42,800.0,0.42,true,"import",{"a":1}]"#);
+        assert_eq!(s, r#"[1024,512,42,800.0,0.42,true,"import","0123456789abcdef",{"a":1}]"#);
     }
 
     /// Protects: a pre-provenance archive (no `origin` member) reopening under
-    /// the literal atlas key `117cb87a` it had before provenance existed, so no
-    /// user's baked atlas is orphaned.
+    /// one literal atlas key, so provenance never moves a key by itself.
+    ///
+    /// **AK-1 moved the literal on purpose** (2026-12-23): the key now holds a digest of the
+    /// heights, so every key this port had computed changed once, and this archive's went from
+    /// `117cb87a` (the value it had since before provenance existed) to `b01fc348`. The
+    /// atlases baked under the old keys stay on disk, found by nobody.
     ///
     /// A `.zip` written before `world.origin` existed **must keep the atlas
     /// namespace it already had**, and this pins that end to end: a
@@ -542,9 +615,10 @@ mod tests {
             read.params.sea_level,
             read.params.world,
             origin_for_key(read.params.origin.as_deref()),
+            field_digest(&read.fields.heightmap),
             serde_json::json!({"legacy": true}),
         ));
-        assert_eq!(key, "117cb87a", "a pre-provenance save changed atlas namespace");
+        assert_eq!(key, "b01fc348", "a pre-provenance save changed atlas namespace");
     }
 
     /// Protects: a saved import or region resample keeping its own atlas
@@ -564,6 +638,7 @@ mod tests {
                 0.37,
                 true,
                 origin_for_key(origin),
+                LAND,
                 serde_json::json!({"legacy": true}),
             ))
         };
@@ -660,5 +735,173 @@ mod tests {
         assert!(s.check(Mutation::Generation).is_err());
         assert!(s.check(Mutation::HeightEdit).is_err());
         assert!(s.check(Mutation::Presentation).is_ok());
+    }
+
+    /// A small world's heights from the engine under the app's parameters, in the old order of the tail or the new one
+    /// (`gen.causal_tail`, C-2): **the same parameters, other land**, which is what a fixed engine does to an old save.
+    /// Returns the heights and the sea level.
+    fn engine_world(causal_tail: bool) -> cartalith_engine::WorldState {
+        let mut p = crate::with_call_args(crate::params::defaults(), 12345, 800.0, 128, 80);
+        p.use_gpu = false;
+        p.causal_tail = causal_tail;
+        cartalith_engine::generate_terrain(&p)
+    }
+
+    /// The key of a world at fixed parameters, the way `WorldGen::world_key` makes it: only the heights vary.
+    fn key_of(heights: &[f32], sea: f64) -> String {
+        cartalith_io::world_key(&world_key_signature(
+            128,
+            80,
+            12345,
+            800.0,
+            sea,
+            false,
+            ORIGIN_GENERATED,
+            field_digest(heights),
+            serde_json::json!({"p": 1}),
+        ))
+    }
+
+    /// Bakes depth 1 (five tiles) of `heights` under `key` into `store`, the way `WorldGen::run_bake` does.
+    fn bake(heights: &[f32], store: &AtlasStore, key: &str) -> cartalith_engine::bake::BakeReport {
+        let amplify = cartalith_terrain::amplify::AmplifyOpts { seed: 12345, sea: 0.4, ..Default::default() };
+        let o = cartalith_engine::bake::BakeOpts { world_key: key, tile_size: 32, amplify: &amplify, visual: None, version: "T" };
+        cartalith_engine::bake::bake_all_tiles(heights, 128, 80, 1, store, &o, |_, _| {})
+    }
+
+    /// A process-unique scratch directory for one test's atlas, emptied first.
+    fn scratch(name: &str) -> AtlasStore {
+        let d = std::env::temp_dir().join(format!("cartalith-ak1-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        AtlasStore::new(d)
+    }
+
+    /// Protects: **AK-1**, the row's own case. An old world (its saved heights) and the world a fixed engine regenerates
+    /// from the same parameters get **different** keys, so the regenerated world bakes every tile of its own land and
+    /// keeps none of the old land's. The two lands are the engine's own: the same parameters generated in the old order
+    /// of the tail and in the new one.
+    ///
+    /// The control is the defect itself: under the old key (the parameters only, here simply the old world's key used for
+    /// both) the second bake skips every tile and serves the first land's. A test that cannot show that proves nothing
+    /// about the fix.
+    ///
+    /// MUTATION: `field_digest` returning a constant (or `WorldGen::world_key` passing 0 for it) makes the two keys equal
+    /// and turns the first assertion red.
+    #[test]
+    fn a_regenerated_old_world_keeps_none_of_its_old_tiles() {
+        let (old, new) = (engine_world(false), engine_world(true));
+        assert_ne!(old.field, new.field, "premise: the same parameters make other land in the two orders of the tail");
+        let (ko, kn) = (key_of(&old.field, old.sea_level), key_of(&new.field, old.sea_level));
+        assert_ne!(ko, kn, "the key must differ when the land does");
+
+        let store = scratch("regen");
+        let first = bake(&old.field, &store, &ko);
+        assert_eq!((first.baked, first.skipped, first.failed), (5, 0, 0));
+        let second = bake(&new.field, &store, &kn);
+        assert_eq!((second.baked, second.skipped, second.failed), (5, 0, 0), "no tile of the old land may be found for the new");
+        let id = cartalith_spatial::pyramid::ChunkId::new(1, 0, 0);
+        let (a, b) = (store.get(&ko, 32, id).unwrap().unwrap(), store.get(&kn, 32, id).unwrap().unwrap());
+        assert_ne!(a.rg16, b.rg16, "the two lands' tiles differ");
+        // The new land's tile is what a bake of it alone makes.
+        let alone = scratch("regen-alone");
+        bake(&new.field, &alone, &kn);
+        assert_eq!(alone.get(&kn, 32, id).unwrap().unwrap().rg16, b.rg16);
+        // The old world's atlas is untouched, so reopening the old save finds it again.
+        assert_eq!(store.keys_for_world(&ko).unwrap().len(), 5);
+
+        // The defect, as it was: one key for both lands.
+        let shared = scratch("regen-shared");
+        bake(&old.field, &shared, &ko);
+        let again = bake(&new.field, &shared, &ko);
+        assert_eq!((again.baked, again.skipped), (0, 5), "control: under one key the new land is served the old tiles");
+    }
+
+    /// Protects: **a saved and reopened project keeps its key** (AK-1's other side): the digest of the heights the archive
+    /// stores equals the digest of the heights that were saved, so the atlas baked before the save is found after it.
+    /// Uses a real world's heights (a ramp would be exact in any encoding) written through the project writer and read by
+    /// both readers `project_open` can land on (`read_project` and the legacy `load_save`).
+    ///
+    /// MUTATION: a writer that rounds the heights (16-bit, `f32` to text) turns it red.
+    #[test]
+    fn a_saved_and_reopened_project_keeps_its_key() {
+        let ws = engine_world(false);
+        let (gw, gh) = (128usize, 80usize);
+        let params = cartalith_io::SaveParams { gw, gh, seed: 12345, map_width_km: 800.0, sea_level: ws.sea_level, world: false, origin: None, name: None };
+        let fields = cartalith_io::SaveFields {
+            heightmap: ws.field.clone(),
+            temperature: ws.temperature.clone(),
+            rainfall: ws.rainfall.clone(),
+            volcanic_field: ws.volcanic_field.as_ref().clone(),
+            impact_field: ws.impact_field.clone(),
+            strahler_order: vec![0u8; gw * gh],
+        };
+        let mut buf = Vec::new();
+        cartalith_io::project::write_project(std::io::Cursor::new(&mut buf), &cartalith_io::ProjectWrite::new(&params, &fields)).expect("write_project");
+        let before = key_of(&ws.field, ws.sea_level);
+        let tree = cartalith_io::project::read_project(std::io::Cursor::new(&buf)).expect("read_project");
+        assert_eq!(key_of(&tree.save.fields.heightmap, tree.save.params.sea_level), before, "the tree reader changed the land");
+        let flat = cartalith_io::load_save(std::io::Cursor::new(&buf)).expect("load_save");
+        assert_eq!(key_of(&flat.fields.heightmap, flat.params.sea_level), before, "the flat reader changed the land");
+    }
+
+    /// Protects: `field_digest` telling fields apart the way a key needs: one cell, two cells swapped, `-0.0` from `0.0`, a
+    /// missing last cell, an odd length, a change in any chunk of a field longer than one chunk, and giving the same answer
+    /// whatever the thread count (the chunks are folded in order).
+    #[test]
+    fn the_land_digest_sees_every_change_and_is_the_same_on_any_thread_count() {
+        let n = 3 * DIGEST_CHUNK + 7;
+        let f: Vec<f32> = (0..n).map(|i| ((i * 2654435761) % 1000) as f32 / 1000.0).collect();
+        let d = field_digest(&f);
+        assert_eq!(field_digest(&f), d);
+        for i in [0usize, 1, DIGEST_CHUNK - 1, DIGEST_CHUNK, 2 * DIGEST_CHUNK + 5, n - 1] {
+            let mut g = f.clone();
+            g[i] += 1e-6;
+            assert_ne!(field_digest(&g), d, "cell {i}");
+        }
+        let mut swapped = f.clone();
+        swapped.swap(10, 11);
+        assert_ne!(field_digest(&swapped), d, "order");
+        let mut across = f.clone();
+        across.swap(5, DIGEST_CHUNK + 5);
+        assert_ne!(field_digest(&across), d, "order across two chunks");
+        // Whole chunks swapped: only an ordered fold of the chunk hashes can tell (a sum or an xor cannot).
+        let mut chunks = f.clone();
+        let (lo, hi) = chunks.split_at_mut(DIGEST_CHUNK);
+        lo.swap_with_slice(&mut hi[..DIGEST_CHUNK]);
+        assert_ne!(field_digest(&chunks), d, "two whole chunks exchanged");
+        assert_ne!(field_digest(&f[..n - 1]), d, "length");
+        assert_ne!(field_digest(&[0.0]), field_digest(&[-0.0]), "bits, not values (the odd cell)");
+        assert_ne!(field_digest(&[0.0, 1.0]), field_digest(&[-0.0, 1.0]), "bits, not values (a pair)");
+        assert_ne!(field_digest(&[]), field_digest(&[0.0]));
+        let one = rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap();
+        assert_eq!(one.install(|| field_digest(&f)), d, "the thread count must not move the digest");
+    }
+
+    /// A **measurement**, not a check (AK-1): what [`field_digest`] costs at 2048², 4096² and 8192² cells, median with
+    /// min..max over 7 runs, against `undo_group_bridge::field_digest` (FNV-1a over the bytes) at 2048². Prints `AK1|...`
+    /// lines; asserts nothing. Run in release: `cargo test --release -p cartalith-godot --lib the_land_digest_cost -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn the_land_digest_cost() {
+        let time = |f: &dyn Fn() -> u64| -> (f64, f64, f64) {
+            let mut t: Vec<f64> = (0..7)
+                .map(|_| {
+                    let t0 = std::time::Instant::now();
+                    std::hint::black_box(f());
+                    t0.elapsed().as_secs_f64() * 1000.0
+                })
+                .collect();
+            t.sort_by(|a, b| a.total_cmp(b));
+            (t[3], t[0], t[6])
+        };
+        for side in [2048usize, 4096, 8192] {
+            let f: Vec<f32> = (0..side * side).map(|i| ((i * 2654435761) % 1000) as f32 / 1000.0).collect();
+            let (m, lo, hi) = time(&|| field_digest(&f));
+            println!("AK1|field_digest|{side}x{side}|median {m:.1} ms|min {lo:.1}|max {hi:.1}|threads {}", rayon::current_num_threads());
+            if side == 2048 {
+                let (m, lo, hi) = time(&|| crate::undo_group_bridge::field_digest(&f));
+                println!("AK1|undo_group_bridge::field_digest|{side}x{side}|median {m:.1} ms|min {lo:.1}|max {hi:.1}");
+            }
+        }
     }
 }

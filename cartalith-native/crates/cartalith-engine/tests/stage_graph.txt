@@ -52,6 +52,7 @@ ALLOWED STALE VALUES: product <- input | order | step that ends it | reason
     world_top <- field | both | stays | the top follows the sea level, solved once with it
     belt_weight <- field | both | stays | where the belt lies, not how high it stands
     orogen_belt <- field | both | stays | as belt_weight
+    uplift_env <- field | both | stays | as belt_weight: where the belt stands, the stream power's uplift pattern (RX-05); it is the substrate's envelope and is read, when `stream.uplift` is not 0, by erosion that moves the land under it
     cb7_rock <- field | both | stays | the belt's own beds and the cut made in them, taken by depth, cell by cell, before anything else moved the land
     land_at_remap <- field | both | stays | its purpose: it remembers which land the coast hold must keep (Ruling IH). So land the ice cuts below the sea is lifted back and no fjord opens; the owner fixes that after the refactor (Ruling LC item 22)
     land_at_remap <- volcanic_field | both | stays | the same mask; the remap reads the volcanoes only to protect them
@@ -73,7 +74,7 @@ there is none today. A sub-driver's call is listed with what it is handed. None 
     generate_terrain_inner | let mut volcanic_field = vec![0f32; p.gw * p.gh];
     generate_terrain_inner | let mut impact_field = vec![0f32; p.gw * p.gh];
     generate_terrain_inner | let mut st = GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river: None, volcanoes };
-    generate_terrain_inner | let settled = Settled { sea_level, world_top, rock, constructed, routing: &routing, climate_params: &climate_params, weather_params: &weather_params, stress_field: &stress.stress_field, causal_sea: sea.causal_sea, volcanic_field: &volcanic_field, super_site: super_site.as_ref(), base_raw: &base_raw, };
+    generate_terrain_inner | let settled = Settled { sea_level, world_top, rock, constructed, routing: &routing, climate_params: &climate_params, weather_params: &weather_params, uplift_field: uplift_env.as_deref().unwrap_or(&stress.stress_field), causal_sea: sea.causal_sea, volcanic_field: &volcanic_field, super_site: super_site.as_ref(), base_raw: &base_raw, };
     generate_terrain_inner | let tail = if p.causal_tail { tails::tail_causal } else { tails::tail_reference };
     generate_terrain_inner | tail(p, &settled, orogen_belt, land_at_remap, &mut st);
     generate_terrain_inner | if let Some(set) = gpu_set.as_ref() { cartalith_gpu::record_usage(set); }
@@ -229,7 +230,7 @@ S7 resistance [resistance]
     makes    resistance_field
 S6 orogen relief [orogen_relief]
     reads    belt_env*, oro*, stamps, stress, window_frame
-    makes    belt_weight, cb7_rock, orogen_belt
+    makes    belt_weight, cb7_rock, orogen_belt, uplift_env
     rewrites field
 S8 volcanism [volcanism]
     reads    plate_id, plates, stress, volc_count
@@ -281,7 +282,7 @@ S18 pre-carve discharge [precarve_discharge]
     makes    flow_discharge
   -- only with p.carve_rivers --
 S19a light stream power [light_erosion]
-    reads    constructed, rainfall, resistance_field, rock, sea_level, stress
+    reads    constructed, rainfall, resistance_field, rock, sea_level, stress, uplift_env
     rewrites field, geology
 S19b threshold hillslope [threshold_hillslope]
     reads    rock, sea_level
@@ -322,10 +323,10 @@ S20d hillslope [hillslope_pass]
     reads    world_top
     rewrites field
 S20e evolve cycles [evolve_cycles]
-    reads    climate_params, rock, routing, sea_level, stress, weather_params
+    reads    climate_params, rock, routing, sea_level, stress, uplift_env, weather_params
     rewrites field, flow_discharge, geology, rainfall, resistance_field, temperature
 S20f sediment fill [sediment_fill]
-    reads    rainfall, resistance_field, rock, routing, sea_level, stress
+    reads    rainfall, resistance_field, rock, routing, sea_level, stress, uplift_env
     rewrites field, flow_discharge, geology
 S20g tidal flats [tidal_flats]
     reads    sea_level
@@ -475,6 +476,7 @@ STALE VALUES as computed: product <- input | computed at | input changed at
     sea_level <- field | S11 | S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     super_site <- field | S13 | S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     temperature <- field | S17 S19h S20i | S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    uplift_env <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     volcanic_field <- field | S8 | S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     volcano_trace <- field | S8 | S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     volcanoes <- field | S8 S14 S23c | S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
@@ -536,7 +538,7 @@ S7 resistance [resistance]
     makes    resistance_field
 S6 orogen relief [orogen_relief]
     reads    belt_env*, oro*, stamps, stress, window_frame
-    makes    belt_weight, cb7_rock, orogen_belt
+    makes    belt_weight, cb7_rock, orogen_belt, uplift_env
     rewrites field
 S8 volcanism [volcanism]
     reads    plate_id, plates, stress, volc_count
@@ -588,7 +590,7 @@ S18 pre-carve discharge [precarve_discharge]
     makes    flow_discharge
   -- only with p.carve_rivers --
 S19a light stream power [light_erosion]
-    reads    constructed, rainfall, resistance_field, rock, sea_level, stress
+    reads    constructed, rainfall, resistance_field, rock, sea_level, stress, uplift_env
     rewrites field, geology
 S19b threshold hillslope [threshold_hillslope]
     reads    rock, sea_level
@@ -616,10 +618,10 @@ S20d hillslope [hillslope_pass]
     reads    world_top
     rewrites field
 S20e evolve cycles [evolve_cycles]
-    reads    climate_params, rock, routing, sea_level, stress, weather_params
+    reads    climate_params, rock, routing, sea_level, stress, uplift_env, weather_params
     rewrites field, flow_discharge, geology, rainfall, resistance_field, temperature
 S20f sediment fill [sediment_fill]
-    reads    rainfall, resistance_field, rock, routing, sea_level, stress
+    reads    rainfall, resistance_field, rock, routing, sea_level, stress, uplift_env
     rewrites field, flow_discharge, geology
 S20g tidal flats [tidal_flats]
     reads    sea_level
@@ -782,6 +784,7 @@ STALE VALUES as computed: product <- input | computed at | input changed at
     sea_level <- field | S11 | S12 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
     super_site <- field | S13 | S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
     temperature <- field | K1 | S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
+    uplift_env <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
     vents <- field | K3 | S23d S23e S24 S19g
     volcanic_field <- field | S8 | S9 S10 S12 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
     volcano_trace <- field | S8 | S9 S10 S12 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g

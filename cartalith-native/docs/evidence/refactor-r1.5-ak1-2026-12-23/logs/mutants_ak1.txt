@@ -1,0 +1,13 @@
+m3_digest_drops_odd_tail RED ['test bake_bridge::tests::the_land_digest_sees_every_change_and_is_the_same_on_any_thread_count ... FAILED', 'test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 1667 filtered out; finished in 0.26s', 'error: test failed, to rerun pass `-p cartalith-godot --lib`']
+restored True
+m4_chunks_folded_unordered RED ['test bake_bridge::tests::a_save_written_before_origin_existed_reopens_into_the_same_atlas ... FAILED', 'test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 1667 filtered out; finished in 0.31s', 'error: test failed, to rerun pass `-p cartalith-godot --lib`']
+restored True
+m5_signature_omits_land RED ['test bake_bridge::tests::origin_sits_between_the_wrap_flag_and_the_parameter_object ... FAILED', 'test bake_bridge::tests::a_save_written_before_origin_existed_reopens_into_the_same_atlas ... FAILED', 'test bake_bridge::tests::a_regenerated_old_world_keeps_none_of_its_old_tiles ... FAILED', 'test result: FAILED. 14 passed; 3 failed; 1 ignored; 0 measured; 1667 filtered out; finished in 0.30s', 'error: test failed, to rerun pass `-p cartalith-godot --lib`']
+restored True
+m6_digest_by_value RED ['test bake_bridge::tests::the_land_digest_sees_every_change_and_is_the_same_on_any_thread_count ... FAILED', 'test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 1667 filtered out; finished in 0.74s', 'error: test failed, to rerun pass `-p cartalith-godot --lib`']
+restored True
+m1_key_ignores_land []
+restored True
+m2_cache_ignores_height_version []
+restored True
+FIN

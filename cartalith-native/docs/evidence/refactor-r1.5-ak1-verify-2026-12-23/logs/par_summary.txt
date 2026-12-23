@@ -1,0 +1,2 @@
+par_test: OK  passed 7806  failed 0  ignored 258  binaries 89  wall 604s  (workers 1, threads 3/3)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+test names against R0 baseline 1b_test_names_by_binary.tsv: 7536 baseline, 7756 now, 0 gone except the 3 expected doctest names (and the header row)

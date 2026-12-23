@@ -18,7 +18,7 @@ use cartalith_hydrology::{
 pub(crate) fn light_block(p: &WorldParams, s: &Settled<'_>, st: &mut GenState) {
     // The surface before the block: the rebound's reference (S19a) and what S19d measures the cut from.
     let pre = st.field.clone();
-    light_erosion(p, s.sea_level, &s.rock, s.constructed, s.stress_field, &st.resistance_field, &st.rainfall, &pre, &mut st.geology, &mut st.field);
+    light_erosion(p, s.sea_level, &s.rock, s.constructed, s.uplift_field, &st.resistance_field, &st.rainfall, &pre, &mut st.geology, &mut st.field);
     threshold_hillslope(p, s.sea_level, &s.rock, &mut st.geology, &mut st.field);
     karst(p, s.sea_level, &s.rock, &st.rainfall, &mut st.geology, &mut st.field);
     dynamic_lithology(p, &pre, &st.field, &mut st.resistance_field);
@@ -26,7 +26,7 @@ pub(crate) fn light_block(p: &WorldParams, s: &Settled<'_>, st: &mut GenState) {
 
 /// **S19a, the light erosion** (stream power, then isostatic rebound): natural valley networks. DERIVES.
 ///
-/// - Reads: `rainfall` (S17's), `resistance_field` (S7's), `stress_field` (the uplift source), `pre` (the rebound's
+/// - Reads: `rainfall` (S17's), `resistance_field` (S7's), `uplift_field` (the uplift source: S4e's signed stress, or under RX-05 the belt's envelope), `pre` (the rebound's
 ///   reference), `rock`.
 /// - Writes: `field`; the column when the rock processes are on, and its bed boundary, lifted by the rebound, also with
 ///   `rebound_lifts_beds`.
@@ -38,7 +38,7 @@ fn light_erosion(
     sea_level: f64,
     rock: &RockContext,
     constructed: bool,
-    stress_field: &[f32],
+    uplift_field: &[f32],
     resistance_field: &[f32],
     rainfall: &[f32],
     pre: &[f32],
@@ -72,7 +72,7 @@ fn light_erosion(
     // `p.streak.skip_light_pass` is the streak spike's ablation (off at both
     // boundaries; `StreakSpikeParams`): it removes exactly these two calls.
     if !constructed && !p.streak.skip_light_pass {
-        rock.stream_power(geology, field, stress_field, resistance_field, rainfall, gw, gh, &stream_params);
+        rock.stream_power(geology, field, uplift_field, resistance_field, rainfall, gw, gh, &stream_params);
         rock.rebound(geology, field, pre, gw, gh, p.tect.blur_r, world);
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S19a light stream power", "field" => field);

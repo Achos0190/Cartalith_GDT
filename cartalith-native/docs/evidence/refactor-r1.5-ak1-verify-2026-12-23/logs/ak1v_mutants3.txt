@@ -1,0 +1,6 @@
+b_digest_of_first_half ['FAIL: it moved the key (bd0b7009)', 'FAIL: no old tile is served (5)', 'AK1V DONE fails=2']
+restored True
+c_digest_of_second_half ['FAIL: it moved the key (e617f110)', 'FAIL: no old tile is served (5)', 'AK1V DONE fails=2']
+restored True
+d_version_of_one_tile ['FAIL: it moved the key (3af85892)', 'FAIL: no old tile is served (5)', 'AK1V DONE fails=2']
+restored True

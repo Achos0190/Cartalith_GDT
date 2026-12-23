@@ -135,7 +135,7 @@ pub(crate) fn evolve_cycles(
     rock: &RockContext,
     climate_params: &ClimateParams,
     weather_params: &WeatherParams,
-    stress_field: &[f32],
+    uplift_field: &[f32],
     geology: &mut Geology,
     field: &mut [f32],
     resistance_field: &mut [f32],
@@ -164,7 +164,7 @@ pub(crate) fn evolve_cycles(
             world,
             sea: sea_level,
         };
-        rock.stream_power(geology, field, stress_field, resistance_field, rainfall, gw, gh, &sp);
+        rock.stream_power(geology, field, uplift_field, resistance_field, rainfall, gw, gh, &sp);
         rock.rebound(geology, field, &pre, gw, gh, p.tect.blur_r, world);
         if p.tect.dynamic_lithology {
             recompute_resistance_after_erosion(resistance_field, &pre, field, 6.0);
@@ -185,7 +185,7 @@ pub(crate) fn evolve_cycles(
 }
 
 /// **S20f, `depositSediment()`** (`passes.sediment_fill`; reference HTML lines 4310-4320): erodes, then routes what was cut to where
-/// the flow drops it. Reads `rainfall`, `resistance_field`, `stress_field`; writes `field`, the column and
+/// the flow drops it. Reads `rainfall`, `resistance_field`, `uplift_field`; writes `field`, the column and
 /// `flow_discharge` (the carved surface's, which S20i replaces).
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn sediment_fill(
@@ -193,7 +193,7 @@ pub(crate) fn sediment_fill(
     sea_level: f64,
     routing: &Routing,
     rock: &RockContext,
-    stress_field: &[f32],
+    uplift_field: &[f32],
     resistance_field: &[f32],
     rainfall: &[f32],
     geology: &mut Geology,
@@ -217,7 +217,7 @@ pub(crate) fn sediment_fill(
             world,
             sea: sea_level,
         };
-        rock.stream_power(geology, field, stress_field, resistance_field, rainfall, gw, gh, &sp);
+        rock.stream_power(geology, field, uplift_field, resistance_field, rainfall, gw, gh, &sp);
         // the eroded column *is* the sediment supply
         let mut supply = vec![0f32; gw * gh];
         for i in 0..gw * gh {

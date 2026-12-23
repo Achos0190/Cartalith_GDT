@@ -47,7 +47,12 @@ func _init() -> void:
 	_step("a damaged one opens", bool(r["ok"]), r)
 	_step("and says how many cells in which map, first", _first(r) == "1 damaged cell in the height map, 64 in the temperature map and %d in the rainfall map were filled in from the cells around them; your file is unchanged until you save" % gw, r["warnings"])
 	_step("its water, heights and climate can be read", _use(g))
-	_step("tiles baked before are gone, the key being the same", String(g.atlas_world_key()) == key and int(g.atlas_status()["chunks"]) == 0, g.atlas_status())
+	## AK-1: the key holds a digest of the heights, so the repaired world is another namespace than the sound one: it has no
+	## tile of the damaged maps (nothing is cleared for it), and the sound project's own atlas is still where it was.
+	_step("tiles baked for the sound project are not served to the repaired one", String(g.atlas_world_key()) != key and int(g.atlas_status()["chunks"]) == 0, g.atlas_status())
+	var kept: Dictionary = g.project_open(out.path_join("sound.ctl"))
+	_step("and the sound project still finds its own", bool(kept["ok"]) and String(g.atlas_world_key()) == key and int(g.atlas_status()["chunks"]) > 0, g.atlas_status())
+	g.project_open(out.path_join("maps.ctl"))
 	var saved: Dictionary = g.project_save_with_documents(out.path_join("maps_saved.ctl"), g.project_engine_built_documents())
 	r = g.project_open(out.path_join("maps_saved.ctl"))
 	_step("saved again it is sound", bool(saved["ok"]) and bool(r["ok"]) and r.get("warnings", []).is_empty(), r)
