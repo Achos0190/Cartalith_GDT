@@ -1,0 +1,14 @@
+TOUCH|aged false|Some(Cinder) whole false|7 volcanoes, 0 with cells beyond the edge, 0 such cells, 0 of them below its mark
+TOUCH|aged false|Some(Cinder) whole true|6 volcanoes, 6 with cells beyond the edge, 29 such cells, 0 of them below its mark
+TOUCH|aged false|Some(FloodBasalt) whole false|7 volcanoes, 7 with cells beyond the edge, 63454 such cells, 57434 of them below its mark
+TOUCH|aged false|Some(Shield) whole true|9 volcanoes, 9 with cells beyond the edge, 3179 such cells, 0 of them below its mark
+TOUCH|aged false|Some(Strato) whole false|5 volcanoes, 0 with cells beyond the edge, 0 such cells, 0 of them below its mark
+TOUCH|aged false|Some(Strato) whole true|33 volcanoes, 33 with cells beyond the edge, 7052 such cells, 0 of them below its mark
+TOUCH|aged true|Some(Cinder) whole false|7 volcanoes, 0 with cells beyond the edge, 0 such cells, 0 of them below its mark
+TOUCH|aged true|Some(Cinder) whole true|6 volcanoes, 6 with cells beyond the edge, 29 such cells, 0 of them below its mark
+TOUCH|aged true|Some(Dome) whole true|4 volcanoes, 4 with cells beyond the edge, 7 such cells, 7 of them below its mark
+TOUCH|aged true|Some(FloodBasalt) whole false|7 volcanoes, 7 with cells beyond the edge, 63454 such cells, 57434 of them below its mark
+TOUCH|aged true|Some(Maar) whole true|3 volcanoes, 2 with cells beyond the edge, 5 such cells, 5 of them below its mark
+TOUCH|aged true|Some(Shield) whole true|9 volcanoes, 9 with cells beyond the edge, 3179 such cells, 0 of them below its mark
+TOUCH|aged true|Some(Strato) whole false|5 volcanoes, 0 with cells beyond the edge, 0 such cells, 0 of them below its mark
+TOUCH|aged true|Some(Strato) whole true|33 volcanoes, 33 with cells beyond the edge, 7052 such cells, 0 of them below its mark

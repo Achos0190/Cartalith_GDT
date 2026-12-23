@@ -1,0 +1,13 @@
+GREEN       control                                                                (1148 passed)
+SURVIVED    the turn keeps volcanoes the old edge cut off                          (425 passed)
+SURVIVED    a dome or maar over the line owns its near half only                   (1056 passed)
+SURVIVED    a flood basalt owns ground over the line                               (1056 passed)
+GREEN       control                                                                (738 passed)
+SURVIVED    half the mark is enough                                                (646 passed)
+SURVIVED    a bucket is named twice                                                (631 passed)
+SURVIVED    a region reads the switch in the river carve                           (15 passed)
+SURVIVED    every planet cuts valleys over the line, switch or not                 (15 passed)
+SURVIVED    every planet dries craters over the line, switch or not                (15 passed)
+KILLED      only the graded carve stops at the line                                (91 passed) a_valley_beside_the_date_line_has_both_sides
+SURVIVED    civ: the landmark text does not know the far half, nor its lake        (1615 passed)
+SURVIVED    app: tiles, export session, sample panel and crater lake all without the far half (2532 passed)
