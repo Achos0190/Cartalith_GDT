@@ -1,0 +1,9 @@
+{"_note": "Clusters of fantasy_clusters.py (k = 14, seed 7) assigned to classes by looking at each cluster sheet (2026-12-23). Clusters left out are frames, clouds, light rays, haze or mixed edges. The map numbers are the coordinator's order.",
+ "c402c144": {"n": 1, "deep": [3], "middle": [0], "shallow": [1, 2], "grass": [4], "forest": [7, 5], "dry_grass": [8], "desert": [12, 9], "rock": [10], "snow": [13]},
+ "6806268f": {"n": 2, "deep": [2], "middle": [1, 0], "shallow": [3, 6, 4], "grass": [7], "forest": [5], "dry_grass": [8], "desert": [12, 13], "rock": [9], "snow": [10]},
+ "54bd34ce": {"n": 3, "grass": [2, 1], "forest": [0, 9], "rock": [8], "river": [13]},
+ "96d0f1e3": {"n": 4, "deep": [2], "middle": [0], "shallow": [1], "grass": [6, 4], "forest": [3, 13], "dry_grass": [5, 11], "desert": [9], "rock": [10], "snow": [12, 7]},
+ "64c7d972": {"n": 5, "deep": [2, 0], "middle": [1, 4], "shallow": [5], "coast_glow": [3, 7], "grass": [8, 12], "forest": [9], "dry_grass": [6], "desert": [10], "rock": [11], "snow": [13]},
+ "c7906244": {"n": 6, "deep": [0, 1], "middle": [2], "shallow": [6, 8], "coast_glow": [9], "grass": [4, 3], "forest": [5], "dry_grass": [10], "desert": [13], "rock": [7]},
+ "486105c1": {"n": 7, "deep": [2], "middle": [0], "shallow": [1, 3], "coast_glow": [5], "dry_grass": [4, 6], "forest": [11], "desert": [12], "rock": [10, 9], "snow": [13]},
+ "d1efaa49": {"n": 8, "middle": [0], "shallow": [1, 2], "grass": [6, 8], "forest": [5, 10], "dry_grass": [12], "rock": [3, 7], "snow": [11, 9]}}
