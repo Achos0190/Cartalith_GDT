@@ -20,21 +20,21 @@
 - **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-5 of 3D-8 (its light, fog and picking; the Full-tier shadow is research only);
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
-- **Build.** The latest build is **v.26.12.21-002** (`cartalith-native/godot-project/version.txt`), built 2026-12-21
-  with Godot 4.8 (Ruling KT) from main `362a56df`: the **new pre-refactor baseline**, replacing v.26.12.21-001
-  (`d9643be7`). Since 001 (`git log d9643be7..362a56df`): the grey-bar crater fix (`de708efd`, no switch, Ruling LA
-  (ar)); CB-8's fade-share fix (`8e83e7e7`); CB-8's toe and map edge (`81b2c2c3`, no switch); pick what's drawn on top
-  (`d6bcc1c4`, `680d50f6`, Ruling EW item 4 amended); probe fixes (`556e1ff4`, `a01a6d02`); the CB-8 moat fix
-  `ae0bfd11` landed and was **reverted** (`362a56df`, Ruling LA (at)), so this build has no moat fix. Release APK
-  (Gradle route, Godot debug keystore, versionCode 261221002, its `.so` equal to the stripped fresh build; the only
-  `ERROR` line is 4.8's harmless `shutdown_adb_on_exit`; `aapt` permissions INTERNET, VIBRATE, BLUETOOTH_CONNECT only;
-  103 625 899 bytes, md5 `9bdb61c2aafac10afd3f66e3a6720b36`) and the Windows release export in `Cartalith Windows\`
-  (`Cartalith.exe` md5 `f6227c4e3e7fad8304545f656ff401a3`, `Cartalith.pck` `3f5630791dc740134e5c8ddf08b7c879`,
-  `cartalith_godot.dll` `4cae0ebeab3512ce330d912519a60aa2`, equal to the fresh release build), both in the drop folder
-  (`ANDROID_BUILD_SCOPE.md` section 3.15) and md5-verified there. Smoke test of the exported exe, windowed with a
-  scratch APPDATA: shell build `4e00a1f5f7b1`, a default world (seed 160659, 2048×1311, 800×512 km) generated in 8.7 s
-  and the map drew (frame looked at). No installer was built; the v.26.12.09-001 installer is still the one in the
-  folder. Not installed on any device. Builds are made only when the owner asks.
+- **Build.** The latest build is **v.26.12.23-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-23
+  with Godot 4.8 from `claude/codebase-refactor` `ccb13e7e1` (Ruling LC item 48): the new generation order and the new
+  map look (`git log 362a56df..ccb13e7e1`). It replaces v.26.12.21-002, the pre-refactor baseline. Both files are in the
+  drop folder (`ANDROID_BUILD_SCOPE.md` section 3.15), md5-verified there; the previous ones are kept beside them as
+  `Cartalith Windows before 2026-12-23\` and `Cartalith before 2026-12-23.apk`.
+  **Windows** (`Cartalith Windows\`): `Cartalith.exe` md5 `f6227c4e3e7fad8304545f656ff401a3`, `Cartalith.pck`
+  `af0e330c2c95c2f35dc7eb1243d5cd7f`, `cartalith_godot.dll` `9e8889fa579cf5abd65ca0eea03ebc91`, equal to the fresh release
+  build. Tried in the exported exe, windowed, scratch APPDATA: an 800 km world (seed 4242) and a whole planet (seed 777)
+  generated, saved and opened again with the same cells, places and picture; Help > About reads the version; it closes with
+  exit 0. Each first save logs one engine error, `!viewport->canvas_map.has(p_canvas)`; the save is sound, cause not traced.
+  **Android** (`Cartalith.apk`): Gradle route, template 4.8, Godot debug keystore, versionCode 261223001, 102 879 701 bytes,
+  md5 `09f31d90c106dd7e8a6ed835ead93dc8`; its `.so` equals the stripped fresh build; package, permissions, manifest names and
+  certificate equal to v.26.12.21-002's; the only `ERROR` line is 4.8's harmless `shutdown_adb_on_exit`. Not installed or
+  run on any device. No installer was built; the v.26.12.09-001 installer is still the one in the folder. Builds are made
+  only when the owner asks.
 - **Tests.** Latest: `par_test.py` on the refactor branch at the go-live tree `98f567cf7` (2026-12-23; run on `r1.5-merge7-verify`), 7 823 passed, 0 failed, 258 ignored, 90 binaries; at main `926d06b9`, 7 608 / 0 / 232 / 81. Before the suite was pruned: `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
@@ -1347,7 +1347,7 @@ GT-export, GT-info, GT-switch, GT-base, GT-trace (`refactor-r1.5-sw1-2026-12-23/
 | Four small shell items (no plan step; Ruling LC items 43 and 45): a pop-out's x, GT-frame's ROUNDING, Search, the icons | built, **verified, merged** | `1ef6fc7b8`, `f50b34b85`, `f9ee3d31c`, `bbfc053ee`; check `7844cae79`; merge `98f567cf7` | `refactor-r1.5-shell-small-2026-12-23/`, `refactor-r1.5-merge7-verify-2026-12-23/` |
 | The world look study (no plan step) | done; evidence only, no product code. Answered by Ruling LC items 46 and 47; the build is LC-46 | `bf2de7f42`, `b037dba5a`, `24748f43b`; merge `12dbceb69` | `world-look-study-2026-12-23/` |
 | FX-01, clippy completes as configured | built, merged, verified on the merged tree | `7f8b95cc`; merge `8c1a4036` | `refactor-merge-verify-2026-12-21/` |
-| FX-04, one `exclude_filter` on both presets | built, merged (`export_presets.cfg`). **No export was built, so no `.pck` was listed** (Ruling LC item 10 asks for it); build v.26.12.21-002 predates it | `a038e996` | none |
+| FX-04, one `exclude_filter` on both presets | built, merged (`export_presets.cfg`). The `.pck` of v.26.12.23-001 was listed (Ruling LC item 10): no `_*`, `tools/` or `addons/` entry | `a038e996` | none |
 | FX-07, stale example digest | done, merged (document only) | `f17cc9b7` | none |
 | FX-09b, FX-09d, FX-09e, crate upgrades | built, merged, verified on the merged tree. `cargo deny`: 16 advisories and 4 yanked at R0, 12 and 0 after these; FX-09a and FX-09c cleared the 12 | `1dd68d7e`, `116edb2f`, `c8d810cb` | `refactor-merge-verify-2026-12-21/` |
 | FX-06, panics in `#[func]` bodies | built, merged, verified on the merged tree (`ca00bbc5`). The 16 census bodies cannot panic from GDScript (each keeps its proof in a comment); the one reachable site, `export_print_sheet`, now refuses a wrong type | `9ae80b58`, `578f7bd7`, `ea9cfc7a`; merge `ab45e717` | `refactor-r1.5-fx06-2026-12-21/`, `refactor-merge-verify-2026-12-22/` |
