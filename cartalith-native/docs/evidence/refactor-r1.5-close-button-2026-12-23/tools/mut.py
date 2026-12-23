@@ -1,12 +1,12 @@
 """Named mutants of the fix in the run copy `mut`: each must turn the probe red (exit 1 with the named line)."""
 import subprocess, pathlib, shutil, sys
 S = pathlib.Path("C:/cw/clb_run"); D = S / "mut/godot-project/shell"; src = pathlib.Path("C:/cw/docs/cartalith-native/godot-project/shell")
-M = [("no_flag", "engine_bridge.gd", "		_thread.wait_to_finish()\n	generating = false\n", "		_thread.wait_to_finish()\n", "busy_exit,first_run", "all pictures added just before the run"),
-     ("not_first", "modal_gate.gd", "				get_parent().move_child(self, -1)\n", "", "world", "beside a card the wheel"),
-     ("nested_too", "modal_gate.gd", "	return n == get_tree().root\n", "	return true\n", "world", "the dialog under it hears no click"),
-     ("no_commit", "app.gd", "	_commit_typed_text()\n	var preview", "	var preview", "save", "typed but not entered was saved"),
-     ("no_card", "app.gd", "		busy_overlay.show_closing()\n", "		pass\n", "busy_exit", "the card said that the app is closing"),
-     ("no_words", "app.gd", "export_dialog != null and export_dialog.is_exporting()", "false", "export", "says that the export stops")]
+M = [("every_save", "app.gd", "	var preview := _capture_preview_png()\n	await busy_run", "	_commit_typed_text()\n	var preview := _capture_preview_png()\n	await busy_run", "typing", "Ctrl+S, town: cursor"),
+     ("when_followed", "app.gd", "	var preview := _capture_preview_png()\n	await busy_run", "	if then.is_valid(): _commit_typed_text()\n	var preview := _capture_preview_png()\n	await busy_run", "typing", "Share project, town: cursor"),
+     ("no_commit", "app.gd", "			_commit_typed_text()\n			if current", "			if current", "save", "typed but not entered was saved"),
+     ("sentence_stays", "app.gd", "l.text.replace(EXPORT_STOPS, \"\")", "l.text", "export", "the export ends under the open question"),
+     ("no_reopen", "engine_bridge.gd", "		as_store_open(_library_dir, \"\")\n", "		pass\n", "library", "5 pictures added after the close"),
+     ("no_flush", "engine_bridge.gd", "		var r := as_store_sync(0)\n", "		var r := {\"ok\": true}\n", "library", "in the moment of Close project")]
 F = ("modal_gate.gd", "busy_overlay.gd", "app.gd", "dcc_shell.gd", "engine_bridge.gd", "dcc_widgets.gd", "viewport_host.gd", "export_dialog.gd")
 for name, f, a, b, legs, line in M:
     if len(sys.argv) > 1 and name not in sys.argv[1:]: continue

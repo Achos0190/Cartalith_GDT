@@ -595,10 +595,14 @@ func _ctrl_s() -> void:
 	await _until_idle()
 
 
-## Puts the cursor at the end of `field`.
+## Puts the cursor at the end of `field` with a tap; on touch it takes the focus from nothing else.
 func _cursor(field: LineEdit) -> bool:
-	field.grab_focus()
-	field.edit()
+	var n: Node = field.get_parent()
+	while n != null and not n is ScrollContainer: n = n.get_parent()
+	if n != null: (n as ScrollContainer).ensure_control_visible(field)
+	await _frames(4)
+	await _click(_mid(field))
+	await _frames(4)
 	field.caret_column = field.text.length()
 	await _frames(2)
 	return field.has_focus()
