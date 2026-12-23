@@ -3501,6 +3501,10 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
       finer than a few picture pixels.
     - **The sea of Natural Vibrant by real depth in metres:** light shelf to 200 m, slope to 3,000 m, darkest from 6,000 m.
     - **A pale edge in the water along the coast**, wide where the sea is shallow. Pictures first; the owner can still refuse it.
+48. **The new map look is approved** (owner, 2026-12-23, on sheets 1 to 8 of `refactor-r1.5-look-2026-12-23/`): the rich palette, the sea by
+    metres, the calm plains, and the pale coast edge, which stays in Natural Vibrant. The styles Ink, Watercolor, Print, Atlas and
+    Cel / Toon follow the new colours. Once it is merged, app builds for Windows and Android are made and put in the usual folder on
+    D:; nothing is installed on a device.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
