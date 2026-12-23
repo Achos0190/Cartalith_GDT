@@ -66,7 +66,7 @@ more contrast than the 800 km plain. The quiet step is x8, as accepted: on the p
 (73 % on the 800 km plain). From x32 to x64 the finest band falls by 4 to 26 % on the five planet plains while
 the next coarser one grows on four of them. So no new spectrum is proposed.
 
-**Bars.** Planet plain at x16 at most 2.5: 2.1, 1.6 and 2.3 hold, **tundra 5.1 does not** (its snow patches count; before 11.9). Planet mountain
+**Bars.** Planet plain at x16 at most 2.5: 2.1, 1.6 and 2.3 hold, **tundra 5.1 does not** as drawn (before 11.9), but that is its rivers: without the river strokes it reads 2.7 (the check, `../refactor-r1.5-look-verify-2026-12-23/`), just over the bar. A measure of plains should leave rivers out. Planet mountain
 follows the real relief at x16 (at least 0.8): 0.80, before -0.42. Planet deep sea under L 22: 14 and 14. Its spread by latitude:
 19 to 6 and 22 to 1. Specks on the flatter half of a whole 3,200 km map: 29 % less on both (bar: a third). An 800 km map on 2,048 cells: 17 views pixel for pixel the same through part 3.
 
@@ -119,7 +119,7 @@ in each commit. Clippy on the two crates: 1,038 on both, no new lint. The full s
 | one tile, 800 km | 26.7 ms (24.5 to 27.6) | 28.6 ms (26.0 to 32.4) |
 | one tile, planet | 23.3 ms (21.7 to 24.0) | 23.5 ms (21.2 to 26.4) |
 
-**So drawing is somewhat slower**: the whole map 6 to 11 % and an 800 km tile 7 %, slower in four of five pairs each; the planet tile
+**The check did not confirm this** (0.4 % by processor time; nothing to do). As read here: **drawing is somewhat slower**: the whole map 6 to 11 % and an 800 km tile 7 %, slower in four of five pairs each; the planet tile
 is level. The cause was not measured; the likely one is the coast edge (a distance pass per map and one more sample per sea pixel).
 The PC was not quiet, so the size is rough.
 
@@ -132,10 +132,25 @@ The PC was not quiet, so the size is rough.
 - Ink, Watercolor, Print, Atlas and Cel / Toon are style tiles over the look Natural Vibrant (`render_workspace.gd`,
   `STYLE_PRESETS`), so their colours and sea moved with it (item 48). A saved look file
   from before keeps its old colours and sea.
-- The coast edge does not look across the date line (`coast_distance` never did).
+
+## Second round: the small faults of the check (branch `r1.5-look-2`)
+
+- **Peak altitude without a Generate** (`ef5f20291`). `EngineBridge.param_write` and `reset_params` compare `WorldGen.drawing_key` (the key the tiles
+  are cached under) before and after a write; when it moved, `ViewportHost` draws map and tiles again, 0.25 s after the last write and not while a mouse
+  button is down. So no list of drawing parameters is kept: lapse rate, gravity, snowline and the lake rules are covered through the same key.
+  Drive `godot-project/tools/drawing_params_drive.tscn`, in the window (`drawing_params.txt`): the old shell red on both Peak altitude
+  writes, the new one green on desktop and phone. The other four keys moved nothing visible on its map, so for them only the key is proof.
+- **The date line** (`7e1579e09`). `render::across` is the one rule for the distance to the coast, the sea's hillshade, the sky view and the cast shadows,
+  behind `across_date_line` (off in `js_reference` only). Two planets, four looks: at most the outer four picture columns (of 768) move; an 800 km map none.
+  **Left as a row:** the crest lines and the coast, river and biome bands (`build_crest`, `build_coast_sdf`). Each tile works those out from its own
+  heights, so mending the whole map alone would part the two. The bands are off in every look.
+- **Mutants**: the two that survived are red now, and seven new ones too; two of those survived first and got a check.
+- **Gates**: GT-lod `259b8aedebdbbf44`, GT-export `f2b53354744fe1e3`, GT-info `dd24cce54575b57a`, **the same as on this branch's base** (`401a2552e`): their tiles do not
+  touch a planet's border. GT-lod differs from the table above because of what was merged before this round. Clippy: no new lint. Layering 13 of 13.
+  All tests of `cartalith-godot`: 2571 passed, 0 failed.
 
 ## Lines for the other documents
 
 - STATUS.md: "R1.5 look (Ruling LC items 46, 47): built on `r1.5-look` and approved by the owner (item 48), not merged."
-- OUTSTANDING_WORK.md: close the look row; open: "drawing the new look costs 6 to 11 % on a whole map: measure on a quiet PC, find the cause"; "planet sea floor 19 to 26 km deep at the deepest".
+- OUTSTANDING_WORK.md: close the look row; open: "crest lines and coast, river and biome bands stop at the date line, on the map and in the tiles"; "planet sea floor 19 to 26 km deep at the deepest".
 - REFACTOR_PLAN.md: GT-lod, GT-export and GT-info take the values above from this merge on.
