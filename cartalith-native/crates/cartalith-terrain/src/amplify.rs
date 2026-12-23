@@ -353,7 +353,7 @@ pub const KM_AMP_HOLD_CAPS: f64 = 4.0;
 /// (Ruling LC item 47: planet mountains without flat tops, maps of 800 km as they are). The two ends are a labelled
 /// judgement; between them a 3 200 km map on 2 048 cells gets half.
 pub fn km_amp_hold(l: f64) -> f64 {
-    if l.is_finite() && l > 0.0 { smooth01(((l / ZOOM_DETAIL_REF_CELL_KM).log2() - 1.0) * 0.5) } else { 0.0 }
+    if l.is_finite() && l > 0.0 { smooth01((js_log2(l / ZOOM_DETAIL_REF_CELL_KM) - 1.0) * 0.5) } else { 0.0 }
 }
 
 /// Per-octave rotation of the noise lattice, in radians: `2π / φ²`
@@ -428,33 +428,34 @@ impl KmOctavePlan {
         let lam_ref = ZOOM_DETAIL_REF_CELL_KM * 0.5;
         // The bottom fade's full-weight wavelength: the reference's finest octave
         // (`2^(z_base − z)` cells), raised by the margin.
-        let lam_min = l * f64::powi(2.0, opts.z_base - z) * km.nyquist_margin.exp2();
+        let lam_min = l * f64::powi(2.0, opts.z_base - z) * js_pow(2.0, km.nyquist_margin);
         // Lattice indices whose wavelength lies strictly inside (λ_min/2, L):
         // λ_j < L  ⇔ j > log2(λ_ref/L);  λ_j > λ_min/2 ⇔ j < log2(2·λ_ref/λ_min).
-        let j_lo = (lam_ref / l).log2().floor() as i32 + 1;
-        let j_hi = (2.0 * lam_ref / lam_min).log2().ceil() as i32 - 1;
+        let j_lo = js_log2(lam_ref / l).floor() as i32 + 1;
+        let j_hi = js_log2(2.0 * lam_ref / lam_min).ceil() as i32 - 1;
         if j_hi < j_lo {
             return Self { l, oct };
         }
         let j_hi = j_hi.min(j_lo + km.max_octaves as i32 - 1);
         // `H`, from the gain: `(λ_j/L)^H = gain^(log2(L/λ_j))`.
-        let h_exp = -km.octave_gain.log2();
+        let h_exp = -js_log2(km.octave_gain);
         for j in j_lo..=j_hi {
             let lam = lam_ref * f64::powi(2.0, -j);
             // Top fade: 1 at λ <= L/2, 0 at λ >= L. Bottom fade: 1 at λ >= λ_min,
             // 0 at λ <= λ_min/2. Both in log2 wavelength.
-            let w = smooth01((l / lam).log2()) * smooth01((lam / lam_min).log2() + 1.0);
+            let w = smooth01(js_log2(l / lam)) * smooth01(js_log2(lam / lam_min) + 1.0);
             if w <= 0.0 {
                 continue;
             }
             // `j + 1`, not `j`: octave 0 must not keep the axis-aligned lattice
             // (measured under Ruling CI: it did, and coastal flats showed a
             // square checker).
-            let (s, c) = ((j + 1) as f64 * KM_OCTAVE_ROTATION).sin_cos();
+            let turn = (j + 1) as f64 * KM_OCTAVE_ROTATION;
+            let (s, c) = (js_sin(turn), js_cos(turn));
             // A seed per octave, offset from the reference branch's `seed + 1 + o`
             // so the two laws never draw the same lattice by accident.
             let seed = opts.seed.wrapping_add(7919).wrapping_add(j.wrapping_mul(131));
-            oct.push((lam, s, c, (lam / l).powf(h_exp), w, seed));
+            oct.push((lam, s, c, js_pow(lam / l, h_exp), w, seed));
         }
         Self { l, oct }
     }
@@ -503,7 +504,7 @@ pub fn km_local_relief(gx: f64, gy: f64, lap: f64) -> f64 {
 /// order, and within about a third of the cap it is the identity to 1 %.
 #[inline]
 pub fn soft_cap(x: f64, cap: f64) -> f64 {
-    if cap.is_finite() && cap > 0.0 { cap * (x / cap).tanh() } else { x }
+    if cap.is_finite() && cap > 0.0 { cap * js_tanh(x / cap) } else { x }
 }
 
 /// [`KmZoomDetail`]'s excursion at one pixel, before [`clamp_toward_sea`]:
@@ -532,7 +533,7 @@ pub fn km_detail_delta(sum: f64, relief: f64, rho: f64, base: f64, sea: f64, km:
 // also settles the signed-zero disagreement this copy had with
 // `cartalith-urban`'s and `cartalith-civ`'s (`JS_SEMANTICS_AUDIT.md` §3.3):
 // each of the three was right in one argument order and wrong in the other.
-pub(crate) use cartalith_jsmath::{js_max, js_min};
+pub(crate) use cartalith_jsmath::{js_cos, js_log2, js_max, js_min, js_pow, js_sin, js_tanh};
 
 /// **v2.69's sea-level guard, and the one deliberate departure from the frozen
 /// v2.11 reference in this module.**
@@ -1111,7 +1112,7 @@ pub fn z_base_for_tile_size(tile_size: usize) -> i32 {
     // the tile size `AmplifyOpts::default().z_base` is quoted against, not a
     // tuning constant. `max(1)` keeps a zero out of `log2`, where it would go
     // to +inf and saturate the cast.
-    AmplifyOpts::default().z_base + (1024.0 / tile_size.max(1) as f64).log2().round() as i32
+    AmplifyOpts::default().z_base + js_log2(1024.0 / tile_size.max(1) as f64).round() as i32
 }
 
 /// **EF-0** (`ELEVATION_FIELD_ARCHITECTURE_RESEARCH.md` §5) — the elevation
@@ -2049,8 +2050,8 @@ mod tests {
     }
 
     /// The per-texel octave loop as it stood before `KmOctavePlan` (zoom fill
-    /// speed, 2026-12-19), transcribed verbatim: the independent oracle the
-    /// hoist is checked against.
+    /// speed, 2026-12-19), transcribed verbatim but for the maths helpers of FX-10d:
+    /// the independent oracle the hoist is checked against.
     fn km_sum_before_the_hoist(cx: f64, cy: f64, z: i32, opts: &AmplifyOpts, km: &KmZoomDetail) -> f64 {
         let l = km.km_per_cell;
         if !(l.is_finite() && l > 0.0) || km.max_octaves == 0 {
@@ -2058,25 +2059,26 @@ mod tests {
         }
         let (gx, gy) = (cx * l, cy * l);
         let lam_ref = ZOOM_DETAIL_REF_CELL_KM * 0.5;
-        let lam_min = l * f64::powi(2.0, opts.z_base - z) * km.nyquist_margin.exp2();
-        let j_lo = (lam_ref / l).log2().floor() as i32 + 1;
-        let j_hi = (2.0 * lam_ref / lam_min).log2().ceil() as i32 - 1;
+        let lam_min = l * f64::powi(2.0, opts.z_base - z) * js_pow(2.0, km.nyquist_margin);
+        let j_lo = js_log2(lam_ref / l).floor() as i32 + 1;
+        let j_hi = js_log2(2.0 * lam_ref / lam_min).ceil() as i32 - 1;
         if j_hi < j_lo {
             return 0.0;
         }
         let j_hi = j_hi.min(j_lo + km.max_octaves as i32 - 1);
-        let h_exp = -km.octave_gain.log2();
+        let h_exp = -js_log2(km.octave_gain);
         let mut sum = 0.0;
         for j in j_lo..=j_hi {
             let lam = lam_ref * f64::powi(2.0, -j);
-            let w = smooth01((l / lam).log2()) * smooth01((lam / lam_min).log2() + 1.0);
+            let w = smooth01(js_log2(l / lam)) * smooth01(js_log2(lam / lam_min) + 1.0);
             if w <= 0.0 {
                 continue;
             }
-            let (s, c) = ((j + 1) as f64 * KM_OCTAVE_ROTATION).sin_cos();
+            let turn = (j + 1) as f64 * KM_OCTAVE_ROTATION;
+            let (s, c) = (js_sin(turn), js_cos(turn));
             let (u, v) = ((gx * c - gy * s) / lam, (gx * s + gy * c) / lam);
             let n = cartalith_noise::vnoise(u, v, opts.seed.wrapping_add(7919).wrapping_add(j.wrapping_mul(131))) - 0.5;
-            sum += n * (lam / l).powf(h_exp) * w;
+            sum += n * js_pow(lam / l, h_exp) * w;
         }
         sum
     }

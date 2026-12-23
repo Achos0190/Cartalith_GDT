@@ -856,3 +856,6 @@ pub use atan::{js_atan, js_atan2};
 
 mod pow;
 pub use pow::{js_log2, js_pow, js_tan};
+
+mod tanh;
+pub use tanh::js_tanh;

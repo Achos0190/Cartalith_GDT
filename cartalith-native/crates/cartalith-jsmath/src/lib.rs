@@ -54,7 +54,7 @@
 
 mod libm;
 
-pub use libm::{js_acos, js_atan, js_atan2, js_cos, js_exp, js_log, js_log10, js_log2, js_pow, js_sin, js_tan};
+pub use libm::{js_acos, js_atan, js_atan2, js_cos, js_exp, js_log, js_log10, js_log2, js_pow, js_sin, js_tan, js_tanh};
 
 
 /// `Math.hypot(x, y)` as V8 actually computes it — **not** `f64::hypot`.

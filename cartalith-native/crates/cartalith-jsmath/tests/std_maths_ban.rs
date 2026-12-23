@@ -39,7 +39,7 @@ const BANNED: &[&str] = &[
 
 /// Calls that may stay: `(file, functions, reason)`. A call's function is the nearest `fn` above it; an entry covers
 /// every banned call inside the functions it names, and `*` covers the whole file. The reason must say why the result
-/// never reaches a world, a town layout or a save, or, with the word LATER, what is still to be switched.
+/// never reaches a world, a town layout or a save.
 const ALLOWED: &[(&str, &[&str], &str)] = &[
     // The helpers themselves.
     ("cartalith-jsmath/src/libm.rs", &["js_sin", "js_cos"], "only for an angle of 823 549 radians or more, which no caller passes"),
@@ -49,7 +49,6 @@ const ALLOWED: &[(&str, &[&str], &str)] = &[
     ("cartalith-civ/src/labels.rs", &["line_label_layouts", "distance_to_line", "cumulative", "place_along"], "draw only: glyph places and angles along a line, worked out again for every frame"),
     ("cartalith-civ/src/way_audit.rs", &["sample_way", "near", "bundle_stretches_with", "nearest_other_way", "water_samples", "drawn_length"], "measurement only: the audit reads drawn roads for tests and censuses; nothing generates from it"),
     // Terrain.
-    ("cartalith-terrain/src/amplify.rs", &["*"], "LATER: the detail between the grid's cells, which a cut-out region is made from; the map-look lane is changing this file"),
     ("cartalith-terrain/src/edifice_furrows.rs", &["edifice_furrow_at"], "draw only: the furrows a close-up tile shows on a volcano; the land keeps its own heights"),
     ("cartalith-terrain/src/tile_render.rs", &["render_height_tile_rgba", "shade_tile"], "draw only: the direction of the light over a tile's picture"),
     // Engine.
