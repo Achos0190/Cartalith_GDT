@@ -1,0 +1,191 @@
+diff --git a/cartalith-native/crates/cartalith-godot/src/lib.rs b/cartalith-native/crates/cartalith-godot/src/lib.rs
+index 2c0768fd6..406181033 100644
+--- a/cartalith-native/crates/cartalith-godot/src/lib.rs
++++ b/cartalith-native/crates/cartalith-godot/src/lib.rs
+@@ -13055,6 +13055,11 @@ impl WorldGen {
+         if self.river_paint_off.get() {
+             a.rivers_as_water = false;
+         }
++        render::wl_apply_ramps(&mut a);
++        if let Some(v) = render::wl(4) { a.canopy_texture = v; }
++        if let Some(v) = render::wl(5) { a.biome_sat = v; }
++        if let Some(v) = render::wl(6) { a.haze_strength = v; }
++        if let Some(v) = render::wl(7) { a.relief_chroma = v; }
+         a
+     }
+ 
+@@ -22098,6 +22103,37 @@ impl WorldGen {
+     /// an out-of-range tile index, before any world exists, or on any
+     /// malformed source state `lod_bridge::synthesize_tile_rgba` itself
+     /// guards against — see that function's own doc comment.
++    /// STUDY ONLY: a raw grid as floats: height, temp, rain, flow, water (0 land, 1 sea, 2 lake), bclass (0 = water).
++    #[func]
++    fn wl_field(&self, name: GString) -> PackedFloat32Array {
++        let Some(f) = self.sample_refs() else { return PackedFloat32Array::new() };
++        let v: Vec<f32> = match name.to_string().as_str() {
++            "height" => f.field.to_vec(),
++            "temp" => f.temperature.to_vec(),
++            "rain" => f.rainfall.to_vec(),
++            "flow" => f.flow_discharge.to_vec(),
++            "water" => f.water_bodies.map(|w| w.iter().map(|&x| f32::from(x)).collect()).unwrap_or_default(),
++            "bclass" => f.water_bodies.map(|wb| cartalith_civ::build_cart_biome(f.field, wb, f.temperature, f.rainfall, f.gw, f.gh, f.world, f.sea_level).iter().map(|&x| f32::from(x)).collect()).unwrap_or_default(),
++            _ => Vec::new(),
++        };
++        PackedFloat32Array::from(v.as_slice())
++    }
++
++    /// STUDY ONLY: replaces one colour ramp (nine numbers, three RGB stops, 0..255); an empty name clears all.
++    #[func]
++    fn wl_ramp(&self, name: GString, v: PackedFloat32Array) {
++        let mut r = render::WL_RAMPS.lock().unwrap();
++        let n = name.to_string();
++        if n.is_empty() { r.clear(); return; }
++        let s = v.as_slice();
++        if s.len() == 9 { r.push((n, [(f64::from(s[0]), f64::from(s[1]), f64::from(s[2])), (f64::from(s[3]), f64::from(s[4]), f64::from(s[5])), (f64::from(s[6]), f64::from(s[7]), f64::from(s[8]))])); }
++    }
++
++    #[func]
++    fn wl_set(&self, i: i32, v: f64) {
++        render::WL[i as usize].store(v.to_bits(), std::sync::atomic::Ordering::Relaxed);
++    }
++
+     #[func]
+     fn lod_synthesize_tile(&self, z: i32, col: i32, row: i32) -> Option<Gd<ImageTexture>> {
+         let (rgba, out_w, out_h) = self.lod_tile_bytes(z, col, row)?;
+@@ -22567,7 +22603,7 @@ impl WorldGen {
+     /// The key a built tile is stored and matched under: [`Self::lod_key_with`] at the live delta-off switch.
+     /// It must carry every input a tile's bytes read; the grid raster uses [`Self::lod_grid_key`] instead, which holds that switch fixed.
+     fn lod_cache_key(&self) -> String {
+-        self.lod_key_with(self.river_delta_off.get())
++        self.lod_key_with(self.river_delta_off.get()) + &render::wl_key()
+     }
+ 
+     /// **The key the finished grid raster (`grid_rgb`) is stored and matched
+@@ -22584,7 +22620,7 @@ impl WorldGen {
+     /// (`TileFields::new` with `None`) until the next re-render. The delta
+     /// switch is such a switch still.
+     fn lod_grid_key(&self) -> String {
+-        self.lod_key_with(false)
++        self.lod_key_with(false) + &render::wl_key()
+     }
+ 
+     /// [`Self::lod_cache_key`]'s body with its view switch given:
+diff --git a/cartalith-native/crates/cartalith-godot/src/params.rs b/cartalith-native/crates/cartalith-godot/src/params.rs
+index f5a494c2e..b67aa5bc9 100644
+--- a/cartalith-native/crates/cartalith-godot/src/params.rs
++++ b/cartalith-native/crates/cartalith-godot/src/params.rs
+@@ -361,6 +361,7 @@ pub fn defaults() -> WorldParams {
+     // for the row's latitude, in metres, not a share of the peak (`ErosionPassParams::glacial_ela`). Off in
+     // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`).
+     p.passes.glacial_ela = true;
++    p.seam_fit = std::env::var("V_FIT").is_ok();
+     // R1.5 C-2 with LC-31 (owner Ruling LC items 11, 22, 31, 38 and 41): the surface processes in their causal order
+     // (`WorldParams::causal_tail`): the ice on its own climate, the rivers last, as deep as their water and the distance make them, the
+     // closing climate on the finished land. Off in `WorldParams::defaults`; a fix, so on for saved worlds too (`R15_FIXES`). Not a
+diff --git a/cartalith-native/crates/cartalith-godot/src/render.rs b/cartalith-native/crates/cartalith-godot/src/render.rs
+index 14434985d..d31c8c6ef 100644
+--- a/cartalith-native/crates/cartalith-godot/src/render.rs
++++ b/cartalith-native/crates/cartalith-godot/src/render.rs
+@@ -3467,6 +3467,55 @@ impl TerrainAppearance {
+ pub const LOOK_TIER: &str = "Quality tier";
+ /// The shipped default look (2026-08-24) — see [`TerrainAppearance::with_look`].
+ pub const LOOK_VIBRANT: &str = "Natural Vibrant";
++/// STUDY ONLY (world-look-study-2026-12-23, never shipped): overrides set by `WorldGen::wl_set`. NaN = unset.
++pub static WL: [std::sync::atomic::AtomicU64; 16] = [const { std::sync::atomic::AtomicU64::new(0x7ff8_0000_0000_0000) }; 16];
++/// STUDY ONLY: override `i`, or `None` when unset.
++#[inline]
++pub fn wl(i: usize) -> Option<f64> { let v = f64::from_bits(WL[i].load(std::sync::atomic::Ordering::Relaxed)); if v.is_nan() { None } else { Some(v) } }
++/// STUDY ONLY: colour ramps replaced by name (`WorldGen::wl_ramp`); empty = the look's own.
++pub static WL_RAMPS: std::sync::Mutex<Vec<(String, [Rgb; 3])>> = std::sync::Mutex::new(Vec::new());
++/// STUDY ONLY: every override as text, for the cache keys.
++pub fn wl_key() -> String { (0..16).map(|i| format!("{:?}", wl(i))).collect::<Vec<_>>().join(",") + &format!("{:?}", WL_RAMPS.lock().unwrap()) }
++/// STUDY ONLY: the replaced ramps laid over `a`.
++pub fn wl_apply_ramps(a: &mut TerrainAppearance) {
++    for (n, v) in WL_RAMPS.lock().unwrap().iter() {
++        match n.as_str() {
++                "w_abyss" => a.w_abyss = *v,
++                "w_deep" => a.w_deep = *v,
++                "w_shelf" => a.w_shelf = *v,
++                "w_trop" => a.w_trop = *v,
++                "w_glac" => a.w_glac = *v,
++                "sand_beach" => a.sand_beach = *v,
++                "sand_trop" => a.sand_trop = *v,
++                "sand_desert" => a.sand_desert = *v,
++                "sand_red" => a.sand_red = *v,
++                "grass_dry" => a.grass_dry = *v,
++                "grass_temp" => a.grass_temp = *v,
++                "grass_boreal" => a.grass_boreal = *v,
++                "grass_sav" => a.grass_sav = *v,
++                "wood_temp" => a.wood_temp = *v,
++                "wood_dense" => a.wood_dense = *v,
++                "wood_boreal" => a.wood_boreal = *v,
++                "wood_trop" => a.wood_trop = *v,
++                "rock_granite" => a.rock_granite = *v,
++                "rock_sandstone" => a.rock_sandstone = *v,
++                "rock_scree" => a.rock_scree = *v,
++                "rock_basalt" => a.rock_basalt = *v,
++                "rock_andesite" => a.rock_andesite = *v,
++                "rock_limestone" => a.rock_limestone = *v,
++                "rock_shale" => a.rock_shale = *v,
++                "rock_metamorphic" => a.rock_metamorphic = *v,
++                "rock_tephra" => a.rock_tephra = *v,
++                "snow_seas" => a.snow_seas = *v,
++                "snow_perm" => a.snow_perm = *v,
++                "snow_glac" => a.snow_glac = *v,
++                "wetland_temp" => a.wetland_temp = *v,
++                "wetland_trop" => a.wetland_trop = *v,
++                "mangrove" => a.mangrove = *v,
++                _ => {}
++        }
++    }
++}
+ /// The hand-illustrated parchment plate.
+ pub const LOOK_ANTIQUE: &str = "Antique Parchment";
+ /// The owner's photoreal target as a named look (Ruling CI item 2) -- see
+@@ -7211,6 +7260,7 @@ pub(crate) fn land_grain_at(a: &TerrainAppearance, x: f64, y: f64, gw: usize, gr
+     let n_low = at(0.06, 11);
+     let n_hi = at(96.0 / g, 23);
+     let n_bio = 0.6 * at(44.0 / g, 31) + 0.4 * at(150.0 / g, 33);
++    if let Some(k) = wl(0) { return (0.5 + (n_low - 0.5) * k, 0.5 + (n_hi - 0.5) * k, 0.5 + (n_bio - 0.5) * k); }
+     (n_low, n_hi, n_bio)
+ }
+ 
+@@ -9292,6 +9342,18 @@ pub(crate) fn playa_apply(a: &TerrainAppearance, mask: Option<&[u8]>, c: Rgb, gx
+ /// `tests/render_it/satellite_relief.rs`, which checks the shelf's order against the
+ /// surf and tint stages directly.
+ pub(crate) fn sea_color_core(appearance: &TerrainAppearance, depth: f64, t: f64, n_low: f64, sh: f64, vig: f64, shelf_km: Option<f64>) -> Rgb {
++    // STUDY ONLY: the depth stretched so the world's own deep sea reaches the ramp's dark end.
++    let depth = clamp01(depth * wl(8).unwrap_or(1.0));
++    // STUDY ONLY, the rule in metres: override 9 = metres of water where the floor is at height 0, override 10 = a factor on the
++    // metres (compress only, for a floor deeper than Earth's). Shelf colours to 200 m (ramp 0.2), slope to 3 000 m (0.55), abyss
++    // from 6 000 m (1.0): the continental shelf break, the foot of the continental rise and the deep plains, round numbers.
++    let depth = match wl(9) {
++        Some(m_per) => {
++            let m = depth * m_per * wl(10).unwrap_or(1.0);
++            if m < 200.0 { 0.2 * m / 200.0 } else if m < 3000.0 { 0.2 + 0.35 * (m - 200.0) / 2800.0 } else { (0.55 + 0.45 * (m - 3000.0) / 3000.0).min(1.0) }
++        }
++        None => depth,
++    };
+     let mut wc = if depth < 0.2 {
+         ramp3(&appearance.w_shelf, n_low)
+     } else if depth < 0.55 {
+@@ -13632,7 +13694,9 @@ pub fn tile_amplify_opts(ctx: &RenderCtx, seed: i32, z_base: i32) -> cartalith_t
+     // keep a summit above 1 instead of clipping it flat. One pass over the
+     // coarse field per call (a max), small beside the tile it bounds.
+     let top = cartalith_terrain::orogen::field_top(ctx.field) as f64;
+-    cartalith_terrain::amplify::AmplifyOpts { seed, sea: ctx.sea_level, z_base, km, top, ..cartalith_terrain::amplify::AmplifyOpts::default() }
++    let km = if wl(2).is_some() { None } else { km };
++    let d = cartalith_terrain::amplify::AmplifyOpts::default();
++    cartalith_terrain::amplify::AmplifyOpts { seed, sea: ctx.sea_level, z_base, km, top, detail_amp: d.detail_amp * wl(1).unwrap_or(1.0), ..d }
+ }
+ 
+ /// The grid-scale gradient `(d/dx, d/dy)` at a fractional grid position, in
+@@ -14226,7 +14290,7 @@ pub fn tile_shade_exag(exag: f64, bounds_w: f64, w: usize) -> f64 {
+     if !(bounds_w > 0.0 && bounds_w.is_finite()) {
+         return exag;
+     }
+-    exag * ((w as f64 - 1.0) / bounds_w).max(1.0)
++    exag * ((w as f64 - 1.0) / bounds_w).max(1.0) * wl(3).unwrap_or(1.0)
+ }
+ 
+ /// `renderBiomeTileRGBA(tile, W, H, bounds)` (reference HTML 11668-11779) —

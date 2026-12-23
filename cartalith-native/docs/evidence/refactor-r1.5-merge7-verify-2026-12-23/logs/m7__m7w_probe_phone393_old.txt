@@ -1,0 +1,11 @@
+FLOW note after opening [] offer false switches [["gen.causal_tail", true], ["crater.own_age", true], ["volc.age_weathering", true], ["seam_fit", <null>], ["rebound_lifts_beds", <null>], ["civ.rock_column", <null>]]
+FLOW note Generate: GENERATE WORLD | Makes the world from the current settings and seed. The same button is in the tool bar above the map. | off false
+FLOW note cards after Generate []
+FLOW note after the run: land changed [22880, 23616, 411.7] towns 234 -> 233, the same 1 waiting 0 list false cards []
+FLOW note switches [["gen.causal_tail", true], ["crater.own_age", true], ["volc.age_weathering", true], ["seam_fit", <null>], ["rebound_lifts_beds", <null>], ["civ.rock_column", <null>]]
+FLOW note grid (384, 246) towns 233 rivers 576
+FLOW note after opening []
+FLOW note cards []
+FLOW note cards []
+FLOW note waiting 0 list open false
+FLOW RESULT 26 checks, 0 failed (phone)

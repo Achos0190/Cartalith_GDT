@@ -1,0 +1,4 @@
+MEAS both x between two frames -> ["cancel b"] a open true b open false
+CLOSEBTN FAIL  the question closes itself with the x: nothing answered, the window stays  -- []
+MEAS x for a question that made way for another in the same frame -> ["cancel"] second open false
+RESULT FAIL  checks=23 fails=1

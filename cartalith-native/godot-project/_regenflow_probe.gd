@@ -666,7 +666,7 @@ func marks() -> void:
 		g.icon_place(t["x"], t["y"])
 		g.poi_add(float(t["x"]), float(t["y"]), "ruin", "Ruin %d" % i)
 	var sea = bridge.param_get("sea_level")
-	bridge.param_set("sea_level", 0.62)
+	bridge.param_set("sea_level", 0.85)   # above all four towns; at 0.62 only one drowns since the new generation order (SW-1)
 	bridge.generate(app.new_world_dialog.generate_request())
 	await _idle()
 	if app.right_dock_ctrl.waiting_list_open() == false:

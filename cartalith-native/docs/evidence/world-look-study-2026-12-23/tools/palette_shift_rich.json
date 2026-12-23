@@ -1,0 +1,6 @@
+{"_note": "The alternative (rich): the land moves about half as far as in the advised palette, the sea is the advised one. ramp: [dL, chroma factor, dHue, spread]",
+ "grass_temp": [-6, 0.9, -6], "grass_dry": [-5, 1.1, 2], "grass_sav": [-5, 1.0, 0], "grass_boreal": [-4, 1.1, -4],
+ "wood_trop": [-12, 0.75, -10], "wood_temp": [-7, 1.25, -5], "wood_dense": [-4, 1.2, -5], "wood_boreal": [-4, 1.3, -4],
+ "sand_desert": [3, 0.85, 5], "sand_red": [3, 0.8, 8],
+ "rock_granite": [-5, 1.0, 0], "rock_scree": [-4, 1.0, 0], "rock_limestone": [-5, 1.0, 0], "rock_metamorphic": [-4, 1.0, 0], "rock_sandstone": [-3, 0.95, 2],
+ "w_shelf": [-6, 1.0, -10, 0.5], "w_deep": [-2, 1.0, -4, 0.6], "w_abyss": [-2, 0.95, -2, 0.6], "w_trop": [-16, 1.05, 12, 0.5], "w_glac": [-14, 1.2, 2, 0.5]}

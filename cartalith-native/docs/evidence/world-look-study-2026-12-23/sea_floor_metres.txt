@@ -1,0 +1,24 @@
+W|pA|new|2048x1024|km 40075|causal true crater true volcano true|gen s 20.772
+S|pA|sea stretch 2.11063729765993
+M|pA|peak m 8618.65374391901|sea level 0.69132786989212|sea depth m p10 p50 p90 p99 max 3583 4991 6859 11064 18917|floor at height 0 would be m 19303
+W|pB|new|2048x1024|km 40075|causal true crater true volcano true|gen s 18.908
+S|pB|sea stretch 2.01578377529446
+M|pB|peak m 7576.04784980433|sea level 0.89355659484863|sea depth m p10 p50 p90 p99 max 2277 19685 23662 33299 57085|floor at height 0 would be m 63598
+W|pC|new|2048x1024|km 40075|causal true crater true volcano true|gen s 18.651
+S|pC|sea stretch 3.09899914311727
+M|pC|peak m 8795.64428029471|sea level 0.68981105089188|sea depth m p10 p50 p90 p99 max 2032 3160 4733 10679 18337|floor at height 0 would be m 19560
+W|rA|new|2048x1311|km 3200|causal true crater true volcano true|gen s 15.798
+S|rA|sea stretch 2.25433070361722
+M|rA|peak m 8064.10707737124|sea level 0.41950005292892|sea depth m p10 p50 p90 p99 max 884 1432 1938 3386 5224|floor at height 0 would be m 5827
+W|rB|new|2048x1311|km 3200|causal true crater true volcano true|gen s 17.769
+S|rB|sea stretch 5.34967192072649
+M|rB|peak m 6506.31574608591|sea level 0.41999703645706|sea depth m p10 p50 p90 p99 max 80 336 660 1951 2561|floor at height 0 would be m 4711
+W|sA|new|2048x1311|km 800|causal true crater true volcano true|gen s 19.57
+S|sA|sea stretch 1.33013156115567
+M|sA|peak m 5912.33517489686|sea level 0.41942286491394|sea depth m p10 p50 p90 p99 max 1575 2088 2408 3183 3805|floor at height 0 would be m 4271
+W|sB|new|2048x1311|km 800|causal true crater true volcano true|gen s 17.52
+S|sB|sea stretch 6.28884129275322
+M|sB|peak m 4880.77728027942|sea level 0.41999837756157|sea depth m p10 p50 p90 p99 max 34 206 421 1914 3513|floor at height 0 would be m 3534
+W|tA|new|2048x1311|km 150|causal true crater true volcano true|gen s 27.295
+S|tA|sea stretch 2.74878653938432
+M|tA|peak m 2951.04686567055|sea level 0.41997712850571|sea depth m p10 p50 p90 p99 max 155 345 583 1338 1879|floor at height 0 would be m 2136
