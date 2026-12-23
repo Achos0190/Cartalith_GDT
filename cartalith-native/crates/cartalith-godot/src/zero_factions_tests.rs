@@ -67,7 +67,7 @@ fn deleted_world(seed: i32, width_km: f64) -> (cartalith_engine::WorldState, Civ
 
 /// Test helper: the military view of a world at this file's grid width, the effective sea level and the world's own width and river-kind switch, as the app builds it.
 fn mil<'a>(civ: &'a CivData, ws: &'a cartalith_engine::WorldState, gh: usize, p: &cartalith_engine::WorldParams, seed: i32) -> MilWorld<'a> {
-    MilWorld { civ, ws, gw: GW, gh, world: p.world, sea: ws.sea_level, map_width_km: p.map_width_km, seed, river_kind_map: p.urban_river_kind_map, improved_agrarian_levy: p.improved_agrarian_levy }
+    MilWorld { civ, ws, gw: GW, gh, world: p.world, sea: ws.sea_level, map_width_km: p.map_width_km, peak_m: p.peak_m, seed, river_kind_map: p.urban_river_kind_map, improved_agrarian_levy: p.improved_agrarian_levy }
 }
 
 /// The garrisons and manpower rows of one view, through the app's bodies.
@@ -231,6 +231,7 @@ fn zero_factions_recompute_keeps_the_world_loose() {
     let (ws, civ, gh, p) = zero_faction_world(SEEDS[0], 800.0);
     let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, GW, gh, p.world, ws.sea_level, &p);
     let keep = crate::KeptCiv {
+        rock_column: false,
         seed_villages: false,
         settlements: civ.settlements.clone(),
         next_tid: civ.next_tid,
@@ -239,7 +240,7 @@ fn zero_factions_recompute_keeps_the_world_loose() {
     };
     let cultures = civ.faction_roster.cultures();
     let fresh = crate::compute_civilisation(
-        &ws, GW, gh, p.world, p.map_width_km, p.river_density, &p.civ, &cultures, Some(keep), (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
+        &ws, GW, gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &cultures, Some(keep), (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
     );
     let (merged, _) = crate::civ_merge(crate::CivRebuild::Downstream, fresh, civ);
     assert_eq!(merged.faction_roster.count(), 0);

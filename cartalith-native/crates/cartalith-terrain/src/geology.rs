@@ -22,7 +22,9 @@
 //! erosion's output, and a harness measuring "weak rock became lowland"
 //! against it would find exactly what it defined (§5.1). Every input here
 //! exists before erosion and before any climate is computed. The legacy
-//! function stays, unchanged, for the civ layer until GF-9.
+//! function stays, unchanged, for the drawn map (GF-9), for a world without a
+//! column, and for a civilisation placed before `CivParams::rock_column`
+//! (`cartalith_civ::civ_lithology` chooses; `RockProps::legacy_class` projects).
 //!
 //! # Numbers
 //!

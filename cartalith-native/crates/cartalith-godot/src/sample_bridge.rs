@@ -28,7 +28,7 @@
 //! | boundary + type | `WorldState::boundary_mask` + `boundary_type` | O(1) |
 //! | boundary distance | ring search over `boundary_mask`, capped | O(d²), d ≤ [`BOUNDARY_SEARCH_MAX`] |
 //! | resistance | `WorldState::resistance_field` | O(1) |
-//! | lithology | [`cartalith_civ::build_lithology`] over one cell | O(1) |
+//! | lithology | [`civ_lithology_at`]: the rock column, or [`cartalith_civ::build_lithology`] over one cell | O(1) |
 //! | temperature, precipitation | `WorldState::temperature`/`rainfall` | O(1) |
 //! | drainage, river order | `WorldState::flow_discharge`/`stream_order` | O(1) |
 //! | biome | `CivData::water_bodies` + [`cartalith_civ::classify_biome`] | O(1) |
@@ -298,6 +298,9 @@ pub struct FieldRefs<'a> {
     /// world has none (`cartalith_engine::GeologyAbsent::reason`). An `Err`
     /// is shown as a dash with that reason, never as a rock.
     pub geology: Result<&'a cartalith_terrain::geology::GeologyColumn, &'static str>,
+    /// `CivData::rock_column` (C-8): whether the soil, resource and rock-class views read that column, as the open
+    /// civilisation does. `false` without a civilisation layer.
+    pub civ_rock_column: bool,
 }
 
 impl FieldRefs<'_> {
@@ -582,6 +585,35 @@ pub fn rock_reading(f: &FieldRefs, col: &cartalith_terrain::geology::GeologyColu
     })
 }
 
+/// The rock classes under the open world's civilisation, whole grid: what every view of its soil and resources reads, as
+/// `CivData::lithology` does (C-8). [`civ_lithology_at`] is the same for one cell.
+fn civ_lithology(f: &FieldRefs) -> Vec<u8> {
+    match f.geology {
+        Ok(col) if f.civ_rock_column => cartalith_civ::column_lithology(col, f.field, f.sea_level, f.peak_m),
+        _ => build_lithology(f.field, f.age_field, f.volcanic_field, f.crust_field, f.resistance_field, f.rainfall, f.sea_level),
+    }
+}
+
+/// [`civ_lithology`] at cell `i`, without building the grid. `i` must be inside every field but `resistance_field`, whose absence
+/// reads as 0 here (`sample_cell` says why). A column that does not name the cell's rock reads as no column.
+pub(crate) fn civ_lithology_at(f: &FieldRefs, i: usize) -> u8 {
+    use cartalith_terrain::geology::{m_to_norm, R_EXPOSE_M};
+    if let (true, Ok(col)) = (f.civ_rock_column, f.geology)
+        && let Some(rock) = col.exposed(i, f.field[i], m_to_norm(R_EXPOSE_M, f.sea_level, f.peak_m) as f32)
+    {
+        return rock.props().legacy_class;
+    }
+    build_lithology(
+        &[f.field[i]],
+        &[f.age_field[i]],
+        &[f.volcanic_field[i]],
+        &[f.crust_field[i]],
+        &[f.resistance_field.get(i).copied().unwrap_or(0.0)],
+        &[f.rainfall[i]],
+        f.sea_level,
+    )[0]
+}
+
 /// The one entry point `lib.rs`'s `sample_cell` `#[func]` wraps. `None` for
 /// an out-of-grid cell — the caller shows `—` rather than clamping to an
 /// edge cell and reporting a neighbour's values as this cell's.
@@ -614,15 +646,7 @@ pub fn sample_cell(f: &FieldRefs, gx: i64, gy: i64) -> Option<CellSample> {
     // treats a short field as absent. `0.0` here feeds `build_lithology`'s
     // own per-cell computation only -- it is never read back as the Sample
     // panel's "resistance" value, which stays `None` (see `CellSample::resistance`).
-    let lith = build_lithology(
-        &[f.field[i]],
-        &[f.age_field[i]],
-        &[f.volcanic_field[i]],
-        &[f.crust_field[i]],
-        &[f.resistance_field.get(i).copied().unwrap_or(0.0)],
-        &[f.rainfall[i]],
-        f.sea_level,
-    )[0];
+    let lith = civ_lithology_at(f, i);
     let soil = build_soil_fertility(&[lith], &[f.temperature[i]], &[f.rainfall[i]], &[(sn * f.gw as f64) as f32], &[f.age_field[i]])[0];
 
     let wb = f.water_bodies.and_then(|w| w.get(i).copied());
@@ -1693,6 +1717,11 @@ pub fn wildlife_inputs_fingerprint(f: &FieldRefs) -> u64 {
     h = hash_f32(h, f.volcanic_field);
     h = hash_f32(h, f.crust_field);
     h = hash_f32(h, f.resistance_field);
+    // The soil's rock, where the civilisation reads the column (C-8): the rock brush changes it and none of the slices above.
+    if let (true, Ok(c)) = (f.civ_rock_column, f.geology) {
+        h = hash_bytes(hash_bytes(mix(h, f.peak_m.to_bits()), &c.rock_top), &c.rock_sub);
+        h = hash_f32(hash_f32(h, &c.contact), &c.regolith);
+    }
     match f.water_bodies {
         // `0` and `1` rather than the same constant: "no civ layer" and "a
         // civ layer whose water bodies happen to be empty" are different
@@ -1842,15 +1871,7 @@ pub fn wildlife_regions(f: &FieldRefs) -> Option<cartalith_civ::wildlife::Ecoreg
     // Carrying-capacity view above builds them -- same arguments, same
     // `biome_k = 0.0` and same `npp = None` -- so the two views cannot
     // disagree about the same world.
-    let lith = build_lithology(
-        f.field,
-        f.age_field,
-        f.volcanic_field,
-        f.crust_field,
-        f.resistance_field,
-        f.rainfall,
-        sea,
-    );
+    let lith = civ_lithology(f);
     let slope_n = build_slope_field(f.field, f.gw, f.gh, f.world);
     let soil = build_soil_fertility(&lith, f.temperature, f.rainfall, &slope_n, f.age_field);
     let flow_thresh = cartalith_hydrology::river_flow_thresh(f.gw, f.gh, f.gw, f.map_width_km);
@@ -2079,7 +2100,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
             }
         }
         "lith" => {
-            let lith = build_lithology(f.field, f.age_field, f.volcanic_field, f.crust_field, f.resistance_field, f.rainfall, sea);
+            let lith = civ_lithology(f);
             for i in 0..n {
                 if is_water(i) {
                     push(&mut out, (20.0, 26.0, 40.0));
@@ -2089,7 +2110,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
             }
         }
         "soil" => {
-            let lith = build_lithology(f.field, f.age_field, f.volcanic_field, f.crust_field, f.resistance_field, f.rainfall, sea);
+            let lith = civ_lithology(f);
             let slope_n = build_slope_field(f.field, f.gw, f.gh, f.world);
             let soil = build_soil_fertility(&lith, f.temperature, f.rainfall, &slope_n, f.age_field);
             for (i, &sv) in soil.iter().enumerate().take(n) {
@@ -2340,7 +2361,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
             }
         }
         "rsrc" => {
-            let lith = build_lithology(f.field, f.age_field, f.volcanic_field, f.crust_field, f.resistance_field, f.rainfall, sea);
+            let lith = civ_lithology(f);
             let biome = f.water_bodies.map(|wb| build_biome_raster(wb, f.temperature, f.rainfall));
             let rp = build_resource_potentials(
                 &lith,
@@ -2381,7 +2402,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
             }
         }
         "carry" => {
-            let lith = build_lithology(f.field, f.age_field, f.volcanic_field, f.crust_field, f.resistance_field, f.rainfall, sea);
+            let lith = civ_lithology(f);
             let slope_n_field = build_slope_field(f.field, f.gw, f.gh, f.world);
             let soil = build_soil_fertility(&lith, f.temperature, f.rainfall, &slope_n_field, f.age_field);
             let flow_thresh = cartalith_hydrology::river_flow_thresh(f.gw, f.gh, f.gw, f.map_width_km);
@@ -2394,7 +2415,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
             }
         }
         "settle" => {
-            let lith = build_lithology(f.field, f.age_field, f.volcanic_field, f.crust_field, f.resistance_field, f.rainfall, sea);
+            let lith = civ_lithology(f);
             let slope_n_field = build_slope_field(f.field, f.gw, f.gh, f.world);
             let raw_slope = build_raw_slope_field(f.field, f.gw, f.gh, f.world);
             let soil = build_soil_fertility(&lith, f.temperature, f.rainfall, &slope_n_field, f.age_field);
@@ -2950,6 +2971,7 @@ mod tests {
             g: 1.0,
             seed: 24601,
             geology: Err("test fixture: no rock column"),
+            civ_rock_column: false,
         }
     }
 
@@ -3159,6 +3181,42 @@ mod tests {
         assert_eq!(s.rock.err(), Some("test fixture: no rock column"));
     }
 
+    /// `n` cells of bare shale, one bed deep.
+    fn shale_column(n: usize) -> cartalith_terrain::geology::GeologyColumn {
+        use cartalith_terrain::geology::{Construction, GeologyColumn, Rock, NO_LAYER};
+        GeologyColumn {
+            rock_top: vec![Rock::Shale as u8; n],
+            rock_sub: vec![NO_LAYER; n],
+            contact: vec![f32::NAN; n],
+            regolith: vec![0.0; n],
+            volcanic_setting: vec![0; n],
+            construction: Construction::Off,
+            painted: None,
+        }
+    }
+
+    /// Protects: C-8 in the panel and the map layers. With a civilisation on the rock column, the cell's rock class and soil and
+    /// the Lithology layer are the column's, for one cell and for the grid; with one on the older label, the label's, although
+    /// the world has a column. MUTATIONS: `build_lithology` for `civ_lithology(f)` in the layer; `f.civ_rock_column` left out.
+    #[test]
+    fn the_panel_and_the_layers_read_the_rock_the_civilisation_reads() {
+        let o = owned(48, 48);
+        let col = shale_column(48 * 48);
+        let f = |reads: bool| FieldRefs { geology: Ok(&col), civ_rock_column: reads, ..view(&o, true) };
+        let label = build_lithology(&o.field, &o.age, &o.volc, &o.crust, &o.resist, &o.rain, 0.42);
+        assert_eq!(civ_lithology(&f(false)), label);
+        assert_eq!(civ_lithology(&f(true)), vec![5; 48 * 48], "5 is shale");
+        // A dry cell the label calls anything but shale.
+        let i = (0..48 * 48).find(|&i| label[i] != 5 && f64::from(o.field[i]) > 0.42).expect("premise: such a cell");
+        let (x, y) = ((i % 48) as i64, (i / 48) as i64);
+        let (a, b) = (sample_cell(&f(false), x, y).unwrap(), sample_cell(&f(true), x, y).unwrap());
+        assert_eq!((a.lithology, b.lithology), (LITH_NAMES[label[i] as usize], "Shale"));
+        assert_ne!(a.soil, b.soil, "premise: shale weathers unlike {}", a.lithology);
+        for id in ["lith", "soil", "rsrc", "carry", "settle"] {
+            assert_ne!(debug_raster(&f(false), id), debug_raster(&f(true), id), "the {id} layer does not follow the civilisation's rock");
+        }
+    }
+
     /// Protects: `elevation_m` following `metersPerUnit`'s anchoring (restated in the test) and being negative
     /// below sea level. It does not assert the exact `0 m` at sea level.
     #[test]
@@ -3236,6 +3294,7 @@ mod tests {
             g: 1.0,
             seed: 24601,
             geology: Err("test fixture: no rock column"),
+            civ_rock_column: false,
         };
         let s = sample_cell(&f, 4, 4).unwrap();
         assert!(s.aspect_deg.is_none());
@@ -3303,6 +3362,7 @@ mod tests {
             g: 1.0,
             seed: 24601,
             geology: Err("test fixture: no rock column"),
+            civ_rock_column: false,
         };
         let d = boundary_dist_cells(&f, 16, 16).expect("a seed exists within the cap");
         assert!((d - 4.0).abs() < 1e-12, "expected the true nearest 4.0, got {d}");
@@ -3362,6 +3422,7 @@ mod tests {
             g: 1.0,
             seed: 24601,
             geology: Err("test fixture: no rock column"),
+            civ_rock_column: false,
         };
         assert!(boundary_dist_cells(&f, 4, 4).is_none());
     }
@@ -4001,6 +4062,25 @@ mod tests {
         let mut f = view(&base, true);
         f.lat_s += 1.0;
         assert_ne!(wildlife_inputs_fingerprint(&f), key0, "lat_s");
+
+        // C-8: the rock column, once the civilisation reads it, and only then.
+        let col = shale_column(48 * 48);
+        let on = |c: &cartalith_terrain::geology::GeologyColumn, reads: bool| {
+            wildlife_inputs_fingerprint(&FieldRefs { geology: Ok(c), civ_rock_column: reads, ..view(&base, true) })
+        };
+        assert_eq!(on(&col, false), key0, "a column nothing reads moved the fingerprint");
+        let read = on(&col, true);
+        assert_ne!(read, key0, "the civilisation's rock");
+        for (name, edit) in [
+            ("rock_top", (|c, i| c.rock_top[i] = 0) as fn(&mut cartalith_terrain::geology::GeologyColumn, usize)),
+            ("rock_sub", |c, i| c.rock_sub[i] = 0),
+            ("contact", |c, i| c.contact[i] = 0.5),
+            ("regolith", |c, i| c.regolith[i] = 0.5),
+        ] {
+            let mut c = col.clone();
+            edit(&mut c, at);
+            assert_ne!(on(&c, true), read, "{name} did not move the fingerprint");
+        }
 
         // A resize, which is not a per-cell edit at all.
         let bigger = owned(49, 48);

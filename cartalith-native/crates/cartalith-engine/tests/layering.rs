@@ -1002,7 +1002,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("colour_import_tests.rs", 704),
     ("colour_paint_bridge.rs", 59),
     // 269 + 1: R1.5 FX-08a (as `regen_keep.rs`).
-    ("conflict_bridge.rs", 270),
+    // + 1: R1.5 C-8 (as `lib.rs`).
+    ("conflict_bridge.rs", 271),
     ("context_pick_bridge.rs", 1811),
     ("device_stage_bench.rs", 351),
     ("ef9_bridge.rs", 236),
@@ -1011,13 +1012,15 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("export_digest.rs", 332),
     ("export_options.rs", 457),
     // 2571 + 24: OG-11a's L-05 test, and `AtlasFields::build` taking its inputs one by one so that a test can call it.
-    ("export_raster.rs", 2595),
+    // + 2: R1.5 C-8 (as `lib.rs`).
+    ("export_raster.rs", 2597),
     ("export_session.rs", 2112),
     ("export_stream.rs", 931),
     // +4 and +6: the re-record notes of the dome cap (Ruling LC item 35), comments only. +4 and +6 again: those of the seam
     // fixes and the maths calls (RX-07, RX-08, FX-10b/c; Ruling LC items 32 and 37).
     ("fh_r2_baseline.rs", 1388),
-    ("g1_baseline.rs", 1300),
+    // + 1: R1.5 C-8 (as `lib.rs`).
+    ("g1_baseline.rs", 1301),
     ("gate_world.rs", 73),
     ("gen_watch.rs", 216),
     ("geojson_apply.rs", 893),
@@ -1048,11 +1051,13 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("landmark_bridge.rs", 374),
     ("landmark_bridge/rejects.rs", 77),
     // 311 + 2: R1.5 FX-08a (as `regen_keep.rs`).
-    ("legacy_import.rs", 313),
+    // + 1: R1.5 C-8 (as `lib.rs`).
+    ("legacy_import.rs", 314),
     // 8706 + 4: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)] mod world_digest;` and its comment.
     // 8710 + 91: R1.5 FX-08a (as `regen_keep.rs`).
     // + 3: `mod seam_wiring_tests` and its note (RX-07, RX-08), test-only.
-    ("lib.rs", 8804),
+    // + 17: R1.5 C-8 (REFACTOR_PLAN.md): the rock a civilisation was placed on, on `CivData` and `KeptCiv`, and the one reader of it.
+    ("lib.rs", 8821),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1080,7 +1085,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("progress_bridge.rs", 8),
     // 9976 + 90: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `save_and_reopen_for_tests` (`ReopenedForTests`).
     // 10066 + 461: R1.5 FX-08a (as `regen_keep.rs`).
-    ("project_bridge.rs", 10527),
+    // + 10: R1.5 C-8 (as `lib.rs`): its member in the project file, and a test's view of that document.
+    ("project_bridge.rs", 10537),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
@@ -1102,7 +1108,10 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("river_straight.rs", 303),
     ("river_stroke.rs", 3411),
     ("rock_detail_bridge.rs", 55),
-    ("sample_bridge.rs", 4279),
+    // Test-only: C-8's wiring, the keep rule and the guard against a second rock.
+    ("rock_column_tests.rs", 156),
+    // + 72: R1.5 C-8 (as `lib.rs`): the panel and the layers read the civilisation's rock, the wildlife cache hashes it, and their tests.
+    ("sample_bridge.rs", 4351),
     // 1539 + 1: R1.5 FX-08a (as `regen_keep.rs`).
     ("sculpt_bridge.rs", 1540),
     ("sea_live_bridge.rs", 306),
@@ -1138,9 +1147,11 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("world_art.rs", 315),
     // New: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness itself, a `#[cfg(test)]` module (cdylib-only crate, so not `tests/`).
     // 758 + 3: R1.5 FX-08a (as `regen_keep.rs`). + 52: R1.5 C-2, one digest line per parameter (`param_lines`) and its test, asked for by the preparation's review.
-    ("world_digest.rs", 813),
+    // + 3: R1.5 C-8 (as `lib.rs`).
+    ("world_digest.rs", 816),
     ("world_summary.rs", 129),
-    ("zero_factions_tests.rs", 369),
+    // + 1: R1.5 C-8 (as `lib.rs`).
+    ("zero_factions_tests.rs", 370),
 ];
 
 /// The files whose Godot-free count is above their ceiling (a file with no ceiling has zero), as messages naming

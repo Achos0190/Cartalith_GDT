@@ -12,6 +12,7 @@
 //! crate-per-subsystem rule. Zero dependency on `gdext`.
 
 use cartalith_engine::WorldState;
+use cartalith_terrain::geology::{m_to_norm, GeologyColumn, R_EXPOSE_M};
 use rayon::prelude::*;
 
 /// `RELIGION_DIFFUSION_SCOPE.md` — the culture/religion trait model and the
@@ -255,6 +256,35 @@ pub fn build_lithology(
         *o = if (age[i] as f64) > age_old { 0 } else { 5 }; // upland default: old -> granite, else shale
     });
     out
+}
+
+/// **The rock the civilisation lives on, read off the world's own column** (`REFACTOR_PLAN.md` C-8, RX-04): per cell, what
+/// lies open at the surface of `field` ([`GeologyColumn::exposed`]), as the [`LITH_KEYS`] class soil and resources know it
+/// (`RockProps::legacy_class`, the projection owner Ruling BJ accepted with the eleven rocks).
+///
+/// Why: a town's stone, ore and soil and the map's rock must be one model; [`build_lithology`] is a second one, guessed from
+/// the finished height, today's rain and the crust's age.
+///
+/// `field` must be the finished land: called on an earlier one it names a bed that has since been cut away or not yet
+/// reached (FR-1), so the result is never kept, only made again. `peak_m` and `sea` give [`R_EXPOSE_M`] in height units.
+/// Panics on a cell that holds no valid rock, as every reader of the column does (the save's reader refuses such a column).
+pub fn column_lithology(column: &GeologyColumn, field: &[f32], sea: f64, peak_m: f64) -> Vec<u8> {
+    let r_expose = m_to_norm(R_EXPOSE_M, sea, peak_m) as f32;
+    assert_eq!(column.len(), field.len(), "the rock column covers another grid");
+    field
+        .par_iter()
+        .enumerate()
+        .map(|(i, &z)| column.exposed(i, z, r_expose).unwrap_or_else(|| panic!("cell {i} of the rock column holds no valid rock")).props().legacy_class)
+        .collect()
+}
+
+/// The rock classes one civilisation is built and read with: [`column_lithology`] when it was placed on the column
+/// (`on_column`) and the world has one, else [`build_lithology`]. The one place that chooses, so no reader can mix the two.
+pub fn civ_lithology(ws: &WorldState, sea: f64, peak_m: f64, on_column: bool) -> Vec<u8> {
+    match ws.geology.column().filter(|_| on_column) {
+        Some(column) => column_lithology(column, &ws.field, sea, peak_m),
+        None => build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea),
+    }
 }
 
 /// `slopeAt` (render.rs already ports this identically for rendering --
@@ -21129,6 +21159,37 @@ mod tests {
         let mean = civ_place_resource_context(&res, &field, 3, 1, 0.5, 0, 0, 1, false);
         // only x=0 (land, copper=1.0) counted; x=1 is ocean (excluded), x=-1 out of bounds.
         assert!((mean["copper"] - 1.0).abs() < 1e-9);
+    }
+
+    /// Protects: C-8's reading of the column. Every one of the eleven rocks at the surface gives its class (literals: owner Ruling
+    /// BJ's projection), loose sediment over 5 m thick hides the rock, 4 m does not, and a cap cut through shows the bed below.
+    /// One unit is 1 000 m here (sea 0, peak 1 000 m). MUTATION: `rock_top[i]` for `exposed(..)`, or `r_expose` 0.
+    #[test]
+    fn column_lithology_is_the_class_of_the_rock_that_lies_open() {
+        use cartalith_terrain::geology::{Construction, Rock, NO_LAYER, ROCK_COUNT};
+        let one = ROCK_COUNT; // the cells after the eleven bare rocks
+        let n = one + 4;
+        let (gneiss, limestone, shale) = (Rock::Gneiss as u8, Rock::Limestone as u8, Rock::Shale as u8);
+        let mut col = GeologyColumn {
+            rock_top: (0..n as u8).collect(),
+            rock_sub: vec![NO_LAYER; n],
+            contact: vec![f32::NAN; n],
+            regolith: vec![0.0; n],
+            volcanic_setting: vec![0; n],
+            construction: Construction::Off,
+            painted: None,
+        };
+        (col.rock_top[one], col.regolith[one]) = (limestone, 0.006); // 6 m of sediment on limestone
+        (col.rock_top[one + 1], col.regolith[one + 1]) = (limestone, 0.004); // 4 m
+        for i in [one + 2, one + 3] {
+            (col.rock_top[i], col.rock_sub[i], col.contact[i]) = (gneiss, shale, 0.5);
+        }
+        let mut field = vec![0.6f32; n];
+        field[one + 3] = 0.4; // cut below the boundary
+        let got = column_lithology(&col, &field, 0.0, 1000.0);
+        // granite, gneiss, schist, plateau basalt, oceanic basalt, andesite, tuff, limestone, sandstone, shale, loose sediment
+        assert_eq!(got[..one], [0, 6, 6, 1, 1, 2, 2, 3, 4, 5, 5]);
+        assert_eq!(got[one..], [5, 3, 6, 5], "thick sediment, thin sediment, uncut cap, cut cap");
     }
 
     /// Protects: a cell on oceanic crust (crust value below 0) gets lithology 1,

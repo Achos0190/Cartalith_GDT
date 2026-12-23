@@ -1,0 +1,156 @@
+//! **The civilisation reads the world's rock column** (R1.5 C-8, RX-04; Ruling LC item 7, Q-3): that `compute_civilisation`
+//! asks for it, that a kept or stored civilisation keeps the rock it was placed on, and that nothing in the app reads soil or
+//! resources past [`CivData::lithology`]. The reading itself is tested where it lives (`cartalith_civ::column_lithology`).
+
+use super::*;
+
+/// Grid width of the test world: about a second to generate in a debug build. A labelled choice.
+const GW: usize = 192;
+
+/// The app's own parameters for a small world, with C-8's switch as `on`.
+fn params(on: bool) -> cartalith_engine::WorldParams {
+    let mut p = with_call_args(params::defaults(), 12345, 800.0, GW, reference_grid_h(GW, false));
+    p.use_gpu = false;
+    p.civ.rock_column = on;
+    p
+}
+
+/// `compute_civilisation` as `absorb` (`keep` none) and Recompute civilisation (`keep` some) call it.
+fn civ(ws: &cartalith_engine::WorldState, p: &cartalith_engine::WorldParams, keep: Option<KeptCiv>) -> CivData {
+    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
+    compute_civilisation(ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], keep, (&o, &w), None, p.lake_balance, p.lake_inflow_fill)
+}
+
+/// `civ` as the keep path takes it.
+fn kept(civ: &CivData) -> KeptCiv {
+    KeptCiv {
+        rock_column: civ.rock_column,
+        seed_villages: false,
+        settlements: civ.settlements.clone(),
+        next_tid: civ.next_tid,
+        village_tids: civ.village_tids.clone(),
+        way_tids: cartalith_civ::timeline::civ_way_tid_index(&civ.ways, &civ.settlements),
+    }
+}
+
+/// What the rock decides at each town, as text: its suitability terms and its trade.
+fn towns(c: &CivData) -> Vec<String> {
+    c.settlements.iter().zip(&c.explanations).zip(&c.trade_balances).map(|((s, e), t)| format!("{:?} {:?} {t:?}", s.placement, e.suit)).collect()
+}
+
+/// Protects: the wiring. With the switch on a new civilisation is another one, and its towns' trade is what the resources of
+/// the rock on the **finished** land give (worked out again here from `column_lithology(.., &ws.field, ..)`); with it off, what
+/// `build_lithology`'s label gives. MUTATIONS: `false` for `rock_column` in `compute_civilisation`; `opts.rock_column` left out.
+#[test]
+fn a_new_civilisation_is_placed_on_the_rock_that_lies_open() {
+    let (off, on) = (params(false), params(true));
+    let ws = cartalith_engine::generate_terrain(&off);
+    let column = ws.geology.column().expect("the app's worlds have a rock column");
+    let (a, b) = (civ(&ws, &off, None), civ(&ws, &on, None));
+    assert!(!a.rock_column && b.rock_column);
+    assert!(a.settlements.len() > 5 && b.settlements.len() > 5, "premise: {} and {} places", a.settlements.len(), b.settlements.len());
+
+    let label = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, ws.sea_level);
+    let open = cartalith_civ::column_lithology(column, &ws.field, ws.sea_level, on.peak_m);
+    assert_ne!(label, open, "premise: the label and the column differ on this world");
+    // Each town's trade, by the calls `compute_civilisation` makes after it has placed them.
+    let trade = |c: &CivData, lith: &[u8]| -> Vec<String> {
+        let biome = cartalith_civ::build_biome_raster(&c.water_bodies, &ws.temperature, &ws.rainfall);
+        let res = cartalith_civ::build_resource_potentials(
+            lith, Some(&ws.boundary_type), Some(&ws.shear_field), Some(&ws.flow_discharge), Some(&biome), &ws.field, &ws.rainfall, &ws.age_field,
+            GW, off.gh, ws.sea_level, Some(&ws.volcanic_field), true, false, false,
+        );
+        let mean = cartalith_civ::civ_world_mean_resources(&res, &ws.field, ws.sea_level);
+        c.settlements.iter().map(|s| {
+            let r = cartalith_civ::civ_catchment_radius_cells(cartalith_civ::civ_catchment_km2(s.placement.kind), off.map_width_km, GW);
+            let here = cartalith_civ::civ_place_resource_context(&res, &ws.field, GW, off.gh, ws.sea_level, s.placement.x as i64, s.placement.y as i64, r, false);
+            format!("{:?}", cartalith_civ::civ_resource_trade_balance(&here, &mean))
+        }).collect()
+    };
+    let said = |c: &CivData| c.trade_balances.iter().map(|t| format!("{t:?}")).collect::<Vec<_>>();
+    assert_eq!(said(&a), trade(&a, &label));
+    assert_eq!(said(&b), trade(&b, &open));
+    assert_ne!(said(&b), trade(&b, &label), "premise: the rock decides some town's trade");
+    // Later readings follow the civilisation, not the switch.
+    assert_eq!((a.lithology(&ws, ws.sea_level, on.peak_m), b.lithology(&ws, ws.sea_level, on.peak_m)), (label, open));
+}
+
+/// Protects: Ruling LC item 7, Q-3. A civilisation placed before the switch keeps its rock through Recompute civilisation, to
+/// the last term of every town, although the switch is on; one placed on the column stays on it. MUTATION: `keep` left out of
+/// `rock_column` in `compute_civilisation`.
+#[test]
+fn a_kept_civilisation_keeps_the_rock_it_was_placed_on() {
+    let (off, on) = (params(false), params(true));
+    let ws = cartalith_engine::generate_terrain(&off);
+    let old = civ(&ws, &off, None);
+    let (was, now) = (civ(&ws, &off, Some(kept(&old))), civ(&ws, &on, Some(kept(&old))));
+    assert!(!now.rock_column);
+    assert_eq!(towns(&was), towns(&now), "an older civilisation was read on the new rock");
+    let new = civ(&ws, &on, None);
+    assert!(civ(&ws, &on, Some(kept(&new))).rock_column, "a recompute put a new civilisation back on the label");
+}
+
+/// Protects: a world without a rock column (a heightmap, an older project's world) keeps the label whatever the switch says, and
+/// says so. MUTATION: `ws.geology.column().is_some()` left out of `rock_column`.
+#[test]
+fn a_world_without_a_column_keeps_the_label() {
+    let (off, on) = (params(false), params(true));
+    let mut ws = cartalith_engine::generate_terrain(&off);
+    ws.geology = cartalith_engine::Geology::Absent(cartalith_engine::GeologyAbsent::Imported);
+    let (a, b) = (civ(&ws, &off, None), civ(&ws, &on, None));
+    assert!(!b.rock_column);
+    assert_eq!(towns(&a), towns(&b));
+}
+
+/// Protects: the record in the project file. It comes back as written, and a civilisation on the label writes no member, so
+/// projects saved before the switch-on do not change. MUTATIONS: `rock_column: false` in `civ_documents` or `civ_from_project`.
+#[test]
+fn the_rock_a_civilisation_was_placed_on_is_saved() {
+    let p = params(false);
+    let ws = cartalith_engine::generate_terrain(&p);
+    let mut c = civ(&ws, &p, None);
+    for on in [false, true] {
+        c.rock_column = on;
+        assert_eq!(project_bridge::round_trip_for_tests(&c, p.gw, p.gh).rock_column, on);
+        assert_eq!(project_bridge::settlements_json_for_tests(&c).contains("rock_column"), on);
+    }
+}
+
+/// Protects: one rock per civilisation. Every reading of soil, stone and ore goes through [`CivData::lithology`] or
+/// `sample_bridge::civ_lithology`; the older label is called by name only where it is meant: the drawn map and its exports,
+/// fjords, and the fallback itself. A new line here needs that reason. Reads the sources, so it sees the bridges whose
+/// functions need a running Godot. MUTATION: `build_lithology` for `civ.lithology` in any bridge.
+#[test]
+fn nothing_else_calls_the_older_rock_label() {
+    let want = [
+        ("export_digest.rs", 1),  // a gate's own drawing of the map
+        ("export_raster.rs", 1),  // the drawn map, exported
+        ("export_session.rs", 3), // the same, and two tests of it
+        ("lib.rs", 2),            // the drawn map; Carve fjords, which asks how hard the coast is
+        ("lod_worker.rs", 1),     // the drawn map's tiles
+        ("rock_column_tests.rs", 1),
+        ("sample_bridge.rs", 5),  // the fallback, for the grid and for one cell; the fjord view; two tests
+    ];
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut found: Vec<(String, usize)> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "rs")).map(|p| {
+        let text = std::fs::read_to_string(&p).unwrap();
+        let calls = text.lines().filter(|l| !l.trim_start().starts_with("//")).map(|l| l.matches(concat!("build_lithology", "(")).count()).sum();
+        (p.file_name().unwrap().to_string_lossy().into_owned(), calls)
+    }).filter(|(_, n)| *n > 0).collect();
+    found.sort();
+    assert_eq!(found, want.map(|(f, n)| (f.to_string(), n)));
+}
+
+/// Protects: the three places where the app itself hands on the rock of the open civilisation, inside functions that need a
+/// running Godot: the layer Recompute civilisation keeps, the panel and the map layers, and the exported data maps. Reads the
+/// sources. MUTATION: `true`, `false` or the live switch in any of them.
+#[test]
+fn the_app_hands_on_the_rock_of_its_open_civilisation() {
+    let once = |file: &str, line: &str| {
+        let text = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src").join(file)).unwrap();
+        assert_eq!(text.matches(line).count(), 1, "{file}: {line}");
+    };
+    once("lib.rs", "rock_column: civ.rock_column,");
+    once("lib.rs", "civ_rock_column: self.civ.as_ref().is_some_and(|c| c.rock_column),");
+    once("export_raster.rs", "self.forced_lake_mask(), self.civ.as_ref().is_some_and(|c| c.rock_column));");
+}

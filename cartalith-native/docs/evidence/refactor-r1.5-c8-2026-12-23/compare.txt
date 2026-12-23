@@ -1,0 +1,970 @@
+C8|k150|both|land_cells|2096143
+C8|k150|both|same_class|0.1019
+C8|k150|both|from_0|0.0339 0.0000 0.0000 0.0013 0.0059 0.0077 0.0000
+C8|k150|both|from_1|0.0000 0.0005 0.0171 0.0000 0.0000 0.0000 0.0000
+C8|k150|both|from_2|0.0000 0.0000 0.0199 0.0000 0.0000 0.0000 0.0000
+C8|k150|both|from_3|0.0722 0.0000 0.0000 0.0005 0.0235 0.0224 0.0048
+C8|k150|both|from_4|0.0194 0.0000 0.0001 0.0010 0.0038 0.0080 0.0124
+C8|k150|both|from_5|0.1553 0.0000 0.0041 0.0248 0.0511 0.0183 0.0736
+C8|k150|both|from_6|0.2685 0.0000 0.0066 0.0359 0.0294 0.0530 0.0250
+C8|k150|label|classes|0.0488 0.0176 0.0199 0.1234 0.0448 0.3272 0.4184
+C8|k150|label|soil_mean|0.0257
+C8|k150|label|soil_p90|0.0842
+C8|k150|label|res_copper|1.0000 0.0367
+C8|k150|label|res_tin|0.4672 0.2224
+C8|k150|label|res_iron|0.1721 0.0564
+C8|k150|label|res_gold|0.0509 0.0076
+C8|k150|label|res_salt|0.0291 0.0195
+C8|k150|label|res_timber|0.4499 0.4140
+C8|k150|label|res_lead|0.1239 0.0337
+C8|k150|label|res_silver|0.1239 0.0185
+C8|k150|label|res_clay|0.4095 0.2160
+C8|k150|label|res_buildstone|0.6529 0.3388
+C8|k150|label|res_flint|0.1234 0.0740
+C8|k150|label|res_obsidian|0.0247 0.0185
+C8|k150|label|res_gems|0.0671 0.0222
+C8|k150|label|res_sulfur|0.0349 0.0232
+C8|k150|label|res_alum|0.0600 0.0299
+C8|k150|label|towns|40
+C8|k150|label|kinds|metropolis 0 capital 6 city 0 town 7 village 6 hamlet 21
+C8|k150|label|people_in_towns|152477
+C8|k150|label|people_on_land|50055
+C8|k150|label|ways|65 4
+C8|k150|label|sells|buildstone 16, clay 16, copper 3, flint 11, gems 11, gold 9, iron 15, lead 12, silver 12, timber 29, tin 25
+C8|k150|label|buys|alum 40, buildstone 6, clay 19, copper 36, iron 21, lead 27, salt 39, timber 7
+C8|k150|column|classes|0.5494 0.0005 0.0478 0.0635 0.1136 0.1095 0.1158
+C8|k150|column|soil_mean|0.0252
+C8|k150|column|soil_p90|0.0785
+C8|k150|column|res_copper|1.0000 0.0395
+C8|k150|column|res_tin|0.6652 0.2305
+C8|k150|column|res_iron|0.1216 0.0480
+C8|k150|column|res_gold|0.0362 0.0058
+C8|k150|column|res_salt|0.0150 0.0081
+C8|k150|column|res_timber|0.4499 0.4140
+C8|k150|column|res_lead|0.0860 0.0215
+C8|k150|column|res_silver|0.0860 0.0118
+C8|k150|column|res_clay|0.4095 0.1879
+C8|k150|column|res_buildstone|0.6133 0.4389
+C8|k150|column|res_flint|0.0635 0.0381
+C8|k150|column|res_obsidian|0.0247 0.0185
+C8|k150|column|res_gems|0.0500 0.0298
+C8|k150|column|res_sulfur|0.0349 0.0232
+C8|k150|column|res_alum|0.0600 0.0297
+C8|k150|column|towns|41
+C8|k150|column|kinds|metropolis 0 capital 6 city 4 town 3 village 7 hamlet 21
+C8|k150|column|people_in_towns|183607
+C8|k150|column|people_on_land|49926
+C8|k150|column|ways|70 2
+C8|k150|column|sells|buildstone 7, clay 16, copper 2, flint 12, gems 5, gold 6, iron 13, lead 11, silver 7, timber 30, tin 5
+C8|k150|column|buys|alum 41, buildstone 12, clay 22, copper 39, iron 20, lead 26, salt 41, timber 9
+C8|k150|column|stay|28 of 40 on their cell, 28 within 3 cells
+C8|k150|column|largest_stay|7
+C8|k150|both+beds|land_cells|2096143
+C8|k150|both+beds|same_class|0.1022
+C8|k150|both+beds|from_0|0.0339 0.0000 0.0000 0.0013 0.0059 0.0078 0.0000
+C8|k150|both+beds|from_1|0.0000 0.0005 0.0171 0.0000 0.0000 0.0000 0.0000
+C8|k150|both+beds|from_2|0.0000 0.0000 0.0199 0.0000 0.0000 0.0000 0.0000
+C8|k150|both+beds|from_3|0.0722 0.0000 0.0000 0.0004 0.0231 0.0227 0.0048
+C8|k150|both+beds|from_4|0.0194 0.0000 0.0001 0.0010 0.0037 0.0081 0.0124
+C8|k150|both+beds|from_5|0.1553 0.0000 0.0041 0.0247 0.0509 0.0187 0.0736
+C8|k150|both+beds|from_6|0.2685 0.0000 0.0066 0.0356 0.0292 0.0535 0.0250
+C8|k150|column+beds|classes|0.5494 0.0005 0.0478 0.0630 0.1128 0.1108 0.1158
+C8|k150|column+beds|soil_mean|0.0252
+C8|k150|column+beds|soil_p90|0.0785
+C8|k150|column+beds|res_copper|1.0000 0.0395
+C8|k150|column+beds|res_tin|0.6652 0.2305
+C8|k150|column+beds|res_iron|0.1214 0.0481
+C8|k150|column+beds|res_gold|0.0362 0.0058
+C8|k150|column+beds|res_salt|0.0149 0.0081
+C8|k150|column+beds|res_timber|0.4498 0.4140
+C8|k150|column+beds|res_lead|0.0855 0.0214
+C8|k150|column+beds|res_silver|0.0855 0.0118
+C8|k150|column+beds|res_clay|0.4095 0.1879
+C8|k150|column+beds|res_buildstone|0.6128 0.4384
+C8|k150|column+beds|res_flint|0.0630 0.0378
+C8|k150|column+beds|res_obsidian|0.0247 0.0185
+C8|k150|column+beds|res_gems|0.0500 0.0298
+C8|k150|column+beds|res_sulfur|0.0349 0.0232
+C8|k150|column+beds|res_alum|0.0600 0.0297
+C8|k150|column+beds|towns|41
+C8|k150|column+beds|kinds|metropolis 0 capital 6 city 4 town 3 village 7 hamlet 21
+C8|k150|column+beds|people_in_towns|183607
+C8|k150|column+beds|people_on_land|49914
+C8|k150|column+beds|ways|70 2
+C8|k150|column+beds|sells|buildstone 7, clay 16, copper 2, flint 12, gems 5, gold 6, iron 13, lead 11, silver 7, timber 30, tin 5
+C8|k150|column+beds|buys|alum 41, buildstone 12, clay 22, copper 39, iron 20, lead 27, salt 41, timber 9
+C8|k150|column+beds|stay|28 of 40 on their cell, 28 within 3 cells
+C8|k150|column+beds|largest_stay|7
+C8|k400|both|land_cells|1020780
+C8|k400|both|same_class|0.1428
+C8|k400|both|from_0|0.0017 0.0000 0.0000 0.0000 0.0008 0.0000 0.0000
+C8|k400|both|from_1|0.0000 0.0711 0.0543 0.0000 0.0000 0.0000 0.0000
+C8|k400|both|from_2|0.0000 0.0000 0.0289 0.0000 0.0000 0.0000 0.0000
+C8|k400|both|from_3|0.0118 0.0000 0.0000 0.0000 0.0181 0.0016 0.0023
+C8|k400|both|from_4|0.0312 0.0000 0.0005 0.0025 0.0247 0.0028 0.0147
+C8|k400|both|from_5|0.2101 0.0000 0.0174 0.0118 0.0266 0.0024 0.0397
+C8|k400|both|from_6|0.2731 0.0000 0.0059 0.0720 0.0404 0.0198 0.0140
+C8|k400|label|classes|0.0025 0.1254 0.0289 0.0338 0.0763 0.3080 0.4252
+C8|k400|label|soil_mean|0.0072
+C8|k400|label|soil_p90|0.0188
+C8|k400|label|res_copper|1.0000 0.2030
+C8|k400|label|res_tin|0.4277 0.1931
+C8|k400|label|res_iron|0.0363 0.0084
+C8|k400|label|res_gold|0.0083 0.0050
+C8|k400|label|res_salt|0.0484 0.0308
+C8|k400|label|res_timber|0.3496 0.3274
+C8|k400|label|res_lead|0.0471 0.0142
+C8|k400|label|res_silver|0.0471 0.0078
+C8|k400|label|res_clay|0.4565 0.2294
+C8|k400|label|res_buildstone|0.6631 0.3226
+C8|k400|label|res_flint|0.0338 0.0203
+C8|k400|label|res_obsidian|0.0300 0.0239
+C8|k400|label|res_gems|0.0500 0.0209
+C8|k400|label|res_sulfur|0.0500 0.0357
+C8|k400|label|res_alum|0.0600 0.0332
+C8|k400|label|towns|44
+C8|k400|label|kinds|metropolis 0 capital 6 city 4 town 10 village 1 hamlet 24
+C8|k400|label|people_in_towns|160685
+C8|k400|label|people_on_land|44555
+C8|k400|label|ways|69 11
+C8|k400|label|sells|alum 1, buildstone 7, clay 20, copper 7, flint 8, gems 7, gold 5, iron 7, lead 12, salt 6, silver 11, sulfur 1, timber 25, tin 18
+C8|k400|label|buys|alum 43, buildstone 12, clay 20, copper 27, iron 36, lead 32, salt 37, timber 15
+C8|k400|column|classes|0.5278 0.0711 0.1069 0.0863 0.1105 0.0266 0.0708
+C8|k400|column|soil_mean|0.0078
+C8|k400|column|soil_p90|0.0194
+C8|k400|column|res_copper|1.0000 0.2166
+C8|k400|column|res_tin|0.5987 0.1909
+C8|k400|column|res_iron|0.0897 0.0193
+C8|k400|column|res_gold|0.0117 0.0071
+C8|k400|column|res_salt|0.0529 0.0313
+C8|k400|column|res_timber|0.3496 0.3274
+C8|k400|column|res_lead|0.1276 0.0319
+C8|k400|column|res_silver|0.1276 0.0175
+C8|k400|column|res_clay|0.4565 0.1930
+C8|k400|column|res_buildstone|0.6852 0.4926
+C8|k400|column|res_flint|0.0863 0.0518
+C8|k400|column|res_obsidian|0.0300 0.0239
+C8|k400|column|res_gems|0.0500 0.0348
+C8|k400|column|res_sulfur|0.0500 0.0357
+C8|k400|column|res_alum|0.0600 0.0332
+C8|k400|column|towns|44
+C8|k400|column|kinds|metropolis 0 capital 6 city 3 town 8 village 2 hamlet 25
+C8|k400|column|people_in_towns|174133
+C8|k400|column|people_on_land|49786
+C8|k400|column|ways|71 9
+C8|k400|column|sells|alum 1, buildstone 15, clay 16, copper 7, flint 9, gems 6, gold 2, iron 10, lead 13, obsidian 1, salt 6, silver 13, sulfur 1, timber 24, tin 17
+C8|k400|column|buys|alum 43, buildstone 14, clay 19, copper 28, iron 29, lead 27, salt 37, timber 16
+C8|k400|column|stay|35 of 44 on their cell, 36 within 3 cells
+C8|k400|column|largest_stay|9
+C8|k400|both+beds|land_cells|1020780
+C8|k400|both+beds|same_class|0.1428
+C8|k400|both+beds|from_0|0.0017 0.0000 0.0000 0.0000 0.0008 0.0000 0.0000
+C8|k400|both+beds|from_1|0.0000 0.0711 0.0543 0.0000 0.0000 0.0000 0.0000
+C8|k400|both+beds|from_2|0.0000 0.0000 0.0289 0.0000 0.0000 0.0000 0.0000
+C8|k400|both+beds|from_3|0.0118 0.0000 0.0000 0.0000 0.0180 0.0017 0.0023
+C8|k400|both+beds|from_4|0.0312 0.0000 0.0005 0.0025 0.0246 0.0028 0.0147
+C8|k400|both+beds|from_5|0.2101 0.0000 0.0174 0.0118 0.0265 0.0025 0.0397
+C8|k400|both+beds|from_6|0.2731 0.0000 0.0059 0.0716 0.0403 0.0203 0.0140
+C8|k400|column+beds|classes|0.5278 0.0711 0.1069 0.0859 0.1102 0.0273 0.0708
+C8|k400|column+beds|soil_mean|0.0078
+C8|k400|column+beds|soil_p90|0.0194
+C8|k400|column+beds|res_copper|1.0000 0.2166
+C8|k400|column+beds|res_tin|0.5987 0.1909
+C8|k400|column+beds|res_iron|0.0893 0.0192
+C8|k400|column+beds|res_gold|0.0117 0.0071
+C8|k400|column+beds|res_salt|0.0529 0.0313
+C8|k400|column+beds|res_timber|0.3496 0.3274
+C8|k400|column+beds|res_lead|0.1272 0.0318
+C8|k400|column+beds|res_silver|0.1272 0.0175
+C8|k400|column+beds|res_clay|0.4565 0.1930
+C8|k400|column+beds|res_buildstone|0.6848 0.4922
+C8|k400|column+beds|res_flint|0.0859 0.0515
+C8|k400|column+beds|res_obsidian|0.0300 0.0239
+C8|k400|column+beds|res_gems|0.0500 0.0348
+C8|k400|column+beds|res_sulfur|0.0500 0.0357
+C8|k400|column+beds|res_alum|0.0600 0.0332
+C8|k400|column+beds|towns|44
+C8|k400|column+beds|kinds|metropolis 0 capital 6 city 4 town 7 village 2 hamlet 25
+C8|k400|column+beds|people_in_towns|184870
+C8|k400|column+beds|people_on_land|49767
+C8|k400|column+beds|ways|68 8
+C8|k400|column+beds|sells|alum 1, buildstone 15, clay 18, copper 8, flint 9, gems 7, gold 3, iron 10, lead 14, obsidian 1, salt 6, silver 14, sulfur 1, timber 23, tin 19
+C8|k400|column+beds|buys|alum 43, buildstone 15, clay 18, copper 29, iron 27, lead 27, salt 37, timber 18
+C8|k400|column+beds|stay|35 of 44 on their cell, 35 within 3 cells
+C8|k400|column+beds|largest_stay|8
+C8|k800|both|land_cells|1319141
+C8|k800|both|same_class|0.1738
+C8|k800|both|from_0|0.0319 0.0000 0.0000 0.0000 0.0080 0.0009 0.0000
+C8|k800|both|from_1|0.0000 0.0368 0.0295 0.0000 0.0000 0.0000 0.0000
+C8|k800|both|from_2|0.0000 0.0001 0.0025 0.0000 0.0000 0.0000 0.0000
+C8|k800|both|from_3|0.0267 0.0001 0.0002 0.0151 0.0287 0.0022 0.0019
+C8|k800|both|from_4|0.1280 0.0000 0.0000 0.0091 0.0535 0.0010 0.0193
+C8|k800|both|from_5|0.1324 0.0000 0.0004 0.0095 0.0349 0.0007 0.0325
+C8|k800|both|from_6|0.2085 0.0003 0.0009 0.0818 0.0645 0.0050 0.0331
+C8|k800|label|classes|0.0408 0.0663 0.0026 0.0749 0.2109 0.2105 0.3940
+C8|k800|label|soil_mean|0.0280
+C8|k800|label|soil_p90|0.0897
+C8|k800|label|res_copper|1.0000 0.1233
+C8|k800|label|res_tin|0.4348 0.2059
+C8|k800|label|res_iron|0.1157 0.0415
+C8|k800|label|res_gold|0.0435 0.0071
+C8|k800|label|res_salt|0.2225 0.1519
+C8|k800|label|res_timber|0.3884 0.3476
+C8|k800|label|res_lead|0.0842 0.0227
+C8|k800|label|res_silver|0.0842 0.0125
+C8|k800|label|res_clay|0.5503 0.3056
+C8|k800|label|res_buildstone|0.7869 0.3912
+C8|k800|label|res_flint|0.0749 0.0449
+C8|k800|label|res_obsidian|0.0204 0.0154
+C8|k800|label|res_gems|0.0715 0.0277
+C8|k800|label|res_sulfur|0.0273 0.0185
+C8|k800|label|res_alum|0.2503 0.1152
+C8|k800|label|towns|47
+C8|k800|label|kinds|metropolis 0 capital 6 city 2 town 5 village 5 hamlet 31
+C8|k800|label|people_in_towns|125738
+C8|k800|label|people_on_land|840371
+C8|k800|label|ways|65 7
+C8|k800|label|sells|alum 8, buildstone 19, clay 36, copper 16, flint 13, gems 2, gold 3, iron 15, lead 13, obsidian 1, salt 4, silver 13, sulfur 1, timber 32, tin 15
+C8|k800|label|buys|alum 39, buildstone 5, clay 9, copper 31, iron 32, lead 34, salt 41, timber 14
+C8|k800|column|classes|0.5275 0.0373 0.0335 0.1156 0.1896 0.0098 0.0867
+C8|k800|column|soil_mean|0.0263
+C8|k800|column|soil_p90|0.0773
+C8|k800|column|res_copper|1.0000 0.1283
+C8|k800|column|res_tin|0.6142 0.2100
+C8|k800|column|res_iron|0.1524 0.0466
+C8|k800|column|res_gold|0.0444 0.0112
+C8|k800|column|res_salt|0.2032 0.1283
+C8|k800|column|res_timber|0.3884 0.3476
+C8|k800|column|res_lead|0.1366 0.0341
+C8|k800|column|res_silver|0.1366 0.0188
+C8|k800|column|res_clay|0.5500 0.2696
+C8|k800|column|res_buildstone|0.6804 0.4936
+C8|k800|column|res_flint|0.1156 0.0693
+C8|k800|column|res_obsidian|0.0206 0.0155
+C8|k800|column|res_gems|0.0500 0.0281
+C8|k800|column|res_sulfur|0.0273 0.0185
+C8|k800|column|res_alum|0.1253 0.0590
+C8|k800|column|towns|48
+C8|k800|column|kinds|metropolis 0 capital 6 city 2 town 4 village 6 hamlet 31
+C8|k800|column|people_in_towns|139994
+C8|k800|column|people_on_land|806070
+C8|k800|column|ways|73 6
+C8|k800|column|sells|alum 5, buildstone 25, clay 37, copper 12, flint 13, gems 1, gold 3, iron 17, lead 14, obsidian 1, salt 6, silver 14, sulfur 1, timber 34, tin 11
+C8|k800|column|buys|alum 43, buildstone 17, clay 9, copper 34, iron 30, lead 34, salt 41, timber 13
+C8|k800|column|stay|36 of 47 on their cell, 39 within 3 cells
+C8|k800|column|largest_stay|9
+C8|k800|both+beds|land_cells|1319141
+C8|k800|both+beds|same_class|0.1738
+C8|k800|both+beds|from_0|0.0319 0.0000 0.0000 0.0000 0.0080 0.0009 0.0000
+C8|k800|both+beds|from_1|0.0000 0.0368 0.0295 0.0000 0.0000 0.0000 0.0000
+C8|k800|both+beds|from_2|0.0000 0.0001 0.0025 0.0000 0.0000 0.0000 0.0000
+C8|k800|both+beds|from_3|0.0267 0.0001 0.0002 0.0151 0.0286 0.0023 0.0019
+C8|k800|both+beds|from_4|0.1280 0.0000 0.0000 0.0091 0.0535 0.0010 0.0193
+C8|k800|both+beds|from_5|0.1324 0.0000 0.0004 0.0095 0.0349 0.0008 0.0325
+C8|k800|both+beds|from_6|0.2085 0.0003 0.0009 0.0817 0.0645 0.0051 0.0331
+C8|k800|column+beds|classes|0.5275 0.0373 0.0335 0.1154 0.1894 0.0101 0.0867
+C8|k800|column+beds|soil_mean|0.0263
+C8|k800|column+beds|soil_p90|0.0773
+C8|k800|column+beds|res_copper|1.0000 0.1283
+C8|k800|column+beds|res_tin|0.6142 0.2100
+C8|k800|column+beds|res_iron|0.1524 0.0466
+C8|k800|column+beds|res_gold|0.0444 0.0112
+C8|k800|column+beds|res_salt|0.2031 0.1283
+C8|k800|column+beds|res_timber|0.3884 0.3476
+C8|k800|column+beds|res_lead|0.1364 0.0341
+C8|k800|column+beds|res_silver|0.1364 0.0188
+C8|k800|column+beds|res_clay|0.5500 0.2696
+C8|k800|column+beds|res_buildstone|0.6803 0.4935
+C8|k800|column+beds|res_flint|0.1154 0.0693
+C8|k800|column+beds|res_obsidian|0.0206 0.0155
+C8|k800|column+beds|res_gems|0.0500 0.0281
+C8|k800|column+beds|res_sulfur|0.0273 0.0185
+C8|k800|column+beds|res_alum|0.1253 0.0590
+C8|k800|column+beds|towns|48
+C8|k800|column+beds|kinds|metropolis 0 capital 6 city 2 town 4 village 6 hamlet 31
+C8|k800|column+beds|people_in_towns|139994
+C8|k800|column+beds|people_on_land|806086
+C8|k800|column+beds|ways|73 6
+C8|k800|column+beds|sells|alum 5, buildstone 25, clay 37, copper 12, flint 13, gems 1, gold 3, iron 17, lead 14, obsidian 1, salt 6, silver 14, sulfur 1, timber 34, tin 11
+C8|k800|column+beds|buys|alum 43, buildstone 17, clay 9, copper 34, iron 30, lead 34, salt 41, timber 13
+C8|k800|column+beds|stay|36 of 47 on their cell, 39 within 3 cells
+C8|k800|column+beds|largest_stay|9
+C8|k800b|both|land_cells|814680
+C8|k800b|both|same_class|0.2221
+C8|k800b|both|from_0|0.1341 0.0000 0.0000 0.0330 0.0593 0.0244 0.0000
+C8|k800b|both|from_1|0.0000 0.0018 0.0007 0.0000 0.0000 0.0000 0.0000
+C8|k800b|both|from_2|0.0000 0.0000 0.0069 0.0000 0.0000 0.0000 0.0000
+C8|k800b|both|from_3|0.1002 0.0000 0.0004 0.0186 0.0076 0.0220 0.0101
+C8|k800b|both|from_4|0.0518 0.0000 0.0026 0.0977 0.0057 0.0552 0.0041
+C8|k800b|both|from_5|0.0304 0.0000 0.0035 0.0118 0.0006 0.0174 0.0062
+C8|k800b|both|from_6|0.1146 0.0000 0.0000 0.0742 0.0216 0.0462 0.0376
+C8|k800b|label|classes|0.2508 0.0026 0.0069 0.1587 0.2170 0.0698 0.2942
+C8|k800b|label|soil_mean|0.0513
+C8|k800b|label|soil_p90|0.1598
+C8|k800b|label|res_copper|1.0000 0.0716
+C8|k800b|label|res_tin|0.5450 0.3080
+C8|k800b|label|res_iron|0.4095 0.1948
+C8|k800b|label|res_gold|0.2508 0.0301
+C8|k800b|label|res_salt|0.2081 0.1674
+C8|k800b|label|res_timber|0.5450 0.5252
+C8|k800b|label|res_lead|0.1587 0.0415
+C8|k800b|label|res_silver|0.1587 0.0228
+C8|k800b|label|res_clay|0.5500 0.3741
+C8|k800b|label|res_buildstone|0.4121 0.3123
+C8|k800b|label|res_flint|0.1587 0.0952
+C8|k800b|label|res_obsidian|0.0043 0.0031
+C8|k800b|label|res_gems|0.2508 0.0752
+C8|k800b|label|res_sulfur|0.0075 0.0046
+C8|k800b|label|res_alum|0.2269 0.1024
+C8|k800b|label|towns|44
+C8|k800b|label|kinds|metropolis 0 capital 6 city 2 town 5 village 4 hamlet 27
+C8|k800b|label|people_in_towns|161405
+C8|k800b|label|people_on_land|967436
+C8|k800b|label|ways|62 21
+C8|k800b|label|sells|alum 1, buildstone 33, clay 32, copper 7, flint 14, gems 21, gold 21, iron 21, lead 14, salt 1, silver 14, timber 39, tin 29
+C8|k800b|label|buys|alum 41, buildstone 9, clay 6, copper 36, iron 11, lead 30, salt 42, timber 4
+C8|k800b|column|classes|0.4310 0.0018 0.0140 0.2352 0.0947 0.1652 0.0580
+C8|k800b|column|soil_mean|0.0636
+C8|k800b|column|soil_p90|0.2071
+C8|k800b|column|res_copper|1.0000 0.0739
+C8|k800b|column|res_tin|0.4890 0.2090
+C8|k800b|column|res_iron|0.4511 0.1792
+C8|k800b|column|res_gold|0.1451 0.0221
+C8|k800b|column|res_salt|0.1482 0.1075
+C8|k800b|column|res_timber|0.5450 0.5252
+C8|k800b|column|res_lead|0.2405 0.0625
+C8|k800b|column|res_silver|0.2405 0.0344
+C8|k800b|column|res_clay|0.5500 0.3706
+C8|k800b|column|res_buildstone|0.6681 0.5029
+C8|k800b|column|res_flint|0.2352 0.1411
+C8|k800b|column|res_obsidian|0.0043 0.0031
+C8|k800b|column|res_gems|0.1401 0.0445
+C8|k800b|column|res_sulfur|0.0075 0.0046
+C8|k800b|column|res_alum|0.0697 0.0317
+C8|k800b|column|towns|45
+C8|k800b|column|kinds|metropolis 0 capital 6 city 1 town 5 village 3 hamlet 31
+C8|k800b|column|people_in_towns|135414
+C8|k800b|column|people_on_land|1188756
+C8|k800b|column|ways|61 21
+C8|k800b|column|sells|alum 2, buildstone 17, clay 39, copper 5, flint 15, gems 8, gold 8, iron 16, lead 16, salt 1, silver 16, timber 38, tin 11
+C8|k800b|column|buys|alum 43, buildstone 20, clay 3, copper 39, iron 15, lead 26, salt 44, timber 4
+C8|k800b|column|stay|29 of 44 on their cell, 32 within 3 cells
+C8|k800b|column|largest_stay|10
+C8|k800b|both+beds|land_cells|814680
+C8|k800b|both+beds|same_class|0.2221
+C8|k800b|both+beds|from_0|0.1341 0.0000 0.0000 0.0329 0.0593 0.0245 0.0000
+C8|k800b|both+beds|from_1|0.0000 0.0018 0.0007 0.0000 0.0000 0.0000 0.0000
+C8|k800b|both+beds|from_2|0.0000 0.0000 0.0069 0.0000 0.0000 0.0000 0.0000
+C8|k800b|both+beds|from_3|0.1002 0.0000 0.0004 0.0183 0.0076 0.0222 0.0101
+C8|k800b|both+beds|from_4|0.0518 0.0000 0.0026 0.0971 0.0057 0.0558 0.0041
+C8|k800b|both+beds|from_5|0.0304 0.0000 0.0035 0.0114 0.0006 0.0177 0.0063
+C8|k800b|both+beds|from_6|0.1146 0.0000 0.0000 0.0738 0.0216 0.0466 0.0376
+C8|k800b|column+beds|classes|0.4310 0.0018 0.0140 0.2336 0.0947 0.1666 0.0581
+C8|k800b|column+beds|soil_mean|0.0636
+C8|k800b|column+beds|soil_p90|0.2071
+C8|k800b|column+beds|res_copper|1.0000 0.0739
+C8|k800b|column+beds|res_tin|0.4892 0.2091
+C8|k800b|column+beds|res_iron|0.4501 0.1792
+C8|k800b|column+beds|res_gold|0.1451 0.0221
+C8|k800b|column+beds|res_salt|0.1479 0.1072
+C8|k800b|column+beds|res_timber|0.5450 0.5252
+C8|k800b|column+beds|res_lead|0.2389 0.0620
+C8|k800b|column+beds|res_silver|0.2389 0.0341
+C8|k800b|column+beds|res_clay|0.5500 0.3706
+C8|k800b|column+beds|res_buildstone|0.6665 0.5016
+C8|k800b|column+beds|res_flint|0.2336 0.1402
+C8|k800b|column+beds|res_obsidian|0.0043 0.0031
+C8|k800b|column+beds|res_gems|0.1401 0.0445
+C8|k800b|column+beds|res_sulfur|0.0075 0.0046
+C8|k800b|column+beds|res_alum|0.0703 0.0320
+C8|k800b|column+beds|towns|47
+C8|k800b|column+beds|kinds|metropolis 0 capital 6 city 0 town 6 village 4 hamlet 32
+C8|k800b|column+beds|people_in_towns|133641
+C8|k800b|column+beds|people_on_land|1188555
+C8|k800b|column+beds|ways|63 21
+C8|k800b|column+beds|sells|alum 2, buildstone 18, clay 40, copper 5, flint 17, gems 8, gold 8, iron 17, lead 17, salt 1, silver 17, timber 39, tin 11
+C8|k800b|column+beds|buys|alum 45, buildstone 21, clay 3, copper 41, iron 15, lead 26, salt 46, timber 5
+C8|k800b|column+beds|stay|29 of 44 on their cell, 32 within 3 cells
+C8|k800b|column+beds|largest_stay|10
+C8|k800ice|both|land_cells|810650
+C8|k800ice|both|same_class|0.1007
+C8|k800ice|both|from_0|0.0206 0.0000 0.0000 0.0000 0.0144 0.0003 0.0000
+C8|k800ice|both|from_1|0.0000 0.0016 0.0050 0.0000 0.0000 0.0000 0.0000
+C8|k800ice|both|from_2|0.0000 0.0000 0.0116 0.0000 0.0000 0.0000 0.0000
+C8|k800ice|both|from_3|0.0355 0.0000 0.0016 0.0000 0.0101 0.0003 0.0095
+C8|k800ice|both|from_4|0.0344 0.0000 0.0022 0.0000 0.0201 0.0012 0.0474
+C8|k800ice|both|from_5|0.0268 0.0000 0.0034 0.0000 0.0160 0.0002 0.0342
+C8|k800ice|both|from_6|0.2593 0.0000 0.0006 0.0000 0.3406 0.0562 0.0467
+C8|k800ice|label|classes|0.0353 0.0065 0.0116 0.0571 0.1052 0.0807 0.7034
+C8|k800ice|label|soil_mean|0.0080
+C8|k800ice|label|soil_p90|0.0246
+C8|k800ice|label|res_copper|1.0000 0.0293
+C8|k800ice|label|res_tin|0.7388 0.3413
+C8|k800ice|label|res_iron|0.0925 0.0344
+C8|k800ice|label|res_gold|0.0353 0.0042
+C8|k800ice|label|res_salt|0.3420 0.1562
+C8|k800ice|label|res_timber|0.0001 0.0001
+C8|k800ice|label|res_lead|0.0633 0.0177
+C8|k800ice|label|res_silver|0.0633 0.0097
+C8|k800ice|label|res_clay|0.5500 0.3433
+C8|k800ice|label|res_buildstone|0.9077 0.4066
+C8|k800ice|label|res_flint|0.0571 0.0343
+C8|k800ice|label|res_obsidian|0.0111 0.0080
+C8|k800ice|label|res_gems|0.0500 0.0178
+C8|k800ice|label|res_sulfur|0.0165 0.0105
+C8|k800ice|label|res_alum|0.1270 0.0582
+C8|k800ice|label|towns|41
+C8|k800ice|label|kinds|metropolis 0 capital 6 city 1 town 4 village 6 hamlet 24
+C8|k800ice|label|people_in_towns|147934
+C8|k800ice|label|people_on_land|67543
+C8|k800ice|label|ways|62 24
+C8|k800ice|label|sells|alum 7, buildstone 9, clay 30, copper 7, flint 9, gems 2, gold 2, iron 10, lead 9, salt 4, silver 8, tin 2
+C8|k800ice|label|buys|alum 34, buildstone 4, clay 7, copper 31, iron 30, lead 32, salt 34
+C8|k800ice|column|classes|0.3766 0.0016 0.0244 0.0000 0.4013 0.0583 0.1378
+C8|k800ice|column|soil_mean|0.0093
+C8|k800ice|column|soil_p90|0.0293
+C8|k800ice|column|res_copper|1.0000 0.0307
+C8|k800ice|column|res_tin|0.5144 0.1832
+C8|k800ice|column|res_iron|0.0504 0.0298
+C8|k800ice|column|res_gold|0.0260 0.0054
+C8|k800ice|column|res_salt|0.3737 0.2398
+C8|k800ice|column|res_timber|0.0001 0.0001
+C8|k800ice|column|res_lead|0.0254 0.0063
+C8|k800ice|column|res_silver|0.0254 0.0035
+C8|k800ice|column|res_clay|0.5500 0.3267
+C8|k800ice|column|res_buildstone|0.7795 0.4453
+C8|k800ice|column|res_flint|0.0000 0.0000
+C8|k800ice|column|res_obsidian|0.0111 0.0080
+C8|k800ice|column|res_gems|0.0590 0.0306
+C8|k800ice|column|res_sulfur|0.0165 0.0105
+C8|k800ice|column|res_alum|0.3471 0.1572
+C8|k800ice|column|towns|42
+C8|k800ice|column|kinds|metropolis 0 capital 6 city 1 town 2 village 5 hamlet 27
+C8|k800ice|column|people_in_towns|148954
+C8|k800ice|column|people_on_land|73827
+C8|k800ice|column|ways|63 23
+C8|k800ice|column|sells|alum 11, buildstone 17, clay 27, copper 7, gems 1, gold 1, iron 5, salt 6, tin 17
+C8|k800ice|column|buys|alum 28, buildstone 10, clay 6, copper 32, iron 37, lead 42, salt 32
+C8|k800ice|column|stay|37 of 41 on their cell, 37 within 3 cells
+C8|k800ice|column|largest_stay|10
+C8|k800ice|both+beds|land_cells|810652
+C8|k800ice|both+beds|same_class|0.1007
+C8|k800ice|both+beds|from_0|0.0206 0.0000 0.0000 0.0000 0.0144 0.0003 0.0000
+C8|k800ice|both+beds|from_1|0.0000 0.0016 0.0050 0.0000 0.0000 0.0000 0.0000
+C8|k800ice|both+beds|from_2|0.0000 0.0000 0.0116 0.0000 0.0000 0.0000 0.0000
+C8|k800ice|both+beds|from_3|0.0355 0.0000 0.0016 0.0000 0.0101 0.0003 0.0095
+C8|k800ice|both+beds|from_4|0.0344 0.0000 0.0022 0.0000 0.0201 0.0013 0.0474
+C8|k800ice|both+beds|from_5|0.0268 0.0000 0.0034 0.0000 0.0160 0.0002 0.0342
+C8|k800ice|both+beds|from_6|0.2593 0.0000 0.0006 0.0000 0.3398 0.0570 0.0467
+C8|k800ice|column+beds|classes|0.3766 0.0016 0.0244 0.0000 0.4005 0.0591 0.1378
+C8|k800ice|column+beds|soil_mean|0.0093
+C8|k800ice|column+beds|soil_p90|0.0293
+C8|k800ice|column+beds|res_copper|1.0000 0.0307
+C8|k800ice|column+beds|res_tin|0.5144 0.1832
+C8|k800ice|column+beds|res_iron|0.0508 0.0300
+C8|k800ice|column+beds|res_gold|0.0260 0.0054
+C8|k800ice|column+beds|res_salt|0.3759 0.2414
+C8|k800ice|column+beds|res_timber|0.0001 0.0001
+C8|k800ice|column+beds|res_lead|0.0254 0.0063
+C8|k800ice|column+beds|res_silver|0.0254 0.0035
+C8|k800ice|column+beds|res_clay|0.5500 0.3265
+C8|k800ice|column+beds|res_buildstone|0.7786 0.4449
+C8|k800ice|column+beds|res_flint|0.0000 0.0000
+C8|k800ice|column+beds|res_obsidian|0.0111 0.0080
+C8|k800ice|column+beds|res_gems|0.0590 0.0306
+C8|k800ice|column+beds|res_sulfur|0.0165 0.0105
+C8|k800ice|column+beds|res_alum|0.3471 0.1572
+C8|k800ice|column+beds|towns|40
+C8|k800ice|column+beds|kinds|metropolis 0 capital 6 city 1 town 5 village 4 hamlet 24
+C8|k800ice|column+beds|people_in_towns|140057
+C8|k800ice|column+beds|people_on_land|73675
+C8|k800ice|column+beds|ways|62 25
+C8|k800ice|column+beds|sells|alum 9, buildstone 17, clay 29, copper 7, gems 1, gold 1, iron 5, salt 5, tin 18
+C8|k800ice|column+beds|buys|alum 29, buildstone 9, clay 5, copper 32, iron 35, lead 40, salt 33
+C8|k800ice|column+beds|stay|33 of 41 on their cell, 33 within 3 cells
+C8|k800ice|column+beds|largest_stay|9
+C8|k1600|both|land_cells|1550868
+C8|k1600|both|same_class|0.2004
+C8|k1600|both|from_0|0.0551 0.0000 0.0000 0.0000 0.0021 0.0001 0.0000
+C8|k1600|both|from_1|0.0000 0.0550 0.0118 0.0000 0.0000 0.0000 0.0000
+C8|k1600|both|from_2|0.0000 0.0000 0.0002 0.0000 0.0000 0.0000 0.0000
+C8|k1600|both|from_3|0.1008 0.0000 0.0000 0.0189 0.0533 0.0025 0.0125
+C8|k1600|both|from_4|0.0723 0.0000 0.0000 0.0000 0.0413 0.0004 0.0159
+C8|k1600|both|from_5|0.0578 0.0000 0.0001 0.0013 0.0105 0.0002 0.0238
+C8|k1600|both|from_6|0.2581 0.0000 0.0003 0.0290 0.1433 0.0037 0.0298
+C8|k1600|label|classes|0.0573 0.0668 0.0002 0.1879 0.1299 0.0936 0.4642
+C8|k1600|label|soil_mean|0.0585
+C8|k1600|label|soil_p90|0.1901
+C8|k1600|label|res_copper|1.0000 0.1157
+C8|k1600|label|res_tin|0.5215 0.2490
+C8|k1600|label|res_iron|0.2453 0.0748
+C8|k1600|label|res_gold|0.0608 0.0098
+C8|k1600|label|res_salt|0.1676 0.1157
+C8|k1600|label|res_timber|0.4805 0.4553
+C8|k1600|label|res_lead|0.2037 0.0586
+C8|k1600|label|res_silver|0.2037 0.0322
+C8|k1600|label|res_clay|0.5500 0.3582
+C8|k1600|label|res_buildstone|0.4419 0.3051
+C8|k1600|label|res_flint|0.1879 0.1128
+C8|k1600|label|res_obsidian|0.0047 0.0034
+C8|k1600|label|res_gems|0.0916 0.0368
+C8|k1600|label|res_sulfur|0.0077 0.0048
+C8|k1600|label|res_alum|0.1347 0.0611
+C8|k1600|label|towns|44
+C8|k1600|label|kinds|metropolis 0 capital 6 city 3 town 11 village 1 hamlet 23
+C8|k1600|label|people_in_towns|187929
+C8|k1600|label|people_on_land|9062174
+C8|k1600|label|ways|69 7
+C8|k1600|label|sells|alum 3, buildstone 29, clay 35, copper 7, flint 18, gems 8, gold 7, iron 24, lead 19, obsidian 1, salt 3, silver 19, sulfur 1, timber 35, tin 20
+C8|k1600|label|buys|alum 40, buildstone 14, clay 7, copper 29, iron 20, lead 25, salt 41, timber 9
+C8|k1600|column|classes|0.5442 0.0550 0.0124 0.0491 0.2504 0.0069 0.0819
+C8|k1600|column|soil_mean|0.0487
+C8|k1600|column|soil_p90|0.1389
+C8|k1600|column|res_copper|1.0000 0.1178
+C8|k1600|column|res_tin|0.6261 0.2222
+C8|k1600|column|res_iron|0.1089 0.0482
+C8|k1600|column|res_gold|0.0653 0.0129
+C8|k1600|column|res_salt|0.2198 0.1373
+C8|k1600|column|res_timber|0.4805 0.4553
+C8|k1600|column|res_lead|0.0712 0.0178
+C8|k1600|column|res_silver|0.0712 0.0098
+C8|k1600|column|res_clay|0.5500 0.3360
+C8|k1600|column|res_buildstone|0.6484 0.4612
+C8|k1600|column|res_flint|0.0491 0.0295
+C8|k1600|column|res_obsidian|0.0048 0.0034
+C8|k1600|column|res_gems|0.0965 0.0412
+C8|k1600|column|res_sulfur|0.0077 0.0048
+C8|k1600|column|res_alum|0.1368 0.0620
+C8|k1600|column|towns|43
+C8|k1600|column|kinds|metropolis 0 capital 6 city 3 town 6 village 4 hamlet 24
+C8|k1600|column|people_in_towns|173978
+C8|k1600|column|people_on_land|7519365
+C8|k1600|column|ways|64 4
+C8|k1600|column|sells|alum 2, buildstone 26, clay 34, copper 8, flint 10, gems 8, gold 8, iron 17, lead 12, obsidian 1, salt 2, silver 12, sulfur 1, timber 35, tin 17
+C8|k1600|column|buys|alum 39, buildstone 13, clay 5, copper 27, iron 25, lead 31, salt 40, timber 7
+C8|k1600|column|stay|35 of 44 on their cell, 35 within 3 cells
+C8|k1600|column|largest_stay|10
+C8|k1600|both+beds|land_cells|1550868
+C8|k1600|both+beds|same_class|0.2005
+C8|k1600|both+beds|from_0|0.0551 0.0000 0.0000 0.0000 0.0021 0.0001 0.0000
+C8|k1600|both+beds|from_1|0.0000 0.0550 0.0118 0.0000 0.0000 0.0000 0.0000
+C8|k1600|both+beds|from_2|0.0000 0.0000 0.0002 0.0000 0.0000 0.0000 0.0000
+C8|k1600|both+beds|from_3|0.1008 0.0000 0.0000 0.0188 0.0530 0.0028 0.0125
+C8|k1600|both+beds|from_4|0.0723 0.0000 0.0000 0.0000 0.0412 0.0004 0.0159
+C8|k1600|both+beds|from_5|0.0579 0.0000 0.0001 0.0013 0.0105 0.0002 0.0238
+C8|k1600|both+beds|from_6|0.2581 0.0000 0.0003 0.0290 0.1431 0.0039 0.0298
+C8|k1600|column+beds|classes|0.5442 0.0550 0.0124 0.0491 0.2499 0.0074 0.0819
+C8|k1600|column+beds|soil_mean|0.0487
+C8|k1600|column+beds|soil_p90|0.1389
+C8|k1600|column+beds|res_copper|1.0000 0.1178
+C8|k1600|column+beds|res_tin|0.6261 0.2222
+C8|k1600|column+beds|res_iron|0.1093 0.0484
+C8|k1600|column+beds|res_gold|0.0653 0.0129
+C8|k1600|column+beds|res_salt|0.2198 0.1373
+C8|k1600|column+beds|res_timber|0.4805 0.4553
+C8|k1600|column+beds|res_lead|0.0712 0.0178
+C8|k1600|column+beds|res_silver|0.0712 0.0098
+C8|k1600|column+beds|res_clay|0.5500 0.3360
+C8|k1600|column+beds|res_buildstone|0.6483 0.4612
+C8|k1600|column+beds|res_flint|0.0491 0.0294
+C8|k1600|column+beds|res_obsidian|0.0048 0.0034
+C8|k1600|column+beds|res_gems|0.0965 0.0412
+C8|k1600|column+beds|res_sulfur|0.0077 0.0048
+C8|k1600|column+beds|res_alum|0.1368 0.0620
+C8|k1600|column+beds|towns|44
+C8|k1600|column+beds|kinds|metropolis 0 capital 6 city 4 town 7 village 4 hamlet 24
+C8|k1600|column+beds|people_in_towns|159560
+C8|k1600|column+beds|people_on_land|7519470
+C8|k1600|column+beds|ways|66 4
+C8|k1600|column+beds|sells|alum 2, buildstone 28, clay 33, copper 8, flint 10, gems 8, gold 8, iron 17, lead 12, obsidian 1, salt 4, silver 12, sulfur 1, timber 35, tin 19
+C8|k1600|column+beds|buys|alum 40, buildstone 12, clay 7, copper 29, iron 26, lead 32, salt 39, timber 9
+C8|k1600|column+beds|stay|34 of 44 on their cell, 35 within 3 cells
+C8|k1600|column+beds|largest_stay|10
+C8|k1600b|both|land_cells|816656
+C8|k1600b|both|same_class|0.2806
+C8|k1600b|both|from_0|0.2199 0.0000 0.0000 0.0000 0.0533 0.0076 0.0000
+C8|k1600b|both|from_1|0.0000 0.0092 0.0001 0.0000 0.0000 0.0000 0.0000
+C8|k1600b|both|from_2|0.0000 0.0000 0.0028 0.0000 0.0000 0.0000 0.0000
+C8|k1600b|both|from_3|0.1177 0.0000 0.0014 0.0012 0.0322 0.0404 0.0096
+C8|k1600b|both|from_4|0.0238 0.0000 0.0000 0.0000 0.0241 0.0054 0.0157
+C8|k1600b|both|from_5|0.0559 0.0000 0.0002 0.0001 0.0136 0.0099 0.0234
+C8|k1600b|both|from_6|0.1862 0.0000 0.0000 0.0000 0.1114 0.0213 0.0137
+C8|k1600b|label|classes|0.2807 0.0092 0.0028 0.2026 0.0690 0.1030 0.3326
+C8|k1600b|label|soil_mean|0.0451
+C8|k1600b|label|soil_p90|0.1343
+C8|k1600b|label|res_copper|1.0000 0.0964
+C8|k1600b|label|res_tin|0.6133 0.3462
+C8|k1600b|label|res_iron|0.4834 0.2230
+C8|k1600b|label|res_gold|0.2808 0.0337
+C8|k1600b|label|res_salt|0.0710 0.0415
+C8|k1600b|label|res_timber|0.5363 0.4809
+C8|k1600b|label|res_lead|0.2026 0.0686
+C8|k1600b|label|res_silver|0.2026 0.0377
+C8|k1600b|label|res_clay|0.5500 0.3520
+C8|k1600b|label|res_buildstone|0.4926 0.3752
+C8|k1600b|label|res_flint|0.2026 0.1216
+C8|k1600b|label|res_obsidian|0.0020 0.0015
+C8|k1600b|label|res_gems|0.2807 0.0842
+C8|k1600b|label|res_sulfur|0.0029 0.0019
+C8|k1600b|label|res_alum|0.0853 0.0386
+C8|k1600b|label|towns|45
+C8|k1600b|label|kinds|metropolis 0 capital 6 city 3 town 2 village 8 hamlet 27
+C8|k1600b|label|people_in_towns|148503
+C8|k1600b|label|people_on_land|3607483
+C8|k1600b|label|ways|61 17
+C8|k1600b|label|sells|buildstone 31, clay 34, copper 15, flint 20, gems 12, gold 12, iron 12, lead 20, salt 1, silver 20, timber 37, tin 12
+C8|k1600b|label|buys|alum 45, buildstone 13, clay 7, copper 26, iron 14, lead 25, salt 44, timber 4
+C8|k1600b|column|classes|0.6035 0.0092 0.0045 0.0013 0.2346 0.0845 0.0624
+C8|k1600b|column|soil_mean|0.0440
+C8|k1600b|column|soil_p90|0.1262
+C8|k1600b|column|res_copper|1.0000 0.0969
+C8|k1600b|column|res_tin|0.6659 0.2971
+C8|k1600b|column|res_iron|0.2647 0.1671
+C8|k1600b|column|res_gold|0.2465 0.0408
+C8|k1600b|column|res_salt|0.1058 0.0686
+C8|k1600b|column|res_timber|0.5363 0.4809
+C8|k1600b|column|res_lead|0.0188 0.0047
+C8|k1600b|column|res_silver|0.0188 0.0026
+C8|k1600b|column|res_clay|0.5500 0.3364
+C8|k1600b|column|res_buildstone|0.6140 0.4300
+C8|k1600b|column|res_flint|0.0013 0.0008
+C8|k1600b|column|res_obsidian|0.0020 0.0015
+C8|k1600b|column|res_gems|0.2465 0.0829
+C8|k1600b|column|res_sulfur|0.0029 0.0019
+C8|k1600b|column|res_alum|0.1608 0.0726
+C8|k1600b|column|towns|45
+C8|k1600b|column|kinds|metropolis 0 capital 6 city 1 town 3 village 6 hamlet 29
+C8|k1600b|column|people_in_towns|149364
+C8|k1600b|column|people_on_land|3523336
+C8|k1600b|column|ways|61 18
+C8|k1600b|column|sells|alum 6, buildstone 19, clay 41, copper 13, flint 3, gems 6, gold 6, iron 13, lead 3, salt 2, silver 3, timber 36, tin 6
+C8|k1600b|column|buys|alum 39, buildstone 21, clay 3, copper 27, iron 27, lead 41, salt 43, timber 4
+C8|k1600b|column|stay|33 of 45 on their cell, 33 within 3 cells
+C8|k1600b|column|largest_stay|7
+C8|k1600b|both+beds|land_cells|816656
+C8|k1600b|both+beds|same_class|0.2806
+C8|k1600b|both+beds|from_0|0.2199 0.0000 0.0000 0.0000 0.0533 0.0076 0.0000
+C8|k1600b|both+beds|from_1|0.0000 0.0092 0.0001 0.0000 0.0000 0.0000 0.0000
+C8|k1600b|both+beds|from_2|0.0000 0.0000 0.0028 0.0000 0.0000 0.0000 0.0000
+C8|k1600b|both+beds|from_3|0.1177 0.0000 0.0014 0.0011 0.0316 0.0411 0.0096
+C8|k1600b|both+beds|from_4|0.0238 0.0000 0.0000 0.0000 0.0240 0.0054 0.0157
+C8|k1600b|both+beds|from_5|0.0559 0.0000 0.0002 0.0001 0.0135 0.0100 0.0234
+C8|k1600b|both+beds|from_6|0.1862 0.0000 0.0000 0.0000 0.1111 0.0216 0.0137
+C8|k1600b|column+beds|classes|0.6035 0.0092 0.0045 0.0012 0.2335 0.0857 0.0624
+C8|k1600b|column+beds|soil_mean|0.0440
+C8|k1600b|column+beds|soil_p90|0.1263
+C8|k1600b|column+beds|res_copper|1.0000 0.0969
+C8|k1600b|column+beds|res_tin|0.6660 0.2971
+C8|k1600b|column+beds|res_iron|0.2653 0.1674
+C8|k1600b|column+beds|res_gold|0.2465 0.0408
+C8|k1600b|column+beds|res_salt|0.1055 0.0683
+C8|k1600b|column+beds|res_timber|0.5363 0.4809
+C8|k1600b|column+beds|res_lead|0.0188 0.0047
+C8|k1600b|column+beds|res_silver|0.0188 0.0026
+C8|k1600b|column+beds|res_clay|0.5500 0.3364
+C8|k1600b|column+beds|res_buildstone|0.6139 0.4299
+C8|k1600b|column+beds|res_flint|0.0012 0.0007
+C8|k1600b|column+beds|res_obsidian|0.0020 0.0015
+C8|k1600b|column+beds|res_gems|0.2465 0.0829
+C8|k1600b|column+beds|res_sulfur|0.0029 0.0019
+C8|k1600b|column+beds|res_alum|0.1608 0.0726
+C8|k1600b|column+beds|towns|45
+C8|k1600b|column+beds|kinds|metropolis 0 capital 6 city 1 town 3 village 6 hamlet 29
+C8|k1600b|column+beds|people_in_towns|149364
+C8|k1600b|column+beds|people_on_land|3523537
+C8|k1600b|column+beds|ways|61 18
+C8|k1600b|column+beds|sells|alum 6, buildstone 18, clay 41, copper 13, flint 3, gems 6, gold 6, iron 13, lead 3, salt 2, silver 3, timber 36, tin 6
+C8|k1600b|column+beds|buys|alum 39, buildstone 21, clay 3, copper 27, iron 27, lead 41, salt 43, timber 4
+C8|k1600b|column+beds|stay|33 of 45 on their cell, 33 within 3 cells
+C8|k1600b|column+beds|largest_stay|7
+C8|k3200b|both|land_cells|811630
+C8|k3200b|both|same_class|0.1052
+C8|k3200b|both|from_0|0.0216 0.0000 0.0000 0.0058 0.0000 0.0002 0.0000
+C8|k3200b|both|from_1|0.0000 0.0001 0.0000 0.0000 0.0000 0.0000 0.0000
+C8|k3200b|both|from_2|0.0000 0.0000 0.0031 0.0000 0.0000 0.0000 0.0000
+C8|k3200b|both|from_3|0.0580 0.0000 0.0005 0.0177 0.0240 0.0272 0.0069
+C8|k3200b|both|from_4|0.0553 0.0000 0.0000 0.0680 0.0182 0.0133 0.0034
+C8|k3200b|both|from_5|0.2682 0.0000 0.0022 0.0423 0.0141 0.0359 0.0608
+C8|k3200b|both|from_6|0.1391 0.0000 0.0000 0.0596 0.0308 0.0151 0.0086
+C8|k3200b|label|classes|0.0276 0.0001 0.0031 0.1343 0.1582 0.4235 0.2532
+C8|k3200b|label|soil_mean|0.0229
+C8|k3200b|label|soil_p90|0.0709
+C8|k3200b|label|res_copper|1.0000 0.1126
+C8|k3200b|label|res_tin|0.2808 0.1333
+C8|k3200b|label|res_iron|0.1619 0.0448
+C8|k3200b|label|res_gold|0.0276 0.0033
+C8|k3200b|label|res_salt|0.1490 0.1031
+C8|k3200b|label|res_timber|0.4319 0.3978
+C8|k3200b|label|res_lead|0.1363 0.0460
+C8|k3200b|label|res_silver|0.1363 0.0253
+C8|k3200b|label|res_clay|0.5500 0.3381
+C8|k3200b|label|res_buildstone|0.5734 0.3060
+C8|k3200b|label|res_flint|0.1343 0.0806
+C8|k3200b|label|res_obsidian|0.0018 0.0013
+C8|k3200b|label|res_gems|0.2808 0.0604
+C8|k3200b|label|res_sulfur|0.0032 0.0019
+C8|k3200b|label|res_alum|0.1758 0.0793
+C8|k3200b|label|towns|52
+C8|k3200b|label|kinds|metropolis 0 capital 6 city 4 town 8 village 0 hamlet 37
+C8|k3200b|label|people_in_towns|118595
+C8|k3200b|label|people_on_land|7534934
+C8|k3200b|label|ways|70 16
+C8|k3200b|label|sells|alum 7, buildstone 22, clay 31, copper 15, flint 17, gems 13, gold 1, iron 18, lead 17, salt 6, silver 17, timber 32, tin 13
+C8|k3200b|label|buys|alum 45, buildstone 18, clay 14, copper 30, iron 33, lead 33, salt 45, timber 17
+C8|k3200b|column|classes|0.5422 0.0001 0.0059 0.1935 0.0870 0.0917 0.0797
+C8|k3200b|column|soil_mean|0.0222
+C8|k3200b|column|soil_p90|0.0730
+C8|k3200b|column|res_copper|1.0000 0.1131
+C8|k3200b|column|res_tin|0.6218 0.2071
+C8|k3200b|column|res_iron|0.2415 0.0673
+C8|k3200b|column|res_gold|0.0521 0.0191
+C8|k3200b|column|res_salt|0.1381 0.0891
+C8|k3200b|column|res_timber|0.4319 0.3978
+C8|k3200b|column|res_lead|0.2251 0.0583
+C8|k3200b|column|res_silver|0.2251 0.0321
+C8|k3200b|column|res_clay|0.5500 0.3128
+C8|k3200b|column|res_buildstone|0.7357 0.5440
+C8|k3200b|column|res_flint|0.1935 0.1161
+C8|k3200b|column|res_obsidian|0.0018 0.0013
+C8|k3200b|column|res_gems|0.0684 0.0365
+C8|k3200b|column|res_sulfur|0.0032 0.0019
+C8|k3200b|column|res_alum|0.0558 0.0252
+C8|k3200b|column|towns|50
+C8|k3200b|column|kinds|metropolis 0 capital 6 city 3 town 6 village 5 hamlet 31
+C8|k3200b|column|people_in_towns|144744
+C8|k3200b|column|people_on_land|7398205
+C8|k3200b|column|ways|71 17
+C8|k3200b|column|sells|alum 3, buildstone 9, clay 35, copper 14, flint 13, gems 1, gold 5, iron 15, lead 13, salt 5, silver 13, timber 28, tin 23
+C8|k3200b|column|buys|alum 47, buildstone 16, clay 11, copper 29, iron 35, lead 36, salt 43, timber 19
+C8|k3200b|column|stay|36 of 52 on their cell, 37 within 3 cells
+C8|k3200b|column|largest_stay|9
+C8|k3200b|both+beds|land_cells|811630
+C8|k3200b|both+beds|same_class|0.1065
+C8|k3200b|both+beds|from_0|0.0216 0.0000 0.0000 0.0058 0.0000 0.0002 0.0000
+C8|k3200b|both+beds|from_1|0.0000 0.0001 0.0000 0.0000 0.0000 0.0000 0.0000
+C8|k3200b|both+beds|from_2|0.0000 0.0000 0.0031 0.0000 0.0000 0.0000 0.0000
+C8|k3200b|both+beds|from_3|0.0580 0.0000 0.0005 0.0171 0.0240 0.0277 0.0070
+C8|k3200b|both+beds|from_4|0.0553 0.0000 0.0000 0.0677 0.0181 0.0137 0.0034
+C8|k3200b|both+beds|from_5|0.2682 0.0000 0.0022 0.0403 0.0141 0.0379 0.0609
+C8|k3200b|both+beds|from_6|0.1391 0.0000 0.0000 0.0594 0.0308 0.0154 0.0086
+C8|k3200b|column+beds|classes|0.5422 0.0001 0.0059 0.1902 0.0870 0.0948 0.0799
+C8|k3200b|column+beds|soil_mean|0.0222
+C8|k3200b|column+beds|soil_p90|0.0730
+C8|k3200b|column+beds|res_copper|1.0000 0.1131
+C8|k3200b|column+beds|res_tin|0.6221 0.2072
+C8|k3200b|column+beds|res_iron|0.2387 0.0668
+C8|k3200b|column+beds|res_gold|0.0521 0.0191
+C8|k3200b|column+beds|res_salt|0.1378 0.0889
+C8|k3200b|column+beds|res_timber|0.4318 0.3977
+C8|k3200b|column+beds|res_lead|0.2219 0.0573
+C8|k3200b|column+beds|res_silver|0.2219 0.0315
+C8|k3200b|column+beds|res_clay|0.5500 0.3128
+C8|k3200b|column+beds|res_buildstone|0.7325 0.5413
+C8|k3200b|column+beds|res_flint|0.1902 0.1141
+C8|k3200b|column+beds|res_obsidian|0.0018 0.0013
+C8|k3200b|column+beds|res_gems|0.0685 0.0365
+C8|k3200b|column+beds|res_sulfur|0.0032 0.0019
+C8|k3200b|column+beds|res_alum|0.0562 0.0254
+C8|k3200b|column+beds|towns|50
+C8|k3200b|column+beds|kinds|metropolis 0 capital 6 city 3 town 6 village 5 hamlet 31
+C8|k3200b|column+beds|people_in_towns|144756
+C8|k3200b|column+beds|people_on_land|7397563
+C8|k3200b|column+beds|ways|71 17
+C8|k3200b|column+beds|sells|alum 4, buildstone 9, clay 35, copper 14, flint 12, gems 2, gold 5, iron 15, lead 12, salt 5, silver 12, timber 28, tin 23
+C8|k3200b|column+beds|buys|alum 46, buildstone 16, clay 11, copper 29, iron 35, lead 36, salt 43, timber 19
+C8|k3200b|column+beds|stay|36 of 52 on their cell, 37 within 3 cells
+C8|k3200b|column+beds|largest_stay|9
+C8|planet|both|land_cells|629387
+C8|planet|both|same_class|0.1343
+C8|planet|both|from_0|0.0622 0.0000 0.0000 0.0000 0.0092 0.0013 0.0000
+C8|planet|both|from_1|0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000
+C8|planet|both|from_2|0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000
+C8|planet|both|from_3|0.1572 0.0000 0.0000 0.0008 0.0312 0.0081 0.0188
+C8|planet|both|from_4|0.2002 0.0000 0.0000 0.0000 0.0636 0.0059 0.0012
+C8|planet|both|from_5|0.1156 0.0000 0.0000 0.0007 0.0354 0.0077 0.0046
+C8|planet|both|from_6|0.1899 0.0000 0.0000 0.0072 0.0720 0.0070 0.0000
+C8|planet|label|classes|0.0727 0.0000 0.0000 0.2161 0.2709 0.1641 0.2762
+C8|planet|label|soil_mean|0.0383
+C8|planet|label|soil_p90|0.1103
+C8|planet|label|res_copper|1.0000 0.1191
+C8|planet|label|res_tin|0.3489 0.1752
+C8|planet|label|res_iron|0.2888 0.0905
+C8|planet|label|res_gold|0.0727 0.0087
+C8|planet|label|res_salt|0.2824 0.1787
+C8|planet|label|res_timber|0.3304 0.2998
+C8|planet|label|res_lead|0.2161 0.0682
+C8|planet|label|res_silver|0.1000 0.0216
+C8|planet|label|res_clay|0.5500 0.3504
+C8|planet|label|res_buildstone|0.5598 0.3565
+C8|planet|label|res_flint|0.2161 0.1297
+C8|planet|label|res_obsidian|0.0000 0.0000
+C8|planet|label|res_gems|0.0729 0.0219
+C8|planet|label|res_sulfur|0.0000 0.0000
+C8|planet|label|res_alum|0.2859 0.1287
+C8|planet|label|towns|56
+C8|planet|label|kinds|metropolis 0 capital 6 city 0 town 4 village 3 hamlet 43
+C8|planet|label|people_in_towns|147754
+C8|planet|label|people_on_land|1406442713
+C8|planet|label|ways|69 5
+C8|planet|label|sells|alum 11, buildstone 31, clay 41, copper 18, flint 27, gems 4, gold 4, iron 31, lead 27, salt 9, silver 16, timber 32, tin 12
+C8|planet|label|buys|alum 45, buildstone 16, clay 7, copper 25, iron 25, lead 29, salt 46, timber 23
+C8|planet|column|classes|0.7252 0.0000 0.0000 0.0088 0.2114 0.0300 0.0246
+C8|planet|column|soil_mean|0.0253
+C8|planet|column|soil_p90|0.0800
+C8|planet|column|res_copper|1.0000 0.1191
+C8|planet|column|res_tin|0.7498 0.2535
+C8|planet|column|res_iron|0.0790 0.0466
+C8|planet|column|res_gold|0.0725 0.0130
+C8|planet|column|res_salt|0.1887 0.1108
+C8|planet|column|res_timber|0.3304 0.2998
+C8|planet|column|res_lead|0.0203 0.0055
+C8|planet|column|res_silver|0.0203 0.0030
+C8|planet|column|res_clay|0.5500 0.3151
+C8|planet|column|res_buildstone|0.7340 0.5151
+C8|planet|column|res_flint|0.0088 0.0053
+C8|planet|column|res_obsidian|0.0000 0.0000
+C8|planet|column|res_gems|0.0862 0.0328
+C8|planet|column|res_sulfur|0.0000 0.0000
+C8|planet|column|res_alum|0.1400 0.0630
+C8|planet|column|towns|50
+C8|planet|column|kinds|metropolis 0 capital 6 city 0 town 3 village 3 hamlet 38
+C8|planet|column|people_in_towns|144493
+C8|planet|column|people_on_land|931470617
+C8|planet|column|ways|63 3
+C8|planet|column|sells|alum 11, buildstone 25, clay 41, copper 14, flint 2, gems 6, gold 1, iron 5, lead 3, salt 11, silver 3, timber 29, tin 6
+C8|planet|column|buys|alum 39, buildstone 23, clay 3, copper 26, iron 45, lead 47, salt 39, timber 21
+C8|planet|column|stay|33 of 56 on their cell, 33 within 3 cells
+C8|planet|column|largest_stay|8
+C8|planet|both+beds|land_cells|629387
+C8|planet|both+beds|same_class|0.1345
+C8|planet|both+beds|from_0|0.0622 0.0000 0.0000 0.0000 0.0092 0.0013 0.0000
+C8|planet|both+beds|from_1|0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000
+C8|planet|both+beds|from_2|0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000
+C8|planet|both+beds|from_3|0.1572 0.0000 0.0000 0.0007 0.0307 0.0087 0.0188
+C8|planet|both+beds|from_4|0.2002 0.0000 0.0000 0.0000 0.0633 0.0061 0.0012
+C8|planet|both+beds|from_5|0.1156 0.0000 0.0000 0.0006 0.0350 0.0082 0.0046
+C8|planet|both+beds|from_6|0.1899 0.0000 0.0000 0.0072 0.0719 0.0071 0.0000
+C8|planet|column+beds|classes|0.7252 0.0000 0.0000 0.0086 0.2102 0.0314 0.0246
+C8|planet|column+beds|soil_mean|0.0254
+C8|planet|column+beds|soil_p90|0.0800
+C8|planet|column+beds|res_copper|1.0000 0.1191
+C8|planet|column+beds|res_tin|0.7498 0.2535
+C8|planet|column+beds|res_iron|0.0793 0.0468
+C8|planet|column+beds|res_gold|0.0725 0.0130
+C8|planet|column+beds|res_salt|0.1885 0.1107
+C8|planet|column+beds|res_timber|0.3304 0.2998
+C8|planet|column+beds|res_lead|0.0201 0.0054
+C8|planet|column+beds|res_silver|0.0201 0.0029
+C8|planet|column+beds|res_clay|0.5500 0.3151
+C8|planet|column+beds|res_buildstone|0.7338 0.5150
+C8|planet|column+beds|res_flint|0.0086 0.0052
+C8|planet|column+beds|res_obsidian|0.0000 0.0000
+C8|planet|column+beds|res_gems|0.0862 0.0328
+C8|planet|column+beds|res_sulfur|0.0000 0.0000
+C8|planet|column+beds|res_alum|0.1400 0.0630
+C8|planet|column+beds|towns|50
+C8|planet|column+beds|kinds|metropolis 0 capital 6 city 0 town 3 village 3 hamlet 38
+C8|planet|column+beds|people_in_towns|144493
+C8|planet|column+beds|people_on_land|931550015
+C8|planet|column+beds|ways|63 3
+C8|planet|column+beds|sells|alum 11, buildstone 25, clay 41, copper 14, flint 2, gems 6, gold 1, iron 5, lead 3, salt 11, silver 3, timber 29, tin 6
+C8|planet|column+beds|buys|alum 39, buildstone 23, clay 3, copper 26, iron 45, lead 47, salt 39, timber 21
+C8|planet|column+beds|stay|33 of 56 on their cell, 33 within 3 cells
+C8|planet|column+beds|largest_stay|8
+C8|planet2|both|land_cells|629719
+C8|planet2|both|same_class|0.1692
+C8|planet2|both|from_0|0.0900 0.0000 0.0000 0.0000 0.0184 0.0032 0.0000
+C8|planet2|both|from_1|0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000
+C8|planet2|both|from_2|0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000
+C8|planet2|both|from_3|0.2780 0.0000 0.0000 0.0003 0.0306 0.0030 0.0187
+C8|planet2|both|from_4|0.1494 0.0000 0.0000 0.0001 0.0756 0.0110 0.0057
+C8|planet2|both|from_5|0.0842 0.0000 0.0000 0.0001 0.0103 0.0033 0.0074
+C8|planet2|both|from_6|0.1579 0.0000 0.0000 0.0006 0.0454 0.0067 0.0000
+C8|planet2|label|classes|0.1116 0.0000 0.0000 0.3307 0.2419 0.1053 0.2106
+C8|planet2|label|soil_mean|0.0555
+C8|planet2|label|soil_p90|0.2213
+C8|planet2|label|res_copper|1.0000 0.0794
+C8|planet2|label|res_tin|0.3222 0.1729
+C8|planet2|label|res_iron|0.4423 0.1387
+C8|planet2|label|res_gold|0.1116 0.0134
+C8|planet2|label|res_salt|0.2835 0.1784
+C8|planet2|label|res_timber|0.2786 0.2694
+C8|planet2|label|res_lead|0.3307 0.0894
+C8|planet2|label|res_silver|0.0999 0.0174
+C8|planet2|label|res_clay|0.5500 0.3542
+C8|planet2|label|res_buildstone|0.4423 0.3592
+C8|planet2|label|res_flint|0.3307 0.1984
+C8|planet2|label|res_obsidian|0.0000 0.0000
+C8|planet2|label|res_gems|0.1116 0.0335
+C8|planet2|label|res_sulfur|0.0000 0.0000
+C8|planet2|label|res_alum|0.2576 0.1159
+C8|planet2|label|towns|48
+C8|planet2|label|kinds|metropolis 0 capital 6 city 1 town 6 village 4 hamlet 32
+C8|planet2|label|people_in_towns|138601
+C8|planet2|label|people_on_land|2155271660
+C8|planet2|label|ways|62 8
+C8|planet2|label|sells|alum 13, buildstone 27, clay 33, copper 16, flint 24, gems 3, gold 3, iron 25, lead 24, salt 14, silver 7, timber 24, tin 4
+C8|planet2|label|buys|alum 33, buildstone 20, clay 11, copper 24, iron 21, lead 23, salt 34, timber 23
+C8|planet2|column|classes|0.7594 0.0000 0.0000 0.0011 0.1804 0.0272 0.0318
+C8|planet2|column|soil_mean|0.0277
+C8|planet2|column|soil_p90|0.1012
+C8|planet2|column|res_copper|1.0000 0.0794
+C8|planet2|column|res_tin|0.7912 0.2781
+C8|planet2|column|res_iron|0.0942 0.0604
+C8|planet2|column|res_gold|0.0902 0.0109
+C8|planet2|column|res_salt|0.2191 0.1309
+C8|planet2|column|res_timber|0.2786 0.2694
+C8|planet2|column|res_lead|0.0048 0.0013
+C8|planet2|column|res_silver|0.0048 0.0007
+C8|planet2|column|res_clay|0.5500 0.3205
+C8|planet2|column|res_buildstone|0.7605 0.5325
+C8|planet2|column|res_flint|0.0011 0.0007
+C8|planet2|column|res_obsidian|0.0000 0.0000
+C8|planet2|column|res_gems|0.1147 0.0384
+C8|planet2|column|res_sulfur|0.0000 0.0000
+C8|planet2|column|res_alum|0.1566 0.0705
+C8|planet2|column|towns|50
+C8|planet2|column|kinds|metropolis 0 capital 6 city 0 town 8 village 5 hamlet 32
+C8|planet2|column|people_in_towns|131998
+C8|planet2|column|people_on_land|1050331594
+C8|planet2|column|ways|65 9
+C8|planet2|column|sells|alum 6, clay 34, copper 20, iron 1, salt 8, timber 24, tin 1
+C8|planet2|column|buys|alum 43, buildstone 10, clay 9, copper 22, iron 49, salt 42, timber 24
+C8|planet2|column|stay|35 of 48 on their cell, 35 within 3 cells
+C8|planet2|column|largest_stay|8
+C8|planet2|both+beds|land_cells|629718
+C8|planet2|both+beds|same_class|0.1692
+C8|planet2|both+beds|from_0|0.0900 0.0000 0.0000 0.0000 0.0184 0.0032 0.0000
+C8|planet2|both+beds|from_1|0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000
+C8|planet2|both+beds|from_2|0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000
+C8|planet2|both+beds|from_3|0.2781 0.0000 0.0000 0.0003 0.0300 0.0037 0.0187
+C8|planet2|both+beds|from_4|0.1494 0.0000 0.0000 0.0001 0.0754 0.0113 0.0057
+C8|planet2|both+beds|from_5|0.0841 0.0000 0.0000 0.0001 0.0100 0.0036 0.0074
+C8|planet2|both+beds|from_6|0.1579 0.0000 0.0000 0.0006 0.0454 0.0067 0.0000
+C8|planet2|column+beds|classes|0.7594 0.0000 0.0000 0.0010 0.1792 0.0285 0.0318
+C8|planet2|column+beds|soil_mean|0.0277
+C8|planet2|column+beds|soil_p90|0.1012
+C8|planet2|column+beds|res_copper|1.0000 0.0794
+C8|planet2|column+beds|res_tin|0.7912 0.2781
+C8|planet2|column+beds|res_iron|0.0947 0.0607
+C8|planet2|column+beds|res_gold|0.0902 0.0109
+C8|planet2|column+beds|res_salt|0.2190 0.1308
+C8|planet2|column+beds|res_timber|0.2786 0.2694
+C8|planet2|column+beds|res_lead|0.0047 0.0013
+C8|planet2|column+beds|res_silver|0.0047 0.0007
+C8|planet2|column+beds|res_clay|0.5500 0.3205
+C8|planet2|column+beds|res_buildstone|0.7604 0.5325
+C8|planet2|column+beds|res_flint|0.0010 0.0006
+C8|planet2|column+beds|res_obsidian|0.0000 0.0000
+C8|planet2|column+beds|res_gems|0.1148 0.0384
+C8|planet2|column+beds|res_sulfur|0.0000 0.0000
+C8|planet2|column+beds|res_alum|0.1566 0.0705
+C8|planet2|column+beds|towns|50
+C8|planet2|column+beds|kinds|metropolis 0 capital 6 city 0 town 8 village 5 hamlet 32
+C8|planet2|column+beds|people_in_towns|132143
+C8|planet2|column+beds|people_on_land|1050432553
+C8|planet2|column+beds|ways|65 9
+C8|planet2|column+beds|sells|alum 6, clay 34, copper 20, iron 1, salt 8, timber 24, tin 1
+C8|planet2|column+beds|buys|alum 43, buildstone 10, clay 9, copper 22, iron 49, salt 42, timber 24
+C8|planet2|column+beds|stay|35 of 48 on their cell, 35 within 3 cells
+C8|planet2|column+beds|largest_stay|8

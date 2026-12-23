@@ -1,0 +1,9 @@
+HEAD 01190c817, crates tree of the index 9f71a8e75d25e2b4489b0653133ef317d545e24d
+tests of terrain, engine, civ, godot: 5194 passed, 0 failed, 252 ignored in 61 binaries
+GT-trace, the graph: 15 passed, 0 failed, 0 ignored in 1 binaries
+GT-trace, the recorded worlds: 5 passed, 0 failed, 0 ignored in 1 binaries
+GT-bench CPU: DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+GT-world: 1876 lines
+fh_r2_baseline: 7 passed, 0 failed, 0 ignored in 1 binaries
+g1_baseline: 5 passed, 0 failed, 0 ignored in 1 binaries
+done

@@ -1299,6 +1299,12 @@ fix (fixes are default behaviour, Ruling LA (ar)). Every other switch keeps the 
   runoff and every reader of the open rock saw the cap where the bed under it lies open: 0.03 to 0.16 % of the land. On, the boundary rises
   with the land. No world without a rock column changes, so no golden can. Keys named: `WorldParams::rebound_lifts_beds` (no `PARAMS` row
   yet). Evidence: `cartalith-native/docs/evidence/refactor-r1.5-c8-2026-12-23/README.md`.
+- 2026-12-23 - **built, OFF at both boundaries: the civilisation reads the world's rock column** (Ruling LC item 7, Q-3; C-8, RX-04). A new
+  world's or a re-populated civilisation takes building stone, ore and soil from the rock that lies open on the finished land, in the seven
+  classes of Ruling BJ's projection, instead of the reference's label, which guesses the rock from height, rain and age and which the map's own
+  rock contradicts. A stored civilisation keeps the rock it was placed on (`rock_column` in `entities/settlements.json`), a world without a
+  column keeps the label, and the drawn map keeps it too (GF-9). Keys named: `civ.rock_column` (`CivParams::rock_column`; no `PARAMS` row
+  yet). Evidence: as above.
 
   `volc.age_weathering` (C-5) and `crater.own_age` (C-6b) are built and off in the same way; their entries come with SW-1.
 

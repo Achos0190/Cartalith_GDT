@@ -1486,6 +1486,11 @@ in every older archive; a reader MUST NOT take an absent one for "nothing was ge
 | `named_provinces`, `named_landmasses` | The names a rename-all gave: rows `[seat's settlement id, name]` and `[[cells, min x, min y, max x, max y], name]`. |
 | `cleared` | Any of `"claims"`, `"ways"`, `"places"`: what the user cleared as a whole. |
 
+**`rock_column`** (boolean, MAY; 2026-12-23): `true` when this civilisation was placed on the world's rock column (§8.4), so its
+soil, stone and ore are read from the rock that lies open on the finished land. Left out when `false`. Absent, in every older
+archive, means the older label guessed from height, rain and age: a reader MUST keep reading that civilisation by it until the
+world is populated again, whatever its own default is.
+
 ### 9.2 `entities/factions.json`
 
 ```json

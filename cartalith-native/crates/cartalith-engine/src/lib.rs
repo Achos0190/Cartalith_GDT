@@ -1246,6 +1246,17 @@ pub struct CivParams {
     /// **`false` here, `true` in the shipped app**, the same §7p split. A save
     /// without the key loads it off.
     pub map_crossings: bool,
+    /// **The civilisation reads the world's rock column** (`REFACTOR_PLAN.md` C-8, RX-04; Ruling LC item 7, Q-3): a new world's
+    /// or a re-populated civilisation takes building stone, ore and soil from the rock that lies open on the finished land
+    /// (`GeologyColumn::exposed`, by `cartalith_civ::column_lithology`) instead of the label `cartalith_civ::build_lithology`
+    /// guesses from height, rain and age. A world without a column keeps that label.
+    ///
+    /// Read once, by `cartalith-godot`'s `compute_civilisation`, when it places a civilisation; what that one read is then
+    /// kept with it (`CivData::rock_column`), so a stored civilisation never changes its rock because this went on.
+    ///
+    /// **Off here and in the app until its switch-on** (policy D-2). No `PARAMS` row until then, for the reason
+    /// [`WorldParams::causal_tail`] gives.
+    pub rock_column: bool,
     /// Owner Ruling FK item 2 (2026-11-16, `LARGE_ITEM_RULINGS.md`): a town is
     /// a port candidate (`civ_is_coastal`'s badge, which the shore nudge and
     /// `harbour_box` then read) only with the ocean within about 4 km
@@ -2549,6 +2560,8 @@ impl WorldParams {
                 bank_sites: false,
                 // Ruling FI item 2: the reference charges a crossing only above the flow threshold.
                 map_crossings: false,
+                // C-8: the reference has no rock column.
+                rock_column: false,
                 // Ruling FK item 2: the reference badges ports within its own radius.
                 port_reach: false,
                 // F33: the reference names a merged stage for the survivor's biome.
