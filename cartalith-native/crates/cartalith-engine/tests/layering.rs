@@ -1118,8 +1118,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 16764 + 47: R1.5, the rich palette of Natural Vibrant (Ruling LC item 46).
     // 16811 + 60: R1.5, its sea by metres (item 47).
     // 16871 - 13: R1.5, calm plains, held amplitude, mottle fade (item 47).
-    // 16858 + 72: R1.5, the pale coast edge (item 47).
-    ("render.rs", 16930),
+    // 16858 + 73: R1.5, the pale coast edge (item 47).
+    ("render.rs", 16931),
     ("river_delta.rs", 2101),
     ("river_field.rs", 2001),
     ("river_leg_current_census.rs", 1283),

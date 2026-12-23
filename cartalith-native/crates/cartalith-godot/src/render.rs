@@ -9437,6 +9437,7 @@ pub(crate) fn coast_edge_fall(d: f64, depth_m: f64, km_per_cell: f64, cells_per_
 ///
 /// `edge` is the pale coast edge's share ([`RenderCtx::coast_edge_at`]), `0.0` for a lake and in every look without one: then
 /// no arithmetic is done with it.
+#[allow(clippy::too_many_arguments)] // Eight scalars of one pixel, passed from four call sites; a struct would only rename them.
 pub(crate) fn sea_color_core(appearance: &TerrainAppearance, depth: f64, t: f64, n_low: f64, sh: f64, vig: f64, shelf_km: Option<f64>, edge: f64) -> Rgb {
     let mut wc = if depth < 0.2 {
         ramp3(&appearance.w_shelf, n_low)
