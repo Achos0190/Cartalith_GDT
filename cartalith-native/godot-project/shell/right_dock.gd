@@ -789,8 +789,8 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 	bridge.waiting_changed.connect(_refresh_waiting)
 	app.viewport.view_mode_changed.connect(_on_waiting_view_mode)
 	app.viewport.visibility_changed.connect(_refresh_waiting)
-	bridge.annotations_edited.connect(func():   # a mark was moved, deleted or brought back: its row follows, or is flat
-		if _waiting_on and _places_now() != _waiting_places:
+	bridge.annotations_edited.connect(func():   # a mark was moved, deleted or brought back: its row follows, or is flat, or is gone
+		if _waiting_on and (_places_now() != _waiting_places or _row_keys_now() != _waiting_rows):
 			_refresh_waiting())
 	app.right_dock.visibility_changed.connect(func():
 		if DccTheme.is_phone() and not app.right_dock.visible and not _waiting_moving:
@@ -1157,6 +1157,7 @@ var _waiting_prev_tab := TAB_INSPECT   ## The tab that comes back at the ✕.
 var _waiting_refused := {}   ## Why a "Put it on the map" did not work, by settlement id; of this world only.
 var _waiting_chosen := ""   ## `RegenerateCards.key` of the row whose place is ringed on the map, or "".
 var _waiting_places := {}   ## Each drawn row's place on the map by its key, as it was drawn (`_places_now`).
+var _waiting_rows := []   ## Every drawn row's key, as it was drawn (`_row_keys_now`): a row with no place has none in `_waiting_places`.
 var _waiting_fill_due := false
 var _waiting_landscape := false   ## How the phone was held when the list took its sheet: turned, it takes it again.
 var _waiting_centre := Vector2.INF   ## `_map_centre()` as the last shown place left it.
@@ -1822,12 +1823,18 @@ func _fill_waiting() -> void:
 	if not _waiting_on or bridge.generating:
 		return
 	_waiting_places = _places_now()
+	_waiting_rows = _row_keys_now()
 	if _waiting_places.has(_waiting_chosen):
 		_choose_waiting(_waiting_chosen, _waiting_places[_waiting_chosen])
 	else:
 		_choose_waiting("", Vector2.INF)   # it is on the map now, or gone
 	RegenerateCards.fill_waiting(_waiting_col, bridge, _waiting_refused, _waiting_chosen, _put_waiting,
 		_show_waiting_place if _waiting_can_show() else Callable(), _waiting_k())
+
+## The key of every row the list would show now. A row the engine keeps with no place on the map (an edit of a lake label
+## whose lake is gone) is in no `_places_now`, so "Restore all generated labels" left it standing in an open list.
+func _row_keys_now() -> Array:
+	return RegenerateCards.shown_rows(bridge.regenerate_unfitted()).map(RegenerateCards.key)
 
 ## The place on the map of every row that has one, by the row's key.
 func _places_now() -> Dictionary:

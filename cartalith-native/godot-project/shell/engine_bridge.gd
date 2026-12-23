@@ -118,6 +118,8 @@ signal world_about_to_move()
 signal world_turned(offset: int)
 ## The waiting list may read differently now (`regenerate_unfitted()`).
 signal waiting_changed()
+## The generated labelling pass has run (`labels_generate`), after `waiting_changed`: which edits of lake labels wait is known.
+signal labels_generated()
 
 ## Whether the run under way, or the last finished one, kept the user's work (`regenerate_sized`). Listeners of
 ## `generation_finished` read it before they forget something of the old world's.
@@ -7885,6 +7887,7 @@ func labels_generate(options: Dictionary) -> Dictionary:
 		return {}
 	var out: Dictionary = world_gen.labels_generate(options)
 	waiting_changed.emit()   ## which edits of lake labels have no place is known only now
+	labels_generated.emit()
 	return out
 
 ## Drops the generated label run (`WorldGen.labels_clear_generated`), leaving hand-placed labels alone. `true` when it
