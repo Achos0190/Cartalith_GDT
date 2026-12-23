@@ -5623,6 +5623,7 @@ static func modal_choices(card: Dictionary, spec: Dictionary) -> Dictionary:
 
 	if spec.has("cancel"):
 		out["cancel"] = modal_quiet(row, String(spec["cancel"]), cancel_action)
+		dlg.set_meta(MODAL_CANCEL_META, out["cancel"])
 
 	if has_destructive:
 		var d: Dictionary = spec["destructive"]
@@ -5670,6 +5671,21 @@ static func modal_choices(card: Dictionary, spec: Dictionary) -> Dictionary:
 				dlg.set_input_as_handled()
 				fire.call())
 	return out
+
+## The Cancel button of a card that has one, whatever it says ("Cancel", "Not now").
+const MODAL_CANCEL_META := &"_dcc_modal_cancel"
+
+## The button that answers `dlg` with its Cancel, or null when it has none: the card's own, the stock confirmation's, else the one
+## that says "Cancel" (the shell's file browser and folder picker). Must never return any other button.
+static func cancel_button(dlg: Window) -> Button:
+	if dlg.has_meta(MODAL_CANCEL_META):
+		return dlg.get_meta(MODAL_CANCEL_META)
+	if dlg is ConfirmationDialog:
+		return (dlg as ConfirmationDialog).get_cancel_button()
+	for b in dlg.find_children("*", "Button", true, false):
+		if (b as Button).text == "Cancel" and (b as Button).is_visible_in_tree():
+			return b
+	return null
 
 ## Marks a `modal_card()` dialog as a transient decision (MS-1 S4.1): `DccShell.quiescent_blockers()` makes a
 ## class swap wait while one is visible, by `S4_INVENTORY.md` Q-S4-3's default, as it does for every visible

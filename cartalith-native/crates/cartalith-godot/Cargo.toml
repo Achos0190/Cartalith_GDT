@@ -163,7 +163,7 @@ cartalith-knowledge = { path = "../cartalith-knowledge" }
 # and `Win32_System_LibraryLoader` for the pin in `lib.rs`, `on_stage_init`. The same Cargo.lock entry, no new
 # download. The Android Keystore half is LLM-10.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61.2", default-features = false, features = ["Win32_Security_Credentials", "Win32_Foundation", "Win32_System_LibraryLoader"] }
+windows-sys = { version = "0.61.2", default-features = false, features = ["Win32_Security_Credentials", "Win32_Foundation", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging"] }
 
 [dev-dependencies]
 # `tests/render_it/export_stream.rs`' own PNG and BigTIFF decoders inflate with it;

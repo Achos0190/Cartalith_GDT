@@ -174,7 +174,15 @@ static func prepare(dlg: Window, live: PackedStringArray = LIVE_KEYS) -> bool:
 		var f := PopoutKeyForwarder.new()
 		f.name = FORWARDER_NAME
 		dlg.add_child(f)
+	_hear_close(dlg)
 	return true
+
+## Gives a native window the node that turns its x into Cancel while its own question is open (`popout_close.gd`), once.
+static func _hear_close(dlg: Window) -> void:
+	if dlg.get_node_or_null("PopoutClose") == null:
+		var n: Node = preload("res://shell/popout_close.gd").new()
+		n.name = "PopoutClose"
+		dlg.add_child(n)
 
 ## One handler for both directions. **Restore runs on SHOWING, not on `about_to_popup`**: measured in
 ## PW-1, `popup_centered()` sets its own centred rectangle AFTER `about_to_popup`, so a position set
@@ -630,6 +638,7 @@ static func present(dlg: Window, host: Node, need_hint: Vector2i = Vector2i.ZERO
 		parent.add_child(dlg)
 	if not dlg.is_in_group(GROUP):
 		dlg.add_to_group(GROUP)
+	_hear_close(dlg)   ## it may be asked something itself
 	## The dialog's own window carries the pop-out's content scale, so on a monitor of another scale
 	## (`fit_scale`) it is as large as its asker is; `need` is logical, the window rectangle physical.
 	var phys := Vector2i(Vector2(need) * f)

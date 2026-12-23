@@ -152,6 +152,7 @@ mod param_catalogue;
 mod params;
 /// ET-E3's print (CMYK) gamut check behind `color_print_gamut`.
 mod print_gamut;
+mod popout_close;
 mod progress_bridge;
 mod project_bridge;
 mod render;

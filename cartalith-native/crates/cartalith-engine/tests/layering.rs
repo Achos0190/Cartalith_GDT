@@ -1074,6 +1074,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("params.rs", 2867),
     ("peak_refit_harness.rs", 1089),
     ("poi_bridge.rs", 436),
+    // R1.5 shell-small (Ruling LC item 43): the empty namespace struct of a new bridge file; the total stays under its ceiling.
+    ("popout_close.rs", 7),
     ("print_gamut.rs", 662),
     ("print_gamut_tests.rs", 221),
     ("print_sheet.rs", 583),
