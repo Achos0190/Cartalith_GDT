@@ -226,7 +226,7 @@ pub fn infer_tectonics(field: Vec<f32>, p: &WorldParams) -> WorldState {
     let crust_field: Vec<f32> = plate_id.iter().map(|&pi| plates[pi as usize].base as f32).collect();
 
     // ---- forward stages, reused verbatim (reference HTML lines 6769-6776) ----
-    let age_field = build_age_field(gw, gh, &stress.boundary_mask);
+    let age_field = build_age_field(gw, gh, &stress.boundary_mask, world && p.seam_fit);
     let resistance_field = compute_resistance(gw, gh, &plate_id, &plates, &age_field);
     // `computeHeterogeneity` and `computeFlexure` used to run here too --
     // the reference's own line 6770-6771 pair. They are gone rather than

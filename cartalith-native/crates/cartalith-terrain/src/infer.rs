@@ -68,9 +68,15 @@ use crate::{btype, classify_boundary, gauss_blur, Plate};
 ///
 /// Must never be given `wrap` for a raster that is not the full width of a world map.
 pub fn chamfer_dist(src: &[u8], w: usize, h: usize, wrap: bool) -> Vec<f32> {
+    // The diagonal at full precision, per the doc's own note on `chamferDist` and `distanceToBoundary`.
+    chamfer(src, w, h, wrap, std::f64::consts::SQRT_2)
+}
+
+/// [`chamfer_dist`] with the cost `diag` of a diagonal step, the one thing the reference's two transforms differ in:
+/// [`crate::build_age_field`] passes `distanceToBoundary`'s shorter literal. Cells no seed reaches keep 1e9.
+pub(crate) fn chamfer(src: &[u8], w: usize, h: usize, wrap: bool, diag: f64) -> Vec<f32> {
     const INF: f32 = 1e9; // an unreached-yet sentinel, large relative to any real grid distance
     const D1: f64 = 1.0; // orthogonal step cost
-    const D2: f64 = std::f64::consts::SQRT_2; // diagonal step cost -- full precision, per the fn doc's own note on chamferDist vs distanceToBoundary
     let n = w * h;
     let mut d = vec![0f32; n];
     for i in 0..n {
@@ -95,10 +101,10 @@ pub fn chamfer_dist(src: &[u8], w: usize, h: usize, wrap: bool) -> Vec<f32> {
                 if y > 0 {
                     m = m.min(d[i - w] as f64 + D1);
                     if let Some(l) = west(x) {
-                        m = m.min(d[(y - 1) * w + l] as f64 + D2);
+                        m = m.min(d[(y - 1) * w + l] as f64 + diag);
                     }
                     if let Some(r) = east(x) {
-                        m = m.min(d[(y - 1) * w + r] as f64 + D2);
+                        m = m.min(d[(y - 1) * w + r] as f64 + diag);
                     }
                 }
                 fell |= (m as f32) < d[i];
@@ -118,10 +124,10 @@ pub fn chamfer_dist(src: &[u8], w: usize, h: usize, wrap: bool) -> Vec<f32> {
                 if y < h - 1 {
                     m = m.min(d[i + w] as f64 + D1);
                     if let Some(r) = east(x) {
-                        m = m.min(d[(y + 1) * w + r] as f64 + D2);
+                        m = m.min(d[(y + 1) * w + r] as f64 + diag);
                     }
                     if let Some(l) = west(x) {
-                        m = m.min(d[(y + 1) * w + l] as f64 + D2);
+                        m = m.min(d[(y + 1) * w + l] as f64 + diag);
                     }
                 }
                 fell |= (m as f32) < d[i];

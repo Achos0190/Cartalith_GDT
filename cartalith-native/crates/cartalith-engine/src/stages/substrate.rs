@@ -213,7 +213,7 @@ pub(crate) fn base_field(
 /// **S4h, the crust's age** (`buildAgeField`): distance from the plate boundaries. DERIVES from the boundary mask.
 pub(crate) fn age(p: &WorldParams, stress: &StressResult) -> Vec<f32> {
     let (gw, gh) = (p.gw, p.gh);
-    let age_field = build_age_field(gw, gh, &stress.boundary_mask);
+    let age_field = build_age_field(gw, gh, &stress.boundary_mask, p.world && p.seam_fit);
     cartalith_terrain::stage_trace!("tectonic_substrate", "S4h age", "age_field" => age_field);
     age_field
 }

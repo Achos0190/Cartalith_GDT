@@ -24,6 +24,8 @@ pub mod geology;
 pub mod hypsometry;
 pub mod orogen;
 pub mod planet_window;
+#[cfg(test)]
+mod seam_tests;
 pub mod infer;
 pub mod landform;
 pub mod region_edit;
@@ -1073,67 +1075,15 @@ pub fn compute_flexure(
 /// backward pass bottom-right→top-left) from every boundary cell — `1.4142`
 /// is a literal diagonal-step cost in the original, not `2f64.sqrt()`
 /// (`1.4142135...`), and must match exactly, not just approximately.
-/// World-wrap is **not** applied here, matching the original (a margin
-/// distance that wraps around the seam is a documented gap in the JS
-/// source itself, not something this port introduces).
-pub fn build_age_field(gw: usize, gh: usize, boundary_mask: &[u8]) -> Vec<f32> {
-    const INF: f64 = 1e9; // effectively-infinite sentinel, overwritten by every real cell in the chamfer passes below
+/// `wrap` (LC-32, Ruling LC item 32; `WorldParams::seam_fit`): on a planet the distance runs across the date line, so the age
+/// is the same whichever column the map is cut at. The original has no such argument ("a margin distance that wraps around
+/// the seam" is a gap its own source notes); `false` is its transform bit for bit.
+pub fn build_age_field(gw: usize, gh: usize, boundary_mask: &[u8], wrap: bool) -> Vec<f32> {
     // Deliberately the literal `1.4142`, not `SQRT_2` (1.41421356...) --
     // matches the JS source's own diagonal-step constant exactly, not an
     // "improved" more-precise approximation of root 2.
     #[allow(clippy::approx_constant)]
-    const D2: f64 = 1.4142; // diagonal-step cost, JS's own literal
-    let n = gw * gh;
-    let mut d = vec![0f32; n];
-    for i in 0..n {
-        d[i] = if boundary_mask[i] != 0 { 0.0 } else { INF as f32 };
-    }
-    // `v` stays f64 for a whole cell's chain of `Math.min` comparisons,
-    // exactly as JS's plain (non-typed-array) `v` does — every `d[...]`
-    // read auto-promotes to f64, and only the final `d[idx]=v` rounds
-    // back to f32 once. Rounding after each `.min()` step instead
-    // (an all-f32 accumulator) diverges by up to 1 ULP on cells reached
-    // via a longer diagonal chain, since the two aren't equivalent once
-    // more than one step separates a cell from its nearest boundary.
-    for y in 0..gh {
-        let row = y * gw;
-        for x in 0..gw {
-            let idx = row + x;
-            let mut v = d[idx] as f64;
-            if x > 0 {
-                v = v.min(d[idx - 1] as f64 + 1.0);
-            }
-            if y > 0 {
-                v = v.min(d[idx - gw] as f64 + 1.0);
-            }
-            if x > 0 && y > 0 {
-                v = v.min(d[idx - gw - 1] as f64 + D2);
-            }
-            if x < gw - 1 && y > 0 {
-                v = v.min(d[idx - gw + 1] as f64 + D2);
-            }
-            d[idx] = v as f32;
-        }
-    }
-    for y in (0..gh).rev() {
-        for x in (0..gw).rev() {
-            let idx = y * gw + x;
-            let mut v = d[idx] as f64;
-            if x < gw - 1 {
-                v = v.min(d[idx + 1] as f64 + 1.0);
-            }
-            if y < gh - 1 {
-                v = v.min(d[idx + gw] as f64 + 1.0);
-            }
-            if x < gw - 1 && y < gh - 1 {
-                v = v.min(d[idx + gw + 1] as f64 + D2);
-            }
-            if x > 0 && y < gh - 1 {
-                v = v.min(d[idx + gw - 1] as f64 + D2);
-            }
-            d[idx] = v as f32;
-        }
-    }
+    let d = infer::chamfer(boundary_mask, gw, gh, wrap, 1.4142);
     let mut maxd = 1e-6f64;
     for &v in &d {
         let v = v as f64;

@@ -684,7 +684,7 @@ pub fn m_to_norm(m: f64, sea_level: f64, peak_m: f64) -> f64 {
 /// so its type and plate can be read. Returns `(distance in cells, nearest
 /// boundary index or u32::MAX where the map has no boundary)`.
 ///
-/// Unlike `build_age_field` (whose golden pins its non-wrapping), this wraps
+/// Unlike `build_age_field` (which wraps only when asked, LC-32), this wraps
 /// in x when `world`: each pass reads its seam neighbour, and the pair of
 /// passes runs twice so a distance can cross the seam in either direction.
 /// A separate function, so that golden is untouched (§2.4).
