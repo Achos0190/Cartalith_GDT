@@ -3483,6 +3483,11 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     - **The x of a popped-out window that has its own question open counts as Cancel** for that question; the window stays open.
     - **The 35 generation settings without a control:** none gets a control for now. They leave Search and keep working at their
       defaults (closes the open point of item 42).
+44. **OG-11b and OG-11c go live with the date line fix** (owner, 2026-12-23, "Yes.", on the three sheets of
+    `refactor-r1.5-og11bc-2026-12-23/`), once their independent check has passed: `seam_fit` and `largest_sea_open` are switched on
+    together, after the new order (SW-1).
+45. **The "Pop out" button becomes an icon** (owner, 2026-12-23, with a picture: a rounded square open at the top right, a thick arrow
+    going out), in the app's own colour scheme. The words stay as its tooltip.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
