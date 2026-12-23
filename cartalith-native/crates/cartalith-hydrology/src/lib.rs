@@ -4988,10 +4988,10 @@ mod tests {
             let polys = vec![rv1_centres(&cells)];
             let recv = rv1_recv(w, h, &polys);
             let (mut old, mut new) = (f.clone(), f);
-            super::carve_channel_network(&mut old, w, h, true, &polys, &[0.5], &recv, None, RV1_SEA, 0.0006);
+            super::carve_channel_network(&mut old, w, h, true, false, &polys, &[0.5], &recv, None, RV1_SEA, 0.0006);
             let flow = vec![100.0f32; w * h];
             let grade = super::RiverGrade { order: &vec![1; w * h], flow: &flow, cell_km: 0.4, unit_m: 10_000.0 };
-            super::carve_graded_network(&mut new, w, h, true, &polys, &[0.5], &recv, None, RV1_SEA, &grade);
+            super::carve_graded_network(&mut new, w, h, true, false, &polys, &[0.5], &recv, None, RV1_SEA, &grade);
             [old, new]
         };
         for (plain, turned) in at(0).into_iter().zip(at(12)) {

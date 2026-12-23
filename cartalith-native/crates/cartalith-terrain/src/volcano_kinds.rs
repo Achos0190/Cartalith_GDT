@@ -1612,7 +1612,7 @@ mod tests {
         let bites = |years: Option<f64>| -> f64 {
             let [a, b] = [false, true].map(|scalloped| {
                 let (mut f, mut vf) = (vec![0.6f32; N * N], vec![0f32; N * N]);
-                stamp_supervolcano(&mut f, &mut vf, N, N, &s, MPU, 2.0, scalloped, years);
+                stamp_supervolcano(&mut f, &mut vf, N, N, &s, MPU, 2.0, scalloped, years, false);
                 f
             });
             let outside = |i: usize| (((i % N) as f64 - 100.0) / 40.0).hypot(((i / N) as f64 - 100.0) / 21.2) > 1.2;

@@ -340,7 +340,7 @@ mod tests {
         assert!(alone.len() >= 5, "only {} craters stand alone", alone.len());
         for (slider, d) in [(0.0, D), (1.0, D), (0.5, 0.0), (0.5, 4.0 * D)] {
             let (mut f, mut mark) = (vec![0.6f32; gw * gh], vec![0f32; gw * gh]);
-            crate::stamp_craters_on(gw, gh, 7, km, 9.8, 40, slider, true, 6.0, age, d, true, Some(&ground), &mut f, &mut mark);
+            crate::stamp_craters_on(gw, gh, 7, km, 9.8, 40, slider, true, 6.0, age, d, true, Some(&ground), &mut f, &mut mark, false);
             for c in &alone {
                 let w = 2.0 * c.rad_cells * km / gw as f64;
                 let k = kept(w, c.age_draw * age, 0.0, slider, d);

@@ -1094,8 +1094,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 9976 + 90: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `save_and_reopen_for_tests` (`ReopenedForTests`).
     // 10066 + 461: R1.5 FX-08a (as `regen_keep.rs`).
     // 10527 + 22: R1.5 SW-1, a world records how its volcanoes were stamped: the save round trip of it.
-    // + 10: R1.5 C-8 (as `lib.rs`): its member in the project file, and a test's view of that document.
-    ("project_bridge.rs", 10559),
+    // + 15: R1.5 C-8 (as `lib.rs`): its member in the project file, and a test's view of that document. (Its own pin said + 10: five lines of
+    // headroom under the pin of its branch, which the exact count of SW-1 had taken up.)
+    ("project_bridge.rs", 10564),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.

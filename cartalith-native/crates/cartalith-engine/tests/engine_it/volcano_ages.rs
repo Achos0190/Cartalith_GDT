@@ -52,7 +52,7 @@ fn calderas_are_cut_as_old_as_their_cones() {
         let on = generate_terrain(&p);
         let by = |aged: bool| {
             let (mut f, mut rows) = (bare.field.to_vec(), bare.volcanoes.as_ref().expect("a table").to_vec());
-            let n = volcano_kinds::reprofile_calderas(p.gw, p.gh, &mut f, &mut rows, p.map_width_km / p.gw as f64, 1.0, aged).calderas;
+            let n = volcano_kinds::reprofile_calderas(p.gw, p.gh, &mut f, &mut rows, p.map_width_km / p.gw as f64, 1.0, aged, false).calderas;
             (f, n)
         };
         let ((aged, n), (blind, _)) = (by(true), by(false));
