@@ -1,0 +1,35 @@
+Rock classes, % of the land: label > column. "same": cells whose class does not change
+world      same        granite       basalt     andesite    limestone    sandstone        shale       metam.
+k800         17       4 >  53      7 >   4      0 >   3      6 >  12     21 >  19     22 >   0     39 >   9 
+k3200b       11       3 >  54      0 >   0      0 >   1     13 >  19     16 >   9     42 >   9     25 >   8 
+planet2      12       7 >  79      0 >   0      0 >   0     44 >   0     24 >  15      9 >   1     16 >   5 
+mean                  5 >  62      2 >   1      0 >   1     21 >  11     20 >  14     25 >   3     27 >   7 
+
+Soil, people, towns: label > column
+k800      soil mean 0.030 > 0.029, best tenth 0.096 > 0.083 | people on the land 0.98 x, in towns 0.89 x | places 43 > 46, ways 63 0 > 64 0 | 35 of 43 on their cell, 35 within 3 cells; of the ten largest 8 stand
+          metropolis 0 capital 6 city 2 town 2 village 6 hamlet 27  >  metropolis 0 capital 6 city 2 town 3 village 5 hamlet 31
+k3200b    soil mean 0.025 > 0.024, best tenth 0.076 > 0.079 | people on the land 0.99 x, in towns 1.11 x | places 50 > 50, ways 72 14 > 74 14 | 34 of 50 on their cell, 35 within 3 cells; of the ten largest 8 stand
+          metropolis 0 capital 6 city 2 town 6 village 5 hamlet 31  >  metropolis 0 capital 6 city 4 town 5 village 2 hamlet 33
+planet2   soil mean 0.102 > 0.049, best tenth 0.287 > 0.129 | people on the land 0.49 x, in towns 0.90 x | places 47 > 49, ways 54 10 > 59 12 | 29 of 47 on their cell, 30 within 3 cells; of the ten largest 8 stand
+          metropolis 0 capital 6 city 0 town 2 village 1 hamlet 37  >  metropolis 0 capital 6 city 2 town 5 village 1 hamlet 36
+
+Where a resource is found, % of the land: label > column (mean of the worlds, then each)
+copper       100 > 100   mean richness 0.105 > 0.107   100>100 100>100 100>100
+tin           31 >  69   mean richness 0.153 > 0.234   43>61 28>62 23>84
+iron          26 >  15   mean richness 0.072 > 0.051   10>15 16>24 51>6
+gold           5 >   5   mean richness 0.006 > 0.013   4>4 3>5 7>6
+salt          21 >  17   mean richness 0.140 > 0.106   22>21 15>14 26>17
+timber        41 >  41   mean richness 0.384 > 0.384   38>38 43>43 43>43
+lead          22 >  13   mean richness 0.062 > 0.032   7>14 14>23 44>1
+silver        12 >  13   mean richness 0.020 > 0.018   7>14 14>23 14>1
+clay          58 >  57   mean richness 0.354 > 0.316   55>55 55>55 64>61
+buildstone    62 >  74   mean richness 0.370 > 0.534   78>68 57>74 51>80
+flint         21 >  11   mean richness 0.127 > 0.063   6>12 13>19 44>0
+obsidian       1 >   1   mean richness 0.006 > 0.006   2>2 0>0 0>0
+gems          14 >   7   mean richness 0.036 > 0.034   7>5 28>7 7>10
+sulfur         1 >   1   mean richness 0.007 > 0.007   3>3 0>0 0>0
+alum          23 >   9   mean richness 0.103 > 0.042   26>13 18>6 25>10
+
+Places that sell and buy, all worlds: label > column
+sells alum 33 > 14, buildstone 65 > 42, clay 102 > 106, copper 35 > 38, flint 57 > 33, gems 14 > 4, gold 4 > 10, iron 59 > 39, lead 58 > 33, salt 26 > 25, silver 38 > 33, timber 78 > 82, tin 29 > 37
+buys alum 106 > 130, buildstone 38 > 36, clay 18 > 25, copper 87 > 88, iron 79 > 104, lead 81 > 61, salt 114 > 120, timber 62 > 61

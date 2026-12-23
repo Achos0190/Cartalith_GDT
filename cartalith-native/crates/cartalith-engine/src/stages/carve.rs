@@ -28,7 +28,8 @@ pub(crate) fn light_block(p: &WorldParams, s: &Settled<'_>, st: &mut GenState) {
 ///
 /// - Reads: `rainfall` (S17's), `resistance_field` (S7's), `stress_field` (the uplift source), `pre` (the rebound's
 ///   reference), `rock`.
-/// - Writes: `field`, and the column when the rock processes are on.
+/// - Writes: `field`; the column when the rock processes are on, and its bed boundary, lifted by the rebound, also with
+///   `rebound_lifts_beds`.
 ///
 /// Skipped where S15 `constructed` the surface (Ruling BY).
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow

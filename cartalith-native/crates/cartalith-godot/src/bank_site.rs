@@ -3219,7 +3219,7 @@ mod tests {
         cartalith_engine::resolve_peak(&mut p);
         let ws = cartalith_engine::generate_terrain(&p);
         let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
-        let civ = crate::compute_civilisation(&ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
+        let civ = crate::compute_civilisation(&ws, gw, gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
         let n = civ.settlements.len();
         let snap = MarketSnap {
             field: ws.field.clone(),
@@ -3271,7 +3271,7 @@ mod tests {
         p.civ.bank_sites = true;
         let ws = cartalith_engine::generate_terrain(&p);
         let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
-        let civ = crate::compute_civilisation(&ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
+        let civ = crate::compute_civilisation(&ws, gw, gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
         let n = civ.settlements.len();
         let snap = || MarketSnap {
             field: ws.field.clone(),

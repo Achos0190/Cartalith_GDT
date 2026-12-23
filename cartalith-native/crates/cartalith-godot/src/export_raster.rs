@@ -2076,7 +2076,7 @@ impl WorldGen {
         };
 
         let grid = (self.gw as usize, self.gh as usize);
-        let f = AtlasFields::build(ws, &self.params, grid, (self.world, self.sea_level, self.map_width_km), self.forced_lake_mask());
+        let f = AtlasFields::build(ws, &self.params, grid, (self.world, self.sea_level, self.map_width_km), self.forced_lake_mask(), self.civ.as_ref().is_some_and(|c| c.rock_column));
         let mut groups = vec![ChannelGroup {
             file: "atlas/habitat.png".into(),
             channels: vec![
@@ -2238,13 +2238,15 @@ struct AtlasFields {
 impl AtlasFields {
     /// Recomputes every field the atlas needs from `ws` and the open world's parameters, grid, `(whole world, sea level, width)`
     /// and forced-lake mask (the struct doc says why they are not stored), in `compute_civilisation`'s call order. Its water is that function's too,
-    /// forced lakes included (Ruling BO; left out, so exported as land, until 2026-12-22: L-05, Ruling LC item 18).
+    /// forced lakes included (Ruling BO; left out, so exported as land, until 2026-12-22: L-05, Ruling LC item 18). `rock_column` is
+    /// [`crate::CivData::rock_column`]: the rock, soil and resources exported are the ones the towns were placed by.
     fn build(
         ws: &cartalith_engine::WorldState,
         p: &cartalith_engine::WorldParams,
         (gw, gh): (usize, usize),
         (world, sea, map_width_km): (bool, f64, f64),
         forced: Option<&[u8]>,
+        rock_column: bool,
     ) -> Self {
         let biome_k = p.civ.biome_k;
 
@@ -2255,7 +2257,7 @@ impl AtlasFields {
         let wb = render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, gw, gh, sea, world, forced, ws.volcanoes.as_deref().map(|v| v.as_slice()), render::LakeBalanceInputs::when(p.lake_balance, p.lake_inflow_fill, Some(&ws.flow_discharge), &ws.temperature));
         let biome = cartalith_civ::build_biome_raster(&wb.classification, &ws.temperature, &ws.rainfall);
         let soil_slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, world);
-        let lithology = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea);
+        let lithology = cartalith_civ::civ_lithology(ws, sea, p.peak_m, rock_column);
         let soil = cartalith_civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
         let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
         let water = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, flow_thresh, world);
@@ -2373,7 +2375,7 @@ mod tests {
     fn a_forced_lake_is_water_in_the_channel_atlas() {
         let p = cartalith_engine::WorldParams::defaults(96, 64, 24601);
         let ws = cartalith_engine::generate_terrain(&p);
-        let atlas = |forced: Option<&[u8]>| AtlasFields::build(&ws, &p, (p.gw, p.gh), (p.world, ws.sea_level, p.map_width_km), forced);
+        let atlas = |forced: Option<&[u8]>| AtlasFields::build(&ws, &p, (p.gw, p.gh), (p.world, ws.sea_level, p.map_width_km), forced, false);
         let plain = atlas(None);
         // A block of dry land: the first 4 x 4 one the generated map has.
         let lake = cartalith_civ::build_biome_raster(&[2], &[10.0], &[0.5])[0];

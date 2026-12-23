@@ -118,7 +118,7 @@ pub(crate) fn params_for(s: &Spec, merge: bool) -> cartalith_engine::WorldParams
 pub(crate) fn civ_for(ws: &cartalith_engine::WorldState, p: &cartalith_engine::WorldParams) -> CivData {
     let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
     compute_civilisation(
-        ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w),
+        ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w),
         None, p.lake_balance, p.lake_inflow_fill,
     )
 }
@@ -1085,7 +1085,7 @@ fn measure_landmarks_on_merged_ways() {
             let p = params_for(&s, merge);
             let c = civ_for(&ws, &p);
             let (rp, corridors, _) =
-                crate::landmark_geology_inputs(&ws, &c, p.gw, p.gh, p.world, ws.sea_level, p.map_width_km);
+                crate::landmark_geology_inputs(&ws, &c, p.gw, p.gh, p.world, ws.sea_level, (p.map_width_km, p.peak_m));
             let pairs = crate::landmark_resource_pairs(&rp);
             let sites: Vec<_> = c.settlements.iter().map(crate::landmark_bridge::settlement_to_site).collect();
             let mut inp = cartalith_civ::landmark::LandmarkInputs::new(

@@ -1,0 +1,21 @@
+control cartalith-engine GREEN ['test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 288 filtered out; finished in 0.14s']
+control cartalith-civ GREEN ['test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1294 filtered out; finished in 0.00s']
+control cartalith-godot GREEN ['test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 1680 filtered out; finished in 1.63s']
+killed: rebound asks only for the processes: a_rebound_lifts_the_beds_with_the_land_when_asked, rebound_lifts_beds_reaches_the_generated_column
+killed: the switch does not reach the gate: rebound_lifts_beds_reaches_the_generated_column
+killed: the cap, cut through or not: column_lithology_is_the_class_of_the_rock_that_lies_open
+killed: any sediment hides the rock: column_lithology_is_the_class_of_the_rock_that_lies_open
+killed: the column is never chosen: a_new_civilisation_is_placed_on_the_rock_that_lies_open
+killed: the column is always chosen: a_new_civilisation_is_placed_on_the_rock_that_lies_open
+killed: the switch is not read: a_kept_civilisation_keeps_the_rock_it_was_placed_on, a_new_civilisation_is_placed_on_the_rock_that_lies_open
+killed: a kept layer follows the switch: a_kept_civilisation_keeps_the_rock_it_was_placed_on
+killed: a world without a column says it has one: a_world_without_a_column_keeps_the_label
+killed: the driver keeps the label: a_new_civilisation_is_placed_on_the_rock_that_lies_open
+killed: the record is not written: the_rock_a_civilisation_was_placed_on_is_saved
+killed: the record is not read: the_rock_a_civilisation_was_placed_on_is_saved
+killed: the trade reads the label: nothing_else_calls_the_older_rock_label
+killed: the army reads the label: nothing_else_calls_the_older_rock_label
+killed: Recompute hands on the switch: the_app_hands_on_the_rock_of_its_open_civilisation
+killed: the layers read the label: the_panel_and_the_layers_read_the_rock_the_civilisation_reads
+killed: the panel reads the label: the_panel_and_the_layers_read_the_rock_the_civilisation_reads
+killed: the wildlife cache misses the rock: wildlife_fingerprint_moves_for_every_input_it_reads

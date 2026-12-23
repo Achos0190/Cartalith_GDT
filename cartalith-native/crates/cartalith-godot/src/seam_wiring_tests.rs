@@ -43,8 +43,8 @@ struct Look {
 /// nothing), and the layers whose every input wraps.
 fn look(ws: &cartalith_engine::WorldState, p: &cartalith_engine::WorldParams, places: &[NamedSettlement]) -> Look {
     let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, true, ws.sea_level, p);
-    let keep = KeptCiv { seed_villages: false, settlements: places.to_vec(), next_tid: 1_000, village_tids: Default::default(), way_tids: Default::default() };
-    let civ = compute_civilisation(ws, p.gw, p.gh, true, p.map_width_km, p.river_density, &p.civ, &[], Some(keep), (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
+    let keep = KeptCiv { rock_column: false, seed_villages: false, settlements: places.to_vec(), next_tid: 1_000, village_tids: Default::default(), way_tids: Default::default() };
+    let civ = compute_civilisation(ws, p.gw, p.gh, true, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], Some(keep), (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
     let base = cartalith_engine::sea_level_base_temps(p);
     let f = sample_bridge::FieldRefs {
         gw: p.gw, gh: p.gh, world: true, sea_level: ws.sea_level, peak_m: p.peak_m, map_width_km: p.map_width_km,
@@ -55,7 +55,7 @@ fn look(ws: &cartalith_engine::WorldState, p: &cartalith_engine::WorldParams, pl
         faction_colors: (0..civ.faction_roster.0.len() as i32).map(|i| civ.faction_rgb(i)).collect(),
         lat_n: p.climate.lat_n, lat_s: p.climate.lat_s, equator_temp: base.0, pole_temp: base.1, tilt_deg: p.planet.axial_tilt_deg, rotation_hours: p.planet.rotation_hours,
         lapse_rate: p.climate.lapse_rate, wind_manual: p.climate.wind_manual, wind_dir_deg: p.climate.wind_dir_deg, press_k: p.climate.press_k, current_k: p.climate.current_k,
-        climate: &p.climate, g: p.planet.g, seed: p.tect.seed, geology: Err("not read by these layers"),
+        climate: &p.climate, g: p.planet.g, seed: p.tect.seed, geology: Err("not read by these layers"), civ_rock_column: false,
     };
     let influence = sample_bridge::territory_influence(&f).expect("two capitals").contested;
     let layers = ["tides", "travel_cost", "water", "rsrc"].map(|id| (id, sample_bridge::debug_raster(&f, id).expect(id).as_chunks().0.to_vec())).to_vec();

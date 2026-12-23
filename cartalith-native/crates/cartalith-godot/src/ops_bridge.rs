@@ -155,9 +155,7 @@ impl WorldGen {
 
         let biome = cartalith_civ::build_biome_raster(&civ.water_bodies, &ws.temperature, &ws.rainfall);
         let soil_slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, world);
-        let lithology = cartalith_civ::build_lithology(
-            &ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea,
-        );
+        let lithology = civ.lithology(ws, sea, self.world_peak_m());
         let soil = cartalith_civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
         let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
         let water_access = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea, flow_thresh, world);

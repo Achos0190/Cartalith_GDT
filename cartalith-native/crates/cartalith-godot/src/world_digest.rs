@@ -270,6 +270,7 @@ fn world_lines(ws: &WorldState) -> Lines {
 /// `place_extras` are hash containers, so they are sorted by key before they are folded in.
 fn civ_lines(civ: &CivData) -> Lines {
     let CivData {
+        rock_column,
         settlements,
         ways,
         sea_routes,
@@ -299,6 +300,7 @@ fn civ_lines(civ: &CivData) -> Lines {
         places: _,
     } = civ;
     let mut d = Lines::new();
+    put(&mut d, "civ.rock_column", rock_column);
     put(&mut d, "civ.settlements", &Dbg(settlements));
     put(&mut d, "civ.ways", &Dbg(ways));
     put(&mut d, "civ.sea_routes", &Dbg(sea_routes));
@@ -411,7 +413,7 @@ fn app_params(gw: usize, seed: i32) -> WorldParams {
 /// no forced lakes.
 fn fresh_civ(p: &WorldParams, ws: &WorldState) -> CivData {
     let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
-    compute_civilisation(ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill)
+    compute_civilisation(ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill)
 }
 
 /// Gives `civ` non-default values in the six fields `civ_merge(Downstream)` moves from the old layer to the
@@ -518,6 +520,7 @@ fn world_digest() {
     println!("KEEP_SEEDED {}", seed_carried_state(&mut fresh));
     let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
     let keep = KeptCiv {
+        rock_column: fresh.rock_column,
         seed_villages: false,
         settlements: fresh.settlements.clone(),
         next_tid: fresh.next_tid,
@@ -526,7 +529,7 @@ fn world_digest() {
     };
     let cultures = fresh.faction_roster.cultures();
     let computed = compute_civilisation(
-        &ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &cultures, Some(keep), (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
+        &ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &cultures, Some(keep), (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
     );
     drop(cultures);
     let (mut civ, rederived) = civ_merge(CivRebuild::Downstream, computed, fresh);

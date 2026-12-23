@@ -246,7 +246,7 @@ fn read(
     seed: i32,
     with_resources: bool,
 ) -> Reading {
-    let mw = MilWorld { civ, ws, gw: GW, gh, world: false, sea: ws.sea_level, map_width_km, seed, river_kind_map: crate::params::defaults().urban_river_kind_map, improved_agrarian_levy: crate::params::defaults().improved_agrarian_levy };
+    let mw = MilWorld { civ, ws, gw: GW, gh, world: false, sea: ws.sea_level, map_width_km, peak_m: crate::params::defaults().peak_m, seed, river_kind_map: crate::params::defaults().urban_river_kind_map, improved_agrarian_levy: crate::params::defaults().improved_agrarian_levy };
     let view = CivView::live(civ);
     let defences = mw.defences_of(&civ.settlements, None);
     let agg = mw.aggregates_of(&view, &defences, with_resources);
@@ -1270,6 +1270,7 @@ fn the_improved_agrarian_levy_switch_reaches_the_app_chain() {
             gh, world: p.world,
             sea: ws.sea_level,
             map_width_km: p.map_width_km,
+            peak_m: p.peak_m,
             seed: 12345,
             river_kind_map: p.urban_river_kind_map,
             improved_agrarian_levy: on,

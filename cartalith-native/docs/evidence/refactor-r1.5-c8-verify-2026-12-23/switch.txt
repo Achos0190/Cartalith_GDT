@@ -1,0 +1,39 @@
+VSW 800 km, a civilisation on the label, Recompute: switch off -> column=false, switch on -> column=false; trade the same under both: true
+VSW 800 km, a civilisation on the column, Recompute: switch off -> column=false, switch on -> column=true; trade the same under both: false
+VSW 800 km, a civilisation on the label, Seed villages: switch off -> column=false, switch on -> column=false; trade the same under both: true
+VSW 800 km, a civilisation on the column, Seed villages: switch off -> column=false, switch on -> column=true; trade the same under both: false
+VSW 800 km, Generate roads on the label, switch false: column=false, trade kept true
+VSW 800 km, Generate roads on the label, switch true: column=false, trade kept true
+VSW 800 km, Generate roads on the column, switch false: column=true, trade kept true
+VSW 800 km, Generate roads on the column, switch true: column=true, trade kept true
+VSW 800 km, saved on the label, opened (switch now false): column=false, geology complete, rock the same true, figures the same true
+VSW 800 km, saved on the label, opened, Recompute: column=false, trade the same true
+VSW 800 km, saved on the column, opened (switch now false): column=true, geology complete, rock the same true, figures the same true
+VSW 800 km, saved on the column, opened, Recompute: column=false, trade the same false
+VSW 800 km, land cells where the towns' class is not the class of the panel's rock: label 18024, column 0
+VSW 400 km, a civilisation on the label, Recompute: switch off -> column=false, switch on -> column=false; trade the same under both: true
+VSW 400 km, a civilisation on the column, Recompute: switch off -> column=false, switch on -> column=true; trade the same under both: false
+VSW 400 km, a civilisation on the label, Seed villages: switch off -> column=false, switch on -> column=false; trade the same under both: true
+VSW 400 km, a civilisation on the column, Seed villages: switch off -> column=false, switch on -> column=true; trade the same under both: false
+VSW 400 km, Generate roads on the label, switch false: column=false, trade kept true
+VSW 400 km, Generate roads on the label, switch true: column=false, trade kept true
+VSW 400 km, Generate roads on the column, switch false: column=true, trade kept true
+VSW 400 km, Generate roads on the column, switch true: column=true, trade kept true
+VSW 400 km, saved on the label, opened (switch now false): column=false, geology complete, rock the same true, figures the same true
+VSW 400 km, saved on the label, opened, Recompute: column=false, trade the same true
+VSW 400 km, saved on the column, opened (switch now false): column=true, geology complete, rock the same true, figures the same true
+VSW 400 km, saved on the column, opened, Recompute: column=false, trade the same false
+VSW 400 km, land cells where the towns' class is not the class of the panel's rock: label 19837, column 0
+VSW 1600 km, a civilisation on the label, Recompute: switch off -> column=false, switch on -> column=false; trade the same under both: true
+VSW 1600 km, a civilisation on the column, Recompute: switch off -> column=false, switch on -> column=true; trade the same under both: false
+VSW 1600 km, a civilisation on the label, Seed villages: switch off -> column=false, switch on -> column=false; trade the same under both: true
+VSW 1600 km, a civilisation on the column, Seed villages: switch off -> column=false, switch on -> column=true; trade the same under both: false
+VSW 1600 km, Generate roads on the label, switch false: column=false, trade kept true
+VSW 1600 km, Generate roads on the label, switch true: column=false, trade kept true
+VSW 1600 km, Generate roads on the column, switch false: column=true, trade kept true
+VSW 1600 km, Generate roads on the column, switch true: column=true, trade kept true
+VSW 1600 km, saved on the label, opened (switch now false): column=false, geology complete, rock the same true, figures the same true
+VSW 1600 km, saved on the label, opened, Recompute: column=false, trade the same true
+VSW 1600 km, saved on the column, opened (switch now false): column=true, geology complete, rock the same true, figures the same true
+VSW 1600 km, saved on the column, opened, Recompute: column=false, trade the same false
+VSW 1600 km, land cells where the towns' class is not the class of the panel's rock: label 14944, column 0
