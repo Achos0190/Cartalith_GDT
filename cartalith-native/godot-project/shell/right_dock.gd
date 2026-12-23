@@ -791,6 +791,9 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 			close_waiting_list()
 		_rebuild())
 	bridge.waiting_changed.connect(_refresh_waiting)
+	bridge.annotations_edited.connect(func():   # a mark was moved, deleted or brought back: its row follows, or is flat
+		if _waiting_on and _places_now() != _waiting_places:
+			_refresh_waiting())
 	app.right_dock.visibility_changed.connect(func():
 		if DccTheme.is_phone() and not app.right_dock.visible:
 			close_waiting_list())
@@ -1153,6 +1156,7 @@ var _waiting_col: VBoxContainer   ## What `RegenerateCards.fill_waiting` writes.
 var _waiting_prev_tab := TAB_INSPECT   ## The tab that comes back at the ✕.
 var _waiting_refused := {}   ## Why a "Put it on the map" did not work, by settlement id; of this world only.
 var _waiting_chosen := ""   ## `RegenerateCards.key` of the row whose place is ringed on the map, or "".
+var _waiting_places := {}   ## Each drawn row's place on the map by its key, as it was drawn (`_places_now`).
 var _waiting_fill_due := false
 var _waiting_landscape := false   ## How the phone was held when the list took its sheet: turned, it takes it again.
 var _waiting_pinned_dock := false   ## The list pinned the tablet's floating dock, so it lets go of it again.
@@ -1735,9 +1739,21 @@ func _fill_waiting() -> void:
 	_waiting_fill_due = false
 	if not _waiting_on or bridge.generating:
 		return
-	if not bridge.regenerate_unfitted().any(func(r): return RegenerateCards.key(r) == _waiting_chosen):
+	_waiting_places = _places_now()
+	if _waiting_places.has(_waiting_chosen):
+		_choose_waiting(_waiting_chosen, _waiting_places[_waiting_chosen])
+	else:
 		_choose_waiting("", Vector2.INF)   # it is on the map now, or gone
 	RegenerateCards.fill_waiting(_waiting_col, bridge, _waiting_refused, _waiting_chosen, _put_waiting, _show_waiting_place, _waiting_k())
+
+## The place on the map of every row that has one, by the row's key.
+func _places_now() -> Dictionary:
+	var out := {}
+	for r in RegenerateCards.shown_rows(bridge.regenerate_unfitted()):
+		var at := RegenerateCards.place_of(bridge, r)
+		if at != Vector2.INF:
+			out[RegenerateCards.key(r)] = at
+	return out
 
 ## FX-08c. "Put it on the map" of settlement `id`.
 func _put_waiting(id: int) -> void:
@@ -1754,7 +1770,7 @@ func _show_waiting_place(r: Dictionary) -> void:
 		return
 	if DccTheme.is_phone():
 		app.phone_lower_right_sheet()   # raised over the map to read, it would hide what was asked for
-	_choose_waiting(RegenerateCards.key(r), at + Vector2(0.5, 0.5))
+	_choose_waiting(RegenerateCards.key(r), at)
 	_refresh_waiting()
 	var vp: ViewportHost = app.viewport
 	if vp.is_3d():
@@ -1768,8 +1784,8 @@ func _show_waiting_place(r: Dictionary) -> void:
 		free.end.x = minf(free.end.x, dock.position.x)   # the tablet's floating dock lies over the map
 	free.position -= vp.global_position
 	for i in 12:   # a guard; two or three steps bring any place clear
-		vp.move_view_to(at.x, at.y, free.get_center())
-		if free.grow(-WAITING_EDGE).has_point(vp.grid_to_view(at.x + 0.5, at.y + 0.5)):
+		vp.move_view_to(at.x - 0.5, at.y - 0.5, free.get_center())   # it centres a cell
+		if free.grow(-WAITING_EDGE).has_point(vp.grid_to_view(at.x, at.y)):
 			return
 		vp.zoom_step(ViewportHost.ZOOM_BUTTON_STEP)
 

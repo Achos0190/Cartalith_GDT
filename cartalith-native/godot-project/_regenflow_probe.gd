@@ -10,6 +10,7 @@ extends Node
 ##             the dock's button opens it again, also after a save and an open
 ##   beside    FX-08c: with the list open the map is zoomed, panned, picked from and built on; a row shows its place; another
 ##             reading, another tab, a collapsed dock and a closed list lose nothing
+##   marks     the rows of icons and points of interest follow their own mark, or show nothing
 ##   fail      a run that fails: the card, the empty map, the question before opening and before closing, and generating
 ##             again brings the project back
 ##   center    "Center landmasses" twice: the question, the offer to regenerate, the shell's own points turned
@@ -31,7 +32,7 @@ const Finger := preload("res://_finger_helper.gd")
 const Cards := preload("res://shell/regenerate_cards.gd")
 const SEED := 24601
 const KM := 800.0
-const LEGS := ["same", "ask", "waiting", "beside", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old"]
+const LEGS := ["same", "ask", "waiting", "beside", "marks", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old"]
 
 var app: Node
 var bridge: EngineBridge
@@ -634,6 +635,53 @@ func beside() -> void:
 func _put_card_away() -> void:
 	if app.context_broker.card != null:
 		app.context_broker.card.hide()
+
+## Checker's faults 1 and 9: the report names an icon by its place in the list, and deleting one deals the places anew.
+func marks() -> void:
+	await _new_world()
+	var g = bridge.world_gen
+	g.load_asset_pack(_arg("--fixtures").path_join("cartalith-assets/tests/fixtures/reference_pack.zip"))
+	for i in 4:   # on towns: dry now
+		var t: Dictionary = g.get_settlements()[i * 3 + 1]
+		g.icon_arm("feature", 0, 1.0, 0.0, 0.0)
+		g.icon_place(t["x"], t["y"])
+		g.poi_add(float(t["x"]), float(t["y"]), "ruin", "Ruin %d" % i)
+	var sea = bridge.param_get("sea_level")
+	bridge.param_set("sea_level", 0.62)
+	bridge.generate(app.new_world_dialog.generate_request())
+	await _idle()
+	if app.right_dock_ctrl.waiting_list_open() == false:
+		app.open_waiting_list()
+		await _frames(10)
+	# Each row's place, asked as a press asks it; the four icons as they were, by the row that names them.
+	var place := func(kind: String) -> Array:
+		return bridge.regenerate_unfitted().filter(func(r): return r["kind"] == kind).map(func(r): return Cards.place_of(bridge, r))
+	var own: Array = bridge.icon_list().map(func(q): return Vector2(q["x"], q["y"]))
+	if not _check("premise: four icons and four ruins under water", own.size() == 4 and place.call("icon") == own and place.call("poi").size() == 4, [own, place.call("icon"), place.call("poi")]):
+		return
+	var hits := func() -> int: return app.right_dock_ctrl._waiting_col.find_children("ShowPlace*", "", true, false).size()
+	var n: int = hits.call()
+	var third: Button = app.right_dock_ctrl._waiting_col.find_children("ShowPlace*", "", true, false).filter(func(b): return b.accessibility_name.contains("Map icon"))[2]
+	await _press(third, "the third icon's row")
+	_check("it rings the third icon, on its point", app.viewport.tool_overlay.place_ring == own[2], [app.viewport.tool_overlay.place_ring, own])
+	bridge.icon_delete(0)
+	await _frames(10)
+	_check("the first icon deleted: its row shows nothing, the others their own", place.call("icon") == [Vector2.INF, own[1], own[2], own[3]], [place.call("icon"), own])
+	_check("and its row is not pressable, the ring stays", hits.call() == n - 1 and app.viewport.tool_overlay.place_ring == own[2], [n, hits.call()])
+	bridge.icon_move(1, own[2].x + 3.0, own[2].y)
+	await _frames(10)
+	_check("the third icon moved: row and ring go with it", place.call("icon")[2] == own[2] + Vector2(3, 0) and app.viewport.tool_overlay.place_ring == own[2] + Vector2(3, 0), [place.call("icon"), app.viewport.tool_overlay.place_ring])
+	bridge.icon_delete(1)
+	await _frames(10)
+	_check("and deleted: no ring without its row", app.viewport.tool_overlay.place_ring == Vector2.INF and app.right_dock_ctrl._waiting_chosen == "", app.viewport.tool_overlay.place_ring)
+	app.undo_last()
+	await _frames(10)
+	_check("brought back by Undo: its row shows it again", place.call("icon")[2] == own[2] + Vector2(3, 0) and hits.call() == n - 1, [place.call("icon"), n, hits.call()])
+	bridge.poi_delete(1)
+	await _frames(10)
+	_check("a ruin deleted: its row shows nothing and is not pressable", place.call("poi")[1] == Vector2.INF and place.call("poi").count(Vector2.INF) == 1 and hits.call() == n - 2, [place.call("poi"), n, hits.call()])
+	app.right_dock_ctrl.close_waiting_list()
+	bridge.param_set("sea_level", sea)
 
 func fail() -> void:
 	await _new_world()

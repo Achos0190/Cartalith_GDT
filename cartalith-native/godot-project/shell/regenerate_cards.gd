@@ -222,23 +222,24 @@ static func fill_waiting(col: VBoxContainer, bridge: EngineBridge, refused: Dict
 static func key(r: Dictionary) -> String:
 	return "%s %s" % [r["kind"], r.get("id", "")]
 
-## Where on the map (in cells) the row's thing is, or stood; `Vector2.INF` when there is no such place: a note, a journey,
-## recorded years, or a waiting settlement from an engine too old to say. Read at the press, because marks move.
+## The point on the map (in cells; a settlement's is the middle of its cell) where the row's thing is, or stood;
+## `Vector2.INF` when there is no such place: a note, a journey, recorded years, a mark that was deleted, or a waiting
+## settlement from an engine too old to say. Read at the press, because marks move.
 static func place_of(bridge: EngineBridge, r: Dictionary) -> Vector2:
 	var id := String(r.get("id", ""))
 	match String(r["kind"]):
 		"place":
-			return _at(r)
+			return _at(r) + Vector2(0.5, 0.5)
 		"town":   # a drawn town whose settlement moved; one whose settlement waits has its own row
 			for s in bridge.settlements():
 				if str(s["tid"]) == id:
-					return _at(s)
+					return _at(s) + Vector2(0.5, 0.5)
 		"poi":
 			for q in bridge.poi_list():
 				if str(q["id"]) == id:
 					return _at(q)
 		"icon":
-			return _at(bridge.icon_get(int(id)))
+			return _at(r)   # `EngineBridge.regenerate_unfitted` finds it: its id is no name
 		"conflict":
 			for c in bridge.conflict_list():
 				if str(c["id"]) == id and not (c["points"] as PackedVector2Array).is_empty():

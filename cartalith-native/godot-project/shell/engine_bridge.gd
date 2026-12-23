@@ -149,7 +149,38 @@ func regenerate_plan(request: Dictionary = {}) -> Dictionary:
 func regenerate_unfitted() -> Array:
 	if generating or not has_world or not _has("regenerate_unfitted"):
 		return []
-	return world_gen.regenerate_unfitted()
+	var rows: Array = world_gen.regenerate_unfitted()
+	if not _unfitted_icons.is_empty():
+		var icons := icon_list()
+		for r in rows:
+			var i := _own_icon(String(r.get("id", "")), icons) if r["kind"] == "icon" else -1
+			if i >= 0:
+				r["x"] = icons[i]["x"]
+				r["y"] = icons[i]["y"]
+	return rows
+
+## The icons the report of the last kept run names, by the id it gives them: their place in the list THEN. Icons have no
+## other name, and deleting, undoing or turning the map deals those places anew, so a row is held to its icon by what it is
+## and where it stands. A row whose icon is gone gets no `x` and `y`, never a neighbour's (FX-08c).
+var _unfitted_icons := {}
+
+## Notes them, at the end of a run and before anything can change the list.
+func _note_unfitted_icons(ok: bool) -> void:
+	_unfitted_icons.clear()
+	if ok and last_run_kept:
+		for r in regenerate_unfitted():
+			if r["kind"] == "icon":
+				_unfitted_icons[String(r["id"])] = icon_get(int(r["id"]))
+
+## Where in `icons` (`icon_list()`) the icon of row `id` is now, or -1. Two of the same art on one spot are one place.
+func _own_icon(id: String, icons: Array) -> int:
+	var own: Dictionary = _unfitted_icons.get(id, {})
+	for i in icons.size() if not own.is_empty() else 0:
+		var q: Dictionary = icons[i]
+		if q["slot"] == own["slot"] and q["family"] == own["family"] and q["set"] == own["set"] \
+				and is_equal_approx(q["x"], own["x"]) and is_equal_approx(q["y"], own["y"]):
+			return i
+	return -1
 
 ## Puts the waiting settlement `id` back on the map (`WorldGen.civ_put_on_map`): `{ok, reason?, index?}`. Roads and borders
 ## are stale afterwards, as after any new settlement.
@@ -411,6 +442,7 @@ func _ready() -> void:
 	sculpt_draft_changed.connect(_on_draft_for_generate_lock)
 	world_loaded.connect(generate_lock_changed.emit)
 	generation_finished.connect(func(_ok: bool): generate_lock_changed.emit())
+	generation_finished.connect(_note_unfitted_icons)   ## before `waiting_changed`, whose listeners read the rows
 	world_loaded.connect(waiting_changed.emit)
 	generation_finished.connect(func(_ok: bool): waiting_changed.emit())
 	_town_rev_api = world_gen.has_method("town_layouts_rev")
@@ -3805,6 +3837,8 @@ func center_landmasses() -> Dictionary:
 	world_about_to_move.emit()
 	var r: Dictionary = world_gen.center_landmasses()
 	if bool(r.get("ok", false)) and int(r.get("offset", 0)) != 0:
+		for q in _unfitted_icons.values():
+			q["x"] = fposmod(q["x"] - float(r["offset"]), float(grid_size().x))
 		world_turned.emit(int(r["offset"]))
 		world_loaded.emit()
 	return r
@@ -8086,7 +8120,13 @@ func icon_move(index: int, gx: float, gy: float) -> bool:
 	if generating or not _has("icon_move"):
 		return false
 	mark_world_dirty()
+	var moved := []   ## the waiting list's rows of this icon go with it
+	if not _unfitted_icons.is_empty():
+		var icons := icon_list()
+		moved = _unfitted_icons.keys().filter(func(id): return _own_icon(id, icons) == index)
 	var r: bool = world_gen.icon_move(index, gx, gy)
+	for id in moved:
+		_unfitted_icons[id] = icon_get(index)
 	_annotations_edited()
 	return r
 
