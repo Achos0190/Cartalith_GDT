@@ -1,0 +1,19 @@
+18:58:52 HEAD 3468edb0f, uncommitted under crates: 0
+18:59:22 cartalith-hydrology: 94 passed, 0 failed, 0 ignored in 3 binaries
+18:59:42 cartalith-terrain: 644 passed, 0 failed, 0 ignored in 6 binaries
+19:03:15 cartalith-engine: 436 passed, 0 failed, 13 ignored in 22 binaries
+19:06:33 cartalith-civ: 1617 passed, 0 failed, 33 ignored in 16 binaries
+19:07:50 cartalith-knowledge: 100 passed, 0 failed, 1 ignored in 3 binaries
+19:16:12 cartalith-godot: 2568 passed, 0 failed, 207 ignored in 18 binaries
+19:16:48 stage graph with trace: 15 passed, 0 failed, 0 ignored in 1 binaries
+19:19:25 stage references, both orders: 13 passed, 0 failed, 0 ignored in 1 binaries
+19:19:31 GT-switch, lines that are not merge8's: > WorldParams.collapse_below_sea: false > WorldParams.collapse_below_sea: false 
+19:23:30 GT-bench CPU: DIGEST terrain=0ea1661af214cc3c civ=6d83c248aadf3130 settlements=45 ways=65 gpu_stages_used=[]
+19:24:01 GT-bench planet: DIGEST terrain=68d03a925841ffea civ=e6e8aba29fe95e0a settlements=52 ways=76 gpu_stages_used=[]
+19:24:42 GT-bench GPU: DIGEST terrain=2a03108bf9bb0eef civ=e5c247c04553aad8 settlements=44 ways=59 gpu_stages_used=["plate_assignment", "base_field_blur"]
+19:25:13 GT-lod, export, info: digest-of-digests 259b8aedebdbbf44 digest-of-digests f2b53354744fe1e3 digest-of-digests dd24cce54575b57a 
+19:25:38 GT-world: 1904 lines; against merge8's:  7 > WDIG|params.collapse_below_sea 
+19:30:28 GT-base: 7 passed, 0 failed, 0 ignored in 1 binaries 5 passed, 0 failed, 0 ignored in 1 binaries
+19:50:40 GT-coast: 0 of 90 differ
+19:51:35 clippy exit 0, 986 warnings, 1 lines with error
+19:51:36 done
