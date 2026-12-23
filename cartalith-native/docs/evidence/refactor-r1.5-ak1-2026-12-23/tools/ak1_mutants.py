@@ -4,7 +4,7 @@ ROOT='C:/cw/exitc/cartalith-native/crates/cartalith-godot/src/'
 M={
  'm1_key_ignores_land': ('lib.rs', '            land,\r\n            // `world_key_state`, not `save_state`', '            0u64,\r\n            // `world_key_state`, not `save_state`', 'probe'),
  'm2_cache_ignores_height_version': ('lib.rs', 'let at = (self.world_epoch, height);', 'let at = (self.world_epoch, 0 * height);', 'probe'),
- 'm3_digest_drops_odd_tail': ('bake_bridge.rs', 'if let [last] = pairs.remainder() {', 'if let [last] = &pairs.remainder()[..0] {', 'test'),
+ 'm3_digest_drops_odd_tail': ('bake_bridge.rs', 'if let [last] = rest {', 'if let [last] = &rest[..0] {', 'test'),
  'm4_chunks_folded_unordered': ('bake_bridge.rs', 'fold(field.len() as u64, |acc, c| (acc ^ c).wrapping_mul(DIGEST_MUL).rotate_left(29))', 'fold(field.len() as u64, |acc, c| acc.wrapping_add(c))', 'test'),
  'm5_signature_omits_land': ('bake_bridge.rs', 'world, origin, format!("{land:016x}"), params_state', 'world, origin, format!("{:016x}", 0u64 * land), params_state', 'test'),
  'm6_digest_by_value': ('bake_bridge.rs', 'u64::from(p[0].to_bits()) | (u64::from(p[1].to_bits()) << 32)', 'u64::from((p[0] + 0.0).to_bits()) | (u64::from((p[1] + 0.0).to_bits()) << 32)', 'test'),
