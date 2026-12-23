@@ -1,0 +1,6 @@
+# with the texts
+  FAIL the engine flags the seven kinds whose scorer reads the viewshed   got=10 want=7
+_landmark_probe: 1 FAILURE(S)
+# c5bb7b95e's shell and probe
+  FAIL the engine flags the seven kinds whose scorer reads the viewshed   got=10 want=7
+_landmark_probe: 1 FAILURE(S)

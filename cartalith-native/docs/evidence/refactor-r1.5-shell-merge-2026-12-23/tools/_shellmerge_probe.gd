@@ -333,3 +333,23 @@ func behind() -> void:
 	_note("behind other ground %d, in sight %d, not on the view %d; %s" % [hidden.size(), seen, none, hidden.slice(0, 5)])
 	app.viewport.set_3d(false)
 	rd.close_waiting_list()
+
+## `_waitverify_probe`'s press after the planner that did not arrive on the desktop, windowed: what lies over the dock then?
+func afterplanner() -> void:
+	await _waiting()
+	app.open_journey_planner()
+	await _frames(40)
+	var wins := func() -> Array: return _vp.find_children("*", "Window", true, false).filter(func(w): return w.visible).map(func(w): return "%s '%s' %s %s exclusive %s" % [w.name, w.title, w.position, w.size, w.exclusive])
+	_note("planner open: %s; dock %s" % [wins.call(), _rect(app.right_dock)])
+	if app.journey_planner_view.has_method("close"):
+		app.journey_planner_view.close()
+	app.select_domain_mode("world", "a")
+	await _frames(20)
+	_note("after close(): %s" % [wins.call()])
+	await _press(_hits()[0], "a row, the planner's window as it is now")
+	for w in _vp.find_children("*", "Window", true, false):
+		if w.visible:
+			w.hide()
+	await _frames(10)
+	await _press(_hits()[1], "a row with no window open")
+	rd.close_waiting_list()
