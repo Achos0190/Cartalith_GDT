@@ -628,6 +628,9 @@ pub(crate) fn remap_land(
 /// - Writes: `field`, `volcanic_field`, the table's caldera rows, and the returned supervolcano site, whose own row S23a
 ///   writes.
 ///
+/// - With `collapse_below_sea` it also returns the caldera floors that fell under the sea, each cell with its height before (C-9), for S24,
+///   and takes them out of `held`, S12's land that S24 holds above the sea. Without, the list is empty and `held` is not touched.
+///
 /// After the sea level and the remap, so no coast moves through the solve; before the geology column and erosion, which
 /// act on them as on every edifice. R1.5's C-5 ages both.
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
@@ -639,9 +642,10 @@ pub(crate) fn old_volcano_kinds(
     plates: &[Plate],
     base_raw: &[f32],
     mut volcano_trace: Option<&mut cartalith_terrain::VolcanoTrace>,
+    held: Option<&mut Vec<bool>>,
     field: &mut [f32],
     volcanic_field: &mut [f32],
-) -> Option<cartalith_terrain::volcano_kinds::SuperSite> {
+) -> (Option<cartalith_terrain::volcano_kinds::SuperSite>, Vec<(usize, f32)>) {
     let (gw, gh) = (p.gw, p.gh);
     // LC-32: as the stamps of S8.
     let wrap = p.world && p.seam_fit;
@@ -656,6 +660,8 @@ pub(crate) fn old_volcano_kinds(
     // after the geology column has read the stamped rows (so the column
     // reads exactly the rows it read before the ruling).
     let mut super_site: Option<cartalith_terrain::volcano_kinds::SuperSite> = None;
+    // C-9: the ground before any collapse, for the floors that fall under the sea.
+    let before = (p.collapse_below_sea && volcano_trace.is_some()).then(|| field.to_vec());
     if let Some(t) = volcano_trace.as_mut() {
         let cell_km = p.map_width_km / gw as f64;
         let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
@@ -674,6 +680,13 @@ pub(crate) fn old_volcano_kinds(
             super_site = Some(s);
         }
     }
+    let mut floors = Vec::new();
+    if let (Some(before), Some(t)) = (before, volcano_trace.as_ref()) {
+        floors = cartalith_terrain::volcano_kinds::calderas_below_the_sea(gw, gh, field, &before, &t.edifices, super_site.as_ref(), sea_level, wrap);
+        if let Some(held) = held {
+            floors.iter().for_each(|f| held[f.0] = false);
+        }
+    }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S13 old volcano kinds", "field" => field, "volcanic_field" => volcanic_field, "super_site" => format!("{super_site:?}"), "edifices" => format!("{:?}", volcano_trace.as_ref().map(|t| &t.edifices)));
-    super_site
+    (super_site, floors)
 }

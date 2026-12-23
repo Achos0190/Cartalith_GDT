@@ -69,7 +69,7 @@
 use crate::{edifice_shape, Edifice, EdificeKind, PlacedEdifice, VolcanicSetting};
 use crate::volcano_age;
 use crate::volcano_attr::{activity, years, Activity};
-use cartalith_jsmath::js_atan2;
+use cartalith_jsmath::{js_atan2, js_cos, js_sin};
 
 // ===========================================================================
 // Caldera with a resurgent dome
@@ -225,6 +225,59 @@ pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mu
         e.crater = new_crater;
     }
     rep
+}
+
+/// **The caldera floors under the sea** (C-9, `WorldParams::collapse_below_sea`): each cell inside a caldera's rim that
+/// [`reprofile_calderas`] or [`stamp_supervolcano`] lowered to the sea or under it, with its height before. In cell order, each once.
+///
+/// `before` is the field those two were handed. A flank outside the rim that sank a few metres with the same collapse is not in it:
+/// that is coast, which the coast hold keeps (Ruling IH). Moves nothing; [`settle_calderas`] does.
+#[allow(clippy::too_many_arguments)] // the two stamps' own scalars and grids
+pub fn calderas_below_the_sea(gw: usize, gh: usize, field: &[f32], before: &[f32], edifices: &[PlacedEdifice], site: Option<&SuperSite>, sea: f64, wrap: bool) -> Vec<(usize, f32)> {
+    // Every rim as an ellipse: centre, half-axes, angle.
+    let rim = edifice_shape(EdificeKind::Strato).rim;
+    let rims = edifices.iter().filter(|e| is_caldera_cone(e)).map(|e| (e.cx, e.cy, e.r * rim, e.r * rim, 0.0)).chain(site.map(|s| (s.cx, s.cy, s.a, s.b, s.angle)));
+    let mut inside = vec![false; gw * gh];
+    for (cx, cy, a, b, angle) in rims {
+        let (ca, sa) = (js_cos(angle), js_sin(angle));
+        for y in (cy - a).ceil().max(0.0) as usize..=(cy + a).floor().clamp(0.0, gh as f64 - 1.0) as usize {
+            for at in (cx - a).ceil() as i64..=(cx + a).floor() as i64 {
+                let (dx, dy) = (at as f64 - cx, y as f64 - cy);
+                if ((dx * ca + dy * sa) / a).powi(2) + ((dy * ca - dx * sa) / b).powi(2) < 1.0
+                    && let Some(x) = column(at, gw, wrap)
+                {
+                    inside[y * gw + x] = true;
+                }
+            }
+        }
+    }
+    (0..gw * gh).filter(|&i| inside[i] && f64::from(field[i]) <= sea && field[i] < before[i]).map(|i| (i, before[i])).collect()
+}
+
+/// The depth under the sea that no caldera floor reaches, metres ([`settle_calderas`]). Judgement at the upper end of flooded calderas
+/// and caldera lakes: Krakatoa about 250 m, Santorini's north basin about 390 m, Toba's lake 505 m, Crater Lake 594 m deep (recalled,
+/// not looked up for this step). Submarine calderas lie deeper, on cones that never were land.
+pub const CALDERA_SEA_DEPTH_M: f64 = 600.0;
+
+/// **Gives the floors of [`calderas_below_the_sea`] a real caldera's depth** (C-9): `d` metres under the sea become
+/// `d * D / (d + D)`, `D` = [`CALDERA_SEA_DEPTH_M`]. Nearly `d` for a shallow floor, never `D`, and never out of order, so the
+/// resurgent dome and the wall keep their place.
+///
+/// **Why.** The collapse takes the drop of the cone as it was stamped, but by then the ground has been pressed under the world's ceiling
+/// and levelled (S10, S12), and cones stand on each other, so each takes its drop from the same ground: floors lay 5 km under the sea
+/// in the median and nearly 8 km at most (archipelago 24601). While the coast hold lifted them, nobody saw it.
+///
+/// Must never: move a cell that stands above the sea by now; raise one to the sea or over it; raise a sea floor over what it was
+/// before the collapse; lower any.
+pub fn settle_calderas(field: &mut [f32], floors: &[(usize, f32)], sea: f64, m_per_unit: f64) {
+    for &(i, before) in floors {
+        let d = (sea - f64::from(field[i])) * m_per_unit;
+        let v = (sea - d * CALDERA_SEA_DEPTH_M / (d + CALDERA_SEA_DEPTH_M) / m_per_unit).min(f64::from(before)) as f32;
+        // The second half: a floor a hair under the sea must not be rounded up over it.
+        if d > 0.0 && f64::from(v) <= sea {
+            field[i] = v.max(field[i]);
+        }
+    }
 }
 
 // ===========================================================================
@@ -1261,6 +1314,50 @@ mod tests {
     /// An edifice of `kind` and `setting` at (cx, cy) with radius `r` cells, height 0.2, age 0.1 and the given age in years; no crater and no rift bearing.
     fn ed(kind: EdificeKind, setting: VolcanicSetting, years: f64, cx: f64, cy: f64, r: f64) -> PlacedEdifice {
         PlacedEdifice { setting, cx, cy, r, h: 0.2, kind: Some(kind), age: 0.1, years: Some(years), crater: None, rift_bearing: None }
+    }
+
+    /// Protects (C-9): which cells are a caldera's floor under the sea: inside a rim (0.24 of the cone's radius: 7.2 cells here), lowered, at or
+    /// under the sea now. Not the flank that sank outside the rim, not a young cone, not a cell the collapse left alone, and each once where two calderas
+    /// share it. Over a planet's date line with `wrap` and not without; a supervolcano by its own turned ellipse.
+    /// MUTATIONS: `< 1.0` as `< 2.0`; `is_caldera_cone(e)` as `true`; `field[i] < before[i]` left out; `wrap` as `false`; `sa` as `-sa`; red.
+    #[test]
+    fn calderas_below_the_sea_are_found_inside_their_rims() {
+        let old = |cx: f64| ed(EdificeKind::Strato, VolcanicSetting::Arc, 50_000.0, cx, 48.0, 30.0);
+        let (before, sunk) = (vec![0.6f32; GW * GH], vec![0.3f32; GW * GH]);
+        let find = |rows: &[PlacedEdifice], site, wrap| calderas_below_the_sea(GW, GH, &sunk, &before, rows, site, SEA, wrap);
+        let one = find(&[old(48.0)], None, false);
+        assert_eq!(one.len(), 161, "the cells less than 7.2 from the middle");
+        assert!(one.iter().all(|&(i, b)| b == 0.6 && ((i % GW) as f64 - 48.0).hypot((i / GW) as f64 - 48.0) < 7.2));
+        assert_eq!(find(&[old(48.0), old(48.0)], None, false), one, "a cell of two calderas once");
+        assert!(find(&[ed(EdificeKind::Strato, VolcanicSetting::Arc, 9_000.0, 48.0, 48.0, 30.0)], None, false).is_empty(), "a young cone");
+        let cut = find(&[old(1.0)], None, false);
+        let whole = find(&[old(1.0)], None, true);
+        assert_eq!((whole.len(), whole.iter().filter(|c| c.0 % GW < 48).count()), (161, cut.len()), "the date line");
+        let site = SuperSite { cx: 48.0, cy: 48.0, a: 20.0, b: 5.0, angle: std::f64::consts::FRAC_PI_4, by_rule: true, parent: None };
+        let long: Vec<usize> = find(&[], Some(&site), false).iter().map(|c| c.0).collect();
+        assert!(long.contains(&(58 * GW + 58)) && !long.contains(&(38 * GW + 58)), "the long axis runs down and right");
+        let mut f = sunk.clone();
+        (f[48 * GW + 48], f[48 * GW + 49]) = (0.5, 0.6);
+        let mut b = before.clone();
+        b[48 * GW + 47] = 0.3;
+        assert_eq!(calderas_below_the_sea(GW, GH, &f, &b, &[old(48.0)], None, SEA, false).len(), 158, "above the sea, untouched, already as low");
+    }
+
+    /// Protects (C-9): the depth of such a floor, against literals: 600 m become 300, 5 400 become 540, 3 become 2.985, never 600 or more, the deeper stays the
+    /// deeper; a sea floor that lay at 1 000 m goes back there and not above; a cell above the sea by now, and one not listed, stay.
+    /// MUTATIONS: `d / (d + D)` without the `D *`; `.min(before)` left out; `d > 0.0` left out; red.
+    #[test]
+    fn a_caldera_floor_gets_a_real_calderas_depth() {
+        let at = |m: f64| (SEA - m / MPU) as f32;
+        let deep = [600.0, 5_400.0, 3.0, 5_400.0, -20.0, 5_400.0, 2_500.0];
+        let mut f: Vec<f32> = deep.iter().map(|&m| at(m)).collect();
+        let last = f[6];
+        settle_calderas(&mut f, &[(0, 0.6), (1, 0.6), (2, 0.6), (3, at(1_000.0)), (4, 0.6), (5, at(100.0))], SEA, MPU);
+        let got: Vec<f64> = f.iter().map(|&h| (SEA - f64::from(h)) * MPU).collect();
+        for (g, want) in got.iter().zip([300.0, 540.0, 2.985, 1_000.0, -20.0, 540.0, 2_500.0]) {
+            assert!((g - want).abs() < 0.01, "{got:?}");
+        }
+        assert!(f[6] == last);
     }
 
     /// Protects: the caldera age rule against literals: an arc stratocone at

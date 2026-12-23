@@ -24,5 +24,6 @@ mod non_square_pipeline;
 mod peak_f29;
 mod seam_fit;
 mod vector_features_real_world;
+mod caldera_sea;
 mod volcano_ages;
 mod volcano_record;

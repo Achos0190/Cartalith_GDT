@@ -54,10 +54,11 @@ ALLOWED STALE VALUES: product <- input | order | step that ends it | reason
     orogen_belt <- field | both | stays | as belt_weight
     uplift_env <- field | both | stays | as belt_weight: where the belt stands, the stream power's uplift pattern (RX-05); it is the substrate's envelope and is read, when `stream.uplift` is not 0, by erosion that moves the land under it
     cb7_rock <- field | both | stays | the belt's own beds and the cut made in them, taken by depth, cell by cell, before anything else moved the land
-    land_at_remap <- field | both | stays | its purpose: it remembers which land the coast hold must keep (Ruling IH). So land the ice cuts below the sea is lifted back and no fjord opens; the owner fixes that after the refactor (Ruling LC item 22)
+    land_at_remap <- field | both | stays | its purpose: it remembers which land the coast hold must keep (Ruling IH). What a caldera's collapse took below the sea is taken out of it by S13 (C-9, `collapse_below_sea`). Land the ice cuts below the sea is still lifted back, at most 8 cells of a world and 1 m deep: that is not what keeps fjords from opening (Ruling LC item 22)
     land_at_remap <- volcanic_field | both | stays | the same mask; the remap reads the volcanoes only to protect them
     open_sea <- field | both | stays | the sea as S22 finds it: S22 fills hollows and leaves the open sea alone, and a dome or a maar after it moves a few cells; S23d takes only the cells still under the sea level
     super_site <- field | both | stays | where the supervolcano was placed
+    caldera_floors <- field | both | stays | its purpose: which cells a caldera took below the sea, and how high they stood; S24 looks at each cell's height again
     impact_field <- field | both | stays | where a crater was placed
     crater_relief <- field | both | stays | what each crater added to the ground, taken as it struck so that S12 can put it back on the levelled ground (CO-10); only under `crater.own_age`
     volcanic_field <- field | both | stays | where an edifice was placed; lithology, the pit fill and the table read it as that (section 4.5)
@@ -141,6 +142,7 @@ new order true adds its line; one that breaks a line has broken the reason, and 
     S20b glacial < S22 late belt breach | both | the ice leaves closed hollows in the belts, which the breach drains (Ruling CU)
     S21 edifice pit fill < S23b late kinds | both | a maar is a hole on purpose; the fill would close it
     S22 late belt breach < S23b late kinds | both | a maar is a hole on purpose; the breach would drain it
+    S13 old volcano kinds < S24 coast hold | both | the hold lets the floors of the calderas that fell below the sea go, and gives them their depth (C-9)
     S12 land remap < S24 coast hold | both | the hold keeps the land the remap knew as land (Ruling IH)
     S23a supervolcano row < S23b late kinds | both | a dome or maar is refused on a bigger edifice's summit, which the row records
     S23a supervolcano row < S23d dry active craters | both | whether a crater is active is read off its row, and the supervolcano's says it is quiet

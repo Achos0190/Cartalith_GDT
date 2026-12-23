@@ -2196,6 +2196,15 @@ pub struct WorldParams {
     /// **Off here, on in every world of the app since 2026-12-23**, as [`Self::seam_fit`]. It moves few regions: one of 40 at 400 km in
     /// the check, by 8 to 10 cells (seed 105887, 90 % land).
     pub largest_sea_open: bool,
+    /// **A caldera that collapses below the sea stays there** (`REFACTOR_PLAN.md` C-9). The coast hold (S24) sets land that has since sunk
+    /// one metre above the sea, so that erosion does not eat the coast (Ruling IH). It read "land" before the calderas were cut (S13), so
+    /// a caldera whose floor fell below the sea came back as a flat plain. On, such a floor is let go
+    /// and lies as deep as a flooded caldera does (at most 600 m, `volcano_kinds::settle_calderas`): a bay where its rim is breached,
+    /// and a lake with its floor below the sea where the rim stands.
+    ///
+    /// **Off here and in the app until its switch-on** (policy D-2: it moves worlds). No `PARAMS` row until then. Without
+    /// `hypsometry_earth` there is no hold and without `volc.kind_caldera` or a supervolcano no collapse, so the parity path is the same.
+    pub collapse_below_sea: bool,
     pub tect: TectonicParams,
     pub volc: VolcanismParams,
     pub crater: CraterParams,
@@ -2390,6 +2399,7 @@ impl WorldParams {
             rebound_lifts_beds: false,
             seam_fit: false,
             largest_sea_open: false,
+            collapse_below_sea: false,
             tect: TectonicParams {
                 seed,
                 plates: 14,
@@ -4467,9 +4477,9 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     let crater_relief = relief::craters(p, &sea, belt_weight.as_deref(), &mut field, &mut impact_field);
     let (world_top, early_sea) = relief::ceiling(p, &sea, &mut field);
     let sea_level = relief::settle_sea_level(p, &sea, early_sea, &field);
-    let land_at_remap =
+    let mut land_at_remap =
         relief::remap_land(p, sea_level, sea.causal_sea, belt_weight, belt_rock.is_some(), &volcanic_field, crater_relief, &mut field);
-    let super_site = relief::old_volcano_kinds(
+    let (super_site, caldera_floors) = relief::old_volcano_kinds(
         p,
         sea_level,
         world_top,
@@ -4477,6 +4487,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         &plates,
         &base_raw,
         volcano_trace.as_mut(),
+        land_at_remap.as_mut(),
         &mut field,
         &mut volcanic_field,
     );
@@ -4520,6 +4531,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         causal_sea: sea.causal_sea,
         volcanic_field: &volcanic_field,
         super_site: super_site.as_ref(),
+        caldera_floors: &caldera_floors,
         base_raw: &base_raw,
     };
     let tail = if p.causal_tail { tails::tail_causal } else { tails::tail_reference };

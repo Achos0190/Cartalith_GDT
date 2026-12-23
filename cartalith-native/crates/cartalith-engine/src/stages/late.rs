@@ -246,7 +246,11 @@ pub(crate) fn lava_benches(p: &WorldParams, sea_level: f64, volcanoes: Option<&A
 /// runs). Writes `field`. In the reference's order the last field writer, where it can lift a carved river cell. In the causal
 /// order the river carve follows it: that never takes land under the sea (`carve_channel_network`'s `CARVE_LAND_MARGIN`), so the
 /// coast stays held and no river cell is lifted (I-10).
-pub(crate) fn coast_hold(p: &WorldParams, sea_level: f64, land_at_remap: Option<Vec<bool>>, field: &mut [f32]) {
+///
+/// The hold is there against the passes that must not drown the coast, not against a caldera that rightly fell below the sea: S13 took
+/// its floor, `caldera_floors`, out of `land_at_remap`, and it is settled at a real caldera's depth here (C-9). Here and not where
+/// it fell, so that every stage between reads the ground it always read, and no other land moves but by the rivers.
+pub(crate) fn coast_hold(p: &WorldParams, sea_level: f64, land_at_remap: Option<Vec<bool>>, caldera_floors: &[(usize, f32)], field: &mut [f32]) {
     // Ruling IH keeps the coastline: the remap lowers the coastal fringe to tens of metres, and the
     // carve and erosion passes then cut 200-850 of its cells per world under the sea (measured
     // 2026-11-29 on `peak_refit_harness::measure_height_distribution`'s 32 worlds: all but a handful
@@ -258,6 +262,7 @@ pub(crate) fn coast_hold(p: &WorldParams, sea_level: f64, land_at_remap: Option<
             *h = lift;
         }
     }
+    cartalith_terrain::volcano_kinds::settle_calderas(field, caldera_floors, sea_level, p.peak_m / (1.0 - sea_level).max(1e-6));
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S24 coast hold", "field" => field);
 }
 

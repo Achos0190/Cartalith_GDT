@@ -147,7 +147,7 @@ pub(crate) fn tail_reference(
     late::flood_basalt_row(p, s.sea_level, s.base_raw, &st.field, &mut st.volcanoes);
     late::dry_active_craters(p, s.sea_level, st.volcanoes.as_ref(), open_sea.as_deref(), &mut st.field);
     late::lava_benches(p, s.sea_level, st.volcanoes.as_ref(), &mut st.field);
-    late::coast_hold(p, s.sea_level, land_at_remap, &mut st.field);
+    late::coast_hold(p, s.sea_level, land_at_remap, s.caldera_floors, &mut st.field);
 }
 
 /// **The causal order** (`CAUSAL_ORDER_DESIGN.md` §4.2, stages 16 to 26, as `FR1.md` §2.3 h corrects it; owner Ruling LC items
@@ -237,7 +237,7 @@ pub(crate) fn tail_causal(
     let vents = late::vent_ground(ground, &st.field);
     late::dry_active_craters(p, s.sea_level, st.volcanoes.as_ref(), open_sea.as_deref(), &mut st.field);
     late::lava_benches(p, s.sea_level, st.volcanoes.as_ref(), &mut st.field);
-    late::coast_hold(p, s.sea_level, land_at_remap, &mut st.field);
+    late::coast_hold(p, s.sea_level, land_at_remap, s.caldera_floors, &mut st.field);
     // Today's rivers, on the finished land: the last to move it (I-1).
     crate::progress::advance(crate::progress::HYDROLOGY);
     if p.carve_rivers {
