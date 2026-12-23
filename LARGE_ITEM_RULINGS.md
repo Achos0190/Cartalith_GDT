@@ -3536,6 +3536,9 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     `civ.border_friction` 0, Ctrl+R keeps a project's own rules, the offer at opening came once, and the setting had left Search (item 43).
     Coordinator's reading, not asked of the owner: rules in plain groups, all ticked at first, the choice remembered in the project; words
     and pictures come to the owner before it goes live.
+56. **A religion layer on the map, now** (owner, 2026-12-24: "a way to visualize the religious spread/dominance"; on waiting until after the
+    weekly reset: "I think itll fit now"). Named to the owner: colour for the leading religion of an area, its strength for how dominant it
+    is, mixed areas that do not rely on colour alone, a legend and the year shown. Pictures first.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
