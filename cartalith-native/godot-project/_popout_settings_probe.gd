@@ -419,12 +419,16 @@ func _session() -> void:
 	_step("boot")
 	_bridge.generate({"seed": 9137, "width_km": 1200.0, "grid_w": 256, "grid_h": 192, "archetype": "", "villages": true})
 	var polls := 0
+	var told := false
 	while _bridge.generating:
 		await get_tree().create_timer(0.25).timeout
 		polls += 1
-		if DisplayServer.get_window_list().size() != 1:
+		## A wrong window count is recorded once and the wait goes on: the old `break` here left the loop at the first look on the
+		## tablet and the phone form, before the world existed, so every later step ran against a world still being made
+		## (checker's finding of 2026-12-23, R48).
+		if not told and DisplayServer.get_window_list().size() != 1:
+			told = true
 			_step("during generate")
-			break
 	_step("generate")
 	await _settle(10)
 	if _app.open_project_dialog:
