@@ -1,0 +1,14 @@
+cbr-faction_desktop_new: PASS exit=0 wall=18s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS faction '' over 'Aurelia': engine has 'Aurelia', 'Veldmark', 'Korrath', 'Sythe Dominion', 'Mirelle', 'Draumr League'
+  MEAS faction '  ' over 'Aurelia': engine has 'Aurelia', 'Veldmark', 'Korrath', 'Sythe Dominion', 'Mirelle', 'Draumr League'
+  MEAS faction Currency_name '-5x': field now '-5x' saved=true
+  MEAS faction Currency_symbol '-5x': field now '-5x' saved=true
+  MEAS faction Currency_rate '-5x': field now '' saved=true
+  MEAS faction Tariff_2 '-5x': field now '' saved=true
+  MEAS faction Currency_name '-5x': field now '-5x' saved=true
+  MEAS faction Currency_symbol '-5x': field now '-5x' saved=true
+  MEAS faction Currency_rate '-5x': field now '' saved=true
+  MEAS faction Tariff_2 '-5x': field now '' saved=true
+  RESULT PASS  checks=3 fails=0 
+   ended 1798005561.0 library pictures on disk 0

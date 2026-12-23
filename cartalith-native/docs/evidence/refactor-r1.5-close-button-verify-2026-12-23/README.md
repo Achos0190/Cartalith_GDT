@@ -79,3 +79,36 @@ note with the x during a run. The assistant window. The blocking beside the Data
 The frame in which the busy question makes way for the ordinary one: both happen between two looks at the system's messages, so no close can land there (by reading).
 
 Files: `tools/run.py` (one leg), `runm.py` (builder's probe on the merged tree), `reg.py` (neighbours), `mut.py`.
+
+# Second look (2026-12-23), at `r1.5-close-button` 6a612405e
+
+Only what changed after the first look. Probe: `_closebutton_recheck_probe.gd`; "before" is the builder's copy without his later commits. Lines: `logs/recheck/`.
+
+**Verdict: MERGE AFTER fault 9 is mended.** Faults 1, 2, 3, 4, 5, 7 and 8 above are cured. The cure of 3 made a worse one.
+
+## Faults
+
+9. **New, the worst of both looks: after Ctrl+S the user's typing becomes commands, and can delete a town.** `_commit_typed_text` runs on every save and takes the
+   cursor out of the field, so the next keys go to the shell. Steps (leg `typedel`): CIVIL, select a town, Edit, type in its name, Ctrl+S, Delete to correct a letter, Enter to
+   finish. Delete opens "Delete place?", Enter says yes: 220 towns become 219, and Undo does not bring it back. Before: the letter is corrected, 220 towns. Also (leg
+   `typing`, desktop and tablet): "m" takes the Measure tool, "q" opens the cartwheel, letters are lost. The same for a conflict's name and a label's text.
+   **Tried in a throwaway copy, one run each:** `if then.is_valid(): _commit_typed_text()` in `_write_project_busy`, so only where something follows the save (both exits do). 220 towns
+   stay, the cursor stays, and the builder's leg `save` is still green. A plain Ctrl+S then leaves typed text out of the file, as it always did.
+10. **New, small.** The export sentence stays in an open question after the export has ended or was cancelled ("is still being exported"). Asked again it is gone.
+11. **Older, found on the way, not this lane's: after File > Close project the asset library is no longer written to disk** for the rest of the session. Steps (leg `closelib`): close the
+    project, add 5 pictures, wait 6 s: 0 on disk, on the base tree too. `EngineBridge.close_world` makes a new engine and nobody opens the library's folder in it. Only the console says
+    so. With a run after it the exit loses 60 of 60 (`lib.txt`, first part).
+
+## Answers
+
+| Asked | Answer |
+|---|---|
+| 1. Library pictures | 60 of 60 with "Discard and exit" in a run; 60 of 60 with the x in a first run, nothing unsaved (desktop, tablet, phone; the tablet's is the builder's run) |
+| 2. The picture | Same as the window (difference 0.00) in 2D, 2D zoomed and 3D, on desktop and tablet: Ctrl+S, the save behind Save as, over an existing file, with a dialog, a menu or the busy card up. Phone: 0.00 too; where the window itself had changed since the first look at it, the picture has the same difference. Never empty or black, a minimised window included. It takes 13 to 30 ms. The autosave stores no picture (by reading) |
+| 3. What a save takes over | An empty name is refused (town, faction). "", "-" and "abc" in a year leave it; "7" becomes year 7, 999999999 becomes 100000, "3 / 0" becomes 0; a tariff or rate of "-5x" is refused. That is what a click elsewhere does too. No run starts. The New world form takes the number and changes nothing until Create. The autosave takes nothing over (by reading). In the assistant's settings a half-typed address would be stored and asked for its models (by reading) |
+| 4. Closing card | Not left behind by "Keep waiting", Escape or a save that failed; after the failed save the x asks again |
+| 5. Pan, pop-out | The pan ends with the dialog, desktop and tablet; beside an open Factions window it still works. With a pop-out's question open the main question is in the main window |
+| 6. System menu's Close | Green on three forms |
+
+**Not run:** Save as through the file browser's own buttons and its "Overwrite" question (the save behind them was run); a real tablet or phone; the label field where a user finds it (the probe
+had to unfold its panel); `cargo test`.

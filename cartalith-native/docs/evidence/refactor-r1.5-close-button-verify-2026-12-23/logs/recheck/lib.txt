@@ -1,0 +1,12 @@
+cbr-libfirst_desktop_new: PASS exit=0 wall=14s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS libfirst world=false
+  MEAS libfirst generating=true
+  RESULT PASS  CLOSED BY the x  checks=3 fails=0 
+   ended 1798005355.1 library pictures on disk 0
+cbr-lib_desktop_new: PASS exit=0 wall=14s frames=60 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS lib added=60
+  MEAS lib at the question: generating=true
+  RESULT PASS  CLOSED BY the x  checks=2 fails=0 
+   ended 1798005368.9 library pictures on disk 60

@@ -1,0 +1,102 @@
+cbr-pics_desktop_new: PASS exit=0 wall=31s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS pics 2D: is_3d=false screen 256x198 mean 137 colours 34837
+  MEAS pics 2D, save: differs 0.00 from the screen, 256x198 mean 137 colours 34836
+  MEAS pics 2D, save as: differs 0.00 from the screen, 256x198 mean 137 colours 34836
+  MEAS pics 2D, save over: differs 0.00 from the screen, 256x198 mean 137 colours 34836
+  MEAS pics 2D, dialog open: differs 0.00 from the screen, 256x198 mean 137 colours 34836
+  MEAS pics 2D, menu open: differs 0.00 from the screen, 256x198 mean 137 colours 34836
+  MEAS pics 2D, busy card up: differs 0.00 from the screen, 256x198 mean 137 colours 34836
+  MEAS pics 2D, direct: differs 0.00 from the screen, 256x198 mean 137 colours 34836
+  MEAS pics 2D: one picture took 28.6 ms
+  MEAS pics 2D: the screen after all of it differs 0.00
+  MEAS pics 2D zoomed: is_3d=false screen 256x198 mean 177 colours 29550
+  MEAS pics 2D zoomed, save: differs 0.00 from the screen, 256x198 mean 177 colours 29550
+  MEAS pics 2D zoomed, save as: differs 0.00 from the screen, 256x198 mean 177 colours 29550
+  MEAS pics 2D zoomed, save over: differs 0.00 from the screen, 256x198 mean 177 colours 29550
+  MEAS pics 2D zoomed, dialog open: differs 0.00 from the screen, 256x198 mean 177 colours 29550
+  MEAS pics 2D zoomed, menu open: differs 0.00 from the screen, 256x198 mean 177 colours 29550
+  MEAS pics 2D zoomed, busy card up: differs 0.00 from the screen, 256x198 mean 177 colours 29550
+  MEAS pics 2D zoomed, direct: differs 0.00 from the screen, 256x198 mean 177 colours 29550
+  MEAS pics 2D zoomed: one picture took 30.4 ms
+  MEAS pics 2D zoomed: the screen after all of it differs 0.00
+  MEAS pics 3D: is_3d=true screen 256x198 mean 143 colours 24592
+  MEAS pics 3D, save: differs 0.00 from the screen, 256x198 mean 143 colours 24592
+  MEAS pics 3D, save as: differs 0.00 from the screen, 256x198 mean 143 colours 24592
+  MEAS pics 3D, save over: differs 0.00 from the screen, 256x198 mean 143 colours 24592
+  MEAS pics 3D, dialog open: differs 0.00 from the screen, 256x198 mean 143 colours 24592
+  MEAS pics 3D, menu open: differs 0.00 from the screen, 256x198 mean 143 colours 24592
+  MEAS pics 3D, busy card up: differs 0.00 from the screen, 256x198 mean 143 colours 24592
+  MEAS pics 3D, direct: differs 0.00 from the screen, 256x198 mean 143 colours 24592
+  MEAS pics 3D: one picture took 29.0 ms
+  MEAS pics 3D: the screen after all of it differs 0.00
+  RESULT PASS  checks=1 fails=0 
+   ended 1798005180.1 library pictures on disk 0
+cbr-pics_tablet_new: PASS exit=0 wall=31s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS pics 2D: is_3d=false screen 256x236 mean 137 colours 41197
+  MEAS pics 2D, save: differs 0.00 from the screen, 256x236 mean 137 colours 41198
+  MEAS pics 2D, save as: differs 0.00 from the screen, 256x236 mean 137 colours 41198
+  MEAS pics 2D, save over: differs 0.00 from the screen, 256x236 mean 137 colours 41198
+  MEAS pics 2D, dialog open: differs 0.00 from the screen, 256x236 mean 137 colours 41198
+  MEAS pics 2D, menu open: differs 0.00 from the screen, 256x236 mean 137 colours 41198
+  MEAS pics 2D, busy card up: differs 0.00 from the screen, 256x236 mean 137 colours 41198
+  MEAS pics 2D, direct: differs 0.00 from the screen, 256x236 mean 137 colours 41198
+  MEAS pics 2D: one picture took 24.0 ms
+  MEAS pics 2D: the screen after all of it differs 0.00
+  MEAS pics 2D zoomed: is_3d=false screen 256x236 mean 180 colours 33069
+  MEAS pics 2D zoomed, save: differs 0.00 from the screen, 256x236 mean 180 colours 33067
+  MEAS pics 2D zoomed, save as: differs 0.00 from the screen, 256x236 mean 180 colours 33067
+  MEAS pics 2D zoomed, save over: differs 0.00 from the screen, 256x236 mean 180 colours 33067
+  MEAS pics 2D zoomed, dialog open: differs 0.00 from the screen, 256x236 mean 180 colours 33067
+  MEAS pics 2D zoomed, menu open: differs 0.00 from the screen, 256x236 mean 180 colours 33067
+  MEAS pics 2D zoomed, busy card up: differs 0.00 from the screen, 256x236 mean 180 colours 33067
+  MEAS pics 2D zoomed, direct: differs 0.00 from the screen, 256x236 mean 180 colours 33067
+  MEAS pics 2D zoomed: one picture took 27.6 ms
+  MEAS pics 2D zoomed: the screen after all of it differs 0.00
+  MEAS pics 3D: is_3d=true screen 256x236 mean 91 colours 17605
+  MEAS pics 3D, save: differs 0.00 from the screen, 256x236 mean 91 colours 17605
+  MEAS pics 3D, save as: differs 0.00 from the screen, 256x236 mean 91 colours 17605
+  MEAS pics 3D, save over: differs 0.00 from the screen, 256x236 mean 91 colours 17605
+  MEAS pics 3D, dialog open: differs 0.00 from the screen, 256x236 mean 91 colours 17605
+  MEAS pics 3D, menu open: differs 0.00 from the screen, 256x236 mean 91 colours 17605
+  MEAS pics 3D, busy card up: differs 0.00 from the screen, 256x236 mean 91 colours 17605
+  MEAS pics 3D, direct: differs 0.00 from the screen, 256x236 mean 91 colours 17605
+  MEAS pics 3D: one picture took 20.4 ms
+  MEAS pics 3D: the screen after all of it differs 0.00
+  RESULT PASS  checks=1 fails=0 
+   ended 1798005211.1 library pictures on disk 0
+cbr-pics_phone_new: PASS exit=0 wall=31s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=true window=(393, 852)
+  MEAS pics 2D: is_3d=false screen 118x256 mean 101 colours 17451
+  MEAS pics 2D, save: differs -1.00 from the screen, EMPTY
+  MEAS pics 2D, save as: differs 0.00 from the screen, 118x256 mean 101 colours 17451
+  MEAS pics 2D, save over: differs 0.00 from the screen, 118x256 mean 101 colours 17451
+  MEAS pics 2D, dialog open: differs 0.00 from the screen, 118x256 mean 101 colours 17451
+  MEAS pics 2D, menu open: differs 0.00 from the screen, 118x256 mean 101 colours 17451
+  MEAS pics 2D, busy card up: differs 0.23 from the screen, 118x256 mean 101 colours 17489
+  MEAS pics 2D, direct: differs 8.07 from the screen, 118x256 mean 94 colours 16456
+  MEAS pics 2D: one picture took 12.8 ms
+  MEAS pics 2D: the screen after all of it differs 8.07
+  MEAS pics 2D zoomed: is_3d=false screen 118x256 mean 117 colours 14564
+  MEAS pics 2D zoomed, save: differs -1.00 from the screen, EMPTY
+  MEAS pics 2D zoomed, save as: differs 3.86 from the screen, 118x256 mean 121 colours 14536
+  MEAS pics 2D zoomed, save over: differs 3.86 from the screen, 118x256 mean 121 colours 14536
+  MEAS pics 2D zoomed, dialog open: differs 3.86 from the screen, 118x256 mean 121 colours 14536
+  MEAS pics 2D zoomed, menu open: differs 3.86 from the screen, 118x256 mean 121 colours 14536
+  MEAS pics 2D zoomed, busy card up: differs 3.86 from the screen, 118x256 mean 121 colours 14536
+  MEAS pics 2D zoomed, direct: differs 3.86 from the screen, 118x256 mean 121 colours 14536
+  MEAS pics 2D zoomed: one picture took 24.2 ms
+  MEAS pics 2D zoomed: the screen after all of it differs 3.86
+  MEAS pics 3D: is_3d=true screen 118x256 mean 88 colours 9363
+  MEAS pics 3D, save: differs -1.00 from the screen, EMPTY
+  MEAS pics 3D, save as: differs 0.00 from the screen, 118x256 mean 88 colours 9363
+  MEAS pics 3D, save over: differs 0.00 from the screen, 118x256 mean 88 colours 9363
+  MEAS pics 3D, dialog open: differs 0.00 from the screen, 118x256 mean 88 colours 9363
+  MEAS pics 3D, menu open: differs 0.00 from the screen, 118x256 mean 88 colours 9363
+  MEAS pics 3D, busy card up: differs 0.00 from the screen, 118x256 mean 88 colours 9363
+  MEAS pics 3D, direct: differs 0.00 from the screen, 118x256 mean 88 colours 9363
+  MEAS pics 3D: one picture took 15.6 ms
+  MEAS pics 3D: the screen after all of it differs 0.00
+  RESULT PASS  checks=1 fails=0 
+   ended 1798005242.0 library pictures on disk 0
