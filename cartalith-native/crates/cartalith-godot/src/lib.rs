@@ -10922,8 +10922,8 @@ impl WorldGen {
     /// moved whole is in the answer's `not_turned`:
     /// `[{kind, id, name, reason, stored}]`, left out when there is none.
     ///
-    /// The map's baked tiles show the land where it lay, so they are
-    /// deleted; a **finalized** world, which exists to keep its tiles, is
+    /// The map's baked tiles show the land where it lay, so they are no
+    /// longer used (AK-1: their key follows the land); a **finalized** world, which exists to keep its tiles, is
     /// refused.
     ///
     /// Call `build_color_texture()` again afterwards: the turned world has

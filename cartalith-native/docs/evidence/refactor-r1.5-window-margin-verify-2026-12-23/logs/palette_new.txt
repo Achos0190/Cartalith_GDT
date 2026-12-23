@@ -1,0 +1,26 @@
+wmv-palette_x_d900: FAIL exit=1 wall=514s frames=0 script_errors=0 fails=2
+  MEAS form touch=false phone=false tablet=false window (1600, 900) units (1600.0, 900.0) scale 1.0
+  MEAS light, changed while open: regenerate [Regenerate this world?] size (462, 182) needs (462.0, 182.0) at (569, 359)
+  CLOSEBTN FAIL  light, changed while open: regenerate [Regenerate this world?]: nothing covers its frame  -- { "left": 160, "right": 160, "top": 440, "bottom": 440 } of (462, 182), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.1333, 0.1333, 0.1333, 1.0)
+  MEAS dark, changed while open: regenerate [Regenerate this world?] size (462, 182) needs (462.0, 182.0) at (569, 359)
+  MEAS light, changed while open: confirm [Confirm] size (380, 100) needs (146.0, 68.0) at (610, 400)
+  MEAS dark, changed while open: confirm [Confirm] size (380, 100) needs (146.0, 68.0) at (610, 400)
+  MEAS light, changed while open: prompt [Name] size (360, 93) needs (174.0, 93.0) at (620, 403)
+  MEAS dark, changed while open: prompt [Name] size (360, 93) needs (174.0, 93.0) at (620, 403)
+  MEAS light, changed while open: ⧉ Sprite sheet slicer [⧉ ASSET LIBRARY] size (1600, 864) needs (1403.0, 169.0) at (0, 36)
+  MEAS dark, changed while open: ⧉ Sprite sheet slicer [⧉ ASSET LIBRARY] size (1600, 864) needs (1403.0, 169.0) at (0, 36)
+  MEAS light, changed while open: Factions [Factions] size (880, 620) needs (824.0, 146.0) at (360, 140)
+  MEAS light, changed while open: Factions [Factions] Close at 431.0 of 880.0
+  MEAS dark, changed while open: Factions [Factions] size (880, 620) needs (824.0, 146.0) at (360, 140)
+  MEAS dark, changed while open: Factions [Factions] Close at 431.0 of 880.0
+  MEAS light, changed while open: new world [New world] size (1020, 780) needs (1020.0, 71.0) at (290, 60)
+  MEAS dark, changed while open: new world [New world] size (1020, 780) needs (1020.0, 71.0) at (290, 60)
+  MEAS light, changed while open: start screen [Open project] size (1180, 760) needs (256.0, 345.0) at (210, 70)
+  MEAS dark, changed while open: start screen [Open project] size (1180, 760) needs (256.0, 345.0) at (210, 70)
+  MEAS light, changed while open: Travel library [⧉ TRAVEL LIBRARY] size (1180, 780) needs (637.0, 251.0) at (210, 60)
+  MEAS dark, changed while open: Travel library [⧉ TRAVEL LIBRARY] size (1180, 780) needs (637.0, 251.0) at (210, 60)
+  MEAS light, changed while open: About [About Cartalith] size (268, 108) needs (268.0, 108.0) at (666, 396)
+  MEAS dark, changed while open: About [About Cartalith] size (268, 108) needs (268.0, 108.0) at (666, 396)
+  MEAS light, changed while open: save browser [Save project as] size (760, 640) needs (526.0, 328.0) at (420, 130)
+  MEAS dark, changed while open: save browser [Save project as] size (760, 640) needs (526.0, 328.0) at (420, 130)
+  RESULT FAIL  checks=80 fails=1

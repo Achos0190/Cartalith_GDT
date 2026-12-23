@@ -482,10 +482,21 @@ static func _balance(left: Container, right: Container) -> void:
 	left.custom_minimum_size.x = w
 	right.custom_minimum_size.x = w
 
+## What the button says while it would pop the window out: its first line is the screen reader's name too.
+const POP_OUT_TIP := "Pop out\nOpens this panel in its own window, for a second monitor. Press again to dock it back."
+
 ## The button itself, in `row`: an ordinary action button with an icon in the ink its words would have.
 static func _icon_button(dlg: Window, row: Control) -> Button:
-	var b := DccWidgets.action(row, "", func() -> void: toggle(dlg))
+	var b := pop_out_button(row, func() -> void: toggle(dlg))
 	b.name = BUTTON_NAME
+	return b
+
+## The same button for something that is not a window yet: the docked note (`RightDock`).
+static func pop_out_button(row: Control, on_press: Callable) -> Button:
+	var b := DccWidgets.action(row, "", on_press)
+	b.icon = DccIcons.get_icon("pop_out", BUTTON_ICON_PX)
+	b.accessibility_name = "Pop out"
+	b.tooltip_text = POP_OUT_TIP
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.add_theme_color_override("icon_normal_color", DccTheme.c("text_secondary"))
 	b.add_theme_color_override("icon_hover_color", DccTheme.c("accent"))
@@ -511,7 +522,7 @@ static func sync_button(dlg: Window) -> void:
 		var native := dlg.visible and not dlg.is_embedded()
 		b.icon = DccIcons.get_icon("dock" if native else "pop_out", BUTTON_ICON_PX, dlg.content_scale_factor)
 		b.accessibility_name = "Dock" if native else "Pop out"
-		b.tooltip_text = "Dock" if native else "Pop out\nOpens this panel in its own window, for a second monitor. Press again to dock it back."
+		b.tooltip_text = "Dock" if native else POP_OUT_TIP
 	var fb := dlg.find_child(FIT_BUTTON_NAME, true, false) as Button
 	if fb != null:
 		fb.visible = dlg.visible and not dlg.is_embedded()

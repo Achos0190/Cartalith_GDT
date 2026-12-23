@@ -150,7 +150,7 @@ static func waiting_work(app: Node, title: String, question: String, go_text: St
 	DccWidgets.modal_choices(card, {"cancel": "Cancel", "destructive": {"text": go_text, "on": go}, "safe": {"text": "Generate again", "on": again}})
 	return _show(card, app)
 
-## The question before "Center landmasses". `baked`: how many baked map tiles it deletes.
+## The question before "Center landmasses". `baked`: how many baked map tiles no longer fit the turned land.
 static func ask_center(app: Node, baked: int, go: Callable) -> AcceptDialog:
 	var card := _card(app, "Center landmasses", DccWidgets.MODAL_DESTRUCTIVE)
 	DccWidgets.modal_prose(card["body"], "Turns the map so that its edge runs through open sea. Everything you placed, drew or painted moves with the land.")
@@ -159,7 +159,7 @@ static func ask_center(app: Node, baked: int, go: Callable) -> AcceptDialog:
 		"What you did before can no longer be undone.",
 	])
 	if baked > 0:
-		lines.append("%d baked map tile%s deleted, because the land in them moves." % [baked, " is" if baked == 1 else "s are"])
+		lines.append("%d baked map tile%s no longer used." % [baked, " is" if baked == 1 else "s are"])
 	_lines(card, lines)
 	DccWidgets.modal_choices(card, {"cancel": "Cancel", "destructive": {"text": "Center the map", "on": go}})
 	return _show(card, app)

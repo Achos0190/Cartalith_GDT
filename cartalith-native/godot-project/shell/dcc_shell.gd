@@ -3325,12 +3325,18 @@ func _style_window_chrome() -> void:
 	var dlg := DccTheme.panel("panel",
 		{"left": 1, "right": 1, "top": 1, "bottom": 1})
 	dlg.border_color = DccTheme.c("border")
-	dlg.content_margin_left = 0
-	dlg.content_margin_right = 0
-	dlg.content_margin_top = 0
-	dlg.content_margin_bottom = 0
-	th.set_stylebox("panel", "AcceptDialog", dlg)
+	dlg.set_content_margin_all(0)
 	th.set_stylebox("panel", "PopupPanel", dlg)
+	## A dialog keeps its content off its own frame (owner, 2026-12-23: "The button covers the frame edge"): with 0 here the
+	## button row and the body were painted over the 1 px line. `AcceptDialog` counts this margin in its content's minimum, so a
+	## window measured to its content grows with it. On the phone a dialog IS the screen: no frame, so nothing to keep off.
+	dlg = dlg.duplicate()
+	DccTheme.solid_frame(dlg)
+	if DccTheme.is_phone():
+		dlg.set_border_width_all(0)
+	else:
+		dlg.set_content_margin_all(DccTheme.role_px("grid_gap_y"))
+	th.set_stylebox("panel", "AcceptDialog", dlg)
 
 	## Tabs. `TabContainer` draws its strip from an internal `TabBar` that no
 	## walk in this file reaches, so World data, Travel library, the Asset

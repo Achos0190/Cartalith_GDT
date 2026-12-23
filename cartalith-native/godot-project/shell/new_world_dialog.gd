@@ -571,8 +571,9 @@ func setup(b: EngineBridge) -> void:
 	add_child(col)
 
 	var margin := MarginContainer.new()
+	## 10 from the window's edge, of which the dialog's own margin is a part (0 on the phone, `DccShell._style_window_chrome`).
 	for side in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 10)
+		margin.add_theme_constant_override("margin_" + side, maxi(0, 10 - int(get_theme_stylebox("panel").get_margin(SIDE_LEFT))))
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(margin)
 	if _phone:
@@ -616,7 +617,12 @@ func setup(b: EngineBridge) -> void:
 		var left := VBoxContainer.new()
 		left.add_theme_constant_override("separation", 4)
 		left.custom_minimum_size.x = LEFT_COL_W
-		cols.add_child(left)
+		## It scrolls only where the main window is too low for it: on a 1280 x 800 tablet it lay 31 px over the button row.
+		var left_scroll := ScrollContainer.new()
+		left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		left_scroll.add_theme_stylebox_override("panel", DccTheme.empty())
+		left_scroll.add_child(left)
+		cols.add_child(left_scroll)
 		cols.add_child(scroll)
 		_build(body, left)
 		_narrow_dropdowns(body)

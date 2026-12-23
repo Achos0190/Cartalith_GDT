@@ -1,0 +1,28 @@
+open_project_dialog@desktop 1180 760
+browse_dialog@desktop 760 640
+data_manager_window@desktop 1600 864
+export_dialog@desktop 620 600
+asset_library_window@desktop 1600 864
+▦ SPRITE SHEET SLICER@desktop 760 560
+landmark_types_window@desktop 620 600
+faction_roster_window@desktop 880 620
+vault_window@desktop 760 720
+world_data_window@desktop 760 620
+name_styles_window@desktop 1060 700
+label_manager_window@desktop 1180 760
+settlement_types_window@desktop 900 560
+generation_rules_window@desktop 980 660
+Check frozen towns@desktop 560 260
+planner_window@desktop 1280 800
+travel_library_window@desktop 1180 780
+conflicts_window@desktop 860 540
+quick_bar_window@desktop 820 660
+shortcuts_dialog@desktop 560 520
+Force 3D Basic?@desktop 460 220
+Force 3D Full?@desktop 460 220
+Credits & academic principles@desktop 720 640
+gen_info_dialog@desktop 560 480
+Storage locations@desktop 680 340
+new_world_dialog@desktop 1000 780
+llm_settings_window@desktop 560 760
+Confirm@desktop 380 176

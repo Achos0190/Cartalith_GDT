@@ -1,0 +1,227 @@
+wmv-opens_x_t640: FAIL exit=1 wall=183s frames=0 script_errors=0 fails=45
+  MEAS form touch=true phone=false tablet=true window (1024, 640) units (1024.0, 640.0) scale 1.0
+  CLOSEBTN FAIL  open 1 ⧉ Asset library [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS jump ⧉ Asset library [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1024, 640)]
+  CLOSEBTN FAIL  open 2 ⧉ Asset library [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS sizes ⧉ Asset library: 1024x640 1024x640
+  MEAS jump Landmark types [Landmark types] steps 0:[P: (202, 36), S: (620, 600)]
+  MEAS sizes Landmark types: 620x600 620x600
+  MEAS jump Keyboard reference [Keyboard reference] steps 0:[P: (232, 60), S: (560, 520)]
+  MEAS sizes Keyboard reference: 560x520 560x520
+  MEAS jump About [About Cartalith] steps 0:[P: (375, 255), S: (274, 129)]
+  MEAS sizes About: 274x129 274x129
+  MEAS jump Search [Search] steps 0:[P: (292, 80), S: (440, 480)]
+  MEAS sizes Search: 440x480 440x480
+  CLOSEBTN FAIL  open 1 ⧉ Sprite sheet slicer [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS jump ⧉ Sprite sheet slicer [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1024, 640)]
+  CLOSEBTN FAIL  open 2 ⧉ Sprite sheet slicer [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS sizes ⧉ Sprite sheet slicer: 1024x640 1024x640
+  CLOSEBTN FAIL  open 1 Open pack in library [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS jump Open pack in library [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1024, 640)]
+  CLOSEBTN FAIL  open 2 Open pack in library [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS sizes Open pack in library: 1024x640 1024x640
+  CLOSEBTN FAIL  open 1 Pack report [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS jump Pack report [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1024, 640)]
+  CLOSEBTN FAIL  open 2 Pack report [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS sizes Pack report: 1024x640 1024x640
+  CLOSEBTN FAIL  open 1 Compare pack with library [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS jump Compare pack with library [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1024, 640)]
+  CLOSEBTN FAIL  open 2 Compare pack with library [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS sizes Compare pack with library: 1024x640 1024x640
+  MEAS jump Pack metadata [Pack metadata] steps 0:[P: (322, 162), S: (380, 315)]
+  MEAS sizes Pack metadata: 380x315 380x315
+  MEAS jump Validate pack [Validation · 2 warnings] MOVES steps 0:[P: (301, 0), S: (422, 2388)] 1:[P: (301, 190), S: (422, 259)]
+  MEAS jump again Validate pack [Validation · 2 warnings] opening 2: [P: (301, 0), S: (422, 2388)] -> [P: (301, 190), S: (422, 259)]
+  MEAS sizes Validate pack: 422x259 422x259
+  MEAS jump Export pack .zip [Export without a licence] MOVES steps 0:[P: (311, 0), S: (402, 3496)] 1:[P: (311, 215), S: (402, 209)]
+  MEAS jump again Export pack .zip [Export without a licence] opening 2: [P: (311, 0), S: (402, 3496)] -> [P: (311, 215), S: (402, 209)]
+  MEAS sizes Export pack .zip: 402x209 402x209
+  CLOSEBTN FAIL  open 1 Feature icons   0/10 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS jump Feature icons   0/10 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1024, 640)]
+  CLOSEBTN FAIL  open 2 Feature icons   0/10 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS sizes Feature icons   0/10: 1024x640 1024x640
+  CLOSEBTN FAIL  open 1 Settlement pins   0/9 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS jump Settlement pins   0/9 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1024, 640)]
+  CLOSEBTN FAIL  open 2 Settlement pins   0/9 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS sizes Settlement pins   0/9: 1024x640 1024x640
+  CLOSEBTN FAIL  open 1 Settlement traits   0/7 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS jump Settlement traits   0/7 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1024, 640)]
+  CLOSEBTN FAIL  open 2 Settlement traits   0/7 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS sizes Settlement traits   0/7: 1024x640 1024x640
+  CLOSEBTN FAIL  open 1 Pin icons   0/10 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS jump Pin icons   0/10 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1024, 640)]
+  CLOSEBTN FAIL  open 2 Pin icons   0/10 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS sizes Pin icons   0/10: 1024x640 1024x640
+  CLOSEBTN FAIL  open 1 Sea marks   0/8 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS jump Sea marks   0/8 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1024, 640)]
+  CLOSEBTN FAIL  open 2 Sea marks   0/8 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS sizes Sea marks   0/8: 1024x640 1024x640
+  CLOSEBTN FAIL  open 1 Custom icons   0/0 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS jump Custom icons   0/0 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1024, 640)]
+  CLOSEBTN FAIL  open 2 Custom icons   0/0 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS sizes Custom icons   0/0: 1024x640 1024x640
+  CLOSEBTN FAIL  open 1 Pins   0/0 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS jump Pins   0/0 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1024, 640)]
+  CLOSEBTN FAIL  open 2 Pins   0/0 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS sizes Pins   0/0: 1024x640 1024x640
+  CLOSEBTN FAIL  open 1 Splat channels   0/7 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS jump Splat channels   0/7 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1024, 640)]
+  CLOSEBTN FAIL  open 2 Splat channels   0/7 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS sizes Splat channels   0/7: 1024x640 1024x640
+  CLOSEBTN FAIL  open 1 Biome textures   0/15 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS jump Biome textures   0/15 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1024, 640)]
+  CLOSEBTN FAIL  open 2 Biome textures   0/15 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS sizes Biome textures   0/15: 1024x640 1024x640
+  CLOSEBTN FAIL  open 1 Terrain textures   0/13 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS jump Terrain textures   0/13 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1024, 640)]
+  CLOSEBTN FAIL  open 2 Terrain textures   0/13 [⧉ ASSET LIBRARY]: content needs (1108.0, 199.0) in (1024, 640)
+  MEAS sizes Terrain textures   0/13: 1024x640 1024x640
+  CLOSEBTN FAIL  open 1 Quick bar [Quick bar]: content needs (743.0, 699.0) in (820, 604)
+  CLOSEBTN FAIL  open 1 Quick bar [Quick bar]: body lies 85 px over the button row
+  MEAS jump Quick bar [Quick bar] steps 0:[P: (102, 36), S: (820, 604)]
+  CLOSEBTN FAIL  open 2 Quick bar [Quick bar]: content needs (743.0, 699.0) in (820, 604)
+  CLOSEBTN FAIL  open 2 Quick bar [Quick bar]: body lies 85 px over the button row
+  MEAS sizes Quick bar: 820x604 820x604
+  CLOSEBTN FAIL  open 1 Stylus tester [Stylus tester]: off the screen: [P: (232.0, -16.0), S: (560.0, 636.0)] with its title bar in (1024.0, 640.0)
+  MEAS jump Stylus tester [Stylus tester] steps 0:[P: (232, 20), S: (560, 600)]
+  CLOSEBTN FAIL  open 2 Stylus tester [Stylus tester]: off the screen: [P: (232.0, -16.0), S: (560.0, 636.0)] with its title bar in (1024.0, 640.0)
+  MEAS sizes Stylus tester: 560x600 560x600
+  MEAS jump Keyboard shortcuts [Keyboard shortcuts] steps 0:[P: (232, 60), S: (560, 520)]
+  MEAS sizes Keyboard shortcuts: 560x520 560x520
+  MEAS jump Basic [Force 3D Basic?] steps 0:[P: (282, 210), S: (460, 220)]
+  MEAS sizes Basic: 460x220 460x220
+  MEAS jump Full [Force 3D Full?] steps 0:[P: (282, 210), S: (460, 220)]
+  MEAS sizes Full: 460x220 460x220
+  MEAS jump Forget layout [Forget layout] steps 0:[P: (332, 221), S: (360, 197)]
+  MEAS sizes Forget layout: 360x197 360x197
+  CLOSEBTN FAIL  open 1 Credits & academic principles [Credits & academic principles]: content needs (706.0, 632.0) in (720, 604)
+  CLOSEBTN FAIL  open 1 Credits & academic principles [Credits & academic principles]: body lies 18 px over the button row
+  MEAS jump Credits & academic principles [Credits & academic principles] steps 0:[P: (152, 36), S: (720, 604)]
+  CLOSEBTN FAIL  open 2 Credits & academic principles [Credits & academic principles]: content needs (706.0, 632.0) in (720, 604)
+  CLOSEBTN FAIL  open 2 Credits & academic principles [Credits & academic principles]: body lies 18 px over the button row
+  MEAS sizes Credits & academic principles: 720x604 720x604
+  MEAS jump Generation info [Generation info] steps 0:[P: (232, 80), S: (560, 480)]
+  MEAS sizes Generation info: 560x480 560x480
+  MEAS jump Share project [Save project as] steps 0:[P: (132, 36), S: (760, 604)]
+  MEAS sizes Share project: 760x604 760x604
+  MEAS jump Heightmaps   PNG [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1024, 640)]
+  MEAS sizes Heightmaps   PNG: 1024x640 1024x640
+  MEAS jump GIS / GeoJSON [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1024, 640)]
+  MEAS sizes GIS / GeoJSON: 1024x640 1024x640
+  MEAS jump World Data   .ctl [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1024, 640)]
+  MEAS sizes World Data   .ctl: 1024x640 1024x640
+  MEAS jump Assets   → Assets [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1024, 640)]
+  MEAS sizes Assets   → Assets: 1024x640 1024x640
+  MEAS jump Player map [Export map image · Player map] steps 0:[P: (202, 36), S: (620, 600)]
+  MEAS sizes Player map: 620x600 620x600
+  MEAS jump DM / full map [Export map image · DM / full map] steps 0:[P: (202, 36), S: (620, 600)]
+  MEAS sizes DM / full map: 620x600 620x600
+  MEAS jump Export map image [Export map image] steps 0:[P: (202, 36), S: (620, 600)]
+  MEAS sizes Export map image: 620x600 620x600
+  MEAS jump Print sheet (PDF) [Print sheet (PDF)] steps 0:[P: (202, 36), S: (620, 600)]
+  MEAS sizes Print sheet (PDF): 620x600 620x600
+  MEAS jump Maps   tiles [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1024, 640)]
+  MEAS sizes Maps   tiles: 1024x640 1024x640
+  MEAS jump GIS / GeoJSON   .geojson [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1024, 640)]
+  MEAS sizes GIS / GeoJSON   .geojson: 1024x640 1024x640
+  MEAS jump World Data   map + atlas [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1024, 640)]
+  MEAS sizes World Data   map + atlas: 1024x640 1024x640
+  MEAS jump Assets   .zip [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1024, 640)]
+  MEAS sizes Assets   .zip: 1024x640 1024x640
+  CLOSEBTN FAIL  open 1 Seed & size [New world]: content needs (1040.0, 89.0) in (1024, 604)
+  MEAS jump Seed & size [New world] MOVES steps 0:[P: (12, 36), S: (1000, 604)] 1:[P: (0, 36), S: (1024, 604)]
+  CLOSEBTN FAIL  open 2 Seed & size [New world]: content needs (1040.0, 89.0) in (1024, 604)
+  MEAS sizes Seed & size: 1024x604 1024x604
+  MEAS jump ⧉ Data manager [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1024, 640)]
+  MEAS sizes ⧉ Data manager: 1024x640 1024x640
+  MEAS jump Factions [Factions] MOVES steps 0:[P: (72, 36), S: (880, 604)] 1:[P: (64, 36), S: (897, 604)]
+  MEAS sizes Factions: 897x604 897x604
+  MEAS jump Markdown vault [Markdown vault] steps 0:[P: (232, 36), S: (560, 604)]
+  MEAS sizes Markdown vault: 560x604 560x604
+  MEAS jump Places without notes [Markdown vault] steps 0:[P: (232, 36), S: (760, 604)]
+  MEAS sizes Places without notes: 760x604 760x604
+  MEAS jump World data tables [World data] steps 0:[P: (132, 36), S: (760, 604)]
+  MEAS sizes World data tables: 760x604 760x604
+  MEAS jump Name styles [Name styles] steps 0:[P: (0, 36), S: (1024, 604)]
+  MEAS sizes Name styles: 1024x604 1024x604
+  MEAS jump Label manager [Label manager] steps 0:[P: (0, 36), S: (1024, 604)]
+  MEAS sizes Label manager: 1024x604 1024x604
+  MEAS jump Settlement types [Settlement types] steps 0:[P: (62, 40), S: (900, 560)]
+  MEAS sizes Settlement types: 900x560 900x560
+  MEAS jump Generation rules [⌧ GENERATION RULES] steps 0:[P: (22, 36), S: (980, 604)]
+  MEAS sizes Generation rules: 980x604 980x604
+  MEAS jump Check frozen towns [Check frozen towns] steps 0:[P: (232, 190), S: (560, 260)]
+  MEAS sizes Check frozen towns: 560x260 560x260
+  MEAS jump Re-lay all frozen towns [Check frozen towns] steps 0:[P: (232, 190), S: (560, 260)]
+  MEAS sizes Re-lay all frozen towns: 560x260 560x260
+  MEAS jump Definitions [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1024, 640)]
+  MEAS sizes Definitions: 1024x640 1024x640
+  MEAS jump Faction history [Factions] steps 0:[P: (63, 36), S: (897, 604)]
+  MEAS sizes Faction history: 897x604 897x604
+  MEAS jump Travel library [⧉ TRAVEL LIBRARY] steps 0:[P: (0, 36), S: (1024, 604)]
+  MEAS sizes Travel library: 1024x604 1024x604
+  MEAS jump Conflicts [Conflicts] steps 0:[P: (82, 50), S: (860, 540)]
+  MEAS sizes Conflicts: 860x540 860x540
+  MEAS jump Find on map [Search] steps 0:[P: (292, 80), S: (440, 480)]
+  MEAS sizes Find on map: 440x480 440x480
+  MEAS jump Change locations [Storage locations] steps 0:[P: (172, 141), S: (680, 358)]
+  MEAS sizes Change locations: 680x358 680x358
+  MEAS jump start screen [Open project] steps 0:[P: (0, 0), S: (1024, 640)]
+  MEAS sizes start screen: 1024x640 1024x640
+  CLOSEBTN FAIL  open 1 new world [New world]: content needs (1040.0, 89.0) in (1024, 604)
+  MEAS jump new world [New world] steps 0:[P: (0, 36), S: (1024, 604)]
+  CLOSEBTN FAIL  open 2 new world [New world]: content needs (1040.0, 89.0) in (1024, 604)
+  MEAS sizes new world: 1024x604 1024x604
+  MEAS jump save browser [Save project as] steps 0:[P: (132, 36), S: (760, 604)]
+  MEAS sizes save browser: 760x604 760x604
+  MEAS jump assistant [Assistant] steps 0:[P: (232, 36), S: (560, 580)]
+  MEAS sizes assistant: 560x580 560x580
+  MEAS jump assistant settings [Assistant] steps 0:[P: (232, 36), S: (560, 604)]
+  MEAS sizes assistant settings: 560x604 560x604
+  MEAS jump regenerate [Regenerate this world?] MOVES steps 0:[P: (281, 0), S: (462, 2554)] 1:[P: (281, 221), S: (462, 198)]
+  MEAS jump again regenerate [Regenerate this world?] opening 2: [P: (281, 0), S: (462, 2554)] -> [P: (281, 221), S: (462, 198)]
+  MEAS sizes regenerate: 462x198 462x198
+  MEAS jump center [Center landmasses] MOVES steps 0:[P: (281, 0), S: (462, 4679)] 1:[P: (281, 180), S: (462, 279)]
+  MEAS jump again center [Center landmasses] opening 2: [P: (281, 0), S: (462, 4679)] -> [P: (281, 180), S: (462, 279)]
+  MEAS sizes center: 462x279 462x279
+  MEAS jump confirm [Confirm] steps 0:[P: (322, 270), S: (380, 100)]
+  MEAS sizes confirm: 380x100 380x100
+  MEAS jump long confirm [Confirm] steps 0:[P: (322, 215), S: (380, 209)]
+  MEAS sizes long confirm: 380x209 380x209
+  MEAS jump prompt [Name] steps 0:[P: (332, 263), S: (360, 114)]
+  MEAS sizes prompt: 360x114 360x114
+  MEAS jump place editor [Place — Sevjuniana] MOVES steps 0:[P: (312, 36), S: (400, 604)] 1:[P: (304, 36), S: (417, 604)]
+  MEAS sizes place editor: 417x604 417x604
+  MEAS jump city viewer [City viewer] steps 0:[P: (42, 36), S: (940, 604)]
+  MEAS sizes city viewer: 940x604 940x604
+  SIZE open_project_dialog@tablet 1180 760
+  SIZE asset_library_window@tablet 1024 640
+  SIZE landmark_types_window@tablet 620 600
+  SIZE shortcuts_dialog@tablet 560 520
+  SIZE ▦ SPRITE SHEET SLICER@tablet 760 622
+  SIZE browse_dialog@tablet 760 604
+  SIZE quick_bar_window@tablet 820 604
+  SIZE Force 3D Basic?@tablet 460 220
+  SIZE Force 3D Full?@tablet 460 220
+  SIZE Credits & academic principles@tablet 720 604
+  SIZE gen_info_dialog@tablet 560 480
+  SIZE data_manager_window@tablet 1024 640
+  SIZE export_dialog@tablet 620 600
+  SIZE new_world_dialog@tablet 1024 604
+  SIZE faction_roster_window@tablet 897 604
+  SIZE vault_window@tablet 760 604
+  SIZE world_data_window@tablet 760 604
+  SIZE name_styles_window@tablet 1024 604
+  SIZE label_manager_window@tablet 1024 604
+  SIZE settlement_types_window@tablet 900 560
+  SIZE generation_rules_window@tablet 980 604
+  SIZE Check frozen towns@tablet 560 260
+  SIZE travel_library_window@tablet 1024 604
+  SIZE conflicts_window@tablet 860 540
+  SIZE Storage locations@tablet 680 358
+  SIZE llm_assistant_window@tablet 560 580
+  SIZE llm_settings_window@tablet 560 604
+  SIZE Confirm@tablet 380 209
+  SIZE place_editor_window@tablet 417 604
+  SIZE city_viewer_window@tablet 940 604
+  RESULT FAIL  checks=47 fails=44
