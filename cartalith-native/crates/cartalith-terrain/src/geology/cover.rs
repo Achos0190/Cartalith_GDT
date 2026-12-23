@@ -345,7 +345,7 @@ mod tests {
         }
         // Vacuity: the ground differs from place to place.
         assert!(shielded < 60 * 40 && coarse.beds.iter().any(|&b| b != coarse.beds[0]), "{shielded}");
-        assert!(coarse.old.iter().any(|&o| o == 0.0) && coarse.old.iter().any(|&o| o > 0.9), "young and old ground");
+        assert!(coarse.old.contains(&0.0) && coarse.old.iter().any(|&o| o > 0.9), "young and old ground");
     }
 
     /// Protects the thickness: evenly from an arch's kilometre to a basin's five ([`COVER_KM`]), thinning to nothing at a shield, and

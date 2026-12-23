@@ -92,6 +92,8 @@ The movement comes only from the belt's own erosion reading the new rock where i
 | Basement arches | 1 138 > 1 052, 2 071 > 2 041 | 607 > 596, **255 > 160** (seed 810621) |
 | Plateau | **4 586 > 4 207** (seed 8675), 5 908 > 5 693 | 3 758 > 3 765 |
 
+Small maps that lie wholly in a belt change most: at 400 km (seed 6) the high ground falls from 1 698 to 1 567 m, at 150 km (seed 11) the median from 346 to 285.
+
 So the ranges stand; low arches and one plateau are lower, because shale and sandstone wear faster than the granite they were read as. The belt study's own bars (its Python measure on dumped fields) were **not** run again.
 
 ## 6. Pictures
@@ -113,6 +115,12 @@ For the plan, if the owner wants it. **Slopes and cliffs follow the rock**: a ha
 - D-2's list: default, `PARAMS` row, `NOT_OFFERED`, `EXCLUDED`, `JS_PATHS`, `R15_FIXES`.
 - Not measured: time (the brief forbids it; S4l adds twelve noises and a look at every plate for each cell), a device, the belt study's bars, landmarks and caves as placed by the app.
 
-## 9. How to repeat it
+## 9. Gates, with the switch off
+
+`gates.txt`: every value of the switched-on tree, equal: GT-bench CPU, GPU and planet, GT-lod, GT-export, GT-info, GT-world (1 890 lines, 7 new ones for the switch), GT-coast (90), both baselines. 5 239 tests of the four crates, none failed.
+GT-trace: the two records got one row a world, S4l's, empty because the switch is off (27 rows); no other line changed. `stage_graph.txt`: the stage, its product `cover`, two order rules. Layering passes with no pin raised. Clippy: nothing on the added lines. Mutants: `mutants.txt`.
+Not run: the full suite (as asked), a window, a device, timing.
+
+## 10. How to repeat it
 
 `tools/wire.py test <exe>` builds the harness and puts the sources back; `measure.sh <exe> <dir>` runs it all; `shares.py`, `land.py` and C-8's `table.py` make the tables; `wire.py dll`, `tiles.sh`, `sheet.py` the pictures; `gates.sh` and `mutants.py` the checks.

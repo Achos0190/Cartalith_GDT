@@ -1,0 +1,32 @@
+control cartalith-terrain GREEN ['test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 477 filtered out; finished in 0.04s']
+control cartalith-engine GREEN ['test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 72 filtered out; finished in 9.76s']
+control cartalith-engine GREEN ['test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s']
+killed: a noise in cells: one_planet_point_has_one_cover_on_every_map, the_cover_thins_to_nothing_at_a_shield_and_reaches_its_basins
+killed: the margin in cells: one_planet_point_has_one_cover_on_every_map
+killed: the noise range: the_cover_thins_to_nothing_at_a_shield_and_reaches_its_basins
+killed: no bare shield: the_cover_thins_to_nothing_at_a_shield_and_reaches_its_basins
+killed: a steep shield edge: the_cover_thins_to_nothing_at_a_shield_and_reaches_its_basins
+killed: the beds upside down: a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it, the_beds_come_in_one_order_with_the_basement_under_them
+killed: the boundary from the top of the cover: a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it, the_beds_come_in_one_order_with_the_basement_under_them
+killed: two beds of one rock: the_beds_come_in_one_order_with_the_basement_under_them
+killed: the hills of a shield wear shale: the_beds_come_in_one_order_with_the_basement_under_them
+killed: height alone strips: old_high_ground_loses_its_cover_and_young_high_ground_keeps_it
+killed: an arch is young: old_high_ground_loses_its_cover_and_young_high_ground_keeps_it
+killed: no flood level: old_high_ground_loses_its_cover_and_young_high_ground_keeps_it, the_sea_floor_does_not_reach_into_the_land
+killed: an arch keeps its beds: old_high_ground_loses_its_cover_and_young_high_ground_keeps_it
+killed: the sea floor counts: the_sea_floor_does_not_reach_into_the_land
+killed: valleys rise in the beds: the_sea_floor_does_not_reach_into_the_land
+killed: the forearc wears a platform: the_sea_floor_does_not_reach_into_the_land
+killed: the depths set twice: the_sea_floor_does_not_reach_into_the_land
+killed: the cut does not count: a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it
+killed: the boundary over the ground: a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it
+killed: raised ocean crust is bare: a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it
+killed: granite under ocean crust: a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it
+killed: widths in cells: a_margins_rock_has_one_width_in_kilometres_and_the_cover_begins_there
+killed: half an orogen: a_margins_rock_has_one_width_in_kilometres_and_the_cover_begins_there
+killed: half an arc: a_margins_rock_has_one_width_in_kilometres_and_the_cover_begins_there
+killed: a wide transform: a_margins_rock_has_one_width_in_kilometres_and_the_cover_begins_there
+killed: half a rift: a_margins_rock_has_one_width_in_kilometres_and_the_cover_begins_there
+killed: the arc wears the cover: a_margins_rock_has_one_width_in_kilometres_and_the_cover_begins_there
+killed: the cover does not reach the column: sediments_cover_the_continents_and_basement_is_the_exception
+killed: a stage out of its place: the_order_rules_hold

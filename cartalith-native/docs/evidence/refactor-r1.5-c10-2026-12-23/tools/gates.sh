@@ -1,6 +1,7 @@
 #!/bin/bash
 # C-10's gates, `geology_cover` off, against the values in refactor-r1.5-sw1-2026-12-23/merge/README.md. gates.sh <out dir>. The digests come from the
 # quick profile (release without the whole-program pass; they do not depend on it).
+: "${CARGO_TARGET_DIR:?set the build folder first (without it a new one of 21 GB grows in the tree)}"
 O=$1; mkdir -p $O; W=$(cd "$(dirname "$0")/../../../.." && pwd); cd $W; export RAYON_NUM_THREADS=3
 Q=(--config 'profile.quick.inherits="release"' --config 'profile.quick.lto=false' --config 'profile.quick.codegen-units=16' --profile quick)
 say() { echo "$*" | tee -a $O/gates.txt; }
