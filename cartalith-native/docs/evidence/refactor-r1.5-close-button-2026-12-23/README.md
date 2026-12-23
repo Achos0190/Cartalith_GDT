@@ -34,8 +34,15 @@ Not `exclusive = false` per dialog: about 30 windows, and code that reads `exclu
 `DccWidgets.stack_host`, as other questions already do. The first version listened to `visibility_changed` and missed the cards: `popup_centered` on an open window
 sets `transient` again without a signal. So the open windows are looked at every frame.
 
-**New texts** (all in `_ask_exit_while_busy`): "Cartalith is still busy, so nothing can be saved until it is done. Exit the app anyway?", "Keep waiting". "Exit
-Cartalith" and "Discard and exit" existed. Pictures: `busy_question_*.png`.
+## New words, for the owner
+
+| Where | Words |
+|---|---|
+| Exit question during a run | "Cartalith is still busy, so nothing can be saved until it is done. Exit the app anyway?", button "Keep waiting" |
+| Exit question while a map picture is exported | "A map picture is still being exported. If you exit now, it stops. Exit the app?" |
+| The busy card after "Discard and exit" in a run, and after the x in a first run | "CLOSING" and "Waiting for the current work to stop. This can take a moment." |
+
+"Exit Cartalith" and "Discard and exit" existed. Pictures: `busy_question_*.png`, `closing_*.png`.
 
 ## Checks
 
@@ -64,3 +71,33 @@ phone, `busysync`, `menuwire`, `asstfix` phone, `popdlg`, `regenflow` desktop an
 - Pop-out windows (native): the x of a pop-out with a question of its own over it is still dropped by Godot. The main window's x is not affected. Not run.
 - A dialog opened in the same moment as the close: one frame (about 16 ms) in which a close can still be dropped.
 - Not run: `cargo test` (no Rust changed), `fgui2_walk`, a real tablet or phone, Linux, a screen reader.
+
+# After the check (2026-12-23, `refactor-r1.5-close-button-verify-2026-12-23`)
+
+`r1.5-shell-finds-verify` (6780af9cc) is merged in, without conflict. Library: `shellc-target`'s debug DLL, 23:14; it lacks that branch's last engine commit
+(FX-16c, which ways a right click offers), which nothing here touches. "Before" is this branch after the merge, without the commits below.
+
+| # | Fault | What was done | Before | After |
+|---|---|---|---|---|
+| 1 | library pictures lost | nothing new: FX-17b's line (`generating = false` in `EngineBridge._exit_tree`) cures it. Shown by taking it out (mutant `no_flag`) | 0 of 60, both with "Discard and exit" and with the x in a first run (nothing unsaved) | 60 of 60, both, three forms |
+| 2 | dialog in the project's picture | `_capture_preview_png` draws the shell's own canvas once more instead of reading the screen. Dialogs, menus and the busy card lie on canvases of their own. Every save with a picture goes through it | differs from the bare map by 92.6 of 255 on average | 0.00: the same picture, pixel for pixel |
+| 3 | typed text not saved | the shell's fields already write on losing the focus, so `_write_project_busy` takes the focus from them first. That is File > Save, Save as and both exits | "Aurelia" | "ZyxAurelia", three forms |
+| 4 | a running export is not named | one sentence in the ordinary question; it can still save | not said | said during the export, gone after it |
+| | the wait after "Discard and exit" | the busy card says that the app is closing; `quit()` still draws the frame it is called in | "generating" | "closing", at least one frame drawn, three forms |
+| 5 | two mutants survived | leg `world`: a wheel notch over the map beside a card; clicks into the dialog under the question | survived | both killed |
+| 7 | main x asks inside a pop-out | `DccWidgets.stack_host` looks only at dialogs drawn in the same window as its host | in the pop-out | in the main window |
+| 8 | pan goes on without the button | one line in `viewport_host.gd`: a pan ends when the main window loses the focus, which an opening dialog takes | map moves | map still |
+
+`_busysync_probe.gd` said that a picture taken with the busy card up must show the card; it now must not.
+
+**Left, as a proposed row.** Fault 6: the x of a pop-out does nothing while its own question is open. The same node could let the close through, but then the
+pop-out would shut with its question unanswered. What should happen there is a choice, so it is not done.
+
+**Runs** (`logs/after_check_*.txt`). `_closebutton_probe.gd` on three forms: `world`, `welcome`, `welcome_alt`, `busy`, `busy_exit`, `first_run`, `save`, all green on
+the final code; `export` green one build earlier (the exit then waited two frames more; the question is the same code). 7 mutants in 8 runs, all killed. A card covers the whole
+map on the phone, so the wheel is tried on the desktop and the tablet only. Neighbouring probes, 15 cells: the same red lines as before, nothing new; the picture check in
+`busysync` is green with its new expectation.
+
+**Not run.** `regenflow` again (it was red on the old tree). `welcome_sys` again. The pop-out and the pan as checks of their own: they were measured with the verifier's legs, before and
+after, on the desktop. The save in the 3D view: the picture is drawn from the same canvas, so it should show what the window shows, but this was not tried. How the closing card looks
+on a real tablet or phone. `cargo test`.

@@ -1,0 +1,7 @@
+no_flag busy_exit KILLED  CLOSEBTN FAIL  all pictures added just before the run are on disk  -- 0 of 60
+no_flag first_run KILLED  CLOSEBTN FAIL  all pictures added just before the run are on disk  -- 0 of 60
+no_words export KILLED  CLOSEBTN FAIL  ... and says that the export stops  --  | EXIT CARTALITH | This world has unsaved changes. Exit the app? | SEED | 1200 | PROJECT FILE | — | EDITS SINCE SAV
+nested_too world KILLED  CLOSEBTN FAIL  ... and the dialog under it hears no click  -- 2
+no_commit save KILLED  CLOSEBTN FAIL  the name that was typed but not entered was saved  -- [{ "id": 1, "name": "Aurelia", "culture": "imperial", "religion": "earth_mother", "government": "chie
+not_first world KILLED  CLOSEBTN FAIL  beside a card the wheel does not reach the map
+no_card busy_exit KILLED  CLOSEBTN FAIL  the card said that the app is closing  -- generating…, 0 frames

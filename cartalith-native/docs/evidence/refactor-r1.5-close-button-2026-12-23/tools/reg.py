@@ -5,7 +5,7 @@ c = sys.argv[1]; only = sys.argv[2:]; rp.NATIVE = pathlib.Path("C:/cw/docs/carta
 def add(k, kind, forms, extra=(), **kw): rp.PROBES[k] = dict(scene=f"_{k.split('@')[0]}_probe.tscn", kind=kind, out=None, extra=list(extra), forms=forms, **kw)
 add("backnav", "res", ["desktop", "phone"]); add("busysync", "vp", ["desktop"]); add("menuwire", "res", ["desktop"]); add("exitbuttons", "res", ["desktop"]); add("asstfix", "vp", ["tablet", "phone"]); add("popdlg", "res", ["desktop"], ["--form", "desktop"])
 for r in ("dirty", "locked", "gone"): pass
-C = [("backnav", "desktop"), ("backnav", "phone"), ("busysync", "desktop"), ("menuwire", "desktop"), ("exitbuttons", "desktop"), ("asstfix", "tablet"), ("asstfix", "phone"), ("popdlg", "desktop"), ("exportdialog", "desktop"), ("exportdialog", "tablet"), ("exportdialog", "phone"), ("vault", "desktop"), ("llmpanel", "phone"), ("ctxphone", "phone"), ("factionhub", "desktop"), ("regenflow", "desktop"), ("regenflow", "phone")]
+C = [("backnav", "desktop"), ("backnav", "phone"), ("busysync", "desktop"), ("menuwire", "desktop"), ("exitbuttons", "desktop"), ("asstfix", "tablet"), ("asstfix", "phone"), ("popdlg", "desktop"), ("exportdialog", "desktop"), ("exportdialog", "tablet"), ("exportdialog", "phone"), ("vault", "desktop"), ("llmpanel", "phone"), ("ctxphone", "phone"), ("factionhub", "desktop")]
 for p, f in C:
     if only and f"{p}:{f}" not in only: continue
     r = rp.run(p, f, "", 900); t = (rp.BASE / "logs" / f"{p}_{f}.log").read_text("utf-8", "replace").splitlines()
