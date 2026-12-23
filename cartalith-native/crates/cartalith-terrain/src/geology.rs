@@ -978,8 +978,7 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
             }
             if let Some(c) = inp.cover.filter(|_| !bare) {
                 // C-10: the bed the ground lies in, as deep as the ages wore it and the belt's erosion cut it since.
-                let deep = f64::from(c.cover.depth_m[i]) + c.cut_m.get(i).map_or(0.0, |&v| f64::from(v));
-                let (rock, below) = c.cover.rock_at(i, deep);
+                let (rock, below) = c.cover.rock_at(i, c.cover.deep_m(i, c.cut_m.get(i).map_or(0.0, |&v| f64::from(v))));
                 // Under the cover of ocean crust lies its basalt.
                 let base = |r: Rock| if oceanic && r.props().formation == Formation::Basement { Rock::OceanicBasalt } else { r };
                 top = base(rock);
@@ -1403,7 +1402,7 @@ mod tests {
         let edge = |i: usize| i.is_multiple_of(gw);
         let mask: Vec<u8> = (0..n).map(|i| u8::from(edge(i))).collect();
         let bt: Vec<u8> = (0..n).map(|i| if edge(i) { margin } else { 0 }).collect();
-        let cover = cover::Cover { thick_m: vec![1000.0; n], arch_m: vec![0.0; n], old: vec![1.0; n], beds: vec![2 | 2 << 2; n], depth_m: vec![deep; n] };
+        let cover = cover::Cover { thick_m: vec![1000.0; n], beds: vec![2 | 2 << 2; n], depth_m: vec![deep; n], ..Default::default() };
         build_geology(&GeologyInputs {
             gw,
             gh,
@@ -1438,6 +1437,11 @@ mod tests {
         let cut = derive_covered(0.8, btype::NONE, 100.0, 2.0, None, &vec![500.0; 1024]);
         assert_eq!((cut.top(i), Rock::from_u8(cut.rock_sub[i])), (Some(Rock::Limestone), Some(Rock::Sandstone)));
         assert!((metres(&cut) - 200.0).abs() < 0.5, "{}", metres(&cut));
+        // A hill 300 m over the cover's top wears it from its own ground down: 500 m of cut leave it 500 m deep, not 200 (the check's fault 1: the map
+        // kept the bed the erosion had cut through). MUTATION: the `.max(0.0)` of `Cover::deep_m` dropped.
+        let hill = derive_covered(0.8, btype::NONE, -300.0, 2.0, None, &vec![500.0; 1024]);
+        assert_eq!((hill.top(i), Rock::from_u8(hill.rock_sub[i])), (Some(Rock::Limestone), Some(Rock::Sandstone)));
+        assert!((metres(&hill) - 300.0).abs() < 0.5, "{}", metres(&hill));
         let gone = derive_covered(0.8, btype::NONE, 1200.0, 2.0, None, &[]);
         assert_eq!((gone.top(i), Rock::from_u8(gone.rock_sub[i])), (Some(Rock::Schist), None));
         let reef = derive_covered(-0.5, btype::NONE, 900.0, 2.0, None, &[]);

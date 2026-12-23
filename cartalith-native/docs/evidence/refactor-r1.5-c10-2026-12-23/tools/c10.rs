@@ -9,7 +9,7 @@ use cartalith_terrain::geology::Rock;
 
 /// Name, seed, km, World Structure, planet, latitudes.
 type W = (&'static str, i32, f64, bool, bool, Option<(f64, f64)>);
-const WORLDS: [W; 26] = [
+const WORLDS: [W; 29] = [
     ("P1", 777, 40_075.0, true, true, None),
     ("P2", 24601, 40_075.0, true, true, None),
     ("P3", 5150, 40_075.0, true, true, None),
@@ -37,6 +37,10 @@ const WORLDS: [W; 26] = [
     ("S8", 9, 40_075.0, true, true, None),
     ("S9", 10, 40_075.0, false, true, None),
     ("S10", 11, 150.0, true, false, Some((28.0, 26.0))),
+    // The checker's maps with arches of note (its x810621 is R6).
+    ("V1", 4123, 1600.0, true, false, Some((5.0, -10.0))),
+    ("V2", 4796, 3200.0, true, false, None),
+    ("V3", 5477, 6400.0, true, false, None),
 ];
 fn env(k: &str) -> Option<String> { std::env::var(k).ok().filter(|v| !v.is_empty()) }
 
@@ -141,6 +145,8 @@ fn c10() {
                 table("core", &of(&|i| z(i) == zone::CORE));
                 table("fold", &of(&|i| [zone::FOLD_BELT, zone::INTERNAL, zone::RETRO, zone::FORELAND_BASIN].contains(&z(i))));
                 table("plateau", &of(&|i| z(i) == zone::PLATEAU));
+                table("arches", &of(&|i| z(i) == zone::BASEMENT_ARCHES));
+                table("forearc", &of(&|i| [zone::FOREARC, zone::TRENCH].contains(&z(i))));
                 for (n, lo, hi) in [("old", 0.5, 2.0), ("young", -1.0, 0.5)] {
                     let a = |i: usize| z(i) == zone::NONE && k.covers[i] && cr(i) && f64::from(k.cover.old[i]) >= lo && f64::from(k.cover.old[i]) < hi;
                     table(&format!("{n}_all"), &of(&a));
@@ -153,7 +159,7 @@ fn c10() {
                     if !k.covers[i] { continue; }
                     third[0] += 1;
                     let deep = f64::from(k.depth[i]) + (f64::from(k.field[i]) - f64::from(ws.field[i])) * mpu;
-                    third[1] += usize::from(k.cover.rock_at(i, deep).0 as u8 != rock[i]);
+                    third[1] += usize::from(k.cover.rock_at(i, deep.max(0.0)).0 as u8 != rock[i]);
                 }
                 say("third_bed", format!("{:.2} % of the land ({} of {} covered cells)", 100.0 * third[1] as f64 / land.len() as f64, third[1], third[0]));
                 let mut t: Vec<f64> = land.iter().filter(|&&i| cr(i)).map(|&i| f64::from(k.cover.thick_m[i])).collect();
@@ -193,6 +199,19 @@ fn c10() {
                         let d = |i: usize| (f64::from(ws.field[i]) - f64::from(b.0[i])).abs() * mpu;
                         let z = kept.as_ref().and_then(|k| k.zone.clone()).unwrap_or_default();
                         let belt: Vec<usize> = (0..z.len()).filter(|&i| z[i] != zone::NONE && h(i) >= 0.0).collect();
+                        // The arches' highest hundredth of today: how far the belt lifted it, its cover, how deep it was worn, the belt's cut, and the rock the erosion began on.
+                        if let Some(k) = kept.as_ref().filter(|k| !k.lift.is_empty()) {
+                            let was = |i: usize| (f64::from(b.0[i]) - b.1) * p.peak_m / (1.0 - b.1);
+                            let mut a: Vec<usize> = (0..z.len()).filter(|&i| z[i] == zone::BASEMENT_ARCHES && was(i) > 0.0).collect();
+                            a.sort_by(|&i, &j| was(j).total_cmp(&was(i)));
+                            for (name, c) in [("top", &a[..a.len() / 100]), ("all", &a[..])] {
+                                if c.is_empty() { continue; }
+                                let q = |g: &dyn Fn(usize) -> f64| { let mut v: Vec<f64> = c.iter().map(|&i| g(i)).collect(); format!("{:.0} {:.0} {:.0}", pct(&mut v, 0.1), pct(&mut v, 0.5), pct(&mut v, 0.9)) };
+                                let mut n = std::collections::BTreeMap::new();
+                                for &i in c.iter() { *n.entry(format!("{:?}", k.cover.rock_at(i, k.cover.deep_m(i, 0.0)).0)).or_insert(0usize) += 1; }
+                                say(&format!("arch_{name}"), format!("{} cells, {:.0} % on the belt's own beds; p10 p50 p90 of: ground under the belt {}, sheets {}, today {}, new {}, lift {}, cover {}, worn {}, cut {}; began on {n:?}; the highest at {},{}", c.len(), 100.0 * c.iter().filter(|&&i| !k.covers[i]).count() as f64 / c.len() as f64, q(&|i| f64::from(cover::BARE.lock().unwrap()[i])), q(&|i| f64::from(cover::SHEET.lock().unwrap()[i])), q(&was), q(&h), q(&|i| f64::from(k.lift[i])), q(&|i| f64::from(k.cover.thick_m[i])), q(&|i| f64::from(k.cover.depth_m[i])), q(&|i| f64::from(k.depth[i]) - k.cover.deep_m(i, 0.0)), a[0] % gw, a[0] / gw));
+                            }
+                        }
                         // Each zone of the belts, today > cover: height at the middle and the 90th percentile, relief in a 3 x 3 (all metres).
                         let old = |i: usize| (f64::from(b.0[i]) - b.1) * p.peak_m / (1.0 - b.1);
                         for (q, n) in ["none", "foreland", "fold", "arches", "core", "plateau", "retro", "forearc", "trench", "internal"].iter().enumerate().skip(1) {
@@ -200,7 +219,7 @@ fn c10() {
                             if c.len() < 200 { continue; }
                             let at = |g: &dyn Fn(usize) -> f64, s: f64| pct(&mut c.iter().map(|&i| g(i)).collect::<Vec<_>>(), s);
                             let rel = |g: &dyn Fn(usize) -> f64, i: usize| { let v = nb(i, gw, gh, p.world, true).map(g).fold((f64::MAX, f64::MIN), |a, x| (a.0.min(x), a.1.max(x))); v.1.max(g(i)) - v.0.min(g(i)) };
-                            say(&format!("zone_{n}"), format!("{} {:.1} {:.0} {:.0} {:.0} {:.0} {:.0} {:.0}", c.len(), 100.0 * c.iter().filter(|&&i| d(i) > 10.0).count() as f64 / c.len() as f64, at(&old, 0.5), at(&h, 0.5), at(&old, 0.9), at(&h, 0.9), at(&|i| rel(&old, i), 0.5), at(&|i| rel(&h, i), 0.5)));
+                            say(&format!("zone_{n}"), format!("{} {:.1} {:.0} {:.0} {:.0} {:.0} {:.0} {:.0} {:.0} {:.0}", c.len(), 100.0 * c.iter().filter(|&&i| d(i) > 10.0).count() as f64 / c.len() as f64, at(&old, 0.5), at(&h, 0.5), at(&old, 0.9), at(&h, 0.9), at(&|i| rel(&old, i), 0.5), at(&|i| rel(&h, i), 0.5), at(&old, 0.99), at(&h, 0.99)));
                         }
                         // Median slope today and with the cover on the land both have, by part: the belts' zones, then the land outside them by the rock that
                         // lies open now, each with its share of the land and what the runoff and the valley width read (soft and thirsty beds against granite).
@@ -243,8 +262,9 @@ fn half_grid(name: &str, k: &cover::Kept, p: &WorldParams, sea: f64) {
         let plates: Vec<cartalith_terrain::Plate> = k.plates.iter().map(|pl| cartalith_terrain::Plate { x: pl.x / f as f64, y: pl.y / f as f64, ..*pl }).collect();
         let lat: Vec<f64> = (0..h).map(|y| if p.world { 90.0 - (y * f) as f64 / (p.gh - 1) as f64 * 180.0 } else { p.climate.lat_n + (p.climate.lat_s - p.climate.lat_n) * (y * f) as f64 / (p.gh - 1) as f64 }).collect();
         let mut c = cover::lay(&cover::CoverInputs { gw: w, gh: h, world: p.world, seed: p.tect.seed, frame, row_lat_deg: &lat, plates: &plates });
-        c.set_depth(&ground, sea, k.mpu, cell_km, (w, h, p.world), zone.as_deref());
-        ((0..w * h).map(|i| c.rock_at(i, f64::from(c.depth_m[i])).0).collect(), ground.iter().map(|&g| f64::from(g) >= sea).collect())
+        let lift: Vec<f32> = if k.lift.is_empty() { vec![] } else { (0..w * h).map(|i| k.lift[at(i)]).collect() };
+        c.set_depth(&cover::Ground { field: &ground, sea, m_per_unit: k.mpu, zone: zone.as_deref(), lift_m: &lift });
+        ((0..w * h).map(|i| c.rock_at(i, c.deep_m(i, 0.0)).0).collect(), ground.iter().map(|&g| f64::from(g) >= sea).collect())
     };
     let (fine, coarse) = (rocks(1), rocks(2));
     let share = |(r, l): &(Vec<Rock>, Vec<bool>)| { let n = l.iter().filter(|&&b| b).count(); 100.0 * r.iter().zip(l).filter(|(r, l)| **l && matches!(r, Rock::Granite | Rock::Gneiss | Rock::Schist)).count() as f64 / n as f64 };
@@ -274,16 +294,16 @@ fn same_ground(name: &str, k: &cover::Kept, p: &WorldParams, sea: f64) {
     }).collect();
     let row_lat: Vec<f64> = (0..fh).map(|y| 90.0 - at(0, y).1 / (p.gh - 1) as f64 * 180.0).collect();
     let mut c = cover::lay(&cover::CoverInputs { gw: fw, gh: fh, world: false, seed: p.tect.seed, frame, row_lat_deg: &row_lat, plates: &plates });
-    c.set_depth(&field, sea, k.mpu, cell_km, (fw, fh, false), zone.as_deref());
+    c.set_depth(&cover::Ground { field: &field, sea, m_per_unit: k.mpu, zone: zone.as_deref(), lift_m: &[] });
     // All of it; that over 200 km from the window's edge (a region cannot smooth over ground it does not have); of that, away from any contact
     // of the planet's own cells (a coarse cell has one rock, where the fine map draws the line through it).
     let mut n = [[0usize; 2]; 3];
-    let rock_at = |j: usize| k.cover.rock_at(j, f64::from(k.cover.depth_m[j])).0;
+    let rock_at = |j: usize| k.cover.rock_at(j, k.cover.deep_m(j, 0.0)).0;
     let inner = 200.0 / cell_km;
     for i in 0..fw * fh {
         let j = near(i % fw, i / fw);
         if f64::from(field[i]) < sea || f64::from(k.ground[j]) < sea { continue; }
-        let same = usize::from(c.rock_at(i, f64::from(c.depth_m[i])).0 == rock_at(j));
+        let same = usize::from(c.rock_at(i, c.deep_m(i, 0.0)).0 == rock_at(j));
         let (fx, fy) = ((i % fw) as f64, (i / fw) as f64);
         let deep = fx.min(fy).min(fw as f64 - fx).min(fh as f64 - fy) > inner;
         let whole = nb(j, gw, p.gh, true, true).all(|q| rock_at(q) == rock_at(j));

@@ -11,7 +11,7 @@
 //!    millions of years before its own, so the part of it that took the cover off is a rule here ([`Cover::worn_m`]). It asks
 //!    how high the ground stands over the level the last sea reached, **and whether there was time**: young high ground near a
 //!    plate margin keeps most of its beds (the Colorado Plateau), old high ground inside a continent has lost them, and a
-//!    basement-cored arch is worn like the Black Hills. What the belt's own erosion cut is added by its caller.
+//!    basement-cored arch is worn as the Black Hills are, by how far the belt lifted it. What the belt's own erosion cut is added by its caller.
 //! 3. [`Cover::rock_at`]: the bed at a depth, the one below it, and how far down their boundary is. `build_geology` stores those
 //!    two (the column has two beds), and the belt's erosion reads the same.
 //!
@@ -24,7 +24,9 @@
 //!
 //! # Must never
 //!
-//! Read a grid index, a map's width or its resolution for a value (a region cut from a planet must show the planet's rock);
+//! Read a grid index, a map's width or its resolution for a value: a region cut from a planet must show the planet's beds, and does, but for two
+//! things it does not share with it: its **limestone** follows the latitudes the region's own climate has (a new region keeps 55 to 5 degrees wherever it
+//! lies on its planet, and a coral sea must fit the climate the map shows), and the sand of a forearc follows the zones each map draws;
 //! touch a drawn belt's own beds ([`super::beds`]) or its core; draw a random number (every noise is planet km and the seed); run
 //! on the parity path (`WorldParams::geology_cover` is off there).
 //!
@@ -37,7 +39,7 @@ use rayon::prelude::*;
 
 use super::Rock;
 use crate::belt::zone;
-use crate::foreland::{planet_noise, warp_km};
+use crate::foreland::{factors_at, planet_noise, warp_km};
 use crate::planet_window::PlanetFrame;
 use crate::Plate;
 use cartalith_jsmath::{js_exp, js_log, smoothstep};
@@ -92,6 +94,9 @@ pub const WORN_PER_M: f64 = 1.2;
 /// summary), stands at about 1.9 km and shows basement only at the bottom of its deepest canyon, so it lost well under 3 km;
 /// 0.4 gives 0.8.
 pub const WORN_YOUNG: f64 = 0.4;
+/// Metres worn off a basement-cored arch of a belt for each metre the belt lifted it over its country ([`Ground::lift_m`]): the Black Hills lost 2 463 m
+/// (GSA 2013 paper 231796, opened) and stand 1 130 m over their rim (2 200 and 1 070 m; search summary): 2.2.
+pub const WORN_PER_LIFT: f64 = 2.2;
 /// What an arch between two basins has lost at its crest besides, metres: judgement. The arches rose while the basins sank (Allen
 /// and Armitage, read) and show their old beds at the surface without standing high (Cincinnati, Ozark).
 pub const ARCH_M: f64 = 900.0;
@@ -153,6 +158,19 @@ pub struct CoverInputs<'a> {
     pub plates: &'a [Plate],
 }
 
+/// The ground a cover is worn on ([`Cover::set_depth`]).
+pub struct Ground<'a> {
+    /// The height field without its volcanoes, `m_per_unit` its metres a unit, and the sea level in its units.
+    pub field: &'a [f32],
+    pub sea: f64,
+    pub m_per_unit: f64,
+    /// The belt's zones where one was drawn.
+    pub zone: Option<&'a [u8]>,
+    /// How far the belt lifted each cell, metres: its envelope `E` before any erosion. Empty where no causal belt says it; an arch is then worn by its
+    /// height, as old ground is.
+    pub lift_m: &'a [f32],
+}
+
 /// A map's cover ([`lay`]) and, once [`Cover::set_depth`] ran, how deep the ground lies in it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Cover {
@@ -164,9 +182,15 @@ pub struct Cover {
     pub old: Vec<f32>,
     /// The rocks, two bits each: basement (0 gneiss, 1 granite, 2 schist), middle and upper bed (0 shale, 1 sandstone, 2 limestone).
     pub beds: Vec<u8>,
-    /// How deep below the cover's top the ground lies, metres; negative on a hill that stands over it. Empty until
+    /// How deep below the cover's top the ground lies, metres; negative on a hill that stands over it ([`Cover::deep_m`] reads it). Empty until
     /// [`Cover::set_depth`].
     pub depth_m: Vec<f32>,
+    /// The map the cover lies on, and the seed of its planet.
+    pub gw: usize,
+    pub gh: usize,
+    pub world: bool,
+    pub frame: PlanetFrame,
+    pub seed: i32,
 }
 
 /// The nearest plate margin's distance at map cell `(x, y)`, in cells: half the plates' tie, exactly, for straight margins. Reads
@@ -235,14 +259,19 @@ pub fn lay(inp: &CoverInputs) -> Cover {
         old: cells.iter().map(|c| c.2).collect(),
         beds: cells.iter().map(|c| c.3).collect(),
         depth_m: Vec::new(),
+        gw: inp.gw,
+        gh: inp.gh,
+        world: inp.world,
+        frame: inp.frame,
+        seed: inp.seed,
     }
 }
 
 impl Cover {
     /// What was worn off cell `i` before the engine's own erosion, metres, where the district stands `high_m` over today's sea:
-    /// [`WORN_PER_M`] of what stands over [`FLOOD_M`], all of it on old ground and on a basement-cored arch of a belt
-    /// (`zone::BASEMENT_ARCHES`: the Black Hills are one), [`WORN_YOUNG`] of it on young ground and on a plateau behind a belt; and
-    /// an arch's own loss. Height alone never decides: Ruling LC item 43's brief.
+    /// [`WORN_PER_M`] of what stands over [`FLOOD_M`], all of it on old ground, [`WORN_YOUNG`] of it on young ground and on a plateau behind a belt; and
+    /// an arch's own loss. Height alone never decides: Ruling LC item 43's brief. A basement-cored arch of a belt comes here only where its lift is not known,
+    /// and counts as old ground.
     fn worn_m(&self, i: usize, high_m: f64, z: u8) -> f64 {
         let age = match z {
             zone::BASEMENT_ARCHES => 1.0,
@@ -253,40 +282,64 @@ impl Cover {
     }
 
     /// **How deep in the cover the ground lies** (module doc, 2), into [`Self::depth_m`]: what was worn off the district, plus how far
-    /// this cell lies below the district's height, so that valleys cut into the beds and hills keep younger ones. `field` is the
-    /// ground without its volcanoes, `m_per_unit` its metres a unit, `zone` the belt's zones where one was drawn. The sea counts at
+    /// this cell lies below the district's height, so that valleys cut into the beds and hills keep younger ones. The sea counts at
     /// sea level: the sea floor lowers nobody's district, and is not cut into the beds itself (it sank).
+    ///
+    /// **On a belt's basement-cored arches** (`zone::BASEMENT_ARCHES`) the belt model already knows both numbers, and they are taken from it. The belt draws an
+    /// arch only where the foreland's own cover is thin ([`crate::foreland::BASEMENT_COVER_KM`]: a craton's), so the cover is no thicker than that column's. And the beds were
+    /// lifted with the arch: [`WORN_PER_LIFT`] metres of them are gone for each metre of the lift, and what the country under the arch stands over the flood was
+    /// worn before it, as a craton's old ground is ([`WORN_PER_M`]). High ground there is a lifted block and not a mesa, so the beds rise with it: its own height
+    /// counts, not the district's. So the core lies bare on a high arch, with the beds in rings round it, and the basins between the arches keep theirs. (By the
+    /// district's height the arches of regions wore shale up to 1 257 m, and their crests lost a third to the belt's erosion:
+    /// `refactor-r1.5-c10-verify-2026-12-23`, fault 3.)
     ///
     /// Between a trench and its arc (`zone::FOREARC`, `zone::TRENCH`) the margin's own sand replaces the platform's beds ([`FOREARC_SAND_M`]).
     ///
     /// Only the first call counts. A causal belt's stage 4 makes it, on the ground its erosion starts from; S14 asks again on the eroded ground
     /// and must be refused, or what that erosion cut would count twice (it is `CoverRock::cut_m`).
-    pub fn set_depth(&mut self, field: &[f32], sea: f64, m_per_unit: f64, cell_km: f64, (gw, gh, world): (usize, usize, bool), zone: Option<&[u8]>) {
+    pub fn set_depth(&mut self, g: &Ground) {
         if !self.depth_m.is_empty() {
             return;
         }
-        for i in (0..field.len()).filter(|&i| zone.is_some_and(|z| matches!(z[i], zone::FOREARC | zone::TRENCH))) {
-            (self.thick_m[i], self.arch_m[i], self.beds[i]) = (FOREARC_SAND_M as f32, 0.0, 1 | 1 << 2 | 1 << 4);
+        let zone_at = |i: usize| g.zone.map_or(zone::NONE, |z| z[i]);
+        let lifted = |i: usize| zone_at(i) == zone::BASEMENT_ARCHES && !g.lift_m.is_empty();
+        for i in 0..g.field.len() {
+            if matches!(zone_at(i), zone::FOREARC | zone::TRENCH) {
+                (self.thick_m[i], self.arch_m[i], self.beds[i]) = (FOREARC_SAND_M as f32, 0.0, 1 | 1 << 2 | 1 << 4);
+            } else if lifted(i) {
+                let (xk, yk) = self.frame.km(i % self.gw, i / self.gw);
+                let (wx, wy) = warp_km(xk, yk, self.seed);
+                self.thick_m[i] = self.thick_m[i].min((1000.0 * factors_at(xk + wx, yk + wy, self.seed).cover_km) as f32);
+            }
         }
-        let dry: Vec<f32> = field.par_iter().map(|&z| ((f64::from(z) - sea).max(0.0) * m_per_unit) as f32).collect();
-        let district = crate::gauss_blur(&dry, WEAR_SMOOTH_KM / cell_km, gw, gh, world);
-        self.depth_m = (0..field.len())
+        let dry: Vec<f32> = g.field.par_iter().map(|&z| ((f64::from(z) - g.sea).max(0.0) * g.m_per_unit) as f32).collect();
+        let district = crate::gauss_blur(&dry, WEAR_SMOOTH_KM / self.frame.cell_km, self.gw, self.gh, self.world);
+        self.depth_m = (0..g.field.len())
             .into_par_iter()
             .map(|i| {
+                if lifted(i) {
+                    let lift = f64::from(g.lift_m[i]).max(0.0);
+                    return (WORN_PER_LIFT * lift + WORN_PER_M * (f64::from(dry[i]) - lift - FLOOD_M).max(0.0)) as f32;
+                }
                 let h = f64::from(district[i]);
-                let own = f64::from(dry[i]);
-                (self.worn_m(i, h, zone.map_or(zone::NONE, |z| z[i])) + h - own) as f32
+                (self.worn_m(i, h, zone_at(i)) + h - f64::from(dry[i])) as f32
             })
             .collect();
     }
 
-    /// The bed at `depth_m` metres below the cover's top at cell `i`, and where there is another rock under it, that rock and how
-    /// far below the ground it begins. Neighbouring beds of one rock are one bed; under the cover lies the basement, one rock. A hill
-    /// that stands over the cover's top (a depth under 0) is draped by it, no thicker than it was laid; a shield's hills are bare.
+    /// How deep in the cover cell `i`'s ground lies once the belt has cut `cut_m` more off it, metres, for [`Self::rock_at`]. A hill that stands over the
+    /// cover's top is draped by it, so its ground is the top and the cut begins there; a shield's hills are bare.
+    #[must_use]
+    pub fn deep_m(&self, i: usize, cut_m: f64) -> f64 {
+        f64::from(self.depth_m[i]).max(0.0) + cut_m
+    }
+
+    /// The bed at `depth_m` metres (0 or more: [`Self::deep_m`]) below the cover's top at cell `i`, and where there is another rock under it, that rock and
+    /// how far below the ground it begins. Neighbouring beds of one rock are one bed; under the cover lies the basement, one rock.
     #[must_use]
     pub fn rock_at(&self, i: usize, depth_m: f64) -> (Rock, Option<(Rock, f64)>) {
         const BED: [Rock; 4] = [Rock::Shale, Rock::Sandstone, Rock::Limestone, Rock::Shale];
-        let (code, t, depth_m) = (self.beds[i], f64::from(self.thick_m[i]), depth_m.max(0.0));
+        let (code, t) = (self.beds[i], f64::from(self.thick_m[i]));
         let basement = [Rock::Gneiss, Rock::Granite, Rock::Schist, Rock::Gneiss][usize::from(code & 3)];
         // Top down: each bed and its base.
         let beds = [
@@ -320,6 +373,83 @@ mod tests {
             row_lat_deg: &vec![lat; gh],
             plates: &[plate(margin_x - 4000.0), plate(margin_x + 4000.0)],
         })
+    }
+
+    /// A map with one cover all over: `thick` metres, `old`, of `beds`, no arch of its own.
+    fn plain((gw, gh): (usize, usize), cell_km: f64, thick: f32, old: f32, beds: u8) -> Cover {
+        let n = gw * gh;
+        let frame = PlanetFrame { x0_km: 5_000.0, y0_km: 7_000.0, cell_km };
+        Cover { thick_m: vec![thick; n], arch_m: vec![0.0; n], old: vec![old; n], beds: vec![beds; n], depth_m: vec![], gw, gh, world: false, frame, seed: 11 }
+    }
+
+    /// A ground of 8 000 m a unit over a sea at 0.5.
+    fn ground<'a>(field: &'a [f32], zone: Option<&'a [u8]>, lift_m: &'a [f32]) -> Ground<'a> {
+        Ground { field, sea: 0.5, m_per_unit: 8000.0, zone, lift_m }
+    }
+
+    /// Protects the check's fault 3: a basement-cored arch is worn by its lift and wears the thin cover the belt drew it for. Three cells of low country (200 m) lifted by
+    /// nothing, some hundred metres and more, on a platform laid 4 000 m thick: the basin between the arches keeps its upper bed, the arch's side shows a deeper one, its crest
+    /// the basement, with the beds' thickness the foreland column's (at most 2 km). High country wears as well, by its own height, though a deep basin lies beside it. Where the
+    /// lift is not known the district's height decides, as before. MUTATIONS: `WORN_PER_LIFT` 2.2 as 0.5; the `.min(...)` of the thickness dropped; `lifted` for every
+    /// zone (the plateau's cover goes); the country's own wear left out.
+    #[test]
+    fn a_basement_cored_arch_shows_its_core_where_the_belt_lifted_it() {
+        // A place whose foreland column is a craton's.
+        let (mut frame, seed) = (PlanetFrame { x0_km: 0.0, y0_km: 7_000.0, cell_km: 1.0 }, 11);
+        let km = |f: &PlanetFrame| { let (x, y) = f.km(0, 0); let (wx, wy) = warp_km(x, y, seed); factors_at(x + wx, y + wy, seed).cover_km };
+        while km(&frame) > 1.9 {
+            frame.x0_km += 50.0;
+            assert!(frame.x0_km < 40_000.0, "premise: a craton's column on this planet");
+        }
+        let cover_m = 1000.0 * km(&frame);
+        let made = |z: u8, high: [f32; 3], lift: &[f32]| {
+            let mut c = Cover { frame, ..plain((3, 1), 1.0, 4000.0, 1.0, 1 | 2 << 2) };
+            c.set_depth(&ground(&high.map(|m| 0.5 + m / 8000.0), Some(&[z; 3]), lift));
+            (0..3).map(|i| c.rock_at(i, c.deep_m(i, 0.0))).collect::<Vec<_>>()
+        };
+        // Lifted so that the wear reaches nothing, three fifths of the cover, and just past its bottom.
+        let lift = [0.0, 0.6 * cover_m / WORN_PER_LIFT, cover_m / WORN_PER_LIFT + 1.0].map(|v| v as f32);
+        let arch = made(zone::BASEMENT_ARCHES, lift.map(|v| 200.0 + v), &lift);
+        let near = |got: (Rock, Option<(Rock, f64)>), rock: Rock, under: Rock, metres: f64| got.0 == rock && got.1.is_some_and(|(r, m)| r == under && (m - metres).abs() < 1.0);
+        assert!(near(arch[0], Rock::Shale, Rock::Limestone, 0.4 * cover_m), "the basin between two arches: {:?}, a cover of {cover_m} m", arch[0]);
+        assert!(near(arch[1], Rock::Limestone, Rock::Sandstone, 0.2 * cover_m), "the side: {:?}", arch[1]);
+        assert_eq!(arch[2], (Rock::Granite, None), "the crest shows the core");
+        // 840 m gone for the height of 900 over the flood, out of the platform's 4 000: the same on every cell.
+        for got in made(zone::BASEMENT_ARCHES, [900.0; 3], &[]) {
+            assert!(near(got, Rock::Shale, Rock::Limestone, 1600.0 - 840.0), "no lift known: {got:?}");
+        }
+        for got in made(zone::PLATEAU, [900.0; 3], &lift) {
+            assert!(near(got, Rock::Shale, Rock::Limestone, 1600.0 - 0.4 * 840.0), "a plateau is no arch: {got:?}");
+        }
+        // Country that stood 400 m high before any lift lost 240 m, whatever lies beside it.
+        assert!(near(made(zone::BASEMENT_ARCHES, [400.0, 0.0, 0.0], &[0.0; 3])[0], Rock::Shale, Rock::Limestone, 0.4 * cover_m - 240.0));
+    }
+
+    /// Protects a planet's margins across the date line, and the plates off a region's map: 40 cells round, plates at 2 and 30, so their margins lie at 16 and,
+    /// over the line, at 36. MUTATION: `if world` as `if false` in `margin_cells` puts the second at the map's end.
+    #[test]
+    fn a_margin_is_as_near_over_the_date_line() {
+        let plate = |x: f64| Plate { x, y: 10.0, vx: 0.0, vy: 0.0, base: 0.8 };
+        let plates = [plate(2.0), plate(30.0)];
+        let at = |x: f64, world: bool| margin_cells(x, 10.0, 40, world, &plates);
+        assert_eq!([at(39.0, true), at(35.0, true), at(16.0, true)], [3.0, 1.0, 0.0]);
+        assert_eq!([at(39.0, false), at(16.0, false)], [23.0, 0.0], "a region has no date line");
+        assert!(margin_cells(5.0, 5.0, 40, true, &plates[..1]).is_infinite(), "one plate has no margin");
+    }
+
+    /// Protects how much of the cover is limestone ([`LIME_AT`], fitted to a quarter of a planet's land): in the tropics, away from the shields, 80 % of the middle
+    /// beds and 71 % of the upper ones when this was written; none at 65 degrees. MUTATIONS: `LIME_AT` a fifth higher; `CARBONATE_FADE_DEG` ending at 70.
+    #[test]
+    fn warm_clear_seas_lay_limestone_and_cold_ones_none() {
+        let share = |lat: f64, shift: u8| {
+            let c = map(400, 300, 50.0, (0.0, 2_500.0), -9_000.0, lat);
+            let far: Vec<usize> = (0..120_000).filter(|&i| c.thick_m[i] > 1_600.0).collect();
+            assert!(far.len() > 10_000, "premise: deep cover");
+            far.iter().filter(|&&i| c.beds[i] >> shift & 3 == 2).count() as f64 / far.len() as f64
+        };
+        let (middle, upper) = (share(15.0, 2), share(15.0, 4));
+        assert!((0.70..0.90).contains(&middle) && (0.60..0.82).contains(&upper), "{middle} {upper}");
+        assert_eq!([share(65.0, 2), share(65.0, 4)], [0.0, 0.0]);
     }
 
     /// Protects bars 3 and 4: one planet point has one cover, whatever map shows it and however fine its cells are. The coarse map's cell
@@ -387,16 +517,16 @@ mod tests {
     #[test]
     fn the_beds_come_in_one_order_with_the_basement_under_them() {
         // Basement granite; middle limestone, upper shale. Then upper and middle both shale. Then a shield.
-        let c = Cover { thick_m: vec![1000.0, 1000.0, 0.0], arch_m: vec![0.0; 3], old: vec![1.0; 3], beds: vec![1 | 2 << 2, 0, 2], depth_m: vec![] };
+        let c = Cover { thick_m: vec![1000.0, 1000.0, 0.0], beds: vec![1 | 2 << 2, 0, 2], depth_m: vec![-50.0; 3], ..Cover::default() };
         let at = |i, d| c.rock_at(i, d);
-        assert_eq!(at(0, -50.0), (Rock::Shale, Some((Rock::Limestone, 400.0))), "a hill over the cover's top wears its upper bed, no thicker");
+        assert_eq!(at(0, c.deep_m(0, 0.0)), (Rock::Shale, Some((Rock::Limestone, 400.0))), "a hill over the cover's top wears its upper bed, no thicker");
         assert_eq!(at(0, 100.0), (Rock::Shale, Some((Rock::Limestone, 300.0))));
         assert_eq!(at(0, 400.0), (Rock::Limestone, Some((Rock::Sandstone, 400.0))));
         assert_eq!(at(0, 900.0), (Rock::Sandstone, Some((Rock::Granite, 100.0))));
         assert_eq!(at(0, 1000.0), (Rock::Granite, None), "basement goes down for ever");
         assert_eq!(at(1, 100.0), (Rock::Shale, Some((Rock::Sandstone, 700.0))), "two shales are one bed");
         assert_eq!(at(2, 0.0), (Rock::Schist, None), "no cover on a shield");
-        assert_eq!(at(2, -10.0), (Rock::Schist, None), "nor on a hill of one");
+        assert_eq!(at(2, c.deep_m(2, 0.0)), (Rock::Schist, None), "nor on a hill of one");
     }
 
     /// Protects the coordinator's rule for C-10: height alone never takes the cover off. The same 2 200 m high plain loses all that
@@ -404,7 +534,7 @@ mod tests {
     /// and on a belt's plateau, and nothing under [`FLOOD_M`]. MUTATIONS: `age` 1 everywhere; the `BASEMENT_ARCHES` arm dropped; `FLOOD_M` 0.
     #[test]
     fn old_high_ground_loses_its_cover_and_young_high_ground_keeps_it() {
-        let c = Cover { thick_m: vec![3000.0; 2], arch_m: vec![0.0; 2], old: vec![1.0, 0.0], beds: vec![0; 2], depth_m: vec![] };
+        let c = Cover { thick_m: vec![3000.0; 2], arch_m: vec![0.0; 2], old: vec![1.0, 0.0], beds: vec![0; 2], ..Cover::default() };
         let worn = |i, h, z| c.worn_m(i, h, z);
         assert!((worn(0, 2200.0, zone::NONE) - 2400.0).abs() < 1e-9);
         assert!((worn(1, 2200.0, zone::NONE) - 960.0).abs() < 1e-9);
@@ -422,9 +552,9 @@ mod tests {
     fn the_sea_floor_does_not_reach_into_the_land() {
         let (gw, gh) = (80usize, 40usize);
         let at = |sea_m: f32| -> Vec<f32> {
-            let mut c = Cover { thick_m: vec![1000.0; gw * gh], arch_m: vec![0.0; gw * gh], old: vec![1.0; gw * gh], beds: vec![0; gw * gh], depth_m: vec![] };
+            let mut c = plain((gw, gh), 10.0, 1000.0, 1.0, 0);
             let f: Vec<f32> = (0..gw * gh).map(|i| if i % gw < 30 { 0.5 + sea_m / 8000.0 } else { 0.5 + 100.0 / 8000.0 }).collect();
-            c.set_depth(&f, 0.5, 8000.0, 10.0, (gw, gh, false), None);
+            c.set_depth(&ground(&f, None, &[]));
             c.depth_m
         };
         let (deep, shallow) = (at(-4000.0), at(-10.0));
@@ -435,18 +565,18 @@ mod tests {
         assert!(deep[row + 70].abs() < 0.01, "low ground has lost nothing");
 
         // A gorge one cell wide and 300 m deep in a plain of 1 200 m on young ground.
-        let mut c = Cover { thick_m: vec![3000.0; gw * gh], arch_m: vec![0.0; gw * gh], old: vec![0.0; gw * gh], beds: vec![0; gw * gh], depth_m: vec![] };
+        let mut c = plain((gw, gh), 10.0, 3000.0, 0.0, 0);
         let f: Vec<f32> = (0..gw * gh).map(|i| 0.5 + if i == row + 40 { 900.0 } else { 1200.0 } / 8000.0).collect();
-        c.set_depth(&f, 0.5, 8000.0, 10.0, (gw, gh, false), None);
+        c.set_depth(&ground(&f, None, &[]));
         assert!((c.depth_m[row + 40] - c.depth_m[row + 41] - 300.0).abs() < 1.0, "the gorge is 300 m deeper into the beds");
         // Between trench and arc: the margin's sandstone over its granite, whatever the platform laid (MUTATION: the loop dropped).
-        let mut w = Cover { thick_m: vec![0.0; 4], arch_m: vec![900.0; 4], old: vec![0.0; 4], beds: vec![2 | 2 << 2; 4], depth_m: vec![] };
-        w.set_depth(&[0.52; 4], 0.5, 8000.0, 1000.0, (4, 1, false), Some(&[zone::FOREARC, zone::TRENCH, zone::CORE, zone::NONE]));
-        assert_eq!([0, 1, 2, 3].map(|i| w.rock_at(i, f64::from(w.depth_m[i])).0), [Rock::Sandstone, Rock::Sandstone, Rock::Schist, Rock::Schist]);
+        let mut w = plain((4, 1), 1000.0, 0.0, 0.0, 2 | 2 << 2);
+        w.set_depth(&ground(&[0.52; 4], Some(&[zone::FOREARC, zone::TRENCH, zone::CORE, zone::NONE]), &[]));
+        assert_eq!([0, 1, 2, 3].map(|i| w.rock_at(i, w.deep_m(i, 0.0)).0), [Rock::Sandstone, Rock::Sandstone, Rock::Schist, Rock::Schist]);
         assert_eq!(w.rock_at(0, 400.0).0, Rock::Granite);
         // The first reading stands (MUTATION: the early return dropped).
         let first = c.depth_m.clone();
-        c.set_depth(&vec![0.9; gw * gh], 0.5, 8000.0, 10.0, (gw, gh, false), None);
+        c.set_depth(&ground(&vec![0.9; gw * gh], None, &[]));
         assert_eq!(c.depth_m, first, "the depths are set once");
     }
 }

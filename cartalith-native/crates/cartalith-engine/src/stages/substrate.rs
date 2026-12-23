@@ -642,7 +642,13 @@ fn causal_height(
         // C-10: how deep the ages wore the cover on this ground. S14 adds CB-8's cut to these depths, so the bed the erosion met
         // and the bed the map shows are one.
         if let Some(c) = cover.as_mut() {
-            c.set_depth(&field, sea, p.peak_m / (1.0 - sea).max(1e-6), frame.cell_km, (gw, gh, world), Some(zone));
+            c.set_depth(&cartalith_terrain::geology::cover::Ground {
+                field: &field,
+                sea,
+                m_per_unit: p.peak_m / (1.0 - sea).max(1e-6),
+                zone: Some(zone),
+                lift_m: &env_m,
+            });
         }
         let col = cartalith_terrain::geology::build_geology(&cartalith_terrain::geology::GeologyInputs {
             gw,
