@@ -8,13 +8,17 @@ the default used meanwhile, not a ruling. Move a question to `LARGE_ITEM_RULINGS
 
 ## Settled since this list was written: do not ask again
 
-Ruling LC items 43 to 47 (owner, 2026-12-23) answer none of the five questions below, but they settle these, which could otherwise be asked after the refactor:
+Ruling LC items 43 to 50 (owner, 2026-12-23) answer none of the five questions below, but they settle these, which could otherwise be asked after the refactor:
 
 - **The new generation order, with 42 % less lake area and more snow on a 150 km map,** and other land when an old project is regenerated: accepted (item 43). This is a second cause of lake loss, apart from question 1's.
 - **The land's fit at a planet's date line,** with mostly new towns, roads and names on a regenerated planet: accepted (items 43 and 44).
 - **When the towns read the real rock:** after the rock column has its sediment cover, not before (item 43).
 - **The generation settings without a control** get none for now (item 43).
-- **The look:** the rich palette for Natural Vibrant (item 46), calm plains although they gain hardly any detail between 4 and 16 times zoom, and the sea coloured by depth in metres (item 47). **Still the owner's to refuse:** the pale edge along the coast, on its pictures.
+- **The look:** the rich palette for Natural Vibrant (item 46), calm plains although they gain hardly any detail between 4 and 16 times zoom, the sea coloured by depth in metres (item 47), and the pale edge along the coast, which stays (item 48). Ink, Watercolor, Print, Atlas and Cel / Toon follow the look.
+- **Town plans that change once** so that every device draws the same town: accepted (item 49).
+- **The sediment cover, with lower belts in places,** goes live once its checks have passed; only worse mountains bring it back (item 49).
+- **How far the split of the Godot layer goes:** the safe way first; the full design is a step of its own after it (plan row T5-2, item 50).
+- **A very old project that is generated again** takes today's rules for the land (item 50).
 
 **The figures in questions 1 and 2 are older than the new order.** Measure both again on today's worlds before asking.
 

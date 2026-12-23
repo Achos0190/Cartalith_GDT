@@ -95,8 +95,11 @@ matches the one unzipped back out of the exported APK.
 - **Since FX-04 (`a038e996`, 2026-12-21, Ruling LC items 5 and 10) both presets, Android and Windows, carry one `exclude_filter`:**
   `_*,tools/*,addons/godotsteam/*,addons/godot_ai/*,addons/*.aar,addons/fennara/bin/*,addons/fennara/dist/*,addons/fennara/ai/*`.
   The Windows one was empty before, so every Windows export up to v.26.12.21-002 carries the probes and `tools/`.
-  `addons/fennara/runtime` is not excluded: `project.godot` autoloads it. Change both presets together, and list the `.pck`
-  after the next Windows export (no export has been made with this filter yet).
+  First exports with it: v.26.12.23-001. The `.pck` (617 files) and the APK hold no `_*` file, no `tools/` and nothing under
+  `addons/`. `addons/fennara/runtime` is missing too, although the filter does not name it, and its autoload is not in the packed
+  project settings (cause not traced; v.26.12.21-002 has neither as well). The exported app starts without an error about it, but
+  Fennara cannot drive an exported app: use an `override.cfg` with an `[autoload]` line beside a scratch copy of the exe.
+  Change both presets together, and list the `.pck` after each export.
 - **The only real APK** is `godot-project/builds/android/Cartalith.apk`:
   `export_path` resolves relative to the Godot project. A stray
   `cartalith-native/builds/android/` copy appeared twice from a wrong working
@@ -760,7 +763,9 @@ STYLO2_PEN_PROPOSAL.md section 6.4/6.5 and section 11 are the design; this is th
 
 1. Install Godot's Android build template: unzip `AppData/Roaming/Godot/export_templates/4.8.stable/android_source.zip` into
    an **empty** `godot-project/android/build/` (4.8 moved its files, so never unzip over the 4.7.2 template), write `4.8.stable`
-   into `godot-project/android/.build_version`, and put an empty `.gdignore` in `android/build/`. The 4.8 template brings
+   into `godot-project/android/.build_version`, and put an empty `.gdignore` in `android/build/`. Git Bash here has no `unzip`; Python's
+   `zipfile` does it. The folder is per checkout: check `.build_version` first (the main checkout's still read `4.7.2.stable` on
+   2026-12-23; that build's template was made in the worktree `C:/cw/c6b`). The 4.8 template brings
    Gradle 8.14.5 and AGP 8.13.2; minSdk 24, targetSdk and compileSdk 36, build-tools 36.1.0, Kotlin 2.1.21, the NDK
    (29.0.14206865) and JDK 21 are as before, and Gradle fetches its own new version on the first export.
 2. Build the plugin (`cartalith-native/android/pen-plugin/README.md`): JDK 21 (the editor setting
@@ -798,7 +803,7 @@ release keystore *before* it builds, so unlike the prebuilt route it leaves no u
     /c/Users/Vincent/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe --headless --path godot-project --export-release "Android" builds/android/Cartalith.apk
 
 This is the same debug certificate the `apksigner` step used (Ruling 23 stands: still no release keystore). No scene path is
-on the command line. **Under 4.8 the one export run here exited by itself** (2026-12-15) after logging one harmless line,
+on the command line. **Under 4.8 the export exits by itself** (2026-12-15, and 2026-12-23 in 54 s with a fresh template) after logging one harmless line,
 `ERROR: EditorSettings not instantiated yet when getting setting "export/android/shutdown_adb_on_exit"`; any other `ERROR` line is real.
 Keep waiting for the APK file rather than the exit. Under 4.7.2 the export wrote the APK and then did not exit by itself (observed: it ran to the 5 and 10 minute
 timeouts after `export DONE`); the APK is complete at that point. **Do not wait for the literal text `export DONE`**: Godot prints it with colour codes as `[ DONE ] export`, so a grep for `export DONE` never matches (a build stalled two hours on that, 2026-12-15); wait for the APK file, or match `DONE` and `export` separately. The `.so` inside is stripped by Gradle, so compare it to
