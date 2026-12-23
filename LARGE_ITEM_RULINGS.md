@@ -3521,7 +3521,16 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
       Rules that act on opening (towns, planner, lakes, labels, armies) stay. Opening a project never changes anything.
 51. **C-9: a caldera whose floor sinks below the sea stays a bay (rim open) or a lake (rim closed), but shallower than shown** (owner,
     2026-12-23, on three sheets of `refactor-r1.5-c9-2026-12-23/` made with a limit of 600 m: "Yes, but shallower", 300 m being the
-    example in the question). The limit is 300 m. It goes live after its checks, together with the sediments.
+    example in the question). The limit is 300 m. It goes live after its checks, together with the sediments. The new sheets with 300 m: "Looks good".
+52. **FX-10d may also move a river or a road by a cell** (owner, 2026-12-23, "Yeah that is alright", after the correction that LC item 49's
+    "rivers and roads stay identical" did not hold for one planet: three rivers one cell aside, one road of 76, all places unchanged). It
+    merges once its check has passed.
+53. **The sediment cover goes live with the mended arches** (owner, 2026-12-23, on the new sheets of `refactor-r1.5-c10-2026-12-23/`, "Yes, go
+    live"), once the remaining tests and a short recheck pass, in one switch-on with C-8 (`rock_column`, `rebound_lifts_beds`) and C-9
+    (`collapse_below_sea`). Named and accepted: the arches' highest ground 1 to 4 % lower on the maps measured, 10 % at worst; their middle
+    heights lower where soft beds cover them; all land changes once at the next generation.
+54. **OG-11d, one name for a lake across the date line** (owner, 2026-12-23, on its picture: "Looks good to me"). Goes live with item 53 after
+    its check. A new planet gives other automatic lake names; an opened project keeps its names and edits.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
