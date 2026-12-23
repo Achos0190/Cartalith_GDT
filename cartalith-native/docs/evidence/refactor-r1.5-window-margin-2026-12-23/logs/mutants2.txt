@@ -1,0 +1,9 @@
+1_credits_floor KILLED 2 CLOSEBTN FAIL  Credits & academic principles: nothing cut or covered  -- content needs (692.0, 611.0) in (720, 564); body lies 37 px over the button row
+1_quick_bar_unscrolled KILLED 2 CLOSEBTN FAIL  Quick bar: nothing cut or covered  -- content needs (737.0, 578.0) in (820, 564); body lies 4 px over the button row
+2_3_grip_at_min_size KILLED 13 CLOSEBTN FAIL  Player map pulled to its smallest: whole  -- (310, 300) content needs (399.0, 68.0) in (310, 300)
+4_no_least_size KILLED 3 CLOSEBTN FAIL  Player map: still a usable size  -- (399, 68)
+5_own_scale_kept KILLED 8 CLOSEBTN FAIL  city_viewer_window docked again: the size and scale it had  -- (1175, 684) at 1.25, was (940, 660)
+5_kept_in_pixels KILLED 8 CLOSEBTN FAIL  city_viewer_window shut while out: remembered as it was  -- (1175, 825), was (940, 660)
+6_focus_not_followed KILLED 2 CLOSEBTN FAIL  every field Tab reaches is in view  -- 6: SpinBoxLineEdit '6', SpinBoxLineEdit '0', SpinBoxLineEdit '0', SpinBoxLineEdit '0', SpinBoxLineEdit '0', SpinBoxLineEdit '0'
+no_limit KILLED 3 CLOSEBTN FAIL  dark, ⧉ Asset library [⧉ ASSET LIBRARY]: on the screen  -- (0, 0) (1091, 600)
+title_forgotten KILLED 2 CLOSEBTN FAIL  a dialog too tall for the main window grows to its room, title bar in sight  -- (400, 600) at (333, 0) in (1066.667, 600.0)

@@ -158,6 +158,12 @@ static func prepare(dlg: Window, live: PackedStringArray = LIVE_KEYS) -> bool:
 	var native := wants_native(wish, supported_here, key, live)
 	dlg.force_native = native
 	if not native:
+		## Back in the main window it is drawn at that window's scale. Its own factor and a size in screen pixels made it a
+		## quarter larger at UI scale 125 %.
+		if not is_equal_approx(dlg.content_scale_factor, 1.0):
+			dlg.size = scaled_size(dlg.size, dlg.content_scale_factor, 1.0)
+			dlg.content_scale_factor = 1.0
+			dlg.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 		return false
 	## Transient, non-exclusive (scope s.2.6): destroyed with the main window, and the main window
 	## stays usable while the pop-out is open.
@@ -574,7 +580,7 @@ static func toggle(dlg: Window) -> void:
 	if go_native:
 		dlg.popup(Rect2i(screen_pos, size_before))
 	else:
-		dlg.popup_centered(size_before)
+		dlg.popup_centered(dlg.size)   # `prepare()` has put it back into the main window's units
 	dlg.remove_meta(META_MOVING)
 	sync_button(dlg)
 	for _i in TOGGLE_SETTLE_FRAMES:

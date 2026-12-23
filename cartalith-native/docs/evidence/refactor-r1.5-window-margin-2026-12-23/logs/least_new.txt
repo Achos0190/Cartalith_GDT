@@ -1,0 +1,25 @@
+wmv-window_least_probe_x_b1: PASS exit=0 wall=147s frames=0 script_errors=0 fails=0
+  RESULT PASS  checks=54 fails=0
+wmv-window_least_probe_x_b2: PASS exit=0 wall=11s frames=0 script_errors=0 fails=0
+  RESULT PASS  checks=4 fails=0
+wmv-window_least_probe_x_c4: PASS exit=0 wall=13s frames=0 script_errors=0 fails=0
+  RESULT PASS  checks=6 fails=0
+wmv-window_frame_probe_x_b7: PASS exit=0 wall=125s frames=0 script_errors=0 fails=0
+  RESULT PASS  checks=264 fails=0
+wmv-window_frame_probe_x_b4: PASS exit=0 wall=122s frames=0 script_errors=0 fails=0
+  RESULT PASS  checks=360 fails=0
+wmv-window_frame_probe_x_b5: PASS exit=0 wall=131s frames=0 script_errors=0 fails=0
+  RESULT PASS  checks=310 fails=0
+wmv-window_least_probe_x_adock: PASS exit=0 wall=19s frames=0 script_errors=0 fails=0
+  RESULT PASS  checks=25 fails=0
+wmv-window_least_probe_x_alowt: PASS exit=0 wall=14s frames=0 script_errors=0 fails=0
+  RESULT PASS  checks=5 fails=0
+phone:
+wmv-window_frame_probe_x_c7: FAIL exit=1 wall=72s frames=0 script_errors=0 fails=7
+  CLOSEBTN FAIL  dark, Share project [Save project as]: its content fits  -- (395.0, 400.0) in (393, 832)
+  CLOSEBTN FAIL  dark, Validate pack [Validation · 2 warnings]: its content fits  -- (422.0, 279.0) in (393, 832)
+  CLOSEBTN FAIL  dark, Validate pack [Validation · 2 warnings]: nothing covers its frame  -- { "right": 98 } of (393, 832), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read 
+  CLOSEBTN FAIL  dark, save browser [Save project as]: its content fits  -- (395.0, 400.0) in (393, 832)
+  CLOSEBTN FAIL  dark, assistant [Assistant]: its content fits  -- (343.0, 895.0) in (393, 832)
+  CLOSEBTN FAIL  dark, assistant settings [Assistant]: its content fits  -- (425.0, 150.0) in (393, 832)
+  RESULT FAIL  checks=124 fails=6
