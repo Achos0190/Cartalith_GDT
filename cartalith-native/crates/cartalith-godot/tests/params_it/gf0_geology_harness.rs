@@ -931,6 +931,9 @@ fn app_params_world(seed: i32, km: f64, gw: usize, gh: usize, today: bool) -> Wo
     p.gh = gh;
     p.tect.seed = seed;
     p.map_width_km = km;
+    // R1.5's three fixes (SW-1, 2026-12-23) stay OFF here: every GF bar was measured on the reference's order with the older
+    // craters and volcanoes, and this harness's own replay of the pipeline is of that order.
+    (p.causal_tail, p.crater.own_age, p.volc.age_weathering) = (false, false, false);
     // The orogen relief term (Ruling CU item 1, 2026-10-19) stays OFF here:
     // every GF bar in `GEOLOGY_FIRST_SCOPE.md` was measured on the app's
     // smooth-belt world, and this harness's test-side replay of the pipeline

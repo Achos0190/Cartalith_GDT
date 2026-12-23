@@ -147,6 +147,10 @@ pub fn defaults() -> WorldParams {
     // `DECISIONS.md` §7l (owner ruling, 2026-09-02): craters generate from an
     // area density and a size-frequency law, not a fixed count.
     p.crater.physical_model = true;
+    // R1.5 C-6b (owner Ruling LC items 11, 20 and 34): each crater starts at the measured depth for its size and wears by its own age
+    // and by the ground it struck (`CraterParams::own_age`). Off in `WorldParams::defaults`; a fix, so on for saved worlds too
+    // (`R15_FIXES`). Not a user control (`NOT_OFFERED`).
+    p.crater.own_age = true;
     // `DECISIONS.md` §7l-ii, owner ruling 1 (2026-09-02): both volcano
     // divergences ship. Transform margins make earthquakes and fault scarps,
     // not stratocones, and the reference's arc selector -- the sign of the
@@ -357,6 +361,11 @@ pub fn defaults() -> WorldParams {
     // for the row's latitude, in metres, not a share of the peak (`ErosionPassParams::glacial_ela`). Off in
     // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`).
     p.passes.glacial_ela = true;
+    // R1.5 C-2 with LC-31 (owner Ruling LC items 11, 22, 31, 38 and 41): the surface processes in their causal order
+    // (`WorldParams::causal_tail`): the ice on its own climate, the rivers last, as deep as their water and the distance make them, the
+    // closing climate on the finished land. Off in `WorldParams::defaults`; a fix, so on for saved worlds too (`R15_FIXES`). Not a
+    // user control (`NOT_OFFERED`).
+    p.causal_tail = true;
     // Owner Ruling BH (2026-09-27; `GEOLOGY_FIRST_SCOPE.md` §6.1): the
     // geology-first lithology model runs in the app and stays off in
     // `WorldParams::defaults`, the goldens' baseline. The column is built and
@@ -526,6 +535,10 @@ pub fn defaults() -> WorldParams {
     // (`NOT_OFFERED`).
     p.volc.super_scalloped_rim = true;
     p.volc.maar_water_sites = true;
+    // R1.5 C-5 with NQ-6 (owner Ruling LC items 11, 19 and 35): every volcano is weathered by its own years, and a dome or a maar may
+    // cross a planet's seam (`VolcanismParams::age_weathering`). Off in `WorldParams::defaults`; a fix, so on for saved worlds too
+    // (`R15_FIXES`). Not a user control (`NOT_OFFERED`).
+    p.volc.age_weathering = true;
     // Owner Ruling EU item 1 (2026-11-12, `LARGE_ITEM_RULINGS.md`): the road
     // network's routes share trunks instead of running as parallel strokes
     // (`cartalith_civ::way_merge`). Off in `WorldParams::defaults`, the
@@ -620,9 +633,9 @@ pub fn defaults() -> WorldParams {
 /// draws no row for it (`world_workspace.gd::_build_param_row`, since CB-9: before, it drew every hidden row), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL), `hypsometry_ki` (Ruling KI), `hypsometry_kq` (Ruling KQ (d)) and `urban_snap_inputs`
-/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `civ.river_ports` (Ruling JZ), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ), `tect.boundary_crossing_number` (the multi-ridge port, 2026-12-13) and `tect.planet_window` (BR-1, Ruling KC D1, 2026-12-13) and `tect.belt_zones` (BR-2, Rulings KC D2, KE and KF, 2026-12-13) and `tect.belt_folds` (BR-3 and LB-3, 2026-12-14) and `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_junction_nearest` (the 532187 #4 row, 2026-12-07) and `lake_inflow_fill` (Ruling JN) and `glacier_ela_draw` (Ruling JQ item 4) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off, and `tect.belt_causal` (Rulings KK and KM, 2026-12-14; offered as an early version from Ruling KV until CB-9 hid it, Ruling LA (ap), 2026-12-21) and `tect.belt_sheets` (Ruling LA (e)) and `tect.belt_rock` (CB-7, Ruling LA (r)) on since CB-9 (2026-12-21). Must never hold a key a
+/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `civ.river_ports` (Ruling JZ), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ), `tect.boundary_crossing_number` (the multi-ridge port, 2026-12-13) and `tect.planet_window` (BR-1, Ruling KC D1, 2026-12-13) and `tect.belt_zones` (BR-2, Rulings KC D2, KE and KF, 2026-12-13) and `tect.belt_folds` (BR-3 and LB-3, 2026-12-14) and `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_junction_nearest` (the 532187 #4 row, 2026-12-07) and `lake_inflow_fill` (Ruling JN) and `glacier_ela_draw` (Ruling JQ item 4) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off, and `tect.belt_causal` (Rulings KK and KM, 2026-12-14; offered as an early version from Ruling KV until CB-9 hid it, Ruling LA (ap), 2026-12-21) and `tect.belt_sheets` (Ruling LA (e)) and `tect.belt_rock` (CB-7, Ruling LA (r)) on since CB-9 (2026-12-21), and the fixes of R1.5 (`R15_FIXES`: `gen.causal_tail`, `crater.own_age`, `volc.age_weathering`) on since SW-1 (2026-12-23). Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.super_scalloped_rim", "volc.maar_water_sites"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.super_scalloped_rim", "volc.maar_water_sites", "gen.causal_tail", "crater.own_age", "volc.age_weathering"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -979,6 +992,11 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "geology_carve", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Valley width reads rock", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.geology_carve), set_fn: |p, v| p.geology_carve = v != 0.0 },
+    // R1.5 C-2's switch: ON at the app boundary and after opening any save (`R15_FIXES`), OFF in `WorldParams::defaults`. A saved
+    // `true` therefore says what the next regenerate does, not which order made the stored land. Not offered (`NOT_OFFERED`).
+    ParamSpec { key: "gen.causal_tail", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Surface processes in causal order", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.causal_tail), set_fn: |p, v| p.causal_tail = v != 0.0 },
     ParamSpec { key: "use_gpu", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "GPU acceleration", unit: "", reference_control: "gpuToggle",
         get_fn: |p| Value::Bool(p.use_gpu), set_fn: |p, v| p.use_gpu = v != 0.0 },
@@ -1224,13 +1242,17 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "volc.maar_water_sites", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Maars sited by groundwater (rivers, lakes, the sea)", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.maar_water_sites), set_fn: |p, v| p.volc.maar_water_sites = v != 0.0 },
+    // R1.5 C-5's switch, as `gen.causal_tail`. How the stored volcanoes were stamped is the world's own record
+    // (`WorldState::volcanoes_aged`).
+    ParamSpec { key: "volc.age_weathering", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Volcanoes weathered by their own age", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.volc.age_weathering), set_fn: |p, v| p.volc.age_weathering = v != 0.0 },
     ParamSpec { key: "crater.count", group: "volcanism", kind: Kind::Int, min: 0.0, max: 200.0, step: 2.0,
         label: "Craters", unit: "", reference_control: "crat",
         get_fn: |p| Value::Num(p.crater.count as f64), set_fn: |p, v| p.crater.count = v as i32 },
-    // MORPHOLOGICAL wear, 0-1 and unitless: how worn craters look, uniformly
-    // across the population. NOT an elapsed time, and not `surface_age_myr`
-    // below, which is a geological age in Myr. It multiplies the physical
-    // degradation term rather than replacing it -- see `stamp_one_crater`.
+    // How fast craters wear, 0-1 and unitless (`crater_age::slider_speed`, owner Ruling LC items 20 and 29): 0.5 the chosen speeds,
+    // 0 a quarter of them, 1 four times; never none. NOT an elapsed time, and not `surface_age_myr` below, which is a geological
+    // age in Myr. Without `crater.own_age` it shallows every crater alike instead (`DECISIONS.md` §7l-i).
     ParamSpec { key: "crater.age", group: "volcanism", kind: Kind::Float, min: 0.0, max: 1.0, step: 0.01,
         label: "Crater age", unit: "", reference_control: "crata",
         get_fn: |p| Value::Num(p.crater.age), set_fn: |p, v| p.crater.age = v },
@@ -1253,6 +1275,10 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "crater.surface_age_myr", group: "volcanism", kind: Kind::Float, min: 0.0, max: 4000.0, step: 10.0,
         label: "Surface age", unit: "Myr", reference_control: "",
         get_fn: |p| Value::Num(p.crater.surface_age_myr), set_fn: |p, v| p.crater.surface_age_myr = v },
+    // R1.5 C-6b's switch, as `gen.causal_tail`.
+    ParamSpec { key: "crater.own_age", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Craters wear by their own age and ground", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.crater.own_age), set_fn: |p, v| p.crater.own_age = v != 0.0 },
 
     // ---- erosion (the stream-power pass carveRiverValleys runs) ----------
     // GF-7's geological clock (`GEOLOGY_FIRST_SCOPE.md` §4.12, Ruling BJ):
@@ -1898,6 +1924,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("geology_karst", ""),
     // Port-only (GF-6); the reference has no lithology model.
     ("geology_carve", ""),
+    // Port-only (R1.5 C-2); the reference has one order.
+    ("gen.causal_tail", ""),
     // Port-only (GF-7); the reference has no geological clock.
     ("geo.age", ""),
     // No reference equivalent: this port's own GPU switch.
@@ -1984,12 +2012,16 @@ const JS_PATHS: &[(&str, &str)] = &[
     // Port-only (the "Volcano leftovers" row): the reference has no supervolcano or maar.
     ("volc.super_scalloped_rim", ""),
     ("volc.maar_water_sites", ""),
+    // Port-only (R1.5 C-5); the reference damps a cone by its age draw alone.
+    ("volc.age_weathering", ""),
     ("crater.count", "crater.count"),
     ("crater.age", "crater.age"),
     // No reference path: the reference has no density model and no geological
     // surface age. Both are this port's own, `DECISIONS.md` §7l.
     ("crater.physical_model", ""),
     ("crater.surface_age_myr", ""),
+    // Port-only (R1.5 C-6b); the reference wears no crater.
+    ("crater.own_age", ""),
 
     ("stream.uplift", "stream.uplift"),
     ("stream.k", "stream.k"),
@@ -2660,7 +2692,7 @@ pub fn apply_saved_state(p: &mut WorldParams, state: &serde_json::Value) -> usiz
 /// Why absence alone does not do it: a key that is missing keeps the live table's value, and nothing resets that table when a
 /// project is opened. One save with an explicit `false` (made while the switch had a row and was off) would leave the fix off for
 /// every project opened after it and for every new world, until a restart, and each of those would save `false` again.
-pub const R15_FIXES: &[&str] = &[];
+pub const R15_FIXES: &[&str] = &["gen.causal_tail", "crater.own_age", "volc.age_weathering"];
 
 /// Puts each of `keys` at [`defaults`]' value. The end of [`apply_saved_state`]; a function of its own so that its rule can be tested
 /// on any switch.

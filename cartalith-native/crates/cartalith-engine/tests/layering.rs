@@ -987,7 +987,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("asset_store_tests.rs", 327),
     ("bake_bridge.rs", 664),
     ("bank_site.rs", 1900),
-    ("border_harness.rs", 592),
+    // +7: R1.5 SW-1, a test asks for a seat on its own land and takes another seed, with the reasons.
+    ("border_harness.rs", 599),
     ("bugsweep_seed707.rs", 212),
     ("campaign_bridge.rs", 12),
     ("chronos_bridge.rs", 123),
@@ -1016,8 +1017,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("export_stream.rs", 931),
     // +4 and +6: the re-record notes of the dome cap (Ruling LC item 35), comments only. +4 and +6 again: those of the seam
     // fixes and the maths calls (RX-07, RX-08, FX-10b/c; Ruling LC items 32 and 37).
-    ("fh_r2_baseline.rs", 1388),
-    ("g1_baseline.rs", 1300),
+    // +5 and +10: the re-record notes of R1.5 SW-1, comments only.
+    ("fh_r2_baseline.rs", 1393),
+    ("g1_baseline.rs", 1310),
     ("gate_world.rs", 73),
     ("gen_watch.rs", 216),
     ("geojson_apply.rs", 893),
@@ -1053,7 +1055,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 8706 + 4: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)] mod world_digest;` and its comment.
     // 8710 + 91: R1.5 FX-08a (as `regen_keep.rs`).
     // + 3: `mod seam_wiring_tests` and its note (RX-07, RX-08), test-only.
-    ("lib.rs", 8804),
+    // + 10: R1.5 SW-1, `port_candidates_move_onto_the_shore` gets a world of its own, test-only.
+    ("lib.rs", 8814),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1072,9 +1075,11 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("ops_bridge.rs", 106),
     ("pack.rs", 1539),
     ("paint_bridge.rs", 2411),
-    ("param_catalogue.rs", 432),
+    // +4: R1.5 SW-1, the three switches (REFACTOR_PLAN.md D-2).
+    ("param_catalogue.rs", 436),
     // Raised from 2867 by R1.5: the load rule of its fixes (`R15_FIXES`, `settle_fixes`; `REFACTOR_PLAN.md` D-2).
-    ("params.rs", 2899),
+    // +32: R1.5 SW-1, the three switches' defaults, rows and lists.
+    ("params.rs", 2931),
     ("peak_refit_harness.rs", 1089),
     ("poi_bridge.rs", 436),
     ("print_gamut.rs", 662),

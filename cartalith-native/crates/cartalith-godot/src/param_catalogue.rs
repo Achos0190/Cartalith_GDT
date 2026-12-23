@@ -104,6 +104,10 @@ pub const EXCLUDED: &[&str] = &[
     "glacier_ela_draw",
     "volc.super_scalloped_rim",
     "volc.maar_water_sites",
+    // R1.5: the order of the surface processes, and how craters and volcanoes wear; on in every world of the app (`params::R15_FIXES`).
+    "gen.causal_tail",
+    "crater.own_age",
+    "volc.age_weathering",
 ];
 
 /// One line per registry group: what a user means by it, in their words (scope
@@ -244,7 +248,7 @@ pub const DESCS: &[(&str, &str)] = &[
     ("volc.kind_supervolcano", "On: at most one supervolcano caldera where a hotspot sits under a continent (current). Off: none."),
     ("volc.kind_flood_basalt", "On: one dark flood-basalt plateau drawn at an old continental hotspot, no height moves (current). Off: none."),
     ("crater.count", "Raise: more impact craters. Lower: fewer; 0 gives none. Ignored while the physical crater model is on."),
-    ("crater.age", "Raise: older, shallower, infilled craters. Lower: crisp young craters with central peaks."),
+    ("crater.age", "Raise: craters wear down faster, so fewer stand out. Lower: slower, so old ones stay clearer. 0.5 is normal; 0 still wears."),
     ("crater.physical_model", "On: crater numbers and sizes follow surface age and map area (current). Off: a fixed crater count (older)."),
     ("crater.surface_age_myr", "Raise: an older surface with more, more worn craters. Lower: a young surface with few. Physical crater model only."),
     // ---- erosion

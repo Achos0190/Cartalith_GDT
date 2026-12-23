@@ -2659,21 +2659,28 @@ mod civ_pipeline_tests {
     fn world() -> &'static (cartalith_engine::WorldState, cartalith_engine::WorldParams) {
         static W: std::sync::OnceLock<(cartalith_engine::WorldState, cartalith_engine::WorldParams)> =
             std::sync::OnceLock::new();
-        W.get_or_init(|| {
-            let mut p = crate::params::defaults();
-            p.gw = 256;
-            p.gh = 192;
-            p.tect.seed = 12345;
-            p.use_gpu = false;
-            (cartalith_engine::generate_terrain(&p), p)
-        })
+        W.get_or_init(|| world_of(12345))
+    }
+
+    /// The 256x192 world of `seed`, the shipped app's parameters, CPU only.
+    fn world_of(seed: i32) -> (cartalith_engine::WorldState, cartalith_engine::WorldParams) {
+        let mut p = crate::params::defaults();
+        p.gw = 256;
+        p.gh = 192;
+        p.tect.seed = seed;
+        p.use_gpu = false;
+        (cartalith_engine::generate_terrain(&p), p)
     }
 
     /// Runs the real `compute_civilisation` over the shared 256x192 fixture world with the given
     /// faction cultures (`&[]` = default cultures) and no kept layer. Stays CPU-only because
     /// `world()` sets `use_gpu = false`.
     fn civ(p: &cartalith_engine::WorldParams, cultures: &[&str]) -> CivData {
-        let ws = &world().0;
+        civ_on(&world().0, p, cultures)
+    }
+
+    /// [`civ`] over a world of the test's own.
+    fn civ_on(ws: &cartalith_engine::WorldState, p: &cartalith_engine::WorldParams, cultures: &[&str]) -> CivData {
         let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
         compute_civilisation(
             ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, cultures, None, (&o, &w),
@@ -3239,11 +3246,14 @@ mod civ_pipeline_tests {
     /// placed towns all stayed within the reach.
     #[test]
     fn port_candidates_move_onto_the_shore() {
-        let (ws, base) = world();
+        // A world of its own: the shared one lost its only port without sea in its box when R1.5's fixes went on (SW-1, 2026-12-23). Seed 1
+        // has two, and had them before as well; of fifteen seeds tried it is the one with the most.
+        let own = world_of(1);
+        let (ws, base) = (&own.0, &own.1);
         assert!(base.civ.port_shore && base.civ.harbour_box, "premise: the app nudges ports and gates the badge");
         let mut off_p = base.clone();
         off_p.civ.port_shore = false;
-        let (on, off) = (civ(base, &[]), civ(&off_p, &[]));
+        let (on, off) = (civ_on(ws, base, &[]), civ_on(ws, &off_p, &[]));
         let placed = |c: &CivData| c.settlements.iter().filter(|s| !c.village_tids.contains(&s.tid)).cloned().collect::<Vec<_>>();
         let (on_t, off_t) = (placed(&on), placed(&off));
         // Placed towns only; on Ruling II's world (`hypsometry_ii`, 2026-11-29) this fixture founds no village or

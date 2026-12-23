@@ -4987,9 +4987,9 @@ mod tests {
             [old, new]
         };
         for (plain, turned) in at(0).into_iter().zip(at(12)) {
-            for i in 0..w * h {
+            for (i, v) in plain.iter().enumerate() {
                 let j = i / w * w + (i % w + 12) % w;
-                assert_eq!(plain[i].to_bits(), turned[j].to_bits(), "cell ({}, {})", i % w, i / w);
+                assert_eq!(v.to_bits(), turned[j].to_bits(), "cell ({}, {})", i % w, i / w);
             }
             // (23, 6) to (0, 7): the lower of the two cells beside the step lies no higher than the bed it comes from.
             assert!(turned[6 * w].min(turned[7 * w + 23]) <= turned[6 * w + 23], "the step across the seam is shut");

@@ -498,11 +498,13 @@ fn provinces_follow_terrain_through_reprovince_and_polity_move() {
     // binds the cull, 12345 then has 6 provinces and the growth moves none (measured: 0 cells); 912345 has 8 and moves 2 744.
     // Seed 483920 since Ruling KI (2026-12-14, `hypsometry_ki`): 912345 then has 6 provinces for 6 factions and the growth
     // moves none (2 744 with the switch off); 483920 has 9 and moves 12 569 (8 849 with it off; measured at 384 cells).
-    let (_, a, gh, _) = generate(483920, 384, 0.0);
+    // Seed 912345 again since R1.5's fixes went on (SW-1, 2026-12-23): 483920 then has one reshaped province and its City stands on another
+    // faction's land, so its move takes no cells, by rule; 912345 has 9 provinces, every seat on its own land.
+    let (_, a, gh, _) = generate(912345, 384, 0.0);
     let (vor, _) = cartalith_civ::civ_generate_provinces(&a.settlements, &a.territory, 384, gh);
     assert!(!a.provinces_follow_terrain);
     assert_eq!(a.provinces, vor, "strength 0: the nearest-seat split");
-    let (_, mut b, gh, _) = generate(483920, 384, 0.6);
+    let (_, mut b, gh, _) = generate(912345, 384, 0.6);
     assert!(b.provinces_follow_terrain);
     let (vor, vlist) = cartalith_civ::civ_generate_provinces(&b.settlements, &b.territory, 384, gh);
     assert_eq!(format!("{:?}", b.province_list), format!("{vlist:?}"), "ids, names and seats unchanged");
@@ -511,8 +513,13 @@ fn provinces_follow_terrain_through_reprovince_and_polity_move() {
     let grown = b.provinces.clone();
     crate::civ_reprovince(&mut b, 384, gh);
     assert_eq!(b.provinces, grown, "an unchanged grid keeps the grown provinces");
-    // A seat whose province the growth reshaped, moved to another faction.
-    let q = b.province_list.iter().find(|q| differ.iter().any(|&i| vor[i] == q.id)).expect("a reshaped province").clone();
+    // A seat whose province the growth reshaped, moved to another faction. It must stand on its own faction's land: one that another
+    // faction's border has passed moves no cells, by rule (`civ_polity_move_plan`).
+    let at_home = |q: &cartalith_civ::Province| {
+        let s = &b.settlements[q.capital_settlement_index].placement;
+        b.territory[s.y * 384 + s.x] == q.faction
+    };
+    let q = b.province_list.iter().find(|q| at_home(q) && differ.iter().any(|&i| vor[i] == q.id)).expect("a reshaped province").clone();
     let to = b.province_list.iter().map(|p| p.faction).find(|&f| f != q.faction).expect("two factions");
     let tools = crate::civ_tools_bridge::CivTools::new(384, gh, b.territory.clone(), 1);
     let mv = crate::civ_polity_move_plan(&b, Some(&tools), 384, gh, q.capital_settlement_index, to).expect("a plan");
