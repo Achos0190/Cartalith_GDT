@@ -171,6 +171,8 @@ pub(crate) struct Settled<'a> {
     pub(crate) volcanic_field: &'a [f32],
     /// S13's supervolcano, `None` where none was stamped.
     pub(crate) super_site: Option<&'a cartalith_terrain::volcano_kinds::SuperSite>,
+    /// S13's caldera floors under the sea, each with its height before; empty without `collapse_below_sea`.
+    pub(crate) caldera_floors: &'a [(usize, f32)],
     /// S4g's crust.
     pub(crate) base_raw: &'a [f32],
 }

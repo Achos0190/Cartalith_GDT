@@ -25,5 +25,6 @@ mod peak_f29;
 mod platform_cover;
 mod seam_fit;
 mod vector_features_real_world;
+mod caldera_sea;
 mod volcano_ages;
 mod volcano_record;
