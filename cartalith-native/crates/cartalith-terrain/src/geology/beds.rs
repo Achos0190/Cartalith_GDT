@@ -31,7 +31,7 @@ use crate::belt::zone;
 use crate::foreland::{beds_at, column_at, planet_noise, warp_km, MEMBER_K};
 use crate::geology::{GeologyColumn, Rock, NO_LAYER, ROCK_COUNT};
 use crate::planet_window::PlanetFrame;
-use cartalith_jsmath::{js_exp, js_log};
+use cartalith_jsmath::{js_exp, js_hypot, js_log};
 
 /// G-R4: the share of its lens's own peak at which a whaleback's flank reaches the member's top (`d = t0 x min(1, share
 /// / RIDGE_SHARE)`): judgement, a lens's foot (the study's pick on its frames; mutant 1.0 reads G4 0.11-0.30).
@@ -407,7 +407,7 @@ fn band(inp: &BedsInputs) -> Vec<bool> {
             if inp.world {
                 dx -= (dx / gw as f64).round() * gw as f64;
             }
-            let dz = dx.hypot((i / gw) as f64 - (j / gw) as f64) * c;
+            let dz = js_hypot(dx, (i / gw) as f64 - (j / gw) as f64) * c;
             let (xk, yk) = inp.frame.km(i % gw, i / gw);
             let n1 = planet_noise(xk, yk, ISO_LATTICE_KM, ISO_SALT, inp.seed);
             let n2 = planet_noise(xk, yk, ISO_LATTICE_KM / 4.0, ISO_SALT + 1, inp.seed);

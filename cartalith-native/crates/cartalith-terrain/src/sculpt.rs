@@ -54,6 +54,7 @@
 //! the reference, and reordering [`FEATURE_KEYS`] would silently change
 //! every stamp's noise.
 
+use cartalith_jsmath::{js_cos, js_exp, js_pow, js_sin};
 use cartalith_spatial::{Region, Stamp};
 
 use crate::js_round;
@@ -1203,7 +1204,7 @@ impl Ctx {
     /// Canyon and Valley wander instead of tracking the raw stroke.
     fn meander(&self, amp: f64) -> f64 {
         let s = self.s;
-        amp * (0.7 * (s * 0.04).sin() + 0.3 * (s * 0.11 + 1.3).sin())
+        amp * (0.7 * js_sin(s * 0.04) + 0.3 * js_sin(s * 0.11 + 1.3))
     }
 }
 
@@ -1759,7 +1760,7 @@ impl SculptStamp {
                 ruggedness,
             } => {
                 let r = c.ridged(ridge_frequency);
-                let peak = r.powf(peak_sharpness);
+                let peak = js_pow(r, peak_sharpness);
                 let rug = (c.billow(ridge_frequency * 3.5) * 0.5 + 0.5) * ruggedness * 0.3;
                 add((peak + rug * peak) * mtn_height)
             }
@@ -1780,7 +1781,7 @@ impl SculptStamp {
                 ridge_freq,
             } => {
                 let wid = 1.0f64.max(c.r * ridge_width);
-                let perp_fall = (-(c.sd * c.sd) / (wid * wid * 0.5)).exp();
+                let perp_fall = js_exp(-(c.sd * c.sd) / (wid * wid * 0.5));
                 let detail = 0.65 + 0.35 * (c.fbm(ridge_freq) * 0.5 + 0.5);
                 add(ridge_height * perp_fall * detail)
             }
@@ -1824,7 +1825,7 @@ impl SculptStamp {
                 } else {
                     1.0 - smoothstep(floor_frac, 1.0, t)
                 };
-                let wall = wall.powf(1.0 / (0.35 + wall_steepness * 1.4));
+                let wall = js_pow(wall, 1.0 / (0.35 + wall_steepness * 1.4));
                 let floor_n = (c.fbm(3.0) * 0.5 + 0.5) * 0.03;
                 add(-(canyon_depth * wall) + floor_n * wall)
             }
@@ -1838,7 +1839,7 @@ impl SculptStamp {
                 let lat = c.meander(meander * c.r);
                 let dd = (c.sd - lat).abs();
                 let t = clamp01(dd / (c.r * valley_width));
-                let u = (t * std::f64::consts::PI * 0.5).cos();
+                let u = js_cos(t * std::f64::consts::PI * 0.5);
                 add(-(valley_depth * u * u))
             }
             FeatureParams::River {
@@ -1892,7 +1893,7 @@ impl SculptStamp {
                 basin_rough,
             } => {
                 let t = clamp01(c.d / c.r);
-                let bowl = (1.0 - t).powf(1.6);
+                let bowl = js_pow(1.0 - t, 1.6);
                 let floor_n = c.fbm(2.2) * 0.04 * basin_rough;
                 add(-(basin_depth * bowl) + floor_n * bowl)
             }
@@ -1971,7 +1972,7 @@ pub fn freehand_shape(mode: FreehandMode, amount: f64, r: f64, sd: f64, d: f64, 
             (false, amount * (edge / (1.0 + edge * edge).sqrt()))
         }
         FreehandMode::Ridge => {
-            let pf = (-(sd * sd) / (r * r * 0.08)).exp();
+            let pf = js_exp(-(sd * sd) / (r * r * 0.08));
             (false, amount * pf)
         }
         FreehandMode::Canyon => {
@@ -2004,7 +2005,7 @@ pub fn freehand_shape(mode: FreehandMode, amount: f64, r: f64, sd: f64, d: f64, 
         }
         FreehandMode::Volcano => {
             let t = clamp01(d / r);
-            (false, amount * 1.5 * 0.0f64.max(1.0 - t).powf(1.8))
+            (false, amount * 1.5 * js_pow(0.0f64.max(1.0 - t), 1.8))
         }
         FreehandMode::Raise | FreehandMode::Lower | FreehandMode::Smooth => return None,
     })

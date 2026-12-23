@@ -152,7 +152,7 @@ impl CraterForm {
     /// feature relaxed by `tau` over its own width ([`crate::crater_degradation_tau`]). `tau` is `None` on the reference path,
     /// where every share is exactly 1 and the stamp is the reference's bit for bit: keep the order of every product.
     pub(crate) fn by_size(rad_cells: f64, age: f64, tau: Option<f64>) -> CraterForm {
-        let keep = |frac: f64| tau.map_or(1.0, |t| (-t / (frac * frac)).exp());
+        let keep = |frac: f64| tau.map_or(1.0, |t| js_exp(-t / (frac * frac)));
         let depth = (0.02 + rad_cells * 0.004).min(0.4) * (1.0 - age * 0.8);
         CraterForm {
             depth,

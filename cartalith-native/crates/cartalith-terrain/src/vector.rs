@@ -112,6 +112,7 @@
 //! [`cartalith_spatial::contour_polylines`]'s own header describes for the map
 //! border.
 
+use cartalith_jsmath::js_hypot;
 use cartalith_spatial::contour_polylines;
 
 use crate::analysis::tpi;
@@ -413,7 +414,7 @@ pub fn trace_ridgelines(
     let mut d8 = [0f64; 9];
     for dy in -1i64..=1 {
         for dx in -1i64..=1 {
-            d8[((dy + 1) * 3 + (dx + 1)) as usize] = (dx as f64).hypot(dy as f64);
+            d8[((dy + 1) * 3 + (dx + 1)) as usize] = js_hypot(dx as f64, dy as f64);
         }
     }
     let mut up = vec![-1i64; n];

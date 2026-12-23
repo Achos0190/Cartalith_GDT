@@ -38,7 +38,7 @@
 //! kilometres and the grid only samples them at cell centres, so the New World preview and the peak law's proxy grid
 //! see the same window as the full map (`the_window_is_the_same_window_at_any_resolution`).
 
-use cartalith_jsmath::{js_cos, js_round, js_sin};
+use cartalith_jsmath::{js_cos, js_pow, js_round, js_sin};
 use cartalith_noise::{pfbm, pvnoise, vnoise};
 use cartalith_rng::Mulberry32;
 use rayon::prelude::*;
@@ -149,7 +149,7 @@ const COAST_DETAIL_SEED: i32 = 6007;
 /// `2^-H` of the one above ([`COAST_DETAIL_H`]). Mean zero.
 fn coast_detail_km(x_km: f64, y_km: f64, seed: i32, min_lambda_km: f64) -> f64 {
     let (mut lambda, mut amp, mut sum, mut o) = (COAST_DETAIL_TOP_KM, COAST_DETAIL_K, 0.0, 0);
-    let fall = 0.5f64.powf(COAST_DETAIL_H);
+    let fall = js_pow(0.5f64, COAST_DETAIL_H);
     while lambda >= min_lambda_km {
         sum += amp * (vnoise(x_km / lambda, y_km / lambda, seed.wrapping_add(COAST_DETAIL_SEED + o)) * 2.0 - 1.0);
         lambda *= 0.5;

@@ -71,7 +71,7 @@ macro_rules! stage_trace {
 // `js_sin`/`js_cos`/`js_atan2` are `build_plates`' world-wrap circular mean --
 // audit §4.4's `-terrain:372`, which it reported and did *not* change because
 // `js_atan2` alone could not fix it. See that call site.
-use cartalith_jsmath::{js_atan2, js_cos, js_hypot, js_round, js_sin};
+use cartalith_jsmath::{js_atan2, js_cos, js_exp, js_hypot, js_log, js_log2, js_pow, js_round, js_sin};
 
 /// `computeWarp()` / `computeWarpPrep()` / `warpParams()` (reference HTML,
 /// lines 2621-2735) — domain-warped fbm producing the per-cell (x, y)
@@ -588,7 +588,7 @@ pub fn assign_plates(
     }
 
     let max_dim = gw.max(gh) as f64;
-    let max_step = 1u32 << (max_dim.log2().ceil() as u32);
+    let max_step = 1u32 << (js_log2(max_dim).ceil() as u32);
     let mut step_u = max_step >> 1;
     while step_u >= 1 {
         let step = step_u as i64;
@@ -872,7 +872,7 @@ pub(crate) fn classify_boundary(ocean_a: bool, ocean_b: bool, c: f64, s: f64) ->
 pub fn stress_edge(pa: &Plate, pb: &Plate, vel: f64) -> (f64, f64, f64, u8) {
     let mut nx = pb.x - pa.x;
     let mut ny = pb.y - pa.y;
-    let nl = nx.hypot(ny);
+    let nl = js_hypot(nx, ny);
     let nl = if nl == 0.0 || nl.is_nan() { 1.0 } else { nl };
     nx /= nl;
     ny /= nl;
@@ -1294,7 +1294,7 @@ pub fn compute_height(
                 None => sf,
             };
             let bs = base_field[i] as f64;
-            let rug = (-(age[i] as f64) * (1.0 + p.age_inf * 6.0)).exp();
+            let rug = js_exp(-(age[i] as f64) * (1.0 + p.age_inf * 6.0));
             let wx = x as f64 + warp_x.map_or(0.0, |w| w[i] as f64);
             let wy = y as f64 + warp_y.map_or(0.0, |w| w[i] as f64);
             let nx = wx * p.nf / gw as f64;
@@ -1882,7 +1882,7 @@ const EDIFICE_AGE_ROUNDING: f64 = 0.5;
 /// rim, and the roughness is a residual on top of it — so a test can measure
 /// either one by subtracting this.
 fn edifice_cone(h: f64, a: f64, b: f64, t: f64) -> f64 {
-    h * (1.0 - t.powf(a)).powf(b)
+    h * js_pow(1.0 - js_pow(t, a), b)
 }
 
 /// One edifice's precomputed profile: everything in `stamp_one_volcano`'s
@@ -1974,7 +1974,7 @@ impl Edifice {
     #[allow(clippy::too_many_arguments)]
     fn aged(s: EdificeShape, kind: EdificeKind, w: volcano_age::Weathering, h: f64, r: f64, cx: f64, cy: f64) -> Self {
         let wastes_whole = kind == EdificeKind::Cinder;
-        let tip2 = if wastes_whole { 0.0 } else { (1.0 - w.height.powf(1.0 / s.b)).max(0.0).powf(2.0 / s.a) };
+        let tip2 = if wastes_whole { 0.0 } else { js_pow((1.0 - js_pow(w.height, 1.0 / s.b)).max(0.0), 2.0 / s.a) };
         let mut e = Edifice::new(s, if wastes_whole { h } else { h / w.height }, r, cx, cy, 0.0);
         e.worn = Some(Worn { tip2, soft: WORN_RIM_SHARE * s.depth * e.h * (1.0 - w.crater), crater: w.crater, gully: w.gully });
         e.rim_h = e.cone_at(s.rim);
@@ -2932,14 +2932,14 @@ fn stamp_one_volcano(
             let Some(x) = volcano_kinds::column(at, gw, wrap) else { continue };
             let dx = at as f64 - cx;
             let dy = y as f64 - cy;
-            let d = dx.hypot(dy);
+            let d = js_hypot(dx, dy);
             if d > r {
                 continue;
             }
             let t = d / r;
             let add = match &edifice {
                 None => {
-                    let mut add = h * (1.0 - t).powf(1.6 - age * 0.8);
+                    let mut add = h * js_pow(1.0 - t, 1.6 - age * 0.8);
                     if caldera && t < 0.16 {
                         add -= h * 0.5 * (1.0 - t / 0.16);
                     }
@@ -3359,7 +3359,7 @@ fn place_province_volcanoes(
         let pid = plate_id[(cy as usize) * gw + cx as usize] as usize;
         let pl = &plates[pid];
         let (mut ux, mut uy) = (pl.vx, pl.vy);
-        let l = ux.hypot(uy);
+        let l = js_hypot(ux, uy);
         let l = if l == 0.0 { 1.0 } else { l };
         ux /= l;
         uy /= l;
@@ -3399,7 +3399,7 @@ fn place_province_volcanoes(
         .filter(|&i| {
             let x = (i % gw) as f64;
             let y = (i / gw) as f64;
-            (x - cx).hypot(y - cy) <= rad_prov
+            js_hypot(x - cx, y - cy) <= rad_prov
         })
         .collect();
     let sp = (50.0 + rng.next_f64() * 100.0) / cell_km;
@@ -3421,8 +3421,8 @@ fn place_province_volcanoes(
                 volcanic_field,
                 map_width_km,
                 peak_m,
-                cx + a.cos() * r,
-                cy + a.sin() * r,
+                cx + js_cos(a) * r,
+                cy + js_sin(a) * r,
                 rng,
                 age,
                 setting,
@@ -3450,7 +3450,7 @@ fn place_province_volcanoes(
         let ok = chosen.iter().all(|&c| {
             let cxp = (c % gw) as f64;
             let cyp = (c / gw) as f64;
-            (x - cxp).hypot(y - cyp) >= sp
+            js_hypot(x - cxp, y - cyp) >= sp
         });
         if ok {
             chosen.push(i);
@@ -3864,7 +3864,7 @@ fn stamp_one_crater(
             let Some(x) = volcano_kinds::column(at, gw, wrap) else { continue };
             let dx = at as f64 - cx;
             let dy = y as f64 - cy;
-            let d = dx.hypot(dy);
+            let d = js_hypot(dx, dy);
             let t = d / r;
             let i = y * gw + x;
             if t < 1.0 {
@@ -3883,7 +3883,7 @@ fn stamp_one_crater(
                 add_rounded(
                     field,
                     i,
-                    (t * std::f64::consts::PI * 3.0).cos() * depth * 0.08 * rings_keep,
+                    js_cos(t * std::f64::consts::PI * 3.0) * depth * 0.08 * rings_keep,
                 );
             }
             let stored = field[i] as f64;
@@ -4035,7 +4035,7 @@ pub fn crater_lambda(
     }
     let intensity = crater_count as f64 / 100.0;
     let years = surface_age_myr * 1.0e6;
-    let size_factor = (CRATER_RATE_REF_D_KM / d_min_km).powf(CRATER_SFD_EXPONENT);
+    let size_factor = js_pow(CRATER_RATE_REF_D_KM / d_min_km, CRATER_SFD_EXPONENT);
     let lambda =
         CRATER_RATE_D20_PER_KM2_YR * years * area_km2 * size_factor * intensity;
     lambda.min(CRATER_AUTO_MAX as f64)
@@ -4058,7 +4058,7 @@ pub fn poisson_sample(rng: &mut Mulberry32, lambda: f64) -> i32 {
         return 0;
     }
     if lambda < KNUTH_MAX {
-        let l = (-lambda).exp();
+        let l = js_exp(-lambda);
         let mut k = 0i32;
         let mut p = 1.0f64;
         loop {
@@ -4074,7 +4074,7 @@ pub fn poisson_sample(rng: &mut Mulberry32, lambda: f64) -> i32 {
     }
     let u1 = rng.next_f64().max(f64::MIN_POSITIVE);
     let u2 = rng.next_f64();
-    let z = (-2.0 * u1.ln()).sqrt() * (std::f64::consts::TAU * u2).cos();
+    let z = (-2.0 * js_log(u1)).sqrt() * js_cos(std::f64::consts::TAU * u2);
     (lambda + z * lambda.sqrt()).round().max(0.0) as i32
 }
 
@@ -4133,12 +4133,12 @@ pub fn crater_diameter_km(u: f64, d_min: f64, d_max: f64, b: f64) -> f64 {
         return d_min.max(0.0);
     }
     let u = u.clamp(0.0, 1.0);
-    let ratio_b = (d_min / d_max).powf(b);
+    let ratio_b = js_pow(d_min / d_max, b);
     let denom = 1.0 - u * (1.0 - ratio_b);
     if denom <= 0.0 {
         return d_max;
     }
-    (d_min * denom.powf(-1.0 / b)).min(d_max)
+    (d_min * js_pow(denom, -1.0 / b)).min(d_max)
 }
 
 /// Dimensionless diffusive degradation state of a crater, `tau = kappa·T/D²`.
@@ -4381,11 +4381,11 @@ pub fn place_craters(gw: usize, gh: usize, seed: u32, map_width_km: f64, g: f64,
                 basin = true;
             }
         }
-        let rad_cells = clamp_feature_radius_cells(rad_km * g.powf(-0.22) / cell_km, gw, gh);
+        let rad_cells = clamp_feature_radius_cells(rad_km * js_pow(g, -0.22) / cell_km, gw, gh);
         if large {
             let overlaps = big
                 .iter()
-                .any(|&(bx, by, br)| (bx - cx).hypot(by - cy) < (br + rad_cells) * 0.8);
+                .any(|&(bx, by, br)| js_hypot(bx - cx, by - cy) < (br + rad_cells) * 0.8);
             if overlaps {
                 continue;
             }
@@ -4868,7 +4868,7 @@ pub fn tag_boundary_types(graph: &mut BoundaryGraph, boundary_type: &[u8], gw: u
 /// A Gaussian bump: `G(u,c,s) = exp(-(u-c)^2/s^2)` (reference HTML line
 /// 3032's own inline arrow function).
 fn orogeny_g(u: f64, c: f64, s: f64) -> f64 {
-    (-((u - c) * (u - c)) / (s * s)).exp()
+    js_exp(-((u - c) * (u - c)) / (s * s))
 }
 
 /// Per-boundary-type search radius (reference HTML line 2991's `RADS`
@@ -4986,7 +4986,7 @@ pub fn build_orogeny_field(polylines: &[BoundaryPolyline], stress: &[f32], crust
             let (kxm1, kym1) = q[k - 1];
             let mut tx = kx1 as f64 - kxm1 as f64;
             let mut ty = ky1 as f64 - kym1 as f64;
-            let tl = tx.hypot(ty);
+            let tl = js_hypot(tx, ty);
             let tl = if tl == 0.0 { 1.0 } else { tl };
             tx /= tl;
             ty /= tl;
@@ -5022,7 +5022,7 @@ pub fn build_orogeny_field(polylines: &[BoundaryPolyline], stress: &[f32], crust
                     let t = (((xf - ax) * ex + (yf - ay) * ey) / e_l2).clamp(0.0, 1.0);
                     let dx = xf - (ax + ex * t);
                     let dy = yf - (ay + ey * t);
-                    let d = dx.hypot(dy);
+                    let d = js_hypot(dx, dy);
                     if d > rad {
                         continue;
                     }
@@ -5052,7 +5052,7 @@ pub fn build_orogeny_field(polylines: &[BoundaryPolyline], stress: &[f32], crust
             let mut amp_here = amp;
             let prof = if pl.kind == btype::COLLISION {
                 (orogeny_g(de, 0.0, s1) + 0.5 * orogeny_g(de, d1, s2) + 0.3 * orogeny_g(de, -d1, s2))
-                    * (1.0 + p.fold_k * (2.0 * std::f64::consts::PI * de / d1).cos())
+                    * (1.0 + p.fold_k * js_cos(2.0 * std::f64::consts::PI * de / d1))
                     + 0.15 * orogeny_g(de, 0.0, blur_r * 0.95)
                     - 0.35 * orogeny_g(de, -blur_r * 1.7, blur_r * 0.5)
             } else if pl.kind == btype::SUBDUCTION_OC {
@@ -5066,8 +5066,8 @@ pub fn build_orogeny_field(polylines: &[BoundaryPolyline], stress: &[f32], crust
                 if p.fault_block_k > 0.0 {
                     let uu = de / block_w;
                     let frac = uu - uu.floor();
-                    let tilt = (-2.4 * frac).exp() - 0.36;
-                    let env = (-(de * de) / ((blur_r * 1.7) * (blur_r * 1.7))).exp();
+                    let tilt = js_exp(-2.4 * frac) - 0.36;
+                    let env = js_exp(-(de * de) / ((blur_r * 1.7) * (blur_r * 1.7)));
                     prof += p.fault_block_k * 0.55 * tilt * env;
                 }
                 prof

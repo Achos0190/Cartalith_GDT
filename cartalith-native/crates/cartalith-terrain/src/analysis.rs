@@ -48,7 +48,7 @@
 //!   asks for multi-scale analysis and the scales it names (10 m – 500 km) only
 //!   become cell counts once the world's extent is known.
 
-use cartalith_jsmath::js_hypot;
+use cartalith_jsmath::{js_atan2, js_hypot};
 use rayon::prelude::*;
 
 /// One horizontal box-blur pass. `world` wraps the sample window in X.
@@ -189,7 +189,7 @@ pub fn aspect(field: &[f32], gw: usize, gh: usize) -> Vec<f32> {
             // forms return a legal angle on every input. Caught by
             // `aspect_points_downslope`, which is why that test asserts a
             // specific compass direction rather than merely a finite one.
-            let mut a = (-dx).atan2(dy);
+            let mut a = js_atan2(-dx, dy);
             if a < 0.0 {
                 a += std::f64::consts::TAU;
             }

@@ -51,7 +51,7 @@
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
-use cartalith_jsmath::smoothstep;
+use cartalith_jsmath::{js_atan2, js_cos, js_exp, js_hypot, js_log, js_pow, js_sin, smoothstep};
 use rayon::prelude::*;
 
 use super::{zone, FOLD_HEIGHT_SHARE, FOLD_PER_COMPETENT, FOLD_RELIEF_PER_KM, FORELIMB_SHARE, SALT_SPACING_K};
@@ -462,14 +462,14 @@ fn wander_noise(inp: &StructureInputs) -> Vec<f64> {
             let a = std::f64::consts::PI * d(0);
             let ph = std::f64::consts::TAU * d(1);
             let kk = std::f64::consts::TAU / (WANDER_KM * (WANDER_SPREAD.0 + (WANDER_SPREAD.1 - WANDER_SPREAD.0) * d(2)));
-            (a.cos() * kk, a.sin() * kk, ph)
+            (js_cos(a) * kk, js_sin(a) * kk, ph)
         })
         .collect();
     (0..inp.gw * inp.gh)
         .into_par_iter()
         .map(|i| {
             let (xk, yk) = inp.frame.km(i % inp.gw, i / inp.gw);
-            let s: f64 = waves.iter().map(|&(kx, ky, ph)| (kx * xk + ky * yk + ph).cos()).sum();
+            let s: f64 = waves.iter().map(|&(kx, ky, ph)| js_cos(kx * xk + ky * yk + ph)).sum();
             (s + 3.0) / 6.0
         })
         .collect()
@@ -725,7 +725,7 @@ fn front_field(inp: &StructureInputs) -> Vec<[f64; 2]> {
             let gx = (at(x as i64 + 1, y) - at(x as i64 - 1, y)) / span_x;
             let (yl, yr) = (y.saturating_sub(1), (y + 1).min(gh - 1));
             let gy = (at(x as i64, yr) - at(x as i64, yl)) / (yr - yl).max(1) as f64;
-            let g = gx.hypot(gy);
+            let g = js_hypot(gx, gy);
             if g > FRONT_FLAT_M {
                 [-gx / g, -gy / g]
             } else {
@@ -811,10 +811,10 @@ fn whalebacks(
                         let k = if s > 0.0 { kf } else { kb };
                         ((dx * dx + dy * dy - s * s).max(0.0) + (s / k).powi(2)).sqrt()
                     } else {
-                        dx.hypot(dy)
+                        js_hypot(dx, dy)
                     };
                     if d < hw {
-                        let v = high * nose * lens / hw * (std::f64::consts::PI * d / (2.0 * hw)).cos().powi(2);
+                        let v = high * nose * lens / hw * js_cos(std::f64::consts::PI * d / (2.0 * hw)).powi(2);
                         let q = j as usize * gw + ii as usize;
                         if v > share[q] {
                             share[q] = v;
@@ -864,9 +864,9 @@ fn crest_share(cand: &Candidate, got: f64) -> f64 {
 /// dipped to the chain's saddle share over [`SADDLE_KM`] at each link inside the chain (`knot[q]` km from its start; the
 /// last knot is the chain's end, not a link). `got` is the length traced, km.
 fn nose(cand: &Candidate, t: f64, got: f64) -> f64 {
-    let mut v = (std::f64::consts::PI * t).sin().max(0.0).powf(NOSE);
+    let mut v = js_pow(js_sin(std::f64::consts::PI * t).max(0.0), NOSE);
     for q in 0..cand.many.saturating_sub(1) {
-        v *= 1.0 - (1.0 - cand.low[q]) * (-((t * got - cand.knot[q]) / SADDLE_KM).powi(2)).exp();
+        v *= 1.0 - (1.0 - cand.low[q]) * js_exp(-((t * got - cand.knot[q]) / SADDLE_KM).powi(2));
     }
     v
 }
@@ -914,7 +914,7 @@ fn strike_field(inp: &StructureInputs) -> (Vec<f32>, Vec<f32>) {
         .into_par_iter()
         .map(|i| {
             // The fall's direction, then the strike a quarter turn from it.
-            let th = 0.5 * f64::from(2.0 * xy[i]).atan2(f64::from(xx[i] - yy[i]));
+            let th = 0.5 * js_atan2(f64::from(2.0 * xy[i]), f64::from(xx[i] - yy[i]));
             let s0 = th + std::f64::consts::FRAC_PI_2;
             let (xk, yk) = inp.frame.km(i % gw, i / gw);
             let n = turn_noise(xk, yk, inp.seed);
@@ -969,7 +969,7 @@ fn candidates(inp: &StructureInputs, lam_p: &[f64], gwp: usize, ghp: usize, cp: 
     let (j0, j1) = ((y0 / LATTICE_KM).floor() as i64, ((y0 + h_km) / LATTICE_KM).floor() as i64);
     let (k, salt) = (pass.len_k, pass.salt);
     let (len_med, len_clip, chain) = (LEN_MED_KM * k, (LEN_KM.0 * k, LEN_KM.1 * k), CHAIN_KM * k);
-    let sigma = (LEN_P90_KM * k / len_med).ln() / Z90;
+    let sigma = js_log(LEN_P90_KM * k / len_med) / Z90;
     let mut out: Vec<Candidate> = (j0..=j1)
         .into_par_iter()
         .flat_map_iter(|j| {
@@ -985,12 +985,12 @@ fn candidates(inp: &StructureInputs, lam_p: &[f64], gwp: usize, ghp: usize, cp: 
                 }
                 let lam = lam_p[jp * gwp + ip];
                 // The chain: one whaleback, then each further one with chance `LINK`, at most `MOST`.
-                let many = ((1.0 + (u(DRAW_LINKS).ln() / LINK.ln()).floor()) as usize).clamp(1, MOST);
+                let many = ((1.0 + (js_log(u(DRAW_LINKS)) / js_log(LINK)).floor()) as usize).clamp(1, MOST);
                 let mut knot = [0f64; MOST];
                 let mut low = [0f64; MOST];
                 let mut sum = 0.0;
                 for q in 0..MOST {
-                    sum += (len_med * (sigma * ndtri(u(DRAW_LENGTHS + q as u64))).exp()).clamp(len_clip.0, len_clip.1);
+                    sum += (len_med * js_exp(sigma * ndtri(u(DRAW_LENGTHS + q as u64)))).clamp(len_clip.0, len_clip.1);
                     knot[q] = sum;
                     low[q] = SADDLE.0 + (SADDLE.1 - SADDLE.0) * u(DRAW_SADDLES + q as u64);
                 }
@@ -1052,7 +1052,7 @@ fn place<'a>(
     let mut out = Vec::new();
     let mut trace: Vec<(f64, f64, f64, f64)> = Vec::new();
     for cand in cands {
-        let (ct, st) = (cand.turn.cos(), cand.turn.sin());
+        let (ct, st) = (js_cos(cand.turn), js_sin(cand.turn));
         trace.clear();
         let mut left = 0usize;
         for way in [1.0f64, -1.0] {
@@ -1070,7 +1070,7 @@ fn place<'a>(
                     break;
                 }
                 let a = f64::from(dir_p[q]);
-                let (sx, sy) = (a.cos(), a.sin());
+                let (sx, sy) = (js_cos(a), js_sin(a));
                 let (mut ax, mut ay) = (sx * ct - sy * st, sx * st + sy * ct);
                 if it == 0 {
                     ax *= way;
@@ -1082,7 +1082,7 @@ fn place<'a>(
                     }
                     ax = ux + k_relax * (ax - ux);
                     ay = uy + k_relax * (ay - uy);
-                    let nn = ax.hypot(ay);
+                    let nn = js_hypot(ax, ay);
                     ax /= nn;
                     ay /= nn;
                 }
@@ -1174,9 +1174,9 @@ fn ndtri(p: f64) -> f64 {
     const LOW: f64 = 0.024_25;
     let tail = |q: f64| (((((C[0] * q + C[1]) * q + C[2]) * q + C[3]) * q + C[4]) * q + C[5]) / ((((D[0] * q + D[1]) * q + D[2]) * q + D[3]) * q + 1.0);
     if p < LOW {
-        tail((-2.0 * p.ln()).sqrt())
+        tail((-2.0 * js_log(p)).sqrt())
     } else if p > 1.0 - LOW {
-        -tail((-2.0 * (1.0 - p).ln()).sqrt())
+        -tail((-2.0 * js_log(1.0 - p)).sqrt())
     } else {
         let q = p - 0.5;
         let r = q * q;
@@ -1189,20 +1189,20 @@ fn ndtri(p: f64) -> f64 {
 /// harness and the tests.
 #[must_use]
 pub fn strike_share(axes: &[AxisPoint], deg: f64) -> f64 {
-    let lim = deg.to_radians().cos();
+    let lim = js_cos(deg.to_radians());
     let (mut ok, mut all) = (0usize, 0usize);
     for w in axes.windows(2) {
         if w[0].fold != w[1].fold {
             continue;
         }
         let (dx, dy) = (w[1].x_km - w[0].x_km, w[1].y_km - w[0].y_km);
-        let d = dx.hypot(dy);
+        let d = js_hypot(dx, dy);
         if d <= 0.0 {
             continue;
         }
         let s = f64::from(w[1].strike);
         all += 1;
-        ok += usize::from((dx * s.cos() + dy * s.sin()).abs() / d >= lim);
+        ok += usize::from((dx * js_cos(s) + dy * js_sin(s)).abs() / d >= lim);
     }
     if all == 0 {
         1.0
@@ -1225,8 +1225,8 @@ pub fn crest_loops(axes: &[AxisPoint]) -> usize {
         let f = &axes[start..end];
         let mut turn = 0.0f64;
         for k in 2..f.len() {
-            let a0 = (f[k - 1].y_km - f[k - 2].y_km).atan2(f[k - 1].x_km - f[k - 2].x_km);
-            let a1 = (f[k].y_km - f[k - 1].y_km).atan2(f[k].x_km - f[k - 1].x_km);
+            let a0 = js_atan2(f[k - 1].y_km - f[k - 2].y_km, f[k - 1].x_km - f[k - 2].x_km);
+            let a1 = js_atan2(f[k].y_km - f[k - 1].y_km, f[k].x_km - f[k - 1].x_km);
             let mut d = a1 - a0;
             d -= (d / std::f64::consts::TAU).round() * std::f64::consts::TAU;
             turn += d;

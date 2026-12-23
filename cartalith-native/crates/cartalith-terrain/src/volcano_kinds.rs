@@ -69,7 +69,7 @@
 use crate::{edifice_shape, Edifice, EdificeKind, PlacedEdifice, VolcanicSetting};
 use crate::volcano_age;
 use crate::volcano_attr::{activity, years, Activity};
-use cartalith_jsmath::js_atan2;
+use cartalith_jsmath::{js_atan2, js_cos, js_hypot, js_sin};
 
 // ===========================================================================
 // Caldera with a resurgent dome
@@ -207,7 +207,7 @@ pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mu
             for at in (e.cx - r) as i64..=(e.cx + r) as i64 {
                 let Some(x) = column(at, gw, wrap) else { continue };
                 let (dx, dy) = (at as f64 - e.cx, y as f64 - e.cy);
-                let d = dx.hypot(dy);
+                let d = js_hypot(dx, dy);
                 if d > r {
                     continue;
                 }
@@ -327,7 +327,7 @@ pub(crate) fn column(x: i64, gw: usize, wrap: bool) -> Option<usize> {
 /// round on a planet.
 fn apart(ax: f64, ay: f64, bx: f64, by: f64, gw: usize, wrap: bool) -> f64 {
     let dx = (ax - bx).abs();
-    (if wrap { dx.min(gw as f64 - dx) } else { dx }).hypot(ay - by)
+    js_hypot(if wrap { dx.min(gw as f64 - dx) } else { dx }, ay - by)
 }
 
 /// The distance in cells from `(sx, sy)` to the nearest open water -- a
@@ -528,10 +528,10 @@ pub fn late_kinds(
             MAAR_SITE_T
                 .iter()
                 .flat_map(|&t| (0..MAAR_SITE_BEARINGS).map(move |j| (t, b0 + j as f64 * std::f64::consts::TAU / MAAR_SITE_BEARINGS as f64)))
-                .map(|(t, b)| (p.cx + b.cos() * t * p.r, p.cy + b.sin() * t * p.r))
+                .map(|(t, b)| (p.cx + js_cos(b) * t * p.r, p.cy + js_sin(b) * t * p.r))
                 .collect()
         } else {
-            (0..8).map(|j| b0 + j as f64 * std::f64::consts::TAU / 8.0).map(|b| (p.cx + b.cos() * tt * p.r, p.cy + b.sin() * tt * p.r)).collect()
+            (0..8).map(|j| b0 + j as f64 * std::f64::consts::TAU / 8.0).map(|b| (p.cx + js_cos(b) * tt * p.r, p.cy + js_sin(b) * tt * p.r)).collect()
         };
         // Why the last bearing tried was refused (0 site, 1 dry, 2 steep).
         let mut why = 0u8;
@@ -698,7 +698,7 @@ pub fn late_kinds(
                 if y < 0 || y >= gh as i64 {
                     continue;
                 }
-                let t = (x as f64 - sx).hypot(y as f64 - sy) / r_cells;
+                let t = js_hypot(x as f64 - sx, y as f64 - sy) / r_cells;
                 if t > 1.0 {
                     continue;
                 }
@@ -872,8 +872,8 @@ pub struct SuperSite {
 fn ellipse_on_land(field: &[f32], gw: usize, gh: usize, sea: f64, s: &SuperSite, k: f64) -> bool {
     (0..48).all(|j| {
         let th = j as f64 * std::f64::consts::TAU / 48.0;
-        let (u, v) = (th.cos() * s.a * k, th.sin() * s.b * k);
-        let (x, y) = (s.cx + u * s.angle.cos() - v * s.angle.sin(), s.cy + u * s.angle.sin() + v * s.angle.cos());
+        let (u, v) = (js_cos(th) * s.a * k, js_sin(th) * s.b * k);
+        let (x, y) = (s.cx + u * js_cos(s.angle) - v * js_sin(s.angle), s.cy + u * js_sin(s.angle) + v * js_cos(s.angle));
         x >= 0.0 && y >= 0.0 && x < gw as f64 && y < gh as f64 && field[(y as usize) * gw + x as usize] as f64 >= sea
     })
 }
@@ -927,7 +927,7 @@ pub fn supervolcano_site(
                 if crust[y * gw + x] <= 0.0 || (field[y * gw + x] as f64) < sea {
                     continue;
                 }
-                let d = sea_pts.iter().map(|&(a, b)| (a - x as f64).hypot(b - y as f64)).fold(f64::INFINITY, f64::min);
+                let d = sea_pts.iter().map(|&(a, b)| js_hypot(a - x as f64, b - y as f64)).fold(f64::INFINITY, f64::min);
                 if far.is_none_or(|f| d > f.2) {
                     far = Some((x as f64, y as f64, d));
                 }
@@ -979,7 +979,7 @@ pub const RIM_ROUGH: f64 = 0.04;
 /// `-RIM_ROUGH`, so the divided radius stays monotonic along a ray.
 fn rim_push(s: &SuperSite, u: f64, v: f64, x: f64, y: f64) -> f64 {
     use std::f64::consts::{PI, TAU};
-    let phi = (v / s.b).atan2(u / s.a);
+    let phi = js_atan2(v / s.b, u / s.a);
     let mut bite = 0.0f64;
     for k in 0..SCALLOPS {
         let k32 = k as i32;
@@ -1042,7 +1042,7 @@ pub fn stamp_supervolcano(field: &mut [f32], volcanic_field: &mut [f32], gw: usi
     let worn_wall = SUPER_WORN_WALL * (1.0 - crisp);
     let (wall_in, wall_w) = (0.85 - worn_wall, 0.15 + worn_wall);
     let m2n = |m: f64| m * left / m_per_unit.max(1e-6);
-    let (ca, sa) = (s.angle.cos(), s.angle.sin());
+    let (ca, sa) = (js_cos(s.angle), js_sin(s.angle));
     let reach = s.a * SUPER_APRON_OUT + 1.0;
     // The columns of the stamp, as the site sees them: past the edge of the map where a planet's surface goes on.
     let columns = (s.cx - reach).floor() as i64..=(s.cx + reach).ceil() as i64;

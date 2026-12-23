@@ -33,6 +33,7 @@
 //! same planet kilometre, and a zoomed tile could read it too (study bar LB-B6; Ruling K: zoom gains detail, nothing is
 //! re-rolled). Model impacts (Ruling KE LD4) or add a rock type (LD3: salt is an attribute here, not a twelfth rock).
 
+use cartalith_jsmath::js_exp;
 use cartalith_noise::hash;
 
 use crate::geology::Rock;
@@ -264,7 +265,7 @@ pub fn factors_at(x_km: f64, y_km: f64, seed: i32) -> ColumnFactors {
     let dmin = sites.iter().map(|s| s.0).fold(f64::INFINITY, f64::min);
     let (mut wsum, mut cover, mut salt, mut base, mut comp) = (0.0, 0.0, 0.0, 0.0, 0.0);
     for &(d, sx, sy) in &sites {
-        let w = (-(d - dmin) / BLEND_KM2).exp();
+        let w = js_exp(-(d - dmin) / BLEND_KM2);
         let c = column_at(sx, sy, seed);
         wsum += w;
         cover += w * c.cover_km;

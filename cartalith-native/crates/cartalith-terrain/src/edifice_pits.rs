@@ -39,6 +39,7 @@
 //!   `WorldParams::defaults` (and the morphological edifice it fills is off
 //!   there too).
 
+use cartalith_jsmath::js_hypot;
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BinaryHeap};
 
@@ -143,7 +144,7 @@ impl EdificeFrame {
             let t = 1.0 - v[i] as f64 / vp;
             if (0.2..=0.9).contains(&t) {
                 let (px, py) = ((p as usize % gw) as f64, (p as usize / gw) as f64);
-                let d = ((i % gw) as f64 - px).hypot((i / gw) as f64 - py);
+                let d = js_hypot((i % gw) as f64 - px, (i / gw) as f64 - py);
                 est.entry(p).or_default().push(d / t);
             }
         }
@@ -180,7 +181,7 @@ impl EdificeFrame {
             let near = rows
                 .iter()
                 .filter(|p| !matches!(p.kind, Some(Dome | Maar | FloodBasalt)))
-                .map(|p| ((p.cx - e.cx).hypot(p.cy - e.cy), p))
+                .map(|p| (js_hypot(p.cx - e.cx, p.cy - e.cy), p))
                 .filter(|(d, _)| *d <= AGE_MATCH_CELLS)
                 .min_by(|a, b| a.0.total_cmp(&b.0));
             if let Some(w) = near.and_then(|(_, p)| crate::volcano_age::weathering_of(p)) {
@@ -232,7 +233,7 @@ pub fn flank_mask_from_volcanic_field(v: &[f32], gw: usize, gh: usize) -> Vec<u8
             EdificeFrame::NONE => FLANK_NONE,
             k => {
                 let e = &f.edifices[k as usize];
-                if ((i % gw) as f64 - e.cx).hypot((i / gw) as f64 - e.cy) < SUMMIT_T * e.r {
+                if js_hypot((i % gw) as f64 - e.cx, (i / gw) as f64 - e.cy) < SUMMIT_T * e.r {
                     FLANK_CALDERA
                 } else {
                     FLANK_FLANK

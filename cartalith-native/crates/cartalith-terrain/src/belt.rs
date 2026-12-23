@@ -54,7 +54,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use cartalith_jsmath::{smoothstep, js_round};
+use cartalith_jsmath::{js_atan2, js_cos, js_exp, js_hypot, js_round, js_sin, smoothstep};
 use cartalith_noise::vnoise;
 use rayon::prelude::*;
 
@@ -497,7 +497,7 @@ pub fn fold_wavelength_km(competent_km: f64, salt: f64) -> f64 {
 /// syncline, so a train has no kink.
 fn fold_profile(phi: f64, salt: f64, sharp: f64) -> f64 {
     let f = phi - phi.floor();
-    let rise = |u: f64| 0.5 - 0.5 * (std::f64::consts::PI * u).cos();
+    let rise = |u: f64| 0.5 - 0.5 * js_cos(std::f64::consts::PI * u);
     let c = 1.0 - FORELIMB_SHARE;
     let asym = if f <= c { rise(f / c) } else { rise((1.0 - f) / FORELIMB_SHARE) };
     let sym = rise(2.0 * f.min(1.0 - f));
@@ -556,7 +556,7 @@ fn fold_relief(a: &FoldAt, seed: i32, cell_km: f64) -> f64 {
     if amp <= 0.0 {
         return 0.0;
     }
-    let phi = (a.d_km * a.theta.cos() - a.side * a.s_km * a.theta.sin()) / lam;
+    let phi = (a.d_km * js_cos(a.theta) - a.side * a.s_km * js_sin(a.theta)) / lam;
     let train = phi.floor() as i32;
     let e = smoothstep(
         PLUNGE.0,
@@ -706,7 +706,7 @@ fn foreland(u: f64, top: f64, s: &Section, arch: f64) -> (f64, u8) {
         if u <= toe {
             (top - s.fore_slope * u, if u >= toe - s.fold_km { zone::FOLD_BELT } else { zone::INTERNAL })
         } else if u <= toe + basin {
-            (-BASIN_DEPTH_M * (std::f64::consts::PI * (u - toe) / basin).sin(), zone::FORELAND_BASIN)
+            (-BASIN_DEPTH_M * js_sin(std::f64::consts::PI * (u - toe) / basin), zone::FORELAND_BASIN)
         } else {
             (0.0, zone::NONE)
         }
@@ -722,7 +722,7 @@ fn foreland(u: f64, top: f64, s: &Section, arch: f64) -> (f64, u8) {
         } else if u <= toe + ARCH_SPACING_KM * ARCH_ROWS {
             // Rows of arches across strike, each a cos^4 bump half a spacing wide, broken into domes along strike.
             let v = (u - toe) / ARCH_SPACING_KM;
-            let bump = (std::f64::consts::PI * (v - 0.5)).cos().max(0.0).powi(4);
+            let bump = js_cos(std::f64::consts::PI * (v - 0.5)).max(0.0).powi(4);
             (ARCH_SHARE * top * bump * arch, zone::BASEMENT_ARCHES)
         } else {
             (0.0, zone::NONE)
@@ -766,7 +766,7 @@ fn subduction(x: f64, s: &Section, arch: f64) -> (f64, u8) {
     let (tw, toff) = TRENCH_KM;
     if x < 0.0 {
         let t = (x + toff) / tw;
-        return (-s.trench_m * (-t * t).exp(), if -x <= toff + 2.0 * tw { zone::TRENCH } else { zone::NONE });
+        return (-s.trench_m * js_exp(-t * t), if -x <= toff + 2.0 * tw { zone::TRENCH } else { zone::NONE });
     }
     let arc0 = (ARC_TRENCH_KM - hc).max(1.0);
     if x <= arc0 {
@@ -872,7 +872,7 @@ fn mean_within(targets: &[usize], r: &[f64], pool: &[usize], vals: &[f64], inp: 
                         if inp.world {
                             ddx -= js_round(ddx / gw) * gw;
                         }
-                        if ddx.hypot((j / inp.gw) as f64 - y) <= r {
+                        if js_hypot(ddx, (j / inp.gw) as f64 - y) <= r {
                             s += vals[k];
                             n += 1.0;
                         }
@@ -977,7 +977,7 @@ fn causal_sections(
                 .iter()
                 .map(|&(jx, jy)| {
                     let dx = xk - jx;
-                    (dx - period * (dx / period).round()).hypot(yk - jy)
+                    js_hypot(dx - period * (dx / period).round(), yk - jy)
                 })
                 .fold(f64::INFINITY, f64::min);
             // A straight boundary that stops being a margin `d` km away holds `(width + d) / (2 width)` margin cells
@@ -1070,11 +1070,11 @@ fn margins(inp: &BeltInputs) -> (Vec<Margin>, f64) {
             continue;
         }
         let v_cm = c * inp.cm_per_unit;
-        let cos_obl = c / c.hypot(sh);
+        let cos_obl = c / js_hypot(c, sh);
         let crest_m = peak * amp_of(cells) / amp_max;
         let (nx, ny) = {
             let (dx, dy) = (pb.x - pa.x, pb.y - pa.y);
-            let l = dx.hypot(dy).max(1e-9);
+            let l = js_hypot(dx, dy).max(1e-9);
             (dx / l, dy / l)
         };
         // The upper plate: on ocean-continent cells the continent's (majority vote); on a collision the plate
@@ -1137,7 +1137,7 @@ fn margins(inp: &BeltInputs) -> (Vec<Margin>, f64) {
         // BR-3: `stress_edge`'s shear is `(va - vb)` along `t = (-ny, nx)`, so `b`'s side moves along `-sign(sh) t`;
         // the axes turn toward the stretching direction by half the obliquity `atan2(|sh|, c)`.
         let shear_dir = if sh > 0.0 { (ny, -nx) } else { (-ny, nx) };
-        let theta = (0.5 * sh.abs().atan2(c)).min(EN_ECHELON_MAX_DEG.to_radians());
+        let theta = (0.5 * js_atan2(sh.abs(), c)).min(EN_ECHELON_MAX_DEG.to_radians());
         out.push(Margin { b, upper, lower, nx, ny, ids, sections, shear_dir, theta, line });
     }
     (out, t_scale)
@@ -1328,7 +1328,7 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
                             ddx -= js_round(ddx / gw as f64) * gw as f64;
                         }
                         let ddy = (j / gw) as f64 - (m / gw) as f64;
-                        let d = ddx.hypot(ddy);
+                        let d = js_hypot(ddx, ddy);
                         if d > 0.0 { [(ddx / d) as f32, (ddy / d) as f32] } else { [0.0; 2] }
                     } else {
                         [0.0; 2]

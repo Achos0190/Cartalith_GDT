@@ -129,7 +129,7 @@
 
 use crate::volcano_attr::{self, Activity};
 use crate::{EdificeKind, PlacedEdifice};
-use cartalith_jsmath::smoothstep;
+use cartalith_jsmath::{js_atan2, js_cos, js_hypot, js_log10, js_pow, js_sin, smoothstep};
 use cartalith_noise::{hash, vnoise};
 
 /// What the walk needs from the world: the height field it runs on and the
@@ -411,7 +411,7 @@ const MAX_TURN: f64 = 0.3;
 
 /// `from` turned toward `to` by at most `max` radians.
 fn turn_toward(from: (f64, f64), to: (f64, f64), max: f64) -> (f64, f64) {
-    let a = (from.0 * to.1 - from.1 * to.0).atan2(from.0 * to.0 + from.1 * to.1);
+    let a = js_atan2(from.0 * to.1 - from.1 * to.0, from.0 * to.0 + from.1 * to.1);
     if a.abs() <= max {
         to
     } else {
@@ -421,13 +421,13 @@ fn turn_toward(from: (f64, f64), to: (f64, f64), max: f64) -> (f64, f64) {
 
 /// Rotates the vector by `a` radians with the standard rotation matrix (counter-clockwise in a y-up frame, clockwise on screen where y grows down).
 fn rotate((x, y): (f64, f64), a: f64) -> (f64, f64) {
-    let (s, c) = a.sin_cos();
+    let (s, c) = (js_sin(a), js_cos(a));
     (x * c - y * s, x * s + y * c)
 }
 
 /// The unit vector in the direction of `(x, y)`, or `None` for a zero or non-finite vector (1e-12 is a numerical floor, judgement); never a made-up direction.
 fn normalise((x, y): (f64, f64)) -> Option<(f64, f64)> {
-    let l = x.hypot(y);
+    let l = js_hypot(x, y);
     (l > 1e-12 && l.is_finite()).then(|| (x / l, y / l))
 }
 
@@ -468,7 +468,7 @@ fn walk(inp: &TraceInput, w: &Walk, out_branches: &mut Vec<Walk>) -> Option<(Vec
     let mut pts = vec![FlowPoint { x: x as f32, y: y as f32, s_km: w.s0_km as f32, hw_km: hw as f32 }];
     for i in 0..max_steps {
         let (gx, gy) = gradient(inp, x, y);
-        let slope = gx.hypot(gy) * slope_k;
+        let slope = js_hypot(gx, gy) * slope_k;
         let down = normalise((-gx, -gy)).unwrap_or(dir);
         let follow = smoothstep(FOLLOW_LO, FOLLOW_HI, slope);
         // A slow lateral wander in kilometres along the path, strongest on
@@ -516,7 +516,7 @@ fn walk(inp: &TraceInput, w: &Walk, out_branches: &mut Vec<Walk>) -> Option<(Vec
             let back = STALL_KM.round() as usize;
             if trail.len() > back {
                 let (px, py) = trail[trail.len() - 1 - back];
-                if (x - px).hypot(y - py) * kpc < STALL_NET_KM {
+                if js_hypot(x - px, y - py) * kpc < STALL_NET_KM {
                     // Keep the flow only up to where it began to circle: the
                     // loop is the hollow the lava ponded in, drawn as the
                     // flow's toe there rather than as a coil (the coils read
@@ -576,9 +576,9 @@ fn edifice_salt(k: usize, e: &PlacedEdifice) -> i32 {
 fn fissure(inp: &TraceInput, flows: &mut Vec<LavaFlow>, edifice: u32, e: &PlacedEdifice, bearing: f64, years: f64, active: bool, off_km: f64, fed: usize, salt: i32) {
     let kpc = inp.km_per_cell;
     let h = |j: i32, s: i32| hash(salt, j, s);
-    let (ux, uy) = (bearing.cos(), bearing.sin());
+    let (ux, uy) = (js_cos(bearing), js_sin(bearing));
     let (nx, ny) = (-uy, ux);
-    let len_km = FISSURE_LEN_KM.0 * (FISSURE_LEN_KM.1 / FISSURE_LEN_KM.0).powf(h(0, 11));
+    let len_km = FISSURE_LEN_KM.0 * js_pow(FISSURE_LEN_KM.1 / FISSURE_LEN_KM.0, h(0, 11));
     // The fissure's middle: beside the vent by `off_km`, slid along the trend
     // by up to a third of its length (a fissure rarely centres on the cone).
     let slide = (h(0, 13) - 0.5) * 0.66 * len_km;
@@ -627,7 +627,7 @@ fn fissure(inp: &TraceInput, flows: &mut Vec<LavaFlow>, edifice: u32, e: &Placed
         let (gx, gy) = gradient(inp, x, y);
         let side = if h(j as i32, 31) < 0.5 { -1.0 } else { 1.0 };
         let dir = normalise((-gx, -gy)).unwrap_or((nx * side, ny * side));
-        let budget = FED_LEN_KM.0 * (FED_LEN_KM.1 / FED_LEN_KM.0).powf(h(j as i32, 37));
+        let budget = FED_LEN_KM.0 * js_pow(FED_LEN_KM.1 / FED_LEN_KM.0, h(j as i32, 37));
         let hw0 = fed_half_width_km(budget) * (0.8 + 0.4 * h(j as i32, 41));
         let mut queue = vec![Walk { x, y, dir, budget_km: budget, hw0_km: hw0, salt: salt.wrapping_add(j as i32 * 104_729), s0_km: 0.0, may_branch: true }];
         while let Some(w) = queue.pop() {
@@ -716,7 +716,7 @@ pub fn lava_benches(edifices: &[PlacedEdifice], field: &mut [f32], gw: usize, gh
                     continue;
                 }
                 let (ux, uy) = (x as f64 - ex, y as f64 - ey);
-                let d = ux.hypot(uy);
+                let d = js_hypot(ux, uy);
                 let ahead = if d > 1e-9 { (ux * hx + uy * hy) / d } else { 1.0 };
                 let w = smoothstep(reach, 0.0, d) * (0.2 + 0.8 * smoothstep(-0.6, 0.6, ahead));
                 if w > 0.0 {
@@ -793,7 +793,7 @@ impl LavaFlows {
             }
             let Some(basaltic) = volcano_attr::is_basaltic(e) else { continue };
             let Some((_, rim)) = volcano_attr::zones(e) else { continue };
-            let lg = volcano_attr::years(e).log10();
+            let lg = js_log10(volcano_attr::years(e));
             let lb = flank_log_years(kind).filter(|&b| b > lg).unwrap_or(lg);
             let (lmin, lmax) = length_band(kind, basaltic);
             let salt0 = edifice_salt(k, e);
@@ -809,12 +809,12 @@ impl LavaFlows {
             let fissured = e.rift_bearing.is_some() && e.setting == crate::VolcanicSetting::Rift && basaltic;
             for j in 0..flow_count(kind) {
                 let u_len = h(j, 9011);
-                let budget = lmin * (lmax / lmin).powf(u_len);
+                let budget = lmin * js_pow(lmax / lmin, u_len);
                 let hw0 = half_width_km(budget, basaltic) * (0.8 + 0.4 * h(j, 9013));
                 // Age: the newest flow is the last eruption; the rest spread
                 // between it and the flank's building age, weighted young.
                 let newest = j == 0 && !fissured;
-                let lgj = if newest { lg } else { lg + (lb - lg) * h(j, 9017).powf(0.6) };
+                let lgj = if newest { lg } else { lg + (lb - lg) * js_pow(h(j, 9017), 0.6) };
                 let (t_vent, bearing) = match kind {
                     EdificeKind::Shield if j % 3 != 2 => {
                         let side = if j % 2 == 0 { 0.0 } else { std::f64::consts::PI };
@@ -823,7 +823,7 @@ impl LavaFlows {
                     EdificeKind::Cinder => (0.9, std::f64::consts::TAU * h(j, 9029)),
                     _ => ((rim * 1.05).min(0.95), std::f64::consts::TAU * h(j, 9029)),
                 };
-                let dir = (bearing.cos(), bearing.sin());
+                let dir = (js_cos(bearing), js_sin(bearing));
                 let (x, y) = (e.cx + dir.0 * e.r * t_vent, e.cy + dir.1 * e.r * t_vent);
                 // A vent under the sea erupts no subaerial flow (its lava is
                 // pillow basalt this map does not draw).
@@ -835,7 +835,7 @@ impl LavaFlows {
                 while let Some(w) = queue.pop() {
                     let mut more = Vec::new();
                     if let Some((pts, len, sea, end)) = walk(&inp, &w, &mut more) {
-                        flows.push(LavaFlow { edifice: k as u32, years: if newest { volcano_attr::years(e) } else { 10f64.powf(lgj) }, active: newest && act == Activity::Active, basaltic, source: FlowSource::Vent, pts, len_km: w.s0_km + len, reached_sea: sea, end });
+                        flows.push(LavaFlow { edifice: k as u32, years: if newest { volcano_attr::years(e) } else { js_pow(10f64, lgj) }, active: newest && act == Activity::Active, basaltic, source: FlowSource::Vent, pts, len_km: w.s0_km + len, reached_sea: sea, end });
                     }
                     queue.extend(more);
                 }
@@ -843,10 +843,10 @@ impl LavaFlows {
             if fissured && let Some(b) = e.rift_bearing {
                 // The newest fissure (the last eruption) and an older one
                 // beside it (module doc's fissure table).
-                let lg_old = lg + (lb - lg) * h(0, 9101).powf(0.6);
+                let lg_old = lg + (lb - lg) * js_pow(h(0, 9101), 0.6);
                 let side = if h(0, 9103) < 0.5 { -1.0 } else { 1.0 };
                 let off_km = side * (0.8 + 2.2 * h(0, 9107));
-                for (f, (years, active, off, fed)) in [(volcano_attr::years(e), act == Activity::Active, 0.0, 4usize), (10f64.powf(lg_old), false, off_km, 2)].into_iter().enumerate() {
+                for (f, (years, active, off, fed)) in [(volcano_attr::years(e), act == Activity::Active, 0.0, 4usize), (js_pow(10f64, lg_old), false, off_km, 2)].into_iter().enumerate() {
                     fissure(&inp, &mut flows, k as u32, e, b, years, active, off, fed, salt0.wrapping_add(31_337 * (f as i32 + 1)));
                 }
             }
@@ -905,7 +905,7 @@ impl LavaFlows {
             let (dx, dy) = (bxx - ax, byy - ay);
             let l2 = dx * dx + dy * dy;
             let t = if l2 > 0.0 { (((x - ax) * dx + (y - ay) * dy) / l2).clamp(0.0, 1.0) } else { 0.0 };
-            let d_km = (x - (ax + dx * t)).hypot(y - (ay + dy * t)) * kpc;
+            let d_km = js_hypot(x - (ax + dx * t), y - (ay + dy * t)) * kpc;
             let hw = a.hw_km as f64 + (b.hw_km as f64 - a.hw_km as f64) * t;
             if d_km > hw * REACH_HW + REACH_KM {
                 continue;

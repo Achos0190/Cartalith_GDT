@@ -28,6 +28,7 @@
 //!   morphology (`kind: None`) and every function here that needs one returns
 //!   `None` rather than a default kind.
 
+use cartalith_jsmath::{js_hypot, js_log10, js_pow};
 use crate::{EdificeKind, PlacedEdifice, VolcanicSetting};
 
 // # Two age maps, and which one a row is read under
@@ -74,7 +75,7 @@ pub const AGE_LOG10_SPAN: f64 = 5.5;
 /// `10^(1 + 5.5·age01)`. Clamped to the draw's own range first, so a value
 /// outside it maps to the nearest end rather than to an extrapolated age.
 pub fn legacy_age_years(age01: f64) -> f64 {
-    10f64.powf(AGE_LOG10_MIN + AGE_LOG10_SPAN * age01.clamp(0.0, 1.0))
+    js_pow(10f64, AGE_LOG10_MIN + AGE_LOG10_SPAN * age01.clamp(0.0, 1.0))
 }
 
 /// **Ruling CX item 2**: the oldest an edifice can be and still be
@@ -109,14 +110,14 @@ pub const RESPREAD_KNEE: f64 = 0.25;
 /// height field nor any random draw moves.
 pub fn respread_age_years(age01: f64) -> f64 {
     let a = age01.clamp(0.0, 1.0);
-    let knee = DORMANT_LIMIT_YEARS.log10();
+    let knee = js_log10(DORMANT_LIMIT_YEARS);
     let top = AGE_LOG10_MIN + AGE_LOG10_SPAN;
     let lg = if a <= RESPREAD_KNEE {
         AGE_LOG10_MIN + (knee - AGE_LOG10_MIN) * a / RESPREAD_KNEE
     } else {
         knee + (top - knee) * (a - RESPREAD_KNEE) / (1.0 - RESPREAD_KNEE)
     };
-    10f64.powf(lg)
+    js_pow(10f64, lg)
 }
 
 /// The edifice's age in years under the map its row was recorded with: its
@@ -194,8 +195,8 @@ pub fn activity(e: &PlacedEdifice) -> Activity {
 /// `1 - age/0.05`). For the vent's heat (`volcano_look`); `0` past the band.
 pub fn active_youth(e: &PlacedEdifice) -> f64 {
     let limit = if e.years.is_some() { ACTIVE_LIMIT_YEARS } else { legacy_age_years(LEGACY_ACTIVE_BELOW) };
-    let span = limit.log10() - AGE_LOG10_MIN;
-    (1.0 - (years(e).log10() - AGE_LOG10_MIN) / span).clamp(0.0, 1.0)
+    let span = js_log10(limit) - AGE_LOG10_MIN;
+    (1.0 - (js_log10(years(e)) - AGE_LOG10_MIN) / span).clamp(0.0, 1.0)
 }
 
 impl EdificeKind {
@@ -393,7 +394,7 @@ pub fn stands_over_the_line(e: &PlacedEdifice, volcanic_field: &[f32], gw: usize
             let mut far = 0;
             for y in (e.cy - e.r).floor().max(0.0) as usize..((e.cy + e.r).ceil().max(0.0) as usize + 1).min(gh) {
                 for at in ((e.cx - e.r).floor() as i64..=(e.cx + e.r).ceil() as i64).filter(|x| !(0..w).contains(x)) {
-                    let claim = owner_value(e, (at as f64 - e.cx).hypot(y as f64 - e.cy) / e.r);
+                    let claim = owner_value(e, js_hypot(at as f64 - e.cx, y as f64 - e.cy) / e.r);
                     if claim <= 0.0 {
                         continue;
                     }
@@ -487,7 +488,7 @@ impl VolcanoIndex {
         for &k in &self.buckets[by * self.bw + bx] {
             let e = &self.edifices[k as usize];
             let x = if self.over[k as usize] { beside(x, e.cx, self.gw) } else { x };
-            let d = (x - e.cx).hypot(y - e.cy);
+            let d = js_hypot(x - e.cx, y - e.cy);
             if d > e.r {
                 continue;
             }
@@ -518,7 +519,7 @@ impl VolcanoIndex {
         for &k in &self.buckets[by * self.bw + bx] {
             let e = &self.edifices[k as usize];
             let x = if self.over[k as usize] { beside(x, e.cx, self.gw) } else { x };
-            let d = (x - e.cx).hypot(y - e.cy);
+            let d = js_hypot(x - e.cx, y - e.cy);
             if d > e.r {
                 continue;
             }
@@ -555,7 +556,7 @@ pub fn owner_of<'a>(edifices: &'a [PlacedEdifice], x: f64, y: f64, planet: Optio
     let mut best_v = 0.0;
     for (k, e) in edifices.iter().enumerate() {
         let near = planet.map_or(x, |(_, gw)| beside(x, e.cx, gw));
-        let d = (near - e.cx).hypot(y - e.cy);
+        let d = js_hypot(near - e.cx, y - e.cy);
         if !(d <= e.r) || (near != x && !planet.is_some_and(|(v, gw)| stands_over_the_line(e, v, gw))) {
             continue;
         }

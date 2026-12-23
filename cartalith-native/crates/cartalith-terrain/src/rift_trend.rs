@@ -47,6 +47,7 @@
 //! - Never write the plate field or anything else: it reads and returns.
 //! - Never return a bearing outside `0..PI` or a non-finite one.
 
+use cartalith_jsmath::{js_atan2, js_hypot};
 use crate::Plate;
 
 /// How far from the vent boundary cells are collected, in cells. Judgement:
@@ -129,17 +130,17 @@ pub fn rift_trend(plate_id: &[u16], plates: &[Plate], gw: usize, gh: usize, worl
         let disc = ((sxx - syy) * (sxx - syy) + 4.0 * sxy * sxy).sqrt();
         let (l1, l2) = ((tr + disc) / 2.0, (tr - disc) / 2.0);
         if l1 > 0.0 && l1 >= MIN_ANISOTROPY * l2.max(0.0) {
-            return Some(axis(0.5 * (2.0 * sxy).atan2(sxx - syy)));
+            return Some(axis(0.5 * js_atan2(2.0 * sxy, sxx - syy)));
         }
     }
     // The spreading direction: perpendicular to the relative velocity.
     other.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
     let (a, b) = (plates.get(own as usize)?, plates.get(other.first()?.0 as usize)?);
     let (rx, ry) = (b.vx - a.vx, b.vy - a.vy);
-    if !(rx.is_finite() && ry.is_finite()) || rx.hypot(ry) < 1e-12 {
+    if !(rx.is_finite() && ry.is_finite()) || js_hypot(rx, ry) < 1e-12 {
         return None;
     }
-    Some(axis(ry.atan2(rx) + std::f64::consts::FRAC_PI_2))
+    Some(axis(js_atan2(ry, rx) + std::f64::consts::FRAC_PI_2))
 }
 
 /// An angle folded onto the axis range `0..PI`.

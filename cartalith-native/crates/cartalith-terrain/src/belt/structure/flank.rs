@@ -21,6 +21,7 @@
 //! map's neighbours across the east-west edge except on a world map (the nearest margin cell and the own ground wrap
 //! there; the margin pieces, their arc length and their normals do not, as in the prototype).
 
+use cartalith_jsmath::{js_atan2, js_cos, js_sin};
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
@@ -237,8 +238,8 @@ fn piece(cells: Vec<usize>, gw: usize, gh: usize, c: f64) -> Piece {
                 syy += qy * qy;
             }
             // The principal axis of the 2 x 2 scatter (the SVD's first right singular vector).
-            let th = 0.5 * (2.0 * sxy).atan2(sxx - syy);
-            let (mut tx, mut ty) = (th.cos(), th.sin());
+            let th = 0.5 * js_atan2(2.0 * sxy, sxx - syy);
+            let (mut tx, mut ty) = (js_cos(th), js_sin(th));
             let along: f64 = nb.iter().map(|&j| (s[j] - s[k]) * ((xy[j].0 - mx) * tx + (xy[j].1 - my) * ty)).sum();
             if along < 0.0 {
                 (tx, ty) = (-tx, -ty);
