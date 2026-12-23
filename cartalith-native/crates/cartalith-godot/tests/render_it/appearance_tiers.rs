@@ -590,7 +590,10 @@ fn every_tunable_is_load_bearing() {
     // the km-keyed grain is, and this fixture runs `land_grain_km` at 0 (see the base below), so it is `0` here. Their
     // proofs are `render::planet_look_tests` (`the_spread_follows_the_cells_relief`,
     // `a_cell_over_the_snowline_is_partly_snow`, `the_data_tint_fills_what_the_noise_cannot`).
-    const EXEMPT: [&str; 36] = [
+    // `coast_edge` (Ruling LC item 47, 2026-12-23) is the thirty-seventh: it needs the map width and the peak altitude, which
+    // this fixture's context does not carry (off by control flow). Its proofs are `tests/render_it/natural_vibrant_sea.rs`.
+    const EXEMPT: [&str; 37] = [
+        "coast_edge",
         "snow_cell_spread",
         "land_data_tint",
         "splat_strength",

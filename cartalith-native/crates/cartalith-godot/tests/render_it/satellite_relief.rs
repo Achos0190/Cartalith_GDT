@@ -573,7 +573,7 @@ fn the_new_fields_serialize_only_when_on_and_round_trip() {
 #[test]
 fn the_shelf_replaces_surf_and_the_warm_tint_but_not_without_a_distance() {
     let a = sat();
-    let c = |depth: f64, t: f64, d: Option<f64>| render::sea_color_core(&a, depth, t, 0.5, 1.0, 1.0, d);
+    let c = |depth: f64, t: f64, d: Option<f64>| render::sea_color_core(&a, depth, t, 0.5, 1.0, 1.0, d, 0.0);
     // Shallowest water (surf would be at full) against water past the surf band.
     assert_eq!(c(0.0, 10.0, Some(2.0)), c(0.1, 10.0, Some(2.0)), "surf must not whiten the shelf");
     // Warm water: the tropical tint must be replaced at full strength.

@@ -2244,6 +2244,16 @@ pub struct TerrainAppearance {
     /// on a statistic of the single world (its deepest point, a percentile): that would undo what it is for.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub sea_by_metres: bool,
+    /// **The pale edge in the water along the coast** (owner, 2026-12-23, Ruling LC item 47): how much of [`COAST_EDGE_RGB`]
+    /// the water right at the shore takes, `0..=1`, fading out to the sea's own colour over [`coast_edge_fall`]'s width: wide
+    /// where the sea is shallow, narrow where it falls off. A drawing convention of the owner's fantasy maps, not a depth.
+    ///
+    /// Natural Vibrant only. `0.0` is off by control flow (no distance field is built, no pixel moves), so this one value
+    /// takes the edge out again. Off too, never guessed, where the map width or the peak altitude is unknown. Must never
+    /// colour the land or a lake the map draws as a lake ([`lake_color_depth`]); an inland basin below sea level is drawn as
+    /// sea, and has the edge like any sea. Known limit: [`coast_distance`] does not look across the date line.
+    #[serde(skip_serializing_if = "is_zero_f64")]
+    pub coast_edge: f64,
     /// The width in km over which [`Self::sea_shelf`]'s ramp runs from the
     /// shore to its navy end. Read only while `sea_shelf > 0`. `0.0` in
     /// `default()` (unread there). Satellite relief's `48` is a labelled
@@ -2933,6 +2943,7 @@ impl Default for TerrainAppearance {
             // means); `with_look(LOOK_SATELLITE)` turns them on.
             sea_shelf: 0.0,
             sea_by_metres: false,
+            coast_edge: 0.0,
             sea_shelf_km: 0.0,
             snow_shed: 0.0,
             snow_shed_deg: 0.0,
@@ -3279,6 +3290,7 @@ impl TerrainAppearance {
             // keys' rule), each off by control flow at `0.0`.
             sea_shelf: 0.0,
             sea_by_metres: false,
+            coast_edge: 0.0,
             sea_shelf_km: 0.0,
             snow_shed: 0.0,
             snow_shed_deg: 0.0,
@@ -3488,6 +3500,9 @@ impl TerrainAppearance {
 fn rich_palette(base: TerrainAppearance) -> TerrainAppearance {
     TerrainAppearance {
         sea_by_metres: true,
+        // The pale coast edge at 85 % right at the shore (a labelled judgement: the owner's maps, ring by ring, are lightest
+        // there and mix with the shelf from the first ring on). `0.0` leaves it out.
+        coast_edge: 0.85,
         grass_temp: [(98.0, 114.0, 47.0), (123.0, 139.0, 58.0), (151.0, 162.0, 73.0)],
         grass_dry: [(140.0, 126.0, 76.0), (162.0, 141.0, 88.0), (177.0, 158.0, 101.0)],
         grass_sav: [(167.0, 147.0, 82.0), (184.0, 163.0, 96.0), (202.0, 179.0, 115.0)],
@@ -3872,6 +3887,7 @@ tunables! {
     //    (most are under 100 km), and 90 degrees is vertical --
     "sea_shelf"             => sea_shelf,             0.0,   1.0,  "Coast shelf and halo";
     "sea_shelf_km"          => sea_shelf_km,          0.0, 300.0,  "Shelf width (km)";
+    "coast_edge"            => coast_edge,            0.0,   1.0,  "Pale coast edge";
     "snow_shed"             => snow_shed,             0.0,   1.0,  "Snow sheds on steep ground";
     "snow_shed_deg"         => snow_shed_deg,         0.0,  90.0,  "Snow shed slope (deg)";
     "rock_slope_deg"        => rock_slope_deg,        0.0,  90.0,  "Slope rock knee (deg)";
@@ -5241,10 +5257,10 @@ impl GridPrecompute {
         fold_lighting_fields(&mut ao, relief, gw, gh, appearance);
         let hydro_wet = build_hydro_wetness(flow, gw, gh, world, appearance);
         let lights = build_lights(appearance);
-        // Two readers: the wave contours (`npr.waves`) and Ruling CI's
-        // coast shelf (`sea_shelf`). Each consumer also tests its own flag,
+        // Three readers: the wave contours (`npr.waves`), Ruling CI's
+        // coast shelf (`sea_shelf`) and the pale coast edge (`coast_edge`). Each consumer also tests its own flag,
         // because the field being present no longer means waves are on.
-        let coast_d = if appearance.npr.waves || appearance.sea_shelf > 0.0 { coast_distance(water, gw, gh, sea_level) } else { Vec::new() };
+        let coast_d = if appearance.npr.waves || appearance.sea_shelf > 0.0 || appearance.coast_edge > 0.0 { coast_distance(water, gw, gh, sea_level) } else { Vec::new() };
         // The reference builds its SDFs in `renderNow` (8446) rather than in
         // the material path, and only while the slider is up — `_coastSDF`'s
         // own comment is "null ⇒ off ⇒ render unchanged". A JFA over the whole
@@ -5694,6 +5710,26 @@ impl<'a> RenderCtx<'a> {
             return None;
         }
         Some(sample_arr(&self.coast_d, gx, gy, self.gw, self.gh) * self.km_per_cell()?)
+    }
+
+    /// The pale coast edge's share at the fractional sea position `(gx, gy)` over the smoothed floor `hs`, for an output pixel
+    /// `cells_per_px` cells wide: `0..=1`, [`TerrainAppearance::coast_edge`] times [`coast_edge_fall`]. `0.0` when the look
+    /// has none, and when the map width or the peak altitude is unknown.
+    fn coast_edge_at(&self, gx: f64, gy: f64, hs: f64, cells_per_px: f64) -> f64 {
+        if self.appearance.coast_edge <= 0.0 || self.coast_d.is_empty() {
+            return 0.0;
+        }
+        let (Some(km), Some(m)) = (self.km_per_cell(), self.m_per_unit()) else { return 0.0 };
+        // The first sea cell's centre is one cell from land in this field, and the drawn shore about half way between.
+        let d = (sample_arr(&self.coast_d, gx, gy, self.gw, self.gh) - 0.5).max(0.0);
+        self.appearance.coast_edge.min(1.0) * coast_edge_fall(d, (self.sea_level - hs) * m, km, cells_per_px)
+    }
+
+    /// The output pixel, in cells, that [`Self::coast_edge_at`] takes for a picture of the **whole map**: the screen raster and
+    /// every export, whatever its size, so an export's edge is the same share of the picture as the screen's and no hairline
+    /// at 16 384 pixels. A map 2 048 pixels wide: one cell of the app's default grid, the footprint of the first tile level.
+    fn whole_map_cells_per_px(&self) -> f64 {
+        self.gw as f64 / 2048.0
     }
 
     /// Attach the world's own height (RV-3), for a context whose `field` is
@@ -9267,7 +9303,7 @@ const LAKE_DEPTH_REF: f64 = 0.30;
 pub(crate) fn lake_color_depth(a: &TerrainAppearance, depth: f64, t: f64, n_low: f64, vig: f64) -> Rgb {
     // No coast distance: a lake is not the sea's shelf (Ruling CI's term is
     // the sea's alone).
-    let lc = sea_color_core(a, depth, t, n_low, 0.95, vig, None);
+    let lc = sea_color_core(a, depth, t, n_low, 0.95, vig, None, 0.0);
     ((lc.0 * 0.9 + 12.0).min(255.0), (lc.1 * 0.96 + 16.0).min(255.0), (lc.2 * 0.94 + 6.0).min(255.0))
 }
 
@@ -9362,6 +9398,34 @@ pub(crate) fn sea_ramp_by_metres(m: f64) -> f64 {
     }
 }
 
+/// The pale coast edge's colour ([`TerrainAppearance::coast_edge`]): L 70, C 15, h 195. **From the owner's fantasy maps**
+/// (world look study 2.1): their "coast glow" is 60 / 9 / 185, a pale blue-green 13 to 19 L lighter than the shallows beside
+/// it. Kept at that step over our shelf (53 / 27 / 228), with a little more chroma because the palette has more.
+pub const COAST_EDGE_RGB: Rgb = (134.0, 180.0, 178.0);
+
+/// The least and the greatest width of the coast edge, in **output pixels**. The rings measured on the owner's maps lie 6 to
+/// 12 px out on pictures 512 px wide (the study says 480; the files are 512 at most), 1.2 to 2.3 % of the picture: 19 to
+/// 37 px of a map shown 1 600 px wide. 36 is that upper end, for a wide shelf; 8, under the lower end, is for a coast that
+/// falls off, where the owner wants it narrow (a labelled judgement).
+const COAST_EDGE_PX: (f64, f64) = (8.0, 36.0);
+/// The same two widths in **grid cells** as a floor, for a deep zoom where a cell is many pixels: the distance to land is known
+/// per cell only, and a band thinner than this would show the cells' steps. A labelled judgement.
+const COAST_EDGE_CELLS: (f64, f64) = (1.5, 3.0);
+/// The mean width of a real continental shelf, 80 km (a general figure, world look study 2.5): the edge is never wider on the
+/// ground than that, unless its least width in pixels asks for more, as on a whole planet.
+const COAST_EDGE_SHELF_KM: f64 = 80.0;
+
+/// How strong the coast edge is `d` cells from the shore over `depth_m` metres of water: `1` at the shore, `0` at its width,
+/// a smoothstep between. The width goes from [`COAST_EDGE_PX`]'s least to its greatest (never past a real shelf's 80 km) as
+/// the water shoals from 200 m, the shelf break of [`sea_ramp_by_metres`], to 50 m; so a shelf coast has a wide edge and a
+/// steep one a narrow edge, at every zoom. Must never read a statistic of the world.
+pub(crate) fn coast_edge_fall(d: f64, depth_m: f64, km_per_cell: f64, cells_per_px: f64) -> f64 {
+    let least = (COAST_EDGE_PX.0 * cells_per_px).max(COAST_EDGE_CELLS.0);
+    let wide = (COAST_EDGE_PX.1 * cells_per_px).max(COAST_EDGE_CELLS.1).min(COAST_EDGE_SHELF_KM / km_per_cell).max(least);
+    let width = least + (wide - least) * (1.0 - smoothstep(50.0, 200.0, depth_m));
+    1.0 - smoothstep(0.0, width, d)
+}
+
 /// `seaColorCore` (8122-8130), plus Ruling CI item 2's coast shelf.
 ///
 /// `shelf_km` is the distance to the nearest land in km
@@ -9370,7 +9434,10 @@ pub(crate) fn sea_ramp_by_metres(m: f64) -> f64 {
 /// `None` takes the reference expression by control flow. `pub(crate)` for
 /// `tests/render_it/satellite_relief.rs`, which checks the shelf's order against the
 /// surf and tint stages directly.
-pub(crate) fn sea_color_core(appearance: &TerrainAppearance, depth: f64, t: f64, n_low: f64, sh: f64, vig: f64, shelf_km: Option<f64>) -> Rgb {
+///
+/// `edge` is the pale coast edge's share ([`RenderCtx::coast_edge_at`]), `0.0` for a lake and in every look without one: then
+/// no arithmetic is done with it.
+pub(crate) fn sea_color_core(appearance: &TerrainAppearance, depth: f64, t: f64, n_low: f64, sh: f64, vig: f64, shelf_km: Option<f64>, edge: f64) -> Rgb {
     let mut wc = if depth < 0.2 {
         ramp3(&appearance.w_shelf, n_low)
     } else if depth < 0.55 {
@@ -9408,6 +9475,10 @@ pub(crate) fn sea_color_core(appearance: &TerrainAppearance, depth: f64, t: f64,
         }
         _ => false,
     };
+    // The pale coast edge, where the shelf stands and for its reason: over the tints, under the sea ice.
+    if edge > 0.0 {
+        wc = mix(wc, COAST_EDGE_RGB, edge);
+    }
     if t < -2.0 {
         wc = mix(wc, (226.0, 233.0, 239.0), clamp01((-2.0 - t) / 6.0) * 0.85);
     }
@@ -9418,7 +9489,8 @@ pub(crate) fn sea_color_core(appearance: &TerrainAppearance, depth: f64, t: f64,
     // order exactly (tints, ice, surf).
     let surf = smoothstep(0.03, 0.0, depth);
     if surf > 0.0 && !shelf_on {
-        wc = mix(wc, (176.0, 214.0, 221.0), surf * 0.5);
+        // Under the edge the surf gives way to it (`1 - 0` is exactly 1: without an edge this is the reference's term).
+        wc = mix(wc, (176.0, 214.0, 221.0), surf * 0.5 * (1.0 - edge));
     }
     // Ruling BI's "Nautical" preset -- see `sea_ramp_strength`'s own doc.
     // `<= 0.0` early-returns exactly like every other stage in this function,
@@ -10890,7 +10962,7 @@ pub fn cell_color_river(ctx: &RenderCtx, x: usize, y: usize, river: Option<[f32;
         let depth = ctx.sea_depth(hs);
         let n_low = sea_grain(&ctx.appearance, x as f64, y as f64, ctx.gw);
         // Ruling CN: water-painting marks (`land_only == false`) only.
-        ctx.paint_water(sea_color_core(&ctx.appearance, depth, t, n_low, shw, ctx.vignette_at(x, y), ctx.shelf_km_at(i)), x as f64, y as f64, 1.0)
+        ctx.paint_water(sea_color_core(&ctx.appearance, depth, t, n_low, shw, ctx.vignette_at(x, y), ctx.shelf_km_at(i), ctx.coast_edge_at(x as f64, y as f64, hs, ctx.whole_map_cells_per_px())), x as f64, y as f64, 1.0)
     } else if ctx.lake_class.is_some_and(|l| l[i] == 2) {
         // v0.103 (8580): an above-sea lake is flat freshwater -- `lakeColor`
         // (8324), which is [`lake_color`], the same surface the tile draws.
@@ -11397,7 +11469,7 @@ impl BakeFields {
         let shw = sample_arr(&ctx.sea_shade, gx, gy, gw, gh);
         let depth = ctx.sea_depth(hs);
         let n_low = sea_grain(&ctx.appearance, gx, gy, gw);
-        let c = sea_color_core(&ctx.appearance, depth, t, n_low, shw, vig, ctx.shelf_km_at_f(gx, gy));
+        let c = sea_color_core(&ctx.appearance, depth, t, n_low, shw, vig, ctx.shelf_km_at_f(gx, gy), ctx.coast_edge_at(gx, gy, hs, ctx.whole_map_cells_per_px()));
         // Waves only when asked: `coast_d` is shared with Ruling CI's shelf.
         if !ctx.appearance.npr.waves || ctx.coast_d.is_empty() { c } else { apply_waves(&ctx.appearance, c, sample_arr(&ctx.coast_d, gx, gy, gw, gh), gw) }
     }
@@ -14782,7 +14854,7 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
                 let hs = sample_arr(&ctx.sea_h, wx, wy, gw, gh);
                 let shw = sample_arr(&ctx.sea_shade, wx, wy, gw, gh);
                 let depth = ctx.sea_depth(hs);
-                Some(sea_color_core(a, depth, t, sea_grain(a, wx, wy, gw), shw, vig, ctx.shelf_km_at_f(wx, wy)))
+                Some(sea_color_core(a, depth, t, sea_grain(a, wx, wy, gw), shw, vig, ctx.shelf_km_at_f(wx, wy), ctx.coast_edge_at(wx, wy, hs, cells_per_px)))
             } else if class == TILE_LAKE {
                 // v1.05 lake (11741-11742) -- see [`lake_color`].
                 // Ruling CX item 5: an active or dormant crater's lake is acid.
