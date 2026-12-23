@@ -1,0 +1,17 @@
+# lc32::seam with one of the two fixes at a time
+age only|ref810621|coast rows at the line 4|others median 2 p99 23 most 42|mean step 99.7 m|others median 36.2 p99 85.1 most 107.1|largest step 1069 m
+age only|own2718|coast rows at the line 121|others median 2 p99 24 most 45|mean step 110.6 m|others median 30.5 p99 79.8 most 106.1|largest step 896 m
+age only|own60606|coast rows at the line 7|others median 1 p99 22 most 37|mean step 194.8 m|others median 29.8 p99 106.0 most 134.7|largest step 1334 m
+age only|earth|coast rows at the line 20|others median 1 p99 20 most 38|mean step 334.5 m|others median 30.5 p99 107.9 most 122.0|largest step 946 m
+age only|super|coast rows at the line 1|others median 2 p99 25 most 60|mean step 430.8 m|others median 32.2 p99 180.8 most 270.9|largest step 850 m
+age only|archi|coast rows at the line 21|others median 1 p99 23 most 36|mean step 253.0 m|others median 33.6 p99 107.7 most 138.7|largest step 936 m
+age only|rift|coast rows at the line 0|others median 1 p99 23 most 40|mean step 617.7 m|others median 47.8 p99 243.9 most 381.1|largest step 1632 m
+age only|volc|coast rows at the line 7|others median 2 p99 19 most 35|mean step 403.3 m|others median 47.6 p99 120.4 most 135.7|largest step 987 m
+noise only|ref810621|coast rows at the line 2|others median 2 p99 23 most 42|mean step 60.1 m|others median 36.1 p99 85.3 most 107.3|largest step 1113 m
+noise only|own2718|coast rows at the line 3|others median 2 p99 25 most 48|mean step 69.5 m|others median 30.3 p99 80.7 most 105.8|largest step 584 m
+noise only|own60606|coast rows at the line 1|others median 1 p99 23 most 37|mean step 127.6 m|others median 29.9 p99 105.6 most 133.8|largest step 1324 m
+noise only|earth|coast rows at the line 6|others median 1 p99 20 most 39|mean step 163.0 m|others median 30.6 p99 110.0 most 125.6|largest step 735 m
+noise only|super|coast rows at the line 0|others median 2 p99 25 most 61|mean step 172.2 m|others median 31.6 p99 178.4 most 267.0|largest step 650 m
+noise only|archi|coast rows at the line 6|others median 1 p99 23 most 37|mean step 37.9 m|others median 33.7 p99 107.3 most 135.5|largest step 368 m
+noise only|rift|coast rows at the line 0|others median 1 p99 22 most 40|mean step 153.1 m|others median 45.6 p99 245.9 most 381.1|largest step 1443 m
+noise only|volc|coast rows at the line 2|others median 2 p99 19 most 30|mean step 104.8 m|others median 47.7 p99 119.6 most 135.7|largest step 1039 m

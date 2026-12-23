@@ -158,6 +158,7 @@ fn crater_of(r_cells: f64, cell_km: f64) -> (f64, f64) {
 ///
 /// Must never: touch an edifice that is not a stratocone, or a cell outside
 /// a re-profiled edifice's disc; raise a cell above `top` or below 0.
+#[allow(clippy::too_many_arguments)] // the stamp's own scalars and grids, as `stamp_supervolcano`
 pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mut [PlacedEdifice], cell_km: f64, top: f32, aged: bool, wrap: bool) -> CalderaReport {
     let mut rep = CalderaReport::default();
     for e in edifices.iter_mut() {

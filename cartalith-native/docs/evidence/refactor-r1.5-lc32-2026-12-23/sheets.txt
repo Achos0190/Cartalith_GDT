@@ -1,0 +1,27 @@
+own2718  whole before colour step  30.1 at the line, others median  6.2,   0 % of them step more
+own2718  whole after  colour step  11.4 at the line, others median  6.2,   5 % of them step more
+own2718  whole clearly different pixels 0.8 %
+own2718  x4    before colour step  11.1 at the line, others median  2.4,   0 % of them step more
+own2718  x4    after  colour step   1.7 at the line, others median  2.4,  75 % of them step more
+own2718  x4    clearly different pixels 1.7 %
+own2718  x16   before colour step  30.3 at the line, others median 29.7,  32 % of them step more
+own2718  x16   after  colour step  31.9 at the line, others median 29.9,   7 % of them step more
+own2718  x16   clearly different pixels 1.8 %
+earth    whole before colour step  25.1 at the line, others median  3.5,   0 % of them step more
+earth    whole after  colour step   4.5 at the line, others median  3.6,  36 % of them step more
+earth    whole clearly different pixels 1.6 %
+earth    x4    before colour step   9.8 at the line, others median  1.4,   0 % of them step more
+earth    x4    after  colour step   2.9 at the line, others median  1.7,  17 % of them step more
+earth    x4    clearly different pixels 3.3 %
+earth    x16   before colour step  33.6 at the line, others median 31.7,  18 % of them step more
+earth    x16   after  colour step  33.5 at the line, others median 31.5,  16 % of them step more
+earth    x16   clearly different pixels 5.3 %
+archi    whole before colour step   8.7 at the line, others median  2.0,   4 % of them step more
+archi    whole after  colour step   1.9 at the line, others median  1.9,  49 % of them step more
+archi    whole clearly different pixels 0.3 %
+archi    x4    before colour step  16.8 at the line, others median  2.5,   0 % of them step more
+archi    x4    after  colour step   1.8 at the line, others median  2.4,  65 % of them step more
+archi    x4    clearly different pixels 2.8 %
+archi    x16   before colour step  31.6 at the line, others median 32.5,  62 % of them step more
+archi    x16   after  colour step  35.9 at the line, others median 32.9,  14 % of them step more
+archi    x16   clearly different pixels 8.3 %
