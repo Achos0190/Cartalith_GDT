@@ -1,0 +1,13 @@
+extends SceneTree
+## The checker's old project: opened by today's library; its frozen town keeps its plan and is listed as drawn by older rules, the others are laid out live.
+func _init() -> void:
+	var a := OS.get_cmdline_user_args(); var g = ClassDB.instantiate("WorldGen")
+	var r = g.project_open(a[0]); print("OLDP|open ", r.get("ok"), "|warnings ", r.get("warnings"), "|keys ", r.keys())
+	for k in r.keys():
+		if "town" in str(k) or "report" in str(k): print("OLDP|", k, "|", r[k])
+	var s: Array = g.get_settlements(); print("OLDP|settlements ", s.size(), " frozen ", g.town_frozen_count())
+	for i in s.size():
+		var t: Dictionary = g.town_state(i, true)
+		if t.get("frozen", false): print("OLDP|frozen ", i, " ", s[i].get("name"), "|", t, "|check ", g.town_check(i))
+		else: print("OLDP|live ", i, " ", s[i].get("name"), "|", t.get("frozen"))
+	quit(0)

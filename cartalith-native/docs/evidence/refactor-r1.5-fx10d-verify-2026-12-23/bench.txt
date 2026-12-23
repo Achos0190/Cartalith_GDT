@@ -1,0 +1,9 @@
+base, this, region: terrain=0ea1661af214cc3c civ=6d83c248aadf3130 settlements=45 ways=65
+base, this, planet: terrain=68d03a925841ffea civ=e6e8aba29fe95e0a settlements=52 ways=76
+base, beside, region: terrain=fb061eebda815662 civ=6d83c248aadf3130 settlements=45 ways=65
+base, beside, planet: terrain=c1a3e206ecd87e0e civ=bf81b19bf29904da settlements=52 ways=76
+new, this, region: terrain=497ed02ddc9fcb5f civ=6d83c248aadf3130 settlements=45 ways=65
+new, this, planet: terrain=17b3cd2ee56a27e3 civ=ee0ceb94b94db41b settlements=52 ways=76
+new, beside, region: terrain=497ed02ddc9fcb5f civ=6d83c248aadf3130 settlements=45 ways=65
+new, beside, planet: terrain=17b3cd2ee56a27e3 civ=ee0ceb94b94db41b settlements=52 ways=76
+done

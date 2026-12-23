@@ -1,0 +1,6 @@
+compiles  SEEN      control: a plain call
+compiles  NOT SEEN  the name written raw: x.r#sin()
+compiles  NOT SEEN  the C function declared and called: extern "C" { fn sin }
+compiles  NOT SEEN  a byte string that ends in a backslash hides what follows
+compiles  NOT SEEN  a new call inside a function that is allowed (render.rs)
+done

@@ -1,0 +1,36 @@
+test export_raster::adjust_census_tests::a_terrain_only_stack_moves_only_land_pixels_on_every_consumer ... FAILED
+test export_raster::adjust_census_tests::empty_stacks_render_every_consumer_byte_identical_to_head ... FAILED
+test export_raster::adjust_census_tests::screen_equals_export_at_grid_resolution_under_every_stack ... FAILED
+test export_raster::band_identity_tests::a_stroked_river_bands_identically ... FAILED
+test export_raster::rv5_parity_tests::export_matches_the_screen_on_river_centrelines_and_shorelines ... FAILED
+test export_raster::rv5_parity_tests::the_export_paints_the_delta_fans_on_land_only ... FAILED
+test export_session::tests::a_snapshot_draws_the_delta_fans_of_the_direct_render ... FAILED
+test export_session::tests::corrupting_the_snapshot_breaks_the_equality ... FAILED
+test lod_bridge::tests::the_morph_hands_over_exactly_at_the_level_boundary ... FAILED
+test print_sheet::tests::scale_matches_the_drawn_width ... FAILED
+test render::adjust::tests::stack_order_matters_and_opacity_mixes ... FAILED
+test river_field::tests::a_straight_river_stores_its_exact_distance_and_width ... FAILED
+test river_field::tests::the_wider_river_owns_the_texels_inside_its_body ... FAILED
+test river_stroke::tests::short_stubs_wait_for_the_zoom_that_makes_them_three_cells ... FAILED
+test result: FAILED. 1611 passed; 14 failed; 75 ignored; 0 measured; 0 filtered out; finished in 198.72s
+# today's program
+test bank_site::tests::a_roads_end_lands_on_its_towns_copy_and_bends_back ... FAILED
+test export_raster::adjust_census_tests::a_terrain_only_stack_moves_only_land_pixels_on_every_consumer ... FAILED
+test export_raster::adjust_census_tests::empty_stacks_render_every_consumer_byte_identical_to_head ... FAILED
+test export_raster::adjust_census_tests::screen_equals_export_at_grid_resolution_under_every_stack ... FAILED
+test export_raster::rv5_parity_tests::export_matches_the_screen_on_river_centrelines_and_shorelines ... FAILED
+test export_raster::rv5_parity_tests::the_export_paints_the_delta_fans_on_land_only ... FAILED
+test export_raster::band_identity_tests::a_stroked_river_bands_identically ... FAILED
+test export_session::tests::a_snapshot_draws_the_delta_fans_of_the_direct_render ... FAILED
+test export_session::tests::corrupting_the_snapshot_breaks_the_equality ... FAILED
+test infra_tools_bridge::tests::a_smoothed_mirror_is_the_reflection_of_the_smoothed_source ... FAILED
+test infra_tools_bridge::tests::measure_legs_reports_one_leg_per_pair ... FAILED
+test infra_tools_bridge::tests::symmetry_mirrors_waypoints_to_literal_reflections ... FAILED
+test knowledge_bridge::tests::committed_fixture_worlds_equal_what_the_engine_produces_today ... FAILED
+test lod_bridge::tests::the_morph_hands_over_exactly_at_the_level_boundary ... FAILED
+test print_sheet::tests::scale_matches_the_drawn_width ... FAILED
+test render::adjust::tests::stack_order_matters_and_opacity_mixes ... FAILED
+test river_field::tests::a_straight_river_stores_its_exact_distance_and_width ... FAILED
+test river_field::tests::the_wider_river_owns_the_texels_inside_its_body ... FAILED
+test river_stroke::tests::short_stubs_wait_for_the_zoom_that_makes_them_three_cells ... FAILED
+test result: FAILED. 1606 passed; 19 failed; 75 ignored; 0 measured; 0 filtered out; finished in 117.40s

@@ -1,0 +1,4 @@
+r1.5-fx10d this platform 160 towns; over 10 %: 43 over 12 %: 37 largest 73.447 street lots and blocks kept: 160
+r1.5-fx10d platform beside 160 towns; over 10 %: 43 over 12 %: 37 largest 73.447 street lots and blocks kept: 160
+today, this platform: 160 towns, 43 over 10 %, 38 over 12 %, largest 73.447 %
+today, platform beside: 44, 37, 73.447 %

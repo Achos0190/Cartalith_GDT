@@ -1,0 +1,126 @@
+# today's program
+FXV|bench|calls of the platform while made|sin 3709805, cos 3709805, acos 524601, atan2 3872938, exp 2097155, log2 2, pow 72814230, _hypot 1299764
+FXV|bench|this platform against the one beside it|sea true|heights unlike 56171, over 0.1 m 1198, over 1 m 149, over 100 m 7, most 150.7058 m|river cells unlike 135 of 113067|places 0 of 44|roads 1 of 64|lanes 0 of 5|town plans 9 of 44
+FXV|planet0|calls of the platform while made|sin 2113136, cos 2113136, acos 386998, atan2 2263696, exp 2097155, log2 2, pow 74291077, _hypot 829837
+FXV|planet0|this platform against the one beside it|sea true|heights unlike 12698, over 0.1 m 161, over 1 m 18, over 100 m 0, most 14.2140 m|river cells unlike 13 of 147369|places 0 of 48|roads 1 of 71|lanes 0 of 1|town plans 6 of 48
+FXV|planet1|calls of the platform while made|sin 3323548, cos 3323548, acos 396700, atan2 3483837, exp 2097155, log2 2, pow 73554676, _hypot 1401362
+FXV|planet1|this platform against the one beside it|sea true|heights unlike 79411, over 0.1 m 1381, over 1 m 459, over 100 m 5, most 391.4729 m|river cells unlike 147 of 121959|places 6 of 53|roads 19 of 72|lanes 0 of 1|town plans 11 of 53
+FXV|planet2|calls of the platform while made|sin 4150582, cos 4150582, acos 593300, atan2 4289735, exp 2097155, log2 2, pow 74444943, _hypot 1467783
+FXV|planet2|this platform against the one beside it|sea true|heights unlike 106615, over 0.1 m 2633, over 1 m 499, over 100 m 30, most 330.6100 m|river cells unlike 201 of 158463|places 0 of 50|roads 1 of 78|lanes 0 of 0|town plans 10 of 50
+FXV|planet3|calls of the platform while made|sin 4969025, cos 4969025, acos 648466, atan2 5203489, exp 2097155, log2 2, pow 73389760, _hypot 1656005
+FXV|planet3|this platform against the one beside it|sea true|heights unlike 71531, over 0.1 m 1051, over 1 m 230, over 100 m 0, most 80.5753 m|river cells unlike 156 of 127674|places 26 of 50|roads 75 of 77|lanes 1 of 4|town plans 32 of 50
+FXV|planet4|calls of the platform while made|sin 940505, cos 940505, acos 301640, atan2 1212753, exp 2097155, log2 2, pow 73315484, _hypot 429584
+FXV|planet4|this platform against the one beside it|sea true|heights unlike 4, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0007 m|river cells unlike 0 of 117837|places 0 of 47|roads 0 of 68|lanes 0 of 1|town plans 1 of 47
+FXV|planet5|calls of the platform while made|sin 1607320, cos 1607320, acos 235689, atan2 1707008, exp 2097155, log2 2, pow 72829920, _hypot 654361
+FXV|planet5|this platform against the one beside it|sea true|heights unlike 34019, over 0.1 m 408, over 1 m 79, over 100 m 0, most 72.2693 m|river cells unlike 69 of 101213|places 0 of 53|roads 0 of 76|lanes 0 of 4|town plans 4 of 53
+FXV|planet6|calls of the platform while made|sin 2222771, cos 2222771, acos 623424, atan2 2403667, exp 2097155, log2 2, pow 74490090, _hypot 802631
+FXV|planet6|this platform against the one beside it|sea true|heights unlike 45750, over 0.1 m 904, over 1 m 150, over 100 m 1, most 137.2683 m|river cells unlike 42 of 113155|places 0 of 51|roads 0 of 84|lanes 0 of 4|town plans 10 of 51
+FXV|planet7|calls of the platform while made|sin 2376767, cos 2376767, acos 521578, atan2 2666781, exp 524291, log2 2, pow 18339500, _hypot 602022
+FXV|planet7|this platform against the one beside it|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 47808|places 0 of 50|roads 0 of 70|lanes 0 of 13|town plans 4 of 50
+FXV|planet8|calls of the platform while made|sin 2942507, cos 2942507, acos 511895, atan2 3176211, exp 524291, log2 2, pow 18941492, _hypot 1022098
+FXV|planet8|this platform against the one beside it|sea true|heights unlike 208, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0004 m|river cells unlike 0 of 74634|places 0 of 49|roads 0 of 69|lanes 0 of 3|town plans 4 of 49
+FXV|planet9|calls of the platform while made|sin 2071143, cos 2071143, acos 527183, atan2 2301342, exp 524291, log2 2, pow 18731024, _hypot 853233
+FXV|planet9|this platform against the one beside it|sea true|heights unlike 1, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0004 m|river cells unlike 0 of 53881|places 0 of 54|roads 0 of 78|lanes 0 of 11|town plans 4 of 54
+FXV|planet10|calls of the platform while made|sin 3672825, cos 3672825, acos 505106, atan2 3820565, exp 524291, log2 2, pow 18693704, _hypot 1101066
+FXV|planet10|this platform against the one beside it|sea true|heights unlike 3, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0004 m|river cells unlike 0 of 67365|places 0 of 52|roads 0 of 78|lanes 0 of 1|town plans 7 of 52
+FXV|planet11|calls of the platform while made|sin 4834814, cos 4834814, acos 732399, atan2 5059695, exp 524291, log2 2, pow 19039374, _hypot 1293050
+FXV|planet11|this platform against the one beside it|sea true|heights unlike 3, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0008 m|river cells unlike 0 of 65203|places 0 of 47|roads 0 of 78|lanes 0 of 4|town plans 3 of 47
+FXV|planet12|calls of the platform while made|sin 3623619, cos 3623619, acos 684076, atan2 3902512, exp 524291, log2 2, pow 18826689, _hypot 1321032
+FXV|planet12|this platform against the one beside it|sea true|heights unlike 26282, over 0.1 m 340, over 1 m 110, over 100 m 4, most 121.5268 m|river cells unlike 31 of 73943|places 1 of 49|roads 5 of 71|lanes 0 of 5|town plans 12 of 49
+FXV|r150-0|calls of the platform while made|sin 4038218, cos 4038218, acos 426295, atan2 4178268, exp 2684931, log2 2, log10 12, pow 90965090, _hypot 2986045
+FXV|r150-0|this platform against the one beside it|sea true|heights unlike 12460, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0056 m|river cells unlike 0 of 64430|places 0 of 40|roads 0 of 60|lanes 0 of 7|town plans 5 of 40
+FXV|r250-1|calls of the platform while made|sin 1344323, cos 1344323, acos 226926, atan2 1490501, exp 670723, log2 2, log10 7, pow 22975365, _hypot 707059
+FXV|r250-1|this platform against the one beside it|sea true|heights unlike 3062, over 0.1 m 61, over 1 m 1, over 100 m 0, most 1.0474 m|river cells unlike 0 of 19142|places 0 of 43|roads 0 of 62|lanes 0 of 16|town plans 0 of 43
+FXV|r300-2|calls of the platform while made|sin 1873108, cos 1873108, acos 467858, atan2 2040812, exp 670723, exp2 12, log2 2, log10 12, pow 23109873, _hypot 1023830
+FXV|r300-2|this platform against the one beside it|sea true|heights unlike 1342, over 0.1 m 14, over 1 m 0, over 100 m 0, most 0.2113 m|river cells unlike 0 of 17874|places 0 of 42|roads 0 of 66|lanes 0 of 8|town plans 3 of 42
+FXV|r400-3|calls of the platform while made|sin 4556127, cos 4556127, acos 1004529, atan2 4984628, exp 2684931, log2 2, log10 4, pow 90071807, _hypot 2327121
+FXV|r400-3|this platform against the one beside it|sea true|heights unlike 3046, over 0.1 m 1, over 1 m 0, over 100 m 0, most 0.1033 m|river cells unlike 0 of 44687|places 0 of 43|roads 0 of 77|lanes 0 of 4|town plans 6 of 43
+FXV|r500-4|calls of the platform while made|sin 1410641, cos 1410641, acos 175533, atan2 1543240, exp 670723, log2 2, log10 6, pow 23290276, _hypot 625795
+FXV|r500-4|this platform against the one beside it|sea true|heights unlike 2266, over 0.1 m 50, over 1 m 0, over 100 m 0, most 0.3808 m|river cells unlike 0 of 13868|places 0 of 43|roads 0 of 67|lanes 0 of 8|town plans 1 of 43
+FXV|r600-5|calls of the platform while made|sin 2706573, cos 2706573, acos 314965, atan2 2955607, exp 670723, log2 2, log10 7, pow 23612515, _hypot 1151022
+FXV|r600-5|this platform against the one beside it|sea true|heights unlike 4330, over 0.1 m 227, over 1 m 76, over 100 m 0, most 4.1974 m|river cells unlike 0 of 17409|places 0 of 43|roads 0 of 67|lanes 0 of 11|town plans 5 of 43
+FXV|r800-6|calls of the platform while made|sin 2868719, cos 2868719, acos 473414, atan2 3096407, exp 2684931, log2 2, log10 12, pow 91805596, _hypot 1674674
+FXV|r800-6|this platform against the one beside it|sea true|heights unlike 15750, over 0.1 m 945, over 1 m 230, over 100 m 1, most 523.1624 m|river cells unlike 0 of 37719|places 0 of 41|roads 0 of 59|lanes 0 of 5|town plans 6 of 41
+FXV|r800-7|calls of the platform while made|sin 2117679, cos 2117679, acos 634246, atan2 2612325, exp 670723, log2 2, log10 10, pow 23216356, _hypot 577335
+FXV|r800-7|this platform against the one beside it|sea true|heights unlike 2056, over 0.1 m 5, over 1 m 0, over 100 m 0, most 0.2877 m|river cells unlike 0 of 18587|places 0 of 45|roads 0 of 70|lanes 0 of 9|town plans 4 of 45
+FXV|r800-8|calls of the platform while made|sin 2658577, cos 2658577, acos 432788, atan2 2921885, exp 670723, exp2 4, log2 2, log10 11, pow 22558205, _hypot 1459065
+FXV|r800-8|this platform against the one beside it|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 19582|places 0 of 43|roads 0 of 62|lanes 0 of 4|town plans 3 of 43
+FXV|r1000-9|calls of the platform while made|sin 4097908, cos 4097908, acos 619405, atan2 4272311, exp 2684931, log2 2, log10 14, pow 90422685, _hypot 1869998
+FXV|r1000-9|this platform against the one beside it|sea true|heights unlike 2933, over 0.1 m 113, over 1 m 2, over 100 m 0, most 1.4400 m|river cells unlike 0 of 36399|places 0 of 45|roads 0 of 71|lanes 0 of 8|town plans 3 of 45
+FXV|r1200-10|calls of the platform while made|sin 1331482, cos 1331482, acos 410150, atan2 1492570, exp 670723, exp2 10, log2 2, log10 14, pow 23155900, _hypot 625514
+FXV|r1200-10|this platform against the one beside it|sea true|heights unlike 33, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0052 m|river cells unlike 0 of 20284|places 0 of 45|roads 0 of 62|lanes 0 of 7|town plans 3 of 45
+FXV|r1600-11|calls of the platform while made|sin 1668861, cos 1668861, acos 681711, atan2 2015445, exp 670723, log2 2, pow 22850531, _hypot 716049
+FXV|r1600-11|this platform against the one beside it|sea true|heights unlike 3, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0008 m|river cells unlike 0 of 20103|places 0 of 41|roads 0 of 65|lanes 0 of 6|town plans 5 of 41
+FXV|r2000-12|calls of the platform while made|sin 1892311, cos 1892311, acos 280160, atan2 2217203, exp 2684931, exp2 8, log2 2, log10 12, pow 89443118, _hypot 943427
+FXV|r2000-12|this platform against the one beside it|sea true|heights unlike 2242, over 0.1 m 42, over 1 m 0, over 100 m 0, most 0.3075 m|river cells unlike 0 of 53967|places 0 of 41|roads 0 of 54|lanes 0 of 3|town plans 1 of 41
+FXV|r2500-13|calls of the platform while made|sin 2564105, cos 2564105, acos 547490, atan2 2717170, exp 670723, log2 2, pow 22596780, _hypot 974887
+FXV|r2500-13|this platform against the one beside it|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 32045|places 0 of 47|roads 0 of 72|lanes 0 of 3|town plans 2 of 47
+FXV|r3200-14|calls of the platform while made|sin 3636648, cos 3636648, acos 532800, atan2 3977067, exp 670723, log2 2, pow 22891993, _hypot 1441046
+FXV|r3200-14|this platform against the one beside it|sea true|heights unlike 201, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0124 m|river cells unlike 0 of 41944|places 0 of 44|roads 0 of 69|lanes 0 of 0|town plans 4 of 44
+FXV|r3200-15|calls of the platform while made|sin 2413609, cos 2413609, acos 692223, atan2 2619895, exp 2684931, log2 2, pow 88945422, _hypot 954608
+FXV|r3200-15|this platform against the one beside it|sea true|heights unlike 42, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0026 m|river cells unlike 0 of 64728|places 0 of 44|roads 0 of 65|lanes 0 of 1|town plans 3 of 44
+# FX-10d
+FXV|bench|calls of the platform while made|no call
+FXV|bench|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 113067|places 0 of 44|roads 0 of 64|lanes 0 of 5|town plans 0 of 44
+FXV|planet0|calls of the platform while made|no call
+FXV|planet0|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 147369|places 0 of 48|roads 0 of 71|lanes 0 of 1|town plans 1 of 48
+FXV|planet1|calls of the platform while made|no call
+FXV|planet1|before FX-10d against after, this platform|sea true|heights unlike 5, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0009 m|river cells unlike 0 of 121959|places 0 of 53|roads 0 of 72|lanes 0 of 1|town plans 2 of 53
+FXV|planet2|calls of the platform while made|no call
+FXV|planet2|before FX-10d against after, this platform|sea true|heights unlike 7391, over 0.1 m 841, over 1 m 577, over 100 m 2, most 203.0369 m|river cells unlike 5 of 158463|places 0 of 50|roads 0 of 78|lanes 0 of 0|town plans 2 of 50
+FXV|planet2|next cell unlike at 957,898|flow 5589 and 5593|before 2048 after 2047
+FXV|planet2|next cell unlike at 972,970|flow 0 and 222|before -1987533 after -2048
+FXV|planet2|next cell unlike at 972,971|flow 0 and 222|before -1989581 after -2048
+FXV|planet2|next cell unlike at 972,972|flow 221 and 9|before -2047 after -2048
+FXV|planet3|calls of the platform while made|no call
+FXV|planet3|before FX-10d against after, this platform|sea true|heights unlike 2, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0003 m|river cells unlike 0 of 127674|places 0 of 50|roads 0 of 77|lanes 0 of 4|town plans 0 of 50
+FXV|planet4|calls of the platform while made|no call
+FXV|planet4|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 117837|places 0 of 47|roads 0 of 68|lanes 0 of 1|town plans 1 of 47
+FXV|planet5|calls of the platform while made|no call
+FXV|planet5|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 101213|places 0 of 53|roads 0 of 76|lanes 0 of 4|town plans 0 of 53
+FXV|planet6|calls of the platform while made|no call
+FXV|planet6|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 113155|places 0 of 51|roads 0 of 84|lanes 0 of 4|town plans 0 of 51
+FXV|planet7|calls of the platform while made|no call
+FXV|planet7|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 47808|places 0 of 50|roads 0 of 70|lanes 0 of 13|town plans 3 of 50
+FXV|planet8|calls of the platform while made|no call
+FXV|planet8|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 74634|places 0 of 49|roads 0 of 69|lanes 0 of 3|town plans 1 of 49
+FXV|planet9|calls of the platform while made|no call
+FXV|planet9|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 53881|places 0 of 54|roads 0 of 78|lanes 0 of 11|town plans 0 of 54
+FXV|planet10|calls of the platform while made|no call
+FXV|planet10|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 67365|places 0 of 52|roads 0 of 78|lanes 0 of 1|town plans 2 of 52
+FXV|planet11|calls of the platform while made|no call
+FXV|planet11|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 65203|places 0 of 47|roads 0 of 78|lanes 0 of 4|town plans 2 of 47
+FXV|planet12|calls of the platform while made|no call
+FXV|planet12|before FX-10d against after, this platform|sea true|heights unlike 1, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0008 m|river cells unlike 0 of 73943|places 0 of 49|roads 0 of 71|lanes 0 of 5|town plans 0 of 49
+FXV|r150-0|calls of the platform while made|no call
+FXV|r150-0|before FX-10d against after, this platform|sea true|heights unlike 3515, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0025 m|river cells unlike 0 of 64430|places 0 of 40|roads 0 of 60|lanes 0 of 7|town plans 3 of 40
+FXV|r250-1|calls of the platform while made|no call
+FXV|r250-1|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 19142|places 0 of 43|roads 0 of 62|lanes 0 of 16|town plans 0 of 43
+FXV|r300-2|calls of the platform while made|no call
+FXV|r300-2|before FX-10d against after, this platform|sea true|heights unlike 1383, over 0.1 m 15, over 1 m 0, over 100 m 0, most 0.2113 m|river cells unlike 0 of 17874|places 0 of 42|roads 0 of 66|lanes 0 of 8|town plans 0 of 42
+FXV|r400-3|calls of the platform while made|no call
+FXV|r400-3|before FX-10d against after, this platform|sea true|heights unlike 943, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0199 m|river cells unlike 0 of 44687|places 0 of 43|roads 0 of 77|lanes 0 of 4|town plans 2 of 43
+FXV|r500-4|calls of the platform while made|no call
+FXV|r500-4|before FX-10d against after, this platform|sea true|heights unlike 2114, over 0.1 m 37, over 1 m 0, over 100 m 0, most 0.2763 m|river cells unlike 0 of 13868|places 0 of 43|roads 0 of 67|lanes 2 of 8|town plans 0 of 43
+FXV|r600-5|calls of the platform while made|no call
+FXV|r600-5|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 17409|places 0 of 43|roads 0 of 67|lanes 0 of 11|town plans 0 of 43
+FXV|r800-6|calls of the platform while made|no call
+FXV|r800-6|before FX-10d against after, this platform|sea true|heights unlike 16546, over 0.1 m 994, over 1 m 252, over 100 m 1, most 523.1630 m|river cells unlike 0 of 37719|places 0 of 41|roads 0 of 59|lanes 0 of 5|town plans 5 of 41
+FXV|r800-7|calls of the platform while made|no call
+FXV|r800-7|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 18587|places 0 of 45|roads 0 of 70|lanes 0 of 9|town plans 3 of 45
+FXV|r800-8|calls of the platform while made|no call
+FXV|r800-8|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 19582|places 0 of 43|roads 0 of 62|lanes 0 of 4|town plans 0 of 43
+FXV|r1000-9|calls of the platform while made|no call
+FXV|r1000-9|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 36399|places 0 of 45|roads 0 of 71|lanes 0 of 8|town plans 2 of 45
+FXV|r1200-10|calls of the platform while made|no call
+FXV|r1200-10|before FX-10d against after, this platform|sea true|heights unlike 47, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0052 m|river cells unlike 0 of 20284|places 0 of 45|roads 0 of 62|lanes 0 of 7|town plans 0 of 45
+FXV|r1600-11|calls of the platform while made|no call
+FXV|r1600-11|before FX-10d against after, this platform|sea true|heights unlike 5, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0023 m|river cells unlike 0 of 20103|places 0 of 41|roads 0 of 65|lanes 0 of 6|town plans 2 of 41
+FXV|r2000-12|calls of the platform while made|no call
+FXV|r2000-12|before FX-10d against after, this platform|sea true|heights unlike 669, over 0.1 m 44, over 1 m 0, over 100 m 0, most 0.2961 m|river cells unlike 0 of 53967|places 0 of 41|roads 0 of 54|lanes 0 of 3|town plans 1 of 41
+FXV|r2500-13|calls of the platform while made|no call
+FXV|r2500-13|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 32045|places 0 of 47|roads 0 of 72|lanes 0 of 3|town plans 0 of 47
+FXV|r3200-14|calls of the platform while made|no call
+FXV|r3200-14|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 41944|places 0 of 44|roads 0 of 69|lanes 0 of 0|town plans 0 of 44
+FXV|r3200-15|calls of the platform while made|no call
+FXV|r3200-15|before FX-10d against after, this platform|sea true|heights unlike 0, over 0.1 m 0, over 1 m 0, over 100 m 0, most 0.0000 m|river cells unlike 0 of 64728|places 0 of 44|roads 0 of 65|lanes 0 of 1|town plans 1 of 44
