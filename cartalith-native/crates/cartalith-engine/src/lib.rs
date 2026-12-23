@@ -1255,8 +1255,8 @@ pub struct CivParams {
     /// Read once, by `cartalith-godot`'s `compute_civilisation`, when it places a civilisation; what that one read is then
     /// kept with it (`CivData::rock_column`), so a stored civilisation never changes its rock because this went on.
     ///
-    /// **Off here and in the app until its switch-on** (policy D-2). No `PARAMS` row until then, for the reason
-    /// [`WorldParams::causal_tail`] gives.
+    /// **Off here** (D-2), **on in every world of the app since SW-2** (2026-12-23), saved ones included when they are populated again
+    /// (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`).
     pub rock_column: bool,
     /// Owner Ruling FK item 2 (2026-11-16, `LARGE_ITEM_RULINGS.md`): a town is
     /// a port candidate (`civ_is_coastal`'s badge, which the shore nudge and
@@ -2178,8 +2178,8 @@ pub struct WorldParams {
     /// the boundary then stands too low by the whole rebound (a median of 1.3 to 2.4 m, at most 102 m), so karst, the runoff,
     /// the carve widths and every later reader of the exposed rock see the cap where the bed under it lies open.
     ///
-    /// **Off here and in the app until its switch-on** (policy D-2: it moves worlds). No `PARAMS` row until then, for the reason
-    /// [`Self::causal_tail`] gives. Nothing to lift without a column, so the parity path is the same either way.
+    /// **Off here** (D-2), **on in every world of the app since SW-2** (2026-12-23), saved ones included at their next regenerate
+    /// (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Nothing to lift without a column, so the parity path is the same either way.
     pub rebound_lifts_beds: bool,
     /// **The continents wear their sediments** (`REFACTOR_PLAN.md` C-10; owner Ruling LC item 43). On, a world with a rock column
     /// gets a cover of sandstone, limestone and shale laid before its relief (`cartalith_terrain::geology::cover`): bare basement
@@ -2187,8 +2187,10 @@ pub struct WorldParams {
     /// GF-1's rule: granite by default, cover in low ground.
     ///
     /// It moves the land wherever something reads the column: karst, the runoff, the valleys' width, and inside a drawn belt the
-    /// belt's own erosion off its fold ground. **Off here and in the app until its switch-on**; no `PARAMS` row until then, for the
-    /// reason [`Self::causal_tail`] gives. Nothing without [`Self::geology_model`], so the parity path is the same either way.
+    /// belt's own erosion off its fold ground.
+    ///
+    /// **Off here** (D-2), **on in every world of the app since SW-2** (2026-12-23), saved ones included at their next regenerate
+    /// (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Nothing without [`Self::geology_model`], so the parity path is the same either way.
     pub geology_cover: bool,
     /// **The land fits at the date line** (`REFACTOR_PLAN.md` LC-32; owner Ruling LC item 32). Read with [`Self::world`] only: on a
     /// planet the first and the last column are neighbours, and with this on the generation passes that stopped at the map's edge
@@ -2211,7 +2213,8 @@ pub struct WorldParams {
     /// and lies as deep as a flooded caldera does (at most 300 m, Ruling LC item 51, `volcano_kinds::settle_calderas`): a bay where its rim is breached,
     /// and a lake with its floor below the sea where the rim stands.
     ///
-    /// **Off here and in the app until its switch-on** (policy D-2: it moves worlds). No `PARAMS` row until then. Without
+    /// **Off here** (D-2), **on in every world of the app since SW-2** (2026-12-23), saved ones included at their next regenerate
+    /// (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Without
     /// `hypsometry_earth` there is no hold and without `volc.kind_caldera` or a supervolcano no collapse, so the parity path is the same.
     pub collapse_below_sea: bool,
     pub tect: TectonicParams,
@@ -2404,9 +2407,9 @@ impl WorldParams {
             geology_carve: false,
             // The reference's order, which the goldens stand on; see the field's doc comment.
             causal_tail: false,
-            // Off until C-8's switch-on; see the field's doc comment.
+            // Off here (D-2), on in the app; see the field's doc comment.
             rebound_lifts_beds: false,
-            // Off until C-10's switch-on; see the field's doc comment.
+            // Off here (D-2), on in the app; see the field's doc comment.
             geology_cover: false,
             seam_fit: false,
             largest_sea_open: false,

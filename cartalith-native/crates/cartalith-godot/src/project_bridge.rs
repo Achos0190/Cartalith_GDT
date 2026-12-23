@@ -11389,6 +11389,8 @@ mod substrate_tests {
         let mut write = ProjectWrite::new(&params, &fields);
         if with_substrate {
             substrate::write_substrate(ws, n, &mut write).expect("a generated world's substrate is writable");
+            // With its rock column, as the app saves it: the towns read it (R1.5 SW-2), and without it a reopened world has another economy.
+            crate::geology_save::write_geology(ws, GW, GH, p.geo_age, &mut write).expect("geology");
         }
         let mut documents = BTreeMap::new();
         civ_documents(civ, None, &mut documents);
@@ -11404,7 +11406,10 @@ mod substrate_tests {
     fn reopen(bytes: &[u8]) -> (Result<Option<cartalith_engine::WorldState>, String>, Option<CivData>, cartalith_io::ProjectData) {
         let mut data = project::read_project(Cursor::new(bytes)).expect("read");
         let save = data.save.clone();
-        let ws = substrate::world_from_project(&mut data, &save);
+        let mut ws = substrate::world_from_project(&mut data, &save);
+        if let Ok(Some(ws)) = ws.as_mut() {
+            crate::geology_save::restore_into(ws, &mut data, GW, GH);
+        }
         let civ = civ_from_project(&data, GW * GH, &mut Vec::new());
         (ws, civ, data)
     }

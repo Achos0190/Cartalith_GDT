@@ -853,7 +853,7 @@ pub struct Cb7Rock<'a> {
 /// §2.4's derivation: labelled boundary distance, basement, sedimentary
 /// cover, volcanic overlay. Deterministic in its inputs.
 ///
-/// With [`GeologyInputs::cover`] (C-10, off until its switch-on) the inside of a continent wears its cover by default ([`cover`]) and bare
+/// With [`GeologyInputs::cover`] (C-10, on in the app) the inside of a continent wears its cover by default ([`cover`]) and bare
 /// basement is the exception; without it every continental cell starts as granite and cover lies only in low ground.
 pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
     let (gw, gh) = (inp.gw, inp.gh);

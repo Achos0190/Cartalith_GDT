@@ -1293,28 +1293,26 @@ fix (fixes are default behaviour, Ruling LA (ar)). Every other switch keeps the 
   diagonal step to the sea is open. The belt breach there opens valleys that step over a corner instead of reading them as hollows and
   filling them. No switch of its own; the reference's order and the goldens do not move. Evidence:
   `cartalith-native/docs/evidence/refactor-r1.5-lc31-2026-12-22/README.md`.
-- 2026-12-23 - **built, OFF at both boundaries: a rebound lifts the beds with the land** (C-8, first half; FR-1's fault 5b). Isostatic rebound
+- 2026-12-23 - **on in the app since SW-2 (the same day): a rebound lifts the beds with the land** (C-8, first half; FR-1's fault 5b). Isostatic rebound
   raised the land and left the boundary between two beds where it was, unless the rock processes were on (they are off in the app), so karst, the
   runoff and every reader of the open rock saw the cap where the bed under it lies open: 0.03 to 0.16 % of the land. On, the boundary rises
-  with the land. No world without a rock column changes, so no golden can. Keys named: `WorldParams::rebound_lifts_beds` (no `PARAMS` row
-  yet). Evidence: `cartalith-native/docs/evidence/refactor-r1.5-c8-2026-12-23/README.md`.
-- 2026-12-23 - **built, OFF at both boundaries: the civilisation reads the world's rock column** (Ruling LC item 7, Q-3; C-8, RX-04). A new
+  with the land. No world without a rock column changes, so no golden can. Keys named: `gen.rebound_lifts_beds` (`WorldParams::rebound_lifts_beds`). Evidence: `cartalith-native/docs/evidence/refactor-r1.5-c8-2026-12-23/README.md`.
+- 2026-12-23 - **on in the app since SW-2: the civilisation reads the world's rock column** (Ruling LC item 7, Q-3; C-8, RX-04). A new
   world's or a re-populated civilisation takes building stone, ore and soil from the rock that lies open on the finished land, in the seven
   classes of Ruling BJ's projection, instead of the reference's label, which guesses the rock from height, rain and age and which the map's own
   rock contradicts. A stored civilisation keeps the rock it was placed on (`rock_column` in `entities/settlements.json`), a world without a
-  column keeps the label, and the drawn map keeps it too (GF-9). Keys named: `civ.rock_column` (`CivParams::rock_column`; no `PARAMS` row
-  yet). Evidence: as above.
+  column keeps the label, and the drawn map keeps it too (GF-9). Keys named: `civ.rock_column` (`CivParams::rock_column`). Evidence: as above.
 - 2026-12-23 - **the stream power's uplift follows the belt's envelope, with no switch; dormant** (Ruling LC item 10; RX-05). With `tect.belt_causal` on and
   `stream.uplift` above 0, the uplift lifts the ground where the range stands (`stages::relief::uplift_envelope`) instead of along the signed boundary stress. The strength
   keeps its meaning, the rate at the pattern's peak, but the envelope covers less ground, so one setting lifts less land in total. `stream.uplift` is 0 at both boundaries,
   so no default world and no golden moves; **a saved project with Uplift above 0 regenerates to other land.** Evidence: `cartalith-native/docs/evidence/refactor-r1.5-ak1-2026-12-23/`,
   checked in `refactor-r1.5-ak1-verify-2026-12-23/`.
-- 2026-12-23 - **built, OFF at both boundaries: the continents wear their sediments** (owner Ruling LC item 43; C-10). `build_geology` started every
+- 2026-12-23 - **on in the app since SW-2: the continents wear their sediments** (owner Ruling LC items 43, 53 and 54; C-10). `build_geology` started every
   continental cell as granite and laid cover only in ground lower than a wide average that counted the sea floor, with widths in cells: planets had 23 % sediments and 68 %
   crystalline rock (the Earth 71 and 22, GLiM without water and ice). On, a new stage before the mountains (S4l) lays sandstone, limestone and shale by basins, arches and
   shields in planet kilometres; what was worn off since follows height over the last sea's level **and** age (distance from a margin, a judgement: the engine has no clock for
   uplift) and the belt's own zones (a basement-cored arch by how far the belt lifted it, under the thin cover it was drawn for); two beds are kept, as today. 68 % sediments, 30 % crystalline, 25 % limestone. It moves land: karst, runoff, valley widths, and in belts their
-  erosion off the folded beds. No golden can move (the parity path has no column). Key named: `WorldParams::geology_cover` (no `PARAMS` row yet). Evidence, with the bars it misses:
+  erosion off the folded beds. No golden can move (the parity path has no column). Key named: `gen.geology_cover` (`WorldParams::geology_cover`). Evidence, with the bars it misses:
   `cartalith-native/docs/evidence/refactor-r1.5-c10-2026-12-23/README.md`.
 - 2026-12-23 - **SW-1: R1.5's first three fixes switched on in the app together** (owner Ruling LC items 1, 12, 31, 34, 35, 38, 41 and 43):
   `gen.causal_tail` (the two entries of 2026-12-22 above), `crater.own_age` (C-6b: a crater starts at the measured depth for its size and wears by
@@ -1337,7 +1335,17 @@ fix (fixes are default behaviour, Ruling LA (ar)). Every other switch keeps the 
   touches the map only at a planet's date line is no longer open; the water map calls it a lake as well. Keys named: `gen.largest_sea_open`
   (`WorldParams::largest_sea_open`), read on regions; a planet has the rule with `gen.seam_fit`. Evidence:
   `cartalith-native/docs/evidence/refactor-r1.5-og11bc-2026-12-23/`, checked in `refactor-r1.5-og11bc-verify-2026-12-23/`.
-- **Both are fixes in the sense of SW-1's entry:** on in `params::defaults`, off in `WorldParams::defaults` (JS goldens run wrapped worlds), hidden, and a
+- 2026-12-23 - **on in the app since SW-2: a caldera that collapses below the sea stays there** (owner Ruling LC item 51; C-9). The coast hold (Ruling IH)
+  sets land that has sunk since the heights were levelled one metre above the sea. It took a caldera's floor for such land, so the floor came back as a flat
+  plain. Now S13 takes the floors inside a caldera's rim out of the hold, and S24 gives them a depth: what lies down to 100 m keeps it, the deepest of a
+  world comes to 300 m (the owner's choice), the rest between by the logarithm of their own. A bay where the rim is open, a lake where it is closed. The
+  hold does not keep fjords from opening: ice takes at most 8 cells of a world below the sea. Key named: `gen.collapse_below_sea`
+  (`WorldParams::collapse_below_sea`). Evidence: `cartalith-native/docs/evidence/refactor-r1.5-c9-2026-12-23/`, checked in `refactor-r1.5-c9-verify-2026-12-23/`.
+- 2026-12-23 - **SW-2: four more of R1.5's fixes switched on together** (`gen.geology_cover`, `gen.rebound_lifts_beds`, `gen.collapse_below_sea`,
+  `civ.rock_column`; Ruling LC items 51, 53 and 54), as SW-1's: on in `params::defaults`, off in `WorldParams::defaults`, hidden, and a saved world has them when it is
+  generated or populated again, whatever its save says (`params::R15_FIXES`). Opening a project moves nothing: its towns keep the rock they were placed on. Evidence:
+  `cartalith-native/docs/evidence/refactor-r1.5-merge10-2026-12-23/`.
+- **The date line and the open sea are fixes in the sense of SW-1's entry:** on in `params::defaults`, off in `WorldParams::defaults` (JS goldens run wrapped worlds), hidden, and a
   saved world regenerates with them whatever its save says (`params::R15_FIXES`). Evidence of the switch-on:
   `cartalith-native/docs/evidence/refactor-r1.5-seam-on-2026-12-23/`.
 

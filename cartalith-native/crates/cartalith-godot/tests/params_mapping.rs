@@ -348,7 +348,7 @@ fn the_civ_group_defaults_are_the_references_own_constants() {
 #[test]
 fn the_civ_group_is_a_real_contiguous_group_of_twenty_five() {
     let rows: Vec<&params::ParamSpec> = params::PARAMS.iter().filter(|s| s.group == "civ").collect();
-    assert_eq!(rows.len(), 36, "the civ group is thirty-six rows"); // 35 until `civ.jp_river_reading_ki` (Ruling KI, 2026-12-13); 34 until `civ.river_ports` (Ruling JZ, 2026-12-12); 33 until `civ.jp_hull_pax_io` (Ruling IP follow-up, 2026-12-07); 32 until `civ.jp_hull_table_io` (Ruling IP, 2026-11-30); 31 until `civ.jp_river_current_im` (Ruling IM, 2026-11-30); 30 until `civ.bank_sites` (Ruling HG, 2026-11-22); 29 until `civ.city_states` (F26, 2026-11-22); 28 until `civ.junction_settlements` (F27, 2026-11-22); 27 until `civ.border_friction` (2026-11-22); 25 until `civ.sea_lanes` and `civ.site_map_terms` (2026-11-22)
+    assert_eq!(rows.len(), 37, "the civ group is thirty-seven rows"); // 36 until `civ.rock_column` (R1.5 SW-2, 2026-12-23); 35 until `civ.jp_river_reading_ki` (Ruling KI, 2026-12-13); 34 until `civ.river_ports` (Ruling JZ, 2026-12-12); 33 until `civ.jp_hull_pax_io` (Ruling IP follow-up, 2026-12-07); 32 until `civ.jp_hull_table_io` (Ruling IP, 2026-11-30); 31 until `civ.jp_river_current_im` (Ruling IM, 2026-11-30); 30 until `civ.bank_sites` (Ruling HG, 2026-11-22); 29 until `civ.city_states` (F26, 2026-11-22); 28 until `civ.junction_settlements` (F27, 2026-11-22); 27 until `civ.border_friction` (2026-11-22); 25 until `civ.sea_lanes` and `civ.site_map_terms` (2026-11-22)
     assert!(params::groups().contains(&"civ"), "the GUI builds its sections from groups()");
     assert!(
         rows.iter().all(|s| s.key.starts_with("civ.")),
@@ -1861,6 +1861,10 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.volc.age_weathering = false; // R1.5 C-5, Ruling LC item 35 (SW-1)
     neutral.seam_fit = false; // R1.5 LC-32 with OG-11b, Ruling LC items 32, 43 and 44 (2026-12-23)
     neutral.largest_sea_open = false; // R1.5 OG-11c, Ruling LC items 43 and 44 (2026-12-23)
+    neutral.geology_cover = false; // R1.5 C-10, Ruling LC items 43, 53 and 54 (SW-2, 2026-12-23)
+    neutral.rebound_lifts_beds = false; // R1.5 C-8 (SW-2)
+    neutral.collapse_below_sea = false; // R1.5 C-9, Ruling LC item 51 (SW-2)
+    neutral.civ.rock_column = false; // R1.5 C-8, Ruling LC item 7 (SW-2)
     neutral.passes.glacial_ela = false; // Ruling IQ item 1 (2026-12-01)
     neutral.geology_karst = false; // Ruling IU item 1 (2026-12-05)
     neutral.geology_carve = false; // Ruling IU item 1 (2026-12-05)
@@ -2294,7 +2298,7 @@ fn every_fix_switch_is_on_whatever_a_save_says() {
 #[test]
 fn an_old_save_regenerates_with_the_fixes() {
     // Named here, not read from `R15_FIXES`: the test must notice a key that falls out of that list.
-    const FIXES: [&str; 5] = ["gen.causal_tail", "crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open"];
+    const FIXES: [&str; 9] = ["gen.causal_tail", "crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open", "gen.geology_cover", "gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column"];
     let settled = |p: &cartalith_engine::WorldParams| small_world(p.clone(), true);
     // The other two act on worlds of their own: the date line on a planet, the largest sea on a region that holds it whole. That one is
     // the one 400 km region of 40 the check of OG-11 found to move (seed 105887, 90 % land; 8 to 10 cells), at the size it was found at.
@@ -2308,6 +2312,15 @@ fn an_old_save_regenerates_with_the_fixes() {
         let mut p = p.clone();
         (p.gw, p.gh, p.tect.seed, p.map_width_km, p.use_gpu) = (1024, 655, 105_887, 400.0, false);
         (p.world_structure.enabled, p.world_structure.continentality) = (true, 0.9);
+        cartalith_engine::resolve_peak(&mut p);
+        p
+    };
+    // An archipelago whose calderas collapse below the sea (C-9's first world, at a quarter of its size).
+    let sunken_caldera = |p: &cartalith_engine::WorldParams| {
+        let mut p = p.clone();
+        (p.gw, p.gh, p.tect.seed, p.map_width_km, p.use_gpu) = (512, 328, 24601, 800.0, false);
+        p.world_structure = cartalith_engine::WorldStructureParams { enabled: true, continentality: 0.15, fragmentation: 0.90, tectonic_energy: 0.80, ocean_depth: 0.30, hotspot_density: 0.50 };
+        cartalith_engine::apply_world_structure_derivation(&mut p);
         cartalith_engine::resolve_peak(&mut p);
         p
     };
@@ -2337,6 +2350,9 @@ fn an_old_save_regenerates_with_the_fixes() {
         let made: &dyn Fn(&cartalith_engine::WorldParams) -> cartalith_engine::WorldParams = match k {
             "gen.seam_fit" => &planet,
             "gen.largest_sea_open" => &inland_sea,
+            "gen.collapse_below_sea" => &sunken_caldera,
+            // It moves towns and no land: `rock_column_tests::a_new_civilisation_is_placed_on_the_rock_that_lies_open` holds it.
+            "civ.rock_column" => continue,
             _ => &settled,
         };
         let mut p = params::defaults();
@@ -2370,6 +2386,7 @@ fn an_old_save_without_the_causal_belts_regenerates_as_made_and_is_offered_all_t
     // (`params::R15_FIXES`; `an_old_save_regenerates_with_the_fixes`); they are off here, as they were when the digests were recorded.
     let before_fixes = |mut q: cartalith_engine::WorldParams| {
         (q.causal_tail, q.crater.own_age, q.volc.age_weathering) = (false, false, false);
+        (q.geology_cover, q.rebound_lifts_beds, q.collapse_below_sea) = (false, false, false);
         q
     };
     let old = cartalith_engine::generate_terrain(&small_world(before_fixes(p.clone()), true));

@@ -1027,10 +1027,12 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +5 and +10: the re-record notes of R1.5 SW-1, comments only.
     // + 1: R1.5 C-8 (as `lib.rs`).
     // +3: R1.5 LC-32 and OG-11 switched on, the note of the planet rows.
-    ("fh_r2_baseline.rs", 1396),
+    // +3: R1.5 SW-2, the note of the re-record.
+    ("fh_r2_baseline.rs", 1399),
     // +8: R1.5 LC-32 and OG-11 switched on, the notes of the planet rows.
     // + 2: FX-10d, the note on its re-recorded hashes.
-    ("g1_baseline.rs", 1321),
+    // +8: R1.5 SW-2, the notes of the re-record.
+    ("g1_baseline.rs", 1329),
     ("gate_world.rs", 73),
     ("gen_watch.rs", 216),
     ("geojson_apply.rs", 893),
@@ -1091,11 +1093,13 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("paint_bridge.rs", 2411),
     // +4: R1.5 SW-1, the three switches (REFACTOR_PLAN.md D-2).
     // +2: R1.5 LC-32 and OG-11 switched on, the two switches.
-    ("param_catalogue.rs", 438),
+    // +4: R1.5 SW-2, its four switches.
+    ("param_catalogue.rs", 442),
     // Raised from 2867 by R1.5: the load rule of its fixes (`R15_FIXES`, `settle_fixes`; `REFACTOR_PLAN.md` D-2).
     // +32: R1.5 SW-1, the three switches' defaults, rows and lists.
     // +15: R1.5 LC-32 and OG-11 switched on, the two switches' defaults, rows and lists.
-    ("params.rs", 2946),
+    // +25: R1.5 SW-2, its four switches' defaults, rows and lists.
+    ("params.rs", 2971),
     ("peak_refit_harness.rs", 1089),
     ("poi_bridge.rs", 436),
     // R1.5 shell-small (Ruling LC item 43): the empty namespace struct of a new bridge file; the total stays under its ceiling.
@@ -1109,7 +1113,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 10527 + 22: R1.5 SW-1, a world records how its volcanoes were stamped: the save round trip of it.
     // + 15: R1.5 C-8 (as `lib.rs`): its member in the project file, and a test's view of that document. (Its own pin said + 10: five lines of
     // headroom under the pin of its branch, which the exact count of SW-1 had taken up.)
-    ("project_bridge.rs", 10564),
+    // +5: R1.5 SW-2, test-only, a saved world's rock column, which the towns read.
+    ("project_bridge.rs", 10569),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.

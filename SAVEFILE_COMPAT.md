@@ -1097,9 +1097,11 @@ were routed over the depression-filled surface — and belongs here because it i
 a property of *these* grids, not of the parameters (which may since have
 moved).
 
-**`gen.causal_tail`, `crater.own_age`, `volc.age_weathering`, `gen.seam_fit`, `gen.largest_sea_open`** (booleans in `params.json` → `cartalith`,
-refactor R1.5, 2026-12-23). Generation fixes: the order of the last stages, how craters and volcanoes wear, a planet's land at its date line, and which
-sea is open sea on a regional map. **The exception to "an absent key means off":** they are on after
+**`gen.causal_tail`, `crater.own_age`, `volc.age_weathering`, `gen.seam_fit`, `gen.largest_sea_open`, `gen.geology_cover`,
+`gen.rebound_lifts_beds`, `gen.collapse_below_sea`, `civ.rock_column`** (booleans in `params.json` → `cartalith`,
+refactor R1.5, 2026-12-23). Generation fixes: the order of the last stages, how craters and volcanoes wear, a planet's land at its date line, which
+sea is open sea on a regional map, the sediments of the continents, the beds under a rebound, calderas below the sea, and the rock a civilisation
+is placed on (its own record is `rock_column`, §9). **The exception to "an absent key means off":** they are on after
 opening any project, also one that lacks them or says `false`, and the next save writes `true`. They apply at the next regenerate; opening a project
 never changes its stored land. A stored `true` therefore does not say how that land was made (`geology.volcanoes_aged`, §8.4, does, for the volcanoes; whether a volcano stands over a
 planet's date line is read from its marks in `volcanic_field`).

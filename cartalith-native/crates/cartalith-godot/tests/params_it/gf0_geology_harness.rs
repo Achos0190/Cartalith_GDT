@@ -936,6 +936,8 @@ fn app_params_world(seed: i32, km: f64, gw: usize, gh: usize, today: bool) -> Wo
     (p.causal_tail, p.crater.own_age, p.volc.age_weathering) = (false, false, false);
     // As do the date line and the largest sea (LC-32, OG-11c; on in the app since the same day): the replay below knows neither.
     (p.seam_fit, p.largest_sea_open) = (false, false);
+    // And SW-2's: the sediments, the lifted beds and the sunken calderas (C-10, C-8, C-9).
+    (p.geology_cover, p.rebound_lifts_beds, p.collapse_below_sea) = (false, false, false);
     // The orogen relief term (Ruling CU item 1, 2026-10-19) stays OFF here:
     // every GF bar in `GEOLOGY_FIRST_SCOPE.md` was measured on the app's
     // smooth-belt world, and this harness's test-side replay of the pipeline

@@ -95,3 +95,47 @@ fn the_bed_the_belts_erosion_met_is_the_bed_the_map_shows() {
     assert!(through > 300, "the erosion went through a boundary on {through} cells only");
     assert!(agree as f64 > 0.95 * cells as f64, "{agree} of {cells}");
 }
+
+/// Protects the mend of C-10's arches at its call (the gap its recheck found): stage S4k hands the cover how far the belt lifted each cell, so a basement-cored arch shows
+/// its core where it stands high and keeps its beds where it was hardly lifted, whatever its country's height. MUTATION: `lift_m: &[]` in `causal_height`; red.
+#[test]
+fn an_arch_shows_its_core_where_the_belt_lifted_it() {
+    let (mut low, mut high) = ([0usize; 2], [0usize; 2]);
+    for (seed, km) in [(606, 150.0), (24601, 800.0), (810_621, 800.0)] {
+        let p = belted(seed, km);
+        let b = cartalith_engine::belt_envelope(&p).expect("a causal belt");
+        let zones = cartalith_engine::belt_zone_map(&p).expect("zones");
+        let (top, ..) = b.beds.as_ref().expect("the belt's rock").stage6_off().expect("the rock off the folds");
+        for i in (0..zones.len()).filter(|&i| zones[i] == zone::BASEMENT_ARCHES && f64::from(b.structure.field[i]) > b.sea) {
+            let bare = usize::from([Rock::Granite, Rock::Gneiss, Rock::Schist].iter().any(|&r| r as u8 == top[i]));
+            let into = if b.env_m[i] < 200.0 { &mut low } else if b.env_m[i] > 500.0 { &mut high } else { continue };
+            (into[0], into[1]) = (into[0] + 1, into[1] + bare);
+        }
+    }
+    let share = |[n, bare]: [usize; 2]| bare as f64 / n as f64;
+    assert!(low[0] > 300 && high[0] > 100, "premise: arch cells lifted under 200 m {}, over 500 m {}", low[0], high[0]);
+    assert!(share(low) < 0.3 && share(high) > 0.7, "bare core where hardly lifted {:.2}, where lifted high {:.2}", share(low), share(high));
+}
+
+/// Protects C-10's ground under the volcanoes at its call (the gap its check found): beside the volcanoes the map shows nearly the rock it shows without them, because S14 reads the
+/// ground with the volcanoes taken off. Nearly: where cones overlap, or are not the shape their mark is, a remnant stays, and 0.6 % of the cells name another rock.
+/// MUTATION: `field.to_vec()` for `without_volcanoes(..)` in `geology_column`; red (1.8 %): the cones raise their district, which is then worn more.
+#[test]
+fn volcanoes_hardly_change_the_rock_of_their_country() {
+    let (mut beside, mut other) = (0usize, 0usize);
+    for seed in [606, 5, 777, 24601, 11, 12] {
+        let made = |count| {
+            let mut p = world(seed, 800.0, false, true);
+            // A Classic world: World Structure would set the number of volcanoes itself.
+            (p.world_structure.enabled, p.sea_level, p.carve_rivers, p.crater.count, p.volc.count, p.volc.edifice_model) = (false, 0.4, false, 0, count, true);
+            generate_terrain(&p)
+        };
+        let (none, many) = (made(0), made(40));
+        let (a, b) = (none.geology.column().unwrap(), many.geology.column().unwrap());
+        for i in (0..none.field.len()).filter(|&i| many.volcanic_field[i] == 0.0 && none.field[i] == many.field[i] && f64::from(none.field[i]) > none.sea_level) {
+            beside += 1;
+            other += usize::from(a.rock_top[i] != b.rock_top[i]);
+        }
+    }
+    assert!(beside > 100_000 && other * 100 < beside, "{other} of {beside} cells of land off every cone name another rock");
+}

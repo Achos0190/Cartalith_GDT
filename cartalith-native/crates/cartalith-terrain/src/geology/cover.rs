@@ -94,7 +94,8 @@ pub const WORN_PER_M: f64 = 1.2;
 /// summary), stands at about 1.9 km and shows basement only at the bottom of its deepest canyon, so it lost well under 3 km;
 /// 0.4 gives 0.8.
 pub const WORN_YOUNG: f64 = 0.4;
-/// Metres worn off a basement-cored arch of a belt for each metre the belt lifted it over its country ([`Ground::lift_m`]): the Black Hills lost 2 463 m
+/// Metres worn off a basement-cored arch of a belt for each metre it **stands** over its country today, which is what the belt's envelope is
+/// ([`Ground::lift_m`]); not for each metre it was lifted, most of which is gone again (that would be about 0.7). The Black Hills lost 2 463 m
 /// (GSA 2013 paper 231796, opened) and stand 1 130 m over their rim (2 200 and 1 070 m; search summary): 2.2.
 pub const WORN_PER_LIFT: f64 = 2.2;
 /// What an arch between two basins has lost at its crest besides, metres: judgement. The arches rose while the basins sank (Allen
@@ -287,7 +288,7 @@ impl Cover {
     ///
     /// **On a belt's basement-cored arches** (`zone::BASEMENT_ARCHES`) the belt model already knows both numbers, and they are taken from it. The belt draws an
     /// arch only where the foreland's own cover is thin ([`crate::foreland::BASEMENT_COVER_KM`]: a craton's), so the cover is no thicker than that column's. And the beds were
-    /// lifted with the arch: [`WORN_PER_LIFT`] metres of them are gone for each metre of the lift, and what the country under the arch stands over the flood was
+    /// lifted with the arch: [`WORN_PER_LIFT`] metres of them are gone for each metre the arch stands over its country, and what the country under the arch stands over the flood was
     /// worn before it, as a craton's old ground is ([`WORN_PER_M`]). High ground there is a lifted block and not a mesa, so the beds rise with it: its own height
     /// counts, not the district's. So the core lies bare on a high arch, with the beds in rings round it, and the basins between the arches keep theirs. (By the
     /// district's height the arches of regions wore shale up to 1 257 m, and their crests lost a third to the belt's erosion:

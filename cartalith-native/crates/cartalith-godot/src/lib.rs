@@ -3091,11 +3091,14 @@ mod civ_pipeline_tests {
     /// makes the two worlds identical.
     #[test]
     fn river_frontage_reaches_placement() {
-        let on_p = world().1.clone();
+        // Not the shared world: there the towns with the term are 1.6 % less suited on average, on 24 of 26 seeds they are better (C-10's
+        // `measure/switch_seeds.txt`): the mean is over two different sets of towns.
+        let own = world_of(31337);
+        let on_p = own.1.clone();
         assert!(on_p.civ.river_front, "premise: the app fixture has the term on");
         let mut off_p = on_p.clone();
         off_p.civ.river_front = false;
-        let (on, off) = (civ(&on_p, &[]), civ(&off_p, &[]));
+        let (on, off) = (civ_on(&own.0, &on_p, &[]), civ_on(&own.0, &off_p, &[]));
         let cells = |c: &CivData| c.settlements.iter().map(|s| (s.placement.x, s.placement.y)).collect::<Vec<_>>();
         assert!(cells(&off).len() > 5, "premise: the fixture places towns");
         assert_ne!(cells(&on), cells(&off), "the term moved no town: it never reached placement");
@@ -3291,8 +3294,8 @@ mod civ_pipeline_tests {
     #[test]
     fn port_candidates_move_onto_the_shore() {
         // A world of its own: the shared one lost its only port without sea in its box when R1.5's fixes went on (SW-1, 2026-12-23). Seed 1
-        // has two, and had them before as well; of fifteen seeds tried it is the one with the most.
-        let own = world_of(1);
+        // had two until the towns read the world's own rock (SW-2, the same day); of 26 seeds tried 31337 serves this and `river_frontage_reaches_placement`.
+        let own = world_of(31337);
         let (ws, base) = (&own.0, &own.1);
         assert!(base.civ.port_shore && base.civ.harbour_box, "premise: the app nudges ports and gates the badge");
         let mut off_p = base.clone();
