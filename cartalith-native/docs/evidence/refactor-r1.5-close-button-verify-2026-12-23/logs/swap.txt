@@ -1,0 +1,48 @@
+cbv-swap_desktop_new: PASS exit=0 wall=20s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS swap open_shortcuts before: exclusive=true points=48 gate at 34 of 35, state unchanged
+  MEAS swap open_shortcuts before | nothing
+  MEAS swap open_shortcuts before: x asked=true
+  MEAS swap open_shortcuts after: exclusive=true points=48 gate at 34 of 35, state unchanged
+  MEAS swap open_shortcuts after | nothing
+  MEAS swap open_shortcuts after: x asked=true
+  MEAS swap open_gen_info before: exclusive=true points=51 gate at 34 of 35, state unchanged
+  MEAS swap open_gen_info before | nothing
+  MEAS swap open_gen_info before: x asked=true
+  MEAS swap open_gen_info after: exclusive=true points=51 gate at 34 of 35, state unchanged
+  MEAS swap open_gen_info after | nothing
+  MEAS swap open_gen_info after: x asked=true
+  RESULT PASS  checks=1 fails=0 
+   ended 1797997611.0
+cbv-swap_tablet_new: PASS exit=0 wall=19s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS swap open_shortcuts before: exclusive=true points=38 gate at 33 of 34, state unchanged
+  MEAS swap open_shortcuts before | nothing
+  MEAS swap open_shortcuts before: x asked=true
+  MEAS swap open_shortcuts after: exclusive=true points=38 gate at 33 of 34, state unchanged
+  MEAS swap open_shortcuts after | nothing
+  MEAS swap open_shortcuts after: x asked=true
+  MEAS swap open_gen_info before: exclusive=true points=38 gate at 33 of 34, state unchanged
+  MEAS swap open_gen_info before | nothing
+  MEAS swap open_gen_info before: x asked=true
+  MEAS swap open_gen_info after: exclusive=true points=38 gate at 33 of 34, state unchanged
+  MEAS swap open_gen_info after | nothing
+  MEAS swap open_gen_info after: x asked=true
+  RESULT PASS  checks=1 fails=0 
+   ended 1797997629.7
+cbv-swap_desktop_old: PASS exit=0 wall=23s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS swap open_shortcuts before: exclusive=true points=48 gate at -1 of 34, state unchanged
+  MEAS swap open_shortcuts before | nothing
+  MEAS swap open_shortcuts before: x asked=false
+  MEAS swap open_shortcuts after: exclusive=true points=48 gate at -1 of 34, state unchanged
+  MEAS swap open_shortcuts after | nothing
+  MEAS swap open_shortcuts after: x asked=false
+  MEAS swap open_gen_info before: exclusive=true points=51 gate at -1 of 34, state unchanged
+  MEAS swap open_gen_info before | nothing
+  MEAS swap open_gen_info before: x asked=false
+  MEAS swap open_gen_info after: exclusive=true points=51 gate at -1 of 34, state unchanged
+  MEAS swap open_gen_info after | nothing
+  MEAS swap open_gen_info after: x asked=false
+  RESULT PASS  checks=1 fails=0 
+   ended 1797997653.0

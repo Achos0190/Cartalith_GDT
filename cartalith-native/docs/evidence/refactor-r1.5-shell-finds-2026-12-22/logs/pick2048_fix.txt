@@ -1,0 +1,5 @@
+FCO info coast_lines 37.6 ms
+FCO info engine reads: border_lines 11.4 ms, territory_texture 19.4 ms, get_factions 3.9 ms
+FCO info idle frame: median 16.7 ms
+FCO info picker drag: slowest frame 44.7 ms, median 34.6 ms
+FCO info the added faction's pin 3f39c6

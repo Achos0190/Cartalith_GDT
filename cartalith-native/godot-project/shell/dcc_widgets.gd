@@ -4887,10 +4887,16 @@ static func stack_host(host: Node) -> Node:
 	var vp := host.get_viewport()
 	if vp == null:
 		return host
+	## The window `host`'s dialogs are drawn in. A dialog inside a native pop-out is embedded too, but in the pop-out: until
+	## 2026-12-23 the main window's exit question was put in there.
+	var emb := vp
+	while emb is Window and not (emb as Window).gui_embed_subwindows and emb.get_parent() != null:
+		emb = emb.get_parent().get_viewport()
+	var here := emb.get_embedded_subwindows()
 	var top: Window = null
 	for w in vp.find_children("*", "Window", true, false):
 		var win := w as Window
-		if win == null or not win.visible or not win.exclusive or not win.is_embedded():
+		if win == null or not win.visible or not win.exclusive or not here.has(win):
 			continue
 		## The innermost: a candidate that sits inside the current best replaces it.
 		if top == null or top.is_ancestor_of(win):

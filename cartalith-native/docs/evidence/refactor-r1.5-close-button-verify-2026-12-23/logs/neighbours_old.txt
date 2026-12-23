@@ -1,0 +1,27 @@
+backnav_desktop: FAIL exit=1 wall=10s frames=0 script_errors=0 fails=2
+     FAIL title bar kept on desktop  got=true want=false
+   === 1 FAILED ===
+backnav_phone: FAIL exit=1 wall=10s frames=0 script_errors=0 fails=4
+     FAIL is a ConfirmationDialog  got=false want=true
+     FAIL names the unsaved state  got=false want=true
+     FAIL every answer clears the 44 dp floor  got=false want=true
+   === 3 FAILED ===
+menuwire_desktop: FAIL exit=1 wall=27s frames=0 script_errors=0 fails=1
+   MENUWIRE  FAIL  disabled with no reason: Bookmarks :: 'No bookmark in this world'
+asstfix_phone: FAIL exit=1 wall=14s frames=0 script_errors=0 fails=3
+     FAIL  settings has a Refresh button
+     FAIL  Refresh with no consent opens the consent card on top of settings
+   RESULT: FAIL (2 failed, 14 checks)
+popdlg_desktop: FAIL exit=1 wall=26s frames=0 script_errors=1 fails=7
+     FAIL  no OS window left behind (2)
+     FAIL  no OS window left behind (2)
+     FAIL  the roster is a native pop-out (count 3)
+     FAIL  OS window count is 3 (main, pop-out, dialog): 4
+   SCRIPT ERROR: Cannot call method 'is_queued_for_deletion' on a previously freed instance.
+     FAIL  the same dialog asking for 700 px of height in a 620 px pop-out is its own window (count 4)
+   RESULT: FAIL (5 failed, 97 checks)
+busysync_desktop: FAIL exit=1 wall=30s frames=86 script_errors=1 fails=4
+   SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+   [busysync]   FAIL O Recent worlds: afterwards hidden, not blocking, depth 0 (depth=1)
+   [busysync]   FAIL O failing open: false, hidden, depth 0
+   [busysync]   FAIL end: hidden, not blocking, depth 0, watchdog never fired (1)

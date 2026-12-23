@@ -1,0 +1,98 @@
+cbv-reopen_desktop_new: PASS exit=0 wall=17s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS reopen 0 w lies in A0
+  MEAS reopen round 0: over A | nothing
+  MEAS reopen round 0: A again | nothing
+  MEAS reopen round 0: alone | nothing
+  MEAS reopen round 0: popped again while open | nothing
+  MEAS reopen round 0: shut and open in one frame | nothing
+  MEAS reopen round 0 all shut | input:InputEventKey=2 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  MEAS reopen 1 w lies in A1
+  MEAS reopen round 1: over A | nothing
+  MEAS reopen below gone first: w visible=true
+  MEAS reopen round 1: the one below is gone | nothing
+  MEAS reopen round 1: alone | nothing
+  MEAS reopen round 1: popped again while open | nothing
+  MEAS reopen round 1: shut and open in one frame | nothing
+  MEAS reopen round 1 all shut | input:InputEventKey=2 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  MEAS reopen 2 w lies in A2
+  MEAS reopen round 2: over A | nothing
+  MEAS reopen round 2: alone | nothing
+  MEAS reopen round 2: popped again while open | nothing
+  MEAS reopen round 2: shut and open in one frame | nothing
+  MEAS reopen round 2 all shut | input:InputEventKey=2 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  MEAS reopen side by side | nothing
+  MEAS reopen side by side, one shut | nothing
+  RESULT PASS  checks=52 fails=0 
+   ended 1797996424.3
+cbv-reopen_tablet_new: PASS exit=0 wall=18s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS reopen 0 w lies in A0
+  MEAS reopen round 0: over A | nothing
+  MEAS reopen round 0: A again | nothing
+  MEAS reopen round 0: alone | nothing
+  MEAS reopen round 0: popped again while open | nothing
+  MEAS reopen round 0: shut and open in one frame | nothing
+  MEAS reopen round 0 all shut | input:InputEventKey=2 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  MEAS reopen 1 w lies in A1
+  MEAS reopen round 1: over A | nothing
+  MEAS reopen below gone first: w visible=true
+  MEAS reopen round 1: the one below is gone | nothing
+  MEAS reopen round 1: alone | nothing
+  MEAS reopen round 1: popped again while open | nothing
+  MEAS reopen round 1: shut and open in one frame | nothing
+  MEAS reopen round 1 all shut | input:InputEventKey=2 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  MEAS reopen 2 w lies in A2
+  MEAS reopen round 2: over A | nothing
+  MEAS reopen round 2: alone | nothing
+  MEAS reopen round 2: popped again while open | nothing
+  MEAS reopen round 2: shut and open in one frame | nothing
+  MEAS reopen round 2 all shut | input:InputEventKey=2 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  MEAS reopen side by side | nothing
+  MEAS reopen side by side, one shut | nothing
+  RESULT PASS  checks=52 fails=0 
+   ended 1797996442.1
+cbv-reopen_desktop_old: FAIL exit=1 wall=29s frames=0 script_errors=0 fails=17
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS reopen 0 w lies in A0
+  MEAS reopen round 0: over A | nothing
+  CLOSEBTN FAIL  round 0: over A: the x is answered
+  MEAS reopen round 0: A again | nothing
+  CLOSEBTN FAIL  round 0: A again: the x is answered
+  MEAS reopen round 0: alone | nothing
+  CLOSEBTN FAIL  round 0: alone: the x is answered
+  MEAS reopen round 0: popped again while open | nothing
+  CLOSEBTN FAIL  round 0: popped again while open: the x is answered
+  MEAS reopen round 0: shut and open in one frame | nothing
+  CLOSEBTN FAIL  round 0: shut and open in one frame: the x is answered
+  MEAS reopen round 0 all shut | input:InputEventKey=2 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  MEAS reopen 1 w lies in A1
+  MEAS reopen round 1: over A | nothing
+  CLOSEBTN FAIL  round 1: over A: the x is answered
+  MEAS reopen below gone first: w visible=true
+  MEAS reopen round 1: the one below is gone | gui:InputEventMouseButton=2 gui:InputEventMouseMotion=1 input:InputEventKey=2 input:InputEventMouseButton=2 input:InputEventMouseMotion=1 pressed:@Button@2069=1 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  CLOSEBTN FAIL  round 1: the one below is gone: click and key stay out
+  MEAS reopen round 1: alone | nothing
+  CLOSEBTN FAIL  round 1: alone: the x is answered
+  MEAS reopen round 1: popped again while open | nothing
+  CLOSEBTN FAIL  round 1: popped again while open: the x is answered
+  MEAS reopen round 1: shut and open in one frame | nothing
+  CLOSEBTN FAIL  round 1: shut and open in one frame: the x is answered
+  MEAS reopen round 1 all shut | input:InputEventKey=2 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  MEAS reopen 2 w lies in A2
+  MEAS reopen round 2: over A | nothing
+  CLOSEBTN FAIL  round 2: over A: the x is answered
+  MEAS reopen round 2: alone | nothing
+  CLOSEBTN FAIL  round 2: alone: the x is answered
+  MEAS reopen round 2: popped again while open | nothing
+  CLOSEBTN FAIL  round 2: popped again while open: the x is answered
+  MEAS reopen round 2: shut and open in one frame | nothing
+  CLOSEBTN FAIL  round 2: shut and open in one frame: the x is answered
+  MEAS reopen round 2 all shut | input:InputEventKey=2 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButtonVerifyProbe/App/@AcceptDialog@12286, parent window: /root, current exclusive child window: /root/CloseButtonVerifyProbe/App/@AcceptDialog@12279
+  MEAS reopen side by side | nothing
+  CLOSEBTN FAIL  side by side: the x is answered
+  MEAS reopen side by side, one shut | gui:InputEventMouseButton=2 gui:InputEventMouseMotion=1 input:InputEventKey=2 input:InputEventMouseButton=2 input:InputEventMouseMotion=1 pressed:@Button@2069=1 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled_key=2
+  CLOSEBTN FAIL  side by side, one shut: click and key stay out
+  RESULT FAIL  checks=38 fails=16 
+   ended 1797996471.1

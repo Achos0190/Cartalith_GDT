@@ -406,6 +406,8 @@ func fail() -> void:
 	await _new_world()
 	await _everything()
 	var town := _bookmarked()
+	await _pick_stop(3)
+	var stop := _stop()
 	var before := _save("fail_before")
 	app.current_project_path = _out.path_join("fail_before.ctl")
 	OS.set_environment("CARTALITH_FAIL_AT", "replay")
@@ -455,6 +457,7 @@ func fail() -> void:
 	_check("generating again brings the world back", bridge.has_world and not bridge.regenerate_held())
 	var after := _save("fail_after")
 	_check("with everything in it", _differ(before, after).is_empty(), _differ(before, after))
+	_check("and the stop picked for a journey", _stop() == stop and stop.size() == 4, [_stop(), stop])
 	_check("the bookmark, the measurement and the file too", _bookmarked() == town and app.right_dock_ctrl._saved_measurements.size() == 1 and app.current_project_path.ends_with("fail_before.ctl"), [_bookmarked(), town])
 
 func center() -> void:
@@ -529,6 +532,16 @@ func _pick_stop(i: int) -> void:
 	app.select("settlement", i)
 	await _frames(3)
 	app.journey_planner_view._stop_start()
+
+## The one stop picked, as `[name, x, y, the row it names in the engine's list]`; `[]` for none or several. The row is found
+## by the name the engine gives it, so a stop that names another town's row does not compare equal.
+func _stop() -> Array:
+	var held: Array = app.journey_planner_view._stops_draft
+	if held.size() != 1:
+		return []
+	var i := int(held[0]["index"])
+	var towns := bridge.settlements()
+	return [held[0]["name"], int(held[0]["x"]), int(held[0]["y"]), towns[i]["name"] if i >= 0 and i < towns.size() else ""]
 
 ## Everything here was lost without a word (checker's fault F3), and alone on a world, so nothing else raises the question.
 func unsaid() -> void:
@@ -637,6 +650,7 @@ func begun() -> void:
 		await _idle()
 		_check("%s: Generate keeps what is begun, and its line on the map" % tool, held.call().size() == 2 and held.call()[0] == ends[0] and app.viewport.tool_overlay.path_preview == held.call(), [held.call(), app.viewport.tool_overlay.path_preview])
 		_check("%s: and the stops picked" % tool, app.journey_planner_view.picked_stop_count() == 1)
+		var stop := _stop()
 		var seen := [0]
 		bridge.world_turned.connect(func(o): seen[0] = o, CONNECT_ONE_SHOT)
 		app._do_center_landmasses()
@@ -645,16 +659,20 @@ func begun() -> void:
 		var want := fposmod(ends[0].x - seen[0], 256.0)
 		_check("%s: it turns with the map" % tool, seen[0] != 0 and is_equal_approx(held.call()[0].x, want), [seen[0], held.call()])
 		_check("%s: and is drawn there" % tool, app.viewport.tool_overlay.path_preview == held.call(), app.viewport.tool_overlay.path_preview)
+		stop[1] = posmod(stop[1] - seen[0], 256)
+		_check("%s: the stop picked turns too" % tool, _stop().slice(0, 3) == stop.slice(0, 3), [_stop(), stop])
 		if tool == "way":
 			await _press(await _generate_button(), "Generate world")   # a road is laid over the settlement layer's water
 			await _idle()
 			_check("way: drawn there still after Generate", app.viewport.tool_overlay.path_preview == held.call() and held.call().size() == 2, held.call())
+			_check("way: and the stop names its town again", _stop() == stop, [_stop(), stop])
 			bridge.way_commit()
 			var line: Array = bridge.world_gen.way_get("manual", 0)["points"]
 			_check("the engine's own lies there too", absf(line[0].x - want) < 0.5, line)   # routed, so its first point is the cell's
 		else:
 			await _new_world()
 			_check("conflict: another world has nothing of it", not civ.conflict_begun() and app.viewport.tool_overlay.path_preview.is_empty())
+			_check("conflict: nor the stop picked", app.journey_planner_view.picked_stop_count() == 0)
 		app.arm_tool("inspect")
 
 ## Checker's fault F4: the assistant said that hand edits are asked about and dropped.

@@ -1,0 +1,6 @@
+every_save typing KILLED  CLOSEBTN FAIL  Ctrl+S, town: cursor, caret and text stay  -- the cursor is gone
+when_followed typing KILLED  CLOSEBTN FAIL  Share project, town: cursor, caret and text stay  -- the cursor is gone
+no_commit save KILLED  CLOSEBTN FAIL  the name that was typed but not entered was saved  -- [{ "id": 1, "name": "Aurelia", "culture": "imperial", "religion": "earth_mother", "government": "chie
+sentence_stays export KILLED  CLOSEBTN FAIL  the export ends under the open question: the sentence is gone, the question is not  --  | EXIT CARTALITH | This world has unsaved changes. A map picture is
+no_reopen library KILLED  CLOSEBTN FAIL  5 pictures added after the close are on disk  -- 40 of 45
+no_flush library KILLED  CLOSEBTN FAIL  40 pictures added in the moment of Close project are on disk and in the library  -- 0 on disk, 0 in the library

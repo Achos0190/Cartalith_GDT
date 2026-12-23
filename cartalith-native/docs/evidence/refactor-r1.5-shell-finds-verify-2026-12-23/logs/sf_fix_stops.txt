@@ -1,0 +1,15 @@
+NOTE ["picked", [["Eshmirawick", 11, 59, 156], ["Nymsaerest", 254, 122, 110], ["edge 255", 255, 40, -1], ["edge 0", 0, 40, -1]]]
+SF ok   a failed run keeps the stops
+SF ok   two failures and a good run: each names its town again
+SF ok   a turn moves every stop with the map, the ones at the edge too
+SF ok   and each is on the map
+SF ok   nothing to undo of the picks after it
+SF ok   Undo after the turn leaves the stops
+SF ok   saved while the settlements are held
+SF ok   after Generate the stops name their towns
+NOTE ["End here with four stops", 0, "Not done: Select a settlement on the map (or in Find, or a list) first."]
+SF ok   opening the project clears the stops of the other session
+NOTE ["pressed on a centred map", []]
+SF ok   premise: one stop kept over the turn
+SF ok   then another project clears it
+SF RESULT PASS checks=11 fails=0

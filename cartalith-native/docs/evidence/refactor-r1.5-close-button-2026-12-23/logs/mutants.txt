@@ -1,0 +1,8 @@
+no_take KILLED  CLOSEBTN FAIL  the x ends the app  -- still running after 8 s, question open: false
+no_block KILLED  CLOSEBTN FAIL  5 clicks beside the start screen and 5 keys do not reach the shell  -- 13 events
+muted KILLED  CLOSEBTN FAIL  ... Keep waiting answers it during the run
+no_swap KILLED  CLOSEBTN FAIL  the run is over: the ordinary question has taken its place
+save_offered KILLED  CLOSEBTN FAIL  ... that does not offer to save
+look_once KILLED  CLOSEBTN FAIL  x over question before a regenerate [Regenerate this world?]: the exit question comes
+hidden_counts KILLED  CLOSEBTN FAIL  ... and a click beside it and a key do not reach the shell  -- 3 events
+keep_it KILLED  CLOSEBTN FAIL  a dialog that closes gets its `transient` back

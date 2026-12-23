@@ -1,0 +1,30 @@
+cbv-nested_desktop_new: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS nested, question open: the dialog below hears | nothing
+  MEAS nested, question shut: the dialog below hears | gui:InputEventMouseButton=18 gui:InputEventMouseMotion=3 gui:InputEventScreenTouch=6 pressed:Row 0=2 pressed:Row 2=2 pressed:Row 4=2
+  RESULT PASS  checks=3 fails=0 
+   ended 1797995638.8
+cbv-nested_tablet_new: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS nested, question open: the dialog below hears | nothing
+  MEAS nested, question shut: the dialog below hears | gui:InputEventMouseButton=18 gui:InputEventMouseMotion=3 gui:InputEventScreenTouch=6 pressed:Row 0=2 pressed:Row 2=2 pressed:Row 4=2
+  RESULT PASS  checks=3 fails=0 
+   ended 1797995649.2
+cbv-nested_phone_new: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=true window=(393, 852)
+  MEAS nested, question open: the dialog below hears | nothing
+  MEAS nested, question shut: the dialog below hears | gui:InputEventMouseButton=18 gui:InputEventMouseMotion=3 gui:InputEventScreenTouch=6 pressed:Row 0=2 pressed:Row 2=2 pressed:Row 4=2
+  RESULT PASS  checks=1 fails=0 
+   ended 1797995659.7
+cbv-nested_desktop_old: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS nested, question open: the dialog below hears | nothing
+  MEAS nested, question shut: the dialog below hears | gui:InputEventMouseButton=18 gui:InputEventMouseMotion=3 gui:InputEventScreenTouch=6 pressed:Row 0=2 pressed:Row 2=2 pressed:Row 4=2
+  RESULT PASS  checks=3 fails=0 
+   ended 1797995669.5
+cbv-nested_tablet_old: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS nested, question open: the dialog below hears | nothing
+  MEAS nested, question shut: the dialog below hears | gui:InputEventMouseButton=18 gui:InputEventMouseMotion=3 gui:InputEventScreenTouch=6 pressed:Row 0=2 pressed:Row 2=2 pressed:Row 4=2
+  RESULT PASS  checks=3 fails=0 
+   ended 1797995679.3

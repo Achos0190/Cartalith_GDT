@@ -1,0 +1,49 @@
+NOTE ["zoom in", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF ok   zoom in, without: settled, every layer stands for this view
+SF ok   zoom in, without: settled, the frame is the fully redrawn one
+NOTE ["zoom out", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF ok   zoom out, without: settled, every layer stands for this view
+SF ok   zoom out, without: settled, the frame is the fully redrawn one
+NOTE ["pan", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF ok   pan, without: settled, every layer stands for this view
+SF ok   pan, without: settled, the frame is the fully redrawn one
+NOTE ["pan back", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF ok   pan back, without: settled, every layer stands for this view
+SF ok   pan back, without: settled, the frame is the fully redrawn one
+NOTE ["zoom in", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF ok   zoom in, without: settled, every layer stands for this view
+SF ok   zoom in, without: settled, the frame is the fully redrawn one
+NOTE ["zoom out", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF ok   zoom out, without: settled, every layer stands for this view
+SF ok   zoom out, without: settled, the frame is the fully redrawn one
+NOTE ["pan", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF ok   pan, without: settled, every layer stands for this view
+SF ok   pan, without: settled, the frame is the fully redrawn one
+NOTE ["pan back", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF ok   pan back, without: settled, every layer stands for this view
+SF ok   pan back, without: settled, the frame is the fully redrawn one
+NOTE ["zoom in", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF ok   zoom in, with a tick: settled, every layer stands for this view
+SF ok   zoom in, with a tick: settled, the frame is the fully redrawn one
+NOTE ["zoom out", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF ok   zoom out, with a tick: settled, every layer stands for this view
+SF ok   zoom out, with a tick: settled, the frame is the fully redrawn one
+NOTE ["pan", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF ok   pan, with a tick: settled, every layer stands for this view
+SF ok   pan, with a tick: settled, the frame is the fully redrawn one
+NOTE ["pan back", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF ok   pan back, with a tick: settled, every layer stands for this view
+SF ok   pan back, with a tick: settled, the frame is the fully redrawn one
+NOTE ["zoom in", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF ok   zoom in, with a tick: settled, every layer stands for this view
+SF ok   zoom in, with a tick: settled, the frame is the fully redrawn one
+NOTE ["zoom out", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF ok   zoom out, with a tick: settled, every layer stands for this view
+SF ok   zoom out, with a tick: settled, the frame is the fully redrawn one
+NOTE ["pan", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF ok   pan, with a tick: settled, every layer stands for this view
+SF ok   pan, with a tick: settled, the frame is the fully redrawn one
+NOTE ["pan back", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF ok   pan back, with a tick: settled, every layer stands for this view
+SF ok   pan back, with a tick: settled, the frame is the fully redrawn one
+SF RESULT PASS checks=32 fails=0

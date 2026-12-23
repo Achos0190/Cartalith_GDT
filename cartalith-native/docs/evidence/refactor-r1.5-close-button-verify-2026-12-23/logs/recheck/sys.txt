@@ -1,0 +1,9 @@
+closebutton_desktop_welcome_sys: PASS exit=0 wall=8s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_tablet_welcome_sys: PASS exit=0 wall=8s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_phone_welcome_sys: PASS exit=0 wall=8s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+

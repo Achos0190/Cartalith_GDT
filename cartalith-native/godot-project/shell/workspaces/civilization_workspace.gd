@@ -945,7 +945,7 @@ func context_actions(req: Dictionary) -> Array:
 			"enabled": true, "danger": true, "callable": _delete_route_ctx.bind(route_hit)})
 	## §4.3's Way row (**P** + **E**, `MAP_CONTEXT_SCOPE.md` §9.2 row 4; Ruling
 	## BA): the way is a `hits[]` entry (`context_broker.gd::engine_picks`, over
-	## `WorldGen::way_pick`), so Select ▸ lists it and a Select pick narrows
+	## `WorldGen::way_pick_all`), so Select ▸ lists it and a Select pick narrows
 	## the card to it. Re-read by `(store, index)` rather than trusted from the
 	## hit, so the row names the way as it is now.
 	##

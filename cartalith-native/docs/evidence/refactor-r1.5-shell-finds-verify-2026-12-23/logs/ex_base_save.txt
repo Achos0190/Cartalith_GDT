@@ -1,0 +1,7 @@
+LEX ok   save: the control picture is back  -- ["alpha", "beta"]
+LEX ok   save: the late picture is back  -- ["alpha", "beta"]
+LEX FAIL save: the project opens whole  -- could not open C:/cw/s3v_scr/ex/base_save/Godot/app_userdata/Cartalith Terrain Generator/lex_save.ctl: The system cannot find the file specified. (os error 2)
+LEX RESULT FAIL
+LEX ok   control: picture alpha was imported  -- { "ok": true, "uid": "custom:default/alpha" } { "ok": true, "error": "", "colour": { "source": "sRGB", "tagged": true, "converted": false, "warnings": [], "tag": "sRGB" } }
+LEX ok   control: picture beta was imported  -- { "ok": true, "uid": "custom:default/beta" } { "ok": true, "error": "", "colour": { "source": "sRGB", "tagged": true, "converted": false, "warnings": [], "tag": "sRGB" } }
+LEX RESULT PASS

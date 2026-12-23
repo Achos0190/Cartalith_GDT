@@ -1,0 +1,18 @@
+DRC idle                     median     1.0 ms      0.8 ..    4.0
+DRC tick                     median    29.3 ms     29.0 ..   36.1
+DRC tick_all                 median    76.6 ms     75.8 ..   91.9
+DRC engine: claim wash       median    20.0 ms     19.6 ..   20.9
+DRC engine: get_factions     median     5.0 ms      4.8 ..    6.0
+DRC engine: border lines     median    12.4 ms     12.1 ..   12.8
+DRC engine: province lines   median    12.5 ms     12.0 ..   13.5
+DRC right dock               median     1.1 ms      0.8 ..    1.4
+DRC map: all layers          median    49.8 ms     49.2 ..   52.2
+DRC map layer: rivers        median     1.1 ms      0.9 ..    2.2
+DRC map layer: sea           median     4.7 ms      4.6 ..    5.2
+DRC map layer: roads         median    29.1 ms     28.7 ..   32.7
+DRC map layer: settlements   median     5.2 ms      5.0 ..    6.6
+DRC map layer: top           median     3.0 ms      2.9 ..    3.8
+DRC tick / tick_all = 0.38
+DRC ok   a colour tick rebuilds the pins and no other layer  -- ["settlements"]
+DRC ok   the frame after a tick is the fully redrawn one, and not the old one
+DRC RESULT PASS
