@@ -1015,7 +1015,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("export_options.rs", 457),
     // 2571 + 24: OG-11a's L-05 test, and `AtlasFields::build` taking its inputs one by one so that a test can call it.
     // + 2: R1.5 C-8 (as `lib.rs`).
-    ("export_raster.rs", 2597),
+    // + 5: the look census prints every row before it stops (Ruling LC item 47).
+    ("export_raster.rs", 2602),
     ("export_session.rs", 2112),
     ("export_stream.rs", 931),
     // +4 and +6: the re-record notes of the dome cap (Ruling LC item 35), comments only. +4 and +6 again: those of the seam
@@ -1116,7 +1117,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("region_edit_bridge.rs", 39),
     // 16764 + 47: R1.5, the rich palette of Natural Vibrant (Ruling LC item 46).
     // 16811 + 60: R1.5, its sea by metres (item 47).
-    ("render.rs", 16871),
+    // 16871 - 13: R1.5, calm plains, held amplitude, mottle fade (item 47).
+    ("render.rs", 16858),
     ("river_delta.rs", 2101),
     ("river_field.rs", 2001),
     ("river_leg_current_census.rs", 1283),

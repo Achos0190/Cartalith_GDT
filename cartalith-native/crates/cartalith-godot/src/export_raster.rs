@@ -3755,22 +3755,23 @@ mod adjust_census_tests {
     /// outer cells, so those cells now show terrain, as a border-0 render always did. The fingerprint column did not move
     /// (no look key changed), and `js_reference` and satellite (both border 0) did not move in any column: the border-0
     /// path is byte-identical. Old rows: default `[0xcbdb4315ea27cedd, 0x4e71285ece7af4b0, 0x91f4d19d17ceeecc, 0xfb2052ac27f27bf8, 0x882b4dc4cf2ee332, 0x882b4dc4cf2ee332, 0xe91b9d7cfaa54ae2, 0x94095e7ed0f65479]`; graded `[0xf43d141c2abd323b, 0x7b9627006a618b94, 0x6e5d16a5bb8e5028, 0xa33c600323061e38, 0x30b84e11ee89a119, 0x30b84e11ee89a119, 0x5ecbe78ce8f865f8, 0xe9851207cb1a7d2b]`; antique `[0xf10ebd9ab138f768, 0x018fcb695a98f3a7, 0xad7f24a87f768e57, 0xcde162940ecd1a96, 0x713bc93d2d17de7b, 0x713bc93d2d17de7b, 0xd9df9403bd1c04b8, 0x65f34e581cecc440]`.
+    /// **RE-BASELINED 2026-12-23 under Ruling LC item 47** (calm plains: the look key `zoom_detail_floor_km` is gone, so no look serializes it): the FINGERPRINT column of every row only; no pixel column moved. Old -> new: default fingerprint `57af872be1a119c7` -> `c6a83ebc8f7067f4`; graded fingerprint `7f399783d2778b97` -> `3adcb1fef68f0284`; antique fingerprint `2b296252cbfbddb0` -> `d9c687599389c62b`; js_reference fingerprint `c95a72760f4a02dd` -> `5f5fe52052ec96e2`; satellite fingerprint `2a02ab7c768193ac` -> `fecef9911ec6e77d`.
     const HEAD: [(&str, [u64; 9]); 5] = [
         (
             "default",
-            [0x6cee6105f3c9fe42, 0xbb194fb67d7f23dc, 0x0cea7dde8e400683, 0x5ab755a4e107c841, 0xd26a1bd79f2efbad, 0xd26a1bd79f2efbad, 0x188d4f8d9b17618c, 0x6ad9ea444bf92817, 0x57af872be1a119c7],
+            [0x6cee6105f3c9fe42, 0xbb194fb67d7f23dc, 0x0cea7dde8e400683, 0x5ab755a4e107c841, 0xd26a1bd79f2efbad, 0xd26a1bd79f2efbad, 0x188d4f8d9b17618c, 0x6ad9ea444bf92817, 0xc6a83ebc8f7067f4],
         ),
         (
             "graded",
-            [0xeeba9e224c363ecb, 0x9a5a1c314e82448c, 0x7bc7c4088916f090, 0x18cd644a6c0daa76, 0x5ffe92d1ffc7e196, 0x5ffe92d1ffc7e196, 0xb6d40aa7247bd650, 0xd4a8b20493b39b6c, 0x7f399783d2778b97],
+            [0xeeba9e224c363ecb, 0x9a5a1c314e82448c, 0x7bc7c4088916f090, 0x18cd644a6c0daa76, 0x5ffe92d1ffc7e196, 0x5ffe92d1ffc7e196, 0xb6d40aa7247bd650, 0xd4a8b20493b39b6c, 0x3adcb1fef68f0284],
         ),
         (
             "antique",
-            [0x88c60d5c3f5d50f5, 0xd53cfc42500d53e2, 0x663aa68f578bd273, 0x88801ebde291f902, 0x34d43fb4471ac3c3, 0x34d43fb4471ac3c3, 0xe122feb545e3e5d7, 0xa9f72c9d32ea1106, 0x2b296252cbfbddb0],
+            [0x88c60d5c3f5d50f5, 0xd53cfc42500d53e2, 0x663aa68f578bd273, 0x88801ebde291f902, 0x34d43fb4471ac3c3, 0x34d43fb4471ac3c3, 0xe122feb545e3e5d7, 0xa9f72c9d32ea1106, 0xd9c687599389c62b],
         ),
         (
             "js_reference",
-            [0xbe78b292ee1c914e, 0x434e89a3c34878f8, 0x3378a07304dc895d, 0xad519d7cdd82285c, 0x3640905f92e03300, 0x3640905f92e03300, 0x640d38b111d38781, 0xd86f0117aa492764, 0xc95a72760f4a02dd],
+            [0xbe78b292ee1c914e, 0x434e89a3c34878f8, 0x3378a07304dc895d, 0xad519d7cdd82285c, 0x3640905f92e03300, 0x3640905f92e03300, 0x640d38b111d38781, 0xd86f0117aa492764, 0x5f5fe52052ec96e2],
         ),
         (
             "satellite",
@@ -3800,7 +3801,7 @@ mod adjust_census_tests {
             // field serializes at 1.0). Every pixel column is unmoved -- this
             // fixture attaches no volcano table, so no flow is traced -- and
             // the four rows above did not move at all.
-            [0x87e81bb4c553298c, 0x42953586547819bb, 0x35a7ae22146b6c03, 0x57dbf98253e2b66f, 0x5a59d63ca7f0cc31, 0x5a59d63ca7f0cc31, 0x0f084c7c6a70a619, 0x8d3dd0cbaace51b6, 0x2a02ab7c768193ac],
+            [0x87e81bb4c553298c, 0x42953586547819bb, 0x35a7ae22146b6c03, 0x57dbf98253e2b66f, 0x5a59d63ca7f0cc31, 0x5a59d63ca7f0cc31, 0x0f084c7c6a70a619, 0x8d3dd0cbaace51b6, 0xfecef9911ec6e77d],
         ),
     ];
 
@@ -3812,6 +3813,7 @@ mod adjust_census_tests {
     fn empty_stacks_render_every_consumer_byte_identical_to_head() {
         let w = world();
         let g = river();
+        let mut rows = Vec::new();
         for ((name, a), (hname, want)) in looks().into_iter().zip(HEAD) {
             assert_eq!(name, hname);
             assert!(a.terrain_adjust.is_empty() && a.water_adjust.is_empty(), "{name}: a census look must carry no stack");
@@ -3827,10 +3829,13 @@ mod adjust_census_tests {
                 fnv(&c.tile),
                 crate::lod_bridge::appearance_fingerprint(&a),
             ];
-            let labels = ["screen", "river", "screen_p3", "river_p3", "export", "banded", "crop", "tile", "fingerprint"];
-            // The whole row before the first mismatch stops the test, so a
+            // Every row before the first mismatch stops the test, so a
             // re-baseline can quote every column old -> new (2026-10-24).
             println!("CENSUS {name} {got:016x?}");
+            rows.push((name, got, want));
+        }
+        let labels = ["screen", "river", "screen_p3", "river_p3", "export", "banded", "crop", "tile", "fingerprint"];
+        for (name, got, want) in rows {
             for k in 0..9 {
                 assert_eq!(got[k], want[k], "{name} {}: {:016x} is not HEAD's {:016x}", labels[k], got[k], want[k]);
             }
