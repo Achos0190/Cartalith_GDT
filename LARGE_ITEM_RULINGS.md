@@ -3488,6 +3488,11 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     together, after the new order (SW-1).
 45. **The "Pop out" button becomes an icon** (owner, 2026-12-23, with a picture: a rounded square open at the top right, a thick arrow
     going out), in the app's own colour scheme. The words stay as its tooltip.
+46. **Natural Vibrant takes the "rich" palette** (owner, 2026-12-23, on `world-look-study-2026-12-23/sheets/`: "The alternative rich, it's
+    not too much brighter but just enough to still be natural and vibrant"). Natural Vibrant is a fantasy map style, not a satellite
+    picture; the eight fantasy maps the owner sent serve together as its reference. Saved maps in this look change colour, no land
+    moves. Satellite relief keeps its present land colours by name. The rule for the sea's depth and the grain are still being studied;
+    the pale edge along the coast is open.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
