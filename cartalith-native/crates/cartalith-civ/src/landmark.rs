@@ -8636,6 +8636,49 @@ mod tests {
         );
     }
 
+    /// Protects (LC-32): a volcanic feature on the far half of a volcano over a planet's date line is named after it, with the lake in its crater on either
+    /// side; where the far half was never stamped, or on a regional map, it has no volcano. MUTATIONS: `planet` as `None`; `over` as `false`;
+    /// `xx.rem_euclid(gw)` as `xx.clamp(0, gw - 1)`.
+    #[test]
+    fn a_feature_on_the_far_half_of_a_volcano_is_named_after_it() {
+        let (gw, gh) = (64usize, 64usize);
+        let field = flat(gw, gh);
+        let site = [LandmarkSite { x: 30, y: 32, population: 5_000.0 }];
+        // A cone at the first column but one, its marks on both sides, or its far half all but gone; the strongest mark is on the far side.
+        let e = cartalith_terrain::PlacedEdifice { rift_bearing: None, setting: cartalith_terrain::VolcanicSetting::Arc, cx: 1.0, cy: 32.0, r: 10.0, h: 0.2, kind: Some(cartalith_terrain::EdificeKind::Cinder), age: 0.01, years: None, crater: None };
+        let marks = |whole: bool| -> Vec<f32> {
+            (0..gw * gh)
+                .map(|i| {
+                    let (x, y) = ((i % gw) as f64, (i / gw) as f64);
+                    let far = x > 32.0;
+                    let t = (if far { x - 64.0 } else { x } - e.cx).hypot(y - e.cy) / e.r;
+                    let v = (1.0 - t).max(0.0);
+                    (if (x, y) == (62.0, 32.0) { 1.5 } else if far && !whole { v * 0.5 } else { v }) as f32
+                })
+                .collect()
+        };
+        let run = |world: bool, whole: bool, lake: Option<usize>| -> String {
+            let vol = marks(whole);
+            let mut water = vec![0u8; gw * gh];
+            lake.into_iter().for_each(|x| water[32 * gw + x] = 2);
+            let mut inp = LandmarkInputs::new(&field, gw, gh, SEA, world, 200.0);
+            (inp.peak_m, inp.volcanism, inp.settlements) = (PEAK_M, Some(vol.as_slice()), &site);
+            let table = [e];
+            (inp.volcanoes, inp.water) = (Some(table.as_slice()), Some(water.as_slice()));
+            let mut s = LandmarkSettings::default();
+            for k in kinds() {
+                s.set_armed(k.key, k.key == "volcanic_feature");
+            }
+            let out = generate(&inp, &s, 3);
+            let l = out.landmarks.iter().find(|l| l.kind == "volcanic_feature" && l.x > 32).expect("a vent on the far side");
+            l.causal.iter().find(|f| f.starts_with("sub-kind:")).cloned().expect("a sub-kind fact")
+        };
+        let none = "sub-kind: — (no recorded edifice owns this cell)";
+        assert!(run(true, true, None).starts_with("sub-kind: active cone"), "{}", run(true, true, None));
+        assert!(run(true, true, Some(63)).starts_with("sub-kind: crater lake") && run(true, true, Some(2)).starts_with("sub-kind: crater lake"));
+        assert_eq!((run(true, false, None).as_str(), run(false, true, None).as_str()), (none, none));
+    }
+
     /// Protects: VA-7 (Ruling CW): a placed volcanic feature names its sub-kind from the
     /// volcano table, with the evidence (activity, kind, age), and dashes it
     /// with the reason when there is no table; a lake inside the crater rim

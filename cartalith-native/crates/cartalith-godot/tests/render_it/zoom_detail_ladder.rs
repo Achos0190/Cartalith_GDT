@@ -264,7 +264,7 @@ fn targets(ws: &cartalith_engine::WorldState, gw: usize, gh: usize) -> Vec<(&'st
     // (`edifice_pits::EdificeFrame`, from `volcanic_field` alone), where
     // the gullies are. The summit picks above sit inside the summit depression
     // at x64, where no gully is cut.
-    let fr = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&ws.volcanic_field, gw, gh);
+    let fr = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&ws.volcanic_field, gw, gh, false);
     for (name, px, py) in [("volcano_flank", best_v.1, best_v.2), ("mountain_flank", best_h.1, best_h.2)] {
         let o = fr.owner[py * gw + px];
         if o != cartalith_terrain::edifice_pits::EdificeFrame::NONE {
@@ -606,7 +606,7 @@ fn zoom_detail_ladder() {
         // tile furrows. `ZD_FURROWS=<strength>` overrides the look's
         // `edifice_furrows` (`0` = the tiles before the ruling); unset = the
         // shipped look. A value that does not parse is refused.
-        let frame_v = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&ws.volcanic_field, gw, gh);
+        let frame_v = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&ws.volcanic_field, gw, gh, false);
         println!("FURROWS {}: {} edifices recovered", w.tag, frame_v.edifices.len());
         let fur_strength: Option<f64> = std::env::var("ZD_FURROWS").ok().map(|v| v.parse().expect("ZD_FURROWS: expected a number"));
         let x1 = std::env::var("ZD_X1").ok().is_some_and(|v| v == "1");
@@ -748,7 +748,7 @@ fn furrow_tile_cost() {
     let w = WorldSpec { tag: "s314159_earth_800km", seed: 314159, archetype: Some(EARTH), width_km: 800.0 };
     let p = world_params(&w, gw, gh);
     let ws = cartalith_engine::generate_terrain(&p);
-    let fr = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&ws.volcanic_field, gw, gh);
+    let fr = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&ws.volcanic_field, gw, gh, false);
     let shipped = TerrainAppearance::for_tier(QualityTier::Quality).with_look(render::LOOK_VIBRANT);
     assert!(shipped.edifice_furrows > 0.0, "the shipped look draws furrows");
     let arms = [("furrows_off", TerrainAppearance { edifice_furrows: 0.0, ..shipped.clone() }), ("furrows_on", shipped.clone())];

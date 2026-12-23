@@ -184,7 +184,7 @@ pub fn edifice_furrow_at(frame: &EdificeFrame, cx: f64, cy: f64, texel_cells: f6
     if !(o.km_per_cell > 0.0 && o.spacing_km > 0.0 && o.peak_m > 0.0 && texel_cells > 0.0 && o.sea < 1.0) {
         return 0.0;
     }
-    let (dx, dy) = (cx - e.cx, cy - e.cy);
+    let (dx, dy) = (frame.seen_from(e, cx) - e.cx, cy - e.cy);
     let d = dx.hypot(dy);
     let t = d / e.r;
     if !(FURROW_T_TOP..1.0).contains(&t) {
@@ -313,7 +313,7 @@ mod tests {
     #[test]
     fn furrows_follow_the_edifices_age() {
         let (gw, gh) = (160usize, 110usize);
-        let mut f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh);
+        let mut f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh, false);
         let at = |f: &EdificeFrame| edifice_furrow_at(f, 58.3, 41.7, 1.0 / 16.0, &opts());
         let blind = at(&f);
         assert!(blind != 0.0);
@@ -330,7 +330,7 @@ mod tests {
     #[test]
     fn furrows_fill_only_what_the_grid_could_not_hold() {
         let (gw, gh) = (160usize, 110usize);
-        let f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh);
+        let f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh, false);
         let o = opts();
         // Eleven rings across the mid-flank (t = 0.4..0.73), 720 bearings
         // each: one ring is too few independent rills to test a mean on.
@@ -363,7 +363,7 @@ mod tests {
     #[test]
     fn furrows_close_across_the_seam() {
         let (gw, gh) = (160usize, 110usize);
-        let f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh);
+        let f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh, false);
         let o = opts();
         let (mut jump, mut step) = (0.0f64, 0.0f64);
         for k in 0..40 {
@@ -383,7 +383,7 @@ mod tests {
     #[test]
     fn furrows_are_radial() {
         let (gw, gh) = (160usize, 110usize);
-        let f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh);
+        let f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh, false);
         let o = opts();
         let tex = 1.0 / 16.0;
         let (mut along, mut across) = (0.0, 0.0);
@@ -418,7 +418,7 @@ mod tests {
     #[test]
     fn small_cone_furrows_still_run_downslope() {
         let (gw, gh) = (40usize, 40usize);
-        let f = EdificeFrame::from_volcanic_field(&one_cone(gw, gh, 20.0, 20.0, 8.0), gw, gh);
+        let f = EdificeFrame::from_volcanic_field(&one_cone(gw, gh, 20.0, 20.0, 8.0), gw, gh, false);
         assert_eq!(f.edifices.len(), 1, "{:?}", f.edifices);
         let o = opts();
         let tex = 1.0 / 32.0;
@@ -441,7 +441,7 @@ mod tests {
     #[test]
     fn relief_uses_the_engines_metres_per_unit() {
         let (gw, gh) = (160usize, 110usize);
-        let f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh);
+        let f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh, false);
         let at = |sea: f64| -> f64 {
             let o = FurrowOpts { sea, ..opts() };
             (0..360).map(|k| {
@@ -460,7 +460,7 @@ mod tests {
     #[test]
     fn zero_strength_moves_no_texel() {
         let (gw, gh) = (160usize, 110usize);
-        let f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh);
+        let f = EdificeFrame::from_volcanic_field(&two_cones(gw, gh), gw, gh, false);
         let o = opts();
         let (w, h, pad) = (64usize, 64usize, 2usize);
         let b = FloatRegion { x: 50.0, y: 32.0, w: 4.0, h: 4.0 };

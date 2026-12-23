@@ -87,6 +87,8 @@ mod tests {
         let map = ["##~#######", "##########", "~###~~~~##", "####~~~~##", "##########"];
         assert_eq!(drawn(&map, false, false), ["##~#######", "##########", "~###oooo##", "####oooo##", "##########"], "a region, today's rule");
         assert_eq!(drawn(&map, false, true), map, "a region with its largest sea");
+        let twins = ["########", "#~~##~~#", "########"];
+        assert_eq!(drawn(&twins, true, true), ["########", "#~~##oo#", "########"], "of two as large the first");
         assert_eq!(drawn(&["####", "####"], true, true), ["####", "####"], "no sea at all");
     }
 }

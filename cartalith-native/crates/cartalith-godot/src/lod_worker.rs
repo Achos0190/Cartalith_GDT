@@ -970,7 +970,7 @@ impl LodSnapshot {
             .as_ref()
             .filter(|l| appearance.edifice_furrows > 0.0 && l.volcanic.len() >= gw * gh)
             .map(|l| {
-                let frame = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&l.volcanic, gw, gh);
+                let frame = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&l.volcanic, gw, gh, world && l.volcanoes.iter().flat_map(|v| v.iter()).any(|e| cartalith_terrain::volcano_attr::stands_over_the_line(e, &l.volcanic, gw)));
                 match l.volcanoes.as_deref().filter(|_| l.volcano_ages) {
                     Some(rows) => frame.with_ages(rows),
                     None => frame,
@@ -2557,6 +2557,27 @@ mod tests {
         let ramp = |m: usize| -> Arc<Vec<f32>> { Arc::new((0..n).map(|k| (k % m) as f32 / (m - 1) as f32).collect()) };
         i.litho = Some(LithoSource { age: ramp(17), volcanic: ramp(11), crust: ramp(5), resistance: ramp(7), volcanoes: None, volcano_ages: false });
         i
+    }
+
+    /// Protects (LC-32, OG-11b): the tiles know a volcano over a planet's date line as one: its colour's owner on the far half, and one
+    /// frame for its gullies. Where the edge cut it off, or on a regional map, nothing changed. MUTATIONS: `world.then_some(marks..)` as `None`;
+    /// the frame's `wrap` as `false` or as `world`.
+    #[test]
+    fn the_tiles_know_a_volcano_over_the_date_line_as_one() {
+        let (gw, gh) = (64usize, 40usize);
+        let built = |cut: bool, world: bool| {
+            let (e, marks) = crate::seam_wiring_tests::cone_over_the_line(gw, gh, cut);
+            let mut i = inputs_with_litho(gw, gh);
+            (i.world, i.appearance.volcano_look, i.appearance.edifice_furrows) = (world, 1.0, 1.0);
+            if let Some(l) = i.litho.as_mut() {
+                (l.volcanic, l.volcanoes) = (Arc::new(marks), Some(Arc::new(vec![e])));
+            }
+            let s = LodSnapshot::build(i).expect("snapshot");
+            let far = s.volcano_index.as_ref().expect("an index").winner_at(61.0, 20.0).is_some();
+            let f = s.edifice_frame.as_ref().expect("a frame");
+            (far, f.edifices.len(), f.wrap)
+        };
+        assert_eq!((built(false, true), built(true, true), built(false, false)), ((true, 1, true), (false, 1, false), (false, 2, false)));
     }
 
     /// Drive `request_info` the way the shell does (ask, drain, ask again) until

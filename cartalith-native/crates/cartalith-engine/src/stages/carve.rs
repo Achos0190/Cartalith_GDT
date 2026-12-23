@@ -490,3 +490,34 @@ pub(crate) fn postcarve_refresh(
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S19h refresh", "flow_discharge" => flow_discharge, "temperature" => temperature, "rainfall" => rainfall);
 }
+
+/// What the switch hands the river carve.
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Protects (LC-32): a river's valley goes over the date line on a planet with `seam_fit`, in both orders, and never on a planet without it or on a
+    /// regional map with it. MUTATION: `world && p.seam_fit` in [`river_carve`] as `world`, as `p.seam_fit` or as `false`.
+    #[test]
+    fn a_valley_goes_over_the_line_on_a_planet_with_the_switch_only() {
+        let (gw, gh) = (32usize, 24usize);
+        let n = gw * gh;
+        for (world, fit, causal) in [(true, true, false), (true, true, true), (true, false, false), (true, false, true), (false, true, false), (false, true, true)] {
+            let mut p = WorldParams::defaults(gw, gh, 1);
+            (p.world, p.seam_fit, p.map_width_km) = (world, fit, 32.0);
+            // One wide river down the second column.
+            let run: Vec<(f64, f64)> = (2..gh - 2).map(|y| (1.5, y as f64 + 0.5)).collect();
+            let mut recv = vec![-1i32; n];
+            (2..gh - 3).for_each(|y| recv[y * gw + 1] = ((y + 1) * gw + 1) as i32);
+            let ch = ChannelResult { recv, chan: vec![0; n], slope: Vec::new(), intensity: Vec::new() };
+            let traced = TracedRivers { ch, order: vec![5; n], polys: vec![run], half_ws: vec![5.0], lake_surface: None, flow: vec![5.0e4; n] };
+            let before: Vec<f32> = (0..n).map(|i| 0.9 - 0.004 * (i / gw) as f32).collect();
+            let mut f = before.clone();
+            let mut geology = Geology::Absent(crate::GeologyAbsent::ModelOff);
+            let rock = crate::stages::surface::rock_context(&p, 0.42, 1.0, &geology);
+            river_carve(&p, 0.42, &rock, traced, Causal(causal), &mut geology, &mut f);
+            assert!((0..n).any(|i| i % gw == 0 && f[i] < before[i]), "premise: the valley is cut");
+            assert_eq!((0..n).any(|i| i % gw == gw - 1 && f[i] < before[i]), world && fit, "planet {world}, switch {fit}, causal {causal}");
+        }
+    }
+}

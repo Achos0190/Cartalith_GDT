@@ -20,7 +20,7 @@ pub(crate) fn edifice_pit_fill(p: &WorldParams, volcanic_field: &[f32], field: &
     // derived from it later. See `VolcanismParams::fill_edifice_pits`; off in
     // `WorldParams::defaults`, so the parity path skips it by control flow.
     if p.volc.fill_edifice_pits && p.volc.edifice_model {
-        cartalith_terrain::edifice_pits::fill_edifice_pits(gw, gh, field, volcanic_field);
+        cartalith_terrain::edifice_pits::fill_edifice_pits(gw, gh, p.world && p.seam_fit, field, volcanic_field);
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S21 edifice pit fill", "ran" => p.volc.fill_edifice_pits && p.volc.edifice_model, "field" => field);
 }
@@ -82,7 +82,7 @@ pub(crate) fn late_belt_breach(
     // under the sea is left out of the mask whatever put it in (an enclosed forearc sea is a sea, not a hollow to fill).
     if let (Some(belt), Some(open_sea)) = (orogen_belt, open_sea) {
         use cartalith_terrain::edifice_pits::{flank_mask_from_volcanic_field, FLANK_CALDERA, FLANK_FLANK, FLANK_NONE};
-        let flank = flank_mask_from_volcanic_field(volcanic_field, gw, gh);
+        let flank = flank_mask_from_volcanic_field(volcanic_field, gw, gh, wrap);
         let tune = cartalith_terrain::orogen::OrogenTuning::default();
         let max_depth = cartalith_terrain::geology::m_to_norm(tune.breach_max_depth_m, sea_level, p.peak_m);
         // CB-4 (`tect.belt_causal`, a causal belt drawn): a below-sea cell deeper than the notch cap under the sea is a
@@ -309,4 +309,110 @@ pub(crate) fn land_to_trace<'a>(vents: &[(usize, f32)], field: &'a [f32]) -> std
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "K4 land to trace", "land" => land.as_ref());
     land
+}
+
+/// What the switches hand the repairs: each stage against the function it calls, on ground where the answers differ. `seam_fit` is a
+/// planet's, `largest_sea_open` a regional map's, and with neither every stage is what it was.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cartalith_terrain::{EdificeKind, PlacedEdifice, VolcanicSetting};
+
+    const GW: usize = 96;
+    const GH: usize = 48;
+    const SEA: f64 = 0.42;
+
+    /// A cell of the inland sea.
+    const INLAND: usize = 24 * GW + 38;
+
+    /// Every map there is by the switches: `(planet, seam_fit, largest_sea_open)`.
+    const MAPS: [(bool, bool, bool); 8] = [(true, true, false), (true, true, true), (true, false, false), (true, false, true), (false, true, false), (false, true, true), (false, false, false), (false, false, true)];
+
+    fn params((world, fit, largest): (bool, bool, bool)) -> WorldParams {
+        let mut p = WorldParams::defaults(GW, GH, 1);
+        (p.world, p.seam_fit, p.largest_sea_open) = (world, fit, largest);
+        (p.volc.edifice_model, p.volc.fill_edifice_pits, p.volc.dry_active_craters, p.tect.orogen_relief) = (true, true, true, true);
+        p
+    }
+
+    /// An active cone over the date line, 14 cells wide each way, its marks on both sides, and rough land rising to both poles round one
+    /// inland sea that touches no edge of the map, [`INLAND`] in its middle.
+    fn ground() -> (Vec<f32>, Vec<f32>, Vec<PlacedEdifice>) {
+        let e = PlacedEdifice { setting: VolcanicSetting::Arc, cx: 1.0, cy: 24.0, r: 14.0, h: 0.3, kind: Some(EdificeKind::Strato), age: 0.0, years: Some(10.0), crater: None, rift_bearing: None };
+        // Knuth's multiplicative hash: a number from 0 to 1 that no two cells share.
+        let rough = |i: usize| f64::from((i as u32).wrapping_mul(2_654_435_761)) / f64::from(u32::MAX);
+        let (mut f, mut m) = (Vec::new(), Vec::new());
+        for i in 0..GW * GH {
+            let (x, y) = ((i % GW) as f64, (i / GW) as f64);
+            let x = if x > 48.0 { x - 96.0 } else { x };
+            let t = (x - e.cx).hypot(y - e.cy) / e.r;
+            let pole = (y - 23.5).abs() / 23.5;
+            // The inland sea, and a pond in the last two columns: at an edge of a region, inland on a planet.
+            let sea = (30.0..46.0).contains(&x.abs()) && (12.0..36.0).contains(&y) || (-2.0..0.0).contains(&x) && (5.0..8.0).contains(&y);
+            f.push(if sea { 0.3 } else { 0.5 + 0.3 * pole + 0.2 * (1.0 - t).max(0.0) * f64::from(t > 0.3) + 0.03 * rough(i) } as f32);
+            m.push((1.0 - t).max(0.0) as f32);
+        }
+        (f, m, vec![e])
+    }
+
+    /// Protects: a planet's repairs go over the date line with `seam_fit` and only with it; the open sea follows OG-11c's rule on a planet with
+    /// `seam_fit` and on a regional map with `largest_sea_open`; nothing else changes any of them. MUTATIONS: `p.world && p.seam_fit` as `p.world` or
+    /// as `p.seam_fit` in any of the four stages; `largest_is_open` as either of its arms, `true` or `false`; `open_sea.filter(..)` left out.
+    #[test]
+    fn the_repairs_follow_their_switches() {
+        use cartalith_terrain::{edifice_pits, open_sea::open_sea as rule, orogen};
+        let (f, m, table) = ground();
+        let mut seen = std::collections::BTreeSet::new();
+        for map in MAPS {
+            let p = params(map);
+            let (world, fit, largest) = map;
+            let wrap = world && fit;
+            let largest = if world { fit } else { largest };
+
+            let (mut got, mut want) = (f.clone(), f.clone());
+            edifice_pit_fill(&p, &m, &mut got);
+            edifice_pits::fill_edifice_pits(GW, GH, wrap, &mut want, &m);
+            assert!(got == want, "{map:?}: the flanks");
+            seen.insert(("flanks", bits(&got)));
+
+            let open = open_sea(&p, SEA, &f).expect("both readers run");
+            assert!(open == rule(&f, SEA, GW, GH, wrap, largest), "{map:?}: the open sea");
+            assert_eq!((open[INLAND], open[6 * GW + GW - 1]), (largest, !wrap), "{map:?}: the inland sea and the pond at the edge");
+
+            for causal in [false, true] {
+                // The belt is every cell: only a volcano's summit and the open sea are left out.
+                let (mut got, mut want) = (f.clone(), f.clone());
+                late_belt_breach(&p, SEA, None, Some(vec![1; GW * GH]), &m, Some(&open), Causal(causal), &mut got);
+                let mask: Vec<u8> = edifice_pits::flank_mask_from_volcanic_field(&m, GW, GH, wrap)
+                    .iter()
+                    .zip(&open)
+                    .map(|(&k, &o)| if k == edifice_pits::FLANK_CALDERA { k } else if o { edifice_pits::FLANK_NONE } else { edifice_pits::FLANK_FLANK })
+                    .collect();
+                let depth = cartalith_terrain::geology::m_to_norm(orogen::OrogenTuning::default().breach_max_depth_m, SEA, p.peak_m);
+                if causal {
+                    orogen::breach_belt_valleys(GW, GH, wrap, &mut want, &mask, SEA, depth);
+                } else {
+                    orogen::breach_belt_pits(GW, GH, wrap, &mut want, &mask, SEA, depth);
+                }
+                assert!(got == want, "{map:?}: the breach");
+                assert_eq!(f64::from(got[INLAND]) < SEA, largest, "{map:?}: a sea that is not open is filled");
+                seen.insert((if causal { "valleys" } else { "pits" }, bits(&got)));
+            }
+
+            let (mut got, mut want) = (f.clone(), f.clone());
+            dry_active_craters(&p, SEA, Some(&Arc::new(table.clone())), Some(&open), &mut got);
+            edifice_pits::dry_active_craters(GW, GH, world, wrap, &mut want, SEA, largest.then_some(&open), &table);
+            assert!(got == want, "{map:?}: the crater");
+            seen.insert(("crater", bits(&got)));
+        }
+        // The fixture tells the maps apart, or it would hold nothing.
+        for (what, n) in [("flanks", 2), ("pits", 3), ("valleys", 3), ("crater", 3)] {
+            assert_eq!(seen.iter().filter(|s| s.0 == what).count(), n, "{what}");
+        }
+    }
+
+    /// A field by its bits, to be counted among others.
+    fn bits(f: &[f32]) -> Vec<u32> {
+        f.iter().map(|v| v.to_bits()).collect()
+    }
 }

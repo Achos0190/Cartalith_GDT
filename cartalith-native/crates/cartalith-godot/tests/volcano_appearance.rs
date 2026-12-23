@@ -1543,7 +1543,7 @@ fn c5_age_frames() {
             let lith = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea);
             let lakes = render::water_bodies_floored_keep(&ws.field, &ws.rainfall, gw, gh, sea, p.world, None, Some(vt)).classification;
             let pre = GridPrecompute::build(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, sea, p.world, &a, Some(p.map_width_km));
-            let fr = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&ws.volcanic_field, gw, gh);
+            let fr = cartalith_terrain::edifice_pits::EdificeFrame::from_volcanic_field(&ws.volcanic_field, gw, gh, false);
             let fr = if on { fr.with_ages(vt) } else { fr };
             let c = RenderCtx::from_precomputed(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, sea, p.world, p.climate.lat_n, p.climate.lat_s, a.clone(), &pre)
                 .expect("context")
@@ -1600,4 +1600,18 @@ fn a_volcano_over_the_date_line_is_coloured_whole() {
     let rock = |v| volcano_look::ground(&a, v, 0.2, 0.5).rock;
     let (p, q) = (rock(&east), rock(&west));
     assert!((east.p_km[0] - west.p_km[0]).abs() < 1e-5 && (p.0 - q.0).abs() + (p.1 - q.1).abs() + (p.2 - q.2).abs() < 0.1, "{p:?} against {q:?}");
+}
+
+/// Protects (LC-32): the acid lake in a crater over the date line has one pattern: half a hair either side of the line one colour, and the far side
+/// is tinted at all. MUTATION: `h.x` as the pixel's own `x` in `volcano_look::crater_lake`.
+#[test]
+fn a_crater_lake_over_the_date_line_has_one_pattern() {
+    let e = PlacedEdifice { rift_bearing: None, setting: VolcanicSetting::Arc, cx: 1.0, cy: 30.0, r: 20.0, h: 0.3, kind: Some(EdificeKind::Strato), age: 0.0, years: Some(20.0), crater: None };
+    let idx = VolcanoIndex::round(&[e], 96, 64, |_| true);
+    let base = (40.0, 70.0, 120.0);
+    let at = |x: f64, y: f64| volcano_look::crater_lake(&idx, x, y, 0.4, 0.002, base, 1.0);
+    for y in [27.0, 29.5, 31.25, 33.0] {
+        let (p, q) = (at(96.0 - 1e-7, y), at(0.0, y));
+        assert!(p != base && (p.0 - q.0).abs() + (p.1 - q.1).abs() + (p.2 - q.2).abs() < 0.05, "row {y}: {p:?} against {q:?}");
+    }
 }

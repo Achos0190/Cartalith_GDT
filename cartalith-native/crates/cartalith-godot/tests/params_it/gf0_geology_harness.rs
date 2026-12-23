@@ -2748,7 +2748,7 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
     // (`VolcanismParams::fill_edifice_pits`, on in the app): it moves only
     // `field`, after every stage above.
     if p.volc.fill_edifice_pits && p.volc.edifice_model {
-        cartalith_terrain::edifice_pits::fill_edifice_pits(gw, gh, &mut field, &pre.volcanic_field);
+        cartalith_terrain::edifice_pits::fill_edifice_pits(gw, gh, false, &mut field, &pre.volcanic_field);
     }
     // Ruling CU item 1's late belt breach, transcribed from `generate_terrain_inner` (only with the orogen
     // relief on, so only on a `GF0_TODAY` world here). The belt is `orogen_belt_weight`, which the engine
@@ -2839,7 +2839,7 @@ fn late_belt_breach(p: &WorldParams, sea: f64, field: &mut [f32], volcanic_field
     let (gw, gh) = (p.gw, p.gh);
     let tune = cartalith_terrain::orogen::OrogenTuning::default();
     let belt: Vec<u8> = cartalith_engine::orogen_belt_weight(p).iter().map(|&b| u8::from(b >= tune.dissect_pin_below)).collect();
-    let flank = flank_mask_from_volcanic_field(volcanic_field, gw, gh);
+    let flank = flank_mask_from_volcanic_field(volcanic_field, gw, gh, false);
     let n = gw * gh;
     let mut open_sea = vec![false; n];
     let mut stack: Vec<usize> = (0..n)
