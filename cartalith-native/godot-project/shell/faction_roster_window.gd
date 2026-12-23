@@ -3539,12 +3539,9 @@ func _build_stale_chip(parent: Control) -> void:
 	if not stale.has("civ"):
 		return
 	var e: Dictionary = stale["civ"] if stale["civ"] is Dictionary else {}
-	var why := String(e.get("reason", ""))
-	if why.is_empty():
-		why = String(e.get("origin", "an earlier edit"))
 	var chip := Label.new()
 	chip.name = "StaleClaimsChip"
-	chip.text = "Claims may be out of date — %s. CIVIL ▸ Settlements ▸ Recompute civilisation refreshes them and keeps land you painted yourself." % why.replace("_", " ")
+	chip.text = "Claims may be out of date — %s. CIVIL ▸ Settlements ▸ Recompute civilisation refreshes them and keeps land you painted yourself." % EngineBridge.stale_reason(e)
 	chip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chip.add_theme_font_size_override("font_size", DccTheme.FS_SMALL)

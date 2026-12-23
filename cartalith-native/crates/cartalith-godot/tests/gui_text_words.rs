@@ -2,27 +2,21 @@
 //! developer language becomes plain sentences"; `docs/evidence/refactor-r1.5-gui-texts-2026-12-23/README.md`).
 //!
 //! Reads the string literals of the Godot shell's scripts and of the Rust files whose text reaches the screen, joins the
-//! ones that are added together, and fails with file, line and text on each word of [`BANNED`]. Comments, log lines
+//! ones that are added together, and fails with file, line and text on each word of [`WORDS`]. Comments, log lines
 //! (`push_warning`, `print`, ...) and test code are left out. It is a word list, not a style check: a clumsy text passes.
 //! A mutant is any banned word put into a tooltip, and [`tests::the_scan_sees_a_word`] is one that always runs.
 
 use std::path::{Path, PathBuf};
 
-/// Words of the workshop. Each stood in a text before 2026-12-23. `=` in front means "as a whole word", otherwise a part
-/// of a text counts. Case counts, so a name such as "Reference" in a menu title stays possible; a word that can open a
-/// sentence stands here with a capital too.
-const BANNED: &[&str] = &[
-    "the reference", "The reference", "this port", "This port", "=canvas", "=milestone", "Ruling ", "this build", "This build", "=codebase",
-    ".rs", ".gd", "::", "heightfield", "Not built", "not built yet", "Not wired", "Partly built", "Still owed", "unbuilt",
-    "=ported", "GDExtension", "cdylib", "PlanetParams", "a later milestone", "No emission", "engine-side", "O(1)",
-    "SS2.", "2026-", "2025-", "Reference control", "=scrubs", "the shell", "=v3", "no key emitted",
-    "the engine", "The engine", "=raster", "=cdylib", "Dijkstra", "Catmull", "polyline", "=tid", "flow-accumulation", "cascaded",
-    "=marquee", "landmark vocabulary", "the worker thread", "main thread", "in this build", "Inert ", "Cartography ▸",
-];
+/// The words of the workshop, shared with the check over the running app (`_guitext_probe.gd`, leg `say`): each line is a
+/// part of a text; `=` in front means "as a whole word", `!` "the whole text of a button or heading" (one word, which
+/// [`is_text`] takes for a key); `#` starts a remark. Case counts, so a word that can open a sentence stands there twice.
+const WORDS: &str = include_str!("../../../godot-project/tools/gui_banned_words.txt");
 
-/// Words that are developer language when they are the WHOLE text: a button or a heading of one word, which [`is_text`]
-/// takes for a key. Capitals only, so a key such as `"unbuilt"` stays possible.
-const BANNED_ALONE: &[&str] = &["Unbuilt", "Placeholder", "TODO", "Stub", "Unimplemented", "Deprecated"];
+/// The lines of [`WORDS`] that are words: without remarks and blank lines. A space at the end of a line counts.
+fn banned() -> impl Iterator<Item = &'static str> {
+    WORDS.lines().filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
+}
 
 /// Parts of a script whose texts are for us and stand on no screen: the file, where the part starts and where it ends.
 /// `PHONE_ABSENT` holds the ruling behind each command that the phone leaves out.
@@ -107,15 +101,14 @@ fn gd_texts(src: &str) -> Vec<Text> {
     out
 }
 
-/// The banned words in `text`, by [`BANNED`]'s rule.
+/// The banned words in `text`, by [`WORDS`]' rule.
 fn banned_in(text: &str) -> Vec<&'static str> {
-    BANNED
-        .iter()
-        .filter(|w| match w.strip_prefix('=') {
-            Some(whole) => text.split(|c: char| !c.is_alphanumeric()).any(|p| p == whole),
-            None => text.contains(**w),
+    banned()
+        .filter(|w| match (w.strip_prefix('='), w.strip_prefix('!')) {
+            (Some(whole), _) => text.split(|c: char| !c.is_alphanumeric()).any(|p| p == whole),
+            (_, Some(alone)) => text.trim() == alone,
+            _ => text.contains(w),
         })
-        .copied()
         .collect()
 }
 
@@ -128,8 +121,10 @@ fn is_text(t: &str) -> bool {
 fn hits(src: &str) -> Vec<String> {
     let mut out = Vec::new();
     for (line, t) in gd_texts(src) {
-        let mut found = if is_text(&t) { banned_in(&t) } else { Vec::new() };
-        found.extend(BANNED_ALONE.iter().filter(|w| t.trim() == **w));
+        let mut found = banned_in(&t);
+        if !is_text(&t) {
+            found.retain(|w| w.starts_with('!'));
+        }
         if is_text(&t) && names_a_function(&t) {
             found.push("a function's name");
         }

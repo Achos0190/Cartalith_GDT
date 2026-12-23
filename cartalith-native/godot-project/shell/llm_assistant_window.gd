@@ -768,7 +768,7 @@ func _rebuild(keep_transcript: bool = false) -> void:
 	_group_chips.clear()
 	for gname in _group_names():
 		var gn: String = gname
-		var gb := DccWidgets.segment(_groups_flow, gn, func(): _tick_group(gn))
+		var gb := DccWidgets.segment(_groups_flow, String(gn).replace("_", " "), func(): _tick_group(gn))
 		gb.custom_minimum_size.y = maxi(int(gb.custom_minimum_size.y), _field_h())
 		_group_chips[gn] = gb
 		controls["group_" + gn] = gb
@@ -1545,7 +1545,7 @@ func _refresh() -> void:
 		var on: bool = _chosen_groups.has(gn)
 		DccWidgets.set_segment_on(gbtn, on)
 		gbtn.disabled = busy or (not on and _chosen_groups.size() >= MAX_CHOSEN_GROUPS)
-		gbtn.tooltip_text = "At most %d groups; untick one first." % MAX_CHOSEN_GROUPS if gbtn.disabled and not busy else "Open the %s settings for the model." % gn
+		gbtn.tooltip_text = "At most %d groups; untick one first." % MAX_CHOSEN_GROUPS if gbtn.disabled and not busy else "Lets the model change the %s settings." % String(gn).replace("_", " ")
 	(controls["groups_toggle"] as Button).disabled = busy
 	DccWidgets.set_segment_on(controls["groups_toggle"], _groups_flow.visible or not _chosen_groups.is_empty())
 	_input.placeholder_text = PLACEHOLDER_EDIT if _task == "edit" else (PLACEHOLDER_COMMANDS if _task == "commands" else PLACEHOLDER_PROSE)

@@ -67,7 +67,7 @@ func _h() -> Control:
 ## as a wrong picture.
 const STYLES := [
 	["watercolor", "Watercolor", "Pigment pooling, paper granulation and edge blooms."],
-	["contours", "Contour veins", "Constant-width elevation isolines; every fifth is an index line."],
+	["contours", "Contour veins", "Lines of equal height; every fifth is thicker."],
 	["ink", "Ink linework", "Pen outlines on strong landform edges, with hand-drawn weight wobble."],
 	["hachure", "Hachure", "Downslope hatching, denser and darker on steeper ground."],
 	## Relabelled from "Cel / toon" 2026-09-27: this slider is the reference's
@@ -1229,8 +1229,8 @@ const APPEARANCE_HELP := {
 	"relief_ambient": "Floor of the light curve -- how bright fully-shadowed ground stays.",
 	"relief_gain": "Gain of the light curve, above the ambient floor.",
 	"detail_macro_weight": "Weight of the broad relief silhouette in the shading blend -- the same multidirectional hillshade the Relief & light group above lights.",
-	"detail_meso_weight": "Weight of the same hillshade at a smoothed, coarser scale -- keeps large landforms legible once the macro band starts responding to per-cell noise.",
-	"detail_micro_weight": "Weight of a per-pixel high-frequency jitter of the macro band -- fine surface grain, distinct from the sheet's paper grain, which textures colour rather than light.",
+	"detail_meso_weight": "How strongly the shading follows the large shapes of the land, so that mountains and valleys stay clear.",
+	"detail_micro_weight": "Adds fine grain to the shading. The grain of the paper is another setting.",
 	"ao_strength": "Darkens enclosed valleys and gorges that see less sky.",
 	"ao_radius_frac": "How wide the occlusion samples, as a share of map width -- a basin scale, not a pixel scale.",
 	"svf_strength": "Darkens places where high ground hides much of the sky, such as narrow gorges. Ambient occlusion works on hollows instead, so a wide basin and a gorge react differently.",
@@ -1238,7 +1238,7 @@ const APPEARANCE_HELP := {
 	"paper_strength": "A paper background: fibres, ageing and a warm tint.",
 	"paper_grain": "Amplitude of the sheet's fibre and laid lines.",
 	"paper_mottle": "Amplitude of the broad ageing/staining blotches, at sheet scale.",
-	"paper_wash": "How far the colour is muted toward a paper-coloured grey of the same luminance. Costs chroma only, never relief or biome legibility.",
+	"paper_wash": "How far the colours fade toward the grey of paper. Light and dark stay, so relief and biomes stay clear.",
 	"stipple_strength": "Forest stippling -- canopy texture driven by the real canopy fraction, applied zero-mean so the forest gains texture without darkening.",
 	"border_width_frac": "Width of the plate frame (bare-paper margin plus neatlines), as a share of map width. 0 removes the frame.",
 	"litho_strength": "How far bare rock takes the colour of its rock type. No effect on a world whose file holds no rock types.",

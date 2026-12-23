@@ -1978,7 +1978,7 @@ func _animal_entry_field(parent: Control, species: String) -> void:
 		func(i: int):
 			_animal_entries[species] = ids[i]
 			_plan_value_changed(true),
-		"Which Travel Library definition this species' capacity, speed, fodder, water and terrain table come from. A stock entry means the built-in figures; a custom one re-plans the journey from its own.")
+		"Which animal of the Travel library is used: its load, speed, food, water and terrain. Choosing another plans the journey again.")
 	ob.custom_minimum_size.y = 22
 	if String(_library_row(_library_animals, current).get("origin", "")) == "custom":
 		ob.add_theme_color_override("font_color", DccTheme.c("accent"))
@@ -4098,7 +4098,7 @@ func _tool_options_build(row: HBoxContainer) -> void:
 	var reroute_btn := DccWidgets.action(row, "re-route for %s…" % transport, _reroute_journey)
 	reroute_btn.disabled = count == 0
 	## Backed by `_jpRerouteForMode`; the straight-line fallback it refuses is what `route_commit` tolerates.
-	reroute_btn.tooltip_text = "Re-paths this committed route's two endpoints under the domain %s implies (sea / river / land), and refuses an unreachable answer rather than drawing a straight-line fallback." % transport
+	reroute_btn.tooltip_text = "Finds the way again between the two ends of this route, for %s. When there is no way, the route stays as it is." % transport
 	var trim_text := "⇧ drag spine to trim · ⌥ click isolates a stage"
 	if _trim.x > 0.0 or _trim.y < 1.0:
 		trim_text = "trimmed %d–%d%% · click the spine outside the range to clear" % [roundi(_trim.x * 100.0), roundi(_trim.y * 100.0)]
@@ -4106,7 +4106,7 @@ func _tool_options_build(row: HBoxContainer) -> void:
 	row.add_child(DccTheme.spacer())
 	var save_btn := DccWidgets.action(row, "save journey", _save_journey)
 	save_btn.disabled = count == 0
-	save_btn.tooltip_text = "Names this route + party form and adds it to the Journeys list in the left dock. File ▸ Save project writes that list into the archive as entities/journeys.json and reopening the project restores it -- it is not lost when the app closes. One real limit: this list stores a route INDEX, so generating a new world clears it rather than pointing it at routes that no longer exist. The saved journey itself is kept: it is re-snapped onto the new world and its party still shows on the map at the timeline's date (dropped only if its start or end settlement no longer exists)."
+	save_btn.tooltip_text = "Gives this route and party a name and adds them to the Journeys list in the left dock. The list is saved with the project. A new world clears the routes in it. The journey itself stays: it is fitted to the new world, unless its first or last settlement is gone."
 	var export_btn := DccWidgets.action(row, "export table", _export_stage_table)
 
 # ================================== Journeys list / save (JP-06, JP-08) ====

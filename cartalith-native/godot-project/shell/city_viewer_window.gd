@@ -1357,10 +1357,10 @@ func _rebuild_side() -> void:
 	if not worship.is_empty():
 		_swatch(leg, DRAW.WORSHIP_ROOF, "Place of worship",
 			"%s: %s." % [_worship_label(worship[0]),
-				String((worship[0] as Dictionary).get("prov", ""))])
+				plain_source(String((worship[0] as Dictionary).get("prov", "")))])
 	_swatch(leg, lk.STREET if map_look else DRAW.FILL_PRIMARY, "Primary streets",
 		"The main streets.")
-	_swatch(leg, lk.STREET if map_look else DRAW.FILL_OTHER, "Streets and lanes", "Organic growth (grow).")
+	_swatch(leg, lk.STREET if map_look else DRAW.FILL_OTHER, "Streets and lanes", "The smaller streets.")
 	_swatch(leg, DRAW.DISTRICT_FILL["market"], "District tints",
 		"Market, burgher, artisan, riverside craft, harbour, suburb and farming districts, and the " +
 		"poor quarter outside the wall. Each has its own colour.")
@@ -1381,8 +1381,8 @@ func _rebuild_side() -> void:
 	_field(sec, "Population", str(int(_settlement.get("population", 0))))
 
 	var site := DccWidgets.section(_info, "Site")
-	_field(site, "Site kind", String(_layout.get("site_kind", "—")))
-	_field(site, "Market placed by", String(_layout.get("market_prov", "—")))
+	_field(site, "Site kind", String(_layout.get("site_kind", "—")).replace("riverthrough", "a river through the town"))
+	_field(site, "Market placed by", plain_source(String(_layout.get("market_prov", "—"))))
 	_field(site, "Real map water", "yes" if _layout.get("uses_real_water", false) else "no — synthetic")
 	_field(site, "Real map relief", "yes" if _layout.get("uses_real_terrain", false) else "no — synthetic hills")
 	_field(site, "Box", "%.0f × %.0f m" % [float(_layout.get("wm", 0)), float(_layout.get("hm", 0))])
@@ -1461,6 +1461,12 @@ func _rebuild_side() -> void:
 			host.phone_fit(self, 1.0)
 
 
+## `text` of the town generator without the sources at its end, such as "Refs: M-REG-6, lit. review §4." or "(harbour-city
+## family, lit. review §4-5)". The texts themselves are held by golden tests, so they are cut where they are shown.
+static func plain_source(text: String) -> String:
+	return RegEx.create_from_string(" ?Refs: .*$| ?\\([^()]*(lit\\. review|M-[A-Z]{3}-\\d)[^()]*\\)").sub(text, "", true)
+
+
 ## `§ TOWN PLAN` -- Ruling J (owner, 2026-09-12): *"a menu to modify city types
 ## and be able to regenerate a specific settlement at will."*
 ##
@@ -1536,7 +1542,7 @@ func _build_town_plan() -> void:
 	var w_ob := DccWidgets.choice(sec, "Walls", ["Auto", "No fortifications", "Fortified"],
 		0 if walls < 0 else (1 if walls == 0 else 2),
 		func(i: int): _set_walls(-1 if i == 0 else (0 if i == 1 else 1)),
-		"Auto is _umWallSpec's verdict. The venus profile is meant to be unwalled; set No fortifications for it.")
+		"Auto follows the size, threat and wealth of the place. A town of the venus style is meant to have no wall: choose No fortifications.")
 	_fit_column(w_ob)
 
 	var variant := int(d.get("variant", 0))

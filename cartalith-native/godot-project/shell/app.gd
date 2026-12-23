@@ -3326,7 +3326,7 @@ func _refresh_status_mid() -> void:
 		return
 	var parts := PackedStringArray()
 	if _mid_stage != "":
-		parts.append("last pass %s" % _mid_stage)
+		parts.append("last stage %s" % _mid_stage)
 		## Only alongside a stage, and only once the run that produced it has
 		## actually settled. `last_generate_ms` is written by
 		## `EngineBridge._finish()` right as a run ends (`engine_bridge.gd:515`/
@@ -3462,12 +3462,9 @@ func refresh_staleness() -> void:
 	var names := PackedStringArray()
 	var reason := ""
 	for stage in stale:
-		names.append(String(stage))
+		names.append(String(EngineBridge.STALE_STAGES.get(stage, stage)))
 		if reason.is_empty():
-			var e: Dictionary = stale[stage]
-			reason = String(e.get("reason", ""))
-			if reason.is_empty():
-				reason = String(e.get("origin", ""))
+			reason = EngineBridge.stale_reason(stale[stage])
 	set_status("stale", "out of date: %s — %s" % [" · ".join(names), reason], "stale")
 	## Only offered on a binary that can act on it: an older extension answers
 	## `stale_stages()` and not this, and a button that silently does nothing is

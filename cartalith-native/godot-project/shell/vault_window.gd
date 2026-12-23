@@ -5562,10 +5562,8 @@ func _build_overview() -> void:
 func _build_pick_entity() -> void:
 	var sec := DccWidgets.section(_body, "Attach or create a note")
 	DccWidgets.note(sec,
-		"Pick a settlement, province or continent to open its own Attach and "
-		+ "Create-a-note-from-a-template sections — whether or not it already "
-		+ "has a note linked. An entity's own panel (its Linked notes row) opens "
-		+ "the same place.")
+		"Pick a settlement, province or continent to attach a note to it or to make one from a "
+		+ "template. The row Linked notes in its own panel opens the same place.")
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)

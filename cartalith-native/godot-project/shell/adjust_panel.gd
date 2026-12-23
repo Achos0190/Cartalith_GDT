@@ -94,7 +94,7 @@ const KIND_SHORT := {"levels": "Levels", "curves": "Curves", "hsl": "Hue / Sat /
 const KIND_TIP := {
 	"levels": "Levels: map an input range to an output range with a midtone gamma, per channel. Gamma above 1 brightens the midtones.",
 	"curves": "Curves: a tone curve through control points (input to output, 0 to 255), smoothed so it never overshoots. Applied to each channel.",
-	"hsl": "Hue / Saturation / Lightness in OkLCh: hue rotates without shifting perceived lightness; saturation scales chroma; lightness lifts or lowers.",
+	"hsl": "Hue changes the colour without making it lighter or darker; Saturation makes it stronger or weaker; Lightness makes it lighter or darker.",
 	"gradient_map": "Gradient map: replace each colour by this gradient sampled at its brightness. Drag stops, click the bar to add one, drag one off to delete it.",
 }
 

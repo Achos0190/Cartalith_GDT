@@ -204,7 +204,7 @@ func _build_list(parent: Control, types: Array) -> void:
 	DccWidgets.action(sec, "+ New type", func():
 		_selected_id = SettlementTypeStore.new_type("New type")
 		_rebuild())
-	DccWidgets.note(sec, "Types live in the project file, not preferences.")
+	DccWidgets.note(sec, "These types are saved in the project.")
 
 
 # -- Detail ---------------------------------------------------------------------
@@ -366,7 +366,7 @@ func _build_faction_defaults_link(parent: Control) -> void:
 		hide()
 		app.open_faction_roster(-1, "identity"))
 	link.name = "FactionDefaultsLink"
-	link.tooltip_text = "Opens the Factions window on its Identity tab, where each faction's Default settlement type is chosen. A faction left on None behaves exactly as today."
+	link.tooltip_text = "Opens the Factions window on its Identity tab, where each faction's standard settlement type is chosen. None means no type."
 
 
 ## Releases keyboard focus if it sits inside this window's body, which fires the

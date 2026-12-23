@@ -545,7 +545,7 @@ func _ensure_domain_row() -> void:
 		c.text = String(QuickBarRing.DOMAIN_NAMES.get(dom, dom))
 		c.focus_mode = Control.FOCUS_ALL
 		c.add_theme_font_size_override("font_size", DccTheme.FS_SMALL)
-		c.tooltip_text = "Show the selected pin while the %s domain is active. A pin must stay in at least one domain." % String(QuickBarRing.DOMAIN_NAMES.get(dom, dom))
+		c.tooltip_text = "Show the selected pin in the %s workspace. A pin must stay in at least one of them." % String(QuickBarRing.DOMAIN_NAMES.get(dom, dom))
 		c.toggled.connect(func(on: bool): _on_domain_toggled(String(dom), on))
 		_touch_floor(c)
 		_dom_row.add_child(c)

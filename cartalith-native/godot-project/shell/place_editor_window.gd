@@ -1981,7 +1981,7 @@ func _build_layout(parent: Control, s: Dictionary) -> void:
 	DccWidgets.note(net, "The length of each kind of street.")
 
 	# -- Stages that ran --------------------------------------------------------
-	var stages_grp := DccWidgets.group(sec, "Stages that ran", true)
+	var stages_grp := DccWidgets.group(sec, "Steps of the town plan", true)
 	for stage in (l.get("stages", PackedStringArray()) as PackedStringArray):
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
@@ -1991,22 +1991,21 @@ func _build_layout(parent: Control, s: Dictionary) -> void:
 	DccWidgets.note(stages_grp, "What each step of the town plan made.")
 
 	# -- Substrate flags --------------------------------------------------------
-	var sub_grp := DccWidgets.group(sec, "Substrate flags", true)
+	var sub_grp := DccWidgets.group(sec, "Water and land", true)
 	for row_data in [
-		["uses_real_water", "real" if bool(l.get("uses_real_water", false)) else "synthetic"],
-		["uses_real_terrain", "real" if bool(l.get("uses_real_terrain", false)) else "synthetic"],
-		["market_prov", String(l.get("market_prov", "?"))],
+		["Water", "real" if bool(l.get("uses_real_water", false)) else "synthetic"],
+		["Land", "real" if bool(l.get("uses_real_terrain", false)) else "synthetic"],
+		["Market", CityViewerWindow.plain_source(String(l.get("market_prov", "?")))],
 	]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		row.add_child(DccTheme.mono_label(String(row_data[0]), "text_dim", DccTheme.FS_TINY))
 		row.add_child(DccTheme.mono_label(String(row_data[1]), "text", DccTheme.FS_SMALL))
 		sub_grp.add_child(row)
-	DccWidgets.note(sub_grp, "Whether the generator used this world's real water and terrain, or "
-		+ "fell back to a synthetic stand-in. A layout built on a fallback is a different claim.")
+	DccWidgets.note(sub_grp, "Real: the town plan follows the water and land of this world. Synthetic: it was drawn on made-up ground.")
 
 	# -- Inputs and Rules link out -----------------------------------------------
-	var in_grp := DccWidgets.group(sec, "Inputs -- and where they really live", true)
+	var in_grp := DccWidgets.group(sec, "What the town plan uses", true)
 	DccWidgets.note(in_grp, "The town plan uses Population and Age. Change them on the Overview tab.")
 	var rules := DccWidgets.action(in_grp, "Generation rules… ↗", func(): app.generation_rules_window.open())
 	rules.tooltip_text = "Opens the Generation rules window, with rules for the town plans of the whole world. Rules for one settlement are in the City Viewer ▸ Town plan."
@@ -2804,7 +2803,7 @@ func transfer_settlement(index: int, to: int, on_done: Callable = Callable(),
 	if cells <= 1 and not loses_capital:
 		_do_polity_move(index, to, on_done, editor_bound)
 		return
-	var dlg := DccWidgets.confirm(PopoutHost.dialog_host(app, self), "Move polity?", _polity_confirm_text(pv), "Move",
+	var dlg := DccWidgets.confirm(PopoutHost.dialog_host(app, self), "Move to another faction?", _polity_confirm_text(pv), "Move",
 		func(): _do_polity_move(index, to, on_done, editor_bound),
 		func(): _polity_done(on_done), POLITY_CONFIRM_W)
 	## Desktop only (the phone form puts the text in a wrapping `modal_prose`

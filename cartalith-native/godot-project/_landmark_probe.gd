@@ -236,7 +236,7 @@ func _ready() -> void:
 			civ_blob.find("landmark_kinds()") >= 0
 			or civ_blob.find("Landmarks are not available") >= 0, true)
 		_ok("hand-stamped icons are still signposted",
-			civ_blob.find("Cartography ▸ Assets & landmarks") >= 0, true)
+			civ_blob.find("CARTO ▸ Icons") >= 0, true)
 		_ok("...and it drew no row it could not back", live_rows_dict.size(), 0)
 	else:
 		_ok("a row per live kind", live_rows_dict.size(), live_kinds.size())

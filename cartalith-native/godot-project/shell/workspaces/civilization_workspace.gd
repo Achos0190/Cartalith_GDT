@@ -2377,7 +2377,7 @@ func _fill_factions(parent: Control) -> void:
 	## tab (FH-3) from the types this window authors.
 	var types_btn := DccWidgets.action(sec, "Settlement types…", func(): app.open_settlement_types())
 	DccWidgets.as_command(types_btn, "settlement_types")
-	types_btn.tooltip_text = "Named bundles (kind, specialisation, traits, walls, age policy) the settlement tool applies on drop. Each faction's default type is picked in Factions > Identity. A faction left on None behaves exactly as today."
+	types_btn.tooltip_text = "Types you make yourself, with a size, trade, traits, walls and age. The Settlement tool gives them to a place you drop. Each faction's standard type is chosen in Factions ▸ Identity; None means no type."
 
 	_fill_city_states(parent)
 
@@ -2727,15 +2727,17 @@ func _refresh_staleness() -> void:
 		return
 	var civ: Dictionary = bridge.stale_stages().get("civ", {})
 	if civ.is_empty():
-		_recompute_badge.text = "Up to date -- nothing has changed under it since the last recompute."
+		_recompute_badge.text = "Up to date: nothing has changed since it was worked out."
 		return
-	var reason := String(civ.get("reason", ""))
-	if reason.is_empty():
-		reason = String(civ.get("origin", "an edit"))
-	var scope := ""
-	if int(civ.get("tiles", 0)) > 0:
-		scope = " over %d tiles" % int(civ.get("tiles", 0))
-	_recompute_badge.text = "Stale%s -- %s. Recompute to catch it up." % [scope, reason]
+	_recompute_badge.text = "Out of date: %s. Press Recompute civilisation." % EngineBridge.stale_reason(civ)
+
+## The readable label of `key` in one of the engine's vocabularies (`[{key, label, ...}]`), or the key itself without its
+## underscores when the list does not have it: never a name from the code.
+static func _vocab_label(vocab: Array, key: String) -> String:
+	for v in vocab:
+		if String((v as Dictionary).get("key", "")) == key:
+			return String(v.get("label", key))
+	return key.replace("_", " ")
 
 ## The button's own progress affordance. `recompute_civilisation` is a
 ## synchronous engine call with no progress signal to subscribe to, so the
@@ -2979,11 +2981,10 @@ func _build_pop_estimate(parent: Control) -> void:
 	## area follows `Preferences ▸ Units` through `DccUnits.format_area`, which
 	## groups thousands the same way with the same separator.
 	DccWidgets.note(parent,
-		"Land sustains ≈ %s people over %s of land; %s actually live in settlements (%.1f%%). "
+		"The land can feed about %s people on %s of land; %s live in settlements (%.1f%%). "
 		% [FactionRosterWindow._thousands(sustains), DccUnits.format_area(float(land)),
 			FactionRosterWindow._thousands(settled), pct]
-		+ "Σ agrarian density × cell area over land -- the ceiling settlement nuclei are sized "
-		+ "against, not a target.")
+		+ "The first number is the most there can be, not a goal.")
 	_build_regional_population(parent)
 
 ## `PARITY_AUDIT.md` §23 F13: `civ_regional_population` (`estimateRegionalDensityKm2`
@@ -3309,7 +3310,7 @@ func _settlement_row(parent: Control, data: Dictionary, index: int) -> void:
 	var edit := DccWidgets.action(row, "✎", func():
 		_selected_index = index
 		app.open_place_editor(index))
-	edit.tooltip_text = "Open the place editor (name, class, polity, population, economy, traits, history, delete)."
+	edit.tooltip_text = "Open the place editor (name, class, faction, population, economy, traits, history, delete)."
 	parent.add_child(row)
 
 # -- Population -----------------------------------------------------------
@@ -3637,7 +3638,7 @@ func _knowledge_row(parent: Control, kind: String, entity_id: int, label: String
 	var text := label + (" — " + detail if detail != "" else "") + mark
 	var b := DccWidgets.action(parent, text, func(): app.open_vault(kind, entity_id, label))
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.tooltip_text = "Open the Markdown vault panel scoped to %s." % label
+	b.tooltip_text = "Open the Markdown vault for %s." % label
 
 
 # -- Culture ----------------------------------------------------------------
@@ -5776,10 +5777,8 @@ func _lm_types(parent: Control, kinds: Array, st: Dictionary, funnels: Dictionar
 			unbuildable += 1
 
 	DccWidgets.note(sec,
-		"%d types in %d families. The four classes are a badge on the row and a "
-		% [kinds.size(), fams.size()]
-		+ "filter, not a second tree -- a waterfall is Physical by family and "
-		+ "regional by class, and those are different questions.")
+		"%d kinds in %d families. The class, such as local or regional, says how far a landmark is known; you can filter on it."
+		% [kinds.size(), fams.size()])
 
 	## §9.3 asked for the viewshed GAP to show on the row. There is no gap now:
 	## `landmark.rs`'s `Derived::vis` (M7) is read by Fort, Watchtower, Fortified
@@ -5866,9 +5865,7 @@ func _lm_types(parent: Control, kinds: Array, st: Dictionary, funnels: Dictionar
 		DccWidgets.as_command(arm_all, "lm_arm_all_" + str(f), "Arm all: %s landmarks" % title,
 			"A bulk switch for one landmark family, made from the families this world has, so it cannot be pinned; it runs from search.")
 		arm_all.tooltip_text = (
-			"Arms every buildable type in this family at its retained cap, or at "
-			+ "its default where it has never been set. Thirteen detents six times "
-			+ "is not the way to turn a family on.")
+			"Turns on every kind in this family, with the number you last chose or else the standard one.")
 		var arm_none := DccWidgets.chip(bulk, "off", func(): _lm_bulk(f, false))
 		DccWidgets.as_command(arm_none, "lm_arm_none_" + str(f), "Arm none: %s landmarks" % title,
 			"A bulk switch for one landmark family, made from the families this world has, so it cannot be pinned; it runs from search.")
@@ -5917,9 +5914,7 @@ func _lm_type_row(parent: Control, kind: Dictionary, st: Dictionary,
 		## The engine's own per-type reason (`LandmarkKindSpec::not_built`).
 		tip += " Not placed by the generator. " + _lm_not_built_why(kind)
 	else:
-		tip += (" Drag to the zero stop to disarm; the cap is kept and the row "
-			+ "says what it was. The track is a 1-2-3-5 ladder, not a linear "
-			+ "0-200 count.")
+		tip += " The slider sets how many there may be at most, from 0 to 200. At 0 none are placed; the row remembers your last number."
 
 	var parts := DccWidgets.slider(parent, label, 0.0, float(LM_LADDER.size() - 1),
 		1.0, float(rung), "", func(v: float): _lm_on_cap(key, v), tip,
@@ -6125,9 +6120,7 @@ func _lm_last_run(parent: Control) -> void:
 	var hand := DccWidgets.group(sec, "placed by hand", false)
 	var icons: Array = bridge.icon_list() if bridge != null and bridge.has_method("icon_list") else []
 	DccWidgets.note(hand,
-		"%d icon(s) stamped on the map by hand. They are annotation, not " % icons.size()
-		+ "entities: no causal chain, no emergent importance, and never counted "
-		+ "into a family above.")
+		"%d icon(s) placed on the map by hand. They are only pictures and do not count as landmarks." % icons.size())
 	var go := DccWidgets.action(hand, "Place an icon → CARTO ▸ Icons",
 		func(): app.select_domain_category("cartography", "Icons"))
 	go.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -6777,9 +6770,7 @@ func _lm_refresh_stale() -> void:
 	var stages: Dictionary = bridge.stale_stages()
 	var civ: Dictionary = stages.get("civ", {})
 	if not civ.is_empty():
-		var why := String(civ.get("reason", ""))
-		if why.is_empty():
-			why = String(civ.get("origin", "an edit"))
+		var why := EngineBridge.stale_reason(civ)
 		_lm_stale_note.text = ("Settlements and roads are out of date (%s), and landmarks are placed by them. " % why
 			+ "Press Settlements ▸ Recompute civilisation first.")
 		return
@@ -7221,9 +7212,8 @@ static func garrison_row(g: Dictionary, cursor: int) -> Dictionary:
 	## Ruling GI: in a world with no faction the figure is the settlement's own (`loose`), not a share.
 	if g.has("garrison") and bool(g.get("loose", false)):
 		return {"value": _head(float(g["garrison"])), "ok": true,
-			"why": ("Read at %s. Its own garrison: there are no factions, so no faction army is split; "
-				+ "this is the standing army the manpower model gives a polity of this one settlement "
-				+ "Where it is quartered, not a deployment.") % when}
+			"why": ("For %s. This place has no faction, so it keeps a garrison of its own. "
+				+ "It says where the soldiers live, not where they fight.") % when}
 	if g.has("garrison"):
 		return {"value": _head(float(g["garrison"])), "ok": true,
 			"why": ("Read at %s. %.1f%% of its faction's standing army of %s, by population, "
@@ -7329,9 +7319,8 @@ func _fill_loose_garrisons(sec: Control, places: Array) -> void:
 	for pd in mine:
 		total += int((pd as Dictionary)["garrison"])
 	DccWidgets.note(sec,
-		"No factions: every settlement is loose and keeps its own garrison, the standing army "
-		+ "the manpower model gives a polity of that one settlement. There are no faction armies, "
-		+ "levies or wars.")
+		"No factions: every settlement stands alone and keeps its own garrison. There are no "
+		+ "faction armies, levies or wars.")
 	var g := DccWidgets.group(sec, "Loose settlements -- %s in %d places" % [_head(float(total)), mine.size()], false)
 	for p in mine:
 		var pd: Dictionary = p
@@ -7477,17 +7466,12 @@ func _fill_manpower(parent: Control, factions: Array) -> void:
 			100.0 * float(m.get("fiscal_extraction_efficiency", 0.0)),
 			100.0 * float(m.get("professionalization", 0.0)),
 			float(m.get("logistics_capacity", 0.0))])
-		n.tooltip_text = ("Ag-tech %s · government %s. State capacity %.2f, the "
-			+ "term both extraction and professionalisation scale from. Ecological "
-			+ "factor %.2f -- how well this faction's own territory feeds the "
-			+ "people on it RELATIVE TO THE WORLD'S (1.0 = the world's own land "
-			+ "per person, so the map's scale drops out), and the reason "
-			+ "geography moves the answer at all: below 1 it cuts the standing "
-			+ "army's budget in proportion; above 1 it adds no revenue but feeds "
-			+ "a larger field army on the march, up to 90%% of the levy. "
-			+ "A soldier costs the treasury "
-			+ "%.2f subsistence-equivalents at this agricultural labour ratio.") % [
-			String(m.get("ag_tech", "?")), String(m.get("government", "?")),
+		n.tooltip_text = ("Farming: %s. Government: %s. The state can use %.2f of what it could at most; taxes and "
+			+ "trained soldiers follow from that.\n\nThe land feeds its people %.2f times as well as the "
+			+ "world on average. Below 1 the standing army is smaller by that much; above 1 more soldiers "
+			+ "can be fed on campaign, up to 90%% of the levy.\n\nOne soldier costs what %.2f people need to live.") % [
+			_vocab_label(bridge.civ_ag_tech_vocabulary(), String(m.get("ag_tech", "?"))),
+			_vocab_label(bridge.civ_government_vocabulary(), String(m.get("government", "?"))),
 			float(m.get("state_capacity", 0.0)), float(m.get("ecological_factor", 0.0)),
 			float(m.get("soldier_upkeep", 0.0))]
 		n.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -7498,14 +7482,9 @@ func _fill_manpower(parent: Control, factions: Array) -> void:
 	## reader can disagree with, next to the government that produced it.
 	var civ := DccWidgets.group(sec, "Who the bands are measured against", false)
 	DccWidgets.note(civ,
-		"The era percentages are shares of the CITIZEN / FREE population, not "
-		+ "of the total -- the specification's own Republican Rome figure is "
-		+ "quoted as \"17-29 % of its citizen population\". That body is a "
-		+ "government's own share (a kin-based chiefdom counts nearly everyone; "
-		+ "a slave-holding empire counts a minority), widened as a society "
-		+ "leaves agriculture behind, since serfdom and slavery are agrarian "
-		+ "institutions. It sets no headcount above -- only what they are a "
-		+ "percentage of.")
+		"These percentages are shares of the free citizens, not of all people. How many are free "
+		+ "follows from the government: nearly everyone in a chiefdom, a minority in an empire with "
+		+ "slaves, and more as fewer people farm. The numbers of soldiers above do not change with it.")
 	for r in rows:
 		var d: Dictionary = r
 		var m: Dictionary = d.get("manpower", {})
@@ -7521,10 +7500,8 @@ func _fill_manpower(parent: Control, factions: Array) -> void:
 			100.0 * float(m.get("emergency_citizen_share", 0.0)),
 			String(m.get("era_mobilization_verdict", "?")),
 			String(m.get("era", "?"))])
-		n.tooltip_text = ("Government %s. Bands: standing %.1f-%.1f%%, "
-			+ "mobilization %.0f-%.0f%%. Against TOTAL population the same two "
-			+ "figures would read %.2f%% and %.1f%%, which is the reading the "
-			+ "first build of this model used.") % [
+		n.tooltip_text = ("Government: %s. Usual for its time: a standing army of %.1f-%.1f%% and a levy of %.0f-%.0f%% "
+			+ "of the free citizens. Of all people, this faction has %.2f%% and %.1f%%.") % [
 			String(m.get("government", "?")).replace("_", " "),
 			100.0 * float(m.get("era_standing_lo", 0.0)),
 			100.0 * float(m.get("era_standing_hi", 0.0)),

@@ -34,6 +34,7 @@ The full list, screen by screen, is further down. "Before" is what the app said 
 | Preferences ▸ Lighting rig defaults for new worlds | Light for new worlds |
 | In that menu: Use the engine's own rig | Use the app's own light |
 | CARTO ▸ Layers ▸ Terrain raster | Terrain layers |
+| Preferences ▸ Performance ▸ CPU worker threads | Processor threads |
 | Data ▸ … in older texts; Civilization ▸ … and Cartography ▸ … | Records ▸ …; CIVIL ▸ … and CARTO ▸ …, as the menus are called |
 
 **Gone, because it did nothing** (each has a row in the work list, so it can come back; except Route cost, which the layer Travel cost already shows)
@@ -88,7 +89,21 @@ control that did nothing is gone. The owner reads the part above and the table a
 
 **Found while reading the 556 plain-language rows that no script had picked out** (all were read once): five texts had changed their meaning.
 They said that rivers are worked out again after a sculpt, a fjord carve, a droplet erosion or Recompute. What is worked out again is the flow of water and the
-climate; the rivers on the map keep their course (`recompute_stale`'s own doc). They say that now. Nothing else misleads.
+climate; the rivers on the map keep their course (`recompute_stale`'s own doc). They say that now.
+
+## Third round, after the recheck (same README, from "Recheck")
+
+- **The owner's part**: Clear places & routes stands under Populate; the menu "Lighting rig defaults for new worlds" is now **Light for new worlds**
+  and the row gives the true old name; Route cost has no row in the work list and none is needed; world file, EPSG and MBTiles are explained.
+- **Every text the running app holds** is now collected by `_guitext_probe` (leg `say`: docks, right dock, 24 windows with their tabs, menus with tips,
+  Search; a place is edited first so that the "out of date" lines have a reason) and held against the word list. So the texts that Rust hands over count too.
+  The list is one file, `godot-project/tools/gui_banned_words.txt`, read by the Rust check as well; the probe also catches names from the code
+  (`place_edited`, `buildSite`). Left out: the credits and About, and Generation info, which lists the settings by key.
+- **Rewritten**: the checker's table and about 75 texts more that this collection showed. The reason why something is out of date is a sentence
+  (`EngineBridge.stale_reason`); the sources of the town generator are cut where they are shown (`CityViewerWindow.plain_source`), as golden tests hold the texts.
+- **One of my own faults**: "...a polity of this one settlement Where it is quartered" had lost its full stop in the first round. All texts were searched for the like: no other.
+- **The list**: a text now counts as listed only whole, never by its pieces. The three missing texts are in it.
+- R49 (five drives) and R50 (a sculpted river does not reach the map's rivers; its tip says so) are in `OUTSTANDING_WORK.md`.
 
 ## What disappeared, by screen
 
@@ -147,17 +162,18 @@ the verifier's.
 
 **Pictures** (`pictures/`, desktop, before and after): File ▸ Export ▸ Maps, CARTO ▸ Layers, CARTO ▸ Style, WORLD ▸ Generate, WORLD ▸ Ecology.
 
-## Checks, second round
+## Checks, after the third round (what differs from the second is said)
 
 | Gate | Result |
 |---|---|
-| The list equals the difference: `python tools/listcheck2.py README.md` | old: 1 270 texts only in the old tree, 0 not in the list, and 1 202 cells, 0 not in that tree; new: 1 043 texts, 0 not in the list, and 1 060 cells, 0 not in the tree; **EQUAL**. A row taken out, or one word changed, makes it DIFFERENT |
-| `cargo test -p cartalith-godot -p cartalith-engine` (layering among them) | 2 949 passed, 0 failed, 219 ignored |
-| `tests/gui_text_words.rs`: 57 words, a function's name, six one-word texts; the shell, `map_overlay.gd` and nine places in Rust | green; the checker's nine mutants (`wmut.py`) all red, five of them survived before |
-| `_guitext_probe`: the checker's four legs are in it (three tributaries, 40 places, routes, packaging), and the tip of the river's name | 26 of 26 on desktop, tablet and phone; the checker's seven mutants and one of mine, all red (`tools/mutants.txt`) |
+| The list equals the difference: `python tools/listcheck2.py README.md` | old: 1433 texts and 1365 cells, new: 1241 texts and 1224 cells, none missing, no cell that is not in its tree: **EQUAL**. A text counts only whole |
+| `cargo test -p cartalith-godot -p cartalith-engine -p cartalith-terrain -p cartalith-civ` (layering among them) | 5 187 passed, 0 failed, 252 ignored |
+| `tests/gui_text_words.rs`: the shared list of 86 words and a function's name; the shell, `map_overlay.gd` and nine places in Rust | green; the checker's nine mutants (`wmut.py`) all red, five of them survived before |
+| `_guitext_probe`: the checker's four legs are in it (three tributaries, 40 places, routes, packaging), and the tip of the river's name | 31 of 31 on desktop, tablet and phone, the leg `say` among them (mutant `--mutate say` red); the checker's seven mutants and one of mine, all red (`tools/mutants.txt`) |
 | GT-func | the four `regenerate_kept` / `_unfitted` lines of FX-08 only |
 | GT-has | OK, the same 8 names |
-| Probes whose text changed: `_jump`, `_cartocensus`, `_cv23`, `_lanedfoodshed` headless; `_factionhub`, `_jprestore`, `_legacyimport`, `_m7flat`, `_stage5hud` in a window | pass, but for one line each in `_legacyimport` (39 of 41 quiet points) and `_m7flat` (an azimuth band), both red with the old shell too, and in `_stage5hud` (it wants the number 786,432 with a comma, which Ruling LC item 7 replaced; not compared with the old shell). `_lanebpickers` and the drives in `tools/` were changed by reading only |
+| Probes whose text changed, second round: `_jump`, `_cartocensus`, `_cv23`, `_lanedfoodshed` headless; `_factionhub`, `_jprestore`, `_legacyimport`, `_m7flat`, `_stage5hud` in a window | pass, but for one line each in `_legacyimport` (39 of 41 quiet points) and `_m7flat` (an azimuth band), both red with the old shell too, and in `_stage5hud` (it wants the number 786,432 with a comma, which Ruling LC item 7 replaced; not compared with the old shell). `_lanebpickers` and the drives in `tools/` were changed by reading only |
+| Probes whose text changed, third round: `_cartocensus`, `_lanedfoodshed` headless; `_polity`, `_gf8rock`, `_factionhub` in a window; `_landmark` headless | pass, but for one line in `_landmark` (it wants 7 kinds that look at the line of sight, the engine has 10; no text). `_rdrefresh` and the drives were changed by reading only |
 
 **What the script counts as a text:** a string in the shell, in `map_overlay.gd` or in the crates' `src`, joined over `+`. It leaves out names of nodes and keys (one word) and
 lines for the log. **Not run:** a device, the full suite.
@@ -298,24 +314,29 @@ source, and then it has several rows.
 | File ▸ Validation | F | ordered warning strings | ok · warnings |
 | File ▸ Save, when it fails | F | the engine refused the save | the app could not write the file |
 | File ▸ New world from selection | F | no region selected — arm Region select (R) and drag a marquee on the map | no area marked — choose Region select (R) and drag a rectangle on the map |
+| File ▸ Export ▸ Maps | F | every generated entity as one document — settlements, ways, rivers, territory, provinces | settlements, ways, rivers, territory and provinces in one file |
 | File ▸ Export ▸ World Data | F | whole world · 2K-32K raster · channel atlas | whole world · images from 2K to 32K · data maps |
+| File ▸ Export ▸ GIS / GeoJSON | F | Landmarks placed by the last landmark pass. | Landmarks placed in the last run. |
+| File ▸ Export ▸ GIS / GeoJSON | F | No landmark pass has run in this world, or one ran and placed nothing -- either way there is nothing of this group in the world. | There are no landmarks in this world. |
 | File ▸ Export ▸ GIS / GeoJSON | F | The belief layer has not run. No faith figures exist until it does (Civilisation ▸ Religion), and 0 faiths is a different answer from 'not run' -- the same distinction the Civilisation faith count makes. | Faiths have not been worked out for this world yet. Do that in CIVIL ▸ Religion. |
 | File ▸ Export ▸ GIS / GeoJSON | F | Faiths with at least one adherent, the unaffiliated group excluded -- the same measure as the Civilisation faith count. | Faiths with at least one follower. People without a faith are not counted as one. CIVIL counts them the same way. |
 | File ▸ Import and Export | F | · the Region marquee narrows Export ▸ Maps, not this route | · a marked area counts for Export ▸ Maps, not here |
 | File ▸ Import and Export | F | A touch build has no desktop file manager to open. | The app cannot open a file manager on this device. |
 | File ▸ Export ▸ Maps | F | Export map raster | Export the map as an image |
 | File ▸ Export ▸ Maps | F | whole world · synthesised, not read from the atlas | whole world · drawn new for this export |
+| File ▸ Export ▸ Maps | F | marquee · %d × %d cells | marked area · %d × %d cells |
 | File ▸ Export ▸ Maps | F | %d link(s) · index not built | %d link(s) · list of links not made yet |
 | File ▸ Export ▸ Maps | F | No region marquee is set. Arm the Region select tool (R) and drag one on the map. | No area is marked. Choose Region select (R) and drag a rectangle on the map. |
 | File ▸ Export ▸ Maps | F | No region marquee is set. Arm the Region select tool (R) and drag one on the map. | No area is marked. Choose Region select (R) and drag a rectangle on the map. |
 | File ▸ Export ▸ Maps | F | export failed — no region marquee is set | export failed — no area is marked |
-| File ▸ Export ▸ Maps | F | no region marquee — arm Region select (R) and drag one | no area marked — choose Region select (R) and drag a rectangle |
+| File ▸ Export ▸ Maps | F | no region marquee — arm Region select (R) and drag one | no area marked — use Region select (R) on the map |
 | File ▸ Export ▸ Maps | F | marquee %d × %d cells · %d tiles queued | marked area %d × %d cells · %d tiles queued |
 | File ▸ Export ▸ Print sheet | F | the engine's CMYK profile | the app's own CMYK profile |
 | File ▸ Export map image | F | the engine refused these options | the app cannot make an image with these options |
 | File ▸ Export map image | F | One flat PNG of the whole map, 2K to 32K, with the overlays you pick (settlements down to towns by default), written off the main thread with progress and cancel. | One flat PNG of the whole map, 2K to 32K, with the overlays you pick (settlements down to towns by default). You can keep working, see how far it is, and cancel. |
 | File ▸ New world from selection | F | No region is selected. Arm the Region select tool (R) and drag a marquee on the map -- this resamples that marquee and nothing else. | No area is marked. Choose Region select (R) and drag a rectangle on the map; the new world is made from that area only. |
 | File ▸ New world from selection | F | A generation is running. The engine object belongs to the worker thread until it finishes. | A world is being generated. Wait until it is done. |
+| File ▸ New world | F | Region — a framed area of a world. The map's north and south edge latitudes are set in the Climate stage. X does not wrap. Any aspect ratio is physically fine here. | Region: a part of a world. Set the latitudes of its north and south edges under Climate. The west and east edges do not join. Any shape will do. |
 
 ### Edit
 
@@ -347,7 +368,11 @@ source, and then it has several rows.
 | Edit ▸ Undo | B21 | Nothing to undo. The stack holds up to 5 snapshots of the height field, pushed by Sculpt ▸ Commit to map and by Carve fjords, and is cleared by every Generate (a snapshot of the previous world is the wrong content, and at a different resolution the wrong length). Cost and depth: Preferences ▸ Memory ▸ Undo history. | Nothing to undo yet. |
 | Edit ▸ Undo history | F | Opens the history ledger in the right dock: every committed operation this session, newest first, with the open Sculpt draft above them as its own tier. A row marked ▲ still has a height snapshot and can be reverted to; one marked · happened and cannot be walked back, and says exactly what is not retained; ◼ is a generate or a load, where history starts. Reverting is linear -- it discards everything after the row -- and asks first when it would discard more than one step. | Shows everything you did in this session, newest first. ▲ can be gone back to; · cannot, and says what is missing; ◼ is a generated or opened world, where the history starts. Going back drops everything after that step, and asks first when that is more than one. |
 | Edit ▸ Search | F | Moved into Assets ▸ Landmark types…: its foot button opens Cartography ▸ Labels, where a landmark's label style lives. | Moved into Assets ▸ Landmark types…: its foot button opens CARTO ▸ Labels, where a landmark's label style lives. |
+| Edit ▸ Search | F | Show or hide the node list | Show or hide the list of categories |
+| Edit ▸ Search | F | Show or hide the node list | Show or hide the list of categories |
+| Edit ▸ Search | F | Staleness is reported on WORLD, where the generation graph lives. This domain shows its rail alone, as the design does. | Whether the world is up to date is shown in WORLD. |
 | Edit ▸ Search | F | This parameter has no control in the dock. | This setting has no control. |
+| Edit ▸ Copy | F | The open Sculpt draft has no stamps. Select all is scoped to the active domain, and WORLD's selectable set is that draft's stamp stack. | The sculpt draft has no stamps, and in WORLD those are what Select all selects. |
 | Edit ▸ Search, notes | F | Names only: a query under three characters is not confirmed against the text of a note. Add a letter to search inside the notes too. | Names only: with fewer than three letters the notes themselves are not searched. Add a letter to search inside them too. |
 | Edit ▸ Search, notes | F | Cut short: there are more matches, and notes past the scan limit (%d opened) were not read. Narrow the query. | Not everything is shown: the search stopped after opening %d notes. Type more letters to find the rest. |
 
@@ -402,6 +427,7 @@ source, and then it has several rows.
 | Records ▸ Markdown vault | F | No settlement with tid %d exists in the currently generated world. | Settlement %d is not in the world that is open. |
 | Records ▸ Markdown vault ▸ Remove block | F | These are the bytes that will be removed. Everything else in %s is written back unchanged. | This text will be removed. Everything else in %s stays as it is. |
 | Records ▸ Markdown vault ▸ Remove block | F | Cartalith could not locate the block's markers in %s to show them on their own, so the whole note is above. The removal itself is the engine's, and it takes out only the delimited block for %s. | The Cartalith block in %s could not be shown on its own, so the whole note is above. Only the block for %s is removed. |
+| Records ▸ Markdown vault | F | Pick a settlement, province or continent to open its own Attach and Create-a-note-from-a-template sections — whether or not it already has a note linked. An entity's own panel (its Linked notes row) opens the same place. | Pick a settlement, province or continent to attach a note to it or to make one from a template. The row Linked notes in its own panel opens the same place. |
 | Records ▸ Markdown vault ▸ Index | F | Throws the index away and reads every note again. Only needed if the index was written by an older build that parsed links differently. | Throws the index away and reads every note again. Only needed if an older version of the app made the index. |
 | Records ▸ World data tables | F | Each settlement's own surplus and shortfall against its hinterland. Faction totals (territory, population, food, exports and imports) are under Civilization ▸ Economy ▸ By faction. | Each settlement's own surplus and shortfall against its hinterland. Faction totals (territory, population, food, exports and imports) are under CIVIL ▸ Economy ▸ By faction. |
 
@@ -421,6 +447,7 @@ source, and then it has several rows.
 | Assets ▸ Sprite sheet slicer | F | Choose a sheet, then set the grid. Slicing is non-destructive; the sheet stays loaded for a re-slice. | Choose a sheet, then set the grid. You can cut it again as often as you like. |
 | Assets ▸ Sprite sheet slicer | F | %s decoded in the engine but not for preview | %s can be used, but not shown here |
 | Assets ▸ Landmark types | F | No landmark types -- this version of the app returned no landmark vocabulary; an update is needed to add it. CIVIL ▸ Landmarks says the same thing at greater length. Neither invents a list to fill the gap. | No landmark types: this version of the app has none. An update may add them. |
+| Assets ▸ Landmark types | F | Icons stamped on the map by hand. Annotation, not entities: no causal chain and no emergent importance, so they are never counted into a family above. | Icons you placed on the map by hand. They are only pictures and do not count as landmarks. |
 | Assets ▸ Landmark types | F | → Cartography ▸ Labels. A landmark's icon and label style are presentation and stay where presentation lives; its cap and its spacing are world model and stay in CIVIL. | Opens CARTO ▸ Labels. How many landmarks there are and how far apart is set in CIVIL ▸ Landmarks. |
 
 ### Preferences
@@ -492,8 +519,21 @@ source, and then it has several rows.
 | Preferences ▸ Tiles & LOD ▸ Chunk debug overlay | F | Chunk-debug overlay for the deep-zoom tile pyramid. Draws only while the tiled LOD view is up -- zoom in past the threshold to see it. | For finding faults: shows the tiles the map is made of. Only when zoomed in far enough. |
 | Preferences ▸ Tiles & LOD ▸ Chunk debug overlay | F | The export tile split (File ▸ Export ▸ Maps ▸ Tile grid), dashed over the map -- NOT the chunk overlay above. Draws while the deep-zoom pyramid is down, since the split is taken off the full-resolution grid. | Shows how the map is cut into tiles by File ▸ Export ▸ Maps. Only when not zoomed in far. |
 | Preferences ▸ Tiles & LOD ▸ Refine viewshed | F | Re-runs the landmark pass's visibility analysis at higher fidelity over the part of the map on screen -- a longer, finer horizon and a denser road sample -- and saves the result with the project. The next Run landmark pass reads it for that area only while it is fresh. Sculpting, regenerating, or changing settlements or roads marks it stale and the pass falls back to the coarse result; refine again to renew it. Zoom in first: a view over about four million cells is refused. | Works out more exactly what can be seen from where, for the part of the map on screen. The next landmark run uses it. It is saved with the project, and is out of date after you change the land, settlements or roads. |
+| Preferences ▸ Performance | F | Selects every placed icon and every hand-placed label. Scoped to the active domain -- in WORLD it takes the Sculpt draft's stamps instead. | Selects every placed icon and every hand-placed label. In WORLD it selects the stamps of the sculpt draft instead. |
+| Preferences ▸ Performance | F | Selects every stamp in the open Sculpt draft. Scoped to the active domain -- in CARTO it takes the icons and labels instead. | Selects every stamp in the open Sculpt draft. In CARTO it selects the icons and labels instead. |
+| Preferences ▸ Performance | F | %d of %d slots filled. Opens the Asset library scoped to this family. | %d of %d slots filled. Opens the Asset library at this family. |
+| Preferences ▸ Performance | F | A modal editing name / author / license. The change is saved immediately; the three values above are the same record, read back. | Change the name, author and licence. They are saved at once and shown above. |
+| Preferences ▸ Performance | F | Opens the Journey planner (also the CIVIL rail's Journey planner node, or Shift+J anywhere on the map): party, season, carriage, stages and cost over a drawn route. | Opens the Journey planner (also CIVIL ▸ Journey planner, or Shift+J on the map): party, season, carriage, stages and cost over a drawn route. |
+| Preferences ▸ Performance | F | Opens the Journey planner in its own window and leaves the map live: select a settlement to start, add a stop or end the journey there. Pop out moves the window out of Cartalith's, onto a second screen if you have one. Party, season, carriage, stages and cost over a drawn route; also the CIVIL rail's Journey planner node, or Shift+J anywhere on the map. | Opens the Journey planner in its own window and leaves the map live: select a settlement to start, add a stop or end the journey there. Pop out moves the window out of Cartalith's, onto a second screen if you have one. Party, season, carriage, stages and cost over a drawn route; also CIVIL ▸ Journey planner, or Shift+J on the map. |
+| Preferences ▸ Performance | F | CPU worker threads | Processor threads |
 | Preferences ▸ Performance | F | A generation is running. The engine object belongs to the worker thread until it finishes. | A world is being generated. Wait until it is done. |
 | Preferences ▸ Performance | F | Use the engine's own %.1fx | Use the app's own %.1fx |
+| Preferences ▸ Performance | F | The default, and what this app always did: automatically use the single fastest graphics adapter. Check a device below to override it. | Standard: the app uses the fastest graphics card. Tick one below to choose it yourself. |
+| Preferences ▸ Performance | F | Let Rayon size its own pool, which is one worker per logical core (%d here). What this install has always run; choosing it back is not the same as never having chosen -- it is still stored. | The app chooses: one thread for each processor core (%d here). |
+| Preferences ▸ Performance | F | CPU worker threads | Processor threads |
+| Preferences ▸ Performance | F | Running %d workers now | Now %d threads |
+| Preferences ▸ Performance | F | Running %d workers — %d takes effect at next start | Now %d threads, %d after the next start |
+| Preferences ▸ Performance | F | CPU tile pass | Use the processor |
 | Preferences ▸ Performance | F | Use the engine's own rig | Use the app's own light |
 | Preferences ▸ Performance | F | Lighting rig defaults for new worlds | Light for new worlds |
 | Preferences ▸ Light for new worlds | F | Following the engine | Standard light |
@@ -503,7 +543,9 @@ source, and then it has several rows.
 | Preferences ▸ Performance | F | lighting default %s = %s (next Generate) | light for new worlds: %s = %s (next Generate) |
 | Preferences ▸ Tiles & LOD | F | Deletes this world's %d baked chunk%s (%s), asking first. The same action as Preferences > Memory > Clear caches (all worlds)..., confirmation and all -- one clearer with two entry points, since SS2.5 lists it in both groups. | Deletes this world's %d baked tile%s (%s); asks first. The same as Preferences ▸ Memory ▸ Clear this world's baked tiles…. |
 | Preferences ▸ Memory ▸ Clear this world's baked tiles | F | nothing baked for this world — no cache to clear | nothing to clear: this world has no baked tiles |
+| Preferences ▸ Memory ▸ Clear this world's baked tiles | F | Deletes %d baked chunk%s (%s) for this world. /  / The world itself, its parameters and every edit are untouched -- only the rendered tile pyramid goes, and it can be baked again from WORLD > Finalize. %s | Deletes %d baked map tile%s (%s) of this world. /  / The world, its settings and all your edits stay. %s |
 | Preferences ▸ Memory ▸ Clear this world's baked tiles | F | This world is finalized; clearing releases that lock, because a lock protecting nothing would strand it read-only. | This world is finalized; clearing the tiles unlocks it. |
+| Preferences ▸ Memory ▸ Clear this world's baked tiles | F | cleared %d baked chunk%s (%s) | cleared %d baked tile%s (%s) |
 | Preferences ▸ Tiles & LOD ▸ Refine viewshed | F | Viewshed: stale -- terrain changed | Viewshed: out of date, the land changed |
 | Preferences ▸ Tiles & LOD ▸ Refine viewshed | F | Viewshed: stale -- settlements or roads changed | Viewshed: out of date, settlements or roads changed |
 | Preferences ▸ Tiles & LOD ▸ Refine viewshed | F | Viewshed: stale -- terrain and settlements changed | Viewshed: out of date, the land and the settlements changed |
@@ -620,17 +662,45 @@ source, and then it has several rows.
 | WORLD ▸ World data ▸ Coordinate system | A35 | *Reprojection · needs a decision … (three paragraphs)* | *Note removed* |
 | WORLD ▸ World data ▸ Export GeoJSON | B7 | The reference's #exportGeoBtn. File ▸ Export ▸ GIS / GeoJSON writes coastlines, rivers, settlements, ways and territory as one FeatureCollection. | Writes rivers, settlements, ways, territory and provinces to one GeoJSON file. |
 | WORLD ▸ every setting | F | *Reference control #…. Right-click the row to reset to the engine's default (…).* | *Standard value: …. Right-click to go back to it. (On touch only: Standard value: ….)* |
+| WORLD ▸ Biomes ▸ Rock | F | geology processes are off: erosion does not read rock on this world | erosion does not look at the kind of rock on this world |
+| WORLD ▸ Biomes ▸ Rock | F | river carving is off: generation ran no light erosion pass to repeat | rivers do not carve this world, so there is no erosion to repeat |
+| WORLD ▸ Biomes ▸ Rock | F | the painted window is under 3 cells on an axis | the painted area is less than 3 cells wide or high |
 | WORLD ▸ Terrain ▸ Force lake | F | Force lake needs a Sculpt session, which a world imported from a legacy .zip does not have: that format stores no hydrology and tectonic rasters. Regenerating keeps the imported settlements, labels and icons, but makes the land again by this app's rules, so it can look different. | Force lake is not available here: this project was saved before 24 September 2026 and has no river and plate data. Regenerate to use it; your labels, icons and other work are kept. |
+| WORLD ▸ Terrain ▸ a feature | F | Ridged multifractal. Peak sharpness powers the crests; ruggedness adds billow detail. | A mountain range with sharp ridges. Peak sharpness sets how sharp the crests are; ruggedness adds rough detail. |
+| WORLD ▸ Terrain ▸ a feature | F | Smooth rolling FBM. Softness blends coarse and fine octaves. | Smooth, rolling hills. Softness sets how much small detail they have. |
+| WORLD ▸ Terrain ▸ a feature | F | Terraced FBM mesa. Sets a flat top; terraces quantize the surface. Never lowers existing terrain. | High land with a flat top; terraces cut its slopes into steps. Never lowers the land. |
+| WORLD ▸ Terrain ▸ a feature | F | The one hard-edge tool: a one-sided escarpment. Steepness sets the transition width; the high side is the left of your stroke direction. | A cliff with a hard edge. Steepness sets how sudden it is; the high side is on the left as you draw. |
+| WORLD ▸ Terrain ▸ a feature | F | Inverted ridged carve with steep walls. Meander offsets the centerline. | A deep cut with steep walls. Meander makes it wind. |
+| WORLD ▸ Terrain ▸ a feature | F | Broad U-shaped glacial trough. Gentler and wider than a canyon. | A broad valley as a glacier leaves it. Gentler and wider than a canyon. |
+| WORLD ▸ Terrain ▸ a feature | F | Semi-automatic: carves a bed along your stroke, lowers banks, auto-fills water on commit (locked into riverMask/riverFloor, same as the region-route river tool). Width varies with branch noise; meander wanders the channel. | Cuts a river bed along your stroke and lowers its banks. Meander makes it wind. The rivers that the map draws do not change. |
+| WORLD ▸ Terrain ▸ a feature | F | Radial basin (brush = radius). Lowers a bowl and fills it with water on commit (deposited into lakeMask, same as the Water tool used to); shoreline feathers. | A round lake as large as the brush: lowers a bowl and fills it with water when you commit. |
+| WORLD ▸ Terrain ▸ a feature | F | Broad shallow depression with an FBM floor — endorheic sinks, playas. No outlet, unlike Lake. | A broad, shallow hollow without an outlet, such as a dry basin or a salt flat. It is not filled with water. |
+| WORLD ▸ Terrain ▸ a feature | F | Pulls terrain down toward sea level with a ragged fractal edge — carves bays and beaches. | Lowers the land toward the sea with a ragged edge: bays and beaches. |
+| WORLD ▸ Terrain ▸ a feature | F | Radial cone + crater with ridged flanks. Crater depth carves the summit caldera. | A cone with a crater and ridged slopes. Crater depth sets how deep the crater is. |
+| WORLD ▸ Terrain ▸ a feature | F | Continuous quick touch-up, no preset landform — pick a sub-mode below. Raise/Lower/Smooth follow the drag; Cliff/Ridge/Canyon follow drag direction; Mesa/Volcano stamp once at a tap (a 1-point stroke degenerates to radial distance, so the same geometry serves both interactions). | Quick changes by hand: choose a way below. Raise, Lower, Smooth, Cliff, Ridge and Canyon follow your stroke; Mesa and Volcano make one with a tap. |
 | WORLD ▸ Biomes ▸ Rock | F | the engine refused it. | the app could not do it. |
+| WORLD | F | rivers, lakes, drainage, flow accumulation → 08 Climate, 09 Ecology & biomes | rivers, lakes and the flow of water → 08 Climate, 09 Ecology & biomes |
 | WORLD ▸ Generate | F | The one act: seed, extent, steering, run -- plus the non-seed way in, and the terminal bake. Every parameter in the categories below feeds Generate, and Generate always runs all ten pipeline stages from the start. Hand edits are lighter: a sculpt or fjord carve re-runs only drainage and climate, and the civilisation layer has its own Recompute. | Sets the seed, the size and the main choices, and generates the world. Every setting in the categories below counts when you generate. Smaller changes are quicker: after a sculpt or fjord carve only the flow of water and the climate are worked out again, and the civilisation has its own Recompute. |
+| WORLD ▸ Terrain | F | Water and ice over the finished surface: what they cut into it, and the rivers, lakes, drainage and flow accumulation that come out. | Water and ice over the finished surface: what they cut into it, and the rivers and lakes that come out. |
+| WORLD ▸ Terrain | F | Readouts over the finished world: the field browser, the GeoJSON export, and the coordinate frame both are written in. | Look at the world's data, export it as GeoJSON, and see how its map is measured. |
 | WORLD ▸ Terrain | F | Height molding by hand, over the current surface. Elevation, slope, curvature and relief are readable as analysis fields -- Cartography ▸ Layers ▸ Data overlays. | Shape the land by hand. To see height, slope and relief as colours: CARTO ▸ Layers ▸ Data overlays. |
+| WORLD | F | An imported heightmap replaces the generated surface, and tectonics are inferred from it rather than kept -- which is why both rows above open the same import: one pass performs both. | An imported heightmap replaces the land, and the plates are worked out from it. Both buttons above open the same import. |
+| WORLD ▸ World data ▸ Coordinate system | F | %s. Origin is the north-west cell; X runs east, Y runs south, and the GeoJSON export flips Y so north is up there. | The map is a flat grid that starts at its north-west corner: X runs east and Y runs south. In the GeoJSON export north is up. |
+| WORLD ▸ World data ▸ Coordinate system | F | %d × %d cells over %s × %s, so one cell is %s on a side. Rows run %.1f° to %.1f° — %.4f° of latitude per row, which is what the climate model integrates over. | %d × %d cells over %s × %s, so one cell is %s on a side. The latitude goes from %.1f° to %.1f°, %.4f° for each row of cells; the climate follows from it. |
+| WORLD ▸ World data ▸ Coordinate system | F | Regional mode. Latitude is real and drives the climate model; longitude is not modelled at all, and X does not wrap. | This map is a part of a planet. Its latitude decides the climate. It has no longitude, and its west and east edges do not join. |
 | WORLD ▸ Hydrology ▸ 06 Erosion | F | The reference's #erodeBtn. Particle hydraulic erosion over the finished surface: droplets follow the inertia-blended gradient, erode or deposit against carrying capacity, then thermal talus relaxation, a clamp to [0,1] and isostatic rebound of the unloaded crust. Opt-in, exactly as in the reference -- it never runs during generate, so a default world is unchanged by this control existing. Flow and climate are recomputed afterwards. | Lets rain wear down the finished terrain: drops cut and fill, steep slopes slide, and the ground rises where weight is lost. It never runs by itself. The flow of water and the climate are worked out again afterwards; the rivers on the map keep their course. |
 | WORLD ▸ Hydrology ▸ 06 Erosion | F | Fjord carving is ported: it overdeepens the glacially-carvable coastal valleys into drowned inlets, leaving the ridges between them high. Preview the mask first with Layers ▸ Hydrology ▸ Fjord mask. Flow and climate are recomputed afterwards; the vector river network is not. | Deepens cold coastal valleys into fjords. See where first with Layers ▸ Hydrology ▸ Fjord mask. The flow of water and the climate are worked out again afterwards; the rivers on the map keep their course. |
 | WORLD | F | This parameter has no control in the dock. | This setting has no control. |
 | WORLD | F | This parameter's control is not in an open category. | This setting cannot be shown now. |
 | WORLD | F | Right-click the row to reset to the engine's default (%s). | Right-click to go back to it. |
 | WORLD ▸ Generate | F | Not stale -- the map matches every dial below. | Up to date: the map matches every setting below. |
+| WORLD | F | Rounds each captured stroke point onto a lattice of this many grid cells. Applies to points captured after the change, not to the stroke in progress or to stamps already on the draft. | Your strokes follow a grid with steps of this many cells. It counts for new strokes, not for the one you are drawing or the stamps you have. |
 | WORLD ▸ Terrain | F | Commit bakes the whole stamp stack into the heightfield in one pass, then re-runs river flow and climate over the new ground. It does not re-run erosion, and it leaves settlements, roads and borders as they are until you recompute the civilisation, which takes seconds on a large map. Painted biome, terrain and splat overrides under the committed stamps are cleared, because the ground under them changed; Undo restores the height but not that paint. A draft carries no lock state of its own: the lock is per-world and lives in the Finalize section above, which bakes the LOD pyramid and then refuses further sculpting until it is un-finalized. | Commit puts all stamps into the terrain in one step, then works out the flow of water and the climate again. The rivers on the map keep their course. It does not run erosion again, and settlements, roads and borders stay as they are until you recompute the civilisation. Painted biomes, terrain and textures under the stamps are removed; Undo brings back the terrain, but not that paint. |
+| WORLD | F | Reclassifies painted lake cells over this world's live water-body classification. | Makes the lakes you painted into real lakes of this world. |
+| WORLD | F | At 1.0, with Softness at 0.0, every cell inside Radius paints solid -- the historical hard disc, unchanged. Lower it to open a mottled, probabilistic edge band instead of a sharp circle; no palette index is ever blended. | At 1 the brush is a sharp circle (with Softness at 0). Lower it for a ragged edge that thins out. |
+| WORLD | F | The same edge band as Hardness, from the other side: raising this alone still feathers the rim even with Hardness held at 1.0 -- the two add together, clamped to how wide the band can get. | Makes the edge of the brush ragged too, also with Hardness at 1. The two add up. |
+| WORLD | F | Every dab writes 0 (unpainted) regardless of Value. Holding Shift while painting does the same without changing this switch. | The brush removes paint instead of adding it. Holding Shift while you paint does the same. |
+| WORLD | F | Gates the dab against this world's water-body classification. Off, rock can be painted under the sea too. | Keeps the brush off water. Off: rock can be painted under the sea too. |
 
 ### CIVIL
 
@@ -747,13 +817,23 @@ source, and then it has several rows.
 | CIVIL ▸ map card ▸ Plan journey from here | B22 | Starts a route here. Right-click the destination ▸ Journey to here (or click more stops and Commit), and the Journey planner opens on it. | *On touch: Starts a route here. Hold the destination ▸ Journey to here (or pick more stops and Commit), and the Journey planner opens on it. With a mouse: Right-click …* |
 | CIVIL ▸ tool bar | E2 | Settlement, Territory, Way and Route tools are armed from the tool bar above. Pins cannot be placed yet. | Settlement, Territory, Way and Route tools are armed from the tool bar above. |
 | CIVIL ▸ map card ▸ Make this sphere a faction | B6 | City-states are off for this world (Preferences > Generation rules: City-states). | This world was made before city-states existed. Only Update to the new rules, offered once when the project opens, turns them on; it also generates the world again. |
+| CIVIL | F | Named bundles (kind, specialisation, traits, walls, age policy) the settlement tool applies on drop. Each faction's default type is picked in Factions > Identity. A faction left on None behaves exactly as today. | Types you make yourself, with a size, trade, traits, walls and age. The Settlement tool gives them to a place you drop. Each faction's standard type is chosen in Factions ▸ Identity; None means no type. |
 | CIVIL ▸ Factions ▸ City-states | B6 | City-states are off for this world (an older save made before they existed). Turn on Generation rules > City-states with spheres of influence to read them; the world is not regenerated. | This world was made before city-states existed. Only Update to the new rules turns them on; the app offers it once, when the project opens. Careful: it turns on every newer rule, not only this one, and generates the world again, so land and places can change. |
 | CIVIL ▸ Territories ▸ Borders & influence | F | %s -- %s cells, %s on a frontier; mean reach %.1f, mean contest %.3f | %s: %s cells, %s on a frontier; average reach %.1f, average contest %.3f |
 | CIVIL ▸ Territories ▸ Borders & influence | F | No two factions meet on this world: every frontier cell's nearest rival is too far to count, or there is only one faction holding ground. | No two factions meet on this world: their borders are too far apart, or only one faction holds land. |
 | CIVIL ▸ Territories ▸ Borders & influence | F | %s ↔ %s -- %s frontier cells, mean contest %.3f | %s ↔ %s: %s frontier cells, average contest %.3f |
 | CIVIL ▸ Settlements | F | A terrain or place edit leaves the civ layer stale on purpose -- press this when you want roads, territory, provinces and economy to catch up with it. | After you change the land or a place, roads, territory, provinces and economy stay as they were. Press this to work them out again. |
+| CIVIL | F | Up to date -- nothing has changed under it since the last recompute. | Up to date: nothing has changed since it was worked out. |
+| CIVIL | F | Land sustains ≈ %s people over %s of land; %s actually live in settlements (%.1f%%). | The land can feed about %s people on %s of land; %s live in settlements (%.1f%%). |
+| CIVIL | F | Σ agrarian density × cell area over land -- the ceiling settlement nuclei are sized against, not a target. | The first number is the most there can be, not a goal. |
+| CIVIL | F | Open the place editor (name, class, polity, population, economy, traits, history, delete). | Open the place editor (name, class, faction, population, economy, traits, history, delete). |
+| CIVIL | F | Open the Markdown vault panel scoped to %s. | Open the Markdown vault for %s. |
 | CIVIL ▸ Religion | F | The diffusion has run and there is nothing to spread: no settlement's faction holds a religion (each is None or Unclaimed). That is a setting, not an empty result -- give a faction a religion in the Faction Roster and run again. | The diffusion has run and there is nothing to spread: no settlement's faction holds a religion (each is None or Unclaimed). That is a setting, not an empty result -- give a faction a religion in Factions and run again. |
 | CIVIL ▸ Landmarks | F | Place an icon → Cartography ▸ Icons | Place an icon → CARTO ▸ Icons |
+| CIVIL ▸ Landmarks | F | %d types in %d families. The four classes are a badge on the row and a | %d kinds in %d families. The class, such as local or regional, says how far a landmark is known; you can filter on it. |
+| CIVIL ▸ Landmarks | F | Arms every buildable type in this family at its retained cap, or at its default where it has never been set. Thirteen detents six times is not the way to turn a family on. | Turns on every kind in this family, with the number you last chose or else the standard one. |
+| CIVIL ▸ Landmarks | F | Drag to the zero stop to disarm; the cap is kept and the row says what it was. The track is a 1-2-3-5 ladder, not a linear 0-200 count. | The slider sets how many there may be at most, from 0 to 200. At 0 none are placed; the row remembers your last number. |
+| CIVIL ▸ Landmarks | F | %d icon(s) stamped on the map by hand. They are annotation, not | %d icon(s) placed on the map by hand. They are only pictures and do not count as landmarks. |
 | CIVIL ▸ Landmarks | F | Place an icon → Cartography ▸ Icons | Place an icon → CARTO ▸ Icons |
 | CIVIL ▸ Landmarks | F | Sets the Crowding dial above to × %.2f and writes it to the engine. It does NOT re-generate: every count in this popover stays the last pass's until you run the pass again. /  / × %.2f is the smallest setting this dial offers at which %d of this type's spacing-rejected candidates clear the landmark that blocked them -- measured per candidate by the pass itself, not estimated here. It is a floor rather than a promise: each one that does get placed carries an exclusion ring of its own, so the next pass can still place fewer than %d. | Sets Crowding above to × %.2f. The landmarks and the numbers here change only when you press Run landmark pass. /  / × %.2f is the lowest setting at which %d landmarks of this type that stood too close to another would fit. There can still be fewer than %d, because each new one also needs its own space. |
 | CIVIL ▸ Landmarks | F | Turns on the map's rejected-candidate layer and closes this popover. Each mark is one candidate the pass offered and did not place, coloured by why; seeing them sitting inside the placed ones' exclusion rings is the whole of the spacing argument, and it needs no vocabulary at all. /  / The layer is shared: it draws every type's rejections, not only this one's, and stays on until you clear Cartography ▸ Layers ▸ "Landmark rejects (diagnostic)". | Closes this window and marks on the map every place where a landmark was considered and not placed, coloured by the reason. It shows all types, not only this one, and stays on until you turn it off in CARTO ▸ Layers ▸ Landmark rejects (diagnostic). |
@@ -761,8 +841,14 @@ source, and then it has several rows.
 | CIVIL ▸ Landmarks | F | now would place against settlements and roads that have not caught up. Recompute civilisation first. | Press Settlements ▸ Recompute civilisation first. |
 | CIVIL ▸ Landmarks | F | Stale -- an icon has been placed since the last run. A landmark may now sit under it, or the icon may now block one that would otherwise place. Run landmark pass to catch it up. | Out of date: you placed an icon since the landmarks were made. A landmark may now sit under it. Press Run landmark pass to correct that. |
 | CIVIL ▸ Landmarks | F | Up to date -- nothing has changed under it since the last run. | Up to date: nothing has changed since the landmarks were made. |
+| CIVIL | F | Read at %s. Its own garrison: there are no factions, so no faction army is split; this is the standing army the manpower model gives a polity of this one settlement Where it is quartered, not a deployment. | For %s. This place has no faction, so it keeps a garrison of its own. It says where the soldiers live, not where they fight. |
+| CIVIL | F | No factions: every settlement is loose and keeps its own garrison, the standing army the manpower model gives a polity of that one settlement. There are no faction armies, levies or wars. | No factions: every settlement stands alone and keeps its own garrison. There are no faction armies, levies or wars. |
+| CIVIL | F | Ag-tech %s · government %s. State capacity %.2f, the term both extraction and professionalisation scale from. Ecological factor %.2f -- how well this faction's own territory feeds the people on it RELATIVE TO THE WORLD'S (1.0 = the world's own land per person, so the map's scale drops out), and the reason geography moves the answer at all: below 1 it cuts the standing army's budget in proportion; above 1 it adds no revenue but feeds a larger field army on the march, up to 90%% of the levy. A soldier costs the treasury %.2f subsistence-equivalents at this agricultural labour ratio. | Farming: %s. Government: %s. The state can use %.2f of what it could at most; taxes and trained soldiers follow from that. /  / The land feeds its people %.2f times as well as the world on average. Below 1 the standing army is smaller by that much; above 1 more soldiers can be fed on campaign, up to 90%% of the levy. /  / One soldier costs what %.2f people need to live. |
+| CIVIL | F | The era percentages are shares of the CITIZEN / FREE population, not of the total -- the specification's own Republican Rome figure is quoted as "17-29 % of its citizen population". That body is a government's own share (a kin-based chiefdom counts nearly everyone; a slave-holding empire counts a minority), widened as a society leaves agriculture behind, since serfdom and slavery are agrarian institutions. It sets no headcount above -- only what they are a percentage of. | These percentages are shares of the free citizens, not of all people. How many are free follows from the government: nearly everyone in a chiefdom, a minority in an empire with slaves, and more as fewer people farm. The numbers of soldiers above do not change with it. |
+| CIVIL | F | Government %s. Bands: standing %.1f-%.1f%%, mobilization %.0f-%.0f%%. Against TOTAL population the same two figures would read %.2f%% and %.1f%%, which is the reading the first build of this model used. | Government: %s. Usual for its time: a standing army of %.1f-%.1f%% and a levy of %.0f-%.0f%% of the free citizens. Of all people, this faction has %.2f%% and %.1f%%. |
 | CIVIL ▸ Economy ▸ Way load | F | Drawn on the map as way thickness -- Cartography ▸ Feature style ▸ Ways ▸ Thicken ways by carried volume. Width and not colour, because a way's colour is already its type. | To see it on the map, as thicker ways: CARTO ▸ Feature style ▸ Ways ▸ Thicken ways by carried volume. |
 | CIVIL ▸ Travel | F | Opens the Journey Planner. It opens to its own Journeys list -- usually route #1 or the most recently saved journey, not necessarily this one; there is no way to open it already showing this specific route. | Opens the Journey planner on this route. |
+| CIVIL ▸ Routes & ways | F | Drawing a way or a journey by hand stays available in %s; this is | This makes all roads at once. To draw one way or journey yourself, use %s. |
 
 ### CARTO
 
@@ -866,19 +952,28 @@ source, and then it has several rows.
 | CARTO ▸ Style ▸ Saved looks | F | The layer arrangement (Layers - Terrain raster) is saved into a look and comes back with it -- unless you have moved a layer since this session started, in which case your arrangement stays and the look's is ignored. Reset to quality tier first to load a look's layers exactly. | The order of the terrain layers is saved in the look too. If you changed the order in this session, yours stays: use Reset to quality tier first to load that of the look. |
 | CARTO ▸ Style ▸ Saved looks | D6 | A look is every value in this panel -- Map view, Rendering-advanced, the ramp and the Painter styles -- written to its own small JSON file beside the project, not into the world .zip. It is reusable across worlds, which is the whole reason to save one, and the .zip is the reference app's format rather than this port's to extend. | A look holds everything in this panel: the map view, the advanced rendering settings, the colour ramp and the Painter styles. It is saved on this device, not in the project file, so you can use it for every world. |
 | CARTO ▸ Style ▸ Still owed | A11 | *Of the ramp editor: … / Of colour grading … / Of saving a look: … / None of it is presentation-unsafe … (four notes)* | *Section removed* |
+| CARTO ▸ Adjustments ▸ Curves | F | Hue / Saturation / Lightness in OkLCh: hue rotates without shifting perceived lightness; saturation scales chroma; lightness lifts or lowers. | Hue changes the colour without making it lighter or darker; Saturation makes it stronger or weaker; Lightness makes it lighter or darker. |
 | CARTO ▸ Adjustments ▸ Curves | F | Where this control point sits on the input axis, 0 to 255, strictly between its neighbours. | The brightness this point starts from, 0 to 255. It stays between the points next to it. |
 | CARTO ▸ Colours ▸ Fill | F | the engine is busy | the app is busy |
 | CARTO ▸ Colours ▸ Paint | F | the engine is busy | the app is busy |
 | CARTO ▸ Colours ▸ Paint | F | the engine refused the stroke | the app could not add this stroke |
 | CARTO ▸ Colours ▸ Paint | F | the engine refused the mark | the app could not add this mark |
+| CARTO | F | A hidden class is not drawn but stays hoverable and clickable -- hiding a tier is a cartographic choice, not a reason to make a place unselectable. The master Settlements switch above still gates the whole layer. | A place that is hidden here can still be pointed at and clicked. The switch Settlements above hides them all. |
 | CARTO ▸ Feature style | F | The numbers behind it -- which ways carry what, and which carry nothing -- are in Civilization ▸ Economy ▸ Way load. | CIVIL ▸ Economy ▸ Way load has the numbers: which ways carry what, and which carry nothing. |
 | CARTO ▸ Feature style | F | Draw and edit ways → Civilization ▸ Routes & ways | Draw and edit ways → CIVIL ▸ Routes & ways |
 | CARTO ▸ Feature style | F | Edit territories → Civilization ▸ Territories | Edit territories → CIVIL ▸ Territories |
 | CARTO ▸ Feature style | F | Claim hatching and the influence ramp → Layers ▸ Civilization ▸ Contested borders | Contested borders → Layers |
 | CARTO ▸ Feature style ▸ Ways | F | No trade match has been run on this world. Civilization ▸ Economy ▸ Trade flows ▸ Match trade flows produces the per-way volume this draws; it is computed on demand and held nowhere, so a generate clears it. | Trade has not been worked out for this world. Run CIVIL ▸ Economy ▸ Trade flows ▸ Match trade flows first, and again after you generate the world. |
+| CARTO ▸ Labels | F | On, a label whose box lands on one already placed is suppressed and counted below. Off, every candidate is drawn and names overlap. | On: a label that would overlap another is left out, and counted below. Off: all labels are drawn, also over each other. |
 | CARTO ▸ Labels | F | Suppression is by rank: within a class the heavier feature keeps its name, and a bigger class wins over a smaller one under it. Labels you placed by hand are never suppressed -- they take space from the pass, not the other way round. / Boxes are estimated from this font's average glyph width, not measured per name, so an unusually wide name can still touch its neighbour. | Where two names would overlap, the more important one stays. Labels you placed by hand always stay. / The width of a name is an estimate, so a very wide name can still touch the one next to it. |
+| CARTO ▸ Labels | F | These are the role's own defaults for the labels you place by hand. A new label takes them at the moment it is created; labels already on the map keep whatever they have until you press Apply, which says how many it will change. Nothing here rewrites a size you set yourself without being asked. The base size is the size dial above, so the role's generated names and its new hand-placed ones start at the same figure. | For the labels you place by hand. A new label starts with these; labels already on the map stay as they are until you press Apply, which says how many it will change. The size is the one set above. |
 | CARTO ▸ Icons | F | Generated icon placement is not available in this version of Cartalith, so the controls below are drawn inert. Rebuild the extension to use it. | This version of the app cannot place icons by itself, so the controls below do nothing. An update may add it. |
 | CARTO ▸ Icons | F | Per-instance size of every icon this pass places, clamped to the same bounds a hand-placed icon uses. | The size of every icon placed here, within the same limits as an icon you place by hand. |
+| CARTO ▸ Icons | F | On, an icon whose glyph lands on a label's box is suppressed and counted. Measured with the same culler the labelling pass uses, against every label on the map, generated or hand-placed. | On: an icon that would overlap a label is left out, and counted. |
+| CARTO ▸ Layers ▸ Terrain | F | Constant-width elevation isolines; every fifth is an index line. | Lines of equal height; every fifth is thicker. |
+| CARTO ▸ Colours ▸ Grade | F | Weight of the same hillshade at a smoothed, coarser scale -- keeps large landforms legible once the macro band starts responding to per-cell noise. | How strongly the shading follows the large shapes of the land, so that mountains and valleys stay clear. |
+| CARTO ▸ Colours ▸ Grade | F | Weight of a per-pixel high-frequency jitter of the macro band -- fine surface grain, distinct from the sheet's paper grain, which textures colour rather than light. | Adds fine grain to the shading. The grain of the paper is another setting. |
+| CARTO ▸ Colours ▸ Grade | F | How far the colour is muted toward a paper-coloured grey of the same luminance. Costs chroma only, never relief or biome legibility. | How far the colours fade toward the grey of paper. Light and dark stay, so relief and biomes stay clear. |
 | CARTO ▸ Colours ▸ Grade | F | Overall brightness of the finished map, as a linear gain. The grade is a post-process on the rendered image and touches no world data at all. | How bright the whole map is. It changes only the picture, never the world. |
 | CARTO ▸ Colours ▸ Grade | F | Contrast about mid-grey, applied after exposure so the pivot sits where exposure put the image. | How far light and dark parts of the map differ. |
 | CARTO ▸ Colours ▸ Grade | F | Saturation of the finished map, about its own luminance -- exactly luminance-preserving, so it cannot flatten the relief. | How strong the colours of the map are. Light and shadow stay the same, so the relief does not get flatter. |
@@ -886,6 +981,7 @@ source, and then it has several rows.
 | CARTO ▸ Colours ▸ Grade | F | The same blue-to-amber axis, weighted toward the dark half of the image only. | Cooler or warmer in the dark parts of the map only. |
 | CARTO ▸ Colours ▸ Grade | F | The same blue-to-amber axis, weighted toward the bright half of the image only. | Cooler or warmer in the bright parts of the map only. |
 | CARTO ▸ Colours ▸ Grade | F | Midtone bend, as a symmetric power curve applied straight after exposure. Pure black and pure white do not move; positive lifts the midtones, negative sinks them, and +k then -k returns the original image. | Makes the middle tones lighter (above 0) or darker (below 0). Black and white stay as they are. |
+| CARTO ▸ Layers ▸ Terrain | F | Terrain raster | Terrain layers |
 | CARTO ▸ Layers ▸ Terrain | F | The engine returned no layers. | There are no layers to show. |
 | CARTO ▸ Layers ▸ Terrain | F | Layer row %d is unreadable - the engine sent no %s. | Layer %d cannot be shown: its %s is missing. |
 
@@ -941,7 +1037,6 @@ source, and then it has several rows.
 | Right dock ▸ Sample | F | How much rain this cell gets, on a 0-1 scale rather than millimetres -- this port's climate model never computes an actual rainfall depth. | How much rain falls here, on a scale from 0 to 1. It is not an amount in millimetres. |
 | Right dock ▸ Sample | F | The biome at this cell (ocean, lake, or classified from temperature and rainfall). Dashes -- on a world opened from a save missing its hydrology and tectonic data (an older save file, or a project saved before 2026-09-24), which this reading needs. | The biome here: ocean, lake, or a type that follows from temperature and rain. — on a world from an older file without river and plate data. |
 | Right dock ▸ Sample | F | Which faction controls this cell, if any. Dashes -- on a world opened from a save missing its hydrology and tectonic data (an older save file, or a project saved before 2026-09-24). | The faction that controls this spot, if any. — on a world from an older file without river and plate data. |
-| Right dock ▸ Sample | F | Stale: the %s stage has not re-run since %s, so the engine's answer for this cell is from before that edit. Recompute (status bar) to settle it. | Out of date: %s has not been worked out again since %s. Press Recompute in the status bar. |
 | Right dock ▸ Sample | F | The raster index every other row in this panel is read at, X then Y. Live once the cursor is over a generated map. | The map cell under the pointer. All rows below are about this cell. |
 | Right dock ▸ Sample | F | Metres above sea level at the cursor cell. Negative below the waterline, which is the honest reading for an ocean cell. | Metres above sea level. Negative is below the water. |
 | Right dock ▸ Sample | F | No world generated -- every field goes live once one exists. | No world yet. |
@@ -970,6 +1065,8 @@ source, and then it has several rows.
 | Right dock ▸ Way | F | Straight-line total over the placed points, converted with this world's own map width -- not the reference's hardcoded 2.5 km cell. Not the committed distance either: the commit Dijkstra-joins the waypoints, so what lands is a cell-by-cell path and not this straight chain. | The straight-line distance over the points you placed. The finished way follows the ground, so it can be longer. |
 | Right dock ▸ Way | F | Steepest segment of the draft: \|Δ elevation_m\| over the ground distance between two consecutive points. The reference hardcodes 4.2% here; this row is computed from the live height field instead. The committed way is routed cell by cell, so its own maximum will differ from this one. | The steepest part between two points you placed. The finished way follows the ground, so its steepest part can differ. |
 | Right dock ▸ Sample ▸ Regolith | F | Unconsolidated material on bedrock, in metres. 0 m is a real reading: bare rock. Deposition does not write it yet, so every cell reads bare rock for now. | Loose soil and sand on the bedrock, in metres. The app does not work this out: it reads 0 m everywhere, also where there is soil. |
+| Right dock | F | The closest settlement to the cursor's cell, computed on the fly, not stored. | The closest settlement to the pointer. |
+| Right dock ▸ Sample | F | Stale: the %s stage has not re-run since %s, so the engine's answer for this cell is from before that edit. Recompute (status bar) to settle it. | Out of date: the %s was not worked out again after %s. Press Recompute in the status bar. |
 | Right dock ▸ Sample | F | fields owned by stale stages read — (%s) | — stands for values that are out of date (%s) |
 | Right dock ▸ Layers (CARTO) | F | Opacity %.2f. Set it in Cartography - Layers. | Opacity %.2f. Set it in CARTO ▸ Layers. |
 | Right dock ▸ Layers (CARTO) | F | Blend mode. Set it in Cartography - Layers. | Blend mode. Set it in CARTO ▸ Layers. |
@@ -977,6 +1074,7 @@ source, and then it has several rows.
 | Right dock ▸ Settlement | F | Suitability diagnostics are computed at generate time and the project format does not store them, so an opened project has none. Regenerate this world to get them back. | This is worked out with the settlements and is not saved with the project. CIVIL ▸ Settlements ▸ Recompute civilisation brings it back; so does generating the world again. |
 | Right dock ▸ Settlement | F | Not scored -- this world's settlement-siting model has no separate defensibility measure. | How well this place can be defended: rough ground and walls. |
 | Right dock ▸ Settlement | F | Edit refused — a value was outside the engine's own vocabulary. | Not changed: the app does not know one of these values. |
+| Right dock | F | No recorded ownership history yet: it is derived from the recorded years (CIVIL ▸ Timeline). Record a year, or run a collapse/recovery simulation. | No history of owners yet. Record a year in CIVIL ▸ Timeline, or run a collapse or recovery simulation. |
 | Right dock ▸ Settlement | F | The suitability diagnostics behind this list -- and the river, water-distance, elevation and travel-cost readings that went with it -- are computed at generate time, and the project format does not store them They are omitted rather than reconstructed from what was saved. Regenerating this world from its parameters brings them back. | Why this place was chosen, and its river, distance to water, height and travel cost, are worked out with the settlements and are not saved with the project. CIVIL ▸ Settlements ▸ Recompute civilisation brings them back; so does generating the world again. |
 | Right dock ▸ Settlement ▸ Why here | F | %d of this cell's %d suitability terms moved its score; the rest scored 0 on their own axis and are listed under the bars. | %d of the %d things that count for a place mattered here; the rest scored 0 and are listed under the bars. |
 | Right dock ▸ Settlement ▸ Why here | F | %s %s: this axis scores %.2f of a possible 1.00, and at weight %+.2f that %s the cell's suitability by %+.4f. The bar is the axis, the ranking is the contribution. | %s %s: it scores %.2f out of 1.00 here. With its weight of %+.2f that %s how well this place suits a settlement by %+.4f. The bar shows the score; the order shows what mattered most. |
@@ -994,8 +1092,10 @@ source, and then it has several rows.
 | Right dock ▸ Ecoregion | F | from the region's energy budget (Lindeman 10% cascade) over Kleiber metabolic demand. The bar is that share and not an abundance class -- the species record carries no such class. | follows from the food this region offers and what an animal of this size eats. The bar compares it with the most numerous animal here. |
 | Right dock ▸ Sculpt | F | No stamps yet -- arm a Sculpt feature (World ▸ Terrain ▸ Sculpt) and draw a stroke on the map. | No stamps yet. Choose a feature in WORLD ▸ Terrain ▸ Sculpt and draw a stroke on the map. |
 | Right dock ▸ Stamp stack | B3 | Commit bakes the whole stamp stack into the heightfield and marks the tiles it touched stale -- it does not re-run erosion, hydrology or climate (DCC_SHELL_SPEC.md header correction #1). | Commit puts all stamps into the terrain in one step, then works out the flow of water and the climate again. The rivers on the map keep their course, and erosion does not run again. |
+| Right dock ▸ Paint | F | %d dab%s pending across every layer, not just %s -- Commit/Discard below act on all three at once (one Commit for all layers). | %d dab%s not committed yet, on all layers together, not only %s. Commit and Discard below count for all layers. |
 | Right dock ▸ Paint | F | Commit writes every layer's pending dabs into their own override arrays and refreshes the map -- which stages that marks stale depends on the layer; the status bar names them once you press it. | Commit makes what you painted on every layer part of the world and draws the map again. The status bar then names what is out of date and must be worked out again. |
 | Right dock ▸ Paint ▸ Rock | F | Cells this Rock layer's uncommitted draft covers. Committed rock is baked into the geology column. | Cells you painted on this rock layer and have not committed yet. Commit makes them part of the world's rock. |
+| Right dock ▸ Paint ▸ Rock | F | %d dab%s pending across every layer -- Commit/Discard below act on all of them at once. | %d dab%s not committed yet, on all layers together. Commit and Discard below count for all layers. |
 | Right dock ▸ Label | F | Size, size mode, angle, font and colour, plus Confirm/Cancel over this same edit -- Cartography ▸ Labels. | Size, angle, font and colour, and Confirm or Cancel for this edit, are in CARTO ▸ Labels. |
 
 ### Layers
@@ -1049,6 +1149,7 @@ source, and then it has several rows.
 | Layers ▸ Wind | F | current_wind_field(): hue = bearing, brightness = speed (the reference's own hsl-by-direction idiom, not arrows — computed fresh on pick, matching the reference's own uncached currentWindField()). | The wind: the colour is its direction, the brightness its speed. |
 | Layers ▸ Wind-throw | F | build_wind_throw_field(): prevailing wind speed x closed-canopy density x slope exposure. Land only. Needs the civilisation layer's water bodies for the biome raster, so a loaded save cannot draw it. | Where storms blow trees down: strong wind, dense forest and open slopes. Not on a world from an older file. |
 | Layers ▸ search field | G | *Filter layers… (the explanation was a tooltip only)* | Type a layer's name… |
+| Layers | F | Cartography ▸ Layers | CARTO ▸ Layers |
 
 ### Tool bar
 
@@ -1065,8 +1166,16 @@ source, and then it has several rows.
 | Tool bar ▸ Rock | F | Bake the rock and re-erode the painted box plus %d cells each side. Undo reverts both. %s | Puts the rock into the map and lets it erode, with %d cells around it. Undo takes back both. %s |
 | Tool bar ▸ CARTO | F | Presentation only — nothing here marks a generation stage stale. Map view, Map style and Rendering-advanced apply live; the quality tier they start from is set in Preferences. | These settings change only how the map looks, never the world. Map view, Map style and Rendering-advanced apply live; the quality tier they start from is set in Preferences. |
 | Tool bar ▸ Paint ▸ Original | F | %s has no generated raster | %s has no generated map to show |
+| Tool bar ▸ Paint ▸ Original | F | the engine has no %s view | this world has no %s map |
 | Tool bar ▸ Sculpt | F | hand edits are local — they mark downstream stages stale | edits by hand change only this spot; what follows from it is then out of date |
+| Tool bar | F | Every dab writes 0 (unpainted) regardless of the class. Holding ⇧ while painting does the same without latching this. | The brush removes paint instead of adding it. Holding ⇧ while you paint does the same. |
+| Tool bar | F | Strength scales each stamp along the stroke; the radius never changes. | Strength: press harder for more effect; the size stays. |
+| Tool bar | F | Size scales the dab (the area otherwise comes from the slider only); paint is categorical, so it has no strength. | Size: press harder for a larger brush. |
+| Tool bar | F | Off ignores pressure. A mouse or finger reports none, so nothing changes for one. Stored per install. | Off: pressure does nothing. It never counts for a mouse or a finger. Saved on this device. |
 | Tool bar ▸ Symmetry | F | Press the map to place the symmetry centre -- the next press only; it draws nothing. | Press the map once to place the symmetry centre. That press draws nothing. |
+| Tool bar | F | Dabs are placed along the drag every N % of the brush diameter, so a fast drag stays connected. Off = one dab per pointer sample (gaps on a fast drag). Default 18 %, the Paint Toolbar's own value. | On: the brush leaves its dabs at even distances, so a fast stroke has no gaps. Off: a fast stroke can have gaps. The standard distance is 18 % of the brush. |
+| Tool bar | F | Spacing is off: one dab per pointer sample. | Spacing is off. |
+| Tool bar | F | Copies per dab, each offset across the drag. 1 = off. | How many copies each dab makes, spread across the stroke. 1 is off. |
 | Tool bar ▸ Way | F | Round the drawn path with a Catmull-Rom curve before it becomes waypoints. Off = the raw polyline. | Rounds the corners of the path you drew. Off: the path stays exactly as drawn. |
 | Tool bar ▸ Symmetry | F | Rotates the mirror axis (or axes) about the centre. | Turns the mirror line or lines around the centre. |
 
@@ -1101,6 +1210,7 @@ source, and then it has several rows.
 | Status bar | F | No world yet. Generate one and this chip reports whether the map still rests on the last full pass. | No world yet. Once there is one, this shows whether the map is up to date. |
 | Status bar | F | Every stage the graph tracks has re-run since the last edit, so the map is what the current parameters produce. | The map is up to date with the settings. |
 | Status bar | F | Stale: %s. The design's own chip names the stage NUMBER here; this port's stage graph is keyed by name and has no index, so the verdict is reported and the number is not invented. Recompute from the status bar to settle it. | Out of date: %s. Press Recompute in the status bar. |
+| Status bar | F | last pass %s | last stage %s |
 | Status bar | F | stale: %s — %s | out of date: %s — %s |
 
 ### Status line after Plan journey from here
@@ -1147,6 +1257,10 @@ source, and then it has several rows.
 | Place editor ▸ Political history | F | No recorded ownership history yet -- derived from the Timeline tab's own recorded years. Add a year (or run a collapse/recovery simulation) to build one. | No history yet. Add a year on the Timeline tab, or run a collapse or recovery simulation. |
 | Place editor ▸ Timeline | F | No recorded population history yet -- derived from the Timeline tab's own recorded years. Add a year (or run a collapse/recovery simulation) to build one. | No history yet. Add a year on the Timeline tab, or run a collapse or recovery simulation. |
 | Place editor ▸ Layout | F | For the second, open a settlement with dry ground under it. | No town plan: this settlement lies in open water, or this world comes from an older file without river and plate data. For an older file: |
+| Place editor ▸ Layout | F | Stages that ran | Steps of the town plan |
+| Place editor ▸ Layout | F | Not generated -- no key emitted | Water and land |
+| Place editor ▸ Layout | F | Substrate flags | Water |
+| Place editor ▸ Layout | F | Whether the generator used this world's real water and terrain, or fell back to a synthetic stand-in. A layout built on a fallback is a different claim. | Real: the town plan follows the water and land of this world. Synthetic: it was drawn on made-up ground. |
 | Place editor ▸ Overview | F | Cell (%d, %d) · tid %d | Map cell (%d, %d) · settlement number %d |
 | Place editor ▸ Trade | F | Food shed: — the pass ran and covers %d settlement%s, | Food shed: — worked out for %d settlement%s, |
 | Place editor ▸ Trade | F | have drifted apart -- re-run Civilization ▸ Economy ▸ Trade flows ▸ Match trade flows. | but not for this one. Run CIVIL ▸ Economy ▸ Trade flows ▸ Match trade flows again. |
@@ -1155,6 +1269,7 @@ source, and then it has several rows.
 | Place editor | F | Edit refused — a value was outside the engine's own vocabulary. | Not changed: the app does not know one of these values. |
 | Place editor | F | Edit refused — a value was outside the engine's own vocabulary. | Not changed: the app does not know one of these values. |
 | Place editor | F | the engine refused it. | the app could not do it. |
+| Place editor | F | Move polity? | Move to another faction? |
 | Place editor | F | the engine refused it. | the app could not do it. |
 
 ### Place editor, foot of every tab (E12 too)
@@ -1178,6 +1293,28 @@ source, and then it has several rows.
 | City Viewer ▸ Stages | F | The arterial backbone (buildPrimaries). | The main streets. |
 | City Viewer ▸ Stages | F | On the lots: market, burgher, artisan, riverside craft, harbour, suburb, agrarian (assignDistricts), and the faubourg: the poor quarter built against the wall's outer face. The swatch is the market tint; each district draws in its own. | Market, burgher, artisan, riverside craft, harbour, suburb and farming districts, and the poor quarter outside the wall. Each has its own colour. |
 | City Viewer ▸ Stages | F | No layout for this settlement. The engine refuses one when the settlement's own 1.7 × 1.25 km box is open water (a mid-lake or mid-sea pin has no shore to build on) — the reference's own `_umModelFor` refusal, which leaves the bare pin standing. | No town plan for this settlement: it lies in open water, with no shore to build on. |
+| City Viewer ▸ Stages | F | generate() — the reference's 29 stages in its order, plus this port's wall lots, citadel and courtyard rings | ; fitted to the built-up land, with a {clearance_m:.0} m street along it ({streets_removed} loose streets removed) |
+| City Viewer ▸ Stages | F | buildSite → {} site | {} buildings |
+| City Viewer ▸ Stages | F | buildPlaza → market square | A market square |
+| City Viewer ▸ Stages | F | buildPlaza → none (no primary to widen) | No market square: there is no main street to widen |
+| City Viewer ▸ Stages | F | grow → {} live street segments, {:.0} m | Streets: {} pieces, {:.0} m |
+| City Viewer ▸ Stages | F | buildBlocks/buildParcels → {} blocks, {} lots | {} blocks with {} building plots |
+| City Viewer ▸ Stages | F | buildWall → {} circuit, {} gates{} | The wall: {}, {} gates{} |
+| City Viewer ▸ Stages | F | ; wall hug kept the original circuit ({why:?}) | No wall ({} for a place like this) |
+| City Viewer ▸ Stages | F | buildWall → none ({} on the wall ladder) | A harbour with a quay and piers |
+| City Viewer ▸ Stages | F | assignDistricts/buildBuildings → {} footprints | Places of worship: {}, faith: {} |
+| City Viewer ▸ Stages | F | buildFaithSites → {} place(s) of worship, {} rite | No place of worship: a hamlet, or a culture without one |
+| City Viewer ▸ Stages | F | buildFaithSites → none (a hamlet, or a culture with no rite) | No harbour: there is no shore, or it does not suit one |
+| City Viewer ▸ Stages | F | buildMarkets → {} specialised squares | Other markets: {} |
+| City Viewer ▸ Stages | F | buildFarmland → {} fields | {} fields |
+| City Viewer ▸ Stages | F | buildDetails → {} props (wells, trees, fences…) | {} small things: wells, trees, fences and the like |
+| City Viewer ▸ Stages | F | buildHarbour → quay and piers | ; it keeps its first course, because a tighter one does not work here |
+| City Viewer ▸ Stages | F | buildHarbour → none (landlocked, or refused) | No river crossing: there is no river, or no road meets it |
+| City Viewer ▸ Stages | F | detectRiverCrossings → {} road crossing(s) of the real river | No road crosses the river; there is a ford |
+| City Viewer ▸ Stages | F | detectRiverCrossings → no crossing road; an unbridged ford | Roads that cross the river: {} |
+| City Viewer ▸ Stages | F | detectRiverCrossings → none (no real river, or no road meets it) | a river through the town |
+| City Viewer ▸ Stages | F | Organic growth (grow). | The smaller streets. |
+| City Viewer ▸ Stages | F | Auto is _umWallSpec's verdict. The venus profile is meant to be unwalled; set No fortifications for it. | Auto follows the size, threat and wealth of the place. A town of the venus style is meant to have no wall: choose No fortifications. |
 
 ### Factions
 
@@ -1214,6 +1351,7 @@ source, and then it has several rows.
 | Factions ▸ Settlements | F | Move this settlement to another faction. Same move as the Place editor's Polity picker: the settlement's land goes with it (a Metropolis, Capital or City takes its whole connected province, a smaller place only its own cell), you are asked to confirm first, and it is not undoable -- repaint with the Territory tool. | Moves this settlement to another faction, with its land: a Metropolis, Capital or City takes its whole province, a smaller place only its own spot. You are asked first. It cannot be undone; repaint with the Territory tool. |
 | Factions ▸ Territory | F | Rebuilds the cost-distance influence field from the capitals and reports this faction's reach and the borders it shares. Computed on demand and dropped; the same reading as Territories ▸ Borders & influence. | Works out how far this faction reaches and which borders it shares. The same as CIVIL ▸ Territories ▸ Borders & influence. |
 | Factions ▸ Territory | F | —   No influence to report: this world has no capitals to project territory from, or it was opened from a save without its terrain rasters. Regenerate to use it. | —   No influence: this world has no capitals, or it comes from an older file without river and plate data. Regenerate to use it. |
+| Factions ▸ Identity ▸ Ag. technology | F | ~90% farms. The pre-v1.54 default for every faction — unchanged old-save behaviour. | ~90% farms. A light plow (ard). The standard for every faction. |
 | Factions ▸ Identity | F | How heavily it paints → Cartography ▸ Feature style | How heavily it paints → CARTO ▸ Feature style |
 | Factions ▸ Relations | F | Derived, not simulated: shared culture, shared or opposed faith, what each side lacks that the other exports, and friction along a shared border. Civilization ▸ Relationships lists every pair. | This follows from shared culture, shared or opposed faith, what each side lacks and the other sells, and friction along a shared border. CIVIL ▸ Relationships lists every pair. |
 | Factions ▸ Economy | F | Closes this window and opens Civilization ▸ Economy, where the trade match and every faction's flows are. | Closes this window and opens CIVIL ▸ Economy, with every faction's trade. |
@@ -1242,6 +1380,9 @@ source, and then it has several rows.
 | Journey planner | F | Priced in day-wages (one day of unskilled labour), never a currency: the land/river/sea carriage ratios follow Diocletian's Price Edict, which this engine already uses for food logistics, while the absolute level of money in a world is the owner's to set. Tolls are approximated from territory changes along the route (JpDerivedStage.claimed_frac crossing 0.5), and the reference labels that an approximation itself. | Costs are in day-wages: one day of simple work. Transport by land, river and sea differs as it did in Roman times. Tolls are an estimate from the borders the route crosses. |
 | Journey planner | F | The sailing window is the engine's own jp_water_window for each water type (a sheltered bay is worked in daylight; open sea is stood through the night), not the vessel's Travel Library "sailing window" field -- nothing in the engine couples the two, and pretending otherwise would invent a model. | How many hours a day a ship sails here: by daylight in sheltered water, day and night on open sea. The sailing window in the Travel library is not used for this. |
 | Journey planner | F | ⚠ No animal count solves this trip: at this length one animal can no longer carry its own fodder, so every animal added makes the shortfall worse. The count shown is an honest floor (cargo + supplies), not an answer — shorten the trip, raise grazing, or resupply. | ⚠ No animal count solves this trip: at this length one animal can no longer carry its own fodder, so every animal added makes the shortfall worse. The count shown is the least you need (cargo and supplies), not an answer — shorten the trip, raise grazing, or resupply. |
+| Journey planner | F | Which Travel Library definition this species' capacity, speed, fodder, water and terrain table come from. A stock entry means the built-in figures; a custom one re-plans the journey from its own. | Which animal of the Travel library is used: its load, speed, food, water and terrain. Choosing another plans the journey again. |
+| Journey planner | F | Re-paths this committed route's two endpoints under the domain %s implies (sea / river / land), and refuses an unreachable answer rather than drawing a straight-line fallback. | Finds the way again between the two ends of this route, for %s. When there is no way, the route stays as it is. |
+| Journey planner | F | Names this route + party form and adds it to the Journeys list in the left dock. File ▸ Save project writes that list into the archive as entities/journeys.json and reopening the project restores it -- it is not lost when the app closes. One real limit: this list stores a route INDEX, so generating a new world clears it rather than pointing it at routes that no longer exist. The saved journey itself is kept: it is re-snapped onto the new world and its party still shows on the map at the timeline's date (dropped only if its start or end settlement no longer exists). | Gives this route and party a name and adds them to the Journeys list in the left dock. The list is saved with the project. A new world clears the routes in it. The journey itself stays: it is fitted to the new world, unless its first or last settlement is gone. |
 
 ### Settlement types
 
@@ -1249,6 +1390,8 @@ source, and then it has several rows.
 |---|---|---|---|
 | Settlement types | F | Clamped to 30..1000 on apply, matching the settlement's own Age field (place_editor_window.gd::_build_urban). | Between 30 and 1000 years. |
 | Settlement types ▸ Name pool and Placement rules | A29 | Inherit the faction's culture -- the only functional option. … / Terrain preference, minimum spacing … Dashed until it does. | *Both removed* |
+| Settlement types | F | Types live in the project file, not preferences. | These types are saved in the project. |
+| Settlement types | F | Opens the Factions window on its Identity tab, where each faction's Default settlement type is chosen. A faction left on None behaves exactly as today. | Opens the Factions window on its Identity tab, where each faction's standard settlement type is chosen. None means no type. |
 
 ### Generation rules
 
@@ -1278,6 +1421,7 @@ source, and then it has several rows.
 | Assistant | F | The engine has no ecology figures for this world. | The app has no ecology figures for this world. |
 | Assistant | F | The engine has no summary for this world. | The app has no summary for this world. |
 | Assistant | F | This build runs prose, note assist, setting proposals and region edits only. | This version of the app can write texts, help with notes, and propose settings and changes to an area, but not this. |
+| Assistant ▸ Apply | F | Open the %s settings for the model. | Lets the model change the %s settings. |
 | Assistant ▸ Apply | F | Applying changes the settings only: Generate is locked because this world holds sculpting, which a rebuild would undo. Unlock it under WORLD â–¸ Generate world to rebuild. | Applying changes the settings only: Generate is locked because this world holds sculpting, which a rebuild would undo. Unlock it under WORLD ▸ Generate world to rebuild. |
 | Assistant ▸ place facts | F | The Vault's backlink index is not built, so notes that link to this place are found by name only. Use the vault window's Refresh index button (Records ▸ Markdown vault…). | The vault's list of links has not been made yet, so notes that link to this place are found by name only. Use the vault window's Refresh index button (Records ▸ Markdown vault…). |
 
@@ -1301,8 +1445,10 @@ source, and then it has several rows.
 | 3D view | F | this engine build has no WorldGen.view3d_request_tile() (rebuild the extension) | not available in this version of the app |
 | 3D view | F | this engine build has no WorldGen.encode_png_srgb() (rebuild the extension) | not available in this version of the app |
 | 3D view | F | the engine is busy | the app is busy |
+| 3D view | F | no engine | no world |
 | 3D view | F | the engine has no tile context for this world | this world cannot be drawn in more detail |
 | 3D view | F | the engine is busy | the app is busy |
+| 3D view | F | no engine | no world |
 | 3D view | F | the engine made no tile for this world | this world cannot be drawn in 3D |
 | 3D view | F | the engine refused tile %d/%d/%d | this part of the map could not be drawn (%d/%d/%d) |
 
@@ -1371,6 +1517,7 @@ source, and then it has several rows.
 |---|---|---|---|
 | Quick bar ▸ Customise | F | Not available yet: … | Not available: … |
 | Quick bar ▸ Customise | F | This build cannot open the share sheet. | This version of the app cannot open the share sheet. |
+| Quick bar ▸ Customise | F | Show the selected pin while the %s domain is active. A pin must stay in at least one domain. | Show the selected pin in the %s workspace. A pin must stay in at least one of them. |
 
 ### Refusal on a finalized world
 
@@ -1442,6 +1589,7 @@ source, and then it has several rows.
 |---|---|---|---|
 | Every action this version cannot do | F | this version of the engine cannot do it | this version of the app cannot do it |
 | Every action this version cannot do | F | Regenerating adds them and keeps your settlements, labels, icons and other work. For a legacy .zip the land is made again by this app's rules, so it can look different. | Regenerating adds them and keeps your settlements, labels, icons and other work. For a .zip of the old app the land is made again by this app's rules, so it can look different. |
+| Every action this version cannot do | F | This version of Cartalith did not say whether Rock paint is saved; an older one does not save the geology column, so reopening the project loses the painted rock (and the whole column). | This older version of the app may not save rock paint, so it can be lost when you reopen the project. |
 
 ### Every question card before generating
 
@@ -1496,10 +1644,12 @@ The rows above that are in *italics* sum these up.
 | An action that needs the river and plate data | this world was imported from a legacy .zip, which stores its terrain and climate but not the hydrology and tectonic rasters this needs, so it is not available on this world. The imported settlements, labels and icons stay drawn and editable. Regenerating makes it available and keeps them, but the land is made again by this app's rules and can look different |
 | Assets ▸ Asset library | Drag one or more selected tiles onto a Collections row. Dropping a file from outside the app onto a slot does not work yet; use Import image… instead. |
 | CARTO ▸ Feature style | v3's own rule for this category: which colour a faction *is* belongs to CIVIL, how heavily it is painted belongs here. The Factions window's Identity tab holds the colour picker whose colour this wash draws in. |
+| CARTO ▸ Feature style | Not built |
 | CARTO ▸ Feature style | Border line width and style. The faction wash has no outline at all -- it is a per-cell fill and nothing traces its edge -- and the province line that does exist (build_province_boundary_texture) is one cell wide in one hard-coded ink tone, with no argument for either. Claim hatching and the influence gradient are NOT in that state: both are real and both are drawn, as the Contested borders view above. What they lack is a styling control and a legend inside this category, which is a different kind of gap from a missing quantity. Fill opacity and identity colour, above, are the two that already have one. |
 | CARTO ▸ Feature style | Per-class colour, casing, dash pattern and route glow Width and opacity under Ways are the two controls the reference ships and they act on the whole layer; the five per-type styles under them are fixed, and making one editable means a style record keyed by way type for the overlay to read instead of its own WAY_STYLE constant. |
 | CARTO ▸ Labels | Weight |
 | CARTO ▸ Labels | No weight field on LabelTypography or MapLabel, and every loaded face this picker offers has no weight axis to select from. |
+| CARTO ▸ Layers | Not built |
 | CARTO ▸ Layers | Per-layer opacity, blend mode and order are live for the terrain raster's three categories -- the stack above. Colour relief's row is folded to a name and a state until its ramp has a strength, because the renderer skips that layer while it contributes nothing; the Colour relief slider under Colours brings the row's controls back. They are not live for the rest of the design's layer list, and that is a different problem, not the same one half-finished: Water is a sibling of Terrain rather than one of its children (sea colour folds its own shade in and has no ramp at all), the design's fourth child "Hand-drawn hillshade" is the Painter block and is already switchable under Style, and the annotation and civilisation rows are separate overlay passes drawn after the raster, with a visibility switch each and no slot in it to order. Per-layer zoom range and the picking/clip switches rest on that second separation, not on the one that landed. |
 | CARTO ▸ Layers | Show rivers in biome view (#showRivers) and Rivers as ways are one switch here: the Rivers row under Layers. Since the owner's 2026-09-22 ruling a generated world's rivers are drawn only as smoothed vector strokes over WorldGen.get_rivers(min_order) -- lake-coloured, with the channel's own width on the ground -- and nothing river-shaped is baked into the terrain texture. A loaded save still shows its one-cell raster rivers, because its format carries no channel network to draw. |
 | CARTO ▸ Layers | Sharper ecotones (finer biome detail) is always on here, as it is by default in the reference -- the map breaks up biome edges with fine noise -- but there is no switch to turn it off. |
@@ -1515,6 +1665,9 @@ The rows above that are in *italics* sum these up.
 | CARTO ▸ Style ▸ Still owed | Of colour grading (2026-08-24, now live above as its own group): exposure, contrast, saturation, temperature, the two tints, gamma (2026-08-24) and the four field-influence weights (2026-08-24, their own group below the grade) are real; the two tints are still a blue-to-amber axis rather than free colour pickers. Still owed: Material exposure per class (vegetation / rock / soil and their slope, curvature and wetness modulation -- only the lithology pair and the new curvature/crest stages are live) · Detail & atmosphere (macro / meso / micro intensity separately, and elevation haze -- only distance haze is live) · Preview (on-off, Compare current / previous / split). |
 | CARTO ▸ Style ▸ Still owed | Of saving a look: rename and delete a saved look, a thumbnail per look, and sharing one between machines. A look is a named JSON file under user://appearance_presets and nothing collects them into a theme. |
 | CARTO ▸ Style ▸ Still owed | None of it is presentation-unsafe: every control here updates visible tiles only and never marks a generation stage stale. |
+| CIVIL | an edit |
+| CIVIL | over %d tiles |
+| CIVIL | Stale%s -- %s. Recompute to catch it up. |
 | CIVIL | Distance is always honest, however far, out to the %s context |
 | CIVIL | range. Strahler order and channel width are a separate question and are filled in only when the nearest traced stem is inside this site's water reach -- %s, or |
 | CIVIL | 1.5 grid cells where those are coarser. Past that reach the site cannot draw on the river, so the order is dashed rather than printed as 0, which the engine reserves for a river the settlement genuinely does not have. The confluence marker is dropped in that state too -- it is evaluated inside the same reach test, so its absence there would be a question never asked, not an answer of no. |
@@ -1522,6 +1675,7 @@ The rows above that are in *italics* sum these up.
 | CIVIL | table and a culture id survives both a regenerate and a save/load, which is why a linked note below stays attached to the right one. The faction, settlement and population counts are zero until a world is generated. |
 | CIVIL | Its state religion is %s; %s leads its people. Which of the |
 | CIVIL | two a faction's religion IS has not been decided -- the dropdown stays authoritative for diplomacy (relations.rs' religion term reads the flag, not this), and this is not where the choice is made. |
+| CIVIL ▸ Economy | Not built |
 | CIVIL ▸ Economy | A tariff between two factions is set in Faction roster ▸ Tariffs (the importer's own pane); the generator applies it and a flow's tooltip shows it, and editing one re-matches the readout above when a match is already held. / Not built: trade that changes over time. / Values are in each importer's own currency, at the rate set in the Faction roster; a rate changes only how a value is shown, never what trades. / The flows above are a reading of the world as it stands. |
 | CIVIL ▸ Economy | Arms the Journey tool and swaps to its own in-shell takeover -- the same thing the CIVIL rail's Journey planner node (⇧J) opens. Opens to its own Journeys list: usually route #1 or the most recently saved journey, not necessarily whichever route you were just looking at here. |
 | CIVIL ▸ Economy ▸ By faction | Tax income and four of the five power scores (economic, political, cultural, religious) come out of the same calculation and are not shown anywhere yet. The military score is shown under Military and in the faction roster. |
@@ -1530,32 +1684,45 @@ The rows above that are in *italics* sum these up.
 | CIVIL ▸ Landmarks | The panel is built; landmarks are not available in this version of Cartalith. There is no landmark type list, so there is no vocabulary to draw rows from, no caps to write and no pass to run. Every control this category would hold is withheld rather than drawn inert. |
 | CIVIL ▸ Landmarks | What it expects, and nothing more: landmark_kinds, landmark_settings, landmark_run, landmark_last_run, landmark_funnels, landmark_headroom, and the five setters (cap, armed, crowding, class radius, cross-type competition). The moment they exist this category fills itself -- no type list, family or class name is written down in this file. |
 | CIVIL ▸ Landmarks | Hand-stamped icons are unaffected and still work. They are annotation, not entities, and they live where annotation lives -- a hand-placed mark has no causal chain and no emergent importance, which is what a generated landmark is, so the two lists never merge into one count. |
+| CIVIL ▸ Landmarks | filter, not a second tree -- a waterfall is Physical by family and regional by class, and those are different questions. |
 | CIVIL ▸ Landmarks | %d are listed and disabled because the generator does not place them |
 | CIVIL ▸ Landmarks | yet; hover a row to see why. Omitting them would be worse -- a reader who finds no row cannot tell whether the type is unimplemented or simply hidden. |
 | CIVIL ▸ Landmarks | Generates candidates for every armed type, scores them, and spaces them under the exclusion radii above. Seconds, not milliseconds -- but it runs on a worker thread, so the window stays live and the map updates itself when it lands. /  / Deliberately a button and not a cascade after every slider: a panel that silently re-ran on every drag would have no *last run* to report, and '11 placed' is a fact about a run. |
+| CIVIL ▸ Landmarks | entities: no causal chain, no emergent importance, and never counted into a family above. |
 | CIVIL ▸ Landmarks | The best-placed rejected candidate needs Crowding × %.2f. This dial stops at × %.2f, and the engine does not clamp the figure precisely so that this reads as *not at any setting this app offers* rather than as "set it to the maximum". Lower this class's exclusion radius under Placement ▸ advanced, or accept the count. |
+| CIVIL ▸ Landmarks | an edit |
+| CIVIL ▸ Military | Not built |
 | CIVIL ▸ Military | Units do not move and battles are not simulated; nothing here decides a fight. A year recorded before ag-tech, government and place overrides were kept with it is read with today's; the line above says which. |
+| CIVIL ▸ Relationships | Not built |
 | CIVIL ▸ Relationships | Treaties · vassalage · diplomacy actions · change over time  ·  needs a decision / Three unanswered questions rather than one gap: who acts, on what clock, and what a treaty does to the map. Vassalage and alliances under v3's Politics are the same open question. / The standing between every pair is derived and live above -- a reading of the world as it is, which stops short of anything anyone did. |
 | CIVIL ▸ Routes & ways | %s flows matched in total; the list is capped so a very large world cannot hand |
 | CIVIL ▸ Routes & ways | the shell a hundred-thousand-row array. Every total above counts all of them. |
 | CIVIL ▸ Routes & ways | Rivers cross as ENTITIES. WorldGen.get_rivers(min_order) returns one record per traced channel run -- its polyline, Strahler order, routed length in km, discharge at the head and at the mouth, catchment_km2, tributary count, source and mouth elevation, drop, and drawn channel width -- and a map click picks one from a map click, which is what the right dock's River context is wired to (arm Inspect, click a river). Per-cell readings cross as well: Strahler order as an analysis field and on a settlement's own explanation, discharge and drainage in Sample, and a labelled crossing on every measured section. Of v3's four per-reach rows, discharge, catchment and tributaries are real readings and navigability is not: the only navigability test in the engine is the landmark trade-depot flow threshold, which rates a bank rather than a run. A river also has no NAME -- Cartalith names Continents, Provinces, Bays, Mountain ranges and Lakes but not rivers -- and a world opened from a project file has no rivers to select at all, because the file keeps no river channels, so its rivers exist only in the map image. |
+| CIVIL ▸ Routes & ways | the whole-network pass. |
 | CIVIL ▸ Settlements ▸ Totals | Per-settlement population and each faction's total (the sum of its settlements) are real. Province totals are not shown yet: the map knows which province each settlement lies in, but nothing adds them up. |
+| CIVIL ▸ Territories | Not built |
 | CIVIL ▸ Territories | An occupation history in this panel / The Timeline records each year's borders along with its settlements, and moving its cursor to a recorded year shows that year's territory. This panel reads the present year only; it has no summary of who held each place over time. / Borders, claims and influence at the present year are built: Borders & influence, above. |
 | CIVIL ▸ Territories ▸ Borders & influence | Built on demand and dropped: %.1f MB of per-cell working set for this world, at its peak, held for the length of the call and retained nowhere. Four fifths of that is what generating this world's territory already spent. |
+| CIVIL ▸ Timeline | Not built |
 | CIVIL ▸ Timeline | Vassalage, alliances and rivalries over time. The standing between two factions is derived and live -- the relations code builds exactly that edge, and Relationships above draws it for every pair. What no recorded year carries is a snapshot of it: the year record keeps which settlements exist and who holds which cell, while a relation is recomputed from the world as it stands, stored nowhere, with no transition over time to record. The whole finding is under Relationships above. |
+| City Viewer ▸ Stages | ; refitted to the built-up area ({clearance_m:.0} m wall street, {streets_removed} stray streets removed) |
 | City Viewer ▸ Stages | %d lines above, and more stages behind them. The town is laid out by the |
 | City Viewer ▸ Stages | reference generator's own 29 stages, in its own order, plus three this port adds (lots built against both faces of the wall, courtyard blocks in the outer ring of an organic town, and a citadel on the wall of the largest organic towns). The lines above are the stages whose output is visible in this window, each saying what it actually produced. |
 | City Viewer ▸ Stages | Nothing on screen is ahead of the generator any more. A rooftop was a whole parcel until 2026-09-02; it is now buildBuildings' own footprint, with the grammar its district calls for and the ridge line the engine laid, and a lot with no roof on it is a lot the engine left empty. |
 | Edit ▸ Copy | The clipboard carries Cartography's icons and labels. Sculpt's own stamps can't go on it -- their shapes can't be read back out to copy, and nothing can add a stamp back to a draft anyway. Select all does work here -- selecting needs neither. |
 | Edit ▸ Previous / Next selection | Not built yet: each workspace keeps its own selection and nothing records the ones before, so there is nothing to step back or forward to. This comes later, with one shared selection. |
+| Edit ▸ Previous / Next selection | Previous selection |
 | Edit ▸ Previous / Next selection | Next selection |
 | Edit ▸ Search | · reference control # |
+| Factions | Not built |
 | Factions | Not shown in this window: the Power breakdown's four remaining axes (economic, political, cultural, religious), tax income, trade income and craft share. The military axis and the manpower model are live, on the Military tab; a faction's food, surplus, exports, imports and strategic resources are on the Economy tab; its standing with each other faction is on the Relations tab. |
 | Factions ▸ History | Manual entries |
 | Factions ▸ History | Not built: hand-written political entries. There is no rule for which wins when one disagrees with a period derived from the recorded timeline, so none can be entered. |
 | Factions ▸ Identity | Not built: a faction emblem. The banner is drawn from the faction's id and colour -- a fixed composition, driven by the faction id and its colour -- and there is no way to attach an image or an asset-library piece as an authored emblem. |
+| Factions ▸ Relations | Diplomacy |
 | Factions ▸ Relations | Diplomacy: not built. There are no treaties, alliances, vassalage or war declarations to make, and nothing changes over time -- standing is a derived reading of the world as it is, recomputed on every open and stored nowhere. |
 | Factions ▸ Territory | returns no verdict for common/imperial rather than fabricating one, which is the reference's own discipline. |
+| Factions ▸ Territory | an earlier edit |
 | File ▸ Export ▸ GIS / GeoJSON | GeoJSON is the only entity document Cartalith writes, and it emits a FeatureCollection or nothing. Settlements, ways and factions are not written as plain JSON or as CSV -- the only CSV the app handles is an asset pack's pack.csv manifest, which is an import rather than an export. Either format would be a new writer, not a switch on this row. |
 | File ▸ Export ▸ Maps | Not built. No style model exists to write a style.json from; the viewer page carries its own attribution line. |
 | File ▸ Export ▸ Maps | The pyramid export shares the atlas bake's depth ceiling (MAX_BAKE_DEPTH = 6, 5 461 tiles per pixel density) and builds the whole archive in memory, so levels past 6 are refused rather than attempted. |
@@ -1564,6 +1731,7 @@ The rows above that are in *italics* sum these up.
 | File ▸ Export ▸ Maps | The vault connection itself is live (Records ▸ Markdown vault): it indexes a folder of .md files and links settlements, provinces, continents, factions, cultures and landmarks to notes in it. Not available yet: obsidian:// links in exported tiles, note links in exported GeoJSON and two-way sync. The three checkboxes below are those three items. |
 | File ▸ Export ▸ Maps | Not available yet. Linking an entity to a note works today, in Records ▸ Markdown vault…. |
 | File ▸ Export ▸ Maps | Both exports produce one stored (uncompressed) .zip. A loose folder tree and MBTiles are both new writers; MBTiles would take the XYZ/TMS pyramid the scheme row above now writes as its input. |
+| File ▸ Export ▸ Maps | idle · no pass running |
 | File ▸ Export ▸ Maps | Skip all-ocean tiles |
 | File ▸ Export ▸ Maps | No tile is skipped: export_region_tiles writes every cell of the cols × rows grid unconditionally. Detecting an all-ocean tile would need a per-tile sea test before the amplify pass, which the export path does not do. |
 | File ▸ Export ▸ Maps | No tile is skipped: slippy_export_tiles writes every tile of every level. A client asking for a missing ocean tile would get a 404 rather than sea, so skipping also needs a fallback the manifest does not describe yet. |
@@ -1577,7 +1745,6 @@ The rows above that are in *italics* sum these up.
 | File ▸ Export ▸ Maps | Rivers & coastlines |
 | File ▸ Export ▸ Maps | MBTiles |
 | File ▸ Export ▸ Maps | Emit style.json + attribution |
-| File ▸ Export ▸ Maps | marquee · %d × %d cells |
 | File ▸ Export ▸ Maps | Two-way sync (write place notes back) |
 | File ▸ Export ▸ Maps | V1 non-goal |
 | File ▸ Export ▸ Maps | Link labels to notes in GeoJSON |
@@ -1596,15 +1763,17 @@ The rows above that are in *italics* sum these up.
 | Phone ▸ Gesture reference | Confirmed in this build. |
 | Phone ▸ Gesture reference | Edge-swipe inspector |
 | Phone ▸ Gesture reference | No inspector drawer is bound to an edge swipe. The right dock is a sheet reached from the bottom bar, and the only edge swipe this shell reads is Android's back gesture, listed above. |
+| Phone ▸ Gesture reference | Not available |
 | Place editor | Not available here, each for a stated reason: Category (settlement ↔ pin) -- no conversion between a settlement and a pin exists; the inline town-layout thumbnail -- no layout renders at icon size yet, though its City Viewer launcher above is live; "Connect to road network" -- not available in this version of Cartalith; Econ. importance and Trade volume -- NamedSettlement carries neither field. |
-| Place editor ▸ Layout | Not generated -- no key emitted |
 | Place editor ▸ Layout | Deliberately absent rather than empty: a viewer that wants to say "no wall" must first be able to tell that apart from "no wall generator", and every other key this dictionary carries (buildings, districts, walls, markets, farmland, bridges, places of worship) IS present today -- the civic hall is the real gap, not the canvas's wider four (see this function's own doc comment). |
+| Place editor ▸ Layout | Inputs -- and where they really live |
 | Place editor ▸ Layout | Civic hall |
 | Place editor ▸ Layout | Town::civic + the games buildings beside it -- read by the adapter, never set on this dictionary |
 | Place editor ▸ Political history | Manual political entries |
 | Place editor ▸ Political history | Dashed in the canvas, and left dashed here for the canvas's own stated reason: a hand-authored political period has no precedence rule against the derived ones above -- if the two disagreed over the same years, nothing says which wins. Not built: that rule does not exist yet. |
 | Place editor ▸ Trade | but has no row at index %d. The roster and the last food-shed pass |
 | Place editor ▸ Trade | Re-run Civilization ▸ Economy ▸ Trade flows ▸ Match trade flows. |
+| Preferences ▸ Performance | The app's own default, 3.4x, used when nothing is stored here. It is not one of the three choices on purpose, so existing installs render as before. |
 | Preferences ▸ Stylus | Tilt shapes the brush |
 | Preferences ▸ Stylus | Sends the pen's tilt to the paint brush. The engine does not read tilt yet, so this changes nothing visible until it does. Stored on this device. |
 | Records ▸ Label manager ▸ Style | Wrap long names onto two lines (later) |
@@ -1614,6 +1783,7 @@ The rows above that are in *italics* sum these up.
 | Right dock ▸ Ecoregion | Not available -- this region's data does not include an elevation range. |
 | Right dock ▸ Ecoregion | Mean temp |
 | Right dock ▸ Ecoregion | Not available -- this region's data has no climate average, only single-cell readings, and this region spans %s. |
+| Right dock ▸ Ecoregion | %d cells |
 | Right dock ▸ Ecoregion | Precipitation |
 | Right dock ▸ Ecoregion | Not available, for the same reason as Mean temp: no region-wide climate average exists. |
 | Right dock ▸ Ecoregion | Soil · drainage |
@@ -1635,6 +1805,9 @@ The rows above that are in *italics* sum these up.
 | Tool bar ▸ Measure | — 3 canvas options unbuilt |
 | Tool bar ▸ Measure | multi-segment / point-to-point: the six mode buttons above are that choice. path ▸ great circle: this map is a flat projection, so there is no spherical path to offer. snap ▸ settlements/rivers: the design spec lists no snap modifier for Measure, unlike Way/Route. units ▸ km is BUILT, and is why this reads 3 rather than 4: Preferences ▸ Application ▸ Units carries km / mi / nmi, and every reading below converts accordingly. |
 | Tool bar ▸ Paint ▸ Original | the engine cannot answer %s for this world |
+| WORLD | Hydrology |
+| WORLD | Reference control #%s. |
+| WORLD ▸ Ecology | Not parameterised |
 | WORLD ▸ Ecology | Vegetation density and soil are computed off the finished biome, climate and lithology fields with no dials of their own, and neither has productivity: the only tunable is the rainfall ceiling, which stays at its original 3000 mm default. Everything above is derived, not set. |
 | WORLD ▸ Ecology | Not available yet: *flora* distribution as a species-level counterpart to the fauna rosters. The wildlife tables are animals only -- there is no plant-species list in Cartalith or in the original, and biome class is as fine as the vegetation answer gets. |
 | WORLD ▸ Generate | LOD terrain data |
@@ -1642,6 +1815,7 @@ The rows above that are in *italics* sum these up.
 | WORLD ▸ Hydrology | River entities |
 | WORLD ▸ Hydrology ▸ 06 Erosion ▸ Geological age | %s At ×%.2f it would run: %s. |
 | WORLD ▸ Terrain | Classification off the finished temperature/rainfall/elevation fields, and what lives on it. Biome *colours* are Cartography's -- v3's own split; the brush that overrides the classification by hand is Sculpt ▸ Biomes. |
+| WORLD ▸ Terrain | Not built |
 | WORLD ▸ Terrain | Brush shape (8 shape chips, Import brush, a hand-drawn falloff curve), Stroke & grid (Add point / Duplicate / Rotate / Scale / Tilt / Push / Pull / Align control-point editing) and Actions (Flip X/Y, Rot Left/Right, Flatten) are not available yet. Falloff's four named presets (Smooth/Linear/Sharp/Constant) are not on this list -- they work as their own dropdown in Brush & noise · global above; only a hand-drawn curve beyond those four is missing. |
 | WORLD ▸ Terrain ▸ Force lake | Force lake needs a Sculpt session, which a world opened from a project saved without its hydrology and tectonic rasters (saved before 2026-09-24) does not have -- regenerate to use it; your labels, icons and other work are kept. |
 | WORLD ▸ World data ▸ Coordinate system | Reprojection  ·  needs a decision / Every field is grid space and nothing reprojects, so the planar kilometres are not a projection of the latitudes beside them, and a GIS reading them as WGS84 degrees is misreading the file. Which projection a fictional world should claim is an authoring decision, not a defect. / The frame itself is declared and honest -- the export's own note says exactly this, and Coordinate system above reads it back in-app. |
@@ -1662,6 +1836,8 @@ The rows above that are in *italics* sum these up.
 | Window ▸ Context panel | Meanwhile the Place editor's Vault notes tab and the Markdown vault window list a note's backlinks. |
 | Window ▸ Context panel | Nothing shows the selection history yet: it comes later, with one shared selection, and bookmarks are new. |
 | Window ▸ Context panel | Not built yet: there are no tabs to rearrange. This comes later, with the Context panel. |
+| Window ▸ Context panel | Inspect |
+| Window ▸ Context panel | Note |
 | Window ▸ Context panel | Ask (assistant) |
 | Window ▸ Context panel | Pin to the current subject |
 | Window ▸ Context panel | Follow the selection |
@@ -1672,7 +1848,7 @@ The rows above that are in *italics* sum these up.
 | Where | New text |
 |---|---|
 | An action that needs the river and plate data | this world comes from a .zip of the old app, which has no river and plate data, so this is not available here. The imported settlements, labels and icons stay drawn and editable. Regenerating makes it available and keeps them, but the land is made again by this app's rules and can look different |
-| CARTO ▸ Layers ▸ Terrain | Terrain layers |
+| CARTO ▸ Feature style | Borders |
 | CARTO ▸ Layers ▸ a layer's switch | The pins of the settlements. |
 | CARTO ▸ Layers ▸ a layer's switch | Roads, tracks and the ways you drew. |
 | CARTO ▸ Layers ▸ a layer's switch | The sea lanes between ports. |
@@ -1685,14 +1861,43 @@ The rows above that are in *italics* sum these up.
 | CARTO ▸ Layers ▸ a layer's switch | The land of each faction, in its colour. |
 | CARTO ▸ Relief & light ▸ Rendering, advanced | These start from the quality you chose in Preferences ▸ Render quality and from the look under Style. What you change here stays when you choose another quality or look. Reset puts all of them back, also the colour settings under Colours and the adjustments of Terrain and Water; it does not change the look itself. Only the picture changes, never the world. |
 | CIVIL | Starts a route here. %s the destination ▸ Journey to here (or pick more stops and Commit), and the Journey planner opens on it. |
+| CIVIL | Hold |
 | CIVIL | Right-click |
 | CIVIL | Journey starts here: %s the destination ▸ Journey to here. |
+| CIVIL | Out of date: %s. Press Recompute civilisation. |
+| CIVIL ▸ Landmarks | Landmarks |
 | CIVIL ▸ Territories | Territory over time → Factions… |
 | CIVIL ▸ Territories | Opens Factions ▸ History: who held each place, year by year. |
+| City Viewer ▸ Stages | The site: {} |
+| City Viewer ▸ Stages | a river through the town |
+| City Viewer ▸ Stages | ?Refs: .*$\| ?\([^()]*(lit\. review\|M-[A-Z]{3}-\d)[^()]*\) |
+| Edit ▸ Search | Not available: |
+| Every action this version cannot do | you sculpted the land |
+| Every action this version cannot do | you carved fjords |
+| Every action this version cannot do | you ran droplet erosion |
+| Every action this version cannot do | you painted biomes or terrain |
+| Every action this version cannot do | you painted rock |
+| Every action this version cannot do | the assistant changed the land |
+| Every action this version cannot do | you undid a change to the land |
+| Every action this version cannot do | you went back in the history |
+| Every action this version cannot do | you did a change to the land again |
+| Every action this version cannot do | the world was generated again |
+| Every action this version cannot do | you changed a place |
+| Every action this version cannot do | you placed an icon |
+| Every action this version cannot do | you reset the settings |
+| Every action this version cannot do | the land was worked out again |
+| Every action this version cannot do | the flow of water was worked out again |
+| Every action this version cannot do | the climate was worked out again |
+| Every action this version cannot do | flow of water |
+| Every action this version cannot do | an earlier change |
+| Every action this version cannot do | you changed a setting |
 | File ▸ Export ▸ Maps | Tiles show terrain only. |
 | File ▸ Export ▸ Maps | One .zip file, not compressed. |
 | Layers | Not available for this world. |
-| Preferences ▸ Memory ▸ Clear this world's baked tiles | Deletes %d baked map tile%s (%s) of this world. /  / The world, its settings and all your edits stay. %s |
+| Place editor ▸ Layout | Land |
+| Place editor ▸ Layout | Market |
+| Place editor ▸ Layout | What the town plan uses |
+| Preferences ▸ Performance | The standard, 3.4x. |
 | Right dock ▸ River | Show catchment |
 | Right dock ▸ River | Shades the land that drains into this river. |
 | Right dock ▸ Settlement | No defence figure for this place in this year. |

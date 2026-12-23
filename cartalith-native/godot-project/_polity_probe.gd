@@ -93,7 +93,7 @@ func _dialogs() -> Array:
 	_walk(app, all)
 	var out: Array = []
 	for n in all:
-		if n is ConfirmationDialog and (n as ConfirmationDialog).title == "Move polity?" \
+		if n is ConfirmationDialog and (n as ConfirmationDialog).title == "Move to another faction?" \
 				and not n.is_queued_for_deletion():
 			out.append(n)
 	return out

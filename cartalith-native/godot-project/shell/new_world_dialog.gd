@@ -177,7 +177,7 @@ const PHONE_ACTION_FS := 11
 const PHONE_ACTION_TRACKING := 1  ## Whole-pixel stand-in for `.14em` tracking, passed to `DccTheme.mono()` (see the block above).
 
 ## Advisory shown under the Extent picker in Region mode.
-const EXTENT_NOTE_REGION := "Region — a framed area of a world. The map's north and south edge latitudes are set in the Climate stage. X does not wrap. Any aspect ratio is physically fine here."
+const EXTENT_NOTE_REGION := "Region: a part of a world. Set the latitudes of its north and south edges under Climate. The west and east edges do not join. Any shape will do."
 ## Advisory shown under the Extent picker in World mode; it suggests 2:1 and
 ## explains why without locking anything (see `_update_extent_state`).
 const EXTENT_NOTE_WORLD := "A whole world is twice as wide as it is high. Other sizes stretch the map."

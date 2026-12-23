@@ -621,7 +621,7 @@ const GPU_DEV_FIRST := ID_LIST_GPU_DEVICES + 100      ## device i is GPU_DEV_FIR
 ## only ever gates whole grid sizes, so a free-form GB field would offer a
 ## precision the decision does not have.
 const GPU_VRAM_CHOICES: Array[float] = [0.0, 1.0, 2.0, 4.0, 8.0, 12.0, 16.0, 24.0]
-## §2.5's "CPU worker threads" ladder. See `_build_cpu_threads_menu()`.
+## §2.5's "Processor threads" ladder. See `_build_cpu_threads_menu()`.
 var _cpu_threads_popup: PopupMenu
 ## Rung id -> worker count, rebuilt from the live core count each time the
 ## submenu is constructed. `0` (auto) is always the first entry.
@@ -2611,8 +2611,7 @@ func _refresh_clipboard_rows(p: PopupMenu, cut_idx: int, copy_idx: int, paste_id
 		can_select_all = true
 	elif domain == "world":
 		can_select_all = _bridge.sculpt_stamp_count() > 0
-		select_why = ("The open Sculpt draft has no stamps. Select all is scoped to the active "
-			+ "domain, and WORLD's selectable set is that draft's stamp stack.")
+		select_why = "The sculpt draft has no stamps, and in WORLD those are what Select all selects."
 	else:
 		## `selection.rs` covers icons, labels and sculpt stamps, not settlements.
 		select_why = ("Nothing in Civilization holds a selection set. A settlement is "
@@ -2635,9 +2634,9 @@ const PASTE_TIP := "Adds the clipboard's entities back, offset a few cells from 
 ## Tooltip of `Edit ▸ Paste` while the clipboard is empty.
 const PASTE_EMPTY_TIP := "Nothing on the clipboard. Copy or Cut an icon or a label first; the clipboard is in-process and starts empty every time the app opens."
 ## Tooltip of `Edit ▸ Select all` in the cartography domain.
-const SELECT_ALL_CARTO_TIP := "Selects every placed icon and every hand-placed label. Scoped to the active domain -- in WORLD it takes the Sculpt draft's stamps instead."
+const SELECT_ALL_CARTO_TIP := "Selects every placed icon and every hand-placed label. In WORLD it selects the stamps of the sculpt draft instead."
 ## Tooltip of `Edit ▸ Select all` in the world (Sculpt) domain.
-const SELECT_ALL_WORLD_TIP := "Selects every stamp in the open Sculpt draft. Scoped to the active domain -- in CARTO it takes the icons and labels instead."
+const SELECT_ALL_WORLD_TIP := "Selects every stamp in the open Sculpt draft. In CARTO it selects the icons and labels instead."
 
 # -- §2.3 Assets --------------------------------------------------------------
 
@@ -2799,7 +2798,7 @@ func _refresh_family_counts(pm: PopupMenu, keys: Array[String], base: int) -> vo
 			continue
 		pm.set_item_text(idx, "%s   %d/%d" % [String(fam["title"]), filled, capacity])
 		pm.set_item_tooltip(idx,
-			"%d of %d slots filled. Opens the Asset library scoped to this family." % [
+			"%d of %d slots filled. Opens the Asset library at this family." % [
 				filled, capacity])
 
 ## `AssetLibraryWindow.FAMILIES`' row for `key`, or an empty Dictionary. Reads the
@@ -3085,7 +3084,7 @@ func _build_asset_pack_submenu(p: PopupMenu) -> void:
 	ap.add_item("Pack metadata…", ID_AP_PACK_META)
 	## `as_set_pack_info()`.
 	ap.set_item_tooltip(ap.item_count - 1,
-		"A modal editing name / author / license. The change is saved immediately; the three values above are the same record, read back.")
+		"Change the name, author and licence. They are saved at once and shown above.")
 	ap.add_item("Validate pack", ID_AP_VALIDATE)
 	ap.set_item_tooltip(ap.item_count - 1,
 		"Checks the asset library and lists its warnings. It changes nothing.")
@@ -3895,12 +3894,12 @@ const PLACES_WITHOUT_NOTES_SIGNPOST := "Places without notes is in Records"
 ## keep it after PC-8). The shipped string, moved here unchanged.
 ## Journey planner's shipped accelerator (Shift+J, D-5): the row's default, which `_bind_accelerator` falls back to.
 const STORY_PLANNER_ACCEL := KEY_MASK_SHIFT | KEY_J
-const STORY_PLANNER_TIP := "Opens the Journey planner (also the CIVIL rail's Journey planner node, or Shift+J anywhere on the map): party, season, carriage, stages and cost over a drawn route."
+const STORY_PLANNER_TIP := "Opens the Journey planner (also CIVIL ▸ Journey planner, or Shift+J on the map): party, season, carriage, stages and cost over a drawn route."
 ## Journey planner's tooltip once the host opens it in its own window (`planner_in_window()`, PC-8; Ruling DY,
 ## PQ4: "a separate window that doesn't block the map"). Says only what `90_pc_milestone_stubs.gd`'s PC-8
 ## contract requires that window to do: leave the map live, take its stops from the selection, and carry
 ## Ruling DK's per-window Pop out button.
-const STORY_PLANNER_WINDOW_TIP := "Opens the Journey planner in its own window and leaves the map live: select a settlement to start, add a stop or end the journey there. Pop out moves the window out of Cartalith's, onto a second screen if you have one. Party, season, carriage, stages and cost over a drawn route; also the CIVIL rail's Journey planner node, or Shift+J anywhere on the map."
+const STORY_PLANNER_WINDOW_TIP := "Opens the Journey planner in its own window and leaves the map live: select a settlement to start, add a stop or end the journey there. Pop out moves the window out of Cartalith's, onto a second screen if you have one. Party, season, carriage, stages and cost over a drawn route; also CIVIL ▸ Journey planner, or Shift+J on the map."
 
 ## Which form each of Story's two-form rows was built in: `true` is PC-9's row, `false` the shipped
 ## one. Written once by `_story()`; read by `_refresh_story_menu()` and `_on_story()`, so the label, the
@@ -4850,7 +4849,7 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 		_build_cpu_threads_menu(perf)
 	else:
 		## `WorldGen.set_cpu_thread_count` missing -- this build predates the CPU worker-thread API.
-		_todo(perf, "CPU worker threads",
+		_todo(perf, "Processor threads",
 			"Not available in this version of the app. An update may add it.")
 	if _bridge.gpu_api:
 		_build_gpu_vram_menu(perf)
@@ -5263,7 +5262,7 @@ func _build_relief_exag_menu(p: PopupMenu) -> void:
 		ID_GFX_EXAG_ENGINE)
 	## The renderer's own built-in exaggeration (`render.rs`) is 3.4.
 	_exag_popup.set_item_tooltip(_exag_popup.item_count - 1,
-		"The app's own default, 3.4x, used when nothing is stored here. It is not one of the three choices on purpose, so existing installs render as before.")
+		"The standard, 3.4x.")
 	_exag_popup.id_pressed.connect(_on_relief_exag)
 	_exag_popup.about_to_popup.connect(_refresh_relief_exag_menu)
 	## Refreshed at build time as well as on `about_to_popup`, matching the
@@ -5514,7 +5513,7 @@ func _refresh_gpu_devices_menu() -> void:
 	pm.set_item_checked(pm.item_count - 1, selected.is_empty())
 	## `PowerPreference::HighPerformance` picks the adapter.
 	pm.set_item_tooltip(pm.item_count - 1,
-		"The default, and what this app always did: automatically use the single fastest graphics adapter. Check a device below to override it.")
+		"Standard: the app uses the fastest graphics card. Tick one below to choose it yourself.")
 	pm.add_separator()
 
 	if _gpu_devices.is_empty():
@@ -5672,11 +5671,11 @@ func _build_cpu_threads_menu(p: PopupMenu) -> void:
 	for i in _cpu_thread_choices.size():
 		_cpu_threads_popup.add_radio_check_item(String(labels[i]), ID_LIST_CPU_THREADS + i)
 	_cpu_threads_popup.set_item_tooltip(0,
-		"Let Rayon size its own pool, which is one worker per logical core (%d here). What this install has always run; choosing it back is not the same as never having chosen -- it is still stored." % cores)
+		"The app chooses: one thread for each processor core (%d here)." % cores)
 	_cpu_threads_popup.id_pressed.connect(_on_cpu_threads_choice)
 	_cpu_threads_popup.about_to_popup.connect(_refresh_cpu_threads_menu)
 	p.add_child(_cpu_threads_popup)
-	p.add_submenu_item("CPU worker threads", "CpuWorkerThreads")
+	p.add_submenu_item("Processor threads", "CpuWorkerThreads")
 	## Not `_track_gpu_pref_row()`, which the four rows around it use: that
 	## helper darkens a row on `gpu_settings_locked()`, i.e. only on a build
 	## that has the multi-GPU API at all, and this row has nothing to do with
@@ -5711,9 +5710,9 @@ func _refresh_cpu_threads_menu() -> void:
 	elif active <= 0:
 		label = "Not in use yet: a change works at once"
 	elif stored == 0 or stored == active:
-		label = "Running %d workers now" % active
+		label = "Now %d threads" % active
 	else:
-		label = "Running %d workers — %d takes effect at next start" % [active, stored]
+		label = "Now %d threads, %d after the next start" % [active, stored]
 	## Measured through `WorldGen.cpu_thread_count_active`, not inferred from
 	## the choice above -- the underlying (Rayon) thread pool is built once
 	## per process launch and can't be resized live.
@@ -5796,7 +5795,7 @@ func _build_gpu_fallback_menu(p: PopupMenu) -> void:
 	_gpu_fallback_popup = PopupMenu.new()
 	_gpu_fallback_popup.name = "GpuVramFallback"
 	_shell.style_popup(_gpu_fallback_popup)
-	_gpu_fallback_popup.add_radio_check_item("CPU tile pass", ID_LIST_GPU_FALLBACK)
+	_gpu_fallback_popup.add_radio_check_item("Use the processor", ID_LIST_GPU_FALLBACK)
 	_gpu_fallback_popup.set_item_tooltip(0,
 		## Made consistent with `GPU_TOGGLE_TIP` 2026-09-24 (ALIGNMENT_AUDIT
 		## Part 2 B11, DECISIONS.md §7p): the old text called CPU "the reference

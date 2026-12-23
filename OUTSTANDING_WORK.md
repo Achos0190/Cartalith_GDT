@@ -251,6 +251,8 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
 - **R46** (M) Real-world coordinates for the tile export: the removed choices EPSG:3857 and EPSG:4326 (R12 has the world file). The app has no map projection; `data_manager_window.gd::_build_tile_export_pane`.
 - **R47** (S) With the landform processes on (`geology_processes`, GF-8): show the setting **Geological age** again, which `world_workspace.gd::_refresh_geo_age_row` hides while it has no effect, and take "it reads 0 m everywhere" out of the Regolith tip (`right_dock.gd::SAMPLE_FIELDS`).
 - **R48** (S) `_popout_settings_probe` proves little: it stops waiting for the world at once, because it counts two operating-system windows where it wants one. Red on desktop, tablet and phone before and after this step (`docs/evidence/refactor-r1.5-gui-texts-verify-2026-12-23/README.md`).
+- **R49** (S) Five drives wait for a button that starts with "Cartography --", which was gone before this step, so they stop there: `generated_labels_drive.gd`, `hand_labels_drive.gd`, `settlement_names_drive.gd`, `stale_cue_drive.gd`, `town_title_drive.gd` in `godot-project/tools`.
+- **R50** (S) A river drawn with Sculpt ▸ River cuts a bed, but the map's rivers do not get it: `sculpt_bridge.rs`, `recompute_stale` leaves `channels` alone. The tip of River says so.
 - Removed and not wanted back (nothing was lost): the Edge-swipe inspector line in the phone's gesture list, the chip Shared in Open project, "3 canvas options" in Measure, and the two notes that the smallest stream order and lakes as water cannot be set.
 
 ### After the whole list

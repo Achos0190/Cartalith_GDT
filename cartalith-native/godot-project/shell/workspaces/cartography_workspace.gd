@@ -638,10 +638,7 @@ func _build_settlement_class_filter(parent: Control) -> void:
 		DccWidgets.toggle(kinds, String(kind).capitalize() + "s", true,
 			func(on: bool): app.viewport.set_settlement_kind_visible(String(kind), on))
 	DccWidgets.note(kinds,
-		"A hidden class is not drawn but stays hoverable and clickable -- hiding "
-		+ "a tier is a cartographic choice, not a reason to make a place "
-		+ "unselectable. The master Settlements switch above still gates the "
-		+ "whole layer.")
+		"A place that is hidden here can still be pointed at and clicked. The switch Settlements above hides them all.")
 
 
 ## The landmark filter (owner, 2026-10-19), as a collapsed expander beside
@@ -3338,7 +3335,7 @@ func _build_label_classes(parent: Control) -> void:
 		func(on: bool):
 			_label_cull = on
 			_regenerate_labels(),
-		"On, a label whose box lands on one already placed is suppressed and counted below. Off, every candidate is drawn and names overlap.")
+		"On: a label that would overlap another is left out, and counted below. Off: all labels are drawn, also over each other.")
 	## Two sentences, and the second one is the one that has to be there.
 	##
 	## Boxes are ESTIMATED. The engine has no font -- glyph advances belong to
@@ -3374,13 +3371,9 @@ func _build_label_classes(parent: Control) -> void:
 	## field to hold the value, and no renderer that would read one.
 	var defaults := DccWidgets.group(sec, "Role defaults", true)
 	DccWidgets.note(defaults,
-		"These are the role's own defaults for the labels you place by hand. A "
-		+ "new label takes them at the moment it is created; labels already on "
-		+ "the map keep whatever they have until you press Apply, which says "
-		+ "how many it will change. Nothing here rewrites a size you set "
-		+ "yourself without being asked. The base size is the size dial above, "
-		+ "so the role's generated names and its new hand-placed ones start at "
-		+ "the same figure.")
+		"For the labels you place by hand. A new label starts with these; labels already on the map "
+		+ "stay as they are until you press Apply, which says how many it will change. "
+		+ "The size is the one set above.")
 	_label_role_mode = DccWidgets.choice(defaults, "Size mode",
 		["Fixed", "Zoom with map"], 0 if _label_role_size_mode.get(_label_class, LABEL_NEW_SIZE_MODE) == "fixed" else 1,
 		func(i: int):
@@ -3974,7 +3967,7 @@ func _build_icon_placement(parent: Control) -> void:
 	var rules := DccWidgets.group(sec, "Placement rules", true)
 	var rule_specs: Array = [
 		["avoid label boxes", _icon_gen_avoid_labels,
-			"On, an icon whose glyph lands on a label's box is suppressed and counted. Measured with the same culler the labelling pass uses, against every label on the map, generated or hand-placed.",
+			"On: an icon that would overlap a label is left out, and counted.",
 			func(on: bool): _icon_gen_avoid_labels = on],
 		["enforce min spacing", _icon_gen_enforce_spacing,
 			"On: icons keep the distance set above. Off: they only keep from overlapping.",

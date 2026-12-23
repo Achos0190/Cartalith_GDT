@@ -343,7 +343,7 @@ func _perf() -> void:
 		var left: Array = []
 		for i in (top.item_count if top != null else 0):
 			var t := top.get_item_text(i)
-			for w in ["GPU acceleration", "Devices", "Multi-GPU mode", "CPU worker threads", "VRAM budget", "Fallback when VRAM full", "Try the GPU again"]:
+			for w in ["GPU acceleration", "Devices", "Multi-GPU mode", "Processor threads", "VRAM budget", "Fallback when VRAM full", "Try the GPU again"]:
 				if t.begins_with(w):
 					left.append(t)
 		_check("PERF no band row is left at the Preferences top level", top != null and left.is_empty(), str(left))
@@ -386,7 +386,7 @@ func _perf() -> void:
 	await _ctx.wait(0.4)
 	_check("PERF GPU acceleration put back", bool(_app.bridge.param_get("use_gpu")) == g0)
 	## The five value groups open their own level.
-	for leaf in ["Devices", "Multi-GPU mode", "CPU worker threads", "VRAM budget", "Fallback when VRAM full"]:
+	for leaf in ["Devices", "Multi-GPU mode", "Processor threads", "VRAM budget", "Fallback when VRAM full"]:
 		await _close_all()
 		var ok := await _open(["Preferences", "Performance", leaf])
 		if phone:

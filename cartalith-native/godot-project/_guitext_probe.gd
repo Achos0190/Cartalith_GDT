@@ -10,6 +10,8 @@ extends Node
 ##   catch     Show catchment shades the land of that river and not of the one it runs into (three tributaries)
 ##   defence   the Defensibility of forty places is each one's own figure of CIVIL ▸ Military
 ##   route     a row of CIVIL ▸ Travel opens the planner on ITS route, for the first and the last of three
+##   say       every text, tip, menu row and Search row that the app holds, the engine's own sentences too: none has a word of
+##             `tools/gui_banned_words.txt` (the list of `tests/gui_text_words.rs`) or a name from the code
 ##   packaging the tile export says that it writes a .zip, which is the ending of the file it asks for
 ##   pins      a stored pin of the renamed "Clear this world's baked tiles" row still finds it (a pin is `menu:<id>`)
 ##
@@ -140,6 +142,7 @@ func _walk(out: PackedStringArray) -> void:
 				out.append("CLOSED %s ▸ %s" % [d, title])
 				continue
 			_seen += 1
+			_grab(body, "%s ▸ %s" % [d, title])
 			if _arg("--mutate") == "empty" and _seen == 1:
 				DccWidgets.section(body, "Mutant")
 				await _frames(2)
@@ -259,7 +262,8 @@ func _ready() -> void:
 	await _defence()
 	await _packaging()
 	await _frames_of_screens()
-	await _routes()  ## Last: it leaves the planner open.
+	await _routes()  ## It leaves the planner open.
+	await _say()
 	print("GTXT RESULT %d checks, %d failed (%s)" % [_checks, _fails, _form])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -407,9 +411,126 @@ func _packaging() -> void:
 	for l in app.data_manager_window.find_children("*", "Label", true, false):
 		if (l as Label).text.to_lower() == "packaging" and l.is_visible_in_tree():
 			got = _text(l.get_parent())
+	## The line that says how to mark an area was cut on the phone (it is 11 px too long there with a longer sentence).
+	var line: Label = app.data_manager_window._status_mid
+	var need := line.get_theme_font("font").get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, line.get_theme_font_size("font_size")).x
+	_check("fits: the line about the marked area", line.text.contains("area") and need <= line.size.x + 0.5, [line.text, need, line.size.x])
 	_check("packaging: the tile export says .zip", got.ends_with("\n.zip"), got)
 	app.data_manager_window.hide()
 	await _frames(4)
+
+
+## Every different text the app holds, and where it was met first. Filled by `_grab`.
+var _said := {}
+
+
+## Takes every text, tip and placeholder under `root` into `_said`, hidden ones too: a tip or a closed fold is one press away.
+func _grab(root: Node, where: String) -> void:
+	for c in root.find_children("*", "Control", true, false):
+		for t in [c.tooltip_text, str(c.text) if "text" in c else "", str(c.placeholder_text) if "placeholder_text" in c else ""]:
+			if t.strip_edges().length() > 2 and not _said.has(t):
+				_said[t] = where
+
+
+## The words of the shared list in `t`, and names from the code: `like_this` and `likeThis`. A path, an address, a file's
+## name and a model's name are no texts of ours, so a word with a `/`, `\\`, `.` or `:` in it is not looked at.
+func _dev_words(t: String, words: PackedStringArray) -> PackedStringArray:
+	var out := PackedStringArray()
+	for w in words:
+		if w.begins_with("="):
+			if RegEx.create_from_string("(?<![A-Za-z0-9])%s(?![A-Za-z0-9])" % w.substr(1)).search(t):
+				out.append(w)
+		elif (t.strip_edges() == w.substr(1)) if w.begins_with("!") else t.contains(w):
+			out.append(w)
+	for part in t.replace("\n", " ").replace("\t", " ").split(" ", false):
+		if not RegEx.create_from_string("[/\\\\.:]\\w").search(part) and _code_name.search(part) and not SAID_OK.any(func(k): return part.contains(k)):
+			out.append(part)
+	return out
+
+
+var _code_name := RegEx.create_from_string("\\b[a-z]+_[a-z_]+\\b|\\b[a-z]{2,}[A-Z][a-z]+")
+## Names that are written like code and are not: products and the files the exports write.
+const SAID_OK := ["macOS", "iOS", "OpenGL", "tribal"]
+const SAID_WINDOWS := ["open_faction_roster", "open_place_editor", "open_world_data", "open_city_viewer", "open_settlement_types", "open_vault_overview",
+	"open_new_world", "open_project_picker", "open_shortcuts", "open_assistant_settings", "open_assistant_panel", "open_label_manager",
+	"open_name_styles", "open_storage_locations", "open_travel_library", "open_asset_library", "open_quick_bar_window", "open_saved_journeys",
+	"open_conflicts_list", "open_gen_info", "open_undo_history", "open_export_dialog", "layers_popover", "generation_rules_window"]
+
+
+## Opens every window with every tab, the right dock for each kind of subject, every menu and Search, takes all their texts,
+## and holds them against the list. A place is edited first, so that the "out of date" lines have a reason to show. Writes
+## `texts_<form>.tsv` into the output folder. The credits and About are left out: they name the project's sources.
+func _say() -> void:
+	bridge.civ_edit_settlement(0, {"pop": 4321})
+	app.refresh_staleness()
+	for s in [["", -1], ["settlement", 0], ["faction", 1]]:
+		app.select(s[0], s[1])
+		await _open_right()
+		_grab(app.right_dock, "right dock ▸ %s" % (s[0] if s[0] != "" else "sample"))
+	app.select("", -1)
+	for route in ["import_heightmap", "import_gis", "import_world", "import_assets", "export_maps", "export_gis", "export_world", "export_assets", "val_defs"]:
+		app.open_data_manager_route(route)
+		await _frames(12)
+		_grab(_vp, "Data manager ▸ " + route)
+	app.data_manager_window.hide()
+	var absent := PackedStringArray()
+	for f in SAID_WINDOWS:
+		if not app.has_method(f) and not (f in app):
+			absent.append(f)
+			continue
+		if not app.has_method(f):
+			app.get(f).open()
+		elif f in ["open_faction_roster", "open_place_editor", "open_city_viewer"]:
+			app.call(f, 1)
+		else:
+			app.call(f)
+		await _frames(14)
+		_grab(_vp, f)
+		for tabs in _vp.find_children("*", "TabContainer", true, false):
+			if tabs.is_visible_in_tree():
+				for i in tabs.get_tab_count():
+					tabs.current_tab = i
+					await _frames(6)
+					_grab(tabs, "%s ▸ %s" % [f, tabs.get_tab_title(i)])
+		for w in _vp.find_children("*", "Window", true, false):
+			if w.visible:
+				w.hide()
+		await _frames(3)
+	_check("say: every window of the list opens", absent.is_empty(), absent)
+	for d in ["world", "civilization", "cartography"]:
+		app.select_domain(d)
+		await _frames(6)
+		_grab(app, "shell ▸ " + d)
+	for m in _vp.find_children("*", "PopupMenu", true, false):
+		m.about_to_popup.emit()
+		for i in m.item_count:
+			for t in [m.get_item_text(i), m.get_item_tooltip(i)]:
+				if t.length() > 2 and not _said.has(t):
+					_said[t] = "menu " + String(m.name)
+	for r in _index():
+		for k in ["title", "blurb", "why", "group"]:
+			if String(r.get(k, "")).length() > 2 and not _said.has(String(r[k])):
+				_said[String(r[k])] = "Search ▸ " + String(r.get("title", ""))
+	if _arg("--mutate") == "say":
+		_said["The engine's reason, shown as it is"] = "mutant"
+	var words := PackedStringArray()
+	for l in FileAccess.get_file_as_string("res://tools/gui_banned_words.txt").replace("\r", "").split("\n"):
+		if l.strip_edges() != "" and not l.begins_with("#"):
+			words.append(l)
+	_check("say: the word list is there", words.size() > 50, words.size())
+	var f := FileAccess.open("%s/texts_%s.tsv" % [_out, _form], FileAccess.WRITE)
+	var bad := PackedStringArray()
+	for t in _said:
+		f.store_line("%s\t%s" % [_said[t], String(t).replace("\n", " / ").replace("\t", " ")])
+		## Generation info lists the settings by key, so that a world can be made again from it.
+		var found := _dev_words(t, words) if not String(t).begins_with("Cartalith native port") else PackedStringArray()
+		if not found.is_empty():
+			bad.append("%s | %s | %s" % [found, _said[t], String(t).left(160).replace("\n", " ")])
+	f.close()
+	for l in bad:
+		print("GTXT SAID ", l)
+	_check("say: enough texts were met", _said.size() > 2000, _said.size())
+	_check("say: none of %d texts holds a developer word" % _said.size(), bad.is_empty(), bad.size())
 
 
 ## The screens that changed most, for the owner's before and after.

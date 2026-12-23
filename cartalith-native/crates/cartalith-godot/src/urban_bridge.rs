@@ -950,55 +950,54 @@ pub(crate) fn layout_dict(index: i64, l: &UrbanLayout) -> VarDictionary {
     // whose output is *visible here* and says which of them produced nothing
     // and why.
     let stages: PackedStringArray = [
-        "generate() — the reference's 29 stages in its order, plus this port's wall lots, citadel and courtyard rings".to_string(),
-        format!("buildSite → {} site", l.site_kind),
+        format!("The site: {}", if l.site_kind == "riverthrough" { "a river through the town" } else { l.site_kind.as_str() }),
         if l.plaza.is_some() {
-            "buildPlaza → market square".to_string()
+            "A market square".to_string()
         } else {
-            "buildPlaza → none (no primary to widen)".to_string()
+            "No market square: there is no main street to widen".to_string()
         },
-        format!("grow → {} live street segments, {:.0} m", l.edges.len(), l.street_len),
-        format!("buildBlocks/buildParcels → {} blocks, {} lots", l.blocks.len(), l.parcels.len()),
+        format!("Streets: {} pieces, {:.0} m", l.edges.len(), l.street_len),
+        format!("{} blocks with {} building plots", l.blocks.len(), l.parcels.len()),
         match &l.wall.ring {
             Some(_) => format!(
-                "buildWall → {} circuit, {} gates{}",
+                "The wall: {}, {} gates{}",
                 l.wall.style,
                 l.wall.gates.len(),
                 // Ruling EW item 1: what the wall hug did, when the switch was on.
                 match l.wall_hug {
                     Some(urban_adapter::HugOutcome::Refit { clearance_m, streets_removed, .. }) => format!(
-                        "; refitted to the built-up area ({clearance_m:.0} m wall street, {streets_removed} stray streets removed)"
+                        "; fitted to the built-up land, with a {clearance_m:.0} m street along it ({streets_removed} loose streets removed)"
                     ),
-                    Some(urban_adapter::HugOutcome::Kept(why)) => format!("; wall hug kept the original circuit ({why:?})"),
+                    Some(urban_adapter::HugOutcome::Kept(_)) => "; it keeps its first course, because a tighter one does not work here".to_string(),
                     None => String::new(),
                 }
             ),
-            None => format!("buildWall → none ({} on the wall ladder)", l.wall_spec),
+            None => format!("No wall ({} for a place like this)", l.wall_spec),
         },
-        format!("assignDistricts/buildBuildings → {} footprints", l.buildings.len()),
+        format!("{} buildings", l.buildings.len()),
         // `generate`'s own two reasons for building none: a hamlet, or a
         // `"none"` rite (a culture whose default is none). Which one applied
         // is not on the layout, so both are named rather than one guessed.
         match l.faith_sites.first() {
-            Some(s) => format!("buildFaithSites → {} place(s) of worship, {} rite", l.faith_sites.len(), s.faith),
-            None => "buildFaithSites → none (a hamlet, or a culture with no rite)".to_string(),
+            Some(s) => format!("Places of worship: {}, faith: {}", l.faith_sites.len(), s.faith),
+            None => "No place of worship: a hamlet, or a culture without one".to_string(),
         },
-        format!("buildMarkets → {} specialised squares", l.markets.len()),
-        format!("buildFarmland → {} fields", l.farmland.len()),
-        format!("buildDetails → {} props (wells, trees, fences…)", l.details.len()),
+        format!("Other markets: {}", l.markets.len()),
+        format!("{} fields", l.farmland.len()),
+        format!("{} small things: wells, trees, fences and the like", l.details.len()),
         match l.harbour_pt {
-            Some(_) => "buildHarbour → quay and piers".to_string(),
-            None => "buildHarbour → none (landlocked, or refused)".to_string(),
+            Some(_) => "A harbour with a quay and piers".to_string(),
+            None => "No harbour: there is no shore, or it does not suit one".to_string(),
         },
         match (&l.bridges, &l.ford) {
             (Some(b), _) => {
-                format!("detectRiverCrossings → {} road crossing(s) of the real river", b.len())
+                format!("Roads that cross the river: {}", b.len())
             }
             (None, Some(_)) => {
-                "detectRiverCrossings → no crossing road; an unbridged ford".to_string()
+                "No road crosses the river; there is a ford".to_string()
             }
             (None, None) => {
-                "detectRiverCrossings → none (no real river, or no road meets it)".to_string()
+                "No river crossing: there is no river, or no road meets it".to_string()
             }
         },
     ]

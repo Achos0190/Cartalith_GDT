@@ -322,7 +322,7 @@ const PANE_PURPOSE := {
 	"import_world": "a .ctl project replaces the whole world, like File ▸ Open project…",
 	"import_assets": "routes to Assets ▸ Import asset pack .zip… or Assets ▸ Import folder of art…",
 	"export_maps": "the area marked with Region select, or the whole world, as map tiles",
-	"export_gis": "every generated entity as one document — settlements, ways, rivers, territory, provinces",
+	"export_gis": "settlements, ways, rivers, territory and provinces in one file",
 	"export_world": "the whole world as a map picture, heights and data pictures",
 	"export_assets": "routes to the Asset library's own Export pack .zip…",
 	"val_defs": "checks the definitions; nothing is changed",
@@ -1146,7 +1146,7 @@ func _build_status_line() -> Control:
 	row.add_theme_constant_override("separation", 0 if _phone else 22)
 	row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pad.add_child(row)
-	_status_left = DccTheme.mono_label("idle · no pass running", "text_faint", DccTheme.FS_TINY)
+	_status_left = DccTheme.mono_label("idle", "text_faint", DccTheme.FS_TINY)
 	row.add_child(_status_left)
 	_status_mid = DccTheme.mono_label("", "text_ghost", DccTheme.FS_TINY)
 	row.add_child(_status_mid)
@@ -1706,7 +1706,7 @@ func _gis_count(key: String) -> Dictionary:
 		"landmarks":
 			## EngineBridge.landmarks(), the last landmark pass's placements.
 			var n: int = _bridge.landmarks().size()
-			return {"count": n, "how": "Landmarks placed by the last landmark pass."} if n > 0 else {"why": "No landmark pass has run in this world, or one ran and placed nothing -- either way there is nothing of this group in the world."}
+			return {"count": n, "how": "Landmarks placed in the last run."} if n > 0 else {"why": "There are no landmarks in this world."}
 		"religions":
 			## The idiom is `civilization_workspace.gd::_religion_head_refresh()`:
 			## distinct `adherents` keys, `none` excluded, count above zero. Its
@@ -3971,7 +3971,7 @@ func _refresh_foot() -> void:
 func _refresh_status() -> void:
 	if not is_instance_valid(_status_left):
 		return
-	_status_left.text = "idle · no pass running"
+	_status_left.text = "idle"
 	_status_left.add_theme_color_override("font_color", DccTheme.c("text_faint"))
 	if _selected_id == "val_defs":
 		## DM-10. `_checks_last` is empty only before that route has ever been
@@ -3995,7 +3995,7 @@ func _refresh_status() -> void:
 		_status_mid.add_theme_color_override("font_color", DccTheme.c("text_faint"))
 		return
 	var region := _bridge.region_get() if _bridge != null else {}
-	_status_mid.text = ("no area marked — choose Region select (R) and drag a rectangle"
+	_status_mid.text = ("no area marked — use Region select (R) on the map"
 		if region.is_empty()
 		else "marked area %d × %d cells · %d tiles queued" % [
 			int(region.get("w", 0)), int(region.get("h", 0)), _tx_cols * _tx_rows])

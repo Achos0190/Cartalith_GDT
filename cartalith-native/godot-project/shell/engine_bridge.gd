@@ -6085,6 +6085,27 @@ func stale_stages() -> Dictionary:
 		return {}
 	return world_gen.stale_stages()
 
+## What each reason of `stale_stages` is in plain words. The engine records a short name with every change (`"sculpt"`,
+## `"param:<key>"`); it stays the name that code compares, and only the screen gets the sentence.
+const STALE_REASONS := {"sculpt": "you sculpted the land", "carve_fjords": "you carved fjords", "erode": "you ran droplet erosion",
+	"paint": "you painted biomes or terrain", "rock_paint": "you painted rock", "assistant_edit": "the assistant changed the land",
+	"undo": "you undid a change to the land", "undo_revert_to": "you went back in the history", "redo": "you did a change to the land again",
+	"regenerate": "the world was generated again", "place_edited": "you changed a place", "icon_placed": "you placed an icon",
+	"reset_params": "you reset the settings", "recompute": "the land was worked out again", "recompute_civ": "the land was worked out again",
+	"flow_recomputed": "the flow of water was worked out again", "climate_recomputed": "the climate was worked out again"}
+## The stages that `stale_stages` names, as the screen says them.
+const STALE_STAGES := {"height": "heights", "hydrology": "flow of water", "climate": "climate", "civ": "civilisation", "landmarks": "landmarks"}
+
+## Why the stage of `entry` (one value of `stale_stages`) is out of date, for the screen. An unknown name comes out without
+## its underscores, so a new reason in the engine is readable at once.
+static func stale_reason(entry: Dictionary) -> String:
+	var why := String(entry.get("reason", ""))
+	if why == "":
+		why = String(entry.get("origin", "an earlier change"))
+	if why.begins_with("param:"):
+		return "you changed a setting"
+	return String(STALE_REASONS.get(why, why.replace("_", " ")))
+
 ## How many real, assignable factions exist (`WorldGen.civ_faction_count`);
 ## `0` is the engine's "before any generate" and also this stale-binary fallback.
 ## Refused while `generating` (the worker holds `WorldGen`; see `settlements()`): answers 0.
@@ -6923,7 +6944,7 @@ func rock_paint_unavailable_reason(st: Dictionary) -> String:
 ## `lib.rs`, which wins whenever the engine answers). Only a binary from before GF-8's
 ## save slice can fail to answer, and such a binary did not write the geology column, so
 ## this says so rather than repeating the current engine's sentence.
-const ROCK_PAINT_SAVE_NOTE_FALLBACK := "This version of Cartalith did not say whether Rock paint is saved; an older one does not save the geology column, so reopening the project loses the painted rock (and the whole column)."
+const ROCK_PAINT_SAVE_NOTE_FALLBACK := "This older version of the app may not save rock paint, so it can be lost when you reopen the project."
 
 ## GF-8: the eleven rock classes with their `ROCK_PROPS` resistance values
 ## (`WorldGen.get_rock_classes`: `index`, `name`, `s`, `kappa`, `theta_c`, `gamma`,

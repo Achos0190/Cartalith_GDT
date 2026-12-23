@@ -410,7 +410,7 @@ const SAMPLE_STAGE := {
 ## `Nearest`'s own tip, named because both `_build_sample()` and
 ## `on_cursor_sampled()` compose the staleness reason onto it.
 ## Computed here from each settlement's x/y position against the cursor cell.
-const _NEAREST_TIP := "The closest settlement to the cursor's cell, computed on the fly, not stored."
+const _NEAREST_TIP := "The closest settlement to the pointer."
 
 ## The `DccApp` shell; reached for readouts, the city viewer and other windows.
 var app: DccApp
@@ -624,11 +624,8 @@ func _stale_reason(label_text: String, stale: Dictionary) -> String:
 	var stage := String(SAMPLE_STAGE.get(label_text, ""))
 	if stage == "" or not stale.has(stage):
 		return ""
-	var e: Dictionary = stale[stage]
-	var cause := String(e.get("reason", ""))
-	if cause == "":
-		cause = String(e.get("origin", ""))
-	return ("Out of date: %s has not been worked out again since %s. Press Recompute in the status bar.") % [stage, cause]
+	return "Out of date: the %s was not worked out again after %s. Press Recompute in the status bar." % [
+		EngineBridge.STALE_STAGES.get(stage, stage), EngineBridge.stale_reason(stale[stage])]
 
 ## A row's base tooltip with its staleness reason appended after a blank line, or the
 ## base tip unchanged when `why` is empty. Pure string helper; reads and writes no state.
@@ -4026,8 +4023,7 @@ func _build_settlement_history(body: Control, s: Dictionary) -> void:
 	sec.name = INSPECT_HISTORY_NODE
 	var periods: Array = bridge.civ_settlement_ownership_periods(tid)
 	if periods.is_empty():
-		DccWidgets.note(sec, "No recorded ownership history yet: it is derived from the recorded "
-			+ "years (CIVIL ▸ Timeline). Record a year, or run a collapse/recovery simulation.")
+		DccWidgets.note(sec, "No history of owners yet. Record a year in CIVIL ▸ Timeline, or run a collapse or recovery simulation.")
 	for p in periods:
 		var pd: Dictionary = p
 		var fid := int(pd.get("faction_id", 0))
@@ -7921,8 +7917,8 @@ func _build_paint(body: Control) -> void:
 		true)
 	var pending := bridge.paint_draft_count()
 	DccWidgets.note(sec, "Nothing pending across any layer." if pending == 0 else
-		("%d dab%s pending across every layer, not just %s -- Commit/Discard below act on all three at once " +
-			"(one Commit for all layers).") % [pending, "" if pending == 1 else "s", layer])
+		("%d dab%s not committed yet, on all layers together, not only %s. Commit and Discard below " +
+			"count for all layers.") % [pending, "" if pending == 1 else "s", layer])
 
 	var palette := bridge.get_paint_palette(layer)
 	var by_index: Dictionary = counts.get("counts", {})
@@ -7971,7 +7967,7 @@ func _build_rock_paint(body: Control, layer: String) -> void:
 			"Number of cells whose rock you painted.", false)
 	var pending := bridge.paint_draft_count()
 	DccWidgets.note(sec, "Nothing pending across any layer." if pending == 0 else
-		"%d dab%s pending across every layer -- Commit/Discard below act on all of them at once." % [pending, "" if pending == 1 else "s"])
+		"%d dab%s not committed yet, on all layers together. Commit and Discard below count for all layers." % [pending, "" if pending == 1 else "s"])
 	var legend := DccWidgets.group(sec, "Legend · painted counts")
 	if layer == "rock_cap":
 		DccWidgets.note(legend, "%s cells given a cap thickness (10 m classes)." % _thousands(float(total)))

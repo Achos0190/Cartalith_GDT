@@ -260,8 +260,7 @@ func _add_foot() -> void:
 		hand = "Placed by hand   %d" % (_bridge.icon_list() as Array).size()
 	var b := _row_button(hand, true)
 	b.name = "LtHand"
-	b.tooltip_text = ("Icons stamped on the map by hand. Annotation, not entities: no causal "
-		+ "chain and no emergent importance, so they are never counted into a family above.")
+	b.tooltip_text = "Icons you placed on the map by hand. They are only pictures and do not count as landmarks."
 	b.pressed.connect(_dock.bind(""))
 	_body.add_child(b)
 	var ic := _row_button("Landmark icons…", true)

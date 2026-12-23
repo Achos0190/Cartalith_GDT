@@ -4947,8 +4947,8 @@ func _build_rail() -> Control:
 	chev_btn.flat = false
 	chev_btn.focus_mode = Control.FOCUS_NONE
 	chev_btn.custom_minimum_size.y = _scaled(30)
-	chev_btn.tooltip_text = "Show or hide the node list"
-	chev_btn.accessibility_name = "Show or hide the node list"
+	chev_btn.tooltip_text = "Show or hide the list of categories"
+	chev_btn.accessibility_name = "Show or hide the list of categories"
 	chev_btn.add_theme_stylebox_override("normal", DccTheme.empty())
 	chev_btn.add_theme_stylebox_override("focus", DccTheme.empty())
 	chev_btn.add_theme_stylebox_override("pressed", DccTheme.flat(DccTheme.c("line_soft")))
@@ -6654,8 +6654,7 @@ func _refresh_viewport_context() -> void:
 			## world-less arm above already returns the bare rail — so the two
 			## agreed for the wrong reason.
 			text = rail
-			tip = ("Staleness is reported on WORLD, where the generation graph lives. "
-				+ "This domain shows its rail alone, as the design does.")
+			tip = "Whether the world is up to date is shown in WORLD."
 		else:
 			var stale: Dictionary = bridge.stale_stages()
 			text = "%s · %s" % [rail, "EDITED" if not stale.is_empty() else "RESOLVED"]

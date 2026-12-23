@@ -1730,8 +1730,7 @@ func _build_road_gaps(sec: Control) -> void:
 		"Auto-populate world first (CIVIL ▸ Populate). It takes a few seconds.\n\nWays you drew " +
 		"yourself are kept.")
 	_roads_note = DccWidgets.note(sec,
-		"Drawing a way or a journey by hand stays available in %s; this is " % DccWidgets.tools_home()
-		+ "the whole-network pass.")
+		"This makes all roads at once. To draw one way or journey yourself, use %s." % DccWidgets.tools_home())
 	_clear_ways_btn = DccWidgets.action(sec, "Clear ways & journeys", _clear_ways)
 	DccWidgets.as_command(_clear_ways_btn, "clear_ways", "Clear ways & journeys")
 	_clear_ways_btn.disabled = not bridge.has_world

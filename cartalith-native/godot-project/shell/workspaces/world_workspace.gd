@@ -170,7 +170,7 @@ const STAGES: Array = [
 	 ## `#erodeBtn`, never run from `generate()`.
 	 "gap": "Rivers carve every world. The switches below add more processes to the next generation. Glacial erosion is on for a new world; the others are off. Carve fjords and Droplet erosion work on the finished map instead."},
 	{"name": "Hydrology", "needs": "06 Erosion",
-	 "produces": "rivers, lakes, drainage, flow accumulation → 08 Climate, 09 Ecology & biomes",
+	 "produces": "rivers, lakes and the flow of water → 08 Climate, 09 Ecology & biomes",
 	 "groups": [], "keys": ["carve_rivers", "river_density", "integrate_drainage", "lake_balance"],
 	 "gap": ""},
 	{"name": "Climate", "needs": "01 Planet, 02 Extent & scale, 06 Erosion",
@@ -240,13 +240,13 @@ const CATEGORIES: Array = [
 	{"name": "Geology", "stages": [3, 4],
 	 "lead": "What the rock is and where it was pushed: plates, uplift, volcanism, impacts and rock resistance. Everything here runs before erosion and is what erosion cuts into."},
 	{"name": "Hydrology", "stages": [6],
-	 "lead": "Water and ice over the finished surface: what they cut into it, and the rivers, lakes, drainage and flow accumulation that come out."},
+	 "lead": "Water and ice over the finished surface: what they cut into it, and the rivers and lakes that come out."},
 	{"name": "Climate", "stages": [7],
 	 "lead": "Temperature, rainfall, wind and currents, over the finished surface and under the planet's own geometry."},
 	{"name": "Ecology", "stages": [8],
 	 "lead": "The biomes that follow from temperature, rain and height, and what lives in them. Their colours are in CARTO ▸ Colours; paint your own biomes in Sculpt ▸ Biomes."},
 	{"name": "World data", "stages": [],
-	 "lead": "Readouts over the finished world: the field browser, the GeoJSON export, and the coordinate frame both are written in."},
+	 "lead": "Look at the world's data, export it as GeoJSON, and see how its map is measured."},
 	{"name": "Terrain", "stages": [],
 	 "lead": "Shape the land by hand. To see height, slope and relief as colours: CARTO ▸ Layers ▸ Data overlays."},
 	{"name": "Biomes", "stages": [],
@@ -1201,9 +1201,7 @@ func _build_import(parent: Control) -> void:
 	## there is no separate entry point to re-run it over an already-imported surface.
 	infer.tooltip_text = "Plates are worked out when you import a heightmap, so this opens the import again."
 	DccWidgets.note(sec,
-		"An imported heightmap replaces the generated surface, and tectonics are "
-		+ "inferred from it rather than kept -- which is why both rows above open "
-		+ "the same import: one pass performs both.")
+		"An imported heightmap replaces the land, and the plates are worked out from it. Both buttons above open the same import.")
 
 ## v3 names ECOLOGY as its own category, and `GUI_GAP_REGISTER.md` **WW-14**
 ## registered it as having nothing behind it -- "ecological productivity and
@@ -1341,13 +1339,10 @@ func _build_crs(parent: Control) -> void:
 		DccWidgets.note(sec, "No world yet.")
 	else:
 		DccWidgets.note(sec,
-			("%s. Origin is the north-west cell; X runs east, Y runs south, and "
-			+ "the GeoJSON export flips Y so north is up there.")
-			% String(crs.get("frame", "?")).capitalize())
+			"The map is a flat grid that starts at its north-west corner: X runs east and Y runs south. In the GeoJSON export north is up.")
 		DccWidgets.note(sec,
 			("%d × %d cells over %s × %s, so one cell is %s on a side. "
-			+ "Rows run %.1f° to %.1f° — %.4f° of latitude per row, which is what "
-			+ "the climate model integrates over.")
+			+ "The latitude goes from %.1f° to %.1f°, %.4f° for each row of cells; the climate follows from it.")
 			% [int(crs.get("grid_w", 0)), int(crs.get("grid_h", 0)),
 				DccUnits.format(float(crs.get("map_width_km", 0.0))),
 				DccUnits.format(float(crs.get("map_height_km", 0.0))),
@@ -1360,8 +1355,7 @@ func _build_crs(parent: Control) -> void:
 				"are not used. From west to east the map is measured in kilometres and joins up at the edges.")
 		else:
 			DccWidgets.note(sec,
-				"Regional mode. Latitude is real and drives the climate model; "
-				+ "longitude is not modelled at all, and X does not wrap.")
+				"This map is a part of a planet. Its latitude decides the climate. It has no longitude, and its west and east edges do not join.")
 		DccWidgets.note(sec, "Export declares: \"%s\"" % String(crs.get("export_note", "")))
 
 
@@ -3537,9 +3531,8 @@ func _build_grid_snap(sec: Control) -> void:
 		if live.has("step") and float(live["step"]) == step:
 			selected = i + 1
 	DccWidgets.choice(sec, "Grid snap", options, selected, _on_grid_snap_changed.bind(steps),
-		"Rounds each captured stroke point onto a lattice of this many grid cells. "
-		+ "Applies to points captured after the change, not to the stroke in progress "
-		+ "or to stamps already on the draft.")
+		"Your strokes follow a grid with steps of this many cells. "
+		+ "It counts for new strokes, not for the one you are drawing or the stamps you have.")
 
 ## Grid-snap dropdown handler: index 0 is Off and stores 0.0 (the engine's
 ## "off"); otherwise `steps[i - 1]` is passed to `bridge.sculpt_set_grid_snap`.
@@ -3685,7 +3678,7 @@ func _build_force_lake_row(parent: Control) -> void:
 	btn.disabled = not live
 	## Backed by `cartalith_civ::apply_force_lake`; the disabled message names
 	## the missing `WorldGen.apply_force_lake()` binding.
-	btn.tooltip_text = "Reclassifies painted lake cells over this world's live water-body classification." \
+	btn.tooltip_text = "Makes the lakes you painted into real lakes of this world." \
 		if live else "Painted lakes are not available in this version of Cartalith."
 
 ## Painted-lakes button: `world_gen.apply_force_lake()` (Ruling BO)
@@ -4543,11 +4536,11 @@ func _build_paint(parent: Control) -> void:
 	## actual `_paint_brush` state and is where Softness already lived too.
 	## Cites `paint_bridge.rs`'s own module doc and `DECISIONS.md` §7k.
 	DccWidgets.dock_slider(sec, "Hardness", 0.0, 1.0, 0.01, float(_paint_brush["hardness"]), "", _on_paint_hardness_changed,
-		"At 1.0, with Softness at 0.0, every cell inside Radius paints solid -- the historical hard disc, unchanged. Lower it to open a mottled, probabilistic edge band instead of a sharp circle; no palette index is ever blended.")
+		"At 1 the brush is a sharp circle (with Softness at 0). Lower it for a ragged edge that thins out.")
 	DccWidgets.dock_slider(sec, "Softness", 0.0, 1.0, 0.01, float(_paint_brush["softness"]), "", _on_paint_softness_changed,
-		"The same edge band as Hardness, from the other side: raising this alone still feathers the rim even with Hardness held at 1.0 -- the two add together, clamped to how wide the band can get.")
+		"Makes the edge of the brush ragged too, also with Hardness at 1. The two add up.")
 	DccWidgets.toggle(sec, "Erase", bool(_paint_brush["erase"]), _on_paint_erase_changed,
-		"Every dab writes 0 (unpainted) regardless of Value. Holding Shift while painting does the same without changing this switch.")
+		"The brush removes paint instead of adding it. Holding Shift while you paint does the same.")
 	## Cites `paint_bridge.rs`'s own module doc.
 	DccWidgets.toggle(sec, "Land only", bool(_paint_brush["land_only"]), _on_paint_land_only_changed,
 		"Keeps the brush off water.")
@@ -4768,7 +4761,7 @@ func _build_rock_paint(sec: Control, st: Dictionary) -> void:
 	erase.disabled = true
 	erase.tooltip_text = RockPaintUI.ERASE_DISABLED
 	DccWidgets.toggle(sec, "Land only", bool(_paint_brush["land_only"]), _on_paint_land_only_changed,
-		"Gates the dab against this world's water-body classification. Off, rock can be painted under the sea too.")
+		"Keeps the brush off water. Off: rock can be painted under the sea too.")
 
 	_build_phone_brush_extras(sec, "paint")
 

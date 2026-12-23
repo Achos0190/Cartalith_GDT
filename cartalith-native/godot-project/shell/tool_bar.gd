@@ -503,7 +503,7 @@ func _build_paint_tools(row: HBoxContainer) -> void:
 		_sync_paint()
 		rebuild())
 	erase.custom_minimum_size.y = 22
-	erase.tooltip_text = "Every dab writes 0 (unpainted) regardless of the class. Holding ⇧ while painting does the same without latching this."
+	erase.tooltip_text = "The brush removes paint instead of adding it. Holding ⇧ while you paint does the same."
 	DccWidgets.set_segment_on(erase, bool(st.get("erase", false)) and not rock_on)
 	if rock_on:
 		## §4.13: "Erase (⇧) is disabled for the Rock target", with the reason on the
@@ -1065,8 +1065,8 @@ static func build_pressure_control(parent: Control, app: DccApp, kind: String) -
 	for m in modes:
 		labels.append(String(m).capitalize())
 	var tip := "What a pen's pressure does on this tool. " + (
-		"Strength scales each stamp along the stroke; the radius never changes." if kind == "sculpt"
-		else "Size scales the dab (the area otherwise comes from the slider only); paint is categorical, so it has no strength.") 		+ " Off ignores pressure. A mouse or finger reports none, so nothing changes for one. Stored per install."
+		"Strength: press harder for more effect; the size stays." if kind == "sculpt"
+		else "Size: press harder for a larger brush.") 		+ " Off: pressure does nothing. It never counts for a mouse or a finger. Saved on this device."
 	var ob := DccWidgets.choice(parent, "Pressure controls", labels, modes.find(DccSettings.pressure_control(kind)),
 		func(i: int):
 			DccSettings.set_pressure_control(kind, String(modes[i]))
@@ -1262,7 +1262,7 @@ static func _controls_paint(parent: Control, app: DccApp) -> void:
 	_touch_floor(_narrow(DccWidgets.toggle(parent, "Spacing", spacing_on, func(v: bool):
 		paint_write_spacing_on(options(app, "paint"), v)
 		refresh_surfaces(app, "paint"),
-		"Dabs are placed along the drag every N % of the brush diameter, so a fast drag stays connected. Off = one dab per pointer sample (gaps on a fast drag). Default 18 %, the Paint Toolbar's own value.")))
+		"On: the brush leaves its dabs at even distances, so a fast stroke has no gaps. Off: a fast stroke can have gaps. The standard distance is 18 % of the brush.")))
 	var gap := DccWidgets.slider(parent, "Gap", SPACING_PCT_MIN, SPACING_PCT_MAX, 1.0,
 		paint_spacing_pct(o), " %",
 		func(v: float): paint_write_spacing_pct(options(app, "paint"), v),
@@ -1270,12 +1270,12 @@ static func _controls_paint(parent: Control, app: DccApp) -> void:
 	_fit(gap)
 	_touch_floor(gap)
 	if not spacing_on:
-		_disable_slider(gap, "Spacing is off: one dab per pointer sample.")
+		_disable_slider(gap, "Spacing is off.")
 	build_pressure_control(parent, app, "paint")
 	var count := paint_scatter_count(o)
 	var scatter := DccWidgets.slider(parent, "Scatter", 1.0, float(SCATTER_COUNT_MAX), 1.0, float(count), "",
 		func(v: float): paint_write_scatter_count(options(app, "paint"), v),
-		"Copies per dab, each offset across the drag. 1 = off.",
+		"How many copies each dab makes, spread across the stroke. 1 is off.",
 		func(): refresh_surfaces(app, "paint"))
 	_fit(scatter)
 	_touch_floor(scatter)

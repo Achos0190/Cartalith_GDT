@@ -1734,7 +1734,7 @@ func _run_territory_tab(ids: Array) -> void:
 		await _frames(6)
 		var chip := _pane("territory").find_child("StaleClaimsChip", true, false) as Label
 		_ok("FH4 the stale chip appears and names the engine's reason", chip != null and chip.text.contains("Claims may be out of date")
-			and chip.text.contains(String((_bridge.stale_stages().get("civ", {}) as Dictionary).get("reason", "?")).replace("_", " ")),
+			and chip.text.contains(EngineBridge.stale_reason(_bridge.stale_stages().get("civ", {"reason": "?"}))),
 			chip.text if chip != null else "<none>")
 		await _shot("%s_territory_stale" % ("phone" if _phone else "desktop"))
 		_bridge.civ_delete_settlement(idx)
@@ -2805,7 +2805,7 @@ func _on_polity_moved_seen() -> void:
 func _move_dialogs() -> Array:
 	var all: Array = []
 	_collect_of(_app, all, ConfirmationDialog)
-	return all.filter(func(d): return (d as ConfirmationDialog).title == "Move polity?" \
+	return all.filter(func(d): return (d as ConfirmationDialog).title == "Move to another faction?" \
 		and not (d as Node).is_queued_for_deletion())
 
 
