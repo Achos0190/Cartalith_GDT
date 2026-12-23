@@ -1,4 +1,34 @@
-# Check of OG-11d (lake over the date line): not ready to merge
+# Check of OG-11d, second form (`1b65f576b`): ready to merge
+
+2026-12-23. The first form was turned down; that check is below, unchanged. Older build: the release library of `826e3a8b0`. Nothing repaired.
+
+**No edit was lost and none came to stand on another lake.**
+
+- The failing runs again (`there_and_back2.txt`): 48 with every lake named, 16 with every second one, 16 of the leg `there`: all as they were.
+- `chain`, 8 planets: eight random sea levels in a row, three turns between, saved and reopened half way, then the first sea level. Every
+  edit is on its lake. On 4 planets some anchors moved by up to a few cells, or a lake over the line has its labels elsewhere; that is
+  the water a turn changes (known, older). Without turns 0 edits differ (4 planets looked at). A rename, undo, redo and undo on each changed world: right every time.
+- Lakes that ran together (`attacks2.txt`): a rename, a move or a hide changes **the edit the label shows**. When only the small lake was named,
+  the new name goes back with the small lake and the large one has its generated name. A choice, not a loss (A1 to A3).
+- Empty text: an empty label on both sides, also after a save; Reset brings the name back. Hide and lock mixed: each lake has its own again.
+- `quiet`: dropped by the older build. The name the user had taken off is on the label again here ("Sea of Glass"); nothing is lost.
+- Older projects (3) and ten regions: every row as in the older build, also saved and reopened. First regenerate: 8 generated names changed, no edit.
+- The window, desktop (`window2.txt`): six lake edits are in the list with their name and a full sentence after a regenerate, a turn and an opening;
+  no text is cut. Judged by the texts and their rectangles, not by eye.
+
+**Small, for the list of open work**
+1. After a regenerate the waiting list does not open by itself for lake edits, and the status line says nothing: the label pass runs later than
+   `app.gd::_after_run` looks. The older code has the same order (read).
+2. With the list open, "restore all generated labels" empties it in the engine, but the list goes on showing the rows.
+3. One mutant of four is green (`mutants2.txt`): `if same_spot {` in `reset_lake`. That branch deletes a stored edit and no test covers it.
+
+Not run: the full suite, the crates' whole tests on this form, GT-save, clippy, tablet and phone.
+
+Tools: `tools/run2.sh` (legs of `og11dv_probe.gd`), `win.sh`, `attacks2.rs` (goes in the test module of `lake.rs`), `mutants2.py`.
+
+---
+
+# Check of the first form (`92b415a8e`): not ready to merge
 
 2026-12-23, branch `r1.5-og11d-verify`, on `92b415a8e`. Older build: the release library of `826e3a8b0`. Nothing repaired.
 

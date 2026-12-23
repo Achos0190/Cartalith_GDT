@@ -1,0 +1,4 @@
+label_bridge::lake::tests::the_edit_of_the_same_spot_goes_first | ((!c.same_key, !c.same_spot, !typed(key, o), c.rank) -> ((!c.same_key, false, !typed(key, o), c.rank)
+label_bridge::lake::tests::the_edit_of_the_same_spot_goes_first | l.locked.entry(key).or_insert(at); -> l.locked.insert(key, at);
+GREEN |             if same_spot { ->             if false {
+label_bridge::lake::tests::lakes_that_part_again_have_their_own_edits | !typed(key, o), c.rank), c.row, key, o) -> !typed(key, o), 0), c.row, key, o)

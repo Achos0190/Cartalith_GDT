@@ -1,0 +1,80 @@
+== old make C:/cw/c6b_v2 A
+seed 1: 10 lakes edited
+seed 2: 6 lakes edited
+seed 3: 8 lakes edited
+== old read C:/cw/c6b_v2 old A
+== new read C:/cw/c6b_v2 new A
+same read_old_A read_new_A 1
+same read_old_A read_new_A 2
+same read_old_A read_new_A 3
+== new read C:/cw/c6b_v2 new2 Anew
+same read_new_A read_new2_Anew 1
+same read_new_A read_new2_Anew 2
+same read_new_A read_new2_Anew 3
+== new make C:/cw/c6b_v2 B
+seed 1: 10 lakes edited
+seed 2: 6 lakes edited
+seed 3: 8 lakes edited
+== new read C:/cw/c6b_v2 new B
+== old read C:/cw/c6b_v2 old B
+== new read C:/cw/c6b_v2 back Bold
+DIFFER read_new_B read_back_Bold 1: 28
+same read_new_B read_back_Bold 2
+DIFFER read_new_B read_back_Bold 3: 24
+== old region C:/cw/c6b_v2 old
+region 1: 0 lakes
+region 2: 0 lakes
+region 3: 4 lakes
+region 4: 2 lakes
+region 5: 1 lakes
+region 6: 0 lakes
+region 7: 5 lakes
+region 8: 2 lakes
+region 9: 1 lakes
+region 10: 1 lakes
+== new region C:/cw/c6b_v2 new
+region 1: 0 lakes
+region 2: 0 lakes
+region 3: 4 lakes
+region 4: 2 lakes
+region 5: 1 lakes
+region 6: 0 lakes
+region 7: 5 lakes
+region 8: 2 lakes
+region 9: 1 lakes
+region 10: 1 lakes
+same region_old region_new 1
+same region_old region_new 2
+same region_old region_new 3
+same region_old region_new 4
+same region_old region_new 5
+same region_old region_new 6
+same region_old region_new 7
+same region_old region_new 8
+same region_old region_new 9
+same region_old region_new 10
+same regionre_old regionre_new 1
+same regionre_old regionre_new 2
+same regionre_old regionre_new 3
+same regionre_old regionre_new 4
+same regionre_old regionre_new 5
+same regionre_old regionre_new 6
+same regionre_old regionre_new 7
+same regionre_old regionre_new 8
+same regionre_old regionre_new 9
+same regionre_old regionre_new 10
+== new quiet C:/cw/c6b_v2 new make
+turned: ["Side18@132", "Side487@95", "Mine@109", "Aurtibgalnovum Mere@321 hidden", "Lake Imparcdomiana@220"] waiting [["Sea of Glass", "its lake\'s label has another change of yours here, or was reset; the change is kept"]]
+reset: [] waiting [["Sea of Glass", "its lake\'s label has another change of yours here, or was reset; the change is kept"]]
+reopened: []
+== old quiet C:/cw/c6b_v2 byold read quiet
+quiet: [] waiting []
+== new quiet C:/cw/c6b_v2 bynew read quiet_byold
+quiet_byold: ["Sea of Glass@132"] waiting []
+== new turn C:/cw/c6b_v2 new
+turn seed 1: offsets 392 0, 10 -> 12 -> 12 labels; missing ["E3/true"]; waiting listed 1; second same true
+turn seed 2: offsets 459 0, 6 -> 6 -> 6 labels; missing []; waiting listed 0; second same true
+turn seed 3: offsets 221 0, 8 -> 7 -> 7 labels; missing []; waiting listed 1; second same true
+first seed 1: 10 labels, generated names that changed 4, edits that changed [], waiting []
+first seed 2: 6 labels, generated names that changed 0, edits that changed [], waiting []
+first seed 3: 8 labels, generated names that changed 4, edits that changed [], waiting []
