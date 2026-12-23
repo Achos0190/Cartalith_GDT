@@ -2181,6 +2181,15 @@ pub struct WorldParams {
     /// **Off here and in the app until its switch-on** (policy D-2: it moves worlds). No `PARAMS` row until then, for the reason
     /// [`Self::causal_tail`] gives. Nothing to lift without a column, so the parity path is the same either way.
     pub rebound_lifts_beds: bool,
+    /// **The continents wear their sediments** (`REFACTOR_PLAN.md` C-10; owner Ruling LC item 43). On, a world with a rock column
+    /// gets a cover of sandstone, limestone and shale laid before its relief (`cartalith_terrain::geology::cover`): bare basement
+    /// only on old shields, in belt cores and arcs, on worn arches and old high ground, every width in planet kilometres. Off,
+    /// GF-1's rule: granite by default, cover in low ground.
+    ///
+    /// It moves the land wherever something reads the column: karst, the runoff, the valleys' width, and inside a drawn belt the
+    /// belt's own erosion off its fold ground. **Off here and in the app until its switch-on**; no `PARAMS` row until then, for the
+    /// reason [`Self::causal_tail`] gives. Nothing without [`Self::geology_model`], so the parity path is the same either way.
+    pub geology_cover: bool,
     /// **The land fits at the date line** (`REFACTOR_PLAN.md` LC-32; owner Ruling LC item 32). Read with [`Self::world`] only: on a
     /// planet the first and the last column are neighbours, and with this on the generation passes that stopped at the map's edge
     /// see across it. Off, and on every regional map, each of them is what it was, bit for bit.
@@ -2388,6 +2397,8 @@ impl WorldParams {
             causal_tail: false,
             // Off until C-8's switch-on; see the field's doc comment.
             rebound_lifts_beds: false,
+            // Off until C-10's switch-on; see the field's doc comment.
+            geology_cover: false,
             seam_fit: false,
             largest_sea_open: false,
             tect: TectonicParams {
@@ -3992,6 +4003,8 @@ pub(crate) struct Substrate {
     /// its sea, and CB-8's inputs (`env_m`, `rise`) in the relief stage; the rest is for [`belt_envelope`] (a harness and
     /// test instrument).
     pub(crate) belt_env: Option<BeltEnvelope>,
+    /// C-10: the continents' cover, its depths set where a causal belt eroded through it; `None` with the switch off.
+    pub(crate) cover: Option<cartalith_terrain::geology::cover::Cover>,
 }
 
 /// **The land levelling, with this world's switches** (Ruling IH's `hypsometry::remap_land_heights`, with Ruling II's
@@ -4123,6 +4136,7 @@ pub(crate) fn tectonic_substrate(
     let (base_raw, base_field) = substrate::base_field(p, gpu_device, &plate_id, &plates, window_crust, coast_relief, gpu_stages_used);
     let age_field = substrate::age(p, &stress);
     let heterogeneity_field = substrate::heterogeneity(p, &age_field, warp_x, warp_y);
+    let mut cover = substrate::platform_cover(p, window_km, window_frame, &plates);
 
     // resistanceToOrogeny() (reference HTML lines 3433-3444): T2+T3,
     // gated on `state.tect.tectonicGraph`, which JS's own
@@ -4157,11 +4171,12 @@ pub(crate) fn tectonic_substrate(
     };
     let substrate::Orogeny { oro, stamps, envelope, arc_stamps } =
         substrate::orogeny(p, tect_plates, tect_vel, window_km, belt_frame, &plate_id, &plates, &stress, &base_raw, &height);
-    let (field, belt_env) = substrate::height(p, belt_frame, &stress, &base_raw, &height, oro.as_deref(), stamps.as_ref(), envelope, arc_stamps);
+    let (field, belt_env) =
+        substrate::height(p, belt_frame, &stress, &base_raw, &height, oro.as_deref(), stamps.as_ref(), envelope, arc_stamps, &mut cover);
 
     // LB-4: the zones the belt drew, with the frame it drew them in, for the rock column.
     let belt_rock = stamps.map(|(_, zone, fold)| (zone, fold)).zip(belt_frame).map(|((zone, fold), frame)| (zone, fold, frame));
-    Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock, belt_env }
+    Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock, belt_env, cover }
 }
 
 /// **The World Structure sea level a world is split at** (CB-4): the reference's 2 000-bin solve
@@ -4441,7 +4456,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // S4. The tectonic substrate, warp to `normalize_field`: one function shared
     // with the New World preview (`preview::land_mask`), so the two can never
     // run different copies of it (`NEW_WORLD_PREVIEW_PROPOSAL.md` §7 risk 2).
-    let Substrate { plates, plate_id, stress, base_raw, age_field, mut field, oro, window, belt_rock, belt_env } = tectonic_substrate(
+    let Substrate { plates, plate_id, stress, base_raw, age_field, mut field, oro, window, belt_rock, belt_env, cover } = tectonic_substrate(
         p,
         tect_plates,
         tect_vel,
@@ -4491,6 +4506,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         volcano_trace,
         belt_rock.as_ref(),
         cb7_rock.as_ref(),
+        cover,
         &field,
     );
     let rock = surface::rock_context(p, sea_level, world_top, &geology);

@@ -30,6 +30,7 @@ fn world(i: usize) -> WorldParams {
     if let Some(l) = lat { (p.climate.lat_n, p.climate.lat_s) = l; }
     cartalith_engine::resolve_peak(&mut p);
     if std::env::var("C8_CAUSAL").is_ok() { p.causal_tail = true; }
+    if std::env::var("C8_COVER").is_ok() { (p.geology_cover, p.rebound_lifts_beds) = (true, true); }
     p
 }
 

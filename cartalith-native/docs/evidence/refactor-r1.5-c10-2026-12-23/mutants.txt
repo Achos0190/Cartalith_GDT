@@ -1,0 +1,44 @@
+control cartalith-terrain GREEN ['test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 468 filtered out; finished in 0.58s']
+control cartalith-engine GREEN ['test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 72 filtered out; finished in 6.91s']
+control cartalith-engine GREEN ['test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 292 filtered out; finished in 0.00s']
+control cartalith-engine GREEN ['test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s']
+killed: a noise in cells: one_planet_point_has_one_cover_on_every_map, the_cover_thins_to_nothing_at_a_shield_and_reaches_its_basins, warm_clear_seas_lay_limestone_and_cold_ones_none
+killed: the margin in cells: one_planet_point_has_one_cover_on_every_map
+killed: the noise range: the_cover_thins_to_nothing_at_a_shield_and_reaches_its_basins
+killed: no bare shield: the_cover_thins_to_nothing_at_a_shield_and_reaches_its_basins, warm_clear_seas_lay_limestone_and_cold_ones_none
+killed: a steep shield edge: the_cover_thins_to_nothing_at_a_shield_and_reaches_its_basins
+killed: the beds upside down: a_basement_cored_arch_shows_its_core_where_the_belt_lifted_it, a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it, the_beds_come_in_one_order_with_the_basement_under_them
+killed: the boundary from the top of the cover: a_basement_cored_arch_shows_its_core_where_the_belt_lifted_it, a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it, the_beds_come_in_one_order_with_the_basement_under_them
+killed: two beds of one rock: the_beds_come_in_one_order_with_the_basement_under_them
+killed: the hills of a shield wear shale: a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it, the_beds_come_in_one_order_with_the_basement_under_them
+killed: height alone strips: old_high_ground_loses_its_cover_and_young_high_ground_keeps_it
+killed: an arch is young: a_basement_cored_arch_shows_its_core_where_the_belt_lifted_it, old_high_ground_loses_its_cover_and_young_high_ground_keeps_it
+killed: no flood level: a_basement_cored_arch_shows_its_core_where_the_belt_lifted_it, old_high_ground_loses_its_cover_and_young_high_ground_keeps_it, the_sea_floor_does_not_reach_into_the_land
+killed: an arch keeps its beds: old_high_ground_loses_its_cover_and_young_high_ground_keeps_it
+killed: the sea floor counts: the_sea_floor_does_not_reach_into_the_land
+killed: valleys rise in the beds: the_sea_floor_does_not_reach_into_the_land
+killed: the forearc wears a platform: the_sea_floor_does_not_reach_into_the_land
+killed: the depths set twice: the_sea_floor_does_not_reach_into_the_land
+killed: the cut does not count: a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it
+killed: the boundary over the ground: a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it
+killed: raised ocean crust is bare: a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it
+killed: granite under ocean crust: a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it
+killed: widths in cells: a_margins_rock_has_one_width_in_kilometres_and_the_cover_begins_there
+killed: half an orogen: a_margins_rock_has_one_width_in_kilometres_and_the_cover_begins_there
+killed: half an arc: a_margins_rock_has_one_width_in_kilometres_and_the_cover_begins_there
+killed: a wide transform: a_margins_rock_has_one_width_in_kilometres_and_the_cover_begins_there
+killed: half a rift: a_margins_rock_has_one_width_in_kilometres_and_the_cover_begins_there
+killed: the arc wears the cover: a_margins_rock_has_one_width_in_kilometres_and_the_cover_begins_there
+killed: the cover does not reach the column: sediments_cover_the_continents_and_basement_is_the_exception, the_bed_the_belts_erosion_met_is_the_bed_the_map_shows
+killed: a stage out of its place: the_order_rules_hold
+killed: S14 forgets the cut: the_bed_the_belts_erosion_met_is_the_bed_the_map_shows
+killed: the belt eroded without the cover: the_bed_the_belts_erosion_met_is_the_bed_the_map_shows
+killed: a cut counted from above a hill, in a world: the_bed_the_belts_erosion_met_is_the_bed_the_map_shows
+killed: volcanoes count as worn ground: the_sediments_are_worn_on_the_ground_under_the_volcanoes
+killed: a region at the pole: a_region_without_a_planet_lies_at_its_own_latitude
+killed: no date line in the margins: a_margin_is_as_near_over_the_date_line
+killed: less limestone: warm_clear_seas_lay_limestone_and_cold_ones_none
+killed: an arch under a platform as thick as anywhere: a_basement_cored_arch_shows_its_core_where_the_belt_lifted_it
+killed: every zone is lifted: a_basement_cored_arch_shows_its_core_where_the_belt_lifted_it
+killed: the country under an arch was never worn: a_basement_cored_arch_shows_its_core_where_the_belt_lifted_it
+killed: an arch worn a quarter as much: a_basement_cored_arch_shows_its_core_where_the_belt_lifted_it (survived first: the test took its figure from the constant; it holds 2.2 now)

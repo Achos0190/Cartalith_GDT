@@ -1,0 +1,28 @@
+        sedim cryst | granit gneiss schist basalt andes  lime  sand shale | under 200 m sed | speckle | third bed | thickness | same ground | date line
+P1       66.9  33.2 |   11.6   16.4    5.2    0.0   0.0  16.4  17.7  32.8 |  81.2 | 0.45 | 0.11 % | p10 0 p50 1668 p90 3810; none 16.8 % |  | edges 14.9 % of 1215 rows, columns p50 3.9 p99 15.4 max 52.0; step 506.6 m, columns p50 14.4 p99 224.4 max 463.1
+P4       68.1  31.8 |   10.0   16.2    5.6    0.1   0.0  21.3  15.6  31.2 |  66.6 | 0.64 | 0.13 % | p10 0 p50 1778 p90 3925; none 12.0 % |  | edges 5.6 % of 1331 rows, columns p50 4.7 p99 11.6 max 40.3; step 98.4 m, columns p50 18.6 p99 98.6 max 305.6
+mean     67.5  32.5 |   10.8   16.3    5.4    0.1   0.0  18.9  16.6  32.0 |  73.9
+   core              1.0 % of the land: sediments   0.4, crystalline  99.6, volcanic  0.0
+   fold              3.2 % of the land: sediments  90.4, crystalline   9.6, volcanic  0.0
+   old_all          67.0 % of the land: sediments  63.0, crystalline  36.9, volcanic  0.0
+   old_under500     10.9 % of the land: sediments  75.7, crystalline  24.3, volcanic  0.0
+   old_over1500     15.2 % of the land: sediments  38.9, crystalline  61.2, volcanic  0.0
+   young_all        26.3 % of the land: sediments  82.9, crystalline  17.0, volcanic  0.0
+   young_under500    5.7 % of the land: sediments  93.1, crystalline   6.9, volcanic  0.0
+   young_over1500    5.1 % of the land: sediments  78.9, crystalline  21.0, volcanic  0.0
+   under500         17.5 % of the land: sediments  80.7, crystalline  18.9, volcanic  0.4
+   over1500         24.3 % of the land: sediments  47.0, crystalline  53.1, volcanic  0.0
+R4       67.5  28.7 |   12.8    5.3   10.6    0.0   3.8  22.1  43.6   1.8 |  55.5 | 0.01 | 0.01 % | p10 2337 p50 3541 p90 5000; none 0.0 % |  | 
+R8       85.5  14.4 |    8.2    1.8    4.4    0.0   0.0   4.0  50.1  31.4 |  93.5 | 0.05 | 0.04 % | p10 400 p50 1870 p90 2680; none 0.0 % |  | 
+R9       57.8  42.0 |   24.0   12.5    5.5    0.0   0.1  22.4  14.3  21.1 |  84.7 | 0.40 | 0.13 % | p10 400 p50 1578 p90 2769; none 2.8 % |  | 
+mean     70.3  28.4 |   15.0    6.5    6.8    0.0   1.3  16.2  36.0  18.1 |  77.9
+   core              6.3 % of the land: sediments   0.0, crystalline  99.8, volcanic  0.3
+   fold              8.8 % of the land: sediments  81.0, crystalline  19.0, volcanic  0.0
+   old_all           5.5 % of the land: sediments  76.3, crystalline  23.7, volcanic  0.0
+   old_under500      3.9 % of the land: sediments  79.0, crystalline  21.0, volcanic  0.0
+   old_over1500      0.1 % of the land: sediments  33.8, crystalline  66.2, volcanic  0.0
+   young_all        44.5 % of the land: sediments  96.5, crystalline   3.4, volcanic  0.0
+   young_under500   13.3 % of the land: sediments  98.5, crystalline   1.5, volcanic  0.0
+   young_over1500    3.6 % of the land: sediments  89.2, crystalline  10.8, volcanic  0.0
+   under500         26.3 % of the land: sediments  88.8, crystalline  10.7, volcanic  0.5
+   over1500         25.0 % of the land: sediments  29.3, crystalline  65.4, volcanic  5.4

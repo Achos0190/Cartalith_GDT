@@ -11,6 +11,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=75066520f7cd4564
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=cbce268742bbba26|base_field=8833070e1b75c683
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=5d044414b6cc8d55
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=b03b82aaed8af62e
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=none|stamp_before=none|zone=none|fold=none|causal_envelope=0|arc_stamps=0
 STAGE_TRACE|tectonic_substrate|S4k height|field=274bd36f96005f89|causal_belt=0
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=274bd36f96005f89|plate_id=5271c62845517c40|base_raw=cbce268742bbba26|age_field=5d044414b6cc8d55|oro=none|window=0
@@ -95,6 +96,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=62c6f8fff5088470
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=89663c1e5b2b77c9|base_field=73959630ab037b08
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=4d42c31545ac547f
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=9191a8a3e788b16f
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=92d0ac705f4937fa|stamp_before=none|zone=none|fold=none|causal_envelope=0|arc_stamps=86
 STAGE_TRACE|tectonic_substrate|S4k height|field=d6e09ae42c13f212|causal_belt=0
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=d6e09ae42c13f212|plate_id=8f095db30e2624f2|base_raw=89663c1e5b2b77c9|age_field=4d42c31545ac547f|oro=92d0ac705f4937fa|window=0
@@ -179,6 +181,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=eaf8e9bcefd33003
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=5ef2239e768e0ec3|base_field=b2c691aa8efa7fa0
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=f9f9ee7702855e81
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=07bdd9a1fa36f8f5
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=652afa7cc3882d5d|stamp_before=87de688d57b41c39|zone=aa2a9d8f5527f8e4|fold=a8c7f832281a39c5|causal_envelope=1|arc_stamps=0
 STAGE_TRACE|tectonic_substrate|S4k height|field=c6ac07365debfe41|causal_belt=1
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=c6ac07365debfe41|plate_id=d05cdee371c0efd9|base_raw=5ef2239e768e0ec3|age_field=f9f9ee7702855e81|oro=652afa7cc3882d5d|window=1
@@ -263,6 +266,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=91f8a5d79bd47bf2
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=62c63063e917c80f|base_field=a93888f038b57c3e
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=6e2b99b3277c916b
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=a502e4c2b9b8ecc2
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=186920012171151a|stamp_before=d0292beaa0d5bbd3|zone=a113356ba1622170|fold=a8c7f832281a39c5|causal_envelope=1|arc_stamps=2
 STAGE_TRACE|tectonic_substrate|S4k height|field=5aaf85cdd9526fe3|causal_belt=1
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=5aaf85cdd9526fe3|plate_id=2835ae73fd3e7588|base_raw=62c63063e917c80f|age_field=6e2b99b3277c916b|oro=186920012171151a|window=1
@@ -347,6 +351,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=3b379a66e3a0e030
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=ce158c86808b693d|base_field=e1fc7c2aa8bff7e6
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=2a21d419f8a9d8cc
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=1ad9de18619c2ec6
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=be649806c1412148|stamp_before=87de688d57b41c39|zone=010c755cfb0b0c99|fold=a8c7f832281a39c5|causal_envelope=1|arc_stamps=0
 STAGE_TRACE|tectonic_substrate|S4k height|field=39a50f6e617f8a2e|causal_belt=1
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=39a50f6e617f8a2e|plate_id=b8d440dc261e8279|base_raw=ce158c86808b693d|age_field=2a21d419f8a9d8cc|oro=be649806c1412148|window=1
@@ -431,6 +436,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=91c752d6969c9f2b
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=c456d24e4157d4b7|base_field=b80391d48d06698e
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=9df2e09dc1c60c75
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=207a4754450d19de
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=6ae21783e4cde67d|stamp_before=8920077675763a92|zone=9e00e2e16cf87bfc|fold=a8c7f832281a39c5|causal_envelope=1|arc_stamps=2
 STAGE_TRACE|tectonic_substrate|S4k height|field=4a429a27cefe4c54|causal_belt=1
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=4a429a27cefe4c54|plate_id=53324d4374b518ec|base_raw=c456d24e4157d4b7|age_field=9df2e09dc1c60c75|oro=6ae21783e4cde67d|window=0
@@ -515,6 +521,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=d166bc470ea5dc05
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=ce9e8b7ac48786d8|base_field=607051604ec4dcd7
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=c848362b3b372f4a
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=47d6d56f1481ea40
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=36c481fe9de6de02|stamp_before=87de688d57b41c39|zone=59732992a047ed9f|fold=87de688d57b41c39|causal_envelope=0|arc_stamps=0
 STAGE_TRACE|tectonic_substrate|S4k height|field=5055536be1fa966c|causal_belt=0
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=5055536be1fa966c|plate_id=a00d0c74dc555cb9|base_raw=ce9e8b7ac48786d8|age_field=c848362b3b372f4a|oro=36c481fe9de6de02|window=1
@@ -599,6 +606,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=75066520f7cd4564
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=cbce268742bbba26|base_field=9d9945464f1a00db
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=5d044414b6cc8d55
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=b03b82aaed8af62e
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=none|stamp_before=none|zone=none|fold=none|causal_envelope=0|arc_stamps=0
 STAGE_TRACE|tectonic_substrate|S4k height|field=56b5d7131ac2792c|causal_belt=0
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=56b5d7131ac2792c|plate_id=5271c62845517c40|base_raw=cbce268742bbba26|age_field=5d044414b6cc8d55|oro=none|window=0
@@ -683,6 +691,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=5bd5e63404b6d9d3
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=4ca5dc2e71776ccb|base_field=779dc92391d37838
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=543a7743b4420258
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=f839a06377b58ca0
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=ec87b1f2de484140|stamp_before=87de688d57b41c39|zone=6a678c4065d2234d|fold=a8c7f832281a39c5|causal_envelope=1|arc_stamps=0
 STAGE_TRACE|tectonic_substrate|S4k height|field=23c15b9d64d9d40b|causal_belt=1
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=23c15b9d64d9d40b|plate_id=3faec2997558ace9|base_raw=4ca5dc2e71776ccb|age_field=543a7743b4420258|oro=ec87b1f2de484140|window=1
@@ -767,6 +776,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=2990c5b27181635e
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=969630065c33107e|base_field=73d8feb288c3b678
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=d10cfbf764a00ed5
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=24e17f0774fb7451
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=none|stamp_before=none|zone=none|fold=none|causal_envelope=0|arc_stamps=0
 STAGE_TRACE|tectonic_substrate|S4k height|field=91ea45aa869c7783|causal_belt=0
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=91ea45aa869c7783|plate_id=1bcc405820783e39|base_raw=969630065c33107e|age_field=d10cfbf764a00ed5|oro=none|window=0
@@ -851,6 +861,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=eaf8e9bcefd33003
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=5ef2239e768e0ec3|base_field=b2c691aa8efa7fa0
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=f9f9ee7702855e81
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=07bdd9a1fa36f8f5
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=652afa7cc3882d5d|stamp_before=87de688d57b41c39|zone=aa2a9d8f5527f8e4|fold=a8c7f832281a39c5|causal_envelope=1|arc_stamps=0
 STAGE_TRACE|tectonic_substrate|S4k height|field=c6ac07365debfe41|causal_belt=1
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=c6ac07365debfe41|plate_id=d05cdee371c0efd9|base_raw=5ef2239e768e0ec3|age_field=f9f9ee7702855e81|oro=652afa7cc3882d5d|window=1
@@ -926,6 +937,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=62e4d836882c8cfc
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=6bcb2446e840ad06|base_field=e0461b696911ad0a
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=ebdca0c81c70bf22
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=9946252921dfec5c
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=none|stamp_before=none|zone=none|fold=none|causal_envelope=0|arc_stamps=0
 STAGE_TRACE|tectonic_substrate|S4k height|field=1934217df613c8b3|causal_belt=0
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=1934217df613c8b3|plate_id=cafa43ed893f8671|base_raw=6bcb2446e840ad06|age_field=ebdca0c81c70bf22|oro=none|window=0
@@ -1010,6 +1022,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=62e4d836882c8cfc
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=6bcb2446e840ad06|base_field=e0461b696911ad0a
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=ebdca0c81c70bf22
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=9946252921dfec5c
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=none|stamp_before=none|zone=none|fold=none|causal_envelope=0|arc_stamps=0
 STAGE_TRACE|tectonic_substrate|S4k height|field=1934217df613c8b3|causal_belt=0
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=1934217df613c8b3|plate_id=cafa43ed893f8671|base_raw=6bcb2446e840ad06|age_field=ebdca0c81c70bf22|oro=none|window=0
@@ -1094,6 +1107,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=11ad34ca69dfc014
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=8011140c1e7eb833|base_field=b0cea837879ffe6d
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=82a766d352edab29
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=9985054a8490cf06
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=13a7702b87008190|stamp_before=87de688d57b41c39|zone=46dc806f85cd1e8e|fold=a8c7f832281a39c5|causal_envelope=1|arc_stamps=0
 STAGE_TRACE|tectonic_substrate|S4k height|field=b8e3a689aa5ea1f0|causal_belt=1
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=b8e3a689aa5ea1f0|plate_id=984363775dc27ee0|base_raw=8011140c1e7eb833|age_field=82a766d352edab29|oro=13a7702b87008190|window=1
@@ -1178,6 +1192,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=c6341900fadba13f
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=8f4ed69a016517b2|base_field=c95a0ea2d04965bf
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=0b28166e920da898
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=c2e0019e9574cb39
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=none|stamp_before=none|zone=none|fold=none|causal_envelope=0|arc_stamps=0
 STAGE_TRACE|tectonic_substrate|S4k height|field=da236cb3a8ce69de|causal_belt=0
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=da236cb3a8ce69de|plate_id=85ad2290db0716e2|base_raw=8f4ed69a016517b2|age_field=0b28166e920da898|oro=none|window=0
@@ -1262,6 +1277,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=62e4d836882c8cfc
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=6bcb2446e840ad06|base_field=de7eafa7079e1c83
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=ebdca0c81c70bf22
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=9946252921dfec5c
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=none|stamp_before=none|zone=none|fold=none|causal_envelope=0|arc_stamps=0
 STAGE_TRACE|tectonic_substrate|S4k height|field=237dbb04922af588|causal_belt=0
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=237dbb04922af588|plate_id=cafa43ed893f8671|base_raw=6bcb2446e840ad06|age_field=ebdca0c81c70bf22|oro=none|window=0
@@ -1346,6 +1362,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=75066520f7cd4564
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=cbce268742bbba26|base_field=8833070e1b75c683
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=5d044414b6cc8d55
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=b03b82aaed8af62e
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=none|stamp_before=none|zone=none|fold=none|causal_envelope=0|arc_stamps=0
 STAGE_TRACE|tectonic_substrate|S4k height|field=274bd36f96005f89|causal_belt=0
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=274bd36f96005f89|plate_id=5271c62845517c40|base_raw=cbce268742bbba26|age_field=5d044414b6cc8d55|oro=none|window=0
@@ -1430,6 +1447,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=d2b480b891d332dc
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=7ec4df4935d5d6ca|base_field=9f539d100cd4fce9
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=7805b16673d592b5
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=5aa7db509790d258
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=none|stamp_before=none|zone=none|fold=none|causal_envelope=0|arc_stamps=0
 STAGE_TRACE|tectonic_substrate|S4k height|field=2fdc097aad27222b|causal_belt=0
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=2fdc097aad27222b|plate_id=56358dc30a37c000|base_raw=7ec4df4935d5d6ca|age_field=7805b16673d592b5|oro=none|window=0
@@ -1514,6 +1532,7 @@ STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=62e4d836882c8cfc
 STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=6bcb2446e840ad06|base_field=de7eafa7079e1c83
 STAGE_TRACE|tectonic_substrate|S4h age|age_field=ebdca0c81c70bf22
 STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=9946252921dfec5c
+STAGE_TRACE|tectonic_substrate|S4l platform cover|thick_m=none|arch_m=none|beds=none
 STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=none|stamp_before=none|zone=none|fold=none|causal_envelope=0|arc_stamps=0
 STAGE_TRACE|tectonic_substrate|S4k height|field=237dbb04922af588|causal_belt=0
 STAGE_TRACE|generate_terrain_inner|S4 substrate|field=237dbb04922af588|plate_id=cafa43ed893f8671|base_raw=6bcb2446e840ad06|age_field=ebdca0c81c70bf22|oro=none|window=0

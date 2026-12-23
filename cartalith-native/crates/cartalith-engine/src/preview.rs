@@ -135,6 +135,8 @@ pub fn preview_params(p: &WorldParams, preview_w: usize) -> Option<WorldParams> 
     q.gh = preview_h;
     q.tect.blur_r = p.tect.blur_r * blur_scale;
     q.map_width_km = km * km_scale;
+    // The preview shows land and sea, no rock (C-10).
+    q.geology_cover = false;
     Some(q)
 }
 

@@ -1,0 +1,13 @@
+part of the land                    share       all worlds    150 to 400 km  800 to 6 400 km          planets
+all land                             100%       0.960 (26)        0.943 (5)       0.988 (13)        1.012 (8)
+belts, all zones                      33%       0.977 (20)        0.904 (3)       0.999 (10)        1.001 (7)
+  folds, cores, plateaus, basins      12%       0.995 (18)        0.907 (1)       1.001 (10)        1.007 (7)
+  basement arches                      3%       0.966 (14)                -        0.957 (7)        0.989 (7)
+  forearc and trench                  19%       0.993 (20)        0.904 (3)       1.027 (10)        0.995 (7)
+inside, limestone                     15%       0.984 (22)        0.998 (2)       0.964 (12)        1.019 (8)
+inside, sandstone                     10%       1.005 (22)        0.999 (3)       1.010 (11)        1.010 (8)
+inside, shale or basement             28%       0.928 (23)        0.879 (2)       0.976 (13)        1.004 (8)
+a margin's rock, volcanoes            14%       0.954 (18)        0.987 (2)        0.933 (9)        0.999 (7)
+
+share of the loss, each part weighted by its area in its world: folds, cores, plateaus, basins -1 %, basement arches 7 %, forearc and trench 70 %, inside, limestone 2 %, inside, sandstone 0 %, inside, shale or basement 11 %, a margin's rock, volcanoes 10 %
+the worlds that lose most: S10 (150 km) 0.0989 > 0.0807, R2 (150 km) 0.0973 > 0.0885, R1 (150 km) 0.1675 > 0.1614, R6 (800 km) 0.0398 > 0.0372, S1 (800 km) 0.0435 > 0.0422

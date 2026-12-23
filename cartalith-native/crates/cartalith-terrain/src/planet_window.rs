@@ -454,7 +454,7 @@ pub fn window_centre(planet: &[Plate], seed: i32, warp: f64, map_w_km: f64, map_
 ///
 /// Must never be built from a grid index alone: two grids of one map (the New World preview's and the full map's)
 /// must give the same planet km for the same place, which `km` does by working from the cell centre in km.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct PlanetFrame {
     /// Planet km of the map's left edge (x of cell column 0's left side).
     pub x0_km: f64,
@@ -471,6 +471,14 @@ impl PlanetFrame {
     #[must_use]
     pub fn world(map_width_km: f64, gw: usize) -> Self {
         Self { x0_km: 0.0, y0_km: 0.0, cell_km: map_width_km / gw.max(1) as f64 }
+    }
+
+    /// The frame of a region that is not a window onto the planet's plates (a Classic world; C-10): its top edge at latitude
+    /// `lat_n`, its place round the planet from the seed alone, so that every grid of one world lies at one place.
+    #[must_use]
+    pub fn region(map_width_km: f64, gw: usize, lat_n: f64, seed: i32) -> Self {
+        let y0_km = (90.0 - lat_n.clamp(-90.0, 90.0)) / 180.0 * crate::foreland::PLANET_H_KM;
+        Self { x0_km: cartalith_noise::hash(0, 0, seed ^ WINDOW_SALT as i32) * PLANET_KM, y0_km, cell_km: map_width_km / gw.max(1) as f64 }
     }
 
     /// Planet km of cell `(x, y)`'s centre.
@@ -764,6 +772,20 @@ mod tests {
         let plain = crate::compute_stress(gw, gh, false, &id, &plates, 1.0, 1.0);
         assert_eq!(plain.boundary_type[gw + 3], btype::ARC_OO, "by the plates, both oceanic");
         assert_eq!((typed.stress_field, typed.shear_field, typed.boundary_mask), (plain.stress_field, plain.shear_field, plain.boundary_mask));
+    }
+
+    /// Protects C-10's place on a planet for a region that is no window onto one: its top edge lies at its own latitude, its place round the planet comes from the
+    /// seed, and two grids of one world lie at one place. MUTATION: `lat_n` left out puts every such region at the pole.
+    #[test]
+    fn a_region_without_a_planet_lies_at_its_own_latitude() {
+        for lat in [70.0, 20.0, -35.0] {
+            let f = PlanetFrame::region(800.0, 2048, lat, 5);
+            let (_, top) = f.km(0, 0);
+            assert!((crate::foreland::planet_lat_deg(top) - lat).abs() < 0.01, "{lat}");
+            assert_eq!(f.y0_km, PlanetFrame::region(800.0, 256, lat, 5).y0_km);
+            assert_eq!(f.x0_km, PlanetFrame::region(800.0, 256, lat, 5).x0_km);
+            assert_ne!(f.x0_km, PlanetFrame::region(800.0, 2048, lat, 6).x0_km);
+        }
     }
 
     /// Protects: resistance reads the cell's own crust: continental crust adds 0.6 of itself, oceanic nothing.

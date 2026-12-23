@@ -1,0 +1,102 @@
+T|P1|cover|all|334589 12.0 17.9 5.6 0.0 0.0 14.1 17.8 32.6
+T|P1|cover|under200|48552 6.9 11.7 2.9 0.0 0.0 2.6 27.2 48.8
+T|P1|cover|under500|103644 6.0 9.4 2.4 0.0 0.0 5.3 28.9 47.9
+T|P1|cover|over1500|90041 23.1 27.7 10.5 0.0 0.0 13.2 12.6 12.9
+T|P1|cover|speckle|1.18
+T|P1|cover|core|3117 99.9 0.0 0.0 0.0 0.0 0.0 0.1 0.0
+T|P1|cover|fold|9419 0.0 2.5 1.9 0.0 0.0 8.8 49.5 37.3
+T|P1|cover|plateau|0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+T|P1|cover|old_all|249687 12.1 21.5 6.4 0.0 0.0 13.2 16.2 30.6
+T|P1|cover|old_under500|72810 7.5 12.0 3.1 0.0 0.0 3.1 28.0 46.3
+T|P1|cover|old_over1500|70044 20.8 32.9 12.0 0.0 0.0 14.5 10.9 8.9
+T|P1|cover|young_all|66048 3.6 8.0 3.4 0.0 0.0 20.4 21.5 43.1
+T|P1|cover|young_under500|28292 1.2 3.2 0.9 0.0 0.0 11.0 29.9 53.8
+T|P1|cover|young_over1500|10257 5.8 15.4 8.1 0.0 0.0 13.9 20.8 36.0
+T|P1|cover|third_bed|0.19 % of the land (1227 of 611108 covered cells)
+T|P1|cover|thick_m|p10 0 p50 1691 p90 3817; none 16.8 %
+T|P1|cover|seam|edges 1.3 % of 597 rows, columns p50 6.9 p99 24.4 max 53.8; step 18.3 m, columns p50 21.7 p99 273.1 max 591.4
+T|P2|cover|all|316565 11.2 19.9 5.8 0.0 0.0 16.5 15.8 30.9
+T|P2|cover|under200|55988 6.5 12.7 4.3 0.0 0.0 23.5 16.9 36.1
+T|P2|cover|under500|124053 7.2 14.5 4.2 0.0 0.0 22.5 21.5 30.2
+T|P2|cover|over1500|30443 16.9 26.1 7.6 0.0 0.0 4.2 14.0 31.2
+T|P2|cover|speckle|1.28
+T|P2|cover|core|1595 59.9 28.5 11.5 0.0 0.1 0.0 0.0 0.0
+T|P2|cover|fold|4964 0.0 5.9 2.3 0.0 0.0 4.8 48.0 38.9
+T|P2|cover|plateau|26 29.2 58.8 0.0 0.0 0.0 0.0 10.5 1.4
+T|P2|cover|old_all|210497 12.8 23.5 7.4 0.0 0.0 10.6 14.3 31.4
+T|P2|cover|old_under500|81643 8.9 17.1 5.7 0.0 0.0 16.5 20.1 31.7
+T|P2|cover|old_over1500|22090 15.0 31.7 9.3 0.0 0.0 0.8 13.6 29.6
+T|P2|cover|young_all|97409 6.6 12.5 2.4 0.0 0.0 30.4 17.9 30.2
+T|P2|cover|young_under500|40650 3.8 9.6 1.4 0.0 0.0 35.1 23.2 27.0
+T|P2|cover|young_over1500|3990 3.1 1.3 0.6 0.0 0.0 26.0 12.7 56.3
+T|P2|cover|third_bed|0.23 % of the land (1445 of 616768 covered cells)
+T|P2|cover|thick_m|p10 0 p50 1526 p90 3578; none 25.0 %
+T|P2|cover|seam|edges 2.2 % of 407 rows, columns p50 6.6 p99 31.6 max 53.3; step 60.5 m, columns p50 13.7 p99 169.8 max 488.8
+T|P3|cover|all|431541 12.2 17.4 6.0 1.5 0.0 28.2 11.7 23.0
+T|P3|cover|under200|17669 4.6 3.4 4.9 26.3 0.0 29.1 13.5 18.3
+T|P3|cover|under500|37279 7.2 7.0 6.4 15.6 0.0 28.1 14.2 21.5
+T|P3|cover|over1500|27354 32.6 14.8 3.7 0.0 0.0 21.6 10.5 16.9
+T|P3|cover|speckle|1.70
+T|P3|cover|core|3521 99.0 0.0 0.3 0.0 0.0 0.0 0.7 0.0
+T|P3|cover|fold|8709 0.0 4.1 1.5 0.0 0.0 23.7 35.6 35.1
+T|P3|cover|plateau|519 59.2 28.7 0.9 3.5 0.0 1.5 5.0 1.3
+T|P3|cover|old_all|263897 12.2 22.1 7.1 0.0 0.0 26.3 10.6 21.7
+T|P3|cover|old_under500|8498 11.9 18.2 7.6 0.0 0.0 21.8 12.4 28.2
+T|P3|cover|old_over1500|6691 7.1 17.8 3.3 0.0 0.0 40.4 12.4 19.0
+T|P3|cover|young_all|127098 8.6 11.8 3.6 0.0 0.0 35.2 13.5 27.2
+T|P3|cover|young_under500|10823 9.1 9.3 0.8 0.0 0.0 37.9 22.3 20.6
+T|P3|cover|young_over1500|5246 18.0 27.9 11.3 0.0 0.0 23.1 5.6 14.1
+T|P3|cover|third_bed|0.15 % of the land (951 of 591086 covered cells)
+T|P3|cover|thick_m|p10 0 p50 1654 p90 3749; none 20.5 %
+T|P3|cover|seam|edges 3.4 % of 117 rows, columns p50 7.8 p99 23.1 max 50.9; step 12.3 m, columns p50 21.3 p99 303.3 max 719.3
+T|P4|cover|all|371461 10.0 16.4 5.3 0.4 0.0 21.2 15.6 31.2
+T|P4|cover|under200|7647 5.8 3.6 1.9 15.2 0.0 29.6 18.8 25.0
+T|P4|cover|under500|18695 8.3 6.5 3.7 7.0 0.0 27.6 19.5 27.4
+T|P4|cover|over1500|87434 17.7 23.3 7.4 0.0 0.0 23.8 12.5 15.3
+T|P4|cover|speckle|2.00
+T|P4|cover|core|4127 74.2 18.1 6.9 0.0 0.0 0.0 0.8 0.0
+T|P4|cover|fold|13316 0.0 4.9 2.3 0.0 0.0 15.4 37.9 39.5
+T|P4|cover|plateau|0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+T|P4|cover|old_all|229106 9.9 20.5 6.4 0.0 0.0 19.0 12.6 31.6
+T|P4|cover|old_under500|2459 15.4 18.2 2.5 0.0 0.0 35.7 14.0 14.2
+T|P4|cover|old_over1500|49842 16.9 32.9 9.6 0.0 0.0 21.0 11.6 8.0
+T|P4|cover|young_all|112123 4.6 10.6 3.2 0.0 0.0 28.1 20.4 33.0
+T|P4|cover|young_under500|10014 3.7 7.0 1.8 0.0 0.0 29.1 21.6 36.8
+T|P4|cover|young_over1500|20608 2.3 11.7 4.3 0.0 0.0 40.8 12.9 28.1
+T|P4|cover|third_bed|0.17 % of the land (1100 of 596034 covered cells)
+T|P4|cover|thick_m|p10 0 p50 1779 p90 3925; none 12.0 %
+T|P4|cover|seam|edges 2.6 % of 662 rows, columns p50 8.4 p99 19.4 max 41.5; step 18.4 m, columns p50 25.8 p99 139.2 max 345.4
+T|P5|cover|all|525354 7.2 9.8 3.5 0.0 0.0 44.6 15.5 19.3
+T|P5|cover|under200|77882 5.0 7.6 2.5 0.1 0.0 50.2 15.2 19.4
+T|P5|cover|under500|249795 4.5 8.0 2.8 0.1 0.0 50.5 15.6 18.7
+T|P5|cover|over1500|28599 35.0 14.3 9.0 0.0 0.0 17.4 7.9 16.4
+T|P5|cover|speckle|1.64
+T|P5|cover|core|7524 71.2 15.4 13.1 0.0 0.0 0.0 0.3 0.0
+T|P5|cover|fold|17432 0.0 5.4 2.3 0.0 0.0 27.7 27.9 36.8
+T|P5|cover|plateau|1920 17.2 44.1 16.6 0.0 0.0 14.0 7.8 0.3
+T|P5|cover|old_all|343665 6.2 11.1 3.4 0.0 0.0 47.5 13.6 18.3
+T|P5|cover|old_under500|171719 5.4 9.2 2.7 0.0 0.0 53.9 12.5 16.4
+T|P5|cover|old_over1500|2669 8.5 17.0 10.7 0.0 0.0 15.8 11.6 36.6
+T|P5|cover|young_all|145535 2.8 6.6 3.1 0.0 0.0 45.4 20.4 21.7
+T|P5|cover|young_under500|75046 1.7 5.3 2.7 0.0 0.0 44.3 22.2 23.8
+T|P5|cover|young_over1500|3649 6.5 10.1 17.4 0.0 0.0 40.5 18.2 7.3
+T|P5|cover|third_bed|0.18 % of the land (1115 of 603861 covered cells)
+T|P5|cover|thick_m|p10 400 p50 1919 p90 3980; none 8.1 %
+T|P5|cover|seam|edges 1.4 % of 502 rows, columns p50 7.0 p99 20.9 max 30.4; step 25.2 m, columns p50 24.5 p99 186.3 max 263.4
+T|P6|cover|all|396858 5.8 9.8 3.0 13.1 0.0 25.7 15.5 27.0
+T|P6|cover|under200|141708 0.0 0.0 0.5 20.2 0.0 33.4 19.0 26.8
+T|P6|cover|under500|189836 0.2 0.1 0.6 23.9 0.0 31.9 18.5 24.8
+T|P6|cover|over1500|36442 19.6 29.8 6.8 0.0 0.0 14.9 12.8 16.1
+T|P6|cover|speckle|1.17
+T|P6|cover|core|1967 99.1 0.0 0.3 0.0 0.0 0.0 0.6 0.0
+T|P6|cover|fold|5046 0.0 8.4 1.6 0.0 0.0 23.6 32.6 33.8
+T|P6|cover|plateau|0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+T|P6|cover|old_all|116328 11.9 25.0 8.0 0.0 0.0 15.3 9.6 30.2
+T|P6|cover|old_under500|163 31.9 31.9 12.3 0.0 0.0 12.3 3.1 8.6
+T|P6|cover|old_over1500|9377 11.6 51.2 17.3 0.0 0.0 0.0 5.3 14.6
+T|P6|cover|young_all|63229 7.1 14.2 2.1 0.0 0.0 28.3 16.4 31.8
+T|P6|cover|young_under500|984 5.0 12.9 1.4 0.0 0.0 44.6 20.1 16.0
+T|P6|cover|young_over1500|17573 12.1 29.4 4.3 0.0 0.0 24.0 14.7 15.5
+T|P6|cover|third_bed|0.04 % of the land (274 of 324744 covered cells)
+T|P6|cover|thick_m|p10 0 p50 1816 p90 3974; none 15.2 %
+T|P6|cover|seam|edges 6.2 % of 243 rows, columns p50 5.4 p99 16.4 max 25.9; step 64.3 m, columns p50 25.1 p99 101.3 max 134.9

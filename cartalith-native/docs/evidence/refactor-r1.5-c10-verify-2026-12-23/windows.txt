@@ -1,0 +1,8 @@
+V|window 2718 3200 km|region at planet km 29529,10221, its rows (55.0, 5.0)|72566 points: same beds 70.0 % (basement 96.3, middle 80.4, upper 86.2); thickness differs p50 21 p95 174 m; age p50 0.00 p95 0.04
+V|window 1618 1600 km|region at planet km 14943,6141, its rows (55.0, 5.0)|72566 points: same beds 83.5 % (basement 98.1, middle 85.2, upper 92.1); thickness differs p50 22 p95 3835 m; age p50 0.00 p95 0.04
+V|window 4669 6400 km|region at planet km 7223,9769, its rows (55.0, 5.0)|72566 points: same beds 67.1 % (basement 97.7, middle 78.8, upper 76.7); thickness differs p50 17 p95 119 m; age p50 0.00 p95 0.04
+V|window 4796 800 km|region at planet km 37271,12038, its rows (55.0, 5.0)|72566 points: same beds 45.5 % (basement 68.0, middle 49.6, upper 60.6); thickness differs p50 25 p95 1625 m; age p50 0.01 p95 0.03
+V|window 2718 3200 km|region at planet km 29529,10221, its rows (-1.8283525232622821, -20.215751150835587)|64347 points: same beds 96.5 % (basement 98.0, middle 99.4, upper 99.2); thickness differs p50 19 p95 130 m; age p50 0.00 p95 0.04
+V|window 1618 1600 km|region at planet km 14943,6141, its rows (34.83405829429227, 25.640358980505624)|21878 points: same beds 97.0 % (basement 98.6, middle 99.8, upper 98.6); thickness differs p50 24 p95 139 m; age p50 0.02 p95 0.04
+V|window 4669 6400 km|region at planet km 7223,9769, its rows (2.2328336635372636, -34.541963591609345)|67654 points: same beds 96.4 % (basement 97.8, middle 99.4, upper 99.1); thickness differs p50 17 p95 117 m; age p50 0.00 p95 0.04
+V|window 4796 800 km|region at planet km 37271,12038, its rows (-18.141681281206615, -22.73853093809994)|29220 points: same beds 96.9 % (basement 98.3, middle 100.0, upper 98.6); thickness differs p50 9 p95 80 m; age p50 0.01 p95 0.02

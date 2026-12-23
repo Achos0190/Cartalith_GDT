@@ -37,6 +37,7 @@ use crate::btype;
 use cartalith_noise::{fbm, pfbm};
 
 pub mod beds;
+pub mod cover;
 
 /// The number of rock types (Ruling BJ: 11).
 pub const ROCK_COUNT: usize = 11;
@@ -456,6 +457,17 @@ pub const ARC_CORE_T: f64 = 0.4;
 /// |latitude| below which a cover cap is limestone rather than sandstone,
 /// degrees. Present latitude stands in for palaeolatitude (disclosed, §2.4).
 pub const CARBONATE_LAT_DEG: f64 = 30.0;
+/// C-10 (`WorldParams::geology_cover`): the same bands in kilometres, read instead of the four `W_*` where the continents wear
+/// their cover, so that one margin has one width on every map. All four are judgements. A collision no belt was drawn on: schist
+/// to the outer edge of a wide core (`belt::CORE_KM`), gneiss within [`GNEISS_HALF_KM`].
+pub const OROGEN_KM: f64 = 50.0;
+/// See [`OROGEN_KM`]. The granite of a continental arc: the great batholiths (the Sierra Nevada, the Coastal Batholith of Peru)
+/// are some 60 to 100 km across.
+pub const ARC_KM: f64 = 50.0;
+/// See [`OROGEN_KM`]. The sheared belt along a transform.
+pub const SHEAR_KM: f64 = 10.0;
+/// See [`OROGEN_KM`]. Half a rift valley: the East African ones are 40 to 70 km wide.
+pub const RIFT_KM: f64 = 35.0;
 /// Facies noise frequency, cycles across the map width.
 pub const FACIES_CYCLES: f64 = 3.0;
 /// Seed salt for the facies noise.
@@ -786,6 +798,20 @@ pub struct GeologyInputs<'a> {
     /// KF's gate open). `None` elsewhere, and then the collision band is GF-1's (`W_CORE`, `W_OROGEN` in cells)
     /// exactly as before.
     pub belt: Option<BeltRock<'a>>,
+    /// C-10: the continents' sedimentary cover. `None` keeps GF-1's rule (granite by default, cover in low ground, widths in
+    /// cells) exactly.
+    pub cover: Option<CoverRock<'a>>,
+}
+
+/// C-10's part of [`GeologyInputs`].
+#[derive(Clone, Copy)]
+pub struct CoverRock<'a> {
+    /// The cover, its depths set ([`cover::Cover::set_depth`]).
+    pub cover: &'a cover::Cover,
+    /// The map's cell size, km: what turns a margin's distance into kilometres.
+    pub cell_km: f64,
+    /// What the belt's erosion (CB-8) cut since the depths were set, metres per cell; empty: nothing.
+    pub cut_m: &'a [f32],
 }
 
 /// **LB-4: what the rock column reads of a drawn belt** (owner Ruling KE LD1 and LD5; `MOUNTAIN_BELT_REALISM_STUDY.md`
@@ -826,6 +852,9 @@ pub struct Cb7Rock<'a> {
 
 /// §2.4's derivation: labelled boundary distance, basement, sedimentary
 /// cover, volcanic overlay. Deterministic in its inputs.
+///
+/// With [`GeologyInputs::cover`] (C-10, off until its switch-on) the inside of a continent wears its cover by default ([`cover`]) and bare
+/// basement is the exception; without it every continental cell starts as granite and cover lies only in low ground.
 pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
     let (gw, gh) = (inp.gw, inp.gh);
     let n = gw * gh;
@@ -864,6 +893,8 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
         }
     };
     let member_k = if cb7.is_some() { crate::foreland::MEMBER_K } else { 1.0 };
+    // Whether a margin's band reaches `d` cells out: `km` where the cover is on, GF-1's multiple of the stress blur otherwise.
+    let within = |d: f64, blurs: f64, km: f64| inp.cover.map_or(d < blurs * br, |c| d * c.cell_km < km);
 
     for i in 0..n {
         let (x, y) = (i % gw, i / gw);
@@ -878,12 +909,17 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
         // Step 2: basement, and the rift two-layer column.
         let mut top;
         let mut sub = None::<(Rock, f64)>;
+        // Whether step 2's own rock stands: always without C-10's cover, and where a margin made the rock.
+        let mut bare = true;
         // LB-4: on a world whose belts were drawn, the cell's belt zone (`NONE` past every belt, and everywhere
         // without one).
         let bz = inp.belt.as_ref().map_or(crate::belt::zone::NONE, |b| b.zone[i]);
         // CB-7's intersect ground (G-R5): the bed at stage 6's depth plus the cut, never step 3's cover over it.
         let on7 = cb7.is_some_and(|c| c.beds.on(i));
-        if oceanic {
+        // C-10: ocean crust that stands over the sea, and no volcano built it, wears a cover as the continents do (raised reefs,
+        // the sediments of a margin), over its basalt. A planet whose continental plates are few has whole lands on such crust.
+        let raised = inp.cover.is_some() && surface >= inp.sea_level && f64::from(inp.volcanic_field[i]) <= V_TH;
+        if oceanic && !raised {
             top = Rock::OceanicBasalt;
         } else if let (Some(c), Some(dep)) = (cb7.filter(|_| on7), dep7.as_ref()) {
             let (t, s) = c.beds.pair_at(i, dep);
@@ -927,24 +963,34 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
             top = Rock::Granite;
             match near_type {
                 // LB-4: where a belt was drawn, a collision's rock is the belt's (above), never GF-1's cell band.
-                btype::COLLISION if inp.belt.is_some() => {}
-                btype::COLLISION if d < W_CORE * br => top = Rock::Gneiss,
-                btype::COLLISION if d < W_OROGEN * br => top = Rock::Schist,
-                btype::TRANSFORM if d < W_SHEAR * br => top = Rock::Schist,
-                btype::RIFT if d < W_RIFT * br => {
+                btype::COLLISION if inp.belt.is_some() => bare = inp.cover.is_none(),
+                btype::COLLISION if within(d, W_CORE, GNEISS_HALF_KM) => top = Rock::Gneiss,
+                btype::COLLISION if within(d, W_OROGEN, OROGEN_KM) => top = Rock::Schist,
+                btype::TRANSFORM if within(d, W_SHEAR, SHEAR_KM) => top = Rock::Schist,
+                btype::RIFT if within(d, W_RIFT, RIFT_KM) => {
                     top = Rock::Sandstone;
                     sub = Some((Rock::Shale, surface - rift_cap));
                 }
                 // SUBDUCTION_OC within W_ARC is the batholith belt, and
                 // everything else is the old interior: granite either way.
-                _ => {}
+                // C-10: the arc is where the belt drew it, or its band in km; the interior wears its cover.
+                btype::SUBDUCTION_OC if inp.belt.is_none() && within(d, W_ARC, ARC_KM) => {}
+                _ => bare = inp.cover.is_none() || bz == crate::belt::zone::CORE,
+            }
+            if let Some(c) = inp.cover.filter(|_| !bare) {
+                // C-10: the bed the ground lies in, as deep as the ages wore it and the belt's erosion cut it since.
+                let (rock, below) = c.cover.rock_at(i, c.cover.deep_m(i, c.cut_m.get(i).map_or(0.0, |&v| f64::from(v))));
+                // Under the cover of ocean crust lies its basalt.
+                let base = |r: Rock| if oceanic && r.props().formation == Formation::Basement { Rock::OceanicBasalt } else { r };
+                top = base(rock);
+                sub = below.map(|(r, metres)| (base(r), surface - m(metres)));
             }
         }
 
         // Step 3: sedimentary cover in structural lows away from margins. LB-4: where a belt was drawn, a collision
         // margin's clearance is the belt's own (a cell outside a collision core may hold cover), not `W_OROGEN` cells.
         let clear = if inp.belt.is_some() && near_type == btype::COLLISION { bz != crate::belt::zone::CORE } else { d > W_OROGEN * br };
-        if !oceanic && sub.is_none() && clear && !on7 {
+        if !oceanic && sub.is_none() && clear && !on7 && inp.cover.is_none() {
             let depression = smooth[i] as f64 - surface;
             if depression > low_th {
                 let facies = if inp.world {
@@ -1301,6 +1347,7 @@ mod tests {
             row_lat_deg: &lats,
             blur_r: 2.0,
             belt: None,
+            cover: None,
         })
     }
 
@@ -1344,7 +1391,87 @@ mod tests {
             row_lat_deg: &vec![lat; gh],
             blur_r: 2.0,
             belt: Some(BeltRock { zone: &zone, frame: crate::planet_window::PlanetFrame { x0_km: 5_000.0, y0_km: belt_y0_km(lat), cell_km: 10.0 }, fold, cb7 }),
+            cover: None,
         })
+    }
+
+    /// C-10's fixture: a 64 x 16 map of 10 km cells, a margin of `margin` at x 0, everything 100 m over the sea on `crust`, a cover of 1 000 m
+    /// (shale 400 m, limestone 400, sandstone 200) over a schist basement, the ground `deep` metres into it; belt zones and the belt's cut where given.
+    fn derive_covered(crust: f32, margin: u8, deep: f32, blur_r: f64, zone: Option<&[u8]>, cut_m: &[f32]) -> GeologyColumn {
+        let (gw, gh) = (64usize, 16usize);
+        let n = gw * gh;
+        let edge = |i: usize| i.is_multiple_of(gw);
+        let mask: Vec<u8> = (0..n).map(|i| u8::from(edge(i))).collect();
+        let bt: Vec<u8> = (0..n).map(|i| if edge(i) { margin } else { 0 }).collect();
+        let cover = cover::Cover { thick_m: vec![1000.0; n], beds: vec![2 | 2 << 2; n], depth_m: vec![deep; n], ..Default::default() };
+        build_geology(&GeologyInputs {
+            gw,
+            gh,
+            world: false,
+            seed: 7,
+            field: &vec![0.4 + (0.6 * 100.0 / 4000.0) as f32; n],
+            sea_level: 0.4,
+            peak_m: 4000.0,
+            crust: &vec![crust; n],
+            boundary_mask: &mask,
+            boundary_type: &bt,
+            volcanic_field: &vec![0.0; n],
+            volcano: None,
+            row_lat_deg: &vec![20.0; gh],
+            blur_r,
+            belt: zone.map(|zone| BeltRock { zone, frame: crate::planet_window::PlanetFrame { x0_km: 5_000.0, y0_km: 9_000.0, cell_km: 10.0 }, fold: &[], cb7: None }),
+            cover: Some(CoverRock { cover: &cover, cell_km: 10.0, cut_m }),
+        })
+    }
+
+    /// Protects C-10 in `build_geology`: inside a continent the rock is the cover's bed at the ground's depth, with the next bed under it and
+    /// their boundary the right number of metres down; what the belt's erosion cut goes deeper; the basement shows only where the cover is
+    /// gone; and ocean crust that stands over the sea wears the cover over its basalt. MUTATIONS: `cut_m` left out of `deep`; the contact taken as
+    /// `surface + metres`; `raised` false (basalt land); `base` left out (schist under ocean crust).
+    #[test]
+    fn a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it() {
+        let i = 8 * 64 + 40;
+        let metres = |c: &GeologyColumn| (0.4 + 0.6 * 100.0 / 4000.0 - f64::from(c.contact[i])) / 0.6 * 4000.0;
+        let c = derive_covered(0.8, btype::NONE, 100.0, 2.0, None, &[]);
+        assert_eq!((c.top(i), Rock::from_u8(c.rock_sub[i])), (Some(Rock::Shale), Some(Rock::Limestone)));
+        assert!((metres(&c) - 300.0).abs() < 0.5, "{}", metres(&c));
+        let cut = derive_covered(0.8, btype::NONE, 100.0, 2.0, None, &vec![500.0; 1024]);
+        assert_eq!((cut.top(i), Rock::from_u8(cut.rock_sub[i])), (Some(Rock::Limestone), Some(Rock::Sandstone)));
+        assert!((metres(&cut) - 200.0).abs() < 0.5, "{}", metres(&cut));
+        // A hill 300 m over the cover's top wears it from its own ground down: 500 m of cut leave it 500 m deep, not 200 (the check's fault 1: the map
+        // kept the bed the erosion had cut through). MUTATION: the `.max(0.0)` of `Cover::deep_m` dropped.
+        let hill = derive_covered(0.8, btype::NONE, -300.0, 2.0, None, &vec![500.0; 1024]);
+        assert_eq!((hill.top(i), Rock::from_u8(hill.rock_sub[i])), (Some(Rock::Limestone), Some(Rock::Sandstone)));
+        assert!((metres(&hill) - 300.0).abs() < 0.5, "{}", metres(&hill));
+        let gone = derive_covered(0.8, btype::NONE, 1200.0, 2.0, None, &[]);
+        assert_eq!((gone.top(i), Rock::from_u8(gone.rock_sub[i])), (Some(Rock::Schist), None));
+        let reef = derive_covered(-0.5, btype::NONE, 900.0, 2.0, None, &[]);
+        assert_eq!((reef.top(i), Rock::from_u8(reef.rock_sub[i])), (Some(Rock::Sandstone), Some(Rock::OceanicBasalt)));
+    }
+
+    /// Protects the second fault C-10 mends: a margin's band has one width in kilometres whatever the stress blur is in cells, and GF-1's
+    /// clearance from a margin (`W_OROGEN` blurs) no longer keeps the cover away. On 10 km cells: a collision's gneiss to x 1, schist to x 4; an
+    /// arc's granite to x 4; a transform's schist at x 0 only; a rift's sandstone to x 3; the cover from there on. A drawn belt keeps its core, its arc and nothing else: its
+    /// plateau wears the cover. MUTATIONS: `within` reading `br` with the cover on; each `*_KM` halved; the `zone::CORE` test dropped (the arc wears shale).
+    #[test]
+    fn a_margins_rock_has_one_width_in_kilometres_and_the_cover_begins_there() {
+        let row = 8 * 64;
+        for blur in [1.0, 2.0, 9.0] {
+            let tops = |m: u8| -> Vec<Rock> { let c = derive_covered(0.8, m, 100.0, blur, None, &[]); (0..12).map(|x| c.top(row + x).unwrap()).collect() };
+            let first = |v: &[Rock], r: Rock| v.iter().take_while(|&&t| t == r).count();
+            let col = tops(btype::COLLISION);
+            assert_eq!((first(&col, Rock::Gneiss), first(&col[2..], Rock::Schist)), (2, 3), "blur {blur}: {col:?}");
+            assert_eq!(first(&tops(btype::SUBDUCTION_OC), Rock::Granite), 5, "blur {blur}");
+            assert_eq!(first(&tops(btype::TRANSFORM), Rock::Schist), 1, "blur {blur}");
+            assert_eq!(first(&tops(btype::RIFT), Rock::Sandstone), 4, "blur {blur}");
+            assert!(col[5..].iter().all(|&r| r == Rock::Shale), "the cover begins where the margin's rock ends");
+        }
+        use crate::belt::zone;
+        let zones: Vec<u8> = (0..1024).map(|i| [zone::CORE, zone::PLATEAU, zone::BASEMENT_ARCHES, zone::NONE][(i % 64 / 2).min(3)]).collect();
+        let arc = derive_covered(0.8, btype::SUBDUCTION_OC, 100.0, 2.0, Some(&zones), &[]);
+        assert_eq!([0, 2, 4, 8].map(|x| arc.top(row + x).unwrap()), [Rock::Granite, Rock::Shale, Rock::Shale, Rock::Shale]);
+        let core = derive_covered(0.8, btype::COLLISION, 100.0, 2.0, Some(&zones), &[]);
+        assert_eq!([0, 2, 8].map(|x| core.top(row + x).unwrap()), [Rock::Gneiss, Rock::Shale, Rock::Shale]);
     }
 
     /// The planet y, km, of [`derive_belt`]'s top row at a latitude (row 0 the north pole, as `foreland::planet_lat_deg`).

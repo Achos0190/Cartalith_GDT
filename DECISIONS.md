@@ -1309,6 +1309,13 @@ fix (fixes are default behaviour, Ruling LA (ar)). Every other switch keeps the 
   keeps its meaning, the rate at the pattern's peak, but the envelope covers less ground, so one setting lifts less land in total. `stream.uplift` is 0 at both boundaries,
   so no default world and no golden moves; **a saved project with Uplift above 0 regenerates to other land.** Evidence: `cartalith-native/docs/evidence/refactor-r1.5-ak1-2026-12-23/`,
   checked in `refactor-r1.5-ak1-verify-2026-12-23/`.
+- 2026-12-23 - **built, OFF at both boundaries: the continents wear their sediments** (owner Ruling LC item 43; C-10). `build_geology` started every
+  continental cell as granite and laid cover only in ground lower than a wide average that counted the sea floor, with widths in cells: planets had 23 % sediments and 68 %
+  crystalline rock (the Earth 71 and 22, GLiM without water and ice). On, a new stage before the mountains (S4l) lays sandstone, limestone and shale by basins, arches and
+  shields in planet kilometres; what was worn off since follows height over the last sea's level **and** age (distance from a margin, a judgement: the engine has no clock for
+  uplift) and the belt's own zones (a basement-cored arch by how far the belt lifted it, under the thin cover it was drawn for); two beds are kept, as today. 68 % sediments, 30 % crystalline, 25 % limestone. It moves land: karst, runoff, valley widths, and in belts their
+  erosion off the folded beds. No golden can move (the parity path has no column). Key named: `WorldParams::geology_cover` (no `PARAMS` row yet). Evidence, with the bars it misses:
+  `cartalith-native/docs/evidence/refactor-r1.5-c10-2026-12-23/README.md`.
 - 2026-12-23 - **SW-1: R1.5's first three fixes switched on in the app together** (owner Ruling LC items 1, 12, 31, 34, 35, 38, 41 and 43):
   `gen.causal_tail` (the two entries of 2026-12-22 above), `crater.own_age` (C-6b: a crater starts at the measured depth for its size and wears by
   its own age and by the ground it struck) and `volc.age_weathering` (C-5 with NQ-6: a volcano wears by its own years, by kind; a dome or a maar may

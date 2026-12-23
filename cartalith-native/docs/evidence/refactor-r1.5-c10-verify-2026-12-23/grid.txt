@@ -1,0 +1,18 @@
+1 024 cells
+V|A|rocks at 1024|sediments 63.7 (lime 14.0 sand 19.1 shale 30.6), crystalline 36.3 (granite 10.7 gneiss 18.3 schist 7.3), volcanic 0.0
+V|B|rocks at 1024|sediments 61.2 (lime 28.9 sand 13.2 shale 19.1), crystalline 37.4 (granite 11.8 gneiss 19.2 schist 6.4), volcanic 1.5
+V|150c|rocks at 1024|sediments 28.5 (lime 1.5 sand 25.2 shale 1.8), crystalline 68.7 (granite 23.1 gneiss 11.1 schist 34.5), volcanic 2.8
+V|400c|rocks at 1024|sediments 64.8 (lime 11.2 sand 29.9 shale 23.6), crystalline 27.9 (granite 3.4 gneiss 6.8 schist 17.7), volcanic 7.3
+V|800b|rocks at 1024|sediments 84.6 (lime 28.8 sand 14.4 shale 41.3), crystalline 14.1 (granite 4.4 gneiss 3.5 schist 6.2), volcanic 1.3
+V|800c|rocks at 1024|sediments 62.8 (lime 12.7 sand 15.9 shale 34.2), crystalline 30.5 (granite 12.7 gneiss 4.9 schist 12.9), volcanic 6.6
+V|1600c|rocks at 1024|sediments 77.7 (lime 13.0 sand 18.1 shale 46.6), crystalline 20.4 (granite 4.9 gneiss 5.0 schist 10.5), volcanic 1.9
+V|3200b|rocks at 1024|sediments 79.0 (lime 25.4 sand 33.5 shale 20.1), crystalline 21.0 (granite 12.1 gneiss 5.4 schist 3.5), volcanic 0.0
+1 024 cells, the land's blur as wide in km as at 2 048
+V|A|rocks at 1024|sediments 64.9 (lime 14.2 sand 20.1 shale 30.6), crystalline 35.1 (granite 10.7 gneiss 17.6 schist 6.8), volcanic 0.0
+V|B|rocks at 1024|sediments 62.8 (lime 30.3 sand 12.4 shale 20.0), crystalline 36.6 (granite 11.7 gneiss 18.6 schist 6.3), volcanic 0.7
+V|150c|rocks at 1024|sediments 28.0 (lime 1.0 sand 24.9 shale 2.1), crystalline 66.8 (granite 21.0 gneiss 11.2 schist 34.6), volcanic 5.3
+V|400c|rocks at 1024|sediments 65.7 (lime 10.6 sand 32.3 shale 22.8), crystalline 28.6 (granite 4.0 gneiss 8.3 schist 16.2), volcanic 5.8
+V|800b|rocks at 1024|sediments 85.7 (lime 30.9 sand 15.2 shale 39.6), crystalline 13.1 (granite 4.2 gneiss 3.6 schist 5.2), volcanic 1.3
+V|800c|rocks at 1024|sediments 64.2 (lime 9.8 sand 18.8 shale 35.6), crystalline 30.1 (granite 13.4 gneiss 3.8 schist 12.9), volcanic 5.7
+V|1600c|rocks at 1024|sediments 77.4 (lime 13.6 sand 18.6 shale 45.3), crystalline 21.6 (granite 5.2 gneiss 5.5 schist 10.9), volcanic 1.0
+V|3200b|rocks at 1024|sediments 79.8 (lime 24.9 sand 35.0 shale 19.9), crystalline 20.2 (granite 10.9 gneiss 5.8 schist 3.5), volcanic 0.0

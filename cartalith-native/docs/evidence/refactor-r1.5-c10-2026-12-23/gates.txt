@@ -1,0 +1,15 @@
+HEAD 6e5d80408, crates tree of the index 2056e413468db27b62f292fc2cf909b74d326973
+tests of terrain, engine, civ, godot: 5245 passed, 0 failed, 253 ignored in 61 binaries
+GT-trace, the graph: 15 passed, 0 failed, 0 ignored in 1 binaries
+GT-trace, the recorded worlds: 5 passed, 0 failed, 0 ignored in 1 binaries
+GT-bench CPU: DIGEST terrain=0ea1661af214cc3c civ=6d83c248aadf3130 settlements=45 ways=65 gpu_stages_used=[]
+GT-bench GPU: DIGEST terrain=2a03108bf9bb0eef civ=e5c247c04553aad8 settlements=44 ways=59 gpu_stages_used=["plate_assignment", "base_field_blur"]
+GT-bench planet: DIGEST terrain=05b8618c45fe2276 civ=7060ab11ee846eaa settlements=56 ways=90 gpu_stages_used=[]
+GT-lod: digest-of-digests 506cbceb63a218e0
+GT-export: digest-of-digests 77b9b4d63b082ad4 over 12 artifacts
+GT-info: digest-of-digests 03089b1bc6c1e6ff over 96 tiles (levels [3, 5, 7])
+GT-world: 1897 lines
+fh_r2_baseline: 7 passed, 0 failed, 0 ignored in 1 binaries
+g1_baseline: 5 passed, 0 failed, 0 ignored in 1 binaries
+GT-coast: 1 passed, 0 failed, 0 ignored in 1 binaries
+Compared with refactor-r1.5-sw1-2026-12-23/merge: GT-bench CPU, GPU and planet, GT-lod, GT-export, GT-info equal; GT-world 1 890 recorded lines equal, 7 new (`params.geology_cover`, one a route); GT-coast 90 of 90 equal.

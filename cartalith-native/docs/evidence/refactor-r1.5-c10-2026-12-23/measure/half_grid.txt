@@ -1,0 +1,8 @@
+T|P1|cover|half_grid|crystalline 34.68 % on 2048 cells, 34.53 % on 1024; the same rock on 98.67 % of the land
+T|R3|cover|half_grid|crystalline 3.49 % on 2048 cells, 3.47 % on 1024; the same rock on 99.97 % of the land
+T|R4|cover|half_grid|crystalline 0.00 % on 2048 cells, 0.00 % on 1024; the same rock on 100.00 % of the land
+T|R8|cover|half_grid|crystalline 2.90 % on 2048 cells, 2.89 % on 1024; the same rock on 99.95 % of the land
+T|R9|cover|half_grid|crystalline 30.48 % on 2048 cells, 30.42 % on 1024; the same rock on 99.33 % of the land
+T|R10|cover|half_grid|crystalline 66.32 % on 2048 cells, 66.31 % on 1024; the same rock on 99.77 % of the land
+1 024 cells, blur as wide in km as at 2 048: R3       50.5  44.4 |   24.4    0.0   20.0    5.0   0.1  28.4  20.1   2.0 |
+1 024 cells, blur as wide in km as at 2 048: R9       55.2  44.7 |   26.6   12.8    5.3    0.0   0.1  23.3  13.2  18.7 |

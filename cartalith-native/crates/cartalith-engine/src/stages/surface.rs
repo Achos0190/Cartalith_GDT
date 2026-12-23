@@ -14,7 +14,7 @@ use std::sync::Arc;
 /// table the world keeps (`None` when empty). DERIVES from the relief and the tectonics.
 ///
 /// - Reads: `field`, `sea_level`, `base_raw`, `stress`'s boundaries, `volcanic_field`, `volcano_trace` (by value: this is
-///   its last reader), `belt_rock` and `cb7_rock` (the belt's stage 6 and CB-8's cut).
+///   its last reader), `belt_rock` and `cb7_rock` (the belt's stage 6 and CB-8's cut), `cover` (S4l's, by value likewise).
 /// - Writes: nothing but its result.
 ///
 /// Here because every input is final and none is a product of erosion or climate. The bed boundary is an absolute height, so
@@ -31,6 +31,7 @@ pub(crate) fn geology_column(
     mut volcano_trace: Option<cartalith_terrain::VolcanoTrace>,
     belt_rock: Option<&BeltRockRecord>,
     cb7_rock: Option<&Cb7Record>,
+    mut cover: Option<cartalith_terrain::geology::cover::Cover>,
     field: &[f32],
 ) -> (Geology, Option<Arc<Vec<cartalith_terrain::PlacedEdifice>>>) {
     let (gw, gh, world) = (p.gw, p.gh, p.world);
@@ -44,6 +45,19 @@ pub(crate) fn geology_column(
     let geology = if p.geology_model {
         let row_lat: Vec<f64> =
             (0..gh).map(|y| cartalith_climate::lat_at(y, gh, world, p.climate.lat_n, p.climate.lat_s)).collect();
+        let cell_km = p.map_width_km / gw as f64;
+        // C-10: where no causal belt has set the cover's depths before eroding (S4k; the first call counts), they are read here, on the
+        // ground without its volcanoes.
+        if let Some(c) = cover.as_mut() {
+            let ground = without_volcanoes(field, volcanic_field, volcano_trace.as_ref());
+            c.set_depth(&cartalith_terrain::geology::cover::Ground {
+                field: &ground,
+                sea: sea_level,
+                m_per_unit: p.peak_m / (1.0 - sea_level).max(1e-6),
+                zone: belt_rock.map(|b| b.0.as_slice()),
+                lift_m: &[],
+            });
+        }
         Geology::Column(Box::new(cartalith_terrain::geology::build_geology(&cartalith_terrain::geology::GeologyInputs {
             gw,
             gh,
@@ -67,6 +81,11 @@ pub(crate) fn geology_column(
                 fold,
                 cb7: cb7_rock.map(|(beds, cut_m)| cartalith_terrain::geology::Cb7Rock { beds, cut_m }),
             }),
+            cover: cover.as_ref().map(|cover| cartalith_terrain::geology::CoverRock {
+                cover,
+                cell_km,
+                cut_m: cb7_rock.map_or(&[], |(_, cut_m)| cut_m.as_slice()),
+            }),
         })))
     } else {
         Geology::Absent(GeologyAbsent::ModelOff)
@@ -78,6 +97,13 @@ pub(crate) fn geology_column(
     drop(volcano_trace);
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S14 geology", "rock_top" => geology.column().map(|c| &c.rock_top), "rock_sub" => geology.column().map(|c| &c.rock_sub), "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith), "volcanic_setting" => geology.column().map(|c| &c.volcanic_setting), "volcanoes" => format!("{volcanoes:?}"));
     (geology, volcanoes)
+}
+
+/// The ground under the volcanoes: `field` less what each edifice raised (`volcanic_field` times its height, as the stamps add it). What the ages wore off the
+/// sediments is read here (C-10): a cone is not old high ground.
+fn without_volcanoes(field: &[f32], volcanic_field: &[f32], trace: Option<&cartalith_terrain::VolcanoTrace>) -> Vec<f32> {
+    let Some(t) = trace else { return field.to_vec() };
+    (0..field.len()).map(|i| field[i] - t.winner_at(i).map_or(0.0, |e| (f64::from(volcanic_field[i]) * e.h) as f32)).collect()
 }
 
 /// The gate every rock-reading process after S14 goes through ([`RockContext`]), from the column S14 made. Pure; must
@@ -307,4 +333,33 @@ pub(crate) fn precarve_discharge(
     };
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S18 pre-carve discharge", "carve" => p.carve_rivers, "flow_discharge" => flow_discharge);
     flow_discharge
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Protects C-10's ground under the volcanoes: a cone of 0.2 (its field 1 at the vent, a half beside it) comes off whole, and ground no volcano holds stays. With no table nothing
+    /// comes off. MUTATION: the ground handed on with its volcanoes (`field.to_vec()` for every world).
+    #[test]
+    fn the_sediments_are_worn_on_the_ground_under_the_volcanoes() {
+        let mut t = cartalith_terrain::VolcanoTrace::new(4);
+        t.edifices.push(cartalith_terrain::PlacedEdifice {
+            setting: cartalith_terrain::VolcanicSetting::Unclassified,
+            cx: 0.0,
+            cy: 0.0,
+            r: 2.0,
+            h: 0.2,
+            kind: None,
+            age: 0.0,
+            years: None,
+            crater: None,
+            rift_bearing: None,
+        });
+        t.winner[..2].fill(0);
+        let field = [0.7f32, 0.6, 0.5, 0.5];
+        let under = without_volcanoes(&field, &[1.0, 0.5, 0.0, 0.0], Some(&t));
+        assert!(under.iter().all(|z| (z - 0.5).abs() < 1e-6), "{under:?}");
+        assert_eq!(without_volcanoes(&field, &[1.0; 4], None), field);
+    }
 }

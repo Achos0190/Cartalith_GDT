@@ -1,0 +1,287 @@
+V|B|rocks off|sediments 39.7 (lime 8.6 sand 30.1 shale 1.0), crystalline 59.5 (granite 56.0 gneiss 0.1 schist 3.4), volcanic 0.7
+V|B|rocks|sediments 63.4 (lime 30.4 sand 12.7 shale 20.2), crystalline 36.1 (granite 11.7 gneiss 18.3 schist 6.0), volcanic 0.5
+V|B|under 200 m|sediments 59.8 (lime 19.8 sand 21.2 shale 18.8), crystalline 18.9 (granite 7.0 gneiss 6.2 schist 5.8), volcanic 21.3
+V|B|over 1500 m, outside belts|sediments 57.4 (lime 17.1 sand 13.8 shale 26.5), crystalline 42.6 (granite 12.9 gneiss 23.6 schist 6.0), volcanic 0.0
+V|B|zone foreland|0.4 % of the land; sediments 100.0 (lime -0.0 sand 100.0 shale 0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|B|zone fold|0.8 % of the land; sediments 95.8 (lime 29.2 sand 9.9 shale 56.7), crystalline 4.2 (granite -0.0 gneiss 4.2 schist -0.0), volcanic -0.0
+V|B|zone arches|0.3 % of the land; sediments 19.3 (lime 6.2 sand 8.9 shale 4.2), crystalline 80.7 (granite 25.6 gneiss 46.2 schist 8.9), volcanic -0.0
+V|B|zone core|1.0 % of the land; sediments 0.7 (lime -0.0 sand 0.7 shale 0.0), crystalline 99.3 (granite 98.8 gneiss -0.0 schist 0.5), volcanic -0.0
+V|B|zone plateau|0.8 % of the land; sediments 22.5 (lime 10.4 sand 11.0 shale 1.0), crystalline 77.5 (granite 18.1 gneiss 44.7 schist 14.7), volcanic -0.0
+V|B|zone forearc|1.0 % of the land; sediments 17.7 (lime 3.8 sand 2.3 shale 11.6), crystalline 78.2 (granite 73.8 gneiss 4.3 schist 0.1), volcanic 4.1
+V|B|zone trench|0.5 % of the land; sediments 3.4 (lime -0.0 sand 3.4 shale -0.0), crystalline 12.5 (granite 12.3 gneiss -0.0 schist 0.1), volcanic 84.1
+V|B|zone internal|0.5 % of the land; sediments 80.8 (lime 28.1 sand 6.4 shale 46.3), crystalline 19.2 (granite -0.0 gneiss 12.6 schist 6.6), volcanic -0.0
+V|B|patches|3654, 0.86 % of the land in patches under 9 cells, the largest 8.7 %, near-discs of 200 cells and more 8
+V|B|straight, rock outside belts|longest run down 22, across 25 cells; contacts down 48101, across 48369
+V|B|straight, coast|longest run down 26, across 18 cells; contacts down 3150, across 3380
+V|B|contacts over a 300 km lattice cell|x 0.8 0.9 1.1 1.1 1.2 1.2 1.1 0.9 0.9 0.9 / y 0.9 1.0 1.0 1.1 1.0 1.1 1.1 1.0 0.9 0.9
+V|B|contacts over a 700 km lattice cell|x 0.9 0.9 1.0 1.0 1.1 1.1 1.0 1.1 1.0 0.9 / y 1.0 0.9 1.0 1.0 1.2 1.1 0.9 1.0 0.9 0.9
+V|B|contacts over a 2200 km lattice cell|x 1.0 0.9 0.9 1.1 1.0 1.0 1.1 1.1 0.9 0.9 / y 0.8 1.0 1.0 1.1 1.1 1.2 1.1 0.9 0.9 0.9
+V|B|date line|rock changes on 0.0 % of 0 rows, other columns 8.5 median 60.9 most; step 0 m, others 26 median 284 most
+V|B|bed met is not the bed shown|foreland 0.15 % of 2673, fold 0.00 % of 4814, arches 1.86 % of 2148, core 0.63 % of 6201, plateau 15.63 % of 4965, forearc 0.51 % of 6035, trench 0.00 % of 2881, internal 0.00 % of 2961; 771 of 890 cells were cut through two beds; nearest margin there none/collision/subduction/island arc/rift/transform [0, 0, 702, 0, 128, 60]
+V|B|ground lost unseen by the beds, none|p5 1 p25 1 p50 1 p75 1 p95 1 m (minus is gained)
+V|B|ground lost unseen by the beds, foreland|p5 -24 p25 1 p50 1 p75 1 p95 1 m (minus is gained)
+V|B|ground lost unseen by the beds, fold|p5 -1 p25 1 p50 1 p75 2 p95 2 m (minus is gained)
+V|B|ground lost unseen by the beds, arches|p5 -6 p25 1 p50 1 p75 1 p95 2 m (minus is gained)
+V|B|ground lost unseen by the beds, core|p5 0 p25 1 p50 1 p75 1 p95 11 m (minus is gained)
+V|B|ground lost unseen by the beds, plateau|p5 0 p25 1 p50 1 p75 1 p95 2 m (minus is gained)
+V|B|ground lost unseen by the beds, forearc|p5 1 p25 1 p50 2 p75 2 p95 3 m (minus is gained)
+V|B|ground lost unseen by the beds, trench|p5 1 p25 1 p50 1 p75 1 p95 1 m (minus is gained)
+V|B|ground lost unseen by the beds, internal|p5 1 p25 1 p50 2 p75 2 p95 3 m (minus is gained)
+V|B|sea and land|sea level 0.6017856895923615 > 0.6017856895923615; land cells 629309 > 629311
+V|B|mountain all land|100.0 % of the land; height p50 969 > 968, p90 1504 > 1505, p99 5432 > 5262 m; slope p50 0.5 > 0.5, p95 14 > 15 m a km; relief p50 40 > 41, p90 275 > 273 m
+V|B|mountain none|94.8 % of the land; height p50 953 > 951, p90 1412 > 1412, p99 1969 > 1969 m; slope p50 0.4 > 0.4, p95 4 > 4 m a km; relief p50 38 > 39, p90 169 > 173 m
+V|B|mountain foreland|0.4 % of the land; height p50 1574 > 1573, p90 2092 > 2092, p99 2385 > 2384 m; slope p50 2.0 > 2.0, p95 17 > 18 m a km; relief p50 239 > 236, p90 850 > 850 m
+V|B|mountain fold|0.8 % of the land; height p50 1941 > 1943, p90 2860 > 2875, p99 3862 > 3881 m; slope p50 20.6 > 20.6, p95 62 > 55 m a km; relief p50 1375 > 1380, p90 2984 > 2690 m
+V|B|mountain arches|0.3 % of the land; height p50 1877 > 1860, p90 3446 > 3434, p99 5267 > 5124 m; slope p50 24.8 > 22.5, p95 76 > 76 m a km; relief p50 1291 > 1241, p90 3867 > 3617 m
+V|B|mountain core|1.0 % of the land; height p50 5731 > 5693, p90 7162 > 7143, p99 8350 > 8351 m; slope p50 34.5 > 36.5, p95 91 > 91 m a km; relief p50 2646 > 2710, p90 4789 > 4768 m
+V|B|mountain plateau|0.8 % of the land; height p50 4943 > 4510, p90 6080 > 5906, p99 6710 > 6663 m; slope p50 32.5 > 38.6, p95 102 > 89 m a km; relief p50 2400 > 2487, p90 3764 > 3580 m
+V|B|mountain forearc|1.0 % of the land; height p50 1645 > 1655, p90 4028 > 4031, p99 5584 > 5583 m; slope p50 54.5 > 54.2, p95 100 > 100 m a km; relief p50 3979 > 3983, p90 5570 > 5554 m
+V|B|mountain trench|0.5 % of the land; height p50 90 > 90, p90 188 > 188, p99 256 > 256 m; slope p50 9.6 > 9.5, p95 41 > 41 m a km; relief p50 980 > 978, p90 2022 > 2002 m
+V|B|mountain internal|0.5 % of the land; height p50 4134 > 3990, p90 6028 > 5821, p99 6968 > 6922 m; slope p50 38.6 > 40.2, p95 105 > 92 m a km; relief p50 2624 > 2632, p90 3905 > 3756 m
+V|B|summit|8929 > 8926 m
+V|150b|rocks off|sediments 17.6 (lime 13.4 sand 3.4 shale 0.8), crystalline 78.1 (granite 78.1 gneiss -0.0 schist -0.0), volcanic 4.3
+V|150b|rocks|sediments 45.5 (lime -0.0 sand 45.5 shale -0.0), crystalline 50.1 (granite 50.1 gneiss -0.0 schist -0.0), volcanic 4.3
+V|150b|under 200 m|sediments 56.0 (lime -0.0 sand 56.0 shale -0.0), crystalline 42.9 (granite 42.9 gneiss -0.0 schist -0.0), volcanic 1.1
+V|150b|over 1500 m, outside belts|sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|150b|zone forearc|27.0 % of the land; sediments 14.9 (lime -0.0 sand 14.9 shale -0.0), crystalline 85.1 (granite 85.1 gneiss -0.0 schist -0.0), volcanic -0.0
+V|150b|zone trench|73.0 % of the land; sediments 56.8 (lime -0.0 sand 56.8 shale -0.0), crystalline 37.2 (granite 37.2 gneiss -0.0 schist -0.0), volcanic 5.9
+V|150b|patches|1485, 0.28 % of the land in patches under 9 cells, the largest 22.4 %, near-discs of 200 cells and more 2
+V|150b|straight, rock outside belts|longest run down 0, across 0 cells; contacts down 0, across 0
+V|150b|straight, coast|longest run down 38, across 28 cells; contacts down 17706, across 19492
+V|150b|bed met is not the bed shown|forearc 0.00 % of 219777, trench 0.00 % of 536847; 0 of 2 cells were cut through two beds; nearest margin there none/collision/subduction/island arc/rift/transform [0, 0, 1, 1, 0, 0]
+V|150b|ground lost unseen by the beds, forearc|p5 4 p25 5 p50 5 p75 5 p95 5 m (minus is gained)
+V|150b|ground lost unseen by the beds, trench|p5 4 p25 5 p50 5 p75 5 p95 5 m (minus is gained)
+V|150b|sea and land|sea level 0.619898796081543 > 0.619898796081543; land cells 808720 > 807257
+V|150b|mountain all land|100.0 % of the land; height p50 262 > 215, p90 1031 > 966, p99 3022 > 2887 m; slope p50 181.1 > 145.4, p95 1226 > 1091 m a km; relief p50 602 > 495, p90 2083 > 1857 m
+V|150b|mountain forearc|27.0 % of the land; height p50 362 > 378, p90 984 > 922, p99 1217 > 1081 m; slope p50 211.8 > 172.3, p95 541 > 462 m a km; relief p50 685 > 551, p90 983 > 825 m
+V|150b|mountain trench|73.0 % of the land; height p50 224 > 185, p90 1104 > 1036, p99 3356 > 3232 m; slope p50 162.5 > 124.9, p95 1446 > 1278 m a km; relief p50 557 > 449, p90 2509 > 2233 m
+V|150b|summit|8241 > 8241 m
+V|400b|rocks off|sediments 27.3 (lime 27.0 sand -0.0 shale 0.2), crystalline 70.6 (granite 70.6 gneiss -0.0 schist -0.0), volcanic 2.1
+V|400b|rocks|sediments 63.8 (lime 0.0 sand 63.7 shale 0.0), crystalline 34.1 (granite 34.1 gneiss -0.0 schist -0.0), volcanic 2.1
+V|400b|under 200 m|sediments 64.9 (lime 0.3 sand 64.6 shale 0.0), crystalline 34.6 (granite 34.6 gneiss -0.0 schist -0.0), volcanic 0.5
+V|400b|over 1500 m, outside belts|sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|400b|zone core|5.2 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 100.0 (granite 100.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|400b|zone forearc|94.4 % of the land; sediments 67.5 (lime -0.0 sand 67.5 shale -0.0), crystalline 30.3 (granite 30.3 gneiss -0.0 schist -0.0), volcanic 2.1
+V|400b|zone trench|0.4 % of the land; sediments 1.1 (lime -0.0 sand 1.1 shale -0.0), crystalline 86.5 (granite 86.5 gneiss -0.0 schist -0.0), volcanic 12.4
+V|400b|patches|565, 0.11 % of the land in patches under 9 cells, the largest 50.6 %, near-discs of 200 cells and more 0
+V|400b|straight, rock outside belts|longest run down 0, across 0 cells; contacts down 0, across 0
+V|400b|straight, coast|longest run down 28, across 24 cells; contacts down 7150, across 6756
+V|400b|bed met is not the bed shown|arches 0.00 % of 258, core 0.00 % of 42211, forearc 0.99 % of 743165, trench 0.00 % of 2417; 0 of 7388 cells were cut through two beds; nearest margin there none/collision/subduction/island arc/rift/transform [0, 0, 7388, 0, 0, 0]
+V|400b|ground lost unseen by the beds, core|p5 169 p25 178 p50 186 p75 189 p95 199 m (minus is gained)
+V|400b|ground lost unseen by the beds, forearc|p5 156 p25 177 p50 183 p75 192 p95 202 m (minus is gained)
+V|400b|ground lost unseen by the beds, trench|p5 90 p25 121 p50 138 p75 162 p95 199 m (minus is gained)
+V|400b|sea and land|sea level 0.6411614120006561 > 0.6411614120006561; land cells 814853 > 814836
+V|400b|mountain all land|100.0 % of the land; height p50 587 > 601, p90 1175 > 1115, p99 2280 > 2110 m; slope p50 60.2 > 56.0, p95 397 > 363 m a km; relief p50 602 > 493, p90 1372 > 1233 m
+V|400b|mountain core|5.2 % of the land; height p50 642 > 643, p90 1093 > 1120, p99 1431 > 1430 m; slope p50 123.6 > 126.6, p95 500 > 504 m a km; relief p50 973 > 968, p90 1331 > 1311 m
+V|400b|mountain forearc|94.4 % of the land; height p50 584 > 599, p90 1181 > 1115, p99 2289 > 2134 m; slope p50 58.0 > 53.8, p95 382 > 344 m a km; relief p50 581 > 480, p90 1349 > 1185 m
+V|400b|mountain trench|0.4 % of the land; height p50 551 > 454, p90 2248 > 1976, p99 3740 > 3506 m; slope p50 745.7 > 667.1, p95 4543 > 4639 m a km; relief p50 2323 > 2096, p90 4349 > 4087 m
+V|400b|summit|9739 > 9733 m
+V|800b|rocks off|sediments 27.5 (lime 13.9 sand 11.6 shale 1.9), crystalline 70.6 (granite 62.1 gneiss 3.2 schist 5.3), volcanic 1.9
+V|800b|rocks|sediments 85.1 (lime 31.2 sand 14.8 shale 39.1), crystalline 14.4 (granite 5.4 gneiss 3.7 schist 5.3), volcanic 0.5
+V|800b|under 200 m|sediments 85.1 (lime 35.8 sand 32.7 shale 16.6), crystalline 14.9 (granite 8.2 gneiss 3.1 schist 3.6), volcanic 0.0
+V|800b|over 1500 m, outside belts|sediments 85.9 (lime 11.8 sand -0.0 shale 74.1), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic 14.1
+V|800b|zone foreland|4.4 % of the land; sediments 100.0 (lime -0.0 sand 100.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|800b|zone fold|5.0 % of the land; sediments 52.0 (lime 27.5 sand -0.0 shale 24.5), crystalline 47.7 (granite -0.0 gneiss -0.0 schist 47.7), volcanic 0.2
+V|800b|zone core|9.2 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 99.4 (granite 44.8 gneiss 34.4 schist 20.3), volcanic 0.6
+V|800b|zone retro|2.4 % of the land; sediments 57.2 (lime 28.2 sand -0.0 shale 29.0), crystalline 42.8 (granite -0.0 gneiss 0.4 schist 42.3), volcanic -0.0
+V|800b|zone forearc|7.9 % of the land; sediments 85.7 (lime -0.0 sand 85.7 shale -0.0), crystalline 14.3 (granite 14.3 gneiss -0.0 schist -0.0), volcanic -0.0
+V|800b|zone trench|1.1 % of the land; sediments 93.9 (lime -0.0 sand 93.9 shale -0.0), crystalline 6.1 (granite 6.1 gneiss -0.0 schist -0.0), volcanic -0.0
+V|800b|patches|408, 0.08 % of the land in patches under 9 cells, the largest 20.1 %, near-discs of 200 cells and more 3
+V|800b|straight, rock outside belts|longest run down 13, across 27 cells; contacts down 6694, across 7499
+V|800b|straight, coast|longest run down 23, across 23 cells; contacts down 6768, across 6749
+V|800b|bed met is not the bed shown|foreland 0.20 % of 35025, fold 0.02 % of 40739, core 0.00 % of 74792, retro 0.06 % of 19826, forearc 0.00 % of 64390, trench 0.00 % of 8183; 12 of 90 cells were cut through two beds; nearest margin there none/collision/subduction/island arc/rift/transform [0, 78, 12, 0, 0, 0]
+V|800b|ground lost unseen by the beds, none|p5 6 p25 6 p50 7 p75 7 p95 7 m (minus is gained)
+V|800b|ground lost unseen by the beds, foreland|p5 -2 p25 7 p50 7 p75 7 p95 7 m (minus is gained)
+V|800b|ground lost unseen by the beds, fold|p5 6 p25 6 p50 6 p75 7 p95 7 m (minus is gained)
+V|800b|ground lost unseen by the beds, core|p5 4 p25 5 p50 6 p75 6 p95 7 m (minus is gained)
+V|800b|ground lost unseen by the beds, retro|p5 -77 p25 -8 p50 5 p75 6 p95 7 m (minus is gained)
+V|800b|ground lost unseen by the beds, forearc|p5 -46 p25 2 p50 6 p75 7 p95 7 m (minus is gained)
+V|800b|ground lost unseen by the beds, trench|p5 7 p25 7 p50 7 p75 7 p95 7 m (minus is gained)
+V|800b|sea and land|sea level 0.7854828834533691 > 0.7854812741279602; land cells 817695 > 817670
+V|800b|mountain all land|100.0 % of the land; height p50 536 > 524, p90 1368 > 1367, p99 2571 > 2571 m; slope p50 30.2 > 30.6, p95 188 > 181 m a km; relief p50 264 > 266, p90 987 > 968 m
+V|800b|mountain none|70.0 % of the land; height p50 561 > 559, p90 1323 > 1323, p99 1816 > 1818 m; slope p50 27.1 > 27.0, p95 75 > 75 m a km; relief p50 233 > 233, p90 418 > 418 m
+V|800b|mountain foreland|4.4 % of the land; height p50 47 > 47, p90 358 > 358, p99 591 > 591 m; slope p50 7.3 > 7.4, p95 39 > 39 m a km; relief p50 87 > 85, p90 299 > 295 m
+V|800b|mountain fold|5.0 % of the land; height p50 485 > 497, p90 1286 > 1286, p99 1669 > 1669 m; slope p50 58.9 > 60.0, p95 223 > 222 m a km; relief p50 640 > 636, p90 1211 > 1211 m
+V|800b|mountain core|9.2 % of the land; height p50 1027 > 1003, p90 2324 > 2324, p99 3072 > 3072 m; slope p50 118.2 > 116.8, p95 342 > 339 m a km; relief p50 1119 > 1111, p90 1697 > 1671 m
+V|800b|mountain retro|2.4 % of the land; height p50 625 > 625, p90 1594 > 1592, p99 2150 > 2150 m; slope p50 110.5 > 112.0, p95 318 > 318 m a km; relief p50 1044 > 1050, p90 1838 > 1837 m
+V|800b|mountain forearc|7.9 % of the land; height p50 490 > 431, p90 837 > 783, p99 1254 > 1129 m; slope p50 33.2 > 43.2, p95 239 > 194 m a km; relief p50 425 > 413, p90 874 > 829 m
+V|800b|mountain trench|1.1 % of the land; height p50 73 > 59, p90 504 > 323, p99 722 > 560 m; slope p50 32.4 > 26.4, p95 253 > 206 m a km; relief p50 362 > 279, p90 767 > 647 m
+V|800b|summit|8097 > 8097 m
+V|1600b|rocks off|sediments 27.6 (lime 26.7 sand 0.0 shale 0.8), crystalline 71.9 (granite 70.2 gneiss 1.0 schist 0.7), volcanic 0.6
+V|1600b|rocks|sediments 94.0 (lime 78.3 sand 13.3 shale 2.3), crystalline 5.7 (granite 4.0 gneiss 1.0 schist 0.7), volcanic 0.3
+V|1600b|under 200 m|sediments 96.9 (lime 89.6 sand 6.3 shale 1.0), crystalline 3.1 (granite 3.0 gneiss 0.0 schist 0.0), volcanic 0.0
+V|1600b|over 1500 m, outside belts|sediments 100.0 (lime 99.7 sand -0.0 shale 0.3), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|1600b|zone arches|4.8 % of the land; sediments 93.9 (lime 86.1 sand 4.5 shale 3.3), crystalline 5.1 (granite 5.1 gneiss -0.0 schist -0.0), volcanic 1.0
+V|1600b|zone core|2.2 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 86.8 (granite 47.1 gneiss 34.6 schist 5.2), volcanic 13.2
+V|1600b|zone retro|1.3 % of the land; sediments 39.3 (lime 0.2 sand -0.0 shale 39.1), crystalline 60.7 (granite -0.0 gneiss 17.9 schist 42.8), volcanic -0.0
+V|1600b|zone forearc|4.1 % of the land; sediments 36.3 (lime 0.0 sand 35.2 shale 1.1), crystalline 63.7 (granite 63.7 gneiss -0.0 schist -0.0), volcanic -0.0
+V|1600b|zone trench|0.6 % of the land; sediments 80.4 (lime -0.0 sand 80.4 shale -0.0), crystalline 19.6 (granite 19.6 gneiss -0.0 schist -0.0), volcanic -0.0
+V|1600b|patches|353, 0.06 % of the land in patches under 9 cells, the largest 76.9 %, near-discs of 200 cells and more 1
+V|1600b|straight, rock outside belts|longest run down 19, across 77 cells; contacts down 1632, across 1591
+V|1600b|straight, coast|longest run down 38, across 27 cells; contacts down 10483, across 10076
+V|1600b|contacts over a 300 km lattice cell|x 0.3 0.8 2.7 3.2 0.6 0.3 1.1 0.7 0.1 0.0 / y 2.0 1.5 1.3 0.7 0.5 1.0 0.2 1.1 0.5 1.3
+V|1600b|bed met is not the bed shown|foreland 0.00 % of 7, arches 2.24 % of 37880, core 0.06 % of 14515, retro 0.00 % of 10142, forearc 0.00 % of 33000, trench 0.00 % of 4799; 850 of 858 cells were cut through two beds; nearest margin there none/collision/subduction/island arc/rift/transform [0, 850, 6, 2, 0, 0]
+V|1600b|ground lost unseen by the beds, none|p5 0 p25 1 p50 1 p75 1 p95 1 m (minus is gained)
+V|1600b|ground lost unseen by the beds, arches|p5 -6 p25 0 p50 1 p75 1 p95 1 m (minus is gained)
+V|1600b|ground lost unseen by the beds, core|p5 -46 p25 0 p50 1 p75 1 p95 1 m (minus is gained)
+V|1600b|ground lost unseen by the beds, retro|p5 -193 p25 -74 p50 -20 p75 -1 p95 7 m (minus is gained)
+V|1600b|ground lost unseen by the beds, forearc|p5 -10 p25 1 p50 1 p75 1 p95 1 m (minus is gained)
+V|1600b|ground lost unseen by the beds, trench|p5 0 p25 1 p50 1 p75 1 p95 1 m (minus is gained)
+V|1600b|sea and land|sea level 0.710172712802887 > 0.710172176361084; land cells 809618 > 809565
+V|1600b|mountain all land|100.0 % of the land; height p50 537 > 526, p90 1432 > 1411, p99 2981 > 2885 m; slope p50 19.7 > 18.9, p95 128 > 121 m a km; relief p50 167 > 162, p90 459 > 438 m
+V|1600b|mountain none|87.0 % of the land; height p50 518 > 514, p90 1338 > 1334, p99 1959 > 1952 m; slope p50 17.5 > 16.9, p95 56 > 54 m a km; relief p50 154 > 150, p90 279 > 274 m
+V|1600b|mountain arches|4.8 % of the land; height p50 360 > 317, p90 1052 > 971, p99 1960 > 1356 m; slope p50 34.6 > 32.5, p95 200 > 135 m a km; relief p50 303 > 271, p90 868 > 704 m
+V|1600b|mountain core|2.2 % of the land; height p50 1626 > 1503, p90 4959 > 4940, p99 7651 > 7654 m; slope p50 159.3 > 167.2, p95 512 > 561 m a km; relief p50 1372 > 1483, p90 3390 > 3473 m
+V|1600b|mountain retro|1.3 % of the land; height p50 920 > 876, p90 3339 > 3337, p99 4268 > 4269 m; slope p50 158.3 > 156.2, p95 523 > 527 m a km; relief p50 1532 > 1541, p90 2900 > 2921 m
+V|1600b|mountain forearc|4.1 % of the land; height p50 871 > 730, p90 2245 > 2054, p99 3110 > 2959 m; slope p50 105.2 > 104.7, p95 422 > 389 m a km; relief p50 883 > 837, p90 1894 > 1788 m
+V|1600b|mountain trench|0.6 % of the land; height p50 919 > 847, p90 1644 > 1530, p99 1902 > 1878 m; slope p50 77.3 > 98.7, p95 839 > 841 m a km; relief p50 893 > 905, p90 1910 > 1768 m
+V|1600b|summit|9553 > 9558 m
+V|3200b|rocks off|sediments 29.1 (lime 5.4 sand 21.2 shale 2.4), crystalline 70.9 (granite 70.4 gneiss 0.0 schist 0.5), volcanic 0.0
+V|3200b|rocks|sediments 79.2 (lime 24.3 sand 34.5 shale 20.4), crystalline 20.7 (granite 11.4 gneiss 5.8 schist 3.5), volcanic 0.0
+V|3200b|under 200 m|sediments 66.0 (lime 9.6 sand 30.6 shale 25.8), crystalline 33.9 (granite 16.3 gneiss 12.2 schist 5.4), volcanic 0.1
+V|3200b|over 1500 m, outside belts|sediments 100.0 (lime 94.0 sand 5.5 shale 0.5), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|3200b|zone foreland|3.6 % of the land; sediments 100.0 (lime -0.0 sand 100.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|3200b|zone fold|3.6 % of the land; sediments 94.0 (lime 33.8 sand -0.0 shale 60.2), crystalline 6.0 (granite -0.0 gneiss 0.2 schist 5.8), volcanic -0.0
+V|3200b|zone arches|4.9 % of the land; sediments 100.0 (lime 83.6 sand 12.5 shale 3.9), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|3200b|zone core|2.3 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 100.0 (granite 100.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|3200b|zone forearc|3.4 % of the land; sediments 46.9 (lime 2.8 sand 39.2 shale 4.9), crystalline 52.7 (granite 52.6 gneiss -0.0 schist 0.1), volcanic 0.3
+V|3200b|zone trench|0.2 % of the land; sediments 1.8 (lime -0.0 sand 1.8 shale -0.0), crystalline 87.6 (granite 87.6 gneiss -0.0 schist -0.0), volcanic 10.6
+V|3200b|zone internal|0.1 % of the land; sediments 67.9 (lime 34.8 sand -0.0 shale 33.0), crystalline 32.1 (granite -0.0 gneiss 4.4 schist 27.7), volcanic -0.0
+V|3200b|patches|908, 0.18 % of the land in patches under 9 cells, the largest 24.9 %, near-discs of 200 cells and more 1
+V|3200b|straight, rock outside belts|longest run down 21, across 22 cells; contacts down 6573, across 6622
+V|3200b|straight, coast|longest run down 29, across 24 cells; contacts down 9859, across 10960
+V|3200b|contacts over a 300 km lattice cell|x 0.8 0.8 1.3 1.3 1.2 1.0 0.9 0.8 0.9 1.0 / y 0.8 1.2 1.0 1.0 1.3 0.7 0.7 1.0 1.2 1.0
+V|3200b|contacts over a 700 km lattice cell|x 0.6 0.8 1.0 0.9 1.3 1.2 1.5 1.6 0.4 0.7 / y 0.1 0.3 0.7 0.8 1.4 2.3 1.6 1.6 0.7 0.4
+V|3200b|bed met is not the bed shown|foreland 0.00 % of 28744, fold 0.00 % of 29021, arches 0.00 % of 39067, core 0.00 % of 18651, forearc 0.00 % of 26768, trench 0.00 % of 1552, internal 0.00 % of 1026; 0 of 0 cells were cut through two beds; nearest margin there none/collision/subduction/island arc/rift/transform [0, 0, 0, 0, 0, 0]
+V|3200b|ground lost unseen by the beds, none|p5 10 p25 10 p50 11 p75 11 p95 11 m (minus is gained)
+V|3200b|ground lost unseen by the beds, foreland|p5 10 p25 11 p50 11 p75 11 p95 11 m (minus is gained)
+V|3200b|ground lost unseen by the beds, fold|p5 8 p25 9 p50 10 p75 10 p95 11 m (minus is gained)
+V|3200b|ground lost unseen by the beds, arches|p5 9 p25 10 p50 10 p75 11 p95 11 m (minus is gained)
+V|3200b|ground lost unseen by the beds, core|p5 6 p25 7 p50 8 p75 9 p95 11 m (minus is gained)
+V|3200b|ground lost unseen by the beds, forearc|p5 7 p25 8 p50 8 p75 9 p95 10 m (minus is gained)
+V|3200b|ground lost unseen by the beds, trench|p5 8 p25 10 p50 11 p75 11 p95 11 m (minus is gained)
+V|3200b|ground lost unseen by the beds, internal|p5 5 p25 6 p50 7 p75 7 p95 8 m (minus is gained)
+V|3200b|sea and land|sea level 0.6867031455039978 > 0.6867031157016754; land cells 809935 > 809888
+V|3200b|mountain all land|100.0 % of the land; height p50 558 > 558, p90 1370 > 1359, p99 2917 > 2876 m; slope p50 7.7 > 7.7, p95 105 > 102 m a km; relief p50 79 > 78, p90 343 > 334 m
+V|3200b|mountain none|81.9 % of the land; height p50 518 > 517, p90 1154 > 1150, p99 1610 > 1607 m; slope p50 6.4 > 6.4, p95 28 > 28 m a km; relief p50 67 > 67, p90 178 > 177 m
+V|3200b|mountain foreland|3.6 % of the land; height p50 347 > 347, p90 686 > 686, p99 836 > 836 m; slope p50 5.7 > 5.7, p95 22 > 22 m a km; relief p50 57 > 57, p90 157 > 156 m
+V|3200b|mountain fold|3.6 % of the land; height p50 844 > 844, p90 1927 > 1928, p99 2624 > 2624 m; slope p50 80.7 > 80.7, p95 259 > 259 m a km; relief p50 553 > 553, p90 1243 > 1240 m
+V|3200b|mountain arches|4.9 % of the land; height p50 694 > 721, p90 1493 > 1440, p99 1956 > 1747 m; slope p50 27.1 > 27.3, p95 152 > 114 m a km; relief p50 224 > 215, p90 674 > 584 m
+V|3200b|mountain core|2.3 % of the land; height p50 2155 > 2152, p90 3208 > 3208, p99 3714 > 3714 m; slope p50 134.0 > 134.9, p95 588 > 586 m a km; relief p50 1115 > 1119, p90 2713 > 2708 m
+V|3200b|mountain forearc|3.4 % of the land; height p50 2008 > 1901, p90 3002 > 2872, p99 3603 > 3474 m; slope p50 96.5 > 98.2, p95 548 > 515 m a km; relief p50 794 > 775, p90 2141 > 2035 m
+V|3200b|mountain trench|0.2 % of the land; height p50 480 > 475, p90 1577 > 1405, p99 2454 > 2226 m; slope p50 137.2 > 129.9, p95 728 > 723 m a km; relief p50 1159 > 1059, p90 2257 > 2080 m
+V|3200b|mountain internal|0.1 % of the land; height p50 2422 > 2427, p90 3551 > 3551, p99 3926 > 3925 m; slope p50 232.9 > 232.9, p95 871 > 871 m a km; relief p50 2068 > 2068, p90 3035 > 3033 m
+V|3200b|summit|4293 > 4211 m
+V|800b2|rocks off|sediments 32.7 (lime 6.9 sand 15.1 shale 10.6), crystalline 65.6 (granite 55.9 gneiss 2.7 schist 7.0), volcanic 1.7
+V|800b2|rocks|sediments 67.6 (lime 3.5 sand 25.9 shale 38.2), crystalline 31.6 (granite 21.5 gneiss 2.8 schist 7.3), volcanic 0.8
+V|800b2|under 200 m|sediments 86.0 (lime 2.6 sand 18.8 shale 64.6), crystalline 13.9 (granite 9.8 gneiss 1.0 schist 3.1), volcanic 0.1
+V|800b2|over 1500 m, outside belts|sediments 100.0 (lime -0.0 sand -0.0 shale 100.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|800b2|zone foreland|5.6 % of the land; sediments 100.0 (lime -0.0 sand 100.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|800b2|zone fold|8.5 % of the land; sediments 62.9 (lime 15.6 sand -0.0 shale 47.3), crystalline 37.1 (granite -0.0 gneiss -0.0 schist 37.1), volcanic -0.0
+V|800b2|zone core|14.3 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 99.6 (granite 65.8 gneiss 16.8 schist 17.0), volcanic 0.4
+V|800b2|zone retro|1.9 % of the land; sediments 33.6 (lime 1.7 sand -0.0 shale 32.0), crystalline 66.4 (granite -0.0 gneiss -0.0 schist 66.4), volcanic -0.0
+V|800b2|zone forearc|35.1 % of the land; sediments 66.3 (lime 5.7 sand 45.3 shale 15.3), crystalline 32.8 (granite 31.4 gneiss 0.8 schist 0.6), volcanic 0.9
+V|800b2|zone trench|5.0 % of the land; sediments 62.9 (lime 2.0 sand 49.3 shale 11.6), crystalline 27.9 (granite 21.0 gneiss 1.4 schist 5.5), volcanic 9.2
+V|800b2|patches|478, 0.07 % of the land in patches under 9 cells, the largest 11.9 %, near-discs of 200 cells and more 0
+V|800b2|straight, rock outside belts|longest run down 4, across 6 cells; contacts down 205, across 239
+V|800b2|straight, coast|longest run down 26, across 55 cells; contacts down 8830, across 9685
+V|800b2|bed met is not the bed shown|foreland 6.20 % of 45625, fold 0.05 % of 68757, core 0.00 % of 115357, retro 0.00 % of 15592, forearc 0.59 % of 281907, trench 0.20 % of 34264; 0 of 4583 cells were cut through two beds; nearest margin there none/collision/subduction/island arc/rift/transform [0, 11, 1930, 0, 0, 2642]
+V|800b2|ground lost unseen by the beds, none|p5 -248 p25 3 p50 4 p75 4 p95 4 m (minus is gained)
+V|800b2|ground lost unseen by the beds, foreland|p5 -7 p25 0 p50 3 p75 4 p95 4 m (minus is gained)
+V|800b2|ground lost unseen by the beds, fold|p5 2 p25 3 p50 3 p75 3 p95 3 m (minus is gained)
+V|800b2|ground lost unseen by the beds, core|p5 0 p25 2 p50 3 p75 3 p95 3 m (minus is gained)
+V|800b2|ground lost unseen by the beds, retro|p5 -160 p25 -87 p50 -43 p75 -19 p95 -4 m (minus is gained)
+V|800b2|ground lost unseen by the beds, forearc|p5 -44 p25 2 p50 3 p75 3 p95 3 m (minus is gained)
+V|800b2|ground lost unseen by the beds, trench|p5 2 p25 3 p50 4 p75 4 p95 4 m (minus is gained)
+V|800b2|sea and land|sea level 0.8180369138717651 > 0.8180369436740875; land cells 818998 > 818801
+V|800b2|mountain all land|100.0 % of the land; height p50 860 > 871, p90 1503 > 1447, p99 2573 > 2561 m; slope p50 46.2 > 44.6, p95 264 > 252 m a km; relief p50 408 > 378, p90 1184 > 1170 m
+V|800b2|mountain none|29.6 % of the land; height p50 373 > 372, p90 1347 > 1259, p99 1695 > 1657 m; slope p50 47.9 > 47.4, p95 121 > 116 m a km; relief p50 319 > 317, p90 556 > 554 m
+V|800b2|mountain foreland|5.6 % of the land; height p50 223 > 222, p90 659 > 659, p99 1067 > 1067 m; slope p50 21.8 > 21.7, p95 119 > 120 m a km; relief p50 258 > 258, p90 533 > 534 m
+V|800b2|mountain fold|8.5 % of the land; height p50 410 > 410, p90 1118 > 1117, p99 1476 > 1475 m; slope p50 50.6 > 51.0, p95 254 > 255 m a km; relief p50 465 > 467, p90 1166 > 1166 m
+V|800b2|mountain core|14.3 % of the land; height p50 1291 > 1299, p90 1836 > 1834, p99 2887 > 2887 m; slope p50 79.4 > 77.0, p95 407 > 404 m a km; relief p50 774 > 780, p90 1863 > 1836 m
+V|800b2|mountain retro|1.9 % of the land; height p50 1113 > 1097, p90 1257 > 1255, p99 1428 > 1426 m; slope p50 30.0 > 32.7, p95 149 > 134 m a km; relief p50 335 > 318, p90 675 > 612 m
+V|800b2|mountain forearc|35.1 % of the land; height p50 1094 > 1102, p90 1489 > 1419, p99 2393 > 2271 m; slope p50 39.2 > 36.7, p95 262 > 234 m a km; relief p50 458 > 378, p90 1136 > 1097 m
+V|800b2|mountain trench|5.0 % of the land; height p50 458 > 456, p90 1871 > 1863, p99 6441 > 6441 m; slope p50 44.4 > 46.2, p95 763 > 738 m a km; relief p50 465 > 465, p90 2747 > 2746 m
+V|800b2|summit|9940 > 9940 m
+V|x71077345|rocks off|sediments 45.1 (lime 8.2 sand 18.8 shale 18.0), crystalline 53.0 (granite 41.1 gneiss 3.6 schist 8.3), volcanic 2.0
+V|x71077345|rocks|sediments 55.2 (lime 8.3 sand 26.2 shale 20.6), crystalline 43.7 (granite 17.7 gneiss 17.7 schist 8.3), volcanic 1.1
+V|x71077345|under 200 m|sediments 78.9 (lime 8.3 sand 44.1 shale 26.5), crystalline 20.6 (granite 18.8 gneiss 0.2 schist 1.6), volcanic 0.5
+V|x71077345|over 1500 m, outside belts|sediments 4.5 (lime -0.0 sand 2.1 shale 2.4), crystalline 95.5 (granite 93.5 gneiss 2.0 schist -0.0), volcanic -0.0
+V|x71077345|zone foreland|11.2 % of the land; sediments 100.0 (lime -0.0 sand 100.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|x71077345|zone fold|17.1 % of the land; sediments 77.1 (lime 19.0 sand -0.0 shale 58.1), crystalline 22.9 (granite -0.0 gneiss 1.3 schist 21.6), volcanic -0.0
+V|x71077345|zone core|9.2 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 100.0 (granite 44.2 gneiss 35.2 schist 20.6), volcanic 0.0
+V|x71077345|zone retro|9.6 % of the land; sediments 70.8 (lime 12.8 sand -0.0 shale 58.1), crystalline 29.2 (granite -0.0 gneiss 1.1 schist 28.1), volcanic -0.0
+V|x71077345|zone forearc|21.8 % of the land; sediments 66.9 (lime 2.6 sand 54.2 shale 10.1), crystalline 28.4 (granite 28.2 gneiss 0.2 schist -0.0), volcanic 4.7
+V|x71077345|zone trench|3.2 % of the land; sediments 42.9 (lime 2.3 sand 29.3 shale 11.3), crystalline 53.9 (granite 53.9 gneiss -0.0 schist -0.0), volcanic 3.3
+V|x71077345|patches|517, 0.07 % of the land in patches under 9 cells, the largest 13.2 %, near-discs of 200 cells and more 1
+V|x71077345|straight, rock outside belts|longest run down 33, across 19 cells; contacts down 2633, across 1961
+V|x71077345|straight, coast|longest run down 13, across 35 cells; contacts down 4829, across 5188
+V|x71077345|bed met is not the bed shown|foreland 0.01 % of 90253, fold 0.03 % of 139040, core 0.00 % of 74577, retro 0.00 % of 78107, forearc 0.05 % of 162588, trench 0.01 % of 24405; 39 of 140 cells were cut through two beds; nearest margin there none/collision/subduction/island arc/rift/transform [0, 0, 140, 0, 0, 0]
+V|x71077345|ground lost unseen by the beds, none|p5 -160 p25 -14 p50 5 p75 6 p95 6 m (minus is gained)
+V|x71077345|ground lost unseen by the beds, foreland|p5 5 p25 6 p50 6 p75 6 p95 6 m (minus is gained)
+V|x71077345|ground lost unseen by the beds, fold|p5 -6 p25 4 p50 5 p75 5 p95 6 m (minus is gained)
+V|x71077345|ground lost unseen by the beds, core|p5 1 p25 3 p50 4 p75 4 p95 5 m (minus is gained)
+V|x71077345|ground lost unseen by the beds, retro|p5 -100 p25 -27 p50 1 p75 4 p95 5 m (minus is gained)
+V|x71077345|ground lost unseen by the beds, forearc|p5 3 p25 5 p50 5 p75 5 p95 5 m (minus is gained)
+V|x71077345|ground lost unseen by the beds, trench|p5 4 p25 5 p50 6 p75 6 p95 6 m (minus is gained)
+V|x71077345|sea and land|sea level 0.6262918412685394 > 0.6262917518615723; land cells 813886 > 813854
+V|x71077345|mountain all land|100.0 % of the land; height p50 826 > 800, p90 1646 > 1633, p99 3795 > 3795 m; slope p50 28.0 > 28.9, p95 245 > 232 m a km; relief p50 314 > 301, p90 1282 > 1261 m
+V|x71077345|mountain none|28.0 % of the land; height p50 1090 > 1108, p90 1504 > 1488, p99 1776 > 1776 m; slope p50 14.4 > 14.6, p95 65 > 58 m a km; relief p50 157 > 154, p90 336 > 316 m
+V|x71077345|mountain foreland|11.2 % of the land; height p50 141 > 141, p90 675 > 675, p99 814 > 812 m; slope p50 8.8 > 8.7, p95 31 > 31 m a km; relief p50 100 > 100, p90 227 > 224 m
+V|x71077345|mountain fold|17.1 % of the land; height p50 402 > 402, p90 1278 > 1282, p99 3470 > 3470 m; slope p50 44.0 > 44.4, p95 221 > 221 m a km; relief p50 423 > 421, p90 1295 > 1295 m
+V|x71077345|mountain core|9.2 % of the land; height p50 1961 > 1962, p90 3705 > 3705, p99 4563 > 4563 m; slope p50 129.4 > 127.3, p95 404 > 400 m a km; relief p50 1421 > 1395, p90 2401 > 2398 m
+V|x71077345|mountain retro|9.6 % of the land; height p50 1288 > 1297, p90 2001 > 2004, p99 2731 > 2731 m; slope p50 42.7 > 38.9, p95 201 > 198 m a km; relief p50 420 > 370, p90 1212 > 1205 m
+V|x71077345|mountain forearc|21.8 % of the land; height p50 752 > 693, p90 1279 > 1225, p99 2065 > 2041 m; slope p50 55.9 > 62.2, p95 319 > 300 m a km; relief p50 634 > 560, p90 1205 > 1142 m
+V|x71077345|mountain trench|3.2 % of the land; height p50 189 > 182, p90 937 > 826, p99 3628 > 3605 m; slope p50 21.7 > 21.6, p95 478 > 458 m a km; relief p50 297 > 294, p90 1831 > 1741 m
+V|x71077345|summit|6799 > 6802 m
+V|x810621|rocks off|sediments 46.0 (lime -0.0 sand 40.8 shale 5.2), crystalline 51.4 (granite 37.6 gneiss 5.0 schist 8.8), volcanic 2.6
+V|x810621|rocks|sediments 80.2 (lime -0.0 sand 27.4 shale 52.8), crystalline 17.4 (granite 3.4 gneiss 5.1 schist 8.8), volcanic 2.4
+V|x810621|under 200 m|sediments 95.5 (lime -0.0 sand 19.9 shale 75.5), crystalline 4.4 (granite 1.5 gneiss 0.3 schist 2.6), volcanic 0.2
+V|x810621|over 1500 m, outside belts|sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|x810621|zone foreland|10.7 % of the land; sediments 100.0 (lime -0.0 sand 99.4 shale 0.6), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|x810621|zone fold|6.4 % of the land; sediments 80.3 (lime -0.0 sand 19.1 shale 61.2), crystalline 19.7 (granite -0.0 gneiss -0.0 schist 19.7), volcanic -0.0
+V|x810621|zone arches|32.0 % of the land; sediments 100.0 (lime -0.0 sand 0.0 shale 100.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|x810621|zone core|11.9 % of the land; sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline 88.2 (granite 17.5 gneiss 40.7 schist 29.9), volcanic 11.8
+V|x810621|zone retro|5.7 % of the land; sediments 19.1 (lime -0.0 sand 3.3 shale 15.8), crystalline 74.1 (granite -0.0 gneiss 5.0 schist 69.1), volcanic 6.8
+V|x810621|zone forearc|1.8 % of the land; sediments 23.8 (lime -0.0 sand 23.8 shale -0.0), crystalline 68.1 (granite 68.1 gneiss -0.0 schist -0.0), volcanic 8.1
+V|x810621|zone trench|1.3 % of the land; sediments 52.4 (lime -0.0 sand 52.4 shale -0.0), crystalline 9.4 (granite 9.4 gneiss -0.0 schist -0.0), volcanic 38.2
+V|x810621|patches|434, 0.08 % of the land in patches under 9 cells, the largest 36.2 %, near-discs of 200 cells and more 3
+V|x810621|straight, rock outside belts|longest run down 13, across 12 cells; contacts down 1079, across 1118
+V|x810621|straight, coast|longest run down 17, across 14 cells; contacts down 10535, across 10395
+V|x810621|bed met is not the bed shown|foreland 3.85 % of 86223, fold 0.20 % of 51634, arches 0.00 % of 256384, core 0.00 % of 78821, retro 0.00 % of 40800, forearc 0.00 % of 12383, trench 0.00 % of 6311; 0 of 3422 cells were cut through two beds; nearest margin there none/collision/subduction/island arc/rift/transform [0, 0, 0, 3422, 0, 0]
+V|x810621|ground lost unseen by the beds, none|p5 -205 p25 -30 p50 5 p75 6 p95 57 m (minus is gained)
+V|x810621|ground lost unseen by the beds, foreland|p5 5 p25 5 p50 5 p75 6 p95 6 m (minus is gained)
+V|x810621|ground lost unseen by the beds, fold|p5 5 p25 5 p50 6 p75 6 p95 6 m (minus is gained)
+V|x810621|ground lost unseen by the beds, arches|p5 5 p25 6 p50 6 p75 6 p95 6 m (minus is gained)
+V|x810621|ground lost unseen by the beds, core|p5 2 p25 4 p50 5 p75 5 p95 6 m (minus is gained)
+V|x810621|ground lost unseen by the beds, retro|p5 -197 p25 -85 p50 -25 p75 -1 p95 5 m (minus is gained)
+V|x810621|ground lost unseen by the beds, forearc|p5 -113 p25 -34 p50 3 p75 5 p95 6 m (minus is gained)
+V|x810621|ground lost unseen by the beds, trench|p5 5 p25 6 p50 6 p75 6 p95 6 m (minus is gained)
+V|x810621|sea and land|sea level 0.6230038106441498 > 0.6230028569698334; land cells 810801 > 810716
+V|x810621|mountain all land|100.0 % of the land; height p50 397 > 340, p90 1316 > 1257, p99 3572 > 3571 m; slope p50 39.9 > 34.9, p95 267 > 269 m a km; relief p50 306 > 273, p90 1476 > 1491 m
+V|x810621|mountain none|30.1 % of the land; height p50 393 > 374, p90 831 > 758, p99 1194 > 1192 m; slope p50 32.6 > 30.2, p95 191 > 192 m a km; relief p50 267 > 257, p90 584 > 573 m
+V|x810621|mountain foreland|10.7 % of the land; height p50 471 > 471, p90 1031 > 1031, p99 1208 > 1208 m; slope p50 21.7 > 21.7, p95 66 > 69 m a km; relief p50 194 > 197, p90 431 > 439 m
+V|x810621|mountain fold|6.4 % of the land; height p50 121 > 121, p90 715 > 714, p99 1220 > 1220 m; slope p50 27.9 > 27.9, p95 147 > 147 m a km; relief p50 219 > 219, p90 848 > 847 m
+V|x810621|mountain arches|32.0 % of the land; height p50 255 > 160, p90 696 > 492, p99 1257 > 795 m; slope p50 36.2 > 26.9, p95 122 > 88 m a km; relief p50 267 > 214, p90 710 > 431 m
+V|x810621|mountain core|11.9 % of the land; height p50 1459 > 1412, p90 3355 > 3354, p99 5564 > 5564 m; slope p50 151.1 > 154.4, p95 388 > 423 m a km; relief p50 1472 > 1506, p90 2763 > 2970 m
+V|x810621|mountain retro|5.7 % of the land; height p50 875 > 787, p90 2697 > 2696, p99 3769 > 3768 m; slope p50 123.1 > 126.6, p95 399 > 413 m a km; relief p50 1360 > 1409, p90 2411 > 2500 m
+V|x810621|mountain forearc|1.8 % of the land; height p50 742 > 597, p90 2004 > 1866, p99 3110 > 2957 m; slope p50 118.8 > 115.4, p95 529 > 512 m a km; relief p50 1184 > 1122, p90 2545 > 2439 m
+V|x810621|mountain trench|1.3 % of the land; height p50 216 > 210, p90 2228 > 2195, p99 3489 > 3489 m; slope p50 85.3 > 81.2, p95 856 > 855 m a km; relief p50 524 > 516, p90 3882 > 3882 m
+V|x810621|summit|7305 > 7305 m
+V|x11|rocks off|sediments 28.2 (lime 24.2 sand 1.5 shale 2.6), crystalline 65.3 (granite 65.3 gneiss 0.1 schist -0.0), volcanic 6.4
+V|x11|rocks|sediments 35.5 (lime 0.0 sand 34.2 shale 1.3), crystalline 58.0 (granite 58.0 gneiss 0.1 schist -0.0), volcanic 6.4
+V|x11|under 200 m|sediments 39.5 (lime 0.0 sand 37.3 shale 2.2), crystalline 59.2 (granite 59.1 gneiss 0.1 schist -0.0), volcanic 1.3
+V|x11|over 1500 m, outside belts|sediments -0.0 (lime -0.0 sand -0.0 shale -0.0), crystalline -0.0 (granite -0.0 gneiss -0.0 schist -0.0), volcanic -0.0
+V|x11|zone forearc|79.2 % of the land; sediments 21.4 (lime -0.0 sand 19.8 shale 1.6), crystalline 70.5 (granite 70.4 gneiss 0.1 schist -0.0), volcanic 8.1
+V|x11|zone trench|20.8 % of the land; sediments 89.2 (lime -0.0 sand 89.2 shale -0.0), crystalline 10.8 (granite 10.8 gneiss -0.0 schist -0.0), volcanic -0.0
+V|x11|patches|703, 0.12 % of the land in patches under 9 cells, the largest 47.6 %, near-discs of 200 cells and more 2
+V|x11|straight, rock outside belts|longest run down 0, across 0 cells; contacts down 0, across 0
+V|x11|straight, coast|longest run down 25, across 28 cells; contacts down 16852, across 16752
+V|x11|bed met is not the bed shown|forearc 0.05 % of 562613, trench 0.00 % of 169246; 0 of 283 cells were cut through two beds; nearest margin there none/collision/subduction/island arc/rift/transform [0, 27, 256, 0, 0, 0]
+V|x11|ground lost unseen by the beds, forearc|p5 2 p25 2 p50 3 p75 3 p95 3 m (minus is gained)
+V|x11|ground lost unseen by the beds, trench|p5 2 p25 2 p50 2 p75 2 p95 3 m (minus is gained)
+V|x11|sea and land|sea level 0.6226827502250671 > 0.6226827502250671; land cells 809115 > 809102
+V|x11|mountain all land|100.0 % of the land; height p50 144 > 178, p90 844 > 852, p99 6928 > 6903 m; slope p50 113.3 > 97.8, p95 1081 > 1030 m a km; relief p50 383 > 327, p90 1345 > 1241 m
+V|x11|mountain forearc|79.1 % of the land; height p50 195 > 246, p90 951 > 961, p99 7723 > 7719 m; slope p50 135.3 > 112.2, p95 1358 > 1319 m a km; relief p50 456 > 373, p90 1576 > 1474 m
+V|x11|mountain trench|20.9 % of the land; height p50 87 > 76, p90 265 > 242, p99 676 > 545 m; slope p50 42.5 > 36.0, p95 355 > 335 m a km; relief p50 156 > 128, p90 466 > 412 m
+V|x11|summit|10899 > 10899 m
