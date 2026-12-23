@@ -136,16 +136,34 @@ For the plan, if the owner wants it. **Slopes and cliffs follow the rock**: a ha
 - What it takes: (1) run the GF-0 bars again with the cover on. The harness needs two repairs first: its ice replay (B6) and a replay of the new order's tail, both in `refactor-r1.5-sw1-2026-12-23/merge/README.md`. (2) Only if B1, B2 and B4 pass: switch on, new records, pictures. (3) If they fail: nothing to build here; the reason is then the method, not the rock.
 - Size: the measurement about half a day of machine time and no new engine code; the switch-on about SW-1's.
 
-## 8. What going live moves, and what to do before
+## 8. Switching on: `geology_cover`, `rebound_lifts_beds` and `civ.rock_column` together
 
-- Every terrain record once (as C-8's section 8 lists), the Rock row, the Lithology layer and the towns. Together with `civ.rock_column` and `rebound_lifts_beds`, so once.
-- D-2's list: default, `PARAMS` row, `NOT_OFFERED`, `EXCLUDED`, `JS_PATHS`, `R15_FIXES`.
-- Not measured: time (the brief forbids it; S4l adds twelve noises and a look at every plate for each cell), a device, the belt study's bars, landmarks and caves as placed by the app.
+**In one commit, on top of `seam_fit` and `largest_sea_open`** (`r1.5-seam-on`, `618320442`): all three move the same records, and the towns should not read a column that is about to change. I tried it on a throwaway branch
+(`c10-switch-trial-throwaway`, not for merging): this branch with `r1.5-seam-on` merged in, **without a conflict**, and the three on. The four crates' tests and the baselines ran there. **(R)** is what I saw go red.
+
+| What | Where |
+|---|---|
+| Defaults | `params::defaults`: `geology_cover`, `rebound_lifts_beds`, `civ.rock_column` `true`. `WorldParams::defaults` stays `false` for all three |
+| `PARAMS` | three hidden rows: `gen.geology_cover` and `gen.rebound_lifts_beds` in the group `world`, beside `gen.largest_sea_open`; **`civ.rock_column` inside the `civ` block**, not beside the others: a test asks that a group lies together (R, `keys_are_unique_and_grouped`) and counts it, 36 to 37 (R, `the_civ_group_is_a_real_contiguous_group_of_twenty_five`) |
+| `NOT_OFFERED`, `EXCLUDED` (`param_catalogue.rs`), `JS_PATHS` (empty path), `R15_FIXES` | all three keys. **Not** in `LOADS_WHEN_ABSENT` |
+| The fields' own comments | `WorldParams::geology_cover`, `::rebound_lifts_beds`, `CivParams::rock_column`: "off here and in the app", "no `PARAMS` row" |
+| Tests with a list or a count | `params_it/param_catalogue.rs`: 205 to 208 rows and the lists (R, two tests); `params_mapping.rs`: three `neutral` lines in `exactly_the_ruled_divergences_ship_at_the_app_boundary` (R), the list `FIXES` of `an_old_save_regenerates_with_the_fixes`, and the three off in `an_old_save_without_the_causal_belts_regenerates_as_made_and_is_offered_all_three` (R); `resave_gate.rs`: `KEYS_SINCE_THE_FIXTURE`; `layering.rs`: `params.rs` 2 961, `param_catalogue.rs` 441 (R, two tests) |
+| **`an_old_save_regenerates_with_the_fixes`** asks that every fix moves its world | the first two move land. `civ.rock_column` moves none, so that loop must look at the towns for it |
+| The GF-0 harness | keeps the three off, as it keeps SW-1's and the date line's (R, `replica_reproduces_generate_terrain` and `..._today`): its replay does not know them |
+| Tests whose world loses its premise | `port_candidates_move_onto_the_shore` (R): on seed 1 no port moves any more. `river_frontage_reaches_placement` (R): it compares the mean suitability of two sets of towns, and on the shared seed 12345 the set with the rivers is 1.6 % lower, while on 24 of 26 seeds it is higher. **Seed 31337 serves both** (`measure/switch_seeds.txt`) |
+| C-8's two | `committed_fixture_worlds_equal_what_the_engine_produces_today` (R): the knowledge fixtures are made again. `a_saved_world_reopens_as_the_world_that_was_saved` (R): it saves without the rock column; give it one |
+| Records that move | **All of the terrain's, regions too.** GT-bench, on the trial: `terrain=decc9a2f62562d65 civ=0d494bae12c38067`, 46 towns, 67 ways (to be taken again on the real tree); its GPU and planet arms; GT-world; `AT_CURRENT` and `G1_0`, 20 of 20 rows each (R); the `ea0` lines (R; standing 141 / 10 / 139). Not run by me, and they will: GT-coast, GT-lod, GT-export, GT-info, GT-frame, GT-switch's dumps, the three `resave_gate/*.app.tsv` |
+| Records that must not move | the JS goldens, both stage references, the old-save digests with the three off, every other bar of `fh_r2` and `g1` (checked: 6 of 7 and 3 of 5 passed, the rest are the pins above) |
+| Before it, the owner | the pictures (section 6), and three things to name: the belts' low arches and one plateau stand lower, planet 24601 feeds 0.76 times the people (accepted), the median slope of small maps wholly in a forearc falls by up to a fifth |
+| Texts, the owner's | C-8's proposed sentence for a damaged rock column (its section 7) |
+| Documents | `DECISIONS.md` section 7p; `GENERATION_PARAMETERS.md`: 208 rows, three entries, and "Not parameters yet" loses its two; `SAVEFILE_COMPAT.md`: the fixes' paragraph; the rows C-8 and C-10 in `REFACTOR_PLAN.md`; `OUTSTANDING_WORK.md`, `STATUS.md` |
+
+Not measured: time (S4l adds twelve noises and a look at every plate for each cell; it belongs in the switch-on's timing), a device, landmarks and caves as placed by the app.
 
 ## 9. Gates, with the switch off
 
 `gates.txt`: every value of the switched-on tree, equal: GT-bench CPU, GPU and planet, GT-lod, GT-export, GT-info, GT-world (1 890 lines, 7 new ones for the switch), GT-coast (90), both baselines. 5 239 tests of the four crates, none failed.
-GT-trace: the two records got one row a world, S4l's, empty because the switch is off (27 rows); no other line changed. `stage_graph.txt`: the stage, its product `cover`, two order rules. Layering passes with no pin raised. Clippy: nothing on the added lines. Mutants: `mutants.txt`.
+GT-trace: the two records got one row a world, S4l's, empty because the switch is off (27 rows); no other line changed. `stage_graph.txt`: the stage, its product `cover`, two order rules. Layering passes with no pin raised. Clippy, run again after the last mend: nothing on the added lines. Mutants: `mutants.txt`.
 Not run: the full suite (as asked), a window, a device, timing.
 
 ## 10. How to repeat it
