@@ -1023,8 +1023,10 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // fixes and the maths calls (RX-07, RX-08, FX-10b/c; Ruling LC items 32 and 37).
     // +5 and +10: the re-record notes of R1.5 SW-1, comments only.
     // + 1: R1.5 C-8 (as `lib.rs`).
-    ("fh_r2_baseline.rs", 1393),
-    ("g1_baseline.rs", 1311),
+    // +3: R1.5 LC-32 and OG-11 switched on, the note of the planet rows.
+    ("fh_r2_baseline.rs", 1396),
+    // +8: R1.5 LC-32 and OG-11 switched on, the notes of the planet rows.
+    ("g1_baseline.rs", 1319),
     ("gate_world.rs", 73),
     ("gen_watch.rs", 216),
     ("geojson_apply.rs", 893),
@@ -1084,10 +1086,12 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("pack.rs", 1539),
     ("paint_bridge.rs", 2411),
     // +4: R1.5 SW-1, the three switches (REFACTOR_PLAN.md D-2).
-    ("param_catalogue.rs", 436),
+    // +2: R1.5 LC-32 and OG-11 switched on, the two switches.
+    ("param_catalogue.rs", 438),
     // Raised from 2867 by R1.5: the load rule of its fixes (`R15_FIXES`, `settle_fixes`; `REFACTOR_PLAN.md` D-2).
     // +32: R1.5 SW-1, the three switches' defaults, rows and lists.
-    ("params.rs", 2931),
+    // +15: R1.5 LC-32 and OG-11 switched on, the two switches' defaults, rows and lists.
+    ("params.rs", 2946),
     ("peak_refit_harness.rs", 1089),
     ("poi_bridge.rs", 436),
     // R1.5 shell-small (Ruling LC item 43): the empty namespace struct of a new bridge file; the total stays under its ceiling.

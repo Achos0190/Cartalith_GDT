@@ -1312,6 +1312,22 @@ fix (fixes are default behaviour, Ruling LA (ar)). Every other switch keeps the 
   world back bit for bit. Until then a project keeps the land it was saved with. A world records how its volcanoes were stamped
   (`WorldState::volcanoes_aged`), so the furrows drawn close up follow the ground and not the switch. Evidence:
   `cartalith-native/docs/evidence/refactor-r1.5-sw1-2026-12-23/`, checked in `refactor-r1.5-sw1-verify-2026-12-23/`.
+- 2026-12-23 - **on in the app: a planet's land fits at the date line** (owner Ruling LC items 32, 43 and 44; LC-32 with OG-11b). The reference
+  reads 1.5 turns of a noise that repeats every 2 round a planet, and measures the crust's age and everything near the edge as far as the map's
+  edge only, so the land stepped by 130 to 700 m there. On a whole-world map the noise now fades into itself over the last eighth, the age runs
+  across, and volcanoes, craters, river valleys, the belt breach and the repairs of volcano flanks go over the line. A volcano over the line is one
+  volcano, also in the zoomed tiles. Lava flows, lava benches, a maar's kept lake and a flood basalt still end there. No regional map reads it.
+  Keys named: `gen.seam_fit` (`WorldParams::seam_fit`). Evidence: `cartalith-native/docs/evidence/refactor-r1.5-lc32-2026-12-23/` and
+  `refactor-r1.5-og11bc-2026-12-23/`.
+- 2026-12-23 - **on in the app: one open sea** (the same rulings; OG-11c). The belt breach and the drying of craters each had a rule for which water is
+  sea and which is a hollow to fill, and both took a sea that touches no edge of the map for a hollow. Now the open sea is made once
+  (`cartalith_terrain::open_sea`): what touches a pole on a planet or a side on a region, **and the largest sea wherever it lies**. A smaller sea that
+  touches the map only at a planet's date line is no longer open; the water map calls it a lake as well. Keys named: `gen.largest_sea_open`
+  (`WorldParams::largest_sea_open`), read on regions; a planet has the rule with `gen.seam_fit`. Evidence:
+  `cartalith-native/docs/evidence/refactor-r1.5-og11bc-2026-12-23/`, checked in `refactor-r1.5-og11bc-verify-2026-12-23/`.
+- **Both are fixes in the sense of SW-1's entry:** on in `params::defaults`, off in `WorldParams::defaults` (JS goldens run wrapped worlds), hidden, and a
+  saved world regenerates with them whatever its save says (`params::R15_FIXES`). Evidence of the switch-on:
+  `cartalith-native/docs/evidence/refactor-r1.5-seam-on-2026-12-23/`.
 
 ## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
 

@@ -356,9 +356,9 @@ fn io_resave_matches_its_record() {
     assert!(bad.is_empty(), "GT-save io route:\n{}", bad.join("\n"));
 }
 
-/// The parameters the app has gained since the populated fixture was saved (2026-12-21): R1.5's fixes (SW-1, 2026-12-23), which are on after any
+/// The parameters the app has gained since the populated fixture was saved (2026-12-21): R1.5's fixes (2026-12-23), which are on after any
 /// project is opened (`params::R15_FIXES`), so its re-save writes them `true`. A step that adds a saved parameter adds it here.
-const KEYS_SINCE_THE_FIXTURE: [&str; 3] = ["gen.causal_tail", "crater.own_age", "volc.age_weathering"];
+const KEYS_SINCE_THE_FIXTURE: [&str; 5] = ["gen.causal_tail", "crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open"];
 
 /// `params.json` of the archive `bytes`, parsed.
 fn params_json(bytes: &[u8]) -> serde_json::Value {

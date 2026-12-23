@@ -104,10 +104,12 @@ pub const EXCLUDED: &[&str] = &[
     "glacier_ela_draw",
     "volc.super_scalloped_rim",
     "volc.maar_water_sites",
-    // R1.5: the order of the surface processes, and how craters and volcanoes wear; on in every world of the app (`params::R15_FIXES`).
+    // R1.5: the order of the surface processes, how craters and volcanoes wear, the date line and the largest sea; on in every world of the app (`params::R15_FIXES`).
     "gen.causal_tail",
     "crater.own_age",
     "volc.age_weathering",
+    "gen.seam_fit",
+    "gen.largest_sea_open",
 ];
 
 /// One line per registry group: what a user means by it, in their words (scope

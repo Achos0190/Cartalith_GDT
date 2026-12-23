@@ -2185,15 +2185,16 @@ pub struct WorldParams {
     /// planet the first and the last column are neighbours, and with this on the generation passes that stopped at the map's edge
     /// see across it. Off, and on every regional map, each of them is what it was, bit for bit.
     ///
-    /// **Off here**, because JS goldens run those passes on wrapped worlds (D-2; `DECISIONS.md` §7p), and off in the app until the
-    /// owner has seen its pictures (OG-10). Until then it has no `PARAMS` row, for the reason [`Self::causal_tail`] gives.
+    /// **Off here**, because JS goldens run those passes on wrapped worlds (D-2; `DECISIONS.md` §7p), and **on in every world of the app
+    /// since 2026-12-23** (Ruling LC items 43 and 44), saved ones included at their next regenerate (`params::R15_FIXES`). Hidden
+    /// (`params::NOT_OFFERED`). A finished world does not ask it: its volcanoes' marks say whether they stand over the line.
     pub seam_fit: bool,
     /// **On a regional map the largest sea is open sea wherever it lies** (`REFACTOR_PLAN.md` OG-11c; F-05, F-14): the belt breach does not
     /// take a sea that touches no side of the map for a hollow and fill it, and the drying of craters knows it for water. A
     /// planet has this with [`Self::seam_fit`] and does not read it. No JS golden runs either stage.
     ///
-    /// **Off here**, and off in the app until the owner has seen what it moves (OG-10); no `PARAMS` row until then, for the reason
-    /// [`Self::causal_tail`] gives.
+    /// **Off here, on in every world of the app since 2026-12-23**, as [`Self::seam_fit`]. It moves few regions: one of 40 at 400 km in
+    /// the check, by 8 to 10 cells (seed 105887, 90 % land).
     pub largest_sea_open: bool,
     pub tect: TectonicParams,
     pub volc: VolcanismParams,
