@@ -1,0 +1,17 @@
+base 991 new 987
+new (line-insensitive) extra 7 gone 11
+EXTRA 1 ('clippy::collapsible_if', 'crates/cartalith-engine/src/stages/surface.rs', 'this `if` statement can be collapsed')
+EXTRA 1 ('clippy::too_many_arguments', 'crates/cartalith-godot/src/bake_bridge.rs', 'this function has too many arguments (9/7)')
+EXTRA 1 ('clippy::collapsible_if', 'crates/cartalith-godot/src/lib.rs', 'this `if` statement can be collapsed')
+EXTRA 1 ('clippy::type_complexity', 'crates/cartalith-engine/tests/layering.rs', 'very complex type used. Consider factoring parts into `type` definitions')
+EXTRA 2 ('clippy::unnecessary_cast', 'crates/cartalith-godot/src/export_digest.rs', 'casting to the same type is unnecessary (`i32` -> `i32`)')
+EXTRA 1 ('clippy::unnecessary_cast', 'crates/cartalith-godot/src/info_tile_digest.rs', 'casting to the same type is unnecessary (`i32` -> `i32`)')
+GONE 1 ('clippy::collapsible_if', 'crates/cartalith-engine/src/lib.rs', 'this `if` statement can be collapsed')
+GONE 4 ('clippy::approx_constant', 'crates/cartalith-llm/src/edit_actions.rs', 'approximate value of `f{32, 64}::consts::FRAC_1_SQRT_2` found')
+GONE 1 ('clippy::approx_constant', 'crates/cartalith-erosion/src/passes.rs', 'approximate value of `f{32, 64}::consts::FRAC_1_SQRT_2` found')
+GONE 1 ('clippy::while_immutable_condition', 'crates/cartalith-civ/src/city_states.rs', 'variables in the condition are not mutated in the loop body')
+GONE 1 ('clippy::approx_constant', 'crates/cartalith-urban/src/fortify/tests.rs', 'approximate value of `f{32, 64}::consts::FRAC_PI_2` found')
+GONE 1 ('clippy::too_many_arguments', 'crates/cartalith-godot/src/bake_bridge.rs', 'this function has too many arguments (8/7)')
+GONE 1 ('clippy::type_complexity', 'crates/cartalith-godot/src/project_bridge.rs', 'very complex type used. Consider factoring parts into `type` definitions')
+GONE 1 ('clippy::too_many_arguments', 'crates/cartalith-godot/src/lib.rs', 'this function has too many arguments (13/7)')
+errors in new 0

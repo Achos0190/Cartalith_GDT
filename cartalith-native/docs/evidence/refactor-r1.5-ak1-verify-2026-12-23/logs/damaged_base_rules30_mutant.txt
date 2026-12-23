@@ -1,0 +1,14 @@
+  OK a sound project opens with nothing to say
+  OK premise: it has a baked map
+  OK opening it again keeps that
+  OK a damaged one opens
+  OK and says how many cells in which map, first
+  OK its water, heights and climate can be read
+  OK tiles baked before are gone, the key being the same
+  OK saved again it is sound
+  OK one without any height is refused, and says why
+  OK the open world is untouched by that
+  OK the other reader refuses it as well
+  OK and repairs the damaged one
+  OK damage in another map is only named
+damaged saves: PASS
