@@ -69,7 +69,7 @@
 use crate::{edifice_shape, Edifice, EdificeKind, PlacedEdifice, VolcanicSetting};
 use crate::volcano_age;
 use crate::volcano_attr::{activity, years, Activity};
-use cartalith_jsmath::{js_atan2, js_cos, js_sin};
+use cartalith_jsmath::{js_atan2, js_cos, js_log, js_sin};
 
 // ===========================================================================
 // Caldera with a resurgent dome
@@ -254,28 +254,42 @@ pub fn calderas_below_the_sea(gw: usize, gh: usize, field: &[f32], before: &[f32
     (0..gw * gh).filter(|&i| inside[i] && f64::from(field[i]) <= sea && field[i] < before[i]).map(|i| (i, before[i])).collect()
 }
 
-/// The depth under the sea that no caldera floor reaches, metres ([`settle_calderas`]). Judgement at the upper end of flooded calderas
-/// and caldera lakes: Krakatoa about 250 m, Santorini's north basin about 390 m, Toba's lake 505 m, Crater Lake 594 m deep (recalled,
-/// not looked up for this step). Submarine calderas lie deeper, on cones that never were land.
-pub const CALDERA_SEA_DEPTH_M: f64 = 600.0;
+/// The deepest a caldera floor lies under the sea, metres ([`settle_calderas`]): **the owner's choice** (Ruling LC item 51, 2026-12-23:
+/// "Yes, but shallower", of a first 600 m). Real ones, flooded by the sea: Krakatoa about 250 m (history.com, "Krakatoa"),
+/// Santorini 290 m in its southern and 385 m in its northern basin (Nature Geoscience 2024, s41561-024-01392-7). Caldera lakes, from the
+/// water's surface: Toba 505 m (lakepedia.com), Crater Lake 594 m (USGS).
+pub const CALDERA_SEA_DEPTH_M: f64 = 300.0;
 
-/// **Gives the floors of [`calderas_below_the_sea`] a real caldera's depth** (C-9): `d` metres under the sea become
-/// `d * D / (d + D)`, `D` = [`CALDERA_SEA_DEPTH_M`]. Nearly `d` for a shallow floor, never `D`, and never out of order, so the
-/// resurgent dome and the wall keep their place.
+/// Down to this depth a caldera floor keeps the depth the collapse gave it, metres ([`settle_calderas`]). Judgement: a third of
+/// [`CALDERA_SEA_DEPTH_M`], so that shallow lakes are not flattened by a deep one elsewhere and the deep ones still differ.
+pub const CALDERA_KEPT_DEPTH_M: f64 = 100.0;
+
+/// **Gives the floors of [`calderas_below_the_sea`] a real caldera's depth** (C-9). A world whose deepest floor lies at most
+/// [`CALDERA_SEA_DEPTH_M`] under the sea keeps them all. In another the deepest is set at that depth, and the rest between it and
+/// [`CALDERA_KEPT_DEPTH_M`] by the logarithm of their own: a deeper floor stays the deeper, the resurgent dome and the wall keep their
+/// place, and none sinks.
 ///
 /// **Why.** The collapse takes the drop of the cone as it was stamped, but by then the ground has been pressed under the world's ceiling
 /// and levelled (S10, S12), and cones stand on each other, so each takes its drop from the same ground: floors lay 5 km under the sea
 /// in the median and nearly 8 km at most (archipelago 24601). While the coast hold lifted them, nobody saw it.
+/// Why not a flat limit: nearly every floor would lie at it, and be flat.
 ///
-/// Must never: move a cell that stands above the sea by now; raise one to the sea or over it; raise a sea floor over what it was
+/// Must never: move a cell that stands above the sea by now; raise one over the sea; raise a sea floor over what it was
 /// before the collapse; lower any.
 pub fn settle_calderas(field: &mut [f32], floors: &[(usize, f32)], sea: f64, m_per_unit: f64) {
+    let (keep, limit) = (CALDERA_KEPT_DEPTH_M, CALDERA_SEA_DEPTH_M);
+    let depth = |h: f32| (sea - f64::from(h)) * m_per_unit;
+    let deepest = floors.iter().map(|f| depth(field[f.0])).fold(0.0, f64::max);
+    if deepest <= limit {
+        return;
+    }
+    let per_log = (limit - keep) / js_log(deepest / keep);
     for &(i, before) in floors {
-        let d = (sea - f64::from(field[i])) * m_per_unit;
-        let v = (sea - d * CALDERA_SEA_DEPTH_M / (d + CALDERA_SEA_DEPTH_M) / m_per_unit).min(f64::from(before)) as f32;
-        // The second half: a floor a hair under the sea must not be rounded up over it.
-        if d > 0.0 && f64::from(v) <= sea {
-            field[i] = v.max(field[i]);
+        let d = depth(field[i]);
+        if d > keep {
+            // `min`: just past `keep` the curve may run deeper than the floor itself.
+            let to = (keep + per_log * js_log(d / keep)).min(d);
+            field[i] = ((sea - to / m_per_unit).min(f64::from(before)) as f32).max(field[i]);
         }
     }
 }
@@ -1343,21 +1357,24 @@ mod tests {
         assert_eq!(calderas_below_the_sea(GW, GH, &f, &b, &[old(48.0)], None, SEA, false).len(), 158, "above the sea, untouched, already as low");
     }
 
-    /// Protects (C-9): the depth of such a floor, against literals: 600 m become 300, 5 400 become 540, 3 become 2.985, never 600 or more, the deeper stays the
-    /// deeper; a sea floor that lay at 1 000 m goes back there and not above; a cell above the sea by now, and one not listed, stay.
-    /// MUTATIONS: `d / (d + D)` without the `D *`; `.min(before)` left out; `d > 0.0` left out; red.
+    /// Protects (C-9, Ruling LC item 51): the depth of such a floor, against literals: the deepest, 5 400 m, comes to 300; 600 m to 189.8
+    /// (100 + 200 ln 6 / ln 54) and 100 and 3 m stay, so the order holds; a sea floor that lay at 1 000 m goes back there and not above; a cell above the sea by
+    /// now, and one not listed, stay. A world whose deepest is 299 m does not change; in one of 320 m no floor sinks.
+    /// MUTATIONS: the limit at 600; the kept depth at 50; `.min(d)`, `.min(before)` or `deepest <= limit` left out; red.
     #[test]
     fn a_caldera_floor_gets_a_real_calderas_depth() {
-        let at = |m: f64| (SEA - m / MPU) as f32;
-        let deep = [600.0, 5_400.0, 3.0, 5_400.0, -20.0, 5_400.0, 2_500.0];
-        let mut f: Vec<f32> = deep.iter().map(|&m| at(m)).collect();
-        let last = f[6];
-        settle_calderas(&mut f, &[(0, 0.6), (1, 0.6), (2, 0.6), (3, at(1_000.0)), (4, 0.6), (5, at(100.0))], SEA, MPU);
-        let got: Vec<f64> = f.iter().map(|&h| (SEA - f64::from(h)) * MPU).collect();
-        for (g, want) in got.iter().zip([300.0, 540.0, 2.985, 1_000.0, -20.0, 540.0, 2_500.0]) {
-            assert!((g - want).abs() < 0.01, "{got:?}");
-        }
-        assert!(f[6] == last);
+        let run = |deep: &[f64], floors: &[(usize, f64)]| -> Vec<f64> {
+            let at = |m: f64| (SEA - m / MPU) as f32;
+            let mut f: Vec<f32> = deep.iter().map(|&m| at(m)).collect();
+            settle_calderas(&mut f, &floors.iter().map(|&(i, m)| (i, at(m))).collect::<Vec<_>>(), SEA, MPU);
+            f.iter().map(|&h| (SEA - f64::from(h)) * MPU).collect()
+        };
+        let near = |got: Vec<f64>, want: &[f64]| assert!(got.len() == want.len() && got.iter().zip(want).all(|(g, w)| (g - w).abs() < 0.05), "{got:?}");
+        let land = |n: usize| (0..n).map(|i| (i, -500.0)).collect::<Vec<_>>();
+        near(run(&[5_400.0, 600.0, 100.0, 3.0, -20.0], &land(5)), &[300.0, 189.8, 100.0, 3.0, -20.0]);
+        near(run(&[5_400.0, 5_400.0, 2_500.0], &[(0, 1_000.0), (1, 100.0)]), &[1_000.0, 300.0, 2_500.0]);
+        near(run(&[299.0, 200.0, 110.0], &land(3)), &[299.0, 200.0, 110.0]);
+        near(run(&[320.0, 200.0, 110.0], &land(3)), &[300.0, 200.0, 110.0]);
     }
 
     /// Protects: the caldera age rule against literals: an arc stratocone at

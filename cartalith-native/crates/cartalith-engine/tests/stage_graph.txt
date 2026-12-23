@@ -76,7 +76,7 @@ there is none today. A sub-driver's call is listed with what it is handed. None 
     generate_terrain_inner | let mut volcanic_field = vec![0f32; p.gw * p.gh];
     generate_terrain_inner | let mut impact_field = vec![0f32; p.gw * p.gh];
     generate_terrain_inner | let mut st = GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river: None, volcanoes };
-    generate_terrain_inner | let settled = Settled { sea_level, world_top, rock, constructed, routing: &routing, climate_params: &climate_params, weather_params: &weather_params, uplift_field: uplift_env.as_deref().unwrap_or(&stress.stress_field), causal_sea: sea.causal_sea, volcanic_field: &volcanic_field, super_site: super_site.as_ref(), base_raw: &base_raw, };
+    generate_terrain_inner | let settled = Settled { sea_level, world_top, rock, constructed, routing: &routing, climate_params: &climate_params, weather_params: &weather_params, uplift_field: uplift_env.as_deref().unwrap_or(&stress.stress_field), causal_sea: sea.causal_sea, volcanic_field: &volcanic_field, super_site: super_site.as_ref(), caldera_floors: &caldera_floors, base_raw: &base_raw, };
     generate_terrain_inner | let tail = if p.causal_tail { tails::tail_causal } else { tails::tail_reference };
     generate_terrain_inner | tail(p, &settled, orogen_belt, land_at_remap, &mut st);
     generate_terrain_inner | if let Some(set) = gpu_set.as_ref() { cartalith_gpu::record_usage(set); }
@@ -256,8 +256,8 @@ S12 land remap [remap_land]
     rewrites field
 S13 old volcano kinds [old_volcano_kinds]
     reads    base_raw, plate_id, plates, sea_level, world_top
-    makes    super_site
-    rewrites field, volcanic_field, volcano_trace
+    makes    caldera_floors, super_site
+    rewrites field, land_at_remap, volcanic_field, volcano_trace
 S14 geology [geology_column]
     reads    base_raw, cb7_rock, field, sea_level, stamps, stress, volcanic_field, volcano_trace*, window_frame
     makes    geology, volcanoes
@@ -365,7 +365,7 @@ S23e lava benches [lava_benches]
     reads    sea_level, volcanoes
     rewrites field
 S24 coast hold [coast_hold]
-    reads    land_at_remap*, sea_level
+    reads    caldera_floors, land_at_remap*, sea_level
     rewrites field
 
 KEPT in WorldState
@@ -455,6 +455,7 @@ COARSE GRAPH (staleness::pipeline_stage_graph), and the stages behind each edge
 
 STALE VALUES as computed: product <- input | computed at | input changed at
     belt_weight <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    caldera_floors <- field | S13 | S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     cb7_rock <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     crater_relief <- field | S9 | S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     field <- flow_discharge | S20c | S20i
@@ -568,8 +569,8 @@ S12 land remap [remap_land]
     rewrites field
 S13 old volcano kinds [old_volcano_kinds]
     reads    base_raw, plate_id, plates, sea_level, world_top
-    makes    super_site
-    rewrites field, volcanic_field, volcano_trace
+    makes    caldera_floors, super_site
+    rewrites field, land_at_remap, volcanic_field, volcano_trace
 S14 geology [geology_column]
     reads    base_raw, cb7_rock, field, sea_level, stamps, stress, volcanic_field, volcano_trace*, window_frame
     makes    geology, volcanoes
@@ -664,7 +665,7 @@ S23e lava benches [lava_benches]
     reads    sea_level, volcanoes
     rewrites field
 S24 coast hold [coast_hold]
-    reads    land_at_remap*, sea_level
+    reads    caldera_floors, land_at_remap*, sea_level
     rewrites field
   -- only with p.carve_rivers --
 K4 land to trace [land_to_trace]
@@ -772,6 +773,7 @@ COARSE GRAPH (staleness::pipeline_stage_graph), and the stages behind each edge
 
 STALE VALUES as computed: product <- input | computed at | input changed at
     belt_weight <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
+    caldera_floors <- field | S13 | S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
     cb7_rock <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
     crater_relief <- field | S9 | S10 S12 S13 S15 S19a S19b S19c S20a S20b S19f S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24 S19g
     field <- rainfall | S19a S19c S20a S19f S20f S23b S19g1 | K1 K6

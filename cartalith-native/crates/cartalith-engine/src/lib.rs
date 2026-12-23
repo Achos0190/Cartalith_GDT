@@ -2199,7 +2199,7 @@ pub struct WorldParams {
     /// **A caldera that collapses below the sea stays there** (`REFACTOR_PLAN.md` C-9). The coast hold (S24) sets land that has since sunk
     /// one metre above the sea, so that erosion does not eat the coast (Ruling IH). It read "land" before the calderas were cut (S13), so
     /// a caldera whose floor fell below the sea came back as a flat plain. On, such a floor is let go
-    /// and lies as deep as a flooded caldera does (at most 600 m, `volcano_kinds::settle_calderas`): a bay where its rim is breached,
+    /// and lies as deep as a flooded caldera does (at most 300 m, Ruling LC item 51, `volcano_kinds::settle_calderas`): a bay where its rim is breached,
     /// and a lake with its floor below the sea where the rim stands.
     ///
     /// **Off here and in the app until its switch-on** (policy D-2: it moves worlds). No `PARAMS` row until then. Without
