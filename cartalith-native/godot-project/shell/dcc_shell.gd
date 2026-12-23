@@ -3125,7 +3125,7 @@ const _THEME_COLOR_OVERRIDES := [
 	"caret_color", "default_color", "font_accelerator_color", "font_color",
 	"font_disabled_color", "font_hover_color", "font_hovered_color", "font_hovered_selected_color", "font_placeholder_color",
 	"font_pressed_color", "font_selected_color", "font_separator_color", "font_uneditable_color",
-	"icon_hover_color", "icon_normal_color", "icon_pressed_color",
+	"icon_disabled_color", "icon_hover_color", "icon_normal_color", "icon_pressed_color",
 ]
 ## Stylebox override names the palette-switch recolour walks (see `_recolor_subtree()`): the ones the shell's widgets author. Add a name when a new widget sets another.
 const _THEME_STYLEBOX_OVERRIDES := [
@@ -3457,7 +3457,9 @@ func _recolor_subtree(node: Node, old_pal: Dictionary) -> void:
 		var nc = DccTheme.remap((node as ColorRect).color, old_pal)
 		if nc != null:
 			(node as ColorRect).color = nc
-	for child in node.get_children():
+	## Internal children too: a dialog's button row is one, and Pop out, Dock and the Follow chip stand in it. Without them they kept
+	## the dark palette in the light one.
+	for child in node.get_children(true):
 		_recolor_subtree(child, old_pal)
 
 ## Remaps one `StyleBoxFlat`'s background and border colours in place. A colour that is

@@ -1,0 +1,70 @@
+old_popicon exit 1 24s RESULT: FAIL (73 failed, 163 checks) form=desktop
+     FAIL  settlement types: the button is the pop_out icon, no words
+     FAIL  settlement types: its name and tooltip say "Pop out"
+     FAIL  settlement types: Close stands in the middle (gaps 326 and 326, ends 103 and 81)
+     FAIL  settlement types: the button is the dock icon, no words
+     FAIL  settlement types: its name and tooltip say "Dock"
+     FAIL  settlement types: Close stands in the middle (gaps 244 and 244, ends 103 and 161)
+     FAIL  settlement types (docked again): the button is the pop_out icon, no words
+     FAIL  settlement types (docked again): its name and tooltip say "Pop out"
+     FAIL  settlement types (docked again): Close stands in the middle (gaps 326 and 326, ends 103 and 81)
+     FAIL  place editor: the button is the pop_out icon, no words
+     FAIL  place editor: its name and tooltip say "Pop out"
+     FAIL  place editor: Close stands in the middle (gaps 76 and 76, ends 103 and 81)
+     FAIL  place editor: the button is the dock icon, no words
+     FAIL  place editor: its name and tooltip say "Dock"
+     FAIL  place editor: Close stands in the middle (gaps 45 and 46, ends 103 and 58)
+     FAIL  place editor (docked again): the button is the pop_out icon, no words
+     FAIL  place editor (docked again): its name and tooltip say "Pop out"
+     FAIL  place editor (docked again): Close stands in the middle (gaps 76 and 76, ends 103 and 81)
+     FAIL  generation rules: the button is the pop_out icon, no words
+     FAIL  generation rules: its name and tooltip say "Pop out"
+     FAIL  generation rules: the button is the dock icon, no words
+     FAIL  generation rules: its name and tooltip say "Dock"
+     FAIL  generation rules (docked again): the button is the pop_out icon, no words
+     FAIL  generation rules (docked again): its name and tooltip say "Pop out"
+     FAIL  city viewer: the button is the pop_out icon, no words
+     FAIL  city viewer: its name and tooltip say "Pop out"
+     FAIL  city viewer: Close stands in the middle (gaps 346 and 346, ends 103 and 81)
+     FAIL  city viewer: the button is the dock icon, no words
+     FAIL  city viewer: its name and tooltip say "Dock"
+     FAIL  city viewer: Close stands in the middle (gaps 315 and 316, ends 103 and 58)
+     FAIL  city viewer (docked again): the button is the pop_out icon, no words
+     FAIL  city viewer (docked again): its name and tooltip say "Pop out"
+     FAIL  city viewer (docked again): Close stands in the middle (gaps 346 and 346, ends 103 and 81)
+     FAIL  vault: the button is the pop_out icon, no words
+     FAIL  vault: its name and tooltip say "Pop out"
+     FAIL  vault: Close stands in the middle (gaps 506 and 506, ends 103 and 81)
+     FAIL  vault: the button is the dock icon, no words
+     FAIL  vault: its name and tooltip say "Dock"
+     FAIL  vault: Close stands in the middle (gaps 424 and 424, ends 103 and 161)
+     FAIL  vault (docked again): the button is the pop_out icon, no words
+     FAIL  vault (docked again): its name and tooltip say "Pop out"
+     FAIL  vault (docked again): Close stands in the middle (gaps 506 and 506, ends 103 and 81)
+     FAIL  assistant: the button is the pop_out icon, no words
+     FAIL  assistant: its name and tooltip say "Pop out"
+     FAIL  assistant: Close stands in the middle (gaps 156 and 156, ends 103 and 81)
+     FAIL  assistant: the button is the dock icon, no words
+     FAIL  assistant: its name and tooltip say "Dock"
+     FAIL  assistant: Close stands in the middle (gaps 74 and 74, ends 103 and 161)
+     FAIL  assistant (docked again): the button is the pop_out icon, no words
+     FAIL  assistant (docked again): its name and tooltip say "Pop out"
+     FAIL  assistant (docked again): Close stands in the middle (gaps 156 and 156, ends 103 and 81)
+     FAIL  roster: the button is the pop_out icon, no words
+     FAIL  roster: its name and tooltip say "Pop out"
+     FAIL  roster: Close stands in the middle (gaps 316 and 316, ends 103 and 81)
+     FAIL  roster: the button is the dock icon, no words
+     FAIL  roster: its name and tooltip say "Dock"
+     FAIL  roster: Close stands in the middle (gaps 285 and 286, ends 103 and 58)
+     FAIL  roster (docked again): the button is the pop_out icon, no words
+     FAIL  roster (docked again): its name and tooltip say "Pop out"
+     FAIL  roster (docked again): Close stands in the middle (gaps 316 and 316, ends 103 and 81)
+     FAIL  planner: the button is the pop_out icon, no words
+     FAIL  planner: its name and tooltip say "Pop out"
+     FAIL  planner: Close stands in the middle (gaps 516 and 516, ends 103 and 81)
+     FAIL  planner: the button is the dock icon, no words
+     FAIL  planner: its name and tooltip say "Dock"
+     FAIL  planner: Close stands in the middle (gaps 434 and 434, ends 103 and 161)
+     FAIL  planner (docked again): the button is the pop_out icon, no words
+     FAIL  planner (docked again): its name and tooltip say "Pop out"
+     FAIL  planner (docked again): Close stands in the middle (gaps 516

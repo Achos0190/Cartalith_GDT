@@ -245,10 +245,10 @@ func _button_and_state() -> void:
 	await _settle(10)
 	_ok(_w.visible and _w.is_embedded() and not _w.force_native and _nwin() == 1, "setting off: the roster opens embedded, window count 1")
 	var b := _btn()
-	_ok(b != null and b.text == "Pop out" and b.visible, "a 'Pop out' button exists beside Close")
+	_ok(b != null and b.accessibility_name == "Pop out" and b.visible, "a 'Pop out' button exists beside Close")
 	var bal := _w.find_child(PopoutHost.BUTTON_NAME + "Balance", true, false) as Control
-	_ok(bal != null and is_equal_approx(bal.custom_minimum_size.x, b.size.x), "the invisible balance is as wide as the button's laid-out width (%s vs %s)" % [str(bal.custom_minimum_size.x if bal else -1), str(b.size.x)])
-	_ok(b.size.x >= 70 and b.size.x <= 100, "the button is %d px wide (a literal band, not the constant)" % b.size.x)
+	_ok(bal != null and is_equal_approx(bal.size.x, b.get_parent().size.x), "the row's two ends are equally wide (%s and %s)" % [str(b.get_parent().size.x), str(bal.size.x if bal else -1)])
+	_ok(b.size.x >= 30 and b.size.x <= 50, "the icon button is %d px wide (a literal band, not the constant)" % b.size.x)
 	var ok := _w.get_ok_button()
 	var mid := ok.get_global_rect().get_center().x
 	_ok(absf(mid - 431.0) <= 1.0, "Close is where the pristine tree puts it, centre x 431 (got %.1f)" % mid)
@@ -270,7 +270,7 @@ func _button_and_state() -> void:
 	await _settle(6)
 	_ok(not _w.is_embedded() and _w.visible and _nwin() == 2, "the button popped it out: native, window count %d" % _nwin())
 	_ok(_w.transient and not _w.exclusive, "transient and non-exclusive")
-	_ok(_btn().text == "Dock", "the button now reads 'Dock'")
+	_ok(_btn().accessibility_name == "Dock", "the button now reads 'Dock'")
 	var after := _snap_state()
 	_ok(after == before, "selected faction, tab and both scroll positions survived the move: %s" % str(after))
 	if field != null:
@@ -281,7 +281,7 @@ func _button_and_state() -> void:
 	await PopoutHost.toggle(_w)
 	await _settle(6)
 	_ok(_w.is_embedded() and _w.visible and _nwin() == 1, "the button docked it back: embedded, window count %d" % _nwin())
-	_ok(_btn().text == "Pop out", "the button reads 'Pop out' again")
+	_ok(_btn().accessibility_name == "Pop out", "the button reads 'Pop out' again")
 	_ok(_snap_state() == before, "state survived the move back: %s" % str(_snap_state()))
 	if _shots != "":
 		get_viewport().get_texture().get_image().save_png(_shots.path_join("pw2_roster_docked.png"))
@@ -678,7 +678,7 @@ func _setting_on() -> void:
 	_w.open(2, "military")
 	await _settle(12)
 	_ok(_w.visible and not _w.is_embedded() and _nwin() == 2, "setting on: open() pops the roster out (count %d)" % _nwin())
-	_ok(_btn().text == "Dock", "and the button reads 'Dock'")
+	_ok(_btn().accessibility_name == "Dock", "and the button reads 'Dock'")
 	_ok(_w._selected == 2 and _w._tab == "military", "it opened on faction 2, tab military")
 	_inspector_scroll().scroll_vertical = 60
 	await PopoutHost.toggle(_w)

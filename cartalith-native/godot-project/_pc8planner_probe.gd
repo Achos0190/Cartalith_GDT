@@ -851,7 +851,7 @@ func _leg_popout(w: AcceptDialog) -> void:
 	var res_h := hash(var_to_str(_jp._last_result))
 	var req_h := hash(var_to_str(_jp._plan_request()))
 	var pop := w.find_child(PopoutHost.BUTTON_NAME, true, false) as Button
-	_ok(pop != null and pop.text == "Pop out", "P: the button reads Pop out")
+	_ok(pop != null and pop.accessibility_name == "Pop out", "P: the button reads Pop out")
 	var mem0 := Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)
 	await _press_in(w, pop, "Pop out")
 	await _settle(12)
@@ -887,7 +887,7 @@ func _leg_popout(w: AcceptDialog) -> void:
 	await _settle(30)
 	_ok(not w.gui_disable_input, "P: input returns after the generate")
 	pop = w.find_child(PopoutHost.BUTTON_NAME, true, false) as Button
-	_ok(pop != null and pop.text == "Dock", "P: the button reads Dock while native")
+	_ok(pop != null and pop.accessibility_name == "Dock", "P: the button reads Dock while native")
 	## Dock: a real click inside the native window, pushed into its own viewport (PW-2 finding 4).
 	if pop != null:
 		var at := pop.get_global_rect().get_center()
