@@ -3369,55 +3369,7 @@ impl TerrainAppearance {
     #[allow(dead_code)]
     pub fn with_look(self, name: &str) -> Self {
         match name {
-            LOOK_VIBRANT => TerrainAppearance {
-                // --- 1. The four base ramps, re-pitched.
-                //
-                // The reference's own values (which this port transcribed
-                // exactly, and which `js_reference()` still renders) are
-                // low-chroma and close together in hue: temperate grass and
-                // desert sand differ by about as much as two shades of the
-                // same khaki. These push each ramp toward its **own hue
-                // family** — grass to a true yellow-green, tropical forest to
-                // a deep saturated green, desert to ochre-gold, red desert to
-                // a genuine iron red — while keeping every ramp's own
-                // low→high value progression, which is what the `ramp3`
-                // micro-ramp reads as surface variety.
-                grass_temp: [(104.0, 132.0, 58.0), (128.0, 158.0, 68.0), (156.0, 181.0, 82.0)],
-                wood_trop: [(20.0, 78.0, 35.0), (25.0, 108.0, 43.0), (35.0, 138.0, 55.0)],
-                sand_desert: [(202.0, 154.0, 72.0), (222.0, 172.0, 78.0), (238.0, 194.0, 105.0)],
-                sand_red: [(174.0, 83.0, 47.0), (202.0, 101.0, 57.0), (224.0, 123.0, 69.0)],
-                // --- 2. Lighting keeps its chroma instead of fading to grey.
-                relief_chroma: 1.0,
-                // --- 3./4. The reference's own zeroed enhancement sliders, at
-                // the levels the owner specified. `ao_strength` moves *down*
-                // from the tier's 0.28: the crest, curvature and ridged stages
-                // now carry local relief, so the broad cavity darkening no
-                // longer has to do it alone.
-                ao_strength: 0.20,
-                crest_strength: 0.12,
-                tex_strength: 0.18,
-                ridged_strength: 0.10,
-                curve_shade: 0.28,
-                hydro_wet_strength: 0.12,
-                biome_sat: 0.20,
-                haze_strength: 0.09,
-                // --- 5. Forest canopy below stand scale (Ruling CW's order,
-                // 2026-10-24; a deliberate app-side look change, DECISIONS
-                // §7p). Satellite relief's canopy texture from 1 km down only
-                // (`canopy_coarse_km`), so the fit view keeps this look's
-                // smooth illustrated forest and the crowns arrive as the view
-                // zooms in, where flat lowland forest otherwise had nothing
-                // new to draw past x16. Strength 0.8: a labelled judgement
-                // from the 2026-10-24 sweep (0.5 / 0.65 / 0.8 on six forest
-                // crops, `canopy_coarse_km`'s doc): 0.5 let one flat crop's
-                // x16 gradient fall below its x4 (0.87x); 0.8 keeps every
-                // crop's x16 and x64 at least 1.17x its x4 and was read as
-                // still this look's soft forest, not Satellite relief's
-                // darker crowns.
-                canopy_texture: 0.8,
-                canopy_coarse_km: 1.0,
-                ..self
-            },
+            LOOK_VIBRANT => rich_palette(self.vibrant_base()),
             LOOK_ANTIQUE => TerrainAppearance {
                 // The hand-illustrated parchment plate: warm earth over an
                 // aged sheet, the register's own MapEffects reference. Not a
@@ -3455,9 +3407,103 @@ impl TerrainAppearance {
                 canopy_coarse_km: 1.0,
                 ..self
             },
-            LOOK_SATELLITE => satellite_relief(self.with_look(LOOK_VIBRANT)),
+            LOOK_SATELLITE => satellite_relief(self.vibrant_base()),
             _ => self,
         }
+    }
+
+    /// Natural Vibrant as it was from 2026-08-24 to 2026-12-23: its four re-pitched ramps, its light and its canopy, over
+    /// the tier. Two looks are built on it: Natural Vibrant lays [`rich_palette`] over it, and Satellite relief
+    /// ([`satellite_relief`]) reads the ramps it does not set itself from here, so it keeps its land colours (Ruling LC
+    /// item 46). **Must never take a new colour**: that would move Satellite relief; a new Natural Vibrant colour goes in
+    /// `rich_palette`.
+    fn vibrant_base(self) -> Self {
+        TerrainAppearance {
+            // --- 1. The four base ramps, re-pitched.
+            //
+            // The reference's own values (which this port transcribed
+            // exactly, and which `js_reference()` still renders) are
+            // low-chroma and close together in hue: temperate grass and
+            // desert sand differ by about as much as two shades of the
+            // same khaki. These push each ramp toward its **own hue
+            // family** — grass to a true yellow-green, tropical forest to
+            // a deep saturated green, desert to ochre-gold, red desert to
+            // a genuine iron red — while keeping every ramp's own
+            // low→high value progression, which is what the `ramp3`
+            // micro-ramp reads as surface variety.
+            grass_temp: [(104.0, 132.0, 58.0), (128.0, 158.0, 68.0), (156.0, 181.0, 82.0)],
+            wood_trop: [(20.0, 78.0, 35.0), (25.0, 108.0, 43.0), (35.0, 138.0, 55.0)],
+            sand_desert: [(202.0, 154.0, 72.0), (222.0, 172.0, 78.0), (238.0, 194.0, 105.0)],
+            sand_red: [(174.0, 83.0, 47.0), (202.0, 101.0, 57.0), (224.0, 123.0, 69.0)],
+            // --- 2. Lighting keeps its chroma instead of fading to grey.
+            relief_chroma: 1.0,
+            // --- 3./4. The reference's own zeroed enhancement sliders, at
+            // the levels the owner specified. `ao_strength` moves *down*
+            // from the tier's 0.28: the crest, curvature and ridged stages
+            // now carry local relief, so the broad cavity darkening no
+            // longer has to do it alone.
+            ao_strength: 0.20,
+            crest_strength: 0.12,
+            tex_strength: 0.18,
+            ridged_strength: 0.10,
+            curve_shade: 0.28,
+            hydro_wet_strength: 0.12,
+            biome_sat: 0.20,
+            haze_strength: 0.09,
+            // --- 5. Forest canopy below stand scale (Ruling CW's order,
+            // 2026-10-24; a deliberate app-side look change, DECISIONS
+            // §7p). Satellite relief's canopy texture from 1 km down only
+            // (`canopy_coarse_km`), so the fit view keeps this look's
+            // smooth illustrated forest and the crowns arrive as the view
+            // zooms in, where flat lowland forest otherwise had nothing
+            // new to draw past x16. Strength 0.8: a labelled judgement
+            // from the 2026-10-24 sweep (0.5 / 0.65 / 0.8 on six forest
+            // crops, `canopy_coarse_km`'s doc): 0.5 let one flat crop's
+            // x16 gradient fall below its x4 (0.87x); 0.8 keeps every
+            // crop's x16 and x64 at least 1.17x its x4 and was read as
+            // still this look's soft forest, not Satellite relief's
+            // darker crowns.
+            canopy_texture: 0.8,
+            canopy_coarse_km: 1.0,
+            ..self
+        }
+    }
+}
+
+/// **The "rich" palette of Natural Vibrant** (owner, 2026-12-23, Ruling LC item 46): twenty ramps over `base`
+/// ([`TerrainAppearance::vibrant_base`]).
+///
+/// **Source of every number:** `docs/evidence/world-look-study-2026-12-23/README.md` 2.4 (`tools/proposed_palette_rich.json`,
+/// rounded to 8 bits). Each ramp is the earlier one moved as a whole in lightness, chroma and hue toward the middle of the
+/// owner's eight fantasy maps: olive-dark forest (the darkest land), grass a step darker, gold sand, russet red desert, rock a
+/// step darker, a teal shelf and a dark blue deep sea. The order in lightness is kept: wood under grass under savanna under
+/// sand, so the classes can be told apart without colour.
+///
+/// Must never set anything but colour ramps, and must never be read by another look: Satellite relief starts from
+/// `vibrant_base`.
+fn rich_palette(base: TerrainAppearance) -> TerrainAppearance {
+    TerrainAppearance {
+        grass_temp: [(98.0, 114.0, 47.0), (123.0, 139.0, 58.0), (151.0, 162.0, 73.0)],
+        grass_dry: [(140.0, 126.0, 76.0), (162.0, 141.0, 88.0), (177.0, 158.0, 101.0)],
+        grass_sav: [(167.0, 147.0, 82.0), (184.0, 163.0, 96.0), (202.0, 179.0, 115.0)],
+        grass_boreal: [(94.0, 104.0, 65.0), (107.0, 118.0, 76.0), (125.0, 134.0, 92.0)],
+        wood_trop: [(19.0, 47.0, 12.0), (36.0, 74.0, 21.0), (54.0, 102.0, 34.0)],
+        wood_temp: [(38.0, 50.0, 18.0), (50.0, 66.0, 26.0), (69.0, 87.0, 41.0)],
+        wood_dense: [(32.0, 42.0, 18.0), (42.0, 55.0, 23.0), (56.0, 71.0, 32.0)],
+        wood_boreal: [(38.0, 48.0, 32.0), (47.0, 59.0, 40.0), (59.0, 75.0, 55.0)],
+        sand_desert: [(201.0, 165.0, 93.0), (220.0, 184.0, 101.0), (237.0, 205.0, 127.0)],
+        sand_red: [(167.0, 100.0, 60.0), (193.0, 119.0, 72.0), (214.0, 141.0, 86.0)],
+        rock_granite: [(110.0, 105.0, 96.0), (134.0, 126.0, 115.0), (157.0, 148.0, 136.0)],
+        rock_scree: [(96.0, 92.0, 85.0), (112.0, 108.0, 100.0), (131.0, 127.0, 118.0)],
+        rock_limestone: [(150.0, 145.0, 128.0), (173.0, 168.0, 151.0), (195.0, 191.0, 174.0)],
+        rock_metamorphic: [(87.0, 91.0, 84.0), (107.0, 111.0, 102.0), (129.0, 133.0, 123.0)],
+        rock_sandstone: [(156.0, 115.0, 81.0), (177.0, 134.0, 97.0), (196.0, 152.0, 112.0)],
+        w_shelf: [(31.0, 120.0, 145.0), (49.0, 137.0, 161.0), (70.0, 150.0, 173.0)],
+        w_deep: [(5.0, 61.0, 88.0), (12.0, 71.0, 98.0), (25.0, 83.0, 109.0)],
+        w_abyss: [(4.0, 36.0, 57.0), (5.0, 41.0, 64.0), (9.0, 49.0, 75.0)],
+        w_trop: [(41.0, 152.0, 157.0), (62.0, 162.0, 165.0), (80.0, 170.0, 170.0)],
+        w_glac: [(102.0, 149.0, 165.0), (122.0, 160.0, 172.0), (138.0, 168.0, 179.0)],
+        ..base
     }
 }
 
@@ -3476,8 +3522,9 @@ pub const LOOK_SATELLITE: &str = "Satellite relief";
 /// **"Satellite relief"** (Ruling CI item 2, owner 2026-10-17, and its
 /// 2026-10-18 addendum): the owner's second target render
 /// (`design/vision-render-2026-10-17/target_map_render.webp`) as a named look,
-/// layered over Natural Vibrant's re-pitched palettes (`base` is
-/// `with_look(LOOK_VIBRANT)` over the tier). **Natural Vibrant stays the
+/// layered over the palettes Natural Vibrant had until 2026-12-23 (`base` is
+/// [`TerrainAppearance::vibrant_base`] over the tier, not `with_look(LOOK_VIBRANT)`,
+/// which has the "rich" ramps since). **Natural Vibrant stays the
 /// default** until this look passes its own zoom ladder (the ruling's words).
 ///
 /// What it changes, and why each:

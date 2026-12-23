@@ -261,6 +261,7 @@ fn cost_of_the_per_pixel_stack_test() {
 #[test]
 fn the_default_stack_renders_the_pre_change_image() {
     let s = synth();
+    let mut moved = Vec::new();
     for (name, a, screen, bake) in [
         // Default re-baselined 2026-09-24 for Ruling AP's snow aspect term
         // (screen was `0x2e7b_4258_49e7_10d6`, bake `0x9408_99ac_3349_694d`).
@@ -288,7 +289,8 @@ fn the_default_stack_renders_the_pre_change_image() {
         // Ruling CI square-mottle fix (2026-10-18): screen was `0x9e80_b92c_2456_7059`, bake `0xfb00_4c22_dc01_0b63`.
         // Ruling IJ climate ecotones (2026-11-29): screen was `0xdd2d_9320_3745_fd23`, bake `0x694a_890b_1d47_a841`.
         // Ruling LA (a), frame outside the world (2026-12-20): screen was `0xe61c_0d3e_81db_cbad`, bake `0x1243_783f_5e22_a8f2`.
-        ("vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 0x9222_67e8_1bb9_bfd2, 0x2f43_29d9_0a6f_66e4),
+        // The rich palette (Ruling LC item 46, 2026-12-23): was screen `0x9222_67e8_1bb9_bfd2`, bake `0x2f43_29d9_0a6f_66e4`.
+        ("vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 0x06f9_76ce_6b7f_a921, 0xb540_6716_819c_1a27),
         // Screen re-derived 2026-09-23 for Ruling AN (was `0xae24_83aa_9cb4_63bf`):
         // Antique is the one look here whose grade is not at rest, so it is
         // the one whose local-contrast -> grade hand-off lost its intermediate
@@ -304,9 +306,14 @@ fn the_default_stack_renders_the_pre_change_image() {
         ("js_reference", TerrainAppearance::js_reference(), 0x4cba_6557_c30e_4029, 0x4cba_6557_c30e_4029),
     ] {
         assert!(a.layers.is_default(), "{name} did not start on the default stack");
-        assert_eq!(digest(&render_all(&s, &a)), screen, "{name}: the on-screen raster moved");
-        assert_eq!(digest(&bake_all(&s, &a)), bake, "{name}: the export raster moved");
+        let (got_screen, got_bake) = (digest(&render_all(&s, &a)), digest(&bake_all(&s, &a)));
+        // All values, so a re-baseline reads one run (`--nocapture`); asserted after the loop.
+        println!("LSD {name} {got_screen:#x} {got_bake:#x}");
+        if (got_screen, got_bake) != (screen, bake) {
+            moved.push(name);
+        }
     }
+    assert!(moved.is_empty(), "the on-screen or the export raster moved for {moved:?}");
 }
 
 /// Protects: a stack built by hand to equal `DEFAULT` is recognised as default and renders the same screen and export bytes as an untouched appearance, so `set()` cannot normalise into the composite path.

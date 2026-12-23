@@ -255,13 +255,18 @@ fn default_js_reference_and_the_looks_are_bit_identical_to_the_pre_toon_tree() {
     let pinned: [(&str, TerrainAppearance, u64, u64, u64); 4] = [
         ("default", TerrainAppearance::ramp_off(), 0xbe0b_f7b9_1da9_be8e, 0xa6d8_2d44_5a2f_645f, 0x1d03_a002_2730_504d),
         ("js_reference", TerrainAppearance::js_reference(), 0x5599_a657_c30e_4029, 0x6c8d_5b5b_8c05_f0ba, 0x730d_4ccc_05c5_da94),
-        ("Natural Vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 0x29c4_c4be_839d_1357, 0x34d9_0109_ac59_1971, 0xa419_cd5d_9c93_6eab),
+        // The rich palette (Ruling LC item 46, 2026-12-23): was screen `0x29c4_c4be_839d_1357`, bake `0x34d9_0109_ac59_1971`, tile `0xa419_cd5d_9c93_6eab`.
+        ("Natural Vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 0x29e2_f060_7a13_cc9e, 0xf941_ebe9_86e1_0332, 0x73ff_10ef_d1ec_4805),
         ("Antique Parchment", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE), 0xe905_d071_78fd_da01, 0xf193_f4a9_ac77_5da7, 0x589c_b8e3_93b4_0173),
     ];
-    for (name, a, g, b, t) in pinned {
-        assert_eq!(fnv1a(&grid(&s, &a)), g, "{name}: the screen (cell_color) render moved");
-        assert_eq!(fnv1a(&bake(&s, &a)), b, "{name}: the export bake moved");
-        assert_eq!(fnv1a(&tile(&s, &a)), t, "{name}: the deep-zoom tile moved");
+    for (name, a, ..) in &pinned {
+        // All values, so a re-baseline reads one run (`--nocapture`).
+        println!("CTD {name} {:#x} {:#x} {:#x}", fnv1a(&grid(&s, a)), fnv1a(&bake(&s, a)), fnv1a(&tile(&s, a)));
+    }
+    for (name, a, g, b, t) in &pinned {
+        assert_eq!(fnv1a(&grid(&s, a)), *g, "{name}: the screen (cell_color) render moved");
+        assert_eq!(fnv1a(&bake(&s, a)), *b, "{name}: the export bake moved");
+        assert_eq!(fnv1a(&tile(&s, a)), *t, "{name}: the deep-zoom tile moved");
     }
 }
 

@@ -174,9 +174,17 @@ fn the_satellite_look_sets_its_terms() {
     assert_eq!(a.rock_slope, 1.0);
     assert_eq!(a.rock_slope_deg, 6.0);
     assert_eq!(a.rock_slope_warm_deg, 40.0);
-    // Natural Vibrant's red-desert ramp, first stop (render.rs `with_look`),
-    // which the land tone pass does not re-pitch.
-    assert_eq!(a.sand_red[0], (174.0, 83.0, 47.0), "the look must sit over Natural Vibrant's palettes");
+    // The ramps this look takes from `TerrainAppearance::vibrant_base` (Natural Vibrant's until 2026-12-23) and the
+    // default, by name (Ruling LC item 46: it keeps its land colours): middle stops, as they were.
+    for (name, got, want) in [
+        ("sand_red", a.sand_red[1], (202.0, 101.0, 57.0)),
+        ("wood_trop", a.wood_trop[1], (25.0, 108.0, 43.0)),
+        ("rock_metamorphic", a.rock_metamorphic[1], (117.0, 121.0, 112.0)),
+        ("rock_sandstone", a.rock_sandstone[1], (188.0, 141.0, 103.0)),
+        ("w_trop", a.w_trop[1], (121.0, 206.0, 197.0)),
+    ] {
+        assert_eq!(got, want, "{name}: Satellite relief followed Natural Vibrant's new palette");
+    }
     // Ruling CU's land tone pass, as literals.
     assert_eq!(a.land_relief_contrast, 0.3);
     assert_eq!(a.land_tone_contrast, 0.5);
@@ -193,12 +201,40 @@ fn the_satellite_look_sets_its_terms() {
     // And Natural Vibrant itself does not carry them (the look is layered
     // over it, never written back into it).
     let v = TerrainAppearance::default().with_look(render::LOOK_VIBRANT);
-    assert_eq!(v.grass_temp[1], (128.0, 158.0, 68.0));
+    assert_eq!(v.grass_temp[1], (123.0, 139.0, 58.0));
     assert_eq!(v.bio_blend, 0.90);
     // The zoom-detail law is the tier's (on in the app look since 1fc9208f); the
     // look must not switch it off.
     assert_eq!(a.zoom_detail_km, TerrainAppearance::default().zoom_detail_km);
     assert!(a.zoom_detail_km > 0.0);
+}
+
+/// Protects: the "rich" palette of Natural Vibrant (Ruling LC item 46), as the study's literals
+/// (`docs/evidence/world-look-study-2026-12-23/README.md` 2.4), and what makes it readable without colour: wood darker than
+/// grass, grass darker than sand, the shelf lighter than the deep sea. MUTATION: dropping `rich_palette(` from the look's arm
+/// turns the first check red.
+#[test]
+fn natural_vibrant_has_the_rich_palette_in_order_of_lightness() {
+    let a = TerrainAppearance::default().with_look(render::LOOK_VIBRANT);
+    for (name, got, want) in [
+        ("grass_temp", a.grass_temp[1], (123.0, 139.0, 58.0)),
+        ("grass_dry", a.grass_dry[1], (162.0, 141.0, 88.0)),
+        ("wood_temp", a.wood_temp[1], (50.0, 66.0, 26.0)),
+        ("wood_trop", a.wood_trop[1], (36.0, 74.0, 21.0)),
+        ("sand_desert", a.sand_desert[1], (220.0, 184.0, 101.0)),
+        ("sand_red", a.sand_red[1], (193.0, 119.0, 72.0)),
+        ("rock_granite", a.rock_granite[1], (134.0, 126.0, 115.0)),
+        ("w_shelf", a.w_shelf[1], (49.0, 137.0, 161.0)),
+        ("w_abyss", a.w_abyss[1], (5.0, 41.0, 64.0)),
+    ] {
+        assert_eq!(got, want, "{name}");
+    }
+    let y = |c: (f64, f64, f64)| 0.2126 * c.0 + 0.7152 * c.1 + 0.0722 * c.2;
+    for wood in [a.wood_temp, a.wood_dense, a.wood_boreal, a.wood_trop] {
+        assert!(y(wood[1]) + 25.0 < y(a.grass_boreal[1]), "every wood is clearly darker than the darkest grass");
+    }
+    assert!(y(a.grass_temp[1]) < y(a.grass_sav[1]) && y(a.grass_sav[1]) < y(a.sand_desert[1]));
+    assert!(y(a.w_shelf[1]) > y(a.w_deep[1]) && y(a.w_deep[1]) > y(a.w_abyss[1]));
 }
 
 /// Protects: the measured sea ramp's shape -- a bright shore, darkening at

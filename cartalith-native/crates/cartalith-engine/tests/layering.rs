@@ -1114,7 +1114,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 0 + 329: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
     ("regen_turn.rs", 329),
     ("region_edit_bridge.rs", 39),
-    ("render.rs", 16764),
+    // 16764 + 47: R1.5, the rich palette of Natural Vibrant (Ruling LC item 46).
+    ("render.rs", 16811),
     ("river_delta.rs", 2101),
     ("river_field.rs", 2001),
     ("river_leg_current_census.rs", 1283),
