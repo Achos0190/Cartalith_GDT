@@ -7015,6 +7015,8 @@ static func _lm_last_button(parent: Control) -> Button:
 ## MM-8) -- see the section's own note.
 func _build_military() -> void:
 	_military_body = DccWidgets.category(self, "Military", categories)
+	## The dial itself is built when this category is first looked at; until then the category stands for it in Search.
+	DccWidgets.as_param(_military_body, "civ.garrison_exposure_scale")
 	_fill_military(_military_body)
 
 ## The three `sort_custom` comparators CV-25/CV-26 need, as named statics
@@ -7261,7 +7263,7 @@ func _fill_garrisons(parent: Control, factions: Array, places: Array) -> void:
 	## scale is a user setting now, not the fixed `1.0` the rule shipped with
 	## (`MILITARY_MANPOWER_SCOPE.md` §5.6). `0` turns the border term off; the
 	## slider's own tooltip carries the reason for its upper end.
-	DccWidgets.dock_slider(sec, "Border-exposure weight", 0.0, 5.0, 0.1,
+	var exposure := DccWidgets.dock_slider(sec, "Border-exposure weight", 0.0, 5.0, 0.1,
 		bridge.get_garrison_exposure_scale(), "×",
 		func(v: float): bridge.set_garrison_exposure_scale(v),
 		"How many more soldiers a place near a border gets than the same place inland. 0 means no " +
@@ -7269,6 +7271,7 @@ func _fill_garrisons(parent: Control, factions: Array, places: Array) -> void:
 		func():
 			_clear_body(_military_body)
 			_fill_military(_military_body))
+	DccWidgets.as_param(exposure["slider"], "civ.garrison_exposure_scale")
 	var rows := factions.duplicate()
 	rows.sort_custom(_by_standing)
 	for r in rows:

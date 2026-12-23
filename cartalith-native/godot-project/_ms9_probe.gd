@@ -554,7 +554,15 @@ func _press_param(sig: String, row: Dictionary) -> void:
 		_ok(false, "param row vanished: " + key)
 		return
 	if cat == "":
-		await _press_blocked(row, "param_no_control")
+		## Its control stands elsewhere (the New world form, CIVIL's Military). Since Ruling LC item 43 every listed setting has one.
+		if not await _press(row):
+			return
+		await _frames(20)
+		var there := DccWidgets.param_control(get_tree(), key)
+		_ok(not _is_open(), "param '%s' closed the surface" % key)
+		_ok(there != null and there.is_visible_in_tree() and there.get_window().visible, "param '%s' shows its control outside the WORLD dock" % key)
+		_app.new_world_dialog.hide()
+		await _frames(4)
 		return
 	if not await _press(row):
 		return

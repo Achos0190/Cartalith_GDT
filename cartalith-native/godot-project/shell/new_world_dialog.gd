@@ -931,6 +931,8 @@ func _build(body: VBoxContainer, left: VBoxContainer) -> void:
 	biome_k_check = DccWidgets.toggle(gen_sec, "Biome carrying-capacity residual", false,
 		func(v: bool): _biome_k = v,
 		"Disease and climate make some biomes support fewer people. This changes where settlements lie and how large they grow.")
+	DccWidgets.as_param(metropolis_check, "civ.metropolis")
+	DccWidgets.as_param(biome_k_check, "civ.biome_k")
 	_build_lake_balance(gen_sec)
 	DccWidgets.note(gen_sec,
 		"Sea level, rock types, volcanoes, wind and ocean currents are in the WORLD dock: Planet (02 Extent & scale), Geology (04 and 05) and Climate (08). Create uses their current values.")
@@ -990,10 +992,12 @@ func _build_settlements_section(card: Control) -> void:
 	recovery_input = DccWidgets.choice(sec, "Recovery phase", recovery_labels, 0,
 		func(i: int): _recovery_phase = i,
 		"How far the world has recovered from a collapse. In the early phases settlements are smaller than their land allows, some shrink into their own ruins, and in phases I and II very small ones are abandoned. Stable has no effect.")
+	DccWidgets.as_param(recovery_input, "civ.recovery_phase")
 	_build_tech_row(sec)
 	villages_check = DccWidgets.toggle(sec, "Village seeding (additive hamlets)", false,
 		func(v: bool): _villages = v,
 		"Adds small hamlets after the other settlements are placed.")
+	DccWidgets.as_param(villages_check, "civ.villages")
 	_build_placement_dials(sec)
 
 ## The **Base technology** row, beside the recovery phase: the agricultural-technology level every faction in a new world
@@ -1019,6 +1023,7 @@ func _build_tech_row(parent: Control) -> void:
 		func(i: int): bridge.param_set("civ.base_ag_tech", i),
 		"How advanced farming is for every faction at the start, from hoes to machines. It decides how many people can leave the fields, and so the size of armies and the trade. You can change it for each faction in CIVIL ▸ Factions.")
 	tech_input.name = "nw_base_tech"
+	DccWidgets.as_param(tech_input, "civ.base_ag_tech")
 
 ## MS-8: the **Auto-populate** section (`MOBILE_SHELL_PROPOSAL.md` section 2.3), built into `card` so it is on the first
 ## screen on desktop, tablet and phone alike (the phone never shows More options). One master switch and four that name
@@ -1149,6 +1154,11 @@ func _floor_touch_tree(root: Node) -> void:
 			if c is HSlider:
 				DccWidgets.touch_slider(c as HSlider, 8.0)
 		_floor_touch_tree(c)
+
+## Unfolds More options when `c` lies in it, so that a search for its setting can show it (`DccShell._reveal_param_elsewhere`).
+func unfold_to(c: Control) -> void:
+	if _more_toggle != null and _more_body.is_ancestor_of(c):
+		set_more_open(true)
 
 ## Opens or folds the More options body and re-labels its header to say which.
 ## Public so a caller (or a probe) can open it without hunting the button.
@@ -2351,6 +2361,9 @@ func _build_placement_dials(parent: Control) -> void:
 			if not _dials_syncing:
 				bridge.param_set("civ.seed_suppress_div", v),
 		"How close together settlements may stand. Higher packs them closer.")
+	DccWidgets.as_param(_factions_spin, "civ.factions")
+	DccWidgets.as_param(thr_row["slider"], "civ.seed_thresh")
+	DccWidgets.as_param(sup_row["slider"], "civ.seed_suppress_div")
 	_thresh_row = thr_row
 	_packing_row = sup_row
 	_build_fixed_counts([thr_row, sup_row], parent)
@@ -2426,6 +2439,7 @@ func _build_fixed_counts(dials: Array, parent: Control) -> void:
 			bridge.param_set("civ.fixed_counts", v)
 			_refresh_fixed_counts(),
 		"On: exactly this many settlements of each size are placed, the best places first. If the world has too few good places, the larger settlements go first. Off: the numbers follow from the land.")
+	DccWidgets.as_param(_count_toggle, "civ.fixed_counts")
 	_count_boxes.clear()
 	for row in COUNT_ROWS:
 		var key: String = row[0]
@@ -2436,6 +2450,7 @@ func _build_fixed_counts(dials: Array, parent: Control) -> void:
 				bridge.param_set(key, int(v))
 				_refresh_fixed_counts(),
 			"How many of these to place. Used only while Fixed settlement counts is on."))
+		DccWidgets.as_param(_count_boxes[-1], key)
 	_count_note = DccWidgets.note(parent, "")
 	_refresh_fixed_counts()
 

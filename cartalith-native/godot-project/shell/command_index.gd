@@ -14,7 +14,7 @@ class_name CommandIndex
 ## The same principle `ShortcutsDialog` uses, for the same reason. Three real
 ## tables are read at build time:
 ##
-## - **Generation parameters** — `EngineBridge.param_keys()` and
+## - **Generation parameters** that have a control (`_add_parameters`) — `EngineBridge.param_keys()` and
 ##   `param_info(key)`, which are `cartalith-godot`'s own `ParamSpec` rows
 ##   (`params.rs`): key, group, label, unit, type, range, and the reference
 ##   control id. That is where the wording already lives, and
@@ -285,6 +285,11 @@ func _add_parameters() -> void:
 		var info: Dictionary = _bridge.param_info(String(key))
 		## Ruling IB: an internal switch (`params::NOT_OFFERED`, `offered: false`) is no user control, so it is not listed.
 		if info.is_empty() or not bool(info.get("offered", true)):
+			continue
+		## **Only a setting that has a control now** (Ruling LC item 43, 2026-12-23): 36 of them had none on any form, and picking one
+		## only said so. Asked of the controls themselves (`DccWidgets.as_param` marks them), never of a list of names. GPU
+		## acceleration has a menu row, which the menu walk lists. Without a live app (a probe's stand-in) nothing can be asked.
+		if _app is Node and _app.is_inside_tree() and DccWidgets.param_control(_app.get_tree(), String(key)) == null:
 			continue
 		## The WORLD dock hides this row while the landform processes are off (`_refresh_geo_age_row`), so it is not offered either.
 		if String(key) == "geo.age" and _bridge.param_get("geology_processes") != true:

@@ -11276,11 +11276,37 @@ func reveal_param(key: String) -> String:
 		return "The settings cannot be opened from here."
 	var cat := String(panel.call("param_category", key))
 	if cat == "":
-		return "This setting has no control."
+		return _reveal_param_elsewhere(key, panel)
 	var shown := _show_dock_category("world", cat)
 	if shown != "":
 		return shown
 	return String(panel.call("focus_param", key))
+
+## The half of `reveal_param()` for a setting whose control is not in the WORLD dock: another workspace's dock, or the New world
+## form. `world` lends its scroll-and-flash (`_reveal_in_scroll`), which works on any control. Returns "" or the reason.
+func _reveal_param_elsewhere(key: String, world: Control) -> String:
+	var ctl := DccWidgets.param_control(get_tree(), key)
+	if ctl == null:
+		return "This setting has no control."
+	for domain in _workspace_panels:
+		var home: Control = _workspace_panels[domain]
+		var cat := String(home.call("category_of", ctl)) if home.has_method("category_of") else ""
+		if cat != "":
+			var shown := _show_dock_category(domain, cat)
+			if shown == "":
+				## Looked up again: opening the category may have just built the control.
+				(func(): world.call("_reveal_in_scroll", DccWidgets.param_control(get_tree(), key))).call_deferred()
+			return shown
+	var form: Window = get("new_world_dialog")
+	if not has_method("open_new_world") or ctl.get_window() != form:
+		return "This setting cannot be shown now."
+	if is_session_mode():
+		return SESSION_REFUSED
+	## Deferred: the search surface closes first, and Godot shows one dialog over the main window at a time.
+	call_deferred("open_new_world")
+	form.call_deferred("unfold_to", ctl)
+	world.call_deferred("_reveal_in_scroll", ctl)
+	return ""
 
 ## Makes `domain`'s dock visible on every form with category `cat` open (`reveal_param()`'s steps, shared since
 ## IA-2): desktop re-expands a collapsed left dock, tablet the same `_toggle_dock()`, phone the domain tab's sheet at

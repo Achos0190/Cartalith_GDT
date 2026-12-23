@@ -1422,6 +1422,28 @@ static func as_command(b: Control, slug: String, title: String = "", why_not: St
 	b.set_meta(COMMAND_META, {"slug": slug, "title": title, "why_not": why_not})
 	return b
 
+## The group of every control that sets a generation parameter, and the meta that says which.
+const PARAM_GROUP := &"dcc_param_controls"
+const PARAM_META := &"dcc_param_key"
+
+## Marks `c` as the control of generation parameter `key` (`EngineBridge.param_keys()`), wherever it stands: the WORLD dock, the
+## New world form, CIVIL. **Search offers a setting only while such a control exists** (Ruling LC item 43,
+## `CommandIndex._add_parameters`), and picking it there leads to this control (`DccShell.reveal_param`). So a control for a
+## parameter that is not marked cannot be found, and a mark on anything else would lie. Returns `c`.
+static func as_param(c: Control, key: String) -> Control:
+	c.set_meta(PARAM_META, key)
+	c.add_to_group(PARAM_GROUP)
+	return c
+
+## The control marked for parameter `key`, or null while there is none. The last one in the tree: a dock category that builds its
+## controls only when it is opened is marked itself (CIVIL's Military), and its control, once there, lies inside it.
+static func param_control(tree: SceneTree, key: String) -> Control:
+	var found: Control = null
+	for c in tree.get_nodes_in_group(PARAM_GROUP):
+		if String(c.get_meta(PARAM_META, "")) == key and not c.is_queued_for_deletion():
+			found = c
+	return found
+
 ## §57's tier A: "commit/discard, transport, speed" -- the single factory
 ## behind all of them, so `role_px("btn_min_h")` (`[0, 44]`) resolved here
 ## reaches every one at once rather than needing a per-call-site fix. Padding

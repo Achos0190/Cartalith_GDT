@@ -2385,6 +2385,7 @@ func _build_param_row(parent: Control, key: String, stage_index: int) -> void:
 		var cb := DccWidgets.toggle(parent, label, bool(bridge.param_get(key)),
 			_on_bool_row_changed.bind(key, stage_index), hint)
 		_param_ctrls[key] = {"bool": cb}
+		DccWidgets.as_param(cb, key)
 		if reset_to != null:
 			## Writing `button_pressed` re-emits `toggled`, so the reset lands
 			## through `_on_bool_row_changed` -- the same one path a click uses.
@@ -2406,6 +2407,7 @@ func _build_param_row(parent: Control, key: String, stage_index: int) -> void:
 		_on_float_row_released.bind(key, is_int, stage_index))
 	var s := made["slider"] as HSlider
 	_param_ctrls[key] = {"slider": s}
+	DccWidgets.as_param(s, key)
 	## `_wrap_slider_cell`'s own header: tablet only (both orientations), so a
 	## later rotation can reflow this row -- `row_ref` is either the plain
 	## `HBoxContainer` `DccWidgets.slider()` returned (every non-tablet
