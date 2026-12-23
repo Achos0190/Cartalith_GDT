@@ -1,0 +1,36 @@
+21:42:28 off bench DIGEST terrain=497ed02ddc9fcb5f civ=6d83c248aadf3130 settlements=45 ways=65 gpu_stages_used=[] test result: ok. 1 passed; 0 failed 
+21:42:58 off gpu DIGEST terrain=bd6bd09d1e6d0bc5 civ=e5c247c04553aad8 settlements=44 ways=59 gpu_stages_used=["plate_assignment", "base_field_blur"] test result: ok. 1 passed; 0 failed 
+21:43:28 off planet DIGEST terrain=17b3cd2ee56a27e3 civ=ee0ceb94b94db41b settlements=52 ways=76 gpu_stages_used=[] test result: ok. 1 passed; 0 failed 
+21:43:52 off lod digest-of-digests 296c00d982b043e5 test result: ok. 1 passed; 0 failed 
+21:43:58 off export digest-of-digests f2b53354744fe1e3 over 12 artifacts test result: ok. 1 passed; 0 failed 
+21:44:00 off info digest-of-digests dd24cce54575b57a over 96 tiles (levels [3, 5, 7]) test result: ok. 1 passed; 0 failed 
+21:44:23 off world test result: ok. 1 passed; 0 failed 
+21:46:48 off fh test result: ok. 7 passed; 0 failed 
+21:48:48 off g1 test result: ok. 5 passed; 0 failed 
+21:49:18 on bench DIGEST terrain=3656d9253a701518 civ=0d494bae12c38067 settlements=46 ways=67 gpu_stages_used=[] test result: ok. 1 passed; 0 failed 
+21:49:48 on gpu DIGEST terrain=92263429a11864e6 civ=28e238d7b30d1603 settlements=45 ways=61 gpu_stages_used=["plate_assignment", "base_field_blur"] test result: ok. 1 passed; 0 failed 
+21:50:17 on planet DIGEST terrain=a0e150a7df257a30 civ=009441c1bdcc4e8b settlements=49 ways=73 gpu_stages_used=[] test result: ok. 1 passed; 0 failed 
+21:50:43 on lod digest-of-digests 4207cf25c14503fc test result: ok. 1 passed; 0 failed 
+21:50:48 on export digest-of-digests 5b3b227ee250afb5 over 12 artifacts test result: ok. 1 passed; 0 failed 
+21:50:50 on info digest-of-digests 6744e633f182a2f8 over 96 tiles (levels [3, 5, 7]) test result: ok. 1 passed; 0 failed 
+21:51:15 on world test result: ok. 1 passed; 0 failed 
+21:53:42 on fh test result: FAILED. 6 passed; 1 failed 
+21:55:48 on g1 test result: FAILED. 3 passed; 2 failed 
+21:56:21 g bench DIGEST terrain=d9e37b7513630150 civ=8dfa7568b1f6b8a5 settlements=44 ways=63 gpu_stages_used=[] test result: ok. 1 passed; 0 failed 
+21:56:59 g planet DIGEST terrain=4299426ce8463beb civ=8c7e6871e63c2e9c settlements=52 ways=77 gpu_stages_used=[] test result: ok. 1 passed; 0 failed 
+21:57:26 g lod digest-of-digests 1fe342d7f6ac4cf9 test result: ok. 1 passed; 0 failed 
+21:58:05 g world test result: ok. 1 passed; 0 failed 
+21:59:16 b bench DIGEST terrain=ec7ff75109d79f8b civ=3499ace52b976ee2 settlements=45 ways=65 gpu_stages_used=[] test result: ok. 1 passed; 0 failed 
+21:59:49 b planet DIGEST terrain=818522e381fc3e1d civ=2e8bab7378c8bdc7 settlements=52 ways=76 gpu_stages_used=[] test result: ok. 1 passed; 0 failed 
+22:00:14 b lod digest-of-digests b94d6b6f1834be13 test result: ok. 1 passed; 0 failed 
+22:00:39 b world test result: ok. 1 passed; 0 failed 
+22:01:09 r bench DIGEST terrain=497ed02ddc9fcb5f civ=b062bd87a8e802d7 settlements=47 ways=69 gpu_stages_used=[] test result: ok. 1 passed; 0 failed 
+22:01:38 r planet DIGEST terrain=17b3cd2ee56a27e3 civ=9b84c470b92a589c settlements=47 ways=67 gpu_stages_used=[] test result: ok. 1 passed; 0 failed 
+22:02:04 r lod digest-of-digests 296c00d982b043e5 test result: ok. 1 passed; 0 failed 
+22:02:31 r world test result: ok. 1 passed; 0 failed 
+22:03:01 c bench DIGEST terrain=497ed02ddc9fcb5f civ=6d83c248aadf3130 settlements=45 ways=65 gpu_stages_used=[] test result: ok. 1 passed; 0 failed 
+22:03:32 c planet DIGEST terrain=17b3cd2ee56a27e3 civ=ee0ceb94b94db41b settlements=52 ways=76 gpu_stages_used=[] test result: ok. 1 passed; 0 failed 
+22:03:58 c lod digest-of-digests 7d53bc414eef823a test result: ok. 1 passed; 0 failed 
+22:04:23 c world test result: ok. 1 passed; 0 failed 
+22:24:35 on coast test result: ok. 1 passed; 0 failed 
+22:41:27 off coast test result: ok. 1 passed; 0 failed 

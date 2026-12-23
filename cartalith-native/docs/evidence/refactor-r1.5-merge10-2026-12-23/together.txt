@@ -1,0 +1,21 @@
+SW2|arch24601|floor under the sea|9153 cells|Andesite 100.0 %
+SW2|arch24601|inside the rim, land|1737 cells|Andesite 100.0 %
+SW2|arch24601|rim and flank to 0.4|2152 cells|Andesite 97.5 %, Tuff / volcaniclastic 2.5 %
+SW2|arch24601|all other land|398058 cells|Andesite 2.7 %, Granite / granitoid 58.1 %, Oceanic basalt 0.0 %, Sandstone 31.8 %, Schist / slate 1.1 %, Shale / mudstone 0.3 %, Tuff / volcaniclastic 6.0 %
+SW2|arch24601|towns 38|on the column true|rock is not the panel's 0|the old label named another 37|in water 0
+SW2|isl8|floor under the sea|5264 cells|Andesite 100.0 %
+SW2|isl8|inside the rim, land|2403 cells|Andesite 100.0 %
+SW2|isl8|rim and flank to 0.4|3104 cells|Andesite 99.7 %, Tuff / volcaniclastic 0.3 %
+SW2|isl8|all other land|146471 cells|Andesite 1.5 %, Gneiss 11.3 %, Granite / granitoid 24.8 %, Limestone 8.4 %, Oceanic basalt 0.0 %, Sandstone 41.0 %, Schist / slate 8.5 %, Shale / mudstone 4.3 %, Tuff / volcaniclastic 0.3 %
+SW2|isl8|towns 22|on the column true|rock is not the panel's 0|the old label named another 16|in water 0
+SW2|m150|floor under the sea|515 cells|Andesite 100.0 %
+SW2|m150|inside the rim, land|9665 cells|Andesite 100.0 %
+SW2|m150|rim and flank to 0.4|16736 cells|Andesite 86.5 %, Tuff / volcaniclastic 13.5 %
+SW2|m150|all other land|2067788 cells|Andesite 0.5 %, Gneiss 19.3 %, Granite / granitoid 1.9 %, Limestone 3.4 %, Oceanic basalt 0.0 %, Sandstone 28.2 %, Schist / slate 28.0 %, Shale / mudstone 15.8 %, Tuff / volcaniclastic 3.0 %
+SW2|m150|towns 42|on the column true|rock is not the panel's 0|the old label named another 31|in water 0
+SW2|p9001|floor under the sea|0 cells|
+SW2|p9001|inside the rim, land|1 cells|Andesite 100.0 %
+SW2|p9001|rim and flank to 0.4|1 cells|Andesite 100.0 %
+SW2|p9001|all other land|629462 cells|Andesite 0.0 %, Gneiss 15.3 %, Granite / granitoid 10.0 %, Limestone 25.4 %, Oceanic basalt 0.8 %, Sandstone 14.3 %, Schist / slate 4.7 %, Shale / mudstone 29.5 %, Tuff / volcaniclastic 0.0 %
+SW2|p9001|towns 56|on the column true|rock is not the panel's 0|the old label named another 39|in water 0
+SW2|line|0 calderas over the date line on 60 planets

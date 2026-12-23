@@ -1,0 +1,10 @@
+the populated project of 2026-12-21 | 51 members, the same after opening 49 | other: ['params.json', 'annotations/measurements.json']
+    rasters/heightmap.delta-shuffled.f32 after generating again the same: False
+    old rock_column: absent
+    opened rock_column: absent
+    again rock_column: True
+the project of 2026-09-24 | 20 members, the same after opening 8 | other: ['project.json', 'params.json', 'rasters/heightmap.shuffled.f32', 'rasters/temperature.shuffled.f32', 'rasters/rainfall.shuffled.f32', 'rasters/volcanic_field.shuffled.f32', 'rasters/impact_field.shuffled.f32', 'rasters/agrarian_density.shuffled.f32', 'rasters/provinces.shuffled.i32', 'rasters/territory.shuffled.i32', 'appearance.json', 'entities/settlements.json']
+    rasters/heightmap.shuffled.f32 after generating again the same: False
+    old rock_column: absent
+    opened rock_column: absent
+    again rock_column: absent

@@ -1,0 +1,14 @@
+off EA default governments: ordered 290 unordered 0 empty 10 (non-empty 290); standing verdicts within 145 above 10 below 135; E > 1 on 118; field capped 12; unordered on 0 worlds []
+off EA sweep subsistence: ordered 290 of 290 (empty 10), standing within 280 above 10 below 0, mobilization within 216 above 45 below 29, field capped 12, hash 0x26b676a6ec88d591
+off EA sweep traditionalAgrarian: ordered 290 of 290 (empty 10), standing within 145 above 10 below 135, mobilization within 209 above 0 below 81, field capped 12, hash 0x528ed9e63f5b9b21
+off EA sweep advancedAgrarian: ordered 290 of 290 (empty 10), standing within 170 above 0 below 120, mobilization within 254 above 3 below 33, field capped 12, hash 0x11fc3ac1ffea1f17
+off EA sweep improvedAgrarian: ordered 290 of 290 (empty 10), standing within 164 above 9 below 117, mobilization within 290 above 0 below 0, field capped 12, hash 0x642417b15e16493d
+off EA sweep earlyIndustrial: ordered 290 of 290 (empty 10), standing within 147 above 10 below 133, mobilization within 25 above 0 below 265, field capped 46, hash 0x57da0efe1c56a573
+off EA sweep industrial: ordered 290 of 290 (empty 10), standing within 252 above 0 below 38, mobilization within 290 above 0 below 0, field capped 59, hash 0x507690e29f94b08c
+on EA default governments: ordered 290 unordered 0 empty 10 (non-empty 290); standing verdicts within 141 above 10 below 139; E > 1 on 109; field capped 9; unordered on 0 worlds []
+on EA sweep subsistence: ordered 290 of 290 (empty 10), standing within 280 above 10 below 0, mobilization within 209 above 44 below 37, field capped 9, hash 0x01124d53a16c276a
+on EA sweep traditionalAgrarian: ordered 290 of 290 (empty 10), standing within 141 above 10 below 139, mobilization within 204 above 2 below 84, field capped 9, hash 0x30c57fb85b0b73e0
+on EA sweep advancedAgrarian: ordered 290 of 290 (empty 10), standing within 172 above 0 below 118, mobilization within 249 above 4 below 37, field capped 9, hash 0x75b63f32f1afa1bb
+on EA sweep improvedAgrarian: ordered 290 of 290 (empty 10), standing within 162 above 7 below 121, mobilization within 290 above 0 below 0, field capped 9, hash 0xf2e64198b0b37af2
+on EA sweep earlyIndustrial: ordered 290 of 290 (empty 10), standing within 144 above 10 below 136, mobilization within 26 above 0 below 264, field capped 41, hash 0x8511a257d0a1bedb
+on EA sweep industrial: ordered 290 of 290 (empty 10), standing within 247 above 2 below 41, mobilization within 288 above 2 below 0, field capped 46, hash 0x92c68adbed558a10

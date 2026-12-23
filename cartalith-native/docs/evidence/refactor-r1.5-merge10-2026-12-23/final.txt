@@ -1,0 +1,10 @@
+21:57:47 HEAD d982ea3c3
+22:10:49 suite par_test: OK  passed 7878  failed 0  ignored 258  binaries 90  wall 780s  (workers 1, threads 3/3)  doctests 1 passed / 0 failed / 2 ignored (19 runs) 
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 75.44s
+switch app_defaults: > WorldParams.causal_tail: true > WorldParams.rebound_lifts_beds: true > WorldParams.geology_cover: true > WorldParams.seam_fit: true > WorldParams.largest_sea_open: true > WorldParams.collapse_below_sea: true > WorldParams.volc: VolcanismParams.age_weathering: true > WorldParams.crater: CraterParams.own_age: true > WorldParams.civ: CivParams.rock_column: true 
+switch engine_defaults: > WorldParams.causal_tail: false > WorldParams.rebound_lifts_beds: false > WorldParams.geology_cover: false > WorldParams.seam_fit: false > WorldParams.largest_sea_open: false > WorldParams.collapse_below_sea: false > WorldParams.volc: VolcanismParams.age_weathering: false > WorldParams.crater: CraterParams.own_age: false > WorldParams.civ: CivParams.rock_column: false 
+switch not_offered: > gen.causal_tail > crater.own_age > volc.age_weathering > gen.seam_fit > gen.largest_sea_open > gen.geology_cover > gen.rebound_lifts_beds > gen.collapse_below_sea > civ.rock_column 
+switch params_table_get: > gen.causal_tail|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|ma > gen.seam_fit|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1 > gen.largest_sea_open|app=Bool(true)|engine=Bool(false)|kind=Bool|min > gen.geology_cover|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0| > gen.rebound_lifts_beds|app=Bool(true)|engine=Bool(false)|kind=Bool|m > gen.collapse_below_sea|app=Bool(true)|engine=Bool(false)|kind=Bool|m > volc.age_weathering|app=Bool(true)|engine=Bool(false)|kind=Bool|min= > crater.own_age|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max > civ.rock_column|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|ma 
+22:14:28 clippy 0 923
+FINAL
