@@ -6,6 +6,8 @@ quick release build, 1 024 cells round unless said. No source file is changed he
 **MERGE, with the switch off.** It moves nothing. Switched on, the date line is an ordinary column: over 50 planets it steps 0.88 times as much as the others, before 5.3 times.
 Two things should follow, neither at the size of today's planets: findings 1 and 2.
 
+**Recheck of the five commits after it: MERGE too.** Both findings are cured: section 11. The trial merge with C-8 is green: section 12.
+
 ## 1. Findings
 
 | # | How bad | What |
@@ -132,3 +134,80 @@ region; the caldera and the lumps in the disc test, which today stamps smooth co
 - Whether goldens turn red with the switch on in the defaults (D-2): not repeated.
 - Real planets of 8 192 cells and more: finding 1 is measured on smaller planets with the same size of cell.
 - The app's own drawing: the pictures are judged from the builder's sheets.
+
+## 11. Recheck of the five commits after it (`7d6a9e5f8` to `fe3d6a9fa`)
+
+**MERGE, with the switch off.** Findings 1 to 3 of section 1 are cured, by my own cases. Nothing is cut twice that matters. With the switch off exactly two answers change, and on planets as the app makes them neither occurs: 150 planets, 50 of them again at 2 048 cells, 173 of the 200 really turned.
+
+**The river valley** (`valley_recheck.txt`, `rivers.txt`, `tiny.txt`). Step at the line over elsewhere, beside rivers, 12 planets of 512 cells round, switch on:
+
+| Cell | Today's order: before > now | Causal order: before > now |
+|---|---|---|
+| 0.59 km | 4.31 > **1.06** | 3.20 > **1.49** |
+| 0.29 km | 7.12 > **0.91** | 5.90 > **0.94** |
+| 0.12 km | 27.6 > **1.32** | 26.6 > **1.34** |
+
+- **Special rivers, 96 cases:** along the line in one column, along it from side to side, over it and back, over it by corners, two tributaries joining from both sides, a mouth on it (straight and over a corner), a lake on it; each with
+  both rules and six widths. Every one is, bit for bit and with every cell cut as often, the same river 24 columns inland. The control (cut off at the line) differs in 64 of the 96; the other 32 are valleys too narrow to reach over.
+- **A planet narrower than its valley:** the widest valley is about 47 cells to each side at 60 km round and 70 at 5 km, on any grid. So a disc can meet itself only on a grid of about 140 columns or fewer. There a cell is cut twice by one disc:
+  no difference on 128 columns and more, at most 1.5 m in one or two cells on 64 columns. No cell goes missing, no step is infinite, no time is lost. Not worth a line of code.
+
+**The volcano's owner** (`far_half_recheck.txt`, `turned_*.txt`):
+
+| 50 worlds of 800 km round, 60 volcanoes | Before | Now |
+|---|---|---|
+| Cells of the far side without an owner | 10 033 of 11 405 | **0 of 11 405** |
+| Andesite in arc cores there | 0 of 212 | **211 of 212** (near side 6 159 of 6 192) |
+
+- **"Judged by its own marks" holds.** 230 planets made with the switch and the ageing off: 46 volcanoes reach the edge, **none** is taken for a whole one. With ageing on, 100 more: of 77 only the 8 domes and maars, which are whole. Saved and reopened
+  (41 planets, through the real writer and reader): the same answer in every number. Turned: nothing is dropped that was kept.
+- **With the switch on** (`touching.txt`, 50 worlds, 67 volcanoes at the edge, and 74 with ageing): every stamped volcano with a cell beyond the edge is recognised, and none of its cells there lacks its mark. The 12 that are not have no
+  cell beyond it; they still leave the table when the planet is turned, as the builder says. **Left, low:** a flood basalt over the line (7) still ends there in colour and rock, as today; the builder's list does not name it.
+
+**With the switch off: what changes.** Both changes are real, and I found no third: ten worlds against my own records (4 033 lines: fields, places, roads, lanes, 13 layers) are identical, and every other reader asks the switch or the same marks.
+A volcano that owns its far half gives that ground its colour, its name in the Sample panel and its landmark text; no height changes.
+
+| | Planets | Volcanoes | With a volcano known on both sides now | Cells whose volcano changes | Of these on land |
+|---|---|---|---|---|---|
+| **(a) Turned, the app's settings, 1 024 cells** | 150 (130 turned) | 3 578 | **0** | **0** | **0** |
+| (a) the same, 2 048 cells | 50 (43 turned) | 1 200 | **0** | **0** | **0** |
+| (a) forced: 800 km round, 60 volcanoes | 30 (26 turned) | 1 819 | 18 planets, 36 volcanoes | 3 992 (0.1 %) | 434, on 4 planets |
+| **(b) Ageing on, not turned, the app's settings** | 50 | 1 178 | **0** | **0** | **0** |
+| (b) forced: 800 km round, 60 volcanoes | 50 | 3 070 | 8 domes and maars | 18 | 18 |
+
+- **"A cone under water" is nearly but not quite right.** The edge goes to the column with the least land, which can still cross an island: on the small planets 24 of the 36 have their centre on land. Of the 200 ordinary runs four had small cones at the new edge, some on an island, and
+  none reached a cell beyond it.
+- Both changes put right what was wrong (half a volcano without its colour). Volcano ageing is itself off in the app.
+
+**Imported planets' arcs:** 6 to 23 times on seven of eight > **0.02 to 2.1**, as made and turned; the eighth has no arc near. Heights untouched. One of the eight still has rock 27 times as steep there: a plate's edge lies exactly on the line, as in section 5.
+
+**Mutants** (`mutants3.txt`, `tools/mut3.py`; the control is green):
+
+| Mutant | |
+|---|---|
+| Only the graded carve stops at the line | KILLED |
+| The tiles, the export session, the Sample panel and the crater lake's pattern, all four without the far half | **SURVIVED** (2 532 tests) |
+| The landmark text does not know the far half, nor a lake in it | **SURVIVED** |
+| A dome or a maar over the line owns its near half only: **change (b)** | **SURVIVED** |
+| With the switch off, the turn keeps the volcanoes that the old edge cut off | **SURVIVED** |
+| With the switch off, every planet cuts its valleys, or dries its craters, over the line | **SURVIVED** the engine's tests for the seam, the carve and the craters; whether a gate's record of a planet catches it was not tried |
+| A region reads the switch in the river carve | **SURVIVED**: the region's test makes no rivers |
+| Half the mark is enough to stand over the line; a flood basalt owns ground there | **SURVIVED** |
+| A bucket of the index is named twice | survived, and costs only time |
+
+The code is right in each of these places, by reading and by the runs above. **Wanted at the switch-on, not before:** rivers and dry craters in the region's test, one off-planet record for both, a dome in the owner's test, one test through `LodSnapshot`.
+
+## 12. The trial merge `r1.5-merge4` (not pushed)
+
+`c5bb7b95e` + `r1.5-lc32` (`fe3d6a9fa`) + `r1.5-c8` (`e45e4ca6d`), head `f7324c8d5`. All switches off.
+
+- **Conflicts:** none with `r1.5-lc32`; one file with `r1.5-c8`, `cartalith-engine/src/lib.rs`, twice the same: each lane adds a field after `WorldParams::causal_tail` and its default. Both kept, `rebound_lifts_beds` then `seam_fit`.
+- **Nothing else to join by hand:** `build_geology` and `stages/carve.rs` merge by themselves; `r1.5-lc32` adds no call of `compute_civilisation` and no line to a file under the line ratchet, so C-8's numbers in `layering.rs` stand.
+
+| Gate on the merged tree | |
+|---|---|
+| Full workspace suite, once | **7 801 passed, 0 failed**, 257 ignored, 89 binaries, doctests 1 / 0 / 2 |
+| GT-bench, CPU | `terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235`: equal |
+| GT-world, by line name | 1 883 lines. LC-32's 1 862 and C-8's 1 876 all present and equal; the rest are the other lane's new parameters, 7 lines each |
+
+**Not run in this recheck:** clippy, GT-coast, GT-save, GT-switch, the graphics card, a window, a device, timing; both switches on together. The far half in the tiles and the export session is read, not measured.

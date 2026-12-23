@@ -19,10 +19,8 @@ fn lcv_hold(v: f64) -> f64 {
     match k.as_str() { "store" => { s.0.push(v); v } "use" => { s.1 += 1; s.0.get(s.1 - 1).copied().unwrap_or(v) } _ => v }
 }
 '''),(G,'\n#[cfg(test)]\n#[path = "C:/cw/lcv/lcv.rs"]\nmod lcv;\n')]
-H=W+'cartalith-hydrology/src/lib.rs'
-P+=[(H,'            let x0 = (px as i64 - r).max(0) as usize;\n            let x1 = (px as i64 + r).min(w as i64 - 1) as usize;','            let over = world && std::env::var_os("LCV_VALLEY").is_some();\n            let x0 = if over { px as i64 - r } else { (px as i64 - r).max(0) };\n            let x1 = if over { px as i64 + r } else { (px as i64 + r).min(w as i64 - 1) };'),
- (H,'                for x in x0..=x1 {\n                    // `Math.hypot`, for the reason','                for at in x0..=x1 {\n                    let x = at.rem_euclid(w as i64) as usize;\n                    // `Math.hypot`, for the reason'),
- (H,"gives at the same line.\n                    let d = js_hypot(x as f64 - px as f64","gives at the same line.\n                    let d = js_hypot(at as f64 - px as f64")]
+P+=[(W+'cartalith-engine/src/stages/carve.rs','    let mut rmask = vec![0u8; gw * gh];\n','    if std::env::var_os("LCV_HW").is_some() { println!("HALF|gw {gw}|km {}|widest valley {:.2} cells", p.map_width_km, half_ws.iter().cloned().fold(0f64, f64::max)); }\n    let mut rmask = vec![0u8; gw * gh];\n')]
+P+=[(W+'cartalith-hydrology/src/lib.rs','            let r = half_w.ceil() as i64;\n            let y0 = (py as i64 - r).max(0) as usize;\n            let y1 = (py as i64 + r).min(h as i64 - 1) as usize;\n            for y in y0..=y1 {\n                // `at`','            let r = half_w.ceil() as i64;\n            let y0 = (py as i64 - r).max(0) as usize;\n            let y1 = (py as i64 + r).min(h as i64 - 1) as usize;\n            let r = if disc_wraps && std::env::var_os("LCV_ONCE").is_some() { r.min((w as i64 - 1) / 2) } else { r };\n            for y in y0..=y1 {\n                // `at`')]
 if TR:
     P=P[:2]+[(ST,'impl TraceValue for [f32] {\n    fn trace_value(&self) -> String {\n','impl TraceValue for [f32] {\n    fn trace_value(&self) -> String {\n        if let Some(s) = lcv_step(self) { return s; }\n')]
     A=[A[1],(ST,'''
