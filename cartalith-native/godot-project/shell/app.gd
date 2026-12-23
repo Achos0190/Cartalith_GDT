@@ -3706,6 +3706,7 @@ func _wire_selection() -> void:
 	bridge.world_about_to_move.connect(_bookmarks_to_ids)
 	bridge.world_turned.connect(_on_world_turned)
 	bridge.generation_finished.connect(_after_run)
+	bridge.labels_generated.connect(_after_labels)
 	## PC-10: a notice about a stored arrangement this build could not use, once the shell is drawn.
 	_context_panel_notice.call_deferred()
 	## Ruling AL: a landmark click, fanned out the same way. Emitted after
@@ -5577,10 +5578,17 @@ func _put_on_map(id: int) -> String:
 	set_status("hint", "The settlement is back on the map. Roads and borders follow with CIVIL ▸ Settlements ▸ Recompute civilisation.", "text_ghost")
 	return ""
 
+## A kept run has just ended and its labelling pass has not run yet. The edits of lake labels that wait are known only when
+## it does (`EngineBridge.labels_generated`; the pass waits for the town markers' table, so it is later than any fixed number
+## of frames), so the list is looked at once more then. Cleared by the next run's end and by that look.
+var _waiting_after_labels := false
+
 ## The end of every run, for the user's own work: a failed one that left it waiting asks what now, one that kept it says
-## what did not fit. Two frames later, because the labelling pass that runs on the same signal adds rows.
+## what did not fit. Two frames later, because the labelling pass that runs on the same signal adds rows; the lake edits come
+## with the pass itself (`_after_labels`).
 func _after_run(ok: bool) -> void:
 	_bookmarks_to_rows()
+	_waiting_after_labels = false
 	if bridge.regenerate_held():   # the waiting list ended with the world (`RightDock`, on `world_loaded`)
 		RegenerateCards.failed(self, bridge.regenerate_again)
 		return
@@ -5589,14 +5597,29 @@ func _after_run(ok: bool) -> void:
 			_waiting_seen.clear()
 			right_dock_ctrl.close_waiting_list()
 		return
+	_waiting_after_labels = true
 	for i in 2:
 		await get_tree().process_frame
 	if bridge.generating or not bridge.has_world:
 		return
-	var rows := RegenerateCards.shown_rows(bridge.regenerate_unfitted())
 	bridge.waiting_changed.emit()
+	_look_at_waiting(true)
+
+## The labelling pass of a kept run has run: the lake edits that wait are in the engine's rows now. Looks again, as
+## `_after_run` did, but never closes a list the first look opened for the other rows.
+func _after_labels() -> void:
+	if not _waiting_after_labels or bridge.generating or not bridge.has_world:
+		return
+	_waiting_after_labels = false
+	_look_at_waiting(false)
+
+## Says what waits in the status line and opens the list when a row is new to it (`_waiting_seen`). With nothing waiting it
+## closes the list when `close_if_empty`.
+func _look_at_waiting(close_if_empty: bool) -> void:
+	var rows := RegenerateCards.shown_rows(bridge.regenerate_unfitted())
 	if rows.is_empty():
-		right_dock_ctrl.close_waiting_list()
+		if close_if_empty:
+			right_dock_ctrl.close_waiting_list()
 		return
 	set_status("hint", RegenerateCards.summary(rows), "accent")
 	if rows.any(func(r): return not _waiting_seen.has(RegenerateCards.seen_key(r))):
