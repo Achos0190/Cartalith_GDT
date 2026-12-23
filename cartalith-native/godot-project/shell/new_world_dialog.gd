@@ -61,7 +61,7 @@ const SIZE_DEFAULT_INDEX := 1
 const ASPECT_PRESETS: Array = [
 	{"label": "2:1 · equirectangular", "ratio": 2.0},
 	{"label": "16:9 · widescreen", "ratio": 16.0 / 9.0},
-	{"label": "1.5625:1 · reference region frame", "ratio": 1.5625},
+	{"label": "1.5625:1 · standard region", "ratio": 1.5625},
 	{"label": "4:3 · classic landscape", "ratio": 4.0 / 3.0},
 	{"label": "1:1 · square", "ratio": 1.0},
 	{"label": "3:4 · portrait", "ratio": 0.75},
@@ -115,7 +115,7 @@ const DEGENERATE_ASPECT := 16.0 ## Past this, the coarse weather grid loses almo
 ## the call site because there are two call sites: the desktop and tablet form
 ## folds them into one line with both as its tooltip (NWP-3), and §6.7's phone
 ## card carries them inside itself in full.
-const NOTE_CREATION_ONLY := "Creation-time only. Extent, resolution and archetype reallocate every field in the pipeline, so changing them later means a fresh Create, not a live edit — the reference itself refuses to make width mid-project editable for the same reason."
+const NOTE_CREATION_ONLY := "Set when the world is made. To change the size, resolution or kind of world later, make a new world."
 ## Second advisory (see `NOTE_CREATION_ONLY`): says Create leaves Look, NPR, ramps and presets alone. Shown in full on the phone card and as half of the desktop advisory tooltip.
 const NOTE_APPEARANCE_KEPT := "Your appearance settings are kept. Look, NPR, ramps and any saved preset are not part of a world, so Create changes the terrain and leaves the map's style exactly as you have it."
 
@@ -177,10 +177,10 @@ const PHONE_ACTION_FS := 11
 const PHONE_ACTION_TRACKING := 1  ## Whole-pixel stand-in for `.14em` tracking, passed to `DccTheme.mono()` (see the block above).
 
 ## Advisory shown under the Extent picker in Region mode.
-const EXTENT_NOTE_REGION := "Region — a framed area of a world. The map's north and south edge latitudes are set in the Climate stage. X does not wrap. Any aspect ratio is physically fine here."
+const EXTENT_NOTE_REGION := "Region: a part of a world. Set the latitudes of its north and south edges under Climate. The west and east edges do not join. Any shape will do."
 ## Advisory shown under the Extent picker in World mode; it suggests 2:1 and
 ## explains why without locking anything (see `_update_extent_state`).
-const EXTENT_NOTE_WORLD := "Whole world -- a seamless equirectangular sheet: X wraps a full 360° of longitude and Y spans 180° of latitude, pole to pole. 2:1 is the ratio that keeps the graticule true; anything else stretches it against the terrain. Advisory, not enforced -- pick any size you want."
+const EXTENT_NOTE_WORLD := "A whole world is twice as wide as it is high. Other sizes stretch the map."
 
 ## `earth`/`supercontinent`/… (`bridge.archetypes()`) with the reference's own
 ## friendlier names -- a display concern, so it lives here rather than in Rust.
@@ -334,7 +334,7 @@ var lake_balance_check: CheckBox
 ## `_refresh_rules_notice`); hidden when it changes none. Built in `_build()` on every form.
 var rules_notice_label: Label
 ## The notice's hover text: why Create changes them, and what survives (a rule set this session).
-const RULES_NOTICE_TOOLTIP := "A new world is made by the current generation rules. Opening a world made by an older version, or saved with a rule switched off, loads its own rules so it regenerates exactly as it was saved, and Create puts them back to the current ones. A rule you set yourself this session (in the WORLD dock's generation stages, or this window's Lake water balance box) is kept. Regenerating the open world at its own seed keeps its rules."
+const RULES_NOTICE_TOOLTIP := "A new world uses the current rules, unless you changed a rule yourself in this session. A world you open keeps the rules it was made with."
 ## The Recovery phase picker (names from `get_recovery_phase_names()`); its handler writes `_recovery_phase`.
 var recovery_input: OptionButton
 ## The Base technology dropdown (`civ.base_ag_tech`), built in `_build_tech_row`; null when the extension lacks the parameter.
@@ -740,7 +740,7 @@ func _build(body: VBoxContainer, left: VBoxContainer) -> void:
 	var seed_sec := DccWidgets.section(seed_parent, "Seed")
 	seed_input = DccWidgets.number(seed_sec, "Seed", 0, SEED_MAX, 1, randi() % 1000000,
 		_on_seed_changed,
-		"Integer seed. The same seed and settings reproduce the same world. Capped at %s, not the full 32-bit range -- see SEED_MAX's own comment." % [SEED_MAX])
+		"A whole number, up to %s. The same seed and settings give the same world." % [SEED_MAX])
 	## **The dirty flag's one source of truth.** Measured
 	## (`_seedcommit_probe.gd`'s SIGNAL DIAGNOSTIC section) rather than
 	## assumed from the class reference: a real keystroke landing in this
@@ -775,7 +775,7 @@ func _build(body: VBoxContainer, left: VBoxContainer) -> void:
 	var extent_sec := DccWidgets.section(hidden, "Extent")
 	extent_input = DccWidgets.choice(extent_sec, "Extent", ["Region", "Whole world"],
 		1 if bool(bridge.param_get("world")) else 0, _on_extent_selected,
-		"Reference control #extentSeg. Region = a framed area with user-set latitudes; Whole world = a seamless equirectangular sheet with toroidal X wrap.")
+		"Region is a part of a planet, with the latitudes you choose. Whole world is the entire planet, joined at the left and right edges.")
 	var chips_sec := _build_extent_chips(card)
 	## The extent note: under the chips on desktop and tablet; on a phone it
 	## stays where it was (hidden), the chips carrying it as their tooltip.
@@ -837,7 +837,7 @@ func _build(body: VBoxContainer, left: VBoxContainer) -> void:
 	size_labels.append("Custom")
 	size_preset_input = DccWidgets.choice(size_sec, "Map width", size_labels, SIZE_DEFAULT_INDEX,
 		_on_size_preset_selected,
-		"Real-world width of the map. Creation-time only, same as the reference: changing it silently rescales every derived distance, grade, route length and settlement spacing.")
+		"How wide the map is in reality. Distances, slopes and the spacing of settlements follow from it, so it cannot be changed later.")
 	width_input = DccWidgets.number(size_sec, "Width (km)", 1.0, 100000.0, 1.0, float(SIZE_PRESETS[SIZE_DEFAULT_INDEX]["km"]),
 		func(_v: float):
 			if not _restoring:
@@ -861,7 +861,7 @@ func _build(body: VBoxContainer, left: VBoxContainer) -> void:
 	## (proposal §4.1), so a resolution change redraws.
 	resolution_input = DccWidgets.choice(size_sec, "Resolution", res_labels, RESOLUTION_DEFAULT_INDEX,
 		_on_resolution_selected,
-		"The reference's own 512/1K/2K/4K/8K segment. Sets the grid WIDTH only; grid height follows below.")
+		"How many cells wide the map is. More cells give more detail and take longer.")
 	grid_w_input = DccWidgets.number(grid_sec, "Grid columns", GRID_MIN, GRID_MAX, 1,
 		RESOLUTION_PRESETS[RESOLUTION_DEFAULT_INDEX], func(_v: float): _refresh_dimensions())
 
@@ -871,13 +871,13 @@ func _build(body: VBoxContainer, left: VBoxContainer) -> void:
 	aspect_labels.append("Custom")
 	aspect_input = DccWidgets.choice(grid_sec, "Aspect", aspect_labels, ASPECT_DEFAULT_INDEX,
 		func(_i: int): _refresh_dimensions(),
-		"The frame's width:height. The reference has no aspect control -- it hardcodes 2:1 in world mode and 1.5625:1 otherwise; both are here by name.")
+		"The shape of the map: width against height.")
 	## Set only at creation time, not saved as an editable setting afterwards:
 	## it is a call argument to the engine's `generate_sized()`, not a stored
 	## parameter.
 	grid_h_input = DccWidgets.number(grid_sec, "Grid rows", GRID_MIN, GRID_MAX, 1, 1311,
 		_on_grid_h_changed,
-		"Fixed once the world is created. Changing it reallocates every field the generator produces, so it can only be set here, not edited afterwards.")
+		"This cannot be changed after the world is made.")
 
 	_build_derived_panel(size_sec)
 	dimension_warning_label = DccWidgets.note(size_sec, "")
@@ -907,9 +907,9 @@ func _build(body: VBoxContainer, left: VBoxContainer) -> void:
 	for name in _archetype_names:
 		archetype_labels.append(String(ARCHETYPE_LABELS.get(String(name), String(name).capitalize())))
 	archetype_input = DccWidgets.choice(struct_sec, "Archetype", archetype_labels, 0, _on_archetype_selected,
-		"Reference ARCHETYPES. Choosing one applies its continentality/fragmentation/tectonic-energy/ocean-depth/hotspot-density preset immediately and routes Create through generate_world_structure_sized instead of the plain path.")
+		"The kind of world: how large and how broken up the land is, how active the plates are, how deep the sea is and how many volcanoes there are.")
 	DccWidgets.note(struct_sec,
-		"The five dials that preset sets -- continentality, fragmentation, tectonic energy, ocean depth, hotspot density -- live in the WORLD dock ▸ Generate ▸ 03 World structure, editable there after Create.")
+		"You can change these five settings later in the WORLD dock ▸ Planet ▸ 03 World structure.")
 
 	_build_auto_populate(card)
 	## Owner report 2026-11-13: *"the option for the amount of plates or the world presets such as how much villages and how the
@@ -927,13 +927,13 @@ func _build(body: VBoxContainer, left: VBoxContainer) -> void:
 	var gen_sec := DccWidgets.section(card if _phone else rest, "Generation")
 	metropolis_check = DccWidgets.toggle(gen_sec, "Imperial-seat tier (metropolis ★)", false,
 		func(v: bool): _metropolis = v,
-		"Reference civMetropolisChk, default off. After the road network is scored, promotes up to three capitals that are both dominant trade hubs (normalised betweenness >= 0.85) and seats of a large polity (>= 6 settlements) to the metropolis tier -- at most one per faction. Off means auto-populate output is bit-identical to not having the pass at all.")
+		"Lets up to three great capitals grow into a metropolis, one per faction at most. They must be busy trade hubs of a large state.")
 	biome_k_check = DccWidgets.toggle(gen_sec, "Biome carrying-capacity residual", false,
 		func(v: bool): _biome_k = v,
-		"Reference civBiomeKChk, default off. Applies a per-biome disease/climate correction to carrying capacity K -- and, where a cell is a lowland wetland, the wetland residual instead. K feeds settlement suitability and the food-shed ceiling, so turning it on moves where settlements are placed and how large they get. Off short-circuits the whole correction, so output is bit-identical to not having it (the reference's own comment).")
+		"Disease and climate make some biomes support fewer people. This changes where settlements lie and how large they grow.")
 	_build_lake_balance(gen_sec)
 	DccWidgets.note(gen_sec,
-		"Sea level, dynamic lithology, volcanic provinces, terrain wind deflection and ocean currents are live settings, not part of this dialog -- edit them in World ▸ World data (02 Extent & scale), Geology (04 Tectonics, 05 Volcanism & impacts) and Climate (08) before or after Create; Create reads whatever they currently hold.")
+		"Sea level, rock types, volcanoes, wind and ocean currents are in the WORLD dock: Planet (02 Extent & scale), Geology (04 and 05) and Climate (08). Create uses their current values.")
 
 	## Ruling EV, verifier finding 2026-11-13: Create puts every generation rule an
 	## opened save had off (or on) back to this build's, and nothing on screen said
@@ -989,11 +989,11 @@ func _build_settlements_section(card: Control) -> void:
 		recovery_labels = ["Stable"]
 	recovery_input = DccWidgets.choice(sec, "Recovery phase", recovery_labels, 0,
 		func(i: int): _recovery_phase = i,
-		"Reference civRecoveryPhase, default Stable. A world that is still recovering from a collapse runs BELOW its ecological ceiling: every settlement's population is scaled by a fraction drawn inside the phase's band, and a nucleus scaled below the labour its tier needs demotes into its own ruins. Phases I and II also abandon tiny settlements that are neither formerly-urban nor ports. Stable is a strict no-op.")
+		"How far the world has recovered from a collapse. In the early phases settlements are smaller than their land allows, some shrink into their own ruins, and in phases I and II very small ones are abandoned. Stable has no effect.")
 	_build_tech_row(sec)
 	villages_check = DccWidgets.toggle(sec, "Village seeding (additive hamlets)", false,
 		func(v: bool): _villages = v,
-		"Reference civVillagesChk, default off. Seeds an extra tier of hamlets after the main settlement pass.")
+		"Adds small hamlets after the other settlements are placed.")
 	_build_placement_dials(sec)
 
 ## The **Base technology** row, beside the recovery phase: the agricultural-technology level every faction in a new world
@@ -1017,7 +1017,7 @@ func _build_tech_row(parent: Control) -> void:
 	var cur := clampi(int(_param_or_default("civ.base_ag_tech", info)), 0, labels.size() - 1)
 	tech_input = DccWidgets.choice(parent, "Base technology", labels, cur,
 		func(i: int): bridge.param_set("civ.base_ag_tech", i),
-		"How advanced farming is for every faction at the start of the world, from hoe agriculture to industrial. It sets how many people the land can spare from the fields, which feeds the levy and standing army sizes and the trade balances; each faction's own level can still be changed in CIVIL ▸ Factions. Applies when the world is created. The default, Traditional Agrarian, is the reference's own.")
+		"How advanced farming is for every faction at the start, from hoes to machines. It decides how many people can leave the fields, and so the size of armies and the trade. You can change it for each faction in CIVIL ▸ Factions.")
 	tech_input.name = "nw_base_tech"
 
 ## MS-8: the **Auto-populate** section (`MOBILE_SHELL_PROPOSAL.md` section 2.3), built into `card` so it is on the first
@@ -1266,6 +1266,8 @@ func _build_preview(parent: VBoxContainer) -> void:
 	_preview_title = DccTheme.mono_label("", "text_faint", DccTheme.FS_MICRO, 2, true)
 	_preview_title.name = "nw_preview_title"
 	col.add_child(_preview_title)
+	_preview_title.tooltip_text = "A quick sketch of the new world. HEIGHT shows how high the land is, LAND VS OCEAN only where land and sea are."
+	_preview_title.mouse_filter = Control.MOUSE_FILTER_PASS
 
 	## Ruling CE's disclaimer: a bordered caption inside the frame, above the
 	## canvas, wrapping at every width. Not a tooltip -- a tooltip is not on
@@ -1689,7 +1691,7 @@ func _plates_range() -> Vector2i:
 ## 44 dp square on touch, the mockup's 28 x 24 on a pointer desktop.
 func _build_plates_row(parent: VBoxContainer) -> void:
 	var row := DccWidgets._row(parent, "Plates",
-		"How many tectonic plates the world is built from (tect.plates). Auto follows the map width: 6 at 200 km, 14 at 800 km (today's default), 36 at 40 075 km. − and + set it by hand for this dialog; Create writes it into the engine parameter.")
+		"The number of tectonic plates. Auto follows the map width: 6 at 200 km, 14 at 800 km, 36 at 40 075 km. − and + set your own number.")
 	row.name = "nw_plates_row"
 	## Phone: the mockup's phone row label column (`.phone .row>label{flex:0 0
 	## 108px}`), not the shared 132 px: with two 44 dp buttons the 132 px column
@@ -2309,7 +2311,7 @@ func _build_lake_balance(parent: Control) -> void:
 			bridge.param_set("lake_balance", v)
 			## The box is a session choice now, so the rules notice may lose or gain this row.
 			_refresh_rules_notice(),
-		"On, a lake holds water only where the river and rain feeding it cover what its surface evaporates: a basin in dry or hot country shrinks, or is left as a dry playa (a salt flat), and a river-fed basin the rain alone would have left dry becomes a lake. Terrain and rivers are unchanged. Off keeps the reference's rain-only rule, where every pooled basin in wet enough ground is a full lake. A saved world keeps the lakes it was made with.")
+		"On: a lake holds water only where rivers and rain bring more than evaporates, so lakes in dry or hot country shrink or become salt flats. Off: every basin in wet enough land is a full lake. Terrain and rivers do not change, and a saved world keeps its lakes.")
 
 ## The three settlement-placement dials the civ `PARAMS` group added
 ## (`LARGE_ITEM_RULINGS.md`, owner 2026-08-31). Written straight through
@@ -2334,21 +2336,21 @@ func _build_placement_dials(parent: Control) -> void:
 	_factions_spin = DccWidgets.number(parent, "Factions", float(fac.get("min", 0.0)), float(fac.get("max", 24.0)),
 		1.0, _param_or_default("civ.factions", fac),
 		func(v: float): bridge.param_set("civ.factions", int(v)),
-		"How many rival polities settlement placement distributes into. The original carries six. Faction 0 is \"Unclaimed\" and is not counted. 0 is allowed: every settlement then stays loose and, with City-states on, the city-state spheres cover them. Renaming, recolouring and adding factions by hand stays in CIVIL ▸ Factions -- this is only what a fresh placement pass seeds into.")
+		"How many factions the new world starts with. With 0 every settlement stands alone. You can add and change factions later in CIVIL ▸ Factions.")
 	var thr: Dictionary = bridge.param_info("civ.seed_thresh")
 	var thr_row: Dictionary = DccWidgets.slider(parent, "Suitability floor", float(thr.get("min", 0.1)), float(thr.get("max", 0.8)),
 		float(thr.get("step", 0.01)), _param_or_default("civ.seed_thresh", thr), "",
 		func(v: float):
 			if not _dials_syncing:
 				bridge.param_set("civ.seed_thresh", v),
-		"Reference SETTLE_SEED_THRESH, default 0.42. How good a site has to be before anyone settles it at all. Raise it and only the best land is occupied; lower it and marginal ground gets villages. Suitability rarely exceeds 0.8, so the top of this range settles almost nothing.")
+		"How good land must be before people settle it. Higher: only the best land. Lower: villages on poor land too. Near the top almost nobody settles.")
 	var sup: Dictionary = bridge.param_info("civ.seed_suppress_div")
 	var sup_row: Dictionary = DccWidgets.slider(parent, "Packing", float(sup.get("min", 8.0)), float(sup.get("max", 60.0)),
 		float(sup.get("step", 1.0)), _param_or_default("civ.seed_suppress_div", sup), "",
 		func(v: float):
 			if not _dials_syncing:
 				bridge.param_set("civ.seed_suppress_div", v),
-		"How close two settlements may stand. The engine suppresses a new seed within max(6, grid width / this) cells of an existing one, so the reference's default of 22 is a 17-cell radius on a 384-wide grid. Higher packs them tighter; the six-cell floor is what stops a small grid from suppressing nothing.")
+		"How close together settlements may stand. Higher packs them closer.")
 	_thresh_row = thr_row
 	_packing_row = sup_row
 	_build_fixed_counts([thr_row, sup_row], parent)
@@ -2423,7 +2425,7 @@ func _build_fixed_counts(dials: Array, parent: Control) -> void:
 		func(v: bool):
 			bridge.param_set("civ.fixed_counts", v)
 			_refresh_fixed_counts(),
-		"Reference Auto-populate count inputs (Capitals/Cities/Towns/Villages/Hamlets; blank = automatic). On, exactly that many of each tier are placed best-site-first, the suitability floor and packing dials are replaced by the reference's own 0.35 threshold and a spacing derived from the total, and the centrality re-tiering and imperial-seat passes are skipped so the counts hold. A world with fewer viable sites than asked fills the earlier tiers first.")
+		"On: exactly this many settlements of each size are placed, the best places first. If the world has too few good places, the larger settlements go first. Off: the numbers follow from the land.")
 	_count_boxes.clear()
 	for row in COUNT_ROWS:
 		var key: String = row[0]
@@ -2433,7 +2435,7 @@ func _build_fixed_counts(dials: Array, parent: Control) -> void:
 			func(v: float):
 				bridge.param_set(key, int(v))
 				_refresh_fixed_counts(),
-			"Reference %s. Read only while Fixed settlement counts is on." % info.get("reference_control", key)))
+			"How many of these to place. Used only while Fixed settlement counts is on."))
 	_count_note = DccWidgets.note(parent, "")
 	_refresh_fixed_counts()
 
@@ -2456,7 +2458,7 @@ func _refresh_fixed_counts() -> void:
 	if not on:
 		_count_note.text = "Counts off: placement is automatic, from the two dials above."
 	elif total < 1:
-		_count_note.text = "Every count is 0, so placement stays automatic. (The reference refuses an all-zero request outright; here it falls back.)"
+		_count_note.text = "All numbers are 0, so placement stays automatic."
 	else:
 		_count_note.text = "%d settlements requested. Suitability floor and packing are overridden (threshold 0.35, spacing from the total)." % total
 

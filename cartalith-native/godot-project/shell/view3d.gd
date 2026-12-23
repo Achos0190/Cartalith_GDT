@@ -1449,7 +1449,7 @@ func screenshot_3d(path: String, scale: int = SHOT_SCALE, tile_max: int = SHOT_T
 		return {"ok": false, "why": "3D is not drawing terrain"}
 	var wg: Object = _bridge.get("world_gen") if _bridge != null else null
 	if path != "" and (wg == null or not wg.has_method("encode_png_srgb")):
-		return {"ok": false, "why": "this engine build has no WorldGen.encode_png_srgb() (rebuild the extension)"}
+		return {"ok": false, "why": "not available in this version of the app"}
 	_shooting = true
 	_refresh()
 	var full := Vector2i(_sv.size) * maxi(scale, 1)

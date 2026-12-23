@@ -1,0 +1,41 @@
+3931
+1 'stale' | dock world ▸ Generate | nerated with. Rainfall, river flow, settlements, roads and borders go stale until you recompute them.
+1 'mask' | dock world ▸ Generate |  valleys into fjords. See where first with Layers ▸ Hydrology ▸ Fjord mask. The flow of water and the climate are worked out again afterwards; the rivers on the map
+1 'octave' | dock world ▸ Generate [tip] | Hills -- Smooth rolling FBM. Softness blends coarse and fine octaves.
+1 'polity' | dock civilization ▸ Populate [tip] | Open the place editor (name, class, polity, population, economy, traits, history, delete).
+1 'tribal_confederacy' | dock civilization ▸ Military [tip] | Ag-tech traditionalAgrarian · government tribal_confederacy. State capacity 0.15, the term both extraction and professionalisation scale from. Ecolog
+1 'surface texture' | dock cartography ▸ Style [tip] | Fine surface texture over the ground colours.
+1 'derived' | right dock ▸ settlement | No recorded ownership history yet: it is derived from the recorded years (CIVIL ▸ Timeline). Record a year, or run a collapse/recovery sim
+1 'v1' | factions | ~90% farms. The pre-v1.54 default for every faction — unchanged old-save behaviour.
+1 '§4' | city viewer | o the bridge crossing (route convergence). Refs: M-REG-6, lit. review §4.
+1 'generate()' | city viewer | · generate() — the reference's 29 stages in its order, plus this port's wall lots, citadel and courtya
+1 'serde_json' | credits | e dependency: rayon (CPU parallelism), wgpu/naga (GPU compute), serde/serde_json (save format), zip/flate2/crc32fast (the .zip save format), glam (vector math), and the A
+1 'env_filter' | credits | math), and the Android logging path (android_logger, android_log-sys, env_filter). / • [b]godot / gdext[/b] (godot, godot-core, godot-ffi, godot-macros, godot-codegen, go
+1 'android_log' | credits |  .zip save format), glam (vector math), and the Android logging path (android_logger, android_log-sys, env_filter). / • [b]godot / gdext[/b] (godot, godot-core, godot-ffi,
+1 'android_logger' | credits |  .zip save format), glam (vector math), and the Android logging path (android_logger, android_log-sys, env_filter). / • [b]godot / gdext[/b] (godot, godot-core, godot-ffi, go
+1 'synthes' | credits | gert/SimpleHydrology, and Beyer (2015). / • River geometry / drainage synthesis -- Pasternack Lab / RiverBuilder (UC Davis), Genevaux et al. (2013), Galin et al. (2019
+1 'vector' | credits | son (save format), zip/flate2/crc32fast (the .zip save format), glam (vector math), and the Android logging path (android_logger, android_log-sys, env_filter). / • [b
+1 'binding' | credits | godot-core, godot-ffi, godot-macros, godot-codegen, godot-cell, godot-bindings, gdextension-api) -- [b]MPL-2.0[/b] (Mozilla Public License 2.0), a file-level weak-copy
+1 'v2' | about | h v.26.12.21-002 (build a428e01a3099) / Native port of Cartalith Gen1 v2.10. / Godot 4.8-stable (official) · Windows
+1 'rig' | menu @PopupMenu@1732 | Lighting rig defaults for new worlds
+1 'adapter' | menu GpuDevices | at this app always did: automatically use the single fastest graphics adapter. Check a device below to override it.
+2 'flow accumulat' | dock world ▸ Generate | d surface: what they cut into it, and the rivers, lakes, drainage and flow accumulation that come out.
+2 'gradient' | dock cartography ▸ Style [tip] | Gradient map: replace each colour by this gradient sampled at its brightness. Drag stops, click the bar to add one, drag one off to delete i
+2 'this port' | city viewer | · generate() — the reference's 29 stages in its order, plus this port's wall lots, citadel and courtyard rings / · buildSite → riverthrough site / · buildPlaza
+2 'the reference' | city viewer | · generate() — the reference's 29 stages in its order, plus this port's wall lots, citadel and courtyard rings / · bui
+2 'world_structure' | assistant (in the shell) [tip] | Open the world_structure settings for the model.
+2 'threshold' | assistant (in the shell) [tip] | Crops each cell to its content, using the same transparency threshold as Skip empty cells.
+2 'LOD' | menu @PopupMenu@1732 | Tiles & LOD
+3 'node' | assistant (in the shell) [tip] | Show or hide the node list
+3 'place_edited' | assistant (in the shell) | Stale -- place_edited. Recompute to catch it up.
+3 'worker' | menu PerfPrefs | CPU worker threads   Automatic
+4 'UI' | credits | ginal app has zero runtime dependencies -- every solver, renderer and UI control is original code. The algorithms below were [b]studied, not copied[/b]: each is a
+4 'thread' | menu PerfPrefs | CPU worker threads   Automatic
+6 'domain' | assistant (in the shell) [tip] | taleness is reported on WORLD, where the generation graph lives. This domain shows its rail alone, as the design does.
+7 'passes' | dock world ▸ Generate | Lloyd relaxation passes
+9 'TWI' | dock cartography ▸ Style [tip] | arkens and cools the ground along rivers, as a soft halo. Wet ground (TWI) below does the same for valley bottoms and seeps.
+12 'Strahler' | dock civilization ▸ Populate | River, Strahler order 1, 1.7 km off (confluence)
+12 'GPU' | assistant settings | GPU WHILE A LOCAL PROVIDER IS ACTIVE
+22 'pass' | dock world ▸ Generate | r than kept -- which is why both rows above open the same import: one pass performs both.
+46 'cell' | dock world ▸ Generate | Local Planar, X Does Not Wrap. Origin is the north-west cell; X runs east, Y runs south, and the GeoJSON export flips Y so north is up there.
+51 'cells' | dock world ▸ Generate | 384 × 246 cells over 900 km × 577 km, so one cell is 2.344 km on a side. Rows run 55.0° to 5.0° — 0.2041°

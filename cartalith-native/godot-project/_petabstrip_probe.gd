@@ -208,7 +208,7 @@ func _ready() -> void:
 		## Even with nothing linked, the "no notes" + attach affordance shows.
 		var has_no_notes := false
 		for t in texts3:
-			if String(t).find("No Markdown notes linked") >= 0 or String(t).find("no stable id") >= 0:
+			if String(t).find("No Markdown notes linked") >= 0 or String(t).find("cannot have a note") >= 0:
 				has_no_notes = true
 		var has_attach := _buttons_text(pe).has("Attach a Markdown note…") \
 			or _buttons_text(pe).has("Linked notes…")

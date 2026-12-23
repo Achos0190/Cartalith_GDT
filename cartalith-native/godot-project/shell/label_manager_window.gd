@@ -1353,10 +1353,6 @@ func _build_style(parent: Control) -> void:
 	lock.name = "LmLock"
 	_sw["lock"] = lock
 	_sw["lock_hint"] = _hint(pl, "LmLockHint")
-	var wrap := _check(pl, "Wrap long names onto two lines (later)", false, func(_on: bool) -> void: pass)
-	wrap.name = "LmWrap"
-	wrap.disabled = true
-	wrap.tooltip_text = "LM-7, a later milestone: not built yet."
 
 ## "Reset all styles" once confirmed (the confirm's answer; a probe calls it after pressing the confirm's button).
 func reset_all_styles_now() -> void:
@@ -1724,7 +1720,7 @@ func locate(key: String, edit: bool) -> void:
 		return
 	var ws = _carto_workspace()
 	if ws == null:
-		_say("Not done: the map's label tools are not built yet.", "warn")
+		_say("Not done.", "warn")
 		return
 	if edit:
 		_host.select_domain_category(ws.domain_id, "Labels")

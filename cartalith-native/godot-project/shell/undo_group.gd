@@ -135,7 +135,7 @@ func begin(label: String, cap: int = MAX_MEMBERS) -> String:
 		return "the world is generating"
 	var e0: int = b.undo_commit_seq()
 	if e0 < 0:
-		return "this engine build cannot account for grouped undo (no undo_commit_seq)"
+		return "undo is not available for this in this version of Cartalith"
 	var tool = _paint_tool()
 	_open = {
 		"label": label,
@@ -195,7 +195,7 @@ func write_param(key: String, value) -> bool:
 		## leave it behind.
 		if bool(r.get("ok", false)):
 			_note_param(key, old, b.param_get(key))
-		abort("%s was %s" % [key, "clamped to its range" if bool(r.get("clamped", false)) else "refused by the engine"])
+		abort("%s was %s" % [key, "clamped to its range" if bool(r.get("clamped", false)) else "the app could not do it"])
 		return false
 	_note_param(key, old, b.param_get(key))
 	return true
@@ -602,12 +602,12 @@ func _collect() -> Dictionary:
 		kinds.append(kind)
 	var recorded: int = b.undo_commit_seq() - e0
 	if error == "" and recorded != rows.size():
-		error = "%d engine steps were recorded but %d are still listed" % [recorded, rows.size()]
+		error = "%d steps were recorded but %d are still listed" % [recorded, rows.size()]
 	## The engine steps must be the newest ones (nothing of anyone else's above).
 	var top := _next_engine_seqs(engine.size())
 	top.reverse()
 	if error == "" and top != engine:
-		error = "the engine's newest undo steps are not this change's"
+		error = "something else was changed in between"
 	var lh = app.look_history
 	var look: Array = []
 	for i in lh.cursor:
@@ -850,7 +850,7 @@ func _run_steps(g: Dictionary, undo_side: bool) -> Dictionary:
 			break
 		var ok: bool = b.undo_last() != "" if undo_side else b.redo_last()
 		if not ok:
-			fail = "the engine refused to %s one of its steps" % ("undo" if undo_side else "redo")
+			fail = "the app could not %s one of its steps" % ("undo" if undo_side else "redo")
 			break
 		done.append(func(): return b.redo_last() if undo_side else b.undo_last() != "")
 	if fail == "":

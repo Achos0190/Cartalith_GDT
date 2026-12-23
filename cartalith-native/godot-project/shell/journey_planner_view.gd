@@ -1393,7 +1393,7 @@ func _refresh_route_choice() -> void:
 	if count == 0:
 		DccWidgets.note(_left_route_section,
 			("No committed routes yet -- use the crosshair above to drop waypoints, then Commit journey." if _touch_crosshair_wanted()
-			else "No committed routes yet -- arm Route (⇧R) below, click waypoints, ✓ Commit, then this list re-reads it."))
+			else "No routes yet. Arm Route (⇧R) below, click the stops on the map, then ✓ Commit."))
 		_route_index = -1
 		## F8: saved journeys stay listed (and deletable) with no committed route left, e.g. after deleting the last one.
 		if _journeys.is_empty():
@@ -1500,7 +1500,7 @@ func _refresh_route_choice() -> void:
 			_isolated_stage = -1
 			_trim = Vector2(0.0, 1.0)
 			_compute(),
-		"The route's own points, distance and mode. \"save journey\" in the tool options bar names the route + party form together and adds it to the list above; that list travels in the project archive and comes back when the project is reopened.")
+		"The stops, distance and way of travel. Save journey in the tool bar adds the route and the party to the list above, and the list is saved with the project.")
 
 # -- Party form fields (shared field-binding vocabulary, matching journey_planner_window.gd's own convention) --
 
@@ -1684,7 +1684,7 @@ func _rebuild_party_form() -> void:
 	_choice_field(season, "Weather", "weather_override", _options.get("weather_override", PackedStringArray()), true, true,
 		"Auto weighs every condition by the season's own odds for this route's biome.")
 	_choice_field(season, "Rest days", "rest_cadence", _options.get("rest_cadence", PackedStringArray()), true, true,
-		"Auto = the reference's own 1-in-5 default.")
+		"Auto takes 1 in 5.")
 	_toggle_field(season, "Season advances during the journey", "season_drift", true)
 
 	# -- Carriage ------------------------------------------------------------
@@ -1717,7 +1717,7 @@ func _rebuild_party_form() -> void:
 		func(nv: bool):
 			_stage_auto = nv
 			_compute(),
-		"jp_auto_stage_picks: measures each land stage's own best species, vehicle and land mode against that stage's terrain, and applies the swap when it beats the current setup by more than 10% -- or when it turns an impassable stage passable, where no percentage applies. Scales with group size and cargo, because every candidate is measured through the same jp_calc_land the stage itself uses. Never picks a mode the party lacks the animals for, and never overrules a per-stage field you set by hand.")
+		"Looks for better animals, vehicles and ways to travel for each part of the route over land. It changes a part only when that is more than 10% faster, or makes a blocked part passable. What you set by hand stays.")
 	if _stage_auto:
 		DccWidgets.note(carriage, _stage_picks_note())
 
@@ -1797,11 +1797,11 @@ func _stage_picks_note() -> String:
 func _auto_carriage_note() -> String:
 	var auto: Dictionary = _last_result.get("auto", {})
 	if auto.is_empty():
-		return "Auto picks the transport, animal species and vehicle count for this route (jpAutoPickTransport: best animal for the route's terrain × biome, km-weighted). Compute a route to see the pick."
+		return "Auto picks the transport, animals and number of vehicles that suit this route. Compute a route to see its choice."
 	var reason := String(auto.get("reason", ""))
 	match reason:
 		"no_land_stages":
-			return "Auto has nothing to pick: this route has no land stage. A water leg picks its own vessel (jp_auto_stage_vessel)."
+			return "Nothing to pick: this route does not go over land. On water the ship is chosen for each part."
 		"not_a_land_mode":
 			return "Auto applies to Walking / Mounted Rider / Baggage Train. \"%s\" is a water mode, so the carriage counts below are left alone." % String(_plan_values.get("transport", ""))
 		"walking":
@@ -1820,7 +1820,7 @@ func _auto_carriage_note() -> String:
 				head, int(auto.get("count", 0)), String(auto.get("species", "")),
 				int(auto.get("carts", 0)), int(auto.get("wagons", 0)), String(auto.get("why", ""))]
 			if bool(auto.get("fodder_infeasible", false)):
-				txt += "  ⚠ No animal count solves this trip: at this length one animal can no longer carry its own fodder, so every animal added makes the shortfall worse. The count shown is an honest floor (cargo + supplies), not an answer — shorten the trip, raise grazing, or resupply."
+				txt += "  ⚠ No animal count solves this trip: at this length one animal can no longer carry its own fodder, so every animal added makes the shortfall worse. The count shown is the least you need (cargo and supplies), not an answer — shorten the trip, raise grazing, or resupply."
 			return txt
 	return "Auto ran but reported no outcome Cartalith understands (\"%s\")." % reason
 
@@ -1993,7 +1993,7 @@ func _animal_entry_field(parent: Control, species: String) -> void:
 		func(i: int):
 			_animal_entries[species] = ids[i]
 			_plan_value_changed(true),
-		"Which Travel Library definition this species' capacity, speed, fodder, water and terrain table come from. A stock entry means the built-in figures; a custom one re-plans the journey from its own.")
+		"Which animal of the Travel library is used: its load, speed, food, water and terrain. Choosing another plans the journey again.")
 	ob.custom_minimum_size.y = 22
 	if String(_library_row(_library_animals, current).get("origin", "")) == "custom":
 		ob.add_theme_color_override("font_color", DccTheme.c("accent"))
@@ -4113,7 +4113,7 @@ func _tool_options_build(row: HBoxContainer) -> void:
 	var reroute_btn := DccWidgets.action(row, "re-route for %s…" % transport, _reroute_journey)
 	reroute_btn.disabled = count == 0
 	## Backed by `_jpRerouteForMode`; the straight-line fallback it refuses is what `route_commit` tolerates.
-	reroute_btn.tooltip_text = "Re-paths this committed route's two endpoints under the domain %s implies (sea / river / land), and refuses an unreachable answer rather than drawing a straight-line fallback." % transport
+	reroute_btn.tooltip_text = "Finds the way again between the two ends of this route, for %s. When there is no way, the route stays as it is." % transport
 	var trim_text := "⇧ drag spine to trim · ⌥ click isolates a stage"
 	if _trim.x > 0.0 or _trim.y < 1.0:
 		trim_text = "trimmed %d–%d%% · click the spine outside the range to clear" % [roundi(_trim.x * 100.0), roundi(_trim.y * 100.0)]
@@ -4121,7 +4121,7 @@ func _tool_options_build(row: HBoxContainer) -> void:
 	row.add_child(DccTheme.spacer())
 	var save_btn := DccWidgets.action(row, "save journey", _save_journey)
 	save_btn.disabled = count == 0
-	save_btn.tooltip_text = "Names this route + party form and adds it to the Journeys list in the left dock. File ▸ Save project writes that list into the archive as entities/journeys.json and reopening the project restores it -- it is not lost when the app closes. One real limit: this list stores a route INDEX, so generating a new world clears it rather than pointing it at routes that no longer exist. The saved journey itself is kept: it is re-snapped onto the new world and its party still shows on the map at the timeline's date (dropped only if its start or end settlement no longer exists)."
+	save_btn.tooltip_text = "Gives this route and party a name and adds them to the Journeys list in the left dock. The list is saved with the project. A new world clears the routes in it. The journey itself stays: it is fitted to the new world, unless its first or last settlement is gone."
 	var export_btn := DccWidgets.action(row, "export table", _export_stage_table)
 
 # ================================== Journeys list / save (JP-06, JP-08) ====
@@ -5046,7 +5046,7 @@ func _build_supply_group(body: Control, plan: Dictionary) -> void:
 	_kv_row(g, "desert %s" % DccUnits.suffix(), DccUnits.format_thousands(float(plan.get("desert_km", 0.0))))
 	_kv_row(g, "stops needed", str(int(reach.get("stops", 0))), "block" if bool(reach.get("unmet", false)) else "text")
 	_build_reach_bar(g, plan, reach)
-	DccWidgets.note(g, "Foraging offset is not broken out as a separate figure by jp_plan -- it is already folded into the food/water totals above.")
+	DccWidgets.note(g, "Food found on the way is already part of the food and water totals above.")
 
 ## Ruling BS (owner, 2026-09-28): the resupply stops the route needs, each
 ## with Accept / Decline. Built from the existing results vocabulary only --
@@ -5416,7 +5416,7 @@ func _build_cost_group(body: Control) -> void:
 	var g := DccWidgets.section(body, "Cost")
 	var cost: Dictionary = _last_result.get("cost", {})
 	if cost.is_empty():
-		DccWidgets.note(g, "No cost for a blocked journey -- jpJourneyCost returns null when any stage is impassable, because there is no trip to price. Clear the block above and this fills in.")
+		DccWidgets.note(g, "No costs: part of this journey is blocked. Solve that first.")
 		return
 	var plan: Dictionary = _last_result.get("plan", {})
 	var total := float(cost.get("total", 0.0))
@@ -5455,7 +5455,7 @@ func _build_cost_group(body: Control) -> void:
 		DccWidgets.note(g, "The cargo must fetch at least %s day-wages per tonne more at the destination than it cost at the origin, simply to cover this journey." % _fmt_wages(be))
 	else:
 		DccWidgets.note(g, "No trade cargo -- this is the cost of moving the party itself.")
-	DccWidgets.note(g, "Priced in day-wages (one day of unskilled labour), never a currency: the land/river/sea carriage ratios follow Diocletian's Price Edict, which this engine already uses for food logistics, while the absolute level of money in a world is the owner's to set. Tolls are approximated from territory changes along the route (JpDerivedStage.claimed_frac crossing 0.5), and the reference labels that an approximation itself.")
+	DccWidgets.note(g, "Costs are in day-wages: one day of simple work. Transport by land, river and sea differs as it did in Roman times. Tolls are an estimate from the borders the route crosses.")
 
 ## Right-dock "Vessels" group: for every water stage, vessel, hold used, crew and sailing window from `results[i].water`, then the vessel reference matrix. Shows a "No water legs" note when the route has none.
 func _build_vessels_group(body: Control, plan: Dictionary) -> void:
@@ -5482,7 +5482,7 @@ func _build_vessels_group(body: Control, plan: Dictionary) -> void:
 	if not any:
 		DccWidgets.note(g, "No water legs on this route.")
 	else:
-		DccWidgets.note(g, "The sailing window is the engine's own jp_water_window for each water type (a sheltered bay is worked in daylight; open sea is stood through the night), not the vessel's Travel Library \"sailing window\" field -- nothing in the engine couples the two, and pretending otherwise would invent a model.")
+		DccWidgets.note(g, "How many hours a day a ship sails here: by daylight in sheltered water, day and night on open sea. The sailing window in the Travel library is not used for this.")
 	_build_vessel_matrix_groups(body, plan, any)
 
 ## JP-17. `jp_vessel_matrix` (reference line 17984) -- `PARITY_AUDIT.md` §23
@@ -5853,7 +5853,7 @@ func _build_trace_group(body: Control) -> void:
 		DccWidgets.note(g, "No route trace is available in this version of Cartalith.")
 		return
 	var km := float(r.get("km", 0.0))
-	DccWidgets.note(g, "Stage %02d · %s — click a band on the spine to trace another stage. Each row substitutes one term and shows what the leg becomes once it is applied; the source names the control that term's INPUT is read off, not a second printing of the multiplier." % [idx + 1, String(r.get("cat", ""))])
+	DccWidgets.note(g, "Stage %02d · %s. Click a band to see another stage. Each row shows what one step does to the travel time, and which setting it comes from." % [idx + 1, String(r.get("cat", ""))])
 
 	var ov: Dictionary = _stage_override(idx)
 	var grid := GridContainer.new()

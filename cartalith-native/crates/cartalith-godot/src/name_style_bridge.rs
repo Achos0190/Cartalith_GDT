@@ -529,7 +529,7 @@ impl WorldGen {
             undo.world_name = Some((self.world_name.clone(), new.clone()));
             self.world_name = Some(new);
         }
-        self.ledger.record("civ", "Rename all", format!("{} place(s), {} province(s), {} continent(s) in {}", rep.renamed, rep.provinces, rep.continents, style.name), undo::EntryKind::Recorded("undo it with Data > Name styles > Undo rename all"));
+        self.ledger.record("civ", "Rename all", format!("{} place(s), {} province(s), {} continent(s) in {}", rep.renamed, rep.provinces, rep.continents, style.name), undo::EntryKind::Recorded("undo it with Records > Name styles > Undo rename all"));
         self.name_styles.undo = Some(undo);
         vdict! {
             "ok" => true, "renamed" => rep.renamed as i64, "kept_hand" => rep.kept_hand as i64,

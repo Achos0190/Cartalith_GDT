@@ -116,13 +116,13 @@ func _ready() -> void:
 	## printing `0 B`. Running this probe headless exercises the dash and running
 	## it windowed exercises the figures -- a probe that only walked the live
 	## path could not see an inversion (`MISTAKES.md`'s two-branch-dash row).
-	_ok("the tooltip speaks about video memory at all", ws_tip.contains("Video memory"), true)
+	_ok("the tooltip speaks about video memory at all", ws_tip.contains("Graphics memory"), true)
 	var headless := DisplayServer.get_name() == "headless"
 	print("    display server: ", DisplayServer.get_name(), "  -> expecting the ",
 		"DASH branch" if headless else "FIGURES branch")
 	if headless:
 		_ok("...dashed, with its reason, rather than reading `0 B`",
-			ws_tip.contains("not being reported") and not ws_tip.contains("0 B"), true)
+			ws_tip.contains("cannot be read") and not ws_tip.contains("0 B"), true)
 	else:
 		_ok("...with textures and buffers broken out",
 			ws_tip.contains("textures") and ws_tip.contains("buffers"), true)

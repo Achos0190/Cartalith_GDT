@@ -371,8 +371,8 @@ func _faith_row() -> void:
 
 	## The denominator is stated, and it is this town.
 	_check("B10 the bar's note names its denominator",
-		_tooltip_with("Shares of this settlement's own population") != "",
-		"tooltip='%s'" % _tooltip_with("Shares of"))
+		_tooltip_with("people of this settlement are divided") != "",
+		"tooltip='%s'" % _tooltip_with("are divided"))
 	## Each row prints a share and carries its head-count as its tooltip. The
 	## count is checked against `adherents` for the faith the row names, so a row
 	## that printed another faith's number would fail here.

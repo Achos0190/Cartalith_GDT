@@ -198,8 +198,8 @@ const CivilizationWorkspaceScript := preload("res://shell/workspaces/civilizatio
 const WAY_ID_BASE := {"generated": 0, "sea_lane": 1000000, "manual": 2000000}
 
 
-## A river described, never named -- rivers are unnamed in this engine
-## (`right_dock.gd`'s River context gives the reason). Order is the picked
+## A river described, not named: `river_pick` answers no name (the right dock's River context, which reads
+## `river_at`, does show it). Order is the picked
 ## cell's own Strahler order; the length is Ruling BA's branch, clicked cell to
 ## where the walk stopped, and the words say where that was.
 static func river_title(r: Dictionary) -> String:

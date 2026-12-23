@@ -300,7 +300,7 @@ pub(crate) struct SphereRedo {
 /// Why a promotion was refused, as the stable token the shell reads and a sentence.
 pub(crate) fn refusal(key: &'static str) -> (&'static str, &'static str) {
     match key {
-        "off" => (key, "City-states are off for this world (Preferences > Generation rules: City-states)."),
+        "off" => (key, "This world was made before city-states existed. Only Update to the new rules, offered once when the project opens, turns them on; it also generates the world again."),
         "no_world" => (key, "Generate a world first."),
         "not_a_seat" => (key, "That place is not a city-state with a sphere of influence."),
         "no_claim_grid" => (key, "This world has no claim grid to write the new faction's land into."),

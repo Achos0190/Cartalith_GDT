@@ -79,8 +79,8 @@ pub(crate) const SUBSTRATE_VERSION: i64 = 1;
 /// Regenerating is the only way such a world gains the rasters. Since FX-08b
 /// it keeps the user's own work (`WorldGen::regenerate_sized`), and a
 /// settlement the world does not make again waits in the list the shell shows.
-pub(crate) const NEEDS_SUBSTRATE: &str = "this world was opened from a project saved without its hydrology and tectonic rasters \
-     (saved before 2026-09-24, or with those rasters damaged) -- regenerate the world, then save it again, to use this. \
+pub(crate) const NEEDS_SUBSTRATE: &str = "this project has no river and plate data, which this needs: it was saved before 24 September 2026, or its file is \
+     damaged. To use this, regenerate the world, then save it again. \
      Your labels, icons and other work are kept; a settlement that no longer fits waits in a list, and you can put it back";
 
 /// The same refusal for a world imported from a **flat legacy `.zip`** (owner
@@ -89,8 +89,8 @@ pub(crate) const NEEDS_SUBSTRATE: &str = "this world was opened from a project s
 /// (FX-08b), but it makes the land by this app's rules, and the file's came
 /// from the browser app. So this names what is unavailable and why, says what
 /// a regenerate keeps and what it changes, and does **not** advise one.
-pub(crate) const LEGACY_NEEDS_SUBSTRATE: &str = "this world was imported from a legacy .zip, which stores its terrain and climate \
-     but not the hydrology and tectonic rasters this needs, so it is not available on this world. \
+pub(crate) const LEGACY_NEEDS_SUBSTRATE: &str = "this world comes from a .zip of the old app, which has no river and plate data, \
+     so this is not available here. \
      The imported settlements, labels and icons stay drawn and editable. Regenerating makes it available and keeps them, but the \
      land is made again by this app's rules and can look different";
 
@@ -398,11 +398,11 @@ mod tests {
     fn each_world_without_a_substrate_gets_its_own_refusal() {
         let tree = needs_substrate(false);
         let legacy = needs_substrate(true);
-        assert!(tree.contains("opened from a project saved without its hydrology and tectonic rasters"), "{tree}");
+        assert!(tree.contains("saved before 24 September 2026"), "{tree}");
         assert!(tree.contains("regenerate the world, then save it again"), "{tree}");
         assert!(tree.contains("Your labels, icons and other work are kept"), "{tree}");
-        assert!(legacy.contains("imported from a legacy .zip"), "{legacy}");
-        assert!(legacy.contains("hydrology and tectonic rasters"), "{legacy}");
+        assert!(legacy.contains("comes from a .zip of the old app"), "{legacy}");
+        assert!(legacy.contains("river and plate data"), "{legacy}");
         assert!(legacy.contains("imported settlements, labels and icons stay drawn and editable"), "{legacy}");
         assert!(legacy.contains("can look different"), "{legacy}");
         assert!(!legacy.contains("regenerate the world"), "a legacy import must not be advised to regenerate: {legacy}");

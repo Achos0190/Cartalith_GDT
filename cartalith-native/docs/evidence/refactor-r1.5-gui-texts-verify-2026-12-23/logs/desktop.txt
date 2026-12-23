@@ -1,0 +1,23 @@
+=== route
+GV NOTE ["route_commit", 0]
+GV NOTE ["route_commit", 1]
+GV NOTE ["route_commit", 2]
+GV NOTE ["route_commit", 3]
+GV NOTE ["route_commit", 4]
+GV NOTE ["routes", 5]
+GV NOTE ["Populate", "Settlements", "Landmarks", "Routes & ways", "Travel", "Factions", "Territories", "Relationships", "Military", "Culture", "Religion", "Economy", "Timeline"]
+GV NOTE ["infra", 1]
+GV ok   route: a row for each
+GV NOTE ["rows shown", 5]
+GV NOTE ["row", 3, "planner is on", 3]
+GV ok   route: row 3 opens the planner on it
+GV NOTE ["row", 0, "planner is on", 0]
+GV ok   route: row 0 opens the planner on it
+GV NOTE ["row", 4, "planner is on", 4]
+GV ok   route: row 4 opens the planner on it
+=== icons
+GV NOTE ["families", "[{ \"key\": \"PLACES\", \"family\": \"settlement\", \"slots\": 9, \"filled\": 0 }, { \"key\": \"TREES\", \"family\": \"feature\", \"slots\": 5, \"filled\": 0 }, { \"key\": \"SEA MARKS\", \"family\": \"seamarks\", \"slots\": 8, \"filled\": 0 }, { \"key\": \"POI\", \"family\": \"poi\", \"slots\": 8, \"filled\": 0 }]"]
+GV NOTE ["buttons", ["PLACES", "Place this family"]]
+GV NOTE ["placed by", "Place this family", 2, "newest history", "<null>"]
+GV ok   icons: one Undo takes them back
+GV RESULT 5 checks, 0 failed

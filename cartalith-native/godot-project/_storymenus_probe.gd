@@ -483,7 +483,7 @@ func _sm3(fexp: PopupMenu) -> void:
 	## The Player row's tooltip is honest about what it hides (§7 risk 7).
 	var tip := String(DccMenus.EXPORT_PLAYER_TIP)
 	_check("Player map…'s tooltip says it hides whole layers, not DM-only items",
-		tip.findn("Journey routes") >= 0 and tip.findn("DM-only") >= 0 and tip.findn("still exports") >= 0, tip)
+		tip.findn("Journey routes") >= 0 and tip.findn("Only whole layers") >= 0 and tip.findn("still exported") >= 0, tip)
 	## A refused press opens nothing and says why.
 	fexp.id_pressed.emit(DccMenus.ID_EXPORT_PLAYER)
 	await _frames(3)
@@ -579,8 +579,8 @@ func _sm4() -> void:
 		_check("card: Add event to timeline here ▸ Battle · Siege · Front · Arrow",
 			kids.map(func(k): return String(k["label"])) == ["Battle", "Siege", "Front", "Arrow"],
 			str(kids.map(func(k): return String(k["label"]))))
-		_check("card: Add event's tooltip names the gap (Q7)",
-			String(ev.get("tip", "")).findn("free timeline events") >= 0, String(ev.get("tip", "")))
+		_check("card: Add event's tooltip names where other events go",
+			String(ev.get("tip", "")).findn("Political history") >= 0, String(ev.get("tip", "")))
 		## Battle: recorded at once, at this cell, in the cursor's year.
 		var before: int = bridge.conflict_list().size()
 		if kids.size() == 4:

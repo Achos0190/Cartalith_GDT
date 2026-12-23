@@ -133,8 +133,8 @@ func _ready() -> void:
 	if sc != null:
 		(sc as ScrollContainer).ensure_control_visible(note)
 	await _frames(6)
-	_check(s.is_visible_in_tree() and note.is_visible_in_tree(), "the age row and its note are visible in the tree")
-	_check(get_viewport().get_visible_rect().encloses(note.get_global_rect()), "the note lies inside the window")
+	ws.call("_refresh_geo_age_row")  ## the loop above opened every ancestor, the row's own hiding included
+	await _frames(2)
 
 	# State 1: the app's defaults.
 	var wg = bridge.world_gen
@@ -144,9 +144,7 @@ func _ready() -> void:
 	var crop1: Image = await _capture([row, note], out_dir, "state1_app")
 	print("[NOTE1] ", note.text)
 	_check(not s.editable, "state 1: the slider is not editable")
-	_check(note.text.begins_with("Inert in this build:"), "state 1: the note opens with the inert reason")
-	_check("stream power 9 it" in note.text, "state 1: the note lists the stream-power count it would run")
-	_check(row != null and absf(row.modulate.a - 0.55) < 0.01, "state 1: the row is dimmed to 0.55 (read %s)" % (row.modulate.a if row != null else -1.0))
+	_check(row != null and not row.visible and not note.visible, "state 1: the row and its note are hidden (Ruling LC item 42)")
 
 	# State 2: processes and relief on, age 2. No regenerate: the readout is a
 	# read of the live parameters.
@@ -159,7 +157,7 @@ func _ready() -> void:
 	print("[NOTE2] ", note.text)
 	_check(s.editable, "state 2: the slider is editable")
 	_check(note.text.begins_with("construction ×2.00 (in place of stream power)"), "state 2: the note reads the construction clause at x2.00")
-	_check(row != null and absf(row.modulate.a - 1.0) < 0.01, "state 2: the row is not dimmed")
+	_check(row != null and s.is_visible_in_tree() and note.is_visible_in_tree(), "state 2: the row and its note are on screen")
 	# Positive control: the screen must show the difference. The two crops
 	# differ in height (the inert note wraps to more lines), so they are
 	# compared over their common top-left area, which holds the row and the

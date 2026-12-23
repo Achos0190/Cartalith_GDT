@@ -342,9 +342,9 @@ impl WorldGen {
             // A legacy import is told that its land can change
             // (`substrate::LEGACY_NEEDS_SUBSTRATE`'s own note).
             return refuse(if self.loaded_legacy_zip {
-                "Force lake needs a Sculpt session, which a world imported from a legacy .zip does not have: that format stores no hydrology and tectonic rasters. Regenerating keeps the imported settlements, labels and icons, but makes the land again by this app's rules, so it can look different."
+                "Force lake is not available here: this world comes from a .zip of the old app, which has no river and plate data. Regenerating keeps the imported settlements, labels and icons, but makes the land again by this app's rules, so it can look different."
             } else {
-                "Force lake needs a Sculpt session, which a world opened from a project saved without its hydrology and tectonic rasters (saved before 2026-09-24) does not have -- regenerate to use it; your labels, icons and other work are kept."
+                "Force lake is not available here: this project was saved before 24 September 2026 and has no river and plate data. Regenerate to use it; your labels, icons and other work are kept."
             });
         };
         let Some(mask) = sculpt.water.lake_mask.clone() else {
@@ -409,7 +409,7 @@ impl WorldGen {
 
 /// The reason the geological-age row is inert while the processes are off.
 /// One copy, read by the GUI through [`WorldGen::geo_clock_readout`].
-pub(crate) const GEO_CLOCK_INERT_REASON: &str = "Inert in this build: geological age scales only the landform processes that read the rock column, and those are off in the app (GEOLOGY_FIRST_SCOPE.md §5.6, pending their bars). Moving it changes nothing until they are turned on.";
+pub(crate) const GEO_CLOCK_INERT_REASON: &str = "No effect: the landform processes this setting belongs to are off.";
 
 /// `(active, counts, reason)` for the stage-06 readout.
 ///

@@ -1,0 +1,91 @@
+# Developer words that no text on screen may hold (Ruling LC item 42). Read by crates/cartalith-godot/tests/gui_text_words.rs
+# (the texts in the sources) and by _guitext_probe.gd, leg `say` (every text the running app holds).
+# A line is a part of a text; "=" in front: a whole word; "!" in front: the whole text of a button. Case counts.
+the reference
+The reference
+this port
+This port
+=canvas
+=milestone
+Ruling 
+this build
+This build
+=codebase
+.rs
+.gd
+::
+heightfield
+Not built
+not built yet
+Not wired
+Partly built
+Still owed
+unbuilt
+=ported
+GDExtension
+cdylib
+PlanetParams
+a later milestone
+No emission
+engine-side
+O(1)
+SS2.
+2026-
+2025-
+Reference control
+=scrubs
+the shell
+=v3
+no key emitted
+the engine
+The engine
+=raster
+=cdylib
+Dijkstra
+Catmull
+polyline
+=tid
+flow-accumulation
+cascaded
+=marquee
+landmark vocabulary
+the worker thread
+main thread
+in this build
+Inert 
+Cartography ▸
+# Met on screen by the check of 2026-12-23, in what the engine hands over.
+generation graph
+Staleness
+=FBM
+multifractal
+octaves
+=polity
+=polities
+=detents
+=culler
+=lattice
+=luminance
+=chroma
+Rayon
+=adapter
+lit. review
+Σ 
+=scoped
+causal chain
+emergent importance
+subsistence-equivalents
+first build
+quantize
+in-memory
+bit-identical
+round-trip
+deterministic
+heuristic
+# One word that is the whole text.
+!Unbuilt
+!Placeholder
+!TODO
+!Stub
+!Unimplemented
+!Deprecated

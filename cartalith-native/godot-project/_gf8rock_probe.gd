@@ -218,7 +218,7 @@ func _ready() -> void:
 	_check(p.get("geology_processes") == false, "leg A runs the app default: geology_processes off (read %s)" % p.get("geology_processes"))
 	var st: Dictionary = bridge.rock_paint_status()
 	_check(not bool(st.get("available", true)), "leg A: Rock is not available")
-	_check("geology processes are off" in String(st.get("reason", "")), "leg A: the reason is the engine's processes-off sentence: %s" % st.get("reason", "<none>"))
+	_check("does not look at the kind of rock" in String(st.get("reason", "")), "leg A: the reason is the engine's processes-off sentence: %s" % st.get("reason", "<none>"))
 	_check(not st.has("painted_cells"), "leg A: no painted mask (key absent, not 0)")
 	print("[INFO] geology_available() = %s (the app keeps the inert GF-1 column)" % bridge.geology_available())
 	var whole: Dictionary = wg.geology_digest(0, 0, 0, 0)
@@ -237,13 +237,13 @@ func _ready() -> void:
 	var reason_shown := false
 	for b in rock_buttons:
 		all_disabled = all_disabled and (b as Button).disabled
-		if "Committed rock paint is saved with the project" in (b as Button).tooltip_text and "geology processes are off" in (b as Button).tooltip_text:
+		if "Rock paint you committed is saved with the project" in (b as Button).tooltip_text and "does not look at the kind of rock" in (b as Button).tooltip_text:
 			reason_shown = true
 	if rock_opt != null:
 		var ri := _rock_index(rock_opt)
 		all_disabled = all_disabled and rock_opt.is_item_disabled(ri)
 		var tip := rock_opt.get_item_tooltip(ri)
-		if "Committed rock paint is saved with the project" in tip and "geology processes are off" in tip:
+		if "Rock paint you committed is saved with the project" in tip and "does not look at the kind of rock" in tip:
 			reason_shown = true
 	var why_labels: Array = []
 	_labels_with(app, "Rock unavailable", why_labels)
@@ -391,7 +391,7 @@ func _ready() -> void:
 
 	# ---------------- Leg C: save, reopen, the painted rock is still there ----------------
 	_check(bool(st.get("saved", false)), "leg C: the engine reports a committed rock as saved (`saved`)")
-	_check("Committed rock paint is saved with the project" in String(st.get("save_note", "")), "leg C: the save note says so: %s" % st.get("save_note", "<none>"))
+	_check("Rock paint you committed is saved with the project" in String(st.get("save_note", "")), "leg C: the save note says so: %s" % st.get("save_note", "<none>"))
 	var whole_before: Dictionary = wg.geology_digest(0, 0, 0, 0)
 	var painted_before := int(st.get("painted_cells", 0))
 	var probe_cell: Dictionary = wg.sample_cell(best.x, best.y)

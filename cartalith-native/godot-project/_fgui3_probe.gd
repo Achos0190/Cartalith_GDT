@@ -193,7 +193,7 @@ func _leg_f34() -> void:
 	var all := _texts(app.layers_popover)
 	_check("the Layers popover opened and lists Tectonics rows", all.contains("Plate boundaries") and all.contains("Crust age"), all.left(120))
 	_check("no Orogeny row is listed", not all.contains("Orogeny"))
-	_check("Velocity erosion and the other genuine gaps still show their reason", all.contains("Site profile") or all.contains("Site-profile") or all.contains("Population density"))
+	_check("views no world can draw are not listed (Ruling LC item 42)", not all.contains("Site profile") and not all.contains("Pop density"))
 	await _shot("layers")
 	app.layers_popover.hide()
 	await _frames(3)
@@ -287,7 +287,7 @@ func _leg_f5() -> void:
 	var dice: Control = null
 	if pe != null:
 		for b in pe.find_children("*", "Button", true, false):
-			if (b as Button).tooltip_text.begins_with("Re-roll a name"):
+			if (b as Button).tooltip_text.begins_with("Picks a new name"):
 				dice = b
 	_check("the Place editor shows the name re-roll button", dice != null and dice.is_visible_in_tree())
 	if dice != null:

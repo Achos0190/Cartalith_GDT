@@ -733,7 +733,7 @@ func _rebuild(keep_transcript: bool = false) -> void:
 	var cmd_note := _note_label(_body, "Suggests setting and view changes and answers questions about your world. Nothing changes until you press Apply. It never generates, saves, exports or deletes.")
 	controls["commands_note"] = cmd_note
 	## LLM-7 (scope s.5c): what the Edit task is, and where its region comes from.
-	var edit_note := _note_label(_body, "Edit proposes terrain changes (raise, lower, smooth) to an area YOU choose: paint it on the map or use a box. You see a preview worked out by the app; nothing changes until you press Apply, and one Apply is one undo step. It never generates, erodes or changes settings, and it goes only to a model on this computer or your local network. Turn it on in Settings (Edit actions, and Send: the painted region).")
+	var edit_note := _note_label(_body, "Edit proposes changes to an area you choose: heights, landscape features such as ridges and volcanoes, and colours. Paint the area on the map or use a box. You see a preview first; nothing changes until you press Apply, which is one undo step. It goes only to a model on this computer or your local network. Turn it on in Settings (Edit actions, and Send: the painted region).")
 	controls["edit_note"] = edit_note
 	var region_status := DccTheme.label("", "text_secondary", DccTheme.FS_SMALL)
 	region_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -768,7 +768,7 @@ func _rebuild(keep_transcript: bool = false) -> void:
 	_group_chips.clear()
 	for gname in _group_names():
 		var gn: String = gname
-		var gb := DccWidgets.segment(_groups_flow, gn, func(): _tick_group(gn))
+		var gb := DccWidgets.segment(_groups_flow, String(gn).replace("_", " "), func(): _tick_group(gn))
 		gb.custom_minimum_size.y = maxi(int(gb.custom_minimum_size.y), _field_h())
 		_group_chips[gn] = gb
 		controls["group_" + gn] = gb
@@ -1545,7 +1545,7 @@ func _refresh() -> void:
 		var on: bool = _chosen_groups.has(gn)
 		DccWidgets.set_segment_on(gbtn, on)
 		gbtn.disabled = busy or (not on and _chosen_groups.size() >= MAX_CHOSEN_GROUPS)
-		gbtn.tooltip_text = "At most %d groups; untick one first." % MAX_CHOSEN_GROUPS if gbtn.disabled and not busy else "Open the %s settings for the model." % gn
+		gbtn.tooltip_text = "At most %d groups; untick one first." % MAX_CHOSEN_GROUPS if gbtn.disabled and not busy else "Lets the model change the %s settings." % String(gn).replace("_", " ")
 	(controls["groups_toggle"] as Button).disabled = busy
 	DccWidgets.set_segment_on(controls["groups_toggle"], _groups_flow.visible or not _chosen_groups.is_empty())
 	_input.placeholder_text = PLACEHOLDER_EDIT if _task == "edit" else (PLACEHOLDER_COMMANDS if _task == "commands" else PLACEHOLDER_PROSE)
@@ -3070,7 +3070,7 @@ func _apply_effect_text(info: Dictionary) -> String:
 	if not _regen_on_apply():
 		return "Applying changes the settings only. Press Generate afterwards to rebuild the world."
 	if _regen_locked(info):
-		return "Applying changes the settings only: Generate is locked because this world holds sculpting, which a rebuild would undo. Unlock it under WORLD â–¸ Generate world to rebuild."
+		return "Applying changes the settings only: Generate is locked because this world holds sculpting, which a rebuild would undo. Unlock it under WORLD ▸ Generate world to rebuild."
 	if plan == "climate":
 		return "Applying changes the settings, then refreshes the climate. The world itself is not replaced."
 	return "Applying changes the settings, then rebuilds the whole world with them. Your own work is kept; you are asked first if something cannot be."

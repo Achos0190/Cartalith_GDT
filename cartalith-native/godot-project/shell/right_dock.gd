@@ -304,9 +304,9 @@ const SUIT_TERM_LABELS := {
 ## about the memory budget (`MEMORY_OPTIMIZATION_SCOPE.md`) had to move.
 const SAMPLE_FIELDS := [
 	{"label": "Slope", "key": "slope_deg",
-		"tip": "Real ground angle, from the central-difference gradient of the height field at this cell (O(1), no slope raster). The parenthesised figure is slopeAt*GW, the engine's own resolution-independent unit -- the one build_settlement_suitability and buildCartTerrain threshold against."},
+		"tip": "How steep the ground is here. The figure in brackets is the same slope in the unit that town placement and the map colours use."},
 	{"label": "Aspect", "key": "aspect_deg",
-		"tip": "Downslope bearing (the direction the ground faces), from the same gradient. New work: the reference's aspectFactor is a shading scalar, not a bearing, so no parity claim is made. Reads — on perfectly flat ground, where aspect is undefined."},
+		"tip": "The direction the ground faces, as a compass bearing. — on flat ground, which faces nowhere."},
 	## `WorldState::plate_id` and the sign of `crust_field`.
 	{"label": "Plate + type", "key": "plate",
 		"tip": "Which tectonic plate this cell sits on, and whether that plate is oceanic or continental crust."},
@@ -323,7 +323,7 @@ const SAMPLE_FIELDS := [
 	## engine's own reason (`rock_reason`, `rock_beneath_reason`) -- never a
 	## zero or "none".
 	{"label": "Rock (surface)", "key": "rock",
-		"tip": "The exposed rock of the geology model (11 types), built before erosion from plate crust, the nearest plate boundary's type and distance, structural lows, latitude and the volcanic setting. A volcanic setting (arc, rift, hotspot) is appended where a volcano reached this cell. No erosion process reads it yet."},
+		"tip": "The bare rock here, one of 11 types. It follows from the plates, the nearest plate boundary, old basins, latitude and volcanoes. Where a volcano reached this spot, its kind (arc, rift, hotspot) is added."},
 	{"label": "Beneath", "key": "rock_beneath",
 		"tip": "The unit under the cap and how far down its contact lies, in metres. Dashed with the reason on a single-layer column, or where the cap is already eroded through."},
 	{"label": "Strength", "key": "rock_strength",
@@ -331,25 +331,25 @@ const SAMPLE_FIELDS := [
 	{"label": "Soluble · permeable", "key": "rock_soluble",
 		"tip": "Whether the exposed rock dissolves (karst: limestone only), and its permeability class."},
 	{"label": "Regolith", "key": "regolith_m",
-		"tip": "Unconsolidated material on bedrock, in metres. 0 m is a real reading: bare rock. Deposition does not write it yet, so every cell reads bare rock for now."},
+		"tip": "Loose soil and sand on the bedrock, in metres. The app does not work this out: it reads 0 m everywhere, also where there is soil."},
 	## `WorldState::temperature`, degrees Celsius.
 	{"label": "Temperature", "key": "temperature_c",
 		"tip": "Air temperature at this cell, in degrees Celsius."},
 	## `WorldState::rainfall`, the engine's normalised [0,1] moisture.
 	{"label": "Precipitation", "key": "precipitation",
-		"tip": "How much rain this cell gets, on a 0-1 scale rather than millimetres -- this port's climate model never computes an actual rainfall depth."},
+		"tip": "How much rain falls here, on a scale from 0 to 1. It is not an amount in millimetres."},
 	## `WorldState::flow_discharge` and its Strahler order from `stream_order`.
 	{"label": "Drainage", "key": "drainage",
 		"tip": "How much water flows through this cell, with the stream's Strahler order (a measure of how major a river branch it is) once river tracing has run."},
 	## `CivData::water_bodies` for ocean/lake, else `classifyBiome(temperature, rainfall)`.
 	{"label": "Biome", "key": "biome",
-		"tip": "The biome at this cell (ocean, lake, or classified from temperature and rainfall). Dashes -- on a world opened from a save missing its hydrology and tectonic data (an older save file, or a project saved before 2026-09-24), which this reading needs."},
+		"tip": "The biome here: ocean, lake, or a type that follows from temperature and rain. — on a world from an older file without river and plate data."},
 	## `buildSoilFertility()`, per-cell.
 	{"label": "Soil", "key": "soil",
 		"tip": "Soil fertility at this one cell."},
 	## `CivData::territory` -- `assign_territory()`'s owner per cell, 0 = unowned.
 	{"label": "Control", "key": "control",
-		"tip": "Which faction controls this cell, if any. Dashes -- on a world opened from a save missing its hydrology and tectonic data (an older save file, or a project saved before 2026-09-24)."},
+		"tip": "The faction that controls this spot, if any. — on a world from an older file without river and plate data."},
 ]
 
 ## `05-right-dock-and-bars.md` §1.4's footnote, verbatim: *"fields owned by
@@ -410,7 +410,7 @@ const SAMPLE_STAGE := {
 ## `Nearest`'s own tip, named because both `_build_sample()` and
 ## `on_cursor_sampled()` compose the staleness reason onto it.
 ## Computed here from each settlement's x/y position against the cursor cell.
-const _NEAREST_TIP := "The closest settlement to the cursor's cell, computed on the fly, not stored."
+const _NEAREST_TIP := "The closest settlement to the pointer."
 
 ## The `DccApp` shell; reached for readouts, the city viewer and other windows.
 var app: DccApp
@@ -624,12 +624,8 @@ func _stale_reason(label_text: String, stale: Dictionary) -> String:
 	var stage := String(SAMPLE_STAGE.get(label_text, ""))
 	if stage == "" or not stale.has(stage):
 		return ""
-	var e: Dictionary = stale[stage]
-	var cause := String(e.get("reason", ""))
-	if cause == "":
-		cause = String(e.get("origin", ""))
-	return ("Stale: the %s stage has not re-run since %s, so the engine's answer " +
-		"for this cell is from before that edit. Recompute (status bar) to settle it.") % [stage, cause]
+	return "Out of date: the %s was not worked out again after %s. Press Recompute in the status bar." % [
+		EngineBridge.STALE_STAGES.get(stage, stage), EngineBridge.stale_reason(stale[stage])]
 
 ## A row's base tooltip with its staleness reason appended after a blank line, or the
 ## base tip unchanged when `why` is empty. Pure string helper; reads and writes no state.
@@ -663,7 +659,7 @@ func _stale_footnote_text(stale: Dictionary) -> String:
 	if owned.is_empty():
 		return ""
 	owned.sort()
-	return "fields owned by stale stages read — (%s)" % ", ".join(owned)
+	return "— stands for values that are out of date (%s)" % ", ".join(owned)
 
 ## `_field()` hangs the tooltip on the row `HBoxContainer` it returns the value
 ## `Label` out of, and staleness starts and stops without a dock rebuild -- so a
@@ -3067,7 +3063,7 @@ func _build_pins(body: Control) -> void:
 		if ws.has_method("build_pin_palette"):
 			ws.build_pin_palette(sec)
 			return
-	DccWidgets.note(sec, "This build has no pin palette.")
+	DccWidgets.note(sec, "Pins cannot be placed.")
 
 ## Called when the Label/Icon tools disarm: a plain rebuild so the appended Annotation
 ## section (derived from `app.armed_tool` by `_tool_section()`) goes away. Holds no state.
@@ -3710,16 +3706,11 @@ func _append_layers(body: Control) -> void:
 	for i in rows.size():
 		_layer_row(sec, rows[i] as Dictionary, i, rows.size())
 	DccWidgets.note(sec,
-		"The terrain raster's three categories, top drawn last. Opacity and "
-		+ "blend are set in Cartography - Layers; the dot and the order are live "
-		+ "here.")
+		"The three layers of the terrain, top drawn last. Set opacity and blend in CARTO ▸ Layers.")
 	if _relief_is_dark("colour_relief"):
 		DccWidgets.note(sec,
-			"Colour relief is folded to a name and a state because its ramp is "
-			+ "contributing nothing: at Colour relief 0 the renderer skips the "
-			+ "layer, so a dot, an opacity, a blend and an order over it would be four "
-			+ "controls that move no pixel. Raise it in Cartography - Terrain "
-			+ "appearance - Colour relief and the full row comes back here.")
+			"Colour relief is not drawn, because its strength is 0. Raise it in CARTO ▸ Colours ▸ Colour " +
+			"relief to get its controls back here.")
 	DccWidgets.action(sec, "Layer properties...",
 		func(): app.select_domain_category("cartography", "Layers"))
 
@@ -3757,10 +3748,8 @@ func _dark_layer_row(parent: Control, label_text: String) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	row.custom_minimum_size.y = DccTheme.role_px("row_min_h") if tablet else 20
-	row.tooltip_text = "Colour relief is not drawing: its ramp strength is 0, " \
-		+ "so the renderer skips the layer entirely. Raise it in Cartography - " \
-		+ "Terrain appearance - Colour relief and this row's dot, opacity, " \
-		+ "blend and order come back."
+	row.tooltip_text = "Colour relief is not drawn, because its strength is 0. Raise it in CARTO ▸ Colours ▸ Colour " + \
+		"relief to get these controls back."
 	## The dash this shell uses for a field with no value, in the slot the
 	## visibility dot occupies on a live row -- not the "off" glyph, which
 	## would claim the layer had been hidden by hand.
@@ -3865,11 +3854,11 @@ func _layer_row(parent: Control, d: Dictionary, index: int, count: int) -> void:
 	bar.add_theme_stylebox_override("fill",
 		DccTheme.outline("accent" if shown else "text_ghost",
 			"accent" if shown else "text_ghost", 0))
-	bar.tooltip_text = "Opacity %.2f. Set it in Cartography - Layers." % opacity
+	bar.tooltip_text = "Opacity %.2f. Set it in CARTO ▸ Layers." % opacity
 	row.add_child(bar)
 
 	var blend := DccTheme.mono_label(String(d["blend"]), "text_dim", fs)
-	blend.tooltip_text = "Blend mode. Set it in Cartography - Layers."
+	blend.tooltip_text = "Blend mode. Set it in CARTO ▸ Layers."
 	row.add_child(blend)
 
 	_reorder(row, "Up", fs, tablet, index > 0, index, index - 1)
@@ -3934,7 +3923,7 @@ func _move_layer(from: int, to: int) -> void:
 ## while it returned `void`.
 func _write_layers(rows: Array) -> bool:
 	if bridge.set_layer_stack(rows) != 3:
-		push_warning("Layers: the engine refused the stack; nothing changed.")
+		push_warning("Layers: the app refused the stack; nothing changed.")
 		return false
 	return true
 
@@ -3948,17 +3937,14 @@ func _build_sample(body: Control) -> void:
 		("Cursor position in %s from the map's north-west corner, X then Y. " % DccUnits.suffix()) +
 		"Printed to %d decimal%s for this world: a cell is %s across, and no " %
 			[_coord_decimals(), "" if _coord_decimals() == 1 else "s", _cell_km_text()] +
-		"reading in this port distinguishes two points inside one cell, so the " +
-		"step shown is the largest power of ten that still fits inside one.",
+		"map can show, so more decimals would mean nothing.",
 		true, true)
 	_sample_cell = _field(sec, "Cell", "—",
-		"The raster index every other row in this panel is read at, X then Y. " +
-		"Live once the cursor is over a generated map.", true, true)
+		"The map cell under the pointer. All rows below are about this cell.", true, true)
 
 	## `WorldState::field` through `metersPerUnit()`'s anchoring (1 - seaLevel maps to peak altitude).
 	_sample_elev = _accent_readout(sec, "Elevation", "—",
-		"Metres above sea level at the cursor cell. Negative below the waterline, " +
-		"which is the honest reading for an ocean cell.",
+		"Metres above sea level. Negative is below the water.",
 		true)
 
 	## §1.4's staleness gate. Read once for the whole panel -- `_stale_now()`
@@ -4004,27 +3990,8 @@ func _build_sample(body: Control) -> void:
 	_sample_stale_note = DccWidgets.note(sec, _stale_footnote_text(stale))
 	_sample_stale_note.visible = _sample_stale_note.text != ""
 
-	## §6's no-selection list has two more entries than the rows above, and
-	## both were simply absent rather than disclosed (2026-08-20 menu-structure
-	## audit). Drawn as permanently-dashed rows with their real reason, the
-	## same shape every other unavailable field in this panel already takes.
-	## The Journey Planner's own route-cost solver (`jp_plan`, per-leg, over a
-	## chosen party and season) -- no per-cell traversal cost is computed or exposed.
-	_field(sec, "Route cost", "—",
-		"Not available at a single cell -- travel cost only has meaning for an " +
-		"actual journey, with a party and a season. Plan a journey " +
-		"(CIVIL ▸ Journey planner, ⇧J) for the real figure.", false)
-	## Every input exists (a per-cell reader covers any cell), but there is no
-	## call to fetch a whole row of cells at once, and one call per column per
-	## mouse-move (1 000-4 000 crossings per frame at working resolution) is too
-	## slow to draw live. A real gap in the native binding, not in the data.
-	_field(sec, "E–W profile", "—",
-		"Not available -- drawing an elevation profile across the row would need " +
-		"reading every cell in it on every mouse move, which cannot be done " +
-		"fast enough to keep live.", false)
-
 	if not valid:
-		DccWidgets.note(sec, "No world generated -- every field goes live once one exists.")
+		DccWidgets.note(sec, "No world yet.")
 	elif bridge.sample_cell(0, 0).is_empty():
 		## A `WorldSource::Loaded` world -- a legacy .zip, or a project saved
 		## before Ruling AR (2026-09-24) -- has no substrate, so `sample_refs()`
@@ -4032,8 +3999,7 @@ func _build_sample(body: Control) -> void:
 		## since reopens complete and samples normally. Said out loud rather
 		## than left looking broken.
 		DccWidgets.note(sec,
-			"This world was opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24), so it lacks the substrate " +
-			"fields (crust, boundary type, resistance) the Sample panel reads. " +
+			"This world comes from an older file without river and plate data: a project saved before 24 September 2026, or a .zip of the old app. Most rows here stay empty. " +
 			EngineBridge.REGENERATE_KEEPS_NOTE)
 
 ## `sample_cell()` omits a key whose backing data genuinely is not there, so
@@ -4142,7 +4108,16 @@ func _elevation_text(cell: Dictionary) -> String:
 
 # -- Settlement -----------------------------------------------------------
 
-## Builds the Settlement context from `_settlement_data`: name, class, population, faction, coastal and capital rows, the garrison share at the Timeline cursor, a Water access row from `explain_settlement` (dashed with a reason when the world was opened rather than generated), Defensibility and Routes rows dashed as not available, the Actions group (Economy, Politics, Logistics) and the appended SettlementExtras sections. Falls back to `_build_sample` when no settlement is held.
+## The defence figure CIVIL ▸ Military lists for settlement `index` at timeline year `cursor`, as "62 %", or "" when the
+## summary has no row for it (an absent figure is never printed as 0 %). Read-only.
+func _defence_of(index: int, cursor: int) -> String:
+	for p in bridge.civ_military_summary_at(cursor).get("settlements", []):
+		var d: Dictionary = p
+		if d.has("index") and int(d["index"]) == index and d.has("defensibility"):
+			return "%d %%" % int(round(100.0 * float(d["defensibility"])))
+	return ""
+
+## Builds the Settlement context from `_settlement_data`: name, class, population, faction, coastal and capital rows, the garrison share at the Timeline cursor, a Water access row from `explain_settlement` (dashed with a reason when the world was opened rather than generated), the Defensibility figure of CIVIL ▸ Military, a Routes row, the Actions group (Economy, Politics, Logistics) and the appended SettlementExtras sections. Falls back to `_build_sample` when no settlement is held.
 func _build_settlement(body: Control) -> void:
 	if _settlement_data == null:
 		_build_sample(body)
@@ -4165,7 +4140,7 @@ func _build_settlement(body: Control) -> void:
 	if editing:
 		_build_settlement_edit_rows(sec, s)
 	else:
-		_field(sec, "Name", String(s.get("name", "—")))
+		_field(sec, "Name", String(s.get("name", "—")), String(s.get("name", "")))  ## The tip keeps a name the narrow tablet row cuts.
 		_field(sec, "Class", String(s.get("kind", "—")).capitalize())
 	_field(sec, "Population", str(int(s.get("population", 0))))
 	if not editing:
@@ -4192,18 +4167,17 @@ func _build_settlement(body: Control) -> void:
 	## none of them is `water_access`.
 	_field(sec, "Water access", water if water != "" else "—",
 		"" if water != "" else
-			("Suitability diagnostics are computed at generate time and the project "
-				+ "format does not store them, so an opened "
-				+ "project has none. Regenerate this world to get them back."
+			("This is worked out with the settlements and is not saved with the project. CIVIL ▸ Settlements ▸ " +
+				"Recompute civilisation brings it back; so does generating the world again."
 				if why.is_empty() else
-			"This settlement's suitability terms carry no water_access entry for this cell."),
+			"Water access was not rated for this place."),
 		water != "")
-	## The siting model's suitability terms have no defensibility axis; gentle
-	## slope and terrain form are the closest inputs but neither is labelled
-	## defensibility.
-	_field(sec, "Defensibility", "—",
-		"Not scored -- this world's settlement-siting model has no separate " +
-		"defensibility measure.", false)
+	## CIVIL ▸ Military's own figure for this place (`civ_military_summary_at`, read at the Timeline cursor like
+	## Garrison above). A dash with its reason when the summary has no row for it, never a 0 %.
+	var defence := _defence_of(_settlement_index, cursor)
+	_field(sec, "Defensibility", defence if defence != "" else "—",
+		"How well this place can be defended: rough ground and walls." if defence != "" else
+			"No defence figure for this place in this year.", defence != "")
 	## Roads and sea routes are plain polylines with no settlement index, so
 	## nothing associates a route with a particular settlement (tracked in
 	## STRANDED_TOOLS.md row 11).
@@ -4304,7 +4278,7 @@ func _build_settlement_edit_rows(sec: Control, s: Dictionary) -> void:
 	var kc := DccWidgets.choice(sec, "Class", kinds.map(func(k): return String(k).capitalize()),
 		maxi(0, kinds.find(String(s.get("kind", "town")))),
 		func(i: int) -> void: _inspect_edit_apply(idx, {"kind": kinds[i]}),
-		"The size class. A capital or metropolis is its polity's seat, so changing it also sets or clears the capital flag.")
+		"The size of the settlement. A capital or metropolis is the seat of its faction.")
 	kc.name = "InspectEditClass"
 	var facs: Array = bridge.get_factions()
 	var ids: Array = []
@@ -4409,7 +4383,7 @@ func _inspect_edit_apply(idx: int, fields: Dictionary) -> bool:
 	if idx < 0:
 		return false
 	if not bridge.civ_edit_settlement(idx, fields):
-		app.set_status("hint", "Edit refused — a value was outside the engine's own vocabulary.", "accent")
+		app.set_status("hint", "Not changed: the app does not know one of these values.", "accent")
 		_rebuild()
 		return false
 	app.place_editor_window.place_changed.emit()
@@ -4431,8 +4405,7 @@ func _build_settlement_history(body: Control, s: Dictionary) -> void:
 	sec.name = INSPECT_HISTORY_NODE
 	var periods: Array = bridge.civ_settlement_ownership_periods(tid)
 	if periods.is_empty():
-		DccWidgets.note(sec, "No recorded ownership history yet: it is derived from the recorded "
-			+ "years (CIVIL ▸ Timeline). Record a year, or run a collapse/recovery simulation.")
+		DccWidgets.note(sec, "No history of owners yet. Record a year in CIVIL ▸ Timeline, or run a collapse or recovery simulation.")
 	for p in periods:
 		var pd: Dictionary = p
 		var fid := int(pd.get("faction_id", 0))
@@ -4538,8 +4511,7 @@ func _settlement_faction_row(sec: Control, faction_id: int) -> void:
 		## The settlement's faction id has no matching entry in the faction
 		## roster -- an owner outside the roster, not an absent one.
 		_field(sec, "Faction", "—",
-			("This settlement's owning faction (id %d) is not in the faction " +
-				"list -- its owner exists but cannot be named here.") % faction_id,
+			("Faction %d owns this settlement, but it is not in the list of factions.") % faction_id,
 			false)
 		return
 	## PC-4 (§3.3, "Every name is a link"): the holder selects the faction.
@@ -4642,29 +4614,22 @@ func _build_settlement_faith(body: Control, snapshot: Dictionary) -> void:
 	var live := _live_settlement(snapshot)
 	if live.is_empty():
 		_faith_absent(body,
-			"The engine's settlement list no longer carries this town under the id it was "
-			+ "selected with, so there is no entry to ask about its adherence. Re-select it "
-			+ "on the map.")
+			"This settlement is gone. Select it again on the map.")
 		return
 	if not live.has("religion"):
 		_faith_absent(body,
-			"The belief layer does not cover this settlement. Either no diffusion has been "
-			+ "run in this world -- the layer is built on demand -- or the last run was discarded because something it was seeded from "
-			+ "changed. CIVIL > Religion tells the two apart, and runs it.")
+			"No figures: religion has not been run on this world, or something changed since. Run it in " +
+			"CIVIL ▸ Religion.")
 		return
 
 	var key := String(live["religion"])
 	var pop := int(live.get("population", 0))
 	var sec := _ext_section(body, "Faith", CivilizationWorkspace._religion_label(key),
-		"The plurality faith: the one with the most adherents here, which is not necessarily "
-		+ "a majority -- the shares below are the whole answer. \"No religion\" is one of the "
-		+ "rows and one of the possible pluralities; it means most of these people follow no "
-		+ "faith, not that the model has nothing to say.", true)
+		"The faith with the most followers here, which need not be more than half. \"No religion\" " +
+		"can be the largest group.", true)
 
 	if not live.has("adherents"):
-		DccWidgets.note(sec, "— no head-counts for this settlement: the engine gave a "
-			+ "plurality without the adherents dictionary it is derived from. Nothing here "
-			+ "can be turned into a share.")
+		DccWidgets.note(sec, "— no numbers for this settlement.")
 		return
 	var adherents: Dictionary = live["adherents"]
 	var rows := CivilizationWorkspace._religion_sorted(adherents)
@@ -4673,9 +4638,7 @@ func _build_settlement_faith(body: Control, snapshot: Dictionary) -> void:
 			DccWidgets.note(sec, "— no adherents to count: this settlement's population "
 				+ "is 0, so every share is real and every head-count floors to nobody.")
 		else:
-			DccWidgets.note(sec, ("— no adherents listed for %s people. A faith with "
-				+ "nobody in it is omitted rather than written as 0, so an empty list under a "
-				+ "real population is the engine disagreeing with itself.")
+			DccWidgets.note(sec, ("— no followers known for the %s people here.")
 				% _thousands(float(pop)))
 		return
 
@@ -4689,11 +4652,7 @@ func _build_settlement_faith(body: Control, snapshot: Dictionary) -> void:
 	for r in rows:
 		parts.append([float(r[0]), CivilizationWorkspace._religion_color(String(r[1]))])
 		counted += int(r[0])
-	_stacked_bar(sec, parts, ("Shares of this settlement's own population, %s people -- the "
-		+ "denominator is this town and not the world. The engine hands the rounding "
-		+ "remainder to the largest fractions rather than rounding each share alone, so "
-		+ "these read as head-counts. A faith with nobody in it is not listed at all, so "
-		+ "every segment above has at least one follower.") % _thousands(float(pop)))
+	_stacked_bar(sec, parts, ("How the %s people of this settlement are divided. A faith without followers is not listed.") % _thousands(float(pop)))
 
 	var shown: int = mini(3, rows.size())
 	var shown_keys: Array = []
@@ -4804,11 +4763,7 @@ func _build_settlement_layout(body: Control) -> void:
 	if got.is_empty():
 		DccWidgets.note(_ext_section(body, "City layout", "—",
 			"No plan for this settlement."),
-			"The engine refuses a layout when the settlement's own 1.7 x 1.25 km box is "
-			+ "open water -- a mid-lake or mid-sea pin has no shore to build on. That is "
-			+ "the reference's own _umModelFor refusal, which leaves the bare pin standing; "
-			+ "it is not a missing feature. (An older version of Cartalith exports no "
-			+ "town layouts at all, and reads the same way here.)")
+			"No town plan: this place lies in open water, so there is no shore to build on.")
 		return
 	var l: Dictionary = got[0]
 	var sec := _ext_section(body, "City layout", String(l.get("site_kind", "—")),
@@ -4841,14 +4796,12 @@ func _build_settlement_layout(body: Control) -> void:
 	var names: Array = wards.keys()
 	names.sort()
 	_field(col, "Wards", str(names.size()) if not names.is_empty() else "—",
-		("assignDistricts' own zoning over this town's lots: %s." % ", ".join(names))
+		("The districts of this town: %s." % ", ".join(names))
 			if not names.is_empty() else
-		("This town's lots carry no district tag at all. assignDistricts runs over the "
-			+ "platted lots, so a settlement too small to plat any has nothing to zone."),
+		("No districts: this town is too small to have building plots."),
 		not names.is_empty(), true, lw)
 	_field(col, "Walls", String(l.get("wall_spec", "—")),
-		"um_wall_spec's rung for this place -- the wall ladder's verdict, which is a "
-		+ "verdict whether or not a ring was built. The circuit itself is %s."
+		"The kind of wall a town like this would have, whether or not it was built. The wall itself is %s."
 			% ("drawn in the plan beside this" if bool(l.get("walls", false))
 				else "absent: this rung does not build one"),
 		l.has("wall_spec"), true, lw)
@@ -4867,7 +4820,7 @@ func _build_settlement_layout(body: Control) -> void:
 			+ "built, or \"ford\" where the river is crossed on foot because no road "
 			+ "bridges it, or \"none\" where no road crosses water.")
 			if has_cross else
-		"This build's town layout does not report river crossings.",
+		"This version of Cartalith does not list river crossings.",
 		has_cross, true, lw)
 
 	var link := Button.new()
@@ -4904,9 +4857,8 @@ func _build_setback_rows(sec: Control, l: Dictionary) -> void:
 		## dock's value column (measured 2026-12-06: "no terrace in reach (floodplain)" was cut at "(floo"). The
 		## tooltip carries the phrase whole.
 		var phrase := String(l["setback"])
-		var tip := ("%s. Where the market stands for its water: a coastal market comes to the sea unless storm surge, "
-			+ "a cliff edge or marsh is there; a river town on floodplain stands on the first ground above flood "
-			+ "level, where a terrace is in reach.") % phrase
+		var tip := ("%s. A coastal town has its market at the sea, unless floods, a cliff or marsh prevent it. A " +
+			"river town has it on the first dry ground above the flood.") % phrase
 		_field(sec, "Setback", phrase.get_slice(" (", 0), tip)
 		if phrase.contains(" ("):
 			_field(sec, "Reason", phrase.get_slice(" (", 1).trim_suffix(")"), tip)
@@ -4956,12 +4908,9 @@ func _build_settlement_why(body: Control, why: Dictionary) -> void:
 		## is stored would be inventing a reason rather than recalling it.
 		DccWidgets.note(_ext_section(body, "Why here", "—",
 			"Not available for an opened project."),
-			"The suitability diagnostics behind this list -- and the river, "
-			+ "water-distance, elevation and travel-cost readings that went with it -- are "
-			+ "computed at generate time, and the project format does not store them "
-			+ "They are omitted rather than "
-			+ "reconstructed from what was saved. Regenerating this world from its "
-			+ "parameters brings them back.")
+			"Why this place was chosen, and its river, distance to water, height and travel cost, are " +
+			"worked out with the settlements and are not saved with the project. CIVIL ▸ Settlements ▸ " +
+			"Recompute civilisation brings them back; so does generating the world again.")
 		return
 	if why.has("excluded"):
 		DccWidgets.note(_ext_section(body, "Why here", "excluded",
@@ -4983,8 +4932,8 @@ func _build_settlement_why(body: Control, why: Dictionary) -> void:
 		if absf(float((t as Dictionary).get("contribution", 0.0))) > 0.005:
 			drawn += 1
 	var sec := _ext_section(body, "Why here", "%d factor%s" % [drawn, "" if drawn == 1 else "s"],
-		("%d of this cell's %d suitability terms moved its score; the rest scored 0 on "
-			+ "their own axis and are listed under the bars.") % [drawn, terms.size()])
+		("%d of the %d things that count for a place mattered here; the rest scored 0 and "
+			+ "are listed under the bars.") % [drawn, terms.size()])
 
 	var silent: Array = []
 	for t in ranked:
@@ -4999,9 +4948,9 @@ func _build_settlement_why(body: Control, why: Dictionary) -> void:
 			continue
 		var penalty := weight < 0.0
 		_factor_row(sec, label_text, "%.2f" % value, value, penalty,
-			("%s %s: this axis scores %.2f of a possible 1.00, and at weight %+.2f that "
-				+ "%s the cell's suitability by %+.4f. The bar is the axis, the ranking is "
-				+ "the contribution.") % [
+			("%s %s: it scores %.2f out of 1.00 here. With its weight of %+.2f that "
+				+ "%s how well this place suits a settlement by %+.4f. The bar shows the score; "
+				+ "the order shows what mattered most.") % [
 				_term_strength(value), label_text, value, weight,
 				"lowers" if penalty else "raises", contribution])
 	if not silent.is_empty():
@@ -5029,7 +4978,7 @@ func _build_settlement_why(body: Control, why: Dictionary) -> void:
 	var creach := float(why.get("coast_reach", 0.0))
 	var coast_txt := ("%.2f" % creach) if creach > 0.0 else "0 (no traced ocean coast in range)"
 	DccWidgets.note(sec, ("River %s · reach %s · flow %.0f · coast %s · "
-		+ "%.1f cells to nearest water · elevation %.3f (normalised) · travel cost %.2f") % [
+		+ "%.1f cells to nearest water · height %.3f (0 to 1) · travel cost %.2f") % [
 		river_txt, reach_txt, float(why.get("flow", 0.0)), coast_txt,
 		float(why.get("coast_dist_cells", 0.0)),
 		float(why.get("elevation", 0.0)), float(why.get("travel_cost", 0.0))])
@@ -5215,13 +5164,13 @@ func _build_conflict(body: Control) -> void:
 		if cur < 0:
 			## The anchor no longer resolves: say so in the picker itself rather
 			## than show "None", which would be a lie about what is stored.
-			labels.append("(missing) %s tid %d" % [String(c["anchor_kind"]), int(c.get("anchor_tid", 0))])
+			labels.append("(gone) %s, number %d" % [String(c["anchor_kind"]), int(c.get("anchor_tid", 0))])
 			keys.append([String(c["anchor_kind"]), int(c.get("anchor_tid", 0))])
 			cur = keys.size() - 1
 	DccWidgets.choice(sec, "Attached to", labels, cur,
 		func(i: int): _conflict_set(id, {"anchor_kind": keys[i][0], "anchor_tid": keys[i][1]}),
-		"Attach it to a place and it moves with the place; \"what conflicts happened here\" " +
-		"is then a real query (conflicts_attached_to). Attaching keeps the drawing where it is.")
+		"Attach it to a place and it moves with the place, and the place then lists it. Attaching " +
+		"keeps the drawing where it is.")
 	var anchor_idx := _settlement_index_of_tid(int(c.get("anchor_tid", 0))) if c.has("anchor_kind") else -1
 	if _panel_chrome() and c.has("anchor_kind") and bool(c.get("anchor_resolved", false)) and anchor_idx >= 0:
 		## PC-4: the anchor place selects (a province anchor is keyed on its seed settlement's tid,
@@ -5303,15 +5252,13 @@ func _build_conflict_manpower(body: Control, id: int, no_sides: bool) -> void:
 		_field(g, "Emergency levy", _thousands(float(row["emergency_mobilization"])),
 			"Callable up at all, temporarily (output 3).", true, true)
 		_field(g, "Field army lasts", "%d days" % roundi(float(row["field_duration_days"])),
-			"Sustainable war duration for the field army (output 4).", true, true)
+			"How long the field army can stay out.", true, true)
 		_field(g, "Levy lasts", "%d days" % roundi(float(row["emergency_duration_days"])),
 			"Sustainable war duration at full emergency mobilisation (output 4).", true, true)
 		_field(g, "Era", String(row.get("era", "")),
-			"The era band these five variables put the polity in -- derived, never an input.")
+			"The era that follows from the five settings.")
 	DccWidgets.note(sec,
-		"These are the world as it stands now, not as of the conflict's own years: the model reads " +
-		"today's settlements and roster, and moving the Timeline cursor changes only the territory term. " +
-		"Capacity, not outcome -- nothing here decides who wins.")
+		"These are the armies of now, not of the years of the conflict. They say nothing about who wins.")
 
 ## MM-6 in a siege (`MILITARY_MANPOWER_SCOPE.md` §5.1): the besieged place's
 ## garrison in the cursor's year -- the defenders' starting force. Read from the
@@ -5391,7 +5338,7 @@ func _build_route(body: Control) -> void:
 	## `name: ""`), so the em-dash fallback has to catch the empty string,
 	## not just a missing key.
 	var nm := String(e.get("name", ""))
-	_field(sec, "Name", nm if not nm.is_empty() else "—")
+	_field(sec, "Name", nm if not nm.is_empty() else "—", nm)
 	_field(sec, "Type", String(e.get("way_type", "")).capitalize() if _route_kind == "road" else "Sea lane")
 	## `manual` (`GUI_GAP_REGISTER.md` IN-02): the map draws hand-drawn and
 	## generated ways identically, on purpose (the reference styles by
@@ -5443,18 +5390,15 @@ func _route_length_text(pts: PackedVector2Array) -> String:
 ## both over `cartalith_hydrology::river_entities`. `_on_map_clicked_river` in
 ## this file is the trigger the context never had.
 ##
-## Of the seven rows this context used to dash, **six now carry a real
-## reading**; Name is the only genuine remainder, and its reason is narrower
-## than the old blanket one -- it is a missing name generator, not a missing
-## binding. Length is promoted to the accent readout (Route's own shape) and
+## Of the seven rows this context used to dash, all carry a real reading; Name is the engine's own (E1 of the
+## text audit, 2026-12-22). Length is promoted to the accent readout (Route's own shape) and
 ## four rows are new: Order, Fall, At the mouth, and Channel (drawn).
 func _build_river(body: Control) -> void:
 	var sec := DccWidgets.section(body, "River")
 	if _river.is_empty():
 		DccWidgets.note(sec,
-			"No river selected. Arm Inspect and click a river on the map. " +
-			"A river the map does not draw cannot be picked: a world opened from a project " +
-			"file keeps no river channels, so its rivers exist only in the map image.")
+			"No river selected. Arm Inspect and click a river on the map. A world from an older file " +
+			"(.zip) has no rivers to select.")
 		return
 
 	## §6's one big accent readout per context. Length, matching Route's --
@@ -5467,12 +5411,12 @@ func _build_river(body: Control) -> void:
 		"This river's traced length, from its headwater to where it was clicked.")
 
 	var order := int(_river.get("order", 0))
-	## Rivers have no name generator in this engine -- the feature-naming
-	## system covers continents, provinces, bays, mountain ranges and lakes,
-	## but has no river form, so there is no toponym to print.
-	_field(sec, "Name", "—",
-		"Rivers are not named: a name made up here would appear " +
-		"nowhere else in the world.", false)
+	## The name the map draws along this river (`river_at`'s own `name`, Rulings FZ item 5 and JW). The key is
+	## absent on a world whose rivers are not named; then the row is a dash with its reason, never an empty name.
+	## The tip repeats the name, because the tablet's row is too narrow for a long one ("Brynvestamreach River").
+	var river_name := String(_river.get("name", ""))
+	_field(sec, "Name", river_name if river_name != "" else "—",
+		river_name if river_name != "" else "This river has no name on this world.", river_name != "")
 	## The Strahler order, rescanned over every cell of this run and reported
 	## as its maximum, which also decides the drawn stroke's colour. A
 	## tributary's last point is its trunk's junction cell, so a short
@@ -5547,35 +5491,20 @@ func _build_river(body: Control) -> void:
 		"and make travel across them cheaper for routing; smaller ones are not.")
 
 	var actions := DccWidgets.group(sec, "Actions")
-	## **Two actions, not three.** The "Hydrology" action that stood here was
-	## defined by its own tooltip as "would report this river's Strahler order,
-	## discharge and channel width"; all three are rows above now, so a button
-	## that opens them would open what is already open. Removed rather than
-	## re-labelled with a new pretext.
-	##
-	## The remaining two keep their disabled state, and both tooltips are
-	## rewritten because both had gone false in the same way the audit's
-	## dangerous class describes -- a control disabled for a reason that no
-	## longer holds.
-	## A river's course is re-derived from the flow field on every call, and
-	## nothing writes an edited course back into that field, so a hand edit
-	## would be discarded the next time the river is traced.
-	var why := {
-		"Edit geometry":
-			"Would let you move the river's course by hand. This river's shape " +
-			"comes from the terrain every time it is drawn, so an edit here " +
-			"would be lost the next time the map recomputes it.",
-		## The same missing input `landmark.rs` names for Portage (not River
-		## confluence, which is built): no labelled drainage-basin entity.
-		"Analyse catchment":
-			"Would break the catchment down -- which sub-basins feed this river, and " +
-			"where. The total is on the Catchment row above; what does not exist yet " +
-			"is the breakdown, which needs a map of which basin each river belongs to.",
-	}
-	for label_text in ["Edit geometry", "Analyse catchment"]:
-		var b := DccWidgets.action(actions, label_text, func(): pass)
-		b.disabled = true
-		b.tooltip_text = String(why[label_text])
+	## A river's course is re-derived from the flow field on every call, so there is no edit of it here (OUTSTANDING R17).
+	var show_catch := DccWidgets.action(actions, "Show catchment", func(): _show_river_catchment())
+	show_catch.tooltip_text = "Shades the land that drains into this river."
+
+## Actions ▸ Show catchment: the map card's own act (`world_workspace.gd::_catchment_river_ctx`), from the river's last
+## cell of its own. That is the point BEFORE its last one: a tributary's last point is a cell of its trunk, whose
+## catchment is the trunk's. Draws only; must never write the world.
+func _show_river_catchment() -> void:
+	var pts: PackedVector2Array = _river.get("points", PackedVector2Array())
+	var ws = app.workspace_panel("world")
+	if pts.is_empty() or ws == null:
+		return
+	var at := pts[maxi(0, pts.size() - 2)]
+	ws._catchment_river_ctx(int(at.y) * bridge.grid_size().x + int(at.x))
 
 ## Metres, at the precision a metre reading in this shell can honestly carry:
 ## whole metres, since every elevation here is one cell's `field` value through
@@ -5619,19 +5548,18 @@ func _build_landmark(body: Control) -> void:
 		else ("Shown as %s: your choice from Change kind. Generated as %s ('%s'); Restore generated kind brings it back."
 			% [_landmark_shown_label(lm), _landmark_label(key), key]))
 	_field(sec, "Class", String(lm.get("class", "")).capitalize(),
-		"The landmark class hierarchy. On the map the ring's " +
-		"radius is the class: continental largest, local smallest.")
+		"How far this landmark is known. On the map the ring shows it: " +
+		"continental is the largest, local the smallest.")
 	_field(sec, "Elevation", _m_text(float(lm.get("elevation", 0.0))),
-		"Metres above sea level at the landmark's cell, with the same metersPerUnit " +
-		"anchoring the Sample panel uses.", true, true)
+		"Height above sea level at the landmark.", true, true)
 	_field(sec, "Importance", "%d%%" % roundi(100.0 * float(lm.get("importance", 0.0))),
-		"Emergent importance, 0..1 -- computed from the world, never a rarity " +
-		"roll. On the map it sizes the ring within its class (±25%).", true, true)
+		"Worked out from the world, never rolled at random. On the map it makes " +
+		"the ring up to 25% larger or smaller within its class.", true, true)
 	_field(sec, "Suitability", "%d%%" % roundi(100.0 * float(lm.get("score", 0.0))),
-		"Suitability score, 0..1: the weighted sum of the normalised terms " +
-		"that could be measured here, divided by their total weight.", true, true)
+		"How well this spot suits this kind of landmark: the average of everything " +
+		"that could be measured here.", true, true)
 	_field(sec, "Cell", "%d, %d" % [int(lm.get("x", 0)), int(lm.get("y", 0))],
-		"Grid cell indices (x, y) the landmark was placed on.", true, true)
+		"The map cell the landmark stands on, counted from the left and from the top.", true, true)
 	## M9's temporal state (research §25), read live from the settlements at the Timeline year in force. The
 	## row is absent -- not "Natural" -- when the world has no settlement at all: there is no record of people
 	## either way, so any phase would be a claim.
@@ -5642,7 +5570,7 @@ func _build_landmark(body: Control) -> void:
 	var why := DccWidgets.group(sec, "Why it is here")
 	var chain: Array = Array(lm.get("causal", []))
 	if chain.is_empty():
-		DccWidgets.note(why, "The engine recorded no causal chain for this landmark.")
+		DccWidgets.note(why, "No reason is known for this landmark.")
 		return
 	## §22's causal chain, cause -> consequence -> landmark, with the measured
 	## values the engine wrote into it -- this is what 'inspect' is for.
@@ -6196,12 +6124,8 @@ func _build_relation_balance(parent: Control, counts: Dictionary, total: int) ->
 	ends.add_child(DccTheme.mono_label("allied", "text_ghost", micro))
 	parent.add_child(ends)
 	DccWidgets.note(parent,
-		"Stance is a band over the standing score, not a stored field: a score that "
-		+ "crosses a band edge renames the chip and nothing else. The edges live in "
-		+ "the relations code and are not restated here -- this "
-		+ "shell reads the word the engine ships beside the number. Relations carry no "
-		+ "year: they are recomputed from territory, culture, faith and trade on every "
-		+ "call and nothing about them is saved.")
+		"Stance is a word for the standing score, so it changes when the score passes a limit. " +
+		"Standing follows from the territory, culture, faith and trade of today and has no history.")
 
 ## `bridge.get_factions()`'s own row for one faction id, or an empty
 ## Dictionary if this world has none (no world yet, or a stale id). Factored
@@ -6404,7 +6328,7 @@ func _build_measure_distance(body: Control) -> void:
 		if seg.has("bearing_deg"):
 			_field(segs, "%d" % (i + 1), "%s · %s · ↺ %s" % [
 				DccUnits.format(float(seg.get("km", 0.0))), _bearing_text(seg, "bearing_deg"), _reciprocal_text(seg, "bearing_deg")],
-				"Bearing is this port's own convention: 0° = north, clockwise. ↺ is its reciprocal.")
+				"The compass direction: 0° is north, clockwise. ↺ is the way back.")
 		else:
 			_field(segs, "%d" % (i + 1), "%s · — (%s)" % [
 				DccUnits.format(float(seg.get("km", 0.0))), NO_BEARING_REASON],
@@ -6426,7 +6350,7 @@ func _build_measure_bearing(body: Control) -> void:
 	## Both rows dash together when the engine omitted `bearing_deg` (a zero-length leg), and the
 	## reason is printed under them -- a bare dash would not say why.
 	_accent_readout(sec, "Bearing", _bearing_text(seg, "bearing_deg"),
-		"Grid y increases southward in every raster in this port, so 0° is north (-y), 90° east (+x), compass-clockwise.",
+		"0° is north, 90° is east, clockwise.",
 		true)
 	_field(sec, "Reciprocal", _reciprocal_text(seg, "bearing_deg"))
 	if not seg.has("bearing_deg"):
@@ -6452,7 +6376,7 @@ func _build_measure_derived(body: Control) -> void:
 			_bearing_text(_measure_result, "overall_bearing_deg"), _reciprocal_text(_measure_result, "overall_bearing_deg")])
 	else:
 		_field(sec, "Overall bearing", "— (%s)" % _overall_bearing_reason(_measure_result),
-			"The first-to-last direction is undefined here: the engine reports none for fewer than two points or a chain that ends where it started.")
+			"No direction: there are fewer than two points, or the line ends where it began.")
 	var relief := bool(_measure_result.get("has_relief", false))
 	_field(sec, "Sinuosity", ("%.2f" % float(_measure_result.get("sinuosity", 1.0))) if relief else "—",
 		"Along-path over straight-line. 1.00 is a straight run.", relief)
@@ -6461,7 +6385,7 @@ func _build_measure_derived(body: Control) -> void:
 	_field(sec, "3D length", (DccUnits.format(float(_measure_result.get("total_km_3d", 0.0)), 1)) if relief else "—",
 		"The chain followed over the ground rather than across the map.", relief)
 	if not relief:
-		DccWidgets.note(sec, "The three relief rows need the full world, which one opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24) lacks.")
+		DccWidgets.note(sec, "The three relief rows stay empty: this world comes from an older file without river and plate data.")
 
 ## The canvas's foot: save · copy · CSV · plan journey, with the canvas's
 ## Saved measurements list above them.
@@ -6491,9 +6415,8 @@ func _build_measure_actions(body: Control) -> void:
 	## different promise from the readouts above it, which do follow the Units
 	## preference (`DccUnits`, and every `_field` in this panel).
 	DccWidgets.note(actions,
-		"Copy reading puts THIS reading on the clipboard as tab-separated text. Copy saved as CSV puts the " +
-		"list there in canonical km, km², metres and degrees -- never the Units preference, so the same " +
-		"measurements export the same numbers on every machine.")
+		"Copy reading copies this measurement as text. Copy saved as CSV copies the whole list, " +
+		"always in kilometres, metres and degrees.")
 
 ## The canvas's "Saved measurements" list. Newest first, the same order (and
 ## for the same reason) as the Sculpt stamp stack: the entry just added is the
@@ -6559,7 +6482,7 @@ func _saved_measurement_row(parent: Control, i: int) -> void:
 ## Ruling HJ (2026-11-22): before found-bug sweep batch G (2026-10-11) a zero-length Bearing was saved as a
 ## defaulted 0 degrees. Saved projects may still hold one. They are disclosed where they are listed, never
 ## rewritten (a genuine due-north bearing is also 0, so the data cannot be told apart by value alone).
-const ZERO_BEARING_NOTE := "%s: a 0° bearing between two identical points. Projects saved before 2026-10-11 stored a zero-length bearing as 0°, which is not a real heading. Left as saved; drop it and measure again if it is not wanted."
+const ZERO_BEARING_NOTE := "%s: the two points are the same, so there is no direction. An older version saved this as 0°. Delete it and measure again if you do not want it."
 
 ## True for a saved Bearing of exactly 0° whose two points coincide: the old zero-length default. Pure; reads only
 ## `e`, changes nothing. A 0° bearing between two different points is a real due-north reading and is NOT flagged.
@@ -6767,17 +6690,17 @@ func _build_measure_area(body: Control) -> void:
 	var r := _measure_result
 	var sec := DccWidgets.section(body, "Measure · area")
 	_accent_readout(sec, "Area · projected", DccUnits.format_area(float(r.get("projected_km2", 0.0))),
-		"The exact shoelace figure over the ring's own vertices (polyArea, reference line 28290) times the map's km per cell. Never an estimate.",
+		"The exact area inside the outline.",
 		true)
 	DccWidgets.note(sec, "true surface %s · %d vertices" % [
 		DccUnits.format_area(float(r.get("true_surface_km2", 0.0))), int(r.get("vertices", 0))])
 	_field(sec, "Perimeter", DccUnits.format(float(r.get("perimeter_km", 0.0))))
 	_field(sec, "Water subtracted", "−%s" % DccUnits.format_area(float(r.get("water_km2", 0.0))),
 		"Ocean and lake cells inside the ring." if bool(r.get("water_from_civ", false)) else
-			"No water-body classification for this world (no civilisation layer, or one opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24)), so water here means \"below sea level\" -- it counts no lake standing above the waterline.")
+			"This world has no lake data, so water here means below sea level. Lakes above sea level are not counted.")
 	_field(sec, "Land area", DccUnits.format_area(float(r.get("land_km2", 0.0))))
 	_field(sec, "Centroid", "%.0f E · %.0f N" % [float(r.get("centroid_x", 0.0)), float(r.get("centroid_y", 0.0))],
-		"polyCentroid (reference line 28291) -- area-weighted, in grid cells.")
+		"The middle of the area, in map cells.")
 	_field(sec, "Bounding box", "%s × %s" % [DccUnits.format(float(r.get("bbox_w_km", 0.0))), DccUnits.format(float(r.get("bbox_h_km", 0.0)))])
 	_field(sec, "Mean elevation", "%.0f m" % float(r.get("mean_elev_m", 0.0)))
 	var stride := int(r.get("stride", 1))
@@ -6830,9 +6753,7 @@ func _build_measure_vertical(body: Control) -> void:
 	var r := _measure_result
 	var sec := DccWidgets.section(body, "Measure · Δ vertical")
 	_accent_readout(sec, "Δ vertical", "%+.0f m" % float(r.get("delta_m", 0.0)),
-		"The height difference between the two clicked cells, B minus A. Metres in both "
-		+ "unit modes: DccUnits converts a linear map distance, and an elevation delta is "
-		+ "not one.", true)
+		"The height of B minus the height of A, always in metres.", true)
 	DccWidgets.note(sec, "A %s m → B %s m · %s apart" % [
 		_thousands(float(r.get("p1_elev_m", 0.0))), _thousands(float(r.get("p2_elev_m", 0.0))),
 		DccUnits.format(float(r.get("horizontal_km", 0.0)), 1)])
@@ -6849,8 +6770,7 @@ func _build_measure_vertical(body: Control) -> void:
 	## `measure_section()` above was actually called, so an empty result means
 	## the engine could not answer -- not that the chain went stale. The probe
 	## could not see it because it only exercises the path where samples exist.
-	var no_profile := ("The two points are live and the engine was asked, but it "
-		+ "returned no samples for the ground between them." if pts.size() >= 2 else
+	var no_profile := ("No heights could be read between the two points." if pts.size() >= 2 else
 		"Measure needs two points. Drop A and B on the map with the Measure tool "
 		+ "and the profile fills in.") if samples.is_empty() else ""
 
@@ -6883,8 +6803,7 @@ func _build_measure_vertical(body: Control) -> void:
 			"Every rise between consecutive samples, summed -- so a line that goes up, "
 			+ "down and up again climbs more than its endpoints differ by.")
 		_field(sec, "Total descent", "%s m" % _thousands(float(stats.get("descent_m", 0.0))),
-			"Every fall between consecutive samples, summed. Already negative from the "
-			+ "engine.")
+			"All descents added up.")
 	else:
 		_field(sec, "High point", "—", no_profile, false)
 		_field(sec, "Low point", "—", no_profile, false)
@@ -6901,14 +6820,10 @@ func _build_measure_vertical(body: Control) -> void:
 	else:
 		_field(sec, "Samples", "%d · 1 per %s" % [samples.size(),
 			DccUnits.format(float(prof.get("spacing_m", 0.0)) / 1000.0, 1)],
-			"What the profile above was sampled at. 121, not 120: the prototype's own "
-			+ "header says 120 while its loop runs i = 0 to n inclusive with n = 120 "
-			+ "(05-right-dock-and-bars.md section 5.7, defect 2). The spacing figure is "
-			+ "consistent with 120 intervals.")
+			"The number of points measured along the line, and the distance between them.")
 
 	DccWidgets.note(sec,
-		"The canvas gates this pair on 3D relief and disables it in 2D. This port reads the same height field either way, " +
-		"so it stays live in both -- there is nothing the 3D view knows about elevation that the 2D one does not.")
+		"Works in the 2D and the 3D view.")
 	_build_measure_actions(body)
 
 ## The canvas's state 2 dock: SAMPLED FIELDS, SECTION LINE, CROSSINGS. The
@@ -6946,7 +6861,7 @@ func _build_measure_section(body: Control) -> void:
 	_field(st, "above 2 000 m", DccUnits.format(float(stats.get("above_2000m_km", 0.0))))
 	_field(st, "river crossings", str(int(stats.get("river_crossings", 0))))
 	_field(st, "ridge crossings", str(int(stats.get("ridge_crossings", 0))),
-		"A local maximum standing at least 100 m above the lower of the two valleys flanking it. That prominence floor is this port's own -- nothing in the reference defines a ridge crossing.")
+		"A high point on the line that rises at least 100 m above the lower of the valleys beside it.")
 	_field(st, "shore crossings", str(int(stats.get("shore_crossings", 0))))
 
 	var cr := DccWidgets.section(body, "Crossings")
@@ -6958,15 +6873,9 @@ func _build_measure_section(body: Control) -> void:
 			var cd: Dictionary = c
 			_field(cr, DccUnits.format(float(cd.get("km", 0.0))), String(cd.get("label", "")),
 				"%.0f m at this crossing." % float(cd.get("elev_m", 0.0)))
-		## **Corrected with §2.2's binding.** This read "no river entity crosses
-		## the GDExtension boundary (see this dock's own River context), so
-		## there is no toponym to print" -- and the first half stopped being
-		## true the day `get_rivers()`/`river_at()` landed. The conclusion is
-		## unchanged and the reason is now the real one: `naming::FeatureKind`
-		## has no river form, so nothing names a river in the first place.
+		## `measure_section`'s labels carry the order, not the river's name.
 		DccWidgets.note(cr,
-			"Rivers are described by Strahler order, not by name: nothing in Cartalith names a river, " +
-			"so there is no name to print here.")
+			"Rivers are listed here by their size (Strahler order).")
 	_build_measure_actions(body)
 
 # ======================================= Saved measurements, on disk (F10) ====
@@ -7204,7 +7113,7 @@ func turn_measurements(turn: Callable) -> void:
 func _build_region(body: Control) -> void:
 	var sec := DccWidgets.section(body, "Region select")
 	if _region_result.is_empty():
-		DccWidgets.note(sec, "Drag a marquee on the map to select a region.")
+		DccWidgets.note(sec, "Drag a rectangle on the map to mark an area.")
 		return
 	## `05-right-dock-and-bars.md` §1.6 left `regionRows` `UNSPECIFIED:` because
 	## the delivered prototype was truncated; the 2026-08-31 re-export supplies it
@@ -7224,7 +7133,7 @@ func _build_region(body: Control) -> void:
 	else:
 		## The region lookup answered without an x/y position.
 		_field(sec, "Origin", "—",
-			"The marquee's corner position is not readable. " +
+			"The corner of the marked area cannot be shown. " +
 			"The extent below is still exact.", false)
 	_field(sec, "Extent",
 		"%d × %d cells" % [int(_region_result.get("w", 0)), int(_region_result.get("h", 0))])
@@ -7258,7 +7167,7 @@ func _build_region(body: Control) -> void:
 	## shell has had to undo three times elsewhere. Worth drawing rather than
 	## leaving to a tooltip: this dock is also the tablet's, where there is no
 	## hover.
-	DccWidgets.note(sec, "the marquee and the export route are two views of one rect")
+	DccWidgets.note(sec, "The marked area here and the one in File ▸ Export ▸ Maps are the same.")
 
 
 # -- Wildlife ecoregion (the reference's own #wildInfo popup) ---------------
@@ -7344,8 +7253,8 @@ func _build_history(body: Control) -> void:
 		DccWidgets.note(d, "◐  Sculpt · %d stamp%s, uncommitted" % [
 			stamps.size(), "" if stamps.size() == 1 else "s"])
 		DccWidgets.note(d,
-			"A draft's steps are its own, reversible in place from the Sculpt panel, and "
-			+ "not entered below -- nothing has happened to the world yet.")
+			"The steps of a sculpt draft are not in this list: undo them in the Sculpt panel. The world " +
+			"changes only when you commit.")
 
 	## **No section header here, and that is the artboard.** `Main.dc.html`'s
 	## HISTORY panel has exactly one heading -- the dock title -- and opens
@@ -7362,8 +7271,7 @@ func _build_history(body: Control) -> void:
 	var sec := _headless_section(body)
 	if rows.is_empty():
 		DccWidgets.note(sec,
-			"Nothing committed this session. A generate, a load, a Sculpt or Paint "
-			+ "commit, a carve or a territory commit all enter here.")
+			"Nothing yet. What you do to the world is listed here.")
 	else:
 		## The approved header (`Main.dc.html`, and `05-right-dock-and-bars.md`
 		## §1.7's own anatomy for its twin): count, label, spacer, undo/redo
@@ -7406,10 +7314,7 @@ func _build_history(body: Control) -> void:
 				+ "project was last saved, so no step listed here is in the file on disk. "
 				+ "File ▸ Save draws the rule again.")
 				if bool(stats.get("saved_reverted_past", false)) else
-				("No COMMITTED rule: this project has not been saved. File ▸ Save draws it "
-				+ "from that point on, and reopening a saved project draws it under the "
-				+ "Open project row -- the engine takes the age from the archive's own "
-				+ "timestamp, so an earlier session's save is readable here."))
+				("This project has not been saved yet. After saving, a line here marks what the file holds."))
 
 	var cost := DccWidgets.section(body, "Cost")
 	var bytes := int(stats.get("bytes", 0))
@@ -7443,10 +7348,8 @@ func _build_history(body: Control) -> void:
 	## artboard; the sentence below says which store they are surviving in,
 	## because that is what decides how long they last.
 	DccWidgets.note(body,
-		"Click a step to move the cursor there, undone steps included. An undone step "
-		+ "leaves the engine's ledger and survives on the redo tail, named and "
-		+ "clickable here, until the next committed operation drops the whole tail. "
-		+ "Reverting past COMMITTED asks first.")
+		"Click a step to go back or forward to it. Undone steps stay in the list until you do " +
+		"something new. Going back past the last save asks first.")
 
 ## The approved row (`Main.dc.html`): two-digit ordinal, state pip, label,
 ## trailing meta. Clicking it moves the cursor -- which for a reversible row is
@@ -7735,9 +7638,8 @@ func _history_discard(parent: Control, labels: PackedStringArray) -> void:
 	var b := DccWidgets.action(parent, "✕ discard the %d undone step%s" % [
 		n, "" if n == 1 else "s"], _on_history_discard)
 	b.add_theme_color_override("font_color", DccTheme.c("block"))
-	b.tooltip_text = ("Throw the redo tail away. The height field, the undo stack and "
-		+ "the ledger are untouched -- only the offer to step forward again goes, and "
-		+ "the next committed operation would drop it anyway.")
+	b.tooltip_text = ("Removes the steps you have undone from this list, so they cannot be done again. The world " +
+		"does not change.")
 
 ## `discard_redo_tail()` returns how many steps went, so the status line names
 ## what actually happened rather than what was printed on the button. The two
@@ -7983,41 +7885,11 @@ func _build_wildlife(body: Control) -> void:
 	if bool(rec.get("rugged", false)):
 		meta += " · rugged"
 	_field(sec, "Setting", meta, "", true, true, 92)
-	## The ecoregion record aggregates productivity, ruggedness, water access
-	## and latitude, not elevation; a band would need a min/max height pass
-	## over the region's cells, which the native library does not expose.
-	_field(sec, "Elevation band", "—",
-		"Not available -- this region's data does not include an elevation range.",
-		false, true, 92)
-	## Per-cell sampling answers for one cell only, and this region spans many.
-	_field(sec, "Mean temp", "—",
-		"Not available -- this region's data has no climate average, only " +
-		"single-cell readings, and this region spans %s." % (
-			"%d cells" % int(rec.get("cells", 0))), false, true, 92)
-	_field(sec, "Precipitation", "—",
-		"Not available, for the same reason as Mean temp: no region-wide climate " +
-		"average exists.",
-		false, true, 92)
-	## Soil class and drainage are per-cell fields (see the Sample panel), and
-	## the ecoregion record aggregates neither.
-	_field(sec, "Soil · drainage", "—",
-		"Not available -- soil and drainage are read per cell, not averaged " +
-		"across a region.", false, true, 92)
 	if String(rec.get("summary", "")) != "":
 		DccWidgets.note(sec, String(rec.get("summary", "")))
 
 	_build_wildlife_fauna(sec, rec)
 
-	## FLORA. The artboard draws four plant chips; **there is no flora model**.
-	## `cartalith_civ::wildlife` rosters animals only (`GuildRoster`/`Species`,
-	## `WILD_GUILDS`), and the nearest thing to a plant vocabulary in this shell
-	## is the Paint tool's `vegetation` target (dense/open/sparse/barren), which
-	## is a user-painted cover class, not the region's flora.
-	_caption_row(sec, "flora", "")
-	DccWidgets.note(sec,
-		"No flora roster: Cartalith's wildlife model assigns animal guilds and "
-		+ "species only. Productivity above is the plant term it does carry, as an "
-		+ "energy figure rather than a species list.")
 
 ## FAUNA, abundance-ranked with micro-bars and an `N more` collapse row
 ## (`Wildlife.dc.html`). Flattened across guilds and sorted by
@@ -8101,12 +7973,11 @@ func _wildlife_species_row(parent: Control, e: Dictionary, top: float) -> void:
 	head.add_child(DccTheme.mono_label("~%s" % String(e["pop_text"]), "text_dim", micro))
 	var pop := float(e["pop"])
 	_micro_bar(wrap, 0.0 if top <= 0.0 else pop / top,
-		"%s · %s kg body mass · %s of this region's largest population (%s). Population "
+		"%s · %s kg body mass · %s of this region's largest population (%s). The number "
 		% [String(e["guild"]), String.num(float(e["mass"]), 2), String(e["pop_text"]),
 			"—" if top <= 0.0 else String.num(pop / top * 100.0, 1) + "%"]
-		+ "from the region's energy budget (Lindeman 10% cascade) over Kleiber "
-		+ "metabolic demand. The bar is that share and not an abundance class -- the "
-		+ "species record carries no such class.")
+		+ "follows from the food this region offers and what an animal of this size eats. "
+		+ "The bar compares it with the most numerous animal here.")
 
 ## A count (population, claimed cells) or a height in metres, rounded to a whole number and grouped by
 ## `DccUnits.thousands`. **No unit conversion**: these are not distances, so they never go through
@@ -8151,13 +8022,13 @@ func _build_sculpt(body: Control) -> void:
 		DccWidgets.note(sec, "Generate a world first.")
 		return
 	if bridge.sculpt_get_globals().is_empty():
-		DccWidgets.note(sec, "No sculpt editor for this world -- one opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24) has no draft session.")
+		DccWidgets.note(sec, "No sculpting on this world: it comes from an older file without river and plate data.")
 		return
 
 	var stamps: Array = bridge.sculpt_list_stamps()   ## already newest-first
 	var selected := bridge.sculpt_get_selected_stamp()
 	if stamps.is_empty():
-		DccWidgets.note(sec, "No stamps yet -- arm a Sculpt feature (World ▸ Terrain ▸ Sculpt) and draw a stroke on the map.")
+		DccWidgets.note(sec, "No stamps yet. Choose a feature in WORLD ▸ Terrain ▸ Sculpt and draw a stroke on the map.")
 	else:
 		for s in stamps:
 			var d: Dictionary = s
@@ -8171,7 +8042,7 @@ func _build_sculpt(body: Control) -> void:
 	undo_btn.disabled = not bridge.sculpt_can_undo()
 	var redo_btn := DccWidgets.action(hist, "%s Redo" % DccIcons.SYMBOLS["redo"], _on_sculpt_stack_redo)
 	redo_btn.disabled = not bridge.sculpt_can_redo()
-	DccWidgets.note(hist, "Draft-scoped only (add/delete/hide/reorder) -- never touches the real heightfield.")
+	DccWidgets.note(hist, "These are drafts. The map changes only when you commit.")
 
 	## `GUI_GAP_REGISTER.md` RD-13: WW-01 (`948e15a`) gave `FinalizeLock` a real
 	## engine, and `sculpt_commit` is one of its five guarded call sites --
@@ -8186,9 +8057,8 @@ func _build_sculpt(body: Control) -> void:
 	var discard_btn := DccWidgets.action(actions, "Discard draft", _on_sculpt_stack_discard)
 	discard_btn.disabled = stamps.is_empty()
 	DccWidgets.note(body,
-		"Commit bakes the whole stamp stack into the heightfield and marks the tiles it " +
-		"touched stale -- it does not re-run erosion, hydrology or climate " +
-		"(DCC_SHELL_SPEC.md header correction #1).")
+		"Commit puts all stamps into the terrain in one step, then works out the flow of water and the " +
+		"climate again. The rivers on the map keep their course, and erosion does not run again.")
 	if not lock_msg.is_empty():
 		DccWidgets.note(body, lock_msg)
 
@@ -8404,7 +8274,7 @@ func _build_paint(body: Control) -> void:
 	var layers := bridge.get_paint_layers()
 	if layers.is_empty():
 		DccWidgets.note(DccWidgets.section(body, "Paint"),
-			"No paint editor for this world -- one opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24) has no draft session, same ceiling as Sculpt.")
+			"No painting on this world: it comes from an older file without river and plate data.")
 		return
 	## GF-8: a Rock layer is not in `get_paint_layers()` (it bakes into the geology
 	## column rather than an override array), so it is accepted here by name.
@@ -8429,8 +8299,8 @@ func _build_paint(body: Control) -> void:
 		true)
 	var pending := bridge.paint_draft_count()
 	DccWidgets.note(sec, "Nothing pending across any layer." if pending == 0 else
-		("%d dab%s pending across every layer, not just %s -- Commit/Discard below act on all three at once " +
-			"(one Commit for all layers).") % [pending, "" if pending == 1 else "s", layer])
+		("%d dab%s not committed yet, on all layers together, not only %s. Commit and Discard below " +
+			"count for all layers.") % [pending, "" if pending == 1 else "s", layer])
 
 	var palette := bridge.get_paint_palette(layer)
 	var by_index: Dictionary = counts.get("counts", {})
@@ -8456,9 +8326,8 @@ func _build_paint(body: Control) -> void:
 		commit_btn.tooltip_text = why
 		discard_btn.tooltip_text = why
 	DccWidgets.note(sec,
-		"Commit writes every layer's pending dabs into their own override arrays and refreshes the map -- which " +
-		"stages that marks stale depends on the layer; the " +
-		"status bar names them once you press it.")
+		"Commit makes what you painted on every layer part of the world and draws the map again. " +
+		"The status bar then names what is out of date and must be worked out again.")
 
 ## GF-8 (`GEOLOGY_FIRST_SCOPE.md` §4.13): the right dock for the **Rock** target --
 ## "the painted-cell count, the rock legend with painted counts per class, the
@@ -8474,13 +8343,13 @@ func _build_rock_paint(body: Control, layer: String) -> void:
 	var counts: Dictionary = bridge.paint_painted_counts()
 	var total := int(counts.get("total", 0))
 	_accent_readout(sec, "Painted in draft", _thousands(float(total)),
-		"Cells this Rock layer's uncommitted draft covers. Committed rock is baked into the geology column.", true)
+		"Cells you painted on this rock layer and have not committed yet. Commit makes them part of the world's rock.", true)
 	if st.has("painted_cells"):
 		_accent_readout(sec, "Committed rock", _thousands(float(int(st["painted_cells"]))),
-			"Cells of this world's geology column marked painted (GeologyColumn::painted).", false)
+			"Number of cells whose rock you painted.", false)
 	var pending := bridge.paint_draft_count()
 	DccWidgets.note(sec, "Nothing pending across any layer." if pending == 0 else
-		"%d dab%s pending across every layer -- Commit/Discard below act on all of them at once." % [pending, "" if pending == 1 else "s"])
+		"%d dab%s not committed yet, on all layers together. Commit and Discard below count for all layers." % [pending, "" if pending == 1 else "s"])
 	var legend := DccWidgets.group(sec, "Legend · painted counts")
 	if layer == "rock_cap":
 		DccWidgets.note(legend, "%s cells given a cap thickness (10 m classes)." % _thousands(float(total)))
@@ -8603,7 +8472,7 @@ func _on_paint_commit_from_dock() -> void:
 		app.viewport.set_preview_texture(null)
 	var stale: PackedStringArray = summary.get("stale_stages", PackedStringArray())
 	if app != null:
-		app.set_status("hint", ("painted -- stale: %s" % ", ".join(stale)) if stale.size() > 0 else "painted", "text_ghost")
+		app.set_status("hint", ("painted. Out of date: %s" % ", ".join(stale)) if stale.size() > 0 else "painted", "text_ghost")
 		## GF-8: a commit that carried Rock dabs reports its bake and re-erosion instead.
 		var ws = app._workspace_panels.get("world")
 		if ws != null and ws.has_method("note_paint_commit"):
@@ -8681,17 +8550,15 @@ func _build_stops(body: Control) -> void:
 			_stops_row(list, i, stops)
 
 	var edit_group := DccWidgets.group(sec, "Edit")
-	DccWidgets.action(edit_group, "+ add", _on_stops_add)
+	DccWidgets.action(edit_group, "+ add", _on_stops_add).tooltip_text = "Adds a colour stop to the ramp."
 	var reverse_btn := DccWidgets.action(edit_group, "reverse", _on_stops_reverse)
+	reverse_btn.tooltip_text = "Turns the ramp round, so the colours of high and low land change places."
 	reverse_btn.disabled = stops.size() < 2
 
 	if _stops_selected >= 0 and _stops_selected < stops.size():
 		_build_selected_stop(body, _stops_selected, stops)
 
 	var actions := DccWidgets.group(body, "Actions")
-	var compare_btn := DccWidgets.action(actions, "Compare", func(): pass)
-	compare_btn.disabled = true
-	compare_btn.tooltip_text = "Would hold the previous ramp for an A/B toggle. Not available yet."
 	## `render_workspace.gd`'s ramp editor, this dock and the map all read the one
 	## engine ramp; §1.9's Apply is a mock in the delivered prototype.
 	DccWidgets.note(actions,
@@ -9147,7 +9014,7 @@ func _build_anno_selected(body: Control, idx: int, lb: Dictionary) -> void:
 	var del := DccWidgets.action(sec, "✕ delete label", _on_anno_delete.bind(idx))
 	del.add_theme_color_override("font_color", DccTheme.c("block"))
 	DccWidgets.note(sec,
-		"Size, size mode, angle, font and colour, plus Confirm/Cancel over this same edit -- Cartography ▸ Labels.")
+		"Size, angle, font and colour, and Confirm or Cancel for this edit, are in CARTO ▸ Labels.")
 
 ## Selected-label text field commit: `bridge.label_set(idx, {text})`, refreshes the map's
 ## annotations and rebuilds.
@@ -9248,8 +9115,7 @@ func _build_territory(body: Control) -> void:
 		_field(sec, "Contested", str(int(stats.get("contested_cells", 0))), "Cells more than one faction has claimed.")
 
 	DccWidgets.note(sec,
-		"A claim dab is an ungated circle -- civ_tools_bridge::CivTools::paint_at pushes no coastline mask, so " +
-		"painting into open water claims it too (civilization_workspace.gd's own disclosed gap, not new here).")
+		"The brush also claims open water.")
 
 # -- Way / Route draft (`rdMode4()` rule 7, §1.14) --------------------------
 #
@@ -9289,10 +9155,8 @@ func _build_way(body: Control) -> void:
 	_accent_readout(sec, "Waypoints" if is_way else "Stops", str(pts),
 		"Points placed in this draft so far.")
 	_field(sec, "Length", _route_length_text(_way_draft),
-		"Straight-line total over the placed points, converted with this world's own " +
-		"map width -- not the reference's hardcoded 2.5 km cell. Not the committed " +
-		"distance either: the commit Dijkstra-joins the waypoints, so what lands is " +
-		"a cell-by-cell path and not this straight chain.", true, true)
+		"The straight-line distance over the points you placed. The finished way follows the ground, " +
+		"so it can be longer.", true, true)
 	var grade := _way_max_grade()
 	if grade.is_empty():
 		## Elevation reads are omitted when there is no height field to read;
@@ -9303,10 +9167,8 @@ func _build_way(body: Control) -> void:
 			false, true)
 	else:
 		_field(sec, "Grade · max", "%.1f%%" % float(grade[0]),
-			"Steepest segment of the draft: |Δ elevation_m| over the ground distance " +
-			"between two consecutive points. The reference hardcodes 4.2% here; this row " +
-			"is computed from the live height field instead. The committed way is routed " +
-			"cell by cell, so its own maximum will differ from this one.", true, true)
+			"The steepest part between two points you placed. The finished way follows the ground, so " +
+			"its steepest part can differ.", true, true)
 	if is_way and _way_kind != "":
 		## A draft's way type is fixed for its whole lifetime, unlike the
 		## legacy reference, which re-read the chosen type at commit time.

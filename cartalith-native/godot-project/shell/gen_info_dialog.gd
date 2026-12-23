@@ -92,7 +92,7 @@ func setup(app: Node, bridge: EngineBridge) -> void:
 	## this one overrode it back down to `AUTOWRAP_WORD`, which is the same
 	## wrapping every other note in the shell does not do. Dropped rather than
 	## kept, since nothing ever said why this one note wanted the plainer rule.
-	DccWidgets.note(sec, "The current generation's parameters, as plain text -- select and copy, or use the button below. Paste into a bug report for troubleshooting.")
+	DccWidgets.note(sec, "The settings of this world as text, to copy into a bug report.")
 
 	_text = TextEdit.new()
 	_text.editable = false
@@ -208,7 +208,7 @@ func _dump_text(include_seed_and_params: bool = true) -> String:
 const NO_WORLD := "No world generated yet."
 ## The line that introduces the parameter dump; shared with the diagnostic report
 ## so its review panel can recognise and drop the block.
-const PARAMS_HEADING := "Full generation parameters (for reproducing this exact world):"
+const PARAMS_HEADING := "All generation settings (to make exactly this world again):"
 
 ## The grid size and world extent line. Reads only the bridge's last known
 ## extent, so it is meaningful only once a world exists (`_dump_text` checks).

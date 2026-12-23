@@ -219,7 +219,7 @@ func _ready() -> void:
 	ws._paint_release(gs.x * 0.35, gs.y * 0.60, true)
 	await _frames(4)
 	var pending: int = bridge.paint_draft_count()
-	print("RDR [R2] pending=%d dock says pending? %s" % [pending, _says("pending across every layer")])
+	print("RDR [R2] pending=%d dock says pending? %s" % [pending, _says("not committed yet, on all layers")])
 	_check("R2 pre: a dab is pending", pending > 0, "paint_draft_count=%d" % pending)
 	## `Discard draft`, not `Commit`: `DccWidgets.group()` builds its header as a
 	## flat `Button`, and the pair sits inside a group titled `Commit` -- so a

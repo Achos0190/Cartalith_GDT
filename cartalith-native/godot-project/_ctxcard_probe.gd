@@ -622,7 +622,7 @@ func _run() -> void:
 	await _frames(2)
 	var hint: Label = app.get("_status_labels").get("hint")
 	_ok("X Info here pins the settlement (status says so)",
-		hint != null and hint.text.begins_with("Pinned in the right dock"), true)
+		hint != null and hint.text.begins_with("Shown in the right dock"), true)
 	## Drop settlement here (on the empty land cell)
 	epos = _empty_pos(ov, true)
 	_ok("X a cell no settlement claims exists", epos != Vector2.ZERO, true)

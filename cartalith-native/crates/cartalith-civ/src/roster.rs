@@ -501,7 +501,7 @@ pub const AG_TECH_LEVELS: [AgTechLevel; 6] = [
         key: "traditionalAgrarian",
         label: "Traditional Agrarian (ard plow)",
         farmers_per_urbanite: 9.0,
-        hint: "~90% farms. The pre-v1.54 default for every faction — unchanged old-save behaviour.",
+        hint: "~90% farms. A light plow (ard). The standard for every faction.",
     },
     AgTechLevel {
         key: "advancedAgrarian",

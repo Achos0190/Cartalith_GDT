@@ -1,0 +1,9 @@
+none (0) | green
+river_name_dash (1) | RED 1 | GTXT FAIL river: the panel shows its name  -- ["River Grimdagrmorghold", "RIVER\nNothing selected\n§ RIVER\nLength\n44.1 km\nName\n—\nOrder\nStrahler 2\nSource elevation\
+catchment_of_the_trunk (1) | green
+defence_of_the_next_place (1) | green
+route_row_opens_the_plain_planner (1) | green
+packaging_says_ctl (2) | green
+locked_world_hides_its_way_out (1) | RED 3 | GTXT FAIL locked: the section says so  -- 
+atlas_menu_back (1) | RED 1 | GTXT FAIL bake: Search offers none of it  -- ["Refine detail for the current view", "Export atlas", "Import atlas", "Clear atlas cache now"]
+GMUTDONE

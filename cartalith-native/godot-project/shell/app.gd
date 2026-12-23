@@ -3329,7 +3329,7 @@ func _refresh_status_mid() -> void:
 		return
 	var parts := PackedStringArray()
 	if _mid_stage != "":
-		parts.append("last pass %s" % _mid_stage)
+		parts.append("last stage %s" % _mid_stage)
 		## Only alongside a stage, and only once the run that produced it has
 		## actually settled. `last_generate_ms` is written by
 		## `EngineBridge._finish()` right as a run ends (`engine_bridge.gd:515`/
@@ -3421,11 +3421,9 @@ func _build_stale_recompute() -> void:
 	## figure. What `recompute_stale_stages` runs is `staleness::recompute_stale`
 	## (hydrology + climate via one `refresh_climate`); civ stays stale by design,
 	## and `recompute_civilisation`'s own doc records its cost (seconds at 2048²).
-	_stale_recompute.tooltip_text = ("Re-runs only what is out of date right now -- after "
-		+ "a terrain edit, that is drainage and climate -- and nothing else. The "
-		+ "civilisation layer is not rebuilt on every edit, because a rebuild takes "
-		+ "seconds on a large world, so \"civ\" usually stays -- Civilization ▸ "
-		+ "Settlements ▸ Recompute civilisation is the one that clears it.")
+	_stale_recompute.tooltip_text = ("Works out again only what is out of date: after a terrain edit, that is the flow of water and the climate. " +
+		"The civilisation is not included, because that takes seconds on a large world: use CIVIL ▸ " +
+		"Settlements ▸ Recompute civilisation.")
 	## `dcc_shell.gd`'s `_build_status_bar()` fills this row in its own fixed
 	## order, one child per slot: `STATUS_SLOTS` -- **pass, stale, atlas,
 	## progress, autosave** -- then the spacer, then `mid` and `hint`. So child
@@ -3467,13 +3465,10 @@ func refresh_staleness() -> void:
 	var names := PackedStringArray()
 	var reason := ""
 	for stage in stale:
-		names.append(String(stage))
+		names.append(String(EngineBridge.STALE_STAGES.get(stage, stage)))
 		if reason.is_empty():
-			var e: Dictionary = stale[stage]
-			reason = String(e.get("reason", ""))
-			if reason.is_empty():
-				reason = String(e.get("origin", ""))
-	set_status("stale", "stale: %s — %s" % [" · ".join(names), reason], "stale")
+			reason = EngineBridge.stale_reason(stale[stage])
+	set_status("stale", "out of date: %s — %s" % [" · ".join(names), reason], "stale")
 	## Only offered on a binary that can act on it: an older extension answers
 	## `stale_stages()` and not this, and a button that silently does nothing is
 	## worse than no button (`GUI_GAP_REGISTER.md`'s own standing rule).
@@ -3507,11 +3502,11 @@ func _recompute_stale() -> void:
 		## `still_stale` without `recomputed` is the normal answer after a
 		## terrain edit, not a failure: `civ` is re-derived by a full recompute
 		## of its own and this pass deliberately leaves it alone.
-		set_status("hint", ("Nothing recomputed. Still stale: %s." % " · ".join(left))
-			if not left.is_empty() else "Nothing was stale.", "text_ghost")
+		set_status("hint", ("Nothing was worked out again. Still out of date: %s." % " · ".join(left))
+			if not left.is_empty() else "Nothing was out of date.", "text_ghost")
 	else:
 		set_status("hint", "Recomputed %s in %.0f ms.%s" % [" · ".join(ran), float(r.get("ms", 0.0)),
-			(" Still stale: %s." % " · ".join(left)) if not left.is_empty() else ""], "text_ghost")
+			(" Still out of date: %s." % " · ".join(left)) if not left.is_empty() else ""], "text_ghost")
 		## The height/hydrology/climate fields moved, so the textures drawn from
 		## them are a frame behind. Same repaint `render_workspace.gd` runs
 		## after a live appearance change -- not `world_loaded`, which means "a
@@ -3669,9 +3664,7 @@ func refresh_atlas_status() -> void:
 	if st.is_empty() or int(st.get("chunks", 0)) == 0:
 		set_status("atlas", "", "text_faint")
 		return
-	var text := "atlas: %d chunks · LOD 0–%d · %s" % [
-		int(st.get("chunks", 0)), int(st.get("deepest_level", 0)),
-		String(st.get("bytes_text", ""))]
+	var text := "baked tiles: %d · %s" % [int(st.get("chunks", 0)), String(st.get("bytes_text", ""))]
 	if bool(st.get("finalized", false)):
 		set_status("atlas", text + " · FINALIZED", "accent")
 	else:
@@ -3962,7 +3955,7 @@ func _on_workspace_changed(id: String) -> void:
 			## with its own richer row the moment one of its tools arms.
 			"civilization": _tool_options_simple("CIVIL · INSPECT",
 				## POI is not offered: it has no engine call (`civ_tools_bridge.rs`).
-				"Settlement, Territory, Way and Route tools are armed from the tool bar above. Pins cannot be placed yet.")
+				"Settlement, Territory, Way and Route tools are armed from the tool bar above.")
 		_refresh_rail_foot()
 	LagLog.step_end()
 	## The collapsed left dock's line, from whichever dock is now in the frame.
@@ -4171,7 +4164,7 @@ func _build_timeline_collapsed() -> void:
 	hit.flat = false
 	hit.focus_mode = Control.FOCUS_NONE
 	hit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hit.tooltip_text = "Expand the timeline: transport, speed, the year scrub and the six simulation layers."
+	hit.tooltip_text = "Expand the timeline: play, speed and the years."
 	hit.add_theme_stylebox_override("normal", DccTheme.empty())
 	hit.add_theme_stylebox_override("focus", DccTheme.empty())
 	hit.add_theme_stylebox_override("hover", DccTheme.flat(DccTheme.c("line_soft")))
@@ -4904,10 +4897,8 @@ func _build_timeline_scrub() -> Control:
 	track.tooltip_text = ("Drag to move the civilisation year cursor anywhere in "
 		+ ("%d..%d, the range of this world's recorded years and conflicts" % [int(rng0["min"]), int(rng0["max"])]
 			if bool(rng0["from_world"]) else "%d..%d, the default axis (this world has no recorded year or conflict to take a range from)" % [int(rng0["min"]), int(rng0["max"])])
-		+ ". A year CIVIL ▸ Timeline has recorded a snapshot for loads that "
-		+ "snapshot's territory; any other year keeps the territory already shown. "
-		+ "The marks below the rail are those recorded years; hold Shift while dragging to "
-		+ "snap to the nearest one.")
+		+ ". A recorded year shows its own borders; in other years the last borders stay. The marks " +
+		"below the rail are the recorded years; hold Shift while dragging to jump to the nearest one.")
 
 	var rail := ColorRect.new()
 	rail.color = DccTheme.c("sunken")
@@ -5507,7 +5498,7 @@ func _tool_options_simple(context: String, note: String) -> void:
 func _tool_options_cartography_default() -> void:
 	_tool_options_simple("CARTOGRAPHY · " + active_mode("cartography").to_upper(),
 		## These panels drive `render.rs`'s `TerrainAppearance` live.
-		"Presentation only — nothing here marks a generation stage stale. Map view, Map style and Rendering-advanced apply live; the quality tier they start from is set in Preferences.")
+		"These settings change only how the map looks, never the world. Map view, Map style and Rendering-advanced apply live; the quality tier they start from is set in Preferences.")
 
 ## The whole chain, which is the only granularity the engine offers: the one guarded way to regenerate
 ## (`WorldWorkspace._regenerate_live`), which asks before anything is lost.
@@ -6081,7 +6072,7 @@ func _load_project(path: String, warm_on_worker: bool = false) -> bool:
 	## "that .zip is not a Cartalith save" stopped being a rare answer.
 	var refusal := ("%s is no longer on disk" % path.get_file()) \
 		if not FileAccess.file_exists(path) \
-		else "could not open %s — %s" % [path.get_file(), bridge.last_open_error if bridge.last_open_error != "" else "the engine refused the save"]
+		else "could not open %s — %s" % [path.get_file(), bridge.last_open_error if bridge.last_open_error != "" else "the app could not write the file"]
 	set_status("hint", refusal, "accent")
 	_show_phone_toast(refusal, null, 5.0)
 	last_open_refusal = refusal
@@ -7079,7 +7070,7 @@ func new_world_from_selection() -> void:
 		return
 	if bridge.region_get().is_empty():
 		set_status("hint",
-			"no region selected — arm Region select (R) and drag a marquee on the map",
+			"no area marked — choose Region select (R) and drag a rectangle on the map",
 			"accent")
 		return
 	## Foot text, corrected 2026-09-20 (verifier finding): a world that has
@@ -7094,13 +7085,10 @@ func new_world_from_selection() -> void:
 	) + "; the seed and the selection's real width in km are carried into the new one"
 	_confirm(
 		"New world from selection",
-		"The current world is replaced by a higher-resolution resample of the"
-		+ " marquee, and this cannot be undone. The civilisation layer is"
-		+ " regenerated over the new terrain; labels, map icons, hand-drawn"
-		+ " ways, committed routes, painted layers, the sculpt draft, saved"
-		+ " journeys and measurements, the landmark store, vault snapshots,"
-		+ " the undo history and every vault link are discarded — each of"
-		+ " them is a cell of a grid that will no longer exist.",
+		"The current world is replaced by the marked area in more detail, and this cannot be undone. " +
+		"Settlements, roads and borders are made anew. Lost are: labels, map icons, ways and routes " +
+		"you drew, painted layers, the sculpt draft, saved journeys and measurements, landmarks, " +
+		"vault snapshots, the undo history and all vault links.",
 		"Replace the world",
 		func():
 			## Re-asked because the modal spans the gap: the bridge wrapper
@@ -8117,7 +8105,7 @@ func open_storage_locations() -> void:
 			## the new root simply starts empty, which is the honest behaviour
 			## and the one a browser cache pane has.
 			var cache_note := DccTheme.label(
-				"The tile atlas baked by WORLD ▸ Generate ▸ Finalize lives here. Moving this root leaves the existing chunks in place and starts the new location empty; clear the old one with Preferences ▸ Memory ▸ Clear caches (all worlds)… before you move it if you want the space back.",
+				"Baked map tiles are kept here. Moving the folder leaves the old tiles where they are. To free that space, first use Preferences ▸ Memory ▸ Clear this world's baked tiles….",
 				"text_ghost", DccTheme.FS_MICRO)
 			cache_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			## Desktop only, and this is load-bearing rather than tidying: a

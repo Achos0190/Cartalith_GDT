@@ -424,7 +424,7 @@ func _leg_pipeline() -> void:
 	for i in [8, 9]:
 		var l: Label = labels[i]
 		_check("D8 row %02d's state keeps to at most two lines" % (i + 1), l.get_line_count() <= 2, "%d lines, %.0f px wide: '%s'" % [l.get_line_count(), l.size.x, l.text])
-	var note := _find("no dials of its own")
+	var note := _find("no settings of its own")
 	_check("D8 the gap note is still on screen", not note.is_empty())
 
 

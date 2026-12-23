@@ -388,7 +388,7 @@ func run(ctx) -> void:
 	if cb != null and not cb.is_visible_in_tree() and not phone:
 		## CARTO shows one category at a time: open the node list and pick Layers, as a user does
 		for e in DriveCtx.dump_ui(ctx):
-			if str(e["tooltip"]).begins_with("Show or hide the node list"):
+			if str(e["tooltip"]).begins_with("Show or hide the list of categories"):
 				await _click_entry(ctx, e)
 				break
 		await ctx.wait(0.8)
@@ -628,7 +628,7 @@ func run(ctx) -> void:
 	if not phone and picks.size() == 3:
 		var cw2: Node = app.find_child("CartographyWorkspace", true, false)
 		for e in DriveCtx.dump_ui(ctx):
-			if str(e["tooltip"]).begins_with("Show or hide the node list"):
+			if str(e["tooltip"]).begins_with("Show or hide the list of categories"):
 				await _click_entry(ctx, e)
 				break
 		await ctx.wait(0.8)

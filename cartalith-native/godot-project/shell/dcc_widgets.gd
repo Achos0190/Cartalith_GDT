@@ -479,6 +479,11 @@ static func advanced(parent: Control, title: String = "advanced") -> VBoxContain
 ## example the faction roster's colour and religion rows) reuse it so their labels line up. No source
 ## found for the 132 at this line.
 const ROW_LABEL_W := 132
+## Whether the tile bake and the controls round it are offered: WORLD ▸ Generate ▸ Finalize, and Preferences ▸ Tiles & LOD ▸
+## Tile size · LOD levels and Atlas cache. Off (owner, Ruling LC item 42, 2026-12-22): the map does not read baked tiles, so
+## a bake only locked the world. The code stays for the reader (OUTSTANDING R7). A world that IS finalized always keeps its
+## Un-finalize button, whatever this says. A `static var`, not a const, so the bake probes can turn it on before they boot.
+static var bake_offered := false
 ## `width:44px;text-align:right` on the canvas's value column. 56 was 27 % wide
 ## and stole the slack the label needed.
 const ROW_VALUE_W := 44
@@ -4579,10 +4584,10 @@ static func _print_gamut_refresh(gam: HBoxContainer, c: Color) -> void:
 	for st in ["normal", "hover", "pressed", "focus"]:
 		sw.add_theme_stylebox_override(st, box)
 	## `source` names what answered; the Rust side documents both values.
-	var src := "the engine's CMYK profile"
+	var src := "the app's own CMYK profile"
 	match String(d.get("source", "")):
 		"own_icc":
-			src = "the engine's own synthetic coated-paper CMYK profile, not a press profile"
+			src = "a general colour profile for coated paper, not that of a printer"
 		"generic":
 			src = "a generic analytic CMYK approximation, not a press profile"
 	var tip := "Outside the print gamut (ΔE00 %.1f against %s).\nClick the swatch to use the nearest printable colour." \
@@ -5278,6 +5283,7 @@ static func modal_card(host: Node, title: String, variant: int = MODAL_CONFIRM,
 	head.add_child(t)
 	var closer := Button.new()
 	closer.text = "✕"
+	closer.tooltip_text = "Close"
 	closer.focus_mode = Control.FOCUS_NONE
 	## **`--ctl:24px` is the artboard's desktop figure, and on a phone it is 24
 	## *dp* against §13's 44 dp floor** -- the same trap `_modal_btn()` already

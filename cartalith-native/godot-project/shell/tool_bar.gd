@@ -373,7 +373,7 @@ func _note(row: HBoxContainer, text: String, detail: String = "") -> void:
 ## Builds the Sculpt tool row: one segment per engine freehand mode (`get_sculpt_freehand_modes`, read live), lit only while the freehand feature is the active one. With no draft session (a world loaded without its rasters) it shows a note instead and nothing else, because every sculpt binding would fail.
 func _build_sculpt_tools(row: HBoxContainer) -> void:
 	if not bridge.has_world or bridge.sculpt_get_globals().is_empty():
-		_note(row, "no sculpt editor for this world", "A world opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24) has no draft session.")
+		_note(row, "no sculpt editor for this world", "This world comes from an older file without river and plate data, so it cannot be sculpted.")
 		return
 	var current := bridge.sculpt_get_freehand_mode()
 	var on_freehand := bridge.sculpt_get_feature() == "freehand"
@@ -382,8 +382,8 @@ func _build_sculpt_tools(row: HBoxContainer) -> void:
 		_tool_segment(row, key.capitalize(), on_freehand and key == current,
 			"Freehand ▸ %s. Raise/Lower/Smooth follow the drag; Cliff/Ridge/Canyon follow its direction; Mesa/Volcano stamp once at a tap." % key.capitalize(),
 			_on_sculpt_mode.bind(key))
-	_note(row, "hand edits are local — they mark downstream stages stale",
-		"The canvas's Flatten, Noise and Mask have no engine mode at all; these eight are `FreehandMode`'s own list, read live. The 13 geological features live in the WORLD dock's Sculpt panel.")
+	_note(row, "edits by hand change only this spot; what follows from it is then out of date",
+		"These eight brushes shape the ground by hand. The 13 landscape features, such as volcano or canyon, are in the WORLD dock ▸ Terrain.")
 
 ## Segment handler: selects the freehand feature and mode in the engine, arms the sculpt tool and redraws. Goes through `_busy` first, so a click during a Generate is skipped, not queued.
 func _on_sculpt_mode(key: String) -> void:
@@ -476,7 +476,7 @@ func _on_sculpt_discard() -> void:
 func _build_paint_tools(row: HBoxContainer) -> void:
 	var layers := bridge.get_paint_layers() if bridge.has_world else PackedStringArray()
 	if layers.is_empty():
-		_note(row, "no paint editor for this world", "A world opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24) has no draft session -- the same ceiling Sculpt has.")
+		_note(row, "no paint editor for this world", "This world comes from an older file without river and plate data, so it cannot be painted.")
 		return
 	## GF-8: read first, because it drops a stale Rock selection back to Biome.
 	var rock_st := _rock_status()
@@ -503,7 +503,7 @@ func _build_paint_tools(row: HBoxContainer) -> void:
 		_sync_paint()
 		rebuild())
 	erase.custom_minimum_size.y = 22
-	erase.tooltip_text = "Every dab writes 0 (unpainted) regardless of the class. Holding ⇧ while painting does the same without latching this."
+	erase.tooltip_text = "The brush removes paint instead of adding it. Holding ⇧ while you paint does the same."
 	DccWidgets.set_segment_on(erase, bool(st.get("erase", false)) and not rock_on)
 	if rock_on:
 		## §4.13: "Erase (⇧) is disabled for the Rock target", with the reason on the
@@ -514,7 +514,7 @@ func _build_paint_tools(row: HBoxContainer) -> void:
 			RockPaintUI.enabled_tip(rock_st))
 		return
 	_note(row, "painting a classification never changes elevation",
-		"Water is not a paintable layer -- there is nothing for a dab to write into -- and Mask has no channel. These three are the paint targets the app actually offers; Rock bakes into the geology column instead, and is drawn beside them.")
+		"What you can paint. Rock is a layer of its own beside these.")
 
 ## The bar's own copy of the brush, mirrored for the same reason
 ## `world_workspace.gd` mirrors it: `paint_set_brush` applies and echoes back,
@@ -716,7 +716,7 @@ func _build_rock_options(row: HBoxContainer, st: Dictionary, layer: String) -> v
 			var pd: Dictionary = palette[i]
 			_write_paint_state("value", int(pd.get("index", 1)))
 			_sync_paint(),
-			"s = strength (0-1), κ = stream-power erodibility, from the engine's rock table. Lower s and higher κ wear down faster.")
+			"s = strength (0-1), κ = how fast rivers cut it. A lower s and a higher κ wear down faster.")
 		## The picker's labels carry `s` and `κ`, which makes them longer than a biome
 		## name: the button must not size itself to the longest one, or it widens the
 		## whole bar (`_note`'s own reason for clipping).
@@ -740,7 +740,7 @@ func _build_rock_options(row: HBoxContainer, st: Dictionary, layer: String) -> v
 	var pending := bridge.paint_draft_count()
 	var commit := DccWidgets.chip(row, "Commit", _on_paint_commit, true)
 	commit.disabled = pending == 0
-	commit.tooltip_text = ("Bake the rock and re-erode the painted box plus %d cells each side. Undo reverts both. %s" % [
+	commit.tooltip_text = ("Puts the rock into the map and lets it erode, with %d cells around it. Undo takes back both. %s" % [
 		int(rst.get("pad_cells", 16)), String(rst.get("save_note", ""))]) if pending > 0 else "Nothing pending. Paint rock on the map to enable this."
 	var discard := DccWidgets.chip(row, "Discard", _on_paint_discard)
 	discard.disabled = pending == 0
@@ -764,7 +764,7 @@ func _on_paint_commit() -> void:
 	app.viewport.invalidate_lod_tiles()
 	app.viewport.set_preview_texture(null)
 	var stale: PackedStringArray = summary.get("stale_stages", PackedStringArray())
-	app.set_status("hint", ("painted -- stale: %s" % ", ".join(stale)) if stale.size() > 0 else "painted", "text_ghost")
+	app.set_status("hint", ("painted. Out of date: %s" % ", ".join(stale)) if stale.size() > 0 else "painted", "text_ghost")
 	## GF-8: a commit that carried Rock dabs reports its bake and re-erosion instead.
 	var wsn = _world_workspace()
 	if wsn != null and wsn.has_method("note_paint_commit"):
@@ -1065,8 +1065,8 @@ static func build_pressure_control(parent: Control, app: DccApp, kind: String) -
 	for m in modes:
 		labels.append(String(m).capitalize())
 	var tip := "What a pen's pressure does on this tool. " + (
-		"Strength scales each stamp along the stroke; the radius never changes." if kind == "sculpt"
-		else "Size scales the dab (the area otherwise comes from the slider only); paint is categorical, so it has no strength.") 		+ " Off ignores pressure. A mouse or finger reports none, so nothing changes for one. Stored per install."
+		"Strength: press harder for more effect; the size stays." if kind == "sculpt"
+		else "Size: press harder for a larger brush.") 		+ " Off: pressure does nothing. It never counts for a mouse or a finger. Saved on this device."
 	var ob := DccWidgets.choice(parent, "Pressure controls", labels, modes.find(DccSettings.pressure_control(kind)),
 		func(i: int):
 			DccSettings.set_pressure_control(kind, String(modes[i]))
@@ -1177,7 +1177,7 @@ static func sym_pick_begin(app: DccApp, tool: String) -> void:
 	else:
 		app.arm_tool(tool)
 		sym_pick_tool = tool
-		app.set_status("hint", "Press the map to place the symmetry centre -- the next press only; it draws nothing.", "accent")
+		app.set_status("hint", "Press the map once to place the symmetry centre. That press draws nothing.", "accent")
 		## The map is behind the phone sheet, so the pick drops it to peek (the retired GENERATE column's
 		## "PICK CENTRE" chip did this itself; Ruling EH item 1 moved the duty here so every phone surface that
 		## draws this button gets it). `phone_drop_sheet_to_peek()` is a no-op off the phone and in landscape.
@@ -1262,7 +1262,7 @@ static func _controls_paint(parent: Control, app: DccApp) -> void:
 	_touch_floor(_narrow(DccWidgets.toggle(parent, "Spacing", spacing_on, func(v: bool):
 		paint_write_spacing_on(options(app, "paint"), v)
 		refresh_surfaces(app, "paint"),
-		"Dabs are placed along the drag every N % of the brush diameter, so a fast drag stays connected. Off = one dab per pointer sample (gaps on a fast drag). Default 18 %, the Paint Toolbar's own value.")))
+		"On: the brush leaves its dabs at even distances, so a fast stroke has no gaps. Off: a fast stroke can have gaps. The standard distance is 18 % of the brush.")))
 	var gap := DccWidgets.slider(parent, "Gap", SPACING_PCT_MIN, SPACING_PCT_MAX, 1.0,
 		paint_spacing_pct(o), " %",
 		func(v: float): paint_write_spacing_pct(options(app, "paint"), v),
@@ -1270,12 +1270,12 @@ static func _controls_paint(parent: Control, app: DccApp) -> void:
 	_fit(gap)
 	_touch_floor(gap)
 	if not spacing_on:
-		_disable_slider(gap, "Spacing is off: one dab per pointer sample.")
+		_disable_slider(gap, "Spacing is off.")
 	build_pressure_control(parent, app, "paint")
 	var count := paint_scatter_count(o)
 	var scatter := DccWidgets.slider(parent, "Scatter", 1.0, float(SCATTER_COUNT_MAX), 1.0, float(count), "",
 		func(v: float): paint_write_scatter_count(options(app, "paint"), v),
-		"Copies per dab, each offset across the drag. 1 = off.",
+		"How many copies each dab makes, spread across the stroke. 1 is off.",
 		func(): refresh_surfaces(app, "paint"))
 	_fit(scatter)
 	_touch_floor(scatter)
@@ -1307,7 +1307,7 @@ static func _controls_way(parent: Control, app: DccApp) -> void:
 	_touch_floor(_narrow(DccWidgets.toggle(parent, "Smooth", way_smooth_on(o), func(v: bool):
 		way_write_smooth(options(app, "way"), v)
 		refresh_surfaces(app, "way"),
-		"Round the drawn path with a Catmull-Rom curve before it becomes waypoints. Off = the raw polyline.")))
+		"Rounds the corners of the path you drew. Off: the path stays exactly as drawn.")))
 	var adv := DccWidgets.segment(parent, "Advanced ▾" if way_advanced_open else "Advanced ▸", func():
 		way_advanced_open = not way_advanced_open
 		refresh_surfaces(app, "way"))
@@ -1369,7 +1369,7 @@ static func _controls_symmetry(parent: Control, app: DccApp, tool: String) -> vo
 			func(v: float):
 				sym_write_angle_deg(options(app, tool), v)
 				refresh_marker(app),
-			"Rotates the mirror axis (or axes) about the centre.",
+			"Turns the mirror line or lines around the centre.",
 			func(): refresh_surfaces(app, tool))
 	_fit(amount)
 	_touch_floor(amount)
@@ -1485,8 +1485,7 @@ func _build_measure_tools(row: HBoxContainer) -> void:
 
 	## `Custom ▾`'s missing field lives in `global_tools.gd`'s SECTION_CHANNELS.
 	_note(row, "measurements answer how far · the Sample dock answers what is here",
-		"The canvas's own principle: Information is passive and always running; Measure is deliberate and persists until cleared; Cross-section is one line read in the strip below. " +
-		"Two of its buttons in this row are not drawn because nothing exists behind them: `Custom ▾` has no user-defined field to choose from yet, and `3D distance` is greyed as \"3D only\" in the canvas itself -- the 3D view draws terrain since 3D-2 but has no picking or measuring in it until 3D-5, and Δ vertical already returns the 3D distance in the dock.")
+		"A measurement stays on the map until you clear it. Cross-section shows its line in the strip below.")
 
 ## Builds the Measure options row: a 'MEASURE . MODE' tag, then per-mode controls and a click-instruction hint (section mode adds the Samples and V. exag sliders: input stores, release re-samples, so a drag does not cross the engine boundary per tick; distance and bearing add an 'unbuilt canvas options' note), then the live status text and a Clear chip. Only reads and sets `GlobalTools` state, so it carries no `_busy` gate.
 func _build_measure_options(row: HBoxContainer) -> void:
@@ -1508,7 +1507,7 @@ func _build_measure_options(row: HBoxContainer) -> void:
 		## 1 024-sample read per drag tick is a boundary crossing per pixel.
 		_fit(DccWidgets.slider(row, "Samples", 32.0, 1024.0, 32.0, float(GlobalTools.section_samples()), "",
 			func(v: float): GlobalTools.set_section_samples(app, int(v)),
-			"Capped at 1 024 engine-side -- a strip 1 920 px wide cannot show more.",
+			"At most 1 024 points.",
 			func(): GlobalTools.recompute_section(app)))
 		_fit(DccWidgets.slider(row, "V. exag", 1.0, SectionStrip.EXAG_MAX, 1.0,
 			float(GlobalTools.section_exaggeration()), "×",
@@ -1518,7 +1517,7 @@ func _build_measure_options(row: HBoxContainer) -> void:
 		## handles are **not** built: a third click starts a new section
 		## instead, which is the same two clicks and no new hit-testing.
 		_bar_hint(row, "click A then B · a third click starts a new section · scrub the profile to track the map",
-			"Click the map again to move point A or B.")
+			"A third click starts a new section.")
 	elif mode_id == "area":
 		_bar_hint(row, "the ring closes itself from three points on · water inside it is subtracted",
 			"Projected area is the exact shoelace; the water split, the true surface and the mean elevation are sampled from the cells inside the ring.")
@@ -1530,23 +1529,6 @@ func _build_measure_options(row: HBoxContainer) -> void:
 		_bar_hint(row, "two points · the first is the observer", "")
 	else:
 		_bar_hint(row, "click to add a point · ⌫ drops the last · Esc clears", "")
-	## Three of the canvas's own Distance options are not built, and each is a
-	## real absence rather than an omission -- stated on hover instead of drawn
-	## as a dead control. Registered as GUI gaps, not hidden.
-	##
-	## **Was four until 2026-09-03.** The fourth read "units ▸ km: ... no such
-	## preference exists in this shell yet, so every reading is km". False in
-	## both clauses: `Preferences ▸ Units` is live with km / mi / nmi
-	## (`menus.gd`'s `_units_popup`), and every measure readout this hover sits
-	## above already formats through `DccUnits`. The count lives in the label as
-	## well as the hover, so both change together.
-	if mode_id == "distance" or mode_id == "bearing":
-		## Backed by `cartalith_spatial::measure`, a planar measurer with a seam rule.
-		_bar_hint(row, "— 3 canvas options unbuilt",
-			"multi-segment / point-to-point: the six mode buttons above are that choice. " +
-			"path ▸ great circle: this map is a flat projection, so there is no spherical path to offer. " +
-			"snap ▸ settlements/rivers: the design spec lists no snap modifier for Measure, unlike Way/Route. " +
-			"units ▸ km is BUILT, and is why this reads 3 rather than 4: Preferences ▸ Application ▸ Units carries km / mi / nmi, and every reading below converts accordingly.")
 	row.add_child(DccTheme.spacer())
 	row.add_child(DccTheme.mono_label(GlobalTools.measure_status_text(), "text_dim", DccTheme.FS_SMALL))
 	DccWidgets.chip(row, "Clear", func(): GlobalTools.measure_reset(app))

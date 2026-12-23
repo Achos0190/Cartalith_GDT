@@ -588,7 +588,7 @@ pub const REFUSAL_EXEMPT: &[(&str, &str, &str)] = &[
 /// row that [`refusal`] would drop is dead, and `no_review_row_is_refused` fails on one.
 pub const MENU_REVIEW: &[(&str, ActionKind, Effect, &str, &str)] = &[
     ("find_on_map", ActionKind::Window, Effect::OpensWindow, "window/edit", "Search the map for a place, label or landmark by name and jump to it."),
-    ("places", ActionKind::Window, Effect::OpensWindow, "window/records", "Open the table of places: settlements and landmarks."),
+    ("places", ActionKind::Window, Effect::OpensWindow, "window/records", "Open the list of settlements in the CIVIL dock."),
     ("places_without_notes", ActionKind::Window, Effect::OpensWindow, "window/records", "Open the list of places that have no vault note yet."),
     ("story_political", ActionKind::Window, Effect::OpensWindow, "window/story", "Open the political history (who held it, when) of the selected place."),
     ("story_faction_history", ActionKind::Window, Effect::OpensWindow, "window/story", "Open the history of the selected faction."),
@@ -609,7 +609,7 @@ pub const MENU_REVIEW: &[(&str, ActionKind, Effect, &str, &str)] = &[
 pub const WINDOW_REVIEW: &[(&str, &str, &str)] = &[
     ("asset_library", "window/assets", "Open the asset library: browse, tag and apply map art."),
     ("factions", "window/records", "Open the faction roster: every faction with its settlements and strength."),
-    ("world_data", "window/records", "Open the world data tables: settlements, factions, ways and more, sortable."),
+    ("world_data", "window/records", "Open the world data tables: settlements, provinces and economy."),
     ("vault", "window/records", "Open the Markdown vault: the notes written about this world."),
     ("timeline", "window/story", "Open the timeline: years, events and who held what."),
     ("journey_planner", "window/story", "Open the journey planner: routes, stops and travel times."),

@@ -160,9 +160,6 @@ var _body: VBoxContainer
 ## The name `LineEdit` made on the Overview tab (`open_for` grabs its focus); nulled when the
 ## editor is torn down so a stale node is never touched.
 var _name_edit: LineEdit
-## The "not built here" note made by `_build_footer` on every rebuild; assigned and never read
-## elsewhere.
-var _footer: Label
 ## Phone (§13). `DccWidgets.phone_window()`'s header comment carries the whole
 ## treatment and why; here it only decides whether the in-content header below
 ## exists and whether each rebuild is re-fitted for touch.
@@ -547,7 +544,6 @@ func _rebuild() -> void:
 	## doc. Rebuilt every time same as the tab content, matching this window's
 	## existing full-rebuild-per-change discipline.
 	_build_actions(_body, s)
-	_build_footer(_body)
 	## Every row above comes from `dcc_widgets.gd`, which is authored in desktop
 	## pixels; this floors the tappable ones at §13's 44 dp. Re-run per rebuild
 	## because a rebuild makes fresh nodes, and safe to re-run because the walk
@@ -904,9 +900,7 @@ func _build_political(parent: Control, s: Dictionary) -> void:
 	var tid := int(s.get("tid", 0))
 	var periods: Array = bridge.civ_settlement_ownership_periods(tid)
 	if periods.is_empty():
-		DccWidgets.note(sec, "No recorded ownership history yet -- derived from the Timeline "
-			+ "tab's own recorded years. Add a year (or run a collapse/recovery simulation) to "
-			+ "build one.")
+		DccWidgets.note(sec, "No history yet. Add a year on the Timeline tab, or run a collapse or recovery simulation.")
 	else:
 		var colors := {}   ## faction id (int) -> Color, from get_factions()
 		var names := {}    ## faction id (int) -> String
@@ -978,9 +972,7 @@ func _build_political(parent: Control, s: Dictionary) -> void:
 	var traj_sec := DccWidgets.section(parent, "Population & tier trajectory")
 	var traj_points: Array = bridge.civ_settlement_population_trajectory(tid)
 	if traj_points.is_empty():
-		DccWidgets.note(traj_sec, "No recorded population history yet -- derived from the Timeline "
-			+ "tab's own recorded years. Add a year (or run a collapse/recovery simulation) to "
-			+ "build one.")
+		DccWidgets.note(traj_sec, "No history yet. Add a year on the Timeline tab, or run a collapse or recovery simulation.")
 	else:
 		var traj_list := DccWidgets.group(traj_sec, "Recorded years", true)
 		var prev_kind := ""
@@ -1027,13 +1019,6 @@ func _build_political(parent: Control, s: Dictionary) -> void:
 		if any_unrecorded:
 			DccWidgets.note(traj_sec, "— in the last column: ruins/fortified not recorded. Only a "
 				+ "collapse/recovery run records them, and a project reload does not keep them.")
-
-	# -- Manual political entries (canvas's own dashed panel) -----------------
-	var man := DccWidgets.section(parent, "Manual political entries")
-	DccWidgets.note(man, "Dashed in the canvas, and left dashed here for the canvas's own stated "
-		+ "reason: a hand-authored political period has no precedence rule against the derived "
-		+ "ones above -- if the two disagreed over the same years, nothing says which wins. Not "
-		+ "built: that rule does not exist yet.")
 
 
 # -- Combined timeline strip (SP-3, Ruling AQ) -----------------------------------
@@ -1132,7 +1117,7 @@ func _build_timeline_strip(parent: Control, s: Dictionary) -> void:
 	var sec := DccWidgets.section(parent, "Combined timeline")
 	var tid := int(s.get("tid", 0))
 	if tid == 0:
-		DccWidgets.note(sec, "This settlement has no stable id yet, so no history can be matched to it.")
+		DccWidgets.note(sec, "No history can be shown for this settlement.")
 		return
 	var periods: Array = bridge.civ_settlement_ownership_periods(tid)
 	var points: Array = bridge.civ_settlement_population_trajectory(tid)
@@ -1557,7 +1542,7 @@ func _build_journey_passes(parent: Control, s: Dictionary) -> void:
 	var sec := DccWidgets.section(parent, "Journeys passing")
 	var tid := int(s.get("tid", 0))
 	if tid == 0:
-		DccWidgets.note(sec, "This settlement has no stable id yet, so no journey can be matched to it.")
+		DccWidgets.note(sec, "No journeys can be shown for this settlement.")
 		return
 	var passes: Array = bridge.civ_settlement_journey_passes(tid)
 	var conflicts: Array = bridge.conflicts_touching_settlement(tid)
@@ -1616,7 +1601,7 @@ func _build_conflicts_here(parent: Control, s: Dictionary) -> void:
 	var sec := DccWidgets.section(parent, "Conflicts here")
 	var tid := int(s.get("tid", 0))
 	if tid == 0:
-		DccWidgets.note(sec, "This settlement has no stable id yet, so no conflict can be matched to it.")
+		DccWidgets.note(sec, "No conflicts can be shown for this settlement.")
 		return
 	var conflicts: Array = bridge.conflicts_touching_settlement(tid)
 	if conflicts.is_empty():
@@ -1678,7 +1663,7 @@ func _build_authored_events(parent: Control, s: Dictionary) -> void:
 	var sec := DccWidgets.section(parent, "Authored events")
 	var tid := int(s.get("tid", 0))
 	if tid == 0:
-		DccWidgets.note(sec, "This settlement has no stable id yet, so no vault note can be linked to it.")
+		DccWidgets.note(sec, "This settlement cannot have a note.")
 		return
 	var got := bridge.vault_entity_chronos("settlement", tid)
 	if not bool(got.get("ok", false)):
@@ -1870,7 +1855,7 @@ func _submit_event(rel: String) -> void:
 ## (`cartalith_urban::Town::civic`, and the games buildings beside it); the
 ## places of worship were the other half until 2026-10-25, when they began
 ## crossing as `"worship_sites"` (Ruling CY item 1).
-## `LAYOUT_ABSENT` below is that verified entry, not the canvas's four. (The
+## (OUTSTANDING R38.) (The
 ## hinterland clutter was the second entry until 2026-09-23, when it started
 ## crossing as `"detail_kind"`/`"detail_geom"`/... and being drawn.)
 ##
@@ -1912,12 +1897,8 @@ func _build_layout(parent: Control, s: Dictionary) -> void:
 	var got: Array = bridge.urban_layouts(PackedInt32Array([_index]))
 	if got.is_empty():
 		DccWidgets.note(sec,
-			"No layout for this settlement right now. Two real reasons, and this bridge call "
-			+ "cannot tell which applies: the world was opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24), which carries "
-			+ "no flow rasters to build streets from; or this settlement's site sits in "
-			+ "open water, which the town generator skips rather than errors on (its "
-			+ "own refusal -- there is no shore to build). For the first: " + EngineBridge.REGENERATE_KEEPS_NOTE + " "
-			+ "For the second, open a settlement with dry ground under it.")
+			"No town plan: this settlement lies in open water, or this world comes from an older file without river and " +
+			"plate data. For an older file: " + EngineBridge.REGENERATE_KEEPS_NOTE)
 		return
 	var l: Dictionary = got[0]
 
@@ -1997,54 +1978,37 @@ func _build_layout(parent: Control, s: Dictionary) -> void:
 				"text", DccTheme.FS_SMALL))
 			legend.add_child(row)
 		net.add_child(legend)
-	DccWidgets.note(net, "The classes come across pre-grouped so a renderer strokes them in draw "
-		+ "order without re-sorting a flat list every frame; this breakdown is derived here by "
-		+ "summing each class's own segments, since the engine only totals the whole graph.")
+	DccWidgets.note(net, "The length of each kind of street.")
 
 	# -- Stages that ran --------------------------------------------------------
-	var stages_grp := DccWidgets.group(sec, "Stages that ran", true)
+	var stages_grp := DccWidgets.group(sec, "Steps of the town plan", true)
 	for stage in (l.get("stages", PackedStringArray()) as PackedStringArray):
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		row.add_child(DccTheme.mono_label("✓", "accent", DccTheme.FS_SMALL))
 		row.add_child(DccTheme.mono_label(String(stage), "text", DccTheme.FS_TINY))
 		stages_grp.add_child(row)
-	DccWidgets.note(stages_grp, "Kept as data by the bridge so the disclosure cannot drift from "
-		+ "the code -- a stage that ran without an input says so in its own row.")
-
-	# -- Not generated -- no key emitted ----------------------------------------
-	var absent_grp := DccWidgets.group(sec, "Not generated -- no key emitted", true)
-	for a in LAYOUT_ABSENT:
-		DccWidgets.note(absent_grp, "%s -- %s" % [String(a[0]), String(a[1])])
-	DccWidgets.note(absent_grp, "Deliberately absent rather than empty: a viewer that wants to "
-		+ "say \"no wall\" must first be able to tell that apart from \"no wall generator\", "
-		+ "and every other key this dictionary carries (buildings, districts, walls, markets, "
-		+ "farmland, bridges, places of worship) IS present today -- the civic hall is the real "
-		+ "gap, not the canvas's "
-		+ "wider four (see this function's own doc comment).")
+	DccWidgets.note(stages_grp, "What each step of the town plan made.")
 
 	# -- Substrate flags --------------------------------------------------------
-	var sub_grp := DccWidgets.group(sec, "Substrate flags", true)
+	var sub_grp := DccWidgets.group(sec, "Water and land", true)
 	for row_data in [
-		["uses_real_water", "real" if bool(l.get("uses_real_water", false)) else "synthetic"],
-		["uses_real_terrain", "real" if bool(l.get("uses_real_terrain", false)) else "synthetic"],
-		["market_prov", String(l.get("market_prov", "?"))],
+		["Water", "real" if bool(l.get("uses_real_water", false)) else "synthetic"],
+		["Land", "real" if bool(l.get("uses_real_terrain", false)) else "synthetic"],
+		["Market", CityViewerWindow.plain_source(String(l.get("market_prov", "?")))],
 	]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		row.add_child(DccTheme.mono_label(String(row_data[0]), "text_dim", DccTheme.FS_TINY))
 		row.add_child(DccTheme.mono_label(String(row_data[1]), "text", DccTheme.FS_SMALL))
 		sub_grp.add_child(row)
-	DccWidgets.note(sub_grp, "Whether the generator used this world's real water and terrain, or "
-		+ "fell back to a synthetic stand-in. A layout built on a fallback is a different claim.")
+	DccWidgets.note(sub_grp, "Real: the town plan follows the water and land of this world. Synthetic: it was drawn on made-up ground.")
 
 	# -- Inputs and Rules link out -----------------------------------------------
-	var in_grp := DccWidgets.group(sec, "Inputs -- and where they really live", true)
-	DccWidgets.note(in_grp, "Population and Age are the two real inputs this layout reads "
-		+ "(pop_target, and the growth-epoch spread) -- both are the same fields Overview "
-		+ "already edits, not a second control for one piece of state. Edit them there.")
+	var in_grp := DccWidgets.group(sec, "What the town plan uses", true)
+	DccWidgets.note(in_grp, "The town plan uses Population and Age. Change them on the Overview tab.")
 	var rules := DccWidgets.action(in_grp, "Generation rules… ↗", func(): app.generation_rules_window.open())
-	rules.tooltip_text = "World-level (canvas 1h). Opens the Generation rules window -- the active rule set it edits feeds every settlement on World rules. A per-settlement rule set, culture and Regenerate are in the City Viewer's Town plan."
+	rules.tooltip_text = "Opens the Generation rules window, with rules for the town plans of the whole world. Rules for one settlement are in the City Viewer ▸ Town plan."
 
 
 ## `layout_dict`'s own class list (`urban_bridge.rs`, the `for cls in ["lane",
@@ -2065,17 +2029,6 @@ var _STREET_CLASS_COLOR := {
 	"ringroad": DccTheme.c("accent").lightened(0.25),
 	"primary": DccTheme.c("accent"),
 }
-
-## Verified 2026-09-21 against `urban_bridge.rs::layout_dict` itself (see
-## `_build_layout`'s own doc comment) -- not copied from the canvas, whose own
-## text is stale. `[label, reason]`.
-const LAYOUT_ABSENT := [
-	## Places of worship left this list on 2026-10-25 (Ruling CY item 1): they
-	## cross as `"worship_sites"` and are drawn.
-	["Civic hall",
-		"Town::civic + the games buildings beside it -- read by the adapter, never set on this dictionary"],
-]
-
 
 ## A small outlined key/value chip for the Layout tab's facts row. Returns the
 ## panel for the caller to add.
@@ -2118,7 +2071,7 @@ func _build_identity(parent: Control, s: Dictionary) -> void:
 	row.add_child(_name_edit)
 	var roll := Button.new()
 	roll.text = "⟳"
-	roll.tooltip_text = "Re-roll a name from this settlement's own faction naming culture (reference v1.07: a rename matches the polity it belongs to, not the global pool)."
+	roll.tooltip_text = "Picks a new name that fits the culture of the settlement's faction."
 	roll.focus_mode = Control.FOCUS_NONE
 	## `06-phone.md` §6.7's New World modal draws the only randomise-this-field
 	## button the canvases carry, in exactly this slot -- beside the text field
@@ -2140,7 +2093,7 @@ func _build_identity(parent: Control, s: Dictionary) -> void:
 			_rebuild())
 	row.add_child(roll)
 	sec.add_child(row)
-	DccWidgets.note(sec, "Cell (%d, %d) · tid %d" % [
+	DccWidgets.note(sec, "Map cell (%d, %d) · settlement number %d" % [
 		int(s.get("x", 0)), int(s.get("y", 0)), int(s.get("tid", 0))])
 
 
@@ -2155,7 +2108,7 @@ func _build_class_and_polity(parent: Control, s: Dictionary) -> void:
 	DccWidgets.choice(sec, "Class", KIND_ORDER.map(func(k): return String(k).capitalize()),
 		maxi(0, KIND_ORDER.find(kind)),
 		func(i: int): _apply({"kind": KIND_ORDER[i]}); _rebuild(),
-		"The settlement's size class. Changing it also sets or clears the capital flag: a capital or metropolis is its polity's seat.")
+		"The size of the settlement. A capital or metropolis is the seat of its faction.")
 	## Corrected 2026-09-24 (audit B18): it said the Settlement tool refuses
 	## Metropolis, untrue since 2026-08-20 (`civ_tools_bridge.rs::kind_from_str`
 	## accepts it; `_civSelectMetropolises` port). The capital flag is the same
@@ -2179,7 +2132,7 @@ func _build_class_and_polity(parent: Control, s: Dictionary) -> void:
 	## FH-5, false now that it moves land (`_change_polity`).
 	DccWidgets.choice(sec, "Polity", labels, maxi(0, ids.find(int(s.get("faction", 1)))),
 		func(i: int): _change_polity(int(ids[i])),
-		"Which polity this settlement belongs to. Changing it moves the settlement's land too: a Metropolis, Capital or City takes its whole connected province, a smaller place only its own cell. The move is written as committed Territory paint, so it survives Recalculate territories, and it is not undoable -- repaint with the Territory tool. A project reopened without its claim grid changes the label only.")
+		"The faction this settlement belongs to. Its land moves along: a Metropolis, Capital or City takes its whole province, a smaller place only its own spot. This cannot be undone; repaint with the Territory tool.")
 	## MM-6/MM-8: a read-only line, because the garrison is derived from the
 	## fields around it (polity, class, population, walls), not set.
 	var cursor := bridge.get_civ_year()
@@ -2255,9 +2208,8 @@ func _build_trade(parent: Control) -> void:
 	var sec := DccWidgets.section(parent, "Trade")
 	if not TradeStore.is_matched():
 		DccWidgets.note(sec,
-			"No trade match on this world yet. Civilization ▸ Economy ▸ Trade flows ▸ Match trade flows "
-			+ "computes who supplies whom; it is derived on demand and held nowhere, so a "
-			+ "generate clears it.")
+			"No trade match on this world yet. Use CIVIL ▸ Economy ▸ Trade flows ▸ Match trade flows. A " +
+			"new world clears it.")
 		return
 
 	var led := TradeStore.ledger(_index)
@@ -2281,7 +2233,7 @@ func _build_trade(parent: Control) -> void:
 		DccWidgets.note(sec,
 			"Needs %s and nothing in reach supplies it. That is a dependency the world cannot "
 			% ", ".join(unmet)
-			+ "carry, not an import relationship -- the reference's own distinction.")
+			+ "carry.")
 
 	var n := TradeStore.navigability(_index)
 	if not n.is_empty():
@@ -2331,17 +2283,13 @@ func _food_shed_note(sec: Control) -> void:
 	var shed := TradeStore.food_shed_for(_index)
 	if shed.is_empty():
 		if not TradeStore.is_food_shed_matched():
-			DccWidgets.note(sec, "Food shed: — no row for this settlement. "
-				+ "The engine returned nothing for it, as an older version of "
-				+ "Cartalith would.")
+			DccWidgets.note(sec, "Food shed: — no figures for this settlement.")
 		else:
 			## Counted off the existing public reader rather than through a new
 			## `row_count()` on `TradeStore`: one call site does not earn API.
 			var held: int = (TradeStore.food_shed().get("rows", []) as Array).size()
-			DccWidgets.note(sec, "Food shed: — the pass ran and covers %d settlement%s, "
-				% [held, "" if held == 1 else "s"]
-				+ "but has no row at index %d. The roster and the last food-shed pass " % _index
-				+ "have drifted apart -- re-run Civilization ▸ Economy ▸ Trade flows ▸ Match trade flows.")
+			DccWidgets.note(sec, "Food shed: — worked out for %d settlement%s, " % [held, "" if held == 1 else "s"]
+				+ "but not for this one. Run CIVIL ▸ Economy ▸ Trade flows ▸ Match trade flows again.")
 		return
 	var supported := FactionRosterWindow._thousands(int(round(float(shed.get("supported", 0.0)))))
 	var local := FactionRosterWindow._thousands(int(round(float(shed.get("local_capacity", 0.0)))))
@@ -2364,8 +2312,7 @@ func _food_shed_note(sec: Control) -> void:
 	else:
 		DccWidgets.note(sec, "Population %s when the match ran, over the ceiling by %s. "
 			% [pop, FactionRosterWindow._thousands(int(round(float(shed.get("over_by", 0.0)))))]
-			+ "A diagnostic, not a correction -- the reference's _civApplyFoodShedCeilings is "
-			+ "not ported, so nothing here shrinks the settlement to fit.")
+			+ "A warning only: nothing here makes the settlement smaller.")
 
 ## `ECONOMY_SCOPE.md` EC-2/EC-7 -- `_civPlaceSmelting`/`_civSaltAccess`, run for
 ## every settlement by `TradeStore.refresh()` in the same pass as everything
@@ -2391,12 +2338,10 @@ func _smelting_salt_note(sec: Control) -> void:
 	var smelt := TradeStore.smelting_for(_index)
 	if smelt.is_empty():
 		if not TradeStore.is_smelting_matched():
-			DccWidgets.note(sec, "Smelting: — no row for this settlement. "
-				+ "The engine returned nothing for it, as an older version of "
-				+ "Cartalith would.")
+			DccWidgets.note(sec, "Smelting: — no figures for this settlement.")
 		else:
-			DccWidgets.note(sec, "Smelting: — the pass ran but has no row at index %d. " % _index
-				+ "Re-run Civilization ▸ Economy ▸ Trade flows ▸ Match trade flows.")
+			DccWidgets.note(sec, "Smelting: — not worked out for this settlement. "
+				+ "Run CIVIL ▸ Economy ▸ Trade flows ▸ Match trade flows again.")
 	elif float(smelt.get("iron_kg_yr", 0.0)) <= 0.0:
 		DccWidgets.note(sec, "Smelting: none possible here -- ore, fuel, or both are absent from "
 			+ "this catchment.")
@@ -2417,12 +2362,10 @@ func _smelting_salt_note(sec: Control) -> void:
 	var salt := TradeStore.salt_access_for(_index)
 	if salt.is_empty():
 		if not TradeStore.is_salt_matched():
-			DccWidgets.note(sec, "Salt: — no row for this settlement. "
-				+ "The engine returned nothing for it, as an older version of "
-				+ "Cartalith would.")
+			DccWidgets.note(sec, "Salt: — no figures for this settlement.")
 		else:
-			DccWidgets.note(sec, "Salt: — the pass ran but has no row at index %d. " % _index
-				+ "Re-run Civilization ▸ Economy ▸ Trade flows ▸ Match trade flows.")
+			DccWidgets.note(sec, "Salt: — not worked out for this settlement. "
+				+ "Run CIVIL ▸ Economy ▸ Trade flows ▸ Match trade flows again.")
 	elif bool(salt.get("has", false)):
 		DccWidgets.note(sec, "Salt: yes, from %s." % String(salt.get("source", "?")))
 	else:
@@ -2514,11 +2457,7 @@ func _build_traits(parent: Control, details: Dictionary) -> void:
 		flow.add_child(b)
 	sec.add_child(flow)
 	DccWidgets.note(sec,
-		"Map-glyph badges, deliberately overlapping Economy on mining/trade hub -- the "
-		+ "reference keeps both vocabularies on purpose. Toggling one draws it under the "
-		+ "settlement's pin immediately (map_overlay.gd's `_draw_trait_badges`, the "
-		+ "reference's own no-art disc-and-glyph branch; no asset-pack sprite reaches a "
-		+ "Godot draw call yet).")
+		"Small badges under the settlement's pin on the map.")
 
 
 # -- Age + walls ------------------------------------------------------------
@@ -2540,12 +2479,12 @@ func _build_urban(parent: Control, details: Dictionary) -> void:
 			_apply({"age": -1 if i == 0 else clampi(inferred if inferred > 0 else 30, 30, 1000)})
 			_rebuild(),
 		## The reference's own `_umInferAge`.
-		"Auto infers the settlement's age from its population, the same way the reference does. Set overrides it.")
+		"Auto guesses the age from the population. Set gives your own.")
 	if age >= 0:
 		## Step 1 for the same reason Population above uses it -- see there.
 		DccWidgets.number(sec, "Age (yr)", 30.0, 1000.0, 1.0, float(age),
 			func(v: float): _apply({"age": int(v)}),
-			"Clamped to 30..1000, exactly as the reference's own field does.")
+			"Between 30 and 1000 years.")
 	## Ruling FO item 1: the founding year. `founded` is ABSENT from the details for an unknown year (an old save,
 	## a world made without `civ.founding_year`), so Unknown is its own state and year 0 stays a year.
 	var founded_known: bool = details.has("founded")
@@ -2562,7 +2501,7 @@ func _build_urban(parent: Control, details: Dictionary) -> void:
 	DccWidgets.choice(sec, "Walls", ["Auto", "No fortifications", "Fortified"],
 		0 if walls < 0 else (1 if walls == 0 else 2),
 		func(i: int): _apply({"walls": (-1 if i == 0 else (0 if i == 1 else 1))}),
-		"The reference's own checkbox cannot return to Auto once clicked (native checkboxes have no third state); this picker can.")
+		"Auto follows the rules, Yes and No are your own choice.")
 	## **This note has now been wrong three times, each time about a gap that
 	## had just closed. Third correction, 2026-09-05.**
 	##
@@ -2579,14 +2518,8 @@ func _build_urban(parent: Control, details: Dictionary) -> void:
 	## So the note below no longer disclaims anything: the row is live, and it
 	## says what the two controls now do rather than why they do nothing.
 	DccWidgets.note(sec,
-		"Both overrides reach the drawn town. The wall rules check "
-		+ "the walls and age overrides before anything else, the wall "
-		+ "placement reads them from this settlement's overrides, which "
-		+ "come from its own stored fields and are handed "
-		+ "to the town layout -- so marking a settlement Fortified "
-		+ "gives it a circuit in the City Viewer, and an explicit age displaces "
-		+ "_umInferAge's guess. Leaving both on Auto is every field absent, which "
-		+ "is the default, so an unedited settlement draws exactly as before.")
+		"Both change the drawn town. Fortified gives it a wall, and an age replaces the guessed one. " +
+		"On Auto the rules decide.")
 
 
 # -- History ----------------------------------------------------------------
@@ -2629,7 +2562,7 @@ func _build_knowledge(parent: Control, s: Dictionary) -> void:
 	var sec := DccWidgets.section(parent, "Knowledge")
 	var tid := int(s.get("tid", 0))
 	if tid == 0:
-		DccWidgets.note(sec, "This settlement has no stable id yet, so nothing can be linked to it.")
+		DccWidgets.note(sec, "This settlement cannot have a note.")
 		return
 	var name := String(s.get("name", "this settlement"))
 	var summary := bridge.vault_entity_summary("settlement", tid)
@@ -2641,9 +2574,8 @@ func _build_knowledge(parent: Control, s: Dictionary) -> void:
 			String(VaultWindow.STATUS_TEXT.get(String(summary.get("status", "")), ""))])
 	var open := DccWidgets.action(sec, "Linked notes…" if n > 0 else "Attach a Markdown note…", func():
 		app.open_vault("settlement", tid, name))
-	open.tooltip_text = ("Links this settlement to a note in an external Markdown vault — any folder "
-		+ "of .md files, Obsidian's included, and nothing here requires Obsidian. Cartalith reads on "
-		+ "demand and writes only on an explicit, previewed action.")
+	open.tooltip_text = ("Link this settlement to a note in your Markdown vault. A vault is any folder of .md files, " +
+		"for example an Obsidian vault. Cartalith writes only what you have seen in a preview.")
 	_build_backlinks(sec, "settlement", tid, name)
 
 
@@ -2690,7 +2622,7 @@ func _build_backlinks(sec: Control, kind: String, entity_id: int, name: String) 
 			b.tooltip_text = {
 				"wiki": "A [[wikilink]] in this note points here.",
 				"markdown": "A [markdown](link) in this note points here.",
-				"block": "This note carries a Cartalith block naming %s:%d directly, so the reference survives a rename of the note and of the %s." % [kind, entity_id, kind],
+				"block": "This note holds a Cartalith block for %s:%d, so the link stays when the note or the %s is renamed." % [kind, entity_id, kind],
 			}.get(form, "") + " Opens the vault panel."
 
 	var mentions: Array = bridge.vault_entity_mentions(kind, entity_id, name, 8)
@@ -2727,10 +2659,10 @@ func _build_actions(parent: Control, s: Dictionary) -> void:
 	cv.disabled = not app.has_method("open_city_viewer")
 	## The reference's `peCityOpen`. `peCityPreview`, the layout thumbnail
 	## inline in this popup, is a separate, still-open item.
-	cv.tooltip_text = "Opens a full, interactive view of this settlement's street layout. The small thumbnail already shown in this panel is a preview only, not this full view."
+	cv.tooltip_text = "Opens a large view of this settlement's street plan."
 	var del := DccWidgets.action(sec, "Delete place", func(): confirm_delete(_index))
 	del.add_theme_color_override("font_color", DccTheme.c("accent"))
-	del.tooltip_text = "The reference confirms first (its own v1.24 data-loss fix); so does this."
+	del.tooltip_text = "Asks first."
 
 
 ## Shared with the map context menu and the Delete key, so all three
@@ -2742,7 +2674,7 @@ func confirm_delete(index: int) -> void:
 	var name := String((all[index] as Dictionary).get("name", "this place"))
 	## `DccWidgets.confirm()` -- see `right_dock.gd::_confirm_revert`.
 	DccWidgets.confirm(PopoutHost.dialog_host(app, self), "Delete place?",
-		"Delete %s?\n\nProvinces, trade balances, roads and territory were computed before this edit and are not recomputed by the delete itself. The Civilization dock's Settlements ▸ Recompute civilisation rebuilds them against the current roster and terrain." % name,
+		"Delete %s?\n\nRoads, provinces, trade and territory stay as they are until you use CIVIL ▸ Settlements ▸ Recompute civilisation." % name,
 		"Delete",
 		func():
 			if bridge.civ_delete_settlement(index):
@@ -2752,18 +2684,6 @@ func confirm_delete(index: int) -> void:
 					hide()
 				else:
 					_rebuild())
-
-
-## Footer note, drawn under every tab by `_rebuild`, listing what the design draws that this editor does
-## not, each with its reason. A statement of absence: edit it in the same change
-## that builds or drops any item it names.
-func _build_footer(parent: Control) -> void:
-	_footer = DccWidgets.note(parent,
-		"Not available here, each for a stated reason: Category (settlement ↔ pin) -- no conversion "
-		+ "between a settlement and a pin exists; the inline town-layout thumbnail "
-		+ "-- no layout renders at icon size yet, though its City Viewer launcher above is live; "
-		+ "\"Connect to road network\" -- not available in this version of Cartalith; Econ. "
-		+ "importance and Trade volume -- NamedSettlement carries neither field.")
 
 
 ## The place-editor fields a town's layout reads (`urban_bridge.rs::place_overrides`): an edit of one to a frozen town
@@ -2778,7 +2698,7 @@ func _apply(fields: Dictionary) -> void:
 	if _index < 0:
 		return
 	if not bridge.civ_edit_settlement(_index, fields):
-		app.set_status("hint", "Edit refused — a value was outside the engine's own vocabulary.", "accent")
+		app.set_status("hint", "Not changed: the app does not know one of these values.", "accent")
 		_rebuild()
 		return
 	## Ruling HA Q5: an edit that reaches the town plan never silently redraws a frozen town; it asks first.
@@ -2804,7 +2724,7 @@ func _change_polity(to: int) -> void:
 ## says so on the status line instead of rebuilding a form that may not be open.
 func _label_only_faction(index: int, to: int) -> void:
 	if not bridge.civ_edit_settlement(index, {"faction": to}):
-		app.set_status("hint", "Edit refused — a value was outside the engine's own vocabulary.", "accent")
+		app.set_status("hint", "Not changed: the app does not know one of these values.", "accent")
 		return
 	place_changed.emit()
 
@@ -2872,7 +2792,7 @@ func transfer_settlement(index: int, to: int, on_done: Callable = Callable(),
 				"Polity changed; borders not moved -- this project was reopened without its claim grid, so there are no cells to move. Recalculate territories rebuilds one.",
 				"accent")
 		else:
-			app.set_status("hint", "Polity not changed -- %s" % String(pv.get("message", "the engine refused it.")), "accent")
+			app.set_status("hint", "Polity not changed -- %s" % String(pv.get("message", "the app could not do it.")), "accent")
 		_polity_done(on_done)
 		return
 	if not bool(pv.get("changed", false)):
@@ -2883,7 +2803,7 @@ func transfer_settlement(index: int, to: int, on_done: Callable = Callable(),
 	if cells <= 1 and not loses_capital:
 		_do_polity_move(index, to, on_done, editor_bound)
 		return
-	var dlg := DccWidgets.confirm(PopoutHost.dialog_host(app, self), "Move polity?", _polity_confirm_text(pv), "Move",
+	var dlg := DccWidgets.confirm(PopoutHost.dialog_host(app, self), "Move to another faction?", _polity_confirm_text(pv), "Move",
 		func(): _do_polity_move(index, to, on_done, editor_bound),
 		func(): _polity_done(on_done), POLITY_CONFIRM_W)
 	## Desktop only (the phone form puts the text in a wrapping `modal_prose`
@@ -2975,7 +2895,7 @@ func _do_polity_move(index: int, to: int, on_done: Callable = Callable(),
 		return
 	var r := bridge.civ_polity_reassign(index, to)
 	if not bool(r.get("ok", false)):
-		app.set_status("hint", "Polity not changed -- %s" % String(r.get("message", "the engine refused it.")), "accent")
+		app.set_status("hint", "Polity not changed -- %s" % String(r.get("message", "the app could not do it.")), "accent")
 		_polity_done(on_done)
 		return
 	polity_moved.emit()

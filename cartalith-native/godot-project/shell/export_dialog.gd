@@ -153,7 +153,7 @@ const LAYERS := [
 ## dialog itself, not only on the menu row. DM is every switch on.
 const PRESETS := {
 	"player": {"title": "Player map", "off": ["routes"],
-		"note": "Player preset: everything the map shows except Journey routes. Whole layers only -- a secret place on a shown layer still exports; nothing can be marked DM-only yet."},
+		"note": "For players: everything the map shows except Journey routes. Only whole layers can be hidden, so a secret place on a shown layer is still exported."},
 	"dm": {"title": "DM / full map", "off": [],
 		"note": "DM preset: every layer on, Journey routes included."},
 }
@@ -560,7 +560,7 @@ static func size_refusal(est: Dictionary) -> String:
 	if est.is_empty():
 		return "Not priced: no world, or a generation is running."
 	if not bool(est.get("ok", true)):
-		return String(est.get("error", "the engine refused these options"))
+		return String(est.get("error", "the app cannot make an image with these options"))
 	if est.has("band_affordable") and not bool(est["band_affordable"]):
 		return "Needs about %.2f GB of working memory for its largest band; %.2f GB is free." % [
 			float(est.get("band_peak_bytes", 0)) / 1e9, float(est.get("memory_available", 0)) / 1e9]

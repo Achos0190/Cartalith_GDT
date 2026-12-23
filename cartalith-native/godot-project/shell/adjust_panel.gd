@@ -94,7 +94,7 @@ const KIND_SHORT := {"levels": "Levels", "curves": "Curves", "hsl": "Hue / Sat /
 const KIND_TIP := {
 	"levels": "Levels: map an input range to an output range with a midtone gamma, per channel. Gamma above 1 brightens the midtones.",
 	"curves": "Curves: a tone curve through control points (input to output, 0 to 255), smoothed so it never overshoots. Applied to each channel.",
-	"hsl": "Hue / Saturation / Lightness in OkLCh: hue rotates without shifting perceived lightness; saturation scales chroma; lightness lifts or lowers.",
+	"hsl": "Hue changes the colour without making it lighter or darker; Saturation makes it stronger or weaker; Lightness makes it lighter or darker.",
 	"gradient_map": "Gradient map: replace each colour by this gradient sampled at its brightness. Drag stops, click the bar to add one, drag one off to delete it.",
 }
 
@@ -597,7 +597,7 @@ func _rebuild() -> void:
 	_add_host.visible = show_controls
 	_reset_btn.visible = show_controls
 	if _unknown:
-		_show_notice("This layer is read from the engine, which is busy generating. It appears again when the world is ready.")
+		_show_notice("This layer is read again when the world is ready.")
 	else:
 		var n := _entries().size()
 		for i in n:
@@ -717,7 +717,7 @@ func _build_curves(card: Control, i: int, e: Dictionary) -> void:
 		var hi := BYTE_MAX if j == pts.size() - 1 else float(pts[j + 1][0]) - 1.0
 		var pt: Array = pts[j]
 		var hx := _slider(card, "Point %d in" % (j + 1), lo, hi, 1.0, float(pt[0]), "x%d" % j,
-			"Where this control point sits on the input axis, 0 to 255, strictly between its neighbours.",
+			"The brightness this point starts from, 0 to 255. It stays between the points next to it.",
 			func(v: float): pt[0] = v)
 		xs.append(hx)
 		_slider(card, "Point %d out" % (j + 1), 0.0, BYTE_MAX, 1.0, float(pt[1]), "y%d" % j,
@@ -933,7 +933,7 @@ static func guard_text(layer: String, ov, entries: int, unknown: bool) -> String
 		return ""
 	if layer != OVERLAY:
 		if entries > 0:
-			return "No guard holds this layer back: the engine applies the stack exactly as set, and refuses a value outside its range rather than clamping it."
+			return "Values outside the range are refused."
 		return ""
 	if not _OA.is_live():
 		return ""

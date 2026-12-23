@@ -812,7 +812,7 @@ func _real_clicks() -> void:
 			if again != null:
 				await _click(again)
 				_ok(p.is_item_checked(i) == before, "a second real click toggled it back")
-	var key := "geo.age"
+	var key := "sea_level"  ## was geo.age, whose row is hidden while it has no effect (Ruling LC item 42)
 	var prm := await _first(func(r): return String(r["kind"]) == "param" and String(r["key"]) == key)
 	if not prm.is_empty():
 		_app.select_domain("civilization")

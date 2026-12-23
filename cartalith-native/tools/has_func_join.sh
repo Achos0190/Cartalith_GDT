@@ -12,10 +12,11 @@
 # arguments, a doc comment or a second attribute may sit between the two), plus every `rename = x`; the output
 # is the set difference (`comm -23`).
 #
-# Expected output: exactly the 12 names in EXPECTED below, none of which is an engine guard. Eleven are
+# Expected output: exactly the 8 names in EXPECTED below, none of which is an engine guard. Seven are
 # `_host_has("...")` guards on shell objects (menus.gd asking app.gd: the regex also matches the tail of
 # `_host_has(`), and one (`erode_defaults`) is a doc comment in engine_bridge.gd; each was opened by hand at
-# a3405de2, see the README of EV refactor-r2-0-2026-12-21/lane-b. A thirteenth name, or one of the twelve gone, is a STOP: either a `#[func]`
+# a3405de2, see the README of EV refactor-r2-0-2026-12-21/lane-b. Four left on 2026-12-23 with menus.gd's branches
+# "Not built yet" that could never show (Ruling LC item 42). Another name, or one of the eight gone, is a STOP: either a `#[func]`
 # was renamed or deleted under a live guard, or a shell guard was added/removed (then update EXPECTED with the
 # reason).
 #
@@ -29,19 +30,15 @@ LC_ALL=C
 export LC_ALL
 cd "$(dirname "$0")/.." || exit 2
 
-# The 12 known false positives (see the header). Sorted.
+# The 8 known false positives (see the header). Sorted.
 EXPECTED='context_module_registry
 context_panel_modules
 context_tabs
 context_window_back
 current_faction
 erode_defaults
-follow_selection
-pin_context_panel
 planner_in_window
-reset_context_panel
-select_back
-select_forward'
+select_back'
 
 tmp="${TMPDIR:-/tmp}/has_func_join.$$"
 mkdir -p "$tmp" || exit 2

@@ -204,7 +204,7 @@ func _build_list(parent: Control, types: Array) -> void:
 	DccWidgets.action(sec, "+ New type", func():
 		_selected_id = SettlementTypeStore.new_type("New type")
 		_rebuild())
-	DccWidgets.note(sec, "Types live in the project file, not preferences.")
+	DccWidgets.note(sec, "These types are saved in the project.")
 
 
 # -- Detail ---------------------------------------------------------------------
@@ -297,23 +297,8 @@ func _build_detail(parent: Control) -> void:
 	if age_mode == "fixed":
 		DccWidgets.number(sec, "Age (yr)", 30.0, 1000.0, 1.0, float(t.get("age_years", 100)),
 			func(v: float): SettlementTypeStore.set_field(id, "age_years", int(v)),
-			"Clamped to 30..1000 on apply, matching the settlement's own Age field (place_editor_window.gd::_build_urban).")
+			"Between 30 and 1000 years.")
 
-	# -- Name pool ----------------------------------------------------------------
-	var pool := DccWidgets.group(sec, "Name pool")
-	DccWidgets.note(pool,
-		"Inherit the faction's culture -- the only functional option. Naming is a "
-		+ "faction-level property: civ_reroll_settlement_name keys a re-roll off the "
-		+ "settlement's own faction, never a per-type pool. Overriding it per type would "
-		+ "need a generation-side hook that does not exist.")
-
-	# -- Placement rules (dashed) -------------------------------------------------
-	var plc := DccWidgets.section(sec, "Placement rules")
-	DccWidgets.note(plc,
-		"Terrain preference, minimum spacing and river/coast requirements would make a "
-		+ "type influence WHERE generation puts a settlement. Placement reads suitability "
-		+ "and faction, not types -- this needs a generation-side hook that does not "
-		+ "exist. Dashed until it does.")
 
 
 ## The exact toggle-chip pattern `place_editor_window.gd::_build_traits`
@@ -381,7 +366,7 @@ func _build_faction_defaults_link(parent: Control) -> void:
 		hide()
 		app.open_faction_roster(-1, "identity"))
 	link.name = "FactionDefaultsLink"
-	link.tooltip_text = "Opens the Factions window on its Identity tab, where each faction's Default settlement type is chosen. A faction left on None behaves exactly as today."
+	link.tooltip_text = "Opens the Factions window on its Identity tab, where each faction's standard settlement type is chosen. None means no type."
 
 
 ## Releases keyboard focus if it sits inside this window's body, which fires the
