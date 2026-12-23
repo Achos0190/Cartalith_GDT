@@ -55,6 +55,11 @@ says so; the other places say only "older file".
 
 ## For the reviewer
 
+**Corrected after the check with the two shell lanes** (`../refactor-r1.5-shell-merge-texts-2026-12-23/README.md`, texts 1 to 5), each read at the code: Plateau (the terraces are on the top); a sentence for three reasons why
+something is out of date (the sea level, the rules for new worlds, the rules of this world); processor threads (Automatic is the default, not "all but four cores"); town walls (what `um_wall_spec` reads);
+Military (with industrial farming the loss stops at a third). The owner's part has no row on any of them, so it is as it was. `tools/listcheck2.py` compares this lane alone; on a tree with the shell lanes it also names their
+own 16 texts, which their README files list.
+
 2026-12-23, branch `r1.5-gui-texts` from `r1.5-merge3` (`cdfd4f7ad`), with `gui-text-audit` merged in. The findings are those of
 `gui-text-audit-2026-12-22/README.md`; the kinds below are its letters. **Nothing here changes a world, a save or a map**, except that a
 control that did nothing is gone. The owner reads the part above and the table at the end before the merge.
@@ -531,6 +536,8 @@ source, and then it has several rows.
 | Preferences ▸ Performance | F | The default, and what this app always did: automatically use the single fastest graphics adapter. Check a device below to override it. | Standard: the app uses the fastest graphics card. Tick one below to choose it yourself. |
 | Preferences ▸ Performance | F | Let Rayon size its own pool, which is one worker per logical core (%d here). What this install has always run; choosing it back is not the same as never having chosen -- it is still stored. | The app chooses: one thread for each processor core (%d here). |
 | Preferences ▸ Performance | F | CPU worker threads | Processor threads |
+| Preferences ▸ Performance | F | all but four cores (default) | all but four cores |
+| Preferences ▸ Performance | F | Automatic | Automatic (default) |
 | Preferences ▸ Performance | F | Running %d workers now | Now %d threads |
 | Preferences ▸ Performance | F | Running %d workers — %d takes effect at next start | Now %d threads, %d after the next start |
 | Preferences ▸ Performance | F | CPU tile pass | Use the processor |
@@ -668,7 +675,7 @@ source, and then it has several rows.
 | WORLD ▸ Terrain ▸ Force lake | F | Force lake needs a Sculpt session, which a world imported from a legacy .zip does not have: that format stores no hydrology and tectonic rasters. Regenerating keeps the imported settlements, labels and icons, but makes the land again by this app's rules, so it can look different. | Force lake is not available here: this project was saved before 24 September 2026 and has no river and plate data. Regenerate to use it; your labels, icons and other work are kept. |
 | WORLD ▸ Terrain ▸ a feature | F | Ridged multifractal. Peak sharpness powers the crests; ruggedness adds billow detail. | A mountain range with sharp ridges. Peak sharpness sets how sharp the crests are; ruggedness adds rough detail. |
 | WORLD ▸ Terrain ▸ a feature | F | Smooth rolling FBM. Softness blends coarse and fine octaves. | Smooth, rolling hills. Softness sets how much small detail they have. |
-| WORLD ▸ Terrain ▸ a feature | F | Terraced FBM mesa. Sets a flat top; terraces quantize the surface. Never lowers existing terrain. | High land with a flat top; terraces cut its slopes into steps. Never lowers the land. |
+| WORLD ▸ Terrain ▸ a feature | F | Terraced FBM mesa. Sets a flat top; terraces quantize the surface. Never lowers existing terrain. | High land with a flat top, which terraces cut into steps. Never lowers the land. |
 | WORLD ▸ Terrain ▸ a feature | F | The one hard-edge tool: a one-sided escarpment. Steepness sets the transition width; the high side is the left of your stroke direction. | A cliff with a hard edge. Steepness sets how sudden it is; the high side is on the left as you draw. |
 | WORLD ▸ Terrain ▸ a feature | F | Inverted ridged carve with steep walls. Meander offsets the centerline. | A deep cut with steep walls. Meander makes it wind. |
 | WORLD ▸ Terrain ▸ a feature | F | Broad U-shaped glacial trough. Gentler and wider than a canyon. | A broad valley as a glacier leaves it. Gentler and wider than a canyon. |
@@ -843,7 +850,7 @@ source, and then it has several rows.
 | CIVIL ▸ Landmarks | F | Up to date -- nothing has changed under it since the last run. | Up to date: nothing has changed since the landmarks were made. |
 | CIVIL | F | Read at %s. Its own garrison: there are no factions, so no faction army is split; this is the standing army the manpower model gives a polity of this one settlement Where it is quartered, not a deployment. | For %s. This place has no faction, so it keeps a garrison of its own. It says where the soldiers live, not where they fight. |
 | CIVIL | F | No factions: every settlement is loose and keeps its own garrison, the standing army the manpower model gives a polity of that one settlement. There are no faction armies, levies or wars. | No factions: every settlement stands alone and keeps its own garrison. There are no faction armies, levies or wars. |
-| CIVIL | F | Ag-tech %s · government %s. State capacity %.2f, the term both extraction and professionalisation scale from. Ecological factor %.2f -- how well this faction's own territory feeds the people on it RELATIVE TO THE WORLD'S (1.0 = the world's own land per person, so the map's scale drops out), and the reason geography moves the answer at all: below 1 it cuts the standing army's budget in proportion; above 1 it adds no revenue but feeds a larger field army on the march, up to 90%% of the levy. A soldier costs the treasury %.2f subsistence-equivalents at this agricultural labour ratio. | Farming: %s. Government: %s. The state can use %.2f of what it could at most; taxes and trained soldiers follow from that. /  / The land feeds its people %.2f times as well as the world on average. Below 1 the standing army is smaller by that much; above 1 more soldiers can be fed on campaign, up to 90%% of the levy. /  / One soldier costs what %.2f people need to live. |
+| CIVIL | F | Ag-tech %s · government %s. State capacity %.2f, the term both extraction and professionalisation scale from. Ecological factor %.2f -- how well this faction's own territory feeds the people on it RELATIVE TO THE WORLD'S (1.0 = the world's own land per person, so the map's scale drops out), and the reason geography moves the answer at all: below 1 it cuts the standing army's budget in proportion; above 1 it adds no revenue but feeds a larger field army on the march, up to 90%% of the levy. A soldier costs the treasury %.2f subsistence-equivalents at this agricultural labour ratio. | Farming: %s. Government: %s. The state can use %.2f of what it could at most; taxes and trained soldiers follow from that. /  / The land feeds its people %.2f times as well as the world on average. Below 1 the standing army is smaller by that much, but with industrial farming never by more than a third; above 1 more soldiers can be fed on campaign, up to 90%% of the levy. /  / One soldier costs what %.2f people need to live. |
 | CIVIL | F | The era percentages are shares of the CITIZEN / FREE population, not of the total -- the specification's own Republican Rome figure is quoted as "17-29 % of its citizen population". That body is a government's own share (a kin-based chiefdom counts nearly everyone; a slave-holding empire counts a minority), widened as a society leaves agriculture behind, since serfdom and slavery are agrarian institutions. It sets no headcount above -- only what they are a percentage of. | These percentages are shares of the free citizens, not of all people. How many are free follows from the government: nearly everyone in a chiefdom, a minority in an empire with slaves, and more as fewer people farm. The numbers of soldiers above do not change with it. |
 | CIVIL | F | Government %s. Bands: standing %.1f-%.1f%%, mobilization %.0f-%.0f%%. Against TOTAL population the same two figures would read %.2f%% and %.1f%%, which is the reading the first build of this model used. | Government: %s. Usual for its time: a standing army of %.1f-%.1f%% and a levy of %.0f-%.0f%% of the free citizens. Of all people, this faction has %.2f%% and %.1f%%. |
 | CIVIL ▸ Economy ▸ Way load | F | Drawn on the map as way thickness -- Cartography ▸ Feature style ▸ Ways ▸ Thicken ways by carried volume. Width and not colour, because a way's colour is already its type. | To see it on the map, as thicker ways: CARTO ▸ Feature style ▸ Ways ▸ Thicken ways by carried volume. |
@@ -1314,7 +1321,7 @@ source, and then it has several rows.
 | City Viewer ▸ Stages | F | detectRiverCrossings → no crossing road; an unbridged ford | Roads that cross the river: {} |
 | City Viewer ▸ Stages | F | detectRiverCrossings → none (no real river, or no road meets it) | a river through the town |
 | City Viewer ▸ Stages | F | Organic growth (grow). | The smaller streets. |
-| City Viewer ▸ Stages | F | Auto is _umWallSpec's verdict. The venus profile is meant to be unwalled; set No fortifications for it. | Auto follows the size, threat and wealth of the place. A town of the venus style is meant to have no wall: choose No fortifications. |
+| City Viewer ▸ Stages | F | Auto is _umWallSpec's verdict. The venus profile is meant to be unwalled; set No fortifications for it. | Auto goes by the kind of place, how many people live there, its age, a garrison, the trait Fortified and rough ground. A town of the venus style is meant to have no wall: choose No fortifications. |
 
 ### Factions
 
@@ -1888,6 +1895,9 @@ The rows above that are in *italics* sum these up.
 | Every action this version cannot do | the land was worked out again |
 | Every action this version cannot do | the flow of water was worked out again |
 | Every action this version cannot do | the climate was worked out again |
+| Every action this version cannot do | you changed the sea level |
+| Every action this version cannot do | the rules for new worlds were put back |
+| Every action this version cannot do | the rules of this world were put back |
 | Every action this version cannot do | flow of water |
 | Every action this version cannot do | an earlier change |
 | Every action this version cannot do | you changed a setting |

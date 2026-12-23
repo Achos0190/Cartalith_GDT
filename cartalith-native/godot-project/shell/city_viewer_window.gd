@@ -1542,7 +1542,7 @@ func _build_town_plan() -> void:
 	var w_ob := DccWidgets.choice(sec, "Walls", ["Auto", "No fortifications", "Fortified"],
 		0 if walls < 0 else (1 if walls == 0 else 2),
 		func(i: int): _set_walls(-1 if i == 0 else (0 if i == 1 else 1)),
-		"Auto follows the size, threat and wealth of the place. A town of the venus style is meant to have no wall: choose No fortifications.")
+		"Auto goes by the kind of place, how many people live there, its age, a garrison, the trait Fortified and rough ground. A town of the venus style is meant to have no wall: choose No fortifications.")
 	_fit_column(w_ob)
 
 	var variant := int(d.get("variant", 0))

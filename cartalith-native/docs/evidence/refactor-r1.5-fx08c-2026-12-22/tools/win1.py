@@ -14,7 +14,7 @@ if sys.argv[1] == "run_probe":   # run_probe <probe> <form> <project copy> <out 
 n, form, tag, *extra = sys.argv[1:]
 F = {"desktop": ["--vp", "1600x900"], "tablet": ["--vp", "1280x800", "--force-touch"], "phone": ["--vp", "1080x2340", "--density", "2.8125", "--force-touch"], "phone393": ["--vp", "393x852", "--force-touch"], "land": ["--vp", "852x393", "--force-touch"], "tab1000": ["--vp", "1000x700", "--force-touch"]}
 head = form.startswith("none"); F = F[form[5:] or "desktop"] if head else F[form]
-P = os.environ.get("F8C_PROJ", "C:/cw/f8c_run/cartalith-native/godot-project")
+P = os.environ.get("F8C_PROJ", "C:/cw/vm_run/cartalith-native/godot-project")
 S = pathlib.Path("C:/cw/f8c_scr/runs") / f"{n}_{form}_{tag}".replace(":", "-"); shutil.rmtree(S, ignore_errors=True); (S / "appdata").mkdir(parents=True)
 a = str(S / "appdata"); env = dict(os.environ, RAYON_NUM_THREADS="3", APPDATA=a, LOCALAPPDATA=a, TEMP=a, TMP=a, CARTALITH_CONFIG_PATH=a + "/cfg")
 own = f"f8c-{n}-{form}-{os.getpid()}"

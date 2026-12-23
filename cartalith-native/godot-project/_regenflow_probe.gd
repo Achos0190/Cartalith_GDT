@@ -17,6 +17,8 @@ extends Node
 ##   threed    in the 3D view a row rings its place there, and in 2D afterwards
 ##   planner   the tablet's planner in the map's place: no row is pressable that could show nothing
 ##   rest      the list's end: another world, a failed run, old refusals, the tablet's pin, the phone's header
+##   picture   the ring is not in the project's picture (windowed only)
+##   making    the window turned while a world is being made (touch only)
 ##   fail      a run that fails: the card, the empty map, the question before opening and before closing, and generating
 ##             again brings the project back
 ##   center    "Center landmasses" twice: the question, the offer to regenerate, the shell's own points turned
@@ -38,7 +40,7 @@ const Finger := preload("res://_finger_helper.gd")
 const Cards := preload("res://shell/regenerate_cards.gd")
 const SEED := 24601
 const KM := 800.0
-const LEGS := ["same", "ask", "waiting", "beside", "marks", "turned", "form", "small", "threed", "planner", "rest", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old"]
+const LEGS := ["same", "ask", "waiting", "beside", "marks", "turned", "form", "small", "threed", "planner", "rest", "picture", "making", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old"]
 
 var app: Node
 var bridge: EngineBridge
@@ -688,6 +690,12 @@ func marks() -> void:
 	bridge.icon_move(1, own[2].x + 3.0, own[2].y)
 	await _frames(10)
 	_check("the third icon moved: row and ring go with it", place.call("icon")[2] == own[2] + Vector2(3, 0) and app.viewport.tool_overlay.place_ring == own[2] + Vector2(3, 0), [place.call("icon"), app.viewport.tool_overlay.place_ring])
+	app.undo_last()
+	await _frames(10)
+	_check("the move taken back: row and ring too", place.call("icon")[2] == own[2] and app.viewport.tool_overlay.place_ring == own[2], [place.call("icon"), app.viewport.tool_overlay.place_ring])
+	app.redo_last()
+	await _frames(10)
+	_check("and made again", place.call("icon")[2] == own[2] + Vector2(3, 0) and app.viewport.tool_overlay.place_ring == own[2] + Vector2(3, 0), [place.call("icon"), app.viewport.tool_overlay.place_ring])
 	bridge.icon_delete(1)
 	await _frames(10)
 	_check("and deleted: no ring without its row", app.viewport.tool_overlay.place_ring == Vector2.INF and app.right_dock_ctrl._waiting_chosen == "", app.viewport.tool_overlay.place_ring)
@@ -742,6 +750,21 @@ func form() -> void:
 		var rd = app.right_dock_ctrl
 		_check("the list is open, far down, its row marked, its ring on the free map, the reasons kept", _list() != null and rd._waiting_chosen == chosen and rd._waiting_scroll.scroll_vertical > 1000 and _ring_free() and rd._waiting_refused.has(-1),
 			[_vp.size, rd.waiting_list_open(), rd._waiting_chosen, rd._waiting_scroll.scroll_vertical if _list() != null else "no list", app.viewport.tool_overlay.place_ring, _free_map(), rd._waiting_refused])
+	# Many changes one after another, faster than the shell lays itself out as well: at the same entry in the end.
+	if _touch:
+		var top: Vector2 = app.right_dock_ctrl._waiting_top()
+		for gap in [0.45, 0.12, 0.0]:
+			for s in [Vector2i(393, 852), Vector2i(852, 393), Vector2i(1280, 800), Vector2i(852, 393), Vector2i(393, 852), Vector2i(1280, 800), home]:
+				_vp.size = s
+				get_tree().root.size_changed.emit()
+				await get_tree().create_timer(maxf(gap, 0.001)).timeout
+			await get_tree().create_timer(4.0).timeout
+		var there: Vector2 = Vector2.ZERO
+		for c in app.right_dock_ctrl._waiting_col.get_children():   # measured on the screen, not asked of the dock
+			if there == Vector2.ZERO and _rect(c).end.y > _rect(app.right_dock_ctrl._waiting_scroll).position.y:
+				there = Vector2(c.get_index(), 0)
+		_check("and the map is fitted to its view", app.viewport.overlay.size == app.viewport.size, [app.viewport.overlay.size, app.viewport.size])
+		_check("after 21 changes of form the list is where it was", absf(there.x - top.x) <= 1.0 and top.x > 5, [top, there])
 	if not DccTheme.is_phone():
 		# Behind another tab, and closed from behind one.
 		app.right_dock_ctrl.show_tab("inspect")
@@ -845,6 +868,25 @@ func threed() -> void:
 				ink += int(absf(c.r - 0.878) + absf(c.g - 0.639) + absf(c.b - 0.290) < 0.25)
 		_check("row %d: ringed in 3D, on the free map, and still in 3D" % i, app.viewport.is_3d() and _free_map().has_point(at) and not v.card_rect().has_point(at) and ink >= 28, [at, _free_map(), ink])
 	await _shot("9_in_3d")
+	# At the map's edges, from far above and from low down: at one press.
+	for low in [false, true]:
+		app.viewport.view3d().frame_world()
+		if low:
+			v._vcam.pitch = deg_to_rad(18.0)
+			for i in 6:
+				app.viewport.zoom_step(1.5)
+		await _frames(20)
+		var dist: float = v._vcam.dist
+		for k in [["x", 1], ["x", -1], ["y", 1], ["y", -1]]:
+			var e := 0
+			for i in rows.size():
+				if rows[i][k[0]] * k[1] < rows[e][k[0]] * k[1]:
+					e = i
+			app.right_dock_ctrl._show_waiting_place(rows[e])
+			await get_tree().create_timer(1.0).timeout
+			var at: Vector2 = _rect(v).position + v.project_cell(Vector2(rows[e]["x"] + 0.5, rows[e]["y"] + 0.5))
+			_check("%s, the row at the edge %s: in sight, the camera no nearer" % ["low" if low else "high", k], _free_map().has_point(at) and not v.card_rect().has_point(at) and v._vcam.dist > dist * 0.95, [at, _free_map(), v.card_rect(), dist, v._vcam.dist])
+	app.right_dock_ctrl._show_waiting_place(rows[40])
 	app.viewport.set_3d(false)
 	await get_tree().create_timer(1.0).timeout
 	_check("back in 2D the place is on the free map, ringed", _ring_free() and app.viewport.tool_overlay.place_ring == Vector2(rows[40]["x"] + 0.5, rows[40]["y"] + 0.5), app.viewport.tool_overlay.place_ring)
@@ -930,6 +972,54 @@ func rest() -> void:
 		rd.close_waiting_list()
 		_check("a pin of the user's own stays", app._right_pinned)
 		app._right_pin.button_pressed = false
+		await _resize(home)
+
+## The project's picture with a place ringed is the one without: the same but for a pixel's rounding.
+func picture() -> void:
+	if DisplayServer.get_name() == "headless":
+		print("FLOW note picture needs a window")
+		return
+	await _waiting_world()
+	await _press(app.right_dock_ctrl._waiting_col.find_children("ShowPlace*", "", true, false)[3], "a row")
+	app.viewport.zoom_step(1.3)
+	app.right_dock_ctrl._show_waiting_place(Cards.shown_rows(bridge.regenerate_unfitted())[3])
+	await get_tree().create_timer(4.0).timeout   # the map's sharper tiles
+	var pics := []
+	for i in 2:
+		var im := Image.new()
+		_check("premise: a picture", im.load_png_from_buffer(app._capture_preview_png()) == OK)
+		pics.append(im)
+		if i == 0:
+			await _frames(5)
+			await RenderingServer.frame_post_draw
+			var at: Vector2 = _rect(app.viewport).position + app.viewport.grid_to_view(app.viewport.tool_overlay.place_ring.x, app.viewport.tool_overlay.place_ring.y)
+			var ink := _vp.get_texture().get_image().get_pixelv(Vector2i(at + Vector2(14.0 * (app.phone_scale() if DccTheme.is_phone() else 1.0), 0.0)))
+			_check("the ring is on the map, also after the picture was taken", absf(ink.r - 0.878) + absf(ink.g - 0.639) + absf(ink.b - 0.290) < 0.25, ink)
+			app.right_dock_ctrl.close_waiting_list()   # its ring goes with it
+			app.viewport.tool_overlay.set_place_ring(Vector2.INF)
+			await _frames(5)
+	var other := 0
+	var ringed := 0
+	for y in pics[0].get_height():
+		for x in pics[0].get_width():
+			var c: Color = pics[0].get_pixel(x, y)
+			if absf(c.get_luminance() - pics[1].get_pixel(x, y).get_luminance()) > 0.05:
+				other += 1
+				ringed += int(absf(c.r - 0.878) + absf(c.g - 0.639) + absf(c.b - 0.290) < 0.5)
+	_check("no ring in the project's picture", ringed == 0, [ringed, other, pics[0].get_size()])
+
+func making() -> void:
+	await _new_world()
+	if _touch:   # a script error here is a failure too: `flow.sh` prints it, and `mutants.py` counts it
+		var home := _vp.size
+		bridge.generate(app.new_world_dialog.generate_request())
+		await _frames(2)
+		_check("premise: a world is being made", bridge.generating)
+		_vp.size = Vector2i(home.y, home.x)
+		get_tree().root.size_changed.emit()
+		await _idle()
+		await get_tree().create_timer(1.5).timeout
+		_check("turned during it: the age of the ground reads as the engine has it", app._world_workspace()._geo_age_note.text != "", app._world_workspace()._geo_age_note.text)
 		await _resize(home)
 
 ## Checker's fault 3: the cells in the rows turn with the map, and made every row look new.

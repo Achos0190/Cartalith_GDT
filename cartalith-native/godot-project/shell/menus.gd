@@ -5637,7 +5637,8 @@ func _on_gpu_mode_choice(id: int) -> void:
 		_refresh_gpu_mode_menu()
 
 ## §2.5: "CPU worker threads — an integer from 1 to the logical core count,
-## default cores − 4 (its own example is 12 of 16)."
+## default cores − 4 (its own example is 12 of 16)." The port's default is Automatic, every core
+## (`EngineBridge._restore_cpu_pref`), so that is the rung that says "(default)".
 ##
 ## The ladder is the spec's own: automatic / 1 / quarter / half / cores − 4 /
 ## all, deduplicated, since on a 4-core machine several rungs collide.
@@ -5661,9 +5662,9 @@ func _build_cpu_threads_menu(p: PopupMenu) -> void:
 	## `0` = auto, always offered first: it is what an untouched install runs
 	## and the only rung that needs no core count to be meaningful.
 	_cpu_thread_choices = [0]
-	var labels := ["Automatic"]
+	var labels := ["Automatic (default)"]
 	for rung in [[1, "1 thread"], [cores / 4, "a quarter of the cores"], [cores / 2, "half the cores"],
-			[cores - 4, "all but four cores (default)"], [cores, "all cores"]]:
+			[cores - 4, "all but four cores"], [cores, "all cores"]]:
 		var n: int = int(rung[0])
 		if n >= 1 and n <= cores and not _cpu_thread_choices.has(n):
 			_cpu_thread_choices.append(n)

@@ -461,6 +461,12 @@ const SAID_WINDOWS := ["open_faction_roster", "open_place_editor", "open_world_d
 ## and holds them against the list. A place is edited first, so that the "out of date" lines have a reason to show. Writes
 ## `texts_<form>.tsv` into the output folder. The credits and About are left out: they name the project's sources.
 func _say() -> void:
+	# Untrue until 2026-12-23: which choice of processor threads is the default, and three reasons without a sentence.
+	var pop: PopupMenu = app.menus._cpu_threads_popup
+	var rungs := range(pop.item_count).map(func(i): return pop.get_item_text(i)).filter(func(t): return t.contains("(default)"))
+	_check("one choice of processor threads is the default, Automatic, as the engine is told", rungs == ["Automatic (default)"] and app.bridge.cpu_thread_count() == 0 if app.bridge.has_method("cpu_thread_count") else rungs == ["Automatic (default)"], rungs)
+	for why in ["sea_level", "restore_new_world_rules", "revert_new_world_rules"]:
+		_check("the reason %s is a sentence" % why, EngineBridge.stale_reason({"reason": why}) != why.replace("_", " "), EngineBridge.stale_reason({"reason": why}))
 	bridge.civ_edit_settlement(0, {"pop": 4321})
 	app.refresh_staleness()
 	for s in [["", -1], ["settlement", 0], ["faction", 1]]:

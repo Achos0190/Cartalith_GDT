@@ -957,8 +957,13 @@ func _ready() -> void:
 	## of that, which is why `overlay`'s existing `_displayed_rect()` fit-scale
 	## math (written entirely in its own local space) needed no changes at all
 	## to keep working under a scaled parent.
+	##
+	## Its size is set by hand (`_fit_camera`) and not by full-rect anchors: with those, writing `position` works the size out
+	## anew from the parent's, and while this node is out of the tree, as during a change of form, the parent counts as 0 x 0.
+	## After a few quick changes the map was then ten times too large, or gone (2026-12-23).
 	_camera = Control.new()
-	_camera.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_camera.size = size
+	resized.connect(_fit_camera)   # before every other listener: they measure what is fitted to it
 	_camera.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_camera)
 
@@ -2070,6 +2075,10 @@ func move_view_to(gx: float, gy: float, at: Vector2 = Vector2.INF, within := Rec
 	_update_lod()
 
 
+## Keeps the camera node as large as this one. Never moves it.
+func _fit_camera() -> void:
+	_camera.size = size
+
 ## The size this node had at its last resize, for `_keep_view_centre_on_resize()`; `Vector2.ZERO` before the first.
 var _fit_size_last := Vector2.ZERO
 
@@ -2334,6 +2343,12 @@ func _measure_marks_3d() -> Dictionary:
 	if _armed_tool_3d.call() != "measure":
 		return {"ring": tool_overlay.place_ring}
 	return {"points": GlobalTools.measure_points(), "closed": GlobalTools.measure_mode() == "area", "ring": tool_overlay.place_ring}
+
+## Shows or hides the waiting list's ring, in 2D and 3D. For the project's picture only, which is not the list's.
+func show_place_ring(on: bool) -> void:
+	tool_overlay.ring_layer.visible = on
+	if _view3d != null:
+		_view3d.ring_layer.visible = on
 
 ## Which tool is armed, asked of the app (`app.gd` sets it); "" before it does. Keeps this node ignorant of the app.
 var _armed_tool_3d: Callable = func() -> String: return ""

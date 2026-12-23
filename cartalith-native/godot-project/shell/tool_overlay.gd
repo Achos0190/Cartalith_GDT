@@ -83,6 +83,8 @@ var mark_outlines: Array = []
 
 ## FX-08c: the place a row of the waiting list stands for, in grid cells, ringed; `Vector2.INF` draws nothing.
 var place_ring := Vector2.INF
+## What draws it: a layer of its own, so that the project's picture can be taken without it (`DccApp._capture_preview_png`).
+var ring_layer := Control.new()
 
 ## ET-D5. The armed brush tool's symmetry, drawn as an axis / centre marker so the
 ## user sees where the mirror falls BEFORE drawing. Pure presentation: this node
@@ -237,6 +239,11 @@ func _crisp_end() -> void:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resized.connect(func(): queue_redraw())
+	ring_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)   # without a size nothing of it was on the screen after a zoom
+	ring_layer.draw.connect(_draw_place_ring)
+	add_child(ring_layer)
+	draw.connect(ring_layer.queue_redraw)   # zoom, size and grid are this node's: whatever draws it anew moves the ring
 	var p := get_parent() as Control
 	if p != null:
 		_camera_zoom = p.scale.x
@@ -394,6 +401,14 @@ func set_handles(raw: Array) -> void:
 	handles = raw
 	queue_redraw()
 
+## `ring_layer`'s drawing, in screen pixels as `_draw`'s (`_crisp_begin`).
+func _draw_place_ring() -> void:
+	if place_ring == Vector2.INF or _gw <= 0 or _gh <= 0 or overlay == null:
+		return
+	var k := maxf(_camera_zoom, 0.001)
+	ring_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0 / k, 1.0 / k))
+	draw_ring(ring_layer, _grid_to_screen(place_ring, overlay.displayed_rect(), k), PLACE_RING_R * (DccTheme.phone_scale() if DccTheme.is_phone() else 1.0))
+
 ## Draws `place_ring`'s ring on `on`, at `at` with radius `r`, px: this map's, and the 3D view's (`View3DScene._draw_marks`).
 static func draw_ring(on: CanvasItem, at: Vector2, r: float) -> void:
 	on.draw_arc(at, r, 0, TAU, 48, HANDLE_OUTLINE, r * 0.4, true)
@@ -522,9 +537,6 @@ func _draw() -> void:
 			draw_polyline(os, MARK_OUTLINE_COLOR, 1.4, true)
 		elif os.size() == 1:
 			draw_circle(os[0], 3.0, MARK_OUTLINE_COLOR, true, -1.0, true)
-
-	if place_ring != Vector2.INF:
-		draw_ring(self, _grid_to_screen(place_ring, rect, k), PLACE_RING_R * (DccTheme.phone_scale() if DccTheme.is_phone() else 1.0))
 
 	if path_preview.size() > 0:
 		var pp_screen := PackedVector2Array()
