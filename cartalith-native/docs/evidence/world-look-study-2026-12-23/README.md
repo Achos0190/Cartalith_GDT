@@ -21,7 +21,8 @@ rock a step darker, a teal-to-dark-blue sea. Table in 2.4.
 
 **The sea rule I advise: colour by depth in metres** (shelf colours to 200 m, slope to 3,000 m, dark from 6,000 m). Then the
 same water has the same colour on a planet and on a region cut from it, and a shallow sea stays light. See
-`sheets/sea_rule.jpg`. Our sea floors are deep enough in metres; on some planets far too deep (a land matter, 3.5).
+`sheets/sea_rule.jpg`. Our sea floors are deep enough in metres; on planets far too deep in places (a land matter, 3.5),
+so a planet's open sea is one dark blue until that is put right.
 
 ### B. The grain
 
@@ -38,8 +39,11 @@ A second, smaller thing: on 3,200 km maps the soft colour mottle of the land shr
 ### What to change, in order of effect
 
 1. **The lowest relief strength counted per cell, not per kilometre** (grain). The maze on plains goes; mountains keep
-   their relief. Cost: planet plains become calm when zoomed in (soft colour mottle only). Saved maps look different
-   zoomed in on planets and 3,200 km maps; 800 km maps do not change. No land changes. Drawing is not slower.
+   their relief. Cost: **this takes back a fix of 1 December**, made because a planet's plains were "glass at any zoom".
+   Plains become calm again when zoomed in: a soft colour mottle only, and on one of two test plains a little less fine
+   detail at 16 times than at 4 times. So zooming in on a planet's plain gains nothing until change 4 or a better lowest
+   strength is built. Saved maps look different zoomed in on planets and 3,200 km maps; 800 km maps do not change. No
+   land changes. Drawing is not slower.
 2. **The sea by metres** (colour). Cost: every saved map's sea looks different, in every look that uses this sea. No land
    changes.
 3. **The rich palette** (colour). Cost: every saved Natural Vibrant map looks different when opened. Satellite relief should
@@ -122,8 +126,8 @@ world's own data (temperature, rain, height, water), never by the picture's colo
 Today forest is lighter than every forest on the eight maps (54 against 27 to 37), and the deep sea lighter than every deep
 sea (48 against 7 to 31). The forest stays lighter than the eight under either palette (balanced 44, rich 48): forest ground is drawn as a mix of
 trees and the grass under them (`render::material_weights`, canopy at most about 0.86), so the paint alone cannot take it
-lower without near-black trees. The desert class got 2 L darker, not lighter: it is the median over six worlds of everything
-hot and dry, and the red desert patches inside it lost their glow; the sand colour itself is 9 L lighter (2.4).
+lower without near-black trees. The desert class got darker, not lighter: it is the median over six worlds of everything hot and dry, and the red
+desert patches inside it lost their glow; the sand colour itself is 3 L lighter under rich (2.4).
 
 ### 2.3 Why the sea has no depth
 
@@ -194,17 +198,33 @@ this size; one of eight maps has a class for it).
 (66/19/100), snow unchanged, shallow sea 46/18/202 (62/15/187), middle sea 35/18/212 (53/16/206), deep sea 32/17/218
 (48/16/216); on the two planets the deep sea is 18 and 15.
 
-**Readable without colour: better than today, weaker than I would like.** Lightness steps under rich: forest 48, grass 58,
-dry grass 61, desert 67. Forest against grass 10 L (today 8.1, balanced 11.5, the eight maps 15.5); grass against desert
-10 L (today 8.1, balanced 12, the eight 25). Each pair also differs in chroma and hue, but 10 L is a small step for a reader
-who sees no colour. The paint cannot do much more on its own: forest ground is drawn as a mix of trees and the grass under
-them (`render::material_weights`, canopy at most about 0.86), and the desert class is pulled down by `sand_red`. If more is
-wanted without leaving rich: `wood_temp`, `wood_dense` and `wood_trop` 4 L darker and `sand_desert` 3 L lighter (not
-rendered). A bar for whoever builds it: forest against grass at least 10 L and grass against desert at least 10 L in
-`tools/own_classes.py` over the six worlds.
+**Readable without colour: better than today, and still weak on some worlds.** Lightness of each class per world
+(`own_nv_old.txt`, `own_nv_richm.txt`):
 
-**Climate and biome data.** No class changes its order in lightness or swaps hue with another. The debug views
-(temperature, rain, biome class) have their own colours (`sample_bridge::debug_raster_with`) and do not change.
+| world | grass lighter than forest, today | rich | desert lighter than grass, today | rich |
+|---|---|---|---|---|
+| planet 810621 | 3 | 6 | 9 | 14 |
+| planet 24601 | 2 | 4 | 14 | 18 |
+| 3,200 km 1200 | 8 | 9 | -6 | -2 |
+| 3,200 km 912345 | 10 | 12 | 5 | 4 |
+| 800 km 810621 | 15 | 18 | 11 | 13 |
+| 800 km 51203 | 7 | 9 | 1 | 1 |
+| middle of the six | 8.1 | 10.0 | 8.1 | 9.7 |
+| the eight maps | 15.5 | | 25.2 | |
+
+Rich is better than today on every world for forest against grass, but on the two planets the step is only 4 to 6 L: their
+"forest" cells (rain above 0.58) are probably drawn with a thin canopy, so mostly as grass (`render::material_weights`; not opened per cell), and paint
+alone cannot separate them. Desert against grass is good where there is real sand (planets, 800 km 810621) and fails on
+two worlds (3,200 km 1200: the hot dry class is 54/33/85, darker than grass, today as well; 800 km 51203: 58/19/100). There
+the "desert" class of my script (rain under 0.10, warmer than 22 C) is not drawn as sand at all but as dry grass, red
+desert and rock; I did not open which. So the honest reading: a reader who sees no colour can tell forest, grass and sand
+desert apart on most worlds, not on all, under either palette. If more is wanted without leaving rich: `wood_temp`,
+`wood_dense` and `wood_trop` 4 L darker and `sand_desert` 3 L lighter (not rendered).
+
+**Climate and biome data.** The ramps keep their order in lightness (woods under grass under savanna under sand; 2.4), and
+no ramp swaps hue with another. In the picture the classes keep today's order on each world, including the two worlds
+where today's hot dry land is already darker than or level with grass. The debug views (temperature, rain, biome class)
+have their own colours (`sample_bridge::debug_raster_with`) and do not change.
 
 ### 2.5 Not in the colour change
 
@@ -215,7 +235,7 @@ rendered). A bar for whoever builds it: forest against grass at least 10 L and g
 |---|---|---|
 | today: depth as a share of sea level's height, shelf under 0.2, deep at 0.55, abyss at 1 | - | 1 % of the sea is deeper than 0.55 (2.3); the share has no meaning in metres: 0.26 is 5,000 m on planet 810621 and 1,400 m on the 3,200 km map |
 | by the world's own depth (90th percentile at 0.75 of the ramp; the first round's mock-up) | every map gets a dark deep sea | the coordinator's objection holds, and the picture shows it: the 800 km shelf sea (median 206 m) gets a dark blue trench and near-black lakes; the same water differs between a planet and its region; one edit of the sea floor recolours the whole sea |
-| **by metres (advised)**: shelf colours to 200 m, shelf to deep colour at 3,000 m, abyss colour from 6,000 m | one colour for one depth on every map; shallow seas stay light and read as shallow | a region with only shelf sea has no dark sea (true to its data, less like the fantasy maps); needs a guard for floors far deeper than Earth's |
+| **by metres (advised)**: shelf colours to 200 m, shelf to deep colour at 3,000 m, abyss colour from 6,000 m | one colour for one depth on every map; shallow seas stay light and read as shallow | a region with only shelf sea has no dark sea (true to its data, less like the fantasy maps); a planet whose floor is far deeper than Earth's is one dark blue away from the coast |
 
 The sea floor in metres, read the way the engine reads land (`metres per unit = peak_m / (1 - sea level)`,
 `world_summary::to_metres`; `peak_m` is the derived peak; `sea_floor_metres.txt`):
@@ -234,15 +254,20 @@ The sea floor in metres, read the way the engine reads land (`metres per unit = 
 So **the floor is not too shallow**: it is the paint rule. Two planets sit near Earth's ocean (median about 3,700 m, deepest
 11,000 m); regions hold shelf and slope seas, which is plausible for their size. But planet 24601 (sea level 0.89) has a
 median of 19,700 m and a deepest point of 57 km, and all three planets go below 18 km: **the sea floor is not calibrated in
-metres**, a land matter with its own row (3.5), not paint. For the paint a guard is enough: where a world's 90th percentile
-is deeper than 6,000 m, its metres are scaled down so that percentile is 6,000 m (compress only, never stretch; the mock-up
-does this, factor 0.87 and 0.25 on the two planets it drew). The guard is the one place where an edit of the sea floor can
-still recolour a sea, and only on a world whose floor is deeper than Earth's. Thresholds: 200 m is the usual shelf break,
-3,000 m the foot of the continental rise, 6,000 m the deep plains; round numbers, a labelled judgement.
+metres**, a land matter with its own row (3.5), not paint.
+
+**I advise the plain rule in metres, with no guard.** The sheets were drawn with a guard (where a world's 90th percentile is
+deeper than 6,000 m its metres are scaled down to that; factor 0.87 and 0.25 on the two planets). On review that guard is
+itself a per-world percentile and it fired on two of three planets, so it brings back what the rule in metres is there to
+remove: with it the same water is not the same colour on a planet and on its region. Without it (two planets drawn again,
+whole map, not on a sheet): deep class L 15 and 13, middle 23 and 14, shallow 33 and 43. Planet 810621 looks the same as on
+the sheet; planet 24601 is one dark blue away from its coasts, which is what its floor says, and the cure is the floor.
+Thresholds: 200 m is the usual shelf break, 3,000 m the foot of the continental rise, 6,000 m the deep plains; round
+numbers, a labelled judgement.
 
 Measured (six worlds, `own_nv_richm.txt` against `own_nv_richp.txt`): by metres the deep class is L 18 and 15 on the planets,
 35 and 41 on the 3,200 km maps, 28 and 43 on the 800 km maps; by own depth it is 19 to 27 everywhere. Land against deep sea
-by metres: 42 L on the planets (the eight maps 33.5), 17 to 30 on regions (today 16).
+by metres: 42 L on the planets (the eight maps 33.5), 17 to 30 on regions (today 16). These are the guarded pictures.
 
 **2. The glowing coast.** Three of the eight maps (5, 6, 7) carry a class for it: a pale halo 19 L lighter than the
 shallows. **It is water, not sand**: the coordinator measured rings outward from the coast on seven of the maps and found
@@ -300,20 +325,22 @@ detail amplitude of the reference schedule (`det0`).
 
 ### 3.2 The cause, at the symbol
 
-`cartalith_terrain::amplify` (`KmZoomDetail`): the added relief is
-`soft_cap(sum * strength * relief_gain * rho * max(relief, relief_floor), cap)`. `render::zoom_detail_km_law` sets
+`cartalith_terrain::amplify::km_detail_delta`: the added relief is
+`soft_cap(sum * strength * relief_gain * rho * max(relief, relief_floor), cap)`, with `strength` 2.0
+(`TerrainAppearance::zoom_detail_km`, the shipped look) and `relief_gain` 11 (`ZOOM_DETAIL_KM_RELIEF_GAIN`). `render::zoom_detail_km_law` sets
 `relief_floor = max(ZOOM_DETAIL_KM_RELIEF_FLOOR 0.00153, zoom_detail_floor_km * km per cell)` and
 `cap = ZOOM_DETAIL_KM_CAP_FRAC 0.1 * (1 - sea level)`.
 
-| map | km per cell | floor (normalised) | amplitude on flat ground, rho 0.25 to 0.8, gain 11 | cap | amplitude over cap |
+| map | km per cell | floor (normalised) | amplitude on flat ground, rho 0.25 to 0.8 | cap | amplitude over cap |
 |---|---|---|---|---|---|
-| 800 km | 0.39 | 0.00153 (per cell) | 0.004 to 0.013 | 0.058 | 0.07 to 0.23 |
-| 3,200 km | 1.56 | 0.0031 (per km) | 0.009 to 0.027 | 0.058 | 0.15 to 0.47 |
-| planet | 19.6 | 0.039 (per km) | 0.108 to 0.34 | 0.031 | **3.5 to 11** |
+| 800 km | 0.39 | 0.00153 (per cell) | 0.008 to 0.027 | 0.058 | 0.15 to 0.46 |
+| 3,200 km | 1.56 | 0.0031 (per km) | 0.017 to 0.055 | 0.058 | 0.3 to 0.9 |
+| planet | 19.6 | 0.039 (per km) | 0.22 to 0.69 | 0.031 | **7 to 22** |
 
-On a planet the floor alone asks for 3.5 to 11 times the cap, so the `tanh` saturates everywhere: every bump is cut off at
+On a planet the floor alone asks for 7 to 22 times the cap, so the `tanh` saturates everywhere: every bump is cut off at
 plus or minus the cap (about 860 m on planet 810621, a tenth of its peak), which is the flat-topped maze. In metres the
-floor says a flat 20 km cell holds about 1,000 m of local relief; real plains hold 10 to 100 m over that distance.
+floor says a flat 20 km cell holds about 1,000 m of local relief; real plains hold 10 to 100 m over that distance
+(a general figure, not measured here).
 `TerrainAppearance::zoom_detail_floor_km` (0.002 a km, `ZOOM_DETAIL_FLOOR_KM`) was added by the planet look work
 (Ruling IQ; "planet look item 2" in the field's own comment) so that a planet's lowland is not "glass at any zoom"; it
 overshot. The table is arithmetic from the constants as read today; the excursion itself was not dumped.
@@ -390,11 +417,11 @@ look that is held against real pictures it needs its own land ramps; that is a f
 
 | | change | symbol | rule | drawing only? | must not break | bar | ruling in the way |
 |---|---|---|---|---|---|---|---|
-| G1 | The lowland floor per cell, not per km | `TerrainAppearance::zoom_detail_floor_km`, `ZOOM_DETAIL_FLOOR_KM`, read in `render::zoom_detail_km_law` | set to 0: the floor is `ZOOM_DETAIL_KM_RELIEF_FLOOR` (0.00153 normalised a cell) on every map. Flat-ground amplitude then 0.004 to 0.013 normalised: 115 to 370 m on a planet (19.6 km cells, 3.3 km a pixel at x16), 40 to 130 m at 800 km. A better law, if a floor in ground units is wanted: relief over a distance grows about like its square root, so `0.00153 * sqrt(km per cell / 0.39)`, 0.0108 on a planet; not rendered | drawing only (tiles deeper than the base level) | zoom gains detail: plains must still gain something (fine 1.5 to 2.1 at x16 against 2.0 to 2.3 at x4: about level, so check a deeper level); 800 km unchanged by control flow (its floor is already per cell); mountains keep relief (8.5 after, 15.4 before, of which 7 was the maze) | on three planets, x16 plain: fine at most 2.5 and bind above 0.3; x16 relief: even under 0.5; 800 km pictures byte-identical | Ruling IQ's planet look added the per-km floor on purpose ("glass at any zoom"): this takes it back, so it needs the owner's word |
-| G2 | Added relief stays under its limit instead of being cut off | `cartalith_terrain::amplify` (the `soft_cap` call), `ZOOM_DETAIL_KM_RELIEF_GAIN` | hold the amplitude at no more than half the cap before the soft cap: `amp = min(amp, 0.5 * cap)`. On a planet's mountains today amp is several times the cap of 0.031 | drawing only | zoom gains detail on mountains; regions unchanged where amp is under half the cap (800 km plains: 0.07 to 0.23 of the cap) | on a planet, x16 relief: share of land pixels within 5 % of plus or minus the cap under 2 % | **Ruling JU "Keep at 0.1"**: the cap value stays 0.1; this changes what feeds it. Name it to the owner all the same |
-| G3 | Colour grain fades when its blobs are under a few picture pixels | `render::land_grain_at`, `grain_lattice_km` | strength times `smoothstep(2 px, 8 px, lattice km / km per picture pixel)` | drawing only | the 800 km look at whole size (blobs 17 to 46 px: unchanged); zoom gains detail (the grain returns as one zooms in) | 3,200 km whole map: mid-band contrast of a plain down by a third; 800 km whole map byte-identical | none found |
-| C1 | Sea colour by metres | `render::sea_color_core` | ramp position 0.2 at 200 m, 0.55 at 3,000 m, 1.0 at 6,000 m, linear between; metres = depth share x sea level x `peak_m / (1 - sea level)`; compress where the world's 90th percentile is over 6,000 m | drawing only; every look that uses this sea | lakes (`lake_depth_for` feeds the same function: keep their own depth), the surf line, Satellite's shelf term | the same sea cell has the same colour on a planet and on a region cut from it; deep class L under 22 on planets; a sea shallower than 200 m everywhere stays on the shelf ramp | none found |
-| C2 | The rich palette | `TerrainAppearance::with_look`, arm `LOOK_VIBRANT` | 2.4 | drawing only | Satellite relief keeps today's ramps by name; biome order in lightness | `tools/own_classes.py` over the six worlds: forest against grass and grass against desert at least 10 L; forest hue within 20 degrees of grass | Ruling LC item 46 chose it |
+| G1 | The lowland floor per cell, not per km | `TerrainAppearance::zoom_detail_floor_km`, `ZOOM_DETAIL_FLOOR_KM`, read in `render::zoom_detail_km_law` | set to 0: the floor is `ZOOM_DETAIL_KM_RELIEF_FLOOR` (0.00153 normalised a cell) on every map. Flat-ground amplitude then 0.008 to 0.027 normalised, 0.27 to 0.87 of a planet's cap: about 230 to 750 m on a planet (19.6 km cells, 3.3 km a pixel at x16), 90 to 270 m at 800 km. A floor that grows with the cell (for example with its square root) would clip again on a planet unless G2 is built first: not proposed | drawing only (tiles deeper than the base level) | **zoom gains detail: at risk.** Plain fine contrast after G1 is 1.48 at x16 against 2.02 at x4 on one planet (a drop) and 2.20 against 2.30 on the other: the plain gains nothing from x4 to x16. 800 km unchanged by control flow (its floor is already per cell). Mountains keep relief (8.5 after, 15.5 before) | measured on the mock-up, so a builder can hold it: planet x16 plain fine at most 2.5 (1.48, 2.20; today's generation order 2.22); planet x16 relief bind at least 0.8 (0.87, 0.82; today 0.04); 800 km pictures byte-identical (by control flow, not run) | Ruling IQ's planet look added the per-km floor on purpose ("glass at any zoom"): this takes it back, so it needs the owner's word |
+| G2 | Added relief stays under its limit instead of being cut off | `cartalith_terrain::amplify` (the `soft_cap` call), `ZOOM_DETAIL_KM_RELIEF_GAIN` | hold the amplitude at no more than half the cap before the soft cap: `amp = min(amp, 0.5 * cap)`. On a planet's mountains today amp is many times the cap of 0.031 (22 x rho x the cell's relief) | drawing only | zoom gains detail on mountains; it changes regions too wherever amp is over half the cap (800 km plains run 0.15 to 0.46 of the cap, mountains more), so the 800 km look must be compared before and after | on a planet, x16 relief: share of land pixels within 5 % of plus or minus the cap under 2 % (untested: the excursion was never dumped) | **Ruling JU "Keep at 0.1"**: the cap value stays 0.1; this changes what feeds it. Name it to the owner all the same |
+| G3 | Colour grain fades when its blobs are under a few picture pixels | `render::land_grain_at`, `grain_lattice_km` | strength times `smoothstep(2 px, 8 px, lattice km / km per picture pixel)` | drawing only | the 800 km look at whole size (blobs 17 to 46 px: unchanged); zoom gains detail (the grain returns as one zooms in) | 3,200 km whole map: mid-band contrast of a plain down by a third; 800 km whole map byte-identical (both untested: only a flat 0.4 was drawn) | none found |
+| C1 | Sea colour by metres | `render::sea_color_core` | ramp position 0.2 at 200 m, 0.55 at 3,000 m, 1.0 at 6,000 m, linear between; metres = depth share x sea level x `peak_m / (1 - sea level)`; no per-world term | drawing only; every look that uses this sea | lakes (`lake_depth_for` feeds the same function: keep their own depth), the surf line, Satellite's shelf term | the same sea cell has the same colour on a planet and on a region cut from it (not run: no cut-out was drawn); deep class L under 22 on planets (15 and 13 without the guard); a sea shallower than 200 m everywhere stays on the shelf ramp | none found |
+| C2 | The rich palette | `TerrainAppearance::with_look`, arm `LOOK_VIBRANT` | 2.4 | drawing only | Satellite relief keeps today's ramps by name; biome order in lightness | `tools/own_classes.py`, middle of the six worlds: grass at least 10 L over forest (measured 10.0) and desert at least 9.5 L over grass (9.7); no world worse than today (2.4's table) | Ruling LC item 46 chose it |
 
 ## 5. The mock-ups
 
@@ -402,7 +429,10 @@ All by the app's own tile route with the throwaway switches of `tools/study_over
 
 - `sheets/grain_before_after.jpg`: G1 on two planet plains and on planet mountains (rich colours on both sides). Numbers in
   `grain_final.txt`: desert plain 7.60 to 1.48, tundra plain 11.54 to 2.20, mountains 15.50 to 8.50 with even 0.82 to 0.31.
-- `sheets/sea_rule.jpg`: C1 against today and against the percentile rule.
+- `sheets/sea_rule.jpg`: C1 against today and against the percentile rule. Every "by metres" picture on the sheets carries
+  the guard that 2.5 now advises against; only planets differ without it.
+- `sheets/colour_balanced_against_rich.jpg`: the first round's two palettes, both with the percentile sea, and the
+  balanced side from before its last desert tweak. For the land colours only.
 - `sheets/colour_before_after.jpg`, `sheets/colour_before_after_closer.jpg`: C1 and C2 against today.
 - `sheets/both_changes.jpg`: G1, C1 and C2 together; on the 3,200 km map also G3 as a flat 0.4 (a stand-in: the real rule
   depends on the zoom). The 800 km map keeps its grain.
@@ -422,9 +452,11 @@ All by the app's own tile route with the throwaway switches of `tools/study_over
 ## 7. Not done
 
 - The windowed check that the headless tile mosaic equals what the app shows on screen. Every picture here is the tile
-  route's own output; the whole-map picture uses level 3 where the app draws level 2 at that size.
-- Today's generation order beside the new one: every world here is the new order (`gen.causal_tail`, `crater.own_age`,
-  `volc.age_weathering`, `seam_fit` on planets). The grain's cause is in the drawing, so the order should not matter; not shown.
+  route's own output. The driver logs the level it drew and the level the app picks at that zoom: the same at x4 (4) and at
+  x16 (6); the whole-map picture uses level 3 where the app draws level 2.
+- Today's generation order is shown once only, as numbers: planet 810621 with the three switches off, x16 plain: fine 7.85,
+  even 0.89, bind 0.00 today, and 2.22 with the lowland floor per cell. The maze does not depend on the order. Every
+  picture on the sheets is the new order.
 - Zoom steps between x4 and x16, and deeper than x16: where exactly the maze starts, and whether plains still gain detail
   below x16 after G1.
 - The spectrum by ground wavelength and the height field's own spectrum: the on/off table answered the question first.
