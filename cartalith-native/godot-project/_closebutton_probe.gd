@@ -238,13 +238,9 @@ func _x_over(w: Window, what: String) -> void:
 	_ok("... on top of everything and with the keyboard", subs[-1] == q and q.has_focus(), "top=%s" % subs[-1].title)
 	_ok("... and the dialog under it is still open", is_instance_valid(w) and w.visible)
 	_spy.n = 0
-	var zoom: float = app.viewport._zoom
 	await _click(_outside())
 	await _key(KEY_F9)
-	await _wheel(_outside())
 	_ok("... and a click beside it and a key do not reach the shell", _spy.n == 0, "%d events" % _spy.n)
-	## The map reads the wheel in its own `_input`, before `_spy`: this is what says that the gate is asked first.
-	_ok("... and the wheel does not reach the map", app.viewport._zoom == zoom)
 	var at := _inside_only(w, q)
 	if excl and at != Vector2.INF:
 		var heard := [0]
@@ -365,7 +361,28 @@ func _leg_welcome(how: String) -> void:
 	await _expect_end(how)
 
 
+## The wheel over the map beside a card. The map reads it in its own `_input`, before `_spy` could notice, so this is what says that
+## the gate is asked first. On the phone a card covers the map and there is no such place.
+func _wheel_beside_a_card() -> void:
+	var map := (app.viewport.get_global_rect() as Rect2).grow(-40)
+	var at := get_window().get_final_transform() * map.position
+	var zoom: float = app.viewport._zoom
+	await _wheel(at)
+	_ok("CONTROL: with nothing open the wheel zooms the map", app.viewport._zoom != zoom)
+	var card: AcceptDialog = app._confirm("Card", "A question.", "Yes", func(): pass)
+	await _frames(10)
+	if not Rect2(card.position, card.size).grow(30).has_point(map.position):
+		zoom = app.viewport._zoom
+		## The click first: it takes the focus from the card, and only without it does Godot offer the wheel to what lies behind.
+		await _click(at)
+		await _wheel(at)
+		_ok("beside a card the wheel does not reach the map", app.viewport._zoom == zoom)
+	else: _ok("CONTROL: only the phone has no place beside a card", DccTheme.is_phone())
+	await _put_away(card)
+
+
 func _leg_world(start: Window) -> void:
+	await _wheel_beside_a_card()
 	## The walk: every menu command that opens a window.
 	var idx := CommandIndex.new()
 	idx.build(app, app.bridge, true)
@@ -386,9 +403,6 @@ func _leg_world(start: Window) -> void:
 			await _put_away(w)
 	_ok("CONTROL: the walk opened windows", seen.size() >= 10, "%d" % seen.size())
 	_ok("CONTROL: dialogs under the question were clicked", _under > 0 or DccTheme.is_phone(), "%d" % _under)
-	var zoom: float = app.viewport._zoom
-	await _wheel(get_window().get_final_transform() * app.viewport.get_global_rect().get_center())
-	_ok("CONTROL: with nothing open the wheel zooms the map", app.viewport._zoom != zoom)
 	## What the walk leaves out.
 	app.open_welcome()
 	var again := _top()
@@ -437,9 +451,9 @@ func _leg_busy() -> void:
 		if not _ok("CONTROL: it offers to leave", out != null and app.bridge.generating): return _finish()
 		_ending = true
 		var drawn := [0]
-		out.pressed.connect(func(): drawn[0] = Engine.get_frames_drawn())
-		## Seen from the shell's own exit: the words were up for at least one whole frame before the wait began.
-		app.tree_exiting.connect(func(): _ok("the card said that the app is closing", app.busy_overlay._label == "closing…" and Engine.get_frames_drawn() > drawn[0], "%s, %d frames" % [app.busy_overlay._label, Engine.get_frames_drawn() - drawn[0]]))
+		RenderingServer.frame_post_draw.connect(func(): drawn[0] += int(app.busy_overlay._label == "closing…" and app.busy_overlay.is_visible_in_tree()))
+		## Seen from the shell's own exit: a frame with the words was drawn before the wait began.
+		app.tree_exiting.connect(func(): _ok("the card said that the app is closing", drawn[0] >= 1, "%s, %d frames" % [app.busy_overlay._label, drawn[0]]))
 		if OS.get_environment("CLOSEBUTTON_SHOT") != "":
 			RenderingServer.frame_post_draw.connect(func():
 				if app.busy_overlay._label == "closing…": get_window().get_texture().get_image().save_png(OS.get_environment("CLOSEBUTTON_SHOT")))
@@ -477,8 +491,10 @@ func _leg_save() -> void:
 	for l in w.find_children("*", "LineEdit", true, false):
 		if field == null and l.is_visible_in_tree() and l.editable and l.text.length() > 3: field = l
 	if not _ok("CONTROL: the roster has a name field", field != null): return _finish()
-	field.grab_focus()
-	field.edit()
+	## A tap, not `grab_focus()`: on touch the field takes the focus from nothing else (`DccWidgets.touch_focus_field`).
+	await _click(_mid(field))
+	await _frames(6)
+	_ok("CONTROL: the tap put the cursor in the field", field.has_focus())
 	field.insert_text_at_caret("Zyx")
 	var with_dialog: Image = await _on_screen()
 	_ok("CONTROL: with the dialog the screen shows another picture", _differ(with_dialog, _ref) > 5.0, "%.2f" % _differ(with_dialog, _ref))

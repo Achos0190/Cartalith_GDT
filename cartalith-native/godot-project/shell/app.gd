@@ -7338,12 +7338,10 @@ func _exit_words() -> String:
 	return "Exit the app?"
 
 ## Ends the app without a question. During a run the exit waits for the worker (`EngineBridge._exit_tree`), up to tens of
-## seconds in which nothing is drawn, so the busy card says so first, in a frame that is on screen before the wait begins.
+## seconds in which nothing is drawn, so the busy card says so first: `quit()` still finishes and draws the frame it is called in.
 func _leave_app() -> void:
 	if busy_overlay != null and busy_overlay.is_blocking():
 		busy_overlay.show_closing()
-		for i in BusyOverlay.PAINT_FRAMES:
-			await get_tree().process_frame
 	get_tree().quit()
 
 ## The exit question while the app is busy (a generation, a save). The ordinary one cannot be asked then: its Save
