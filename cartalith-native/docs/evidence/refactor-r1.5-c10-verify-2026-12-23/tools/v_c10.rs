@@ -7,7 +7,7 @@ use cartalith_terrain::geology::{m_to_norm, Rock, R_EXPOSE_M};
 use Rock::*;
 type W = (&'static str, i32, f64, bool, bool, Option<(f64, f64)>);
 /// Name, seed, km, belts, planet, latitudes. A to D and the regions are mine; the last four are the builder's, for its own claims.
-const WORLDS: [W; 20] = [
+const WORLDS: [W; 34] = [
     ("A", 2718, 40_075.0, true, true, None),
     ("B", 1618, 40_075.0, true, true, None),
     ("C", 4669, 40_075.0, true, true, None),
@@ -28,6 +28,10 @@ const WORLDS: [W; 20] = [
     ("x810621", 810_621, 800.0, true, false, Some((85.0, 65.0))),
     ("x11", 11, 150.0, true, false, Some((28.0, 26.0))),
     ("x8675", 8675, 40_075.0, true, true, None),
+    // The recheck: candidates for two new maps with arches (`V_MODE=find`).
+    ("n1", 6007, 800.0, true, false, None), ("n2", 6011, 800.0, true, false, None), ("n3", 6029, 1600.0, true, false, None), ("n4", 6037, 1600.0, true, false, None), ("n5", 6043, 3200.0, true, false, None),
+    ("n6", 6047, 3200.0, true, false, None), ("n7", 6053, 800.0, true, false, None), ("n8", 6067, 1600.0, true, false, None), ("n9", 6073, 3200.0, true, false, None), ("n10", 6079, 800.0, true, false, None),
+    ("n11", 6089, 1600.0, true, false, None), ("n12", 6091, 800.0, true, false, None), ("n13", 6101, 3200.0, true, false, None), ("n14", 6113, 1600.0, true, false, None),
 ];
 fn env(k: &str) -> Option<String> {
     std::env::var(k).ok().filter(|v| !v.is_empty())
@@ -261,7 +265,7 @@ fn pattern(name: &str, m: &M, s: &Seen) {
         let mut kinds = [0usize; 6];
         let (mut n, mut bad, mut through) = ([0usize; 10], [0usize; 10], 0usize);
         for i in 0..gw * gh {
-            if z(i) == 0 || f64::from(s.ground[i]) < m.ws.sea_level || col.volcanic_setting[i] != 0 {
+            if f64::from(s.ground[i]) < m.ws.sea_level || col.volcanic_setting[i] != 0 {
                 continue;
             }
             n[z(i)] += 1;
@@ -272,14 +276,14 @@ fn pattern(name: &str, m: &M, s: &Seen) {
                 kinds[near.min(5)] += 1;
                 if env("V_SAMPLES").is_some() && kinds.iter().sum::<usize>() % 40_000 == 1 {
                     let d = |i: usize| (f64::from(s.ground[i]) - f64::from(col.contact[i])) * s.mpu;
-                    println!("V|{name}|sample|zone {} margin kind {near} at {:.1} km; cover {:.0} m thick, depth {:.0} m, cut {:.0} m; met {:?}, shown {:?} with {:?} {:.0} m under it; beds {:?}; crust {:.2}", ZN[z(i)], f64::from(margin_d[i]) * m.p.map_width_km / gw as f64, c.thick_m[i], c.depth_m[i], s.cut[i], Rock::from_u8(met[i]), col.top(i), Rock::from_u8(col.rock_sub[i]), d(i), c.rock_at(i, f64::from(c.depth_m[i])), m.ws.crust_field[i]);
+                    println!("V|{name}|sample|zone {} margin kind {near} at {:.1} km; cover {:.0} m thick, depth {:.0} m, cut {:.0} m; met {:?}, shown {:?} with {:?} {:.0} m under it; beds {:?}; crust {:.2}", ZN[z(i)], f64::from(margin_d[i]) * m.p.map_width_km / gw as f64, c.thick_m[i], c.depth_m[i], s.cut[i], Rock::from_u8(met[i]), col.top(i), Rock::from_u8(col.rock_sub[i]), d(i), c.rock_at(i, c.deep_m(i, 0.0)), m.ws.crust_field[i]);
                 }
-                if let Some((r, k)) = c.rock_at(i, f64::from(c.depth_m[i])).1 {
+                if let Some((r, k)) = c.rock_at(i, c.deep_m(i, 0.0)).1 {
                     through += usize::from(f64::from(s.cut.get(i).copied().unwrap_or(0.0)) > k && r as u8 == met[i]);
                 }
             }
         }
-        let t = (1..10).filter(|&k| n[k] > 0).map(|k| format!("{} {:.2} % of {}", ZN[k], 100.0 * bad[k] as f64 / n[k] as f64, n[k])).collect::<Vec<_>>().join(", ");
+        let t = (0..10).filter(|&k| n[k] > 0).map(|k| format!("{} {:.2} % of {}", ZN[k], 100.0 * bad[k] as f64 / n[k] as f64, n[k])).collect::<Vec<_>>().join(", ");
         println!("V|{name}|bed met is not the bed shown|{t}; {through} of {} cells were cut through two beds; nearest margin there none/collision/subduction/island arc/rift/transform {kinds:?}", bad.iter().sum::<usize>());
     }
     // What moved the ground between the moment the depths were set and S14, beside the belt's cut: neither worn nor cut in the beds.
@@ -378,6 +382,31 @@ fn belt_stuck(name: &str, m: &M, ground: &[f32], z: &[u8]) {
     );
 }
 
+/// The recheck: a belt's arches by how far the belt lifted them: rock on the finished land, cover, the belt's cut; and how much of what is bare lies on low lift.
+fn arches(name: &str, m: &M, s: &Seen) {
+    let (Some(z), Some(c)) = (s.zone.as_deref(), s.cover.as_ref()) else { return };
+    let here: Vec<usize> = m.land().into_iter().filter(|&i| z[i] == zone::BASEMENT_ARCHES).collect();
+    if here.len() < 300 || s.lift.is_empty() {
+        println!("V|{name}|arches|none");
+        return;
+    }
+    let bare = |i: usize| matches!(m.rock[i], Granite | Gneiss | Schist);
+    println!("V|{name}|arches|{:.1} % of the land; bare basement on {:.0} %; {}", 100.0 * here.len() as f64 / m.land().len() as f64, 100.0 * here.iter().filter(|&&i| bare(i)).count() as f64 / here.len() as f64, m.shares(&here));
+    for (lo, hi) in [(-1.0, 50.0), (50.0, 200.0), (200.0, 400.0), (400.0, 800.0), (800.0, 1500.0), (1500.0, 3000.0), (3000.0, 1e9)] {
+        let b: Vec<usize> = here.iter().copied().filter(|&i| f64::from(s.lift[i]) > lo && f64::from(s.lift[i]) <= hi).collect();
+        if b.len() < 50 { continue; }
+        let q = |f: &dyn Fn(usize) -> f64, p: f64| pct(&mut b.iter().map(|&i| f(i)).collect::<Vec<_>>(), p);
+        println!(
+            "V|{name}|arches lifted {lo:.0} to {hi:.0} m|{:.0} % of them; bare {:.0} %; cover laid p10 {:.0} p50 {:.0} p90 {:.0} m; worn p50 {:.0}; cut by the belt p50 {:.0} p90 {:.0}; height now p50 {:.0} p90 {:.0} m",
+            100.0 * b.len() as f64 / here.len() as f64, 100.0 * b.iter().filter(|&&i| bare(i)).count() as f64 / b.len() as f64, q(&|i| f64::from(c.thick_m[i]), 0.1), q(&|i| f64::from(c.thick_m[i]), 0.5), q(&|i| f64::from(c.thick_m[i]), 0.9),
+            q(&|i| f64::from(c.depth_m[i]), 0.5), q(&|i| f64::from(s.cut.get(i).copied().unwrap_or(0.0)), 0.5), q(&|i| f64::from(s.cut.get(i).copied().unwrap_or(0.0)), 0.9), q(&|i| m.h(i), 0.5), q(&|i| m.h(i), 0.9)
+        );
+    }
+    // Speckle inside the zone: a cell whose rock fewer than 3 of its 8 neighbours share.
+    let odd = here.iter().filter(|&&i| m.n8(i).filter(|&j| m.rock[j] == m.rock[i]).count() < 3).count();
+    println!("V|{name}|arches, speckle|{:.1} %", 100.0 * odd as f64 / here.len() as f64);
+}
+
 /// The civilisation of a world, as a new world gets it (`keep` none) or a Recompute (`keep`).
 fn civ(p: &WorldParams, ws: &WorldState, keep: Option<KeptCiv>) -> CivData {
     let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
@@ -429,6 +458,14 @@ fn v_c10() {
         let (b, s) = make(&on);
         let mb = M::new(&on, &b);
         let s = s.expect("the cover was laid");
+        if mode == "find" {
+            let l = mb.land();
+            println!("V|{}|arches at {gw}|{:.1} % of the land", w.0, 100.0 * l.iter().filter(|&&i| s.zone.as_ref().is_some_and(|z| z[i] == zone::BASEMENT_ARCHES)).count() as f64 / l.len() as f64);
+            continue;
+        }
+        if mode.contains("arches") {
+            arches(w.0, &mb, &s);
+        }
         if mode == "beds" {
             pattern(w.0, &mb, &s);
             continue;
