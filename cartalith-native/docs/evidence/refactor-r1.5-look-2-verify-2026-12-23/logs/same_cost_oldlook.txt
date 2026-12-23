@@ -1,0 +1,17 @@
+SAME|peak_m|written with its own value|key moved true
+SAME|civ.border_friction|written with its own value|key moved true
+SAME|climate.lapse_rate|written with its own value|key moved true
+SAME|planet.g|written with its own value|key moved true
+SAME|tect.plates|written with its own value|key moved false
+SAME|stream.k|written with its own value|key moved false
+SAME|all params written back unchanged|key moved true
+SAME|reset_params (first, may change values)|key moved true
+SAME|reset_params again (nothing changes)|key moved true
+COST|drawing_key 63.9 us|set_params 9.0 us|get_params 112.9 us (per call, 1024 cells)
+-- old look (saved by the base library, no across_date_line key) loaded by the new one:
+OLDLOOK|file has the key|false
+OLDLOOK|loaded true
+OLDLOOK|picture|d9cb2c1446fbb2be
+-- the same look saved and drawn by the base library:
+OLDLOOK|saved|false
+OLDLOOK|picture|b27e2deee48e9234

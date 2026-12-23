@@ -1,0 +1,22 @@
+== m1 (region looks across)
+raster p20261_nv      mutant==base False mutant==new True 
+raster p20261_nvsky   mutant==base False mutant==new True 
+raster r800_nv        mutant==base True  mutant==new True 
+raster r800_nvsky     mutant==base False mutant==new False
+tiles  p20261_nv      mutant==base False mutant==new True 
+tiles  p20261_nvsky   mutant==base False mutant==new True 
+tiles  r800_nv        mutant==base True  mutant==new True 
+tiles  r800_nvsky     mutant==base False mutant==new False
+== m2 (planet's sky view and shadow do not wrap)
+raster p20261_nv      mutant==base False mutant==new True 
+raster p20261_nvsky   mutant==base False mutant==new False
+raster r800_nv        mutant==base True  mutant==new True 
+raster r800_nvsky     mutant==base True  mutant==new True 
+tiles  p20261_nv      mutant==base False mutant==new True 
+tiles  p20261_nvsky   mutant==base False mutant==new False
+tiles  r800_nv        mutant==base True  mutant==new True 
+tiles  r800_nvsky     mutant==base True  mutant==new True 
+== p20261 sky view arm, raster, against base: how far from the border do pixels move
+new px moved 17689 reach left 73 right 950 inside 24..999: 8101
+m1 px moved 17689 reach left 73 right 950 inside 24..999: 8101
+m2 px moved 1195 reach left 9 right 1010 inside 24..999: 0

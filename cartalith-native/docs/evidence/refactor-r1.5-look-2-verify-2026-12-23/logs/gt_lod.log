@@ -1,0 +1,21 @@
+
+running 1 test
+test lod_tile_bench::lod_tile_bench ... BENCH world40k: generated in 7.3 s
+BENCH world40k x4 z5 conform00: per-tile median 17.3 ms (tile medians 4.4..20.4, 12 tiles, 1 reps)
+BENCH world40k x4 z5 conformff: per-tile median 18.7 ms (tile medians 6.1..36.5, 12 tiles, 1 reps)
+BENCH world40k x16 z7 conform00: per-tile median 19.8 ms (tile medians 13.5..25.4, 12 tiles, 1 reps)
+BENCH world40k x16 z7 conformff: per-tile median 25.6 ms (tile medians 20.3..44.5, 12 tiles, 1 reps)
+BENCH world40k x64 z9 conform00: per-tile median 17.6 ms (tile medians 15.4..20.1, 12 tiles, 1 reps)
+BENCH world40k x64 z9 conformff: per-tile median 34.3 ms (tile medians 19.0..42.5, 12 tiles, 1 reps)
+BENCH region800: generated in 9.1 s
+BENCH region800 x4 z5 conform00: per-tile median 38.7 ms (tile medians 21.0..40.7, 12 tiles, 1 reps)
+BENCH region800 x4 z5 conformff: per-tile median 64.1 ms (tile medians 23.6..83.5, 12 tiles, 1 reps)
+BENCH region800 x16 z7 conform00: per-tile median 40.9 ms (tile medians 18.8..46.6, 12 tiles, 1 reps)
+BENCH region800 x16 z7 conformff: per-tile median 52.1 ms (tile medians 25.5..94.2, 12 tiles, 1 reps)
+BENCH region800 x64 z9 conform00: per-tile median 22.8 ms (tile medians 20.5..27.0, 12 tiles, 1 reps)
+BENCH region800 x64 z9 conformff: per-tile median 26.9 ms (tile medians 22.4..50.0, 12 tiles, 1 reps)
+BENCH digest-of-digests 259b8aedebdbbf44
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1697 filtered out; finished in 22.88s
+

@@ -1,0 +1,824 @@
+{
+  "appearance": {
+    "ao_radius_frac": 0.012,
+    "ao_strength": 0.2,
+    "atmo_contrast": 0.0,
+    "atmo_desaturation": 0.0,
+    "bio_blend": 0.9,
+    "biome_cols": [
+      [
+        90,
+        147,
+        184
+      ],
+      [
+        58,
+        122,
+        74
+      ],
+      [
+        168,
+        163,
+        90
+      ],
+      [
+        74,
+        120,
+        120
+      ],
+      [
+        158,
+        149,
+        96
+      ],
+      [
+        42,
+        106,
+        58
+      ],
+      [
+        58,
+        106,
+        90
+      ],
+      [
+        122,
+        122,
+        138
+      ],
+      [
+        154,
+        138,
+        106
+      ],
+      [
+        201,
+        165,
+        90
+      ],
+      [
+        165,
+        181,
+        197
+      ],
+      [
+        106,
+        74,
+        74
+      ],
+      [
+        122,
+        138,
+        74
+      ],
+      [
+        58,
+        122,
+        184
+      ],
+      [
+        30,
+        70,
+        110
+      ]
+    ],
+    "biome_sat": 0.2,
+    "border_ink": [
+      74.0,
+      61.0,
+      47.0
+    ],
+    "border_width_frac": 0.014,
+    "canopy_coarse_km": 1.0,
+    "canopy_texture": 0.8,
+    "climate_ecotone_c": 8.0,
+    "coast_edge": 0.85,
+    "crest_strength": 0.12,
+    "curve_shade": 0.28,
+    "detail_macro_weight": 0.4,
+    "detail_meso_weight": 0.4,
+    "detail_micro_weight": 0.2,
+    "detail_scale_strength": 1.0,
+    "edifice_furrows": 1.0,
+    "exag": 3.4,
+    "geo_micro": 0.0,
+    "grade_contrast": 0.0,
+    "grade_exposure": 0.0,
+    "grade_field_biome": 0.0,
+    "grade_field_elevation": 0.0,
+    "grade_field_geology": 0.0,
+    "grade_field_moisture": 0.0,
+    "grade_gamma": 0.0,
+    "grade_highlight_tint": 0.0,
+    "grade_saturation": 0.0,
+    "grade_shadow_tint": 0.0,
+    "grade_temperature": 0.0,
+    "grass_boreal": [
+      [
+        94.0,
+        104.0,
+        65.0
+      ],
+      [
+        107.0,
+        118.0,
+        76.0
+      ],
+      [
+        125.0,
+        134.0,
+        92.0
+      ]
+    ],
+    "grass_dry": [
+      [
+        140.0,
+        126.0,
+        76.0
+      ],
+      [
+        162.0,
+        141.0,
+        88.0
+      ],
+      [
+        177.0,
+        158.0,
+        101.0
+      ]
+    ],
+    "grass_sav": [
+      [
+        167.0,
+        147.0,
+        82.0
+      ],
+      [
+        184.0,
+        163.0,
+        96.0
+      ],
+      [
+        202.0,
+        179.0,
+        115.0
+      ]
+    ],
+    "grass_temp": [
+      [
+        98.0,
+        114.0,
+        47.0
+      ],
+      [
+        123.0,
+        139.0,
+        58.0
+      ],
+      [
+        151.0,
+        162.0,
+        73.0
+      ]
+    ],
+    "haze_strength": 0.09,
+    "hydro_wet_radius_frac": 0.006,
+    "hydro_wet_strength": 0.12,
+    "ice_strength": 1.0,
+    "lake_depth_tone": 1.0,
+    "land_data_tint": 1.0,
+    "land_grain_km": 1.0,
+    "land_grain_warp": 1.0,
+    "layers": {
+      "entries": [
+        {
+          "blend": "Normal",
+          "layer": "Terrain",
+          "opacity": 1.0,
+          "visible": true
+        },
+        {
+          "blend": "Normal",
+          "layer": "ColourRelief",
+          "opacity": 1.0,
+          "visible": true
+        },
+        {
+          "blend": "Multiply",
+          "layer": "Hillshade",
+          "opacity": 1.0,
+          "visible": true
+        }
+      ]
+    },
+    "litho_exposure": 0.55,
+    "litho_strength": 0.62,
+    "local_contrast": 0.55,
+    "local_contrast_knee": 26.0,
+    "local_contrast_radius_frac": 0.01,
+    "mangrove": [
+      [
+        38.0,
+        56.0,
+        42.0
+      ],
+      [
+        50.0,
+        72.0,
+        52.0
+      ],
+      [
+        64.0,
+        90.0,
+        65.0
+      ]
+    ],
+    "npr": {
+      "cel": 0.0,
+      "contour_m": 0.0,
+      "contours": 0.0,
+      "crosshatch": 0.0,
+      "hachure": 0.0,
+      "ink": 0.0,
+      "multi_sun": true,
+      "peak_m": 8458.005683626185,
+      "pointillism": 0.0,
+      "risograph": 0.0,
+      "sepia": 0.0,
+      "stipple": 0.0,
+      "village": false,
+      "watercolor": 0.0,
+      "wave_dist": 0.0,
+      "waves": false
+    },
+    "paper_grain": 0.05,
+    "paper_mottle": 0.045,
+    "paper_strength": 0.85,
+    "paper_tint": [
+      238.0,
+      228.0,
+      205.0
+    ],
+    "paper_wash": 0.16,
+    "playa_tint": 1.0,
+    "ramp": {
+      "mode": "Linear",
+      "stops": [
+        {
+          "a": 1.0,
+          "at": 0.0,
+          "col": [
+            152.0,
+            168.0,
+            116.0
+          ]
+        },
+        {
+          "a": 1.0,
+          "at": 0.1,
+          "col": [
+            128.0,
+            150.0,
+            96.0
+          ]
+        },
+        {
+          "a": 1.0,
+          "at": 0.28,
+          "col": [
+            160.0,
+            162.0,
+            112.0
+          ]
+        },
+        {
+          "a": 1.0,
+          "at": 0.5,
+          "col": [
+            166.0,
+            146.0,
+            106.0
+          ]
+        },
+        {
+          "a": 1.0,
+          "at": 0.72,
+          "col": [
+            146.0,
+            132.0,
+            122.0
+          ]
+        },
+        {
+          "a": 1.0,
+          "at": 0.88,
+          "col": [
+            176.0,
+            172.0,
+            168.0
+          ]
+        },
+        {
+          "a": 1.0,
+          "at": 1.0,
+          "col": [
+            246.0,
+            248.0,
+            250.0
+          ]
+        }
+      ]
+    },
+    "ramp_relief_only": 1.0,
+    "ramp_strength": 0.3,
+    "relief_ambient": 0.34,
+    "relief_chroma": 1.0,
+    "relief_directionality": 0.62,
+    "relief_gain": 1.16,
+    "relief_lights": 6,
+    "relief_lowpass": true,
+    "ridged_strength": 0.1,
+    "river_bank": 0.0,
+    "river_floodplain_arid": 1.0,
+    "river_ink": 0.0,
+    "river_ink_b": 80.0,
+    "river_ink_g": 36.0,
+    "river_ink_r": 22.0,
+    "river_opacity": 1.0,
+    "river_through": 1.0,
+    "river_translucency": 1.0,
+    "river_turbidity": 1.0,
+    "river_wet_bank": 1.0,
+    "river_width": 1.0,
+    "rivers_as_water": true,
+    "rock_andesite": [
+      [
+        97.0,
+        91.0,
+        92.0
+      ],
+      [
+        117.0,
+        111.0,
+        111.0
+      ],
+      [
+        139.0,
+        133.0,
+        133.0
+      ]
+    ],
+    "rock_basalt": [
+      [
+        52.0,
+        55.0,
+        60.0
+      ],
+      [
+        69.0,
+        73.0,
+        79.0
+      ],
+      [
+        91.0,
+        95.0,
+        102.0
+      ]
+    ],
+    "rock_granite": [
+      [
+        110.0,
+        105.0,
+        96.0
+      ],
+      [
+        134.0,
+        126.0,
+        115.0
+      ],
+      [
+        157.0,
+        148.0,
+        136.0
+      ]
+    ],
+    "rock_limestone": [
+      [
+        150.0,
+        145.0,
+        128.0
+      ],
+      [
+        173.0,
+        168.0,
+        151.0
+      ],
+      [
+        195.0,
+        191.0,
+        174.0
+      ]
+    ],
+    "rock_metamorphic": [
+      [
+        87.0,
+        91.0,
+        84.0
+      ],
+      [
+        107.0,
+        111.0,
+        102.0
+      ],
+      [
+        129.0,
+        133.0,
+        123.0
+      ]
+    ],
+    "rock_sandstone": [
+      [
+        156.0,
+        115.0,
+        81.0
+      ],
+      [
+        177.0,
+        134.0,
+        97.0
+      ],
+      [
+        196.0,
+        152.0,
+        112.0
+      ]
+    ],
+    "rock_scree": [
+      [
+        96.0,
+        92.0,
+        85.0
+      ],
+      [
+        112.0,
+        108.0,
+        100.0
+      ],
+      [
+        131.0,
+        127.0,
+        118.0
+      ]
+    ],
+    "rock_shale": [
+      [
+        80.0,
+        77.0,
+        68.0
+      ],
+      [
+        98.0,
+        94.0,
+        83.0
+      ],
+      [
+        118.0,
+        113.0,
+        101.0
+      ]
+    ],
+    "rock_slope": 0.0,
+    "sand_beach": [
+      [
+        200.0,
+        180.0,
+        138.0
+      ],
+      [
+        215.0,
+        195.0,
+        154.0
+      ],
+      [
+        227.0,
+        208.0,
+        167.0
+      ]
+    ],
+    "sand_desert": [
+      [
+        201.0,
+        165.0,
+        93.0
+      ],
+      [
+        220.0,
+        184.0,
+        101.0
+      ],
+      [
+        237.0,
+        205.0,
+        127.0
+      ]
+    ],
+    "sand_red": [
+      [
+        167.0,
+        100.0,
+        60.0
+      ],
+      [
+        193.0,
+        119.0,
+        72.0
+      ],
+      [
+        214.0,
+        141.0,
+        86.0
+      ]
+    ],
+    "sand_trop": [
+      [
+        228.0,
+        212.0,
+        181.0
+      ],
+      [
+        239.0,
+        226.0,
+        197.0
+      ],
+      [
+        246.0,
+        234.0,
+        213.0
+      ]
+    ],
+    "sdf_biomes": 0.0,
+    "sdf_coast": 0.0,
+    "sdf_rivers": 0.0,
+    "sea_by_metres": true,
+    "sea_grain_warp": 1.0,
+    "sea_ramp_strength": 0.0,
+    "shadow_strength": 0.7,
+    "smooth_shores": true,
+    "smooth_valleys": true,
+    "snow_aspect_c": 2.0,
+    "snow_cell_spread": 1.0,
+    "snow_glac": [
+      [
+        184.0,
+        210.0,
+        219.0
+      ],
+      [
+        203.0,
+        224.0,
+        230.0
+      ],
+      [
+        221.0,
+        236.0,
+        239.0
+      ]
+    ],
+    "snow_perm": [
+      [
+        237.0,
+        240.0,
+        242.0
+      ],
+      [
+        245.0,
+        247.0,
+        248.0
+      ],
+      [
+        252.0,
+        252.0,
+        252.0
+      ]
+    ],
+    "snow_seas": [
+      [
+        217.0,
+        215.0,
+        210.0
+      ],
+      [
+        232.0,
+        231.0,
+        228.0
+      ],
+      [
+        245.0,
+        245.0,
+        245.0
+      ]
+    ],
+    "splat_strength": 0.7,
+    "stipple_scale_frac": 0.0045,
+    "stipple_strength": 0.2,
+    "sun_alt_deg": 40.0,
+    "sun_az_deg": 315.0,
+    "svf_strength": 0.7,
+    "tex_strength": 0.18,
+    "tile_shade_exag_scaled": true,
+    "toon_outline": 0.0,
+    "toon_strength": 0.0,
+    "w_abyss": [
+      [
+        4.0,
+        36.0,
+        57.0
+      ],
+      [
+        5.0,
+        41.0,
+        64.0
+      ],
+      [
+        9.0,
+        49.0,
+        75.0
+      ]
+    ],
+    "w_deep": [
+      [
+        5.0,
+        61.0,
+        88.0
+      ],
+      [
+        12.0,
+        71.0,
+        98.0
+      ],
+      [
+        25.0,
+        83.0,
+        109.0
+      ]
+    ],
+    "w_glac": [
+      [
+        102.0,
+        149.0,
+        165.0
+      ],
+      [
+        122.0,
+        160.0,
+        172.0
+      ],
+      [
+        138.0,
+        168.0,
+        179.0
+      ]
+    ],
+    "w_shelf": [
+      [
+        31.0,
+        120.0,
+        145.0
+      ],
+      [
+        49.0,
+        137.0,
+        161.0
+      ],
+      [
+        70.0,
+        150.0,
+        173.0
+      ]
+    ],
+    "w_trop": [
+      [
+        41.0,
+        152.0,
+        157.0
+      ],
+      [
+        62.0,
+        162.0,
+        165.0
+      ],
+      [
+        80.0,
+        170.0,
+        170.0
+      ]
+    ],
+    "wetland_temp": [
+      [
+        58.0,
+        72.0,
+        52.0
+      ],
+      [
+        72.0,
+        88.0,
+        63.0
+      ],
+      [
+        89.0,
+        108.0,
+        78.0
+      ]
+    ],
+    "wetland_trop": [
+      [
+        46.0,
+        68.0,
+        44.0
+      ],
+      [
+        60.0,
+        86.0,
+        55.0
+      ],
+      [
+        76.0,
+        106.0,
+        68.0
+      ]
+    ],
+    "wetness": 0.0,
+    "wood_boreal": [
+      [
+        38.0,
+        48.0,
+        32.0
+      ],
+      [
+        47.0,
+        59.0,
+        40.0
+      ],
+      [
+        59.0,
+        75.0,
+        55.0
+      ]
+    ],
+    "wood_dense": [
+      [
+        32.0,
+        42.0,
+        18.0
+      ],
+      [
+        42.0,
+        55.0,
+        23.0
+      ],
+      [
+        56.0,
+        71.0,
+        32.0
+      ]
+    ],
+    "wood_temp": [
+      [
+        38.0,
+        50.0,
+        18.0
+      ],
+      [
+        50.0,
+        66.0,
+        26.0
+      ],
+      [
+        69.0,
+        87.0,
+        41.0
+      ]
+    ],
+    "wood_trop": [
+      [
+        19.0,
+        47.0,
+        12.0
+      ],
+      [
+        36.0,
+        74.0,
+        21.0
+      ],
+      [
+        54.0,
+        102.0,
+        34.0
+      ]
+    ],
+    "zoom_detail_km": 2.0
+  },
+  "format": "cartalith-appearance",
+  "name": "x",
+  "v": 1
+}

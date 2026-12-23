@@ -1,0 +1,17 @@
+{"out": "OUTDIR", "z": 3,
+ "worlds": [
+  {"tag":"p31","seed":31,"km":40075.0,"gw":1024},
+  {"tag":"p1777","seed":1777,"km":40075.0,"gw":1024},
+  {"tag":"p20261","seed":20261,"km":40075.0,"gw":1024},
+  {"tag":"p3303","seed":3303,"km":40075.0,"gw":1024},
+  {"tag":"p98765","seed":98765,"km":40075.0,"gw":1024},
+  {"tag":"r800","seed":4711,"km":800.0,"gw":1024},
+  {"tag":"r3200","seed":2024,"km":3200.0,"gw":1024},
+  {"tag":"r150","seed":77,"km":150.0,"gw":1024}
+ ],
+ "arms": [
+  {"name":"nv","look":"Natural Vibrant"},
+  {"name":"nvsky","look":"Natural Vibrant","set":{"svf_strength":0.7,"shadow_strength":0.7}},
+  {"name":"antique","look":"Antique Parchment"},
+  {"name":"sat","look":"Satellite relief"}
+ ]}

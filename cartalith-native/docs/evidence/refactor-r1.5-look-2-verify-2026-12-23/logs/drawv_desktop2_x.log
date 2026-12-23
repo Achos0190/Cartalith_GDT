@@ -1,0 +1,123 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards balanced)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 1b75b6de032b
+ERROR: Couldn't open directory at path "C:/cw/lk2v/scr/drawv_desktop2_x/appdata/Godot/app_userdata/Cartalith lk2v/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1062)
+       [3] _refresh (res://shell/open_project_dialog.gd:1023)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5751)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2961)
+DV form phone=false tablet=false touch=false vp=(1600, 900) expect=desktop
+DV ok form is desktop | 
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +2.0 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 2.0 s)
+[INFO cartalith-gen] [generate +2.0 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +2.0 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +2.1 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.1 s)
+[INFO cartalith-gen] [generate +2.2 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.1 s)
+[INFO cartalith-gen] [generate +2.2 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +2.2 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +2.3 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +4.3 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 2.1 s)
+[INFO cartalith-gen] [generate +4.3 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[WARN cartalith-gen] STILL IN 'civ: consolidate ways' for 1 s (generate running 5 s; engine stage 10 Resources & soils; 3 rayon threads)
+[INFO cartalith-gen] [generate +5.6 s] civ: trade balances (previous step 'civ: consolidate ways' took 1.3 s)
+[INFO cartalith-gen] [generate +5.6 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +5.7 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.1 s)
+[INFO cartalith-gen] [generate +5.9 s] civ: provinces (previous step 'civ: territory' took 0.2 s)
+[INFO cartalith-gen] [generate +5.9 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +6.6 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.7 s)
+[INFO cartalith-gen] [generate +6.6 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +6.6 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 6.6 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.1 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.3 s] warm: river detail field (previous step 'warm: river colour field' took 0.1 s)
+[INFO cartalith-gen] [warm +0.3 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.1 s)
+[INFO cartalith-gen] [warm +0.3 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.4 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.1 s)
+[INFO cartalith-gen] [warm +0.4 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.4 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.4 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.4 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.4 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 242 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 925 ms on the main thread
+ERROR: ViewportHost: unknown layer 'labels'
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] set_layer_visible (res://shell/viewport_host.gd:4200)
+       [1] _ready (res://draw_v.gd:108)
+ERROR: ViewportHost: unknown layer 'conflicts'
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] set_layer_visible (res://shell/viewport_host.gd:4200)
+       [1] _ready (res://draw_v.gd:108)
+ERROR: ViewportHost: unknown layer 'pois'
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] set_layer_visible (res://shell/viewport_host.gd:4200)
+       [1] _ready (res://draw_v.gd:108)
+ERROR: ViewportHost: unknown layer 'icons'
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] set_layer_visible (res://shell/viewport_host.gd:4200)
+       [1] _ready (res://draw_v.gd:108)
+DV start peak_m 5650.99637051295 peak_auto true
+DV ok CONTROL: peak 2500 draws another map | 43.9 %
+DV ok A: not drawn at once (0.25 s of quiet first) | after 0.1 s: 0
+DV ok A: drawn 0.25 s to 1 s after the write | 1, at 0.92 s
+DV ok A one write: repaints | 1, wanted 1 
+DV ok A one write: screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV ok B burst of 20 writes (1 s): repaints | 1, wanted 1 
+DV ok B burst of 20 writes (1 s): screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV ok CONTROL C: the button reads as held | 
+DV ok C: no redraw while the button is held (2.4 s, four writes) | 0
+DV ok C: nothing yet 0.2 s after release? (waits a frame, then draws) | 1
+DV ok C after release: repaints | 1, wanted 1 
+DV ok C after release: screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV FAIL D: the same peak written again: no redraw | 1
+DV FAIL D: civ.border_friction written (0.6 -> 0.3, ok true): no redraw | 2 redraws, longest frame 0.14 s
+DV FAIL D: civ.bank_sites written (true -> false, ok true): no redraw | 1 redraws, longest frame 0.15 s
+DV note peak_auto toggled twice: repaints 0
+DV ok D: nothing draws again by itself in 5 s (no endless redraw) | 0
+DV ok E: a group opens | 
+DV ok E: group written and committed | { "ok": true, "reason": "", "members": 2, "id": 1 }
+DV ok E group write: repaints | 1, wanted 1 
+DV ok E group write: screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV ok CONTROL E: the group moved the map | 45.0 %
+DV ok E: Undo put the peak back | 4000.0 vs 4000.0
+DV ok E Undo: repaints | 1, wanted 1 
+DV ok E Undo: screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV ok E: after Undo the map is the one from before the group | 0.00 %
+DV ok E Redo: repaints | 1, wanted 1 
+DV ok E Redo: screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV ok E: after Redo the map is the group's | 0.00 %
+DV ok E reset peak_m: repaints | 1, wanted 1 
+DV ok E reset peak_m: screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV ok E reset all: repaints | 1, wanted 1 
+DV ok E reset all: screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV FAIL E: reset all again, nothing moved: no redraw | 1
+DV ok CONTROL F: a data layer is shown | elevation
+DV ok F: the layer stays after the peak moved | elevation
+DV ok F with a layer: repaints | 1, wanted 1 
+DV ok F with a layer: screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV DONE bad 4
