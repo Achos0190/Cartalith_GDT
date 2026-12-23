@@ -17,6 +17,7 @@
 //! tolerance (`PARITY_TESTING.md`) — but at the app's own defaults the GPU
 //! result is what the user sees.
 
+use cartalith_jsmath::{js_exp, js_log2};
 use std::time::Instant;
 
 use bytemuck::{Pod, Zeroable};
@@ -2415,7 +2416,7 @@ fn dispatch_gpu_assign_plates(
     };
 
     let max_dim = w.max(h) as f64;
-    let max_step = 1u32 << (max_dim.log2().ceil() as u32);
+    let max_step = 1u32 << (js_log2(max_dim).ceil() as u32);
     let mut steps = Vec::new();
     let mut step_u = max_step >> 1;
     loop {
@@ -2699,7 +2700,7 @@ pub fn dispatch_gpu_flow(
     let staging_acc = ctx.pool.empty("flow acc (staging)", byte_len_u32, Kind::Staging);
     let staging_recv = ctx.pool.empty("flow recv (staging)", byte_len_u32, Kind::Staging);
 
-    let rounds = (n as f64).log2().ceil().max(1.0) as u32;
+    let rounds = js_log2(n as f64).ceil().max(1.0) as u32;
     let (gx, gy) = (width.div_ceil(8), height.div_ceil(8));
 
     let mut encoder =
@@ -2928,7 +2929,7 @@ pub fn gpu_height_grid_cpu(
             let sf = stress[i];
             let t = if has_oro { oro[i] + sf.min(0.0) } else { sf };
             let bs = base_field[i];
-            let rug = (-age[i] * (1.0 + age_inf * 6.0)).exp();
+            let rug = js_exp(f64::from(-age[i] * (1.0 + age_inf * 6.0))) as f32;
             let wx = gx as f32 + warp_x[i];
             let wy = gy as f32 + warp_y[i];
             let nx = wx * nf / width as f32;

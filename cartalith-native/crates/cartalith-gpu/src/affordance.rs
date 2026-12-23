@@ -30,6 +30,7 @@
 //! comparison in `examples/affordance_gpu_compare.rs` runs against the real
 //! `cartalith-civ` functions, which is what catches a drifted constant.
 
+use cartalith_jsmath::js_log;
 use super::pool::{Kind, PooledBuffer};
 use super::{
     build_pipeline_shared, device_grid_limit_bytes, device_is_unusable, read_back_vec, storage_entry,
@@ -439,7 +440,7 @@ pub fn resource_potentials_grid_gpu_with(gpu: &GpuDevice, inp: &ResourceGpuInput
             row_threads,
             _pad0: 0,
             cu_lam: (inp.gw as f64 / 24.0).max(3.0) as f32,
-            ln_den: (1.0 + inp.flow_max * 0.05).ln() as f32,
+            ln_den: js_log(1.0 + inp.flow_max * 0.05) as f32,
             cuts: [
                 gt(0.60), // age_old
                 gt(0.55),

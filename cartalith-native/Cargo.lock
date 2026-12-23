@@ -310,6 +310,7 @@ dependencies = [
  "cartalith-climate",
  "cartalith-engine",
  "cartalith-hydrology",
+ "cartalith-jsmath",
  "cartalith-noise",
  "cartalith-terrain",
  "pollster",
