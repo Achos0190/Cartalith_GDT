@@ -16,6 +16,7 @@ extends Node
 ##   busy       x during a regenerate: a question that can be answered; it becomes the ordinary one when the run is over.
 ##   busy_exit  x during a regenerate, "Discard and exit" ends the app.
 ##   first_run  x during a first generation (nothing to lose) ends the app.
+## `CLOSEBUTTON_SHOT=<file.png>` in the environment saves the question of the leg `busy`.
 ## A leg that ends the app has passed only if `CLOSED BY` is printed and the exit code is 0. Exit 1 = a check failed, 2 = could
 ## not run, 3 = the watchdog.
 
@@ -283,8 +284,10 @@ func _leg_world(start: Window) -> void:
 	_ok("CONTROL: the walk opened windows", seen.size() >= 10, "%d" % seen.size())
 	## What the walk leaves out.
 	app.open_welcome()
-	await _x_over(_top(), "start screen, over a world")
-	await _put_away(_top())
+	var again := _top()
+	await _x_over(again, "start screen, over a world")
+	await _put_away(again)
+	_ok("a dialog that closes gets its `transient` back", again.transient)
 	app.open_new_world()
 	await _x_over(_top(), "new world")
 	await _put_away(_top())
@@ -330,6 +333,9 @@ func _leg_busy() -> void:
 		_ending = false
 		_ok("Discard and exit ends the app", false)
 		return _finish()
+	if OS.get_environment("CLOSEBUTTON_SHOT") != "":
+		await RenderingServer.frame_post_draw
+		get_window().get_texture().get_image().save_png(OS.get_environment("CLOSEBUTTON_SHOT"))
 	_ok("... that does not offer to save", _button(app._quit_prompt, "Save and exit") == null)
 	var wait := _button(app._quit_prompt, "Keep waiting")
 	if _ok("CONTROL: it offers to wait, and the run is still on", wait != null and app.bridge.generating):
