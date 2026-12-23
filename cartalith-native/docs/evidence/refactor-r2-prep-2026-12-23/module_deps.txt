@@ -1,0 +1,137 @@
+adjust.rs 1127 test 463 crate:  | super: ElevationRamp
+annotation_bridge.rs 452 test 22 crate: WorldGen,annotation_undo,city_state_bridge,context_pick_bridge,town_layout_bridge,undo | super: 
+annotation_undo.rs 636 test 164 crate: label_bridge,town_layout_bridge | super: 
+asset_bridge.rs 3267 test 1274 crate: pack | super: 
+asset_bridge_ap89_tests.rs 380 test 0 crate:  | super: tests
+asset_bridge_move_tests.rs 183 test 0 crate:  | super: 
+asset_bridge_pins_tests.rs 174 test 0 crate:  | super: 
+asset_store.rs 515 test 3 crate:  | super: AssetLibrarySession,PackImportMode
+asset_store_tests.rs 327 test 0 crate:  | super: 
+bake_bridge.rs 907 test 495 crate:  | super: 
+bank_site.rs 3316 test 809 crate: CivData,WorldGen,WorldSource,civ_roster_bridge,civ_tools_bridge,gen_watch,journey_bridge,lod_worker,params,render,river_stroke,town_measures,town_water,urban_bridge,way_render_polyline | super: 
+border_harness.rs 599 test 0 crate: CivData,civ_polity_move_plan,civ_reprovince,civ_river_network,civ_tools_bridge,coarse_ocean_wind_fields,compute_civilisation,fh_r2_baseline,map_river_network,params,reference_grid_h,with_call_args | super: 
+bugsweep_seed707.rs 212 test 0 crate: coarse_ocean_wind_fields,compute_civilisation,infra_tools_bridge,journey_bridge,params | super: 
+campaign_bridge.rs 126 test 0 crate: WorldGen,conflict_bridge | super: 
+chronos_bridge.rs 700 test 23 crate: WorldGen,vault_bridge | super: 
+city_state_bridge.rs 635 test 2 crate: CivData,WorldGen,WorldSource,civ_reprovince,civ_river_network,civ_tools_bridge,map_river_network,sample_bridge,story_bridge,undo | super: 
+city_state_bridge/tests.rs 222 test 0 crate: civ_tools_bridge,fh_r2_baseline,journey_bridge | super: 
+civ_military_bridge.rs 1567 test 96 crate: CivData,WorldGen,WorldSource,claim_grid_known | super: 
+civ_religion_bridge.rs 555 test 136 crate: CivData,WorldGen | super: 
+civ_roster_bridge.rs 1488 test 596 crate:  | super: 
+civ_tools_bridge.rs 997 test 462 crate:  | super: 
+civ_trade_bridge.rs 1006 test 0 crate: CivData,WorldGen,WorldSource | super: 
+colour_import.rs 646 test 0 crate:  | super: 
+colour_import_tests.rs 704 test 0 crate: asset_bridge,export_stream,pack | super: 
+colour_paint_bridge.rs 426 test 0 crate: WorldGen,WorldSource | super: 
+conflict_bridge.rs 568 test 124 crate: CivData,WorldGen | super: 
+context_pick_bridge.rs 2207 test 802 crate: WorldGen,WorldSource,bank_site,city_state_bridge,infra_tools_bridge,river_realism,undo,way_render_polyline | super: 
+device_stage_bench.rs 351 test 0 crate: coarse_ocean_wind_fields,compute_civilisation,params,reference_grid_h,with_call_args | super: 
+ef9_bridge.rs 434 test 52 crate: WorldGen,WorldSource,lod_bridge,lod_worker | super: 
+erode_bridge.rs 714 test 252 crate: WorldGen,WorldSource,regen_keep,undo | super: 
+export_digest.rs 332 test 0 crate: export_raster,export_session,export_stream,gate_world,lod_worker,print_sheet,render,river_stroke | super: 
+export_options.rs 457 test 0 crate: export_stream,render | super: 
+export_raster.rs 4628 test 2149 crate: WorldGen,WorldSource,bake_bridge,civ_river_network,export_options,export_session,export_stream,lod_worker,map_river_network,paint_bridge,print_sheet,render,river_field,river_stroke,sample_bridge | super: 
+export_session.rs 2112 test 1209 crate: export_raster,export_stream,lod_worker,render,river_field,river_stroke | super: 
+export_stream.rs 931 test 121 crate: render | super: 
+fh_r2_baseline.rs 1467 test 0 crate: CivData,coarse_ocean_wind_fields,compute_civilisation,params,reference_grid_h,with_call_args | super: 
+g1_baseline.rs 1311 test 0 crate: CivData,civ_military_bridge,params | super: fh_r2_baseline
+gate_world.rs 73 test 0 crate: params | super: 
+gen_watch.rs 216 test 34 crate:  | super: 
+geojson_apply.rs 893 test 428 crate: civ_roster_bridge,civ_tools_bridge | super: 
+geojson_bridge.rs 599 test 35 crate: WorldGen,WorldSource,civ_religion_bridge,civ_reprovince,civ_roster_bridge,geojson_apply,journey_bridge,undo | super: 
+geology_save.rs 467 test 0 crate:  | super: 
+icon_bridge.rs 1938 test 986 crate: selection | super: 
+icon_bridge/brush.rs 144 test 0 crate: WorldGen,WorldSource,annotation_undo | super: 
+icon_bridge/generate.rs 522 test 84 crate: WorldGen,WorldSource,annotation_undo | super: CoastSnap,IconCandidate,IconGenPlan,IconGenReport,PlacementFamily,TREE_SLOTS,default_snap_radius
+icon_bridge/pick.rs 27 test 0 crate: WorldGen | super: 
+info_tile.rs 540 test 252 crate: lod_bridge,render,sample_bridge | super: 
+info_tile_digest.rs 92 test 0 crate: gate_world,info_tile,lod_bridge,render,sample_bridge | super: 
+infra_tools_bridge.rs 2447 test 1045 crate: map_river_net,render,sculpt_bridge | super: 
+journey_bridge.rs 1290 test 696 crate:  | super: 
+junction_census.rs 96 test 0 crate: params,way_census | super: 
+junction_timeline_tests.rs 148 test 0 crate: fh_r2_baseline,project_bridge,reference_grid_h | super: 
+knowledge_bridge.rs 1192 test 494 crate: CivData,WorldGen,WorldSource,civ_military_bridge,civ_trade_bridge,claim_grid_known,faction_claimed_cells,journey_bridge,knowledge_service,llm_bridge,project_bridge | super: 
+knowledge_service.rs 404 test 172 crate:  | super: 
+label_bridge.rs 2782 test 1334 crate: name_style_bridge,selection | super: 
+label_bridge/auto.rs 211 test 0 crate: WorldGen,annotation_bridge,annotation_undo,label_bridge,label_dict,variant_to_num,variant_to_string | super: style_api
+label_bridge/generate.rs 616 test 91 crate: WorldGen,annotation_bridge,annotation_undo,label_dict | super: LabelKind,style_api
+label_bridge/line.rs 264 test 19 crate: WorldGen,label_bridge,river_stroke | super: generate,style_api
+label_bridge/manager.rs 158 test 0 crate: WorldGen,annotation_bridge,annotation_undo,label_bridge | super: 
+label_bridge/pick.rs 29 test 0 crate: WorldGen | super: 
+label_bridge/style.rs 725 test 171 crate:  | super: LabelKind
+label_bridge/style_api.rs 405 test 51 crate: WorldGen,annotation_undo | super: LabelBridge,LabelKind,auto_key,style
+landmark_bridge.rs 374 test 180 crate: civ_roster_bridge | super: 
+landmark_bridge/rejects.rs 233 test 61 crate: WorldGen | super: 
+legacy_import.rs 314 test 89 crate: CIV_FACTION_COUNT,CivData,civ_roster_bridge,civ_tools_bridge,icon_bridge,label_bridge | super: 
+lib.rs 31582 test 4110 crate: civ_tools_bridge,knowledge_service | super: 
+llm_bridge.rs 535 test 0 crate: llm_keystore | super: 
+llm_keystore.rs 234 test 51 crate: llm_keystore_android | super: 
+llm_keystore_android.rs 615 test 62 crate:  | super: DIR_NAME,alias_for,blob,file_name_for
+llm_models.rs 221 test 0 crate: llm_bridge,llm_keystore | super: 
+llm_stream.rs 2011 test 0 crate: llm_bridge,llm_keystore,param_catalogue | super: 
+lod_bridge.rs 3485 test 2174 crate: render,river_field,river_stroke | super: 
+lod_sweep.rs 1140 test 432 crate:  | super: 
+lod_tile_bench.rs 169 test 0 crate: lod_bridge,lod_worker,params,render | super: 
+lod_worker.rs 3894 test 1671 crate: info_tile,lod_bridge,render,river_field,river_stroke,sample_bridge | super: 
+measure_bridge.rs 1176 test 477 crate: infra_tools_bridge,sample_bridge | super: 
+name_style_bridge.rs 928 test 235 crate: regen_keep | super: 
+ops_bridge.rs 438 test 0 crate: WorldGen,WorldSource,bake_bridge | super: 
+pack.rs 1539 test 0 crate: render | super: 
+paint_bridge.rs 2411 test 986 crate: render | super: 
+param_catalogue.rs 436 test 0 crate: params | super: 
+params.rs 2931 test 0 crate:  | super: 
+peak_refit_harness.rs 1089 test 0 crate: CivData,render | super: fh_r2_baseline
+poi_bridge.rs 723 test 252 crate: AnnoStore,WorldGen,annotation_bridge,annotation_undo | super: 
+popout_close.rs 93 test 0 crate:  | super: 
+print_gamut.rs 662 test 3 crate: pack | super: 
+print_gamut_tests.rs 221 test 0 crate:  | super: 
+print_sheet.rs 583 test 191 crate:  | super: 
+progress_bridge.rs 82 test 0 crate: gen_watch | super: 
+project_bridge.rs 12654 test 6262 crate: CIV_FACTION_COUNT,CivData,WorldGen,WorldSource,civ_military_bridge,civ_roster_bridge,civ_tools_bridge,conflict_bridge,gen_watch,geology_save,icon_bridge,infra_tools_bridge,journey_bridge,label_bridge,landmark_bridge,lod_bridge,lod_worker,name_style_bridge,paint_bridge,params,poi_bridge,regen_keep,render,sculpt_bridge,substrate,town_layout_bridge,travel_bridge,world_art | super: 
+regen_bridge.rs 992 test 0 crate: CivData,CivRebuild,CivRebuilt,WorldGen,WorldSource,bake_bridge,civ_rebase_territory_paint,civ_rebuild_dict,civ_reprovince,civ_roster_bridge,civ_tools_bridge,civ_unclaim_all,civ_year_loaded,conflict_bridge,gen_watch,generate_terrain,icon_bridge,infra_tools_bridge,label_bridge,paint_bridge,regen_keep,regen_turn,sculpt_bridge,store_sculpt_locks,story_bridge,town_layout_bridge | super: 
+regen_keep.rs 1445 test 3 crate: CivData,bake_bridge,civ_roster_bridge,sculpt_bridge | super: 
+regen_keep_tests.rs 757 test 0 crate: civ_clear_places_state,civ_timeline_tests | super: 
+regen_turn.rs 460 test 101 crate: CONTINENT_MIN_CELLS,CivData,WorldGen,WorldSource,regen_keep,sculpt_bridge,store_sculpt_locks,town_layout_bridge | super: 
+region_edit_bridge.rs 499 test 0 crate: WorldGen,WorldSource,regen_keep,undo,undo_group_bridge | super: 
+render.rs 16764 test 918 crate:  | super: 
+river_delta.rs 2101 test 758 crate: render,river_field,river_stroke | super: 
+river_field.rs 2001 test 985 crate: render,river_realism,river_stroke | super: 
+river_leg_current_census.rs 1283 test 0 crate: coarse_ocean_wind_fields,infra_tools_bridge,journey_bridge,map_river_net,river_meander,river_render_polyline | super: fh_r2_baseline
+river_meander.rs 270 test 102 crate: river_delta | super: 
+river_realism.rs 854 test 208 crate:  | super: 
+river_straight.rs 303 test 75 crate:  | super: 
+river_stroke.rs 3939 test 1191 crate: WorldGen,render,river_delta,river_realism,river_straight | super: 
+rock_column_tests.rs 167 test 0 crate:  | super: 
+rock_detail_bridge.rs 183 test 0 crate: WorldGen,WorldSource,render | super: 
+sample_bridge.rs 4351 test 1572 crate: render | super: 
+sculpt_bridge.rs 1540 test 696 crate: selection | super: 
+sea_live_bridge.rs 442 test 159 crate: WorldGen,WorldSource,render,sculpt_bridge | super: 
+sea_site_census.rs 677 test 0 crate: CivData,coarse_ocean_wind_fields,map_river_net,map_river_network,params,way_census | super: 
+seam_wiring_tests.rs 112 test 0 crate:  | super: 
+selection.rs 390 test 174 crate:  | super: 
+story_bridge.rs 1272 test 193 crate: CivData,WorldGen,WorldSource,coarse_ocean_wind_fields,infra_tools_bridge,journey_bridge,jp_plan_with_autos,map_river_net,sample_bridge | super: 
+substrate.rs 416 test 29 crate:  | super: 
+timeline_bridge.rs 1174 test 602 crate:  | super: 
+town_layout_bridge.rs 1203 test 2 crate: WorldGen,annotation_undo,civ_roster_bridge,town_water,urban_bridge | super: 
+town_layout_bridge/tests.rs 347 test 0 crate:  | super: town_centre
+town_layout_bridge/tests/census.rs 244 test 0 crate: fh_r2_baseline | super: 
+town_measures.rs 510 test 60 crate:  | super: 
+town_river_census.rs 3931 test 0 crate: CivData,coarse_ocean_wind_fields,compute_civilisation,params,reference_grid_h,render,river_delta,river_meander,river_render_polyline,sea_live_bridge,town_measures,town_water,way_census,with_call_args | super: 
+town_water.rs 291 test 85 crate: WorldGen,WorldSource,render,sea_live_bridge | super: 
+trace_bridge.rs 65 test 0 crate:  | super: 
+travel_bridge.rs 1811 test 761 crate: journey_bridge | super: 
+undo.rs 1600 test 751 crate:  | super: 
+undo_group_bridge.rs 300 test 90 crate: WorldGen,WorldSource,context_pick_bridge,params | super: 
+urban_bridge.rs 1921 test 51 crate: CivData,WorldGen,WorldSource,civ_roster_bridge,gen_watch,town_water,variant_to_num | super: 
+valley_shade.rs 904 test 391 crate: river_stroke | super: 
+vault_bridge.rs 3250 test 326 crate: WorldGen,journey_bridge,sample_bridge | super: 
+vault_saf.rs 344 test 19 crate: WorldGen,vault_bridge | super: 
+volcano_look.rs 1252 test 109 crate:  | super: LithoSample,Rgb,TerrainAppearance,luma,mix
+wall_gap_census.rs 162 test 0 crate: fh_r2_baseline | super: 
+way_census.rs 1190 test 0 crate: CivData,coarse_ocean_wind_fields,compute_civilisation,landmark_bridge,landmark_geology_inputs,landmark_resource_pairs,params,way_render_polyline | super: 
+way_drag_window_census.rs 157 test 0 crate: infra_tools_bridge,way_census | super: 
+way_join_census.rs 531 test 0 crate: coarse_ocean_wind_fields,infra_tools_bridge,journey_bridge,way_census,way_render_polyline | super: 
+world_art.rs 315 test 164 crate: asset_bridge | super: 
+world_digest.rs 822 test 0 crate: CivData,CivRebuild,KeptCiv,SettlementExplanation,civ_merge,civ_roster_bridge,coarse_ocean_wind_fields,compute_civilisation,erode_bridge,params,project_bridge,reference_grid_h,render,sculpt_bridge,sea_live_bridge,valley_shade,with_call_args | super: 
+world_summary.rs 129 test 0 crate:  | super: 
+zero_factions_tests.rs 370 test 0 crate: CivRebuild,KeptCiv,city_state_bridge,civ_merge,civ_trade_bridge,coarse_ocean_wind_fields,compute_civilisation,fh_r2_baseline,knowledge_bridge,params,project_bridge,timeline_bridge | super: 
