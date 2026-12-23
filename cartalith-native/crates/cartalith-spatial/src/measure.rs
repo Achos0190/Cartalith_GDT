@@ -70,7 +70,7 @@ pub fn measure(
         (raw_dx, false)
     };
     let dy = b.1 - a.1;
-    let cells = dx.hypot(dy);
+    let cells = cartalith_jsmath::js_hypot(dx, dy);
     Measurement { cells, km: cells * cell_km(map_width_km, grid_w), dx, dy, wrapped }
 }
 

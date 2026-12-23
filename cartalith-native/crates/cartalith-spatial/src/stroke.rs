@@ -54,6 +54,7 @@
 //! - Never draw randomness from anything but [`stroke_rng`].
 //! - Never apply symmetry before dynamics/jitter.
 
+use cartalith_jsmath::{js_atan2, js_cos, js_hypot, js_sin};
 use std::f64::consts::{PI, TAU};
 
 // ----------------------------------------------------------------------------
@@ -579,7 +580,7 @@ impl StrokeEngine {
     /// travel direction and path length that `walk` would.
     fn sample_dab(&mut self, prev: Pt, cur: Pt, out: &mut Vec<Dab>) {
         let (dx, dy) = (cur.x - prev.x, cur.y - prev.y);
-        let len = dx.hypot(dy);
+        let len = js_hypot(dx, dy);
         if len > 0.0 {
             self.dir = Some((dx / len, dy / len));
         }
@@ -602,7 +603,7 @@ impl StrokeEngine {
             None => (x, y),
             Some((sx, sy)) => {
                 let (dx, dy) = (x - sx, y - sy);
-                let d = dx.hypot(dy);
+                let d = js_hypot(dx, dy);
                 if d > len {
                     let k = (d - len) / d;
                     (sx + dx * k, sy + dy * k)
@@ -624,7 +625,7 @@ impl StrokeEngine {
     /// distance is paid off, and carry what is left.
     fn walk(&mut self, prev: Pt, cur: Pt, out: &mut Vec<Dab>) {
         let (dx, dy) = (cur.x - prev.x, cur.y - prev.y);
-        let len = dx.hypot(dy);
+        let len = js_hypot(dx, dy);
         if len == 0.0 {
             // No movement: nothing owed is paid, and the direction is kept.
             return;
@@ -664,7 +665,7 @@ impl StrokeEngine {
         match sensor {
             Sensor::Off => Some(1.0),
             Sensor::Pressure => r.pressure,
-            Sensor::TiltElevation => r.tilt.map(|(tx, ty)| 1.0 - tx.hypot(ty).min(1.0)),
+            Sensor::TiltElevation => r.tilt.map(|(tx, ty)| 1.0 - js_hypot(tx, ty).min(1.0)),
             // cells/ms -> cells/s, against the reference.
             Sensor::Speed => r.speed.map(|v| (v * 1000.0 / self.cfg.speed_ref).clamp(0.0, 1.0)),
             Sensor::Fade => Some(1.0 - (r.path / self.cfg.fade_distance).clamp(0.0, 1.0)),
@@ -689,7 +690,7 @@ impl StrokeEngine {
         if cfg.follow_direction
             && let Some((ux, uy)) = self.dir
         {
-            angle += uy.atan2(ux);
+            angle += js_atan2(uy, ux);
         }
         if cfg.angle_jitter > 0.0 {
             let rnd = stroke_rng(cfg.seed, idx, STREAM_ANGLE);
@@ -759,7 +760,7 @@ impl StrokeEngine {
         let a = c.symmetry_angle;
         let mirror = |phi: f64| {
             let (vx, vy) = (x - c.symmetry_cx, y - c.symmetry_cy);
-            let (ux, uy) = (phi.cos(), phi.sin());
+            let (ux, uy) = (js_cos(phi), js_sin(phi));
             let d = 2.0 * (vx * ux + vy * uy);
             (c.symmetry_cx + d * ux - vx, c.symmetry_cy + d * uy - vy, 2.0 * phi - angle)
         };
@@ -774,7 +775,7 @@ impl StrokeEngine {
             },
             Symmetry::Radial(n) => {
                 let th = TAU * k as f64 / n as f64;
-                let (s, co) = th.sin_cos();
+                let (s, co) = (js_sin(th), js_cos(th));
                 let (vx, vy) = (x - c.symmetry_cx, y - c.symmetry_cy);
                 (
                     c.symmetry_cx + vx * co - vy * s,

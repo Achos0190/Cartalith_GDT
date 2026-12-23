@@ -38,6 +38,7 @@
 //! - Take unbounded time: the flood stops at [`MAX_CLOSED_CELLS`] and the
 //!   capped fill is bounded by its radius cap ([`MAX_CAP_CELLS`]).
 
+use cartalith_jsmath::{js_cos, js_hypot, js_sin};
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
 
@@ -267,7 +268,7 @@ fn rim_of(f: &[f32], gw: usize, x: usize, y: usize) -> (f32, f64) {
         let a = k as f64 * std::f64::consts::TAU / RIM_RAYS as f64;
         let mut best = (f32::MIN, 0.0);
         for r in 1..=RIM_RAY_CELLS {
-            let (qx, qy) = ((x as f64 + r as f64 * a.cos()).round() as usize, (y as f64 + r as f64 * a.sin()).round() as usize);
+            let (qx, qy) = ((x as f64 + r as f64 * js_cos(a)).round() as usize, (y as f64 + r as f64 * js_sin(a)).round() as usize);
             let v = f[qy * gw + qx];
             if v > best.0 {
                 best = (v, r as f64);
@@ -310,7 +311,7 @@ fn pour_point(field: &[f32], gw: usize, gh: usize, cx: usize, cy: usize) -> Opti
     let mut seed = (cx, cy);
     for y in cy.saturating_sub(SEEK_CELLS)..(cy + SEEK_CELLS).min(gh) {
         for x in cx.saturating_sub(SEEK_CELLS)..(cx + SEEK_CELLS).min(gw) {
-            if (x as f64 - cx as f64).hypot(y as f64 - cy as f64) <= SEEK_CELLS as f64 && field[y * gw + x] < field[seed.1 * gw + seed.0] {
+            if js_hypot(x as f64 - cx as f64, y as f64 - cy as f64) <= SEEK_CELLS as f64 && field[y * gw + x] < field[seed.1 * gw + seed.0] {
                 seed = (x, y);
             }
         }
@@ -410,7 +411,7 @@ fn capped(field: &[f32], gw: usize, seed: (usize, usize), level: f32, cap: f64, 
             if nx >= w || ny >= w || mask[ny * w + nx] > 0.0 {
                 continue;
             }
-            if (nx as f64 - half as f64).hypot(ny as f64 - half as f64) > cap || field[(y0 + ny) * gw + x0 + nx] >= level {
+            if js_hypot(nx as f64 - half as f64, ny as f64 - half as f64) > cap || field[(y0 + ny) * gw + x0 + nx] >= level {
                 continue;
             }
             mask[ny * w + nx] = 1.0;
