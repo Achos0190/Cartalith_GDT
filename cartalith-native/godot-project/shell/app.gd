@@ -8735,10 +8735,8 @@ func _build_credits_dialog() -> AcceptDialog:
 	dlg.size = Vector2i(720, 640)
 	dlg.ok_button_text = "Close"
 	## PH-12. A phone gets the shared treatment: borderless, a content-scaled
-	## fill and the tap floor. The two authored minimums go with the desktop
-	## branch -- 680x560 and a 660 px measure inside a 393 dp column would widen
-	## the window past the screen, and a `Window` cannot be narrower than its
-	## content's minimum. `phone_window()` also turns `wrap_controls` off, which
+	## fill and the tap floor. Neither form gives the text a least size: at 680 x 560
+	## it lay over the Close row on a low main window. `phone_window()` also turns `wrap_controls` off, which
 	## a `fit_content` `RichTextLabel` of this length badly needed.
 	var phone := DccWidgets.phone_window(dlg, self)
 
@@ -8758,8 +8756,6 @@ func _build_credits_dialog() -> AcceptDialog:
 		outer.add_child(scroll)
 		dlg.add_child(outer)
 	else:
-		scroll.custom_minimum_size = Vector2(680, 560)
-		text.custom_minimum_size.x = 660
 		dlg.add_child(scroll)
 	text.owner = dlg
 	text.unique_name_in_owner = true

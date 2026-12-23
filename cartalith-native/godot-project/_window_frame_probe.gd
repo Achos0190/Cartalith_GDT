@@ -2,6 +2,7 @@ extends "res://_closebutton_probe.gd"
 ## **No window paints over its own frame** (owner, 2026-12-23: "The button covers the frame edge"; the panel style of
 ## `AcceptDialog` in `DccShell._style_window_chrome`). Windowed, scratch APPDATA, window lock, real main window, as its parent:
 ##   Godot_v4.8-stable_win64_console.exe --path . --resolution 1600x900 res://_window_frame_probe.tscn [-- --shots <dir>]
+##   a low main window, 600 units high: the same with -- --ui 1.5. An edge on half a pixel is not read there; the rest is checked.
 ##   tablet: --resolution 1280x800 -- --force-touch     phone: --resolution 393x852 -- --force-touch
 ## Opens every window the parent's census opens, and the pop-out windows a second time as windows of their own, in the dark and in
 ## the light palette. For each: every pixel of the window's outermost line is the frame's colour, read off the screen; its content
@@ -9,10 +10,20 @@ extends "res://_closebutton_probe.gd"
 ## A window without a frame of its own (the phone's, and the two that fill the screen under the menu bar) has nothing to cover and
 ## is only checked for its content. `MEAS` lines hold size and content minimum, to compare two trees.
 
+## Two windows that no low main window can hold, before the margin and after it: the planner's columns set their own least width
+## (`PlannerWindow._fit_floor`), the stylus tester is a plain window of 560 x 600.
+const TOO_LARGE := ["Journey planner", "Stylus tester"]
+
 var _seen := {}
 var _framed := 0
 var _shots := ""
 var _palette := "dark"
+
+
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args()
+	if a.has("--ui"): DccSettings.set_ui_scale(float(a[a.find("--ui") + 1]))
+	super._ready()
 
 
 func _leg_world(_start: Window) -> void:
@@ -27,7 +38,7 @@ func _leg_world(_start: Window) -> void:
 		_seen.clear()
 		await _frames(10)
 		await _walk()
-		_ok("CONTROL: framed windows were measured", _framed >= 40, "%d" % _framed)
+		_ok("CONTROL: framed windows were measured", _framed >= (40 if OS.get_cmdline_user_args().find("--ui") < 0 else 0), "%d" % _framed)
 	_finish()
 
 
@@ -88,16 +99,22 @@ func _measure(w: Window, what: String) -> void:
 	await _frames(20)
 	if not is_instance_valid(w) or not w.visible: return
 	var nm := "%s, %s [%s]" % [_palette, what, w.title if w.title != "" else String(w.name)]
+	if OS.get_cmdline_user_args().has("--ui") and TOO_LARGE.any(func(t): return w.title.begins_with(t)):
+		print("MEAS %s: larger than a low main window by its own rule, not measured" % nm)
+		return
 	var need := w.get_contents_minimum_size() * w.content_scale_factor
 	print("MEAS %s size %s needs %s at %s" % [nm, w.size, need.ceil(), w.position])
+	## Its title bar counts: a window may not grow under it. On a low main window, what needs more than there is must fill that and no more.
+	var bar := 0 if w.borderless or DccTheme.is_phone() else w.get_theme_constant("title_height", "Window")
+	if w.is_embedded() and OS.get_cmdline_user_args().has("--ui"): need = need.min(get_window().get_visible_rect().size - Vector2(0, bar))
 	_ok("%s: its content fits" % nm, need.x <= w.size.x + 1.0 and need.y <= w.size.y + 1.0, "%s in %s" % [need, w.size])
 	if w is AcceptDialog and w.get_ok_button().is_visible_in_tree(): _row(w, nm)
 	if w.is_embedded():
-		_ok("%s: on the screen" % nm, get_window().get_visible_rect().grow(1).encloses(Rect2(w.position, w.size)), "%s %s" % [w.position, w.size])
+		_ok("%s: on the screen" % nm, get_window().get_visible_rect().grow(1).encloses(Rect2(w.position, w.size).grow_side(SIDE_TOP, bar)), "%s %s" % [w.position, w.size])
 	var sb := w.get_theme_stylebox("panel") as StyleBoxFlat
 	if not w is AcceptDialog or sb == null or sb.border_width_left == 0: return
 	var filled := w.is_embedded() and Vector2(w.size) == get_window().get_visible_rect().size   # the tablet's start screen
-	if filled: return
+	if filled or not is_equal_approx(fmod(get_window().content_scale_factor, 1.0), 0.0) and w.is_embedded(): return
 	_framed += 1
 	await RenderingServer.frame_post_draw
 	var img := get_window().get_texture().get_image() if w.is_embedded() else w.get_texture().get_image()

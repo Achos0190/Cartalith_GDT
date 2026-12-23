@@ -1010,6 +1010,9 @@ static func _desktop_window_size(dlg: AcceptDialog) -> void:
 	if dlg.has_meta("_dcc_sized"):
 		return
 	dlg.set_meta("_dcc_sized", true)
+	## A window whose author named no least size keeps half of its first one: with none it could be pulled to 1 x 1.
+	if dlg.min_size == Vector2i.ZERO:
+		dlg.min_size = dlg.size / 2
 	var key := window_key(dlg)
 	var saved := DccSettings.window_size(key)
 	## A saved size under the floor is not a size anyone chose, so it is
@@ -1019,8 +1022,10 @@ static func _desktop_window_size(dlg: AcceptDialog) -> void:
 		dlg.size = Vector2i(clampi(saved.x, dlg.min_size.x, maxi(dlg.min_size.x, room.x)),
 			clampi(saved.y, dlg.min_size.y, maxi(dlg.min_size.y, room.y)))
 	dlg.visibility_changed.connect(func() -> void:
-		if not dlg.visible and _window_size_ok(dlg, dlg.size):
-			DccSettings.set_window_size(key, dlg.size)
+		## In units of the main window, whatever scale a window of its own has: that is what it opens docked with.
+		var kept := Vector2i((Vector2(dlg.size.max(_least_size(dlg))) / dlg.content_scale_factor).round())
+		if not dlg.visible and _window_size_ok(dlg, kept):
+			DccSettings.set_window_size(key, kept)
 		elif dlg.visible:
 			_grow_to_content(dlg))
 	var px := DccTheme.role_px("btn_min_h") if DccTheme.is_tablet() else 14
@@ -1041,8 +1046,22 @@ static func _desktop_window_size(dlg: AcceptDialog) -> void:
 	grip.gui_input.connect(func(ev: InputEvent) -> void:
 		if ev is InputEventMouseMotion and ((ev as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 			var want := Vector2(dlg.size) + (ev as InputEventMouseMotion).relative
-			dlg.size = Vector2i(maxi(dlg.min_size.x, int(want.x)), maxi(dlg.min_size.y, int(want.y)))
+			dlg.size = Vector2i(want).max(_least_size(dlg))
 			grip.accept_event())
+
+
+## What the title bar takes above a window.
+static func _title_room(dlg: Window) -> Vector2i:
+	return Vector2i(0, 0 if dlg.borderless else dlg.get_theme_constant("title_height", "Window"))
+
+
+## The smallest size at which `dlg` still shows all it holds: its own `min_size` and what its content needs now, as far as the
+## main window, or the screen of a window of its own, has room.
+static func _least_size(dlg: Window) -> Vector2i:
+	if not dlg.is_inside_tree(): return dlg.min_size
+	var room := Vector2i(dlg.get_tree().root.get_visible_rect().size) - _title_room(dlg) if dlg.is_embedded() \
+			else PopoutHost.full_rect(DisplayServer.screen_get_usable_rect(dlg.current_screen)).size
+	return dlg.min_size.max(Vector2i((dlg.get_contents_minimum_size() * dlg.content_scale_factor).ceil()).min(room))
 
 
 ## Makes a window that has just opened at least as large as its content needs, as far as the main window has room, and keeps its
@@ -1052,9 +1071,9 @@ static func _grow_to_content(dlg: Window) -> void:
 	for _i in 2:
 		await dlg.get_tree().process_frame
 		if not is_instance_valid(dlg) or not dlg.visible: return
-	var top := Vector2i(0, 0 if dlg.borderless else dlg.get_theme_constant("title_height", "Window"))
+	var top := _title_room(dlg)
 	var room := Vector2i(dlg.get_tree().root.get_visible_rect().size) - top
-	var want := dlg.size.max(Vector2i((dlg.get_contents_minimum_size() * dlg.content_scale_factor).ceil()).min(room))
+	var want := dlg.size.max(_least_size(dlg))
 	if want != dlg.size:
 		var by := want - dlg.size
 		dlg.size = want

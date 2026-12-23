@@ -172,8 +172,9 @@ var _root_box: VBoxContainer
 var _dom_row: HBoxContainer
 var _dom_checks: Dictionary = {}
 var _notice: Label
-## The inset container holding everything; sized by `_fit_content`.
+## The inset container holding everything, and what `_fit_content` sizes: its scroller, or on the phone the container itself.
 var _content: MarginContainer
+var _outer: Control
 ## Row dictionaries parallel to `_catalogue`'s items (`{}` for a placeholder line).
 var _cat_rows: Array = []
 ## Pin keys parallel to `_pins_list`'s items.
@@ -403,7 +404,20 @@ func _inset() -> MarginContainer:
 		m.add_theme_constant_override("margin_" + side, 14)
 	for side in ["top", "bottom"]:
 		m.add_theme_constant_override("margin_" + side, 10)
-	add_child(m)
+	_outer = m
+	## On a low main window the body scrolls rather than lie over the Close row. The phone makes its own scroller, one level down
+	## (`_ensure_phone_layout`).
+	if not DccTheme.is_phone():
+		var scroll := ScrollContainer.new()
+		scroll.name = "BodyScroll"
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.follow_focus = true
+		scroll.add_theme_stylebox_override("panel", DccTheme.empty())
+		m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		m.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		scroll.add_child(m)
+		_outer = scroll
+	add_child(_outer)
 	return m
 
 ## A themed, focusable list. `ItemList` rather than a column of buttons so that arrow keys move
@@ -707,14 +721,14 @@ func _sync_assistant_switch() -> void:
 ## it searched first, leaving a short list). The content's minimum is only 439 px; setting its size
 ## by hand is what fixes it (measured: Add at y = 486). It stops at the top of the Close row.
 func _fit_content() -> void:
-	if _content == null or not visible:
+	if _outer == null or not visible:
 		return
 	var row: Control = get_ok_button().get_parent() as Control
 	## The window's `size` is in physical pixels; its children lay out in logical units, which differ by
 	## `content_scale_factor` (1.0 on desktop and tablet, `phone_scale()` on a phone, set by `phone_present`).
 	var logical := Vector2(size) / maxf(content_scale_factor, 0.01)
 	var bottom := row.position.y if row != null else logical.y
-	_content.size = Vector2(logical.x - _content.position.x * 2.0, bottom - _content.position.y)
+	_outer.size = Vector2(logical.x - _outer.position.x * 2.0, bottom - _outer.position.y)
 
 ## Rebuilds the index and both lists. The index is rebuilt (not cached) so a pin's "not in this
 ## build" state and every row's availability are those of the moment, not of the last open.
