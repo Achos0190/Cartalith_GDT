@@ -231,7 +231,7 @@ use cartalith_terrain::{
 };
 
 // `Math.round` (ties toward `+Infinity`), from `cartalith-jsmath`.
-use cartalith_jsmath::js_round;
+use cartalith_jsmath::{js_exp, js_pow, js_round};
 
 use std::sync::Arc;
 
@@ -3800,7 +3800,7 @@ pub fn peak_from_energy_earth(energy_cm_yr: f64, map_width_km: f64) -> f64 {
 
 /// The one body of both fits: `base + range * (1 - e^(-(E/scale)^PEAK_SHAPE)) * (1 - e^(-W/size))`.
 fn peak_law(energy_cm_yr: f64, map_width_km: f64, scale_cm: f64, size_km: f64) -> f64 {
-    PEAK_BASE_M + PEAK_RANGE_M * (1.0 - (-(energy_cm_yr.max(0.0) / scale_cm).powf(PEAK_SHAPE)).exp()) * (1.0 - (-map_width_km.max(0.0) / size_km).exp())
+    PEAK_BASE_M + PEAK_RANGE_M * (1.0 - js_exp(-js_pow(energy_cm_yr.max(0.0) / scale_cm, PEAK_SHAPE))) * (1.0 - js_exp(-map_width_km.max(0.0) / size_km))
 }
 
 /// The highest summit this world's tectonics and size support, metres: the Earth-summit fit under

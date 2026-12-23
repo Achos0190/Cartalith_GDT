@@ -1,6 +1,7 @@
 //! Stages S2, S3 and S5 to S13: the inputs, and the relief from the substrate's field to the settled land and sea. The
 //! substrate itself (S4) is `tectonic_substrate`. See the parent module for the rules these functions keep.
 
+use cartalith_jsmath::js_atan2;
 use super::{BeltRockRecord, OrogenRelief, Routing, SeaSolver};
 use crate::{
     late_breach_cells, level_land, open_gpu_set, orogen_relief_stage, BeltEnvelope, Cb8Ground, WorldParams,
@@ -664,7 +665,7 @@ pub(crate) fn old_volcano_kinds(
         }
         let drift = |x: f64, y: f64| {
             let pid = plate_id[(y as usize).min(gh - 1) * gw + (x as usize).min(gw - 1)] as usize;
-            plates[pid].vy.atan2(plates[pid].vx)
+            js_atan2(plates[pid].vy, plates[pid].vx)
         };
         if p.volc.kind_supervolcano
             && let Some(s) = cartalith_terrain::volcano_kinds::supervolcano_site(&t.edifices, field, base_raw, gw, gh, sea_level, cell_km, &drift, p.volc.kinds_force_rare)

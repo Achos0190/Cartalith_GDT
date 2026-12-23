@@ -13,8 +13,8 @@
 ///
 /// The two anchors, (200 km, 6) and (40 075 km, 36), are the owner's; log-linear between them is a labelled judgement
 /// of `NEW_WORLD_PREVIEW_PROPOSAL.md` §5. 4 and 40 are `tect.plates`' own engine range. `km` below 1 (and NaN) counts
-/// as 1, as the GDScript's `maxf(km, 1.0)` makes it: the dialog's field starts at 1 km. The natural logarithm is the
-/// platform's, as GDScript's `log` is; the test records how far every width stays from a rounding boundary.
+/// as 1, as the GDScript's `maxf(km, 1.0)` makes it: the dialog's field starts at 1 km. The natural logarithm is our
+/// own (Ruling LE), GDScript's `log` is the platform's; the test records how far every width stays from a rounding boundary.
 pub fn plates_for_km(km: f64) -> usize {
     raw_plates(km).round().clamp(4.0, 40.0) as usize
 }
@@ -23,7 +23,7 @@ pub fn plates_for_km(km: f64) -> usize {
 /// rounding boundary on the same expression.
 fn raw_plates(km: f64) -> f64 {
     let k = km.max(1.0);
-    6.0 + 30.0 * (k / 200.0).ln() / (40075.0f64 / 200.0).ln()
+    6.0 + 30.0 * cartalith_jsmath::js_log(k / 200.0) / cartalith_jsmath::js_log(40075.0f64 / 200.0)
 }
 
 /// Holds the Rust rule to the real GDScript's recorded output.

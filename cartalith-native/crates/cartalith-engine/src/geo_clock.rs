@@ -26,7 +26,7 @@
 //! - Hide a floor: every count reports whether its floor bound ([`Count`]), so
 //!   the UI can say so (§4.12 "Floors").
 
-use cartalith_jsmath::js_round;
+use cartalith_jsmath::{js_exp, js_log, js_round};
 
 /// τ's default, and the identity: the value at which every process runs
 /// today's count by control flow. Source: §4.12 ("default **1.0**").
@@ -73,7 +73,7 @@ pub fn f_linear(tau: f64) -> f64 {
 /// Must never be applied on top of a kernel that saturates by itself, which
 /// would count the slowdown twice.
 pub fn f_saturating(tau: f64) -> f64 {
-    (1.0 - (-SATURATION_K * tau).exp()) / (1.0 - (-SATURATION_K).exp())
+    (1.0 - js_exp(-SATURATION_K * tau)) / (1.0 - js_exp(-SATURATION_K))
 }
 
 /// The weathered mantle `h(τ) = h₀ · ln(1 + τ·(e^(h₁/h₀) − 1))`, metres
@@ -90,7 +90,7 @@ pub fn f_saturating(tau: f64) -> f64 {
 /// mantle's maximum (2.69 m at τ = 4) is below `R_EXPOSE` (5 m, §2.5), so it
 /// never changes the exposed rock on its own.
 pub fn mantle_thickness_m(tau: f64) -> f64 {
-    MANTLE_H0_M * (1.0 + tau * ((MANTLE_H1_M / MANTLE_H0_M).exp() - 1.0)).ln()
+    MANTLE_H0_M * js_log(1.0 + tau * (js_exp(MANTLE_H1_M / MANTLE_H0_M) - 1.0))
 }
 
 /// One effective count, and whether its floor bound. `floored` is reported so
