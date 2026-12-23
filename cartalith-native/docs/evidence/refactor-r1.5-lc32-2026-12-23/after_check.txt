@@ -1,0 +1,54 @@
+VALLEY|2400 km, 4.69 km a cell|causal false|as it is|beside rivers: line 54.2 m (268 rows), others 74.9 m, 0.72 x|all rows 0.72 x, mean share stepping more 0.677
+VALLEY|2400 km, 4.69 km a cell|causal false|disc goes on|beside rivers: line 54.2 m (268 rows), others 74.9 m, 0.72 x|all rows 0.72 x, mean share stepping more 0.677
+VALLEY|2400 km, 4.69 km a cell|causal true|as it is|beside rivers: line 48.4 m (267 rows), others 71.6 m, 0.68 x|all rows 0.71 x, mean share stepping more 0.676
+VALLEY|2400 km, 4.69 km a cell|causal true|disc goes on|beside rivers: line 48.4 m (267 rows), others 71.6 m, 0.68 x|all rows 0.71 x, mean share stepping more 0.676
+VALLEY|1200 km, 2.34 km a cell|causal false|as it is|beside rivers: line 58.7 m (227 rows), others 70.7 m, 0.83 x|all rows 0.78 x, mean share stepping more 0.647
+VALLEY|1200 km, 2.34 km a cell|causal false|disc goes on|beside rivers: line 58.0 m (227 rows), others 70.7 m, 0.82 x|all rows 0.78 x, mean share stepping more 0.649
+VALLEY|1200 km, 2.34 km a cell|causal true|as it is|beside rivers: line 55.2 m (229 rows), others 67.6 m, 0.82 x|all rows 0.78 x, mean share stepping more 0.646
+VALLEY|1200 km, 2.34 km a cell|causal true|disc goes on|beside rivers: line 54.8 m (229 rows), others 67.6 m, 0.81 x|all rows 0.78 x, mean share stepping more 0.646
+VALLEY|600 km, 1.17 km a cell|causal false|as it is|beside rivers: line 79.7 m (225 rows), others 62.0 m, 1.29 x|all rows 0.74 x, mean share stepping more 0.621
+VALLEY|600 km, 1.17 km a cell|causal false|disc goes on|beside rivers: line 45.5 m (225 rows), others 62.1 m, 0.73 x|all rows 0.64 x, mean share stepping more 0.707
+VALLEY|600 km, 1.17 km a cell|causal true|as it is|beside rivers: line 73.2 m (227 rows), others 67.6 m, 1.08 x|all rows 0.72 x, mean share stepping more 0.635
+VALLEY|600 km, 1.17 km a cell|causal true|disc goes on|beside rivers: line 52.8 m (227 rows), others 67.7 m, 0.78 x|all rows 0.67 x, mean share stepping more 0.686
+VALLEY|300 km, 0.59 km a cell|causal false|as it is|beside rivers: line 167.5 m (254 rows), others 40.4 m, 4.15 x|all rows 1.29 x, mean share stepping more 0.419
+VALLEY|300 km, 0.59 km a cell|causal false|disc goes on|beside rivers: line 46.3 m (254 rows), others 40.5 m, 1.14 x|all rows 0.70 x, mean share stepping more 0.707
+VALLEY|300 km, 0.59 km a cell|causal true|as it is|beside rivers: line 164.4 m (251 rows), others 53.9 m, 3.05 x|all rows 1.15 x, mean share stepping more 0.464
+VALLEY|300 km, 0.59 km a cell|causal true|disc goes on|beside rivers: line 71.8 m (251 rows), others 53.9 m, 1.33 x|all rows 0.78 x, mean share stepping more 0.653
+VALLEY|150 km, 0.29 km a cell|causal false|as it is|beside rivers: line 127.6 m (182 rows), others 26.0 m, 4.91 x|all rows 2.14 x, mean share stepping more 0.062
+VALLEY|150 km, 0.29 km a cell|causal false|disc goes on|beside rivers: line 17.3 m (182 rows), others 26.1 m, 0.66 x|all rows 0.74 x, mean share stepping more 0.679
+VALLEY|150 km, 0.29 km a cell|causal true|as it is|beside rivers: line 110.0 m (175 rows), others 29.0 m, 3.80 x|all rows 1.55 x, mean share stepping more 0.178
+VALLEY|150 km, 0.29 km a cell|causal true|disc goes on|beside rivers: line 20.2 m (175 rows), others 29.0 m, 0.70 x|all rows 0.74 x, mean share stepping more 0.694
+old FAR|cells of volcanoes over the line: near side 52068 (no owner found 0), far side 11405 (no owner found 10033)|arc cores: near side 6159 andesite of 6192, far side 211 of 212
+new FAR|cells of volcanoes over the line: near side 52068 (no owner found 0), far side 11405 (no owner found 0)|arc cores: near side 6159 andesite of 6192, far side 211 of 212
+IMPORT|0|as made|off|heights untouched true|age 17.63 x, share 0.000|resistance 13.88 x, share 0.000|volcanic 10.45 x, share 0.000|crust 1.50 x, share 0.239|rain 1.88 x, share 0.124
+IMPORT|0|as made|on|heights untouched true|age 0.95 x, share 0.679|resistance 1.07 x, share 0.288|volcanic 1.54 x, share 0.186|crust 1.50 x, share 0.239|rain 1.88 x, share 0.124
+IMPORT|0|turned|off|heights untouched true|age 24.32 x, share 0.000|resistance 19.36 x, share 0.000|volcanic 8.29 x, share 0.000|crust 0.85 x, share 0.354|rain 2.31 x, share 0.082
+IMPORT|0|turned|on|heights untouched true|age 1.18 x, share 0.125|resistance 1.14 x, share 0.172|volcanic 0.66 x, share 0.663|crust 0.85 x, share 0.354|rain 2.31 x, share 0.082
+IMPORT|1|as made|off|heights untouched true|age 27.76 x, share 0.000|resistance 23.31 x, share 0.000|volcanic 16.18 x, share 0.000|crust 5.54 x, share 0.026|rain 2.55 x, share 0.062
+IMPORT|1|as made|on|heights untouched true|age 1.27 x, share 0.009|resistance 2.19 x, share 0.021|volcanic 2.10 x, share 0.131|crust 5.54 x, share 0.026|rain 2.55 x, share 0.062
+IMPORT|1|turned|off|heights untouched true|age 12.39 x, share 0.000|resistance 10.69 x, share 0.002|volcanic 14.13 x, share 0.000|crust 5.19 x, share 0.038|rain 4.39 x, share 0.017
+IMPORT|1|turned|on|heights untouched true|age 0.99 x, share 0.564|resistance 1.78 x, share 0.062|volcanic 1.23 x, share 0.401|crust 5.19 x, share 0.038|rain 4.39 x, share 0.017
+IMPORT|2|as made|off|heights untouched true|age 14.78 x, share 0.000|resistance 13.45 x, share 0.000|volcanic 7.21 x, share 0.000|crust 0.38 x, share 0.387|rain 4.84 x, share 0.037
+IMPORT|2|as made|on|heights untouched true|age 1.16 x, share 0.114|resistance 1.09 x, share 0.248|volcanic 0.88 x, share 0.597|crust 0.38 x, share 0.387|rain 4.84 x, share 0.037
+IMPORT|2|turned|off|heights untouched true|age 18.25 x, share 0.000|resistance 16.29 x, share 0.000|volcanic 8.36 x, share 0.000|crust 1.21 x, share 0.194|rain 0.00 x, share 0.661
+IMPORT|2|turned|on|heights untouched true|age 0.98 x, share 0.581|resistance 0.89 x, share 0.593|volcanic 1.12 x, share 0.308|crust 1.21 x, share 0.194|rain 0.00 x, share 0.661
+IMPORT|3|as made|off|heights untouched true|age 7.43 x, share 0.000|resistance 7.67 x, share 0.003|volcanic 0.20 x, share 0.795|crust 4.48 x, share 0.012|rain 2.42 x, share 0.049
+IMPORT|3|as made|on|heights untouched true|age 0.66 x, share 0.950|resistance 2.36 x, share 0.009|volcanic 0.02 x, share 0.908|crust 4.48 x, share 0.012|rain 2.42 x, share 0.049
+IMPORT|3|turned|off|heights untouched true|age 43.70 x, share 0.000|resistance 30.94 x, share 0.000|volcanic 1.74 x, share 0.211|crust 0.33 x, share 0.498|rain 1.93 x, share 0.102
+IMPORT|3|turned|on|heights untouched true|age 1.24 x, share 0.053|resistance 1.10 x, share 0.197|volcanic 0.44 x, share 0.662|crust 0.33 x, share 0.498|rain 1.93 x, share 0.102
+IMPORT|4|as made|off|heights untouched true|age 39.26 x, share 0.000|resistance 27.95 x, share 0.000|volcanic 23.49 x, share 0.000|crust 0.01 x, share 0.804|rain 3.53 x, share 0.018
+IMPORT|4|as made|on|heights untouched true|age 1.16 x, share 0.113|resistance 0.85 x, share 0.540|volcanic 1.77 x, share 0.099|crust 0.01 x, share 0.804|rain 3.53 x, share 0.018
+IMPORT|4|turned|off|heights untouched true|age 17.42 x, share 0.000|resistance 12.56 x, share 0.002|volcanic 10.11 x, share 0.000|crust 0.68 x, share 0.370|rain 1.27 x, share 0.261
+IMPORT|4|turned|on|heights untouched true|age 1.13 x, share 0.150|resistance 1.00 x, share 0.338|volcanic 1.42 x, share 0.169|crust 0.68 x, share 0.370|rain 1.27 x, share 0.261
+IMPORT|5|as made|off|heights untouched true|age 18.60 x, share 0.000|resistance 46.10 x, share 0.000|volcanic 6.04 x, share 0.000|crust 133.16 x, share 0.000|rain 2.16 x, share 0.108
+IMPORT|5|as made|on|heights untouched true|age 0.71 x, share 0.974|resistance 26.74 x, share 0.000|volcanic 0.64 x, share 0.693|crust 133.16 x, share 0.000|rain 2.16 x, share 0.108
+IMPORT|5|turned|off|heights untouched true|age 16.69 x, share 0.000|resistance 13.71 x, share 0.001|volcanic 19.08 x, share 0.000|crust 1.51 x, share 0.257|rain 11.17 x, share 0.000
+IMPORT|5|turned|on|heights untouched true|age 1.04 x, share 0.386|resistance 1.15 x, share 0.240|volcanic 1.57 x, share 0.143|crust 1.51 x, share 0.257|rain 11.17 x, share 0.000
+IMPORT|6|as made|off|heights untouched true|age 16.84 x, share 0.000|resistance 12.57 x, share 0.001|volcanic 12.80 x, share 0.000|crust 0.03 x, share 0.779|rain 1.99 x, share 0.090
+IMPORT|6|as made|on|heights untouched true|age 1.11 x, share 0.226|resistance 0.85 x, share 0.550|volcanic 0.67 x, share 0.628|crust 0.03 x, share 0.779|rain 1.99 x, share 0.090
+IMPORT|6|turned|off|heights untouched true|age 24.52 x, share 0.000|resistance 17.97 x, share 0.000|volcanic 11.49 x, share 0.000|crust 0.11 x, share 0.578|rain 0.40 x, share 0.793
+IMPORT|6|turned|on|heights untouched true|age 1.20 x, share 0.089|resistance 0.90 x, share 0.460|volcanic 1.13 x, share 0.393|crust 0.11 x, share 0.578|rain 0.40 x, share 0.793
+IMPORT|7|as made|off|heights untouched true|age 32.32 x, share 0.000|resistance 27.49 x, share 0.000|volcanic 10.21 x, share 0.000|crust 0.29 x, share 0.314|rain 4.66 x, share 0.002
+IMPORT|7|as made|on|heights untouched true|age 1.21 x, share 0.032|resistance 1.05 x, share 0.208|volcanic 1.14 x, share 0.372|crust 0.29 x, share 0.314|rain 4.66 x, share 0.002
+IMPORT|7|turned|off|heights untouched true|age 25.30 x, share 0.000|resistance 21.90 x, share 0.000|volcanic 12.15 x, share 0.000|crust 3.50 x, share 0.091|rain 0.00 x, share 0.959
+IMPORT|7|turned|on|heights untouched true|age 1.19 x, share 0.059|resistance 1.56 x, share 0.057|volcanic 1.28 x, share 0.224|crust 3.50 x, share 0.091|rain 0.00 x, share 0.959

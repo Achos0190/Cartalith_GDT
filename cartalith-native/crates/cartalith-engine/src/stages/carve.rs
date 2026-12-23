@@ -388,11 +388,13 @@ pub(crate) fn river_carve(
         Vec::new()
     } else {
         let lakes = lake_surface.as_deref();
+        // LC-32: a valley beside the date line has both its sides, in both orders.
+        let wraps = world && p.seam_fit;
         if causal.0 {
             let grade = RiverGrade { order: &order, flow: &flow, cell_km: p.map_width_km / gw as f64, unit_m: p.peak_m / (1.0 - sea_level) };
-            carve_graded_network(field, gw, gh, world, &polys, &half_ws, &ch.recv, lakes, sea_level, &grade)
+            carve_graded_network(field, gw, gh, world, wraps, &polys, &half_ws, &ch.recv, lakes, sea_level, &grade)
         } else {
-            carve_channel_network(field, gw, gh, world, &polys, &half_ws, &ch.recv, lakes, sea_level, 0.0006)
+            carve_channel_network(field, gw, gh, world, wraps, &polys, &half_ws, &ch.recv, lakes, sea_level, 0.0006)
         }
     };
     for i in cut {

@@ -1,0 +1,35 @@
+# lc32::cuts: pass | cells that differ by over 0.001 of the range | of those within a sixteenth of the way round of a cut | largest difference
+CUT|a|plate assignment|0|0|0.0000
+CUT|a|stress|0|0|0.0000
+CUT|a|flexure|0|0|0.0000
+CUT|a|age, seam_fit false|510847|128331|0.5724
+CUT|a|age, seam_fit true|0|0|0.0000
+CUT|a|old mountain stamps (their own noise included)|326821|87915|0.5021
+CUT|a|volcano flank pit fill|0|0|0.0000
+CUT|a|belt breach (land over 1 000 m as the belt)|2|2|1.8474
+CUT|a|stream power|0|0|0.0000
+CUT|a|isostatic rebound|0|0|0.0000
+CUT|a|ice|4|4|0.0020
+CUT|a|coastal pass|10457|2078|0.2063
+CUT|a|hillslope|0|0|0.0000
+CUT|a|velocity erosion|1011|1011|0.4323
+CUT|a|filling and routing|0|0|0.0000
+CUT|a|temperature|0|0|0.0000
+CUT|a|rain|250060|67800|0.9234
+CUT|b|plate assignment|0|0|0.0000
+CUT|b|stress|0|0|0.0000
+CUT|b|flexure|0|0|0.0000
+CUT|b|age, seam_fit false|515138|129275|0.8027
+CUT|b|age, seam_fit true|0|0|0.0000
+CUT|b|old mountain stamps (their own noise included)|240851|60870|0.4606
+CUT|b|volcano flank pit fill|0|0|0.0000
+CUT|b|belt breach (land over 1 000 m as the belt)|1|1|0.0021
+CUT|b|stream power|0|0|0.0000
+CUT|b|isostatic rebound|0|0|0.0000
+CUT|b|ice|0|0|0.0000
+CUT|b|coastal pass|12886|3129|0.7690
+CUT|b|hillslope|0|0|0.0000
+CUT|b|velocity erosion|178|178|0.1451
+CUT|b|filling and routing|0|0|0.0000
+CUT|b|temperature|0|0|0.0000
+CUT|b|rain|137011|30521|1.0000

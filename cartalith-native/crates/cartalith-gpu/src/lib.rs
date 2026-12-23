@@ -5106,6 +5106,7 @@ mod tests {
                         fwt: fwt as f64,
                         hwt: hwt as f64,
                         world: false,
+                        seam: false,
                         ridged: false,
                     },
                 )

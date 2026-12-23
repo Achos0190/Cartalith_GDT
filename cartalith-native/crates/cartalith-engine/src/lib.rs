@@ -2161,6 +2161,13 @@ pub struct WorldParams {
     /// their driver (`stages::Causal`): in this one a river falls by its discharge and the distance, and the breach opens valleys
     /// that step over a corner (Ruling LC items 31 and 38).
     pub causal_tail: bool,
+    /// **The land fits at the date line** (`REFACTOR_PLAN.md` LC-32; owner Ruling LC item 32). Read with [`Self::world`] only: on a
+    /// planet the first and the last column are neighbours, and with this on the generation passes that stopped at the map's edge
+    /// see across it. Off, and on every regional map, each of them is what it was, bit for bit.
+    ///
+    /// **Off here**, because JS goldens run those passes on wrapped worlds (D-2; `DECISIONS.md` §7p), and off in the app until the
+    /// owner has seen its pictures (OG-10). Until then it has no `PARAMS` row, for the reason [`Self::causal_tail`] gives.
+    pub seam_fit: bool,
     pub tect: TectonicParams,
     pub volc: VolcanismParams,
     pub crater: CraterParams,
@@ -2351,6 +2358,7 @@ impl WorldParams {
             geology_carve: false,
             // The reference's order, which the goldens stand on; see the field's doc comment.
             causal_tail: false,
+            seam_fit: false,
             tect: TectonicParams {
                 seed,
                 plates: 14,

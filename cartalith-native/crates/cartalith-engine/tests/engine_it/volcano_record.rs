@@ -74,7 +74,7 @@ fn the_table_reproduces_volcanic_field_exactly() {
         for y in 0..GH {
             for x in 0..GW {
                 let want = ws.volcanic_field[y * GW + x];
-                let got = volcano_attr::owner_of(v, x as f64, y as f64).map_or(0.0, |h| ((1.0 - h.t) * (1.0 - h.edifice.age)) as f32);
+                let got = volcano_attr::owner_of(v, x as f64, y as f64, None).map_or(0.0, |h| ((1.0 - h.t) * (1.0 - h.edifice.age)) as f32);
                 assert_eq!(got.to_bits(), want.to_bits(), "seed {seed}: cell ({x}, {y}) {got} vs {want}");
                 reached += usize::from(want > 0.0);
             }

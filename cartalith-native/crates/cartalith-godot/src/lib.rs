@@ -12903,7 +12903,7 @@ impl WorldGen {
             return None;
         }
         match self.source.as_ref()? {
-            WorldSource::Generated(ws) => ws.volcanoes.as_ref().map(|v| render::volcano_index_for(v, field, self.gw.max(0) as usize, self.gh.max(0) as usize, self.sea_level, Some(self.map_width_km), appearance)),
+            WorldSource::Generated(ws) => ws.volcanoes.as_ref().map(|v| render::volcano_index_for(v, field, self.gw.max(0) as usize, self.gh.max(0) as usize, self.sea_level, Some(self.map_width_km), appearance, self.world.then_some(ws.volcanic_field.as_slice()))),
             WorldSource::Loaded(_) => None,
         }
     }
@@ -25359,7 +25359,7 @@ impl WorldGen {
         // for an edifice the reference model drew (no morphology).
         if let Some(WorldSource::Generated(ws)) = self.source.as_ref()
             && let Some(v) = ws.volcanoes.as_ref()
-            && let Some(h) = cartalith_terrain::volcano_attr::owner_of(v, s.x as f64, s.y as f64)
+            && let Some(h) = cartalith_terrain::volcano_attr::owner_of(v, s.x as f64, s.y as f64, self.world.then_some((ws.volcanic_field.as_slice(), self.gw.max(0) as usize)))
         {
             if let Some(k) = h.edifice.kind {
                 d.set("volcano_kind", k.key());

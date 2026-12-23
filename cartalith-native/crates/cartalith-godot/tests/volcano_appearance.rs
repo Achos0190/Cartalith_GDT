@@ -1495,7 +1495,7 @@ fn c5_age_frames() {
             let vt = ws.volcanoes.as_deref().expect("a volcano table");
             let mut a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(LOOK_SATELLITE);
             a.npr.peak_m = p.peak_m;
-            let idx = render::volcano_index_for(vt, &ws.field, gw, gh, sea, Some(p.map_width_km), &a);
+            let idx = render::volcano_index_for(vt, &ws.field, gw, gh, sea, Some(p.map_width_km), &a, None);
             if on {
                 let on_land = |e: &PlacedEdifice| (e.cx as usize) < gw && (e.cy as usize) < gh && ws.field[e.cy as usize * gw + e.cx as usize] as f64 > sea;
                 let owns = |k: usize| idx.winner_at(vt[k].cx, vt[k].cy).is_some_and(|h| h.index == k);
@@ -1572,4 +1572,32 @@ fn c5_age_frames() {
             println!("C5F {} {}: {} picks", w.0, if on { "on" } else { "off" }, picks.len());
         }
     }
+}
+
+/// Protects (LC-32): the colour of a volcano over a planet's date line. Its far half, stamped on the other side of the map, is on the volcano for the one
+/// index every drawing uses, and its rock's pattern runs on through the line: the ground half a cell either side of it has one colour. A
+/// world whose cone was cut off at the edge, and a regional map, draw nothing there. MUTATIONS: `planet` read as `None` in
+/// `render::volcano_index_for`; `hit.x` as the pixel's own `x` in `from_hit`.
+#[test]
+fn a_volcano_over_the_date_line_is_coloured_whole() {
+    let e = PlacedEdifice { rift_bearing: None, setting: VolcanicSetting::Arc, cx: 2.0, cy: 30.0, r: 20.0, h: 0.3, kind: Some(EdificeKind::Strato), age: 0.0, years: Some(5_000.0), crater: Some((0.02, 0.05)) };
+    // The stamp's own mark, on both sides of the line or on the near one alone.
+    let marks = |both: bool| -> Vec<f32> {
+        (0..96 * 64).map(|i| {
+            let (x, y) = ((i % 96) as f64, (i / 96) as f64);
+            let x = if both && x > 48.0 { x - 96.0 } else { x };
+            (1.0 - (x - e.cx).hypot(y - e.cy) / e.r).max(0.0) as f32
+        }).collect()
+    };
+    let a = TerrainAppearance { lava_flows: 0.0, ..sat() };
+    let index = |planet: Option<&[f32]>| render::volcano_index_for(&[e], &vec![0.5; 96 * 64], 96, 64, 0.42, Some(38.4), &a, planet);
+    let (whole, cut) = (marks(true), marks(false));
+    let (idx, old, region) = (index(Some(&whole)), index(Some(&cut)), index(None));
+    let at = |i: &VolcanoIndex, x: f64| volcano_look::sample(i, x, 30.0, 0.4, 0.004);
+    assert!(at(&idx, 90.0).is_some() && at(&old, 90.0).is_none() && at(&region, 90.0).is_none());
+    // One hair either side of the line: the same place on the volcano.
+    let (east, west) = (at(&idx, 96.0 - 1e-6).unwrap(), at(&idx, 0.0).unwrap());
+    let rock = |v| volcano_look::ground(&a, v, 0.2, 0.5).rock;
+    let (p, q) = (rock(&east), rock(&west));
+    assert!((east.p_km[0] - west.p_km[0]).abs() < 1e-5 && (p.0 - q.0).abs() + (p.1 - q.1).abs() + (p.2 - q.2).abs() < 0.1, "{p:?} against {q:?}");
 }

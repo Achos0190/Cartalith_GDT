@@ -1,0 +1,80 @@
+generations 100
+                                                       off: ratio, share         on: ratio, share, n      high ground only: line, others, ratio, pairs at the line
+S4a warp warp_x                                           0.40   0.993          0.40   0.993   50               0.1832     0.4609     0.40    22081
+S4a warp warp_y                                           0.42   0.991          0.42   0.991   50               0.1973     0.4692     0.42    22772
+S4e stress stress_field                                   0.93   0.541          0.93   0.541   50             0.003463   0.003585     0.97    25190
+S4e stress shear_field                                    0.87   0.571          0.87   0.571   50             0.003087   0.003575     0.86    24779
+S4f flexure flexure_field                                 1.01   0.499          1.01   0.499   50             0.003058   0.003044     1.00    24516
+S4g base field base_raw                                   0.57   0.585          0.57   0.585   50            0.0001657   0.000579     0.29    10224
+S4g base field base_field                                 0.87   0.518          0.87   0.518   50             0.005599   0.007434     0.75    10455
+S4h age age_field                                        35.36   0.000          0.98   0.539   50             0.006277   0.006255     1.00    11315
+S4i heterogeneity heterogeneity_field                   118.86   0.000          1.02   0.492   50             0.002978   0.002984     1.00    21976
+S4k height field                                          6.40   0.003          0.83   0.564   50             0.002374    0.00274     0.87    24435
+S4 substrate field                                        6.40   0.003          0.83   0.564   50             0.002374    0.00274     0.87    24435
+S4 substrate base_raw                                     0.57   0.585          0.57   0.585   50            0.0001657   0.000579     0.29    10224
+S4 substrate age_field                                   35.36   0.000          0.98   0.539   50             0.006277   0.006255     1.00    11315
+S7 resistance resistance_field                           21.75   0.000          0.81   0.574   50             0.002378   0.002623     0.91    11986
+S6 orogen relief field                                    6.11   0.004          0.82   0.574   50             0.002474   0.002931     0.84    24413
+S6 orogen relief belt_weight                              0.78   0.535          0.78   0.535   50               0.0777    0.04254     1.83      650
+S8 volcanism field                                        6.10   0.004          0.82   0.572   50             0.002491   0.002931     0.85    23931
+S8 volcanism volcanic_field                               1.48   0.028          0.86   0.029   49               0.3322      0.157     2.12        2
+S9 craters field                                          6.09   0.004          0.83   0.572   50             0.002498   0.002937     0.85    23931
+S9 craters impact_field                                   1.46   0.123          0.76   0.124   50               0.1369     0.2935     0.47        7
+S10 ceiling field                                         6.09   0.004          0.83   0.572   50             0.002491   0.002945     0.85    24285
+S12 land remap field                                      5.80   0.015          0.81   0.579   50             0.002343   0.002836     0.83    24285
+S13 old volcano kinds field                               5.80   0.015          0.81   0.579   50             0.002343   0.002836     0.83    24349
+S13 old volcano kinds volcanic_field                      1.48   0.028          0.86   0.029   49               0.3322      0.157     2.12        2
+S15 construction field                                    5.80   0.015          0.81   0.579   50             0.002343   0.002836     0.83    24349
+S16 priming drainage flow_area                            4.99   0.132          1.17   0.392   50                21.33      127.6     0.17        6
+S17 priming climate temperature                           5.55   0.162          0.93   0.422   50               0.1016      0.121     0.84    25422
+S17 priming climate rainfall                              6.06   0.103          4.75   0.116   50              0.05686    0.01491     3.81     5082
+S19a light stream power field                             4.99   0.022          0.81   0.576   50             0.002338    0.00281     0.83    24358
+S19b threshold hillslope field                            4.99   0.022          0.81   0.576   50             0.002338    0.00281     0.83    24358
+S19c karst field                                          4.99   0.022          0.81   0.576   50             0.002338    0.00281     0.83    24358
+S19d dynamic lithology resistance_field                  21.75   0.000          0.81   0.574   50             0.002378   0.002623     0.91    11986
+S19e rock glacial field                                   4.99   0.022          0.81   0.576   50             0.002338    0.00281     0.83    24358
+S19e rock glacial resistance_field                       21.75   0.000          0.81   0.574   50             0.002378   0.002623     0.91    11986
+S19f coastal field                                        4.99   0.022          0.81   0.576   50             0.002338    0.00281     0.83    24358
+S19g1 river trace intensity                               3.58   0.207          1.06   0.398   50              0.01041   0.004987     2.09      569
+S19g1 river trace lake_surface                            4.93   0.027          0.81   0.575   50             0.002323   0.002795     0.83    24358
+S19g channels and carve field                             4.95   0.015          0.84   0.567   50             0.002585   0.003063     0.84    24358
+S19g channels and carve intensity                         3.58   0.207          1.06   0.398   50              0.01041   0.004987     2.09      569
+S19g channels and carve river_floor                       1.79   0.284          0.99   0.457   50             0.002042   0.001406     1.45      861
+S19h refresh flow_discharge                               4.77   0.220          1.12   0.424   50                31.61      247.1     0.13        6
+S19h refresh temperature                                  4.52   0.172          0.99   0.440   50               0.1313     0.1478     0.89    25397
+S19h refresh rainfall                                     5.53   0.119          4.48   0.147   50              0.05849    0.01513     3.87     5028
+S19 carve block field                                     4.95   0.015          0.84   0.567   50             0.002585   0.003063     0.84    24358
+S20a velocity field                                       4.95   0.015          0.84   0.567   50             0.002585   0.003063     0.84    24358
+S20b glacial field                                        4.95   0.015          0.84   0.567   50             0.002585   0.003063     0.84    24359
+S20b glacial resistance_field                            21.75   0.000          0.81   0.574   50             0.002378   0.002623     0.91    11986
+S20c coastal field                                        4.95   0.015          0.84   0.567   50             0.002585   0.003063     0.84    24359
+S20d hillslope field                                      4.95   0.015          0.84   0.567   50             0.002585   0.003063     0.84    24359
+S20e evolve cycles field                                  4.95   0.015          0.84   0.567   50             0.002585   0.003063     0.84    24359
+S20e evolve cycles resistance_field                      21.75   0.000          0.81   0.574   50             0.002378   0.002623     0.91    11986
+S20e evolve cycles temperature                            4.52   0.172          0.99   0.440   50               0.1313     0.1478     0.89    25397
+S20e evolve cycles rainfall                               5.53   0.119          4.48   0.147   50              0.05849    0.01513     3.87     5028
+S20e evolve cycles flow_discharge                         4.77   0.220          1.12   0.424   50                31.61      247.1     0.13        6
+S20f sediment fill field                                  4.95   0.015          0.84   0.567   50             0.002585   0.003063     0.84    24359
+S20f sediment fill flow_discharge                         4.77   0.220          1.12   0.424   50                31.61      247.1     0.13        6
+S20g tidal flats field                                    4.95   0.015          0.84   0.567   50             0.002585   0.003063     0.84    24359
+S20h clamp field                                          4.95   0.015          0.84   0.567   50             0.002585   0.003063     0.84    24359
+S20i refresh temperature                                  4.52   0.172          0.99   0.440   50               0.1313     0.1477     0.89    25396
+S20i refresh rainfall                                     5.35   0.130          4.38   0.153   50              0.05952    0.01531     3.89     4953
+S20i refresh flow_discharge                               4.05   0.221          1.07   0.425   50                32.01      250.8     0.13        5
+S20 erosion passes field                                  4.95   0.015          0.84   0.567   50             0.002585   0.003063     0.84    24359
+S20 erosion passes resistance_field                      21.75   0.000          0.81   0.574   50             0.002378   0.002623     0.91    11986
+S20 erosion passes temperature                            4.52   0.172          0.99   0.440   50               0.1313     0.1477     0.89    25396
+S20 erosion passes rainfall                               5.35   0.130          4.38   0.153   50              0.05952    0.01531     3.89     4953
+S20 erosion passes flow_discharge                         4.05   0.221          1.07   0.425   50                32.01      250.8     0.13        5
+S21 edifice pit fill field                                4.95   0.015          0.84   0.567   50             0.002585   0.003063     0.84    24359
+S22 late belt breach field                                4.96   0.015          0.84   0.567   50             0.002585   0.003058     0.85    24359
+S23b late kinds field                                     4.96   0.015          0.84   0.567   50             0.002586    0.00306     0.85    24334
+S23d dry active craters field                             4.96   0.015          0.84   0.567   50             0.002586    0.00306     0.85    24334
+S23e lava benches field                                   4.96   0.015          0.84   0.567   50             0.002586    0.00306     0.85    24334
+S24 coast hold field                                      4.97   0.015          0.84   0.567   50             0.002584   0.003059     0.84    24334
+S25 world state field                                     4.97   0.015          0.84   0.567   50             0.002584   0.003059     0.84    24334
+S2 continentality continental_field                     339.42   0.170        339.42   0.170   33               0.2606   0.001513   172.22    11134
+S4j orogeny oro                                           1.05   0.440          1.05   0.439   33             0.005713   0.004799     1.19    16847
+S4j orogeny stamp_before                                  1.17   0.392          1.17   0.392   33             0.005581   0.004291     1.30    16875
+S4 substrate oro                                          1.05   0.440          1.05   0.439   33             0.005713   0.004799     1.19    16847
+S6 orogen relief cb7_cut_m                                0.25   0.259          0.20   0.267   28                249.3      521.5     0.48       13

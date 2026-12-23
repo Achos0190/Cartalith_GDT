@@ -1,0 +1,34 @@
+control cartalith-terrain green
+control cartalith-hydrology green
+control cartalith-engine green
+KILLED   cartalith-terrain/src/lib.rs | if t <= 0.0 { n } else if t < 0.9 { n } else { | red: noise_meets_itself_at_the_date_line
+KILLED   cartalith-terrain/src/lib.rs | Some(e) => e.add_at(t, js_atan2(dy, dx), x as f64, y as f64), | red: a_disc_keeps_its_own_pattern_over_the_date_line
+KILLED   cartalith-terrain/src/volcano_kinds.rs | new.add_at(t, th, x as f64, y as f64) - old | red: a_disc_keeps_its_own_pattern_over_the_date_line
+KILLED   cartalith-terrain/src/volcano_kinds.rs | rim_push(s, u, v, x as f64, y as f64) | red: a_disc_keeps_its_own_pattern_over_the_date_line
+KILLED   cartalith-terrain/src/infer.rs | let d = chamfer_dist(&src, w, h, false); let decay | red: an_imported_arc_is_the_same_wherever_the_planet_is_cut
+KILLED   cartalith-terrain/src/volcano_attr.rs | let east = if false { | red: a_crater_over_the_date_line_is_dried_whole, a_volcano_over_the_date_line_owns_both_halves
+KILLED   cartalith-terrain/src/volcano_attr.rs | let west = if false { | red: a_volcano_over_the_date_line_owns_both_halves
+SURVIVED cartalith-terrain/src/volcano_attr.rs | continue; | green
+           ^ the test had no neighbour whose marks lie on the far half. It has now, and again:
+KILLED   cartalith-terrain/src/volcano_attr.rs | continue; | red: a_volcano_over_the_date_line_owns_both_halves
+KILLED   cartalith-terrain/src/volcano_attr.rs | false | red: a_volcano_over_the_date_line_owns_both_halves
+KILLED   cartalith-terrain/src/edifice_pits.rs | VolcanoIndex::round(edifices, gw, gh, |_| false) | red: a_crater_over_the_date_line_is_dried_whole
+KILLED   cartalith-terrain/src/edifice_pits.rs | crate::volcano_kinds::column(at, gw, false) | red: a_crater_over_the_date_line_is_dried_whole
+KILLED   cartalith-hydrology/src/lib.rs | if !(0..w as i64).contains(&at) { | red: a_valley_beside_the_date_line_has_both_sides
+KILLED   cartalith-hydrology/src/lib.rs | let d = js_hypot(x as f64 - px as f64 | red: a_valley_beside_the_date_line_has_both_sides
+KILLED   cartalith-engine/src/stages/carve.rs | let wraps = false; | red: a_valley_leaves_no_cliff_at_the_line
+KILLED   cartalith-engine/src/stages/../import.rs | &stress.boundary_mask, false) | red: an_imported_planet_fits_and_a_region_does_not_change
+KILLED   cartalith-engine/src/stages/../import.rs | &stress.boundary_mask, p.seam_fit) | red: an_imported_planet_fits_and_a_region_does_not_change
+KILLED   cartalith-engine/src/stages/../import.rs | gw, gh, None, false) | red: an_imported_planet_fits_and_a_region_does_not_change
+KILLED   cartalith-engine/src/stages/../import.rs | gw, gh, None, p.seam_fit) | red: an_imported_planet_fits_and_a_region_does_not_change
+KILLED   cartalith-engine/src/stages/relief.rs | p.tect.orogen_relief, false, ); } } | red: every_way_of_making_a_volcano_reaches_over_the_line
+KILLED   cartalith-engine/src/stages/relief.rs | world_top, p.volc.age_weathering, false); | red: every_way_of_making_a_volcano_reaches_over_the_line
+KILLED   cartalith-terrain/src/geology.rs | let at = if false { crate | red: an_arc_volcanos_core_is_one_rock_over_the_line
+KILLED   cartalith-engine/src/stages/late.rs | dry_active_craters(gw, gh, world, false, | red: a_crater_over_the_line_is_dried_by_the_engine
+KILLED   cartalith-engine/src/stages/../center.rs | || false | red: a_turned_planet_keeps_its_volcanoes_whole
+control cartalith-terrain green
+control cartalith-hydrology green
+control cartalith-engine green
+# cartalith-godot, --test volcano_appearance
+KILLED   cartalith-godot/src/render.rs | |e| false && planet.is_some_and( | red: a_volcano_over_the_date_line_is_coloured_whole
+KILLED   cartalith-godot/src/volcano_look.rs | p_km: [hit.x.rem_euclid(96.0) * km_per_cell | red: a_volcano_over_the_date_line_is_coloured_whole

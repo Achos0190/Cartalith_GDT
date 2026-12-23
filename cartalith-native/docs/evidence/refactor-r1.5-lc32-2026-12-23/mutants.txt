@@ -1,0 +1,30 @@
+control cartalith-terrain green
+control cartalith-engine green
+KILLED   cartalith-terrain/src/lib.rs | infer::chamfer(boundary_mask, gw, gh, false, 1.4142) | red: the_age_is_the_same_wherever_the_planet_is_cut
+KILLED   cartalith-terrain/src/lib.rs | n * (1.0 - t) + noise(x) * t | red: a_place_warped_over_the_edge_is_the_place_on_the_other_side, noise_meets_itself_at_the_date_line
+KILLED   cartalith-terrain/src/lib.rs | let x = x.clamp(0.0, gw); | red: a_place_warped_over_the_edge_is_the_place_on_the_other_side
+KILLED   cartalith-terrain/src/lib.rs | const SEAM_BAND: f64 = 0.25; | red: noise_meets_itself_at_the_date_line
+KILLED   cartalith-terrain/src/lib.rs | let joins = false; | red: noise_meets_itself_at_the_date_line
+KILLED   cartalith-terrain/src/lib.rs | let joins = false; | red: noise_meets_itself_at_the_date_line
+SURVIVED cartalith-terrain/src/lib.rs | let joins = p.world && p.seam; | green
+           ^ equal by construction: where the noise fits already, the fade blends two equal numbers. The test asks just that (nf 5 and 10 unchanged); the condition only saves work.
+KILLED   cartalith-terrain/src/lib.rs | for at in (cx - r) as i64..=(cx + r) as i64 { let Some(x) = volcano_kinds::column(at, gw, false) | red: a_disc_at_the_date_line_is_whole
+KILLED   cartalith-terrain/src/lib.rs | for at in (cx - r * 1.3) as i64..=(cx + r * 1.3) as i64 { let Some(x) = volcano_kinds::column(at, gw, false) | red: a_disc_at_the_date_line_is_whole
+KILLED   cartalith-terrain/src/lib.rs | let Some(x) = volcano_kinds::column(at, gw, wrap) else { continue }; let dx = x as f64 - cx; let dy = y as f64 | red: a_disc_at_the_date_line_is_whole
+KILLED   cartalith-terrain/src/volcano_kinds.rs | for at in (e.cx - r) as i64..=(e.cx + r) as i64 { let Some(x) = column(at, gw, false) | red: a_disc_at_the_date_line_is_whole
+KILLED   cartalith-terrain/src/volcano_kinds.rs | for at in columns.clone() { let Some(x) = column(at, gw, false) | red: a_disc_at_the_date_line_is_whole
+SURVIVED cartalith-terrain/src/volcano_kinds.rs | field[y * gw + column(at, gw, false)?] | green
+           ^ the test stamped on flat ground, where every rim is alike. It stamps on rising ground now, and again:
+KILLED   cartalith-terrain/src/volcano_kinds.rs | field[y * gw + column(at, gw, false)?] | red: a_disc_at_the_date_line_is_whole
+KILLED   cartalith-engine/src/stages/substrate.rs | &stress.boundary_mask, false) | red: the_land_fits_at_the_date_line
+KILLED   cartalith-engine/src/stages/substrate.rs | &stress.boundary_mask, p.seam_fit) | red: a_regional_map_does_not_change
+KILLED   cartalith-engine/src/stages/substrate.rs | world, false, age_field | red: the_land_fits_at_the_date_line
+KILLED   cartalith-engine/src/stages/substrate.rs | seam: false, | red: a_tiny_planet_fits_too
+KILLED   cartalith-engine/src/stages/relief.rs | volcano_trace.as_mut(), p.tect.orogen_relief, false, ); } else | red: volcanoes_and_craters_at_the_date_line_are_whole
+KILLED   cartalith-engine/src/stages/relief.rs | volcano_trace.as_mut(), p.tect.orogen_relief, p.seam_fit, ); } else | red: a_regional_map_does_not_change
+KILLED   cartalith-engine/src/stages/relief.rs | impact_field, false, | red: volcanoes_and_craters_at_the_date_line_are_whole
+KILLED   cartalith-engine/src/stages/relief.rs | impact_field, p.seam_fit, | red: a_regional_map_does_not_change
+KILLED   cartalith-engine/src/stages/relief.rs | let wrap = false; | red: volcanoes_and_craters_at_the_date_line_are_whole
+KILLED   cartalith-engine/src/stages/relief.rs | let wrap = p.seam_fit; | red: a_regional_map_does_not_change
+control cartalith-terrain green
+control cartalith-engine green

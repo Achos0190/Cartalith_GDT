@@ -153,9 +153,13 @@ fn crater_of(r_cells: f64, cell_km: f64) -> (f64, f64) {
 /// rim. It must be what the stamp was given, or the difference is not the
 /// stamp's. A row without its years is re-profiled age-blind.
 ///
+/// `wrap` (LC-32, `WorldParams::seam_fit`): the disc goes on across a planet's date line. Like `aged`, it must be what the
+/// stamp was given.
+///
 /// Must never: touch an edifice that is not a stratocone, or a cell outside
 /// a re-profiled edifice's disc; raise a cell above `top` or below 0.
-pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mut [PlacedEdifice], cell_km: f64, top: f32, aged: bool) -> CalderaReport {
+#[allow(clippy::too_many_arguments)] // the stamp's own scalars and grids, as `stamp_supervolcano`
+pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mut [PlacedEdifice], cell_km: f64, top: f32, aged: bool, wrap: bool) -> CalderaReport {
     let mut rep = CalderaReport::default();
     for e in edifices.iter_mut() {
         if e.kind != Some(EdificeKind::Strato) {
@@ -197,20 +201,19 @@ pub fn reprofile_calderas(gw: usize, gh: usize, field: &mut [f32], edifices: &mu
         // Buried with the floor it stands on as an aged caldera fills (`open`).
         let dome_h = if caldera { RESURGENT_HEIGHT_OF_DEPTH * new_s.depth * new.h * open } else { 0.0 };
         let r = e.r;
-        let x0 = (((e.cx - r) as i64).max(0)) as usize;
-        let x1 = (((e.cx + r) as i64).min(gw as i64 - 1)).max(0) as usize;
         let y0 = (((e.cy - r) as i64).max(0)) as usize;
         let y1 = (((e.cy + r) as i64).min(gh as i64 - 1)).max(0) as usize;
         for y in y0..=y1 {
-            for x in x0..=x1 {
-                let (dx, dy) = (x as f64 - e.cx, y as f64 - e.cy);
+            for at in (e.cx - r) as i64..=(e.cx + r) as i64 {
+                let Some(x) = column(at, gw, wrap) else { continue };
+                let (dx, dy) = (at as f64 - e.cx, y as f64 - e.cy);
                 let d = dx.hypot(dy);
                 if d > r {
                     continue;
                 }
                 let t = d / r;
                 let th = js_atan2(dy, dx);
-                let mut delta = new.add_at(t, th, x as f64, y as f64) - old.add_at(t, th, x as f64, y as f64);
+                let mut delta = new.add_at(t, th, at as f64, y as f64) - old.add_at(t, th, at as f64, y as f64);
                 if dome_h > 0.0 && t < dome_r {
                     let u = t / dome_r;
                     delta += dome_h * (1.0 - u * u).powi(2);
@@ -316,7 +319,7 @@ pub struct LateKinds {
 
 /// `x` as a column of a map `gw` wide: wrapped round a planet, `None` off a map
 /// with edges.
-fn column(x: i64, gw: usize, wrap: bool) -> Option<usize> {
+pub(crate) fn column(x: i64, gw: usize, wrap: bool) -> Option<usize> {
     if wrap { Some(x.rem_euclid(gw as i64) as usize) } else { (x >= 0 && x < gw as i64).then_some(x as usize) }
 }
 
@@ -1029,8 +1032,10 @@ fn rim_push(s: &SuperSite, u: f64, v: f64, x: f64, y: f64) -> f64 {
 /// keeps its lake: the exception owner Ruling LC item 35 (2026-12-22) makes to
 /// Ruling DJ item 3 (`cartalith-civ`'s
 /// `an_old_supervolcano_may_lose_its_lake_and_a_younger_one_keeps_it`).
+///
+/// `wrap` (LC-32, `WorldParams::seam_fit`): the caldera goes on across a planet's date line; `false` cuts it off at the edge.
 #[allow(clippy::too_many_arguments)]
-pub fn stamp_supervolcano(field: &mut [f32], volcanic_field: &mut [f32], gw: usize, gh: usize, s: &SuperSite, m_per_unit: f64, top: f32, scalloped: bool, aged: Option<f64>) -> usize {
+pub fn stamp_supervolcano(field: &mut [f32], volcanic_field: &mut [f32], gw: usize, gh: usize, s: &SuperSite, m_per_unit: f64, top: f32, scalloped: bool, aged: Option<f64>, wrap: bool) -> usize {
     let open = |y: f64| volcano_age::weathering(EdificeKind::Supervolcano, true, y).crater;
     // The rim's crispness, the relief left past the age the constants describe, and the wall's inner edge.
     let (crisp, left) = aged.map_or((1.0, 1.0), |y| (open(y), open(y) / open(SUPER_LAST_ERUPTION_YEARS)));
@@ -1039,21 +1044,27 @@ pub fn stamp_supervolcano(field: &mut [f32], volcanic_field: &mut [f32], gw: usi
     let m2n = |m: f64| m * left / m_per_unit.max(1e-6);
     let (ca, sa) = (s.angle.cos(), s.angle.sin());
     let reach = s.a * SUPER_APRON_OUT + 1.0;
-    let (x0, x1) = (((s.cx - reach).floor().max(0.0)) as usize, ((s.cx + reach).ceil() as usize).min(gw - 1));
+    // The columns of the stamp, as the site sees them: past the edge of the map where a planet's surface goes on.
+    let columns = (s.cx - reach).floor() as i64..=(s.cx + reach).ceil() as i64;
     let (y0, y1) = (((s.cy - reach).floor().max(0.0)) as usize, ((s.cy + reach).ceil() as usize).min(gh - 1));
-    let q_at = |x: usize, y: usize| {
+    let q_at = |x: i64, y: usize| {
         let (dx, dy) = (x as f64 - s.cx, y as f64 - s.cy);
         let (u, v) = (dx * ca + dy * sa, -dx * sa + dy * ca);
         ((u / s.a).powi(2) + (v / s.b).powi(2)).sqrt()
     };
     // The rim ground: the median of the ring just outside the caldera.
-    let mut ring: Vec<f32> = (y0..=y1).flat_map(|y| (x0..=x1).map(move |x| (x, y))).filter(|&(x, y)| (1.0..=1.1).contains(&q_at(x, y))).map(|(x, y)| field[y * gw + x]).collect();
+    let mut ring: Vec<f32> = (y0..=y1)
+        .flat_map(|y| columns.clone().map(move |at| (at, y)))
+        .filter(|&(at, y)| (1.0..=1.1).contains(&q_at(at, y)))
+        .filter_map(|(at, y)| Some(field[y * gw + column(at, gw, wrap)?]))
+        .collect();
     ring.sort_by(|a, b| a.total_cmp(b));
     let rim_ground = ring.get(ring.len() / 2).map(|&v| v as f64);
     let mut n = 0;
     for y in y0..=y1 {
-        for x in x0..=x1 {
-            let (dx, dy) = (x as f64 - s.cx, y as f64 - s.cy);
+        for at in columns.clone() {
+            let Some(x) = column(at, gw, wrap) else { continue };
+            let (dx, dy) = (at as f64 - s.cx, y as f64 - s.cy);
             let (u, v) = (dx * ca + dy * sa, -dx * sa + dy * ca);
             let q = ((u / s.a).powi(2) + (v / s.b).powi(2)).sqrt();
             if q > SUPER_APRON_OUT {
@@ -1064,7 +1075,7 @@ pub fn stamp_supervolcano(field: &mut [f32], volcanic_field: &mut [f32], gw: usi
             // fading to nothing at the apron's edge.
             let q = if scalloped {
                 let fade = if q <= 1.0 { 1.0 } else { (SUPER_APRON_OUT - q) / (SUPER_APRON_OUT - 1.0) };
-                q / (1.0 + rim_push(s, u, v, x as f64, y as f64) * fade * crisp)
+                q / (1.0 + rim_push(s, u, v, at as f64, y as f64) * fade * crisp)
             } else {
                 q
             };
@@ -1291,7 +1302,7 @@ mod tests {
         let mut field = stamp(&old);
         let want = stamp(&new);
         let mut rows = vec![e];
-        let rep = reprofile_calderas(GW, GH, &mut field, &mut rows, KPC, 2.0, false);
+        let rep = reprofile_calderas(GW, GH, &mut field, &mut rows, KPC, 2.0, false, false);
         assert_eq!(rep.calderas, 1);
         assert_eq!(rows[0].crater, None, "the row names the shape now in the field");
         let floor = edifice_shape(EdificeKind::Strato).floor;
@@ -1313,7 +1324,7 @@ mod tests {
         young.crater = Some((f, rim));
         let mut fy = vec![0.3f32; GW * GH];
         let mut ry = vec![young];
-        assert_eq!(reprofile_calderas(GW, GH, &mut fy, &mut ry, KPC, 2.0, false).unchanged, 1);
+        assert_eq!(reprofile_calderas(GW, GH, &mut fy, &mut ry, KPC, 2.0, false, false).unchanged, 1);
         assert!(fy.iter().all(|&v| v == 0.3) && ry[0].crater == Some((f, rim)));
     }
 
@@ -1528,7 +1539,7 @@ mod tests {
         let s = SuperSite { cx: 100.0, cy: 100.0, a: 40.0, b: 21.2, angle: 0.0, by_rule: true, parent: None };
         let stamp = |years: Option<f64>| {
             let (mut f, mut vf) = (vec![0.6f32; N * N], vec![0f32; N * N]);
-            stamp_supervolcano(&mut f, &mut vf, N, N, &s, MPU, 2.0, false, years);
+            stamp_supervolcano(&mut f, &mut vf, N, N, &s, MPU, 2.0, false, years, false);
             // The centre (between the resurgent domes) and a cell on the inner wall (q 0.8, across the long axis).
             (f[100 * N + 100] as f64, f[117 * N + 100] as f64, f)
         };
@@ -1559,7 +1570,7 @@ mod tests {
             let (was, want) = (build(stamped_shape(&row).unwrap(), false), build(edifice_shape(EdificeKind::Strato), true));
             let mut field: Vec<f32> = (0..GW * GH).map(|i| (0.3 + at(&was, i % GW, i / GW)) as f32).collect();
             let mut rows = vec![row];
-            assert_eq!(reprofile_calderas(GW, GH, &mut field, &mut rows, KPC, 2.0, true).calderas, 1);
+            assert_eq!(reprofile_calderas(GW, GH, &mut field, &mut rows, KPC, 2.0, true, false).calderas, 1);
             for (i, &h) in field.iter().enumerate() {
                 let (x, y) = (i % GW, i / GW);
                 // Off the resurgent dome (0.6 of the floor's 0.11): the aged caldera exactly.
@@ -1589,11 +1600,11 @@ mod tests {
         }
         let maar = PlacedEdifice { crater: Some((0.3 / MAAR_OUTER, 1.0 / MAAR_OUTER)), ..ed(EdificeKind::Maar, VolcanicSetting::Rift, 20.0, 48.0, 48.0, 6.0) };
         let mut fm = f.clone();
-        let r = crate::edifice_pits::dry_active_craters(GW, GH, false, &mut fm, SEA, &[maar]);
+        let r = crate::edifice_pits::dry_active_craters(GW, GH, false, false, &mut fm, SEA, &[maar]);
         assert_eq!((r.craters, fm == f), (0, true), "an active maar is not dried");
         let cone = ed(EdificeKind::Cinder, VolcanicSetting::Rift, 20.0, 48.0, 48.0, 6.0);
         let mut fc = f.clone();
-        crate::edifice_pits::dry_active_craters(GW, GH, false, &mut fc, SEA, &[cone]);
+        crate::edifice_pits::dry_active_craters(GW, GH, false, false, &mut fc, SEA, &[cone]);
         assert_ne!(fc, f, "control: an active cone's pit is dried");
     }
 
@@ -1720,7 +1731,7 @@ mod tests {
         let stamp = |sc: bool| {
             let mut f = vec![0.6f32; N * N];
             let mut vf = vec![0.0f32; N * N];
-            stamp_supervolcano(&mut f, &mut vf, N, N, &s, MPU, 2.0, sc, None);
+            stamp_supervolcano(&mut f, &mut vf, N, N, &s, MPU, 2.0, sc, None, false);
             f
         };
         let (plain, sc) = (stamp(false), stamp(true));
