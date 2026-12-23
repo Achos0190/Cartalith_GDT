@@ -1,0 +1,5 @@
+files touched: ['crates/cartalith-engine/src/lib.rs', 'crates/cartalith-engine/src/stages/late.rs', 'crates/cartalith-engine/src/stages/mod.rs', 'crates/cartalith-engine/src/stages/relief.rs', 'crates/cartalith-engine/src/tails.rs', 'crates/cartalith-engine/tests/engine_it/caldera_sea.rs', 'crates/cartalith-engine/tests/engine_it/main.rs', 'crates/cartalith-engine/tests/stage_graph.rs', 'crates/cartalith-engine/tests/stage_graph.txt', 'crates/cartalith-terrain/src/volcano_kinds.rs']
+warnings or errors in those files: 7
+on a line the branch added: 0
+
+exit 0
