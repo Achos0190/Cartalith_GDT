@@ -368,15 +368,14 @@ impl WorldGen {
         let bridge = self.labels.as_mut().expect("checked above");
         bridge.remember_pins(&candidates, &tids);
         bridge.ranges = ranges.iter().zip(range_lines).map(|(r, line)| ((r.x, r.y), line)).collect();
-        if let Some(w) = water.as_deref().filter(|w| w.len() == gw * gh) {
-            bridge.follow_lakes(&candidates, w, (gw, gh), wrap, style.as_ref());
-        }
+        bridge.note_lakes(&candidates, water, (gw, gh), wrap, style.as_ref());
+        bridge.settle_lakes();
         bridge.place(&candidates);
-        bridge.share_lake_names();
         // LM-5 (scope risk 4): a lock whose label this run no longer holds (renamed, its feature gone) is dropped and
         // counted, never left to pin a label that does not exist. River names are not lockable, so the run's own rows,
         // the pin names and the hand labels are every key a lock can name.
-        let live: std::collections::HashSet<String> = bridge.manager_rows().into_iter().map(|r| r.key).collect();
+        // A lake's lock is kept: it holds again when its lake, or its name style, is back (OG-11d).
+        let live: std::collections::HashSet<String> = bridge.manager_rows().into_iter().map(|r| r.key).chain(bridge.lake_locks()).collect();
         let locks_dropped = bridge.style.prune_locks(&live) as i64;
         let g = bridge.generated.as_ref().expect("placed above");
         let classes: Array<VarDictionary> = g.counts.iter().map(count_dict).collect();
@@ -467,12 +466,12 @@ impl WorldGen {
                     // `edited`: the user has changed this generated label (an override exists), so the shell's live cull
                     // treats it as placed by hand and never suppresses it (owner report 2026-11-28: a moved or resized name
                     // vanished under a heavier one after reopening).
-                    d.set("edited", bridge.overrides.contains_key(&k));
+                    d.set("edited", bridge.edit_of(&k).is_some());
                     d.set("key", k.as_str());
                     let rs = bridge.row_style(kind, lb, Some(bridge.auto_base(&k).unwrap_or(lb)));
                     super::style_api::put_row_style(&mut d, &rs, &lb.name);
                     // LM-5: a locked row stands where it stood when its category was locked, placed as by hand.
-                    if let Some(&(x, y)) = bridge.style.locks.get(&k) {
+                    if let Some((x, y)) = bridge.lock_of(&k) {
                         d.set("x", x);
                         d.set("y", y);
                         d.set("locked", true);

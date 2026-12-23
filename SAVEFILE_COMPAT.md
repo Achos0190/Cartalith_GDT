@@ -2378,9 +2378,14 @@ planet are counted over its date line, so that a lake there is one lake with one
 their names follow from that count, and `auto_overrides` (the user's edits of them) are keyed `class|generated name|x|y`.
 Written only for a planet and only when `true`; a planet with it writes this document even when it holds nothing else.
 **Absent means the older count**, a lake for each side: a reader MUST keep it, so that the names stay as they were, until the
-world is generated again or turned. A reader that does not know the member loses no edit: this implementation files an edit
-whose key no longer matches under the label of the lake it stands on (`label_bridge/lake.rs`), and keeps it when that lake
-is gone.
+world is generated again or turned. A reader that does not know the member loses no edit.
+
+The key of an edit in `auto_overrides`, and of a lake's lock in `style.locks`, is its **origin**: the label the user gave it
+to. A writer MUST NOT file it anew when the label is called otherwise or its lake is gone. This implementation shows a lake's
+edit on the label of the lake its origin stands on (`label_bridge/lake.rs`), and lists it as waiting while there is none or
+another edit has that label. `quiet` (optional, `[x, y]`; added with it) on an edit: the user reset the label at that point
+while this edit waited on the same lake, so it waits on while its origin and the point are on one lake. Omitted when not
+set; a reader that drops it shows the edit there again and loses nothing.
 
 ### 11.2 `annotations/icons.json`
 

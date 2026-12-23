@@ -96,7 +96,7 @@ use crate::selection::{SelectMode, SelectionSet};
 /// a new file, `label_bridge/generate.rs`, declared here.
 mod generate;
 
-/// OG-11d: the edits of generated lake labels follow their lake by its place, and a lake over the date line has one name.
+/// OG-11d: the edits of generated lake labels stay with the lake they were given to, and a lake over the date line has one name.
 mod lake;
 
 /// The map context request's read-only pick (`label_pick_all`) —
@@ -259,6 +259,9 @@ pub struct LabelBridge {
     /// older project, which keeps the lake names it had until then. Saved as `LabelsDoc::joined_lakes`. Means nothing on a
     /// region.
     pub joined_lakes: bool,
+    /// OG-11d: the lakes of the last labelling run and which edit each of their labels shows ([`lake`]). Worked out, never
+    /// saved; `None` before a run and when the run named no lakes.
+    lakes: Option<lake::Lakes>,
 }
 
 /// One user edit over a generated label: the edited copy and whether it is hidden. See [`LabelBridge::overrides`].
@@ -268,6 +271,9 @@ pub struct AutoOverride {
     pub label: MapLabel,
     /// Hidden labels are neither drawn nor picked, and stay listed so they can be shown again.
     pub hidden: bool,
+    /// OG-11d, lake labels only: the user reset the label at this point while this edit waited on the same lake. While its
+    /// origin and the point are on one lake the edit waits on, so that Reset holds. `None` for every other edit.
+    pub quiet: Option<(f64, f64)>,
 }
 
 /// The identity of a generated label across regenerates: class, name and cell of the **generated** label. Two
@@ -307,6 +313,7 @@ impl LabelBridge {
             river_pts: Default::default(),
             style: Default::default(),
             joined_lakes: true,
+            lakes: None,
         }
     }
 
@@ -315,6 +322,7 @@ impl LabelBridge {
     /// and the next labelling run makes the new one's.
     pub fn forget_generated(&mut self) {
         self.generated = None;
+        self.lakes = None;
         self.pins.clear();
         self.rivers.clear();
         self.ranges.clear();
@@ -336,6 +344,7 @@ impl LabelBridge {
         for (_, lb) in self.pins.iter_mut() {
             lb.size = ty[lb.class.index()].size;
         }
+        self.restamp_lakes();
     }
 
     /// Run the generated pass over already-swept candidates and retain the
@@ -426,9 +435,14 @@ impl LabelBridge {
     /// A pin-name row at `(x, y)`, stamped as `generate_labels` stamps a kept settlement-class label (the class's
     /// typography and the run's size mode), so a culled settlement's row and a kept one's are the same label.
     fn pin_label(&self, x: f64, y: f64, name: String, weight: f64) -> MapLabel {
-        let ty = self.typography[LabelClass::Settlement.index()];
+        self.stamped(LabelClass::Settlement, x, y, name, weight)
+    }
+
+    /// A row of `class` as `generate_labels` stamps a kept one.
+    fn stamped(&self, class: LabelClass, x: f64, y: f64, name: String, weight: f64) -> MapLabel {
+        let ty = self.typography[class.index()];
         let mut lb = MapLabel::new(x, y, name);
-        lb.class = LabelClass::Settlement;
+        lb.class = class;
         lb.size = ty.size;
         lb.size_mode = self.gen_settings.size_mode;
         lb.color = Some(ty.ink.to_string());
@@ -538,6 +552,7 @@ impl LabelBridge {
     /// Drop the generated run. Call when the world moves underneath it, so the
     /// panel reads `--` rather than counts from a world that no longer exists.
     pub fn invalidate_generated(&mut self) {
+        self.lakes = None;
         self.generated = None;
     }
 
@@ -584,7 +599,7 @@ impl LabelBridge {
     fn auto_gen(&self) -> impl Iterator<Item = (String, &MapLabel, bool)> {
         self.generated.iter().flat_map(|g| g.labels.iter()).map(|g| {
             let key = auto_key(g);
-            match self.overrides.get(&key) {
+            match self.edit_of(&key) {
                 Some(o) => (key, &o.label, o.hidden),
                 None => (key, g, false),
             }
@@ -612,21 +627,25 @@ impl LabelBridge {
 
     /// The editable copy for `key`: the existing override, or a fresh one cloned from the generated label.
     /// `None` when the current run does not hold `key` (a stale key must not invent an override).
+    /// After writing through it, call [`Self::settle_lakes`]: a lake label shows the settled edit, not the stored one. A
+    /// lake's name is changed by [`Self::rename_lake`], not here.
     pub fn auto_edit(&mut self, key: &str) -> Option<&mut AutoOverride> {
+        if self.is_lake_label(key) {
+            return self.lake_edit(key);
+        }
         if !self.overrides.contains_key(key) {
             let base = self.auto_base(key)?.clone();
-            self.overrides.insert(key.to_string(), AutoOverride { label: base, hidden: false });
+            self.overrides.insert(key.to_string(), AutoOverride { label: base, hidden: false, quiet: None });
         }
         self.overrides.get_mut(key)
     }
 
     /// Drops the override for `key` (the label returns to its generated look); `false` if there was none.
     pub fn auto_reset(&mut self, key: &str) -> bool {
-        let Some(o) = self.overrides.remove(key) else { return false };
-        if let Some(name) = self.auto_base(key).map(|b| b.name.clone()) {
-            self.name_other_parts(key, &o.label.name, &name);
+        if self.is_lake_label(key) {
+            return self.reset_lake(key);
         }
-        true
+        self.overrides.remove(key).is_some()
     }
 
     /// Drops `key`'s override when it no longer says anything: the label is shown and equal, field for field, to the
@@ -637,6 +656,9 @@ impl LabelBridge {
     /// override whose label differs from the generated one in any field, or the override of a key the current run does
     /// not hold (its base is unknown here, so it is kept for the run that has it).
     pub fn auto_prune(&mut self, key: &str) -> bool {
+        if self.is_lake_label(key) {
+            return self.prune_lake(key);
+        }
         let says_nothing = match (self.overrides.get(key), self.auto_base(key)) {
             (Some(o), Some(base)) => !o.hidden && o.label == *base,
             _ => false,
@@ -1064,12 +1086,13 @@ impl LabelBridge {
                     lb.hidden = hidden;
                     n += 1;
                 }
-            } else if (hidden || self.overrides.contains_key(k.as_str()))
+            } else if (hidden || self.edit_of(k).is_some())
                 && let Some(o) = self.auto_edit(k)
                 && o.hidden != hidden
             {
                 o.hidden = hidden;
                 n += 1;
+                self.settle_lakes();
                 if !hidden {
                     self.auto_prune(k);
                 }
@@ -1102,7 +1125,7 @@ impl LabelBridge {
     /// The generated row `base` (key `key`) as it should look: `(the override's label, its hidden flag, true)` when the user
     /// has one, `(base, false, false)` otherwise. The rule [`Self::auto_all`] applies, for one row.
     fn shown_over<'s>(&'s self, key: &str, base: &'s MapLabel) -> (&'s MapLabel, bool, bool) {
-        match self.overrides.get(key) {
+        match self.edit_of(key) {
             Some(o) => (&o.label, o.hidden, true),
             None => (base, false, false),
         }

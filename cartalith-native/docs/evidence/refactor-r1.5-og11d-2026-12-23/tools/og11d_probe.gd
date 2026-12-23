@@ -91,6 +91,7 @@ func make(dir: String) -> void:
 		by_size.erase(p[1])
 		var small: Array = by_size.slice(-4)
 		step("rename the east half", bool(g.auto_label_set(l[p[1]]["key"], {"text": "Sea of Glass"})["ok"]))
+		step("size the west half's label", bool(g.auto_label_set(l[p[0]]["key"], {"size": 40.0})["ok"]))
 		step("rename a lake", bool(g.auto_label_set(l[small[0]]["key"], {"text": "Mine"})["ok"]))
 		step("hide a lake", bool(g.auto_label_set(l[small[1]]["key"], {"hidden": true})["ok"]))
 		step("move a lake's label", bool(g.auto_label_set(l[small[2]]["key"], {"x": 100.25, "y": 100.75})["ok"]))
@@ -140,11 +141,14 @@ func check(dir: String) -> void:
 	var turned := func(k: String) -> String: return "%.2f|%s" % [fposmod(float(k.get_slice("|", 0)) - off, GW), k.get_slice("|", 1)]
 	var after := lakes(g)
 	edits("turned by %d" % off, after, was, turned)
+	var waits := func() -> int: return g.regenerate_unfitted().filter(func(r): return r["kind"] == "label").size()
+	step("turned: the other half's edit is in the waiting list", waits.call() == 1, g.regenerate_unfitted())
 	step("turned: the lake is whole and has the user's name", after.values().filter(func(r): return r["text"] == "Sea of Glass").size() == 1)
 	g.regenerate_sized(g.get_seed(), g.get_map_width_km(), GW, GH)
 	l = lakes(g)
 	edits("turned and generated again", l, was, turned)
 	step("turned and generated again: the same labels as after the turn", texts(l) == texts(after))
+	step("turned and generated again: the same edit waits", waits.call() == 1)
 
 	# A new planet of this build: one name, a rename on both sides, one undo, turning renames nothing.
 	g = planet(int(was["seed"]))

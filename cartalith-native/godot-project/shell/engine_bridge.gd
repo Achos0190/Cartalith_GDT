@@ -7867,7 +7867,9 @@ func label_class_table() -> Dictionary:
 func labels_generate(options: Dictionary) -> Dictionary:
 	if not _has("labels_generate"):
 		return {}
-	return world_gen.labels_generate(options)
+	var out: Dictionary = world_gen.labels_generate(options)
+	waiting_changed.emit()   ## which edits of lake labels have no place is known only now
+	return out
 
 ## Drops the generated label run (`WorldGen.labels_clear_generated`), leaving hand-placed labels alone. `true` when it
 ## was called; `false` while `generating` (the worker holds `WorldGen`) or on an extension without the binding, in which

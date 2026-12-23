@@ -159,6 +159,26 @@ impl Turn {
         (c.road_edges, c.trade_balances, c.explanations) = Default::default();
     }
 
+    /// Turns the labels: those placed by hand, and the edits, locks and resets of generated ones, each with its key.
+    pub fn labels(self, e: &mut crate::label_bridge::LabelBridge) {
+        // The last labelling run's own labels name the layer that is off the map; the next run makes new ones.
+        e.forget_generated();
+        // Lakes counted over the date line keep their names at every turn; the older count renamed them (OG-11d).
+        e.joined_lakes = true;
+        e.labels.iter_mut().for_each(|l| l.x = self.x(l.x));
+        rekey(&mut e.overrides, |k, o| {
+            o.label.x = self.x(o.label.x);
+            if let Some(q) = o.quiet.as_mut() {
+                q.0 = self.x(q.0);
+            }
+            self.label_key(k)
+        });
+        rekey(&mut e.style.locks, |k, at| {
+            at.0 = self.x(at.0);
+            self.label_key(k)
+        });
+    }
+
     /// `auto_key` of a generated label (`class|name|x|y`) after the turn; a key of another form as it is.
     fn label_key(self, key: &str) -> String {
         let mut p = key.rsplitn(3, '|');
@@ -260,19 +280,7 @@ impl WorldGen {
         let mut out = Vec::new();
         let filed = self.mark_note_ids();
         if let Some(e) = self.labels.as_mut() {
-            // The last labelling run's own labels name the layer that is off the map; the next run makes new ones.
-            e.forget_generated();
-            // Lakes counted over the date line keep their names at every turn; the older count renamed them (OG-11d).
-            e.joined_lakes = true;
-            e.labels.iter_mut().for_each(|l| l.x = t.x(l.x));
-            rekey(&mut e.overrides, |k, o| {
-                o.label.x = t.x(o.label.x);
-                t.label_key(k)
-            });
-            rekey(&mut e.style.locks, |k, at| {
-                at.0 = t.x(at.0);
-                t.label_key(k)
-            });
+            t.labels(e);
         }
         self.icons.iter_mut().flat_map(|e| e.icons.iter_mut()).for_each(|c| c.x = t.x(c.x));
         self.pois.iter_mut().for_each(|q| q.x = t.x(q.x));

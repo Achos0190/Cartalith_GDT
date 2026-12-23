@@ -732,13 +732,23 @@ impl WorldGen {
         out
     }
 
+    /// The user's edits of lake labels that no label shows (OG-11d). Nothing before a labelling run.
+    fn waiting_lakes(&self) -> Vec<Flag> {
+        let all = self.labels.iter().flat_map(|l| l.waiting_lake_edits());
+        all.map(|(key, name, here)| {
+            let why = if here { "its lake's label has another change of yours here, or was reset" } else { "the lake it names is not on this world" };
+            Flag::stored("label", key, name, format!("{why}; the change is kept"))
+        })
+        .collect()
+    }
+
     /// The user's edits of generated labels and landmarks that match nothing the last labelling run or landmark pass
     /// made. Nothing before such a run: the question has no answer yet.
     fn regen_unmatched_edits(&self) -> Vec<Flag> {
         let mut out = Vec::new();
         if let Some(l) = self.labels.as_ref().filter(|l| l.generated.is_some()) {
             let there: HashSet<String> = l.auto_all().map(|(key, ..)| key).collect();
-            for (key, o) in l.overrides.iter().filter(|(key, _)| !there.contains(*key)) {
+            for (key, o) in l.overrides.iter().filter(|(key, _)| !there.contains(*key) && !l.is_lake_edit(key)) {
                 out.push(Flag::stored("label", key, &o.label.name, "the label it changes is not on this world; the change is kept"));
             }
         }
@@ -967,17 +977,21 @@ impl WorldGen {
     /// `[{kind, id, name, reason, stored, x, y}]`, `id` and `name` left out when there is none; `x`, `y`, the
     /// cell where it stood, only on a `place`. `stored` true is an item that is still saved with the project; false is an
     /// edit of the ground that is gone. Empty when everything fitted. For a
-    /// project just opened it holds the settlement edits that wait in the file; nothing for any other world.
+    /// project just opened it holds the settlement edits that wait in the file; for any world, the edits of lake
+    /// labels that no label shows, "Center landmasses" included (OG-11d).
     ///
     /// Edits of generated labels, landmark names and notes on landmarks join the list only after the next labelling run
     /// and landmark pass, so ask again after those.
     #[func]
     fn regenerate_unfitted(&self) -> Array<VarDictionary> {
         if !self.regen_report.ran {
-            return flag_rows(&self.civ.as_ref().map(|c| rk::waiting_rows(&c.places)).unwrap_or_default());
+            let mut rows = self.civ.as_ref().map(|c| rk::waiting_rows(&c.places)).unwrap_or_default();
+            rows.extend(self.waiting_lakes());
+            return flag_rows(&rows);
         }
         let mut rows = self.missing_rows();
         rows.extend(self.regen_report.flags.iter().cloned());
+        rows.extend(self.waiting_lakes());
         rows.extend(self.regen_unmatched_edits());
         flag_rows(&rows)
     }

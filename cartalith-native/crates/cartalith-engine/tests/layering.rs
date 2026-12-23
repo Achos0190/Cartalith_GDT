@@ -1049,11 +1049,13 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("knowledge_service.rs", 404),
     // 2771 + 11: R1.5 FX-08a (as `regen_keep.rs`).
     // +14: R1.5 OG-11d (as `label_bridge/lake.rs`).
-    ("label_bridge.rs", 2796),
+    // +23: R1.5 OG-11d (as `label_bridge/lake.rs`).
+    ("label_bridge.rs", 2819),
     ("label_bridge/auto.rs", 2),
     ("label_bridge/generate.rs", 154),
     // R1.5 OG-11d (REFACTOR_PLAN.md): the edits of generated lake labels follow their lake; they act on `LabelBridge`, which is here.
-    ("label_bridge/lake.rs", 279),
+    // +439: R1.5 OG-11d (as `label_bridge/lake.rs`).
+    ("label_bridge/lake.rs", 718),
     ("label_bridge/line.rs", 13),
     ("label_bridge/manager.rs", 15),
     ("label_bridge/pick.rs", 2),
@@ -1111,7 +1113,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 15: R1.5 C-8 (as `lib.rs`): its member in the project file, and a test's view of that document. (Its own pin said + 10: five lines of
     // headroom under the pin of its branch, which the exact count of SW-1 had taken up.)
     // +5: R1.5 OG-11d (as `label_bridge/lake.rs`).
-    ("project_bridge.rs", 10569),
+    // +39: R1.5 OG-11d (as `label_bridge/lake.rs`).
+    ("project_bridge.rs", 10608),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
@@ -1124,7 +1127,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 758 + 1: R1.5 FX-08c: its check.
     ("regen_keep_tests.rs", 759),
     // 0 + 329: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
-    ("regen_turn.rs", 329),
+    // +20: R1.5 OG-11d (as `label_bridge/lake.rs`).
+    ("regen_turn.rs", 349),
     ("region_edit_bridge.rs", 39),
     // 16764 + 47: R1.5, the rich palette of Natural Vibrant (Ruling LC item 46).
     // 16811 + 60: R1.5, its sea by metres (item 47).
