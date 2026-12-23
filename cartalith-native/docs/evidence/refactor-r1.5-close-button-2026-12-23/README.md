@@ -94,7 +94,7 @@ phone, `busysync`, `menuwire`, `asstfix` phone, `popdlg`, `regenflow` desktop an
 pop-out would shut with its question unanswered. What should happen there is a choice, so it is not done.
 
 **Runs** (`logs/after_check_*.txt`). `_closebutton_probe.gd` on three forms: `world`, `welcome`, `welcome_alt`, `busy`, `busy_exit`, `first_run`, `save`, all green on
-the final code; `export` green one build earlier (the exit then waited two frames more; the question is the same code). 7 mutants in 8 runs, all killed. A card covers the whole
+the final code; `export` green one build earlier (the exit then waited two frames more; the question is the same code). 6 mutants in 7 runs, all killed. A card covers the whole
 map on the phone, so the wheel is tried on the desktop and the tablet only. Neighbouring probes, 15 cells: the same red lines as before, nothing new; the picture check in
 `busysync` is green with its new expectation.
 
