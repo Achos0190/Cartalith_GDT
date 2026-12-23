@@ -33,7 +33,9 @@ read *before* porting, not after.
 or `hypot` may round differently on Windows and Android, and `cartalith-jsmath` is our own code, so one seed gives one world on
 every device. A call that shapes a world therefore takes a helper even where it ports no reference line (`REFACTOR_PLAN.md`
 FX-10b, FX-10c). The list for `sin`, `cos`, `atan2`, `log`, `log10` and `acos`, with those that have no helper (`pow`, `tan`, `log2`), is
-`cartalith-native/docs/evidence/refactor-r1.5-fx10c-2026-12-22/README.md`.
+`cartalith-native/docs/evidence/refactor-r1.5-fx10c-2026-12-22/README.md`. All three have one since then. **2026-12-23 (FX-10d):**
+every crate is held to it by `cartalith-jsmath/tests/std_maths_ban.rs`; what may stay on the platform's maths is listed there with its
+reason. Shaders are not covered: a world made on the graphics card still depends on the card.
 
 ---
 

@@ -1,24 +1,35 @@
-//! **No platform maths in world-shaping code** (`REFACTOR_PLAN.md` FX-10b/c, Ruling LE, 2026-12-22).
+//! **No platform maths in world-shaping code** (`REFACTOR_PLAN.md` FX-10b/c/d, Ruling LE, 2026-12-22 and -23).
 //!
 //! One seed must give one world on every device. `f64::sin`, `exp`, `hypot`, `powf` and their kind call the
 //! platform's C library, and Windows and Android round them differently; `cartalith-jsmath` is our own code and
-//! gives the same bits everywhere. This test reads the sources of the crates in [`CRATES`] and fails on every std
-//! call of [`BANNED`] that [`ALLOWED`] does not name with a reason.
+//! gives the same bits everywhere. This test reads the sources of **every crate** in `crates/` and fails on every std
+//! call of [`BANNED`] that [`ALLOWED`] does not name with a reason. A new crate is held to it from its first day.
 //!
-//! **To extend it** to another crate: add its folder to [`CRATES`], run the test, and switch or allow-list what it
-//! prints. An entry of [`ALLOWED`] that no longer matches a call is an error too, so the list only shrinks.
+//! An entry of [`ALLOWED`] that no longer matches a call is an error too, so the list only shrinks.
 //!
 //! **Not banned:** `sqrt`, `mul_add`, `abs`, `floor`, `%` (IEEE-754 fixes their result), `to_radians` and
 //! `to_degrees` (one multiplication), and `powi` (a fixed chain of multiplications in rustc's own runtime).
+//!
+//! **Not covered: the shaders** (`.wgsl`, `.gdshader`). A graphics card's `sin`, `exp` and `pow` differ from card to
+//! card and no helper of ours can fix that, so a world made on the GPU still depends on the device.
+//!
+//! **What still gets past it.** It reads words, not types: a macro that is handed the function's name
+//! (`m!(x, sin)`), an import under another name (`use libm::sin as s;` is seen, a glob import is not), and a crate
+//! outside `crates/`. The other forms of the check of 2026-12-22 are closed: spaces, line breaks and comments inside a
+//! call, `<f64>::sin`, a type alias, `libm::sin`, a second function with an allowed name, a file merely *called*
+//! `*_tests.rs`.
 //!
 //! **Must never:** pass because it read nothing ([`the_scan_reads_every_crate`]), or accept an entry without a reason.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-/// The crate folders held to the rule. Still to come: `cartalith-terrain`, `-erosion`, `-engine`, `-godot`, and
-/// `-urban`, `-spatial`, `-noise` (FX-10b/c, second half).
-const CRATES: &[&str] = &["cartalith-climate", "cartalith-hydrology", "cartalith-civ", "cartalith-assets"];
+/// Crates that shape a world and must therefore be seen calling the helpers, or the scan read the wrong files
+/// ([`the_scan_reads_every_crate`]).
+const WORLD_CRATES: &[&str] = &[
+    "cartalith-climate", "cartalith-hydrology", "cartalith-civ", "cartalith-assets", "cartalith-urban", "cartalith-terrain", "cartalith-erosion",
+    "cartalith-engine", "cartalith-spatial", "cartalith-gpu", "cartalith-godot",
+];
 
 /// The `f64`/`f32` methods whose result the platform's library decides.
 const BANNED: &[&str] = &[
@@ -26,20 +37,59 @@ const BANNED: &[&str] = &[
     "exp2", "exp_m1", "ln", "ln_1p", "log", "log2", "log10", "powf", "hypot", "cbrt",
 ];
 
-/// Calls that may stay: `(file, function, reason)`. The function is the nearest `fn` above the call; the entry covers
-/// every banned call inside it. The reason must say why the result never reaches a world, a town layout or a save.
-const ALLOWED: &[(&str, &str, &str)] = &[
-    ("cartalith-civ/src/labels.rs", "arc_label_layout", "draw only: where a bowed label's glyphs are painted; the label stores its bow, not the glyphs"),
-    ("cartalith-civ/src/labels.rs", "line_label_layouts", "draw only: which stretch of a line a label is painted along, worked out again for every frame"),
-    ("cartalith-civ/src/labels.rs", "distance_to_line", "draw only: a helper of `place_along`"),
-    ("cartalith-civ/src/labels.rs", "cumulative", "draw only: a helper of `line_label_layouts`"),
-    ("cartalith-civ/src/labels.rs", "place_along", "draw only: glyph places and angles along a line, never stored"),
-    ("cartalith-civ/src/way_audit.rs", "sample_way", "measurement only: the audit reads drawn roads for tests and censuses; nothing generates from it"),
-    ("cartalith-civ/src/way_audit.rs", "near", "measurement only: the audit reads drawn roads for tests and censuses; nothing generates from it"),
-    ("cartalith-civ/src/way_audit.rs", "bundle_stretches_with", "measurement only: the audit reads drawn roads for tests and censuses; nothing generates from it"),
-    ("cartalith-civ/src/way_audit.rs", "nearest_other_way", "measurement only: the audit reads drawn roads for tests and censuses; nothing generates from it"),
-    ("cartalith-civ/src/way_audit.rs", "water_samples", "measurement only: the audit reads drawn roads for tests and censuses; nothing generates from it"),
-    ("cartalith-civ/src/way_audit.rs", "drawn_length", "measurement only: the audit reads drawn roads for tests and censuses; nothing generates from it"),
+/// Calls that may stay: `(file, functions, reason)`. A call's function is the nearest `fn` above it; an entry covers
+/// every banned call inside the functions it names, and `*` covers the whole file. The reason must say why the result
+/// never reaches a world, a town layout or a save, or, with the word LATER, what is still to be switched.
+const ALLOWED: &[(&str, &[&str], &str)] = &[
+    // The helpers themselves.
+    ("cartalith-jsmath/src/libm.rs", &["js_sin", "js_cos"], "only for an angle of 823 549 radians or more, which no caller passes"),
+    ("cartalith-jsmath/src/libm/pow.rs", &["js_tan"], "only for an angle of 823 549 radians or more, which no caller passes"),
+    // Civilisation.
+    ("cartalith-civ/src/labels.rs", &["arc_label_layout"], "draw only: where a bowed label's glyphs are painted; the label stores its bow, not the glyphs"),
+    ("cartalith-civ/src/labels.rs", &["line_label_layouts", "distance_to_line", "cumulative", "place_along"], "draw only: glyph places and angles along a line, worked out again for every frame"),
+    ("cartalith-civ/src/way_audit.rs", &["sample_way", "near", "bundle_stretches_with", "nearest_other_way", "water_samples", "drawn_length"], "measurement only: the audit reads drawn roads for tests and censuses; nothing generates from it"),
+    // Terrain.
+    ("cartalith-terrain/src/amplify.rs", &["*"], "LATER: the detail between the grid's cells, which a cut-out region is made from; the map-look lane is changing this file"),
+    ("cartalith-terrain/src/edifice_furrows.rs", &["edifice_furrow_at"], "draw only: the furrows a close-up tile shows on a volcano; the land keeps its own heights"),
+    ("cartalith-terrain/src/tile_render.rs", &["render_height_tile_rgba", "shade_tile"], "draw only: the direction of the light over a tile's picture"),
+    // Engine.
+    ("cartalith-engine/src/continuous_lod.rs", &["entry_gain", "boost_level"], "draw only: which level of map tiles is shown, and how it fades in"),
+    ("cartalith-engine/src/importance.rs", &["clipped_length"], "draw only: in which order map tiles of one level are made"),
+    // Spatial.
+    ("cartalith-spatial/src/colour_paint.rs", &["prepare", "covers_bucket"], "draw only: how a stored colour mark is painted; the mark keeps its own points"),
+    ("cartalith-spatial/src/colour_paint/material.rs", &["*"], "draw only: the colours inside a stored lava mark"),
+    ("cartalith-spatial/src/pyramid.rs", &["pyramid_level_for_zoom"], "draw only: which level of map tiles fits the zoom"),
+    // Texts: the assistant and the search.
+    ("cartalith-knowledge/src/bm25.rs", &["idf"], "talk only: how rare a word is, for the order of search results"),
+    ("cartalith-llm/src/action_tools.rs", &["ranked"], "talk only: the order in which the assistant is shown its actions"),
+    ("cartalith-llm/src/edit_actions.rs", &["axis_words"], "talk only: a compass word in a sentence"),
+    ("cartalith-llm/src/grounding.rs", &["check"], "talk only: whether a number in an answer is a rounded one"),
+    ("cartalith-llm/src/place_facts.rs", &["bearing", "distance_km", "sample_points", "select_neighbours", "survey", "river_distance_km", "landmarks"], "talk only: distances and directions the assistant reads out about a place"),
+    // The app.
+    ("cartalith-godot/src/render.rs", &["*"], "draw only, with one LATER: `keep_maar_lakes` decides which cells of a crater are lake, and towns read that; the map-look lane is changing this file"),
+    ("cartalith-godot/src/lod_bridge.rs", &["max_level_for_map", "continuous_level"], "draw only: which level of map tiles is shown"),
+    ("cartalith-godot/src/adjust.rs", &["levels_channel", "eotf", "oetf", "srgb_to_oklab", "hsl_oklch"], "draw only: colour adjustment of the picture"),
+    ("cartalith-godot/src/colour_import.rs", &["srgb_oetf"], "draw only: the colours of an imported picture"),
+    ("cartalith-godot/src/print_gamut.rs", &["linear_rgb", "srgb_eotf", "linear_srgb_to_lab", "ciede2000"], "draw only: which colours a printer can reach"),
+    ("cartalith-godot/src/print_sheet.rs", &["nice_floor", "ratio_text"], "draw only: the scale bar and the scale text of a printed sheet"),
+    ("cartalith-godot/src/export_raster.rs", &["file_model_scale", "jpeg_quality_factor"], "talk only: the expected size of an export file"),
+    ("cartalith-godot/src/info_tile.rs", &["synthesize_info_tile"], "draw only: the slope colours of an information layer"),
+    ("cartalith-godot/src/label_bridge.rs", &["handle_circles_scaled"], "draw only: where a selected label's handles are"),
+    ("cartalith-godot/src/lod_sweep.rs", &["linearize", "lstar_lut"], "measurement only: the lightness of drawn tiles"),
+    ("cartalith-godot/src/pack.rs", &["slope_at"], "draw only: where a map picture shows marsh icons"),
+    ("cartalith-godot/src/river_delta.rs", &["downhill", "grow", "delta_fans", "shape_of"], "draw only: the arms of a drawn delta; towns read the river without them (`bank_site::StrokeIndex`)"),
+    ("cartalith-godot/src/river_realism.rs", &["tone_order"], "draw only: the colour of a river by its rank"),
+    ("cartalith-godot/src/river_straight.rs", &["straight_stats", "comb_stats"], "measurement only: how straight drawn rivers are"),
+    ("cartalith-godot/src/river_stroke.rs", &["visible_share_at"], "draw only: how many rivers show at a zoom"),
+    ("cartalith-godot/src/rock_detail_bridge.rs", &["steepest"], "draw only: which spot a rock picture is taken of"),
+    ("cartalith-godot/src/valley_shade.rs", &["recut_run"], "draw only: the ground the light is worked out on; the land keeps its own heights"),
+    ("cartalith-godot/src/volcano_look.rs", &["from_hit", "trap_riser", "flow_px"], "draw only: the colours of volcanoes and lava"),
+    ("cartalith-godot/src/sample_bridge.rs", &["slope_at", "aspect_of_gradient", "boundary_dist_cells", "sample_cell", "flow_log_max", "flow_px", "slope_px", "aspect_px", "debug_raster_with"], "talk and draw only: the readout under the pointer and the information layers"),
+    ("cartalith-godot/src/measure_bridge.rs", &["section_profile", "sample_along", "vertical_measure", "chain_relief"], "talk only: the measuring tool's slopes and lengths over the ground"),
+    ("cartalith-godot/src/infra_tools_bridge.rs", &["compass_bearing"], "talk only: the direction the measuring tool shows"),
+    ("cartalith-godot/src/town_layout_bridge.rs", &["changed_share"], "talk only: the share of houses a new plan would change, shown before the user decides"),
+    ("cartalith-godot/src/town_measures.rs", &["bank_frontage", "footprint_over_parts"], "measurement only: town censuses; nothing generates from it"),
+    ("cartalith-godot/src/bank_site.rs", &["town_bank_census", "bank_census", "bank_snap_census"], "measurement only: censuses of towns beside rivers"),
 ];
 
 /// `text` with comments, string and char literals blanked, so only code is searched. Line breaks stay.
@@ -98,84 +148,163 @@ fn code_only(text: &str) -> String {
     out
 }
 
-/// Every banned call in one file's text outside `#[cfg(test)]` items: `(line, enclosing function, std function)`.
-fn banned_calls(text: &str) -> Vec<(usize, String, String)> {
-    let code = code_only(text);
-    let is_word = |ch: char| ch.is_alphanumeric() || ch == '_';
-    let (mut found, mut current) = (Vec::new(), String::from("(top level)"));
-    // Inside a test item: brace depth, and whether its first brace was seen.
-    let mut test: Option<(i32, bool)> = None;
-    for (n, line) in code.lines().enumerate() {
-        let t = line.trim_start();
-        if test.is_none() && (t.starts_with("#[cfg(test") || t.starts_with("#[cfg(all(test")) {
-            test = Some((0, false));
-        }
-        if let Some((depth, opened)) = test.as_mut() {
-            for ch in line.chars() {
-                match ch {
-                    '{' => (*depth, *opened) = (*depth + 1, true),
-                    '}' => *depth -= 1,
-                    _ => {}
+/// One word or sign of the code, with its line. A name is one token; `::` is one token; every other sign is its own.
+type Token = (usize, String);
+
+/// The code of `text` as tokens, comments and literals gone: line breaks and spaces no longer hide a call.
+fn tokens(text: &str) -> Vec<Token> {
+    let mut out: Vec<Token> = Vec::new();
+    for (n, line) in code_only(text).lines().enumerate() {
+        let mut it = line.chars().peekable();
+        while let Some(ch) = it.next() {
+            if ch.is_whitespace() {
+                continue;
+            }
+            let mut t = String::from(ch);
+            if ch.is_alphanumeric() || ch == '_' {
+                while let Some(&c) = it.peek().filter(|c| c.is_alphanumeric() || **c == '_') {
+                    t.push(c);
+                    it.next();
                 }
+            } else if ch == ':' && it.peek() == Some(&':') {
+                it.next();
+                t.push(':');
             }
-            if (*opened && *depth <= 0) || (!*opened && t.trim_end().ends_with(';')) {
-                test = None;
-            }
-            continue;
-        }
-        // `fn name`, as a word of its own.
-        for (at, _) in line.match_indices("fn ") {
-            if !line[..at].ends_with(is_word) {
-                let name: String = line[at + 3..].trim_start().chars().take_while(|&ch| is_word(ch)).collect();
-                if !name.is_empty() {
-                    current = name;
-                }
-            }
-        }
-        for f in BANNED {
-            // `x.sin()`, at a line start too, and the path form `f64::sin`.
-            let method = line.match_indices(&format!(".{f}(")).count();
-            let path = ["f64::", "f32::"]
-                .iter()
-                .flat_map(|p| {
-                    let needle = format!("{p}{f}");
-                    line.match_indices(&needle).map(|(at, m)| at + m.len()).collect::<Vec<_>>()
-                })
-                .filter(|&end| !line[end..].starts_with(is_word))
-                .count();
-            found.extend((0..method + path).map(|_| (n + 1, current.clone(), f.to_string())));
+            out.push((n + 1, t));
         }
     }
-    found
+    out
 }
 
-/// Every `.rs` file under `dir`, test files (`tests.rs`, `*_tests.rs`, a `tests` folder) left out.
+/// What the scan of one file finds.
+#[derive(Default)]
+struct Scan {
+    /// Every banned call outside `#[cfg(test)]` items: `(line, enclosing function, std function)`.
+    calls: Vec<(usize, String, String)>,
+    /// Every function outside those items, once per definition.
+    fns: Vec<String>,
+    /// The files of its test-only items (`#[cfg(test)] mod x;`, or an `include!` inside one), as `x` or as the path they name.
+    test_files: Vec<String>,
+}
+
+/// The index just past the item that starts at `i`: its closing brace or `;`, or the `,` that ends a field or an
+/// argument. Where it is in doubt it ends early, so code is read once too often and never hidden.
+fn item_end(t: &[Token], mut i: usize) -> usize {
+    const ITEMS: &[&str] = &["fn", "mod", "impl", "struct", "enum", "use", "const", "static", "trait", "type", "extern", "macro_rules"];
+    let (mut depth, mut item) = (0i32, false);
+    while i < t.len() {
+        let w = t[i].1.as_str();
+        item |= ITEMS.contains(&w);
+        match w {
+            "(" | "[" | "{" => depth += 1,
+            ")" | "]" | "}" => {
+                depth -= 1;
+                if depth < 0 {
+                    return i;
+                }
+                if depth == 0 && w == "}" {
+                    return i + 1;
+                }
+            }
+            ";" if depth == 0 => return i + 1,
+            "," if depth == 0 && !item => return i + 1,
+            _ => {}
+        }
+        i += 1;
+    }
+    i
+}
+
+/// Reads one file ([`Scan`]). A call is `.sin(` or any path that ends in `::sin`, whatever stands before it: `f64::sin`,
+/// `<f64>::sin`, an alias's `R::sin` and another crate's `libm::sin` alike.
+fn scan(text: &str) -> Scan {
+    let t = tokens(text);
+    let word = |i: usize| t.get(i).map_or("", |x| x.1.as_str());
+    let (mut out, mut current, mut i) = (Scan::default(), String::from("(top level)"), 0);
+    while i < t.len() {
+        if word(i) == "#" && word(i + 1) == "[" && word(i + 2) == "cfg" && (word(i + 4) == "test" || (word(i + 4) == "all" && word(i + 6) == "test")) {
+            // Past this attribute and any others, then past the item they stand on.
+            let mut k = i;
+            while word(k) == "#" {
+                let mut depth = 0;
+                k += 1;
+                loop {
+                    depth += i32::from(word(k) == "[") - i32::from(word(k) == "]");
+                    k += 1;
+                    if depth == 0 || k >= t.len() {
+                        break;
+                    }
+                }
+            }
+            let end = item_end(&t, k);
+            let first = (k..end).find(|&j| word(j) == "mod").filter(|&j| word(j + 2) == ";");
+            if let Some(j) = first {
+                // `#[path = "..."]` is a literal, so it is read off the text itself.
+                let lines: Vec<&str> = text.lines().collect();
+                let path = lines[t[i].0 - 1..t[j].0].iter().find_map(|l| l.split_once("#[path = \"")?.1.split_once('"'));
+                out.test_files.push(path.map_or_else(|| word(j + 1).to_string(), |(p, _)| p.to_string()));
+            }
+            // A file a test item `include!`s is a test file too.
+            for j in (k..end).filter(|&j| word(j) == "include" && word(j + 1) == "!") {
+                out.test_files.extend(text.lines().nth(t[j].0 - 1).and_then(|l| Some(l.split_once("include!(\"")?.1.split_once('"')?.0.to_string())));
+            }
+            i = end.max(i + 1);
+            continue;
+        }
+        if word(i) == "fn" && word(i + 1).starts_with(|c: char| c.is_alphabetic() || c == '_') {
+            current = word(i + 1).to_string();
+            out.fns.push(current.clone());
+            i += 2;
+            continue;
+        }
+        if BANNED.contains(&word(i)) && i > 0 && ((word(i - 1) == "." && word(i + 1) == "(") || word(i - 1) == "::") {
+            out.calls.push((t[i].0, current.clone(), word(i).to_string()));
+        }
+        i += 1;
+    }
+    out
+}
+
+/// Every `.rs` file under `dir`.
 fn sources(dir: &Path, out: &mut Vec<PathBuf>) {
     let mut entries: Vec<PathBuf> = std::fs::read_dir(dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display())).map(|e| e.unwrap().path()).collect();
     entries.sort();
     for p in entries {
-        let name = p.file_name().unwrap().to_string_lossy().into_owned();
         if p.is_dir() {
-            if name != "tests" {
-                sources(&p, out);
-            }
-        } else if name.ends_with(".rs") && name != "tests.rs" && !name.ends_with("_tests.rs") {
+            sources(&p, out);
+        } else if p.extension().is_some_and(|e| e == "rs") {
             out.push(p);
         }
     }
 }
 
-/// `(crate-relative path such as "cartalith-civ/src/lib.rs", text)` of every source file of one crate.
-fn crate_files(name: &str) -> Vec<(String, String)> {
+/// The crate folders, all of them.
+fn crates() -> Vec<String> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+    let mut names: Vec<String> = std::fs::read_dir(root).unwrap().map(|e| e.unwrap()).filter(|e| e.path().join("Cargo.toml").exists()).map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+    names.sort();
+    names
+}
+
+/// `(crate-relative path such as "cartalith-civ/src/lib.rs", its scan)` of every source file of one crate that is
+/// compiled into the library. A test-only file is known by the `#[cfg(test)]` on its `mod` line, not by its name.
+fn crate_files(name: &str) -> Vec<(String, Scan)> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf();
     let mut files = Vec::new();
     sources(&root.join(name).join("src"), &mut files);
-    files
-        .into_iter()
-        .map(|p| {
-            let rel = p.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/");
-            (rel, std::fs::read_to_string(&p).unwrap())
-        })
+    let all: Vec<(PathBuf, Scan)> = files.into_iter().map(|p| { let s = scan(&std::fs::read_to_string(&p).unwrap()); (p, s) }).collect();
+    let mut tests: Vec<PathBuf> = Vec::new();
+    for (p, s) in &all {
+        let dir = p.parent().unwrap();
+        // The folder of a file's own modules: its folder for `lib.rs` and `mod.rs`, else the folder of its name.
+        let own = if p.ends_with("lib.rs") || p.ends_with("mod.rs") || p.ends_with("main.rs") { dir.to_path_buf() } else { p.with_extension("") };
+        for m in &s.test_files {
+            tests.push(if m.ends_with(".rs") { dir.join(m) } else { own.join(m).with_extension("rs") });
+        }
+    }
+    all.into_iter()
+        .filter(|(p, _)| !tests.iter().any(|t| p == t || p.starts_with(t.with_extension(""))))
+        .map(|(p, s)| (p.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/"), s))
         .collect()
 }
 
@@ -183,14 +312,17 @@ fn crate_files(name: &str) -> Vec<(String, String)> {
 /// phone draws another coast.
 #[test]
 fn world_shaping_code_calls_no_platform_maths() {
-    let mut used = BTreeSet::new();
-    let mut bad = Vec::new();
-    for name in CRATES {
-        for (file, text) in crate_files(name) {
-            for (line, func, call) in banned_calls(&text) {
-                match ALLOWED.iter().position(|(f, g, _)| *f == file && *g == func) {
-                    Some(k) => {
-                        used.insert(k);
+    let (mut used, mut bad) = (BTreeSet::new(), Vec::new());
+    for name in crates() {
+        for (file, s) in crate_files(&name) {
+            for (line, func, call) in &s.calls {
+                match ALLOWED.iter().find_map(|(f, fns, _)| (*f == file).then(|| fns.iter().find(|g| **g == "*" || *g == func)).flatten()) {
+                    Some(g) => {
+                        used.insert((file.clone(), g.to_string()));
+                        // A second function of an allowed name would hide behind the first one's reason.
+                        if *g != "*" && s.fns.iter().filter(|x| x == g).count() > 1 {
+                            bad.push(format!("{file}:{line} [{func}] is allowed, but the file has more than one `fn {func}`"));
+                        }
                     }
                     None => bad.push(format!("{file}:{line} [{func}] std `{call}`")),
                 }
@@ -198,27 +330,46 @@ fn world_shaping_code_calls_no_platform_maths() {
         }
     }
     assert!(bad.is_empty(), "use the `cartalith_jsmath` helper, or add an ALLOWED entry with its reason:\n{}", bad.join("\n"));
-    let stale: Vec<_> = ALLOWED.iter().enumerate().filter(|(k, _)| !used.contains(k)).map(|(_, e)| e).collect();
+    let stale: Vec<_> = ALLOWED.iter().flat_map(|(f, fns, _)| fns.iter().map(move |g| (f.to_string(), g.to_string()))).filter(|k| !used.contains(k)).collect();
     assert!(stale.is_empty(), "ALLOWED entries that match no call any more, remove them: {stale:?}");
     assert!(ALLOWED.iter().all(|(_, _, why)| why.len() > 20), "every ALLOWED entry gives its reason");
 }
 
-/// Protects the test above from passing on nothing: each crate has files, and code with no std call left still has the
-/// helper calls that replaced them.
+/// Protects the test above from passing on nothing: every crate has files, and each one that shapes a world still has
+/// the helper calls that replaced the std ones.
 #[test]
 fn the_scan_reads_every_crate() {
-    for name in CRATES {
+    let all = crates();
+    assert!(WORLD_CRATES.iter().all(|w| all.iter().any(|c| c == w)), "a world crate is missing from {all:?}");
+    for name in &all {
         let files = crate_files(name);
-        assert!(files.iter().any(|(_, t)| code_only(t).contains("js_")), "{name}: no helper call seen in {} files", files.len());
+        assert!(!files.is_empty(), "{name}: no source file read");
+        if WORLD_CRATES.contains(&name.as_str()) {
+            let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+            assert!(files.iter().any(|(f, _)| code_only(&std::fs::read_to_string(root.join(f)).unwrap()).contains("js_")), "{name}: no helper call seen in {} files", files.len());
+        }
     }
 }
 
-/// Protects the scanner: it sees each call form, and nothing in comments, strings or test items.
+/// Protects the scanner: it sees each call form, the seven that once got past it included, and nothing in comments,
+/// strings or test items.
 #[test]
 fn the_scanner_sees_calls_and_only_calls() {
-    let hits = |s: &str| banned_calls(s).into_iter().map(|(l, f, c)| format!("{l}:{f}:{c}")).collect::<Vec<_>>();
+    let hits = |s: &str| scan(s).calls.into_iter().map(|(l, f, c)| format!("{l}:{f}:{c}")).collect::<Vec<_>>();
     assert_eq!(hits("fn a() {\n    x.sin() + y\n        .powf(2.0)\n}"), ["2:a:sin", "3:a:powf"]);
     assert_eq!(hits("fn b(v: &[f64]) { v.iter().map(|x| x.ln()); }\nfn c() { f64::exp(1.0); g(f32::hypot) }"), ["1:b:ln", "2:c:exp", "2:c:hypot"]);
-    assert_eq!(hits("// x.sin()\n/* x.cos() */ fn d() { p(\"x.exp()\", r#\"x.ln()\"#, '\"'); js_sin(x); x.sinc(); f64::expo(1.0); }"), Vec::<String>::new());
+    assert_eq!(hits("// x.sin()\n/* x.cos() */ fn d() { p(\"x.exp()\", r#\"x.ln()\"#, '\"'); js_sin(x); x.sinc(); f64::expo(1.0); y.log; }"), Vec::<String>::new());
     assert_eq!(hits("#[cfg(test)]\nmod tests {\n    fn t() { x.sin(); }\n}\nfn e<'a>(x: &'a f64) { x.cos(); }"), ["5:e:cos"]);
+    assert_eq!(hits("fn f() { <f64>::sin(x); x.cos (); f64 :: tan(x); R::exp(x); f64::\n// here\nln(x); libm::pow(x); libm::log2(x) }"), ["1:f:sin", "1:f:cos", "1:f:tan", "1:f:exp", "3:f:ln", "3:f:log2"]);
+    // A test-only field or argument hides itself and not what follows it.
+    assert_eq!(hits("fn g() { S { #[cfg(test)] a: x.sin(), b: x.cos() } }\n#[cfg(test)]\nuse z;\nfn h() { x.tan() }"), ["1:g:cos", "4:h:tan"]);
+}
+
+/// Protects the choice of files: only the `#[cfg(test)]` on its `mod` line makes a file a test file, and a second
+/// function of the same name is counted.
+#[test]
+fn a_test_file_is_known_by_its_mod_line_and_functions_are_counted() {
+    let s = scan("#[cfg(test)]\nmod a;\n#[cfg(test)]\n#[path = \"b_tests.rs\"]\nmod tests;\nmod c_tests;\n#[cfg(test)]\nmod d {\n mod e;\n include!(\"d/g.rs\"); }\nfn f() {}\nimpl X { fn f() {} }");
+    assert_eq!(s.test_files, ["a", "b_tests.rs", "d/g.rs"]);
+    assert_eq!(s.fns, ["f", "f"]);
 }
