@@ -1,0 +1,6 @@
+FLOW FAIL premise: 3 icon rows, each at its icon  -- [[(227.0, 72.0)], 3]
+FLOW FAIL steps of 2.50 s: at the same entry, the ring on the free map  -- [(19.0, 0.835526), (17.0, 0.554913), (67.5, 109.5), [P: (378.0, 174.0), S: (572.0, 536.0)]]
+FLOW FAIL steps of 0.45 s: at the same entry, the ring on the free map  -- [(19.0, 0.835526), (17.0, 0.554913), (67.5, 109.5), [P: (378.0, 174.0), S: (572.0, 536.0)]]
+FLOW FAIL steps of 0.12 s: at the same entry, the ring on the free map  -- [(19.0, 0.835526), (17.0, 0.554913), (67.5, 109.5), [P: (378.0, 174.0), S: (572.0, 536.0)]]
+FLOW FAIL steps of 0.00 s: at the same entry, the ring on the free map  -- [(19.0, 0.835526), (17.0, 0.554913), (67.5, 109.5), [P: (378.0, 174.0), S: (572.0, 536.0)]]
+FLOW RESULT 20 checks, 5 failed (tablet)

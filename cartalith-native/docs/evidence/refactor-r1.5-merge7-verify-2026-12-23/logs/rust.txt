@@ -1,0 +1,24 @@
+== bench
+DIGEST terrain=0ea1661af214cc3c civ=6d83c248aadf3130 settlements=45 ways=65 gpu_stages_used=[]
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1693 filtered out; finished in 24.82s
+== bench planet
+DIGEST terrain=05b8618c45fe2276 civ=7060ab11ee846eaa settlements=56 ways=90 gpu_stages_used=[]
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1693 filtered out; finished in 24.80s
+== world
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1693 filtered out; finished in 22.23s
+1979 /c/cw/m7/world_raw.txt
+== save
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.08s
+== has
+guards 722  funcs 960  unmatched 8
+context_module_registry
+context_panel_modules
+context_tabs
+context_window_back
+current_faction
+erode_defaults
+planner_in_window
+select_back
+has_func_join: OK (the unmatched set is exactly the expected one)
+has rc 0
+RUSTDONE

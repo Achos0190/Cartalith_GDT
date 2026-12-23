@@ -1,0 +1,4 @@
+FLOW note after Undo of the deletion: [(219.0, 47.0), (220.0, 47.0), (227.0, 72.0)], icons [(219.0, 47.0), (220.0, 47.0), (227.0, 72.0)]
+FLOW note ring after it (227.0, 72.0), chosen 'icon 2'
+FLOW note Undo of Clear all: [(219.0, 47.0), (220.0, 47.0), (227.0, 72.0)]
+FLOW RESULT 22 checks, 0 failed (tablet)

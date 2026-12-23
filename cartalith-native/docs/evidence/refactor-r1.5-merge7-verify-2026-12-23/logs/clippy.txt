@@ -1,0 +1,9 @@
+R0 1006 errors 0 now 1001 errors 0
++ 1 ('clippy::collapsible_if', 'this `_` statement can be collapsed')
++ 1 ('clippy::too_many_arguments', 'this function has too many arguments (9/7)')
++ 3 ('clippy::unnecessary_cast', 'casting to the same type is unnecessary (`_` -> `_`)')
+- 1 ('clippy::type_complexity', 'very complex type used. Consider factoring parts into `_` definitions')
+- 1 ('clippy::too_many_arguments', 'this function has too many arguments (8/7)')
+- 6 ('clippy::approx_constant', 'approximate value of `_` found')
+- 1 ('clippy::while_immutable_condition', 'variables in the condition are not mutated in the loop body')
+- 1 ('clippy::too_many_arguments', 'this function has too many arguments (13/7)')
