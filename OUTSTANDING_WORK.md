@@ -163,6 +163,7 @@ Evidence folders are under `cartalith-native/docs/evidence/`. These are not plan
 - **Parameter jitter (Ruling KL, owner 2026-12-14).** Generation parameters vary per world within small bands drawn from the seed (reproducible); set the bands, each with its source, after the refactor. `params::defaults`, `WorldParams`.
 
 - **Planner first-open warm-up (owner, 2026-12-14).** The first journey-planner open after a generate took 6.27 s on the 6T; a busy card shows now (`DccApp.open_journey_planner_with_card`, `56a40af2`). Remove the wait with a pure-Rust `WorldGen` warm step at generate time (`jp_compute` panics off the main thread on its dictionary argument; the wildlife forage cache is 15.9 ms of the first compute on the PC).
+- **A religion layer on the map** (owner, 2026-12-24: "a way to visualize the religious spread/dominance"; when, is asked). The data is there: `civ_belief_run` gives each settlement its shares per faith (`religion_shares`), and the map shows only a broken ring where a town's largest faith is not its ruler's (`map_overlay.gd`, "Faith divergence"). Its comment says why there is no wash: at year 0 the faith IS the ruler's, so a tint per town would repeat the faction colours. So the layer must show spread: land tinted by the leading faith of the towns around it, stronger where it dominates, mixed where faiths meet, with a legend and the year it stands for.
 
 ### Moved here from before the refactor (owner, 2026-12-13)
 
