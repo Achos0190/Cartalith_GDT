@@ -1,0 +1,20 @@
+built C:/cw/lcv/s.exe
+built C:/cw/lcv/t.exe
+03:43 records 4033 2787
+03:43 shapes test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1688 filtered out; finished in
+03:48 discs test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1688 filtered out; finished in
+03:49 rain test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1688 filtered out; finished in
+03:49 import test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1688 filtered out; finished in
+03:59 rank test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1688 filtered out; finished in
+04:05 band test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1688 filtered out; finished in
+04:07 combos test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1688 filtered out; finished in
+04:16 keep test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1688 filtered out; finished in
+04:22 trace 5900
+04:22 chaindone
+FAR|cells of volcanoes over the line: near side 52068 (no owner found 0), far side 11405 (no owner found 10033)|arc cores: near side 6149 andesite of 6192, far side 0 of 212
+04:34 discs
+04:39 valley
+04:42 chain2done
+mutdone
+par_test: OK  passed 7779  failed 0  ignored 257  binaries 89  wall 826s  (workers 1, threads 3/3)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+chain3done
