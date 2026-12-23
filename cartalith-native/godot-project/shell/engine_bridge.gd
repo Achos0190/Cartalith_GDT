@@ -6167,7 +6167,8 @@ const STALE_REASONS := {"sculpt": "you sculpted the land", "carve_fjords": "you 
 	"undo": "you undid a change to the land", "undo_revert_to": "you went back in the history", "redo": "you did a change to the land again",
 	"regenerate": "the world was generated again", "place_edited": "you changed a place", "icon_placed": "you placed an icon",
 	"reset_params": "you reset the settings", "recompute": "the land was worked out again", "recompute_civ": "the land was worked out again",
-	"flow_recomputed": "the flow of water was worked out again", "climate_recomputed": "the climate was worked out again"}
+	"flow_recomputed": "the flow of water was worked out again", "climate_recomputed": "the climate was worked out again", "sea_level": "you changed the sea level",
+	"restore_new_world_rules": "the rules for new worlds were put back", "revert_new_world_rules": "the rules of this world were put back"}
 ## The stages that `stale_stages` names, as the screen says them.
 const STALE_STAGES := {"height": "heights", "hydrology": "flow of water", "climate": "climate", "civ": "civilisation", "landmarks": "landmarks"}
 

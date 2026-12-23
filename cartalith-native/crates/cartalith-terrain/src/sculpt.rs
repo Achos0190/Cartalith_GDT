@@ -544,7 +544,7 @@ impl Feature {
             Self::Plateau => &FeatureMeta {
                 key: "plateau", label: "Plateau", icon: "\u{1f7eb}",
                 radial: false, edge_char: 1.15, edge_freq_mul: 0.65,
-                hint: "High land with a flat top; terraces cut its slopes into steps. Never lowers the land.",
+                hint: "High land with a flat top, which terraces cut into steps. Never lowers the land.",
                 controls: PLATEAU_CTL, modes: &[],
             },
             Self::Cliff => &FeatureMeta {

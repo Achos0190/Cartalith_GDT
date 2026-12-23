@@ -7468,7 +7468,8 @@ func _fill_manpower(parent: Control, factions: Array) -> void:
 			float(m.get("logistics_capacity", 0.0))])
 		n.tooltip_text = ("Farming: %s. Government: %s. The state can use %.2f of what it could at most; taxes and "
 			+ "trained soldiers follow from that.\n\nThe land feeds its people %.2f times as well as the "
-			+ "world on average. Below 1 the standing army is smaller by that much; above 1 more soldiers "
+			+ "world on average. Below 1 the standing army is smaller by that much, but with industrial "
+			+ "farming never by more than a third; above 1 more soldiers "
 			+ "can be fed on campaign, up to 90%% of the levy.\n\nOne soldier costs what %.2f people need to live.") % [
 			_vocab_label(bridge.civ_ag_tech_vocabulary(), String(m.get("ag_tech", "?"))),
 			_vocab_label(bridge.civ_government_vocabulary(), String(m.get("government", "?"))),
