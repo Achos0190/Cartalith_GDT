@@ -78,7 +78,7 @@ mod tests {
     /// Protects the rule on a planet: the date line is no edge and joins the two halves of one sea; a sea at a pole is open however small;
     /// the largest is open though it touches neither pole; the rest are hollows. And on a region: all four sides are edges, and the
     /// largest sea counts only when it is asked for. MUTATIONS: `wrap` as `false` in either `beside4`; `!most.2` as `false`; `edge = true` left out;
-    /// `cells.len() > most.0` as `<`.
+    /// `cells.len() > most.0` as `<`; a sea judged by its first cell alone (red only on the seas that reach the edge later than they begin).
     #[test]
     fn the_open_sea_is_the_polar_ones_and_the_largest() {
         let map = ["##~#######", "##########", "~~##~#####", "~~######~~", "##########"];
@@ -87,6 +87,10 @@ mod tests {
         let map = ["##~#######", "##########", "~###~~~~##", "####~~~~##", "##########"];
         assert_eq!(drawn(&map, false, false), ["##~#######", "##########", "~###oooo##", "####oooo##", "##########"], "a region, today's rule");
         assert_eq!(drawn(&map, false, true), map, "a region with its largest sea");
+        let south = ["##########", "~~~~######", "######~###", "######~###"];
+        assert_eq!(drawn(&south, true, false), ["##########", "oooo######", "######~###", "######~###"], "a planet's sea at the south pole alone");
+        let right = ["##########", "#~~~~##~~~", "##########"];
+        assert_eq!(drawn(&right, false, false), ["##########", "#oooo##~~~", "##########"], "a region's sea at the right side alone");
         let twins = ["########", "#~~##~~#", "########"];
         assert_eq!(drawn(&twins, true, true), ["########", "#~~##oo#", "########"], "of two as large the first");
         assert_eq!(drawn(&["####", "####"], true, true), ["####", "####"], "no sea at all");

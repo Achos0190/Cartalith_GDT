@@ -300,7 +300,8 @@ fn a_crater_is_dried_to_its_own_rim_where_the_ocean_misses_the_poles() {
 
 /// Protects (OG-11b): a volcano over the date line is recovered as one, whole, with its row's age, and its flanks' gullies in the zoomed tiles run on through the
 /// line; without the wrap its far half is a second volcano at the edge of the map (the control). MUTATIONS: `wrap` as `false` in the
-/// ascent's `column`, in the radius' `seen_from` or in `with_ages`; `owner_near` by its other branch; `frame.seen_from(e, cx)` as `cx` in `edifice_furrow_at`.
+/// ascent's `column`, in the radius' `seen_from` or in `with_ages`; `owner_near` by its other branch
+/// (the last block: there the clamp reads the last column, which is not the volcano's); `frame.seen_from(e, cx)` as `cx` in `edifice_furrow_at`.
 #[test]
 fn a_volcano_over_the_date_line_is_recovered_as_one() {
     use crate::edifice_furrows::{edifice_furrow_at, FurrowOpts};
@@ -324,6 +325,10 @@ fn a_volcano_over_the_date_line_is_recovered_as_one() {
     let at = |x: f64| edifice_furrow_at(&one, x, 20.0, 1.0 / 16.0, &o);
     let far = (0..64).map(|k| at(88.0 + k as f64 / 8.0)).filter(|v| *v != 0.0).count();
     assert!(far > 40 && (at(96.0 - 1e-7) - at(0.0)).abs() < 1e-6 && at(0.0) != 0.0, "{far}, {} and {}", at(96.0 - 1e-7), at(0.0));
+    // A volcano whose west foot is the first column: half a cell west of the line, the nearest column is that one and not the last.
+    let foot = frame(14.0, true);
+    let owned = |x: f64| foot.owner_near(x, 24.0).is_some();
+    assert_eq!((owned(0.0), owned(95.0), owned(95.4), owned(95.6)), (true, false, false, true));
 }
 
 /// Protects (OG-11b, F-04): hollows on the flanks of a volcano over the date line are filled as inland. The control: without the wrap the edge
