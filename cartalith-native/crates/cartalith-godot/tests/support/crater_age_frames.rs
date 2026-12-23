@@ -290,7 +290,7 @@ fn c6b_crater_frames() {
             let lakes = c6_water(&p, &ws);
             let pre = GridPrecompute::build(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, sea, p.world, &a, Some(p.map_width_km));
             let vt: &[PlacedEdifice] = ws.volcanoes.as_ref().map_or(&[], |v| &v[..]);
-            let idx = render::volcano_index_for(vt, &ws.field, gw, gh, sea, Some(p.map_width_km), &a);
+            let idx = render::volcano_index_for(vt, &ws.field, gw, gh, sea, Some(p.map_width_km), &a, None);
             let c = RenderCtx::from_precomputed(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, sea, p.world, p.climate.lat_n, p.climate.lat_s, a.clone(), &pre)
                 .expect("context")
                 .with_lithology(&lith)

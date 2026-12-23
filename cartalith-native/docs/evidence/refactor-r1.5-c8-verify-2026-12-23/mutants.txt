@@ -1,0 +1,6 @@
+killed | beds lifted twice | a_rebound_lifts_the_beds_with_the_land_when_asked ['test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 287 filtered out; finished in 0.13s']
+killed | beds follow the cut as well | a_rebound_lifts_the_beds_with_the_land_when_asked, rebound_lifts_beds_reaches_the_generated_column ['test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 287 filtered out; finished in 0.12s']
+killed | tuff as sandstone | column_lithology_is_the_class_of_the_rock_that_lies_open ['test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1294 filtered out; finished in 0.00s']
+GREEN | landmarks, factions, mining town, regional population and atlas on the label through the chooser itself |  ['test result: ok. 1615 passed; 0 failed; 73 ignored; 0 measured; 0 filtered out; finished in 145.98s']
+killed | the app ships it on | a_saved_world_reopens_as_the_world_that_was_saved, committed_fixture_worlds_equal_what_the_engine_produces_today ['test result: FAILED. 1613 passed; 2 failed; 73 ignored; 0 measured; 0 filtered out; finished in 31.17s']
+GREEN | NOT A MUTANT, the repair: a kept layer keeps its rock whatever the switch |  ['test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 1679 filtered out; finished in 0.99s']

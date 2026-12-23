@@ -39,14 +39,14 @@ ALLOWED STALE VALUES: product <- input | order | step that ends it | reason
     field <- rainfall | causal | stays | for the erosion by design, as above. The rivers are cut by the rain of the eroded land (K1), which the closing climate replaces
     field <- temperature | both | stays | the ice age is not the present climate. That the ice reads a climate computed on the land it meets is I-4, checked apart
     field <- flow_discharge | reference | stays | the coastal pass of a world without a carve ran on the discharge it found; the causal order's routes its own (S19f)
-    geology <- field | both | stays | a bed boundary is an absolute height, so the rock at the surface follows the erosion for every reader that passes the current field. Two things do not follow: the regolith, and, with geology_processes off, the rebound's lift of the boundary (FR-1 5b; it shows another rock on 0.03 to 0.16 % of the land, C-8 decides). Karst writes the column under its own switch (Rulings CG and CP)
+    geology <- field | both | stays | a bed boundary is an absolute height, so the rock at the surface follows the erosion for every reader that passes the current field. Two things do not follow: the regolith, and, with geology_processes off, the rebound's lift of the boundary (FR-1 5b; another rock shows on 0.03 to 0.16 % of the land), which `rebound_lifts_beds` makes follow (C-8). Karst writes the column under its own switch (Rulings CG and CP)
     geology <- rainfall | both | stays | the rock passes' regolith records erosion under the climate of its time
     geology <- temperature | both | stays | as rainfall, for the ice
     geology <- flow_discharge | reference | stays | as rainfall, for the coastal pass
     geology <- resistance_field | both | stays | as rainfall, for the strength the stream power cut against
     resistance_field <- field | both | stays | dynamic lithology (off by default) hardens the rock by the cut so far; the passes between read an older one. After the river carve, the deepest cut, only the causal order updates it (K5; FR-1, fault 10), so there the kept value is current
     resistance_field <- temperature | both | stays | dynamic lithology inside the ice pass; off as above
-    rock <- geology | both | stays | the gate holds a flag, three numbers and the clock, and no column data; the flag asks only whether a column exists, which no later stage changes
+    rock <- geology | both | stays | the gate holds two flags, three numbers and the clock, and no column data; the flags ask at most only whether a column exists, which no later stage changes
     sea <- field | both | stays | the island arcs are judged on the substrate's land by design (Ruling KR)
     sea_level <- field | both | stays | the sea level is a boundary condition, solved once and never again (I-5): solving it after the erosion it steers would run in a circle
     world_top <- field | both | stays | the top follows the sea level, solved once with it

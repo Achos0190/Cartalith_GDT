@@ -1031,15 +1031,7 @@ impl WorldGen {
                 &ws.temperature,
                 &ws.rainfall,
             );
-            let lithology = cartalith_civ::build_lithology(
-                &ws.field,
-                &ws.age_field,
-                &ws.volcanic_field,
-                &ws.crust_field,
-                &ws.resistance_field,
-                &ws.rainfall,
-                self.sea_level,
-            );
+            let lithology = civ.lithology(ws, self.sea_level, self.world_peak_m());
             // `scarcity=true, scarcity_legacy=false` -- the production
             // defaults `currentResourcePotentials()` runs with, copied from
             // `civ_military_bridge.rs`'s own call rather than chosen here.
@@ -1895,7 +1887,7 @@ mod tests {
         p.use_gpu = false;
         let ws = cartalith_engine::generate_terrain(&p);
         let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
-        let civ = crate::compute_civilisation(&ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
+        let civ = crate::compute_civilisation(&ws, gw, gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
         let polys = trace_polys(ws.stream_order.as_deref(), ws.channels.as_ref().map(|c| c.recv.as_slice()), gw, gh);
         let world = UrbanWorld {
             field: &ws.field,

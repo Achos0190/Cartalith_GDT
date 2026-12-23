@@ -1,0 +1,24 @@
+DISC|crater own age false fit false|unmarked cells inside a disc 32|marked outside 0|discs over the line 5|lone ones 1: mean change near side -0.0112, far side 0.0212
+DISC|crater own age false fit true|unmarked cells inside a disc 0|marked outside 0|discs over the line 5|lone ones 1: mean change near side -0.0151, far side -0.0138
+DISC|crater own age true fit false|unmarked cells inside a disc 32|marked outside 0|discs over the line 5|lone ones 1: mean change near side -0.0121, far side 0.0212
+DISC|crater own age true fit true|unmarked cells inside a disc 0|marked outside 0|discs over the line 5|lone ones 1: mean change near side -0.0159, far side -0.0146
+DISC|volcanoes own age false fit false|unmarked cells inside a disc 9366|marked outside 15368|discs over the line 78|lone ones 0: mean change near side 0.0000, far side 0.0000
+DISC|volcanoes own age false fit true|unmarked cells inside a disc 0|marked outside 15384|discs over the line 78|lone ones 0: mean change near side 0.0000, far side 0.0000
+DISC|volcanoes own age true fit false|unmarked cells inside a disc 9366|marked outside 15368|discs over the line 78|lone ones 0: mean change near side 0.0000, far side 0.0000
+DISC|volcanoes own age true fit true|unmarked cells inside a disc 0|marked outside 15384|discs over the line 78|lone ones 0: mean change near side 0.0000, far side 0.0000
+DISC|with the supervolcano own age false fit false|unmarked cells inside a disc 86831|marked outside 0|discs over the line 95|lone ones 0: mean change near side 0.0000, far side 0.0000
+DISC|with the supervolcano own age false fit true|unmarked cells inside a disc 64874|marked outside 0|discs over the line 95|lone ones 0: mean change near side 0.0000, far side 0.0000
+DISC|with the supervolcano own age true fit false|unmarked cells inside a disc 86795|marked outside 0|discs over the line 95|lone ones 0: mean change near side 0.0000, far side 0.0000
+DISC|with the supervolcano own age true fit true|unmarked cells inside a disc 64838|marked outside 0|discs over the line 95|lone ones 0: mean change near side 0.0000, far side 0.0000
+
+first run, 20 volcanoes a planet
+DISC|volcanoes own age false fit false|unmarked cells inside a disc 381686|marked outside 0|discs over the line 30|lone ones 3: mean change near side 0.0328, far side -0.0030
+DISC|volcanoes own age false fit true|unmarked cells inside a disc 378963|marked outside 0|discs over the line 30|lone ones 3: mean change near side 0.0247, far side 0.0234
+DISC|volcanoes own age true fit false|unmarked cells inside a disc 381686|marked outside 0|discs over the line 30|lone ones 3: mean change near side 0.0250, far side -0.0030
+DISC|volcanoes own age true fit true|unmarked cells inside a disc 378963|marked outside 0|discs over the line 30|lone ones 3: mean change near side 0.0168, far side 0.0162
+DISC|with the supervolcano own age false fit false|unmarked cells inside a disc 379727|marked outside 0|discs over the line 49|lone ones 4: mean change near side 0.0249, far side 0.0023
+DISC|with the supervolcano own age false fit true|unmarked cells inside a disc 361013|marked outside 0|discs over the line 49|lone ones 4: mean change near side 0.0188, far side 0.0178
+DISC|with the supervolcano own age true fit false|unmarked cells inside a disc 379727|marked outside 0|discs over the line 49|lone ones 4: mean change near side 0.0190, far side 0.0023
+DISC|with the supervolcano own age true fit true|unmarked cells inside a disc 360810|marked outside 0|discs over the line 49|lone ones 4: mean change near side 0.0129, far side 0.0124
+
+FAR|cells of volcanoes over the line: near side 52068 (no owner found 0), far side 11405 (no owner found 10033)|arc cores: near side 6149 andesite of 6192, far side 0 of 212

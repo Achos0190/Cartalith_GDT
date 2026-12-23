@@ -184,15 +184,12 @@ impl WorldGen {
             })
             .collect();
 
-        // The same two calls `compute_civilisation` makes (`lib.rs:814-818`)
+        // The same two calls `compute_civilisation` makes
         // to build `soil` — see this file's module doc and this method's
         // own doc comment for why they run again here instead of reading a
         // stored field.
         let soil_slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, self.world);
-        let lithology = cartalith_civ::build_lithology(
-            &ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field,
-            &ws.rainfall, sea_level,
-        );
+        let lithology = civ.lithology(ws, sea_level, self.world_peak_m());
         let soil = cartalith_civ::build_soil_fertility(
             &lithology, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field,
         );
@@ -243,10 +240,7 @@ impl WorldGen {
     /// resource compositions.
     fn place_world(&self, ws: &cartalith_engine::WorldState, civ: &CivData, gw: usize, gh: usize) -> (Vec<u8>, cartalith_civ::ResourcePotentials) {
         let sea_level = self.sea_level;
-        let lithology = cartalith_civ::build_lithology(
-            &ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field,
-            &ws.rainfall, sea_level,
-        );
+        let lithology = civ.lithology(ws, sea_level, self.world_peak_m());
         let biome =
             cartalith_civ::build_biome_raster(&civ.water_bodies, &ws.temperature, &ws.rainfall);
         // Same composition `landmark_geology_inputs` (`lib.rs`) and

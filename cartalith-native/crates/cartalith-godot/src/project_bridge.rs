@@ -368,6 +368,10 @@ struct SettlementsDoc {
     /// FX-08a: `"claims"`, `"ways"`, `"places"`: what the user cleared as a whole and nothing made again since.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     cleared: Vec<String>,
+    /// C-8: [`CivData::rock_column`]. Omitted when `false`, and absent in every archive written before C-8's switch-on, whose
+    /// towns were all placed by the older rock label: they reopen reading it still.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    rock_column: bool,
 }
 
 /// [`regen_keep::Network`]. A road or lane is `[end, end, ordinal]`, an end being a settlement id (or a river-mouth cell,
@@ -2933,6 +2937,14 @@ pub(crate) fn round_trip_for_tests(civ: &CivData, gw: usize, gh: usize) -> CivDa
     civ_from_project(&data, n, &mut Vec::new()).expect("a written civ layer comes back")
 }
 
+/// `entities/settlements.json` as a save of `civ` writes it, for tests of what it leaves out (C-8's `rock_column`).
+#[cfg(test)]
+pub(crate) fn settlements_json_for_tests(civ: &CivData) -> String {
+    let mut docs = BTreeMap::new();
+    civ_documents(civ, None, &mut docs);
+    docs.remove(SLOT_SETTLEMENTS).expect("a civ layer writes its settlements")
+}
+
 /// What [`save_and_reopen_for_tests`] hands back: the reopened world (`None` when the substrate did not rebuild one),
 /// the geology restore's outcome word, the reopened civ layer, the parameter table the reopen restores, and every
 /// warning the read and the restore raised.
@@ -3069,6 +3081,7 @@ fn civ_documents(civ: &CivData, tools: Option<&crate::civ_tools_bridge::CivTools
             .filter(|c| c.0)
             .map(|c| c.1.to_string())
             .collect(),
+        rock_column: civ.rock_column,
     };
     insert_doc(out, SLOT_SETTLEMENTS, &settlements);
 
@@ -3838,6 +3851,7 @@ fn civ_from_project(data: &cartalith_io::ProjectData, n: usize, warnings: &mut V
 
     let belief = belief_from_data(data, &settlements, warnings);
     let mut civ = CivData {
+        rock_column: settlements_doc.rock_column,
         places,
         // Ruling HR: `project_open` sets it from the restored params.
         provinces_follow_terrain: false,
@@ -6484,6 +6498,7 @@ mod tests {
         village_tids.insert(8u64);
 
         CivData {
+            rock_column: false,
             provinces_follow_terrain: false,
             road_edges: Vec::new(),
             belief: Vec::new(),
@@ -11328,7 +11343,7 @@ mod substrate_tests {
             let ws = cartalith_engine::generate_terrain(&p);
             let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
             let civ = crate::compute_civilisation(
-                &ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w),
+                &ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w),
                 None, p.lake_balance, p.lake_inflow_fill,
             );
             (p, ws, civ)

@@ -105,6 +105,8 @@ mod river_leg_current_census;
 // R1.5 RX-07, RX-08: the app passes the seam fixes their `wrap`.
 #[cfg(test)]
 mod seam_wiring_tests;
+#[cfg(test)]
+mod rock_column_tests;
 mod campaign_bridge;
 mod civ_military_bridge;
 mod civ_roster_bridge;
@@ -473,6 +475,11 @@ enum WorldSource {
 /// and no territory, or if generation produced zero settlement candidates (a
 /// legitimate empty-map outcome, not an error).
 struct CivData {
+    /// C-8: whether this civilisation was placed on the world's rock column ([`cartalith_engine::CivParams::rock_column`]).
+    /// Every later reading of its soil and resources goes through [`CivData::lithology`], which follows this and not the
+    /// live switch: a civilisation from an older project keeps the rock it was made on until it is populated again (Ruling
+    /// LC item 7, Q-3). Saved in `entities/settlements.json`; absent there reads `false`.
+    rock_column: bool,
     settlements: Vec<cartalith_civ::NamedSettlement>,
     /// Consolidated, classified, Catmull-Rom-smoothed, named road
     /// polylines (`cartalith_civ::civ_consolidate_and_smooth_ways`, Phase
@@ -871,6 +878,8 @@ fn civ_rebuild_dict(done: Result<CivRebuilt, String>, t0: std::time::Instant) ->
 /// What [`WorldGen::civ_rebuild`] hands [`compute_civilisation`] to hold
 /// fixed. See that function's `keep` parameter.
 struct KeptCiv {
+    /// [`CivData::rock_column`] of the layer being kept: its rebuild reads the same rock.
+    rock_column: bool,
     /// F24: run the village-seeding pass over `settlements` (the keep path otherwise never does).
     seed_villages: bool,
     settlements: Vec<cartalith_civ::NamedSettlement>,
@@ -1573,6 +1582,7 @@ mod civ_merge_tests {
     /// are irrelevant and deliberately uniform — only the count is read.
     pub(super) fn tagged(n: usize) -> CivData {
         CivData {
+            rock_column: false,
             provinces_follow_terrain: false,
             settlements: (0..n)
                 .map(|i| NamedSettlement {
@@ -2624,7 +2634,7 @@ mod forced_lake_tests {
         let ws = cartalith_engine::generate_terrain(&p);
         let run = |forced: Option<&[u8]>| {
             let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
-            compute_civilisation(&ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), forced, p.lake_balance, p.lake_inflow_fill)
+            compute_civilisation(&ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), forced, p.lake_balance, p.lake_inflow_fill)
         };
         let plain = run(None);
         let s = plain.settlements.first().expect("premise: the fixture world places settlements");
@@ -2707,7 +2717,7 @@ mod civ_pipeline_tests {
         let ws = &world().0;
         let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
         compute_civilisation(
-            ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, cultures, None, (&o, &w),
+            ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, cultures, None, (&o, &w),
             None, p.lake_balance, p.lake_inflow_fill,
         )
     }
@@ -2933,6 +2943,7 @@ mod civ_pipeline_tests {
         let ws = &world().0;
         let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
         let keep = super::KeptCiv {
+            rock_column: from.rock_column,
             seed_villages,
             settlements,
             next_tid: from.next_tid,
@@ -2940,7 +2951,7 @@ mod civ_pipeline_tests {
             way_tids: cartalith_civ::timeline::civ_way_tid_index(&from.ways, &from.settlements),
         };
         compute_civilisation(
-            ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], Some(keep), (&o, &w),
+            ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], Some(keep), (&o, &w),
             None, p.lake_balance, p.lake_inflow_fill,
         )
     }
@@ -3510,7 +3521,7 @@ mod civ_pipeline_tests {
         let run = |p: &cartalith_engine::WorldParams| {
             let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
             compute_civilisation(
-                ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w),
+                ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w),
                 None, p.lake_balance, p.lake_inflow_fill,
             )
         };
@@ -3741,6 +3752,12 @@ const FOUNDED_YEAR_LIMIT: u64 = 1_000_000;
 /// from `civ_year_diff_dict`. The allow is gone rather than re-dated, so the
 /// next method added here has to earn its own.
 impl CivData {
+    /// The rock classes under this civilisation, for every reading of its soil, stone and ore after it was placed. Goes by
+    /// [`Self::rock_column`], never by the live switch, so what the panels and the trade say is what the towns were placed by.
+    fn lithology(&self, ws: &cartalith_engine::WorldState, sea: f64, peak_m: f64) -> Vec<u8> {
+        cartalith_civ::civ_lithology(ws, sea, peak_m, self.rock_column)
+    }
+
     /// **The** swatch for faction `f` (`1`-based) — the roster's own
     /// identity colour when the user has set one, and
     /// [`faction_rgb_default`]'s palette rule when they have not
@@ -4249,6 +4266,7 @@ mod civ_timeline_tests {
     /// and a default-seeded roster, so a timeline test sees nothing it did not put there.
     pub(crate) fn empty_civ(settlements: Vec<NamedSettlement>, territory: Vec<i32>) -> CivData {
         CivData {
+            rock_column: false,
             provinces_follow_terrain: false,
             settlements,
             ways: Vec::new(),
@@ -5310,14 +5328,11 @@ fn faction_economy(
     gw: usize,
     gh: usize,
     sea: f64,
-    map_width_km: f64, world: bool,
+    (map_width_km, peak_m): (f64, f64), world: bool,
 ) -> cartalith_civ::FactionAggregates {
         let biome = cartalith_civ::build_biome_raster(&civ.water_bodies, &ws.temperature, &ws.rainfall);
         let resources = cartalith_civ::build_resource_potentials(
-            &cartalith_civ::build_lithology(
-                &ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field,
-                &ws.rainfall, sea,
-            ),
+            &civ.lithology(ws, sea, peak_m),
             Some(&ws.boundary_type), Some(&ws.shear_field), Some(&ws.flow_discharge), Some(&biome),
             &ws.field, &ws.rainfall, &ws.age_field,
             gw,
@@ -5360,7 +5375,7 @@ fn faction_economy(
 /// [`faction_economy`] on a map that does not wrap: `substrate_tests`' own call (its fixture is a region).
 #[cfg(test)]
 fn faction_economy_aggregates(ws: &cartalith_engine::WorldState, civ: &CivData, gw: usize, gh: usize, sea: f64, km: f64) -> cartalith_civ::FactionAggregates {
-    faction_economy(ws, civ, gw, gh, sea, km, false)
+    faction_economy(ws, civ, gw, gh, sea, (km, crate::params::defaults().peak_m), false)
 }
 
 /// Faction `f`'s claimed-cell count, or `None` while the claim grid is not
@@ -5597,12 +5612,15 @@ pub(crate) fn harbour_badge(
 /// Must never read `self` or any state outside `ws` and its arguments (two calls with equal arguments must give equal
 /// civilisations), and runs on the CPU whatever `use_gpu` says (Ruling EZ item 3, noted at the resource potentials). The
 /// early `drop`s below are memory only: a release must follow the value's last reader, never precede it.
+#[allow(clippy::too_many_arguments)] // one parameter per fact read, so that a test can hand over each
 fn compute_civilisation(
     ws: &cartalith_engine::WorldState,
     gw: usize,
     gh: usize,
     world: bool,
     map_width_km: f64,
+    // `WorldParams::peak_m`: what turns the column's 5 m of loose sediment into height units (C-8).
+    peak_m: f64,
     river_density: f64,
     opts: &cartalith_engine::CivParams,
     // The faction roster's culture column (`FactionRoster::cultures`) that
@@ -5651,9 +5669,10 @@ fn compute_civilisation(
     let biome = cartalith_civ::build_biome_raster(&wb.classification, &ws.temperature, &ws.rainfall);
 
     let soil_slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, world);
-    let lithology = cartalith_civ::build_lithology(
-        &ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea_level,
-    );
+    // C-8: the finished land's own rock where the world has a column. A kept layer reads what it was placed on, whatever the
+    // switch says now; only a new world or a re-populate asks the switch.
+    let rock_column = keep.as_ref().map_or(opts.rock_column, |k| k.rock_column) && ws.geology.column().is_some();
+    let lithology = cartalith_civ::civ_lithology(ws, sea_level, peak_m, rock_column);
     let soil = cartalith_civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
 
     let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
@@ -6616,6 +6635,7 @@ fn compute_civilisation(
         regen_keep::PlaceRecord { network: Some(regen_keep::Network::of(&ways, &sea_routes, &settlements)), ..regen_keep::PlaceRecord::of(&settlements, &faction_roster) }
     };
     CivData {
+        rock_column,
         places,
         provinces_follow_terrain: opts.border_friction > 0.0,
         settlements,
@@ -9306,7 +9326,7 @@ impl WorldGen {
         gen_watch::mark("absorb: compute_civilisation");
         let civ_span = tracing::info_span!("bridge::compute_civilisation").entered();
         self.civ = Some(compute_civilisation(
-            &ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &default_cultures, None, (&ocean_f, &wind_f),
+            &ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &default_cultures, None, (&ocean_f, &wind_f),
             // A new world: nothing has been forced on it yet (`absorb` resets
             // `forced_lakes`).
             None,
@@ -11641,6 +11661,7 @@ impl WorldGen {
             // taken verbatim and only what hangs off it is rebuilt.
             CivRebuild::Downstream | CivRebuild::Routes | CivRebuild::Villages => Some(KeptCiv {
                 seed_villages: mode == CivRebuild::Villages,
+                rock_column: civ.rock_column,
                 settlements: civ.settlements.clone(),
                 next_tid: civ.next_tid,
                 village_tids: civ.village_tids.clone(),
@@ -11670,7 +11691,7 @@ impl WorldGen {
         // them (which is what "undone by the next full civ recompute" meant
         // before the mask was kept on `WorldGen`).
         let computed = compute_civilisation(
-            ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &cultures, keep, (&ocean_f, &wind_f),
+            ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &cultures, keep, (&ocean_f, &wind_f),
             self.forced_lake_mask(), p.lake_balance, p.lake_inflow_fill,
         );
         // SP-4: auto-populate makes every settlement anew, so an anchor kept
@@ -12912,7 +12933,7 @@ impl WorldGen {
             return None;
         }
         match self.source.as_ref()? {
-            WorldSource::Generated(ws) => ws.volcanoes.as_ref().map(|v| render::volcano_index_for(v, field, self.gw.max(0) as usize, self.gh.max(0) as usize, self.sea_level, Some(self.map_width_km), appearance)),
+            WorldSource::Generated(ws) => ws.volcanoes.as_ref().map(|v| render::volcano_index_for(v, field, self.gw.max(0) as usize, self.gh.max(0) as usize, self.sea_level, Some(self.map_width_km), appearance, self.world.then_some(ws.volcanic_field.as_slice()))),
             WorldSource::Loaded(_) => None,
         }
     }
@@ -25408,7 +25429,7 @@ impl WorldGen {
         // for an edifice the reference model drew (no morphology).
         if let Some(WorldSource::Generated(ws)) = self.source.as_ref()
             && let Some(v) = ws.volcanoes.as_ref()
-            && let Some(h) = cartalith_terrain::volcano_attr::owner_of(v, s.x as f64, s.y as f64)
+            && let Some(h) = cartalith_terrain::volcano_attr::owner_of(v, s.x as f64, s.y as f64, self.world.then_some((ws.volcanic_field.as_slice(), self.gw.max(0) as usize)))
         {
             if let Some(k) = h.edifice.kind {
                 d.set("volcano_kind", k.key());
@@ -26012,6 +26033,7 @@ impl WorldGen {
             seed: self.params.tect.seed,
             // GF-1: the rock column, or why this world has none.
             geology: ws.geology.column().ok_or_else(|| ws.geology.absent_reason().unwrap_or("no rock column")),
+            civ_rock_column: self.civ.as_ref().is_some_and(|c| c.rock_column),
         })
     }
 }
@@ -28304,7 +28326,7 @@ impl WorldGen {
         let (Some(civ), Some(WorldSource::Generated(ws))) = (self.civ.as_ref(), self.source.as_ref()) else {
             return Array::new();
         };
-        let agg = faction_economy(ws, civ, self.gw as usize, self.gh as usize, self.sea_level, self.map_width_km, self.world);
+        let agg = faction_economy(ws, civ, self.gw as usize, self.gh as usize, self.sea_level, (self.map_width_km, self.world_peak_m()), self.world);
 
         let keyed = |m: &std::collections::HashMap<&'static str, f64>| -> VarDictionary {
             let mut d = VarDictionary::new();
@@ -29750,12 +29772,9 @@ fn landmark_geology_inputs(
     gh: usize,
     world: bool,
     sea_level: f64,
-    map_width_km: f64,
+    (map_width_km, peak_m): (f64, f64),
 ) -> (cartalith_civ::ResourcePotentials, Vec<f32>, Vec<u8>) {
-    let lithology = cartalith_civ::build_lithology(
-        &ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field,
-        &ws.rainfall, sea_level,
-    );
+    let lithology = civ.lithology(ws, sea_level, peak_m);
     let biome = cartalith_civ::build_biome_raster(&civ.water_bodies, &ws.temperature, &ws.rainfall);
     let resources = cartalith_civ::build_resource_potentials(
         &lithology,
@@ -30098,7 +30117,7 @@ impl WorldGen {
         }
 
         let geology = self.civ.as_ref().map(|civ| {
-            landmark_geology_inputs(ws, civ, gwu, ghu, self.world, self.sea_level, self.map_width_km)
+            landmark_geology_inputs(ws, civ, gwu, ghu, self.world, self.sea_level, (self.map_width_km, self.world_peak_m()))
         });
         let resource_pairs: Vec<(&str, &[f32])> =
             geology.as_ref().map(|(rp, _, _)| landmark_resource_pairs(rp)).unwrap_or_default();

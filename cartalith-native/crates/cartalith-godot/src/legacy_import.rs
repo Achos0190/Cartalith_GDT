@@ -116,6 +116,7 @@ pub(crate) fn import(legacy: &LegacyProject, gw: usize, gh: usize) -> Imported {
             .collect();
         let next_tid = settlements.iter().map(|s| s.tid + 1).max().unwrap_or(1);
         CivData {
+            rock_column: false,
             // A flat legacy export records no hand-given names (Ruling FZ item 4): none may be assumed generated.
             names_tracked: false,
             // Its provinces are re-cut by nearest seat, as before Ruling HR.

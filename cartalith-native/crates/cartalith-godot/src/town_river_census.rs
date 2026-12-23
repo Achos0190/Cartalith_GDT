@@ -147,7 +147,7 @@ fn generate_world(
     let ws = cartalith_engine::generate_terrain(&p);
     let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
     let civ = crate::compute_civilisation(
-        &ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
+        &ws, gw, gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
     );
     (ws, civ, gh, p)
 }

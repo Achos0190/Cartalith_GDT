@@ -227,7 +227,7 @@ pub(crate) fn dry_active_craters(
     if p.volc.dry_active_craters
         && let Some(v) = volcanoes
     {
-        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, world, field, sea_level, v);
+        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, world, world && p.seam_fit, field, sea_level, v);
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S23d dry active craters", "field" => field);
 }

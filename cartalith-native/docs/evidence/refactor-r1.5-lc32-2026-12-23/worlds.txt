@@ -1,0 +1,195 @@
+# lc32::compare: before and after, today's order
+CMP|ref12345|sea level 0.42000 > 0.42000
+CMP|ref12345|band 0 to 5 % of the way round|land against sea 2.01 %|over 100 m 31.22 %|mean 71.6 m
+CMP|ref12345|band 5 to 12 % of the way round|land against sea 0.75 %|over 100 m 8.65 %|mean 25.1 m
+CMP|ref12345|band 12 to 25 % of the way round|land against sea 0.00 %|over 100 m 0.03 %|mean 1.3 m
+CMP|ref12345|band 25 to 50 % of the way round|land against sea 0.00 %|over 100 m 0.10 %|mean 2.4 m
+CMP|ref12345|before|coast rows 12 (others median 2 p95 11 most 51)|mean step 177 m (30, 65, 112)|largest step 885 m (822, 1365, 2918)
+CMP|ref12345|before|river cells in the two edge columns 296, stepping over the line 27|water against land at the line 35 rows (next column 11)|places 53, within 5 % of the line 8|roads 74, over the line 6|sea lanes 0, over it 0
+CMP|ref12345|before|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|ref12345|after|coast rows 2 (others median 2 p95 11 most 51)|mean step 40 m (30, 64, 112)|largest step 769 m (816, 1365, 2919)
+CMP|ref12345|after|river cells in the two edge columns 166, stepping over the line 52|water against land at the line 3 rows (next column 11)|places 54, within 5 % of the line 5|roads 75, over the line 6|sea lanes 0, over it 0
+CMP|ref12345|after|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|ref12345|of 53 places 22 stand on the same cell, 28 within 5 cells
+CMP|ref810621|sea level 0.42000 > 0.42000
+CMP|ref810621|band 0 to 5 % of the way round|land against sea 0.16 %|over 100 m 20.70 %|mean 57.4 m
+CMP|ref810621|band 5 to 12 % of the way round|land against sea 0.08 %|over 100 m 5.76 %|mean 32.6 m
+CMP|ref810621|band 12 to 25 % of the way round|land against sea 0.02 %|over 100 m 1.18 %|mean 13.4 m
+CMP|ref810621|band 25 to 50 % of the way round|land against sea 0.03 %|over 100 m 0.64 %|mean 11.1 m
+CMP|ref810621|before|coast rows 5 (others median 2 p95 14 most 50)|mean step 131 m (36, 72, 107)|largest step 1238 m (819, 1287, 2547)
+CMP|ref810621|before|river cells in the two edge columns 84, stepping over the line 19|water against land at the line 3 rows (next column 2)|places 55, within 5 % of the line 6|roads 88, over the line 3|sea lanes 1, over it 0
+CMP|ref810621|before|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|ref810621|after|coast rows 1 (others median 2 p95 14 most 42)|mean step 31 m (36, 71, 107)|largest step 1114 m (833, 1291, 2546)
+CMP|ref810621|after|river cells in the two edge columns 86, stepping over the line 28|water against land at the line 3 rows (next column 2)|places 57, within 5 % of the line 6|roads 82, over the line 5|sea lanes 2, over it 0
+CMP|ref810621|after|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|ref810621|of 55 places 11 stand on the same cell, 19 within 5 cells
+CMP|own2718|sea level 0.42000 > 0.42000
+CMP|own2718|band 0 to 5 % of the way round|land against sea 2.04 %|over 100 m 4.46 %|mean 37.3 m
+CMP|own2718|band 5 to 12 % of the way round|land against sea 0.27 %|over 100 m 1.26 %|mean 12.5 m
+CMP|own2718|band 12 to 25 % of the way round|land against sea 0.06 %|over 100 m 1.03 %|mean 8.2 m
+CMP|own2718|band 25 to 50 % of the way round|land against sea 0.04 %|over 100 m 0.92 %|mean 7.8 m
+CMP|own2718|before|coast rows 86 (others median 2 p95 13 most 48)|mean step 136 m (30, 64, 106)|largest step 877 m (765, 1233, 5576)
+CMP|own2718|before|river cells in the two edge columns 214, stepping over the line 40|water against land at the line 86 rows (next column 23)|places 52, within 5 % of the line 7|roads 77, over the line 3|sea lanes 2, over it 1
+CMP|own2718|before|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|own2718|after|coast rows 2 (others median 2 p95 13 most 45)|mean step 30 m (31, 64, 107)|largest step 474 m (787, 1273, 5575)
+CMP|own2718|after|river cells in the two edge columns 131, stepping over the line 48|water against land at the line 2 rows (next column 23)|places 49, within 5 % of the line 5|roads 68, over the line 4|sea lanes 4, over it 1
+CMP|own2718|after|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|own2718|of 52 places 3 stand on the same cell, 11 within 5 cells
+CMP|own60606|sea level 0.42000 > 0.42000
+CMP|own60606|band 0 to 5 % of the way round|land against sea 0.38 %|over 100 m 32.82 %|mean 80.8 m
+CMP|own60606|band 5 to 12 % of the way round|land against sea 0.09 %|over 100 m 14.96 %|mean 45.7 m
+CMP|own60606|band 12 to 25 % of the way round|land against sea 0.00 %|over 100 m 0.85 %|mean 5.2 m
+CMP|own60606|band 25 to 50 % of the way round|land against sea 0.01 %|over 100 m 0.74 %|mean 4.3 m
+CMP|own60606|before|coast rows 8 (others median 1 p95 11 most 37)|mean step 240 m (30, 74, 150)|largest step 1332 m (938, 1448, 2828)
+CMP|own60606|before|river cells in the two edge columns 116, stepping over the line 20|water against land at the line 8 rows (next column 0)|places 49, within 5 % of the line 4|roads 74, over the line 4|sea lanes 1, over it 1
+CMP|own60606|before|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|own60606|after|coast rows 1 (others median 1 p95 12 most 37)|mean step 97 m (30, 75, 133)|largest step 1322 m (926, 1444, 2846)
+CMP|own60606|after|river cells in the two edge columns 85, stepping over the line 25|water against land at the line 1 rows (next column 1)|places 55, within 5 % of the line 6|roads 83, over the line 5|sea lanes 0, over it 0
+CMP|own60606|after|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|own60606|of 49 places 5 stand on the same cell, 11 within 5 cells
+CMP|earth|sea level 0.55150 > 0.54806
+CMP|earth|band 0 to 5 % of the way round|land against sea 0.47 %|over 100 m 57.91 %|mean 202.8 m
+CMP|earth|band 5 to 12 % of the way round|land against sea 0.24 %|over 100 m 36.13 %|mean 133.6 m
+CMP|earth|band 12 to 25 % of the way round|land against sea 0.09 %|over 100 m 2.24 %|mean 63.8 m
+CMP|earth|band 25 to 50 % of the way round|land against sea 0.05 %|over 100 m 1.92 %|mean 55.7 m
+CMP|earth|before|coast rows 21 (others median 1 p95 11 most 37)|mean step 447 m (31, 81, 122)|largest step 1008 m (864, 1804, 3919)
+CMP|earth|before|river cells in the two edge columns 42, stepping over the line 8|water against land at the line 21 rows (next column 5)|places 54, within 5 % of the line 4|roads 75, over the line 0|sea lanes 2, over it 0
+CMP|earth|before|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 3 0
+CMP|earth|after|coast rows 6 (others median 1 p95 10 most 38)|mean step 30 m (31, 82, 123)|largest step 715 m (843, 1812, 3785)
+CMP|earth|after|river cells in the two edge columns 15, stepping over the line 5|water against land at the line 6 rows (next column 4)|places 47, within 5 % of the line 4|roads 71, over the line 0|sea lanes 4, over it 1
+CMP|earth|after|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 3 0
+CMP|earth|of 54 places 12 stand on the same cell, 21 within 5 cells
+CMP|super|sea level 0.81705 > 0.81919
+CMP|super|band 0 to 5 % of the way round|land against sea 0.16 %|over 100 m 59.89 %|mean 222.4 m
+CMP|super|band 5 to 12 % of the way round|land against sea 0.04 %|over 100 m 36.31 %|mean 92.4 m
+CMP|super|band 12 to 25 % of the way round|land against sea 0.12 %|over 100 m 22.81 %|mean 65.5 m
+CMP|super|band 25 to 50 % of the way round|land against sea 1.03 %|over 100 m 3.02 %|mean 29.2 m
+CMP|super|before|coast rows 1 (others median 2 p95 14 most 61)|mean step 400 m (32, 94, 268)|largest step 1241 m (997, 1902, 6413)
+CMP|super|before|river cells in the two edge columns 0, stepping over the line 0|water against land at the line 1 rows (next column 10)|places 55, within 5 % of the line 3|roads 75, over the line 0|sea lanes 3, over it 0
+CMP|super|before|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|super|after|coast rows 0 (others median 2 p95 14 most 59)|mean step 30 m (32, 94, 268)|largest step 536 m (965, 1869, 6346)
+CMP|super|after|river cells in the two edge columns 0, stepping over the line 0|water against land at the line 0 rows (next column 11)|places 47, within 5 % of the line 2|roads 64, over the line 0|sea lanes 3, over it 0
+CMP|super|after|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|super|of 55 places 1 stand on the same cell, 5 within 5 cells
+CMP|archi|sea level 0.60723 > 0.60633
+CMP|archi|band 0 to 5 % of the way round|land against sea 0.77 %|over 100 m 38.79 %|mean 129.6 m
+CMP|archi|band 5 to 12 % of the way round|land against sea 0.33 %|over 100 m 13.86 %|mean 51.5 m
+CMP|archi|band 12 to 25 % of the way round|land against sea 0.45 %|over 100 m 4.72 %|mean 46.0 m
+CMP|archi|band 25 to 50 % of the way round|land against sea 0.10 %|over 100 m 18.43 %|mean 63.3 m
+CMP|archi|before|coast rows 32 (others median 1 p95 13 most 35)|mean step 324 m (33, 79, 135)|largest step 1108 m (581, 1851, 4490)
+CMP|archi|before|river cells in the two edge columns 152, stepping over the line 5|water against land at the line 32 rows (next column 0)|places 49, within 5 % of the line 13|roads 57, over the line 6|sea lanes 12, over it 2
+CMP|archi|before|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 3 0
+CMP|archi|after|coast rows 3 (others median 1 p95 14 most 37)|mean step 14 m (34, 79, 135)|largest step 369 m (562, 1848, 4480)
+CMP|archi|after|river cells in the two edge columns 92, stepping over the line 27|water against land at the line 3 rows (next column 0)|places 50, within 5 % of the line 13|roads 64, over the line 9|sea lanes 9, over it 1
+CMP|archi|after|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 3 0
+CMP|archi|of 49 places 3 stand on the same cell, 9 within 5 cells
+CMP|rift|sea level 0.79290 > 0.79303
+CMP|rift|band 0 to 5 % of the way round|land against sea 0.09 %|over 100 m 56.27 %|mean 293.0 m
+CMP|rift|band 5 to 12 % of the way round|land against sea 0.14 %|over 100 m 27.75 %|mean 93.0 m
+CMP|rift|band 12 to 25 % of the way round|land against sea 0.05 %|over 100 m 0.48 %|mean 14.8 m
+CMP|rift|band 25 to 50 % of the way round|land against sea 0.07 %|over 100 m 0.33 %|mean 12.3 m
+CMP|rift|before|coast rows 0 (others median 1 p95 13 most 40)|mean step 698 m (47, 158, 381)|largest step 1816 m (1023, 2674, 5597)
+CMP|rift|before|river cells in the two edge columns 102, stepping over the line 9|water against land at the line 0 rows (next column 1)|places 50, within 5 % of the line 2|roads 68, over the line 2|sea lanes 2, over it 0
+CMP|rift|before|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|rift|after|coast rows 0 (others median 1 p95 13 most 40)|mean step 40 m (46, 157, 381)|largest step 1442 m (1018, 2671, 6300)
+CMP|rift|after|river cells in the two edge columns 49, stepping over the line 13|water against land at the line 2 rows (next column 1)|places 50, within 5 % of the line 3|roads 68, over the line 1|sea lanes 3, over it 0
+CMP|rift|after|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|rift|of 50 places 16 stand on the same cell, 22 within 5 cells
+CMP|volc|sea level 0.68745 > 0.68718
+CMP|volc|band 0 to 5 % of the way round|land against sea 0.26 %|over 100 m 48.10 %|mean 193.4 m
+CMP|volc|band 5 to 12 % of the way round|land against sea 0.14 %|over 100 m 25.49 %|mean 66.7 m
+CMP|volc|band 12 to 25 % of the way round|land against sea 0.15 %|over 100 m 0.11 %|mean 8.4 m
+CMP|volc|band 25 to 50 % of the way round|land against sea 0.21 %|over 100 m 0.02 %|mean 8.0 m
+CMP|volc|before|coast rows 7 (others median 2 p95 11 most 35)|mean step 464 m (48, 102, 136)|largest step 987 m (712, 2077, 6197)
+CMP|volc|before|river cells in the two edge columns 0, stepping over the line 0|water against land at the line 7 rows (next column 3)|places 40, within 5 % of the line 4|roads 35, over the line 0|sea lanes 13, over it 2
+CMP|volc|before|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|volc|after|coast rows 2 (others median 2 p95 11 most 30)|mean step 60 m (48, 102, 136)|largest step 1040 m (712, 2098, 6197)
+CMP|volc|after|river cells in the two edge columns 0, stepping over the line 0|water against land at the line 2 rows (next column 6)|places 40, within 5 % of the line 5|roads 37, over the line 0|sea lanes 11, over it 1
+CMP|volc|after|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|volc|of 40 places 8 stand on the same cell, 13 within 5 cells
+# with the causal order
+CMP|ref12345|sea level 0.42000 > 0.42000
+CMP|ref12345|band 0 to 5 % of the way round|land against sea 2.01 %|over 100 m 30.86 %|mean 69.7 m
+CMP|ref12345|band 5 to 12 % of the way round|land against sea 0.75 %|over 100 m 7.71 %|mean 23.2 m
+CMP|ref12345|band 12 to 25 % of the way round|land against sea 0.00 %|over 100 m 0.02 %|mean 1.1 m
+CMP|ref12345|band 25 to 50 % of the way round|land against sea 0.00 %|over 100 m 0.03 %|mean 2.1 m
+CMP|ref12345|before|coast rows 12 (others median 2 p95 11 most 51)|mean step 168 m (24, 60, 102)|largest step 889 m (684, 1390, 2918)
+CMP|ref12345|before|river cells in the two edge columns 301, stepping over the line 27|water against land at the line 29 rows (next column 10)|places 50, within 5 % of the line 7|roads 76, over the line 6|sea lanes 1, over it 0
+CMP|ref12345|before|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|ref12345|after|coast rows 2 (others median 2 p95 11 most 51)|mean step 37 m (24, 60, 102)|largest step 774 m (680, 1387, 2919)
+CMP|ref12345|after|river cells in the two edge columns 171, stepping over the line 53|water against land at the line 3 rows (next column 10)|places 54, within 5 % of the line 4|roads 82, over the line 5|sea lanes 1, over it 0
+CMP|ref12345|after|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|ref12345|of 50 places 25 stand on the same cell, 29 within 5 cells
+CMP|own2718|sea level 0.42000 > 0.42000
+CMP|own2718|band 0 to 5 % of the way round|land against sea 2.04 %|over 100 m 3.48 %|mean 33.9 m
+CMP|own2718|band 5 to 12 % of the way round|land against sea 0.27 %|over 100 m 0.28 %|mean 8.4 m
+CMP|own2718|band 12 to 25 % of the way round|land against sea 0.06 %|over 100 m 0.28 %|mean 5.6 m
+CMP|own2718|band 25 to 50 % of the way round|land against sea 0.04 %|over 100 m 0.29 %|mean 5.6 m
+CMP|own2718|before|coast rows 86 (others median 2 p95 13 most 48)|mean step 102 m (25, 59, 105)|largest step 555 m (654, 1235, 5576)
+CMP|own2718|before|river cells in the two edge columns 214, stepping over the line 39|water against land at the line 86 rows (next column 23)|places 49, within 5 % of the line 3|roads 66, over the line 4|sea lanes 6, over it 1
+CMP|own2718|before|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|own2718|after|coast rows 2 (others median 2 p95 13 most 45)|mean step 28 m (25, 60, 106)|largest step 474 m (662, 1282, 5575)
+CMP|own2718|after|river cells in the two edge columns 133, stepping over the line 49|water against land at the line 2 rows (next column 23)|places 44, within 5 % of the line 4|roads 66, over the line 5|sea lanes 5, over it 1
+CMP|own2718|after|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|own2718|of 49 places 7 stand on the same cell, 17 within 5 cells
+CMP|archi|sea level 0.60723 > 0.60633
+CMP|archi|band 0 to 5 % of the way round|land against sea 0.77 %|over 100 m 38.27 %|mean 125.7 m
+CMP|archi|band 5 to 12 % of the way round|land against sea 0.33 %|over 100 m 12.88 %|mean 47.2 m
+CMP|archi|band 12 to 25 % of the way round|land against sea 0.45 %|over 100 m 4.03 %|mean 43.3 m
+CMP|archi|band 25 to 50 % of the way round|land against sea 0.10 %|over 100 m 18.42 %|mean 63.3 m
+CMP|archi|before|coast rows 32 (others median 1 p95 13 most 35)|mean step 307 m (32, 75, 136)|largest step 772 m (502, 1865, 4490)
+CMP|archi|before|river cells in the two edge columns 154, stepping over the line 5|water against land at the line 32 rows (next column 0)|places 51, within 5 % of the line 11|roads 66, over the line 6|sea lanes 10, over it 2
+CMP|archi|before|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 3 0
+CMP|archi|after|coast rows 3 (others median 1 p95 14 most 37)|mean step 13 m (32, 75, 135)|largest step 369 m (502, 1857, 4480)
+CMP|archi|after|river cells in the two edge columns 87, stepping over the line 23|water against land at the line 3 rows (next column 0)|places 51, within 5 % of the line 10|roads 65, over the line 6|sea lanes 9, over it 1
+CMP|archi|after|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 3 0
+CMP|archi|of 51 places 5 stand on the same cell, 11 within 5 cells
+CMP|earth|sea level 0.55150 > 0.54806
+CMP|earth|band 0 to 5 % of the way round|land against sea 0.47 %|over 100 m 57.89 %|mean 199.4 m
+CMP|earth|band 5 to 12 % of the way round|land against sea 0.24 %|over 100 m 35.85 %|mean 126.8 m
+CMP|earth|band 12 to 25 % of the way round|land against sea 0.09 %|over 100 m 1.53 %|mean 61.1 m
+CMP|earth|band 25 to 50 % of the way round|land against sea 0.05 %|over 100 m 1.13 %|mean 53.1 m
+CMP|earth|before|coast rows 21 (others median 1 p95 11 most 37)|mean step 444 m (26, 75, 122)|largest step 1008 m (704, 1818, 3709)
+CMP|earth|before|river cells in the two edge columns 37, stepping over the line 8|water against land at the line 21 rows (next column 5)|places 52, within 5 % of the line 4|roads 78, over the line 0|sea lanes 3, over it 0
+CMP|earth|before|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 3 0
+CMP|earth|after|coast rows 6 (others median 1 p95 10 most 38)|mean step 30 m (26, 77, 122)|largest step 715 m (698, 1824, 3791)
+CMP|earth|after|river cells in the two edge columns 15, stepping over the line 5|water against land at the line 6 rows (next column 4)|places 50, within 5 % of the line 4|roads 72, over the line 0|sea lanes 3, over it 1
+CMP|earth|after|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 3 0
+CMP|earth|of 52 places 5 stand on the same cell, 13 within 5 cells
+# with 100 craters asked for
+CMP|cr1|sea level 0.42000 > 0.42000
+CMP|cr1|band 0 to 5 % of the way round|land against sea 0.01 %|over 100 m 6.72 %|mean 40.4 m
+CMP|cr1|band 5 to 12 % of the way round|land against sea 0.02 %|over 100 m 2.21 %|mean 22.2 m
+CMP|cr1|band 12 to 25 % of the way round|land against sea 0.08 %|over 100 m 0.95 %|mean 13.2 m
+CMP|cr1|band 25 to 50 % of the way round|land against sea 0.03 %|over 100 m 0.86 %|mean 11.8 m
+CMP|cr1|before|coast rows 0 (others median 2 p95 12 most 42)|mean step 84 m (25, 59, 102)|largest step 1056 m (796, 1343, 2982)
+CMP|cr1|before|river cells in the two edge columns 296, stepping over the line 49|water against land at the line 10 rows (next column 5)|places 52, within 5 % of the line 11|roads 78, over the line 9|sea lanes 4, over it 0
+CMP|cr1|before|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|cr1|after|coast rows 0 (others median 2 p95 12 most 53)|mean step 25 m (25, 59, 104)|largest step 1019 m (797, 1272, 2980)
+CMP|cr1|after|river cells in the two edge columns 208, stepping over the line 65|water against land at the line 5 rows (next column 5)|places 47, within 5 % of the line 8|roads 70, over the line 9|sea lanes 2, over it 0
+CMP|cr1|after|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|cr1|of 52 places 8 stand on the same cell, 16 within 5 cells
+CMP|cr2|sea level 0.42000 > 0.42000
+CMP|cr2|band 0 to 5 % of the way round|land against sea 0.05 %|over 100 m 9.97 %|mean 37.7 m
+CMP|cr2|band 5 to 12 % of the way round|land against sea 0.05 %|over 100 m 1.51 %|mean 10.6 m
+CMP|cr2|band 12 to 25 % of the way round|land against sea 0.00 %|over 100 m 0.08 %|mean 0.8 m
+CMP|cr2|band 25 to 50 % of the way round|land against sea 0.00 %|over 100 m 0.03 %|mean 1.2 m
+CMP|cr2|before|coast rows 6 (others median 3 p95 15 most 37)|mean step 162 m (35, 65, 105)|largest step 1012 m (829, 1338, 2460)
+CMP|cr2|before|river cells in the two edge columns 148, stepping over the line 11|water against land at the line 10 rows (next column 0)|places 56, within 5 % of the line 3|roads 83, over the line 5|sea lanes 3, over it 1
+CMP|cr2|before|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 15 0
+CMP|cr2|after|coast rows 4 (others median 3 p95 14 most 37)|mean step 46 m (35, 64, 105)|largest step 940 m (832, 1343, 2457)
+CMP|cr2|after|river cells in the two edge columns 103, stepping over the line 33|water against land at the line 8 rows (next column 0)|places 57, within 5 % of the line 8|roads 81, over the line 13|sea lanes 0, over it 0
+CMP|cr2|after|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 15 13
+CMP|cr2|of 56 places 29 stand on the same cell, 32 within 5 cells
+CMP|cr3|sea level 0.90846 > 0.90888
+CMP|cr3|band 0 to 5 % of the way round|land against sea 0.00 %|over 100 m 46.90 %|mean 458.7 m
+CMP|cr3|band 5 to 12 % of the way round|land against sea 0.00 %|over 100 m 33.23 %|mean 248.3 m
+CMP|cr3|band 12 to 25 % of the way round|land against sea 0.03 %|over 100 m 2.89 %|mean 55.9 m
+CMP|cr3|band 25 to 50 % of the way round|land against sea 0.01 %|over 100 m 0.17 %|mean 39.7 m
+CMP|cr3|before|coast rows 0 (others median 0 p95 5 most 25)|mean step 913 m (144, 370, 491)|largest step 4090 m (2617, 6355, 26821)
+CMP|cr3|before|river cells in the two edge columns 0, stepping over the line 0|water against land at the line 0 rows (next column 0)|places 24, within 5 % of the line 0|roads 41, over the line 0|sea lanes 7, over it 0
+CMP|cr3|before|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|cr3|after|coast rows 0 (others median 0 p95 4 most 26)|mean step 108 m (143, 370, 491)|largest step 1205 m (2581, 6172, 26821)
+CMP|cr3|after|river cells in the two edge columns 0, stepping over the line 0|water against land at the line 0 rows (next column 0)|places 29, within 5 % of the line 0|roads 46, over the line 0|sea lanes 7, over it 0
+CMP|cr3|after|volcanoes whose disc crosses the line 0|cells marked by craters in the first and the last column 0 0
+CMP|cr3|of 24 places 7 stand on the same cell, 11 within 5 cells

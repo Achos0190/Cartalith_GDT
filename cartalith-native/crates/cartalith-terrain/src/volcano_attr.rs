@@ -341,6 +341,9 @@ const BUCKET_CELLS: f64 = 16.0;
 #[derive(Clone, Debug)]
 pub struct VolcanoIndex {
     edifices: Vec<PlacedEdifice>,
+    /// Per edifice, whether it stands over a planet's date line ([`Self::round`]).
+    over: Vec<bool>,
+    gw: usize,
     bw: usize,
     bh: usize,
     /// Per bucket, the indices (into `edifices`, ascending) of every edifice
@@ -360,15 +363,66 @@ pub struct VolcanoHit<'a> {
     pub edifice: &'a PlacedEdifice,
     /// Distance from the centre over the radius, `0..=1`.
     pub t: f64,
+    /// The point's `x` as the edifice sees it: the one asked for, or one turn round the planet away on the far half of an
+    /// edifice that stands over the date line (below 0 or past the last column). What runs on through an edifice, its
+    /// noise above all, is read here.
+    pub x: f64,
+}
+
+/// `x` on a planet `gw` cells round, by whichever way round is nearer to `cx`.
+pub(crate) fn beside(x: f64, cx: f64, gw: usize) -> f64 {
+    let w = gw as f64;
+    if x - cx > w / 2.0 { x - w } else if cx - x > w / 2.0 { x + w } else { x }
+}
+
+/// **Whether the ground of a planet carries `e` on the far side of the date line too** (LC-32): the stamps go on there only with
+/// `WorldParams::seam_fit`, and a world does not say how it was made. Its marks do: every cell the stamp reaches holds at least the
+/// stamp's own claim ([`owner_value`]) in `volcanic_field`, so the far half was stamped exactly when all its cells do. A world made
+/// without the switch, a cone that was recorded and not stamped and a disc that only touches the edge answer no.
+///
+/// A dome or a maar leaves no such mark, and is over the line only where `volcano_kinds::LateKinds::wrap` put it there whole.
+/// A flood basalt is no stamp, and a supervolcano is never sited over the line. Must be asked of a whole planet only.
+pub fn stands_over_the_line(e: &PlacedEdifice, volcanic_field: &[f32], gw: usize) -> bool {
+    let over = e.cx - e.r < 0.0 || e.cx + e.r > gw as f64 - 1.0;
+    match e.kind {
+        _ if !over || gw == 0 => false,
+        Some(EdificeKind::Dome | EdificeKind::Maar) => true,
+        Some(EdificeKind::FloodBasalt | EdificeKind::Supervolcano) => false,
+        _ => {
+            let (w, gh) = (gw as i64, volcanic_field.len() / gw);
+            let mut far = 0;
+            for y in (e.cy - e.r).floor().max(0.0) as usize..((e.cy + e.r).ceil().max(0.0) as usize + 1).min(gh) {
+                for at in ((e.cx - e.r).floor() as i64..=(e.cx + e.r).ceil() as i64).filter(|x| !(0..w).contains(x)) {
+                    let claim = owner_value(e, (at as f64 - e.cx).hypot(y as f64 - e.cy) / e.r);
+                    if claim <= 0.0 {
+                        continue;
+                    }
+                    // A hair for the claim's rounding to the raster's `f32`.
+                    if f64::from(volcanic_field[y * gw + at.rem_euclid(w) as usize]) < claim - 1e-6 {
+                        return false;
+                    }
+                    far += 1;
+                }
+            }
+            far > 0
+        }
+    }
 }
 
 impl VolcanoIndex {
     /// Indexes `edifices` over a `gw × gh` grid. Order is kept: it decides
     /// ties exactly as the stamp's placement order did.
     pub fn new(edifices: &[PlacedEdifice], gw: usize, gh: usize) -> VolcanoIndex {
+        Self::round(edifices, gw, gh, |_| false)
+    }
+
+    /// [`Self::new`] on a planet (LC-32): an edifice `over` answers for owns its far half too, on the other side of the date line.
+    /// Generation answers with its switch; everyone who reads a finished world with [`stands_over_the_line`].
+    pub fn round(edifices: &[PlacedEdifice], gw: usize, gh: usize, over: impl Fn(&PlacedEdifice) -> bool) -> VolcanoIndex {
         let bw = ((gw as f64 / BUCKET_CELLS).ceil() as usize).max(1);
         let bh = ((gh as f64 / BUCKET_CELLS).ceil() as usize).max(1);
         let mut buckets = vec![Vec::new(); bw * bh];
+        let over: Vec<bool> = edifices.iter().map(over).collect();
         for (k, e) in edifices.iter().enumerate() {
             if !(e.cx.is_finite() && e.cy.is_finite() && e.r.is_finite() && e.r > 0.0) {
                 continue;
@@ -380,9 +434,18 @@ impl VolcanoIndex {
                 for bx in x0..=x1 {
                     buckets[by * bw + bx].push(k as u32);
                 }
+                // The far half's buckets; a bucket the near half has already is not named twice.
+                if over[k] {
+                    let w = gw as f64;
+                    let east = if e.cx - e.r < 0.0 { b(e.cx - e.r + w, bw)..bw } else { 0..0 };
+                    let west = if e.cx + e.r >= w - 1.0 { 0..b(e.cx + e.r - w, bw) + 1 } else { 0..0 };
+                    for bx in east.chain(west).filter(|bx| !(x0..=x1).contains(bx)) {
+                        buckets[by * bw + bx].push(k as u32);
+                    }
+                }
             }
         }
-        VolcanoIndex { edifices: edifices.to_vec(), bw, bh, buckets, flows: None }
+        VolcanoIndex { edifices: edifices.to_vec(), over, gw, bw, bh, buckets, flows: None }
     }
 
     /// This index with the world's lava flows traced over `inp`'s height
@@ -423,6 +486,7 @@ impl VolcanoIndex {
         let mut best_v = 0.0;
         for &k in &self.buckets[by * self.bw + bx] {
             let e = &self.edifices[k as usize];
+            let x = if self.over[k as usize] { beside(x, e.cx, self.gw) } else { x };
             let d = (x - e.cx).hypot(y - e.cy);
             if d > e.r {
                 continue;
@@ -431,7 +495,7 @@ impl VolcanoIndex {
             let v = owner_value(e, t);
             if v > best_v {
                 best_v = v;
-                best = Some(VolcanoHit { index: k as usize, edifice: e, t });
+                best = Some(VolcanoHit { index: k as usize, edifice: e, t, x });
             }
         }
         best
@@ -453,6 +517,7 @@ impl VolcanoIndex {
         let mut second: Option<(VolcanoHit<'_>, f64)> = None;
         for &k in &self.buckets[by * self.bw + bx] {
             let e = &self.edifices[k as usize];
+            let x = if self.over[k as usize] { beside(x, e.cx, self.gw) } else { x };
             let d = (x - e.cx).hypot(y - e.cy);
             if d > e.r {
                 continue;
@@ -462,7 +527,7 @@ impl VolcanoIndex {
             if v <= 0.0 {
                 continue;
             }
-            let hit = (VolcanoHit { index: k as usize, edifice: e, t }, v);
+            let hit = (VolcanoHit { index: k as usize, edifice: e, t, x }, v);
             match first {
                 Some((_, fv)) if v > fv => {
                     second = first;
@@ -482,20 +547,23 @@ impl VolcanoIndex {
 
 /// [`VolcanoIndex::winner_at`] without an index: every edifice tested. For a
 /// one-off read (the Sample panel's cell) where building the lattice would
-/// cost more than the scan; the index's own test holds the two equal.
-pub fn owner_of(edifices: &[PlacedEdifice], x: f64, y: f64) -> Option<VolcanoHit<'_>> {
+/// cost more than the scan; the index's own test holds the two equal. `planet`
+/// is a whole planet's marks and width, for [`stands_over_the_line`]; `None`
+/// off a planet.
+pub fn owner_of<'a>(edifices: &'a [PlacedEdifice], x: f64, y: f64, planet: Option<(&[f32], usize)>) -> Option<VolcanoHit<'a>> {
     let mut best: Option<VolcanoHit<'_>> = None;
     let mut best_v = 0.0;
     for (k, e) in edifices.iter().enumerate() {
-        let d = (x - e.cx).hypot(y - e.cy);
-        if !(d <= e.r) {
+        let near = planet.map_or(x, |(_, gw)| beside(x, e.cx, gw));
+        let d = (near - e.cx).hypot(y - e.cy);
+        if !(d <= e.r) || (near != x && !planet.is_some_and(|(v, gw)| stands_over_the_line(e, v, gw))) {
             continue;
         }
         let t = d / e.r;
         let v = owner_value(e, t);
         if v > best_v {
             best_v = v;
-            best = Some(VolcanoHit { index: k, edifice: e, t });
+            best = Some(VolcanoHit { index: k, edifice: e, t, x: near });
         }
     }
     best
@@ -691,7 +759,7 @@ mod tests {
             })
             .collect();
         let idx = VolcanoIndex::new(&es, 128, 64);
-        let brute = |x: f64, y: f64| owner_of(&es, x, y).map(|h| h.index);
+        let brute = |x: f64, y: f64| owner_of(&es, x, y, None).map(|h| h.index);
         let mut hits = 0;
         for yi in 0..128 {
             for xi in 0..256 {

@@ -1,0 +1,4 @@
+V8B 900 km cold belts, today, rivers held: just after the carve 117.1 m, before the breach 117.0 m, after it 117.0 m, at the end 117.0 m
+V8B 900 km cold belts, causal, rivers held: just after the carve 47.8 m, before the breach 17.0 m, after it 17.0 m, at the end 47.8 m
+V8B builder's 3200 km belts, today, rivers held: just after the carve 22.9 m, before the breach 22.9 m, after it 52.0 m, at the end 52.0 m
+V8B builder's 3200 km belts, causal, rivers held: just after the carve 342.7 m, before the breach 15.0 m, after it 342.7 m, at the end 342.7 m

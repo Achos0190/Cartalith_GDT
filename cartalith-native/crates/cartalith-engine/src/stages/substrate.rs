@@ -213,7 +213,7 @@ pub(crate) fn base_field(
 /// **S4h, the crust's age** (`buildAgeField`): distance from the plate boundaries. DERIVES from the boundary mask.
 pub(crate) fn age(p: &WorldParams, stress: &StressResult) -> Vec<f32> {
     let (gw, gh) = (p.gw, p.gh);
-    let age_field = build_age_field(gw, gh, &stress.boundary_mask);
+    let age_field = build_age_field(gw, gh, &stress.boundary_mask, p.world && p.seam_fit);
     cartalith_terrain::stage_trace!("tectonic_substrate", "S4h age", "age_field" => age_field);
     age_field
 }
@@ -224,7 +224,7 @@ pub(crate) fn heterogeneity(p: &WorldParams, age_field: &[f32], warp_x: Option<&
     // Heterogeneity is CPU on both paths (Ruling EZ item 3,
     // [`GPU_PATH_KERNELS`]): its GPU kernel's f32 noise differed between the
     // devices measured (PC `29a576a9`, 6T `3e7f9860`).
-    let heterogeneity_field = compute_heterogeneity(gw, gh, p.tect.seed, p.map_width_km, world, age_field, warp_x, warp_y);
+    let heterogeneity_field = compute_heterogeneity(gw, gh, p.tect.seed, p.map_width_km, world, p.seam_fit, age_field, warp_x, warp_y);
     cartalith_terrain::stage_trace!("tectonic_substrate", "S4i heterogeneity", "heterogeneity_field" => heterogeneity_field);
     heterogeneity_field
 }
@@ -285,6 +285,7 @@ pub(crate) fn height_params(p: &WorldParams) -> HeightParams {
         fwt: p.tect.flexure,
         hwt: p.tect.hetero,
         world: p.world,
+        seam: p.seam_fit,
         ridged: p.tect.ridged,
     }
 }

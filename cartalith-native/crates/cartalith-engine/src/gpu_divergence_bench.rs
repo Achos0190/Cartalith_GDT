@@ -189,8 +189,8 @@ fn gpu_divergence_bench() {
 
     // Heterogeneity over the CPU age field and warp; the GPU's raw output is
     // normalised exactly as `tectonic_substrate` normalises it.
-    let age = build_age_field(gw, gh, &stress.boundary_mask);
-    let (t_cpu, het) = timed(reps, || compute_heterogeneity(gw, gh, p.tect.seed, p.map_width_km, world, &age, Some(&warp.0), Some(&warp.1)));
+    let age = build_age_field(gw, gh, &stress.boundary_mask, false);
+    let (t_cpu, het) = timed(reps, || compute_heterogeneity(gw, gh, p.tect.seed, p.map_width_km, world, false, &age, Some(&warp.0), Some(&warp.1)));
     let hf64 = 1.5 * cartalith_terrain::terrain_detail_k(gw, p.map_width_km);
     let p_x = (js_round(hf64).max(2.0)) as i32;
     let (t_gpu, hg) = timed(reps, || {

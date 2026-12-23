@@ -203,7 +203,7 @@ pub struct VolcanoSample {
     pub r_km: f64,
     /// The pixel's distance from the centre, km.
     pub d_km: f64,
-    /// The pixel's position, km from the map's origin.
+    /// The pixel's position, km from the map's origin, as its volcano sees it (`VolcanoHit::x`).
     pub p_km: [f64; 2],
     /// Km between neighbouring output pixels (the zoom law's footprint).
     pub px_km: f64,
@@ -231,20 +231,20 @@ pub fn sample_pair(index: &VolcanoIndex, x: f64, y: f64, km_per_cell: f64, px_km
         return None;
     }
     let ((h1, v1), second) = index.top2_at(x, y)?;
-    let a = from_hit(h1, x, y, km_per_cell, px_km)?;
+    let a = from_hit(h1, y, km_per_cell, px_km)?;
     let b = second.and_then(|(h2, v2)| {
         // Owner Ruling DJ item 4: a flood basalt under another edifice is
         // kept whatever the owner gap -- it is the ground that edifice's
         // fading toe lies on, and `ground_pair` weighs it by how much of the
         // toe has faded. Its weight here is a placeholder.
         if h2.edifice.kind == Some(EdificeKind::FloodBasalt) && h1.edifice.kind != Some(EdificeKind::FloodBasalt) {
-            return from_hit(h2, x, y, km_per_cell, px_km).map(|s| (s, 0.0));
+            return from_hit(h2, y, km_per_cell, px_km).map(|s| (s, 0.0));
         }
         let w = 0.5 * (1.0 - smoothstep(0.0, OWNER_BLEND, v1 - v2));
         if w <= 0.0 {
             return None;
         }
-        from_hit(h2, x, y, km_per_cell, px_km).map(|s| (s, w))
+        from_hit(h2, y, km_per_cell, px_km).map(|s| (s, w))
     });
     Some(VolcanoPair { a, b })
 }
@@ -283,11 +283,11 @@ pub fn sample(index: &VolcanoIndex, x: f64, y: f64, km_per_cell: f64, px_km: f64
     if !(km_per_cell.is_finite() && km_per_cell > 0.0 && px_km.is_finite() && px_km > 0.0) {
         return None;
     }
-    from_hit(index.winner_at(x, y)?, x, y, km_per_cell, px_km)
+    from_hit(index.winner_at(x, y)?, y, km_per_cell, px_km)
 }
 
 /// One owner hit as a [`VolcanoSample`]; `None` without a morphology.
-fn from_hit(hit: cartalith_terrain::volcano_attr::VolcanoHit<'_>, x: f64, y: f64, km_per_cell: f64, px_km: f64) -> Option<VolcanoSample> {
+fn from_hit(hit: cartalith_terrain::volcano_attr::VolcanoHit<'_>, y: f64, km_per_cell: f64, px_km: f64) -> Option<VolcanoSample> {
     let e = hit.edifice;
     let kind = e.kind?;
     let (floor, rim) = volcano_attr::zones(e)?;
@@ -304,7 +304,7 @@ fn from_hit(hit: cartalith_terrain::volcano_attr::VolcanoHit<'_>, x: f64, y: f64
         rim,
         r_km: e.r * km_per_cell,
         d_km: hit.t * e.r * km_per_cell,
-        p_km: [x * km_per_cell, y * km_per_cell],
+        p_km: [hit.x * km_per_cell, y * km_per_cell],
         px_km,
     })
 }
@@ -1127,7 +1127,7 @@ pub fn crater_lake(index: &VolcanoIndex, x: f64, y: f64, km_per_cell: f64, px_km
         return base;
     }
     let seed = (h.index as i32).wrapping_mul(977) + 401;
-    let p_km = [x * km_per_cell, y * km_per_cell];
+    let p_km = [h.x * km_per_cell, y * km_per_cell];
     let r_km = (e.r * zt * km_per_cell).max(0.05);
     // Where this lake sits on the turquoise-emerald line, then a mottle of
     // +-0.2 around it in kilometre noise.
