@@ -82,7 +82,7 @@ there is none today. A sub-driver's call is listed with what it is handed. None 
     generate_terrain_inner | let Routing { integrate, rough_seed, tilt, .. } = routing;
     generate_terrain_inner | let (channels, stream_order, river_mask, river_floor) = match river { Some(r) => (Some(r.channels), Some(r.stream_order), Some(r.river_mask), Some(r.river_floor)), None => (None, None, None, None), };
     generate_terrain_inner | WorldState { sea_level, field: Arc::new(field), plate_id, boundary_mask: stress.boundary_mask, stress_field: stress.stress_field, age_field: Arc::new(age_field), resistance_field: Arc::new(resistance_field), crust_field: Arc::new(base_raw), boundary_type: stress.boundary_type, shear_field: stress.shear_field, volcanic_field: Arc::new(volcanic_field), impact_field, temperature: Arc::new(temperature), rainfall: Arc::new(rainfall), flow_discharge: Arc::new(flow_discharge), integrated_drainage: integrate, routing_roughness: rough_seed, basin_routing: tilt == cartalith_hydrology::FillTilt::Floor, channels, stream_order, river_mask, river_floor, gpu_stages_used, geology, volcanoes, volcanoes_aged: p.volc.age_weathering, }
-    generate_terrain_inner | let Substrate { plates, plate_id, stress, base_raw, age_field, mut field, oro, window, belt_rock, belt_env } = tectonic_substrate( p, tect_plates, tect_vel, world_structure_arg, p.map_width_km, gpu_set.as_ref(), &mut gpu_stages_used, );
+    generate_terrain_inner | let Substrate { plates, plate_id, stress, base_raw, age_field, mut field, oro, window, belt_rock, belt_env, cover } = tectonic_substrate( p, tect_plates, tect_vel, world_structure_arg, p.map_width_km, gpu_set.as_ref(), &mut gpu_stages_used, );
     tectonic_substrate | let gw = p.gw;
     tectonic_substrate | let gpu_device: Option<&cartalith_gpu::GpuDevice> = gpu_set.map(|s| s.primary());
     tectonic_substrate | let (warp_x, warp_y) = match &warp { Some((wx, wy)) => (Some(wx.as_slice()), Some(wy.as_slice())), None => (None, None), };
@@ -91,7 +91,7 @@ there is none today. A sub-driver's call is listed with what it is handed. None 
     tectonic_substrate | let belt_frame = window_frame .or_else(|| p.world.then(|| cartalith_terrain::planet_window::PlanetFrame::world(window_km, gw))) .filter(|_| p.world_structure.enabled && p.tect.belt_zones);
     tectonic_substrate | let height = substrate::HeightFormula { gw, gh: p.gh, base_field: &base_field, stress_field: &stress.stress_field, flexure_field: &flexure_field, heterogeneity_field: &heterogeneity_field, age_field: &age_field, warp_x, warp_y, params: substrate::height_params(p), };
     tectonic_substrate | let belt_rock = stamps.map(|(_, zone, fold)| (zone, fold)).zip(belt_frame).map(|((zone, fold), frame)| (zone, fold, frame));
-    tectonic_substrate | Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock, belt_env }
+    tectonic_substrate | Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock, belt_env, cover }
     light_block | let pre = st.field.clone();
     tail_reference | carve::light_block(p, s, st);
     tail_reference | st.river = Some(river);
@@ -106,6 +106,8 @@ ORDER RULES: what must run before what, and why. A person writes them; `STAGE_GR
 graph cannot change them. Each line is `earlier < later | order | reason`, by the stage names of the lists below. A step that makes a
 new order true adds its line; one that breaks a line has broken the reason, and must answer it here.
     S4e stress < S4j orogeny | both | mountains rise where plates press on each other, so the pressing is known first
+    S4l platform cover < S4j orogeny | both | the beds lie on the continents before the mountains rise through them (C-10)
+    S4l platform cover < S14 geology | both | the rock column is read off the beds, worn down by the land's height (C-10)
     S4k height < S5 arc islands | both | the arc's islands are picked out on the substrate's own land, before anything else moves it (Ruling KR)
     S7 resistance < S6 orogen relief | both | rock exists before relief is cut into it (CO-9)
     S6 orogen relief < S8 volcanism | both | cones stand on the ridged belt, not under it
@@ -216,12 +218,16 @@ S4h age [age]
 S4i heterogeneity [heterogeneity]
     reads    age_field, warp
     makes    heterogeneity_field
+S4l platform cover [platform_cover]
+    reads    plates, window_frame
+    makes    cover
 S4j orogeny [orogeny]
     reads    age_field, base_field, base_raw, flexure_field, heterogeneity_field, plate_id, plates, stress, tect_plates, tect_vel, warp, window_frame
     makes    arc_stamps, envelope, oro, stamps
 S4k height [height]
     reads    age_field, arc_stamps, base_field, base_raw, envelope*, flexure_field, heterogeneity_field, oro, stamps, stress, warp, window_frame
     makes    belt_env, field
+    rewrites cover
 S5 arc islands [arc_islands_sea]
     reads    belt_env, field
     makes    sea
@@ -256,7 +262,7 @@ S13 old volcano kinds [old_volcano_kinds]
     makes    super_site
     rewrites field, volcanic_field, volcano_trace
 S14 geology [geology_column]
-    reads    base_raw, cb7_rock, field, sea_level, stamps, stress, volcanic_field, volcano_trace*, window_frame
+    reads    base_raw, cb7_rock, cover*, field, sea_level, stamps, stress, volcanic_field, volcano_trace*, window_frame
     makes    geology, volcanoes
 S14 rock gate [rock_context]
     reads    geology, sea_level, world_top
@@ -382,6 +388,7 @@ TRACE ROWS, in the order they print, and the progress marks between them
     S4g base field
     S4h age
     S4i heterogeneity
+    S4l platform cover
     S4j orogeny
     S4k height
     S4 substrate
@@ -524,12 +531,16 @@ S4h age [age]
 S4i heterogeneity [heterogeneity]
     reads    age_field, warp
     makes    heterogeneity_field
+S4l platform cover [platform_cover]
+    reads    plates, window_frame
+    makes    cover
 S4j orogeny [orogeny]
     reads    age_field, base_field, base_raw, flexure_field, heterogeneity_field, plate_id, plates, stress, tect_plates, tect_vel, warp, window_frame
     makes    arc_stamps, envelope, oro, stamps
 S4k height [height]
     reads    age_field, arc_stamps, base_field, base_raw, envelope*, flexure_field, heterogeneity_field, oro, stamps, stress, warp, window_frame
     makes    belt_env, field
+    rewrites cover
 S5 arc islands [arc_islands_sea]
     reads    belt_env, field
     makes    sea
@@ -564,7 +575,7 @@ S13 old volcano kinds [old_volcano_kinds]
     makes    super_site
     rewrites field, volcanic_field, volcano_trace
 S14 geology [geology_column]
-    reads    base_raw, cb7_rock, field, sea_level, stamps, stress, volcanic_field, volcano_trace*, window_frame
+    reads    base_raw, cb7_rock, cover*, field, sea_level, stamps, stress, volcanic_field, volcano_trace*, window_frame
     makes    geology, volcanoes
 S14 rock gate [rock_context]
     reads    geology, sea_level, world_top
@@ -698,6 +709,7 @@ TRACE ROWS, in the order they print, and the progress marks between them
     S4g base field
     S4h age
     S4i heterogeneity
+    S4l platform cover
     S4j orogeny
     S4k height
     S4 substrate

@@ -229,6 +229,39 @@ pub(crate) fn heterogeneity(p: &WorldParams, age_field: &[f32], warp_x: Option<&
     heterogeneity_field
 }
 
+/// **S4l, the platform cover** (C-10): the beds that lie on the continents' basement, before anything rises through them. ADDS:
+/// noise in planet kilometres, a root input but for the plates' margins; the parity path never runs it.
+///
+/// `None` without `geology_cover` or without a rock column. `window_frame` is S4b's; a planet map is its own frame, and a classic
+/// region lies at its climate's latitude. Must stand before S4j: the belts rise through these beds.
+pub(crate) fn platform_cover(
+    p: &WorldParams,
+    window_km: f64,
+    window_frame: Option<PlanetFrame>,
+    plates: &[Plate],
+) -> Option<cartalith_terrain::geology::cover::Cover> {
+    let cover = (p.geology_cover && p.geology_model).then(|| {
+        let (gw, gh, world) = (p.gw, p.gh, p.world);
+        let frame = match window_frame {
+            Some(f) => f,
+            None if world => PlanetFrame::world(window_km, gw),
+            None => PlanetFrame::region(window_km, gw, p.climate.lat_n, p.tect.seed),
+        };
+        let row_lat: Vec<f64> = (0..gh).map(|y| cartalith_climate::lat_at(y, gh, world, p.climate.lat_n, p.climate.lat_s)).collect();
+        cartalith_terrain::geology::cover::lay(&cartalith_terrain::geology::cover::CoverInputs {
+            gw,
+            gh,
+            world,
+            seed: p.tect.seed,
+            frame,
+            row_lat_deg: &row_lat,
+            plates,
+        })
+    });
+    cartalith_terrain::stage_trace!("tectonic_substrate", "S4l platform cover", "thick_m" => cover.as_ref().map(|c| &c.thick_m), "arch_m" => cover.as_ref().map(|c| &c.arch_m), "beds" => cover.as_ref().map(|c| &c.beds));
+    cover
+}
+
 /// The height formula (reference HTML lines 3361-3363) over the fields S4a to S4i made, a pure function of the orogeny it is
 /// given. A value and not a stage because S4j reads the field without its belt (`S0`, CB-2) before drawing the belt, and
 /// S4k reads the field with it. Must never hold a field a later stage changes.
@@ -475,7 +508,7 @@ pub(crate) fn orogeny(
 /// belt's record where one was drawn. DERIVES from every field above; the height formula's ridged noise ADDS.
 ///
 /// Reads the height formula, S4j's result (`envelope` by value: this is its last reader), and for the causal branch
-/// `stress`, `base_raw` and `belt_frame`. Writes nothing but its result. Three branches: a causal belt
+/// `stress`, `base_raw` and `belt_frame`. Writes its result and, on the causal branch, the cover's depths (C-10). Three branches: a causal belt
 /// ([`causal_height`]), BR-2's belt (`belt::keep_coast`), and no belt (`normalize_field`).
 #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn height(
@@ -488,6 +521,7 @@ pub(crate) fn height(
     stamps: Option<&(Vec<f32>, Vec<u8>, Vec<f32>)>,
     envelope: Option<CausalEnvelope>,
     arc_stamps: usize,
+    cover: &mut Option<cartalith_terrain::geology::cover::Cover>,
 ) -> (Vec<f32>, Option<BeltEnvelope>) {
     let raw_height = if envelope.is_some() { Vec::new() } else { height.of(oro) };
     // BR-2: the belt shapes the land and does not move the coast (`belt::keep_coast`): the same field without the
@@ -506,7 +540,7 @@ pub(crate) fn height(
     let mut belt_env = None;
     let field = match (stamps, envelope) {
         (Some((_, zone, fold)), Some(envelope)) => {
-            let (field, belt) = causal_height(p, belt_frame, stress, base_raw, zone, fold, share, envelope, arc_stamps);
+            let (field, belt) = causal_height(p, belt_frame, stress, base_raw, zone, fold, share, envelope, arc_stamps, cover);
             belt_env = Some(belt);
             field
         }
@@ -534,6 +568,7 @@ fn causal_height(
     share: f64,
     envelope: CausalEnvelope,
     arc_stamps: usize,
+    cover: &mut Option<cartalith_terrain::geology::cover::Cover>,
 ) -> (Vec<f32>, BeltEnvelope) {
     let (gw, gh, world) = (p.gw, p.gh, p.world);
     let CausalEnvelope { raw0, under, env_m, lines, top, front, arc, normal } = envelope;
@@ -604,6 +639,11 @@ fn causal_height(
         // The stage-6 column off the intersect ground, before any volcano (CB-8 runs before volcanism), on stage
         // 5 at the sea the belt was joined at: what CB-8's rock read takes off the ground (G-R8).
         let row_lat: Vec<f64> = (0..gh).map(|y| cartalith_climate::lat_at(y, gh, world, p.climate.lat_n, p.climate.lat_s)).collect();
+        // C-10: how deep the ages wore the cover on this ground. S14 adds CB-8's cut to these depths, so the bed the erosion met
+        // and the bed the map shows are one.
+        if let Some(c) = cover.as_mut() {
+            c.set_depth(&field, sea, p.peak_m / (1.0 - sea).max(1e-6), frame.cell_km, (gw, gh, world), Some(zone));
+        }
         let col = cartalith_terrain::geology::build_geology(&cartalith_terrain::geology::GeologyInputs {
             gw,
             gh,
@@ -625,6 +665,7 @@ fn causal_height(
                 fold,
                 cb7: Some(cartalith_terrain::geology::Cb7Rock { beds: &beds, cut_m: &[] }),
             }),
+            cover: cover.as_ref().map(|cover| cartalith_terrain::geology::CoverRock { cover, cell_km: frame.cell_km, cut_m: &[] }),
         });
         beds.set_stage6(&col, &field, p.peak_m / (1.0 - sea).max(1e-6));
         beds

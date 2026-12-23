@@ -473,6 +473,14 @@ impl PlanetFrame {
         Self { x0_km: 0.0, y0_km: 0.0, cell_km: map_width_km / gw.max(1) as f64 }
     }
 
+    /// The frame of a region that is not a window onto the planet's plates (a Classic world; C-10): its top edge at latitude
+    /// `lat_n`, its place round the planet from the seed alone, so that every grid of one world lies at one place.
+    #[must_use]
+    pub fn region(map_width_km: f64, gw: usize, lat_n: f64, seed: i32) -> Self {
+        let y0_km = (90.0 - lat_n.clamp(-90.0, 90.0)) / 180.0 * crate::foreland::PLANET_H_KM;
+        Self { x0_km: cartalith_noise::hash(0, 0, seed ^ WINDOW_SALT as i32) * PLANET_KM, y0_km, cell_km: map_width_km / gw.max(1) as f64 }
+    }
+
     /// Planet km of cell `(x, y)`'s centre.
     #[must_use]
     pub fn km(&self, x: usize, y: usize) -> (f64, f64) {

@@ -40,7 +40,7 @@ const BEGIN: &str = "# BEGIN GENERATED";
 const ORDERS: [(&str, &str); 2] = [("reference", "tail_reference"), ("causal", "tail_causal")];
 
 /// How many order rules speak of each order, so that none is lost or added unseen. A step that writes a rule changes its number.
-const RULES: [(&str, usize); 2] = [("reference", 44), ("causal", 69)];
+const RULES: [(&str, usize); 2] = [("reference", 46), ("causal", 71)];
 
 /// The R1.5 steps (`REFACTOR_PLAN.md` §3.4) still to land, which an allowance may name as the one that ends it. A step takes its
 /// own id out in the commit that lands it, and every allowance that names it. C-1 landed as `e804693d2`, C-2 with the
@@ -998,7 +998,7 @@ fn a_live_world_follows_the_graph() {
     let bare = WorldParams { carve_rivers: false, ..golden.clone() };
     let mut pass = golden.clone();
     pass.passes.hillslope = true;
-    for (p, want) in [(golden, [58, 58]), (bare, [49, 50]), (pass, [58, 58])] {
+    for (p, want) in [(golden, [59, 59]), (bare, [50, 51]), (pass, [59, 59])] {
         for ((_, tail), want) in ORDERS.into_iter().zip(want) {
             let p = WorldParams { causal_tail: tail == "tail_causal", ..p.clone() };
             let (_, lines) = cartalith_terrain::stage_trace::capture(|| generate_terrain(&p));

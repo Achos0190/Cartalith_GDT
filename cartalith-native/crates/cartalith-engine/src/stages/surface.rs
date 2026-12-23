@@ -14,7 +14,7 @@ use std::sync::Arc;
 /// table the world keeps (`None` when empty). DERIVES from the relief and the tectonics.
 ///
 /// - Reads: `field`, `sea_level`, `base_raw`, `stress`'s boundaries, `volcanic_field`, `volcano_trace` (by value: this is
-///   its last reader), `belt_rock` and `cb7_rock` (the belt's stage 6 and CB-8's cut).
+///   its last reader), `belt_rock` and `cb7_rock` (the belt's stage 6 and CB-8's cut), `cover` (S4l's, by value likewise).
 /// - Writes: nothing but its result.
 ///
 /// Here because every input is final and none is a product of erosion or climate. The bed boundary is an absolute height, so
@@ -31,6 +31,7 @@ pub(crate) fn geology_column(
     mut volcano_trace: Option<cartalith_terrain::VolcanoTrace>,
     belt_rock: Option<&BeltRockRecord>,
     cb7_rock: Option<&Cb7Record>,
+    mut cover: Option<cartalith_terrain::geology::cover::Cover>,
     field: &[f32],
 ) -> (Geology, Option<Arc<Vec<cartalith_terrain::PlacedEdifice>>>) {
     let (gw, gh, world) = (p.gw, p.gh, p.world);
@@ -44,6 +45,16 @@ pub(crate) fn geology_column(
     let geology = if p.geology_model {
         let row_lat: Vec<f64> =
             (0..gh).map(|y| cartalith_climate::lat_at(y, gh, world, p.climate.lat_n, p.climate.lat_s)).collect();
+        let cell_km = p.map_width_km / gw as f64;
+        // C-10: where no causal belt has set the cover's depths before eroding (S4k; the first call counts), they are read here, on the
+        // ground without its volcanoes.
+        if let Some(c) = cover.as_mut() {
+            let ground: Vec<f32> = match volcano_trace.as_ref() {
+                Some(t) => (0..field.len()).map(|i| field[i] - t.winner_at(i).map_or(0.0, |e| (f64::from(volcanic_field[i]) * e.h) as f32)).collect(),
+                None => field.to_vec(),
+            };
+            c.set_depth(&ground, sea_level, p.peak_m / (1.0 - sea_level).max(1e-6), cell_km, (gw, gh, world), belt_rock.map(|b| b.0.as_slice()));
+        }
         Geology::Column(Box::new(cartalith_terrain::geology::build_geology(&cartalith_terrain::geology::GeologyInputs {
             gw,
             gh,
@@ -66,6 +77,11 @@ pub(crate) fn geology_column(
                 frame: *frame,
                 fold,
                 cb7: cb7_rock.map(|(beds, cut_m)| cartalith_terrain::geology::Cb7Rock { beds, cut_m }),
+            }),
+            cover: cover.as_ref().map(|cover| cartalith_terrain::geology::CoverRock {
+                cover,
+                cell_km,
+                cut_m: cb7_rock.map_or(&[], |(_, cut_m)| cut_m.as_slice()),
             }),
         })))
     } else {

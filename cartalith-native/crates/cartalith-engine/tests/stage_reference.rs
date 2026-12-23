@@ -4,7 +4,8 @@
 //! passes, turns `carve_rivers` off, or runs any erosion pass but the ice. A stage split could therefore misplace one
 //! of those and every gate would stay green. These small worlds cover what lane A's do not: for each, every stage's
 //! trace line and every `WorldState` field's digest, recorded in `fixtures/stage_reference.txt` on the code **before**
-//! the split (`4ef9b46b`). R1.5's C-1 re-recorded it with S7's row ahead of S6's and every line otherwise equal.
+//! the split (`4ef9b46b`). R1.5's C-1 re-recorded it with S7's row ahead of S6's and every line otherwise equal; C-10 with S4l's row, empty on
+//! every world here, and every other line equal.
 //!
 //! **The invariants on a generated world** (the last section, `CAUSAL_ORDER_DESIGN.md` §4.4) run in the ordinary suite: they compare
 //! a world with itself or with another of the same process, so no platform's record is in them.
