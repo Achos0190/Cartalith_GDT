@@ -3492,7 +3492,15 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     not too much brighter but just enough to still be natural and vibrant"). Natural Vibrant is a fantasy map style, not a satellite
     picture; the eight fantasy maps the owner sent serve together as its reference. Saved maps in this look change colour, no land
     moves. Satellite relief keeps its present land colours by name. The rule for the sea's depth and the grain are still being studied;
-    the pale edge along the coast is open.
+    the pale edge along the coast is open (both settled by item 47).
+47. **Relief, sea and coast of the map's look** (owner, 2026-12-23, on the sheets of `world-look-study-2026-12-23/`):
+    - **Calm plains.** The fine relief added on zooming no longer has a lowest strength per kilometre of ground, which gave planets an
+      even maze of bumps. Relief shows where the terrain or the forest has it. Named in the question and accepted: plains gain hardly
+      any detail between 4 and 16 times zoom, and the fix against the glassy look (Ruling IQ, 1 December) is partly undone. Maps of
+      800 km stay as they are. With it: planet mountains without flat tops (the cap of 0.1 of Ruling JU stays) and no colour speckle
+      finer than a few picture pixels.
+    - **The sea of Natural Vibrant by real depth in metres:** light shelf to 200 m, slope to 3,000 m, darkest from 6,000 m.
+    - **A pale edge in the water along the coast**, wide where the sea is shallow. Pictures first; the owner can still refuse it.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
