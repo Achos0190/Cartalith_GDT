@@ -2683,7 +2683,7 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
         .collect();
     let pre_carve = col.as_ref().map(|_| field.clone());
     let mut rmask = vec![0u8; gw * gh];
-    for i in cartalith_hydrology::carve_channel_network(&mut field, gw, gh, world, &polys, &half_ws, &ch.recv, lake_surface.as_deref(), sea, 0.0006) {
+    for i in cartalith_hydrology::carve_channel_network(&mut field, gw, gh, world, false, &polys, &half_ws, &ch.recv, lake_surface.as_deref(), sea, 0.0006) {
         rmask[i] = 1;
     }
     if let (Some(c), Some(b)) = (col.as_mut(), pre_carve.as_ref()) {
