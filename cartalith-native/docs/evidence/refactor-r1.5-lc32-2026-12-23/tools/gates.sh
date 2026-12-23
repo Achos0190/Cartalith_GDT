@@ -5,7 +5,7 @@ Q=(--config 'profile.lc32.inherits="release"' --config 'profile.lc32.lto=false' 
 say() { echo "$*" | tee -a $O/gates.txt; }
 sum() { grep "^test result" $1 | awk '{p+=$4;f+=$6;i+=$8} END {print p" passed, "f" failed, "i" ignored in "NR" binaries"}'; }
 say "HEAD $(git rev-parse --short HEAD), uncommitted under crates: $(git status --short crates | grep -vc '^??')"
-for c in terrain engine; do cargo test -j 3 -p cartalith-$c --no-fail-fast -- --test-threads 3 > $O/$c.txt 2>&1; say "cartalith-$c (JS goldens, layering and stage graph inside): $(sum $O/$c.txt)"; done
+for c in hydrology terrain engine godot; do cargo test -j 3 -p cartalith-$c --no-fail-fast -- --test-threads 3 > $O/$c.txt 2>&1; say "cartalith-$c (JS goldens, layering and stage graph inside): $(sum $O/$c.txt)"; done
 cargo test -j 3 -p cartalith-gpu --no-run > $O/gpu.txt 2>&1; say "cartalith-gpu builds: $?"
 cargo test -j 3 -p cartalith-civ --test civ_it -- --test-threads 3 > $O/civ.txt 2>&1; say "cartalith-civ, civ_it: $(sum $O/civ.txt)"
 cargo test -j 3 -p cartalith-engine --features stage-trace --test stage_graph > $O/graph.txt 2>&1; say "stage graph with trace: $(sum $O/graph.txt)"

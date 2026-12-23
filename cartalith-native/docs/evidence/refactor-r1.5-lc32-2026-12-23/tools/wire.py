@@ -1,6 +1,6 @@
 """LC-32's measuring programs: builds the `cartalith-godot` lib test (or the library for `app_tiles.gd`) with `lc32.rs` wired in, copies it out and restores
 the sources in `finally`. The quick profile is the release one without the whole-program pass; Rust's floats do not depend on it.
-  wire.py <workspace> <out .exe or .dll> [trace] [<file under the workspace>@@<old>@@<new> ...]
+  wire.py <workspace> <out .exe or .dll> [trace] [mod=<file to wire in place of lc32.rs>] [<file under the workspace>@@<old>@@<new> ...]
 `trace` turns the `stage-trace` feature on and lets every traced grid print its step at the date line instead of its digest (LC_GW: the grid's width)."""
 import os, re, shutil, subprocess, sys
 W, OUT = sys.argv[1] + '/', sys.argv[2]; HERE = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/')
@@ -28,7 +28,8 @@ fn seam_step(v: &[f32]) -> Option<String> {
     Some(format!("[{:.2} x median, {more} columns step more, {seam:.2e}]", seam / d[gw / 2].max(1e-30)))
 }
 '''
-mod = f'\n#[path = "{HERE}/lc32.rs"]\nmod lc32;\n'
+SRC = next((m[4:] for m in sys.argv[3:] if m.startswith('mod=')), HERE + '/lc32.rs')
+mod = f'\n#[path = "{SRC}"]\nmod lc32;\n'
 cur[GOD] += mod if OUT.endswith('.dll') else mod.replace('#[path', '#[cfg(test)]\n#[path')
 for f, a, b in MUT: sub(W + f, a, b)
 if OUT.endswith('.dll'):

@@ -51,7 +51,7 @@ Every later stage only softens what S4k hands it; none adds to it. With one of t
 | Ice | yes (cut: 4 cells of 524 288, at most 0.2 %) | none |
 | Coastal pass (off in the app) | yes; its ripple noise is laid out by the column | none |
 | Velocity erosion (off in the app) | **no** (cut: 178 and 1 011 cells, all at a cut) | none in the app; left |
-| River carve | its path yes; the width of its valley is cut off at the edge (read) | none seen: 0.4 to 3.2 after it, as before it |
+| River carve | its path yes; **the width of its valley was cut off at the edge** | none at 20 km a cell; **a cliff under 2 km a cell**. The check found it; mended, section 11 |
 | Volcano flank pit fill, belt breach | **no** (cut: 0, and 1 or 2 cells) | none. OG-11b and OG-11c, not done here and **not needed for this** |
 | **Rain** | the wind and rain model does, **its enlargement to the map skips one coarse cell** | none in the land. The rain itself steps up to 24 times the median at the line, before and after (over 4 times on eight of nine). Left, section 7 |
 | Mudflats' tide | yes since RX-07 | none |
@@ -132,7 +132,7 @@ Judged by script (`sheets.txt`): the colour step at the line against the other p
 | **The rain steps at the line** (up to 24 times the median; the land no longer does) | `simulate_weather_with` and two correctors enlarge a 240-column grid from edge to edge, so the last coarse cell is skipped. It is climate, not land, no line shows in the pictures, and it needs its own say: worth a row. A local cure: let the last eighth of the map run over one coarse cell more |
 | A volcano that its random shift puts past the edge is dropped, and its province looks for sites on its own side only | A cure draws other random numbers, so every volcano of the planet would move |
 | Two big craters either side of the line may overlap | The same |
-| Old mountain stamps split at the line, velocity erosion, the width of a river's valley, the belts' arch noise | No share in the misfit seen |
+| Old mountain stamps split at the line, velocity erosion, the belts' arch, island and fold noise | No share in the misfit seen |
 | Tiles, relief light and shadow of the drawing | Listed in `../refactor-r1.5-seam-2026-12-22/README.md`; drawing, not land |
 | OG-11b, OG-11c, OG-11d | Rows of their own; not needed here |
 
@@ -168,3 +168,43 @@ Judged by script (`sheets.txt`): the colour step at the line against the other p
 > - **The land fits at the date line** (`seam_fit`; owner Ruling LC item 32). The reference reads 1.5 turns of a noise that repeats every 2 round a planet and measures the crust's age only as far as the map's edge, so the land
 >   stepped by 130 to 700 m there. On a whole-world map the noise now fades into itself over the last eighth, the age runs across, and volcanoes and craters at the line are whole. Regional maps and the goldens do not move. Evidence:
 >   `cartalith-native/docs/evidence/refactor-r1.5-lc32-2026-12-23/README.md`.
+
+## 11. After the check
+
+`../refactor-r1.5-lc32-verify-2026-12-23/README.md`: merge, with four things to finish before the switch goes on. All behind `seam_fit`, off. Measured with the check's own programs (`after_check.txt`).
+
+| Finding | What changed | Before > after |
+|---|---|---|
+| 1. The river valley's width | `carve_network` lets the disc go on across the line (`disc_wraps`), for both carves: the reference's and LC-31's with `causal_tail` | Step beside rivers at the line over elsewhere, 6 planets a size, today's order and the causal one: 0.59 km a cell 4.2 > 1.1 and 3.1 > 1.3; 0.29 km 4.9 > 0.7 and 3.8 > 0.7; 1.2 km 1.3 > 0.7 and 1.1 > 0.8; from 2.3 km up nothing changes |
+| 2. The far half of a volcano | It has its owner on both sides, for the colour, the Sample panel, the landmark texts, the dry crater and a map that is turned; its core is measured the nearer way round | Cells of the far side without an owner: 10 033 of 11 405 > 0. Andesite in arc cores there: 0 of 212 > 211 (near side 6 159 of 6 192) |
+| 3. An imported planet's arcs | `stamp_volcanic_arcs` takes `wrap` | 6 to 23 times on seven of eight planets > 0.6 to 2.1, turned or not |
+| 4. Tests | Below | |
+
+**How a finished world is read.** The switch is not saved, and a world may have been made before it. So nobody asks the switch: a volcano stands over the line when every cell of its far half carries at least its own mark in `volcanic_field`
+(`volcano_attr::stands_over_the_line`). A world made without it answers no. Only the generator asks its switch. A lava dome or a maar over the line was always put there whole (NQ-6, with `volc.age_weathering`), and owns both its halves now.
+
+**One thing changes with the switch off:** on a planet that the user has turned ("Center landmasses"), a volcano that comes to stand over the *new* edge is now known on both sides, because its marks are. That column is chosen in open sea,
+so it is a cone under water. Before, `center.rs` named it as not handled. No gate or record sees it.
+
+**Tests.** The check's eight survivors that change something are all killed (`mutants2.txt`, 25 mutants, all killed):
+
+| Survivor | Killed by |
+|---|---|
+| The fade as steep as a cliff | `noise_meets_itself_at_the_date_line`: no column inside the fade far steeper than outside. The land is held too: `the_land_fits_at_the_date_line` lets no column of the last eighth be the planet's steepest |
+| An import's age stops at the line; a regional import reads the switch | `an_imported_planet_fits_and_a_region_does_not_change`, arcs included |
+| Volcanoes without provinces cut off; calderas re-cut without the wrap | `every_way_of_making_a_volcano_reaches_over_the_line` |
+| Lumps, caldera, scallops read by the column | `a_disc_keeps_its_own_pattern_over_the_date_line`: against the same disc on a map twice as wide, bit for bit |
+
+**The owner's sheets stay:** all 18 frames made again by the same route, 0 pixels differ.
+
+**Gates again,** switch off, on `f62692416` (`gates2.txt`):
+
+Hydrology 92, terrain 631, engine 425, `cartalith-godot` 2 532, `civ_it` 237, stage graph with trace 15, stage references 5: 0 failed (JS goldens and layering inside). GT-bench CPU as given. GT-world: every recorded line the same.
+GT-coast 90 of 90. GT-save, io route, 4. Clippy: nothing new, after one `allow` in the commit after them. Regional maps with the switch on: the same, imports now too. No full suite: the merge runs it.
+
+**Left:**
+- Lava flows and lava benches still end at the line, and so does a maar's kept lake. The zoomed tiles' own gullies take the far half for a volcano of its own (`EdificeFrame::from_volcanic_field`), as does the flank pit fill (OG-11b).
+- A volcano that touches the last column without reaching over it still leaves the table when the planet is turned, as before.
+- That the tiles and the export hand the index the marks is read, not tested; the index they share is.
+- The rain: its own row.
+- Text of the check's finding 5: a supervolcano sited by the rule never reaches the line; the wrap in its stamp serves the forced one only.
