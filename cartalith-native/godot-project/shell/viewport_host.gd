@@ -2325,11 +2325,12 @@ func set_context_pick_3d(cb: Callable) -> void:
 	_context_pick_3d = cb
 
 ## The measure tool's chain as the 3D view draws it (`View3D.set_marks_source`): the points while Measure is the armed
-## tool's, none otherwise; `closed` in Area mode. `GlobalTools` holds the chain (`measure_points()`).
+## tool's, none otherwise; `closed` in Area mode. `GlobalTools` holds the chain (`measure_points()`). `ring` is the waiting
+## list's (`ToolOverlay.place_ring`), `Vector2.INF` without one.
 func _measure_marks_3d() -> Dictionary:
 	if _armed_tool_3d.call() != "measure":
-		return {}
-	return {"points": GlobalTools.measure_points(), "closed": GlobalTools.measure_mode() == "area"}
+		return {"ring": tool_overlay.place_ring}
+	return {"points": GlobalTools.measure_points(), "closed": GlobalTools.measure_mode() == "area", "ring": tool_overlay.place_ring}
 
 ## Which tool is armed, asked of the app (`app.gd` sets it); "" before it does. Keeps this node ignorant of the app.
 var _armed_tool_3d: Callable = func() -> String: return ""

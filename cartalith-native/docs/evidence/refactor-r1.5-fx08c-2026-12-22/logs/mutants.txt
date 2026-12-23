@@ -1,17 +1,13 @@
+CONTROL (desktop): GREEN  0 red; 
 list_over_the_map_again (desktop): KILLED  4 red; FLOW FAIL the list opens by itself, and is no card  -- [{ "kind": "place", "reason": "this world has no settlement there; its edits are kept and come back if one does", "
-phone_sheet_over_the_map (phone393): KILLED  10 red; FLOW FAIL the list does not lie over the free map, and that is most of the screen's middle  -- [[P: (0.0, 84.0), S: (393.0, -84.0)], [P: (0.0, 45.0), S: (393.0, 807.0)]]
+phone_sheet_over_the_map (phone393): KILLED  13 red; FLOW FAIL the list does not lie over the free map, and that is most of the screen's middle  -- [[P: (0.0, 84.0), S: (393.0, -84.0)], [P: (0.0, 45.0), S: (393.0, 807.0)]]
 selection_takes_the_phone_sheet (phone393): KILLED  3 red; FLOW FAIL a town is picked, and the list stays  -- [{ "kind": "settlement", "id": 0 }, 0, (92.6087, 242.5)]
 chips_close_the_phone_list (phone393): KILLED  3 red; FLOW FAIL a town is picked, and the list stays  -- [{ "kind": "settlement", "id": 0 }, 0, (92.6087, 242.5)]
-row_raised_stays_raised (phone393): KILLED  6 red; FLOW FAIL its place is on the free map and ringed  -- [(196.5, -43.02344), [P: (0.0, 84.0), S: (393.0, -84.0)], (40.5, 64.5)]
-place_under_the_sheet (phone393): KILLED  2 red; FLOW FAIL its place is on the free map and ringed  -- [(196.5, 468.0), [P: (0.0, 84.0), S: (393.0, 317.0)], (40.5, 64.5)]
-no_ring (desktop): KILLED  2 red; FLOW FAIL its place is on the free map and ringed  -- [(721.8592, 487.5), [P: (380.0, 126.0), S: (930.0, 723.0)], (inf, inf)]
+row_raised_stays_raised (phone393): KILLED  5 red; FLOW FAIL its place is on the free map and ringed  -- [(196.5, 426.0), [P: (0.0, 84.0), S: (393.0, -84.0)], (40.5, 64.5)]
+place_under_the_sheet (phone393): KILLED  3 red; FLOW FAIL its place is on the free map and ringed  -- [(196.5, 468.0), [P: (0.0, 84.0), S: (393.0, 317.0)], (40.5, 64.5)]
+no_ring (desktop): KILLED  2 red; FLOW FAIL its place is on the free map and ringed  -- [(755.8591, 487.5), [P: (380.0, 126.0), S: (930.0, 723.0)], (inf, inf)]
 ring_stays (desktop): KILLED  1 red; FLOW FAIL the ring goes with it  -- 
 collapsed_dock_shows_two (desktop): KILLED  2 red; FLOW FAIL collapsed or open, one thing in the dock  -- [0, false]
-tab_lost_to_a_reading (desktop): KILLED  5 red; FLOW FAIL there is a button: the WAITING tab  -- CtxTabWaiting:<Button#2993189596060>
+tab_lost_to_a_reading (desktop): KILLED  5 red; FLOW FAIL there is a button: the WAITING tab  -- CtxTabWaiting:<Button#2994078789031>
 list_stays_with_nothing (desktop): KILLED  1 red; FLOW FAIL a run after which nothing waits closes it  -- []
-place_of_the_corner (desktop): KILLED  2 red; FLOW FAIL its place is on the free map and ringed  -- [(721.8592, 635.0794), [P: (380.0, 126.0), S: (930.0, 723.0)], (0.5, 0.5)]
-CONTROL (desktop): GREEN  0 red; 
-list_not_read_again (desktop): KILLED  1 red; FLOW FAIL a run while it is open: it lists the world that is there now, sea 0.42  -- [74, 146]
 refusal_unsaid (desktop): KILLED  1 red; FLOW FAIL a drowned place is refused with the reason, and still waits  -- These settlements are kept, but this world has no place for them.
-turned_phone_forgets (phone393): KILLED  2 red; FLOW FAIL turned: the list is there, on the screen, and not over the free map  -- [0, [P: (100.0, 393.0), S: (752.0, 45.0)], [P: (100.0, 0.0), S: (0.0, 393.0)]]
-on_its_side_over_the_map (land): KILLED  8 red; FLOW FAIL the list does not lie over the free map, and that is most of the screen's middle  -- [[P: (100.0, 0.0), S: (-100.0, 393.0)], [P: (0.0, 101.0), S: (852.0, 272.0)

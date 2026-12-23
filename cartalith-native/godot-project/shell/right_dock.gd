@@ -792,6 +792,8 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 		_rebuild())
 	app.viewport.tool_overlay.set_place_ring(Vector2.INF)   # the map outlives a dock; its ring belongs to a list that is open
 	bridge.waiting_changed.connect(_refresh_waiting)
+	app.viewport.view_mode_changed.connect(_on_waiting_view_mode)
+	app.viewport.visibility_changed.connect(_refresh_waiting)
 	bridge.annotations_edited.connect(func():   # a mark was moved, deleted or brought back: its row follows, or is flat
 		if _waiting_on and _places_now() != _waiting_places:
 			_refresh_waiting())
@@ -1164,6 +1166,7 @@ var _waiting_fill_due := false
 var _waiting_landscape := false   ## How the phone was held when the list took its sheet: turned, it takes it again.
 var _waiting_centre := Vector2.INF   ## `_map_centre()` as the last shown place left it.
 var _waiting_coming := {}   ## `import_waiting`'s, until the list is open again: a form left at once passes it on.
+var _waiting_owed := false   ## The last place was shown in 3D: the 2D map has not been moved to it yet.
 var _waiting_moving := false   ## The list's own sheet is being shown afresh, which hides it first: not the list's end.
 var _waiting_pinned_dock := false   ## The list pinned the tablet's floating dock, so it lets go of it again.
 
@@ -1824,7 +1827,8 @@ func _fill_waiting() -> void:
 		_choose_waiting(_waiting_chosen, _waiting_places[_waiting_chosen])
 	else:
 		_choose_waiting("", Vector2.INF)   # it is on the map now, or gone
-	RegenerateCards.fill_waiting(_waiting_col, bridge, _waiting_refused, _waiting_chosen, _put_waiting, _show_waiting_place, _waiting_k())
+	RegenerateCards.fill_waiting(_waiting_col, bridge, _waiting_refused, _waiting_chosen, _put_waiting,
+		_show_waiting_place if _waiting_can_show() else Callable(), _waiting_k())
 
 ## The place on the map of every row that has one, by the row's key.
 func _places_now() -> Dictionary:
@@ -1866,8 +1870,27 @@ func _waiting_free_map() -> Rect2:
 		free.end.x = minf(free.end.x, dock.position.x)   # the tablet's floating docks lie over the map
 		if app.left_dock.is_visible_in_tree():
 			free = free.grow_side(SIDE_LEFT, -maxf(0.0, app.left_dock.get_global_rect().end.x - free.position.x))
+	if vp.is_3d():   # the larger part beside or under the 3D view's own card, in the corner
+		var card: Rect2 = vp.view3d().card_rect()
+		var beside := free.grow_side(SIDE_LEFT, -maxf(0.0, card.end.x - free.position.x))
+		var under := free.grow_side(SIDE_TOP, -maxf(0.0, card.end.y - free.position.y))
+		free = beside if minf(beside.size.x, beside.size.y) >= minf(under.size.x, under.size.y) else under
 	free.position -= vp.global_position
 	return free
+
+## FX-08c. Whether a row's press can show anything: the tablet's planner takes the map's place, and on a phone the 3D view's
+## card can fill what the list leaves of it.
+func _waiting_can_show() -> bool:
+	if not app.viewport.visible:
+		return false
+	var free := _waiting_free_map().size
+	return not app.viewport.is_3d() or minf(free.x, free.y) >= 2.0 * WAITING_EDGE
+
+## FX-08c. Back from 3D the 2D map shows the place whose row was pressed there.
+func _on_waiting_view_mode(three: bool) -> void:
+	_refresh_waiting()
+	if not three and _waiting_owed and _waiting_places.has(_waiting_chosen):
+		_waiting_bring(_waiting_places[_waiting_chosen])
 
 ## FX-08c. The point in the middle of the view, in cells: what a change of the view's size keeps in place. Beside the map as
 ## well, unlike `grid_at_view_centre()`: a place that is shown over a sheet can leave the middle there. `INF` without a map.
@@ -1882,11 +1905,20 @@ func _waiting_bring(at: Vector2) -> void:
 
 func _waiting_move_map(at: Vector2) -> void:
 	var vp: ViewportHost = app.viewport
-	if vp.is_3d():
-		return
 	var free := _waiting_free_map()
 	if not free.has_area():
 		free = Rect2(Vector2.ZERO, vp.size)
+	if vp.is_3d():
+		vp.view3d().move_view_to(at, free.get_center())
+		_waiting_owed = true
+		for i in 3:   # each pass leaves a fraction of the last one's error
+			await app.get_tree().process_frame
+			await app.get_tree().process_frame
+			if not vp.is_3d() or _waiting_places.get(_waiting_chosen, Vector2.INF) != at:
+				return   # out of 3D, or another row by now
+			vp.view3d().move_view_to(at, free.get_center(), true)
+		return
+	_waiting_owed = false
 	var edge := minf(WAITING_EDGE, minf(free.size.x, free.size.y) * 0.25)
 	vp.move_view_to(at.x - 0.5, at.y - 0.5, free.get_center(), free.grow(-edge))   # it centres a cell
 

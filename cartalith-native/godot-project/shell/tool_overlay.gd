@@ -394,6 +394,11 @@ func set_handles(raw: Array) -> void:
 	handles = raw
 	queue_redraw()
 
+## Draws `place_ring`'s ring on `on`, at `at` with radius `r`, px: this map's, and the 3D view's (`View3DScene._draw_marks`).
+static func draw_ring(on: CanvasItem, at: Vector2, r: float) -> void:
+	on.draw_arc(at, r, 0, TAU, 48, HANDLE_OUTLINE, r * 0.4, true)
+	on.draw_arc(at, r, 0, TAU, 48, MEASURE_COLOR, r * 0.2, true)
+
 ## `k` is `_crisp_begin()`'s return: local pixels -> screen pixels. Folded in
 ## here rather than at every call site so no caller can forget it.
 func _grid_to_screen(p: Vector2, rect: Rect2, k: float = 1.0) -> Vector2:
@@ -519,10 +524,7 @@ func _draw() -> void:
 			draw_circle(os[0], 3.0, MARK_OUTLINE_COLOR, true, -1.0, true)
 
 	if place_ring != Vector2.INF:
-		var ring_at := _grid_to_screen(place_ring, rect, k)
-		var ring_r := PLACE_RING_R * (DccTheme.phone_scale() if DccTheme.is_phone() else 1.0)
-		draw_arc(ring_at, ring_r, 0, TAU, 48, HANDLE_OUTLINE, ring_r * 0.4, true)
-		draw_arc(ring_at, ring_r, 0, TAU, 48, MEASURE_COLOR, ring_r * 0.2, true)
+		draw_ring(self, _grid_to_screen(place_ring, rect, k), PLACE_RING_R * (DccTheme.phone_scale() if DccTheme.is_phone() else 1.0))
 
 	if path_preview.size() > 0:
 		var pp_screen := PackedVector2Array()

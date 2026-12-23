@@ -803,6 +803,24 @@ func set_detail(d: int) -> void:
 func current_detail() -> int:
 	return _detail
 
+## Where this view's own card lies, on the screen: it hides the terrain and its marks.
+func card_rect() -> Rect2:
+	return _card.get_global_rect()
+
+## Moves the camera over the ground, at its own height and angle, so that the point `cell` lies about at `at` (this node's
+## coordinates): what `ViewportHost.move_view_to` is in 2D (the waiting list, FX-08c). About, because the tilt is reckoned at
+## the middle of the view; `nearer` puts right what the last frame shows is left of it. Nothing without a world.
+func move_view_to(cell: Vector2, at: Vector2, nearer := false) -> void:
+	if not _vcam.has_world():
+		return
+	var from := project_cell(cell) if nearer else Vector2.INF
+	if from == Vector2.INF:
+		_vcam.pivot_x = (cell.x - 0.5) * _vcam.cell_m   # sample and cell: `View3DCamera.enter_from_2d`
+		_vcam.pivot_z = (cell.y - 0.5) * _vcam.cell_m
+		from = size * 0.5
+	var off := (at - from) * Vector2(_sv.size) / size
+	_vcam.pan_px(Vector2(off.x, off.y / (1.0 if _vcam.ortho else sin(_vcam.pitch))), float(_sv.size.y))
+
 ## The 3D camera, for probes.
 func camera3d() -> Camera3D:
 	return _cam
@@ -1066,12 +1084,14 @@ func _notification(what: int) -> void:
 		_hover_due = false
 		hovered.emit(0.0, 0.0, false)
 
-## 3D-5: the measure marks follow the camera, so they are re-projected every frame they exist (both tiers).
+## 3D-5: the measure marks and the waiting list's ring follow the camera, so they are re-projected every frame they exist
+## (both tiers).
 func _redraw_marks() -> void:
 	if _marks != null and _marks_source.is_valid():
 		var mk: Dictionary = _marks_source.call()
-		if not (mk.get("points", PackedVector2Array()) as PackedVector2Array).is_empty() or _marks_drawn:
-			_marks_drawn = not (mk.get("points", PackedVector2Array()) as PackedVector2Array).is_empty()
+		var any: bool = not (mk.get("points", PackedVector2Array()) as PackedVector2Array).is_empty() or mk.get("ring", Vector2.INF) != Vector2.INF
+		if any or _marks_drawn:
+			_marks_drawn = any
 			_marks.queue_redraw()
 
 ## §3.9's input, on this node (it is `MOUSE_FILTER_STOP` and covers the map;
@@ -1353,12 +1373,15 @@ func _draw_marks() -> void:
 		return
 	var m: Dictionary = _marks_source.call()
 	var pts: PackedVector2Array = m.get("points", PackedVector2Array())
-	if pts.is_empty():
+	var ring: Vector2 = m.get("ring", Vector2.INF)
+	if pts.is_empty() and ring == Vector2.INF:
 		return
 	if uses_quadtree() and (_picker == null or _picker_q != _quad):
 		_picker = View3DPick.new(_quad)
 		_picker_q = _quad
 	var ink := DccTheme.c("accent")
+	if ring != Vector2.INF and project_cell(ring) != Vector2.INF:
+		ToolOverlay.draw_ring(_marks, project_cell(ring), ToolOverlay.PLACE_RING_R * _unit)
 	var screen := PackedVector2Array()
 	for p in pts:
 		var s := project_cell(p)

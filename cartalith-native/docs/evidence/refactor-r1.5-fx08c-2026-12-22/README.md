@@ -16,8 +16,9 @@ the list itself is described in `../refactor-r1.5-fx08b-2026-12-22/README.md`. *
 Rows, reasons, headings, "Put it on the map", "Not possible: …", "Nothing is waiting …", the button with the number and the status line are as approved. The
 list still opens by itself only for something new.
 
-**New: a row whose thing has a place is pressed as a whole.** The map brings that place into its free part (and nearer, only if it must) and rings it; the row
-gets an outline. The name of such a row is in the accent colour, as every name in that panel that leads somewhere. Nothing is selected by it. It works for
+**New: a row whose thing has a place is pressed as a whole.** The map brings that place into its free part, at the zoom the user has, and rings it; the row
+gets an outline. In the 3D view the camera moves there and the ring lies on the ground; back in 2D the map shows the same place. On a phone the 3D view's own card leaves no
+map beside the list, so no row is pressable there; nor on a tablet while the planner takes the map's place. The name of such a row is in the accent colour, as every name in that panel that leads somewhere. Nothing is selected by it. It works for
 waiting settlements, points of interest and icons under water, conflicts, and towns whose settlement moved. Not for a journey, a note or recorded years: they have
 no one place.
 
@@ -27,10 +28,20 @@ no one place.
   WAITING stays in the row of tabs and comes back where it was scrolled to.
 - Phone: a tap on the map does not take the sheet away, though the pick is selected. A reading, the menu or the back gesture does close the list; its button
   under WORLD ▸ Generate brings it back.
-- A run while it is open: it then lists the world that is there. With nothing left waiting, or in another world, it closes.
+- A run while it is open: it then lists the world that is there. It closes when nothing waits there; a project opened with waiting settlements of its own keeps it open, with that project's rows.
+- The phone turned, or the shell changed between tablet and phone (a foldable, a divided screen): the list stays open at the same entry, with its marked row, ring and reasons.
 
-New words: the tab "WAITING"; the tooltips "Waiting list: your work that has no place in this world. The map stays live beside it.", "Close the waiting list. It
-stays under WORLD ▸ Generate." and "Show the place on the map." The card's button "Close" is now the ✕.
+## New words for the user, all of them
+
+| Where | Words |
+|---|---|
+| the tab | WAITING, and its ✕ (the card's button "Close" is gone) |
+| the tab's tooltip | Waiting list: your work that has no place in this world. The map stays live beside it. |
+| the ✕'s tooltip | Close the waiting list. It stays under WORLD ▸ Generate. |
+| a row's tooltip | Show the place on the map. |
+| a row, read aloud | Show *Town 5* on the map |
+
+The fixes of 2026-12-23 added none.
 
 ## For the owner and the coordinator
 
@@ -49,6 +60,24 @@ stays under WORLD ▸ Generate." and "Show the place on the map." The card's but
 `right_dock.gd` (the tab and what the dock does with it), `regenerate_cards.gd` (`fill_waiting`, `place_of`, `_item`), `dcc_shell.gd`
 (`phone_show_list_sheet`, `phone_lower_right_sheet`, one line in `_toggle_dock`), `tool_overlay.gd` (`place_ring`), `app.gd` (`open_waiting_list`, `_after_run`,
 `_on_element_tapped`).
+
+## The faults of its check, mended (2026-12-23)
+
+`../refactor-r1.5-fx08c-verify-2026-12-23/README.md`. Each leg of `_regenflow_probe` was run on the shell from before first.
+
+| # | Cause, and what it is now | Red before |
+|---|---|---|
+| 1 | The report names an icon by its place in the list, which every deletion deals anew. `EngineBridge` notes these icons at the end of the run and finds each again by its art and its point; it goes along with a move, an Undo and a turned map. Gone, its row is flat. No change to the engine or the save. Marks were also ringed half a cell beside their point | leg `marks`: 7 of 12 |
+| 9 | the list hears that marks were edited and reads its places again | the same leg |
+| 2 | the list has a state of its own beside the panel's, on every form (`export_waiting`, `import_waiting`), and a new dock takes a left-over ring off the map. The same line mends "closed from behind EVENTS" | leg `form`: desktop 5 of 12, tablet 5 of 15, phone 2 of 11 |
+| 3 | what was seen is kept without the cell (`RegenerateCards.seen_key`) | leg `turned`: the list opened |
+| 4 | showing the sheet afresh hides it first, and a hidden sheet ended the list; told apart now. The scroll is kept by entry, not by px, since the other width gives other heights | leg `beside`, phone: 2 |
+| 5 | the 3D view's marks draw the ring as well, and the camera moves there | leg `threed`, windowed: 2 of 12 |
+| 6, 7 | the map had to cover the sheet's part of the view too, so a place stayed under it and the row zoomed in to free it. It has to cover only the free part now (`ViewportHost.move_view_to`, `within`), and the zoom is never touched. A left dock over the map counts as covered. How much map a small phone leaves is as it was: 45 px high at 320 x 568 with CIVIL open | leg `small`: desktop 1, tablet 3, phone 5 |
+| 8 | no row is pressable while the map is not shown | leg `planner`, tablet: 1 |
+| the five mutants | leg `rest` | the mutants themselves |
+
+**Proposed, not done:** more map on very small phones (the domain sheet and the bars take it, not the list).
 
 ## Pictures
 
@@ -75,7 +104,7 @@ a function nobody calls, added to the base's `dcc_shell.gd`, bring exactly the s
 **Mutants**, 16 of 16 killed, control green, without a window (`logs/mutants.txt`, `tools/mutants.py`). `list_over_the_map_again` puts the card back: 4 checks red. One survived at first
 (the list not read again after a run); the probe now holds it.
 
-**Not run:** the list over a change of form while it is open (`RightDock.import_state` opens it again; read, not run), the list in the 3D view (a row then only rings), Android's own touch, the full suite and GT-world (the verifier's; nothing generated changed), clippy, GT-save, a device, the GPU arm.
+**Not run:** Android's own touch, the full suite and GT-world (the verifier's; nothing generated changed), clippy, GT-save, a device, the GPU arm.
 
 ## How to run
 

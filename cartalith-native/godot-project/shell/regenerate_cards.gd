@@ -179,7 +179,7 @@ static func centered(app: Node, rows: Array, regenerate: Callable) -> AcceptDial
 
 ## Writes the waiting list into `col` (FX-08c: a column of the right dock, `RightDock.open_waiting_list`, no longer a card):
 ## settlements that have no place in this world, each with "Put it on the map"; journeys that were laid again; whatever else
-## is kept without fitting. `refused` holds the reasons of presses that did not work, by settlement id. `put(id)` and
+## is kept without fitting. An invalid `show` (no map on the screen) makes no row pressable. `refused` holds the reasons of presses that did not work, by settlement id. `put(id)` and
 ## `show(row)` are the dock's: a row with a place to show (`place_of`) is one press target that calls `show`, and the one
 ## whose `key` is `chosen` is outlined. `k` is the shell's phone scale, 1 elsewhere. Must never change the selection.
 static func fill_waiting(col: VBoxContainer, bridge: EngineBridge, refused: Dictionary, chosen: String, put: Callable, show: Callable, k: float) -> void:
@@ -194,7 +194,7 @@ static func fill_waiting(col: VBoxContainer, bridge: EngineBridge, refused: Dict
 		DccWidgets.modal_prose(col, "Nothing is waiting: everything you made is on the map.")
 		return
 	var item := func(r: Dictionary, node_name: String) -> VBoxContainer:
-		var on_show := show.bind(r) if place_of(bridge, r) != Vector2.INF else Callable()
+		var on_show := show.bind(r) if show.is_valid() and place_of(bridge, r) != Vector2.INF else Callable()
 		return _item(col, r, node_name, on_show, key(r) == chosen, k)
 	if not places.is_empty():
 		DccWidgets.modal_prose(col, "These settlements are kept, but this world has no place for them.")

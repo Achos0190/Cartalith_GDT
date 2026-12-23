@@ -1,13 +1,13 @@
 """FX-08c's mutants: each replaces one literal in the PROJECT COPY and puts it back; KILLED = a check of the flow probe failed.
 usage: python -I mutants.py <out file> [name ...]   Headless: every check here is logic; the windowed runs are the gate's."""
 import re, subprocess, sys
-R = "C:/cw/f8c_mut/cartalith-native/godot-project/"; D, A, S, C = "shell/right_dock.gd", "shell/app.gd", "shell/dcc_shell.gd", "shell/regenerate_cards.gd"
-M = {   # name: file, literal, replacement, form
+R = "C:/cw/f8c_mut/cartalith-native/godot-project/"; D, A, S, C, B, V = "shell/right_dock.gd", "shell/app.gd", "shell/dcc_shell.gd", "shell/regenerate_cards.gd", "shell/engine_bridge.gd", "shell/viewport_host.gd"
+M = {   # name: file, literal, replacement, form, and the legs when not waiting,beside
     "list_over_the_map_again": (A, "	right_dock_ctrl.open_waiting_list()\n", "	right_dock_ctrl.open_waiting_list()\n	RegenerateCards._show(RegenerateCards._card(self, \"Waiting list\", DccWidgets.MODAL_CONFIRM), self)\n", "desktop"),
     "phone_sheet_over_the_map": (S, "	if DccTheme.is_phone():\n		_right_sheet_peek_dp = peek_dp\n", "	if DccTheme.is_phone():\n		peek = false\n", "phone393"),
     "selection_takes_the_phone_sheet": (D, "	if _waiting_on:   # FX-08c: the list keeps", "	if false:   # FX-08c: the list keeps", "phone393"),
     "chips_close_the_phone_list": (A, "element_chips.visible and not right_dock_ctrl.waiting_list_open()", "element_chips.visible", "phone393"),
-    "row_raised_stays_raised": (S, "	if DccTheme.is_phone() and _right_sheet_open and not _right_sheet_peek:\n", "	if false:\n", "phone393"),
+    "row_raised_stays_raised": (S, "	if _phone and not _landscape and _right_sheet_open and not _right_sheet_peek:\n", "	if false:\n", "phone393"),
     "place_under_the_sheet": (D, "		free.end.y = minf(free.end.y, dock.position.y)\n", "		pass\n", "phone393"),
     "no_ring": (D, "		app.viewport.tool_overlay.set_place_ring(at)\n", "		pass\n", "desktop"),
     "ring_stays": (D, "	_waiting_on = false\n	_forget_waiting_marks()\n", "	_waiting_on = false\n", "desktop"),
@@ -19,14 +19,32 @@ M = {   # name: file, literal, replacement, form
     "turned_phone_forgets": (D, "		if _waiting_on and app.phone_is_landscape() != _waiting_landscape:\n", "		if false:\n", "phone393"),
     "on_its_side_over_the_map": (S, "	right_dock.offset_left = -_phone_land_sheet_width()\n", "	right_dock.offset_left = -get_viewport_rect().size.x\n", "land"),
     "place_of_the_corner": (C, "return Vector2(float(d[\"x\"]), float(d[\"y\"])) if", "return Vector2.ZERO if", "desktop"),
+    # after the check of 2026-12-23: its five survivors, and one or more for each fault
+    "pin_not_let_go": (D, "		app._right_pin.button_pressed = false\n", "		pass\n", "tablet", "rest"),
+    "refusals_of_the_old_world": (D, "	_waiting_refused.clear()\n", "	pass\n", "desktop", "rest"),
+    "list_stays_in_another_world": (A, "			_waiting_seen.clear()\n			right_dock_ctrl.close_waiting_list()\n", "			_waiting_seen.clear()\n", "desktop", "rest"),
+    "list_stays_after_a_failed_run": (A, "	if bridge.regenerate_held():\n		right_dock_ctrl.close_waiting_list()\n", "	if bridge.regenerate_held():\n", "desktop", "rest"),
+    "phone_header_not_given_back": (D, "		_size_sheet_head(false)\n", "		pass\n", "phone393", "rest"),
+    "icon_by_its_number": (B, "			var i := _own_icon(String(r.get(\"id\", \"\")), icons) if", "			var i := mini(int(r.get(\"id\", 0)), icons.size() - 1) if", "desktop", "marks"),
+    "edits_not_heard": (D, "		if _waiting_on and _places_now() != _waiting_places:\n", "		if false:\n", "desktop", "marks"),
+    "moved_icon_lost": (B, "		_unfitted_icons[id] = icon_get(index)\n", "		pass\n", "desktop", "marks"),
+    "cell_makes_new": (C, "	said.erase(\"x\")\n", "", "desktop", "turned"),
+    "ring_outlives_the_dock": (D, "	app.viewport.tool_overlay.set_place_ring(Vector2.INF)   #", "	#", "tablet", "form"),
+    "list_not_taken_along": (A, "		_app_memory[\"waiting\"] = right_dock_ctrl.export_waiting()\n", "", "tablet", "form"),
+    "behind_events_comes_back": (D, "		_events_prev_tab = _waiting_prev_tab\n", "		pass\n", "desktop", "form"),
+    "turning_ends_the_list": (D, " and not _waiting_moving:\n", ":\n", "phone393"),
+    "scroll_not_put_back": (D, "			_waiting_scroll.scroll_vertical = roundi(", "			var _none := roundi(", "phone393", "form"),
+    "map_covers_the_sheet_too": (V, "		within if within.has_area() else Rect2", "		Rect2", "phone393", "small"),
+    "left_dock_not_covered": (D, "		if app.left_dock.is_visible_in_tree():\n", "		if false:\n", "tablet", "small"),
+    "pressable_behind_the_planner": (D, "_show_waiting_place if app.viewport.visible else Callable()", "_show_waiting_place", "tablet", "planner"),
 }
 names = [None if n == "control" else n for n in sys.argv[2:]] or [None, *M]
 for n in names:
-    f, a, b, form = M.get(n, (A, "", "", "desktop")); src = open(R + f, "rb").read()
+    f, a, b, form, *legs = M.get(n, (A, "", "", "desktop", "waiting,beside,marks,turned,form,small,planner,rest")); src = open(R + f, "rb").read()
     if n:
         s = src.decode().replace("\r\n", "\n"); assert s.count(a) == 1, (n, s.count(a)); open(R + f, "wb").write(s.replace(a, b).encode())
     try:
-        o = subprocess.run(["C:/Program Files/Git/bin/bash.exe", "C:/cw/f8c_scr/flow.sh", "none:" + form, "mut", "waiting,beside"], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+        o = subprocess.run(["C:/Program Files/Git/bin/bash.exe", "C:/cw/f8c_scr/flow.sh", "none:" + form, "mut", legs[0] if legs else "waiting,beside"], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
     finally:
         open(R + f, "wb").write(src)
     red = [l[:170] for l in o.splitlines() if re.search("FLOW FAIL|SCRIPT ERROR", l)]
