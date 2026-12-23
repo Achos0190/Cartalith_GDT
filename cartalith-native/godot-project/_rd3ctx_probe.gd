@@ -244,7 +244,7 @@ func _probe_history() -> void:
 		"texts=%s" % [_texts().slice(0, 14)])
 	var said := false
 	for t in _texts():
-		if String(t).find("No COMMITTED rule") >= 0:
+		if String(t).find("has not been saved yet") >= 0:
 			said = true
 	_check("and the panel says why it is absent", said)
 

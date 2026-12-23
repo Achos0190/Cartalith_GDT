@@ -106,7 +106,7 @@ func _ready() -> void:
 	## 1. No row. The one case the owner's standing condition is about: dashed
 	## with its reason, never blank and never silently skipped.
 	var t := _render(null)
-	_expect("no row", t, ["—", "civ_food_shed()", "ECONOMY_SCOPE.md"])
+	_expect("no row", t, ["—", "no figures for this settlement"])
 	if t.strip_edges().is_empty():
 		_bad("no row: drew nothing at all -- a blank field is exactly what is forbidden")
 

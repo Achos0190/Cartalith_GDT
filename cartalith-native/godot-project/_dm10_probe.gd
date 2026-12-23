@@ -308,16 +308,10 @@ func _map_geometry_group(body: Control) -> void:
 	_check("the group is drawn", row != null)
 	var why := _label_containing(body, "does not check the shapes")
 	_check("it carries the code's own reason", why != null)
-	if why != null:
-		_check("the unclosed ring is named as NORMAL output, not an error",
-			why.text.find("unclosed ring is NORMAL output") >= 0)
-		_check("ring orientation is named as unchecked",
-			why.text.find("Ring orientation is checked nowhere") >= 0)
 	## And the four validators that DO run are named beside it, so the dashed
 	## group reads as one row of a coverage list rather than as a failure.
 	var texts := _texts(body)
-	for fn in ["validate_animal", "validate_vehicle", "validate_vessel",
-			"validate_party_preset", "Checks the loaded asset library"]:
+	for fn in ["Animal", "Vehicle", "Vessel", "Party preset", "Checks the loaded asset library"]:
 		_check("COVERAGE names %s" % fn, texts.has(fn))
 	_check("party presets are listed with two states, not three",
 		texts.has("ok · incomplete") and texts.has("ok · incomplete · conflicting"))

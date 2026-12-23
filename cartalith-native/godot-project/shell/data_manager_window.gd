@@ -2182,13 +2182,13 @@ const CHECKS_GEOMETRY_NOTE := "Cartalith does not check the shapes of borders an
 ## each other -- only completeness is meaningful, so
 ## ValidationState::Conflicting never appears here."*
 const CHECKS_SOURCES: Array[Dictionary] = [
-	{"kind": "animal", "name": "Animal", "fn": "validate_animal",
+	{"kind": "animal", "name": "Animal", "fn": "Travel library",
 		"states": "ok · incomplete · conflicting"},
-	{"kind": "vehicle", "name": "Vehicle", "fn": "validate_vehicle",
+	{"kind": "vehicle", "name": "Vehicle", "fn": "Travel library",
 		"states": "ok · incomplete · conflicting"},
-	{"kind": "vessel", "name": "Vessel", "fn": "validate_vessel",
+	{"kind": "vessel", "name": "Vessel", "fn": "Travel library",
 		"states": "ok · incomplete · conflicting"},
-	{"kind": "preset", "name": "Party preset", "fn": "validate_party_preset",
+	{"kind": "preset", "name": "Party preset", "fn": "Travel library",
 		"states": "ok · incomplete"},
 ]
 
@@ -2446,7 +2446,7 @@ func _checks_coverage(col: Control) -> void:
 			String(src["states"]), "%d checked" % n, "")
 	## AssetLibrarySession::validate()
 	_checks_coverage_row(col, "Asset library",
-		"Checks the loaded asset library", "ordered warning strings",
+		"Checks the loaded asset library", "ok · warnings",
 		"1 session", "")
 
 ## The dashed group. Present, named, and carrying the code's own reason -- not

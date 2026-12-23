@@ -388,8 +388,8 @@ func _run() -> void:
 	await _press("economy")
 	var eco := _pane("economy")
 	var eco_text := _text_of(eco).to_lower()
-	_ok("BUILD economy owns Currency, Tariffs and the Not-built note",
-		eco_text.contains("currency") and eco_text.contains("tariffs") and eco_text.contains("not built"), eco_text.left(200))
+	_ok("BUILD economy owns Currency and Tariffs, without a not-built note (Ruling LC item 42)",
+		eco_text.contains("currency") and eco_text.contains("tariffs") and not eco_text.contains("not built"), eco_text.left(200))
 	_ok("BUILD economy keeps the Currency_<key> and Tariff_<id> node names",
 		eco.find_child("Currency_name", true, false) != null
 		and eco.find_child("Currency_symbol", true, false) != null

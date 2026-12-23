@@ -273,7 +273,7 @@ var _stage_state_labels: Array = []  ## stage index -> the trailing state Label.
 var _stage_gap_rows: Dictionary = {}
 ## Stages 9 and 10's note: they have no dials of their own (see the gap note above the rows, and
 ## `cartalith-engine/src/progress.rs` for why they still time). Worded 2026-09-21; on its own line since 2026-12-12.
-const STAGE_GAP_NOTE := "(no dials of its own -- see gap note above)"
+const STAGE_GAP_NOTE := "(no settings of its own)"
 ## The other three columns of `04-left-dock.md` §4.1's stage row -- the
 ## zero-padded number, the state dot and the stage name -- held so
 ## `_paint_stage_rows()` can recolour them per state. The spec colours all four
