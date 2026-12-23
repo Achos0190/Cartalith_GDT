@@ -1623,7 +1623,7 @@ func _run_territory_tab(ids: Array) -> void:
 			continue
 		want_nb += 1
 		var other := String(b.get("b_name", "?")) if a_is else String(b.get("a_name", "?"))
-		var w := "%s -- %s frontier cells, mean contest %.3f" % [other, _fr._thousands(int(b.get("cells", 0))), float(b.get("mean_contested", 0.0))]
+		var w := "%s: %s frontier cells, average contest %.3f" % [other, _fr._thousands(int(b.get("cells", 0))), float(b.get("mean_contested", 0.0))]
 		if not inf_text.contains(w):
 			nb_ok = false
 	_ok("FH4 every border this faction takes part in is listed, naming the OTHER side", nb_ok)
@@ -1733,7 +1733,7 @@ func _run_territory_tab(ids: Array) -> void:
 		_fr._rebuild_inspector()
 		await _frames(6)
 		var chip := _pane("territory").find_child("StaleClaimsChip", true, false) as Label
-		_ok("FH4 the stale chip appears and names the engine's reason", chip != null and chip.text.contains("Claims may be stale")
+		_ok("FH4 the stale chip appears and names the engine's reason", chip != null and chip.text.contains("Claims may be out of date")
 			and chip.text.contains(String((_bridge.stale_stages().get("civ", {}) as Dictionary).get("reason", "?")).replace("_", " ")),
 			chip.text if chip != null else "<none>")
 		await _shot("%s_territory_stale" % ("phone" if _phone else "desktop"))

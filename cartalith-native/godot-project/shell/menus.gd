@@ -284,7 +284,7 @@ const ID_FACTIONS := 719
 ## file for `720` before taking it (2026-10-13), as the block above records.
 const ID_EXPORT_MAP_IMAGE := 720
 ## Disabled-row reasons for `Export map image…`, refreshed on `about_to_popup`.
-const EXPORT_MAP_IMAGE_TIP := "One flat PNG of the whole map, 2K to 32K, with the overlays you pick (settlements down to towns by default), written off the main thread with progress and cancel."
+const EXPORT_MAP_IMAGE_TIP := "One flat PNG of the whole map, 2K to 32K, with the overlays you pick (settlements down to towns by default). You can keep working, see how far it is, and cancel."
 ## Ruling JV: the Print sheet (PDF) row's tooltip.
 const EXPORT_PRINT_SHEET_TIP := "One printable page (A4, A3, A2 or Letter) as a PDF: the map at about 300 dpi with a title, the date, its scale, a scale bar and a biome legend."
 const EXPORT_MAP_IMAGE_NO_WORLD := "No world yet. Generate or open one, then export it."
@@ -1125,9 +1125,9 @@ const REGION_NEW_WORLD_NO_API := "Not available in this version of the app. An u
 ## Disabled-row reason when no world is open.
 const REGION_NEW_WORLD_NO_WORLD := "No world yet. Generate or open one, then select a region of it."
 ## Disabled-row reason when no marquee region is selected.
-const REGION_NEW_WORLD_NO_REGION := "No region is selected. Arm the Region select tool (R) and drag a marquee on the map -- this resamples that marquee and nothing else."
+const REGION_NEW_WORLD_NO_REGION := "No area is marked. Choose Region select (R) and drag a rectangle on the map; the new world is made from that area only."
 ## Disabled-row reason while a generation owns the engine object.
-const REGION_NEW_WORLD_BUSY := "A generation is running. The engine object belongs to the worker thread until it finishes."
+const REGION_NEW_WORLD_BUSY := "A world is being generated. Wait until it is done."
 
 ## Builds the File menu in three bands (IA-3, Ruling IK, `MENU_REORGANISATION_PROPOSAL.md` section 2):
 ## WORLD (New world, Generate world, Reset generation parameters, Reset one stage, New world from selection),
@@ -5236,7 +5236,7 @@ func _refresh_gpu_retry_row(p: PopupMenu) -> void:
 	p.set_item_disabled(_gpu_retry_row, busy or not banned)
 	if busy:
 		p.set_item_tooltip(_gpu_retry_row,
-			"A generation is running. The engine object belongs to the worker thread until it finishes.")
+			"A world is being generated. Wait until it is done.")
 		return
 	p.set_item_tooltip(_gpu_retry_row, GPU_RETRY_READY_TIP if banned else GPU_RETRY_NONE_TIP)
 
@@ -5259,7 +5259,7 @@ func _build_relief_exag_menu(p: PopupMenu) -> void:
 	## back to it, and it erases the key rather than storing 3.4, so a later
 	## change to the engine's default still reaches anyone who has reset. Same
 	## reasoning as `Reset to the reference rig` one submenu up.
-	_exag_popup.add_item("Use the engine's own %.1fx" % DccSettings.RELIEF_EXAG_ENGINE_DEFAULT,
+	_exag_popup.add_item("Use the app's own %.1fx" % DccSettings.RELIEF_EXAG_ENGINE_DEFAULT,
 		ID_GFX_EXAG_ENGINE)
 	## The renderer's own built-in exaggeration (`render.rs`) is 3.4.
 	_exag_popup.set_item_tooltip(_exag_popup.item_count - 1,
@@ -6020,7 +6020,7 @@ func _build_lighting_menu(p: PopupMenu) -> void:
 	## being *sent* on every Generate even when untouched, and they are not
 	## what the engine renders with -- `render.rs` ships 40 deg, 0.34 ambient
 	## and 6 lights (10 on Ultra).
-	_lighting_popup.add_item("Use the engine's own rig", ID_LIGHT_RESET)
+	_lighting_popup.add_item("Use the app's own light", ID_LIGHT_RESET)
 	## `render.rs`'s own rig: six light directions (ten on Ultra), 40 deg
 	## elevation, 0.34 ambient -- not the reference HTML's single-sun shading.
 	_lighting_popup.set_item_tooltip(_lighting_popup.item_count - 1,
@@ -6144,16 +6144,16 @@ func _refresh_lighting_menu() -> void:
 	if _light_source_idx >= 0 and _light_source_idx < _lighting_popup.item_count:
 		var stored := 4 - following.size()
 		_lighting_popup.set_item_text(_light_source_idx,
-			"Following the engine" if stored == 0
+			"Standard light" if stored == 0
 			else ("All four stored here" if stored == 4
 			else "%d of 4 stored here" % stored))
 		_lighting_popup.set_item_tooltip(_light_source_idx,
 			("Nothing chosen: a new world gets the standard light. The ticks show the light in use now."
 				if stored == 0 else
 			"Your choice counts from the next Generate. Still standard: " + " · ".join(following)
-				+ ". Use the engine's own rig below goes back to standard."
+				+ ". Use the app's own light below goes back to standard."
 				if stored < 4 else
-			"All four are your choice and count from the next Generate. Use the engine's own rig below " +
+			"All four are your choice and count from the next Generate. Use the app's own light below " +
 				"goes back to standard."))
 	## Ruling JQ item 1: each ladder is a submenu again, so its row shows the rung it starts a new world from.
 	_stamp_pref_values(_lighting_popup)
@@ -8738,11 +8738,11 @@ static func viewshed_status_text(st: Dictionary) -> String:
 			return "Viewshed: fresh (%d km horizon, %d × %d cells)" % [
 				int(round(float(st.get("radius_km", 0.0)))), int(st.get("w", 0)), int(st.get("h", 0))]
 		"stale_terrain":
-			return "Viewshed: stale -- terrain changed"
+			return "Viewshed: out of date, the land changed"
 		"stale_observers":
-			return "Viewshed: stale -- settlements or roads changed"
+			return "Viewshed: out of date, settlements or roads changed"
 		"stale_both":
-			return "Viewshed: stale -- terrain and settlements changed"
+			return "Viewshed: out of date, the land and the settlements changed"
 	return "Viewshed: unknown"
 
 ## Rewrites the viewshed status row (text and tooltip) from `landmark_refine_status()`:

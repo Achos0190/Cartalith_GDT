@@ -386,7 +386,7 @@ const ROUTES: Array[Dictionary] = [
 	{"group": "Export", "id": "export_gis", "label": "GIS / GeoJSON", "badge": ".geojson", "kind": "live",
 		"sub": "whole world · planar km"},
 	{"group": "Export", "id": "export_world", "label": "World Data", "badge": "map + atlas", "kind": "live",
-		"sub": "whole world · 2K-32K raster · channel atlas"},
+		"sub": "whole world · images from 2K to 32K · data maps"},
 	{"group": "Export", "id": "export_assets", "label": "Assets", "badge": ".zip", "kind": "route",
 		"sub": "routes to the Asset library"},
 	{"group": "Validation", "id": "val_defs", "label": "Definitions", "badge": "", "kind": "live",
@@ -1723,8 +1723,8 @@ func _gis_count(key: String) -> Dictionary:
 					if String(k) != "none" and int(ad[k]) > 0:
 						seen[String(k)] = true
 			if not carried_any:
-				return {"why": "The belief layer has not run. No faith figures exist until it does (Civilisation ▸ Religion), and 0 faiths is a different answer from 'not run' -- the same distinction the Civilisation faith count makes."}
-			return {"count": seen.size(), "how": "Faiths with at least one adherent, the unaffiliated group excluded -- the same measure as the Civilisation faith count."}
+				return {"why": "Faiths have not been worked out for this world yet. Do that in CIVIL ▸ Religion."}
+			return {"count": seen.size(), "how": "Faiths with at least one follower. People without a faith are not counted as one. CIVIL counts them the same way."}
 	return {"why": "Unknown."}
 
 ## The form region. A `match` that falls through to nothing for every route
@@ -1750,7 +1750,7 @@ func _pattern_form(col: Control, id: String) -> void:
 			## marquee is Export ▸ Maps' input. The row keeps its shape and says
 			## the true thing.
 			var hint := DccTheme.mono_label(
-				"· the Region marquee narrows Export ▸ Maps, not this route",
+				"· a marked area counts for Export ▸ Maps, not here",
 				"text_ghost", DccTheme.FS_MICRO)
 			hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			## Phone only: this single-line hint is what actually drives
@@ -2011,7 +2011,7 @@ func _pattern_actions(route: Dictionary) -> void:
 			reveal.disabled = wrote == "" or DccTheme.is_touch()
 			reveal.tooltip_text = ("Opens %s in the file manager." % wrote.get_file()
 				if wrote != "" else
-				("A touch build has no desktop file manager to open." if DccTheme.is_touch()
+				("The app cannot open a file manager on this device." if DccTheme.is_touch()
 					else "Nothing written yet."))
 			var go := DccWidgets.modal_safe(_pane_footer, "Export", func():
 				_run_geojson_export_here())
@@ -3334,11 +3334,11 @@ func _build_estimate_block(col: Control, region: Dictionary) -> void:
 		("%.1f s" % float(last.get("secs", 0.0))) if not last.is_empty() else "measured by Dry run",
 		"text" if not last.is_empty() else "text_ghost")
 	if _tx_pyramid():
-		_kv(block, "source", "whole world · synthesised, not read from the atlas")
+		_kv(block, "source", "whole world · drawn new for this export")
 	elif region.is_empty():
 		_kv(block, "source", "no region selected", "accent")
 	else:
-		_kv(block, "source", "marquee · %d × %d cells" % [
+		_kv(block, "source", "marked area · %d × %d cells" % [
 			int(region.get("w", 0)), int(region.get("h", 0))])
 	## The canvas's `~ 214 MB` and `~ 3 min 40 s` are a size *model*; this port
 	## has none, and inventing one would be exactly the kind of plausible fiction
@@ -3399,7 +3399,7 @@ func _build_vault_block(col: Control) -> void:
 	if bound:
 		var stats: Dictionary = _bridge.vault_backlink_stats()
 		count_text = ("%d note(s) · %d link(s)" % [int(stats.get("notes", 0)), link_count]) \
-			if bool(stats.get("built", false)) else ("%d link(s) · index not built" % link_count)
+			if bool(stats.get("built", false)) else ("%d link(s) · list of links not made yet" % link_count)
 	head.add_child(DccTheme.mono_label(count_text, "text_dim" if bound else "text_ghost", DccTheme.FS_TINY))
 	block.add_child(head)
 
@@ -3507,13 +3507,13 @@ func _build_tile_export_footer(region: Dictionary) -> void:
 	var dry := DccWidgets.chip(_pane_footer, "Dry run", func(): _run_export(true), false, 14, 6)
 	dry.disabled = not ready
 	dry.tooltip_text = ("Runs the whole export and reports the tile count and archive size without writing a file."
-		if ready else "No region marquee is set. Arm the Region select tool (R) and drag one on the map.")
+		if ready else "No area is marked. Choose Region select (R) and drag a rectangle on the map.")
 
 	var go := DccWidgets.chip(_pane_footer, "Export %d tiles" % _tx_tile_count(),
 		func(): _run_export(false), true, 16, 6)
 	go.disabled = not ready
 	go.tooltip_text = (how
-		if ready else "No region marquee is set. Arm the Region select tool (R) and drag one on the map.")
+		if ready else "No area is marked. Choose Region select (R) and drag a rectangle on the map.")
 
 ## Hands a vault mutation made here to the one place that persists vault
 ## state: `VaultWindow.store_changed`, whose handler in `app.gd` writes
@@ -3848,7 +3848,7 @@ func _run_export(dry: bool) -> void:
 	if _bridge == null:
 		return
 	if not _tx_pyramid() and _bridge.region_get().is_empty():
-		_host.set_status("hint", "export failed — no region marquee is set", "warn")
+		_host.set_status("hint", "export failed — no area is marked", "warn")
 		return
 	if not dry and _tx_dest == "":
 		_pick_destination()
@@ -3995,9 +3995,9 @@ func _refresh_status() -> void:
 		_status_mid.add_theme_color_override("font_color", DccTheme.c("text_faint"))
 		return
 	var region := _bridge.region_get() if _bridge != null else {}
-	_status_mid.text = ("no region marquee — arm Region select (R) and drag one"
+	_status_mid.text = ("no area marked — choose Region select (R) and drag a rectangle"
 		if region.is_empty()
-		else "marquee %d × %d cells · %d tiles queued" % [
+		else "marked area %d × %d cells · %d tiles queued" % [
 			int(region.get("w", 0)), int(region.get("h", 0)), _tx_cols * _tx_rows])
 	_status_mid.add_theme_color_override("font_color",
 		DccTheme.c("accent") if region.is_empty() else DccTheme.c("text_faint"))

@@ -95,7 +95,7 @@ static func commit_status(summary: Dictionary) -> Array:
 		return ["", ""]
 	var r: Dictionary = summary["rock"]
 	if not bool(r.get("ok", false)):
-		return ["Rock not committed: %s The Rock draft is kept." % String(r.get("reason", "the engine refused it.")), "warn"]
+		return ["Rock not committed: %s The Rock draft is kept." % String(r.get("reason", "the app could not do it.")), "warn"]
 	var parts := PackedStringArray()
 	parts.append("rock painted: %d cell%s baked" % [int(r.get("cells_baked", 0)), "" if int(r.get("cells_baked", 0)) == 1 else "s"])
 	var e: Dictionary = r.get("reerode", {})

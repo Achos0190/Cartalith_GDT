@@ -2094,7 +2094,7 @@ func _build_identity(parent: Control, s: Dictionary) -> void:
 			_rebuild())
 	row.add_child(roll)
 	sec.add_child(row)
-	DccWidgets.note(sec, "Cell (%d, %d) · tid %d" % [
+	DccWidgets.note(sec, "Map cell (%d, %d) · settlement number %d" % [
 		int(s.get("x", 0)), int(s.get("y", 0)), int(s.get("tid", 0))])
 
 
@@ -2289,10 +2289,8 @@ func _food_shed_note(sec: Control) -> void:
 			## Counted off the existing public reader rather than through a new
 			## `row_count()` on `TradeStore`: one call site does not earn API.
 			var held: int = (TradeStore.food_shed().get("rows", []) as Array).size()
-			DccWidgets.note(sec, "Food shed: — the pass ran and covers %d settlement%s, "
-				% [held, "" if held == 1 else "s"]
-				+ "but has no row at index %d. The roster and the last food-shed pass " % _index
-				+ "have drifted apart -- re-run Civilization ▸ Economy ▸ Trade flows ▸ Match trade flows.")
+			DccWidgets.note(sec, "Food shed: — worked out for %d settlement%s, " % [held, "" if held == 1 else "s"]
+				+ "but not for this one. Run CIVIL ▸ Economy ▸ Trade flows ▸ Match trade flows again.")
 		return
 	var supported := FactionRosterWindow._thousands(int(round(float(shed.get("supported", 0.0)))))
 	var local := FactionRosterWindow._thousands(int(round(float(shed.get("local_capacity", 0.0)))))
@@ -2343,8 +2341,8 @@ func _smelting_salt_note(sec: Control) -> void:
 		if not TradeStore.is_smelting_matched():
 			DccWidgets.note(sec, "Smelting: — no figures for this settlement.")
 		else:
-			DccWidgets.note(sec, "Smelting: — the pass ran but has no row at index %d. " % _index
-				+ "Re-run Civilization ▸ Economy ▸ Trade flows ▸ Match trade flows.")
+			DccWidgets.note(sec, "Smelting: — not worked out for this settlement. "
+				+ "Run CIVIL ▸ Economy ▸ Trade flows ▸ Match trade flows again.")
 	elif float(smelt.get("iron_kg_yr", 0.0)) <= 0.0:
 		DccWidgets.note(sec, "Smelting: none possible here -- ore, fuel, or both are absent from "
 			+ "this catchment.")
@@ -2367,8 +2365,8 @@ func _smelting_salt_note(sec: Control) -> void:
 		if not TradeStore.is_salt_matched():
 			DccWidgets.note(sec, "Salt: — no figures for this settlement.")
 		else:
-			DccWidgets.note(sec, "Salt: — the pass ran but has no row at index %d. " % _index
-				+ "Re-run Civilization ▸ Economy ▸ Trade flows ▸ Match trade flows.")
+			DccWidgets.note(sec, "Salt: — not worked out for this settlement. "
+				+ "Run CIVIL ▸ Economy ▸ Trade flows ▸ Match trade flows again.")
 	elif bool(salt.get("has", false)):
 		DccWidgets.note(sec, "Salt: yes, from %s." % String(salt.get("source", "?")))
 	else:
@@ -2701,7 +2699,7 @@ func _apply(fields: Dictionary) -> void:
 	if _index < 0:
 		return
 	if not bridge.civ_edit_settlement(_index, fields):
-		app.set_status("hint", "Edit refused — a value was outside the engine's own vocabulary.", "accent")
+		app.set_status("hint", "Not changed: the app does not know one of these values.", "accent")
 		_rebuild()
 		return
 	## Ruling HA Q5: an edit that reaches the town plan never silently redraws a frozen town; it asks first.
@@ -2727,7 +2725,7 @@ func _change_polity(to: int) -> void:
 ## says so on the status line instead of rebuilding a form that may not be open.
 func _label_only_faction(index: int, to: int) -> void:
 	if not bridge.civ_edit_settlement(index, {"faction": to}):
-		app.set_status("hint", "Edit refused — a value was outside the engine's own vocabulary.", "accent")
+		app.set_status("hint", "Not changed: the app does not know one of these values.", "accent")
 		return
 	place_changed.emit()
 
@@ -2795,7 +2793,7 @@ func transfer_settlement(index: int, to: int, on_done: Callable = Callable(),
 				"Polity changed; borders not moved -- this project was reopened without its claim grid, so there are no cells to move. Recalculate territories rebuilds one.",
 				"accent")
 		else:
-			app.set_status("hint", "Polity not changed -- %s" % String(pv.get("message", "the engine refused it.")), "accent")
+			app.set_status("hint", "Polity not changed -- %s" % String(pv.get("message", "the app could not do it.")), "accent")
 		_polity_done(on_done)
 		return
 	if not bool(pv.get("changed", false)):
@@ -2898,7 +2896,7 @@ func _do_polity_move(index: int, to: int, on_done: Callable = Callable(),
 		return
 	var r := bridge.civ_polity_reassign(index, to)
 	if not bool(r.get("ok", false)):
-		app.set_status("hint", "Polity not changed -- %s" % String(r.get("message", "the engine refused it.")), "accent")
+		app.set_status("hint", "Polity not changed -- %s" % String(r.get("message", "the app could not do it.")), "accent")
 		_polity_done(on_done)
 		return
 	polity_moved.emit()

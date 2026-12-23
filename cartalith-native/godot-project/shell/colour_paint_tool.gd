@@ -537,7 +537,7 @@ func commit_line(points_km: Array, strengths: Array = []) -> bool:
 		if bridge.colour_paint_layers_api else bridge.colour_paint_add_mark(JSON.stringify(mark))
 	if not bool(r.get("ok", false)):
 		if app != null and app.has_method("set_status"):
-			app.set_status("hint", "Not painted: %s" % String(r.get("error", "the engine refused the stroke")), "warn")
+			app.set_status("hint", "Not painted: %s" % String(r.get("error", "the app could not add this stroke")), "warn")
 		return false
 	_push_undo(before, "Paint stroke" if material == "colour" else "%s stroke" % String(MATERIALS[_material_index()]["label"]))
 	## A new stroke while the map-width notice is pending accepts the new width for the paint (`notice.accept`).
@@ -578,7 +578,7 @@ func commit_marks(marks: Array, label: String) -> bool:
 			if before != "" or marks.find(m) > 0:
 				bridge.colour_paint_set_document(before)
 			if app != null and app.has_method("set_status"):
-				app.set_status("hint", "Not painted: %s" % String(r.get("error", "the engine refused the mark")), "warn")
+				app.set_status("hint", "Not painted: %s" % String(r.get("error", "the app could not add this mark")), "warn")
 			return false
 	_push_undo(before, label)
 	if notice != null:

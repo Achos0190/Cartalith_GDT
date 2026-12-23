@@ -248,7 +248,7 @@ const CATEGORIES: Array = [
 	{"name": "World data", "stages": [],
 	 "lead": "Readouts over the finished world: the field browser, the GeoJSON export, and the coordinate frame both are written in."},
 	{"name": "Terrain", "stages": [],
-	 "lead": "Height molding by hand, over the current surface. Elevation, slope, curvature and relief are readable as analysis fields -- Cartography ▸ Layers ▸ Data overlays."},
+	 "lead": "Shape the land by hand. To see height, slope and relief as colours: CARTO ▸ Layers ▸ Data overlays."},
 	{"name": "Biomes", "stages": [],
 	 "lead": "Paint biome and terrain classes by hand. Use Biome & Terrain Paint (B) in the tool palette to start."},
 ]
@@ -2783,7 +2783,7 @@ func _mark_stale_from(stage_index: int) -> void:
 ## and name edited since the last Generate.
 func _stale_note_text() -> String:
 	if _stale_from_stage < 0:
-		return "Not stale -- the map matches every dial below."
+		return "Up to date: the map matches every setting below."
 	return "Stale from %02d %s -- edited since the last Generate." % [
 		_stale_from_stage + 1, String(STAGES[_stale_from_stage]["name"])]
 
@@ -4396,14 +4396,14 @@ func _catchment_river_ctx(cell: int) -> void:
 	var mask := bridge.river_catchment(cell)
 	var g := bridge.grid_size()
 	if mask.size() != g.x * g.y or mask.is_empty():
-		app.set_status("hint", "No catchment to show -- this world has no flow field (a loaded save).", "accent")
+		app.set_status("hint", "No catchment to show: this world comes from an older file without river and plate data.", "accent")
 		return
 	var img: Image = bridge.mask_rgba_image(mask, g.x, g.y, app.viewport.overlay.RIVER_CATCHMENT_INK)
 	app.viewport.overlay.set_river_catchment(img)
 	var n := mask.count(1)
 	var ck := float(bridge.world_crs().get("cell_km", 0.0))
 	var area := (" (%s)" % DccUnits.format_area(n * ck * ck)) if ck > 0.0 else ""
-	app.set_status("hint", "Catchment: %d cells%s drain through this cell, along the flow-accumulation tree." % [n, area], "text_ghost")
+	app.set_status("hint", "Catchment: the shaded land drains through this spot, %d cells%s." % [n, area], "text_ghost")
 
 ## Preload of `shell/context_broker.gd`; used here only for `river_title(r)` in the catchment status line.
 const ContextBrokerScript := preload("res://shell/context_broker.gd")
@@ -4906,7 +4906,7 @@ func _on_paint_commit() -> void:
 	app.viewport.invalidate_lod_tiles()
 	app.viewport.set_preview_texture(null)
 	var stale: PackedStringArray = summary.get("stale_stages", PackedStringArray())
-	app.set_status("hint", ("painted -- stale: %s" % ", ".join(stale)) if stale.size() > 0 else "painted", "text_ghost")
+	app.set_status("hint", ("painted. Out of date: %s" % ", ".join(stale)) if stale.size() > 0 else "painted", "text_ghost")
 	## GF-8: a commit that carried Rock dabs reports its bake and re-erosion instead.
 	note_paint_commit(summary)
 	_build_paint(_paint_body)

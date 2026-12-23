@@ -5632,7 +5632,7 @@ func _load_sheet_image(path: String) -> void:
 	var img := Image.new()
 	if img.load(path) != OK:
 		_clear_sheet_preview()
-		_sheet_readout.text = "%s decoded in the engine but not for preview" % path.get_file()
+		_sheet_readout.text = "%s can be used, but not shown here" % path.get_file()
 		return
 	_sheet_image = img
 	_sheet_loaded = true

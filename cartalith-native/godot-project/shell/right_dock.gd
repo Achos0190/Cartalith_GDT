@@ -331,7 +331,7 @@ const SAMPLE_FIELDS := [
 	{"label": "Soluble · permeable", "key": "rock_soluble",
 		"tip": "Whether the exposed rock dissolves (karst: limestone only), and its permeability class."},
 	{"label": "Regolith", "key": "regolith_m",
-		"tip": "Loose soil and sand on the bedrock, in metres. 0 m is bare rock."},
+		"tip": "Loose soil and sand on the bedrock, in metres. The app does not work this out: it reads 0 m everywhere, also where there is soil."},
 	## `WorldState::temperature`, degrees Celsius.
 	{"label": "Temperature", "key": "temperature_c",
 		"tip": "Air temperature at this cell, in degrees Celsius."},
@@ -662,7 +662,7 @@ func _stale_footnote_text(stale: Dictionary) -> String:
 	if owned.is_empty():
 		return ""
 	owned.sort()
-	return "fields owned by stale stages read — (%s)" % ", ".join(owned)
+	return "— stands for values that are out of date (%s)" % ", ".join(owned)
 
 ## `_field()` hangs the tooltip on the row `HBoxContainer` it returns the value
 ## `Label` out of, and staleness starts and stops without a dock rebuild -- so a
@@ -3475,11 +3475,11 @@ func _layer_row(parent: Control, d: Dictionary, index: int, count: int) -> void:
 	bar.add_theme_stylebox_override("fill",
 		DccTheme.outline("accent" if shown else "text_ghost",
 			"accent" if shown else "text_ghost", 0))
-	bar.tooltip_text = "Opacity %.2f. Set it in Cartography - Layers." % opacity
+	bar.tooltip_text = "Opacity %.2f. Set it in CARTO ▸ Layers." % opacity
 	row.add_child(bar)
 
 	var blend := DccTheme.mono_label(String(d["blend"]), "text_dim", fs)
-	blend.tooltip_text = "Blend mode. Set it in Cartography - Layers."
+	blend.tooltip_text = "Blend mode. Set it in CARTO ▸ Layers."
 	row.add_child(blend)
 
 	_reorder(row, "Up", fs, tablet, index > 0, index, index - 1)
@@ -3544,7 +3544,7 @@ func _move_layer(from: int, to: int) -> void:
 ## while it returned `void`.
 func _write_layers(rows: Array) -> bool:
 	if bridge.set_layer_stack(rows) != 3:
-		push_warning("Layers: the engine refused the stack; nothing changed.")
+		push_warning("Layers: the app refused the stack; nothing changed.")
 		return false
 	return true
 
@@ -3788,8 +3788,8 @@ func _build_settlement(body: Control) -> void:
 	## none of them is `water_access`.
 	_field(sec, "Water access", water if water != "" else "—",
 		"" if water != "" else
-			("This is worked out when a world is generated and is not saved with the project. Regenerate " +
-				"this world to see it."
+			("This is worked out with the settlements and is not saved with the project. CIVIL ▸ Settlements ▸ " +
+				"Recompute civilisation brings it back; so does generating the world again."
 				if why.is_empty() else
 			"Water access was not rated for this place."),
 		water != "")
@@ -4004,7 +4004,7 @@ func _inspect_edit_apply(idx: int, fields: Dictionary) -> bool:
 	if idx < 0:
 		return false
 	if not bridge.civ_edit_settlement(idx, fields):
-		app.set_status("hint", "Edit refused — a value was outside the engine's own vocabulary.", "accent")
+		app.set_status("hint", "Not changed: the app does not know one of these values.", "accent")
 		_rebuild()
 		return false
 	app.place_editor_window.place_changed.emit()
@@ -4531,7 +4531,8 @@ func _build_settlement_why(body: Control, why: Dictionary) -> void:
 		DccWidgets.note(_ext_section(body, "Why here", "—",
 			"Not available for an opened project."),
 			"Why this place was chosen, and its river, distance to water, height and travel cost, are " +
-			"worked out when a world is generated and are not saved with the project")
+			"worked out with the settlements and are not saved with the project. CIVIL ▸ Settlements ▸ " +
+			"Recompute civilisation brings them back; so does generating the world again.")
 		return
 	if why.has("excluded"):
 		DccWidgets.note(_ext_section(body, "Why here", "excluded",
@@ -4553,8 +4554,8 @@ func _build_settlement_why(body: Control, why: Dictionary) -> void:
 		if absf(float((t as Dictionary).get("contribution", 0.0))) > 0.005:
 			drawn += 1
 	var sec := _ext_section(body, "Why here", "%d factor%s" % [drawn, "" if drawn == 1 else "s"],
-		("%d of this cell's %d suitability terms moved its score; the rest scored 0 on "
-			+ "their own axis and are listed under the bars.") % [drawn, terms.size()])
+		("%d of the %d things that count for a place mattered here; the rest scored 0 and "
+			+ "are listed under the bars.") % [drawn, terms.size()])
 
 	var silent: Array = []
 	for t in ranked:
@@ -4569,9 +4570,9 @@ func _build_settlement_why(body: Control, why: Dictionary) -> void:
 			continue
 		var penalty := weight < 0.0
 		_factor_row(sec, label_text, "%.2f" % value, value, penalty,
-			("%s %s: this axis scores %.2f of a possible 1.00, and at weight %+.2f that "
-				+ "%s the cell's suitability by %+.4f. The bar is the axis, the ranking is "
-				+ "the contribution.") % [
+			("%s %s: it scores %.2f out of 1.00 here. With its weight of %+.2f that "
+				+ "%s how well this place suits a settlement by %+.4f. The bar shows the score; "
+				+ "the order shows what mattered most.") % [
 				_term_strength(value), label_text, value, weight,
 				"lowers" if penalty else "raises", contribution])
 	if not silent.is_empty():
@@ -4599,7 +4600,7 @@ func _build_settlement_why(body: Control, why: Dictionary) -> void:
 	var creach := float(why.get("coast_reach", 0.0))
 	var coast_txt := ("%.2f" % creach) if creach > 0.0 else "0 (no traced ocean coast in range)"
 	DccWidgets.note(sec, ("River %s · reach %s · flow %.0f · coast %s · "
-		+ "%.1f cells to nearest water · elevation %.3f (normalised) · travel cost %.2f") % [
+		+ "%.1f cells to nearest water · height %.3f (0 to 1) · travel cost %.2f") % [
 		river_txt, reach_txt, float(why.get("flow", 0.0)), coast_txt,
 		float(why.get("coast_dist_cells", 0.0)),
 		float(why.get("elevation", 0.0)), float(why.get("travel_cost", 0.0))])
@@ -5168,18 +5169,18 @@ func _build_landmark(body: Control) -> void:
 		else ("Shown as %s: your choice from Change kind. Generated as %s ('%s'); Restore generated kind brings it back."
 			% [_landmark_shown_label(lm), _landmark_label(key), key]))
 	_field(sec, "Class", String(lm.get("class", "")).capitalize(),
-		"The landmark class hierarchy. On the map the ring's " +
-		"radius is the class: continental largest, local smallest.")
+		"How far this landmark is known. On the map the ring shows it: " +
+		"continental is the largest, local the smallest.")
 	_field(sec, "Elevation", _m_text(float(lm.get("elevation", 0.0))),
 		"Height above sea level at the landmark.", true, true)
 	_field(sec, "Importance", "%d%%" % roundi(100.0 * float(lm.get("importance", 0.0))),
-		"Emergent importance, 0..1 -- computed from the world, never a rarity " +
-		"roll. On the map it sizes the ring within its class (±25%).", true, true)
+		"Worked out from the world, never rolled at random. On the map it makes " +
+		"the ring up to 25% larger or smaller within its class.", true, true)
 	_field(sec, "Suitability", "%d%%" % roundi(100.0 * float(lm.get("score", 0.0))),
-		"Suitability score, 0..1: the weighted sum of the normalised terms " +
-		"that could be measured here, divided by their total weight.", true, true)
+		"How well this spot suits this kind of landmark: the average of everything " +
+		"that could be measured here.", true, true)
 	_field(sec, "Cell", "%d, %d" % [int(lm.get("x", 0)), int(lm.get("y", 0))],
-		"Grid cell indices (x, y) the landmark was placed on.", true, true)
+		"The map cell the landmark stands on, counted from the left and from the top.", true, true)
 	## M9's temporal state (research §25), read live from the settlements at the Timeline year in force. The
 	## row is absent -- not "Natural" -- when the world has no settlement at all: there is no record of people
 	## either way, so any phase would be a claim.
@@ -6733,7 +6734,7 @@ func turn_measurements(turn: Callable) -> void:
 func _build_region(body: Control) -> void:
 	var sec := DccWidgets.section(body, "Region select")
 	if _region_result.is_empty():
-		DccWidgets.note(sec, "Drag a marquee on the map to select a region.")
+		DccWidgets.note(sec, "Drag a rectangle on the map to mark an area.")
 		return
 	## `05-right-dock-and-bars.md` §1.6 left `regionRows` `UNSPECIFIED:` because
 	## the delivered prototype was truncated; the 2026-08-31 re-export supplies it
@@ -6753,7 +6754,7 @@ func _build_region(body: Control) -> void:
 	else:
 		## The region lookup answered without an x/y position.
 		_field(sec, "Origin", "—",
-			"The marquee's corner position is not readable. " +
+			"The corner of the marked area cannot be shown. " +
 			"The extent below is still exact.", false)
 	_field(sec, "Extent",
 		"%d × %d cells" % [int(_region_result.get("w", 0)), int(_region_result.get("h", 0))])
@@ -6787,7 +6788,7 @@ func _build_region(body: Control) -> void:
 	## shell has had to undo three times elsewhere. Worth drawing rather than
 	## leaving to a tooltip: this dock is also the tablet's, where there is no
 	## hover.
-	DccWidgets.note(sec, "the marquee and the export route are two views of one rect")
+	DccWidgets.note(sec, "The marked area here and the one in File ▸ Export ▸ Maps are the same.")
 
 
 # -- Wildlife ecoregion (the reference's own #wildInfo popup) ---------------
@@ -7593,12 +7594,11 @@ func _wildlife_species_row(parent: Control, e: Dictionary, top: float) -> void:
 	head.add_child(DccTheme.mono_label("~%s" % String(e["pop_text"]), "text_dim", micro))
 	var pop := float(e["pop"])
 	_micro_bar(wrap, 0.0 if top <= 0.0 else pop / top,
-		"%s · %s kg body mass · %s of this region's largest population (%s). Population "
+		"%s · %s kg body mass · %s of this region's largest population (%s). The number "
 		% [String(e["guild"]), String.num(float(e["mass"]), 2), String(e["pop_text"]),
 			"—" if top <= 0.0 else String.num(pop / top * 100.0, 1) + "%"]
-		+ "from the region's energy budget (Lindeman 10% cascade) over Kleiber "
-		+ "metabolic demand. The bar is that share and not an abundance class -- the "
-		+ "species record carries no such class.")
+		+ "follows from the food this region offers and what an animal of this size eats. "
+		+ "The bar compares it with the most numerous animal here.")
 
 ## A count (population, claimed cells) or a height in metres, rounded to a whole number and grouped by
 ## `DccUnits.thousands`. **No unit conversion**: these are not distances, so they never go through
@@ -7649,7 +7649,7 @@ func _build_sculpt(body: Control) -> void:
 	var stamps: Array = bridge.sculpt_list_stamps()   ## already newest-first
 	var selected := bridge.sculpt_get_selected_stamp()
 	if stamps.is_empty():
-		DccWidgets.note(sec, "No stamps yet -- arm a Sculpt feature (World ▸ Terrain ▸ Sculpt) and draw a stroke on the map.")
+		DccWidgets.note(sec, "No stamps yet. Choose a feature in WORLD ▸ Terrain ▸ Sculpt and draw a stroke on the map.")
 	else:
 		for s in stamps:
 			var d: Dictionary = s
@@ -7947,9 +7947,8 @@ func _build_paint(body: Control) -> void:
 		commit_btn.tooltip_text = why
 		discard_btn.tooltip_text = why
 	DccWidgets.note(sec,
-		"Commit writes every layer's pending dabs into their own override arrays and refreshes the map -- which " +
-		"stages that marks stale depends on the layer; the " +
-		"status bar names them once you press it.")
+		"Commit makes what you painted on every layer part of the world and draws the map again. " +
+		"The status bar then names what is out of date and must be worked out again.")
 
 ## GF-8 (`GEOLOGY_FIRST_SCOPE.md` §4.13): the right dock for the **Rock** target --
 ## "the painted-cell count, the rock legend with painted counts per class, the
@@ -7965,7 +7964,7 @@ func _build_rock_paint(body: Control, layer: String) -> void:
 	var counts: Dictionary = bridge.paint_painted_counts()
 	var total := int(counts.get("total", 0))
 	_accent_readout(sec, "Painted in draft", _thousands(float(total)),
-		"Cells this Rock layer's uncommitted draft covers. Committed rock is baked into the geology column.", true)
+		"Cells you painted on this rock layer and have not committed yet. Commit makes them part of the world's rock.", true)
 	if st.has("painted_cells"):
 		_accent_readout(sec, "Committed rock", _thousands(float(int(st["painted_cells"]))),
 			"Number of cells whose rock you painted.", false)
@@ -8094,7 +8093,7 @@ func _on_paint_commit_from_dock() -> void:
 		app.viewport.set_preview_texture(null)
 	var stale: PackedStringArray = summary.get("stale_stages", PackedStringArray())
 	if app != null:
-		app.set_status("hint", ("painted -- stale: %s" % ", ".join(stale)) if stale.size() > 0 else "painted", "text_ghost")
+		app.set_status("hint", ("painted. Out of date: %s" % ", ".join(stale)) if stale.size() > 0 else "painted", "text_ghost")
 		## GF-8: a commit that carried Rock dabs reports its bake and re-erosion instead.
 		var ws = app._workspace_panels.get("world")
 		if ws != null and ws.has_method("note_paint_commit"):
@@ -8636,7 +8635,7 @@ func _build_anno_selected(body: Control, idx: int, lb: Dictionary) -> void:
 	var del := DccWidgets.action(sec, "✕ delete label", _on_anno_delete.bind(idx))
 	del.add_theme_color_override("font_color", DccTheme.c("block"))
 	DccWidgets.note(sec,
-		"Size, size mode, angle, font and colour, plus Confirm/Cancel over this same edit -- Cartography ▸ Labels.")
+		"Size, angle, font and colour, and Confirm or Cancel for this edit, are in CARTO ▸ Labels.")
 
 ## Selected-label text field commit: `bridge.label_set(idx, {text})`, refreshes the map's
 ## annotations and rebuilds.

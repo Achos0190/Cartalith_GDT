@@ -717,7 +717,7 @@ func _build_curves(card: Control, i: int, e: Dictionary) -> void:
 		var hi := BYTE_MAX if j == pts.size() - 1 else float(pts[j + 1][0]) - 1.0
 		var pt: Array = pts[j]
 		var hx := _slider(card, "Point %d in" % (j + 1), lo, hi, 1.0, float(pt[0]), "x%d" % j,
-			"Where this control point sits on the input axis, 0 to 255, strictly between its neighbours.",
+			"The brightness this point starts from, 0 to 255. It stays between the points next to it.",
 			func(v: float): pt[0] = v)
 		xs.append(hx)
 		_slider(card, "Point %d out" % (j + 1), 0.0, BYTE_MAX, 1.0, float(pt[1]), "y%d" % j,

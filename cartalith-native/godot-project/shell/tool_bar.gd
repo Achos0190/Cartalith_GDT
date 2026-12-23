@@ -382,7 +382,7 @@ func _build_sculpt_tools(row: HBoxContainer) -> void:
 		_tool_segment(row, key.capitalize(), on_freehand and key == current,
 			"Freehand ▸ %s. Raise/Lower/Smooth follow the drag; Cliff/Ridge/Canyon follow its direction; Mesa/Volcano stamp once at a tap." % key.capitalize(),
 			_on_sculpt_mode.bind(key))
-	_note(row, "hand edits are local — they mark downstream stages stale",
+	_note(row, "edits by hand change only this spot; what follows from it is then out of date",
 		"These eight brushes shape the ground by hand. The 13 landscape features, such as volcano or canyon, are in the WORLD dock ▸ Terrain.")
 
 ## Segment handler: selects the freehand feature and mode in the engine, arms the sculpt tool and redraws. Goes through `_busy` first, so a click during a Generate is skipped, not queued.
@@ -764,7 +764,7 @@ func _on_paint_commit() -> void:
 	app.viewport.invalidate_lod_tiles()
 	app.viewport.set_preview_texture(null)
 	var stale: PackedStringArray = summary.get("stale_stages", PackedStringArray())
-	app.set_status("hint", ("painted -- stale: %s" % ", ".join(stale)) if stale.size() > 0 else "painted", "text_ghost")
+	app.set_status("hint", ("painted. Out of date: %s" % ", ".join(stale)) if stale.size() > 0 else "painted", "text_ghost")
 	## GF-8: a commit that carried Rock dabs reports its bake and re-erosion instead.
 	var wsn = _world_workspace()
 	if wsn != null and wsn.has_method("note_paint_commit"):
@@ -1177,7 +1177,7 @@ static func sym_pick_begin(app: DccApp, tool: String) -> void:
 	else:
 		app.arm_tool(tool)
 		sym_pick_tool = tool
-		app.set_status("hint", "Press the map to place the symmetry centre -- the next press only; it draws nothing.", "accent")
+		app.set_status("hint", "Press the map once to place the symmetry centre. That press draws nothing.", "accent")
 		## The map is behind the phone sheet, so the pick drops it to peek (the retired GENERATE column's
 		## "PICK CENTRE" chip did this itself; Ruling EH item 1 moved the duty here so every phone surface that
 		## draws this button gets it). `phone_drop_sheet_to_peek()` is a no-op off the phone and in landscape.
@@ -1307,7 +1307,7 @@ static func _controls_way(parent: Control, app: DccApp) -> void:
 	_touch_floor(_narrow(DccWidgets.toggle(parent, "Smooth", way_smooth_on(o), func(v: bool):
 		way_write_smooth(options(app, "way"), v)
 		refresh_surfaces(app, "way"),
-		"Round the drawn path with a Catmull-Rom curve before it becomes waypoints. Off = the raw polyline.")))
+		"Rounds the corners of the path you drew. Off: the path stays exactly as drawn.")))
 	var adv := DccWidgets.segment(parent, "Advanced ▾" if way_advanced_open else "Advanced ▸", func():
 		way_advanced_open = not way_advanced_open
 		refresh_surfaces(app, "way"))
@@ -1369,7 +1369,7 @@ static func _controls_symmetry(parent: Control, app: DccApp, tool: String) -> vo
 			func(v: float):
 				sym_write_angle_deg(options(app, tool), v)
 				refresh_marker(app),
-			"Rotates the mirror axis (or axes) about the centre.",
+			"Turns the mirror line or lines around the centre.",
 			func(): refresh_surfaces(app, tool))
 	_fit(amount)
 	_touch_floor(amount)

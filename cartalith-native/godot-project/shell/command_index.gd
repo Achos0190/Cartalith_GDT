@@ -185,7 +185,7 @@ const EXTRAS: Array = [
 	{"title": "Run pipeline", "blurb": "Now Generate world (Ctrl+R): File ▸ Generate world, or the World menu's Generate world on a tablet whose bar has a World menu. The same command under one label.", "group": "File", "alias": true},
 	{"title": "Records (was World)", "blurb": "The menu called World is now called Records. Generate world (Ctrl+R) and Import are in File. On a tablet with a World menu in its bar, that menu holds the rows of the WORLD workspace.", "group": "Records"},
 	{"title": "Landmark icons", "blurb": "Moved into Assets ▸ Landmark types…: its foot button opens the Asset library on the Pin icons family, whose slots landmark types draw with.", "group": "Assets"},
-	{"title": "Landmark label style", "blurb": "Moved into Assets ▸ Landmark types…: its foot button opens Cartography ▸ Labels, where a landmark's label style lives.", "group": "Assets"},
+	{"title": "Landmark label style", "blurb": "Moved into Assets ▸ Landmark types…: its foot button opens CARTO ▸ Labels, where a landmark's label style lives.", "group": "Assets"},
 ]
 
 ## The index: one dictionary per entry (`title`, `blurb`, `group`, `kind`, `key`,

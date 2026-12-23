@@ -965,7 +965,7 @@ func _fill_search_results() -> void:
 				_run_search())
 		build.tooltip_text = "Reads every note once and remembers its links and a fingerprint of its words, never the text. Later only changed notes are read again."
 	elif short_query:
-		DccWidgets.note(_search_box, "Names only — a query under three characters is not confirmed against the text of a note, because doing that means opening every one of them. %s" % [
+		DccWidgets.note(_search_box, "Names only: with fewer than three letters the notes themselves are not searched. %s" % [
 			"Nothing has that in its name." if hits.is_empty() else "Add a letter to search inside the notes too."])
 	elif hits.is_empty():
 		DccWidgets.note(_search_box, "No match, in any note's name or in the %d note%s opened to check." % [scanned, "" if scanned == 1 else "s"])
@@ -973,7 +973,7 @@ func _fill_search_results() -> void:
 		DccWidgets.note(_search_box, "%d match%s · %d note%s opened to confirm a match in the text." % [
 			hits.size(), "" if hits.size() == 1 else "es", scanned, "" if scanned == 1 else "s"])
 	if truncated:
-		DccWidgets.note(_search_box, "%s Cut short by the cap: there are more matches, and notes past the scan limit were never opened. Narrow the query rather than reading this as the whole answer." % DccIcons.SYMBOLS["warn_tri"])
+		DccWidgets.note(_search_box, "%s Not everything is shown: the search stopped before it opened every note. Type more letters to find the rest." % DccIcons.SYMBOLS["warn_tri"])
 
 	for h in hits:
 		var d: Dictionary = h
@@ -1523,7 +1523,7 @@ func _build_attached_row(sec: Control, d: Dictionary) -> void:
 			app.open_place_editor(int(ent.get("index", 0))))
 		if not ent.has("index"):
 			pe.disabled = true
-			pe.tooltip_text = "No settlement with tid %d exists in the currently generated world." % eid
+			pe.tooltip_text = "Settlement %d is not in the world that is open." % eid
 		else:
 			pe.tooltip_text = "Opens %s in the place editor." % name
 	if String(d.get("status", "")) == "stale":
@@ -5297,8 +5297,8 @@ func _confirm_block_remove() -> void:
 	var span := _block_span(text, String(p.get("entity_key", "")))
 	_preview_dialog("Remove the Cartalith block",
 		span if span != "" else text,
-		("These are the bytes that will be removed. Everything else in %s is written back unchanged." % rel) if span != ""
-			else ("Cartalith could not locate the block's markers in %s to show them on their own, so the whole note is above. The removal itself is the engine's, and it takes out only the delimited block for %s." % [rel, _llabel]),
+		("This text will be removed. Everything else in %s stays as it is." % rel) if span != ""
+			else ("The Cartalith block in %s could not be shown on its own, so the whole note is above. Only the block for %s is removed." % [rel, _llabel]),
 		func():
 			var r := bridge.vault_remove_block(rel, _lk, _lid, String(p.get("hash", "")))
 			if not bool(r.get("ok", false)):
@@ -6110,7 +6110,7 @@ func _build_index(parent: Control) -> void:
 		SafConnect.forget_listings()
 		bridge.vault_rebuild_backlinks()
 		_refresh_index())
-	rebuild.tooltip_text = "Throws the index away and reads every note again. Only needed if the index was written by an older build that parsed links differently."
+	rebuild.tooltip_text = "Throws the index away and reads every note again. Only needed if an older version of the app made the index."
 	parent.add_child(row)
 	if bool(st.get("built", false)):
 		_build_index_report(parent)

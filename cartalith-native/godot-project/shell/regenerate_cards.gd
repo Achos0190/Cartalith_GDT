@@ -114,7 +114,7 @@ static func ask(app: Node, plan: Dictionary, go: Callable) -> AcceptDialog:
 	var body: VBoxContainer = card["body"]
 	var answer := "Regenerate"
 	if plan.is_empty():
-		DccWidgets.modal_prose(body, "This version of the engine cannot keep your work: everything you placed, drew, painted or changed is lost.")
+		DccWidgets.modal_prose(body, "This version of the app cannot keep your work: everything you placed, drew, painted or changed is lost.")
 		answer = "Generate without my work"
 	elif bool(plan["ok"]):
 		DccWidgets.modal_prose(body, "Your own work is kept and put back. This cannot be made again:")

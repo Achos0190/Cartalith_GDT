@@ -802,9 +802,8 @@ func _build_feature_style(parent: Control) -> void:
 	app.viewport.overlay.trade_load_changed.connect(_refresh_trade_load_row)
 	_refresh_trade_load_row(app.viewport.overlay.has_trade_load())
 	DccWidgets.note(style,
-		"The numbers behind it -- which ways carry what, and which carry nothing -- "
-		+ "are in Civilization ▸ Economy ▸ Way load.")
-	DccWidgets.action(style, "Draw and edit ways → Civilization ▸ Routes & ways",
+		"CIVIL ▸ Economy ▸ Way load has the numbers: which ways carry what, and which carry nothing.")
+	DccWidgets.action(style, "Draw and edit ways → CIVIL ▸ Routes & ways",
 		func(): app.select_domain_category("civilization", "Routes & ways")).alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 	## `GUI_GAP_REGISTER.md` **CA-17**, the CARTO half of v3's split: CIVIL
@@ -835,7 +834,7 @@ func _build_feature_style(parent: Control) -> void:
 		func(): app.open_faction_roster(-1, "identity"))
 	colour.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	colour.tooltip_text = "Opens the Factions window. Each faction's colour is on its Identity tab."
-	var edit := DccWidgets.action(tint, "Edit territories → Civilization ▸ Territories",
+	var edit := DccWidgets.action(tint, "Edit territories → CIVIL ▸ Territories",
 		func(): app.select_domain_category("civilization", "Territories"))
 	edit.alignment = HORIZONTAL_ALIGNMENT_LEFT
 
@@ -1352,9 +1351,9 @@ func _refresh_trade_load_row(available: bool) -> void:
 		if _trade_load_toggle.button_pressed:
 			_trade_load_toggle.button_pressed = false
 			app.viewport.overlay.set_show_trade_load(false)
-		_trade_load_toggle.tooltip_text = ("No trade match has been run on this world. "
-			+ "Civilization ▸ Economy ▸ Trade flows ▸ Match trade flows produces the per-way volume this "
-			+ "draws; it is computed on demand and held nowhere, so a generate clears it.")
+		_trade_load_toggle.tooltip_text = ("Trade has not been worked out for this world. "
+			+ "Run CIVIL ▸ Economy ▸ Trade flows ▸ Match trade flows first, and again after "
+			+ "you generate the world.")
 
 
 ## Resets everything that described the previous world: forwards the event to the
@@ -3351,13 +3350,10 @@ func _build_label_classes(parent: Control) -> void:
 	## glyphs wider than the mean can still touch its neighbour. Saying so is
 	## cheaper than a user discovering it and concluding the toggle is broken.
 	DccWidgets.note(fields,
-		"Suppression is by rank: within a class the heavier feature keeps its "
-		+ "name, and a bigger class wins over a smaller one under it. Labels "
-		+ "you placed by hand are never suppressed -- they take space from the "
-		+ "pass, not the other way round.\n"
-		+ "Boxes are estimated from this font's average glyph width, not "
-		+ "measured per name, so an unusually wide name can still touch its "
-		+ "neighbour.")
+		"Where two names would overlap, the more important one stays. "
+		+ "Labels you placed by hand always stay.\n"
+		+ "The width of a name is an estimate, so a very wide name can still "
+		+ "touch the one next to it.")
 
 	## -- Role defaults, and the four type fields that are not here -----------
 	##
@@ -3917,9 +3913,8 @@ func _build_icon_placement(parent: Control) -> void:
 		## to the design figures this block used to print: a number nobody can
 		## check is worse than no number.
 		DccWidgets.note(sec,
-			"Generated icon placement is not available in this version of Cartalith, "
-			+ "so the controls below are "
-			+ "drawn inert. Rebuild the extension to use it.")
+			"This version of the app cannot place icons by itself, "
+			+ "so the controls below do nothing. An update may add it.")
 	else:
 		DccWidgets.note(sec,
 			"Places a whole kind of icon at once, by the rules below: places at settlements, trees by " +
@@ -3964,7 +3959,7 @@ func _build_icon_placement(parent: Control) -> void:
 	else:
 		DccWidgets.dock_slider(fam, "icon scale", ICON_SCALE_RANGE.x, ICON_SCALE_RANGE.y, 0.01,
 			_icon_gen_scale, "×", func(v: float): _icon_gen_scale = v,
-			"Per-instance size of every icon this pass places, clamped to the same bounds a hand-placed icon uses.")
+			"The size of every icon placed here, within the same limits as an icon you place by hand.")
 		## **Cells, not pixels.** `parts.js:392`'s inverse map is `p*40` with no
 		## unit stated; the engine measures spacing in grid cells, because that
 		## is the frame an icon's own x/y and its box are in and it is the only

@@ -2437,7 +2437,8 @@ func _fill_city_states(parent: Control) -> void:
 		DccWidgets.note(sec, "No world generated yet.")
 		return
 	if bridge.param_get("civ.city_states") != true:
-		DccWidgets.note(sec, "This world was made before city-states existed. Update to the new rules, offered when the project opens, turns them on. The world is not regenerated.")
+		DccWidgets.note(sec, "This world was made before city-states existed. Only Update to the new rules turns them on; the app offers it once, when the project opens. " +
+			"Careful: it turns on every newer rule, not only this one, and generates the world again, so land and places can change.")
 		return
 	var seats: Array = bridge.civ_spheres().get("seats", [])
 	if seats.is_empty():
@@ -2586,7 +2587,7 @@ func _analyse_influence() -> void:
 	var by_f := DccWidgets.group(_influence_body, "By faction")
 	for row in d.get("factions", []):
 		var r: Dictionary = row
-		DccWidgets.note(by_f, "%s -- %s cells, %s on a frontier; mean reach %.1f, mean contest %.3f"
+		DccWidgets.note(by_f, "%s: %s cells, %s on a frontier; average reach %.1f, average contest %.3f"
 			% [String(r.get("name", "?")), FactionRosterWindow._thousands(int(r.get("cells", 0))),
 				FactionRosterWindow._thousands(int(r.get("frontier_cells", 0))),
 				float(r.get("mean_influence", 0.0)), float(r.get("mean_contested", 0.0))])
@@ -2595,18 +2596,16 @@ func _analyse_influence() -> void:
 	var by_b := DccWidgets.group(_influence_body, "Contested borders")
 	if borders.is_empty():
 		DccWidgets.note(by_b,
-			"No two factions meet on this world: every frontier cell's nearest rival is too "
-			+ "far to count, or there is only one faction holding ground.")
+			"No two factions meet on this world: their borders are too far apart, or only "
+			+ "one faction holds land.")
 	else:
 		for row in borders:
 			var r: Dictionary = row
-			DccWidgets.note(by_b, "%s ↔ %s -- %s frontier cells, mean contest %.3f"
+			DccWidgets.note(by_b, "%s ↔ %s: %s frontier cells, average contest %.3f"
 				% [String(r.get("a_name", "?")), String(r.get("b_name", "?")),
 					FactionRosterWindow._thousands(int(r.get("cells", 0))),
 					float(r.get("mean_contested", 0.0))])
 
-	var foot := "Built on demand and dropped: %.1f MB of per-cell working set for this world, at its peak, held for the length of the call and retained nowhere. Four fifths of that is what generating this world's territory already spent."
-	DccWidgets.note(_influence_body, foot % (float(d.get("transient_bytes", 0)) / 1048576.0))
 
 ## Builds CIVIL ▸ Settlements: recompute section, the refillable roster body, Population, coastal settlements and the vault block. Built once; `_rebuild_readouts()` refills the roster body only.
 func _build_settlements() -> void:
@@ -2703,8 +2702,8 @@ func _build_recompute(parent: Control) -> void:
 	## Where a user looks for a settlement that is no longer on the map.
 	RegenerateCards.button(sec, app, bridge)
 	_recompute_note = DccWidgets.note(sec,
-		"A terrain or place edit leaves the civ layer stale on purpose -- press this when you "
-		+ "want roads, territory, provinces and economy to catch up with it.")
+		"After you change the land or a place, roads, territory, provinces and economy stay as "
+		+ "they were. Press this to work them out again.")
 	_stale_timer = Timer.new()
 	_stale_timer.name = "CivStalenessPoll"
 	_stale_timer.wait_time = 1.0
@@ -5659,7 +5658,7 @@ func _fill_landmarks(parent: Control) -> void:
 func _lm_not_built(parent: Control) -> void:
 	DccWidgets.note(DccWidgets.section(parent, "Landmarks"),
 		"Landmarks are not available in this version of Cartalith. You can still place icons by hand.")
-	var go := DccWidgets.action(parent, "Place an icon → Cartography ▸ Icons",
+	var go := DccWidgets.action(parent, "Place an icon → CARTO ▸ Icons",
 		func(): app.select_domain_category("cartography", "Icons"))
 	go.alignment = HORIZONTAL_ALIGNMENT_LEFT
 
@@ -6129,7 +6128,7 @@ func _lm_last_run(parent: Control) -> void:
 		"%d icon(s) stamped on the map by hand. They are annotation, not " % icons.size()
 		+ "entities: no causal chain, no emergent importance, and never counted "
 		+ "into a family above.")
-	var go := DccWidgets.action(hand, "Place an icon → Cartography ▸ Icons",
+	var go := DccWidgets.action(hand, "Place an icon → CARTO ▸ Icons",
 		func(): app.select_domain_category("cartography", "Icons"))
 	go.alignment = HORIZONTAL_ALIGNMENT_LEFT
 
@@ -6352,15 +6351,11 @@ func _lm_fit_chip(row: Control, plan: Dictionary) -> void:
 		var gain := int(plan["gain"])
 		var c := DccWidgets.chip(row, "Raise crowding to × %.2f" % target,
 			func(): _lm_apply_crowding(target), true)
-		c.tooltip_text = (("Sets the Crowding dial above to × %.2f and writes it "
-			+ "to the engine. It does NOT re-generate: every count in this "
-			+ "popover stays the last pass's until you run the pass again.\n\n"
-			+ "× %.2f is the smallest setting this dial offers at which %d of "
-			+ "this type's spacing-rejected candidates clear the landmark that "
-			+ "blocked them -- measured per candidate by the pass itself, not "
-			+ "estimated here. It is a floor rather than a promise: each one "
-			+ "that does get placed carries an exclusion ring of its own, so the "
-			+ "next pass can still place fewer than %d.")
+		c.tooltip_text = (("Sets Crowding above to × %.2f. The landmarks and the numbers here "
+			+ "change only when you press Run landmark pass.\n\n"
+			+ "× %.2f is the lowest setting at which %d landmarks of this type that "
+			+ "stood too close to another would fit. There can still be fewer "
+			+ "than %d, because each new one also needs its own space.")
 			% [target, target, gain, gain])
 		return
 	var label := "Crowding cannot place more"
@@ -6395,13 +6390,9 @@ func _lm_show_chip(row: Control, n: int) -> void:
 		off.tooltip_text = ("No candidate of this kind was rejected at a known spot in the last run.")
 		return
 	var c := DccWidgets.chip(row, "Show %d rejected" % n, _lm_show_rejects)
-	c.tooltip_text = ("Turns on the map's rejected-candidate layer and closes "
-		+ "this popover. Each mark is one candidate the pass offered and did not "
-		+ "place, coloured by why; seeing them sitting inside the placed ones' "
-		+ "exclusion rings is the whole of the spacing argument, and it needs no "
-		+ "vocabulary at all.\n\nThe layer is shared: it draws every type's "
-		+ "rejections, not only this one's, and stays on until you clear "
-		+ "Cartography ▸ Layers ▸ \"Landmark rejects (diagnostic)\".")
+	c.tooltip_text = ("Closes this window and marks on the map every place where a landmark was considered "
+		+ "and not placed, coloured by the reason. It shows all types, not only this one, and "
+		+ "stays on until you turn it off in CARTO ▸ Layers ▸ Landmark rejects (diagnostic).")
 
 ## Writes the chip's figure to the dial and to the engine, then says what it did
 ## and -- the half that matters -- what it did not do.
@@ -6789,17 +6780,15 @@ func _lm_refresh_stale() -> void:
 		var why := String(civ.get("reason", ""))
 		if why.is_empty():
 			why = String(civ.get("origin", "an edit"))
-		_lm_stale_note.text = ("The civ layer under this pass is stale (%s), so a run " % why
-			+ "now would place against settlements and roads that have not caught up. "
-			+ "Recompute civilisation first.")
+		_lm_stale_note.text = ("Settlements and roads are out of date (%s), and landmarks are placed by them. " % why
+			+ "Press Settlements ▸ Recompute civilisation first.")
 		return
 	var lm: Dictionary = stages.get("landmarks", {})
 	if not lm.is_empty():
-		_lm_stale_note.text = ("Stale -- an icon has been placed since the last run. A "
-			+ "landmark may now sit under it, or the icon may now block one that "
-			+ "would otherwise place. Run landmark pass to catch it up.")
+		_lm_stale_note.text = ("Out of date: you placed an icon since the landmarks were made. A landmark may "
+			+ "now sit under it. Press Run landmark pass to correct that.")
 		return
-	_lm_stale_note.text = "Up to date -- nothing has changed under it since the last run."
+	_lm_stale_note.text = "Up to date: nothing has changed since the landmarks were made."
 
 # -- landmark bridge access ---------------------------------------------------
 #

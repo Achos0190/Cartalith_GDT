@@ -710,7 +710,7 @@ func _way_drag_finish() -> void:
 			else "%d ways (#%d-#%d) committed by drag" % [count, first, first + count - 1]
 		if int(r.get("unreachable_legs", 0)) > 0:
 			text += ", %d leg(s) crossing terrain this way type avoids" % int(r["unreachable_legs"])
-		app.set_status("hint", text + " -- drawn on the map and listed under Civilization ▸ Routes & ways ▸ Hand-drawn.", "text_ghost")
+		app.set_status("hint", text + ". See CIVIL ▸ Routes & ways ▸ Hand-drawn.", "text_ghost")
 	elif r.has("refusal"):
 		app.set_status("hint", _way_drag_refusal_text(r), "accent")
 	if _active_infra_tool == "way":
@@ -849,7 +849,7 @@ func _commit_way() -> void:
 		_refresh_map_ways()
 		_refresh_manual_ways()
 		app.set_status("hint",
-			"Way #%d committed -- drawn on the map and listed under Civilization ▸ Routes & ways ▸ Hand-drawn." % idx,
+			"Way #%d committed. See CIVIL ▸ Routes & ways ▸ Hand-drawn." % idx,
 			"text_ghost")
 	_rearm_draft()
 	if _active_infra_tool == "way":
@@ -905,7 +905,7 @@ func _commit_route() -> int:
 		_refresh_manual_routes()
 		var r := bridge.route_get(idx)
 		app.set_status("hint",
-			"%s committed -- %s, drawn on the map and listed under Civilization ▸ Routes & ways ▸ Hand-drawn." % [
+			"%s committed: %s. See CIVIL ▸ Routes & ways ▸ Hand-drawn." % [
 				RouteName.default_name(idx), DccUnits.format(float(r.get("km", 0.0)))],
 			"text_ghost")
 	_rearm_draft()
@@ -1290,8 +1290,7 @@ func _fill_flows_ways(d: Dictionary) -> void:
 		DccWidgets.note(g, "%d of %d ways carry nothing."
 			% [int(d.get("idle_ways", 0)), int(d.get("way_count", 0))])
 	DccWidgets.note(g,
-		"Drawn on the map as way thickness -- Cartography ▸ Feature style ▸ Ways ▸ Thicken ways by carried volume. Width "
-		+ "and not colour, because a way's colour is already its type.")
+		"To see it on the map, as thicker ways: CARTO ▸ Feature style ▸ Ways ▸ Thicken ways by carried volume.")
 
 ## § CARAVANS -- IN-13 piece 4 (2026-09-24). Ruling AF: a caravan is one
 ## aggregate shipment per way; Ruling AP: a DERIVED view -- one row per way

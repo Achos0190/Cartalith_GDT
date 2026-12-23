@@ -146,7 +146,7 @@ func _ready() -> void:
 		_ok(_ids_present(light, light_ids) and _unique_ids(light), "its 27 rungs are present once each")
 		for cap_text in ["ELEVATION", "AMBIENT", "MULTIDIRECTIONAL"]:
 			_ok(_has_band(light, cap_text), "the lighting popup has a %s band" % cap_text)
-		_ok(light.get_item_index(ID_LIGHT_RESET) >= 0, "Use the engine's own rig (250) is still its row")
+		_ok(light.get_item_index(ID_LIGHT_RESET) >= 0, "Use the app's own light (250) is still its row")
 	var tile := _popup_with(150, "LOD LEVELS")
 	_ok(tile != null, "Tile size · LOD levels holds a LOD LEVELS band over rung 150")
 	if tile != null:

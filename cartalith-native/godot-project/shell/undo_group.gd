@@ -195,7 +195,7 @@ func write_param(key: String, value) -> bool:
 		## leave it behind.
 		if bool(r.get("ok", false)):
 			_note_param(key, old, b.param_get(key))
-		abort("%s was %s" % [key, "clamped to its range" if bool(r.get("clamped", false)) else "refused by the engine"])
+		abort("%s was %s" % [key, "clamped to its range" if bool(r.get("clamped", false)) else "the app could not do it"])
 		return false
 	_note_param(key, old, b.param_get(key))
 	return true
@@ -850,7 +850,7 @@ func _run_steps(g: Dictionary, undo_side: bool) -> Dictionary:
 			break
 		var ok: bool = b.undo_last() != "" if undo_side else b.redo_last()
 		if not ok:
-			fail = "the engine refused to %s one of its steps" % ("undo" if undo_side else "redo")
+			fail = "the app could not %s one of its steps" % ("undo" if undo_side else "redo")
 			break
 		done.append(func(): return b.redo_last() if undo_side else b.undo_last() != "")
 	if fail == "":

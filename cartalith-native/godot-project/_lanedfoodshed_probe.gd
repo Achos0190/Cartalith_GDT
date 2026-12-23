@@ -200,7 +200,7 @@ func _ready() -> void:
 	## whole-pass reason, which belongs to the other branch alone.
 	var oob := _render(settlements.size())
 	_check("—" in oob, "out-of-range index still dashes rather than drawing blank")
-	_check("the pass ran and covers %d settlements" % settlements.size() in oob,
+	_check("worked out for %d settlements, but not for this one" % settlements.size() in oob,
 		"and says the TRUE thing: the pass is held, this index is past it")
 	_check(not ("engine build older" in oob),
 		"and NOT the engine-too-old reason, which this same run disproves: %s"
@@ -286,9 +286,9 @@ func _ready() -> void:
 	_check(not ("no figures for this settlement" in ss_live),
 		"live rows do not dash: %s" % JSON.stringify(ss_live))
 	var ss_oob := _render_ss(settlements.size())
-	_check("Smelting: — the pass ran but has no row at index %d" % settlements.size() in ss_oob,
+	_check("Smelting: — not worked out for this settlement" in ss_oob,
 		"smelting out-of-range says the pass is held, not that the binding is missing")
-	_check("Salt: — the pass ran but has no row at index %d" % settlements.size() in ss_oob,
+	_check("Salt: — not worked out for this settlement" in ss_oob,
 		"salt out-of-range says the same")
 	_check(not ("no figures for this settlement" in ss_oob),
 		"and neither claims the pass returned nothing: %s" % JSON.stringify(ss_oob))

@@ -1805,7 +1805,7 @@ func _auto_carriage_note() -> String:
 				head, int(auto.get("count", 0)), String(auto.get("species", "")),
 				int(auto.get("carts", 0)), int(auto.get("wagons", 0)), String(auto.get("why", ""))]
 			if bool(auto.get("fodder_infeasible", false)):
-				txt += "  ⚠ No animal count solves this trip: at this length one animal can no longer carry its own fodder, so every animal added makes the shortfall worse. The count shown is an honest floor (cargo + supplies), not an answer — shorten the trip, raise grazing, or resupply."
+				txt += "  ⚠ No animal count solves this trip: at this length one animal can no longer carry its own fodder, so every animal added makes the shortfall worse. The count shown is the least you need (cargo and supplies), not an answer — shorten the trip, raise grazing, or resupply."
 			return txt
 	return "Auto ran but reported no outcome Cartalith understands (\"%s\")." % reason
 

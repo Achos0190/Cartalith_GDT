@@ -1193,7 +1193,7 @@ func _build_tab_identity(pane: VBoxContainer, d: Dictionary) -> void:
 ##   behind an open window (modal on the phone and the tablet; on the desktop,
 ##   since PC-7, a non-blocking one that still draws over the dock).
 func _build_identity_paint_notes(sec: Control) -> void:
-	var paint := DccWidgets.action(sec, "How heavily it paints → Cartography ▸ Feature style", func():
+	var paint := DccWidgets.action(sec, "How heavily it paints → CARTO ▸ Feature style", func():
 		hide()
 		app.select_domain_category("cartography", "Feature style"))
 	paint.name = "PaintLink"
@@ -1268,8 +1268,8 @@ func _fill_relations_body(body: VBoxContainer) -> void:
 	if claims_absent:
 		DccWidgets.note(body, NO_CLAIM_GRID)
 	DccWidgets.note(body,
-		"Derived, not simulated: shared culture, shared or opposed faith, what each side lacks "
-		+ "that the other exports, and friction along a shared border. Civilization ▸ "
+		"This follows from shared culture, shared or opposed faith, what each side lacks and the "
+		+ "other sells, and friction along a shared border. CIVIL ▸ "
 		+ "Relationships lists every pair.")
 	if _phone:
 		## The body is filled after the tab's own fit when the fill was deferred
@@ -1562,7 +1562,7 @@ func _build_economy_readout(parent: Control) -> void:
 		app.select_domain_category("civilization", "Economy"))
 	go.name = "TradeFlowsLink"
 	go.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	go.tooltip_text = "Closes this window and opens Civilization ▸ Economy, where the trade match and every faction's flows are."
+	go.tooltip_text = "Closes this window and opens CIVIL ▸ Economy, with every faction's trade."
 
 
 ## Fills `EconomyReadout` from the cache; self-contained (clears first). With no
@@ -1741,7 +1741,7 @@ func _fill_history_body(body: VBoxContainer) -> void:
 		return
 	_ensure_history()
 	if _history_years.is_empty():
-		DccWidgets.note(body, "No timeline is recorded, so there is no ownership history to show. Record years under Civilization ▸ Timeline.").name = "HistoryNoTimeline"
+		DccWidgets.note(body, "No timeline is recorded, so there is no ownership history to show. Record years under CIVIL ▸ Timeline.").name = "HistoryNoTimeline"
 		return
 	var rollup := _history_rollup(_history_rows, _history_years, _selected)
 	var runs: Array = rollup["runs"]
@@ -3147,7 +3147,7 @@ func _default_type_choice(parent: Control) -> void:
 		"The settlement tool applies this type's bundle (kind, specialisation, traits, walls, age policy) to a place dropped in this faction's territory. None behaves exactly as before. Types are authored in the Settlement types window.")
 	ob.name = "DefaultType"
 	if ids.size() == 1:
-		DccWidgets.note(parent, "No settlement types yet -- create them with Settlement types… in the Civilization dock's Factions category.")
+		DccWidgets.note(parent, "No settlement types yet. Make them in CIVIL ▸ Factions ▸ Settlement types….")
 
 
 # -- Currency (Ruling R, kept by AR; Ruling AU) -----------------------------
@@ -3262,7 +3262,7 @@ func _refresh_currency_example() -> void:
 	if p.is_empty():
 		_currency_example.text = ""
 		return
-	_currency_example.text = "A good at world price 1 costs %s %s here%s. Trade values under Civilization ▸ Economy ▸ Trade flows are shown in the importer's currency." % [
+	_currency_example.text = "A good at world price 1 costs %s %s here%s. Trade values under CIVIL ▸ Economy ▸ Trade flows are shown in the importer's currency." % [
 		_rate_text(float(p.get("amount", 0.0))), String(p.get("symbol", "")),
 		" (at par: no rate set)" if bool(p.get("rate_default", true)) else ""]
 
@@ -3544,7 +3544,7 @@ func _build_stale_chip(parent: Control) -> void:
 		why = String(e.get("origin", "an earlier edit"))
 	var chip := Label.new()
 	chip.name = "StaleClaimsChip"
-	chip.text = "Claims may be stale — %s. Civilization ▸ Settlements ▸ Recompute civilisation refreshes them; hand-painted claims survive." % why.replace("_", " ")
+	chip.text = "Claims may be out of date — %s. CIVIL ▸ Settlements ▸ Recompute civilisation refreshes them and keeps land you painted yourself." % why.replace("_", " ")
 	chip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chip.add_theme_font_size_override("font_size", DccTheme.FS_SMALL)
@@ -3643,7 +3643,7 @@ func _fill_influence() -> void:
 	if mine.is_empty():
 		DccWidgets.note(_influence_body, "—   This faction has no capital reach on this map.")
 	else:
-		DccWidgets.note(_influence_body, "Reach: %s cells, %s on a frontier; mean reach %.1f, mean contest %.3f" % [
+		DccWidgets.note(_influence_body, "Reach: %s cells, %s on a frontier; average reach %.1f, average contest %.3f" % [
 			_thousands(int(mine.get("cells", 0))), _thousands(int(mine.get("frontier_cells", 0))),
 			float(mine.get("mean_influence", 0.0)), float(mine.get("mean_contested", 0.0))])
 	var shown := 0
@@ -3653,7 +3653,7 @@ func _fill_influence() -> void:
 		if not a_is and int(b.get("b", -1)) != _selected:
 			continue
 		var other := String(b.get("b_name", "?")) if a_is else String(b.get("a_name", "?"))
-		var l := DccWidgets.note(_influence_body, "%s -- %s frontier cells, mean contest %.3f" % [
+		var l := DccWidgets.note(_influence_body, "%s: %s frontier cells, average contest %.3f" % [
 			other, _thousands(int(b.get("cells", 0))), float(b.get("mean_contested", 0.0))])
 		l.name = "InfluenceNeighbour_%d" % shown
 		shown += 1
@@ -3766,7 +3766,7 @@ func _build_military_figures(parent: Control) -> void:
 	## Closes the modal on the way, the same shape `_build_settlement_sublist`
 	## already uses -- leaving a roster window open over the category it just
 	## navigated to would hide the thing it sent the reader to look at.
-	var go := DccWidgets.action(sec, "Full breakdown → Civilization ▸ Military",
+	var go := DccWidgets.action(sec, "Full breakdown → CIVIL ▸ Military",
 		func():
 			hide()
 			app.select_domain_category("civilization", "Military"))
@@ -3841,7 +3841,7 @@ func _build_garrison_block(parent: Control) -> void:
 	if frow.has("garrison_total"):
 		head = "%d places, %s in garrison (its whole standing army, split across them)." % [
 			mine.size(), _thousands(int(frow["garrison_total"]))]
-	DccWidgets.note(sec, head + " Where the standing army is quartered when no campaign runs, by population, walls, capital and border exposure -- the world as it stands. Civilization ▸ Military shows the same split at the Timeline year.").name = "GarrisonNote"
+	DccWidgets.note(sec, head + " Where the standing army is quartered when no campaign runs, by population, walls, capital and border exposure, for the world as it is now. CIVIL ▸ Military shows the same split at the Timeline year.").name = "GarrisonNote"
 	if no_grid:
 		DccWidgets.note(sec, "Garrison: —   " + NO_CLAIM_GRID).name = "GarrisonAbsent"
 	elif not frow.has("garrison_total"):

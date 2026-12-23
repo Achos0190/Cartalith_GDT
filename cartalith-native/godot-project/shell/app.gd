@@ -3468,7 +3468,7 @@ func refresh_staleness() -> void:
 			reason = String(e.get("reason", ""))
 			if reason.is_empty():
 				reason = String(e.get("origin", ""))
-	set_status("stale", "stale: %s — %s" % [" · ".join(names), reason], "stale")
+	set_status("stale", "out of date: %s — %s" % [" · ".join(names), reason], "stale")
 	## Only offered on a binary that can act on it: an older extension answers
 	## `stale_stages()` and not this, and a button that silently does nothing is
 	## worse than no button (`GUI_GAP_REGISTER.md`'s own standing rule).
@@ -3502,11 +3502,11 @@ func _recompute_stale() -> void:
 		## `still_stale` without `recomputed` is the normal answer after a
 		## terrain edit, not a failure: `civ` is re-derived by a full recompute
 		## of its own and this pass deliberately leaves it alone.
-		set_status("hint", ("Nothing recomputed. Still stale: %s." % " · ".join(left))
-			if not left.is_empty() else "Nothing was stale.", "text_ghost")
+		set_status("hint", ("Nothing was worked out again. Still out of date: %s." % " · ".join(left))
+			if not left.is_empty() else "Nothing was out of date.", "text_ghost")
 	else:
 		set_status("hint", "Recomputed %s in %.0f ms.%s" % [" · ".join(ran), float(r.get("ms", 0.0)),
-			(" Still stale: %s." % " · ".join(left)) if not left.is_empty() else ""], "text_ghost")
+			(" Still out of date: %s." % " · ".join(left)) if not left.is_empty() else ""], "text_ghost")
 		## The height/hydrology/climate fields moved, so the textures drawn from
 		## them are a frame behind. Same repaint `render_workspace.gd` runs
 		## after a live appearance change -- not `world_loaded`, which means "a
@@ -5498,7 +5498,7 @@ func _tool_options_simple(context: String, note: String) -> void:
 func _tool_options_cartography_default() -> void:
 	_tool_options_simple("CARTOGRAPHY · " + active_mode("cartography").to_upper(),
 		## These panels drive `render.rs`'s `TerrainAppearance` live.
-		"Presentation only — nothing here marks a generation stage stale. Map view, Map style and Rendering-advanced apply live; the quality tier they start from is set in Preferences.")
+		"These settings change only how the map looks, never the world. Map view, Map style and Rendering-advanced apply live; the quality tier they start from is set in Preferences.")
 
 ## The whole chain, which is the only granularity the engine offers: the one guarded way to regenerate
 ## (`WorldWorkspace._regenerate_live`), which asks before anything is lost.
@@ -6068,7 +6068,7 @@ func _load_project(path: String, warm_on_worker: bool = false) -> bool:
 	## "that .zip is not a Cartalith save" stopped being a rare answer.
 	var refusal := ("%s is no longer on disk" % path.get_file()) \
 		if not FileAccess.file_exists(path) \
-		else "could not open %s — %s" % [path.get_file(), bridge.last_open_error if bridge.last_open_error != "" else "the engine refused the save"]
+		else "could not open %s — %s" % [path.get_file(), bridge.last_open_error if bridge.last_open_error != "" else "the app could not write the file"]
 	set_status("hint", refusal, "accent")
 	_show_phone_toast(refusal, null, 5.0)
 	last_open_refusal = refusal
@@ -7039,7 +7039,7 @@ func new_world_from_selection() -> void:
 		return
 	if bridge.region_get().is_empty():
 		set_status("hint",
-			"no region selected — arm Region select (R) and drag a marquee on the map",
+			"no area marked — choose Region select (R) and drag a rectangle on the map",
 			"accent")
 		return
 	## Foot text, corrected 2026-09-20 (verifier finding): a world that has

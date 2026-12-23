@@ -156,7 +156,7 @@ func _run() -> void:
 		_error = ""
 	else:
 		_preview = {}
-		_error = String(r.get("error", "the engine is busy")) if not r.is_empty() else "the world is generating"
+		_error = String(r.get("error", "the app is busy")) if not r.is_empty() else "the world is generating"
 	_draw()
 	refresh_ui()
 

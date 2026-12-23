@@ -4584,7 +4584,7 @@ static func _print_gamut_refresh(gam: HBoxContainer, c: Color) -> void:
 	for st in ["normal", "hover", "pressed", "focus"]:
 		sw.add_theme_stylebox_override(st, box)
 	## `source` names what answered; the Rust side documents both values.
-	var src := "the engine's CMYK profile"
+	var src := "the app's own CMYK profile"
 	match String(d.get("source", "")):
 		"own_icc":
 			src = "a general colour profile for coated paper, not that of a printer"

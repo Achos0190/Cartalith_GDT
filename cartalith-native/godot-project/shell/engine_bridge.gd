@@ -157,7 +157,7 @@ func civ_put_on_map(id: int) -> Dictionary:
 	if generating:
 		return {"ok": false, "reason": _BUSY_TEXT}
 	if not _has("civ_put_on_map"):
-		return {"ok": false, "reason": "this version of the engine cannot do it"}
+		return {"ok": false, "reason": "this version of the app cannot do it"}
 	var r: Dictionary = world_gen.civ_put_on_map(id)
 	if bool(r.get("ok", false)):
 		mark_world_dirty()

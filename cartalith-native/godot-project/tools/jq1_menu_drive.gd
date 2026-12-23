@@ -454,9 +454,9 @@ func _light() -> void:
 		await _shot("light_after_270")
 		_check("LIGHT the Azimuth row shows the stored rung", row.contains("270 deg"), "row '%s'" % row)
 		await _close_all()
-	await _open(["Preferences", "Lighting rig defaults for new worlds", "Use the engine's own rig"])
+	await _open(["Preferences", "Lighting rig defaults for new worlds", "Use the app's own light"])
 	await _ctx.wait(0.3)
-	_check("LIGHT Use the engine's own rig forgets it", not DccSettings.has_lighting_default("sun_az_deg"))
+	_check("LIGHT Use the app's own light forgets it", not DccSettings.has_lighting_default("sun_az_deg"))
 	await _close_all()
 
 

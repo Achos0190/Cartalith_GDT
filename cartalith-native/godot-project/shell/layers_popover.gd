@@ -527,7 +527,7 @@ func _band(title: String, first: bool) -> void:
 func _live_row(parent: Control, layer: Dictionary) -> CheckBox:
 	var id := String(layer["id"])
 	var home := "CARTO ▸ Layers ▸ Political layers" if _POLITICAL.has(id) \
-		else "Cartography ▸ Layers"
+		else "CARTO ▸ Layers"
 	## Landmarks is the one row whose choice persists (owner, 2026-10-19 -- see
 	## `ViewportHost.set_landmarks_shown_by_user`); every other row writes as before.
 	var write := (func(on: bool): host.set_landmarks_shown_by_user(on)) if id == "landmarks" \

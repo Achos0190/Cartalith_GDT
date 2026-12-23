@@ -1284,13 +1284,13 @@ const APPEARANCE_HELP := {
 	"haze_strength": "How far the map fades toward sky colour at its edges.",
 	"atmo_desaturation": "How far the outer plate loses colour toward the haze above, same distance as the sky tint. 0 keeps material colour equally saturated everywhere.",
 	"atmo_contrast": "How far the outer plate's material contrast flattens toward the haze above. 0 keeps full material contrast everywhere; the centre is always unaffected.",
-	"grade_exposure": "Overall brightness of the finished map, as a linear gain. The grade is a post-process on the rendered image and touches no world data at all.",
-	"grade_contrast": "Contrast about mid-grey, applied after exposure so the pivot sits where exposure put the image.",
-	"grade_saturation": "Saturation of the finished map, about its own luminance -- exactly luminance-preserving, so it cannot flatten the relief.",
-	"grade_temperature": "Colour temperature on a blue-to-amber axis. Luminance-compensated: warming the map does not also brighten it.",
-	"grade_shadow_tint": "The same blue-to-amber axis, weighted toward the dark half of the image only.",
-	"grade_highlight_tint": "The same blue-to-amber axis, weighted toward the bright half of the image only.",
-	"grade_gamma": "Midtone bend, as a symmetric power curve applied straight after exposure. Pure black and pure white do not move; positive lifts the midtones, negative sinks them, and +k then -k returns the original image.",
+	"grade_exposure": "How bright the whole map is. It changes only the picture, never the world.",
+	"grade_contrast": "How far light and dark parts of the map differ.",
+	"grade_saturation": "How strong the colours of the map are. Light and shadow stay the same, so the relief does not get flatter.",
+	"grade_temperature": "Makes the map cooler (blue) or warmer (amber), without making it brighter.",
+	"grade_shadow_tint": "Cooler or warmer in the dark parts of the map only.",
+	"grade_highlight_tint": "Cooler or warmer in the bright parts of the map only.",
+	"grade_gamma": "Makes the middle tones lighter (above 0) or darker (below 0). Black and white stay as they are.",
 	"grade_field_biome": "How far the grade above follows biome vegetation cover -- bare ice and desert least, closed forest most. Negative reverses it. Does nothing while the whole grade is at rest.",
 	"grade_field_elevation": "How far the grade above follows relative land elevation, from 0 at the coast to 1 at the highest ground. Water takes the low end. Does nothing while the whole grade is at rest.",
 	"grade_field_moisture": "How far the grade above follows the rainfall field. Does nothing while the whole grade is at rest.",
@@ -2654,15 +2654,11 @@ func _build_appearance(groups: Array, title: String = "Rendering - advanced") ->
 				_mark_custom())
 		DccWidgets.as_command(reset_tier, "reset_quality_tier")
 		DccWidgets.note(body,
-			"These are the quality tier's own values (Preferences > Render quality) "
-			+ "as the base look above reshapes them, editable. An edit survives a "
-			+ "later tier or look change; Reset hands every one of them back -- "
-			+ "including the colour grade under Colours, which is the same "
-			+ "appearance record, and the Terrain and Water adjustment stacks. Reset "
-			+ "deliberately leaves the base look alone -- that picker is under Style, "
-			+ "and a button in this section silently moving it is the desync this dock "
-			+ "keeps having to fix. All presentation -- nothing here marks a "
-			+ "generation stage stale.")
+			"These start from the quality you chose in Preferences ▸ Render quality and from the "
+			+ "look under Style. What you change here stays when you choose another quality or look. "
+			+ "Reset puts all of them back, also the colour settings under Colours and the "
+			+ "adjustments of Terrain and Water; it does not change the look itself. "
+			+ "Only the picture changes, never the world.")
 
 
 ## One row, with the engine's range and this file's own step/unit/scale.
@@ -3199,7 +3195,7 @@ func _sync_layer_stack() -> void:
 		_layer_host.remove_child(child)
 		child.queue_free()
 	if _layers.is_empty():
-		DccWidgets.note(_layer_host, "The engine returned no layers.")
+		DccWidgets.note(_layer_host, "There are no layers to show.")
 		return
 	for i in _layers.size():
 		_layer_row(_layer_host, _layers[i] as Dictionary, i)
@@ -3221,7 +3217,7 @@ func _layer_row(parent: Control, d: Dictionary, index: int) -> void:
 			missing.append(k)
 	if not missing.is_empty():
 		DccWidgets.note(parent,
-			"Layer row %d is unreadable - the engine sent no %s."
+			"Layer %d cannot be shown: its %s is missing."
 			% [index, ", ".join(missing)])
 		return
 

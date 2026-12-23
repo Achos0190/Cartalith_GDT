@@ -1,5 +1,5 @@
 extends Node
-## Committed probe -- the cross-domain "→ Civilization ▸ Territories"
+## Committed probe -- the cross-domain "→ CIVIL ▸ Territories"
 ## jump buttons, which until 2026-08-25 switched the rail and stopped there.
 ##
 ## For each one: press it for real, then assert BOTH halves -- the domain is the
@@ -111,9 +111,9 @@ func _ready() -> void:
 	var civ = panels["civilization"]
 
 	var cases := [
-		["cartography", carto, "Draw and edit ways → Civilization ▸ Routes & ways", "civilization", "Routes & ways"],
-		["cartography", carto, "Edit territories → Civilization ▸ Territories", "civilization", "Territories"],
-		["civilization", civ, "Place an icon → Cartography ▸ Assets & landmarks", "cartography", "Assets & landmarks"],
+		["cartography", carto, "Draw and edit ways → CIVIL ▸ Routes & ways", "civilization", "Routes & ways"],
+		["cartography", carto, "Edit territories → CIVIL ▸ Territories", "civilization", "Territories"],
+		["civilization", civ, "Place an icon → CARTO ▸ Icons", "cartography", "Icons"],
 	]
 	for c in cases:
 		_app.select_domain(String(c[0]))

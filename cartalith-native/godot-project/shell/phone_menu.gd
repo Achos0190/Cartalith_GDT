@@ -1638,10 +1638,8 @@ func _fill_status(body: VBoxContainer) -> void:
 				else _value_row(String(entry[0]), String(entry[1])))
 		if _can_recompute_stale():
 			_add(body, _row("Recompute stale stages",
-				"Re-runs only the stages the graph reports stale. The civilisation "
-					+ "layer is deliberately not cascaded per edit, so \"civ\" usually "
-					+ "stays -- the Civilization dock's Recompute civilisation is "
-					+ "the one that clears it.",
+				"Works out again only the parts of the world that are out of date. Settlements and "
+					+ "factions are not among them: CIVIL ▸ Settlements ▸ Recompute civilisation does those.",
 				null, null, _go_recompute_stale, false))
 
 ## CQ-6 (`CUSTOM_QUICK_BAR_SCOPE.md` s.3.2, Ruling DH Q9): the MORE root's `Quick` section, FIRST in the list
