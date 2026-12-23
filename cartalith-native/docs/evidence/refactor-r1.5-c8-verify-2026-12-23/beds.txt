@@ -1,0 +1,48 @@
+test beds ... V8 == 400 km, today
+V8   rebound: 155621 cells with two beds, 155621 lifted; land rose on 670720 cells, at most 34.0 m; largest gap between bed and land 0.0002 m
+V8   rebound: 155621 cells with two beds, 25540 lifted; land rose on 60174 cells, at most 0.3 m; largest gap between bed and land 0.0000 m
+V8   lifted: before the carve at most 7.1 m (0 over 10); end at most 91.7 m (176 over 10, 58 over 50); river cells that differ 39
+V8   lifted, rivers held: before the carve at most 7.1 m; end at most 5.7 m (0 over 10, 0 over 50); river cells that differ 0
+V8   nudges, one cell by 1.5 mm: 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers; every 500th land cell: 0.3 m, 0 over 10, 0 rivers
+V8 == 400 km, causal
+V8   rebound: 155621 cells with two beds, 155621 lifted; land rose on 670720 cells, at most 34.0 m; largest gap between bed and land 0.0002 m
+V8   rebound: 155621 cells with two beds, 25540 lifted; land rose on 60167 cells, at most 0.3 m; largest gap between bed and land 0.0000 m
+V8   lifted: before the carve at most 7.1 m (0 over 10); end at most 67.7 m (5 over 10, 2 over 50); river cells that differ 38
+V8   lifted, rivers held: before the carve at most 7.1 m; end at most 7.1 m (0 over 10, 0 over 50); river cells that differ 0
+V8   nudges, one cell by 1.5 mm: 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers; every 500th land cell: 0.0 m, 0 over 10, 0 rivers
+V8 == 1500 km belts, today
+V8   rebound: 91653 cells with two beds, 91653 lifted; land rose on 670720 cells, at most 114.1 m; largest gap between bed and land 0.0007 m
+V8   rebound: 91653 cells with two beds, 1966 lifted; land rose on 6571 cells, at most 0.3 m; largest gap between bed and land 0.0000 m
+V8   lifted: before the carve at most 8.3 m (0 over 10); end at most 18.0 m (35 over 10, 0 over 50); river cells that differ 6
+V8   lifted, rivers held: before the carve at most 8.3 m; end at most 8.1 m (0 over 10, 0 over 50); river cells that differ 0
+V8   nudges, one cell by 1.5 mm: 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers; every 500th land cell: 0.0 m, 0 over 10, 0 rivers
+V8 == 1500 km belts, causal
+V8   rebound: 91653 cells with two beds, 91653 lifted; land rose on 670720 cells, at most 114.1 m; largest gap between bed and land 0.0007 m
+V8   rebound: 91653 cells with two beds, 1963 lifted; land rose on 6563 cells, at most 0.3 m; largest gap between bed and land 0.0000 m
+V8   lifted: before the carve at most 8.1 m (0 over 10); end at most 10.8 m (2 over 10, 0 over 50); river cells that differ 10
+V8   lifted, rivers held: before the carve at most 8.1 m; end at most 8.1 m (0 over 10, 0 over 50); river cells that differ 0
+V8   nudges, one cell by 1.5 mm: 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers; every 500th land cell: 0.4 m, 0 over 10, 0 rivers
+V8 == 900 km cold belts, today
+V8   rebound: 93921 cells with two beds, 93921 lifted; land rose on 670720 cells, at most 104.2 m; largest gap between bed and land 0.0007 m
+V8   rebound: 93921 cells with two beds, 54407 lifted; land rose on 247376 cells, at most 1.3 m; largest gap between bed and land 0.0000 m
+V8   lifted: before the carve at most 15.0 m (58 over 10); end at most 346.7 m (318 over 10, 120 over 50); river cells that differ 79
+V8   lifted, rivers held: before the carve at most 15.0 m; end at most 117.0 m (55 over 10, 6 over 50); river cells that differ 0
+V8   nudges, one cell by 1.5 mm: 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers; every 500th land cell: 3.6 m, 0 over 10, 0 rivers
+V8 == 900 km cold belts, causal
+V8   rebound: 93921 cells with two beds, 93921 lifted; land rose on 670720 cells, at most 104.2 m; largest gap between bed and land 0.0007 m
+V8   rebound: 93921 cells with two beds, 54409 lifted; land rose on 247403 cells, at most 1.3 m; largest gap between bed and land 0.0007 m
+V8   lifted: before the carve at most 17.0 m (58 over 10); end at most 55.8 m (102 over 10, 4 over 50); river cells that differ 79
+V8   lifted, rivers held: before the carve at most 17.0 m; end at most 47.8 m (61 over 10, 0 over 50); river cells that differ 0
+V8   nudges, one cell by 1.5 mm: 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers; every 500th land cell: 47.8 m, 2 over 10, 2 rivers
+V8 == builder's 3200 km belts, today
+V8   rebound: 384636 cells with two beds, 384636 lifted; land rose on 2683358 cells, at most 101.2 m; largest gap between bed and land 0.0007 m
+V8   rebound: 384636 cells with two beds, 21775 lifted; land rose on 58057 cells, at most 1.3 m; largest gap between bed and land 0.0000 m
+V8   lifted: before the carve at most 15.0 m (370 over 10); end at most 673.5 m (380 over 10, 22 over 50); river cells that differ 33
+V8   lifted, rivers held: before the carve at most 15.0 m; end at most 52.0 m (334 over 10, 2 over 50); river cells that differ 0
+V8   nudges, one cell by 1.5 mm: 0.0 m/0 rivers, 7.9 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers; every 500th land cell: 3.8 m, 0 over 10, 0 rivers
+V8 == builder's 3200 km belts, causal
+V8   rebound: 384636 cells with two beds, 384636 lifted; land rose on 2683358 cells, at most 101.2 m; largest gap between bed and land 0.0007 m
+V8   rebound: 384636 cells with two beds, 21741 lifted; land rose on 58009 cells, at most 1.3 m; largest gap between bed and land 0.0000 m
+V8   lifted: before the carve at most 342.7 m (454 over 10); end at most 499.3 m (477 over 10, 8 over 50); river cells that differ 31
+V8   lifted, rivers held: before the carve at most 342.7 m; end at most 342.7 m (460 over 10, 6 over 50); river cells that differ 0
+V8   nudges, one cell by 1.5 mm: 9.7 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers, 0.0 m/0 rivers; every 500th land cell: 9.7 m, 0 over 10, 0 rivers

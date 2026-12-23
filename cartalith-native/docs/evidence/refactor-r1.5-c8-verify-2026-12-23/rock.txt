@@ -1,0 +1,138 @@
+test rock ... V8R == planet 777, 2048: blur_r 18 cells of 19.6 km; no cover within 1057 km of a margin; the wide average is taken over about 1409 km; land 629387 cells
+V8R   open rock, % of the area: Granite / granitoid 72.5, Gneiss 0.1, Schist / slate 3.1, Plateau (flood) basalt 0.0, Oceanic basalt 0.0, Andesite 0.0, Tuff / volcaniclastic -0.0, Limestone 1.6, Sandstone 19.6, Shale / mudstone 3.1, Unconsolidated -0.0
+V8R   granite: 72.5 by area, 72.5 by cells; before any erosion 72.5
+V8R   granite laid bare by erosion -0.00; shale laid bare through its cap 2.1
+V8R   granite because too near a plate margin: 24.3 % of the land; cut since the column was made p10/50/90 -19/-2/114 m; height p50 926 m
+V8R   granite because above the wide average: 43.5 % of the land; cut since the column was made p10/50/90 -2/-0/19 m; height p50 1005 m
+V8R   granite because 0 to 30 m below it: 4.7 % of the land; cut since the column was made p10/50/90 -1/-0/67 m; height p50 150 m
+V8R   by km from a margin: 0-25: 76 % granite of 0 % of the land; 25-100: 64 % granite of 2 % of the land; 100-300: 29 % granite of 8 % of the land; 300-1000: 65 % granite of 33 % of the land; 1000-2000: 93 % granite of 32 % of the land; 2000-1000000000: 69 % granite of 26 % of the land
+V8R   by height, m: 0-200: 65 % granite of 17 % of the land; 200-500: 80 % granite of 16 % of the land; 500-1000: 59 % granite of 19 % of the land; 1000-2000: 74 % granite of 35 % of the land; 2000-1000000000: 87 % granite of 14 % of the land
+V8R   cover in the lows: 10.1 % of the land; cap thickness p10/50/90 27/64/150 m; cut -2/-0/85 m
+V8R   depth below the wide average, all land, p10/25/50/75/90: -3795/-1457/-325/-9/66; cut, all land, p10/50/90/99: -10/-0/64/592
+V8R == planet 24601, 2048: blur_r 18 cells of 19.6 km; no cover within 1057 km of a margin; the wide average is taken over about 1409 km; land 629719 cells
+V8R   open rock, % of the area: Granite / granitoid 79.5, Gneiss 0.3, Schist / slate 4.6, Plateau (flood) basalt -0.0, Oceanic basalt -0.0, Andesite 0.0, Tuff / volcaniclastic 0.0, Limestone 0.2, Sandstone 13.4, Shale / mudstone 2.1, Unconsolidated -0.0
+V8R   granite: 79.5 by area, 75.9 by cells; before any erosion 79.5
+V8R   granite laid bare by erosion -0.00; shale laid bare through its cap 1.5
+V8R   granite because too near a plate margin: 19.8 % of the land; cut since the column was made p10/50/90 -31/-2/114 m; height p50 701 m
+V8R   granite because above the wide average: 57.4 % of the land; cut since the column was made p10/50/90 -2/-0/41 m; height p50 613 m
+V8R   granite because 0 to 30 m below it: 2.3 % of the land; cut since the column was made p10/50/90 -2/-0/87 m; height p50 632 m
+V8R   by km from a margin: 0-25: 6 % granite of 0 % of the land; 25-100: 33 % granite of 1 % of the land; 100-300: 30 % granite of 7 % of the land; 300-1000: 78 % granite of 27 % of the land; 1000-2000: 91 % granite of 36 % of the land; 2000-1000000000: 81 % granite of 29 % of the land
+V8R   by height, m: 0-200: 86 % granite of 24 % of the land; 200-500: 78 % granite of 21 % of the land; 500-1000: 73 % granite of 27 % of the land; 1000-2000: 82 % granite of 22 % of the land; 2000-1000000000: 77 % granite of 5 % of the land
+V8R   cover in the lows: 8.4 % of the land; cap thickness p10/50/90 32/79/151 m; cut -2/-0/218 m
+V8R   depth below the wide average, all land, p10/25/50/75/90: -6730/-2884/-431/-44/107; cut, all land, p10/50/90/99: -10/-0/78/821
+V8R == planet 5150, 2048: blur_r 18 cells of 19.6 km; no cover within 1057 km of a margin; the wide average is taken over about 1409 km; land 629276 cells
+V8R   open rock, % of the area: Granite / granitoid 64.0, Gneiss 0.1, Schist / slate 11.1, Plateau (flood) basalt -0.0, Oceanic basalt 3.9, Andesite 0.0, Tuff / volcaniclastic 0.0, Limestone 6.0, Sandstone 13.2, Shale / mudstone 1.7, Unconsolidated -0.0
+V8R   granite: 64.0 by area, 66.7 by cells; before any erosion 64.0
+V8R   granite laid bare by erosion -0.00; shale laid bare through its cap 1.0
+V8R   granite because too near a plate margin: 28.1 % of the land; cut since the column was made p10/50/90 -6/-0/54 m; height p50 974 m
+V8R   granite because above the wide average: 31.8 % of the land; cut since the column was made p10/50/90 -1/-0/7 m; height p50 983 m
+V8R   granite because 0 to 30 m below it: 4.1 % of the land; cut since the column was made p10/50/90 -1/-0/61 m; height p50 923 m
+V8R   by km from a margin: 0-25: 16 % granite of 2 % of the land; 25-100: 18 % granite of 5 % of the land; 100-300: 11 % granite of 14 % of the land; 300-1000: 68 % granite of 34 % of the land; 1000-2000: 85 % granite of 31 % of the land; 2000-1000000000: 83 % granite of 14 % of the land
+V8R   by height, m: 0-200: 10 % granite of 5 % of the land; 200-500: 9 % granite of 5 % of the land; 500-1000: 62 % granite of 55 % of the land; 1000-2000: 84 % granite of 32 % of the land; 2000-1000000000: 65 % granite of 3 % of the land
+V8R   cover in the lows: 7.1 % of the land; cap thickness p10/50/90 30/61/134 m; cut -2/1/7 m
+V8R   depth below the wide average, all land, p10/25/50/75/90: -1380/-518/-109/-11/61; cut, all land, p10/50/90/99: -8/-0/33/538
+V8R == planet 8086, 2048: blur_r 18 cells of 19.6 km; no cover within 1057 km of a margin; the wide average is taken over about 1409 km; land 629402 cells
+V8R   open rock, % of the area: Granite / granitoid 47.0, Gneiss 0.2, Schist / slate 5.3, Plateau (flood) basalt -0.0, Oceanic basalt 23.1, Andesite 0.0, Tuff / volcaniclastic 0.0, Limestone 0.7, Sandstone 21.5, Shale / mudstone 2.1, Unconsolidated -0.0
+V8R   granite: 47.0 by area, 46.8 by cells; before any erosion 47.0
+V8R   granite laid bare by erosion -0.00; shale laid bare through its cap 1.4
+V8R   granite because too near a plate margin: 16.9 % of the land; cut since the column was made p10/50/90 -7/-1/53 m; height p50 1179 m
+V8R   granite because above the wide average: 26.7 % of the land; cut since the column was made p10/50/90 -1/-0/4 m; height p50 1258 m
+V8R   granite because 0 to 30 m below it: 3.4 % of the land; cut since the column was made p10/50/90 -1/-0/5 m; height p50 1168 m
+V8R   by km from a margin: 0-25: 11 % granite of 2 % of the land; 25-100: 14 % granite of 5 % of the land; 100-300: 13 % granite of 13 % of the land; 300-1000: 43 % granite of 36 % of the land; 1000-2000: 73 % granite of 28 % of the land; 2000-1000000000: 55 % granite of 16 % of the land
+V8R   by height, m: 0-200: 2 % granite of 21 % of the land; 200-500: 7 % granite of 5 % of the land; 500-1000: 51 % granite of 26 % of the land; 1000-2000: 69 % granite of 43 % of the land; 2000-1000000000: 67 % granite of 5 % of the land
+V8R   cover in the lows: 9.5 % of the land; cap thickness p10/50/90 34/79/221 m; cut -1/-0/31 m
+V8R   depth below the wide average, all land, p10/25/50/75/90: -1021/-505/-130/8/135; cut, all land, p10/50/90/99: -8/-0/26/566
+V8R == planet 777, 1024: blur_r 18 cells of 39.1 km; no cover within 2113 km of a margin; the wide average is taken over about 2818 km; land 157328 cells
+V8R   open rock, % of the area: Granite / granitoid 67.5, Gneiss 0.1, Schist / slate 7.1, Plateau (flood) basalt 0.0, Oceanic basalt 0.0, Andesite -0.0, Tuff / volcaniclastic -0.0, Limestone 0.2, Sandstone 22.3, Shale / mudstone 2.7, Unconsolidated -0.0
+V8R   granite: 67.5 by area, 70.8 by cells; before any erosion 67.5
+V8R   granite laid bare by erosion -0.00; shale laid bare through its cap 1.7
+V8R   granite because too near a plate margin: 41.7 % of the land; cut since the column was made p10/50/90 -17/-1/108 m; height p50 953 m
+V8R   granite because above the wide average: 24.6 % of the land; cut since the column was made p10/50/90 -3/0/79 m; height p50 1110 m
+V8R   granite because 0 to 30 m below it: 1.2 % of the land; cut since the column was made p10/50/90 -2/-0/159 m; height p50 390 m
+V8R   by km from a margin: 0-25: 70 % granite of 0 % of the land; 25-100: 68 % granite of 2 % of the land; 100-300: 34 % granite of 6 % of the land; 300-1000: 47 % granite of 32 % of the land; 1000-2000: 73 % granite of 34 % of the land; 2000-1000000000: 93 % granite of 26 % of the land
+V8R   by height, m: 0-200: 45 % granite of 8 % of the land; 200-500: 65 % granite of 16 % of the land; 500-1000: 62 % granite of 30 % of the land; 1000-2000: 73 % granite of 35 % of the land; 2000-1000000000: 84 % granite of 11 % of the land
+V8R   cover in the lows: 1.8 % of the land; cap thickness p10/50/90 27/57/116 m; cut -5/-0/287 m
+V8R   depth below the wide average, all land, p10/25/50/75/90: -4506/-3047/-1266/-332/-8; cut, all land, p10/50/90/99: -15/-0/89/508
+V8R == planet 5150, 1024: blur_r 18 cells of 39.1 km; no cover within 2113 km of a margin; the wide average is taken over about 2818 km; land 157405 cells
+V8R   open rock, % of the area: Granite / granitoid 52.8, Gneiss 0.1, Schist / slate 19.9, Plateau (flood) basalt -0.0, Oceanic basalt 6.8, Andesite -0.0, Tuff / volcaniclastic -0.0, Limestone 0.6, Sandstone 18.1, Shale / mudstone 1.6, Unconsolidated -0.0
+V8R   granite: 52.8 by area, 55.2 by cells; before any erosion 52.8
+V8R   granite laid bare by erosion -0.00; shale laid bare through its cap 0.9
+V8R   granite because too near a plate margin: 42.1 % of the land; cut since the column was made p10/50/90 -7/-0/53 m; height p50 1021 m
+V8R   granite because above the wide average: 10.4 % of the land; cut since the column was made p10/50/90 -1/0/56 m; height p50 964 m
+V8R   granite because 0 to 30 m below it: 0.3 % of the land; cut since the column was made p10/50/90 -2/0/136 m; height p50 937 m
+V8R   by km from a margin: 0-25: 14 % granite of 2 % of the land; 25-100: 19 % granite of 5 % of the land; 100-300: 11 % granite of 12 % of the land; 300-1000: 35 % granite of 36 % of the land; 1000-2000: 78 % granite of 31 % of the land; 2000-1000000000: 98 % granite of 13 % of the land
+V8R   by height, m: 0-200: 5 % granite of 8 % of the land; 200-500: 6 % granite of 9 % of the land; 500-1000: 50 % granite of 45 % of the land; 1000-2000: 79 % granite of 34 % of the land; 2000-1000000000: 64 % granite of 4 % of the land
+V8R   cover in the lows: 0.3 % of the land; cap thickness p10/50/90 29/40/63 m; cut -4/-0/373 m
+V8R   depth below the wide average, all land, p10/25/50/75/90: -2052/-1429/-580/-174/-8; cut, all land, p10/50/90/99: -12/-0/45/417
+V8R == planet 777, plain settings: blur_r 18 cells of 19.6 km; no cover within 1057 km of a margin; the wide average is taken over about 1409 km; land 1481770 cells
+V8R   open rock, % of the area: Granite / granitoid 52.5, Gneiss 2.4, Schist / slate 10.0, Plateau (flood) basalt 0.0, Oceanic basalt 6.3, Andesite 0.0, Tuff / volcaniclastic 0.0, Limestone 2.7, Sandstone 25.1, Shale / mudstone 1.0, Unconsolidated -0.0
+V8R   granite: 52.5 by area, 57.4 by cells; before any erosion 52.5
+V8R   granite laid bare by erosion -0.00; shale laid bare through its cap 1.0
+V8R   granite because too near a plate margin: 15.9 % of the land; cut since the column was made p10/50/90 -6/-0/18 m; height p50 1045 m
+V8R   granite because above the wide average: 27.1 % of the land; cut since the column was made p10/50/90 -0/-0/1 m; height p50 943 m
+V8R   granite because 0 to 30 m below it: 9.4 % of the land; cut since the column was made p10/50/90 -1/-0/5 m; height p50 912 m
+V8R   granite because over 30 m below, cover thinner than 20 m: 0.0 % of the land; cut since the column was made p10/50/90 -1/-0/6 m; height p50 1177 m
+V8R   by km from a margin: 0-25: 7 % granite of 2 % of the land; 25-100: 7 % granite of 4 % of the land; 100-300: 7 % granite of 11 % of the land; 300-1000: 43 % granite of 30 % of the land; 1000-2000: 68 % granite of 28 % of the land; 2000-1000000000: 80 % granite of 24 % of the land
+V8R   by height, m: 0-200: 4 % granite of 6 % of the land; 200-500: 5 % granite of 5 % of the land; 500-1000: 59 % granite of 47 % of the land; 1000-2000: 62 % granite of 36 % of the land; 2000-1000000000: 21 % granite of 6 % of the land
+V8R   cover in the lows: 12.7 % of the land; cap thickness p10/50/90 24/88/345 m; cut -1/-0/15 m
+V8R   depth below the wide average, all land, p10/25/50/75/90: -598/-142/-11/45/367; cut, all land, p10/50/90/99: -4/-0/15/352
+V8R == 3200 km belts 555: blur_r 18 cells of 1.6 km; no cover within 84 km of a margin; the wide average is taken over about 112 km; land 811630 cells
+V8R   open rock, % of the area: Granite / granitoid 54.2, Gneiss 3.4, Schist / slate 4.6, Plateau (flood) basalt -0.0, Oceanic basalt 0.0, Andesite 0.2, Tuff / volcaniclastic 0.4, Limestone 19.4, Sandstone 8.7, Shale / mudstone 9.2, Unconsolidated -0.0
+V8R   granite: 54.2 by area, 54.2 by cells; before any erosion 54.2
+V8R   granite laid bare by erosion -0.00; shale laid bare through its cap 2.1
+V8R   granite because too near a plate margin: 9.8 % of the land; cut since the column was made p10/50/90 -40/-5/62 m; height p50 3089 m
+V8R   granite because above the wide average: 42.4 % of the land; cut since the column was made p10/50/90 -15/-0/21 m; height p50 515 m
+V8R   granite because 0 to 30 m below it: 2.1 % of the land; cut since the column was made p10/50/90 -4/-0/7 m; height p50 191 m
+V8R   by km from a margin: 0-25: 40 % granite of 7 % of the land; 25-100: 46 % granite of 20 % of the land; 100-300: 46 % granite of 38 % of the land; 300-1000: 71 % granite of 32 % of the land; 1000-2000: 78 % granite of 3 % of the land
+V8R   by height, m: 0-200: 69 % granite of 21 % of the land; 200-500: 63 % granite of 14 % of the land; 500-1000: 37 % granite of 12 % of the land; 1000-2000: 21 % granite of 13 % of the land; 2000-1000000000: 60 % granite of 39 % of the land
+V8R   cover in the lows: 23.7 % of the land; cap thickness p10/50/90 53/360/954 m; cut -9/1/35 m
+V8R   depth below the wide average, all land, p10/25/50/75/90: -3404/-1786/-273/84/640; cut, all land, p10/50/90/99: -21/0/45/314
+V8R == 1600 km 606: blur_r 18 cells of 0.8 km; no cover within 42 km of a margin; the wide average is taken over about 56 km; land 1551862 cells
+V8R   open rock, % of the area: Granite / granitoid 61.6, Gneiss 1.2, Schist / slate 5.5, Plateau (flood) basalt 0.1, Oceanic basalt 4.4, Andesite 0.0, Tuff / volcaniclastic 0.1, Limestone 5.8, Sandstone 20.6, Shale / mudstone 0.8, Unconsolidated -0.0
+V8R   granite: 61.6 by area, 61.6 by cells; before any erosion 61.6
+V8R   granite laid bare by erosion 0.00; shale laid bare through its cap 0.8
+V8R   granite because too near a plate margin: 14.8 % of the land; cut since the column was made p10/50/90 -9/-0/18 m; height p50 1807 m
+V8R   granite because above the wide average: 31.2 % of the land; cut since the column was made p10/50/90 -0/-0/1 m; height p50 865 m
+V8R   granite because 0 to 30 m below it: 15.6 % of the land; cut since the column was made p10/50/90 -1/-0/1 m; height p50 800 m
+V8R   granite because over 30 m below, cover thinner than 20 m: 0.0 % of the land; cut since the column was made p10/50/90 -1/-0/1 m; height p50 1028 m
+V8R   granite because under a volcanic cap: 0.0 % of the land; cut since the column was made p10/50/90 143/143/143 m; height p50 3302 m
+V8R   by km from a margin: 0-25: 32 % granite of 22 % of the land; 25-100: 62 % granite of 41 % of the land; 100-300: 78 % granite of 35 % of the land; 300-1000: 98 % granite of 2 % of the land
+V8R   by height, m: 0-200: 12 % granite of 3 % of the land; 200-500: 15 % granite of 3 % of the land; 500-1000: 71 % granite of 53 % of the land; 1000-2000: 50 % granite of 30 % of the land; 2000-1000000000: 73 % granite of 10 % of the land
+V8R   cover in the lows: 19.6 % of the land; cap thickness p10/50/90 28/94/297 m; cut -4/-0/8 m
+V8R   depth below the wide average, all land, p10/25/50/75/90: -786/-93/-6/45/233; cut, all land, p10/50/90/99: -5/-0/8/360
+V8R == 800 km 12345: blur_r 18 cells of 0.4 km; no cover within 21 km of a margin; the wide average is taken over about 28 km; land 1319141 cells
+V8R   open rock, % of the area: Granite / granitoid 52.8, Gneiss 2.0, Schist / slate 6.6, Plateau (flood) basalt 0.0, Oceanic basalt 3.7, Andesite 1.1, Tuff / volcaniclastic 2.2, Limestone 11.6, Sandstone 19.0, Shale / mudstone 1.0, Unconsolidated -0.0
+V8R   granite: 52.8 by area, 52.8 by cells; before any erosion 52.8
+V8R   granite laid bare by erosion -0.00; shale laid bare through its cap 1.0
+V8R   granite because too near a plate margin: 14.9 % of the land; cut since the column was made p10/50/90 -7/-0/20 m; height p50 1712 m
+V8R   granite because above the wide average: 24.4 % of the land; cut since the column was made p10/50/90 -2/-0/3 m; height p50 713 m
+V8R   granite because 0 to 30 m below it: 13.4 % of the land; cut since the column was made p10/50/90 -1/-0/3 m; height p50 585 m
+V8R   granite because over 30 m below, cover thinner than 20 m: 0.0 % of the land; cut since the column was made p10/50/90 -5/1/15 m; height p50 2845 m
+V8R   by km from a margin: 0-25: 41 % granite of 47 % of the land; 25-100: 63 % granite of 50 % of the land; 100-300: 78 % granite of 3 % of the land
+V8R   by height, m: 0-200: 6 % granite of 2 % of the land; 200-500: 41 % granite of 12 % of the land; 500-1000: 64 % granite of 46 % of the land; 1000-2000: 32 % granite of 18 % of the land; 2000-1000000000: 56 % granite of 22 % of the land
+V8R   cover in the lows: 20.1 % of the land; cap thickness p10/50/90 40/123/377 m; cut -3/0/23 m
+V8R   depth below the wide average, all land, p10/25/50/75/90: -722/-205/-6/61/232; cut, all land, p10/50/90/99: -5/-0/14/220
+V8R == 800 km belts 7001: blur_r 18 cells of 0.4 km; no cover within 21 km of a margin; the wide average is taken over about 28 km; land 818135 cells
+V8R   open rock, % of the area: Granite / granitoid 50.2, Gneiss 3.0, Schist / slate 9.6, Plateau (flood) basalt -0.0, Oceanic basalt 0.5, Andesite 0.2, Tuff / volcaniclastic 0.5, Limestone 12.1, Sandstone 15.9, Shale / mudstone 8.0, Unconsolidated -0.0
+V8R   granite: 50.2 by area, 50.2 by cells; before any erosion 50.2
+V8R   granite laid bare by erosion -0.00; shale laid bare through its cap 1.4
+V8R   granite because too near a plate margin: 7.2 % of the land; cut since the column was made p10/50/90 -15/-2/17 m; height p50 1611 m
+V8R   granite because above the wide average: 40.5 % of the land; cut since the column was made p10/50/90 -3/-0/6 m; height p50 1023 m
+V8R   granite because 0 to 30 m below it: 2.5 % of the land; cut since the column was made p10/50/90 -2/0/14 m; height p50 764 m
+V8R   by km from a margin: 0-25: 56 % granite of 15 % of the land; 25-100: 51 % granite of 37 % of the land; 100-300: 48 % granite of 47 % of the land; 300-1000: 81 % granite of 1 % of the land
+V8R   by height, m: 0-200: 12 % granite of 22 % of the land; 200-500: 30 % granite of 11 % of the land; 500-1000: 59 % granite of 30 % of the land; 1000-2000: 77 % granite of 30 % of the land; 2000-1000000000: 49 % granite of 7 % of the land
+V8R   cover in the lows: 20.0 % of the land; cap thickness p10/50/90 39/206/533 m; cut -3/2/73 m
+V8R   depth below the wide average, all land, p10/25/50/75/90: -1819/-455/-135/87/318; cut, all land, p10/50/90/99: -4/0/13/415
+V8R == 150 km 4242: blur_r 18 cells of 0.1 km; no cover within 4 km of a margin; the wide average is taken over about 5 km; land 2096143 cells
+V8R   open rock, % of the area: Granite / granitoid 54.9, Gneiss 2.7, Schist / slate 8.9, Plateau (flood) basalt -0.0, Oceanic basalt 0.1, Andesite 1.7, Tuff / volcaniclastic 3.1, Limestone 6.3, Sandstone 11.4, Shale / mudstone 10.9, Unconsolidated -0.0
+V8R   granite: 54.9 by area, 54.9 by cells; before any erosion 54.9
+V8R   granite laid bare by erosion 0.01; shale laid bare through its cap 10.9
+V8R   granite because too near a plate margin: 9.8 % of the land; cut since the column was made p10/50/90 -3/14/282 m; height p50 1215 m
+V8R   granite because above the wide average: 34.7 % of the land; cut since the column was made p10/50/90 -1/2/134 m; height p50 1226 m
+V8R   granite because 0 to 30 m below it: 10.4 % of the land; cut since the column was made p10/50/90 -1/35/211 m; height p50 885 m
+V8R   granite because over 30 m below, cover thinner than 20 m: 0.0 % of the land; cut since the column was made p10/50/90 -158/43/190 m; height p50 1286 m
+V8R   granite because under a volcanic cap: 0.0 % of the land; cut since the column was made p10/50/90 902/1107/1474 m; height p50 654 m
+V8R   by km from a margin: 0-25: 53 % granite of 92 % of the land; 25-100: 73 % granite of 8 % of the land
+V8R   by height, m: 0-200: 26 % granite of 5 % of the land; 200-500: 59 % granite of 8 % of the land; 500-1000: 62 % granite of 25 % of the land; 1000-2000: 58 % granite of 57 % of the land; 2000-1000000000: 3 % granite of 4 % of the land
+V8R   cover in the lows: 20.5 % of the land; cap thickness p10/50/90 25/52/149 m; cut -3/31/247 m
+V8R   depth below the wide average, all land, p10/25/50/75/90: -368/-112/-14/54/148; cut, all land, p10/50/90/99: -2/12/217/855
