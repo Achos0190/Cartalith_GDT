@@ -70,7 +70,7 @@ the bake rows, Tilt, Documentation (in a copy) and Geological age; no other key 
 | GT-func | the four `regenerate_kept` / `_unfitted` lines of FX-08 only, as before |
 | `_shellc`, `_shellf` | 42 of 42, 6 of 6 |
 | `_regenflow_probe`, three forms, windowed | PASS |
-| `_menutab`, `_storymenus`, three forms; `_pc9menus`, `_quickbar_window` (desktop, tablet), windowed | PASS |
+| `_menutab`, `_storymenus`, three forms; `_pc9menus`, `_quickbar_window`, three forms, windowed | PASS |
 | `_cmdindex`, `_menudefect`, three forms | the same red lines on the tree before this lane (11 of 13 toggles; the storage roots) |
 | 31 more probes that quote a changed text, headless, against the same run on the tree before | no new red line; those that need a window were compared as far as they run without one |
 | clippy on the four crates | no new warning in a touched file |
