@@ -2598,6 +2598,8 @@ func _attach_geo_age_readout(parent: Control, s: HSlider, row_ref, base_hint: St
 func _refresh_geo_age_row() -> void:
 	if _geo_age_slider == null or not is_instance_valid(_geo_age_slider):
 		return
+	if bridge.generating:   # the run has the engine; its end comes here again (`_refresh_ws_override_rows`' callers)
+		return
 	var s := _geo_age_slider
 	var wg = bridge.world_gen
 	if wg == null or not wg.has_method("geo_clock_readout"):
