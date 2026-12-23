@@ -1,0 +1,144 @@
+AUD CUT | assistant settings | Reply cap, tokens (0 = automatic)  132 of 166
+AUD CUT | data ▸ export_world | EXPORT ▸ WORLD DATA  110 of 140
+AUD CUT | data ▸ import_gis | IMPORT ▸ GIS / GEOJSON  72 of 162
+AUD CUT | data ▸ import_gis | places settlements + territory into the current world  214 of 318
+AUD CUT | data ▸ import_heightmap | replaces the current elevation field  200 of 216
+AUD CUT | data ▸ val_defs | 1 session  55 of 60
+AUD CUT | data ▸ val_defs | 11 checked  55 of 66
+AUD CUT | data ▸ val_defs | 2 checked  55 of 60
+AUD CUT | data ▸ val_defs | 5 checked  55 of 60
+AUD CUT | data ▸ val_defs | 7 checked  55 of 60
+AUD CUT | data ▸ val_defs | Asset library  65 of 86
+AUD CUT | data ▸ val_defs | Checks the loaded asset library  109 of 205
+AUD CUT | data ▸ val_defs | Map geometry  65 of 80
+AUD CUT | data ▸ val_defs | Party preset  65 of 80
+AUD CUT | data ▸ val_defs | VALIDATION ▸ DEFINITIONS  110 of 177
+AUD CUT | data ▸ val_defs | ok · incomplete · conflicting  98 of 192
+AUD CUT | data ▸ val_defs | validators are pure — nothing here writes  194 of 246
+AUD CUT | dock cartography ▸ Colours | Pressure controls  74 of 113
+AUD CUT | dock civilization ▸ Landmarks | Volcanic feature  39 of 81
+AUD CUT | dock world ▸ Biomes | Pressure controls  74 of 113
+AUD CUT | dock world ▸ Geology | A supervolcano caldera where a hotspot sits under a continent  307 of 314
+AUD CUT | dock world ▸ Hydrology | Diffusivity D (also weathers craters)  141 of 177
+AUD CUT | dock world ▸ Hydrology | Evolve climate ↔ terrain cycles  141 of 159
+AUD CUT | dock world ▸ Terrain | Pressure controls  74 of 113
+AUD CUT | new world | Suitability floor  56 of 78
+AUD CUT | open project | worlds on this device · …/Cartalith Terrain Generator/Worlds  361 of 384
+AUD CUT | place editor | Economy & notables  55 of 94
+AUD CUT | place editor | Political history  55 of 72
+AUD CUT | planner (in the shell) | No stops on this route.  105 of 138
+AUD CUT | world data ▸ Economy | exports clay · imports copper, iron, salt, timber, lead, buildstone, alum  309 of 395
+AUD CUT | world data ▸ Economy | exports clay · imports iron, salt, timber, lead, buildstone, alum  309 of 352
+AUD CUT | world data ▸ Economy | exports clay, buildstone · imports copper, iron, timber, lead, alum  309 of 363
+AUD CUT | world data ▸ Economy | exports copper, iron, timber, lead, silver, clay, buildstone, flint · imports salt, alum  309 of 476
+AUD CUT | world data ▸ Economy | exports copper, timber, clay, buildstone · imports iron, salt, lead, alum  309 of 395
+AUD CUT | world data ▸ Economy | exports gold, salt, clay, alum · imports copper, iron, timber, lead  309 of 363
+AUD CUT | world data ▸ Economy | exports gold, timber, clay · imports copper, iron, salt, lead, buildstone, alum  309 of 428
+AUD CUT | world data ▸ Economy | exports iron, gold, timber, lead, silver, clay, buildstone, flint · imports copper, salt, alum  309 of 509
+AUD CUT | world data ▸ Economy | exports iron, timber, lead, clay, buildstone, flint · imports copper, salt, alum  309 of 433
+AUD CUT | world data ▸ Economy | exports iron, timber, lead, clay, flint · imports copper, salt, alum  309 of 368
+AUD CUT | world data ▸ Economy | exports iron, timber, lead, silver, clay, buildstone, flint · imports copper, salt, alum  309 of 476
+AUD CUT | world data ▸ Economy | exports iron, timber, lead, silver, clay, buildstone, flint · imports salt, alum  309 of 433
+AUD CUT | world data ▸ Economy | exports salt, buildstone · imports copper, iron, timber, lead, clay, alum  309 of 395
+AUD CUT | world data ▸ Economy | exports timber, clay · imports copper, iron, salt, lead, buildstone, alum  309 of 395
+AUD CUT | world data ▸ Economy | exports timber, clay, buildstone · imports iron, salt, lead, alum  309 of 352
+AUD CUT | world data ▸ Economy | exports timber, lead, silver, clay, flint · imports copper, salt, alum  309 of 379
+AUD CUT | world data ▸ Economy | exports tin, clay, gems · imports copper, iron, salt, timber, lead, buildstone, alum  309 of 455
+AUD CUT | world data ▸ Economy | exports tin, iron, gold, buildstone, gems · imports copper, salt, timber, lead, clay, alum  309 of 487
+AUD CUT | world data ▸ Economy | exports tin, iron, gold, timber, clay, buildstone, gems · imports copper, salt, lead, alum  309 of 487
+AUD CUT | world data ▸ Economy | exports tin, timber, clay · imports copper, iron, salt, lead, buildstone, alum  309 of 422
+AUD CUT | world data ▸ Economy | exports tin, timber, clay · imports iron, salt, lead, buildstone, alum  309 of 379
+AUD EMPTY SECTION | planner (in the shell) | § ROUTE TOTALS 
+AUD OUTSIDE | assistant settings | ASSISTANT
+AUD OUTSIDE | assistant settings | optional · off by default
+AUD OVER EACH OTHER | asset library | Sand  AND  zoom
+AUD OVER EACH OTHER | asset library | Sand  AND  −
+AUD OVER EACH OTHER | asset library | Snow  AND  +
+AUD OVER EACH OTHER | assistant settings | Regenerate when I apply a proposal  AND  Close
+AUD OVER EACH OTHER | city viewer | Farmland  AND  Close
+AUD OVER EACH OTHER | data ▸ export_gis | Browse…  AND  Export
+AUD OVER EACH OTHER | data ▸ export_gis | Browse…  AND  Reveal file
+AUD OVER EACH OTHER | data ▸ export_gis | — no export yet since the app started.  AND  idle · no pass running
+AUD OVER EACH OTHER | data ▸ export_maps | PROJECTION  AND  Dry run
+AUD OVER EACH OTHER | data ▸ export_maps | PROJECTION  AND  Export 16 tiles
+AUD OVER EACH OTHER | data ▸ export_maps | World bounds  AND  no region marquee — arm Region select (R) and drag one
+AUD OVER EACH OTHER | data ▸ export_maps | world cell grid  AND  idle · no pass running
+AUD OVER EACH OTHER | data ▸ export_world | 8 PNGs  AND  Export 4K map…
+AUD OVER EACH OTHER | data ▸ export_world | Folder  AND  idle · no pass running
+AUD OVER EACH OTHER | data ▸ export_world | Habitat · settlement · resources · classes  AND  Export 4K map…
+AUD OVER EACH OTHER | data ▸ export_world | Habitat · settlement · resources · classes  AND  Export channel atlas…
+AUD OVER EACH OTHER | export image | COLOUR SPACE  AND  Close
+AUD OVER EACH OTHER | export image | Current look exports what the map shows now. A named look is  AND  Close
+AUD OVER EACH OTHER | factions | Aurdomlucregara  AND  Close
+AUD OVER EACH OTHER | label manager | Aurelia 91  AND  C
+AUD OVER EACH OTHER | label manager | Continent 2  AND  469 of 469 shown
+AUD OVER EACH OTHER | label manager | Draumr League 32  AND  The Garnandhaskdunfell Reach
+AUD OVER EACH OTHER | label manager | Faction  AND  A-Z
+AUD OVER EACH OTHER | label manager | Faction  AND  COLLAPSE ALL
+AUD OVER EACH OTHER | label manager | Faction  AND  Weight
+AUD OVER EACH OTHER | label manager | Korrath 77  AND  Continent · Korrath
+AUD OVER EACH OTHER | label manager | Korrath 77  AND  Orentamwash
+AUD OVER EACH OTHER | label manager | Landmark 0  AND  2
+AUD OVER EACH OTHER | label manager | Mirelle 20  AND  The Garnandhaskdunfell Reach
+AUD OVER EACH OTHER | label manager | R  AND  Ready.
+AUD OVER EACH OTHER | label manager | Range 2  AND  CONTINENT
+AUD OVER EACH OTHER | label manager | Region 5  AND  469 of 469 shown
+AUD OVER EACH OTHER | label manager | Region · Draumr League  AND  Close
+AUD OVER EACH OTHER | label manager | Region · Mirelle  AND  UNDO
+AUD OVER EACH OTHER | label manager | River 226  AND  v
+AUD OVER EACH OTHER | label manager | SHOW  AND  5
+AUD OVER EACH OTHER | label manager | SHOW  AND  REGION
+AUD OVER EACH OTHER | label manager | SHOW  AND  v
+AUD OVER EACH OTHER | label manager | Sythe Dominion 177  AND  The Garnandhaskdunfell Reach
+AUD OVER EACH OTHER | label manager | TYPE  AND  A-Z
+AUD OVER EACH OTHER | label manager | TYPE  AND  COLLAPSE ALL
+AUD OVER EACH OTHER | label manager | TYPE  AND  Weight
+AUD OVER EACH OTHER | label manager | Taela'elorashade Province  AND  Ready.
+AUD OVER EACH OTHER | label manager | Taela'elorashade Province  AND  UNDO
+AUD OVER EACH OTHER | label manager | Torgtorgyistwick Province  AND  Close
+AUD OVER EACH OTHER | label manager | Type  AND  COLLAPSE ALL
+AUD OVER EACH OTHER | label manager | Unclaimed 0  AND  C
+AUD OVER EACH OTHER | label manager | Unclaimed 0  AND  Continent · Veldmark
+AUD OVER EACH OTHER | label manager | Veldmark 72  AND  Continent · Korrath
+AUD OVER EACH OTHER | label manager | Veldmark 72  AND  Orentamwash
+AUD OVER EACH OTHER | name styles | DUPLICATE  AND  Close
+AUD OVER EACH OTHER | name styles | → PREVIEW  AND  Close
+AUD OVER EACH OTHER | new world | Map width  AND  CANCEL
+AUD OVER EACH OTHER | new world | Map width  AND  CREATE WORLD
+AUD OVER EACH OTHER | new world | § SIZE & RESOLUTION  AND  CANCEL
+AUD OVER EACH OTHER | new world | § SIZE & RESOLUTION  AND  CREATE WORLD
+AUD OVER EACH OTHER | planner (in the shell) | 2.34 km / cell  AND  CIVIL
+AUD OVER EACH OTHER | planner (in the shell) | 2.34 km / cell  AND  DROP WAYPOINTS WITH A CROSSHAIR
+AUD OVER EACH OTHER | planner (in the shell) | CARTALITH  AND  CIVILIZATION
+AUD OVER EACH OTHER | planner (in the shell) | CIVIL  AND  DROP WAYPOINTS WITH A CROSSHAIR
+AUD OVER EACH OTHER | planner (in the shell) | CIVIL  AND  § CARRIAGE
+AUD OVER EACH OTHER | planner (in the shell) | CIVIL  AND  § JOURNEYS
+AUD OVER EACH OTHER | planner (in the shell) | MAP  AND  § CARRIAGE
+AUD OVER EACH OTHER | planner (in the shell) | MENU  AND  § CARRIAGE
+AUD OVER EACH OTHER | planner (in the shell) | No stages -- pick a committed route and configure the party   AND  Grazing
+AUD OVER EACH OTHER | planner (in the shell) | PROFILE · STAGE SELECTOR  AND  Hours/day (land)
+AUD OVER EACH OTHER | planner (in the shell) | STORY  AND  § CARRIAGE
+AUD OVER EACH OTHER | planner (in the shell) | equirect · zoom 313% · relief · Default  AND  DROP WAYPOINTS WITH A CROSSHAIR
+AUD OVER EACH OTHER | planner (in the shell) | equirect · zoom 313% · relief · Default  AND  § JOURNEYS
+AUD OVER EACH OTHER | planner (in the shell) | settlements · territory · ways · conflicts  AND  DROP WAYPOINTS WITH A CROSSHAIR
+AUD OVER EACH OTHER | planner (in the shell) | ⋮  AND  ✕
+AUD OVER EACH OTHER | shortcuts | Edit — Deselect  AND  Close
+AUD OVER EACH OTHER | undo history (in the shell) | 2.34 km / cell  AND  CIVIL
+AUD OVER EACH OTHER | undo history (in the shell) | FLORBRYNFLORULAVALE -- CAPITAL, POP 24623  AND  TIMELINE · 0 AD
+AUD OVER EACH OTHER | undo history (in the shell) | FLORBRYNFLORULAVALE -- CAPITAL, POP 24623  AND  ▤
+AUD OVER EACH OTHER | undo history (in the shell) | FLORBRYNFLORULAVALE -- CAPITAL, POP 24623  AND  ◍
+AUD OVER EACH OTHER | undo history (in the shell) | FLORBRYNFLORULAVALE -- CAPITAL, POP 24623  AND  ➔
+AUD OVER EACH OTHER | undo history (in the shell) | TORGTORGYISTWICK -- CAPITAL, POP 22602  AND  CIVIL
+AUD OVER EACH OTHER | undo history (in the shell) | TORGTORGYISTWICK -- CAPITAL, POP 22602  AND  MAP
+AUD OVER EACH OTHER | undo history (in the shell) | TORGTORGYISTWICK -- CAPITAL, POP 22602  AND  MENU
+AUD OVER EACH OTHER | undo history (in the shell) | TORGTORGYISTWICK -- CAPITAL, POP 22602  AND  STORY
+AUD OVER EACH OTHER | undo history (in the shell) | TORGTORGYISTWICK -- CAPITAL, POP 22602  AND  ▤
+AUD OVER EACH OTHER | undo history (in the shell) | TORGTORGYISTWICK -- CAPITAL, POP 22602  AND  ◍
+AUD OVER EACH OTHER | undo history (in the shell) | TORGTORGYISTWICK -- CAPITAL, POP 22602  AND  ➔
+AUD OVER EACH OTHER | undo history (in the shell) | › LARGEST, BY POPULATION  AND  TIMELINE · 0 AD
+AUD OVER EACH OTHER | undo history (in the shell) | ✎  AND  MENU
+AUD OVER EACH OTHER | undo history (in the shell) | ✎  AND  TIMELINE · 0 AD
+AUD OVER EACH OTHER | undo history (in the shell) | ✎  AND  ☰
+AUD OVER EACH OTHER | world data ▸ Economy | Miraislalormirabrook  AND  Close
+AUD OVER EACH OTHER | world data ▸ Economy | exports iron, gold, timber, lead, silver, clay, buildstone,   AND  Close
+AUD OVER EACH OTHER | world data ▸ Settlements | Eshtamshallows  AND  Close

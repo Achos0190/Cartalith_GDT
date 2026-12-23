@@ -1,0 +1,29 @@
+=== texts
+GV NOTE ["plain world", "hidden | § FINALIZE"]
+GV NOTE ["plain world", "hidden | This world is finalized: its settings and its land are locked. CIVIL and CARTO still work. Un-finalize unlocks it."]
+GV NOTE ["plain world", "hidden | UN-FINALIZE"]
+GV NOTE ["plain world", "hidden | Atlas -- No Painter styles -- the quality tier\'s own image."]
+GV NOTE ["plain world", "hidden | Atlas"]
+GV NOTE ["plain world", "hidden | Atlas, dark variant: the same bundle with a rule applied over it (the ground dimmed as Night\'s is, labels and lines turned to pale ink on a dark halo). Press again to ret"]
+GV NOTE ["plain world", "hidden | Atlas, light variant: the same bundle with a rule applied over it (colour drained toward monochrome and the midtones lifted, dark ink on a pale halo). Press again to retu"]
+GV NOTE ["plain world", "hidden | Atlas, pastel variant: the same bundle with a rule applied over it (colour softened, everything lifted and the relief\'s contrast eased). Press again to return to the base"]
+GV NOTE ["plain world", "hidden | Vintage atlas -- Sepia 15%"]
+GV NOTE ["plain world", "hidden | Vintage atlas"]
+GV NOTE ["plain world", "hidden | Vintage atlas, dark variant: the same bundle with a rule applied over it (the ground dimmed as Night\'s is, labels and lines turned to pale ink on a dark halo). Press agai"]
+GV NOTE ["plain world", "hidden | Vintage atlas, light variant: the same bundle with a rule applied over it (colour drained toward monochrome and the midtones lifted, dark ink on a pale halo). Press again"]
+GV NOTE ["plain world", "hidden | Vintage atlas, pastel variant: the same bundle with a rule applied over it (colour softened, everything lifted and the relief\'s contrast eased). Press again to return to "]
+GV NOTE ["plain world", "hidden | map + atlas"]
+GV NOTE ["plain world", "menu FileExport | World Data   map + atlas"]
+GV NOTE ["plain world", "menu FileExport | whole world · 2K-32K raster · channel atlas"]
+GV NOTE ["plain world", "menu @PopupMenu@2043 | Clear this world\'s baked tiles…"]
+GV NOTE ["plain world", "menu @PopupMenu@5275 | Atlas"]
+GV NOTE ["plain world", "menu @PopupMenu@5275 | Dark atlas"]
+GV NOTE ["plain world", "menu @PopupMenu@5275 | Vintage atlas"]
+=== displays
+GV NOTE ["rivers", "named", 60, "without", 0]
+GV ok   river: every panel shows the engine's own name or a dash with its reason
+GV ok   river: Show catchment shades something for each
+GV NOTE ["defence", "places", 233, "with a figure", 233, "asked without", 0, ["40 %", "40 %", "53 %", "0 %", "40 %", "49 %", "53 %", "41 %"]]
+GV ok   defence: the panel's figure is the engine's for each
+GV ok   defence: the figures differ from place to place
+GV RESULT 4 checks, 0 failed
