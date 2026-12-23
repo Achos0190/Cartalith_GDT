@@ -48,8 +48,8 @@ const EPS: f64 = 1e-5;
 fn both_horizon_fields_are_exactly_one_over_flat_ground() {
     let (gw, gh) = (32usize, 32usize);
     let flat = vec![0.25f32; gw * gh];
-    assert!(render::build_svf(&flat, gw, gh, 1.0).iter().all(|&v| v == 1.0), "sky view factor darkened a flat plain");
-    assert!(render::build_sun_shadow(&flat, gw, gh, 315.0, 20.0, 1.0).iter().all(|&v| v == 1.0), "cast shadows darkened a flat plain");
+    assert!(render::build_svf(&flat, gw, gh, 1.0, false).iter().all(|&v| v == 1.0), "sky view factor darkened a flat plain");
+    assert!(render::build_sun_shadow(&flat, gw, gh, 315.0, 20.0, 1.0, false).iter().all(|&v| v == 1.0), "cast shadows darkened a flat plain");
 }
 
 /// Protects: the sky-view multiplier's floor is 0.45 (1 - 0.55) at full strength, 0.725 at half
@@ -67,13 +67,13 @@ fn the_sky_view_floor_is_the_reference_maximum() {
     let mut well = vec![1000.0f32; gw * gh];
     let c = 16 * gw + 16;
     well[c] = 0.0;
-    let svf = render::build_svf(&well, gw, gh, 1.0);
+    let svf = render::build_svf(&well, gw, gh, 1.0, false);
     assert!((svf[c] as f64 - 0.45).abs() < EPS, "a fully enclosed cell must fall to 1 - 0.55, got {}", svf[c]);
     // Half strength is half the darkening, not half the value — the slider is
     // linear in the *reduction*, which is what `1 - k·MAX·(1 - svf)` means.
-    let half = render::build_svf(&well, gw, gh, 0.5);
+    let half = render::build_svf(&well, gw, gh, 0.5, false);
     assert!((half[c] as f64 - 0.725).abs() < EPS, "half strength must give 1 - 0.5·0.55, got {}", half[c]);
-    assert_eq!(render::build_svf(&well, gw, gh, 0.0)[c], 1.0, "zero strength must be the identity");
+    assert_eq!(render::build_svf(&well, gw, gh, 0.0, false)[c], 1.0, "zero strength must be the identity");
 }
 
 /// Protects: the cast-shadow multiplier's floor is 0.55 (1 - 0.45) behind a tall wall, is exactly 1
@@ -92,12 +92,12 @@ fn the_cast_shadow_floor_is_the_reference_maximum() {
     // Azimuth 90° is due east in the reference's own convention
     // (`dx = sin(az)`, `dy = -cos(az)`), so the march is along +x and lands
     // on the wall at exactly the first sample distance.
-    let sh = render::build_sun_shadow(&wall, gw, gh, 90.0, 20.0, 1.0);
+    let sh = render::build_sun_shadow(&wall, gw, gh, 90.0, 20.0, 1.0, false);
     let c = 4 * gw + 10;
     assert!((sh[c] as f64 - 0.55).abs() < EPS, "full shadow must fall to 1 - 0.45, got {}", sh[c]);
-    assert_eq!(render::build_sun_shadow(&wall, gw, gh, 90.0, 20.0, 0.0)[c], 1.0, "zero strength must be the identity");
+    assert_eq!(render::build_sun_shadow(&wall, gw, gh, 90.0, 20.0, 0.0, false)[c], 1.0, "zero strength must be the identity");
     // The other way round the sun casts nothing: the wall is behind the cell.
-    assert_eq!(render::build_sun_shadow(&wall, gw, gh, 270.0, 20.0, 1.0)[c], 1.0, "a blocker downsun must cast no shadow");
+    assert_eq!(render::build_sun_shadow(&wall, gw, gh, 270.0, 20.0, 1.0, false)[c], 1.0, "a blocker downsun must cast no shadow");
 }
 
 /// Protects: `fold_lighting_fields` marches at the reference's literal 20 degree altitude, not the
@@ -133,24 +133,24 @@ fn the_shadow_march_uses_the_reference_sun_altitude() {
         }
         w
     };
-    assert_eq!(render::build_sun_shadow(&lit, gw, gh, 90.0, 20.0, 1.0)[c], 1.0, "a blocker below the 20° ray must cast nothing");
+    assert_eq!(render::build_sun_shadow(&lit, gw, gh, 90.0, 20.0, 1.0, false)[c], 1.0, "a blocker below the 20° ray must cast nothing");
     // 0.4266667 - 0.36397023 = 0.06269644; t = that / 0.25 = 0.25078575;
     // t²(3 - 2t) = 0.06289349 · 2.49842850 = 0.15713583; 1 - 0.45 · that.
-    let got = render::build_sun_shadow(&shaded, gw, gh, 90.0, 20.0, 1.0)[c] as f64;
+    let got = render::build_sun_shadow(&shaded, gw, gh, 90.0, 20.0, 1.0, false)[c] as f64;
     assert!((got - 0.929289).abs() < 1e-4, "the penumbra above the 20° ray is the reference's smoothstep, got {got}");
 
     // And now the claim the doc comment makes: the fold passes 20, whatever
     // the map's sun is set to.
     let a = TerrainAppearance { shadow_strength: 1.0, svf_strength: 0.0, sun_az_deg: 90.0, sun_alt_deg: 70.0, ..TerrainAppearance::default() };
     let mut ao = vec![1.0f32; gw * gh];
-    render::fold_lighting_fields(&mut ao, &shaded, gw, gh, &a);
-    assert_eq!(ao, render::build_sun_shadow(&shaded, gw, gh, 90.0, 20.0, 1.0), "fold_lighting_fields did not pass the reference altitude");
-    assert_ne!(ao, render::build_sun_shadow(&shaded, gw, gh, 90.0, a.sun_alt_deg, 1.0), "fold_lighting_fields passed the map's own sun elevation");
+    render::fold_lighting_fields(&mut ao, &shaded, gw, gh, false, &a);
+    assert_eq!(ao, render::build_sun_shadow(&shaded, gw, gh, 90.0, 20.0, 1.0, false), "fold_lighting_fields did not pass the reference altitude");
+    assert_ne!(ao, render::build_sun_shadow(&shaded, gw, gh, 90.0, a.sun_alt_deg, 1.0, false), "fold_lighting_fields passed the map's own sun elevation");
     // The *azimuth* is the map's, though, and that asymmetry is the point:
     // shadows have to fall on the side of a range the hillshade darkens.
     let b = TerrainAppearance { sun_az_deg: 270.0, ..a.clone() };
     let mut ao_b = vec![1.0f32; gw * gh];
-    render::fold_lighting_fields(&mut ao_b, &shaded, gw, gh, &b);
+    render::fold_lighting_fields(&mut ao_b, &shaded, gw, gh, false, &b);
     assert_ne!(ao, ao_b, "fold_lighting_fields ignored the map's sun azimuth");
 }
 
@@ -168,7 +168,7 @@ fn the_fold_multiplies_into_the_cavity_map_rather_than_replacing_it() {
     well[c] = 0.0;
     let a = TerrainAppearance { svf_strength: 1.0, shadow_strength: 0.0, ..TerrainAppearance::default() };
     let mut ao = vec![0.5f32; gw * gh];
-    render::fold_lighting_fields(&mut ao, &well, gw, gh, &a);
+    render::fold_lighting_fields(&mut ao, &well, gw, gh, false, &a);
     // 0.5 · 0.45, not 0.45 and not 0.5.
     assert!((ao[c] as f64 - 0.225).abs() < EPS, "the sky-view field replaced the cavity map instead of multiplying it, got {}", ao[c]);
 
@@ -176,7 +176,7 @@ fn the_fold_multiplies_into_the_cavity_map_rather_than_replacing_it() {
     // must not write to `ao` at all — identity by control flow.
     let off = TerrainAppearance { svf_strength: 0.0, shadow_strength: 0.0, ..TerrainAppearance::default() };
     let mut untouched = vec![0.5f32; gw * gh];
-    render::fold_lighting_fields(&mut untouched, &well, gw, gh, &off);
+    render::fold_lighting_fields(&mut untouched, &well, gw, gh, false, &off);
     assert!(untouched.iter().all(|&v| v == 0.5), "a field that is off still wrote to ao");
 }
 

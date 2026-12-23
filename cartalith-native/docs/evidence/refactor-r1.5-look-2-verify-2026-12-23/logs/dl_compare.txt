@@ -1,0 +1,107 @@
+pictures base 64 new 64
+p1777_antique | raster | planet | 32 px moved (0.006 %); columns left 0..8 right 1020..1023 of 1024; inside columns 24..999: 0 px; max change 2
+p1777_nv | raster | planet | 20 px moved (0.004 %); columns left 0..6 right 1014..1023 of 1024; inside columns 24..999: 0 px; max change 2
+p1777_nvsky | raster | planet | 12590 px moved (2.401 %); columns left 0..72 right 950..1023 of 1024; inside columns 24..999: 5366 px; max change 68
+p1777_sat | raster | planet | 7 px moved (0.001 %); columns left 0..0 right 1016..1023 of 1024; inside columns 24..999: 0 px; max change 1
+p20261_antique | raster | planet | 492 px moved (0.094 %); columns left 0..10 right 1013..1023 of 1024; inside columns 24..999: 0 px; max change 2
+p20261_nv | raster | planet | 1173 px moved (0.224 %); columns left 0..10 right 1010..1023 of 1024; inside columns 24..999: 0 px; max change 52
+p20261_nvsky | raster | planet | 17689 px moved (3.374 %); columns left 0..73 right 950..1023 of 1024; inside columns 24..999: 8101 px; max change 68
+p20261_sat | raster | planet | 205 px moved (0.039 %); columns left 0..9 right 1013..1023 of 1024; inside columns 24..999: 0 px; max change 4
+p31_antique | raster | planet | 6 px moved (0.001 %); columns left 0..0 right 1015..1023 of 1024; inside columns 24..999: 0 px; max change 1
+p31_nv | raster | planet | 36 px moved (0.007 %); columns left 0..9 right 1013..1023 of 1024; inside columns 24..999: 0 px; max change 12
+p31_nvsky | raster | planet | 12834 px moved (2.448 %); columns left 0..73 right 971..1023 of 1024; inside columns 24..999: 4368 px; max change 71
+p31_sat | raster | planet | no pixel moved
+p3303_antique | raster | planet | 55 px moved (0.010 %); columns left 0..6 right 1013..1023 of 1024; inside columns 24..999: 0 px; max change 2
+p3303_nv | raster | planet | 45 px moved (0.009 %); columns left 0..10 right 1014..1023 of 1024; inside columns 24..999: 0 px; max change 11
+p3303_nvsky | raster | planet | 9265 px moved (1.767 %); columns left 0..59 right 950..1023 of 1024; inside columns 24..999: 4461 px; max change 53
+p3303_sat | raster | planet | 37 px moved (0.007 %); columns left 0..9 right 1013..1023 of 1024; inside columns 24..999: 0 px; max change 2
+p98765_antique | raster | planet | 40 px moved (0.008 %); columns left 0..9 right 1013..1023 of 1024; inside columns 24..999: 0 px; max change 1
+p98765_nv | raster | planet | 21 px moved (0.004 %); columns left 0..6 right 1013..1023 of 1024; inside columns 24..999: 0 px; max change 4
+p98765_nvsky | raster | planet | 2289 px moved (0.437 %); columns left 0..63 right 953..1023 of 1024; inside columns 24..999: 752 px; max change 52
+p98765_sat | raster | planet | 21 px moved (0.004 %); columns left 0..7 right 1021..1023 of 1024; inside columns 24..999: 0 px; max change 1
+r150_antique | raster | region | IDENTICAL
+r150_nv | raster | region | IDENTICAL
+r150_nvsky | raster | region | IDENTICAL
+r150_sat | raster | region | IDENTICAL
+r3200_antique | raster | region | IDENTICAL
+r3200_nv | raster | region | IDENTICAL
+r3200_nvsky | raster | region | IDENTICAL
+r3200_sat | raster | region | IDENTICAL
+r800_antique | raster | region | IDENTICAL
+r800_nv | raster | region | IDENTICAL
+r800_nvsky | raster | region | IDENTICAL
+r800_sat | raster | region | IDENTICAL
+p1777_antique | tiles | planet | 150 px moved (0.007 %); columns left 0..21 right 2029..2047 of 2048; inside columns 24..2023: 0 px; max change 2
+p1777_nv | tiles | planet | 74 px moved (0.004 %); columns left 0..19 right 2029..2047 of 2048; inside columns 24..2023: 0 px; max change 2
+p1777_nvsky | tiles | planet | 49575 px moved (2.364 %); columns left 0..147 right 1901..2047 of 2048; inside columns 24..2023: 32057 px; max change 68
+p1777_sat | tiles | planet | 40 px moved (0.002 %); columns left 0..20 right 2026..2047 of 2048; inside columns 24..2023: 0 px; max change 1
+p20261_antique | tiles | planet | 1664 px moved (0.079 %); columns left 0..21 right 2026..2047 of 2048; inside columns 24..2023: 0 px; max change 2
+p20261_nv | tiles | planet | 4376 px moved (0.209 %); columns left 0..21 right 2020..2047 of 2048; inside columns 24..2023: 23 px; max change 51
+p20261_nvsky | tiles | planet | 69594 px moved (3.319 %); columns left 0..147 right 1900..2047 of 2048; inside columns 24..2023: 45053 px; max change 66
+p20261_sat | tiles | planet | 578 px moved (0.028 %); columns left 0..20 right 2026..2047 of 2048; inside columns 24..2023: 0 px; max change 5
+p31_antique | tiles | planet | 40 px moved (0.002 %); columns left 0..21 right 2031..2047 of 2048; inside columns 24..2023: 0 px; max change 1
+p31_nv | tiles | planet | 123 px moved (0.006 %); columns left 0..17 right 2027..2047 of 2048; inside columns 24..2023: 0 px; max change 12
+p31_nvsky | tiles | planet | 50676 px moved (2.416 %); columns left 0..146 right 1938..2047 of 2048; inside columns 24..2023: 28980 px; max change 71
+p31_sat | tiles | planet | 19 px moved (0.001 %); columns left 0..1 right 2046..2047 of 2048; inside columns 24..2023: 0 px; max change 1
+p3303_antique | tiles | planet | 210 px moved (0.010 %); columns left 0..21 right 2027..2047 of 2048; inside columns 24..2023: 0 px; max change 2
+p3303_nv | tiles | planet | 174 px moved (0.008 %); columns left 0..19 right 2028..2047 of 2048; inside columns 24..2023: 0 px; max change 11
+p3303_nvsky | tiles | planet | 36293 px moved (1.731 %); columns left 0..121 right 1901..2047 of 2048; inside columns 24..2023: 25131 px; max change 49
+p3303_sat | tiles | planet | 118 px moved (0.006 %); columns left 0..18 right 2026..2047 of 2048; inside columns 24..2023: 0 px; max change 2
+p98765_antique | tiles | planet | 144 px moved (0.007 %); columns left 0..20 right 2029..2047 of 2048; inside columns 24..2023: 0 px; max change 1
+p98765_nv | tiles | planet | 102 px moved (0.005 %); columns left 0..17 right 2026..2047 of 2048; inside columns 24..2023: 0 px; max change 4
+p98765_nvsky | tiles | planet | 8870 px moved (0.423 %); columns left 0..138 right 1903..2047 of 2048; inside columns 24..2023: 3568 px; max change 53
+p98765_sat | tiles | planet | 46 px moved (0.002 %); columns left 0..12 right 2031..2047 of 2048; inside columns 24..2023: 0 px; max change 1
+r150_antique | tiles | region | IDENTICAL
+r150_nv | tiles | region | IDENTICAL
+r150_nvsky | tiles | region | IDENTICAL
+r150_sat | tiles | region | IDENTICAL
+r3200_antique | tiles | region | IDENTICAL
+r3200_nv | tiles | region | IDENTICAL
+r3200_nvsky | tiles | region | IDENTICAL
+r3200_sat | tiles | region | IDENTICAL
+r800_antique | tiles | region | IDENTICAL
+r800_nv | tiles | region | IDENTICAL
+r800_nvsky | tiles | region | IDENTICAL
+r800_sat | tiles | region | IDENTICAL
+
+== new library: raster against tiles (tiles averaged down to the raster's size), mean abs RGB difference per column band
+p1777_antique: raster-vs-tiles mean |d| outer 4 left 3.00, outer 4 right 3.11, middle 4.31
+      seam col0 vs colW-1 |d|: base 9.48 new 9.48; typical neighbour step 2.84
+p1777_nv: raster-vs-tiles mean |d| outer 4 left 2.77, outer 4 right 2.91, middle 4.81
+      seam col0 vs colW-1 |d|: base 5.82 new 5.82; typical neighbour step 2.22
+p1777_nvsky: raster-vs-tiles mean |d| outer 4 left 2.52, outer 4 right 2.60, middle 4.44
+      seam col0 vs colW-1 |d|: base 10.09 new 5.98; typical neighbour step 2.30
+p1777_sat: raster-vs-tiles mean |d| outer 4 left 2.14, outer 4 right 2.26, middle 4.29
+      seam col0 vs colW-1 |d|: base 4.06 new 4.05; typical neighbour step 2.15
+p20261_antique: raster-vs-tiles mean |d| outer 4 left 5.90, outer 4 right 4.42, middle 4.99
+      seam col0 vs colW-1 |d|: base 12.15 new 12.18; typical neighbour step 3.30
+p20261_nv: raster-vs-tiles mean |d| outer 4 left 5.91, outer 4 right 4.54, middle 5.56
+      seam col0 vs colW-1 |d|: base 11.30 new 9.93; typical neighbour step 2.66
+p20261_nvsky: raster-vs-tiles mean |d| outer 4 left 4.61, outer 4 right 3.34, middle 4.99
+      seam col0 vs colW-1 |d|: base 23.88 new 9.39; typical neighbour step 2.82
+p20261_sat: raster-vs-tiles mean |d| outer 4 left 6.08, outer 4 right 4.13, middle 4.76
+      seam col0 vs colW-1 |d|: base 10.73 new 10.57; typical neighbour step 2.78
+p31_antique: raster-vs-tiles mean |d| outer 4 left 1.97, outer 4 right 1.99, middle 4.89
+      seam col0 vs colW-1 |d|: base 11.34 new 11.34; typical neighbour step 2.96
+p31_nv: raster-vs-tiles mean |d| outer 4 left 1.91, outer 4 right 1.96, middle 5.54
+      seam col0 vs colW-1 |d|: base 7.53 new 7.49; typical neighbour step 2.34
+p31_nvsky: raster-vs-tiles mean |d| outer 4 left 1.84, outer 4 right 1.67, middle 5.09
+      seam col0 vs colW-1 |d|: base 15.97 new 7.17; typical neighbour step 2.47
+p31_sat: raster-vs-tiles mean |d| outer 4 left 1.83, outer 4 right 1.84, middle 4.55
+      seam col0 vs colW-1 |d|: base 5.32 new 5.32; typical neighbour step 2.47
+p3303_antique: raster-vs-tiles mean |d| outer 4 left 1.22, outer 4 right 1.04, middle 4.93
+      seam col0 vs colW-1 |d|: base 12.72 new 12.73; typical neighbour step 2.93
+p3303_nv: raster-vs-tiles mean |d| outer 4 left 1.10, outer 4 right 0.96, middle 5.51
+      seam col0 vs colW-1 |d|: base 7.00 new 6.98; typical neighbour step 2.36
+p3303_nvsky: raster-vs-tiles mean |d| outer 4 left 1.04, outer 4 right 0.93, middle 5.33
+      seam col0 vs colW-1 |d|: base 8.86 new 6.81; typical neighbour step 2.41
+p3303_sat: raster-vs-tiles mean |d| outer 4 left 1.33, outer 4 right 1.22, middle 4.60
+      seam col0 vs colW-1 |d|: base 3.60 new 3.60; typical neighbour step 2.36
+p98765_antique: raster-vs-tiles mean |d| outer 4 left 1.51, outer 4 right 1.39, middle 3.34
+      seam col0 vs colW-1 |d|: base 11.92 new 11.92; typical neighbour step 3.16
+p98765_nv: raster-vs-tiles mean |d| outer 4 left 1.51, outer 4 right 1.40, middle 3.68
+      seam col0 vs colW-1 |d|: base 6.66 new 6.65; typical neighbour step 2.61
+p98765_nvsky: raster-vs-tiles mean |d| outer 4 left 1.47, outer 4 right 1.37, middle 3.34
+      seam col0 vs colW-1 |d|: base 6.75 new 6.58; typical neighbour step 2.74
+p98765_sat: raster-vs-tiles mean |d| outer 4 left 1.52, outer 4 right 1.45, middle 3.60
+      seam col0 vs colW-1 |d|: base 3.17 new 3.17; typical neighbour step 2.79

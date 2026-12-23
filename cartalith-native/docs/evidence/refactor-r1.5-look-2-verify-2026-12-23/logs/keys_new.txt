@@ -1,0 +1,412 @@
+BASE key 278 pic 783bd5202893/0a2c5d3a9566 params 205
+neither|basin_routing|true -> false|
+  NOTE restore: key differs after writing every original back (basin_routing)
+neither|carve_rivers|true -> false|
+  NOTE restore: key differs after writing every original back (carve_rivers)
+key only|civ.bank_sites|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.bank_sites)
+key only|civ.base_ag_tech|1 -> 2|key moved
+  NOTE restore: key differs after writing every original back (civ.base_ag_tech)
+key only|civ.biome_k|false -> true|key moved
+  NOTE restore: key differs after writing every original back (civ.biome_k)
+key only|civ.border_friction|0.6 -> 0.8|key moved
+  NOTE restore: key differs after writing every original back (civ.border_friction)
+neither|civ.city_states|true -> false|
+  NOTE restore: key differs after writing every original back (civ.city_states)
+key only|civ.factions|6 -> 7|key moved
+  NOTE restore: key differs after writing every original back (civ.factions)
+key only|civ.fixed_counts|false -> true|key moved
+  NOTE restore: key differs after writing every original back (civ.fixed_counts)
+key only|civ.founding_year|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.founding_year)
+neither|civ.garrison_exposure_scale|1.0 -> 2.0|
+  NOTE restore: key differs after writing every original back (civ.garrison_exposure_scale)
+key only|civ.harbour_box|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.harbour_box)
+key only|civ.jp_hull_pax_io|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.jp_hull_pax_io)
+key only|civ.jp_hull_table_io|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.jp_hull_table_io)
+key only|civ.jp_river_current_im|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.jp_river_current_im)
+key only|civ.jp_river_reading_ki|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.jp_river_reading_ki)
+key only|civ.junction_settlements|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.junction_settlements)
+neither|civ.loose_garrisons|true -> false|
+  NOTE restore: key differs after writing every original back (civ.loose_garrisons)
+key only|civ.map_crossings|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.map_crossings)
+key only|civ.map_rivers|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.map_rivers)
+key only|civ.merge_ways|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.merge_ways)
+key only|civ.metropolis|false -> true|key moved
+  NOTE restore: key differs after writing every original back (civ.metropolis)
+key only|civ.n_capital|0 -> 1|key moved
+  NOTE restore: key differs after writing every original back (civ.n_capital)
+key only|civ.n_city|0 -> 1|key moved
+  NOTE restore: key differs after writing every original back (civ.n_city)
+key only|civ.n_hamlet|0 -> 1|key moved
+  NOTE restore: key differs after writing every original back (civ.n_hamlet)
+key only|civ.n_town|0 -> 1|key moved
+  NOTE restore: key differs after writing every original back (civ.n_town)
+key only|civ.n_village|0 -> 1|key moved
+  NOTE restore: key differs after writing every original back (civ.n_village)
+key only|civ.planner_dominant_biome|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.planner_dominant_biome)
+key only|civ.port_reach|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.port_reach)
+key only|civ.port_shore|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.port_shore)
+key only|civ.recovery_phase|0 -> 1|key moved
+  NOTE restore: key differs after writing every original back (civ.recovery_phase)
+key only|civ.river_front|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.river_front)
+key only|civ.river_ports|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.river_ports)
+key only|civ.sea_lanes|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.sea_lanes)
+key only|civ.seed_suppress_div|22.0 -> 32.4|key moved
+  NOTE restore: key differs after writing every original back (civ.seed_suppress_div)
+key only|civ.seed_thresh|0.42 -> 0.56|key moved
+  NOTE restore: key differs after writing every original back (civ.seed_thresh)
+key only|civ.site_map_terms|true -> false|key moved
+  NOTE restore: key differs after writing every original back (civ.site_map_terms)
+key only|civ.villages|false -> true|key moved
+  NOTE restore: key differs after writing every original back (civ.villages)
+key only|climate.albedo_k|0.0 -> 0.2|key moved
+  NOTE restore: key differs after writing every original back (climate.albedo_k)
+key only|climate.bulk_evap|true -> false|key moved
+  NOTE restore: key differs after writing every original back (climate.bulk_evap)
+key only|climate.current_k|1.0 -> 1.6|key moved
+  NOTE restore: key differs after writing every original back (climate.current_k)
+key only|climate.currents|true -> false|key moved
+  NOTE restore: key differs after writing every original back (climate.currents)
+key only|climate.equator_temp|30.0 -> 39.0|key moved
+  NOTE restore: key differs after writing every original back (climate.equator_temp)
+key only|climate.evap|0.12 -> 0.18|key moved
+  NOTE restore: key differs after writing every original back (climate.evap)
+key+pic|climate.lapse_rate|6.5 -> 8.9|key moved
+  NOTE restore: key differs after writing every original back (climate.lapse_rate)
+key only|climate.lat_n|55.0 -> 19.0|key moved
+  NOTE restore: key differs after writing every original back (climate.lat_n)
+key only|climate.lat_s|5.0 -> 41.0|key moved
+  NOTE restore: key differs after writing every original back (climate.lat_s)
+key only|climate.ocean|1.0 -> 1.4|key moved
+  NOTE restore: key differs after writing every original back (climate.ocean)
+key only|climate.ocean_hum|1.0 -> 1.4|key moved
+  NOTE restore: key differs after writing every original back (climate.ocean_hum)
+key only|climate.pole_temp|-25.0 -> -13.0|key moved
+  NOTE restore: key differs after writing every original back (climate.pole_temp)
+key only|climate.press_k|0.6 -> 0.9|key moved
+  NOTE restore: key differs after writing every original back (climate.press_k)
+key only|climate.rain_bspline|true -> false|key moved
+  NOTE restore: key differs after writing every original back (climate.rain_bspline)
+key only|climate.rain_dep|0.35 -> 0.55|key moved
+  NOTE restore: key differs after writing every original back (climate.rain_dep)
+key only|climate.rain_k|1.0 -> 1.4|key moved
+  NOTE restore: key differs after writing every original back (climate.rain_k)
+key only|climate.terrain_wind_deflection|true -> false|key moved
+  NOTE restore: key differs after writing every original back (climate.terrain_wind_deflection)
+key only|climate.w_iters|70 -> 75|key moved
+  NOTE restore: key differs after writing every original back (climate.w_iters)
+key only|climate.wind_dir_deg|0.0 -> 72.0|key moved
+  NOTE restore: key differs after writing every original back (climate.wind_dir_deg)
+key only|climate.wind_manual|false -> true|key moved
+  NOTE restore: key differs after writing every original back (climate.wind_manual)
+key only|climate.zonal_k|0.5 -> 0.8|key moved
+  NOTE restore: key differs after writing every original back (climate.zonal_k)
+neither|crater.age|0.5 -> 0.7|
+  NOTE restore: key differs after writing every original back (crater.age)
+neither|crater.count|100 -> 102|
+  NOTE restore: key differs after writing every original back (crater.count)
+neither|crater.own_age|true -> false|
+  NOTE restore: key differs after writing every original back (crater.own_age)
+neither|crater.physical_model|true -> false|
+  NOTE restore: key differs after writing every original back (crater.physical_model)
+neither|crater.surface_age_myr|100.0 -> 900.0|
+  NOTE restore: key differs after writing every original back (crater.surface_age_myr)
+neither|gen.causal_tail|true -> false|
+  NOTE restore: key differs after writing every original back (gen.causal_tail)
+neither|gen.largest_sea_open|true -> false|
+  NOTE restore: key differs after writing every original back (gen.largest_sea_open)
+neither|gen.seam_fit|true -> false|
+  NOTE restore: key differs after writing every original back (gen.seam_fit)
+neither|geo.age|1.0 -> 1.75|
+  NOTE restore: key differs after writing every original back (geo.age)
+neither|geology_carve|true -> false|
+  NOTE restore: key differs after writing every original back (geology_carve)
+neither|geology_karst|true -> false|
+  NOTE restore: key differs after writing every original back (geology_karst)
+neither|geology_model|true -> false|
+  NOTE restore: key differs after writing every original back (geology_model)
+key+pic|geology_processes|false -> true|key moved
+  NOTE restore: key differs after writing every original back (geology_processes)
+key+pic|glacier_ela_draw|true -> false|key moved
+  NOTE restore: key differs after writing every original back (glacier_ela_draw)
+neither|hypsometry_climate|false -> true|
+  NOTE restore: key differs after writing every original back (hypsometry_climate)
+neither|hypsometry_earth|true -> false|
+  NOTE restore: key differs after writing every original back (hypsometry_earth)
+neither|hypsometry_ii|true -> false|
+  NOTE restore: key differs after writing every original back (hypsometry_ii)
+neither|hypsometry_il|true -> false|
+  NOTE restore: key differs after writing every original back (hypsometry_il)
+neither|hypsometry_ki|true -> false|
+  NOTE restore: key differs after writing every original back (hypsometry_ki)
+neither|hypsometry_kq|true -> false|
+  NOTE restore: key differs after writing every original back (hypsometry_kq)
+neither|improved_agrarian_levy|true -> false|
+  NOTE restore: key differs after writing every original back (improved_agrarian_levy)
+key only|integrate_drainage|true -> false|key moved
+  NOTE restore: key differs after writing every original back (integrate_drainage)
+neither|labels_follow_lines|true -> false|
+  NOTE restore: key differs after writing every original back (labels_follow_lines)
+key+pic|lake_balance|true -> false|key moved
+  NOTE restore: key differs after writing every original back (lake_balance)
+key+pic|lake_inflow_fill|true -> false|key moved
+  NOTE restore: key differs after writing every original back (lake_inflow_fill)
+neither|landmark_cultural_kinds|true -> false|
+  NOTE restore: key differs after writing every original back (landmark_cultural_kinds)
+neither|landmark_pilgrim_belief|true -> false|
+  NOTE restore: key differs after writing every original back (landmark_pilgrim_belief)
+neither|name_unnamed_kinds|true -> false|
+  NOTE restore: key differs after writing every original back (name_unnamed_kinds)
+neither|passes.coastal|false -> true|
+  NOTE restore: key differs after writing every original back (passes.coastal)
+neither|passes.coastal_passes|4 -> 5|
+  NOTE restore: key differs after writing every original back (passes.coastal_passes)
+neither|passes.diffuse_d|0.15 -> 0.1896|
+  NOTE restore: key differs after writing every original back (passes.diffuse_d)
+neither|passes.diffuse_passes|6 -> 7|
+  NOTE restore: key differs after writing every original back (passes.diffuse_passes)
+neither|passes.estuary_depth|0.08 -> 0.12|
+  NOTE restore: key differs after writing every original back (passes.estuary_depth)
+neither|passes.evolve_cycles|0 -> 1|
+  NOTE restore: key differs after writing every original back (passes.evolve_cycles)
+neither|passes.glacial|true -> false|
+  NOTE restore: key differs after writing every original back (passes.glacial)
+neither|passes.glacial_ela|true -> false|
+  NOTE restore: key differs after writing every original back (passes.glacial_ela)
+neither|passes.glacial_kg|0.15 -> 0.348|
+  NOTE restore: key differs after writing every original back (passes.glacial_kg)
+neither|passes.glacial_mg|0.4 -> 0.8|
+  NOTE restore: key differs after writing every original back (passes.glacial_mg)
+neither|passes.glacial_passes|8 -> 9|
+  NOTE restore: key differs after writing every original back (passes.glacial_passes)
+key only|passes.glacial_snowline|0.65 -> 0.85|key moved
+  NOTE restore: key differs after writing every original back (passes.glacial_snowline)
+neither|passes.glacial_u_factor|0.6 -> 0.8|
+  NOTE restore: key differs after writing every original back (passes.glacial_u_factor)
+neither|passes.hillslope|false -> true|
+  NOTE restore: key differs after writing every original back (passes.hillslope)
+neither|passes.marsh_band|0.03 -> 0.05|
+  NOTE restore: key differs after writing every original back (passes.marsh_band)
+neither|passes.sediment_capacity|6.0 -> 10.0|
+  NOTE restore: key differs after writing every original back (passes.sediment_capacity)
+neither|passes.sediment_fill|false -> true|
+  NOTE restore: key differs after writing every original back (passes.sediment_fill)
+neither|passes.tidal_flats|false -> true|
+  NOTE restore: key differs after writing every original back (passes.tidal_flats)
+neither|passes.tidal_k|0.45 -> 0.65|
+  NOTE restore: key differs after writing every original back (passes.tidal_k)
+neither|passes.velo_iters|60 -> 61|
+  NOTE restore: key differs after writing every original back (passes.velo_iters)
+neither|passes.velo_meander|0.6 -> 0.8|
+  NOTE restore: key differs after writing every original back (passes.velo_meander)
+neither|passes.velo_strength|0.5 -> 0.7|
+  NOTE restore: key differs after writing every original back (passes.velo_strength)
+neither|passes.velocity|false -> true|
+  NOTE restore: key differs after writing every original back (passes.velocity)
+neither|passes.wave_str|0.5 -> 0.7|
+  NOTE restore: key differs after writing every original back (passes.wave_str)
+neither|peak_auto|true -> false|
+  NOTE restore: key differs after writing every original back (peak_auto)
+neither|peak_earth|true -> false|
+  NOTE restore: key differs after writing every original back (peak_earth)
+key+pic|peak_m|5650.99637051295 -> 11650.796370513|key moved
+  NOTE restore: key differs after writing every original back (peak_m)
+key only|planet.axial_tilt_deg|23.4 -> 32.4|key moved
+  NOTE restore: key differs after writing every original back (planet.axial_tilt_deg)
+key+pic|planet.g|1.0 -> 1.44|key moved
+  NOTE restore: key differs after writing every original back (planet.g)
+key only|planet.rotation_hours|24.0 -> 42.0|key moved
+  NOTE restore: key differs after writing every original back (planet.rotation_hours)
+neither|relief_model|false -> true|
+  NOTE restore: key differs after writing every original back (relief_model)
+key only|river_density|1.0 -> 1.54|key moved
+  NOTE restore: key differs after writing every original back (river_density)
+neither|rough_routing|true -> false|
+  NOTE restore: key differs after writing every original back (rough_routing)
+neither|sea_level|0.42 -> 0.62|
+  NOTE restore: key differs after writing every original back (sea_level)
+neither|stream.climate_k|0.5 -> 0.7|
+  NOTE restore: key differs after writing every original back (stream.climate_k)
+neither|stream.deposit|0.3 -> 0.5|
+  NOTE restore: key differs after writing every original back (stream.deposit)
+neither|stream.iters|15 -> 16|
+  NOTE restore: key differs after writing every original back (stream.iters)
+neither|stream.k|0.012 -> 0.018|
+  NOTE restore: key differs after writing every original back (stream.k)
+neither|stream.uplift|0.0 -> 0.08|
+  NOTE restore: key differs after writing every original back (stream.uplift)
+neither|tect.age_inf|0.6 -> 0.8|
+  NOTE restore: key differs after writing every original back (tect.age_inf)
+neither|tect.alpha|0.85 -> 1.09|
+  NOTE restore: key differs after writing every original back (tect.alpha)
+neither|tect.belt_causal|true -> false|
+  NOTE restore: key differs after writing every original back (tect.belt_causal)
+neither|tect.belt_folds|true -> false|
+  NOTE restore: key differs after writing every original back (tect.belt_folds)
+neither|tect.belt_rock|true -> false|
+  NOTE restore: key differs after writing every original back (tect.belt_rock)
+neither|tect.belt_sheets|true -> false|
+  NOTE restore: key differs after writing every original back (tect.belt_sheets)
+neither|tect.belt_zones|true -> false|
+  NOTE restore: key differs after writing every original back (tect.belt_zones)
+neither|tect.beta|0.22 -> 0.34|
+  NOTE restore: key differs after writing every original back (tect.beta)
+neither|tect.blur_r|18.0 -> 26.0|
+  NOTE restore: key differs after writing every original back (tect.blur_r)
+neither|tect.boundary_crossing_number|true -> false|
+  NOTE restore: key differs after writing every original back (tect.boundary_crossing_number)
+neither|tect.dynamic_lithology|false -> true|
+  NOTE restore: key differs after writing every original back (tect.dynamic_lithology)
+neither|tect.flexure|0.2 -> 0.272|
+  NOTE restore: key differs after writing every original back (tect.flexure)
+neither|tect.hetero|0.08 -> 0.112|
+  NOTE restore: key differs after writing every original back (tect.hetero)
+neither|tect.high_ceiling|true -> false|
+  NOTE restore: key differs after writing every original back (tect.high_ceiling)
+neither|tect.lloyd|2 -> 3|
+  NOTE restore: key differs after writing every original back (tect.lloyd)
+neither|tect.narrow_plate_base_blur|true -> false|
+  NOTE restore: key differs after writing every original back (tect.narrow_plate_base_blur)
+neither|tect.orogen_gully_irregular|true -> false|
+  NOTE restore: key differs after writing every original back (tect.orogen_gully_irregular)
+neither|tect.orogen_relief|true -> false|
+  NOTE restore: key differs after writing every original back (tect.orogen_relief)
+neither|tect.planet_window|true -> false|
+  NOTE restore: key differs after writing every original back (tect.planet_window)
+neither|tect.plates|14 -> 15|
+  NOTE restore: key differs after writing every original back (tect.plates)
+neither|tect.resist|0.5 -> 0.7|
+  NOTE restore: key differs after writing every original back (tect.resist)
+neither|tect.ridged|true -> false|
+  NOTE restore: key differs after writing every original back (tect.ridged)
+neither|tect.vel|1.0 -> 1.4|
+  NOTE restore: key differs after writing every original back (tect.vel)
+neither|tect.warp|0.45 -> 0.65|
+  NOTE restore: key differs after writing every original back (tect.warp)
+neither|urban_burgage|false -> true|
+  NOTE restore: key differs after writing every original back (urban_burgage)
+neither|urban_coarse_terrace|true -> false|
+  NOTE restore: key differs after writing every original back (urban_coarse_terrace)
+neither|urban_coast_any_sea|true -> false|
+  NOTE restore: key differs after writing every original back (urban_coast_any_sea)
+neither|urban_coastal_setback|true -> false|
+  NOTE restore: key differs after writing every original back (urban_coastal_setback)
+neither|urban_floodplain_setback|true -> false|
+  NOTE restore: key differs after writing every original back (urban_floodplain_setback)
+neither|urban_growth_water_widen|true -> false|
+  NOTE restore: key differs after writing every original back (urban_growth_water_widen)
+neither|urban_harbour_front|true -> false|
+  NOTE restore: key differs after writing every original back (urban_harbour_front)
+neither|urban_harbour_reach|true -> false|
+  NOTE restore: key differs after writing every original back (urban_harbour_reach)
+neither|urban_junction_nearest|true -> false|
+  NOTE restore: key differs after writing every original back (urban_junction_nearest)
+neither|urban_landing|true -> false|
+  NOTE restore: key differs after writing every original back (urban_landing)
+neither|urban_market_road_bank|true -> false|
+  NOTE restore: key differs after writing every original back (urban_market_road_bank)
+neither|urban_market_scale|true -> false|
+  NOTE restore: key differs after writing every original back (urban_market_scale)
+neither|urban_parallel_streets|true -> false|
+  NOTE restore: key differs after writing every original back (urban_parallel_streets)
+neither|urban_port_near_market|true -> false|
+  NOTE restore: key differs after writing every original back (urban_port_near_market)
+neither|urban_river_kind_map|true -> false|
+  NOTE restore: key differs after writing every original back (urban_river_kind_map)
+neither|urban_river_smooth|true -> false|
+  NOTE restore: key differs after writing every original back (urban_river_smooth)
+neither|urban_river_stretch|true -> false|
+  NOTE restore: key differs after writing every original back (urban_river_stretch)
+neither|urban_riverbank|true -> false|
+  NOTE restore: key differs after writing every original back (urban_riverbank)
+neither|urban_sea_quay|true -> false|
+  NOTE restore: key differs after writing every original back (urban_sea_quay)
+neither|urban_sheltered_surge|true -> false|
+  NOTE restore: key differs after writing every original back (urban_sheltered_surge)
+neither|urban_snap_inputs|true -> false|
+  NOTE restore: key differs after writing every original back (urban_snap_inputs)
+neither|urban_street_village|true -> false|
+  NOTE restore: key differs after writing every original back (urban_street_village)
+neither|urban_town_bridge_search|true -> false|
+  NOTE restore: key differs after writing every original back (urban_town_bridge_search)
+neither|urban_wall_hug|true -> false|
+  NOTE restore: key differs after writing every original back (urban_wall_hug)
+neither|urban_water_cuts|true -> false|
+  NOTE restore: key differs after writing every original back (urban_water_cuts)
+neither|urban_water_edges|true -> false|
+  NOTE restore: key differs after writing every original back (urban_water_edges)
+neither|use_gpu|false -> true|
+  NOTE restore: key differs after writing every original back (use_gpu)
+neither|volc.age|0.4 -> 0.6|
+  NOTE restore: key differs after writing every original back (volc.age)
+neither|volc.age_weathering|true -> false|
+  NOTE restore: key differs after writing every original back (volc.age_weathering)
+neither|volc.cinder_floor_cull|true -> false|
+  NOTE restore: key differs after writing every original back (volc.cinder_floor_cull)
+neither|volc.cinder_grid_law|true -> false|
+  NOTE restore: key differs after writing every original back (volc.cinder_grid_law)
+neither|volc.count|20 -> 21|
+  NOTE restore: key differs after writing every original back (volc.count)
+neither|volc.dry_active_craters|true -> false|
+  NOTE restore: key differs after writing every original back (volc.dry_active_craters)
+neither|volc.edifice_model|true -> false|
+  NOTE restore: key differs after writing every original back (volc.edifice_model)
+neither|volc.exclude_transform|true -> false|
+  NOTE restore: key differs after writing every original back (volc.exclude_transform)
+neither|volc.fill_edifice_pits|true -> false|
+  NOTE restore: key differs after writing every original back (volc.fill_edifice_pits)
+neither|volc.gully_by_kind|false -> true|
+  NOTE restore: key differs after writing every original back (volc.gully_by_kind)
+neither|volc.kind_caldera|true -> false|
+  NOTE restore: key differs after writing every original back (volc.kind_caldera)
+neither|volc.kind_dome|true -> false|
+  NOTE restore: key differs after writing every original back (volc.kind_dome)
+neither|volc.kind_flood_basalt|true -> false|
+  NOTE restore: key differs after writing every original back (volc.kind_flood_basalt)
+neither|volc.kind_maar|true -> false|
+  NOTE restore: key differs after writing every original back (volc.kind_maar)
+neither|volc.kind_supervolcano|true -> false|
+  NOTE restore: key differs after writing every original back (volc.kind_supervolcano)
+neither|volc.lava_bench|true -> false|
+  NOTE restore: key differs after writing every original back (volc.lava_bench)
+neither|volc.maar_water_sites|true -> false|
+  NOTE restore: key differs after writing every original back (volc.maar_water_sites)
+neither|volc.morphometry|true -> false|
+  NOTE restore: key differs after writing every original back (volc.morphometry)
+neither|volc.provinces|true -> false|
+  NOTE restore: key differs after writing every original back (volc.provinces)
+neither|volc.super_scalloped_rim|true -> false|
+  NOTE restore: key differs after writing every original back (volc.super_scalloped_rim)
+neither|world|false -> true|
+  NOTE restore: key differs after writing every original back (world)
+neither|world_structure.continentality|0.3 -> 0.478|
+  NOTE restore: key differs after writing every original back (world_structure.continentality)
+neither|world_structure.enabled|false -> true|
+  NOTE restore: key differs after writing every original back (world_structure.enabled)
+neither|world_structure.fragmentation|0.5 -> 0.7|
+  NOTE restore: key differs after writing every original back (world_structure.fragmentation)
+neither|world_structure.hotspot_density|0.2 -> 0.4|
+  NOTE restore: key differs after writing every original back (world_structure.hotspot_density)
+neither|world_structure.ocean_depth|0.6 -> 0.8|
+  NOTE restore: key differs after writing every original back (world_structure.ocean_depth)
+neither|world_structure.tectonic_energy|0.6 -> 0.8|
+  NOTE restore: key differs after writing every original back (world_structure.tectonic_energy)
+neither|ws_tect_editable|true -> false|
+  NOTE restore: key differs after writing every original back (ws_tect_editable)
+COUNTS {"key only":58,"key+pic":7,"neither":140,"pic only (STALE)":0,"refused":0}

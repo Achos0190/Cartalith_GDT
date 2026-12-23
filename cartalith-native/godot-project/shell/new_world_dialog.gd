@@ -620,6 +620,8 @@ func setup(b: EngineBridge) -> void:
 		## It scrolls only where the main window is too low for it: on a 1280 x 800 tablet it lay 31 px over the button row.
 		var left_scroll := ScrollContainer.new()
 		left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		left_scroll.follow_focus = true   # Tab brings the field it reaches into view, in both columns
+		scroll.follow_focus = true
 		left_scroll.add_theme_stylebox_override("panel", DccTheme.empty())
 		left_scroll.add_child(left)
 		cols.add_child(left_scroll)

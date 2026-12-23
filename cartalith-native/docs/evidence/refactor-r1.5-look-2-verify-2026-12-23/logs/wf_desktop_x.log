@@ -1,0 +1,659 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards balanced)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 1b75b6de032b
+ERROR: Couldn't open directory at path "C:/cw/lk2v/scr/wf_desktop_x/appdata/Godot/app_userdata/Cartalith lk2v/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1062)
+       [3] _refresh (res://shell/open_project_dialog.gd:1023)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5751)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2961)
+CLOSEBTN form: touch=false phone=false window=(1600, 900)
+CLOSEBTN ok    CONTROL: the start screen is up
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.1 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.6 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 218 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 572 ms on the main thread
+CLOSEBTN ok    CONTROL: there is a world
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+MEAS dark, Share project [Save project as] size (760, 640) needs (526.0, 328.0) at (420, 130)
+CLOSEBTN ok    dark, Share project [Save project as]: its content fits  -- (526.0, 328.0) in (760, 640)
+CLOSEBTN ok    dark, Share project [Save project as]: on the screen  -- (420, 130) (760, 640)
+CLOSEBTN ok    dark, Share project [Save project as]: nothing covers its frame  -- {  } of (760, 640), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Heightmaps   PNG [⧉ DATA MANAGER] size (1600, 864) needs (943.0, 164.0) at (0, 36)
+CLOSEBTN ok    dark, Heightmaps   PNG [⧉ DATA MANAGER]: its content fits  -- (943.0, 164.0) in (1600, 864)
+CLOSEBTN ok    dark, Heightmaps   PNG [⧉ DATA MANAGER]: on the screen  -- (0, 36) (1600, 864)
+MEAS dark, Player map [Export map image · Player map] size (620, 600) needs (399.0, 68.0) at (490, 150)
+CLOSEBTN ok    dark, Player map [Export map image · Player map]: its content fits  -- (399.0, 68.0) in (620, 600)
+CLOSEBTN ok    dark, Player map [Export map image · Player map]: @Button@12001 is not cut off  -- [P: (275.0, 565.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (620.0, 600.0)]
+CLOSEBTN ok    dark, Player map [Export map image · Player map]: on the screen  -- (490, 150) (620, 600)
+CLOSEBTN ok    dark, Player map [Export map image · Player map]: nothing covers its frame  -- {  } of (620, 600), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 218 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+MEAS dark, Search [Search] size (440, 480) needs (230.0, 188.0) at (580, 210)
+CLOSEBTN ok    dark, Search [Search]: its content fits  -- (230.0, 188.0) in (440, 480)
+CLOSEBTN ok    dark, Search [Search]: @Button@12498 is not cut off  -- [P: (194.0, 445.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (440.0, 480.0)]
+CLOSEBTN ok    dark, Search [Search]: on the screen  -- (580, 210) (440, 480)
+CLOSEBTN ok    dark, Search [Search]: nothing covers its frame  -- {  } of (440, 480), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, ⧉ Asset library [⧉ ASSET LIBRARY] size (1600, 864) needs (1403.0, 169.0) at (0, 36)
+CLOSEBTN ok    dark, ⧉ Asset library [⧉ ASSET LIBRARY]: its content fits  -- (1403.0, 169.0) in (1600, 864)
+CLOSEBTN ok    dark, ⧉ Asset library [⧉ ASSET LIBRARY]: on the screen  -- (0, 36) (1600, 864)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@1199, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@899
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] _open_slicer (res://shell/asset_library_window.gd:5579)
+       [1] open (res://shell/asset_library_window.gd:1478)
+       [2] open_asset_library (res://shell/app.gd:7826)
+       [3] _on_assets (res://shell/menus.gd:3241)
+       [4] _fire (res://shell/command_index.gd:735)
+       [5] _walk (res://_window_frame_probe.gd:57)
+       [6] _each (res://_window_frame_probe.gd:81)
+       [7] _put_away (res://_closebutton_probe.gd:284)
+       [8] _frames (res://_closebutton_probe.gd:68)
+MEAS dark, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER] size (760, 575) needs (465.0, 575.0) at (420, 163)
+CLOSEBTN ok    dark, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: its content fits  -- (465.0, 575.0) in (760, 575)
+CLOSEBTN ok    dark, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: on the screen  -- (420, 163) (760, 575)
+CLOSEBTN ok    dark, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: nothing covers its frame  -- {  } of (760, 575), frame (0.1635, 0.1671, 0.1706, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.1647, 0.1686, 0.1686, 1.0)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@12917, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@899
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] present (res://shell/popout_host.gd:647)
+       [1] _spawn (res://shell/browse_dialog.gd:460)
+       [2] choose_file (res://shell/browse_dialog.gd:155)
+       [3] open_pack_in_library_picker (res://shell/app.gd:7511)
+       [4] _on_assets (res://shell/menus.gd:3235)
+       [5] _fire (res://shell/command_index.gd:735)
+       [6] _walk (res://_window_frame_probe.gd:57)
+       [7] _each (res://_window_frame_probe.gd:81)
+       [8] _put_away (res://_closebutton_probe.gd:284)
+       [9] _frames (res://_closebutton_probe.gd:68)
+MEAS dark, Open pack in library [Open pack in library] size (760, 640) needs (277.0, 291.0) at (420, 130)
+CLOSEBTN ok    dark, Open pack in library [Open pack in library]: its content fits  -- (277.0, 291.0) in (760, 640)
+CLOSEBTN ok    dark, Open pack in library [Open pack in library]: on the screen  -- (420, 130) (760, 640)
+CLOSEBTN ok    dark, Open pack in library [Open pack in library]: nothing covers its frame  -- {  } of (760, 640), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Pack report [Pack report · 3 findings] size (482, 292) needs (482.0, 292.0) at (559, 304)
+CLOSEBTN ok    dark, Pack report [Pack report · 3 findings]: its content fits  -- (482.0, 292.0) in (482, 292)
+CLOSEBTN ok    dark, Pack report [Pack report · 3 findings]: on the screen  -- (559, 304) (482, 292)
+CLOSEBTN ok    dark, Pack report [Pack report · 3 findings]: nothing covers its frame  -- {  } of (482, 292), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.1333, 0.1333, 0.1333, 1.0)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@13156, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@899
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] present (res://shell/popout_host.gd:647)
+       [1] _spawn (res://shell/browse_dialog.gd:460)
+       [2] choose_file (res://shell/browse_dialog.gd:155)
+       [3] open_pack_compare_picker (res://shell/app.gd:7550)
+       [4] _on_assets (res://shell/menus.gd:3238)
+       [5] _fire (res://shell/command_index.gd:735)
+       [6] _walk (res://_window_frame_probe.gd:57)
+       [7] _each (res://_window_frame_probe.gd:81)
+       [8] _put_away (res://_closebutton_probe.gd:284)
+       [9] _frames (res://_closebutton_probe.gd:68)
+MEAS dark, Compare pack with library [Compare pack with library] size (760, 640) needs (321.0, 291.0) at (420, 130)
+CLOSEBTN ok    dark, Compare pack with library [Compare pack with library]: its content fits  -- (321.0, 291.0) in (760, 640)
+CLOSEBTN ok    dark, Compare pack with library [Compare pack with library]: on the screen  -- (420, 130) (760, 640)
+CLOSEBTN ok    dark, Compare pack with library [Compare pack with library]: nothing covers its frame  -- {  } of (760, 640), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Pack metadata [Pack metadata] size (380, 249) needs (202.0, 234.0) at (610, 325)
+CLOSEBTN ok    dark, Pack metadata [Pack metadata]: its content fits  -- (202.0, 234.0) in (380, 249)
+CLOSEBTN ok    dark, Pack metadata [Pack metadata]: @Button@13346 is not cut off  -- [P: (91.0, 214.0), S: (48.0, 29.0)] in [P: (0.0, 0.0), S: (380.0, 249.0)]
+CLOSEBTN ok    dark, Pack metadata [Pack metadata]: @Button@13348 is not cut off  -- [P: (228.0, 214.0), S: (60.0, 29.0)] in [P: (0.0, 0.0), S: (380.0, 249.0)]
+CLOSEBTN ok    dark, Pack metadata [Pack metadata]: on the screen  -- (610, 325) (380, 249)
+CLOSEBTN ok    dark, Pack metadata [Pack metadata]: nothing covers its frame  -- {  } of (380, 249), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Validate pack [Validation · 2 warnings] size (422, 243) needs (422.0, 243.0) at (589, 328)
+CLOSEBTN ok    dark, Validate pack [Validation · 2 warnings]: its content fits  -- (422.0, 243.0) in (422, 243)
+CLOSEBTN ok    dark, Validate pack [Validation · 2 warnings]: on the screen  -- (589, 328) (422, 243)
+CLOSEBTN ok    dark, Validate pack [Validation · 2 warnings]: nothing covers its frame  -- {  } of (422, 243), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.1333, 0.1333, 0.1333, 1.0)
+MEAS dark, Export pack .zip [Export without a licence] size (402, 193) needs (402.0, 193.0) at (599, 353)
+CLOSEBTN ok    dark, Export pack .zip [Export without a licence]: its content fits  -- (402.0, 193.0) in (402, 193)
+CLOSEBTN ok    dark, Export pack .zip [Export without a licence]: on the screen  -- (599, 353) (402, 193)
+CLOSEBTN ok    dark, Export pack .zip [Export without a licence]: nothing covers its frame  -- {  } of (402, 193), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.1333, 0.1333, 0.1333, 1.0)
+MEAS dark, Landmark types [Landmark types] size (620, 600) needs (341.0, 136.0) at (490, 150)
+CLOSEBTN ok    dark, Landmark types [Landmark types]: its content fits  -- (341.0, 136.0) in (620, 600)
+CLOSEBTN ok    dark, Landmark types [Landmark types]: @Button@14070 is not cut off  -- [P: (275.0, 565.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (620.0, 600.0)]
+CLOSEBTN ok    dark, Landmark types [Landmark types]: on the screen  -- (490, 150) (620, 600)
+CLOSEBTN ok    dark, Landmark types [Landmark types]: nothing covers its frame  -- {  } of (620, 600), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Factions [Factions] size (880, 620) needs (824.0, 146.0) at (360, 140)
+CLOSEBTN ok    dark, Factions [Factions]: its content fits  -- (824.0, 146.0) in (880, 620)
+CLOSEBTN ok    dark, Factions [Factions]: PopoutButton is not cut off  -- [P: (6.0, 585.0), S: (44.0, 29.0)] in [P: (0.0, 0.0), S: (880.0, 620.0)]
+CLOSEBTN ok    dark, Factions [Factions]: @Button@542 is not cut off  -- [P: (405.0, 585.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (880.0, 620.0)]
+CLOSEBTN ok    dark, Factions [Factions]: FollowChip is not cut off  -- [P: (802.0, 585.0), S: (54.0, 29.0)] in [P: (0.0, 0.0), S: (880.0, 620.0)]
+MEAS dark, Factions [Factions] Close at 431.0 of 880.0
+CLOSEBTN ok    dark, Factions [Factions]: on the screen  -- (360, 140) (880, 620)
+CLOSEBTN ok    dark, Factions [Factions]: nothing covers its frame  -- {  } of (880, 620), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Markdown vault [Markdown vault] size (560, 720) needs (312.0, 68.0) at (520, 90)
+CLOSEBTN ok    dark, Markdown vault [Markdown vault]: its content fits  -- (312.0, 68.0) in (560, 720)
+CLOSEBTN ok    dark, Markdown vault [Markdown vault]: PopoutButton is not cut off  -- [P: (6.0, 685.0), S: (44.0, 29.0)] in [P: (0.0, 0.0), S: (560.0, 720.0)]
+CLOSEBTN ok    dark, Markdown vault [Markdown vault]: @Button@1533 is not cut off  -- [P: (245.0, 685.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (560.0, 720.0)]
+MEAS dark, Markdown vault [Markdown vault] Close at 271.0 of 560.0
+CLOSEBTN ok    dark, Markdown vault [Markdown vault]: on the screen  -- (520, 90) (560, 720)
+CLOSEBTN ok    dark, Markdown vault [Markdown vault]: nothing covers its frame  -- {  } of (560, 720), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, World data tables [World data] size (760, 620) needs (367.0, 130.0) at (420, 140)
+CLOSEBTN ok    dark, World data tables [World data]: its content fits  -- (367.0, 130.0) in (760, 620)
+CLOSEBTN ok    dark, World data tables [World data]: @Button@446 is not cut off  -- [P: (345.0, 585.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (760.0, 620.0)]
+CLOSEBTN ok    dark, World data tables [World data]: on the screen  -- (420, 140) (760, 620)
+CLOSEBTN ok    dark, World data tables [World data]: nothing covers its frame  -- {  } of (760, 620), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Name styles [Name styles] size (1060, 700) needs (735.0, 118.0) at (270, 100)
+CLOSEBTN ok    dark, Name styles [Name styles]: its content fits  -- (735.0, 118.0) in (1060, 700)
+CLOSEBTN ok    dark, Name styles [Name styles]: @Button@17085 is not cut off  -- [P: (495.0, 665.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (1060.0, 700.0)]
+CLOSEBTN ok    dark, Name styles [Name styles]: on the screen  -- (270, 100) (1060, 700)
+CLOSEBTN ok    dark, Name styles [Name styles]: nothing covers its frame  -- {  } of (1060, 700), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Label manager [Label manager] size (1180, 760) needs (1028.0, 170.0) at (210, 70)
+CLOSEBTN ok    dark, Label manager [Label manager]: its content fits  -- (1028.0, 170.0) in (1180, 760)
+CLOSEBTN ok    dark, Label manager [Label manager]: @Button@17189 is not cut off  -- [P: (555.0, 725.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (1180.0, 760.0)]
+CLOSEBTN ok    dark, Label manager [Label manager]: on the screen  -- (210, 70) (1180, 760)
+CLOSEBTN ok    dark, Label manager [Label manager]: nothing covers its frame  -- {  } of (1180, 760), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Settlement types [Settlement types] size (900, 560) needs (478.0, 68.0) at (350, 170)
+CLOSEBTN ok    dark, Settlement types [Settlement types]: its content fits  -- (478.0, 68.0) in (900, 560)
+CLOSEBTN ok    dark, Settlement types [Settlement types]: PopoutButton is not cut off  -- [P: (6.0, 525.0), S: (44.0, 29.0)] in [P: (0.0, 0.0), S: (900.0, 560.0)]
+CLOSEBTN ok    dark, Settlement types [Settlement types]: @Button@575 is not cut off  -- [P: (415.0, 525.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (900.0, 560.0)]
+MEAS dark, Settlement types [Settlement types] Close at 441.0 of 900.0
+CLOSEBTN ok    dark, Settlement types [Settlement types]: on the screen  -- (350, 170) (900, 560)
+CLOSEBTN ok    dark, Settlement types [Settlement types]: nothing covers its frame  -- {  } of (900, 560), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Generation rules [⌧ GENERATION RULES] size (980, 660) needs (30.0, 53.0) at (310, 120)
+CLOSEBTN ok    dark, Generation rules [⌧ GENERATION RULES]: its content fits  -- (30.0, 53.0) in (980, 660)
+CLOSEBTN ok    dark, Generation rules [⌧ GENERATION RULES]: on the screen  -- (310, 120) (980, 660)
+CLOSEBTN ok    dark, Generation rules [⌧ GENERATION RULES]: nothing covers its frame  -- {  } of (980, 660), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Check frozen towns [Check frozen towns] size (560, 260) needs (312.0, 88.0) at (520, 320)
+CLOSEBTN ok    dark, Check frozen towns [Check frozen towns]: its content fits  -- (312.0, 88.0) in (560, 260)
+CLOSEBTN ok    dark, Check frozen towns [Check frozen towns]: @Button@17600 is not cut off  -- [P: (245.0, 225.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (560.0, 260.0)]
+CLOSEBTN ok    dark, Check frozen towns [Check frozen towns]: on the screen  -- (520, 320) (560, 260)
+CLOSEBTN ok    dark, Check frozen towns [Check frozen towns]: nothing covers its frame  -- {  } of (560, 260), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Re-lay all frozen towns [Check frozen towns] size (560, 260) needs (312.0, 88.0) at (520, 320)
+CLOSEBTN ok    dark, Re-lay all frozen towns [Check frozen towns]: its content fits  -- (312.0, 88.0) in (560, 260)
+CLOSEBTN ok    dark, Re-lay all frozen towns [Check frozen towns]: @Button@17607 is not cut off  -- [P: (245.0, 225.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (560.0, 260.0)]
+CLOSEBTN ok    dark, Re-lay all frozen towns [Check frozen towns]: on the screen  -- (520, 320) (560, 260)
+CLOSEBTN ok    dark, Re-lay all frozen towns [Check frozen towns]: nothing covers its frame  -- {  } of (560, 260), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Journey planner [Journey planner · no route] size (1280, 800) needs (1139.0, 202.0) at (160, 50)
+CLOSEBTN ok    dark, Journey planner [Journey planner · no route]: its content fits  -- (1139.0, 202.0) in (1280, 800)
+CLOSEBTN ok    dark, Journey planner [Journey planner · no route]: PopoutButton is not cut off  -- [P: (6.0, 765.0), S: (44.0, 29.0)] in [P: (0.0, 0.0), S: (1280.0, 800.0)]
+CLOSEBTN ok    dark, Journey planner [Journey planner · no route]: @Button@8154 is not cut off  -- [P: (605.0, 765.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (1280.0, 800.0)]
+MEAS dark, Journey planner [Journey planner · no route] Close at 631.0 of 1280.0
+CLOSEBTN ok    dark, Journey planner [Journey planner · no route]: on the screen  -- (160, 50) (1280, 800)
+CLOSEBTN ok    dark, Journey planner [Journey planner · no route]: nothing covers its frame  -- {  } of (1280, 800), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Travel library [⧉ TRAVEL LIBRARY] size (1180, 780) needs (637.0, 251.0) at (210, 60)
+CLOSEBTN ok    dark, Travel library [⧉ TRAVEL LIBRARY]: its content fits  -- (637.0, 251.0) in (1180, 780)
+CLOSEBTN ok    dark, Travel library [⧉ TRAVEL LIBRARY]: on the screen  -- (210, 60) (1180, 780)
+CLOSEBTN ok    dark, Travel library [⧉ TRAVEL LIBRARY]: nothing covers its frame  -- {  } of (1180, 780), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Conflicts [Conflicts] size (860, 540) needs (464.0, 126.0) at (370, 180)
+CLOSEBTN ok    dark, Conflicts [Conflicts]: its content fits  -- (464.0, 126.0) in (860, 540)
+CLOSEBTN ok    dark, Conflicts [Conflicts]: @Button@18141 is not cut off  -- [P: (395.0, 505.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (860.0, 540.0)]
+CLOSEBTN ok    dark, Conflicts [Conflicts]: FollowChip is not cut off  -- [P: (782.0, 505.0), S: (54.0, 29.0)] in [P: (0.0, 0.0), S: (860.0, 540.0)]
+CLOSEBTN ok    dark, Conflicts [Conflicts]: on the screen  -- (370, 180) (860, 540)
+CLOSEBTN ok    dark, Conflicts [Conflicts]: nothing covers its frame  -- {  } of (860, 540), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+[INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
+[INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
+MEAS dark, Quick bar [Quick bar] size (820, 660) needs (737.0, 68.0) at (390, 120)
+CLOSEBTN ok    dark, Quick bar [Quick bar]: its content fits  -- (737.0, 68.0) in (820, 660)
+CLOSEBTN ok    dark, Quick bar [Quick bar]: @Button@715 is not cut off  -- [P: (375.0, 625.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (820.0, 660.0)]
+CLOSEBTN ok    dark, Quick bar [Quick bar]: on the screen  -- (390, 120) (820, 660)
+CLOSEBTN ok    dark, Quick bar [Quick bar]: nothing covers its frame  -- {  } of (820, 660), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Stylus tester [Stylus tester] size (560, 600) needs (0.0, 0.0) at (520, 150)
+CLOSEBTN ok    dark, Stylus tester [Stylus tester]: its content fits  -- (0.0, 0.0) in (560, 600)
+CLOSEBTN ok    dark, Stylus tester [Stylus tester]: on the screen  -- (520, 150) (560, 600)
+MEAS dark, Keyboard shortcuts [Keyboard shortcuts] size (560, 520) needs (202.0, 120.0) at (520, 190)
+CLOSEBTN ok    dark, Keyboard shortcuts [Keyboard shortcuts]: its content fits  -- (202.0, 120.0) in (560, 520)
+CLOSEBTN ok    dark, Keyboard shortcuts [Keyboard shortcuts]: @Button@683 is not cut off  -- [P: (245.0, 485.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (560.0, 520.0)]
+CLOSEBTN ok    dark, Keyboard shortcuts [Keyboard shortcuts]: on the screen  -- (520, 190) (560, 520)
+CLOSEBTN ok    dark, Keyboard shortcuts [Keyboard shortcuts]: nothing covers its frame  -- {  } of (560, 520), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Basic [Force 3D Basic?] size (460, 220) needs (442.0, 128.0) at (570, 340)
+CLOSEBTN ok    dark, Basic [Force 3D Basic?]: its content fits  -- (442.0, 128.0) in (460, 220)
+CLOSEBTN ok    dark, Basic [Force 3D Basic?]: @Button@18660 is not cut off  -- [P: (99.0, 185.0), S: (87.0, 29.0)] in [P: (0.0, 0.0), S: (460.0, 220.0)]
+CLOSEBTN ok    dark, Basic [Force 3D Basic?]: @Button@18662 is not cut off  -- [P: (283.0, 185.0), S: (60.0, 29.0)] in [P: (0.0, 0.0), S: (460.0, 220.0)]
+CLOSEBTN ok    dark, Basic [Force 3D Basic?]: on the screen  -- (570, 340) (460, 220)
+CLOSEBTN ok    dark, Basic [Force 3D Basic?]: nothing covers its frame  -- {  } of (460, 220), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Full [Force 3D Full?] size (460, 220) needs (442.0, 128.0) at (570, 340)
+CLOSEBTN ok    dark, Full [Force 3D Full?]: its content fits  -- (442.0, 128.0) in (460, 220)
+CLOSEBTN ok    dark, Full [Force 3D Full?]: @Button@18670 is not cut off  -- [P: (102.0, 185.0), S: (77.0, 29.0)] in [P: (0.0, 0.0), S: (460.0, 220.0)]
+CLOSEBTN ok    dark, Full [Force 3D Full?]: @Button@18672 is not cut off  -- [P: (279.0, 185.0), S: (60.0, 29.0)] in [P: (0.0, 0.0), S: (460.0, 220.0)]
+CLOSEBTN ok    dark, Full [Force 3D Full?]: on the screen  -- (570, 340) (460, 220)
+CLOSEBTN ok    dark, Full [Force 3D Full?]: nothing covers its frame  -- {  } of (460, 220), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Forget layout [Forget layout] size (360, 152) needs (202.0, 137.0) at (620, 374)
+CLOSEBTN ok    dark, Forget layout [Forget layout]: its content fits  -- (202.0, 137.0) in (360, 152)
+CLOSEBTN ok    dark, Forget layout [Forget layout]: @Button@20602 is not cut off  -- [P: (81.0, 117.0), S: (58.0, 29.0)] in [P: (0.0, 0.0), S: (360.0, 152.0)]
+CLOSEBTN ok    dark, Forget layout [Forget layout]: @Button@20604 is not cut off  -- [P: (218.0, 117.0), S: (60.0, 29.0)] in [P: (0.0, 0.0), S: (360.0, 152.0)]
+CLOSEBTN ok    dark, Forget layout [Forget layout]: on the screen  -- (620, 374) (360, 152)
+CLOSEBTN ok    dark, Forget layout [Forget layout]: nothing covers its frame  -- {  } of (360, 152), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Credits & academic principles [Credits & academic principles] size (720, 640) needs (90.0, 68.0) at (440, 130)
+CLOSEBTN ok    dark, Credits & academic principles [Credits & academic principles]: its content fits  -- (90.0, 68.0) in (720, 640)
+CLOSEBTN ok    dark, Credits & academic principles [Credits & academic principles]: @Button@20764 is not cut off  -- [P: (325.0, 605.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (720.0, 640.0)]
+CLOSEBTN ok    dark, Credits & academic principles [Credits & academic principles]: on the screen  -- (440, 130) (720, 640)
+CLOSEBTN ok    dark, Credits & academic principles [Credits & academic principles]: nothing covers its frame  -- {  } of (720, 640), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Generation info [Generation info] size (560, 480) needs (228.0, 140.0) at (520, 210)
+CLOSEBTN ok    dark, Generation info [Generation info]: its content fits  -- (228.0, 140.0) in (560, 480)
+CLOSEBTN ok    dark, Generation info [Generation info]: @Button@661 is not cut off  -- [P: (245.0, 445.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (560.0, 480.0)]
+CLOSEBTN ok    dark, Generation info [Generation info]: on the screen  -- (520, 210) (560, 480)
+CLOSEBTN ok    dark, Generation info [Generation info]: nothing covers its frame  -- {  } of (560, 480), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, About [About Cartalith] size (273, 108) needs (273.0, 108.0) at (663, 396)
+CLOSEBTN ok    dark, About [About Cartalith]: its content fits  -- (273.0, 108.0) in (273, 108)
+CLOSEBTN ok    dark, About [About Cartalith]: @Button@20777 is not cut off  -- [P: (101.0, 73.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (273.0, 108.0)]
+CLOSEBTN ok    dark, About [About Cartalith]: on the screen  -- (663, 396) (273, 108)
+CLOSEBTN ok    dark, About [About Cartalith]: nothing covers its frame  -- {  } of (273, 108), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, Change locations [Storage locations] size (680, 340) needs (632.0, 264.0) at (460, 280)
+CLOSEBTN ok    dark, Change locations [Storage locations]: its content fits  -- (632.0, 264.0) in (680, 340)
+CLOSEBTN ok    dark, Change locations [Storage locations]: @Button@21097 is not cut off  -- [P: (305.0, 305.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (680.0, 340.0)]
+CLOSEBTN ok    dark, Change locations [Storage locations]: on the screen  -- (460, 280) (680, 340)
+CLOSEBTN ok    dark, Change locations [Storage locations]: nothing covers its frame  -- {  } of (680, 340), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+CLOSEBTN ok    CONTROL: the walk opened windows  -- 35
+ERROR: Couldn't open directory at path "C:/cw/lk2v/scr/wf_desktop_x/appdata/Godot/app_userdata/Cartalith lk2v/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1062)
+       [3] _refresh (res://shell/open_project_dialog.gd:1023)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5751)
+       [6] <anonymous lambda> (res://_window_frame_probe.gd:62)
+       [7] _walk (res://_window_frame_probe.gd:71)
+       [8] _each (res://_window_frame_probe.gd:81)
+       [9] _put_away (res://_closebutton_probe.gd:284)
+       [10] _frames (res://_closebutton_probe.gd:68)
+MEAS dark, start screen [Open project] size (1180, 760) needs (256.0, 345.0) at (210, 70)
+CLOSEBTN ok    dark, start screen [Open project]: its content fits  -- (256.0, 345.0) in (1180, 760)
+CLOSEBTN ok    dark, start screen [Open project]: on the screen  -- (210, 70) (1180, 760)
+CLOSEBTN ok    dark, start screen [Open project]: nothing covers its frame  -- {  } of (1180, 760), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, new world [New world] size (1020, 780) needs (1020.0, 71.0) at (290, 60)
+CLOSEBTN ok    dark, new world [New world]: its content fits  -- (1020.0, 71.0) in (1020, 780)
+CLOSEBTN ok    dark, new world [New world]: nw_cancel is not cut off  -- [P: (805.0, 745.0), S: (60.0, 29.0)] in [P: (0.0, 0.0), S: (1020.0, 780.0)]
+CLOSEBTN ok    dark, new world [New world]: @Button@169 is not cut off  -- [P: (869.0, 745.0), S: (119.0, 29.0)] in [P: (0.0, 0.0), S: (1020.0, 780.0)]
+CLOSEBTN ok    dark, new world [New world]: on the screen  -- (290, 60) (1020, 780)
+CLOSEBTN ok    dark, new world [New world]: nothing covers its frame  -- {  } of (1020, 780), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, save browser [Save project as] size (760, 640) needs (526.0, 328.0) at (420, 130)
+CLOSEBTN ok    dark, save browser [Save project as]: its content fits  -- (526.0, 328.0) in (760, 640)
+CLOSEBTN ok    dark, save browser [Save project as]: on the screen  -- (420, 130) (760, 640)
+CLOSEBTN ok    dark, save browser [Save project as]: nothing covers its frame  -- {  } of (760, 640), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, assistant settings [Assistant] size (560, 760) needs (396.0, 68.0) at (520, 70)
+CLOSEBTN ok    dark, assistant settings [Assistant]: its content fits  -- (396.0, 68.0) in (560, 760)
+CLOSEBTN ok    dark, assistant settings [Assistant]: @Button@700 is not cut off  -- [P: (245.0, 725.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (560.0, 760.0)]
+CLOSEBTN ok    dark, assistant settings [Assistant]: on the screen  -- (520, 70) (560, 760)
+CLOSEBTN ok    dark, assistant settings [Assistant]: nothing covers its frame  -- {  } of (560, 760), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, regenerate [Regenerate this world?] size (462, 182) needs (462.0, 182.0) at (569, 359)
+CLOSEBTN ok    dark, regenerate [Regenerate this world?]: its content fits  -- (462.0, 182.0) in (462, 182)
+CLOSEBTN ok    dark, regenerate [Regenerate this world?]: on the screen  -- (569, 359) (462, 182)
+CLOSEBTN ok    dark, regenerate [Regenerate this world?]: nothing covers its frame  -- {  } of (462, 182), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.1333, 0.1333, 0.1333, 1.0)
+MEAS dark, center [Center landmasses] size (462, 263) needs (462.0, 263.0) at (569, 318)
+CLOSEBTN ok    dark, center [Center landmasses]: its content fits  -- (462.0, 263.0) in (462, 263)
+CLOSEBTN ok    dark, center [Center landmasses]: on the screen  -- (569, 318) (462, 263)
+CLOSEBTN ok    dark, center [Center landmasses]: nothing covers its frame  -- {  } of (462, 263), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.1333, 0.1333, 0.1333, 1.0)
+MEAS dark, confirm [Confirm] size (380, 100) needs (146.0, 68.0) at (610, 400)
+CLOSEBTN ok    dark, confirm [Confirm]: its content fits  -- (146.0, 68.0) in (380, 100)
+CLOSEBTN ok    dark, confirm [Confirm]: @Button@21768 is not cut off  -- [P: (88.0, 65.0), S: (40.0, 29.0)] in [P: (0.0, 0.0), S: (380.0, 100.0)]
+CLOSEBTN ok    dark, confirm [Confirm]: @Button@21770 is not cut off  -- [P: (214.0, 65.0), S: (60.0, 29.0)] in [P: (0.0, 0.0), S: (380.0, 100.0)]
+CLOSEBTN ok    dark, confirm [Confirm]: on the screen  -- (610, 400) (380, 100)
+CLOSEBTN ok    dark, confirm [Confirm]: nothing covers its frame  -- {  } of (380, 100), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS dark, prompt [Name] size (360, 93) needs (174.0, 93.0) at (620, 403)
+CLOSEBTN ok    dark, prompt [Name]: its content fits  -- (174.0, 93.0) in (360, 93)
+CLOSEBTN ok    dark, prompt [Name]: @Button@21778 is not cut off  -- [P: (72.0, 58.0), S: (68.0, 29.0)] in [P: (0.0, 0.0), S: (360.0, 93.0)]
+CLOSEBTN ok    dark, prompt [Name]: @Button@21780 is not cut off  -- [P: (210.0, 58.0), S: (60.0, 29.0)] in [P: (0.0, 0.0), S: (360.0, 93.0)]
+CLOSEBTN ok    dark, prompt [Name]: on the screen  -- (620, 403) (360, 93)
+CLOSEBTN ok    dark, prompt [Name]: nothing covers its frame  -- {  } of (360, 93), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+CLOSEBTN ok    CONTROL: faction_roster_window is a window of its own
+MEAS dark, popped out [Factions] size (880, 620) needs (606.0, 146.0) at (400, 191)
+CLOSEBTN ok    dark, popped out [Factions]: its content fits  -- (606.0, 146.0) in (880, 620)
+CLOSEBTN ok    dark, popped out [Factions]: PopoutButton is not cut off  -- [P: (6.0, 585.0), S: (44.0, 29.0)] in [P: (0.0, 0.0), S: (880.0, 620.0)]
+CLOSEBTN ok    dark, popped out [Factions]: PopoutFitButton is not cut off  -- [P: (54.0, 585.0), S: (103.0, 29.0)] in [P: (0.0, 0.0), S: (880.0, 620.0)]
+CLOSEBTN ok    dark, popped out [Factions]: @Button@542 is not cut off  -- [P: (405.0, 585.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (880.0, 620.0)]
+CLOSEBTN ok    dark, popped out [Factions]: FollowChip is not cut off  -- [P: (802.0, 585.0), S: (54.0, 29.0)] in [P: (0.0, 0.0), S: (880.0, 620.0)]
+MEAS dark, popped out [Factions] Close at 431.0 of 880.0
+CLOSEBTN ok    dark, popped out [Factions]: nothing covers its frame  -- {  } of (880, 620), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+CLOSEBTN ok    CONTROL: settlement_types_window is a window of its own
+MEAS dark, popped out [Settlement types] size (900, 560) needs (478.0, 68.0) at (390, 221)
+CLOSEBTN ok    dark, popped out [Settlement types]: its content fits  -- (478.0, 68.0) in (900, 560)
+CLOSEBTN ok    dark, popped out [Settlement types]: PopoutButton is not cut off  -- [P: (6.0, 525.0), S: (44.0, 29.0)] in [P: (0.0, 0.0), S: (900.0, 560.0)]
+CLOSEBTN ok    dark, popped out [Settlement types]: PopoutFitButton is not cut off  -- [P: (54.0, 525.0), S: (103.0, 29.0)] in [P: (0.0, 0.0), S: (900.0, 560.0)]
+CLOSEBTN ok    dark, popped out [Settlement types]: @Button@575 is not cut off  -- [P: (415.0, 525.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (900.0, 560.0)]
+MEAS dark, popped out [Settlement types] Close at 441.0 of 900.0
+CLOSEBTN ok    dark, popped out [Settlement types]: nothing covers its frame  -- {  } of (900, 560), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+CLOSEBTN ok    CONTROL: generation_rules_window is a window of its own
+MEAS dark, popped out [⌧ GENERATION RULES] size (980, 660) needs (30.0, 53.0) at (350, 171)
+CLOSEBTN ok    dark, popped out [⌧ GENERATION RULES]: its content fits  -- (30.0, 53.0) in (980, 660)
+CLOSEBTN ok    dark, popped out [⌧ GENERATION RULES]: nothing covers its frame  -- {  } of (980, 660), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+CLOSEBTN ok    CONTROL: vault_window is a window of its own
+MEAS dark, popped out [Markdown vault] size (760, 720) needs (400.0, 68.0) at (460, 141)
+CLOSEBTN ok    dark, popped out [Markdown vault]: its content fits  -- (400.0, 68.0) in (760, 720)
+CLOSEBTN ok    dark, popped out [Markdown vault]: PopoutButton is not cut off  -- [P: (6.0, 685.0), S: (44.0, 29.0)] in [P: (0.0, 0.0), S: (760.0, 720.0)]
+CLOSEBTN ok    dark, popped out [Markdown vault]: PopoutFitButton is not cut off  -- [P: (54.0, 685.0), S: (103.0, 29.0)] in [P: (0.0, 0.0), S: (760.0, 720.0)]
+CLOSEBTN ok    dark, popped out [Markdown vault]: @Button@1533 is not cut off  -- [P: (345.0, 685.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (760.0, 720.0)]
+MEAS dark, popped out [Markdown vault] Close at 371.0 of 760.0
+CLOSEBTN ok    dark, popped out [Markdown vault]: nothing covers its frame  -- {  } of (760, 720), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+CLOSEBTN ok    CONTROL: planner_window is a window of its own
+MEAS dark, popped out [Journey planner · no route] size (1280, 800) needs (1139.0, 202.0) at (200, 101)
+CLOSEBTN ok    dark, popped out [Journey planner · no route]: its content fits  -- (1139.0, 202.0) in (1280, 800)
+CLOSEBTN ok    dark, popped out [Journey planner · no route]: PopoutButton is not cut off  -- [P: (6.0, 765.0), S: (44.0, 29.0)] in [P: (0.0, 0.0), S: (1280.0, 800.0)]
+CLOSEBTN ok    dark, popped out [Journey planner · no route]: PopoutFitButton is not cut off  -- [P: (54.0, 765.0), S: (103.0, 29.0)] in [P: (0.0, 0.0), S: (1280.0, 800.0)]
+CLOSEBTN ok    dark, popped out [Journey planner · no route]: @Button@8154 is not cut off  -- [P: (605.0, 765.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (1280.0, 800.0)]
+MEAS dark, popped out [Journey planner · no route] Close at 631.0 of 1280.0
+CLOSEBTN ok    dark, popped out [Journey planner · no route]: nothing covers its frame  -- {  } of (1280, 800), frame (0.2193, 0.2226, 0.2259, 1.0) on (0.0706, 0.0745, 0.0784, 1.0), read (0.2196, 0.2235, 0.2275, 1.0)
+MEAS light, Share project [Save project as] size (760, 640) needs (526.0, 328.0) at (420, 130)
+CLOSEBTN ok    light, Share project [Save project as]: its content fits  -- (526.0, 328.0) in (760, 640)
+CLOSEBTN ok    light, Share project [Save project as]: on the screen  -- (420, 130) (760, 640)
+CLOSEBTN ok    light, Share project [Save project as]: nothing covers its frame  -- {  } of (760, 640), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Heightmaps   PNG [⧉ DATA MANAGER] size (1600, 864) needs (943.0, 164.0) at (0, 36)
+CLOSEBTN ok    light, Heightmaps   PNG [⧉ DATA MANAGER]: its content fits  -- (943.0, 164.0) in (1600, 864)
+CLOSEBTN ok    light, Heightmaps   PNG [⧉ DATA MANAGER]: on the screen  -- (0, 36) (1600, 864)
+MEAS light, Player map [Export map image · Player map] size (620, 600) needs (399.0, 68.0) at (490, 150)
+CLOSEBTN ok    light, Player map [Export map image · Player map]: its content fits  -- (399.0, 68.0) in (620, 600)
+CLOSEBTN ok    light, Player map [Export map image · Player map]: @Button@12001 is not cut off  -- [P: (275.0, 565.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (620.0, 600.0)]
+CLOSEBTN ok    light, Player map [Export map image · Player map]: on the screen  -- (490, 150) (620, 600)
+CLOSEBTN ok    light, Player map [Export map image · Player map]: nothing covers its frame  -- {  } of (620, 600), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Search [Search] size (440, 480) needs (230.0, 188.0) at (580, 210)
+CLOSEBTN ok    light, Search [Search]: its content fits  -- (230.0, 188.0) in (440, 480)
+CLOSEBTN ok    light, Search [Search]: @Button@12498 is not cut off  -- [P: (194.0, 445.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (440.0, 480.0)]
+CLOSEBTN ok    light, Search [Search]: on the screen  -- (580, 210) (440, 480)
+CLOSEBTN ok    light, Search [Search]: nothing covers its frame  -- {  } of (440, 480), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, ⧉ Asset library [⧉ ASSET LIBRARY] size (1600, 864) needs (1403.0, 169.0) at (0, 36)
+CLOSEBTN ok    light, ⧉ Asset library [⧉ ASSET LIBRARY]: its content fits  -- (1403.0, 169.0) in (1600, 864)
+CLOSEBTN ok    light, ⧉ Asset library [⧉ ASSET LIBRARY]: on the screen  -- (0, 36) (1600, 864)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@1199, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@899
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] _open_slicer (res://shell/asset_library_window.gd:5579)
+       [1] open (res://shell/asset_library_window.gd:1478)
+       [2] open_asset_library (res://shell/app.gd:7826)
+       [3] _on_assets (res://shell/menus.gd:3241)
+       [4] _fire (res://shell/command_index.gd:735)
+       [5] _walk (res://_window_frame_probe.gd:57)
+       [6] _each (res://_window_frame_probe.gd:81)
+       [7] _put_away (res://_closebutton_probe.gd:284)
+       [8] _frames (res://_closebutton_probe.gd:68)
+MEAS light, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER] size (760, 575) needs (465.0, 575.0) at (420, 163)
+CLOSEBTN ok    light, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: its content fits  -- (465.0, 575.0) in (760, 575)
+CLOSEBTN ok    light, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: on the screen  -- (420, 163) (760, 575)
+CLOSEBTN ok    light, ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: nothing covers its frame  -- {  } of (760, 575), frame (0.8465, 0.8431, 0.833, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.8471, 0.8431, 0.8314, 1.0)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@22788, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@899
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] present (res://shell/popout_host.gd:647)
+       [1] _spawn (res://shell/browse_dialog.gd:460)
+       [2] choose_file (res://shell/browse_dialog.gd:155)
+       [3] open_pack_in_library_picker (res://shell/app.gd:7511)
+       [4] _on_assets (res://shell/menus.gd:3235)
+       [5] _fire (res://shell/command_index.gd:735)
+       [6] _walk (res://_window_frame_probe.gd:57)
+       [7] _each (res://_window_frame_probe.gd:81)
+       [8] _put_away (res://_closebutton_probe.gd:284)
+       [9] _frames (res://_closebutton_probe.gd:68)
+MEAS light, Open pack in library [Open pack in library] size (760, 640) needs (277.0, 291.0) at (420, 130)
+CLOSEBTN ok    light, Open pack in library [Open pack in library]: its content fits  -- (277.0, 291.0) in (760, 640)
+CLOSEBTN ok    light, Open pack in library [Open pack in library]: on the screen  -- (420, 130) (760, 640)
+CLOSEBTN ok    light, Open pack in library [Open pack in library]: nothing covers its frame  -- {  } of (760, 640), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Pack report [Pack report · 3 findings] size (482, 292) needs (482.0, 292.0) at (559, 304)
+CLOSEBTN ok    light, Pack report [Pack report · 3 findings]: its content fits  -- (482.0, 292.0) in (482, 292)
+CLOSEBTN ok    light, Pack report [Pack report · 3 findings]: on the screen  -- (559, 304) (482, 292)
+CLOSEBTN ok    light, Pack report [Pack report · 3 findings]: nothing covers its frame  -- {  } of (482, 292), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.1333, 0.1333, 0.1333, 1.0)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@23027, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@899
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] present (res://shell/popout_host.gd:647)
+       [1] _spawn (res://shell/browse_dialog.gd:460)
+       [2] choose_file (res://shell/browse_dialog.gd:155)
+       [3] open_pack_compare_picker (res://shell/app.gd:7550)
+       [4] _on_assets (res://shell/menus.gd:3238)
+       [5] _fire (res://shell/command_index.gd:735)
+       [6] _walk (res://_window_frame_probe.gd:57)
+       [7] _each (res://_window_frame_probe.gd:81)
+       [8] _put_away (res://_closebutton_probe.gd:284)
+       [9] _frames (res://_closebutton_probe.gd:68)
+MEAS light, Compare pack with library [Compare pack with library] size (760, 640) needs (321.0, 291.0) at (420, 130)
+CLOSEBTN ok    light, Compare pack with library [Compare pack with library]: its content fits  -- (321.0, 291.0) in (760, 640)
+CLOSEBTN ok    light, Compare pack with library [Compare pack with library]: on the screen  -- (420, 130) (760, 640)
+CLOSEBTN ok    light, Compare pack with library [Compare pack with library]: nothing covers its frame  -- {  } of (760, 640), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Pack metadata [Pack metadata] size (380, 249) needs (202.0, 234.0) at (610, 325)
+CLOSEBTN ok    light, Pack metadata [Pack metadata]: its content fits  -- (202.0, 234.0) in (380, 249)
+CLOSEBTN ok    light, Pack metadata [Pack metadata]: @Button@23217 is not cut off  -- [P: (91.0, 214.0), S: (48.0, 29.0)] in [P: (0.0, 0.0), S: (380.0, 249.0)]
+CLOSEBTN ok    light, Pack metadata [Pack metadata]: @Button@23219 is not cut off  -- [P: (228.0, 214.0), S: (60.0, 29.0)] in [P: (0.0, 0.0), S: (380.0, 249.0)]
+CLOSEBTN ok    light, Pack metadata [Pack metadata]: on the screen  -- (610, 325) (380, 249)
+CLOSEBTN ok    light, Pack metadata [Pack metadata]: nothing covers its frame  -- {  } of (380, 249), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Validate pack [Validation · 2 warnings] size (422, 243) needs (422.0, 243.0) at (589, 328)
+CLOSEBTN ok    light, Validate pack [Validation · 2 warnings]: its content fits  -- (422.0, 243.0) in (422, 243)
+CLOSEBTN ok    light, Validate pack [Validation · 2 warnings]: on the screen  -- (589, 328) (422, 243)
+CLOSEBTN ok    light, Validate pack [Validation · 2 warnings]: nothing covers its frame  -- {  } of (422, 243), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.1333, 0.1333, 0.1333, 1.0)
+MEAS light, Export pack .zip [Export without a licence] size (402, 193) needs (402.0, 193.0) at (599, 353)
+CLOSEBTN ok    light, Export pack .zip [Export without a licence]: its content fits  -- (402.0, 193.0) in (402, 193)
+CLOSEBTN ok    light, Export pack .zip [Export without a licence]: on the screen  -- (599, 353) (402, 193)
+CLOSEBTN ok    light, Export pack .zip [Export without a licence]: nothing covers its frame  -- {  } of (402, 193), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.1333, 0.1333, 0.1333, 1.0)
+MEAS light, Landmark types [Landmark types] size (620, 600) needs (341.0, 136.0) at (490, 150)
+CLOSEBTN ok    light, Landmark types [Landmark types]: its content fits  -- (341.0, 136.0) in (620, 600)
+CLOSEBTN ok    light, Landmark types [Landmark types]: @Button@14070 is not cut off  -- [P: (275.0, 565.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (620.0, 600.0)]
+CLOSEBTN ok    light, Landmark types [Landmark types]: on the screen  -- (490, 150) (620, 600)
+CLOSEBTN ok    light, Landmark types [Landmark types]: nothing covers its frame  -- {  } of (620, 600), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Factions [Factions] size (880, 620) needs (606.0, 146.0) at (360, 140)
+CLOSEBTN ok    light, Factions [Factions]: its content fits  -- (606.0, 146.0) in (880, 620)
+CLOSEBTN ok    light, Factions [Factions]: PopoutButton is not cut off  -- [P: (6.0, 585.0), S: (44.0, 29.0)] in [P: (0.0, 0.0), S: (880.0, 620.0)]
+CLOSEBTN ok    light, Factions [Factions]: @Button@542 is not cut off  -- [P: (405.0, 585.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (880.0, 620.0)]
+CLOSEBTN ok    light, Factions [Factions]: FollowChip is not cut off  -- [P: (802.0, 585.0), S: (54.0, 29.0)] in [P: (0.0, 0.0), S: (880.0, 620.0)]
+MEAS light, Factions [Factions] Close at 431.0 of 880.0
+CLOSEBTN ok    light, Factions [Factions]: on the screen  -- (360, 140) (880, 620)
+CLOSEBTN ok    light, Factions [Factions]: nothing covers its frame  -- {  } of (880, 620), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Markdown vault [Markdown vault] size (760, 720) needs (312.0, 68.0) at (420, 90)
+CLOSEBTN ok    light, Markdown vault [Markdown vault]: its content fits  -- (312.0, 68.0) in (760, 720)
+CLOSEBTN ok    light, Markdown vault [Markdown vault]: PopoutButton is not cut off  -- [P: (6.0, 685.0), S: (44.0, 29.0)] in [P: (0.0, 0.0), S: (760.0, 720.0)]
+CLOSEBTN ok    light, Markdown vault [Markdown vault]: @Button@1533 is not cut off  -- [P: (345.0, 685.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (760.0, 720.0)]
+MEAS light, Markdown vault [Markdown vault] Close at 371.0 of 760.0
+CLOSEBTN ok    light, Markdown vault [Markdown vault]: on the screen  -- (420, 90) (760, 720)
+CLOSEBTN ok    light, Markdown vault [Markdown vault]: nothing covers its frame  -- {  } of (760, 720), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, World data tables [World data] size (760, 620) needs (367.0, 130.0) at (420, 140)
+CLOSEBTN ok    light, World data tables [World data]: its content fits  -- (367.0, 130.0) in (760, 620)
+CLOSEBTN ok    light, World data tables [World data]: @Button@446 is not cut off  -- [P: (345.0, 585.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (760.0, 620.0)]
+CLOSEBTN ok    light, World data tables [World data]: on the screen  -- (420, 140) (760, 620)
+CLOSEBTN ok    light, World data tables [World data]: nothing covers its frame  -- {  } of (760, 620), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Name styles [Name styles] size (1060, 700) needs (735.0, 118.0) at (270, 100)
+CLOSEBTN ok    light, Name styles [Name styles]: its content fits  -- (735.0, 118.0) in (1060, 700)
+CLOSEBTN ok    light, Name styles [Name styles]: @Button@17085 is not cut off  -- [P: (495.0, 665.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (1060.0, 700.0)]
+CLOSEBTN ok    light, Name styles [Name styles]: on the screen  -- (270, 100) (1060, 700)
+CLOSEBTN ok    light, Name styles [Name styles]: nothing covers its frame  -- {  } of (1060, 700), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Label manager [Label manager] size (1180, 760) needs (1028.0, 170.0) at (210, 70)
+CLOSEBTN ok    light, Label manager [Label manager]: its content fits  -- (1028.0, 170.0) in (1180, 760)
+CLOSEBTN ok    light, Label manager [Label manager]: @Button@17189 is not cut off  -- [P: (555.0, 725.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (1180.0, 760.0)]
+CLOSEBTN ok    light, Label manager [Label manager]: on the screen  -- (210, 70) (1180, 760)
+CLOSEBTN ok    light, Label manager [Label manager]: nothing covers its frame  -- {  } of (1180, 760), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Settlement types [Settlement types] size (900, 560) needs (478.0, 68.0) at (350, 170)
+CLOSEBTN ok    light, Settlement types [Settlement types]: its content fits  -- (478.0, 68.0) in (900, 560)
+CLOSEBTN ok    light, Settlement types [Settlement types]: PopoutButton is not cut off  -- [P: (6.0, 525.0), S: (44.0, 29.0)] in [P: (0.0, 0.0), S: (900.0, 560.0)]
+CLOSEBTN ok    light, Settlement types [Settlement types]: @Button@575 is not cut off  -- [P: (415.0, 525.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (900.0, 560.0)]
+MEAS light, Settlement types [Settlement types] Close at 441.0 of 900.0
+CLOSEBTN ok    light, Settlement types [Settlement types]: on the screen  -- (350, 170) (900, 560)
+CLOSEBTN ok    light, Settlement types [Settlement types]: nothing covers its frame  -- {  } of (900, 560), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Generation rules [⌧ GENERATION RULES] size (980, 660) needs (30.0, 53.0) at (310, 120)
+CLOSEBTN ok    light, Generation rules [⌧ GENERATION RULES]: its content fits  -- (30.0, 53.0) in (980, 660)
+CLOSEBTN ok    light, Generation rules [⌧ GENERATION RULES]: on the screen  -- (310, 120) (980, 660)
+CLOSEBTN ok    light, Generation rules [⌧ GENERATION RULES]: nothing covers its frame  -- {  } of (980, 660), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Check frozen towns [Check frozen towns] size (560, 260) needs (312.0, 88.0) at (520, 320)
+CLOSEBTN ok    light, Check frozen towns [Check frozen towns]: its content fits  -- (312.0, 88.0) in (560, 260)
+CLOSEBTN ok    light, Check frozen towns [Check frozen towns]: @Button@26965 is not cut off  -- [P: (245.0, 225.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (560.0, 260.0)]
+CLOSEBTN ok    light, Check frozen towns [Check frozen towns]: on the screen  -- (520, 320) (560, 260)
+CLOSEBTN ok    light, Check frozen towns [Check frozen towns]: nothing covers its frame  -- {  } of (560, 260), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Re-lay all frozen towns [Check frozen towns] size (560, 260) needs (312.0, 88.0) at (520, 320)
+CLOSEBTN ok    light, Re-lay all frozen towns [Check frozen towns]: its content fits  -- (312.0, 88.0) in (560, 260)
+CLOSEBTN ok    light, Re-lay all frozen towns [Check frozen towns]: @Button@26972 is not cut off  -- [P: (245.0, 225.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (560.0, 260.0)]
+CLOSEBTN ok    light, Re-lay all frozen towns [Check frozen towns]: on the screen  -- (520, 320) (560, 260)
+CLOSEBTN ok    light, Re-lay all frozen towns [Check frozen towns]: nothing covers its frame  -- {  } of (560, 260), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Journey planner [Journey planner · no route] size (1280, 800) needs (1139.0, 202.0) at (160, 50)
+CLOSEBTN ok    light, Journey planner [Journey planner · no route]: its content fits  -- (1139.0, 202.0) in (1280, 800)
+CLOSEBTN ok    light, Journey planner [Journey planner · no route]: PopoutButton is not cut off  -- [P: (6.0, 765.0), S: (44.0, 29.0)] in [P: (0.0, 0.0), S: (1280.0, 800.0)]
+CLOSEBTN ok    light, Journey planner [Journey planner · no route]: @Button@8154 is not cut off  -- [P: (605.0, 765.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (1280.0, 800.0)]
+MEAS light, Journey planner [Journey planner · no route] Close at 631.0 of 1280.0
+CLOSEBTN ok    light, Journey planner [Journey planner · no route]: on the screen  -- (160, 50) (1280, 800)
+CLOSEBTN ok    light, Journey planner [Journey planner · no route]: nothing covers its frame  -- {  } of (1280, 800), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Travel library [⧉ TRAVEL LIBRARY] size (1180, 780) needs (637.0, 251.0) at (210, 60)
+CLOSEBTN ok    light, Travel library [⧉ TRAVEL LIBRARY]: its content fits  -- (637.0, 251.0) in (1180, 780)
+CLOSEBTN ok    light, Travel library [⧉ TRAVEL LIBRARY]: on the screen  -- (210, 60) (1180, 780)
+CLOSEBTN ok    light, Travel library [⧉ TRAVEL LIBRARY]: nothing covers its frame  -- {  } of (1180, 780), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Conflicts [Conflicts] size (860, 540) needs (464.0, 126.0) at (370, 180)
+CLOSEBTN ok    light, Conflicts [Conflicts]: its content fits  -- (464.0, 126.0) in (860, 540)
+CLOSEBTN ok    light, Conflicts [Conflicts]: @Button@18141 is not cut off  -- [P: (395.0, 505.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (860.0, 540.0)]
+CLOSEBTN ok    light, Conflicts [Conflicts]: FollowChip is not cut off  -- [P: (782.0, 505.0), S: (54.0, 29.0)] in [P: (0.0, 0.0), S: (860.0, 540.0)]
+CLOSEBTN ok    light, Conflicts [Conflicts]: on the screen  -- (370, 180) (860, 540)
+CLOSEBTN ok    light, Conflicts [Conflicts]: nothing covers its frame  -- {  } of (860, 540), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Quick bar [Quick bar] size (820, 660) needs (737.0, 68.0) at (390, 120)
+CLOSEBTN ok    light, Quick bar [Quick bar]: its content fits  -- (737.0, 68.0) in (820, 660)
+CLOSEBTN ok    light, Quick bar [Quick bar]: @Button@715 is not cut off  -- [P: (375.0, 625.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (820.0, 660.0)]
+CLOSEBTN ok    light, Quick bar [Quick bar]: on the screen  -- (390, 120) (820, 660)
+CLOSEBTN ok    light, Quick bar [Quick bar]: nothing covers its frame  -- {  } of (820, 660), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Stylus tester [Stylus tester] size (560, 600) needs (0.0, 0.0) at (520, 150)
+CLOSEBTN ok    light, Stylus tester [Stylus tester]: its content fits  -- (0.0, 0.0) in (560, 600)
+CLOSEBTN ok    light, Stylus tester [Stylus tester]: on the screen  -- (520, 150) (560, 600)
+MEAS light, Keyboard shortcuts [Keyboard shortcuts] size (560, 520) needs (202.0, 120.0) at (520, 190)
+CLOSEBTN ok    light, Keyboard shortcuts [Keyboard shortcuts]: its content fits  -- (202.0, 120.0) in (560, 520)
+CLOSEBTN ok    light, Keyboard shortcuts [Keyboard shortcuts]: @Button@683 is not cut off  -- [P: (245.0, 485.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (560.0, 520.0)]
+CLOSEBTN ok    light, Keyboard shortcuts [Keyboard shortcuts]: on the screen  -- (520, 190) (560, 520)
+CLOSEBTN ok    light, Keyboard shortcuts [Keyboard shortcuts]: nothing covers its frame  -- {  } of (560, 520), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Full [Force 3D Full?] size (460, 220) needs (442.0, 128.0) at (570, 340)
+CLOSEBTN ok    light, Full [Force 3D Full?]: its content fits  -- (442.0, 128.0) in (460, 220)
+CLOSEBTN ok    light, Full [Force 3D Full?]: @Button@27965 is not cut off  -- [P: (102.0, 185.0), S: (77.0, 29.0)] in [P: (0.0, 0.0), S: (460.0, 220.0)]
+CLOSEBTN ok    light, Full [Force 3D Full?]: @Button@27967 is not cut off  -- [P: (279.0, 185.0), S: (60.0, 29.0)] in [P: (0.0, 0.0), S: (460.0, 220.0)]
+CLOSEBTN ok    light, Full [Force 3D Full?]: on the screen  -- (570, 340) (460, 220)
+CLOSEBTN ok    light, Full [Force 3D Full?]: nothing covers its frame  -- {  } of (460, 220), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Forget layout [Forget layout] size (360, 152) needs (202.0, 137.0) at (620, 374)
+CLOSEBTN ok    light, Forget layout [Forget layout]: its content fits  -- (202.0, 137.0) in (360, 152)
+CLOSEBTN ok    light, Forget layout [Forget layout]: @Button@29788 is not cut off  -- [P: (81.0, 117.0), S: (58.0, 29.0)] in [P: (0.0, 0.0), S: (360.0, 152.0)]
+CLOSEBTN ok    light, Forget layout [Forget layout]: @Button@29790 is not cut off  -- [P: (218.0, 117.0), S: (60.0, 29.0)] in [P: (0.0, 0.0), S: (360.0, 152.0)]
+CLOSEBTN ok    light, Forget layout [Forget layout]: on the screen  -- (620, 374) (360, 152)
+CLOSEBTN ok    light, Forget layout [Forget layout]: nothing covers its frame  -- {  } of (360, 152), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Credits & academic principles [Credits & academic principles] size (720, 640) needs (90.0, 68.0) at (440, 130)
+CLOSEBTN ok    light, Credits & academic principles [Credits & academic principles]: its content fits  -- (90.0, 68.0) in (720, 640)
+CLOSEBTN ok    light, Credits & academic principles [Credits & academic principles]: @Button@20764 is not cut off  -- [P: (325.0, 605.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (720.0, 640.0)]
+CLOSEBTN ok    light, Credits & academic principles [Credits & academic principles]: on the screen  -- (440, 130) (720, 640)
+CLOSEBTN ok    light, Credits & academic principles [Credits & academic principles]: nothing covers its frame  -- {  } of (720, 640), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Generation info [Generation info] size (560, 480) needs (228.0, 140.0) at (520, 210)
+CLOSEBTN ok    light, Generation info [Generation info]: its content fits  -- (228.0, 140.0) in (560, 480)
+CLOSEBTN ok    light, Generation info [Generation info]: @Button@661 is not cut off  -- [P: (245.0, 445.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (560.0, 480.0)]
+CLOSEBTN ok    light, Generation info [Generation info]: on the screen  -- (520, 210) (560, 480)
+CLOSEBTN ok    light, Generation info [Generation info]: nothing covers its frame  -- {  } of (560, 480), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, About [About Cartalith] size (273, 108) needs (273.0, 108.0) at (663, 396)
+CLOSEBTN ok    light, About [About Cartalith]: its content fits  -- (273.0, 108.0) in (273, 108)
+CLOSEBTN ok    light, About [About Cartalith]: @Button@29950 is not cut off  -- [P: (101.0, 73.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (273.0, 108.0)]
+CLOSEBTN ok    light, About [About Cartalith]: on the screen  -- (663, 396) (273, 108)
+CLOSEBTN ok    light, About [About Cartalith]: nothing covers its frame  -- {  } of (273, 108), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, Change locations [Storage locations] size (680, 340) needs (632.0, 264.0) at (460, 280)
+CLOSEBTN ok    light, Change locations [Storage locations]: its content fits  -- (632.0, 264.0) in (680, 340)
+CLOSEBTN ok    light, Change locations [Storage locations]: @Button@30268 is not cut off  -- [P: (305.0, 305.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (680.0, 340.0)]
+CLOSEBTN ok    light, Change locations [Storage locations]: on the screen  -- (460, 280) (680, 340)
+CLOSEBTN ok    light, Change locations [Storage locations]: nothing covers its frame  -- {  } of (680, 340), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+CLOSEBTN ok    CONTROL: the walk opened windows  -- 34
+ERROR: Couldn't open directory at path "C:/cw/lk2v/scr/wf_desktop_x/appdata/Godot/app_userdata/Cartalith lk2v/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1062)
+       [3] _refresh (res://shell/open_project_dialog.gd:1023)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5751)
+       [6] <anonymous lambda> (res://_window_frame_probe.gd:62)
+       [7] _walk (res://_window_frame_probe.gd:71)
+       [8] _each (res://_window_frame_probe.gd:81)
+       [9] _put_away (res://_closebutton_probe.gd:284)
+       [10] _frames (res://_closebutton_probe.gd:68)
+MEAS light, start screen [Open project] size (1180, 760) needs (256.0, 345.0) at (210, 70)
+CLOSEBTN ok    light, start screen [Open project]: its content fits  -- (256.0, 345.0) in (1180, 760)
+CLOSEBTN ok    light, start screen [Open project]: on the screen  -- (210, 70) (1180, 760)
+CLOSEBTN ok    light, start screen [Open project]: nothing covers its frame  -- {  } of (1180, 760), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, new world [New world] size (1020, 780) needs (1020.0, 71.0) at (290, 60)
+CLOSEBTN ok    light, new world [New world]: its content fits  -- (1020.0, 71.0) in (1020, 780)
+CLOSEBTN ok    light, new world [New world]: nw_cancel is not cut off  -- [P: (805.0, 745.0), S: (60.0, 29.0)] in [P: (0.0, 0.0), S: (1020.0, 780.0)]
+CLOSEBTN ok    light, new world [New world]: @Button@169 is not cut off  -- [P: (869.0, 745.0), S: (119.0, 29.0)] in [P: (0.0, 0.0), S: (1020.0, 780.0)]
+CLOSEBTN ok    light, new world [New world]: on the screen  -- (290, 60) (1020, 780)
+CLOSEBTN ok    light, new world [New world]: nothing covers its frame  -- {  } of (1020, 780), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, save browser [Save project as] size (760, 640) needs (526.0, 328.0) at (420, 130)
+CLOSEBTN ok    light, save browser [Save project as]: its content fits  -- (526.0, 328.0) in (760, 640)
+CLOSEBTN ok    light, save browser [Save project as]: on the screen  -- (420, 130) (760, 640)
+CLOSEBTN ok    light, save browser [Save project as]: nothing covers its frame  -- {  } of (760, 640), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, assistant settings [Assistant] size (560, 760) needs (396.0, 68.0) at (520, 70)
+CLOSEBTN ok    light, assistant settings [Assistant]: its content fits  -- (396.0, 68.0) in (560, 760)
+CLOSEBTN ok    light, assistant settings [Assistant]: @Button@700 is not cut off  -- [P: (245.0, 725.0), S: (52.0, 29.0)] in [P: (0.0, 0.0), S: (560.0, 760.0)]
+CLOSEBTN ok    light, assistant settings [Assistant]: on the screen  -- (520, 70) (560, 760)
+CLOSEBTN ok    light, assistant settings [Assistant]: nothing covers its frame  -- {  } of (560, 760), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, regenerate [Regenerate this world?] size (462, 182) needs (462.0, 182.0) at (569, 359)
+CLOSEBTN ok    light, regenerate [Regenerate this world?]: its content fits  -- (462.0, 182.0) in (462, 182)
+CLOSEBTN ok    light, regenerate [Regenerate this world?]: on the screen  -- (569, 359) (462, 182)
+CLOSEBTN ok    light, regenerate [Regenerate this world?]: nothing covers its frame  -- {  } of (462, 182), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.1333, 0.1333, 0.1333, 1.0)
+MEAS light, center [Center landmasses] size (462, 263) needs (462.0, 263.0) at (569, 318)
+CLOSEBTN ok    light, center [Center landmasses]: its content fits  -- (462.0, 263.0) in (462, 263)
+CLOSEBTN ok    light, center [Center landmasses]: on the screen  -- (569, 318) (462, 263)
+CLOSEBTN ok    light, center [Center landmasses]: nothing covers its frame  -- {  } of (462, 263), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.1333, 0.1333, 0.1333, 1.0)
+MEAS light, confirm [Confirm] size (380, 100) needs (146.0, 68.0) at (610, 400)
+CLOSEBTN ok    light, confirm [Confirm]: its content fits  -- (146.0, 68.0) in (380, 100)
+CLOSEBTN ok    light, confirm [Confirm]: @Button@30825 is not cut off  -- [P: (88.0, 65.0), S: (40.0, 29.0)] in [P: (0.0, 0.0), S: (380.0, 100.0)]
+CLOSEBTN ok    light, confirm [Confirm]: @Button@30827 is not cut off  -- [P: (214.0, 65.0), S: (60.0, 29.0)] in [P: (0.0, 0.0), S: (380.0, 100.0)]
+CLOSEBTN ok    light, confirm [Confirm]: on the screen  -- (610, 400) (380, 100)
+CLOSEBTN ok    light, confirm [Confirm]: nothing covers its frame  -- {  } of (380, 100), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+MEAS light, prompt [Name] size (360, 93) needs (174.0, 93.0) at (620, 403)
+CLOSEBTN ok    light, prompt [Name]: its content fits  -- (174.0, 93.0) in (360, 93)
+CLOSEBTN ok    light, prompt [Name]: @Button@30835 is not cut off  -- [P: (72.0, 58.0), S: (68.0, 29.0)] in [P: (0.0, 0.0), S: (360.0, 93.0)]
+CLOSEBTN ok    light, prompt [Name]: @Button@30837 is not cut off  -- [P: (210.0, 58.0), S: (60.0, 29.0)] in [P: (0.0, 0.0), S: (360.0, 93.0)]
+CLOSEBTN ok    light, prompt [Name]: on the screen  -- (620, 403) (360, 93)
+CLOSEBTN ok    light, prompt [Name]: nothing covers its frame  -- {  } of (360, 93), frame (0.7875, 0.7843, 0.7749, 1.0) on (0.9843, 0.9804, 0.9686, 1.0), read (0.7882, 0.7843, 0.7725, 1.0)
+CLOSEBTN ok    CONTROL: framed windows were measured  -- 84
+RESULT PASS  checks=360 fails=0
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)

@@ -1,0 +1,56 @@
+warning: `cartalith-gpu` (lib) generated 2 warnings
+warning: `cartalith-spatial` (lib) generated 2 warnings (run `cargo clippy --fix --lib -p cartalith-spatial -- ` to apply 2 suggestions)
+warning: `cartalith-vault` (lib) generated 27 warnings (run `cargo clippy --fix --lib -p cartalith-vault -- ` to apply 21 suggestions)
+warning: `cartalith-assets` (lib) generated 16 warnings (run `cargo clippy --fix --lib -p cartalith-assets -- ` to apply 11 suggestions)
+warning: `cartalith-io` (lib) generated 6 warnings (run `cargo clippy --fix --lib -p cartalith-io -- ` to apply 5 suggestions)
+warning: `cartalith-terrain` (lib) generated 32 warnings (run `cargo clippy --fix --lib -p cartalith-terrain -- ` to apply 3 suggestions)
+warning: `cartalith-hydrology` (lib) generated 7 warnings (run `cargo clippy --fix --lib -p cartalith-hydrology -- ` to apply 1 suggestion)
+warning: `cartalith-erosion` (lib) generated 12 warnings (run `cargo clippy --fix --lib -p cartalith-erosion -- ` to apply 3 suggestions)
+warning: `cartalith-climate` (lib) generated 1 warning
+warning: `cartalith-knowledge` (lib) generated 10 warnings (run `cargo clippy --fix --lib -p cartalith-knowledge -- ` to apply 7 suggestions)
+warning: `cartalith-urban` (lib) generated 22 warnings (run `cargo clippy --fix --lib -p cartalith-urban -- ` to apply 3 suggestions)
+warning: `cartalith-trace` (lib) generated 2 warnings (run `cargo clippy --fix --lib -p cartalith-trace -- ` to apply 2 suggestions)
+warning: `cartalith-trace` (lib test) generated 2 warnings (2 duplicates)
+warning: `cartalith-engine` (lib) generated 16 warnings (run `cargo clippy --fix --lib -p cartalith-engine -- ` to apply 5 suggestions)
+warning: `cartalith-knowledge` (test "knowledge_it") generated 1 warning (run `cargo clippy --fix --test "knowledge_it" -p cartalith-knowledge -- ` to apply 1 suggestion)
+warning: `cartalith-llm` (lib) generated 14 warnings (run `cargo clippy --fix --lib -p cartalith-llm -- ` to apply 11 suggestions)
+warning: `cartalith-engine` (test "layering") generated 1 warning
+warning: `cartalith-civ` (lib) generated 59 warnings (run `cargo clippy --fix --lib -p cartalith-civ -- ` to apply 18 suggestions)
+warning: `cartalith-engine` (test "engine_it") generated 23 warnings (run `cargo clippy --fix --test "engine_it" -p cartalith-engine -- ` to apply 21 suggestions)
+warning: `cartalith-civ` (test "route_leg_window") generated 1 warning
+warning: `cartalith-gpu` (example "flow_downstream_settlements") generated 1 warning (run `cargo clippy --fix --example "flow_downstream_settlements" -p cartalith-gpu -- ` to apply 1 suggestion)
+warning: `cartalith-civ` (test "civ_it") generated 64 warnings (run `cargo clippy --fix --test "civ_it" -p cartalith-civ -- ` to apply 41 suggestions)
+warning: `cartalith-godot` (test "ki_frames") generated 22 warnings (run `cargo clippy --fix --test "ki_frames" -p cartalith-godot -- ` to apply 5 suggestions)
+warning: `cartalith-civ` (test "ruling_cd_rivers") generated 1 warning
+warning: `cartalith-godot` (test "planner_audit_journey") generated 2 warnings (run `cargo clippy --fix --test "planner_audit_journey" -p cartalith-godot -- ` to apply 2 suggestions)
+warning: `cartalith-civ` (lib test) generated 110 warnings (57 duplicates) (run `cargo clippy --fix --lib -p cartalith-civ --tests -- ` to apply 46 suggestions)
+warning: `cartalith-civ` (example "_memlane_peak") generated 4 warnings
+warning: `cartalith-godot` (test "volcano_appearance") generated 24 warnings (21 duplicates) (run `cargo clippy --fix --test "volcano_appearance" -p cartalith-godot -- ` to apply 1 suggestion)
+warning: `cartalith-godot` (test "render_it") generated 99 warnings (run `cargo clippy --fix --test "render_it" -p cartalith-godot -- ` to apply 46 suggestions)
+warning: `cartalith-godot` (test "godot_it") generated 1 warning
+warning: `cartalith-civ` (test "ruling_eu_river_legs") generated 1 warning (run `cargo clippy --fix --test "ruling_eu_river_legs" -p cartalith-civ -- ` to apply 1 suggestion)
+warning: `cartalith-godot` (lib) generated 219 warnings (run `cargo clippy --fix --lib -p cartalith-godot -- ` to apply 70 suggestions)
+warning: `cartalith-gpu` (lib test) generated 2 warnings
+warning: `cartalith-godot` (test "mrb_belts") generated 23 warnings (21 duplicates)
+warning: `cartalith-godot` (test "params_it") generated 44 warnings (run `cargo clippy --fix --test "params_it" -p cartalith-godot -- ` to apply 20 suggestions)
+warning: `cartalith-erosion` (test "erosion_it") generated 1 warning
+warning: `cartalith-hydrology` (test "hydrology_it") generated 2 warnings (run `cargo clippy --fix --test "hydrology_it" -p cartalith-hydrology -- ` to apply 1 suggestion)
+warning: `cartalith-erosion` (lib test) generated 13 warnings (12 duplicates)
+warning: `cartalith-engine` (lib test) generated 37 warnings (13 duplicates) (run `cargo clippy --fix --lib -p cartalith-engine --tests -- ` to apply 13 suggestions)
+warning: `cartalith-hydrology` (lib test) generated 8 warnings (7 duplicates) (run `cargo clippy --fix --lib -p cartalith-hydrology --tests -- ` to apply 1 suggestion)
+warning: `cartalith-climate` (lib test) generated 1 warning (1 duplicate)
+warning: `cartalith-terrain` (test "terrain_it") generated 2 warnings (run `cargo clippy --fix --test "terrain_it" -p cartalith-terrain -- ` to apply 2 suggestions)
+warning: `cartalith-assets` (test "assets_it") generated 2 warnings (run `cargo clippy --fix --test "assets_it" -p cartalith-assets -- ` to apply 2 suggestions)
+warning: `cartalith-knowledge` (lib test) generated 11 warnings (10 duplicates) (run `cargo clippy --fix --lib -p cartalith-knowledge --tests -- ` to apply 1 suggestion)
+warning: `cartalith-llm` (lib test) generated 14 warnings (14 duplicates)
+warning: `cartalith-spatial` (test "spatial_it") generated 1 warning
+warning: `cartalith-io` (lib test) generated 7 warnings (6 duplicates) (run `cargo clippy --fix --lib -p cartalith-io --tests -- ` to apply 1 suggestion)
+warning: `cartalith-terrain` (lib test) generated 37 warnings (32 duplicates) (run `cargo clippy --fix --lib -p cartalith-terrain --tests -- ` to apply 3 suggestions)
+warning: `cartalith-spatial` (lib test) generated 3 warnings (2 duplicates)
+warning: `cartalith-assets` (lib test) generated 37 warnings (16 duplicates) (run `cargo clippy --fix --lib -p cartalith-assets --tests -- ` to apply 18 suggestions)
+warning: `cartalith-rng` (test "rng_it") generated 1 warning (run `cargo clippy --fix --test "rng_it" -p cartalith-rng -- ` to apply 1 suggestion)
+warning: `cartalith-vault` (lib test) generated 35 warnings (26 duplicates) (run `cargo clippy --fix --lib -p cartalith-vault --tests -- ` to apply 6 suggestions)
+warning: `cartalith-jsmath` (lib test) generated 1 warning
+warning: `cartalith-godot` (lib test) generated 337 warnings (196 duplicates) (run `cargo clippy --fix --lib -p cartalith-godot --tests -- ` to apply 87 suggestions)
+warning: `cartalith-urban` (lib test) generated 29 warnings (20 duplicates) (run `cargo clippy --fix --lib -p cartalith-urban --tests -- ` to apply 2 suggestions)
+exit 0; 0 warnings on lines the two lanes changed (script in README)

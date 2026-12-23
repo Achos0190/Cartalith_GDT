@@ -53,3 +53,20 @@ in the same run's second place, and the change does not touch it. The docked not
 - The stylus tester is a plain window without a panel: it has no frame of its own to cover.
 - Small panels (`PopupPanel`: context card, layers list) keep a margin of 0: they are not windows with a button row.
 - Close stands 9 px left of the middle, as before: the resize grip at the right end is not counted in.
+
+## After the check (branch `r1.5-window-margin-2`)
+
+The numbers are the faults of `../refactor-r1.5-window-margin-verify-2026-12-23/README.md`. `_window_least_probe` (new) has a leg for each; its lines in
+`logs/least_old.txt` and `logs/least_new.txt`, mutants in `logs/mutants2.txt` (`tools/mut3.py`).
+
+| | Now |
+|---|---|
+| 1 | Credits: the text's least size is gone, so its own scroller works. Quick bar: the body lies in a scroller |
+| 2, 3 | the grip and the remembered size stop at what the content needs, as far as the main window has room (`DccWidgets._least_size`) |
+| 4 | a window whose author named no least size keeps half of its first one |
+| 5 | back in the main window a window takes that window's scale, and its size is turned from screen pixels into units; the remembered size too (`PopoutHost.prepare`) |
+| 6 | both columns of New world follow the focus |
+
+`_window_frame_probe -- --ui 1.5` is the run on a low main window (600 units high). Its two checks of the limit now count the title bar. Not measured there: the
+planner and the stylus tester, which are larger than such a window by their own rule, before the margin and after it.
+The one-line prompt's 7 px stay.

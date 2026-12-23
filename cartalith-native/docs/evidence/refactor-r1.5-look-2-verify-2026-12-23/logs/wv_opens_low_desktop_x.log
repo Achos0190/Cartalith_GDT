@@ -1,0 +1,474 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards balanced)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 1b75b6de032b
+ERROR: Couldn't open directory at path "C:/cw/lk2v/scr/wv_opens_low_desktop_x/appdata/Godot/app_userdata/Cartalith lk2v/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1062)
+       [3] _refresh (res://shell/open_project_dialog.gd:1023)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5751)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2961)
+CLOSEBTN form: touch=false phone=false window=(1600, 900)
+CLOSEBTN ok    CONTROL: the start screen is up
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.4 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.1 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.8 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 218 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 584 ms on the main thread
+CLOSEBTN ok    CONTROL: there is a world
+MEAS form touch=false phone=false tablet=false window (1600, 900) units (1066.667, 600.0) scale 1.5
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+MEAS jump Share project [Save project as] steps 0:[P: (153, 36), S: (760, 564)]
+MEAS sizes Share project: 760x564 760x564 760x564
+MEAS jump Heightmaps   PNG [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1066, 600)]
+MEAS sizes Heightmaps   PNG: 1066x600 1066x600 1066x600
+MEAS jump GIS / GeoJSON [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1066, 600)]
+MEAS sizes GIS / GeoJSON: 1066x600 1066x600 1066x600
+MEAS jump World Data   .ctl [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1066, 600)]
+MEAS sizes World Data   .ctl: 1066x600 1066x600 1066x600
+MEAS jump Assets   → Assets [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1066, 600)]
+MEAS sizes Assets   → Assets: 1066x600 1066x600 1066x600
+MEAS jump Player map [Export map image · Player map] steps 0:[P: (223, 36), S: (620, 564)]
+MEAS sizes Player map: 620x564 620x564 620x564
+MEAS jump DM / full map [Export map image · DM / full map] steps 0:[P: (223, 36), S: (620, 564)]
+MEAS sizes DM / full map: 620x564 620x564 620x564
+MEAS jump Export map image [Export map image] steps 0:[P: (223, 36), S: (620, 564)]
+MEAS sizes Export map image: 620x564 620x564 620x564
+MEAS jump Print sheet (PDF) [Print sheet (PDF)] steps 0:[P: (223, 36), S: (620, 564)]
+MEAS sizes Print sheet (PDF): 620x564 620x564 620x564
+MEAS jump Maps   tiles [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1066, 600)]
+MEAS sizes Maps   tiles: 1066x600 1066x600 1066x600
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 218 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+MEAS jump GIS / GeoJSON   .geojson [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1066, 600)]
+MEAS sizes GIS / GeoJSON   .geojson: 1066x600 1066x600 1066x600
+MEAS jump World Data   map + atlas [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1066, 600)]
+MEAS sizes World Data   map + atlas: 1066x600 1066x600 1066x600
+MEAS jump Assets   .zip [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1066, 600)]
+MEAS sizes Assets   .zip: 1066x600 1066x600 1066x600
+MEAS jump Search [Search] steps 0:[P: (313, 60), S: (440, 480)]
+MEAS sizes Search: 440x480 440x480 440x480
+CLOSEBTN FAIL  open 1 ⧉ Asset library [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS jump ⧉ Asset library [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1066, 600)]
+CLOSEBTN FAIL  open 3 ⧉ Asset library [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS sizes ⧉ Asset library: 1066x600 1066x600 1066x600
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@1199, parent window: /root, current exclusive child window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@899
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] _open_slicer (res://shell/asset_library_window.gd:5579)
+       [1] open (res://shell/asset_library_window.gd:1478)
+       [2] open_asset_library (res://shell/app.gd:7826)
+       [3] _on_assets (res://shell/menus.gd:3241)
+       [4] _fire (res://shell/command_index.gd:735)
+       [5] <anonymous lambda> (res://_window_margin_verify_probe.gd:49)
+       [6] _w_opens (res://_window_margin_verify_probe.gd:111)
+       [7] _put_away (res://_closebutton_probe.gd:284)
+       [8] _frames (res://_closebutton_probe.gd:68)
+CLOSEBTN FAIL  open 1 ⧉ Sprite sheet slicer [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS jump ⧉ Sprite sheet slicer [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1066, 600)]
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@1199, parent window: /root, current exclusive child window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@899
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] _open_slicer (res://shell/asset_library_window.gd:5579)
+       [1] open (res://shell/asset_library_window.gd:1478)
+       [2] open_asset_library (res://shell/app.gd:7826)
+       [3] _on_assets (res://shell/menus.gd:3241)
+       [4] _fire (res://shell/command_index.gd:735)
+       [5] <anonymous lambda> (res://_window_margin_verify_probe.gd:49)
+       [6] _w_opens (res://_window_margin_verify_probe.gd:111)
+       [7] _put_away (res://_closebutton_probe.gd:284)
+       [8] _frames (res://_closebutton_probe.gd:68)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@1199, parent window: /root, current exclusive child window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@899
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] _open_slicer (res://shell/asset_library_window.gd:5579)
+       [1] open (res://shell/asset_library_window.gd:1478)
+       [2] open_asset_library (res://shell/app.gd:7826)
+       [3] _on_assets (res://shell/menus.gd:3241)
+       [4] _fire (res://shell/command_index.gd:735)
+       [5] <anonymous lambda> (res://_window_margin_verify_probe.gd:49)
+       [6] _w_opens (res://_window_margin_verify_probe.gd:111)
+       [7] _put_away (res://_closebutton_probe.gd:284)
+       [8] _frames (res://_closebutton_probe.gd:68)
+CLOSEBTN FAIL  open 3 ⧉ Sprite sheet slicer [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS sizes ⧉ Sprite sheet slicer: 1066x600 1066x600 1066x600
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@14671, parent window: /root, current exclusive child window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@899
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] present (res://shell/popout_host.gd:647)
+       [1] _spawn (res://shell/browse_dialog.gd:460)
+       [2] choose_file (res://shell/browse_dialog.gd:155)
+       [3] open_pack_in_library_picker (res://shell/app.gd:7511)
+       [4] _on_assets (res://shell/menus.gd:3235)
+       [5] _fire (res://shell/command_index.gd:735)
+       [6] <anonymous lambda> (res://_window_margin_verify_probe.gd:49)
+       [7] _w_opens (res://_window_margin_verify_probe.gd:111)
+       [8] _put_away (res://_closebutton_probe.gd:284)
+       [9] _frames (res://_closebutton_probe.gd:68)
+CLOSEBTN FAIL  open 1 Open pack in library [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS jump Open pack in library [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1066, 600)]
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@14865, parent window: /root, current exclusive child window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@899
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] present (res://shell/popout_host.gd:647)
+       [1] _spawn (res://shell/browse_dialog.gd:460)
+       [2] choose_file (res://shell/browse_dialog.gd:155)
+       [3] open_pack_in_library_picker (res://shell/app.gd:7511)
+       [4] _on_assets (res://shell/menus.gd:3235)
+       [5] _fire (res://shell/command_index.gd:735)
+       [6] <anonymous lambda> (res://_window_margin_verify_probe.gd:49)
+       [7] _w_opens (res://_window_margin_verify_probe.gd:111)
+       [8] _put_away (res://_closebutton_probe.gd:284)
+       [9] _frames (res://_closebutton_probe.gd:68)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@15059, parent window: /root, current exclusive child window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@899
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] present (res://shell/popout_host.gd:647)
+       [1] _spawn (res://shell/browse_dialog.gd:460)
+       [2] choose_file (res://shell/browse_dialog.gd:155)
+       [3] open_pack_in_library_picker (res://shell/app.gd:7511)
+       [4] _on_assets (res://shell/menus.gd:3235)
+       [5] _fire (res://shell/command_index.gd:735)
+       [6] <anonymous lambda> (res://_window_margin_verify_probe.gd:49)
+       [7] _w_opens (res://_window_margin_verify_probe.gd:111)
+       [8] _put_away (res://_closebutton_probe.gd:284)
+       [9] _frames (res://_closebutton_probe.gd:68)
+CLOSEBTN FAIL  open 3 Open pack in library [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS sizes Open pack in library: 1066x600 1066x600 1066x600
+CLOSEBTN FAIL  open 1 Pack report [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS jump Pack report [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1066, 600)]
+CLOSEBTN FAIL  open 3 Pack report [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS sizes Pack report: 1066x600 1066x600 1066x600
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@15388, parent window: /root, current exclusive child window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@899
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] present (res://shell/popout_host.gd:647)
+       [1] _spawn (res://shell/browse_dialog.gd:460)
+       [2] choose_file (res://shell/browse_dialog.gd:155)
+       [3] open_pack_compare_picker (res://shell/app.gd:7550)
+       [4] _on_assets (res://shell/menus.gd:3238)
+       [5] _fire (res://shell/command_index.gd:735)
+       [6] <anonymous lambda> (res://_window_margin_verify_probe.gd:49)
+       [7] _w_opens (res://_window_margin_verify_probe.gd:111)
+       [8] _put_away (res://_closebutton_probe.gd:284)
+       [9] _frames (res://_closebutton_probe.gd:68)
+CLOSEBTN FAIL  open 1 Compare pack with library [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS jump Compare pack with library [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1066, 600)]
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@15582, parent window: /root, current exclusive child window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@899
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] present (res://shell/popout_host.gd:647)
+       [1] _spawn (res://shell/browse_dialog.gd:460)
+       [2] choose_file (res://shell/browse_dialog.gd:155)
+       [3] open_pack_compare_picker (res://shell/app.gd:7550)
+       [4] _on_assets (res://shell/menus.gd:3238)
+       [5] _fire (res://shell/command_index.gd:735)
+       [6] <anonymous lambda> (res://_window_margin_verify_probe.gd:49)
+       [7] _w_opens (res://_window_margin_verify_probe.gd:111)
+       [8] _put_away (res://_closebutton_probe.gd:284)
+       [9] _frames (res://_closebutton_probe.gd:68)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@15776, parent window: /root, current exclusive child window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@899
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] present (res://shell/popout_host.gd:647)
+       [1] _spawn (res://shell/browse_dialog.gd:460)
+       [2] choose_file (res://shell/browse_dialog.gd:155)
+       [3] open_pack_compare_picker (res://shell/app.gd:7550)
+       [4] _on_assets (res://shell/menus.gd:3238)
+       [5] _fire (res://shell/command_index.gd:735)
+       [6] <anonymous lambda> (res://_window_margin_verify_probe.gd:49)
+       [7] _w_opens (res://_window_margin_verify_probe.gd:111)
+       [8] _put_away (res://_closebutton_probe.gd:284)
+       [9] _frames (res://_closebutton_probe.gd:68)
+CLOSEBTN FAIL  open 3 Compare pack with library [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS sizes Compare pack with library: 1066x600 1066x600 1066x600
+MEAS jump Pack metadata [Pack metadata] steps 0:[P: (343, 175), S: (380, 249)]
+MEAS sizes Pack metadata: 380x249 380x249 380x249
+MEAS jump Validate pack [Validation · 2 warnings] MOVES steps 0:[P: (322, 0), S: (422, 2372)] 1:[P: (322, 178), S: (422, 243)]
+MEAS jump again Validate pack [Validation · 2 warnings] opening 2: [P: (322, 0), S: (422, 2372)] -> [P: (322, 178), S: (422, 243)]
+MEAS jump again Validate pack [Validation · 2 warnings] opening 3: [P: (322, 0), S: (422, 2372)] -> [P: (322, 178), S: (422, 243)]
+MEAS sizes Validate pack: 422x243 422x243 422x243
+MEAS jump Export pack .zip [Export without a licence] MOVES steps 0:[P: (332, 0), S: (402, 3480)] 1:[P: (332, 203), S: (402, 193)]
+MEAS jump again Export pack .zip [Export without a licence] opening 2: [P: (332, 0), S: (402, 3480)] -> [P: (332, 203), S: (402, 193)]
+MEAS jump again Export pack .zip [Export without a licence] opening 3: [P: (332, 0), S: (402, 3480)] -> [P: (332, 203), S: (402, 193)]
+MEAS sizes Export pack .zip: 402x193 402x193 402x193
+CLOSEBTN FAIL  open 1 Feature icons   0/10 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS jump Feature icons   0/10 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1066, 600)]
+CLOSEBTN FAIL  open 3 Feature icons   0/10 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS sizes Feature icons   0/10: 1066x600 1066x600 1066x600
+CLOSEBTN FAIL  open 1 Settlement pins   0/9 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS jump Settlement pins   0/9 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1066, 600)]
+CLOSEBTN FAIL  open 3 Settlement pins   0/9 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS sizes Settlement pins   0/9: 1066x600 1066x600 1066x600
+CLOSEBTN FAIL  open 1 Settlement traits   0/7 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS jump Settlement traits   0/7 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1066, 600)]
+CLOSEBTN FAIL  open 3 Settlement traits   0/7 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS sizes Settlement traits   0/7: 1066x600 1066x600 1066x600
+CLOSEBTN FAIL  open 1 Pin icons   0/10 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS jump Pin icons   0/10 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1066, 600)]
+CLOSEBTN FAIL  open 3 Pin icons   0/10 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS sizes Pin icons   0/10: 1066x600 1066x600 1066x600
+CLOSEBTN FAIL  open 1 Sea marks   0/8 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS jump Sea marks   0/8 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1066, 600)]
+CLOSEBTN FAIL  open 3 Sea marks   0/8 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS sizes Sea marks   0/8: 1066x600 1066x600 1066x600
+CLOSEBTN FAIL  open 1 Custom icons   0/0 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS jump Custom icons   0/0 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1066, 600)]
+CLOSEBTN FAIL  open 3 Custom icons   0/0 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS sizes Custom icons   0/0: 1066x600 1066x600 1066x600
+CLOSEBTN FAIL  open 1 Pins   0/0 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS jump Pins   0/0 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1066, 600)]
+CLOSEBTN FAIL  open 3 Pins   0/0 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS sizes Pins   0/0: 1066x600 1066x600 1066x600
+CLOSEBTN FAIL  open 1 Splat channels   0/7 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS jump Splat channels   0/7 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1066, 600)]
+CLOSEBTN FAIL  open 3 Splat channels   0/7 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS sizes Splat channels   0/7: 1066x600 1066x600 1066x600
+CLOSEBTN FAIL  open 1 Biome textures   0/15 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS jump Biome textures   0/15 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1066, 600)]
+CLOSEBTN FAIL  open 3 Biome textures   0/15 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS sizes Biome textures   0/15: 1066x600 1066x600 1066x600
+CLOSEBTN FAIL  open 1 Terrain textures   0/13 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS jump Terrain textures   0/13 [⧉ ASSET LIBRARY] steps 0:[P: (0, 0), S: (1066, 600)]
+CLOSEBTN FAIL  open 3 Terrain textures   0/13 [⧉ ASSET LIBRARY]: content needs (1091.0, 169.0) in (1066, 600)
+MEAS sizes Terrain textures   0/13: 1066x600 1066x600 1066x600
+MEAS jump Landmark types [Landmark types] steps 0:[P: (223, 36), S: (620, 564)]
+MEAS sizes Landmark types: 620x564 620x564 620x564
+MEAS jump ⧉ Data manager [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1066, 600)]
+MEAS sizes ⧉ Data manager: 1066x600 1066x600 1066x600
+MEAS jump Factions [Factions] steps 0:[P: (93, 36), S: (880, 564)]
+MEAS sizes Factions: 880x564 880x564 880x564
+MEAS jump Markdown vault [Markdown vault] steps 0:[P: (253, 36), S: (560, 564)]
+MEAS sizes Markdown vault: 560x564 560x564 560x564
+MEAS jump Places without notes [Markdown vault] steps 0:[P: (253, 36), S: (760, 564)]
+MEAS sizes Places without notes: 760x564 760x564 760x564
+MEAS jump World data tables [World data] steps 0:[P: (153, 36), S: (760, 564)]
+MEAS sizes World data tables: 760x564 760x564 760x564
+MEAS jump Name styles [Name styles] steps 0:[P: (3, 36), S: (1060, 564)]
+MEAS sizes Name styles: 1060x564 1060x564 1060x564
+MEAS jump Label manager [Label manager] steps 0:[P: (0, 36), S: (1066, 564)]
+MEAS sizes Label manager: 1066x564 1066x564 1066x564
+MEAS jump Settlement types [Settlement types] steps 0:[P: (83, 36), S: (900, 560)]
+MEAS sizes Settlement types: 900x560 900x560 900x560
+MEAS jump Generation rules [⌧ GENERATION RULES] steps 0:[P: (43, 36), S: (980, 564)]
+MEAS sizes Generation rules: 980x564 980x564 980x564
+MEAS jump Check frozen towns [Check frozen towns] steps 0:[P: (253, 170), S: (560, 260)]
+MEAS sizes Check frozen towns: 560x260 560x260 560x260
+MEAS jump Re-lay all frozen towns [Check frozen towns] steps 0:[P: (253, 170), S: (560, 260)]
+MEAS sizes Re-lay all frozen towns: 560x260 560x260 560x260
+MEAS jump Definitions [⧉ DATA MANAGER] steps 0:[P: (0, 0), S: (1066, 600)]
+MEAS sizes Definitions: 1066x600 1066x600 1066x600
+MEAS jump Faction history [Factions] steps 0:[P: (93, 36), S: (880, 564)]
+MEAS sizes Faction history: 880x564 880x564 880x564
+CLOSEBTN FAIL  open 1 Journey planner [Journey planner · no route]: off the screen: [P: (0.0, 0.0), S: (1139.0, 600.0)] with its title bar in (1066.667, 600.0)
+MEAS jump Journey planner [Journey planner · no route] steps 0:[P: (0, 36), S: (1139, 564)]
+CLOSEBTN FAIL  open 3 Journey planner [Journey planner · no route]: off the screen: [P: (0.0, 0.0), S: (1139.0, 600.0)] with its title bar in (1066.667, 600.0)
+MEAS sizes Journey planner: 1139x564 1139x564 1139x564
+MEAS jump Travel library [⧉ TRAVEL LIBRARY] steps 0:[P: (0, 36), S: (1066, 564)]
+MEAS sizes Travel library: 1066x564 1066x564 1066x564
+MEAS jump Conflicts [Conflicts] steps 0:[P: (103, 36), S: (860, 540)]
+MEAS sizes Conflicts: 860x540 860x540 860x540
+[INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
+[INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
+MEAS jump Quick bar [Quick bar] steps 0:[P: (123, 36), S: (820, 564)]
+MEAS sizes Quick bar: 820x564 820x564 820x564
+CLOSEBTN FAIL  open 1 Stylus tester [Stylus tester]: off the screen: [P: (253.0, -36.0), S: (560.0, 636.0)] with its title bar in (1066.667, 600.0)
+MEAS jump Stylus tester [Stylus tester] steps 0:[P: (253, 0), S: (560, 600)]
+CLOSEBTN FAIL  open 3 Stylus tester [Stylus tester]: off the screen: [P: (253.0, -36.0), S: (560.0, 636.0)] with its title bar in (1066.667, 600.0)
+MEAS sizes Stylus tester: 560x600 560x600 560x600
+MEAS jump Keyboard shortcuts [Keyboard shortcuts] steps 0:[P: (253, 40), S: (560, 520)]
+MEAS sizes Keyboard shortcuts: 560x520 560x520 560x520
+MEAS jump Basic [Force 3D Basic?] steps 0:[P: (303, 190), S: (460, 220)]
+MEAS sizes Basic: 460x220 460x220 460x220
+MEAS jump Full [Force 3D Full?] steps 0:[P: (303, 190), S: (460, 220)]
+MEAS sizes Full: 460x220 460x220 460x220
+MEAS jump Forget layout [Forget layout] steps 0:[P: (353, 224), S: (360, 152)]
+MEAS sizes Forget layout: 360x152 360x152 360x152
+MEAS jump Keyboard reference [Keyboard reference] steps 0:[P: (253, 40), S: (560, 520)]
+MEAS sizes Keyboard reference: 560x520 560x520 560x520
+MEAS jump Credits & academic principles [Credits & academic principles] steps 0:[P: (173, 36), S: (720, 564)]
+MEAS sizes Credits & academic principles: 720x564 720x564 720x564
+MEAS jump Generation info [Generation info] steps 0:[P: (253, 60), S: (560, 480)]
+MEAS sizes Generation info: 560x480 560x480 560x480
+MEAS jump About [About Cartalith] steps 0:[P: (396, 246), S: (273, 108)]
+MEAS sizes About: 273x108 273x108 273x108
+MEAS jump Find on map [Search] steps 0:[P: (313, 60), S: (440, 480)]
+MEAS sizes Find on map: 440x480 440x480 440x480
+MEAS jump Change locations [Storage locations] steps 0:[P: (193, 130), S: (680, 340)]
+MEAS sizes Change locations: 680x340 680x340 680x340
+ERROR: Couldn't open directory at path "C:/cw/lk2v/scr/wv_opens_low_desktop_x/appdata/Godot/app_userdata/Cartalith lk2v/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1062)
+       [3] _refresh (res://shell/open_project_dialog.gd:1023)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5751)
+       [6] <anonymous lambda> (res://_window_margin_verify_probe.gd:51)
+       [7] _w_opens (res://_window_margin_verify_probe.gd:111)
+       [8] _put_away (res://_closebutton_probe.gd:284)
+       [9] _frames (res://_closebutton_probe.gd:68)
+MEAS jump start screen [Open project] steps 0:[P: (0, 0), S: (1066, 600)]
+ERROR: Couldn't open directory at path "C:/cw/lk2v/scr/wv_opens_low_desktop_x/appdata/Godot/app_userdata/Cartalith lk2v/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1062)
+       [3] _refresh (res://shell/open_project_dialog.gd:1023)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5751)
+       [6] <anonymous lambda> (res://_window_margin_verify_probe.gd:51)
+       [7] _w_opens (res://_window_margin_verify_probe.gd:111)
+       [8] _put_away (res://_closebutton_probe.gd:284)
+       [9] _frames (res://_closebutton_probe.gd:68)
+ERROR: Couldn't open directory at path "C:/cw/lk2v/scr/wv_opens_low_desktop_x/appdata/Godot/app_userdata/Cartalith lk2v/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1062)
+       [3] _refresh (res://shell/open_project_dialog.gd:1023)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5751)
+       [6] <anonymous lambda> (res://_window_margin_verify_probe.gd:51)
+       [7] _w_opens (res://_window_margin_verify_probe.gd:111)
+       [8] _put_away (res://_closebutton_probe.gd:284)
+       [9] _frames (res://_closebutton_probe.gd:68)
+MEAS sizes start screen: 1066x600 1066x600 1066x600
+MEAS jump new world [New world] MOVES steps 0:[P: (33, 36), S: (1000, 564)] 1:[P: (19, 36), S: (1028, 564)]
+MEAS sizes new world: 1028x564 1028x564 1028x564
+MEAS jump save browser [Save project as] steps 0:[P: (153, 36), S: (760, 564)]
+MEAS sizes save browser: 760x564 760x564 760x564
+MEAS jump assistant settings [Assistant] steps 0:[P: (253, 36), S: (560, 564)]
+MEAS sizes assistant settings: 560x564 560x564 560x564
+MEAS jump regenerate [Regenerate this world?] MOVES steps 0:[P: (302, 0), S: (462, 2538)] 1:[P: (302, 209), S: (462, 182)]
+MEAS jump again regenerate [Regenerate this world?] opening 2: [P: (302, 0), S: (462, 2538)] -> [P: (302, 209), S: (462, 182)]
+MEAS jump again regenerate [Regenerate this world?] opening 3: [P: (302, 0), S: (462, 2538)] -> [P: (302, 209), S: (462, 182)]
+MEAS sizes regenerate: 462x182 462x182 462x182
+MEAS jump center [Center landmasses] MOVES steps 0:[P: (302, 0), S: (462, 4663)] 1:[P: (302, 168), S: (462, 263)]
+MEAS jump again center [Center landmasses] opening 2: [P: (302, 0), S: (462, 4663)] -> [P: (302, 168), S: (462, 263)]
+MEAS jump again center [Center landmasses] opening 3: [P: (302, 0), S: (462, 4663)] -> [P: (302, 168), S: (462, 263)]
+MEAS sizes center: 462x263 462x263 462x263
+MEAS jump confirm [Confirm] steps 0:[P: (343, 250), S: (380, 100)]
+MEAS sizes confirm: 380x100 380x100 380x100
+MEAS jump long confirm [Confirm] steps 0:[P: (343, 206), S: (380, 188)]
+MEAS sizes long confirm: 380x188 380x188 380x188
+MEAS jump prompt [Name] MOVES steps 0:[P: (353, 250), S: (360, 100)] 1:[P: (353, 253), S: (360, 93)]
+MEAS jump again prompt [Name] opening 2: [P: (353, 250), S: (360, 100)] -> [P: (353, 253), S: (360, 93)]
+MEAS jump again prompt [Name] opening 3: [P: (353, 250), S: (360, 100)] -> [P: (353, 253), S: (360, 93)]
+MEAS sizes prompt: 360x93 360x93 360x93
+CLOSEBTN ok    CONTROL: windows were opened  -- 210
+SIZE open_project_dialog@desktop 1066 600
+SIZE browse_dialog@desktop 760 564
+SIZE data_manager_window@desktop 1066 600
+SIZE export_dialog@desktop 620 564
+SIZE asset_library_window@desktop 1066 600
+SIZE ▦ SPRITE SHEET SLICER@desktop 760 575
+SIZE landmark_types_window@desktop 620 564
+SIZE faction_roster_window@desktop 880 564
+SIZE vault_window@desktop 760 564
+SIZE world_data_window@desktop 760 564
+SIZE name_styles_window@desktop 1060 564
+SIZE label_manager_window@desktop 1066 564
+SIZE settlement_types_window@desktop 900 560
+SIZE generation_rules_window@desktop 980 564
+SIZE Check frozen towns@desktop 560 260
+SIZE planner_window@desktop 1139 564
+SIZE travel_library_window@desktop 1066 564
+SIZE conflicts_window@desktop 860 540
+SIZE quick_bar_window@desktop 820 564
+SIZE shortcuts_dialog@desktop 560 520
+SIZE Force 3D Basic?@desktop 460 220
+SIZE Force 3D Full?@desktop 460 220
+SIZE Credits & academic principles@desktop 720 564
+SIZE gen_info_dialog@desktop 560 480
+SIZE Storage locations@desktop 680 340
+SIZE new_world_dialog@desktop 1028 564
+SIZE llm_settings_window@desktop 560 564
+SIZE Confirm@desktop 380 188
+RESULT FAIL  checks=37 fails=34
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)

@@ -1,0 +1,27 @@
+== red
+DRV FAIL peak_m = 2500.0 | left standing against drawn again 99.56 % | zoomed out and in 0.0 % | the write moved 99.57 %
+DRV ok peak_auto = true | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 0.0 %
+DRV ok climate.lapse_rate = 9.5 | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 0.0 %
+DRV ok planet.g = 14.0 | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 0.0 %
+DRV ok passes.glacial_snowline = 0.5 | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 0.0 %
+DRV ok lake_balance = false | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 0.0 %
+DRV FAIL peak_m = 9000.0 | left standing against drawn again 99.67 % | zoomed out and in 0.0 % | the write moved 99.67 %
+DRV DONE bad 2
+== green
+DRV ok peak_m = 2500.0 | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 99.54 %
+DRV ok peak_auto = true | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 0.0 %
+DRV ok climate.lapse_rate = 9.5 | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 0.0 %
+DRV ok planet.g = 14.0 | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 0.0 %
+DRV ok passes.glacial_snowline = 0.5 | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 0.0 %
+DRV ok lake_balance = false | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 0.0 %
+DRV ok peak_m = 9000.0 | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 99.66 %
+DRV DONE bad 0
+== phone
+DRV ok peak_m = 2500.0 | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 68.47 %
+DRV ok peak_auto = true | left standing against drawn again 0.01 % | zoomed out and in 0.0 % | the write moved 0.01 %
+DRV ok climate.lapse_rate = 9.5 | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 0.0 %
+DRV ok planet.g = 14.0 | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 0.0 %
+DRV ok passes.glacial_snowline = 0.5 | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 0.0 %
+DRV ok lake_balance = false | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 0.0 %
+DRV ok peak_m = 9000.0 | left standing against drawn again 0.0 % | zoomed out and in 0.0 % | the write moved 68.48 %
+DRV DONE bad 0

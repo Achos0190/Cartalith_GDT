@@ -2244,6 +2244,12 @@ pub struct TerrainAppearance {
     /// on a statistic of the single world (its deepest point, a percentile): that would undo what it is for.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub sea_by_metres: bool,
+    /// Whether a whole planet's shading and coast passes look across the date line ([`across`]): the distance to the coast, the
+    /// sea's hillshade, the sky view and the cast shadows. A picture's left and right border are one place there, and passes
+    /// that stopped at the border left the outer columns without a coast edge or with a shade of their own. A region has no
+    /// line and does not read it. `false` in [`Self::js_reference`] only: the reference never looks across.
+    #[serde(skip_serializing_if = "Clone::clone")]
+    pub across_date_line: bool,
     /// **The pale edge in the water along the coast** (owner, 2026-12-23, Ruling LC item 47): how much of [`COAST_EDGE_RGB`]
     /// the water right at the shore takes, `0..=1`, fading out to the sea's own colour over [`coast_edge_fall`]'s width: wide
     /// where the sea is shallow, narrow where it falls off. A drawing convention of the owner's fantasy maps, not a depth.
@@ -2251,7 +2257,7 @@ pub struct TerrainAppearance {
     /// Natural Vibrant only. `0.0` is off by control flow (no distance field is built, no pixel moves), so this one value
     /// takes the edge out again. Off too, never guessed, where the map width or the peak altitude is unknown. Must never
     /// colour the land or a lake the map draws as a lake ([`lake_color_depth`]); an inland basin below sea level is drawn as
-    /// sea, and has the edge like any sea. Known limit: [`coast_distance`] does not look across the date line.
+    /// sea, and has the edge like any sea.
     #[serde(skip_serializing_if = "is_zero_f64")]
     pub coast_edge: f64,
     /// The width in km over which [`Self::sea_shelf`]'s ramp runs from the
@@ -2943,6 +2949,7 @@ impl Default for TerrainAppearance {
             // means); `with_look(LOOK_SATELLITE)` turns them on.
             sea_shelf: 0.0,
             sea_by_metres: false,
+            across_date_line: true,
             coast_edge: 0.0,
             sea_shelf_km: 0.0,
             snow_shed: 0.0,
@@ -3290,6 +3297,7 @@ impl TerrainAppearance {
             // keys' rule), each off by control flow at `0.0`.
             sea_shelf: 0.0,
             sea_by_metres: false,
+            across_date_line: false,
             coast_edge: 0.0,
             sea_shelf_km: 0.0,
             snow_shed: 0.0,
@@ -4255,6 +4263,14 @@ const SHADOW_MAX: f64 = 0.45;
 /// the behaviour, and this is a note that it is a constant on purpose.
 const SHADOW_SUN_ALT_DEG: f64 = 20.0;
 
+/// The column `x` cells along a row of `gw`: the cell itself on the grid; off it, the one across the date line when `wrap`
+/// (a whole planet, [`TerrainAppearance::across_date_line`]), else `None`. The one rule of the passes that look across.
+#[inline]
+fn across(x: i64, gw: usize, wrap: bool) -> Option<usize> {
+    let w = gw as i64;
+    if (0..w).contains(&x) { Some(x as usize) } else { wrap.then(|| x.rem_euclid(w) as usize) }
+}
+
 /// `buildSVFField` (reference HTML 8032-8051) — sky-view factor as a per-cell
 /// brightness **multiplier**, `1` on open ground and down to `1 - SVF_MAX·k`
 /// in fully enclosed terrain.
@@ -4269,8 +4285,8 @@ const SHADOW_SUN_ALT_DEG: f64 = 20.0;
 /// The `break` on leaving the grid is the reference's, and is not the same as
 /// `continue`: a direction that runs off the edge stops looking rather than
 /// skipping to a farther sample, so the horizon is never completed across a
-/// gap. Edge-clamping instead would invent a wall at the plate boundary.
-pub(crate) fn build_svf(field: &[f32], gw: usize, gh: usize, k: f64) -> Vec<f32> {
+/// gap. Edge-clamping instead would invent a wall at the plate boundary. With `wrap` the date line is no edge ([`across`]).
+pub(crate) fn build_svf(field: &[f32], gw: usize, gh: usize, k: f64, wrap: bool) -> Vec<f32> {
     let n = gw * gh;
     let mut out = vec![1f32; n];
     let rel_k = gw as f64 / SVF_RELK_DIV;
@@ -4297,10 +4313,8 @@ pub(crate) fn build_svf(field: &[f32], gw: usize, gh: usize, k: f64) -> Vec<f32>
                 for st in DIST {
                     let nx = cartalith_jsmath::js_round(x as f64 + dcos[d] * st);
                     let ny = cartalith_jsmath::js_round(y as f64 + dsin[d] * st);
-                    if nx < 0.0 || nx >= gw as f64 || ny < 0.0 || ny >= gh as f64 {
-                        break;
-                    }
-                    let dh = field[ny as usize * gw + nx as usize] as f64 - h;
+                    let Some(nx) = across(nx as i64, gw, wrap).filter(|_| ny >= 0.0 && ny < gh as f64) else { break };
+                    let dh = field[ny as usize * gw + nx] as f64 - h;
                     if dh <= 0.0 {
                         continue;
                     }
@@ -4329,8 +4343,8 @@ pub(crate) fn build_svf(field: &[f32], gw: usize, gh: usize, k: f64) -> Vec<f32>
 ///
 /// `dx = sin(az)`, `dy = -cos(az)` is the reference's own light-vector
 /// convention, shared with `shadeFactor`, so the shadows fall on the side of a
-/// range the hillshade already darkens rather than at right angles to it.
-pub(crate) fn build_sun_shadow(field: &[f32], gw: usize, gh: usize, az_deg: f64, alt_deg: f64, k: f64) -> Vec<f32> {
+/// range the hillshade already darkens rather than at right angles to it. `wrap` as [`build_svf`]'s.
+pub(crate) fn build_sun_shadow(field: &[f32], gw: usize, gh: usize, az_deg: f64, alt_deg: f64, k: f64, wrap: bool) -> Vec<f32> {
     let n = gw * gh;
     let mut out = vec![1f32; n];
     let rel_k = gw as f64 / SVF_RELK_DIV;
@@ -4346,10 +4360,8 @@ pub(crate) fn build_sun_shadow(field: &[f32], gw: usize, gh: usize, az_deg: f64,
             for st in DIST {
                 let nx = cartalith_jsmath::js_round(x as f64 + dx * st);
                 let ny = cartalith_jsmath::js_round(y as f64 + dy * st);
-                if nx < 0.0 || nx >= gw as f64 || ny < 0.0 || ny >= gh as f64 {
-                    break;
-                }
-                let dh = field[ny as usize * gw + nx as usize] as f64 - h;
+                let Some(nx) = across(nx as i64, gw, wrap).filter(|_| ny >= 0.0 && ny < gh as f64) else { break };
+                let dh = field[ny as usize * gw + nx] as f64 - h;
                 if dh <= 0.0 {
                     continue;
                 }
@@ -4387,15 +4399,16 @@ pub(crate) fn build_sun_shadow(field: &[f32], gw: usize, gh: usize, az_deg: f64,
 /// Through a rendered image that claim is untestable — moving the map’s sun
 /// moves the hillshade too, so every pixel differs either way and no
 /// assertion can tell which caused it.
-pub(crate) fn fold_lighting_fields(ao: &mut [f32], field: &[f32], gw: usize, gh: usize, a: &TerrainAppearance) {
+pub(crate) fn fold_lighting_fields(ao: &mut [f32], field: &[f32], gw: usize, gh: usize, world: bool, a: &TerrainAppearance) {
+    let wrap = world && a.across_date_line;
     if a.svf_strength > 0.0 {
-        let svf = build_svf(field, gw, gh, a.svf_strength);
+        let svf = build_svf(field, gw, gh, a.svf_strength, wrap);
         for (o, s) in ao.iter_mut().zip(svf) {
             *o *= s;
         }
     }
     if a.shadow_strength > 0.0 {
-        let sh = build_sun_shadow(field, gw, gh, a.sun_az_deg, SHADOW_SUN_ALT_DEG, a.shadow_strength);
+        let sh = build_sun_shadow(field, gw, gh, a.sun_az_deg, SHADOW_SUN_ALT_DEG, a.shadow_strength, wrap);
         for (o, s) in ao.iter_mut().zip(sh) {
             *o *= s;
         }
@@ -4828,14 +4841,12 @@ pub fn multi_sun_from_normal(a: &TerrainAppearance, nx: f64, ny: f64, nz: f64) -
 /// transform giving every **ocean** cell its distance in cells from the
 /// nearest land; land cells stay `0`. Drives the wave/foam contours.
 ///
-/// World-wrap is ignored, exactly as the reference ignores it and for the
-/// reference's own stated reason ("the effect is subtle decoration and a
-/// one-cell seam in the bands is imperceptible") — matching rather than
-/// improving, per `cartalith-rust-conventions`.
+/// With `wrap` (a whole planet, [`TerrainAppearance::across_date_line`]) the nearest land may lie across the date line: the
+/// two sweeps look across ([`across`]) and run twice, because the first pair starts at the border without knowing the other
+/// side. Without it -- every region, and the reference, which ignores the line -- this is the reference's one pair.
 ///
-/// Built only when `npr.waves` is on; `RenderCtx` holds an empty `Vec`
-/// otherwise, so the whole stage costs nothing at the default settings.
-pub fn coast_distance(field: &[f32], gw: usize, gh: usize, sea: f64) -> Vec<f32> {
+/// Built only while something reads it (waves, the coast shelf, the coast edge).
+pub fn coast_distance(field: &[f32], gw: usize, gh: usize, sea: f64, wrap: bool) -> Vec<f32> {
     // Chamfer step for a straight neighbour; the reference's `D1 = 1` (`computeCoastDistance`).
     const D1: f32 = 1.0;
     // The reference's own decimal literal (7399), deliberately not
@@ -4853,48 +4864,35 @@ pub fn coast_distance(field: &[f32], gw: usize, gh: usize, sea: f64) -> Vec<f32>
         .iter()
         .map(|&h| if (h as f64) < sea { INF } else { 0.0 })
         .collect();
-    for y in 0..gh {
-        for x in 0..gw {
-            let i = y * gw + x;
-            if d[i] == 0.0 {
-                continue;
-            }
-            let mut m = d[i];
-            if x > 0 {
-                m = m.min(d[i - 1] + D1);
-            }
-            if y > 0 {
-                m = m.min(d[i - gw] + D1);
-            }
-            if x > 0 && y > 0 {
-                m = m.min(d[i - gw - 1] + D2);
-            }
-            if x + 1 < gw && y > 0 {
-                m = m.min(d[i - gw + 1] + D2);
-            }
-            d[i] = m;
+    // One cell of a sweep: its neighbour on the side `to`, and the three of the row already swept (`row`).
+    let relax = |d: &mut [f32], x: usize, y: usize, to: i64, row: Option<usize>| {
+        let i = y * gw + x;
+        if d[i] == 0.0 {
+            return;
         }
-    }
-    for y in (0..gh).rev() {
-        for x in (0..gw).rev() {
-            let i = y * gw + x;
-            if d[i] == 0.0 {
-                continue;
+        let (near, far) = (across(x as i64 + to, gw, wrap), across(x as i64 - to, gw, wrap));
+        let mut m = d[i];
+        if let Some(x) = near {
+            m = m.min(d[y * gw + x] + D1);
+        }
+        if let Some(r) = row {
+            m = m.min(d[r * gw + x] + D1);
+            for x in [near, far].into_iter().flatten() {
+                m = m.min(d[r * gw + x] + D2);
             }
-            let mut m = d[i];
-            if x + 1 < gw {
-                m = m.min(d[i + 1] + D1);
+        }
+        d[i] = m;
+    };
+    for _ in 0..if wrap { 2 } else { 1 } {
+        for y in 0..gh {
+            for x in 0..gw {
+                relax(&mut d, x, y, -1, y.checked_sub(1));
             }
-            if y + 1 < gh {
-                m = m.min(d[i + gw] + D1);
+        }
+        for y in (0..gh).rev() {
+            for x in (0..gw).rev() {
+                relax(&mut d, x, y, 1, (y + 1 < gh).then_some(y + 1));
             }
-            if x + 1 < gw && y + 1 < gh {
-                m = m.min(d[i + gw + 1] + D2);
-            }
-            if x > 0 && y + 1 < gh {
-                m = m.min(d[i + gw - 1] + D2);
-            }
-            d[i] = m;
         }
     }
     debug_assert_eq!(d.len(), n);
@@ -4902,12 +4900,13 @@ pub fn coast_distance(field: &[f32], gw: usize, gh: usize, sea: f64) -> Vec<f32>
 }
 
 /// `seaShadeFrom` (8112-8121) — single-sun hillshade of the smoothed
-/// bathymetry, edge-clamped (never wraps, even in world mode, matching the
-/// reference exactly). Deliberately stays single-light even when land
+/// bathymetry, edge-clamped on a region and in the reference; a planet's looks across
+/// the date line ([`TerrainAppearance::across_date_line`]). Deliberately stays single-light even when land
 /// shading is multidirectional: the bathymetry it reads is already heavily
 /// smoothed (`smooth_sea_h`), so cross-lighting would only flatten it
 /// further with nothing left to reveal.
-fn sea_shade_from(hf: &[f32], gw: usize, gh: usize, appearance: &TerrainAppearance) -> Vec<f32> {
+fn sea_shade_from(hf: &[f32], gw: usize, gh: usize, world: bool, appearance: &TerrainAppearance) -> Vec<f32> {
+    let wrap = world && appearance.across_date_line;
     let az = appearance.sun_az_deg.to_radians();
     let alt = appearance.sun_alt_deg.to_radians();
     let (lx, ly, lz) = (alt.cos() * az.sin(), -alt.cos() * az.cos(), alt.sin());
@@ -4915,8 +4914,8 @@ fn sea_shade_from(hf: &[f32], gw: usize, gh: usize, appearance: &TerrainAppearan
     for y in 0..gh {
         for x in 0..gw {
             let i = y * gw + x;
-            let l = if x > 0 { hf[i - 1] } else { hf[i] } as f64;
-            let r = if x + 1 < gw { hf[i + 1] } else { hf[i] } as f64;
+            let side = |to: i64| across(x as i64 + to, gw, wrap).map_or(hf[i], |x| hf[y * gw + x]) as f64;
+            let (l, r) = (side(-1), side(1));
             let u = if y > 0 { hf[i - gw] } else { hf[i] } as f64;
             let d = if y + 1 < gh { hf[i + gw] } else { hf[i] } as f64;
             let (nx, ny, nz) = (-(r - l) * appearance.exag, -(d - u) * appearance.exag, 1.0_f64);
@@ -5248,19 +5247,19 @@ impl GridPrecompute {
         keep: Option<&[cartalith_terrain::PlacedEdifice]>,
     ) -> Self {
         let sea_h = smooth_sea_h(water, gw, gh, world);
-        let sea_shade = sea_shade_from(&sea_h, gw, gh, appearance);
+        let sea_shade = sea_shade_from(&sea_h, gw, gh, world, appearance);
         // Hatching candidate (b): occlusion and curvature read the low-passed
         // relief when the look asks for it (`TerrainAppearance::relief_lowpass`).
         let relief_h = if appearance.relief_lowpass { relief_lowpass(field, gw, gh, world) } else { Vec::new() };
         let relief: &[f32] = if relief_h.is_empty() { field } else { &relief_h };
         let mut ao = build_ao(relief, gw, gh, sea_level, world, appearance);
-        fold_lighting_fields(&mut ao, relief, gw, gh, appearance);
+        fold_lighting_fields(&mut ao, relief, gw, gh, world, appearance);
         let hydro_wet = build_hydro_wetness(flow, gw, gh, world, appearance);
         let lights = build_lights(appearance);
         // Three readers: the wave contours (`npr.waves`), Ruling CI's
         // coast shelf (`sea_shelf`) and the pale coast edge (`coast_edge`). Each consumer also tests its own flag,
         // because the field being present no longer means waves are on.
-        let coast_d = if appearance.npr.waves || appearance.sea_shelf > 0.0 || appearance.coast_edge > 0.0 { coast_distance(water, gw, gh, sea_level) } else { Vec::new() };
+        let coast_d = if appearance.npr.waves || appearance.sea_shelf > 0.0 || appearance.coast_edge > 0.0 { coast_distance(water, gw, gh, sea_level, world && appearance.across_date_line) } else { Vec::new() };
         // The reference builds its SDFs in `renderNow` (8446) rather than in
         // the material path, and only while the slider is up — `_coastSDF`'s
         // own comment is "null ⇒ off ⇒ render unchanged". A JFA over the whole
@@ -5715,7 +5714,7 @@ impl<'a> RenderCtx<'a> {
     /// The pale coast edge's share at the fractional sea position `(gx, gy)` over the smoothed floor `hs`, for an output pixel
     /// `cells_per_px` cells wide: `0..=1`, [`TerrainAppearance::coast_edge`] times [`coast_edge_fall`]. `0.0` when the look
     /// has none, and when the map width or the peak altitude is unknown.
-    fn coast_edge_at(&self, gx: f64, gy: f64, hs: f64, cells_per_px: f64) -> f64 {
+    pub(crate) fn coast_edge_at(&self, gx: f64, gy: f64, hs: f64, cells_per_px: f64) -> f64 {
         if self.appearance.coast_edge <= 0.0 || self.coast_d.is_empty() {
             return 0.0;
         }
@@ -5753,7 +5752,7 @@ impl<'a> RenderCtx<'a> {
         }
         self.water_field = Some(water);
         let sea_h = smooth_sea_h(water, self.gw, self.gh, self.world);
-        self.sea_shade = Cow::Owned(sea_shade_from(&sea_h, self.gw, self.gh, &self.appearance));
+        self.sea_shade = Cow::Owned(sea_shade_from(&sea_h, self.gw, self.gh, self.world, &self.appearance));
         self.sea_h = Cow::Owned(sea_h);
         self
     }

@@ -1,0 +1,63 @@
+wmv-window_least_probe_x_aleast: FAIL exit=1 wall=148s frames=0 script_errors=0 fails=33
+  CLOSEBTN FAIL  Share project opened again: the size it was left at  -- (760, 640), was (560, 460)
+  CLOSEBTN FAIL  Heightmaps   PNG opened again: the size it was left at  -- (1600, 864), was (1024, 640)
+  CLOSEBTN FAIL  Player map pulled to its smallest: whole  -- (1, 1) content needs (399.0, 68.0) in (1, 1); button 'Close' cut: [P: (10.0, -34.0), S: (52.0, 29.0)] in (1.0, 1.0); body lies 52 px over the button row
+  CLOSEBTN FAIL  Player map: still a usable size  -- (1, 1)
+  CLOSEBTN FAIL  Player map opened again: the size it was left at  -- (399, 68), was (1, 1)
+  CLOSEBTN FAIL  ⧉ Asset library pulled to its smallest: whole  -- (1024, 640) content needs (1091.0, 169.0) in (1024, 640)
+  CLOSEBTN FAIL  ⧉ Asset library opened again: the size it was left at  -- (1600, 864), was (1024, 640)
+  CLOSEBTN FAIL  Factions pulled to its smallest: whole  -- (620, 420) content needs (824.0, 146.0) in (620, 420)
+  CLOSEBTN FAIL  Factions opened again: the size it was left at  -- (824, 420), was (620, 420)
+  CLOSEBTN FAIL  Name styles pulled to its smallest: whole  -- (640, 420) content needs (743.0, 118.0) in (640, 420)
+  CLOSEBTN FAIL  Label manager pulled to its smallest: whole  -- (1000, 300) content needs (1028.0, 170.0) in (1000, 300)
+  CLOSEBTN FAIL  Label manager opened again: the size it was left at  -- (1028, 300), was (1000, 300)
+  CLOSEBTN FAIL  Check frozen towns: still a usable size  -- (312, 108)
+  CLOSEBTN FAIL  Check frozen towns opened again: the size it was left at  -- (560, 260), was (312, 108)
+  CLOSEBTN FAIL  Quick bar pulled to its smallest: whole  -- (660, 520) content needs (737.0, 578.0) in (660, 520); body lies 48 px over the button row
+  CLOSEBTN FAIL  Quick bar opened again: the size it was left at  -- (737, 578), was (660, 520)
+  CLOSEBTN FAIL  Keyboard shortcuts pulled to its smallest: whole  -- (1, 1) content needs (202.0, 150.0) in (1, 1); button 'Close' cut: [P: (10.0, -34.0), S: (52.0, 29.0)] in (1.0, 1.0); body lies 139 px over the button row
+  CLOSEBTN FAIL  Keyboard shortcuts: still a usable size  -- (1, 1)
+  CLOSEBTN FAIL  Keyboard shortcuts opened again: the size it was left at  -- (202, 150), was (1, 1)
+  CLOSEBTN FAIL  Credits & academic principles pulled to its smallest: whole  -- (1, 1) content needs (700.0, 611.0) in (1, 1); button 'Close' cut: [P: (10.0, -34.0), S: (52.0, 29.0)] in (1.0, 1.0); body lies 600 px over the button row
+  CLOSEBTN FAIL  Credits & academic principles: still a usable size  -- (1, 1)
+  CLOSEBTN FAIL  Credits & academic principles opened again: the size it was left at  -- (700, 611), was (1, 1)
+  CLOSEBTN FAIL  Generation info pulled to its smallest: whole  -- (1, 1) content needs (228.0, 155.0) in (1, 1); button 'Close' cut: [P: (10.0, -34.0), S: (52.0, 29.0)] in (1.0, 1.0); body lies 144 px over the button row
+  CLOSEBTN FAIL  Generation info: still a usable size  -- (1, 1)
+  CLOSEBTN FAIL  Generation info opened again: the size it was left at  -- (228, 155), was (1, 1)
+  CLOSEBTN FAIL  About: still a usable size  -- (268, 108)
+  CLOSEBTN FAIL  Change locations opened again: the size it was left at  -- (632, 265), was (632, 264)
+  CLOSEBTN FAIL  new world pulled to its smallest: whole  -- (960, 720) content needs (1028.0, 71.0) in (960, 720)
+  CLOSEBTN FAIL  new world opened again: the size it was left at  -- (1028, 720), was (960, 720)
+  CLOSEBTN FAIL  confirm: still a usable size  -- (380, 68)
+  CLOSEBTN FAIL  confirm opened again: the size it was left at  -- (380, 100), was (380, 68)
+  CLOSEBTN FAIL  prompt: still a usable size  -- (360, 93)
+  RESULT FAIL  checks=90 fails=32
+wmv-window_least_probe_x_adock: FAIL exit=1 wall=19s frames=0 script_errors=0 fails=15
+  CLOSEBTN FAIL  city_viewer_window docked again: the size and scale it had  -- (1175, 684) at 1.25, was (940, 660)
+  CLOSEBTN FAIL  city_viewer_window shut while out: remembered as it was  -- (1175, 825), was (940, 660)
+  CLOSEBTN FAIL  place_editor_window docked again: the size and scale it had  -- (500, 684) at 1.25, was (400, 640)
+  CLOSEBTN FAIL  place_editor_window shut while out: remembered as it was  -- (500, 800), was (400, 640)
+  CLOSEBTN FAIL  faction_roster_window docked again: the size and scale it had  -- (1100, 684) at 1.25, was (880, 620)
+  CLOSEBTN FAIL  faction_roster_window shut while out: remembered as it was  -- (1100, 775), was (880, 620)
+  CLOSEBTN FAIL  settlement_types_window docked again: the size and scale it had  -- (1125, 684) at 1.25, was (900, 560)
+  CLOSEBTN FAIL  settlement_types_window shut while out: remembered as it was  -- (1125, 700), was (900, 560)
+  CLOSEBTN FAIL  generation_rules_window docked again: the size and scale it had  -- (1225, 684) at 1.25, was (980, 660)
+  CLOSEBTN FAIL  generation_rules_window shut while out: remembered as it was  -- (1225, 825), was (980, 660)
+  CLOSEBTN FAIL  vault_window docked again: the size and scale it had  -- (700, 684) at 1.25, was (560, 684)
+  CLOSEBTN FAIL  vault_window shut while out: remembered as it was  -- (700, 855), was (560, 684)
+  CLOSEBTN FAIL  planner_window docked again: the size and scale it had  -- (1280, 684) at 1.25, was (1280, 684)
+  CLOSEBTN FAIL  planner_window shut while out: remembered as it was  -- (1600, 855), was (1280, 684)
+  RESULT FAIL  checks=25 fails=14
+wmv-window_least_probe_x_atab: FAIL exit=1 wall=14s frames=0 script_errors=0 fails=3
+  CLOSEBTN FAIL  CONTROL: Tab went through the form  -- 9
+  CLOSEBTN FAIL  every field Tab reaches is in view  -- 6: SpinBoxLineEdit '6', SpinBoxLineEdit '0', SpinBoxLineEdit '0', SpinBoxLineEdit '0', SpinBoxLineEdit '0', SpinBoxLineEdit '0'
+  RESULT FAIL  checks=4 fails=2
+wmv-window_least_probe_x_alow: FAIL exit=1 wall=14s frames=0 script_errors=0 fails=3
+  CLOSEBTN FAIL  Credits & academic principles: nothing cut or covered  -- content needs (700.0, 611.0) in (720, 564); body lies 37 px over the button row
+  CLOSEBTN FAIL  Quick bar: nothing cut or covered  -- content needs (737.0, 578.0) in (820, 564); body lies 4 px over the button row
+  RESULT FAIL  checks=5 fails=2
+wmv-window_least_probe_x_alowt: FAIL exit=1 wall=13s frames=0 script_errors=0 fails=3
+  CLOSEBTN FAIL  Credits & academic principles: nothing cut or covered  -- content needs (706.0, 632.0) in (720, 604); body lies 18 px over the button row
+  CLOSEBTN FAIL  Quick bar: nothing cut or covered  -- content needs (743.0, 699.0) in (820, 604); body lies 85 px over the button row
+  RESULT FAIL  checks=5 fails=2
+DONE

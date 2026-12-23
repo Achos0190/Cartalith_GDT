@@ -189,6 +189,64 @@ fn the_coast_edge_reaches_the_export_and_the_tiles() {
     assert!(reach(4) > 5.0 && reach(4) < 10.0, "at four pixels a cell it reaches {} cells", reach(4));
 }
 
+/// Protects: where the shore is, and that the edge replaces the surf. The first sea cell's centre lies half a cell from the
+/// drawn shore: with a width of 3 cells over 30 m of water the edge there is `0.85 * (1 - smoothstep(1/6))` = 0.7870, one cell
+/// further out 0.425. And water at the shore under a whole edge is the edge's own colour, not the reference's surf over it.
+/// MUTATION: `- 0.5).max(0.0)` -> `- 1.0).max(0.0)` turns the first part red, `surf * 0.5 * (1.0 - edge)` -> `surf * 0.5` the last.
+#[test]
+fn the_edge_starts_at_the_shore_and_covers_the_surf() {
+    let w = world(0.42, 4000.0, 25.0, 12.0, |_| 30.0);
+    let c = ctx(&w, look(&w));
+    let floor = 0.42 - 30.0 * 0.58 / 4000.0;
+    assert!((c.coast_edge_at(10.0, 20.0, floor, 1.0 / 32.0) - 0.7870).abs() < 1e-3);
+    assert!((c.coast_edge_at(11.0, 20.0, floor, 1.0 / 32.0) - 0.425).abs() < 1e-3);
+    let at_shore = render::sea_color_core(&look(&w), 0.0, 12.0, 0.5, 1.0, 1.0, None, 1.0);
+    assert!((at_shore.0 - 134.0).abs().max((at_shore.1 - 180.0).abs()).max((at_shore.2 - 178.0).abs()) < 1e-9, "{at_shore:?}");
+}
+
+/// Protects: on a whole planet the passes look across the date line, and nowhere else. The oracle is the same field laid three
+/// times side by side as a region: its middle copy knows both sides. The planet equals it -- the coast distance to a rounding,
+/// the sky view and shadow with their scale kept -- and a region (`wrap` off) equals the planet away from the line only.
+/// MUTATION: `if wrap { 2 }` -> `{ 1 }`, or `rem_euclid(w)` -> `clamp(0, w - 1)`, turns it red.
+#[test]
+fn a_planet_looks_across_the_date_line() {
+    let (w, h) = (96usize, 40usize);
+    // Land against the right border, whose coast is also the left border's; an island; and land five columns in from the left
+    // border, which the right border reaches only in the second round of sweeps.
+    let one: Vec<f32> = (0..w * h).map(|i| { let (x, y) = (i % w, i / w); if x > 92 && (8..30).contains(&y) || x == 40 && y == 5 || x == 5 && y > 34 { 0.8 } else { 0.2 } }).collect();
+    let three: Vec<f32> = (0..3 * w * h).map(|i| one[i / (3 * w) * w + i % w]).collect();
+    let (planet, region, tiled) = (render::coast_distance(&one, w, h, 0.5, true), render::coast_distance(&one, w, h, 0.5, false), render::coast_distance(&three, 3 * w, h, 0.5, false));
+    for i in 0..w * h {
+        assert!((planet[i] - tiled[i / w * 3 * w + w + i % w]).abs() < 1e-3, "cell {i}: {} against {}", planet[i], tiled[i / w * 3 * w + w + i % w]);
+    }
+    assert_eq!(planet[20 * w], 1.0, "the sea at the left border touches the land across the line");
+    assert!(region[20 * w] > 10.0, "a region has no line");
+    assert_eq!(planet[38 * w + w - 1], 6.0, "the right border reaches the land five columns in on the other side");
+    // The horizon passes: the border cell stands beside a wall across the line, the middle of the map does not see it.
+    for (p, r) in [(render::build_svf(&one, w, h, 1.0, true), render::build_svf(&one, w, h, 1.0, false)), (render::build_sun_shadow(&one, w, h, 270.0, 20.0, 1.0, true), render::build_sun_shadow(&one, w, h, 270.0, 20.0, 1.0, false))] {
+        assert!(p[20 * w] < r[20 * w], "the border cell sees the wall across the line");
+    }
+}
+
+/// Protects: a whole planet's picture near the date line, and nothing else: turning `across_date_line` off moves the outer
+/// columns and not the middle; a region draws the same bytes either way; the reference has it off.
+#[test]
+fn the_line_moves_a_planets_border_and_no_region() {
+    let mut w = world(0.42, 4000.0, 40_075.0, 12.0, |x| if x > 55 { 40.0 } else { 3000.0 });
+    for (i, h) in w.field.iter_mut().enumerate() { if i % GW > 60 { *h = 0.6 } else if i % GW < 10 { *h = 0.41 } }
+    let draw_with = |edge: f64, world: bool, line: bool| {
+        let c = RenderCtx::with_appearance(&w.field, &w.temp, &w.rain, None, GW, GH, w.sea, world, 55.0, 5.0, TerrainAppearance { across_date_line: line, coast_edge: edge, ..look(&w) }).with_map_scale(w.km);
+        (0..GW).map(|x| render::cell_color(&c, x, 20)).collect::<Vec<_>>()
+    };
+    let draw = |world: bool, line: bool| draw_with(0.85, world, line);
+    let (on, off) = (draw(true, true), draw(true, false));
+    assert_ne!(draw_with(0.0, true, true)[0], draw_with(0.0, true, false)[0], "the sea's own shade looks across too");
+    assert_ne!(on[0], off[0]);
+    assert_eq!(on[20..50], off[20..50]);
+    assert_eq!(draw(false, true), draw(false, false));
+    assert!(!TerrainAppearance::js_reference().across_date_line && TerrainAppearance::default().across_date_line);
+}
+
 /// Protects: the screen, the export and a deep-zoom tile draw the same sea under the look (`BakeFields::pixel` and
 /// `render_biome_tile_rgba` against `cell_color`), so none of the three keeps the share rule. Without the coast edge, whose
 /// width is in the picture's own pixels and so differs between a tile and a whole map.

@@ -1,0 +1,257 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards balanced)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 1b75b6de032b
+ERROR: Couldn't open directory at path "C:/cw/lk2v/scr/wv_grip_tablet_x/appdata/Godot/app_userdata/Cartalith lk2v/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_world_grid (res://shell/open_project_dialog.gd:1155)
+       [3] _refresh (res://shell/open_project_dialog.gd:1021)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5751)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2961)
+CLOSEBTN form: touch=true phone=false window=(1280, 800)
+CLOSEBTN ok    CONTROL: the start screen is up
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.1 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.5 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 218 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 446 ms on the main thread
+CLOSEBTN ok    CONTROL: there is a world
+MEAS form touch=true phone=false tablet=true window (1280, 800) units (1280.0, 800.0) scale 1.0
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+MEAS grip Share project [Save project as]: (760, 640) -> (560, 460), min (560, 460)
+MEAS frame smallest Share project: one colour all round
+MEAS grip Share project opened again: (760, 640)
+MEAS grip Heightmaps   PNG [⧉ DATA MANAGER]: (1280, 764) -> (1024, 640), min (1024, 640)
+MEAS grip Heightmaps   PNG opened again: (1280, 764)
+MEAS grip Player map [Export map image · Player map]: (620, 600) -> (441, 300), min (310, 300)
+MEAS frame smallest Player map: one colour all round
+MEAS grip Player map opened again: (441, 300)
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 218 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+MEAS grip ⧉ Asset library [⧉ ASSET LIBRARY]: (1280, 764) -> (1280, 640), min (1024, 640)
+MEAS grip ⧉ Asset library opened again: (1280, 764)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@1194, parent window: /root, current exclusive child window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@894
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] _open_slicer (res://shell/asset_library_window.gd:5579)
+       [1] open (res://shell/asset_library_window.gd:1478)
+       [2] open_asset_library (res://shell/app.gd:7826)
+       [3] _on_assets (res://shell/menus.gd:3241)
+       [4] _fire (res://shell/command_index.gd:735)
+       [5] <anonymous lambda> (res://_window_margin_verify_probe.gd:49)
+       [6] _w_grip (res://_window_margin_verify_probe.gd:202)
+       [7] _put_away (res://_closebutton_probe.gd:284)
+       [8] _frames (res://_closebutton_probe.gd:68)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@13771, parent window: /root, current exclusive child window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@894
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] present (res://shell/popout_host.gd:647)
+       [1] _spawn (res://shell/browse_dialog.gd:460)
+       [2] choose_file (res://shell/browse_dialog.gd:155)
+       [3] open_pack_in_library_picker (res://shell/app.gd:7511)
+       [4] _on_assets (res://shell/menus.gd:3235)
+       [5] _fire (res://shell/command_index.gd:735)
+       [6] <anonymous lambda> (res://_window_margin_verify_probe.gd:49)
+       [7] _w_grip (res://_window_margin_verify_probe.gd:202)
+       [8] _put_away (res://_closebutton_probe.gd:284)
+       [9] _frames (res://_closebutton_probe.gd:68)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@14010, parent window: /root, current exclusive child window: /root/WindowMarginVerifyProbe/App/@AcceptDialog@894
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] present (res://shell/popout_host.gd:647)
+       [1] _spawn (res://shell/browse_dialog.gd:460)
+       [2] choose_file (res://shell/browse_dialog.gd:155)
+       [3] open_pack_compare_picker (res://shell/app.gd:7550)
+       [4] _on_assets (res://shell/menus.gd:3238)
+       [5] _fire (res://shell/command_index.gd:735)
+       [6] <anonymous lambda> (res://_window_margin_verify_probe.gd:49)
+       [7] _w_grip (res://_window_margin_verify_probe.gd:202)
+       [8] _put_away (res://_closebutton_probe.gd:284)
+       [9] _frames (res://_closebutton_probe.gd:68)
+MEAS grip Landmark types [Landmark types]: (620, 600) -> (420, 360), min (420, 360)
+MEAS frame smallest Landmark types: one colour all round
+MEAS grip Landmark types opened again: (420, 360)
+MEAS grip Factions [Factions]: (897, 620) -> (897, 420), min (620, 420)
+MEAS frame smallest Factions: one colour all round
+MEAS grip Factions opened again: (897, 420)
+MEAS grip Markdown vault [Markdown vault]: (560, 720) -> (380, 460), min (380, 460)
+MEAS frame smallest Markdown vault: one colour all round
+MEAS grip Markdown vault opened again: (380, 460)
+MEAS grip World data tables [World data]: (760, 620) -> (560, 400), min (560, 400)
+MEAS frame smallest World data tables: one colour all round
+MEAS grip World data tables opened again: (560, 400)
+MEAS grip Name styles [Name styles]: (1060, 700) -> (863, 420), min (640, 420)
+MEAS frame smallest Name styles: one colour all round
+MEAS grip Name styles opened again: (863, 420)
+MEAS grip Label manager [Label manager]: (1180, 760) -> (1000, 300), min (1000, 300)
+MEAS frame smallest Label manager: one colour all round
+WARNING: This control can't grab focus. Use set_focus_mode() and set_focus_behavior_recursive() to allow a control to get focus.
+   at: grab_focus (scene/gui/control.cpp:3111)
+   GDScript backtrace (most recent call first):
+       [0] open (res://shell/label_manager_window.gd:339)
+       [1] open_label_manager (res://shell/app.gd:7953)
+       [2] _on_data (res://shell/menus.gd:3666)
+       [3] _fire (res://shell/command_index.gd:735)
+       [4] <anonymous lambda> (res://_window_margin_verify_probe.gd:49)
+       [5] _w_grip (res://_window_margin_verify_probe.gd:219)
+       [6] _put_away (res://_closebutton_probe.gd:284)
+       [7] _frames (res://_closebutton_probe.gd:68)
+MEAS grip Label manager opened again: (1000, 300)
+MEAS grip Settlement types [Settlement types]: (900, 560) -> (640, 420), min (640, 420)
+MEAS frame smallest Settlement types: one colour all round
+MEAS grip Settlement types opened again: (640, 420)
+MEAS grip Generation rules [⌧ GENERATION RULES]: (980, 660) -> (760, 520), min (760, 520)
+MEAS frame smallest Generation rules: NOT ONE COLOUR: right 49% 0d0e0f then 38393a
+MEAS grip Generation rules opened again: (760, 520)
+MEAS grip Check frozen towns [Check frozen towns]: (560, 260) -> (318, 130), min (280, 130)
+MEAS frame smallest Check frozen towns: one colour all round
+MEAS grip Check frozen towns opened again: (560, 260)
+MEAS grip Travel library [⧉ TRAVEL LIBRARY]: (1180, 764) -> (940, 620), min (940, 620)
+MEAS frame smallest Travel library: one colour all round
+MEAS grip Travel library opened again: (940, 620)
+MEAS grip Conflicts [Conflicts]: (860, 540) -> (600, 360), min (600, 360)
+MEAS frame smallest Conflicts: one colour all round
+MEAS grip Conflicts opened again: (600, 360)
+[INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
+[INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
+WARNING: This control can't grab focus. Use set_focus_mode() and set_focus_behavior_recursive() to allow a control to get focus.
+   at: grab_focus (scene/gui/control.cpp:3111)
+MEAS grip Quick bar [Quick bar]: (820, 660) -> (751, 520), min (660, 520)
+MEAS frame smallest Quick bar: one colour all round
+WARNING: This control can't grab focus. Use set_focus_mode() and set_focus_behavior_recursive() to allow a control to get focus.
+   at: grab_focus (scene/gui/control.cpp:3111)
+MEAS grip Quick bar opened again: (751, 520)
+MEAS grip Keyboard shortcuts [Keyboard shortcuts]: (560, 520) -> (280, 260), min (280, 260)
+MEAS frame smallest Keyboard shortcuts: one colour all round
+MEAS grip Keyboard shortcuts opened again: (280, 260)
+MEAS grip Basic [Force 3D Basic?]: (460, 220) -> (460, 220), min (460, 220)
+MEAS frame smallest Basic: one colour all round
+MEAS grip Basic opened again: (460, 220)
+MEAS grip Full [Force 3D Full?]: (460, 220) -> (460, 220), min (460, 220)
+MEAS frame smallest Full: one colour all round
+MEAS grip Full opened again: (460, 220)
+MEAS grip Credits & academic principles [Credits & academic principles]: (720, 640) -> (360, 320), min (360, 320)
+MEAS frame smallest Credits & academic principles: one colour all round
+MEAS grip Credits & academic principles opened again: (360, 320)
+MEAS grip Generation info [Generation info]: (560, 480) -> (280, 240), min (280, 240)
+MEAS frame smallest Generation info: one colour all round
+MEAS grip Generation info opened again: (280, 240)
+MEAS grip About [About Cartalith]: (279, 129) -> (279, 129), min (50, 50)
+MEAS frame smallest About: one colour all round
+MEAS grip About opened again: (279, 129)
+MEAS grip Change locations [Storage locations]: (680, 358) -> (638, 357), min (340, 170)
+MEAS frame smallest Change locations: one colour all round
+MEAS grip Change locations opened again: (638, 358)
+ERROR: Couldn't open directory at path "C:/cw/lk2v/scr/wv_grip_tablet_x/appdata/Godot/app_userdata/Cartalith lk2v/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_world_grid (res://shell/open_project_dialog.gd:1155)
+       [3] _refresh (res://shell/open_project_dialog.gd:1021)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5751)
+       [6] <anonymous lambda> (res://_window_margin_verify_probe.gd:51)
+       [7] _w_grip (res://_window_margin_verify_probe.gd:202)
+       [8] _put_away (res://_closebutton_probe.gd:284)
+       [9] _frames (res://_closebutton_probe.gd:68)
+MEAS grip new world [New world]: (1040, 764) -> (1040, 720), min (960, 720)
+MEAS frame smallest new world: one colour all round
+MEAS grip new world opened again: (1040, 720)
+MEAS grip assistant [Assistant]: (560, 740) -> (440, 520), min (440, 520)
+MEAS frame smallest assistant: one colour all round
+MEAS grip assistant opened again: (560, 740)
+MEAS grip assistant settings [Assistant]: (560, 760) -> (460, 480), min (440, 480)
+MEAS frame smallest assistant settings: one colour all round
+MEAS grip assistant settings opened again: (460, 480)
+MEAS grip confirm [Confirm]: (380, 100) -> (380, 89), min (380, 0)
+MEAS frame smallest confirm: one colour all round
+MEAS grip confirm opened again: (380, 100)
+MEAS grip prompt [Name]: (360, 114) -> (360, 114), min (360, 0)
+MEAS frame smallest prompt: one colour all round
+MEAS grip prompt opened again: (360, 114)
+MEAS grip place editor [Place — Sevjuniana]: (417, 640) -> (417, 420), min (340, 420)
+MEAS frame smallest place editor: one colour all round
+MEAS grip place editor opened again: (417, 420)
+MEAS grip city viewer [City viewer]: (940, 660) -> (805, 440), min (620, 440)
+MEAS frame smallest city viewer: one colour all round
+MEAS grip city viewer opened again: (805, 440)
+RESULT PASS  checks=2 fails=0
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)

@@ -795,6 +795,7 @@ func setup(bridge: EngineBridge) -> void:
 	## again when the world's `civ.bank_sites` switch is flipped (no regenerate: the switch moves no settlement).
 	overlay.set_bank_resolver(_bridge.settlement_bank_offsets)
 	_bridge.bank_params_changed.connect(overlay.bank_stale)
+	_bridge.drawing_params_changed.connect(_on_drawing_params_changed)
 	## Queue item 2a (2026-11-30): the live map's roads never build the markers' table here (`refresh`, `roads(false)`);
 	## an export copy reads the exact ones, and the drawn ones are read again when the table lands.
 	overlay.set_roads_source(_bridge.roads)
@@ -6049,6 +6050,24 @@ func _on_river_view_resized() -> void:
 	if _bridge.set_river_view_size(size):
 		_apply_shore_field()
 		invalidate_lod_tiles()
+
+## Counts the changes `_on_drawing_params_changed` was told of, so only the last of a burst draws.
+var _drawing_change := 0
+
+## A parameter the finished map is drawn from was written without a Generate (`EngineBridge.drawing_params_changed`): the
+## map and its tiles are drawn again, with the camera where it is. Waits until 0.25 s after the last change and until no
+## mouse button is down, because a dragged slider writes on every step and a whole-map drawing takes about two seconds.
+## A Generate that starts meanwhile draws the map itself (`refresh`), so nothing is done then.
+func _on_drawing_params_changed() -> void:
+	_drawing_change += 1
+	var mine := _drawing_change
+	await get_tree().create_timer(0.25).timeout
+	while mine == _drawing_change and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		await get_tree().process_frame
+	if mine != _drawing_change or not _engine_readable():
+		return
+	map_view.texture = _bridge.color_texture()
+	invalidate_lod_tiles()
 
 ## Drops every live LOD tile and re-requests the view's tiles, for when what they were built from changed. Does nothing
 ## when there are none, so calling it needlessly costs nothing.

@@ -43,6 +43,11 @@ signal urban_params_changed()
 ## `viewport_host.gd::setup` has the overlay ask for its markers' bank points again. Ruling HU: also emitted when the
 ## markers' table lands from its thread (`_market_poll`), for the same re-ask.
 signal bank_params_changed()
+## A landed parameter write (`param_write`, `reset_params`) moved something the finished map is drawn from
+## (`WorldGen.drawing_key`), without a Generate: the peak altitude colours the sea by its depth in metres, the lapse rate
+## and the snowline place the snow. The map on screen is then out of date while every new deep-zoom tile is not
+## (look check 2026-12-23), so `ViewportHost._on_drawing_params_changed` draws it again.
+signal drawing_params_changed()
 ## Queue item 2a (2026-11-30): the markers' table that the live map's roads (`roads(false)`) waited on has landed
 ## (`_market_poll`); `ViewportHost._on_roads_landed` reads the roads again, now exact.
 signal roads_landed()
@@ -1030,6 +1035,7 @@ func param_set(key: String, value) -> bool:
 func param_write(key: String, value) -> Dictionary:
 	if not _params_available or generating:
 		return {"ok": false, "clamped": false, "rejected": true}
+	var drawn := _drawing_key()
 	var result: Dictionary = world_gen.set_params({key: value})
 	var rejected: bool = (result.get("rejected", []) as Array).has(key)
 	var clamped: bool = (result.get("clamped", []) as Array).has(key)
@@ -1043,7 +1049,14 @@ func param_write(key: String, value) -> Dictionary:
 			urban_params_changed.emit()
 		if key == "civ.bank_sites":
 			bank_params_changed.emit()
+		if _drawing_key() != drawn:
+			drawing_params_changed.emit()
 	return {"ok": not rejected, "clamped": clamped, "rejected": rejected}
+
+## `WorldGen.drawing_key`: what the map's picture depends on, to compare around a write. `""` without a world or on a
+## binary without it, so nothing is then drawn again.
+func _drawing_key() -> String:
+	return world_gen.drawing_key() if has_world and _has("drawing_key") else ""
 
 ## Restores the whole table (`WorldGen.reset_params`) or just `keys` from the
 ## defaults captured at `_ready` (unknown keys are skipped), then `mark_dirty()`.
@@ -1057,6 +1070,7 @@ func param_write(key: String, value) -> Dictionary:
 func reset_params(keys: Array = []) -> void:
 	if generating:
 		return
+	var drawn := _drawing_key()
 	if keys.is_empty():
 		world_gen.reset_params()
 	else:
@@ -1071,6 +1085,8 @@ func reset_params(keys: Array = []) -> void:
 		urban_params_changed.emit()
 	if keys.is_empty() or keys.has("civ.bank_sites"):
 		bank_params_changed.emit()
+	if _drawing_key() != drawn:
+		drawing_params_changed.emit()
 
 ## Forwards to `WorldGen.apply_archetype`, which writes the archetype's World
 ## Structure knobs into the persistent parameters. `false` for an unknown name or a

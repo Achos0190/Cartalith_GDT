@@ -21986,6 +21986,16 @@ impl WorldGen {
 /// rule every other block below `IRefCounted`'s already follows.
 #[godot_api(secondary)]
 impl WorldGen {
+    /// **Everything the map's picture is a function of, as one string** ([`Self::lod_grid_key`]); `""` before any world. The
+    /// shell compares it before and after a parameter is written (`EngineBridge.param_write`): when it moved, the map on
+    /// screen no longer shows what the tiles built from now on will, and must be drawn again. So no list of "drawing
+    /// parameters" exists to forget one in: the peak altitude, the lapse rate, the gravity, the snowline and the lake rules
+    /// are in it because the tiles read them. Must never be shown, stored or parsed: only compared.
+    #[func]
+    fn drawing_key(&self) -> GString {
+        if self.gw < 2 || self.gh < 2 { GString::new() } else { GString::from(self.lod_grid_key().as_str()) }
+    }
+
     /// The pyramid level to draw at, for a camera showing `px_per_cell`
     /// screen pixels per coarse grid cell — `pyramidLevelForZoom` (reference
     /// line 10600) against this world's own width.
