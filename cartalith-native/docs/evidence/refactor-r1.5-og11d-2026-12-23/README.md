@@ -62,7 +62,18 @@ A new planet's archive therefore has `annotations/labels.json` even with no labe
 
 The older build is the release library of `826e3a8b0`, whose code is that of the base.
 
-@@GATES@@
+| Gate | Result |
+|---|---|
+| cartalith-godot | 2 574 passed, 0 failed |
+| cartalith-civ, cartalith-engine | 2 055 passed on the first form; since then only `layering.rs` changed there: 13 of 13 |
+| **Property test** (`no_order_of_changes_loses_or_misplaces_an_edit`) | 60 random orders of 24 steps: sea level, turn, undo, rename, Reset, hide, save and reopen, each followed by a labelling run, on small made planets. Every edit is on its lake or in the waiting list, on no other lake, and none is gone. Reset holds at once and after the next run |
+| **The checker's runs** (`checker_runs.txt`) | sea level moved, generated, moved back, generated: 48 runs with every lake named, 48 with every second one: nothing lost, nothing on another lake. The leg `there`, 16 runs: every edit as it was, as in the older build. The library of these runs lacks only the last change, that a lock holds under any name style |
+| | older projects, 3 planets and 10 regions: every label row the same as in the older build |
+| GT-save, both routes | 5 of 5 on the committed records |
+| GT-func, GT-has | 538 shapes, 0 differ from the older build; OK |
+| `og11d_probe.gd` | a planet made, edited and saved by the older build, opened by this one, saved, generated again, turned: 37 steps, PASS |
+| Clippy | none on a changed line |
+| Mutants | 35, all red (`mutants.txt`): 6 of the count, 29 of the second form, both that the checker found green among them. Four of the second form were green at first and got a check of their own; one that changes nothing was dropped |
 
 **Picture:** `before_above_after_below.png`, seed 1, 1 024 cells, in the app's own window: the right end of the map and its left end side by side, the white line between them is the date line. Above: "Lake Prisimparccastra" and "Aurimpulpcastra Mere". Below: "Lake Impvalcastra" on both sides. Judged by the printed labels (`shots.txt`) and by a difference of the two pictures, not looked at.
 

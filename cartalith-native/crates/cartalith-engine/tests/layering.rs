@@ -1054,8 +1054,7 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("label_bridge/auto.rs", 2),
     ("label_bridge/generate.rs", 154),
     // R1.5 OG-11d (REFACTOR_PLAN.md): the edits of generated lake labels follow their lake; they act on `LabelBridge`, which is here.
-    // +439: R1.5 OG-11d (as `label_bridge/lake.rs`).
-    ("label_bridge/lake.rs", 718),
+    ("label_bridge/lake.rs", 725),
     ("label_bridge/line.rs", 13),
     ("label_bridge/manager.rs", 15),
     ("label_bridge/pick.rs", 2),

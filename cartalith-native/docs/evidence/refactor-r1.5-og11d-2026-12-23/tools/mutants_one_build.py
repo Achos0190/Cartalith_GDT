@@ -1,5 +1,5 @@
 """The rest of the mutants of OG-11d's second form from one build: each sits behind a number that the environment variable MU names.
-mutants_one_build.py <root> <older dll> <scratch>. The sources are put back at the end, whatever happens."""
+mutants_one_build.py <root> <older dll> <scratch> [numbers]. The sources are put back at the end, whatever happens."""
 import os, pathlib, shutil, subprocess, sys
 N = pathlib.Path(__file__).resolve().parents[4]
 G = N / 'crates/cartalith-godot/src'
@@ -47,7 +47,7 @@ finally:
     for p, b in was.items():
         p.write_bytes(b)
         os.utime(p)
-for n in range(len(EDITS) + 1):
+for n in [int(x) for x in sys.argv[4:]] or range(len(EDITS) + 1):
     e = {**env, 'MU': str(n)}
     r = go(str(exe), '-q', 'label_bridge::lake', env=e).stdout
     red = sorted({l.split(' --- ')[0].split('::')[-1] for l in r.splitlines() if l.endswith('--- FAILED')})

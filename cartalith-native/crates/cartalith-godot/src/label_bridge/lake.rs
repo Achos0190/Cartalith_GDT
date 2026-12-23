@@ -534,7 +534,8 @@ mod tests {
 
     /// Protects: the two halves of an older lake, lying whole after a turn, claim the one label: the typed name has it, the
     /// other waits and is listed; an unmoved label takes the new anchor. Reset of the whole holds over later runs and leaves
-    /// the other edit waiting. MUTATIONS: `!typed(key, o)` left out of the order; the unmoved label's place kept; `quiet` not set.
+    /// the other edit waiting. MUTATIONS: `!typed(key, o)` left out of the order; the unmoved label's place kept; `quiet` not set,
+    /// not turned or not read back.
     #[test]
     fn a_turned_lake_keeps_its_name() {
         let mut b = LabelBridge::new();
@@ -554,6 +555,12 @@ mod tests {
             assert_eq!((b.edit_of(&key), b.waiting_lake_edits().len()), (None, 1));
             run(&mut b, &turned, true);
         }
+        // Turned once more, so far that the lake lies clear of where it was reset, saved and opened: the Reset holds still.
+        Turn { off: 14, gw: GW }.labels(&mut b);
+        b = crate::project_bridge::labels_saved_and_opened(&b);
+        let again: Vec<u8> = (0..GW * GH).map(|i| turned[i / GW * GW + (i % GW + 14) % GW]).collect();
+        run(&mut b, &again, true);
+        assert_eq!((b.edit_of(&at(&b, 7.5, 2.5)), b.waiting_lake_edits().len()), (None, 1));
     }
 
     /// Protects: a rename reaches both labels of a lake over the date line and Reset takes it off both, also when the other

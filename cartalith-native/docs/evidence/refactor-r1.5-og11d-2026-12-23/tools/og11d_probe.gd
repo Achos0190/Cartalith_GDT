@@ -162,6 +162,7 @@ func check(dir: String) -> void:
 	g.auto_label_set(l[w]["key"], {"text": "Mirror"})
 	step("a rename reaches both sides", lakes(g)[e]["text"] == "Mirror")
 	g.undo_last()
+	step("the undo is on the labels at once", g.auto_label_get(l[e]["key"])["text"] == l[e]["text"], g.auto_label_get(l[e]["key"])["text"])
 	step("one undo takes it off both", texts(lakes(g)) == before)
 	off = int(g.center_landmasses().get("offset", 0))
 	after = lakes(g)

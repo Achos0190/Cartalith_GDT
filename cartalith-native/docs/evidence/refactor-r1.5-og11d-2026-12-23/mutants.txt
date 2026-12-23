@@ -1,26 +1,38 @@
+The count (labels.rs, run on the first form):
 red: a_lake_of_three_parts_over_the_date_line_is_one_lake, a_lake_over_the_date_line_is_one_lake, turning_the_map_renames_no_lake | labels.rs: `if wrap {` -> `if false {`
 red: a_lake_over_the_date_line_is_one_lake | labels.rs: `if wrap {` -> `if true {`
 red: a_lake_over_the_date_line_is_one_lake, turning_the_map_renames_no_lake | labels.rs: `let size = |l: &[usize]| l.iter().map(|&c| acc[c].0).sum::<usize>();` -> `let size = |l: &[usize]| l.iter().map(|&c| acc[c].0).max().unwrap_or(0);`
 red: a_lake_over_the_date_line_is_one_lake | labels.rs: `take_while(|&&c| acc[c].0 >= floor).count().max(1)` -> `count()`
 red: a_lake_over_the_date_line_is_one_lake | labels.rs: `take_while(|&&c| acc[c].0 >= floor).count().max(1)` -> `take_while(|&&c| acc[c].0 >= floor).count()`
 red: a_lake_of_three_parts_over_the_date_line_is_one_lake | labels.rs: `lake_of.iter_mut().filter(|l| **l == b).for_each(|l| *l = a);` -> `lake_of[b] = a;`
-GREEN | lake.rs: `.is_some_and(|i| body.binary_search(&i).is_ok())` -> `.is_some()`
-red: an_edit_without_its_lake_waits | lake.rs: `.filter(|&i| water[i] == 2) else` -> `else`
-red: an_edit_without_its_lake_waits | lake.rs: `let Some(rank) = names.iter().position(|n| n == name) else { continue };` -> `let rank = names.iter().position(|n| n == name).unwrap_or(0);`
-red: a_turned_lake_keeps_its_name, an_edit_without_its_lake_waits, edits_of_an_older_project_stay_on_their_lakes | lake.rs: `if o.label.name == name {` -> `if true {`
-red: edits_of_an_older_project_stay_on_their_lakes | lake.rs: `if o.label.name == name {` -> `if false {`
-red: a_turned_lake_keeps_its_name | lake.rs: `if spot(o.label.x, o.label.y) == was {` -> `if false {`
-red: edits_of_an_older_project_stay_on_their_lakes | lake.rs: `if spot(o.label.x, o.label.y) == was {` -> `if true {`
-red: edits_of_an_older_project_stay_on_their_lakes | lake.rs: `self.style.locks.insert(auto_key(r), at);` -> `let _ = at;`
-red: a_turned_lake_keeps_its_name | lake.rs: `((elsewhere, untyped, rank), key` -> `((elsewhere, false, rank), key`
-red: a_rename_reaches_both_sides_of_the_date_line | lake.rs: `|o| &o.label.name) == was {` -> `|o| &o.label.name) != "" {`
-red: a_turned_lake_keeps_its_name | lake.rs: `for (key, was, now) in typed {` -> `for (key, was, now) in typed.into_iter().take(0) {`
-red: 2 checks, first "an old project opens with every lake name, place and edit as it was" | project_bridge.rs: `bridge.joined_lakes = doc.joined_lakes;` -> `(gone)`
-GREEN | project_bridge.rs: `|| (self.world && l.joined_lakes))` -> `)`
-red: 2 checks, first "generated again: one name on both sides, the user's (["Lake Prisimparc" | regen_bridge.rs: `l.joined_lakes = true;` -> `let _ = l;`
-red: 1 checks, first "turned and generated again: the same labels as after the turn" | regen_turn.rs: `e.joined_lakes = true;` -> `(gone)`
-red: 3 checks, first "one undo takes it off both" | auto.rs: `b.name_other_parts(key, &was, &now);` -> `let _ = b;`
-red: 1 checks, first "generated again: one name on both sides, the user's (["Lake Prisimparc" | generate.rs: `bridge.share_lake_names();` -> `(gone)`
-The two GREEN ones, after a case was added to their check:
-red: an_edit_without_its_lake_waits | lake.rs: `.is_some_and(|i| body.binary_search(&i).is_ok())` -> `.is_some()`
-red: 1 checks, first "a new planet nobody edited reopens with the same names" | project_bridge.rs: `|| (self.world && l.joined_lakes))` -> `)`
+The second form, one build each (tools/mutants.py):
+red: an_edit_without_its_lake_waits, no_order_of_changes_loses_or_misplaces_an_edit, the_edit_of_the_same_spot_goes_first | lake.rs: `.is_some_and(|c| body.binary_search(&c).is_ok());` -> `.is_some();`
+red: an_edit_without_its_lake_waits, no_order_of_changes_loses_or_misplaces_an_edit | lake.rs: `.filter(|&i| self.water[i] == 2);` -> `;`
+red: a_rename_reaches_both_sides_of_the_date_line, no_order_of_changes_loses_or_misplaces_an_edit | lake.rs: `if !c.same_spot && o.quiet` -> `if o.quiet`
+red: a_turned_lake_keeps_its_name | lake.rs: `o.quiet.is_some_and(|q| l.holds(key, q))` -> `false`
+red: an_edit_without_its_lake_waits | lake.rs: `if !l.is_lake(key) {` -> `if false {`
+red: lakes_that_part_again_have_their_own_edits | lake.rs: `o.quiet.is_some_and(|q| l.holds(key, q))` -> `o.quiet.is_some()`
+red: the_edit_of_the_same_spot_goes_first | lake.rs: `((!c.same_key, !c.same_spot, !typed(key, o), c.rank)` -> `((!c.same_key, false, !typed(key, o), c.rank)`
+red: a_turned_lake_keeps_its_name | lake.rs: `((!c.same_key, !c.same_spot, !typed(key, o), c.rank)` -> `((!c.same_key, !c.same_spot, false, c.rank)`
+red: the_edit_of_the_same_spot_goes_first | lake.rs: `((!c.same_key, !c.same_spot, c.rank), c.row, *at)` -> `((!c.same_key, false, c.rank), c.row, *at)`
+red: the_edit_of_the_same_spot_goes_first | lake.rs: `l.locked.entry(key).or_insert(at);` -> `l.locked.insert(key, at);`
+red: a_rename_reaches_both_sides_of_the_date_line, a_turned_lake_keeps_its_name, an_edit_without_its_lake_waits, edits_of_an_older_project_stay_on_their_lakes, lakes_that_part_again_have_their_own_edits, no_order_of_changes_loses_or_misplaces_an_edit | lake.rs: `if !typed(key, o) {` -> `if true {`
+red: edits_of_an_older_project_stay_on_their_lakes, no_order_of_changes_loses_or_misplaces_an_edit | lake.rs: `if !typed(key, o) {` -> `if false {`
+red: a_turned_lake_keeps_its_name, no_order_of_changes_loses_or_misplaces_an_edit | lake.rs: `.is_some_and(|(_, x, y)| spot(x, y) == spot(o.label.x, o.label.y)) {` -> `.is_none() {`
+The second form, from one build (tools/mutants_one_build.py):
+red: a_turned_lake_keeps_its_name, no_order_of_changes_loses_or_misplaces_an_edit | 1: an unmoved label keeps its old place
+red: a_rename_reaches_both_sides_of_the_date_line | 2: the name of the other side is not shown
+red: a_rename_reaches_both_sides_of_the_date_line, no_order_of_changes_loses_or_misplaces_an_edit | 3: a rename takes a side named apart along
+red: a_rename_reaches_both_sides_of_the_date_line, no_order_of_changes_loses_or_misplaces_an_edit | 4: Reset leaves the name on the other side
+red: a_turned_lake_keeps_its_name | 5: Reset does not mark a waiting edit
+red: a_rename_reaches_both_sides_of_the_date_line, no_order_of_changes_loses_or_misplaces_an_edit | 6: Reset of one side shows the name of the other
+red: edits_of_an_older_project_stay_on_their_lakes, the_edit_of_the_same_spot_goes_first | 7: a lock is read by its stored key
+red: a_turned_lake_keeps_its_name | 8: the mark of a Reset does not turn
+red: a_turned_lake_keeps_its_name | 9: the mark of a Reset is not read back
+red: og11d_probe: an old project opens with every lake name, place and edit as it was | 10: an older project is counted the new way
+red: no_order_of_changes_loses_or_misplaces_an_edit | 11: the count is saved only beside other labels
+red: og11d_probe: generated again: one name on both sides, the user's (["Lake Prisimparccastra", " | 12: a regenerate keeps the older count
+red: og11d_probe: turned and generated again: the same labels as after the turn | 13: a turn keeps the older count
+red: og11d_probe: a rename reaches both sides | 14: a rename in the app does nothing
+red: og11d_probe: the undo is on the labels at once (Mirror) | 15: an undo is not seen on the labels
+red: og11d_probe: turned: the other half's edit is in the waiting list ([]) | 16: no waiting list after a turn
