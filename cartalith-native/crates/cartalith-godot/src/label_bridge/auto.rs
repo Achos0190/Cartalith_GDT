@@ -125,6 +125,7 @@ impl WorldGen {
         let mut clamped = PackedStringArray::new();
         let not_ok = |r: &PackedStringArray, c: &PackedStringArray| dict! { "ok" => false, "rejected" => r, "clamped" => c };
         let Some(o) = self.labels.as_mut().and_then(|b| b.auto_edit(key)) else { return not_ok(&rejected, &clamped) };
+        let was = o.label.name.clone();
         for (k, v) in values.iter_shared() {
             let k = k.to_string();
             let lb = &mut o.label;
@@ -157,6 +158,11 @@ impl WorldGen {
                 label_bridge::Outcome::Clamped => clamped.push(&GString::from(&k)),
                 label_bridge::Outcome::Rejected => rejected.push(&GString::from(&k)),
             }
+        }
+        // OG-11d: a lake over the date line has a label on each side and one name, so a rename reaches both.
+        let now = o.label.name.clone();
+        if let Some(b) = self.labels.as_mut().filter(|_| was != now) {
+            b.name_other_parts(key, &was, &now);
         }
         // A Show that leaves the override saying nothing (shown, equal to the generated label) drops it, so the dock's
         // show/hide toggle agrees with the Label manager's (`LabelBridge::auto_prune`). Only on a `hidden` write: an

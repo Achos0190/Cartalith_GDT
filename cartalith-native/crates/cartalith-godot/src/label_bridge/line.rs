@@ -184,7 +184,8 @@ impl WorldGen {
             let (kind, line) = match lb.class {
                 LabelClass::Water => {
                     let Some(w) = water.as_deref().filter(|w| w.len() >= gw * gh && w[i] == 2) else { continue };
-                    ("lake", cartalith_civ::labels::lake_axis_line(&lake_cells(w, gw, gh, i), gw))
+                    // Not over the date line: each side of such a lake has its own label, and its line lies on that side.
+                    ("lake", cartalith_civ::labels::lake_axis_line(&cartalith_civ::labels::lake_cells(w, gw, gh, i, false), gw))
                 }
                 LabelClass::Landmark if range_pts.is_some() => {
                     ("range", range_pts.map(|pts| cartalith_civ::labels::FollowLine { points: pts.clone(), width: None }))
@@ -221,44 +222,5 @@ impl WorldGen {
             Some(g) => g.iter().flat_map(|c| [c.x, c.y, c.angle]).collect(),
             None => PackedFloat64Array::new(),
         }
-    }
-}
-
-/// Every cell of the drawn lake (`water` value `2`) holding cell `start`, 4-connected and not wrapping: the same
-/// component rule `cartalith_civ::labels::lake_features` names lakes by, so the line is over the lake that was named.
-/// Ascending order. Pure.
-fn lake_cells(water: &[u8], gw: usize, gh: usize, start: usize) -> Vec<usize> {
-    let mut seen = std::collections::BTreeSet::from([start]);
-    let mut stack = vec![start];
-    while let Some(i) = stack.pop() {
-        let (x, y) = (i % gw, i / gw);
-        let nbs = [(x > 0).then(|| i - 1), (x + 1 < gw).then(|| i + 1), (y > 0).then(|| i - gw), (y + 1 < gh).then(|| i + gw)];
-        for j in nbs.into_iter().flatten() {
-            if water[j] == 2 && seen.insert(j) {
-                stack.push(j);
-            }
-        }
-    }
-    seen.into_iter().collect()
-}
-
-/// Tests of the lake-cell flood that a named lake's label line is drawn over.
-#[cfg(test)]
-mod tests {
-    /// Protects: a named lake's line is drawn over that lake only: the flood stops at land and does not cross to a
-    /// lake touching it diagonally (`lake_features`' 4-connected rule). MUTATION: adding the diagonal neighbours joins
-    /// the two lakes.
-    #[test]
-    fn lake_cells_takes_one_four_connected_lake() {
-        // 0 land, 2 lake: a 2x2 lake and a lake touching it only at a corner.
-        #[rustfmt::skip]
-        let w = [
-            2, 2, 0, 0,
-            2, 2, 0, 0,
-            0, 0, 2, 2,
-            0, 0, 1, 2,
-        ];
-        assert_eq!(super::lake_cells(&w, 4, 4, 5), vec![0, 1, 4, 5]);
-        assert_eq!(super::lake_cells(&w, 4, 4, 15), vec![10, 11, 15]);
     }
 }

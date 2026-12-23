@@ -157,6 +157,12 @@ fn as_f64(d: &VarDictionary, key: &str) -> Option<f64> {
 }
 
 impl WorldGen {
+    /// Whether the lakes are counted over the date line (OG-11d): a planet's, unless it was opened from an older project
+    /// ([`crate::label_bridge::LabelBridge::joined_lakes`]).
+    fn lakes_wrap(&self) -> bool {
+        self.world && self.labels.as_ref().is_some_and(|b| b.joined_lakes)
+    }
+
     /// Everything the candidate sweep reads, borrowed out of this world.
     ///
     /// Every source degrades to an empty slice rather than to an absent class:
@@ -196,6 +202,7 @@ impl WorldGen {
             lake_min_cells,
             // Ruling FZ: the world default style names the lakes; none means the built-in lake names.
             lake_style: self.name_styles.resolved_default.as_ref(),
+            lakes_wrap: self.lakes_wrap(),
             ranges,
         }
     }
@@ -356,10 +363,16 @@ impl WorldGen {
         let candidates = label_candidates(&self.label_world(water.as_deref(), lake_min_cells, &at, &ranges));
         // Ruling IF: each settlement's `tid`, in the order `label_candidates` read them, so the pins can find their names.
         let tids: Vec<i64> = self.civ.as_ref().map_or_else(Vec::new, |c| c.settlements.iter().map(|s| s.tid as i64).collect());
+        let (gw, gh, wrap) = (self.gw.max(0) as usize, self.gh.max(0) as usize, self.lakes_wrap());
+        let style = self.name_styles.resolved_default.clone();
         let bridge = self.labels.as_mut().expect("checked above");
         bridge.remember_pins(&candidates, &tids);
         bridge.ranges = ranges.iter().zip(range_lines).map(|(r, line)| ((r.x, r.y), line)).collect();
+        if let Some(w) = water.as_deref().filter(|w| w.len() == gw * gh) {
+            bridge.follow_lakes(&candidates, w, (gw, gh), wrap, style.as_ref());
+        }
         bridge.place(&candidates);
+        bridge.share_lake_names();
         // LM-5 (scope risk 4): a lock whose label this run no longer holds (renamed, its feature gone) is dropped and
         // counted, never left to pin a label that does not exist. River names are not lockable, so the run's own rows,
         // the pin names and the hand labels are every key a lock can name.

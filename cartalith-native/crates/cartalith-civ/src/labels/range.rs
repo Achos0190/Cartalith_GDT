@@ -75,7 +75,7 @@ impl RangeFeature {
 /// Every major range of a `gw` x `gh` height field (`field` in model units, `sea` the sea level, `peak_m` the metres
 /// `1.0` stands for above sea, `map_width_km` the map's width), in the order of each range's first cell. Empty for a
 /// degenerate grid, a non-positive or non-finite `peak_m` or width, or a world with no ground [`RANGE_MIN_M`] high.
-/// No wrap at the east-west seam (as the lakes and crests): a range crossing it is two components, and each is judged
+/// No wrap at the east-west seam (as the crests; a lake is joined since OG-11d): a range crossing it is two components, and each is judged
 /// on its own length. Pure and deterministic.
 pub fn range_features(field: &[f32], gw: usize, gh: usize, sea: f64, peak_m: f64, map_width_km: f64) -> Vec<RangeFeature> {
     let n = gw * gh;

@@ -96,6 +96,9 @@ use crate::selection::{SelectMode, SelectionSet};
 /// a new file, `label_bridge/generate.rs`, declared here.
 mod generate;
 
+/// OG-11d: the edits of generated lake labels follow their lake by its place, and a lake over the date line has one name.
+mod lake;
+
 /// The map context request's read-only pick (`label_pick_all`) —
 /// `label_bridge/pick.rs`, a child module for the same reason.
 mod pick;
@@ -251,6 +254,11 @@ pub struct LabelBridge {
     /// as before. Saved in `annotations/labels.json`'s `style` member with the class slots of [`Self::typography`] that
     /// differ from the shipped table; part of the labels undo snapshot, so every write is one undo step.
     pub style: style::LabelStyleStore,
+    /// R1.5 OG-11d: this world's lakes are counted over a planet's date line (`labels::lake_features_styled`'s `wrap`), one
+    /// lake with one name. `true` in every world made, generated again or turned since; `false` in a planet opened from an
+    /// older project, which keeps the lake names it had until then. Saved as `LabelsDoc::joined_lakes`. Means nothing on a
+    /// region.
+    pub joined_lakes: bool,
 }
 
 /// One user edit over a generated label: the edited copy and whether it is hidden. See [`LabelBridge::overrides`].
@@ -298,6 +306,7 @@ impl LabelBridge {
             ranges: Vec::new(),
             river_pts: Default::default(),
             style: Default::default(),
+            joined_lakes: true,
         }
     }
 
@@ -613,7 +622,11 @@ impl LabelBridge {
 
     /// Drops the override for `key` (the label returns to its generated look); `false` if there was none.
     pub fn auto_reset(&mut self, key: &str) -> bool {
-        self.overrides.remove(key).is_some()
+        let Some(o) = self.overrides.remove(key) else { return false };
+        if let Some(name) = self.auto_base(key).map(|b| b.name.clone()) {
+            self.name_other_parts(key, &o.label.name, &name);
+        }
+        true
     }
 
     /// Drops `key`'s override when it no longer says anything: the label is shown and equal, field for field, to the
@@ -2500,6 +2513,7 @@ mod cull_vs_drawn_tests {
             gh: p.gh,
             lake_min_cells: LAKE_LABEL_MIN_CELLS,
             lake_style: None,
+            lakes_wrap: false,
             ranges: &[],
         };
         let cands = label_candidates(&world);

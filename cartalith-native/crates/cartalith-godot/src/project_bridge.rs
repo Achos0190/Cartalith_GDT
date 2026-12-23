@@ -1547,6 +1547,10 @@ struct LabelsDoc {
     /// opens exactly as before; omitted when nothing is set, so a save that never touched it is byte-identical.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     style: Option<label_bridge::style::StyleDoc>,
+    /// OG-11d: [`label_bridge::LabelBridge::joined_lakes`]. Written on planets only and omitted when `false`; absent in
+    /// every archive written before 2026-12-23, whose lakes keep the names they had.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    joined_lakes: bool,
 }
 
 /// One override over a generated label: its `auto_key`, whether it is hidden, and the edited label.
@@ -4270,7 +4274,7 @@ impl WorldGen {
         // The gate asks the whole store: a world whose only labels are edits over generated ones must still save them, and
         // (LM-3) a world whose only label change is a style must save that.
         let style_doc = self.labels.as_ref().and_then(|l| label_bridge::style::StyleDoc::from_store(&l.style, &l.typography));
-        if let Some(labels) = self.labels.as_ref().filter(|l| !l.labels.is_empty() || !l.overrides.is_empty() || style_doc.is_some()) {
+        if let Some(labels) = self.labels.as_ref().filter(|l| !l.labels.is_empty() || !l.overrides.is_empty() || style_doc.is_some() || (self.world && l.joined_lakes)) {
             insert_doc(
                 &mut documents,
                 SLOT_LABELS,
@@ -4282,6 +4286,7 @@ impl WorldGen {
                         .map(|(k, o)| AutoOverrideDto { key: k.clone(), hidden: o.hidden, label: label_to_dto(&o.label) })
                         .collect(),
                     style: style_doc,
+                    joined_lakes: self.world && labels.joined_lakes,
                 },
             );
         }
@@ -4829,6 +4834,7 @@ impl WorldGen {
             if let Some(s) = doc.style.clone() {
                 (bridge.style, bridge.typography) = s.into_store();
             }
+            bridge.joined_lakes = doc.joined_lakes;
             self.labels = Some(bridge);
             restored.push("labels");
         }
@@ -4838,7 +4844,7 @@ impl WorldGen {
         // beside that sentence (frame `docs/evidence/labels-leftovers-2026-11-29/stale_before/desktop_01_reopened_labels.png`).
         // A world is open here, so it gets the empty bridge `absorb` gives a generated one. Must never replace a restored one.
         if self.labels.is_none() {
-            self.labels = Some(label_bridge::LabelBridge::new());
+            self.labels = Some(label_bridge::LabelBridge { joined_lakes: false, ..label_bridge::LabelBridge::new() });
         }
 
         if let Some(Ok(doc)) = data.parse::<IconsDoc>(SLOT_ICONS) {
@@ -10159,6 +10165,7 @@ mod tests {
             labels: vec![],
             auto_overrides: vec![AutoOverrideDto { key: "settlement|Auto|5.00|0.00".into(), hidden: true, label: label_to_dto(&lb) }],
             style: None,
+            joined_lakes: false,
         };
         let back: LabelsDoc = serde_json::from_str(&serde_json::to_string(&doc).unwrap()).unwrap();
         assert_eq!(back.auto_overrides.len(), 1);
@@ -10182,7 +10189,7 @@ mod tests {
         assert_eq!(serde_json::to_string(&doc).unwrap(), old, "an old document re-serialises byte-identically");
         let mut lb = label_from_dto(&doc.labels[0]);
         lb.hidden = true;
-        let hid = LabelsDoc { labels: vec![label_to_dto(&lb)], auto_overrides: vec![], style: None };
+        let hid = LabelsDoc { labels: vec![label_to_dto(&lb)], auto_overrides: vec![], style: None, joined_lakes: false };
         let text = serde_json::to_string(&hid).unwrap();
         assert!(text.contains(r#""hidden":true"#), "{text}");
         let back: LabelsDoc = serde_json::from_str(&text).unwrap();
@@ -10205,7 +10212,7 @@ mod tests {
         let mut st = LabelStyleStore::default();
         st.set_style("river", "color", StyleValue::Text("#7fb0cc".into()), &mut typo).unwrap();
         st.set_style("settlement", "size", StyleValue::Num(15.0), &mut typo).unwrap();
-        let with = LabelsDoc { labels: vec![], auto_overrides: vec![], style: StyleDoc::from_store(&st, &typo) };
+        let with = LabelsDoc { labels: vec![], auto_overrides: vec![], style: StyleDoc::from_store(&st, &typo), joined_lakes: false };
         let text = serde_json::to_string(&with).unwrap();
         assert!(text.contains(r##""style":{"v":1,"classes":{"settlement":{"size":15.0}},"kinds":{"river":{"color":"#7fb0cc"}}}"##), "{text}");
         let back: LabelsDoc = serde_json::from_str(&text).unwrap();

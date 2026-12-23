@@ -262,6 +262,8 @@ impl WorldGen {
         if let Some(e) = self.labels.as_mut() {
             // The last labelling run's own labels name the layer that is off the map; the next run makes new ones.
             e.forget_generated();
+            // Lakes counted over the date line keep their names at every turn; the older count renamed them (OG-11d).
+            e.joined_lakes = true;
             e.labels.iter_mut().for_each(|l| l.x = t.x(l.x));
             rekey(&mut e.overrides, |k, o| {
                 o.label.x = t.x(o.label.x);

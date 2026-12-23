@@ -2373,6 +2373,15 @@ flat-layout import does with the reference's spelling.
 
 Array order is significant — it is draw order.
 
+`joined_lakes` (optional, boolean; added 2026-12-23, R1.5 OG-11d) stands beside `labels`: `true` when the lakes of this
+planet are counted over its date line, so that a lake there is one lake with one name. Generated labels are not saved, but
+their names follow from that count, and `auto_overrides` (the user's edits of them) are keyed `class|generated name|x|y`.
+Written only for a planet and only when `true`; a planet with it writes this document even when it holds nothing else.
+**Absent means the older count**, a lake for each side: a reader MUST keep it, so that the names stay as they were, until the
+world is generated again or turned. A reader that does not know the member loses no edit: this implementation files an edit
+whose key no longer matches under the label of the lake it stands on (`label_bridge/lake.rs`), and keeps it when that lake
+is gone.
+
 ### 11.2 `annotations/icons.json`
 
 ```json

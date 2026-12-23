@@ -361,6 +361,10 @@ impl WorldGen {
     fn regen_settle(&mut self, mut k: KeptUser, mut done: Applied) {
         self.icons = k.icons.take().or_else(|| self.icons.take());
         self.labels = k.labels.take().or_else(|| self.labels.take());
+        // A world made again counts its lakes as a new one does, whatever the project it came from did (OG-11d).
+        if let Some(l) = self.labels.as_mut() {
+            l.joined_lakes = true;
+        }
         if let Some(infra) = k.infra.take() {
             self.infra = Some(infra);
             if let Some(i) = self.infra.as_mut() {

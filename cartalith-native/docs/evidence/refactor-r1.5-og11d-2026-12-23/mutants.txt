@@ -1,0 +1,26 @@
+red: a_lake_of_three_parts_over_the_date_line_is_one_lake, a_lake_over_the_date_line_is_one_lake, turning_the_map_renames_no_lake | labels.rs: `if wrap {` -> `if false {`
+red: a_lake_over_the_date_line_is_one_lake | labels.rs: `if wrap {` -> `if true {`
+red: a_lake_over_the_date_line_is_one_lake, turning_the_map_renames_no_lake | labels.rs: `let size = |l: &[usize]| l.iter().map(|&c| acc[c].0).sum::<usize>();` -> `let size = |l: &[usize]| l.iter().map(|&c| acc[c].0).max().unwrap_or(0);`
+red: a_lake_over_the_date_line_is_one_lake | labels.rs: `take_while(|&&c| acc[c].0 >= floor).count().max(1)` -> `count()`
+red: a_lake_over_the_date_line_is_one_lake | labels.rs: `take_while(|&&c| acc[c].0 >= floor).count().max(1)` -> `take_while(|&&c| acc[c].0 >= floor).count()`
+red: a_lake_of_three_parts_over_the_date_line_is_one_lake | labels.rs: `lake_of.iter_mut().filter(|l| **l == b).for_each(|l| *l = a);` -> `lake_of[b] = a;`
+GREEN | lake.rs: `.is_some_and(|i| body.binary_search(&i).is_ok())` -> `.is_some()`
+red: an_edit_without_its_lake_waits | lake.rs: `.filter(|&i| water[i] == 2) else` -> `else`
+red: an_edit_without_its_lake_waits | lake.rs: `let Some(rank) = names.iter().position(|n| n == name) else { continue };` -> `let rank = names.iter().position(|n| n == name).unwrap_or(0);`
+red: a_turned_lake_keeps_its_name, an_edit_without_its_lake_waits, edits_of_an_older_project_stay_on_their_lakes | lake.rs: `if o.label.name == name {` -> `if true {`
+red: edits_of_an_older_project_stay_on_their_lakes | lake.rs: `if o.label.name == name {` -> `if false {`
+red: a_turned_lake_keeps_its_name | lake.rs: `if spot(o.label.x, o.label.y) == was {` -> `if false {`
+red: edits_of_an_older_project_stay_on_their_lakes | lake.rs: `if spot(o.label.x, o.label.y) == was {` -> `if true {`
+red: edits_of_an_older_project_stay_on_their_lakes | lake.rs: `self.style.locks.insert(auto_key(r), at);` -> `let _ = at;`
+red: a_turned_lake_keeps_its_name | lake.rs: `((elsewhere, untyped, rank), key` -> `((elsewhere, false, rank), key`
+red: a_rename_reaches_both_sides_of_the_date_line | lake.rs: `|o| &o.label.name) == was {` -> `|o| &o.label.name) != "" {`
+red: a_turned_lake_keeps_its_name | lake.rs: `for (key, was, now) in typed {` -> `for (key, was, now) in typed.into_iter().take(0) {`
+red: 2 checks, first "an old project opens with every lake name, place and edit as it was" | project_bridge.rs: `bridge.joined_lakes = doc.joined_lakes;` -> `(gone)`
+GREEN | project_bridge.rs: `|| (self.world && l.joined_lakes))` -> `)`
+red: 2 checks, first "generated again: one name on both sides, the user's (["Lake Prisimparc" | regen_bridge.rs: `l.joined_lakes = true;` -> `let _ = l;`
+red: 1 checks, first "turned and generated again: the same labels as after the turn" | regen_turn.rs: `e.joined_lakes = true;` -> `(gone)`
+red: 3 checks, first "one undo takes it off both" | auto.rs: `b.name_other_parts(key, &was, &now);` -> `let _ = b;`
+red: 1 checks, first "generated again: one name on both sides, the user's (["Lake Prisimparc" | generate.rs: `bridge.share_lake_names();` -> `(gone)`
+The two GREEN ones, after a case was added to their check:
+red: an_edit_without_its_lake_waits | lake.rs: `.is_some_and(|i| body.binary_search(&i).is_ok())` -> `.is_some()`
+red: 1 checks, first "a new planet nobody edited reopens with the same names" | project_bridge.rs: `|| (self.world && l.joined_lakes))` -> `)`
