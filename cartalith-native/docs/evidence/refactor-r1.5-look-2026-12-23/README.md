@@ -108,20 +108,20 @@ The other looks: Satellite relief, Antique and Quality tier are pixel for pixel 
 part 3 is meant for every look; part 4 is Natural Vibrant's own. No tile is drawn on the graphics card.
 
 **Tests:** all of `cartalith-godot` and `cartalith-terrain`, 24 binaries, 0 failed (library 1,621, `render_it` 542); layering 13 of 13, the line pins raised
-in each commit. Clippy on the two crates: six more than the base (1,044 against 1,038), all one lint, the eighth argument of `sea_color_core`; allowed
-at the function in the last commit, clippy not run again after that. The full suite was not run.
+in each commit. Clippy on the two crates: 1,038 on both, no new lint. The full suite was not run.
 
-**Drawing time**, base and tip in turn, three threads, other lanes compiling (median, range):
+**Drawing time**, `tools/lktime.gd`, base and tip in turn, three threads, other lanes compiling (median, range):
 
-| | base | tip |
+| five pairs, middle of the five medians | base | tip |
 |---|---|---|
-| whole map, 800 km | 2,099 and 2,218 ms | 2,230 and 2,167 ms |
-| whole map, planet | 2,623 and 2,630 ms | 2,610 and 2,912 ms |
-| one tile, 800 km | 26.7 and 26.8 ms | 26.0 and 28.6 ms |
-| one tile, planet | 24.0 and 22.3 ms | 23.5 and 26.4 ms |
+| whole map, 800 km | 2,099 ms (2,060 to 2,218) | 2,230 ms (2,147 to 2,526) |
+| whole map, planet | 2,630 ms (2,484 to 2,894) | 2,912 ms (2,610 to 3,174) |
+| one tile, 800 km | 26.7 ms (24.5 to 27.6) | 28.6 ms (26.0 to 32.4) |
+| one tile, planet | 23.3 ms (21.7 to 24.0) | 23.5 ms (21.2 to 26.4) |
 
-The second tip run was slower on the planet (11 % on the whole map, its range above the base's; 18 % a tile), the first was not. Two runs under other
-lanes' load cannot settle it: a small cost is not excluded, and the time wants one quiet run.
+**So drawing is somewhat slower**: the whole map 6 to 11 % and an 800 km tile 7 %, slower in four of five pairs each; the planet tile
+is level. The cause was not measured; the likely one is the coast edge (a distance pass per map and one more sample per sea pixel).
+The PC was not quiet, so the size is rough.
 
 **Mutants** (`mutants.txt`): 13, all red. One survived at first (the slope's foot at 4,000 m); a row was added for it.
 
@@ -137,5 +137,5 @@ lanes' load cannot settle it: a small cost is not excluded, and the time wants o
 ## Lines for the other documents
 
 - STATUS.md: "R1.5 look (Ruling LC items 46, 47): built on `r1.5-look` and approved by the owner (item 48), not merged."
-- OUTSTANDING_WORK.md: close the look row; open: "drawing time of the new look on a quiet PC"; "planet sea floor 19 to 26 km deep at the deepest".
+- OUTSTANDING_WORK.md: close the look row; open: "drawing the new look costs 6 to 11 % on a whole map: measure on a quiet PC, find the cause"; "planet sea floor 19 to 26 km deep at the deepest".
 - REFACTOR_PLAN.md: GT-lod, GT-export and GT-info take the values above from this merge on.
