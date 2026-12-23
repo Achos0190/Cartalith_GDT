@@ -1,0 +1,36 @@
+CLOSEBTN form: touch=false phone=false window=(1600, 900)
+CLOSEBTN ok    CONTROL: the start screen is up
+CLOSEBTN ok    CONTROL: there is a world
+CLOSEBTN ok    CONTROL: the roster is a pop-out
+CLOSEBTN ok    x by close: the question is cancelled, once  -- ["cancel"]
+CLOSEBTN ok    ... and the window stays
+CLOSEBTN ok    ... and a second x closes it
+CLOSEBTN ok    CONTROL: the roster is a pop-out
+CLOSEBTN ok    x by sys: the question is cancelled, once  -- ["cancel"]
+CLOSEBTN ok    ... and the window stays
+CLOSEBTN ok    ... and a second x closes it
+CLOSEBTN ok    CONTROL: the roster is a pop-out
+CLOSEBTN ok    x by alt: the question is cancelled, once  -- ["cancel"]
+CLOSEBTN ok    ... and the window stays
+CLOSEBTN ok    ... and a second x closes it
+CLOSEBTN ok    CONTROL: the place editor is a pop-out
+CLOSEBTN ok    CONTROL: it asks
+CLOSEBTN ok    Delete place?, then x: no town is gone and the editor stays  -- 220 of 220
+CLOSEBTN ok    ... a second x closes it
+CLOSEBTN ok    CONTROL: the roster is a pop-out
+CLOSEBTN ok    a card's "Not now" is its Cancel  -- ["not now"]
+CLOSEBTN ok    a question without a Cancel stays open, unanswered, and so does the window  -- []
+CLOSEBTN ok    a message with only OK stays open  -- []
+CLOSEBTN ok    two questions: the x cancels the upper one only  -- ["cancel 2"]
+CLOSEBTN ok    ... the next the lower one  -- ["cancel 2", "cancel"]
+CLOSEBTN ok    CONTROL: the folder browser is open
+CLOSEBTN ok    the folder browser is cancelled  -- []
+CLOSEBTN ok    CONTROL: the large question is a window of its own
+CLOSEBTN ok    the pop-out's x cancels it too  -- ["cancel L"]
+CLOSEBTN ok    during a run the x answers nothing  -- []
+CLOSEBTN ok    ... after it the x is Cancel again  -- ["cancel"]
+CLOSEBTN ok    the main window's x asks in the main window
+CLOSEBTN ok    ... and leaves the pop-out's question alone  -- []
+CLOSEBTN ok    at the end the pop-out closes
+CLOSEBTN ok    CONTROL: docked again
+RESULT PASS  checks=34 fails=0

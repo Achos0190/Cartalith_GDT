@@ -200,7 +200,7 @@ func _ready() -> void:
 	## whole-pass reason, which belongs to the other branch alone.
 	var oob := _render(settlements.size())
 	_check("—" in oob, "out-of-range index still dashes rather than drawing blank")
-	_check("the pass ran and covers %d settlements" % settlements.size() in oob,
+	_check("worked out for %d settlements, but not for this one" % settlements.size() in oob,
 		"and says the TRUE thing: the pass is held, this index is past it")
 	_check(not ("engine build older" in oob),
 		"and NOT the engine-too-old reason, which this same run disproves: %s"
@@ -263,8 +263,8 @@ func _ready() -> void:
 	_check(not dashed.strip_edges().is_empty(),
 		"an absent pass still draws -- a blank field is what is forbidden")
 	_check("—" in dashed, "the em dash is present")
-	_check("returned nothing" in dashed and "older version of Cartalith" in dashed,
-		"and its reason says the engine returned nothing, as an older version would: %s" % JSON.stringify(dashed))
+	_check("no figures for this settlement" in dashed,
+		"and its reason says there are no figures: %s" % JSON.stringify(dashed))
 	## The stated reason is "an engine build older than milestone 2". On THIS
 	## build that cause is false, and the check that says so is the native
 	## export -- the question `menus.gd::_engine_has()` splits out.
@@ -283,14 +283,14 @@ func _ready() -> void:
 	print("--- T6. smelting and salt split the same two branches ---")
 	var ss_live := _render_ss(0)
 	_check(not ss_live.strip_edges().is_empty(), "settlement 0 drew a smelting/salt readout")
-	_check(not ("no row for this settlement" in ss_live),
+	_check(not ("no figures for this settlement" in ss_live),
 		"live rows do not dash: %s" % JSON.stringify(ss_live))
 	var ss_oob := _render_ss(settlements.size())
-	_check("Smelting: — the pass ran but has no row at index %d" % settlements.size() in ss_oob,
+	_check("Smelting: — not worked out for this settlement" in ss_oob,
 		"smelting out-of-range says the pass is held, not that the binding is missing")
-	_check("Salt: — the pass ran but has no row at index %d" % settlements.size() in ss_oob,
+	_check("Salt: — not worked out for this settlement" in ss_oob,
 		"salt out-of-range says the same")
-	_check(not ("returned nothing" in ss_oob),
+	_check(not ("no figures for this settlement" in ss_oob),
 		"and neither claims the pass returned nothing: %s" % JSON.stringify(ss_oob))
 	## The other branch, and the two predicates added to reach it.
 	_check(TradeStore.is_smelting_matched() and TradeStore.is_salt_matched(),
@@ -300,13 +300,12 @@ func _ready() -> void:
 	_check(not TradeStore.is_smelting_matched() and not TradeStore.is_salt_matched(),
 		"negative control: both say NO once the passes are dropped")
 	var ss_absent := _render_ss(0)
-	_check(ss_absent.count("returned nothing") == 2 and ss_absent.contains("Smelting:") and ss_absent.contains("Salt:"),
-		"an absent pass says the engine returned nothing, for both readouts: %s" % JSON.stringify(ss_absent))
-	_check("older version of Cartalith" in ss_absent,
-		"and states the cause that is actually true on that branch")
+	_check(ss_absent.count("no figures for this settlement") == 2 and ss_absent.contains("Smelting:") and ss_absent.contains("Salt:"),
+		"an absent pass says there are no figures, for both readouts: %s" % JSON.stringify(ss_absent))
 	TradeStore.refresh(bridge)
 	_check(TradeStore.is_smelting_matched() and TradeStore.is_salt_matched(),
 		"refresh() restored both passes -- the probe leaves the store as it found it")
+
 
 	print("=== %s ===" % ("PASS" if _fails == 0 else "%d FAILURES" % _fails))
 	get_tree().quit(0 if _fails == 0 else 1)

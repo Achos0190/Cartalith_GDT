@@ -644,8 +644,9 @@ func _run_ways(ov: Control) -> void:
 	if best.is_empty():
 		return
 	var gp := _mid(best["points"])
-	var picked: Dictionary = bridge.way_pick(gp.x, gp.y, tol)
-	_ok_true("WY way_pick hits the road at its own drawn midpoint", not picked.is_empty())
+	var under: Array = bridge.way_pick_all(gp.x, gp.y, tol)
+	var picked: Dictionary = under[0] if not under.is_empty() else {}
+	_ok_true("WY way_pick_all hits the road at its own drawn midpoint", not picked.is_empty())
 	if picked.is_empty():
 		return
 	print("WY picked %s" % str(picked))
@@ -790,7 +791,8 @@ func _run_ways(ov: Control) -> void:
 		if bool((r as Dictionary).get("manual", false)):
 			mroad = r
 	var mp := _mid(mroad["points"])
-	var mpick: Dictionary = bridge.way_pick(mp.x, mp.y, tol)
+	var munder: Array = bridge.way_pick_all(mp.x, mp.y, tol)
+	var mpick: Dictionary = munder[0] if not munder.is_empty() else {}
 	_ok("WY the hand-drawn way picks as manual", String(mpick.get("store", "")), "manual")
 	_ok("WY ...at its own index", int(mpick.get("index", -1)), midx)
 	var mtitle: String = CivilizationWorkspace.way_title(mb)

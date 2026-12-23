@@ -64,7 +64,7 @@ static func rows(shell, bridge, query: String) -> Dictionary:
 	if not bool(r.get("indexed", false)):
 		out["footer"] = "Names only: this vault has no content index, so the inside of a note was not looked at. Build it in Records ▸ Markdown vault."
 	elif query.length() < 3:
-		out["footer"] = "Names only: a query under three characters is not confirmed against the text of a note. Add a letter to search inside the notes too."
+		out["footer"] = "Names only: with fewer than three letters the notes themselves are not searched. Add a letter to search inside them too."
 	elif bool(r.get("truncated", false)):
-		out["footer"] = "Cut short: there are more matches, and notes past the scan limit (%d opened) were not read. Narrow the query." % scanned
+		out["footer"] = "Not everything is shown: the search stopped after opening %d notes. Type more letters to find the rest." % scanned
 	return out

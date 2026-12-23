@@ -158,7 +158,7 @@ func _oracle() -> Dictionary:
 func _leg_guard_text() -> void:
 	# Engine layers: no guard; plain statement only while the stack has an entry.
 	_ok(AP.guard_text("terrain", null, 0, false) == "", "terrain, empty stack: says nothing")
-	_ok(AP.guard_text("terrain", null, 2, false).contains("No guard holds this layer back"), "terrain with entries: states that no guard applies")
+	_ok(AP.guard_text("terrain", null, 2, false).contains("outside the range are refused"), "terrain with entries: states that no guard applies")
 	_ok(AP.guard_text("water", null, 1, true) == "", "an unknown (unreadable) layer says nothing")
 	_vh.set_overlay_adjust('{"entries":[]}')
 	_ok(AP.guard_text("overlay", _ov, 0, false) == "", "overlay, no live stack: says nothing")

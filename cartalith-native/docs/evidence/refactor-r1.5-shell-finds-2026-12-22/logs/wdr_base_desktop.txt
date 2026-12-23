@@ -1,0 +1,27 @@
+WDR form phone=false tablet=false ways=235
+WDR FAIL fit view: no way is offered that is not drawn  -- 40 of 50 presses  unnamed ancient (ancient, tid 305)
+WDR FAIL fit view: a way that is drawn is offered  -- 49 of 50 presses
+WDR ok   control: with everything on every press offers a way  -- 50 of 50
+WDR FAIL highway off: no way is offered that is not drawn  -- 13 of 15 presses  highway “Florbrynflorulavale → Saemirafaeieldell” (highway, tid 242)
+WDR FAIL highway off: a way that is drawn is offered  -- 47 of 50 presses
+WDR FAIL regional off: no way is offered that is not drawn  -- 47 of 50 presses  regional “Grimkarcairn → Thorngrimstokpeak” (regional, tid 266)
+WDR FAIL regional off: a way that is drawn is offered  -- 45 of 50 presses
+WDR FAIL road off: no way is offered that is not drawn  -- 9 of 15 presses  road “Kragandward → Brakstokward” (road, tid 282)
+WDR ok   road off: a way that is drawn is offered  -- 50 of 50 presses
+WDR FAIL track off: no way is offered that is not drawn  -- 7 of 9 presses  track “Brukgarnfornforncrag → Haskbrukhurnmorgridge” (track, tid 285)
+WDR ok   track off: a way that is drawn is offered  -- 50 of 50 presses
+WDR FAIL ancient off: no way is offered that is not drawn  -- 40 of 50 presses  unnamed ancient (ancient, tid 305)
+WDR FAIL ancient off: a way that is drawn is offered  -- 49 of 50 presses
+WDR ok   control: the card of a drawn way offers its Delete  -- ["highway “Luculpjunlucara → Saemirafaeieldell” · way", "", "OBJECT", "Inspect highway “Luculpjunlucara → Saemirafaeieldell”", "Open Mirelle…", "Claim for Mirelle", "Political history of Mirelle", "", "Delete highway “Luculpjunlucara → Saemirafaeieldell” — generated; Generate roads brings it back", "", "PLACE HERE", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event to timeline here", "", "GO / MEASURE", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "", "INFO", "Copy coordinate", "Info here (settlement & ecology)"]
+WDR FAIL the card there offers nothing about it once its type is off  -- ["Inspect highway “Luculpjunlucara → Saemirafaeieldell”", "Delete highway “Luculpjunlucara → Saemirafaeieldell” — generated; Generate roads brings it back"], then ["highway “Luculpjunlucara → Saemirafaeieldell” · way", "", "OBJECT", "Inspect highway “Luculpjunlucara → Saemirafaeieldell”", "Open Mirelle…", "Claim for Mirelle", "Political history of Mirelle", "", "Delete highway “Luculpjunlucara → Saemirafaeieldell” — generated; Generate roads brings it back", "", "PLACE HERE", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event to timeline here", "", "GO / MEASURE", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "", "INFO", "Copy coordinate", "Info here (settlement & ecology)"]
+WDR FAIL Ways & routes off: no way is offered that is not drawn  -- 50 of 50 presses  regional “Yusirsirskadmarch → Ashashabad” (regional, tid 260)
+WDR ok   control: a sea lane is offered
+WDR FAIL Sea lanes off: none is offered
+WDR ok   control: the ways are back in the world  -- 10
+WDR FAIL Exist only: no way is offered that is not drawn  -- 18 of 24 presses  regional “Qiromarrest → Yusnashharwell” (regional, tid 270)
+WDR FAIL Exist only: a way that is drawn is offered  -- 45 of 50 presses
+WDR ok   control: the lost ways are drawn as ghosts  -- { "added": 0, "ghosts": 0, "ghost_ways": 8 }
+WDR FAIL Ghost removed: no way is offered that is not drawn  -- 18 of 24 presses  regional “Qiromarrest → Yusnashharwell” (regional, tid 270)
+WDR FAIL Ghost removed: a way that is drawn is offered  -- 45 of 50 presses
+WDR ok   control: with the filters off they are offered again
+WDR RESULT FAIL checks=25 fails=17

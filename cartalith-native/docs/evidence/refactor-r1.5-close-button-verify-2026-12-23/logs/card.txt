@@ -1,0 +1,32 @@
+cbv-card_desktop_new: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS card open: zoom=0.9317 cam=(32.0, 25.0) pan=false tool=inspect L=false R=false ring=false win=PopupPanel
+  MEAS card, dialog over it: zoom=0.9317 cam=(32.0, 25.0) pan=false tool=inspect L=false R=false ring=false win=PopupPanel, Card
+  MEAS card, press inside the dialog: main window_input=2  zoom=0.9317 cam=(32.0, 25.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  MEAS card, press beside and Ctrl+Z: main window_input=4  zoom=0.9317 cam=(32.0, 25.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  RESULT PASS  checks=1 fails=0 
+   ended 1797996481.0
+cbv-card_tablet_new: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS card open: zoom=1.1137 cam=(-34.0, -31.0) pan=false tool=inspect L=false R=false ring=false win=PopupPanel
+  MEAS card, dialog over it: zoom=1.1137 cam=(-34.0, -31.0) pan=false tool=inspect L=false R=false ring=false win=PopupPanel, Card
+  MEAS card, press inside the dialog: main window_input=2  zoom=1.1137 cam=(-34.0, -31.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  MEAS card, press beside and Ctrl+Z: main window_input=4  zoom=1.1137 cam=(-34.0, -31.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  RESULT PASS  checks=1 fails=0 
+   ended 1797996491.0
+cbv-card_desktop_old: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS card open: zoom=0.9317 cam=(32.0, 25.0) pan=false tool=inspect L=false R=false ring=false win=PopupPanel
+  MEAS card, dialog over it: zoom=0.9317 cam=(32.0, 25.0) pan=false tool=inspect L=false R=false ring=false win=PopupPanel, Card
+  MEAS card, press inside the dialog: main window_input=2  zoom=0.9317 cam=(32.0, 25.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  MEAS card, press beside and Ctrl+Z: main window_input=4  zoom=0.9317 cam=(32.0, 25.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  RESULT PASS  checks=1 fails=0 
+   ended 1797996501.1
+cbv-card_tablet_old: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS card open: zoom=1.1137 cam=(-34.0, -31.0) pan=false tool=inspect L=false R=false ring=false win=PopupPanel
+  MEAS card, dialog over it: zoom=1.1137 cam=(-34.0, -31.0) pan=false tool=inspect L=false R=false ring=false win=PopupPanel, Card
+  MEAS card, press inside the dialog: main window_input=2  zoom=1.1137 cam=(-34.0, -31.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  MEAS card, press beside and Ctrl+Z: main window_input=4  zoom=1.1137 cam=(-34.0, -31.0) pan=false tool=inspect L=false R=false ring=false win=Card
+  RESULT PASS  checks=1 fails=0 
+   ended 1797996510.7

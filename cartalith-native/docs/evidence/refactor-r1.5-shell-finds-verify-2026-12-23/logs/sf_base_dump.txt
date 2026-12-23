@@ -1,0 +1,2 @@
+SF ok   control: some points have a way
+SF RESULT PASS checks=1 fails=0

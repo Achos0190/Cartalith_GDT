@@ -1,0 +1,63 @@
+PART bake.rs 539 | This world is finalized, so its land is locked. Un-finalize it first: WORLD ▸ Generate ▸ Finalize.
+PART erode_bridge.rs 412 | No effect: the landform processes this setting belongs to are off.
+PART sample_bridge.rs 769 | The speed of the water. Not listed: the generator does not keep it.
+PART sample_bridge.rs 831 | People per km². Not listed: the generator keeps only the total.
+PART sample_bridge.rs 841 | How easy a spot is to build on. Not listed: only Flood and Slope exist.
+PART legacy.rs 412 | state.places: {} of kind "{k}" not imported: points of interest in an older file are not turned into pins
+PART credits.gd 84 | Unlike the original HTML app, this native port is a Rust/Godot binary and depends on real third-party crates. Their licences were checked in September 2026, and packages added since are listed below when their licence asks for it:
+PART credits.gd 85 | • Almost all of them are permissively licensed -- MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, Zlib, ISC, Unlicense, CC0-1.0, MIT-0, or 0BSD, individually or dual/tri-licensed. This covers every core dependency: rayon (CPU parallelism), wgpu/naga (GPU compute)
+SHORT app.gd 3667 | baked tiles: %d · %s
+SHORT command_index.gd 445 | Not available:
+SHORT command_index.gd 666 | Not available:
+SHORT data_manager_window.gd 417 | Tiles show terrain only.
+SHORT data_manager_window.gd 3299 | One .zip file, not compressed.
+PART layers_popover.gd 677 | Not available for this world.
+PART llm_assistant_window.gd 3073 | Applying changes the settings only: Generate is locked because this world holds sculpting, which a rebuild would undo. Unlock it under WORLD ▸ Generate world to rebuild.
+PART menus.gd 6658 | Deletes this world's %d baked tile%s (%s); asks first. The same as Preferences ▸ Memory ▸ Clear this world's baked tiles….
+PART menus.gd 6810 | nothing to clear: this world has no baked tiles
+PART menus.gd 6825 | Deletes %d baked map tile%s (%s) of this world. The world, its settings and all your edits stay. %s
+SHORT menus.gd 6828 | This world is finalized; clearing the tiles unlocks it.
+PART menus.gd 6833 | cleared %d baked tile%s (%s)
+PART menus.gd 8507 | Opens the project's documents in your file manager: %s.
+SHORT right_dock.gd 1004 | name
+SHORT right_dock.gd 2959 | points
+SHORT right_dock.gd 3099 | world
+SHORT right_dock.gd 3735 | settlements
+SHORT right_dock.gd 3737 | index
+SHORT right_dock.gd 3737 | index
+PART right_dock.gd 3801 | No defence figure for this place in this year.
+SHORT right_dock.gd 5039 | This river has no name on this world.
+SHORT right_dock.gd 5115 | Show catchment
+SHORT right_dock.gd 5116 | Shades the land that drains into this river.
+SHORT cartography_workspace.gd 91 | settlements
+SHORT cartography_workspace.gd 92 | roads
+SHORT cartography_workspace.gd 110 | landmarks
+SHORT cartography_workspace.gd 126 | conflict
+SHORT cartography_workspace.gd 130 | coast
+SHORT cartography_workspace.gd 131 | provinces
+SHORT cartography_workspace.gd 132 | territory
+PART cartography_workspace.gd 137 | The pins of the settlements.
+PART cartography_workspace.gd 138 | Roads, tracks and the ways you drew.
+PART cartography_workspace.gd 139 | The sea lanes between ports.
+PART cartography_workspace.gd 140 | The street plan of a town, when you zoom in far enough.
+PART cartography_workspace.gd 141 | The landmarks the app placed.
+PART cartography_workspace.gd 143 | Sieges, fronts and land that changed hands, for the year on the timeline.
+PART cartography_workspace.gd 144 | A line along the coast.
+PART cartography_workspace.gd 145 | The provinces of each faction.
+PART cartography_workspace.gd 146 | The land of each faction, in its colour.
+SHORT cartography_workspace.gd 843 | Borders
+SHORT cartography_workspace.gd 844 | Contested borders → Layers
+SHORT civilization_workspace.gd 1043 | history
+PART civilization_workspace.gd 1176 | Starts a route here. %s the destination ▸ Journey to here (or pick more stops and Commit), and the Journey planner opens on it.
+SHORT civilization_workspace.gd 1176 | Hold
+SHORT civilization_workspace.gd 1176 | Right-click
+PART civilization_workspace.gd 1234 | Journey starts here: %s the destination ▸ Journey to here.
+SHORT civilization_workspace.gd 1234 | hold
+SHORT civilization_workspace.gd 1234 | right-click
+SHORT civilization_workspace.gd 2529 | Territory over time → Factions…
+PART civilization_workspace.gd 3910 | The diffusion has run and there is nothing to spread: no settlement's faction holds a religion (each is None or Unclaimed). That is a setting, not an empty result -- give a faction a religion in Factions and run again.
+SHORT civilization_workspace.gd 5561 | Landmarks
+SHORT infrastructure_workspace.gd 1505 | Opens the Journey planner on this route.
+PART world_workspace.gd 1399 | FinalizeBox
+PART world_workspace.gd 2371 | Standard value: %s.
+SHORT world_workspace.gd 2373 | Right-click to go back to it.

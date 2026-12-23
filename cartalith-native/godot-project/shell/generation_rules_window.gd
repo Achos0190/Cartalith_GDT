@@ -276,11 +276,8 @@ func _build() -> void:
 	PopoutHost.add_toggle_button(self, head_row)
 	outer.add_child(DccTheme.rule())
 
-	DccWidgets.note(outer, "World-level: one active rule set feeds every settlement's layout, "
-		+ "same as the reference tool -- except a settlement pinned to its own rule set in "
-		+ "the City Viewer's Town plan. Move a slider and the parameters it drives recompute "
-		+ "through the real clamp formulas, so you can see which parameters a slider actually "
-		+ "owns and where each one pins.")
+	DccWidgets.note(outer, "These rules shape the town plans of the whole world. A settlement can have its own rules in " +
+		"the City Viewer ▸ Town plan. Move a slider to see which settings follow it.")
 
 	## The phone wraps the preset chips and Reset: in one row they ran past the right edge of a 384-412 unit phone from
 	## Medina on (measured 2026-11-30, `tools/phscale_audit_drive.gd`); IA-3 put this
@@ -362,12 +359,11 @@ func _rebuild_presets() -> void:
 		var on_press := func(): _apply_preset(p)
 		var chip := DccWidgets.chip(_presets_row, String(p.label), on_press, on, 10, 4)
 		if p.has("rust"):
-			chip.tooltip_text = ("Rule set shaped on the owner's walled market-town plan: wider "
-				+ "street spacing for legible blocks and one wall circuit (MARKET_TOWN_RULES).")
+			chip.tooltip_text = ("A walled market town: wider streets, clear blocks and one ring of walls.")
 		else:
 			chip.tooltip_text = "wildness %.2f · plot chaos %.2f" % [float(p.w), float(p.c)]
 	var reset := DccWidgets.chip(_presets_row, "Reset", _do_reset)
-	reset.tooltip_text = "Back to DEFAULT_RULES -- the same set every existing golden-parity test is pinned against."
+	reset.tooltip_text = "Back to the standard rules."
 	## The chips are rebuilt on every open, after `setup()`'s one phone walk, so they missed the 44-unit tap floor
 	## (63 px tall on a 1080 px handset). The walk marks what it fitted, so a rebuild fits only the new chips.
 	if _phone:
@@ -420,10 +416,8 @@ func _build_sliders_pane() -> Control:
 	## on every call, and each drag tick calls it on the current rules, so
 	## dragging back to 1.00 leaves the accumulated bias in place. Reset does
 	## restore the defaults (`_do_reset`).
-	DccWidgets.note(body, "The primary organic-versus-planned control. Drives ten street "
-		+ "parameters. One of them, the dead-end bias, builds up as the slider moves "
-		+ "rather than following it, so dragging back to 1.00 does not undo it -- "
-		+ "Reset returns every parameter to the default rule set.")
+	DccWidgets.note(body, "From grown to planned streets. It changes ten street settings. Dead ends build up as you " +
+		"move the slider, so moving it back does not undo them; Reset does.")
 
 	var chaos := DccWidgets.slider(body, "Plot chaos", 0.0, 2.0, 0.05, 1.0, "", func(v: float):
 		_active_preset = ""
@@ -432,14 +426,10 @@ func _build_sliders_pane() -> Control:
 		_rebuild_tables()
 		_rebuild_status())
 	_chaos_readout = chaos["readout"]
-	DccWidgets.note(body, "Parcel-level irregularity, independent of the street network. "
-		+ "Drives the three parcel parameters.")
+	DccWidgets.note(body, "How irregular the plots are. It changes three settings and leaves the streets alone.")
 
 	var why := DccWidgets.section(body, "Why two layers")
-	DccWidgets.note(why, "The sliders are a convenience that computes values for the "
-		+ "individual fields; the fields stay the single source of truth the generator "
-		+ "reads (through the town generator, "
-		+ "bridge -- not reimplemented here).")
+	DccWidgets.note(why, "A slider sets several fields at once. The fields are what counts.")
 	return col
 
 
@@ -475,7 +465,7 @@ func _build_tables_pane() -> Control:
 	var street_head := HBoxContainer.new()
 	street_head.add_theme_constant_override("separation", 10)
 	street_head.add_child(DccTheme.mono_label("STREET", "text_dim", DccTheme.FS_TINY, 2))
-	street_head.add_child(DccTheme.label("14 parameters · read by the ported growth stage",
+	street_head.add_child(DccTheme.label("14 settings",
 		"text_ghost", DccTheme.FS_TINY))
 	body.add_child(street_head)
 	_street_body = VBoxContainer.new()

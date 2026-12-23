@@ -1,0 +1,199 @@
+AUD CUT | asset library | Canopy  18 of 34
+AUD CUT | asset library | Grass  19 of 25
+AUD CUT | asset library | Parchment  19 of 49
+AUD CUT | asset library | Rock  19 of 22
+AUD CUT | asset library | Sand  19 of 23
+AUD CUT | asset library | Snow  18 of 25
+AUD CUT | asset library | TX · SPLAT CHANNELS · 0 OF 7 FILLED  193 of 258
+AUD CUT | asset library | Wetland  18 of 38
+AUD CUT | asset library | drag a tile onto a Collection to add it  90 of 234
+AUD CUT | asset library | ⇧-click ranges · Ctrl-click adds  90 of 193
+AUD CUT | assistant (in the shell) | Label armed — Esc to release  108 of 202
+AUD CUT | assistant settings | Reply cap, tokens (0 = automatic)  132 of 211
+AUD CUT | data ▸ val_defs | Asset library  56 of 86
+AUD CUT | data ▸ val_defs | Assets ▸ ⧉ Asset library  144 of 166
+AUD CUT | dock cartography ▸ Colours | Pressure controls  74 of 143
+AUD CUT | dock cartography ▸ Labels | Continental  25 of 74
+AUD CUT | dock cartography ▸ Labels | Landmark  25 of 64
+AUD CUT | dock cartography ▸ Labels | Region  40 of 44
+AUD CUT | dock cartography ▸ Labels | Settlement  25 of 71
+AUD CUT | dock cartography ▸ Labels | Water  1 of 37
+AUD CUT | dock civilization ▸ Landmarks | Peak  11 of 31
+AUD CUT | dock civilization ▸ Landmarks | River confluence  97 of 106
+AUD CUT | dock civilization ▸ Landmarks | Volcanic feature  11 of 103
+AUD CUT | dock world ▸ Geology | A supervolcano caldera where a hotspot sits under a continent  231 of 399
+AUD CUT | dock world ▸ Geology | Higher world ceiling (tall volcanoes keep their summits)  231 of 355
+AUD CUT | dock world ▸ Geology | Maars beside scoria cones on wet ground  231 of 263
+AUD CUT | dock world ▸ Geology | Old arc stratocones collapse into calderas  231 of 267
+AUD CUT | dock world ▸ Geology | Physical crater model (map area + wear)  231 of 255
+AUD CUT | dock world ▸ Geology | Ridged mountain ranges in the orogenic belts  231 of 290
+AUD CUT | dock world ▸ Geology | Shaped edifices (shield/strato/cone)  231 of 233
+AUD CUT | dock world ▸ Geology | Young lava flows build benches at the sea  231 of 265
+AUD CUT | dock world ▸ Hydrology | Integrated drainage (route over filled depressions)  231 of 321
+AUD CUT | dock world ▸ Hydrology | Lake water balance (dry basins become playas)  231 of 300
+AUD CUT | dock world ▸ Planet | Peak altitude from tectonics (off = use the override)  231 of 328
+AUD CUT | factions | Default settlement type  132 of 151
+AUD CUT | planner (in the shell) | Auto-promote Walking → Baggage Train if overloaded  231 of 339
+AUD CUT | planner (in the shell) | Journey armed — Esc to release  108 of 217
+AUD CUT | planner (in the shell) | Respect seasonal closures (winter passes)  231 of 268
+AUD CUT | planner (in the shell) | seed 24601 - 384 x 246 — history starts here  40 of 344
+AUD CUT | right dock ▸ faction | 9427 cells · 51 784 km² · 158 contested  121 of 234
+AUD CUT | right dock ▸ faction | Arcnovauropolis  121 of 127
+AUD CUT | right dock ▸ faction | Aurdomlucregara  121 of 127
+AUD CUT | right dock ▸ faction | Galquinaurjunium  121 of 135
+AUD CUT | right dock ▸ faction | Lucarcquinimpora  121 of 135
+AUD CUT | right dock ▸ faction | Tibimpsevmarcum  121 of 127
+AUD CUT | right dock ▸ faction | Traditional Agrarian  121 of 126
+AUD CUT | right dock ▸ faction | Valcasprisforum  121 of 127
+AUD CUT | right dock ▸ river | Brynvestamreach River  121 of 147
+AUD CUT | right dock ▸ settlement | Aurdomlucregara  121 of 127
+AUD CUT | right dock ▸ settlement | Sevjuniana  63 of 70
+AUD CUT | right dock ▸ settlement | see Roads from here  121 of 132
+AUD CUT | undo history (in the shell) | Label armed — Esc to release  108 of 202
+AUD CUT | undo history (in the shell) | seed 24601 - 384 x 246 — history starts here  40 of 344
+AUD CUT | world data ▸ Economy | copper, clay, buildstone  122 of 159
+AUD CUT | world data ▸ Economy | copper, gold, timber, clay, buildstone  122 of 251
+AUD CUT | world data ▸ Economy | copper, iron, gold, timber, lead, silver, clay, buildstone, flint  122 of 429
+AUD CUT | world data ▸ Economy | copper, iron, lead, buildstone  122 of 198
+AUD CUT | world data ▸ Economy | copper, iron, salt, lead, alum  122 of 198
+AUD CUT | world data ▸ Economy | copper, iron, salt, lead, buildstone  122 of 238
+AUD CUT | world data ▸ Economy | copper, iron, salt, lead, buildstone, alum  122 of 277
+AUD CUT | world data ▸ Economy | copper, iron, salt, timber, buildstone, alum  122 of 291
+AUD CUT | world data ▸ Economy | copper, iron, salt, timber, lead, alum  122 of 251
+AUD CUT | world data ▸ Economy | copper, iron, salt, timber, lead, buildstone, alum  122 of 330
+AUD CUT | world data ▸ Economy | copper, iron, timber, lead  122 of 172
+AUD CUT | world data ▸ Economy | copper, iron, timber, lead, alum  122 of 211
+AUD CUT | world data ▸ Economy | copper, iron, timber, lead, buildstone  122 of 251
+AUD CUT | world data ▸ Economy | copper, iron, timber, lead, buildstone, alum  122 of 291
+AUD CUT | world data ▸ Economy | copper, iron, timber, lead, clay  122 of 211
+AUD CUT | world data ▸ Economy | copper, iron, timber, lead, clay, alum  122 of 251
+AUD CUT | world data ▸ Economy | copper, iron, timber, lead, clay, buildstone, flint  122 of 337
+AUD CUT | world data ▸ Economy | copper, iron, timber, lead, silver, clay, buildstone, flint  122 of 390
+AUD CUT | world data ▸ Economy | copper, salt, buildstone, alum  122 of 198
+AUD CUT | world data ▸ Economy | copper, salt, lead, alum  122 of 159
+AUD CUT | world data ▸ Economy | copper, salt, timber, lead, alum  122 of 211
+AUD CUT | world data ▸ Economy | copper, salt, timber, lead, clay, alum  122 of 251
+AUD CUT | world data ▸ Economy | copper, timber, clay  122 of 132
+AUD CUT | world data ▸ Economy | copper, timber, clay, buildstone  122 of 211
+AUD CUT | world data ▸ Economy | gold, salt, clay, alum  122 of 146
+AUD CUT | world data ▸ Economy | gold, timber, clay, alum  122 of 159
+AUD CUT | world data ▸ Economy | iron, gold, timber, lead, silver, clay, buildstone, flint  122 of 376
+AUD CUT | world data ▸ Economy | iron, salt, lead, alum  122 of 146
+AUD CUT | world data ▸ Economy | iron, salt, lead, buildstone, alum  122 of 225
+AUD CUT | world data ▸ Economy | iron, salt, timber, lead, alum  122 of 198
+AUD CUT | world data ▸ Economy | iron, salt, timber, lead, buildstone, alum  122 of 277
+AUD CUT | world data ▸ Economy | iron, timber, lead, clay, buildstone, flint  122 of 284
+AUD CUT | world data ▸ Economy | iron, timber, lead, clay, flint  122 of 205
+AUD CUT | world data ▸ Economy | iron, timber, lead, silver, clay, buildstone, flint  122 of 337
+AUD CUT | world data ▸ Economy | iron, timber, lead, silver, clay, flint  122 of 258
+AUD CUT | world data ▸ Economy | timber, clay, buildstone  122 of 159
+AUD CUT | world data ▸ Economy | timber, lead, silver, clay, flint  122 of 218
+AUD CUT | world data ▸ Economy | tin, iron, gold, buildstone, gems  122 of 218
+AUD CUT | world data ▸ Economy | tin, iron, gold, timber, clay, buildstone, gems  122 of 310
+AUD CUT | world data ▸ Economy | tin, timber, clay, flint  122 of 159
+AUD CUT | world data ▸ Provinces | Florbrynflorulavale  124 of 126
+AUD CUT | world data ▸ Settlements | Anweflorbrynavenshallows  130 of 159
+AUD CUT | world data ▸ Settlements | Anwemiramiraorenmere  130 of 132
+AUD CUT | world data ▸ Settlements | Brynbrynavenflorreach  130 of 139
+AUD CUT | world data ▸ Settlements | Brynislawelasilareach  130 of 139
+AUD CUT | world data ▸ Settlements | Draumr League  66 of 86
+AUD CUT | world data ▸ Settlements | Fjorskerskernordport  130 of 132
+AUD CUT | world data ▸ Settlements | Holvvannfjalnordwick  130 of 132
+AUD CUT | world data ▸ Settlements | Hurnstokthornvragtor  130 of 132
+AUD CUT | world data ▸ Settlements | Karskkarskbjorhaldsound  130 of 152
+AUD CUT | world data ▸ Settlements | Kellvannmornulvefjord  130 of 139
+AUD CUT | world data ▸ Settlements | Miraislalormirabrook  130 of 132
+AUD CUT | world data ▸ Settlements | Miratamelyavenshallows  130 of 146
+AUD CUT | world data ▸ Settlements | Nordvikyornnordhaven  130 of 132
+AUD CUT | world data ▸ Settlements | Skalbrenulvetorgfjord  130 of 139
+AUD CUT | world data ▸ Settlements | Sythe Dominion  66 of 93
+AUD CUT | world data ▸ Settlements | Vragbrukhaskcrunpeak  130 of 132
+AUD CUT | world data ▸ Settlements | Welaanwesilaelybrook  130 of 132
+AUD CUT | world data ▸ Settlements | Welawelanessrevshallows  130 of 152
+AUD EMPTY SECTION | planner (in the shell) | § ROUTE TOTALS 
+AUD OUTSIDE | asset library | Clear library…
+AUD OUTSIDE | asset library | Close ✕
+AUD OUTSIDE | asset library | Esc close window
+AUD OUTSIDE | asset library | NO SLOT SELECTED
+AUD OUTSIDE | credits | Close
+AUD OUTSIDE | export image | Close
+AUD OUTSIDE | factions | 6 factions  ·  110 411 total settled population  ·  233 settlements  ·  70798 claimed cells  ·  Land sustains ≈ 2 751 229 across 388 938 km² Largest b
+AUD OUTSIDE | factions | Economy
+AUD OUTSIDE | factions | History
+AUD OUTSIDE | factions | Military
+AUD OUTSIDE | factions | Relations
+AUD OUTSIDE | generation info | Close
+AUD OUTSIDE | generation info | Copy to clipboard
+AUD OUTSIDE | generation info | The settings of this world as text, to copy into a bug report.
+AUD OUTSIDE | generation info | § PARAMETERS
+AUD OUTSIDE | name styles | a CSV per style · weights · a section per kind of name
+AUD OUTSIDE | quick bar | ON THE BAR  0 / 24
+AUD OUTSIDE | quick bar | Pin commands to the bar beside the tool palette. Pins belong to this device and are never saved in a world, an export or a project file.
+AUD OUTSIDE | quick bar | Pins on the bar beside the tool palette.
+AUD OUTSIDE | quick bar | Reset to empty
+AUD OUTSIDE | quick bar | The Assistant chip is hidden: turn on the assistant in Settings, choose a provider and model, and turn this on.
+AUD OUTSIDE | shortcuts | Close
+AUD OUTSIDE | shortcuts | Read from the menus themselves each time this opens, so it cannot fall out of step with what the application does.
+AUD OVER EACH OTHER | asset library | 0  AND  Import pack…
+AUD OVER EACH OTHER | asset library | Unassigned imports  AND  Import image…
+AUD OVER EACH OTHER | asset library | Unassigned imports  AND  Import pack…
+AUD OVER EACH OTHER | asset library | none yet -- Collect… or drag tiles here  AND  Import image…
+AUD OVER EACH OTHER | asset library | none yet -- Collect… or drag tiles here  AND  Import pack…
+AUD OVER EACH OTHER | asset library | none yet -- Collect… or drag tiles here  AND  unnamed pack · 0 / 79 slots · 0 items · on this device, 1 KB
+AUD OVER EACH OTHER | asset library | none yet -- Collect… or drag tiles here  AND  ○ in sync with the map
+AUD OVER EACH OTHER | assistant (in the shell) | +  AND  Year: 0
+AUD OVER EACH OTHER | assistant (in the shell) | ASK  AND  WITH YOUR NEXT MESSAGE
+AUD OVER EACH OTHER | assistant (in the shell) | ASK  AND  Year: 0
+AUD OVER EACH OTHER | assistant (in the shell) | Compute regional population (persons/km²)…  AND  0 AD
+AUD OVER EACH OTHER | assistant (in the shell) | Compute regional population (persons/km²)…  AND  TIMELINE
+AUD OVER EACH OTHER | assistant (in the shell) | Compute regional population (persons/km²)…  AND  ·
+AUD OVER EACH OTHER | assistant (in the shell) | FACTIONS  AND  Land sustains ≈ 2 751 229 people over 388 938 km² of land; 1
+AUD OVER EACH OTHER | assistant (in the shell) | INSPECT  AND  WITH YOUR NEXT MESSAGE
+AUD OVER EACH OTHER | assistant (in the shell) | NOTE  AND  WITH YOUR NEXT MESSAGE
+AUD OVER EACH OTHER | assistant (in the shell) | Note: none linked  AND  Turn on Assistant enabled first. Nothing is sent while it is
+AUD OVER EACH OTHER | assistant (in the shell) | Orenulaislavale · 24601  AND  Reload
+AUD OVER EACH OTHER | assistant (in the shell) | Relations  AND  Tokens: not reported yet · no cap
+AUD OVER EACH OTHER | assistant (in the shell) | Summarise  AND  Tokens: not reported yet · no cap
+AUD OVER EACH OTHER | assistant (in the shell) | ◐  AND  Reload
+AUD OVER EACH OTHER | assistant settings | Prose and Vault assist  AND  Close
+AUD OVER EACH OTHER | label manager | C  AND  Ready.
+AUD OVER EACH OTHER | label manager | Continent · Korrath  AND  Ready.
+AUD OVER EACH OTHER | label manager | Continent · Veldmark  AND  Close
+AUD OVER EACH OTHER | label manager | Edit  AND  Ready.
+AUD OVER EACH OTHER | label manager | Hide  AND  Ready.
+AUD OVER EACH OTHER | label manager | Hide  AND  Undo
+AUD OVER EACH OTHER | label manager | Locate  AND  Ready.
+AUD OVER EACH OTHER | label manager | Reset  AND  Undo
+AUD OVER EACH OTHER | name styles | Imperial   · built in  AND  Close
+AUD OVER EACH OTHER | new world | Auto-populate the world  AND  Cancel
+AUD OVER EACH OTHER | new world | Auto-populate the world  AND  Generate world
+AUD OVER EACH OTHER | new world | § AUTO-POPULATE  AND  Cancel
+AUD OVER EACH OTHER | new world | § AUTO-POPULATE  AND  Generate world
+AUD OVER EACH OTHER | place editor | Small badges under the settlement's pin on the map.  AND  Close
+AUD OVER EACH OTHER | place editor | ♜ Administrative  AND  Close
+AUD OVER EACH OTHER | place editor | ⚒ Mining  AND  Close
+AUD OVER EACH OTHER | place editor | ⚓ Port  AND  Close
+AUD OVER EACH OTHER | planner (in the shell) | Foraging  AND  no committed route selected
+AUD OVER EACH OTHER | planner (in the shell) | JOURNEY  AND  Grazing
+AUD OVER EACH OTHER | planner (in the shell) | No stages -- pick a committed route and configure the party   AND  A recorded-only row costs nothing -- it is a label and a tim
+AUD OVER EACH OTHER | planner (in the shell) | No stops on this route.  AND  A recorded-only row costs nothing -- it is a label and a tim
+AUD OVER EACH OTHER | planner (in the shell) | § ROUTE TOTALS  AND  HISTORY
+AUD OVER EACH OTHER | planner (in the shell) | § SEASON & WEATHER  AND  generated · 1.8s
+AUD OVER EACH OTHER | planner (in the shell) | § SEASON & WEATHER  AND  stale: civ — place_edited
+AUD OVER EACH OTHER | quick bar | + Add to bar  AND  Close
+AUD OVER EACH OTHER | undo history (in the shell) | 0  AND  Label armed — Esc to release
+AUD OVER EACH OTHER | undo history (in the shell) | 0  AND  ▴ expand
+AUD OVER EACH OTHER | undo history (in the shell) | Compute regional population (persons/km²)…  AND  0 AD
+AUD OVER EACH OTHER | undo history (in the shell) | Compute regional population (persons/km²)…  AND  TIMELINE
+AUD OVER EACH OTHER | undo history (in the shell) | Compute regional population (persons/km²)…  AND  ·
+AUD OVER EACH OTHER | undo history (in the shell) | FACTIONS  AND  Land sustains ≈ 2 751 229 people over 388 938 km² of land; 1
+AUD OVER EACH OTHER | undo history (in the shell) | Icons  AND  last pass 10 Resources · 1794 ms · repaint 354 ms
+AUD OVER EACH OTHER | vault | Pick a settlement, province or continent to open its own Att  AND  Close
+AUD OVER EACH OTHER | world data ▸ Economy | Aelsila'elshade  AND  Close
+AUD OVER EACH OTHER | world data ▸ Economy | Crungrimcrag  AND  Close
+AUD OVER EACH OTHER | world data ▸ Economy | Miraislalormirabrook  AND  Close
+AUD OVER EACH OTHER | world data ▸ Economy | copper, iron, timber, lead, silver, clay, buildstone, flint  AND  Close
+AUD OVER EACH OTHER | world data ▸ Economy | iron, gold, timber, lead, silver, clay, buildstone, flint  AND  Close
+AUD OVER EACH OTHER | world data ▸ Economy | iron, timber, lead, silver, clay, buildstone, flint  AND  Close
+AUD OVER EACH OTHER | world data ▸ Settlements | 588  AND  Close
+AUD OVER EACH OTHER | world data ▸ Settlements | 618  AND  Close

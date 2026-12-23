@@ -1,0 +1,11 @@
+cbr-roster_desktop_new: PASS exit=0 wall=9s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS roster exclusive=false has focus=true
+  MEAS roster pan 0: MOVED
+     from zoom=3.7269 cam=(-1295.0, -999.0) pan=false tool=inspect L=false R=false ring=false win=Factions
+     to   zoom=3.7269 cam=(-1245.0, -999.0) pan=false tool=inspect L=false R=false ring=false win=Factions
+  MEAS roster pan 1: MOVED
+     from zoom=3.7269 cam=(-1245.0, -999.0) pan=false tool=inspect L=false R=false ring=false win=Factions
+     to   zoom=3.7269 cam=(-1195.0, -999.0) pan=false tool=inspect L=false R=false ring=false win=Factions
+  RESULT PASS  checks=1 fails=0 
+   ended 1798005378.4 library pictures on disk 0

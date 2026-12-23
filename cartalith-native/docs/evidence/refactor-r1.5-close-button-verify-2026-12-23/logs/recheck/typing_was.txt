@@ -1,0 +1,32 @@
+cbr-typing_desktop_was: PASS exit=0 wall=42s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS typing town: typed, focus on LineEdit 'SevjunianaZyx'
+  MEAS typing town: after Ctrl+S saved=true focus on LineEdit 'SevjunianaZyx'
+  MEAS typing town: went on typing: focus on LineEdit 'SevjunianaZyxab m', caret was 13, towns 220 -> 220
+  MEAS typing town: keys that reached the shell | input:InputEventKey=16 shortcut:InputEventKey=8 unhandled:InputEventKey=8 unhandled_key=8
+  MEAS typing town: shell unchanged
+  MEAS typing town: engine has 'Sevjuniana'
+  MEAS typing label: no field here
+  MEAS typing conflict: typed, focus on LineEdit 'Mylabel warZyx'
+  MEAS typing conflict: after Ctrl+S saved=true focus on LineEdit 'Mylabel warZyx'
+  MEAS typing conflict: went on typing: focus on LineEdit 'Mylabel warZyxab m', caret was 14, towns 220 -> 220
+  MEAS typing conflict: keys that reached the shell | input:InputEventKey=16 shortcut:InputEventKey=8 unhandled:InputEventKey=8 unhandled_key=8
+  MEAS typing conflict: shell unchanged
+  RESULT PASS  checks=1 fails=0 
+   ended 1798004982.4 library pictures on disk 0
+cbr-typing_tablet_was: PASS exit=0 wall=42s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS typing town: typed, focus on LineEdit 'SevjunianaZyx'
+  MEAS typing town: after Ctrl+S saved=true focus on LineEdit 'SevjunianaZyx'
+  MEAS typing town: went on typing: focus on LineEdit 'SevjunianaZyxab m', caret was 13, towns 220 -> 220
+  MEAS typing town: keys that reached the shell | input:InputEventKey=16 shortcut:InputEventKey=8 unhandled:InputEventKey=8 unhandled_key=8
+  MEAS typing town: shell unchanged
+  MEAS typing town: engine has 'Sevjuniana'
+  MEAS typing label: no field here
+  MEAS typing conflict: typed, focus on LineEdit 'Mylabel warZyx'
+  MEAS typing conflict: after Ctrl+S saved=true focus on LineEdit 'Mylabel warZyx'
+  MEAS typing conflict: went on typing: focus on LineEdit 'Mylabel warZyxab m', caret was 14, towns 220 -> 220
+  MEAS typing conflict: keys that reached the shell | input:InputEventKey=16 shortcut:InputEventKey=8 unhandled:InputEventKey=8 unhandled_key=8
+  MEAS typing conflict: shell unchanged
+  RESULT PASS  checks=1 fails=0 
+   ended 1798005024.1 library pictures on disk 0

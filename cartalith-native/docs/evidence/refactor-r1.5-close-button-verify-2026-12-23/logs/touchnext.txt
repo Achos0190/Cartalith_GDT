@@ -1,0 +1,24 @@
+cbv-touchnext_tablet_new: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS touchnext control: zoom=4.4549 cam=(-1023.0, -943.0) pan=false tool=inspect L=false R=false ring=false win= -> zoom=5.0153 cam=(-1189.0, -1096.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS touchnext after a dialog: zoom=5.0153 cam=(-1189.0, -1096.0) pan=false tool=inspect L=false R=false ring=false win= -> zoom=5.0153 cam=(-1189.0, -1040.0) pan=false tool=inspect L=false R=false ring=false win=
+  RESULT PASS  checks=1 fails=0 
+   ended 1797997445.9
+cbv-touchnext_phone_new: PASS exit=0 wall=12s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=true window=(393, 852)
+  MEAS touchnext control: zoom=10.4716 cam=(-1861.0, -4035.0) pan=false tool=inspect L=false R=false ring=false win= -> zoom=11.2976 cam=(-2023.0, -4387.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS touchnext after a dialog: zoom=11.2976 cam=(-2023.0, -4387.0) pan=false tool=inspect L=false R=false ring=false win= -> zoom=11.2976 cam=(-2023.0, -4331.0) pan=false tool=inspect L=false R=false ring=false win=
+  RESULT PASS  checks=1 fails=0 
+   ended 1797997457.7
+cbv-touchnext_tablet_old: PASS exit=0 wall=11s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS touchnext control: zoom=4.4549 cam=(-1023.0, -943.0) pan=false tool=inspect L=false R=false ring=false win= -> zoom=5.0153 cam=(-1189.0, -1096.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS touchnext after a dialog: zoom=5.0153 cam=(-1189.0, -1096.0) pan=false tool=inspect L=false R=false ring=false win= -> zoom=5.0153 cam=(-1189.0, -1040.0) pan=false tool=inspect L=false R=false ring=false win=
+  RESULT PASS  checks=1 fails=0 
+   ended 1797997468.8
+cbv-touchnext_phone_old: PASS exit=0 wall=12s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=true window=(393, 852)
+  MEAS touchnext control: zoom=10.4716 cam=(-1861.0, -4035.0) pan=false tool=inspect L=false R=false ring=false win= -> zoom=11.2976 cam=(-2023.0, -4387.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS touchnext after a dialog: zoom=11.2976 cam=(-2023.0, -4387.0) pan=false tool=inspect L=false R=false ring=false win= -> zoom=11.2976 cam=(-2023.0, -4331.0) pan=false tool=inspect L=false R=false ring=false win=
+  RESULT PASS  checks=1 fails=0 
+   ended 1797997481.0

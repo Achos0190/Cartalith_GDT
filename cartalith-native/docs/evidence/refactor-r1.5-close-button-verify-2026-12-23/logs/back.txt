@@ -1,0 +1,48 @@
+cbv-back_desktop_new: PASS exit=0 wall=23s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS back 0: [⧉ DATA MANAGER, Nested, Exit Cartalith] -> [⧉ DATA MANAGER, Nested]
+  MEAS back 1: [⧉ DATA MANAGER, Nested] -> [⧉ DATA MANAGER]
+  MEAS back 2: [⧉ DATA MANAGER] -> []
+  MEAS back 3: [] -> [Exit Cartalith]
+  MEAS back 4: [Exit Cartalith] -> []
+  MEAS back from open_new_world: [New world] -> []
+  MEAS back from save_project_as: [Save project as] -> []
+  MEAS back from open_welcome: [Open project] -> []
+  MEAS back from open_travel_library: [⧉ TRAVEL LIBRARY] -> []
+  MEAS back from open_faction_roster: [Factions] -> []
+  MEAS back in a run: [Exit Cartalith] -> [Exit Cartalith] generating=true
+  MEAS back in a run: idle [Exit Cartalith]
+  RESULT PASS  checks=2 fails=0 
+   ended 1797997251.5
+cbv-back_phone_new: PASS exit=0 wall=25s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=true window=(393, 852)
+  MEAS back 0: [⧉ DATA MANAGER, Nested, Exit Cartalith] -> [⧉ DATA MANAGER, Nested]
+  MEAS back 1: [⧉ DATA MANAGER, Nested] -> [⧉ DATA MANAGER]
+  MEAS back 2: [⧉ DATA MANAGER] -> []
+  MEAS back 3: [] -> [Exit Cartalith]
+  MEAS back 4: [Exit Cartalith] -> []
+  MEAS back from open_new_world: [New world] -> []
+  MEAS back from save_project_as: [Save project as] -> []
+  MEAS back from open_welcome: [Cartalith] -> []
+  MEAS back from open_travel_library: [⧉ TRAVEL LIBRARY] -> []
+  MEAS back from open_faction_roster: [Factions] -> []
+  MEAS back in a run: [Exit Cartalith] -> [Exit Cartalith] generating=true
+  MEAS back in a run: idle [Exit Cartalith]
+  RESULT PASS  checks=2 fails=0 
+   ended 1797997276.1
+cbv-back_phone_old: PASS exit=0 wall=25s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=true window=(393, 852)
+  MEAS back 0: [⧉ DATA MANAGER, Nested] -> [⧉ DATA MANAGER]
+  MEAS back 1: [⧉ DATA MANAGER] -> []
+  MEAS back 2: [] -> [Exit Cartalith]
+  MEAS back 3: [Exit Cartalith] -> []
+  MEAS back 4: [] -> [Exit Cartalith]
+  MEAS back from open_new_world: [New world] -> []
+  MEAS back from save_project_as: [Save project as] -> []
+  MEAS back from open_welcome: [Cartalith] -> []
+  MEAS back from open_travel_library: [⧉ TRAVEL LIBRARY] -> []
+  MEAS back from open_faction_roster: [Factions] -> []
+  MEAS back in a run: [Exit Cartalith] -> [Exit Cartalith] generating=true
+  MEAS back in a run: idle [Exit Cartalith]
+  RESULT PASS  checks=2 fails=0 
+   ended 1797997300.9

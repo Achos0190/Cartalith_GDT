@@ -1,0 +1,14 @@
+c_zoom_rule_forgotten | run _waydrawn_probe | RED 11 | WDR FAIL fit view: no way is offered that is not drawn  -- 40 of 50 presses  unnamed ancient (ancient, tid 305)
+c_sea_switch_ignored | run _waydrawn_probe | RED 1 | WDR FAIL Sea lanes off: none is offered
+d_raster_not_read | run _factioncolour_probe | green (SURVIVES)
+d_raster_not_read | sf prov | RED 1 | SF FAIL premise, straight borders: the province line is a raster  -- 
+d_coast_asked_wrong | run _factioncolour_probe | green (SURVIVES)
+d_coast_asked_wrong | sf prov | RED 1 | SF FAIL straight borders: Coastline on again: every line and wash is what a full refresh draws  -- ["province raster"]
+e_names_layer_built_instead | run _dragcost_probe | RED 2 | DRC FAIL a colour tick rebuilds the pins and no other layer  -- ["top"]
+e_same_count_is_no_change | run _factioncolour_probe | RED 11 | FCO FAIL while the picker is open: the pins' colours are the engine's, one per faction  -- 6 colours for 6 factions
+b_flag_down_before_the_wait | lex | RED 1 | LEX FAIL the picture imported just before the generation is back  -- ["alpha"]
+s_turn_mark_outlives_the_turn | flow | green (SURVIVES)
+s_turn_mark_outlives_the_turn | sf stops | RED 2 | SF FAIL opening the project clears the stops of the other session  -- [["Hurngarngarnhaskcairn", 245, 87, -1]]
+s_only_x_kept | flow | RED 3 | FLOW FAIL way: the stop picked turns too  -- [["Orenelywash", 51, 33, ""], ["Orenelywash", 102, 33, "Orenelywash"]]
+s_only_x_kept | sf stops | RED 2 | SF FAIL a turn moves every stop with the map, the ones at the edge too  -- [[146], [["Eshmirawick", 121, 59], ["Nymsaerest", 108, 122], ["edge 255", 109, 40], ["edge 0", 110, 40]],
+MUT5DONE

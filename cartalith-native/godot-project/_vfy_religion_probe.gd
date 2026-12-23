@@ -254,7 +254,7 @@ func _ready() -> void:
 
 	# ---- the culture gap ---------------------------------------------------
 	var fresh_diffusion := " | ".join(PackedStringArray(_render(ws, "diffusion")))
-	_chk(not fresh_diffusion.contains("STALE"), "no staleness claim right after a run")
+	_chk(not fresh_diffusion.contains("OUT OF DATE"), "no staleness claim right after a run")
 	var before: PackedStringArray = ws._religion_culture_key.duplicate()
 	var cults: PackedStringArray = bridge.civ_culture_vocabulary()
 	var target := ""
@@ -269,8 +269,8 @@ func _ready() -> void:
 	print("culture ", before[0], " -> ", target, " ok=", ok, " ; engine seeded=", eng.get("seeded"))
 	_chk(ok, "the culture edit was accepted")
 	_chk(bool(eng.get("seeded", true)) == false, "the ENGINE still reports the layer current")
-	_chk(ja.contains("STALE"), "the panel does NOT claim currency it does not have")
-	_chk(ja.contains("culture has changed"), "and names culture as the reason")
+	_chk(ja.contains("OUT OF DATE"), "the panel does NOT claim currency it does not have")
+	_chk(ja.contains("culture changed since"), "and names culture as the reason")
 
 	print("")
 	print("VFY RESULT: ", "ALL PASS" if _fails == 0 else "%d FAILURES" % _fails)

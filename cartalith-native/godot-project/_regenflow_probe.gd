@@ -8,6 +8,17 @@ extends Node
 ##   ask       an erosion pass: the question names it with its count; Cancel runs nothing; the answer runs it
 ##   waiting   a dial moved: the waiting list opens by itself, "Put it on the map" puts one back, a drowned one says why;
 ##             the dock's button opens it again, also after a save and an open
+##   beside    FX-08c: with the list open the map is zoomed, panned, picked from and built on; a row shows its place; another
+##             reading, another tab, a collapsed dock and a closed list lose nothing
+##   marks     the rows of icons and points of interest follow their own mark, or show nothing
+##   turned    a turned map has nothing new waiting, so the list stays shut
+##   form      the shell changes its form with the list open: tablet to phone and back, a desktop mounted again
+##   small     little map left: small phones, a tablet with both docks over the map
+##   threed    in the 3D view a row rings its place there, and in 2D afterwards
+##   planner   the tablet's planner in the map's place: no row is pressable that could show nothing
+##   rest      the list's end: another world, a failed run, old refusals, the tablet's pin, the phone's header
+##   picture   the ring is not in the project's picture (windowed only)
+##   making    the window turned while a world is being made (touch only)
 ##   fail      a run that fails: the card, the empty map, the question before opening and before closing, and generating
 ##             again brings the project back
 ##   center    "Center landmasses" twice: the question, the offer to regenerate, the shell's own points turned
@@ -29,7 +40,7 @@ const Finger := preload("res://_finger_helper.gd")
 const Cards := preload("res://shell/regenerate_cards.gd")
 const SEED := 24601
 const KM := 800.0
-const LEGS := ["same", "ask", "waiting", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old"]
+const LEGS := ["same", "ask", "waiting", "beside", "marks", "turned", "form", "small", "threed", "planner", "rest", "picture", "making", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old"]
 
 var app: Node
 var bridge: EngineBridge
@@ -71,11 +82,11 @@ func _shot(n: String) -> void:
 	_vp.get_texture().get_image().save_png(_out.path_join("%s_%s.png" % [_form, n]))
 	# Where each text of the open card lies, for `judge.py`.
 	var labels := []
-	for d in _vp.find_children("*", "AcceptDialog", true, false):
-		if d.visible and d.has_meta(DccWidgets.TRANSIENT_CARD_META):
+	for d in _vp.find_children("*", "AcceptDialog", true, false) + ([_list()] if _list() != null else []):
+		if d == _list() or (d.visible and d.has_meta(DccWidgets.TRANSIENT_CARD_META)):
 			for l in d.find_children("*", "Label", true, false):
 				var r := _rect(l)
-				var seen := Rect2(d.position, d.size)
+				var seen := Rect2(d.position, d.size) if d is Window else _rect(d)
 				var up: Node = l.get_parent()
 				while up != d:   # what a list has scrolled away is not on the frame
 					if up is ScrollContainer:
@@ -171,6 +182,25 @@ func _texts(d: AcceptDialog) -> String:
 	_check("'%s' fits its card, and the card the screen" % d.title, outside.is_empty() and Rect2(Vector2.ZERO, _vp.size).grow(1).encloses(card), [outside, card])
 	return "\n".join(out)
 
+## The waiting list when it is open and in front, or null.
+func _list() -> Control:
+	var rd = app.right_dock_ctrl
+	return rd._waiting_frame if rd.waiting_list_open() and rd._waiting_frame.is_visible_in_tree() else null
+
+## Every line of the open list, and whether each lies inside the dock and the dock on the screen.
+func _list_texts() -> String:
+	var out := PackedStringArray()
+	if _list() == null:
+		return ""
+	var dock := _rect(app.right_dock)
+	var outside := PackedStringArray()
+	for l in app.right_dock_ctrl._waiting_col.find_children("*", "Label", true, false):
+		out.append(l.text)
+		if _rect(l).position.x < dock.position.x - 0.5 or _rect(l).end.x > dock.end.x + 0.5:
+			outside.append("%s %s" % [l.text.left(20), _rect(l)])
+	_check("the list fits the dock, and the dock the screen", outside.is_empty() and Rect2(Vector2.ZERO, _vp.size).grow(1).encloses(dock), [outside, dock])
+	return "\n".join(out)
+
 ## The status line's sentence, read where it is written: a narrow window leaves some of its cells out.
 func _hint() -> String:
 	return app._status_labels["hint"].text
@@ -185,6 +215,7 @@ func _idle() -> void:
 
 ## WORLD ▸ Generate brought up, the way each form shows it; its Generate button.
 func _generate_button() -> Button:
+	ww = app._world_workspace()   # another one after a change of form
 	app.select_domain_mode("world", "a")
 	await _frames()
 	if DccTheme.is_phone():
@@ -298,7 +329,7 @@ func same() -> void:
 	_check("nothing is asked, nothing is lost", _card("Regenerate this world?") == null and bridge.last_run_kept)
 	await _idle()
 	_check("the world was made again", bridge.world_epoch == epoch + 1 and bridge.has_world)
-	_check("nothing waits", bridge.regenerate_unfitted().is_empty() and _card("Waiting list") == null, bridge.regenerate_unfitted())
+	_check("nothing waits", bridge.regenerate_unfitted().is_empty() and _list() == null, bridge.regenerate_unfitted())
 	var after := _save("same_after")
 	_check("the saved project is the same", _differ(before, after).is_empty() and before.size() > 20, _differ(before, after))
 	_check("the bookmark still names its town", _bookmarked() == town and town != "", [_bookmarked(), town])
@@ -324,7 +355,7 @@ func ask() -> void:
 	await _press(_button(_card("Regenerate this world?"), "Regenerate"), "Regenerate")
 	await _idle()
 	_check("the answer runs it, and the label is there", bridge.world_epoch == epoch + 1 and bridge.label_list().size() > 0)
-	_check("nothing is asked twice", _card("Waiting list") == null and bridge.regenerate_plan()["lost"].is_empty())
+	_check("nothing is asked twice", _list() == null and bridge.regenerate_plan()["lost"].is_empty())
 
 func waiting() -> void:
 	await _new_world()
@@ -340,56 +371,53 @@ func waiting() -> void:
 	bridge.param_set("climate.lat_n", 67.0)
 	await _press(await _generate_button(), "Generate world")
 	await _idle()
-	var d := _card("Waiting list")
-	_check("the list opens by itself", d != null, bridge.regenerate_unfitted())
+	_check("the list opens by itself, and is no card", _list() != null and _card("Waiting list") == null, bridge.regenerate_unfitted())
 	var rows := Cards.shown_rows(bridge.regenerate_unfitted())
 	var places := rows.filter(func(r): return r["kind"] == "place")
-	var said := _texts(d)
+	var said := _list_texts()
 	_check("each settlement with its name and why", places.size() > 1 and places.all(func(r): return said.contains(r["name"]) and said.contains(Cards.sentence(r["reason"]))), [places, said])
 	_check("the status line says it", _hint().contains("wait") and _hint().contains("Waiting list"), _hint())
 	await _shot("2_waiting_list")
-	if d == null:
+	if _list() == null:
 		return
 	var gone := String(places[0]["name"])
-	await _press(_button(d, "Put it on the map"), "Put it on the map")
+	await _press(_button(_list(), "Put it on the map"), "Put it on the map")
 	await _frames(10)
 	_check("it is on the map, as edited", bridge.settlements().any(func(s): return s["name"] == gone and int(s["tid"]) == int(places[0]["id"])), gone)
 	_check("and off the list", Cards.shown_rows(bridge.regenerate_unfitted()).filter(func(r): return r["kind"] == "place").size() == places.size() - 1)
 	_check("the map draws it", app.viewport.overlay._settlements.any(func(s): return s["name"] == gone))
-	await _press(_button(_card("Waiting list"), "Close"), "Close")
+	await _close_list()
 	var b := await _dock_button("WaitingListButton")
 	_check("the dock says how many wait", b != null and b.text.contains(str(rows.size() - 1)), b.text if b != null else "no button")
 	await _press(b, "Waiting list…")
-	_check("the button opens the list", _card("Waiting list") != null)
-	_card("Waiting list").hide()
+	_check("the button opens the list", _list() != null)
+	await _close_list()
 	await _press(await _generate_button(), "Generate world")
 	await _idle()
-	_check("made again with nothing new waiting, the list stays shut", _card("Waiting list") == null and Cards.shown_rows(bridge.regenerate_unfitted()).size() > 0)
+	_check("made again with nothing new waiting, the list stays shut", _list() == null and Cards.shown_rows(bridge.regenerate_unfitted()).size() > 0)
 	# The sea over what is left: the press is refused, and says why.
 	bridge.param_set("sea_level", 0.6)
 	await _press(await _generate_button(), "Generate world")
 	await _idle()
-	d = _card("Waiting list")
 	var wet := []
 	for r in bridge.regenerate_unfitted():
-		if r["kind"] == "place" and d != null:
+		if r["kind"] == "place" and _list() != null:
 			wet.append(r)
 	_check("premise: something waits under water", not wet.is_empty())
 	var refused := false
 	for i in wet.size():
-		var row := d.find_children("WaitingPlace*", "", true, false)[i] if d != null else null
-		if row == null:
+		var drawn: Array = app.right_dock_ctrl._waiting_col.find_children("WaitingPlace*", "", true, false) if _list() != null else []
+		if i >= drawn.size():
 			break
+		var row: Node = drawn[i]
 		await _press(_button(row, "Put it on the map"), "Put it on the map, %d" % i)
 		await _frames(10)
-		if _texts(d).contains("is water in this world"):
+		if _list_texts().contains("is water in this world"):
 			refused = true
 			break
-	_check("a drowned place is refused with the reason, and still waits", refused, _texts(d))
+	_check("a drowned place is refused with the reason, and still waits", refused, _list_texts())
 	await _shot("2_waiting_list_refused")
-	if d != null:
-		d.hide()
-	await _frames(10)
+	await _close_list()
 	var left := Cards.shown_rows(bridge.regenerate_unfitted()).filter(func(r): return r["kind"] == "place").size()
 	_save("waiting")
 	_check("open it again", await app.open_project_busy(_out.path_join("waiting.ctl")))
@@ -398,14 +426,633 @@ func waiting() -> void:
 	b = await _dock_button("WaitingListButton")
 	_check("after an open the button is there", b != null and b.text.contains(str(left)), [b.text if b != null else "no button", left])
 	await _press(b, "Waiting list…")
-	_check("and the list", _texts(_card("Waiting list")).contains("Put it on the map") or _button(_card("Waiting list"), "Put it on the map") != null)
-	_card("Waiting list").hide()
+	_check("and the list", _button(_list(), "Put it on the map") != null)
+	_check("a place that waited in the file can be shown", app.right_dock_ctrl._waiting_col.find_children("ShowPlace*", "", true, false).size() >= left)
+	await _close_list()
 	_check("n settlements kept in all", bridge.settlements().size() + left >= n, [bridge.settlements().size(), left, n])
+
+## The ✕ of the list, on the form's own surface.
+func _close_list() -> void:
+	var x: Button = null
+	for b in app.right_dock.find_children("*", "Button", true, false):
+		if b.is_visible_in_tree() and (b.accessibility_name == "Close" if DccTheme.is_phone() else String(b.name).begins_with("CtxTabWaitingClose")):
+			x = b
+	await _press(x, "the list's ✕")
+	await _frames(20)   # the phone's domain sheet comes back up
+	_check("the ✕ closes the list", _list() == null and not app.right_dock_ctrl.waiting_list_open())
+
+## The part of the map that no dock, sheet or bar covers, on the screen.
+func _free_map() -> Rect2:
+	var ins: Dictionary = app.phone_content_insets()
+	var r := _rect(app.viewport).grow_individual(-ins["left"], -ins["top"], -ins["right"], 0.0)
+	var dock := _rect(app.right_dock)
+	if DccTheme.is_phone() and not app.phone_is_landscape():
+		r.end.y = minf(r.end.y, dock.position.y)
+	else:
+		r.end.x = minf(r.end.x, dock.position.x)
+		if app.left_dock.is_visible_in_tree():   # the tablet's, when it floats over the map
+			r = r.grow_side(SIDE_LEFT, -maxf(0.0, _rect(app.left_dock).end.x - r.position.x))
+	return r
+
+## One pointer or finger on the map from `a` to `b` (the same point is a click), as the form sends it.
+func _on_map(a: Vector2, b: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
+	await get_tree().create_timer(0.5).timeout   # two quick taps would be one double tap
+	var dev := InputEvent.DEVICE_ID_EMULATION if _touch else 0
+	var last := a
+	for i in 10:
+		var at := a.lerp(b, clampf((i - 1) / 7.0, 0.0, 1.0))
+		if i == 0 or i == 9:
+			if i == 0:
+				var over := InputEventMouseMotion.new()
+				over.position = a
+				over.global_position = a
+				over.device = dev
+				_vp.push_input(over)
+				await _frames(2)
+			var e := InputEventMouseButton.new()
+			e.button_index = button
+			e.pressed = i == 0
+			e.position = at
+			e.global_position = at
+			e.device = dev
+			Finger.push_twin(_vp, e)
+		elif a != b:
+			var m := InputEventMouseMotion.new()
+			m.position = at
+			m.global_position = at
+			m.relative = at - last
+			m.device = dev
+			m.button_mask = MOUSE_BUTTON_MASK_LEFT if button == MOUSE_BUTTON_LEFT else MOUSE_BUTTON_MASK_MIDDLE
+			_vp.push_input(m)
+			if _touch:
+				var d := InputEventScreenDrag.new()
+				d.position = at
+				d.relative = at - last
+				_vp.push_input(d)
+		last = at
+		await _frames(2)
+	await _frames(8)
+
+func _at(x: float, y: float) -> Vector2:
+	return _rect(app.viewport).position + app.viewport.grid_to_view(x + 0.5, y + 0.5)
+
+## FX-08c: the list lies beside the map, and the map is in use while it is open.
+func beside() -> void:
+	await _new_world()
+	var g = bridge.world_gen
+	for i in g.get_settlements().size():
+		g.civ_edit_settlement(i, {"name": "Town %d" % i})
+	var lat = bridge.param_get("climate.lat_n")
+	var sea = bridge.param_get("sea_level")
+	bridge.param_set("climate.lat_n", 67.0)
+	await _press(await _generate_button(), "Generate world")
+	await _idle()
+	var rd = app.right_dock_ctrl
+	if not _check("the list is open", _list() != null):
+		return
+	var free := _free_map()
+	print("FLOW note %d rows" % Cards.shown_rows(bridge.regenerate_unfitted()).size())
+	print("FLOW note map %s, free of it %s, dock %s" % [_rect(app.viewport), free, _rect(app.right_dock)])
+	_check("no window lies over the map", _vp.find_children("*", "Window", true, false).filter(func(w): return w.visible).is_empty())
+	_check("the list does not lie over the free map, and that is most of the screen's middle", not _rect(_list()).intersects(free.grow(-1)) and free.size.x >= 300.0 and free.size.y >= 0.3 * _vp.size.y, [free, _rect(_list())])
+
+	# Zoom, pan, pick.
+	var mid := free.get_center()
+	var z: float = app.viewport.zoom()
+	if _touch:
+		var mg := InputEventMagnifyGesture.new()
+		mg.position = mid
+		mg.factor = 1.6
+		_vp.push_input(mg)
+	else:
+		for i in 4:
+			var wh := InputEventMouseButton.new()
+			wh.button_index = MOUSE_BUTTON_WHEEL_UP
+			wh.pressed = true
+			wh.position = mid
+			wh.global_position = mid
+			_vp.push_input(wh)
+	await _frames(10)
+	_check("the map zooms", app.viewport.zoom() > z * 1.2 and _list() != null, [z, app.viewport.zoom()])
+	var was := _at(100, 80)
+	await _on_map(mid, mid + Vector2(-60, 30) * (1.0 if not DccTheme.is_phone() else app.phone_scale()), MOUSE_BUTTON_LEFT if _touch else MOUSE_BUTTON_MIDDLE)
+	_check("and pans", was.distance_to(_at(100, 80)) > 30.0 and _list() != null, [was, _at(100, 80)])
+	var pick := -1
+	var towns := bridge.settlements()
+	for i in towns.size():   # one whose own mark the map draws there, not a hidden village
+		app.viewport.move_view_to(towns[i]["x"], towns[i]["y"], mid - _rect(app.viewport).position)
+		var p := _at(towns[i]["x"], towns[i]["y"])
+		var under: Dictionary = app.viewport.overlay.marker_at(app.viewport.overlay.get_global_transform_with_canvas().affine_inverse() * p)
+		if free.grow(-30).has_point(p) and under == {"kind": "settlement", "id": i}:
+			pick = i
+			break
+	if _check("premise: a town on the free map", pick >= 0):
+		var p := _at(towns[pick]["x"], towns[pick]["y"])
+		await _on_map(p, p)
+		_check("a town is picked, and the list stays", app.selection.get("kind", "") == "settlement" and _list() != null, [app.selection, pick, p])
+
+	# A row shows its place: the first, and the last of the list after scrolling there.
+	if DccTheme.is_phone() and not app.phone_is_landscape():
+		_put_card_away()
+		var head := _rect(app.right_dock_title).get_center()
+		await _on_map(head, head)
+		_check("a tap on its header raises the list to read it", _rect(app.right_dock).size.y > 0.7 * _vp.size.y and _list() != null, _rect(app.right_dock))
+	var before: Dictionary = app.selection.duplicate()
+	var rows := Cards.shown_rows(bridge.regenerate_unfitted()).filter(func(r): return r["kind"] == "place")
+	for i in [0, rows.size() - 1]:
+		_put_card_away()
+		var hit: Button = rd._waiting_col.find_children("ShowPlace*", "", true, false)[i]
+		await _press(hit, "the row of " + rows[i]["name"])
+		await _frames(10)
+		var scrolled: int = rd._waiting_scroll.scroll_vertical
+		var at := _at(rows[i]["x"], rows[i]["y"])
+		_check("its place is on the free map and ringed", _free_map().has_point(at) and app.viewport.tool_overlay.place_ring == Vector2(rows[i]["x"] + 0.5, rows[i]["y"] + 0.5), [at, _free_map(), app.viewport.tool_overlay.place_ring])
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			var ink := _vp.get_texture().get_image().get_pixelv(Vector2i(at + Vector2(14.0 * (app.phone_scale() if DccTheme.is_phone() else 1.0), 0.0)))
+			_check("the ring is drawn", absf(ink.r - 0.878) + absf(ink.g - 0.639) + absf(ink.b - 0.290) < 0.25, ink)
+		_check("the map has its room", _free_map().size.y >= 0.3 * _vp.size.y, _free_map())
+		_check("the row is marked, the list where it was, the selection too", rd._waiting_chosen == "place %s" % rows[i]["id"] and app.selection == before and rd._waiting_scroll.scroll_vertical == scrolled and (i == 0 or scrolled > 0), [rd._waiting_chosen, app.selection, scrolled])
+	await _shot("7_a_place_shown")
+
+	# A town put down by a click while the list is open.
+	app.arm_tool("settlement")
+	await _frames()
+	var n := bridge.settlements().size()
+	free = _free_map()
+	for t in bridge.settlements():
+		for d in range(5, 40, 3):
+			var q := _at(t["x"] + d, t["y"])
+			if bridge.settlements().size() == n and free.grow(-20).has_point(q) and bridge.settlements().all(func(o): return Vector2(o["x"], o["y"]).distance_to(Vector2(t["x"] + d, t["y"])) > 4.0):
+				await _on_map(q, q)
+	_check("a click puts a town down, and the list stays", bridge.settlements().size() == n + 1 and _list() != null, [n, bridge.settlements().size()])
+	await _shot("8_a_town_placed")
+	app.arm_tool("inspect")
+	await _frames()
+
+	# The phone turned with the list open, and turned back.
+	if DccTheme.is_phone():
+		await _press(rd._waiting_col.find_children("ShowPlace*", "", true, false)[20], "a row far down")
+		rd._waiting_refused[-1] = "a reason that stays"
+		var top: Vector2 = rd._waiting_top() if rd.has_method("_waiting_top") else Vector2(-1, 0)
+		var chosen: String = rd._waiting_chosen
+		for i in 2:
+			_vp.size = Vector2i(_vp.size.y, _vp.size.x)
+			get_tree().root.size_changed.emit()   # what the shell listens to: here it lives in a viewport of the probe's
+			await get_tree().create_timer(1.5).timeout
+			var side := _rect(app.right_dock)
+			_check("turned: the list is there, on the screen, and not over the free map", _list() != null and Rect2(Vector2.ZERO, _vp.size).grow(1).encloses(side) and not side.intersects(_free_map().grow(-1)) and _free_map().get_area() > 0.25 * _vp.size.x * _vp.size.y, [i, side, _free_map()])
+			var now: Vector2 = rd._waiting_top() if rd.has_method("_waiting_top") else Vector2(rd._waiting_scroll.scroll_vertical, 0)
+			_check("turned: at the same entry, the row marked and ringed on the free map, the reasons kept", absf(now.x + now.y - top.x - top.y) < 0.6 and top.x > 10 and rd._waiting_chosen == chosen
+				and _free_map().has_point(_rect(app.viewport).position + app.viewport.grid_to_view(app.viewport.tool_overlay.place_ring.x, app.viewport.tool_overlay.place_ring.y)) and rd._waiting_refused.has(-1),
+				[i, top, now, chosen, rd._waiting_chosen, app.viewport.tool_overlay.place_ring, rd._waiting_refused])
+		mid = _free_map().get_center()
+
+	# Something else wants the dock: a measurement.
+	rd._waiting_scroll.scroll_vertical = 900
+	await _frames()
+	var scroll_was: int = rd._waiting_scroll.scroll_vertical
+	app.arm_tool("measure")
+	await _on_map(mid, mid)
+	await _on_map(mid + Vector2(40, 0), mid + Vector2(40, 0))
+	_check("a measurement is shown", rd._context == "measure" and _list() == null, [rd._context, rd._tab])
+	app.arm_tool("inspect")
+	await _frames()
+	if DccTheme.is_phone():
+		app.phone_hide_right_sheet()
+		await _press(await _dock_button("WaitingListButton"), "Waiting list…")
+		_check("the button brings the list back", _list() != null)
+	else:
+		await _press(app.right_dock.find_child("CtxTabWaiting", true, false), "the WAITING tab")
+		_check("the tab brings the list back where it was", _list() != null and scroll_was == 900 and rd._waiting_scroll.scroll_vertical == scroll_was, [scroll_was, rd._waiting_scroll.scroll_vertical])
+		# The dock put away and taken out again.
+		for i in 2:
+			app._toggle_dock(false)
+			await _frames()
+			_check("collapsed or open, one thing in the dock", not app._right_dock_scroll.is_visible_in_tree() and (_list() != null) == (i == 1), [i, app._right_dock_scroll.visible])
+	await _close_list()
+	_check("the ring goes with it", app.viewport.tool_overlay.place_ring == Vector2.INF)
+	_check("and what was there before is back", app._right_dock_scroll.visible)
+
+	# The world as it was: nothing waits, so a list that is open has nothing to say.
+	await _press(await _dock_button("WaitingListButton"), "Waiting list…")
+	_check("premise: it is open again", _list() != null)
+	# More waits under a higher sea; with the old sea fewer again, and none that was not there before: nothing opens it afresh.
+	for level in [0.6, sea]:
+		bridge.param_set("sea_level", level)
+		bridge.generate(app.new_world_dialog.generate_request())   # the phone's button lies under the list
+		await _idle()
+		var now := Cards.shown_rows(bridge.regenerate_unfitted()).filter(func(r): return r["kind"] == "place").size()
+		var drawn: int = rd._waiting_col.find_children("WaitingPlace*", "", true, false).size()
+		_check("a run while it is open: it lists the world that is there now, sea %.2f" % level, _list() != null and drawn == now and now > 0, [now, drawn])
+	bridge.param_set("climate.lat_n", lat)
+	bridge.generate(app.new_world_dialog.generate_request())
+	await _idle()
+	_check("a run after which nothing waits closes it", Cards.shown_rows(bridge.regenerate_unfitted()).is_empty() and not rd.waiting_list_open(), bridge.regenerate_unfitted())
+
+## The information card that a click on a town opens, as before (Ruling EW).
+func _put_card_away() -> void:
+	if app.context_broker.card != null:
+		app.context_broker.card.hide()
+
+## Checker's faults 1 and 9: the report names an icon by its place in the list, and deleting one deals the places anew.
+func marks() -> void:
+	await _new_world()
+	var g = bridge.world_gen
+	g.load_asset_pack(_arg("--fixtures").path_join("cartalith-assets/tests/fixtures/reference_pack.zip"))
+	for i in 4:   # on towns: dry now
+		var t: Dictionary = g.get_settlements()[i * 3 + 1]
+		g.icon_arm("feature", 0, 1.0, 0.0, 0.0)
+		g.icon_place(t["x"], t["y"])
+		g.poi_add(float(t["x"]), float(t["y"]), "ruin", "Ruin %d" % i)
+	var sea = bridge.param_get("sea_level")
+	bridge.param_set("sea_level", 0.62)
+	bridge.generate(app.new_world_dialog.generate_request())
+	await _idle()
+	if app.right_dock_ctrl.waiting_list_open() == false:
+		app.open_waiting_list()
+		await _frames(10)
+	# Each row's place, asked as a press asks it; the four icons as they were, by the row that names them.
+	var place := func(kind: String) -> Array:
+		return bridge.regenerate_unfitted().filter(func(r): return r["kind"] == kind).map(func(r): return Cards.place_of(bridge, r))
+	var own: Array = bridge.icon_list().map(func(q): return Vector2(q["x"], q["y"]))
+	if not _check("premise: four icons and four ruins under water", own.size() == 4 and place.call("icon") == own and place.call("poi").size() == 4, [own, place.call("icon"), place.call("poi")]):
+		return
+	var hits := func() -> int: return app.right_dock_ctrl._waiting_col.find_children("ShowPlace*", "", true, false).size()
+	var n: int = hits.call()
+	var third: Button = app.right_dock_ctrl._waiting_col.find_children("ShowPlace*", "", true, false).filter(func(b): return b.accessibility_name.contains("Map icon"))[2]
+	await _press(third, "the third icon's row")
+	_check("it rings the third icon, on its point", app.viewport.tool_overlay.place_ring == own[2], [app.viewport.tool_overlay.place_ring, own])
+	bridge.icon_delete(0)
+	await _frames(10)
+	_check("the first icon deleted: its row shows nothing, the others their own", place.call("icon") == [Vector2.INF, own[1], own[2], own[3]], [place.call("icon"), own])
+	_check("and its row is not pressable, the ring stays", hits.call() == n - 1 and app.viewport.tool_overlay.place_ring == own[2], [n, hits.call()])
+	bridge.icon_move(1, own[2].x + 3.0, own[2].y)
+	await _frames(10)
+	_check("the third icon moved: row and ring go with it", place.call("icon")[2] == own[2] + Vector2(3, 0) and app.viewport.tool_overlay.place_ring == own[2] + Vector2(3, 0), [place.call("icon"), app.viewport.tool_overlay.place_ring])
+	app.undo_last()
+	await _frames(10)
+	_check("the move taken back: row and ring too", place.call("icon")[2] == own[2] and app.viewport.tool_overlay.place_ring == own[2], [place.call("icon"), app.viewport.tool_overlay.place_ring])
+	app.redo_last()
+	await _frames(10)
+	_check("and made again", place.call("icon")[2] == own[2] + Vector2(3, 0) and app.viewport.tool_overlay.place_ring == own[2] + Vector2(3, 0), [place.call("icon"), app.viewport.tool_overlay.place_ring])
+	bridge.icon_delete(1)
+	await _frames(10)
+	_check("and deleted: no ring without its row", app.viewport.tool_overlay.place_ring == Vector2.INF and app.right_dock_ctrl._waiting_chosen == "", app.viewport.tool_overlay.place_ring)
+	app.undo_last()
+	await _frames(10)
+	_check("brought back by Undo: its row shows it again", place.call("icon")[2] == own[2] + Vector2(3, 0) and hits.call() == n - 1, [place.call("icon"), n, hits.call()])
+	bridge.poi_delete(1)
+	await _frames(10)
+	_check("a ruin deleted: its row shows nothing and is not pressable", place.call("poi")[1] == Vector2.INF and place.call("poi").count(Vector2.INF) == 1 and hits.call() == n - 2, [place.call("poi"), n, hits.call()])
+	app.right_dock_ctrl.close_waiting_list()
+	bridge.param_set("sea_level", sea)
+
+## A world whose edited settlements lose their place under a colder north; the list opens by itself.
+func _waiting_world() -> void:
+	app.arm_tool("inspect")
+	await _new_world()
+	for i in bridge.settlements().size():
+		bridge.world_gen.civ_edit_settlement(i, {"name": "Town %d" % i})
+	bridge.param_set("climate.lat_n", 67.0)
+	bridge.generate(app.new_world_dialog.generate_request())
+	await _idle()
+	_check("premise: the list is open with many rows", app.right_dock_ctrl.waiting_list_open() and Cards.shown_rows(bridge.regenerate_unfitted()).size() > 30)
+
+## The window at another size, as the shell hears of it; another form when it is one.
+func _resize(to: Vector2i) -> void:
+	_vp.size = to
+	get_tree().root.size_changed.emit()
+	await get_tree().create_timer(2.5).timeout
+	await _frames(20)
+
+## Whether the place the list has ringed lies on the free map.
+func _ring_free() -> bool:
+	var at: Vector2 = app.viewport.tool_overlay.place_ring
+	return at != Vector2.INF and _free_map().has_point(_rect(app.viewport).position + app.viewport.grid_to_view(at.x, at.y))
+
+## Checker's fault 2: a change of form closed the list and could leave its ring on the map.
+func form() -> void:
+	await _waiting_world()
+	var home := _vp.size
+	var other := Vector2i(1280, 800) if DccTheme.is_phone() else Vector2i(393, 852)
+	await _press(app.right_dock_ctrl._waiting_col.find_children("ShowPlace*", "", true, false)[20], "a row far down")
+	var chosen: String = app.right_dock_ctrl._waiting_chosen
+	app.right_dock_ctrl._waiting_refused[-1] = "a reason that stays"
+	for to in [other, home]:
+		var was := DccTheme.is_phone()
+		if _touch:
+			await _resize(to)
+			_check("premise: another form", DccTheme.is_phone() != was, _vp.size)
+		else:
+			await app._remount_composition()   # a desktop keeps its form; mounted again it goes the same way
+			await _frames(20)
+		var rd = app.right_dock_ctrl
+		_check("the list is open, far down, its row marked, its ring on the free map, the reasons kept", _list() != null and rd._waiting_chosen == chosen and rd._waiting_scroll.scroll_vertical > 1000 and _ring_free() and rd._waiting_refused.has(-1),
+			[_vp.size, rd.waiting_list_open(), rd._waiting_chosen, rd._waiting_scroll.scroll_vertical if _list() != null else "no list", app.viewport.tool_overlay.place_ring, _free_map(), rd._waiting_refused])
+	# Many changes one after another, faster than the shell lays itself out as well: at the same entry in the end.
+	if _touch:
+		var top: Vector2 = app.right_dock_ctrl._waiting_top()
+		for gap in [0.45, 0.12, 0.0]:
+			for s in [Vector2i(393, 852), Vector2i(852, 393), Vector2i(1280, 800), Vector2i(852, 393), Vector2i(393, 852), Vector2i(1280, 800), home]:
+				_vp.size = s
+				get_tree().root.size_changed.emit()
+				await get_tree().create_timer(maxf(gap, 0.001)).timeout
+			await get_tree().create_timer(4.0).timeout
+		var there: Vector2 = Vector2.ZERO
+		for c in app.right_dock_ctrl._waiting_col.get_children():   # measured on the screen, not asked of the dock
+			if there == Vector2.ZERO and _rect(c).end.y > _rect(app.right_dock_ctrl._waiting_scroll).position.y:
+				there = Vector2(c.get_index(), 0)
+		_check("and the map is fitted to its view", app.viewport.overlay.size == app.viewport.size, [app.viewport.overlay.size, app.viewport.size])
+		_check("after 21 changes of form the list is where it was", absf(there.x - top.x) <= 1.0 and top.x > 5, [top, there])
+	if not DccTheme.is_phone():
+		# Behind another tab, and closed from behind one.
+		app.right_dock_ctrl.show_tab("inspect")
+		await app._remount_composition()
+		await _frames(20)
+		_check("a list behind another tab is still there, behind it", app.right_dock_ctrl.waiting_list_open() and _list() == null and app._right_dock_scroll.is_visible_in_tree())
+		await _press(app.right_dock.find_child("CtxTabWaiting", true, false), "the WAITING tab")
+		_check("and comes to the front", _list() != null)
+		var ladder := Node.new()
+		add_child(ladder)
+		app.right_dock_ctrl.host_events(ladder)
+		app.right_dock_ctrl.close_waiting_list()
+		app.right_dock_ctrl.release_events(ladder)
+		ladder.queue_free()
+		await app._remount_composition()
+		await _frames(20)
+		_check("closed from behind EVENTS it stays closed", not app.right_dock_ctrl.waiting_list_open() and app._right_dock_scroll.is_visible_in_tree())
+		app.right_dock_ctrl.show_tab("ask")
+		app.open_waiting_list()
+		await app._remount_composition()
+		await _frames(20)
+		app.right_dock_ctrl.close_waiting_list()
+		_check("the tab from before the list comes back, also after a change", app.right_dock_ctrl.current_tab() == "ask", app.right_dock_ctrl.current_tab())
+		app.right_dock_ctrl.show_tab("inspect")
+	else:
+		app.right_dock_ctrl.close_waiting_list()
+	_check("no list, no ring", app.viewport.tool_overlay.place_ring == Vector2.INF)
+
+## Checker's faults 6 and 7: with little map left a press zoomed far in and still showed nothing, and a pinned left dock hid the place.
+func small() -> void:
+	await _waiting_world()
+	var home := _vp.size
+	var rd = app.right_dock_ctrl
+	rd.close_waiting_list()
+	if DccTheme.is_phone():
+		app.select_domain_mode("civilization", "settlements")
+	for s in [Vector2i(320, 568), Vector2i(568, 320), Vector2i(360, 640)] if DccTheme.is_phone() else ([Vector2i(1000, 700), Vector2i(920, 640)] if _touch else [Vector2i(1024, 600), home]):
+		await _resize(s)
+		rd = app.right_dock_ctrl   # another bar at this width is another dock
+		app.open_waiting_list()
+		await get_tree().create_timer(0.8).timeout
+		if _touch and not DccTheme.is_phone():
+			if app.is_dock_collapsed("left"):
+				app._toggle_dock(true)
+			app._left_pin.button_pressed = true
+			await _frames(10)
+		var free := _free_map()
+		var rows := Cards.shown_rows(bridge.regenerate_unfitted()).filter(func(r): return r["kind"] == "place")
+		for zoomed in [false, true]:
+			app.viewport.reset_view()
+			if zoomed:
+				app.viewport.zoom_step(12.0)
+			await _frames(4)
+			var z: float = app.viewport.zoom()
+			var off := []
+			for r in rows:
+				rd._show_waiting_place(r)
+				if not free.has_point(_at(r["x"], r["y"])):
+					off.append([r["name"], _at(r["x"], r["y"])])
+			_check("%s, zoom %.1f: every place on the free map, at the zoom the user has" % [s, z], off.is_empty() and is_equal_approx(app.viewport.zoom(), z), [off.size(), rows.size(), off.slice(0, 2), free, app.viewport.zoom()])
+		if _touch and not DccTheme.is_phone():
+			app._left_pin.button_pressed = false
+		rd.close_waiting_list()
+	await _resize(home)
+
+## Checker's fault 5: in the 3D view a row's press showed nothing. Windowed only: without a renderer there is no 3D view.
+func threed() -> void:
+	if DisplayServer.get_name() == "headless":
+		print("FLOW note threed needs a window")
+		return
+	await _waiting_world()
+	app.viewport.reset_view()   # from far above, where the camera has least room
+	await _frames()
+	app.viewport.set_3d(true)
+	await get_tree().create_timer(3.0).timeout
+	var v = app.viewport.view3d()
+	if not _check("premise: 3D shows", app.viewport.is_3d() and v.draws_terrain()):
+		app.viewport.set_3d(false)
+		return
+	var rows := Cards.shown_rows(bridge.regenerate_unfitted()).filter(func(r): return r["kind"] == "place")
+	var hits: Array = app.right_dock_ctrl._waiting_col.find_children("ShowPlace*", "", true, false)
+	print("FLOW note 3D card %s, free map %s, %d rows pressable" % [v.card_rect(), _free_map(), hits.size()])
+	if hits.is_empty():
+		_check("no row is pressable: the 3D view's card leaves no map beside the list", DccTheme.is_phone() and _free_map().size.y - v.card_rect().end.y + _free_map().position.y < 48.0, [v.card_rect(), _free_map()])
+		app.viewport.set_3d(false)
+		await _frames(10)
+		_check("and in 2D they are again", app.right_dock_ctrl._waiting_col.find_children("ShowPlace*", "", true, false).size() == rows.size())
+		app.right_dock_ctrl.close_waiting_list()
+		return
+	for i in [0, 40]:
+		await _press(app.right_dock_ctrl._waiting_col.find_children("ShowPlace*", "", true, false)[i], "a row in 3D")
+		await get_tree().create_timer(1.5).timeout
+		await RenderingServer.frame_post_draw
+		var im := _vp.get_texture().get_image()
+		var at: Vector2 = _rect(v).position + v.project_cell(Vector2(rows[i]["x"] + 0.5, rows[i]["y"] + 0.5))
+		var ink := 0
+		for a in 32:   # round the ring, as drawn
+			var p: Vector2 = at + Vector2.from_angle(a * TAU / 32.0) * 14.0 * v._unit
+			if Rect2(Vector2.ZERO, _vp.size).has_point(p):
+				var c := im.get_pixelv(Vector2i(p))
+				ink += int(absf(c.r - 0.878) + absf(c.g - 0.639) + absf(c.b - 0.290) < 0.25)
+		_check("row %d: ringed in 3D, on the free map, and still in 3D" % i, app.viewport.is_3d() and _free_map().has_point(at) and not v.card_rect().has_point(at) and ink >= 28, [at, _free_map(), ink])
+	await _shot("9_in_3d")
+	# At the map's edges, from far above and from low down: at one press.
+	for low in [false, true]:
+		app.viewport.view3d().frame_world()
+		if low:
+			v._vcam.pitch = deg_to_rad(18.0)
+			for i in 6:
+				app.viewport.zoom_step(1.5)
+		await _frames(20)
+		var dist: float = v._vcam.dist
+		for k in [["x", 1], ["x", -1], ["y", 1], ["y", -1]]:
+			var e := 0
+			for i in rows.size():
+				if rows[i][k[0]] * k[1] < rows[e][k[0]] * k[1]:
+					e = i
+			app.right_dock_ctrl._show_waiting_place(rows[e])
+			await get_tree().create_timer(1.0).timeout
+			var at: Vector2 = _rect(v).position + v.project_cell(Vector2(rows[e]["x"] + 0.5, rows[e]["y"] + 0.5))
+			_check("%s, the row at the edge %s: in sight, the camera no nearer" % ["low" if low else "high", k], _free_map().has_point(at) and not v.card_rect().has_point(at) and v._vcam.dist > dist * 0.95, [at, _free_map(), v.card_rect(), dist, v._vcam.dist])
+	app.right_dock_ctrl._show_waiting_place(rows[40])
+	app.viewport.set_3d(false)
+	await get_tree().create_timer(1.0).timeout
+	_check("back in 2D the place is on the free map, ringed", _ring_free() and app.viewport.tool_overlay.place_ring == Vector2(rows[40]["x"] + 0.5, rows[40]["y"] + 0.5), app.viewport.tool_overlay.place_ring)
+	app.right_dock_ctrl.close_waiting_list()
+
+## Checker's fault 8.
+func planner() -> void:
+	await _waiting_world()
+	var hits := func() -> int: return app.right_dock_ctrl._waiting_col.find_children("ShowPlace*", "", true, false).size() if app.right_dock_ctrl.waiting_list_open() else 0
+	await _press(app.right_dock_ctrl._waiting_col.find_children("ShowPlace*", "", true, false)[0], "a row")
+	var n: int = hits.call()
+	app.open_journey_planner()
+	await _frames(40)
+	_check("rows are pressable only while the map shows", hits.call() == (n if app.viewport.visible and _list() != null else 0), [n, hits.call(), app.viewport.visible, _list() != null])
+	app.select_domain_mode("world", "a")
+	app.arm_tool("inspect")
+	await _frames(40)
+	if app.right_dock_ctrl.waiting_list_open():
+		_check("the map back: pressable again, the same row marked", app.viewport.visible and hits.call() == n and app.right_dock_ctrl._waiting_chosen != "", [app.viewport.visible, n, hits.call()])
+	app.right_dock_ctrl.close_waiting_list()
+	_check("no list, no ring", app.viewport.tool_overlay.place_ring == Vector2.INF)
+
+## What the checker's surviving mutants showed that nothing held.
+func rest() -> void:
+	await _waiting_world()
+	var rd = app.right_dock_ctrl
+	# The phone's header: `phone_tap(44)` high with the list; what it was before it afterwards.
+	if DccTheme.is_phone():
+		var head: Control = app.right_dock_title.get_parent()
+		rd.close_waiting_list()
+		var tall := Vector2(0, 333)   # not the shell's own, which is the list's too on a phone without scale
+		var was := head.custom_minimum_size
+		head.custom_minimum_size = tall
+		app.open_waiting_list()
+		_check("the header is one tap high with the list", head.custom_minimum_size.y == app.phone_tap(44), head.custom_minimum_size)
+		rd.close_waiting_list()
+		_check("and as it was after it", head.custom_minimum_size == tall, head.custom_minimum_size)
+		head.custom_minimum_size = was
+		app.open_waiting_list()
+		await _frames(10)
+	# Old refusals.
+	var sea = bridge.param_get("sea_level")
+	bridge.param_set("sea_level", 0.6)
+	bridge.generate(app.new_world_dialog.generate_request())
+	await _idle()
+	for r in Cards.shown_rows(bridge.regenerate_unfitted()).filter(func(q): return q["kind"] == "place"):
+		rd._put_waiting(int(r["id"]))
+	await _frames(10)
+	_check("premise: something was refused", not rd._waiting_refused.is_empty() and _list_texts().contains("Not possible"))
+	bridge.param_set("sea_level", sea)
+	bridge.generate(app.new_world_dialog.generate_request())
+	await _idle()
+	_check("another run: the old refusals are gone", rd.waiting_list_open() and rd._waiting_refused.is_empty() and not _list_texts().contains("Not possible"), rd._waiting_refused.size())
+	# A failed run, and another world.
+	rd._show_waiting_place(Cards.shown_rows(bridge.regenerate_unfitted())[0])
+	OS.set_environment("CARTALITH_FAIL_AT", "replay")
+	bridge.generate(app.new_world_dialog.generate_request())
+	await _idle()
+	OS.set_environment("CARTALITH_FAIL_AT", "")
+	_check("a failed run ends the list and its ring", bridge.regenerate_held() and not rd.waiting_list_open() and app.viewport.tool_overlay.place_ring == Vector2.INF, [bridge.regenerate_held(), rd.waiting_list_open()])
+	_card("The world could not be made").hide()
+	bridge.regenerate_again()
+	await _idle()
+	app.open_waiting_list()
+	await _frames(10)
+	_check("premise: open again", rd.waiting_list_open())
+	await _new_world()
+	_check("another world ends the list", not rd.waiting_list_open())
+	# The narrow tablet's floating dock: pinned by the list, let go with it; a pin of the user's stays.
+	if _touch and not DccTheme.is_phone():
+		var home := _vp.size
+		await _resize(Vector2i(920, 640))
+		rd = app.right_dock_ctrl
+		_check("premise: the right dock floats", app._right_floating)
+		app.open_waiting_list()
+		await _frames(10)
+		_check("the list pins the dock", app._right_pinned)
+		rd.close_waiting_list()
+		await _frames(5)
+		_check("and lets go of it at its end", not app._right_pinned and not app._right_pin.button_pressed)
+		app._right_pin.button_pressed = true
+		app.open_waiting_list()
+		rd.close_waiting_list()
+		_check("a pin of the user's own stays", app._right_pinned)
+		app._right_pin.button_pressed = false
+		await _resize(home)
+
+## The project's picture with a place ringed is the one without: the same but for a pixel's rounding.
+func picture() -> void:
+	if DisplayServer.get_name() == "headless":
+		print("FLOW note picture needs a window")
+		return
+	await _waiting_world()
+	await _press(app.right_dock_ctrl._waiting_col.find_children("ShowPlace*", "", true, false)[3], "a row")
+	app.viewport.zoom_step(1.3)
+	app.right_dock_ctrl._show_waiting_place(Cards.shown_rows(bridge.regenerate_unfitted())[3])
+	await get_tree().create_timer(4.0).timeout   # the map's sharper tiles
+	var pics := []
+	for i in 2:
+		var im := Image.new()
+		_check("premise: a picture", im.load_png_from_buffer(app._capture_preview_png()) == OK)
+		pics.append(im)
+		if i == 0:
+			await _frames(5)
+			await RenderingServer.frame_post_draw
+			var at: Vector2 = _rect(app.viewport).position + app.viewport.grid_to_view(app.viewport.tool_overlay.place_ring.x, app.viewport.tool_overlay.place_ring.y)
+			var ink := _vp.get_texture().get_image().get_pixelv(Vector2i(at + Vector2(14.0 * (app.phone_scale() if DccTheme.is_phone() else 1.0), 0.0)))
+			_check("the ring is on the map, also after the picture was taken", absf(ink.r - 0.878) + absf(ink.g - 0.639) + absf(ink.b - 0.290) < 0.25, ink)
+			app.viewport.tool_overlay.set_place_ring(Vector2.INF)   # the list stays: on a phone its sheet lies in the picture
+			await _frames(5)
+	var other := 0
+	var ringed := 0
+	for y in pics[0].get_height():
+		for x in pics[0].get_width():
+			var c: Color = pics[0].get_pixel(x, y)
+			if absf(c.get_luminance() - pics[1].get_pixel(x, y).get_luminance()) > 0.05:
+				other += 1
+				ringed += int(absf(c.r - 0.878) + absf(c.g - 0.639) + absf(c.b - 0.290) < 0.5)
+	_check("no ring in the project's picture", ringed == 0, [ringed, other, pics[0].get_size()])
+	app.right_dock_ctrl.close_waiting_list()
+
+func making() -> void:
+	await _new_world()
+	if _touch:   # a script error here is a failure too: `flow.sh` prints it, and `mutants.py` counts it
+		var home := _vp.size
+		bridge.generate(app.new_world_dialog.generate_request())
+		await _frames(2)
+		_check("premise: a world is being made", bridge.generating)
+		_vp.size = Vector2i(home.y, home.x)
+		get_tree().root.size_changed.emit()
+		await _idle()
+		await get_tree().create_timer(1.5).timeout
+		_check("turned during it: the age of the ground reads as the engine has it", app._world_workspace()._geo_age_note.text != "", app._world_workspace()._geo_age_note.text)
+		await _resize(home)
+
+## Checker's fault 3: the cells in the rows turn with the map, and made every row look new.
+func turned() -> void:
+	await _new_world({"world": true}, 128)
+	for i in bridge.settlements().size():
+		bridge.world_gen.civ_edit_settlement(i, {"name": "Town %d" % i})
+	var sea = bridge.param_get("sea_level")
+	bridge.param_set("sea_level", 0.6)
+	bridge.generate(app.new_world_dialog.generate_request())
+	await _idle()
+	var rd = app.right_dock_ctrl
+	var was := bridge.regenerate_unfitted().map(func(r): return [r["kind"], r.get("id"), r["reason"]])
+	_check("premise: the list opened by itself", rd.waiting_list_open() and was.size() > 2, was.size())
+	rd.close_waiting_list()
+	var off := [0]
+	bridge.world_turned.connect(func(o): off[0] = o, CONNECT_ONE_SHOT)
+	app._do_center_landmasses()
+	await _idle()
+	await _press(_button(_card("The map is centered"), "Regenerate now"), "Regenerate now")
+	await _idle()
+	var now := bridge.regenerate_unfitted().map(func(r): return [r["kind"], r.get("id"), r["reason"]])
+	_check("premise: it turned, and nothing waits that did not before", off[0] != 0 and now.size() > 2 and now.all(func(r): return r in was), [off, was.size(), now.size()])
+	_check("nothing new: the list stays shut", not rd.waiting_list_open())
+	rd.close_waiting_list()
+	bridge.param_set("sea_level", sea)
 
 func fail() -> void:
 	await _new_world()
 	await _everything()
 	var town := _bookmarked()
+	await _pick_stop(3)
+	var stop := _stop()
 	var before := _save("fail_before")
 	app.current_project_path = _out.path_join("fail_before.ctl")
 	OS.set_environment("CARTALITH_FAIL_AT", "replay")
@@ -455,6 +1102,7 @@ func fail() -> void:
 	_check("generating again brings the world back", bridge.has_world and not bridge.regenerate_held())
 	var after := _save("fail_after")
 	_check("with everything in it", _differ(before, after).is_empty(), _differ(before, after))
+	_check("and the stop picked for a journey", _stop() == stop and stop.size() == 4, [_stop(), stop])
 	_check("the bookmark, the measurement and the file too", _bookmarked() == town and app.right_dock_ctrl._saved_measurements.size() == 1 and app.current_project_path.ends_with("fail_before.ctl"), [_bookmarked(), town])
 
 func center() -> void:
@@ -529,6 +1177,16 @@ func _pick_stop(i: int) -> void:
 	app.select("settlement", i)
 	await _frames(3)
 	app.journey_planner_view._stop_start()
+
+## The one stop picked, as `[name, x, y, the row it names in the engine's list]`; `[]` for none or several. The row is found
+## by the name the engine gives it, so a stop that names another town's row does not compare equal.
+func _stop() -> Array:
+	var held: Array = app.journey_planner_view._stops_draft
+	if held.size() != 1:
+		return []
+	var i := int(held[0]["index"])
+	var towns := bridge.settlements()
+	return [held[0]["name"], int(held[0]["x"]), int(held[0]["y"]), towns[i]["name"] if i >= 0 and i < towns.size() else ""]
 
 ## Everything here was lost without a word (checker's fault F3), and alone on a world, so nothing else raises the question.
 func unsaid() -> void:
@@ -637,6 +1295,7 @@ func begun() -> void:
 		await _idle()
 		_check("%s: Generate keeps what is begun, and its line on the map" % tool, held.call().size() == 2 and held.call()[0] == ends[0] and app.viewport.tool_overlay.path_preview == held.call(), [held.call(), app.viewport.tool_overlay.path_preview])
 		_check("%s: and the stops picked" % tool, app.journey_planner_view.picked_stop_count() == 1)
+		var stop := _stop()
 		var seen := [0]
 		bridge.world_turned.connect(func(o): seen[0] = o, CONNECT_ONE_SHOT)
 		app._do_center_landmasses()
@@ -645,16 +1304,20 @@ func begun() -> void:
 		var want := fposmod(ends[0].x - seen[0], 256.0)
 		_check("%s: it turns with the map" % tool, seen[0] != 0 and is_equal_approx(held.call()[0].x, want), [seen[0], held.call()])
 		_check("%s: and is drawn there" % tool, app.viewport.tool_overlay.path_preview == held.call(), app.viewport.tool_overlay.path_preview)
+		stop[1] = posmod(stop[1] - seen[0], 256)
+		_check("%s: the stop picked turns too" % tool, _stop().slice(0, 3) == stop.slice(0, 3), [_stop(), stop])
 		if tool == "way":
 			await _press(await _generate_button(), "Generate world")   # a road is laid over the settlement layer's water
 			await _idle()
 			_check("way: drawn there still after Generate", app.viewport.tool_overlay.path_preview == held.call() and held.call().size() == 2, held.call())
+			_check("way: and the stop names its town again", _stop() == stop, [_stop(), stop])
 			bridge.way_commit()
 			var line: Array = bridge.world_gen.way_get("manual", 0)["points"]
 			_check("the engine's own lies there too", absf(line[0].x - want) < 0.5, line)   # routed, so its first point is the cell's
 		else:
 			await _new_world()
 			_check("conflict: another world has nothing of it", not civ.conflict_begun() and app.viewport.tool_overlay.path_preview.is_empty())
+			_check("conflict: nor the stop picked", app.journey_planner_view.picked_stop_count() == 0)
 		app.arm_tool("inspect")
 
 ## Checker's fault F4: the assistant said that hand edits are asked about and dropped.
@@ -683,8 +1346,7 @@ func old() -> void:
 	await _press(_button(_card("Regenerate this world?"), "Regenerate"), "Regenerate")
 	await _idle()
 	_check("it regenerates", bridge.has_world and bridge.last_run_kept, bridge.last_summary)
-	if _card("Waiting list") != null:
-		_card("Waiting list").hide()
+	app.right_dock_ctrl.close_waiting_list()
 	# A project of another width than the form shows, and not a whole number of kilometres: it is still its own world.
 	await _new_world({}, 164, 612.5)
 	bridge.world_gen.label_create(50.5, 40.0, "My label")
@@ -729,6 +1391,11 @@ func _ready() -> void:
 	_form = "phone" if DccTheme.is_phone() else ("tablet" if DccTheme.is_tablet() else "desktop")
 	print("FLOW form ", _form, " ", _vp.size)
 	var legs := _arg("--legs", ",".join(LEGS)).split(",")
+	for l in legs:
+		if not has_method(l):   # a leg that is not there would leave the window open
+			print("FLOW could not run: no leg ", l)
+			get_tree().quit(2)
+			return
 	for l in legs:
 		print("=== ", l)
 		await call(l)

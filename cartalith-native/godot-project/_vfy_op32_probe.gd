@@ -214,7 +214,7 @@ func _ready() -> void:
 	var gbtns: Array = []
 	_buttons(gallery, gbtns)
 	print("VOP   [gallery] reachable buttons: %s" % str(gbtns))
-	for want in ["Recent", "All worlds", "Shared", "Cancel", "Open selected"]:
+	for want in ["Recent", "All worlds", "Cancel", "Open selected"]:
 		var f := false
 		for b in gbtns:
 			if String(b).find(want) >= 0:

@@ -1,0 +1,54 @@
+DUMP phone=false touch=false nwd=true
+DUMP nodock ws_tect_editable | Plates and drift editable under World Structure | group world | in search true
+DUMP nodock rough_routing | Rough routing (rivers wander across smooth slopes) | group world | in search true
+DUMP nodock basin_routing | Basin routing (rivers in filled basins run to the floor) | group world | in search true
+DUMP nodock urban_wall_hug | Town walls hug the built-up area | group world | in search true
+DUMP nodock urban_river_kind_map | River towns read the map's rivers | group world | in search true
+DUMP nodock urban_riverbank | River towns build to the bank | group world | in search true
+DUMP nodock urban_street_village | Villages line their roads | group world | in search true
+DUMP nodock urban_market_scale | Market square sized with the town | group world | in search true
+DUMP nodock urban_harbour_front | Harbour towns built to their water | group world | in search true
+DUMP nodock urban_river_stretch | River towns stretch along their river | group world | in search true
+DUMP nodock urban_market_road_bank | River town markets on their roads' bank | group world | in search true
+DUMP nodock urban_growth_water_widen | Widen the growth of water-clipped towns | group world | in search true
+DUMP nodock urban_town_bridge_search | River towns search for a crossing | group world | in search true
+DUMP nodock urban_coastal_setback | Coastal markets set back only for a hazard | group world | in search true
+DUMP nodock urban_floodplain_setback | River towns stand above the floodplain | group world | in search true
+DUMP nodock urban_river_smooth | Town rivers follow the map's curve | group world | in search true
+DUMP nodock name_unnamed_kinds | Name rivers, mounts, cliffs and holy sites | group world | in search true
+DUMP nodock geology_model | Geology-first lithology model | group world | in search true
+DUMP nodock geology_processes | Landform processes read the rock column | group world | in search true
+DUMP nodock relief_model | Rock-aware relief construction | group world | in search true
+DUMP nodock use_gpu | GPU acceleration | group world | in search true
+DUMP nodock civ.villages | Seed villages | group civ | in search true
+DUMP nodock civ.metropolis | Imperial seats (metropolis tier) | group civ | in search true
+DUMP nodock civ.recovery_phase | Post-collapse recovery phase | group civ | in search true
+DUMP nodock civ.biome_k | Biome carrying-capacity residual | group civ | in search true
+DUMP nodock civ.factions | Factions | group civ | in search true
+DUMP nodock civ.seed_thresh | Settlement suitability floor | group civ | in search true
+DUMP nodock civ.seed_suppress_div | Settlement packing | group civ | in search true
+DUMP nodock civ.fixed_counts | Fixed settlement counts | group civ | in search true
+DUMP nodock civ.n_capital | Capitals | group civ | in search true
+DUMP nodock civ.n_city | Cities | group civ | in search true
+DUMP nodock civ.n_town | Towns | group civ | in search true
+DUMP nodock civ.n_village | Villages | group civ | in search true
+DUMP nodock civ.n_hamlet | Hamlets | group civ | in search true
+DUMP nodock civ.garrison_exposure_scale | Garrison border-exposure scale | group civ | in search true
+DUMP nodock civ.loose_garrisons | Unclaimed settlements keep their own garrison | group civ | in search true
+DUMP nodock civ.border_friction | Borders follow terrain | group civ | in search true
+DUMP nodock civ.city_states | City-states with spheres of influence | group civ | in search true
+DUMP nodock civ.merge_ways | Merge roads into shared trunks | group civ | in search true
+DUMP nodock civ.river_front | River towns sit on their river | group civ | in search true
+DUMP nodock civ.map_rivers | Towns and roads use the map's rivers | group civ | in search true
+DUMP nodock civ.harbour_box | Harbours need sea in the town | group civ | in search true
+DUMP nodock civ.port_shore | Port towns move to the shore | group civ | in search true
+DUMP nodock civ.sea_lanes | Sea lanes call at ports and share trunks | group civ | in search true
+DUMP nodock civ.site_map_terms | Towns favour river confluences and coasts | group civ | in search true
+DUMP nodock civ.junction_settlements | Hamlets arise where roads meet | group civ | in search true
+DUMP nodock civ.bank_sites | Settlements stand on the river bank | group civ | in search true
+DUMP nodock civ.map_crossings | Roads pay to cross every drawn river | group civ | in search true
+DUMP nodock civ.port_reach | Ports only within about 4 km of the sea | group civ | in search true
+DUMP nodock civ.planner_dominant_biome | Planner names a stage for its main biome | group civ | in search true
+DUMP nodock civ.founding_year | Settlements have a founding year | group civ | in search true
+DUMP nodock civ.base_ag_tech | Base agricultural technology | group civ | in search true
+DUMP offered 154 in search 153

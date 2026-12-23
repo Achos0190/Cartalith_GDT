@@ -103,7 +103,7 @@ func run(ctx) -> void:
 	## (Preferences ▸ Storage locations…, the same dialog) through `DccSettings.PIN_KEY_MOVES`.
 	_check(idx.find_pin("menu:17").is_empty(), "IA-3: no row carries menu:17 any more")
 	_check(String(idx.find_pin("menu:56").get("title", "")) == "Storage locations", "menu:56 resolves to Storage locations")
-	_check(deselect_id == 82 and atlas_id == 89, "Deselect 82 and Export atlas 89 (got %d, %d)" % [deselect_id, atlas_id])
+	_check(deselect_id == 82 and atlas_id == -1, "Deselect 82, and Export atlas (89) not offered (got %d, %d)" % [deselect_id, atlas_id])
 
 	## The pin, stored the way `quick_bar_menu_pin.gd::_on_choice` stores it, then clicked with the mouse.
 	var why := DccSettings.quick_bar_add("bar", "menu:17", "Change locations")

@@ -1,0 +1,10 @@
+known_word | RED | test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
+capital_The_reference | green (SURVIVES) | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
+engine_object_worker | green (SURVIVES) | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
+function_name | green (SURVIVES) | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
+in_a_format_call | RED | test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
+one_word | green (SURVIVES) | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
+outside_shell_map_overlay | green (SURVIVES) | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
+rust_reason_not_in_the_three | green (SURVIVES) | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
+rust_layer_tip | RED | test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
+WMUTDONE

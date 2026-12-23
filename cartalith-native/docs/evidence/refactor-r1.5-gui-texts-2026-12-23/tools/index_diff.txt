@@ -1,0 +1,154 @@
+Search's rows before (<) and after (>), by pin key, kind and title; menu:1000xx are rows that run nothing, numbered by place.
+== desktop
+< dock:world.bake_all	dock	Bake ALL levels & finalize
+< dock:world.bake_depth	dock	Bake depth
+< dock:world.clear_atlas	dock	Clear this world's atlas
+< menu:140	menu	256 px
+< menu:141	menu	512 px
+< menu:142	menu	1024 px
+< menu:149	menu	Clear atlas cache now
+< menu:150	menu	LOD 0–0   1 tile
+< menu:151	menu	LOD 0–1   5 tiles
+< menu:152	menu	LOD 0–2   21 tiles
+< menu:153	menu	LOD 0–3   85 tiles
+< menu:154	menu	LOD 0–4   341 tiles
+< menu:155	menu	LOD 0–5   1 365 tiles
+< menu:156	menu	LOD 0–6   5 461 tiles
+< menu:157	menu	LOD 0–7   21 845 tiles
+< menu:158	menu	LOD 0–8   87 381 tiles
+< menu:59	menu	Clear caches (all worlds)
+> menu:59	menu	Clear this world's baked tiles
+< menu:630	menu	No cap
+< menu:631	menu	0.5 GB
+< menu:632	menu	1 GB
+< menu:633	menu	2 GB
+< menu:634	menu	4 GB
+< menu:635	menu	8 GB
+< menu:636	menu	16 GB
+< menu:81	menu	Refine detail for the current view
+< menu:83	menu	Import atlas
+< menu:89	menu	Export atlas
+< menu:950	menu	Tilt shapes the brush
+< param:geo.age	param	Geological age
+< param:tect.narrow_plate_base_blur	param	Coastline leaves the plate outlines (v2.57 blur)
+> param:tect.narrow_plate_base_blur	param	Coastline leaves the plate outlines
+< param:volc.cinder_grid_law	param	Scoria cones sized for the grid (Ruling CX)
+> param:volc.cinder_grid_law	param	Scoria cones sized for the grid
+< param:volc.dry_active_craters	param	Active craters stay dry (Ruling CX)
+> param:volc.dry_active_craters	param	Active craters stay dry
+< param:volc.kind_caldera	param	Old arc stratocones collapse into calderas (VA-6)
+< param:volc.kind_dome	param	Lava domes on young stratocones (VA-6)
+< param:volc.kind_flood_basalt	param	A flood-basalt plateau, drawn only (VA-6)
+< param:volc.kind_maar	param	Maars beside scoria cones on wet ground (VA-6)
+< param:volc.kind_supervolcano	param	A supervolcano caldera where a hotspot sits under a continent (VA-6)
+< param:volc.lava_bench	param	Young lava flows build benches at the sea (Ruling DB)
+< param:volc.morphometry	param	Volcano morphometry (VA-5)
+> param:volc.kind_caldera	param	Old arc stratocones collapse into calderas
+> param:volc.kind_dome	param	Lava domes on young stratocones
+> param:volc.kind_flood_basalt	param	A flood-basalt plateau, drawn only
+> param:volc.kind_maar	param	Maars beside scoria cones on wet ground
+> param:volc.kind_supervolcano	param	A supervolcano caldera where a hotspot sits under a continent
+> param:volc.lava_bench	param	Young lava flows build benches at the sea
+> param:volc.morphometry	param	Volcano morphometry
+== tablet
+< dock:world.bake_all	dock	Bake ALL levels & finalize
+< dock:world.bake_depth	dock	Bake depth
+< dock:world.clear_atlas	dock	Clear this world's atlas
+< menu:140	menu	256 px
+< menu:141	menu	512 px
+< menu:142	menu	1024 px
+< menu:149	menu	Clear atlas cache now
+< menu:150	menu	LOD 0–0   1 tile
+< menu:151	menu	LOD 0–1   5 tiles
+< menu:152	menu	LOD 0–2   21 tiles
+< menu:153	menu	LOD 0–3   85 tiles
+< menu:154	menu	LOD 0–4   341 tiles
+< menu:155	menu	LOD 0–5   1 365 tiles
+< menu:156	menu	LOD 0–6   5 461 tiles
+< menu:157	menu	LOD 0–7   21 845 tiles
+< menu:158	menu	LOD 0–8   87 381 tiles
+< menu:59	menu	Clear caches (all worlds)
+> menu:59	menu	Clear this world's baked tiles
+< menu:630	menu	No cap
+< menu:631	menu	0.5 GB
+< menu:632	menu	1 GB
+< menu:633	menu	2 GB
+< menu:634	menu	4 GB
+< menu:635	menu	8 GB
+< menu:636	menu	16 GB
+< menu:81	menu	Refine detail for the current view
+< menu:83	menu	Import atlas
+< menu:89	menu	Export atlas
+< menu:950	menu	Tilt shapes the brush
+< param:geo.age	param	Geological age
+< param:tect.narrow_plate_base_blur	param	Coastline leaves the plate outlines (v2.57 blur)
+> param:tect.narrow_plate_base_blur	param	Coastline leaves the plate outlines
+< param:volc.cinder_grid_law	param	Scoria cones sized for the grid (Ruling CX)
+> param:volc.cinder_grid_law	param	Scoria cones sized for the grid
+< param:volc.dry_active_craters	param	Active craters stay dry (Ruling CX)
+> param:volc.dry_active_craters	param	Active craters stay dry
+< param:volc.kind_caldera	param	Old arc stratocones collapse into calderas (VA-6)
+< param:volc.kind_dome	param	Lava domes on young stratocones (VA-6)
+< param:volc.kind_flood_basalt	param	A flood-basalt plateau, drawn only (VA-6)
+< param:volc.kind_maar	param	Maars beside scoria cones on wet ground (VA-6)
+< param:volc.kind_supervolcano	param	A supervolcano caldera where a hotspot sits under a continent (VA-6)
+< param:volc.lava_bench	param	Young lava flows build benches at the sea (Ruling DB)
+< param:volc.morphometry	param	Volcano morphometry (VA-5)
+> param:volc.kind_caldera	param	Old arc stratocones collapse into calderas
+> param:volc.kind_dome	param	Lava domes on young stratocones
+> param:volc.kind_flood_basalt	param	A flood-basalt plateau, drawn only
+> param:volc.kind_maar	param	Maars beside scoria cones on wet ground
+> param:volc.kind_supervolcano	param	A supervolcano caldera where a hotspot sits under a continent
+> param:volc.lava_bench	param	Young lava flows build benches at the sea
+> param:volc.morphometry	param	Volcano morphometry
+== phone
+< dock:world.bake_all	dock	Bake ALL levels & finalize
+< dock:world.bake_depth	dock	Bake depth
+< dock:world.clear_atlas	dock	Clear this world's atlas
+< menu:140	menu	256 px
+< menu:141	menu	512 px
+< menu:142	menu	1024 px
+< menu:149	menu	Clear atlas cache now
+< menu:150	menu	LOD 0–0   1 tile
+< menu:151	menu	LOD 0–1   5 tiles
+< menu:152	menu	LOD 0–2   21 tiles
+< menu:153	menu	LOD 0–3   85 tiles
+< menu:154	menu	LOD 0–4   341 tiles
+< menu:155	menu	LOD 0–5   1 365 tiles
+< menu:156	menu	LOD 0–6   5 461 tiles
+< menu:157	menu	LOD 0–7   21 845 tiles
+< menu:158	menu	LOD 0–8   87 381 tiles
+< menu:59	menu	Clear caches (all worlds)
+> menu:59	menu	Clear this world's baked tiles
+< menu:630	menu	No cap
+< menu:631	menu	0.5 GB
+< menu:632	menu	1 GB
+< menu:633	menu	2 GB
+< menu:634	menu	4 GB
+< menu:635	menu	8 GB
+< menu:636	menu	16 GB
+< menu:81	menu	Refine detail for the current view
+< menu:83	menu	Import atlas
+< menu:89	menu	Export atlas
+< menu:950	menu	Tilt shapes the brush
+< param:geo.age	param	Geological age
+< param:tect.narrow_plate_base_blur	param	Coastline leaves the plate outlines (v2.57 blur)
+> param:tect.narrow_plate_base_blur	param	Coastline leaves the plate outlines
+< param:volc.cinder_grid_law	param	Scoria cones sized for the grid (Ruling CX)
+> param:volc.cinder_grid_law	param	Scoria cones sized for the grid
+< param:volc.dry_active_craters	param	Active craters stay dry (Ruling CX)
+> param:volc.dry_active_craters	param	Active craters stay dry
+< param:volc.kind_caldera	param	Old arc stratocones collapse into calderas (VA-6)
+< param:volc.kind_dome	param	Lava domes on young stratocones (VA-6)
+< param:volc.kind_flood_basalt	param	A flood-basalt plateau, drawn only (VA-6)
+< param:volc.kind_maar	param	Maars beside scoria cones on wet ground (VA-6)
+< param:volc.kind_supervolcano	param	A supervolcano caldera where a hotspot sits under a continent (VA-6)
+< param:volc.lava_bench	param	Young lava flows build benches at the sea (Ruling DB)
+< param:volc.morphometry	param	Volcano morphometry (VA-5)
+> param:volc.kind_caldera	param	Old arc stratocones collapse into calderas
+> param:volc.kind_dome	param	Lava domes on young stratocones
+> param:volc.kind_flood_basalt	param	A flood-basalt plateau, drawn only
+> param:volc.kind_maar	param	Maars beside scoria cones on wet ground
+> param:volc.kind_supervolcano	param	A supervolcano caldera where a hotspot sits under a continent
+> param:volc.lava_bench	param	Young lava flows build benches at the sea
+> param:volc.morphometry	param	Volcano morphometry

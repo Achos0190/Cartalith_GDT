@@ -479,6 +479,11 @@ static func advanced(parent: Control, title: String = "advanced") -> VBoxContain
 ## example the faction roster's colour and religion rows) reuse it so their labels line up. No source
 ## found for the 132 at this line.
 const ROW_LABEL_W := 132
+## Whether the tile bake and the controls round it are offered: WORLD ▸ Generate ▸ Finalize, and Preferences ▸ Tiles & LOD ▸
+## Tile size · LOD levels and Atlas cache. Off (owner, Ruling LC item 42, 2026-12-22): the map does not read baked tiles, so
+## a bake only locked the world. The code stays for the reader (OUTSTANDING R7). A world that IS finalized always keeps its
+## Un-finalize button, whatever this says. A `static var`, not a const, so the bake probes can turn it on before they boot.
+static var bake_offered := false
 ## `width:44px;text-align:right` on the canvas's value column. 56 was 27 % wide
 ## and stole the slack the label needed.
 const ROW_VALUE_W := 44
@@ -1416,6 +1421,28 @@ static func as_command(b: Control, slug: String, title: String = "", why_not: St
 		title = (b as Button).text
 	b.set_meta(COMMAND_META, {"slug": slug, "title": title, "why_not": why_not})
 	return b
+
+## The group of every control that sets a generation parameter, and the meta that says which.
+const PARAM_GROUP := &"dcc_param_controls"
+const PARAM_META := &"dcc_param_key"
+
+## Marks `c` as the control of generation parameter `key` (`EngineBridge.param_keys()`), wherever it stands: the WORLD dock, the
+## New world form, CIVIL. **Search offers a setting only while such a control exists** (Ruling LC item 43,
+## `CommandIndex._add_parameters`), and picking it there leads to this control (`DccShell.reveal_param`). So a control for a
+## parameter that is not marked cannot be found, and a mark on anything else would lie. Returns `c`.
+static func as_param(c: Control, key: String) -> Control:
+	c.set_meta(PARAM_META, key)
+	c.add_to_group(PARAM_GROUP)
+	return c
+
+## The control marked for parameter `key`, or null while there is none. The last one in the tree: a dock category that builds its
+## controls only when it is opened is marked itself (CIVIL's Military), and its control, once there, lies inside it.
+static func param_control(tree: SceneTree, key: String) -> Control:
+	var found: Control = null
+	for c in tree.get_nodes_in_group(PARAM_GROUP):
+		if String(c.get_meta(PARAM_META, "")) == key and not c.is_queued_for_deletion():
+			found = c
+	return found
 
 ## §57's tier A: "commit/discard, transport, speed" -- the single factory
 ## behind all of them, so `role_px("btn_min_h")` (`[0, 44]`) resolved here
@@ -4579,10 +4606,10 @@ static func _print_gamut_refresh(gam: HBoxContainer, c: Color) -> void:
 	for st in ["normal", "hover", "pressed", "focus"]:
 		sw.add_theme_stylebox_override(st, box)
 	## `source` names what answered; the Rust side documents both values.
-	var src := "the engine's CMYK profile"
+	var src := "the app's own CMYK profile"
 	match String(d.get("source", "")):
 		"own_icc":
-			src = "the engine's own synthetic coated-paper CMYK profile, not a press profile"
+			src = "a general colour profile for coated paper, not that of a printer"
 		"generic":
 			src = "a generic analytic CMYK approximation, not a press profile"
 	var tip := "Outside the print gamut (ΔE00 %.1f against %s).\nClick the swatch to use the nearest printable colour." \
@@ -4887,10 +4914,16 @@ static func stack_host(host: Node) -> Node:
 	var vp := host.get_viewport()
 	if vp == null:
 		return host
+	## The window `host`'s dialogs are drawn in. A dialog inside a native pop-out is embedded too, but in the pop-out: until
+	## 2026-12-23 the main window's exit question was put in there.
+	var emb := vp
+	while emb is Window and not (emb as Window).gui_embed_subwindows and emb.get_parent() != null:
+		emb = emb.get_parent().get_viewport()
+	var here := emb.get_embedded_subwindows()
 	var top: Window = null
 	for w in vp.find_children("*", "Window", true, false):
 		var win := w as Window
-		if win == null or not win.visible or not win.exclusive or not win.is_embedded():
+		if win == null or not win.visible or not win.exclusive or not here.has(win):
 			continue
 		## The innermost: a candidate that sits inside the current best replaces it.
 		if top == null or top.is_ancestor_of(win):
@@ -5272,6 +5305,7 @@ static func modal_card(host: Node, title: String, variant: int = MODAL_CONFIRM,
 	head.add_child(t)
 	var closer := Button.new()
 	closer.text = "✕"
+	closer.tooltip_text = "Close"
 	closer.focus_mode = Control.FOCUS_NONE
 	## **`--ctl:24px` is the artboard's desktop figure, and on a phone it is 24
 	## *dp* against §13's 44 dp floor** -- the same trap `_modal_btn()` already
@@ -5589,6 +5623,7 @@ static func modal_choices(card: Dictionary, spec: Dictionary) -> Dictionary:
 
 	if spec.has("cancel"):
 		out["cancel"] = modal_quiet(row, String(spec["cancel"]), cancel_action)
+		dlg.set_meta(MODAL_CANCEL_META, out["cancel"])
 
 	if has_destructive:
 		var d: Dictionary = spec["destructive"]
@@ -5636,6 +5671,21 @@ static func modal_choices(card: Dictionary, spec: Dictionary) -> Dictionary:
 				dlg.set_input_as_handled()
 				fire.call())
 	return out
+
+## The Cancel button of a card that has one, whatever it says ("Cancel", "Not now").
+const MODAL_CANCEL_META := &"_dcc_modal_cancel"
+
+## The button that answers `dlg` with its Cancel, or null when it has none: the card's own, the stock confirmation's, else the one
+## that says "Cancel" (the shell's file browser and folder picker). Must never return any other button.
+static func cancel_button(dlg: Window) -> Button:
+	if dlg.has_meta(MODAL_CANCEL_META):
+		return dlg.get_meta(MODAL_CANCEL_META)
+	if dlg is ConfirmationDialog:
+		return (dlg as ConfirmationDialog).get_cancel_button()
+	for b in dlg.find_children("*", "Button", true, false):
+		if (b as Button).text == "Cancel" and (b as Button).is_visible_in_tree():
+			return b
+	return null
 
 ## Marks a `modal_card()` dialog as a transient decision (MS-1 S4.1): `DccShell.quiescent_blockers()` makes a
 ## class swap wait while one is visible, by `S4_INVENTORY.md` Q-S4-3's default, as it does for every visible

@@ -371,7 +371,7 @@ func _dock() -> void:
 	await _frames(8)
 	var after := _texts(civ)
 	for needle in ["flows over", "By good", "Busiest partners", "Needs nothing can reach",
-			"Way load", "Built on demand and dropped"]:
+			"Way load", "This match used "]:
 		if _has(civ, needle):
 			_ok("dock shows '%s'" % needle)
 		else:

@@ -1,0 +1,18 @@
+river_name_dash (1) | RED 2 | GTXT FAIL river: the panel shows its name  -- ["River Grimdagrmorghold", "RIVER\nNothing selected\n§ RIVER\nLength\n44.1 km\nName\n—\nOrder\nStrahler 2\nSource elevation\
+catchment_of_the_trunk (1) | RED 1 | GTXT FAIL catch: three tributaries, each shades its own land  -- [3, [[123, "Catchment: the shaded land drains through this spot, 252 cells (1 384 km²)."], [122, "Catchme
+defence_of_the_next_place (1) | RED 1 | GTXT FAIL defence: the panel shows each place its own  -- [[1, "40 %", "53 %"], [2, "53 %", "0 %"], [3, "0 %", "40 %"], [4, "40 %", "49 %"], [5, "49 %", "53 %"]]
+route_row_opens_the_plain_planner (1) | RED 1 | GTXT FAIL route: row 2 opens the planner on its route  -- 0
+locked_world_hides_its_way_out (1) | RED 3 | GTXT FAIL locked: the section says so  -- 
+tip_without_the_name (1) | RED 1 | GTXT FAIL river: the row's tip has the whole name  -- 
+atlas_menu_back (1) | RED 1 | GTXT FAIL bake: Search offers none of it  -- ["Refine detail for the current view", "Export atlas", "Import atlas", "Clear atlas cache now"]
+none (0) | green
+packaging_says_ctl (1) | RED 1 | GTXT FAIL packaging: the tile export says .zip  -- Packaging
+known_word | RED | test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
+capital_The_reference | RED | test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
+engine_object_worker | RED | test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
+function_name | RED | test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
+in_a_format_call | RED | test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
+one_word | RED | test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
+outside_shell_map_overlay | RED | test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
+rust_reason_not_in_the_three | RED | test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
+rust_layer_tip | RED | test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 

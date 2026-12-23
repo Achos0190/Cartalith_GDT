@@ -1,0 +1,51 @@
+OLD data_manager_window.gd 1818 | TIFF
+OLD data_manager_window.gd 1824 | JSON
+OLD data_manager_window.gd 1825 | CSV
+OLD faction_roster_window.gd 1210 | EmblemNotBuilt
+OLD faction_roster_window.gd 1235 | Diplomacy
+OLD faction_roster_window.gd 1240 | DiplomacyNotBuilt
+OLD faction_roster_window.gd 2017 | HistoryManual
+OLD faction_roster_window.gd 2020 | HistoryManualNotBuilt
+OLD faction_roster_window.gd 4111 | Not built
+OLD label_manager_window.gd 1357 | LmWrap
+OLD layers_popover.gd 604 | Cartography ▸ Layers
+OLD menus.gd 1662 | Previous selection
+OLD menus.gd 4487 | Inspect
+OLD menus.gd 6858 | Deletes %d baked chunk%s (%s) for this world. The world itself, its parameters and every edit are untouched -- only the rendered tile pyramid goes, and it can be baked ag
+OLD menus.gd 6867 | cleared %d baked chunk%s (%s)
+OLD menus.gd 8329 | Note
+OLD paint_original.gd 128 | the engine has no %s view
+OLD phone_menu.gd 2015 | Not available
+OLD right_dock.gd 2999 | %d cells
+OLD right_dock.gd 3555 | Layers: the engine refused the stack; nothing changed.
+OLD view3d_quadtree.gd 380 | no engine
+OLD view3d_terrain.gd 226 | no engine
+OLD cartography_workspace.gd 850 | Not built
+OLD cartography_workspace.gd 889 | Not built
+OLD civilization_workspace.gd 2541 | Not built
+OLD civilization_workspace.gd 7371 | Not built
+OLD civilization_workspace.gd 7926 | Not built
+OLD civilization_workspace.gd 8370 | Not built
+OLD infrastructure_workspace.gd 1108 | Not built
+OLD render_workspace.gd 3220 | Terrain raster
+OLD world_workspace.gd 100 | Hydrology
+OLD world_workspace.gd 1343 | Not parameterised
+OLD world_workspace.gd 2431 | Reference control #%s.
+OLD world_workspace.gd 3670 | Not built
+== OLD 34
+NEW command_index.gd 445 | Not available:
+NEW command_index.gd 666 | Not available:
+NEW data_manager_window.gd 3341 | marked area · %d × %d cells
+NEW layers_popover.gd 530 | CARTO ▸ Layers
+NEW menus.gd 6833 | cleared %d baked tile%s (%s)
+NEW paint_original.gd 127 | this world has no %s map
+NEW right_dock.gd 3547 | Layers: the app refused the stack; nothing changed.
+NEW view3d_quadtree.gd 380 | no world
+NEW view3d_terrain.gd 226 | no world
+NEW cartography_workspace.gd 842 | Borders
+NEW civilization_workspace.gd 1176 | Hold
+NEW civilization_workspace.gd 5560 | Landmarks
+NEW world_workspace.gd 1399 | FinalizeBox
+== NEW 13
+== OLDCELL 0
+== NEWCELL 0

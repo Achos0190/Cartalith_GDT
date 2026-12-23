@@ -1335,9 +1335,9 @@ func _rebuild_side() -> void:
 	var map_look: bool = DRAW.look_is_map()
 	var ground_c: Color = lk.ground_of(_layout)
 	_swatch(leg, lk.ROOF if map_look else DRAW._roof_color(0.62), "Rooftops",
-		"One per building footprint, each a slightly different weathered shade (buildBuildings).")
+		"One for each building, each in a slightly different shade.")
 	_swatch(leg, lk.dirt_of(ground_c) if map_look else DRAW.BLOCK_GROUND, "Block ground",
-		"The built interior between streets (buildBlocks).")
+		"The built-up land between the streets.")
 	## Only when the town has one: a site with no primary to widen gets no
 	## plaza, and a swatch for a colour that is not on screen is a lie.
 	if _layout.has("plaza") or not (_layout.get("markets", []) as Array).is_empty():
@@ -1350,22 +1350,20 @@ func _rebuild_side() -> void:
 		var wcol: Color = DRAW.WALL_PALISADE if wstyle == "palisade" \
 			else (DRAW.WALL_DITCH if wstyle == "ditch" else (lk.STONE if map_look else DRAW.WALL_STONE))
 		_swatch(leg, wcol, "The circuit",
-			"A %s wall with its gates (buildWall)." % wstyle)
+			"A %s wall with its gates." % wstyle)
 	## Only when the town has one (a hamlet or a `"none"` rite builds none),
 	## named by its own rite so the legend says which form is on screen.
 	var worship: Array = _layout.get("worship_sites", [])
 	if not worship.is_empty():
 		_swatch(leg, DRAW.WORSHIP_ROOF, "Place of worship",
-			"%s: %s (buildFaithSites)." % [_worship_label(worship[0]),
-				String((worship[0] as Dictionary).get("prov", ""))])
+			"%s: %s." % [_worship_label(worship[0]),
+				plain_source(String((worship[0] as Dictionary).get("prov", "")))])
 	_swatch(leg, lk.STREET if map_look else DRAW.FILL_PRIMARY, "Primary streets",
-		"The arterial backbone (buildPrimaries).")
-	_swatch(leg, lk.STREET if map_look else DRAW.FILL_OTHER, "Streets and lanes", "Organic growth (grow).")
+		"The main streets.")
+	_swatch(leg, lk.STREET if map_look else DRAW.FILL_OTHER, "Streets and lanes", "The smaller streets.")
 	_swatch(leg, DRAW.DISTRICT_FILL["market"], "District tints",
-		"On the lots: market, burgher, artisan, riverside craft, harbour, suburb, "
-		+ "agrarian (assignDistricts), and the faubourg: the poor quarter built "
-		+ "against the wall's outer face. The swatch is the market tint; each district "
-		+ "draws in its own.")
+		"Market, burgher, artisan, riverside craft, harbour, suburb and farming districts, and the " +
+		"poor quarter outside the wall. Each has its own colour.")
 	_swatch(leg, ground_c.lerp(lk.FIELD_TONE, lk.FIELD_MIX) if map_look else DRAW.FARM_FIELD, "Farmland",
 		"The strip or ring fields outside the town.")
 	_swatch(leg, lk.SEA if map_look else DRAW.WATER, "Water", "The site's own water — the map's river or coast.")
@@ -1383,8 +1381,8 @@ func _rebuild_side() -> void:
 	_field(sec, "Population", str(int(_settlement.get("population", 0))))
 
 	var site := DccWidgets.section(_info, "Site")
-	_field(site, "Site kind", String(_layout.get("site_kind", "—")))
-	_field(site, "Market placed by", String(_layout.get("market_prov", "—")))
+	_field(site, "Site kind", String(_layout.get("site_kind", "—")).replace("riverthrough", "a river through the town"))
+	_field(site, "Market placed by", plain_source(String(_layout.get("market_prov", "—"))))
 	_field(site, "Real map water", "yes" if _layout.get("uses_real_water", false) else "no — synthetic")
 	_field(site, "Real map relief", "yes" if _layout.get("uses_real_terrain", false) else "no — synthetic hills")
 	_field(site, "Box", "%.0f × %.0f m" % [float(_layout.get("wm", 0)), float(_layout.get("hm", 0))])
@@ -1444,38 +1442,16 @@ func _rebuild_side() -> void:
 	## `mole`, `harbour_defence`), which no layout key carries.
 	var n_stage_lines := (_layout.get("stages", PackedStringArray()) as PackedStringArray).size()
 	DccWidgets.note(stages,
-		("%d lines above, and more stages behind them. The town is laid out by the "
-			% n_stage_lines)
-		+ "reference generator's own 29 stages, in its own order, plus three this "
-		+ "port adds (lots built against both faces of the wall, courtyard blocks "
-		+ "in the outer ring of an organic town, and a citadel on the wall of the "
-		+ "largest organic towns). The lines "
-		+ "above are the stages whose output is visible in this window, each "
-		+ "saying what it actually produced.")
+		"The %d lines above say what each step of the town plan made." % n_stage_lines)
 	DccWidgets.note(stages,
-		"Some of the model's own layers are generated and not drawn: the river "
-		+ "crossings (the plan leaves the water open where a road crosses it, but "
-		+ "draws no bridge deck or ford band), the civic hall and games buildings, "
-		+ "and the harbour's piers, mole and defences. Places of worship are drawn, "
-		+ "each in its own rite's form. The "
-		+ "hinterland clutter — garden and orchard trees, wells, the market cross, "
-		+ "fences, the working yards' props — is drawn.")
-	DccWidgets.note(stages,
-		"Nothing on screen is ahead of the generator any more. A rooftop was a "
-		+ "whole parcel until 2026-09-02; it is now buildBuildings' own "
-		+ "footprint, with the grammar its district calls for and the ridge "
-		+ "line the engine laid, and a lot with no roof on it is a lot the "
-		+ "engine left empty.")
+		"Not drawn: bridges and fords, the civic hall, and the piers and defences of a harbour.")
 	## Gated on the wall ladder's own "none" (audit B14e), not on the ring's
 	## absence: a rung above "none" whose circuit was not built is a different
 	## case, and this sentence ("that is the ladder's verdict") would be false
 	## for it. `um_wall_spec` is the ladder.
 	if String(_layout.get("wall_spec", "")) == "none":
 		DccWidgets.note(stages,
-			"This settlement has no wall, and that is the wall ladder's verdict on "
-			+ "its tier, function, threat, wealth, age and command of ground — "
-			+ "not a missing stage. A town of 1,200 or 260 years gets stone; a "
-			+ "hamlet on flat ground gets nothing.")
+			"No wall: this place is too small, too safe or too poor for one.")
 
 	## Legend and info are both rebuilt here, so this is where the touch fit
 	## belongs -- see `place_editor_window.gd`'s own call for the reasoning.
@@ -1483,6 +1459,12 @@ func _rebuild_side() -> void:
 		var host := get_parent()
 		if host != null and host.has_method("phone_fit"):
 			host.phone_fit(self, 1.0)
+
+
+## `text` of the town generator without the sources at its end, such as "Refs: M-REG-6, lit. review §4." or "(harbour-city
+## family, lit. review §4-5)". The texts themselves are held by golden tests, so they are cut where they are shown.
+static func plain_source(text: String) -> String:
+	return RegEx.create_from_string(" ?Refs: .*$| ?\\([^()]*(lit\\. review|M-[A-Z]{3}-\\d)[^()]*\\)").sub(text, "", true)
 
 
 ## `§ TOWN PLAN` -- Ruling J (owner, 2026-09-12): *"a menu to modify city types
@@ -1560,7 +1542,7 @@ func _build_town_plan() -> void:
 	var w_ob := DccWidgets.choice(sec, "Walls", ["Auto", "No fortifications", "Fortified"],
 		0 if walls < 0 else (1 if walls == 0 else 2),
 		func(i: int): _set_walls(-1 if i == 0 else (0 if i == 1 else 1)),
-		"Auto is _umWallSpec's verdict. The venus profile is meant to be unwalled; set No fortifications for it.")
+		"Auto goes by the kind of place, how many people live there, its age, a garrison, the trait Fortified and rough ground. A town of the venus style is meant to have no wall: choose No fortifications.")
 	_fit_column(w_ob)
 
 	var variant := int(d.get("variant", 0))
@@ -1640,10 +1622,7 @@ func _no_layout_reason() -> String:
 		return "No world yet — generate one first."
 	if _settlement.is_empty():
 		return "No settlement selected."
-	return ("No layout for this settlement. The engine refuses one when the "
-		+ "settlement's own 1.7 × 1.25 km box is open water (a mid-lake or "
-		+ "mid-sea pin has no shore to build on) — the reference's own "
-		+ "`_umModelFor` refusal, which leaves the bare pin standing.")
+	return ("No town plan for this settlement: it lies in open water, with no shore to build on.")
 
 
 ## One legend row, against `05-right-dock-and-bars.md` §1.8's — the paint

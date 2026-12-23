@@ -1,0 +1,56 @@
+##### fix ways exit 0
+=== ways
+NOTE ["drawn by hand", "road", 0]
+NOTE ["drawn by hand", "track", 1]
+NOTE ["drawn by hand", "sea_lane", 2]
+NOTE ["drawn by hand", "sealane", 3]
+NOTE ["drawn by hand", "ancient", 4]
+SCRIPT ERROR: Invalid access to property or key 'way_type' on a base object of type 'Dictionary'.
+NOTE ["rows", 242, "lanes", 9, "by hand", 5, "types", { "highway": 12, "regional": 23, "road": 3, "track": 5, "ancient": 199 }, {  }]
+NOTE ["stores and types picked", ["generated/highway", "generated/ancient", "generated/regional", "manual/road", "manual/track", "manual/ancient", "generated/road", "generated/track", "sea_lane/sea_lane", "manual/sea_lane"]]
+SCRIPT ERROR: Invalid access to property or key 'x' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'x' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'x' on a base object of type 'Dictionary'.
+SCRIPT ERROR: Invalid access to property or key 'x' on a base object of type 'Dictionary'.
+NOTE ["close in, over town plans", "asked", 0, "offered", 0, "without ink", 0, []]
+SF RESULT PASS checks=3 fails=0
+##### fix prov exit 1
+=== prov
+NOTE ["borders that follow the terrain", "lines", 6, "raster", false]
+NOTE ["polity", 2, { "ok": true, "changed": true, "from": 2, "to": 1, "from_name": "Veldmark", "to_name": "Aurelia", "cells": 0, "km2": 0.0, "loses_capital": false, "loses_last_cell": false, "one_cell_only": false, "province": 3 }]
+NOTE ["borders that follow the terrain", "steps that moved the province line", ["Coastline off, then a stroke", "Clear territory", "Recompute after it"]]
+NOTE ["straight borders", "lines", 6, "raster", false]
+SF FAIL premise, straight borders: the province line is a raster  -- 
+NOTE ["polity", 2, { "ok": true, "changed": true, "from": 2, "to": 1, "from_name": "Veldmark", "to_name": "Aurelia", "cells": 0, "km2": 0.0, "loses_capital": false, "loses_last_cell": false, "one_cell_only": false, "province": 3 }]
+NOTE ["straight borders", "steps that moved the province line", ["Coastline off, then a stroke", "Clear territory", "Recompute after it"]]
+SF RESULT FAIL checks=24 fails=1
+##### base prov exit 1
+=== prov
+NOTE ["borders that follow the terrain", "lines", 6, "raster", false]
+NOTE ["polity", 2, { "ok": true, "changed": true, "from": 2, "to": 1, "from_name": "Veldmark", "to_name": "Aurelia", "cells": 0, "km2": 0.0, "loses_capital": false, "loses_last_cell": false, "one_cell_only": false, "province": 3 }]
+SF FAIL borders that follow the terrain: Coastline off, then a stroke: every line and wash is what a full refresh draws  -- ["province lines"]
+SF FAIL borders that follow the terrain: Clear territory: every line and wash is what a full refresh draws  -- ["province lines"]
+SF FAIL borders that follow the terrain: Recompute after it: every line and wash is what a full refresh draws  -- ["province lines"]
+NOTE ["borders that follow the terrain", "steps that moved the province line", []]
+NOTE ["straight borders", "lines", 6, "raster", false]
+SF FAIL premise, straight borders: the province line is a raster  -- 
+NOTE ["polity", 2, { "ok": true, "changed": true, "from": 2, "to": 1, "from_name": "Veldmark", "to_name": "Aurelia", "cells": 0, "km2": 0.0, "loses_capital": false, "loses_last_cell": false, "one_cell_only": false, "province": 3 }]
+SF FAIL straight borders: Coastline off, then a stroke: every line and wash is what a full refresh draws  -- ["province lines"]
+SF FAIL straight borders: Clear territory: every line and wash is what a full refresh draws  -- ["province lines"]
+SF FAIL straight borders: Recompute after it: every line and wash is what a full refresh draws  -- ["province lines"]
+NOTE ["straight borders", "steps that moved the province line", []]
+SF RESULT FAIL checks=24 fails=7
+##### fix drag exit 1
+=== drag
+SF FAIL in the frame of a zoom step: the frame is the fully redrawn one  -- 93720 pixels
+SF FAIL in the frame of a pan: the frame is the fully redrawn one  -- 3463 pixels
+NOTE ["looks", 0]
+NOTE ["3D view", true, "a tick changes it", false, "opened again it is the same", true]
+SF RESULT FAIL checks=26 fails=2
+##### base drag exit 1
+=== drag
+SF FAIL in the frame of a zoom step: the frame is the fully redrawn one  -- 3516 pixels
+NOTE ["looks", 0]
+NOTE ["3D view", true, "a tick changes it", false, "opened again it is the same", true]
+SF RESULT FAIL checks=26 fails=1
+SFDONE

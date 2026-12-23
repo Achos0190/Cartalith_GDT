@@ -158,14 +158,17 @@ func engine_picks(gx: float, gy: float, px_per_cell: float, zoom: float = 1.0) -
 	var tol := line_px / px_per_cell if px_per_cell > 0.0 else PICK_LINE_FALLBACK_CELLS
 	var domain := String(app.active_domain()) if app.has_method("active_domain") else ""
 	if domain == "civilization":
-		var w: Dictionary = bridge.way_pick(gx, gy, tol)
-		if not w.is_empty():
+		## The nearest way the map draws (FX-16c): a card must not offer Delete for one the user cannot see.
+		for w: Dictionary in bridge.way_pick_all(gx, gy, tol):
+			if not app.viewport.overlay.way_drawn(w):
+				continue
 			var store := String(w.get("store", ""))
 			var widx := int(w.get("index", -1))
 			var title := CivilizationWorkspaceScript.way_title(w)
 			out.append({"kind": "way", "id": WAY_ID_BASE.get(store, 0) + widx, "label": title,
 				"store": store, "index": widx,
 				"x": float(w.get("x", gx)), "y": float(w.get("y", gy))})
+			break
 	elif domain == "world":
 		var r: Dictionary = bridge.river_pick(gx, gy, tol)
 		if not r.is_empty():
@@ -195,8 +198,8 @@ const CivilizationWorkspaceScript := preload("res://shell/workspaces/civilizatio
 const WAY_ID_BASE := {"generated": 0, "sea_lane": 1000000, "manual": 2000000}
 
 
-## A river described, never named -- rivers are unnamed in this engine
-## (`right_dock.gd`'s River context gives the reason). Order is the picked
+## A river described, not named: `river_pick` answers no name (the right dock's River context, which reads
+## `river_at`, does show it). Order is the picked
 ## cell's own Strahler order; the length is Ruling BA's branch, clicked cell to
 ## where the walk stopped, and the words say where that was.
 static func river_title(r: Dictionary) -> String:

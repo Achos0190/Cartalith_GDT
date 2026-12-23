@@ -23,11 +23,7 @@ class_name LayersPopover
 ## the views this port can actually draw from state generation already
 ## retains, plus four it adds for Sample fields the reference never had a
 ## view for (elevation, slope, aspect, resistance -- each says so in its own
-## hint). The engine owns that table; this file restates nothing of it but
-## the four ids in `GAP_LAYERS` below, each with the one sentence the popover
-## prints under that row's engine hint -- and that one exception exists only
-## because `layer_available()` answers a single `bool`, which cannot say
-## *which* ground a refusal was on. Otherwise it is the same rule
+## hint). The engine owns that table and this file restates nothing of it: the same rule
 ## `journey_planner_view.gd` follows for `jp_options()`.
 ##
 ## **Rows that cannot work are disabled, not hidden.** A view whose one input
@@ -45,67 +41,6 @@ class_name LayersPopover
 ## fresh clone parses; instantiated once by `_attach_flow_fx`.
 const FLOW_FX_SCRIPT := preload("res://shell/wind_fx_layer.gd")
 const WindowRepresent := preload("res://shell/window_represent.gd")
-
-## `sample_bridge.rs`'s `GAP_LAYERS` (`sample_bridge.rs:741 const GAP_LAYERS`),
-## restated -- the one thing this file copies out of the engine's
-## table, and only because `layer_available()` (`sample_bridge.rs:751 pub fn
-## layer_available`) collapses every refusal into a single `bool` that cannot
-## say which ground it was on. Four ids, not a second copy of `LAYER_GROUPS`,
-## each carrying the sentence this popover prints beneath that row's own
-## engine hint.
-##
-## **Two grounds, not one**, in the engine's own words (`GAP_LAYERS`' doc
-## comment there): "Two remain honestly unavailable for a *missing
-## computation* (`oro`, `velo`) and two for a missing composite
-## (`popdensity`, `siteprofile`)." (2026-09-24: that doc is itself wrong about
-## `oro` and `velo` -- both are computed and then not kept; ALIGNMENT_AUDIT
-## Part 2 B2.) There is no third, "missing estimator"
-## category -- an earlier draft of this file printed one for all four, which
-## contradicted two of the hints it was printed under. Each sentence below is
-## the substance of that id's own hint in `LAYER_GROUPS`, so the two lines of
-## the tooltip cannot disagree.
-##
-## If a gap is ever closed on the Rust side, drop it here too; a stale entry
-## cannot mislabel a working row, since a closed gap comes back `available`
-## and never asks for a suffix at all.
-const GAP_LAYERS := {
-	## F34: the "oro" (Orogeny) row was removed (it could never draw), so it has no entry here.
-	## The `LAYER_GROUPS` `"velo"` hint in `sample_bridge.rs` says no velocity
-	## pass exists -- false (reported, Rust side). `velocity_erode_kernel`
-	## (cartalith-erosion passes.rs) runs under `passes.velocity`, and
-	## `generate_terrain_inner` discards the water/velocity field it returns
-	## (`let _ = velocity_erode_kernel(...)`). Corrected 2026-09-24 (B2).
-	"velo":
-		"Never available: velocity erosion does run (the Velocity (momentum) " +
-		"erosion switch under Hydrology), but the water-velocity field it " +
-		"works out is thrown away afterwards, so there is nothing to draw.",
-	## `sample_bridge.rs`'s `LAYER_GROUPS` `"popdensity"` hint -- "no regional
-	## population-density estimator exists in this engine".
-	##
-	## **That engine hint is false, and it is the FIRST line of this row's
-	## tooltip.** `cartalith_civ::estimate_regional_density_km2` exists, is
-	## golden-tested (`golden_parity_carrying_capacity.rs`), and is already
-	## reached from a shipped `#[func]`: `civ_regional_population()`
-	## (`ops_bridge.rs`) builds the full per-cell `dens` field with it and then
-	## integrates it away to one world total. The sentence below is corrected to
-	## the true narrow gap. **Closed 2026-09-03:** the Rust hint was corrected in
-	## the following pass, so the two lines of this tooltip now agree.
-	## `sample_bridge.rs` names the real gap -- the estimator runs but its field
-	## is integrated away to one total, so no drawable raster is retained.
-	## Names `civ_regional_population()`, the binding that runs the estimator.
-	"popdensity":
-		"Never available: a missing composite. The per-cell estimator does " +
-		"exist and does run, but the result is combined down to a single " +
-		"total -- nothing keeps it as a drawable raster.",
-	## `sample_bridge.rs:698`, the `LAYER_GROUPS` `"siteprofile"` hint -- "the
-	## flood + slope buildability composite has no Rust equivalent beyond its
-	## two inputs individually". Those two inputs are rows of their own here:
-	## the `LAYER_GROUPS` `"flood"` row (`sample_bridge.rs:633`) and its
-	## `"slope"` row (`sample_bridge.rs:655`), both available.
-	"siteprofile":
-		"Never available: a missing composite. Only its two inputs exist, " +
-		"and they draw on their own rows: Flood and Slope.",
-}
 
 ## The engine bridge, set by `setup()`: the source of `debug_layers()` and the
 ## field-availability answers.
@@ -145,15 +80,11 @@ var _rows: Dictionary = {}
 ##
 ## **Only *available* rows are badged**, which is why `rebuild()` counts them
 ## itself rather than badging `LAYER_GROUPS`' first eight entries outright.
-## Eleven rows can come back unavailable, on **two different grounds**
-## (`sample_bridge.rs:751 pub fn layer_available`). **Four** are the permanent
-## engine gaps (`GAP_LAYERS` -- `velo`, `popdensity`, `siteprofile`):
-## disabled on every world that will ever exist, so a digit spent on one is a
-## digit that does nothing, forever. The other **seven** (`strahler`,
+## Seven rows can come back unavailable (`sample_bridge.rs::layer_available`; the views no world can
+## draw, `GAP_LAYERS` there, are not listed at all): (`strahler`,
 ## `bclass`, `cterrain`, `windthrow`, `wildlife`, `control`, `contested`) are
 ## refused only while *this* world lacks their one input, and become available
-## the moment it gains it. Skipping unavailable rows is right for both, and
-## for the second group it has to be re-decided rather than decided once --
+## the moment it gains it. Skipping them has to be re-decided rather than decided once --
 ## which it is: `rebuild()` re-counts from scratch on every open and on both
 ## `generation_finished` and `world_loaded`, so a row that turns available
 ## takes a digit and the rows after it shift down.
@@ -217,7 +148,7 @@ var _hotkey_ids: Array = []   ## index 0-7 -> the row id badged with that digit.
 ## re-sorting the overlay rows would scatter digits 1-8 across non-adjacent
 ## groups. Rows stay in build order in both bands and only the non-matching
 ## ones are dropped.
-const SEARCH_HINT := "Filters both lists at once. Matches a layer's name or its engine id (settlements, popdensity, ...); an empty field shows everything."
+const SEARCH_HINT := "Type a part of a layer's name to shorten both lists."
 
 ## The first band's list, taken from `cartography_workspace.gd` rather than
 ## restated -- one enumeration of what this shell can toggle, in one place, so
@@ -343,7 +274,7 @@ func setup(b: EngineBridge, h: ViewportHost) -> void:
 	outer.add_child(search_pad)
 
 	_field = LineEdit.new()
-	_field.placeholder_text = "Filter layers…"
+	_field.placeholder_text = "Type a layer's name…"
 	_field.tooltip_text = SEARCH_HINT
 	## The same two calls `DccShell._ensure_desktop_search_dialog()` makes for
 	## the Find-on-map field: `well()` for the sunken field surface, and the
@@ -427,8 +358,7 @@ func setup(b: EngineBridge, h: ViewportHost) -> void:
 	DccWidgets.slider(foot, "Opacity", 0.0, 100.0, 1.0,
 		host.debug_opacity() * 100.0, "%",
 		func(v: float): host.set_debug_opacity(v / 100.0),
-		"Blends the active field raster over the base map, so terrain reads " +
-		"through it. The reference's own #dbgOpacity.")
+		"How strongly the layer covers the map.")
 
 	## PH-12: a full-screen sheet has no "outside" to tap, so the way out has to
 	## be inside it. (Android back also closes it -- `DccShell::_notification`
@@ -450,13 +380,9 @@ func setup(b: EngineBridge, h: ViewportHost) -> void:
 	## which way types draw, which are per-row lists this popover has no band
 	## for.
 	DccWidgets.note(foot,
-		"The Visible layers band above is the same switch as Cartography ▸ " +
-		"Layers on the rail (the two political rows are Cartography ▸ " +
-		"Political display). Filtering those by settlement class or by way " +
-		"type is on the rail only. All of them are vector overlays drawn from " +
-		"world data, not field rasters, and they toggle rather than replace " +
-		"one another. Town layouts draw themselves once the map spans under " +
-		"24 km.")
+		"The Visible layers above are the same switches as in CARTO ▸ Layers (the two political rows " +
+		"are in CARTO ▸ Layers ▸ Political layers). There you can also choose which settlements and " +
+		"ways to show. Town plans appear by themselves when you zoom in to under 24 km.")
 
 	bridge.generation_finished.connect(func(_ok: bool): if visible: rebuild())
 	bridge.world_loaded.connect(func(): if visible: rebuild())
@@ -600,16 +526,15 @@ func _band(title: String, first: bool) -> void:
 ## row here moves the dock's checkbox in the same frame.
 func _live_row(parent: Control, layer: Dictionary) -> CheckBox:
 	var id := String(layer["id"])
-	var home := "Cartography ▸ Political display" if _POLITICAL.has(id) \
-		else "Cartography ▸ Layers"
+	var home := "CARTO ▸ Layers ▸ Political layers" if _POLITICAL.has(id) \
+		else "CARTO ▸ Layers"
 	## Landmarks is the one row whose choice persists (owner, 2026-10-19 -- see
 	## `ViewportHost.set_landmarks_shown_by_user`); every other row writes as before.
 	var write := (func(on: bool): host.set_landmarks_shown_by_user(on)) if id == "landmarks" \
 		else (func(on: bool): host.set_layer_visible(id, on))
 	return DccWidgets.toggle(parent, String(layer["label"]),
 		host.layer_visible(id), write,
-		"A vector overlay drawn from world data: this shows and hides it, it "
-		+ "does not replace the field view below. Same switch as %s." % home)
+		"Shows or hides this on the map. The same switch as %s." % home)
 
 ## Empties and refills the list from `host` and the engine: the Visible layers
 ## band, then the Data overlays groups, filtered by `_query`. Digits 1-8 are
@@ -720,7 +645,7 @@ func rebuild() -> void:
 	## empty needle matches everything in `_matches()`.
 	if live_hits.is_empty() and kept_groups.is_empty() and not groups.is_empty():
 		DccWidgets.note(_list,
-			"No layer matches \"%s\". Names and engine ids are both searched."
+			"No layer matches \"%s\"."
 			% _query.strip_edges())
 
 	if _count != null:
@@ -748,17 +673,8 @@ func _row(parent: Control, item: Dictionary, current: String, hotkey: int = -1) 
 	b.custom_minimum_size.y = DccTheme.role_px("row_min_h") if tablet else 22
 	b.add_theme_font_size_override("font_size",
 		DccTheme.role_px("fs_prose") if tablet else DccTheme.FS_SMALL)
-	## Two kinds of refusal, two kinds of sentence. The seven conditional ones
-	## really are about which inputs *this* world retained, and keep the
-	## original wording. A `GAP_LAYERS` row is refused on a ground no world can
-	## change, so "for this world" beside it read as a self-contradiction; its
-	## sentence comes per id from the table above, because the four hints do
-	## not share one form. All four open "Never available:"; `velo` and
-	## `popdensity` are computed but not kept, and `siteprofile` is a composite
-	## with no engine equivalent though both its inputs have rows.
-	var reason := String(GAP_LAYERS.get(id, "Not available for this world."))
 	b.tooltip_text = String(item["hint"]) if available else \
-		String(item["hint"]) + "\n\n" + reason
+		String(item["hint"]) + "\n\nNot available for this world."
 	b.disabled = not available
 	b.add_theme_color_override("font_color",
 		DccTheme.c("text" if available else "text_ghost"))

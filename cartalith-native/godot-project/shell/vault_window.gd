@@ -684,7 +684,6 @@ func _rebuild() -> void:
 	## still draw them at the foot.
 	if not unified and not _browse_only:
 		_build_write_prefs(_body)
-		_build_footer()
 	if _phone:
 		app.phone_fit(self, 1.0)
 
@@ -721,7 +720,7 @@ func _build_connection(info: Dictionary) -> void:
 		## §27 "Unbound": the project knows the vault, this device does not.
 		DccWidgets.note(sec, "● %s is known to this project but not connected on this device.\nReconnect it to read or write; links and cached text stay readable meanwhile." % name)
 	else:
-		DccWidgets.note(sec, "No Markdown vault connected. Any folder of .md files works — Obsidian is one such folder, and nothing here requires it.")
+		DccWidgets.note(sec, "No Markdown vault connected. Any folder of .md files works, for example an Obsidian vault.")
 
 	var connect_btn := DccWidgets.action(sec, "Connect vault…" if not bound else "Connect a different folder…", _browse_vault)
 	connect_btn.tooltip_text = "Cartalith reads only the folder you choose here, and never writes to it without an explicit action and a preview."
@@ -734,7 +733,7 @@ func _build_connection(info: Dictionary) -> void:
 			_rename_last = {}
 			store_changed.emit()
 			_rebuild())
-		dis.tooltip_text = "Drops this device's binding. The links themselves survive — that is the difference between disconnecting and detaching."
+		dis.tooltip_text = "Forgets the folder on this device. The links to your notes stay."
 
 
 ## The standalone browser's one-line connection header (owner-approved
@@ -934,7 +933,7 @@ func _fill_search_results() -> void:
 		## The browser's field filters names as it is typed; its box stays
 		## empty until Enter asks for more, rather than repeating the hint.
 		if not in_browser:
-			DccWidgets.note(_search_box, "Nothing searched yet. Type a note's name, or — once the content index exists — a word from inside one, and press Enter.")
+			DccWidgets.note(_search_box, "Nothing searched yet. Type a note's name, or a word from inside a note once the index exists, and press Enter.")
 		_fit_search_box()
 		return
 	if not bool(_search_result.get("ok", false)):
@@ -964,9 +963,9 @@ func _fill_search_results() -> void:
 			_refresh_index()
 			if _search_query.strip_edges() != "":
 				_run_search())
-		build.tooltip_text = "Reads every note in the vault once and keeps its size, modified time, links and a word fingerprint — never the prose. After that a refresh only re-opens the files that changed."
+		build.tooltip_text = "Reads every note once and remembers its links and a fingerprint of its words, never the text. Later only changed notes are read again."
 	elif short_query:
-		DccWidgets.note(_search_box, "Names only — a query under three characters is not confirmed against the text of a note, because doing that means opening every one of them. %s" % [
+		DccWidgets.note(_search_box, "Names only: with fewer than three letters the notes themselves are not searched. %s" % [
 			"Nothing has that in its name." if hits.is_empty() else "Add a letter to search inside the notes too."])
 	elif hits.is_empty():
 		DccWidgets.note(_search_box, "No match, in any note's name or in the %d note%s opened to check." % [scanned, "" if scanned == 1 else "s"])
@@ -974,7 +973,7 @@ func _fill_search_results() -> void:
 		DccWidgets.note(_search_box, "%d match%s · %d note%s opened to confirm a match in the text." % [
 			hits.size(), "" if hits.size() == 1 else "es", scanned, "" if scanned == 1 else "s"])
 	if truncated:
-		DccWidgets.note(_search_box, "%s Cut short by the cap: there are more matches, and notes past the scan limit were never opened. Narrow the query rather than reading this as the whole answer." % DccIcons.SYMBOLS["warn_tri"])
+		DccWidgets.note(_search_box, "%s Not everything is shown: the search stopped before it opened every note. Type more letters to find the rest." % DccIcons.SYMBOLS["warn_tri"])
 
 	for h in hits:
 		var d: Dictionary = h
@@ -1524,7 +1523,7 @@ func _build_attached_row(sec: Control, d: Dictionary) -> void:
 			app.open_place_editor(int(ent.get("index", 0))))
 		if not ent.has("index"):
 			pe.disabled = true
-			pe.tooltip_text = "No settlement with tid %d exists in the currently generated world." % eid
+			pe.tooltip_text = "Settlement %d is not in the world that is open." % eid
 		else:
 			pe.tooltip_text = "Opens %s in the place editor." % name
 	if String(d.get("status", "")) == "stale":
@@ -4060,7 +4059,7 @@ func _build_more(parent: Control) -> void:
 		_rename_last = {}
 		store_changed.emit()
 		_rebuild())
-	dis.tooltip_text = "Drops this device's binding. The links themselves survive — that is the difference between disconnecting and detaching."
+	dis.tooltip_text = "Forgets the folder on this device. The links to your notes stay."
 
 
 ## Clears and rebuilds only the tree column's tree — not the search field
@@ -4541,7 +4540,7 @@ func _build_browse_centre(g: Control, frontmatter: Dictionary) -> void:
 	else:
 		var tid_str := String(frontmatter.get("tid", ""))
 		if not tid_str.is_valid_int():
-			reason = "This note's frontmatter has no numeric \"tid\" field to resolve a position from."
+			reason = "This note does not say which settlement it belongs to."
 		else:
 			var tid := int(tid_str)
 			for s in bridge.settlements():
@@ -4550,7 +4549,7 @@ func _build_browse_centre(g: Control, frontmatter: Dictionary) -> void:
 					target = d
 					break
 			if target.is_empty():
-				reason = "No settlement with tid %d exists in the currently generated world -- the note may describe an earlier one, or none has been generated yet." % tid
+				reason = "This world has no settlement with number %d. The note may belong to an earlier world." % tid
 
 	var centre := DccWidgets.action(g, "Centre on map", func():
 		app.viewport.move_view_to(float(int(target.get("x", 0))), float(int(target.get("y", 0)))))
@@ -4569,7 +4568,7 @@ func _build_browse_centre(g: Control, frontmatter: Dictionary) -> void:
 func _build_browse_backlinks(g: Control) -> void:
 	var stats := bridge.vault_backlink_stats()
 	if not bool(stats.get("built", false)):
-		DccWidgets.note(g, "Backlinks: index not built yet -- More ▸ Index builds it.")
+		DccWidgets.note(g, "Links from other notes: no index yet. More ▸ Index makes it.")
 		return
 	var back := bridge.vault_file_backlinks(_pick_file)
 	var mentions := bridge.vault_file_mentions(_pick_file, 12)
@@ -5175,7 +5174,7 @@ func _build_feedback(parent: Control) -> void:
 	preview.tooltip_text = "Writes a <!-- CARTALITH:BEGIN --> block into the linked note, replacing an earlier one if it is there. Plain Markdown — it renders the same in any editor."
 
 	var fill := DccWidgets.action(sec, "Fill the note's own fields…", _confirm_field_fill)
-	fill.tooltip_text = "The owner's 2026-08-18 amendment: Cartalith may also populate the author's own template fields (Type, Location, Size / Population). A field you have already filled is never overwritten — it is reported as skipped."
+	fill.tooltip_text = "Cartalith can also fill in fields of your own template, such as Type, Location and Population. A field you have filled in is never overwritten."
 
 	var remove := DccWidgets.action(sec, "Remove the Cartalith block…", _confirm_block_remove)
 	remove.tooltip_text = "Takes the block back out of the note, leaving every other byte alone. Previewed and confirmed like a write, because it is one — and it is the only act here that never learns to stop asking."
@@ -5298,8 +5297,8 @@ func _confirm_block_remove() -> void:
 	var span := _block_span(text, String(p.get("entity_key", "")))
 	_preview_dialog("Remove the Cartalith block",
 		span if span != "" else text,
-		("These are the bytes that will be removed. Everything else in %s is written back unchanged." % rel) if span != ""
-			else ("Cartalith could not locate the block's markers in %s to show them on their own, so the whole note is above. The removal itself is the engine's, and it takes out only the delimited block for %s." % [rel, _llabel]),
+		("This text will be removed. Everything else in %s stays as it is." % rel) if span != ""
+			else ("The Cartalith block in %s could not be shown on its own, so the whole note is above. Only the block for %s is removed." % [rel, _llabel]),
 		func():
 			var r := bridge.vault_remove_block(rel, _lk, _lid, String(p.get("hash", "")))
 			if not bool(r.get("ok", false)):
@@ -5404,7 +5403,7 @@ func _preview_dialog(dialog_title: String, preview: String, note: String,
 		## — a user who backs out of *this* write has not agreed to stop being
 		## asked about the next one.
 		always = DccWidgets.toggle(col, "Don't ask again", false, func(_v: bool): pass,
-			"Stops the preview appearing for this kind of write. The check that refuses a note edited since the preview is not a preference and stays on — Cartalith will still show you this dialog again if you turn the option back off under Write confirmations.")
+			"Skips the preview for this kind of change. A note that was changed in the meantime is still not overwritten. Turn it on again under Write confirmations.")
 	dlg.confirmed.connect(func():
 		if always != null and always.button_pressed:
 			bridge.vault_set_write_pref(pref_key, true)
@@ -5467,7 +5466,7 @@ func _build_write_prefs(parent: Control) -> void:
 	var any_off := bool(prefs.get("section", false)) or bool(prefs.get("block", false)) \
 		or bool(prefs.get("field_fill", false))
 	var sec := DccWidgets.group(parent, "Write confirmations", any_off)
-	DccWidgets.note(sec, "Ticked means Cartalith stops showing the preview before that write. It does not stop checking: a note edited since Cartalith last read it still refuses, asked or not. These stay on this device — one person's \"stop asking me\" does not travel with a project.")
+	DccWidgets.note(sec, "Ticked: no preview before that change. A note that was changed in the meantime is still not overwritten. Saved on this device.")
 	for key in ["section", "block", "field_fill"]:
 		DccWidgets.toggle(sec, String(PREF_LABELS[key]), bool(prefs.get(key, false)),
 			func(v: bool):
@@ -5518,7 +5517,7 @@ func _build_overview() -> void:
 	var sec := DccWidgets.section(_body, "All linked notes")
 	var links := bridge.vault_all_links()
 	if links.is_empty():
-		DccWidgets.note(sec, "Nothing is linked yet. Open a settlement, province or continent and attach a note from there — the vault belongs in the entity's own panel, not in a utility window.")
+		DccWidgets.note(sec, "Nothing is linked yet. Open a settlement, province or continent and attach a note there.")
 		return
 	for l in links:
 		var d: Dictionary = l
@@ -5563,10 +5562,8 @@ func _build_overview() -> void:
 func _build_pick_entity() -> void:
 	var sec := DccWidgets.section(_body, "Attach or create a note")
 	DccWidgets.note(sec,
-		"Pick a settlement, province or continent to open its own Attach and "
-		+ "Create-a-note-from-a-template sections — whether or not it already "
-		+ "has a note linked. An entity's own panel (its Linked notes row) opens "
-		+ "the same place.")
+		"Pick a settlement, province or continent to attach a note to it or to make one from a "
+		+ "template. The row Linked notes in its own panel opens the same place.")
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -5795,7 +5792,7 @@ func _build_places_without_notes(parent: Control) -> void:
 	var bound := bool(bridge.vault_info().get("bound", false))
 	if not bound:
 		_pwn_state(sec, "No vault connected",
-			"Connect a folder of .md files first. Any folder works; Obsidian is one. Until then every place is \"without a note\", and the list would be the whole world.")
+			"Connect a folder of .md files first, for example an Obsidian vault.")
 		var b := DccWidgets.action(_pwn_last_card, "Connect a vault folder…", _browse_vault, true)
 		b.name = "PwnConnect"
 		## A5 draws it as a compact button centred in the card, not a full-width bar.
@@ -5806,7 +5803,7 @@ func _build_places_without_notes(parent: Control) -> void:
 		return
 	if bool(bridge.generating):
 		_pwn_state(sec, "While a generation runs",
-			"The list is read when the generation finishes: the engine object belongs to the worker until then. Shown below is the last list, dashed.")
+			"A generation is running. This is the last list; it is read again when the generation finishes.")
 		if not _pwn_last.is_empty():
 			_pwn_table(sec, _pwn_last, true)
 		return
@@ -5898,13 +5895,13 @@ func _pwn_filters(sec: Control, kinds: PackedStringArray) -> void:
 	jb.name = "PwnJourneyChip"
 	DccWidgets.set_segment_on(jb, _pwn_journey)
 	jb.disabled = not has_journeys
-	jb.tooltip_text = "Keeps the places a saved journey passes (the planner's own stop test, civ_settlement_journey_passes)." \
+	jb.tooltip_text = "Shows only places that a saved journey passes." \
 		if has_journeys else "No journey is saved in this world, so no place is on one. Save one from the Journey planner."
 	var cb := DccWidgets.segment(krow, "IN A CONFLICT", func(): _pwn_set("conflict", not _pwn_conflict))
 	cb.name = "PwnConflictChip"
 	DccWidgets.set_segment_on(cb, _pwn_conflict)
 	cb.disabled = not has_conflicts
-	cb.tooltip_text = "Keeps the places a conflict is attached to, directly or through their province (conflicts_touching_settlement)." \
+	cb.tooltip_text = "Shows only places with a conflict, or in a province with one." \
 		if has_conflicts else "No conflict is recorded in this world. Draw one with the CIVIL Conflict tool."
 
 ## A chip press: sets one filter, resets the page, rebuilds.
@@ -5994,7 +5991,7 @@ func _pwn_table(sec: Control, got: Dictionary, dashed: bool) -> void:
 		more.name = "PwnMore"
 		more.disabled = dashed
 	DccWidgets.note(sec,
-		"New from template… writes Settlements/{name}.md (or the kind's own folder) from one of your templates and links it. Attach existing… opens the place's own view, where any note in the tree can be attached. A row leaves this list once a link exists.")
+		"New from template… makes a note from one of your templates and links it. Attach existing… lets you pick a note. A place leaves this list once it has a note.")
 
 ## One table row: the name (a press moves the map to it, when the place has a
 ## position), class and faction, then the two link actions. Phone: two lines
@@ -6049,7 +6046,7 @@ func _pwn_row(list: Control, kind: String, r: Dictionary, templates_ok: bool, da
 	newb.disabled = dashed or not templates_ok
 	newb.tooltip_text = "Opens %s's own view on its New-note-from-a-template block." % nm if templates_ok \
 		else ("A generation is running." if dashed else
-			"Your vault has no templates: Cartalith ships none, and looks in the template folder your Obsidian settings name, or at any .md whose path contains \"template\".")
+			"No templates found. Cartalith looks in your Obsidian templates folder, or for any .md with \"template\" in its path.")
 	var att := DccWidgets.chip(acts, "Attach existing…", func():
 		open_for(kind, id, nm)
 		## The phone's one-pane fold opens an entity on its note pane; to
@@ -6086,10 +6083,8 @@ func _build_index(parent: Control) -> void:
 	var st := bridge.vault_backlink_stats()
 	if not bool(st.get("built", false)):
 		DccWidgets.note(sec,
-			"No index yet. Building it reads every note in this vault once and keeps, per note, "
-			+ "its size and modified time, the links it points at, and a 64-bit word "
-			+ "fingerprint — never the prose. After that, a refresh only re-opens the files "
-			+ "that changed.")
+			"No index yet. Building it reads every note once and remembers its links and a fingerprint " +
+			"of its words, never the text. Later only changed notes are read again.")
 	else:
 		DccWidgets.note(sec, "%d notes · %d links · %d Cartalith blocks · %s" % [
 			int(st.get("notes", 0)), int(st.get("links", 0)), int(st.get("entities", 0)),
@@ -6108,12 +6103,12 @@ func _build_index(parent: Control) -> void:
 	var refresh := DccWidgets.action(row, "Refresh index", func():
 		SafConnect.forget_listings()
 		_refresh_index())
-	refresh.tooltip_text = "Stats every note and re-reads only the ones whose size or modified time changed. Safe to press whenever; on an untouched vault it opens nothing at all."
+	refresh.tooltip_text = "Reads only the notes that changed."
 	var rebuild := DccWidgets.action(row, "Rebuild", func():
 		SafConnect.forget_listings()
 		bridge.vault_rebuild_backlinks()
 		_refresh_index())
-	rebuild.tooltip_text = "Throws the index away and reads every note again. Only needed if the index was written by an older build that parsed links differently."
+	rebuild.tooltip_text = "Throws the index away and reads every note again. Only needed if an older version of the app made the index."
 	parent.add_child(row)
 	if bool(st.get("built", false)):
 		_build_index_report(parent)
@@ -6156,26 +6151,8 @@ func _build_index_report(parent: Control) -> void:
 		for o in orphans:
 			DccWidgets.note(g, "    %s" % o)
 	DccWidgets.note(g,
-		"Read-only, deliberately: Cartalith will not create a note to satisfy a broken link "
-		+ "or delete an orphan. Both are the author's to decide, and the vault's boundary is "
-		+ "that Cartalith never rewrites a note's body.")
+		"For your information: Cartalith does not make missing notes and does not delete unused ones.")
 
-
-## The overview's footer note: what the vault window deliberately does not do
-## (two-way sync, an Obsidian plugin) and where links are persisted. Prose only;
-## keep it in step with `VaultStore` and the snapshot and compare features it
-## names.
-func _build_footer() -> void:
-	DccWidgets.note(_body,
-		"Not available, each for a stated reason: two-way sync and an Obsidian plugin — left out of "
-		+ "this first version, and a deferred wish. The map snapshot is available, in an "
-		+ "entity's own view: three radii cropped from the live renderer, and a row that says so "
-		+ "when its image has gone missing from the vault. Compare-with-source is available now — the diff sits beside a stale "
-		+ "link's Reload source button. Links themselves ride inside a saved project: File ▸ Save "
-		+ "writes them into the project archive's own vault.json, beside the settlements and "
-		+ "factions the same archive already carries, and opening that project restores them "
-		+ "working. A copy is also kept beside your Cartalith profile, as the fallback for links "
-		+ "made before anything has been saved.")
 
 ## MS-1 S4.1 (`S4_INVENTORY.md` §8, Q-S4-2's default): a class swap waits while the open note holds text
 ## that is not on disk (`_is_dirty()`, measured against `_browse_saved`). `DccShell.quiescent_blockers()`

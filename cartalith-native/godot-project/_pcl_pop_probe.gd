@@ -37,7 +37,7 @@ A note.
 		var w: Window = _app._module_windows.get("links")
 		var pb := w.find_child(PopoutHost.BUTTON_NAME, true, false) as Button
 		if PopoutHost.supported():
-			_ok(pb != null and pb.text == "Pop out", "the window has a Pop out button")
+			_ok(pb != null and pb.accessibility_name == "Pop out", "the window has a Pop out button")
 			if pb != null and await _press(pb, "the module window's Pop out"):
 				await _settle(10)
 				_ok(not w.is_embedded() and w.visible, "pressed: the window is native (not embedded)")

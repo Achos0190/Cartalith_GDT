@@ -1,0 +1,14 @@
+not_first       b:world    green  0 lines | RESULT PASS  checks=241 fails=0
+not_first       v:block    RED  4 lines | MEAS card state CHANGED
+nested_too      b:world    green  0 lines | RESULT PASS  checks=241 fails=0
+nested_too      v:nested   RED  2 lines | CLOSEBTN FAIL  nested: the dialog below is deaf while the question is open  -- 6
+clicks_only     b:welcome  RED  1 lines | CLOSEBTN FAIL  5 clicks beside the start screen and 5 keys do not reach the shell  -- 8 events
+clicks_only     v:block    RED  2 lines | MEAS card, no focus state CHANGED
+no_wheel        b:welcome  green  0 lines | RESULT PASS  CLOSED BY the x  checks=6 fails=0
+no_wheel        v:block    RED  1 lines | MEAS data manager again state CHANGED
+all_open        b:busy     green  0 lines | RESULT PASS  checks=10 fails=0
+wait_quits      b:busy     RED  0 lines | no RESULT line
+second_x_quits  b:world    green  0 lines | RESULT PASS  checks=241 fails=0
+second_x_quits  v:twice    RED  0 lines | no RESULT line
+plain_child     b:world    RED  40 lines | CLOSEBTN FAIL  ... and a click beside it and a key do not reach the shell  -- 3 events
+plain_child     v:block    RED  4 lines | MEAS card state CHANGED

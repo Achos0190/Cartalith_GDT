@@ -1,0 +1,85 @@
+##### fix mt exit 0
+=== movetick
+NOTE ["zoom in", "no tick", "layers not yet built soon after", ["top"], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["zoom out", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["pan", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["pan back", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["zoom in", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["zoom out", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["pan", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["pan back", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["zoom in", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["zoom out", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["pan", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["pan back", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["zoom in", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["zoom out", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["pan", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["pan back", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF RESULT PASS checks=32 fails=0
+##### base mt exit 0
+=== movetick
+NOTE ["zoom in", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["zoom out", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["pan", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["pan back", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["zoom in", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["zoom out", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["pan", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["pan back", "no tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["zoom in", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["zoom out", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["pan", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["pan back", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["zoom in", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["zoom out", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["pan", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+NOTE ["pan back", "tick", "layers not yet built soon after", [], "after 3 s", [], "pixels off a full redraw", 0]
+SF RESULT PASS checks=32 fails=0
+##### fix ways2 exit 1
+=== ways
+NOTE ["drawn by hand", "road", 0]
+NOTE ["drawn by hand", "track", 1]
+NOTE ["drawn by hand", "sea_lane", 2]
+NOTE ["drawn by hand", "sealane", 3]
+NOTE ["drawn by hand", "ancient", 4]
+NOTE ["rows", 242, "lanes", 9, "by hand", 5, "types", { "highway": 12, "regional": 23, "road": 3, "track": 5, "ancient": 199 }, { "lane": 9 }]
+NOTE ["stores and types picked", ["generated/highway", "generated/ancient", "generated/regional", "manual/road", "manual/track", "manual/ancient", "generated/road", "generated/track", "sea_lane/sea_lane", "manual/sea_lane"]]
+NOTE ["all on", "asked", 251, "offered", 116, "without ink", 6, [["generated", 7, "highway ?Ilyaelrest ? Thorndunthornbaldstone?", "highway", (926, 681)], ["generated", 13, "highway ?Saesaesilvelrest ? Ilyaelrest?", "highway", (946, 785)], ["generated", 13, "highway ?Saesaesilvelrest ? Ilyaelrest?", "highway", (946, 800)], ["generated", 11, "highway ?Hurngarngarnhaskcairn ? Thorndunthornbaldstone?", "highway", (915, 640)]]]
+SF FAIL all on: every way offered has ink on the map  -- [["generated", 7, "highway ?Ilyaelrest ? Thorndunthornbaldstone?", "highway", (926, 681)], ["generated", 13, "highway ?Saesaesilvelrest ? Ilyaelrest?", "highway", (946, 785)], ["generated", 13, "highway ?Saesaesilvelrest ? Ilyaelrest?", "highway", (946, 800)], ["generated", 11, "highway ?Hurngarngarnhaskcairn ? Thorndunthornbaldstone?", "highway", (915, 640)], ["generated", 11, "highway ?Hurngarngarnhaskcairn ? Thorndunthornbaldstone?", "highway", (915, 636)]]
+NOTE ["Way detail follows the zoom", "asked", 251, "offered", 116, "without ink", 6, [["generated", 7, "highway ?Ilyaelrest ? Thorndunthornbaldstone?", "highway", (926, 681)], ["generated", 13, "highway ?Saesaesilvelrest ? Ilyaelrest?", "highway", (946, 785)], ["generated", 13, "highway ?Saesaesilvelrest ? Ilyaelrest?", "highway", (946, 800)], ["generated", 11, "highway ?Hurngarngarnhaskcairn ? Thorndunthornbaldstone?", "highway", (915, 640)]]]
+SF FAIL Way detail follows the zoom: every way offered has ink on the map  -- [["generated", 7, "highway ?Ilyaelrest ? Thorndunthornbaldstone?", "highway", (926, 681)], ["generated", 13, "highway ?Saesaesilvelrest ? Ilyaelrest?", "highway", (946, 785)], ["generated", 13, "highway ?Saesaesilvelrest ? Ilyaelrest?", "highway", (946, 800)], ["generated", 11, "highway ?Hurngarngarnhaskcairn ? Thorndunthornbaldstone?", "highway", (915, 640)], ["generated", 11, "highway ?Hurngarngarnhaskcairn ? Thorndunthornbaldstone?", "highway", (915, 636)]]
+NOTE ["sea lanes off", "asked", 251, "offered", 108, "without ink", 6, [["generated", 7, "highway ?Ilyaelrest ? Thorndunthornbaldstone?", "highway", (926, 681)], ["generated", 13, "highway ?Saesaesilvelrest ? Ilyaelrest?", "highway", (946, 785)], ["generated", 13, "highway ?Saesaesilvelrest ? Ilyaelrest?", "highway", (946, 800)], ["generated", 11, "highway ?Hurngarngarnhaskcairn ? Thorndunthornbaldstone?", "highway", (915, 640)]]]
+SF FAIL sea lanes off: every way offered has ink on the map  -- [["generated", 7, "highway ?Ilyaelrest ? Thorndunthornbaldstone?", "highway", (926, 681)], ["generated", 13, "highway ?Saesaesilvelrest ? Ilyaelrest?", "highway", (946, 785)], ["generated", 13, "highway ?Saesaesilvelrest ? Ilyaelrest?", "highway", (946, 800)], ["generated", 11, "highway ?Hurngarngarnhaskcairn ? Thorndunthornbaldstone?", "highway", (915, 640)], ["generated", 11, "highway ?Hurngarngarnhaskcairn ? Thorndunthornbaldstone?", "highway", (915, 636)]]
+NOTE ["track and sea_lane types off", "asked", 251, "offered", 105, "without ink", 6, [["generated", 7, "highway ?Ilyaelrest ? Thorndunthornbaldstone?", "highway", (926, 681)], ["generated", 13, "highway ?Saesaesilvelrest ? Ilyaelrest?", "highway", (946, 785)], ["generated", 13, "highway ?Saesaesilvelrest ? Ilyaelrest?", "highway", (946, 800)], ["generated", 11, "highway ?Hurngarngarnhaskcairn ? Thorndunthornbaldstone?", "highway", (915, 640)]]]
+SF FAIL track and sea_lane types off: every way offered has ink on the map  -- [["generated", 7, "highway ?Ilyaelrest ? Thorndunthornbaldstone?", "highway", (926, 681)], ["generated", 13, "highway ?Saesaesilvelrest ? Ilyaelrest?", "highway", (946, 785)], ["generated", 13, "highway ?Saesaesilvelrest ? Ilyaelrest?", "highway", (946, 800)], ["generated", 11, "highway ?Hurngarngarnhaskcairn ? Thorndunthornbaldstone?", "highway", (915, 640)], ["generated", 11, "highway ?Hurngarngarnhaskcairn ? Thorndunthornbaldstone?", "highway", (915, 636)]]
+NOTE ["close in, over town plans", "asked", 0, "offered", 0, "without ink", 0, []]
+SF RESULT FAIL checks=7 fails=4
+##### fix prov2 exit 0
+=== prov
+NOTE ["borders that follow the terrain", "lines", 6, "raster", false]
+NOTE ["polity", 2, { "ok": true, "changed": true, "from": 2, "to": 1, "from_name": "Veldmark", "to_name": "Aurelia", "cells": 0, "km2": 0.0, "loses_capital": false, "loses_last_cell": false, "one_cell_only": false, "province": 3 }]
+NOTE ["borders that follow the terrain", "steps that moved the province line", ["Coastline off, then a stroke", "Clear territory", "Recompute after it"]]
+NOTE ["straight borders", "lines", 0, "raster", true]
+NOTE ["polity", 2, { "ok": true, "changed": true, "from": 2, "to": 1, "from_name": "Veldmark", "to_name": "Aurelia", "cells": 0, "km2": 0.0, "loses_capital": false, "loses_last_cell": false, "one_cell_only": false, "province": 3 }]
+NOTE ["straight borders", "steps that moved the province line", ["a border stroke", "a place moves with its land", "Coastline off, then a stroke", "Coastline on again", "Clear territory", "Recompute after it", "Auto-populate"]]
+SF RESULT PASS checks=24 fails=0
+##### base prov2 exit 1
+=== prov
+NOTE ["borders that follow the terrain", "lines", 6, "raster", false]
+NOTE ["polity", 2, { "ok": true, "changed": true, "from": 2, "to": 1, "from_name": "Veldmark", "to_name": "Aurelia", "cells": 0, "km2": 0.0, "loses_capital": false, "loses_last_cell": false, "one_cell_only": false, "province": 3 }]
+SF FAIL borders that follow the terrain: Coastline off, then a stroke: every line and wash is what a full refresh draws  -- ["province lines"]
+SF FAIL borders that follow the terrain: Clear territory: every line and wash is what a full refresh draws  -- ["province lines"]
+SF FAIL borders that follow the terrain: Recompute after it: every line and wash is what a full refresh draws  -- ["province lines"]
+NOTE ["borders that follow the terrain", "steps that moved the province line", []]
+NOTE ["straight borders", "lines", 0, "raster", true]
+SF FAIL straight borders: a border stroke: every line and wash is what a full refresh draws  -- ["province raster"]
+NOTE ["polity", 2, { "ok": true, "changed": true, "from": 2, "to": 1, "from_name": "Veldmark", "to_name": "Aurelia", "cells": 0, "km2": 0.0, "loses_capital": false, "loses_last_cell": false, "one_cell_only": false, "province": 3 }]
+SF FAIL straight borders: a place moves with its land: every line and wash is what a full refresh draws  -- ["province raster"]
+SF FAIL straight borders: Coastline off, then a stroke: every line and wash is what a full refresh draws  -- ["province raster"]
+SF FAIL straight borders: Clear territory: every line and wash is what a full refresh draws  -- ["province raster"]
+SF FAIL straight borders: Recompute after it: every line and wash is what a full refresh draws  -- ["province raster"]
+SF FAIL straight borders: Auto-populate: every line and wash is what a full refresh draws  -- ["province raster"]
+NOTE ["straight borders", "steps that moved the province line", ["Coastline off, then a stroke", "Coastline on again"]]
+SF RESULT FAIL checks=24 fails=9
+SF2DONE

@@ -1,0 +1,32 @@
+GV ok   reopened: a world
+GV NOTE ["finalized", false]
+GV FAIL reopened: still finalized  -- 
+GV FAIL reopened: the section stands there without any help  -- 
+GV NOTE ["a setting while locked", true, 0.5]
+GV NOTE ["finalized", "hidden | baked tiles: 1 · 3.1 MiB"]
+GV NOTE ["finalized", "hidden | § FINALIZE"]
+GV NOTE ["finalized", "hidden | This world is finalized: its settings and its land are locked. CIVIL and CARTO still work. Un-finalize unlocks it."]
+GV NOTE ["finalized", "hidden | UN-FINALIZE"]
+GV NOTE ["finalized", "hidden | Atlas -- No Painter styles -- the quality tier\'s own image."]
+GV NOTE ["finalized", "hidden | Atlas"]
+GV NOTE ["finalized", "hidden | Atlas, dark variant: the same bundle with a rule applied over it (the ground dimmed as Night\'s is, labels and lines turned to pale ink on a dark halo). Press again to ret"]
+GV NOTE ["finalized", "hidden | Atlas, light variant: the same bundle with a rule applied over it (colour drained toward monochrome and the midtones lifted, dark ink on a pale halo). Press again to retu"]
+GV NOTE ["finalized", "hidden | Atlas, pastel variant: the same bundle with a rule applied over it (colour softened, everything lifted and the relief\'s contrast eased). Press again to return to the base"]
+GV NOTE ["finalized", "hidden | Vintage atlas -- Sepia 15%"]
+GV NOTE ["finalized", "hidden | Vintage atlas"]
+GV NOTE ["finalized", "hidden | Vintage atlas, dark variant: the same bundle with a rule applied over it (the ground dimmed as Night\'s is, labels and lines turned to pale ink on a dark halo). Press agai"]
+GV NOTE ["finalized", "hidden | Vintage atlas, light variant: the same bundle with a rule applied over it (colour drained toward monochrome and the midtones lifted, dark ink on a pale halo). Press again"]
+GV NOTE ["finalized", "hidden | Vintage atlas, pastel variant: the same bundle with a rule applied over it (colour softened, everything lifted and the relief\'s contrast eased). Press again to return to "]
+GV NOTE ["finalized", "hidden | map + atlas"]
+GV NOTE ["finalized", "menu FileExport | World Data   map + atlas"]
+GV NOTE ["finalized", "menu FileExport | whole world · 2K-32K raster · channel atlas"]
+GV NOTE ["finalized", "menu @PopupMenu@2043 | Clear this world\'s baked tiles…"]
+GV NOTE ["finalized", "menu @PopupMenu@5275 | Atlas"]
+GV NOTE ["finalized", "menu @PopupMenu@5275 | Dark atlas"]
+GV NOTE ["finalized", "menu @PopupMenu@5275 | Vintage atlas"]
+GV NOTE ["Water access, opened", [["—"], ["", "This is worked out when a world is generated and is not saved with the project. Regenerate this world to see it."]]]
+GV FAIL reopened: Un-finalize is there  -- 
+GV ok   reopened: unlocked
+GV NOTE ["recompute", "{ \"ok\": true, \"ms\": 687.2287, \"settlements\": 233, \"ways\": 244, \"provinces\": 6, \"recomputed\": [\"civ\"], \"still_stale\": [], \"reason\": \"\" }"]
+GV NOTE ["Water access, after Recompute", [["0.85"], ["", "Water access"]]]
+GV RESULT 5 checks, 3 failed

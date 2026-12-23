@@ -17,7 +17,7 @@ class_name CartographyWorkspace
 ## opacity, blend mode and order, drawn by `render_workspace.gd`'s
 ## `_build_layer_stack()` into this file's own Layers category. §7's remaining
 ## rows are still whole overlays with a visibility switch each and no slot in
-## the raster to order against; `_build_layer_gaps()` states that split.
+## the raster to order against.
 ##
 ## **Two of those three carry controls at the shipped default, not three**
 ## (2026-09-06). `TerrainAppearance::ramp_strength` shipped at `0.0` (0.3 since Ruling IC) and
@@ -131,6 +131,20 @@ const LIVE_LAYERS: Array = [
 	{"id": "provinces", "label": "Political — provinces", "on": false},
 	{"id": "territory", "label": "Political — territory", "on": false},
 ]
+
+## What each of `LIVE_LAYERS` shows, as its switch's tooltip.
+const LAYER_TIPS := {
+	"settlements": "The pins of the settlements.",
+	"roads": "Roads, tracks and the ways you drew.",
+	"sea_routes": "The sea lanes between ports.",
+	"urban_layouts": "The street plan of a town, when you zoom in far enough.",
+	"landmarks": "The landmarks the app placed.",
+	"landmark_rejects": "The places where a landmark was considered and not placed, coloured by the reason.",
+	"conflict": "Sieges, fronts and land that changed hands, for the year on the timeline.",
+	"coast": "A line along the coast.",
+	"provinces": "The provinces of each faction.",
+	"territory": "The land of each faction, in its colour.",
+}
 
 ## Which of `LIVE_LAYERS` v3 moves out of Layers and into its own **Political
 ## display** category. Named by id rather than by index so adding a layer above
@@ -524,10 +538,9 @@ func _build() -> void:
 			if String(layer.id) == "landmarks" \
 			else (func(on: bool): app.viewport.set_layer_visible(layer.id, on))
 		_layer_checks[layer.id] = DccWidgets.toggle(body, layer.label,
-			app.viewport.layer_visible(layer.id), write)
+			app.viewport.layer_visible(layer.id), write, LAYER_TIPS.get(layer.id, ""))
 	DccWidgets.note(body,
-		"Each row above is a whole overlay with nothing inside it to order. "
-		+ "The terrain raster's own three categories are the stack below.")
+		"The three layers of the terrain itself are below.")
 	_build_settlement_class_filter(cat)
 	_build_landmark_filter(cat)
 	_build_way_type_filter(cat)
@@ -538,7 +551,6 @@ func _build() -> void:
 	## `TerrainAppearance` state); this is where §7 draws it.
 	_render.build_layer_stack_into(cat)
 	_build_data_overlays(cat)
-	_build_layer_gaps(cat)
 
 	## 6 -- LABELS. The rail's `labels` node lands here (`RAIL_NODES`).
 	##
@@ -626,10 +638,7 @@ func _build_settlement_class_filter(parent: Control) -> void:
 		DccWidgets.toggle(kinds, String(kind).capitalize() + "s", true,
 			func(on: bool): app.viewport.set_settlement_kind_visible(String(kind), on))
 	DccWidgets.note(kinds,
-		"A hidden class is not drawn but stays hoverable and clickable -- hiding "
-		+ "a tier is a cartographic choice, not a reason to make a place "
-		+ "unselectable. The master Settlements switch above still gates the "
-		+ "whole layer.")
+		"A place that is hidden here can still be pointed at and clicked. The switch Settlements above hides them all.")
 
 
 ## The landmark filter (owner, 2026-10-19), as a collapsed expander beside
@@ -695,12 +704,10 @@ func _build_political_layers(parent: Control) -> void:
 			continue
 		_layer_checks[layer.id] = DccWidgets.toggle(sec, layer.label,
 			app.viewport.layer_visible(layer.id),
-			func(on: bool): app.viewport.set_layer_visible(layer.id, on))
+			func(on: bool): app.viewport.set_layer_visible(layer.id, on), LAYER_TIPS.get(layer.id, ""))
 	DccWidgets.note(sec,
-		"Territory is the per-cell claim map; provinces are its partition into "
-		+ "named administrative units. Both are recomputed by Civilization ▸ "
-		+ "Territories, never by anything in this dock. How heavily the claim is "
-		+ "painted is Feature style ▸ Territories.")
+		"Territory is the land of each faction; provinces divide it. Both are made in CIVIL ▸ " +
+		"Territories. How strongly the colour covers the map is in Feature style ▸ Territories.")
 
 
 ## Ruling L CARTO ▸ LAYERS ▸ § Data overlays (◄ Visibility / zoom,
@@ -724,14 +731,12 @@ func _build_data_overlays(parent: Control) -> void:
 			"No field views are available in this version of Cartalith.")
 	else:
 		DccWidgets.note(sec,
-			("%d analysis fields across %d groups -- elevation, slope, aspect, "
-			+ "curvature, flow accumulation, temperature, rainfall, wind, currents, "
-			+ "soil, lithology, biome and political control, each with its own "
-			+ "legend and a shared opacity. A view whose input this world lacks is "
-			+ "greyed with its reason.") % [n, groups.size()])
+			("%d data layers in %d groups, such as height, slope, temperature, rain, wind, soil, biome " +
+			"and political control. Each has its own legend. A layer this world has no data for is " +
+			"greyed.") % [n, groups.size()])
 	var open := DccWidgets.action(sec, "Data overlays…", func(): app.layers_popover.open(), true)
 	DccWidgets.as_command(open, "data_overlays")
-	open.tooltip_text = "The map canvas's Layers popover -- the one picker for every analysis field, anchored under the viewport's own Layers button. Hotkeys 1-8 select the first eight available views."
+	open.tooltip_text = "Opens the Layers window on the map, with every data layer in one list. While it is open, keys 1-8 pick the first eight layers."
 
 
 ## Ruling L CARTO ▸ FEATURE STYLE (`left_rail_tree_resorted.md` L301-311): the
@@ -762,15 +767,15 @@ func _build_feature_style(parent: Control) -> void:
 	DccWidgets.dock_slider(style, "Line width", 0.2, 2.5, 0.05,
 		app.viewport.overlay.way_scale(), "×",
 		func(v: float): app.viewport.overlay.set_way_scale(v),
-		"state.viz.civWayScale -- the user multiplier on every way, sea lane, route and journey line width, and on every dash length with it. The per-type colour, casing and dash pattern underneath are the reference's own five styles and are not editable: they are what makes a track read as a track.")
+		"Makes all ways thinner or thicker: roads, sea lanes, routes and journeys. Each kind keeps its own colour and dash pattern.")
 	DccWidgets.dock_slider(style, "Opacity", 0.0, 1.0, 0.01,
 		app.viewport.overlay.way_opacity(), "",
 		func(v: float): app.viewport.overlay.set_way_opacity(v),
-		"state.viz.wayOpacity -- one alpha multiplier over the whole way layer, on top of each stroke's own authored alpha. 0 is a hidden layer, which the Ways & routes switch under Layers already is.")
+		"How see-through the ways are. At 0 they are hidden.")
 	DccWidgets.toggle(style, "Drop minor ways when zoomed out",
 		app.viewport.overlay.way_lod(),
 		func(on: bool): app.viewport.overlay.set_way_lod(on),
-		"The original's per-type zoom ladder: tracks and ancient routes stop drawing below 0.7× zoom, where they are a 1 px scratch. Roads sit at 0.35× and this camera's floor is 0.4×, so they never drop; the two trunk tiers are always drawn.")
+		"Tracks and ancient routes disappear when you zoom out far. Roads always show.")
 
 	## `GUI_GAP_REGISTER.md` **IN-13**'s map surface. Here and not in the
 	## Layers popover: that popover is the one picker for *field rasters*
@@ -783,7 +788,7 @@ func _build_feature_style(parent: Control) -> void:
 	_trade_load_toggle = DccWidgets.toggle(style, "Thicken ways by carried volume",
 		app.viewport.overlay.show_trade_load(),
 		func(on: bool): app.viewport.overlay.set_show_trade_load(on),
-		"Draws each way at up to 2.6x its normal width in proportion to the trade it carries, on its own colour -- width and not hue, because a way's colour is already its type. Relative to the busiest way on this world, since volume is a population sum and populations are not comparable between worlds.")
+		"Draws busy ways wider, up to 2.6 times, compared with the busiest way of this world. The colour stays.")
 	## `GUI_GAP_REGISTER.md` **RF-05**. This category is built once, at launch,
 	## against an engine with no world in it -- so the row was born disabled and
 	## the match that makes it valid (CIVIL ▸ Economy ▸ Match trade flows, a
@@ -794,9 +799,8 @@ func _build_feature_style(parent: Control) -> void:
 	app.viewport.overlay.trade_load_changed.connect(_refresh_trade_load_row)
 	_refresh_trade_load_row(app.viewport.overlay.has_trade_load())
 	DccWidgets.note(style,
-		"The numbers behind it -- which ways carry what, and which carry nothing -- "
-		+ "are in Civilization ▸ Economy ▸ Way load.")
-	DccWidgets.action(style, "Draw and edit ways → Civilization ▸ Routes & ways",
+		"CIVIL ▸ Economy ▸ Way load has the numbers: which ways carry what, and which carry nothing.")
+	DccWidgets.action(style, "Draw and edit ways → CIVIL ▸ Routes & ways",
 		func(): app.select_domain_category("civilization", "Routes & ways")).alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 	## `GUI_GAP_REGISTER.md` **CA-17**, the CARTO half of v3's split: CIVIL
@@ -809,7 +813,7 @@ func _build_feature_style(parent: Control) -> void:
 		func(v: float):
 			bridge.set_territory_opacity(v)
 			app.viewport.territory_view.texture = bridge.territory_texture(),
-		"state.viz.territoryOpacity. This port starts at %.2f rather than the reference's 0.51: there is a hillshade, a splat and a colour grade under this wash that the reference's flat biome fill does not have, and a heavier tint buries them." % bridge.territory_opacity_default())
+		"How strongly the faction colours cover the map. Normal is %.2f." % bridge.territory_opacity_default())
 	var reset := DccWidgets.text_button(tint, "Reset to %.2f" % bridge.territory_opacity_default(),
 		func():
 			bridge.set_territory_opacity(-1.0)
@@ -817,7 +821,7 @@ func _build_feature_style(parent: Control) -> void:
 			## `value_changed`, which re-applies the same number and repaints,
 			## so the control and the map cannot disagree about what Reset did.
 			(op["slider"] as HSlider).value = bridge.territory_opacity_default())
-	reset.tooltip_text = "Back to this port's own default fill opacity."
+	reset.tooltip_text = "Back to the normal strength."
 	## FH-1 (`FACTION_HUB_DESIGN.md` §4): the identity colour lives in the
 	## Factions window's Identity tab, so this opens it there rather than
 	## selecting the CIVIL ▸ Factions category (which only holds a button to the
@@ -826,29 +830,14 @@ func _build_feature_style(parent: Control) -> void:
 	var colour := DccWidgets.action(tint, "Faction identity colours → Factions ▸ Identity",
 		func(): app.open_faction_roster(-1, "identity"))
 	colour.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	colour.tooltip_text = "v3's own rule for this category: which colour a faction *is* belongs to CIVIL, how heavily it is painted belongs here. The Factions window's Identity tab holds the colour picker whose colour this wash draws in."
-	var edit := DccWidgets.action(tint, "Edit territories → Civilization ▸ Territories",
+	colour.tooltip_text = "Opens the Factions window. Each faction's colour is on its Identity tab."
+	var edit := DccWidgets.action(tint, "Edit territories → CIVIL ▸ Territories",
 		func(): app.select_domain_category("civilization", "Territories"))
 	edit.alignment = HORIZONTAL_ALIGNMENT_LEFT
 
-	## **Rewritten 2026-09-01: two of these three stopped being data gaps and
-	## nobody moved the note.** It said claim hatching and the influence
-	## gradient "rest on data that does not exist" -- that
-	## `CivData::territory` is one plurality owner per cell "with no
-	## contested-claim value and no influence field for a gradient to ramp".
-	## CV-23 closed exactly that: `sample_bridge::territory_influence` builds
-	## owner, rival, influence and contested per cell on demand, `#[func]
-	## civ_territory_influence` aggregates it, and `sample_bridge`'s own
-	## `"contested"` debug raster already *draws* it -- dimmed owner tint
-	## inside, the rival's colour hatched in past `CONTEST_HATCH_T`, with a
-	## four-row legend. So what is missing here is a control and a legend in
-	## THIS panel, not a quantity in the engine, and the note says which.
-	##
-	## One `§ Not built` for the category, not one per section: Ruling L gives
-	## Feature style a single one (L311), and the way-style gap beneath it is
-	## the same kind of statement about the same category.
-	var gaps := DccWidgets.section(parent, "Not built")
-	var contested := DccWidgets.action(gaps, "Claim hatching and the influence ramp → Layers ▸ Civilization ▸ Contested borders",
+	## The contested-borders view (`sample_bridge.rs`'s "contested"), the one border drawing this category has.
+	var borders := DccWidgets.section(parent, "Borders")
+	var contested := DccWidgets.action(borders, "Contested borders → Layers",
 		func():
 			## `set_debug_layer` then open the popover, the same pair
 			## `render_workspace.gd`'s own "Biome colour table → Layers ▸
@@ -861,120 +850,7 @@ func _build_feature_style(parent: Control) -> void:
 	## `territory_influence()`: how evenly the owner and its nearest rival reach
 	## each cell, computed on demand from the capitals (one shortest-path search
 	## per capital) and held nowhere.
-	contested.tooltip_text = "How evenly a faction and its nearest rival reach each cell. Secure interiors keep a dimmed owner tint, frontiers hatch into the rival's colour, and the popover carries the ramp's own legend. Recomputed each time you open this, not stored."
-	DccWidgets.note(gaps,
-		"Border line width and style. The faction "
-		+ "wash has no outline at all -- it is a per-cell "
-		+ "fill and nothing traces its edge -- and the province line that does "
-		+ "exist (build_province_boundary_texture) is one cell wide in one "
-		+ "hard-coded ink tone, with no argument for either. Claim hatching and "
-		+ "the influence gradient are NOT in that state: both are real and both "
-		+ "are drawn, as the Contested borders view above. What they lack is a "
-		+ "styling control and a legend inside this category, which is a "
-		+ "different kind of gap from a missing quantity. Fill opacity and "
-		+ "identity colour, above, are the two that already have one.")
-	DccWidgets.note(gaps,
-		"Per-class colour, casing, dash pattern and route glow "
-		+ "Width and opacity under Ways are the two "
-		+ "controls the reference ships and they act on the whole layer; the "
-		+ "five per-type styles under them are fixed, and making "
-		+ "one editable means a style record keyed by way type for the overlay "
-		+ "to read instead of its own WAY_STYLE constant.")
-
-
-## Layer surfaces the reference had, or the design asks for, that this shell
-## genuinely does not carry -- stated rather than left to be inferred from
-## their absence, per `menus.gd`'s own honesty rule.
-func _build_layer_gaps(parent: Control) -> void:
-	var sec := DccWidgets.section(parent, "Not built")
-	## **This note said the opposite until 2026-09-03**, and the reason it gave
-	## was wrong about the renderer as well as stale: it claimed terrain,
-	## hillshade and colour relief were "composited into one raster by render.rs
-	## before it crosses the boundary, so there are no separable outputs to order
-	## or blend". Both composites already existed inside `land_color`, hardcoded
-	## -- a normal-over lerp and a multiply -- and `render::LayerStack` moved the
-	## operator and the slot out of source and into data. Opacity, blend mode and
-	## order are live for those three above. What is still missing is the *other*
-	## thirteen rows of v3's stack, and they are missing for a different reason.
-	##
-	## **"Those three" is two at the shipped default** (2026-09-06): Colour
-	## relief's row folds to its name and its state while `ramp_strength` is
-	## `0.0`, because `LayerStack::composite` skips the layer and controls over
-	## it move no pixel -- measured at 0 bytes across three seeds. The note below
-	## says three because three is what the *stack* carries; the sentence added
-	## to it is what the reader sees when they look.
-	DccWidgets.note(sec,
-		"Per-layer opacity, blend mode and order are "
-		+ "live for the terrain raster's three categories -- the stack above. "
-		+ "Colour relief's row is folded to a name and a state until its ramp has "
-		+ "a strength, because the renderer skips that layer while it contributes "
-		+ "nothing; the Colour relief slider under Colours brings the "
-		+ "row's controls back. "
-		+ "They are not live for the rest of the design's layer list, and that is "
-		+ "a different problem, not the same one half-finished: Water is a sibling "
-		+ "of Terrain rather than one of its children (sea colour folds its own "
-		+ "shade in and has no ramp at all), the design's fourth child "
-		+ "\"Hand-drawn hillshade\" is the Painter block and is already switchable "
-		+ "under Style, and the annotation and civilisation rows are separate "
-		+ "overlay passes drawn after the raster, with a visibility switch each "
-		+ "and no slot in it to order. Per-layer zoom range and the picking/clip "
-		+ "switches rest on that second separation, not on the one that landed.")
-	DccWidgets.note(sec,
-		"Show rivers in biome view (#showRivers) and Rivers as ways are one switch "
-		+ "here: the Rivers row under Layers. Since the owner's 2026-09-22 ruling a "
-		+ "generated world's rivers are drawn only as smoothed vector strokes over "
-		+ "WorldGen.get_rivers(min_order) -- lake-coloured, with the channel's own "
-		+ "width on the ground -- and nothing river-shaped is baked into the "
-		+ "terrain texture. A loaded save still shows its one-cell raster rivers, "
-		+ "because its format carries no channel network to draw.")
-	## Corrected 2026-09-24 (ALIGNMENT_AUDIT Part 2 B12). The reference's
-	## `#sharpBiomes` is a RENDER toggle (`state.viz.sharpBiomes`, default
-	## true, v2.11 7755), not a classification dial; this port applies its
-	## "on" state unconditionally -- `render.rs::bio_jitter`, called from
-	## `land_color` with no switch.
-	DccWidgets.note(sec,
-		"Sharper ecotones (finer biome detail) is always on here, as it is by "
-		+ "default in the reference -- the map breaks up biome edges with fine "
-		+ "noise -- but there is no switch to turn it off.")
-	## ◄ Visibility / zoom's own `§ Partly built`: Ruling L folds that
-	## category into Layers (L321-322), and its gap notes are about per-layer
-	## zoom ranges and the declutter budget -- both statements about the layer
-	## stack this category now holds, so they come with it rather than being
-	## dropped with the category name.
-	var gaps := DccWidgets.section(parent, "Partly built")
-	DccWidgets.note(gaps,
-		"The zoom ladder exists for the two layers the reference ships one for: "
-		+ "ways drop by type below their CIV_LOD_ROAD threshold (Feature "
-		+ "style ▸ Ways), and a town's drawn layout crossfades in over a 24-10 km "
-		+ "span. Neither is a *user* range, and the other fourteen layers v3 "
-		+ "lists have none at all -- a per-layer "
-		+ "zoom range needs each of those layers to be a stack row, which the "
-		+ "overlay passes are not. Per-layer ordering exists for the terrain raster's three "
-		+ "categories (Layers - Terrain raster) and does not reach them.")
-	DccWidgets.note(gaps,
-		"Declutter budget  ·  still not built\n"
-		+ "Collision itself IS resolved -- this note claimed otherwise until "
-		+ "2026-09-03, on the day the culler landed. Labels are culled against each "
-		+ "other, and the labelling pass "
-		+ "reports its own drawn/culled counts above, and the icon placement pass's "
-		+ "'avoid label boxes' rule suppresses a glyph that lands on a label's box "
-		+ "using that same culler. What is not built is a BUDGET: a cap on how much "
-		+ "annotation a given zoom may spend. That needs a per-layer zoom range to "
-		+ "spend it over, and that needs the annotation overlays to be stack rows -- "
-		+ "which the raster stack does not do.\n"
-		+ "Two ladders do exist, both ported: way types by CIV_LOD_ROAD, and the "
-		+ "24-10 km urban-layout crossfade.")
-	## Population-density clause corrected 2026-09-24 (ALIGNMENT_AUDIT Part 2
-	## B12) to agree with `layers_popover.gd`'s `GAP_LAYERS["popdensity"]`:
-	## `estimate_regional_density_km2` builds the per-cell field inside
-	## `civ_regional_population()` and integrates it to one total. Trade
-	## influence: no such field in cartalith-civ (`territory_influence` is
-	## political, not trade).
-	DccWidgets.note(gaps,
-		"Population density, political control as a *choropleth*, and trade "
-		+ "influence: control is a real debug view above. Population density is "
-		+ "estimated cell by cell but only its world total is kept, so there is "
-		+ "nothing to draw yet. No trade-influence field is computed at all.")
+	contested.tooltip_text = "Shows where a rival faction is almost as close as the owner. Safe land keeps a faint owner colour, frontiers are hatched in the rival's colour."
 
 
 # ===========================================================================
@@ -1472,9 +1348,9 @@ func _refresh_trade_load_row(available: bool) -> void:
 		if _trade_load_toggle.button_pressed:
 			_trade_load_toggle.button_pressed = false
 			app.viewport.overlay.set_show_trade_load(false)
-		_trade_load_toggle.tooltip_text = ("No trade match has been run on this world. "
-			+ "Civilization ▸ Economy ▸ Trade flows ▸ Match trade flows produces the per-way volume this "
-			+ "draws; it is computed on demand and held nowhere, so a generate clears it.")
+		_trade_load_toggle.tooltip_text = ("Trade has not been worked out for this world. "
+			+ "Run CIVIL ▸ Economy ▸ Trade flows ▸ Match trade flows first, and again after "
+			+ "you generate the world.")
 
 
 ## Resets everything that described the previous world: forwards the event to the
@@ -1697,7 +1573,7 @@ func _build_icon_brush_controls(row: HBoxContainer) -> void:
 		_icon_brush_on = on
 		_arm_icon_from_ui()
 		app.set_tool_options(_build_icon_tool_options_row),
-		"Density brush (_carIconBrushStamp): drag to paint a blue-noise stand of the armed icon instead of stamping one per click. Unlike click-placement it never paints into water, and each icon takes its own size from the slot's scatter rule rather than the Scale dial.")
+		"Drag to scatter many icons of the chosen kind instead of one per click. It never paints on water, and the icons vary in size by themselves.")
 	if not _icon_brush_on:
 		return
 	DccWidgets.slider(row, "Radius", ICON_BRUSH_R_MIN, ICON_BRUSH_R_MAX, 1.0,
@@ -1905,16 +1781,10 @@ func _build_icon_panel(parent: Control) -> void:
 		_rebuild_icon_panel())
 	DccWidgets.as_command(_icon_clear_btn, "clear_all_icons", "Clear all icons")
 	DccWidgets.note(sec,
-		"Arm the Icon tool above, then click the map to stamp it. Family, "
-		+ "variant, scale, rotation and jitter live in the tool options bar "
-		+ "while Icon is armed. Placing an icon selects it and shows its own "
-		+ "on-canvas resize handle -- drag it to rescale in place; delete and "
-		+ "re-place to change family/slot.\n"
-		+ "Brush, in the same bar, switches click-to-stamp for drag-to-paint: "
-		+ "a stand of the armed icon scattered under the pointer, thinned to a "
-		+ "minimum separation and never painted into water. Painting does not "
-		+ "select, and while the brush is on the resize handle is out of reach "
-		+ "-- switch it off to get the handle back.")
+		"Arm the Icon tool above, then click the map to place an icon. Kind, size, rotation and " +
+		"variation are in the tool bar. Drag the handle of a placed icon to resize it; to change its " +
+		"kind, delete it and place another.\nBrush, in the same bar, lets you drag to scatter icons. " +
+		"It never paints on water. Switch it off to resize icons again.")
 
 
 ## `GUI_GAP_REGISTER.md` **CA-20**: `DCC_SHELL_SPEC.md` §4.5.5 asks for "counts
@@ -1933,7 +1803,7 @@ static func _set_clear_state(btn: Button, noun: String, n: int, why: String) -> 
 		return
 	btn.text = "Clear all %s" % noun if n == 0 else "Clear all %s (%d)" % [noun, n]
 	btn.disabled = n == 0
-	btn.tooltip_text = why if n == 0 else "Removes all %d placed %s. Not undoable." % [n, noun]
+	btn.tooltip_text = why if n == 0 else "Removes all %d placed %s. Edit ▸ Undo brings them back." % [n, noun]
 
 
 ## Redraws the placed-icon rows from `bridge.icon_list()` and updates the
@@ -1947,8 +1817,7 @@ func _rebuild_icon_panel() -> void:
 		child.queue_free()
 	var list: Array = bridge.icon_list()
 	_set_clear_state(_icon_clear_btn, "icons", list.size(),
-		"No icons placed yet -- arm the Icon tool above and click the map. "
-		+ "There is nothing to clear.")
+		"No icons placed yet: arm the Icon tool above and click the map.")
 	if list.is_empty():
 		_icon_list_body.add_child(DccTheme.label("none placed", "text_ghost", DccTheme.FS_MICRO))
 	## Read once, not per row: the fallback for an older cdylib whose
@@ -3248,14 +3117,8 @@ func _build_label_classes(parent: Control) -> void:
 	## true: `Apply to the N labels...` in the role defaults below is the only
 	## thing that writes a role's size onto one, and a user has to press it.
 	DccWidgets.note(sec,
-		"The engine places these. Continent, province, settlement, lake and "
-		+ "landmark names are generated from the world's own features and styled "
-		+ "per class; press a row to edit that role. The first number is what "
-		+ "the last generated run drew, the second is how many labels you placed "
-		+ "in that role. Moving a dial re-runs the pass when you let go of it. "
-		+ "Region labels you place by hand are the section below and are never "
-		+ "replaced by a run -- they take their class's halo and tracking, and "
-		+ "keep their own size, font and colour.")
+		"The app places these names; press a row to change that kind. The first number is how many " +
+		"are drawn, the second how many you placed yourself. Your own labels are listed below.")
 
 	## Ruling AZ. Built once, hidden until `_refresh_label_gen_cue()` has
 	## something to say -- exactly the shape `_build_icon_placement()`'s own
@@ -3273,7 +3136,7 @@ func _build_label_classes(parent: Control) -> void:
 	_label_gen_cue_btn = DccWidgets.action(_label_gen_cue, "Generate labels",
 		_regenerate_labels, true)
 	DccWidgets.as_command(_label_gen_cue_btn, "generate_labels", "Generate labels")
-	_label_gen_cue_btn.tooltip_text = "Runs the labelling pass now, over the world as it stands -- the same pass a class dial's release already re-runs."
+	_label_gen_cue_btn.tooltip_text = "Places all names again."
 
 	var rows := DccWidgets.group(sec, "Classes", true)
 	## The two count columns' own heading, at the widths the cells below use
@@ -3455,13 +3318,13 @@ func _build_label_classes(parent: Control) -> void:
 	_label_class_fields = [
 		_label_class_dial(fields, "size", "size", _label_range(table, "size_range", LABEL_SIZE_RANGE),
 			1.0, float(cl0.get("size", 13.0)), " px",
-			"The size the generated pass draws this role at, and the base a NEW hand-placed label of this role is created at. Labels already placed keep their own size until you apply it below. Released, not dragged: letting go re-runs the labelling pass."),
+			"The size of these labels, and of new ones you place. Labels you already placed keep theirs until you press Apply below."),
 		_label_class_dial(fields, "halo", "halo", _label_range(table, "halo_range", LABEL_HALO_RANGE),
 			0.1, float(cl0.get("halo", 1.5)), " px",
-			"The outline every label of this role is stroked with, generated or hand-placed -- it is what keeps a name legible over terrain. Released, not dragged: letting go re-runs the labelling pass."),
+			"The outline around these labels, which keeps them readable."),
 		_label_class_dial(fields, "tracking", "tracking", _label_range(table, "tracking_range", LABEL_TRACK_RANGE),
 			0.01, float(cl0.get("tracking", 0.06)), " em",
-			"Letter spacing for every label of this role, generated or hand-placed. Released, not dragged: letting go re-runs the labelling pass."),
+			"The space between the letters of these labels."),
 	]
 
 	## `hLabColl` / `labCollNote` (`parts.js:387`-`:389`). **Live.** The pass
@@ -3472,7 +3335,7 @@ func _build_label_classes(parent: Control) -> void:
 		func(on: bool):
 			_label_cull = on
 			_regenerate_labels(),
-		"On, a label whose box lands on one already placed is suppressed and counted below. Off, every candidate is drawn and names overlap.")
+		"On: a label that would overlap another is left out, and counted below. Off: all labels are drawn, also over each other.")
 	## Two sentences, and the second one is the one that has to be there.
 	##
 	## Boxes are ESTIMATED. The engine has no font -- glyph advances belong to
@@ -3484,13 +3347,10 @@ func _build_label_classes(parent: Control) -> void:
 	## glyphs wider than the mean can still touch its neighbour. Saying so is
 	## cheaper than a user discovering it and concluding the toggle is broken.
 	DccWidgets.note(fields,
-		"Suppression is by rank: within a class the heavier feature keeps its "
-		+ "name, and a bigger class wins over a smaller one under it. Labels "
-		+ "you placed by hand are never suppressed -- they take space from the "
-		+ "pass, not the other way round.\n"
-		+ "Boxes are estimated from this font's average glyph width, not "
-		+ "measured per name, so an unusually wide name can still touch its "
-		+ "neighbour.")
+		"Where two names would overlap, the more important one stays. "
+		+ "Labels you placed by hand always stay.\n"
+		+ "The width of a name is an estimate, so a very wide name can still "
+		+ "touch the one next to it.")
 
 	## -- Role defaults, and the four type fields that are not here -----------
 	##
@@ -3511,20 +3371,16 @@ func _build_label_classes(parent: Control) -> void:
 	## field to hold the value, and no renderer that would read one.
 	var defaults := DccWidgets.group(sec, "Role defaults", true)
 	DccWidgets.note(defaults,
-		"These are the role's own defaults for the labels you place by hand. A "
-		+ "new label takes them at the moment it is created; labels already on "
-		+ "the map keep whatever they have until you press Apply, which says "
-		+ "how many it will change. Nothing here rewrites a size you set "
-		+ "yourself without being asked. The base size is the size dial above, "
-		+ "so the role's generated names and its new hand-placed ones start at "
-		+ "the same figure.")
+		"For the labels you place by hand. A new label starts with these; labels already on the map "
+		+ "stay as they are until you press Apply, which says how many it will change. "
+		+ "The size is the one set above.")
 	_label_role_mode = DccWidgets.choice(defaults, "Size mode",
 		["Fixed", "Zoom with map"], 0 if _label_role_size_mode.get(_label_class, LABEL_NEW_SIZE_MODE) == "fixed" else 1,
 		func(i: int):
 			_label_role_size_mode[_label_class] = "fixed" if i == 0 else "zoom"
 			_push_generated_size_mode_override()
 			_refresh_label_role_controls(),
-		"Fixed holds a constant on-screen size as you zoom; Zoom with map grows and shrinks with the terrain. Two things happen when you change this: it becomes the base for any NEW hand-placed label of this role (existing ones keep theirs until you press Apply below), and it takes effect immediately on the generated pass's OWN labels of this role -- no Apply needed for those, since a generated label is redrawn from this role's own settings on every run.")
+		"Fixed keeps the label the same size on screen while you zoom; Zoom with map makes it grow with the map. Labels the app placed change at once. New labels of this role get it too; labels you placed keep theirs until you press Apply below.")
 	## `italic` is a real attribute and is deliberately not a dial: the water
 	## row is the only spec that carries it (`parts.js:363`), and
 	## `set_field(\"italic\", ...)` returns `None` with a Rust test pinning that
@@ -3542,12 +3398,10 @@ func _build_label_classes(parent: Control) -> void:
 	## per-label font choice lives on the label's own edit form
 	## (`map_overlay.gd::_label_font_for()`), not here.
 	## LM-3: a category's font, colour, case and italic live in the Label manager's Style (per world, one resolver in Rust);
-	## the two dead rows that stood here are its pointer now. Weight stays dead: no field holds one.
+	## the two dead rows that stood here are its pointer now.
 	var to_style := DccWidgets.action(defaults, "Font, colour and case: Label manager",
 		func() -> void: app.open_label_manager("style"))
-	to_style.tooltip_text = "Opens the Label manager on its Style column, where each label category (and all labels) takes a font, colour, case, size, halo and spacing."
-	_dead_text_row(defaults, "Weight",
-		"No weight field on LabelTypography or MapLabel, and every loaded face this picker offers has no weight axis to select from.")
+	to_style.tooltip_text = "Opens the Label manager, where every kind of label has its font, colour, case, size and spacing."
 	_sync_label_class()
 
 
@@ -3680,7 +3534,7 @@ func _refresh_label_class_row(key: String) -> void:
 	if not _label_gen_ran:
 		count_l.text = "--"
 		count_l.add_theme_color_override("font_color", DccTheme.c("text_ghost"))
-		count_l.tooltip_text = "The labelling pass has not run over this world yet. Generate or open a world, or move a dial, and this becomes a count."
+		count_l.tooltip_text = "No labels have been placed on this world yet."
 		return
 	var c: Dictionary = _label_class_counts.get(key, {})
 	var drawn := int(c.get("drawn", 0))
@@ -3795,14 +3649,14 @@ func _refresh_label_role_controls() -> void:
 		_label_role_mode.selected = 0 if mode == "fixed" else 1
 	if _label_role_italic != null and is_instance_valid(_label_role_italic):
 		var italic := bool(spec.get("italic", false))
-		_label_role_italic.text = "italic: %s — set by the class spec, not editable" \
+		_label_role_italic.text = "italic: %s (fixed for this kind of label)" \
 			% ("on" if italic else "off")
 	var t: Dictionary = _label_role_tally.get(_label_class, {})
 	var placed := int(t.get("placed", 0))
 	var matching := int(t.get("matching", 0))
 	if _label_role_line != null and is_instance_valid(_label_role_line):
 		if not _label_role_binding:
-			_label_role_line.text = "This build cannot report which role a placed label is in."
+			_label_role_line.text = "The role of a placed label is not available in this version of Cartalith."
 		elif placed == 0:
 			_label_role_line.text = "No labels placed in %s yet." % name_s
 		else:
@@ -3845,36 +3699,6 @@ func _apply_role_defaults_to_labels() -> void:
 	_update_label_handles_overlay()
 	_rebuild_label_panel()
 
-
-## One role-level type field the engine has nowhere to put. A row with an em
-## dash where the control would be, its reason on the row, dimmed the same way
-## `_dead_slider()` dims an inert dial.
-##
-## A dash rather than a plausible default: `MISTAKES.md`'s first rule is never
-## to encode "no value" as a value, and a family box reading `Georgia` would
-## name a family the renderer never asks for.
-func _dead_text_row(parent: Control, label_text: String, why: String) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	row.custom_minimum_size.y = DccTheme.role_px("row_min_h") if DccTheme.is_tablet() else 24
-	row.tooltip_text = why
-	var fs := DccTheme.role_px("fs_prose") if DccTheme.is_tablet() else DccTheme.FS_SMALL
-	var l := DccTheme.label(label_text, "text_secondary", fs)
-	l.custom_minimum_size.x = DccWidgets.ROW_LABEL_W
-	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  ## an ellipsis, not a hard cut (OUTSTANDING "Dock labels", 2026-11-23)
-	l.tooltip_text = l.text
-	l.mouse_filter = Control.MOUSE_FILTER_PASS
-	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	row.add_child(l)
-	row.add_child(DccTheme.spacer())
-	var dash := DccTheme.mono_label("--", "text_ghost",
-		DccTheme.role_px("fs_readout") if DccTheme.is_tablet() else DccTheme.FS_SMALL)
-	dash.custom_minimum_size.x = DccWidgets.ROW_VALUE_W
-	dash.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.add_child(dash)
-	parent.add_child(row)
-	_mark_inert(row)
-	return row
 
 
 ## Push the five specs to the engine, run the pass, and repaint what it said.
@@ -4082,20 +3906,12 @@ func _build_icon_placement(parent: Control) -> void:
 		## to the design figures this block used to print: a number nobody can
 		## check is worse than no number.
 		DccWidgets.note(sec,
-			"Generated icon placement is not available in this version of Cartalith, "
-			+ "so the controls below are "
-			+ "drawn inert. Rebuild the extension to use it.")
+			"This version of the app cannot place icons by itself, "
+			+ "so the controls below do nothing. An update may add it.")
 	else:
 		DccWidgets.note(sec,
-			"Places a whole family at once: the engine picks the cells, then "
-			+ "thins what it picked against the rules below. Each family draws "
-			+ "from its own source -- PLACES from the settlements, TREES from "
-			+ "the biome scatter rules, SEA MARKS from a sweep of the water, "
-			+ "pin from the landmarks -- so a family with no source in this "
-			+ "world places nothing and says so. Generated icons join the same "
-			+ "list hand-placed ones are in: select, resize and delete them the "
-			+ "same way, and Clear all removes both. Running it twice over one "
-			+ "world places nothing the second time.")
+			"Places a whole kind of icon at once, by the rules below: places at settlements, trees by " +
+			"biome, sea marks on the water, pins at landmarks. Edit ▸ Undo takes them back.")
 
 	var fam := DccWidgets.group(sec, "Family", true)
 	## Tablet: a wrapping flow instead of one line. Four chips (PLACES, TREES, SEA MARKS,
@@ -4136,7 +3952,7 @@ func _build_icon_placement(parent: Control) -> void:
 	else:
 		DccWidgets.dock_slider(fam, "icon scale", ICON_SCALE_RANGE.x, ICON_SCALE_RANGE.y, 0.01,
 			_icon_gen_scale, "×", func(v: float): _icon_gen_scale = v,
-			"Per-instance size of every icon this pass places, clamped to the same bounds a hand-placed icon uses.")
+			"The size of every icon placed here, within the same limits as an icon you place by hand.")
 		## **Cells, not pixels.** `parts.js:392`'s inverse map is `p*40` with no
 		## unit stated; the engine measures spacing in grid cells, because that
 		## is the frame an icon's own x/y and its box are in and it is the only
@@ -4151,13 +3967,13 @@ func _build_icon_placement(parent: Control) -> void:
 	var rules := DccWidgets.group(sec, "Placement rules", true)
 	var rule_specs: Array = [
 		["avoid label boxes", _icon_gen_avoid_labels,
-			"On, an icon whose glyph lands on a label's box is suppressed and counted. Measured with the same culler the labelling pass uses, against every label on the map, generated or hand-placed.",
+			"On: an icon that would overlap a label is left out, and counted.",
 			func(on: bool): _icon_gen_avoid_labels = on],
 		["enforce min spacing", _icon_gen_enforce_spacing,
-			"On, the run is thinned to the minimum spacing above. Off, icons are still kept from overlapping each other's own glyph -- what this adds is the slider.",
+			"On: icons keep the distance set above. Off: they only keep from overlapping.",
 			func(on: bool): _icon_gen_enforce_spacing = on],
 		["snap sea marks to coast", _icon_gen_snap_coast,
-			"On, every SEA MARKS glyph is pulled to the nearest coast cell -- water with land against it -- and one with no coast in reach is dropped rather than left in open sea. Applies to SEA MARKS only; the other three families are never moved.",
+			"On: sea marks move to the nearest coast, and those without a coast nearby are left out. Only for sea marks.",
 			func(on: bool): _icon_gen_snap_coast = on],
 	]
 	for r in rule_specs:
@@ -4279,7 +4095,7 @@ static func _mark_inert(node: Control) -> void:
 ## it answers the question.
 func _dead_slider(parent: Control, label_text: String, range_: Vector2, step: float,
 		value: float, unit: String) -> Dictionary:
-	var why := "Not bound -- see the note at the top of this section. Drawn at the design's own default and range."
+	var why := "Not available in this version of Cartalith."
 	var d := DccWidgets.dock_slider(parent, label_text, range_.x, range_.y, step, value, unit,
 		func(_v: float): pass, why)
 	var s: HSlider = d["slider"]
@@ -4337,17 +4153,15 @@ func _rebuild_label_panel() -> void:
 		child.queue_free()
 	var list: Array = bridge.label_list()
 	_set_clear_state(_label_clear_btn, "labels", list.size(),
-		"No region labels placed yet -- arm Label (L) in TOOLS above and click "
-		+ "empty ground. There is nothing to clear.")
+		"No region labels placed yet: arm Label (L) above and click the map.")
 	if list.is_empty():
 		## An empty state that says how to leave it, the same way Logistics'
 		## own "No committed routes yet -- draw one with the Route tool above"
 		## does (`infrastructure_workspace.gd`). "none placed" was true and
 		## useless: it named the absence without naming the tool that ends it.
 		DccWidgets.note(_label_list_body,
-			"None yet -- arm Label (L) in TOOLS above, then click empty ground " +
-			"and type the region's name. Drag its handles to size, rotate and " +
-			"arc it.")
+			"None yet. Arm Label (L) above, click the map and type the name. Drag the handles to size, " +
+			"turn and bend it.")
 	for entry in list:
 		var d: Dictionary = entry
 		var idx: int = int(d.get("index", -1))
@@ -4666,7 +4480,7 @@ func _rebuild_label_edit_form() -> void:
 						## `_label_font_for()` actually draws it as.
 	DccWidgets.choice(_label_edit_body, "Font", LABEL_FONT_CHOICE_LABELS, font_idx,
 		func(i: int): _apply_label_field(idx, "font", LABEL_FONT_CHOICE_VALUES[i]),
-		"The bundled faces a label can be drawn in. Default is the shell's own theme face (Fira Sans).")
+		"The fonts a label can use. Default is the font of the app (Fira Sans).")
 
 	var color_row := HBoxContainer.new()
 	color_row.add_theme_constant_override("separation", 8)
@@ -4692,12 +4506,7 @@ func _rebuild_label_edit_form() -> void:
 	_label_edit_body.add_child(color_row)
 
 	DccWidgets.note(_label_edit_body,
-		"Font now renders (since 2026-09-21): the engine still stores whatever "
-		+ "string this picker writes, and map_overlay.gd draws it in that real "
-		+ "face. Letter-spacing is not per label: it belongs to the class, in "
-		+ "the section above, and this label takes its class's value. Anchor "
-		+ "is still not stored on a label (it is listed as \"Not "
-		+ "modelled\") and is not exposed here.")
+		"Letter spacing is set for the whole kind of label, in the section above.")
 
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 6)

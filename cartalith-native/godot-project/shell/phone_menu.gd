@@ -1638,10 +1638,8 @@ func _fill_status(body: VBoxContainer) -> void:
 				else _value_row(String(entry[0]), String(entry[1])))
 		if _can_recompute_stale():
 			_add(body, _row("Recompute stale stages",
-				"Re-runs only the stages the graph reports stale. The civilisation "
-					+ "layer is deliberately not cascaded per edit, so \"civ\" usually "
-					+ "stays -- the Civilization dock's Recompute civilisation is "
-					+ "the one that clears it.",
+				"Works out again only the parts of the world that are out of date. Settlements and "
+					+ "factions are not among them: CIVIL ▸ Settlements ▸ Recompute civilisation does those.",
 				null, null, _go_recompute_stale, false))
 
 ## CQ-6 (`CUSTOM_QUICK_BAR_SCOPE.md` s.3.2, Ruling DH Q9): the MORE root's `Quick` section, FIRST in the list
@@ -1947,74 +1945,49 @@ func _glyph(ch: String) -> Label:
 ##
 ## Every row below names the symbol it was checked at, in its second line, so
 ## the next reader can re-check it rather than believing this list.
-## Each entry's third field is a plain confirmation line; the exact code
-## location it was checked against is noted in the comment above that entry,
-## for a future engineer re-verifying this list, not for the on-screen text.
+## `[name, what it does]`.
 const GESTURES: Array = [
 	## Checked at `viewport_host.gd`'s `_touch_motion()` (the `_TP_CANDIDATE` branch: a drag past
 	## `map_overlay.gd::TOUCH_SLOP` with Inspect or a placing tool pans) and `_input()`'s latch branch (with a drawing
 	## tool armed, one finger draws and the latch hands it to the map). MS-5.
 	["Drag", "Pans the map with Inspect or a placing tool. With a drawing tool armed one "
-		+ "finger draws, and the hand button gives it to the map.",
-		"Confirmed in this build."],
+		+ "finger draws, and the hand button gives it to the map."],
 	## Checked at `viewport_host.gd`'s `_touch_press()` / `_touch_release()` / `_double_tap_zoom()` (MS-5):
 	## x1.7 about the finger over 240 ms, on with Inspect or the hand button, off with a placing or drawing tool.
 	["Double-tap", "Zooms in about the finger. On with Inspect, or with a drawing tool while "
-		+ "the hand button is on; off with a placing tool, where a tap places.",
-		"Confirmed in this build."],
+		+ "the hand button is on; off with a placing tool, where a tap places."],
 	## Checked at `viewport_host.gd`'s `_touch_motion()` `_TP_THUMB` branch (MS-5, Ruling EB item 3).
 	["Double-tap, hold, slide", "Zooms about the finger with one thumb: slide down to zoom in, "
-		+ "up to zoom out. Lift to stop. The held press opens no card.",
-		"Confirmed in this build."],
+		+ "up to zoom out. Lift to stop. The held press opens no card."],
 	## Checked at `viewport_host.gd`'s `InputEventMagnifyGesture` handling.
-	["Pinch", "Zooms at the pinch centre.",
-		"Confirmed in this build."],
+	["Pinch", "Zooms at the pinch centre."],
 	## Checked at `viewport_host.gd`'s `InputEventPanGesture` handling;
 	## nothing rotates the view.
-	["Two fingers", "Pans. This build has no map rotation.",
-		"Confirmed in this build."],
+	["Two fingers", "Moves the map. The map cannot be turned."],
 	## Checked at `map_overlay.gd`'s `_TOUCH_HOLD_MS` (500) -> `context_requested`
 	## -> `context_broker.gd` -> `civilization_workspace.gd::context_actions()`.
 	["Press and hold", "Opens the map menu: edit, move the viewer, delete, drop a "
-		+ "settlement here, or read the terrain here.",
-		"Confirmed in this build."],
+		+ "settlement here, or read the terrain here."],
 	## Checked at `dcc_shell.gd`'s `_on_phone_sheet_grab_input()` /
 	## `_set_phone_detent()`.
-	["Sheet handle", "Drags the sheet between peek, half and full.",
-		"Confirmed in this build."],
+	["Sheet handle", "Drags the sheet between peek, half and full."],
 	## Checked at `dcc_shell.gd`'s `_pick_phone_tab()`.
 	["Tab re-tap", "Collapses the sheet to peek. It does not close: the sheet is "
-		+ "the tool options bar and has no closed state on desktop or tablet.",
-		"Confirmed in this build."],
+		+ "the tool options bar and has no closed state on desktop or tablet."],
 	## Checked at `dcc_shell.gd`'s `PHONE_UNDO_HOLD_SEC` (0.45) -> the
 	## `undo_ledger()` popover.
-	["Undo chip", "Tap undoes one step; hold opens the step history.",
-		"Confirmed in this build."],
+	["Undo chip", "Tap undoes one step; hold opens the step history."],
 	## Checked at `dcc_shell.gd`'s `_phone_back()`, and `PhoneMenu.go_back()`.
-	["Back", "Leaves a sheet, then this screen, then the overlay — never the app. "
-		+ "Android's edge swipe and the hardware key are the same gesture.",
-		"Confirmed in this build."],
+	["Back", "Closes a sheet, then this screen, then the overlay. With nothing left to close it leaves " +
+		"the app; it asks first when a world is open. Android's edge swipe does the same."],
 ]
 
-## The §6.6 row this build does not have. Drawn, with the true reason,
-## rather than dropped: a gesture reference that silently omits one of the nine
-## a user may have read about elsewhere teaches them the list is complete.
-const GESTURES_ABSENT: Array = [
-	["Edge-swipe inspector", "No inspector drawer is bound to an edge swipe. The "
-		+ "right dock is a sheet reached from the bottom bar, and the only edge "
-		+ "swipe this shell reads is Android's back gesture, listed above."],
-]
-
-## The gestures reference screen: one read-only row per `GESTURES` entry, then the
-## `GESTURES_ABSENT` rows as missing, then a note that each row names the symbol it was
-## checked at. Prose about behaviour, so it can go stale; it triggers nothing.
+## The gestures reference screen: one read-only row per `GESTURES` entry. Prose about behaviour, so it can go stale; it
+## triggers nothing.
 func _fill_gestures(body: VBoxContainer) -> void:
 	for g in GESTURES:
 		_add(body, _row(String(g[0]), String(g[1]),
 			null, null, Callable(), false))
-	_head(body, "Not available")
-	for g in GESTURES_ABSENT:
-		_add(body, _missing_row(String(g[0]), String(g[1])))
 
 
 ## The live status rows, as `[label, value, wraps]`.

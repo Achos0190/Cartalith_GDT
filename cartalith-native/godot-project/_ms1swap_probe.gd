@@ -110,6 +110,7 @@ func _hint() -> String:
 	return String(_app.status_slot_text("hint"))
 
 func _ready() -> void:
+	DccWidgets.bake_offered = true  ## this probe covers the hidden bake controls (Ruling LC item 42)
 	_engine_ms = Time.get_ticks_msec()
 	var wd := Timer.new()
 	wd.wait_time = 400.0

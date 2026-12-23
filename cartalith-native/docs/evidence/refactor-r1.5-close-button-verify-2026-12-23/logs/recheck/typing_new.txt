@@ -1,0 +1,40 @@
+cbr-typing_desktop_new: PASS exit=0 wall=61s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS typing town: typed, focus on LineEdit 'SevjunianaZyx'
+  MEAS typing town: after Ctrl+S saved=true focus on nothing
+  MEAS typing town: went on typing: focus on nothing, caret was -1, towns 220 -> 220
+  MEAS typing town: keys that reached the shell | input:InputEventKey=13 shortcut:InputEventKey=13 unhandled:InputEventKey=9 unhandled_key=10
+  MEAS typing town: shell CHANGED
+     from zoom=0.9317 cam=(32.0, 25.0) pan=false tool=inspect L=false R=false ring=false win=
+     to   zoom=0.9317 cam=(32.0, 24.0) pan=false tool=measure L=false R=false ring=true win=Delete place?
+  MEAS typing town: engine has 'SevjunianaZyx'
+  MEAS typing label: no field here
+  MEAS typing conflict: typed, focus on LineEdit 'Mylabel warZyx'
+  MEAS typing conflict: after Ctrl+S saved=true focus on nothing
+  MEAS typing conflict: went on typing: focus on nothing, caret was -1, towns 220 -> 220
+  MEAS typing conflict: keys that reached the shell | input:InputEventKey=16 shortcut:InputEventKey=16 unhandled:InputEventKey=11 unhandled_key=13
+  MEAS typing conflict: shell CHANGED
+     from zoom=0.9317 cam=(32.0, 25.0) pan=false tool=measure L=false R=false ring=false win=
+     to   zoom=0.9317 cam=(32.0, 25.0) pan=false tool=measure L=false R=false ring=true win=
+  RESULT PASS  checks=1 fails=0 
+   ended 1798004879.4 library pictures on disk 0
+cbr-typing_tablet_new: PASS exit=0 wall=61s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS typing town: typed, focus on LineEdit 'SevjunianaZyx'
+  MEAS typing town: after Ctrl+S saved=true focus on nothing
+  MEAS typing town: went on typing: focus on nothing, caret was -1, towns 220 -> 220
+  MEAS typing town: keys that reached the shell | input:InputEventKey=13 shortcut:InputEventKey=13 unhandled:InputEventKey=9 unhandled_key=10
+  MEAS typing town: shell CHANGED
+     from zoom=1.1137 cam=(-34.0, -31.0) pan=false tool=inspect L=false R=false ring=false win=
+     to   zoom=1.1137 cam=(-34.0, -29.0) pan=false tool=measure L=false R=false ring=true win=Delete place?
+  MEAS typing town: engine has 'SevjunianaZyx'
+  MEAS typing label: no field here
+  MEAS typing conflict: typed, focus on LineEdit 'Mylabel warZyx'
+  MEAS typing conflict: after Ctrl+S saved=true focus on nothing
+  MEAS typing conflict: went on typing: focus on nothing, caret was -1, towns 220 -> 220
+  MEAS typing conflict: keys that reached the shell | input:InputEventKey=16 shortcut:InputEventKey=16 unhandled:InputEventKey=11 unhandled_key=13
+  MEAS typing conflict: shell CHANGED
+     from zoom=1.1137 cam=(-34.0, -31.0) pan=false tool=measure L=false R=false ring=false win=
+     to   zoom=1.1137 cam=(-34.0, -31.0) pan=false tool=measure L=false R=false ring=true win=
+  RESULT PASS  checks=1 fails=0 
+   ended 1798004940.4 library pictures on disk 0

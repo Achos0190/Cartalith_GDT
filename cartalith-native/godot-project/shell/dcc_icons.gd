@@ -66,6 +66,10 @@ const PATHS := {
 	## stroke, round joins): a shackle arc over a rounded body with a keyhole stem. Distinct from SYMBOLS' text "locked".
 	"lock": '<path d="M5 7.2 V5.2 C5 3.4 6.3 2.2 8 2.2 C9.7 2.2 11 3.4 11 5.2 V7.2"/><rect x="3.4" y="7.2" width="9.2" height="6.8" rx="1.2"/><path d="M8 9.8 V11.4"/>',
 	"dice": '<rect x="2.4" y="2.4" width="11.2" height="11.2" rx="2"/><circle cx="5.6" cy="5.6" r="0.7" fill="#ffffff" stroke="none"/><circle cx="10.4" cy="10.4" r="0.7" fill="#ffffff" stroke="none"/><circle cx="8" cy="8" r="0.7" fill="#ffffff" stroke="none"/>',
+	## The Pop out button's two states (the owner's picture, 2026-12-23): a rounded square open at its top right corner, with an
+	## arrow going out through the gap, or coming in through it for Dock. In the set's one stroke, thinner than his picture. Dock's square opens wider: at 16 px its arrowhead ran into the lines.
+	"pop_out": '<path d="M7.5 4.5 H2.5 C1.9 4.5 1.5 4.9 1.5 5.5 V13.5 C1.5 14.1 1.9 14.5 2.5 14.5 H10.5 C11.1 14.5 11.5 14.1 11.5 13.5 V8.5"/><path d="M9.5 1.5 H14.5 V6.5"/><path d="M14.5 1.5 L6.5 9.5"/>',
+	"dock": '<path d="M4.5 4.5 H2.5 C1.9 4.5 1.5 4.9 1.5 5.5 V13.5 C1.5 14.1 1.9 14.5 2.5 14.5 H10.5 C11.1 14.5 11.5 14.1 11.5 13.5 V10.5"/><path d="M7.5 4.5 V8.5 H11.5"/><path d="M7.5 8.5 L14.5 1.5"/>',
 	"window": '<rect x="1.6" y="4" width="9.6" height="9.6" rx="1"/><path d="M5.2 4 V2.4 H14.4 V11.6 H12.8"/>',
 
 	## The touch navpad (`GUI_GAP_REGISTER.md` SH-14), the port's answer to the

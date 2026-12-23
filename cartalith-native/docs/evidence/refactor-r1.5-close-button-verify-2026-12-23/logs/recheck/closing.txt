@@ -1,0 +1,6 @@
+cbr-closing_desktop_new: PASS exit=0 wall=16s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS closing, Keep waiting: generating… | Building ridges along every plate disagreement.
+  MEAS closing, failed save: card saving project… | Blaming the noise function. visible=false hint=Could not save verify.ctl. Nothing already on disk was chang dirty=true
+  RESULT PASS  checks=5 fails=0 
+   ended 1798005340.9 library pictures on disk 0

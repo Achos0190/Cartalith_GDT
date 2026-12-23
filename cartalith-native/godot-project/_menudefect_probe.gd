@@ -224,7 +224,7 @@ func _ready() -> void:
 			var tip := String(r["tip"])
 			print("  clear-undo row: disabled=%s tip=%s" % [str(bool(r["disabled"])), tip])
 			if bool(r["disabled"]):
-				undo_ok = tip.to_lower().find("empty") >= 0
+				undo_ok = tip.to_lower().find("nothing to undo") >= 0
 			else:
 				undo_ok = true
 	_check("the Clear undo history row was found", undo_seen)

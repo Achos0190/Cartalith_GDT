@@ -167,7 +167,7 @@ func _ready() -> void:
 	## §1.6's `CELLS` row is `toLocaleString('en-US')`.
 	_truthy("cells grouped", _has_label(body, "786,432"))
 	_truthy("footnote verbatim",
-		_has_label(body, "the marquee and the export route are two views of one rect"))
+		_has_label(body, "The marked area here and the one in File ▸ Export ▸ Maps are the same."))
 
 	# =====================================================================
 	print("\n=== 5: §1.4's stale footnote ===")
@@ -177,10 +177,10 @@ func _ready() -> void:
 	_ok("nothing stale -> no sentence", dock._stale_footnote_text({}), "")
 	_ok("a stage the panel reads",
 		dock._stale_footnote_text({"climate": {"origin": "sculpt", "reason": "sculpt"}}),
-		"fields owned by stale stages read — (climate)")
+		"— stands for values that are out of date (climate)")
 	_ok("two stages, sorted",
 		dock._stale_footnote_text({"hydrology": {}, "civ": {}}),
-		"fields owned by stale stages read — (civ, hydrology)")
+		"— stands for values that are out of date (civ, hydrology)")
 	## A stale stage that owns no row in this panel must not produce a sentence
 	## about dashes the reader cannot find.
 	_ok("a stage no row reads -> no sentence",

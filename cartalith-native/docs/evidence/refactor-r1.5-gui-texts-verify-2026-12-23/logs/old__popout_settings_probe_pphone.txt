@@ -1,0 +1,3 @@
+  FAIL  a world exists (1 polls)
+  FAIL  the OS window count is the expected one (1; 2 only while a PW-3 live window is native) at all 20 steps: [["boot", 2, 1], ["during generate", 2, 1], ["generate", 2, 1], ["world ready", 2, 1], ["open faction_roster_window", 2, 1], ["open settlement_types_window", 2, 1], ["open place_editor_win
+RESULT: FAIL (2 failed, 40 checks) form=phone setting=off

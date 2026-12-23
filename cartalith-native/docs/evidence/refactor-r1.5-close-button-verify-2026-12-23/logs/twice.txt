@@ -1,0 +1,19 @@
+cbv-twice_desktop_new: PASS exit=0 wall=21s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS twice in a run: generating=true
+  MEAS twice after the run [Exit Cartalith]
+  RESULT PASS  checks=5 fails=0 
+   ended 1797994972.0
+cbv-twice_phone_new: PASS exit=0 wall=25s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=true window=(393, 852)
+  MEAS twice in a run: generating=true
+  MEAS twice after the run [Exit Cartalith]
+  RESULT PASS  checks=5 fails=0 
+   ended 1797994997.1
+cbv-twice_desktop_old: FAIL exit=1 wall=27s frames=0 script_errors=0 fails=2
+  MEAS form touch=false phone=false window=(1600, 900)
+  CLOSEBTN FAIL  twice over a dialog: one question  -- [⧉ DATA MANAGER]
+  MEAS twice in a run: generating=true
+  MEAS twice after the run [Exit Cartalith]
+  RESULT FAIL  checks=5 fails=1 
+   ended 1797995024.6

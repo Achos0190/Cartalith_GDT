@@ -101,9 +101,8 @@
 //!     actually kept counts as "Climate ran". Its rainfall/temperature ARE
 //!     real by the time this stage's bump lands.
 //!  8. **Ecology & biomes** / 9. **Resources & soils** -- no code in
-//!     `generate_terrain_inner` at all, matching `STAGES[8]`/`STAGES[9]`'s
-//!     own gap notes in `world_workspace.gd` ("Not parameterised ... no
-//!     dials exist in cartalith-engine"). Both tick through together right
+//!     `generate_terrain_inner` at all, and no dials for
+//!     them in `world_workspace.gd`'s `STAGES[8]`/`STAGES[9]`. Both tick through together right
 //!     before this function returns, via `finish()`.
 //!
 //!     **Caveat worth a human's attention, not silently folded into the gap

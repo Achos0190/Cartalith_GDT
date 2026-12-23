@@ -1,9 +1,10 @@
 extends RefCounted
 
 ## FX-08b (Ruling LC items 3, 10, 12, 22, 27): **everything the user reads about a regenerate that keeps their work**: the
-## question before a run, the card after one that failed, the waiting list, and the two cards of "Center landmasses".
+## question before a run, the card after one that failed, the rows of the waiting list, and the two cards of "Center
+## landmasses".
 ##
-## All static, all built from `DccWidgets.modal_card()`, so they look and behave like the shell's other questions on the
+## All static. The cards are built from `DccWidgets.modal_card()`, so they look and behave like the shell's other questions on the
 ## three forms (Esc and the close box cancel; the phone gets a full sheet). The facts come from the engine
 ## (`EngineBridge.regenerate_plan()`, `regenerate_unfitted()`); this file only words and lays them out.
 ##
@@ -65,7 +66,7 @@ const NAMELESS := {
 ## Report rows the question before the run already named, so the list after it does not repeat them.
 const TOLD_BEFORE := ["terrain", "removals", "borders"]
 
-## Card width on desktop and tablet, px (a phone's sheet has its own: `_card`). A judgement: a town's name, its reason and its button read without cramping.
+## Card width on desktop and tablet, px (a phone's sheet has its own: `_card`). A judgement: a sentence with a thing's name and why reads without cramping.
 const LIST_W := 460
 ## The most of a list shown at once there, px; more scrolls. A judgement: the card stays clear of a 800 px high tablet.
 const LIST_MAX_H := 380.0
@@ -114,7 +115,7 @@ static func ask(app: Node, plan: Dictionary, go: Callable) -> AcceptDialog:
 	var body: VBoxContainer = card["body"]
 	var answer := "Regenerate"
 	if plan.is_empty():
-		DccWidgets.modal_prose(body, "This version of the engine cannot keep your work: everything you placed, drew, painted or changed is lost.")
+		DccWidgets.modal_prose(body, "This version of the app cannot keep your work: everything you placed, drew, painted or changed is lost.")
 		answer = "Generate without my work"
 	elif bool(plan["ok"]):
 		DccWidgets.modal_prose(body, "Your own work is kept and put back. This cannot be made again:")
@@ -176,20 +177,12 @@ static func centered(app: Node, rows: Array, regenerate: Callable) -> AcceptDial
 	DccWidgets.modal_choices(card, {"cancel": "Later", "safe": {"text": "Regenerate now", "on": regenerate}})
 	return _show(card, app)
 
-## The waiting list: settlements that have no place in this world, each with "Put it on the map"; journeys that were laid
-## again; whatever else is kept without fitting. Read afresh at every open and after every press. `put` is
-## `func(id: int) -> String`: `""` when the place is on the map, else the reason it is not.
-static func waiting_list(app: Node, bridge: EngineBridge, put: Callable) -> AcceptDialog:
-	var card := _card(app, "Waiting list", DccWidgets.MODAL_CONFIRM)
-	var dlg: AcceptDialog = card["dialog"]
-	dlg.name = "WaitingList"
-	var col := _scroller(card)
-	_fill_waiting(col, bridge, put, {})
-	DccWidgets.modal_choices(card, {"cancel": "Close"})
-	return _show(card, app)
-
-## Writes the list's rows into `col`. `refused` holds the reasons of presses that did not work, by settlement id.
-static func _fill_waiting(col: VBoxContainer, bridge: EngineBridge, put: Callable, refused: Dictionary) -> void:
+## Writes the waiting list into `col` (FX-08c: a column of the right dock, `RightDock.open_waiting_list`, no longer a card):
+## settlements that have no place in this world, each with "Put it on the map"; journeys that were laid again; whatever else
+## is kept without fitting. An invalid `show` (no map on the screen) makes no row pressable. `refused` holds the reasons of presses that did not work, by settlement id. `put(id)` and
+## `show(row)` are the dock's: a row with a place to show (`place_of`) is one press target that calls `show`, and the one
+## whose `key` is `chosen` is outlined. `k` is the shell's phone scale, 1 elsewhere. Must never change the selection.
+static func fill_waiting(col: VBoxContainer, bridge: EngineBridge, refused: Dictionary, chosen: String, put: Callable, show: Callable, k: float) -> void:
 	for c in col.get_children():
 		col.remove_child(c)
 		c.queue_free()
@@ -200,32 +193,69 @@ static func _fill_waiting(col: VBoxContainer, bridge: EngineBridge, put: Callabl
 	if rows.is_empty():
 		DccWidgets.modal_prose(col, "Nothing is waiting: everything you made is on the map.")
 		return
+	var item := func(r: Dictionary, node_name: String) -> VBoxContainer:
+		var on_show := show.bind(r) if show.is_valid() and place_of(bridge, r) != Vector2.INF else Callable()
+		return _item(col, r, node_name, on_show, key(r) == chosen, k)
 	if not places.is_empty():
 		DccWidgets.modal_prose(col, "These settlements are kept, but this world has no place for them.")
 	for r in places:
 		var id := int(r["id"])
-		var row := _item(col, r, "WaitingPlace")
+		var row: VBoxContainer = item.call(r, "WaitingPlace")
 		if refused.has(id):
 			var no := DccTheme.label(sentence("Not possible: " + String(refused[id])), "block", DccTheme.FS_BODY)
 			no.name = "Refused"
 			no.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			row.add_child(no)
-		var press := func():
-			var why := String(put.call(id))
-			if why != "":
-				refused[id] = why
-			_fill_waiting.call_deferred(col, bridge, put, refused)
-		var b := DccWidgets.modal_quiet(row, "Put it on the map", press)
+		var b := DccWidgets.modal_quiet(row, "Put it on the map", put.bind(id))
 		b.name = "PutOnMap"
 		b.size_flags_horizontal = Control.SIZE_FILL if DccTheme.is_phone() else Control.SIZE_SHRINK_BEGIN
 	if not journeys.is_empty():
 		DccWidgets.modal_prose(col, "These journeys were checked against the new ground.")
 	for r in journeys:
-		_item(col, r, "WaitingJourney")
+		item.call(r, "WaitingJourney")
 	if not rest.is_empty():
 		DccWidgets.modal_prose(col, "This is kept too, but no longer fits this world.")
 	for r in rest:
-		_item(col, r, "WaitingOther")
+		item.call(r, "WaitingOther")
+
+## What names a row between two readings of the list: its kind and its own id.
+static func key(r: Dictionary) -> String:
+	return "%s %s" % [r["kind"], r.get("id", "")]
+
+## What makes a row new to the user: all it says, but not where on the map, since that turns with "Center landmasses".
+static func seen_key(r: Dictionary) -> String:
+	var said := r.duplicate()
+	said.erase("x")
+	said.erase("y")
+	return str(said)
+
+## The point on the map (in cells; a settlement's is the middle of its cell) where the row's thing is, or stood;
+## `Vector2.INF` when there is no such place: a note, a journey, recorded years, a mark that was deleted, or a waiting
+## settlement from an engine too old to say. Marks move: ask with a row just read (the list reads again at every edit).
+static func place_of(bridge: EngineBridge, r: Dictionary) -> Vector2:
+	var id := String(r.get("id", ""))
+	match String(r["kind"]):
+		"place":
+			return _at(r) + Vector2(0.5, 0.5)
+		"town":   # a drawn town whose settlement moved; one whose settlement waits has its own row
+			for s in bridge.settlements():
+				if str(s["tid"]) == id:
+					return _at(s) + Vector2(0.5, 0.5)
+		"poi":
+			for q in bridge.poi_list():
+				if str(q["id"]) == id:
+					return _at(q)
+		"icon":
+			return _at(r)   # `EngineBridge.regenerate_unfitted` finds it: its id is no name
+		"conflict":
+			for c in bridge.conflict_list():
+				if str(c["id"]) == id and not (c["points"] as PackedVector2Array).is_empty():
+					return c["points"][0]
+	return Vector2.INF
+
+## The cell a dictionary names, or `Vector2.INF` when it names none (never the map's corner).
+static func _at(d: Dictionary) -> Vector2:
+	return Vector2(float(d["x"]), float(d["y"])) if d.has("x") and d.has("y") else Vector2.INF
 
 ## The report's rows the list shows: all but what the question before the run named already.
 static func shown_rows(rows: Array) -> Array:
@@ -276,12 +306,28 @@ static func _name(r: Dictionary) -> String:
 	var kind := String(r["kind"])
 	return n if n != "" else String(NAMELESS.get(kind, kind.replace("_", " ").capitalize()))
 
-## One entry: its name, then why. Returns the entry, for a button under it.
-static func _item(col: VBoxContainer, r: Dictionary, node_name: String) -> VBoxContainer:
+## One entry: its name, then why. Returns the entry, for a button under it. With a valid `on_show` the whole entry is one
+## button (its name in the accent, as every name in this dock that leads somewhere); `chosen` outlines it.
+static func _item(col: VBoxContainer, r: Dictionary, node_name: String, on_show: Callable, chosen: bool, k: float) -> VBoxContainer:
 	var box := DccWidgets.modal_inset(col)
-	(box.get_parent() as Control).name = node_name
-	box.add_theme_constant_override("separation", 6)
-	var title := DccTheme.label(_name(r), "text_bright", DccTheme.FS_BODY)
+	var panel := box.get_parent() as PanelContainer
+	panel.name = node_name
+	var sb := panel.get_theme_stylebox("panel") as StyleBoxFlat
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		sb.set_content_margin(side, sb.get_content_margin(side) * k)
+	if chosen:
+		sb.border_color = DccTheme.c("accent")
+		sb.set_border_width_all(maxi(1, roundi(k)))
+	box.add_theme_constant_override("separation", roundi(6 * k))
+	if on_show.is_valid():
+		var hit := DccWidgets.text_button(panel, "", on_show)
+		hit.name = "ShowPlace"
+		hit.tooltip_text = "Show the place on the map."
+		hit.accessibility_name = "Show %s on the map" % _name(r)
+		hit.mouse_filter = Control.MOUSE_FILTER_PASS   # a swipe that begins on a row still scrolls the list
+		panel.move_child(hit, 0)
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var title := DccTheme.label(_name(r), "accent" if on_show.is_valid() else "text_bright", DccTheme.FS_BODY)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(title)
 	var why := DccTheme.label(sentence(String(r["reason"])), "text_secondary", DccTheme.FS_BODY)

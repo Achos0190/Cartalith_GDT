@@ -1,0 +1,8 @@
+any_button KILLED  CLOSEBTN FAIL  a message with only OK stays open  -- ["ok"]
+lower_one KILLED  CLOSEBTN FAIL  two questions: the x cancels the upper one only  -- ["cancel"]
+in_a_run KILLED  CLOSEBTN FAIL  during a run the x answers nothing  -- ["cancel"]
+not_native KILLED  CLOSEBTN FAIL  the pop-out's x cancels it too  -- []
+no_card KILLED  CLOSEBTN FAIL  a card's "Not now" is its Cancel  -- []
+held_for_ever KILLED  CLOSEBTN FAIL  ... and a second x closes it
+not_taken KILLED  CLOSEBTN FAIL  x by close: the question is cancelled, once  -- []
+not_let_go KILLED  CLOSEBTN FAIL  ... and a second x closes it

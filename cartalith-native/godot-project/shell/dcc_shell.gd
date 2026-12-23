@@ -956,6 +956,8 @@ func _ready() -> void:
 	## `_close_requested()` below carries the obligation to always resolve. See
 	## `DccApp._close_requested()` for the proof that it cannot trap the user.
 	get_tree().auto_accept_quit = false
+	## Godot drops that request while a dialog is open; this node, added before any dialog exists, keeps it coming.
+	add_child(preload("res://shell/modal_gate.gd").new())
 	## The six timeline layer toggles, before either composition builds a view
 	## of them -- see the §10a block.
 	_tl_load_layers()
@@ -2957,9 +2959,7 @@ func _refresh_menu_squares() -> void:
 	_menu_undo_btn.disabled = not can_undo
 	var undo_name: String = String(call("undo_target_label")) if routed else bridge.undo_label()
 	_menu_undo_btn.tooltip_text = ("Undo %s (Ctrl+Z)" % undo_name) if can_undo \
-		else ("Nothing to undo. This is the global height undo -- a Sculpt or Paint "
-			+ "commit, a carve, a generate -- not the Sculpt draft's own stamp history, "
-			+ "which has its own Undo in the right dock.")
+		else ("Nothing to undo yet. Sculpt drafts have their own Undo in the right dock.")
 	_paint_menu_square(_menu_undo_btn, can_undo)
 
 	var bound: bool = bridge.world_gen != null \
@@ -2969,9 +2969,7 @@ func _refresh_menu_squares() -> void:
 	_menu_redo_btn.disabled = not can_redo
 	## The disabled-state messages name the missing/false `WorldGen.redo_available()` binding.
 	if not bound and not can_redo:
-		_menu_redo_btn.tooltip_text = ("Redo. This build of the app is missing the redo "
-			+ "feature -- almost always because the native library is older than this shell. "
-			+ "Rebuild it.")
+		_menu_redo_btn.tooltip_text = ("Redo is not available.")
 	elif can_redo:
 		var redo_name: String = String(call("redo_target_label")) if routed else bridge.redo_label()
 		_menu_redo_btn.tooltip_text = "Redo %s (Ctrl+Shift+Z or Ctrl+Y)" % redo_name
@@ -3127,7 +3125,7 @@ const _THEME_COLOR_OVERRIDES := [
 	"caret_color", "default_color", "font_accelerator_color", "font_color",
 	"font_disabled_color", "font_hover_color", "font_hovered_color", "font_hovered_selected_color", "font_placeholder_color",
 	"font_pressed_color", "font_selected_color", "font_separator_color", "font_uneditable_color",
-	"icon_hover_color", "icon_normal_color", "icon_pressed_color",
+	"icon_disabled_color", "icon_hover_color", "icon_normal_color", "icon_pressed_color",
 ]
 ## Stylebox override names the palette-switch recolour walks (see `_recolor_subtree()`): the ones the shell's widgets author. Add a name when a new widget sets another.
 const _THEME_STYLEBOX_OVERRIDES := [
@@ -3459,7 +3457,9 @@ func _recolor_subtree(node: Node, old_pal: Dictionary) -> void:
 		var nc = DccTheme.remap((node as ColorRect).color, old_pal)
 		if nc != null:
 			(node as ColorRect).color = nc
-	for child in node.get_children():
+	## Internal children too: a dialog's button row is one, and Pop out, Dock and the Follow chip stand in it. Without them they kept
+	## the dark palette in the light one.
+	for child in node.get_children(true):
 		_recolor_subtree(child, old_pal)
 
 ## Remaps one `StyleBoxFlat`'s background and border colours in place. A colour that is
@@ -4951,8 +4951,8 @@ func _build_rail() -> Control:
 	chev_btn.flat = false
 	chev_btn.focus_mode = Control.FOCUS_NONE
 	chev_btn.custom_minimum_size.y = _scaled(30)
-	chev_btn.tooltip_text = "Show or hide the node list"
-	chev_btn.accessibility_name = "Show or hide the node list"
+	chev_btn.tooltip_text = "Show or hide the list of categories"
+	chev_btn.accessibility_name = "Show or hide the list of categories"
 	chev_btn.add_theme_stylebox_override("normal", DccTheme.empty())
 	chev_btn.add_theme_stylebox_override("focus", DccTheme.empty())
 	chev_btn.add_theme_stylebox_override("pressed", DccTheme.flat(DccTheme.c("line_soft")))
@@ -6504,6 +6504,9 @@ func _toggle_dock(is_left: bool) -> void:
 		btn.text = shut_glyph if collapsed else open_glyph
 	## MS-7: the tablet's slot, tab and overlay follow the flag just written.
 	_sync_dock_slot(is_left)
+	## FX-08c: the waiting list's frame is beside the scroll hidden above.
+	if not is_left and get("right_dock_ctrl") != null:
+		get("right_dock_ctrl").on_dock_toggled()
 
 # -- §9 Viewport --------------------------------------------------------------
 
@@ -6617,7 +6620,7 @@ func _refresh_viewport_context() -> void:
 		## and the first stage tick, so the chip says the state without inventing
 		## a stage number for it.
 		text = ("GENERATING — STAGE %02d" % _vp_stage) if _vp_stage > 0 else "GENERATING"
-		tip = "A generation run is in flight. Stage numbers come from the engine's own generation_stage tick."
+		tip = "The world is being generated. The number is the stage it is working on."
 	elif _active_domain == "world" and active_mode("world") == "b" and String(get("armed_tool")) == "paint":
 		## Arm 2's PAINT form -- a deliberate divergence from the design's string
 		## (DECISIONS.md 7p). WORLD's mode `b` holds BOTH Sculpt and Paint
@@ -6632,7 +6635,7 @@ func _refresh_viewport_context() -> void:
 	elif _active_domain == "world" and active_mode("world") == "b":
 		## Arm 2, verbatim.
 		text = "SCULPT · DRAFT"
-		tip = "Sculpt is armed. Stamps are a draft until they are committed; the height field under them is unchanged."
+		tip = "Sculpt is on. Your stamps are a draft; the land changes when you commit."
 	else:
 		## Arms 3 and 4. `stale_stages()` refuses mid-generation and answers `{}`
 		## for a world-less session, which is also the honest "nothing is stale".
@@ -6645,7 +6648,7 @@ func _refresh_viewport_context() -> void:
 			return
 		if bridge == null or not bridge.has_world:
 			text = rail
-			tip = "No world yet. Generate one and this chip reports whether the map still rests on the last full pass."
+			tip = "No world yet. Once there is one, this shows whether the map is up to date."
 		elif _active_domain != "world":
 			## **The verdict is WORLD's alone.** `ENV:1889` applies
 			## `EDITED`/`RESOLVED` only under `s.domain === 'WORLD'`; every other
@@ -6658,20 +6661,16 @@ func _refresh_viewport_context() -> void:
 			## world-less arm above already returns the bare rail — so the two
 			## agreed for the wrong reason.
 			text = rail
-			tip = ("Staleness is reported on WORLD, where the generation graph lives. "
-				+ "This domain shows its rail alone, as the design does.")
+			tip = "Whether the world is up to date is shown in WORLD."
 		else:
 			var stale: Dictionary = bridge.stale_stages()
 			text = "%s · %s" % [rail, "EDITED" if not stale.is_empty() else "RESOLVED"]
 			if stale.is_empty():
-				tip = ("Every stage the graph tracks has re-run since the last edit, so the map "
-					+ "is what the current parameters produce.")
+				tip = ("The map is up to date with the settings.")
 			else:
 				var names: Array = stale.keys()
 				names.sort()
-				tip = ("Stale: %s. The design's own chip names the stage NUMBER here; this port's "
-					+ "stage graph is keyed by name and has no index, so the verdict is reported "
-					+ "and the number is not invented. Recompute from the status bar to settle it.") \
+				tip = ("Out of date: %s. Press Recompute in the status bar.") \
 					% ", ".join(names)
 	host.set_viewport_context(text, tip)
 
@@ -6831,7 +6830,7 @@ const TL_LAYERS := [
 ## toggles are *intended* rather than an oversight, and the owner fixed both the
 ## note and where it has to sit ("note on the timeline"). Drawn on the strip by
 ## `app.gd::_fill_timeline_strip()` and repeated as each pill's tooltip.
-const TL_LAYER_NOTE := "they record which layer you want; no layer renders yet"
+const TL_LAYER_NOTE := "saved, but not drawn on the map"
 
 ## Emitted whenever the cursor, the speed, the run state or a layer toggle
 ## moves -- the one notification both views rebuild on, so neither has to know
@@ -10777,10 +10776,10 @@ func _build_phone_overflow() -> Control:
 	panel.add_child(col)
 	## Both absent-reason strings name the missing `DccApp.save_project`/`close_project` methods.
 	_phone_overflow_saved = _phone_overflow_row(col, "Save project", "save_project",
-		"This build of the app can't save.")
+		"This version of the app can't save.")
 	_phone_overflow_theme = _phone_overflow_row(col, "Theme", "toggle_theme", "")
 	_phone_overflow_row(col, "Close world", "close_project",
-		"This build of the app can't close the world.")
+		"This version of the app can't close the world.")
 
 	overlay.add_child(panel)
 	overlay.visible = false
@@ -11276,14 +11275,40 @@ func _run_search_command(d: Dictionary, close_fn: Callable) -> void:
 func reveal_param(key: String) -> String:
 	var panel: Control = _workspace_panels.get("world")
 	if panel == null or not panel.has_method("param_category"):
-		return "This build has no parameter dock to open."
+		return "The settings cannot be opened from here."
 	var cat := String(panel.call("param_category", key))
 	if cat == "":
-		return "This parameter has no control in the dock."
+		return _reveal_param_elsewhere(key, panel)
 	var shown := _show_dock_category("world", cat)
 	if shown != "":
 		return shown
 	return String(panel.call("focus_param", key))
+
+## The half of `reveal_param()` for a setting whose control is not in the WORLD dock: another workspace's dock, or the New world
+## form. `world` lends its scroll-and-flash (`_reveal_in_scroll`), which works on any control. Returns "" or the reason.
+func _reveal_param_elsewhere(key: String, world: Control) -> String:
+	var ctl := DccWidgets.param_control(get_tree(), key)
+	if ctl == null:
+		return "This setting has no control."
+	for domain in _workspace_panels:
+		var home: Control = _workspace_panels[domain]
+		var cat := String(home.call("category_of", ctl)) if home.has_method("category_of") else ""
+		if cat != "":
+			var shown := _show_dock_category(domain, cat)
+			if shown == "":
+				## Looked up again: opening the category may have just built the control.
+				(func(): world.call("_reveal_in_scroll", DccWidgets.param_control(get_tree(), key))).call_deferred()
+			return shown
+	var form: Window = get("new_world_dialog")
+	if not has_method("open_new_world") or ctl.get_window() != form:
+		return "This setting cannot be shown now."
+	if is_session_mode():
+		return SESSION_REFUSED
+	## Deferred: the search surface closes first, and Godot shows one dialog over the main window at a time.
+	call_deferred("open_new_world")
+	form.call_deferred("unfold_to", ctl)
+	world.call_deferred("_reveal_in_scroll", ctl)
+	return ""
 
 ## Makes `domain`'s dock visible on every form with category `cat` open (`reveal_param()`'s steps, shared since
 ## IA-2): desktop re-expands a collapsed left dock, tablet the same `_toggle_dock()`, phone the domain tab's sheet at
@@ -12101,8 +12126,7 @@ func _open_phone_undo_popover() -> void:
 	var rows: Array = bridge.undo_ledger() if bridge != null else []
 	if rows.is_empty():
 		var empty := DccTheme.label(
-			"Nothing committed this session. A generate, a load, a Sculpt or Paint commit, "
-			+ "a carve or a territory commit all enter here.", "text_ghost", _pscale(10))
+			"Nothing yet. What you do to the world is listed here.", "text_ghost", _pscale(10))
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var epad := MarginContainer.new()
 		epad.add_theme_constant_override("margin_left", _pscale(14))
@@ -13111,8 +13135,10 @@ func _close_requested() -> void:
 ## tabs stay reachable (the first probe of a half sheet found MENU under it until it ended above the nav). A tap on
 ## the sheet's header raises it full-screen (`_on_right_sheet_head_input`). Every other open is full-screen, as
 ## before: `_set_sheet_open()` restores the full rect on each open.
-func phone_show_right_sheet(peek: bool = false) -> void:
+## `peek_dp` is that peek's height; the waiting list asks for more than a reading (`phone_show_list_sheet`).
+func phone_show_right_sheet(peek: bool = false, peek_dp: float = RIGHT_SHEET_PEEK_DP) -> void:
 	if DccTheme.is_phone():
+		_right_sheet_peek_dp = peek_dp
 		_set_sheet_open("right", true)
 		if peek:
 			_right_sheet_peek = true
@@ -13132,6 +13158,25 @@ func phone_show_right_sheet(peek: bool = false) -> void:
 			else:
 				_place_reading_strip()
 
+## FX-08c: the right sheet for a list that is read beside the map in use: upright at a peek of `dp`, which a tap on its header
+## raises; on a phone on its side in the column of the docked tool sheet, under the app bar, so that it takes no map at all.
+func phone_show_list_sheet(dp: float) -> void:
+	if not phone_is_landscape():
+		phone_show_right_sheet(true, dp)
+		return
+	_set_sheet_open("right", true)
+	right_dock.set_anchor(SIDE_LEFT, 1.0, true)
+	right_dock.offset_left = -_phone_land_sheet_width()
+	right_dock.offset_top = _landscape_sheet_top("full")
+	right_dock.offset_bottom = -_safe_bottom()
+
+## FX-08c: puts a right sheet that was raised from its peek (`_on_right_sheet_head_input`) back to it.
+func phone_lower_right_sheet() -> void:
+	if _phone and not _landscape and _right_sheet_open and not _right_sheet_peek:
+		_right_sheet_peek = true
+		right_dock.set_anchor(SIDE_TOP, 1.0, true)
+		_place_reading_strip()
+
 ## Puts the peeked reading strip's foot at `bottom` (an offset from the viewport's foot) or, with none given, on the
 ## domain sheet's drawn top, so the two never overlap. A no-op once the strip is no longer at its peek.
 func _place_reading_strip(bottom: float = NAN) -> void:
@@ -13140,13 +13185,15 @@ func _place_reading_strip(bottom: float = NAN) -> void:
 	if is_nan(bottom) and _phone_tool_sheet != null:
 		bottom = _phone_tool_sheet.get_global_rect().position.y - get_viewport_rect().size.y
 	right_dock.offset_bottom = bottom
-	right_dock.offset_top = bottom - _ptap(RIGHT_SHEET_PEEK_DP)
+	right_dock.offset_top = bottom - _ptap(_right_sheet_peek_dp)
 
 ## The right sheet's peek height in dp: its 44 dp header, the context readout row, a reading's section title, its
 ## lead value (Measure's Total length) and the line under it (the segment count). A labelled judgement: 150 clipped
 ## the segment count on the frame `g15_phone_measure_two_taps` (verifier, 2026-11-29); `tools/g15_measure_drive.gd`
 ## (450 x 975 at density 1.171875) asserts the value and that line are drawn whole inside the strip.
 const RIGHT_SHEET_PEEK_DP := 180.0
+## The peek of the sheet that is open now (`phone_show_right_sheet`).
+var _right_sheet_peek_dp := RIGHT_SHEET_PEEK_DP
 ## The domain sheet's detent before a reading put it at peek (`phone_show_right_sheet(true)`); "" when none is held.
 var _detent_before_reading := ""
 

@@ -111,7 +111,7 @@ func _ready() -> void:
 	_ok("row 2 label", lod.get_item_text(2), "Labels")
 	_ok("row 0 is checkable, not radio", lod.is_item_checkable(0), true)
 	_ok("every row carries the deep-zoom tooltip",
-		str(lod.get_item_tooltip(0)).find("tiled LOD view") >= 0, true)
+		str(lod.get_item_tooltip(0)).find("tiles the map is made of") >= 0, true)
 
 	# --- 2. the viewport owns the state -------------------------------------
 	var vh = app.viewport

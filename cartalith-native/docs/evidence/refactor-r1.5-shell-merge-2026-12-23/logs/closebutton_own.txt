@@ -1,0 +1,122 @@
+cb-world_desktop_q2: PASS exit=0 wall=87s frames=0 script_errors=0 fails=0
+## world desktop: RESULT PASS  checks=271 fails=0
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@1193, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@893
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@13356, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@893
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@13665, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@893
+cb-world_tablet_q2: PASS exit=0 wall=87s frames=0 script_errors=0 fails=0
+## world tablet: RESULT PASS  checks=264 fails=0
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@1188, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@888
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@13989, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@888
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@14298, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@888
+cb-world_phone_q2: PASS exit=0 wall=88s frames=8 script_errors=0 fails=0
+## world phone: RESULT PASS  checks=232 fails=0
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@1430, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@1121
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@14118, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@1121
+   ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/CloseButton/App/@AcceptDialog@14426, parent window: /root, current exclusive child window: /root/CloseButton/App/@AcceptDialog@1121
+cb-welcome_desktop_q2: PASS exit=0 wall=8s frames=0 script_errors=0 fails=0
+## welcome desktop: RESULT PASS  CLOSED BY the x  checks=6 fails=0
+
+cb-welcome_tablet_q2: PASS exit=0 wall=8s frames=0 script_errors=0 fails=0
+## welcome tablet: RESULT PASS  CLOSED BY the x  checks=6 fails=0
+
+cb-welcome_phone_q2: PASS exit=0 wall=8s frames=0 script_errors=0 fails=0
+## welcome phone: RESULT PASS  CLOSED BY the x  checks=6 fails=0
+
+cb-busy_desktop_q2: PASS exit=0 wall=16s frames=0 script_errors=0 fails=0
+## busy desktop: RESULT PASS  checks=10 fails=0
+
+cb-busy_tablet_q2: PASS exit=0 wall=16s frames=0 script_errors=0 fails=0
+## busy tablet: RESULT PASS  checks=10 fails=0
+
+cb-busy_phone_q2: PASS exit=0 wall=17s frames=0 script_errors=0 fails=0
+## busy phone: RESULT PASS  checks=10 fails=0
+
+cb-busy_exit_desktop_q2: PASS exit=0 wall=15s frames=60 script_errors=0 fails=0
+## busy_exit desktop: RESULT PASS  CLOSED BY the x  checks=9 fails=0
+
+cb-busy_exit_tablet_q2: PASS exit=0 wall=15s frames=60 script_errors=0 fails=0
+## busy_exit tablet: RESULT PASS  CLOSED BY the x  checks=9 fails=0
+
+cb-busy_exit_phone_q2: PASS exit=0 wall=15s frames=60 script_errors=0 fails=0
+## busy_exit phone: RESULT PASS  CLOSED BY the x  checks=9 fails=0
+
+cb-first_run_desktop_q2: PASS exit=0 wall=15s frames=60 script_errors=0 fails=0
+## first_run desktop: RESULT PASS  CLOSED BY the x  checks=5 fails=0
+
+cb-first_run_tablet_q2: PASS exit=0 wall=16s frames=60 script_errors=0 fails=0
+## first_run tablet: RESULT PASS  CLOSED BY the x  checks=5 fails=0
+
+cb-first_run_phone_q2: PASS exit=0 wall=16s frames=60 script_errors=0 fails=0
+## first_run phone: RESULT PASS  CLOSED BY the x  checks=5 fails=0
+
+cb-save_desktop_q2: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+## save desktop: RESULT PASS  CLOSED BY the x  checks=10 fails=0
+
+cb-save_tablet_q2: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+## save tablet: RESULT PASS  CLOSED BY the x  checks=10 fails=0
+
+cb-save_phone_q2: PASS exit=0 wall=11s frames=0 script_errors=0 fails=0
+## save phone: RESULT PASS  CLOSED BY the x  checks=10 fails=0
+
+cb-export_desktop_q2: PASS exit=0 wall=28s frames=1 script_errors=0 fails=0
+## export desktop: RESULT PASS  checks=9 fails=0
+
+cb-export_tablet_q2: PASS exit=0 wall=28s frames=1 script_errors=0 fails=0
+## export tablet: RESULT PASS  checks=9 fails=0
+
+cb-export_phone_q2: PASS exit=0 wall=29s frames=1 script_errors=0 fails=0
+## export phone: RESULT PASS  checks=9 fails=0
+
+cb-library_desktop_q2: PASS exit=0 wall=36s frames=60 script_errors=0 fails=0
+## library desktop: RESULT PASS  checks=9 fails=0
+
+cb-library_tablet_q2: PASS exit=0 wall=37s frames=60 script_errors=0 fails=0
+## library tablet: RESULT PASS  checks=9 fails=0
+
+cb-library_phone_q2: PASS exit=0 wall=37s frames=60 script_errors=0 fails=0
+## library phone: RESULT PASS  checks=9 fails=0
+
+cb-typing_desktop_q2: PASS exit=0 wall=71s frames=0 script_errors=0 fails=0
+## typing desktop: RESULT PASS  checks=19 fails=0
+
+cb-typing_tablet_q2: PASS exit=0 wall=79s frames=0 script_errors=0 fails=0
+## typing tablet: RESULT PASS  checks=19 fails=0
+
+cb-rtypedel_desktop_q2: PASS exit=0 wall=33s frames=0 script_errors=0 fails=0
+## r:typedel desktop: RESULT PASS  checks=2 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS typedel after Delete: windows [] focus on LineEdit 'SevjunianaZyx'
+   MEAS typedel after Enter: towns 220 -> 220, first town 'SevjunianaZyx', windows []
+   MEAS typedel after Undo: towns 220
+cb-rtypedel_tablet_q2: PASS exit=0 wall=32s frames=0 script_errors=0 fails=0
+## r:typedel tablet: RESULT PASS  checks=2 fails=0
+   MEAS form touch=true phone=false window=(1280, 800)
+   MEAS typedel after Delete: windows [] focus on LineEdit 'SevjunianaZyx'
+   MEAS typedel after Enter: towns 220 -> 220, first town 'SevjunianaZyx', windows []
+   MEAS typedel after Undo: towns 220
+cb-rcloselib_desktop_q2: PASS exit=0 wall=15s frames=5 script_errors=0 fails=0
+## r:closelib desktop: RESULT PASS  checks=1 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS closelib: added 5, on disk after 6 s: 5
+cb-rwords_desktop_q2: PASS exit=0 wall=71s frames=0 script_errors=0 fails=0
+## r:words desktop: RESULT PASS  checks=1 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS words ends behind the question: running=true says it=true
+   MEAS words ends behind the question: the export is over, the open question says it=false
+   MEAS words ends behind the question: asked again, says it=false
+   MEAS words cancelled: running=true says it=true
+   MEAS words cancelled: the export is over, the open question says it=false
+   MEAS words cancelled: asked again, says it=false
+cb-vpopout_desktop_q2: PASS exit=0 wall=21s frames=0 script_errors=0 fails=0
+## v:popout desktop: RESULT PASS  checks=2 fails=0
+   MEAS form touch=false phone=false window=(1600, 900)
+   MEAS popout visible=true native=true
+   MEAS popout x, no question: heard=1 visible=false
+   MEAS popout question embedded=true its parent is the pop-out=true
+   MEAS popout x with its question open: heard=0 pop-out visible=true question open=true
+   MEAS main x with the pop-out's question open: asked, drawn in the main window=true in the pop-out=false
+   MEAS popout x beside a main dialog: heard=1 visible=false, dialog still open=true
+   MEAS main x in a run beside a pop-out: asked=true pop-out muted=true question muted=false in the main window=true
+cb-welcome_alt_desktop_q2: PASS exit=0 wall=8s frames=0 script_errors=0 fails=0
+## welcome_alt desktop: RESULT PASS  CLOSED BY the x  checks=6 fails=0
+

@@ -58,8 +58,9 @@ static func build(parent: Control, bridge, name_for_blank: String, selected: Str
 		func(i: int):
 			show.call(i)
 			on_change.call(i, String(values[i])),
-		"The vault's own templates, from the folder your Obsidian settings name -- or any .md whose path contains \"template\". "
-		+ "Cartalith ships none; a blank note holds the title only. The text below is what will be copied.")
+		"Your vault's own templates: the notes in your Obsidian templates folder, or any .md with " +
+		"\"template\" in its path. A blank note holds the title only. The text below is what will be " +
+		"copied.")
 	opt.name = "NoteTemplate"
 	parent.add_child(preview)
 	show.call(at)

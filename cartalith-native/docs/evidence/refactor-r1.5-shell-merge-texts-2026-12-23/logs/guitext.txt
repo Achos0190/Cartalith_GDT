@@ -1,0 +1,6 @@
+GTXT RESULT 31 checks, 0 failed (desktop)
+exit 0
+GTXT RESULT 31 checks, 0 failed (phone)
+exit 0
+GTXT RESULT 31 checks, 0 failed (tablet)
+exit 0

@@ -1,0 +1,23 @@
+MEAS form touch=false phone=false window=(1600, 900)
+CLOSEBTN FAIL  Esc closes the question alone, the list is as it was  -- [true, true, "place 17", 394, (89.5, 118.5), true], was [true, true, "place 17", 394, (89.5, 118.5), true]
+MEAS xlist Back with the list alone: [true, true, "place 17", 672, (89.5, 118.5), true] windows []
+RESULT FAIL  checks=20 fails=1
+MEAS form touch=true phone=true window=(393, 852)
+MEAS xlist Back with the list alone: [false, false, "", 984, (inf, inf), false] windows []
+RESULT PASS  checks=18 fails=0
+MEAS form touch=true phone=false window=(1280, 800)
+CLOSEBTN FAIL  Esc closes the question alone, the list is as it was  -- [true, true, "place 17", 837, (89.5, 118.5), true], was [true, true, "place 17", 837, (89.5, 118.5), true]
+MEAS xlist Back with the list alone: [true, true, "place 17", 1163, (89.5, 118.5), true] windows []
+RESULT FAIL  checks=20 fails=1
+MEAS form touch=false phone=false window=(1600, 900)
+MEAS escafter: 0 click(s) beside, then Escape: had the keyboard true, still open false, the cursor moved false
+MEAS escafter: 0 click(s) beside, then Tab: had the keyboard true, still open true, the cursor moved true
+MEAS escafter: 1 click(s) beside, then Escape: had the keyboard false, still open true, the cursor moved false
+MEAS escafter: 1 click(s) beside, then Tab: had the keyboard false, still open true, the cursor moved false
+RESULT PASS  checks=1 fails=0
+MEAS form touch=false phone=false window=(1600, 900)
+MEAS escafter: 0 click(s) beside, then Escape: had the keyboard true, still open false, the cursor moved false
+MEAS escafter: 0 click(s) beside, then Tab: had the keyboard true, still open true, the cursor moved true
+MEAS escafter: 1 click(s) beside, then Escape: had the keyboard false, still open true, the cursor moved false
+MEAS escafter: 1 click(s) beside, then Tab: had the keyboard false, still open true, the cursor moved false
+RESULT PASS  checks=1 fails=0

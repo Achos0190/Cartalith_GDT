@@ -1,0 +1,10 @@
+cbr-words_desktop_new: PASS exit=0 wall=71s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS words ends behind the question: running=true says it=true
+  MEAS words ends behind the question: the export is over, the open question says it=true
+  MEAS words ends behind the question: asked again, says it=false
+  MEAS words cancelled: running=true says it=true
+  MEAS words cancelled: the export is over, the open question says it=true
+  MEAS words cancelled: asked again, says it=false
+  RESULT PASS  checks=1 fails=0 
+   ended 1798005324.3 library pictures on disk 0

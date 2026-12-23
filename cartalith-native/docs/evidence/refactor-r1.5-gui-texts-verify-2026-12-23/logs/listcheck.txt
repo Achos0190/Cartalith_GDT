@@ -1,0 +1,93 @@
+rows 844 bad cols [] removed 1090 added 867
+== OLD unlisted 139
+NEW bake.rs 539 | This world is finalized, so its land is locked. Un-finalize it first: WORLD ▸ Generate ▸ Finalize. 
+NEW erode_bridge.rs 412 | No effect: the landform processes this setting belongs to are off. 
+NEW sample_bridge.rs 769 | The speed of the water. Not listed: the generator does not keep it. 
+NEW sample_bridge.rs 831 | People per km². Not listed: the generator keeps only the total. 
+NEW sample_bridge.rs 841 | How easy a spot is to build on. Not listed: only Flood and Slope exist. 
+NEW legacy.rs 412 | state.places: {} of kind "{k}" not imported: points of interest in an older file are not turned into pins 
+NEW credits.gd 84 | Unlike the original HTML app, this native port is a Rust/Godot binary and depends on real third-party crates. Their licences were checked in September 2026, and packages added since are listed below when their licence asks for it: 
+NEW credits.gd 85 | • Almost all of them are permissively licensed -- MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, Zlib, ISC, Unlicense, CC0-1.0, MIT-0, or 0BSD, individually or dual/tri-licensed. This covers every core dependency: rayon (CPU parallelism), wgpu/naga (GPU compute), serde/serde_json (save format), zip/flate2/crc32fast (the .zip save format), glam (vector math), and the Android logging path (android_logger, android_log-sys, env_filter). 
+NEW layers_popover.gd 677 | Not available for this world. 
+NEW llm_assistant_window.gd 3073 | Applying changes the settings only: Generate is locked because this world holds sculpting, which a rebuild would undo. Unlock it under WORLD ▸ Generate world to rebuild. 
+NEW menus.gd 6658 | Deletes this world's %d baked tile%s (%s); asks first. The same as Preferences ▸ Memory ▸ Clear this world's baked tiles….  <<PART: ); asks first. The same as Preferences ▸ Memory ▸ Clear this world's baked tiles
+NEW menus.gd 6810 | nothing to clear: this world has no baked tiles 
+NEW menus.gd 8507 | Opens the project's documents in your file manager: %s. 
+NEW right_dock.gd 3801 | No defence figure for this place in this year. 
+NEW cartography_workspace.gd 137 | The pins of the settlements. 
+NEW cartography_workspace.gd 138 | Roads, tracks and the ways you drew. 
+NEW cartography_workspace.gd 139 | The sea lanes between ports. 
+NEW cartography_workspace.gd 140 | The street plan of a town, when you zoom in far enough. 
+NEW cartography_workspace.gd 141 | The landmarks the app placed. 
+NEW cartography_workspace.gd 143 | Sieges, fronts and land that changed hands, for the year on the timeline. 
+NEW cartography_workspace.gd 144 | A line along the coast. 
+NEW cartography_workspace.gd 145 | The provinces of each faction. 
+NEW cartography_workspace.gd 146 | The land of each faction, in its colour. 
+NEW civilization_workspace.gd 3910 | The diffusion has run and there is nothing to spread: no settlement's faction holds a religion (each is None or Unclaimed). That is a setting, not an empty result -- give a faction a religion in Factions and run again. 
+NEW world_workspace.gd 1399 | FinalizeBox 
+== NEW unlisted 25
+NEWROW File ▸ Export ▸ Maps ▸ LAYERS INCLUDED A7 | Removed; the heading's tip: Tiles show terrain only. || MISS Removed; the heading's tip: Tiles show terrain only.
+NEWROW File ▸ Export ▸ Maps ▸ MARKDOWN VAULT A6 | Three check boxes removed || MISS Three check boxes removed
+NEWROW File ▸ Export ▸ Maps ▸ OUTPUT A8 | Removed; Packaging reads .zip: One .zip file, not compressed. || MISS Removed; Packaging reads .zip: One .zip file, not compressed.
+NEWROW File ▸ Export ▸ Maps ▸ PROJECTION A8 | Removed; the row now reads: world cell grid || MISS Removed; the row now reads: world cell grid
+NEWROW File ▸ Import ▸ Heightmaps; Export ▸ GIS A8 | Dead choices removed || MISS Dead choices removed
+NEWROW File ▸ Open project ▸ Shared A30 | Chip removed || MISS Chip removed
+NEWROW Edit ▸ Previous / Next selection E13 | Removed; the rows always work || MISS Removed; the rows always work
+NEWROW Edit ▸ Search, line under a setting F | A value, in km || MISS A value, in km
+NEWROW Records ▸ Label manager ▸ Style ▸ Placement A16 | Check box removed || MISS Check box removed
+NEWROW Records ▸ Markdown vault, foot of the overview A24 | Footer removed || MISS Footer removed
+NEWROW Preferences ▸ Memory ▸ Clear this world's baked tiles, question A1 | Deletes %d baked map tile%s (%s) of this world. The world, its settings and all your edits stay. (This world is finalized; clearing the tiles unlocks it.) || MISS ) of this world. The world, its settings and all your edits stay. (This world is finalized; clearing the tiles
+NEWROW Preferences ▸ Tiles & LOD A1 | Hidden. Refine viewshed, which is about landmarks and not about tiles, now stands directly in Tiles & LOD || MISS Hidden. Refine viewshed, which is about landmarks and not about tiles, now stands directly in Tiles & LOD
+NEWROW Window ▸ Context panel E14 | Removed; the rows always work || MISS Removed; the rows always work
+NEWROW Help ▸ Documentation C8 | The row is left out where it cannot work || MISS The row is left out where it cannot work
+NEWROW WORLD ▸ Ecology ▸ Not parameterised A34 | Section removed || MISS Section removed
+NEWROW WORLD ▸ Generate ▸ Finalize A1 | Hidden. Only on a world that is finalized: "This world is finalized: its settings and its land are locked. CIVIL and CARTO still work. Un-finalize unlocks it." and the button Un-finalize || MISS Hidden. Only on a world that is finalized: "This world is finalized: its settings and its land are locked. CIV
+NEWROW WORLD ▸ Generate ▸ LOD terrain data A1 | Section removed || MISS Section removed
+NEWROW WORLD ▸ Hydrology ▸ 06 Erosion ▸ Geological age A4 | Row hidden while it has no effect (also in Search) || MISS Row hidden while it has no effect (also in Search)
+NEWROW WORLD ▸ Hydrology ▸ 07, Ecology and Resources A36 | Note removed || MISS Note removed
+NEWROW WORLD ▸ Hydrology ▸ 07, Ecology and Resources A36 | Note removed || MISS Note removed
+NEWROW WORLD ▸ Hydrology ▸ 07, Ecology and Resources A36 | Note removed || MISS Note removed
+NEWROW WORLD ▸ Hydrology ▸ River entities B15 | Section removed || MISS Section removed
+NEWROW WORLD ▸ Terrain ▸ Not built A12 | Section removed || MISS Section removed
+NEWROW WORLD ▸ World data ▸ Coordinate system A35 | Note removed || MISS Note removed
+NEWROW WORLD ▸ every setting F | Standard value: …. Right-click to go back to it. (On touch only: Standard value: ….) || MISS . Right-click to go back to it. (On touch only: Standard value:
+NEWROW CIVIL ▸ Economy ▸ By faction A21 | Note removed || MISS Note removed
+NEWROW CIVIL ▸ Economy ▸ Not built A37 | Section removed; Factions ▸ Economy ▸ Tariffs explains itself || MISS Section removed; Factions ▸ Economy ▸ Tariffs explains itself
+NEWROW CIVIL ▸ Economy ▸ Trade flows F | %s trades in total; the list shows the largest. The totals above count all of them.flow_count || MISS trades in total; the list shows the largest. The totals above count all of them.flow_count
+NEWROW CIVIL ▸ Military ▸ Not built A18 | Section removed || MISS Section removed
+NEWROW CIVIL ▸ Relationships ▸ Not built A18 | Section removed || MISS Section removed
+NEWROW CIVIL ▸ Settlements ▸ Totals A22 | Note removed || MISS Note removed
+NEWROW CIVIL ▸ Territories ▸ Not built E9 | Section removed; new button "Territory over time → Factions…": Opens Factions ▸ History: who held each place, year by year. || MISS Section removed; new button "Territory over time → Factions
+NEWROW CIVIL ▸ Timeline ▸ Not built A18 | Section removed || MISS Section removed
+NEWROW CIVIL ▸ Travel ▸ a route row E4 | Opens the Journey planner on this route. (and it does) || MISS Opens the Journey planner on this route. (and it does)
+NEWROW CIVIL ▸ map card ▸ Plan journey from here B22 | On touch: Starts a route here. Hold the destination ▸ Journey to here (or pick more stops and Commit), and the Journey planner opens on it. With a mouse: Right-click … || MISS On touch: Starts a route here. Hold the destination ▸ Journey to here (or pick more stops and Commit), and the
+NEWROW CARTO ▸ Feature style ▸ Not built A9 | Section removed; its working button stays under Borders: "Contested borders → Layers" || MISS Section removed; its working button stays under Borders: "Contested borders → Layers"
+NEWROW CARTO ▸ Labels ▸ Role defaults ▸ Weight A17 | Row removed || MISS Row removed
+NEWROW CARTO ▸ Layers ▸ Not built and Partly built A10 | Both sections removed || MISS Both sections removed
+NEWROW CARTO ▸ Layers, the ten layer switches G | One sentence each, for example Landmark rejects: The places where a landmark was considered and not placed, coloured by the reason. || MISS One sentence each, for example Landmark rejects: The places where a landmark was considered and not placed, co
+NEWROW CARTO ▸ Relief & light ▸ Rendering, advanced A11 | Note removed || MISS Note removed
+NEWROW CARTO ▸ Style ▸ Still owed A11 | Section removed || MISS Section removed
+NEWROW Right dock ▸ Ecoregion A27 | Four rows removed || MISS Four rows removed
+NEWROW Right dock ▸ Ecoregion ▸ flora A34 | Note removed || MISS Note removed
+NEWROW Right dock ▸ Ramp ▸ Actions ▸ Compare A14 | Button removed || MISS Button removed
+NEWROW Right dock ▸ River ▸ Actions A13 | Edit geometry removed; Analyse catchment is now "Show catchment" and works: Shades the land that drains into this river. || MISS Edit geometry removed; Analyse catchment is now "Show catchment" and works: Shades the land that drains into t
+NEWROW Right dock ▸ River ▸ Name E1 | The river's own name; — with "This river has no name on this world." only when it has none || MISS The river's own name; — with "This river has no name on this world." only when it has none
+NEWROW Right dock ▸ Sample ▸ E–W profile A26 | Row removed || MISS Row removed
+NEWROW Right dock ▸ Sample ▸ Route cost B19 | Row removed. Layers ▸ Travel cost shows it on the map. || MISS Row removed. Layers ▸ Travel cost shows it on the map.
+NEWROW Right dock ▸ Settlement ▸ Defensibility A28 | The figure of CIVIL ▸ Military, for example 62 %. Tip: How well this place can be defended: rough ground and walls. || MISS The figure of CIVIL ▸ Military, for example 62 %. Tip: How well this place can be defended: rough ground and w
+NEWROW Layers A25 | Three rows removed (also in Search) || MISS Three rows removed (also in Search)
+NEWROW Status bar A1 | baked tiles: %d · %s (only on a world that has them) || MISS (only on a world that has them)
+NEWROW Status line after Plan journey from here B22 | On touch: Journey starts here: hold the destination ▸ Journey to here. With a mouse: … right-click … || MISS On touch: Journey starts here: hold the destination ▸ Journey to here. With a mouse:
+NEWROW Place editor F | No town plan: this settlement lies in open water, or this world comes from an older file without river and plate data. For an older file: (and what regenerating does) || MISS No town plan: this settlement lies in open water, or this world comes from an older file without river and pla
+NEWROW Place editor ▸ Layout ▸ Not generated -- no key emitted A23 | Group removed || MISS Group removed
+NEWROW Place editor ▸ Political history A19 | Section removed || MISS Section removed
+NEWROW Place editor, foot of every tab (E12 too) A23 | Footer removed || MISS Footer removed
+NEWROW City Viewer ▸ Stages F3 | Note removed || MISS Note removed
+NEWROW Factions ▸ Economy ▸ Not built A21 | Section removed || MISS Section removed
+NEWROW Factions ▸ History ▸ Manual entries A19 | Section removed || MISS Section removed
+NEWROW Factions ▸ Identity A20 | Note removed || MISS Note removed
+NEWROW Factions ▸ Relations ▸ Diplomacy A18 | Section removed || MISS Section removed
+NEWROW Settlement types ▸ Name pool and Placement rules A29 | Both removed || MISS Both removed
+NEWROW Phone ▸ Gesture reference ▸ Not available A25 | Section removed || MISS Section removed
+NEWROW Landmark F | / No reason is known for this landmark. || MISS / No reason is known for this landmark.
+== rows with a piece not in the source 113

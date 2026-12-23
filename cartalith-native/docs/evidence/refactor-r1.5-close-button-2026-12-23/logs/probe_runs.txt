@@ -1,0 +1,201 @@
+closebutton_desktop_welcome: PASS exit=0 wall=8s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_tablet_welcome: PASS exit=0 wall=8s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_phone_welcome: PASS exit=0 wall=9s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_desktop_welcome_sys: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_tablet_welcome_sys: PASS exit=0 wall=9s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_phone_welcome_sys: PASS exit=0 wall=9s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_desktop_welcome_alt: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_tablet_welcome_alt: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_phone_welcome_alt: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_desktop_busy: PASS exit=0 wall=13s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=10 fails=0']
+
+closebutton_tablet_busy: PASS exit=0 wall=13s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=10 fails=0']
+
+closebutton_phone_busy: PASS exit=0 wall=13s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=10 fails=0']
+
+closebutton_desktop_busy_exit: PASS exit=0 wall=11s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_tablet_busy_exit: PASS exit=0 wall=11s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_phone_busy_exit: PASS exit=0 wall=12s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_desktop_first_run: FAIL exit=1 wall=129s frames=0 script_errors=0 fails=2
+   ['RESULT FAIL  checks=3 fails=1']
+   CLOSEBTN FAIL  the x ends the app  -- still running after 120 s
+   RESULT FAIL  checks=3 fails=1
+closebutton_tablet_first_run: PASS exit=0 wall=9s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=3 fails=0']
+
+closebutton_phone_first_run: PASS exit=0 wall=10s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=3 fails=0']
+
+closebutton_desktop_world: PASS exit=0 wall=88s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=240 fails=0']
+closebutton_tablet_world: PASS exit=0 wall=88s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=234 fails=0']
+closebutton_phone_world: PASS exit=0 wall=91s frames=8 script_errors=0 fails=0
+   ['RESULT PASS  checks=228 fails=0']
+closebutton_desktop_welcome: FAIL exit=1 wall=17s frames=0 script_errors=0 fails=2
+   ['RESULT FAIL  checks=6 fails=1']
+   CLOSEBTN FAIL  the x ends the app  -- still running after 8 s, question open: false
+   RESULT FAIL  checks=6 fails=1
+closebutton_tablet_welcome: FAIL exit=1 wall=18s frames=0 script_errors=0 fails=2
+   ['RESULT FAIL  checks=6 fails=1']
+   CLOSEBTN FAIL  the x ends the app  -- still running after 8 s, question open: false
+   RESULT FAIL  checks=6 fails=1
+closebutton_phone_welcome: FAIL exit=1 wall=18s frames=0 script_errors=0 fails=2
+   ['RESULT FAIL  checks=6 fails=1']
+   CLOSEBTN FAIL  the x ends the app  -- still running after 8 s, question open: false
+   RESULT FAIL  checks=6 fails=1
+closebutton_desktop_busy: FAIL exit=1 wall=19s frames=0 script_errors=0 fails=4
+   ['RESULT FAIL  checks=9 fails=3']
+   CLOSEBTN FAIL  ... that does not offer to save
+   CLOSEBTN FAIL  CONTROL: it offers to wait, and the run is still on
+   CLOSEBTN FAIL  the run is over: the ordinary question has taken its place
+   RESULT FAIL  checks=9 fails=3
+closebutton_tablet_busy: FAIL exit=1 wall=20s frames=0 script_errors=0 fails=4
+   ['RESULT FAIL  checks=9 fails=3']
+   CLOSEBTN FAIL  ... that does not offer to save
+   CLOSEBTN FAIL  CONTROL: it offers to wait, and the run is still on
+   CLOSEBTN FAIL  the run is over: the ordinary question has taken its place
+   RESULT FAIL  checks=9 fails=3
+closebutton_phone_busy: FAIL exit=1 wall=25s frames=0 script_errors=0 fails=4
+   ['RESULT FAIL  checks=9 fails=3']
+   CLOSEBTN FAIL  ... that does not offer to save
+   CLOSEBTN FAIL  CONTROL: it offers to wait, and the run is still on
+   CLOSEBTN FAIL  the run is over: the ordinary question has taken its place
+   RESULT FAIL  checks=9 fails=3
+closebutton_desktop_busy_exit: FAIL exit=1 wall=132s frames=0 script_errors=0 fails=2
+   ['RESULT FAIL  checks=6 fails=1']
+   CLOSEBTN FAIL  Discard and exit ends the app
+   RESULT FAIL  checks=6 fails=1
+closebutton_tablet_busy_exit: FAIL exit=1 wall=136s frames=0 script_errors=0 fails=2
+   ['RESULT FAIL  checks=6 fails=1']
+   CLOSEBTN FAIL  Discard and exit ends the app
+   RESULT FAIL  checks=6 fails=1
+closebutton_phone_busy_exit: FAIL exit=1 wall=134s frames=0 script_errors=0 fails=2
+   ['RESULT FAIL  checks=6 fails=1']
+   CLOSEBTN FAIL  Discard and exit ends the app
+   RESULT FAIL  checks=6 fails=1
+closebutton_tablet_world: FAIL exit=1 wall=147s frames=0 script_errors=0 fails=36
+   ['RESULT FAIL  checks=63 fails=35']
+   CLOSEBTN FAIL  x over Share project [Save project as]: the exit question comes
+   CLOSEBTN FAIL  x over Heightmaps   PNG [⧉ DATA MANAGER]: the exit question comes
+   CLOSEBTN FAIL  x over Player map [Export map image · Player map]: the exit question comes
+   CLOSEBTN FAIL  x over Search [Search]: the exit question comes
+   CLOSEBTN FAIL  x over ⧉ Asset library [⧉ ASSET LIBRARY]: the exit question comes
+   CLOSEBTN FAIL  x over ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: the exit question comes
+   CLOSEBTN FAIL  x over Open pack in library [Open pack in library]: the exit question comes
+   CLOSEBTN FAIL  ... and a click beside it and a key do not reach the shell  -- 4 events
+   CLOSEBTN FAIL  x over Compare pack with library [Compare pack with library]: the exit question comes
+   CLOSEBTN FAIL  x over Pack metadata [Pack metadata]: the exit question comes
+   CLOSEBTN FAIL  ... and a click beside it and a key do not reach the shell  -- 4 events
+   CLOSEBTN FAIL  x over Export pack .zip [Export without a licence]: the exit question comes
+   CLOSEBTN FAIL  x over Landmark types [Landmark types]: the exit question comes
+   CLOSEBTN FAIL  x over Factions [Factions]: the exit question comes
+   CLOSEBTN FAIL  x over Markdown vault [Markdown vault]: the exit question comes
+   CLOSEBTN FAIL  x over World data tables [World data]: the exit question comes
+   CLOSEBTN FAIL  x over Name styles [Name styles]: the exit question comes
+   CLOSEBTN FAIL  x over Settlement types [Settlement types]: the exit question comes
+   CLOSEBTN FAIL  x over Generation rules [⌧ GENERATION RULES]: the exit question comes
+   CLOSEBTN FAIL  x over Check frozen towns [Check frozen towns]: the exit question comes
+   
+closebutton_phone_world: FAIL exit=1 wall=145s frames=8 script_errors=0 fails=36
+   ['RESULT FAIL  checks=57 fails=35']
+   CLOSEBTN FAIL  x over Share project [Save project as]: the exit question comes
+   CLOSEBTN FAIL  x over Heightmaps   PNG [⧉ DATA MANAGER]: the exit question comes
+   CLOSEBTN FAIL  x over Player map [Export map image · Player map]: the exit question comes
+   CLOSEBTN FAIL  x over ⧉ Asset library [⧉ ASSET LIBRARY]: the exit question comes
+   CLOSEBTN FAIL  x over ⧉ Sprite sheet slicer [▦ SPRITE SHEET SLICER]: the exit question comes
+   CLOSEBTN FAIL  x over Open pack in library [Open pack in library]: the exit question comes
+   CLOSEBTN FAIL  ... and a click beside it and a key do not reach the shell  -- 4 events
+   CLOSEBTN FAIL  x over Compare pack with library [Compare pack with library]: the exit question comes
+   CLOSEBTN FAIL  x over Pack metadata [Pack metadata]: the exit question comes
+   CLOSEBTN FAIL  ... and a click beside it and a key do not reach the shell  -- 4 events
+   CLOSEBTN FAIL  x over Export pack .zip [Export without a licence]: the exit question comes
+   CLOSEBTN FAIL  x over Landmark types [Landmark types]: the exit question comes
+   CLOSEBTN FAIL  x over Factions [Factions]: the exit question comes
+   CLOSEBTN FAIL  x over Markdown vault [Markdown vault]: the exit question comes
+   CLOSEBTN FAIL  x over World data tables [World data]: the exit question comes
+   CLOSEBTN FAIL  x over Name styles [Name styles]: the exit question comes
+   CLOSEBTN FAIL  x over Label manager [Label manager]: the exit question comes
+   CLOSEBTN FAIL  x over Settlement types [Settlement types]: the exit question comes
+   CLOSEBTN FAIL  x over Generation rules [⌧ GENERATION RULES]: the exit question comes
+   CLOSEBTN FAIL  x over Check frozen towns [Check frozen towns]: the exit q
+-- again, longer runs
+closebutton_desktop_first_run: PASS exit=0 wall=16s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=3 fails=0']
+
+closebutton_tablet_first_run: PASS exit=0 wall=16s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=3 fails=0']
+
+closebutton_phone_first_run: PASS exit=0 wall=16s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=3 fails=0']
+
+closebutton_desktop_busy: PASS exit=0 wall=18s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=10 fails=0']
+
+closebutton_tablet_busy: PASS exit=0 wall=18s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=10 fails=0']
+
+closebutton_phone_busy: PASS exit=0 wall=19s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=10 fails=0']
+
+closebutton_desktop_busy_exit: PASS exit=0 wall=17s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_tablet_busy_exit: PASS exit=0 wall=16s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_phone_busy_exit: PASS exit=0 wall=16s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+-- final probe
+closebutton_desktop_busy: PASS exit=0 wall=17s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=10 fails=0']
+
+closebutton_tablet_busy: PASS exit=0 wall=17s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=10 fails=0']
+
+closebutton_phone_busy: PASS exit=0 wall=18s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=10 fails=0']
+
+closebutton_desktop_world: PASS exit=0 wall=86s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=241 fails=0']
+closebutton_tablet_world: PASS exit=0 wall=86s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  checks=235 fails=0']
+closebutton_phone_world: PASS exit=0 wall=89s frames=8 script_errors=0 fails=0
+   ['RESULT PASS  checks=229 fails=0']
+closebutton_desktop_welcome: PASS exit=0 wall=9s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_tablet_welcome: PASS exit=0 wall=8s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+
+closebutton_phone_welcome: PASS exit=0 wall=9s frames=0 script_errors=0 fails=0
+   ['RESULT PASS  CLOSED BY the x  checks=6 fails=0']
+

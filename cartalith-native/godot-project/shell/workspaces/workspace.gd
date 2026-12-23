@@ -395,6 +395,6 @@ func _collect_commands(n: Node, out: Array, seen: Dictionary) -> void:
 func category_of(control: Node) -> String:
 	for e: Dictionary in categories:
 		var body: Control = e.get("body")
-		if body != null and is_instance_valid(body) and body.is_ancestor_of(control):
+		if body != null and is_instance_valid(body) and (body == control or body.is_ancestor_of(control)):
 			return String(e.get("title", ""))
 	return ""

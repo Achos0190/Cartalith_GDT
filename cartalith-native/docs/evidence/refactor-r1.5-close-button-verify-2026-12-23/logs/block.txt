@@ -1,0 +1,216 @@
+cbv-block_desktop_new: PASS exit=0 wall=27s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS idle state zoom=0.9317 cam=(32.0, 25.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS CONTROL nothing open: hover | gui:InputEventMouseMotion=251 input:InputEventMouseMotion=63 mouse_entered=101
+  MEAS CONTROL nothing open: wheel, touch, F9 | gui:InputEventMouseButton=2 gui:InputEventScreenTouch=2 input:InputEventKey=2 input:InputEventMouseButton=3 input:InputEventScreenTouch=2 mouse_entered=1 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled:InputEventMouseButton=1 unhandled_key=2
+  MEAS card focus=true exclusive=true
+  MEAS card hover | mouse_entered=78
+  MEAS card wheel, right, middle, x | mouse_entered=42
+  MEAS card left press-drag-release | mouse_entered=91
+  MEAS card double click, pen | mouse_entered=1
+  MEAS card touch, two fingers | mouse_entered=1
+  MEAS card gestures | nothing
+  MEAS card state unchanged
+  MEAS card after clicks beside it: focus=false visible=true
+  MEAS card, no focus hover | mouse_entered=77
+  MEAS card, no focus wheel, right, middle, x | mouse_entered=42
+  MEAS card, no focus left press-drag-release | mouse_entered=91
+  MEAS card, no focus double click, pen | mouse_entered=1
+  MEAS card, no focus touch, two fingers | mouse_entered=1
+  MEAS card, no focus gestures | nothing
+  MEAS card, no focus keys | nothing
+  MEAS card, no focus actions, joypad | nothing
+  MEAS card, no focus state unchanged
+  MEAS card after keys: visible=true
+  MEAS browser hover | mouse_entered=77
+  MEAS browser wheel, right, middle, x | mouse_entered=42
+  MEAS browser left press-drag-release | mouse_entered=91
+  MEAS browser double click, pen | mouse_entered=1
+  MEAS browser touch, two fingers | mouse_entered=1
+  MEAS browser gestures | nothing
+  MEAS browser state unchanged
+  MEAS data manager state unchanged
+  MEAS nested state unchanged
+  MEAS nested still open=true, below still open=true
+  MEAS data manager again keys | input:InputEventKey=3 shortcut:InputEventKey=3 unhandled:InputEventKey=3 unhandled_key=3
+  MEAS data manager again actions, joypad | input:InputEventAction=8 input:InputEventJoypadButton=1 shortcut:InputEventJoypadButton=1 unhandled:InputEventAction=8 unhandled:InputEventJoypadButton=1
+  MEAS data manager again state CHANGED
+     from zoom=1.0715 cam=(-27.0, -2.0) pan=false tool=inspect L=false R=false ring=false win=⧉ DATA MANAGER
+     to   zoom=1.0715 cam=(-27.0, -2.0) pan=false tool=inspect L=false R=false ring=false win=
+  RESULT PASS  checks=3 fails=0 
+   ended 1797993225.8
+cbv-block_desktop_old: PASS exit=0 wall=27s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS idle state zoom=0.9317 cam=(32.0, 25.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS CONTROL nothing open: hover | gui:InputEventMouseMotion=251 input:InputEventMouseMotion=63 mouse_entered=101
+  MEAS CONTROL nothing open: wheel, touch, F9 | gui:InputEventMouseButton=2 gui:InputEventScreenTouch=2 input:InputEventKey=2 input:InputEventMouseButton=3 input:InputEventScreenTouch=2 mouse_entered=1 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled:InputEventMouseButton=1 unhandled_key=2
+  MEAS card focus=true exclusive=true
+  MEAS card hover | mouse_entered=78
+  MEAS card wheel, right, middle, x | mouse_entered=42
+  MEAS card left press-drag-release | mouse_entered=91
+  MEAS card double click, pen | mouse_entered=1
+  MEAS card touch, two fingers | mouse_entered=1
+  MEAS card gestures | nothing
+  MEAS card state unchanged
+  MEAS card after clicks beside it: focus=false visible=true
+  MEAS card, no focus hover | mouse_entered=77
+  MEAS card, no focus wheel, right, middle, x | mouse_entered=42
+  MEAS card, no focus left press-drag-release | mouse_entered=91
+  MEAS card, no focus double click, pen | mouse_entered=1
+  MEAS card, no focus touch, two fingers | mouse_entered=1
+  MEAS card, no focus gestures | nothing
+  MEAS card, no focus keys | nothing
+  MEAS card, no focus actions, joypad | nothing
+  MEAS card, no focus state unchanged
+  MEAS card after keys: visible=true
+  MEAS browser hover | mouse_entered=77
+  MEAS browser wheel, right, middle, x | mouse_entered=42
+  MEAS browser left press-drag-release | mouse_entered=91
+  MEAS browser double click, pen | mouse_entered=1
+  MEAS browser touch, two fingers | mouse_entered=1
+  MEAS browser gestures | nothing
+  MEAS browser state unchanged
+  MEAS data manager state unchanged
+  MEAS nested state unchanged
+  MEAS nested still open=true, below still open=true
+  MEAS data manager again keys | input:InputEventKey=3 shortcut:InputEventKey=3 unhandled:InputEventKey=3 unhandled_key=3
+  MEAS data manager again actions, joypad | input:InputEventAction=8 input:InputEventJoypadButton=1 shortcut:InputEventJoypadButton=1 unhandled:InputEventAction=8 unhandled:InputEventJoypadButton=1
+  MEAS data manager again state CHANGED
+     from zoom=1.0715 cam=(-27.0, -2.0) pan=false tool=inspect L=false R=false ring=false win=⧉ DATA MANAGER
+     to   zoom=1.0715 cam=(-27.0, -2.0) pan=false tool=inspect L=false R=false ring=false win=
+  RESULT PASS  checks=3 fails=0 
+   ended 1797993252.6
+cbv-block_tablet_new: PASS exit=0 wall=29s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS idle state zoom=1.1137 cam=(-34.0, -31.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS CONTROL nothing open: hover | gui:InputEventMouseMotion=228 input:InputEventMouseMotion=63 mouse_entered=117
+  MEAS CONTROL nothing open: wheel, touch, F9 | gui:InputEventMouseButton=2 gui:InputEventScreenTouch=2 input:InputEventKey=2 input:InputEventMouseButton=3 input:InputEventScreenTouch=2 mouse_entered=1 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled:InputEventMouseButton=1 unhandled_key=2
+  MEAS card focus=true exclusive=true
+  MEAS card hover | mouse_entered=99
+  MEAS card wheel, right, middle, x | mouse_entered=18
+  MEAS card left press-drag-release | mouse_entered=108
+  MEAS card double click, pen | mouse_entered=1
+  MEAS card touch, two fingers | mouse_entered=1
+  MEAS card gestures | nothing
+  MEAS card state unchanged
+  MEAS card after clicks beside it: focus=false visible=true
+  MEAS card, no focus hover | mouse_entered=98
+  MEAS card, no focus wheel, right, middle, x | mouse_entered=18
+  MEAS card, no focus left press-drag-release | mouse_entered=108
+  MEAS card, no focus double click, pen | mouse_entered=1
+  MEAS card, no focus touch, two fingers | mouse_entered=1
+  MEAS card, no focus gestures | nothing
+  MEAS card, no focus keys | nothing
+  MEAS card, no focus actions, joypad | nothing
+  MEAS card, no focus state unchanged
+  MEAS card after keys: visible=true
+  MEAS browser hover | mouse_entered=65
+  MEAS browser wheel, right, middle, x | mouse_entered=12
+  MEAS browser left press-drag-release | mouse_entered=70
+  MEAS browser double click, pen | nothing
+  MEAS browser touch, two fingers | mouse_entered=1
+  MEAS browser gestures | nothing
+  MEAS browser state unchanged
+  MEAS data manager state unchanged
+  MEAS nested state unchanged
+  MEAS nested still open=true, below still open=true
+  MEAS data manager again keys | input:InputEventKey=3 shortcut:InputEventKey=3 unhandled:InputEventKey=3 unhandled_key=3
+  MEAS data manager again actions, joypad | input:InputEventAction=8 input:InputEventJoypadButton=1 shortcut:InputEventJoypadButton=1 unhandled:InputEventAction=8 unhandled:InputEventJoypadButton=1
+  MEAS data manager again state CHANGED
+     from zoom=1.2808 cam=(-80.0, -54.0) pan=false tool=inspect L=false R=false ring=false win=⧉ DATA MANAGER
+     to   zoom=1.2808 cam=(-80.0, -54.0) pan=false tool=inspect L=false R=false ring=false win=
+  RESULT PASS  checks=3 fails=0 
+   ended 1797993360.4
+cbv-block_phone_new: PASS exit=0 wall=15s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=true window=(393, 852)
+  MEAS idle state zoom=2.6179 cam=(-318.0, -689.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS CONTROL nothing open: hover | gui:InputEventMouseMotion=70 input:InputEventMouseMotion=63 mouse_entered=34
+  MEAS CONTROL nothing open: wheel, touch, F9 | gui:InputEventMouseButton=2 gui:InputEventScreenTouch=2 input:InputEventKey=2 input:InputEventMouseButton=3 input:InputEventScreenTouch=2 mouse_entered=1 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled:InputEventMouseButton=1 unhandled_key=2
+  MEAS card focus=true exclusive=true
+  MEAS card state unchanged
+  MEAS card after clicks beside it: focus=true visible=true
+  MEAS card ANSWERED
+  MEAS card, no focus keys | input:InputEventKey=7 shortcut:InputEventKey=7 unhandled:InputEventKey=6 unhandled_key=7
+  MEAS card, no focus actions, joypad | input:InputEventAction=8 input:InputEventJoypadButton=1 shortcut:InputEventJoypadButton=1 unhandled:InputEventAction=8 unhandled:InputEventJoypadButton=1
+  MEAS card, no focus state CHANGED
+     from zoom=3.0106 cam=(-395.0, -838.0) pan=false tool=inspect L=false R=false ring=false win=Card
+     to   zoom=3.0106 cam=(-395.0, -838.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS card after keys: visible=false
+  MEAS browser state unchanged
+  MEAS data manager state unchanged
+  MEAS nested state unchanged
+  MEAS nested still open=true, below still open=true
+  MEAS data manager again keys | input:InputEventKey=3 shortcut:InputEventKey=3 unhandled:InputEventKey=3 unhandled_key=3
+  MEAS data manager again actions, joypad | input:InputEventAction=8 input:InputEventJoypadButton=1 shortcut:InputEventJoypadButton=1 unhandled:InputEventAction=8 unhandled:InputEventJoypadButton=1
+  MEAS data manager again state CHANGED
+     from zoom=3.0106 cam=(-395.0, -838.0) pan=false tool=inspect L=false R=false ring=false win=⧉ DATA MANAGER
+     to   zoom=3.0106 cam=(-395.0, -838.0) pan=false tool=inspect L=false R=false ring=false win=
+  RESULT PASS  checks=3 fails=0 
+   ended 1797993375.6
+cbv-block_tablet_old: PASS exit=0 wall=26s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS idle state zoom=1.1137 cam=(-34.0, -31.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS CONTROL nothing open: hover | gui:InputEventMouseMotion=228 input:InputEventMouseMotion=63 mouse_entered=117
+  MEAS CONTROL nothing open: wheel, touch, F9 | gui:InputEventMouseButton=2 gui:InputEventScreenTouch=2 input:InputEventKey=2 input:InputEventMouseButton=3 input:InputEventScreenTouch=2 mouse_entered=1 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled:InputEventMouseButton=1 unhandled_key=2
+  MEAS card focus=true exclusive=true
+  MEAS card hover | mouse_entered=99
+  MEAS card wheel, right, middle, x | mouse_entered=18
+  MEAS card left press-drag-release | mouse_entered=108
+  MEAS card double click, pen | mouse_entered=1
+  MEAS card touch, two fingers | mouse_entered=1
+  MEAS card gestures | nothing
+  MEAS card state unchanged
+  MEAS card after clicks beside it: focus=false visible=true
+  MEAS card, no focus hover | mouse_entered=98
+  MEAS card, no focus wheel, right, middle, x | mouse_entered=18
+  MEAS card, no focus left press-drag-release | mouse_entered=108
+  MEAS card, no focus double click, pen | mouse_entered=1
+  MEAS card, no focus touch, two fingers | mouse_entered=1
+  MEAS card, no focus gestures | nothing
+  MEAS card, no focus keys | nothing
+  MEAS card, no focus actions, joypad | nothing
+  MEAS card, no focus state unchanged
+  MEAS card after keys: visible=true
+  MEAS browser hover | mouse_entered=65
+  MEAS browser wheel, right, middle, x | mouse_entered=12
+  MEAS browser left press-drag-release | mouse_entered=70
+  MEAS browser double click, pen | nothing
+  MEAS browser touch, two fingers | mouse_entered=1
+  MEAS browser gestures | nothing
+  MEAS browser state unchanged
+  MEAS data manager state unchanged
+  MEAS nested state unchanged
+  MEAS nested still open=true, below still open=true
+  MEAS data manager again keys | input:InputEventKey=3 shortcut:InputEventKey=3 unhandled:InputEventKey=3 unhandled_key=3
+  MEAS data manager again actions, joypad | input:InputEventAction=8 input:InputEventJoypadButton=1 shortcut:InputEventJoypadButton=1 unhandled:InputEventAction=8 unhandled:InputEventJoypadButton=1
+  MEAS data manager again state CHANGED
+     from zoom=1.2808 cam=(-80.0, -54.0) pan=false tool=inspect L=false R=false ring=false win=⧉ DATA MANAGER
+     to   zoom=1.2808 cam=(-80.0, -54.0) pan=false tool=inspect L=false R=false ring=false win=
+  RESULT PASS  checks=3 fails=0 
+   ended 1797994112.8
+cbv-block_phone_old: PASS exit=0 wall=14s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=true window=(393, 852)
+  MEAS idle state zoom=2.6179 cam=(-318.0, -689.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS CONTROL nothing open: hover | gui:InputEventMouseMotion=70 input:InputEventMouseMotion=63 mouse_entered=34
+  MEAS CONTROL nothing open: wheel, touch, F9 | gui:InputEventMouseButton=2 gui:InputEventScreenTouch=2 input:InputEventKey=2 input:InputEventMouseButton=3 input:InputEventScreenTouch=2 mouse_entered=1 shortcut:InputEventKey=2 unhandled:InputEventKey=2 unhandled:InputEventMouseButton=1 unhandled_key=2
+  MEAS card focus=true exclusive=true
+  MEAS card state unchanged
+  MEAS card after clicks beside it: focus=true visible=true
+  MEAS card ANSWERED
+  MEAS card, no focus keys | input:InputEventKey=7 shortcut:InputEventKey=7 unhandled:InputEventKey=6 unhandled_key=7
+  MEAS card, no focus actions, joypad | input:InputEventAction=8 input:InputEventJoypadButton=1 shortcut:InputEventJoypadButton=1 unhandled:InputEventAction=8 unhandled:InputEventJoypadButton=1
+  MEAS card, no focus state CHANGED
+     from zoom=3.0106 cam=(-395.0, -838.0) pan=false tool=inspect L=false R=false ring=false win=Card
+     to   zoom=3.0106 cam=(-395.0, -838.0) pan=false tool=inspect L=false R=false ring=false win=
+  MEAS card after keys: visible=false
+  MEAS browser state unchanged
+  MEAS data manager state unchanged
+  MEAS nested state unchanged
+  MEAS nested still open=true, below still open=true
+  MEAS data manager again keys | input:InputEventKey=3 shortcut:InputEventKey=3 unhandled:InputEventKey=3 unhandled_key=3
+  MEAS data manager again actions, joypad | input:InputEventAction=8 input:InputEventJoypadButton=1 shortcut:InputEventJoypadButton=1 unhandled:InputEventAction=8 unhandled:InputEventJoypadButton=1
+  MEAS data manager again state CHANGED
+     from zoom=3.0106 cam=(-395.0, -838.0) pan=false tool=inspect L=false R=false ring=false win=⧉ DATA MANAGER
+     to   zoom=3.0106 cam=(-395.0, -838.0) pan=false tool=inspect L=false R=false ring=false win=
+  RESULT PASS  checks=3 fails=0 
+   ended 1797994126.4

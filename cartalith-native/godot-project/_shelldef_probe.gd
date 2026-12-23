@@ -69,6 +69,7 @@ func _cap(t: String) -> String:
 	return t.to_upper() if _form_name == "phone" else t
 
 func _ready() -> void:
+	DccWidgets.bake_offered = true  ## this probe covers the hidden bake controls (Ruling LC item 42)
 	var args := OS.get_cmdline_user_args()
 	var i := 0
 	while i < args.size():

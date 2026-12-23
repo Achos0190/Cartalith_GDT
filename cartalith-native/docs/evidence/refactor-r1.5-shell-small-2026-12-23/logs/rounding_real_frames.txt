@@ -1,0 +1,40 @@
+== shell finds check's kept runs: base against gate_fix
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+factionhub phone              0     29    0        726        0      621          0  PASS
+      ~ ROUNDING factionhub_phone_relations.png: 3 px by 1 of 255 at x930 y1234..1236
+      ~ ROUNDING factionhub_phone_relations_faith.png: 3 px by 1 of 255 at x930 y1234..1236
+1 cells, 29 frames compared, 621 reference check lines, 2 frame(s) ROUNDING, 0 cell(s) failed -> PASS
+exit 0
+== shell finds check's kept runs: base against gate_no16e
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+factionhub phone              0     29    0        700        0      621          0  PASS
+1 cells, 29 frames compared, 621 reference check lines, 0 cell(s) failed -> PASS
+exit 0
+== waiting-list lane's kept runs: base against fr_b_all
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+factionhub phone              0     29    0        353        0      621          0  PASS
+      ~ ROUNDING factionhub_phone_history.png: 10 px by 1 of 255 at x209 y1200, x209 y1205..1213
+      ~ ROUNDING factionhub_phone_history_fa.png: 13 px by 1 of 255 at x219 y1225..1227, x219 y1242..1244, x793 y1183, x793 y1187, x793 y1195..1197, x793 y1201..1202
+      ~ ROUNDING factionhub_phone_history_fa_phonecheck.png: 13 px by 1 of 255 at x219 y1225..1227, x219 y1242..1244, x793 y1183, x793 y1187, x793 y1195..1197, x793 y1201..1202
+      ~ ROUNDING factionhub_phone_identity.png: 10 px by 1 of 255 at x209 y1200, x209 y1205..1213
+      ~ ROUNDING factionhub_phone_relations.png: 3 px by 1 of 255 at x930 y1234..1236
+      ~ ROUNDING factionhub_phone_relations_faith.png: 3 px by 1 of 255 at x930 y1234..1236
+      ~ ROUNDING factionhub_phone_religions.png: 5 px by 1 of 255 at x481 y1930..1933, x562 y1917
+      ~ ROUNDING factionhub_phone_religious_policy.png: 5 px by 1 of 255 at x481 y1930..1933, x562 y1917
+      ~ ROUNDING factionhub_phone_settlements.png: 10 px by 1 of 255 at x209 y1200, x209 y1205..1213
+      ~ ROUNDING factionhub_phone_territory.png: 8 px by 1 of 255 at x630 y1357..1364
+      ~ ROUNDING factionhub_phone_territory_influence.png: 8 px by 1 of 255 at x630 y1357..1364
+      ~ ROUNDING factionhub_phone_territory_stale.png: 9 px by 1 of 255 at x630 y1512..1520
+1 cells, 29 frames compared, 621 reference check lines, 12 frame(s) ROUNDING, 0 cell(s) failed -> PASS
+exit 0
+== waiting-list lane's kept runs: base against fr_b_dcc
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+factionhub phone              0     29    0        338        0      621          0  PASS
+      ~ ROUNDING factionhub_phone_history_fa.png: 7 px by 1 of 255 at x793 y1183, x793 y1187, x793 y1195..1197, x793 y1201..1202
+      ~ ROUNDING factionhub_phone_history_fa_phonecheck.png: 7 px by 1 of 255 at x793 y1183, x793 y1187, x793 y1195..1197, x793 y1201..1202
+      ~ ROUNDING factionhub_phone_relations.png: 3 px by 1 of 255 at x930 y1234..1236
+      ~ ROUNDING factionhub_phone_relations_faith.png: 3 px by 1 of 255 at x930 y1234..1236
+      ~ ROUNDING factionhub_phone_religions.png: 4 px by 1 of 255 at x481 y1930..1933
+      ~ ROUNDING factionhub_phone_religious_policy.png: 4 px by 1 of 255 at x481 y1930..1933
+1 cells, 29 frames compared, 621 reference check lines, 6 frame(s) ROUNDING, 0 cell(s) failed -> PASS
+exit 0

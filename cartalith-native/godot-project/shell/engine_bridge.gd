@@ -149,7 +149,50 @@ func regenerate_plan(request: Dictionary = {}) -> Dictionary:
 func regenerate_unfitted() -> Array:
 	if generating or not has_world or not _has("regenerate_unfitted"):
 		return []
-	return world_gen.regenerate_unfitted()
+	var rows: Array = world_gen.regenerate_unfitted()
+	for r in rows if not _unfitted_icons.is_empty() else []:
+		var own: Dictionary = _unfitted_icons.get(String(r.get("id", "")), {}) if r["kind"] == "icon" else {}
+		var q := icon_get(own["at"]) if not own.is_empty() and own["at"] >= 0 else {}
+		if not q.is_empty():
+			r["x"] = q["x"]
+			r["y"] = q["y"]
+	return rows
+
+## The icons the report of the last kept run names, by the id it gives them, which is their place in the list THEN. Icons have
+## no other name, and what adds, deletes or turns icons deals those places anew. So each row keeps `at`, its icon's place in
+## the list now (-1 when it is gone), and `was`, the icon as it last stood, by which an Undo finds it again. A row whose icon
+## is gone gets no `x` and `y`, never a neighbour's (FX-08c).
+var _unfitted_icons := {}
+
+## Notes them, at the end of a run and before anything can change the list.
+func _note_unfitted_icons(ok: bool) -> void:
+	_unfitted_icons.clear()
+	if ok and last_run_kept:
+		for r in regenerate_unfitted():
+			if r["kind"] == "icon":
+				_unfitted_icons[String(r["id"])] = {"at": int(r["id"]), "was": icon_get(int(r["id"]))}
+
+## After a change that kept every icon's place in the list (a move, a move taken back): how each stands now.
+func _follow_unfitted_icons() -> void:
+	for own in _unfitted_icons.values():
+		if own["at"] >= 0:
+			own["was"] = icon_get(own["at"])
+
+## After a change that dealt the places anew (an Undo or Redo of adding or deleting, a turned map): each found again by its
+## art and its point. No icon is two rows', so of two of the same art on one point each row gets one.
+func _find_unfitted_icons() -> void:
+	var icons := icon_list() if not _unfitted_icons.is_empty() else []
+	var taken := {}
+	for own in _unfitted_icons.values():
+		own["at"] = -1
+		for i in icons.size():
+			var q: Dictionary = icons[i]
+			var w: Dictionary = own["was"]
+			if not taken.has(i) and q["slot"] == w["slot"] and q["family"] == w["family"] and q["set"] == w["set"] \
+					and is_equal_approx(q["x"], w["x"]) and is_equal_approx(q["y"], w["y"]):
+				own["at"] = i
+				taken[i] = true
+				break
 
 ## Puts the waiting settlement `id` back on the map (`WorldGen.civ_put_on_map`): `{ok, reason?, index?}`. Roads and borders
 ## are stale afterwards, as after any new settlement.
@@ -157,7 +200,7 @@ func civ_put_on_map(id: int) -> Dictionary:
 	if generating:
 		return {"ok": false, "reason": _BUSY_TEXT}
 	if not _has("civ_put_on_map"):
-		return {"ok": false, "reason": "this version of the engine cannot do it"}
+		return {"ok": false, "reason": "this version of the app cannot do it"}
 	var r: Dictionary = world_gen.civ_put_on_map(id)
 	if bool(r.get("ok", false)):
 		mark_world_dirty()
@@ -166,7 +209,7 @@ func civ_put_on_map(id: int) -> Dictionary:
 
 ## What a world opened without its hydrology and tectonic rasters is told, wherever something needs them. The engine's own
 ## refusals say the same (`substrate.rs`).
-const REGENERATE_KEEPS_NOTE := "Regenerating adds them and keeps your settlements, labels, icons and other work. For a legacy .zip the land is made again by this app's rules, so it can look different."
+const REGENERATE_KEEPS_NOTE := "Regenerating adds them and keeps your settlements, labels, icons and other work. For a .zip of the old app the land is made again by this app's rules, so it can look different."
 
 ## The last run once more, as it was: what brings the user's work back after a failed one.
 func regenerate_again() -> void:
@@ -411,6 +454,7 @@ func _ready() -> void:
 	sculpt_draft_changed.connect(_on_draft_for_generate_lock)
 	world_loaded.connect(generate_lock_changed.emit)
 	generation_finished.connect(func(_ok: bool): generate_lock_changed.emit())
+	generation_finished.connect(_note_unfitted_icons)   ## before `waiting_changed`, whose listeners read the rows
 	world_loaded.connect(waiting_changed.emit)
 	generation_finished.connect(func(_ok: bool): waiting_changed.emit())
 	_town_rev_api = world_gen.has_method("town_layouts_rev")
@@ -520,9 +564,14 @@ static func default_gpu_on() -> bool:
 
 ## Joins a still-running worker thread so quitting mid-generate never frees
 ## `world_gen` out from under it. Must not return with a started `Thread` unjoined.
+##
+## The engine is free from here on, so `generating` says so: this node leaves the tree before its parent, whose own
+## `_exit_tree` then writes the asset library (`DccApp.flush_library_store`). While the flag stayed up that write was
+## refused, and a picture imported just before the run was lost (FX-17b). It adds no wait: the join above is the only one.
 func _exit_tree() -> void:
 	if _thread != null and _thread.is_started():
 		_thread.wait_to_finish()
+	generating = false
 
 ## One line into logcat under the tracing target `cartalith-gen`, whose logcat tag is the module path `cartalith_godot::progress_bridge` (read with `adb logcat -v time | grep cartalith_godot`), beside the engine's own step
 ## lines (`gen_watch.rs`; 004 hang report, 2026-11-30). Safe while the worker holds `world_gen`: it goes through the
@@ -3676,7 +3725,16 @@ func save_project(path: String, extra_documents: Dictionary = {},
 func close_world() -> void:
 	if generating:
 		return
+	## The asset library belongs to the device, not to the world: what the old engine has not written yet goes to disk, and
+	## the new one opens the same folder and reads it back. Until 2026-12-23 the new engine had no folder, so nothing added
+	## after a close was kept.
+	if _library_dir != "":
+		var r := as_store_sync(0)
+		if not bool(r.get("ok", false)):
+			push_warning("Cartalith: the asset library could not be written before the project closed (%s)." % String(r.get("error", "unknown")))
 	world_gen = WorldGen.new()
+	if _library_dir != "":
+		as_store_open(_library_dir, "")
 	_apply_sprite_filters()
 	has_world = false
 	_held = false
@@ -3805,6 +3863,9 @@ func center_landmasses() -> Dictionary:
 	world_about_to_move.emit()
 	var r: Dictionary = world_gen.center_landmasses()
 	if bool(r.get("ok", false)) and int(r.get("offset", 0)) != 0:
+		for own in _unfitted_icons.values():
+			own["was"]["x"] = fposmod(own["was"]["x"] - float(r["offset"]), float(grid_size().x))
+		_find_unfitted_icons()
 		world_turned.emit(int(r["offset"]))
 		world_loaded.emit()
 	return r
@@ -4591,6 +4652,11 @@ func _publish_annotation_step() -> void:
 	_anno_step_seen = int(st["n"])
 	var store := String(st.get("store", ""))
 	var shifted := bool(st.get("shifted", false))
+	if store == "icon":
+		if shifted:
+			_find_unfitted_icons()
+		else:
+			_follow_unfitted_icons()
 	if shifted and (store == "label" or store == "icon" or store == "poi"):
 		annotations_removed.emit(store)
 	annotations_restored.emit(store, shifted)
@@ -5487,6 +5553,8 @@ func icon_delete(index: int) -> bool:
 		return false
 	mark_world_dirty()
 	var ok: bool = world_gen.icon_delete(index)
+	for own in _unfitted_icons.values() if ok else []:   ## the later ones move up
+		own["at"] = -1 if own["at"] == index else own["at"] - int(own["at"] > index)
 	_annotations_edited()
 	if ok:
 		annotations_removed.emit("icon")
@@ -5509,6 +5577,7 @@ func icon_clear_all() -> void:
 		return
 	mark_world_dirty()
 	world_gen.icon_clear_all()
+	_find_unfitted_icons()
 	_annotations_edited()
 	annotations_removed.emit("icon")
 
@@ -5588,7 +5657,13 @@ func as_store_open(dir: String, legacy_pins: String) -> Dictionary:
 		return {"ok": false, "error": _BUSY_TEXT}
 	if not _has("as_store_open"):
 		return {"ok": false, "error": "This action is not available in this version of Cartalith."}
-	return world_gen.as_store_open(dir, legacy_pins)
+	var r: Dictionary = world_gen.as_store_open(dir, legacy_pins)
+	if bool(r.get("ok", false)):
+		_library_dir = dir
+	return r
+
+## The folder of the open asset library, "" before `as_store_open`: `close_world` opens it again in the engine it makes.
+var _library_dir := ""
 
 ## Ruling FR: brings the store on disk in step with the library, incrementally; `budget_ms` bounds the work (`0` = unbounded, the
 ## flush at exit). `{ok, written, removed, index_written, pending, unchanged}` (+ `error`). Not a world edit; refused (`ok: false`
@@ -6084,6 +6159,28 @@ func stale_stages() -> Dictionary:
 	if generating or not _has("stale_stages"):
 		return {}
 	return world_gen.stale_stages()
+
+## What each reason of `stale_stages` is in plain words. The engine records a short name with every change (`"sculpt"`,
+## `"param:<key>"`); it stays the name that code compares, and only the screen gets the sentence.
+const STALE_REASONS := {"sculpt": "you sculpted the land", "carve_fjords": "you carved fjords", "erode": "you ran droplet erosion",
+	"paint": "you painted biomes or terrain", "rock_paint": "you painted rock", "assistant_edit": "the assistant changed the land",
+	"undo": "you undid a change to the land", "undo_revert_to": "you went back in the history", "redo": "you did a change to the land again",
+	"regenerate": "the world was generated again", "place_edited": "you changed a place", "icon_placed": "you placed an icon",
+	"reset_params": "you reset the settings", "recompute": "the land was worked out again", "recompute_civ": "the land was worked out again",
+	"flow_recomputed": "the flow of water was worked out again", "climate_recomputed": "the climate was worked out again", "sea_level": "you changed the sea level",
+	"restore_new_world_rules": "the rules for new worlds were put back", "revert_new_world_rules": "the rules of this world were put back"}
+## The stages that `stale_stages` names, as the screen says them.
+const STALE_STAGES := {"height": "heights", "hydrology": "flow of water", "climate": "climate", "civ": "civilisation", "landmarks": "landmarks"}
+
+## Why the stage of `entry` (one value of `stale_stages`) is out of date, for the screen. An unknown name comes out without
+## its underscores, so a new reason in the engine is readable at once.
+static func stale_reason(entry: Dictionary) -> String:
+	var why := String(entry.get("reason", ""))
+	if why == "":
+		why = String(entry.get("origin", "an earlier change"))
+	if why.begins_with("param:"):
+		return "you changed a setting"
+	return String(STALE_REASONS.get(why, why.replace("_", " ")))
 
 ## How many real, assignable factions exist (`WorldGen.civ_faction_count`);
 ## `0` is the engine's "before any generate" and also this stale-binary fallback.
@@ -6923,7 +7020,7 @@ func rock_paint_unavailable_reason(st: Dictionary) -> String:
 ## `lib.rs`, which wins whenever the engine answers). Only a binary from before GF-8's
 ## save slice can fail to answer, and such a binary did not write the geology column, so
 ## this says so rather than repeating the current engine's sentence.
-const ROCK_PAINT_SAVE_NOTE_FALLBACK := "This version of Cartalith did not say whether Rock paint is saved; an older one does not save the geology column, so reopening the project loses the painted rock (and the whole column)."
+const ROCK_PAINT_SAVE_NOTE_FALLBACK := "This older version of the app may not save rock paint, so it can be lost when you reopen the project."
 
 ## GF-8: the eleven rock classes with their `ROCK_PROPS` resistance values
 ## (`WorldGen.get_rock_classes`: `index`, `name`, `s`, `kappa`, `theta_c`, `gamma`,
@@ -7167,18 +7264,19 @@ func route_delete(index: int) -> bool:
 	mark_world_dirty()
 	return world_gen.route_delete(index)
 
-## CM-7 (`MAP_CONTEXT_SCOPE.md` §9.2, Ruling BA): the way under a grid point,
-## within `radius_cells` of its drawn curve -- `{store, index, way_type, km,
-## manual, x, y, dist}` plus `name` when it has one, or `{}`. Read-only.
+## CM-7 (`MAP_CONTEXT_SCOPE.md` §9.2, Ruling BA): every way under a grid point, nearest first,
+## within `radius_cells` of its drawn curve -- `{store, index, way_type, km, manual, village_addon,
+## x, y, dist}` plus `tid` and `name` when it has them, or `[]`. Read-only. The engine does not know which ways the map
+## leaves out: offer only one `map_overlay.gd::way_drawn` answers true for (FX-16c).
 ## `store` is "generated", "sea_lane" or "manual"; `way_get`/`way_delete` take
 ## the same pair. `context_pick_bridge.rs` carries the rest.
 ##
 ## Answers its empty default while `generating`: the worker holds `WorldGen`, and any
 ## `#[func]` call then is the `bind() failed` panic (see `param_get`).
-func way_pick(gx: float, gy: float, radius_cells: float) -> Dictionary:
-	if generating or not _has("way_pick"):
-		return {}
-	return world_gen.way_pick(gx, gy, radius_cells)
+func way_pick_all(gx: float, gy: float, radius_cells: float) -> Array:
+	if generating or not _has("way_pick_all"):
+		return []
+	return world_gen.way_pick_all(gx, gy, radius_cells)
 
 ## One way, whole, with its stored control points -- `{}` for an unknown pair.
 ##
@@ -8087,6 +8185,7 @@ func icon_move(index: int, gx: float, gy: float) -> bool:
 		return false
 	mark_world_dirty()
 	var r: bool = world_gen.icon_move(index, gx, gy)
+	_follow_unfitted_icons()
 	_annotations_edited()
 	return r
 

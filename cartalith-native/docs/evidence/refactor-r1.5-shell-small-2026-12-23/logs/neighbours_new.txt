@@ -1,0 +1,166 @@
+new_popicon exit 1 24s RESULT: FAIL (6 failed, 163 checks) form=desktop
+     FAIL  dark palette, hover: drawn in e0a34a (strongest 0.91, other colours 0.449)
+     FAIL  dark palette, pressed: drawn in e0a34a (strongest 0.91, other colours 0.449)
+     FAIL  light palette, normal: drawn in 3d3f39 (strongest 4.37, other colours 0.126)
+     FAIL  light palette, hover: drawn in a4650f (strongest 1.14, other colours 0.686)
+     FAIL  light palette, pressed: drawn in a4650f (strongest 1.14, other colours 0.686)
+     FAIL  light palette, disabled: drawn in 9a9d95 (strongest 0.57, other colours 0.028)
+new_roster exit 1 58s RESULT: FAIL (19 failed, 146 checks) form=desktop
+     FAIL  setting off: the roster opens embedded, window count 1
+     FAIL  set up: faction 3, tab economy, inspector scroll 70 ({ "sel": 3, "tab": "economy", "iv": 0, "lv": 0 })
+     FAIL  the button popped it out: native, window count 3
+     FAIL  the button docked it back: embedded, window count 2
+     FAIL  pressing the real button pops it out (count 3)
+     FAIL  pressing it again docks it (count 2)
+     FAIL  docked: the colour popup opens where the engine's rule puts it for its button within 2 px (popup (659, 268), expected (659, 276), frame (1400.0, 900.0))
+     FAIL  native: the colour popup opens where the engine's rule puts it for its button within 2 px (popup (399, 8), expected (399, 0), frame (880.0, 620.0))
+     FAIL  setting on: open() pops the roster out (count 3)
+     FAIL  after the flip the window follows the setting again (native)
+     FAIL  hiding it leaves no OS window (count 2)
+     FAIL  setting off, no choice: embedded again, count 1
+     FAIL  seed 483920: the civ-state hash after ten edits is equal docked and native (bcc3c763c59c856b)
+     FAIL  seed 483920: the world hash is equal (79c6bdb09a83bfe1:79176)
+     FAIL  seed 24601: the civ-state hash after ten edits is equal docked and native (696edfb157552839)
+     FAIL  seed 24601: the world hash is equal (d323ee46a6e96341:78508)
+     FAIL  seed 71077345: the civ-state hash after ten edits is equal docked and native (eab7740786409dd1)
+     FAIL  seed 71077345: the world hash is equal (b4df73189496a19f:78632)
+     FAIL  control: the child had really reached 2 OS windows before it quit ('native windows=3 embedded=false')
+new_windows exit 1 444s RESULT: FAIL (78 failed, 457 checks) form=desktop
+     FAIL  data manager: opens embedded, force_native false, OS window count 2
+     FAIL  asset library: opens embedded, force_native false, OS window count 2
+     FAIL  travel library: opens embedded, force_native false, OS window count 2
+     FAIL  world data: opens embedded, force_native false, OS window count 2
+     FAIL  assistant settings: opens embedded, force_native false, OS window count 2
+     FAIL  quick bar customise: opens embedded, force_native false, OS window count 2
+     FAIL  settlement types, setting OFF: opens embedded, count 1
+     FAIL  settlement types: the button popped it out: native, window count 3
+     FAIL  settlement types: the button docked it back: embedded, count 2
+     FAIL  settlement types: pressing the real button pops it out (count 3)
+     FAIL  settlement types: pressing it again docks it (count 2)
+     FAIL  settlement types, setting ON: open pops it out (count 3)
+     FAIL  settlement types: once choices are forgotten it follows the setting again (native)
+     FAIL  settlement types: hiding it leaves no OS window (count 2)
+     FAIL  settlement types: setting off again, no choice: embedded, count 1
+     FAIL  place editor, setting OFF: opens embedded, count 1
+     FAIL  place editor: the button popped it out: native, window count 3
+     FAIL  place editor: the button docked it back: embedded, count 2
+     FAIL  place editor: pressing the real button pops it out (count 3)
+     FAIL  place editor: pressing it again docks it (count 2)
+     FAIL  place editor, setting ON: open pops it out (count 3)
+     FAIL  place editor: once choices are forgotten it follows the setting again (native)
+     FAIL  place editor: hiding it leaves no OS window (count 2)
+     FAIL  place editor: setting off again, no choice: embedded, count 1
+     FAIL  generation rules, setting OFF: opens embedded, count 1
+     FAIL  generation rules: the button popped it out: native, window count 3
+     FAIL  generation rules: the button docked it back: embedded, count 2
+     FAIL  generation rules: pressing the real button pops it out (count 3)
+     FAIL  generation rules: pressing it again docks it (count 2)
+     FAIL  generation rules, setting ON: open pops it out (count 3)
+     FAIL  generation rules: once choices are forgotten it follows the setting again (native)
+     FAIL  generation rules: hiding it leaves no OS window (count 2)
+     FAIL  generation rules: setting off again, no choice: embedded, count 1
+     FAIL  city viewer, setting OFF: opens embedded, count 1
+     FAIL  city viewer: the button popped it out: native, window count 3
+     FAIL  city viewer: the button docked it back: embedded, count 2
+     FAIL  city viewer: pressing the real button pops it out (count 3)
+     FAIL  city viewer: pressing it again docks it (count 2)
+     FAIL  city viewer, setting ON: open pops it out (count 3)
+     FAIL  city viewer: once choices are forgotten it follows the setting again (native)
+     FAIL  city viewer: hiding it leaves no OS window (count 2)
+     FAIL  city viewer: setting off again, no choice: embedded, count 1
+     FAIL  vault, setting OFF: opens embedded, count 1
+     FAIL  vault: the button popped it out: native, window count 3
+     FAIL  vault: the button docked it back: embedded, count 2
+     FAIL  vault: pressing the real button pops it out (count 3)
+     FAIL  vault: pressing it again docks it (count 2)
+     FAIL  vault, setting ON: open pops it out (count 3)
+     FAIL  vault: once choices are forgotten it follows the setting again (native)
+     FAIL  vault: hiding it leaves no OS window (count 2)
+     FAIL  vault: setting off again, no choice: embedded, count 1
+     FAIL  assistant, setting OFF: opens embedded, count 1
+     FAIL  assistant: the button popped it out: native, window count 3
+     FAIL  assistant: the button docked it back: embedded, count 2
+     FAIL  assistant: pressing the real button pops it out (count 3)
+     FAIL  assistant: pressing it again docks it (count 2)
+     FAIL  assistant, setting ON: open pops it out (count 3)
+     FAIL  assistant: once choices are forgotten it follows the setting again (native)
+     FAIL  assistant: hiding it leaves no OS window (count 2)
+     FAIL  assistant: setting off again, no choice: embedded, count 1
+     FAIL  eight OS windows (main + 7): 9
+     FAIL  settlement types: after the flip it follows the setting (native)
+     FAIL  place editor: after the flip it follows the setting (native)
+     FAIL  generation rules: after the flip it follows the setting (native)
+     FAIL  city viewer: after the flip it follows the setting (native)
+     FAIL  vault: after the flip it follows the setting (native)
+     FAIL  assistant: after the flip it follows the setting (native)
+     FAIL  settlement types: setting off, no choice: embedded again, count 1
+     FAIL  place editor: setting off, no choice: embedded again, count 1
+     FAIL  generation rules: setting off, no choice: embedded again, count 1
+     FAIL  city viewer: setting off, no choice: e
+new_roster_t exit 1 8s RESULT: FAIL (1 failed, 6 checks) form=tablet
+     FAIL  with the setting ON the roster still opens embedded (window count 2)
+new_windows_t exit 1 18s RESULT: FAIL (6 failed, 21 checks) form=tablet
+     FAIL  settlement types opens embedded with the setting ON (window count 2, force_native false)
+     FAIL  place editor opens embedded with the setting ON (window count 2, force_native false)
+     FAIL  generation rules opens embedded with the setting ON (window count 2, force_native false)
+     FAIL  city viewer opens embedded with the setting ON (window count 2, force_native false)
+     FAIL  vault opens embedded with the setting ON (window count 2, force_native false)
+     FAIL  assistant opens embedded with the setting ON (window count 2, force_native false)
+new_windows_p exit 1 17s RESULT: FAIL (6 failed, 21 checks) form=phone
+     FAIL  settlement types opens embedded with the setting ON (window count 2, force_native false)
+     FAIL  place editor opens embedded with the setting ON (window count 2, force_native false)
+     FAIL  generation rules opens embedded with the setting ON (window count 2, force_native false)
+     FAIL  city viewer opens embedded with the setting ON (window count 2, force_native false)
+     FAIL  vault opens embedded with the setting ON (window count 2, force_native false)
+     FAIL  assistant opens embedded with the setting ON (window count 2, force_native false)
+new_pc8 exit 1 55s RESULT: FAIL (9 failed, 111 checks)
+     FAIL  R 4242:0: result and request equal the baseline ([389444885, 253232214] vs [2467951731, 416343692])
+     FAIL  R 4242:1: result and request equal the baseline ([670976475, 253232214] vs [3332414007, 416343692])
+     FAIL  R 24601:0: result and request equal the baseline ([1766988785, 253232214] vs [3646277639, 416343692])
+     FAIL  R 24601:1: result and request equal the baseline ([1587580545, 253232214] vs [574735172, 416343692])
+     FAIL  R 71077345:0: result and request equal the baseline ([4130350622, 253232214] vs [3211709332, 416343692])
+     FAIL  R 71077345:1: result and request equal the baseline ([2076843948, 253232214] vs [3119163115, 416343692])
+     FAIL  P: two OS windows (3)
+     FAIL  P: the main map pans while the planner is native (15.0 px)
+     FAIL  P: one OS window again
+new_pclpop exit 0 18s RESULT: PASS (0 failed, 14 checks)
+
+new_pc7 exit 1 132s RESULT: FAIL (18 failed, 146 checks)
+     FAIL  setup: the strip draws pills for 100 and 255
+     FAIL  the strip draws a pill for year 255
+     FAIL  roster Y: a strip pill moved the year to 255 (now 100)
+     FAIL  roster Y: the window was redrawn for the new year (0 new controls)
+     FAIL  the strip draws a pill for year 255
+     FAIL  place Y: a strip pill moved the year to 255 (now 100)
+     FAIL  place Y: the window was redrawn for the new year (0 new controls)
+     FAIL  the strip draws a pill for year 255
+     FAIL  city Y: a strip pill moved the year to 255 (now 100)
+     FAIL  city Y: the window was redrawn for the new year (0 new controls)
+     FAIL  the strip draws a pill for year 255
+     FAIL  conflicts Y: a strip pill moved the year to 255 (now 250)
+     FAIL  conflicts Y: the readout names year 255 ('1 conflict · 1 active in year 250')
+     FAIL  conflicts Y: the ACTIVE chip reads 'ACTIVE IN 255 · 1' (got 'ACTIVE IN 250 · 1')
+     FAIL  the strip draws a pill for year 255
+     FAIL  journeys Y: a strip pill moved the year to 255 (now 250)
+     FAIL  the strip draws a pill for year 255
+     FAIL  H: a year move while the name field is being typed in keeps the typed text ('Hurngarngarnhaskcaixrn')
+new_pc7nav exit 0 194s RESULT: PASS (0 failed, 89 checks)
+
+new_popdlg exit 1 27s RESULT: FAIL (5 failed, 97 checks)
+     FAIL  no OS window left behind (2)
+     FAIL  no OS window left behind (2)
+     FAIL  the roster is a native pop-out (count 3)
+     FAIL  OS window count is 3 (main, pop-out, dialog): 4
+   SCRIPT ERROR: Cannot call method 'is_queued_for_deletion' on a previously freed instance.
+     FAIL  the same dialog asking for 700 px of height in a 620 px pop-out is its own window (count 4)
+new_fgui3 exit 1 40s F3 RESULT 90 checks, 7 failed (desktop_1600x900)
+   F3 FAIL  pressing it opens that note in the Vault (window false, file )
+   F3 FAIL  the model list loaded from the fake server (state=failed msg=could not reach the server. Is it running, and is the address right?)
+   F3 FAIL  the dropdown holds the 12 models the server sent plus Choose and Type a name  -- 2
+   F3 FAIL  a long list shows the search box
+   F3 FAIL  typing narrows the dropdown to the two matches  -- ["Choose a model…", "Type a name…"]
+   SCRIPT ERROR: Invalid call. Nonexistent 'String' constructor.
+   F3 FAIL  choosing a row stores that model
+   F3 FAIL  a search that hides the chosen model keeps it as row 0, never silently dropped  -- Choose a model…
+new_pw5 exit 2 5s 
+   ABORT: --form desktop|tablet|phone is required

@@ -1,0 +1,86 @@
+FLOW form desktop (1600, 900)
+FLOW ok   a world with settlements
+FLOW ok   premise: a saved measurement and a bookmark
+FLOW ok   save fail_before
+FLOW ok   there is a button: Generate world
+FLOW ok   it is on the screen: Generate world
+FLOW ok   the press arrives: Generate world
+FLOW ok   'The world could not be made' fits its card, and the card the screen
+FLOW ok   'The world could not be made' fits its card, and the card the screen
+FLOW ok   the user is told
+FLOW ok   there is no world on the map, and it cannot be saved
+FLOW ok   there is a button: Not now
+FLOW ok   it is on the screen: Not now
+FLOW ok   the press arrives: Not now
+FLOW ok   'Open project' fits its card, and the card the screen
+FLOW ok   'Open project' fits its card, and the card the screen
+FLOW ok   opening another asks first
+FLOW ok   there is a button: Cancel
+FLOW ok   it is on the screen: Cancel
+FLOW ok   the press arrives: Cancel
+FLOW ok   Cancel opens nothing and keeps the work
+FLOW ok   closing the app does not simply close it
+FLOW ok   'Open project' fits its card, and the card the screen
+FLOW ok   'Open project' fits its card, and the card the screen
+FLOW ok   so does the other way to open one
+FLOW ok   there is a button: Cancel
+FLOW ok   it is on the screen: Cancel
+FLOW ok   the press arrives: Cancel
+FLOW ok   and Cancel opens nothing there either
+FLOW ok   'Exit Cartalith' fits its card, and the card the screen
+FLOW ok   'Exit Cartalith' fits its card, and the card the screen
+FLOW ok   closing the app asks first
+FLOW ok   there is a button: Cancel
+FLOW ok   it is on the screen: Cancel
+FLOW ok   the press arrives: Cancel
+FLOW ok   'Import heightmap' fits its card, and the card the screen
+FLOW ok   an import asks first
+FLOW ok   there is a button: Cancel
+FLOW ok   it is on the screen: Cancel
+FLOW ok   the press arrives: Cancel
+FLOW ok   'New world' fits its card, and the card the screen
+FLOW ok   'New world' fits its card, and the card the screen
+FLOW ok   a new world asks first
+FLOW ok   there is a button: Generate again
+FLOW ok   it is on the screen: Generate again
+FLOW ok   the press arrives: Generate again
+FLOW ok   generating again brings the world back
+FLOW ok   save fail_after
+FLOW ok   with everything in it
+FLOW FAIL and the stop picked for a journey  -- [[], ["Town 3", 30, 130, "Town 3"]]
+FLOW ok   the bookmark, the measurement and the file too
+FLOW ok   a world with settlements
+FLOW ok   premise: a way is begun
+FLOW ok   there is a button: Generate world
+FLOW ok   it is on the screen: Generate world
+FLOW ok   the press arrives: Generate world
+FLOW ok   way: Generate keeps what is begun, and its line on the map
+FLOW ok   way: and the stops picked
+FLOW ok   there is a button: Later
+FLOW ok   it is on the screen: Later
+FLOW ok   the press arrives: Later
+FLOW ok   way: it turns with the map
+FLOW ok   way: and is drawn there
+FLOW FAIL way: the stop picked turns too  -- [[], ["Orenelywash", 102, 33, "Orenelywash"]]
+FLOW ok   there is a button: Generate world
+FLOW ok   it is on the screen: Generate world
+FLOW ok   the press arrives: Generate world
+FLOW ok   way: drawn there still after Generate
+FLOW FAIL way: and the stop names its town again  -- [[], ["Orenelywash", 102, 33, "Orenelywash"]]
+FLOW ok   the engine's own lies there too
+FLOW ok   a world with settlements
+FLOW ok   premise: a conflict is begun
+FLOW ok   there is a button: Generate world
+FLOW ok   it is on the screen: Generate world
+FLOW ok   the press arrives: Generate world
+FLOW ok   conflict: Generate keeps what is begun, and its line on the map
+FLOW ok   conflict: and the stops picked
+FLOW ok   there is a button: Later
+FLOW ok   it is on the screen: Later
+FLOW ok   the press arrives: Later
+FLOW ok   conflict: it turns with the map
+FLOW ok   conflict: and is drawn there
+FLOW FAIL conflict: the stop picked turns too  -- [[], ["Orenelywash", 102, 33, "Orenelywash"]]
+FLOW ok   a world with settlements
+FLOW ok   conflict: another world has nothing of it
+FLOW RESULT 84 checks, 4 failed (desktop)

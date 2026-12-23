@@ -58,6 +58,7 @@ func _shot(tag: String) -> void:
 	_vp.get_texture().get_image().save_png("%s/%s.png" % [_shots, tag])
 
 func _ready() -> void:
+	DccWidgets.bake_offered = true  ## this probe covers the hidden bake controls (Ruling LC item 42)
 	var args := OS.get_cmdline_user_args()
 	var i := 0
 	while i < args.size():

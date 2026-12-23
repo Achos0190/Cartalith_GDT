@@ -154,6 +154,7 @@ mod param_catalogue;
 mod params;
 /// ET-E3's print (CMYK) gamut check behind `color_print_gamut`.
 mod print_gamut;
+mod popout_close;
 mod progress_bridge;
 mod project_bridge;
 mod render;
@@ -19151,7 +19152,7 @@ fn store_sculpt_locks(ws: &mut cartalith_engine::WorldState, water: &cartalith_e
 /// - the undo history is never saved (`SAVEFILE_COMPAT.md` §16.7);
 /// - a build from before the set carries the rasters as foreign entries but
 ///   drops the `geology` member, so its re-save reopens with no column (§8.4).
-pub(crate) const ROCK_PAINT_SAVE_NOTE: &str = "Committed rock paint is saved with the project, as part of the world's geology column, and is there again when the project is reopened. Not saved: an uncommitted Rock draft (commit it before saving) and the undo history (a reopened project cannot undo the paint). A build from before 2026-10-18 opens the project without its geology column, and saving it from that build drops the column.";
+pub(crate) const ROCK_PAINT_SAVE_NOTE: &str = "Rock paint you committed is saved with the project. Not saved: a draft you did not commit, and the undo history, so a reopened project cannot undo the paint. A version of the app from before 18 October 2026 does not know rock paint: saving the project with it loses the paint.";
 
 /// The Rock picker's label for one rock: its name with its strength `s` and
 /// stream-power multiplier `κ` from `ROCK_PROPS` (the two numbers that most
@@ -25469,6 +25470,8 @@ impl WorldGen {
             .map(|(group, entries)| {
                 let items: Array<VarDictionary> = entries
                     .iter()
+                    // A view no world can draw is not listed (Ruling LC item 42; OUTSTANDING R14 and R25 build them).
+                    .filter(|(id, _, _)| !sample_bridge::GAP_LAYERS.contains(id))
                     .map(|(id, label, hint)| {
                         let available =
                             refs.as_ref().map(|f| sample_bridge::layer_available(f, id)).unwrap_or(*id == "off");

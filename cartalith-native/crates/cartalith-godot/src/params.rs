@@ -1076,7 +1076,7 @@ pub const PARAMS: &[ParamSpec] = &[
     // (`PLATE_BASE_BLUR_K`, v2.57), never a dial, and neither frozen snapshot
     // has it. ON at the app boundary, OFF in `WorldParams::defaults`.
     ParamSpec { key: "tect.narrow_plate_base_blur", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Coastline leaves the plate outlines (v2.57 blur)", unit: "", reference_control: "",
+        label: "Coastline leaves the plate outlines", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.tect.narrow_plate_base_blur), set_fn: |p, v| p.tect.narrow_plate_base_blur = v != 0.0 },
     // No reference control: a port-only term (Ruling CU item 1). ON at the app
     // boundary, OFF in `WorldParams::defaults`. A save without the key loads
@@ -1181,20 +1181,20 @@ pub const PARAMS: &[ParamSpec] = &[
     // a save records it; a save without the key reloads OFF
     // (`apply_saved_state`). No GUI row.
     ParamSpec { key: "volc.morphometry", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Volcano morphometry (VA-5)", unit: "", reference_control: "",
+        label: "Volcano morphometry", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.morphometry), set_fn: |p, v| p.volc.morphometry = v != 0.0 },
     // Owner Ruling CX item 4 (2026-10-24): the grid-aware scoria-cone law
     // under the morphometry. ON at the app boundary, OFF in
     // `WorldParams::defaults`; a row so a save records it; a save without the
     // key reloads OFF (`apply_saved_state`). No GUI row.
     ParamSpec { key: "volc.cinder_grid_law", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Scoria cones sized for the grid (Ruling CX)", unit: "", reference_control: "",
+        label: "Scoria cones sized for the grid", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.cinder_grid_law), set_fn: |p, v| p.volc.cinder_grid_law = v != 0.0 },
     // Ruling IU item 4 (2026-12-05): no scoria cone where its 2.5-cell floor is over 5 km on the ground. ON at the
     // app boundary, OFF in `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
     // Inert unless `volc.cinder_grid_law` (and the morphometry) is on.
     ParamSpec { key: "volc.cinder_floor_cull", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "No scoria cone where its floor exceeds 5 km (Ruling IU)", unit: "", reference_control: "",
+        label: "No scoria cone where its floor exceeds 5 km", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.cinder_floor_cull), set_fn: |p, v| p.volc.cinder_floor_cull = v != 0.0 },
     // Ruling CO item 2 (2026-12-01): flank gullies by kind, capped by the cone. Built and OFF at both boundaries
     // until the owner switches it on (see `defaults`); OFF for a save without the key. Not offered (`NOT_OFFERED`).
@@ -1206,13 +1206,13 @@ pub const PARAMS: &[ParamSpec] = &[
     // app boundary, OFF in `WorldParams::defaults`; a row so a save records
     // it; a save without the key reloads OFF (`apply_saved_state`). No GUI row.
     ParamSpec { key: "volc.dry_active_craters", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Active craters stay dry (Ruling CX)", unit: "", reference_control: "",
+        label: "Active craters stay dry", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.dry_active_craters), set_fn: |p, v| p.volc.dry_active_craters = v != 0.0 },
     // Port-only (Ruling DB item 2): ON at the app boundary, OFF in
     // `WorldParams::defaults`; a save without the key reloads OFF
     // (`apply_saved_state`). No GUI row.
     ParamSpec { key: "volc.lava_bench", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Young lava flows build benches at the sea (Ruling DB)", unit: "", reference_control: "",
+        label: "Young lava flows build benches at the sea", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.lava_bench), set_fn: |p, v| p.volc.lava_bench = v != 0.0 },
     // Port-only (VA-6, owner Rulings DG and DJ): the dome, the caldera age
     // rule, the maar, the supervolcano and the flood basalt are each ON at
@@ -1220,19 +1220,19 @@ pub const PARAMS: &[ParamSpec] = &[
     // a key reloads it OFF (`apply_saved_state`), so an old project reopens
     // as it was saved. No GUI row.
     ParamSpec { key: "volc.kind_dome", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Lava domes on young stratocones (VA-6)", unit: "", reference_control: "",
+        label: "Lava domes on young stratocones", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.kind_dome), set_fn: |p, v| p.volc.kind_dome = v != 0.0 },
     ParamSpec { key: "volc.kind_maar", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Maars beside scoria cones on wet ground (VA-6)", unit: "", reference_control: "",
+        label: "Maars beside scoria cones on wet ground", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.kind_maar), set_fn: |p, v| p.volc.kind_maar = v != 0.0 },
     ParamSpec { key: "volc.kind_caldera", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Old arc stratocones collapse into calderas (VA-6)", unit: "", reference_control: "",
+        label: "Old arc stratocones collapse into calderas", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.kind_caldera), set_fn: |p, v| p.volc.kind_caldera = v != 0.0 },
     ParamSpec { key: "volc.kind_supervolcano", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "A supervolcano caldera where a hotspot sits under a continent (VA-6)", unit: "", reference_control: "",
+        label: "A supervolcano caldera where a hotspot sits under a continent", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.kind_supervolcano), set_fn: |p, v| p.volc.kind_supervolcano = v != 0.0 },
     ParamSpec { key: "volc.kind_flood_basalt", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "A flood-basalt plateau, drawn only (VA-6)", unit: "", reference_control: "",
+        label: "A flood-basalt plateau, drawn only", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.kind_flood_basalt), set_fn: |p, v| p.volc.kind_flood_basalt = v != 0.0 },
     // The "Volcano leftovers" row (2026-12-13): ON at the app boundary, OFF in `WorldParams::defaults` and for a save
     // without the key. Not offered (`NOT_OFFERED`): rows so a save records which rule made its caldera and maars.

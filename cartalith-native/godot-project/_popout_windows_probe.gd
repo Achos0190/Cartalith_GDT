@@ -491,14 +491,14 @@ func _state_one(spec: Dictionary) -> void:
 	await _settle(12)
 	_ok(w.visible and w.is_embedded() and not w.force_native and _nwin() == 1, "%s, setting OFF: opens embedded, count 1" % nm)
 	var b := _btn(w)
-	_ok(b != null and b.text == "Pop out" and b.visible, "%s: a 'Pop out' button exists beside Close" % nm)
+	_ok(b != null and b.accessibility_name == "Pop out" and b.visible, "%s: a 'Pop out' button exists beside Close" % nm)
 	var bal := w.find_child(PopoutHost.BUTTON_NAME + "Balance", true, false) as Control
 	if spec["key"] == "generation_rules_window":
 		## This window hides the dialog's Close, so its button lives in its own header beside its own Close and
 		## needs no balance control (`PopoutHost.add_toggle_button`'s `header_row` note).
 		_ok(bal == null and b != null and b.get_parent() is HBoxContainer and b.get_parent() != w.get_ok_button().get_parent(), "%s: the button is in the window's own header and there is no balance control" % nm)
 	else:
-		_ok(bal != null and b != null and is_equal_approx(bal.custom_minimum_size.x, b.size.x), "%s: the balance is as wide as the button's laid-out width (%s vs %s)" % [nm, str(bal.custom_minimum_size.x if bal else -1), str(b.size.x if b else -1)])
+		_ok(bal != null and b != null and is_equal_approx(bal.size.x, b.get_parent().size.x) and bal.size.x >= b.size.x, "%s: the row's two ends are equally wide (%.0f and %.0f)" % [nm, b.get_parent().size.x, bal.size.x if bal else -1.0])
 	var before := await _snap_after_change(spec)
 	var g: Dictionary = before["gen"]
 	print("  %s: generic change %s, snapshot scrolls=%d texts=%d options=%d" % [nm, str(g), (before["snap"]["scrolls"] as Array).size(), (before["snap"]["texts"] as Array).size(), (before["snap"]["opts"] as Array).size()])
@@ -508,7 +508,7 @@ func _state_one(spec: Dictionary) -> void:
 	await _settle(8)
 	_ok(not w.is_embedded() and w.visible and _nwin() == 2, "%s: the button popped it out: native, window count %d" % [nm, _nwin()])
 	_ok(w.transient and not w.exclusive, "%s: transient and non-exclusive" % nm)
-	_ok(_btn(w).text == "Dock", "%s: the button now reads 'Dock'" % nm)
+	_ok(_btn(w).accessibility_name == "Dock", "%s: the button now reads 'Dock'" % nm)
 	_ok(w.get_node_or_null(PopoutHost.FORWARDER_NAME) != null, "%s: native, with its key forwarder child" % nm)
 	_ok(PopoutHost.native_windows(get_tree()) == [w], "%s: native_windows() lists exactly this window" % nm)
 	var after: Dictionary = _snap(spec)
@@ -517,7 +517,7 @@ func _state_one(spec: Dictionary) -> void:
 	await PopoutHost.toggle(w)
 	await _settle(8)
 	_ok(w.is_embedded() and w.visible and _nwin() == 1, "%s: the button docked it back: embedded, count %d" % [nm, _nwin()])
-	_ok(_btn(w).text == "Pop out", "%s: the button reads 'Pop out' again" % nm)
+	_ok(_btn(w).accessibility_name == "Pop out", "%s: the button reads 'Pop out' again" % nm)
 	var back: Dictionary = _snap(spec)
 	_ok(back == before["snap"], "%s: state survived the move back%s" % [nm, "" if back == before["snap"] else " -- %s" % str(back)])
 	_btn(w).pressed.emit()
@@ -540,7 +540,7 @@ func _state_one(spec: Dictionary) -> void:
 	(spec["open"] as Callable).call()
 	await _settle(12)
 	_ok(w.visible and not w.is_embedded() and _nwin() == 2, "%s, setting ON: open pops it out (count %d)" % [nm, _nwin()])
-	_ok(_btn(w).text == "Dock", "%s: ...and the button reads 'Dock'" % nm)
+	_ok(_btn(w).accessibility_name == "Dock", "%s: ...and the button reads 'Dock'" % nm)
 	var before_on := await _snap_after_change(spec)
 	await PopoutHost.toggle(w)
 	await _settle(8)

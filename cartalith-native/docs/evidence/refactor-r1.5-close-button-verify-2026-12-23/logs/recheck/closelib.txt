@@ -1,0 +1,10 @@
+cbr-closelib_desktop_new: PASS exit=0 wall=15s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS closelib: added 5, on disk after 6 s: 0
+  RESULT PASS  checks=1 fails=0 
+   ended 1798005578.1 library pictures on disk 0
+cbr-closelib_desktop_old: PASS exit=0 wall=15s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS closelib: added 5, on disk after 6 s: 0
+  RESULT PASS  checks=1 fails=0 
+   ended 1798005593.4 library pictures on disk 0

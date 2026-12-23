@@ -58,7 +58,7 @@ const SPECS := [
 		"empty": "No note links to this subject."},
 	{"key": "recent", "kinds": ["settlement", "landmark", "faction", "culture", "conflict", "note"],
 		"without_selection": true,
-		"empty": "Nothing selected yet this session, and no bookmark."},
+		"empty": "Nothing selected since the start, and no bookmark."},
 ]
 
 ## How far a road's end may be from a place, in grid cells, for Routes & journeys to list it as a road
@@ -407,7 +407,7 @@ func build_links(parent: Control, subject: Dictionary, _year: int) -> void:
 		"settlement":
 			var s := _settlement(subject)
 			if s.is_empty() or int(s.get("tid", 0)) == 0:
-				_note(parent, "This settlement has no stable id yet, so no note can be bound to it.")
+				_note(parent, "This settlement cannot have a note.")
 				return
 			vault_id = int(s["tid"])
 			nm = String(s.get("name", ""))

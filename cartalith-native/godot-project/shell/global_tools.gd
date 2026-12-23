@@ -353,7 +353,7 @@ static func _landmark_rows(app, li: int) -> Array:
 			kind_txt = String(app.right_dock_ctrl._landmark_shown_label(lm))
 		var detail := "%s · %s" % [kind_txt, String(lm.get("class", "")).capitalize()]
 		## The first link is the cause (`Derived::causal_chain`); the engine recording none is said, never left blank.
-		detail += ("\n1. %s" % String(chain[0])) if not chain.is_empty() else "\nThe engine recorded no causal chain for this landmark."
+		detail += ("\n1. %s" % String(chain[0])) if not chain.is_empty() else "\nNo reason is known for this landmark."
 		rows.push_front({"id": "el.landmark_why", "label": "Why it is here ›", "chip_label": "Why it is here", "chip": 0,
 			"section": "info", "enabled": true, "detail": detail, "callable": func() -> void:
 				app.select("landmark", li)

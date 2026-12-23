@@ -1,0 +1,106 @@
+cbv-inside_desktop_new: PASS exit=0 wall=25s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS inside items=6 selected=0
+  MEAS inside keys: list open=false dialog open=true
+  MEAS inside keys | nothing
+  MEAS inside mouse: list open=false dialog open=true
+  MEAS inside mouse | nothing
+  MEAS inside beside: list open=false dialog open=true
+  MEAS inside beside | mouse_entered=1
+  MEAS inside escape: list open=false dialog open=true
+  MEAS inside escape | nothing
+  MEAS tooltip inside the dialog: Tip of the verifier
+  MEAS tooltips of the shell done
+  MEAS inside x: list open=true
+  MEAS inside x with a list open: question=true on top=true focus=true list open=true
+  MEAS inside x: Cancel by mouse shuts the question=true, the dialog is open=true
+  RESULT PASS  checks=7 fails=0 
+   ended 1797993713.1
+cbv-inside_tablet_new: FAIL exit=1 wall=26s frames=0 script_errors=0 fails=2
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS inside items=6 selected=0
+  MEAS inside keys: list open=false dialog open=true
+  MEAS inside keys | nothing
+  CLOSEBTN FAIL  inside mouse: a row was chosen  -- 2 -> 2
+  MEAS inside mouse: list open=false dialog open=true
+  MEAS inside mouse | mouse_entered=1
+  MEAS inside beside: list open=false dialog open=true
+  MEAS inside beside | mouse_entered=1
+  MEAS inside escape: list open=false dialog open=true
+  MEAS inside escape | nothing
+  MEAS tooltip inside the dialog: Tip of the verifier
+  MEAS tooltips of the shell done
+  MEAS inside x: list open=true
+  MEAS inside x with a list open: question=true on top=true focus=true list open=true
+  MEAS inside x: Cancel by mouse shuts the question=true, the dialog is open=true
+  RESULT FAIL  checks=7 fails=1 
+   ended 1797993739.3
+cbv-inside_phone_new: PASS exit=0 wall=16s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=true window=(393, 852)
+  MEAS inside items=6 selected=0
+  MEAS inside keys: list open=false dialog open=true
+  MEAS inside keys | nothing
+  MEAS inside mouse: list open=false dialog open=true
+  MEAS inside mouse | nothing
+  MEAS inside beside: list open=false dialog open=true
+  MEAS inside beside | nothing
+  MEAS inside escape: list open=false dialog open=true
+  MEAS inside escape | nothing
+  MEAS tooltip inside the dialog: Tip of the verifier
+  MEAS tooltips of the shell done
+  MEAS inside x: list open=true
+  MEAS inside x with a list open: question=true on top=true focus=true list open=true
+  MEAS inside x: Cancel by mouse shuts the question=true, the dialog is open=true
+  RESULT PASS  checks=7 fails=0 
+   ended 1797993755.1
+cbv-inside_desktop_old: PASS exit=0 wall=27s frames=0 script_errors=0 fails=0
+  MEAS form touch=false phone=false window=(1600, 900)
+  MEAS inside items=6 selected=0
+  MEAS inside keys: list open=false dialog open=true
+  MEAS inside keys | nothing
+  MEAS inside mouse: list open=false dialog open=true
+  MEAS inside mouse | nothing
+  MEAS inside beside: list open=false dialog open=true
+  MEAS inside beside | nothing
+  MEAS inside escape: list open=false dialog open=true
+  MEAS inside escape | nothing
+  MEAS tooltip inside the dialog: Tip of the verifier
+  MEAS tooltips of the shell done
+  MEAS inside x: list open=true
+  MEAS inside x with a list open: question=false on top=false focus=false list open=true
+  RESULT PASS  checks=7 fails=0 
+   ended 1797994318.5
+cbv-inside_tablet_old: PASS exit=0 wall=27s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=false window=(1280, 800)
+  MEAS inside items=6 selected=0
+  MEAS inside keys: list open=false dialog open=true
+  MEAS inside keys | nothing
+  MEAS inside mouse: list open=false dialog open=true
+  MEAS inside mouse | nothing
+  MEAS inside beside: list open=false dialog open=true
+  MEAS inside beside | nothing
+  MEAS inside escape: list open=false dialog open=true
+  MEAS inside escape | nothing
+  MEAS tooltip inside the dialog: Tip of the verifier
+  MEAS tooltips of the shell done
+  MEAS inside x: list open=true
+  MEAS inside x with a list open: question=false on top=false focus=false list open=true
+  RESULT PASS  checks=7 fails=0 
+   ended 1797994345.5
+cbv-inside_phone_old: PASS exit=0 wall=16s frames=0 script_errors=0 fails=0
+  MEAS form touch=true phone=true window=(393, 852)
+  MEAS inside items=6 selected=0
+  MEAS inside keys: list open=false dialog open=true
+  MEAS inside keys | nothing
+  MEAS inside mouse: list open=false dialog open=true
+  MEAS inside mouse | nothing
+  MEAS inside beside: list open=false dialog open=true
+  MEAS inside beside | nothing
+  MEAS inside escape: list open=false dialog open=true
+  MEAS inside escape | nothing
+  MEAS tooltip inside the dialog: Tip of the verifier
+  MEAS tooltips of the shell done
+  MEAS inside x: list open=true
+  MEAS inside x with a list open: question=false on top=false focus=false list open=true
+  RESULT PASS  checks=7 fails=0 
+   ended 1797994361.7

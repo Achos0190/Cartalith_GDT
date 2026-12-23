@@ -58,7 +58,7 @@ func _ready() -> void:
 		print("[4] search LineEdit size=", le.size, " min=", le.get_combined_minimum_size(),
 			" placeholder='", le.placeholder_text, "'")
 		var chips: Array = []
-		_find_all(dlg, func(n): return n is Button and (n as Button).text in ["Recent", "All worlds", "Shared"], chips)
+		_find_all(dlg, func(n): return n is Button and (n as Button).text in ["Recent", "All worlds"], chips)
 		for c in chips:
 			print("[4]   chip '", (c as Button).text, "' rect=", (c as Control).get_global_rect())
 		print("[4] well rect=", le.get_parent().get_parent().get_parent().get_global_rect())

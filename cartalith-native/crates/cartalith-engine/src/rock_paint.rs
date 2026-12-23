@@ -288,9 +288,9 @@ impl ReerodeSkip {
     /// The user-facing sentence.
     pub fn reason(self) -> &'static str {
         match self {
-            ReerodeSkip::ProcessesOff => "geology processes are off: erosion does not read rock on this world",
-            ReerodeSkip::CarveRiversOff => "river carving is off: generation ran no light erosion pass to repeat",
-            ReerodeSkip::WindowTooSmall => "the painted window is under 3 cells on an axis",
+            ReerodeSkip::ProcessesOff => "erosion does not look at the kind of rock on this world",
+            ReerodeSkip::CarveRiversOff => "rivers do not carve this world, so there is no erosion to repeat",
+            ReerodeSkip::WindowTooSmall => "the painted area is less than 3 cells wide or high",
         }
     }
 }
