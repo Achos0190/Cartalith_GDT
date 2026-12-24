@@ -774,7 +774,14 @@ const KNOWN_PATH_INCLUDES: &[(&str, &str)] = &[
 /// and this list is deleted with them. **Why an allowance and not a pin:** this test cannot know which source
 /// files three yet-unwritten tests will include, and a red test at the merge of those lanes would be a defect of
 /// the order the lanes land in, not of the tree.
-const GATE_HARNESS_TESTS: &[&str] = &["cartalith-godot/tests/switch_dump.rs", "cartalith-godot/tests/resave_gate.rs"];
+///
+/// `cartalith-civ/tests/no_platform_maths.rs` joined on 2026-12-24: the guard of "one seed, one world on every device" (Ruling LE) makes its world
+/// at the app's own settings (`params.rs`), as the switch dump does, and must be a program of its own. T1 moves `params.rs` and removes the include.
+const GATE_HARNESS_TESTS: &[&str] = &[
+    "cartalith-godot/tests/switch_dump.rs",
+    "cartalith-godot/tests/resave_gate.rs",
+    "cartalith-civ/tests/no_platform_maths.rs",
+];
 
 /// `path` with `.` and `..` resolved lexically (the files exist, but a canonical path would add `\\?\` on Windows).
 fn normalise(path: &Path) -> PathBuf {
