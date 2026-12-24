@@ -66,6 +66,23 @@ const NAMELESS := {
 ## Report rows the question before the run already named, so the list after it does not repeat them.
 const TOLD_BEFORE := ["terrain", "removals", "borders"]
 
+## The boxes of "which newer rules" (owner, 2026-12-24), by the engine's id (`rules_question.rs`, `BOXES`): the name, then
+## what a tick changes on the map. An id without words here is shown by its id.
+const RULES := {
+	"borders": ["Borders follow the land", "Borders of nations and provinces run along rivers and mountain ridges, not in straight lines."],
+	"towns": ["Towns at their river and shore", "Towns stand on the river bank or at their harbour, and their streets and walls are laid out again. A town with a saved layout keeps it."],
+	"roads": ["Shared roads and sea lanes", "Roads join into main roads and cross the rivers you see. Ships use sea lanes and river ports."],
+	"states": ["City-states and hamlets", "Small city-states appear, and hamlets where roads meet. Garrisons and armies are counted anew, and towns get a founding year."],
+	"rivers": ["Rivers and lakes", "Rivers wander over flat land and reach the sea. Lakes fill as far as their water allows."],
+	"land": ["Mountains, rock, volcanoes and ice", "The land itself is made anew: mountain ranges, heights, rock and sediment, volcanoes and glaciers. Everything on the map can change."],
+	"journeys": ["Journeys on rivers", "Journey times count the current and the size of the boat."],
+	"names": ["Names and landmarks", "Rivers, mountains and cliffs get names, and temples, tombs and monuments appear."],
+}
+
+## What new rules can do to the user's own things, under the boxes.
+const MOVES := "Towns and roads can move; what no longer fits goes to the waiting list."
+## How far a box's sentence stands in, px: under the name, past the tick box. A judgement.
+const RULE_INDENT := 24
 ## Card width on desktop and tablet, px (a phone's sheet has its own: `_card`). A judgement: a sentence with a thing's name and why reads without cramping.
 const LIST_W := 460
 ## The most of a list shown at once there, px; more scrolls. A judgement: the card stays clear of a 800 px high tablet.
@@ -108,11 +125,28 @@ static func must_ask(plan: Dictionary) -> bool:
 		return true
 	return not bool(plan["ok"]) and (bool(plan.get("held", false)) or not (plan["kept"] as Array).is_empty())
 
-## The question before a regenerate; `go` runs only on its answer. `plan` is `EngineBridge.regenerate_plan()`, `{}` with an
-## engine too old to keep anything. Returns the dialog.
-static func ask(app: Node, plan: Dictionary, go: Callable) -> AcceptDialog:
+## The question before a regenerate; `go` runs only on its answer, with the ids of the boxes left unticked
+## (`PackedStringArray`). `plan` is `EngineBridge.regenerate_plan()`, `{}` with an engine too old to keep anything. `rules`
+## is `EngineBridge.rules_question()`: the newer rules this project does not have yet, asked in the same card, so there is
+## never a second question. Returns the dialog.
+static func ask(app: Node, plan: Dictionary, rules: Array, go: Callable) -> AcceptDialog:
+	var boxes := {}
+	var run := func() -> void:
+		var left := PackedStringArray()
+		for id in boxes:
+			if not (boxes[id] as CheckBox).button_pressed:
+				left.append(id)
+		go.call(left)
+	if not must_ask(plan):
+		var only := _card(app, "New rules for this world", DccWidgets.MODAL_CONFIRM)
+		_rules(app, _scroller(only), rules, boxes)
+		_advice(only["body"], "Your own work is kept. " + MOVES)
+		DccWidgets.modal_choices(only, {"cancel": "Cancel", "safe": {"text": "Generate", "on": run}})
+		return _show(only, app)
 	var card := _card(app, "Regenerate this world?", DccWidgets.MODAL_DESTRUCTIVE)
-	var body: VBoxContainer = card["body"]
+	var outer: VBoxContainer = card["body"]
+	var body: VBoxContainer = outer if rules.is_empty() else _scroller(card)
+	card["body"] = body
 	var answer := "Regenerate"
 	if plan.is_empty():
 		DccWidgets.modal_prose(body, "This version of the app cannot keep your work: everything you placed, drew, painted or changed is lost.")
@@ -128,10 +162,47 @@ static func ask(app: Node, plan: Dictionary, go: Callable) -> AcceptDialog:
 		else:
 			DccWidgets.modal_prose(body, why + " This is lost if you go on:")
 			_lines(card, counted(plan["kept"]) + lost_lines(plan["lost"]))
+	if not rules.is_empty():
+		_rules(app, body, rules, boxes)
+	card["body"] = outer
 	if not bool(plan.get("held", false)):
-		_advice(body, "Save the project first if you want to keep a copy.")
-	DccWidgets.modal_choices(card, {"cancel": "Cancel", "destructive": {"text": answer, "on": go}})
+		_advice(outer, (MOVES + " " if not rules.is_empty() and bool(plan.get("ok", false)) else "") + "Save the project first if you want to keep a copy.")
+	DccWidgets.modal_choices(card, {"cancel": "Cancel", "destructive": {"text": answer, "on": run}})
 	return _show(card, app)
+
+## The tick boxes: why they are asked, "All" and "None", then one box a rule group with its sentence. Fills `boxes` with
+## `{id: CheckBox}`. Must never change a rule itself: the answer does (`DccApp.take_rules`).
+static func _rules(app: Node, col: VBoxContainer, rules: Array, boxes: Dictionary) -> void:
+	DccWidgets.modal_prose(col, "This project was made with older rules. Tick the new ones it should take. A rule you leave unticked stays as it was, and you are asked again next time. " + sentence(app.undo_where() + " puts the old rules back"))
+	var both := HBoxContainer.new()
+	both.add_theme_constant_override("separation", 8)
+	col.add_child(both)
+	for all in [true, false]:
+		var b := DccWidgets.modal_quiet(both, "All" if all else "None", func() -> void:
+			for id in boxes:
+				(boxes[id] as CheckBox).button_pressed = all)
+		b.name = "RulesAll" if all else "RulesNone"
+	for r in rules:
+		var id := String(r["id"])
+		var words: Array = RULES.get(id, [id, ""])
+		var row := VBoxContainer.new()
+		row.add_theme_constant_override("separation", 0)
+		col.add_child(row)
+		var cb := CheckBox.new()
+		cb.name = "Rule_" + id
+		cb.text = words[0]
+		cb.button_pressed = bool(r["ticked"])
+		cb.tooltip_text = words[1]
+		cb.focus_mode = Control.FOCUS_NONE
+		cb.mouse_filter = Control.MOUSE_FILTER_PASS   # a swipe that begins on a box still scrolls the list
+		cb.add_theme_font_size_override("font_size", DccTheme.FS_BODY)
+		if DccTheme.is_touch():
+			cb.custom_minimum_size.y = DccTheme.PHONE_TAP_MIN
+		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+			cb.add_theme_stylebox_override(state, DccTheme.empty())   # no field's frame round a tick box, as `DccWidgets.toggle`
+		row.add_child(cb)
+		_advice(DccWidgets.pad(row, RULE_INDENT, 0, 0, 0), words[1])
+		boxes[id] = cb
 
 ## After a run that failed: the work is safe but only in memory. `again` is the same run once more.
 static func failed(app: Node, again: Callable) -> AcceptDialog:
@@ -372,6 +443,18 @@ static func _scroller(card: Dictionary) -> VBoxContainer:
 static func _card(app: Node, title: String, variant: int) -> Dictionary:
 	return DccWidgets.modal_card(app, title, variant, DccWidgets.MODAL_W if DccTheme.is_phone() else LIST_W)
 
+## Opens the card and returns its dialog. **On the phone the sheet's content is cut to the sheet once it is laid out:**
+## `AcceptDialog` sizes it once, while it opens, at a height taken before the phone's scale, and a list that fills the
+## sheet then pushed the answers 39 px under its lower edge (measured 2026-12-24, 450 x 975). There they also lie under the
+## dialog's own empty button bar, which took every tap meant for them, so the bar goes.
 static func _show(card: Dictionary, app: Node) -> AcceptDialog:
 	DccWidgets.modal_present(card, app)
-	return card["dialog"]
+	var dlg: AcceptDialog = card["dialog"]
+	if DccTheme.is_phone():
+		(dlg.get_ok_button().get_parent() as Control).hide()
+		var fit := func() -> void:
+			if is_instance_valid(dlg) and dlg.visible:
+				var root: Control = card["root"]
+				root.size.y = minf(root.size.y, dlg.get_visible_rect().size.y - 2.0 * root.position.y)
+		dlg.get_tree().process_frame.connect(func() -> void: fit.call_deferred(), CONNECT_ONE_SHOT)
+	return dlg

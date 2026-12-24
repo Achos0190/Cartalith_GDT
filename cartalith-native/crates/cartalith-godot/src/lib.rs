@@ -170,6 +170,7 @@ mod sculpt_bridge;
 mod regen_bridge;
 mod regen_keep;
 mod regen_turn;
+mod rules_question;
 mod region_edit_bridge;
 mod sea_live_bridge;
 mod selection;
@@ -7768,6 +7769,11 @@ struct WorldGen {
     /// every load; emptied when a new world's rules are restored (`restore_new_world_rules`), since the world about
     /// to be made is not that save. Never holds a settings row.
     rules_absent: Vec<&'static str>,
+    /// Which of the open project's rules are old, and what the user said about them (`rules_question.rs`). Set by every
+    /// load, reduced to the user's own choices when a new world's rules are restored.
+    rules_age: rules_question::RulesAge,
+    /// [`Self::rules_age`] as it was just before [`Self::restore_new_world_rules`], put back when that run fails.
+    rules_age_before: Option<rules_question::RulesAge>,
     /// Ruling HN: each settlement's town origin (`bank_site::town_origin`) by `(tid, x, y)`, under `bank_site::origin_key`.
     origin_cache: std::cell::RefCell<(u64, std::collections::HashMap<(u64, usize, usize), Option<cartalith_civ::urban_adapter::BankOrigin>>)>,
     /// Ruling HN: each settlement's market on the map (`bank_site::market_points`), under `bank_site::market_key`.
@@ -8662,6 +8668,8 @@ impl IRefCounted for WorldGen {
             bank_jobs: std::cell::Cell::new(0),
             origin_cache: std::cell::RefCell::new((0, std::collections::HashMap::new())),
             rules_absent: Vec::new(),
+            rules_age: Default::default(),
+            rules_age_before: None,
             valley_shade_cache: std::cell::RefCell::new(None),
             valley_shade_timing: std::cell::Cell::new(None),
             forced_lakes: None,
@@ -10090,10 +10098,15 @@ impl WorldGen {
     /// ignored. Called by every user-facing parameter writer after a write
     /// that landed, so the value recorded is the one stored.
     fn note_rule_chosen(&mut self, key: &str) {
+        let Some(v) = params::get(&self.params, key) else { return };
+        // An undo that writes the opened project's own value back chooses nothing (`RulesAge::note`), so the next new
+        // world is not made by it.
+        let choice = self.rules_age.note(key, v);
         let Some(k) = params::new_world_rule_key(key) else { return };
-        let Some(v) = params::get(&self.params, k) else { return };
         self.rules_chosen.retain(|&(c, _)| c != k);
-        self.rules_chosen.push((k, v));
+        if choice {
+            self.rules_chosen.push((k, v));
+        }
     }
 
     /// **Gives a new world the current generation rules** (owner Ruling EV,
@@ -10121,6 +10134,8 @@ impl WorldGen {
         }
         // Ruling HN: the world about to be made is not the older save that was opened.
         self.rules_absent.clear();
+        let own = self.rules_age.for_new_world();
+        self.rules_age_before = Some(std::mem::replace(&mut self.rules_age, own));
         let chosen = self.rules_chosen.clone();
         let changed = params::restore_new_world_rules(&mut self.params, &|k: &str| chosen.iter().find(|&&(c, _)| c == k).map(|&(_, v)| v));
         if changed.is_empty() || self.source.is_none() {
@@ -10175,6 +10190,9 @@ impl WorldGen {
             if params::set(&mut self.params, rule, value) != params::Outcome::Rejected {
                 out.push(&GString::from(rule));
             }
+        }
+        if let Some(age) = self.rules_age_before.take() {
+            self.rules_age = age;
         }
         if !out.is_empty() && self.source.is_some() {
             rules_revert_staleness(&mut self.stages, &mut self.stages_before_rules, "revert_new_world_rules");
@@ -12250,6 +12268,7 @@ impl WorldGen {
         // Rulings HN, HS and JF: the rules this save carries no key for were made after it (`save_state` writes
         // every key, so absence means an older build wrote the file); the shell may offer them once.
         self.rules_absent = params::rules_absent_from(&save.state);
+        self.rules_age = rules_question::RulesAge::of_save(&self.params, &save.state);
         self.seed = save.params.seed;
         // The archive's own record of its name, verbatim including its
         // absence -- see the `world_name` field's own note on why this is
@@ -12354,7 +12373,8 @@ impl WorldGen {
             WorldSource::Loaded(save) => save.fields.clone(),
         };
         let params = self.save_params();
-        let state = params::save_state(&self.params);
+        let mut state = params::save_state(&self.params);
+        self.rules_age.write(&self.params, &mut state[params::NATIVE_PARAMS_KEY]);
 
         let mut buf: Vec<u8> = Vec::new();
         if let Err(e) =

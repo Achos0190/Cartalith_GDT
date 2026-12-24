@@ -2793,7 +2793,8 @@ func _stale_note_text() -> String:
 ##
 ## **The user's own work is kept** (FX-08b, Ruling LC items 3, 10 and 12): the open world made again goes through
 ## `regenerate_sized`. So it asks only when something is lost after all: changes to the ground that cannot be made again,
-## or everything, when the seed, size or type now make it a different world (`RegenerateCards.ask`).
+## or everything, when the seed, size or type now make it a different world (`RegenerateCards.ask`). A project made with
+## older rules is asked in the same card which newer ones it takes (`EngineBridge.rules_question`, owner 2026-12-24).
 ##
 ## **Cancel leaves the parameter written and the world not rebuilt**, which
 ## is a state this dock already has a name and a readout for: the value went
@@ -2822,8 +2823,9 @@ func _regenerate_live() -> void:
 	var plan := bridge.regenerate_plan()
 	if not plan.is_empty() and not bool(plan["ok"]):
 		plan["kept"] += app.own_work()   ## what only the shell holds goes with the world too
-	if (bridge.has_world or bridge.regenerate_held()) and RegenerateCards.must_ask(plan):
-		_ask_before_regenerate(plan)
+	var rules := bridge.rules_question()
+	if (bridge.has_world or bridge.regenerate_held()) and (RegenerateCards.must_ask(plan) or not rules.is_empty()):
+		_ask_before_regenerate(plan, rules)
 		return
 	_regenerate_now()
 
@@ -2831,11 +2833,12 @@ func _regenerate_live() -> void:
 ## phone, a grid above Ruling AH's 2048 x 1311 cells asks about memory first
 ## (Ruling AS), and that question has one home. Cancel there generates nothing
 ## and leaves the stale badge standing, exactly as the discard prompt's Cancel
-## does.
-func _regenerate_now() -> void:
+## does. `left` is the answer of the question before it: the rule boxes left unticked; the ticked ones are written just
+## before the run (`DccApp.take_rules`).
+func _regenerate_now(left := PackedStringArray()) -> void:
 	if app == null or app.new_world_dialog == null or bridge.generating:
 		return
-	app.new_world_dialog.generate_checked()
+	app.new_world_dialog.generate_checked(Callable(), false, [], func() -> bool: return app.take_rules(left))
 
 ## The question before a regenerate while it is up (`_ask_before_regenerate`), else null or freed.
 ## **One question at a time.** On the phone (and on the tablet, measured the same
@@ -2856,11 +2859,11 @@ var _discard_opening := false
 
 ## Asks before a regenerate that loses something (`RegenerateCards.ask` has the words); one question at a time (see
 ## `_discard_card`). Must never regenerate on Cancel, Esc or the close box: only the answer named after it does.
-func _ask_before_regenerate(plan: Dictionary) -> void:
+func _ask_before_regenerate(plan: Dictionary, rules: Array) -> void:
 	if _discard_opening or (is_instance_valid(_discard_card) and _discard_card.visible and not _discard_card.is_queued_for_deletion()):
 		return
 	_discard_opening = true
-	_discard_card = RegenerateCards.ask(app, plan, _regenerate_now)
+	_discard_card = RegenerateCards.ask(app, plan, rules, _regenerate_now)
 	_discard_opening = false
 
 ## Clears per-stage timing and the log, then repaints -- for the start of a

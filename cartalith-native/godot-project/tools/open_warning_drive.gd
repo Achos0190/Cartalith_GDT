@@ -52,7 +52,7 @@ func run(ctx) -> void:
 	_check(ctx, "a toast names the opened file", not found.is_empty())
 	var text := String(found[0].get("text", "")) if not found.is_empty() else ""
 	ctx.log("toast text: " + text)
-	_check(ctx, "it says the terrain data is missing and the Update is the remedy, in plain words", text.contains("lacks the saved terrain data") and text.contains("Update to the new rules"), text)
+	_check(ctx, "it says the terrain data is missing and the Update is the remedy, in plain words", text.contains("lacks the saved terrain data") and text.contains("Choose the new rules"), text)
 	_check(ctx, "it shows no file path", not text.contains("rasters/") and not text.contains(".i32"), text)
 	await ctx.wait(0.4)
 	app.get_viewport().get_texture().get_image().save_png(out.path_join("open_warning.png"))
