@@ -267,10 +267,17 @@ mod tests {
         assert!(most(30, 1.0) < 5.0, "a coast lifted by {:.0} m", most(30, 1.0));
         // The check's fault 1: beside the belt neither hills worn off nor ground lifted, further off both.
         assert!(most(89, 1.0) < 5.0 && most(89, -1.0) < 8.0 && most(75, -1.0) > 40.0, "beside the belt {:.0} up and {:.0} down, 30 km off {:.0} down", most(89, 1.0), most(89, -1.0), most(75, -1.0));
-        // A deep sea is no lower ground than a shallow one.
-        let deep: Vec<f32> = before.iter().map(|&h| if f64::from(h) < SEA { 0.05 } else { h }).collect();
-        let (g, _) = worn((gw, gh), 2.0, false, &deep, &zones, &|_| (Rock::Shale, None));
+        let (was, is, cut) = [&before, &f, &cut].map(|v| v.iter().map(|&h| f64::from(h)).sum::<f64>()).into();
+        assert!(((was - is) / cut - 0.2).abs() < 0.01, "{:.2} of the loss stays away, though the rise fades at both edges", (was - is) / cut);
+        // A deep sea is no lower ground than a shallow one, for hills on a high coast.
+        let coast = |sea: f64| -> Vec<f32> { hills(gw, gh, 8).iter().enumerate().map(|(i, &h)| if i % gw < 30 { sea as f32 } else { h }).collect() };
+        let [f, g] = [SEA - 0.02, 0.05].map(|sea| worn((gw, gh), 2.0, false, &coast(sea), &zones, &|_| (Rock::Shale, None)).0);
         assert!((0..gw * gh).filter(|i| i % gw >= 30).all(|i| f[i].to_bits() == g[i].to_bits()), "the sea floor's depth reached the land");
+        // A map far narrower than the swell rises as one block, wherever on it the hills stood.
+        let small: Vec<f32> = (0..gw * gh).map(|i| (SEA + if i % gw < 8 && i / gw % 8 < 4 { 0.07 } else { 0.05 }) as f32).collect();
+        let (f, _) = worn((gw, gh), 0.2, false, &small, &vec![zone::NONE; gw * gh], &|i| if i % gw < 60 { (Rock::Shale, None) } else { (Rock::Granite, None) });
+        let up = |x: usize| f64::from(f[30 * gw + x] - small[30 * gw + x]) * MPU;
+        assert!(up(75) > 0.5 && up(75) < 1.3 * up(115), "the rise leans over the map: {:.1} and {:.1} m", up(75), up(115));
     }
 
     /// Protects: no grid marks and no date line. A map turned on its side wears as the map turned after; a planet rolled by a third wears as the planet rolled after
