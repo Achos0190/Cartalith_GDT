@@ -3539,6 +3539,11 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
 56. **A religion layer on the map, now** (owner, 2026-12-24: "a way to visualize the religious spread/dominance"; on waiting until after the
     weekly reset: "I think itll fit now"). Named to the owner: colour for the leading religion of an area, its strength for how dominant it
     is, mixed areas that do not rely on colour alone, a legend and the year shown. Pictures first.
+57. **All three of the night's pieces are approved on their pictures** (owner, 2026-12-24: "Keep everything"): the tick boxes at Generate with
+    their words, as built (the question also comes after a slider that generates again, while a box stays unticked; coordinator's reading of
+    "keep"); the religion layer, whose row is called "Religions" ("2 yes"); and C-4, the hills that follow the rock
+    (`relief_reads_rock`), which goes live after its independent check. Named with C-4: a quiet change, Classic worlds do not change, not
+    every bar was met.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
