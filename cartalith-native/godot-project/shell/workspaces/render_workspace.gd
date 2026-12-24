@@ -417,7 +417,7 @@ const STYLE_PRESETS := [
 ## (`MapOverlay.set_labels`), so they stay; the settlement names go with the
 ## `settlements` layer.
 const PRESET_LAYERS_OFF := {
-	"Satellite relief": ["territory", "provinces", "coast", "settlements", "roads", "sea_routes", "landmarks"],
+	"Satellite relief": ["territory", "provinces", "religion", "coast", "settlements", "roads", "sea_routes", "landmarks"],
 }
 
 ## What `_hide_preset_layers` turned off, layer id -> its visibility before. Empty
@@ -452,7 +452,7 @@ func _hide_preset_layers(preset_name: String) -> void:
 ## cannot say.
 const STYLE_TIPS := {
 	"Tanaka relief": "Best zoomed in: at whole-map zoom the lit and shadowed contour lines read as fine speckle.",
-	"Satellite relief": "Hides territory, borders, settlements, roads, sea lanes and landmarks; any other style brings them back.",
+	"Satellite relief": "Hides territory, faiths, borders, settlements, roads, sea lanes and landmarks; any other style brings them back.",
 }
 
 ## **The overlay treatment per preset** (owner, 2026-09-27: roads, sea lanes,

@@ -48,7 +48,9 @@ pub const REACH_NN_FACTOR: f64 = 1.5;
 /// Smallest reach, km: a day on foot.
 pub const REACH_MIN_KM: f64 = 20.0;
 /// Largest reach, km: a few days' travel. Also what a settlement with no
-/// neighbour at all gets.
+/// neighbour at all gets. (Tried 400 km: it changed nothing on a 12 000 km
+/// continent, whose towns sit in clusters, and would let one outpost wash half
+/// of a small world.)
 pub const REACH_MAX_KM: f64 = 150.0;
 /// Finest lattice step, km. A coarser one is used when the map is so large the
 /// lattice would pass [`LATTICE_MAX_NODES`].
@@ -85,6 +87,40 @@ pub struct Town {
     pub people: f64,
     /// Shares per religion, summing to about 1 (`SettlementReligionState::share`).
     pub share: [f64; N],
+}
+
+impl Town {
+    /// A settlement standing in grid cell `(x, y)`, at the cell's centre in km. The one place cells become km, so the
+    /// layer's picture and its hover read the same position.
+    pub fn at_cell(x: usize, y: usize, people: u32, share: [f64; N], cell_km: f64) -> Town {
+        Town { x_km: (x as f64 + 0.5) * cell_km, y_km: (y as f64 + 0.5) * cell_km, people: people as f64, share }
+    }
+}
+
+/// A key (FNV-1a) over what the picture depends on: grid, size, wrap, how many cells are land, and every town's
+/// position, people and shares. Equal keys mean an equal picture; the shell compares keys to know when to redraw
+/// or drop the wash, so an input that moves the picture and is left out here would leave it stale.
+pub fn picture_key(gw: usize, gh: usize, width_km: f64, wrap_x: bool, land_cells: usize, towns: &[Town]) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    let mut put = |v: u64| {
+        for b in v.to_le_bytes() {
+            h = (h ^ b as u64).wrapping_mul(0x100_0000_01b3);
+        }
+    };
+    put(gw as u64);
+    put(gh as u64);
+    put(width_km.to_bits());
+    put(wrap_x as u64);
+    put(land_cells as u64);
+    for t in towns {
+        put(t.x_km.to_bits());
+        put(t.y_km.to_bits());
+        put(t.people.to_bits());
+        for v in t.share {
+            put((v as f32).to_bits() as u64);
+        }
+    }
+    h
 }
 
 /// A bucket grid over the map for neighbour queries; x wraps when `wrap`.
@@ -278,8 +314,8 @@ impl Model {
         let mut out = [0.0; N];
         for t in &self.towns {
             let s: f64 = t.share.iter().sum();
-            for r in 0..N {
-                out[r] += t.people * t.share[r] / s;
+            for (o, v) in out.iter_mut().zip(t.share) {
+                *o += t.people * v / s;
             }
         }
         for v in &mut out {
@@ -304,8 +340,8 @@ impl Model {
                 let k = (1.0 - u) * (1.0 - u);
                 let w = t.people * k;
                 let total: f64 = t.share.iter().sum();
-                for i in 0..N {
-                    acc[i] += w * t.share[i] / total;
+                for (a, v) in acc.iter_mut().zip(t.share) {
+                    *a += w * v / total;
                 }
                 sw += w;
                 sk += k;
@@ -488,9 +524,9 @@ mod tests {
     #[test]
     fn land_beyond_every_reach_is_uncovered() {
         let m = Model::build(vec![town(100.0, 100.0, 500.0, 3)], 800.0, 800.0, false);
-        // A lone town has the largest reach, 150 km.
-        assert!(m.mix_at(100.0 + 149.0, 100.0).is_some());
-        assert!(m.mix_at(100.0 + 151.0, 100.0).is_none());
+        // A lone town has the largest reach.
+        assert!(m.mix_at(100.0 + REACH_MAX_KM - 1.0, 100.0).is_some());
+        assert!(m.mix_at(100.0 + REACH_MAX_KM + 1.0, 100.0).is_none());
     }
 
     /// Protects: weight by people, so a city outvotes a village between them.
@@ -549,9 +585,10 @@ mod tests {
     #[test]
     fn coverage_fades_towards_the_reach() {
         let m = Model::build(vec![town(200.0, 200.0, 50.0, 3)], 800.0, 800.0, false);
-        let c = m.mix_at(200.0 + 75.0, 200.0).unwrap().coverage;
+        let half = REACH_MAX_KM / 2.0;
+        let c = m.mix_at(200.0 + half, 200.0).unwrap().coverage;
         assert!((c - 0.5625).abs() < 1e-9, "{c}");
-        assert!(m.mix_at(200.0 + 149.9, 200.0).unwrap().coverage < 0.001);
+        assert!(m.mix_at(200.0 + REACH_MAX_KM - 0.1, 200.0).unwrap().coverage < 0.001);
     }
 
     /// Protects: on a whole planet two towns either side of the date line are neighbours, and reach crosses it.
@@ -659,5 +696,23 @@ mod tests {
         let (_, b) = encode_node(Some(&weak), &pal);
         assert_eq!(b, [0, 255, 0, 255]);
         assert_eq!(encode_node(None, &pal), ([0; 4], [0; 4]));
+    }
+
+    /// Protects: the key moves with each input the picture depends on, and a town's cell becomes km at the cell's centre.
+    #[test]
+    fn the_key_follows_the_picture() {
+        let t = |p: u32| Town::at_cell(5, 0, p, [1.0; N], 2.0);
+        assert_eq!((t(1).x_km, t(1).y_km), (11.0, 1.0));
+        let k = picture_key(10, 10, 100.0, false, 70, &[t(7)]);
+        assert_eq!(k, picture_key(10, 10, 100.0, false, 70, &[t(7)]));
+        assert_ne!(k, picture_key(11, 10, 100.0, false, 70, &[t(7)]), "grid");
+        assert_ne!(k, picture_key(10, 11, 100.0, false, 70, &[t(7)]), "grid height");
+        assert_ne!(k, picture_key(10, 10, 101.0, false, 70, &[t(7)]), "size");
+        assert_ne!(k, picture_key(10, 10, 100.0, true, 70, &[t(7)]), "planet");
+        assert_ne!(k, picture_key(10, 10, 100.0, false, 71, &[t(7)]), "land");
+        assert_ne!(k, picture_key(10, 10, 100.0, false, 70, &[t(8)]), "people");
+        let mut moved = t(7);
+        moved.share[3] = 0.5;
+        assert_ne!(k, picture_key(10, 10, 100.0, false, 70, &[moved]), "a share");
     }
 }

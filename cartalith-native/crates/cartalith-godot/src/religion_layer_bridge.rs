@@ -17,58 +17,14 @@
 //! the shell says so in one sentence. It never reads the faction colours: the
 //! shell passes the one religion palette in.
 
-use godot::classes::image::Format;
-use godot::classes::{Image, ImageTexture};
-use godot::prelude::*;
-
-use cartalith_civ::belief::{religion_key, CIV_RELIGION_COUNT};
-use cartalith_civ::belief_map::{encode_node, Lattice, Model, Town};
-
-use crate::{CivData, WorldGen};
-
-/// Settlement people and shares for [`Model::build`], with positions at cell
-/// centres in km. `None` unless a belief layer that fits the world exists.
-fn towns_of(civ: &CivData, cell_km: f64) -> Option<Vec<Town>> {
-    let belief = civ.belief_current()?;
-    Some(
-        civ.settlements
-            .iter()
-            .zip(belief)
-            .map(|(s, b)| Town {
-                x_km: (s.placement.x as f64 + 0.5) * cell_km,
-                y_km: (s.placement.y as f64 + 0.5) * cell_km,
-                people: s.pop as f64,
-                share: b.share,
-            })
-            .collect(),
-    )
-}
-
-/// FNV-1a over the numbers the picture depends on: grid, settlement cells,
-/// people and every share. Equal keys mean an equal picture.
-fn layer_key(civ: &CivData, gw: usize, gh: usize, km: f64, world: bool) -> Option<u64> {
-    let belief = civ.belief_current()?;
-    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-    let mut put = |v: u64| {
-        for b in v.to_le_bytes() {
-            h = (h ^ b as u64).wrapping_mul(0x100_0000_01b3);
-        }
-    };
-    put(gw as u64);
-    put(gh as u64);
-    put(km.to_bits());
-    put(world as u64);
-    put(civ.water_bodies.iter().filter(|&&w| w == 0).count() as u64);
-    for (s, b) in civ.settlements.iter().zip(belief) {
-        put(s.placement.x as u64);
-        put(s.placement.y as u64);
-        put(s.pop as u64);
-        for v in b.share {
-            put((v as f32).to_bits() as u64);
-        }
-    }
-    Some(h)
-}
+// One grouped `use` with the Godot imports: the layering ratchet counts per top-level item, and this file is glue.
+use {
+    crate::WorldGen,
+    cartalith_civ::belief::{religion_key, CIV_RELIGION_COUNT},
+    cartalith_civ::belief_map::{encode_node, picture_key, Lattice, Model, Town},
+    godot::classes::{image::Format, Image, ImageTexture},
+    godot::prelude::*,
+};
 
 fn image_texture(w: usize, h: usize, fmt: Format, bytes: Vec<u8>) -> Option<Gd<ImageTexture>> {
     let img = Image::create_from_data(w as i32, h as i32, false, fmt, &PackedByteArray::from(bytes))?;
@@ -77,16 +33,30 @@ fn image_texture(w: usize, h: usize, fmt: Format, bytes: Vec<u8>) -> Option<Gd<I
 
 #[godot_api(secondary)]
 impl WorldGen {
+    /// Settlements as [`Town`]s (cell centres in km) for the layer, or `None` unless a belief run that fits the world
+    /// exists (`belief_current`, the gate `get_settlements` uses). Not a `#[func]`.
+    fn religion_towns(&self, cell_km: f64) -> Option<Vec<Town>> {
+        let civ = self.civ.as_ref()?;
+        let belief = civ.belief_current()?;
+        Some(civ.settlements.iter().zip(belief).map(|(s, b)| Town::at_cell(s.placement.x, s.placement.y, s.pop, b.share, cell_km)).collect())
+    }
+
+    /// The picture's key (see `belief_map::picture_key`), or `None` with no layer. Not a `#[func]`.
+    fn religion_key_u64(&self) -> Option<u64> {
+        let civ = self.civ.as_ref()?;
+        let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
+        let towns = self.religion_towns(self.map_width_km / gw.max(1) as f64)?;
+        let land = civ.water_bodies.iter().filter(|&&w| w == 0).count();
+        Some(picture_key(gw, gh, self.map_width_km, self.world, land, &towns))
+    }
+
     /// A string that changes whenever the religion picture would: empty when
     /// there is no layer that fits the world. The shell compares it to know
     /// when to rebuild and when to drop the wash, instead of listing the events
     /// (a run, an edit, a regenerate, an undo, an opened project) by hand.
     #[func]
     fn religion_layer_key(&self) -> GString {
-        let (Some(civ), gw, gh) = (self.civ.as_ref(), self.gw.max(0) as usize, self.gh.max(0) as usize) else {
-            return GString::new();
-        };
-        layer_key(civ, gw, gh, self.map_width_km, self.world).map_or_else(GString::new, |k| GString::from(format!("{k:016x}").as_str()))
+        self.religion_key_u64().map_or_else(GString::new, |k| GString::from(format!("{k:016x}").as_str()))
     }
 
     /// The wash. `palette` is the shell's religion colours in `CIV_RELIGIONS`
@@ -106,7 +76,7 @@ impl WorldGen {
             return state("no_world");
         }
         let cell_km = self.map_width_km / gw as f64;
-        let Some(towns) = towns_of(civ, cell_km) else { return state("no_layer") };
+        let Some(towns) = self.religion_towns(cell_km) else { return state("no_layer") };
         if civ.water_bodies.len() != gw * gh {
             return state("no_land");
         }
@@ -131,7 +101,7 @@ impl WorldGen {
             legend.push(&vdict! { "key" => religion_key(i).unwrap_or("none"), "index" => i as i64, "share" => v });
         }
         let people: f64 = model.towns().iter().map(|t| t.people).sum();
-        let key = layer_key(civ, gw, gh, self.map_width_km, self.world).map_or_else(String::new, |k| format!("{k:016x}"));
+        let key = self.religion_key_u64().map_or_else(String::new, |k| format!("{k:016x}"));
         vdict! { "state" => "ok", "colour" => &t1, "second" => &t2, "land" => &t3, "legend" => &legend, "people" => people, "key" => key.as_str() }
     }
 
@@ -150,7 +120,7 @@ impl WorldGen {
             return state("no_world");
         }
         let cell_km = self.map_width_km / gw as f64;
-        let Some(towns) = towns_of(civ, cell_km) else { return state("no_layer") };
+        let Some(towns) = self.religion_towns(cell_km) else { return state("no_layer") };
         if civ.water_bodies.len() != gw * gh {
             return state("no_land");
         }
@@ -175,34 +145,5 @@ impl WorldGen {
         d.set("shares", &shares);
         d.set("coverage", mix.coverage);
         d
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::civ_timeline_tests::{empty_civ, mk_settlement};
-
-    /// Protects: with no belief run, `towns_of` and `layer_key` say "no layer" (`None`), never an empty picture.
-    #[test]
-    fn no_run_means_no_layer_and_no_key() {
-        let civ = empty_civ(vec![mk_settlement(1, 5, "Alpha")], vec![]);
-        assert!(towns_of(&civ, 1.0).is_none());
-        assert!(layer_key(&civ, 10, 10, 100.0, false).is_none());
-    }
-
-    /// Protects: the key moves with the numbers the picture depends on and with nothing else.
-    #[test]
-    fn the_key_follows_the_picture() {
-        let mut civ = empty_civ(vec![mk_settlement(1, 5, "Alpha")], vec![]);
-        civ.civ_belief_run(0, &[]);
-        let k0 = layer_key(&civ, 10, 10, 100.0, false).expect("a run exists");
-        assert_eq!(k0, layer_key(&civ, 10, 10, 100.0, false).unwrap());
-        assert_ne!(k0, layer_key(&civ, 11, 10, 100.0, false).unwrap(), "grid");
-        assert_ne!(k0, layer_key(&civ, 10, 10, 100.0, true).unwrap(), "planet");
-        civ.settlements[0].pop += 1;
-        assert_ne!(k0, layer_key(&civ, 10, 10, 100.0, false).unwrap(), "people");
-        let towns = towns_of(&civ, 2.0).unwrap();
-        assert_eq!((towns[0].x_km, towns[0].y_km), (11.0, 1.0), "cell centres in km");
     }
 }
