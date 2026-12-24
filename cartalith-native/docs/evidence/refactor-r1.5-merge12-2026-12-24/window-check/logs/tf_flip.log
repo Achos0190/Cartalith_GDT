@@ -1,0 +1,21 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Cartalith shell build 04ff6b6ce1e5
+ERROR: Condition "!actions.custom_samplers.has(function->arguments[j].tex_builtin)" is true. Continuing.
+   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1346)
+   GDScript backtrace (most recent call first):
+       [0] _build_preview (res://shell/new_world_dialog.gd:1331)
+       [1] _build (res://shell/new_world_dialog.gd:756)
+       [2] setup (res://shell/new_world_dialog.gd:638)
+       [3] _make_window (res://shell/app.gd:2738)
+       [4] _ready (res://shell/app.gd:2138)
+       [5] _ready (res://_themeflip_probe.gd:39)
+  PASS CONTROL: the shell authored colours to check 11061
+  PASS light: every colour is what its token is there (7925 checked, 2424 literals left alone) 0 wrong
+  LOSSY dark: 38 colours came back as another token that shares the light colour (see _round_trip)
+  PASS dark: every colour is what its token is there (10349 checked, 0 literals left alone) 0 wrong
+  PASS light again: every colour is what its token is there (7925 checked, 2424 literals left alone) 0 wrong
+  LOSSY dark again: 38 colours came back as another token that shares the light colour (see _round_trip)
+  PASS dark again: every colour is what its token is there (10349 checked, 0 literals left alone) 0 wrong
+RESULT fails=0

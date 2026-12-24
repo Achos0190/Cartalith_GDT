@@ -1,0 +1,92 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 04ff6b6ce1e5
+CLOSEBTN form: touch=true phone=true window=(393, 852)
+CLOSEBTN ok    CONTROL: the start screen is up
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.1 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.4 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 220 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 395 ms on the main thread
+[INFO cartalith-gen] markers job: done
+CLOSEBTN ok    CONTROL: there is a world
+MEAS form touch=true phone=true tablet=false window (393, 852) units (393.0, 852.0) scale 1.0
+LEG inview
+MEAS inview window (393, 832) visible (393.0, 832.0) min_size (0, 0)
+MEAS inview seed_input rect [P: (117.0, 494.0), S: (108.0, 44.0)] share 1.00
+CLOSEBTN ok    seed_input lies wholly in view when the window opens  -- 1.00 of it
+MEAS inview width_input rect [P: (205.0, 784.0), S: (124.0, 44.0)] share 0.00
+CLOSEBTN FAIL  width_input lies wholly in view when the window opens  -- 0.00 of it
+CLOSEBTN ok    every control of the window can be brought wholly into view by its scroller  -- 0 cut
+LEG typed
+CLOSEBTN ok    seed_input takes the focus from a tap
+CLOSEBTN ok    seed_input: typed 4242 arrives  -- value 4242.0 text '4242'
+CLOSEBTN ok    width_input takes the focus from a tap
+CLOSEBTN ok    width_input: typed 1600 arrives  -- value 1600.0 text '1600'
+LEG pixels
+CLOSEBTN ok    seed drawn with ink 4.5:1 or better against its field  -- 12.42 [12.4220496570411, "d9dcdd", "191c1e", 1.0]
+MEAS where @SpinBox@398 @VBoxContainer@386/@MarginContainer@393/@VBoxContainer@392/@HBoxContainer@395/@SpinBox@398 rect [P: (113.0, 494.0), S: (90.0, 44.0)] picture (393.0, 832.0) window (393.0, 832.0) alpha 1.00 font e8ebec
+MEAS pixels @SpinBox@398 '4242' [editable=true] ink #d9dcdd on #191c1e = 12.42:1
+CLOSEBTN ok    width drawn with ink 4.5:1 or better against its field  -- 11.84 [11.8428720693771, "d4d7d9", "191c1e", 1.0]
+MEAS where @SpinBox@453 @VBoxContainer@382/@MarginContainer@431/@VBoxContainer@430/@HBoxContainer@450/@SpinBox@453 rect [P: (201.0, 627.0), S: (106.0, 44.0)] picture (393.0, 832.0) window (393.0, 832.0) alpha 1.00 font e8ebec
+MEAS pixels @SpinBox@453 '1600' [editable=true] ink #d4d7d9 on #191c1e = 11.84:1
+MEAS where @SpinBox@584 @VBoxContainer@382/@MarginContainer@550/@VBoxContainer@549/@HBoxContainer@581/@SpinBox@584 rect [P: (201.0, 627.0), S: (106.0, 44.0)] picture (393.0, 832.0) window (393.0, 832.0) alpha 1.00 font e8ebec
+MEAS pixels @SpinBox@584 '6' [editable=true] ink #cbcecf on #191c1e = 10.82:1
+CLOSEBTN ok    @SpinBox@604 '0' is drawn (a glyph pixel 2:1 or more off the field)  -- [3.56952562913961, "6e7376", "191c1e", 1.0]
+MEAS where @SpinBox@604 @VBoxContainer@382/@MarginContainer@550/@VBoxContainer@549/@HBoxContainer@601/@SpinBox@604 rect [P: (201.0, 627.0), S: (106.0, 44.0)] picture (393.0, 832.0) window (393.0, 832.0) alpha 1.00 font e8ebec
+MEAS pixels @SpinBox@604 '0' [editable=false] ink #6e7376 on #191c1e = 5.45:1
+CLOSEBTN ok    @SpinBox@609 '0' is drawn (a glyph pixel 2:1 or more off the field)  -- [3.56952562913961, "6e7376", "191c1e", 1.0]
+MEAS where @SpinBox@609 @VBoxContainer@382/@MarginContainer@550/@VBoxContainer@549/@HBoxContainer@606/@SpinBox@609 rect [P: (201.0, 627.0), S: (106.0, 44.0)] picture (393.0, 832.0) window (393.0, 832.0) alpha 1.00 font e8ebec
+MEAS pixels @SpinBox@609 '0' [editable=false] ink #6e7376 on #191c1e = 5.45:1
+CLOSEBTN ok    @SpinBox@614 '0' is drawn (a glyph pixel 2:1 or more off the field)  -- [3.56952562913961, "6e7376", "191c1e", 1.0]
+MEAS where @SpinBox@614 @VBoxContainer@382/@MarginContainer@550/@VBoxContainer@549/@HBoxContainer@611/@SpinBox@614 rect [P: (201.0, 627.0), S: (106.0, 44.0)] picture (393.0, 832.0) window (393.0, 832.0) alpha 1.00 font e8ebec
+MEAS pixels @SpinBox@614 '0' [editable=false] ink #6e7376 on #191c1e = 5.45:1
+CLOSEBTN ok    @SpinBox@619 '0' is drawn (a glyph pixel 2:1 or more off the field)  -- [3.56952562913961, "6e7376", "191c1e", 1.0]
+MEAS where @SpinBox@619 @VBoxContainer@382/@MarginContainer@550/@VBoxContainer@549/@HBoxContainer@616/@SpinBox@619 rect [P: (201.0, 627.0), S: (106.0, 44.0)] picture (393.0, 832.0) window (393.0, 832.0) alpha 1.00 font e8ebec
+MEAS pixels @SpinBox@619 '0' [editable=false] ink #6e7376 on #191c1e = 5.45:1
+CLOSEBTN ok    @SpinBox@624 '0' is drawn (a glyph pixel 2:1 or more off the field)  -- [3.56952562913961, "6e7376", "191c1e", 1.0]
+MEAS where @SpinBox@624 @VBoxContainer@382/@MarginContainer@550/@VBoxContainer@549/@HBoxContainer@621/@SpinBox@624 rect [P: (201.0, 627.0), S: (106.0, 44.0)] picture (393.0, 832.0) window (393.0, 832.0) alpha 1.00 font e8ebec
+MEAS pixels @SpinBox@624 '0' [editable=false] ink #6e7376 on #191c1e = 5.45:1
+CLOSEBTN ok    every number field drawn at 4.5:1 or better (8 read)  -- worst 5.45
+RESULT FAIL  checks=17 fails=1

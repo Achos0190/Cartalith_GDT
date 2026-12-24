@@ -1,0 +1,21 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Cartalith shell build 04ff6b6ce1e5
+ERROR: Condition "!actions.custom_samplers.has(function->arguments[j].tex_builtin)" is true. Continuing.
+   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1346)
+   GDScript backtrace (most recent call first):
+       [0] _build_preview (res://shell/new_world_dialog.gd:1331)
+       [1] _build (res://shell/new_world_dialog.gd:756)
+       [2] setup (res://shell/new_world_dialog.gd:638)
+       [3] _make_window (res://shell/app.gd:2738)
+       [4] _ready (res://shell/app.gd:2138)
+       [5] _ready (res://_themeflip_probe.gd:39)
+  PASS CONTROL: the shell started in the light colours 
+  PASS seed_input: ink #111210 #111210ff
+  PASS seed_input: selected ink #111210 #111210ff
+  PASS seed_input: caret #a4650f #a4650fff
+  PASS width_input: ink #111210 #111210ff
+  PASS width_input: selected ink #111210 #111210ff
+  PASS width_input: caret #a4650f #a4650fff
+RESULT fails=0

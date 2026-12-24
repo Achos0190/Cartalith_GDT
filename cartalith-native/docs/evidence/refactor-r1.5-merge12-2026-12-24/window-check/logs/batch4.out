@@ -1,0 +1,4 @@
+wflip_phone2: exit rc=1 wall=22s script_errors=0 ['RESULT fails=4']
+wflip_tab2: exit rc=1 wall=21s script_errors=0 ['RESULT fails=2']
+wflip_light2: exit rc=0 wall=22s script_errors=0 ['RESULT fails=0']
+BATCH4_DONE
