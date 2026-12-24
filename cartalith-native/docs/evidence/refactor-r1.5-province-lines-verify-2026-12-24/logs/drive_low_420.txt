@@ -1,0 +1,39 @@
+completed 
+ok    project copied
+ok    opens
+DATA form desktop theme light dark=false friction0 0.0 seed 24601
+DATA notice at opening shown: true
+ok    Keep as it is: no run, params unchanged
+DATA user data: { "n_settle": 240, "edit_ok": true, "paint_commit": "{  }", "kept": "place_edits:1" }
+FAIL  user data made: a rename, painted land  -- place_edits:1
+ok    control saved
+ok    control reopens
+DATA control kept after plain save+reopen: [place_edits:1] has name true
+DATA engine boxes ["borders:true", "towns:true", "roads:true", "states:true", "rivers:true", "land:true", "journeys:true", "names:true"]
+ok    Generate asks  -- ["borders", "towns", "roads", "states", "rivers", "land", "journeys", "names"]
+ok    all ticked at first
+DATA first window pos (569, 177) size (462, 546) visible [P: (0.0, 0.0), S: (462.0, 546.0)] screen (1600.0, 900.0)
+ok    first: no label is cut by its own box  -- []
+DATA first answer rect [P: (359.0, 493.0), S: (88.0, 28.0)] window vis [P: (0.0, 0.0), S: (462.0, 546.0)]
+ok    first: the answer button is inside the window
+ok    first: Cancel is inside the window
+FAIL  first: box names have contrast >= 4.5 against their card  -- worst 4.22 at borders
+ok    first: the sentences under them have contrast >= 4.5  -- worst 4.57 at borders
+DATA first: boxes ["borders", "towns", "roads", "states", "rivers", "land", "journeys", "names"]
+ok    Escape: closed, no run, params same, nothing written
+ok    Cancel: closed, no run, params same
+ok    boxes ask again unchanged after Cancel
+DATA low window: viewport (1280.0, 420.0), boxes 8
+DATA low window pos (409, 0) size (462, 546) visible [P: (0.0, 0.0), S: (462.0, 546.0)] screen (1280.0, 420.0)
+ok    low: no label is cut by its own box  -- []
+DATA low answer rect [P: (359.0, 493.0), S: (88.0, 28.0)] window vis [P: (0.0, 0.0), S: (462.0, 546.0)]
+ok    low: the answer button is inside the window
+ok    low: Cancel is inside the window
+FAIL  low: box names have contrast >= 4.5 against their card  -- worst 4.22 at borders
+ok    low: the sentences under them have contrast >= 4.5  -- worst 4.57 at borders
+DATA low: boxes ["borders", "towns", "roads", "states", "rivers", "land", "journeys", "names"]
+DATA low card window rect [P: (409.0, 0.0), S: (462.0, 546.0)]
+FAIL  the card lies inside the window (low)  -- [P: (409.0, 0.0), S: (462.0, 546.0)]
+FAIL  the last box can be reached and clicked on a low window
+ok    Escape closes it, nothing changed
+RESULT FAIL (5 failed)
