@@ -1,0 +1,6 @@
+ERROR: Couldn't open directory at path "C:/cw/c6b_chk/scratch2/exp_nwlight/appdata/Godot/app_userdata/Cartalith Terrain Generator/Worlds".
+DRV app App version 'v.26.12.24-001' build '34ca1cd8839d'
+DRV palette dark=false
+DRV seed_input '890992' ink #212220 on #eceae4 = 13.28:1 font 111210
+DRV width_input '800' ink #3f403d on #eceae4 = 8.68:1 font 111210
+DRV DONE nwlight

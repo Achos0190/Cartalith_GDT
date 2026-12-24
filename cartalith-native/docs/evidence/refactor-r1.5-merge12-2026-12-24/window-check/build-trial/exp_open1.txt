@@ -1,0 +1,7 @@
+ERROR: Couldn't open directory at path "C:/cw/c6b_chk/scratch2/exp_open1/appdata/Godot/app_userdata/Cartalith Terrain Generator/Worlds".
+DRV app App version 'v.26.12.24-001' build '34ca1cd8839d'
+DRV A opened=true pic 80f8472dd421fb2e031997eae6f05bd8 (512, 328) settlements 242 landmarks 0
+DRV B opened=true pic 34446757796817edeb6a8d898561e015 (1024, 512) settlements 248 landmarks 0
+DRV close posted rc=0
+DRV question: pressing 'Discard and exit'
+DRV DONE open pressed=true

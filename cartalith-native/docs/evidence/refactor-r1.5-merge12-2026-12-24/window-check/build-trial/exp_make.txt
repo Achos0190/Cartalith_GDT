@@ -1,0 +1,10 @@
+ERROR: Couldn't open directory at path "C:/cw/c6b_chk/scratch2/exp_make/appdata/Godot/app_userdata/Cartalith Terrain Generator/Worlds".
+DRV app App version 'v.26.12.24-001' build '34ca1cd8839d'
+DRV about text: Cartalith v.26.12.24-001 (build 34ca1cd8839d) | Native port of Cartalith Gen1 v2.10. | Godot 4.8-stable (official) · Windows
+DRV generated { "seed": 4242, "width_km": 800.0, "grid_w": 512, "grid_h": 328 } in 2.2 s
+DRV A pic 80f8472dd421fb2e031997eae6f05bd8 (512, 328) settlements 242 landmarks 0
+DRV A saved true
+DRV generated { "seed": 777, "width_km": 40075.0, "grid_w": 1024, "grid_h": 512 } in 7.1 s
+DRV B pic 34446757796817edeb6a8d898561e015 (1024, 512) settlements 248 landmarks 0
+DRV B saved true
+DRV DONE make
