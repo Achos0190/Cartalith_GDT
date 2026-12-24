@@ -132,7 +132,7 @@ const LIVE_LAYERS: Array = [
 	{"id": "territory", "label": "Political — territory", "on": false},
 	## Ruling LC item 56: the leading faith of each area, in the CIVIL ▸ Religion colours. Off by default: it needs a faith
 	## run, and says so in its legend when there is none. Pales the territory wash while it shows.
-	{"id": "religion", "label": "Political — faiths", "on": false},
+	{"id": "religion", "label": "Religions", "on": false},
 ]
 
 ## What each of `LIVE_LAYERS` shows, as its switch's tooltip.
@@ -147,7 +147,7 @@ const LAYER_TIPS := {
 	"coast": "A line along the coast.",
 	"provinces": "The provinces of each faction.",
 	"territory": "The land of each faction, in its colour.",
-	"religion": "The leading faith of each area: the colour is the faith, the strength is how many follow it, stripes mark mixed land.",
+	"religion": "The leading religion of each area: the colour is the religion, the strength is how many follow it, stripes mark mixed land.",
 }
 
 ## Which of `LIVE_LAYERS` v3 moves out of Layers and into its own **Political
@@ -712,7 +712,7 @@ func _build_political_layers(parent: Control) -> void:
 	DccWidgets.note(sec,
 		"Territory is the land of each faction; provinces divide it. Both are made in CIVIL ▸ " +
 		"Territories. How strongly the colour covers the map is in Feature style ▸ Territories. " +
-		"Faiths shows the leading faith of each area. It needs a run in CIVIL ▸ Religion, and it pales the territory colour while it shows.")
+		"Religions shows the leading religion of each area. It needs a run in CIVIL ▸ Religion, and it pales the territory colour while it shows.")
 
 
 ## Ruling L CARTO ▸ LAYERS ▸ § Data overlays (◄ Visibility / zoom,

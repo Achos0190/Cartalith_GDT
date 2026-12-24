@@ -207,9 +207,9 @@ func _fade_territory() -> void:
 ## The sentence and the offer when there is nothing to draw (a run that fits is missing).
 func _no_layer_text() -> String:
 	match String(last.get("state", "")):
-		"no_world": return "There is no world to show faiths on yet."
-		"no_land": return "This opened world carries no coast data, so faiths cannot be placed. Generate it again."
-		_: return "Faith has not been run for this world as it is now. Run it to see how faiths spread."
+		"no_world": return "There is no world to show religions on yet."
+		"no_land": return "This opened world carries no coast data, so religions cannot be placed. Generate it again."
+		_: return "Religion has not been run for this world as it is now. Run it to see how religions spread."
 
 
 func _build_legend() -> void:
@@ -217,7 +217,7 @@ func _build_legend() -> void:
 		c.queue_free()
 		_legend_box.remove_child(c)
 	legend_rows = []
-	var title := DccTheme.mono_label("FAITHS", "text", DccTheme.FS_SMALL, 1)
+	var title := DccTheme.mono_label("RELIGIONS", "text", DccTheme.FS_SMALL, 1)
 	_legend_box.add_child(title)
 	if String(last.get("state", "")) != "ok":
 		var l := DccTheme.label(_no_layer_text(), "text_secondary", DccTheme.FS_SMALL)
@@ -288,7 +288,7 @@ func _hatch_row() -> Control:
 		for i in range(-14, 15, 5):
 			sw.draw_line(Vector2(i, 14), Vector2(i + 14, 0), Color(0.9, 0.9, 0.9, 0.95), 1.5))
 	h.add_child(sw)
-	var l := DccTheme.label("Stripes: a mixed land, in the second faith", "text_secondary", DccTheme.FS_SMALL)
+	var l := DccTheme.label("Stripes: a mixed land, in the second religion", "text_secondary", DccTheme.FS_SMALL)
 	h.add_child(l)
 	return h
 
