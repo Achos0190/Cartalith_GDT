@@ -1381,8 +1381,8 @@ static func style_spin(sb: SpinBox) -> void:
 		for state in ["normal", "focus", "read_only"]:
 			le.add_theme_stylebox_override(state, DccTheme.field_box(state, spin_x, spin_y))
 		le.add_theme_color_override("font_color", DccTheme.c("text_bright"))
-		le.add_theme_color_override("font_uneditable_color", DccTheme.c("text_ghost"))
-		le.add_theme_color_override("font_placeholder_color", DccTheme.c("text_faint"))
+		le.add_theme_color_override("font_uneditable_color", DccTheme.quiet_ink())
+		le.add_theme_color_override("font_placeholder_color", DccTheme.quiet_ink())
 		le.add_theme_color_override("caret_color", DccTheme.c("accent"))
 		le.add_theme_color_override("font_selected_color",
 			DccTheme.c("text_bright")))
@@ -3726,12 +3726,51 @@ const PALETTE_META := "dcc_palette_dark"
 ## [`PALETTE_META`] guards against re-entry; see the comment above).
 static func _palette_watch(ctl: Control, painter: Callable) -> void:
 	ctl.set_meta(PALETTE_META, DccTheme.is_dark())
+	ctl.set_meta(PAINTER_META, painter)
 	painter.call()
 	ctl.theme_changed.connect(func() -> void:
+		## Held: `DccShell.rebuild_theme()` is reading and rewriting colours, and a painter that runs now writes the NEW
+		## palette's ink where that walk then reads it as the old palette's (see `palette_hold()`).
+		if _palette_hold > 0:
+			return
 		if bool(ctl.get_meta(PALETTE_META, DccTheme.is_dark())) == DccTheme.is_dark():
 			return
 		ctl.set_meta(PALETTE_META, DccTheme.is_dark())
 		painter.call())
+
+## The painter a [`_palette_watch`] control repaints itself with, kept on the control so [`palette_release`] can run it
+## without the signal.
+const PAINTER_META := "dcc_palette_painter"
+
+## Depth of the holds taken by [`palette_hold`]; `_palette_watch`'s handlers do nothing while it is above 0.
+static var _palette_hold := 0
+
+## **Stops the painters of [`_palette_watch`] answering `theme_changed`, until [`palette_release`].** Owner, 2026-12-24: the
+## seed and width of New world, and every number field, drew `#eeece7` on a pale field in the light colours. The palette
+## flip (`DccShell.rebuild_theme()`) reads every colour a control carries as the OLD palette's token and writes the
+## new palette's, and it edits the theme and every override on the way, each edit a `theme_changed` that made the painter
+## run at once: the painter wrote the light ink `#111210` (`text_bright`), and the walk, reaching the same control a
+## moment later, took it for the dark palette's `panel_alt` (`#111210` too) and wrote the light `panel_alt`. Held, the
+## walk sees only what was painted before the flip, and the painters run once, after it, from tokens. Counted, so that
+## a hold inside a hold ends with the outer one.
+static func palette_hold() -> void:
+	_palette_hold += 1
+
+## Ends one [`palette_hold`], and at the last one repaints every watched control under `root` that still shows the other
+## palette: the work the held `theme_changed` signals would have done, in the order that cannot be read back as old.
+static func palette_release(root: Node) -> void:
+	_palette_hold = maxi(0, _palette_hold - 1)
+	if _palette_hold == 0:
+		_palette_repaint(root)
+
+static func _palette_repaint(n: Node) -> void:
+	if n is Control and n.has_meta(PAINTER_META) \
+			and bool(n.get_meta(PALETTE_META, DccTheme.is_dark())) != DccTheme.is_dark():
+		## Before the paint, as `_palette_watch` does: each override the painter sets re-emits `theme_changed`.
+		n.set_meta(PALETTE_META, DccTheme.is_dark())
+		(n.get_meta(PAINTER_META) as Callable).call()
+	for c in n.get_children(true):
+		_palette_repaint(c)
 
 ## Draws the four switch icons (checked/unchecked, enabled/disabled) onto `cb`
 ## at the touch or pointer size and neutralises Godot's icon tint. Called via
@@ -3849,6 +3888,26 @@ static func _paint_spin_arrows(sb: SpinBox) -> void:
 			DccTheme.c("accent"))
 		sb.add_theme_color_override(side + "_disabled_icon_modulate",
 			DccTheme.c("text_ghost"))
+		## **The arrows are drawn in the colour of the icon, not of the modulate.** Measured 2026-12-24 on 4.8 (`_nwlook_probe.gd`
+		## legs arrows2 and ink): overriding the eight `*_icon_modulate` names above to red or to black changes no pixel of the
+		## strip, and the stock arrows are white, so in the light colours they vanished on the pale field (owner: "the arrows of
+		## the seed, the width ... near-white on a pale field"). The modulate names are kept (a build that honours them needs
+		## no second source), and each state's icon is redrawn in the same ink, the stock shape and alpha kept.
+		for pair in [["", "text_secondary"], ["_hover", "accent"], ["_pressed", "accent"], ["_disabled", "text_ghost"]]:
+			var name: String = side + String(pair[0])
+			var stock := sb.get_theme_icon(name)
+			var img: Image = stock.get_image() if stock != null else null
+			if img == null or img.is_empty():
+				continue
+			img = img.duplicate()
+			var ink := DccTheme.c(String(pair[1]))
+			for y in img.get_height():
+				for x in img.get_width():
+					var a := img.get_pixel(x, y).a
+					img.set_pixel(x, y, Color(ink.r, ink.g, ink.b, a * ink.a))
+			var tex := ImageTexture.create_from_image(img)
+			tex.set_size_override(stock.get_size())
+			sb.add_theme_icon_override(name, tex)
 
 ## **The canvas's toggle is a switch, not a check box.** Read off the PC
 ## artboard, which draws it in three places (`ENV:76`, `ENV:365`, `ENV:846`)
@@ -3982,8 +4041,6 @@ static func well(le: Control, px: int = 9, py: int = 4, accent: bool = false) ->
 	le.add_theme_font_override("font", DccTheme.mono(0))
 	le.add_theme_font_size_override("font_size", DccTheme.FS_TINY)
 	le.add_theme_color_override("font_color", DccTheme.c("text_bright"))
-	le.add_theme_color_override("font_placeholder_color", DccTheme.c("text_ghost"))
-	le.add_theme_color_override("font_uneditable_color", DccTheme.c("text_ghost"))
 	le.add_theme_color_override("caret_color", DccTheme.c("accent"))
 	## **Selected text, and the eighth colour item.** `selection_color` comes
 	## from `dark_theme.tres` as `accent` at `a=0.35` and does follow the
@@ -3998,7 +4055,11 @@ static func well(le: Control, px: int = 9, py: int = 4, accent: bool = false) ->
 	## the ink that already reads on this ground keeps reading on a wash of it.
 	_palette_watch(le, func() -> void:
 		le.add_theme_color_override("font_selected_color",
-			DccTheme.c("text_bright")))
+			DccTheme.c("text_bright"))
+		## The placeholder and the read-only value at 4.5 : 1 (`DccTheme.quiet_ink()`): a derived ink, so painted here and not
+		## remapped.
+		le.add_theme_color_override("font_placeholder_color", DccTheme.quiet_ink())
+		le.add_theme_color_override("font_uneditable_color", DccTheme.quiet_ink()))
 
 ## Borderless, ghost -- the only place in a window a button carries no outline.
 static func text_button(parent: Control, text: String, on_press: Callable) -> Button:

@@ -3126,11 +3126,21 @@ const _THEME_COLOR_OVERRIDES := [
 	"font_disabled_color", "font_hover_color", "font_hovered_color", "font_hovered_selected_color", "font_placeholder_color",
 	"font_pressed_color", "font_selected_color", "font_separator_color", "font_uneditable_color",
 	"icon_disabled_color", "icon_hover_color", "icon_normal_color", "icon_pressed_color",
+	## 2026-12-24, found by `_themeflip_probe.gd` asking each control for the overrides it carries: names the shell authors
+	## and the walk did not know, so they kept the other palette's colour after a flip (the focused option button's ink
+	## among them). Add a name here when a widget sets one more; the probe fails on it.
+	"font_focus_color", "icon_focus_color", "guide_color",
 ]
+## The boxes (by instance id) a palette flip has already recoloured: a box is shared by many controls, and its second
+## visit would read its new colour as the old palette's. Emptied at both ends of `rebuild_theme()`.
+var _flip_seen := {}
+
 ## Stylebox override names the palette-switch recolour walks (see `_recolor_subtree()`): the ones the shell's widgets author. Add a name when a new widget sets another.
 const _THEME_STYLEBOX_OVERRIDES := [
 	"disabled", "focus", "grabber_area", "grabber_area_highlight", "hover", "normal",
 	"panel", "pressed", "read_only", "separator", "slider",
+	## 2026-12-24 (`_themeflip_probe.gd`): the boxes of a toggled button and of a tree's rows, authored and never walked.
+	"hover_pressed", "hovered", "hovered_selected", "hovered_selected_focus", "selected", "selected_focus",
 ]
 
 ## Called by `menus.gd` immediately after `DccTheme.apply_theme()`, passing
@@ -3138,9 +3148,21 @@ const _THEME_STYLEBOX_OVERRIDES := [
 ## what it's reversing.
 func rebuild_theme(was_dark: bool) -> void:
 	var old_pal: Dictionary = DccTheme.DARK if was_dark else DccTheme.LIGHT
+	## **One pass over every colour, and nothing that is written for the new palette is read again as the old one.** Owner,
+	## 2026-12-24: the New world seed and width drew `#eeece7` on a pale field in the light colours, and every slider
+	## grabber and accent button border drew `#7a6a4a` for the accent `#a4650f`. Two ways the pass met its own writes:
+	## (1) the painters of `DccWidgets._palette_watch` answer `theme_changed`, which each edit below emits, and wrote the
+	## new palette's ink before the walk reached the control (`DccWidgets.palette_hold()` holds them until the end);
+	## (2) one `StyleBoxFlat` is the override of many controls, so the walk met it once per control, the second time as
+	## the new palette's colour (`_flip_seen`: once per box). Window chrome last: it is written from tokens, and the
+	## walk used to read it too, as the old palette's.
+	_flip_seen.clear()
+	DccWidgets.palette_hold()
+	_recolor_subtree(self, old_pal)
 	_recolor_project_theme(old_pal)
 	_style_window_chrome()
-	_recolor_subtree(self, old_pal)
+	DccWidgets.palette_release(get_tree().root)
+	_flip_seen.clear()
 	## The phone top scrim used to need a third pass here: its colour lived
 	## inside a `GradientTexture2D`, on no node and in no theme resource, so
 	## neither walk above could see it, and a light-palette capture found a
@@ -3191,7 +3213,8 @@ func _recolor_project_theme(old_pal: Dictionary) -> void:
 	for type_name in th.get_stylebox_type_list():
 		for box_name in th.get_stylebox_list(type_name):
 			var sb := th.get_stylebox(box_name, type_name)
-			if sb is StyleBoxFlat:
+			if sb is StyleBoxFlat and not _flip_seen.has(sb.get_instance_id()):
+				_flip_seen[sb.get_instance_id()] = true
 				var f := sb as StyleBoxFlat
 				var nb = _remap_theme_color(f.bg_color, old_pal, extras)
 				if nb != null:
@@ -3382,6 +3405,20 @@ func _style_window_chrome() -> void:
 		th.set_color("font_selected_color", type_name, DccTheme.c("accent"))
 		th.set_color("font_unselected_color", type_name, DccTheme.c("text_dim"))
 		th.set_color("font_hovered_color", type_name, DccTheme.c("text_bright"))
+	## **Text fields no widget styled**, from tokens like everything above (owner, 2026-12-24; `_nwlook_probe.gd`'s census): selected
+	## text in a bare LineEdit was Godot's `#ffffff` on the accent wash (1.7 : 1 in the light colours), a placeholder or a read-only
+	## value 2.3 to 2.9 : 1, and a bare TextEdit (Generation info) Godot's stock grey with `#dfdfdf` ink. The widgets that style
+	## their own fields (`DccWidgets.well()`, `style_spin()`) override all of it per control.
+	for type_name in ["LineEdit", "TextEdit"]:
+		th.set_color("font_selected_color", type_name, DccTheme.c("text_bright"))
+		th.set_color("font_placeholder_color", type_name, DccTheme.quiet_ink())
+	th.set_color("font_uneditable_color", "LineEdit", DccTheme.quiet_ink())
+	th.set_color("font_readonly_color", "TextEdit", DccTheme.quiet_ink())
+	th.set_color("font_color", "TextEdit", DccTheme.c("text_bright"))
+	th.set_color("caret_color", "TextEdit", DccTheme.c("accent"))
+	th.set_color("selection_color", "TextEdit", Color(DccTheme.c("accent"), 0.30))
+	for st in ["normal", "focus", "read_only"]:
+		th.set_stylebox(st, "TextEdit", DccTheme.field_box(st, 8, 6))
 	th.set_stylebox("panel", "TabContainer", DccTheme.panel("panel", {"top": 1}))
 	th.set_stylebox("tabbar_background", "TabContainer", DccTheme.empty())
 	_bulk_theme_edit(th)
@@ -3449,6 +3486,9 @@ func _recolor_subtree(node: Node, old_pal: Dictionary) -> void:
 		for name in _THEME_STYLEBOX_OVERRIDES:
 			if node.has_theme_stylebox_override(name):
 				var sb: StyleBox = node.get_theme_stylebox(name)
+				if _flip_seen.has(sb.get_instance_id()):
+					continue
+				_flip_seen[sb.get_instance_id()] = true
 				if sb is StyleBoxFlat:
 					_recolor_stylebox(sb, old_pal)
 				elif sb is StyleBoxLine:

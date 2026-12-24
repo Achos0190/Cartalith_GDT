@@ -414,6 +414,9 @@ var _grp_seed: VBoxContainer         ## Seed row + history; stays in `_card_form
 var _card_pad: MarginContainer
 ## The `nw_preview_stage` panel that holds the mask canvas.
 var _preview_stage: PanelContainer
+## Desktop and tablet: the left column and the scroller around it, which `_fit_preview_height()` reads. Null on a phone.
+var _left_col: VBoxContainer
+var _left_scroll: ScrollContainer
 ## The phone in-content header's outer node; hidden in landscape.
 var _phone_head_wrap: Control
 ## True while the phone card is in its two-column landscape layout (see `PHONE_LAND_MIN_DP`).
@@ -625,6 +628,12 @@ func setup(b: EngineBridge) -> void:
 		left_scroll.add_theme_stylebox_override("panel", DccTheme.empty())
 		left_scroll.add_child(left)
 		cols.add_child(left_scroll)
+		_left_col = left
+		_left_scroll = left_scroll
+		## The preview takes the height the window leaves (owner, 2026-12-24: at a UI scale of 125 or 150 % the seed row lay
+		## below the fold).
+		left_scroll.resized.connect(_fit_preview_height)
+		left.minimum_size_changed.connect(_fit_preview_height)
 		cols.add_child(scroll)
 		_build(body, left)
 		_narrow_dropdowns(body)
@@ -655,6 +664,8 @@ func setup(b: EngineBridge) -> void:
 	## square it. The form is built once, so one pass is enough.
 	if _phone:
 		get_parent().phone_fit(self, 1.0)
+		## The phone's dropdown rows stack the same way ("Province · 800 km" was cut by 2 px beside a 108 label).
+		_narrow_dropdowns(body)
 		## The card's width is a measurement, and a rotation changes both the
 		## viewport it measures and the scale it is measured in --
 		## `phone_window()` re-runs `phone_present()` on `phone_insets_changed`
@@ -1144,7 +1155,70 @@ func _narrow_dropdowns(root: Node) -> void:
 			ob.fit_to_longest_item = false
 			ob.clip_text = true
 			ob.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			_make_stackable(ob)
 		_narrow_dropdowns(c)
+
+## The row of a dropdown as a two-column grid that becomes one column when its entries do not fit beside the label (owner,
+## 2026-12-24: "Continent · 12 000 km" and "Traditional Agrarian (ard plow)" ended in an ellipsis, at normal size too: the
+## right column is about 320 wide, the label takes 140 of it, and the longest entries are 110 to 210). Stacked, the dropdown has the
+## whole row and every entry shows; no letter is made smaller. Decided from the entries' own width and the row's width, so a wider
+## window (the dialog resizes) puts the row side by side again. Skipped where the row is not a label and the dropdown.
+func _make_stackable(ob: OptionButton) -> void:
+	var row := ob.get_parent() as HBoxContainer
+	if row == null or row.get_child_count() != 2 or not (row.get_child(0) is Label):
+		return
+	var label := row.get_child(0) as Label
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", row.get_theme_constant("separation"))
+	grid.add_theme_constant_override("v_separation", 2)
+	grid.tooltip_text = row.tooltip_text
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var holder := row.get_parent()
+	var at := row.get_index()
+	row.remove_child(label)
+	row.remove_child(ob)
+	holder.add_child(grid)
+	holder.move_child(grid, at)
+	holder.remove_child(row)
+	row.queue_free()
+	label.custom_minimum_size.y = maxf(label.custom_minimum_size.y, row.custom_minimum_size.y)
+	grid.add_child(label)
+	grid.add_child(ob)
+	grid.set_meta("nw_stack_min_h", row.custom_minimum_size.y)
+	grid.resized.connect(_restack.bind(grid, label, ob))
+	## An entry wider than even a stacked row (tablet: "Improved Agrarian -- ...mastered the plow" is 266 in 238) still ends in
+	## an ellipsis on the face; the full text is then the dropdown's tooltip. The list itself always shows every entry in full.
+	var base_tip := ob.tooltip_text
+	var tip := func(_i: int = 0) -> void:
+		var face := ob.get_item_text(ob.selected) if ob.selected >= 0 else ""
+		var sb := ob.get_theme_stylebox("normal")
+		var room := ob.size.x - sb.get_margin(SIDE_LEFT) - sb.get_margin(SIDE_RIGHT) - 40.0
+		var cut := ob.get_theme_font("font").get_string_size(face, HORIZONTAL_ALIGNMENT_LEFT, -1, ob.get_theme_font_size("font_size")).x > room
+		ob.tooltip_text = base_tip if not cut or base_tip.contains(face) else (face if base_tip.is_empty() else face + "\n" + base_tip)
+	ob.item_selected.connect(tip)
+	ob.resized.connect(tip)
+
+## Side by side while the widest entry fits in the room the label leaves, else one under the other. Idempotent: it only
+## writes the column count, and a change of the count only changes the grid's height.
+func _restack(grid: GridContainer, label: Label, ob: OptionButton) -> void:
+	if grid.size.x < 1.0 or ob.item_count == 0:
+		return
+	var sb := ob.get_theme_stylebox("normal")
+	var arrow := ob.get_theme_icon("arrow").get_width() if ob.has_theme_icon("arrow") else 12
+	var font := ob.get_theme_font("font")
+	var fs := ob.get_theme_font_size("font_size")
+	var widest := 0.0
+	for i in ob.item_count:
+		widest = maxf(widest, font.get_string_size(ob.get_item_text(i), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+	var need := widest + sb.get_margin(SIDE_LEFT) + sb.get_margin(SIDE_RIGHT) + arrow + ob.get_theme_constant("h_separation") + ob.get_theme_constant("arrow_margin") + 2.0
+	var label_w := label.custom_minimum_size.x if label.custom_minimum_size.x > 0.0 else float(DccWidgets.ROW_LABEL_W)
+	var beside := grid.size.x - label_w - float(grid.get_theme_constant("h_separation"))
+	var cols := 2 if need <= beside else 1
+	if grid.columns != cols:
+		grid.columns = cols
+		## A label above its dropdown needs no row height of its own.
+		label.custom_minimum_size.y = float(grid.get_meta("nw_stack_min_h")) if cols == 2 else 0.0
 
 ## Tablet (a touch density that is not a phone): floors every tappable control
 ## in the right column to 44 dp on both axes. The controls More options holds
@@ -1361,6 +1435,27 @@ func _build_preview(parent: VBoxContainer) -> void:
 	## Nothing has been asked of the engine yet. The dash says so in words
 	## until the first draw replaces it -- never a blank or a blue rectangle.
 	_show_preview_dash("", "preview not drawn yet")
+
+## The least height of the preview's stage, in dialog units. A labelled judgement: 150 high holds a region's sketch (the
+## mask is 320 wide, so a stage 640 wide letterboxes it to about 234 x 150) and still reads as a map; below it the seed row
+## and the history scroll instead (the left column's own scroller).
+const PREVIEW_STAGE_MIN_H := 150.0
+
+## **The preview takes the height the window leaves, no more than its full size.** The stage had a fixed 410 high
+## (`round(640 * 0.64)`), so in a window lower than the whole left column (a UI scale of 125 or 150 %, a low main window)
+## the seed row and the history lay below the fold, behind a scroll bar, and the first thing a new user needs to see was
+## out of sight (owner, 2026-12-24). Here: the room the column's other rows leave, between `PREVIEW_STAGE_MIN_H` and the full
+## 410. The mask letterboxes inside the stage (`STRETCH_KEEP_ASPECT_CENTERED`), so a lower stage shows it smaller, not cut.
+## Never called for a phone, whose card sets the stage's height itself (`_set_phone_land()`); on it `_left_scroll` is null.
+func _fit_preview_height() -> void:
+	if _left_scroll == null or _preview_stage == null or _left_col == null or _left_scroll.size.y < 1.0:
+		return
+	var full := roundf(PREVIEW_DISPLAY_W_DESKTOP * PREVIEW_REGION_ASPECT)
+	## The column's own rows: its minimum height less the stage's, which is what is being chosen.
+	var others := _left_col.get_combined_minimum_size().y - _preview_stage.get_combined_minimum_size().y
+	var want := clampf(floorf(_left_scroll.size.y - others), PREVIEW_STAGE_MIN_H, full)
+	if not is_equal_approx(want, _preview_stage.custom_minimum_size.y):
+		_preview_stage.custom_minimum_size.y = want
 
 ## The caption above the canvas: `§ PREVIEW · HEIGHT · 320 × 205` (`LAND VS OCEAN` on a build without the heightmap binding),
 ## its height the drawn preview's, or a dash before one exists (never a guessed one).
@@ -1731,6 +1826,10 @@ func _build_plates_row(parent: VBoxContainer) -> void:
 	src.add_child(indent)
 	_plates_source = DccTheme.mono_label("", "text_faint", DccTheme.FS_TINY)
 	_plates_source.name = "nw_plates_source"
+	## Wraps: "from archetype (read-only)" with the indent beside it made the right column 22 px wider than the window holds, so
+	## the dialog's content needed 1 042 in 1 020 on every archetype but Classic (`_nwlook_probe.gd` leg survey, 2026-12-24).
+	_plates_source.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_plates_source.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	src.add_child(_plates_source)
 	_plates_reset = Button.new()
 	_plates_reset.name = "nw_plates_reset"

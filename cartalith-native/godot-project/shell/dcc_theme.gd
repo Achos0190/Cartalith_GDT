@@ -1867,6 +1867,33 @@ static func remap(value: Color, old_pal: Dictionary) -> Variant:
 			return Color(nc.r, nc.g, nc.b, value.a)
 	return null
 
+## The WCAG contrast ratio (1 to 21) of two opaque colours, `(L1 + 0.05) / (L2 + 0.05)` over their relative luminances.
+static func contrast(a: Color, b: Color) -> float:
+	var la := _rel_lum(a)
+	var lb := _rel_lum(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+## Relative luminance of an sRGB colour, as WCAG 2.1 defines it (the sRGB transfer curve, then 0.2126 R + 0.7152 G + 0.0722 B).
+static func _rel_lum(col: Color) -> float:
+	var lin := func(v: float) -> float: return v / 12.92 if v <= 0.03928 else pow((v + 0.055) / 1.055, 2.4)
+	return 0.2126 * lin.call(col.r) + 0.7152 * lin.call(col.g) + 0.0722 * lin.call(col.b)
+
+## **The ink of text that is meant to look quiet and must still be read**: a field's placeholder and its read-only value.
+## Owner, 2026-12-24 (and `_nwlook_probe.gd`'s census): the canvas's `--dis` and `--faint` inks drew these at 2.3 to 2.9 : 1 on
+## the field ground in both palettes (the numbers of a locked planner field, every search box's hint). This is `text_dim`, which
+## already reads as one step under the field's own ink, taken toward `text_bright` just far enough to reach `minimum` : 1 against
+## the field's ground (`ground_token`, `sunken` for every field box). Derived, not a token: it cannot be found again by
+## `remap()`, so every caller paints it from a painter that runs on a palette flip (`DccWidgets._palette_watch`) or from the
+## theme resource `DccShell._style_window_chrome()` rewrites on each flip.
+static func quiet_ink(ground_token: String = "sunken", minimum: float = 4.5) -> Color:
+	var ground := c(ground_token)
+	var ink := c("text_dim")
+	var t := 0.0
+	while contrast(ink, ground) < minimum + 0.05 and t < 1.0:
+		t += 0.05
+		ink = c("text_dim").lerp(c("text_bright"), t)
+	return ink
+
 ## The active palette's colour for `token`. An unknown token raises
 ## `push_error` and returns MAGENTA (loud on purpose -- never a plausible
 ## colour), so a typo is visible on screen rather than silently grey.
