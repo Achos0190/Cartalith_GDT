@@ -18,6 +18,9 @@ MUTANTS = {
     # a bare LineEdit selects in Godot's white again
     "selected_stock": ("shell/dcc_shell.gd", '\t\tth.set_color("font_selected_color", type_name, DccTheme.c("text_bright"))', '\t\tpass',
                        ["1600x900", "--wleg", "ink", "--light", "1"]),
+    # the spin boxes' arrows are the engine's white again (it ignores the *_icon_modulate colours)
+    "arrows_stock": ("shell/dcc_widgets.gd", "\t\t\tsb.add_theme_icon_override(name, tex)", "\t\t\tpass",
+                     ["1600x900", "--wleg", "ink", "--light", "1"]),
 }
 def run(args):
     while True:

@@ -199,8 +199,19 @@ func _ink_faults(w: Window) -> Array:
 			var lg := _ground(sbx.get_line_edit())
 			var lb: Variant = _box_bg(sbx.get_line_edit(), "normal")
 			var gg: Color = _over(lb, lg) if lb != null else lg
+			## The arrows are drawn in the colour of the icon: the engine (4.8) ignores the `*_icon_modulate` colours (leg arrows2).
 			for side in ["up", "down"]:
-				out.append(_pair("arrow", sbx.get_theme_color(side + "_icon_modulate"), gg, side, sbx))
+				var img: Image = sbx.get_theme_icon(side).get_image()
+				var ink := Color(0, 0, 0, 0)
+				if img != null and not img.is_empty():
+					var best := 0.0
+					for y in img.get_height():
+						for x in img.get_width():
+							var px := img.get_pixel(x, y)
+							if px.a > best:
+								best = px.a
+								ink = Color(px.r, px.g, px.b, 1.0)
+				out.append(_pair("arrow", ink, gg, side, sbx) if ink.a > 0.0 else ["arrow", 0.0, "no icon", "none", _hex(gg), sbx.name])
 		elif c is TextEdit:
 			var te: TextEdit = c
 			var tb: Variant = _box_bg(te, "normal")
@@ -285,3 +296,33 @@ func _w_survey() -> void:
 	_ok("the window keeps its size as the extent and archetype change", sizes.size() == 1, str(sizes.keys()))
 	_ok("nothing cut, outside its scroller or under 4.5 : 1 in any extent and archetype", bad == 0, "%d combinations" % bad)
 
+
+
+func _strip_stats(sbx: SpinBox) -> String:
+	await _frames(6)
+	var im := get_viewport().get_texture().get_image()
+	var r := sbx.get_global_rect()
+	var x0 := int(r.end.x) - 18
+	var dark := 1.0
+	var redmost := 0.0
+	var n_non_bg := 0
+	var bg := im.get_pixel(x0 + 1, int(r.position.y) + 1)
+	for y in range(int(r.position.y), int(r.end.y)):
+		for x in range(x0, int(r.end.x)):
+			var p := im.get_pixel(x, y)
+			dark = minf(dark, p.get_luminance())
+			redmost = maxf(redmost, p.r - p.g)
+			if p.is_equal_approx(bg) == false and absf(p.get_luminance() - bg.get_luminance()) > 0.01: n_non_bg += 1
+	return "bg %s darkest lum %.2f redmost %.2f non-bg px %d" % [_hex(bg), dark, redmost, n_non_bg]
+
+
+func _w_arrows2() -> void:
+	var d := await _open()
+	var sbx: SpinBox = d.width_input
+	print("ARROW default: ", await _strip_stats(sbx))
+	sbx.add_theme_color_override("up_icon_modulate", Color(1, 0, 0))
+	sbx.add_theme_color_override("down_icon_modulate", Color(1, 0, 0))
+	print("ARROW red: ", await _strip_stats(sbx))
+	sbx.add_theme_color_override("up_icon_modulate", Color(0, 0, 0))
+	sbx.add_theme_color_override("down_icon_modulate", Color(0, 0, 0))
+	print("ARROW black: ", await _strip_stats(sbx))

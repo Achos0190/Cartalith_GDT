@@ -3888,6 +3888,26 @@ static func _paint_spin_arrows(sb: SpinBox) -> void:
 			DccTheme.c("accent"))
 		sb.add_theme_color_override(side + "_disabled_icon_modulate",
 			DccTheme.c("text_ghost"))
+		## **The arrows are drawn in the colour of the icon, not of the modulate.** Measured 2026-12-24 on 4.8 (`_nwlook_probe.gd`
+		## legs arrows2 and ink): overriding the eight `*_icon_modulate` names above to red or to black changes no pixel of the
+		## strip, and the stock arrows are white, so in the light colours they vanished on the pale field (owner: "the arrows of
+		## the seed, the width ... near-white on a pale field"). The modulate names are kept (a build that honours them needs
+		## no second source), and each state's icon is redrawn in the same ink, the stock shape and alpha kept.
+		for pair in [["", "text_secondary"], ["_hover", "accent"], ["_pressed", "accent"], ["_disabled", "text_ghost"]]:
+			var name: String = side + String(pair[0])
+			var stock := sb.get_theme_icon(name)
+			var img: Image = stock.get_image() if stock != null else null
+			if img == null or img.is_empty():
+				continue
+			img = img.duplicate()
+			var ink := DccTheme.c(String(pair[1]))
+			for y in img.get_height():
+				for x in img.get_width():
+					var a := img.get_pixel(x, y).a
+					img.set_pixel(x, y, Color(ink.r, ink.g, ink.b, a * ink.a))
+			var tex := ImageTexture.create_from_image(img)
+			tex.set_size_override(stock.get_size())
+			sb.add_theme_icon_override(name, tex)
 
 ## **The canvas's toggle is a switch, not a check box.** Read off the PC
 ## artboard, which draws it in three places (`ENV:76`, `ENV:365`, `ENV:846`)
