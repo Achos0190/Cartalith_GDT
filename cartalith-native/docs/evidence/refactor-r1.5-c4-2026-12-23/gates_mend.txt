@@ -1,0 +1,12 @@
+HEAD 967358400, crates tree of the index 0141ed08ca2deef955554037d86c54e080b8914c
+tests of terrain, engine, godot: 3680 passed, 0 failed, 220 ignored in 46 binaries
+GT-trace, the graph: 15 passed, 0 failed, 0 ignored in 1 binaries
+GT-trace, the recorded worlds: 5 passed, 0 failed, 0 ignored in 1 binaries
+GT-bench CPU: DIGEST terrain=3656d9253a701518 civ=0d494bae12c38067 settlements=46 ways=67 gpu_stages_used=[]
+GT-bench GPU: DIGEST terrain=92263429a11864e6 civ=28e238d7b30d1603 settlements=45 ways=61 gpu_stages_used=["plate_assignment", "base_field_blur"]
+GT-bench planet: DIGEST terrain=a0e150a7df257a30 civ=009441c1bdcc4e8b settlements=49 ways=73 gpu_stages_used=[]
+GT-lod: digest-of-digests 4207cf25c14503fc
+GT-export: digest-of-digests 5b3b227ee250afb5 over 12 artifacts
+GT-info: digest-of-digests 6744e633f182a2f8 over 96 tiles (levels [3, 5, 7])
+GT-world: 1918 lines
+fh_r2_baseline: 7 passed, 0 failed, 0 ignored in 1 binaries

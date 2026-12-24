@@ -1,0 +1,500 @@
+T|P1|off|who|land 629640, inner 573477 (91 %), zones drawn true, secs 13.1
+T|P1|off|slope_all|hard 0.00064 sand 0.00041 shale 0.00043 lime 0.00101
+T|P1|off|slope_ratio|hard/siliciclastic 1.408 in 10 bands, hard/shale 1.389 in 10
+T|P1|off|relief_all|hard 124.02505 sand 86.22881 shale 85.73779 lime 211.14274
+T|P1|off|relief_ratio|hard/siliciclastic 1.310 in 10 bands, hard/shale 1.321 in 10
+T|P1|off|explained|8.96 %
+T|P1|off|follows|0.188
+T|P1|off|shield|69662 slope 0.00063 relief 127.8 height 1310
+T|P1|off|plains|155163 slope 0.00024 0.00080 relief 50.1 129.3
+T|P1|off|contacts|945 pairs, hard higher 55 %, by p25 -18 p50 5 p75 28 m
+T|P1|off|grid|lone cells 0.64 %, x over y 0.968, facing the grid 19.3 %, roughness 9.04 m
+T|P1|off|seam|step 18.3 m, columns p50 21.8 p99 273.1
+T|P1|off|curve|sea 34307.608 m of the field; p10 123.8 p25 243.3 p50 911.6 p75 1429.2 p90 2127.9 p99 3650.3
+T|P1|off|water|land 629640 sea 3fe9fc9e20000000 lakes 22 cells 4256 small 7 outside belts 21 hollows 97 river 70270 insea 0 dry 0
+T|P1|off|zone_none|602917 p50 892 p90 2066 moved10 0.0 %
+T|P1|off|zone_foreland|3471 p50 615 p90 1955 moved10 0.0 %
+T|P1|off|zone_fold|6902 p50 970 p90 2173 moved10 0.0 %
+T|P1|off|zone_arches|1209 p50 1055 p90 3123 moved10 0.0 %
+T|P1|off|zone_core|4358 p50 3822 p90 4930 moved10 0.0 %
+T|P1|off|zone_forearc|7534 p50 1540 p90 3385 moved10 0.0 %
+T|P1|off|zone_internal|3207 p50 2112 p90 3095 moved10 0.0 %
+T|P1|on|who|land 629590, inner 573336 (91 %), zones drawn true, secs 13.1
+T|P1|on|slope_all|hard 0.00063 sand 0.00040 shale 0.00041 lime 0.00098
+T|P1|on|slope_ratio|hard/siliciclastic 1.446 in 10 bands, hard/shale 1.425 in 10
+T|P1|on|relief_all|hard 121.87236 sand 83.73813 shale 82.24974 lime 209.61985
+T|P1|on|relief_ratio|hard/siliciclastic 1.366 in 10 bands, hard/shale 1.349 in 10
+T|P1|on|explained|9.41 %
+T|P1|on|follows|0.200
+T|P1|on|shield|69773 slope 0.00061 relief 125.3 height 1310
+T|P1|on|plains|155210 slope 0.00023 0.00075 relief 47.9 125.7
+T|P1|on|contacts|946 pairs, hard higher 60 %, by p25 -13 p50 7 p75 31 m
+T|P1|on|grid|lone cells 0.53 %, x over y 0.969, facing the grid 19.3 %, roughness 8.46 m
+T|P1|on|seam|step 19.1 m, columns p50 21.1 p99 268.4
+T|P1|on|curve|sea 34313.806 m of the field; p10 122.6 p25 241.6 p50 909.6 p75 1427.5 p90 2125.2 p99 3649.5
+T|P1|on|water|land 629590 sea 3fe9fcd7f0000000 lakes 21 cells 4216 small 6 outside belts 20 hollows 95 river 70648 insea 0 dry 0
+T|P1|on|zone_none|602868 p50 890 p90 2065 moved10 9.2 %
+T|P1|on|zone_foreland|3471 p50 614 p90 1954 moved10 5.9 %
+T|P1|on|zone_fold|6902 p50 969 p90 2172 moved10 1.6 %
+T|P1|on|zone_arches|1209 p50 1054 p90 3122 moved10 2.6 %
+T|P1|on|zone_core|4358 p50 3821 p90 4929 moved10 0.0 %
+T|P1|on|zone_forearc|7533 p50 1540 p90 3384 moved10 0.0 %
+T|P1|on|zone_internal|3207 p50 2112 p90 3094 moved10 0.0 %
+T|P4|off|who|land 629183, inner 570460 (91 %), zones drawn true, secs 13.3
+T|P4|off|slope_all|hard 0.00042 sand 0.00041 shale 0.00035 lime 0.00053
+T|P4|off|slope_ratio|hard/siliciclastic 1.126 in 10 bands, hard/shale 1.147 in 10
+T|P4|off|relief_all|hard 85.29255 sand 81.66134 shale 69.79657 lime 100.37026
+T|P4|off|relief_ratio|hard/siliciclastic 1.080 in 10 bands, hard/shale 1.117 in 10
+T|P4|off|explained|4.66 %
+T|P4|off|follows|0.122
+T|P4|off|shield|45657 slope 0.00031 relief 64.1 height 1133
+T|P4|off|plains|5857 slope 0.00160 0.00399 relief 302.8 565.0
+T|P4|off|contacts|1866 pairs, hard higher 50 %, by p25 -18 p50 -0 p75 19 m
+T|P4|off|grid|lone cells 0.64 %, x over y 0.975, facing the grid 19.3 %, roughness 8.91 m
+T|P4|off|seam|step 18.5 m, columns p50 25.8 p99 139.2
+T|P4|off|curve|sea 13570.210 m of the field; p10 621.5 p25 762.3 p50 944.9 p75 1269.4 p90 1834.2 p99 4086.3
+T|P4|off|water|land 629183 sea 3fe39dbb80000000 lakes 55 cells 16120 small 14 outside belts 55 hollows 120 river 67757 insea 0 dry 0
+T|P4|off|zone_none|592036 p50 929 p90 1732 moved10 0.0 %
+T|P4|off|zone_foreland|4691 p50 1327 p90 2128 moved10 0.0 %
+T|P4|off|zone_fold|8129 p50 1637 p90 2486 moved10 0.0 %
+T|P4|off|zone_arches|1196 p50 1725 p90 2947 moved10 0.0 %
+T|P4|off|zone_core|5820 p50 4269 p90 5832 moved10 0.0 %
+T|P4|off|zone_retro|4099 p50 1728 p90 2724 moved10 0.0 %
+T|P4|off|zone_forearc|8062 p50 1494 p90 3948 moved10 0.0 %
+T|P4|off|zone_trench|1369 p50 67 p90 194 moved10 0.0 %
+T|P4|off|zone_internal|3781 p50 2863 p90 4191 moved10 0.0 %
+T|P4|on|who|land 629187, inner 570485 (91 %), zones drawn true, secs 13.6
+T|P4|on|slope_all|hard 0.00042 sand 0.00040 shale 0.00033 lime 0.00053
+T|P4|on|slope_ratio|hard/siliciclastic 1.169 in 10 bands, hard/shale 1.164 in 10
+T|P4|on|relief_all|hard 85.29639 sand 81.42498 shale 67.03056 lime 99.16960
+T|P4|on|relief_ratio|hard/siliciclastic 1.137 in 10 bands, hard/shale 1.142 in 10
+T|P4|on|explained|4.94 %
+T|P4|on|follows|0.139
+T|P4|on|shield|45698 slope 0.00030 relief 63.9 height 1134
+T|P4|on|plains|6039 slope 0.00161 0.00374 relief 302.1 561.1
+T|P4|on|contacts|1867 pairs, hard higher 54 %, by p25 -15 p50 2 p75 22 m
+T|P4|on|grid|lone cells 0.52 %, x over y 0.972, facing the grid 19.2 %, roughness 8.50 m
+T|P4|on|seam|step 18.2 m, columns p50 25.6 p99 129.8
+T|P4|on|curve|sea 13570.520 m of the field; p10 620.9 p25 762.0 p50 944.4 p75 1268.2 p90 1833.8 p99 4079.1
+T|P4|on|water|land 629187 sea 3fe39dc6e0000000 lakes 46 cells 15590 small 10 outside belts 45 hollows 131 river 68172 insea 0 dry 0
+T|P4|on|zone_none|592052 p50 928 p90 1731 moved10 8.4 %
+T|P4|on|zone_foreland|4691 p50 1327 p90 2129 moved10 6.5 %
+T|P4|on|zone_fold|8129 p50 1619 p90 2486 moved10 1.8 %
+T|P4|on|zone_arches|1196 p50 1724 p90 2947 moved10 0.3 %
+T|P4|on|zone_core|5812 p50 4271 p90 5832 moved10 0.0 %
+T|P4|on|zone_retro|4098 p50 1728 p90 2724 moved10 0.4 %
+T|P4|on|zone_forearc|8062 p50 1494 p90 3948 moved10 0.1 %
+T|P4|on|zone_trench|1366 p50 67 p90 194 moved10 0.1 %
+T|P4|on|zone_internal|3781 p50 2863 p90 4191 moved10 0.0 %
+T|P6|off|who|land 629776, inner 315142 (50 %), zones drawn true, secs 13.2
+T|P6|off|slope_all|hard 0.00031 sand 0.00033 shale 0.00027 lime 0.00033
+T|P6|off|slope_ratio|hard/siliciclastic 1.185 in 10 bands, hard/shale 1.221 in 10
+T|P6|off|relief_all|hard 59.64605 sand 69.01024 shale 54.49883 lime 61.49566
+T|P6|off|relief_ratio|hard/siliciclastic 1.056 in 10 bands, hard/shale 1.071 in 10
+T|P6|off|explained|11.60 %
+T|P6|off|follows|0.172
+T|P6|off|shield|38539 slope 0.00029 relief 57.4 height 1219
+T|P6|off|plains|0 slope NaN NaN relief NaN NaN
+T|P6|off|contacts|559 pairs, hard higher 49 %, by p25 -13 p50 -0 p75 13 m
+T|P6|off|grid|lone cells 0.63 %, x over y 1.060, facing the grid 18.5 %, roughness 8.78 m
+T|P6|off|seam|step 64.4 m, columns p50 25.1 p99 101.3
+T|P6|off|curve|sea 11428.966 m of the field; p10 31.7 p25 119.3 p50 990.9 p75 1220.3 p90 1375.3 p99 4049.5
+T|P6|off|water|land 629776 sea 3fe2053780000000 lakes 55 cells 16902 small 7 outside belts 55 hollows 47 river 58073 insea 0 dry 0
+T|P6|off|zone_none|615044 p50 969 p90 1346 moved10 0.0 %
+T|P6|off|zone_foreland|1523 p50 2817 p90 4298 moved10 0.0 %
+T|P6|off|zone_fold|2659 p50 3547 p90 5271 moved10 0.0 %
+T|P6|off|zone_arches|660 p50 3642 p90 6050 moved10 0.0 %
+T|P6|off|zone_core|2157 p50 7111 p90 9370 moved10 0.0 %
+T|P6|off|zone_forearc|3372 p50 2316 p90 5831 moved10 0.0 %
+T|P6|off|zone_trench|2925 p50 400 p90 534 moved10 0.0 %
+T|P6|off|zone_internal|1436 p50 5048 p90 7191 moved10 0.0 %
+T|P6|on|who|land 629711, inner 315159 (50 %), zones drawn true, secs 13.5
+T|P6|on|slope_all|hard 0.00031 sand 0.00032 shale 0.00025 lime 0.00032
+T|P6|on|slope_ratio|hard/siliciclastic 1.231 in 10 bands, hard/shale 1.273 in 10
+T|P6|on|relief_all|hard 58.47012 sand 67.03643 shale 51.84669 lime 60.38396
+T|P6|on|relief_ratio|hard/siliciclastic 1.085 in 10 bands, hard/shale 1.141 in 10
+T|P6|on|explained|12.13 %
+T|P6|on|follows|0.190
+T|P6|on|shield|38573 slope 0.00029 relief 57.1 height 1219
+T|P6|on|plains|1 slope NaN NaN relief NaN NaN
+T|P6|on|contacts|559 pairs, hard higher 54 %, by p25 -12 p50 2 p75 15 m
+T|P6|on|grid|lone cells 0.50 %, x over y 1.054, facing the grid 18.5 %, roughness 7.79 m
+T|P6|on|seam|step 62.9 m, columns p50 23.9 p99 88.0
+T|P6|on|curve|sea 11430.186 m of the field; p10 31.3 p25 118.9 p50 986.8 p75 1219.5 p90 1374.7 p99 4049.2
+T|P6|on|water|land 629711 sea 3fe2056e90000000 lakes 54 cells 16823 small 7 outside belts 54 hollows 49 river 57570 insea 0 dry 0
+T|P6|on|zone_none|614979 p50 962 p90 1346 moved10 10.4 %
+T|P6|on|zone_foreland|1523 p50 2817 p90 4298 moved10 0.7 %
+T|P6|on|zone_fold|2659 p50 3546 p90 5271 moved10 0.0 %
+T|P6|on|zone_arches|660 p50 3641 p90 6049 moved10 0.8 %
+T|P6|on|zone_core|2157 p50 7111 p90 9370 moved10 0.0 %
+T|P6|on|zone_forearc|3372 p50 2316 p90 5831 moved10 0.0 %
+T|P6|on|zone_trench|2925 p50 399 p90 534 moved10 0.1 %
+T|P6|on|zone_internal|1436 p50 5048 p90 7191 moved10 0.0 %
+T|R5|off|who|land 814445, inner 15463 (2 %), zones drawn true, secs 27.5
+T|R5|off|slope_all|hard 0.02532 sand NaN shale NaN lime 0.02509
+T|R5|off|slope_ratio|hard/siliciclastic NaN in 0 bands, hard/shale NaN in 0
+T|R5|off|relief_all|hard 81.69894 sand NaN shale NaN lime 79.60672
+T|R5|off|relief_ratio|hard/siliciclastic NaN in 0 bands, hard/shale NaN in 0
+T|R5|off|explained|0.75 %
+T|R5|off|follows|-0.014
+T|R5|off|shield|0 slope NaN relief NaN height NaN
+T|R5|off|plains|0 slope NaN NaN relief NaN NaN
+T|R5|off|contacts|0 pairs, hard higher 0 %, by p25 NaN p50 NaN p75 NaN m
+T|R5|off|grid|lone cells 2.47 %, x over y 0.970, facing the grid 19.5 %, roughness 4.88 m
+T|R5|off|curve|sea 11892.467 m of the field; p10 34.6 p25 157.3 p50 686.3 p75 1240.5 p90 1581.3 p99 2790.9
+T|R5|off|water|land 814445 sea 3fe38c22c0000000 lakes 49 cells 12866 small 7 outside belts 25 hollows 18 river 15257 insea 0 dry 0
+T|R5|off|zone_none|26932 p50 41 p90 120 moved10 0.0 %
+T|R5|off|zone_foreland|65891 p50 24 p90 101 moved10 0.0 %
+T|R5|off|zone_fold|105012 p50 228 p90 936 moved10 0.0 %
+T|R5|off|zone_arches|167272 p50 588 p90 1326 moved10 0.0 %
+T|R5|off|zone_core|90974 p50 1394 p90 2016 moved10 0.0 %
+T|R5|off|zone_forearc|324333 p50 934 p90 1624 moved10 0.0 %
+T|R5|off|zone_trench|34031 p50 1523 p90 2810 moved10 0.0 %
+T|R5|on|who|land 814435, inner 15456 (2 %), zones drawn true, secs 27.5
+T|R5|on|slope_all|hard 0.02523 sand NaN shale NaN lime 0.02451
+T|R5|on|slope_ratio|hard/siliciclastic NaN in 0 bands, hard/shale NaN in 0
+T|R5|on|relief_all|hard 81.80686 sand NaN shale NaN lime 77.68391
+T|R5|on|relief_ratio|hard/siliciclastic NaN in 0 bands, hard/shale NaN in 0
+T|R5|on|explained|0.76 %
+T|R5|on|follows|-0.005
+T|R5|on|shield|0 slope NaN relief NaN height NaN
+T|R5|on|plains|0 slope NaN NaN relief NaN NaN
+T|R5|on|contacts|0 pairs, hard higher 0 %, by p25 NaN p50 NaN p75 NaN m
+T|R5|on|grid|lone cells 2.50 %, x over y 0.970, facing the grid 19.3 %, roughness 4.77 m
+T|R5|on|curve|sea 11892.467 m of the field; p10 34.6 p25 157.3 p50 686.3 p75 1240.5 p90 1581.3 p99 2790.9
+T|R5|on|water|land 814435 sea 3fe38c22c0000000 lakes 49 cells 12875 small 7 outside belts 25 hollows 16 river 15225 insea 0 dry 0
+T|R5|on|zone_none|26928 p50 42 p90 118 moved10 0.1 %
+T|R5|on|zone_foreland|65890 p50 24 p90 101 moved10 0.0 %
+T|R5|on|zone_fold|105012 p50 228 p90 936 moved10 0.0 %
+T|R5|on|zone_arches|167267 p50 588 p90 1326 moved10 0.0 %
+T|R5|on|zone_core|90974 p50 1394 p90 2016 moved10 0.0 %
+T|R5|on|zone_forearc|324333 p50 934 p90 1624 moved10 0.0 %
+T|R5|on|zone_trench|34031 p50 1523 p90 2810 moved10 0.0 %
+T|R8|off|who|land 816598, inner 405857 (50 %), zones drawn true, secs 19.8
+T|R8|off|slope_all|hard NaN sand 0.00527 shale 0.00692 lime 0.00650
+T|R8|off|slope_ratio|hard/siliciclastic NaN in 0 bands, hard/shale NaN in 0
+T|R8|off|relief_all|hard NaN sand 40.54204 shale 51.20865 lime 40.45737
+T|R8|off|relief_ratio|hard/siliciclastic NaN in 0 bands, hard/shale NaN in 0
+T|R8|off|explained|2.19 %
+T|R8|off|follows|-0.005
+T|R8|off|shield|0 slope NaN relief NaN height NaN
+T|R8|off|plains|133270 slope 0.00700 0.01349 relief 49.5 84.1
+T|R8|off|contacts|0 pairs, hard higher 0 %, by p25 NaN p50 NaN p75 NaN m
+T|R8|off|grid|lone cells 0.75 %, x over y 1.065, facing the grid 18.3 %, roughness 2.08 m
+T|R8|off|curve|sea 11156.420 m of the field; p10 58.4 p25 262.1 p50 707.6 p75 1014.0 p90 1334.8 p99 2714.5
+T|R8|off|water|land 816598 sea 3fe39a2a80000000 lakes 68 cells 4290 small 21 outside belts 65 hollows 22 river 26253 insea 0 dry 0
+T|R8|off|zone_none|431588 p50 690 p90 1361 moved10 0.0 %
+T|R8|off|zone_foreland|52815 p50 312 p90 1074 moved10 0.0 %
+T|R8|off|zone_fold|36169 p50 817 p90 1148 moved10 0.0 %
+T|R8|off|zone_arches|5773 p50 112 p90 397 moved10 0.0 %
+T|R8|off|zone_core|57511 p50 1080 p90 2727 moved10 0.0 %
+T|R8|off|zone_retro|15339 p50 991 p90 2580 moved10 0.0 %
+T|R8|off|zone_forearc|190023 p50 728 p90 1096 moved10 0.0 %
+T|R8|off|zone_trench|27380 p50 509 p90 1562 moved10 0.0 %
+T|R8|on|who|land 816603, inner 405842 (50 %), zones drawn true, secs 20.0
+T|R8|on|slope_all|hard NaN sand 0.00490 shale 0.00598 lime 0.00630
+T|R8|on|slope_ratio|hard/siliciclastic NaN in 0 bands, hard/shale NaN in 0
+T|R8|on|relief_all|hard NaN sand 37.73264 shale 44.56726 lime 39.30560
+T|R8|on|relief_ratio|hard/siliciclastic NaN in 0 bands, hard/shale NaN in 0
+T|R8|on|explained|1.35 %
+T|R8|on|follows|0.019
+T|R8|on|shield|0 slope NaN relief NaN height NaN
+T|R8|on|plains|136060 slope 0.00606 0.01128 relief 43.2 75.1
+T|R8|on|contacts|0 pairs, hard higher 0 %, by p25 NaN p50 NaN p75 NaN m
+T|R8|on|grid|lone cells 0.59 %, x over y 1.120, facing the grid 18.7 %, roughness 1.67 m
+T|R8|on|curve|sea 11156.420 m of the field; p10 59.1 p25 259.1 p50 707.1 p75 1012.4 p90 1323.5 p99 2714.4
+T|R8|on|water|land 816603 sea 3fe39a2a80000000 lakes 72 cells 4316 small 24 outside belts 69 hollows 17 river 27232 insea 0 dry 0
+T|R8|on|zone_none|431564 p50 688 p90 1341 moved10 28.3 %
+T|R8|on|zone_foreland|52844 p50 311 p90 1074 moved10 0.2 %
+T|R8|on|zone_fold|36169 p50 817 p90 1148 moved10 0.0 %
+T|R8|on|zone_arches|5773 p50 112 p90 397 moved10 0.0 %
+T|R8|on|zone_core|57511 p50 1080 p90 2727 moved10 0.0 %
+T|R8|on|zone_retro|15339 p50 991 p90 2580 moved10 0.0 %
+T|R8|on|zone_forearc|190023 p50 728 p90 1096 moved10 0.0 %
+T|R8|on|zone_trench|27380 p50 509 p90 1562 moved10 0.0 %
+T|R9|off|who|land 811616, inner 261338 (32 %), zones drawn true, secs 20.4
+T|R9|off|slope_all|hard 0.01033 sand 0.01112 shale 0.01346 lime 0.00964
+T|R9|off|slope_ratio|hard/siliciclastic 0.809 in 9 bands, hard/shale 0.745 in 9
+T|R9|off|relief_all|hard 149.75473 sand 156.58826 shale 179.28958 lime 143.69283
+T|R9|off|relief_ratio|hard/siliciclastic 0.832 in 9 bands, hard/shale 0.759 in 9
+T|R9|off|explained|16.92 %
+T|R9|off|follows|-0.207
+T|R9|off|shield|0 slope NaN relief NaN height NaN
+T|R9|off|plains|87956 slope 0.01246 0.02567 relief 166.1 274.2
+T|R9|off|contacts|1 pairs, hard higher 100 %, by p25 20 p50 20 p75 20 m
+T|R9|off|grid|lone cells 1.75 %, x over y 0.973, facing the grid 18.4 %, roughness 10.37 m
+T|R9|off|curve|sea 16924.452 m of the field; p10 71.8 p25 258.5 p50 1208.0 p75 3451.1 p90 5059.7 p99 7250.3
+T|R9|off|water|land 811616 sea 3fe535d3a0000000 lakes 318 cells 55608 small 97 outside belts 289 hollows 606 river 34833 insea 0 dry 0
+T|R9|off|zone_none|333932 p50 257 p90 1358 moved10 0.0 %
+T|R9|off|zone_foreland|20770 p50 162 p90 795 moved10 0.0 %
+T|R9|off|zone_fold|66386 p50 1131 p90 2657 moved10 0.0 %
+T|R9|off|zone_arches|50873 p50 1052 p90 3727 moved10 0.0 %
+T|R9|off|zone_core|123519 p50 4461 p90 6876 moved10 0.0 %
+T|R9|off|zone_retro|38972 p50 2790 p90 5391 moved10 0.0 %
+T|R9|off|zone_forearc|135194 p50 3621 p90 5492 moved10 0.0 %
+T|R9|off|zone_trench|15598 p50 463 p90 2361 moved10 0.0 %
+T|R9|off|zone_internal|26372 p50 3419 p90 5244 moved10 0.0 %
+T|R9|on|who|land 811412, inner 261146 (32 %), zones drawn true, secs 20.6
+T|R9|on|slope_all|hard 0.00990 sand 0.00973 shale 0.00922 lime 0.00889
+T|R9|on|slope_ratio|hard/siliciclastic 1.044 in 9 bands, hard/shale 1.036 in 9
+T|R9|on|relief_all|hard 143.93740 sand 138.20401 shale 128.99437 lime 133.32751
+T|R9|on|relief_ratio|hard/siliciclastic 1.020 in 9 bands, hard/shale 1.030 in 9
+T|R9|on|explained|11.96 %
+T|R9|on|follows|-0.017
+T|R9|on|shield|0 slope NaN relief NaN height NaN
+T|R9|on|plains|88885 slope 0.00926 0.01867 relief 128.5 218.3
+T|R9|on|contacts|1 pairs, hard higher 100 %, by p25 27 p50 27 p75 27 m
+T|R9|on|grid|lone cells 1.58 %, x over y 0.974, facing the grid 18.5 %, roughness 8.73 m
+T|R9|on|curve|sea 16925.450 m of the field; p10 74.6 p25 250.8 p50 1207.6 p75 3451.2 p90 5059.9 p99 7250.5
+T|R9|on|water|land 811412 sea 3fe535ef40000000 lakes 308 cells 55207 small 96 outside belts 279 hollows 402 river 34871 insea 0 dry 0
+T|R9|on|zone_none|333737 p50 247 p90 1361 moved10 27.3 %
+T|R9|on|zone_foreland|20783 p50 162 p90 794 moved10 2.6 %
+T|R9|on|zone_fold|66387 p50 1131 p90 2657 moved10 0.1 %
+T|R9|on|zone_arches|50864 p50 1052 p90 3727 moved10 0.0 %
+T|R9|on|zone_core|123519 p50 4461 p90 6876 moved10 0.0 %
+T|R9|on|zone_retro|38972 p50 2789 p90 5391 moved10 0.1 %
+T|R9|on|zone_forearc|135191 p50 3621 p90 5492 moved10 0.0 %
+T|R9|on|zone_trench|15591 p50 463 p90 2361 moved10 0.0 %
+T|R9|on|zone_internal|26368 p50 3419 p90 5244 moved10 0.0 %
+T|R10|off|who|land 809146, inner 365515 (45 %), zones drawn true, secs 18.6
+T|R10|off|slope_all|hard 0.00382 sand 0.01170 shale 0.01034 lime 0.01214
+T|R10|off|slope_ratio|hard/siliciclastic 0.382 in 8 bands, hard/shale 0.392 in 8
+T|R10|off|relief_all|hard 58.19521 sand 157.39602 shale 135.78535 lime 162.76965
+T|R10|off|relief_ratio|hard/siliciclastic 0.440 in 8 bands, hard/shale 0.469 in 8
+T|R10|off|explained|34.12 %
+T|R10|off|follows|-0.396
+T|R10|off|shield|31599 slope 0.00215 relief 33.5 height 632
+T|R10|off|plains|40293 slope 0.01056 0.02033 relief 138.6 218.0
+T|R10|off|contacts|0 pairs, hard higher 0 %, by p25 NaN p50 NaN p75 NaN m
+T|R10|off|grid|lone cells 1.48 %, x over y 0.995, facing the grid 18.2 %, roughness 5.46 m
+T|R10|off|curve|sea 13211.122 m of the field; p10 75.7 p25 253.5 p50 643.1 p75 2670.2 p90 4459.7 p99 5862.7
+T|R10|off|water|land 809146 sea 3fe34f6d50000000 lakes 165 cells 12993 small 58 outside belts 151 hollows 382 river 34324 insea 0 dry 0
+T|R10|off|zone_none|415876 p50 324 p90 727 moved10 0.0 %
+T|R10|off|zone_foreland|37792 p50 257 p90 910 moved10 0.0 %
+T|R10|off|zone_fold|62588 p50 1521 p90 2992 moved10 0.0 %
+T|R10|off|zone_arches|15199 p50 947 p90 2768 moved10 0.0 %
+T|R10|off|zone_core|102891 p50 4309 p90 5645 moved10 0.0 %
+T|R10|off|zone_plateau|11003 p50 3765 p90 4590 moved10 0.0 %
+T|R10|off|zone_retro|4976 p50 3622 p90 5374 moved10 0.0 %
+T|R10|off|zone_forearc|115987 p50 3086 p90 5280 moved10 0.0 %
+T|R10|off|zone_trench|8241 p50 418 p90 1793 moved10 0.0 %
+T|R10|off|zone_internal|34593 p50 3761 p90 4781 moved10 0.0 %
+T|R10|on|who|land 808961, inner 365841 (45 %), zones drawn true, secs 18.9
+T|R10|on|slope_all|hard 0.00366 sand 0.00940 shale 0.00690 lime 0.01094
+T|R10|on|slope_ratio|hard/siliciclastic 0.547 in 8 bands, hard/shale 0.561 in 8
+T|R10|on|relief_all|hard 56.16150 sand 131.16791 shale 96.00580 lime 148.40641
+T|R10|on|relief_ratio|hard/siliciclastic 0.593 in 8 bands, hard/shale 0.633 in 8
+T|R10|on|explained|28.18 %
+T|R10|on|follows|-0.254
+T|R10|on|shield|31393 slope 0.00209 relief 32.7 height 633
+T|R10|on|plains|41189 slope 0.00741 0.01475 relief 104.3 175.1
+T|R10|on|contacts|0 pairs, hard higher 0 %, by p25 NaN p50 NaN p75 NaN m
+T|R10|on|grid|lone cells 1.34 %, x over y 1.003, facing the grid 18.1 %, roughness 4.69 m
+T|R10|on|curve|sea 13211.883 m of the field; p10 74.5 p25 251.6 p50 642.1 p75 2670.8 p90 4459.8 p99 5862.7
+T|R10|on|water|land 808961 sea 3fe34f8a40000000 lakes 143 cells 12413 small 45 outside belts 129 hollows 262 river 34104 insea 0 dry 0
+T|R10|on|zone_none|415768 p50 320 p90 725 moved10 15.7 %
+T|R10|on|zone_foreland|37726 p50 257 p90 910 moved10 0.1 %
+T|R10|on|zone_fold|62588 p50 1521 p90 2991 moved10 0.0 %
+T|R10|on|zone_arches|15199 p50 947 p90 2768 moved10 0.0 %
+T|R10|on|zone_core|102890 p50 4309 p90 5645 moved10 0.0 %
+T|R10|on|zone_plateau|11003 p50 3764 p90 4589 moved10 0.0 %
+T|R10|on|zone_retro|4976 p50 3622 p90 5374 moved10 0.0 %
+T|R10|on|zone_forearc|115979 p50 3086 p90 5280 moved10 0.0 %
+T|R10|on|zone_trench|8241 p50 418 p90 1793 moved10 0.0 %
+T|R10|on|zone_internal|34591 p50 3760 p90 4781 moved10 0.0 %
+T|S1|off|who|land 812684, inner 238524 (29 %), zones drawn true, secs 23.1
+T|S1|off|slope_all|hard 0.04926 sand 0.04989 shale 0.04366 lime 0.02604
+T|S1|off|slope_ratio|hard/siliciclastic 0.632 in 4 bands, hard/shale 0.623 in 4
+T|S1|off|relief_all|hard 191.10128 sand 190.42054 shale 167.58415 lime 96.05544
+T|S1|off|relief_ratio|hard/siliciclastic 0.648 in 4 bands, hard/shale 0.632 in 4
+T|S1|off|explained|4.21 %
+T|S1|off|follows|-0.005
+T|S1|off|shield|0 slope NaN relief NaN height NaN
+T|S1|off|plains|12653 slope 0.01780 0.05399 relief 71.3 154.5
+T|S1|off|contacts|197 pairs, hard higher 63 %, by p25 -23 p50 37 p75 146 m
+T|S1|off|grid|lone cells 1.43 %, x over y 1.061, facing the grid 18.1 %, roughness 8.37 m
+T|S1|off|curve|sea 16965.067 m of the field; p10 43.3 p25 221.2 p50 510.3 p75 1087.7 p90 1533.5 p99 2233.0
+T|S1|off|water|land 812684 sea 3fe50eb6a0000000 lakes 33 cells 28934 small 6 outside belts 18 hollows 172 river 18022 insea 0 dry 0
+T|S1|off|zone_none|250502 p50 496 p90 1582 moved10 0.0 %
+T|S1|off|zone_foreland|49296 p50 20 p90 137 moved10 0.0 %
+T|S1|off|zone_fold|56320 p50 199 p90 1277 moved10 0.0 %
+T|S1|off|zone_core|56295 p50 1163 p90 1990 moved10 0.0 %
+T|S1|off|zone_retro|1737 p50 1821 p90 2689 moved10 0.0 %
+T|S1|off|zone_forearc|324523 p50 649 p90 1393 moved10 0.0 %
+T|S1|off|zone_trench|74011 p50 492 p90 2087 moved10 0.0 %
+T|S1|on|who|land 812678, inner 238485 (29 %), zones drawn true, secs 23.5
+T|S1|on|slope_all|hard 0.04962 sand 0.05014 shale 0.02545 lime 0.02338
+T|S1|on|slope_ratio|hard/siliciclastic 1.003 in 4 bands, hard/shale 1.425 in 4
+T|S1|on|relief_all|hard 197.99661 sand 184.50467 shale 108.31051 lime 86.68959
+T|S1|on|relief_ratio|hard/siliciclastic 1.003 in 4 bands, hard/shale 1.251 in 4
+T|S1|on|explained|9.08 %
+T|S1|on|follows|0.197
+T|S1|on|shield|0 slope NaN relief NaN height NaN
+T|S1|on|plains|12151 slope 0.01207 0.04715 relief 50.1 147.1
+T|S1|on|contacts|197 pairs, hard higher 99 %, by p25 174 p50 204 p75 260 m
+T|S1|on|grid|lone cells 1.42 %, x over y 1.010, facing the grid 18.2 %, roughness 7.74 m
+T|S1|on|curve|sea 16965.108 m of the field; p10 43.8 p25 224.3 p50 521.1 p75 1076.5 p90 1496.4 p99 2233.0
+T|S1|on|water|land 812678 sea 3fe50eb7c0000000 lakes 28 cells 28337 small 4 outside belts 13 hollows 154 river 18255 insea 0 dry 0
+T|S1|on|zone_none|250509 p50 517 p90 1455 moved10 67.7 %
+T|S1|on|zone_foreland|49290 p50 20 p90 137 moved10 0.1 %
+T|S1|on|zone_fold|56320 p50 199 p90 1277 moved10 0.0 %
+T|S1|on|zone_core|56295 p50 1163 p90 1990 moved10 0.0 %
+T|S1|on|zone_retro|1737 p50 1821 p90 2689 moved10 0.0 %
+T|S1|on|zone_forearc|324523 p50 649 p90 1393 moved10 0.0 %
+T|S1|on|zone_trench|74004 p50 493 p90 2087 moved10 0.0 %
+T|S2|off|who|land 806038, inner 453380 (56 %), zones drawn true, secs 17.8
+T|S2|off|slope_all|hard 0.02599 sand 0.01779 shale NaN lime 0.01510
+T|S2|off|slope_ratio|hard/siliciclastic 0.934 in 8 bands, hard/shale NaN in 0
+T|S2|off|relief_all|hard 99.40979 sand 68.41657 shale NaN lime 57.74087
+T|S2|off|relief_ratio|hard/siliciclastic 0.889 in 8 bands, hard/shale NaN in 0
+T|S2|off|explained|2.53 %
+T|S2|off|follows|0.037
+T|S2|off|shield|0 slope NaN relief NaN height NaN
+T|S2|off|plains|38932 slope 0.01739 0.03647 relief 65.6 122.7
+T|S2|off|contacts|0 pairs, hard higher 0 %, by p25 NaN p50 NaN p75 NaN m
+T|S2|off|grid|lone cells 0.84 %, x over y 0.927, facing the grid 18.0 %, roughness 4.28 m
+T|S2|off|curve|sea 13939.642 m of the field; p10 48.5 p25 181.1 p50 516.0 p75 998.5 p90 1608.4 p99 5100.6
+T|S2|off|water|land 806038 sea 3fe3cd4a50000000 lakes 60 cells 3686 small 23 outside belts 45 hollows 105 river 19101 insea 0 dry 0
+T|S2|off|zone_none|480625 p50 466 p90 1113 moved10 0.0 %
+T|S2|off|zone_foreland|30790 p50 31 p90 288 moved10 0.0 %
+T|S2|off|zone_fold|56678 p50 251 p90 1695 moved10 0.0 %
+T|S2|off|zone_core|114632 p50 1456 p90 4555 moved10 0.0 %
+T|S2|off|zone_retro|45200 p50 1099 p90 2876 moved10 0.0 %
+T|S2|off|zone_forearc|55185 p50 834 p90 1495 moved10 0.0 %
+T|S2|off|zone_trench|22928 p50 199 p90 590 moved10 0.0 %
+T|S2|on|who|land 805979, inner 453890 (56 %), zones drawn true, secs 18.0
+T|S2|on|slope_all|hard 0.02399 sand 0.01622 shale NaN lime 0.01363
+T|S2|on|slope_ratio|hard/siliciclastic 0.938 in 7 bands, hard/shale NaN in 0
+T|S2|on|relief_all|hard 92.28644 sand 61.52071 shale NaN lime 52.72456
+T|S2|on|relief_ratio|hard/siliciclastic 0.936 in 7 bands, hard/shale NaN in 0
+T|S2|on|explained|2.59 %
+T|S2|on|follows|0.049
+T|S2|on|shield|0 slope NaN relief NaN height NaN
+T|S2|on|plains|39327 slope 0.01622 0.03406 relief 60.8 115.6
+T|S2|on|contacts|0 pairs, hard higher 0 %, by p25 NaN p50 NaN p75 NaN m
+T|S2|on|grid|lone cells 0.82 %, x over y 0.929, facing the grid 17.9 %, roughness 4.04 m
+T|S2|on|curve|sea 13940.198 m of the field; p10 49.5 p25 182.2 p50 511.8 p75 995.9 p90 1605.2 p99 5100.5
+T|S2|on|water|land 805979 sea 3fe3cd5e10000000 lakes 52 cells 2852 small 21 outside belts 37 hollows 93 river 19172 insea 0 dry 0
+T|S2|on|zone_none|480660 p50 463 p90 1110 moved10 33.6 %
+T|S2|on|zone_foreland|30726 p50 31 p90 289 moved10 0.0 %
+T|S2|on|zone_fold|56670 p50 251 p90 1695 moved10 0.0 %
+T|S2|on|zone_core|114627 p50 1456 p90 4555 moved10 0.0 %
+T|S2|on|zone_retro|45199 p50 1099 p90 2875 moved10 0.0 %
+T|S2|on|zone_forearc|55184 p50 834 p90 1495 moved10 0.0 %
+T|S2|on|zone_trench|22913 p50 199 p90 590 moved10 0.1 %
+T|S10|off|who|land 808719, inner 0 (0 %), zones drawn true, secs 30.5
+T|S10|off|slope_all|hard NaN sand NaN shale NaN lime NaN
+T|S10|off|slope_ratio|hard/siliciclastic NaN in 0 bands, hard/shale NaN in 0
+T|S10|off|relief_all|hard NaN sand NaN shale NaN lime NaN
+T|S10|off|relief_ratio|hard/siliciclastic NaN in 0 bands, hard/shale NaN in 0
+T|S10|off|explained|0.00 %
+T|S10|off|follows|0.000
+T|S10|off|shield|0 slope NaN relief NaN height NaN
+T|S10|off|plains|0 slope NaN NaN relief NaN NaN
+T|S10|off|contacts|0 pairs, hard higher 0 %, by p25 NaN p50 NaN p75 NaN m
+T|S10|off|grid|lone cells 0.00 %, x over y NaN, facing the grid 0.0 %, roughness 0.00 m
+T|S10|off|curve|sea 13835.956 m of the field; p10 15.0 p25 66.8 p50 177.2 p75 510.7 p90 851.1 p99 6976.2
+T|S10|off|water|land 808719 sea 3fe3ed0460000000 lakes 121 cells 48539 small 15 outside belts 0 hollows 10 river 46287 insea 0 dry 0
+T|S10|off|zone_forearc|640080 p50 245 p90 959 moved10 0.0 %
+T|S10|off|zone_trench|168579 p50 76 p90 242 moved10 0.0 %
+T|S10|on|who|land 808719, inner 0 (0 %), zones drawn true, secs 30.5
+T|S10|on|slope_all|hard NaN sand NaN shale NaN lime NaN
+T|S10|on|slope_ratio|hard/siliciclastic NaN in 0 bands, hard/shale NaN in 0
+T|S10|on|relief_all|hard NaN sand NaN shale NaN lime NaN
+T|S10|on|relief_ratio|hard/siliciclastic NaN in 0 bands, hard/shale NaN in 0
+T|S10|on|explained|0.00 %
+T|S10|on|follows|0.000
+T|S10|on|shield|0 slope NaN relief NaN height NaN
+T|S10|on|plains|0 slope NaN NaN relief NaN NaN
+T|S10|on|contacts|0 pairs, hard higher 0 %, by p25 NaN p50 NaN p75 NaN m
+T|S10|on|grid|lone cells 0.00 %, x over y NaN, facing the grid 0.0 %, roughness 0.00 m
+T|S10|on|curve|sea 13835.956 m of the field; p10 15.0 p25 66.8 p50 177.2 p75 510.7 p90 851.1 p99 6976.2
+T|S10|on|water|land 808719 sea 3fe3ed0460000000 lakes 121 cells 48539 small 15 outside belts 0 hollows 10 river 46287 insea 0 dry 0
+T|S10|on|zone_forearc|640080 p50 245 p90 959 moved10 0.0 %
+T|S10|on|zone_trench|168579 p50 76 p90 242 moved10 0.0 %
+T|V1|off|who|land 809566, inner 646039 (80 %), zones drawn true, secs 14.1
+T|V1|off|slope_all|hard 0.06379 sand 0.00749 shale 0.01952 lime 0.01610
+T|V1|off|slope_ratio|hard/siliciclastic 3.143 in 1 bands, hard/shale 3.254 in 1
+T|V1|off|relief_all|hard 410.10523 sand 57.87549 shale 163.70883 lime 119.26823
+T|V1|off|relief_ratio|hard/siliciclastic 2.443 in 1 bands, hard/shale 2.492 in 1
+T|V1|off|explained|12.57 %
+T|V1|off|follows|0.152
+T|V1|off|shield|0 slope NaN relief NaN height NaN
+T|V1|off|plains|29210 slope 0.00866 0.02707 relief 71.3 197.2
+T|V1|off|contacts|0 pairs, hard higher 0 %, by p25 NaN p50 NaN p75 NaN m
+T|V1|off|grid|lone cells 1.34 %, x over y 0.998, facing the grid 18.3 %, roughness 6.53 m
+T|V1|off|curve|sea 20362.917 m of the field; p10 63.2 p25 207.8 p50 523.9 p75 909.1 p90 1418.0 p99 2929.0
+T|V1|off|water|land 809566 sea 3fe6b9bb00000000 lakes 160 cells 30071 small 55 outside belts 156 hollows 670 river 28995 insea 0 dry 0
+T|V1|off|zone_none|704312 p50 515 p90 1332 moved10 0.0 %
+T|V1|off|zone_arches|38983 p50 309 p90 935 moved10 0.0 %
+T|V1|off|zone_core|17855 p50 1595 p90 4958 moved10 0.0 %
+T|V1|off|zone_retro|10520 p50 876 p90 3337 moved10 0.0 %
+T|V1|off|zone_forearc|33086 p50 730 p90 2054 moved10 0.0 %
+T|V1|off|zone_trench|4803 p50 847 p90 1530 moved10 0.0 %
+T|V1|on|who|land 809547, inner 645883 (80 %), zones drawn true, secs 14.4
+T|V1|on|slope_all|hard 0.06656 sand 0.00695 shale 0.01550 lime 0.01471
+T|V1|on|slope_ratio|hard/siliciclastic 3.972 in 1 bands, hard/shale 4.267 in 1
+T|V1|on|relief_all|hard 397.15425 sand 54.21178 shale 133.75201 lime 109.40798
+T|V1|on|relief_ratio|hard/siliciclastic 2.848 in 1 bands, hard/shale 2.960 in 1
+T|V1|on|explained|12.56 %
+T|V1|on|follows|0.175
+T|V1|on|shield|0 slope NaN relief NaN height NaN
+T|V1|on|plains|30357 slope 0.00842 0.02396 relief 70.4 177.5
+T|V1|on|contacts|0 pairs, hard higher 0 %, by p25 NaN p50 NaN p75 NaN m
+T|V1|on|grid|lone cells 1.27 %, x over y 1.010, facing the grid 18.2 %, roughness 5.81 m
+T|V1|on|curve|sea 20363.183 m of the field; p10 65.1 p25 204.9 p50 519.9 p75 906.7 p90 1416.1 p99 2928.9
+T|V1|on|water|land 809547 sea 3fe6b9c0a0000000 lakes 158 cells 29997 small 53 outside belts 155 hollows 566 river 29728 insea 0 dry 0
+T|V1|on|zone_none|704315 p50 510 p90 1328 moved10 29.8 %
+T|V1|on|zone_arches|38962 p50 310 p90 935 moved10 0.1 %
+T|V1|on|zone_core|17855 p50 1595 p90 4958 moved10 0.0 %
+T|V1|on|zone_retro|10520 p50 876 p90 3337 moved10 0.0 %
+T|V1|on|zone_forearc|33086 p50 730 p90 2054 moved10 0.0 %
+T|V1|on|zone_trench|4802 p50 847 p90 1530 moved10 0.0 %
+T|V2|off|who|land 809880, inner 611581 (76 %), zones drawn true, secs 12.7
+T|V2|off|slope_all|hard 0.01232 sand 0.00494 shale 0.00422 lime 0.00534
+T|V2|off|slope_ratio|hard/siliciclastic 2.251 in 9 bands, hard/shale 1.374 in 9
+T|V2|off|relief_all|hard 172.99717 sand 77.26685 shale 65.02839 lime 83.33681
+T|V2|off|relief_ratio|hard/siliciclastic 1.878 in 9 bands, hard/shale 1.317 in 9
+T|V2|off|explained|29.92 %
+T|V2|off|follows|0.121
+T|V2|off|shield|0 slope NaN relief NaN height NaN
+T|V2|off|plains|175695 slope 0.00434 0.01458 relief 67.2 184.7
+T|V2|off|contacts|41 pairs, hard higher 29 %, by p25 -79 p50 -41 p75 19 m
+T|V2|off|grid|lone cells 1.03 %, x over y 0.996, facing the grid 18.1 %, roughness 5.31 m
+T|V2|off|curve|sea 18608.791 m of the field; p10 95.3 p25 278.8 p50 557.5 p75 925.5 p90 1362.4 p99 2877.3
+T|V2|off|water|land 809880 sea 3fe5f978d0000000 lakes 153 cells 31817 small 61 outside belts 141 hollows 476 river 39990 insea 0 dry 0
+T|V2|off|zone_none|663412 p50 517 p90 1150 moved10 0.0 %
+T|V2|off|zone_foreland|28806 p50 347 p90 686 moved10 0.0 %
+T|V2|off|zone_fold|29416 p50 843 p90 1926 moved10 0.0 %
+T|V2|off|zone_arches|39345 p50 723 p90 1466 moved10 0.0 %
+T|V2|off|zone_core|18653 p50 2153 p90 3208 moved10 0.0 %
+T|V2|off|zone_forearc|27379 p50 1901 p90 2872 moved10 0.0 %
+T|V2|off|zone_trench|1755 p50 479 p90 1405 moved10 0.0 %
+T|V2|off|zone_internal|1114 p50 2427 p90 3551 moved10 0.0 %
+T|V2|on|who|land 809786, inner 611653 (76 %), zones drawn true, secs 13.0
+T|V2|on|slope_all|hard 0.01150 sand 0.00455 shale 0.00352 lime 0.00508
+T|V2|on|slope_ratio|hard/siliciclastic 2.398 in 9 bands, hard/shale 1.633 in 9
+T|V2|on|relief_all|hard 162.90149 sand 71.74146 shale 55.56955 lime 79.73857
+T|V2|on|relief_ratio|hard/siliciclastic 1.953 in 9 bands, hard/shale 1.488 in 9
+T|V2|on|explained|30.45 %
+T|V2|on|follows|0.187
+T|V2|on|shield|0 slope NaN relief NaN height NaN
+T|V2|on|plains|176098 slope 0.00385 0.01217 relief 60.8 157.7
+T|V2|on|contacts|41 pairs, hard higher 46 %, by p25 -39 p50 -19 p75 42 m
+T|V2|on|grid|lone cells 0.89 %, x over y 1.006, facing the grid 17.9 %, roughness 4.71 m
+T|V2|on|curve|sea 18609.495 m of the field; p10 94.8 p25 275.4 p50 555.5 p75 923.5 p90 1360.8 p99 2877.3
+T|V2|on|water|land 809786 sea 3fe5f989e0000000 lakes 140 cells 32328 small 51 outside belts 128 hollows 356 river 40841 insea 0 dry 0
+T|V2|on|zone_none|663328 p50 514 p90 1147 moved10 18.2 %
+T|V2|on|zone_foreland|28804 p50 347 p90 686 moved10 0.0 %
+T|V2|on|zone_fold|29414 p50 843 p90 1925 moved10 0.0 %
+T|V2|on|zone_arches|39343 p50 723 p90 1466 moved10 0.3 %
+T|V2|on|zone_core|18653 p50 2153 p90 3208 moved10 0.0 %
+T|V2|on|zone_forearc|27376 p50 1901 p90 2871 moved10 0.0 %
+T|V2|on|zone_trench|1755 p50 479 p90 1405 moved10 0.0 %
+T|V2|on|zone_internal|1113 p50 2427 p90 3551 moved10 0.0 %
+T|scan|on|150|a belt drawn on 50 of 50; country a middle share of 0 % of the land there, 43 maps with none; most: [(100.0, 21), (100.0, 24), (28.429817605075336, 3), (13.044507575757576, 25)]
+T|scan|on|400|a belt drawn on 50 of 50; country a middle share of 4 % of the land there, 16 maps with none; most: [(52.6866381359962, 19), (33.87223974763407, 27), (33.732566385627614, 37), (32.42218359930479, 46)]
+T|scan|on|800|a belt drawn on 50 of 50; country a middle share of 25 % of the land there, 2 maps with none; most: [(70.78951498979752, 19), (60.91908876669285, 48), (59.54746136865342, 17), (54.520483440590176, 46)]
+T|scan|on|1600|a belt drawn on 50 of 50; country a middle share of 57 % of the land there, 0 maps with none; most: [(83.87708349790663, 3), (83.82898162025715, 19), (83.70657592783097, 48), (81.93522906793049, 38)]
+T|scan|on|3200|a belt drawn on 50 of 50; country a middle share of 73 % of the land there, 0 maps with none; most: [(100.0, 3), (98.51575521866815, 38), (92.74845458868283, 44), (89.19196710942441, 43)]
+T|scan|on|40075|a belt drawn on 50 of 50; country a middle share of 96 % of the land there, 0 maps with none; most: [(100.0, 2), (99.98984462272773, 48), (99.1876523151909, 38), (98.93227577791336, 16)]

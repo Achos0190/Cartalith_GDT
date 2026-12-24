@@ -6,6 +6,42 @@ Ruling LC item 7, Q-9. Branch `r1.5-c4` from `602401a29`, worktree `C:/cw/c5`, n
 **What a user would see:** outside the mountain belts, ground on shale and sandstone is calmer, and hard rock beside it stands higher and hillier. It is a quiet change: 1 to 6 % of the
 pixels of a whole map differ clearly. Mountain belts and the sea stay as they are.
 
+## 0. The mend after the check (2026-12-24)
+
+`refactor-r1.5-c4-verify-2026-12-24` found a wall of 33 to 44 m along the belts' edge. **This section holds for the form as it is now; sections 3 to 5 describe the first form** (`WEAR` 0.3, all of the loss back, 100 km, low ground
+within 3 cells).
+
+1. **The wall.** Wear and rise now fade to nothing over one distance (20 km, 3 cells at least) towards a belt and the sea. It was red first by the check's reader, then by a test.
+2. **Grain on planets.** On 20 to 40 km cells the first form wore hills towards ground up to 120 km off, and lifted coasts, because the 20 km fade is under one cell there. Low ground is now sought one cell off. What is left over today's level lies
+   where soft ground meets hard rock: the step the rule is for. Away from such contacts the 99th percentile is 0.62 to 1.04 times today's.
+3. **The rise.** Not real as it was: all of the loss came back, over 100 km, two to five cells of a planet. Now four fifths of it (crust over mantle density), over 200 km, balanced to the metre. No source was found for the 80 % or the width in one search:
+   textbook densities and a judgement. 30 to 50 % of the country still stands higher, which a rebound does by nature; the largest is 28 to 84 m on regions and 48 to 133 on planets (57 to 162 and 203 to 340 before).
+4. **The wear is gentler, `WEAR` 0.2 for 0.3,** for the middle height. Granite keeps 93 % of a hill, sandstone 82, shale 54.
+5. **The surviving mutant** has its test. Mutants: 24 of 27 killed (`tools/mutants.py`). The three left are "the belts wear" and "the sea wears", now held twice (the fade is nothing there), and "the map edge repeated", which the balance evens out.
+
+| Bar | Today | First form | Now | |
+|---|---|---|---|---|
+| Step over a belt's edge, middle, over today's: 11 maps of 1 024 cells, 5 of 2 048 | 1 | to 10.8 | 0.93 to 1.04 | holds (1.2) |
+| Walls there, % of crossings | 0.1 to 22.6 | to 60.5 | 0.0 to 22.0; over 1.2 times today's on two maps of 2 048: 0.4 > 0.8 and 0.1 > 0.2 %, some six crossings and one or two | **two miss, tiny** |
+| Soft ground under 500 m, 99th percentile of the grain, planets | 1 | 1.11 to 1.35 | 0.83 to 1.05; away from hard rock 0.62 to 1.04 | **misses by up to 5 %** |
+| 1. crystalline over sandstone and shale, mean of nine | 1.32 | 1.51 | 1.53, raised by one map at 3.97; the middle one 1.13 > 1.17 | mean holds; **four regions under 1.1** (0.55, 0.94, 1.00, 1.04; today 0.38, 0.93, 0.63, 0.81), one before |
+| 1b. inside of shields | 1 | 0.96 | 0.97 | holds |
+| 2. crystalline over shale | 1.27 | 1.60 | 1.60 | holds |
+| 3. hard side higher at contacts, six worlds | 58 % | 72 % | 69 %; under 65 on four | **misses in part** |
+| 4. signed correlation | 0.014 | 0.095 | 0.073 | the bar itself was missed before too |
+| 5. middle height within 2 % | | 2.9 % on one | within 2.0 on all but seed 2, 2.1 % **higher** (510 > 521 m); seed 1208 at 2 048 cells just holds (-2.0) | **one misses by 0.1** |
+| 6. rivers in the sea or dry | 0 | 0 | 0 | holds |
+| 7. along x over y within 0.02 | | three miss | two miss (1.06 > 1.12, 1.06 > 1.01) | see section 4 |
+| 8. belts' heights within 2 % | | one miss | none | holds |
+| 9. lakes; hollows | 1 | 0.955; 0.69 | 0.947; 0.79 | holds in sum |
+| Soft plains, slope from cell to cell | 1 | 0.74 | 0.81 | calmer |
+
+**Two bars pull against each other:** "no world under 1.1" wants more wear, the middle height less. I chose the height, as the coordinator asked. The belt study was not run again: no zone's height moves by over 1.1 %.
+
+**Gates, switch off:** on `967358400`, `gates_mend.txt`: bench CPU, GPU and planet, tiles, export, info and world lines equal to merge10's, both stage references as recorded, 3 680 tests of terrain, engine and godot, none failed (layering in them). Clippy: nothing on the added lines. Not run again: the coast records, the civ crate's tests, the full suite.
+
+**Sheets:** `planet`, `k3200`, `k800` and `edge` (today, first form, now), new; the 150 km sheet of the first form is gone. Judged by script only.
+
 ## 1. What was there
 
 - **`resistance_field` holds no beds.** It is the plate's crust and its age (`compute_resistance`, `resistance_from_crust`). Handing it to the relief stage would have changed nothing useful.

@@ -1,0 +1,88 @@
+V|1203|500|on |land|sea 0.743920 share 0.3015 p50 598.5 p90 1974.1 max 8622
+V|1203|500|on |before|hard 30209 soft 10284 slope ratio 0.759; contacts 0 hard higher 0.000 by NaN m; pits 408; belt edge pairs 2011 step p50 14.0 p99 148.9 max 197, signed p50 -2.0; free p50 10.7 p99 100.3 max 375
+V|1203|500|on |after|hard 30209 soft 10284 slope ratio 0.769; contacts 0 hard higher 0.000 by NaN m; pits 543; belt edge pairs 2011 step p50 14.0 p99 149.0 max 197, signed p50 -1.9; free p50 9.9 p99 93.3 max 369
+V|1203|500|on |edge|finished map, switch off: 851 crossings, belt over country p50 1.5 m; step p50 13.4 p90 61.4, the steps beside it p50 13.6 p90 56.9; walls (over 30 m and 3 times its neighbours) 0.4 %
+V|1203|500|on |edge|finished map, switch on: 854 crossings, belt over country p50 1.5 m; step p50 13.3 p90 61.4, the steps beside it p50 14.0 p90 56.8; walls (over 30 m and 3 times its neighbours) 0.1 %
+V|1203|500|on |rise|country 97928 of land 202208; mean height 516.08 > 509.53 m; higher than before 0.499 of it; change p1 -138 p50 0.5 p99 33 max 40.4 m at (688,0) Gneiss stood 187 m; highest 1769 > 1701; other cells moved 0
+V|1203|500|on |flat|flattest quarter of hard ground 7552 cells slope 0.01031 > 0.01011; plains 5305 grain p50,p99 (2.09, 193.39) > (1.95, 193.40) m
+V|1203|500|on |calm|3891 off contacts (1.86, 19.62) > (1.64, 17.91) m
+V|1206|1200|on |land|sea 0.651456 share 0.3012 p50 630.5 p90 2132.8 max 5554
+V|1206|1200|on |before|hard 45682 soft 27043 slope ratio 0.762; contacts 46 hard higher 0.022 by -34.9 m; pits 931; belt edge pairs 1009 step p50 8.6 p99 50.5 max 82, signed p50 1.6; free p50 7.2 p99 55.8 max 126
+V|1206|1200|on |after|hard 45682 soft 27043 slope ratio 1.002; contacts 46 hard higher 0.457 by -3.1 m; pits 887; belt edge pairs 1009 step p50 8.6 p99 50.2 max 82, signed p50 1.6; free p50 6.2 p99 45.0 max 129
+V|1206|1200|on |edge|finished map, switch off: 404 crossings, belt over country p50 -1.8 m; step p50 6.6 p90 23.2, the steps beside it p50 8.0 p90 21.2; walls (over 30 m and 3 times its neighbours) 0.5 %
+V|1206|1200|on |edge|finished map, switch on: 404 crossings, belt over country p50 -1.9 m; step p50 6.8 p90 23.4, the steps beside it p50 7.9 p90 21.2; walls (over 30 m and 3 times its neighbours) 0.5 %
+V|1206|1200|on |rise|country 73317 of land 202004; mean height 319.71 > 315.47 m; higher than before 0.484 of it; change p1 -104 p50 0.4 p99 21 max 49.0 m at (1008,3) Shale stood 121 m; highest 853 > 836; other cells moved 0
+V|1206|1200|on |flat|flattest quarter of hard ground 11420 cells slope 0.00379 > 0.00369; plains 25624 grain p50,p99 (2.72, 27.97) > (1.94, 22.99) m
+V|1206|1200|on |calm|24488 off contacts (2.69, 25.48) > (1.88, 18.42) m
+V|1207|1600|on |land|sea 0.747073 share 0.3017 p50 1368.5 p90 3819.1 max 11347
+V|1207|1600|on |before|hard 12050 soft 17564 slope ratio 0.966; contacts 0 hard higher 0.000 by NaN m; pits 505; belt edge pairs 3014 step p50 25.4 p99 243.7 max 500, signed p50 -0.8; free p50 20.7 p99 117.7 max 386
+V|1207|1600|on |after|hard 12050 soft 17564 slope ratio 1.147; contacts 0 hard higher 0.000 by NaN m; pits 461; belt edge pairs 3014 step p50 25.2 p99 246.4 max 500, signed p50 0.4; free p50 17.2 p99 102.3 max 385
+V|1207|1600|on |edge|finished map, switch off: 1240 crossings, belt over country p50 0.8 m; step p50 22.0 p90 76.8, the steps beside it p50 23.8 p90 67.6; walls (over 30 m and 3 times its neighbours) 4.3 %
+V|1207|1600|on |edge|finished map, switch on: 1240 crossings, belt over country p50 -0.6 m; step p50 20.4 p90 77.1, the steps beside it p50 23.4 p90 65.8; walls (over 30 m and 3 times its neighbours) 3.1 %
+V|1207|1600|on |rise|country 53776 of land 202381; mean height 901.84 > 892.95 m; higher than before 0.414 of it; change p1 -216 p50 0.2 p99 76 max 83.8 m at (134,262) Shale stood 1496 m; highest 3207 > 3183; other cells moved 0
+V|1207|1600|on |flat|flattest quarter of hard ground 3012 cells slope 0.00801 > 0.00761; plains 6629 grain p50,p99 (4.71, 31.42) > (3.82, 30.31) m
+V|1207|1600|on |calm|5119 off contacts (4.67, 25.17) > (3.59, 20.41) m
+V|1208|1600|on |land|sea 0.625748 share 0.3021 p50 623.0 p90 2297.0 max 6357
+V|1208|1600|on |before|hard 1165 soft 86214 slope ratio 1.031; contacts 0 hard higher 0.000 by NaN m; pits 926; belt edge pairs 2280 step p50 14.6 p99 67.4 max 99, signed p50 10.7; free p50 11.1 p99 52.8 max 133
+V|1208|1600|on |after|hard 1165 soft 86214 slope ratio 1.316; contacts 0 hard higher 0.000 by NaN m; pits 797; belt edge pairs 2280 step p50 14.2 p99 66.7 max 102, signed p50 10.2; free p50 8.2 p99 39.9 max 133
+V|1208|1600|on |edge|finished map, switch off: 779 crossings, belt over country p50 -6.8 m; step p50 10.4 p90 29.6, the steps beside it p50 12.4 p90 27.1; walls (over 30 m and 3 times its neighbours) 0.1 %
+V|1208|1600|on |edge|finished map, switch on: 779 crossings, belt over country p50 -6.4 m; step p50 10.8 p90 29.3, the steps beside it p50 12.2 p90 26.1; walls (over 30 m and 3 times its neighbours) 0.1 %
+V|1208|1600|on |rise|country 89076 of land 202637; mean height 318.93 > 311.81 m; higher than before 0.455 of it; change p1 -91 p50 0.2 p99 40 max 59.2 m at (275,57) Shale stood 214 m; highest 1610 > 1548; other cells moved 0
+V|1208|1600|on |flat|flattest quarter of hard ground 291 cells slope 0.00456 > 0.00424; plains 67522 grain p50,p99 (2.89, 21.54) > (2.17, 20.43) m
+V|1208|1600|on |calm|61754 off contacts (2.80, 16.00) > (2.07, 12.53) m
+V|1209|2400|on |land|sea 0.736800 share 0.3012 p50 561.7 p90 2254.8 max 5938
+V|1209|2400|on |before|hard 6159 soft 46396 slope ratio 1.569; contacts 0 hard higher 0.000 by NaN m; pits 1797; belt edge pairs 2026 step p50 15.8 p99 90.6 max 136, signed p50 14.4; free p50 11.6 p99 97.4 max 268
+V|1209|2400|on |after|hard 6159 soft 46396 slope ratio 1.724; contacts 0 hard higher 0.000 by NaN m; pits 1622; belt edge pairs 2026 step p50 15.5 p99 90.1 max 135, signed p50 13.8; free p50 10.0 p99 84.8 max 256
+V|1209|2400|on |edge|finished map, switch off: 836 crossings, belt over country p50 -11.2 m; step p50 13.4 p90 39.8, the steps beside it p50 14.8 p90 35.5; walls (over 30 m and 3 times its neighbours) 3.1 %
+V|1209|2400|on |edge|finished map, switch on: 836 crossings, belt over country p50 -10.9 m; step p50 12.9 p90 38.9, the steps beside it p50 14.3 p90 34.4; walls (over 30 m and 3 times its neighbours) 3.5 %
+V|1209|2400|on |rise|country 126715 of land 201992; mean height 454.23 > 450.33 m; higher than before 0.485 of it; change p1 -65 p50 0.4 p99 16 max 60.6 m at (6,10) Shale stood 421 m; highest 1290 > 1242; other cells moved 0
+V|1209|2400|on |flat|flattest quarter of hard ground 1539 cells slope 0.00343 > 0.00315; plains 26348 grain p50,p99 (4.44, 52.18) > (3.32, 49.47) m
+V|1209|2400|on |calm|22379 off contacts (4.07, 35.13) > (2.94, 26.23) m
+V|1210|3200|on |land|sea 0.658807 share 0.3013 p50 668.3 p90 5170.9 max 7805
+V|1210|3200|on |before|hard 1111 soft 46542 slope ratio 0.529; contacts 0 hard higher 0.000 by NaN m; pits 924; belt edge pairs 1809 step p50 20.6 p99 100.2 max 157, signed p50 16.6; free p50 16.5 p99 105.1 max 343
+V|1210|3200|on |after|hard 1111 soft 46542 slope ratio 0.691; contacts 0 hard higher 0.000 by NaN m; pits 737; belt edge pairs 1809 step p50 19.9 p99 97.4 max 157, signed p50 16.1; free p50 14.1 p99 87.4 max 303
+V|1210|3200|on |edge|finished map, switch off: 730 crossings, belt over country p50 -11.3 m; step p50 16.8 p90 45.0, the steps beside it p50 17.3 p90 39.3; walls (over 30 m and 3 times its neighbours) 2.1 %
+V|1210|3200|on |edge|finished map, switch on: 730 crossings, belt over country p50 -13.5 m; step p50 15.7 p90 43.3, the steps beside it p50 16.9 p90 37.9; walls (over 30 m and 3 times its neighbours) 1.5 %
+V|1210|3200|on |rise|country 106567 of land 202118; mean height 484.86 > 479.17 m; higher than before 0.474 of it; change p1 -101 p50 0.1 p99 42 max 62.6 m at (330,77) Shale stood 103 m; highest 2532 > 2533; other cells moved 0
+V|1210|3200|on |flat|flattest quarter of hard ground 277 cells slope 0.00324 > 0.00323; plains 30467 grain p50,p99 (5.20, 58.77) > (3.38, 60.20) m
+V|1210|3200|on |calm|25350 off contacts (4.76, 30.89) > (2.92, 19.95) m
+V|1211|3200|on |land|sea 0.813851 share 0.3013 p50 1095.4 p90 3002.5 max 7380
+V|1211|3200|on |before|hard 569 soft 4923 slope ratio 6.289; contacts 21 hard higher 0.714 by 1.0 m; pits 891; belt edge pairs 2566 step p50 61.5 p99 495.2 max 864, signed p50 -20.7; free p50 9.3 p99 113.8 max 837
+V|1211|3200|on |after|hard 569 soft 4923 slope ratio 6.920; contacts 21 hard higher 1.000 by 7.9 m; pits 797; belt edge pairs 2566 step p50 61.3 p99 496.1 max 864, signed p50 -20.8; free p50 8.7 p99 103.1 max 723
+V|1211|3200|on |edge|finished map, switch off: 1069 crossings, belt over country p50 15.1 m; step p50 42.0 p90 174.6, the steps beside it p50 48.9 p90 146.0; walls (over 30 m and 3 times its neighbours) 13.4 %
+V|1211|3200|on |edge|finished map, switch on: 1069 crossings, belt over country p50 15.8 m; step p50 43.1 p90 178.0, the steps beside it p50 49.5 p90 144.2; walls (over 30 m and 3 times its neighbours) 12.3 %
+V|1211|3200|on |rise|country 138256 of land 202079; mean height 914.28 > 912.24 m; higher than before 0.433 of it; change p1 -49 p50 -0.1 p99 9 max 30.6 m at (793,611) Limestone stood 94 m; highest 2702 > 2616; other cells moved 0
+V|1211|3200|on |flat|flattest quarter of hard ground 142 cells slope 0.01630 > 0.01585; plains 445 grain p50,p99 (5.16, 136.60) > (5.38, 135.94) m
+V|1211|3200|on |calm|187 off contacts (2.37, 58.28) > (2.33, 48.40) m
+V|1212|40075|on |land|sea 0.625157 share 0.3000 p50 968.6 p90 1717.4 max 6842
+V|1212|40075|on |before|hard 44987 soft 70636 slope ratio 1.359; contacts 6143 hard higher 0.484 by -0.5 m; pits 582; belt edge pairs 5604 step p50 58.8 p99 878.0 max 2001, signed p50 -18.8; free p50 7.1 p99 251.3 max 1523
+V|1212|40075|on |after|hard 44987 soft 70636 slope ratio 1.384; contacts 6143 hard higher 0.610 by 3.1 m; pits 473; belt edge pairs 5604 step p50 57.6 p99 879.6 max 2000, signed p50 -19.0; free p50 6.9 p99 246.8 max 1485
+V|1212|40075|on |edge|finished map, switch off: 2002 crossings, belt over country p50 19.8 m; step p50 42.7 p90 296.9, the steps beside it p50 66.1 p90 353.3; walls (over 30 m and 3 times its neighbours) 16.1 %
+V|1212|40075|on |edge|finished map, switch on: 2002 crossings, belt over country p50 19.9 m; step p50 42.4 p90 293.3, the steps beside it p50 65.6 p90 352.2; walls (over 30 m and 3 times its neighbours) 16.6 %
+V|1212|40075|on |rise|country 148951 of land 157295; mean height 1106.96 > 1105.47 m; higher than before 0.363 of it; change p1 -39 p50 0.0 p99 12 max 88.0 m at (954,52) Granite stood 1417 m; highest 6863 > 6851; other cells moved 0
+V|1212|40075|on |flat|flattest quarter of hard ground 11246 cells slope 0.00013 > 0.00013; plains 2807 grain p50,p99 (13.34, 217.32) > (11.65, 224.96) m
+V|1212|40075|on |calm|1447 off contacts (8.21, 102.60) > (6.25, 63.62) m
+V|1213|40075|on |land|sea 0.693839 share 0.3000 p50 779.7 p90 1600.9 max 8538
+V|1213|40075|on |before|hard 54054 soft 75258 slope ratio 1.202; contacts 6879 hard higher 0.544 by 1.4 m; pits 509; belt edge pairs 2304 step p50 69.4 p99 894.6 max 2100, signed p50 4.7; free p50 10.3 p99 103.7 max 1332
+V|1213|40075|on |after|hard 54054 soft 75258 slope ratio 1.228; contacts 6879 hard higher 0.671 by 5.7 m; pits 403; belt edge pairs 2304 step p50 67.4 p99 891.2 max 2089, signed p50 2.3; free p50 10.1 p99 100.4 max 1277
+V|1213|40075|on |edge|finished map, switch off: 790 crossings, belt over country p50 -4.8 m; step p50 60.0 p90 292.0, the steps beside it p50 71.0 p90 333.9; walls (over 30 m and 3 times its neighbours) 16.3 %
+V|1213|40075|on |edge|finished map, switch on: 790 crossings, belt over country p50 -3.3 m; step p50 56.5 p90 291.0, the steps beside it p50 69.8 p90 336.8; walls (over 30 m and 3 times its neighbours) 16.8 %
+V|1213|40075|on |rise|country 152715 of land 157302; mean height 895.06 > 893.62 m; higher than before 0.328 of it; change p1 -30 p50 -0.1 p99 8 max 75.5 m at (584,432) Schist stood 173 m; highest 4574 > 4534; other cells moved 0
+V|1213|40075|on |flat|flattest quarter of hard ground 13513 cells slope 0.00016 > 0.00016; plains 16433 grain p50,p99 (1.74, 148.99) > (1.73, 155.91) m
+V|1213|40075|on |calm|12375 off contacts (1.49, 14.41) > (1.38, 14.96) m
+V|1214|40075|on |land|sea 0.419443 share 0.3007 p50 637.2 p90 4001.3 max 9340
+V|1214|40075|on |before|hard 49744 soft 61313 slope ratio 1.335; contacts 1506 hard higher 0.476 by -3.9 m; pits 288; belt edge pairs 3857 step p50 133.0 p99 1708.0 max 3850, signed p50 6.5; free p50 11.4 p99 436.9 max 2158
+V|1214|40075|on |after|hard 49744 soft 61313 slope ratio 1.344; contacts 1506 hard higher 0.525 by 5.6 m; pits 240; belt edge pairs 3857 step p50 127.9 p99 1698.0 max 3840, signed p50 2.7; free p50 11.2 p99 418.5 max 2127
+V|1214|40075|on |edge|finished map, switch off: 1242 crossings, belt over country p50 0.0 m; step p50 90.7 p90 558.7, the steps beside it p50 98.8 p90 439.9; walls (over 30 m and 3 times its neighbours) 18.9 %
+V|1214|40075|on |edge|finished map, switch on: 1242 crossings, belt over country p50 0.5 m; step p50 87.8 p90 551.3, the steps beside it p50 97.0 p90 435.0; walls (over 30 m and 3 times its neighbours) 18.4 %
+V|1214|40075|on |rise|country 152842 of land 157643; mean height 1630.47 > 1627.59 m; higher than before 0.319 of it; change p1 -108 p50 -0.0 p99 36 max 133.0 m at (225,405) Shale stood 543 m; highest 7011 > 6966; other cells moved 0
+V|1214|40075|on |flat|flattest quarter of hard ground 12436 cells slope 0.00017 > 0.00017; plains 42576 grain p50,p99 (1.16, 70.33) > (1.03, 58.62) m
+V|1214|40075|on |calm|32629 off contacts (0.97, 55.19) > (0.82, 36.81) m
+V|1215|40075|on |land|sea 0.693606 share 0.3002 p50 714.8 p90 1433.3 max 6982
+V|1215|40075|on |before|hard 60493 soft 68549 slope ratio 1.087; contacts 7002 hard higher 0.545 by 1.7 m; pits 380; belt edge pairs 2642 step p50 41.2 p99 1293.4 max 2774, signed p50 -17.3; free p50 9.4 p99 108.6 max 1922
+V|1215|40075|on |after|hard 60493 soft 68549 slope ratio 1.105; contacts 7002 hard higher 0.671 by 6.6 m; pits 292; belt edge pairs 2642 step p50 40.7 p99 1262.0 max 2684, signed p50 -17.7; free p50 9.2 p99 106.6 max 1697
+V|1215|40075|on |edge|finished map, switch off: 993 crossings, belt over country p50 14.2 m; step p50 35.3 p90 371.1, the steps beside it p50 46.6 p90 255.1; walls (over 30 m and 3 times its neighbours) 19.8 %
+V|1215|40075|on |edge|finished map, switch on: 993 crossings, belt over country p50 15.2 m; step p50 34.8 p90 371.2, the steps beside it p50 45.8 p90 255.3; walls (over 30 m and 3 times its neighbours) 19.3 %
+V|1215|40075|on |rise|country 152502 of land 157386; mean height 782.43 > 781.22 m; higher than before 0.304 of it; change p1 -20 p50 -0.2 p99 6 max 48.0 m at (752,170) Schist stood 10 m; highest 6127 > 5756; other cells moved 0
+V|1215|40075|on |flat|flattest quarter of hard ground 15123 cells slope 0.00018 > 0.00017; plains 26486 grain p50,p99 (1.38, 46.49) > (1.20, 47.17) m
+V|1215|40075|on |calm|21592 off contacts (1.29, 11.14) > (1.04, 9.90) m
