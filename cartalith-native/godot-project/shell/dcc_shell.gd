@@ -3130,6 +3130,9 @@ const _THEME_COLOR_OVERRIDES := [
 	## and the walk did not know, so they kept the other palette's colour after a flip (the focused option button's ink
 	## among them). Add a name here when a widget sets one more; the probe fails on it.
 	"font_focus_color", "icon_focus_color", "guide_color",
+	## 2026-12-24, `_wflip_probe.gd` (a world open, on tablet and phone): the map's zoom buttons (`viewport_host._navpad_button`,
+	## "icon_%s_color" for all four states) and the Chronos table's column titles.
+	"icon_hover_pressed_color", "title_button_color",
 ]
 ## The boxes (by instance id) a palette flip has already recoloured: a box is shared by many controls, and its second
 ## visit would read its new colour as the old palette's. Emptied at both ends of `rebuild_theme()`.
@@ -3141,7 +3144,12 @@ const _THEME_STYLEBOX_OVERRIDES := [
 	"panel", "pressed", "read_only", "separator", "slider",
 	## 2026-12-24 (`_themeflip_probe.gd`): the boxes of a toggled button and of a tree's rows, authored and never walked.
 	"hover_pressed", "hovered", "hovered_selected", "hovered_selected_focus", "selected", "selected_focus",
+	## 2026-12-24, `_wflip_probe.gd`: a tab bar's own boxes (a hidden dialog's TabContainer kept the dark palette's).
+	"tab_hovered", "tab_selected", "tab_unselected", "tab_focus", "tab_disabled", "tabbar_background",
 ]
+## Meta on a `ColorRect` whose colour is a literal of its own, not a palette token's hue: the walk leaves it alone. A black scrim
+## is black in both palettes, and the reverse lookup would read it as a token and hand back white.
+const PALETTE_LITERAL_META := "dcc_palette_literal"
 
 ## Called by `menus.gd` immediately after `DccTheme.apply_theme()`, passing
 ## whichever palette was active a moment ago (`was_dark`) so the walk knows
@@ -3499,7 +3507,7 @@ func _recolor_subtree(node: Node, old_pal: Dictionary) -> void:
 					var lc = DccTheme.remap((sb as StyleBoxLine).color, old_pal)
 					if lc != null:
 						(sb as StyleBoxLine).color = lc
-	if node is ColorRect:
+	if node is ColorRect and not node.has_meta(PALETTE_LITERAL_META):
 		var nc = DccTheme.remap((node as ColorRect).color, old_pal)
 		if nc != null:
 			(node as ColorRect).color = nc
@@ -10623,6 +10631,7 @@ func _phone_overlay_scrim(on_tap: Callable) -> Control:
 	wrap.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.55)
+	dim.set_meta(PALETTE_LITERAL_META, true)   ## black in both palettes: the flip's reverse lookup returned white for it
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	dim.gui_input.connect(_phone_scrim_tap.bind(on_tap))

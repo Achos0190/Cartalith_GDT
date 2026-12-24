@@ -27,6 +27,9 @@ MUTANTS = {
     # the phone's dropdown rows keep their ellipsis again
     "phone_nostack": ("shell/new_world_dialog.gd", "\t\t_narrow_dropdowns(body)\n\t\t## The card's width", "\t\t## The card's width",
                       ["393x852", "--wleg", "texts", "--light", "1", "--force-touch"]),
+    # the columns keep their desktop widths on a narrow screen: the right column lies outside a tablet at UI 150 %
+    "no_fit": ("shell/new_world_dialog.gd", "\tif is_equal_approx(want, _left_col.custom_minimum_size.x):", "\tif true:",
+               ["1280x800", "--wleg", "fit", "--ui", "1.5", "--force-touch"]),
 }
 def run(args):
     while True:

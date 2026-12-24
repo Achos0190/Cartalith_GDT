@@ -346,3 +346,36 @@ func _w_arrows2() -> void:
 	sbx.add_theme_color_override("up_icon_modulate", Color(0, 0, 0))
 	sbx.add_theme_color_override("down_icon_modulate", Color(0, 0, 0))
 	print("ARROW black: ", await _strip_stats(sbx))
+
+
+## Whatever the screen gives (a tablet at UI 125 and 150 %, 853 units wide at 150), the window's content fits it: no control of the
+## window lies beyond its width, the right column's fields are reachable, nothing scrolls sideways. One archetype, both extents.
+func _w_fit() -> void:
+	var d := await _open()
+	var bad := 0
+	for ext in [0, 1]:
+		d._on_extent_chip(ext)
+		await _frames(10)
+		var found := PackedStringArray(_faults(d))
+		var wide := d.size.x / maxf(d.content_scale_factor, 0.01)
+		## The phone's content column is laid 7 px wider than its 393 px window at every UI scale (measured 2026-12-24, not new here; the
+		## card inside it fits, the window's content minimum is 392): its bounds are not read, its faults and sideways scrollers are.
+		for c in ([] if d._phone else d.find_children("*", "Control", true, false)):
+			if not c.is_visible_in_tree() or c.size.x < 4.0 or c is ScrollBar: continue
+			var r: Rect2 = c.get_global_rect()
+			if r.end.x > wide + 1.0 or r.position.x < -1.0:
+				found.append("%s %s lies at x %.0f to %.0f in a window %.0f wide" % [c.get_class(), str(c.get_path()).trim_prefix(str(d.get_path())), r.position.x, r.end.x, wide])
+				break
+		for sc in d.find_children("*", "ScrollContainer", true, false):
+			if sc.is_visible_in_tree() and (sc as ScrollContainer).get_h_scroll_bar().visible and (sc as ScrollContainer).get_h_scroll_bar().max_value > (sc as ScrollContainer).get_h_scroll_bar().page + 1.0:
+				found.append("%s scrolls sideways" % sc.name)
+		var w: Control = d.width_input
+		## On the phone the card scrolls: Width is reached by the scroller, so only the sideways bounds count there.
+		if not d._phone and not Rect2(Vector2.ZERO, Vector2(wide, d.size.y)).encloses(w.get_global_rect()): found.append("Width lies outside the window: %s" % w.get_global_rect())
+		print("MEAS fit extent %d: scale %.3f window %s, left %s, content needs %s" % [ext, d.content_scale_factor, d.size, d._left_col.custom_minimum_size.x if d._left_col != null else -1.0, d.get_contents_minimum_size() * d.content_scale_factor])
+		if not found.is_empty():
+			bad += 1
+			print("FIT extent %d: %s" % [ext, " ; ".join(found).substr(0, 500)])
+	_ok("the New world window's content fits the width the screen gives", bad == 0, "%d" % bad)
+	await _shot("fit")
+

@@ -635,8 +635,13 @@ func setup(b: EngineBridge) -> void:
 		left_scroll.resized.connect(_fit_preview_height)
 		left.minimum_size_changed.connect(_fit_preview_height)
 		cols.add_child(scroll)
+		_cols_margin = margin
 		_build(body, left)
 		_narrow_dropdowns(body)
+		## The columns take the width the screen gives (window check 2026-12-24: a tablet at UI 150 % is 853 units wide, the two
+		## columns needed 1 040 and the right one lay outside the window).
+		size_changed.connect(_fit_columns)
+		about_to_popup.connect(_fit_columns)
 		if DccTheme.is_touch():
 			_floor_touch_tree(body)
 	## MS-1 S4.5: remember which number boxes have text the user typed and nothing has committed (`represent_capture()`).
@@ -1450,12 +1455,45 @@ const PREVIEW_STAGE_MIN_H := 150.0
 func _fit_preview_height() -> void:
 	if _left_scroll == null or _preview_stage == null or _left_col == null or _left_scroll.size.y < 1.0:
 		return
-	var full := roundf(PREVIEW_DISPLAY_W_DESKTOP * PREVIEW_REGION_ASPECT)
+	var full := roundf(_preview_stage.custom_minimum_size.x * PREVIEW_REGION_ASPECT)
 	## The column's own rows: its minimum height less the stage's, which is what is being chosen.
 	var others := _left_col.get_combined_minimum_size().y - _preview_stage.get_combined_minimum_size().y
 	var want := clampf(floorf(_left_scroll.size.y - others), PREVIEW_STAGE_MIN_H, full)
 	if not is_equal_approx(want, _preview_stage.custom_minimum_size.y):
 		_preview_stage.custom_minimum_size.y = want
+
+## The left column's least width: the history's four tiles and the seed row still fit (measured at a tablet's 150 %, 853 units).
+const LEFT_COL_MIN_W := 360
+var _cols_margin: MarginContainer
+
+## Desktop and tablet: the left column is as wide as the window leaves beside the right column's own minimum, between
+## `LEFT_COL_MIN_W` and `LEFT_COL_W`; the preview stage, the disclaimer's wrapping floor and the stage's full height follow it. At the
+## usual 1 000 it is the 652 it always was. Writes only when the width changes, so the resize it causes does not call it again.
+func _fit_columns() -> void:
+	if _left_col == null or _outer_scroll == null or _cols_margin == null or _phone:
+		return
+	var sc := maxf(content_scale_factor, 0.01)
+	var margins := float(_cols_margin.get_theme_constant("margin_left") + _cols_margin.get_theme_constant("margin_right"))
+	var panel := get_theme_stylebox("panel")
+	## The room is the SCREEN's, not the window's: the dialog grows to its content (1 022 at a desktop) wherever the screen is wide
+	## enough, so only a screen narrower than that narrows the columns. A window that has not been placed yet reports its own width.
+	var screen_w := float(get_tree().root.get_visible_rect().size.x) if is_inside_tree() and is_embedded() else float(size.x)
+	var avail := screen_w / sc - margins - float(panel.get_margin(SIDE_LEFT) + panel.get_margin(SIDE_RIGHT))
+	var sep := float(_cols_margin.get_child(0).get_theme_constant("separation"))
+	var bar := _left_scroll.get_v_scroll_bar().get_combined_minimum_size().x   ## the left scroller keeps its bar's width beside the column
+	var want := clampf(floorf(avail - sep - bar - _outer_scroll.get_combined_minimum_size().x), float(LEFT_COL_MIN_W), float(LEFT_COL_W))
+	if is_equal_approx(want, _left_col.custom_minimum_size.x):
+		return
+	_left_col.custom_minimum_size.x = want
+	_preview_stage.custom_minimum_size.x = want - 12.0
+	_preview_disclaimer.custom_minimum_size.x = want - 26.0
+	_preview_reason.custom_minimum_size.x = want - 52.0
+	_preview_stats.custom_minimum_size.x = want - 12.0
+	## The four history tiles share the column: each at most its authored width.
+	var tile_w := minf(THUMB_SIZE_DESKTOP.x, floorf((want - 3.0 * 8.0) / float(HISTORY_SLOTS)))
+	for b in _history_buttons:
+		b.custom_minimum_size.x = tile_w
+	_fit_preview_height()
 
 ## The caption above the canvas: `§ PREVIEW · HEIGHT · 320 × 205` (`LAND VS OCEAN` on a build without the heightmap binding),
 ## its height the drawn preview's, or a dash before one exists (never a guessed one).
