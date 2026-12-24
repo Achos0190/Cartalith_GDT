@@ -20,35 +20,32 @@
 - **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-5 of 3D-8 (its light, fog and picking; the Full-tier shadow is research only);
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
-- **Build.** The latest build is **v.26.12.24-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-24 (03:40 to 04:04) with
-  Godot 4.8 in the worktree `C:/cw/c6b` on branch `build-2026-12-24`: `946bc0f02` (the fourth go-live's first part, `r1.5-merge12`: no needless
-  redraws, the waiting list for lake edits, the New world look and palette flip, tests and probes; the suite there was 7 890 passed with `layering`'s one
-  red re-run green, `refactor-r1.5-merge12-2026-12-24/README.md`; not re-run for the build) plus the window-check commit `473d542ef` and the version commit
-  `4ced2b3c8`. It replaces v.26.12.23-002 (`602401a29`). Both files are in the drop folder (`ANDROID_BUILD_SCOPE.md` section 3.15), md5-verified there.
-  v.26.12.23-002 is kept beside them as `Cartalith Windows v.26.12.23-002\` and `Cartalith v.26.12.23-002.apk` (both copied and md5-compared before the
-  overwrite); the 001 and "before 2026-12-23" ones stay. **Known in this version, both found by the window check
-  (`refactor-r1.5-merge12-2026-12-24/window-check/README.md`) and mended in another worktree for the next build:** (1) **New world on a tablet at UI 150 %**
-  (a 1280 x 800 touch form, 853 units wide): the window is clamped to the screen but its two columns are laid out for 1000, so Width, Plates, Resolution and
-  every switch of the right column lie outside it and cannot be tapped. It is **old**: `DESKTOP_SIZE` (1000 x 780), `DESKTOP_MIN_SIZE` (960 x 720) and
-  `LEFT_COL_W` read the same at `602401a29`, which is v.26.12.23-002's source (read, not run on v.26.12.23-002's exe). (2) After a dark/light flip on the tablet and phone
-  forms the map's Zoom out, Zoom in and Reset view buttons keep the dark `icon_hover_pressed_color` (`#c8cbcd`) in the light colours, and the phone also keeps stale
-  tab hover and selected boxes of a hidden dialog, one Chronos table title colour and one `ColorRect`; the desktop has none (12 895 colours, 0 wrong, map unchanged).
-  **Windows** (`Cartalith Windows\`): release library built fresh (`cartalith_godot.dll` md5 `d708c9b24ad724afcbaad617de48b859`, equal to the one in the export, built
-  after every source file), `Cartalith.exe` md5 `f6227c4e3e7fad8304545f656ff401a3` (the template; equal to v.26.12.23-002's), `Cartalith.pck` md5
-  `cd709e575384cad32f3ded3d0f2ed123`. The pack's directory was read: 617 files, none named `_*`, none under `tools/` or `addons/`, `version.txt` inside. No
-  `override.cfg` in the folder. `project.godot`, `.import` and `.uid` restored after the import. Tried in the exported exe itself, windowed, scratch APPDATA,
-  driven by a scratch `override.cfg` autoload beside a scratch copy of the three files: an 800 km world (seed 4242, 512 x 328, 242 places) and a whole planet (seed 777,
-  1024 x 512, 248 places) generated (2.2 s and 7.1 s) and saved with `EngineBridge.save_project`; the app closed, started again twice, both opened with `open_project_busy`: the
-  picture (md5 of the colour image: `80f8472dd421fb2e031997eae6f05bd8` and `34446757796817edeb6a8d898561e015`) and the settlement count equal before and after, in both runs (landmarks
-  read 0 each time, so they were not compared); Help > About text reads `Cartalith v.26.12.24-001 (build 34ca1cd8839d)`; the New world window in the light colours: Seed
-  13.3 : 1 and Width 8.7 : 1 read off the drawn picture, and a picture looked at; a real close message posted to the window brings the exit question and `Discard and exit`
-  ends the process with exit 0, both runs. The only `ERROR` line is the missing `Worlds` folder of a fresh scratch APPDATA. **Android** (`Cartalith.apk`): Gradle route,
-  template 4.8, Godot debug keystore, versionCode 261224001, 103 019 105 bytes, md5 `0b82c0d5948f94873c2a629fe1e0662a`; the `.so` was built after every source file
-  (`cargo ndk ... --release`), and the one inside the APK (sha256 `eddcfb1dbfc22a9895578fed780f823f209f0b2fd90d319a1c36ff02d505486b`) equals the `llvm-strip --strip-unneeded`
-  of the fresh build while v.26.12.23-002's differs; `apksigner verify` passes (v2, certificate SHA-256 `16a77ed2...639d`, CN=Godot, equal to v.26.12.23-002's); package
-  `org.cartalith.walkingskeleton`, permissions INTERNET, VIBRATE, BLUETOOTH_CONNECT, the 735 entries are the same set as v.26.12.23-002's and the manifest names equal; the only `ERROR` line is
-  4.8's harmless `shutdown_adb_on_exit`, and the export ended by itself. **Not done:** nothing installed or run on any device; no File > Save click in the exported app, no tablet or phone
-  form of it; no installer (the v.26.12.09-001 installer is still the one in the folder). Builds are made only when the owner asks.
+- **Build.** The latest build is **v.26.12.24-002** (`cartalith-native/godot-project/version.txt`), built 2026-12-24 (09:00 to 09:29) with
+  Godot 4.8 in the worktree `C:/cw/c6b` on branch `build-2026-12-24b`: `f3581494b` (the live tree at `merge13`: the tick boxes at Generate, the Religions layer,
+  the province lines, the New world repairs and the palette-flip repairs; 7 919 passed by the coordinator's report; not re-run for the build) plus the version commit
+  `e8786d338`. It replaces v.26.12.24-001 (`946bc0f02`). Both files are in the drop folder (`ANDROID_BUILD_SCOPE.md` section 3.15), md5-verified there.
+  v.26.12.24-001 is kept beside them as `Cartalith Windows v.26.12.24-001\` and `Cartalith v.26.12.24-001.apk` (both copied and md5-compared before the overwrite);
+  v.26.12.23-002 and the older ones stay. The two faults that were known in v.26.12.24-001 (New world cut at a tablet's UI 150 %; stuck icon tones after a palette flip
+  on tablet and phone) are mended in this tree by `cfe304f72` and `529164c02`; **not re-checked in the exported app**.
+  **Windows** (`Cartalith Windows\`): release library built fresh (`cartalith_godot.dll` md5 `980e0f1d03938de12bdf5eeb4ef756a3`, equal to the one in the export),
+  `Cartalith.exe` md5 `f6227c4e3e7fad8304545f656ff401a3` (the template; unchanged), `Cartalith.pck` md5 `e031e7c0225011739ccea21e26537243`. The pack's directory was read: 619
+  files, none named `_*`, none under `tools/` or `addons/`, `version.txt` inside. `project.godot`, `.import` and `.uid` restored. Tried in the exported exe itself, windowed,
+  scratch APPDATA, driven by a scratch `override.cfg` autoload beside a scratch copy of the three files: this time the worlds were made by the New world dialog's own Create
+  (its request, then the auto-populate passes): an 800 km world (seed 4242, 512 x 328: 47 settlements, 456 landmarks) and a whole planet (seed 777, 1024 x 512: 43 settlements, 442
+  landmarks) generated (2.7 s and 5.6 s) and saved; the app closed, started again twice, both opened with `open_project_busy`: picture md5 (`7dcebf10ec87d73a8bda7052b840bfad`,
+  `73e7257528ffbbf800a4bf7a3b138bed`), settlements and landmarks equal before and after, in both runs. (The 244 and 255 places of the earlier builds' trial came from a bare
+  `generate` call without the dialog's request keys, so their counts do not compare; the same bare call gave identical results on v.26.12.23-002 and v.26.12.24-001.)
+  An old project (`project_384cap_512x328_2026-09-28.zip`, copied) opened: Ctrl+R showed the tick boxes (8, all ticked: borders, towns, roads, states, rivers, land, journeys,
+  names), the button `Regenerate` with all ticked ran and finished (240 places before, 41 after, by today's rules). The Religions layer switched on showed its offer
+  ("Run it (50 years)", state `no_layer`); pressing it ran, and the layer then held its key (state `ok`, 5 rows, 50 years). Help > About reads
+  `Cartalith v.26.12.24-002 (build 14a2234626b0)`; the New world window in the light colours: Seed 12.6 : 1 and Width 8.7 : 1 read off the drawn picture; a real close message
+  brings the exit question and `Discard and exit` ends the process with exit 0, both runs. **Android** (`Cartalith.apk`): Gradle route, template 4.8, Godot debug keystore,
+  versionCode 261224002, 103 135 518 bytes, md5 `85bfd568a193a43133341534cae8bcbf`; the `.so` was built after every source file (`cargo ndk ... --release`), and the one inside the APK
+  (sha256 `5e25050399a8179ebbc7187f5ed7207c94aba62b697eefe5cda5d69741a76bac`) equals the `llvm-strip --strip-unneeded` of the fresh build while v.26.12.24-001's differs;
+  `apksigner verify` passes (v2, certificate SHA-256 `16a77ed2...639d`, CN=Godot, equal to the earlier builds'); package `org.cartalith.walkingskeleton`, permissions INTERNET, VIBRATE,
+  BLUETOOTH_CONNECT, 737 entries (v.26.12.24-001's 735 plus `religion_wash.gd`'s two), manifest names equal; the only `ERROR` line is 4.8's harmless `shutdown_adb_on_exit`, and the
+  export ended by itself. **Not done:** nothing installed or run on any device; no File > Save click in the exported app, no tablet or phone form of it, the Religions layer's
+  picture not looked at; no installer (the v.26.12.09-001 installer is still the one in the folder). Builds are made only when the owner asks.
 - **Tests.** Latest: `par_test.py` on the refactor branch's third go-live tree (2026-12-23; run on `602401a29`, `r1.5-merge11`), 7 888 passed, 0 failed, 258 ignored, 90 binaries, doctests 1 passed; at main `926d06b9`, 7 608 / 0 / 232 / 81. Before the suite was pruned: `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
