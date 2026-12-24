@@ -1,0 +1,34 @@
+completed 
+  param world -> true
+ok    a planet exists
+ok    planet after 40 years: the key's shares match get_settlements()  -- ok | []
+ok    planet after 40 years: the picture on screen is the engine's present one  -- shown key 10f6e9a65f77c2a7 engine key 10f6e9a65f77c2a7
+  legend: sun_cult 36.4%, old_gods 16.9%, earth_mother 16.4%, sea_lords 16.2%, sky_pantheon 14.2%
+  [planet after 40 years] -> right
+  seam town Flavtibarcarcara at x=1 of 768, distance 1 cells, 252 towns
+  seam rows covered on both edges: 73, same leader on both edges: 71
+ok    the date line: rows covered on both edges exist
+  at the town: [{ "key": "earth_mother", "index": 2, "share": 0.98058453374267 }, { "key": "sun_cult", "index": 1, "share": 0.01915780593955 }, { "key": "old_gods", "index": 7, "share": 0.00025748418276 }, { "key": "sea_lords", "index": 3, "share": 0.00000017613502 }] | across the seam: [{ "key": "earth_mother", "index": 2, "share": 0.97533949156455 }, { "key": "sun_cult", "index": 1, "share": 0.02433033504451 }, { "key": "old_gods", "index": 7, "share": 0.00032994327023 }, { "key": "sea_lords", "index": 3, "share": 0.00000023012071 }]
+ok    the date line: the cell across the seam from a seam town is covered  -- { "state": "ok", "covered": true, "shares": [{ "key": "earth_mother", "index": 2, "share": 0.97533949156455 }, { "key": "sun_cult", "index": 1, "share": 0.02433033504451 }, { "key": "old_gods", "index": 7, "share": 0.00032994327023 }, { "key": "sea_lords", "index": 3, "share": 0.00000023012071 }], "coverage": 0.37070401220241 }
+ok    the date line: both sides of a town within 8 cells of it read one leader  -- earth_mother / earth_mother
+  planet town Ieloraoradell (407,184) pop 528 lead old_gods 89% | layer at cell: old_gods | patch (0.4902, 0.4353, 0.5176, 1.0) leader-cos 1.00 best-held old_gods 1.00
+  planet town Bahrqirghalharwell (656,241) pop 205 lead sun_cult 100% | layer at cell: sun_cult | patch (0.5294, 0.6471, 0.5922, 1.0) leader-cos 1.00 best-held sun_cult 1.00
+  planet town Veltaeltaelithwood (351,195) pop 200 lead earth_mother 85% | layer at cell: earth_mother | patch (0.6039, 0.4941, 0.5647, 1.0) leader-cos 1.00 best-held earth_mother 1.00
+  planet town Yllethielaelhollow (378,156) pop 198 lead old_gods 100% | layer at cell: old_gods | patch (0.5059, 0.4471, 0.5412, 1.0) leader-cos 1.00 best-held old_gods 1.00
+  planet town Casimpforum (116,135) pop 194 lead earth_mother 100% | layer at cell: earth_mother | patch (0.5882, 0.4588, 0.5569, 1.0) leader-cos 1.00 best-held earth_mother 1.00
+  planet town Oramiraennethalshade (340,125) pop 187 lead old_gods 100% | layer at cell: old_gods | patch (0.5529, 0.4784, 0.5922, 1.0) leader-cos 1.00 best-held old_gods 1.00
+  planet town Miranymtaeltaelthorn (316,184) pop 168 lead old_gods 89% | layer at cell: old_gods | patch (0.5412, 0.4824, 0.5608, 1.0) leader-cos 0.99 best-held old_gods 0.99
+ok    planet: the layer's leader at 10 towns is the town's own leader (7 of 7)
+ok    planet: the screen differs with the layer on at the 10 towns (7)
+ok    planet: the screen's colour points at the leader's colour at the towns that have one (7 of 7)
+  center_landmasses: { "ok": true, "offset": 162, "seam_column": 606 }
+ok    Center landmasses (offset 162): no run that fits, so the layer is gone  -- engine=no_world shown=no_world visible=false key=
+  [Center landmasses (offset 162)] -> gone
+ok    run right after Center landmasses (no towns yet): no run that fits, so the layer is gone  -- engine=no_world shown=no_world visible=false key=
+  [run right after Center landmasses (no towns yet)] -> gone
+  civ_populate: { "ok": false, "ms": 0.0, "settlements": 0, "ways": 0, "provinces": 0, "recomputed": [], "still_stale": [], "reason": "Recompute civilisation needs the full wor
+ok    towns again after Center landmasses, run again: no run that fits, so the layer is gone  -- engine=no_world shown=no_world visible=false key=
+  [towns again after Center landmasses, run again] -> gone
+  at the new seam column: { "state": "no_world" }
+done planet, 0 failed
+exit 0

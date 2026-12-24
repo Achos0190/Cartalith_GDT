@@ -1,0 +1,8 @@
+completed 
+ok    the layers list has a row 'Religions'  -- 1
+ok    no visible text or tooltip says faiths  -- []
+  row: Religions | tip: 
+ok    the layer's tip says religion
+ok    the key's title is RELIGIONS
+done layers, 0 failed
+exit 0

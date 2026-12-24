@@ -1,0 +1,19 @@
+completed 
+  (the card at opening is shown: 'Keep as it is')
+ok    it opens
+ok    Ctrl+R asks (it is not a silent run by the old rules)  -- ["borders"]
+ok    the borders' box is among them, ticked  -- ["borders"]
+ok    the answer runs it
+ok    run 1: borders follow the land (friction 0.6)
+ok    run 1: province borders are curved lines (6), no straight raster line
+ok    run 1: his marks are kept (pins 1, label true, was pins 1, label true)
+ok    the old project opens again
+ok    opened again, the rules are what the first opening held  -- []
+ok    only the borders' box is ticked  -- ["borders"]
+ok    the answer runs it
+  parameters that moved: ["civ.border_friction: 0.0 -> 0.6"]
+ok    run 2: nothing but the borders' rule moved  -- ["civ.border_friction: 0.0 -> 0.6"]
+ok    run 2: curved borders, and his marks kept  -- 6 lines, pins 1, label true
+FAIL  the question comes again for what was left unticked (the land, the towns...)  -- []
+done owner case, 1 failed
+exit 1

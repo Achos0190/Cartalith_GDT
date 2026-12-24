@@ -1,0 +1,336 @@
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:439:9
+    |
+439 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:218:21
+    |
+218 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+300 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `cartalith-vault` (lib) generated 1 warning
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1942:4
+     |
+1942 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2041:4
+     |
+2041 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+warning: unused import: `compute_stress`
+   --> crates\cartalith-engine\src\lib.rs:229:67
+    |
+229 |     apply_world_structure_sea_level, assign_plates, build_plates, compute_stress, compute_warp,
+    |                                                                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:3030:4
+     |
+3030 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:219:5
+    |
+216 | struct TraceRun {
+    |        -------- field in this struct
+...
+219 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+warning: `cartalith-engine` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-engine` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:162:9
+    |
+162 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:396:9
+    |
+396 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8291:9
+     |
+8291 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:373:18
+    |
+373 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+warning: variable does not need to be mutable
+   --> crates\cartalith-godot\src\town_river_census.rs:302:17
+    |
+302 |             let mut moved: Vec<f64> = civ
+    |                 ----^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-godot\src\town_river_census.rs:2752:9
+     |
+2752 |     let mut pts = |eat: &mut dyn FnMut(u64), v: &[Vec2]| {
+     |         ----^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: method `dir` is never used
+   --> crates\cartalith-godot\src\asset_store.rs:184:12
+    |
+167 | impl LibraryStore {
+    | ----------------- method in this implementation
+...
+184 |     pub fn dir(&self) -> &Path {
+    |            ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `preview_patch` is never used
+    --> crates\cartalith-godot\src\paint_bridge.rs:1241:12
+     |
+ 482 | impl PaintEditor {
+     | ---------------- method in this implementation
+...
+1241 |     pub fn preview_patch(&self, gw: usize, gh: usize) -> Option<PreviewPatch> {
+     |            ^^^^^^^^^^^^^
+
+warning: function `is_new_world_rule` is never used
+    --> crates\cartalith-godot\src\params.rs:2590:8
+     |
+2590 | pub fn is_new_world_rule(key: &str) -> bool {
+     |        ^^^^^^^^^^^^^^^^^
+
+warning: function `grain_lattice` is never used
+    --> crates\cartalith-godot\src\render.rs:7125:15
+     |
+7125 | pub(crate) fn grain_lattice(f: f64, gs: GrainScale) -> (f64, f64) {
+     |               ^^^^^^^^^^^^^
+
+warning: function `land_grain` is never used
+    --> crates\cartalith-godot\src\render.rs:7270:15
+     |
+7270 | pub(crate) fn land_grain(a: &TerrainAppearance, x: f64, y: f64, gw: usize, grain: Option<GrainScale>) -> (f64, f64, f64) {
+     |               ^^^^^^^^^^
+
+warning: function `lake_color` is never used
+    --> crates\cartalith-godot\src\render.rs:9293:4
+     |
+9293 | fn lake_color(a: &TerrainAppearance, t: f64, n_low: f64, vig: f64) -> Rgb {
+     |    ^^^^^^^^^^
+
+warning: method `pixel` is never used
+     --> crates\cartalith-godot\src\render.rs:11287:12
+      |
+11212 | impl BakeFields {
+      | --------------- method in this implementation
+...
+11287 |     pub fn pixel(&self, ctx: &RenderCtx, gx: f64, gy: f64) -> (f64, f64, f64) {
+      |            ^^^^^
+
+warning: field `repainted` is never read
+     --> crates\cartalith-godot\src\render.rs:12310:9
+      |
+12309 | pub struct RiverPost {
+      |            --------- field in this struct
+12310 |     pub repainted: usize,
+      |         ^^^^^^^^^
+
+warning: function `add_tile_furrows` is never used
+     --> crates\cartalith-godot\src\render.rs:13741:8
+      |
+13741 | pub fn add_tile_furrows(ctx: &RenderCtx, data: &mut [f32], w: usize, h: usize, pad: usize, bounds: TileBounds) {
+      |        ^^^^^^^^^^^^^^^^
+
+warning: function `shore_depth_forced` is never used
+     --> crates\cartalith-godot\src\render.rs:15750:8
+      |
+15750 | pub fn shore_depth_forced(field: &[f32], class: &[u8], fill: &[f32], rain: &[f32], forced: Option<&[u8]>, gw: usize, gh: usize, s...
+      |        ^^^^^^^^^^^^^^^^^^
+
+warning: fields `gw` and `gh` are never read
+   --> crates\cartalith-godot\src\river_field.rs:599:5
+    |
+596 | pub struct PaintSource {
+    |            ----------- fields in this struct
+...
+599 |     gw: usize,
+    |     ^^
+600 |     gh: usize,
+    |     ^^
+
+warning: function `ref_fit_ppc` is never used
+    --> crates\cartalith-godot\src\river_stroke.rs:1339:8
+     |
+1339 | pub fn ref_fit_ppc(gw: usize, gh: usize) -> f32 {
+     |        ^^^^^^^^^^^
+
+warning: method `is_empty` is never used
+   --> crates\cartalith-godot\src\undo.rs:150:12
+    |
+132 | impl ColumnSnapshot {
+    | ------------------- method in this implementation
+...
+150 |     pub fn is_empty(&self) -> bool {
+    |            ^^^^^^^^
+
+warning: method `drawn_box` is never used
+    --> crates\cartalith-godot\src\urban_bridge.rs:1147:8
+     |
+1019 | impl WorldGen {
+     | ------------- method in this implementation
+...
+1147 |     fn drawn_box(&self, ctx: &urban_adapter::UrbanContext, rules: Option<&urban_adapter::Rules>) -> (f64, f64) {
+     |        ^^^^^^^^^
+
+warning: `cartalith-godot` (lib test) generated 16 warnings (run `cargo fix --lib -p cartalith-godot --tests` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.23s
+     Running unittests src\lib.rs (C:/cw/exitc-target\release\deps\cartalith_godot-832d48ef7f2350a1.exe)
+
+running 1 test
+test info_tile_digest::info_tile_digest ... INFO elevation  x1  z3 c2 r3 256x164 b6a37405079e7f56
+INFO elevation  x1  z3 c2 r4 256x164 0ed3ec2659687391
+INFO elevation  x1  z3 c3 r3 256x164 2d8bf92dc30a76c3
+INFO elevation  x1  z3 c3 r4 256x164 84c09b29c30eab29
+INFO temp       x1  z3 c2 r3 256x164 ce3f62469223bbb7
+INFO temp       x1  z3 c2 r4 256x164 6e420363827a1e90
+INFO temp       x1  z3 c3 r3 256x164 36f2d146da4499e4
+INFO temp       x1  z3 c3 r4 256x164 58301ffffb697010
+INFO rain       x1  z3 c2 r3 256x164 10f273153ab14868
+INFO rain       x1  z3 c2 r4 256x164 165ce6f47235a625
+INFO rain       x1  z3 c3 r3 256x164 840a61f85a814170
+INFO rain       x1  z3 c3 r4 256x164 4961971aa846b776
+INFO flow       x1  z3 c2 r3 256x164 57368d795b369a4c
+INFO flow       x1  z3 c2 r4 256x164 db2f3ada2608d782
+INFO flow       x1  z3 c3 r3 256x164 a52f6775e64f2846
+INFO flow       x1  z3 c3 r4 256x164 57f1173c0b9e8b99
+INFO slope      x1  z3 c2 r3 256x164 e95940479d8f196d
+INFO slope      x1  z3 c2 r4 256x164 0d56347228a4bf4a
+INFO slope      x1  z3 c3 r3 256x164 a0ad252533cf2d91
+INFO slope      x1  z3 c3 r4 256x164 af020acab70e2852
+INFO aspect     x1  z3 c2 r3 256x164 c63ff192c3ab4e77
+INFO aspect     x1  z3 c2 r4 256x164 078cea6d054845b3
+INFO aspect     x1  z3 c3 r3 256x164 19f245cb26d5f30f
+INFO aspect     x1  z3 c3 r4 256x164 b9fcaafe5719255c
+INFO age        x1  z3 c2 r3 256x164 7f715ddc09eb91fe
+INFO age        x1  z3 c2 r4 256x164 2cb356198a0b5c0b
+INFO age        x1  z3 c3 r3 256x164 dfd68b66d6e25c87
+INFO age        x1  z3 c3 r4 256x164 641093780e854bd5
+INFO resistance x1  z3 c2 r3 256x164 dcef19c981e5be04
+INFO resistance x1  z3 c2 r4 256x164 5fb7787092f94451
+INFO resistance x1  z3 c3 r3 256x164 84f7929ba99a171b
+INFO resistance x1  z3 c3 r4 256x164 7f186929259da5e7
+INFO elevation  x4  z5 c14 r18 256x164 1aa701cc72dfe6f5
+INFO elevation  x4  z5 c14 r19 256x164 f733fbac4acf09b4
+INFO elevation  x4  z5 c15 r18 256x164 865e4959546d7347
+INFO elevation  x4  z5 c15 r19 256x164 0ad4f1730da1a9fe
+INFO temp       x4  z5 c14 r18 256x164 d113d115be360b9e
+INFO temp       x4  z5 c14 r19 256x164 17bde696251817b4
+INFO temp       x4  z5 c15 r18 256x164 5331575d95bbf957
+INFO temp       x4  z5 c15 r19 256x164 54694f4f4a561352
+INFO rain       x4  z5 c14 r18 256x164 d1ed664cd839e325
+INFO rain       x4  z5 c14 r19 256x164 d1ed664cd839e325
+INFO rain       x4  z5 c15 r18 256x164 d1ed664cd839e325
+INFO rain       x4  z5 c15 r19 256x164 d1ed664cd839e325
+INFO flow       x4  z5 c14 r18 256x164 5b7098d1c1818d9f
+INFO flow       x4  z5 c14 r19 256x164 4cf03e30756438d8
+INFO flow       x4  z5 c15 r18 256x164 562363009f9de896
+INFO flow       x4  z5 c15 r19 256x164 973906c738f4be8b
+INFO slope      x4  z5 c14 r18 256x164 7d349bf7fa139eff
+INFO slope      x4  z5 c14 r19 256x164 8c7c0d21adfe9d29
+INFO slope      x4  z5 c15 r18 256x164 fd25db95bae97676
+INFO slope      x4  z5 c15 r19 256x164 a676e0683fc9026e
+INFO aspect     x4  z5 c14 r18 256x164 c6801e709314e4d7
+INFO aspect     x4  z5 c14 r19 256x164 d163f2dd6d591d9e
+INFO aspect     x4  z5 c15 r18 256x164 854fc047be92b406
+INFO aspect     x4  z5 c15 r19 256x164 f275bbf158afefb3
+INFO age        x4  z5 c14 r18 256x164 e191228816b40d68
+INFO age        x4  z5 c14 r19 256x164 5fc1e83efd751fbb
+INFO age        x4  z5 c15 r18 256x164 e5e33f95d234f84e
+INFO age        x4  z5 c15 r19 256x164 2e0c3b4bca85cc69
+INFO resistance x4  z5 c14 r18 256x164 bfd5a92aada15b77
+INFO resistance x4  z5 c14 r19 256x164 7a964d93242826b4
+INFO resistance x4  z5 c15 r18 256x164 fec1c70517e12e93
+INFO resistance x4  z5 c15 r19 256x164 6b4e955c53ea1363
+INFO elevation  x16 z7 c59 r77 256x164 1fb9e7547cc0db25
+INFO elevation  x16 z7 c59 r78 256x164 197bf006385b4c15
+INFO elevation  x16 z7 c60 r77 256x164 1fb9e7547cc0db25
+INFO elevation  x16 z7 c60 r78 256x164 1fb9e7547cc0db25
+INFO temp       x16 z7 c59 r77 256x164 4f5bd0e39beb7468
+INFO temp       x16 z7 c59 r78 256x164 4b44ce98a8c7e968
+INFO temp       x16 z7 c60 r77 256x164 e744a4aa557dfa6a
+INFO temp       x16 z7 c60 r78 256x164 ea5fdad8712ae66d
+INFO rain       x16 z7 c59 r77 256x164 d1ed664cd839e325
+INFO rain       x16 z7 c59 r78 256x164 d1ed664cd839e325
+INFO rain       x16 z7 c60 r77 256x164 d1ed664cd839e325
+INFO rain       x16 z7 c60 r78 256x164 d1ed664cd839e325
+INFO flow       x16 z7 c59 r77 256x164 a3cb873493212bd9
+INFO flow       x16 z7 c59 r78 256x164 241099ecb40d7480
+INFO flow       x16 z7 c60 r77 256x164 70e1adbc7d569804
+INFO flow       x16 z7 c60 r78 256x164 e56c0d29662d665e
+INFO slope      x16 z7 c59 r77 256x164 a3233bb380df1474
+INFO slope      x16 z7 c59 r78 256x164 6802d56578657541
+INFO slope      x16 z7 c60 r77 256x164 682efbbe0fd349d2
+INFO slope      x16 z7 c60 r78 256x164 c51c2e6850d75a4b
+INFO aspect     x16 z7 c59 r77 256x164 1fbe7cef92cfb990
+INFO aspect     x16 z7 c59 r78 256x164 7ff24e636306a64f
+INFO aspect     x16 z7 c60 r77 256x164 a4774705d2e84f98
+INFO aspect     x16 z7 c60 r78 256x164 b4f5813710125887
+INFO age        x16 z7 c59 r77 256x164 bb6422dcc6e75e65
+INFO age        x16 z7 c59 r78 256x164 efe862265884a8d3
+INFO age        x16 z7 c60 r77 256x164 3102eeac4080f09d
+INFO age        x16 z7 c60 r78 256x164 458c2b369b5b1315
+INFO resistance x16 z7 c59 r77 256x164 7f1b8b8009c7aacb
+INFO resistance x16 z7 c59 r78 256x164 943237f87c900e6d
+INFO resistance x16 z7 c60 r77 256x164 7c88024afcca2527
+INFO resistance x16 z7 c60 r78 256x164 36bd5839036b8864
+INFO digest-of-digests 6744e633f182a2f8 over 96 tiles (levels [3, 5, 7])
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1709 filtered out; finished in 0.51s
+
