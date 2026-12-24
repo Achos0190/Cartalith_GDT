@@ -1,0 +1,8 @@
+SA ok CONTROL: lakes named, none waiting yet | 7 lakes, waiting []
+SA ok CONTROL: a kept run that left lake edits without a label | kept true, waiting ["My lake 4", "My lake 1", "My lake 5", "My lake 0"]
+SA ok A: the waiting list opened by itself | open true
+SA ok A: the status line says what waits | status '4 other things no longer fit: see the Waiting list under WORLD ▸ Generate' / summary '4 other things no longer fit: see the Waiting list under WORLD ▸ Generate'
+SA ok CONTROL B: the open list shows the rows | 4 rows, 9 texts
+SA ok B: the engine has no lake row left | []
+SA ok B: the open list shows none of them | []
+SA DONE bad 0

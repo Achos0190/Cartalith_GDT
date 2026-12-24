@@ -1319,6 +1319,15 @@ func begun() -> void:
 			_check("conflict: another world has nothing of it", not civ.conflict_begun() and app.viewport.tool_overlay.path_preview.is_empty())
 			_check("conflict: nor the stop picked", app.journey_planner_view.picked_stop_count() == 0)
 		app.arm_tool("inspect")
+		## A project opened after a turn: the turn's mark is spent, so the stop is dropped as with any other project
+		## (checker's finding of 2026-12-23: a mark left standing kept it, and no leg opened a project after a turn).
+		if app.journey_planner_view.picked_stop_count() == 0:   # the conflict leg's new world dropped it
+			await _pick_stop(3)
+		_save("begun_other")
+		_check("%s: premise: a stop is picked before the other project" % tool, app.journey_planner_view.picked_stop_count() == 1)
+		_check("%s: a project opens after the turn" % tool, await app.open_project_busy(_out.path_join("begun_other.ctl")))
+		await _idle()
+		_check("%s: and it keeps none of the stops picked before the turn" % tool, app.journey_planner_view.picked_stop_count() == 0, app.journey_planner_view.picked_stop_count())
 
 ## Checker's fault F4: the assistant said that hand edits are asked about and dropped.
 func words() -> void:

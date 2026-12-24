@@ -260,11 +260,21 @@ func _ready() -> void:
 		## `[no viewshed]` tag was false and is gone. Since 2026-09-24 the
 		## engine's `needs_viewshed` is pinned to the kinds whose scorer reads
 		## `Derived::vis` -- seven since Ruling AV added Peak's land-in-view
-		## term -- and each of those rows carries `[viewshed]`.
+		## term, ten since Sacred mountain (2026-11-12) and Temple and Tomb
+		## (Ruling IW) -- and each of those rows carries `[viewshed]`. The
+		## list below is `landmark.rs`'s own pin (its `kinds` test, "the ten
+		## kinds whose scorer reads the viewshed"); a count alone let the
+		## probe sit at 7 for a month while the engine said 10.
 		_ok("the live panel draws no false [no viewshed] tag",
 			civ_blob.find("no viewshed") < 0, true)
-		_ok("the engine flags the seven kinds whose scorer reads the viewshed",
-			live_vs, 7)
+		var live_vs_keys: Array = []
+		for k in live_kinds:
+			if bool((k as Dictionary).get("needs_viewshed", false)):
+				live_vs_keys.append(String((k as Dictionary).get("key", "")))
+		live_vs_keys.sort()
+		_ok("the engine flags the ten kinds whose scorer reads the viewshed",
+			live_vs_keys, ["border_marker", "fort", "fortified_crossing", "fortified_pass", "peak", "sacred_mountain",
+				"temple", "tomb", "volcanic_feature", "watchtower"])
 		var live_tagged := 0
 		var live_wrong := 0
 		for k in live_kinds:

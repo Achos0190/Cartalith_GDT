@@ -22009,14 +22009,15 @@ impl WorldGen {
 /// rule every other block below `IRefCounted`'s already follows.
 #[godot_api(secondary)]
 impl WorldGen {
-    /// **Everything the map's picture is a function of, as one string** ([`Self::lod_grid_key`]); `""` before any world. The
+    /// **Everything the map's picture is a function of, as one string** ([`Self::lod_grid_key`] without the climate and
+    /// hydrology stage versions, which a parameter write moves with no pixel changed: [`Self::lod_key_parts`]); `""` before any world. The
     /// shell compares it before and after a parameter is written (`EngineBridge.param_write`): when it moved, the map on
     /// screen no longer shows what the tiles built from now on will, and must be drawn again. So no list of "drawing
     /// parameters" exists to forget one in: the peak altitude, the lapse rate, the gravity, the snowline and the lake rules
     /// are in it because the tiles read them. Must never be shown, stored or parsed: only compared.
     #[func]
     fn drawing_key(&self) -> GString {
-        if self.gw < 2 || self.gh < 2 { GString::new() } else { GString::from(self.lod_grid_key().as_str()) }
+        if self.gw < 2 || self.gh < 2 { GString::new() } else { GString::from(self.lod_key_parts(false, false).as_str()) }
     }
 
     /// The pyramid level to draw at, for a camera showing `px_per_cell`
@@ -22630,7 +22631,23 @@ impl WorldGen {
     /// [`Self::lod_cache_key`]'s body with its view switch given:
     /// `deltas_off` for `dl` (`river_delta_off`). Everything else is read from `self`.
     fn lod_key_with(&self, deltas_off: bool) -> String {
+        self.lod_key_parts(deltas_off, true)
+    }
+
+    /// [`Self::lod_key_with`] with the choice of whether the **climate and hydrology stage versions** are read.
+    /// They are for a tile cache (a recompute moves what a tile samples) and not for [`Self::drawing_key`]: a parameter
+    /// write only *marks* those stages (`mark_param_change` moves a version, recomputes nothing), so the version moves
+    /// for the 58 parameters that change no pixel (every `civ.*` switch, most `climate.*`; look-2 check, fault F1) and
+    /// the shell drew the whole map again for each. Every parameter that does change a pixel is a term of its own below
+    /// (`pk`, `lr`, `gg`, `ge`, `rd`, the appearance fingerprint with `lake_balance` and `lake_inflow_fill`).
+    /// Must never be `false` for a key a cache is stored under.
+    fn lod_key_parts(&self, deltas_off: bool, stage_marks: bool) -> String {
         let a = self.appearance();
+        let (v_clim, v_hyd) = if stage_marks {
+            (self.stages.version(PipelineStage::Climate.id(), 0), self.stages.version(PipelineStage::Hydrology.id(), 0))
+        } else {
+            (0, 0)
+        };
         format!(
             // LOD-D4 added four inputs to what a cached `TileFields` is a
             // function of, and the preflight rule is that a cache key is
@@ -22678,8 +22695,8 @@ impl WorldGen {
             "e{};h{};c{};y{};{}x{};s{};w{};n{};u{};km{};a{:016x};cs{:?};pk{};pt{};gl{};ge{};pm{};lr{};gg{};fl{};dl{};rd{}{};vf{:08x};rr{:016x}",
             self.world_epoch,
             self.stages.version(PipelineStage::Height.id(), 0),
-            self.stages.version(PipelineStage::Climate.id(), 0),
-            self.stages.version(PipelineStage::Hydrology.id(), 0),
+            v_clim,
+            v_hyd,
             self.gw,
             self.gh,
             self.sea_level.to_bits(),

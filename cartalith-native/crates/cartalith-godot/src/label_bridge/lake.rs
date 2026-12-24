@@ -532,6 +532,33 @@ mod tests {
         assert_eq!((waits(&b), b.lock_of(&at(&b, 20.0, 6.5))), (vec!["Pond".to_string()], Some((21.0, 6.5))));
     }
 
+    /// Protects: a Reset of a lake label drops the older edit that stands on the very same spot under another name (a build
+    /// before re-edited a label whose name had shifted, so both are stored): it is an older state of what was reset and must
+    /// not come up in its place or wait for ever, while an edit of the same lake from another spot is kept and waits. The
+    /// literal expectations are the stored edits themselves. MUTATIONS: `if same_spot {` in `reset_lake` as `if false {`.
+    #[test]
+    fn a_reset_drops_the_older_edit_of_the_same_spot() {
+        let mut b = LabelBridge::new();
+        run(&mut b, &planet(), false);
+        let k = at(&b, 16.0, 6.5);
+        b.rename_lake(&k, "Mine");
+        let older = |x: f64, name: &str| AutoOverride { label: MapLabel::new(x, 6.5, name), hidden: false, quiet: None };
+        // Another name that a lake of this world can have (`Lakes::is_lake`), so that the key reads as a lake edit.
+        let other = lake_names(8, None).into_iter().find(|n| *n != given(&b, 16.0, 6.5)).unwrap();
+        // The same spot as the label (16.00, 6.50), and a spot elsewhere on the lake (18.00, 6.50), both under that name.
+        let (same, far) = (format!("water|{other}|16.00|6.50"), format!("water|{other}|18.00|6.50"));
+        b.overrides.insert(same.clone(), older(16.0, "Older"));
+        b.overrides.insert(far.clone(), older(18.0, "Elsewhere"));
+        b.settle_lakes();
+        let mut before = waits(&b);
+        before.sort();
+        assert_eq!(before, ["Elsewhere", "Older"], "premise: both are stored and wait behind the typed name");
+        assert!(b.auto_reset(&k));
+        assert_eq!(waits(&b), ["Elsewhere"], "the edit of the same spot is gone, the one from elsewhere waits");
+        assert!(!b.overrides.contains_key(&same), "the same-spot edit is deleted, not hushed");
+        assert_eq!(b.overrides.get(&far).map(|o| o.quiet.is_some()), Some(true), "the other waits quietly");
+    }
+
     /// Protects: the two halves of an older lake, lying whole after a turn, claim the one label: the typed name has it, the
     /// other waits and is listed; an unmoved label takes the new anchor. Reset of the whole holds over later runs and leaves
     /// the other edit waiting. MUTATIONS: `!typed(key, o)` left out of the order; the unmoved label's place kept; `quiet` not set,

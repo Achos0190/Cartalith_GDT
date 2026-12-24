@@ -25,7 +25,13 @@ fn write(d: &ProjectData, path: std::path::PathBuf) {
 fn write_the_damaged_projects() {
     let out = std::path::PathBuf::from(std::env::var_os("DAMAGED_OUT").expect("DAMAGED_OUT names a directory"));
     let src = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/resave_gate/populated_2026-12-21.ctl");
-    let d = read_project(std::fs::File::open(src).unwrap()).unwrap();
+    let mut d = read_project(std::fs::File::open(src).unwrap()).unwrap();
+    // The fixture is a historical record of 2026-12-21 and holds one frozen town drawn by town rules 30. Every bump of
+    // `URBAN_RULES_VERSION` turns that town into "drawn by older rules" in the open report, so a "sound" project made from it
+    // stops being sound the day the version moves (FX-10c did, and the probe went red on a true warning). The frozen towns
+    // are therefore left out of the projects made here: what the probe needs is sound maps, and the build under test lays
+    // every town live. The fixture file itself is not touched. The assert says when the fixture stops carrying the town.
+    assert!(d.document_text.remove("entities/town_layouts.json").is_some(), "the fixture no longer holds frozen towns: this removal is dead");
     let (gw, gh) = (d.save.params.gw, d.save.params.gh);
     let block = |at: usize| (0..64).map(move |k| at + (k / 8) * gw + k % 8);
     let middle = gh / 2 * gw + gw / 2;
