@@ -39,9 +39,16 @@
 //! the smallest tier); the ceiling is a few days' travel. Both are the
 //! designer's judgement, as is the 1.5.
 
-use crate::belief::CIV_RELIGION_COUNT as N;
+use crate::belief::CIV_RELIGION_COUNT;
 use cartalith_jsmath::smoothstep;
 use rayon::prelude::*;
+
+/// Most custom religions the layer tells apart from their base faith. A world that holds more shows the rest as
+/// their base (a labelled judgement: the palette must stay readable, and a roster rarely holds this many).
+pub const MAX_CUSTOM: usize = 8;
+/// Slots of a share vector: the built-in religions (index 0 is "none") and then one per custom religion held by a
+/// nation. The layer's colour of slot `CIV_RELIGION_COUNT + k` is the `k`-th custom religion's own.
+pub const N: usize = CIV_RELIGION_COUNT + MAX_CUSTOM;
 
 /// A settlement's reach is this many times its nearest neighbour's distance.
 pub const REACH_NN_FACTOR: f64 = 1.5;
@@ -52,6 +59,16 @@ pub const REACH_MIN_KM: f64 = 20.0;
 /// continent, whose towns sit in clusters, and would let one outpost wash half
 /// of a small world.)
 pub const REACH_MAX_KM: f64 = 150.0;
+/// Inside a people's claimed land the wash does not stop at the reach: it goes on, from the towns around, with the
+/// nearest and the largest counting most. Weight of a town there is `people / (distance + FILL_D0_KM)^2`.
+pub const FILL_D0_KM: f64 = 40.0;
+/// How many of the nearest towns the claimed-land fill reads.
+pub const FILL_TOWNS: usize = 6;
+/// Strength of the wash far inside claimed land, about a third (owner's coordinator, 2026-12-24).
+pub const FILL_FLOOR: f64 = 0.34;
+/// Distance from the nearest town at which the claimed-land strength has fallen to [`FILL_FLOOR`], km (a labelled
+/// judgement: about a week's travel on the roads).
+pub const FILL_FALL_KM: f64 = 300.0;
 /// Finest lattice step, km. A coarser one is used when the map is so large the
 /// lattice would pass [`LATTICE_MAX_NODES`].
 pub const LATTICE_MIN_KM: f64 = 4.0;
@@ -97,10 +114,11 @@ impl Town {
     }
 }
 
-/// A key (FNV-1a) over what the picture depends on: grid, size, wrap, how many cells are land, and every town's
+/// A key (FNV-1a) over what the picture depends on: grid, size, wrap, how many cells are land and how many claimed,
+/// `extra` (the custom religions' names and colours), and every town's
 /// position, people and shares. Equal keys mean an equal picture; the shell compares keys to know when to redraw
 /// or drop the wash, so an input that moves the picture and is left out here would leave it stale.
-pub fn picture_key(gw: usize, gh: usize, width_km: f64, wrap_x: bool, land_cells: usize, towns: &[Town]) -> u64 {
+pub fn picture_key(gw: usize, gh: usize, width_km: f64, wrap_x: bool, land_cells: usize, claimed_cells: usize, extra: u64, towns: &[Town]) -> u64 {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     let mut put = |v: u64| {
         for b in v.to_le_bytes() {
@@ -112,6 +130,8 @@ pub fn picture_key(gw: usize, gh: usize, width_km: f64, wrap_x: bool, land_cells
     put(width_km.to_bits());
     put(wrap_x as u64);
     put(land_cells as u64);
+    put(claimed_cells as u64);
+    put(extra);
     for t in towns {
         put(t.x_km.to_bits());
         put(t.y_km.to_bits());
@@ -186,8 +206,31 @@ impl Grid {
     }
 }
 
+/// Which land cells are a people's claimed land (`CivData::territory > 0`): inside them the wash goes on past the
+/// towns' reach. Cells are square, `cell_km` a side.
+pub struct Claim {
+    /// Grid width in cells.
+    pub gw: usize,
+    /// Grid height in cells.
+    pub gh: usize,
+    /// Cell side, km.
+    pub cell_km: f64,
+    /// Row-major; `true` where the cell is claimed land.
+    pub mask: Vec<bool>,
+}
+
+impl Claim {
+    /// Whether the point is in claimed land.
+    fn has(&self, x_km: f64, y_km: f64) -> bool {
+        let cx = ((x_km / self.cell_km).floor().max(0.0) as usize).min(self.gw - 1);
+        let cy = ((y_km / self.cell_km).floor().max(0.0) as usize).min(self.gh - 1);
+        self.mask[cy * self.gw + cx]
+    }
+}
+
 /// The settlements, their reaches and the neighbour grid.
 pub struct Model {
+    claim: Option<Claim>,
     towns: Vec<Town>,
     reach: Vec<f64>,
     width_km: f64,
@@ -291,7 +334,15 @@ impl Model {
             .collect();
         let eval_size = reach.iter().cloned().fold(REACH_MIN_KM, f64::max);
         let grid = Grid::new(&pts, eval_size, width_km, height_km, wrap_x);
-        Model { towns, reach, width_km, height_km, wrap: wrap_x, grid }
+        Model { claim: None, towns, reach, width_km, height_km, wrap: wrap_x, grid }
+    }
+
+    /// The same model with claimed land, where the wash goes on (see [`FILL_FLOOR`]). A mask of the wrong size is ignored.
+    pub fn with_claim(mut self, claim: Claim) -> Model {
+        if claim.gw > 0 && claim.gh > 0 && claim.mask.len() == claim.gw * claim.gh {
+            self.claim = Some(claim);
+        }
+        self
     }
 
     /// The settlements kept, in input order minus the dropped ones.
@@ -325,9 +376,31 @@ impl Model {
     }
 
     /// The mixture at `(x_km, y_km)`: towns in reach, weighted by people times
-    /// a smooth kernel that is 1 at the town and 0 at its reach. `None` when no
-    /// town reaches the point.
+    /// a smooth kernel that is 1 at the town and 0 at its reach. In claimed land
+    /// ([`Self::with_claim`]) the towns around it fill in what their reach leaves
+    /// (see [`Self::fill_at`]), so every claimed land cell has an answer. `None`
+    /// when nothing answers.
     pub fn mix_at(&self, x_km: f64, y_km: f64) -> Option<Mix> {
+        let near = self.kernel_mix(x_km, y_km);
+        if !self.claim.as_ref().is_some_and(|c| c.has(x_km, y_km)) {
+            return near;
+        }
+        let Some((fill, d_near)) = self.fill_at(x_km, y_km) else { return near };
+        let fc = FILL_FLOOR + (1.0 - FILL_FLOOR) * (1.0 - smoothstep(0.0, 1.0, d_near / FILL_FALL_KM));
+        Some(match near {
+            None => Mix { shares: fill, coverage: fc },
+            Some(m) => {
+                let mut shares = [0.0; N];
+                for ((o, a), b) in shares.iter_mut().zip(m.shares).zip(fill) {
+                    *o = m.coverage * a + (1.0 - m.coverage) * b;
+                }
+                Mix { shares, coverage: m.coverage.max(fc) }
+            }
+        })
+    }
+
+    /// The towns in reach only (the part of [`Self::mix_at`] that is not claimed-land fill).
+    fn kernel_mix(&self, x_km: f64, y_km: f64) -> Option<Mix> {
         let (bx, by) = self.grid.bucket_of(x_km, y_km);
         let mut acc = [0.0f64; N];
         let (mut sw, mut sk) = (0.0f64, 0.0f64);
@@ -355,6 +428,71 @@ impl Model {
         }
         Some(Mix { shares: acc, coverage: sk.min(1.0) })
     }
+
+    /// The faiths of the [`FILL_TOWNS`] towns nearest a point, weighted by `people / (distance + FILL_D0_KM)^2`,
+    /// with the distance to the nearest. `None` with no town at all.
+    fn fill_at(&self, x_km: f64, y_km: f64) -> Option<([f64; N], f64)> {
+        let (bx, by) = self.grid.bucket_of(x_km, y_km);
+        let min_dim = self.grid.bw.min(self.grid.bh);
+        let r_max = self.grid.nx.max(self.grid.ny) as i64;
+        let mut found: Vec<(f64, u32)> = Vec::with_capacity(32);
+        let mut r = 1i64;
+        loop {
+            found.clear();
+            self.grid.visit(bx, by, r, |j| {
+                let t = &self.towns[j as usize];
+                found.push((dist2(x_km, y_km, t.x_km, t.y_km, self.width_km, self.wrap), j));
+            });
+            found.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+            // Everything outside the square is at least `r * min_dim` away (the point sits inside its bucket).
+            let enough = found.len() >= FILL_TOWNS && found[FILL_TOWNS - 1].0.sqrt() <= r as f64 * min_dim;
+            if enough || r >= r_max {
+                break;
+            }
+            r += 1;
+        }
+        found.truncate(FILL_TOWNS);
+        let d_near = found.first()?.0.sqrt();
+        let mut acc = [0.0f64; N];
+        let mut sw = 0.0;
+        for &(d2, j) in &found {
+            let t = &self.towns[j as usize];
+            let d = d2.sqrt() + FILL_D0_KM;
+            let w = t.people / (d * d);
+            let total: f64 = t.share.iter().sum();
+            for (a, v) in acc.iter_mut().zip(t.share) {
+                *a += w * v / total;
+            }
+            sw += w;
+        }
+        for v in &mut acc {
+            *v /= sw;
+        }
+        Some((acc, d_near))
+    }
+}
+
+/// A town of a nation that holds a custom religion: when the town's leading faith is the custom religion's base, all
+/// of that share moves to the custom religion's own slot (`CIV_RELIGION_COUNT + slot`), so the layer names the
+/// custom religion. What this cannot tell apart: a follower of the base faith from another nation in the same town,
+/// and two nations that hold different custom religions on one base (each town goes by its own nation). Returns
+/// whether it moved.
+pub fn custom_remap(share: &mut [f64; N], base: usize, slot: usize) -> bool {
+    if base >= CIV_RELIGION_COUNT || slot >= MAX_CUSTOM {
+        return false;
+    }
+    let mut lead = 0;
+    for i in 1..CIV_RELIGION_COUNT {
+        if share[i] > share[lead] {
+            lead = i;
+        }
+    }
+    if lead != base || share[base] <= 0.0 {
+        return false;
+    }
+    share[CIV_RELIGION_COUNT + slot] = share[base];
+    share[base] = 0.0;
+    true
 }
 
 /// How many lattice nodes the map gets, `(w, h)`: a function of the map's size
@@ -703,16 +841,82 @@ mod tests {
     fn the_key_follows_the_picture() {
         let t = |p: u32| Town::at_cell(5, 0, p, [1.0; N], 2.0);
         assert_eq!((t(1).x_km, t(1).y_km), (11.0, 1.0));
-        let k = picture_key(10, 10, 100.0, false, 70, &[t(7)]);
-        assert_eq!(k, picture_key(10, 10, 100.0, false, 70, &[t(7)]));
-        assert_ne!(k, picture_key(11, 10, 100.0, false, 70, &[t(7)]), "grid");
-        assert_ne!(k, picture_key(10, 11, 100.0, false, 70, &[t(7)]), "grid height");
-        assert_ne!(k, picture_key(10, 10, 101.0, false, 70, &[t(7)]), "size");
-        assert_ne!(k, picture_key(10, 10, 100.0, true, 70, &[t(7)]), "planet");
-        assert_ne!(k, picture_key(10, 10, 100.0, false, 71, &[t(7)]), "land");
-        assert_ne!(k, picture_key(10, 10, 100.0, false, 70, &[t(8)]), "people");
+        let k = picture_key(10, 10, 100.0, false, 70, 0, 0, &[t(7)]);
+        assert_eq!(k, picture_key(10, 10, 100.0, false, 70, 0, 0, &[t(7)]));
+        assert_ne!(k, picture_key(11, 10, 100.0, false, 70, 0, 0, &[t(7)]), "grid");
+        assert_ne!(k, picture_key(10, 11, 100.0, false, 70, 0, 0, &[t(7)]), "grid height");
+        assert_ne!(k, picture_key(10, 10, 101.0, false, 70, 0, 0, &[t(7)]), "size");
+        assert_ne!(k, picture_key(10, 10, 100.0, true, 70, 0, 0, &[t(7)]), "planet");
+        assert_ne!(k, picture_key(10, 10, 100.0, false, 71, 0, 0, &[t(7)]), "land");
+        assert_ne!(k, picture_key(10, 10, 100.0, false, 70, 0, 0, &[t(8)]), "people");
         let mut moved = t(7);
         moved.share[3] = 0.5;
-        assert_ne!(k, picture_key(10, 10, 100.0, false, 70, &[moved]), "a share");
+        assert_ne!(k, picture_key(10, 10, 100.0, false, 70, 0, 0, &[moved]), "a share");
+        assert_ne!(k, picture_key(10, 10, 100.0, false, 70, 1, 0, &[t(7)]), "claimed land");
+        assert_ne!(k, picture_key(10, 10, 100.0, false, 70, 0, 1, &[t(7)]), "a custom religion's name or colour");
+    }
+
+    fn claim_all(gw: usize, gh: usize, cell_km: f64) -> Claim {
+        Claim { gw, gh, cell_km, mask: vec![true; gw * gh] }
+    }
+
+    /// Protects: inside claimed land every cell has an answer far past the towns' reach, with a strength that falls
+    /// to about a third; outside claimed land the old rule (no answer past the reach) is kept.
+    #[test]
+    fn claimed_land_is_filled_past_the_reach_and_unclaimed_land_is_not() {
+        let towns = vec![town(100.0, 100.0, 500.0, 3)];
+        let open = Model::build(towns.clone(), 2000.0, 400.0, false);
+        let claimed = Model::build(towns.clone(), 2000.0, 400.0, false).with_claim(claim_all(100, 20, 20.0));
+        let far = 100.0 + 1500.0;
+        assert!(open.mix_at(far, 100.0).is_none(), "no claim, no answer");
+        let m = claimed.mix_at(far, 100.0).unwrap();
+        assert_eq!(m.lead(), (3, 1.0));
+        assert!((m.coverage - FILL_FLOOR).abs() < 1e-9, "far fill is the floor: {}", m.coverage);
+        // Close to the town the claim changes nothing: the kernel part is whole.
+        let near = claimed.mix_at(100.0, 100.0).unwrap();
+        assert!((near.coverage - 1.0).abs() < 1e-9);
+        // A half-claimed map: the unclaimed half stays empty.
+        let mut mask = vec![false; 100 * 20];
+        for y in 0..20 {
+            for x in 0..50 {
+                mask[y * 100 + x] = true;
+            }
+        }
+        let half = Model::build(towns, 2000.0, 400.0, false).with_claim(Claim { gw: 100, gh: 20, cell_km: 20.0, mask });
+        assert!(half.mix_at(900.0, 100.0).is_some());
+        assert!(half.mix_at(1500.0, 100.0).is_none());
+    }
+
+    /// Protects: in claimed land the nearest and the largest town count most, and the two blend with no jump at the reach.
+    #[test]
+    fn the_fill_follows_the_nearest_and_largest_and_is_continuous() {
+        let towns = vec![town(100.0, 100.0, 100.0, 2), town(1900.0, 100.0, 100.0, 5)];
+        let m = Model::build(towns, 2000.0, 400.0, false).with_claim(claim_all(100, 20, 20.0));
+        assert_eq!(m.mix_at(600.0, 100.0).unwrap().lead().0, 2, "nearer the first");
+        assert_eq!(m.mix_at(1400.0, 100.0).unwrap().lead().0, 5, "nearer the second");
+        let big = vec![town(100.0, 100.0, 100_000.0, 2), town(1900.0, 100.0, 100.0, 5)];
+        let mb = Model::build(big, 2000.0, 400.0, false).with_claim(claim_all(100, 20, 20.0));
+        assert_eq!(mb.mix_at(1000.0, 100.0).unwrap().lead().0, 2, "the largest counts most at the middle");
+        // Walk across the first town's reach: neither the strength nor the lead share jumps.
+        let r = m.reaches()[0];
+        let (a, b) = (m.mix_at(100.0 + r - 0.5, 100.0).unwrap(), m.mix_at(100.0 + r + 0.5, 100.0).unwrap());
+        assert!((a.coverage - b.coverage).abs() < 0.05, "{} {}", a.coverage, b.coverage);
+        assert!((a.lead().1 - b.lead().1).abs() < 0.05);
+    }
+
+    /// Protects: a custom religion is its own slot where its nation's town leads with the base, and not otherwise.
+    #[test]
+    fn a_custom_religion_takes_the_towns_base_share_only_where_the_base_leads() {
+        let mut sh = [0.0; N];
+        sh[4] = 0.7;
+        sh[2] = 0.3;
+        assert!(custom_remap(&mut sh, 4, 1));
+        assert_eq!((sh[4], sh[CIV_RELIGION_COUNT + 1], sh[2]), (0.0, 0.7, 0.3));
+        let mut other = [0.0; N];
+        other[2] = 0.7;
+        other[4] = 0.3;
+        assert!(!custom_remap(&mut other, 4, 1), "the base is not the leader");
+        assert_eq!(other[4], 0.3);
+        assert!(!custom_remap(&mut [0.0; N], 4, MAX_CUSTOM), "no slot");
     }
 }

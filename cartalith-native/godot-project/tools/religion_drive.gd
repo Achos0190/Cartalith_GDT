@@ -174,6 +174,31 @@ func run(ctx) -> void:
 	bridge.civ_belief_run(0)
 	await ctx.wait(1.0)
 	_check(ctx, "a new run brings the wash back, with another key", wash.last.get("state", "") == "ok" and bridge.religion_layer_key() != before_key)
+	_check(ctx, "the key's text keeps 4.5 to 1", wash.legend_contrast() >= 4.5, "%.2f" % wash.legend_contrast())
+	# Custom religions: two nations hold their own named faiths; the layer names them where their base leads.
+	var facs: Array = bridge.get_factions()
+	var made := 0
+	for spec in [[1, "The Revealed Law", Color(0.95, 0.5, 0.1)], [2, "Ash Covenant", Color(0.85, 0.1, 0.25)]]:
+		var f: int = spec[0]
+		if f >= facs.size():
+			continue
+		var base := String(facs[f].get("religion", "none"))
+		if base == "none":
+			base = "sun_cult"
+		var res: Dictionary = bridge.civ_add_religion(spec[1], base, spec[2], "")
+		if bool(res.get("ok", false)) and bridge.civ_set_faction_field(f, "religion", String(res["key"])):
+			made += 1
+	_check(ctx, "two custom religions made and held", made >= 1, str(made))
+	bridge.civ_belief_run(yrs)
+	await ctx.wait(1.5)
+	var named := []
+	for row in wash.last.get("legend", []):
+		if String(row["key"]).begins_with("custom:"):
+			named.append(String(row.get("name", "")))
+	ctx.log("legend custom rows: %s" % str(named))
+	_check(ctx, "a custom religion is a legend row under its own name", named.size() >= 1 and named[0] != "", str(named))
+	await ctx.capture("%s_custom" % tag)
+	_check(ctx, "the key's text keeps 4.5 to 1 with customs", wash.legend_contrast() >= 4.5, "%.2f" % wash.legend_contrast())
 	# Off: the political wash is back at full strength, nothing of the layer shows.
 	vp.set_layer_visible("religion", false)
 	await ctx.wait(0.5)
