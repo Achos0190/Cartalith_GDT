@@ -40,11 +40,11 @@ impl WorldGen {
         let Some(civ) = self.civ.as_ref() else { return Vec::new() };
         let mut out: Vec<(u32, String, [f32; 3], usize)> = Vec::new();
         for e in civ.faction_roster.0.iter() {
-            if let ReligionChoice::Custom(d) = civ.religions.choice(&e.religion) {
-                if !out.iter().any(|c| c.0 == d.id) {
-                    let c = d.colour;
-                    out.push((d.id, d.name.clone(), [c.0 as f32 / 255.0, c.1 as f32 / 255.0, c.2 as f32 / 255.0], religion_index(&d.base_key).unwrap_or(0)));
-                }
+            if let ReligionChoice::Custom(d) = civ.religions.choice(&e.religion)
+                && !out.iter().any(|c| c.0 == d.id)
+            {
+                let c = d.colour;
+                out.push((d.id, d.name.clone(), [c.0 as f32 / 255.0, c.1 as f32 / 255.0, c.2 as f32 / 255.0], religion_index(&d.base_key).unwrap_or(0)));
             }
         }
         out.sort_by_key(|c| c.0);

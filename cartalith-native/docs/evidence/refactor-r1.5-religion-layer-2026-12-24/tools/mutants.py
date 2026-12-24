@@ -1,4 +1,4 @@
-"""Literal mutants of belief_map.rs: each must turn a test red. Restores the file in `finally`."""
+"""Literal mutants of belief_map.rs: each must turn a test red. Restores the file in `finally`. Arguments: only the mutants whose text holds one of them."""
 import subprocess, sys, os
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../.."))
 F = os.path.join(ROOT, "cartalith-native/crates/cartalith-civ/src/belief_map.rs")
@@ -18,11 +18,20 @@ M = [
  ("if has_second { 1.0 - smoothstep", "if true { 1.0 - smoothstep"),
  ("Some(Mix { shares: acc, coverage: sk.min(1.0) })", "Some(Mix { shares: acc, coverage: 1.0 })"),
  ("if sw <= 0.0 {\n            return None;", "if sw < 0.0 {\n            return None;"),
+ ("pub const FILL_FLOOR: f64 = 0.34;", "pub const FILL_FLOOR: f64 = 0.5;"),
+ ("let w = t.people / (d * d);", "let w = 1.0 / (d * d);"),
+ ("if lead != base || share[base] <= 0.0 {", "if share[base] <= 0.0 {"),
+ ("*o = m.coverage * a + (1.0 - m.coverage) * b;", "*o = a;"),
+ ("        self.mask[cy * self.gw + cx]\n", "        true\n"),
+ ("let fc = FILL_FLOOR + (1.0 - FILL_FLOOR) *", "let fc = FILL_FLOOR + 0.0 *"),
+ ("found.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));", "found.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));"),
 ]
 orig = open(F, encoding="utf-8", newline="").read()
 bad = 0
 try:
     for a, b in M:
+        if sys.argv[1:] and not any(o in a for o in sys.argv[1:]):
+            continue
         a2 = a.replace("\n", "\r\n") if "\r\n" in orig else a
         assert orig.count(a2) == 1, ("not once", a)
         open(F, "w", encoding="utf-8", newline="").write(orig.replace(a2, b.replace("\n", "\r\n") if "\r\n" in orig else b))

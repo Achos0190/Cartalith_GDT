@@ -118,6 +118,7 @@ impl Town {
 /// `extra` (the custom religions' names and colours), and every town's
 /// position, people and shares. Equal keys mean an equal picture; the shell compares keys to know when to redraw
 /// or drop the wash, so an input that moves the picture and is left out here would leave it stale.
+#[allow(clippy::too_many_arguments)] // one flat key over eight inputs: a struct would only rename them
 pub fn picture_key(gw: usize, gh: usize, width_km: f64, wrap_x: bool, land_cells: usize, claimed_cells: usize, extra: u64, towns: &[Town]) -> u64 {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     let mut put = |v: u64| {
@@ -871,7 +872,7 @@ mod tests {
         assert!(open.mix_at(far, 100.0).is_none(), "no claim, no answer");
         let m = claimed.mix_at(far, 100.0).unwrap();
         assert_eq!(m.lead(), (3, 1.0));
-        assert!((m.coverage - FILL_FLOOR).abs() < 1e-9, "far fill is the floor: {}", m.coverage);
+        assert!((m.coverage - 0.34).abs() < 1e-9, "far fill is about a third: {}", m.coverage);
         // Close to the town the claim changes nothing: the kernel part is whole.
         let near = claimed.mix_at(100.0, 100.0).unwrap();
         assert!((near.coverage - 1.0).abs() < 1e-9);
@@ -918,5 +919,27 @@ mod tests {
         assert!(!custom_remap(&mut other, 4, 1), "the base is not the leader");
         assert_eq!(other[4], 0.3);
         assert!(!custom_remap(&mut [0.0; N], 4, MAX_CUSTOM), "no slot");
+    }
+
+    /// Protects: the claimed-land strength falls with the distance to the nearest town (literal values: 200 km
+    /// gives 0.34 + 0.66 * (1 - smoothstep(2/3)) = 0.511), the nearest of many towns sets it, the people weight
+    /// favours the larger of two equally near towns, and the fill blends in with the kernel's own mix.
+    #[test]
+    fn the_fill_strength_weight_and_blend_are_as_written() {
+        // Eight towns 100 km apart along a line, alternating faiths 2 and 5; the last (x = 800) is faith 5.
+        let line: Vec<Town> = (0..8).map(|i| town(100.0 + 100.0 * i as f64, 100.0, 100.0, if i % 2 == 0 { 2 } else { 5 })).collect();
+        let m = Model::build(line, 2000.0, 400.0, false).with_claim(claim_all(100, 20, 20.0));
+        let far = m.mix_at(800.0 + 200.0, 100.0).unwrap(); // 200 km past the last town, outside its 150 km reach
+        assert!((far.coverage - 0.511).abs() < 0.01, "{}", far.coverage);
+        assert_eq!(far.lead().0, 5);
+        // Two equally near towns, the bigger one wins the fill.
+        let two = vec![town(500.0, 100.0, 100.0, 2), town(1500.0, 100.0, 900.0, 5)];
+        let m2 = Model::build(two, 2000.0, 400.0, false).with_claim(claim_all(100, 20, 20.0));
+        assert_eq!(m2.mix_at(1000.0, 100.0).unwrap().lead().0, 5, "people weigh in");
+        // Where the kernel covers about half, the fill brings in the faith of a far town too.
+        let m3 = Model::build(vec![town(100.0, 100.0, 100.0, 2), town(1900.0, 100.0, 100.0, 5)], 2000.0, 400.0, false).with_claim(claim_all(100, 20, 20.0));
+        let mid = m3.mix_at(100.0 + 0.541 * m3.reaches()[0], 100.0).unwrap();
+        assert_eq!(mid.lead().0, 2);
+        assert!(mid.shares[5] > 0.0, "a share from the fill");
     }
 }
