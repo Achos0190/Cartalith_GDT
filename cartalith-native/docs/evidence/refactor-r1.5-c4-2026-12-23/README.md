@@ -85,7 +85,9 @@ times: 3 200 km 0.95 and 0.95 times, 800 km 1.02 and 1.00, planet 1.02 and 1.02.
 
 ## 8. Gates, switch off
 
-GATES
+`gates.txt`, against `refactor-r1.5-merge10-2026-12-23/README.md`: **every value equal**: GT-bench CPU, GPU and planet, GT-lod, GT-export, GT-info, GT-world (1 918 lines, the 7 new ones are the switch itself), GT-coast (90), both baselines
+(7 and 5 passed). 5 301 tests of terrain, engine, civ and godot, none failed, layering with no pin raised. GT-trace: the graph 15, the recorded worlds 5, no record changed. Clippy: nothing on the added lines.
+The runs were made on `2aae764b5`; since then only comments changed.
 
 Mutants: 21 of 21 killed (`tools/mutants.py`; three survived the first round and got tests). Not run: the full suite (as asked), a window, a device, timing in alternation.
 

@@ -1,0 +1,23 @@
+killed: less wear
+killed: more wear
+killed: one rock for all
+killed: one bed only
+killed: the wear is not told between rounds
+killed: worn to the sea
+killed: no floor
+killed: the belts wear
+killed: the sea wears
+killed: no rise
+SURVIVED: the rise not shared by the country alone
+SURVIVED: the rise steps at the belt
+killed: the cut kept back
+killed: the columns not searched
+killed: the date line a wall
+killed: the rise stops at the date line
+killed: a window one cell short
+SURVIVED: near in cells
+killed: the switch not wired
+killed: always on
+killed: the cut not handed on
+18 of 21 killed
+The three survivors after the tests got their cases: killed, all three.
