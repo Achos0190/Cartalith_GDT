@@ -3405,6 +3405,20 @@ func _style_window_chrome() -> void:
 		th.set_color("font_selected_color", type_name, DccTheme.c("accent"))
 		th.set_color("font_unselected_color", type_name, DccTheme.c("text_dim"))
 		th.set_color("font_hovered_color", type_name, DccTheme.c("text_bright"))
+	## **Text fields no widget styled**, from tokens like everything above (owner, 2026-12-24; `_nwlook_probe.gd`'s census): selected
+	## text in a bare LineEdit was Godot's `#ffffff` on the accent wash (1.7 : 1 in the light colours), a placeholder or a read-only
+	## value 2.3 to 2.9 : 1, and a bare TextEdit (Generation info) Godot's stock grey with `#dfdfdf` ink. The widgets that style
+	## their own fields (`DccWidgets.well()`, `style_spin()`) override all of it per control.
+	for type_name in ["LineEdit", "TextEdit"]:
+		th.set_color("font_selected_color", type_name, DccTheme.c("text_bright"))
+		th.set_color("font_placeholder_color", type_name, DccTheme.quiet_ink())
+	th.set_color("font_uneditable_color", "LineEdit", DccTheme.quiet_ink())
+	th.set_color("font_readonly_color", "TextEdit", DccTheme.quiet_ink())
+	th.set_color("font_color", "TextEdit", DccTheme.c("text_bright"))
+	th.set_color("caret_color", "TextEdit", DccTheme.c("accent"))
+	th.set_color("selection_color", "TextEdit", Color(DccTheme.c("accent"), 0.30))
+	for st in ["normal", "focus", "read_only"]:
+		th.set_stylebox(st, "TextEdit", DccTheme.field_box(st, 8, 6))
 	th.set_stylebox("panel", "TabContainer", DccTheme.panel("panel", {"top": 1}))
 	th.set_stylebox("tabbar_background", "TabContainer", DccTheme.empty())
 	_bulk_theme_edit(th)

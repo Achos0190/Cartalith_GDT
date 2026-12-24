@@ -1381,8 +1381,8 @@ static func style_spin(sb: SpinBox) -> void:
 		for state in ["normal", "focus", "read_only"]:
 			le.add_theme_stylebox_override(state, DccTheme.field_box(state, spin_x, spin_y))
 		le.add_theme_color_override("font_color", DccTheme.c("text_bright"))
-		le.add_theme_color_override("font_uneditable_color", DccTheme.c("text_ghost"))
-		le.add_theme_color_override("font_placeholder_color", DccTheme.c("text_faint"))
+		le.add_theme_color_override("font_uneditable_color", DccTheme.quiet_ink())
+		le.add_theme_color_override("font_placeholder_color", DccTheme.quiet_ink())
 		le.add_theme_color_override("caret_color", DccTheme.c("accent"))
 		le.add_theme_color_override("font_selected_color",
 			DccTheme.c("text_bright")))
@@ -4021,8 +4021,6 @@ static func well(le: Control, px: int = 9, py: int = 4, accent: bool = false) ->
 	le.add_theme_font_override("font", DccTheme.mono(0))
 	le.add_theme_font_size_override("font_size", DccTheme.FS_TINY)
 	le.add_theme_color_override("font_color", DccTheme.c("text_bright"))
-	le.add_theme_color_override("font_placeholder_color", DccTheme.c("text_ghost"))
-	le.add_theme_color_override("font_uneditable_color", DccTheme.c("text_ghost"))
 	le.add_theme_color_override("caret_color", DccTheme.c("accent"))
 	## **Selected text, and the eighth colour item.** `selection_color` comes
 	## from `dark_theme.tres` as `accent` at `a=0.35` and does follow the
@@ -4037,7 +4035,11 @@ static func well(le: Control, px: int = 9, py: int = 4, accent: bool = false) ->
 	## the ink that already reads on this ground keeps reading on a wash of it.
 	_palette_watch(le, func() -> void:
 		le.add_theme_color_override("font_selected_color",
-			DccTheme.c("text_bright")))
+			DccTheme.c("text_bright"))
+		## The placeholder and the read-only value at 4.5 : 1 (`DccTheme.quiet_ink()`): a derived ink, so painted here and not
+		## remapped.
+		le.add_theme_color_override("font_placeholder_color", DccTheme.quiet_ink())
+		le.add_theme_color_override("font_uneditable_color", DccTheme.quiet_ink()))
 
 ## Borderless, ghost -- the only place in a window a button carries no outline.
 static func text_button(parent: Control, text: String, on_press: Callable) -> Button:

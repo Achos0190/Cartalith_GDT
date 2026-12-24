@@ -181,6 +181,16 @@ func _leg_flip() -> void:
 			var want := dark[k] as Color
 			## A clear colour draws nothing: its RGB is no one's business.
 			if want.a < 0.01: continue
+			## A quiet ink is derived (`DccTheme.quiet_ink()`), not a token: whatever token it equals in one palette it is no token's in
+			## the other, so it is held to the derivation (and to 4.5 : 1 by `_nwlook_probe.gd`'s census).
+			if String(k).get_slice("|", 1).ends_with("placeholder_color") or String(k).get_slice("|", 1).ends_with("uneditable_color") \
+					or String(k).get_slice("|", 1).ends_with("readonly_color") or String(k).ends_with("/font_readonly_color") \
+					or String(k).ends_with("/font_placeholder_color") or String(k).ends_with("/font_uneditable_color"):
+				checked += 1
+				if not (now[k] as Color).is_equal_approx(DccTheme.quiet_ink()):
+					bad += 1
+					_sig(sigs, k, "quiet ink is %s, should be %s" % [_hex(now[k]), _hex(DccTheme.quiet_ink())])
+				continue
 			if st[1]:
 				var exp := _expect(want, st[2], st[3])
 				if exp.is_empty():
