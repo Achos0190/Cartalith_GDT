@@ -3,7 +3,7 @@
 //! # What
 //!
 //! [`wear`] takes the hills of all land outside a drawn belt's zones down towards the low ground beside them, each cell at the rate of
-//! the rock it shows, and lets the land rise again under what its district lost. Beside a belt both fade out, so no wall stands along its edge.
+//! the rock it shows, and lets the land rise again under what its district lost. Beside a belt and the sea both fade out, so no wall stands along the edge.
 //!
 //! # Why
 //!
@@ -29,14 +29,15 @@ use crate::geology::{beds::Erosion, m_to_norm};
 use cartalith_jsmath::js_exp;
 
 /// How far the country has worn: the exponent of a hill of rock with the belts' mean erodibility (`beds::KAPPA_REF`, a sandstone). A hill keeps `e^(-WEAR f)`
-/// of its height over the low ground beside it, `f` the rock's erodibility over that mean. **Fitted**, see the README's section 4: ten worlds with
-/// the switches of `params::defaults`.
-pub const WEAR: f64 = 0.3;
+/// of its height over the low ground beside it, `f` the rock's erodibility over that mean. **Fitted**, see the README's section 4: with the
+/// switches of `params::defaults`, the strongest that keeps the land's middle height within 2 % at 2 048 cells.
+pub const WEAR: f64 = 0.2;
 /// How far the low ground a hill wears down to may lie, km: Ahnert's relief is measured over squares of 20 km (from memory, not looked up), so 10 to each side.
 pub const NEAR_KM: f64 = 10.0;
-/// The same in cells at least, where the grid is coarser than that (a planet's cells are 20 km): judgement, the fewest that hold a hill and its valley.
-pub const NEAR_CELLS: f64 = 3.0;
-/// How far from a belt the wear and the rise reach their full measure, and from the sea the rise, in cells at least: [`FADE_KM`] is under one cell of a planet. Judgement,
+/// The same in cells at least, where the grid is coarser than that (a planet's cells are 20 km): judgement, the least there is. With 3 a
+/// planet's hills wore towards ground 120 km off, whole uplands by hundreds of metres.
+pub const NEAR_CELLS: f64 = 1.0;
+/// How far from a belt or the sea the wear and the rise reach their full measure, in cells at least: [`FADE_KM`] is under one cell of a planet. Judgement,
 /// the fewest that make a slope and not a step.
 pub const FADE_CELLS: f64 = 3.0;
 /// The share of its district's loss the land rises again by: the crust's density over the mantle's, 2.7 / 3.3 = 0.82 (textbook densities, not looked up); the reference's
@@ -111,8 +112,8 @@ fn low_ground(field: &[f32], c: &Country) -> Vec<f32> {
 /// **Wears the country** (module doc). `cut` is what the belt's own erosion cut so far, field units; the wear is added to it, so the bed the map shows
 /// is the one it reached. The rise is not: the beds rise with the land, by [`REBOUND`] of what their district lost, a smooth swell [`REBOUND_KM`] wide shared by the country alone.
 ///
-/// **Towards a belt both fade to nothing over one distance**, so the belt stands as it did and its foot meets it (the first form faded the rise alone and left a wall of 33 to 44 m:
-/// `refactor-r1.5-c4-verify-2026-12-24`, fault 1). Towards the sea only the rise does: hills wear down to a coast, and a coast is not lifted off it.
+/// **Towards a belt and the sea both fade to nothing over one distance**, so the belt and the coast stand as they did and the country meets them (the first form faded the rise alone
+/// and left a wall of 33 to 44 m along the belts: `refactor-r1.5-c4-verify-2026-12-24`, fault 1).
 pub fn wear(field: &mut [f32], cut: &mut [f32], rock: &Erosion, c: &Country) {
     let open: Vec<u32> = (0..field.len()).filter(|&i| f64::from(field[i]) >= c.sea && c.zone[i] == crate::belt::zone::NONE).map(|i| i as u32).collect();
     if open.is_empty() {
@@ -121,8 +122,7 @@ pub fn wear(field: &mut [f32], cut: &mut [f32], rock: &Erosion, c: &Country) {
     let low = low_ground(field, c);
     let floor = c.sea + m_to_norm(c.floor_m, c.sea, c.peak_m);
     let reach = FADE_KM.max(FADE_CELLS * c.cell_km);
-    let belt = fall(c.gw, c.gh, c.world, c.cell_km, reach, |i| c.zone[i] != crate::belt::zone::NONE);
-    let shore = fall(c.gw, c.gh, c.world, c.cell_km, reach, |i| f64::from(field[i]) < c.sea);
+    let edge = fall(c.gw, c.gh, c.world, c.cell_km, reach, |i| c.zone[i] != crate::belt::zone::NONE || f64::from(field[i]) < c.sea);
     let mut gone: Vec<f64> = cut.iter().map(|&v| f64::from(v)).collect();
     let mut lost = vec![0f32; field.len()];
     let (mut f, mut ln_f) = (vec![0.0; field.len()], vec![0.0; field.len()]);
@@ -132,7 +132,7 @@ pub fn wear(field: &mut [f32], cut: &mut [f32], rock: &Erosion, c: &Country) {
             let i = i as usize;
             let h = f64::from(field[i]);
             let base = f64::from(low[i]).max(floor);
-            let d = (h - base).max(0.0) * (1.0 - js_exp(-WEAR * (1.0 - belt[i]) * f[i] / ROUNDS as f64));
+            let d = (h - base).max(0.0) * (1.0 - js_exp(-WEAR * (1.0 - edge[i]) * f[i] / ROUNDS as f64));
             field[i] = (h - d) as f32;
             lost[i] += d as f32;
             gone[i] += d;
@@ -144,10 +144,13 @@ pub fn wear(field: &mut [f32], cut: &mut [f32], rock: &Erosion, c: &Country) {
     open.iter().map(|&i| i as usize).filter(|&i| !rim(i)).for_each(|i| (country[i], load[i]) = (1.0, lost[i]));
     let spread = |v: &[f32]| crate::gauss_blur(v, REBOUND_KM / c.cell_km, c.gw, c.gh, c.world);
     let (loss, share) = (spread(&load), spread(&country));
-    for &i in &open {
-        let i = i as usize;
-        let up = REBOUND * f64::from(loss[i]) / f64::from(share[i]).max(1e-6) * (1.0 - belt[i]) * (1.0 - shore[i]);
-        field[i] += up as f32;
+    let swell = |i: usize| f64::from(loss[i]) / f64::from(share[i]).max(1e-6) * (1.0 - edge[i]);
+    // The fade takes some of the swell away; what it takes rises further inland, so that the whole country gets its share and no more.
+    let (worn, risen) = open.iter().fold((0.0, 0.0), |(w, r), &i| (w + f64::from(lost[i as usize]), r + swell(i as usize)));
+    if risen > 0.0 {
+        for &i in &open {
+            field[i as usize] += (REBOUND * worn / risen * swell(i as usize)) as f32;
+        }
     }
     cut.iter_mut().zip(&lost).for_each(|(c, &l)| *c += l);
 }
@@ -211,8 +214,8 @@ mod tests {
         (v.1 - v.0) * MPU
     }
 
-    /// Protects: what the step is for. The same hills over granite and over shale: a hill keeps `e^(-0.3 f)` of its height, `f` the rock's erodibility over 0.8
-    /// (granite 0.30, shale 2.5), so 179 of 200 m on granite and 78 on shale, whose ground ends the lower (within 8 m: the rise leans a little across the
+    /// Protects: what the step is for. The same hills over granite and over shale: a hill keeps `e^(-0.2 f)` of its height, `f` the rock's erodibility over 0.8
+    /// (granite 0.30, shale 2.5), so 186 of 200 m on granite and 107 on shale, whose ground ends the lower (within 8 m: the rise leans a little across the
     /// map). A bed is worn at its own rate only as far as it goes: 20 m
     /// of shale over granite keep more than shale alone and less than granite. The district gets back four fifths of what it lost.
     #[test]
@@ -222,13 +225,13 @@ mod tests {
         let zones = vec![zone::NONE; gw * gh];
         let (f, cut) = worn((gw, gh), 2.0, false, &before, &zones, &|i| if i % gw < 60 { (Rock::Granite, None) } else { (Rock::Shale, None) });
         let (hard, soft) = (relief(&f, gw, 20..40), relief(&f, gw, 80..100));
-        assert!((hard - 179.0).abs() < 8.0 && (soft - 78.0).abs() < 8.0, "granite kept {hard:.0} m, shale {soft:.0}");
+        assert!((hard - 186.0).abs() < 8.0 && (soft - 107.0).abs() < 8.0, "granite kept {hard:.0} m, shale {soft:.0}");
         let mean = |x: std::ops::Range<usize>| (20..40).flat_map(|y| x.clone().map(move |x| y * gw + x)).map(|i| f64::from(f[i]) * MPU).sum::<f64>() / 400.0;
         assert!(mean(36..56) - mean(64..84) > 25.0, "the hard side stands over the soft one: {:.0} m", mean(36..56) - mean(64..84));
         let sum = |v: &[f32]| v.iter().map(|&h| f64::from(h) * MPU).sum::<f64>() / v.len() as f64;
         assert!(cut.iter().all(|&c| c >= 0.0) && sum(&cut) > 25.0, "the wear is told: {:.0} m", sum(&cut));
         let back = 1.0 - (sum(&before) - sum(&f)) / sum(&cut);
-        assert!((back - 0.8).abs() < 0.03, "{back:.2} of the loss comes back");
+        assert!((back - 0.8).abs() < 0.01, "{back:.2} of the loss comes back");
         let (thin, _) = worn((gw, gh), 2.0, false, &before, &zones, &|_| (Rock::Shale, Some((Rock::Granite, 20.0))));
         let thin = relief(&thin, gw, 20..40);
         assert!(soft + 40.0 < thin && thin < hard - 5.0, "20 m of shale on granite: {thin:.0} m");
