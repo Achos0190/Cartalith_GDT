@@ -112,6 +112,7 @@ mod campaign_bridge;
 mod civ_military_bridge;
 mod civ_roster_bridge;
 mod civ_religion_bridge;
+mod religion_layer_bridge;
 mod civ_tools_bridge;
 mod city_state_bridge;
 mod conflict_bridge;

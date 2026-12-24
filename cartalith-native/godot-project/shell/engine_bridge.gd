@@ -6786,7 +6786,44 @@ func civ_belief_run(years: int) -> Dictionary:
 		return {}
 	if not _has("civ_belief_run"):
 		return {}
-	return world_gen.civ_belief_run(years)
+	var r: Dictionary = world_gen.civ_belief_run(years)
+	## The religion layer's legend names the years a run spread over, and the engine does not store them (a save change
+	## the layer was told not to make). So they are counted here, against the key of what the run left: a re-seed starts
+	## again from the years it was asked, any other run adds, and a layer whose key differs (an opened project, an edit)
+	## has no count, which the legend then does not claim (`belief_years_known`).
+	if not r.is_empty() and _has("religion_layer_key"):
+		_belief_years = (0 if bool(r.get("seeded", false)) else _belief_years) + int(r.get("years", 0))
+		_belief_years_key = String(world_gen.religion_layer_key())
+	return r
+
+## Years of spread behind the layer as it stands, counted from the runs this session made (`civ_belief_run` above), or -1
+## when it was not made by them (an opened project, a world changed since): never a guess.
+func belief_years_known() -> int:
+	if _belief_years_key == "" or not _has("religion_layer_key") or String(world_gen.religion_layer_key()) != _belief_years_key:
+		return -1
+	return _belief_years
+
+var _belief_years := 0
+var _belief_years_key := ""
+
+## The religion layer's key (`WorldGen.religion_layer_key`): empty when no run fits the world; changes whenever the picture would.
+func religion_layer_key() -> String:
+	if generating or not _has("religion_layer_key"):
+		return ""
+	return String(world_gen.religion_layer_key())
+
+## The religion wash's textures and legend (`WorldGen.build_religion_layer`): `{state}` and, with "ok", the rest. `{}` while
+## generating or without the binding.
+func build_religion_layer(palette: PackedColorArray) -> Dictionary:
+	if generating or not _has("build_religion_layer"):
+		return {}
+	return world_gen.build_religion_layer(palette)
+
+## What the religion layer says at a grid position (`WorldGen.religion_at`). `{}` while generating or without the binding.
+func religion_at(gx: float, gy: float) -> Dictionary:
+	if generating or not _has("religion_at"):
+		return {}
+	return world_gen.religion_at(gx, gy)
 
 ## Whether the loaded native library can run the diffusion at all, asked
 ## **without** running it.

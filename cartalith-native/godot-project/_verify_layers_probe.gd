@@ -31,10 +31,16 @@ func _initialize() -> void:
 	# a raw TextureRect defaults visible=true, so match the real node here.
 	vp.territory_view.visible = false
 	vp.province_view.visible = false
+	# The faiths layer (Ruling LC item 56) lives in a node that `_ready` makes; this probe never enters the tree, so a
+	# two-line stand-in answers `shown` and `set_shown` -- the only two things the layer list asks of it.
+	var stub := GDScript.new()
+	stub.source_code = "extends Node\nvar shown := false\nfunc set_shown(on: bool) -> void:\n\tshown = on\n"
+	stub.reload()
+	vp._religion = stub.new()
 	app.viewport = vp
 	ws.app = app
 
-	# Build the LIVE_LAYERS checkboxes (10 as of the Conflict row, Ruling AW;
+	# Build the LIVE_LAYERS checkboxes (11 as of the Faiths row, Ruling LC item 56; 10 at the Conflict row, Ruling AW;
 	# was 9) EXACTLY as cartography_workspace.gd's two loops do -- same
 	# DccWidgets.toggle call, same seed, same callback -- and record every
 	# write-back the callback would make.
