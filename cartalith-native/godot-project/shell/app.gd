@@ -2012,6 +2012,7 @@ func _ready() -> void:
 	## owned the engine ends -- a generate/import (`generation_finished`, success or not) or a
 	## landmark pass / viewshed refine -- so every listener sees the new world.
 	bridge.generation_finished.connect(func(_ok: bool): _flush_deferred_arm.call_deferred())
+	bridge.generation_finished.connect(_rules_after_run)
 	## CQ-2: a chip's greyed/live state is read from the menus' built state, which a new world
 	## changes (Save, Export...), so re-derive the chips after a load or a generate. Deferred,
 	## so no listener of the same signal sees a half-updated cluster. Null on the phone (no bar).
@@ -5590,7 +5591,7 @@ func _after_run(ok: bool) -> void:
 	_bookmarks_to_rows()
 	_waiting_after_labels = false
 	if bridge.regenerate_held():   # the waiting list ended with the world (`RightDock`, on `world_loaded`)
-		RegenerateCards.failed(self, bridge.regenerate_again)
+		RegenerateCards.failed(self, _generate_again)
 		return
 	if not ok or not bridge.last_run_kept:
 		if ok:
@@ -6976,7 +6977,7 @@ func _answer_bank_offer(key: String, yes: bool, keys: PackedStringArray = Packed
 
 ## The answer of the question before Generate, just before the run: keeps which boxes were left unticked (`left`, by id) in
 ## the project, then writes the rules of the others as one undo step. `false` when that failed; then nothing is written
-## and the run must not start.
+## and the run must not start. `_rules_after_run` takes all of it back when the run is refused or fails.
 func take_rules(left: PackedStringArray) -> bool:
 	var rules := bridge.rules_question()
 	if rules.is_empty():
@@ -6985,15 +6986,54 @@ func take_rules(left: PackedStringArray) -> bool:
 	for r in rules:
 		if not left.has(String(r["id"])):
 			keys.append_array(r["keys"])
+	var dirty: bool = bridge.world_dirty
 	bridge.rules_answer(left)
-	return keys.is_empty() or _write_rules(keys, RULES_UNDO_LABEL)
+	if not keys.is_empty() and not _write_rules(keys, RULES_UNDO_LABEL):
+		bridge.rules_answer_undo()
+		return false
+	_rules_taken = {"group": 0 if keys.is_empty() else undo_groups.undo_top_id(), "dirty": dirty}
+	return true
+
+## The answer the run under way was given (`take_rules`): its undo group (0: nothing was ticked) and whether the project had
+## unsaved changes before. `{}` when no rule was asked about.
+var _rules_taken := {}
+
+## A run that was refused or failed leaves the project's settings and its answer as they were, so the question comes again; one
+## that worked keeps them.
+func _rules_after_run(ok: bool) -> void:
+	var taken := _rules_taken
+	_rules_taken = {}
+	if taken.is_empty():
+		return
+	var id := int(taken["group"])
+	if ok:
+		undo_groups.held_param_moved(id, "peak_m")
+		return
+	if id != 0 and not undo_groups.take_back(id):
+		push_error("Cartalith: the new rules of a run that failed could not be taken back.")
+		return
+	bridge.rules_answer_undo()
+	bridge.world_dirty = bool(taken["dirty"])
+
+## The last run once more after it failed (`EngineBridge.regenerate_again`), with the question about newer rules when the
+## project still has older ones: the failed run left them as they were.
+func _generate_again() -> void:
+	var rules := bridge.rules_question(bridge.last_request)
+	if rules.is_empty():
+		bridge.regenerate_again()
+		return
+	RegenerateCards.ask(self, {"ok": true, "kept": [], "lost": []}, rules, func(left) -> void:
+		if take_rules(left):
+			bridge.regenerate_again())
 
 ## Writes today's default (`get_param_info`'s `default`) for each of `keys` through the grouped undo (`undo_group.gd`), so
 ## all of it is ONE Edit ▸ Undo step called `label`. `false`, with the reason in the status bar and nothing changed, when a
 ## write is refused.
 func _write_rules(keys: PackedStringArray, label: String) -> bool:
-	var why: String = undo_groups.begin(label, maxi(keys.size(), undo_groups.MAX_MEMBERS))
+	var why: String = undo_groups.begin(label, maxi(keys.size() + 1, undo_groups.MAX_MEMBERS))   # + 1: `peak_m`, below
 	if why == "":
+		if keys.has("peak_auto"):
+			undo_groups.hold_param("peak_m")   # first: writing it ends `peak_auto` (`WorldGen.set_params`)
 		for k in keys:
 			var info: Dictionary = bridge.param_info(k)
 			if not info.has("default") or not undo_groups.write_param(k, info["default"]):
@@ -7160,7 +7200,7 @@ func confirm_unsaved_world(prompt_title: String, question: String,
 		discard_text: String, save_text: String, then: Callable) -> AcceptDialog:
 	## FX-08b: after a failed run there is no world to save, only the user's work, waiting. The third answer brings it back.
 	if bridge.regenerate_held():
-		return RegenerateCards.waiting_work(self, prompt_title, question, discard_text, then, bridge.regenerate_again)
+		return RegenerateCards.waiting_work(self, prompt_title, question, discard_text, then, _generate_again)
 	var body := "This world has unsaved changes." if bridge.world_dirty \
 		else "Tool edits made since the last save are not tracked, so save if in doubt."
 	var card := DccWidgets.modal_card(self, prompt_title, DccWidgets.MODAL_CONFIRM)

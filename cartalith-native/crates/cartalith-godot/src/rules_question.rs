@@ -131,6 +131,8 @@ pub struct RuleBox {
     pub keys: Vec<&'static str>,
     /// Whether it starts ticked.
     pub ticked: bool,
+    /// The box's old rules that are in doubt: all of `keys`, or, beside aged ones, those a tick leaves alone.
+    pub unsure: Vec<&'static str>,
 }
 
 impl RulesAge {
@@ -182,8 +184,9 @@ impl RulesAge {
                 let all: Vec<&'static str> = keys.iter().copied().filter(open).collect();
                 let aged: Vec<&'static str> = all.iter().copied().filter(|k| self.aged.contains(k)).collect();
                 let ticked = !aged.is_empty() && !aged.iter().any(|k| self.kept.contains(k));
+                let unsure = all.iter().copied().filter(|k| !self.aged.contains(k)).collect();
                 let keys = if aged.is_empty() { all } else { aged };
-                (!keys.is_empty()).then_some(RuleBox { id, keys, ticked })
+                (!keys.is_empty()).then_some(RuleBox { id, keys, ticked, unsure })
             })
             .collect()
     }
@@ -219,11 +222,12 @@ impl RulesAge {
 
 #[godot_api(secondary)]
 impl WorldGen {
-    /// The question before a Generate of the open project ([`RulesAge::boxes`]): `[{id, keys, ticked}]`, `[]` when no rule
-    /// is old, for a world made in this session, and with no world. Reads only.
+    /// The question before a Generate of the open project ([`RulesAge::boxes`]): `[{id, keys, ticked, unsure}]`, `[]` when no rule
+    /// is old, for a world made in this session, and with neither a world nor
+    /// work held after a failed run. Reads only.
     #[func]
     fn rules_question(&self) -> Array<VarDictionary> {
-        if self.source.is_none() {
+        if self.source.is_none() && self.regen_held.is_none() {
             return Array::new();
         }
         self.rules_age
@@ -231,7 +235,8 @@ impl WorldGen {
             .into_iter()
             .map(|b| {
                 let keys: PackedStringArray = b.keys.iter().map(|&k| GString::from(k)).collect();
-                vdict! { "id" => b.id, "keys" => &keys, "ticked" => b.ticked }
+                let unsure: PackedStringArray = b.unsure.iter().map(|&k| GString::from(k)).collect();
+                vdict! { "id" => b.id, "keys" => &keys, "ticked" => b.ticked, "unsure" => &unsure }
             })
             .collect()
     }
@@ -241,7 +246,17 @@ impl WorldGen {
     #[func]
     fn rules_answer(&mut self, left: PackedStringArray) {
         let left: Vec<String> = left.as_slice().iter().map(|s| s.to_string()).collect();
+        self.rules_age_answered = Some(self.rules_age.clone());
         self.rules_age.answer(&self.params, &left);
+    }
+
+    /// Takes the last [`Self::rules_answer`] back, for a run that was refused or failed. Call it after the rules the answer
+    /// wrote are back at their old values.
+    #[func]
+    fn rules_answer_undo(&mut self) {
+        if let Some(age) = self.rules_age_answered.take() {
+            self.rules_age = age;
+        }
     }
 }
 
@@ -329,11 +344,11 @@ mod tests {
     fn a_switch_the_user_can_set_is_ticked_only_with_a_witness() {
         let off = |m: &mut serde_json::Map<String, serde_json::Value>, k: &str| drop(m.insert(k.into(), false.into()));
         let (p, age) = opened(|m| off(m, "lake_balance"));
-        assert_eq!(shown(&p, &age), [("rivers", false)]);
+        assert_eq!(age.boxes(&p), [RuleBox { id: "rivers", keys: vec!["lake_balance"], ticked: false, unsure: vec!["lake_balance"] }]);
         let (p, age) = opened(|m| { off(m, "lake_balance"); off(m, "rough_routing"); });
-        assert_eq!(age.boxes(&p), [RuleBox { id: "rivers", keys: vec!["rough_routing", "lake_balance"], ticked: true }]);
+        assert_eq!(age.boxes(&p), [RuleBox { id: "rivers", keys: vec!["rough_routing", "lake_balance"], ticked: true, unsure: vec![] }]);
         let (p, mut age) = opened(|m| { off(m, "passes.glacial"); off(m, "tect.belt_folds"); });
-        assert_eq!(age.boxes(&p), [RuleBox { id: "land", keys: vec!["tect.belt_folds"], ticked: true }], "the glaciers are left alone");
+        assert_eq!(age.boxes(&p), [RuleBox { id: "land", keys: vec!["tect.belt_folds"], ticked: true, unsure: vec!["passes.glacial"] }], "the glaciers are left alone");
         age.answer(&p, &["land".into()]);
         assert_eq!(shown(&p, &age), [("land", false)]);
         let (p, age) = opened(|m| drop(m.remove("lake_balance")));

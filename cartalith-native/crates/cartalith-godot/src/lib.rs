@@ -7774,6 +7774,8 @@ struct WorldGen {
     rules_age: rules_question::RulesAge,
     /// [`Self::rules_age`] as it was just before [`Self::restore_new_world_rules`], put back when that run fails.
     rules_age_before: Option<rules_question::RulesAge>,
+    /// [`Self::rules_age`] as it was before the last answer (`rules_answer`), put back when its run does not come about.
+    rules_age_answered: Option<rules_question::RulesAge>,
     /// Ruling HN: each settlement's town origin (`bank_site::town_origin`) by `(tid, x, y)`, under `bank_site::origin_key`.
     origin_cache: std::cell::RefCell<(u64, std::collections::HashMap<(u64, usize, usize), Option<cartalith_civ::urban_adapter::BankOrigin>>)>,
     /// Ruling HN: each settlement's market on the map (`bank_site::market_points`), under `bank_site::market_key`.
@@ -8670,6 +8672,7 @@ impl IRefCounted for WorldGen {
             rules_absent: Vec::new(),
             rules_age: Default::default(),
             rules_age_before: None,
+            rules_age_answered: None,
             valley_shade_cache: std::cell::RefCell::new(None),
             valley_shade_timing: std::cell::Cell::new(None),
             forced_lakes: None,

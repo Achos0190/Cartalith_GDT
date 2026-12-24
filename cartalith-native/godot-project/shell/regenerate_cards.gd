@@ -74,7 +74,7 @@ const RULES := {
 	"roads": ["Shared roads and sea lanes", "Roads join into main roads and cross the rivers you see. Ships use sea lanes and river ports."],
 	"states": ["City-states and hamlets", "Small city-states appear, and hamlets where roads meet. Garrisons and armies are counted anew, and towns get a founding year."],
 	"rivers": ["Rivers and lakes", "Rivers wander over flat land and reach the sea. Lakes fill as far as their water allows."],
-	"land": ["Mountains, rock, volcanoes and ice", "The land itself is made anew: mountain ranges, heights, rock and sediment, volcanoes and glaciers. Everything on the map can change."],
+	"land": ["Mountains, rock, volcanoes and ice", "The land itself is made by newer rules, so everything on the map can change."],
 	"journeys": ["Journeys on rivers", "Journey times count the current and the size of the boat."],
 	"names": ["Names and landmarks", "Rivers, mountains and cliffs get names, and temples, tombs and monuments appear."],
 }
@@ -87,6 +87,9 @@ const RULE_INDENT := 24
 const LIST_W := 460
 ## The most of a list shown at once there, px; more scrolls. A judgement: the card stays clear of a 800 px high tablet.
 const LIST_MAX_H := 380.0
+## The least of a list shown, and what stays free round its card, px. Judgements: one box with its sentence; the card's shadow.
+const LIST_MIN_H := 60.0
+const LIST_CLEAR := 16.0
 ## The longest list drawn whole. A judgement: more than the turn's three lines, less than a small phone's sheet.
 const LINES_MAX := 8
 
@@ -126,12 +129,15 @@ static func must_ask(plan: Dictionary) -> bool:
 	return not bool(plan["ok"]) and (bool(plan.get("held", false)) or not (plan["kept"] as Array).is_empty())
 
 ## The question before a regenerate; `go` runs only on its answer, with the ids of the boxes left unticked
-## (`PackedStringArray`). `plan` is `EngineBridge.regenerate_plan()`, `{}` with an engine too old to keep anything. `rules`
+## (`PackedStringArray`), or `null` when no rule was asked about. `plan` is `EngineBridge.regenerate_plan()`, `{}` with an engine too old to keep anything. `rules`
 ## is `EngineBridge.rules_question()`: the newer rules this project does not have yet, asked in the same card, so there is
 ## never a second question. Returns the dialog.
 static func ask(app: Node, plan: Dictionary, rules: Array, go: Callable) -> AcceptDialog:
 	var boxes := {}
 	var run := func() -> void:
+		if rules.is_empty():
+			go.call(null)
+			return
 		var left := PackedStringArray()
 		for id in boxes:
 			if not (boxes[id] as CheckBox).button_pressed:
@@ -188,20 +194,23 @@ static func _rules(app: Node, col: VBoxContainer, rules: Array, boxes: Dictionar
 		var row := VBoxContainer.new()
 		row.add_theme_constant_override("separation", 0)
 		col.add_child(row)
-		var cb := CheckBox.new()
+		var cb := DccWidgets.tick_box(row, words[0], bool(r["ticked"]))
 		cb.name = "Rule_" + id
-		cb.text = words[0]
-		cb.button_pressed = bool(r["ticked"])
 		cb.tooltip_text = words[1]
-		cb.focus_mode = Control.FOCUS_NONE
 		cb.mouse_filter = Control.MOUSE_FILTER_PASS   # a swipe that begins on a box still scrolls the list
 		cb.add_theme_font_size_override("font_size", DccTheme.FS_BODY)
-		if DccTheme.is_touch():
-			cb.custom_minimum_size.y = DccTheme.PHONE_TAP_MIN
-		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-			cb.add_theme_stylebox_override(state, DccTheme.empty())   # no field's frame round a tick box, as `DccWidgets.toggle`
-		row.add_child(cb)
-		_advice(DccWidgets.pad(row, RULE_INDENT, 0, 0, 0), words[1])
+		var under := VBoxContainer.new()
+		DccWidgets.pad(row, RULE_INDENT, 0, 0, 0).add_child(under)
+		_advice(under, words[1])
+		## The engine cannot tell an old value from the user's own choice (`rules_question.rs`): say what that did to the box.
+		var unsure: PackedStringArray = r.get("unsure", PackedStringArray())
+		if not unsure.is_empty():
+			var names := PackedStringArray()
+			for k in unsure:
+				names.append(app.bridge.rule_label(k))
+			_advice(under, "Not ticked: the old rule may be your own choice." if unsure == (r["keys"] as PackedStringArray) else
+				"Not included, it may be your own choice: %s." % ", ".join(names))
+			under.get_child(-1).name = "Unsure"
 		boxes[id] = cb
 
 ## After a run that failed: the work is safe but only in memory. `again` is the same run once more.
@@ -416,7 +425,7 @@ static func _advice(parent: Control, text: String) -> void:
 
 ## A list of plain lines; one of more than `LINES_MAX` scrolls, so that the answers stay on the screen.
 static func _lines(card: Dictionary, lines: PackedStringArray) -> void:
-	var list := DccWidgets.modal_list(card["body"] if lines.size() <= LINES_MAX else _scroller(card))
+	var list := DccWidgets.modal_list(card["body"] if lines.size() <= LINES_MAX or card.has("scroll") else _scroller(card))
 	for l in lines:
 		DccWidgets.modal_list_row(list, "accent", l)
 
@@ -433,11 +442,26 @@ static func _scroller(card: Dictionary) -> VBoxContainer:
 	if DccTheme.is_phone():
 		(body.get_parent() as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL
 		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	else:
-		## As high as its rows, to the limit: a scroll container asks for no height of its own.
-		col.minimum_size_changed.connect(func():
-			scroll.custom_minimum_size.y = minf(col.get_combined_minimum_size().y, LIST_MAX_H))
+	card["scroll"] = scroll   # `_show` gives it its height
 	return col
+
+## Gives a scrolling card on desktop or tablet its height: as high as its rows, at most `LIST_MAX_H`, and less in a window too
+## low for that, so that the answers stay on the screen. The rows' height is known only once their texts have wrapped, so it is
+## taken again for a few frames, and at every change of the window's size (a list cut its last sentence, and in a window under
+## 546 px the answers were out of reach, 2026-12-24).
+static func _fit_list(card: Dictionary, app: Node) -> void:
+	for i in 4:
+		await app.get_tree().process_frame
+		if not is_instance_valid(card["dialog"]) or not card["dialog"].visible:
+			return
+		var dlg: AcceptDialog = card["dialog"]
+		var scroll: ScrollContainer = card["scroll"]
+		var rows: float = (scroll.get_child(0) as Control).get_combined_minimum_size().y + scroll.get_theme_stylebox("panel").get_minimum_size().y
+		var around: float = (card["root"] as Control).get_combined_minimum_size().y - scroll.custom_minimum_size.y
+		var room := maxf(LIST_MIN_H, app.get_viewport().get_visible_rect().size.y - around - LIST_CLEAR)
+		scroll.custom_minimum_size.y = ceilf(minf(minf(rows, LIST_MAX_H), room))
+		dlg.reset_size()
+		PopoutHost.reshape(dlg, dlg.size)
 
 ## A `DccWidgets.modal_card` wide enough for these texts, or the sheet's own width on a phone.
 static func _card(app: Node, title: String, variant: int) -> Dictionary:
@@ -457,4 +481,10 @@ static func _show(card: Dictionary, app: Node) -> AcceptDialog:
 				var root: Control = card["root"]
 				root.size.y = minf(root.size.y, dlg.get_visible_rect().size.y - 2.0 * root.position.y)
 		dlg.get_tree().process_frame.connect(func() -> void: fit.call_deferred(), CONNECT_ONE_SHOT)
+	elif card.has("scroll"):
+		var fit := _fit_list.bind(card, app)
+		var view := app.get_viewport()
+		view.size_changed.connect(fit)
+		dlg.tree_exiting.connect(func() -> void: view.size_changed.disconnect(fit))
+		fit.call()
 	return dlg

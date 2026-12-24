@@ -209,6 +209,30 @@ func _note_param(key: String, old, new_value) -> void:
 			return
 	(_open["params"] as Array).append({"key": key, "old": old, "new": new_value})
 
+## Makes a setting a member of the open group at the value it has now, without writing it: a run is about to change it by
+## itself (`peak_m`, worked out from the land by `peak_auto`), and undoing the group must bring it back.
+func hold_param(key: String) -> void:
+	if is_open():
+		var now = _bridge().param_get(key)
+		_note_param(key, now, now)
+
+## After that run: what redo writes back for `key` is what the run made of it.
+func held_param_moved(id: int, key: String) -> void:
+	for g in groups:
+		if int(g["id"]) == id:
+			for m in g["params"]:
+				if String(m["key"]) == key:
+					m["new"] = _bridge().param_get(key)
+
+## Takes back a group that holds settings only and never offers it again: the run it was made for did not come about. The
+## group must be the newest applied one; `false`, with nothing changed, when it is not or a write is refused.
+func take_back(id: int) -> bool:
+	if undo_top_id() != id or not bool(undo().get("ok", false)):
+		return false
+	groups.remove_at(cursor)
+	changed.emit()
+	return true
+
 ## Close the open group. Every edit made since `begin` (on the engine's
 ## stack, the look history and the colour-paint stack) plus the parameter
 ## writes becomes ONE undo step. Returns `{ok, reason, members}`; on any

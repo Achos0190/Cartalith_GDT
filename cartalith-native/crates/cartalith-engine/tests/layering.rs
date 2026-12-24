@@ -1155,7 +1155,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("rock_column_tests.rs", 167),
     // R1.5, the tick boxes of the newer rules before Generate (owner, 2026-12-24). Here because it reads `params.rs`, still this crate's; it moves with
     // it (T1).
-    ("rules_question.rs", 324),
+    // 324 + 3: the rules in doubt, for the card (its check, 2026-12-24).
+    ("rules_question.rs", 327),
     // + 72: R1.5 C-8 (as `lib.rs`): the panel and the layers read the civilisation's rock, the wildlife cache hashes it, and their tests.
     ("sample_bridge.rs", 4351),
     // 1539 + 1: R1.5 FX-08a (as `regen_keep.rs`).

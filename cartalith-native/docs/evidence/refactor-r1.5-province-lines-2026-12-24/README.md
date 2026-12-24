@@ -72,9 +72,12 @@ Below: "Your own work is kept. Towns and roads can move; what no longer fits goe
 | roads | Shared roads and sea lanes | Roads join into main roads and cross the rivers you see. Ships use sea lanes and river ports. |
 | states | City-states and hamlets | Small city-states appear, and hamlets where roads meet. Garrisons and armies are counted anew, and towns get a founding year. |
 | rivers | Rivers and lakes | Rivers wander over flat land and reach the sea. Lakes fill as far as their water allows. |
-| land | Mountains, rock, volcanoes and ice | The land itself is made anew: mountain ranges, heights, rock and sediment, volcanoes and glaciers. Everything on the map can change. |
+| land | Mountains, rock, volcanoes and ice | The land itself is made by newer rules, so everything on the map can change. |
 | journeys | Journeys on rivers | Journey times count the current and the size of the boat. |
 | names | Names and landmarks | Rivers, mountains and cliffs get names, and temples, tombs and monuments appear. |
+
+Under a box, when the app cannot tell an old value from his own choice: "Not ticked: the old rule may be your own choice." or
+"Not included, it may be your own choice: Glacial erosion." (the names of the rules left alone).
 
 Card at opening: "This world was made by older generation rules. Do you want newer ones?" / "You choose which ones, and the world is
 then generated again. Generate world asks the same later." / "Choose the new rules…", "Keep as it is".
@@ -87,10 +90,30 @@ City-states and hamlets." Opening an old file: "Choose the new rules, offered ne
 - `godot-project/tools/rules_question_drive.gd` (replaces `rules_offer_drive.gd`), real clicks, desktop, tablet and phone, dark and
   light. `bank_offer_drive.gd` on desktop and phone, `open_warning_drive.gd` on desktop.
 - Each box ticked alone on the old fixture runs through.
-- Mutants: 8 in Rust (`tools/mut.py`), 4 in the shell (`tools/smut.py`).
+- Mutants: 8 in Rust (`tools/mut.py`), 4 and 7 in the shell (`tools/smut.py`, `tools/smut2.py`).
 - `cargo test -p cartalith-godot` and `layering` on the final tree. **No full suite.**
 - Found on the way and mended: on the phone the answers of a scrolling card lay 39 px under the sheet's edge and under the dialog's own
   empty button bar, so taps did not reach them (`regenerate_cards.gd::_show`).
 
+## After the check (`../refactor-r1.5-province-lines-verify-2026-12-24/`), on `r1.5-merge12`
+
+| Fault | Mended |
+|---|---|
+| 1 An unticked box cannot be seen in dark | `DccWidgets.tick_box` draws its own box. Frame against the card on the PC: 7.8 : 1 dark, 7.6 : 1 light, also after a flip of the colours with the card open. merge12 did not change this by itself |
+| 2 One box: the sentence is cut | the list takes the height of its text once that has wrapped (`_fit_list`) |
+| 3 Undo leaves the new `peak_m` | it is a member of the undo step; redo writes what the run made |
+| 4 A refused run leaves the new rules on | a run that is refused or fails takes back the settings, the answer, the undo step and the unsaved mark, and the question returns, also at "Generate again" |
+| 5 `_func_shape_list.txt` | rows for `rules_question`, `rules_answer`, `rules_answer_undo` |
+| 6 A low window | the list gives way, down to a window 420 px high, and grows back with it |
+| 7 The land's sentence; the doubt untold | a sentence true for every project; the two lines above |
+
+The check's own run for fault 4 was not refused: GPU was off, so it ran and finished (its log shows the summary of a finished run). The
+fault was real all the same. `rules_card_drive.gd` makes a true refusal (GPU on, budget 1 MB) and a run that fails in the worker.
+
+**For the owner:** the question also comes after moving a dial in the World dock. One line switches that:
+`world_workspace.gd::ASK_RULES_AFTER_A_DIAL` (`false`: only at Generate; the dial then runs by the project's own rules).
+
+Other stock tick boxes of the app (export, travel library, label manager) still use Godot's drawing and may be as dark; not touched.
+
 Pictures: `51203_before_after.jpg` (left Ctrl+R as it was, right with the box ticked), `question_dark.jpg`, `question_light.jpg` (desktop
-top and end, tablet, phone top and end).
+top and end, tablet, phone top and end), `one_box.jpg` (one box dark and light, the doubt lines, a window 420 high, phone dark and light).

@@ -2594,7 +2594,7 @@ func _on_bool_row_changed(v: bool, key: String, stage_index: int) -> void:
 		_resync_param_rows()  ## F28: turning it on derives plates / drift / volcanoes into their rows
 		_refresh_ws_override_rows()
 	_mark_stale_from(stage_index)
-	_regenerate_live()
+	_regenerate_live(ASK_RULES_AFTER_A_DIAL)
 
 ## Reads the engine's parameter table into every control `_build_param_row` made, so the dock shows exactly what the current
 ## world was generated with and a Generate with no edits reproduces it. Writes the controls under `_resyncing` so no handler
@@ -2704,7 +2704,7 @@ func _on_float_row_released(key: String, is_int: bool, stage_index: int) -> void
 	if key.begins_with("world_structure."):
 		_resync_param_rows()  ## F28: a dial that moved re-derived plates / drift / volcanoes
 	_mark_stale_from(stage_index)
-	_regenerate_live()
+	_regenerate_live(ASK_RULES_AFTER_A_DIAL)
 
 ## Ruling AQ's live Sea level row (`WorldGen.set_sea_level_live`,
 ## `sea_live_bridge.rs`). Commit-on-release, not per drag tick: the move
@@ -2785,6 +2785,10 @@ func _stale_note_text() -> String:
 	return "Stale from %02d %s -- edited since the last Generate." % [
 		_stale_from_stage + 1, String(STAGES[_stale_from_stage]["name"])]
 
+## Whether moving a dial or switch of this dock also asks a project with older rules which new ones it takes. The owner decides
+## (asked 2026-12-24); `false` asks only at Generate itself, and the dial then runs by the project's own rules.
+const ASK_RULES_AFTER_A_DIAL := true
+
 ## The one thing every generation control now triggers on release, exactly
 ## like the reference's own `withBusy('generating…', generate)`: the whole
 ## world, from stage 01, with whatever the dock's sliders currently say. No
@@ -2805,7 +2809,7 @@ func _stale_note_text() -> String:
 ##
 ## Every way to regenerate comes through here: the dials, the dock's button, the menu, the assistant and
 ## `app.gd::_run_pipeline()`.
-func _regenerate_live() -> void:
+func _regenerate_live(ask_rules := true) -> void:
 	if app == null or app.new_world_dialog == null or bridge.generating:
 		return
 	## Ruling JR: a sculpted world refuses before the discard question, which stays the second step once unlocked.
@@ -2823,7 +2827,7 @@ func _regenerate_live() -> void:
 	var plan := bridge.regenerate_plan()
 	if not plan.is_empty() and not bool(plan["ok"]):
 		plan["kept"] += app.own_work()   ## what only the shell holds goes with the world too
-	var rules := bridge.rules_question()
+	var rules := bridge.rules_question() if ask_rules else []
 	if (bridge.has_world or bridge.regenerate_held()) and (RegenerateCards.must_ask(plan) or not rules.is_empty()):
 		_ask_before_regenerate(plan, rules)
 		return
@@ -2834,11 +2838,11 @@ func _regenerate_live() -> void:
 ## (Ruling AS), and that question has one home. Cancel there generates nothing
 ## and leaves the stale badge standing, exactly as the discard prompt's Cancel
 ## does. `left` is the answer of the question before it: the rule boxes left unticked; the ticked ones are written just
-## before the run (`DccApp.take_rules`).
-func _regenerate_now(left := PackedStringArray()) -> void:
+## before the run (`DccApp.take_rules`). `null` when no rule was asked about: then none is written.
+func _regenerate_now(left = null) -> void:
 	if app == null or app.new_world_dialog == null or bridge.generating:
 		return
-	app.new_world_dialog.generate_checked(Callable(), false, [], func() -> bool: return app.take_rules(left))
+	app.new_world_dialog.generate_checked(Callable(), false, [], Callable() if left == null else app.take_rules.bind(left))
 
 ## The question before a regenerate while it is up (`_ask_before_regenerate`), else null or freed.
 ## **One question at a time.** On the phone (and on the tablet, measured the same

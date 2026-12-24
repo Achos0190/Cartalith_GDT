@@ -156,7 +156,7 @@ func regenerate_plan(request: Dictionary = {}) -> Dictionary:
 ## (`WorldGen.rules_question`: `[{id, keys, ticked}]`). `[]` when `request` (else what Generate would ask for now) makes
 ## another world, which takes today's rules anyway, while a run is on, and with an engine that cannot say.
 func rules_question(request: Dictionary = {}) -> Array:
-	if generating or not has_world or not _has("rules_question"):
+	if generating or not (has_world or regenerate_held()) or not _has("rules_question"):
 		return []
 	var r := request
 	if r.is_empty() and next_request.is_valid():
@@ -168,6 +168,11 @@ func rules_question(request: Dictionary = {}) -> Array:
 func rules_answer(left: PackedStringArray) -> void:
 	if not generating and _has("rules_answer"):
 		world_gen.rules_answer(left)
+
+## Takes the last `rules_answer` back: the run it was given for did not come about (`WorldGen.rules_answer_undo`).
+func rules_answer_undo() -> void:
+	if not generating and _has("rules_answer_undo"):
+		world_gen.rules_answer_undo()
 
 ## What is kept without fitting this world (`WorldGen.regenerate_unfitted`): the waiting list's rows. `[]` while a run is on.
 func regenerate_unfitted() -> Array:
