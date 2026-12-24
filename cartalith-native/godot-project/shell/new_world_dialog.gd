@@ -664,6 +664,8 @@ func setup(b: EngineBridge) -> void:
 	## square it. The form is built once, so one pass is enough.
 	if _phone:
 		get_parent().phone_fit(self, 1.0)
+		## The phone's dropdown rows stack the same way ("Province · 800 km" was cut by 2 px beside a 108 label).
+		_narrow_dropdowns(body)
 		## The card's width is a measurement, and a rotation changes both the
 		## viewport it measures and the scale it is measured in --
 		## `phone_window()` re-runs `phone_present()` on `phone_insets_changed`
@@ -1185,6 +1187,17 @@ func _make_stackable(ob: OptionButton) -> void:
 	grid.add_child(ob)
 	grid.set_meta("nw_stack_min_h", row.custom_minimum_size.y)
 	grid.resized.connect(_restack.bind(grid, label, ob))
+	## An entry wider than even a stacked row (tablet: "Improved Agrarian -- ...mastered the plow" is 266 in 238) still ends in
+	## an ellipsis on the face; the full text is then the dropdown's tooltip. The list itself always shows every entry in full.
+	var base_tip := ob.tooltip_text
+	var tip := func(_i: int = 0) -> void:
+		var face := ob.get_item_text(ob.selected) if ob.selected >= 0 else ""
+		var sb := ob.get_theme_stylebox("normal")
+		var room := ob.size.x - sb.get_margin(SIDE_LEFT) - sb.get_margin(SIDE_RIGHT) - 40.0
+		var cut := ob.get_theme_font("font").get_string_size(face, HORIZONTAL_ALIGNMENT_LEFT, -1, ob.get_theme_font_size("font_size")).x > room
+		ob.tooltip_text = base_tip if not cut or base_tip.contains(face) else (face if base_tip.is_empty() else face + "\n" + base_tip)
+	ob.item_selected.connect(tip)
+	ob.resized.connect(tip)
 
 ## Side by side while the widest entry fits in the room the label leaves, else one under the other. Idempotent: it only
 ## writes the column count, and a change of the count only changes the grid's height.
@@ -1199,7 +1212,8 @@ func _restack(grid: GridContainer, label: Label, ob: OptionButton) -> void:
 	for i in ob.item_count:
 		widest = maxf(widest, font.get_string_size(ob.get_item_text(i), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
 	var need := widest + sb.get_margin(SIDE_LEFT) + sb.get_margin(SIDE_RIGHT) + arrow + ob.get_theme_constant("h_separation") + ob.get_theme_constant("arrow_margin") + 2.0
-	var beside := grid.size.x - maxf(label.custom_minimum_size.x, DccWidgets.ROW_LABEL_W) - float(grid.get_theme_constant("h_separation"))
+	var label_w := label.custom_minimum_size.x if label.custom_minimum_size.x > 0.0 else float(DccWidgets.ROW_LABEL_W)
+	var beside := grid.size.x - label_w - float(grid.get_theme_constant("h_separation"))
 	var cols := 2 if need <= beside else 1
 	if grid.columns != cols:
 		grid.columns = cols
@@ -1812,6 +1826,10 @@ func _build_plates_row(parent: VBoxContainer) -> void:
 	src.add_child(indent)
 	_plates_source = DccTheme.mono_label("", "text_faint", DccTheme.FS_TINY)
 	_plates_source.name = "nw_plates_source"
+	## Wraps: "from archetype (read-only)" with the indent beside it made the right column 22 px wider than the window holds, so
+	## the dialog's content needed 1 042 in 1 020 on every archetype but Classic (`_nwlook_probe.gd` leg survey, 2026-12-24).
+	_plates_source.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_plates_source.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	src.add_child(_plates_source)
 	_plates_reset = Button.new()
 	_plates_reset.name = "nw_plates_reset"

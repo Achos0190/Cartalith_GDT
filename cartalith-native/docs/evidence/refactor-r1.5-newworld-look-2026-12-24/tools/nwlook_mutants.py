@@ -21,6 +21,12 @@ MUTANTS = {
     # the spin boxes' arrows are the engine's white again (it ignores the *_icon_modulate colours)
     "arrows_stock": ("shell/dcc_widgets.gd", "\t\t\tsb.add_theme_icon_override(name, tex)", "\t\t\tpass",
                      ["1600x900", "--wleg", "ink", "--light", "1"]),
+    # the plates note does not wrap: the right column needs more than the window holds on every archetype but Classic
+    "plates_nowrap": ("shell/new_world_dialog.gd", "\t_plates_source.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART", "\tpass",
+                      ["1920x1080", "--wleg", "survey", "--light", "1"]),
+    # the phone's dropdown rows keep their ellipsis again
+    "phone_nostack": ("shell/new_world_dialog.gd", "\t\t_narrow_dropdowns(body)\n\t\t## The card's width", "\t\t## The card's width",
+                      ["393x852", "--wleg", "texts", "--light", "1", "--force-touch"]),
 }
 def run(args):
     while True:

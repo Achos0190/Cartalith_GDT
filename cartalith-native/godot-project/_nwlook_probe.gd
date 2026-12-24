@@ -28,6 +28,14 @@ func _open() -> Window:
 		await _frames(10)
 	app.open_new_world()
 	await _frames(40)
+	## `--whole`: the Whole world chip; `--arch N`: that archetype.
+	if _arg("--whole") != "":
+		_dlg()._on_extent_chip(1)
+		await _frames(8)
+	if _arg("--arch") != "":
+		_dlg().archetype_input.select(int(_arg("--arch")))
+		_dlg()._on_archetype_selected(int(_arg("--arch")))
+		await _frames(8)
 	return _dlg()
 
 
@@ -89,7 +97,7 @@ func _tw(c: Control, text: String, font_name := "font") -> float:
 
 
 ## Every text of the dialog that is wider than the room its control gives it: a label or button that ellipsises or clips,
-## and each entry of each dropdown, chosen in turn (a dropdown shows only the chosen one).
+## and the selected entry of each dropdown (a dropdown face shows only the chosen one; the rest are notes).
 func _cuts(d: Window) -> PackedStringArray:
 	var out := PackedStringArray()
 	for c in d.find_children("*", "Control", true, false):
@@ -100,8 +108,15 @@ func _cuts(d: Window) -> PackedStringArray:
 			var arrow := ob.get_theme_icon("arrow").get_width() if ob.has_theme_icon("arrow") else 12
 			var sb := ob.get_theme_stylebox("normal")
 			var room := ob.size.x - sb.get_margin(SIDE_LEFT) - sb.get_margin(SIDE_RIGHT) - arrow - ob.get_theme_constant("h_separation") - ob.get_theme_constant("arrow_margin")
+			## The face shows the selected entry only; the popup lists every entry in full. A selected entry cut even in a stacked
+			## row (the whole row to itself) must carry its full text as the tooltip; beside the label it is a fault. Other entries that would not fit are listed as notes.
 			for i in ob.item_count:
 				if _tw(ob, ob.get_item_text(i)) > room + 0.5:
+					if i != ob.selected:
+						print("NOTE entry '%s' of '%s' needs %.0f of %.0f (popup shows it in full)" % [ob.get_item_text(i), ob.name, _tw(ob, ob.get_item_text(i)), room])
+						continue
+					var par := ob.get_parent()
+					if par is GridContainer and (par as GridContainer).columns == 1 and ob.tooltip_text.contains(ob.get_item_text(i)): continue
 					out.append("dropdown '%s' item '%s' needs %.0f of %.0f" % [ob.name, ob.get_item_text(i), _tw(ob, ob.get_item_text(i)), room])
 		elif (c is Label and (c as Label).autowrap_mode == TextServer.AUTOWRAP_OFF) or c is Button and not c is OptionButton:
 			var t: String = c.text
@@ -110,6 +125,11 @@ func _cuts(d: Window) -> PackedStringArray:
 			var room2: float = c.size.x - (sb2.get_margin(SIDE_LEFT) + sb2.get_margin(SIDE_RIGHT) if sb2 != null else 0.0)
 			var ico: Texture2D = (c as Button).icon if c is Button else null
 			if ico != null: room2 -= ico.get_width() + 4
+			## A label that ellipsises by the shell's own decision (the phone's slider rows: `DccWidgets.slider` lets the label
+			## shrink and ellipsise so the row fits the side sheet) is listed, not failed.
+			if c is Label and (c as Label).text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING and _tw(c, t) > room2 + 0.5:
+				print("NOTE ellipsised by design: Label '%s' needs %.0f of %.0f" % [t.substr(0, 40), _tw(c, t), room2])
+				continue
 			if _tw(c, t) > room2 + 0.5: out.append("%s '%s' needs %.0f of %.0f" % [c.get_class(), t.substr(0, 40), _tw(c, t), room2])
 	return out
 
