@@ -4356,8 +4356,9 @@ struct Cb8Ground<'a> {
 /// the stage as it was before CB-8, by control flow.
 ///
 /// With CB-7's beds (`Cb8Ground::beds`), CB-8 reads the rock at every step (study section 11.11, G-R7, G-R8) at
-/// `cartalith_terrain::geology::beds::ROCK_C`; at 0 it stays rock-blind by control flow. Returns, beside the belt
-/// weight, CB-8's cut in metres per cell (empty without `cb8`), which the finished geology adds to stage 6's depth.
+/// `cartalith_terrain::geology::beds::ROCK_C`; at 0 it stays rock-blind by control flow. With `Cb8Ground::country` (C-4) the country outside
+/// the zones then wears by the same rock ([`cartalith_terrain::country::wear`]). Returns, beside the belt
+/// weight, the cut of both in metres per cell (empty without `cb8`), which the finished geology adds to stage 6's depth.
 ///
 /// Must never move a zone cell by the relief term's gullies or by the stand-in when `cb8` is given, or let CB-8 lower a
 /// cell under the lower of its input height and the floor.
@@ -4510,7 +4511,8 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S4 substrate", "field" => field, "plate_id" => plate_id, "base_raw" => base_raw, "age_field" => age_field, "oro" => oro, "window" => window);
 
     // S5, S7, S6: the sea solver, the rock's resistance, then the relief on the belts (`CAUSAL_ORDER_DESIGN.md` CO-9: rock
-    // before the relief cut into it). S6 does not read `resistance_field` yet; R1.5's C-4 will hand it over.
+    // before the relief cut into it). S6 reads the belt's stage 6 column where it reads rock at all (CB-8, C-4), not `resistance_field`, which
+    // knows a plate's crust and its age but no bed.
     let sea = relief::arc_islands_sea(p, belt_env.as_ref(), &field);
     let resistance_field = relief::resistance(p, window, &base_raw, &age_field, &plate_id, &plates);
     let OrogenRelief { orogen_belt, belt_weight, cb7_rock, uplift_env } =

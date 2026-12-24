@@ -143,7 +143,7 @@ pub(crate) fn arc_islands_sea(p: &WorldParams, belt_env: Option<&BeltEnvelope>, 
 ///
 /// After the substrate and before volcanism, so the cones stand on the ridged belt. Takes `oro` and `belt_env` by value
 /// because it is their last reader and must free both before the volcano fields are allocated. Outside the drawn
-/// belts it dissects rock-blind although the resistance field (S7) is ready before it: R1.5's C-4 lets it read that.
+/// belts its dissection reads no rock; with `relief_reads_rock` (C-4) the country there then wears by the rock of the belt's stage 6 column.
 pub(crate) fn orogen_relief(
     p: &WorldParams,
     oro: Option<Vec<f32>>,
@@ -242,7 +242,7 @@ pub(crate) fn uplift_envelope(p: &WorldParams, belt_env: Option<BeltEnvelope>) -
 /// Reads `base_raw` and `age_field` in a planet window, else `plate_id`, `plates` and `age_field`. Writes the returned
 /// field, which S19a, S19d, S19e and S20 read. Runs ahead of the relief stage (S6) because rock comes before the relief cut
 /// into it (`CAUSAL_ORDER_DESIGN.md` CO-9; moved there by R1.5's C-1, so the ids no longer run in number order). The move
-/// changed no value: S6 writes none of this stage's inputs and does not read its output until C-4.
+/// changed no value: S6 writes none of this stage's inputs and does not read its output (C-4 found no bed in it and reads the rock column instead).
 pub(crate) fn resistance(
     p: &WorldParams,
     window: bool,
