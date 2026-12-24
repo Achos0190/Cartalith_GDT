@@ -3544,6 +3544,10 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     "keep"); the religion layer, whose row is called "Religions" ("2 yes"); and C-4, the hills that follow the rock
     (`relief_reads_rock`), which goes live after its independent check. Named with C-4: a quiet change, Classic worlds do not change, not
     every bar was met.
+58. **C-4 in its mended form is approved** (owner, 2026-12-24, "Looks okay", on the new sheets of `refactor-r1.5-c4-2026-12-23/`, after its
+    check had found a wall along the belts' edge that item 57's yes did not know of). It is switched on once a second independent check
+    has passed. Named: a softer effect than before the mend, four regions where hard and soft rock differ little, and a rebound figure
+    (80 % over 200 km) without a source.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
