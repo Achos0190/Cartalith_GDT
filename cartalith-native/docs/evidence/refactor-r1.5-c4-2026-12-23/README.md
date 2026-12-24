@@ -38,7 +38,7 @@ within 3 cells).
 
 **Two bars pull against each other:** "no world under 1.1" wants more wear, the middle height less. I chose the height, as the coordinator asked. The belt study was not run again: no zone's height moves by over 1.1 %.
 
-**Gates, switch off:** on `967358400`, `gates_mend.txt`: bench CPU, GPU and planet, tiles, export, info and world lines equal to merge10's, both stage references as recorded, 3 680 tests of terrain, engine and godot, none failed (layering in them). Clippy: nothing on the added lines. Not run again: the coast records, the civ crate's tests, the full suite.
+**Gates, switch off:** on `967358400`, `gates_mend.txt`: bench CPU, GPU and planet, tiles, export, info and world lines equal to merge10's, both stage references as recorded, both baselines passed (7 and 5), 3 680 tests of terrain, engine and godot, none failed (layering in them). Clippy: nothing on the added lines. Not run again: the coast records, the civ crate's tests, the full suite.
 
 **Sheets:** `planet`, `k3200`, `k800` and `edge` (today, first form, now), new; the 150 km sheet of the first form is gone. Judged by script only.
 
