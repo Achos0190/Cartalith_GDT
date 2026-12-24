@@ -99,7 +99,7 @@ City-states and hamlets." Opening an old file: "Choose the new rules, offered ne
 
 | Fault | Mended |
 |---|---|
-| 1 An unticked box cannot be seen in dark | `DccWidgets.tick_box` draws its own box. Frame against the card on the PC: 7.8 : 1 dark, 7.6 : 1 light, also after a flip of the colours with the card open. merge12 did not change this by itself |
+| 1 An unticked box cannot be seen in dark | `DccWidgets.tick_box` draws its own box. Frame against the card on the PC: 6.2 : 1 dark, 4.6 : 1 light, also after a flip of the colours with the card open. merge12 did not change this by itself |
 | 2 One box: the sentence is cut | the list takes the height of its text once that has wrapped (`_fit_list`) |
 | 3 Undo leaves the new `peak_m` | it is a member of the undo step; redo writes what the run made |
 | 4 A refused run leaves the new rules on | a run that is refused or fails takes back the settings, the answer, the undo step and the unsaved mark, and the question returns, also at "Generate again" |
@@ -109,6 +109,11 @@ City-states and hamlets." Opening an old file: "Choose the new rules, offered ne
 
 The check's own run for fault 4 was not refused: GPU was off, so it ran and finished (its log shows the summary of a finished run). The
 fault was real all the same. `rules_card_drive.gd` makes a true refusal (GPU on, budget 1 MB) and a run that fails in the worker.
+
+Mutants of this part (`tools/smut2.py`): 7 of 8 killed. `list-height-taken-once` survives: on this PC one pass gives the same height; the
+further passes stay because the shell's other cards needed two frames for the wrapped height (`DccWidgets._fit_card_height`).
+Drives: `rules_card_drive.gd` on desktop and phone in dark and light, tablet in light; `rules_question_drive.gd` on desktop and phone in
+both, tablet in dark. `_func_shape_probe` passes.
 
 **For the owner:** the question also comes after moving a dial in the World dock. One line switches that:
 `world_workspace.gd::ASK_RULES_AFTER_A_DIAL` (`false`: only at Generate; the dial then runs by the project's own rules).

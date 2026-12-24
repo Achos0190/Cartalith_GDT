@@ -76,7 +76,7 @@ func _frame_contrast(cb: CheckBox) -> float:
 	var s: float = r.size.y / cb.size.y
 	var ground := img.get_pixelv(Vector2i(r.position + Vector2(-3.0 * s, r.size.y / 2)))
 	var best := 1.0
-	for x in range(0, int(26 * s)):
+	for x in range(0, int(14 * s)):   ## the box is 17 px wide: never as far as its name, whose letters would pass for the frame
 		best = maxf(best, DccTheme.contrast(img.get_pixelv(Vector2i(r.position + Vector2(x, r.size.y / 2))), ground))
 	return best
 
