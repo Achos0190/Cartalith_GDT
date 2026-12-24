@@ -121,4 +121,4 @@ both, tablet in dark. `_func_shape_probe` passes.
 Other stock tick boxes of the app (export, travel library, label manager) still use Godot's drawing and may be as dark; not touched.
 
 Pictures: `51203_before_after.jpg` (left Ctrl+R as it was, right with the box ticked), `question_dark.jpg`, `question_light.jpg` (desktop
-top and end, tablet, phone top and end), `one_box.jpg` (one box dark and light, the doubt lines, a window 420 high, phone dark and light).
+top and end, phone top and end; eight boxes, one unticked), `one_box.jpg` (one box dark and light, the doubt lines, a window 420 high, phone dark and light).
