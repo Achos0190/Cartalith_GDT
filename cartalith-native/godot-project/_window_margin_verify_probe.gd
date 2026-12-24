@@ -50,7 +50,7 @@ func _census() -> Dictionary:
 	out.merge({
 		"start screen": func(): app.open_welcome(), "new world": func(): app.open_new_world(), "save browser": func(): app.save_project_as(),
 		"assistant": func(): app.assistant_window.open_window(), "assistant settings": func(): app.open_assistant_settings(),
-		"regenerate": func(): preload("res://shell/regenerate_cards.gd").ask(app, {}, func(): pass),
+		"regenerate": func(): preload("res://shell/regenerate_cards.gd").ask(app, {}, [], func(_left): pass),
 		"center": func(): preload("res://shell/regenerate_cards.gd").ask_center(app, 12, func(): pass),
 		"confirm": func(): DccWidgets.confirm(app, "Confirm", "A question.", "Yes", func(): pass),
 		"long confirm": func(): DccWidgets.confirm(app, "Confirm", "A long question that goes on. ".repeat(14), "Yes", func(): pass),

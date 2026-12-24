@@ -152,6 +152,28 @@ func regenerate_plan(request: Dictionary = {}) -> Dictionary:
 		return {}
 	return world_gen.regenerate_plan(int(r["seed"]), float(r["width_km"]), int(r["grid_w"]), int(r["grid_h"]))
 
+## The newer generation rules the open project does not have yet, as the boxes of the question before Generate
+## (`WorldGen.rules_question`: `[{id, keys, ticked}]`). `[]` when `request` (else what Generate would ask for now) makes
+## another world, which takes today's rules anyway, while a run is on, and with an engine that cannot say.
+func rules_question(request: Dictionary = {}) -> Array:
+	if generating or not (has_world or regenerate_held()) or not _has("rules_question"):
+		return []
+	var r := request
+	if r.is_empty() and next_request.is_valid():
+		r = next_request.call()
+	return [] if _makes_another_world(r) else Array(world_gen.rules_question())
+
+## Keeps which boxes of `rules_question` were left unticked, by id (`WorldGen.rules_answer`). Before the ticked rules are
+## written, never on Cancel.
+func rules_answer(left: PackedStringArray) -> void:
+	if not generating and _has("rules_answer"):
+		world_gen.rules_answer(left)
+
+## Takes the last `rules_answer` back: the run it was given for did not come about (`WorldGen.rules_answer_undo`).
+func rules_answer_undo() -> void:
+	if not generating and _has("rules_answer_undo"):
+		world_gen.rules_answer_undo()
+
 ## What is kept without fitting this world (`WorldGen.regenerate_unfitted`): the waiting list's rows. `[]` while a run is on.
 func regenerate_unfitted() -> Array:
 	if generating or not has_world or not _has("regenerate_unfitted"):

@@ -1,0 +1,617 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Cartalith shell build cbac554434a5
+ERROR: Condition "!actions.custom_samplers.has(function->arguments[j].tex_builtin)" is true. Continuing.
+   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1346)
+   GDScript backtrace (most recent call first):
+       [0] _build_preview (res://shell/new_world_dialog.gd:1257)
+       [1] _build (res://shell/new_world_dialog.gd:745)
+       [2] setup (res://shell/new_world_dialog.gd:629)
+       [3] _make_window (res://shell/app.gd:2738)
+       [4] _ready (res://shell/app.gd:2138)
+       [5] _ready (res://v_matrix.gd:21)
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 127 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  == project_pre_substrate_2026-09-24.zip open true
+VM  box borders ticked=true keys=civ.border_friction
+VM  box towns ticked=true keys=civ.bank_sites,civ.river_front,civ.map_rivers,civ.harbour_box,civ.port_shore,civ.port_reach,civ.site_map_terms,urban_wall_hug,urban_river_kind_map,urban_riverbank,urban_street_village,urban_market_scale,urban_harbour_front,urban_river_stretch,urban_market_road_bank,urban_growth_water_widen,urban_town_bridge_search,urban_coastal_setback,urban_floodplain_setback,urban_snap_inputs,urban_landing,urban_coarse_terrace,urban_sheltered_surge,urban_coast_any_sea,urban_harbour_reach,urban_sea_quay,urban_port_near_market,urban_water_cuts,urban_water_edges,urban_junction_nearest,urban_river_smooth,urban_parallel_streets
+VM  box roads ticked=true keys=civ.merge_ways,civ.map_crossings,civ.sea_lanes,civ.river_ports
+VM  box states ticked=true keys=civ.city_states,civ.junction_settlements,civ.loose_garrisons,improved_agrarian_levy,civ.founding_year
+VM  box rivers ticked=true keys=rough_routing,basin_routing,lake_balance,lake_inflow_fill,climate.rain_bspline
+VM  box land ticked=true keys=geology_model,geology_karst,geology_carve,ws_tect_editable,tect.orogen_relief,tect.high_ceiling,tect.orogen_gully_irregular,tect.boundary_crossing_number,tect.planet_window,tect.belt_zones,tect.belt_folds,tect.belt_causal,tect.belt_sheets,tect.belt_rock,peak_auto,peak_earth,hypsometry_earth,hypsometry_ii,hypsometry_il,hypsometry_ki,hypsometry_kq,passes.glacial_ela,glacier_ela_draw,volc.fill_edifice_pits,volc.morphometry,volc.cinder_grid_law,volc.cinder_floor_cull,volc.dry_active_craters,volc.lava_bench,volc.kind_dome,volc.kind_maar,volc.kind_caldera,volc.kind_supervolcano,volc.kind_flood_basalt,volc.super_scalloped_rim,volc.maar_water_sites
+VM  box journeys ticked=true keys=civ.planner_dominant_biome,civ.jp_river_current_im,civ.jp_hull_table_io,civ.jp_hull_pax_io,civ.jp_river_reading_ki
+VM  box names ticked=true keys=name_unnamed_kinds,labels_follow_lines,landmark_cultural_kinds,landmark_pilgrim_belief
+VM  not boxed, differs from default: 1: passes.glacial=false(def true)
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 135 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone borders: take_rules true | named 1 changed 1 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes ["towns:false", "roads:false", "states:false", "rivers:false", "land:false", "journeys:false", "names:false"]
+VM     undo restores all: true [] ; boxes ["borders:true", "towns:false", "roads:false", "states:false", "rivers:false", "land:false", "journeys:false", "names:false"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 136 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone towns: take_rules true | named 32 changed 32 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes ["borders:false", "roads:false", "states:false", "rivers:false", "land:false", "journeys:false", "names:false"]
+VM     undo restores all: true [] ; boxes ["borders:false", "towns:true", "roads:false", "states:false", "rivers:false", "land:false", "journeys:false", "names:false"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 139 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone roads: take_rules true | named 4 changed 4 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes ["borders:false", "towns:false", "states:false", "rivers:false", "land:false", "journeys:false", "names:false"]
+VM     undo restores all: true [] ; boxes ["borders:false", "towns:false", "roads:true", "states:false", "rivers:false", "land:false", "journeys:false", "names:false"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 122 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone states: take_rules true | named 5 changed 5 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes ["borders:false", "towns:false", "roads:false", "rivers:false", "land:false", "journeys:false", "names:false"]
+VM     undo restores all: true [] ; boxes ["borders:false", "towns:false", "roads:false", "states:true", "rivers:false", "land:false", "journeys:false", "names:false"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 149 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone rivers: take_rules true | named 5 changed 5 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes ["borders:false", "towns:false", "roads:false", "states:false", "land:false", "journeys:false", "names:false"]
+VM     undo restores all: true [] ; boxes ["borders:false", "towns:false", "roads:false", "states:false", "rivers:true", "land:false", "journeys:false", "names:false"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 136 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone land: take_rules true | named 36 changed 36 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes ["borders:false", "towns:false", "roads:false", "states:false", "rivers:false", "journeys:false", "names:false"]
+VM     undo restores all: true [] ; boxes ["borders:false", "towns:false", "roads:false", "states:false", "rivers:false", "land:true", "journeys:false", "names:false"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 161 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone journeys: take_rules true | named 5 changed 5 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes ["borders:false", "towns:false", "roads:false", "states:false", "rivers:false", "land:false", "names:false"]
+VM     undo restores all: true [] ; boxes ["borders:false", "towns:false", "roads:false", "states:false", "rivers:false", "land:false", "journeys:true", "names:false"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 130 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone names: take_rules true | named 4 changed 4 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes ["borders:false", "towns:false", "roads:false", "states:false", "rivers:false", "land:false", "journeys:false"]
+VM     undo restores all: true [] ; boxes ["borders:false", "towns:false", "roads:false", "states:false", "rivers:false", "land:false", "journeys:false", "names:true"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 179 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  == project_384cap_512x328_2026-09-28.zip open true
+VM  box borders ticked=true keys=civ.border_friction
+VM  box towns ticked=true keys=civ.bank_sites,civ.river_front,civ.map_rivers,civ.harbour_box,civ.port_shore,civ.port_reach,civ.site_map_terms,urban_wall_hug,urban_river_kind_map,urban_riverbank,urban_street_village,urban_market_scale,urban_harbour_front,urban_river_stretch,urban_market_road_bank,urban_growth_water_widen,urban_town_bridge_search,urban_coastal_setback,urban_floodplain_setback,urban_snap_inputs,urban_landing,urban_coarse_terrace,urban_sheltered_surge,urban_coast_any_sea,urban_harbour_reach,urban_sea_quay,urban_port_near_market,urban_water_cuts,urban_water_edges,urban_junction_nearest,urban_river_smooth,urban_parallel_streets
+VM  box roads ticked=true keys=civ.merge_ways,civ.map_crossings,civ.sea_lanes,civ.river_ports
+VM  box states ticked=true keys=civ.city_states,civ.junction_settlements,civ.loose_garrisons,improved_agrarian_levy,civ.founding_year
+VM  box rivers ticked=true keys=rough_routing,basin_routing,lake_balance,lake_inflow_fill,climate.rain_bspline
+VM  box land ticked=true keys=geology_model,geology_karst,geology_carve,tect.narrow_plate_base_blur,ws_tect_editable,tect.orogen_relief,tect.high_ceiling,tect.orogen_gully_irregular,tect.boundary_crossing_number,tect.planet_window,tect.belt_zones,tect.belt_folds,tect.belt_causal,tect.belt_sheets,tect.belt_rock,peak_auto,peak_earth,hypsometry_earth,hypsometry_ii,hypsometry_il,hypsometry_ki,hypsometry_kq,passes.glacial,passes.glacial_ela,glacier_ela_draw,volc.fill_edifice_pits,volc.morphometry,volc.cinder_grid_law,volc.cinder_floor_cull,volc.dry_active_craters,volc.lava_bench,volc.kind_dome,volc.kind_maar,volc.kind_caldera,volc.kind_supervolcano,volc.kind_flood_basalt,volc.super_scalloped_rim,volc.maar_water_sites
+VM  box journeys ticked=true keys=civ.planner_dominant_biome,civ.jp_river_current_im,civ.jp_hull_table_io,civ.jp_hull_pax_io,civ.jp_river_reading_ki
+VM  box names ticked=true keys=name_unnamed_kinds,labels_follow_lines,landmark_cultural_kinds,landmark_pilgrim_belief
+VM  not boxed, differs from default: 0: 
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 180 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone borders: take_rules true | named 1 changed 1 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes ["towns:false", "roads:false", "states:false", "rivers:false", "land:false", "journeys:false", "names:false"]
+VM     undo restores all: true [] ; boxes ["borders:true", "towns:false", "roads:false", "states:false", "rivers:false", "land:false", "journeys:false", "names:false"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 162 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone towns: take_rules true | named 32 changed 32 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes ["borders:false", "roads:false", "states:false", "rivers:false", "land:false", "journeys:false", "names:false"]
+VM     undo restores all: true [] ; boxes ["borders:false", "towns:true", "roads:false", "states:false", "rivers:false", "land:false", "journeys:false", "names:false"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 179 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone roads: take_rules true | named 4 changed 4 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes ["borders:false", "towns:false", "states:false", "rivers:false", "land:false", "journeys:false", "names:false"]
+VM     undo restores all: true [] ; boxes ["borders:false", "towns:false", "roads:true", "states:false", "rivers:false", "land:false", "journeys:false", "names:false"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 200 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone states: take_rules true | named 5 changed 5 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes ["borders:false", "towns:false", "roads:false", "rivers:false", "land:false", "journeys:false", "names:false"]
+VM     undo restores all: true [] ; boxes ["borders:false", "towns:false", "roads:false", "states:true", "rivers:false", "land:false", "journeys:false", "names:false"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 173 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone rivers: take_rules true | named 5 changed 5 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes ["borders:false", "towns:false", "roads:false", "states:false", "land:false", "journeys:false", "names:false"]
+VM     undo restores all: true [] ; boxes ["borders:false", "towns:false", "roads:false", "states:false", "rivers:true", "land:false", "journeys:false", "names:false"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 201 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone land: take_rules true | named 38 changed 38 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes ["borders:false", "towns:false", "roads:false", "states:false", "rivers:false", "journeys:false", "names:false"]
+VM     undo restores all: true [] ; boxes ["borders:false", "towns:false", "roads:false", "states:false", "rivers:false", "land:true", "journeys:false", "names:false"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 183 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone journeys: take_rules true | named 5 changed 5 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes ["borders:false", "towns:false", "roads:false", "states:false", "rivers:false", "land:false", "names:false"]
+VM     undo restores all: true [] ; boxes ["borders:false", "towns:false", "roads:false", "states:false", "rivers:false", "land:false", "journeys:true", "names:false"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 167 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone names: take_rules true | named 4 changed 4 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes ["borders:false", "towns:false", "roads:false", "states:false", "rivers:false", "land:false", "journeys:false"]
+VM     undo restores all: true [] ; boxes ["borders:false", "towns:false", "roads:false", "states:false", "rivers:false", "land:false", "journeys:false", "names:true"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] town origins: drawn river index (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] town origins: town water (previous step 'town origins: drawn river index' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] town origins: origins (previous step 'town origins: town water' took 0.0 s)
+[INFO cartalith-gen] town origins: 9 built in 0.02 s (drawn river index 0.02 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: drawn water bodies (previous step 'town origins: origins' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.0 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] open warm finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 206 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  == populated_2026-12-21.ctl open true
+VM  not boxed, differs from default: 2: peak_m=4505.73941648039(def 4000.0); tect.plates=9(def 14)
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.3 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.3 s)
+[INFO cartalith-gen] [open +0.7 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.3 s)
+[INFO cartalith-gen] [open +0.7 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.7 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.7 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] town origins: drawn river index (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +0.9 s] town origins: town water (previous step 'town origins: drawn river index' took 0.9 s)
+[INFO cartalith-gen] [open warm +1.4 s] town origins: origins (previous step 'town origins: town water' took 0.4 s)
+[INFO cartalith-gen] town origins: 55 built in 1.40 s (drawn river index 0.94 s, town water 0.43 s, origins 0.03 s)
+[INFO cartalith-gen] [open warm +1.4 s] warm: drawn water bodies (previous step 'town origins: origins' took 0.0 s)
+[INFO cartalith-gen] [open warm +1.9 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.5 s)
+[INFO cartalith-gen] [open warm +1.9 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [open warm +1.9 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [open warm +2.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [open warm +2.8 s] warm: river detail field (previous step 'warm: river colour field' took 0.8 s)
+[INFO cartalith-gen] open warm finished in 3.6 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 1796 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  == old_nokey.zip open true
+VM  box borders ticked=true keys=civ.border_friction
+VM  not boxed, differs from default: 3: world=true(def false); peak_m=7610.15664702005(def 4000.0); tect.plates=29(def 14)
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.4 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.4 s)
+[INFO cartalith-gen] [open +0.7 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.3 s)
+[INFO cartalith-gen] [open +0.7 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.7 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.7 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] town origins: drawn river index (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +1.1 s] town origins: town water (previous step 'town origins: drawn river index' took 1.1 s)
+[INFO cartalith-gen] [open warm +1.5 s] town origins: origins (previous step 'town origins: town water' took 0.4 s)
+[INFO cartalith-gen] town origins: 55 built in 1.50 s (drawn river index 1.06 s, town water 0.41 s, origins 0.03 s)
+[INFO cartalith-gen] [open warm +1.5 s] warm: drawn water bodies (previous step 'town origins: origins' took 0.0 s)
+[INFO cartalith-gen] [open warm +1.9 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.4 s)
+[INFO cartalith-gen] [open warm +2.0 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [open warm +2.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [open warm +2.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [open warm +2.9 s] warm: river detail field (previous step 'warm: river colour field' took 0.9 s)
+[INFO cartalith-gen] open warm finished in 3.7 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 1828 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone borders: take_rules true | named 1 changed 1 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes []
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+VM     undo restores all: true [] ; boxes ["borders:true"]
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.3 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.3 s)
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] [open +0.7 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.4 s)
+[INFO cartalith-gen] [open +0.7 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.7 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.7 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] town origins: drawn river index (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +1.1 s] town origins: town water (previous step 'town origins: drawn river index' took 1.1 s)
+[INFO cartalith-gen] [open warm +1.5 s] town origins: origins (previous step 'town origins: town water' took 0.4 s)
+[INFO cartalith-gen] town origins: 55 built in 1.57 s (drawn river index 1.10 s, town water 0.44 s, origins 0.03 s)
+[INFO cartalith-gen] [open warm +1.6 s] warm: drawn water bodies (previous step 'town origins: origins' took 0.0 s)
+[INFO cartalith-gen] [open warm +2.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.4 s)
+[INFO cartalith-gen] [open warm +2.1 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [open warm +2.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [open warm +2.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [open warm +3.0 s] warm: river detail field (previous step 'warm: river colour field' took 0.9 s)
+[INFO cartalith-gen] open warm finished in 3.8 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 1863 ms on the main thread
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+[INFO cartalith-gen] markers job: done
+VM  == old_zero.zip open true
+VM  box borders ticked=true keys=civ.border_friction
+VM  not boxed, differs from default: 3: world=true(def false); peak_m=7610.15664702005(def 4000.0); tect.plates=29(def 14)
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.3 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.3 s)
+[INFO cartalith-gen] [open +0.7 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.4 s)
+[INFO cartalith-gen] [open +0.7 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.7 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.7 s
+[INFO cartalith-gen] shell: open: the engine's open returned; warming the opened world on a worker
+[INFO cartalith-gen] open warm started
+[INFO cartalith-gen] [open warm +0.0 s] town origins: drawn river index (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open warm +1.1 s] town origins: town water (previous step 'town origins: drawn river index' took 1.1 s)
+[INFO cartalith-gen] [open warm +1.6 s] town origins: origins (previous step 'town origins: town water' took 0.5 s)
+[INFO cartalith-gen] town origins: 55 built in 1.60 s (drawn river index 1.10 s, town water 0.47 s, origins 0.03 s)
+[INFO cartalith-gen] [open warm +1.6 s] warm: drawn water bodies (previous step 'town origins: origins' took 0.0 s)
+[INFO cartalith-gen] [open warm +2.1 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.5 s)
+[INFO cartalith-gen] [open warm +2.1 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [open warm +2.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [open warm +2.2 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [open warm +3.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.9 s)
+[INFO cartalith-gen] open warm finished in 4.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 1837 ms on the main thread
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shell/busy_overlay.gd:573)
+VM  alone borders: take_rules true | named 1 changed 1 | EXTRA(not named) [] | NAMED-BUT-UNCHANGED [] | undo label 'New rules'
+VM     after: boxes []
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+VM     undo restores all: true [] ; boxes ["borders:true"]
+VM  DONE
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done

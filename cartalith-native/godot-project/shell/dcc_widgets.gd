@@ -3855,8 +3855,8 @@ static func phone_switch(cb: BaseButton, unit: float, in_window: bool = false) -
 	if cb.has_meta(SWITCH_UNIT_META) and is_equal_approx(float(cb.get_meta(SWITCH_UNIT_META)), mult):
 		return
 	cb.set_meta(SWITCH_UNIT_META, mult)
-	if cb.has_meta(PALETTE_META):
-		_paint_switch(cb)
+	if cb.has_meta(PAINTER_META):
+		(cb.get_meta(PAINTER_META) as Callable).call()   ## `_paint_switch` or `_paint_tick`; both read the unit
 		return
 	unit = local
 	for slot in ["checked", "unchecked", "checked_disabled", "unchecked_disabled",
@@ -3972,6 +3972,53 @@ static func _switch(w: int, h: int, knob: int, on: bool,
 			var rgb := track.lerp(pin, kcov)
 			img.set_pixel(x, y, Color(rgb.r, rgb.g, rgb.b, cover))
 	return _presented(img, size)
+
+## A tick box with its name beside it, for a list of choices (`toggle()` is the switch at the end of a row). The box is drawn
+## here because Godot's own unticked one is dark on dark: on the dark card nothing was to be seen but the name (2026-12-24).
+## Its frame has the ink of quiet text, 4.5 : 1 or more on the card in both palettes.
+static func tick_box(parent: Control, text: String, on: bool) -> CheckBox:
+	var cb := CheckBox.new()
+	cb.text = text
+	cb.button_pressed = on
+	cb.focus_mode = Control.FOCUS_NONE
+	if DccTheme.is_touch():
+		cb.custom_minimum_size.y = DccTheme.PHONE_TAP_MIN
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		cb.add_theme_stylebox_override(state, DccTheme.empty())
+	_palette_watch(cb, func() -> void: _paint_tick(cb))
+	parent.add_child(cb)
+	return cb
+
+## Draws the two states of a [`tick_box`]; idempotent, called again by `_palette_watch` and by `phone_switch()`, whose unit it
+## reads. 17 px, 22 on touch: the heights of the switch.
+static func _paint_tick(cb: CheckBox) -> void:
+	var px := roundi((22 if DccTheme.is_touch() else 17) * float(cb.get_meta(SWITCH_UNIT_META, 1.0)))
+	for on in [true, false]:
+		cb.add_theme_icon_override("checked" if on else "unchecked", _tick(px, on))
+	cb.add_theme_color_override("checkbox_checked_color", Color(1, 1, 1))   # no tint: see `_paint_switch`
+	cb.add_theme_color_override("checkbox_unchecked_color", Color(1, 1, 1))
+
+## One tick box as a texture: an accent square with a mark, or a frame round the field ground.
+static func _tick(px: int, on: bool) -> ImageTexture:
+	var n := _raster_px(px)
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var frame := DccTheme.c("accent") if on else DccTheme.quiet_ink("panel")
+	var ground := DccTheme.c("accent") if on else DccTheme.c("sunken")
+	var edge := maxi(1, roundi(n * 0.09))
+	for y in n:
+		for x in n:
+			img.set_pixel(x, y, frame if mini(mini(x, y), mini(n - 1 - x, n - 1 - y)) < edge else ground)
+	if on:
+		var ink := DccTheme.c("accent_ink")
+		var a := Vector2(0.22, 0.52) * n
+		var b := Vector2(0.42, 0.72) * n
+		var c := Vector2(0.78, 0.30) * n
+		for y in n:
+			for x in n:
+				var p := Vector2(x + 0.5, y + 0.5)
+				var d := minf(p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)), p.distance_to(Geometry2D.get_closest_point_to_segment(p, b, c)))
+				img.set_pixel(x, y, img.get_pixel(x, y).lerp(ink, clampf(n * 0.075 - d + 0.5, 0.0, 1.0)))
+	return _presented(img, Vector2i(px, px))
 
 ## A filled circle as an `ImageTexture`, drawn rather than loaded because this
 ## shell ships no bitmaps and a theme switch has to be able to redraw it.

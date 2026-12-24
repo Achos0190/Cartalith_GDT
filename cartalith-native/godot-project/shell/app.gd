@@ -2012,6 +2012,7 @@ func _ready() -> void:
 	## owned the engine ends -- a generate/import (`generation_finished`, success or not) or a
 	## landmark pass / viewshed refine -- so every listener sees the new world.
 	bridge.generation_finished.connect(func(_ok: bool): _flush_deferred_arm.call_deferred())
+	bridge.generation_finished.connect(_rules_after_run)
 	## CQ-2: a chip's greyed/live state is read from the menus' built state, which a new world
 	## changes (Save, Export...), so re-derive the chips after a load or a generate. Deferred,
 	## so no listener of the same signal sees a half-updated cluster. Null on the phone (no bar).
@@ -5590,7 +5591,7 @@ func _after_run(ok: bool) -> void:
 	_bookmarks_to_rows()
 	_waiting_after_labels = false
 	if bridge.regenerate_held():   # the waiting list ended with the world (`RightDock`, on `world_loaded`)
-		RegenerateCards.failed(self, bridge.regenerate_again)
+		RegenerateCards.failed(self, _generate_again)
 		return
 	if not ok or not bridge.last_run_kept:
 		if ok:
@@ -5991,9 +5992,9 @@ func _restore_project_documents() -> PackedStringArray:
 func _plain_open_warning(w: String) -> String:
 	var offered: bool = bridge.world_gen != null and bridge.world_gen.has_method("town_rules_offer") and not bridge.world_gen.town_rules_offer().is_empty()
 	if w.begins_with("the saved substrate is incomplete"):
-		return "this older save lacks the saved terrain data that journey planning, trade flows, military, town layouts and the faction economy need" + (" — Update to the new rules, offered next, regenerates it" if offered else " — regenerate the world to use them")
+		return "this older save lacks the saved terrain data that journey planning, trade flows, military, town layouts and the faction economy need" + (" — Choose the new rules, offered next, regenerates it" if offered else " — regenerate the world to use them")
 	if w.begins_with("rasters/territory.i32: absent") or w.begins_with("rasters/provinces.i32: absent"):
-		return "this older save has no territory or province map" + (" — Update to the new rules, offered next, rebuilds it" if offered else " — Recompute civilisation rebuilds it")
+		return "this older save has no territory or province map" + (" — Choose the new rules, offered next, rebuilds it" if offered else " — Recompute civilisation rebuilds it")
 	return w
 
 
@@ -6846,22 +6847,21 @@ func open_project_busy(path: String) -> bool:
 ## it is up, and it can simply be left. It is a child of the shell, so a class change (MS-1) keeps it.
 ## Asked only where the engine says there is something to offer (`WorldGen.bank_sites_offer`: a save without the key,
 ## the switch still off, a world with its substrate and a settlement).
-## **Since Ruling JF (owner, 2026-12-06)** the card offers every generation rule the save predates whose value is still
-## the one an absent key loads (`WorldGen.town_rules_offer`, `params::rules_behind`), named in plain words; Update
-## writes today's defaults as ONE undo step and regenerates. The owner's case: a save from before Ruling GO loads
-## `civ.border_friction` 0, so a regenerate drew straight province borders.
+## **Ruling JF (owner, 2026-12-06)** made the card speak of every generation rule the save predates. Since the owner's
+## answer of 2026-12-24 ("ask what new rules to apply with tick boxes") its button opens the question Generate asks
+## (`RegenerateCards.ask` over `EngineBridge.rules_question`): one list, and the card is only its notice at opening. A
+## save that lacks nothing but the three town switches still gets Update, which needs no Generate.
 const BANK_OFFER_TEXT := "This world was made before towns sat on the bank — update?"
 ## Ruling HS (2026-11-23): the same card for a world made after towns sat on the bank but before the setback
 ## (`WorldGen.town_rules_offer` lists only the two setback switches).
 const SETBACK_OFFER_TEXT := "This world was made before coastal and floodplain markets were placed by their hazards — update?"
 ## Ruling JF (owner, 2026-12-06): the same card for a world whose save predates any other generation rule
-## (`WorldGen.town_rules_offer` lists every rule an Update writes; `civ.border_friction`, straight province borders on
-## a regenerate, was the owner's case). Its note names the rules by their table labels (`get_param_info`).
-const RULES_OFFER_TEXT := "This world was made by older generation rules — update to the new rules?"
-const RULES_OFFER_YES := "Update to the new rules"
-## How many rule names the note lists before "and N more". A judgement: six short labels fit the phone card in
-## about four lines; an old save can predate sixty rules.
-const RULES_OFFER_NAMES := 6
+## (`WorldGen.town_rules_offer`; `civ.border_friction`, straight province borders on a regenerate, was the owner's case).
+const RULES_OFFER_TEXT := "This world was made by older generation rules. Do you want newer ones?"
+const RULES_OFFER_YES := "Choose the new rules…"
+const RULES_OFFER_NOTE := "You choose which ones, and the world is then generated again. Generate world asks the same later."
+## What Edit ▸ Undo calls the ticked rules of the question before Generate (`take_rules`).
+const RULES_UNDO_LABEL := "New rules"
 ## The three switches the card offered before Ruling JF (Rulings HN, HS); any other key makes it the JF card.
 const TOWN_OFFER_RULES := ["civ.bank_sites", "urban_coastal_setback", "urban_floodplain_setback"]
 const BANK_OFFER_W := 420.0  ## The card's width where the window allows it, dp. A judgement: the sentence in two lines.
@@ -6897,13 +6897,9 @@ func _offer_bank_sites() -> void:
 	msg.name = "BankSitesOfferText"
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(msg)
-	var note_text: String = _rules_offer_note(keys) if jf else (("Towns are laid out again on their river's bank. Frozen towns stay as they are." if keys.size() == 1 else "Towns are laid out again on their river's bank, their markets at the water unless a hazard sets them back. Frozen towns stay as they are.") if bank else "Markets come to the water unless storm surge, a cliff, marsh or a floodplain sets them back. Frozen towns stay as they are.")
+	var note_text: String = RULES_OFFER_NOTE if jf else (("Towns are laid out again on their river's bank. Frozen towns stay as they are." if keys.size() == 1 else "Towns are laid out again on their river's bank, their markets at the water unless a hazard sets them back. Frozen towns stay as they are.") if bank else "Markets come to the water unless storm surge, a cliff, marsh or a floodplain sets them back. Frozen towns stay as they are.")
 	var note := DccTheme.label(note_text, "text_secondary", _pfont(9.5) if _phone else DccTheme.FS_SMALL)
 	note.name = "BankSitesOfferNote"
-	if jf:
-		## The full list on hover (desktop); a label ignores the mouse by default, so it must stop it to show a tooltip.
-		note.tooltip_text = "\n".join(_rules_offer_names(keys))
-		note.mouse_filter = Control.MOUSE_FILTER_STOP
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(note)
 	## Phone: the two buttons stack; elsewhere they sit in a row.
@@ -6960,51 +6956,84 @@ func _rules_beyond_towns(keys: PackedStringArray) -> bool:
 			return true
 	return false
 
-## Ruling JF's note: the rules an Update writes, by their table labels (`EngineBridge.param_info`; the key itself where a
-## build has no label), the first `RULES_OFFER_NAMES` and a count of the rest, then what happens next. The `civ.*` rules
-## are named first: borders, roads and towns are what a regenerate visibly redraws over the same terrain, and the owner's
-## report was one of them (a labelled judgement; a save from September 2026 predates 76 rules, `civ.border_friction` the
-## 62nd in table order). `_rules_offer_names` gives the whole list for the note's tooltip.
-func _rules_offer_note(keys: PackedStringArray) -> String:
-	var names := _rules_offer_names(keys)
-	var shown := names.slice(0, RULES_OFFER_NAMES)
-	var more := names.size() - shown.size()
-	return "Turns on: %s%s. The world is then generated again; %s puts the old rules back." % [", ".join(shown), (" and %d more" % more) if more > 0 else "", _undo_where()]
-
 ## Where this form's undo lives, for prose: the phone has no menu bar, so Edit ▸ Undo is no place it can send a reader to;
 ## it undoes from the undo button on the map (the owner's follow-up to Ruling JF, `OUTSTANDING_WORK.md`'s JF leftovers).
-func _undo_where() -> String:
+func undo_where() -> String:
 	return "the undo button on the map" if is_phone() else "Edit ▸ Undo"
 
-## Every offered rule's label, `civ.*` rules first, then the rest in the engine's order (`_rules_offer_note`).
-func _rules_offer_names(keys: PackedStringArray) -> PackedStringArray:
-	var civ := PackedStringArray()
-	var rest := PackedStringArray()
-	for k in keys:
-		var l := String(bridge.param_info(k).get("label", ""))
-		(civ if k.begins_with("civ.") else rest).append(l if l != "" else k)
-	return civ + rest
-
-## Whether writing `keys` needs a regenerate to show: everything but the town-layout switches (`urban_*` and
-## `civ.bank_sites`, which lay towns out again live, `EngineBridge.param_write`) is read when a world is generated.
-func _rules_need_regenerate(keys: PackedStringArray) -> bool:
-	for k in keys:
-		if not (k.begins_with("urban_") or k == "civ.bank_sites"):
-			return true
-	return false
-
-## The card's two buttons. The answer is recorded first, so a failed write still does not ask again. `keys` are the
-## rules the engine offered (`WorldGen.town_rules_offer`); Update writes today's default for each (`get_param_info`'s
-## `default`: `true` for every switch, 0.6 for `civ.border_friction`) through the grouped undo (`undo_group.gd`), so
-## the whole update is ONE Edit ▸ Undo step (Ruling JF), then regenerates where a rule needs it (Generate world's own
-## path, which asks first when authored work would be lost). Never writes anything on "Keep as it is".
+## The card's two buttons. The answer is recorded first, so the card is never shown twice. For the town switches (`keys`)
+## Update writes today's default for each as ONE Edit ▸ Undo step; the towns are laid out again at once. For any other
+## older rule it opens the question of Generate world, whose boxes decide. Never writes anything on "Keep as it is".
 func _answer_bank_offer(key: String, yes: bool, keys: PackedStringArray = PackedStringArray(["civ.bank_sites"])) -> void:
 	DccSettings.set_bank_offer_answer(key, "yes" if yes else "no")
 	_close_bank_offer()
 	if not yes:
 		return
-	var why: String = undo_groups.begin(RULES_OFFER_YES, maxi(keys.size(), undo_groups.MAX_MEMBERS))
+	if _rules_beyond_towns(keys):
+		_run_pipeline()
+		return
+	if _write_rules(keys, "Update"):
+		set_status("hint", ("towns now stand on their river's bank; frozen towns are unchanged" if keys.has("civ.bank_sites") else "markets now stand by their hazards; frozen towns are unchanged"), "accent")
+
+## The answer of the question before Generate, just before the run: keeps which boxes were left unticked (`left`, by id) in
+## the project, then writes the rules of the others as one undo step. `false` when that failed; then nothing is written
+## and the run must not start. `_rules_after_run` takes all of it back when the run is refused or fails.
+func take_rules(left: PackedStringArray) -> bool:
+	var rules := bridge.rules_question()
+	if rules.is_empty():
+		return true
+	var keys := PackedStringArray()
+	for r in rules:
+		if not left.has(String(r["id"])):
+			keys.append_array(r["keys"])
+	var dirty: bool = bridge.world_dirty
+	bridge.rules_answer(left)
+	if not keys.is_empty() and not _write_rules(keys, RULES_UNDO_LABEL):
+		bridge.rules_answer_undo()
+		return false
+	_rules_taken = {"group": 0 if keys.is_empty() else undo_groups.undo_top_id(), "dirty": dirty}
+	return true
+
+## The answer the run under way was given (`take_rules`): its undo group (0: nothing was ticked) and whether the project had
+## unsaved changes before. `{}` when no rule was asked about.
+var _rules_taken := {}
+
+## A run that was refused or failed leaves the project's settings and its answer as they were, so the question comes again; one
+## that worked keeps them.
+func _rules_after_run(ok: bool) -> void:
+	var taken := _rules_taken
+	_rules_taken = {}
+	if taken.is_empty():
+		return
+	var id := int(taken["group"])
+	if ok:
+		undo_groups.held_param_moved(id, "peak_m")
+		return
+	if id != 0 and not undo_groups.take_back(id):
+		push_error("Cartalith: the new rules of a run that failed could not be taken back.")
+		return
+	bridge.rules_answer_undo()
+	bridge.world_dirty = bool(taken["dirty"])
+
+## The last run once more after it failed (`EngineBridge.regenerate_again`), with the question about newer rules when the
+## project still has older ones: the failed run left them as they were.
+func _generate_again() -> void:
+	var rules := bridge.rules_question(bridge.last_request)
+	if rules.is_empty():
+		bridge.regenerate_again()
+		return
+	RegenerateCards.ask(self, {"ok": true, "kept": [], "lost": []}, rules, func(left) -> void:
+		if take_rules(left):
+			bridge.regenerate_again())
+
+## Writes today's default (`get_param_info`'s `default`) for each of `keys` through the grouped undo (`undo_group.gd`), so
+## all of it is ONE Edit ▸ Undo step called `label`. `false`, with the reason in the status bar and nothing changed, when a
+## write is refused.
+func _write_rules(keys: PackedStringArray, label: String) -> bool:
+	var why: String = undo_groups.begin(label, maxi(keys.size() + 1, undo_groups.MAX_MEMBERS))   # + 1: `peak_m`, below
 	if why == "":
+		if keys.has("peak_auto"):
+			undo_groups.hold_param("peak_m")   # first: writing it ends `peak_auto` (`WorldGen.set_params`)
 		for k in keys:
 			var info: Dictionary = bridge.param_info(k)
 			if not info.has("default") or not undo_groups.write_param(k, info["default"]):
@@ -7015,16 +7044,10 @@ func _answer_bank_offer(key: String, yes: bool, keys: PackedStringArray = Packed
 		var c: Dictionary = undo_groups.commit()
 		why = "" if bool(c.get("ok", false)) else String(c.get("reason", "the change could not be grouped"))
 	if why != "":
-		set_status("hint", "the update could not be applied: %s" % why, "accent")
-		return
+		set_status("hint", "the new rules could not be applied: %s" % why, "accent")
+		return false
 	bridge.mark_world_dirty()
-	if _rules_need_regenerate(keys):
-		set_status("hint", "the new rules are on; generating the world again (%s puts the old rules back)" % _undo_where(), "accent")
-		var ws: WorldWorkspace = _world_workspace()
-		if ws != null:
-			ws._regenerate_live()
-		return
-	set_status("hint", ("towns now stand on their river's bank; frozen towns are unchanged" if keys.has("civ.bank_sites") else "markets now stand by their hazards; frozen towns are unchanged"), "accent")
+	return true
 
 ## File ▸ Revert to last save. Throws the in-memory world away and reloads
 ## the file, which is exactly `_load_project` on the current path -- the
@@ -7177,7 +7200,7 @@ func confirm_unsaved_world(prompt_title: String, question: String,
 		discard_text: String, save_text: String, then: Callable) -> AcceptDialog:
 	## FX-08b: after a failed run there is no world to save, only the user's work, waiting. The third answer brings it back.
 	if bridge.regenerate_held():
-		return RegenerateCards.waiting_work(self, prompt_title, question, discard_text, then, bridge.regenerate_again)
+		return RegenerateCards.waiting_work(self, prompt_title, question, discard_text, then, _generate_again)
 	var body := "This world has unsaved changes." if bridge.world_dirty \
 		else "Tool edits made since the last save are not tracked, so save if in doubt."
 	var card := DccWidgets.modal_card(self, prompt_title, DccWidgets.MODAL_CONFIRM)

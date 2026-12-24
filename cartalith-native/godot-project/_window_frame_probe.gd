@@ -61,7 +61,7 @@ func _walk() -> void:
 	var more := {
 		"start screen": func(): app.open_welcome(), "new world": func(): app.open_new_world(), "save browser": func(): app.save_project_as(),
 		"assistant": func(): app.open_assistant_panel(), "assistant settings": func(): app.open_assistant_settings(),
-		"regenerate": func(): preload("res://shell/regenerate_cards.gd").ask(app, {}, func(): pass),
+		"regenerate": func(): preload("res://shell/regenerate_cards.gd").ask(app, {}, [], func(_left): pass),
 		"center": func(): preload("res://shell/regenerate_cards.gd").ask_center(app, 12, func(): pass),
 		"confirm": func(): DccWidgets.confirm(app, "Confirm", "A question.", "Yes", func(): pass),
 		"prompt": func(): DccWidgets.prompt(app, "Name", "A name:", "Old", "Rename", func(_t): pass),
