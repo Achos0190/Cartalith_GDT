@@ -246,3 +246,42 @@ func _w_ink() -> void:
 
 func _hex(c: Color) -> String:
 	return "#" + c.to_html(false)
+
+
+## Every extent and every archetype, More options open: what is cut, cramped, outside its scroller or under 4.5 : 1, and whether
+## the window jumps (its size, the preview's size) as the choices change.
+func _w_survey() -> void:
+	var d := await _open()
+	d.set_more_open(true)
+	await _frames(10)
+	var size0: Vector2 = d.size
+	var bad := 0
+	var sizes := {}
+	for ext in [0, 1]:
+		d._on_extent_chip(ext)
+		await _frames(8)
+		for a in d.archetype_input.item_count:
+			d.archetype_input.select(a)
+			d._on_archetype_selected(a)
+			await _frames(8)
+			var tag := "extent %d archetype %s" % [ext, d.archetype_input.get_item_text(a)]
+			var found := PackedStringArray()
+			found.append_array(_faults(d))
+			for c in _cuts(d): found.append("cut: " + c)
+			for p in _ink_faults(d):
+				if p[1] < 4.5: found.append("ink %s %.2f:1 %s" % [p[0], p[1], p[5]])
+			for sc in d.find_children("*", "ScrollContainer", true, false):
+				if not sc.is_visible_in_tree(): continue
+				var r: Rect2 = sc.get_global_rect().grow(1.0)
+				for c in sc.find_children("*", "Control", true, false):
+					if c.is_visible_in_tree() and c.size.x > 4.0 and c.get_global_rect().end.x > r.end.x + 1.0 and not c is ScrollBar:
+						found.append("%s %s runs %.0f past its scroller's right edge" % [c.get_class(), c.name, c.get_global_rect().end.x - r.end.x])
+						break
+			sizes[str(d.size)] = true
+			if not found.is_empty():
+				bad += 1
+				print("SURVEY %s: %s" % [tag, " ; ".join(found).substr(0, 600)])
+	print("MEAS survey dialog sizes seen: %s (opened at %s)" % [sizes.keys(), size0])
+	_ok("the window keeps its size as the extent and archetype change", sizes.size() == 1, str(sizes.keys()))
+	_ok("nothing cut, outside its scroller or under 4.5 : 1 in any extent and archetype", bad == 0, "%d combinations" % bad)
+
