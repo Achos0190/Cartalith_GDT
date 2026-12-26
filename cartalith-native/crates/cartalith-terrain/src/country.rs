@@ -302,6 +302,69 @@ mod tests {
         same(&roll(&f), &g, "the rolled planet");
     }
 
+    /// Protects: on a planet's coarse cells the low ground beside a hill is the next cell's, not ground further off ([`NEAR_CELLS`]; the second check of 2026-12-26 found no test
+    /// for it, and 3 cells there moved whole planets by up to 716 m). A plateau of shale on 40 km cells wears at its edge; four cells in, 160 km off the low ground, nothing does
+    /// (one cell for the search and three for its smoothing). It calls the rule itself, so the switch plays no part.
+    #[test]
+    fn a_planets_low_ground_is_the_next_cell() {
+        let (gw, gh) = (120, 60);
+        let step: Vec<f32> = (0..gw * gh).map(|i| (SEA + if i % gw < 60 { 0.03 } else { 0.05 }) as f32).collect();
+        let (_, cut) = worn((gw, gh), 40.0, false, &step, &vec![zone::NONE; gw * gh], &|_| (Rock::Shale, None));
+        let at = |x: usize| f64::from(cut[30 * gw + x]) * MPU;
+        assert!(at(60) > 20.0, "the edge wears by {:.1} m", at(60));
+        let inner = (64..gw).map(at).fold(0.0, f64::max);
+        assert!(inner < 0.1, "160 km inside the plateau {inner:.1} m went");
+    }
+
+    /// Protects: on a planet's coarse cells the wear still fades towards a belt and the sea over some cells ([`FADE_CELLS`]; [`FADE_KM`] alone is under one cell there, and without the
+    /// cells planets moved by up to 260 m, a wall along the edge). The same hills of shale on 40 km cells lose beside a belt or the sea under half of what they lose eight cells off,
+    /// but do lose something. It calls the rule itself, so the switch plays no part.
+    #[test]
+    fn a_planets_wear_fades_over_cells() {
+        let (gw, gh) = (120, 60);
+        // On ground of 20 m, so that the sea is hardly lower ground than the valleys.
+        let before: Vec<f32> = hills(gw, gh, 4).iter().enumerate().map(|(i, &h)| if i % gw < 30 { (SEA - 0.02) as f32 } else { h - 0.048 }).collect();
+        let zones: Vec<u8> = (0..gw * gh).map(|i| if i % gw >= 90 { zone::FOLD_BELT } else { zone::NONE }).collect();
+        let (_, cut) = worn((gw, gh), 40.0, false, &before, &zones, &|_| (Rock::Shale, None));
+        let most = |x: usize| (20..40).map(|y| f64::from(cut[y * gw + x]) * MPU).fold(0.0, f64::max);
+        for (edge, inland, what) in [(89, 81, "the belt"), (30, 38, "the sea")] {
+            let share = most(edge) / most(inland);
+            assert!((0.1..0.5).contains(&share), "beside {what} the hills lose {share:.2} times what they lose inland ({:.0} m)", most(inland));
+        }
+    }
+
+    /// The rise of the land, metres, in the mean over the rows 20 to 40 of column `x`: the ground after, less the ground before, less what was cut.
+    fn risen(before: &[f32], f: &[f32], cut: &[f32], gw: usize, x: usize) -> f64 {
+        (20..40).map(|y| y * gw + x).map(|i| (f64::from(f[i]) - f64::from(before[i]) + f64::from(cut[i])) * MPU).sum::<f64>() / 20.0
+    }
+
+    /// Protects: how wide the rise is ([`REBOUND_KM`]; 100 km moved planets by up to 147 m and no test saw it). Hills of shale over the first 1 000 km of a flat map: the land rises half as
+    /// much at their edge as in their middle, and 130 km past it still a sixth, the share of a bell curve past its standard deviation. That is the curve `gauss_blur` makes of 200 km (three
+    /// boxes of 27 cells: 135 km); of 100 km there would be a fiftieth. It calls the rule itself, so the switch plays no part.
+    #[test]
+    fn the_rise_is_a_wide_swell() {
+        let (gw, gh) = (240, 60);
+        let before: Vec<f32> = hills(gw, gh, 4).iter().enumerate().map(|(i, &h)| if i % gw < 100 { h } else { (SEA + 0.05) as f32 }).collect();
+        let (f, cut) = worn((gw, gh), 10.0, false, &before, &vec![zone::NONE; gw * gh], &|_| (Rock::Shale, None));
+        let up = |x: usize| risen(&before, &f, &cut, gw, x) / risen(&before, &f, &cut, gw, 50);
+        assert!((up(100) - 0.5).abs() < 0.05 && (0.12..0.20).contains(&up(113)), "at the hills' edge {:.2} of the rise, 130 km past it {:.2}", up(100), up(113));
+    }
+
+    /// Protects: the rise belongs to the country alone. Cells of a belt or the sea neither wear nor rise (the fade is nothing there, so no other test sees them counted in), but counted as
+    /// country they would take a share of the rise from the land beside them: up to 58 m on whole worlds for belts, 42 for the sea. Even hills of shale 100 km from a wide belt or a wide
+    /// sea rise as those in the middle of the country do. It calls the rule itself, so the switch plays no part.
+    #[test]
+    fn a_belt_or_the_sea_takes_no_share_of_the_rise() {
+        let (gw, gh) = (240, 60);
+        for sea in [false, true] {
+            let before: Vec<f32> = hills(gw, gh, 4).iter().enumerate().map(|(i, &h)| if sea && i % gw >= 120 { (SEA - 0.02) as f32 } else { h }).collect();
+            let zones: Vec<u8> = (0..gw * gh).map(|i| if !sea && i % gw >= 120 { zone::FOLD_BELT } else { zone::NONE }).collect();
+            let (f, cut) = worn((gw, gh), 10.0, false, &before, &zones, &|_| (Rock::Shale, None));
+            let share = risen(&before, &f, &cut, gw, 110) / risen(&before, &f, &cut, gw, 60);
+            assert!((share - 1.0).abs() < 0.15, "100 km from {} the land rises {share:.2} times as much as inland", if sea { "the sea" } else { "the belt" });
+        }
+    }
+
     /// Protects: the sliding minimum against the plain one, at windows wider than the row too, with and without the other end of the row.
     #[test]
     fn the_running_minimum_is_the_plain_one() {
