@@ -727,3 +727,9 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
     > - **The harness `gf0_bars` has been broken since about 2026-12-01.** It panics on its first world: its B6 check replays the ice without the snowline in metres (`passes.glacial_ela`, likely, not bisected). It is `#[ignore]`d, so nobody saw. Four of its quick tests replay the old order's tail and cannot judge the new one. `tests/params_it/gf0_geology_harness.rs`; `refactor-r1.5-sw1-2026-12-23/merge/README.md`.
   - `2d9c920fb` (as the row stood):
     > - **Holes in three probes, no fault in the app:** `_factioncolour_probe.gd` has no world with straight borders (the raster province line), `_regenflow_probe.gd` opens no other project after a turn (`refactor-r1.5-shell-finds-verify-2026-12-23/README.md`, "Mutants"), and `_landmark_probe.gd` wants 7 kinds that look at the line of sight where the engine has 10 (`needs_viewshed`). For `_popout_settings_probe.gd` see R48.
+
+## 2026-12-26 (refactor: `bench_census` green, its finished-world check was out of date)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"):
+  - test only: it asserts on `lava_benches` over the bench-less field and prints the finished-world differences; no world moves (as the row stood):
+    > **`lava_flows::bench_census` (an ignored test) is red:** on the Classic map `s314159` the lava bench changes 4 cells in a way the test does not allow, with C-4 on and off. Find since when, and whether the bench or the test is wrong. `refactor-r1.5-c4-on-2026-12-26/README.md`, section 5.

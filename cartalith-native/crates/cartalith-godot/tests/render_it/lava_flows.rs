@@ -1102,19 +1102,28 @@ fn summit_ceiling_frames() {
 
 /// Ruling DB item 2's coast metrics: per world (the four lava worlds and
 /// the other two CX census worlds), the app with `volc.lava_bench` off and
-/// on: the cells that changed (sea to land, or sea made shallower by a
-/// bench's apron; no other change is allowed), the
-/// benches and their area, the coastline (land cells beside sea, 4-connected)
-/// and the lake count of the shell's water classification, off -> on.
+/// on: the cells that changed (sea to land, sea made shallower by a bench's
+/// apron, or other), the benches and their area, the coastline (land cells
+/// beside sea, 4-connected) and the lake count of the shell's water
+/// classification, off -> on.
 ///
-/// Protects: nothing by itself (a measurement, `#[ignore]`d); it asserts
-/// only that no cell moved except sea to land and that every bench is under
-/// its cap.
+/// Protects: `lava_benches` on real worlds. Run on each world's bench-less
+/// field, it only raises sea cells and keeps each bench under its cap; and at
+/// least one world builds a bench, so the check is not empty. It never
+/// compares heights of the two finished worlds as a pass or fail, because
+/// later stages of the pipeline make them differ on their own (printed as
+/// "other"):
+/// * the coast hold S24 (Ruling IH, e9c8ff20a) lifts sunken coast to one
+///   metre in the bench-less world, where a bench had already filled it to
+///   another height;
+/// * the causal order carves rivers after the benches (SW-1, 805a023f6),
+///   which moved river cells by up to 0.41 mm (measured 2026-12-26).
 #[test]
 #[ignore = "generates 2048x1311 worlds twice; run explicitly with --release"]
 fn bench_census() {
     let extra = [WorldSpec { tag: "s483920_classic", seed: 483920, archetype: None }, WorldSpec { tag: "s246371_classic", seed: 246371, archetype: None }];
     let (gw, gh) = (2048usize, 1311usize);
+    let mut built = 0usize;
     for w in WORLDS.iter().chain(extra.iter()) {
         let mut p = world_params(w, gw, gh);
         p.volc.lava_bench = false;
@@ -1123,7 +1132,10 @@ fn bench_census() {
         let on = cartalith_engine::generate_terrain(&p);
         let sea = on.sea_level;
         assert_eq!(off.sea_level, sea);
-        let (mut to_land, mut apron, mut other) = (0usize, 0usize, 0usize);
+        // The height the coast hold S24 gives sunken coast, and metres per field unit.
+        let held_at = (sea + cartalith_terrain::geology::m_to_norm(1.0, sea, p.peak_m)) as f32;
+        let m_per_unit = p.peak_m / (1.0 - sea);
+        let (mut to_land, mut apron, mut other, mut held, mut rest_m) = (0usize, 0usize, 0usize, 0usize, 0.0f64);
         for (a, b) in off.field.iter().zip(on.field.iter()) {
             if a.to_bits() != b.to_bits() {
                 if (*a as f64) < sea && (*b as f64) > sea {
@@ -1132,10 +1144,15 @@ fn bench_census() {
                     apron += 1;
                 } else {
                     other += 1;
+                    if *a == held_at {
+                        held += 1;
+                    } else {
+                        rest_m = rest_m.max((*b - *a).abs() as f64 * m_per_unit);
+                    }
                 }
             }
         }
-        assert_eq!(other, 0, "{}: a bench lowered a cell or moved land", w.tag);
+        println!("   other cells {other}: at the coast hold's 1 m without the bench {held}, the rest differ by at most {rest_m:.5} m");
         let coast = |f: &[f32]| {
             (0..gw * gh)
                 .filter(|&i| {
@@ -1174,7 +1191,10 @@ fn bench_census() {
         let young = fl0.flows().iter().filter(|l| l.reached_sea && l.years < cartalith_terrain::lava_flows::BENCH_MAX_YEARS).count();
         println!("   flows to the sea {to_sea}, of them under {} years {young}", cartalith_terrain::lava_flows::BENCH_MAX_YEARS);
         let mut f2 = off.field.as_ref().clone();
-        let rep = cartalith_terrain::lava_flows::lava_benches(off.volcanoes.as_deref().map_or(&[][..], |v| v.as_slice()), &mut f2, gw, gh, sea, kpc, p.peak_m / (1.0 - sea));
+        let rep = cartalith_terrain::lava_flows::lava_benches(off.volcanoes.as_deref().map_or(&[][..], |v| v.as_slice()), &mut f2, gw, gh, sea, kpc, m_per_unit);
+        let bad = off.field.iter().zip(f2.iter()).filter(|(a, b)| a.to_bits() != b.to_bits() && !((**a as f64) < sea && b > a)).count();
+        assert_eq!(bad, 0, "{}: a bench lowered a cell or moved land", w.tag);
+        built += rep.benches;
         assert!(rep.cells as f64 * kpc * kpc <= rep.benches as f64 * cartalith_terrain::lava_flows::BENCH_MAX_KM2 + 1e-9);
         println!(
             "== {}: benches {} ({} cells, {:.2} km2; cap {:.2} km2 = {} cells); sea -> land {to_land}, sea made shallower {apron}; coast cells {} -> {}; lakes {} -> {}",
@@ -1190,6 +1210,7 @@ fn bench_census() {
             lakes(&on)
         );
     }
+    assert!(built > 0, "no world built a bench, so nothing above was checked");
 }
 
 /// Ruling DB item 2's frames: the same world with `volc.lava_bench` off

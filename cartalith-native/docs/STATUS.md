@@ -1424,7 +1424,7 @@ The tick boxes, the Religions layer, the New world repairs and the small items o
 | Branch | Holds | State |
 |---|---|---|
 | `r1.5-c7` (`C:/cw/c5`) | C-7, young volcanoes after the ice, last and alone; switch off, pictures to the owner first | being built, not done |
-| `r1.5-bench-census` | why the ignored test `lava_flows::bench_census` is red | being diagnosed (coordinator's note) |
+| `r1.5-bench-census` | the ignored test `lava_flows::bench_census`: its finished-world check was out of date (the coast hold S24, `e9c8ff20a`; rivers carved after the benches, `805a023f6`). It now asserts `lava_benches` over the bench-less field, in `cartalith-godot/tests/render_it/lava_flows.rs` | done, test only, passes; no engine change; one owner row in `OUTSTANDING_WORK.md`; not merged |
 
 - **Never to be merged:** `r1.5-c2-on`, `r1.5-c5-on` and `r1.5-c6b-on`; SW-1 took their code by hand.
 - **Withdrawn:** FX-05 (Ruling LC item 15). **No drawing step for rivers** (Ruling LC items 39 and 41).
