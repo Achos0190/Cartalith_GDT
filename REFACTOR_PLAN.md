@@ -569,6 +569,7 @@ and twelve whose type is in a glue file. Where §4 says that a method or "sessio
 | R3-2 | `lod_worker` | Opus high / Opus high | GT-lod; frame byte part | time only |
 | R3-3 | Data-layout review: a report, and steps only after the owner's go | Opus high | — | nothing |
 
+- More candidates for R3, none measured: OUTSTANDING_WORK "Performance, GPU and memory", from `rust_performance_repository_audit.md` (2026-12-26).
 - `Router::route` is the parked CB-T row (Ruling LC item 2), so it is not an R3 step.
 - Every R3 step rolls back by revert.
 

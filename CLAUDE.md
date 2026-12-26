@@ -291,6 +291,7 @@ current app**; everything else is in `archive/` (one row below), and a name that
 | `RUSTGIS_STUDY.md` | `opengeos/RustGIS` (Apache-2.0) and `richdem-rs` (GPL-3.0, an oracle only) read against our symbols, with reuse / learn / skip verdicts |
 | `LABEL_MANAGER_SCOPE.md` | one window listing every label by category and faction, per-category style stored per world; LM-0…LM-8. Mockup in `design/label-manager-2026-12-07/` |
 | `PERFORMANCE_TECHNIQUES_RESEARCH.md` | a catalogue of low-level performance techniques checked against this codebase's symbols, marked exact or §7p. Evidence in `cartalith-native/docs/evidence/perf-techniques-2026-12-07/` |
+| `rust_performance_repository_audit.md` | the Rust library catalogue with licences, a source reading of google/vrooom, and an Android/Windows architecture study (owner, 2026-12-26). Research: its Cartalith ideas are input for the refactor's R3 |
 | **Directories** | |
 | `cartalith-native/` | the Cargo workspace and the Godot project (`ls cartalith-native/crates` for the crates; `ARCHITECTURE.md` for what each is) |
 | `cartalith-native/docs/` | **`STATUS.md`**, the single source of truth for progress, plus `3D_TERRAIN_RENDER_RESEARCH.md` and `evidence/` (5 000+ files; tests read `evidence/assistant-actions-ac0-2026-10-31/tools/tasks.json`, so it never moves) |
