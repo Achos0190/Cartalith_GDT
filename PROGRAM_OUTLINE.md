@@ -18,6 +18,8 @@
 > named functions (`cartalith_engine::stages`), the order of the last ones is `tails::tail_causal`, and the land of a planet goes
 > over the date line. `tests/stage_graph.txt` lists every stage with what it reads and writes and the reason of every order.
 >
+> **Generation refreshed for the sediment cover (2026-12-23, docs pass 10).** Section 3's steps 3, 5, 6 and 8 and section 3.2's order were read again at `602401a29` (the third go-live, `claude/codebase-refactor`, not on `main`): the platform cover (S4l), the caldera floors under the sea (S13 and S24), the column that reads the cover (S14), the rebound that lifts the beds (S19a) and the rock a town reads. The stage ids are those of `tests/stage_graph.txt`, which holds 47 order rules for the reference order and 72 for the causal one. Which of these switches is on is `STATUS.md`'s answer.
+>
 > **Gap read applied (2026-12-20).** A Fable read found the first draft too thin to serve as the refactor's functional
 > baseline (`CODEBASE_REFACTOR_PROPOSAL.md` §3.2 items 1-6). Sections 2.4, 2.5, 3 (stage list, 3.1 output contract, 3.2
 > civilisation pipeline, 3.3 editing subsystems), 4.6 (the two save paths) and 4.8 (workflows) were added or rewritten, each
@@ -203,11 +205,15 @@ The stages, in the order an app world runs them (steps 8 and 9 are `tail_causal`
    before the substrate is built. Then `cartalith_engine::tectonic_substrate` (crate-private) builds plates, plate id, stress, age, the base
    height field and, where drawn, the belt rock and belt envelope. Its doc says it must never call `progress::*` or
    record a GPU backend, because the New World preview also calls it (`cartalith_engine::preview::preview_params`, whose
-   module doc repeats the rule). Its order, S4a to S4k (`stages::substrate`): warp, plates, plate id, window crust, stress, flexure, base field, crust
-   age (`build_age_field`), heterogeneity (`compute_heterogeneity`), orogeny, height. **On a whole planet the last column meets the first**
+   module doc repeats the rule). Its order, S4a to S4k and S4l (`stages::substrate`): warp, plates, plate id, window crust, stress, flexure, base field, crust
+   age (`build_age_field`), heterogeneity (`compute_heterogeneity`), **the platform cover (S4l, `stages::substrate::platform_cover`, which runs before S4j)**, orogeny, height. **On a whole planet the last column meets the first**
    (`seam_fit`, LC-32): the age is measured across the date line and the noise fades into itself over the last eighth of the way round (`on_the_circle`).
    After it, in `generate_terrain_inner`: `relief::arc_islands_sea` (S5), `relief::resistance` (S7, the rock's strength, before any relief is cut into
    it), then `relief::orogen_relief` (S6).
+   - **The platform cover (C-10, S4l; Rulings LC items 43, 49, 53).** With `gen.geology_cover` (and `geology_model`, so a rock column) `cartalith_terrain::geology::cover::lay(&CoverInputs) -> Cover`
+     lays sandstone, limestone and shale on the continents' basement, thick in basins and thin on arches, from noise in planet kilometres, the plates' margins and the latitude. It is made before
+     S4j because the belts rise through it; S4k rewrites it with how far each cell was lifted (`stage_graph.txt`: `S4k` rewrites `cover`). `Cover::deep_m` and `Cover::rock_at` say which bed lies at a depth;
+     `WORN_PER_LIFT` wears the beds off an arch by how far its belt lifted it. S14 (`build_geology`) reads it. Off (`WorldParams::defaults`, the parity path, an older save) it is `None` and nothing of it runs.
    - **Planet window (BR-1, Ruling KC D1).** `cartalith_terrain::planet_window::{window_plates, window_crust}`: a region
      map is a window onto a whole planet's plates (`MOUNTAIN_BELT_REALISM_STUDY.md`).
    - **Belts in kilometres (BR-2, LB-2; Rulings KC D2, KE, KF).** `cartalith_terrain::belt::build_belt(&BeltInputs) -> Belt`.
@@ -263,10 +269,10 @@ The stages, in the order an app world runs them (steps 8 and 9 are `tail_causal`
 
    **Old volcano kinds (VA-6), still before geology** (`relief::old_volcano_kinds`, S13). With `p.volc.kind_caldera` (and `edifice_model` and `morphometry`)
    `cartalith_terrain::volcano_kinds::reprofile_calderas`; with `kind_supervolcano` a site from `supervolcano_site` and
-   `volcano_kinds::stamp_supervolcano` (its table row is written after the geology column has read the stamped rows).
+   `volcano_kinds::stamp_supervolcano` (its table row is written after the geology column has read the stamped rows). **With `gen.collapse_below_sea` (C-9; Ruling LC item 51)** `volcano_kinds::calderas_below_the_sea` finds the caldera floors that fell under the sea, each with its height before; they go out of `land_at_remap` and into the product `caldera_floors`, which S24 reads (step 8).
 
 6. **Geology (Rulings BH, BJ; `GEOLOGY_FIRST_SCOPE.md`).** `stages::surface::geology_column` (S14): `cartalith_terrain::geology::build_geology(&GeologyInputs) ->
-   GeologyColumn`, a per-cell rock type and column from pre-erosion causes. `surface::rock_context` makes the `RockContext` every later rock step reads
+   GeologyColumn`, a per-cell rock type and column from pre-erosion causes. **With the cover (S4l) it reads the beds' rock instead of the old granite interior:** the rock a cell has at its depth is `Cover::rock_at(i, Cover::deep_m(i, cut))`; S14 also takes the volcanoes off the column whole except where cones overlap (a remnant stays on 0.6 % of the cells beside volcanoes). A sunken caldera under the cover is andesite. `surface::rock_context` makes the `RockContext` every later rock step reads
    (`on` = `geology_processes` with a column present; off in the app). `surface::construction` (S15), with `relief_model` on, shapes relief by rock
    (`cartalith_erosion::construction::construct_relief`); the geological clock is `cartalith-engine/src/geo_clock.rs`. Both are off in the app.
 
@@ -277,7 +283,7 @@ The stages, in the order an app world runs them (steps 8 and 9 are `tail_causal`
    without a carve.
 
 8. **The long past: erosion, ice, repairs** (`tails::tail_causal`). In this order, each before the ones that act on its result:
-   - **`carve::light_block`** (with `p.carve_rivers`): S19a stream power and rebound (`RockContext::{stream_power, rebound}`; not when relief was constructed or
+   - **`carve::light_block`** (with `p.carve_rivers`): S19a stream power and rebound (`RockContext::{stream_power, rebound}`; **with `gen.rebound_lifts_beds` (C-8) the rebound lifts the column's bed boundary by the same increment, `cartalith_erosion::lift_column`**; not when relief was constructed or
      `streak.skip_light_pass`; the uplift is the belt's envelope with a causal belt, `relief::uplift_envelope`, but `stream.uplift` is 0 by default),
      S19b `threshold_hillslope` (only with the rock processes), S19c `karst` (with `geology_karst` and a rock column; it runs in the app, Ruling IR
      item 3), S19d `dynamic_lithology` (only with `tect.dynamic_lithology`). With the rock processes off, `RockContext` falls through to the plain kernels
@@ -292,7 +298,7 @@ The stages, in the order an app world runs them (steps 8 and 9 are `tail_causal`
      `late::late_belt_breach` (S22, `orogen::breach_belt_valleys`: opens the belt's closed hollows, never the open sea or a summit depression);
      `late::supervolcano_row`; `late::water_sites` (K2, where the rivers will run, for siting maars); `late::late_kinds` (S23b, domes and maars);
      `late::dry_active_craters`; `late::lava_benches`; and `late::coast_hold` (S24, Ruling IH), which sets land that has sunk to the sea since step 5
-     one metre above it. Each volcano-kind step is behind its own switch.
+     one metre above it, **and lets the caldera floors of `caldera_floors` stay under the sea, at their depth** (`volcano_kinds::settle_calderas`, at most 300 m under; a bay where the rim is open and a lake where it is closed). Each volcano-kind step is behind its own switch.
 
 9. **Today's rivers, then today's climate.**
    - **The rivers are the last to move the land** (with `p.carve_rivers`). `carve::river_trace` (S19g1): `rock.runoff`, `compute_flow_with`, the network
@@ -351,7 +357,7 @@ ledger as a floor entry.
 **Order inside `compute_civilisation`** (read from its `gen_watch::mark` sequence and calls; the function is private in
 `cartalith-godot/src/lib.rs`):
 1. Water bodies (`sea_live_bridge::water_bodies_at`, which classifies with `build_water_bodies` and balances with
-   `lake_balance` when `p.lake_balance`), `build_biome_raster`, `build_lithology`, `build_soil_fertility`,
+   `lake_balance` when `p.lake_balance`), `build_biome_raster`, `build_lithology` (**with `civ.rock_column` (C-8) the rock is the world's own column, `cartalith_civ::civ_lithology(ws, sea, peak_m, rock_column)`, the same rock as the Lithology panel; `cartalith-godot`'s `CivData::rock_column` keeps the switch's value with the layer, so a kept civilisation is read by the rock it was placed on, never by the live switch**), `build_soil_fertility`,
    `build_water_access`, the wetland mask, `build_carrying_capacity`.
 2. `build_resource_potentials`; then corridors, landmass quality, coast reach and the flood field.
 3. The river network and the river terms for siting (`build_river_reach`, `build_river_front`, `build_river_on`,

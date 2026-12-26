@@ -6,6 +6,9 @@ the catcher's log. PASS (exit 0): the probe passed, the process ended with 0 and
 went with none of its code on another thread. FAIL (1): it was unmapped under a live thread, or the process crashed. 2: could not run.
 Windows only. Must never be pointed at the repository's own `godot-project`: it adds files to the copy (refused).
 
+The verdict (`judge`) has its own check, `python -I tools/exit_check_selftest.py` (made-up logs, each must be judged as listed); run it
+after any edit of `judge`. The pin's editor condition is held by `crates/cartalith-godot/tests/library_pin_condition.rs`.
+
 Usage: python -I exit_check.py --proj <copy root>/godot-project --scratch DIR
    The copy is laid out as for `run_probe.py`: the DLL under `<copy root>/target/debug/`, an imported `.godot`, and the fixture
    `<copy root>/crates/cartalith-godot/tests/fixtures/project_pre_substrate_2026-09-24.zip`.
@@ -30,20 +33,46 @@ def install(proj):
     lst.write_text("\n".join([me] + rest) + "\n")
 
 
+def unload_counts(log):
+    """For every UNLOAD of `cartalith_godot.dll`: the `with_library_code=N` of the thread list that follows it, or None when
+    the log goes on to another LOAD, UNLOAD, a crash, the process end, or just ends before any list. The catcher writes the list
+    straight after the UNLOAD line of the library it was told about, so a list belongs to that line only if nothing else lies between
+    (V1 of `refactor-r1.5-exit-crash-verify-2026-12-23/README.md`: the old check took the first list found after the first UNLOAD,
+    which could be another extension's, or a later unload's)."""
+    rows = log.splitlines()
+    found = []
+    for i, line in enumerate(rows):
+        if not re.search(r" UNLOAD \S+ \S+ .*cartalith_godot\.dll", line):
+            continue
+        n = None
+        for nxt in rows[i + 1:]:
+            m = re.search(r"THREADS other=\d+ with_library_code=(\d+)", nxt)
+            if m:
+                n = int(m[1])
+                break
+            if re.search(r" (?:LOAD|UNLOAD|CRASH|PROCESS EXIT)\b", nxt):
+                break
+        found.append(n)
+    return found
+
+
 def judge(rc, out, log):
-    """(ok, one line why). Reads the catcher's log only; an absent library or a missing end line is a failure, not a pass."""
+    """(ok, one line why). Reads the catcher's log only; an absent library, a missing end line or an unmapping without its own
+    thread list is a failure, not a pass. Every unmapping of the library must have its own list and each must say 0."""
     if "RESULT PASS" not in out:
         return False, "the probe did not pass"
     if not re.search(r" LOAD \S+ \S+ .*cartalith_godot\.dll", log):
         return False, "the library was never loaded, or the catcher was not"
-    live = re.search(r"UNLOAD \S+ \S+ .*cartalith_godot\.dll\n(?:.*\n)*?.*with_library_code=(\d+)", log)
+    counts = unload_counts(log)
     if rc != 0 or " CRASH " in log:
         return False, f"the process ended with 0x{rc & 0xffffffff:x}"
-    if live and int(live[1]):
-        return False, f"the library was unmapped with {live[1]} threads still inside its code"
+    if any(c is None for c in counts):
+        return False, "the library was unmapped and the catcher wrote no thread list for it, so nobody knows who was inside"
+    if any(counts):
+        return False, f"the library was unmapped with {max(counts)} threads still inside its code"
     if " PROCESS EXIT" not in log:
         return False, "the catcher saw no process end"
-    return True, "no thread was left in unmapped code" if live else "the library stayed mapped until the process ended"
+    return True, "no thread was left in unmapped code" if counts else "the library stayed mapped until the process ended"
 
 
 if __name__ == "__main__":

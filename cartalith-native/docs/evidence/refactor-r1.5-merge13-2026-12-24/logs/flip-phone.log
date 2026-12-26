@@ -1,0 +1,20 @@
+completed 
+ok    before the flips: the key's shares match get_settlements()  -- ok | []
+ok    before the flips: the picture on screen is the engine's present one  -- shown key a829fc784b969cfc engine key a829fc784b969cfc
+  legend: earth_mother 37.2%, sky_pantheon 19.0%, sea_lords 15.1%, sun_cult 14.7%, old_gods 14.0%
+  [before the flips] -> right
+ok    flip 1 (light): the key keeps 4.5 to 1 (9.54)
+ok    flip 1: the key has its rows and the wash its key
+ok    flip 2 (dark): the key keeps 4.5 to 1 (8.55)
+ok    flip 2: the key has its rows and the wash its key
+ok    flip 3 (light): the key keeps 4.5 to 1 (9.54)
+ok    flip 3: the key has its rows and the wash its key
+ok    flip 4 (dark): the key keeps 4.5 to 1 (8.55)
+ok    flip 4: the key has its rows and the wash its key
+ok    both palettes were seen
+ok    after the flips: the key's shares match get_settlements()  -- ok | []
+ok    after the flips: the picture on screen is the engine's present one  -- shown key a829fc784b969cfc engine key a829fc784b969cfc
+  legend: earth_mother 37.2%, sky_pantheon 19.0%, sea_lords 15.1%, sun_cult 14.7%, old_gods 14.0%
+  [after the flips] -> right
+done flip, 0 failed
+exit 0

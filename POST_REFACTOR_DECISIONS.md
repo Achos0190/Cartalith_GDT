@@ -8,7 +8,7 @@ the default used meanwhile, not a ruling. Move a question to `LARGE_ITEM_RULINGS
 
 ## Settled since this list was written: do not ask again
 
-Ruling LC items 43 to 50 (owner, 2026-12-23) answer none of the five questions below, but they settle these, which could otherwise be asked after the refactor:
+Ruling LC items 43 to 54 (owner, 2026-12-23) answer none of the five questions below, but they settle these, which could otherwise be asked after the refactor:
 
 - **The new generation order, with 42 % less lake area and more snow on a 150 km map,** and other land when an old project is regenerated: accepted (item 43). This is a second cause of lake loss, apart from question 1's.
 - **The land's fit at a planet's date line,** with mostly new towns, roads and names on a regenerated planet: accepted (items 43 and 44).
@@ -19,6 +19,9 @@ Ruling LC items 43 to 50 (owner, 2026-12-23) answer none of the five questions b
 - **The sediment cover, with lower belts in places,** goes live once its checks have passed; only worse mountains bring it back (item 49).
 - **How far the split of the Godot layer goes:** the safe way first; the full design is a step of its own after it (plan row T5-2, item 50).
 - **A very old project that is generated again** takes today's rules for the land (item 50).
+- **A caldera below the sea** stays a bay or a lake, at most 300 m deep (item 51).
+- **A river or a road may move by a cell** for the same seed, for the sake of one world on every device (item 52).
+- **The sediment cover is live** with the mended arches, in one switch-on with C-8 and C-9 (item 53), and **one name for a lake across the date line** (item 54).
 
 **The figures in questions 1 and 2 are older than the new order.** Measure both again on today's worlds before asking.
 

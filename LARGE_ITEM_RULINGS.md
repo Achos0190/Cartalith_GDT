@@ -3531,6 +3531,23 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     heights lower where soft beds cover them; all land changes once at the next generation.
 54. **OG-11d, one name for a lake across the date line** (owner, 2026-12-23, on its picture: "Looks good to me"). Goes live with item 53 after
     its check. A new planet gives other automatic lake names; an opened project keeps its names and edits.
+55. **Generate asks an older project which new rules to apply, with tick boxes** (owner, 2026-12-24: "Ask what new rules to apply with tick
+    boxes."), after his project of seed 51203 kept drawing straight province borders: a project from before 2026-11-22 holds
+    `civ.border_friction` 0, Ctrl+R keeps a project's own rules, the offer at opening came once, and the setting had left Search (item 43).
+    Coordinator's reading, not asked of the owner: rules in plain groups, all ticked at first, the choice remembered in the project; words
+    and pictures come to the owner before it goes live.
+56. **A religion layer on the map, now** (owner, 2026-12-24: "a way to visualize the religious spread/dominance"; on waiting until after the
+    weekly reset: "I think itll fit now"). Named to the owner: colour for the leading religion of an area, its strength for how dominant it
+    is, mixed areas that do not rely on colour alone, a legend and the year shown. Pictures first.
+57. **All three of the night's pieces are approved on their pictures** (owner, 2026-12-24: "Keep everything"): the tick boxes at Generate with
+    their words, as built (the question also comes after a slider that generates again, while a box stays unticked; coordinator's reading of
+    "keep"); the religion layer, whose row is called "Religions" ("2 yes"); and C-4, the hills that follow the rock
+    (`relief_reads_rock`), which goes live after its independent check. Named with C-4: a quiet change, Classic worlds do not change, not
+    every bar was met.
+58. **C-4 in its mended form is approved** (owner, 2026-12-24, "Looks okay", on the new sheets of `refactor-r1.5-c4-2026-12-23/`, after its
+    check had found a wall along the belts' edge that item 57's yes did not know of). It is switched on once a second independent check
+    has passed. Named: a softer effect than before the mend, four regions where hard and soft rock differ little, and a rebound figure
+    (80 % over 200 km) without a source.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 

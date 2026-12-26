@@ -1,0 +1,61 @@
+completed 
+ok    a world exists
+ok    before a run: not one pixel of the map changes with the layer on (0 of 38274 differ)
+ok    before a run: the sentence and the offer, nothing drawn
+ok    before a run: the territory colour is not paled
+ok    before a run: no settlement carries shares  -- 251
+ok    before a run: no run that fits, so the layer is gone  -- engine=no_layer shown=no_layer visible=false key=
+  [before a run] -> gone
+ok    after 60 years: the key's shares match get_settlements()  -- ok | []
+FAIL  after 60 years: the picture on screen is the engine's present one  -- shown key  engine key 03670ed863af2425
+  legend: 
+  [after 60 years] -> right
+  60y town Islaavenmirareach (338,404) pop 25434 lead earth_mother 89% | layer at cell: earth_mother | patch (0.6118, 0.5059, 0.6039, 1.0) leader-cos 1.00 best-held earth_mother 1.00
+  60y town Nashyuswell (146,207) pop 20131 lead sun_cult 90% | layer at cell: sun_cult | patch (0.3961, 0.5804, 0.5725, 1.0) leader-cos 0.95 best-held sun_cult 0.95
+  60y town Stokfornfornbaldhold (636,179) pop 2317 lead sky_pantheon 76% | layer at cell: sky_pantheon | patch (0.4902, 0.5922, 0.5804, 1.0) leader-cos 0.58 best-held sky_pantheon 0.58 | layer mix: sky_pantheon 76% earth_mother 10% sea_lords 7% (matches neither)
+  60y town A'elvelrest (543,152) pop 1774 lead sea_lords 76% | layer at cell: sea_lords | patch (0.4667, 0.5647, 0.5451, 1.0) leader-cos 0.46 best-held sun_cult 0.98 | layer mix: sea_lords 57% sky_pantheon 25% earth_mother 9% (matches the layer's own mix)
+  60y town Taeltaelielhollow (422,384) pop 593 lead sea_lords 42% | layer at cell: sea_lords | patch (0.5529, 0.5373, 0.5373, 1.0) leader-cos 0.57 best-held earth_mother 0.83 | layer mix: sea_lords 32% earth_mother 32% old_gods 28% (matches the layer's own mix)
+  60y town Dagrdagrkrunstokward (720,382) pop 180 lead sky_pantheon 80% | layer at cell: sky_pantheon | patch (0.3686, 0.4784, 0.6706, 1.0) leader-cos 1.00 best-held sky_pantheon 1.00
+  60y town Haldvannholvnordfjord (360,153) pop 166 lead sea_lords 78% | layer at cell: sea_lords | patch (0.6431, 0.7529, 0.4196, 1.0) leader-cos 1.00 best-held sea_lords 1.00
+  60y town Brukgarnfornforncrag (652,363) pop 158 lead sky_pantheon 78% | layer at cell: sky_pantheon | patch (0.3804, 0.5137, 0.5765, 1.0) leader-cos 0.84 best-held sky_pantheon 0.84
+  60y town Skernordhaldyistskerry (473,180) pop 147 lead sea_lords 77% | layer at cell: sea_lords | patch (0.6196, 0.7098, 0.4627, 1.0) leader-cos 1.00 best-held sea_lords 1.00
+  60y town Qirrahdahnfaroasis (137,286) pop 135 lead sun_cult 74% | layer at cell: sun_cult | patch (0.3922, 0.5765, 0.5529, 1.0) leader-cos 0.94 best-held sun_cult 0.94
+ok    60y: the layer's leader at 10 towns is the town's own leader (10 of 10)
+ok    60y: the screen differs with the layer on at the 10 towns (10)
+ok    60y: the screen's colour points at the leader's colour at the towns that have one (9 of 10)
+  stripes mixed at (420,378) earth_mother over sea_lords: 185 of 961 pixels near the leader's colour, 294 near the second's
+ok    stripes: the mixed land shows both colours in bulk (leader 185, second 294 of 961)
+  NOTE stripes: no plain land on this world
+ok    an edit of a nation's religion is accepted  -- sky_pantheon -> sun_cult
+FAIL  edit of a nation's religion: no run that fits, so the layer is gone  -- engine=no_layer shown=ok visible=true key=
+  [edit of a nation's religion] -> gone
+ok    run after the edit: the key's shares match get_settlements()  -- ok | []
+FAIL  run after the edit: the picture on screen is the engine's present one  -- shown key 03670ed863af2425 engine key 000a7420471c1773
+  legend: earth_mother 40.5%, sky_pantheon 19.0%, sun_cult 15.5%, sea_lords 14.5%, old_gods 10.5%
+  [run after the edit] -> right
+  undo: can_undo=false label= ledger=1
+ok    put the religion back by an edit
+FAIL  religion put back (no run since): no run that fits, so the layer is gone  -- engine=no_layer shown=ok visible=true key=
+  [religion put back (no run since)] -> gone
+ok    run again: the key's shares match get_settlements()  -- ok | []
+FAIL  run again: the picture on screen is the engine's present one  -- shown key 03670ed863af2425 engine key fdf9bdc486d21193
+  legend: earth_mother 40.5%, sky_pantheon 19.0%, sun_cult 15.5%, sea_lords 14.5%, old_gods 10.5%
+  [run again] -> right
+  seed villages: { "ok": true, "added": 200, "reason": "" }, can undo true
+FAIL  villages added (no run since): no run that fits, so the layer is gone  -- engine=no_layer shown=ok visible=true key=
+  [villages added (no run since)] -> gone
+ok    run with the new villages: the key's shares match get_settlements()  -- ok | []
+FAIL  run with the new villages: the picture on screen is the engine's present one  -- shown key 03670ed863af2425 engine key d4bbc456f58e4ce5
+  legend: earth_mother 40.5%, sky_pantheon 19.0%, sun_cult 15.5%, sea_lords 14.5%, old_gods 10.5%
+  [run with the new villages] -> right
+  undo seeded villages: { "ok": true, "ms": 1485.5761, "settlements": 251, "ways": 274, "provinces": 7, "recomputed": ["civ"], "still_stale": [], "reason": "", "removed": 200 }
+FAIL  undo of the seeded villages: no run that fits, so the layer is gone  -- engine=no_layer shown=ok visible=true key=
+  [undo of the seeded villages] -> gone
+ok    regenerate (another seed): no run that fits, so the layer is gone  -- engine=no_layer shown=no_layer visible=false key=
+  [regenerate (another seed)] -> gone
+ok    run on the new world: the key's shares match get_settlements()  -- ok | []
+FAIL  run on the new world: the picture on screen is the engine's present one  -- shown key  engine key 5285af3f007baada
+  legend: 
+  [run on the new world] -> right
+done main, 9 failed
+exit 1

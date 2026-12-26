@@ -2437,8 +2437,7 @@ func _fill_city_states(parent: Control) -> void:
 		DccWidgets.note(sec, "No world generated yet.")
 		return
 	if bridge.param_get("civ.city_states") != true:
-		DccWidgets.note(sec, "This world was made before city-states existed. Only Update to the new rules turns them on; the app offers it once, when the project opens. " +
-			"Careful: it turns on every newer rule, not only this one, and generates the world again, so land and places can change.")
+		DccWidgets.note(sec, "This world was made before city-states existed. Generate world asks which new rules to take: tick City-states and hamlets.")
 		return
 	var seats: Array = bridge.civ_spheres().get("seats", [])
 	if seats.is_empty():

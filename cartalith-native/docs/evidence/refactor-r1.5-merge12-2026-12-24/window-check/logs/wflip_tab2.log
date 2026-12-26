@@ -1,0 +1,60 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 04ff6b6ce1e5
+ERROR: Couldn't open directory at path "C:/cw/c6b_chk/scratch/wflip_tab2/appdata/Godot/app_userdata/Cartalith Terrain Generator/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_world_grid (res://shell/open_project_dialog.gd:1155)
+       [3] _refresh (res://shell/open_project_dialog.gd:1021)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5774)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2961)
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 9 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 197 ms on the main thread
+  PASS CONTROL: the world fixture opened C:/cw/c6b/cartalith-native/crates/cartalith-godot/tests/fixtures/resave_gate/populated_2026-12-21.ctl
+MAPHASH before: 1d698e1c9f979efcf99082f0d9e4357f (96, 64)
+  PASS CONTROL: a map is drawn 1d698e1c9f979efcf99082f0d9e4357f (96, 64)
+MEAS windows open before the flips (About, Shortcuts): 3; the flip leg opens New world as the third
+  PASS CONTROL: two windows are open 3
+MEAS dark at the start: true
+  PASS CONTROL: the shell authored colours to check 13552
+MEAS hover-pressed override: '' tooltip 'Zoom out' path @PanelContainer@110/@Control@109/@Control@150/@HBoxContainer@171/@HBoxContainer@176/@Button@172 script - colour c8cbcd
+MEAS hover-pressed override: '' tooltip 'Zoom in' path @PanelContainer@110/@Control@109/@Control@150/@HBoxContainer@171/@HBoxContainer@176/@Button@174 script - colour c8cbcd
+MEAS hover-pressed override: '' tooltip 'Reset view' path @HBoxContainer@33/@PanelContainer@110/@Control@109/@Control@150/@HBoxContainer@171/@Button@177 script - colour c8cbcd
+MAPHASH after flip 1: 1d698e1c9f979efcf99082f0d9e4357f (96, 64)
+  DIFF x4  icon_hover_pressed_color: dark #c8cbcdff should be ["#23241fff"], is #c8cbcdff   e.g. @HBoxContainer@171/@Button@175|icon_hover_pressed_color
+  FAIL light: every colour is what its token is there (9876 checked, 2899 literals left alone) 4 wrong
+MAPHASH after flip 2: 1d698e1c9f979efcf99082f0d9e4357f (96, 64)
+  LOSSY dark: 38 colours came back as another token that shares the light colour (see _round_trip)
+  PASS dark: every colour is what its token is there (12775 checked, 0 literals left alone) 0 wrong
+MAPHASH after flip 3: 1d698e1c9f979efcf99082f0d9e4357f (96, 64)
+  DIFF x4  icon_hover_pressed_color: dark #c8cbcdff should be ["#23241fff"], is #c8cbcdff   e.g. @HBoxContainer@171/@Button@175|icon_hover_pressed_color
+  FAIL light again: every colour is what its token is there (9876 checked, 2899 literals left alone) 4 wrong
+MAPHASH after flip 4: 1d698e1c9f979efcf99082f0d9e4357f (96, 64)
+  LOSSY dark again: 38 colours came back as another token that shares the light colour (see _round_trip)
+  PASS dark again: every colour is what its token is there (12775 checked, 0 literals left alone) 0 wrong
+  PASS CONTROL: the three windows are still open after four flips 4
+  PASS the map picture is the same before and after each of the four flips 5 pictures (6 from a light start: the leg flips to dark first)
+RESULT fails=2

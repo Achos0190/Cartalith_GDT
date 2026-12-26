@@ -662,3 +662,38 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - **"Due since SW-1: `PROGRAM_OUTLINE.md`":** its section 3 describes the order that is live (docs pass 9).
 - **"Drawing the new look costs 6 to 11 % on a whole map"** (the look lane's own open line) is not filed: its check measured 0.4 % by processor time.
 - **Answered by the owner** (decisions, not status): the look with its coast edge, the styles that follow, builds (item 48); FX-10d's town plans, the sediment cover's go-live (item 49); when the clean-up starts, how far T5 goes, the three harness moves, the 18 switches (item 50).
+
+## 2026-12-23 (refactor, docs pass 10: the third go-live; SW-3, C-10, C-9, FX-10d with FX-10e and OG-11d; Ruling LC items 51 to 54)
+
+- **Finished or replaced lines moved out of `OUTSTANDING_WORK.md`**, each as it stood:
+  - **The world changes left, in this order** (as it stood before SW-3; C-10, FX-10d, FX-10e, C-9 and OG-11d are merged):
+    > - **The world changes left, in this order** (states: `STATUS.md` "Codebase refactor"). Each branch merges after its own independent check, as the branch that check ran on, and takes the newest records as its "before" (`REFACTOR_PLAN.md` D-1):
+    > 1. **C-10** (`r1.5-c10-verify`), off; then its switch-on with C-8's two, once the checks have passed, the mountain belt bars first (Ruling LC item 49). The list: `refactor-r1.5-c10-2026-12-23/README.md` section 8.
+    > 2. **FX-10d** (`r1.5-fx10d`), merged whole; then **FX-10e**, the two places it leaves (`render::keep_maar_lakes`, `amplify.rs`).
+    > 3. **C-9** (`r1.5-c9`): a caldera that collapses below the sea comes back as a flat floor one metre above it. Pictures first; the same cause as ice that cannot open a fjord.
+    > 4. **C-4**, after C-10 because it reads its rock.
+    > 5. **OG-11d.**
+    > 6. **C-7**, last and alone.
+  - **Builds for Windows and Android**:
+    > - **Builds for Windows and Android** (Ruling LC item 48), from the second go-live: in progress on `build-2026-12-23`; nothing is installed on a device.
+  - **one seed on two devices** (as it stood):
+    > - **one seed on two devices** (Ruling LE item 2): FX-10b and FX-10c's first half are in; after FX-10d, generate the same seed on the PC and on an Android device and compare the digests; when devices are in use again;
+  - done by `ef5f20291` (a changed `drawing_key` redraws, `EngineBridge.param_write`):
+    > - **Peak altitude changed without Generate leaves the old map beside new sea tiles** (next): after a zoom out and in the new tiles are much lighter than the map under them, until something redraws it. `engine_bridge.gd::param_write` should repaint after `peak_m` and `peak_auto`, as the live sea level does. Same README, section 3.
+  - mended by `2da86acb6` (the check: `refactor-r1.5-look-2-verify-2026-12-23/README.md`):
+    > - **What the window margins left** (being mended on `r1.5-window-margin-2`): on low screens the Credits and the Quick bar lie over their button rows; a window pulled smaller than its content is not kept so and paints over its frame until it is opened again; four windows can be pulled to 1 x 1 px; at UI scale 125 % a window popped out and docked again is a quarter larger; New world's keyboard focus leaves the view in the right column. `refactor-r1.5-window-margin-verify-2026-12-23/README.md`, "Faults".
+  - replaced by the zero-calls test row below (FX-10d's check):
+    > - **Clippy's `disallowed-methods` for the platform's maths, after FX-10d.** The guard test `std_maths_ban.rs` reads text and ten spellings pass it. Clippy resolves names, but reports 142 calls in tests too and needs exceptions beside the guard's own list. `refactor-r1.5-seammaths-verify-2026-12-22/README.md`, section 10.
+  - coast edge, sea hillshade, sky and shadow done by `7e1579e09`; the bands that are left are in a new row below:
+    > - **The pale coast edge and older passes stop at a planet's date line** in the outer columns (being mended next): `render::coast_distance`, `coast_sdf`, `river_sdf`, `build_crest`, the sea's hillshade, the sky and shadow folds. 8 of 12 planets have sea cells whose coast lies only across the line. `refactor-r1.5-look-verify-2026-12-23/README.md` section 7.
+  - amended: slopes and cliffs:
+    > - **Slopes and cliffs do not read hard and soft beds.** It is built and off (GF-2 and GF-3 behind `geology_processes`; the switch-on is GF-9) and failed its bars on a column that was mostly granite. Ask again once C-10 is on. `refactor-r1.5-c10-2026-12-23/README.md` section 7 (on `r1.5-c10-cover`).
+  - amended: the drawn map's rock tint:
+    > - **The drawn map still colours by the old rock label** (GF-9's render half), so its tint and the Lithology layer show different rock; and the class name "Basalt (oceanic)" stands on plateaus on land (`cartalith-civ/src/lib.rs`, the seven class names). `refactor-r1.5-c8-verify-2026-12-23/README.md` section 5.
+  - amended: `_damagedsave_probe.gd` rules number:
+    > - **`_damagedsave_probe.gd` is red on two steps, rightly:** its fixture `resave_gate/populated_2026-12-21.ctl` holds a town frozen under town rules 30, and `URBAN_RULES_VERSION` is 31. Freeze it again (its record files move with it), or let the probe make its own sound project. `refactor-r1.5-ak1-verify-2026-12-23/README.md` section 1.
+  - the fjord row's cause:
+    > - **Ice opening a fjord, after the refactor (Ruling LC item 22):** the coast hold (Ruling IH, stage S24) lifts back land that the ice cut below the sea, so ice cannot open a fjord. Own row, with frames.
+  - amended: the words for a damaged rock column:
+    > - **The words for a project whose rock column is damaged** (2026-12-23, due with C-8's switch-on): its towns' soil, ore and trade are then estimates, and the warning names only the rock readouts. Proposed text: `cartalith-native/docs/evidence/refactor-r1.5-c8-2026-12-23/README.md` section 7.
+- **Answered by the owner** (decisions, not status): the caldera floors' depth of 300 m (item 51); FX-10d may also move a river or a road by a cell (item 52); the sediments go live with the mended arches, in one switch-on with C-8 and C-9, called SW-3 here (item 53); OG-11d's picture "Looks good to me" (item 54).

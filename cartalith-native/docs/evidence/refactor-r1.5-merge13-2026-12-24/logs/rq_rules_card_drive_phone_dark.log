@@ -1,0 +1,16 @@
+completed 
+ok    the rest of the rules are taken
+ok    one box is asked, unticked as answered  -- ["borders"]
+ok    the unticked box is seen  -- 6.15 : 1
+ok    and after a flip of the colours  -- 4.57 : 1
+ok    the card says what it is not sure of  -- ["Not ticked: the old rule may be your own choice.", "Not included, it may be your own choice: Glacial erosion."]
+ok    a refused run ran nothing  -- Refused: the 512x328 grid needs about 6 
+ok    it leaves the settings, the question and the unsaved mark as they were
+ok    and no undo step
+ok    a failed run holds the work, with the settings as they were
+ok    generating again asks again  -- ["borders", "towns", "roads", "states", "rivers", "land", "journeys", "names"]
+ok    the world came back, and the land has another peak  -- 4898.1, was 4000.0
+ok    one undo brings every setting back, the peak too  -- peak 4000.0
+ok    redo takes them again  -- peak 4898.1
+RESULT PASS (0 failed)
+exit 0

@@ -1434,8 +1434,8 @@ func _build_body(initial: String) -> void:
 		text_edit.add_theme_stylebox_override(st, DccTheme.field_box(st, 14, 10))
 	text_edit.add_theme_font_size_override("font_size", DccTheme.FS_BODY + 1)
 	text_edit.add_theme_color_override("font_color", DccTheme.c("text_bright"))
-	text_edit.add_theme_color_override("font_readonly_color", DccTheme.c("text_ghost"))
-	text_edit.add_theme_color_override("font_placeholder_color", DccTheme.c("text_ghost"))
+	text_edit.add_theme_color_override("font_readonly_color", DccTheme.quiet_ink())
+	text_edit.add_theme_color_override("font_placeholder_color", DccTheme.quiet_ink())
 	text_edit.add_theme_color_override("caret_color", DccTheme.c("accent"))
 	text_edit.add_theme_color_override("font_selected_color", DccTheme.c("text_bright"))
 	text_edit.add_theme_color_override("selection_color", Color(DccTheme.c("accent"), 0.30))
@@ -3882,4 +3882,7 @@ func _on_theme_changed() -> void:
 		return
 	_hl_dark = DccTheme.is_dark()
 	_hl.refresh_palette()
+	## A derived ink is not a token, so the flip's walk cannot carry it over: painted again here.
+	text_edit.add_theme_color_override("font_readonly_color", DccTheme.quiet_ink())
+	text_edit.add_theme_color_override("font_placeholder_color", DccTheme.quiet_ink())
 	text_edit.add_theme_color_override("font_color", _hl.color_of(Highlighter.BODY))

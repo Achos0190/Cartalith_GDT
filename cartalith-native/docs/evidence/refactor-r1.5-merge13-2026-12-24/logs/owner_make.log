@@ -1,0 +1,8 @@
+completed 
+  form: seed 51203 km 12000.0 grid 2048x1024 archetype '' world true
+ok    the owner's world: 2048 x 1024, whole world, 12 000 km, friction 0.6 as New world makes it  -- (2048, 1024)
+ok    old: friction 0 draws the straight raster line, no curved lines
+  marks made: pins 1, label true
+ok    the old project is saved
+done make, 0 failed
+exit 0

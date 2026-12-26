@@ -1,0 +1,34 @@
+completed 
+ok    the old project is copied for the run
+ok    it opens
+ok    the card is shown at opening
+ok    its button opens the question, and no run
+ok    the card is gone
+ok    the boxes are the engine's, eight at most  -- borders, towns, roads, states, rivers, land, journeys, names
+ok    all are ticked
+ok    the question is inside the window  -- [P: (0.0, 0.0), S: (450.0, 953.0)]
+ok    its answer is on the screen  -- [P: (308.0, 813.0), S: (88.0, 44.0)]
+ok    a box is 44 dp tall or more  -- 45.0
+ok    no box runs past the card
+ok    None unticks all
+ok    All ticks all
+ok    a click unticks one
+     after Cancel: params true dirty true run false boxes 0
+ok    Cancel changes nothing
+ok    Generate world asks, with every box ticked again
+ok    the land's box is unticked
+ok    the answer runs it
+ok    the borders follow the land  -- 3 lines
+ok    the land kept its rules
+ok    Undo names it  -- New rules (settings only)
+ok    one undo puts every rule back
+ok    and redo takes them again
+ok    the project saves
+ok    it opens again
+ok    no card at opening: every key is in the file
+ok    Generate asks only for the land, unticked as it was left  -- ["land"]
+ok    every rule with a control on the screen is in the engine's list  -- 17 shown, strangers []
+ok    another seed is another world: it takes today's rules unasked
+ok    and the project's own seed is asked
+RESULT PASS (0 failed)
+exit 0

@@ -118,6 +118,8 @@ signal world_about_to_move()
 signal world_turned(offset: int)
 ## The waiting list may read differently now (`regenerate_unfitted()`).
 signal waiting_changed()
+## The generated labelling pass has run (`labels_generate`), after `waiting_changed`: which edits of lake labels wait is known.
+signal labels_generated()
 
 ## Whether the run under way, or the last finished one, kept the user's work (`regenerate_sized`). Listeners of
 ## `generation_finished` read it before they forget something of the old world's.
@@ -149,6 +151,28 @@ func regenerate_plan(request: Dictionary = {}) -> Dictionary:
 	if r.is_empty() or not String(r.get("archetype", "")).is_empty():
 		return {}
 	return world_gen.regenerate_plan(int(r["seed"]), float(r["width_km"]), int(r["grid_w"]), int(r["grid_h"]))
+
+## The newer generation rules the open project does not have yet, as the boxes of the question before Generate
+## (`WorldGen.rules_question`: `[{id, keys, ticked}]`). `[]` when `request` (else what Generate would ask for now) makes
+## another world, which takes today's rules anyway, while a run is on, and with an engine that cannot say.
+func rules_question(request: Dictionary = {}) -> Array:
+	if generating or not (has_world or regenerate_held()) or not _has("rules_question"):
+		return []
+	var r := request
+	if r.is_empty() and next_request.is_valid():
+		r = next_request.call()
+	return [] if _makes_another_world(r) else Array(world_gen.rules_question())
+
+## Keeps which boxes of `rules_question` were left unticked, by id (`WorldGen.rules_answer`). Before the ticked rules are
+## written, never on Cancel.
+func rules_answer(left: PackedStringArray) -> void:
+	if not generating and _has("rules_answer"):
+		world_gen.rules_answer(left)
+
+## Takes the last `rules_answer` back: the run it was given for did not come about (`WorldGen.rules_answer_undo`).
+func rules_answer_undo() -> void:
+	if not generating and _has("rules_answer_undo"):
+		world_gen.rules_answer_undo()
 
 ## What is kept without fitting this world (`WorldGen.regenerate_unfitted`): the waiting list's rows. `[]` while a run is on.
 func regenerate_unfitted() -> Array:
@@ -6762,7 +6786,44 @@ func civ_belief_run(years: int) -> Dictionary:
 		return {}
 	if not _has("civ_belief_run"):
 		return {}
-	return world_gen.civ_belief_run(years)
+	var r: Dictionary = world_gen.civ_belief_run(years)
+	## The religion layer's legend names the years a run spread over, and the engine does not store them (a save change
+	## the layer was told not to make). So they are counted here, against the key of what the run left: a re-seed starts
+	## again from the years it was asked, any other run adds, and a layer whose key differs (an opened project, an edit)
+	## has no count, which the legend then does not claim (`belief_years_known`).
+	if not r.is_empty() and _has("religion_layer_key"):
+		_belief_years = (0 if bool(r.get("seeded", false)) else _belief_years) + int(r.get("years", 0))
+		_belief_years_key = String(world_gen.religion_layer_key())
+	return r
+
+## Years of spread behind the layer as it stands, counted from the runs this session made (`civ_belief_run` above), or -1
+## when it was not made by them (an opened project, a world changed since): never a guess.
+func belief_years_known() -> int:
+	if _belief_years_key == "" or not _has("religion_layer_key") or String(world_gen.religion_layer_key()) != _belief_years_key:
+		return -1
+	return _belief_years
+
+var _belief_years := 0
+var _belief_years_key := ""
+
+## The religion layer's key (`WorldGen.religion_layer_key`): empty when no run fits the world; changes whenever the picture would.
+func religion_layer_key() -> String:
+	if generating or not _has("religion_layer_key"):
+		return ""
+	return String(world_gen.religion_layer_key())
+
+## The religion wash's textures and legend (`WorldGen.build_religion_layer`): `{state}` and, with "ok", the rest. `{}` while
+## generating or without the binding.
+func build_religion_layer(palette: PackedColorArray) -> Dictionary:
+	if generating or not _has("build_religion_layer"):
+		return {}
+	return world_gen.build_religion_layer(palette)
+
+## What the religion layer says at a grid position (`WorldGen.religion_at`). `{}` while generating or without the binding.
+func religion_at(gx: float, gy: float) -> Dictionary:
+	if generating or not _has("religion_at"):
+		return {}
+	return world_gen.religion_at(gx, gy)
 
 ## Whether the loaded native library can run the diffusion at all, asked
 ## **without** running it.
@@ -7885,6 +7946,7 @@ func labels_generate(options: Dictionary) -> Dictionary:
 		return {}
 	var out: Dictionary = world_gen.labels_generate(options)
 	waiting_changed.emit()   ## which edits of lake labels have no place is known only now
+	labels_generated.emit()
 	return out
 
 ## Drops the generated label run (`WorldGen.labels_clear_generated`), leaving hand-placed labels alone. `true` when it

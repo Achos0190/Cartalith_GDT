@@ -136,6 +136,8 @@ const LOD_TILE_SHADER := preload("res://shell/lod_tile.gdshader")
 ## manager's own header says what it draws and what it must never do; this file
 ## only decides WHEN it is active and which tiles are wanted.
 const INFO_TILES_SCRIPT := preload("res://shell/info_tiles.gd")
+## Ruling LC item 56: the religion layer (wash, legend, hover line). Its own file so this one only creates and forwards.
+const RELIGION_WASH_SCRIPT := preload("res://shell/religion_wash.gd")
 
 ## The base map raster: a `TextureRect` created by `_raster()` in `_ready` and a child of
 ## `_camera`, so it pans and zooms with it. `_apply_shore_field` and `_apply_river_paint` set
@@ -157,6 +159,10 @@ var territory_view: TextureRect
 ## Province-fill raster, a `_raster()` child of `_camera`; created hidden (`visible = false` in
 ## `_ready`) and toggled by `set_layer_visible`.
 var province_view: TextureRect
+## Religion wash (Ruling LC item 56), a `_raster()` child of `_camera` above the province fill and below `_debug_layer`; its
+## material and texture are `religion_wash.gd`'s. Hidden until the layer is switched on.
+var religion_view: TextureRect
+var _religion: Node
 ## The map-overlay Control: `map_overlay.gd` set onto a plain `Control` in `_ready`
 ## (`OVERLAY_SCRIPT`), full-rect inside `_camera`. Owns hit-testing and the selection signals that
 ## this host forwards.
@@ -1044,6 +1050,11 @@ func _ready() -> void:
 	province_view.visible = false
 	_camera.add_child(territory_view)
 	_camera.add_child(province_view)
+	religion_view = _raster()
+	_camera.add_child(religion_view)
+	_religion = RELIGION_WASH_SCRIPT.new()
+	add_child(_religion)
+	_religion.setup(self, religion_view, self)
 
 	## The Layers popover's field raster (`sample_bridge.rs`'s debug views),
 	## directly over the three base rasters and under everything vector --
@@ -3773,6 +3784,7 @@ func refresh() -> void:
 		_bridge.set_river_view_size(size)
 	map_view.texture = _bridge.color_texture()
 	territory_view.texture = _bridge.territory_texture()
+	_religion.refresh(false)
 	## A picked view survives a regenerate: same view id, new world's data.
 	## `set_debug_layer` clears itself if the new world cannot answer it.
 	set_debug_layer(_debug_view)
@@ -4040,6 +4052,7 @@ func refresh_territory() -> void:
 	if not _engine_readable():
 		return
 	territory_view.texture = _bridge.territory_texture()
+	_religion.refresh(false)
 	overlay.set_border_lines(_bridge.border_lines())
 	_refresh_province_lines()
 	_refresh_coast_lines()
@@ -4163,6 +4176,9 @@ func set_layer_visible(layer: String, shown: bool) -> void:
 			## coast is not drawn twice. Only such a world has a texture; the others have nothing to rebuild.
 			if province_view.texture != null and _engine_readable():
 				province_view.texture = _bridge.province_boundary_texture(shown)
+		"religion":
+			if _religion != null:
+				_religion.set_shown(shown)
 		"settlements": overlay.set_show_settlements(shown)
 		"roads": overlay.set_show_roads(shown)
 		"sea_routes": overlay.set_show_sea_routes(shown)
@@ -4211,6 +4227,7 @@ func layer_visible(layer: String) -> bool:
 	match layer:
 		"territory": return territory_view.visible
 		"provinces": return province_view.visible
+		"religion": return _religion != null and _religion.shown
 		_: return overlay.layer_visible(layer)
 
 ## Answers `map_overlay.gd`'s one-batch-at-a-time request for town layouts.
@@ -4796,6 +4813,10 @@ func _coords_text(gx: float, gy: float) -> String:
 	var cell := _bridge.sample_cell(int(round(gx)), int(round(gy)))
 	if cell.has("elevation_m"):
 		text += "  ·  %s m" % DccUnits.group_digits("%.0f" % float(cell["elevation_m"]))
+	## Ruling LC item 56: the religion layer's reading at the cursor, only while that layer shows.
+	var faith: String = _religion.readout(gx, gy)
+	if faith != "":
+		text += "  ·  " + faith
 	return text
 
 # -- Deep-zoom tile compositing (`LOD_TILING_INTEGRATION_SCOPE.md` M1) --------

@@ -434,7 +434,7 @@ func _leg_world(start: Window) -> void:
 	await _x_over(_top(), "save browser")
 	await _put_away(_top())
 	var went := [false]
-	var ask: AcceptDialog = preload("res://shell/regenerate_cards.gd").ask(app, {}, func(): went[0] = true)
+	var ask: AcceptDialog = preload("res://shell/regenerate_cards.gd").ask(app, {}, [], func(_left): went[0] = true)
 	await _x_over(ask, "question before a regenerate")
 	var conf := DccWidgets.confirm(app, "Confirm", "A question.", "Yes", func(): went[0] = true, func(): went[0] = true)
 	await _frames(6)

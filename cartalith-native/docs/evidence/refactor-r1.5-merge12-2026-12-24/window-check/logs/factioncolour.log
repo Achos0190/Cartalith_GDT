@@ -1,0 +1,386 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 04ff6b6ce1e5
+ERROR: Couldn't open directory at path "C:/cw/c6b_chk/scratch/factioncolour/appdata/Godot/app_userdata/Cartalith Terrain Generator/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1062)
+       [3] _refresh (res://shell/open_project_dialog.gd:1023)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5774)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2961)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.3 s)
+[INFO cartalith-gen] [generate +0.7 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.8 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 233 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 347 ms on the main thread
+FCO form phone=false tablet=false grid=(384, 288) factions=6
+FCO info coast_lines 2.3 ms
+FCO info engine reads: border_lines 0.7 ms, territory_texture 0.8 ms, get_factions 0.2 ms
+FCO ok   generate: the pins' colours are the engine's, one per faction  -- 6 colours for 6 factions
+FCO ok   generate: no place draws another colour than its faction's  -- 0 places
+FCO ok   generate: the claim wash is the engine's
+FCO ok   generate: the border lines are the engine's  -- 9 lines against 9
+FCO ok   generate: the province lines are the engine's  -- 2 lines against 2
+FCO info idle frame: median 16.7 ms
+FCO ok   the hub shows the colour picker
+FCO info picker drag: slowest frame 17.3 ms, median 16.7 ms
+FCO ok   the picker drags without a stall  -- median frame 16.7 ms
+FCO ok   the drag changed the colour  -- 20e1ad from 009e73
+FCO ok   while the picker is open: the pins' colours are the engine's, one per faction  -- 6 colours for 6 factions
+FCO ok   while the picker is open: no place draws another colour than its faction's  -- 0 places
+FCO ok   while the picker is open: the claim wash is the engine's
+FCO ok   while the picker is open: the border lines are the engine's  -- 9 lines against 9
+FCO ok   while the picker is open: the province lines are the engine's  -- 2 lines against 2
+FCO ok   picked: the pins' colours are the engine's, one per faction  -- 6 colours for 6 factions
+FCO ok   picked: no place draws another colour than its faction's  -- 0 places
+FCO ok   picked: the claim wash is the engine's
+FCO ok   picked: the border lines are the engine's  -- 9 lines against 9
+FCO ok   picked: the province lines are the engine's  -- 2 lines against 2
+FCO ok   pins on the map are drawn in the picked colour  -- 480 px of 20e1ad
+FCO ok   the dock's faction page shows the picked colour  -- ["ffffff", "20e1ad", "d55e00", "e69f00"]
+FCO ok   control: the second drag moved the colour  -- 58cbac
+FCO ok   cancelled: the pins' colours are the engine's, one per faction  -- 6 colours for 6 factions
+FCO ok   cancelled: no place draws another colour than its faction's  -- 0 places
+FCO ok   cancelled: the claim wash is the engine's
+FCO ok   cancelled: the border lines are the engine's  -- 9 lines against 9
+FCO ok   cancelled: the province lines are the engine's  -- 2 lines against 2
+FCO ok   a cancelled pick is back on the first
+FCO ok   control: the preview is on the map when the rebuild comes
+FCO ok   a rebuild takes the preview back
+FCO ok   picker torn down by a rebuild: the pins' colours are the engine's, one per faction  -- 6 colours for 6 factions
+FCO ok   picker torn down by a rebuild: no place draws another colour than its faction's  -- 0 places
+FCO ok   picker torn down by a rebuild: the claim wash is the engine's
+FCO ok   picker torn down by a rebuild: the border lines are the engine's  -- 9 lines against 9
+FCO ok   picker torn down by a rebuild: the province lines are the engine's  -- 2 lines against 2
+FCO ok   reset: the pins' colours are the engine's, one per faction  -- 6 colours for 6 factions
+FCO ok   reset: no place draws another colour than its faction's  -- 0 places
+FCO ok   reset: the claim wash is the engine's
+FCO ok   reset: the border lines are the engine's  -- 9 lines against 9
+FCO ok   reset: the province lines are the engine's  -- 2 lines against 2
+FCO ok   + Add faction added one  -- 7
+FCO ok   added: the pins' colours are the engine's, one per faction  -- 7 colours for 7 factions
+FCO ok   added: no place draws another colour than its faction's  -- 0 places
+FCO ok   added: the claim wash is the engine's
+FCO ok   added: the border lines are the engine's  -- 9 lines against 9
+FCO ok   added: the province lines are the engine's  -- 2 lines against 2
+FCO ok   a place moved into the added faction: the pins' colours are the engine's, one per faction  -- 7 colours for 7 factions
+FCO ok   a place moved into the added faction: no place draws another colour than its faction's  -- 0 places
+FCO ok   a place moved into the added faction: the claim wash is the engine's
+FCO ok   a place moved into the added faction: the border lines are the engine's  -- 9 lines against 9
+FCO ok   a place moved into the added faction: the province lines are the engine's  -- 2 lines against 2
+FCO info the added faction's pin 3f39c6
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FCO ok   − Remove last removed one  -- 6
+FCO ok   removed (1): the pins' colours are the engine's, one per faction  -- 6 colours for 6 factions
+FCO ok   removed (1): no place draws another colour than its faction's  -- 0 places
+FCO ok   removed (1): the claim wash is the engine's
+FCO ok   removed (1): the border lines are the engine's  -- 9 lines against 9
+FCO ok   removed (1): the province lines are the engine's  -- 2 lines against 2
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FCO ok   − Remove last removed one  -- 5
+FCO ok   removed (2): the pins' colours are the engine's, one per faction  -- 5 colours for 5 factions
+FCO ok   removed (2): no place draws another colour than its faction's  -- 0 places
+FCO ok   removed (2): the claim wash is the engine's
+FCO ok   removed (2): the border lines are the engine's  -- 17 lines against 17
+FCO ok   removed (2): the province lines are the engine's  -- 2 lines against 2
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 231 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FCO ok   the seats deleted: the pins' colours are the engine's, one per faction  -- 5 colours for 5 factions
+FCO ok   the seats deleted: no place draws another colour than its faction's  -- 0 places
+FCO ok   the seats deleted: the claim wash is the engine's
+FCO ok   the seats deleted: the border lines are the engine's  -- 17 lines against 17
+FCO ok   the seats deleted: the province lines are the engine's  -- 2 lines against 2
+[INFO cartalith-gen] civ: water bodies, biome, soil, carrying capacity
+[INFO cartalith-gen] civ: resource potentials
+[INFO cartalith-gen] civ: corridors, landmass, coast reach, flood
+[INFO cartalith-gen] civ: river network and river terms
+[INFO cartalith-gen] civ: settlement suitability
+[INFO cartalith-gen] civ: settlement placement and road network (civ_iterative_network_with)
+[INFO cartalith-gen] civ: travel cost, names, settlements
+[INFO cartalith-gen] civ: consolidate ways
+[INFO cartalith-gen] civ: trade balances
+[INFO cartalith-gen] civ: coast distance, settlement explanations
+[INFO cartalith-gen] civ: territory
+[INFO cartalith-gen] civ: provinces
+[INFO cartalith-gen] civ: continents, ports, sea routes
+[INFO cartalith-gen] civ: agrarian density, place extras, assembly
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 231 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FCO FAIL control: Recompute moved the engine's province lines  -- 2 lines, then 2
+FCO ok   Recompute civilisation: the pins' colours are the engine's, one per faction  -- 5 colours for 5 factions
+FCO ok   Recompute civilisation: no place draws another colour than its faction's  -- 0 places
+FCO ok   Recompute civilisation: the claim wash is the engine's
+FCO ok   Recompute civilisation: the border lines are the engine's  -- 20 lines against 20
+FCO ok   Recompute civilisation: the province lines are the engine's  -- 2 lines against 2
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FCO ok   no faction left: the pins' colours are the engine's, one per faction  -- 0 colours for 0 factions
+FCO ok   no faction left: no place draws another colour than its faction's  -- 0 places
+FCO ok   no faction left: the claim wash is the engine's
+FCO ok   no faction left: the border lines are the engine's  -- 44 lines against 44
+FCO ok   no faction left: the province lines are the engine's  -- 0 lines against 0
+FCO ok   there is a city-state to promote
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FCO ok   control: the promotion made a faction
+FCO ok   a sphere made a faction: the pins' colours are the engine's, one per faction  -- 1 colours for 1 factions
+FCO ok   a sphere made a faction: no place draws another colour than its faction's  -- 0 places
+FCO ok   a sphere made a faction: the claim wash is the engine's
+FCO ok   a sphere made a faction: the border lines are the engine's  -- 44 lines against 44
+FCO ok   a sphere made a faction: the province lines are the engine's  -- 0 lines against 0
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FCO ok   control: undo unmade it
+FCO ok   undone: the pins' colours are the engine's, one per faction  -- 0 colours for 0 factions
+FCO ok   undone: no place draws another colour than its faction's  -- 0 places
+FCO ok   undone: the claim wash is the engine's
+FCO ok   undone: the border lines are the engine's  -- 44 lines against 44
+FCO ok   undone: the province lines are the engine's  -- 0 lines against 0
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FCO ok   control: redo made it again
+FCO ok   redone: the pins' colours are the engine's, one per faction  -- 1 colours for 1 factions
+FCO ok   redone: no place draws another colour than its faction's  -- 0 places
+FCO ok   redone: the claim wash is the engine's
+FCO ok   redone: the border lines are the engine's  -- 44 lines against 44
+FCO ok   redone: the province lines are the engine's  -- 0 lines against 0
+FCO ok   year 0 on the strip: the pins' colours are the engine's, one per faction  -- 1 colours for 1 factions
+FCO ok   year 0 on the strip: no place draws another colour than its faction's  -- 0 places
+FCO ok   year 0 on the strip: the claim wash is the engine's
+FCO ok   year 0 on the strip: the border lines are the engine's  -- 44 lines against 44
+FCO ok   year 0 on the strip: the province lines are the engine's  -- 0 lines against 0
+FCO ok   year 100 on the strip: the pins' colours are the engine's, one per faction  -- 1 colours for 1 factions
+FCO ok   year 100 on the strip: no place draws another colour than its faction's  -- 0 places
+FCO ok   year 100 on the strip: the claim wash is the engine's
+FCO ok   year 100 on the strip: the border lines are the engine's  -- 42 lines against 42
+FCO ok   year 100 on the strip: the province lines are the engine's  -- 0 lines against 0
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.2 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.1 s)
+[INFO cartalith-gen] [generate +0.7 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.7 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 237 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 322 ms on the main thread
+FCO ok   another world generated: the pins' colours are the engine's, one per faction  -- 6 colours for 6 factions
+FCO ok   another world generated: no place draws another colour than its faction's  -- 0 places
+FCO ok   another world generated: the claim wash is the engine's
+FCO ok   another world generated: the border lines are the engine's  -- 6 lines against 6
+FCO ok   another world generated: the province lines are the engine's  -- 0 lines against 0
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 231 built in 0.02 s (drawn river index 0.00 s, town water 0.01 s, origins 0.00 s)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 445 ms on the main thread
+FCO ok   a project opened: the pins' colours are the engine's, one per faction  -- 1 colours for 1 factions
+FCO ok   a project opened: no place draws another colour than its faction's  -- 0 places
+FCO ok   a project opened: the claim wash is the engine's
+FCO ok   a project opened: the border lines are the engine's  -- 42 lines against 42
+FCO ok   a project opened: the province lines are the engine's  -- 0 lines against 0
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.3 s)
+[INFO cartalith-gen] [generate +0.7 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.8 s
+[INFO cartalith-gen] regenerate: putting the user's data back
+[INFO cartalith-gen] civ: water bodies, biome, soil, carrying capacity
+[INFO cartalith-gen] civ: resource potentials
+[INFO cartalith-gen] civ: corridors, landmass, coast reach, flood
+[INFO cartalith-gen] civ: river network and river terms
+[INFO cartalith-gen] civ: settlement suitability
+[INFO cartalith-gen] civ: settlement placement and road network (civ_iterative_network_with)
+[INFO cartalith-gen] civ: travel cost, names, settlements
+[INFO cartalith-gen] civ: consolidate ways
+[INFO cartalith-gen] civ: trade balances
+[INFO cartalith-gen] civ: coast distance, settlement explanations
+[INFO cartalith-gen] civ: territory
+[INFO cartalith-gen] civ: provinces
+[INFO cartalith-gen] civ: continents, ports, sea routes
+[INFO cartalith-gen] civ: agrarian density, place extras, assembly
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 231 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 359 ms on the main thread
+FCO ok   premise: straight borders have the raster, not smoothed lines
+FCO ok   premise: the Coastline flag changes it on this world (else a wrong flag cannot show)
+FCO ok   premise: the Coastline layer is on
+FCO ok   straight borders, coast on: the pins' colours are the engine's, one per faction  -- 1 colours for 1 factions
+FCO ok   straight borders, coast on: no place draws another colour than its faction's  -- 0 places
+FCO ok   straight borders, coast on: the claim wash is the engine's
+FCO ok   straight borders, coast on: the border lines are the engine's  -- 11 lines against 11
+FCO ok   straight borders, coast on: the province lines are the engine's  -- 0 lines against 0
+FCO ok   the raster is on the map and is the inland one
+FCO ok   straight borders, coast off: the pins' colours are the engine's, one per faction  -- 1 colours for 1 factions
+FCO ok   straight borders, coast off: no place draws another colour than its faction's  -- 0 places
+FCO ok   straight borders, coast off: the claim wash is the engine's
+FCO ok   straight borders, coast off: the border lines are the engine's  -- 11 lines against 11
+FCO ok   straight borders, coast off: the province lines are the engine's  -- 0 lines against 0
+FCO ok   the raster is the full one with the Coastline layer off
+FCO RESULT FAIL checks=132 fails=1

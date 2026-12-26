@@ -1,0 +1,24 @@
+completed 
+  6 of 6 nations set to sun_cult
+ok    one religion everywhere, year 0: the key's shares match get_settlements()  -- ok | []
+ok    one religion everywhere, year 0: the picture on screen is the engine's present one  -- shown key 6aa4f44af1d93eb3 engine key 6aa4f44af1d93eb3
+  legend: sun_cult 86.9%, sea_lords 13.1%
+  [one religion everywhere, year 0] -> right
+  legend rows: [["sun_cult", 0.86921853007772], ["sea_lords", 0.13078146992228]]
+FAIL  one religion: the key has one row  -- [["sun_cult", 0.86921853007772], ["sea_lords", 0.13078146992228]]
+ok    one religion, after 80 years: the key's shares match get_settlements()  -- ok | []
+ok    one religion, after 80 years: the picture on screen is the engine's present one  -- shown key 44ca5098d46ea035 engine key 44ca5098d46ea035
+  legend: sun_cult 85.7%, sea_lords 14.3%
+  [one religion, after 80 years] -> right
+  legend rows: [["sun_cult", 0.85657203965626], ["sea_lords", 0.14342796034374]]
+ok    no religion anywhere, year 0: the key's shares match get_settlements()  -- ok | []
+ok    no religion anywhere, year 0: the picture on screen is the engine's present one  -- shown key b78aa44841c1dc53 engine key b78aa44841c1dc53
+  legend: none 86.9%, sea_lords 13.1%
+  [no religion anywhere, year 0] -> right
+  none: state ok legend rows [["none", 0.86921853007772], ["sea_lords", 0.13078146992228]] visible=true
+ok    no religion anywhere, after 80 years: the key's shares match get_settlements()  -- ok | []
+ok    no religion anywhere, after 80 years: the picture on screen is the engine's present one  -- shown key 35eb9b0b0d0c2b0c engine key 35eb9b0b0d0c2b0c
+  legend: none 86.8%, sea_lords 13.2%
+  [no religion anywhere, after 80 years] -> right
+done oneNone, 1 failed
+exit 1

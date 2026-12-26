@@ -1,0 +1,41 @@
+completed 
+ok    project copied
+ok    opens
+DATA form tablet theme dark dark=true friction0 0.0 seed 24601
+DATA notice at opening shown: true
+DATA user data: { "n_settle": 240, "edit_ok": true, "paint_commit": "{  }", "kept": "place_edits:1" }
+FAIL  user data made: a rename, painted land  -- place_edits:1
+ok    control saved
+ok    control reopens
+DATA control kept after plain save+reopen: [place_edits:1] has name true
+DATA engine boxes ["borders:true", "towns:true", "roads:true", "states:true", "rivers:true", "land:true", "journeys:true", "names:true"]
+ok    Generate asks  -- ["borders", "towns", "roads", "states", "rivers", "land", "journeys", "names"]
+ok    all ticked at first
+DATA first window pos (611, 219) size (462, 562) visible [P: (0.0, 0.0), S: (462.0, 562.0)] screen (1684.0, 1000.0)
+ok    first: no label is cut by its own box  -- []
+DATA first answer rect [P: (325.0, 493.0), S: (114.0, 44.0)] window vis [P: (0.0, 0.0), S: (462.0, 562.0)]
+ok    first: the answer button is inside the window
+ok    first: Cancel is inside the window
+ok    first: box names have contrast >= 4.5 against their card  -- worst 7.50 at roads
+ok    first: the sentences under them have contrast >= 4.5  -- worst 5.35 at borders
+DATA first: boxes ["borders", "towns", "roads", "states", "rivers", "land", "journeys", "names"]
+ok    Escape: closed, no run, params same, nothing written
+ok    Cancel: closed, no run, params same
+ok    boxes ask again unchanged after Cancel
+ok    way 'menu' asks  -- ["borders", "towns", "roads", "states", "rivers", "land", "journeys", "names"]
+ok    way 'menu' Cancel changes nothing
+ok    way 'dock' asks  -- ["borders", "towns", "roads", "states", "rivers", "land", "journeys", "names"]
+ok    way 'dock' Cancel changes nothing
+DATA lake_balance control found: true
+DATA the toggle's class CheckBox visible false (a hidden dock row: its own toggled signal stands in for the click)
+DATA after toggle click lake_balance false -> true, question up: true boxes ["borders", "towns", "roads", "states", "rivers", "land", "journeys", "names"]
+DATA   box borders ticked true
+DATA   box towns ticked true
+DATA   box roads ticked true
+DATA   box states ticked true
+DATA   box rivers ticked true
+DATA   box land ticked true
+DATA   box journeys ticked true
+DATA   box names ticked true
+DATA after Cancel of that: lake_balance true, rules_question ["borders:true", "towns:true", "roads:true", "states:true", "rivers:true", "land:true", "journeys:true", "names:true"]
+RESULT FAIL (1 failed)

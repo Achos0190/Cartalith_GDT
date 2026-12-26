@@ -387,3 +387,28 @@ func _run() -> void:
 	bridge.load_save(path)
 	await get_tree().create_timer(1.5).timeout
 	await _agree("a project opened")
+
+	# -- straight province borders: the raster line (FX-16d), which every world above lacks -------
+	## Every world above follows the terrain (`civ.border_friction` 0.6), so `province_boundary_texture` is null there and
+	## `_agree`'s raster check was `null == null`: a shell that never read the raster, or asked for it with the wrong
+	## Coastline flag, passed (two mutants of the check of 2026-12-23 survived). `civ.border_friction` 0 gives the raster.
+	bridge.param_set("civ.border_friction", 0.0)
+	await _generate(1200)
+	var plain: Texture2D = bridge.province_boundary_texture(false)
+	var inland: Texture2D = bridge.province_boundary_texture(true)
+	_ok("premise: straight borders have the raster, not smoothed lines", plain != null and bridge.province_lines().is_empty())
+	_ok("premise: the Coastline flag changes it on this world (else a wrong flag cannot show)", plain != null and inland != null
+		and plain.get_image().get_data() != inland.get_image().get_data())
+	app.viewport.set_layer_visible("coast", true)
+	## The refresh the shell makes after any claim edit (`refresh_territory`) reads the raster with the layer's own state; a
+	## refresh that asks with the wrong Coastline flag is only seen from here, not from the layer's toggle.
+	app.viewport.refresh_territory()
+	_ok("premise: the Coastline layer is on", ov.layer_visible("coast"))
+	await _agree("straight borders, coast on")
+	_ok("the raster is on the map and is the inland one", app.viewport.province_view.texture != null and inland != null
+		and app.viewport.province_view.texture.get_image().get_data() == inland.get_image().get_data())
+	app.viewport.set_layer_visible("coast", false)
+	app.viewport.refresh_territory()
+	await _agree("straight borders, coast off")
+	_ok("the raster is the full one with the Coastline layer off", app.viewport.province_view.texture != null and plain != null
+		and app.viewport.province_view.texture.get_image().get_data() == plain.get_image().get_data())

@@ -991,7 +991,7 @@ fn fmt_opt(v: Option<f64>) -> String {
 /// Protects: only the measurement's own validity, never a bar's value. It panics if the
 /// pre-erosion run diverged before erosion (`age_field`, `plate_id`), if `passes.any()` is true
 /// with glacial off, if kernel + rebound + clamp does not reproduce the generated world bit for
-/// bit, if the permuted negative control reads |B1| >= 0.05, or if the same seed twice is not
+/// bit (on the same world without volcanoes, [`glacial_twin_is_exact`]), if the permuted negative control reads |B1| >= 0.05, or if the same seed twice is not
 /// byte-identical (fields and the column).
 #[test]
 #[ignore = "GF-0 measurement: minutes at 2048x1311; run alone in release (see the module doc)"]
@@ -1077,8 +1077,10 @@ fn gf0_bars() {
             assert!(!gp.passes.any(), "glacial must be the only pass params::defaults() turns on");
             let g_ws = generate_terrain(&gp);
             let snow_el = sea + (1.0 - sea) * p.passes.glacial_snowline;
+            // The snowline the pass carved at: one height per row with `passes.glacial_ela` (Ruling IQ item 1; on in the app), else the share.
+            let snow_rows: Vec<f64> = if p.passes.glacial_ela { cartalith_engine::glacial_ela_rows(gh, world, sea, &p) } else { vec![snow_el; gh] };
             let ice: Vec<usize> = (0..gw * gh)
-                .filter(|&i| class[i] == 0 && g_ws.field[i] as f64 >= snow_el && (g_ws.temperature[i] as f64) < 0.0)
+                .filter(|&i| class[i] == 0 && g_ws.field[i] as f64 >= snow_rows[i / gw] && (g_ws.temperature[i] as f64) < 0.0)
                 .collect();
             // The kernel alone, on exactly the field and temperature it
             // received, so the lowering excludes the rebound that follows it.
@@ -1087,7 +1089,8 @@ fn gf0_bars() {
             // ran.
             let q_ = &p.passes;
             let mut after_kernel = g_ws.field.to_vec();
-            cartalith_erosion::glacial_kernel(
+            glacial_replay(
+                &p,
                 &mut after_kernel,
                 &g_ws.temperature,
                 gw,
@@ -1102,13 +1105,15 @@ fn gf0_bars() {
                     sea,
                     world,
                 },
+                None,
+                1.0,
             );
-            let mut replay = after_kernel.clone();
-            cartalith_erosion::isostatic_rebound(&mut replay, &g_ws.field, gw, gh, p.tect.blur_r, world);
-            for v in replay.iter_mut() {
-                *v = v.clamp(0.0, 1.0);
-            }
-            assert!(replay == *ws.field, "kernel + rebound + clamp does not reproduce the generated world on seed {seed} at {km} km");
+            // The proof that this is the pass the world ran is made on the same world with no volcano (`volc.count` 0). The app
+            // world cannot give it: the late volcano stages (the flank-pit fill, domes and maars, craters, lava benches, calderas;
+            // S21 to S24) run **after** the ice, on the glaciated land in `ws` and on the unglaciated land in `g_ws`, so `g_ws.field`
+            // is not the field the ice met. With them gone the replay is the world to the bit, which `glacial_twin_is_exact` asserts
+            // (measured 2026-12-24: 0 of 94 464 cells differ at 384 wide, 483 920 and 800 km; with volcanoes 3 757 to 6 051 do).
+            glacial_twin_is_exact(&p, seed, km);
             let lowering: Vec<f64> = (0..gw * gh).map(|i| (g_ws.field[i] as f64 - after_kernel[i] as f64) * mpu).collect();
             let route = cartalith_hydrology::build_routing_surface(&g_ws.field, gw, gh, sea, world);
             let q = cartalith_hydrology::compute_flow(gw, gh, &route, None, false, world);
@@ -3003,6 +3008,50 @@ fn same_world(a: &WorldState, b: &WorldState) -> bool {
         && bits(&ca.contact, &cb.contact)
 }
 
+
+/// B6's proof that its replay of the ice is the pass the world ran: on the world without volcanoes, **the kernel (with the
+/// engine's own snowline rows, [`glacial_replay`]) + the rebound + the passes' clamp, applied to the glacial-off world, is the
+/// glacial-on world bit for bit**. Broken in two ways, mended 2026-12-24: the replay called
+/// `glacial_kernel`, one snowline share for every row, where the app's world (`passes.glacial_ela`, Ruling IQ item 1, 2026-12-01)
+/// uses a snowline in metres per row (21 533 of 94 464 cells differ without the rows, seed 483920, 800 km, 384 wide); and it compared with a world whose late volcano stages (S21 to S24) had run on different land, so
+/// the ice's input was not the glacial-off world's final field. Panics when the replay differs, naming the cell count.
+///
+/// Must never run on a world with volcanoes (the two worlds then differ for a reason that is not the ice).
+fn glacial_twin_is_exact(p: &WorldParams, seed: i32, km: f64) {
+    let (gw, gh, world) = (p.gw, p.gh, p.world);
+    let mut pv = p.clone();
+    pv.volc.count = 0;
+    let with_ice = generate_terrain(&pv);
+    let mut off = pv.clone();
+    off.passes.glacial = false;
+    let no_ice = generate_terrain(&off);
+    let sea = with_ice.sea_level;
+    let q = &pv.passes;
+    // The world's top, as `tail` takes it: 1, or Ruling DB's higher ceiling (only on a `GF0_TODAY` world).
+    let top = if pv.tect.orogen_relief && pv.tect.high_ceiling {
+        let headroom = if pv.peak_earth { cartalith_terrain::orogen::EARTH_CONE_HEADROOM } else { cartalith_terrain::orogen::HIGH_CEILING_HEADROOM };
+        cartalith_terrain::orogen::high_ceiling_top_with(sea, headroom) as f32
+    } else {
+        1.0
+    };
+    let mut replay = no_ice.field.to_vec();
+    glacial_replay(
+        &pv,
+        &mut replay,
+        &no_ice.temperature,
+        gw,
+        gh,
+        &cartalith_erosion::GlacialParams { kg: q.glacial_kg, mg: q.glacial_mg, snowline: q.glacial_snowline, u_factor: q.glacial_u_factor, passes: q.glacial_passes, g: pv.planet.g, sea, world },
+        None,
+        top,
+    );
+    cartalith_erosion::isostatic_rebound(&mut replay, &no_ice.field, gw, gh, pv.tect.blur_r, world);
+    for v in replay.iter_mut() {
+        *v = v.clamp(0.0, top);
+    }
+    let differ = (0..gw * gh).filter(|&i| replay[i] != with_ice.field[i]).count();
+    assert!(differ == 0, "kernel + rebound + clamp does not reproduce the volcano-free world on seed {seed} at {km} km: {differ} of {} cells differ", gw * gh);
+}
 
 /// The replica's glacial kernel, as `generate_terrain`'s `glacial` calls it: with Ruling IQ item 1's
 /// `passes.glacial_ela` on, the per-row snowline of `cartalith_engine::glacial_ela_rows`; off, the share.

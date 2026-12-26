@@ -1,10 +1,10 @@
 extends RefCounted
 ## Ruling HN (owner, 2026-11-23): opening a world saved before `civ.bank_sites` offers, once, to turn it on.
 ## **Since Ruling JF (2026-12-06, `c013c0e3`) a real pre-HN save gets JF's card**, not HN's own: it also predates
-## `civ.border_friction` and seventy-odd other rules, so the card asks JF's sentence under a `-jf` key, its Update is
-## "Update to the new rules", and it writes every offered rule (`civ.bank_sites` among them) and regenerates the world.
+## `civ.border_friction` and seventy-odd other rules, so the card asks JF's sentence under a `-jf` key, and its button
+## "Choose the new rules…" opens the question of Generate world (2026-12-24), whose ticked rules are written before the run.
 ## This drive follows that: it drives the town-on-the-bank effect through that card. The card's own wording, its note
-## and its undo step are `rules_offer_drive.gd`'s; the HN-only card (a save lacking only the town switches, key of 16
+## and its undo step are `rules_question_drive.gd`'s; the HN-only card (a save lacking only the town switches, key of 16
 ## characters, button "Update") is no longer reachable from a real save and is covered by the engine's tests.
 ## Driven through the REAL shell on one form; run once per form (desktop, tablet, phone):
 ##   python -I docs/evidence/town-on-bank-hn-2026-11-23/run_drive.py FORM OUT_DIR TIMEOUT_S res://tools/bank_offer_drive.gd HN_SAVE=<file>
@@ -21,15 +21,15 @@ extends RefCounted
 ##      not marked changed and a New World would still be made with the switch on), and records "no" for this world.
 ##   3. NEVER AGAIN: the same save opened again shows no card. A COPY of it under another name shows none either (the
 ##      record is the world's, not the file's).
-##   4. YES: with the record cleared the card returns; a real click on "Update to the new rules" regenerates the world
+##   4. YES: with the record cleared the card returns; real clicks on "Choose the new rules…" and Generate regenerate the world
 ##      with the switch on, marks it changed, and the towns are laid on the bank: at least one town is laid round a
 ##      point that is not its cell. (The frozen-town check this step had before Ruling JF cannot hold through a regenerate.)
 ##   5. A NEW SAVE IS SILENT (the control): the world saved now and reopened, with the record cleared, shows no card
 ##      and loads the switch on; and a save with an explicit `false` shows none either.
 ## The frames `<form>_offer.png` (the card over the map) and `<form>_after_yes.png` are for looking at.
 
-const SENTENCE := "This world was made by older generation rules — update to the new rules?"
-const YES_TEXT := "Update to the new rules"
+const SENTENCE := "This world was made by older generation rules. Do you want newer ones?"
+const YES_TEXT := "Choose the new rules…"
 const TOUCH_MIN_DP := 44.0
 
 var _fails := 0
@@ -89,7 +89,7 @@ func _open(ctx, path: String) -> bool:
 	return ok
 
 
-## Waits until a generate started by the click has finished (or `secs` pass); the same wait as `rules_offer_drive.gd`'s,
+## Waits until a generate started by the click has finished (or `secs` pass); 
 ## with a real click on the "Regenerate this world?" confirm if the world carries authored work.
 func _await_regenerate(ctx, secs: float = 240.0) -> bool:
 	var end := Time.get_ticks_msec() + int(secs * 1000)
@@ -198,7 +198,7 @@ func run(ctx) -> void:
 	_check(ctx, "a renamed copy opens", await _open(ctx, copy))
 	_check(ctx, "and is not asked either (the record is the world's)", _card() == null and String(bridge.world_gen.bank_sites_offer()) == key)
 
-	## 4. yes. Ruling JF's Update writes every offered rule, `civ.bank_sites` among them, and generates the world again,
+	## 4. yes. The question's Generate writes every ticked rule, `civ.bank_sites` among them, and generates the world again,
 	## so the towns are laid out again on the bank. (Before JF this step froze the largest town and checked it was served
 	## unchanged: a regenerate rebuilds every settlement, so that check cannot hold through this card and is not made.)
 	DccSettings.set_bank_offer_answer(key, "")
@@ -210,7 +210,15 @@ func run(ctx) -> void:
 		return
 	yes = card.find_child("BankSitesOfferYes", true, false)
 	await DriveCtx.click(ctx, DriveCtx.rect_of(yes).get_center())
-	_check(ctx, "Update regenerates the world", await _await_regenerate(ctx))
+	await ctx.wait(1.0)
+	## Since 2026-12-24 the card opens the question of Generate world; its answer, with every box ticked, runs it.
+	var asked: Array = app.get_tree().root.find_children("Rule_*", "CheckBox", true, false)
+	_check(ctx, "the card opens the question with its tick boxes", asked.size() > 0 and asked.all(func(c): return c.button_pressed), "%d boxes" % asked.size())
+	for b in app.get_tree().root.find_children("*", "Button", true, false):
+		if String(b.get_meta(DccWidgets.MODAL_KIND_META, "")) in ["safe", "destructive_filled"] and b.is_visible_in_tree():
+			await DriveCtx.click(ctx, DriveCtx.rect_of(b).get_center())
+			break
+	_check(ctx, "its answer regenerates the world", await _await_regenerate(ctx))
 	await ctx.wait(1.5)
 	_check(ctx, "Update closes the card", _card() == null)
 	_check(ctx, "Update turns the switch on", bridge.param_get("civ.bank_sites") == true)

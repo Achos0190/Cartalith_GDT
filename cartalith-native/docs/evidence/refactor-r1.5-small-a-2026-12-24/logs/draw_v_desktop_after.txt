@@ -1,0 +1,42 @@
+DV form phone=false tablet=false touch=false vp=(1600, 900) expect=desktop
+DV ok form is desktop | 
+DV start peak_m 5650.99637051295 peak_auto true
+DV ok CONTROL: peak 2500 draws another map | 44.0 %
+DV ok A: not drawn at once (0.25 s of quiet first) | after 0.1 s: 0
+DV ok A: drawn 0.25 s to 1 s after the write | 1, at 0.98 s
+DV ok A one write: repaints | 1, wanted 1 
+DV ok A one write: screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV ok B burst of 20 writes (1 s): repaints | 1, wanted 1 
+DV ok B burst of 20 writes (1 s): screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV ok CONTROL C: the button reads as held | 
+DV ok C: no redraw while the button is held (2.4 s, four writes) | 0
+DV ok C: nothing yet 0.2 s after release? (waits a frame, then draws) | 1
+DV ok C after release: repaints | 1, wanted 1 
+DV ok C after release: screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV ok D: the same peak written again: no redraw | 0
+DV ok D: civ.border_friction written (0.6 -> 0.3, ok true): no redraw | 0 redraws, longest frame 0.02 s
+DV ok D: civ.bank_sites written (true -> false, ok true): no redraw | 0 redraws, longest frame 0.13 s
+DV note peak_auto toggled twice: repaints 0
+DV ok D: nothing draws again by itself in 5 s (no endless redraw) | 0
+DV ok E: a group opens | 
+DV ok E: group written and committed | { "ok": true, "reason": "", "members": 2, "id": 1 }
+DV ok E group write: repaints | 1, wanted 1 
+DV ok E group write: screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV ok CONTROL E: the group moved the map | 45.1 %
+DV ok E: Undo put the peak back | 4000.0 vs 4000.0
+DV ok E Undo: repaints | 1, wanted 1 
+DV ok E Undo: screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV ok E: after Undo the map is the one from before the group | 0.00 %
+DV ok E Redo: repaints | 1, wanted 1 
+DV ok E Redo: screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV ok E: after Redo the map is the group's | 0.00 %
+DV ok E reset peak_m: repaints | 1, wanted 1 
+DV ok E reset peak_m: screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV ok E reset all: repaints | 1, wanted 1 
+DV ok E reset all: screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV ok E: reset all again, nothing moved: no redraw | 0
+DV ok CONTROL F: a data layer is shown | elevation
+DV ok F: the layer stays after the peak moved | elevation
+DV ok F with a layer: repaints | 1, wanted 1 
+DV ok F with a layer: screen equals a forced redraw (whole map, zoomed tiles) | 0.00 % / 0.00 %
+DV DONE bad 0

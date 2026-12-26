@@ -1,0 +1,61 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 04ff6b6ce1e5
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 9 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 208 ms on the main thread
+  PASS CONTROL: the world fixture opened C:/cw/c6b/cartalith-native/crates/cartalith-godot/tests/fixtures/resave_gate/populated_2026-12-21.ctl
+MAPHASH before: 1d698e1c9f979efcf99082f0d9e4357f (96, 64)
+  PASS CONTROL: a map is drawn 1d698e1c9f979efcf99082f0d9e4357f (96, 64)
+MEAS windows open before the flips (About, Shortcuts): 2; the flip leg opens New world as the third
+  PASS CONTROL: two windows are open 2
+MEAS dark at the start: true
+  PASS CONTROL: the shell authored colours to check 13332
+MEAS hover-pressed override: '' tooltip 'Zoom out' path @PanelContainer@6/@Control@5/@Control@320/@HBoxContainer@341/@HBoxContainer@346/@Button@342 script - colour c8cbcd
+MEAS hover-pressed override: '' tooltip 'Zoom in' path @PanelContainer@6/@Control@5/@Control@320/@HBoxContainer@341/@HBoxContainer@346/@Button@344 script - colour c8cbcd
+MEAS hover-pressed override: '' tooltip 'Reset view' path @Control@4/@PanelContainer@6/@Control@5/@Control@320/@HBoxContainer@341/@Button@347 script - colour c8cbcd
+MAPHASH after flip 1: 1d698e1c9f979efcf99082f0d9e4357f (96, 64)
+  DIFF x4  icon_hover_pressed_color: dark #c8cbcdff should be ["#23241fff"], is #c8cbcdff   e.g. @HBoxContainer@341/@Button@345|icon_hover_pressed_color
+  DIFF x1  title_button_color: dark #6f7478ff should be ["#8d9088ff"], is #6f7478ff   e.g. ChronosItems/LadderTable|title_button_color
+  DIFF x2  tab_hovered.bg: dark #ffffff12 should be ["#00000012", "#00000014", "#00000012"], is #ffffff12   e.g. @VBoxContainer@663/@TabContainer@675|tab_hovered.bg
+  DIFF x2  tab_selected.bg: dark #e0a34a17 should be ["#a4650f17", "#a4650f17", "#a4650f17"], is #e0a34a17   e.g. @VBoxContainer@663/@TabContainer@675|tab_selected.bg
+  DIFF x2  tab_selected.border: dark #e0a34aff should be ["#a4650fff"], is #e0a34aff   e.g. @VBoxContainer@663/@TabContainer@675|tab_selected.border
+  FAIL light: every colour is what its token is there (9950 checked, 2401 literals left alone) 11 wrong
+MEAS tab container with an override: App/@AcceptDialog@662/@VBoxContainer@663/@TabContainer@675 visible=false window @AcceptDialog@662
+MAPHASH after flip 2: 1d698e1c9f979efcf99082f0d9e4357f (96, 64)
+  DIFF x2  rect: dark #0000008c came back #ffffff8c   e.g. @Control@145/@ColorRect@130|rect
+  LOSSY dark: 54 colours came back as another token that shares the light colour (see _round_trip)
+  FAIL dark: every colour is what its token is there (12351 checked, 0 literals left alone) 2 wrong
+MAPHASH after flip 3: 1d698e1c9f979efcf99082f0d9e4357f (96, 64)
+  DIFF x4  icon_hover_pressed_color: dark #c8cbcdff should be ["#23241fff"], is #c8cbcdff   e.g. @HBoxContainer@341/@Button@345|icon_hover_pressed_color
+  DIFF x1  title_button_color: dark #6f7478ff should be ["#8d9088ff"], is #6f7478ff   e.g. ChronosItems/LadderTable|title_button_color
+  DIFF x2  tab_hovered.bg: dark #ffffff12 should be ["#00000012", "#00000014", "#00000012"], is #ffffff12   e.g. @VBoxContainer@663/@TabContainer@675|tab_hovered.bg
+  DIFF x2  tab_selected.bg: dark #e0a34a17 should be ["#a4650f17", "#a4650f17", "#a4650f17"], is #e0a34a17   e.g. @VBoxContainer@663/@TabContainer@675|tab_selected.bg
+  DIFF x2  tab_selected.border: dark #e0a34aff should be ["#a4650fff"], is #e0a34aff   e.g. @VBoxContainer@663/@TabContainer@675|tab_selected.border
+  FAIL light again: every colour is what its token is there (9950 checked, 2401 literals left alone) 11 wrong
+MAPHASH after flip 4: 1d698e1c9f979efcf99082f0d9e4357f (96, 64)
+  DIFF x2  rect: dark #0000008c came back #ffffff8c   e.g. @Control@145/@ColorRect@130|rect
+  LOSSY dark again: 54 colours came back as another token that shares the light colour (see _round_trip)
+  FAIL dark again: every colour is what its token is there (12351 checked, 0 literals left alone) 2 wrong
+  PASS CONTROL: the three windows are still open after four flips 3
+  PASS the map picture is the same before and after each of the four flips 5 pictures (6 from a light start: the leg flips to dark first)
+RESULT fails=4

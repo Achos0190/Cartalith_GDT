@@ -774,7 +774,14 @@ const KNOWN_PATH_INCLUDES: &[(&str, &str)] = &[
 /// and this list is deleted with them. **Why an allowance and not a pin:** this test cannot know which source
 /// files three yet-unwritten tests will include, and a red test at the merge of those lanes would be a defect of
 /// the order the lanes land in, not of the tree.
-const GATE_HARNESS_TESTS: &[&str] = &["cartalith-godot/tests/switch_dump.rs", "cartalith-godot/tests/resave_gate.rs"];
+///
+/// `cartalith-civ/tests/no_platform_maths.rs` joined on 2026-12-24: the guard of "one seed, one world on every device" (Ruling LE) makes its world
+/// at the app's own settings (`params.rs`), as the switch dump does, and must be a program of its own. T1 moves `params.rs` and removes the include.
+const GATE_HARNESS_TESTS: &[&str] = &[
+    "cartalith-godot/tests/switch_dump.rs",
+    "cartalith-godot/tests/resave_gate.rs",
+    "cartalith-civ/tests/no_platform_maths.rs",
+];
 
 /// `path` with `.` and `..` resolved lexically (the files exist, but a canonical path would add `\\?\` on Windows).
 fn normalise(path: &Path) -> PathBuf {
@@ -1059,7 +1066,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("label_bridge/auto.rs", 2),
     ("label_bridge/generate.rs", 154),
     // R1.5 OG-11d (REFACTOR_PLAN.md): the edits of generated lake labels follow their lake; they act on `LabelBridge`, which is here.
-    ("label_bridge/lake.rs", 725),
+    // 725 + 27: R1.5 small-a, the test of the Reset of a lake label that deletes the older edit of the same spot.
+    ("label_bridge/lake.rs", 752),
     ("label_bridge/line.rs", 13),
     ("label_bridge/manager.rs", 15),
     ("label_bridge/pick.rs", 2),
@@ -1152,6 +1160,10 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("rock_detail_bridge.rs", 55),
     // Test-only: C-8's wiring, the keep rule and the guard against a second rock.
     ("rock_column_tests.rs", 167),
+    // R1.5, the tick boxes of the newer rules before Generate (owner, 2026-12-24). Here because it reads `params.rs`, still this crate's; it moves with
+    // it (T1).
+    // 324 + 3: the rules in doubt, for the card (its check, 2026-12-24).
+    ("rules_question.rs", 327),
     // + 72: R1.5 C-8 (as `lib.rs`): the panel and the layers read the civilisation's rock, the wildlife cache hashes it, and their tests.
     ("sample_bridge.rs", 4351),
     // 1539 + 1: R1.5 FX-08a (as `regen_keep.rs`).

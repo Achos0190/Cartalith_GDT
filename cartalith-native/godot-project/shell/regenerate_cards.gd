@@ -66,10 +66,30 @@ const NAMELESS := {
 ## Report rows the question before the run already named, so the list after it does not repeat them.
 const TOLD_BEFORE := ["terrain", "removals", "borders"]
 
+## The boxes of "which newer rules" (owner, 2026-12-24), by the engine's id (`rules_question.rs`, `BOXES`): the name, then
+## what a tick changes on the map. An id without words here is shown by its id.
+const RULES := {
+	"borders": ["Borders follow the land", "Borders of nations and provinces run along rivers and mountain ridges, not in straight lines."],
+	"towns": ["Towns at their river and shore", "Towns stand on the river bank or at their harbour, and their streets and walls are laid out again. A town with a saved layout keeps it."],
+	"roads": ["Shared roads and sea lanes", "Roads join into main roads and cross the rivers you see. Ships use sea lanes and river ports."],
+	"states": ["City-states and hamlets", "Small city-states appear, and hamlets where roads meet. Garrisons and armies are counted anew, and towns get a founding year."],
+	"rivers": ["Rivers and lakes", "Rivers wander over flat land and reach the sea. Lakes fill as far as their water allows."],
+	"land": ["Mountains, rock, volcanoes and ice", "The land itself is made by newer rules, so everything on the map can change."],
+	"journeys": ["Journeys on rivers", "Journey times count the current and the size of the boat."],
+	"names": ["Names and landmarks", "Rivers, mountains and cliffs get names, and temples, tombs and monuments appear."],
+}
+
+## What new rules can do to the user's own things, under the boxes.
+const MOVES := "Towns and roads can move; what no longer fits goes to the waiting list."
+## How far a box's sentence stands in, px: under the name, past the tick box. A judgement.
+const RULE_INDENT := 24
 ## Card width on desktop and tablet, px (a phone's sheet has its own: `_card`). A judgement: a sentence with a thing's name and why reads without cramping.
 const LIST_W := 460
 ## The most of a list shown at once there, px; more scrolls. A judgement: the card stays clear of a 800 px high tablet.
 const LIST_MAX_H := 380.0
+## The least of a list shown, and what stays free round its card, px. Judgements: one box with its sentence; the card's shadow.
+const LIST_MIN_H := 60.0
+const LIST_CLEAR := 16.0
 ## The longest list drawn whole. A judgement: more than the turn's three lines, less than a small phone's sheet.
 const LINES_MAX := 8
 
@@ -108,11 +128,31 @@ static func must_ask(plan: Dictionary) -> bool:
 		return true
 	return not bool(plan["ok"]) and (bool(plan.get("held", false)) or not (plan["kept"] as Array).is_empty())
 
-## The question before a regenerate; `go` runs only on its answer. `plan` is `EngineBridge.regenerate_plan()`, `{}` with an
-## engine too old to keep anything. Returns the dialog.
-static func ask(app: Node, plan: Dictionary, go: Callable) -> AcceptDialog:
+## The question before a regenerate; `go` runs only on its answer, with the ids of the boxes left unticked
+## (`PackedStringArray`), or `null` when no rule was asked about. `plan` is `EngineBridge.regenerate_plan()`, `{}` with an engine too old to keep anything. `rules`
+## is `EngineBridge.rules_question()`: the newer rules this project does not have yet, asked in the same card, so there is
+## never a second question. Returns the dialog.
+static func ask(app: Node, plan: Dictionary, rules: Array, go: Callable) -> AcceptDialog:
+	var boxes := {}
+	var run := func() -> void:
+		if rules.is_empty():
+			go.call(null)
+			return
+		var left := PackedStringArray()
+		for id in boxes:
+			if not (boxes[id] as CheckBox).button_pressed:
+				left.append(id)
+		go.call(left)
+	if not must_ask(plan):
+		var only := _card(app, "New rules for this world", DccWidgets.MODAL_CONFIRM)
+		_rules(app, _scroller(only), rules, boxes)
+		_advice(only["body"], "Your own work is kept. " + MOVES)
+		DccWidgets.modal_choices(only, {"cancel": "Cancel", "safe": {"text": "Generate", "on": run}})
+		return _show(only, app)
 	var card := _card(app, "Regenerate this world?", DccWidgets.MODAL_DESTRUCTIVE)
-	var body: VBoxContainer = card["body"]
+	var outer: VBoxContainer = card["body"]
+	var body: VBoxContainer = outer if rules.is_empty() else _scroller(card)
+	card["body"] = body
 	var answer := "Regenerate"
 	if plan.is_empty():
 		DccWidgets.modal_prose(body, "This version of the app cannot keep your work: everything you placed, drew, painted or changed is lost.")
@@ -128,10 +168,50 @@ static func ask(app: Node, plan: Dictionary, go: Callable) -> AcceptDialog:
 		else:
 			DccWidgets.modal_prose(body, why + " This is lost if you go on:")
 			_lines(card, counted(plan["kept"]) + lost_lines(plan["lost"]))
+	if not rules.is_empty():
+		_rules(app, body, rules, boxes)
+	card["body"] = outer
 	if not bool(plan.get("held", false)):
-		_advice(body, "Save the project first if you want to keep a copy.")
-	DccWidgets.modal_choices(card, {"cancel": "Cancel", "destructive": {"text": answer, "on": go}})
+		_advice(outer, (MOVES + " " if not rules.is_empty() and bool(plan.get("ok", false)) else "") + "Save the project first if you want to keep a copy.")
+	DccWidgets.modal_choices(card, {"cancel": "Cancel", "destructive": {"text": answer, "on": run}})
 	return _show(card, app)
+
+## The tick boxes: why they are asked, "All" and "None", then one box a rule group with its sentence. Fills `boxes` with
+## `{id: CheckBox}`. Must never change a rule itself: the answer does (`DccApp.take_rules`).
+static func _rules(app: Node, col: VBoxContainer, rules: Array, boxes: Dictionary) -> void:
+	DccWidgets.modal_prose(col, "This project was made with older rules. Tick the new ones it should take. A rule you leave unticked stays as it was, and you are asked again next time. " + sentence(app.undo_where() + " puts the old rules back"))
+	var both := HBoxContainer.new()
+	both.add_theme_constant_override("separation", 8)
+	col.add_child(both)
+	for all in [true, false]:
+		var b := DccWidgets.modal_quiet(both, "All" if all else "None", func() -> void:
+			for id in boxes:
+				(boxes[id] as CheckBox).button_pressed = all)
+		b.name = "RulesAll" if all else "RulesNone"
+	for r in rules:
+		var id := String(r["id"])
+		var words: Array = RULES.get(id, [id, ""])
+		var row := VBoxContainer.new()
+		row.add_theme_constant_override("separation", 0)
+		col.add_child(row)
+		var cb := DccWidgets.tick_box(row, words[0], bool(r["ticked"]))
+		cb.name = "Rule_" + id
+		cb.tooltip_text = words[1]
+		cb.mouse_filter = Control.MOUSE_FILTER_PASS   # a swipe that begins on a box still scrolls the list
+		cb.add_theme_font_size_override("font_size", DccTheme.FS_BODY)
+		var under := VBoxContainer.new()
+		DccWidgets.pad(row, RULE_INDENT, 0, 0, 0).add_child(under)
+		_advice(under, words[1])
+		## The engine cannot tell an old value from the user's own choice (`rules_question.rs`): say what that did to the box.
+		var unsure: PackedStringArray = r.get("unsure", PackedStringArray())
+		if not unsure.is_empty():
+			var names := PackedStringArray()
+			for k in unsure:
+				names.append(app.bridge.rule_label(k))
+			_advice(under, "Not ticked: the old rule may be your own choice." if unsure == (r["keys"] as PackedStringArray) else
+				"Not included, it may be your own choice: %s." % ", ".join(names))
+			under.get_child(-1).name = "Unsure"
+		boxes[id] = cb
 
 ## After a run that failed: the work is safe but only in memory. `again` is the same run once more.
 static func failed(app: Node, again: Callable) -> AcceptDialog:
@@ -345,7 +425,7 @@ static func _advice(parent: Control, text: String) -> void:
 
 ## A list of plain lines; one of more than `LINES_MAX` scrolls, so that the answers stay on the screen.
 static func _lines(card: Dictionary, lines: PackedStringArray) -> void:
-	var list := DccWidgets.modal_list(card["body"] if lines.size() <= LINES_MAX else _scroller(card))
+	var list := DccWidgets.modal_list(card["body"] if lines.size() <= LINES_MAX or card.has("scroll") else _scroller(card))
 	for l in lines:
 		DccWidgets.modal_list_row(list, "accent", l)
 
@@ -362,16 +442,49 @@ static func _scroller(card: Dictionary) -> VBoxContainer:
 	if DccTheme.is_phone():
 		(body.get_parent() as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL
 		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	else:
-		## As high as its rows, to the limit: a scroll container asks for no height of its own.
-		col.minimum_size_changed.connect(func():
-			scroll.custom_minimum_size.y = minf(col.get_combined_minimum_size().y, LIST_MAX_H))
+	card["scroll"] = scroll   # `_show` gives it its height
 	return col
+
+## Gives a scrolling card on desktop or tablet its height: as high as its rows, at most `LIST_MAX_H`, and less in a window too
+## low for that, so that the answers stay on the screen. The rows' height is known only once their texts have wrapped, so it is
+## taken again for a few frames, and at every change of the window's size (a list cut its last sentence, and in a window under
+## 546 px the answers were out of reach, 2026-12-24).
+static func _fit_list(card: Dictionary, app: Node) -> void:
+	for i in 4:
+		await app.get_tree().process_frame
+		if not is_instance_valid(card["dialog"]) or not card["dialog"].visible:
+			return
+		var dlg: AcceptDialog = card["dialog"]
+		var scroll: ScrollContainer = card["scroll"]
+		var rows: float = (scroll.get_child(0) as Control).get_combined_minimum_size().y + scroll.get_theme_stylebox("panel").get_minimum_size().y
+		var around: float = (card["root"] as Control).get_combined_minimum_size().y - scroll.custom_minimum_size.y
+		var room := maxf(LIST_MIN_H, app.get_viewport().get_visible_rect().size.y - around - LIST_CLEAR)
+		scroll.custom_minimum_size.y = ceilf(minf(minf(rows, LIST_MAX_H), room))
+		dlg.reset_size()
+		PopoutHost.reshape(dlg, dlg.size)
 
 ## A `DccWidgets.modal_card` wide enough for these texts, or the sheet's own width on a phone.
 static func _card(app: Node, title: String, variant: int) -> Dictionary:
 	return DccWidgets.modal_card(app, title, variant, DccWidgets.MODAL_W if DccTheme.is_phone() else LIST_W)
 
+## Opens the card and returns its dialog. **On the phone the sheet's content is cut to the sheet once it is laid out:**
+## `AcceptDialog` sizes it once, while it opens, at a height taken before the phone's scale, and a list that fills the
+## sheet then pushed the answers 39 px under its lower edge (measured 2026-12-24, 450 x 975). There they also lie under the
+## dialog's own empty button bar, which took every tap meant for them, so the bar goes.
 static func _show(card: Dictionary, app: Node) -> AcceptDialog:
 	DccWidgets.modal_present(card, app)
-	return card["dialog"]
+	var dlg: AcceptDialog = card["dialog"]
+	if DccTheme.is_phone():
+		(dlg.get_ok_button().get_parent() as Control).hide()
+		var fit := func() -> void:
+			if is_instance_valid(dlg) and dlg.visible:
+				var root: Control = card["root"]
+				root.size.y = minf(root.size.y, dlg.get_visible_rect().size.y - 2.0 * root.position.y)
+		dlg.get_tree().process_frame.connect(func() -> void: fit.call_deferred(), CONNECT_ONE_SHOT)
+	elif card.has("scroll"):
+		var fit := _fit_list.bind(card, app)
+		var view := app.get_viewport()
+		view.size_changed.connect(fit)
+		dlg.tree_exiting.connect(func() -> void: view.size_changed.disconnect(fit))
+		fit.call()
+	return dlg

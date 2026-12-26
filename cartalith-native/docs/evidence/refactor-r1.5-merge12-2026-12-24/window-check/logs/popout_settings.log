@@ -1,0 +1,688 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+== 0. clean user dir, shipped default OFF, reads do not write ==
+  ok    no cartalith_settings.cfg at start (the user dir was wiped): C:\cw\c6b_chk\scratch\popout_settings\appdata\cartalith_settings.cfg
+  ok    the pop-out setting defaults to OFF
+  ok    geometry defaults to the empty map
+  ok    version reads 1
+  ok    an unknown key reads null, not a value
+  ok    a window with nothing stored reads {} (absence, not a zero rectangle)
+  ok    a never-stored switch is 'never configured'
+  ok    reading every key wrote nothing
+== 1. the store ==
+  ok    enabled stored
+  ok    geometry for the roster stored
+  ok    geometry for the vault stored (negative x)
+  ok    enabled true survives a reload
+  ok    roster geometry equals what was stored after a reload
+  ok    negative x is stored literally (-1500)
+  ok    w and the screen width read back as 880 and 1920 (literals)
+  ok    stored keys report as stored
+  ok    enabled can be turned off again
+  ok    off is a stored value, distinct from never configured
+  ok    exactly 32 windows are accepted
+  ok    a 33rd window is refused
+  ok    back to one window
+== 1b. refusals write nothing ==
+  ok    the file exists to compare against (156 bytes)
+  ok    refused: unknown key
+  ok    refused: version is the format's, not the user's
+  ok    refused: enabled given an int
+  ok    refused: enabled given a String
+  ok    refused: geometry given an Array
+  ok    refused: an empty window key
+  ok    refused: a non-String window key
+  ok    refused: an entry that is not a Dictionary
+  ok    refused: an entry missing sh
+  ok    refused: an entry with a String x
+  ok    refused: an entry with w = 0
+  ok    refused: an entry with sw < 0
+  ok    refused: an entry with a float y
+  ok    refused: 33 windows
+  ok    set_popout_geometry refuses an empty key
+  ok    set_popout_geometry refuses a zero-width entry
+  ok    the file is byte-identical after all 16 refusals
+== 1c. a hand-edited file reads safe ==
+  ok    a wrong-typed switch reads as its default (off)
+  ok    only the one well-formed entry survives: ["good"]
+  ok    an unknown stored key is not exposed
+  ok    40 stored windows are cut to the first 32 by key order: 32
+  ok    a wrong-typed geometry reads empty without throwing; a good switch still reads
+  ok    a version-2 section reads as the defaults (the switch is NOT on)
+  ok    and reports nothing stored
+  ok    reading it did not rewrite the file
+  ok    a non-int version also reads as the defaults
+  ok    the first user edit is accepted
+  ok    it replaced the section: version 1, the new value, the newer build's key dropped (documented)
+== 1d. backward compatibility: a real prior document ==
+  ok    the fixture was written by the pre-PW-1 setters: 596 chars, no [popout]
+  ok    handedness, theme and units resolve from the prior file
+  ok    a file with no [popout] reads as OFF and never configured
+  ok    [popout] keys are written into it
+  ok    everything before [popout] is byte-identical to the fixture (597 chars)
+  ok    and both still resolve after a reload
+== 1e. the allow-list ==
+  ok    three keys: version + enabled + geometry (literal)
+  ok    the shipped default of enabled is false (Ruling DK Q1)
+  ok    the window cap is 32 (literal)
+  ok    allow-list entry 'version' is not a secret slot
+  ok    allow-list entry 'enabled' is not a secret slot
+  ok    allow-list entry 'geometry' is not a secret slot
+== 2. the restore table (literals) ==
+  ok    same screen (monitor 2): placed
+  ok    same screen (monitor 2): rect [P: (2400, 200), S: (880, 620)] == [P: (2400, 200), S: (880, 620)]
+  ok    same screen (monitor 2): screen 1 by 'same_screen' (want 1 'same_screen')
+  ok    same screen (monitor 2): the window lies inside the usable area [P: (1920, 0), S: (2560, 1400)]
+  ok    same screen (monitor 2): >= 64 px of title row visible by the independent oracle (880)
+  ok    screen 2 absent: placed
+  ok    screen 2 absent: rect [P: (520, 226), S: (880, 620)] == [P: (520, 226), S: (880, 620)]
+  ok    screen 2 absent: screen 0 by 'primary' (want 0 'primary')
+  ok    screen 2 absent: the window lies inside the usable area [P: (0, 0), S: (1920, 1040)]
+  ok    screen 2 absent: >= 64 px of title row visible by the independent oracle (880)
+  ok    resolution smaller: placed
+  ok    resolution smaller: rect [P: (480, 120), S: (800, 600)] == [P: (480, 120), S: (800, 600)]
+  ok    resolution smaller: screen 0 by 'same_origin' (want 0 'same_origin')
+  ok    resolution smaller: the window lies inside the usable area [P: (0, 0), S: (1280, 720)]
+  ok    resolution smaller: >= 64 px of title row visible by the independent oracle (800)
+  ok    negative coordinates (screen present): placed
+  ok    negative coordinates (screen present): rect [P: (-1500, 100), S: (700, 500)] == [P: (-1500, 100), S: (700, 500)]
+  ok    negative coordinates (screen present): screen 0 by 'same_screen' (want 0 'same_screen')
+  ok    negative coordinates (screen present): the window lies inside the usable area [P: (-1920, 0), S: (1920, 1080)]
+  ok    negative coordinates (screen present): >= 64 px of title row visible by the independent oracle (700)
+  ok    negative coordinates (screen gone): placed
+  ok    negative coordinates (screen gone): rect [P: (610, 306), S: (700, 500)] == [P: (610, 306), S: (700, 500)]
+  ok    negative coordinates (screen gone): screen 0 by 'primary' (want 0 'primary')
+  ok    negative coordinates (screen gone): the window lies inside the usable area [P: (0, 0), S: (1920, 1080)]
+  ok    negative coordinates (screen gone): >= 64 px of title row visible by the independent oracle (700)
+  ok    zero screens: placed false and no rect/screen key (absence, not (0,0,w,h))
+  ok    window larger than the usable rect: placed
+  ok    window larger than the usable rect: rect [P: (0, 32), S: (1920, 1008)] == [P: (0, 32), S: (1920, 1008)]
+  ok    window larger than the usable rect: screen 0 by 'same_screen' (want 0 'same_screen')
+  ok    window larger than the usable rect: the window lies inside the usable area [P: (0, 0), S: (1920, 1040)]
+  ok    window larger than the usable rect: >= 64 px of title row visible by the independent oracle (1920)
+  ok    nothing stored: not placed
+  ok    a malformed entry: not placed
+  ok    half off the right edge of monitor 1: placed
+  ok    half off the right edge of monitor 1: rect [P: (1220, 300), S: (700, 500)] == [P: (1220, 300), S: (700, 500)]
+  ok    half off the right edge of monitor 1: screen 0 by 'same_screen' (want 0 'same_screen')
+  ok    half off the right edge of monitor 1: the window lies inside the usable area [P: (0, 0), S: (1920, 1040)]
+  ok    half off the right edge of monitor 1: >= 64 px of title row visible by the independent oracle (700)
+  ok    above the usable top (title bar would be off-screen): placed
+  ok    above the usable top (title bar would be off-screen): rect [P: (100, 32), S: (700, 500)] == [P: (100, 32), S: (700, 500)]
+  ok    above the usable top (title bar would be off-screen): screen 0 by 'same_screen' (want 0 'same_screen')
+  ok    above the usable top (title bar would be off-screen): the window lies inside the usable area [P: (0, 0), S: (1920, 1040)]
+  ok    above the usable top (title bar would be off-screen): >= 64 px of title row visible by the independent oracle (700)
+  ok    screens reordered: monitor 2 is now index 0: placed
+  ok    screens reordered: monitor 2 is now index 0: rect [P: (2400, 200), S: (880, 620)] == [P: (2400, 200), S: (880, 620)]
+  ok    screens reordered: monitor 2 is now index 0: screen 0 by 'same_screen' (want 0 'same_screen')
+  ok    screens reordered: monitor 2 is now index 0: the window lies inside the usable area [P: (1920, 0), S: (2560, 1400)]
+  ok    screens reordered: monitor 2 is now index 0: >= 64 px of title row visible by the independent oracle (880)
+  ok    oracle control: a window far off every screen shows 0 px
+  ok    oracle control: a title bar above the top edge shows 0 px
+  ok    oracle control: 20 px of a window overhanging the right edge shows 20 px
+== 2b. the decision table of PopoutHost.wants_native ==
+  ok    wants_native(setting=true, platform=true, key='a') == true
+  ok    wants_native(setting=true, platform=true, key='b') == true
+  ok    wants_native(setting=false, platform=true, key='a') == false
+  ok    wants_native(setting=true, platform=false, key='a') == false
+  ok    wants_native(setting=true, platform=true, key='c') == false
+  ok    wants_native(setting=false, platform=false, key='c') == false
+  ok    wants_native(setting=true, platform=true, key='') == false
+  ok    an empty live list lets nothing out
+  ok    PW-3 puts the seven v1 windows in LIVE_KEYS, in the scope's order, and PW-4 the planner, then the PC-10 leftover the Context module windows (PW-1 shipped it empty, PW-2 the roster alone)
+== 3. the session (form desktop, setting off) ==
+Cartalith shell build 04ff6b6ce1e5
+ERROR: Couldn't open directory at path "C:/cw/c6b_chk/scratch/popout_settings/appdata/Godot/app_userdata/Cartalith Terrain Generator/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1062)
+       [3] _refresh (res://shell/open_project_dialog.gd:1023)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5774)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2961)
+  ok    the shell booted into the desktop form (got desktop, viewport (1400.0, 900.0))
+  ok    PopoutHost.supported() is true only on the desktop form (true)
+  ok    the setting held what --setting asked for (false)
+  step 'boot': window count 2 (wanted 1)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+  step 'during generate': window count 2 (wanted 1)
+[INFO cartalith-gen] [generate +0.3 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.1 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.4 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 219 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 347 ms on the main thread
+  step 'generate': window count 2 (wanted 1)
+  ok    a world exists (2 polls)
+  step 'world ready': window count 2 (wanted 1)
+  ok    seven listed windows (the v1 roster, scope s.4): 7
+  ok    'faction_roster_window' exists, key 'faction_roster_window'
+  ok    'settlement_types_window' exists, key 'settlement_types_window'
+  ok    'place_editor_window' exists, key 'place_editor_window'
+  ok    'generation_rules_window' exists, key 'generation_rules_window'
+  ok    'city_viewer_window' exists, key 'city_viewer_window'
+  ok    'vault_window' exists, key 'vault_window'
+  ok    'assistant_window' exists, key 'llm_assistant_window'
+  ok    faction_roster_window opened
+  ok    faction_roster_window is an embedded window (not native)
+  step 'open faction_roster_window': window count 2 (wanted 1)
+  ok    settlement_types_window opened
+  ok    settlement_types_window is an embedded window (not native)
+  step 'open settlement_types_window': window count 2 (wanted 1)
+  ok    place_editor_window opened
+  ok    place_editor_window is an embedded window (not native)
+  step 'open place_editor_window': window count 2 (wanted 1)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+  ok    generation_rules_window opened
+  ok    generation_rules_window is an embedded window (not native)
+  step 'open generation_rules_window': window count 2 (wanted 1)
+[WARN cartalith-gen] town tid 1 took 4.26 s in a batch of 1 (overrides 0.00 s, context 0.02 s, callback 4.25 s)
+  ok    city_viewer_window opened
+  ok    city_viewer_window is an embedded window (not native)
+  step 'open city_viewer_window': window count 2 (wanted 1)
+  ok    vault_window opened
+  ok    vault_window is an embedded window (not native)
+  step 'open vault_window': window count 2 (wanted 1)
+  FAIL  assistant_window opened
+  ok    assistant_window is an embedded window (not native)
+  step 'open assistant_window': window count 2 (wanted 1)
+  step 'open world_data_window': window count 2 (wanted 1)
+  step 'open quick_bar_window': window count 2 (wanted 1)
+  step 'open assistant_settings_window': window count 2 (wanted 1)
+  step 'open data_manager_window': window count 2 (wanted 1)
+  step 'open asset_library_window': window count 2 (wanted 1)
+  step 'open travel_library_window': window count 2 (wanted 1)
+  ok    exactly 0 shell window(s) have force_native set (PW-3: the seven v1 windows, PW-4: the planner's, only on the desktop with the setting on; the six others never): []
+  ok    the project saved
+  step 'save': window count 2 (wanted 1)
+  step 'export dialog open': window count 2 (wanted 1)
+  ok    a PNG export ran: true
+  step 'export': window count 2 (wanted 1)
+  FAIL  the OS window count is the expected one (1; 2 only while a PW-3 live window is native) at all 20 steps: [["boot", 2, 1], ["during generate", 2, 1], ["generate", 2, 1], ["world ready", 2, 1], ["open faction_roster_window", 2, 1], ["open settlement_types_window", 2, 1], ["open place_editor_window", 2, 1], ["open generation_rules_window", 2, 1], ["open city_viewer_window", 2, 1], ["open vault_window", 2, 1], ["open assistant_window", 2, 1], ["open world_data_window", 2, 1], ["open quick_bar_window", 2, 1], ["open assistant_settings_window", 2, 1], ["open data_manager_window", 2, 1], ["open asset_library_window", 2, 1], ["open travel_library_window", 2, 1], ["save", 2, 1], ["export dialog open", 2, 1], ["export", 2, 1]]
+  ok    still 0 force_native shell window(s) after the session: []
+== 4. the native branch (scratch dialog, one monitor) ==
+  ok    setting off: prepare() leaves the scratch embedded
+  FAIL  setting off: embedded, window count 1
+  ok    capture() refuses an embedded window (its position is relative to the main window, meaningless on a screen)
+  ok    an embedded window stores no geometry on hide
+  ok    setting on, key not live: embedded
+  ok    setting on and the key live: native
+  ok    force_native + transient, not exclusive
+  FAIL  a second OS window exists: embedded=false count=3
+  ok    the test moved it to (200,150) 520x410: (200, 150) (520, 410)
+  ok    hiding stored x=200 y=150 w=520 h=410: { "x": 200, "y": 150, "w": 520, "h": 410, "sx": 0, "sy": 0, "sw": 1680, "sh": 1050 }
+  ok    and the screen rectangle it was on [P: (0, 0), S: (1680, 1050)]
+  FAIL  the OS window is gone after hide (count 1)
+  ok    the real popup_centered() path restores the stored rectangle: (200, 150) (520, 410) (centred would differ)
+  ok    off-screen geometry opens clamped inside the usable area: [P: (1160, 592), S: (520, 410)] in [P: (0, 0), S: (1680, 1002)]
+  ok    with >= 64 px of title row visible (520)
+  ok    a 9000x9000 stored window is shrunk to fit: [P: (0, 32), S: (1680, 970)]
+  FAIL  no OS window left behind (count 1)
+== 5. the Preferences row ==
+  ok    CommandIndex finds the Preferences row BY TITLE on the desktop
+  ok    it is a check item
+  ok    choosing it turns the stored setting ON and ticks the row
+  ok    choosing it again turns it OFF and unticks the row
+  ok    OFF survives a reload
+  ok    the tooltip names the seven panels that honour it and the ones that stay docked (PW-3; the PW-2 'today only the faction roster' wording is gone)
+== 6. LEAK: nothing reaches a world, an export or an archive ==
+  ok    the project is saved while geometry is stored
+  ok    the saved project opens as a zip
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:644)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+  ok    40 zip entries searched for 11 needles: []
+  ok    the raw zip (1184394 bytes) holds none of the text needles: []
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _leak (res://_popout_settings_probe.gd:665)
+       [1] _ready (res://_popout_settings_probe.gd:196)
+       [2] _native_branch (res://_popout_settings_probe.gd:573)
+       [3] _settle (res://_popout_settings_probe.gd:73)
+  ok    positive control: a [popout] entry smuggled into the zip is detected (1 hit)
+  ok    the exported PNG (160114224 bytes) holds none of the text needles: []
+  ok    control: the settings file itself holds the geometry
+RESULT: FAIL (6 failed, 183 checks) form=desktop setting=off

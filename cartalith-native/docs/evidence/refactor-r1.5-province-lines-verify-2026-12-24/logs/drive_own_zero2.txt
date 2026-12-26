@@ -1,0 +1,39 @@
+completed 
+ok    project copied
+ok    opens
+DATA form desktop theme light dark=false friction0 0.0 seed 51203
+DATA notice at opening shown: false
+DATA user data: { "n_settle": 55, "edit_ok": true, "paint_commit": "{ \"biome\": { \"stamps_applied\": 8, \"stamps_skipped\": 0 }, \"terrain\": { \"stamps_ap", "kept": "painted_cells:133,place_edits:1" }
+ok    user data made: a rename, painted land  -- painted_cells:133,place_edits:1
+ok    control saved
+ok    control reopens
+DATA control kept after plain save+reopen: [painted_cells:133,place_edits:1] has name true
+DATA engine boxes ["borders:true"]
+ok    Generate asks  -- ["borders"]
+ok    all ticked at first
+DATA first window pos (569, 289) size (462, 322) visible [P: (0.0, 0.0), S: (462.0, 322.0)] screen (1600.0, 900.0)
+ok    first: no label is cut by its own box  -- []
+DATA first answer rect [P: (371.0, 269.0), S: (76.0, 28.0)] window vis [P: (0.0, 0.0), S: (462.0, 322.0)]
+ok    first: the answer button is inside the window
+ok    first: Cancel is inside the window
+FAIL  first: box names have contrast >= 4.5 against their card  -- worst 4.22 at borders
+ok    first: the sentences under them have contrast >= 4.5  -- worst 4.57 at borders
+DATA first: boxes ["borders"]
+ok    Escape: closed, no run, params same, nothing written
+ok    Cancel: closed, no run, params same
+ok    boxes ask again unchanged after Cancel
+ok    only 'borders' ticked
+ok    the answer runs it
+DATA params changed by the run: ["civ.border_friction"]
+ok    only the rules of the ticked box changed (setting rows only; none other)  -- []
+DATA friction after 0.6 lines 6 texture false kept0 [painted_cells:133,place_edits:1] kept1 [painted_cells:133,place_edits:1]
+ok    the borders follow the land after the borders box
+ok    kept data: same kinds and counts as before the run (painted land, rename)  -- painted_cells:133,place_edits:1 | painted_cells:133,place_edits:1
+ok    one undo ('New rules (settings only)') puts every setting back as before the answer  -- []
+ok    saves
+ok    reopens
+ok    user data survived the save as it does with no question (control)  -- painted_cells:133,place_edits:1 vs control painted_cells:133,place_edits:1
+DATA after save+reopen boxes []
+ok    the ticked box is gone, the rest come back unticked
+DATA friction now 0.6
+RESULT FAIL (1 failed)

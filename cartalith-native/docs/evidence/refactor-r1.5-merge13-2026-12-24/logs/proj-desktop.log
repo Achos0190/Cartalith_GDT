@@ -1,0 +1,23 @@
+completed 
+ok    before saving: the key's shares match get_settlements()  -- ok | []
+ok    before saving: the picture on screen is the engine's present one  -- shown key 6de226eb72fcd26a engine key 6de226eb72fcd26a
+  legend: earth_mother 40.6%, sky_pantheon 19.0%, sun_cult 15.5%, sea_lords 14.5%, old_gods 10.3%
+  [before saving] -> right
+ok    the scratch project is saved
+ok    another world, 10 years: the key's shares match get_settlements()  -- ok | []
+ok    another world, 10 years: the picture on screen is the engine's present one  -- shown key e414ff1edb8650b9 engine key e414ff1edb8650b9
+  legend: earth_mother 45.1%, sky_pantheon 15.7%, sun_cult 15.7%, old_gods 12.0%, sea_lords 11.6%
+  [another world, 10 years] -> right
+ok    the project opens
+ok    the opened project: the key's shares match get_settlements()  -- ok | []
+ok    the opened project: the picture on screen is the engine's present one  -- shown key 6de226eb72fcd26a engine key 6de226eb72fcd26a
+  legend: earth_mother 40.6%, sky_pantheon 19.0%, sun_cult 15.5%, sea_lords 14.5%, old_gods 10.3%
+  [the opened project] -> right
+  key before save 6de226eb72fcd26a, after open 6de226eb72fcd26a, verdict right
+ok    the opened project's shares are the saved world's
+ok    run on the opened project: the key's shares match get_settlements()  -- ok | []
+ok    run on the opened project: the picture on screen is the engine's present one  -- shown key 6de226eb72fcd26a engine key 6de226eb72fcd26a
+  legend: earth_mother 40.6%, sky_pantheon 19.0%, sun_cult 15.5%, sea_lords 14.5%, old_gods 10.3%
+  [run on the opened project] -> right
+done proj, 0 failed
+exit 0

@@ -1,0 +1,54 @@
+completed 
+ok    a custom religion is made  -- { "ok": true, "id": 1, "key": "custom:1" }
+ok    a nation holds it
+  nation 1 choice: - | customs: [{ "id": 1, "key": "custom:1", "name": "Verdant Way", "base_key": "sky_pantheon", "base_label": "Sky Pantheon", "color_r": 230, "color_g": 51, "color_b": 179, "notes": "", "used_by": [1], "axes": {  } }]
+  roster 0 id 1 Aurelia religion sky_pantheon choice custom:1 | people with settlement.faction == 0: 0, == 1: 41021
+  roster 1 id 2 Veldmark religion sky_pantheon choice - | people with settlement.faction == 1: 41021, == 2: 30400
+  roster 2 id 3 Korrath religion sun_cult choice - | people with settlement.faction == 2: 30400, == 3: 23543
+  roster 3 id 4 Sythe Dominion religion earth_mother choice - | people with settlement.faction == 3: 23543, == 4: 25755
+  roster 4 id 5 Mirelle religion old_gods choice - | people with settlement.faction == 4: 25755, == 5: 21320
+  roster 5 id 6 Draumr League religion sea_lords choice - | people with settlement.faction == 5: 21320, == 6: 21371
+FAIL  custom religion held, run again: the key's shares match get_settlements()  -- ok | ["custom:1 want 0.2510 got 0.0000", "sky_pantheon want 0.1860 got 0.4371"]
+ok    custom religion held, run again: the picture on screen is the engine's present one  -- shown key 9ca2c404954e69d6 engine key 9ca2c404954e69d6
+  legend: sky_pantheon 43.7%, earth_mother 15.8%, sun_cult 14.4%, sea_lords 13.1%, old_gods 13.0%
+  [custom religion held, run again] -> right
+FAIL  the key names it 'Verdant Way'  -- ["sky_pantheon", "earth_mother", "sun_cult", "sea_lords", "old_gods"]
+  custom town Thorndunthornbaldstone (689,343) pop 24648 lead sky_pantheon 100% | layer at cell: sky_pantheon | patch (0.4, 0.5098, 0.7176, 1.0) leader-cos 1.00 best-held sky_pantheon 1.00
+  custom town Torvtorgskaltorvbay (315,187) pop 19753 lead sea_lords 100% | layer at cell: sea_lords | patch (0.6431, 0.7647, 0.4118, 1.0) leader-cos 1.00 best-held sea_lords 1.00
+  custom town Vragfornhold (666,314) pop 2061 lead sky_pantheon 100% | layer at cell: sky_pantheon | patch (0.4078, 0.5176, 0.7294, 1.0) leader-cos 1.00 best-held sky_pantheon 1.00
+  custom town Dagrdagrkrunstokward (720,382) pop 180 lead sky_pantheon 100% | layer at cell: sky_pantheon | patch (0.3725, 0.4941, 0.7098, 1.0) leader-cos 1.00 best-held sky_pantheon 1.00
+  custom town Haldvannholvnordfjord (360,153) pop 166 lead sea_lords 100% | layer at cell: sea_lords | patch (0.6471, 0.7647, 0.4118, 1.0) leader-cos 1.00 best-held sea_lords 1.00
+  custom town Karhaskhaskpeak (735,349) pop 150 lead sky_pantheon 100% | layer at cell: sky_pantheon | patch (0.3843, 0.5098, 0.7176, 1.0) leader-cos 1.00 best-held sky_pantheon 1.00
+  custom town Kragdunhold (735,300) pop 126 lead sky_pantheon 100% | layer at cell: sky_pantheon | patch (0.3765, 0.4941, 0.7098, 1.0) leader-cos 1.00 best-held sky_pantheon 1.00
+ok    custom: the layer's leader at 10 towns is the town's own leader (7 of 7)
+ok    custom: the screen differs with the layer on at the 10 towns (7)
+ok    custom: the screen's colour points at the leader's colour at the towns that have one (7 of 7)
+  rename: { "ok": true }
+FAIL  custom religion renamed: the key's shares match get_settlements()  -- ok | ["custom:1 want 0.2510 got 0.0000", "sky_pantheon want 0.1860 got 0.4371"]
+ok    custom religion renamed: the picture on screen is the engine's present one  -- shown key c2059a22d1bd7f20 engine key c2059a22d1bd7f20
+  legend: sky_pantheon 43.7%, earth_mother 15.8%, sun_cult 14.4%, sea_lords 13.1%, old_gods 13.0%
+  [custom religion renamed] -> right
+FAIL  after the rename the key says 'Green Road' and not 'Verdant Way'  -- ["sky_pantheon", "earth_mother", "sun_cult", "sea_lords", "old_gods"]
+  recolour: { "ok": true }
+FAIL  custom religion recoloured: the key's shares match get_settlements()  -- ok | ["custom:1 want 0.2510 got 0.0000", "sky_pantheon want 0.1860 got 0.4371"]
+ok    custom religion recoloured: the picture on screen is the engine's present one  -- shown key bd640519550b86fe engine key bd640519550b86fe
+  legend: sky_pantheon 43.7%, earth_mother 15.8%, sun_cult 14.4%, sea_lords 13.1%, old_gods 13.0%
+  [custom religion recoloured] -> right
+ok    deleting a held religion is refused  -- { "ok": false, "error": "1 faction still holds this religion; give it another first.", "used_by": [1] }
+FAIL  delete refused: the key's shares match get_settlements()  -- ok | ["custom:1 want 0.2510 got 0.0000", "sky_pantheon want 0.1860 got 0.4371"]
+ok    delete refused: the picture on screen is the engine's present one  -- shown key bd640519550b86fe engine key bd640519550b86fe
+  legend: sky_pantheon 43.7%, earth_mother 15.8%, sun_cult 14.4%, sea_lords 13.1%, old_gods 13.0%
+  [delete refused] -> right
+ok    the nation lets go of it
+ok    nation let go: no run that fits, so the layer is gone  -- engine=no_layer shown=no_layer visible=false key=
+  [nation let go] -> gone
+ok    deleting it then works  -- { "ok": true }
+ok    custom religion deleted: no run that fits, so the layer is gone  -- engine=no_layer shown=no_layer visible=false key=
+  [custom religion deleted] -> gone
+ok    run after the deletion: the key's shares match get_settlements()  -- ok | []
+ok    run after the deletion: the picture on screen is the engine's present one  -- shown key e6fd5546ff7b2f13 engine key e6fd5546ff7b2f13
+  legend: none 25.1%, sky_pantheon 18.6%, earth_mother 15.8%, sun_cult 14.4%, sea_lords 13.1%, old_gods 13.0%
+  [run after the deletion] -> right
+ok    no row carries the deleted name  -- ["none", "sky_pantheon", "earth_mother", "sun_cult", "sea_lords", "old_gods"]
+done custom, 6 failed
+exit 1
