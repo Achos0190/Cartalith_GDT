@@ -1,0 +1,15 @@
+region3200_s12345_c9             land 0.302 D 1.194 L {'5': 39225.0, '25': 29800.0, '100': 19300.0} ratio 2.03 islands 135 inlets4 237 inlets16 52 D_shelf 1.119
+region3200_s31337_c9             land 0.302 D 1.208 L {'5': 36165.0, '25': 28000.0, '100': 16700.0} ratio 2.17 islands 116 inlets4 178 inlets16 45 D_shelf 1.097
+region3200_s4242_c9              land 0.301 D 1.239 L {'5': 46335.0, '25': 32875.0, '100': 19400.0} ratio 2.39 islands 154 inlets4 290 inlets16 55 D_shelf 1.133
+region3200_s71077345_c9          land 0.301 D 1.156 L {'5': 32385.0, '25': 26100.0, '100': 18200.0} ratio 1.78 islands 141 inlets4 162 inlets16 29 D_shelf 1.096
+region3200_s810621_c9            land 0.301 D 1.243 L {'5': 42190.0, '25': 29275.0, '100': 17700.0} ratio 2.38 islands 162 inlets4 307 inlets16 63 D_shelf 1.125
+region800_s12345_c9              land 0.302 D 1.079 L {'1': 4716.0, '5': 4560.0, '25': 3525.0} ratio 1.34 islands 62 inlets4 59 inlets16 18 D_shelf 1.101
+region800_s31337_c9              land 0.302 D 1.106 L {'1': 3840.0, '5': 3620.0, '25': 2675.0} ratio 1.44 islands 49 inlets4 49 inlets16 12 D_shelf 1.025
+region800_s4242_c9               land 0.301 D 1.132 L {'1': 5600.0, '5': 5045.0, '25': 3550.0} ratio 1.58 islands 59 inlets4 126 inlets16 32 D_shelf 1.116
+region800_s71077345_c9           land 0.303 D 1.057 L {'1': 3336.0, '5': 3260.0, '25': 2675.0} ratio 1.25 islands 36 inlets4 42 inlets16 7 D_shelf 1.058
+region800_s810621_c9             land 0.302 D 1.167 L {'1': 6977.0, '5': 6210.0, '25': 3975.0} ratio 1.76 islands 91 inlets4 152 inlets16 38 D_shelf 1.056
+world40k_s12345_c9               land 0.300 D 0.999 L {'5': 29930.0, '25': 125775.0, '100': 149600.0} ratio 0.20 islands 11 inlets4 8 inlets16 4 D_shelf 1.009
+world40k_s31337_c9               land 0.300 D 1.073 L {'5': 44640.0, '25': 189925.0, '100': 229700.0} ratio 0.19 islands 22 inlets4 11 inlets16 9 D_shelf 1.083
+world40k_s4242_c9                land 0.300 D 1.041 L {'5': 38650.0, '25': 164850.0, '100': 200300.0} ratio 0.19 islands 10 inlets4 21 inlets16 7 D_shelf 1.028
+world40k_s71077345_c9            land 0.300 D 0.992 L {'5': 25960.0, '25': 110925.0, '100': 132700.0} ratio 0.20 islands 5 inlets4 9 inlets16 6 D_shelf 0.998
+world40k_s810621_c9              land 0.300 D 1.043 L {'5': 21385.0, '25': 91350.0, '100': 109000.0} ratio 0.20 islands 13 inlets4 10 inlets16 5 D_shelf 1.021

@@ -1,0 +1,46 @@
+
+running 1 test
+test c4w::c4w ... W|2104|800|earth|2048|off|map|sea 0.569279 land 0.3005 p10 49.1 p50 422.8 p90 2077.6 max 5144; terraces 0.00180; rivers 16616 dry 0; lake cells 4739; towns 45 wet 0 people 106703
+W|2104|800|earth|2048|on |map|sea 0.569281 land 0.3005 p10 50.5 p50 417.7 p90 2077.6 max 5144; terraces 0.00231; rivers 16630 dry 0; lake cells 4695; towns 41 wet 0 people 92328
+W|2104|800|earth|2048|on |rise|country 0.567 of land; balance factor 1.33; change p1 -53 p50 -0.2 p99 16.5 max 30.0 at (1369,618) on 177 m, mean -3.74; higher 0.34; sea or belt moved 0
+W|2104|800|earth|2048|on |edge|step: crossings 2571 > 2571; jump p50 5.45 > 5.44 (0.998), p90 27.5 > 27.5, p99 68.0 > 68.0; beside 5.89 > 5.88; walls 34 > 34; belt over country -0.3 > -0.4
+W|2104|800|earth|2048|on |edge|finished: crossings 2564 > 2564; jump p50 6.85 > 6.85 (1.001), p90 26.5 > 26.5, p99 65.2 > 65.3; beside 5.95 > 5.94; walls 33 > 33; belt over country 0.9 > 0.9
+W|2104|800|earth|2048|on |rings|belt: mean change by cell out [-0.0, -0.0, -0.1, -0.1, -0.2, -0.3, -0.4, -0.6, -0.8, -1.0, -1.3, -1.5]; at 16, 24, 40, 80 cells [-2.4, -5.1, -10.5, -4.4]; finished height, middle, 1st, 2nd, 4th, 8th cell [442.3, 449.9, 477.6, 480.5] > [442.3, 449.7, 477.2, 477.9]
+W|2104|800|earth|2048|on |rings|coast: mean change by cell out [0.0, 0.1, 0.1, 0.1, 0.2, 0.2, 0.2, 0.3, 0.2, 0.2, 0.2, 0.1]; at 16, 24, 40, 80 cells [-0.3, -2.2, -7.1, -3.5]; finished height, middle, 1st, 2nd, 4th, 8th cell [1.0, 11.6, 32.2, 63.4] > [1.0, 11.7, 32.4, 63.9]
+W|2104|800|earth|2048|on |grain|step: soft low 45351 p50 1.57 > 1.48, p99 10.6 > 16.2 (1.526); country p50 1.06 > 0.98, p99 15.4 > 15.7 (1.019)
+W|2104|800|earth|2048|on |slope|step: hard 17350 soft 48018 ratio 1.060 > 1.089; contacts 0 hard higher 0.000 > 0.000
+W|2104|800|earth|2048|on |grid|step: ground along 0.0672 > 0.0669, diagonal 0.0675 > 0.0684; the change itself (0.0738, 0.0672, 409090)
+W|2104|800|earth|2048|on |seam|step: change's jump between columns p50 0.50 p95 1.38 max 3.52; over the date line NaN; first and last inner column 0.69 0.34
+W|2104|800|earth|2048|on |grain|finished: soft low 45351 p50 1.70 > 1.61, p99 13.3 > 15.9 (1.189); country p50 1.23 > 1.16, p99 20.1 > 19.7 (0.980)
+W|2104|800|earth|2048|on |slope|finished: hard 17350 soft 48018 ratio 1.052 > 1.077; contacts 0 hard higher 0.000 > 0.000
+W|2104|800|earth|2048|on |grid|finished: ground along 0.0712 > 0.0718, diagonal 0.0658 > 0.0661; the change itself (0.0751, 0.0664, 413004)
+W|2104|800|earth|2048|on |seam|finished: change's jump between columns p50 0.79 p95 2.12 max 11.82; over the date line NaN; first and last inner column 0.89 0.38
+W|2104|800|earth|2048|on |contact|step: 2535 jump p50 5.24 > 23.05, p99 251.6 > 310.2; beside p50 6.20 > 7.92, p99 170.5 > 146.6; walls 1 > 465 (0.04 > 18.34 %); soft low ground, one rock: grain p50 1.59 > 1.46, p99 10.3 > 9.7 (0.941)
+W|2104|800|earth|2048|on |contact|finished: 2534 jump p50 9.05 > 15.43, p99 241.6 > 277.0; beside p50 6.78 > 7.94, p99 174.1 > 146.8; walls 1 > 306 (0.04 > 12.08 %); soft low ground, one rock: grain p50 1.68 > 1.57, p99 12.9 > 13.0 (1.011)
+W|2104|800|earth|2048|on |heights|country: p10 34.6 > 36.1, p50 321.6 > 315.8 (0.9822), p90 849.2 > 845.5 (0.9956)
+W|2104|800|earth|2048|on |heights|belt: p10 87.5 > 87.5, p50 889.2 > 889.2 (1.0000), p90 3134.7 > 3134.7 (1.0000)
+W|2104|800|earth|2048|on |coast|land to sea 62 sea to land 70; height of the shore cell p50 1.00 > 1.00, p90 18.8 > 18.7, p99 92.0 > 91.9; shore cells 18388 > 18322
+W|2112|3200|earth|2048|off|map|sea 0.637351 land 0.3006 p10 163.3 p50 761.7 p90 3216.2 max 7417; terraces 0.00616; rivers 39490 dry 0; lake cells 63872; towns 50 wet 0 people 163631
+W|2112|3200|earth|2048|on |map|sea 0.637356 land 0.3005 p10 165.9 p50 761.0 p90 3216.2 max 7417; terraces 0.00487; rivers 39765 dry 0; lake cells 63577; towns 49 wet 0 people 185354
+W|2112|3200|earth|2048|on |rise|country 0.561 of land; balance factor 0.90; change p1 -74 p50 0.7 p99 13.1 max 32.0 at (543,254) on 678 m, mean -2.35; higher 0.51; sea or belt moved 0
+W|2112|3200|earth|2048|on |edge|step: crossings 3100 > 3100; jump p50 17.06 > 16.93 (0.992), p90 93.7 > 94.2, p99 253.6 > 253.2; beside 16.62 > 16.37; walls 138 > 144; belt over country -6.1 > -5.9
+W|2112|3200|earth|2048|on |edge|finished: crossings 2377 > 2395; jump p50 16.98 > 17.89 (1.054), p90 88.2 > 88.0, p99 243.8 > 243.7; beside 15.98 > 15.59; walls 127 > 107; belt over country -0.0 > -0.4
+W|2112|3200|earth|2048|on |rings|belt: mean change by cell out [-0.2, -0.8, -1.8, -3.3, -5.2, -7.5, -10.3, -13.9, -18.2, -22.8, -25.4, -26.6]; at 16, 24, 40, 80 cells [-24.4, -14.2, -4.8, 0.2]; finished height, middle, 1st, 2nd, 4th, 8th cell [506.3, 529.1, 560.5, 589.0] > [506.5, 528.5, 557.9, 582.4]
+W|2112|3200|earth|2048|on |rings|coast: mean change by cell out [0.1, 0.3, 0.3, 0.3, 0.1, -0.2, -0.7, -1.2, -1.7, -2.3, -2.8, -3.5]; at 16, 24, 40, 80 cells [-4.7, -3.3, -3.2, -18.1]; finished height, middle, 1st, 2nd, 4th, 8th cell [0.0, 4.1, 18.0, 38.4] > [0.0, 4.2, 18.4, 37.8]
+W|2112|3200|earth|2048|on |grain|step: soft low 120120 p50 0.61 > 0.46, p99 7.4 > 6.3 (0.848); country p50 0.51 > 0.40, p99 17.8 > 13.9 (0.781)
+W|2112|3200|earth|2048|on |slope|step: hard 37141 soft 363735 ratio 1.034 > 1.102; contacts 0 hard higher 0.000 > 0.000
+W|2112|3200|earth|2048|on |grid|step: ground along 0.0710 > 0.0723, diagonal 0.0643 > 0.0638; the change itself (0.0702, 0.0680, 429336)
+W|2112|3200|earth|2048|on |seam|step: change's jump between columns p50 0.77 p95 2.51 max 12.15; over the date line NaN; first and last inner column 1.03 -0.00
+W|2112|3200|earth|2048|on |grain|finished: soft low 120120 p50 0.62 > 0.47, p99 15.1 > 9.9 (0.652); country p50 0.55 > 0.45, p99 23.5 > 18.5 (0.787)
+W|2112|3200|earth|2048|on |slope|finished: hard 37141 soft 363735 ratio 1.018 > 1.075; contacts 0 hard higher 0.000 > 0.000
+W|2112|3200|earth|2048|on |grid|finished: ground along 0.0736 > 0.0743, diagonal 0.0660 > 0.0653; the change itself (0.0716, 0.0751, 431328)
+W|2112|3200|earth|2048|on |seam|finished: change's jump between columns p50 1.26 p95 3.71 max 12.41; over the date line NaN; first and last inner column 1.48 -0.00
+W|2112|3200|earth|2048|on |contact|step: 8156 jump p50 4.02 > 6.41, p99 163.5 > 131.4; beside p50 4.19 > 4.13, p99 139.3 > 108.2; walls 74 > 204 (0.91 > 2.50 %); soft low ground, one rock: grain p50 0.61 > 0.45, p99 7.2 > 5.5 (0.761)
+W|2112|3200|earth|2048|on |contact|finished: 8153 jump p50 4.04 > 5.73, p99 157.9 > 126.0; beside p50 4.23 > 4.19, p99 130.4 > 101.3; walls 98 > 142 (1.20 > 1.74 %); soft low ground, one rock: grain p50 0.62 > 0.46, p99 14.9 > 9.5 (0.638)
+W|2112|3200|earth|2048|on |heights|country: p10 115.9 > 113.5, p50 611.5 > 612.4 (1.0015), p90 931.0 > 928.0 (0.9968)
+W|2112|3200|earth|2048|on |heights|belt: p10 335.0 > 335.2, p50 2454.0 > 2454.2 (1.0001), p90 3693.2 > 3693.2 (1.0000)
+W|2112|3200|earth|2048|on |coast|land to sea 162 sea to land 56; height of the shore cell p50 1.00 > 1.00, p90 125.6 > 125.4, p99 1228.8 > 1228.8; shore cells 11233 > 11232
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1705 filtered out; finished in 88.87s
+
