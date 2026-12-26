@@ -3548,6 +3548,11 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     check had found a wall along the belts' edge that item 57's yes did not know of). It is switched on once a second independent check
     has passed. Named: a softer effect than before the mend, four regions where hard and soft rock differ little, and a rebound figure
     (80 % over 200 km) without a source.
+59. **C-4 may be switched on with what its second check found** (owner, 2026-12-26: "Yes"). The check passed
+    (`refactor-r1.5-c4-verify2-2026-12-26/`). Named to the owner before the answer: the land rises by up to 283 m on a region and 312 m on
+    a planet, not the 84 m and 133 m told earlier, as wide smooth swells with the middle height within about 3 %; and new small steps where
+    hard rock meets shale outside the belts (worst map: the middle step from 1.5 m to 30 m, about 4 degrees; elsewhere up to 9 % of such
+    borders).
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
