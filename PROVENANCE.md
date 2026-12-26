@@ -155,6 +155,11 @@ before release rather than assuming. That check belongs in Phase 1's definition
 of done alongside the credits screen, since both are release-blocking and neither
 is visible until someone looks.
 
+Recounted 2026-12-27 (`cargo license --all-features --avoid-dev-deps`): `Cargo.lock` holds 262 packages, 20 of them this
+project's own; the command lists 222 of the other 242 (the rest are needed only by tests), 214 permissive and 8
+MPL-2.0 (gdext, used unmodified; the Credits window gives the address of its source). No package is available only
+under the GPL, LGPL or AGPL. The Credits window (`godot-project/credits.gd`) states the same.
+
 The port itself is **MIT OR Apache-2.0** (Ruling IU item 8, 2026-12-05): `LICENSE`, `LICENSE-APACHE`, and `license` in `cartalith-native/Cargo.toml`.
 
 Skills vendored into this folder carry their own licences — see `SKILLS.md` and
