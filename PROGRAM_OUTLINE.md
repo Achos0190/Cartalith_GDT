@@ -240,6 +240,8 @@ The stages, in the order an app world runs them (steps 8 and 9 are `tail_causal`
         through `belt::dissect`, whose per-rock coefficient is averaged over the network's blocks (`RockNet`);
      6. `cartalith_engine::orogen_relief_stage` (CB-8) dissects the ground inside the drawn zones only, never below sea, on a
         `NET_KM` grid (`belt::dissect`), before volcanism; the late breach (step 8) is widened by `late_breach_cells`.
+        Outside the zones, with `relief_reads_rock` (C-4, on in the app since 2026-12-26), `cartalith_terrain::country::wear` wears each hill by the rock of
+        the same stage 6 column (`BeltBeds::erosion`) and lets the land rise again by four fifths of what went.
      Volcanoes are stamped after step 6, on the dissected field (checked at `generate_terrain_inner` for CB-9). **After the
      refactor:** high belt basins wet end to end (Ruling LA (aq)); fine belt detail on tiles (BR-6, Ruling LA (s)).
      CB-7's tests are the unit tests in `geology/beds/tests.rs`, `belt/dissect/tests.rs` and `belt/structure/tests.rs` and

@@ -2196,8 +2196,9 @@ pub struct WorldParams {
     /// causal belt wears the country outside it by the rock its surface shows (`cartalith_terrain::country`): shale becomes low ground,
     /// hard rock keeps its hills. Off, nothing there reads the rock before the rivers.
     ///
-    /// **Off here and in the app** until its switch-on (D-2); it has no `PARAMS` row yet. Nothing without a drawn causal belt and its beds
-    /// (`tect.belt_causal`, `tect.belt_rock`), so no parity world can reach it.
+    /// **Off here** (D-2), **on in every world of the app since 2026-12-26**, saved ones included at their next regenerate
+    /// (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Nothing without a drawn causal belt and its beds
+    /// (`tect.belt_causal`, `tect.belt_rock`), so no parity world and no Classic world can reach it.
     pub relief_reads_rock: bool,
     /// **The land fits at the date line** (`REFACTOR_PLAN.md` LC-32; owner Ruling LC item 32). Read with [`Self::world`] only: on a
     /// planet the first and the last column are neighbours, and with this on the generation passes that stopped at the map's edge
@@ -2418,7 +2419,7 @@ impl WorldParams {
             rebound_lifts_beds: false,
             // Off here (D-2), on in the app; see the field's doc comment.
             geology_cover: false,
-            // Off here (D-2); see the field's doc comment.
+            // Off here (D-2), on in the app; see the field's doc comment.
             relief_reads_rock: false,
             seam_fit: false,
             largest_sea_open: false,

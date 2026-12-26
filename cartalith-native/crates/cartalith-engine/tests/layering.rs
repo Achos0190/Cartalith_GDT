@@ -1107,12 +1107,14 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +4: R1.5 SW-1, the three switches (REFACTOR_PLAN.md D-2).
     // +2: R1.5 LC-32 and OG-11 switched on, the two switches.
     // +4: R1.5 SW-2, its four switches.
-    ("param_catalogue.rs", 442),
+    // +1: R1.5 C-4's switch-on.
+    ("param_catalogue.rs", 443),
     // Raised from 2867 by R1.5: the load rule of its fixes (`R15_FIXES`, `settle_fixes`; `REFACTOR_PLAN.md` D-2).
     // +32: R1.5 SW-1, the three switches' defaults, rows and lists.
     // +15: R1.5 LC-32 and OG-11 switched on, the two switches' defaults, rows and lists.
     // +25: R1.5 SW-2, its four switches' defaults, rows and lists.
-    ("params.rs", 2971),
+    // +8: R1.5 C-4's switch-on, its default, row and lists.
+    ("params.rs", 2979),
     ("peak_refit_harness.rs", 1089),
     ("poi_bridge.rs", 436),
     // R1.5 shell-small (Ruling LC item 43): the empty namespace struct of a new bridge file; the total stays under its ceiling.

@@ -62,6 +62,8 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
     // never left to `params::defaults`).
     p.tect.belt_causal = matches!(arm, "c0" | "c9");
     (p.tect.belt_sheets, p.tect.belt_rock) = (arm == "c9", arm == "c9");
+    // C-4 (`relief_reads_rock`, on in `params::defaults` since 2026-12-26) off on every arm: `c9` stays the world CB-9 shipped, and its recorded digests stand.
+    p.relief_reads_rock = false;
     cartalith_engine::resolve_peak(&mut p);
     p
 }

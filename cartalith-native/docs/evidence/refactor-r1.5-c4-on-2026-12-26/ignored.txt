@@ -1,0 +1,12 @@
+passed            222 s  mountain_relief_civ::mountain_relief_civ_regression  
+passed             99 s  civ_it::gf6_carve::gf6_carve_bars  
+passed              4 s  civ_it::gf6_carve::gf6_carve_identity_hashes  
+passed            241 s  civ_it::volcano_cx_bars::town_trace  
+passed            432 s  civ_it::volcano_cx_bars::va6_rare_kind_census  
+passed            154 s  civ_it::volcano_cx_bars::volcano_cx_bars  
+passed           1039 s  volcano_appearance::crater_age_frames::c6b_crater_census  
+passed            100 s  params_it::gf5_karst::gf5_bars  
+passed             28 s  params_it::nwprev_cost::nwprev_generate_identity  
+passed            179 s  params_it::nwprev_cost::nwprev_overlap  
+FAILED             76 s  render_it::lava_flows::bench_census  panicked at crates\cartalith-godot\tests\render_it\lava_flows.rs:1138:9: assertion `left == right` failed: s314159_classic: a bench lowered a cell or moved land
+the last one with the switch off (only the default changed, source restored): the same failure, left 4, right 0
