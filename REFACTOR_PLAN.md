@@ -513,8 +513,10 @@ revert.
 Every R2 step is identity. R2's gate is the RR record. Every R2 step moves nothing and rolls back by revert.
 
 **Effort, changed 2026-12-26** (owner, in chat: "Xhigh for the refractor of the code itself"; not a ruling). Every agent that
-changes code in R2, R3 and R4 is **Opus at xhigh**, pure moves included; this replaces the Sonnet builders of the next paragraph.
-Documentation, builds by recipe and read-only counts stay on Sonnet. Verifiers stand as written.
+changes code in R2, R3 and R4 is **Opus at xhigh**, pure moves included; this replaces the Sonnet builders of the next paragraph. The owner added the same day:
+"xhigh only for the actual code work. Other stuff can be Sonnet or as you see fit." Checks, pictures, records and documents are therefore
+Sonnet by default, with Opus high where a missed fault would change worlds; the verifier column below gives way to this.
+Documentation, builds by recipe and read-only counts stay on Sonnet.
 
 **Models, changed 2026-12-23** (owner, in chat: "no need to fire up opus for simple tasks"; not a ruling). The Model column reads builder / verifier. A step that only moves code and is proved by P-1's script has a **Sonnet builder**: T2-a, T2-c, T2-d, T3-a, T3-b, T3-c and T3-d (and T1, T7, T9, T3-f, which already had one). P-1, T4, T5-a to T5-e, T5-2 and every step that is not a pure move have an **Opus builder**: T2-b, T3-0, H1, T6, and X1, M1 and S1, which merge duplicates or delete code and are not moves. **Only builders were changed; verifiers stand as written** (T2-c, T2-d and T3-b to T3-d keep an Opus verifier although their proof is the script; the owner may lower them). Borderline, left as moves: T9 (test files between crates) and T3-f (`#[path]` includes). A step that fails its gate twice still goes to Opus xhigh.
 
