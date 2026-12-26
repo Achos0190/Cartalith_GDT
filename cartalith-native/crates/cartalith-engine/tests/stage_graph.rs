@@ -44,8 +44,8 @@ const RULES: [(&str, usize); 2] = [("reference", 47), ("causal", 72)];
 
 /// The R1.5 steps (`REFACTOR_PLAN.md` §3.4) still to land, which an allowance may name as the one that ends it. A step takes its
 /// own id out in the commit that lands it, and every allowance that names it. C-1 landed as `e804693d2`, C-2 with the
-/// causal tail.
-const OPEN_STEPS: [&str; 3] = ["C-4", "C-7", "C-8"];
+/// causal tail, C-8 on 2026-12-23 (both its switches on), C-4 with the commit that switched `relief_reads_rock` on (2026-12-26).
+const OPEN_STEPS: [&str; 1] = ["C-7"];
 
 /// The modules of `src/stages/` that hold stages.
 const MODULES: [&str; 6] = ["relief", "substrate", "surface", "carve", "passes", "late"];

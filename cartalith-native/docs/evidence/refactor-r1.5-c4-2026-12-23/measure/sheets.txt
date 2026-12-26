@@ -1,0 +1,21 @@
+planet     whole  clearly different pixels   2.3 %; mean change of brightness +0.04; black or empty [0.0, 0.0]; colours [67207, 66724]; most changed around cell 930,151
+planet     x4     clearly different pixels   1.7 %; mean change of brightness -0.01; black or empty [0.0, 0.0]; colours [62494, 62825]
+planet     x16    clearly different pixels   1.3 %; mean change of brightness +0.10; black or empty [0.0, 0.0]; colours [45371, 45813]
+planet     rock   clearly different pixels   0.1 %; mean change of brightness +0.01; black or empty [0.0, 0.0]; colours [8, 8]
+k3200      whole  clearly different pixels   1.0 %; mean change of brightness +0.13; black or empty [0.2, 0.2]; colours [138815, 137600]; most changed around cell 255,1147
+k3200      x4     clearly different pixels   1.1 %; mean change of brightness +0.68; black or empty [0.0, 0.0]; colours [122597, 121219]
+k3200      x16    clearly different pixels   1.0 %; mean change of brightness +1.10; black or empty [0.0, 0.0]; colours [96871, 95818]
+k3200      rock   clearly different pixels   0.2 %; mean change of brightness +0.01; black or empty [0.0, 0.0]; colours [8, 8]
+k800       whole  clearly different pixels   0.7 %; mean change of brightness -0.19; black or empty [0.2, 0.2]; colours [127536, 127470]; most changed around cell 1780,1138
+k800       x4     clearly different pixels   1.4 %; mean change of brightness -0.42; black or empty [0.0, 0.0]; colours [180579, 177138]
+k800       x16    clearly different pixels   1.7 %; mean change of brightness -0.23; black or empty [0.0, 0.0]; colours [108043, 104985]
+k800       rock   clearly different pixels   0.6 %; mean change of brightness +0.13; black or empty [0.0, 0.0]; colours [8, 8]
+planet  whole  changed at all   3.0 % of the pixels; fine contrast there 53.76 > 54.52, whole frame 4.73 > 4.76
+planet  x4     changed at all   5.2 % of the pixels; fine contrast there 26.10 > 26.58, whole frame 3.60 > 3.61
+planet  x16    changed at all   4.3 % of the pixels; fine contrast there 18.04 > 18.83, whole frame 3.24 > 3.27
+k3200   whole  changed at all   2.8 % of the pixels; fine contrast there 38.52 > 40.31, whole frame 10.55 > 10.56
+k3200   x4     changed at all  10.8 % of the pixels; fine contrast there 16.97 > 16.26, whole frame 8.37 > 8.27
+k3200   x16    changed at all  14.6 % of the pixels; fine contrast there 16.19 > 15.20, whole frame 7.52 > 7.34
+k800    whole  changed at all   3.1 % of the pixels; fine contrast there 26.40 > 25.56, whole frame 7.55 > 7.54
+k800    x4     changed at all  20.9 % of the pixels; fine contrast there 17.82 > 18.23, whole frame 15.90 > 16.22
+k800    x16    changed at all  10.9 % of the pixels; fine contrast there 16.85 > 17.08, whole frame 19.58 > 19.81

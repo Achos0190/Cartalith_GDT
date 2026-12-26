@@ -1,0 +1,74 @@
+P|2113|CPU|all|cells over 400 m: 6
+P|   (630,4) 1035 > 1806; neighbours 1725 > 1796
+P|   (630,6) 502 > 1128; neighbours 1216 > 1344
+P|   (575,40) 231 > 821; neighbours 857 > 868
+P|   (618,14) 1406 > 1983; neighbours 2399 > 2342
+P|   (602,47) 414 > 922; neighbours 1308 > 1212
+P|   (566,48) 227 > 721; neighbours 227 > 384
+P|2113|CPU|no carve|cells over 400 m: 0
+P|2113|CPU|no hypsometry|cells over 400 m: 16
+P|   (618,14) 2118 > 2791; neighbours 3318 > 3161
+P|   (630,6) 943 > 1576; neighbours 1889 > 1972
+P|   (940,587) 119 > 739; neighbours 556 > 981
+P|   (939,588) 556 > 1157; neighbours 1496 > 1496
+P|   (940,588) 556 > 1157; neighbours 881 > 1160
+P|   (588,65) 462 > 1047; neighbours 843 > 838
+P|   (370,316) 172 > 740; neighbours 774 > 450
+P|2113|CPU|no lakes|cells over 400 m: 7
+P|   (372,358) 2183 > 3256; neighbours 4022 > 3850
+P|   (630,4) 1035 > 1806; neighbours 1725 > 1796
+P|   (575,40) 231 > 822; neighbours 860 > 735
+P|   (566,47) 218 > 760; neighbours 965 > 762
+P|   (613,34) 63 > 527; neighbours 1156 > 990
+P|   (589,64) 589 > 1014; neighbours 936 > 585
+P|   (614,28) 889 > 1304; neighbours 1839 > 1524
+P|2122|CPU|all|cells over 400 m: 7
+P|   (551,269) 161 > 760; neighbours 1288 > 1283
+P|   (713,243) 775 > 1253; neighbours 1123 > 882
+P|   (559,302) 575 > 1043; neighbours 1195 > 1178
+P|   (414,419) 572 > 1037; neighbours 572 > 554
+P|   (566,345) 1565 > 2029; neighbours 2544 > 2559
+P|   (578,352) 2859 > 3302; neighbours 3857 > 3837
+P|   (415,422) 352 > 753; neighbours 942 > 416
+P|2122|CPU|no carve|cells over 400 m: 0
+P|2122|CPU|no hypsometry|cells over 400 m: 15
+P|   (564,335) 104 > 1560; neighbours 1890 > 1963
+P|   (442,504) 500 > 1204; neighbours 1011 > 838
+P|   (554,275) 2214 > 2886; neighbours 3169 > 3146
+P|   (713,243) 1342 > 1966; neighbours 1818 > 1835
+P|   (565,333) 3217 > 3801; neighbours 4751 > 4887
+P|   (566,345) 2143 > 2644; neighbours 3247 > 3238
+P|   (444,506) 53 > 531; neighbours 294 > 282
+P|2122|CPU|no lakes|cells over 400 m: 8
+P|   (566,344) 597 > 1596; neighbours 1992 > 1974
+P|   (559,330) 127 > 967; neighbours 1656 > 1437
+P|   (560,329) 2063 > 2837; neighbours 3541 > 2942
+P|   (551,269) 161 > 759; neighbours 1288 > 1283
+P|   (567,316) 4217 > 4738; neighbours 4869 > 4785
+P|   (413,420) 448 > 902; neighbours 1056 > 1038
+P|   (566,317) 4869 > 5299; neighbours 5431 > 5453
+P|2122|GPU|all|cells over 400 m: 6
+P|   (573,353) 637 > 2031; neighbours 2875 > 2818
+P|   (415,424) 82 > 863; neighbours 830 > 863
+P|   (713,243) 801 > 1304; neighbours 1162 > 920
+P|   (569,321) 4756 > 5251; neighbours 5407 > 5412
+P|   (415,432) 82 > 574; neighbours 926 > 681
+P|   (568,322) 5407 > 5822; neighbours 5916 > 5929
+P|2122|GPU|no carve|cells over 400 m: 0
+P|2122|GPU|no hypsometry|cells over 400 m: 13
+P|   (566,333) 3380 > 4401; neighbours 5298 > 5109
+P|   (415,432) 76 > 922; neighbours 1548 > 1115
+P|   (625,361) 7 > 852; neighbours 1157 > 1149
+P|   (442,504) 530 > 1249; neighbours 1054 > 875
+P|   (713,243) 1385 > 2007; neighbours 1864 > 1875
+P|   (416,425) 477 > 1098; neighbours 1436 > 1323
+P|   (444,506) 46 > 548; neighbours 316 > 297
+P|2122|GPU|no lakes|cells over 400 m: 8
+P|   (566,333) 3029 > 4183; neighbours 4900 > 4732
+P|   (565,338) 754 > 1600; neighbours 1841 > 1807
+P|   (566,337) 2224 > 3043; neighbours 3370 > 3207
+P|   (568,337) 3635 > 4363; neighbours 4730 > 4455
+P|   (415,432) 83 > 574; neighbours 926 > 769
+P|   (561,329) 2816 > 3296; neighbours 4248 > 4287
+P|   (562,323) 1501 > 1932; neighbours 2619 > 2355
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 84.23s

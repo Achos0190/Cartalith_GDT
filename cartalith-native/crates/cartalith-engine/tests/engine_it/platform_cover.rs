@@ -139,3 +139,37 @@ fn volcanoes_hardly_change_the_rock_of_their_country() {
     }
     assert!(beside > 100_000 && other * 100 < beside, "{other} of {beside} cells of land off every cone name another rock");
 }
+
+/// Protects C-4's wiring (`WorldParams::relief_reads_rock`): off here; nothing on a world without a drawn causal belt; on a region with one, before the rivers, the country
+/// outside the belt wears, the sea stands to the bit and the belt within a metre; and the wear is told to the rock column, so worn ground shows a deeper bed and the belt's
+/// rock stays. MUTATIONS: `country: p.relief_reads_rock` as `country: false`; `cut` not handed on (`&mut cut` as `&mut cut.clone()`), which leaves the rock as it was.
+#[test]
+fn the_country_outside_a_belt_wears_and_the_belt_stands() {
+    assert!(!WorldParams::defaults(64, 64, 1).relief_reads_rock);
+    let made = |p: &WorldParams, on| generate_terrain(&WorldParams { relief_reads_rock: on, ..p.clone() });
+    let plain = world(5, 800.0, false, true);
+    assert!(made(&plain, false).field == made(&plain, true).field, "no belt drawn: nothing moves");
+    let mut p = belted(71_077_345, 3200.0);
+    p.carve_rivers = false;
+    let (zones, sea) = (cartalith_engine::belt_zone_map(&p).expect("zones"), cartalith_engine::belt_envelope(&p).expect("a causal belt").sea);
+    let (a, b) = (made(&p, false), made(&p, true));
+    let (ra, rb) = (&a.geology.column().unwrap().rock_top, &b.geology.column().unwrap().rock_top);
+    let (mut country, mut moved, mut deeper) = (0, 0, 0);
+    // The late breach drains hollows in the belts on the finished land, so a belt cell may differ where a river out of it does.
+    let mut belt = (0, 0);
+    for i in 0..zones.len() {
+        if f64::from(a.field[i]) < sea - 0.01 {
+            assert_eq!(a.field[i], b.field[i], "sea cell {i}");
+        } else if zones[i] != zone::NONE {
+            assert_eq!(ra[i], rb[i], "the belt's rock at {i}");
+            let apart = f64::from((a.field[i] - b.field[i]).abs()) * p.peak_m / (1.0 - sea);
+            belt = (belt.0 + 1, belt.1 + usize::from(apart > 1.0));
+        } else if f64::from(a.field[i]) > sea + 0.01 {
+            country += 1;
+            moved += usize::from(a.field[i] != b.field[i]);
+            deeper += usize::from(ra[i] != rb[i]);
+        }
+    }
+    println!("country {country}, moved {moved}, another bed {deeper}; belt cells and those moved {belt:?}");
+    assert!(moved * 10 > country * 9 && deeper > 20 && belt.1 * 50 < belt.0, "country {country}, moved {moved}, another bed {deeper}, belt {belt:?}");
+}

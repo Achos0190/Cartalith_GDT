@@ -1,0 +1,26 @@
+
+running 1 test
+test c4w::c4w_mutants ... W|2104|800|earth|mutant M_BELT|country off by p1 -5.80 p50 -0.07 p99 13.87 m, worst 14.20; belt or sea cells moved 0
+W|2104|800|earth|mutant M_SEA|country off by p1 -14.00 p50 -0.05 p99 7.76 m, worst 14.64; belt or sea cells moved 0
+W|2104|800|earth|mutant M_RIM|country off by p1 -4.65 p50 0.08 p99 0.62 m, worst 5.05; belt or sea cells moved 0
+W|2104|800|earth|mutant M_WALL|country off by p1 -71.98 p50 0.26 p99 14.46 m, worst 333.77; belt or sea cells moved 0
+W|2107|1200|earth|mutant M_BELT|country off by p1 -7.47 p50 0.79 p99 1.34 m, worst 10.78; belt or sea cells moved 0
+W|2107|1200|earth|mutant M_SEA|country off by p1 -8.50 p50 -0.04 p99 5.13 m, worst 11.23; belt or sea cells moved 0
+W|2107|1200|earth|mutant M_RIM|country off by p1 -2.14 p50 -0.21 p99 3.54 m, worst 4.20; belt or sea cells moved 0
+W|2107|1200|earth|mutant M_WALL|country off by p1 -110.19 p50 1.23 p99 9.07 m, worst 355.76; belt or sea cells moved 0
+W|2112|3200|earth|mutant M_BELT|country off by p1 -10.66 p50 0.85 p99 3.58 m, worst 17.77; belt or sea cells moved 0
+W|2112|3200|earth|mutant M_SEA|country off by p1 -5.70 p50 0.38 p99 2.01 m, worst 9.81; belt or sea cells moved 0
+W|2112|3200|earth|mutant M_RIM|country off by p1 -2.07 p50 0.06 p99 1.39 m, worst 2.42; belt or sea cells moved 0
+W|2112|3200|earth|mutant M_WALL|country off by p1 -21.22 p50 0.36 p99 3.22 m, worst 161.38; belt or sea cells moved 0
+W|2116|40075|earth|mutant M_BELT|country off by p1 -0.99 p50 0.03 p99 0.41 m, worst 57.64; belt or sea cells moved 0
+W|2116|40075|earth|mutant M_SEA|country off by p1 -3.12 p50 0.07 p99 1.29 m, worst 15.71; belt or sea cells moved 0
+W|2116|40075|earth|mutant M_RIM|country off by p1 -0.15 p50 -0.00 p99 0.11 m, worst 20.40; belt or sea cells moved 0
+W|2116|40075|earth|mutant M_WALL|country off by p1 -4.13 p50 0.03 p99 1.49 m, worst 334.17; belt or sea cells moved 0
+W|2119|40075|archipelago|mutant M_BELT|country off by p1 -3.11 p50 0.05 p99 1.70 m, worst 55.82; belt or sea cells moved 0
+W|2119|40075|archipelago|mutant M_SEA|country off by p1 -13.00 p50 0.18 p99 8.14 m, worst 42.20; belt or sea cells moved 0
+W|2119|40075|archipelago|mutant M_RIM|country off by p1 0.00 p50 0.00 p99 0.02 m, worst 0.82; belt or sea cells moved 0
+W|2119|40075|archipelago|mutant M_WALL|country off by p1 -17.86 p50 0.08 p99 6.04 m, worst 391.99; belt or sea cells moved 0
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1705 filtered out; finished in 119.61s
+

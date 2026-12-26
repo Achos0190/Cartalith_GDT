@@ -2192,6 +2192,14 @@ pub struct WorldParams {
     /// **Off here** (D-2), **on in every world of the app since SW-2** (2026-12-23), saved ones included at their next regenerate
     /// (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Nothing without [`Self::geology_model`], so the parity path is the same either way.
     pub geology_cover: bool,
+    /// **Relief outside the drawn belts follows the rock** (`REFACTOR_PLAN.md` C-4, Q-9; owner Ruling LC item 7). On, a world that drew a
+    /// causal belt wears the country outside it by the rock its surface shows (`cartalith_terrain::country`): shale becomes low ground,
+    /// hard rock keeps its hills. Off, nothing there reads the rock before the rivers.
+    ///
+    /// **Off here** (D-2), **on in every world of the app since 2026-12-26**, saved ones included at their next regenerate
+    /// (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Nothing without a drawn causal belt and its beds
+    /// (`tect.belt_causal`, `tect.belt_rock`), so no parity world and no Classic world can reach it.
+    pub relief_reads_rock: bool,
     /// **The land fits at the date line** (`REFACTOR_PLAN.md` LC-32; owner Ruling LC item 32). Read with [`Self::world`] only: on a
     /// planet the first and the last column are neighbours, and with this on the generation passes that stopped at the map's edge
     /// see across it. Off, and on every regional map, each of them is what it was, bit for bit.
@@ -2411,6 +2419,8 @@ impl WorldParams {
             rebound_lifts_beds: false,
             // Off here (D-2), on in the app; see the field's doc comment.
             geology_cover: false,
+            // Off here (D-2), on in the app; see the field's doc comment.
+            relief_reads_rock: false,
             seam_fit: false,
             largest_sea_open: false,
             collapse_below_sea: false,
@@ -4324,6 +4334,8 @@ struct Cb8Ground<'a> {
     cell_km: f64,
     /// CB-7's stage 6 (`tect.belt_rock`), which CB-8's rock read takes; `None`: rock-blind.
     beds: Option<&'a cartalith_terrain::geology::beds::BeltBeds>,
+    /// C-4 (`relief_reads_rock`): the country outside the zones wears by its rock; nothing without `beds`.
+    country: bool,
 }
 
 /// **The orogen relief stage** (owner Ruling CU item 1; CB-0; CB-8's steps 1-3 in `MOUNTAIN_BELT_REALISM_STUDY.md`
@@ -4345,8 +4357,9 @@ struct Cb8Ground<'a> {
 /// the stage as it was before CB-8, by control flow.
 ///
 /// With CB-7's beds (`Cb8Ground::beds`), CB-8 reads the rock at every step (study section 11.11, G-R7, G-R8) at
-/// `cartalith_terrain::geology::beds::ROCK_C`; at 0 it stays rock-blind by control flow. Returns, beside the belt
-/// weight, CB-8's cut in metres per cell (empty without `cb8`), which the finished geology adds to stage 6's depth.
+/// `cartalith_terrain::geology::beds::ROCK_C`; at 0 it stays rock-blind by control flow. With `Cb8Ground::country` (C-4) the country outside
+/// the zones then wears by the same rock ([`cartalith_terrain::country::wear`]). Returns, beside the belt
+/// weight, the cut of both in metres per cell (empty without `cb8`), which the finished geology adds to stage 6's depth.
 ///
 /// Must never move a zone cell by the relief term's gullies or by the stand-in when `cb8` is given, or let CB-8 lower a
 /// cell under the lower of its input height and the floor.
@@ -4368,7 +4381,7 @@ fn orogen_relief_stage(
         let floor = inp.sea + cartalith_terrain::geology::m_to_norm(tune.floor_m, inp.sea, inp.peak_m);
         let mpu = inp.peak_m / (1.0 - inp.sea).max(1e-6);
         let rock = c.beds.filter(|_| cartalith_terrain::geology::beds::ROCK_C != 0.0).and_then(|b| b.erosion(c.zone, mpu));
-        let cut = cartalith_terrain::belt::dissect::dissect(
+        let mut cut = cartalith_terrain::belt::dissect::dissect(
             field,
             &cartalith_terrain::belt::dissect::DissectInputs {
                 gw: inp.gw,
@@ -4383,6 +4396,24 @@ fn orogen_relief_stage(
                 rock: rock.as_ref(),
             },
         );
+        // C-4: last, on the ground the belt's erosion left and at the beds it reached.
+        if let Some(rock) = rock.as_ref().filter(|_| c.country) {
+            cartalith_terrain::country::wear(
+                field,
+                &mut cut,
+                rock,
+                &cartalith_terrain::country::Country {
+                    gw: inp.gw,
+                    gh: inp.gh,
+                    world: inp.world,
+                    cell_km: c.cell_km,
+                    sea: inp.sea,
+                    peak_m: inp.peak_m,
+                    zone: c.zone,
+                    floor_m: tune.floor_m,
+                },
+            );
+        }
         if c.beds.is_some() {
             cut_m = cut.iter().map(|&v| (f64::from(v) * mpu) as f32).collect();
         }
@@ -4481,7 +4512,8 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S4 substrate", "field" => field, "plate_id" => plate_id, "base_raw" => base_raw, "age_field" => age_field, "oro" => oro, "window" => window);
 
     // S5, S7, S6: the sea solver, the rock's resistance, then the relief on the belts (`CAUSAL_ORDER_DESIGN.md` CO-9: rock
-    // before the relief cut into it). S6 does not read `resistance_field` yet; R1.5's C-4 will hand it over.
+    // before the relief cut into it). S6 reads the belt's stage 6 column where it reads rock at all (CB-8, C-4), not `resistance_field`, which
+    // knows a plate's crust and its age but no bed.
     let sea = relief::arc_islands_sea(p, belt_env.as_ref(), &field);
     let resistance_field = relief::resistance(p, window, &base_raw, &age_field, &plate_id, &plates);
     let OrogenRelief { orogen_belt, belt_weight, cb7_rock, uplift_env } =
@@ -5254,7 +5286,7 @@ mod tests {
                 irregular: false,
                 zone: Some(zone),
             };
-            orogen_relief_stage(&mut f, &inputs, Some(Cb8Ground { zone, env_m: env, rise: &rise, cell_km: 5.0, beds: None }), tune);
+            orogen_relief_stage(&mut f, &inputs, Some(Cb8Ground { zone, env_m: env, rise: &rise, cell_km: 5.0, beds: None, country: false }), tune);
             f
         };
         let mpu = peak / (1.0 - sea);

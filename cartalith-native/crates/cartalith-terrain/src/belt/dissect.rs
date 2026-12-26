@@ -183,22 +183,22 @@ fn ground(field: &[f32], inp: &DissectInputs, fade: &[f64]) -> Vec<bool> {
 /// Must never give a cell on the belt's ground inside a zone less than 1, or a cell [`FADE_KM`] or more from every zone,
 /// or from every cell of the belt's ground, more than 0.
 fn fade(inp: &DissectInputs) -> Vec<f64> {
-    let zoned = fall(inp, |i| inp.zone[i] != zone::NONE);
-    let toe = fall(inp, |i| f64::from(inp.env_m[i]) > E_TOE_M);
+    let fall = |from: &dyn Fn(usize) -> bool| fall(inp.gw, inp.gh, inp.world, inp.cell_km, FADE_KM, from);
+    let zoned = fall(&|i| inp.zone[i] != zone::NONE);
+    let toe = fall(&|i| f64::from(inp.env_m[i]) > E_TOE_M);
     zoned.iter().zip(&toe).map(|(a, b)| a * b).collect()
 }
 
-/// One fall: `1 - smoothstep(0, FADE_KM, d)`, with `d` the distance in km from the cell's centre to the nearest centre
-/// of a cell where `from` holds: 1 on such a cell, falling smoothly to 0 at [`FADE_KM`] and 0 beyond (no such cell: 0
+/// One fall: `1 - smoothstep(0, reach_km, d)` ([`fade`] gives [`FADE_KM`]; the country's wear, `crate::country`, its own reach), with `d` the distance in km from the cell's centre to the nearest centre
+/// of a cell where `from` holds: 1 on such a cell, falling smoothly to 0 at `reach_km` and 0 beyond (no such cell: 0
 /// everywhere).
 ///
 /// The distance is exact: [`nearest_free`] (the Euclidean feature transform) finds each cell's nearest such cell. On a
-/// world map the set is copied across the seam as far as the fall reaches ([`FADE_KM`] in cells, at most the map's
+/// world map the set is copied across the seam as far as the fall reaches (in cells, at most the map's
 /// width), so a set by the seam falls into the other edge as anywhere else. Must never give a cell of the set less
-/// than 1, or a cell [`FADE_KM`] or more from every cell of it more than 0.
-fn fall(inp: &DissectInputs, from: impl Fn(usize) -> bool) -> Vec<f64> {
-    let (gw, gh, c) = (inp.gw, inp.gh, inp.cell_km);
-    let pad = if inp.world { ((FADE_KM / c).ceil() as usize).min(gw) } else { 0 };
+/// than 1, or a cell `reach_km` or more from every cell of it more than 0.
+pub(crate) fn fall(gw: usize, gh: usize, world: bool, c: f64, reach_km: f64, from: impl Fn(usize) -> bool) -> Vec<f64> {
+    let pad = if world { ((reach_km / c).ceil() as usize).min(gw) } else { 0 };
     let pw = gw + 2 * pad;
     // Padded column `x` is the map's column `x - pad`, across the seam.
     let zoned: Vec<bool> = (0..pw * gh).map(|j| from((j / pw) * gw + (j % pw + gw - pad) % gw)).collect();
@@ -212,7 +212,7 @@ fn fall(inp: &DissectInputs, from: impl Fn(usize) -> bool) -> Vec<f64> {
                 return 0.0;
             }
             let (dy, dx) = ((j as usize / pw) as f64 - y as f64, (j as usize % pw) as f64 - x as f64);
-            1.0 - smoothstep(0.0, FADE_KM, (dx * dx + dy * dy).sqrt() * c)
+            1.0 - smoothstep(0.0, reach_km, (dx * dx + dy * dy).sqrt() * c)
         })
         .collect()
 }

@@ -1,0 +1,5 @@
+RED  low ground sought three cells off ['a_belt_or_the_sea_takes_no_share_of_the_rise', 'a_planets_low_ground_is_the_next_cell']
+RED  no fade in cells ['a_planets_wear_fades_over_cells']
+RED  the rise over 100 km ['the_rise_is_a_wide_swell']
+RED  the belts wear ['a_belt_or_the_sea_takes_no_share_of_the_rise']
+RED  the sea wears ['a_belt_or_the_sea_takes_no_share_of_the_rise']

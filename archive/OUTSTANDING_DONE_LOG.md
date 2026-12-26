@@ -697,3 +697,11 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   - amended: the words for a damaged rock column:
     > - **The words for a project whose rock column is damaged** (2026-12-23, due with C-8's switch-on): its towns' soil, ore and trade are then estimates, and the warning names only the rock readouts. Proposed text: `cartalith-native/docs/evidence/refactor-r1.5-c8-2026-12-23/README.md` section 7.
 - **Answered by the owner** (decisions, not status): the caldera floors' depth of 300 m (item 51); FX-10d may also move a river or a road by a cell (item 52); the sediments go live with the mended arches, in one switch-on with C-8 and C-9, called SW-3 here (item 53); OG-11d's picture "Looks good to me" (item 54).
+
+## 2026-12-26 (refactor: C-4 on, the hills outside the mountain belts follow the rock)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-c4-on-2026-12-26/`):
+  - the list of the world changes left (as it stood):
+    > - **The world changes left, in this order** (states: `STATUS.md` "Codebase refactor"). Each branch merges after its own independent check, as the branch that check ran on, and takes the newest records as its "before" (`REFACTOR_PLAN.md` D-1):
+    > 1. **C-4** (`r1.5-c4`), after C-10 because it reads the rock that C-10 lays.
+    > 2. **C-7**, last and alone.

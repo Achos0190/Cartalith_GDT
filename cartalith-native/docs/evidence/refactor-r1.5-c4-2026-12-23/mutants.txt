@@ -1,0 +1,27 @@
+killed: less wear
+killed: more wear
+killed: one rock for all
+killed: one bed only
+killed: the wear is not told between rounds
+killed: worn to the sea
+killed: no floor
+SURVIVED: the belts wear
+SURVIVED: the sea wears
+killed: the wear does not fade at a belt (the check, fault 1)
+killed: the rise does not fade
+killed: no fade at the sea
+killed: no fade at a belt
+killed after its test: the sea floor is low ground (the check, fault 2)
+killed: all of the loss comes back
+killed after its test: what the fade takes is lost
+killed: the rise in the shape of the district
+SURVIVED: the map edge repeated
+killed: the cut kept back
+killed: the columns not searched
+killed: the date line a wall
+killed: the rise stops at the date line
+killed: a window one cell short
+killed: near in cells
+killed: the switch not wired
+killed: always on
+killed: the cut not handed on

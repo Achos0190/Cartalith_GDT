@@ -225,8 +225,12 @@ counts.
 ### 3.1 Rock resistance before mountain relief (S7 moves ahead of S6) — CO-9
 
 - **Nature.** Rock exists before relief is cut into it; hard rock stands as ridges, weak rock as valleys.
-- **Code today.** `orogen_relief_stage` (S6: `apply_orogen_relief`, `orogen_dissect`, `belt::dissect::dissect`)
-  runs before `resistance_field` (S7) and before the rock column (S14). `orogen_dissect` runs stream power with
+- **As built (C-1 and C-4; on since 2026-12-26).** S7 runs before S6. Outside the drawn zones the relief stage wears the hills by the
+  rock of **the belt's stage 6 column** (`BeltBeds::erosion`, read by `cartalith_terrain::country::wear`), **not by `resistance_field`**: that field knows a
+  plate's kind and age but no beds, and since C-10 the country has beds. Stream power in its place was tried and failed: shale came out the steeper. `orogen_dissect` and the
+  gully term are unchanged and still read no rock. The target and the change below are the design as it was before the build.
+- **Code before C-1.** `orogen_relief_stage` (S6: `apply_orogen_relief`, `orogen_dissect`, `belt::dissect::dissect`)
+  ran before `resistance_field` (S7) and before the rock column (S14). `orogen_dissect` runs stream power with
   `resist: 0.0`. Inside the drawn belt zones the CB-8 dissection reads the stage-6 beds; outside them nothing
   reads rock `[code; census a1, a2]`. The lift is held off every drawn zone `[review]`.
 - **Target.** Compute `resistance_field` first. It is a pure function of `plate_id`, `plates` and `age_field`
@@ -598,7 +602,7 @@ corrected.
 | `volc.age_weathering` | CO-1, CO-3, CO-5 | yes |
 | `crater.own_age` | CO-4, and CO-10's protect mask | yes |
 | `volc.young_after_ice` | CO-2 | yes |
-| the Q-9 lane's own switch | the relief change of CO-9 (moving S7 up is an identity and needs none) | owned by that lane |
+| `gen.relief_reads_rock` (the Q-9 lane's own) | the relief change of CO-9 (moving S7 up is an identity and needs none) | owned by that lane |
 
 ### 4.2 Target order with declared reads and writes
 
@@ -610,7 +614,7 @@ corrected.
 | 2 | `substrate` | S4 | seed, parameters, continentality | warp, plates, `plate_id`, stress (`stress_field`, `boundary_mask`, `boundary_type`, `shear_field`), flexure, `base_raw`, `age_field`, heterogeneity, orogeny, belt (zones, folds, beds, envelope), **field**, stage-6 rock beds |
 | 3 | `arc_islands_sea` | S5 | plates, field | field, the sea solver |
 | 4 | `resistance` | **S7, moved up** | `plate_id`, plates, `age_field`, `base_raw` | `resistance_field` |
-| 5 | `orogen_relief` | S6 | field, orogeny, `stress_field`, belt zones and beds, `sea0` (an estimate), **`resistance_field` outside the zones (Q-9 lane)** | field, belt weight, `cut_m`, `orogen_belt` |
+| 5 | `orogen_relief` | S6 | field, orogeny, `stress_field`, belt zones and beds, `sea0` (an estimate), **outside the zones the rock of the belt's stage 6 beds (Q-9 lane, C-4; section 3.1)** | field, belt weight, `cut_m`, `orogen_belt` |
 | 6 | `volcano_plan` | S8 | `boundary_mask`, `stress_field`, `boundary_type`, `plate_id`, plates, the volcano stream | volcano table (every edifice), `volcanic_field` and its trace (every edifice) |
 | 7 | `volcano_stamp_old` | S8 | table, `sea_for_scale` (an estimate) | field (edifices of 10 000 years and more, aged); a planning copy of the field holding every edifice |
 | 8 | `craters` | S9 | the crater streams, `surface_age_myr`, `diffuse_d`, **belt weight** | field, `impact_field` |
@@ -720,7 +724,7 @@ share a measure (lake counts, flank lakes, belt measures).
 | C-1 | Move `resistance` ahead of `orogen_relief` (identity) | Sonnet high | every digest unchanged, app and parity; `stage_graph.txt` updated |
 | C-2 | **The tail**, behind `gen.causal_tail`: stages 17 to 26 of section 4.2. One change that carries Q-1, Q-2, RX-01 and RX-03 | **Opus xhigh**; verifier Sonnet high | invariants I-1 to I-5, I-9, I-10 as tests; lake counts before and after (parked row 1); flank 1-3-cell lakes (Ruling CO); river comb per flank (Ruling KS (e)); ocean cells on river paths; outlet agreement; DEM coast metrics; hypsometry curve; moat counter-slope re-measured, not fixed (parked row 5); every lava bench still reached by a flow traced on the final field; frames at four zooms; timing |
 | C-3 | RX-02 / Q-8 as a measurement: river cells the coast hold lifts, before and after C-2 | Sonnet high | the count, and DEM coast metrics not worse; no exemption code if the count is zero after |
-| C-4 | The Q-9 relief lane (already ruled): relief and dissection outside the drawn belts read `resistance_field` | **Opus xhigh** (its own lane) | its own bars; **flag** the moat, lake-loss and BR-6 overlaps |
+| C-4 | The Q-9 relief lane (already ruled): relief outside the drawn belts reads the rock, as built the belt's stage 6 column (section 3.1) | **Opus xhigh** (its own lane) | its own bars; **flag** the moat, lake-loss and BR-6 overlaps |
 | C-5 | Volcano age formula, behind `volc.age_weathering` (CO-1, CO-3, CO-5): `Edifice::new`, `Edifice::add_at`, `stamp_one_volcano`, `reprofile_calderas`, `stamp_supervolcano`, `late_kinds`, and the deep-zoom furrows (`edifice_furrows`, `render::add_tile_furrows`) | **Opus xhigh** (calibration to cited values and image bars) | section 3.2 (with its four duties), 3.4, 3.6 evidence; I-7, I-8 |
 | C-6 | Craters, behind `crater.own_age` (CO-4, CO-10): `stamp_craters`, `crater_degradation_tau`, the `level_land` protect mask | Opus high | section 3.5 and 3.11 evidence; the calibration sheet with sources goes to the owner before a constant is pinned |
 | C-7 | Young volcanoes after the ice, behind `volc.young_after_ice` (CO-2), **only if approved**, last and alone | **Opus xhigh** | section 3.3's five duties; I-6 |

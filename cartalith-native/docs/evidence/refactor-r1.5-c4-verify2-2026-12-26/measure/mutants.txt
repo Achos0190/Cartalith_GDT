@@ -1,0 +1,5 @@
+SURVIVED a planet's low ground sought three cells off again (the first form's fault on planets)
+SURVIVED no fade on a coarse grid (a wall on planets)
+SURVIVED the rise over 100 km again
+SURVIVED the belt's own cut forgotten
+killed   fault 1 of the first check

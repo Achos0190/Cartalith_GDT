@@ -1345,6 +1345,15 @@ fix (fixes are default behaviour, Ruling LA (ar)). Every other switch keeps the 
   `civ.rock_column`; Ruling LC items 51, 53 and 54), as SW-1's: on in `params::defaults`, off in `WorldParams::defaults`, hidden, and a saved world has them when it is
   generated or populated again, whatever its save says (`params::R15_FIXES`). Opening a project moves nothing: its towns keep the rock they were placed on. Evidence:
   `cartalith-native/docs/evidence/refactor-r1.5-merge10-2026-12-23/`.
+- 2026-12-26 - **on in the app: the hills outside the mountain belts follow the rock** (owner Ruling LC items 7, 57, 58 and 59; C-4). The noise that shapes the country outside
+  the drawn belts read no rock, so granite and shale had the same hills. On, each hill there wears down towards the low ground beside it at the rate of the rock it shows
+  (`cartalith_terrain::country::wear`: granite keeps 93 % of a hill, sandstone 82, shale 54), and the land rises again by four fifths of what its district lost, spread over 200 km.
+  It reads the belts' stage 6 column (`BeltBeds::erosion`), **not `resistance_field`**, which knows plates and ages but no beds. The wear and the rise fade out over 20 km (three cells
+  at least) towards a belt and the sea; belts, the sea and flat ground stay as they are. A Classic world and a parity world draw no causal belt and cannot reach it, so no golden moves.
+  A fix in the sense of SW-1's entry: on in `params::defaults`, off in `WorldParams::defaults`, hidden, in `params::R15_FIXES`. Key named: `gen.relief_reads_rock`
+  (`WorldParams::relief_reads_rock`). Named with it: the four fifths and the 200 km are textbook densities and a judgement, no source; the largest rise found is 283 m on a region and
+  312 m on a planet; where hard rock meets shale new steps one cell wide appear. Evidence: `cartalith-native/docs/evidence/refactor-r1.5-c4-2026-12-23/`, checked twice (`cartalith-native/docs/evidence/refactor-r1.5-c4-verify-2026-12-24/`,
+  `cartalith-native/docs/evidence/refactor-r1.5-c4-verify2-2026-12-26/`), switched on in `cartalith-native/docs/evidence/refactor-r1.5-c4-on-2026-12-26/`.
 - **The date line and the open sea are fixes in the sense of SW-1's entry:** on in `params::defaults`, off in `WorldParams::defaults` (JS goldens run wrapped worlds), hidden, and a
   saved world regenerates with them whatever its save says (`params::R15_FIXES`). Evidence of the switch-on:
   `cartalith-native/docs/evidence/refactor-r1.5-seam-on-2026-12-23/`.

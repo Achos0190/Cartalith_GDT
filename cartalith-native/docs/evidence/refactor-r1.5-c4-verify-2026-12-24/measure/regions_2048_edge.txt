@@ -1,0 +1,54 @@
+
+running 1 test
+test c4v::c4v ... V|1204|800|off|land|sea 0.780460 share 0.3004 p50 911.4 p90 1731.8 max 9644
+V|1204|800|off|rivers|15590 cells end in sea 11190 lake 1753 edge 2647 dry 0 ring 0; largest climb to the next cell 60.02 m
+V|1204|800|off|water|lakes (49, 2649, 690) hollows>20m (210, 3811, 1206) >100m (12, 413, 206), >20 m and no lake (210, 3661, 1056), depth p50 40 max 193
+V|1204|800|off|towns|45 in the sea 0 in a lake 0
+V|1204|800|on |land|sea 0.780460 share 0.3004 p50 906.7 p90 1727.4 max 9644
+V|1204|800|on |rivers|15514 cells end in sea 11436 lake 1430 edge 2648 dry 0 ring 0; largest climb to the next cell 42.00 m
+V|1204|800|on |water|lakes (45, 2484, 671) hollows>20m (180, 2467, 559) >100m (7, 102, 68), >20 m and no lake (180, 2467, 559), depth p50 32 max 141
+V|1204|800|on |towns|43 in the sea 0 in a lake 0
+V|1204|800|on |before|hard 138225 soft 0 slope ratio NaN; contacts 0 hard higher 0.000 by NaN m; pits 1250; belt edge pairs 3126 step p50 8.5 p99 55.2 max 85, signed p50 -0.2; free p50 11.5 p99 147.0 max 673
+V|1204|800|on |after|hard 138225 soft 0 slope ratio NaN; contacts 0 hard higher 0.000 by NaN m; pits 1248; belt edge pairs 3126 step p50 37.7 p99 126.6 max 161, signed p50 -37.7; free p50 10.4 p99 130.9 max 594
+V|1204|800|on |edge|finished map, switch off: 1229 crossings, belt over country p50 0.1 m; step p50 7.3 p90 25.7, the steps beside it p50 8.6 p90 24.0; walls (over 30 m and 3 times its neighbours) 0.2 %
+V|1204|800|on |edge|finished map, switch on: 1229 crossings, belt over country p50 33.1 m; step p50 33.3 p90 79.3, the steps beside it p50 8.7 p90 24.6; walls (over 30 m and 3 times its neighbours) 37.9 %
+V|1204|800|on |rise|country 139011 of land 806680; mean height 640.06 > 616.04 m; higher than before 0.278 of it; change p1 -189 p50 -8.9 p99 36 max 54.8 m at (1718,268) Granite stood 265 m; highest 2290 > 2199; other cells moved 0
+V|1204|800|on |seams|change between columns p50 -0.00 p99 6.17, over the date line NaN (planet false); mean change in the 4 cells at the map's edge -35.5, the 8 inside them -33.1
+V|1204|800|on |rock|cells 138422: top bed as read 1.0000, exposed as read 1.0000; 
+V|1204|800|on |flat|flattest quarter of hard ground 34556 cells slope 0.01842 > 0.01678; plains 0 grain p50,p99 (NaN, NaN) > (NaN, NaN) m
+V|1205|800|off|land|sea 0.653517 share 0.3036 p50 859.7 p90 1663.0 max 10813
+V|1205|800|off|rivers|17980 cells end in sea 10987 lake 4761 edge 2232 dry 0 ring 0; largest climb to the next cell 50.44 m
+V|1205|800|off|water|lakes (34, 7176, 4455) hollows>20m (16, 177, 37) >100m (2, 28, 27), >20 m and no lake (16, 150, 37), depth p50 29 max 779
+V|1205|800|off|towns|42 in the sea 0 in a lake 0
+V|1205|800|on |land|sea 0.653517 share 0.3036 p50 847.7 p90 1632.2 max 10813
+V|1205|800|on |rivers|18135 cells end in sea 11671 lake 4448 edge 2016 dry 0 ring 0; largest climb to the next cell 18.55 m
+V|1205|800|on |water|lakes (34, 7191, 4469) hollows>20m (6, 45, 28) >100m (2, 28, 27), >20 m and no lake (6, 18, 11), depth p50 287 max 779
+V|1205|800|on |towns|45 in the sea 0 in a lake 0
+V|1205|800|on |before|hard 10624 soft 123206 slope ratio 0.526; contacts 0 hard higher 0.000 by NaN m; pits 374; belt edge pairs 3387 step p50 5.0 p99 213.0 max 434, signed p50 -1.2; free p50 4.4 p99 46.9 max 366
+V|1205|800|on |after|hard 10624 soft 123206 slope ratio 0.793; contacts 0 hard higher 0.000 by NaN m; pits 486; belt edge pairs 3387 step p50 78.5 p99 515.2 max 601, signed p50 -78.3; free p50 2.8 p99 27.3 max 272
+V|1205|800|on |edge|finished map, switch off: 1450 crossings, belt over country p50 0.7 m; step p50 4.1 p90 19.6, the steps beside it p50 4.2 p90 20.5; walls (over 30 m and 3 times its neighbours) 0.1 %
+V|1205|800|on |edge|finished map, switch on: 1451 crossings, belt over country p50 44.2 m; step p50 44.4 p90 240.8, the steps beside it p50 8.9 p90 52.9; walls (over 30 m and 3 times its neighbours) 49.2 %
+V|1205|800|on |rise|country 134820 of land 815187; mean height 1166.33 > 1129.85 m; higher than before 0.390 of it; change p1 -437 p50 -15.8 p99 95 max 122.2 m at (1642,1249) Shale stood 1344 m; highest 1939 > 1854; other cells moved 0
+V|1205|800|on |seams|change between columns p50 -0.00 p99 8.97, over the date line NaN (planet false); mean change in the 4 cells at the map's edge 0.9, the 8 inside them 5.8
+V|1205|800|on |rock|cells 134820: top bed as read 0.9985, exposed as read 0.9977; Sandstone>Schist 202
+V|1205|800|on |flat|flattest quarter of hard ground 2656 cells slope 0.00246 > 0.00470; plains 23591 grain p50,p99 (1.04, 6.87) > (0.43, 3.70) m
+V|1208|1600|off|land|sea 0.610567 share 0.3020 p50 557.7 p90 2010.4 max 6844
+V|1208|1600|off|rivers|23427 cells end in sea 8851 lake 10724 edge 3852 dry 0 ring 0; largest climb to the next cell 61.93 m
+V|1208|1600|off|water|lakes (155, 55920, 36332) hollows>20m (580, 9566, 958) >100m (24, 714, 274), >20 m and no lake (576, 8058, 723), depth p50 39 max 276
+V|1208|1600|off|towns|43 in the sea 0 in a lake 0
+V|1208|1600|on |land|sea 0.610619 share 0.3020 p50 545.2 p90 2009.6 max 6844
+V|1208|1600|on |rivers|23711 cells end in sea 11839 lake 6894 edge 4978 dry 0 ring 0; largest climb to the next cell 40.18 m
+V|1208|1600|on |water|lakes (104, 53193, 37188) hollows>20m (207, 2458, 271) >100m (3, 30, 18), >20 m and no lake (198, 2313, 248), depth p50 31 max 150
+V|1208|1600|on |towns|45 in the sea 0 in a lake 0
+V|1208|1600|on |before|hard 10697 soft 366349 slope ratio 1.198; contacts 0 hard higher 0.000 by NaN m; pits 3952; belt edge pairs 4622 step p50 9.0 p99 68.2 max 106, signed p50 5.6; free p50 8.0 p99 40.1 max 149
+V|1208|1600|on |after|hard 10697 soft 366349 slope ratio 1.560; contacts 0 hard higher 0.000 by NaN m; pits 4353; belt edge pairs 4622 step p50 57.2 p99 299.3 max 374, signed p50 -57.1; free p50 4.6 p99 24.5 max 111
+V|1208|1600|on |edge|finished map, switch off: 1539 crossings, belt over country p50 -3.5 m; step p50 6.4 p90 18.3, the steps beside it p50 7.2 p90 17.0; walls (over 30 m and 3 times its neighbours) 0.0 %
+V|1208|1600|on |edge|finished map, switch on: 1539 crossings, belt over country p50 44.1 m; step p50 44.1 p90 133.7, the steps beside it p50 5.7 p90 12.9; walls (over 30 m and 3 times its neighbours) 60.5 %
+V|1208|1600|on |rise|country 380292 of land 810877; mean height 361.62 > 351.10 m; higher than before 0.452 of it; change p1 -149 p50 -2.4 p99 70 max 114.7 m at (662,173) Shale stood 75 m; highest 1766 > 1676; other cells moved 0
+V|1208|1600|on |seams|change between columns p50 4.23 p99 9.71, over the date line NaN (planet false); mean change in the 4 cells at the map's edge -11.2, the 8 inside them -1.2
+V|1208|1600|on |rock|cells 378382: top bed as read 1.0000, exposed as read 0.9980; 
+V|1208|1600|on |flat|flattest quarter of hard ground 2674 cells slope 0.00892 > 0.00649; plains 270694 grain p50,p99 (2.05, 13.72) > (1.18, 15.36) m
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1705 filtered out; finished in 167.06s
+

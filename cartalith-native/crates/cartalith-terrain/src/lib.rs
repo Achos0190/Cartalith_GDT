@@ -9,6 +9,7 @@ use rayon::prelude::*;
 pub mod amplify;
 pub mod analysis;
 pub mod belt;
+pub mod country;
 pub mod crater_age;
 pub mod volcano_age;
 pub mod volcano_attr;

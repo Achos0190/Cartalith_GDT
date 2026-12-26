@@ -938,6 +938,8 @@ fn app_params_world(seed: i32, km: f64, gw: usize, gh: usize, today: bool) -> Wo
     (p.seam_fit, p.largest_sea_open) = (false, false);
     // And SW-2's: the sediments, the lifted beds and the sunken calderas (C-10, C-8, C-9).
     (p.geology_cover, p.rebound_lifts_beds, p.collapse_below_sea) = (false, false, false);
+    // And C-4 (on in the app since 2026-12-26): the replay does not wear the country by its rock.
+    p.relief_reads_rock = false;
     // The orogen relief term (Ruling CU item 1, 2026-10-19) stays OFF here:
     // every GF bar in `GEOLOGY_FIRST_SCOPE.md` was measured on the app's
     // smooth-belt world, and this harness's test-side replay of the pipeline
