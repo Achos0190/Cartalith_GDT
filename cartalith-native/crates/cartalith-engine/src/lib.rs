@@ -725,6 +725,16 @@ pub struct VolcanismParams {
     /// ones included at their next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Which rule stamped the land a
     /// world has is `WorldState::volcanoes_aged`, never this. Temporary (Ruling LE).
     pub age_weathering: bool,
+    /// **The young volcanoes come after the ice** (`REFACTOR_PLAN.md` C-7; owner Ruling LC items 11 and 35, CO-2): a scoria cone, stratocone
+    /// or shield under 10 000 years old (`volcano_age::FRESH_YEARS`) is lifted off the land before the rivers and the ice wear it, and laid on
+    /// what they left (`cartalith_terrain::young_cones`; stages K7 and K8). Older volcanoes, domes, maars and the supervolcano stay where they were in
+    /// the order. No draw, row, mark or sea level moves.
+    ///
+    /// Acts in the causal order (`causal_tail`) on a world with a volcano table (`geology_model`); inert elsewhere, and on the reference's
+    /// cone, which has no kind.
+    ///
+    /// **`false` here and in the app** until the owner has seen it (`REFACTOR_PLAN.md` D-2: a field only, no `PARAMS` row). Temporary (Ruling LE).
+    pub young_after_ice: bool,
 }
 
 /// `state.crater` (reference HTML line 2267).
@@ -2514,6 +2524,8 @@ impl WorldParams {
                 maar_water_sites: false,
                 // C-5: off on the parity path (see the field).
                 age_weathering: false,
+                // C-7: off (see the field).
+                young_after_ice: false,
             },
             // `physical_model: false` HERE and `true` in the shipped app, on
             // purpose. `WorldParams::defaults` is what ~28 golden suites mean

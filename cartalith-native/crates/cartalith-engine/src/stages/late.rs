@@ -1,9 +1,74 @@
-//! Stages S21 to S24 and K2 to K4: the repairs and the late volcano forms on the eroded field. In the reference's order all four move it
+//! Stages S21 to S24, K2 to K4, K7 and K8: the young cones taken off and laid down, the repairs and the late volcano forms on the eroded field. In the reference's order all four move it
 //! after the rivers and the climate were computed from it; in the causal one the rivers and the closing climate follow them. See the parent module for the rules these functions keep.
 
-use super::{Causal, Routing};
+use super::{Causal, Routing, YoungCones};
 use crate::{breach_leaves_deep_sea, Geology, RockContext, WorldParams};
+use cartalith_terrain::{geology::NO_LAYER, volcano_kinds::SuperSite, young_cones, PlacedEdifice};
 use std::sync::Arc;
+
+/// How S8 stamped this world's volcanoes, for K7 and K8. Its top is the world's: with `orogen_relief` off S10 cuts summits off there and squeezes
+/// none, and a summit within a tenth of it is then lifted off and laid down a little too low.
+fn stamped(p: &WorldParams, world_top: f32) -> young_cones::Stamped {
+    young_cones::Stamped {
+        gw: p.gw,
+        gh: p.gh,
+        wrap: p.world && p.seam_fit,
+        cell_km: p.map_width_km / p.gw as f64,
+        top: f64::from(world_top),
+        model: super::relief::edifice_model(p, || p.sea_level),
+    }
+}
+
+/// **K7, the young cones off** (the causal order's own stage; C-7, CO-2; `volc.young_after_ice`): lifts the volcanoes younger than the ice off the
+/// land they were planned on. DERIVES. Returns them for K8; `None` with the switch off or without a volcano table, and nothing moves.
+///
+/// - Reads: the volcano table (before any dome or maar is in it), `volcanic_field`, `super_site` (what its collapse reached stays), `world_top`.
+/// - Writes: `field`, and the column: where such a cone is the top rock, the older rock under it is at the surface again.
+///
+/// The first stage of the tail: no river, frost, climate or ice of the past may meet a cone that had not erupted. After S14, so the sea level, the
+/// land and the rock column are those of the land with every volcano on it.
+#[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
+pub(crate) fn young_cones_off(
+    p: &WorldParams,
+    world_top: f32,
+    super_site: Option<&SuperSite>,
+    volcanic_field: &[f32],
+    volcanoes: Option<&Arc<Vec<PlacedEdifice>>>,
+    geology: &mut Geology,
+    field: &mut [f32],
+) -> Option<YoungCones> {
+    let table = volcanoes.filter(|_| p.volc.young_after_ice)?;
+    let s = stamped(p, world_top);
+    let rows = young_cones::held_back(table, super_site, &s);
+    let mut rock = Vec::new();
+    if let Some(col) = geology.column_mut() {
+        rock = young_cones::caps(table, &rows, volcanic_field, &col.rock_top, &col.rock_sub, &s);
+        for &(i, _) in &rock {
+            (col.rock_top[i], col.rock_sub[i], col.contact[i]) = (col.rock_sub[i], NO_LAYER, f32::NAN);
+        }
+    }
+    young_cones::take_off(field, table, &rows, &s);
+    Some(YoungCones { rows, rock })
+}
+
+/// **K8, the young cones on** (the causal order's own stage; C-7, CO-2): lays K7's cones on the ground the rivers and the ice have left. ADDS.
+///
+/// - Reads: `young` (by value: this is its last reader; `None`, and nothing moves), the volcano table, `world_top`.
+/// - Writes: `field`, and the column where such a cone is the top rock: its lava on the rock that is there now, from the height the
+///   ground had, bare of soil. A ridge that stands out of the lava keeps its own rock.
+///
+/// After the last erosion pass and its clamp, before the repairs: the hollows, the sills, the domes and maars, the rivers and the closing climate all
+/// see the cone.
+pub(crate) fn young_cones_on(p: &WorldParams, world_top: f32, young: Option<YoungCones>, volcanoes: Option<&Arc<Vec<PlacedEdifice>>>, geology: &mut Geology, field: &mut [f32]) {
+    let (Some(young), Some(table)) = (young, volcanoes) else { return };
+    let ground: Vec<f32> = young.rock.iter().map(|c| field[c.0]).collect();
+    young_cones::lay_down(field, table, &young.rows, &stamped(p, world_top));
+    if let Some(col) = geology.column_mut() {
+        for (&(i, lava), &g) in young.rock.iter().zip(&ground).filter(|(c, g)| field[c.0] > **g) {
+            (col.rock_sub[i], col.rock_top[i], col.contact[i], col.regolith[i]) = (col.rock_top[i], lava, g, 0.0);
+        }
+    }
+}
 
 /// **S21, the edifice pit fill** (owner Ruling CO): fills the closed hollows on volcano flanks. DERIVES.
 ///

@@ -14,6 +14,7 @@ pub mod crater_age;
 pub mod volcano_age;
 pub mod volcano_attr;
 pub mod volcano_kinds;
+pub mod young_cones;
 pub mod lava_flows;
 pub mod rift_trend;
 pub mod center;
@@ -2901,16 +2902,7 @@ fn stamp_one_volcano(
     // reference path, where it is `stampOneVolcano`'s own.
     // `gully_cell_km` (Ruling CO item 2): `Some(km per cell)` re-dissects the
     // edifice by kind (`Edifice::by_kind`); `None` is the shipped law.
-    let edifice = shape.map(|s| {
-        if let (Some(w), Some(k)) = (worn, kind) {
-            return Edifice::aged(s, k, w, h, r, cx, cy);
-        }
-        let e = Edifice::new(s, h, r, cx, cy, age);
-        match (gully_cell_km, kind) {
-            (Some(c), Some(k)) => e.by_kind(k, r, c),
-            _ => e,
-        }
-    });
+    let edifice = shape.zip(kind).map(|(s, k)| stamped_edifice(s, k, worn, gully_cell_km, h, r, cx, cy, age));
     let y0 = (((cy - r) as i64).max(0)) as usize;
     let y1 = (((cy + r) as i64).min(gh as i64 - 1)).max(0) as usize;
     for y in y0..=y1 {
@@ -2963,6 +2955,21 @@ fn stamp_one_volcano(
             let vv = candidate.max(volcanic_field[i] as f64);
             volcanic_field[i] = vv as f32;
         }
+    }
+}
+
+/// The profile [`stamp_one_volcano`] lays: weathered by the edifice's years where `worn` is given (C-5), else damped by its age draw, and
+/// re-dissected by kind with `gully_cell_km` (Ruling CO item 2). One function, because [`young_cones`] lifts a cone off again and must
+/// rebuild exactly this from the table's row.
+#[allow(clippy::too_many_arguments)] // the row's fields and the model's two laws
+fn stamped_edifice(s: EdificeShape, k: EdificeKind, worn: Option<volcano_age::Weathering>, gully_cell_km: Option<f64>, h: f64, r: f64, cx: f64, cy: f64, age: f64) -> Edifice {
+    if let Some(w) = worn {
+        return Edifice::aged(s, k, w, h, r, cx, cy);
+    }
+    let e = Edifice::new(s, h, r, cx, cy, age);
+    match gully_cell_km {
+        Some(c) => e.by_kind(k, r, c),
+        None => e,
     }
 }
 

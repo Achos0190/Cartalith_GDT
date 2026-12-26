@@ -117,7 +117,7 @@ pub struct CalderaReport {
 
 /// The summit shape an edifice was stamped with: its recorded VA-5 crater
 /// (`floor`, `rim`, [`crate::STRATO_CRATER_DEPTH`]) or its kind's table.
-fn stamped_shape(e: &PlacedEdifice) -> Option<crate::EdificeShape> {
+pub(crate) fn stamped_shape(e: &PlacedEdifice) -> Option<crate::EdificeShape> {
     let mut s = edifice_shape(e.kind?);
     if let Some((floor, rim)) = e.crater {
         s.floor = floor;
@@ -931,6 +931,18 @@ pub struct SuperSite {
     pub angle: f64,
     pub by_rule: bool,
     pub parent: Option<usize>,
+}
+
+impl SuperSite {
+    /// Whether the collapse may have taken the ground at the cell `(x, y)`: [`stamp_supervolcano`] replaces what stands inside its ring fault, and
+    /// only adds ash outside it. Read at the widest the scallops can push the fault out, so a few cells it left alone answer yes. `planet`: the
+    /// cells round a planet whose stamps cross the date line (LC-32), else `None`.
+    pub(crate) fn may_take(&self, x: f64, y: f64, planet: Option<usize>) -> bool {
+        let x = planet.map_or(x, |gw| crate::volcano_attr::beside(x, self.cx, gw));
+        let (dx, dy) = (x - self.cx, y - self.cy);
+        let (ca, sa) = (js_cos(self.angle), js_sin(self.angle));
+        js_hypot((dx * ca + dy * sa) / self.a, (-dx * sa + dy * ca) / self.b) <= 1.0 + SCALLOP_DEPTH.1 + RIM_ROUGH
+    }
 }
 
 /// The ring of points at `k` times an ellipse's size, all on land.

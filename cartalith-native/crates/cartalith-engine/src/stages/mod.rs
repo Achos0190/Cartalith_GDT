@@ -132,6 +132,13 @@ pub(crate) struct GenState {
     pub(crate) volcanoes: Option<std::sync::Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
 }
 
+/// The cones that wait for the ice (K7's product; K8 lays them down): their rows in the volcano table, oldest first, and the cells whose top rock
+/// they are, each with that rock ([`cartalith_terrain::young_cones`]).
+pub(crate) struct YoungCones {
+    pub(crate) rows: Vec<usize>,
+    pub(crate) rock: Vec<(usize, u8)>,
+}
+
 /// The traced and carved rivers (S19g's product; `WorldState`'s four river fields).
 pub(crate) struct RiverNetwork {
     /// Receivers, channel cells and drawn intensity.

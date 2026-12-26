@@ -40,7 +40,7 @@ const BEGIN: &str = "# BEGIN GENERATED";
 const ORDERS: [(&str, &str); 2] = [("reference", "tail_reference"), ("causal", "tail_causal")];
 
 /// How many order rules speak of each order, so that none is lost or added unseen. A step that writes a rule changes its number.
-const RULES: [(&str, usize); 2] = [("reference", 47), ("causal", 72)];
+const RULES: [(&str, usize); 2] = [("reference", 47), ("causal", 83)];
 
 /// The R1.5 steps (`REFACTOR_PLAN.md` §3.4) still to land, which an allowance may name as the one that ends it. A step takes its
 /// own id out in the commit that lands it, and every allowance that names it. C-1 landed as `e804693d2`, C-2 with the
@@ -52,13 +52,16 @@ const MODULES: [&str; 6] = ["relief", "substrate", "surface", "carve", "passes",
 
 /// The driver's calls that are not in `src/stages/` but make something a stage reads, with the row name each gets here.
 /// They print no trace row of their own under that name.
-const HELPERS: [(&str, &str); 5] = [
+const HELPERS: [(&str, &str); 7] = [
     ("world_structure_derived", "S1 derived counts"),
     ("rock_context", "S14 rock gate"),
     ("climate_params_for", "S17 climate parameters"),
     ("weather_params_for", "S17 weather parameters"),
     // OG-11c: prints no row, so that the recorded traces stand while its rule is off.
     ("open_sea", "S21b open sea"),
+    // C-7: as the open sea, while `volc.young_after_ice` is off.
+    ("young_cones_off", "K7 young cones off"),
+    ("young_cones_on", "K8 young cones on"),
 ];
 
 /// Names in the drivers that stand for other products: a borrow of one, a flag read off one, or a bundle.

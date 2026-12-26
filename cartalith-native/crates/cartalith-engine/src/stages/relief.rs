@@ -267,6 +267,26 @@ pub(crate) fn resistance(
     resistance_field
 }
 
+/// The edifice model `p` asks for: S8 stamps by it, and K7 and K8 ([`super::late`]) must rebuild the same stamps. `EdificeModel::Reference` is
+/// `stampOneVolcano` exactly; the morphological ones are opt-in (`VolcanismParams::edifice_model`).
+///
+/// `sea`: the sea level the metres per unit are read at, asked only where the model has them. K7 and K8 read no metres, so any will do there.
+pub(crate) fn edifice_model(p: &WorldParams, sea: impl FnOnce() -> f64) -> cartalith_terrain::EdificeModel {
+    use cartalith_terrain::EdificeModel;
+    let v = &p.volc;
+    match (v.edifice_model, v.morphometry) {
+        (false, _) => EdificeModel::Reference,
+        (true, false) => EdificeModel::Morphological,
+        (true, true) => EdificeModel::Morphometric {
+            m_per_unit: p.peak_m / (1.0 - sea()).max(1e-6),
+            cinder_grid_law: v.cinder_grid_law,
+            gully_by_kind: v.gully_by_kind,
+            cinder_floor_cull: v.cinder_floor_cull,
+            age_weathering: v.age_weathering,
+        },
+    }
+}
+
 /// **S8, volcanism** (`stampVolcanoes`, reference HTML lines 3474-3478): places the edifices and stamps them. ADDS.
 ///
 /// - Reads: `stress` (the boundary mask, field and types choose the sites), `plate_id`, `plates`, `volc_count` (S1's), and
@@ -277,8 +297,9 @@ pub(crate) fn resistance(
 ///   geology model off or no volcano).
 ///
 /// After the relief stage, so the cones stand on the ridged belt; before the craters, the reference's order. Every
-/// edifice is stamped here, the young ones too, so the carve and the ice cut cones younger than they are: R1.5's C-5
-/// ages the stamps and C-7 lays the young ones down after the ice.
+/// edifice is stamped here, the young ones too, because the sea level, the land and the rock are settled on the land with all of
+/// them. With `volc.young_after_ice` (C-7) the causal order then lifts the young ones off and lays them down after the ice (K7, K8);
+/// without it the rivers and the ice cut cones younger than they are.
 pub(crate) fn volcanism(
     p: &WorldParams,
     volc_count: i32,
@@ -295,36 +316,29 @@ pub(crate) fn volcanism(
     // bytes either way. Dropped once the geology stage has read it.
     let mut volcano_trace = (p.geology_model && volc_count > 0).then(|| cartalith_terrain::VolcanoTrace::new(gw * gh));
     if volc_count > 0 {
-        // `EdificeModel::Reference` is `stampOneVolcano` exactly; the
-        // morphological model is opt-in and needs its own owner ruling before
-        // it can be the default. See `VolcanismParams::edifice_model`.
-        let edifice = if p.volc.edifice_model && p.volc.morphometry {
-            // VA-5: the stamp's normalised heights stand at `peak_m / (1 -
-            // sea)` metres per unit (`cartalith_terrain::geology::m_to_norm`'s
-            // relation), with the sea level as configured -- a World
-            // Structure archetype re-anchors it later, after the stamps.
-            // Ruling CX item 4: with the grid-aware cinder law, the metres
-            // per unit the FINAL field will have -- on a World Structure
-            // world the sea is re-anchored after the stamps
-            // (`apply_world_structure_sea_level`, S11), so it is estimated
-            // here from the same rule on the pre-volcano field. Measured: on
-            // 24601's archipelago the configured sea gave 6 897 m per unit
-            // where the final field has 12 557, so every cone the law sized
-            // stood about 1.8 times as steep as intended (H/W 0.28, mean
-            // flank 44°, past scoria's angle of repose); with the estimate,
-            // H/W 0.167 and 29.9°. Without the law the configured sea is
-            // kept, VA-5's arithmetic exactly.
-            let sea_for_scale = if p.volc.cinder_grid_law && p.world_structure.enabled {
+        // VA-5: the stamp's normalised heights stand at `peak_m / (1 -
+        // sea)` metres per unit (`cartalith_terrain::geology::m_to_norm`'s
+        // relation), with the sea level as configured -- a World
+        // Structure archetype re-anchors it later, after the stamps.
+        // Ruling CX item 4: with the grid-aware cinder law, the metres
+        // per unit the FINAL field will have -- on a World Structure
+        // world the sea is re-anchored after the stamps
+        // (`apply_world_structure_sea_level`, S11), so it is estimated
+        // here from the same rule on the pre-volcano field. Measured: on
+        // 24601's archipelago the configured sea gave 6 897 m per unit
+        // where the final field has 12 557, so every cone the law sized
+        // stood about 1.8 times as steep as intended (H/W 0.28, mean
+        // flank 44°, past scoria's angle of repose); with the estimate,
+        // H/W 0.167 and 29.9°. Without the law the configured sea is
+        // kept, VA-5's arithmetic exactly.
+        let sea_for_scale = || {
+            if p.volc.cinder_grid_law && p.world_structure.enabled {
                 cartalith_terrain::apply_world_structure_sea_level(field, p.world_structure.continentality)
             } else {
                 p.sea_level
-            };
-            cartalith_terrain::EdificeModel::Morphometric { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), cinder_grid_law: p.volc.cinder_grid_law, gully_by_kind: p.volc.gully_by_kind, cinder_floor_cull: p.volc.cinder_floor_cull, age_weathering: p.volc.age_weathering }
-        } else if p.volc.edifice_model {
-            cartalith_terrain::EdificeModel::Morphological
-        } else {
-            cartalith_terrain::EdificeModel::Reference
+            }
         };
+        let edifice = edifice_model(p, sea_for_scale);
         // stampVolcanoes() (reference HTML lines 3474-3478): dispatches on
         // state.volc.provinces, JS default true.
         if p.volc.provinces {

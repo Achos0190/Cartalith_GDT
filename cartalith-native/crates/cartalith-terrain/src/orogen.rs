@@ -68,7 +68,7 @@
 //!   integer hashing and `+ - * /`, so a seeded world is the same on every
 //!   platform.
 
-use cartalith_jsmath::{js_exp, smoothstep};
+use cartalith_jsmath::{js_exp, js_log, smoothstep};
 use cartalith_noise::gpu_hash;
 use rayon::prelude::*;
 
@@ -877,6 +877,19 @@ pub fn soft_ceiling_to(v: f64, top: f64) -> f64 {
         let x = (v - k) / (top - k);
         k + (top - k) * (1.0 - 2.0 / (js_exp(2.0 * x) + 1.0))
     }
+}
+
+/// The height that [`soft_ceiling_to`] squeezed to `v`: its inverse, for lifting a stamp off again (`young_cones`). At `top` itself, which every
+/// very high summit is squeezed to, the answer is the lowest height that reaches it to the last bit of an `f32`, never an infinity.
+/// Must never be called with a `top` that function may not have.
+pub fn soft_ceiling_undone(v: f64, top: f64) -> f64 {
+    let k = SOFT_CEILING_KNEE;
+    if v <= k {
+        return v;
+    }
+    let squeezed = ((v - k) / (top - k)).min(1.0 - f64::from(f32::EPSILON));
+    // `atanh(x) = ln((1 + x) / (1 - x)) / 2`, through the engine's own `ln` for the same reason as the `tanh` above.
+    k + (top - k) * 0.5 * js_log((1.0 + squeezed) / (1.0 - squeezed))
 }
 
 /// Tests of the soft ceiling, belt weight, relief, gullies and belt breach on small synthetic belts.
