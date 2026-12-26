@@ -2784,23 +2784,8 @@ mod edifice_tests {
             let mut field = vec![0f32; gw * gh];
             let mut volc = vec![0f32; gw * gh];
             let mut rng = Mulberry32::new(7);
-            place_sized_volcano(
-                gw,
-                gh,
-                &mut field,
-                &mut volc,
-                800.0,
-                4000.0,
-                32.0,
-                32.0,
-                &mut rng,
-                0.1,
-                setting,
-                EdificeModel::Morphological,
-                None,
-                false,
-                false,
-            );
+            let plan = place_sized_volcano(gw, gh, 800.0, 4000.0, 32.0, 32.0, &mut rng, 0.1, setting, EdificeModel::Morphological);
+            stamp_planned(gw, gh, &mut field, &mut volc, 4000.0, plan.as_slice(), None, false, false);
             (field, volc)
         };
         let (arc, arc_v) = stamp(VolcanicSetting::Arc);
@@ -2981,10 +2966,68 @@ fn stamp_one_volcano(
     }
 }
 
+/// One edifice as [`place_sized_volcano`] planned it: every value the draws and the edifice model settled, and nothing of the ground.
+/// What [`stamp_planned`] hands [`stamp_one_volcano`], whose parameters say what each is.
+struct PlannedVolcano {
+    cx: f64,
+    cy: f64,
+    rad_cells: f64,
+    height_m: f64,
+    age: f64,
+    kind: Option<EdificeKind>,
+    /// `(floor, rim, depth)`.
+    crater: Option<(f64, f64, f64)>,
+    setting: VolcanicSetting,
+    gully_cell_km: Option<f64>,
+    bare: bool,
+    aged: bool,
+}
+
+/// Stamps a whole plan, in the order it was planned (R1.5 C-7, FR-1). No draw reads the ground, so planning every edifice first and
+/// stamping them after changes no byte of either the reference's stamps or the app's; the order must stay the plan's, because each
+/// stamp rounds and clips on what the one before it left, and the trace's rows follow it.
+#[allow(clippy::too_many_arguments)] // `stamp_one_volcano`'s own, less what the plan holds
+fn stamp_planned(
+    gw: usize,
+    gh: usize,
+    field: &mut [f32],
+    volcanic_field: &mut [f32],
+    peak_m: f64,
+    plan: &[PlannedVolcano],
+    mut trace: Option<&mut VolcanoTrace>,
+    soft_top: bool,
+    wrap: bool,
+) {
+    for v in plan {
+        stamp_one_volcano(
+            gw,
+            gh,
+            field,
+            volcanic_field,
+            peak_m,
+            v.cx,
+            v.cy,
+            v.rad_cells,
+            v.height_m,
+            v.age,
+            v.kind,
+            v.crater,
+            v.setting,
+            trace.as_deref_mut(),
+            soft_top,
+            v.gully_cell_km,
+            v.bare,
+            v.aged,
+            wrap,
+        );
+    }
+}
+
 /// `placeSizedVolcano()` (reference HTML lines 3487-3495): picks a
 /// power-law size class (70% small cinder cones, 25% stratovolcanoes, 5%
-/// large shields) and stamps one. Returns `None` (JS: `null`) when `x, y`
-/// falls outside the grid — checked *before* any RNG draw, so an
+/// large shields) and plans one, which [`stamp_planned`] stamps (the
+/// reference stamps it here; no draw reads the ground, so the order is free).
+/// Returns `None` (JS: `null`) when `x, y` falls outside the grid — checked *before* any RNG draw, so an
 /// out-of-bounds placement consumes zero random numbers, not a partial
 /// draw; get this ordering wrong and every subsequent placement in the
 /// caller's loop silently uses the wrong random stream.
@@ -2997,8 +3040,6 @@ fn stamp_one_volcano(
 fn place_sized_volcano(
     gw: usize,
     gh: usize,
-    field: &mut [f32],
-    volcanic_field: &mut [f32],
     map_width_km: f64,
     peak_m: f64,
     x: f64,
@@ -3007,10 +3048,7 @@ fn place_sized_volcano(
     age: f64,
     setting: VolcanicSetting,
     model: EdificeModel,
-    trace: Option<&mut VolcanoTrace>,
-    soft_top: bool,
-    wrap: bool,
-) -> Option<(f64, f64)> {
+) -> Option<PlannedVolcano> {
     if x < 0.0 || y < 0.0 || x >= gw as f64 - 1.0 || y >= gh as f64 - 1.0 {
         return None;
     }
@@ -3069,28 +3107,19 @@ fn place_sized_volcano(
             _ => {}
         }
     }
-    stamp_one_volcano(
-        gw,
-        gh,
-        field,
-        volcanic_field,
-        peak_m,
-        x,
-        y,
-        clamp_feature_radius_cells(rad_km / cell_km, gw, gh),
-        h_m,
+    Some(PlannedVolcano {
+        cx: x,
+        cy: y,
+        rad_cells: clamp_feature_radius_cells(rad_km / cell_km, gw, gh),
+        height_m: h_m,
         age,
         kind,
         crater,
         setting,
-        trace,
-        soft_top,
         gully_cell_km,
         bare,
         aged,
-        wrap,
-    );
-    Some((x, y))
+    })
 }
 
 /// `stampVolcanoesSimple()` (reference HTML lines 3497-3505): dusts
@@ -3196,7 +3225,7 @@ pub fn stamp_volcanoes_simple_traced(
     field: &mut [f32],
     volcanic_field: &mut [f32],
     edifice: EdificeModel,
-    mut trace: Option<&mut VolcanoTrace>,
+    trace: Option<&mut VolcanoTrace>,
     soft_top: bool,
     wrap: bool,
 ) {
@@ -3204,9 +3233,9 @@ pub fn stamp_volcanoes_simple_traced(
     let bc: Vec<usize> = (0..boundary_mask.len())
         .filter(|&i| boundary_mask[i] != 0)
         .collect();
-    let mut placed = 0;
+    let mut plan = Vec::new();
     let mut guard = 0;
-    while placed < volc_count && guard < volc_count * 40 {
+    while (plan.len() as i32) < volc_count && guard < volc_count * 40 {
         guard += 1;
         let (mut cx, cy);
         if !bc.is_empty() && rng.next_f64() < 0.8 {
@@ -3223,28 +3252,9 @@ pub fn stamp_volcanoes_simple_traced(
         // placeSizedVolcano's own body runs — the age draw happens
         // *before* the r/hM/radKm draws inside it, not after.
         let age = rng.next_f64() * volc_age;
-        if place_sized_volcano(
-            gw,
-            gh,
-            field,
-            volcanic_field,
-            map_width_km,
-            peak_m,
-            cx,
-            cy,
-            &mut rng,
-            age,
-            VolcanicSetting::Unclassified,
-            edifice,
-            trace.as_deref_mut(),
-            soft_top,
-            wrap,
-        )
-        .is_some()
-        {
-            placed += 1;
-        }
+        plan.extend(place_sized_volcano(gw, gh, map_width_km, peak_m, cx, cy, &mut rng, age, VolcanicSetting::Unclassified, edifice));
     }
+    stamp_planned(gw, gh, field, volcanic_field, peak_m, &plan, trace, soft_top, wrap);
 }
 
 /// `classifyBoundaries()` (reference HTML lines 3508-3512): splits plate
@@ -3311,9 +3321,9 @@ fn classify_boundaries(
 /// matching convergent/divergent cell pool, falling back to a scatter
 /// around the province centre when that pool has no candidates within
 /// `rad_prov`. The reference's own `placed` return array is never read by
-/// its one caller (`stamp_volcanoes_provinces` discards it) — the side
-/// effects on `field`/`volcanic_field` are what matter, so this doesn't
-/// build it.
+/// its one caller (`stamp_volcanoes_provinces` discards it), and it stamps
+/// as it places; this appends each edifice to `plan`, in the same order, for
+/// [`stamp_planned`].
 ///
 /// Every RNG draw below is its own `let`, in the same left-to-right order
 /// the JS source's (multi-draw) argument lists evaluate in —
@@ -3328,8 +3338,6 @@ fn classify_boundaries(
 fn place_province_volcanoes(
     gw: usize,
     gh: usize,
-    field: &mut [f32],
-    volcanic_field: &mut [f32],
     map_width_km: f64,
     peak_m: f64,
     plate_id: &[u16],
@@ -3345,9 +3353,7 @@ fn place_province_volcanoes(
     cell_km: f64,
     volc_age: f64,
     edifice: EdificeModel,
-    mut trace: Option<&mut VolcanoTrace>,
-    soft_top: bool,
-    wrap: bool,
+    plan: &mut Vec<PlannedVolcano>,
 ) {
     // The province `kind` the reference draws and then uses only for placement.
     // This is the whole of "the volcanic setting the placement lane classifies"
@@ -3373,23 +3379,7 @@ fn place_province_volcanoes(
             let x = cx + ux * step * t + jx;
             let y = cy + uy * step * t + jy;
             let age = ((n as f64 / (count as f64 - 1.0).max(1.0)) * 0.85 + rng.next_f64() * volc_age * 0.4).min(1.0);
-            place_sized_volcano(
-                gw,
-                gh,
-                field,
-                volcanic_field,
-                map_width_km,
-                peak_m,
-                x,
-                y,
-                rng,
-                age,
-                setting,
-                edifice,
-                trace.as_deref_mut(),
-                soft_top,
-                wrap,
-            );
+            plan.extend(place_sized_volcano(gw, gh, map_width_km, peak_m, x, y, rng, age, setting, edifice));
         }
         return;
     }
@@ -3416,23 +3406,7 @@ fn place_province_volcanoes(
             let a = rng.next_f64() * 6.283;
             let r = rng.next_f64() * rad_prov * 0.5;
             let age = rng.next_f64() * volc_age;
-            place_sized_volcano(
-                gw,
-                gh,
-                field,
-                volcanic_field,
-                map_width_km,
-                peak_m,
-                cx + js_cos(a) * r,
-                cy + js_sin(a) * r,
-                rng,
-                age,
-                setting,
-                edifice,
-                trace.as_deref_mut(),
-                soft_top,
-                wrap,
-            );
+            plan.extend(place_sized_volcano(gw, gh, map_width_km, peak_m, cx + js_cos(a) * r, cy + js_sin(a) * r, rng, age, setting, edifice));
         }
         return;
     }
@@ -3469,23 +3443,7 @@ fn place_province_volcanoes(
         let jx = (rng.next_f64() * 2.0 - 1.0) * 6.0;
         let jy = (rng.next_f64() * 2.0 - 1.0) * 6.0;
         let age = rng.next_f64() * volc_age;
-        place_sized_volcano(
-            gw,
-            gh,
-            field,
-            volcanic_field,
-            map_width_km,
-            peak_m,
-            x + jx,
-            y + jy,
-            rng,
-            age,
-            setting,
-            edifice,
-            trace.as_deref_mut(),
-            soft_top,
-            wrap,
-        );
+        plan.extend(place_sized_volcano(gw, gh, map_width_km, peak_m, x + jx, y + jy, rng, age, setting, edifice));
         pc += 1;
     }
     while pc < count {
@@ -3499,23 +3457,7 @@ fn place_province_volcanoes(
         let jx = (rng.next_f64() * 2.0 - 1.0) * 8.0;
         let jy = (rng.next_f64() * 2.0 - 1.0) * 8.0;
         let age = rng.next_f64() * volc_age;
-        place_sized_volcano(
-            gw,
-            gh,
-            field,
-            volcanic_field,
-            map_width_km,
-            peak_m,
-            bx + jx,
-            by + jy,
-            rng,
-            age,
-            setting,
-            edifice,
-            trace.as_deref_mut(),
-            soft_top,
-            wrap,
-        );
+        plan.extend(place_sized_volcano(gw, gh, map_width_km, peak_m, bx + jx, by + jy, rng, age, setting, edifice));
         pc += 1;
     }
 }
@@ -3652,7 +3594,7 @@ pub fn stamp_volcanoes_provinces_traced(
     field: &mut [f32],
     volcanic_field: &mut [f32],
     edifice: EdificeModel,
-    mut trace: Option<&mut VolcanoTrace>,
+    trace: Option<&mut VolcanoTrace>,
     soft_top: bool,
     wrap: bool,
 ) {
@@ -3661,6 +3603,7 @@ pub fn stamp_volcanoes_provinces_traced(
     let cell_km = map_width_km / gw as f64;
     let n_prov = (js_round(volc_count as f64 / 7.0) as i32).clamp(1, 7);
     let mut remaining = volc_count;
+    let mut plan = Vec::new();
 
     for pi in 0..n_prov {
         if remaining <= 0 {
@@ -3710,8 +3653,6 @@ pub fn stamp_volcanoes_provinces_traced(
         place_province_volcanoes(
             gw,
             gh,
-            field,
-            volcanic_field,
             map_width_km,
             peak_m,
             plate_id,
@@ -3727,12 +3668,11 @@ pub fn stamp_volcanoes_provinces_traced(
             cell_km,
             volc_age,
             edifice,
-            trace.as_deref_mut(),
-            soft_top,
-            wrap,
+            &mut plan,
         );
         remaining -= sub;
     }
+    stamp_planned(gw, gh, field, volcanic_field, peak_m, &plan, trace, soft_top, wrap);
 }
 
 /// Characteristic width of each of a crater's four topographic features, as a
