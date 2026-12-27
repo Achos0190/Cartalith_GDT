@@ -1262,7 +1262,8 @@ func _root_meta() -> String:
 	var parts := PackedStringArray()
 	var world := _slot("top_world")
 	if world != "":
-		var world_halves := world.split(" · ")
+		## From the right and once: the seed is the last half, and a typed name may hold the separator.
+		var world_halves := world.rsplit(" · ", true, 1)
 		if world_halves.size() > 1:
 			parts.append(world_halves[0])
 	var mem := _slot("top_mem")

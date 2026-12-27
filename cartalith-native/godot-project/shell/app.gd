@@ -3173,6 +3173,29 @@ func _world_pill_text() -> String:
 	var seed := bridge.world_gen.get_seed()
 	return ("%s · %d" % [world_name, seed]) if world_name != "" else "%d" % seed
 
+## **Rename world** (owner, 2026-12-27): the one dialog behind the menu bar's pencil and name, the phone's app
+## bar pill and `File ▸ Rename world…`. It renames the world, not the project file. Cancel, Esc and an unchanged
+## name change nothing. A refused name opens the dialog again with the engine's reason under the field and the
+## old name in the field, or, for one that was only too long, with what was typed, to shorten. `reason` and
+## `draft` are for that second opening only.
+func rename_world(reason: String = "", draft: String = "") -> void:
+	if bridge.generating or not bridge.has_world:
+		set_status("hint", "No world to rename yet." if not bridge.generating \
+			else "A world is being generated. Wait until it is done.", "accent")
+		return
+	var old := bridge.world_gen.get_world_name()
+	DccWidgets.prompt(self, "Rename world", "Name", old if draft == "" else draft, "Rename", func(typed: String) -> void:
+		if typed == old:
+			return
+		var r: Dictionary = bridge.set_world_name(typed)
+		if not bool(r.get("ok", false)):
+			## Deferred: the dialog that sent this is still closing.
+			rename_world.call_deferred(String(r.get("reason", "The name was not taken.")), typed)
+			return
+		set_status("top_world", _world_pill_text())
+		set_status("hint", "Renamed the world to %s" % String(r["name"]), "text_ghost"),
+		reason, 360, true)
+
 # -- §11 `statusMid` -----------------------------------------------------------
 #
 # `BUILD_ANSWERS.md` §2.2, fixed verbatim:

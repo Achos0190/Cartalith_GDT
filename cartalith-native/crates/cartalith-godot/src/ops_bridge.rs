@@ -410,6 +410,9 @@ impl WorldGen {
         // parameters alone, this one reads the outgoing `field` to build the
         // incoming one, so dropping the source first would drop its input.
         let seed = self.seed;
+        // The region takes the parent's name (`absorb_with_cultures`, by the shared seed), so a typed one comes
+        // with it: `absorb` alone would give it the generated name the user had replaced.
+        let typed = self.world_name_typed.then(|| self.world_name.clone()).flatten();
         self.regen_held = None;
         self.release_world();
         // `ORIGIN_REGION`: this field is an amplified crop of the *parent's*,
@@ -417,6 +420,10 @@ impl WorldGen {
         // unusually likely to land on one a generated world already has an
         // atlas under -- see `bake_bridge::world_key_signature`.
         self.absorb(ws, &p, seed, crate::bake_bridge::ORIGIN_REGION);
+        if typed.is_some() {
+            self.world_name = typed;
+            self.world_name_typed = true;
+        }
         true
     }
 

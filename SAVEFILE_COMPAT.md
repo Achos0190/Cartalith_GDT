@@ -728,7 +728,7 @@ the grid every raster is measured against.
 | `world.seed` | integer | MUST | The generation seed. Range: §14.1. |
 | `world.origin` | string | MAY | **How the height field was produced**, and the one member here that is not a generation input. `"gen"` — produced by the generator from the tuple above; `"import"` — inverted from an imported image, so the tuple does *not* determine it; `"region"` — resampled out of another world's marquee, inheriting that world's `seed`. Other values are permitted and §14.3 governs them: an unrecognised origin is carried, not folded into a known one. **Absent is not `"gen"`** — see the reader table below. |
 | `substrate` | object | MAY | Top level, not under `world`. Describes the world-substrate rasters (§8.3) and is what says the set is complete. Written only with them; absent in every archive written before 2026-09-24. |
-| `world.name` | string | MAY | The world's own generated display name (`cartalith_civ::naming::world_name`, seeded from `world.seed` — deterministic, but **carries no parity contract**: this concept does not exist in the reference HTML at all, unlike every other member in this table). A writer with none MUST omit the member rather than invent one — the same discipline `world.origin` already follows. Closes `OUTSTANDING_WORK.md`'s "File ▸ Recent worlds leaves show a filename where the canvas shows the world" row (name half; the seed half closed earlier, 2026-09-13). |
+| `world.name` | string | MAY | The world's display name: the generated one, or one the user typed (§13.1 `cartalith.world_name_typed`). The generated one is (`cartalith_civ::naming::world_name`, seeded from `world.seed` — deterministic, but **carries no parity contract**: this concept does not exist in the reference HTML at all, unlike every other member in this table). A writer with none MUST omit the member rather than invent one — the same discipline `world.origin` already follows. Closes `OUTSTANDING_WORK.md`'s "File ▸ Recent worlds leaves show a filename where the canvas shows the world" row (name half; the seed half closed earlier, 2026-09-13). |
 
 **What a reader does when a MUST member is missing or mistyped.** Each MUST
 above binds the *writer* unconditionally; the reader's obligation differs per
@@ -2377,7 +2377,9 @@ Array order is significant — it is draw order.
 
 `joined_lakes` (optional, boolean; added 2026-12-23, R1.5 OG-11d) stands beside `labels`: `true` when the lakes of this
 planet are counted over its date line, so that a lake there is one lake with one name. Since 2026-12-27 the same flag gives a mountain range and a
-river that cross the line one name each, their edits found the way a lake's are. Generated labels are not saved, but
+river that cross the line one name each, their edits found the way a lake's are. So a planet that already carries the
+flag, saved by a build of 2026-12-23 to 2026-12-26, shows the joined range and river names as soon as it is opened,
+not only after a regenerate; its edits are kept. Generated labels are not saved, but
 their names follow from that count, and `auto_overrides` (the user's edits of them) are keyed `class|generated name|x|y`.
 Written only for a planet and only when `true`; a planet with it writes this document even when it holds nothing else.
 **Absent means the older count**, a lake for each side: a reader MUST keep it, so that the names stay as they were, until the
@@ -2659,6 +2661,13 @@ A reader MUST read whichever view it understands and MUST preserve the other
 verbatim on write-back (§6.2). A reader that understands neither MUST still
 open the archive: `project.json` alone carries everything needed to *display* a
 world, and `params.json` is only needed to *regenerate* one.
+
+**`cartalith.world_name_typed`** (boolean, MAY; added 2026-12-27) says that
+`project.json`'s `world.name` (§7) was typed by the user. A writer sets it to
+`true` then and omits it otherwise. A reader that offers to rename generated
+names MUST leave a typed world name alone; absent or anything but `true` means
+the name may be a generated one. The flat layout carries it at
+`state.cartalith.world_name_typed`.
 
 **`params.json` does not repeat the grid.** `GW`, `GH`, `sea_level`,
 `map_width_km`, `wrap_x` and `seed` live in `project.json` and only there. The
