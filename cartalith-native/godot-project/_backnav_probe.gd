@@ -151,7 +151,7 @@ func _ready() -> void:
 		## gave, and is held here: it is modal, so nothing behind it can be pressed while the world's fate is open.
 		_check("is a modal dialog", prompt is AcceptDialog and prompt.exclusive, true)
 		var texts: Array[String] = []
-		for b in _buttons(prompt):
+		for b in _buttons(prompt).filter(func(x): return (x as Button).is_visible_in_tree()):
 			texts.append((b as Button).text)
 		texts.sort()
 		print("  buttons: ", texts)
@@ -251,7 +251,7 @@ func _desktop_pass() -> void:
 	_check("Close project prompted", dlg != null, true)
 	if dlg != null:
 		var texts: Array[String] = []
-		for b in _buttons(dlg):
+		for b in _buttons(dlg).filter(func(x): return (x as Button).is_visible_in_tree()):
 			texts.append((b as Button).text)
 		texts.sort()
 		print("  title='", dlg.title, "' size=", dlg.size, " wrap=", dlg.wrap_controls,
@@ -312,7 +312,7 @@ func _close_box_pass(bridge) -> void:
 	if prompt == null:
 		return
 	var texts: Array[String] = []
-	for b in _buttons(prompt):
+	for b in _buttons(prompt).filter(func(x): return (x as Button).is_visible_in_tree()):
 		texts.append((b as Button).text)
 	texts.sort()
 	print("  title='", prompt.title, "' buttons=", texts)
