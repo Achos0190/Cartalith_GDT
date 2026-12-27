@@ -737,6 +737,14 @@ pub struct VolcanismParams {
     /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (owner Ruling LC item 60), saved ones included at their
     /// next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
     pub young_after_ice: bool,
+    /// **A volcano's height has a realistic limit** (`REFACTOR_PLAN.md` C-11; owner Ruling LC item 61): a drawn metre stands for no more metres
+    /// than it does at the reference's sea level, however high the sea, and no scoria cone, stratocone or shield stands over the highest of
+    /// its kind on Earth (`cartalith_terrain::height_limit_m`). It only lowers. Craters, calderas and a scoria cone's width follow the height;
+    /// the other radii and every draw stay. Acts with `edifice_model` and `morphometry`; inert without them.
+    ///
+    /// **`false` here and in the app** until the owner has seen its pictures (Ruling LC item 13); no `PARAMS` row yet (`REFACTOR_PLAN.md` D-2).
+    /// Temporary (Ruling LE).
+    pub height_limit: bool,
     /// **A lava flow keeps to the ground** (the owner's lava check of 2026-12-27; `cartalith_terrain::lava_flows::TraceInput::course`): where its
     /// way leads up it looks all round for the way down and turns there at once, and it is no longer than its length on a planet's coarse grid. Read
     /// by [`Self::lava_bench`]'s trace and, through the look (`Npr::lava_course`), by every drawing of the flows, so the bench stays where the
@@ -2536,6 +2544,8 @@ impl WorldParams {
                 age_weathering: false,
                 // C-7: off on the parity path (see the field).
                 young_after_ice: false,
+                // C-11: off, waiting for the owner's eye (see the field).
+                height_limit: false,
                 // The lava check of 2026-12-27: off, waiting for the owner's eye (see the field).
                 lava_course: false,
             },

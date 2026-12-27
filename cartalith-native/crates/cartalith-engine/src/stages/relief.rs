@@ -288,6 +288,7 @@ pub(crate) fn edifice_model(p: &WorldParams, sea: impl FnOnce() -> f64) -> carta
             gully_by_kind: v.gully_by_kind,
             cinder_floor_cull: v.cinder_floor_cull,
             age_weathering: v.age_weathering,
+            height_limit: v.height_limit,
         },
     }
 }

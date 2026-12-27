@@ -193,7 +193,7 @@ mod tests {
 
     /// The app's model; `gully_by_kind` and `age_weathering` as given.
     fn model(gully_by_kind: bool, age_weathering: bool) -> EdificeModel {
-        EdificeModel::Morphometric { m_per_unit: 10_000.0, cinder_grid_law: true, gully_by_kind, cinder_floor_cull: true, age_weathering }
+        EdificeModel::Morphometric { m_per_unit: 10_000.0, cinder_grid_law: true, gully_by_kind, cinder_floor_cull: true, age_weathering, height_limit: false }
     }
 
     fn map(wrap: bool, model: EdificeModel) -> Stamped {

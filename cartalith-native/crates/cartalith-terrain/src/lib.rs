@@ -1455,7 +1455,48 @@ pub enum EdificeModel {
     /// `volcanic_field` does not move. `gully_by_kind` is not read with it
     /// (Ruling JG keeps that law off; the ageing has its own gully term).
     /// `false` is the age-blind stamp, by control flow.
-    Morphometric { m_per_unit: f64, cinder_grid_law: bool, gully_by_kind: bool, cinder_floor_cull: bool, age_weathering: bool },
+    ///
+    /// `height_limit` (R1.5 step C-11, owner Ruling LC item 61): no volcano
+    /// stands higher than [`height_limit_m`] allows its kind. It only lowers,
+    /// before the scoria cone's radius is taken from the height. No draw
+    /// moves. `false` keeps every height, by control flow.
+    Morphometric { m_per_unit: f64, cinder_grid_law: bool, gully_by_kind: bool, cinder_floor_cull: bool, age_weathering: bool, height_limit: bool },
+}
+
+/// The metres one drawn metre may stand for, [`height_limit_m`]: `0.9 / (1 - 0.42)`, about 1.55.
+///
+/// The stamp divides a drawn height by the peak and multiplies by 0.9; the map reads a unit as `peak / (1 - sea)` metres. So one
+/// drawn metre becomes `0.9 / (1 - sea)` metres, more the higher the sea stands: 1.55 at the reference's own sea level of 0.42
+/// (`state.sea`, `WorldParams::defaults`), 5.8 at 0.84. The heights were chosen on a map at 0.42, so what they come to there is what
+/// they were meant to be, and an ordinary map keeps it.
+pub const DRAWN_METRE_STANDS: f64 = 0.9 / (1.0 - 0.42);
+
+/// The highest scoria cone, metres from its base to its crater's rim: Paricutin, 424 m over the fields it grew in (as Wikipedia gives it; no source was found that
+/// names a higher one, nor one that calls it the highest). Most stay under 300 m (`VOLCANO_APPEARANCE_RESEARCH.md` section 2.2).
+pub const HIGHEST_CINDER_M: f64 = 424.0;
+/// The highest stratocone, metres from base to summit: Kilimanjaro, about 4 900 m over its plateau (Wikipedia). Most arc cones stand 2 000 to 2 500 m
+/// (Davidson and De Silva 2000).
+pub const HIGHEST_STRATO_M: f64 = 4900.0;
+/// The highest shield, metres from base to summit: Mauna Kea, about 10 200 m from the floor of the ocean (USGS).
+pub const HIGHEST_SHIELD_M: f64 = 10_200.0;
+
+/// **What a volcano drawn `drawn_m` metres high may stand at most**, metres from its base to the tip of its cone (R1.5 step C-11, owner Ruling LC item 61):
+/// what the draw comes to on a map at the reference's sea level ([`DRAWN_METRE_STANDS`]), and never over the highest of its kind on Earth.
+///
+/// A scoria cone's crater is so wide that its tip is never there: what stands is the rim, `(1 - rim)^b` of the tip, so its limit is the
+/// tip over a rim of [`HIGHEST_CINDER_M`]. The kinds this is not asked for (domes, maars, the supervolcano, flood basalt) have their own sizes in metres
+/// (`volcano_kinds`) and no limit here.
+pub fn height_limit_m(kind: EdificeKind, drawn_m: f64) -> f64 {
+    let highest = match kind {
+        EdificeKind::Cinder => {
+            let s = edifice_shape(kind);
+            HIGHEST_CINDER_M / edifice_cone(1.0, s.a, s.b, s.rim)
+        }
+        EdificeKind::Strato => HIGHEST_STRATO_M,
+        EdificeKind::Shield => HIGHEST_SHIELD_M,
+        EdificeKind::Dome | EdificeKind::Maar | EdificeKind::Supervolcano | EdificeKind::FloodBasalt => f64::INFINITY,
+    };
+    (drawn_m * DRAWN_METRE_STANDS).min(highest)
 }
 
 /// **Ruling CX item 4**: the share of its stamped height a scoria cone keeps
@@ -3085,11 +3126,20 @@ fn place_sized_volcano(
     let gully_cell_km = matches!(model, EdificeModel::Morphometric { gully_by_kind: true, .. }).then_some(cell_km);
     let aged = matches!(model, EdificeModel::Morphometric { age_weathering: true, .. });
     let mut bare = false;
-    if let EdificeModel::Morphometric { m_per_unit, cinder_grid_law, cinder_floor_cull, .. } = model {
+    if let EdificeModel::Morphometric { m_per_unit, cinder_grid_law, cinder_floor_cull, height_limit, .. } = model {
         // The metres the cone will stand before age damping: the stamp's own
         // normalised height (`stamp_one_volcano`'s `h` at age 0) times the
         // engine's metres per unit.
-        let stand_m = h_m / peak_m * 0.9 * m_per_unit;
+        let mut stand_m = h_m / peak_m * 0.9 * m_per_unit;
+        // C-11: lowered here, where the drawn metres become the map's, so everything read from the height below and in the
+        // table (a cone's width, its crater, a caldera, the years' wear) follows. The hair over the limit is for rounding: at sea level 0.42
+        // both sides are the same number worked out in two orders, and an ordinary cone must keep every bit.
+        if let Some(limit_m) = kind.filter(|_| height_limit).map(|k| height_limit_m(k, h_m))
+            && stand_m > limit_m * (1.0 + 1e-9)
+        {
+            h_m *= limit_m / stand_m;
+            stand_m = limit_m;
+        }
         match kind {
             Some(EdificeKind::Cinder) if stand_m.is_finite() && stand_m > 0.0 => {
                 rad_km = if cinder_grid_law {
