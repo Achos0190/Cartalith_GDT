@@ -181,6 +181,9 @@ impl WorldGen {
     /// [`Self::settlement_points`]), owned by the caller for the same reason;
     /// empty anchors every settlement label at its cell centre.
     ///
+    /// `provinces` is [`crate::regen_keep::seated_provinces`], owned by the caller for the same reason: after a town was
+    /// deleted the stored seats count in the list from before, and a region label must not stand on another town.
+    ///
     /// `ranges` is Ruling JI's named ranges ([`Self::range_names`]), owned by the caller for the same reason; empty
     /// (the switch off) offers none.
     fn label_world<'a>(
@@ -189,11 +192,12 @@ impl WorldGen {
         lake_min_cells: usize,
         at: &'a [(f64, f64)],
         ranges: &'a [cartalith_civ::labels::RangeName],
+        provinces: &'a [cartalith_civ::Province],
     ) -> LabelWorld<'a> {
         let civ = self.civ.as_ref();
         LabelWorld {
             continents: civ.map_or(&[][..], |c| c.continents.as_slice()),
-            provinces: civ.map_or(&[][..], |c| c.province_list.as_slice()),
+            provinces,
             settlements: civ.map_or(&[][..], |c| c.settlements.as_slice()),
             settlement_at: at,
             landmarks: self.landmark_store.last.as_ref().map_or(&[][..], |r| r.landmarks.as_slice()),
@@ -362,7 +366,8 @@ impl WorldGen {
         // their lines are kept for `follow_label_lines`.
         let (ranges, mut joined) = self.range_names();
         let (ranges, range_lines): (Vec<_>, Vec<_>) = ranges.into_iter().unzip();
-        let candidates = label_candidates(&self.label_world(water.as_deref(), lake_min_cells, &at, &ranges));
+        let provinces = self.civ.as_ref().map_or_else(Vec::new, crate::regen_keep::seated_provinces);
+        let candidates = label_candidates(&self.label_world(water.as_deref(), lake_min_cells, &at, &ranges, &provinces));
         // Ruling IF: each settlement's `tid`, in the order `label_candidates` read them, so the pins can find their names.
         let tids: Vec<i64> = self.civ.as_ref().map_or_else(Vec::new, |c| c.settlements.iter().map(|s| s.tid as i64).collect());
         let (gw, gh, wrap) = (self.gw.max(0) as usize, self.gh.max(0) as usize, self.lakes_wrap());

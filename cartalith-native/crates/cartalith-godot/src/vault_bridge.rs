@@ -2476,7 +2476,7 @@ impl WorldGen {
                 };
                 out.insert("name", p.name.clone());
                 out.insert("faction", self.faction_label(p.faction));
-                if let Some(cap) = civ.settlements.get(p.capital_settlement_index) {
+                if let Some(cap) = crate::regen_keep::seat_now(&civ.settlements, &civ.places.seat_order, p).map(|i| &civ.settlements[i]) {
                     out.insert("coordinates", format!("{}, {}", cap.placement.x, cap.placement.y));
                 }
                 // Which settlements sit on this province's cells -- the one
@@ -2770,7 +2770,7 @@ impl WorldGen {
             EntityKind::Province => {
                 let civ = self.civ.as_ref()?;
                 let p = civ.province_list.iter().find(|p| p.id as i64 == entity_id)?;
-                let cap = civ.settlements.get(p.capital_settlement_index)?;
+                let cap = &civ.settlements[crate::regen_keep::seat_now(&civ.settlements, &civ.places.seat_order, p)?];
                 (cap.placement.x as i64, cap.placement.y as i64)
             }
             EntityKind::Continent => {

@@ -324,8 +324,9 @@ pub(crate) fn rename_all(
     }
     // Provinces take their seat's new name (`"{stem} Province"` in the built-in form; the style's `[Provinces]` templates here).
     for p in civ.province_list.iter_mut() {
-        if renamed_idx.contains(&p.capital_settlement_index) {
-            let stem = civ.settlements[p.capital_settlement_index].name.clone();
+        let seat = crate::regen_keep::seat_now(&civ.settlements, &civ.places.seat_order, p);
+        if let Some(i) = seat.filter(|i| renamed_idx.contains(i)) {
+            let stem = civ.settlements[i].name.clone();
             let new = style.decorate(&stem, "Provinces", rng);
             undo.provinces.push((p.id, p.name.clone(), new.clone()));
             p.name = new;
@@ -909,6 +910,23 @@ zy,1
 Template,Weight
 Land of {name},1
 ")
+    }
+
+    /// Protects: Rename all between a deletion and the next recompute: a province takes the new name of its own seat, not
+    /// of the town one place further on in the list, and the province of a deleted seat keeps its name. MUTATION: the
+    /// stored seat number in `rename_all`.
+    #[test]
+    fn rename_all_names_a_province_after_its_own_seat_when_a_town_was_deleted() {
+        let mut civ = four_places();
+        civ.province_list = [(1, 1), (2, 2)].map(|(id, i)| cartalith_civ::Province { id, faction: 1, name: format!("Old {id}"), capital_settlement_index: i }).to_vec();
+        civ.places.before_delete(&civ.settlements);
+        // The hand-named town, which is no seat, and then the seat of province 1.
+        civ.settlements.remove(0);
+        civ.settlements.remove(0);
+        let (rep, _) = rename_all(&mut civ, &zo_style(), &mut cartalith_rng::Mulberry32::new(5), false);
+        assert_eq!((rep.renamed, rep.provinces), (2, 1));
+        assert_eq!(civ.province_list[0].name, "Old 1", "its seat is gone");
+        assert_eq!(civ.province_list[1].name, format!("{} Province", civ.settlements[0].name), "Gen Three is its seat");
     }
 
     /// Protects: Ruling FZ item 4: Rename all renames every generated place and the continent, **never the
