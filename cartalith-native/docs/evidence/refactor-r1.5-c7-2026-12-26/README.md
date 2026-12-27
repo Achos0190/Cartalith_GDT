@@ -1,5 +1,8 @@
 # C-7: young volcanoes are stamped after the ice (`volc.young_after_ice`), built and off, 2026-12-26
 
+> **Corrected 2026-12-27.** Two statements below are false: "no cone lost" and "no hole". The independent check (`../refactor-r1.5-c7-verify-2026-12-27/`, sections 2 and 3) found young islands flattened to a plate at 1 m, and holes of up to 2 735 m where K7 worked the ground out near the top of the world.
+> Both are mended in `../refactor-r1.5-c7-fix-2026-12-27/`, which also replaces the smoothing (section 1, choice 2 of section 3), K7's duty 2 and the measurements and pictures here.
+
 Branch `r1.5-c7`, worktree `C:/cw/c5`, from `claude/codebase-refactor` (`383d4a526`). Not pushed. Four commits: the identity (`4887a12d8`), the switch (`ec340d182`), its tests (`8a197f430`), this folder.
 The owner approved the idea (OG-2, Ruling LC item 35) and sees the pictures before it goes on. **Off everywhere: no map changes until then.**
 
@@ -18,9 +21,9 @@ Measured on 22 maps (14 regions, 8 planets, cold, mild and hot) on the processor
 | Volcanoes under 10 000 years come after the ice, none older does | 115 of 512 come after (54 scoria cones, 51 stratocones, 10 shields); 84 more are young but too small for the grid and were never drawn | yes |
 | The sea level stays the same | the same to the last bit on every map | yes |
 | A young cone on ice stands clean, an old one carries the marks | strongest ice: up to 421, 461 and 342 m cut into young cones before, none now; the old cones keep their marks | yes |
-| No cone lost | each of the 115 is on the map. Three small ones are now nearly hidden: two under a younger, much larger volcano, one at the top of the height scale | yes, with that note |
+| No cone lost | ~~each of the 115 is on the map~~ **False: some ended as a flat plate at 1 m** (the check, section 2). Three small ones are now nearly hidden: two under a younger, much larger volcano, one at the top of the height scale | ~~yes~~ **no** |
 | No cone twice | none | yes |
-| No hole, no wall at the foot | no cell is lowered. Steps of over 50 m at the foot: 1 501, against 1 692 as volcanoes are stamped today; on three maps a few more (2, 7 and 4) | yes, with that note |
+| No hole, no wall at the foot | ~~no cell is lowered~~ **False: K7 left holes of up to 2 735 m under the highest cones** (the check, section 3). K8 lowers none. Steps of over 50 m at the foot: 1 501, against 1 692 as volcanoes are stamped today; on three maps a few more (2, 7 and 4) | ~~yes~~ **no** |
 | No dry river | none, of 385 000 river cells | yes |
 | No lake cut off | away from the cones at most 1 lake cell a map is gone (strongest ice: 13 gone, 17 come). On one map a lake between young cones is mostly gone (105 cells, now 8) | yes, with that note |
 | No town in the water | none | yes |

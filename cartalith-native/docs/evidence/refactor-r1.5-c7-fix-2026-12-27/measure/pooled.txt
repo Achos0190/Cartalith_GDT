@@ -1,0 +1,339 @@
+world | late cones | cells at 1 m off > on (largest plate km2) | summits planned over 100 m: finished/planned least..most, flat | K7 off its ground by at most, all map (m) | on cones up / down | elsewhere up / down | climbing > 50 m | lakes | towns on cones | domes, maars
+7101 earth | 5 | 97 > 86 (2.7 > 1.3) | 3: 0.99..1.00, 0 | 0.0 | +1935 / -1325 | +169 / -159 | 2 > 2 | 2923 > 2925 | 1 > 0 | 4 > 4, 0 > 0
+7102 rift | 6 | 12 > 11 (1.7 > 0.7) | 5: 0.98..1.01, 0 | 0.0 | +617 / -284 | +26 / -16 | 0 > 0 | 982 > 982 | 0 > 0 | 3 > 3, 0 > 0
+7103 archipelago | 9 | 37 > 26 (10.4 > 5.5) | 2: 0.93..1.05, 0 | 0.0 | +3683 / -1185 | +69 / -106 | 0 > 1 | 41 > 38 | 4 > 2 | 2 > 2, 3 > 3
+7104 rift | 8 | 0 > 0 (0.0 > 0.0) | 1: 0.98..0.98, 0 | 0.0 | +1126 / -79 | +31 / -13 | 4 > 4 | 3031 > 3031 | 0 > 0 | 0 > 0, 0 > 0
+7105 earth | 5 | 23 > 20 (6.1 > 6.1) | 3: 0.94..1.02, 0 | 0.0 | +657 / -769 | +117 / -74 | 0 > 0 | 942 > 942 | 0 > 0 | 1 > 1, 0 > 0
+7106 volcanic | 15 | 12 > 5 (0.6 > 0.6) | 9: 0.98..1.48, 0 | 1.0 | +8108 / -355 | +172 / -122 | 25 > 14 | 503 > 399 | 1 > 0 | 0 > 0, 0 > 0
+7107 rift | 6 | 21 > 19 (9.6 > 9.6) | 4: 0.96..1.07, 0 | 0.0 | +1601 / -670 | +159 / -279 | 10 > 10 | 1328 > 1327 | 0 > 0 | 4 > 4, 1 > 0
+7108 earth | 6 | 13 > 10 (17.1 > 4.9) | 6: 0.85..1.09, 0 | 0.0 | +3215 / -1061 | +377 / -625 | 17 > 16 | 2865 > 2843 | 1 > 1 | 2 > 2, 0 > 0
+7113 classic | 7 | 0 > 0 (0.0 > 0.0) | 7: 0.71..1.00, 0 | 0.0 | +160 / -987 | +33 / -79 | 5 > 6 | 18516 > 18515 | 0 > 0 | 2 > 2, 0 > 0
+7201 earth | 1 | 0 > 0 (0.0 > 0.0) | 1: 1.00..1.00, 0 | 0.0 | +82 / -285 | +52 / -110 | 31 > 31 | 1171 > 1171 | 0 > 0 | 1 > 0, 0 > 0
+7205 volcanic | 9 | 0 > 0 (0.0 > 0.0) | 3: 0.96..1.02, 0 | 0.0 | +336 / -288 | +70 / -58 | 6 > 6 | 2 > 2 | 0 > 0 | 1 > 0, 0 > 0
+7206 rift | 2 | 1 > 1 (137.3 > 137.3) | 2: 0.99..1.07, 0 | 0.0 | +360 / -53 | +233 / -30 | 17 > 17 | 2567 > 2567 | 0 > 0 | 2 > 2, 0 > 0
+9101 earth | 2 | 46 > 30 (2.0 > 1.8) | 2: 0.98..0.99, 0 | 0.0 | +2090 / -1019 | +36 / -93 | 9 > 12 | 146 > 103 | 1 > 2 | 1 > 1, 0 > 0
+9102 rift | 7 | 26 > 21 (7.9 > 4.9) | 3: 0.98..1.02, 0 | 0.0 | +2686 / -1496 | +107 / -171 | 0 > 0 | 895 > 895 | 1 > 1 | 2 > 2, 3 > 3
+9103 volcanic | 18 | 16 > 7 (1.2 > 0.6) | 9: 0.88..3.05, 0 | 0.0 | +8447 / -1448 | +30 / -487 | 8 > 8 | 34 > 34 | 1 > 1 | 0 > 0, 0 > 0
+9104 volcanic | 23 | 84 > 56 (6.9 > 3.4) | 7: 0.92..1.22, 0 | 0.0 | +3110 / -1128 | +164 / -117 | 0 > 0 | 479 > 476 | 1 > 1 | 4 > 4, 0 > 0
+9105 archipelago | 12 | 0 > 0 (0.0 > 0.0) | 3: 0.94..1.00, 0 | 0.0 | +3343 / -2018 | +620 / -740 | 0 > 0 | 5883 > 5883 | 0 > 0 | 1 > 1, 0 > 0
+9106 earth | 1 | 0 > 0 (0.0 > 0.0) | 1: 1.00..1.00, 0 | 0.0 | +130 / -24 | +45 / -5 | 6 > 6 | 10975 > 10976 | 0 > 0 | 1 > 1, 1 > 1
+9107 supercontinent | 4 | 0 > 0 (0.0 > 0.0) | 4: 0.99..1.01, 0 | 0.0 | +555 / -60 | +125 / -423 | 0 > 0 | 3108 > 3108 | 0 > 0 | 1 > 1, 0 > 0
+9108 volcanic | 6 | 1 > 0 (5.5 > 0.0) | 1: 1.00..1.00, 0 | 0.0 | +6109 / -736 | +1944 / -2329 | 42 > 42 | 1641 > 1641 | 0 > 0 | 0 > 0, 0 > 0
+9109 archipelago | 13 | 25 > 23 (1.9 > 3.6) | 2: 1.03..1.05, 0 | 0.0 | +2271 / -657 | +35 / -75 | 0 > 0 | 588 > 590 | 1 > 1 | 1 > 1, 0 > 0
+9110 rift | 7 | 13 > 11 (0.3 > 0.3) | 5: 0.97..1.15, 0 | 0.0 | +1867 / -633 | +45 / -50 | 0 > 0 | 78646 > 78641 | 0 > 0 | 1 > 1, 0 > 0
+9201 volcanic | 6 | 0 > 0 (0.0 > 0.0) | 2: 1.04..1.18, 0 | 0.0 | +1169 / -1735 | +274 / -306 | 10 > 10 | 15 > 15 | 0 > 0 | 0 > 1, 0 > 0
+9202 archipelago | 4 | 0 > 0 (0.0 > 0.0) | 3: 1.01..1.04, 0 | 0.0 | +305 / -356 | +10 / -140 | 4 > 4 | 2469 > 2469 | 0 > 0 | 2 > 2, 1 > 1
+9203 volcanic | 9 | 18 > 7 (30.5 > 45.8) | 9: 0.94..1.49, 0 | 0.0 | +4382 / -380 | +331 / -159 | 0 > 0 | 1 > 1 | 0 > 0 | 3 > 4, 0 > 0
+9301 rift | 8 | 11 > 15 (3.1 > 3.1) | 5: 0.00..1.02, 1 | 0.0 | +588 / -529 | +668 / -583 | 0 > 0 | 9480 > 9477 | 0 > 0 | 3 > 3, 0 > 0
+9302 earth | 3 | 4 > 4 (1.0 > 1.0) | 2: 0.93..0.94, 0 | 0.0 | +1209 / -155 | +39 / -170 | 0 > 0 | 1909 > 1909 | 0 > 0 | 0 > 0, 0 > 0
+9414 volcanic | 14 | 2 > 1 (137.3 > 137.3) | 4: 0.76..1.02, 0 | 0.0 | +525 / -310 | +126 / -2419 | 8 > 8 | 1 > 1 | 0 > 0 | 0 > 0, 0 > 0
+9417 volcanic | 11 | 2 > 2 (137.3 > 137.3) | 3: 0.90..1.00, 0 | 0.0 | +2057 / -823 | +236 / -468 | 2 > 2 | 0 > 0 | 0 > 0 | 0 > 1, 0 > 0
+9419 volcanic | 11 | 2 > 1 (274.7 > 137.3) | 2: 0.99..1.00, 0 | 0.0 | +12329 / -1249 | +1490 / -1671 | 4 > 4 | 22 > 22 | 0 > 0 | 0 > 0, 0 > 0
+{'worlds': 27, 'stamped': 533, 'late': 202, 'plate_off': 460, 'plate_on': 352, 'summits': 104, 'flat': 1, 'under_half': 1, 'rivers_off': 316104, 'rivers_on': 316437, 'dry_off': 0, 'dry_on': 0, 'climb_off': 196, 'climb_on': 189, 'lakes_off': 151140, 'lakes_on': 150960, 'towns_off': 1083, 'towns_on': 1070, 'wet_off': 0, 'wet_on': 0, 'people_off': 3168749, 'people_on': 3273624, 'cone_off': 12, 'cone_on': 9, 'domes_off': 42, 'domes_on': 42, 'maars_off': 9, 'maars_on': 8}
+same
+   7101 sea level true, marks true, impact true
+   7102 sea level true, marks true, impact true
+   7103 sea level true, marks true, impact true
+   7104 sea level true, marks true, impact true
+   7105 sea level true, marks true, impact true
+   7106 sea level true, marks true, impact true
+   7107 sea level true, marks true, impact true
+   7108 sea level true, marks true, impact true
+   7113 sea level true, marks true, impact true
+   7201 sea level true, marks true, impact true
+   7205 sea level true, marks true, impact true
+   7206 sea level true, marks true, impact true
+   9101 sea level true, marks true, impact true
+   9102 sea level true, marks true, impact true
+   9103 sea level true, marks true, impact true
+   9104 sea level true, marks true, impact true
+   9105 sea level true, marks true, impact true
+   9106 sea level true, marks true, impact true
+   9107 sea level true, marks true, impact true
+   9108 sea level true, marks true, impact true
+   9109 sea level true, marks true, impact true
+   9110 sea level true, marks true, impact true
+   9201 sea level true, marks true, impact true
+   9202 sea level true, marks true, impact true
+   9203 sea level true, marks true, impact true
+   9301 sea level true, marks true, impact true
+   9302 sea level true, marks true, impact true
+   9414 sea level true, marks true, impact true
+   9417 sea level true, marks true, impact true
+   9419 sea level true, marks true, impact true
+line
+   7201 young cones over the date line 0; greatest step of the laid height across it 0 m, elsewhere 1171 m
+   7205 young cones over the date line 0; greatest step of the laid height across it 0 m, elsewhere 2786 m
+   7206 young cones over the date line 0; greatest step of the laid height across it 0 m, elsewhere 4020 m
+   9201 young cones over the date line 0; greatest step of the laid height across it 0 m, elsewhere 6837 m
+   9202 young cones over the date line 0; greatest step of the laid height across it 0 m, elsewhere 2646 m
+   9203 young cones over the date line 0; greatest step of the laid height across it 0 m, elsewhere 3583 m
+   9414 young cones over the date line 1; greatest step of the laid height across it 1423 m, elsewhere 5382 m
+   9417 young cones over the date line 1; greatest step of the laid height across it 100 m, elsewhere 7590 m
+   9419 young cones over the date line 1; greatest step of the laid height across it 0 m, elsewhere 27896 m
+rock
+   7101 young lava on 18736 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   7102 young lava on 1523 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   7103 young lava on 10037 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   7104 young lava on 3959 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   7105 young lava on 759 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   7106 young lava on 10402 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   7107 young lava on 2228 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   7108 young lava on 795 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   7113 young lava on 2795 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   7201 young lava on 7 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   7205 young lava on 46 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   7206 young lava on 20 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9101 young lava on 12029 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9102 young lava on 9747 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9103 young lava on 11451 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9104 young lava on 14666 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9105 young lava on 722 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9106 young lava on 13 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9107 young lava on 320 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9108 young lava on 2803 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9109 young lava on 10827 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9110 young lava on 4786 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9201 young lava on 30 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9202 young lava on 46 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9203 young lava on 903 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9301 young lava on 563 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9302 young lava on 317 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9414 young lava on 74 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9417 young lava on 149 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+   9419 young lava on 170 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+ms
+   7101 [0.2156, 32.0029, 0.562, 8.887199] (K9, K10, K7, K8)
+   7102 [0.2234, 22.9556, 0.0625, 0.83089995] (K9, K10, K7, K8)
+   7103 [0.3051, 10.5468, 0.4308, 7.5511003] (K9, K10, K7, K8)
+   7104 [0.31800002, 4.8476996, 0.20140001, 2.3240998] (K9, K10, K7, K8)
+   7105 [0.2232, 3.4332001, 0.0487, 0.4782] (K9, K10, K7, K8)
+   7106 [0.3222, 30.2279, 0.56219995, 10.858999] (K9, K10, K7, K8)
+   7107 [0.2557, 4.7869997, 0.1175, 1.6279] (K9, K10, K7, K8)
+   7108 [0.2532, 6.8413, 0.0653, 0.4781] (K9, K10, K7, K8)
+   7113 [0.70729995, 76.9354, 0.1082, 1.3521] (K9, K10, K7, K8)
+   7201 [0.196, 1.3626, 0.0081, 0.0244] (K9, K10, K7, K8)
+   7205 [0.1872, 1.2624999, 0.0106999995, 0.062599994] (K9, K10, K7, K8)
+   7206 [0.1978, 1.3451, 0.0104, 0.026600001] (K9, K10, K7, K8)
+   9101 [0.2758, 32.1031, 0.26999998, 8.0261] (K9, K10, K7, K8)
+   9102 [0.2895, 7.6856, 0.3284, 4.5715] (K9, K10, K7, K8)
+   9103 [0.224, 32.910297, 0.4095, 9.9583] (K9, K10, K7, K8)
+   9104 [0.2668, 33.5994, 0.6479, 7.6726] (K9, K10, K7, K8)
+   9105 [0.2253, 2.4778, 0.0655, 0.81270003] (K9, K10, K7, K8)
+   9106 [0.24360001, 2.3920999, 0.0073, 0.023500001] (K9, K10, K7, K8)
+   9107 [0.2182, 1.6672, 0.0222, 0.1852] (K9, K10, K7, K8)
+   9108 [0.22590001, 4.6748004, 0.15789999, 1.4944] (K9, K10, K7, K8)
+   9109 [0.26299998, 26.870298, 0.6023, 6.1301003] (K9, K10, K7, K8)
+   9110 [0.85249996, 108.165504, 0.1743, 3.178] (K9, K10, K7, K8)
+   9201 [0.1817, 1.1680001, 0.0108, 0.0494] (K9, K10, K7, K8)
+   9202 [0.1828, 1.2942, 0.0096, 0.0471] (K9, K10, K7, K8)
+   9203 [0.1937, 1.8428999, 0.07, 0.4986] (K9, K10, K7, K8)
+   9301 [0.26160002, 5.5867, 0.0462, 0.40670002] (K9, K10, K7, K8)
+   9302 [0.25849998, 3.7118, 0.031200001, 0.4485] (K9, K10, K7, K8)
+   9414 [0.0076, 0.2261, 0.012, 0.083500005] (K9, K10, K7, K8)
+   9417 [0.0065, 0.365, 0.0172, 0.1146] (K9, K10, K7, K8)
+   9419 [0.0089, 0.46899998, 0.0188, 0.1637] (K9, K10, K7, K8)
+sea level, marks and impacts equal everywhere: True
+cells lowered by K8: 0
+the foot steps that grew most:
+   (30477.0, '9419', 'Shield 1102yr (232.6,25.3) r 2.8 = 33.3 km, h 55384 m, touching 0; laid 50652 of 50310 m p')
+   (11182.0, '9419', 'Shield 34yr (225.4,15.2) r 6.8 = 79.8 km, h 37910 m, touching 0; laid 38172 of 34506 m pla')
+   (7461.0, '9414', 'Shield 2668yr (253.3,4.5) r 2.0 = 23.7 km, h 8626 m, touching 0; laid 7584 of 7584 m plann')
+   (6836.0, '9419', 'Shield 15yr (216.3,29.5) r 2.4 = 28.7 km, h 11273 m, touching 0; laid 10442 of 9914 m plan')
+   (6356.0, '9419', 'Strato 334yr (94.2,58.3) r 2.0 = 23.4 km, h 23461 m, touching 0; laid 14272 of 14272 m pla')
+single
+   7101 on cones: spikes over 50/200 m 3/0 > 3/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 1135/176 > 1129/200
+   7102 on cones: spikes over 50/200 m 2/0 > 2/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 483/8 > 479/9
+   7103 on cones: spikes over 50/200 m 3/0 > 3/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 2141/137 > 1439/151
+   7104 on cones: spikes over 50/200 m 0/0 > 1/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 8/0 > 9/0
+   7105 on cones: spikes over 50/200 m 1/1 > 1/1; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 408/36 > 391/40
+   7106 on cones: spikes over 50/200 m 12/2 > 1/0; pits over 50/200 m 1/0 > 1/0; steps over 500/2000 m 1291/501 > 1110/451
+   7107 on cones: spikes over 50/200 m 9/0 > 4/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 735/139 > 646/134
+   7108 on cones: spikes over 50/200 m 10/0 > 9/0; pits over 50/200 m 1/1 > 2/1; steps over 500/2000 m 534/21 > 509/3
+   7113 on cones: spikes over 50/200 m 2/0 > 2/0; pits over 50/200 m 0/0 > 1/0; steps over 500/2000 m 39/0 > 39/0
+   7201 on cones: spikes over 50/200 m 1/1 > 1/1; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 11/0 > 13/0
+   7205 on cones: spikes over 50/200 m 3/3 > 3/3; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 15/6 > 15/6
+   7206 on cones: spikes over 50/200 m 2/2 > 2/2; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 29/20 > 29/20
+   9101 on cones: spikes over 50/200 m 5/0 > 3/0; pits over 50/200 m 0/0 > 2/0; steps over 500/2000 m 2579/231 > 2394/231
+   9102 on cones: spikes over 50/200 m 3/1 > 3/0; pits over 50/200 m 2/0 > 1/0; steps over 500/2000 m 1706/374 > 1492/334
+   9103 on cones: spikes over 50/200 m 11/4 > 10/2; pits over 50/200 m 3/1 > 0/0; steps over 500/2000 m 1526/241 > 1560/159
+   9104 on cones: spikes over 50/200 m 5/1 > 3/0; pits over 50/200 m 2/0 > 1/0; steps over 500/2000 m 1814/437 > 1651/453
+   9105 on cones: spikes over 50/200 m 2/0 > 2/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 57/0 > 56/0
+   9106 on cones: spikes over 50/200 m 0/0 > 0/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 11/0 > 11/0
+   9107 on cones: spikes over 50/200 m 2/1 > 2/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 348/4 > 361/4
+   9108 on cones: spikes over 50/200 m 1/0 > 0/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 57/57 > 57/56
+   9109 on cones: spikes over 50/200 m 2/0 > 5/1; pits over 50/200 m 0/0 > 1/0; steps over 500/2000 m 240/24 > 264/22
+   9110 on cones: spikes over 50/200 m 4/0 > 2/0; pits over 50/200 m 0/0 > 1/0; steps over 500/2000 m 947/43 > 870/32
+   9201 on cones: spikes over 50/200 m 2/2 > 2/2; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 11/11 > 11/11
+   9202 on cones: spikes over 50/200 m 4/3 > 4/4; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 32/18 > 32/21
+   9203 on cones: spikes over 50/200 m 10/6 > 11/7; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 350/227 > 352/226
+   9301 on cones: spikes over 50/200 m 4/0 > 4/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 209/29 > 198/35
+   9302 on cones: spikes over 50/200 m 1/0 > 2/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 233/5 > 241/5
+   9414 on cones: spikes over 50/200 m 4/4 > 4/4; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 19/17 > 19/19
+   9417 on cones: spikes over 50/200 m 3/2 > 2/2; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 91/76 > 89/75
+   9419 on cones: spikes over 50/200 m 3/3 > 5/5; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 19/18 > 19/19
+climb
+   7101 off: over 50 m 2: out of a hollow 0 on cones, 0 elsewhere; cut 1 on cones, 1 elsewhere
+   7101 on: over 50 m 2: out of a hollow 0 on cones, 0 elsewhere; cut 1 on cones, 1 elsewhere
+   7102 off: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   7102 on: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   7103 off: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   7103 on: over 50 m 1: out of a hollow 0 on cones, 0 elsewhere; cut 1 on cones, 0 elsewhere
+   7104 off: over 50 m 4: out of a hollow 0 on cones, 4 elsewhere; cut 0 on cones, 0 elsewhere
+   7104 on: over 50 m 4: out of a hollow 0 on cones, 4 elsewhere; cut 0 on cones, 0 elsewhere
+   7105 off: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   7105 on: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   7106 off: over 50 m 25: out of a hollow 11 on cones, 14 elsewhere; cut 0 on cones, 0 elsewhere
+   7106 on: over 50 m 14: out of a hollow 0 on cones, 14 elsewhere; cut 0 on cones, 0 elsewhere
+   7107 off: over 50 m 10: out of a hollow 0 on cones, 10 elsewhere; cut 0 on cones, 0 elsewhere
+   7107 on: over 50 m 10: out of a hollow 0 on cones, 10 elsewhere; cut 0 on cones, 0 elsewhere
+   7108 off: over 50 m 17: out of a hollow 10 on cones, 6 elsewhere; cut 0 on cones, 1 elsewhere
+   7108 on: over 50 m 16: out of a hollow 7 on cones, 8 elsewhere; cut 0 on cones, 1 elsewhere
+   7113 off: over 50 m 5: out of a hollow 0 on cones, 5 elsewhere; cut 0 on cones, 0 elsewhere
+   7113 on: over 50 m 6: out of a hollow 0 on cones, 6 elsewhere; cut 0 on cones, 0 elsewhere
+   7201 off: over 50 m 31: out of a hollow 0 on cones, 29 elsewhere; cut 0 on cones, 2 elsewhere
+   7201 on: over 50 m 31: out of a hollow 0 on cones, 29 elsewhere; cut 0 on cones, 2 elsewhere
+   7205 off: over 50 m 6: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 6 elsewhere
+   7205 on: over 50 m 6: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 6 elsewhere
+   7206 off: over 50 m 17: out of a hollow 0 on cones, 11 elsewhere; cut 0 on cones, 6 elsewhere
+   7206 on: over 50 m 17: out of a hollow 0 on cones, 11 elsewhere; cut 0 on cones, 6 elsewhere
+   9101 off: over 50 m 9: out of a hollow 7 on cones, 0 elsewhere; cut 1 on cones, 1 elsewhere
+   9101 on: over 50 m 12: out of a hollow 10 on cones, 0 elsewhere; cut 1 on cones, 1 elsewhere
+   9102 off: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9102 on: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9103 off: over 50 m 8: out of a hollow 0 on cones, 7 elsewhere; cut 0 on cones, 1 elsewhere
+   9103 on: over 50 m 8: out of a hollow 0 on cones, 7 elsewhere; cut 0 on cones, 1 elsewhere
+   9104 off: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9104 on: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9105 off: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9105 on: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9106 off: over 50 m 6: out of a hollow 0 on cones, 5 elsewhere; cut 0 on cones, 1 elsewhere
+   9106 on: over 50 m 6: out of a hollow 0 on cones, 5 elsewhere; cut 0 on cones, 1 elsewhere
+   9107 off: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9107 on: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9108 off: over 50 m 42: out of a hollow 0 on cones, 42 elsewhere; cut 0 on cones, 0 elsewhere
+   9108 on: over 50 m 42: out of a hollow 0 on cones, 42 elsewhere; cut 0 on cones, 0 elsewhere
+   9109 off: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9109 on: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9110 off: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9110 on: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9201 off: over 50 m 10: out of a hollow 0 on cones, 5 elsewhere; cut 0 on cones, 5 elsewhere
+   9201 on: over 50 m 10: out of a hollow 0 on cones, 5 elsewhere; cut 0 on cones, 5 elsewhere
+   9202 off: over 50 m 4: out of a hollow 0 on cones, 1 elsewhere; cut 0 on cones, 3 elsewhere
+   9202 on: over 50 m 4: out of a hollow 0 on cones, 1 elsewhere; cut 0 on cones, 3 elsewhere
+   9203 off: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9203 on: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9301 off: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9301 on: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9302 off: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9302 on: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+   9414 off: over 50 m 8: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 8 elsewhere
+   9414 on: over 50 m 8: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 8 elsewhere
+   9417 off: over 50 m 2: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 2 elsewhere
+   9417 on: over 50 m 2: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 2 elsewhere
+   9419 off: over 50 m 4: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 4 elsewhere
+   9419 on: over 50 m 4: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 4 elsewhere
+towns on young cones
+   7101 off: (880,234) pop 132 height 2401 m slope 0.3 deg; Strato 37yr vent 17.7 km off (t 0.77); the cell 2401 > 2425 m
+   7103 off: (916,193) pop 160 height 3 m slope 13.3 deg; Strato 2765yr vent 39.6 km off (t 0.83); the cell 3 > 36 m
+   7103 off: (913,282) pop 540 height 1 m slope 3.1 deg; Strato 2765yr vent 36.1 km off (t 0.75); the cell 1 > 37 m
+   7103 off: (895,237) pop 103 height 11630 m slope 0.0 deg; Strato 2765yr vent 1.8 km off (t 0.04); the cell 11630 > 10707 m
+   7103 off: (892,219) pop 0 height 7440 m slope 24.0 deg; Strato 2765yr vent 16.1 km off (t 0.34); the cell 7440 > 7598 m
+   7103 on: (914,284) pop 183 height 274 m slope 16.9 deg; Strato 2765yr vent 37.8 km off (t 0.79); the cell 1 > 274 m
+   7103 on: (908,220) pop 495 height 1693 m slope 65.2 deg; Strato 2765yr vent 18.0 km off (t 0.38); the cell 1318 > 1693 m
+   7106 off: (532,343) pop 1585 height 281 m slope 70.4 deg; Strato 6125yr vent 5.6 km off (t 0.21), Strato 5002yr vent 29.5 km off (t 0.51), Strato 4419yr vent 4.8 km off (t 0.27), Strato 230yr vent 14.8 km off (t 0.67); the cell 281 > 979 m
+   7108 off: (554,541) pop 21262 height 1 m slope 5.0 deg; Strato 216yr vent 19.8 km off (t 0.73); the cell 1 > 79 m
+   7108 on: (554,541) pop 158 height 79 m slope 6.8 deg; Strato 216yr vent 19.8 km off (t 0.73); the cell 1 > 79 m
+   9101 off: (677,427) pop 127 height 1 m slope 11.0 deg; Strato 1213yr vent 27.2 km off (t 0.89); the cell 1 > 3 m
+   9101 on: (565,510) pop 133 height 21 m slope 15.1 deg; Strato 1213yr vent 27.5 km off (t 0.89); the cell 1 > 21 m
+   9101 on: (677,427) pop 151 height 3 m slope 15.7 deg; Strato 1213yr vent 27.2 km off (t 0.89); the cell 1 > 3 m
+   9102 off: (404,356) pop 121 height 560 m slope 47.4 deg; Strato 13yr vent 30.8 km off (t 0.64); the cell 560 > 1814 m
+   9102 on: (346,337) pop 147 height 12 m slope 0.9 deg; Strato 13yr vent 44.8 km off (t 0.92); the cell -16 > 12 m
+   9103 off: (298,544) pop 116 height 28 m slope 49.7 deg; Strato 419yr vent 45.2 km off (t 0.90); the cell 28 > 47 m
+   9103 on: (296,543) pop 120 height 7 m slope 41.6 deg; Strato 419yr vent 45.0 km off (t 0.90); the cell -21 > 7 m
+   9104 off: (507,426) pop 129 height 2024 m slope 67.7 deg; Strato 710yr vent 13.9 km off (t 0.47); the cell 2024 > 2074 m
+   9104 on: (497,390) pop 122 height 2903 m slope 78.6 deg; Strato 710yr vent 9.2 km off (t 0.31); the cell 2736 > 2903 m
+   9109 off: (995,345) pop 144 height 1 m slope 0.5 deg; Strato 1933yr vent 12.7 km off (t 1.00); the cell 1 > 1 m
+   9109 on: (996,344) pop 21491 height 3 m slope 0.3 deg; Strato 1933yr vent 12.6 km off (t 0.98); the cell 1 > 3 m
+lakes
+   7106 gone: 25 cells round (522,337), 0 in the other map; in zones [0, 0, 25]; ground 3111 > 9145 m, moved +4379..+6911; under water in the other as sea 0; Strato 6125yr r34.3 t0.13, Strato 5002yr r73.5 t0.44, Strato 4419yr r22.6 t0.25, Cinder 332yr r8.1 t0.74, Strato 230yr r28.4 t0.28, Cinder 218yr r5.3 t0.82
+   7106 gone: 9 cells round (527,341), 0 in the other map; in zones [0, 0, 9]; ground 2245 > 8523 m, moved +4435..+7556; under water in the other as sea 0; Strato 6125yr r34.3 t0.09, Strato 5002yr r73.5 t0.48, Strato 4419yr r22.6 t0.11, Strato 230yr r28.4 t0.53
+   7106 gone: 70 cells round (497,364), 0 in the other map; in zones [0, 0, 70]; ground 5935 > 10613 m, moved +1283..+8108; under water in the other as sea 0; Strato 6125yr r34.3 t1.15, Strato 5002yr r73.5 t0.08, Cinder 430yr r6.9 t1.43, Strato 230yr r28.4 t1.36
+valley
+   7101 Strato r 63 h 6687 m (29,468): the deepest twentieth of its flank lies in a valley 351 m deep on the ground, 144 m on the cone, today 264 m
+   7101 Strato r 79 h 3510 m (823,253): the deepest twentieth of its flank lies in a valley 464 m deep on the ground, 300 m on the cone, today 478 m
+   7102 Strato r 30 h 2412 m (600,503): the deepest twentieth of its flank lies in a valley 201 m deep on the ground, 121 m on the cone, today 164 m
+   7103 Strato r 61 h 13252 m (895,239): the deepest twentieth of its flank lies in a valley 931 m deep on the ground, 861 m on the cone, today 1196 m
+   7103 Strato r 17 h 2888 m (414,331): the deepest twentieth of its flank lies in a valley 780 m deep on the ground, 372 m on the cone, today 610 m
+   7103 Strato r 37 h 5190 m (79,397): the deepest twentieth of its flank lies in a valley 431 m deep on the ground, 541 m on the cone, today 661 m
+   7103 Strato r 17 h 4271 m (83,399): the deepest twentieth of its flank lies in a valley 391 m deep on the ground, 12 m on the cone, today 154 m
+   7104 Strato r 28 h 6826 m (583,218): the deepest twentieth of its flank lies in a valley 285 m deep on the ground, 28 m on the cone, today 157 m
+   7104 Strato r 31 h 4978 m (588,134): the deepest twentieth of its flank lies in a valley 170 m deep on the ground, 65 m on the cone, today 112 m
+   7104 Strato r 27 h 4515 m (446,2): the deepest twentieth of its flank lies in a valley 96 m deep on the ground, 0 m on the cone, today 7 m
+   7105 Strato r 20 h 4548 m (342,471): the deepest twentieth of its flank lies in a valley 262 m deep on the ground, 166 m on the cone, today 186 m
+   7106 Strato r 34 h 11638 m (525,341): the deepest twentieth of its flank lies in a valley 2058 m deep on the ground, 580 m on the cone, today 1472 m
+   7106 Strato r 73 h 33700 m (502,366): the deepest twentieth of its flank lies in a valley 3317 m deep on the ground, 2562 m on the cone, today 3404 m
+   7106 Strato r 23 h 5827 m (526,343): the deepest twentieth of its flank lies in a valley 1258 m deep on the ground, 464 m on the cone, today 1361 m
+   7106 Strato r 28 h 12051 m (515,335): the deepest twentieth of its flank lies in a valley 1667 m deep on the ground, 552 m on the cone, today 1633 m
+   7107 Strato r 26 h 9607 m (930,302): the deepest twentieth of its flank lies in a valley 202 m deep on the ground, 698 m on the cone, today 770 m
+   7107 Strato r 21 h 4491 m (207,337): the deepest twentieth of its flank lies in a valley 390 m deep on the ground, 214 m on the cone, today 314 m
+   7107 Strato r 15 h 7040 m (940,296): the deepest twentieth of its flank lies in a valley 360 m deep on the ground, 328 m on the cone, today 589 m
+   7108 Strato r 11 h 5066 m (697,143): the deepest twentieth of its flank lies in a valley 770 m deep on the ground, 1566 m on the cone, today 1994 m
+   7108 Strato r 18 h 5537 m (563,532): the deepest twentieth of its flank lies in a valley 284 m deep on the ground, 417 m on the cone, today 481 m
+   7113 Strato r 36 h 4414 m (649,341): the deepest twentieth of its flank lies in a valley 56 m deep on the ground, 48 m on the cone, today 113 m
+   7113 Strato r 17 h 3011 m (0,47): the deepest twentieth of its flank lies in a valley 12 m deep on the ground, 0 m on the cone, today 0 m
+   9101 Strato r 27 h 5083 m (750,369): the deepest twentieth of its flank lies in a valley 2433 m deep on the ground, 1492 m on the cone, today 1996 m
+   9101 Strato r 79 h 18562 m (625,473): the deepest twentieth of its flank lies in a valley 767 m deep on the ground, 767 m on the cone, today 882 m
+   9102 Strato r 32 h 6239 m (312,515): the deepest twentieth of its flank lies in a valley 343 m deep on the ground, 309 m on the cone, today 369 m
+   9102 Strato r 62 h 27035 m (377,385): the deepest twentieth of its flank lies in a valley 489 m deep on the ground, 1542 m on the cone, today 1578 m
+   9103 Strato r 30 h 5571 m (510,195): the deepest twentieth of its flank lies in a valley 1043 m deep on the ground, 879 m on the cone, today 790 m
+   9103 Strato r 30 h 8192 m (278,576): the deepest twentieth of its flank lies in a valley 1956 m deep on the ground, 1597 m on the cone, today 2320 m
+   9103 Strato r 29 h 11364 m (423,421): the deepest twentieth of its flank lies in a valley 1851 m deep on the ground, 671 m on the cone, today 778 m
+   9103 Strato r 13 h 12699 m (308,528): the deepest twentieth of its flank lies in a valley 603 m deep on the ground, 1372 m on the cone, today 409 m
+   9103 Strato r 64 h 29545 m (265,592): the deepest twentieth of its flank lies in a valley 1831 m deep on the ground, 1500 m on the cone, today 3357 m
+   9103 Strato r 32 h 8683 m (367,458): the deepest twentieth of its flank lies in a valley 2553 m deep on the ground, 1860 m on the cone, today 2212 m
+   9103 Strato r 19 h 15504 m (497,330): the deepest twentieth of its flank lies in a valley 1925 m deep on the ground, 158 m on the cone, today 321 m
+   9104 Strato r 22 h 8317 m (461,647): the deepest twentieth of its flank lies in a valley 379 m deep on the ground, 626 m on the cone, today 627 m
+   9104 Strato r 50 h 9774 m (495,259): the deepest twentieth of its flank lies in a valley 259 m deep on the ground, 377 m on the cone, today 439 m
+   9104 Strato r 50 h 9420 m (495,406): the deepest twentieth of its flank lies in a valley 608 m deep on the ground, 440 m on the cone, today 686 m
+   9104 Strato r 30 h 4543 m (478,631): the deepest twentieth of its flank lies in a valley 425 m deep on the ground, 221 m on the cone, today 408 m
+   9104 Strato r 40 h 3363 m (498,338): the deepest twentieth of its flank lies in a valley 867 m deep on the ground, 1364 m on the cone, today 1629 m
+   9104 Strato r 26 h 3584 m (364,76): the deepest twentieth of its flank lies in a valley 2372 m deep on the ground, 1334 m on the cone, today 250 m
+   9105 Strato r 19 h 6000 m (723,470): the deepest twentieth of its flank lies in a valley 2834 m deep on the ground, 2227 m on the cone, today 2524 m
+   9105 Shield r 24 h 7937 m (131,256): the deepest twentieth of its flank lies in a valley 2574 m deep on the ground, 222 m on the cone, today 634 m
+   9107 Strato r 12 h 5243 m (550,463): the deepest twentieth of its flank lies in a valley 432 m deep on the ground, 105 m on the cone, today 257 m
+   9108 Strato r 20 h 39043 m (680,447): the deepest twentieth of its flank lies in a valley 3010 m deep on the ground, 182 m on the cone, today 931 m
+   9108 Strato r 29 h 26258 m (873,551): the deepest twentieth of its flank lies in a valley 1459 m deep on the ground, 3300 m on the cone, today 3595 m
+   9108 Strato r 19 h 21144 m (717,444): the deepest twentieth of its flank lies in a valley 872 m deep on the ground, 1765 m on the cone, today 1608 m
+   9109 Strato r 48 h 4487 m (371,300): the deepest twentieth of its flank lies in a valley 604 m deep on the ground, 289 m on the cone, today 505 m
+   9109 Strato r 31 h 8978 m (913,461): the deepest twentieth of its flank lies in a valley 393 m deep on the ground, 477 m on the cone, today 446 m
+   9109 Strato r 26 h 9919 m (1018,358): the deepest twentieth of its flank lies in a valley 1362 m deep on the ground, 3727 m on the cone, today 4550 m
+   9109 Strato r 21 h 4804 m (608,462): the deepest twentieth of its flank lies in a valley 494 m deep on the ground, 159 m on the cone, today 248 m
+   9109 Strato r 51 h 9438 m (518,387): the deepest twentieth of its flank lies in a valley 738 m deep on the ground, 236 m on the cone, today 327 m
+   9110 Strato r 64 h 4563 m (778,1283): the deepest twentieth of its flank lies in a valley 519 m deep on the ground, 406 m on the cone, today 530 m
+   9203 Strato r 14 h 17521 m (100,214): the deepest twentieth of its flank lies in a valley 5308 m deep on the ground, 4583 m on the cone, today 5561 m
+   9301 Strato r 16 h 4990 m (310,262): the deepest twentieth of its flank lies in a valley 75 m deep on the ground, 215 m on the cone, today 245 m
+   9302 Strato r 19 h 5706 m (802,438): the deepest twentieth of its flank lies in a valley 278 m deep on the ground, 521 m on the cone, today 378 m
+summits far from plan
+   7106 Strato 6125yr (525,341) r 34.3 h 11638 m: planned 7562, today 7569, ground before it -11938, laid 9923, finished 9923 m
+   7106 Strato 4419yr (526,343) r 22.6 h 5827 m: planned 7519, today 7416, ground before it -11938, laid 9923, finished 9923 m
+   7106 Cinder 3574yr (514,352) r 7.1 h 4392 m: planned 5272, today 5138, ground before it -16997, laid 7810, finished 7810 m
+   7106 Cinder 2086yr (510,343) r 2.7 h 1648 m: planned 2302, today 2263, ground before it -17005, laid 3131, finished 3131 m
+   7106 Cinder 332yr (518,335) r 8.1 h 5015 m: planned 7328, today 7348, ground before it -13756, laid 8897, finished 8897 m
+   7106 Strato 230yr (515,335) r 28.4 h 12051 m: planned 7562, today 7569, ground before it -12147, laid 9656, finished 9656 m
+   7106 Cinder 218yr (517,341) r 5.3 h 3304 m: planned 6549, today 6584, ground before it -15123, laid 9343, finished 9343 m
+   7108 Strato 216yr (563,532) r 17.5 h 5537 m: planned 2526, today 2453, ground before it 194, laid 2136, finished 2136 m
+   7113 Strato 2633yr (649,341) r 36.1 h 4414 m: planned 5681, today 5674, ground before it 1150, laid 5086, finished 5086 m
+   7113 Cinder 2442yr (649,337) r 2.5 h 841 m: planned 5476, today 5469, ground before it 931, laid 4802, finished 4802 m
+   7113 Cinder 2114yr (7,45) r 2.5 h 571 m: planned 3122, today 3078, ground before it 1004, laid 2222, finished 2222 m
+   7113 Strato 48yr (0,47) r 17.5 h 3011 m: planned 4417, today 4379, ground before it 1004, laid 3575, finished 3575 m
+   9103 Strato 543yr (308,528) r 13.4 h 12699 m: planned 5752, today 5461, ground before it 3732, laid 8648, finished 8648 m
+   9103 Strato 419yr (265,592) r 63.9 h 29545 m: planned 11630, today 11454, ground before it -13401, laid 10233, finished 10233 m
+   9103 Cinder 46yr (416,421) r 4.9 h 3068 m: planned 303, today 220, ground before it -6821, laid 927, finished 927 m
+   9104 Cinder 12yr (491,397) r 4.5 h 2110 m: planned 231, today 81, ground before it -8740, laid 283, finished 283 m
+   9110 Cinder 162yr (768,1283) r 2.7 h 826 m: planned 3929, today 3969, ground before it 876, laid 4528, finished 4528 m
+   9201 Strato 130yr (886,404) r 2.0 h 9519 m: planned 871, today 273, ground before it -5253, laid 1031, finished 1031 m
+   9203 Strato 26yr (80,189) r 7.6 h 13215 m: planned 2091, today 1682, ground before it -8105, laid 3111, finished 3111 m
+   9301 Cinder 72yr (133,538) r 2.5 h 1514 m: planned 544, today 392, ground before it -1229, laid -352, finished 1 m
+   9414 Strato 11yr (155,94) r 2.0 h 6413 m: planned 720, today 208, ground before it -3837, laid 544, finished 544 m
+   9417 Strato 502yr (10,71) r 6.5 h 26674 m: planned 11695, today 10512, ground before it -5616, laid 10513, finished 10513 m
