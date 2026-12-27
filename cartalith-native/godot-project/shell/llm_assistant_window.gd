@@ -2883,6 +2883,14 @@ func _end_reading() -> void:
 	_sync_scroll_floor()
 
 
+## True while the card being read (`_card_being_read`) offers "Undo and regenerate" and that press would still run: applied,
+## still the step Edit ▸ Undo takes, and no message sent since. The shell then leaves the Ask tab in view (`app.gd`'s
+## `_look_at_waiting`). Reads only.
+func offer_standing() -> bool:
+	var c := _card_being_read()
+	return not c.is_empty() and c.get("undo_regen") != null and _undo_regen_blocked(c) == ""
+
+
 ## True while a card is being read (`_card_being_read`).
 func _newest_card_being_read() -> bool:
 	return not _card_being_read().is_empty()

@@ -327,6 +327,8 @@ func _ready() -> void:
 		var askr: Rect2 = (_app.right_dock_ctrl._ask_scroll as ScrollContainer).get_global_rect()
 		var ubr: Rect2 = (ub as Control).get_global_rect()
 		var rr: Rect2 = (card["reason"] as Control).get_global_rect()
+		_ok(_app.right_dock_ctrl.waiting_list_open(), "docked: (control: this rebuild left rows waiting, so the list opened)")
+		_ok((ub as Control).is_visible_in_tree() and (card["reason"] as Control).is_visible_in_tree(), "docked: the card's offer and result line are drawn; the waiting list opened behind them (tab %s)" % _app.right_dock_ctrl.current_tab())
 		_ok(ubr.position.y >= askr.position.y - 0.5 and ubr.end.y <= askr.end.y + 0.5, "docked: the Undo-and-regenerate offer is on screen without scrolling (%s of %s)" % [str(ubr), str(askr)])
 		_ok(rr.position.y >= askr.position.y - 0.5 and rr.end.y <= askr.end.y + 0.5 and (card["reason"] as Label).visible, "docked: the applied card's result line is readable in full (%s of %s)" % [str(rr), str(askr)])
 		await _shot("2a_after_apply_as_left")   # untouched by the probe: what the person sees right after Apply
@@ -359,12 +361,9 @@ func _ready() -> void:
 	print("== 3. one press: settings, world, one group ==")
 	var n_groups: int = _app.undo_groups.groups.size()
 	g0 = _gen_started
-	## A rebuild that leaves rows waiting turns the Context panel to its Waiting tab (`DccApp._look_at_waiting`), hiding
-	## the card: the person goes back to the assistant before pressing its offer, and a hidden button takes no click.
-	if not (ub as Button).is_visible_in_tree():
-		_win.open()
-		await _settle(6)
-	_ok((ub as Button).is_visible_in_tree(), "the offer is on screen to be pressed")
+	## Drawn, not only laid out: a hidden button keeps its rectangle and takes no click. The rebuilds above left rows
+	## waiting, and the Context panel must not have turned to them while the offer stood.
+	_ok((ub as Button).is_visible_in_tree(), "the offer is drawn where it can be pressed")
 	await _click(ub)
 	_ok(_bridge.generating or _gen_started == g0 + 1, "the press started a generate")
 	_ok((ub as Button).disabled, "the offer is disabled while the rebuild runs")
