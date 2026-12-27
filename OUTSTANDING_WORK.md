@@ -366,6 +366,8 @@ Checked against `LARGE_ITEM_RULINGS.md` through Ruling KD (2026-12-13); numberin
 
 - **Volcanoes of 30 km and more on maps with a very high sea level** (there before C-7): 34 km on seed 7106 (sea level 0.84), 39 km on 9108, 32 km on 9103, because a drawn metre becomes 0.9 / (1 - sea level) metres on the map; on 7106 its foot is at -32.9 km and 11.6 km of it show. Cap the height law there? Same README, 5b.
 
+- **Which softer relief?** (2026-12-27, branch `r1.5-soft-relief`, not merged): A today, B, C (recommended) or D, one answer for each look if wanted; sheets in `cartalith-native/docs/evidence/refactor-r1.5-soft-relief-2026-12-27/sheets/`. What is left after the answer: set the values in the looks (`render.rs`, `TerrainAppearance`), re-base GT-lod (and GT-export for D), an independent check.
+
 - **Should towns keep a minimum distance from a crater?** There is no rule against towns on volcanoes, with C-7 off or on. `refactor-r1.5-c7-2026-12-26/README.md` (section on towns), on `r1.5-c7`.
 
 - **Andesite and tuff as building stone** (2026-12-23, from C-8): both are worth 0.15, less than sandstone's 0.45 (`cartalith-civ/src/lib.rs`, `buildstone_v`), though Inca Cusco was built of andesite and Republican Rome of tuff. Should andesite count as basalt (0.70) and tuff as sandstone? Tuff would need a class of its own. The values are the reference's. `cartalith-native/docs/evidence/refactor-r1.5-c8-verify-2026-12-23/README.md` section 6.

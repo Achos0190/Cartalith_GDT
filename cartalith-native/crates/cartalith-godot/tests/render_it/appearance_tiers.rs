@@ -592,7 +592,13 @@ fn every_tunable_is_load_bearing() {
     // `a_cell_over_the_snowline_is_partly_snow`, `the_data_tint_fills_what_the_noise_cannot`).
     // `coast_edge` (Ruling LC item 47, 2026-12-23) is the thirty-seventh: it needs the map width and the peak altitude, which
     // this fixture's context does not carry (off by control flow). Its proofs are `tests/render_it/natural_vibrant_sea.rs`.
-    const EXEMPT: [&str; 37] = [
+    // `tile_meso_match` and `zoom_detail_hold` (2026-12-27, softer relief) are the thirty-eighth and thirty-ninth, for
+    // `zoom_detail_km`'s reason: tile stages, the second of them inside the kilometre law. Their proofs are in
+    // `tests/render_it/tile_shade_exag.rs` (`a_matched_middle_band_stands_no_higher_than_the_maps`,
+    // `the_look_can_hold_steep_ground_under_the_detail_limit`).
+    const EXEMPT: [&str; 39] = [
+        "tile_meso_match",
+        "zoom_detail_hold",
         "coast_edge",
         "snow_cell_spread",
         "land_data_tint",

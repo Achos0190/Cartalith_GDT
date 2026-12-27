@@ -1567,6 +1567,19 @@ pub struct TerrainAppearance {
     /// width ([`RenderCtx::map_width_km`]); a context without one keeps the
     /// reference schedule rather than guessing a width.
     pub zoom_detail_km: f64,
+    /// **The most height steep ground may ask of the zoom detail**, in limits, `0..=4` (owner, 2026-12-27: *"the embossing
+    /// still seems quite hard"*). The kilometre law asks for relief in proportion to the ground's own slope and then cuts it
+    /// at a tenth of the land's height range (`ZOOM_DETAIL_KM_CAP_FRAC`). On the steep ground of a small map it asks up to
+    /// twenty times that, so every bump becomes a flat top with a wall round it: a maze of blocks. Above `0.0` the ask is held
+    /// smoothly under this many limits, as a planet's already is under four (Ruling LC item 47), so a bump keeps its shape.
+    /// Lower is softer; gentle ground, which asks less than a limit, hardly moves.
+    ///
+    /// `KmZoomDetail::ask_caps`, which also turns the noise off the grid's own axes. `0.0` is the
+    /// law exactly as it was, in every look and in [`Self::js_reference`] (which has no kilometre law at all). A tile stage
+    /// only, through [`zoom_detail_km_law`]: the terrain tiles, the info views over them and the 3D view's relief share it; the
+    /// main map, the export and the world's own heights never read it. Must never add height: it only lowers an amplitude.
+    #[serde(skip_serializing_if = "is_zero_f64")]
+    pub zoom_detail_hold: f64,
     /// **Tile-time radial furrows on volcano flanks** (owner Ruling CO item 3,
     /// 2026-10-18): the erosion rills the generation grid cannot hold, added
     /// to a deep-zoom tile's heights on edifice flanks by
@@ -1607,6 +1620,20 @@ pub struct TerrainAppearance {
     /// makes the factor exactly `1` — so the main map, the screen-identity
     /// check and LOD entry are untouched either way.
     pub tile_shade_exag_scaled: bool,
+    /// **The tiles' middle relief band at the slope the whole map gives it** (owner, 2026-12-27: *"the embossing still seems
+    /// quite hard"*), `0..=1`: how far the height difference over that band's wider step is divided by the step
+    /// ([`tile_meso_exag`]), as the main map's meso shade does ([`RenderCtx::shade`] at step 3).
+    ///
+    /// Why: without the division a zoomed tile's middle band stands four times too steep (`ms` is 4 on a 256-pixel tile) and
+    /// its far slopes go black. It is the reference's own slip, kept as the tile section's departure 2.
+    ///
+    /// `0.0` is the tile exactly as it was, by control flow, in every look and in [`Self::js_reference`]. A tile stage only:
+    /// the main map and the export already divide, which is why it moves neither. Must never move flat ground (it has no
+    /// gradient to divide) and must never reach a material. Mirrored by the 3D view's relight (`view3d_quadtree.gdshader`,
+    /// `meso_match`). It does not take over the map's several lights: they add a fifth to the effect and would need a second
+    /// light table in that shader (`docs/evidence/refactor-r1.5-soft-relief-2026-12-27/README.md`).
+    #[serde(skip_serializing_if = "is_zero_f64")]
+    pub tile_meso_match: f64,
 
     /// **RV-4: a smooth, sub-cell shoreline** (owner, 2026-09-27: coasts and
     /// lake shores were *"pixel-stepped"*; `ELEVATION_FIELD_ARCHITECTURE_RESEARCH.md`'s
@@ -2842,6 +2869,7 @@ impl Default for TerrainAppearance {
             // (see the field). `js_reference()` pins `0.0` (the reference
             // schedule, by control flow).
             zoom_detail_km: 2.0,
+            zoom_detail_hold: 0.0,
             // Ruling CO item 3: the tile-time volcano furrows, on in the
             // shipped look at the furrow law's own depth (see the field).
             // `js_reference()` pins `0.0` (no furrows, by control flow).
@@ -2849,6 +2877,7 @@ impl Default for TerrainAppearance {
             // v2.25 `tileShadeExag` (RC_ENGINE_CHANGES.md §4, Ruling AP): on
             // in the shipped look. `js_reference()` pins `false`.
             tile_shade_exag_scaled: true,
+            tile_meso_match: 0.0,
             // RV-4: the smooth shoreline, on in the shipped look.
             // `js_reference()` pins `false`.
             smooth_shores: true,
@@ -3269,6 +3298,7 @@ impl TerrainAppearance {
             // per-cell octave schedule, and `0.0` keeps `AmplifyOpts::km` at
             // `None` so `add_zoom_detail` takes that branch by control flow.
             zoom_detail_km: 0.0,
+            zoom_detail_hold: 0.0,
             // Ruling CO item 3, same rule: the reference's tile has no
             // furrows; `0.0` skips them by control flow.
             edifice_furrows: 0.0,
@@ -3346,6 +3376,8 @@ impl TerrainAppearance {
             // `default()`; the frozen v2.11 reference shades a tile with the
             // bare `ex = state.exag` (11670), and the golden pins that.
             tile_shade_exag_scaled: false,
+            // Pinned here too: the tile golden is the reference's undivided meso gradient.
+            tile_meso_match: 0.0,
             // RV-4's smooth shoreline is a port-only drawing: the reference
             // cuts its tile lake band by bilinear membership (`fq > 0.35`,
             // 11717-11740) and its map draws whole cells, and the tile golden
@@ -3785,10 +3817,13 @@ tunables! {
     // -- LOD-D5: the same three bands, re-balanced by how far past the
     //    simulation grid the view has zoomed. A tile stage only --
     "detail_scale_strength" => detail_scale_strength, 0.0,   1.0,  "Scale-aware detail";
+    // -- Not a reference row: 0 is the reference's tile, 1 divides the middle band's gradient as the main map does --
+    "tile_meso_match"       => tile_meso_match,       0.0,   1.0,  "Even relief on zooming";
     // -- Not a reference row (Ruling CI item 1): the deep-zoom detail keyed
     //    to kilometres; `0.0` is the reference's per-cell schedule exactly.
     //    `4.0` is a labelled judgement: twice the shipped `2.0` --
     "zoom_detail_km"        => zoom_detail_km,        0.0,   4.0,  "Zoom detail (km)";
+    "zoom_detail_hold"      => zoom_detail_hold,      0.0,   4.0,  "Round steep detail";
     // -- Not a reference row (Ruling CO item 3): tile-time furrows on volcano
     //    flanks; `0.0` adds none. `2.0` is a labelled judgement: twice the
     //    furrow law's own depth --
@@ -12637,6 +12672,7 @@ fn channel_tint(c: (f64, f64, f64), t: f64) -> (f64, f64, f64) {
 //    the contract"*, so it is transcribed as written and measured rather than
 //    quietly corrected; `tests/render_it/golden_parity_tile_biome.rs` attributes the screen-identity
 //    residual to it by holding the term equal on both sides.
+//    [`TerrainAppearance::tile_meso_match`] (2026-12-27) takes the slip out by degrees; it is `0` under `js_reference()`.
 //
 //    **Not to be confused with the DCC line's v2.25 `tileShadeExag`**, which
 //    this port does follow in the shipped look (Ruling AP; see
@@ -13602,7 +13638,7 @@ pub fn tile_cryo_samples(ctx: &RenderCtx, tile: &[f32], w: usize, h: usize, boun
     // the land grain's footprint and whether the kilometre law is in force,
     // which decides which gradient the materials read.
     let grain_k = ctx.grain_scale(cx.max(cy), true);
-    let km_tile = zoom_detail_km_law(ctx.map_width_km, gw, a.zoom_detail_km, ctx.sea_level).is_some();
+    let km_tile = zoom_detail_km_law(ctx.map_width_km, gw, a.zoom_detail_km, a.zoom_detail_hold, ctx.sea_level).is_some();
     let mut out = Vec::with_capacity(w * h);
     for y in 0..h {
         let wy = bounds.y + y as f64 * cy;
@@ -13786,7 +13822,7 @@ pub fn add_tile_furrows_scaled(ctx: &RenderCtx, data: &mut [f32], w: usize, h: u
 /// query, which build their own opts from `AmplifyOpts::default()` and stay
 /// the JS-parity data products (`DECISIONS.md` §7p, the Ruling CI entry).
 pub fn tile_amplify_opts(ctx: &RenderCtx, seed: i32, z_base: i32) -> cartalith_terrain::amplify::AmplifyOpts {
-    let km = zoom_detail_km_law(ctx.map_width_km, ctx.gw, ctx.appearance.zoom_detail_km, ctx.sea_level);
+    let km = zoom_detail_km_law(ctx.map_width_km, ctx.gw, ctx.appearance.zoom_detail_km, ctx.appearance.zoom_detail_hold, ctx.sea_level);
     // `top`: the coarse field's own top (exactly 1.0 unless the world was
     // generated under Ruling DB's higher ceiling), so the deep-zoom tiles
     // keep a summit above 1 instead of clipping it flat. One pass over the
@@ -14238,7 +14274,7 @@ pub fn ridge_slope_gate(slope: f64, m_per_unit: f64, cell_m: f64) -> f64 {
 /// the map's shading when the sun turns (seen 2026-12-12).
 pub(crate) fn shading_tile(ctx: &RenderCtx, tile: &[f32], w: usize, h: usize, pad: usize, bounds: TileBounds) -> Option<Vec<f32>> {
     let a = &ctx.appearance;
-    if zoom_detail_km_law(ctx.map_width_km, ctx.gw, a.zoom_detail_km, ctx.sea_level).is_none() || ctx.rock_detail.is_none() {
+    if zoom_detail_km_law(ctx.map_width_km, ctx.gw, a.zoom_detail_km, a.zoom_detail_hold, ctx.sea_level).is_none() || ctx.rock_detail.is_none() {
         return None;
     }
     let (pw, ph) = (w + 2 * pad, h + 2 * pad);
@@ -14288,14 +14324,15 @@ pub(crate) fn rock_styled_tile(ctx: &RenderCtx, tile: &[f32], pw: usize, ph: usi
 
 /// Ruling CI's kilometre law, as re-based by Ruling FG, for a world `gw` cells
 /// wide over `map_width_km` with sea level `sea`, at `strength`
-/// ([`TerrainAppearance::zoom_detail_km`]) -- or `None`, the reference
+/// ([`TerrainAppearance::zoom_detail_km`]), its amplitude held under `hold` limits
+/// ([`TerrainAppearance::zoom_detail_hold`], `0` for none) -- or `None`, the reference
 /// schedule, when the strength is not above zero or the width is absent or not
 /// a positive finite number. Shared by [`tile_amplify_opts`] and `info_tile.rs`
 /// (whose source carries a width but no `RenderCtx`), so the terrain tiles and
 /// the info views over them run one law. The excursion cap is
 /// `ZOOM_DETAIL_KM_CAP_FRAC` of the land's height range (`1 − sea`), the
 /// findings' *"≤ peak_m / 10"* in normalised height.
-pub fn zoom_detail_km_law(map_width_km: Option<f64>, gw: usize, strength: f64, sea: f64) -> Option<cartalith_terrain::amplify::KmZoomDetail> {
+pub fn zoom_detail_km_law(map_width_km: Option<f64>, gw: usize, strength: f64, hold: f64, sea: f64) -> Option<cartalith_terrain::amplify::KmZoomDetail> {
     use cartalith_terrain::amplify::{
         KmZoomDetail, ZOOM_DETAIL_KM_CAP_FRAC, ZOOM_DETAIL_KM_MAX_OCTAVES, ZOOM_DETAIL_KM_NYQUIST_MARGIN, ZOOM_DETAIL_KM_OCTAVE_GAIN, ZOOM_DETAIL_KM_RELIEF_FLOOR,
         ZOOM_DETAIL_KM_RELIEF_GAIN, km_amp_hold,
@@ -14316,6 +14353,7 @@ pub fn zoom_detail_km_law(map_width_km: Option<f64>, gw: usize, strength: f64, s
             // than a zero one (a zero cap is "none" to `soft_cap` anyway).
             cap: if sea < 1.0 { ZOOM_DETAIL_KM_CAP_FRAC * (1.0 - sea) } else { f64::INFINITY },
             amp_hold: km_amp_hold(cartalith_spatial::cell_km(w, gw)),
+            ask_caps: hold,
         }),
         _ => None,
     }
@@ -14389,6 +14427,15 @@ pub fn tile_shade_exag(exag: f64, bounds_w: f64, w: usize) -> f64 {
         return exag;
     }
     exag * ((w as f64 - 1.0) / bounds_w).max(1.0)
+}
+
+/// The tile's exaggeration for its middle band: `ex / ms^k`, `k` being [`TerrainAppearance::tile_meso_match`].
+///
+/// The band's height difference spans `ms` pixels to each side where the macro band's spans one, so at `k = 1` both read the
+/// slope per pixel, as `shadeFactor2`'s own "/s" does on the main map (v2.10, 7684). `k = 0` returns `ex` by the branch, the
+/// reference's undivided tile. Must be given the `ms` the stencil really uses.
+pub(crate) fn tile_meso_exag(ex: f64, ms: usize, k: f64) -> f64 {
+    if k > 0.0 { ex / (ms as f64).powf(k) } else { ex }
 }
 
 /// `renderBiomeTileRGBA(tile, W, H, bounds)` (reference HTML 11668-11779) —
@@ -14646,6 +14693,7 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
     let cy = bounds.h / (h.max(2) - 1) as f64;
     // `ms = Math.max(2, (Math.min(W,H)/64)|0)` (11672). `|0` truncates.
     let ms = ((w.min(h) as f64 / MESO_STEP_DIV).trunc() as usize).max(2);
+    let ex_m = tile_meso_exag(ex, ms, a.tile_meso_match);
     let denom = if (1.0 - sl) > 0.0 { 1.0 - sl } else { 1.0 };
 
     // ---- the per-tile prologue (11673-11710) --------------------------------
@@ -14803,7 +14851,7 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
     // Whether this tile's heights carry the kilometre zoom-detail law -- the
     // same test `tile_amplify_opts` makes -- which decides the slope the
     // materials read below and whether the sub-cell relief becomes tone.
-    let km_tile = zoom_detail_km_law(ctx.map_width_km, gw, a.zoom_detail_km, ctx.sea_level).is_some();
+    let km_tile = zoom_detail_km_law(ctx.map_width_km, gw, a.zoom_detail_km, a.zoom_detail_hold, ctx.sea_level).is_some();
     let mut rgb = vec![0u8; w * h * 3];
     // Per-tile grade influence, sampled from the grid's. Built only when the
     // grid's exists, so the flat-grade fast path in `apply_color_grade` is
@@ -14902,10 +14950,10 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
                         None => t,
                     };
 
-                    // Meso shade at the `ms` step. **No `/ ms`** — see
-                    // departure 2 in the section comment; that normaliser is
-                    // `shadeFactor2`'s, and the reference's tile does not
-                    // carry it.
+                    // Meso shade at the `ms` step. **No `/ ms` while
+                    // `tile_meso_match` is 0** — see departure 2 in the
+                    // section comment; that normaliser is `shadeFactor2`'s,
+                    // and the reference's tile does not carry it.
                     let l2 = tile[ro + if xp >= ms { xp - ms } else { xp }] as f64;
                     // `x + ms < w`, not `x < w - ms`: the reference's `usize`
                     // is a double and `W - ms` is simply negative on a tile
@@ -14917,7 +14965,7 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
                     let r2 = tile[ro + if xp + ms < pw { xp + ms } else { xp }] as f64;
                     let u2 = tile[(if yp >= ms { yp - ms } else { yp }) * pw + xp] as f64;
                     let d2 = tile[(if yp + ms < ph { yp + ms } else { yp }) * pw + xp] as f64;
-                    let (mut mx, mut my, mut mz) = (-(r2 - l2) * ex, -(d2 - u2) * ex, 1.0f64);
+                    let (mut mx, mut my, mut mz) = (-(r2 - l2) * ex_m, -(d2 - u2) * ex_m, 1.0f64);
                     let iml = 1.0 / cartalith_jsmath::js_hypot3(mx, my, mz);
                     mx *= iml;
                     my *= iml;
@@ -16834,7 +16882,7 @@ mod planet_look_tests {
     #[test]
     fn the_relief_floor_is_per_cell_on_every_map() {
         for km in [150.0, 800.0, 3200.0, 40_075.0] {
-            assert_eq!(zoom_detail_km_law(Some(km), 2048, 2.0, 0.42).unwrap().relief_floor, 0.00153, "{km} km");
+            assert_eq!(zoom_detail_km_law(Some(km), 2048, 2.0, 0.0, 0.42).unwrap().relief_floor, 0.00153, "{km} km");
         }
     }
 

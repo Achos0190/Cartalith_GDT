@@ -34,8 +34,8 @@
 //     (light(sun_3d) / light(sun_map))^relight_k
 //   where `light` is the 2D tile's own light (`render.rs::land_color` over
 //   `render_biome_tile_rgba_water`'s normals): the macro normal (2-pixel
-//   difference) and the meso one (`ms`-pixel, no `/ ms`), both times
-//   `tile_shade_exag`, weighted by the level's scaled band weights
+//   difference) and the meso one (`ms`-pixel, divided by `ms^meso_match`,
+//   so not at all at the shipped 0), both times `tile_shade_exag`, weighted by the level's scaled band weights
 //   (`scaled_detail_weights`), through `relief_ambient + relief_gain *
 //   shade^0.85` and Ruling CU's contrast. The normals come from each tile's
 //   shading heights `hgt` (the heights its colour was lit from, rock-styled
@@ -86,6 +86,8 @@ uniform vec3 sun_3d = vec3(0.0, 0.0, 1.0);
 // (`WorldGen.get_appearance`): every term of the 2D tile's light that a sun
 // direction changes.
 uniform float shade_ex = 3.4;
+// `TerrainAppearance::tile_meso_match`: how far the meso gradient is divided by its step (`render.rs::tile_meso_exag`).
+uniform float meso_match = 0.0;
 uniform float l_amb = 0.34;
 uniform float l_gain = 1.16;
 uniform float l_contrast = 0.0;
@@ -293,7 +295,7 @@ float hgt_px(vec2 px, float layer) {
 // frame (x east, y south, z up), with a stencil reach of `r` texels:
 // `render_biome_tile_rgba_water`'s `(-(r - l) * ex, -(d - u) * ex, 1)`, where
 // `r - l` spans `2r` texels and is NOT divided by `r` (the 2D meso normal's
-// own "no `/ ms`"), and `ex` = `tile_shade_exag(exag, bounds_w, w)` =
+// own "no `/ ms`", except as far as `meso_match` says), and `ex` = `tile_shade_exag(exag, bounds_w, w)` =
 // `shade_ex * max(1, px per cell)`. r = 1 is the macro normal, r = `ms` the
 // meso one. Since 2026-12-15 the stencil reaches `hgt_pad` texels past the tile
 // edge into the neighbour's ground (the tile's halo), so it stays centred and
@@ -308,7 +310,8 @@ vec3 normal_at(vec2 u, int m, vec4 inst, vec4 bits, float jlev, float r) {
 	vec2 p1 = min(p + r, lim + hgt_pad);
 	float gx = (hgt_px(vec2(p1.x, p.y), layer) - hgt_px(vec2(p0.x, p.y), layer)) * 2.0 * r / max(p1.x - p0.x, 1e-6);
 	float gy = (hgt_px(vec2(p.x, p1.y), layer) - hgt_px(vec2(p.x, p0.y), layer)) * 2.0 * r / max(p1.y - p0.y, 1e-6);
-	float ex = shade_ex * max(1.0, px_per_cell0 * exp2(jlev));
+	// `r` is 1 for the macro normal, where the division is 1: only the meso one moves.
+	float ex = shade_ex * max(1.0, px_per_cell0 * exp2(jlev)) / pow(r, meso_match);
 	return normalize(vec3(-gx * ex, -gy * ex, 1.0));
 }
 

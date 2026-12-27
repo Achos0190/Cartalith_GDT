@@ -1,0 +1,495 @@
+{
+ "dump": "",
+ "draw": "C:/cw/emb_run/fr",
+ "size": [
+  640,
+  416
+ ],
+ "ext": "png",
+ "worlds": [
+  {
+   "tag": "7103",
+   "seed": 7103,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.15,
+    0.9,
+    0.8,
+    0.3,
+    0.5
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    72,
+    60
+   ]
+  },
+  {
+   "tag": "7106",
+   "seed": 7106,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    14,
+    4
+   ]
+  },
+  {
+   "tag": "9601",
+   "seed": 9601,
+   "km": 350,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": [
+    74,
+    61
+   ]
+  },
+  {
+   "tag": "9701",
+   "seed": 9701,
+   "km": 250,
+   "planet": false,
+   "knobs": [
+    0.05,
+    1.0,
+    0.9,
+    0.8,
+    1.0
+   ],
+   "gw": 1024,
+   "ice": true,
+   "lat": [
+    74,
+    61
+   ]
+  },
+  {
+   "tag": "ord",
+   "seed": 810621,
+   "km": 800,
+   "planet": false,
+   "knobs": [
+    0.3,
+    0.5,
+    0.6,
+    0.6,
+    0.2
+   ],
+   "gw": 1024,
+   "ice": false,
+   "lat": []
+  },
+  {
+   "tag": "planet",
+   "seed": 810621,
+   "km": 40075,
+   "planet": true,
+   "knobs": [
+    0.3,
+    0.5,
+    0.6,
+    0.6,
+    0.2
+   ],
+   "gw": 2048,
+   "ice": false,
+   "lat": []
+  }
+ ],
+ "looks": [
+  "Natural Vibrant",
+  "Satellite relief"
+ ],
+ "views": {
+  "7103": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "raster",
+    0,
+    0,
+    1
+   ],
+   [
+    "mount4",
+    864.0,
+    216.0,
+    4
+   ],
+   [
+    "mount16",
+    864.0,
+    216.0,
+    16
+   ],
+   [
+    "mount64",
+    864.0,
+    216.0,
+    64
+   ],
+   [
+    "plain16",
+    192.0,
+    72.0,
+    16
+   ],
+   [
+    "coast16",
+    480.0,
+    120.0,
+    16
+   ]
+  ],
+  "7106": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "raster",
+    0,
+    0,
+    1
+   ],
+   [
+    "mount4",
+    504.0,
+    360.0,
+    4
+   ],
+   [
+    "mount16",
+    504.0,
+    360.0,
+    16
+   ],
+   [
+    "mount64",
+    504.0,
+    360.0,
+    64
+   ],
+   [
+    "plain16",
+    936.0,
+    168.0,
+    16
+   ],
+   [
+    "coast16",
+    336.0,
+    240.0,
+    16
+   ]
+  ],
+  "9601": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "raster",
+    0,
+    0,
+    1
+   ],
+   [
+    "mount4",
+    432.0,
+    216.0,
+    4
+   ],
+   [
+    "mount16",
+    432.0,
+    216.0,
+    16
+   ],
+   [
+    "mount64",
+    432.0,
+    216.0,
+    64
+   ],
+   [
+    "plain16",
+    288.0,
+    72.0,
+    16
+   ],
+   [
+    "coast16",
+    144.0,
+    312.0,
+    16
+   ]
+  ],
+  "9701": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "raster",
+    0,
+    0,
+    1
+   ],
+   [
+    "mount4",
+    576.0,
+    576.0,
+    4
+   ],
+   [
+    "mount16",
+    576.0,
+    576.0,
+    16
+   ],
+   [
+    "mount64",
+    576.0,
+    576.0,
+    64
+   ],
+   [
+    "plain16",
+    528.0,
+    504.0,
+    16
+   ],
+   [
+    "coast16",
+    768.0,
+    576.0,
+    16
+   ]
+  ],
+  "ord": [
+   [
+    "whole",
+    512.0,
+    327.5,
+    1
+   ],
+   [
+    "raster",
+    0,
+    0,
+    1
+   ],
+   [
+    "mount4",
+    720.0,
+    528.0,
+    4
+   ],
+   [
+    "mount16",
+    720.0,
+    528.0,
+    16
+   ],
+   [
+    "mount64",
+    720.0,
+    528.0,
+    64
+   ],
+   [
+    "plain16",
+    552.0,
+    504.0,
+    16
+   ],
+   [
+    "coast16",
+    744.0,
+    216.0,
+    16
+   ]
+  ],
+  "planet": [
+   [
+    "whole",
+    1024.0,
+    512.0,
+    1
+   ],
+   [
+    "raster",
+    0,
+    0,
+    1
+   ],
+   [
+    "mount4",
+    1080.0,
+    696.0,
+    4
+   ],
+   [
+    "mount16",
+    1080.0,
+    696.0,
+    16
+   ],
+   [
+    "mount64",
+    1080.0,
+    696.0,
+    64
+   ],
+   [
+    "plain16",
+    1824.0,
+    768.0,
+    16
+   ],
+   [
+    "coast16",
+    1632.0,
+    480.0,
+    16
+   ]
+  ]
+ },
+ "arms": [
+  {
+   "name": "today",
+   "set": {}
+  },
+  {
+   "name": "flat",
+   "set": {
+    "exag": 0,
+    "crest_strength": 0,
+    "curve_shade": 0,
+    "ao_strength": 0,
+    "emb_off": 12
+   }
+  },
+  {
+   "name": "no_macro",
+   "set": {
+    "emb_off": 1
+   }
+  },
+  {
+   "name": "no_meso",
+   "set": {
+    "emb_off": 2
+   }
+  },
+  {
+   "name": "no_grain",
+   "set": {
+    "emb_off": 4
+   }
+  },
+  {
+   "name": "no_tone",
+   "set": {
+    "emb_off": 8
+   }
+  },
+  {
+   "name": "no_fine",
+   "set": {
+    "emb_off": 16
+   }
+  },
+  {
+   "name": "no_valley",
+   "set": {
+    "emb_off": 32
+   }
+  },
+  {
+   "name": "no_crest",
+   "set": {
+    "crest_strength": 0
+   }
+  },
+  {
+   "name": "no_curve",
+   "set": {
+    "curve_shade": 0
+   }
+  },
+  {
+   "name": "no_ao",
+   "set": {
+    "ao_strength": 0
+   }
+  },
+  {
+   "name": "no_canopy",
+   "set": {
+    "canopy_texture": 0
+   }
+  },
+  {
+   "name": "no_localc",
+   "set": {
+    "local_contrast": 0
+   }
+  },
+  {
+   "name": "match",
+   "set": {
+    "tile_meso_match": 1.0
+   }
+  },
+  {
+   "name": "no_reliefc",
+   "set": {
+    "land_relief_contrast": 0
+   },
+   "looks": [
+    "Satellite relief"
+   ]
+  },
+  {
+   "name": "no_tonec",
+   "set": {
+    "land_tone_contrast": 0
+   },
+   "looks": [
+    "Satellite relief"
+   ]
+  }
+ ]
+}

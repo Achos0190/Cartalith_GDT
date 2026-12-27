@@ -416,7 +416,7 @@ func _ensure_world() -> bool:
 ## The look's tunables the 2D tile's light reads (`render.rs::land_color` and the tile renderer): the relight needs
 ## every one, so a missing one leaves it off.
 const LIGHT_KEYS := ["sun_az_deg", "sun_alt_deg", "exag", "relief_ambient", "relief_gain", "land_relief_contrast",
-	"detail_macro_weight", "detail_meso_weight", "detail_micro_weight", "detail_scale_strength"]
+	"detail_macro_weight", "detail_meso_weight", "detail_micro_weight", "detail_scale_strength", "tile_meso_match"]
 
 ## Reads the look's sun and light curve from the engine (`WorldGen.get_appearance`, the values the 2D tiles were
 ## shaded with) and passes them to the shader. A key the engine does not report leaves the sun unknown, and the
@@ -441,6 +441,7 @@ func _read_map_light() -> void:
 	_map_alt = float(a["sun_alt_deg"])
 	_map_sun_known = true
 	_mat.set_shader_parameter("shade_ex", float(a["exag"]))
+	_mat.set_shader_parameter("meso_match", float(a["tile_meso_match"]))
 	_mat.set_shader_parameter("l_amb", float(a["relief_ambient"]))
 	_mat.set_shader_parameter("l_gain", float(a["relief_gain"]))
 	_mat.set_shader_parameter("l_contrast", float(a["land_relief_contrast"]))
