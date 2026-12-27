@@ -232,6 +232,7 @@ use cartalith_terrain::{
 
 // `Math.round` (ties toward `+Infinity`), from `cartalith-jsmath`.
 use cartalith_jsmath::{js_exp, js_pow, js_round};
+use cartalith_terrain::hypsometry::{LandCurve, LandFit};
 
 use std::sync::Arc;
 
@@ -726,12 +727,12 @@ pub struct VolcanismParams {
     /// world has is `WorldState::volcanoes_aged`, never this. Temporary (Ruling LE).
     pub age_weathering: bool,
     /// **The young volcanoes come after the ice** (`REFACTOR_PLAN.md` C-7; owner Ruling LC items 11 and 35, CO-2): a scoria cone, stratocone
-    /// or shield under 10 000 years old (`volcano_age::FRESH_YEARS`) is lifted off the land before the rivers and the ice wear it, and laid on
-    /// what they left (`cartalith_terrain::young_cones`; stages K7 and K8). Older volcanoes, domes, maars and the supervolcano stay where they were in
+    /// or shield under 10 000 years old (`volcano_age::FRESH_YEARS`) is not on the land the rivers and the ice wear, and is laid on
+    /// what they left (`cartalith_terrain::young_cones`; stages K7 to K10). Older volcanoes, domes, maars and the supervolcano stay where they were in
     /// the order. No draw, row, mark or sea level moves.
     ///
-    /// Acts in the causal order (`causal_tail`) on a world with a volcano table (`geology_model`); inert elsewhere, and on the reference's
-    /// cone, which has no kind.
+    /// Acts in the causal order (`causal_tail`) on a world with a volcano table (`geology_model`); inert elsewhere, on the reference's
+    /// cone, which has no kind, and without `tect.orogen_relief`, whose hard top cuts summits off for good.
     ///
     /// **`false` here and in the app** until the owner has seen it (`REFACTOR_PLAN.md` D-2: a field only, no `PARAMS` row). Temporary (Ruling LE).
     pub young_after_ice: bool,
@@ -4050,8 +4051,9 @@ pub(crate) struct Substrate {
 /// substrate, on the ground under a causal belt before its envelope joins (study section 11.1, stage 3: "with today's
 /// arguments ... and no belt protection").
 ///
-/// `refit_free` is Ruling KQ (d)'s fit for a world its belts mostly protect; the old site decides it, because only it
-/// protects anything (with `protect` `None` it changes nothing, so the substrate's site passes `false`).
+/// `fit`: the field's own curve, or the one another field was levelled on (C-7's ground, [`stages::relief::ground_under_young`]). Its `refit_free`
+/// is Ruling KQ (d)'s fit for a world its belts mostly protect; the old site decides it, because only it
+/// protects anything (with `protect` `None` it changes nothing, so the substrate's site passes `false`). Returns the curve, `None` when no cell moved.
 ///
 /// `basin_ref` (Ruling LA (an); only the substrate's site passes one): the surface whose closed basins Ruling II's rule
 /// keeps, in `field`'s units (`hypsometry::remap_land_heights_on`): the ground with the belt's envelope joined, so a
@@ -4061,12 +4063,12 @@ pub(crate) struct Substrate {
 /// Must never run twice on one world (the old site is skipped where the substrate's site ran), or change a cell
 /// under `sea` (the remap's own rule).
 #[allow(clippy::too_many_arguments)] // the grid's three numbers and the remap's inputs; a struct for one private call pair is not worth a type.
-fn level_land(p: &WorldParams, field: &mut [f32], sea: f64, protect: Option<&[f32]>, refit_free: bool, basin_ref: Option<&[f32]>, gw: usize, gh: usize, world: bool) {
+fn level_land(p: &WorldParams, field: &mut [f32], sea: f64, protect: Option<&[f32]>, fit: LandFit, basin_ref: Option<&[f32]>, gw: usize, gh: usize, world: bool) -> Option<LandCurve> {
     if !p.hypsometry_earth {
-        return;
+        return None;
     }
     let basins = p.hypsometry_ii.then_some((cartalith_terrain::hypsometry::BasinGrid { gw, gh, wrap: world }, basin_ref));
-    cartalith_terrain::hypsometry::remap_land_heights_on(
+    cartalith_terrain::hypsometry::remap_land_heights_as(
         field,
         sea,
         p.peak_m,
@@ -4079,8 +4081,8 @@ fn level_land(p: &WorldParams, field: &mut [f32], sea: f64, protect: Option<&[f3
         // Ruling KI (`WorldParams::hypsometry_ki`): that share's lift through the knee in metres; `None` (the
         // switch off, or no Ruling IL share to bound) is Ruling IL's blend bit for bit, by control flow.
         (p.hypsometry_il && p.hypsometry_ki).then_some(cartalith_terrain::hypsometry::KI_LIFT_CAP_M),
-        refit_free,
-    );
+        fit,
+    )
 }
 
 /// The substrate's [`level_land`] basin reference, `joined` as passed, except that a test may ask for the ground's own
@@ -4537,9 +4539,10 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     let mut impact_field = vec![0f32; p.gw * p.gh];
     let mut volcano_trace = relief::volcanism(p, volc_count, &stress, &plate_id, &plates, &mut field, &mut volcanic_field);
     let crater_relief = relief::craters(p, &sea, belt_weight.as_deref(), &mut field, &mut impact_field);
+    let raw_land = relief::land_before_ceiling(p, &sea, volcano_trace.as_ref(), belt_weight.as_deref(), crater_relief.as_deref(), &field);
     let (world_top, early_sea) = relief::ceiling(p, &sea, &mut field);
     let sea_level = relief::settle_sea_level(p, &sea, early_sea, &field);
-    let mut land_at_remap =
+    let (mut land_at_remap, land_curve) =
         relief::remap_land(p, sea_level, sea.causal_sea, belt_weight, belt_rock.is_some(), &volcanic_field, crater_relief, &mut field);
     let (super_site, caldera_floors) = relief::old_volcano_kinds(
         p,
@@ -4553,6 +4556,9 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         &mut field,
         &mut volcanic_field,
     );
+    // The land the past meets: without the volcanoes younger than the ice (C-7).
+    let young_ground =
+        relief::ground_under_young(p, sea_level, early_sea, world_top, raw_land, land_curve, volcano_trace.as_ref(), super_site.as_ref(), &field);
 
     // S14 and S15: the rock under the settled relief.
     let (mut geology, volcanoes) = surface::geology_column(
@@ -4595,6 +4601,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         volcanic_field: &volcanic_field,
         super_site: super_site.as_ref(),
         caldera_floors: &caldera_floors,
+        young_ground: young_ground.as_ref(),
         base_raw: &base_raw,
     };
     let tail = if p.causal_tail { tails::tail_causal } else { tails::tail_reference };
@@ -5804,8 +5811,8 @@ mod tests {
     /// under 1 m) has its finished median within 30 m of the levelled ground's (432 m levelled, 429 m finished as built;
     /// 356 m finished with the old remap site run again, 2026-12-15. At CB-3's scale the bound was 80 m, with 546 / 527 /
     /// 358 m: CB-3b's ground stands lower, so the old site's second pass moves it less). MUTATIONS: `level_land(p, &mut ground, sea, None, false, gw, gh, world);` deleted in
-    /// `stages::substrate::causal_height` (a, c); `if p.hypsometry_earth && causal_sea.is_none() {` as `if p.hypsometry_earth {` in
-    /// `stages::relief::remap_land` (d); `let sea_level = if let Some(s) = early_sea {` as `let sea_level = if let Some(s) =
+    /// `stages::substrate::causal_height` (a, c); `p.hypsometry_earth && causal_sea.is_none()` as `p.hypsometry_earth` in
+    /// `stages::relief::levels_land` (d); `let sea_level = if let Some(s) = early_sea {` as `let sea_level = if let Some(s) =
     /// early_sea.or(sea.causal_sea) {` in `settle_sea_level`, and `Some(if p.world_structure.enabled {` as `Some(if let Some(s) = sea.causal_sea
     /// { s } else if p.world_structure.enabled {` in `ceiling` (b).
     #[test]

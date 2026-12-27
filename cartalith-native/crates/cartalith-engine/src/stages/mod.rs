@@ -132,6 +132,28 @@ pub(crate) struct GenState {
     pub(crate) volcanoes: Option<std::sync::Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
 }
 
+/// The land before the world's top squeezes it and what the stages up to S13 do to it from there, kept for [`relief::ground_under_young`] with
+/// `volc.young_after_ice` only: each holds a whole field (K9's product).
+pub(crate) struct RawLand {
+    /// The height field as S9 left it, its summits still over the top.
+    pub(crate) field: Vec<f32>,
+    /// The volcano table as S8 stamped it, before S13 rewrites its craters.
+    pub(crate) rows: Vec<cartalith_terrain::PlacedEdifice>,
+    /// What S12 levels the land by, where it levels it at all: S6's belt weight and S9's crater relief, each `None` as its stage gave it.
+    pub(crate) levelled: Option<LevelledBy>,
+}
+
+/// S6's belt weight and S9's crater relief ([`RawLand::levelled`]).
+pub(crate) type LevelledBy = (Option<Vec<f32>>, Option<Vec<f32>>);
+
+/// The ground under the cones that wait for the ice (K10's product; K7 bares it).
+pub(crate) struct YoungGround {
+    /// Their rows in the volcano table, oldest first ([`cartalith_terrain::young_cones::held_back`]).
+    pub(crate) rows: Vec<usize>,
+    /// Every cell the planned land has at another height than the ground, and by how much it stands over it, in units of height (under nothing where it lies lower).
+    pub(crate) lift: Vec<(usize, f64)>,
+}
+
 /// The cones that wait for the ice (K7's product; K8 lays them down): their rows in the volcano table, oldest first, and the cells whose top rock
 /// they are, each with that rock ([`cartalith_terrain::young_cones`]).
 pub(crate) struct YoungCones {
@@ -180,6 +202,8 @@ pub(crate) struct Settled<'a> {
     pub(crate) super_site: Option<&'a cartalith_terrain::volcano_kinds::SuperSite>,
     /// S13's caldera floors under the sea, each with its height before; empty without `collapse_below_sea`.
     pub(crate) caldera_floors: &'a [(usize, f32)],
+    /// K10's: the ground under the volcanoes younger than the ice; `None` without `volc.young_after_ice` in the causal order, and without such a volcano.
+    pub(crate) young_ground: Option<&'a YoungGround>,
     /// S4g's crust.
     pub(crate) base_raw: &'a [f32],
 }

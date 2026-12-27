@@ -169,7 +169,7 @@ pub(crate) fn tail_causal(
     // The progress marks stand outside the gate: a world without a carve passes them just the same.
     crate::progress::advance(crate::progress::EROSION);
     // The volcanoes younger than the ice had not erupted yet (C-7): off the land until it has gone.
-    let young = late::young_cones_off(p, s.world_top, s.super_site, s.volcanic_field, st.volcanoes.as_ref(), &mut st.geology, &mut st.field);
+    let young = late::young_cones_off(p, s.world_top, s.young_ground, s.volcanic_field, st.volcanoes.as_ref(), &mut st.geology, &mut st.field);
     // The long past: rivers and slopes wear the land under the first climate.
     if p.carve_rivers {
         carve::light_block(p, s, st);
