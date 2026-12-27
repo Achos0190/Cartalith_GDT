@@ -1,0 +1,2 @@
+== time4096 9601
+W|9601|time|4096 x 2621, 350 km: k10 [1706.1], k7 [16.2], k8 [1447.2], k9 [3.4] ms; the four [3173] ms; whole world off [56.2] s, on [59.3] s; 16 late cones, radii in cells [315, 315, 315, 293, 280, 195]
