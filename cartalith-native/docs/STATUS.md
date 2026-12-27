@@ -20,6 +20,10 @@
 - **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-5 of 3D-8 (its light, fog and picking; the Full-tier shadow is research only);
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
+  **Measured 2026-12-27, kernels only, no tile exists** (`evidence/ws-tile-timing-6t-2026-12-27/`; harness
+  `crates/cartalith-godot/examples/ws_tile_timing.rs`): one tile's base, refreshed solve, ice, breach, trace and carve on one
+  thread took 3.2 to 5.1 s (512) and 12.4 to 19.5 s (1,024) on the 6T, 2.7 to 3.2 times the busy PC's, with identical stage
+  digests on both; a pool of 8 ran a tile 2.4x (6T) and 3.1x (PC) faster.
 - **Build.** The latest build is **v.26.12.24-002** (`cartalith-native/godot-project/version.txt`), built 2026-12-24 (09:00 to 09:29) with
   Godot 4.8 in the worktree `C:/cw/c6b` on branch `build-2026-12-24b`: `f3581494b` (the live tree at `merge13`: the tick boxes at Generate, the Religions layer,
   the province lines, the New world repairs and the palette-flip repairs; 7 919 passed by the coordinator's report; not re-run for the build) plus the version commit
