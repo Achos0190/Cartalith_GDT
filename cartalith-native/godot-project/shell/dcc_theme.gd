@@ -302,11 +302,14 @@ const LIGHT := {
 	## one step below `panel` rather than four, which is the correct reading of
 	## a token whose whole job is "a shade back".
 	"panel_alt": Color("#eeece7"),
-	## No prototype counterpart, and in light it is already *equal* to the new
-	## `panel` -- the collapse the dark half only describes has in effect
-	## already happened here. Left as its own entry rather than aliased, so the
-	## two halves stay symmetrical and a future divergence has somewhere to go.
-	"raised": Color("#fbfaf7"),
+	## No prototype counterpart, and in light it is as good as the new `panel`
+	## -- the collapse the dark half only describes. **One 8-bit step of blue
+	## off it on purpose** (2026-12-27, a labelled judgement, invisible):
+	## `remap()` reads a colour, not the token behind it, so no two tokens of
+	## one palette may hold the same value, or a switch there and back hands the
+	## second one the first one's dark colour. `_themeflip_probe.gd` leg
+	## `collide` holds that.
+	"raised": Color("#fbfaf8"),
 	## `--ins`, **#e7e5e0 -> #eceae4**. Lighter, and in the same direction as
 	## the dark half's much larger move: an inset well is a step *toward* the
 	## panel in this design system, not away from it.
@@ -342,8 +345,9 @@ const LIGHT := {
 	## dark half for the whole correction.
 	"accent_wash_2": Color(0.643137, 0.396078, 0.058824, 0.16),
 	"accent_dim": Color("#7a6a4a"),  ## No prototype counterpart. Unchanged.
-	## No prototype counterpart. Unchanged; see the dark half.
-	"stale": Color("#7a6a4a"),
+	## No prototype counterpart; see the dark half. One 8-bit step of blue off
+	## `accent_dim`, for the reason `raised` gives above (2026-12-27).
+	"stale": Color("#7a6a4b"),
 	"stale_wash": Color("#e2d7bd"),
 	## `ENV:1818`'s `--block` and `--water`. These were the *dark* values until
 	## today -- `JOURNEY_PLANNER_SPEC.md` §10 listed light theme as unbuilt for

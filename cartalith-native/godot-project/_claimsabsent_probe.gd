@@ -139,7 +139,10 @@ func _ready() -> void:
 	add_child(app)
 	await get_tree().create_timer(1.0).timeout
 	var bridge: Node = app.bridge
-	bridge.generate({"seed": 9137, "width_km": 2400.0, "grid_w": 256, "grid_h": 192,
+	## A world in which a faction holds two provinces or more: since Ruling HR a province line is a seam between two provinces of
+	## ONE faction, so where every faction has one province (seed 9137 at 2400 km on 256 x 192, six of each) both province
+	## calls are rightly empty, and "no provinces, no overlay" below would hold of a world that never had one.
+	bridge.generate({"seed": 9137, "width_km": 800.0, "grid_w": 512, "grid_h": 384,
 		"archetype": "", "villages": true, "sea_level": 0.45})
 	while bridge.generating:
 		await get_tree().create_timer(0.25).timeout

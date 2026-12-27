@@ -2517,6 +2517,9 @@ pub struct LandmassQuality {
     pub comp: Vec<i32>,
     pub sizes: Vec<usize>,
     pub count: usize,
+    /// Whether the components were filled over the east-west edges (a world that wraps), so that one touching both edges
+    /// may be in one piece over the date line. [`civ_continents_with_styles`] places its centre by it.
+    pub world: bool,
 }
 
 /// `buildLandmassQuality` (reference HTML line 5970): per-cell quality of
@@ -2600,6 +2603,7 @@ pub fn build_landmass_quality(
             comp,
             sizes,
             count: 0,
+            world,
         };
     }
     let max_size = *sizes.iter().max().unwrap() as f64;
@@ -2629,6 +2633,7 @@ pub fn build_landmass_quality(
         *o = (0.65 * area_score[c] + 0.35 * (cap_mean[c] / best_cap)).clamp(0.0, 1.0) as f32;
     });
     LandmassQuality {
+        world,
         quality: out,
         comp,
         sizes,
@@ -2682,7 +2687,8 @@ pub struct Continent {
     pub min_y: usize,
     pub max_x: usize,
     pub max_y: usize,
-    /// Cell-space centroid, for focusing the camera.
+    /// Cell-space centroid, for the landmass's label and for focusing the camera. For a landmass over a wrapping world's
+    /// date line, its centre on its own land ([`date_line_centre`]).
     pub cx: f64,
     pub cy: f64,
     /// The faction that holds the most cells here, or `0` for unclaimed.
@@ -2825,6 +2831,16 @@ pub fn civ_continents_with_styles(
     let _ = gh;
 
     let mut order: Vec<usize> = (0..lq.count).filter(|&c| acc[c].cells >= min_cells.max(1)).collect();
+    // A landmass over the date line has columns at both edges, and the plain mean of them lies between its two ends,
+    // often on open sea. Only a world that wraps has one.
+    let over_the_line: BTreeMap<usize, (f64, f64)> = order
+        .iter()
+        .filter(|&&c| lq.world && acc[c].min_x == 0 && acc[c].max_x + 1 == gw)
+        .map(|&c| {
+            let cells: Vec<usize> = (0..lq.comp.len()).filter(|&i| lq.comp[i] == c as i32).collect();
+            (c, date_line_centre(&cells, gw))
+        })
+        .collect();
     // Rank by area, largest first; ties broken by the component index so the
     // ordering is total and reproducible rather than sort-stability-dependent.
     order.sort_by(|&a, &b| acc[b].cells.cmp(&acc[a].cells).then(a.cmp(&b)));
@@ -2872,12 +2888,36 @@ pub fn civ_continents_with_styles(
                 min_y: a.min_y,
                 max_x: a.max_x,
                 max_y: a.max_y,
-                cx: a.sx / a.cells as f64,
-                cy: a.sy / a.cells as f64,
+                cx: over_the_line.get(&c).map_or(a.sx / a.cells as f64, |at| at.0),
+                cy: over_the_line.get(&c).map_or(a.sy / a.cells as f64, |at| at.1),
                 faction,
             }
         })
         .collect()
+}
+
+/// Where a landmass that reaches both edges of a wrapping world is centred: the mean of its cells with the columns
+/// turned so that it is in one piece ([`labels::seam_shift`]; a landmass that goes all round the world has no such turn
+/// and keeps the plain mean), and, when that falls off the land, its own cell nearest to it, measured the short way round
+/// (ties to the lower cell index). `cells` are its cell indices on a grid `gw` wide, ascending, never empty. The column is
+/// never past the last one (`gw - 1`, under a cell's shift): consumers round it to a cell, and the label, half a cell
+/// further east, stays on the map.
+fn date_line_centre(cells: &[usize], gw: usize) -> (f64, f64) {
+    let shift = labels::seam_shift(cells, gw);
+    let n = cells.len() as f64;
+    let (sx, sy) = cells.iter().fold((0.0, 0.0), |(x, y), &i| (x + ((i % gw + shift) % gw) as f64, y + (i / gw) as f64));
+    let (mut cx, mut cy) = ((sx / n - shift as f64).rem_euclid(gw as f64).min((gw - 1) as f64), sy / n);
+    if cells.binary_search(&(cy.round() as usize * gw + cx.round() as usize)).is_err() {
+        let far = |i: usize| {
+            let dx = ((i % gw) as f64 - cx).abs();
+            let dx = dx.min(gw as f64 - dx);
+            dx * dx + ((i / gw) as f64 - cy).powi(2)
+        };
+        if let Some(i) = cells.iter().copied().min_by(|&a, &b| far(a).total_cmp(&far(b))) {
+            (cx, cy) = ((i % gw) as f64, (i / gw) as f64);
+        }
+    }
+    (cx, cy)
 }
 
 /// `jfaDist` (reference HTML line 7444): Jump Flooding Algorithm (Rong &
@@ -22506,6 +22546,91 @@ mod tests {
         land(7, 0, 9, 2); // 3x3 = 9 cells
         land(10, 6, 11, 6); // 2x1 = 2 cells, an islet
         (field, gw, gh)
+    }
+
+    /// Land (1.0) and sea (0.0) on a 20 x 8 grid, land at `(row, columns)`; the continents of it, largest first.
+    fn lands(at: &[(usize, std::ops::Range<usize>)], world: bool) -> (Vec<Continent>, LandmassQuality) {
+        let mut f = vec![0.0f32; 160];
+        at.iter().for_each(|(y, xs)| xs.clone().for_each(|x| f[y * 20 + x] = 1.0));
+        let lq = build_landmass_quality(&f, None, 20, 8, 0.5, world);
+        (civ_continents(&lq, 20, 8, 1, None), lq)
+    }
+
+    /// Protects: a landmass over a wrapping world's date line is centred on its own land, on the side it is mostly on; on
+    /// a region the same cells are two landmasses, each at its plain mean. Land: columns 16..20 and 0..2 of row 3, so the
+    /// centre is column 18.5. MUTATION: the plain mean is column 12.3, open sea; `lq.world` ignored moves the region's.
+    #[test]
+    fn a_landmass_over_the_date_line_is_centred_on_its_land() {
+        let at = [(3, 16..20), (3, 0..2)];
+        let (c, _) = lands(&at, true);
+        assert_eq!((c.len(), c[0].cx, c[0].cy), (1, 18.5, 3.0));
+        let (c, _) = lands(&at, false);
+        assert_eq!(c.iter().map(|c| c.cx).collect::<Vec<_>>(), [17.5, 0.5]);
+    }
+
+    /// Protects: a centre at the line is a column of the map: between the last column and column 0 it is held at the last,
+    /// so that rounding it gives a cell and the label stays on the map. MUTATION: `min(gw - 1)` dropped gives 19.5.
+    #[test]
+    fn a_centre_at_the_line_stays_on_the_map() {
+        let (c, _) = lands(&[(3, 19..20), (3, 0..2)], true);
+        assert_eq!(c[0].cx, 0.0);
+        let (c, _) = lands(&[(3, 18..20), (3, 0..1)], true);
+        assert_eq!(c[0].cx, 19.0);
+        // Columns 19 and 0: the centre 19.5 is held at 19.
+        let (c, _) = lands(&[(3, 19..20), (3, 0..1)], true);
+        assert_eq!(c[0].cx, 19.0);
+    }
+
+    /// Protects: a centre off its land (a horseshoe over the line) moves to the nearest of its own cells, the short way
+    /// round, the lower cell index of equals. MUTATION: the distance measured the long way takes column 19 over column 0.
+    #[test]
+    fn a_horseshoe_over_the_line_is_labelled_on_an_arm() {
+        // A U: a floor along row 6 from column 16 to column 3, arms up columns 16 and 3.
+        let mut at = vec![(6, 16..20), (6, 0..4)];
+        for y in 0..6 {
+            at.push((y, 16..17));
+            at.push((y, 3..4));
+        }
+        let (c, _) = lands(&at, true);
+        // The middle is column 19.5 (held at 19), row 4.2: an arm is over 3 columns off, the floor under 2 rows.
+        assert_eq!((c.len(), c[0].cx, c[0].cy), (1, 19.0, 6.0));
+    }
+
+    /// Protects: the nearest of the land's own cells is found the short way round: from a centre at column 0.25 the cell
+    /// at column 19 is 1.25 off. MUTATION: the difference of columns unwrapped takes (0, 0).
+    #[test]
+    fn the_nearest_land_is_measured_round_the_world() {
+        let cells = [0, 1, 3 * 20 + 19, 6 * 20 + 1];
+        assert_eq!(date_line_centre(&cells, 20), (19.0, 3.0));
+    }
+
+    /// Protects: a landmass at one edge only keeps its plain mean; one that goes all round the world keeps it where it is
+    /// on land (no turn makes it one piece), and moves onto its land where it is not. MUTATION: a turn of an all-round
+    /// landmass; the nearest-cell step left out.
+    #[test]
+    fn a_landmass_not_over_the_line_keeps_its_plain_mean() {
+        let (c, _) = lands(&[(3, 0..6)], true);
+        assert_eq!((c[0].cx, c[0].cy), (2.5, 3.0));
+        let (c, _) = lands(&[(3, 0..20)], true);
+        assert_eq!((c[0].cx, c[0].cy), (9.5, 3.0));
+        // A U at one edge only, west and east: its mean is sea and stays.
+        for x in [0, 14] {
+            let mut u = vec![(6, x..x + 6)];
+            u.extend((1..6).flat_map(|y| [(y, x..x + 1), (y, x + 5..x + 6)]));
+            let (c, _) = lands(&u, true);
+            assert_eq!((c.len(), c[0].cx, c[0].cy), (1, x as f64 + 2.5, 66.0 / 16.0));
+        }
+        // A region's landmass reaching both edges (a floor the width of the map, arms at both ends): its mean is sea and
+        // stays. MUTATION: `lq.world` ignored puts it on the floor.
+        let mut wide = vec![(6, 0..20)];
+        wide.extend((1..6).flat_map(|y| [(y, 0..1), (y, 19..20)]));
+        let (c, _) = lands(&wide, false);
+        assert_eq!((c.len(), c[0].cx, c[0].cy), (1, 9.5, 5.0));
+        // A full row 0 with a tail down column 0: the mean, (7.04, 1.04), is sea.
+        let mut at = vec![(0, 0..20)];
+        at.extend((1..8).map(|y| (y, 0..1)));
+        let (c, _) = lands(&at, true);
+        assert_eq!((c.len(), c[0].cx, c[0].cy), (1, 7.0, 0.0));
     }
 
     /// Protects: continents are ranked by cell count with 1-based ids, carry the

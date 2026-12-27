@@ -1062,12 +1062,15 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 2771 + 11: R1.5 FX-08a (as `regen_keep.rs`).
     // +14: R1.5 OG-11d (as `label_bridge/lake.rs`).
     // +23: R1.5 OG-11d (as `label_bridge/lake.rs`).
-    ("label_bridge.rs", 2819),
+    // +10: R1.5 date-line names (REFACTOR_PLAN.md), the sides of a river over the line (as `label_bridge/lake.rs`).
+    ("label_bridge.rs", 2829),
     ("label_bridge/auto.rs", 2),
     ("label_bridge/generate.rs", 154),
     // R1.5 OG-11d (REFACTOR_PLAN.md): the edits of generated lake labels follow their lake; they act on `LabelBridge`, which is here.
     // 725 + 27: R1.5 small-a, the test of the Reset of a lake label that deletes the older edit of the same spot.
-    ("label_bridge/lake.rs", 752),
+    // 752 + 400: R1.5 date-line names, ranges, rivers and landmass labels settled by the lake mechanism, which is here,
+    // and their tests (two thirds of the lines).
+    ("label_bridge/lake.rs", 1152),
     ("label_bridge/line.rs", 13),
     ("label_bridge/manager.rs", 15),
     ("label_bridge/pick.rs", 2),
@@ -1100,7 +1103,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("lod_worker.rs", 3915),
     ("measure_bridge.rs", 1185),
     // 587 + 2: R1.5 FX-08a (as `regen_keep.rs`).
-    ("name_style_bridge.rs", 589),
+    // 589 + 59: R1.5 date-line names, one name for the sides of a river or a range (`join_chains`, `share_range_names`)
+    // and their tests; they stand beside the naming they share.
+    ("name_style_bridge.rs", 648),
     ("ops_bridge.rs", 106),
     ("pack.rs", 1539),
     ("paint_bridge.rs", 2411),

@@ -1,7 +1,8 @@
 extends "res://_window_margin_verify_probe.gd"
 ## How New world looks and behaves (owner, 2026-12-24: numbers near-white on a pale field, the seed below the fold at a UI scale of
 ## 125 or 150 %, Tab from Width jumping to Factions, texts cut off). Windowed, scratch APPDATA, window lock:
-##   --path . --resolution WxH res://_nwlook_probe.tscn -- --wleg fold|tab|texts|ink [--ui 1.5] [--light] [--shots <dir>] [--force-touch]
+##   --path . --resolution WxH res://_nwlook_probe.tscn -- --wleg fit|fold|tab|texts|ink|restack [--ui 1.5] [--light 1] [--shots <dir>] [--force-touch]
+##   (restack: a window that changes size after opening, from `--resolution` to `--to`; run at 1180x720 --ui 1.5 --force-touch.)
 ## `RESULT` line = the result; no `RESULT` line = no result. The legs are asserted by literal values and by what the window shows.
 
 var _shots_dir := _arg("--shots")
@@ -42,7 +43,8 @@ func _open() -> Window:
 ## The seed row and the history lie in sight, or the preview is already at its least height and only then scrolls.
 func _w_fold() -> void:
 	var d := await _open()
-	var scroll: ScrollContainer = d._left_scroll
+	## The scroller the seed stands in: the preview column's own, or the settings' where the two columns are one.
+	var scroll: ScrollContainer = d._left_scroll if d._left_col.get_parent() == d._left_scroll else d._outer_scroll
 	var bar := scroll.get_v_scroll_bar()
 	var stage: Control = d._preview_stage
 	var clip := scroll.get_global_rect()
@@ -50,7 +52,7 @@ func _w_fold() -> void:
 	var scrolls := bar.max_value > bar.page + 1.0
 	print("MEAS fold dialog %s left scroller %s stage %s seed %s page %.0f of %.0f" % [d.size, scroll.size, stage.size, seed_r, bar.page, bar.max_value])
 	_ok("the seed row lies in sight on opening", clip.grow(1).encloses(seed_r) or (scrolls and stage.custom_minimum_size.y <= 150.5 and false), "seed %s in %s" % [seed_r, clip])
-	_ok("the left column scrolls only when the preview is at its least", not scrolls or stage.custom_minimum_size.y <= 150.5, "stage min %.0f" % stage.custom_minimum_size.y)
+	_ok("the seed's column scrolls only when the preview is at its least", not scrolls or stage.custom_minimum_size.y <= 150.5, "stage min %.0f" % stage.custom_minimum_size.y)
 	_ok("CONTROL: the preview is drawn", stage.size.y >= 150.0, "%s" % stage.size)
 	await _shot("fold")
 
@@ -72,6 +74,12 @@ func _who(c: Control) -> String:
 ## order (a new stop or a lost one is a change of that decision) and that `follow_focus` keeps each stop in sight.
 func _w_tab() -> void:
 	var d := await _open()
+	## On the touch forms a number field takes focus only once it is tapped (`DccWidgets.touch_focus_field`, so a swipe
+	## scrolls instead), so there is no Tab order to walk. What is held there is that parking.
+	if DccTheme.is_touch():
+		_ok("a number field takes no focus until it is tapped", d.seed_input.get_line_edit().focus_mode == Control.FOCUS_NONE
+			and d.width_input.get_line_edit().focus_mode == Control.FOCUS_NONE)
+		return
 	var order := []
 	d.seed_input.get_line_edit().grab_focus()
 	await _frames(3)
@@ -350,32 +358,104 @@ func _w_arrows2() -> void:
 
 ## Whatever the screen gives (a tablet at UI 125 and 150 %, 853 units wide at 150), the window's content fits it: no control of the
 ## window lies beyond its width, the right column's fields are reachable, nothing scrolls sideways. One archetype, both extents.
+## **Every field is inside the window and reads in full** (2026-12-27: on a tablet at a UI scale of 200 %, 1180 x 720, the content needed 748
+## units in a 590 window and the Width row lay outside; on a 393 wide phone the content was laid 400 wide). Region and World, More
+## options shut and open, the longest seed and width in the boxes. Each field is scrolled to the way a user would, then has to lie
+## inside the window and inside every scroller that clips it. Nothing is excused on a phone.
 func _w_fit() -> void:
 	var d := await _open()
 	var bad := 0
-	for ext in [0, 1]:
-		d._on_extent_chip(ext)
+	var states := [[0, false], [1, false], [1, true], [0, true]]
+	for st in states:
+		d._on_extent_chip(st[0])
+		if not d._phone: d.set_more_open(st[1])
 		await _frames(10)
-		var found := PackedStringArray(_faults(d))
-		var wide := d.size.x / maxf(d.content_scale_factor, 0.01)
-		## The phone's content column is laid 7 px wider than its 393 px window at every UI scale (measured 2026-12-24, not new here; the
-		## card inside it fits, the window's content minimum is 392): its bounds are not read, its faults and sideways scrollers are.
-		for c in ([] if d._phone else d.find_children("*", "Control", true, false)):
-			if not c.is_visible_in_tree() or c.size.x < 4.0 or c is ScrollBar: continue
-			var r: Rect2 = c.get_global_rect()
-			if r.end.x > wide + 1.0 or r.position.x < -1.0:
-				found.append("%s %s lies at x %.0f to %.0f in a window %.0f wide" % [c.get_class(), str(c.get_path()).trim_prefix(str(d.get_path())), r.position.x, r.end.x, wide])
-				break
-		for sc in d.find_children("*", "ScrollContainer", true, false):
-			if sc.is_visible_in_tree() and (sc as ScrollContainer).get_h_scroll_bar().visible and (sc as ScrollContainer).get_h_scroll_bar().max_value > (sc as ScrollContainer).get_h_scroll_bar().page + 1.0:
-				found.append("%s scrolls sideways" % sc.name)
-		var w: Control = d.width_input
-		## On the phone the card scrolls: Width is reached by the scroller, so only the sideways bounds count there.
-		if not d._phone and not Rect2(Vector2.ZERO, Vector2(wide, d.size.y)).encloses(w.get_global_rect()): found.append("Width lies outside the window: %s" % w.get_global_rect())
-		print("MEAS fit extent %d: scale %.3f window %s, left %s, content needs %s" % [ext, d.content_scale_factor, d.size, d._left_col.custom_minimum_size.x if d._left_col != null else -1.0, d.get_contents_minimum_size() * d.content_scale_factor])
+		d.seed_input.value = 2000000000
+		d.width_input.value = 40075
+		await _frames(10)
+		var found := await _within(d)
+		print("MEAS fit extent %d more %s: scale %.3f screen %s window %s at %s, left %s, content needs %s" % [st[0], st[1], d.content_scale_factor, get_viewport().get_visible_rect().size, d.size, d.position, d._left_col.custom_minimum_size.x if d._left_col != null else -1.0, d.get_contents_minimum_size() * d.content_scale_factor])
 		if not found.is_empty():
 			bad += 1
-			print("FIT extent %d: %s" % [ext, " ; ".join(found).substr(0, 500)])
-	_ok("the New world window's content fits the width the screen gives", bad == 0, "%d" % bad)
-	await _shot("fit")
+			print("FIT extent %d more %s: %s" % [st[0], st[1], " ; ".join(found).substr(0, 700)])
+		await _shot("fit_%d_%d" % [st[0], int(st[1])])
+	_ok("every field of New world is inside the window and reads in full", bad == 0, "%d of %d states" % [bad, states.size()])
 
+
+## A main window that changes size between openings: two columns, one where two do not fit, two again (2026-12-27,
+## `new_world_dialog.gd::_set_stacked`). Start it wide: `--ui 1.5 --force-touch` at 1180x720; `--to WxH` is the narrow size.
+func _w_restack() -> void:
+	var to := _arg("--to", "1060x720").split("x")
+	var first := get_window().size
+	var want := [false, true, false]
+	var sizes := [first, Vector2i(int(to[0]), int(to[1])), first]
+	for i in 3:
+		get_window().size = sizes[i]
+		await _frames(12)
+		app.open_new_world()
+		await _frames(30)
+		## Asked for each time: a change of window size may rebuild the dialog (MS-1's live re-classification).
+		var d := _dlg()
+		var stacked: bool = d._left_col.get_parent() == d._body
+		var found := await _within(d)
+		print("MEAS restack %d main %s units %s window %s left %s stacked %s" % [i, get_window().size, get_viewport().get_visible_rect().size, d.size, d._left_col.custom_minimum_size.x, stacked])
+		_ok("opening %d is %s" % [i, "one column" if want[i] else "two columns"], stacked == want[i] and d._left_scroll.visible == not want[i])
+		## In two columns the preview heads its column; in one the seed row stands above it.
+		var preview_at: int = d._preview_frame.get_index()
+		_ok("opening %d: the preview is where the form has it" % i, preview_at == 0 if not want[i] else preview_at > 0, str(preview_at))
+		_ok("opening %d: every field inside and in full" % i, found.is_empty(), " ; ".join(found).substr(0, 500))
+		await _shot("restack%d" % i)
+		d.hide()
+		await _frames(8)
+
+
+## The faults of the open dialog's layout, as words; empty when nothing is.
+func _within(d: Window) -> PackedStringArray:
+	var found := PackedStringArray(_faults(d))
+	var csf := maxf(d.content_scale_factor, 0.01)
+	var win := Rect2(Vector2.ZERO, Vector2(d.size) / csf)
+	var screen := get_viewport().get_visible_rect().size
+	if d.is_embedded() and (d.position.x < -1 or d.position.y < -1 or d.position.x + d.size.x > screen.x + 1 or d.position.y + d.size.y > screen.y + 1):
+		found.append("window %s at %s leaves the screen %s" % [d.size, d.position, screen])
+	for sc in d.find_children("*", "ScrollContainer", true, false):
+		var hb: ScrollBar = (sc as ScrollContainer).get_h_scroll_bar()
+		if sc.is_visible_in_tree() and hb.max_value > hb.page + 1.0: found.append("%s is %.0f wide for %.0f" % [sc.name, hb.max_value, hb.page])
+	## Nothing at all is laid past the window's sides, containers included (a container wider than the window draws its frame
+	## and its right padding off it). A scroller's own content is judged by the scroller above.
+	for c in d.find_children("*", "Control", true, false):
+		if not c.is_visible_in_tree() or c.size.x < 4.0 or c is ScrollBar: continue
+		var rr: Rect2 = c.get_global_rect()
+		if rr.position.x < -1.0 or rr.end.x > win.size.x + 1.0:
+			found.append("%s %s lies at x %.0f to %.0f in a window %.0f wide" % [c.get_class(), str(c.get_path()).trim_prefix(str(d.get_path())).right(60), rr.position.x, rr.end.x, win.size.x])
+			break
+	var fields: Array = []
+	for c in d.find_children("*", "Control", true, false):
+		if c.is_visible_in_tree() and c.size.x >= 4.0 and (c is SpinBox or c is BaseButton or c is Slider or c is Label): fields.append(c)
+	var n := 0
+	for c: Control in fields:
+		var up := c.get_parent()
+		while up != null and up != d:
+			if up is ScrollContainer and (up as Control).is_visible_in_tree(): (up as ScrollContainer).ensure_control_visible(c)
+			up = up.get_parent()
+		await get_tree().process_frame
+		var r := c.get_global_rect()
+		var clip := win
+		up = c.get_parent()
+		while up != null and up != d:
+			if up is ScrollContainer: clip = clip.intersection((up as Control).get_global_rect())
+			up = up.get_parent()
+		var who := "%s '%s'" % [c.get_class(), (c.text if "text" in c else _who(c))]
+		if not clip.grow(1.0).encloses(r):
+			found.append("%s at %s is outside %s" % [who, r, clip])
+			continue
+		n += 1
+		if c is SpinBox:
+			var le: LineEdit = (c as SpinBox).get_line_edit()
+			var box := le.get_theme_stylebox("normal")
+			var room := le.size.x - box.get_margin(SIDE_LEFT) - box.get_margin(SIDE_RIGHT)
+			if le.right_icon != null: room -= le.right_icon.get_width()
+			if _tw(le, le.text) > room + 0.5: found.append("number '%s' needs %.0f of %.0f" % [le.text, _tw(le, le.text), room])
+	if n < 8: found.append("only %d fields looked at" % n)
+	for sc in d.find_children("*", "ScrollContainer", true, false):
+		(sc as ScrollContainer).scroll_vertical = 0
+	return found

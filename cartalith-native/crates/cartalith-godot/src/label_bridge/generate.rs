@@ -159,7 +159,8 @@ fn as_f64(d: &VarDictionary, key: &str) -> Option<f64> {
 impl WorldGen {
     /// Whether the lakes are counted over the date line (OG-11d): a planet's, unless it was opened from an older project
     /// ([`crate::label_bridge::LabelBridge::joined_lakes`]).
-    fn lakes_wrap(&self) -> bool {
+    /// The same holds for the ranges and rivers there (`range_names`, `river_names_joined`).
+    pub(crate) fn lakes_wrap(&self) -> bool {
         self.world && self.labels.as_ref().is_some_and(|b| b.joined_lakes)
     }
 
@@ -359,23 +360,30 @@ impl WorldGen {
         let at = self.settlement_points();
         // Ruling JI: the named major ranges (none with `labels_follow_lines` off), offered as landmark-class candidates;
         // their lines are kept for `follow_label_lines`.
-        let (ranges, range_lines): (Vec<_>, Vec<_>) = self.range_names().into_iter().unzip();
+        let (ranges, mut joined) = self.range_names();
+        let (ranges, range_lines): (Vec<_>, Vec<_>) = ranges.into_iter().unzip();
         let candidates = label_candidates(&self.label_world(water.as_deref(), lake_min_cells, &at, &ranges));
         // Ruling IF: each settlement's `tid`, in the order `label_candidates` read them, so the pins can find their names.
         let tids: Vec<i64> = self.civ.as_ref().map_or_else(Vec::new, |c| c.settlements.iter().map(|s| s.tid as i64).collect());
         let (gw, gh, wrap) = (self.gw.max(0) as usize, self.gh.max(0) as usize, self.lakes_wrap());
         let style = self.name_styles.resolved_default.clone();
+        // A landmass over the date line is labelled on its land now; an edit kept at its old place is found by its name.
+        // By its stored bounds, so that a saved world knows it too.
+        if let Some(civ) = self.civ.as_ref().filter(|_| self.world) {
+            joined.extend(crate::label_bridge::continents_across(&civ.continents, gw));
+        }
         let bridge = self.labels.as_mut().expect("checked above");
         bridge.remember_pins(&candidates, &tids);
         bridge.ranges = ranges.iter().zip(range_lines).map(|(r, line)| ((r.x, r.y), line)).collect();
-        bridge.note_lakes(&candidates, water, (gw, gh), wrap, style.as_ref());
+        bridge.note_lakes(&candidates, water, (gw, gh), wrap, style.as_ref(), &joined);
         bridge.settle_lakes();
         bridge.place(&candidates);
         // LM-5 (scope risk 4): a lock whose label this run no longer holds (renamed, its feature gone) is dropped and
         // counted, never left to pin a label that does not exist. River names are not lockable, so the run's own rows,
         // the pin names and the hand labels are every key a lock can name.
-        // A lake's lock is kept: it holds again when its lake, or its name style, is back (OG-11d).
-        let live: std::collections::HashSet<String> = bridge.manager_rows().into_iter().map(|r| r.key).chain(bridge.lake_locks()).collect();
+        // A lake's lock is kept: it holds again when its lake, or its name style, is back (OG-11d). So is one kept under a
+        // key a date-line label had before.
+        let live = bridge.lockable_keys();
         let locks_dropped = bridge.style.prune_locks(&live) as i64;
         let g = bridge.generated.as_ref().expect("placed above");
         let classes: Array<VarDictionary> = g.counts.iter().map(count_dict).collect();

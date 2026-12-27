@@ -144,6 +144,15 @@ pub(super) fn axis_line(cells: &[usize], gw: usize, weight: &dyn Fn(usize) -> f6
     Some(FollowLine { points: points.collect(), width: Some(width) })
 }
 
+/// The turn that puts a body which reaches over a wrapping world's date line in one piece: add it to each column, modulo
+/// `gw`. It brings the first column the body does not stand on to the east edge. `0` when it stands on every column (it
+/// goes all round the world, and no turn helps). `cells` are cell indices on a grid `gw` wide.
+pub(crate) fn seam_shift(cells: &[usize], gw: usize) -> usize {
+    let mut on = vec![false; gw];
+    cells.iter().for_each(|&i| on[i % gw] = true);
+    on.iter().position(|&taken| !taken).map_or(0, |free| gw - 1 - free)
+}
+
 /// The principal axis of a cell cloud on a `gw`-wide grid: `(mean x, mean y, long variance sum, short variance sum,
 /// long axis angle in radians)`, cell coordinates at the cell index (no half-cell offset). Shared by
 /// [`lake_axis_line`] and Ruling JI's `range_features` (which judges a range's elongation by it). `None` for fewer

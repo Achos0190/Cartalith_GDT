@@ -98,6 +98,7 @@ mod generate;
 
 /// OG-11d: the edits of generated lake labels stay with the lake they were given to, and a lake over the date line has one name.
 mod lake;
+pub(crate) use lake::{continents_across, Joined};
 
 /// The map context request's read-only pick (`label_pick_all`) —
 /// `label_bridge/pick.rs`, a child module for the same reason.
@@ -259,10 +260,17 @@ pub struct LabelBridge {
     /// older project, which keeps the lake names it had until then. Saved as `LabelsDoc::joined_lakes`. Means nothing on a
     /// region.
     pub joined_lakes: bool,
+    /// The sides of the rivers over the date line that have a line label ([`RiverJoin`]), filed with [`Self::rivers`] by
+    /// `river_label_lines` and settled with the lakes ([`lake`]). Never saved; empty on a region.
+    pub river_joins: Vec<RiverJoin>,
     /// OG-11d: the lakes of the last labelling run and which edit each of their labels shows ([`lake`]). Worked out, never
     /// saved; `None` before a run and when the run named no lakes.
     lakes: Option<lake::Lakes>,
 }
+
+/// One side of a river over the date line: its identity (`(head, mouth)`, as [`LabelBridge::rivers`]), its row under the
+/// river's one name, and the name it had by itself.
+pub type RiverJoin = ((u32, u32), MapLabel, String);
 
 /// One user edit over a generated label: the edited copy and whether it is hidden. See [`LabelBridge::overrides`].
 #[derive(Debug, Clone, PartialEq)]
@@ -313,6 +321,7 @@ impl LabelBridge {
             river_pts: Default::default(),
             style: Default::default(),
             joined_lakes: true,
+            river_joins: Vec::new(),
             lakes: None,
         }
     }
@@ -325,6 +334,7 @@ impl LabelBridge {
         self.lakes = None;
         self.pins.clear();
         self.rivers.clear();
+        self.river_joins.clear();
         self.ranges.clear();
         self.river_pts.clear();
     }
@@ -528,7 +538,7 @@ impl LabelBridge {
     pub fn river_names(&self) -> impl Iterator<Item = (String, &MapLabel, bool, bool)> {
         self.rivers.iter().map(|(_, base)| {
             let key = auto_key(base);
-            match self.overrides.get(&key) {
+            match self.edit_of(&key) {
                 Some(o) => (key, &o.label, o.hidden, true),
                 None => (key, base, false, false),
             }

@@ -1424,6 +1424,10 @@ pub struct River {
     pub head: u32,
     /// Cell index of the last point (the outlet).
     pub mouth: u32,
+    /// Which traced chain the run was cut from: runs with one value are the pieces of one river, cut where it crosses a
+    /// wrapping world's date line, in flow order (the last holds the mouth). On a world that does not wrap, every run has
+    /// its own. Identity across runs of one call only; never stored.
+    pub chain: u32,
 }
 
 /// Every river on the world, as [`River`] entities.
@@ -1465,7 +1469,13 @@ pub fn river_entities(
     if n == 0 || order.len() < n || recv.len() < n || flow.len() < n || fld.len() < n {
         return Vec::new();
     }
-    let polys = split_river_polylines(&trace_river_polylines(order, recv, w, h, min_order), w, None);
+    // Cut chain by chain, so each piece keeps the number of the chain it came from ([`River::chain`]); the pieces and
+    // their order are those of one cut over all chains.
+    let (polys, chains): (Vec<_>, Vec<u32>) = trace_river_polylines(order, recv, w, h, min_order)
+        .into_iter()
+        .zip(0u32..)
+        .flat_map(|(chain, k)| split_river_polylines(&[chain], w, None).into_iter().map(move |piece| (piece, k)))
+        .unzip();
     let lmax = channel_lmax(n);
 
     // Cell -> owning run, first writer wins (see the doc comment: trunks are
@@ -1521,6 +1531,7 @@ pub fn river_entities(
                 tributaries: 0,
                 head: head as u32,
                 mouth: mouth as u32,
+                chain: chains[ri],
             }
         })
         .collect();
@@ -3400,6 +3411,7 @@ mod tests {
             tributaries: 0,
             head: c(0),
             mouth: c(cells.len() - 1),
+            chain: 0,
         }
     }
 
@@ -3703,6 +3715,30 @@ mod tests {
         flow[mid] = 1000.0;
         let above = super::channel_disc(&fld, &flow, &order, w, h, false, thresh, 1.0, lmax, mid).unwrap();
         assert!(above.mag > 0.0 && above.amp > 0.45);
+    }
+
+    /// Protects: the pieces of a river cut at the date line share their `chain` and no other run does; on a region the
+    /// same cells are not cut. MUTATION: numbering the pieces instead of the chains gives the two pieces two numbers.
+    #[test]
+    fn the_pieces_of_a_river_over_the_date_line_share_a_chain() {
+        let (w, h) = (8usize, 4usize);
+        let (mut order, mut recv) = (vec![0i16; w * h], vec![-1i32; w * h]);
+        // Row 1 flows east from column 5 over the line to column 2; row 3 is a river of its own.
+        let course: Vec<usize> = [5, 6, 7, 0, 1, 2].map(|x| w + x).to_vec();
+        for pair in course.windows(2) {
+            recv[pair[0]] = pair[1] as i32;
+        }
+        for x in 1..4 {
+            recv[3 * w + x] = (3 * w + x + 1) as i32;
+        }
+        course.iter().copied().chain((1..5).map(|x| 3 * w + x)).for_each(|i| order[i] = 1);
+        let (flow, fld) = (vec![1.0f32; w * h], vec![0.5f32; w * h]);
+        let runs = super::river_entities(&order, &recv, &flow, &fld, w, h, 1, 1.0, 1.0, true);
+        assert_eq!(runs.len(), 3);
+        let at = |head: usize| runs.iter().find(|r| r.head as usize == head).unwrap().chain;
+        assert_eq!(at(w + 5), at(w), "the two sides of one river");
+        assert_ne!(at(w + 5), at(3 * w + 1), "another river");
+        assert_eq!(runs.iter().position(|r| r.head as usize == w + 5).unwrap() + 1, runs.iter().position(|r| r.head as usize == w).unwrap(), "the mouth's piece follows");
     }
 
     /// Protects: the entity itself, on a synthetic tree: three headwater arms and one

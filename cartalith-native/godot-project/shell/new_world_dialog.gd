@@ -417,6 +417,9 @@ var _preview_stage: PanelContainer
 ## Desktop and tablet: the left column and the scroller around it, which `_fit_preview_height()` reads. Null on a phone.
 var _left_col: VBoxContainer
 var _left_scroll: ScrollContainer
+## The form column inside `_outer_scroll`; desktop and tablet put `_left_col` at its head when the two columns do not fit
+## side by side (`_set_stacked()`).
+var _body: VBoxContainer
 ## The phone in-content header's outer node; hidden in landscape.
 var _phone_head_wrap: Control
 ## True while the phone card is in its two-column landscape layout (see `PHONE_LAND_MIN_DP`).
@@ -600,6 +603,11 @@ func setup(b: EngineBridge) -> void:
 	body.add_theme_constant_override("separation", 2)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
+	_body = body
+	## `AcceptDialog` lays its content out on a resize only (`wrap_controls` is off), so a content whose least width FALLS after
+	## that resize stays at the old, wider size, over the window's side: the phone's card is measured again as the window opens
+	## (400 wide in a 393 window, 2026-12-27), and stacking the columns lowers the minimum from inside a resize.
+	col.minimum_size_changed.connect(_refit_width.bind(col), CONNECT_DEFERRED)
 
 	_archetype_names = bridge.archetypes()
 	if _phone:
@@ -788,7 +796,8 @@ func _build(body: VBoxContainer, left: VBoxContainer) -> void:
 	## 132 px column made the row wider than the card's 328 dp form, and the
 	## card grew to 392 dp past a 412 dp screen (measured by
 	## `_nwcard_probe.gd`'s overflow walk and `_nwprev_probe.gd` leg `v`).
-	if _phone:
+	## A tablet too: its 44-unit dice and lock left the box 40 units of a 360 column, and `SEED_MAX` needs 78 (2026-12-27).
+	if DccTheme.is_touch():
 		var seed_label := seed_input.get_parent().get_child(0) as Control
 		if seed_label != null:
 			seed_label.custom_minimum_size.x = PHONE_SEED_LABEL_W
@@ -1453,7 +1462,14 @@ const PREVIEW_STAGE_MIN_H := 150.0
 ## 410. The mask letterboxes inside the stage (`STRETCH_KEEP_ASPECT_CENTERED`), so a lower stage shows it smaller, not cut.
 ## Never called for a phone, whose card sets the stage's height itself (`_set_phone_land()`); on it `_left_scroll` is null.
 func _fit_preview_height() -> void:
-	if _left_scroll == null or _preview_stage == null or _left_col == null or _left_scroll.size.y < 1.0:
+	if _left_scroll == null or _preview_stage == null or _left_col == null:
+		return
+	## Stacked, there is one scroller for everything: the stage takes its least height and the fields come up sooner.
+	if _left_col.get_parent() != _left_scroll:
+		if not is_equal_approx(_preview_stage.custom_minimum_size.y, PREVIEW_STAGE_MIN_H):
+			_preview_stage.custom_minimum_size.y = PREVIEW_STAGE_MIN_H
+		return
+	if _left_scroll.size.y < 1.0:
 		return
 	var full := roundf(_preview_stage.custom_minimum_size.x * PREVIEW_REGION_ASPECT)
 	## The column's own rows: its minimum height less the stage's, which is what is being chosen.
@@ -1462,13 +1478,24 @@ func _fit_preview_height() -> void:
 	if not is_equal_approx(want, _preview_stage.custom_minimum_size.y):
 		_preview_stage.custom_minimum_size.y = want
 
+## Narrows the dialog's content column back to the window once its minimum allows it (see the connection in `setup()`). Only
+## ever narrows: widening is `AcceptDialog`'s own job on a resize.
+func _refit_width(col: Control) -> void:
+	var panel := get_theme_stylebox("panel")
+	var room := float(size.x) / maxf(content_scale_factor, 0.01) - panel.get_margin(SIDE_LEFT) - panel.get_margin(SIDE_RIGHT)
+	if col.size.x > room + 0.5:
+		col.size.x = room
+
 ## The left column's least width: the history's four tiles and the seed row still fit (measured at a tablet's 150 %, 853 units).
+## With less room than this beside the settings, the columns stack.
 const LEFT_COL_MIN_W := 360
 var _cols_margin: MarginContainer
 
 ## Desktop and tablet: the left column is as wide as the window leaves beside the right column's own minimum, between
 ## `LEFT_COL_MIN_W` and `LEFT_COL_W`; the preview stage, the disclaimer's wrapping floor and the stage's full height follow it. At the
 ## usual 1 000 it is the 652 it always was. Writes only when the width changes, so the resize it causes does not call it again.
+## Where not even `LEFT_COL_MIN_W` is left, the preview column moves to the head of the settings' scroller and the two are one
+## column (2026-12-27: a tablet at a UI scale of 200 % needed 748 units in a 590 window).
 func _fit_columns() -> void:
 	if _left_col == null or _outer_scroll == null or _cols_margin == null or _phone:
 		return
@@ -1481,7 +1508,16 @@ func _fit_columns() -> void:
 	var avail := screen_w / sc - margins - float(panel.get_margin(SIDE_LEFT) + panel.get_margin(SIDE_RIGHT))
 	var sep := float(_cols_margin.get_child(0).get_theme_constant("separation"))
 	var bar := _left_scroll.get_v_scroll_bar().get_combined_minimum_size().x   ## the left scroller keeps its bar's width beside the column
-	var want := clampf(floorf(avail - sep - bar - _outer_scroll.get_combined_minimum_size().x), float(LEFT_COL_MIN_W), float(LEFT_COL_W))
+	## The settings' own least width: the scroller's, less what the preview column adds to it while the two are stacked.
+	var over := _outer_scroll.get_combined_minimum_size().x - _body.get_combined_minimum_size().x
+	var right := 0.0
+	for c in _body.get_children():
+		if c is Control and c != _left_col and (c as Control).visible:
+			right = maxf(right, (c as Control).get_combined_minimum_size().x)
+	var room := avail - sep - bar - (right + over)
+	var stacked := room < float(LEFT_COL_MIN_W)
+	_set_stacked(stacked)
+	var want := minf(float(LEFT_COL_MIN_W), floorf(avail - over)) if stacked else minf(floorf(room), float(LEFT_COL_W))
 	if is_equal_approx(want, _left_col.custom_minimum_size.x):
 		return
 	_left_col.custom_minimum_size.x = want
@@ -1493,6 +1529,26 @@ func _fit_columns() -> void:
 	var tile_w := minf(THUMB_SIZE_DESKTOP.x, floorf((want - 3.0 * 8.0) / float(HISTORY_SLOTS)))
 	for b in _history_buttons:
 		b.custom_minimum_size.x = tile_w
+	_fit_preview_height()
+
+## One column (`on`) or two. The preview column itself moves (seed row first in one column), so no control is rebuilt and no handler re-bound; its own
+## scroller is hidden while it is empty. Desktop and tablet only (`_fit_columns()`); a phone has its own card.
+func _set_stacked(on: bool) -> void:
+	if on == (_left_col.get_parent() == _body):
+		return
+	_left_col.get_parent().remove_child(_left_col)
+	if on:
+		_body.add_child(_left_col)
+		_body.move_child(_left_col, 0)
+	else:
+		_left_scroll.add_child(_left_col)
+	## In one column the seed goes above the preview, so it is in sight as the window opens (the owner's report of
+	## 2026-12-24, "the seed value isn't readable"): under it, it lay below the fold of a 360-unit-high window.
+	var seed_row: Node = seed_input
+	while seed_row.get_parent() != _left_col:
+		seed_row = seed_row.get_parent()
+	_left_col.move_child(_preview_frame, seed_row.get_index() if on else 0)
+	_left_scroll.visible = not on
 	_fit_preview_height()
 
 ## The caption above the canvas: `§ PREVIEW · HEIGHT · 320 × 205` (`LAND VS OCEAN` on a build without the heightmap binding),

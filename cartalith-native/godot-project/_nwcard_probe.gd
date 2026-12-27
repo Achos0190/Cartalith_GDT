@@ -187,12 +187,16 @@ func _ready() -> void:
 		dlg.archetype_input.is_visible_in_tree() and card.is_ancestor_of(dlg.archetype_input))
 	## Owner report 2026-11-13: the settlement presets were unreachable on a phone, so village seeding (and Factions, the two
 	## placement dials, the fixed counts, Recovery phase and Base technology) are now ON the card. This line used to assert the
-	## opposite (`village toggle hidden`); the hidden form that remains is Imperial seats, Biome K and Lake water balance.
+	## opposite (`village toggle hidden`). Since `1e9e72ca6` (2026-11-23) the Generation section is on the phone's card too:
+	## More options is hidden on a phone, so what stood only there could not be reached.
 	_ck("village toggle is on the card",
 		dlg.villages_check.is_visible_in_tree() and card.is_ancestor_of(dlg.villages_check))
 	_ck("recovery phase is on the card",
 		dlg.recovery_input.is_visible_in_tree() and card.is_ancestor_of(dlg.recovery_input))
-	_ck("imperial-seat toggle stays hidden (still under More options)", not dlg.metropolis_check.is_visible_in_tree())
+	_ck("imperial-seat toggle is on the card",
+		dlg.metropolis_check.is_visible_in_tree() and card.is_ancestor_of(dlg.metropolis_check))
+	_ck("biome residual toggle is on the card",
+		dlg.biome_k_check.is_visible_in_tree() and card.is_ancestor_of(dlg.biome_k_check))
 
 	## ---- hidden but LIVE -----------------------------------------------------
 	## The six keys `request()` reads off controls that are no longer drawn. A

@@ -5,6 +5,7 @@ extends Node
 ## `trace`   prints the New world seed field's ink after each step of `DccShell.rebuild_theme`, run by hand.
 ## `collide` lists the tokens whose colour in the new palette equals another token's in the old one: what the walk's reverse
 ##           lookup (`DccTheme.remap`) can only answer wrongly if it ever reads a colour already painted for the new palette.
+##           It then holds each palette to distinct values, without which a switch there and back cannot be exact.
 ## `flip`    snapshots every colour a control resolves (override, theme or default), every box colour and every `ColorRect`,
 ##           flips dark -> light -> dark -> light -> dark through the shell's own `toggle_theme`, and holds each state to the
 ##           oracle: the dark states to the first snapshot exactly; the light states to `LIGHT` (each colour an override
@@ -80,6 +81,13 @@ func _leg_collide() -> void:
 				print("COLLIDE %s: a '%s' %s painted for the new palette reads as the old palette's token and becomes %s" % [pair[2], t, _hex(pair[1][t]), _hex(r)])
 		print("COLLIDE %s total %d" % [pair[2], n])
 	DccTheme.apply_theme(true)
+	## What the way back needs: a colour names one token. Each palette is checked against itself, by value.
+	for named in [["DARK", DccTheme.DARK], ["LIGHT", DccTheme.LIGHT]]:
+		var by_value := {}
+		for t in named[1]:
+			var h := _hex(named[1][t])
+			_ok("%s: '%s' %s is no other token's value" % [named[0], t, h], not by_value.has(h), "also '%s'" % by_value.get(h, ""))
+			by_value[h] = t
 
 
 ## Every colour the shell authored on a control (a theme-colour override, the colours of a box override, a `ColorRect`) and every
@@ -138,17 +146,6 @@ func _expect(v: Color, from: Dictionary, to: Dictionary) -> Array:
 	return out
 
 
-## The colours a dark colour may come back as after a round trip through the light palette: its own, and those of every dark
-## token whose light colour is the one a token of this colour has in the light. `panel` and `raised` are both `#fbfaf7` there,
-## `stale` and `accent_dim` both `#7a6a4a`: `DccTheme.remap` reads a colour, not the token behind it, so it cannot tell them
-## apart on the way back. A different defect (it needs the tokens tagged), told apart here so it cannot hide a double pass.
-func _round_trip(v: Color) -> Array:
-	var out := [v]
-	for l in _expect(v, DccTheme.DARK, DccTheme.LIGHT):
-		out.append_array(_expect(l, DccTheme.LIGHT, DccTheme.DARK))
-	return out
-
-
 func _flip() -> void:
 	app.toggle_theme()
 	await _frames(6)
@@ -174,7 +171,6 @@ func _leg_flip() -> void:
 		var bad := 0
 		var checked := 0
 		var literal := 0
-		var lossy := 0
 		var sigs := {}
 		for k in dark:
 			if not now.has(k): continue
@@ -205,22 +201,18 @@ func _leg_flip() -> void:
 					_sig(sigs, k, "dark %s should be %s, is %s" % [_hex(want), exp.map(func(c): return _hex(c)), _hex(now[k])])
 			else:
 				checked += 1
-				var back := _round_trip(want)
+				## Exactly its own colour. Until 2026-12-27 a colour could come back as another token's (`panel`/`raised` and
+				## `stale`/`accent_dim` held one light value each, and `DccTheme.remap` reads a colour, not the token behind it).
 				var hit := (now[k] as Color).is_equal_approx(want)
-				for e in back:
-					if (e as Color).is_equal_approx(now[k]): hit = true
 				## The project theme resource was authored by hand, a few levels off the tokens (`_theme_extras`): after one
 				## round trip its colours are the tokens', which is the design: the resource's hover well, `#252729`, comes back as `raised`, `#17191a`, three channels 0.055 each.
 				if not hit and String(k).begins_with("theme:"):
 					var d := absf(want.r - now[k].r) + absf(want.g - now[k].g) + absf(want.b - now[k].b)
 					hit = d < 0.2 and absf(want.a - now[k].a) < 0.1
-				if hit and not (now[k] as Color).is_equal_approx(want):
-					lossy += 1
 				if not hit:
 					bad += 1
 					_sig(sigs, k, "dark %s came back %s" % [_hex(want), _hex(now[k])])
 		for sg in sigs: print("  DIFF x%d  %s   e.g. %s" % [sigs[sg][0], sg, sigs[sg][1]])
-		if lossy > 0: print("  LOSSY %s: %d colours came back as another token that shares the light colour (see _round_trip)" % [st[0], lossy])
 		_ok("%s: every colour is what its token is there (%d checked, %d literals left alone)" % [st[0], checked, literal], bad == 0 and checked > 200, "%d wrong" % bad)
 		prior = now
 
