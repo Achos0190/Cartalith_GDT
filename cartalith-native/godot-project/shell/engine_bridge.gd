@@ -1274,6 +1274,14 @@ func generate(request: Dictionary, new_world: bool = false) -> void:
 	_rules_before_restore = {}
 	if new_world or _makes_another_world(request):
 		_restore_new_world_rules()
+		## New World's Lake water balance box, when the user moved it, written over the rules just restored: over an older
+		## project the box's own write of `false` meets a table that holds `false` already, which the engine reads as an
+		## undo, not a choice (`RulesAge::note`), so the restore turned it back on (2026-12-27, `_newworld_rules_probe.gd` L5).
+		if request.has("lake_balance"):
+			param_set("lake_balance", request["lake_balance"])
+			## Back to what the old world held: not a rule this run changed, so the status hint does not name it.
+			if _rules_before_restore.get("lake_balance") == request["lake_balance"]:
+				last_new_world_restored.remove_at(last_new_world_restored.find("lake_balance"))
 	## FX-08b: the open world made again keeps the user's work. A run that cannot keep it still runs, as a new world: the
 	## question was asked by whoever called (`WorldWorkspace._regenerate_live`).
 	last_request = request.duplicate(true)

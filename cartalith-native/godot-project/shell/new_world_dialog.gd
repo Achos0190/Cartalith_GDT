@@ -341,6 +341,10 @@ var biome_k_check: CheckBox
 ## Re-read on every open by `_sync_from_engine()` from the value Create will use (Ruling EV), so it
 ## can never show on while the engine would make the world with it off.
 var lake_balance_check: CheckBox
+## The Lake water balance box as the user moved it since this window last read the engine, `null` when they have not.
+## Create sends it (`generate_checked`) because the box's own write does not always count as a choice; see
+## `EngineBridge.generate`.
+var _lake_choice = null
 ## The line naming the generation rules Create will change from the open world's (Ruling EV,
 ## `_refresh_rules_notice`); hidden when it changes none. Built in `_build()` on every form.
 var rules_notice_label: Label
@@ -1561,6 +1565,51 @@ func _fit_columns() -> void:
 func _set_stacked(on: bool) -> void:
 	if on == (_left_col.get_parent() == _body):
 		return
+	_moved_keeping_focus(_left_col, _move_left_col.bind(on))
+
+## **Runs `move`, which re-parents `part`, without losing what is being typed in it** (2026-12-27, `_vsd_resize_probe.gd
+## --wleg seed`: a window shrunk under a half-typed seed dropped it, and Create used the old one). Leaving the tree takes
+## the keyboard focus, and a `SpinBox` then redraws its old value over its field. The focused control inside `part` gets
+## back its focus and, a text field, its text, selection and caret. Only that one can hold uncommitted text: the others
+## committed when they lost the focus.
+func _moved_keeping_focus(part: Control, move: Callable) -> void:
+	var held := gui_get_focus_owner()
+	if held == null or not part.is_ancestor_of(held):
+		move.call()
+		return
+	var field := held as LineEdit
+	var mode := held.focus_mode   ## a touch text field parks itself at NONE when the focus leaves it (`DccWidgets.PgField`)
+	var text := ""
+	var caret := 0
+	var from := -1
+	var to := -1
+	var editing := false
+	if field != null:
+		text = field.text
+		caret = field.caret_column
+		editing = field.is_editing()
+		if field.has_selection():
+			from = field.get_selection_from_column()
+			to = field.get_selection_to_column()
+	move.call()
+	held.focus_mode = mode
+	held.grab_focus()
+	if field == null:
+		return
+	if editing:
+		field.edit()
+	## Deferred: a `SpinBox` hears that an edit ended and began one call later, and redraws its value over the field then.
+	_retype.call_deferred(field, text, caret, from, to)
+
+## The last step of `_moved_keeping_focus`.
+func _retype(field: LineEdit, text: String, caret: int, from: int, to: int) -> void:
+	field.text = text
+	if from >= 0:
+		field.select(from, to)
+	field.caret_column = caret
+
+## `_set_stacked`'s move itself.
+func _move_left_col(on: bool) -> void:
 	_left_col.get_parent().remove_child(_left_col)
 	if on:
 		_body.add_child(_left_col)
@@ -2275,16 +2324,7 @@ func _apply_phone_landscape(land: bool) -> void:
 	if _grp_preview == null or _land_scroll == null or land == _phone_land:
 		return
 	_phone_land = land
-	var from := _grp_preview.get_parent()
-	if from != null:
-		from.remove_child(_grp_preview)
-	if land:
-		_land_scroll.add_child(_grp_preview)
-		_grp_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	else:
-		_card_form.add_child(_grp_preview)
-		_card_form.move_child(_grp_preview, 0)
-	_land_scroll.visible = land
+	_moved_keeping_focus(_grp_preview, _move_preview_group.bind(land))
 	if _phone_head_wrap != null:
 		_phone_head_wrap.visible = not land
 	if _card_pad != null:
@@ -2299,6 +2339,19 @@ func _apply_phone_landscape(land: bool) -> void:
 		hb.custom_minimum_size.y = float(DccTheme.PHONE_TAP_MIN) if land else THUMB_SIZE_PHONE.y
 	_land_scroll.scroll_vertical = 0
 	_fit_phone_card_height.call_deferred()
+
+## `_apply_phone_landscape`'s move itself: the preview group into the landscape column, or back to the top of the card.
+func _move_preview_group(land: bool) -> void:
+	var from := _grp_preview.get_parent()
+	if from != null:
+		from.remove_child(_grp_preview)
+	if land:
+		_land_scroll.add_child(_grp_preview)
+		_grp_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		_card_form.add_child(_grp_preview)
+		_card_form.move_child(_grp_preview, 0)
+	_land_scroll.visible = land
 
 ## **The card's height, so its action row cannot leave the viewport.**
 ##
@@ -2559,6 +2612,7 @@ func _build_lake_balance(parent: Control) -> void:
 	var on := bool(live if live != null else row.get("default", false))
 	lake_balance_check = DccWidgets.toggle(parent, "Lake water balance", on,
 		func(v: bool):
+			_lake_choice = v
 			bridge.param_set("lake_balance", v)
 			## The box is a session choice now, so the rules notice may lose or gain this row.
 			_refresh_rules_notice(),
@@ -3047,6 +3101,8 @@ func generate_checked(on_cancel: Callable = Callable(), new_world: bool = false,
 			host.set_status("hint", EngineBridge.GENERATE_LOCK_TIP, "accent")
 		return
 	var r := generate_request()
+	if new_world and _lake_choice != null:
+		r["lake_balance"] = _lake_choice
 	confirm_phone_memory_then(int(r["grid_w"]), int(r["grid_h"]),
 		func():
 			if not before.is_valid():
@@ -3263,6 +3319,7 @@ func _sync_from_engine() -> void:
 	## opening a save from before Ruling ET it read on while the engine held it
 	## off and Create made the world with it off. `null` (no table yet) leaves it.
 	if lake_balance_check != null:
+		_lake_choice = null
 		var lb = bridge.new_world_param("lake_balance")
 		if lb != null:
 			lake_balance_check.set_pressed_no_signal(bool(lb))
@@ -3301,6 +3358,9 @@ func _refresh_rules_notice() -> void:
 	if rules_notice_label == null or bridge == null:
 		return
 	var keys: PackedStringArray = bridge.new_world_rule_changes()
+	## Unticked over a world that already has it off: Create leaves it off, so the notice does not promise it on.
+	if _lake_choice != null and bridge.param_get("lake_balance") == _lake_choice and "lake_balance" in keys:
+		keys.remove_at(keys.find("lake_balance"))
 	if keys.is_empty():
 		rules_notice_label.visible = false
 		rules_notice_label.text = ""
@@ -3399,6 +3459,7 @@ func represent_capture() -> Dictionary:
 		## The boxes that live only here until Create (`request()` reads the controls' own fields); the rest of the form's
 		## choices are pushed to the engine as they are made, so the new dialog reads them back.
 		"villages": _villages, "metropolis": _metropolis, "biome_k": _biome_k, "recovery": _recovery_phase,
+		"lake": _lake_choice,
 		"scroll": WindowRepresent.scroll_value(_rep_scroll_node()),
 	}
 
@@ -3442,6 +3503,10 @@ func represent_restore(bag: Dictionary) -> void:
 		biome_k_check.set_pressed_no_signal(_biome_k)
 	if recovery_input != null and _recovery_phase < recovery_input.item_count:
 		recovery_input.select(_recovery_phase)
+	if bag.get("lake") != null and lake_balance_check != null:
+		_lake_choice = bool(bag["lake"])
+		lake_balance_check.set_pressed_no_signal(_lake_choice)
+		_refresh_rules_notice()
 	_refresh_dimensions()
 	_restoring = false
 	_history_push_pending = bool(bag["push_pending"])

@@ -1933,8 +1933,10 @@ func _fit_dialog(w: Window) -> void:
 	var avail := vp - Vector2i(0, title)
 	if w.size.x <= avail.x and w.size.y <= avail.y:
 		return
+	var had := DccWidgets.user_size(w)
 	w.min_size = w.min_size.min(avail)
 	w.size = w.size.min(avail)
+	DccWidgets.note_fit(w, had)
 	w.position = Vector2i((vp.x - w.size.x) / 2, title + (avail.y - w.size.y) / 2)
 
 ## The status hint's words for the generation rules the last run put back (`EngineBridge.last_new_world_restored`), `""` when
@@ -1955,8 +1957,9 @@ func rules_restored_note() -> String:
 
 ## The main window changed size with dialogs open: each is fitted again, as `_fit_dialog()` does on opening, and pulled back
 ## on the screen (2026-12-27: `_nwlook_probe.gd` leg shrinkall found 41 of 69 left partly off a shrunk window, New World among
-## them, until reopened). Only the window's rect is written, so what was typed in it stays. It does not grow a shrunk dialog
-## back, and leaves the phone (its windows are the screen) and native pop-out windows alone.
+## them, until reopened). It writes the window's rect, and New World restacks its columns for the new width keeping what is
+## being typed (`new_world_dialog.gd::_moved_keeping_focus`). It does not grow a shrunk dialog back while it is open (closing
+## it does, `DccWidgets.user_size`), and leaves the phone (its windows are the screen) and native pop-out windows alone.
 func _fit_open_dialogs() -> void:
 	if is_phone():
 		return

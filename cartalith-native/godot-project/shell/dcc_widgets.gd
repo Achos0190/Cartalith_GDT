@@ -999,6 +999,28 @@ static func window_key(dlg: Window) -> String:
 	var name := s.resource_path.get_file().get_basename() if s != null else dlg.title
 	return "%s@%s" % [name, "tablet" if DccTheme.is_tablet() else "desktop"]
 
+## The size this shell wanted for a window and the smaller one it could give it (`note_fit`), on the window.
+const _FIT_META := "_dcc_fit"
+
+## Records that `dlg` was just cut to its present size from `had`, to fit the main window.
+static func note_fit(dlg: Window, had: Vector2i) -> void:
+	dlg.set_meta(_FIT_META, [had, dlg.size])
+
+## `dlg`'s size as its user has it: an axis still at what a fit cut it to reads as it was before the cut, an axis resized
+## since (the grip, the border) as it is. So a window shrunk for a while is not remembered as a size somebody chose
+## (2026-12-27, `_vsd_resize_probe.gd --wleg saved`: New World at 1020 x 780 came back 1020 x 604).
+static func user_size(dlg: Window) -> Vector2i:
+	var out := dlg.size
+	if dlg.has_meta(_FIT_META):
+		var fit: Array = dlg.get_meta(_FIT_META)
+		var had: Vector2i = fit[0]
+		var got: Vector2i = fit[1]
+		if out.x == got.x:
+			out.x = had.x
+		if out.y == got.y:
+			out.y = had.y
+	return out
+
 ## Desktop and tablet tool windows (2026-09-24, UX review): a VISIBLE resize
 ## grip in the bottom-right corner -- the only resize affordance was Godot's
 ## invisible 4 px border band -- and the window's size remembered across
@@ -1021,7 +1043,12 @@ static func _desktop_window_size(dlg: AcceptDialog) -> void:
 		var room := Vector2i(dlg.get_tree().root.get_visible_rect().size) if dlg.is_inside_tree() else saved
 		dlg.size = Vector2i(clampi(saved.x, dlg.min_size.x, maxi(dlg.min_size.x, room.x)),
 			clampi(saved.y, dlg.min_size.y, maxi(dlg.min_size.y, room.y)))
+		note_fit(dlg, saved)
 	dlg.visibility_changed.connect(func() -> void:
+		## Closing: the window takes back its user's size, so that is what is remembered and what it next opens at.
+		if not dlg.visible and dlg.has_meta(_FIT_META):
+			dlg.size = user_size(dlg)
+			dlg.remove_meta(_FIT_META)
 		## In units of the main window, whatever scale a window of its own has: that is what it opens docked with.
 		var kept := Vector2i((Vector2(dlg.size.max(_least_size(dlg))) / dlg.content_scale_factor).round())
 		if not dlg.visible and _window_size_ok(dlg, kept):
