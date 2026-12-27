@@ -6,7 +6,9 @@ extends Node
 ## grouped undo (`undo_group.gd`).
 ##   desktop: godot --path . --resolution 1600x900 res://_llmundoregen_probe.tscn -- --shots <dir>
 ##   tablet:  godot --path . --resolution 1700x1000 res://_llmundoregen_probe.tscn -- --force-touch --density=1.0 --shots <dir>
-##   phone:   godot --path . --resolution 1080x2340 res://_llmundoregen_probe.tscn -- --force-touch --density 2.625 --shots <dir>
+##   phone:   godot --path . --resolution 393x852 res://_llmundoregen_probe.tscn -- --force-touch --shots <dir>
+## The window must fit the monitor: a 1080x2340 request is clipped to the screen's height, the sheet's buttons then lie below
+## the window and no click reaches them.
 ## **Windowed, never `--headless`**, with a wiped user dir. Arguments: `--shots <dir>`, `--force-touch`,
 ## `--density D` (read by the shell); anything else exits 2. `--failfast` ends the run at the first
 ## failed check (the mutation harness).
@@ -328,10 +330,12 @@ func _ready() -> void:
 		_ok(ubr.position.y >= askr.position.y - 0.5 and ubr.end.y <= askr.end.y + 0.5, "docked: the Undo-and-regenerate offer is on screen without scrolling (%s of %s)" % [str(ubr), str(askr)])
 		_ok(rr.position.y >= askr.position.y - 0.5 and rr.end.y <= askr.end.y + 0.5 and (card["reason"] as Label).visible, "docked: the applied card's result line is readable in full (%s of %s)" % [str(rr), str(askr)])
 		await _shot("2a_after_apply_as_left")   # untouched by the probe: what the person sees right after Apply
+		## 200 is the docked transcript's idle floor (F4, 2026-11-21); the bar was 150 while that floor was 80. What is held is
+		## that the card's floor (300 and more, the next check) is gone, not merely lowered.
 		# Saying something releases it (`_end_reading`, which `_on_send` calls first, raises `_read_done_gid` to the cards' highest group id): the floor lets go.
 		var kept_gid: int = _win._read_done_gid
 		_win._end_reading()
-		_ok(_win._card_being_read().is_empty() and (_win._scroll as ScrollContainer).custom_minimum_size.y < 150.0, "docked: once a message has been sent the card is no longer being read and the floor lets go (%.0f px)" % (_win._scroll as ScrollContainer).custom_minimum_size.y)
+		_ok(_win._card_being_read().is_empty() and absf((_win._scroll as ScrollContainer).custom_minimum_size.y - 200.0) < 0.5, "docked: once a message has been sent the card is no longer being read and the floor falls to the idle 200 (%.0f px)" % (_win._scroll as ScrollContainer).custom_minimum_size.y)
 		_win._read_done_gid = kept_gid
 		_win._sync_scroll_floor()
 		_ok((_win._scroll as ScrollContainer).custom_minimum_size.y >= 300.0, "docked: and holds again when the card is the one being read (%.0f px)" % (_win._scroll as ScrollContainer).custom_minimum_size.y)
@@ -355,6 +359,12 @@ func _ready() -> void:
 	print("== 3. one press: settings, world, one group ==")
 	var n_groups: int = _app.undo_groups.groups.size()
 	g0 = _gen_started
+	## A rebuild that leaves rows waiting turns the Context panel to its Waiting tab (`DccApp._look_at_waiting`), hiding
+	## the card: the person goes back to the assistant before pressing its offer, and a hidden button takes no click.
+	if not (ub as Button).is_visible_in_tree():
+		_win.open()
+		await _settle(6)
+	_ok((ub as Button).is_visible_in_tree(), "the offer is on screen to be pressed")
 	await _click(ub)
 	_ok(_bridge.generating or _gen_started == g0 + 1, "the press started a generate")
 	_ok((ub as Button).disabled, "the offer is disabled while the rebuild runs")
