@@ -22,17 +22,13 @@
 //!
 //! # How a cone meets rough ground
 //!
-//! A volcano is built of what falls and what flows. What falls lies over high and low ground alike, about equally thick (mantle bedding; Wright, Smith and Self
-//! 1980, *J. Volcanol. Geotherm. Res.* 8, 315-336); what flows runs down the valleys and fills them (US National Park Service, "Volcanic Inverted
-//! Topography"). So **every place under a cone gets the cone's whole thickness there, and a valley up to as much again, to its lower shoulder at most**. A valley is
-//! what a disc of [`VALLEY_OF_RADIUS`] cannot reach down into ([`Shoulders`]): a gorge, a trough or a hollow, and never a slope, a peak or the foot of a cliff.
+//! **Every place under a cone rises by the cone's thickness there, and by nothing more**, as under S8's own stamp. Fallen ash and cinders lie over high and low ground alike, about equally thick
+//! (mantle bedding; Wright, Smith and Self 1980, *J. Volcanol. Geotherm. Res.* 8, 315-336). Three things follow. A cone on a peak or an island stands as high over it as it was planned, never
+//! lower. At its foot, where it thins to nothing, it is the ground itself. And it makes no cliff: it moves two neighbouring cells apart by no more than its thickness differs between them.
 //!
-//! Three things follow. A cone on a peak or an island stands as high over it as it was planned, never lower. A valley under the cone does not run up its flank. And
-//! at its foot, where the cone thins to nothing, it is the ground itself, without a wall or a trench. That the fill is once the thickness is a labelled judgement: with less a valley
-//! as deep as the cone is thick would still show, with more the thin edge would dam every valley it crosses.
-//!
-//! Valleys told by a mean of the ground instead were tried and are worse (`docs/evidence/refactor-r1.5-c7-fix-2026-12-27/`): to a mean the foot of every steep slope is one, so a scoria cone
-//! beside a peak ended at 3 776 m, planned at 231 (seed 9104), and rivers met new sills on the flanks.
+//! Lava also runs down the valleys and fills them (US National Park Service, "Volcanic Inverted Topography"). That is left out: an old valley shows through a young cone. Two fills were
+//! tried and both were worse (`docs/evidence/refactor-r1.5-c7-fix2-2026-12-27/`). To a mean of the ground the foot of every steep slope is a valley, so a scoria cone beside a peak ended at 3 776 m, planned
+//! at 231 (seed 9104). A morphological closing filled a valley as far as it was narrow and stopped dead where it opened: a wall 34 km long (seed 7106), and sounds and sea floor raised to land.
 //!
 //! # What it must never do
 //!
@@ -47,10 +43,6 @@ use crate::volcano_age::{Weathering, FRESH_YEARS};
 use crate::volcano_kinds::{column, stamped_shape, SuperSite, CALDERA_MIN_YEARS};
 use crate::{cinder_floor_culled, stamped_edifice, EdificeKind, EdificeModel, PlacedEdifice};
 use cartalith_jsmath::{js_atan2, js_hypot};
-
-/// The radius of the disc that tells a valley, as a share of the cone's: valleys up to a third as wide as the cone are filled, and one as wide as the cone carries it up and down.
-/// A labelled judgement: a river's valley on this grid is one to a few cells wide and most cones ten to a hundred and fifty, while a trough as wide as the cone is the country it stands in.
-pub const VALLEY_OF_RADIUS: f64 = 1.0 / 3.0;
 
 // A caldera's resurgent dome is in no row, so a cone that has one could not be lifted off whole. None that waits may have a caldera.
 const _: () = assert!(FRESH_YEARS <= CALDERA_MIN_YEARS);
@@ -156,21 +148,15 @@ pub fn marks_without(rows: &[PlacedEdifice], which: &[usize], s: &Stamped) -> Ve
     marks
 }
 
-/// **Lays the cones `which` on `field`**, in their order: its whole thickness everywhere, and in a valley up to as much again, as the module says.
+/// **Lays the cones `which` on `field`**, in their order: every cell of a cone's disc rises by the cone's thickness there, and by nothing more (the module says why).
 /// The world's top squeezes the new height as it squeezed the planned one. Must never lower a cell.
 ///
 /// A cone gets the height it was planned with, a scoria cone too: its radius was sized to 45 % of that ([`crate::CINDER_KEPT_SHARE`], measured in October
 /// 2026), but today's erosion takes next to nothing off an older one (C-7's README), and a young cone lower than an old one would be wrong.
 pub fn lay_down(field: &mut [f32], rows: &[PlacedEdifice], which: &[usize], s: &Stamped) {
     for &k in which {
-        let e = &rows[k];
-        let shoulders = Shoulders::under(field, e, s);
-        s.disc(e, |i, _, add| {
-            let g = f64::from(field[i]);
-            let valley = (shoulders.at(i) - g).min(add);
-            // Where the foot's roughness dips under nothing the ground stays. Ground the top has squeezed is read at the height it was squeezed from.
-            field[i] = field[i].max(soft_ceiling_to(soft_ceiling_undone(g, s.top) + add + valley, s.top) as f32);
-        });
+        // Where the foot's roughness dips under nothing the ground stays. Ground the top has squeezed is read at the height it was squeezed from.
+        s.disc(&rows[k], |i, _, add| field[i] = field[i].max(soft_ceiling_to(soft_ceiling_undone(f64::from(field[i]), s.top) + add, s.top) as f32));
     }
 }
 
@@ -192,65 +178,6 @@ pub fn caps(rows: &[PlacedEdifice], which: &[usize], marks: &[f32], top: &[u8], 
     v.sort_unstable();
     v.dedup();
     v
-}
-
-/// The shoulders of the valleys round one cone: the ground **closed** by a disc of [`VALLEY_OF_RADIUS`] (Serra 1982, *Image Analysis and Mathematical Morphology*):
-/// the highest ground in the disc's reach, and of that the lowest. Where the disc, let down from above, touches the ground it is the ground; over a valley too narrow for the disc
-/// it is the lower shoulder. It is never lower than the ground.
-struct Shoulders {
-    /// The window's first column (it may lie past a planet's date line) and row, its width, and the heights in it, good in the cone's disc alone.
-    x0: i64,
-    y0: i64,
-    w: usize,
-    height: Vec<f32>,
-    gw: i64,
-    wrap: bool,
-}
-
-impl Shoulders {
-    /// Those of `field` round the cone `e`. Past the map's edge the edge goes on; past a planet's date line, the other side does.
-    fn under(field: &[f32], e: &PlacedEdifice, s: &Stamped) -> Shoulders {
-        let steps = (VALLEY_OF_RADIUS * e.r).round() as usize;
-        // Every step of the closing reads one cell further, so the window's own edge, which it leaves as it is, is never felt in the disc.
-        let out = e.r.ceil() as i64 + 2 * steps as i64;
-        let (x0, y0, w) = (e.cx as i64 - out, e.cy as i64 - out, 2 * out as usize + 1);
-        let gw = s.gw as i64;
-        let mut height: Vec<f32> = (0..(w * w) as i64)
-            .map(|j| {
-                let (x, y) = (x0 + j % w as i64, (y0 + j / w as i64).clamp(0, s.gh as i64 - 1));
-                field[(y * gw + if s.wrap { x.rem_euclid(gw) } else { x.clamp(0, gw - 1) }) as usize]
-            })
-            .collect();
-        for step in 0..steps {
-            spread(&mut height, w, step, f32::max);
-        }
-        for step in 0..steps {
-            spread(&mut height, w, step, f32::min);
-        }
-        Shoulders { x0, y0, w, height, gw, wrap: s.wrap }
-    }
-
-    /// The height at cell `i` of the map, which must lie in the cone's disc.
-    fn at(&self, i: usize) -> f64 {
-        let (x, y) = (i as i64 % self.gw - self.x0, i as i64 / self.gw - self.y0);
-        let x = if self.wrap { x.rem_euclid(self.gw) } else { x };
-        f64::from(self.height[y as usize * self.w + x as usize])
-    }
-}
-
-/// One step of the closing: every cell of the window `w` wide but the outermost takes the `pick` (the higher, or the lower) of itself and its four neighbours, and on every
-/// other `step` of the corners too. So `n` steps are one step with an octagon `n` cells in radius, as near a disc as the grid needs, at the cost of `n` small ones.
-fn spread(height: &mut [f32], w: usize, step: usize, pick: impl Fn(f32, f32) -> f32) {
-    let from = height.to_vec();
-    for y in 1..w - 1 {
-        for i in y * w + 1..y * w + w - 1 {
-            let mut v = pick(pick(from[i], pick(from[i - 1], from[i + 1])), pick(from[i - w], from[i + w]));
-            if step % 2 == 1 {
-                v = pick(v, pick(pick(from[i - w - 1], from[i - w + 1]), pick(from[i + w - 1], from[i + w + 1])));
-            }
-            height[i] = v;
-        }
-    }
 }
 
 /// The two halves on small synthetic ground: what is lifted off is what was stamped, and what is laid down is a whole cone.
@@ -298,15 +225,16 @@ mod tests {
     }
 
     /// Protects: lifting off undoes the real stamp, for every kind, with and without the ageing and the gullies by kind, two cones deep, over a planet's date line and over the map's
-    /// north and south edges, on a massif as high as the ceiling squeezes: the ground and the old cone beside them come back to a millionth, and the marks are those of the old cone alone, to the bit.
-    /// MUTATIONS: `age_weathering`, `gully_by_kind`, `crater` or `wrap` read as their opposite in `disc`; a row of the disc left out in the south or the north; the claim's age left out; `which` not left out of the marks; red.
+    /// north and south edges, on a massif as high as the ceiling squeezes: the ground and the old cones beside them come back to a millionth, and the marks are those of the old cones alone, to the bit, where those overlap too.
+    /// MUTATIONS: `age_weathering`, `gully_by_kind`, `crater` or `wrap` read as their opposite in `disc`; a row of the disc left out in the south or the north; the claim's age left out; the last claim kept, not the greatest; `which` not left out of the marks; red.
     #[test]
     fn what_is_lifted_off_is_what_was_stamped() {
         // Up to 2.6, twice the world's top: S10 has not squeezed it yet.
         let ground: Vec<f32> = hills().iter().enumerate().map(|(i, h)| h + 2.0 * (1.0 - ((i % GW) as f32 - 10.0).hypot((i / GW) as f32 - 45.0) / 40.0).max(0.0)).collect();
         for (aged, by_kind, wrap) in [(true, false, true), (true, false, false), (false, true, true), (false, false, false)] {
             let s = map(wrap, model(by_kind, aged));
-            let old = (85.0, 60.0, 28.0, 3000.0, 0.7, EdificeKind::Strato, None);
+            // The second lies on the first's flank and is older, so it claims less there.
+            let old = [(85.0, 60.0, 28.0, 3000.0, 0.7, EdificeKind::Strato, None), (100.0, 55.0, 20.0, 1500.0, 0.9, EdificeKind::Shield, None)];
             // All under 10 000 years at these draws; the first two lie on one another, over the left edge.
             let young = [
                 (6.3, 40.0, 24.5, 9000.0, 0.01, EdificeKind::Strato, Some((0.03, 0.07, crate::STRATO_CRATER_DEPTH))),
@@ -324,8 +252,8 @@ mod tests {
                 }
                 (f, marks, t.edifices)
             };
-            let (mut f, _, rows) = stamped(&[&[old][..], &young[..]].concat());
-            let (without, old_marks, _) = stamped(&[old]);
+            let (mut f, _, rows) = stamped(&[&old[..], &young[..]].concat());
+            let (without, old_marks, _) = stamped(&old);
             let all = held_back(&rows, None, &s);
             assert_eq!(all.len(), 6, "premise: young");
             take_off(&mut f, &rows, &all, &s);
@@ -352,14 +280,15 @@ mod tests {
         assert!(laid(&vec![0.0; GW * GH], e, &s).iter().all(|v| (0.0..=TOP as f32).contains(v)));
     }
 
-    /// Protects the first half of the rule: a cone on an older peak, on an island in a deep sea, or on a massif near the world's top stands at every cell exactly as high over it as it was planned: the peak
-    /// is not planed off (the build the check refused), and its foot is no valley. MUTATIONS: the ground smoothed by a mean for its shoulders; `+ add` left out; red.
+    /// Protects the rule: at every cell a cone stands exactly as high over the ground as it is thick there, so as high as it was planned: over an older peak, an island in a deep sea, a massif near the world's
+    /// top, and in a gorge deeper than the cone is thick, which it neither fills nor dams. The first build planed peaks off, the second filled gorges.
+    /// MUTATIONS: the ground smoothed by a mean first; `+ add` left out, or a tenth more; red.
     #[test]
-    fn a_cone_on_a_peak_stands_as_high_as_it_was_planned() {
+    fn a_cone_lies_as_thick_as_it_was_planned_on_any_ground() {
         let s = map(false, model(false, true));
         let e = row(EdificeKind::Strato, 80.0, 60.0, 40.0, 0.3, 800.0);
-        for (what, low, high) in [("an older peak", 0.5f32, 0.8f32), ("an island", 0.1, 0.45), ("a massif at the top", 0.9, 1.24)] {
-            let ground: Vec<f32> = (0..GW * GH).map(|i| low + (high - low) * (1.0 - ((i % GW) as f32 - 80.0).hypot((i / GW) as f32 - 60.0) / 14.0).max(0.0)).collect();
+        for (what, around, middle) in [("an older peak", 0.5f32, 0.8f32), ("an island", 0.1, 0.45), ("a massif at the top", 0.9, 1.24), ("a gorge", 0.7, 0.2)] {
+            let ground: Vec<f32> = (0..GW * GH).map(|i| around + (middle - around) * (1.0 - ((i % GW) as f32 - 85.0).hypot((i / GW) as f32 - 60.0) / 14.0).max(0.0)).collect();
             let f = laid(&ground, e, &s);
             let worst = thickness(&e, &s).iter().map(|&(i, _, add)| {
                 let planned = soft_ceiling_to(soft_ceiling_undone(f64::from(ground[i]), TOP) + add, TOP).max(f64::from(ground[i]));
@@ -369,7 +298,34 @@ mod tests {
         }
     }
 
-    /// Protects: a cone lies on what the cone before it left, its valleys too. MUTATION: every cone's valleys read on the ground before the first (the check's survivor); red.
+    /// Protects: laying cones makes no new cliff: between two neighbouring cells the step grows by no more than the thickness of the cones differs between them.
+    /// On the ground that defeats a rule that fills valleys: one that opens out like a funnel, a bay beside a steep coast, a massif at the world's top, and plain hills. The build the second check refused filled the
+    /// narrow end and not the wide one, and the lava ended in a wall across the valley (7 006 m beside 4 855, seed 7106). MUTATIONS: that fill put back; the thickness laid twice; red.
+    #[test]
+    fn a_cone_makes_no_cliff() {
+        let s = map(false, model(false, true));
+        let rows = [row(EdificeKind::Shield, 70.0, 60.0, 45.0, 0.3, 900.0), row(EdificeKind::Strato, 95.0, 55.0, 30.0, 0.5, 100.0)];
+        let mut thick = vec![0f64; GW * GH];
+        rows.iter().for_each(|e| thickness(e, &s).iter().for_each(|&(i, _, add)| thick[i] += add.max(0.0)));
+        type Ground = fn(f32, f32) -> f32;
+        let grounds: [(&str, Ground); 4] = [
+            ("a funnel", |x, y| if (y - 60.0).abs() < 1.0 + 0.3 * x { 0.3 } else { 0.7 }),
+            ("a bay", |x, y| if (x - 75.0).hypot(y - 40.0) < 14.0 { 0.1 } else { 0.55 + 0.001 * x }),
+            ("a massif", |x, y| 0.6 + 0.64 * (1.0 - (x - 80.0).hypot(y - 60.0) / 30.0).max(0.0)),
+            ("hills", |x, y| 0.5 + 0.1 * (x * 0.37).sin() * (y * 0.23).cos()),
+        ];
+        for (what, ground) in grounds {
+            let ground: Vec<f32> = (0..GW * GH).map(|i| ground((i % GW) as f32, (i / GW) as f32)).collect();
+            let mut f = ground.clone();
+            lay_down(&mut f, &rows, &[0, 1], &s);
+            let step = |v: &[f32], i: usize, j: usize| f64::from((v[i] - v[j]).abs());
+            let pairs = (0..GW * GH).flat_map(|i| [(i, i + 1), (i, i + GW)]).filter(|&(i, j)| j < GW * GH && (j > i + 1 || j % GW > 0));
+            let worst = pairs.map(|(i, j)| (step(&f, i, j) - step(&ground, i, j) - (thick[i] - thick[j]).abs(), i)).fold((f64::MIN, 0), |w, v| if v.0 > w.0 { v } else { w });
+            assert!(worst.0 < 1e-6, "{what}: a step grew by {} more than the cones differ, at ({}, {})", worst.0, worst.1 % GW, worst.1 / GW);
+        }
+    }
+
+    /// Protects: a cone lies on what the cone before it left. MUTATION: every cone laid on the ground before the first; red.
     #[test]
     fn a_cone_lies_on_the_cone_before_it() {
         let s = map(false, model(false, true));
@@ -395,97 +351,6 @@ mod tests {
         let (ground, e) = (hills(), row(EdificeKind::Shield, 80.0, 60.0, 45.0, 2.0, 500.0));
         let f = laid(&ground, e, &s);
         assert!((0..f.len()).all(|i| f[i] >= ground[i] && f64::from(f[i]) <= TOP));
-    }
-
-    /// Protects the second half of the rule ([`VALLEY_OF_RADIUS`]): a valley two thirds of the radius wide and less deep than the lava is thick is gone, and the flank over it is the flank beside it; one cell
-    /// wider, and it is the country the cone stands in: the cone goes down and up with it, as with a hillside. Every way the valley runs.
-    /// MUTATIONS: the share a tenth larger or smaller; `round` as `ceil`; the lowest first and then the highest; no corners, or always; red.
-    #[test]
-    fn a_narrow_valley_is_buried_and_a_wide_one_is_not() {
-        let s = map(false, model(false, true));
-        // A radius of 40: thirteen steps, a disc 27 cells across.
-        let e = row(EdificeKind::Shield, 80.0, 60.0, 40.0, 0.3, 500.0);
-        let thick = thickness(&e, &s);
-        for (wide, buried) in [(26, true), (27, false)] {
-            for down in [true, false] {
-                let ground: Vec<f32> = (0..GW * GH).map(|i| if (if down { 67..67 + wide } else { 47..47 + wide }).contains(&if down { i % GW } else { i / GW }) { 0.4 } else { 0.5 }).collect();
-                let f = laid(&ground, e, &s);
-                for &(i, _, add) in thick.iter().filter(|c| c.2 > 0.1) {
-                    let (over, want) = (f64::from(f[i]), if buried { 0.5 } else { f64::from(ground[i]) } + add);
-                    assert!((over - soft_ceiling_to(want, TOP)).abs() < 1e-6, "{wide} cells wide, cell {i}: {over}, not {want}");
-                }
-            }
-        }
-        // A plain that slopes across the whole map.
-        let slope: Vec<f32> = (0..GW * GH).map(|i| 0.3 + 0.002 * (i % GW) as f32 + 0.001 * (i / GW) as f32).collect();
-        let f = laid(&slope, e, &s);
-        assert!(thick.iter().all(|&(i, _, add)| (f64::from(f[i]) - soft_ceiling_to(f64::from(slope[i]) + add.max(0.0), TOP)).abs() < 1e-6));
-    }
-
-    /// Protects a cone's thin edge: a gorge as deep as the cone is high is filled by two thicknesses of the cone there, never to the brim; a ridge higher than the lava is thick carries one; and nowhere does
-    /// the last ring of the disc step up by more than a twentieth of the cone. MUTATIONS: a valley filled by nothing, by two thicknesses more or to the brim; red.
-    #[test]
-    fn at_its_edge_a_cone_is_the_ground() {
-        let s = map(false, model(false, true));
-        let e = row(EdificeKind::Shield, 80.0, 60.0, 40.0, 0.3, 500.0);
-        let (gorge, ridge) = ((60 * GW + 80 + 32, 0.2f32), (60 * GW + 80 - 32, 0.8f32));
-        let mut ground = vec![0.5f32; GW * GH];
-        for y in 0..GH {
-            (ground[y * GW + 80 + 32], ground[y * GW + 80 - 32]) = (gorge.1, ridge.1);
-        }
-        let f = laid(&ground, e, &s);
-        let cells = thickness(&e, &s);
-        for ((i, was), times) in [(gorge, 2.0), (ridge, 1.0)] {
-            let add = cells.iter().find(|c| c.0 == i).unwrap().2 as f32;
-            assert!(((f[i] - was) / add - times).abs() < 1e-3, "at {was} the cone lies {} thicknesses thick, not {times}", (f[i] - was) / add);
-        }
-        let step = cells.iter().filter(|c| c.1 > 0.97).map(|c| f[c.0] - ground[c.0]).fold(0.0, f32::max);
-        assert!(step < 0.05 * 0.3, "a wall of {step} at the foot");
-    }
-
-    /// Protects: the shoulders are read in a window round the cone, and its own edge is never felt: in the disc they are the closing of the whole map by an octagon, told here cell by cell from its definition, for
-    /// every size of cone and past the map's edge. MUTATIONS: `2 * steps` as `steps`; the corners on the other steps; red.
-    #[test]
-    fn the_window_is_wide_enough() {
-        let (ground, s) = (hills(), map(false, model(false, true)));
-        for (r, cx) in [(1.4, 80.9), (2.0, 80.9), (4.0, 80.9), (7.3, 80.9), (10.0, 5.2), (17.0, 80.9), (31.0, 80.9)] {
-            let e = row(EdificeKind::Shield, cx, 60.9, r, 0.1, 500.0);
-            let n = (r / 3.0f64).round() as i64;
-            let reach: Vec<(i64, i64)> = (-n..=n).flat_map(|y| (-n..=n).map(move |x| (x, y))).filter(|c| c.0.abs() + c.1.abs() <= n + n / 2).collect();
-            // The highest ground in reach of every cell of the map and of `n` cells round it.
-            let (w, h) = (GW as i64 + 2 * n, GH as i64 + 2 * n);
-            let cell = |x: i64, y: i64| ground[(y.clamp(0, GH as i64 - 1) * GW as i64 + x.clamp(0, GW as i64 - 1)) as usize];
-            let high: Vec<f32> = (0..w * h).map(|j| reach.iter().map(|c| cell(j % w - n + c.0, j / w - n + c.1)).fold(f32::MIN, f32::max)).collect();
-            let near = Shoulders::under(&ground, &e, &s);
-            for (i, ..) in thickness(&e, &s) {
-                let (x, y) = ((i % GW) as i64 + n, (i / GW) as i64 + n);
-                let want = reach.iter().map(|c| high[((y + c.1) * w + x + c.0) as usize]).fold(f32::MAX, f32::min);
-                assert!(near.at(i) == f64::from(want) && want >= ground[i], "radius {r}, cell {i}: {} is not {want}", near.at(i));
-            }
-        }
-    }
-
-    /// Protects: a cone over a planet's date line lies on the ground of both sides: the same land and cone moved half round the planet give the same ground under the lava, and the valley that runs along the
-    /// line is buried from both. MUTATIONS: `wrap` as `false` in `Shoulders::under`'s window or in `at`; red (the valley stays, or the read is outside the window).
-    #[test]
-    fn a_cone_over_the_date_line_is_a_cone_anywhere() {
-        let s = map(true, model(false, false));
-        let half = GW / 2;
-        // A valley six cells wide, three on either side of the line once turned.
-        let ground: Vec<f32> = (0..GW * GH).map(|i| 0.5 + 0.0005 * (i / GW) as f32 - if (77..83).contains(&(i % GW)) { 0.05 } else { 0.0 }).collect();
-        let turned: Vec<f32> = (0..GW * GH).map(|i| ground[i / GW * GW + (i % GW + half) % GW]).collect();
-        let e = |cx| row(EdificeKind::Shield, cx, 60.0, 30.0, 0.3, 500.0);
-        // A cone's gullies follow from its place, so each cone's own height comes off again before the two are compared, where it is thicker than the valley is deep.
-        let under = |ground: &[f32], cx: f64| {
-            let (f, mut v) = (laid(ground, e(cx), &s), vec![0.0; GW * GH]);
-            thickness(&e(cx), &s).iter().filter(|c| c.1 < 0.6).for_each(|&(i, _, add)| v[i] = soft_ceiling_undone(f64::from(f[i]), TOP) - add);
-            v
-        };
-        let (a, b) = (under(&ground, 82.0), under(&turned, 2.0));
-        let worst = (0..a.len()).map(|i| (b[i] - a[i / GW * GW + (i % GW + half) % GW]).abs()).fold(0.0, f64::max);
-        assert!(worst < 1e-5, "the two differ by {worst}");
-        assert!(a.iter().all(|v| *v == 0.0 || *v > 0.499), "premise: the valley is buried");
-        assert!(thickness(&e(2.0), &s).iter().any(|c| c.0 % GW > GW - 10 && c.1 < 0.6), "premise: the cone lies on both sides");
     }
 
     /// Protects I-6's first half: only what is younger than 10 000 years waits, the oldest first; a scoria cone the grid is too coarse for has no ground

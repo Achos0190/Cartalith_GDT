@@ -93,19 +93,19 @@ fn unworn(p: &WorldParams, late: bool) -> WorldState {
     made(&p, false)
 }
 
-/// Protects the first fault the check of 2026-12-27 found: where nothing has worn the ground, a volcano laid down late stands at no cell lower than it was planned, whether an older peak, an island or
-/// another volcano lies under it, and no land it made is under the sea. The first build left summits kilometres short here, and islands at the coast hold's one metre.
-/// MUTATION: the first build itself, which laid a cone on a mean of the ground; red.
+/// Protects the first fault the check of 2026-12-27 found, and what the second one did: where nothing has worn the ground, a volcano laid down late stands at every cell as high as it was planned, whether
+/// an older peak, an island, a gorge or another volcano lies under it. Only where the roughness of its foot dips under nothing, up to 28 m on these worlds, is the ground kept: K8 lowers no cell. The first build left summits kilometres short here, and islands at the coast hold's one metre; the second raised valleys and sea floor by up to 12 km.
+/// MUTATIONS: the first build itself, which laid a cone on a mean of the ground; the second, which filled valleys; red.
 #[test]
-fn no_young_volcano_ends_lower_than_planned() {
+fn a_young_volcano_ends_as_high_as_it_was_planned() {
     for seed in [24601, 6, 9109] {
         let p = params(seed);
         let (planned, late) = (unworn(&p, false), unworn(&p, true));
         let m = unit_m(&p, &late);
-        let short = |i: usize| f64::from(planned.field[i] - late.field[i]) * m;
-        let worst = (0..p.gw * p.gh).max_by(|&a, &b| short(a).total_cmp(&short(b))).unwrap();
-        assert!(short(worst) < 1.0, "seed {seed}: {} m lower than planned at ({}, {})", short(worst), worst % p.gw, worst / p.gw);
-        assert!((0..p.gw * p.gh).any(|i| short(i) < -100.0), "seed {seed}: no valley was filled");
+        let higher = |i: usize| f64::from(late.field[i] - planned.field[i]) * m;
+        let wrong = (0..p.gw * p.gh).find(|&i| !(-1.0..50.0).contains(&higher(i)));
+        assert!(wrong.is_none(), "seed {seed}: {:?} m higher than planned at cell {wrong:?}", wrong.map(higher));
+        assert!(late.volcanoes.as_ref().expect("a table").iter().filter(|e| young(e)).count() > 20, "premise: young volcanoes");
     }
 }
 

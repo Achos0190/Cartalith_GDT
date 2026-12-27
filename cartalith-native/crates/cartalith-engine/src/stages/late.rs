@@ -482,8 +482,8 @@ mod tests {
 
     /// Protects K7 and K8 as stages (duty three, `CAUSAL_ORDER_DESIGN.md` §3.3), with a young cone over the date line and an old one beside it. Off the land, the ground under the
     /// young one is level and its older rock lies bare; on it again, over ground the ice has cut, the lava lies on the ground that is there then, exactly as thick as the land rose, without
-    /// soil, on a ridge the ice left as in the hollows beside it. Land that S15 lowered since the ground was told apart is never taken under 0. The old cone, its rock and every cell outside the disc are never touched, and without K10's ground nothing is.
-    /// MUTATIONS: `wrap` as `false` or `top` as 1 in `stamped`; the rock not taken off, or its contact left; the ground read after the cone; the soil left; `.max(0.0)` left out of K7; red.
+    /// soil, on a ridge the ice left as in the hollows beside it. Where the ground stood higher than the planned land, K7 raises it. Land that S15 lowered since the ground was told apart is never taken under 0. The old cone, its rock and every cell outside the disc are never touched, and without K10's ground nothing is.
+    /// MUTATIONS: `wrap` as `false` or `top` as 1 in `stamped`; the rock not taken off, or its contact left; the ground read after the cone; the soil left; `.max(0.0)` left out of K7, or no lift under nothing taken; red.
     #[test]
     fn a_young_cones_lava_lies_on_the_ground_the_ice_left() {
         use cartalith_terrain::geology::{Construction, GeologyColumn, Rock};
@@ -513,8 +513,10 @@ mod tests {
         };
         let old = |i: usize| away(&table[1], i) <= 1.0;
         let late = |i: usize| away(&table[0], i) <= 1.0;
-        // K10's ground is level (its own test tells it from real land).
-        let ground = YoungGround { rows: vec![0], lift: (0..GW * GH).filter(|&i| late(i)).map(|i| (i, f64::from(planned[i]) - 0.5)).collect() };
+        // K10's ground is level (its own test tells it from real land), and between the cones one cell of it stood higher than the planned land, as beside a cone that had dammed a hollow, which the levelling then moved.
+        const HIGHER: usize = 24 * GW + 36;
+        let lift = (0..GW * GH).filter(|&i| late(i)).map(|i| (i, f64::from(planned[i]) - 0.5)).chain([(HIGHER, -0.1)]);
+        let ground = YoungGround { rows: vec![0], lift: lift.collect() };
         let run = |on: bool| {
             let p = young_params(on);
             let (mut f, mut geo) = (planned.clone(), Geology::Column(Box::new(column.clone())));
@@ -531,7 +533,7 @@ mod tests {
         let (p, mut f, mut geo, young) = run(true);
         let bare = geo.column().expect("rock").clone();
         for i in 0..GW * GH {
-            assert!(if late(i) { (f[i] - 0.5).abs() < 1e-5 } else { f[i] == planned[i] }, "cell {i}: {} on the bare land", f[i]);
+            assert!(if late(i) { (f[i] - 0.5).abs() < 1e-5 } else { f[i] == if i == HIGHER { 0.6 } else { planned[i] } }, "cell {i}: {} on the bare land", f[i]);
             let (top, sub, nan) = if lava[i] && !late(i) { (Rock::PlateauBasalt as u8, Rock::Granite as u8, false) } else { (Rock::Granite as u8, NO_LAYER, true) };
             assert_eq!((bare.rock_top[i], bare.rock_sub[i], bare.contact[i].is_nan()), (top, sub, nan), "cell {i}");
         }
