@@ -1,0 +1,10 @@
+7106 sat view 2 (505, 351) | today mean 6.34, strong 2.03 % | bare mean 6.17, strong 1.75 % | refused mean 10.90, strong 2.12 %
+7106 nat view 2 (505, 351) | today mean 5.07, strong 0.81 % | bare mean 4.84, strong 0.77 % | refused mean 5.31, strong 0.25 %
+7106 sat view 3 (505, 351) | today mean 5.64, strong 1.47 % | bare mean 5.59, strong 1.46 %
+7106 nat view 3 (505, 351) | today mean 4.00, strong 0.07 % | bare mean 3.86, strong 0.06 %
+9601 sat view 1 (461, 250) | today mean 6.94, strong 0.26 % | bare mean 7.00, strong 0.24 %
+9601 nat view 1 (461, 250) | today mean 7.11, strong 0.05 % | bare mean 7.09, strong 0.00 %
+9601 sat view 2 (461, 250) | today mean 14.63, strong 2.59 % | bare mean 14.71, strong 2.82 %
+9601 nat view 2 (461, 250) | today mean 13.36, strong 2.35 % | bare mean 13.30, strong 2.24 %
+9109 sat view 1 (521, 392) | today mean 16.92, strong 15.54 % | bare mean 17.10, strong 15.55 % | refused mean 19.16, strong 17.02 %
+9109 nat view 1 (521, 392) | today mean 10.76, strong 7.09 % | bare mean 10.84, strong 7.10 % | refused mean 12.47, strong 7.87 %
