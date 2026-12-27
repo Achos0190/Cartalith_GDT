@@ -71,3 +71,56 @@ Red when reverted: GPU choice (`restore_new_world_rules` without it): shell prob
 
 Full suite not rerun. The claimed 7,975 passed: **no log of it found** under `C:/cw` (the one suite log there is from 06:34,
 before this branch head); only the builder's README states it.
+
+# Final check at `704d5ef5b` (2026-12-27, after rounds `f052b4b07` and `08a0ed19f`)
+
+**PASS with notes.** No product code changed by this check. Library: debug build of the head (`15:16:59`, `cargo build` called
+it fresh); mutants were built into a second copy and the source restored.
+
+| Point | Result |
+|---|---|
+| 1 `homes` | no note written at home lands elsewhere; one kind of note written while away does (below) |
+| 2 the two gates | both red under my own mutants |
+| 3 top bar | PASS, 8 sizes; the builder's `--bar` leg on a phone needs a skip |
+| 4 names | PASS, one edge: U+FFFE |
+| 5 documents | match the tree; no finished row left open seen |
+| 6 generation, ignored gates | unchanged; 6 and 1 passed |
+| 7 full suite | 7,978 passed, 0 failed, 259 ignored, 92 binaries (`logs/suite_704d5ef5b.txt`) |
+
+## 1. A town's first place (`tools/_v_homes_probe.gd`, `logs/walks.txt`)
+
+20 seeds, four processes each (save, restart, reopen between worlds), away and back through two dial changes.
+
+- Notes written at home: none wrong. With deleted notes, moved or deleted seat towns and Rename all: 236 town, 113 province
+  and 35 landmass notes right, 5 detached (deleted seats), no deleted note back.
+- With "Center landmasses" in both away steps: 311 town and 139 province notes right; 16 landmass notes detached and listed
+  (the waiting shapes are not turned, already a row). The 9 "WRONG" landmass lines in the log are the probe's: it compares
+  shapes, and the map is still turned (same rows, cell counts within 0.2 %).
+- A project from an older build (the 12-21 fixture): no wrong note.
+- **The wrong attachment.** Seeds 99 and 654: a town's id stands for another town while away, and the user writes a note on
+  that town or its province (town `Sevjuniana` 49,122; `Saesaesilvelrest` 159,42). Home again, that note opens on
+  `Hurngarngarnhaskcairn` (48,122) or `Crungarnridge` (160,40), with the home note, and nothing lists it. With the `homes`
+  loop switched off in the same build, both notes of each pair are detached and listed. So the mend gets the home note back
+  and takes the away note with it. It follows from one id and two notes; the builder's "a limit that was there before" is not
+  quite so: before, that note was listed, not moved.
+- A first run of this walk attached one file for every note, so an away note relabelled the home one; `n1`/`n0` in the log are
+  the runs with a file a note.
+
+## 2. Gates
+
+- `a_save_from_before_the_record_keeps_its_data`: the name test taken out of `match_places` (any town within the radius) ->
+  4 places wait instead of 7, red.
+- `_autopopulate_probe`: road ends given as the town's index instead of its id -> `ways` differs, red (control green).
+
+## 3. Top bar (`tools/_v_bar_probe.gd`, `logs/windows.txt`)
+
+1000x700, 880x560, 1600x900, tablet 100/150/200 %, names: generated, 2, 13, 48 (Latin, W, CJK), 24 emoji: every button on
+screen, none overlapping another or the name, the pencil opens the field. Phone (1080x2340 and 956x2030 at density 2.8125): app bar buttons and
+pencil right.
+The builder's `--bar` leg on a phone: 22 of 37 red, confirmed. It should skip with a reason and exit as skipped; a small mend.
+
+## 4. Names (`tools/_v_names_probe.gd`, `tools/check_names.py`, `logs/names.txt`)
+
+Colon, `#`, quotes, backslashes, brackets and other YAML marks read back from the front matter with PyYAML, and survive a
+reopen. U+2028, U+2029, U+0085 become a space; invisible-only names are refused and the old name stays; emoji with joiners,
+Devanagari and Persian joiners are kept. Edge: a name holding U+FFFE is accepted and the front matter is then not valid YAML.
