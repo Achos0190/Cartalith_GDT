@@ -1,7 +1,8 @@
 extends "res://_window_margin_verify_probe.gd"
 ## How New world looks and behaves (owner, 2026-12-24: numbers near-white on a pale field, the seed below the fold at a UI scale of
 ## 125 or 150 %, Tab from Width jumping to Factions, texts cut off). Windowed, scratch APPDATA, window lock:
-##   --path . --resolution WxH res://_nwlook_probe.tscn -- --wleg fold|tab|texts|ink [--ui 1.5] [--light] [--shots <dir>] [--force-touch]
+##   --path . --resolution WxH res://_nwlook_probe.tscn -- --wleg fit|fold|tab|texts|ink|restack [--ui 1.5] [--light 1] [--shots <dir>] [--force-touch]
+##   (restack: a window that changes size after opening, from `--resolution` to `--to`; run at 1180x720 --ui 1.5 --force-touch.)
 ## `RESULT` line = the result; no `RESULT` line = no result. The legs are asserted by literal values and by what the window shows.
 
 var _shots_dir := _arg("--shots")
