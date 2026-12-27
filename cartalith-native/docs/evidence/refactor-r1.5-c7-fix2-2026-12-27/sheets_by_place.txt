@@ -42,3 +42,9 @@
 9601 nat 0: spread 54/54, black 0.0/0.0 %, differs 0.03 %, 100 % of it on or by young volcanoes (11 % of the picture); on them level land blocks off 0 of 46, on 0 of 46
 9601 nat 1: spread 82/82, black 0.0/0.0 %, differs 0.34 %, 100 % of it on or by young volcanoes (100 % of the picture); on them level land blocks off 121 of 1347, on 118 of 1348
 9601 nat 2: spread 65/65, black 0.0/0.0 %, differs 0.73 %, 100 % of it on or by young volcanoes (100 % of the picture); on them level land blocks off 34 of 2508, on 36 of 2508
+9701 sat 0: spread 53/53, black 0.0/0.0 %, differs 0.07 %, 91 % of it on or by young volcanoes (19 % of the picture); on them level land blocks off 0 of 26, on 0 of 26
+9701 sat 1: spread 51/51, black 0.0/0.0 %, differs 4.07 %, 100 % of it on or by young volcanoes (100 % of the picture); on them level land blocks off 0 of 1715, on 0 of 1732
+9701 sat 2: spread 32/34, black 0.0/0.1 %, differs 5.87 %, 100 % of it on or by young volcanoes (100 % of the picture); on them level land blocks off 0 of 1619, on 0 of 1661
+9701 nat 0: spread 56/56, black 0.0/0.0 %, differs 0.04 %, 99 % of it on or by young volcanoes (19 % of the picture); on them level land blocks off 0 of 31, on 0 of 30
+9701 nat 1: spread 84/84, black 0.0/0.0 %, differs 2.72 %, 100 % of it on or by young volcanoes (100 % of the picture); on them level land blocks off 18 of 1787, on 7 of 1788
+9701 nat 2: spread 50/50, black 0.0/0.0 %, differs 4.19 %, 100 % of it on or by young volcanoes (100 % of the picture); on them level land blocks off 1 of 1703, on 12 of 1753

@@ -226,15 +226,16 @@ mod tests {
 
     /// Protects: lifting off undoes the real stamp, for every kind, with and without the ageing and the gullies by kind, two cones deep, over a planet's date line and over the map's
     /// north and south edges, on a massif as high as the ceiling squeezes: the ground and the old cones beside them come back to a millionth, and the marks are those of the old cones alone, to the bit, where those overlap too.
-    /// MUTATIONS: `age_weathering`, `gully_by_kind`, `crater` or `wrap` read as their opposite in `disc`; a row of the disc left out in the south or the north; the claim's age left out; the last claim kept, not the greatest; `which` not left out of the marks; red.
+    /// MUTATIONS: `age_weathering`, `gully_by_kind`, `crater` or `wrap` read as their opposite in `disc`; a row of the disc left out in the south or the north; the claim's age left out; the last claim kept, not the greatest; `which` not left out of the marks; the marks
+    /// stopped at the date line (`marks_without` with `wrap: false`); red.
     #[test]
     fn what_is_lifted_off_is_what_was_stamped() {
         // Up to 2.6, twice the world's top: S10 has not squeezed it yet.
         let ground: Vec<f32> = hills().iter().enumerate().map(|(i, h)| h + 2.0 * (1.0 - ((i % GW) as f32 - 10.0).hypot((i / GW) as f32 - 45.0) / 40.0).max(0.0)).collect();
         for (aged, by_kind, wrap) in [(true, false, true), (true, false, false), (false, true, true), (false, false, false)] {
             let s = map(wrap, model(by_kind, aged));
-            // The second lies on the first's flank and is older, so it claims less there.
-            let old = [(85.0, 60.0, 28.0, 3000.0, 0.7, EdificeKind::Strato, None), (100.0, 55.0, 20.0, 1500.0, 0.9, EdificeKind::Shield, None)];
+            // The second lies on the first's flank and is older, so it claims less there. The third stands over the right edge, so on a planet its marks go on at the left one.
+            let old = [(85.0, 60.0, 28.0, 3000.0, 0.7, EdificeKind::Strato, None), (100.0, 55.0, 20.0, 1500.0, 0.9, EdificeKind::Shield, None), (155.0, 85.0, 14.0, 1500.0, 0.6, EdificeKind::Shield, None)];
             // All under 10 000 years at these draws; the first two lie on one another, over the left edge.
             let young = [
                 (6.3, 40.0, 24.5, 9000.0, 0.01, EdificeKind::Strato, Some((0.03, 0.07, crate::STRATO_CRATER_DEPTH))),
@@ -256,6 +257,7 @@ mod tests {
             let (without, old_marks, _) = stamped(&old);
             let all = held_back(&rows, None, &s);
             assert_eq!(all.len(), 6, "premise: young");
+            assert_eq!(old_marks[85 * GW + 4] > 0.0, wrap, "premise: an old cone over the date line");
             take_off(&mut f, &rows, &all, &s);
             let worst = (0..f.len()).map(|i| (f[i] - without[i]).abs()).fold(0.0, f32::max);
             assert!(worst < 1e-6, "aged {aged}, by kind {by_kind}, wrap {wrap}: {worst} left");

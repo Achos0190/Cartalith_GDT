@@ -1,7 +1,7 @@
 # C-7, second mending: a young volcano lies as thick as it was planned, and no valley is filled (`volc.young_after_ice`, still off), 2026-12-27
 
 Branch `r1.5-c7`, worktree `C:/cw/c5`, code commit `d71db464f`. Not pushed. It answers the second check (`../refactor-r1.5-c7-fix-verify-2026-12-27/`), which refused the valley fill of the first mending (`../refactor-r1.5-c7-fix-2026-12-27/`).
-**Off everywhere: no map changes until the owner has seen the pictures.** Checked by its builder only.
+**Off everywhere: no map changes until the owner has seen the pictures.** The third check (`../refactor-r1.5-c7-fix2-verify-2026-12-27/README.md`) passed it, off and on, and found three claims here wrong. They are corrected in place, marked **[corrected]**.
 
 ## 0. For the owner
 
@@ -26,6 +26,8 @@ Measured on 41 maps (30 regions, 11 planets): the seeds of both checks and of th
 | Time added, 9601, median of 3 (min to max) | 1 024 cells 82 ms (80 to 109); 2 048 489 ms (485 to 597); 4 096 **2 082 ms** (2 073 to 2 083) of a world of 58 s. With the fill: 83, 550 and 3 173 ms | yes, with the note in section 1 |
 
 **Pictures** (`sheets/`, off beside on; drawn by the app's own library, looked at by a script only): 7101, 7102, 7103, 7106, 9109, 9601 and the planet 7206, each as `_sat.jpg` (Satellite relief) and `_nat.jpg` (Natural Vibrant).
+**The worst case is `9701_sat.jpg` and `9701_nat.jpg`,** added after the third check: 250 km wide under the strongest ice, the roughest world of all it measured. Closer on the largest new step (2 286 m at (560,633), 1 106 today) and on a scoria cone of 1 121 years that stands 1.7 km higher than today, 30 % over its plan, because an old caldera no longer cuts it.
+Clearly different there: 0.1 % of the whole map, 2.9 to 5.8 % close up. The picture is no sharper than today at the step (5.31, 5.32), and a third sharper on the scoria cone (7.96, 10.81): it is steeper.
 **The three clearest: `7106_nat.jpg`, `7103_sat.jpg`, `9601_sat.jpg`.** 7106 and 9601 have a close-up at the places where the refused build had its cliffs. No frame is empty or black, and the volcanoes have about as many level patches as today (at most 16 > 25 of 567 blocks of 12 pixels, 7106).
 The change is quieter than on the sheets of the refused build: clearly different are at most 0.2 % of a whole map; close up 0.7 to 6.1 % on 7106, 1.0 to 1.9 % on 7103, 0.4 to 2.0 % on 9601, under 1 % on the rest. In the close-ups of the regions 82 to 100 % of that lies on or by the young volcanoes (`sheets_by_place.txt`); on 7206 most lies elsewhere, so that sheet shows little of C-7.
 At the cliff of 7106 the satellite picture is as sharp as today (mean step of brightness 8.72 today, 8.58 on; 9.12 with the fill), at that of 9601 too (9.60, 9.65; `edge.txt`).
@@ -80,7 +82,8 @@ The fill was better at one thing, the cells at 1 m. Those are low coasts that S2
 
 ## 2. What is still new against today
 
-- **191 land cells of 108 558 have a new step over 500 m** (at least twice today's). 135 of them are in the ground before the cone lies on it (a trough of the ice, a river's cut); 30 are the cone's own flank, which today's ice or an old caldera had cut; 26 are both a little. The laying makes none.
+- **191 land cells of 108 558 have a new step over 500 m** (at least twice today's). 135 of them are in the ground before the cone lies on it (a trough of the ice, a river's cut); 30 are the cone's own flank, which today's ice or an old caldera had cut; the other 26 are neither alone. The laying makes none.
+  **[corrected]** I had called those 26 "both a little". The check traced its own 51: every one is cut after the laying, by the last river pass and what follows it. 11 of my 26 are among them (9104, 9601, 9603, 9612); the 15 on 7101 and 7103 were not traced.
 - **Cells at 1 m rise on four maps:** 7108 13 > 15, 9301 11 > 15, 9605 46 > 49 and 7206 1 > 2. The first three have the strongest ice: it leaves lower ground under the cone (inferred), and S24 holds what is then low coast at 1 m. The largest plate is larger on 9101 (2.0 > 2.1 km2), 9109 (1.9 > 3.6), 9110 (0.3 > 0.5) and 9203 (30.5 > 45.8, one cell of 15 km2 more).
 - **Rivers climb more on three maps:** 7108 17 > 20 and 7113 5 > 6, one of them on a young volcano and in a lake, the rest away from the cones; 9104 0 > 4, all four on young volcanoes, one in a lake. Everywhere else as today or fewer (7106 25 > 14).
 
@@ -98,13 +101,16 @@ Off the volcanoes these equal the world in which the young volcanoes were never 
 
 ## 3. Summits that are not where they were planned
 
-- **Thirteen lower by more than a tenth.** One is drowned: 9301 (133,538), a scoria cone of 72 years planned at 544 m, laid at -495 m in a fjord the ice cut 1 000 m deeper; S24 holds it at 1 m. Eight stand on ground that is lower since (7108, 9103, 9104, 9414, 9610, 9611, two on 9612), or, four on 7113, on ground levelled like the land beside it (`../refactor-r1.5-c7-fix-2026-12-27/README.md` section 3).
+- **Thirteen lower by more than a tenth.** One is drowned: 9301 (133,538), a scoria cone of 72 years planned at 544 m, laid at -495 m in a fjord the ice cut 1 000 m deeper; S24 holds it at 1 m. Seven stand on ground that is lower since (7108, 9104, 9414, 9610, 9611, two on 9612), or, four on 7113, on ground levelled like the land beside it (`../refactor-r1.5-c7-fix-2026-12-27/README.md` section 3).
+  **[corrected]** The eighth, 9103 (265,592), 11 630 > 9 690 m, I had put down to lower ground too. That is 56 m of it. The rest is its summit crater: S13 swaps the caldera of S9 for a crater and adds the difference after the world's top has squeezed the summit, while K8 lays the whole cone through the top at once.
+  With nothing worn that alone makes 1 937 m (the check's `measure/replay.txt`). It also makes crater cells lower on 7108 (1 008 m), 9102 (1 676 m) and 9602 (1 141 m).
 - **Seven higher by more than a fifth** (most 1.50): 7106 (five) and 9103, where an old caldera had cut the planned cone, and one cone of 9609 two cells in radius.
 
 ## 4. Tests and mutants
 
 - **New: `a_cone_makes_no_cliff`.** Two overlapping cones on a valley that opens like a funnel, a bay in a steep coast, a massif at the world's top, and hills: no step between neighbours grows by more than the thickness differs. **On the refused code it fails** (0.135 of the height scale at (45,46) on the funnel).
 - **Sharper: `a_young_volcano_ends_as_high_as_it_was_planned`** (whole worlds, nothing worn) now holds the cone from above too. It fails on the refused code at 250 m too high. Up to 28 m of play is the dip of a foot's roughness: K8 lowers no cell.
+  **[corrected]** 28 m is on the test's own worlds. On real ones the dip is up to 198 m (9102 (432,371), sea floor), and there too the ground stays.
 - `a_cone_lies_as_thick_as_it_was_planned_on_any_ground` adds a gorge deeper than the cone is thick to the peak, the island and the massif.
 - Gone with the closing: the valley, the window, the thin edge, and the valley over the date line. The disc over the line is held by the lifting's test against the real stamp.
 
@@ -115,6 +121,7 @@ Off the volcanoes these equal the world in which the young volcanoes were never 
 | the last claim instead of the largest, `marks_without` | red: two old cones overlap in the test, the weaker one last |
 | K7 takes off only positive lift | red: one cell of the ground stands higher than the planned land |
 | the closing goes round the north and south edge | gone with the closing |
+| the third check's: `marks_without` stops at the date line | red since: an old cone stands over the right edge in `what_is_lifted_off_is_what_was_stamped` |
 
 ## 5. Gates, switch off (`gates.txt`)
 
@@ -126,7 +133,7 @@ GT-switch: without the ten keys and the field all four dumps have R0's sha256. G
 ## 6. Not run
 
 The gates with the switch on; the app itself (the pictures come from its library, headless); a device; an old save generated again with the switch on; regions wider than 2 400 km. Only three worlds on the card (9601, 9103, 7106: the same bars and, but for one lake cell and one valley cell on 9601, the same numbers). Only one world is timed over 1 024 cells.
-No person has looked at the pictures. An independent check of this commit is still owed.
+No person has looked at the pictures.
 
 ## 7. Files, and lines for the other documents
 

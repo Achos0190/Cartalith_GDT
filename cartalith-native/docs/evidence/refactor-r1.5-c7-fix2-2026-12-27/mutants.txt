@@ -90,3 +90,4 @@ killed      order: laid before the ice [tails.rs] by the_order_rules_hold, the_g
 killed      order: laid after the repairs [tails.rs] by the_order_rules_hold, the_graph_file_matches_the_source
 killed      order: laid before the clamp [tails.rs] by the_order_rules_hold, the_graph_file_matches_the_source
 killed      order: in the reference tail too [tails.rs] by young_cones::elsewhere_the_switch_does_nothing
+killed      the third check's survivor: marks_without stops at the date line [young_cones.rs] by what_is_lifted_off_is_what_was_stamped (tools/mutant_dateline.py; green before and after)

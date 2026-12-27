@@ -42,3 +42,9 @@
 9601 nat 0 clearly different   0.0 %  brightness +0.11  black 0.0 0.0 %  colours 29438 29362  ok
 9601 nat 1 clearly different   0.4 %  brightness +0.22  black 0.0 0.0 %  colours 29856 29869  ok
 9601 nat 2 clearly different   0.8 %  brightness +0.30  black 0.0 0.0 %  colours 36318 35673  ok
+9701 sat 0 clearly different   0.1 %  brightness +0.01  black 0.0 0.0 %  colours 43594 43674  ok
+9701 sat 1 clearly different   4.0 %  brightness -0.24  black 0.0 0.0 %  colours 89800 91384  ok
+9701 sat 2 clearly different   5.8 %  brightness -0.66  black 0.0 0.1 %  colours 31115 26733  ok
+9701 nat 0 clearly different   0.1 %  brightness +0.00  black 0.0 0.0 %  colours 36357 36359  ok
+9701 nat 1 clearly different   2.9 %  brightness +0.02  black 0.0 0.0 %  colours 37939 37256  ok
+9701 nat 2 clearly different   4.2 %  brightness -0.25  black 0.0 0.0 %  colours 22073 20522  ok
