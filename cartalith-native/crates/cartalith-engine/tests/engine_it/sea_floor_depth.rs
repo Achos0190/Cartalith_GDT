@@ -27,19 +27,30 @@ fn islands(p: &WorldParams, w: &WorldState) -> usize {
     rows.iter().filter(|e| matches!(e.kind, Some(EdificeKind::Strato | EdificeKind::Shield)) && d[e.cy as usize * p.gw + e.cx as usize] < 0.0).count()
 }
 
-/// Protects: the floor of a finished world lies as deep as Earth's, and the coast is where it was. MUTATIONS: `settle_sea_floor` not called; its level as `p.sea_level`; its metres per unit as `p.peak_m`;
-/// the stage waiting for `height_limit`.
+/// Protects: the floor of a finished world lies as deep as Earth's with the "Ocean depth" slider at its default, and as many times that as the slider asks for elsewhere (0.625 at 0, 1.25 at 1: written
+/// out); and the coast is where it is without the floor. A slider that did nothing is what the check of 2026-12-27 found. MUTATIONS: `settle_sea_floor` not called; its level as `p.sea_level`; its metres per unit as `p.peak_m`;
+/// the stage waiting for `height_limit`; `relief::ocean_depths` as 1.
 #[test]
 fn a_worlds_sea_is_as_deep_as_earths_and_its_coast_stands() {
-    let (mut p, mut q) = (params(false, 0), params(true, 0));
-    (p.volc.height_limit, q.volc.height_limit) = (false, false); // the floor is its own switch
-    let (was, is) = (generate_terrain(&p), generate_terrain(&q));
-    let (a, b) = (depths(&p, &was), depths(&q, &is));
-    let sea = |d: &[f64]| { let s: Vec<f64> = d.iter().copied().filter(|d| *d > 0.0).collect(); (s.iter().sum::<f64>() / s.len() as f64, s.iter().copied().fold(0.0, f64::max)) };
-    assert!(sea(&a).0 > 8000.0 && sea(&a).1 > 25_000.0, "premise: too deep without it: {:.0?}", sea(&a));
-    assert!((3500.0..3700.0).contains(&sea(&b).0) && (10_000.0..10_950.0).contains(&sea(&b).1), "mean and deepest {:.0?}", sea(&b));
-    assert_eq!(was.sea_level, is.sea_level);
-    assert_eq!(a.iter().map(|d| *d > 0.0).collect::<Vec<_>>(), b.iter().map(|d| *d > 0.0).collect::<Vec<_>>(), "a cell changed sides");
+    for (slider, times) in [(0.60, 1.0), (0.0, 0.625), (1.0, 1.25)] {
+        let (mut p, mut q) = (params(false, 0), params(true, 0));
+        (p.volc.height_limit, q.volc.height_limit) = (false, false); // the floor is its own switch
+        (p.world_structure.ocean_depth, q.world_structure.ocean_depth) = (slider, slider);
+        let (was, is) = (generate_terrain(&p), generate_terrain(&q));
+        let (a, b) = (depths(&p, &was), depths(&q, &is));
+        let sea = |d: &[f64]| { let s: Vec<f64> = d.iter().copied().filter(|d| *d > 0.0).collect(); (s.iter().sum::<f64>() / s.len() as f64, s.iter().copied().fold(0.0, f64::max)) };
+        assert!(sea(&a).0 > 8000.0 && sea(&a).1 > 25_000.0, "premise: too deep without it: {:.0?}", sea(&a));
+        let (mean, deepest) = (sea(&b).0 / times, sea(&b).1 / times);
+        assert!((3500.0..3700.0).contains(&mean) && (10_000.0..10_950.0).contains(&deepest), "slider {slider}: mean and deepest {:.0?}", sea(&b));
+        assert_eq!(was.sea_level, is.sea_level);
+        assert_eq!(a.iter().map(|d| *d > 0.0).collect::<Vec<_>>(), b.iter().map(|d| *d > 0.0).collect::<Vec<_>>(), "slider {slider}: a cell changed sides");
+    }
+}
+
+/// Protects the slider's middle: [`EARTH_ON_SLIDER`] is where the slider stands by default. MUTATION: either changed alone.
+#[test]
+fn earths_depth_is_the_sliders_default() {
+    assert_eq!(WorldParams::defaults(64, 64, 1).world_structure.ocean_depth, cartalith_terrain::sea_floor::EARTH_ON_SLIDER);
 }
 
 /// Protects: volcanoes stand on the settled floor, so those tall enough reach the surface, and their islands do not lift the sea over the coasts. MUTATIONS: the floor settled after `volcanism`; the settled level not kept.

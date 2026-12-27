@@ -1603,8 +1603,9 @@ pub struct WorldParams {
     /// height is `peak_m / (1 - sea)` metres, so under an archetype with little land and a high sea level the floor lay 20 to 77 km deep. On, S6b
     /// brings the floor's mean depth to Earth's 3 682 m and its deepest place to 10 935 m, before the volcanoes are stamped on it
     /// ([`cartalith_terrain::sea_floor`]). No coast and no land cell moves by it, and a map whose floor is inside those two, every map at the
-    /// ordinary sea level among them, keeps every bit. What reads a depth in units of height and not in metres reads it as on an ordinary map with
-    /// it ([`cartalith_terrain::sea_floor::ordinary_depth`]).
+    /// ordinary sea level among them, keeps every bit. The "Ocean depth" slider ([`WorldStructureParams::ocean_depth`]) deepens or shoals those two
+    /// numbers in proportion, Earth's at its default ([`cartalith_terrain::sea_floor::earths_depths`]). What reads a depth in units of height and
+    /// not in metres reads it as on an ordinary map with it ([`cartalith_terrain::sea_floor::ordinary_depth`]).
     ///
     /// **`false` here and in the app** until the owner has seen its pictures (Ruling LC item 13); no `PARAMS` row yet (`REFACTOR_PLAN.md` D-2).
     /// Temporary (Ruling LE).

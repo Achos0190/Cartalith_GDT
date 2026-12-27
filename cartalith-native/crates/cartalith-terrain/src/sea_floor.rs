@@ -14,7 +14,7 @@
 //! standing on the old floor.
 //!
 //! **What it must never do.** Touch a land cell, or lift a sea cell to the sea level: no coast moves. Change the order of two depths (up to the field's own
-//! rounding): the trenches stay the deepest places. Deepen anything. Read the host's `libm`: multiplies and divides only, the same on every platform.
+//! rounding): the trenches stay the deepest places. Deepen anything, whatever the slider asks. Read the host's `libm`: multiplies and divides only, the same on every platform.
 
 /// Earth's mean sea depth, metres: 3 682 (Charette & Smith 2010, "The Volume of Earth's Ocean", Oceanography 23(2), 112-114, from satellite altimetry).
 pub const EARTH_MEAN_DEPTH_M: f64 = 3682.0;
@@ -28,38 +28,54 @@ pub const EARTH_DEEPEST_M: f64 = 10_935.0;
 /// The sea level of an ordinary map, `WorldParams::defaults`' (the reference's `state.seaLevel`): the one the readers below were tuned at, in units of height.
 pub const ORDINARY_SEA: f64 = 0.42;
 
+/// Where the "Ocean depth" slider (`WorldStructureParams::ocean_depth`, 0 to 1) stands by default, and where it gives Earth's own depths.
+pub const EARTH_ON_SLIDER: f64 = 0.60;
+
+/// How many times Earth's depths the slider at `ocean_depth` asks for: 1 at [`EARTH_ON_SLIDER`], 0.625 at 0, 1.25 at 1. The slider's own law, the one that sets how deep the ocean
+/// crust lies ([`crate::crust_base`], the reference's `0.5 + 0.5 * oceanDepth`), as a share of its default: the crust it lowers is levelled again by [`settle_sea_floor`], which would
+/// otherwise bring every setting to one depth.
+#[must_use]
+pub fn earths_depths(ocean_depth: f64) -> f64 {
+    (0.5 + 0.5 * ocean_depth) / (0.5 + 0.5 * EARTH_ON_SLIDER)
+}
+
 /// What [`settle_sea_floor`] did to a depth: `d` metres become [`FloorCurve::at`] metres.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct FloorCurve {
     /// The factor on every depth, at most 1.
     pub share: f64,
-    /// The bend past [`TRENCH_M`], per metre: `x` metres past it become `x / (1 + bend x)`. 0 is straight.
+    /// Where the bend begins, metres: [`TRENCH_M`] times the depths asked for.
+    pub trench: f64,
+    /// The bend past `trench`, per metre: `x` metres past it become `x / (1 + bend x)`. 0 is straight.
     pub bend: f64,
 }
 
 impl FloorCurve {
-    /// The curve for a sea whose mean depth is `mean_m` and whose deepest cell lies at `deepest_m`; `None` where the floor is inside Earth's already.
-    fn fit(mean_m: f64, deepest_m: f64) -> Option<Self> {
-        let share = (EARTH_MEAN_DEPTH_M / mean_m).min(1.0);
-        let (past, room) = (share * deepest_m - TRENCH_M, EARTH_DEEPEST_M - TRENCH_M);
+    /// The curve for a sea whose mean depth is `mean_m` and whose deepest cell lies at `deepest_m`; `None` where the floor is inside what is asked for already.
+    /// `earths`: how many times Earth's three figures ([`earths_depths`]), so a sea too deep for two settings of the slider has the same floor under both, times theirs.
+    fn fit(mean_m: f64, deepest_m: f64, earths: f64) -> Option<Self> {
+        let share = (earths * EARTH_MEAN_DEPTH_M / mean_m).min(1.0);
+        let trench = earths * TRENCH_M;
+        let (past, room) = (share * deepest_m - trench, earths * EARTH_DEEPEST_M - trench);
         // `x / (1 + bend x) = room` at `x = past`.
         let bend = if past > room { 1.0 / room - 1.0 / past } else { 0.0 };
-        (share < 1.0 || bend > 0.0).then_some(Self { share, bend })
+        (share < 1.0 || bend > 0.0).then_some(Self { share, trench, bend })
     }
 
     /// The settled depth of `d` metres: `0` at the coast, strictly deeper with `d`, never deeper than `d`.
     #[must_use]
     pub fn at(&self, d: f64) -> f64 {
         let d = self.share * d;
-        let past = d - TRENCH_M;
-        if past > 0.0 { TRENCH_M + past / (1.0 + self.bend * past) } else { d }
+        let past = d - self.trench;
+        if past > 0.0 { self.trench + past / (1.0 + self.bend * past) } else { d }
     }
 }
 
-/// Settles the floor of `field` under the level `sea` (see the module doc) and returns the curve it used, `None` where nothing moved. `m_per_unit`: metres in one unit of height.
+/// Settles the floor of `field` under the level `sea` (see the module doc) and returns the curve it used, `None` where nothing moved. `m_per_unit`: metres in one unit of height. `earths`: how many times
+/// Earth's depths, 1 for Earth's own ([`earths_depths`]).
 ///
 /// Heights under 0 count as 0, which is where the ceiling stage (S10) clamps them. The mean is over cells: on a planet the rows near the poles count for more than their ground.
-pub fn settle_sea_floor(field: &mut [f32], sea: f64, m_per_unit: f64) -> Option<FloorCurve> {
+pub fn settle_sea_floor(field: &mut [f32], sea: f64, m_per_unit: f64, earths: f64) -> Option<FloorCurve> {
     let depth = |h: f32| (sea - f64::from(h.max(0.0))) * m_per_unit;
     let (mut n, mut sum, mut deepest) = (0usize, 0.0f64, 0.0f64);
     for d in field.iter().map(|&h| depth(h)).filter(|d| *d > 0.0) {
@@ -68,7 +84,7 @@ pub fn settle_sea_floor(field: &mut [f32], sea: f64, m_per_unit: f64) -> Option<
     if n == 0 {
         return None;
     }
-    let curve = FloorCurve::fit(sum / n as f64, deepest)?;
+    let curve = FloorCurve::fit(sum / n as f64, deepest, earths)?;
     // The highest height that is still sea: rounding may not lift a cell of the shore onto the land.
     let shore = Some(sea as f32).filter(|s| f64::from(*s) < sea).unwrap_or((sea as f32).next_down());
     for h in field.iter_mut().filter(|h| f64::from(**h) < sea) {
@@ -82,6 +98,13 @@ pub fn settle_sea_floor(field: &mut [f32], sea: f64, m_per_unit: f64) -> Option<
 #[must_use]
 pub fn ordinary_depth(at_ordinary: f64, sea: f64) -> f64 {
     at_ordinary * ((1.0 - sea) / (1.0 - ORDINARY_SEA)).min(1.0)
+}
+
+/// How many units of height on a map with the level `sea` are as many metres as one unit on an ordinary map, where the floor is `settled`; 1 where it is not, and the reference's own figures
+/// stand. The factor for a figure in units that a reader has for the sea ([`ordinary_depth`] of 1).
+#[must_use]
+pub fn ordinary_unit(sea: f64, settled: bool) -> f64 {
+    if settled { ordinary_depth(1.0, sea) } else { 1.0 }
 }
 
 /// The depth, in units of height, at which a view or a look that colours the sea by its share of the whole draws it at its darkest. The reference's rule is
@@ -114,7 +137,7 @@ mod tests {
     fn a_floor_too_deep_comes_to_earths_mean_and_deepest() {
         let old = floor();
         let mut f = old.clone();
-        let c = settle_sea_floor(&mut f, SEA, M).expect("57 km a unit is too deep");
+        let c = settle_sea_floor(&mut f, SEA, M, 1.0).expect("57 km a unit is too deep");
         let sea: Vec<f64> = old.iter().map(|&h| depth(h.max(0.0))).filter(|d| *d > 0.0).collect();
         let mean = sea.iter().sum::<f64>() / sea.len() as f64;
         assert!((c.share * mean - 3682.0).abs() < 1e-6, "the mean: {} of {mean}", c.share);
@@ -130,7 +153,7 @@ mod tests {
     fn the_coast_the_land_and_the_order_stand() {
         let old = floor();
         let mut f = old.clone();
-        settle_sea_floor(&mut f, SEA, M).expect("too deep");
+        settle_sea_floor(&mut f, SEA, M, 1.0).expect("too deep");
         for (k, (a, b)) in old.iter().zip(&f).enumerate() {
             assert_eq!(f64::from(*a) < SEA, f64::from(*b) < SEA, "cell {k} changed sides");
             assert!(f64::from(*a) < SEA || a.to_bits() == b.to_bits(), "land cell {k}");
@@ -143,7 +166,7 @@ mod tests {
         // The shore: the last height that is still sea stays sea, also at a level that a height can meet to the bit (0.75), where a fifth of the last depth rounds to none.
         for sea in [SEA, 0.75] {
             let mut shore = vec![(sea as f32).next_down(), (sea as f32).next_down().next_down(), 0.0];
-            settle_sea_floor(&mut shore, sea, M).expect("too deep");
+            settle_sea_floor(&mut shore, sea, M, 1.0).expect("too deep");
             assert!(shore.iter().all(|&h| f64::from(h) < sea), "{shore:?}");
         }
     }
@@ -154,12 +177,43 @@ mod tests {
     fn a_floor_inside_earths_keeps_every_bit() {
         let old: Vec<f32> = (0..1000).map(|i| i as f32 / 1000.0).collect();
         let mut f = old.clone();
-        assert_eq!(settle_sea_floor(&mut f, 0.42, 8900.0 / 0.58), None);
+        assert_eq!(settle_sea_floor(&mut f, 0.42, 8900.0 / 0.58, 1.0), None);
         assert_eq!(f, old);
-        assert_eq!(settle_sea_floor(&mut [0.9, 1.0], 0.42, 1e9), None, "no sea at all");
+        assert_eq!(settle_sea_floor(&mut [0.9, 1.0], 0.42, 1e9, 1.0), None, "no sea at all");
         // A shallow sea with a trench deeper than Earth's: the trench alone comes up, nothing goes deeper.
-        let c = FloorCurve::fit(1500.0, 12_000.0).expect("the trench is too deep");
+        let c = FloorCurve::fit(1500.0, 12_000.0, 1.0).expect("the trench is too deep");
         assert!(c.share == 1.0 && c.at(1500.0) == 1500.0 && (c.at(12_000.0) - 10_935.0).abs() < 1e-6, "{c:?}");
+    }
+
+    /// Protects the "Ocean depth" slider: Earth's depths at its default to the bit, and elsewhere the same floor times the slider's own law, so every step of it deepens the whole sea, from
+    /// 0.625 to 1.25 times Earth's, with the coast and the land where they were. The multiples are written out, not taken from the function.
+    /// MUTATIONS: `earths` left out of the mean, of the trench line or of the deepest; [`earths_depths`] as `1.0`; `EARTH_ON_SLIDER` as 0.5.
+    #[test]
+    fn the_slider_scales_the_settled_floor() {
+        assert_eq!(earths_depths(0.60).to_bits(), 1.0f64.to_bits());
+        for (at, times) in [(0.0, 0.625), (0.30, 0.8125), (0.80, 1.125), (1.0, 1.25)] {
+            assert!((earths_depths(at) - times).abs() < 1e-12, "{at}: {}", earths_depths(at));
+        }
+        let old = floor();
+        let settled = |ocean_depth: f64| { let mut f = old.clone(); settle_sea_floor(&mut f, SEA, M, earths_depths(ocean_depth)).expect("too deep"); f };
+        let earth = settled(0.60);
+        let mut before = settled(0.0);
+        for step in 1..=20 {
+            let at = f64::from(step) / 20.0;
+            let f = settled(at);
+            let times = 0.625 + 0.625 * at;
+            for (k, &h) in old.iter().enumerate() {
+                if f64::from(h) >= SEA {
+                    assert_eq!(f[k].to_bits(), h.to_bits(), "land cell {k}");
+                    continue;
+                }
+                // A height is stored to about 0.004 m here (57 km a unit); the shore cells are held under the sea by one such step.
+                assert!((depth(f[k]) - times * depth(earth[k])).abs() < 0.05, "slider {at}, cell {k}: {} m, Earth's {} m", depth(f[k]), depth(earth[k]));
+                assert!(f64::from(f[k]) < SEA && f[k] <= before[k], "slider {at}: cell {k} must not come up as the slider goes up");
+            }
+            assert!(depth(f[1000]) > depth(before[1000]) + 50.0, "slider {at}: a step of the slider that does nothing");
+            before = f;
+        }
     }
 
     /// Protects the readers in units: the ordinary figure to the bit at and under the ordinary sea level, the same metres above it.

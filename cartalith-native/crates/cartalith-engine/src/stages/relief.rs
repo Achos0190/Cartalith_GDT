@@ -313,9 +313,16 @@ pub(crate) fn frame_as_drawn(
         .flatten();
     sea.settled = Some(level);
     if p.sea_floor_earth {
-        cartalith_terrain::sea_floor::settle_sea_floor(field, level, p.peak_m / (1.0 - level).max(1e-6));
+        let earths = ocean_depths(p);
+        cartalith_terrain::sea_floor::settle_sea_floor(field, level, p.peak_m / (1.0 - level).max(1e-6), earths);
     }
     Some(LandFit::As(curve))
+}
+
+/// How many times Earth's depths the settled floor of `p` has ([`cartalith_terrain::sea_floor::earths_depths`]): what the "Ocean depth" slider says, and 1 on a world without a World Structure,
+/// whose rows the slider is one of. For S6b and the New World preview ([`crate::preview`]).
+pub(crate) fn ocean_depths(p: &WorldParams) -> f64 {
+    if p.world_structure.enabled { cartalith_terrain::sea_floor::earths_depths(p.world_structure.ocean_depth) } else { 1.0 }
 }
 
 /// The edifice model `p` asks for: S8 stamps by it, and K7 and K8 ([`super::late`]) must rebuild the same stamps. `EdificeModel::Reference` is
