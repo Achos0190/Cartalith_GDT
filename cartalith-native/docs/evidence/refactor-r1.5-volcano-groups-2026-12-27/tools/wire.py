@@ -3,8 +3,8 @@ wire.py <exe out>   CARGO_TARGET_DIR must be set; no other cargo run on this tre
 import os, re, shutil, subprocess, sys
 assert os.environ.get('CARGO_TARGET_DIR')
 H = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); R = os.path.abspath(H + '/../../../..').replace('\\', '/'); C = R + '/crates/'
-CIVC = C + 'cartalith-civ/src/lib.rs'; GOD, TAIL, TER, LAV, ENG, PIL = C + 'cartalith-godot/src/lib.rs', C + 'cartalith-engine/src/tails.rs', C + 'cartalith-terrain/src/lib.rs', C + 'cartalith-terrain/src/lava_flows.rs', C + 'cartalith-engine/src/lib.rs', C + 'cartalith-terrain/src/volcano_piles.rs'
-orig = {f: open(f, 'rb').read() for f in (GOD, TAIL, TER, LAV, ENG, PIL, CIVC)}; cur = {f: b.decode().replace('\r\n', '\n') for f, b in orig.items()}
+CIVC = C + 'cartalith-civ/src/lib.rs'; GOD, TAIL, TER, LAV, ENG, PIL, CARV = C + 'cartalith-godot/src/lib.rs', C + 'cartalith-engine/src/tails.rs', C + 'cartalith-terrain/src/lib.rs', C + 'cartalith-terrain/src/lava_flows.rs', C + 'cartalith-engine/src/lib.rs', C + 'cartalith-terrain/src/volcano_piles.rs', C + 'cartalith-engine/src/stages/carve.rs'
+orig = {f: open(f, 'rb').read() for f in (GOD, TAIL, TER, LAV, ENG, PIL, CARV, CIVC)}; cur = {f: b.decode().replace('\r\n', '\n') for f, b in orig.items()}
 def sub(f, a, b): assert cur[f].count(a) == 1, (f, cur[f].count(a), a); cur[f] = cur[f].replace(a, b)
 sub(TER, 'pub mod young_cones;\n', '''pub mod young_cones;
 pub static V_SEEN: std::sync::Mutex<Vec<(&str, Vec<f32>)>> = std::sync::Mutex::new(Vec::new());
@@ -27,6 +27,9 @@ sub(ENG, SEAL, '    cartalith_terrain::v_see("s11", &field);\n' + SEAL)
 sub(CIVC, 'pub fn build_landmass_quality(\n', 'pub static V_HOLD: std::sync::Mutex<Option<(f64, f64)>> = std::sync::Mutex::new(None);\npub static V_LAST: std::sync::Mutex<Option<(f64, f64)>> = std::sync::Mutex::new(None);\npub fn build_landmass_quality(\n')
 sub(CIVC, '    let max_size = *sizes.iter().max().unwrap() as f64;\n', '    let max_size = V_HOLD.lock().unwrap().map_or(*sizes.iter().max().unwrap() as f64, |v| v.0);\n')
 sub(CIVC, '    let best_cap = cap_mean.iter().cloned().fold(1e-6, f64::max);\n', '    let best_cap = V_HOLD.lock().unwrap().map_or(cap_mean.iter().cloned().fold(1e-6, f64::max), |v| v.1); *V_LAST.lock().unwrap() = Some((max_size, best_cap));\n')
+# the light block's two halves: what the rivers lay down, and what rises as the land is lightened
+REB = '        rock.rebound(geology, field, pre, gw, gh, p.tect.blur_r, world);\n'
+sub(CARV, REB, '        cartalith_terrain::t_see("rebound", field, &[]);\n' + REB + '        cartalith_terrain::t_see("after the rebound", field, &[]);\n')
 LIM = "        let EdificeModel::Morphometric { m_per_unit, height_limit: true, .. } = model else { return None };\n"
 sub(PIL, LIM, LIM + '        if crate::V_SUM.load(std::sync::atomic::Ordering::SeqCst) { return None; }\n')
 a = cur[TAIL].index('pub(crate) fn tail_causal('); head, body = cur[TAIL][:a], cur[TAIL][a:]

@@ -175,13 +175,13 @@ fn pile() {
             let by = |i: usize, on: &dyn Fn(usize) -> bool, r: i64| { let (x, y) = ((i % gw) as i64, (i / gw) as i64); (-r..=r).any(|dy| (-r..=r).any(|dx| { let (mut a, b) = (x + dx, y + dy); if p.world { a = a.rem_euclid(gw as i64); } a >= 0 && a < gw as i64 && b >= 0 && b < gh as i64 && on(b as usize * gw + a as usize) })) };
             for w2 in v.windows(2) {
                 let (a, b) = (&w2[0].1, &w2[1].1);
-                let (mut up, mut down, mut near, mut volc) = (vec![], 0usize, 0usize, 0usize);
+                let (mut up, mut down, mut near, mut volc, mut shore) = (vec![], 0usize, 0usize, 0usize, 0usize);
                 for i in 0..n { let (x, y) = (f64::from(a[i]) >= sea, f64::from(b[i]) >= sea);
-                    if !x && y { up.push(i); near += usize::from(!chan.is_empty() && by(i, &|j| chan[j] != 0, 3)); volc += usize::from(ws.volcanic_field[i] > 0.0); }
+                    if !x && y { up.push(i); near += usize::from(!chan.is_empty() && by(i, &|j| chan[j] != 0, 3)); shore += usize::from(by(i, &|j| f64::from(a[j]) >= sea, 1)); volc += usize::from(ws.volcanic_field[i] > 0.0); }
                     if x && !y { down += 1; } }
                 if up.is_empty() && down == 0 { continue; }
                 let mut d: Vec<f64> = up.iter().map(|&i| (sea - f64::from(a[i])) * mpu).collect(); let mut h: Vec<f64> = up.iter().map(|&i| (f64::from(b[i]) - sea) * mpu).collect();
-                println!("Q|{}|{}|sea to land {}|land to sea {down}|by a channel {near}|volcanic {volc}|was deep m p50 {:.2} p95 {:.1}|is high m p50 {:.2} p95 {:.1}", w.0, w2[0].0, up.len(), q(&mut d, 0.5), q(&mut d, 0.95), q(&mut h, 0.5), q(&mut h, 0.95));
+                println!("Q|{}|{}|sea to land {}|land to sea {down}|by a channel {near}|touching the shore {shore}|volcanic {volc}|was deep m p50 {:.2} p95 {:.1}|is high m p50 {:.2} p95 {:.1}", w.0, w2[0].0, up.len(), q(&mut d, 0.5), q(&mut d, 0.95), q(&mut h, 0.5), q(&mut h, 0.95));
             }
         }
         // C_STAGES=x,y;x,y: the height of these cells before each stage of the tail, metres.
@@ -234,7 +234,7 @@ fn pile() {
             println!("G|{}|flows of cones under 10,000 years: drawn {}, climbing over 50 m on the finished land {}; traced on the ground before the cones {}, climbing {}", w.0, x.0, x.1, y.0, y.1);
         }
         if std::env::var_os("C_NOTOWNS").is_some() { continue; }
-        let (o, wd) = coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, sea, &p);
+        let (o, wd) = coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, sea, ws.sea_floor_settled, &p);
         let civ = compute_civilisation(&ws, gw, gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &wd), None, p.lake_balance, p.lake_inflow_fill);
         let soil = soil_of(&ws, &p);
         println!("R|{}|the middle land's soil {:.4}", w.0, cartalith_civ::timeline::civ_soil_reference(&soil, &ws.field, sea));
@@ -275,7 +275,7 @@ fn pile_ab() {
             let mut p = world(w);
             match which.as_str() { "height" => p.volc.height_limit = on, "crater" => p.civ.crater_keep_out = on, "course" => p.volc.lava_course = on, "sea" => p.sea_floor_earth = on, _ => panic!("C_AB") }
             let ws = generate_terrain(&p);
-            let (o, wd) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
+            let (o, wd) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
             let civ = compute_civilisation(&ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &wd), None, p.lake_balance, p.lake_inflow_fill);
             (p, ws, civ)
         };

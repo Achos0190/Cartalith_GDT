@@ -1,6 +1,7 @@
-# Volcanoes on top of each other (C-11, second part), 2026-12-27
+# Volcanoes on top of each other (C-11, second part), and the sea floor's open points (C-13), 2026-12-27
 
-Branch `r1.5-volcano-groups`, worktree `C:/cw/pile`, cut from `b9158ca2d`. Local commits, not pushed. **Everything is off** (D-2): the rule stands behind `volc.height_limit`, which it completes.
+Branch `r1.5-volcano-groups`, worktree `C:/cw/pile`, cut from `b9158ca2d`. Local commits, not pushed. **Everything is off** (D-2): the rule for groups stands behind `volc.height_limit`, which it completes, and the rest behind `sea_floor_earth`.
+Sections 1 to 5: the groups. Sections 6 to 13: what the second check (`refactor-r1.5-sea-depth-verify-2026-12-27/`) asked for.
 The owner, 2026-12-27: *"Yes, limit groups too"*.
 
 Measured on the volcano lane's 47 worlds (`tools/piles.py`) and with the independent check's own bar on its 42 (`tools/v14.rs`, `tools/piles_v14.py`, and its `piles.py` unchanged: `measure/piles_checker_bar.txt`). "Before" is the height limit with the sea floor, as the last round left them.
@@ -10,6 +11,7 @@ Measured on the volcano lane's 47 worlds (`tools/piles.py`) and with the indepen
 | Sheets (`sheets/`) | |
 |---|---|
 | `9601`, `9104`, `7106`, each `_sat` (Satellite relief) and `_nat` (Natural Vibrant) | Three columns: today, before this round, after it. Rows: the map, the region, one group near by |
+| `sea_satellite.jpg` | Satellite relief's sea on two island maps, today beside the settled floor, and an ordinary map (section 12) |
 | `profiles.png` | A cut through the group of 9601 and that of 9104: the ground before the volcanoes and the three states |
 
 All frames come from the app's own library and were judged by script (`measure/sheets.txt`), not by eye.
@@ -45,16 +47,18 @@ Summit above the middle height of the ring round the foot.
 - **By group, 47 worlds:** 27 > **0** stratocone groups add more than the bar. 60 summits on 22 worlds stand over it for the ground's sake: five each on 7102, 7106, 9104 and 9601; four each on 7107, 9103, 9604 and 9612; three each on 7108, 9101 and 9603; two each on 7101, 9110, 24601 and 483920; one each on 7103, 9109, 9301, 9419, 9602, 9608 and 123456. On 24601, 9419 and 9612 part of that ground is a ring that sank in the levelling after the volcanoes.
 - **Scoria cones, the 30 left:** 22 stand on a stratocone or shield, 8 on high open ground. None is over 735 m of its own. (Before: 45 by this measure, 37 by the check's first one.)
 
+**With the slider of section 6**, which makes the sea of a "volcanic" map an eighth deeper, the counts are: stratocones over the bar 99 > 59 of 412 (most 11 685 m) and 86 > 48 of 401 (most 9 185), of their own **0 and 0**; shields 0 and 0; scoria cones 62 > 44 and 45 > 29 (`measure/piles_final*.txt`).
+
 Pairs of the 357 groups of two and more: the summit is 392 m lower in the middle, 1 992 m at p90. 9601's group 7 457 > 6 042 m above the sea, 9104's highest 6 808 > 4 969 m. **No new cliffs:** the largest step between two cells of the two profiles is 542 > 547 and 757 > 756 m.
 
 ## 3. The islands
 
-| Volcanoes above the sea | Today | Limit alone | With the sea floor | **Groups limited too** |
-|---|---|---|---|---|
-| 47 worlds, 1 091 volcanoes | 504 | 357 | 554 | **525** |
-| the 15 "volcanic" worlds, 598 volcanoes | 186 | 67 | 222 | **199** |
+| Volcanoes above the sea | Today | Limit alone | With the sea floor | Groups limited too | **And the slider (section 6), as it stands now** |
+|---|---|---|---|---|---|
+| 47 worlds, 1 091 volcanoes | 504 | 357 | 554 | 525 | **522** |
+| the 15 "volcanic" worlds, 598 volcanoes | 186 | 67 | 222 | 199 | **184** |
 
-Still more than today. What is lost are cones that stood above the sea only on each other's shoulders.
+As many as today. The check's 42 worlds: 499 today, 481 now, of 1 201. What is lost are cones that stood above the sea only on each other's shoulders.
 
 ## 4. Other land and towns
 
@@ -66,3 +70,64 @@ Still more than today. What is lost are cones that stood above the sea only on e
 - **With everything off every gate has its value from after C-7** (`measure/gates_off.txt`): bench CPU, GPU and planet, tiles, export, info; stage references 5, fh_r2 7, g1 5, knowledge fixtures 1; GT-world 1 953 lines, 28 of them the four switches on seven routes.
 - **Tests:** terrain and engine whole, 1 154 passed, none failed. Clippy: nothing on this lane's lines.
 - **Mutants:** 28, one per rule, constant and wire, all red (`measure/mutants.txt`). Two were green at first. One volcano sent the long way gave the same bits on every shape stamped today, so its test now holds a cell whose sum rounds. And the young cones lifted and laid by the wrong metres nearly cancel in a finished world, so the metres have a test of their own.
+
+## 6. The "Ocean depth" slider works again
+
+**At its default (0.60) the mean depth is Earth's, 3 682 m, and elsewhere the settled depth is scaled in proportion**: by 0.625 at 0, 1.125 at 0.80 (the "volcanic" kind of map stands there) and 1.25 at 1, the ratio the slider always stood for (`relief::ocean_depths`, 0.5 + 0.5 x). Every depth, the line where trenches begin and the deepest place are scaled alike, so no cell changes sides and the coast stands. Volcanoes are stamped afterwards and count from the floor that results.
+
+In the app, 7106, mean depth of the sea at 0, 0.3, 0.6 and 1 (`measure/slider.txt`): 24.6, 27.2, 29.9 and 33.4 km today; **2.3, 3.0, 3.7 and 4.6 km** settled. The coast still differs a little between the four in the finished map (under 1 % of the sea), because rivers and rain follow the depth.
+
+## 7. The settled floor is a fact stored with the world
+
+`WorldState::sea_floor_settled`, saved with the ground as `volcanoes_aged` is, only when true. `sea_floor_earth` says how the *next* world is made; whatever reads an existing world reads the record. A project without it, an imported height picture and an HTML save are not settled; a cut-out keeps its parent's record.
+
+In the app's own library, on copies of the two old projects:
+
+| | |
+|---|---|
+| Opened with the switches on, not generated again | 18 styles and 2 views **the same to the pixel** under the limit and the floor, both projects. With lava course on too, 0.03 % of Satellite relief on one: lava, which is drawn |
+| Generated again | The floor is settled, the record is true; saved, reopened, saved again: **no entry of the archive differs** (41 and 51) |
+| The new save opened with the switches off | Same pictures: the record colours the sea, not the switch. Generated again, it is an unsettled world and says so |
+
+At the switch-on `sea_floor_earth` can go into `R15_FIXES` like the others.
+
+## 8. Who reads the depth
+
+Mended, all by the record: the ocean currents' shelf and the tides (they took the depth as a share of the height, so the whole settled sea was shelf), the New World preview, `infer`, both imports, cut-outs, all looks and the height view. **Left:** the region export's tile, the thumbnails and the sediment under the sea.
+
+## 9. Temperature
+
+Land off the volcanoes, today against everything on, 42 worlds (`measure/temperature.txt`): p95 over 0.26 °C on 13 of 34 before, on **9 of 42** now.
+
+| World | p95 °C | Of it the height of the land itself | the currents |
+|---|---|---|---|
+| 9419 | 10.49 | 10.41 | 0.28 |
+| 9604, 9414, 9108 | 0.58, 0.55, 0.52 | 0.61, 0.54, 0.55 | 0.07, 0.05, 0.13 |
+| 5525, 9203 | 0.43, 0.29 | 0.17, 0.10 | **0.36, 0.21** |
+| 9103, 7106, 5523 | 0.42, 0.39, 0.34 | 0.43, 0.39, 0.34 | 0.01 |
+
+- **The side effect was the currents' shelf** (section 8); mended. No sea level or height frame moves, and cells that turn from sea to land or back are not in these figures.
+- **What is left is right.** *Height:* the wear of the rivers works down to the bed in front of a coast, not to the sea's surface (`stream_power_kernel`; so it is on every map). A bed 20 to 40 km down pulled river mouths down with it, and the land behind rose as the load went. With Earth's depth both are weaker: on 9419 land within three cells of the sea stands up to 2.2 km higher (p95) and the land behind it 121 m lower in the middle; on the others 5 to 58 m lower. The air is as much warmer or colder as the height says. *Currents:* where the sea is shallow by the coast they are now weaker, as on an ordinary map; today such maps have no shelf at all.
+- Rain: p95 at most 0.17 of its scale.
+
+## 10. New land at the coast
+
+**Not specks and not a filling fault: the land rises as it is worn away** (the isostatic rebound of S19a), a few metres, broadly, and with it the sea bed beside it. On six worlds it lifts as many sea cells out of the water today (7 339) as over the settled floor (7 003). The rivers' cuts then drown fewer cells again, because they no longer reach for a deep bed (10 126 > 4 668 land cells), and `coast_hold` has fewer to put back (6 056 > 2 722). So more of the risen shore stays.
+
+Share of the land that was sea before the later stages, today > now (`measure/new_coast.txt`): 5501 2.71 > 3.01 %, 5504 0.69 > 1.56, 5508 0.52 > 0.85, 5513 0.18 > 0.48, 7106 0.76 > 1.84, 9103 4.19 > 4.95, 9108 0.91 > 1.68, 9419 1.62 > 3.87. At least 90 % of it touches the old shore, 2 to 5 m high where the water was 2 to 7 m deep. Islands of one cell in all: 5 > 4, 8 > 8, 32 > 34, 55 > 62, 3 > 1, 6 > 7, 12 > 11, 4 > 3. Nothing was mended.
+
+## 11. Planet 9419's river steps
+
+River cells that climb over 50 m to the next: 4 today, 6 with the limit, 8 with everything (worst 778, 2 899 and 1 968 m). **These switches cannot avoid it:** the last river carving (`cartalith_hydrology::carve_network`) lets one river's valley cut a cell of its neighbour below that river's own next cell, and which cells it hits changes with any change of the land. Over all 42 worlds it is 245 today and 244 now.
+
+## 12. Satellite relief's sea
+
+**The grey is the true depth in Satellite's own palette.** `darkest_depth` only gives a settled sea the scale an ordinary map has: the last colour at 6.5 km under a 9 km peak. Without it the sea would be drawn as shallows, dark all over. At the same share of that scale the middle lightness (0 to 100) differs from the ordinary map 24601 by at most 2.4, today and settled alike (`measure/sea_satellite.txt`).
+
+**Not every island map changes:** 5523 goes from dark (32) to grey (40), because its sea of 21 km filled a third of a range of 58 km. 7106 is as grey today (41) as after (40).
+
+## 13. Checks of sections 6 to 12
+
+- **Mutants:** 21, one per rule and wire of sections 6 to 8, all red (`tools/mutants_floor.py`, `measure/mutants.txt`).
+- **Harness:** the 42-world run was made just before the record was built in; three worlds run again with the committed code are the same line for line.
+- **App runs** (`tools/app.sh`, the app's own library with the switches from the environment, headless, scratch `APPDATA`, copies of the projects).

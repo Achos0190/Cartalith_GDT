@@ -1,0 +1,54 @@
+-    Strato 412: stand over 4900 m above the ring 284, highest 45831 m; the volcanoes themselves add more than that 258, most 44815 m
+hf   Strato 412: stand over 4900 m above the ring 59, highest 11685 m; the volcanoes themselves add more than that 0, most 4712 m
+-    Shield 218: stand over 10200 m above the ring 30, highest 53109 m; the volcanoes themselves add more than that 33, most 56097 m
+hf   Shield 218: stand over 10200 m above the ring 0, highest 10178 m; the volcanoes themselves add more than that 0, most 9617 m
+-    Cinder 571: stand over 735 m above the ring 377, highest 14056 m; the volcanoes themselves add more than that 429, most 35807 m
+hf   Cinder 571: stand over 735 m above the ring 44, highest 2257 m; the volcanoes themselves add more than that 295, most 5134 m
+
+stratocones still over the bar: summit above the ring = what the volcanoes added + how high the old ground stood above the ring (one line a summit)
+123456 (469,497) 1 cone(s): 5452 = 1772 + 3680
+24601 (318,644) 1 cone(s): 5567 = 3090 + 2477
+24601 (314,596) 1 cone(s): 5100 = 2551 + 2549
+5501 (117,325) 1 cone(s): 5438 = 3655 + 1783
+5501 (16,402) 1 cone(s): 9872 = 1916 + 7956
+5501 (227,203) 1 cone(s): 5140 = 3626 + 1514
+5501 (238,47) 3 cone(s): 5868 = 4164 + 1704
+5501 (15,397) 1 cone(s): 9095 = 2685 + 6410
+5501 (15,394) 1 cone(s): 8963 = 3141 + 5822
+5501 (15,392) 1 cone(s): 8896 = 3429 + 5467
+5502 (485,296) 1 cone(s): 5102 = 3797 + 1305
+5502 (634,112) 1 cone(s): 6018 = 576 + 5442
+5503 (270,56) 1 cone(s): 11409 = 2251 + 9158
+5504 (641,156) 1 cone(s): 5542 = 4489 + 1053
+5505 (455,309) 1 cone(s): 9076 = 2995 + 6081
+5505 (450,323) 3 cone(s): 9232 = 4517 + 4715
+5505 (579,75) 1 cone(s): 8477 = 2303 + 6174
+5507 (324,126) 2 cone(s): 9749 = 3642 + 6107
+5507 (288,275) 1 cone(s): 8039 = 2388 + 5651
+5508 (653,0) 1 cone(s): 8150 = 4400 + 3750
+5508 (425,123) 1 cone(s): 5457 = 707 + 4750
+5510 (360,70) 3 cone(s): 11685 = 4230 + 7455
+5510 (363,68) 1 cone(s): 11370 = 4423 + 6947
+5510 (21,185) 1 cone(s): 6712 = 1243 + 5469
+5511 (535,493) 1 cone(s): 6566 = 3529 + 3037
+5511 (500,342) 1 cone(s): 6193 = 4584 + 1609
+5511 (557,551) 1 cone(s): 6906 = 3639 + 3267
+5514 (377,422) 1 cone(s): 5037 = 1729 + 3308
+5517 (747,535) 1 cone(s): 5043 = 2653 + 2390
+5518 (379,430) 1 cone(s): 5656 = 1032 + 4624
+5519 (422,524) 2 cone(s): 6459 = 1573 + 4886
+5523 (212,300) 1 cone(s): 5399 = 4515 + 884
+7106 (506,370) 1 cone(s): 6453 = 4712 + 1741
+9103 (309,510) 1 cone(s): 6131 = 3605 + 2526
+9103 (264,590) 1 cone(s): 5207 = 4545 + 662
+9104 (477,642) 1 cone(s): 5671 = 2960 + 2711
+9104 (477,641) 3 cone(s): 7741 = 2991 + 4750
+9104 (505,409) 2 cone(s): 8835 = 3275 + 5560
+9104 (502,409) 1 cone(s): 5267 = 3899 + 1368
+9419 (83,29) 1 cone(s): 7123 = 470 + 6653
+9601 (453,230) 1 cone(s): 7738 = 3924 + 3814
+9601 (812,191) 2 cone(s): 5476 = 3230 + 2246
+9601 (812,192) 1 cone(s): 4988 = 3184 + 1804
+9601 (462,228) 2 cone(s): 9185 = 3460 + 5725
+9604 (692,528) 1 cone(s): 5544 = 4427 + 1117
+9607 (147,129) 1 cone(s): 4982 = 3624 + 1358

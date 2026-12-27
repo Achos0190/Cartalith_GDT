@@ -1,0 +1,12 @@
+24601 off  sea  5941 cells, middle depth    361 m, middle lightness 32.2, last colour at   3927 m; lightness by share 34.3 25.4 27.9 32.9 36.9 39.2 41.8 43.7 45.8   . 
+24601 lhcf sea  5941 cells, middle depth    361 m, middle lightness 32.2, last colour at   3927 m; lightness by share 34.3 25.4 27.9 32.9 36.9 39.2 41.8 43.7 45.8   . 
+7106 off  sea 39655 cells, middle depth  36458 m, middle lightness 40.6, last colour at  48553 m; lightness by share 34.8 23.9 27.5 32.5 36.6 38.8 39.8 42.1 44.1 47.0
+7106 lhcf sea 39594 cells, middle depth   4766 m, middle lightness 40.3, last colour at   6503 m; lightness by share 34.8 23.9 27.5 32.8 36.6 38.7 40.0 41.7 44.4 47.1
+5523 off  sea 31107 cells, middle depth  20754 m, middle lightness 32.4, last colour at  57786 m; lightness by share 31.9 24.2 29.1 32.0 35.0 38.5 41.6 44.5   .    . 
+5523 lhcf sea 31101 cells, middle depth   4080 m, middle lightness 40.0, last colour at   6447 m; lightness by share 32.0 24.4 27.8 33.9 37.7 39.3 40.7 42.3 44.3 47.4
+('24601', 'off') farthest from the ordinary map at one share: 0.0
+('24601', 'lhcf') farthest from the ordinary map at one share: 0.0
+('7106', 'off') farthest from the ordinary map at one share: 2.0
+('7106', 'lhcf') farthest from the ordinary map at one share: 2.0
+('5523', 'off') farthest from the ordinary map at one share: 2.4
+('5523', 'lhcf') farthest from the ordinary map at one share: 2.4

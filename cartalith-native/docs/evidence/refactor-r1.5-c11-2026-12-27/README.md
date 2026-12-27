@@ -2,7 +2,7 @@
 
 Branch `r1.5-c11`, worktree `C:/cw/c5`, cut from `claude/codebase-refactor` (`8cbe0a3d6`, C-7 on). Four commits, not pushed.
 **Corrected after the independent check** (`refactor-r1.5-c11-verify-2026-12-27/`): the sentences marked (corrected) below. What was then mended is in `refactor-r1.5-sea-depth-2026-12-27/README.md`.
-**Four switches, all off in the engine and in the app, no row in the table of settings (D-2): no map and no picture changes until the owner has seen the sheets.** `volc.lava_course` (A), `volc.height_limit` (B), `civ.crater_keep_out` (C), `TerrainAppearance::lava_style` (D, drawing only).
+**Four switches, all off in the engine and in the app, no row in the table of settings (D-2): no map and no picture changes until the owner has seen the sheets.** (Corrected: once on, `volc.lava_course` and `lava_style` are drawn, not generated, so existing projects show them at once; the other two change a project only when it is generated again.) `volc.lava_course` (A), `volc.height_limit` (B), `civ.crater_keep_out` (C), `TerrainAppearance::lava_style` (D, drawing only).
 
 Measured on 47 finished worlds: the 41 of C-7's second check and six ordinary ones (`tools/c11.rs`, `measure/`). "Ordinary" means Classic, the app's own new map, whose sea level is always 0.42.
 
@@ -130,6 +130,6 @@ Where a flow lies, how it overgrows, its rubble, levees and cracks are those of 
 
 ## 7. Lines for the documents
 
-- **`STATUS.md`**: "Lava check, C-11 and C-12 (branch `r1.5-c11`, `refactor-r1.5-c11-2026-12-27`): built, all three off, waiting for the owner's look. `volc.lava_course`: 56 > 1 flows climb. `volc.height_limit`: no volcano over its kind's highest, volcanic islands of high-sea maps mostly sink. `civ.crater_keep_out`: no settlement by a living crater. `lava_style`: every style draws lava in its own colours; off, waits for the owner's look."
+- **`STATUS.md`**: "Lava check, C-11 and C-12 (branch `r1.5-c11`, `refactor-r1.5-c11-2026-12-27`): built, all three off, waiting for the owner's look. `volc.lava_course`: 56 > 1 flows climb. `volc.height_limit`: no volcano, and since `refactor-r1.5-volcano-groups-2026-12-27/` no group of overlapping ones, adds more than its kind's highest (corrected: "no volcano over its kind's highest" held for each cone by itself only); volcanic islands of high-sea maps mostly sink unless the sea floor is settled too. `civ.crater_keep_out`: no settlement by a living crater. `lava_style`: every style draws lava in its own colours; off, waits for the owner's look."
 - **`REFACTOR_PLAN.md`**, D-2: the three generation switches; the switch-on of each adds default, row, `NOT_OFFERED`, `EXCLUDED`, `JS_PATHS` and `R15_FIXES`. `lava_style` is a look's setting: its switch-on is 1.0 in `TerrainAppearance::default`, a row in the table of look settings, and its `skip_serializing_if` taken away in the same step (else a look saved with it off comes back on).
 - **`OUTSTANDING_WORK.md`**, new: "the sea floor is read at the land's metre scale: up to 77 km deep where the sea level is over 0.8 (`refactor-r1.5-c11-2026-12-27`, section 2)"; "lava has no thickness: flows are colour only (section 1)"; "Night shows lava faintly (section 4)". The open question on scoria cones twice as steep as real: with the height limit on none is over 424 m at the rim, but the slope stays, because their width follows the height.

@@ -41,7 +41,7 @@ fn world(w: &Row, on: &str) -> WorldParams {
     p
 }
 fn civ_of(ws: &WorldState, p: &WorldParams) -> CivData {
-    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
+    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
     compute_civilisation(ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill)
 }
 fn rows() -> Vec<&'static Row> {
@@ -225,7 +225,7 @@ fn volcano(cx: f64, cy: f64, r: f64, kind: EdificeKind, years: f64, crater: Opti
     PlacedEdifice { setting: cartalith_terrain::VolcanicSetting::Arc, cx, cy, r, h: 0.1, kind: Some(kind), age: 0.0, years: Some(years), crater, rift_bearing: None }
 }
 fn civ_kept(ws: &WorldState, p: &WorldParams, keep: Option<KeptCiv>) -> CivData {
-    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
+    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
     compute_civilisation(ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], keep, (&o, &w), None, p.lake_balance, p.lake_inflow_fill)
 }
 /// Craters of every sort set under towns of finished worlds: how many settlements stand in the crater (and, for a living one, in its zone) without and with the rule.
@@ -318,4 +318,47 @@ fn why() {
         let mut z = generate_terrain(&p); let mut m = 0; let mut f = a.field.to_vec(); for i in 0..f.len() { let (l, k) = (f64::from(a.field[i]) >= s, f64::from(b.field[i]) >= t); if l != k { f[i] = b.field[i]; m += 1; } } z.field = f.into(); o.push(format!("coast only ({m} cells) {}", far(&ca, &civ_of(&z, &p))));
         println!("\nY|{}|{}|towns {}|moved by: {}", w.0, w.3, ca.settlements.len(), o.join("; "));
     }
+}
+
+/// Why the temperature of the land moves between "no switch" and "all" (land in both, off the volcanoes, |change| in degrees, p50 and p95): in all; what the height's own change makes (lapse rate); what the
+/// currents make, of these the part that comes from the coast and the islands (the finished map's land over today's sea) and the part that comes from the depth of the sea.
+#[test]
+#[ignore]
+fn why_temp() {
+    for w in rows() {
+        let make = |arm: &str| { let p = world(w, arm); let ws = generate_terrain(&p); let h = metres(&ws, &p); (p, ws, h) };
+        let (a, b) = (make("-"), make("hf")); let (gw, gh, n, km) = (a.0.gw, a.0.gh, a.0.gw * a.0.gh, a.0.map_width_km / a.0.gw as f64); let sea = a.1.sea_level;
+        assert!((sea - b.1.sea_level).abs() < 1e-9, "one sea level");
+        let cs: Vec<_> = a.1.volcanoes.iter().flat_map(|v| v.iter()).filter(|e| stamped(e, km)).collect();
+        let at: Vec<usize> = (0..n).filter(|&i| a.2[i] > 0.0 && b.2[i] > 0.0 && cs.iter().all(|e| dist(e, (i % gw) as f64, (i / gw) as f64, gw, a.0.world) > e.r + 1.0)).collect();
+        let warm = |f: &[f32], p: &WorldParams, shelf: f64| -> Vec<f64> {
+            let (mut t, mut r) = (vec![0f32; n], vec![0f32; n]); let q = cartalith_engine::weather_params_for(p, sea);
+            cartalith_climate::apply_ocean_currents(gw, gh, f, &mut t, &mut r, sea, p.world, q.lat_n, q.lat_s, q.equator_temp, q.pole_temp, q.tilt_deg, q.rotation_hours, q.wind_manual, q.wind_dir_deg, q.press_k, q.current_k, shelf);
+            t.iter().map(|v| f64::from(*v)).collect() };
+        // Today's sea under the finished map's coast: where both are sea the old depth, elsewhere the new ground.
+        let coast: Vec<f32> = (0..n).map(|i| if a.2[i] < 0.0 && b.2[i] < 0.0 { a.1.field[i] } else { b.1.field[i] }).collect();
+        let (c0, c1, cm) = (warm(&a.1.field, &a.0, cartalith_climate::SHELF), warm(&b.1.field, &b.0, cartalith_climate::shelf_over(sea, b.1.sea_floor_settled)), warm(&coast, &a.0, cartalith_climate::SHELF));
+        let share = warm(&b.1.field, &b.0, cartalith_climate::SHELF);
+        let say = |f: &dyn Fn(usize) -> f64| { let v: Vec<f64> = at.iter().map(|&i| f(i).abs()).collect(); format!("{:.3} {:.3}", q(v.clone(), 0.5), q(v, 0.95)) };
+        let lapse = a.0.climate.lapse_rate * a.0.planet.g / 1000.0;
+        println!("\nY2|{}|{}|{} land cells|all {}|height {}|height's change m {}|currents {}|of the coast and islands {}|of the depth {}|of the depth, the shelf a share {}|the rest {}", w.0, w.3, at.len(), say(&|i| f64::from(b.1.temperature[i] - a.1.temperature[i])), say(&|i| lapse * (b.2[i] - a.2[i])), say(&|i| b.2[i] - a.2[i]),
+            say(&|i| c1[i] - c0[i]), say(&|i| cm[i] - c0[i]), say(&|i| c1[i] - cm[i]), say(&|i| share[i] - cm[i]), say(&|i| f64::from(b.1.temperature[i] - a.1.temperature[i]) + lapse * (b.2[i] - a.2[i]) - (c1[i] - c0[i])));
+        // How the land itself moved, with its sign, by its distance from today's sea.
+        let mut near = vec![f64::MAX; n]; let mut ring: Vec<usize> = (0..n).filter(|&i| a.2[i] <= 0.0).collect(); for &i in &ring { near[i] = 0.0; } let mut d = 0.0;
+        while !ring.is_empty() { d += 1.0; let mut next = vec![]; for i in ring { for j in nb(i, gw, gh, a.0.world) { if near[j] == f64::MAX { near[j] = d; next.push(j); } } } ring = next; }
+        let by = |lo: f64, hi: f64| { let v: Vec<f64> = at.iter().filter(|&&i| near[i] >= lo && near[i] < hi).map(|&i| b.2[i] - a.2[i]).collect(); let up = v.iter().filter(|x| **x > 0.0).count(); format!("{} cells, higher {:.2}, p5 {:.0} p50 {:.0} p95 {:.0}", v.len(), up as f64 / v.len().max(1) as f64, q(v.clone(), 0.05), q(v.clone(), 0.5), q(v, 0.95)) };
+        println!("\nY3|{}|{}|within 3 cells of the sea: {}|4 to 10: {}|farther: {}", w.0, w.3, by(1.0, 4.0), by(4.0, 11.0), by(11.0, 1e9));
+    }
+}
+/// The river cells that climb more than 50 m to the next, in each arm: where, how high both lie, how far the nearest volcano is in its radii, its years, and how the ground stood when the rivers were cut.
+#[test]
+#[ignore]
+fn climbs() {
+    for w in rows() { for arm in ["-", "h", "hf"] {
+        V_SEEN.lock().unwrap().clear();
+        let p = world(w, arm); let ws = generate_terrain(&p); let h = metres(&ws, &p); let c = civ_of(&ws, &p); let (gw, km) = (p.gw, p.map_width_km / p.gw as f64); let Some(ch) = ws.channels.as_ref() else { continue };
+        for i in 0..h.len() { if ch.chan[i] == 0 || ch.recv[i] < 0 { continue; } let r = ch.recv[i] as usize; if h[r] - h[i] <= 50.0 || c.water_bodies[i] == 2 || c.water_bodies[r] == 2 { continue; }
+            let e = ws.volcanoes.iter().flat_map(|v| v.iter()).filter(|e| stamped(e, km)).min_by(|x, y| { let d = |e: &PlacedEdifice| dist(e, (r % gw) as f64, (r / gw) as f64, gw, p.world) / e.r; d(x).total_cmp(&d(y)) });
+            println!("\nZ|{arm}|{}|{},{} at {:.0} m > {},{} at {:.0} m|next cell's nearest volcano {:?} of {:.0} years at {:.2} of its radius|cells that drain into it {}", w.0, i % gw, i / gw, h[i], r % gw, r / gw, h[r], e.map(|e| e.kind.unwrap()), e.map_or(0.0, |e| volcano_attr::years(e)), e.map_or(9.0, |e| dist(e, (r % gw) as f64, (r / gw) as f64, gw, p.world) / e.r), ch.recv.iter().filter(|q| **q == i as i32).count()); }
+    } }
 }

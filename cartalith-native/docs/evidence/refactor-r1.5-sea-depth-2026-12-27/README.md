@@ -1,6 +1,7 @@
 # The sea floor (C-13), and what the check of C-11 asked for, 2026-12-27
 
 Branch `r1.5-sea-depth`, worktree `C:/cw/sea`, cut from `164e2d9f4` with the independent check (`d707e499a`) merged in. Local commits, not pushed.
+**Corrected after the second check** (`refactor-r1.5-sea-depth-verify-2026-12-27/`): the sentences marked (Corrected) below. What was then mended is in `refactor-r1.5-volcano-groups-2026-12-27/`, sections 6 to 12.
 **Everything is off** (D-2): `WorldParams::sea_floor_earth` is new, the other four switches are those of `refactor-r1.5-c11-2026-12-27/`. With all five off every gate has its C-7-on value (section 8).
 
 Measured on two sets: the volcano lane's 47 worlds (`tools/sea.rs`) and the 42 of the independent check (`tools/v11s.rs`, its harness with this switch added; `measure/worlds.txt`).
@@ -37,9 +38,13 @@ One unit of height is `peak / (1 - sea level)` metres, on both sides of the coas
 
 It is one smooth, rising curve: no land cell moves, no cell changes sides, the order of depths stays, so trenches stay the deepest places, and there is no step at the coast, the shelf edge or the 6 000 m line (four unit tests). A map inside both figures keeps every bit: all 8 ordinary ones.
 
-**Readers by share:** over a settled floor the sea fills little of its height and would be drawn as shallows, so the looks and the height view take the share an ordinary map has (`darkest_depth`). **Left as they are:** the region export's tile, the thumbnail, the currents, tides and sediment. Climate on three island worlds: temperature p95 0.1 to 0.26 °C, rain p95 0.04 to 0.12.
+**Readers by share:** over a settled floor the sea fills little of its height and would be drawn as shallows, so the looks and the height view take the share an ordinary map has (`darkest_depth`). **Left as they are:** the region export's tile, the thumbnails and the sediment. *(Corrected: the currents and tides stood here, and the New World preview, `infer` and the imports were missing. These now know a settled sea; `refactor-r1.5-volcano-groups-2026-12-27/`, sections 7 and 8.)*
 
-**The coast after the later stages:** the step moves none of it (0 cells off the volcanoes when the rivers start). The rivers then fill the shallower sea faster and add about 0.3 % of land at their mouths (829 cells of 264 198 on 5508, 1 272 of 401 306 on 5513).
+**Climate.** *(Corrected: "temperature p95 0.1 to 0.26 °C, rain p95 0.04 to 0.12" was read on three worlds and is too small.)* Over 42 worlds, land off the volcanoes, p95: temperature over 0.26 °C on 13 when the check ran and on 9 now, mostly 0.3 to 0.6, and 10.5 °C on planet 9419; rain at most 0.17. The causes are in `refactor-r1.5-volcano-groups-2026-12-27/`, section 9.
+
+**Colours.** *(Not said here at first.)* The settled sea runs through each look's whole range, as an ordinary map's does. So on island maps whose sea was one flat dark shade the deep sea turns grey in Satellite relief, and lighter with depth in Night, Tanaka relief and Nautical. That is each look's own palette read at the true depth (`refactor-r1.5-volcano-groups-2026-12-27/`, section 12).
+
+**The coast after the later stages:** the step moves none of it (0 cells off the volcanoes when the rivers start). Later stages then add land: 0.3 to 1.1 % more of it than today on eight worlds (0.3 % on 5508 and 5513), 2.3 % on planet 9419. *(Corrected: not "about 0.3 %", and not the rivers filling the sea at their mouths. The land and the sea bed beside it rise as the land is worn away, and over a shallow shelf the same rise lifts more cells out of the water; `refactor-r1.5-volcano-groups-2026-12-27/`, section 10.)*
 
 ## 3. The islands come back
 
@@ -48,6 +53,8 @@ It is one smooth, rising curve: no land cell moves, no cell changes sides, the o
 | 47 worlds, 1 091 volcanoes | 504 | 357 | **554** |
 | the 15 "volcanic" worlds, 598 volcanoes | 186 | 67 | **222** |
 | 7106 / 9103 / 9108 / 9604 | 18 / 21 / 2 / 9 | 1 / 0 / 0 / 1 | 18 / 28 / 8 / 22 |
+
+*(The floor as this round left it. With the groups limited and the slider at work again: 522 and 184, `refactor-r1.5-volcano-groups-2026-12-27/`, section 3.)*
 
 More than today, with volcanoes of real size (`measure/islands.txt`, by kind). No volcano is over its limit **by itself**: a stratocone has 4.9 km at most and a shield 10.2, **counted from the settled floor**, because the floor is settled before they are stamped (test `volcanoes_rise_from_the_settled_floor`). *(Corrected: overlapping cones added up, and groups stood up to 14.7 km above the ring round their foot, on world 5510. `refactor-r1.5-volcano-groups-2026-12-27/` limits the groups too.)* About half of all volcanoes stay seamounts, as on Earth. Islands of any sort on the 42 worlds: 840 > 794 > 853.
 
@@ -68,11 +75,11 @@ More than today, with volcanoes of real size (`measure/islands.txt`, by kind). N
 
 **Is far land still to the bit? Until the climate runs, yes:** at the end of generation proper no cell 10 km and more from a cone differs, on every world traced. After that the bit is out of reach for a real reason: a lower mountain casts another rain shadow, and the rivers carry the difference. Land over 50 km from every cone moves by 0.00 m in the middle and at most 0.03 m at p95 on ordinary maps; a few cells more, 425 m at most, where a river takes another bed.
 **The towns that still move** (`measure/traces.txt`): on 5519 a river that comes from the volcano runs elsewhere and takes a city's place with it, 63 km away; on 123456 a new town by the volcano takes one of a fixed number of places; and each move shifts the neighbours that keep their distance. So the bar "only where a nearby volcano changed" is met for the land. For the towns it is met on four of the eight ordinary maps; on the others 1, 3, 6 and 6 towns move, some of them far from a cone.
-**With the sea floor on** ordinary maps are exactly as with the limit alone. On the archetype worlds 606 of 1 064 towns stand elsewhere: rain, islands and river mouths do change there. Existing projects change only when generated again.
+**With the sea floor on** ordinary maps are exactly as with the limit alone. On the archetype worlds 606 of 1 064 towns stand elsewhere: rain, islands and river mouths do change there. The land and the towns of existing projects change only when generated again. *(Corrected: lava course and lava style are drawn, not generated, so existing projects show those two at once.)*
 
-## 5. Planet 9419's river step: not caused by any of this
+## 5. Planet 9419's river step: older than all of this
 
-778 > 2 899 m with the limit, 1 976 with the floor. Traced stage by stage: both arms are alike to 20 m until the last river carving, which cuts one cell from 3 300 to 40 m in both, in a neighbour river's valley; only the cell it drains to differs. On this planet a cell is 11.7 km, and `cartalith_hydrology::carve_network` lets a valley cut a cell of another river below that river's own next cell. It is there with everything off (4 steps over 50 m). Over all 42 worlds: 245 > 235 (limit) > 246 (both). Left alone; a line for `OUTSTANDING_WORK.md` below.
+778 > 2 899 m with the limit, 1 976 with the floor. Traced stage by stage: both arms are alike to 20 m until the last river carving, which cuts one cell from 3 300 to 40 m in both, in a neighbour river's valley; only the cell it drains to differs. On this planet a cell is 11.7 km, and `cartalith_hydrology::carve_network` lets a valley cut a cell of another river below that river's own next cell. It is there with everything off (4 steps over 50 m). *(Not said here at first: the switches add to it on this planet, 4 > 6 > 8 steps.)* Over all 42 worlds: 245 > 235 (limit) > 246 (both). Left alone; a line for `OUTSTANDING_WORK.md` below.
 
 ## 6. Lava
 
@@ -116,7 +123,8 @@ Satellite relief is the same to the bit; the other 17 styles pass the bar on the
 ## 9. For the switch-on
 
 - **Switch the crater rule on with the other two.** With the limit and the sea floor but without it, 9 towns stand in or by living craters on the 42 worlds (today 1); with it 0. The sentence "by a living crater, today: 0" of the volcano lane's README held for its worlds only and is corrected there.
-- **An opened project must say whether its floor was settled.** `Npr::sea_floor` follows `WorldParams::sea_floor_earth`; if the default turns on, an old project's deep floor would be coloured as a settled one. It needs the hidden key that earlier steps of this kind have (as C-7's), with "off" for a project without it.
+- **An opened project must say whether its floor was settled.** *(Corrected: a hidden key as C-7's, asked for here, does not work. Opening a save turns such a key on, so an old project's deep floor would be coloured as a settled one, in 12 of 18 styles. It is now a fact stored with the world, `WorldState::sea_floor_settled`; `refactor-r1.5-volcano-groups-2026-12-27/`, section 7.)*
+- **The "Ocean depth" slider did nothing over a settled floor** *(not said here at first)*. It scales the settled depth now (`refactor-r1.5-volcano-groups-2026-12-27/`, section 6).
 - The mean depth is over cells, so on a planet the rows near the poles count for more than their ground.
-- `OUTSTANDING_WORK.md`, new lines: "on coarse planets a river's carved valley cuts a neighbour river's cell below that river's next cell (`carve_network`, pass 2; 9419: 778 m)"; "a lava flow does not end at a lake (section 6)"; "the currents, tides, the region export's tile and the thumbnail still read the sea as a share of its height". Closed by this lane once it is on: "the sea floor is read at the land's metre scale".
+- `OUTSTANDING_WORK.md`, new lines: "on coarse planets a river's carved valley cuts a neighbour river's cell below that river's next cell (`carve_network`, pass 2; 9419: 778 m)"; "a lava flow does not end at a lake (section 6)"; "the region export's tile, the thumbnails and the sediment still read the sea as a share of its height" *(corrected: the currents and tides are mended)*. Closed by this lane once it is on: "the sea floor is read at the land's metre scale".
 - `STATUS.md`: "C-11, C-12, C-13 and the lava course and styles are built and checked, all off, waiting for the switch-on (`refactor-r1.5-sea-depth-2026-12-27/`)".

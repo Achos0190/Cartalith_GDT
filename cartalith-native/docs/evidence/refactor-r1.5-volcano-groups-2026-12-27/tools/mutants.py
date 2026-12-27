@@ -73,7 +73,7 @@ for n in sorted({m[0] for m in M}):
             p = root + '/' + f; raw = open(p, 'rb').read(); was.setdefault(p, raw); A, B = ((x.replace('\n', '\r\n') if b'\r\n' in raw else x).encode() for x in (a, b))
             assert raw.count(A) == 1, (raw.count(A), name)
             open(p, 'wb').write(raw.replace(A, B))
-        r = subprocess.run(['cargo', 'test', '-j', '3', *Q, '-p', *pkg, '--', *tests], cwd=root, capture_output=True, text=True, encoding='utf-8', errors='replace')
+        r = subprocess.run(['cargo', 'test', '--no-fail-fast', '-j', '3', *Q, '-p', *pkg, '--', *tests], cwd=root, capture_output=True, text=True, encoding='utf-8', errors='replace')
         ran = {l.split()[1].split('::')[-1]: l.split()[-1] for l in r.stdout.splitlines() if l.startswith('test ') and ' ... ' in l}
         for m in ms: say(f"{m[1]}: {'BUILD ERROR' if not ran else {'FAILED': 'red', 'ok': 'GREEN'}.get(ran.get(m[6]), 'NOT RUN')} ({m[6]})")
         if not ran: say(r.stderr[-1500:])
