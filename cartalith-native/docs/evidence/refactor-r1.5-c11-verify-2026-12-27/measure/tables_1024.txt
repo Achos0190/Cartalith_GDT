@@ -1,0 +1,248 @@
+worlds 42 own 25
+
+# A flows: kind of world, arm
+own 25   -    young flows  303, all  514; climb over 10 m 100, 50 m 72, 100 m 62, 500 m 7, worst 743 m; ends {'Sea': 75, 'Budget': 225, 'Stalled': 1, 'Edge': 1, 'Ponded': 1}
+own 25   l    young flows  323, all  562; climb over 10 m 39, 50 m 5, 100 m 1, 500 m 0, worst 496 m; ends {'Sea': 68, 'Budget': 248, 'Stalled': 6, 'Edge': 1}
+     climbs 5502 Cinder Vent len 3.315 up 73.7 end Budget
+     climbs 5502 Strato Vent len 3.476 up 63.3 end Budget
+     climbs 5504 Cinder Vent len 2.590 up 73.3 end Budget
+     climbs 5504 Strato Vent len 2.641 up 66.1 end Budget
+     climbs 5525 Strato Vent len 4.465 up 496.3 end Budget
+own 25   h    young flows  232, all  410; climb over 10 m 84, 50 m 56, 100 m 45, 500 m 6, worst 1350 m; ends {'Budget': 167, 'Sea': 62, 'Stalled': 1, 'Edge': 1, 'Ponded': 1}
+own 25   lhc  young flows  245, all  451; climb over 10 m 31, 50 m 2, 100 m 1, 500 m 0, worst 124 m; ends {'Budget': 176, 'Sea': 63, 'Stalled': 5, 'Edge': 1}
+     climbs 5516 Cinder Vent len 3.037 up 80.2 end Budget
+     climbs 5525 Strato Vent len 4.465 up 123.5 end Budget
+regions  -    young flows  283, all  477; climb over 10 m 99, 50 m 71, 100 m 61, 500 m 7, worst 743 m; ends {'Sea': 65, 'Budget': 215, 'Stalled': 1, 'Edge': 1, 'Ponded': 1}
+regions  l    young flows  268, all  459; climb over 10 m 38, 50 m 4, 100 m 0, 500 m 0, worst 74 m; ends {'Sea': 64, 'Budget': 197, 'Stalled': 6, 'Edge': 1}
+     climbs 5502 Cinder Vent len 3.315 up 73.7 end Budget
+     climbs 5502 Strato Vent len 3.476 up 63.3 end Budget
+     climbs 5504 Cinder Vent len 2.590 up 73.3 end Budget
+     climbs 5504 Strato Vent len 2.641 up 66.1 end Budget
+regions  h    young flows  223, all  391; climb over 10 m 84, 50 m 56, 100 m 45, 500 m 6, worst 1350 m; ends {'Budget': 160, 'Sea': 60, 'Stalled': 1, 'Edge': 1, 'Ponded': 1}
+regions  lhc  young flows  209, all  375; climb over 10 m 29, 50 m 1, 100 m 0, 500 m 0, worst 80 m; ends {'Budget': 142, 'Sea': 61, 'Stalled': 5, 'Edge': 1}
+     climbs 5516 Cinder Vent len 3.037 up 80.2 end Budget
+planets  -    young flows   20, all   37; climb over 10 m 1, 50 m 1, 100 m 1, 500 m 0, worst 126 m; ends {'Sea': 10, 'Budget': 10}
+planets  l    young flows   55, all  103; climb over 10 m 1, 50 m 1, 100 m 1, 500 m 0, worst 496 m; ends {'Budget': 51, 'Sea': 4}
+     climbs 5525 Strato Vent len 4.465 up 496.3 end Budget
+planets  h    young flows    9, all   19; climb over 10 m 0, 50 m 0, 100 m 0, 500 m 0, worst 0 m; ends {'Budget': 7, 'Sea': 2}
+planets  lhc  young flows   36, all   76; climb over 10 m 2, 50 m 1, 100 m 1, 500 m 0, worst 124 m; ends {'Budget': 34, 'Sea': 2}
+     climbs 5525 Strato Vent len 4.465 up 123.5 end Budget
+his 17   -    young flows  234, all  318; climb over 10 m 55, 50 m 45, 100 m 36, 500 m 5, worst 1759 m; ends {'Sea': 113, 'Budget': 121}
+his 17   l    young flows  294, all  398; climb over 10 m 25, 50 m 12, 100 m 7, 500 m 1, worst 558 m; ends {'Sea': 98, 'Budget': 195, 'Stalled': 1}
+     climbs 9610 Strato Vent len 6.291 up 172.9 end Budget
+     climbs 9610 Strato Vent len 3.613 up 147.5 end Budget
+     climbs 9611 Strato Vent len 5.214 up 351.5 end Budget
+     climbs 9611 Strato Vent len 1.978 up 55.6 end Budget
+     climbs 7106 Strato Vent len 4.980 up 53.2 end Budget
+     climbs 7106 Strato Vent len 5.129 up 86.3 end Budget
+     climbs 7106 Strato Vent len 5.508 up 80.3 end Budget
+     climbs 9414 Strato Vent len 4.562 up 558.4 end Budget
+     climbs 9203 Strato Vent len 3.471 up 112.0 end Sea
+     climbs 9203 Strato Vent len 5.371 up 71.9 end Budget
+     climbs 9203 Strato Vent len 7.151 up 323.0 end Budget
+     climbs 9203 Strato Vent len 3.246 up 296.8 end Budget
+his 17   h    young flows  106, all  143; climb over 10 m 39, 50 m 32, 100 m 23, 500 m 3, worst 1301 m; ends {'Budget': 66, 'Sea': 40}
+his 17   lhc  young flows  151, all  204; climb over 10 m 15, 50 m 4, 100 m 4, 500 m 0, worst 152 m; ends {'Budget': 117, 'Sea': 34}
+     climbs 9610 Strato Vent len 6.291 up 104.7 end Budget
+     climbs 9611 Strato Vent len 5.214 up 152.4 end Sea
+     climbs 9203 Strato Vent len 7.151 up 133.7 end Budget
+     climbs 9203 Strato Vent len 3.246 up 114.2 end Budget
+
+# A lengths km: kind (source Vent / FissureFed)  n, p50, p90, max, width p50 max (area/length), area max; regions then planets
+regions -    Cinder         FissureFed n   10 len   3.52  13.28  18.75  width  0.76  2.65  area    2.63    49.7
+regions -    Cinder         Vent       n  138 len   2.73   6.25   8.20  width  0.29  0.45  area    0.79     3.1
+regions -    Shield         FissureFed n   25 len   7.42  13.67  16.41  width  0.95  2.35  area    7.08    28.1
+regions -    Shield         Vent       n   45 len  11.72  39.06  43.36  width  0.99  3.13  area   11.81   135.6
+regions -    Strato         Vent       n  205 len   2.93   6.25   8.01  width  0.46  1.26  area    1.33     9.6
+regions lhc  Cinder         FissureFed n    7 len   1.08   3.19  13.28  width  0.79  1.39  area    0.85    18.5
+regions lhc  Cinder         Vent       n   97 len   2.41   5.86   7.97  width  0.31  0.42  area    0.74     3.0
+regions lhc  Shield         FissureFed n   15 len   5.53   9.95  10.92  width  0.80  2.35  area    3.91    14.7
+regions lhc  Shield         Vent       n   45 len  10.65  37.79  42.98  width  0.99  3.11  area    9.88   133.6
+regions lhc  Strato         Vent       n  107 len   2.51   6.65   7.83  width  0.47  1.22  area    1.04     9.5
+planets -    Cinder         FissureFed n    4 len  19.53  19.53  19.53  width  2.04  2.04  area   39.79    39.9
+planets -    Cinder         Vent       n    9 len   5.86   9.77  19.57  width  0.30  0.37  area    1.73     6.1
+planets -    Shield         FissureFed n    9 len  11.72  11.72  11.72  width  1.17  2.24  area   13.61    26.2
+planets -    Shield         Vent       n   15 len   5.86  11.72  11.72  width  0.98  2.40  area    5.89    17.4
+planets -    Strato         Vent       n   77 len   5.86  11.72  11.72  width  0.52  1.15  area    3.39    12.6
+planets lhc  Cinder         FissureFed n    6 len  11.24  16.66  18.01  width  1.35  2.04  area   15.21    36.8
+planets lhc  Cinder         Vent       n   28 len   2.93   4.96   7.75  width  0.32  0.37  area    0.77     2.5
+planets lhc  Shield         FissureFed n    6 len   5.86   5.86   8.18  width  1.17  2.02  area    6.93    11.9
+planets lhc  Shield         Vent       n    3 len   5.86   5.86   5.86  width  1.48  1.49  area    8.70     8.7
+planets lhc  Strato         Vent       n   82 len   4.15   6.74   7.74  width  0.58  1.20  area    2.31     9.3
+
+# A ends: at the sea, how high the ground at the end; flows over lakes; sharp turns; line
+- reach sea 300 classes at the end {'1': 195, '0': 101, '2': 4} depth there p50 max 187.3 3615.6 | flows with a part over a lake 77 over half 28 on 15 worlds | ends in a lake 42 | flows with turns over 90 degrees 0 most 0 | ends at the date line 0 | net/length p50 0.96 p10 0.69
+lhc reach sea 162 classes at the end {'1': 99, '0': 63} depth there p50 max 67.4 1106.4 | flows with a part over a lake 40 over half 22 on 9 worlds | ends in a lake 31 | flows with turns over 90 degrees 15 most 3 | ends at the date line 0 | net/length p50 1.0 p10 0.86
+
+# B heights: E|tag|seed|gw|arch|i|kind|setting|years|r|table h|top|foot|top-foot|xy
+own ordinary (sea 0.42)  Cinder  - n   79 new-built p50     655 p90    1282 max    1518; over the limit  32; exactly at it   0; on finished ground, top over the ring at its foot p50     469 max    2036; land tops 67
+own ordinary (sea 0.42)  Cinder  h n   79 new-built p50     486 p90     735 max     735; over the limit   0; exactly at it  20; on finished ground, top over the ring at its foot p50     343 max    1939; land tops 65
+own ordinary (sea 0.42)  Strato  - n   19 new-built p50    3586 p90    5628 max    8833; over the limit   3; exactly at it   0; on finished ground, top over the ring at its foot p50    4202 max    6599; land tops 19
+own ordinary (sea 0.42)  Strato  h n   19 new-built p50    3586 p90    4567 max    4819; over the limit   0; exactly at it   0; on finished ground, top over the ring at its foot p50    4114 max    6631; land tops 19
+own ordinary (sea 0.42)  Shield  - n   15 new-built p50    3628 p90    5804 max    6595; over the limit   0; exactly at it   0; on finished ground, top over the ring at its foot p50    4241 max    7216; land tops 14
+own ordinary (sea 0.42)  Shield  h n   15 new-built p50    3628 p90    5804 max    6595; over the limit   0; exactly at it   0; on finished ground, top over the ring at its foot p50    4060 max    7216; land tops 14
+own high sea             Cinder  - n  229 new-built p50    1402 p90    2603 max    4043; over the limit 200; exactly at it   0; on finished ground, top over the ring at its foot p50    1044 max   13540; land tops 71
+own high sea             Cinder  h n  229 new-built p50     510 p90     733 max     735; over the limit   0; exactly at it  25; on finished ground, top over the ring at its foot p50     386 max    2549; land tops 36
+own high sea             Strato  - n  130 new-built p50    7108 p90   15664 max   43946; over the limit  97; exactly at it   2; on finished ground, top over the ring at its foot p50    8694 max   33214; land tops 70
+own high sea             Strato  h n  130 new-built p50    3192 p90    4652 max    4904; over the limit   0; exactly at it  11; on finished ground, top over the ring at its foot p50    4275 max   23606; land tops 42
+own high sea             Shield  - n   76 new-built p50    3398 p90   14756 max   40085; over the limit  17; exactly at it   0; on finished ground, top over the ring at its foot p50    3185 max   40854; land tops 14
+own high sea             Shield  h n   76 new-built p50     995 p90    3744 max    8201; over the limit   0; exactly at it   0; on finished ground, top over the ring at its foot p50     976 max   11197; land tops 9
+own others               Cinder  - n   13 new-built p50    1179 p90    1846 max    2132; over the limit  11; exactly at it   0; on finished ground, top over the ring at its foot p50    1324 max    4032; land tops 11
+own others               Cinder  h n   13 new-built p50     592 p90     734 max     734; over the limit   0; exactly at it   3; on finished ground, top over the ring at its foot p50     436 max    1922; land tops 9
+own others               Strato  - n    7 new-built p50    4633 p90   11206 max   11458; over the limit   3; exactly at it   0; on finished ground, top over the ring at its foot p50    6591 max   16881; land tops 7
+own others               Strato  h n    7 new-built p50    3270 p90    4895 max    4901; over the limit   0; exactly at it   3; on finished ground, top over the ring at its foot p50    5820 max   14326; land tops 7
+his 15                   Cinder  - n  230 new-built p50    1965 p90    4259 max    6164; over the limit 208; exactly at it   0; on finished ground, top over the ring at its foot p50    1630 max   14056; land tops 44
+his 15                   Cinder  h n  230 new-built p50     520 p90     734 max     738; over the limit   0; exactly at it  28; on finished ground, top over the ring at its foot p50     394 max    2991; land tops 10
+his 15                   Strato  - n  247 new-built p50    8225 p90   18333 max   51404; over the limit 196; exactly at it   2; on finished ground, top over the ring at its foot p50    8693 max   45831; land tops 119
+his 15                   Strato  h n  247 new-built p50    3354 p90    4605 max    4905; over the limit   0; exactly at it  12; on finished ground, top over the ring at its foot p50    3482 max   21567; land tops 44
+his 15                   Shield  - n  121 new-built p50    3758 p90   11529 max   55384; over the limit  16; exactly at it   2; on finished ground, top over the ring at its foot p50    3617 max   53109; land tops 28
+his 15                   Shield  h n  121 new-built p50    1586 p90    4601 max   10201; over the limit   0; exactly at it   1; on finished ground, top over the ring at its foot p50    1752 max   19988; land tops 13
+
+# islands and land, per world: volcano tops over the sea, islands of 4 / 40 cells, land share, towns, people
+7106 sea 0.8439 > sea 0.8419 cones over the sea 18 > 1 of 49, islands 16/13 > 16/12, land 0.0560 > 0.0565, towns 32 > 28, people 85587 > 93786; floor deepest 48450 p50 36466 p95 45040 over 11 km 0.8522 > floor deepest 47735 p50 35914 p95 44367 over 11 km 0.8574
+7205 sea 0.5479 > sea 0.5479 cones over the sea 5 > 2 of 14, islands 15/11 > 14/11, land 0.0501 > 0.0501, towns 22 > 22, people 55424 > 55582; floor deepest 10757 p50 3374 p95 6297 over 11 km 0.0000 > floor deepest 10757 p50 3374 p95 6297 over 11 km 0.0000
+9103 sea 0.8358 > sea 0.8341 cones over the sea 23 > 0 of 60, islands 23/16 > 17/15, land 0.0540 > 0.0526, towns 25 > 23, people 107775 > 45689; floor deepest 45115 p50 24700 p95 33726 over 11 km 0.8405 > floor deepest 44570 p50 24374 p95 33292 over 11 km 0.8538
+9104 sea 0.7293 > sea 0.7248 cones over the sea 18 > 13 of 55, islands 10/5 > 11/6, land 0.0502 > 0.0513, towns 25 > 22, people 62899 > 63054; floor deepest 24182 p50 16767 p95 22009 over 11 km 0.7564 > floor deepest 23638 p50 16365 p95 21501 over 11 km 0.7520
+9108 sea 0.8488 > sea 0.8487 cones over the sea 2 > 0 of 15, islands 51/18 > 50/17, land 0.0525 > 0.0525, towns 19 > 20, people 85670 > 85620; floor deepest 50075 p50 37651 p95 45621 over 11 km 0.9029 > floor deepest 50044 p50 37627 p95 45593 over 11 km 0.9036
+9201 sea 0.6787 > sea 0.6787 cones over the sea 8 > 4 of 17, islands 26/13 > 25/13, land 0.0501 > 0.0501, towns 35 > 35, people 94201 > 94202; floor deepest 18829 p50 4141 p95 9927 over 11 km 0.0338 > floor deepest 18829 p50 4141 p95 9927 over 11 km 0.0338
+9203 sea 0.8160 > sea 0.8159 cones over the sea 15 > 7 of 22, islands 29/22 > 25/20, land 0.0506 > 0.0503, towns 35 > 38, people 97267 > 116255; floor deepest 39571 p50 6027 p95 15406 over 11 km 0.1419 > floor deepest 39543 p50 6024 p95 15391 over 11 km 0.1414
+9414 sea 0.7073 > sea 0.7073 cones over the sea 9 > 6 of 37, islands 7/3 > 5/3, land 0.0495 > 0.0490, towns 15 > 15, people 79397 > 79263; floor deepest 21039 p50 9787 p95 16871 over 11 km 0.3456 > floor deepest 21039 p50 9791 p95 16885 over 11 km 0.3462
+9419 sea 0.8902 > sea 0.8902 cones over the sea 6 > 2 of 36, islands 4/2 > 3/2, land 0.0509 > 0.0508, towns 12 > 10, people 91962 > 69629; floor deepest 72098 p50 40389 p95 55799 over 11 km 0.9685 > floor deepest 72099 p50 40529 p95 55800 over 11 km 0.9703
+9601 sea 0.6720 > sea 0.6678 cones over the sea 23 > 3 of 53, islands 8/6 > 5/3, land 0.0504 > 0.0499, towns 17 > 17, people 108559 > 115028; floor deepest 17455 p50 13470 p95 15361 over 11 km 0.7568 > floor deepest 17126 p50 13191 p95 15060 over 11 km 0.7454
+9604 sea 0.8578 > sea 0.8576 cones over the sea 9 > 1 of 57, islands 20/10 > 17/9, land 0.0520 > 0.0521, towns 22 > 21, people 103386 > 102242; floor deepest 52972 p50 36042 p95 48860 over 11 km 0.8978 > floor deepest 52883 p50 36042 p95 48777 over 11 km 0.9000
+9606 sea 0.6296 > sea 0.6295 cones over the sea 11 > 8 of 58, islands 21/7 > 19/7, land 0.0513 > 0.0514, towns 22 > 18, people 116288 > 134170; floor deepest 15179 p50 11581 p95 13940 over 11 km 0.6193 > floor deepest 15171 p50 11575 p95 13933 over 11 km 0.6180
+9607 sea 0.7679 > sea 0.7652 cones over the sea 9 > 3 of 47, islands 9/7 > 10/6, land 0.0517 > 0.0538, towns 18 > 21, people 60244 > 55961; floor deepest 28390 p50 18943 p95 23994 over 11 km 0.8130 > floor deepest 27970 p50 18696 p95 23633 over 11 km 0.8287
+9610 sea 0.5931 > sea 0.5931 cones over the sea 19 > 12 of 22, islands 19/11 > 16/11, land 0.0503 > 0.0503, towns 22 > 22, people 67020 > 68546; floor deepest 12972 p50 2806 p95 6019 over 11 km 0.0026 > floor deepest 12971 p50 2805 p95 6018 over 11 km 0.0026
+9611 sea 0.7288 > sea 0.7278 cones over the sea 16 > 5 of 56, islands 9/1 > 6/1, land 0.0503 > 0.0509, towns 14 > 13, people 121889 > 97977; floor deepest 23887 p50 9328 p95 16470 over 11 km 0.3524 > floor deepest 23770 p50 9299 p95 16382 over 11 km 0.3479
+  sum his 15 volcanic cones 191 > 67 islands 267 > 239 / of 40 cells 145 > 136 towns 335 > 325 people 1337568 > 1277004
+5501 sea 0.7856 > sea 0.7813 cones over the sea 18 > 4 of 54, islands 23/13 > 21/13, land 0.0548 > 0.0550, towns 25 > 22, people 78774 > 56425; floor deepest 32107 p50 19326 p95 27469 over 11 km 0.6118 > floor deepest 31300 p50 18884 p95 26766 over 11 km 0.6194
+5502 sea 0.7155 > sea 0.7150 cones over the sea 19 > 6 of 57, islands 16/10 > 15/9, land 0.0558 > 0.0558, towns 20 > 21, people 74528 > 103514; floor deepest 21767 p50 16338 p95 19226 over 11 km 0.8234 > floor deepest 21712 p50 16299 p95 19175 over 11 km 0.8281
+5503 sea 0.6652 > sea 0.6651 cones over the sea 7 > 7 of 56, islands 26/20 > 26/20, land 0.0538 > 0.0538, towns 25 > 23, people 69919 > 76599; floor deepest 17673 p50 13493 p95 16016 over 11 km 0.7539 > floor deepest 17672 p50 13492 p95 16014 over 11 km 0.7542
+5504 sea 0.6967 > sea 0.6962 cones over the sea 23 > 2 of 58, islands 29/13 > 29/8, land 0.0515 > 0.0514, towns 24 > 23, people 107350 > 125819; floor deepest 20574 p50 15684 p95 19312 over 11 km 0.8458 > floor deepest 20525 p50 15643 p95 19264 over 11 km 0.8459
+5505 sea 0.6576 > sea 0.6569 cones over the sea 20 > 15 of 27, islands 22/8 > 21/8, land 0.1555 > 0.1562, towns 47 > 47, people 147155 > 117221; floor deepest 17003 p50 11959 p95 15546 over 11 km 0.6429 > floor deepest 16948 p50 11919 p95 15494 over 11 km 0.6395
+5506 sea 0.6115 > sea 0.6115 cones over the sea 3 > 3 of 26, islands 27/11 > 27/11, land 0.1544 > 0.1543, towns 55 > 52, people 148482 > 146808; floor deepest 14075 p50 11364 p95 12970 over 11 km 0.5863 > floor deepest 14074 p50 11367 p95 12968 over 11 km 0.5875
+5508 sea 0.6314 > sea 0.6314 cones over the sea 11 > 10 of 17, islands 31/8 > 31/8, land 0.4024 > 0.4024, towns 45 > 45, people 165078 > 164756; floor deepest 14742 p50 10628 p95 13364 over 11 km 0.4278 > floor deepest 14742 p50 10628 p95 13364 over 11 km 0.4278
+5509 sea 0.6891 > sea 0.6891 cones over the sea 8 > 8 of 13, islands 63/17 > 63/17, land 0.4010 > 0.4009, towns 53 > 53, people 185054 > 185054; floor deepest 19836 p50 14642 p95 18458 over 11 km 0.6552 > floor deepest 19836 p50 14641 p95 18458 over 11 km 0.6551
+5510 sea 0.6363 > sea 0.6361 cones over the sea 10 > 10 of 12, islands 19/10 > 21/10, land 0.3074 > 0.3070, towns 44 > 47, people 108282 > 114083; floor deepest 14879 p50 8538 p95 13403 over 11 km 0.3762 > floor deepest 14862 p50 8548 p95 13387 over 11 km 0.3748
+5511 sea 0.6999 > sea 0.6999 cones over the sea 3 > 3 of 12, islands 50/16 > 50/16, land 0.3012 > 0.3012, towns 42 > 44, people 117628 > 122649; floor deepest 19829 p50 14165 p95 17315 over 11 km 0.6881 > floor deepest 19829 p50 14169 p95 17316 over 11 km 0.6905
+5512 sea 0.6230 > sea 0.6230 cones over the sea 7 > 7 of 11, islands 36/16 > 35/17, land 0.3014 > 0.3013, towns 40 > 41, people 136430 > 116291; floor deepest 14457 p50 11929 p95 13773 over 11 km 0.6399 > floor deepest 14456 p50 11929 p95 13772 over 11 km 0.6402
+5513 sea 0.9006 > sea 0.9006 cones over the sea 3 > 2 of 6, islands 75/19 > 76/19, land 0.6011 > 0.6009, towns 45 > 47, people 125687 > 151937; floor deepest 77480 p50 5351 p95 39716 over 11 km 0.4308 > floor deepest 77432 p50 5338 p95 39678 over 11 km 0.4307
+5520 sea 0.8294 > sea 0.8294 cones over the sea 4 > 1 of 22, islands 2/2 > 2/2, land 0.0501 > 0.0501, towns 17 > 17, people 126003 > 126030; floor deepest 43089 p50 15555 p95 22513 over 11 km 0.9309 > floor deepest 43087 p50 15554 p95 22512 over 11 km 0.9309
+5521 sea 0.6388 > sea 0.6388 cones over the sea 5 > 3 of 7, islands 11/7 > 11/7, land 0.1502 > 0.1502, towns 51 > 52, people 142091 > 142652; floor deepest 15560 p50 2742 p95 5885 over 11 km 0.0057 > floor deepest 15560 p50 2742 p95 5885 over 11 km 0.0057
+5523 sea 0.8665 > sea 0.8665 cones over the sea 2 > 0 of 29, islands 3/1 > 2/1, land 0.0506 > 0.0506, towns 18 > 18, people 169815 > 169753; floor deepest 57366 p50 20753 p95 27529 over 11 km 0.9809 > floor deepest 57356 p50 20749 p95 27540 over 11 km 0.9811
+5524 sea 0.7242 > sea 0.7242 cones over the sea 0 > 0 of 3, islands 3/2 > 3/2, land 0.4002 > 0.4002, towns 51 > 51, people 142442 > 142442; floor deepest 23409 p50 7684 p95 13962 over 11 km 0.1033 > floor deepest 23409 p50 7684 p95 13962 over 11 km 0.1033
+5525 sea 0.8818 > sea 0.8818 cones over the sea 12 > 6 of 25, islands 33/20 > 30/20, land 0.0505 > 0.0505, towns 34 > 34, people 100554 > 100733; floor deepest 66482 p50 6549 p95 17339 over 11 km 0.2238 > floor deepest 66483 p50 6549 p95 17340 over 11 km 0.2237
+  sum own, high sea cones 155 > 87 islands 469 > 463 / of 40 cells 193 > 188 towns 636 > 637 people 2145272 > 2162766
+5507 sea 0.5902 > sea 0.5901 cones over the sea 16 > 14 of 18, islands 35/9 > 30/10, land 0.4073 > 0.4077, towns 41 > 42, people 159655 > 169572; floor deepest 12541 p50 8700 p95 10789 over 11 km 0.0394 > floor deepest 12533 p50 8702 p95 10787 over 11 km 0.0393
+5514 sea 0.4200 > sea 0.4200 cones over the sea 14 > 14 of 20, islands 3/2 > 3/2, land 0.6205 > 0.6205, towns 45 > 45, people 137189 > 137189; floor deepest 4159 p50 836 p95 1826 over 11 km 0.0000 > floor deepest 4159 p50 835 p95 1826 over 11 km 0.0000
+5515 sea 0.4200 > sea 0.4200 cones over the sea 19 > 19 of 20, islands 5/5 > 5/5, land 0.5478 > 0.5478, towns 44 > 44, people 143061 > 143061; floor deepest 3112 p50 713 p95 1601 over 11 km 0.0000 > floor deepest 3112 p50 713 p95 1601 over 11 km 0.0000
+5516 sea 0.4200 > sea 0.4200 cones over the sea 12 > 12 of 16, islands 4/3 > 4/3, land 0.4682 > 0.4677, towns 42 > 45, people 141560 > 158650; floor deepest 3455 p50 824 p95 1702 over 11 km 0.0000 > floor deepest 3455 p50 824 p95 1701 over 11 km 0.0000
+5517 sea 0.4200 > sea 0.4200 cones over the sea 19 > 18 of 19, islands 2/1 > 1/1, land 0.6790 > 0.6790, towns 41 > 41, people 130463 > 130463; floor deepest 3040 p50 895 p95 1691 over 11 km 0.0000 > floor deepest 3040 p50 895 p95 1691 over 11 km 0.0000
+5518 sea 0.4200 > sea 0.4200 cones over the sea 18 > 18 of 18, islands 9/5 > 9/5, land 0.7419 > 0.7418, towns 45 > 45, people 188281 > 188180; floor deepest 5383 p50 529 p95 3104 over 11 km 0.0000 > floor deepest 5383 p50 529 p95 3104 over 11 km 0.0000
+5519 sea 0.4200 > sea 0.4200 cones over the sea 18 > 17 of 20, islands 5/5 > 5/5, land 0.6293 > 0.6292, towns 48 > 50, people 163228 > 174640; floor deepest 4399 p50 1245 p95 2787 over 11 km 0.0000 > floor deepest 4399 p50 1245 p95 2786 over 11 km 0.0000
+5522 sea 0.5355 > sea 0.5355 cones over the sea 2 > 2 of 2, islands 15/7 > 15/7, land 0.3001 > 0.3001, towns 52 > 52, people 106667 > 106667; floor deepest 9807 p50 1558 p95 4346 over 11 km 0.0000 > floor deepest 9807 p50 1558 p95 4346 over 11 km 0.0000
+  sum own, others cones 118 > 114 islands 78 > 72 / of 40 cells 37 > 38 towns 358 > 364 people 1170104 > 1208422
+
+# towns by craters
+- worlds 25 settlements 994 in living crater / by rim / dead crater / slopes [0, 1, 2, 24]
+c worlds 25 settlements 993 in living crater / by rim / dead crater / slopes [0, 0, 0, 23]
+h worlds 25 settlements 1001 in living crater / by rim / dead crater / slopes [0, 0, 0, 22]
+lhc worlds 25 settlements 1001 in living crater / by rim / dead crater / slopes [0, 0, 0, 22]
+- worlds 17 settlements 425 in living crater / by rim / dead crater / slopes [0, 0, 1, 41]
+c worlds 17 settlements 425 in living crater / by rim / dead crater / slopes [0, 0, 0, 42]
+h worlds 17 settlements 414 in living crater / by rim / dead crater / slopes [1, 1, 1, 19]
+lhc worlds 17 settlements 413 in living crater / by rim / dead crater / slopes [0, 0, 0, 17]
+T - 5501 (240,60) Town village false people 1682 Strato of 627693 years, r 28.23 rim 6.78, 4.87 km from the vent zone 2 soil 0.000 of a middle 0.071
+T - 5501 (240,60) Town village false people 1682 Strato of 3990 years, r 19.98 rim 0.60, 2.14 km from the vent zone 1 soil 0.000 of a middle 0.071
+T - 5505 (583,97) Hamlet village false people 122 Strato of 668134 years, r 46.05 rim 11.05, 3.69 km from the vent zone 2 soil 0.012 of a middle 0.019
+T - 9601 (129,330) Town village false people 1585 Strato of 645094 years, r 26.87 rim 6.45, 5.91 km from the vent zone 2 soil 0.003 of a middle 0.007
+T h 9601 (443,239) Hamlet village false people 129 Strato of 556241 years, r 19.20 rim 4.61, 4.45 km from the vent zone 2 soil 0.000 of a middle 0.007
+T h 9601 (443,239) Hamlet village false people 129 Strato of 1606 years, r 26.87 rim 0.81, 4.05 km from the vent zone 1 soil 0.000 of a middle 0.007
+T h 9104 (479,653) Hamlet village false people 143 Strato of 55073 years, r 15.54 rim 3.73, 2.10 km from the vent zone 0 soil 0.114 of a middle 0.017
+
+# shape
+S - 5501 1024 volcanic land steps p99 1193 max 4240, over 500 m 1734 1000 m 571 2000 m 109 seam - river cells off lakes 2230, climbing over 50 m 0, most 29 m
+S lhc 5501 1024 volcanic land steps p99 461 max 3281, over 500 m 323 1000 m 84 2000 m 49 seam - river cells off lakes 2271, climbing over 50 m 0, most 41 m
+S - 5502 1024 volcanic land steps p99 897 max 1974, over 500 m 1118 1000 m 254 2000 m 0 seam - river cells off lakes 2334, climbing over 50 m 1, most 53 m
+S lhc 5502 1024 volcanic land steps p99 487 max 1078, over 500 m 327 1000 m 2 2000 m 0 seam - river cells off lakes 2356, climbing over 50 m 1, most 53 m
+S - 5503 1024 volcanic land steps p99 912 max 2112, over 500 m 2695 1000 m 267 2000 m 4 seam - river cells off lakes 2972, climbing over 50 m 4, most 93 m
+S lhc 5503 1024 volcanic land steps p99 854 max 1914, over 500 m 2228 1000 m 201 2000 m 0 seam - river cells off lakes 3015, climbing over 50 m 2, most 115 m
+S - 5504 1024 volcanic land steps p99 1338 max 3945, over 500 m 1460 1000 m 613 2000 m 92 seam - river cells off lakes 3436, climbing over 50 m 2, most 56 m
+S lhc 5504 1024 volcanic land steps p99 700 max 1848, over 500 m 827 1000 m 118 2000 m 0 seam - river cells off lakes 3511, climbing over 50 m 2, most 56 m
+S - 5505 1024 archipelago land steps p99 777 max 2185, over 500 m 3116 1000 m 619 2000 m 6 seam - river cells off lakes 4537, climbing over 50 m 2, most 123 m
+S lhc 5505 1024 archipelago land steps p99 488 max 1895, over 500 m 994 1000 m 358 2000 m 0 seam - river cells off lakes 4716, climbing over 50 m 1, most 123 m
+S - 5506 1024 archipelago land steps p99 440 max 1077, over 500 m 714 1000 m 2 2000 m 0 seam - river cells off lakes 5945, climbing over 50 m 0, most 35 m
+S lhc 5506 1024 archipelago land steps p99 424 max 1077, over 500 m 588 1000 m 2 2000 m 0 seam - river cells off lakes 5947, climbing over 50 m 0, most 35 m
+S - 5507 1024 rift land steps p99 362 max 2141, over 500 m 1206 1000 m 478 2000 m 2 seam - river cells off lakes 9983, climbing over 50 m 0, most 47 m
+S lhc 5507 1024 rift land steps p99 320 max 2085, over 500 m 628 1000 m 229 2000 m 2 seam - river cells off lakes 10057, climbing over 50 m 0, most 49 m
+S - 5508 1024 rift land steps p99 294 max 1239, over 500 m 242 1000 m 16 2000 m 0 seam - river cells off lakes 10541, climbing over 50 m 0, most 4 m
+S lhc 5508 1024 rift land steps p99 268 max 1056, over 500 m 96 1000 m 4 2000 m 0 seam - river cells off lakes 10489, climbing over 50 m 0, most 5 m
+S - 5509 1024 rift land steps p99 415 max 2787, over 500 m 1637 1000 m 223 2000 m 29 seam - river cells off lakes 13811, climbing over 50 m 6, most 79 m
+S lhc 5509 1024 rift land steps p99 401 max 2070, over 500 m 1354 1000 m 136 2000 m 4 seam - river cells off lakes 13812, climbing over 50 m 6, most 79 m
+S - 5510 1024 earth land steps p99 552 max 2557, over 500 m 2606 1000 m 353 2000 m 49 seam - river cells off lakes 8269, climbing over 50 m 2, most 156 m
+S lhc 5510 1024 earth land steps p99 460 max 2622, over 500 m 1797 1000 m 364 2000 m 27 seam - river cells off lakes 8305, climbing over 50 m 1, most 93 m
+S - 5511 1024 earth land steps p99 432 max 1113, over 500 m 1099 1000 m 8 2000 m 0 seam - river cells off lakes 7215, climbing over 50 m 0, most 45 m
+S lhc 5511 1024 earth land steps p99 417 max 926, over 500 m 960 1000 m 0 2000 m 0 seam - river cells off lakes 7218, climbing over 50 m 0, most 45 m
+S - 5512 1024 earth land steps p99 615 max 2299, over 500 m 4111 1000 m 304 2000 m 2 seam - river cells off lakes 13690, climbing over 50 m 1, most 50 m
+S lhc 5512 1024 earth land steps p99 611 max 2308, over 500 m 3967 1000 m 276 2000 m 2 seam - river cells off lakes 13666, climbing over 50 m 1, most 50 m
+S - 5513 1024 supercontinent land steps p99 269 max 1529, over 500 m 1183 1000 m 271 2000 m 0 seam - river cells off lakes 17754, climbing over 50 m 72, most 214 m
+S lhc 5513 1024 supercontinent land steps p99 247 max 773, over 500 m 35 1000 m 0 2000 m 0 seam - river cells off lakes 17655, climbing over 50 m 73, most 214 m
+S - 5514 1024 classic land steps p99 490 max 2142, over 500 m 3741 1000 m 239 2000 m 4 seam - river cells off lakes 17735, climbing over 50 m 0, most 26 m
+S lhc 5514 1024 classic land steps p99 490 max 2142, over 500 m 3737 1000 m 239 2000 m 4 seam - river cells off lakes 17736, climbing over 50 m 0, most 26 m
+S - 5515 1024 classic land steps p99 297 max 1296, over 500 m 491 1000 m 30 2000 m 0 seam - river cells off lakes 14755, climbing over 50 m 0, most 42 m
+S lhc 5515 1024 classic land steps p99 296 max 1296, over 500 m 480 1000 m 30 2000 m 0 seam - river cells off lakes 14759, climbing over 50 m 0, most 42 m
+S - 5516 1024 classic land steps p99 487 max 1671, over 500 m 2783 1000 m 111 2000 m 0 seam - river cells off lakes 13205, climbing over 50 m 0, most 26 m
+S lhc 5516 1024 classic land steps p99 487 max 1671, over 500 m 2759 1000 m 110 2000 m 0 seam - river cells off lakes 13228, climbing over 50 m 0, most 26 m
+S - 5517 1024 classic land steps p99 418 max 1657, over 500 m 2549 1000 m 138 2000 m 0 seam - river cells off lakes 17542, climbing over 50 m 0, most 20 m
+S lhc 5517 1024 classic land steps p99 418 max 1657, over 500 m 2560 1000 m 138 2000 m 0 seam - river cells off lakes 17542, climbing over 50 m 0, most 20 m
+S - 5518 1024 classic land steps p99 583 max 2304, over 500 m 7066 1000 m 676 2000 m 7 seam - river cells off lakes 26643, climbing over 50 m 2, most 68 m
+S lhc 5518 1024 classic land steps p99 582 max 2304, over 500 m 7006 1000 m 674 2000 m 7 seam - river cells off lakes 26637, climbing over 50 m 2, most 68 m
+S - 5519 1024 classic land steps p99 409 max 1886, over 500 m 2486 1000 m 178 2000 m 0 seam - river cells off lakes 16898, climbing over 50 m 1, most 70 m
+S lhc 5519 1024 classic land steps p99 381 max 1887, over 500 m 1937 1000 m 171 2000 m 0 seam - river cells off lakes 16968, climbing over 50 m 1, most 70 m
+S - 5520 1024 volcanic land steps p99 1348 max 6359, over 500 m 2397 1000 m 569 2000 m 37 seam p95 step over the line 742, other columns p50 518 max 1606 river cells off lakes 12854, climbing over 50 m 7, most 220 m
+S lhc 5520 1024 volcanic land steps p99 1341 max 3278, over 500 m 2395 1000 m 564 2000 m 30 seam p95 step over the line 742, other columns p50 518 max 1606 river cells off lakes 12855, climbing over 50 m 7, most 220 m
+S - 5521 1024 archipelago land steps p99 1938 max 4807, over 500 m 8548 1000 m 3894 2000 m 690 seam p95 step over the line 271, other columns p50 195 max 1163 river cells off lakes 22101, climbing over 50 m 22, most 1235 m
+S lhc 5521 1024 archipelago land steps p99 1935 max 4807, over 500 m 8537 1000 m 3881 2000 m 680 seam p95 step over the line 271, other columns p50 195 max 1163 river cells off lakes 22104, climbing over 50 m 22, most 1235 m
+S - 5522 1024 earth land steps p99 1487 max 3828, over 500 m 5125 1000 m 3179 2000 m 410 seam p95 step over the line 50, other columns p50 154 max 1234 river cells off lakes 33628, climbing over 50 m 13, most 166 m
+S lhc 5522 1024 earth land steps p99 1484 max 3540, over 500 m 5125 1000 m 3179 2000 m 405 seam p95 step over the line 50, other columns p50 154 max 1234 river cells off lakes 33632, climbing over 50 m 13, most 166 m
+S - 5523 1024 volcanic land steps p99 2328 max 7104, over 500 m 8184 1000 m 3222 2000 m 467 seam p95 step over the line 681, other columns p50 651 max 2456 river cells off lakes 6038, climbing over 50 m 3, most 388 m
+S lhc 5523 1024 volcanic land steps p99 2284 max 3561, over 500 m 8154 1000 m 3188 2000 m 438 seam p95 step over the line 681, other columns p50 651 max 2455 river cells off lakes 6045, climbing over 50 m 3, most 388 m
+S - 5524 1024 rift land steps p99 1559 max 5264, over 500 m 8021 1000 m 4314 2000 m 1057 seam p95 step over the line 396, other columns p50 376 max 1662 river cells off lakes 45668, climbing over 50 m 10, most 1080 m
+S lhc 5524 1024 rift land steps p99 1559 max 5264, over 500 m 8021 1000 m 4314 2000 m 1057 seam p95 step over the line 396, other columns p50 376 max 1662 river cells off lakes 45670, climbing over 50 m 10, most 1080 m
+S - 5525 1024 volcanic land steps p99 1510 max 6318, over 500 m 4843 1000 m 1005 2000 m 101 seam p95 step over the line 546, other columns p50 701 max 2822 river cells off lakes 10444, climbing over 50 m 4, most 356 m
+S lhc 5525 1024 volcanic land steps p99 1402 max 2810, over 500 m 4786 1000 m 924 2000 m 34 seam p95 step over the line 546, other columns p50 701 max 2822 river cells off lakes 10414, climbing over 50 m 4, most 356 m
+S - 9601 1024 volcanic land steps p99 984 max 2759, over 500 m 1912 1000 m 329 2000 m 60 seam - river cells off lakes 2064, climbing over 50 m 2, most 235 m
+S lhc 9601 1024 volcanic land steps p99 491 max 2227, over 500 m 324 1000 m 186 2000 m 18 seam - river cells off lakes 2086, climbing over 50 m 0, most 22 m
+S - 9604 1024 volcanic land steps p99 1102 max 4375, over 500 m 1921 1000 m 533 2000 m 61 seam - river cells off lakes 2993, climbing over 50 m 22, most 223 m
+S lhc 9604 1024 volcanic land steps p99 1055 max 2712, over 500 m 1821 1000 m 468 2000 m 8 seam - river cells off lakes 2999, climbing over 50 m 22, most 223 m
+S - 9606 1024 volcanic land steps p99 1125 max 2357, over 500 m 3333 1000 m 526 2000 m 2 seam - river cells off lakes 3623, climbing over 50 m 3, most 63 m
+S lhc 9606 1024 volcanic land steps p99 1073 max 1933, over 500 m 3156 1000 m 481 2000 m 0 seam - river cells off lakes 3639, climbing over 50 m 3, most 63 m
+S - 9607 512 volcanic land steps p99 1821 max 3581, over 500 m 1712 1000 m 472 2000 m 56 seam - river cells off lakes 1001, climbing over 50 m 3, most 229 m
+S lhc 9607 512 volcanic land steps p99 1494 max 2005, over 500 m 770 1000 m 210 2000 m 2 seam - river cells off lakes 1029, climbing over 50 m 1, most 53 m
+S - 9610 1024 volcanic land steps p99 2572 max 4876, over 500 m 4689 1000 m 2463 2000 m 619 seam p95 step over the line 443, other columns p50 223 max 752 river cells off lakes 10109, climbing over 50 m 5, most 137 m
+S lhc 9610 1024 volcanic land steps p99 2470 max 4876, over 500 m 4650 1000 m 2431 2000 m 585 seam p95 step over the line 443, other columns p50 223 max 752 river cells off lakes 10110, climbing over 50 m 5, most 137 m
+S - 9611 256 volcanic land steps p99 5086 max 6667, over 500 m 959 1000 m 456 2000 m 86 seam p95 step over the line 1415, other columns p50 1041 max 2167 river cells off lakes 1252, climbing over 50 m 8, most 213 m
+S lhc 9611 256 volcanic land steps p99 2155 max 2576, over 500 m 887 1000 m 385 2000 m 37 seam p95 step over the line 1354, other columns p50 976 max 1664 river cells off lakes 1270, climbing over 50 m 8, most 213 m
+S - 9103 1024 volcanic land steps p99 1493 max 4531, over 500 m 4181 1000 m 1539 2000 m 92 seam - river cells off lakes 2393, climbing over 50 m 2, most 150 m
+S lhc 9103 1024 volcanic land steps p99 1016 max 1825, over 500 m 2063 1000 m 389 2000 m 0 seam - river cells off lakes 2419, climbing over 50 m 1, most 126 m
+S - 7106 1024 volcanic land steps p99 1530 max 2863, over 500 m 2092 1000 m 858 2000 m 111 seam - river cells off lakes 2254, climbing over 50 m 5, most 186 m
+S lhc 7106 1024 volcanic land steps p99 610 max 1279, over 500 m 664 1000 m 28 2000 m 0 seam - river cells off lakes 2318, climbing over 50 m 5, most 183 m
+S - 9414 256 volcanic land steps p99 3804 max 5329, over 500 m 1176 1000 m 734 2000 m 271 seam p95 step over the line 681, other columns p50 798 max 1963 river cells off lakes 1237, climbing over 50 m 8, most 680 m
+S lhc 9414 256 volcanic land steps p99 3684 max 4761, over 500 m 1157 1000 m 711 2000 m 247 seam p95 step over the line 681, other columns p50 788 max 1963 river cells off lakes 1224, climbing over 50 m 8, most 680 m
+S - 9419 256 volcanic land steps p99 6859 max 11615, over 500 m 1427 1000 m 1246 2000 m 899 seam p95 step over the line 1978, other columns p50 3283 max 13809 river cells off lakes 1143, climbing over 50 m 4, most 778 m
+S lhc 9419 256 volcanic land steps p99 6252 max 8091, over 500 m 1424 1000 m 1246 2000 m 886 seam p95 step over the line 1978, other columns p50 2962 max 13797 river cells off lakes 1163, climbing over 50 m 6, most 2899 m
+S - 9104 1024 volcanic land steps p99 1171 max 3265, over 500 m 1222 1000 m 372 2000 m 185 seam - river cells off lakes 1893, climbing over 50 m 3, most 309 m
+S lhc 9104 1024 volcanic land steps p99 536 max 2763, over 500 m 421 1000 m 176 2000 m 68 seam - river cells off lakes 1837, climbing over 50 m 2, most 129 m
+S - 9108 1024 volcanic land steps p99 1183 max 5621, over 500 m 1671 1000 m 524 2000 m 122 seam - river cells off lakes 3736, climbing over 50 m 14, most 211 m
+S lhc 9108 1024 volcanic land steps p99 1124 max 3142, over 500 m 1629 1000 m 480 2000 m 77 seam - river cells off lakes 3736, climbing over 50 m 14, most 196 m
+S - 9201 1024 volcanic land steps p99 2344 max 7240, over 500 m 2706 1000 m 1701 2000 m 454 seam p95 step over the line 550, other columns p50 381 max 1173 river cells off lakes 9070, climbing over 50 m 5, most 141 m
+S lhc 9201 1024 volcanic land steps p99 2321 max 4594, over 500 m 2691 1000 m 1686 2000 m 444 seam p95 step over the line 550, other columns p50 381 max 1173 river cells off lakes 9070, climbing over 50 m 5, most 141 m
+S - 9203 1024 volcanic land steps p99 1648 max 4842, over 500 m 7780 1000 m 1107 2000 m 140 seam p95 step over the line 496, other columns p50 660 max 1563 river cells off lakes 4312, climbing over 50 m 0, most 3 m
+S lhc 9203 1024 volcanic land steps p99 1296 max 2155, over 500 m 7297 1000 m 670 2000 m 10 seam p95 step over the line 496, other columns p50 632 max 1562 river cells off lakes 4510, climbing over 50 m 0, most 3 m
+S - 7205 1024 volcanic land steps p99 2478 max 5277, over 500 m 5483 1000 m 2920 2000 m 642 seam p95 step over the line 300, other columns p50 274 max 1293 river cells off lakes 7989, climbing over 50 m 6, most 1178 m
+S lhc 7205 1024 volcanic land steps p99 2478 max 5277, over 500 m 5474 1000 m 2917 2000 m 642 seam p95 step over the line 300, other columns p50 274 max 1293 river cells off lakes 7989, climbing over 50 m 6, most 1178 m
+S - 24601 1024 classic land steps p99 327 max 2016, over 500 m 1229 1000 m 133 2000 m 2 seam - river cells off lakes 20699, climbing over 50 m 0, most 38 m
+S lhc 24601 1024 classic land steps p99 324 max 2016, over 500 m 1160 1000 m 133 2000 m 2 seam - river cells off lakes 20670, climbing over 50 m 0, most 38 m
+S - 123456 1024 classic land steps p99 491 max 2443, over 500 m 4301 1000 m 604 2000 m 25 seam - river cells off lakes 15238, climbing over 50 m 3, most 107 m
+S lhc 123456 1024 classic land steps p99 488 max 2443, over 500 m 4183 1000 m 603 2000 m 25 seam - river cells off lakes 15308, climbing over 50 m 3, most 106 m
+

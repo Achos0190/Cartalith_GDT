@@ -1,0 +1,15 @@
+made 5511:800:0:earth:512 V_ON c true
+HAND places 45 in a zone 16
+V_CONES read, 15 cones
+HAND after a recompute: places 45 in a zone 16
+HAND put down in the crater: index 45 Handmade
+V_CONES read, 16 cones
+HAND after a recompute it stands at [[222, 318]]
+V_CONES read, 16 cones
+V_CONES read, 16 cones
+HAND generated again true, stands at [[222, 318]] places 46 in a zone 1 unfitted []
+V_CONES read, 16 cones
+HAND after Auto-populate: places 45 in a zone 0 Handmade []
+V_CONES read, 16 cones
+HAND after Seed villages: places 245 in a zone 0
+driver done

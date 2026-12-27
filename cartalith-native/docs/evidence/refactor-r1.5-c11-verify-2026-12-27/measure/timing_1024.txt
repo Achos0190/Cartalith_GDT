@@ -1,0 +1,2 @@
+D|5504|volcanic|1024 cells|land off 3.23 (2.84..4.71) on 3.21 (2.81..4.44)|civilisation off 2.45 (2.38..3.54) on 2.62 (2.29..2.67)
+D|5515|classic|1024 cells|land off 3.83 (2.92..4.16) on 3.94 (3.25..4.61)|civilisation off 4.15 (3.47..4.92) on 3.63 (3.33..4.66)

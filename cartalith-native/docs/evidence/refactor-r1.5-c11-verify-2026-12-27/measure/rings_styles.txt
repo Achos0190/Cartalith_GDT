@@ -1,0 +1,14 @@
+9104c panel off | towns of the off world and whether ringed here: [('479', '653', 'hamlet', '143', True)] | towns of the on world and whether ringed here: [('496', '647', 'hamlet', '143', False)]
+9104c panel on | towns of the off world and whether ringed here: [('479', '653', 'hamlet', '143', False)] | towns of the on world and whether ringed here: [('496', '647', 'hamlet', '143', True)]
+9601c panel off | towns of the off world and whether ringed here: [('443', '239', 'hamlet', '129', True)] | towns of the on world and whether ringed here: []
+9601c panel on | towns of the off world and whether ringed here: [('443', '239', 'hamlet', '129', False)] | towns of the on world and whether ringed here: []
+9603c panel off | towns of the off world and whether ringed here: [('340', '289', 'hamlet', '144', True), ('327', '294', 'hamlet', '0', True)] | towns of the on world and whether ringed here: [('340', '295', 'hamlet', '144', False)]
+9603c panel on | towns of the off world and whether ringed here: [('340', '289', 'hamlet', '144', False), ('327', '294', 'hamlet', '0', False)] | towns of the on world and whether ringed here: [('340', '295', 'hamlet', '144', True)]
+naturalvibrant left from off, from on 11.4 14.4 | right from on, from off 11.5 14.4 | spreads 49 52
+atlas left from off, from on 12.1 14.3 | right from on, from off 12.2 14.3 | spreads 54 55
+ink left from off, from on 12.0 14.9 | right from on, from off 12.1 14.9 | spreads 51 54
+satelliterelief left from off, from on 14.6 14.6 | right from on, from off 14.6 14.6 | spreads 51 51
+watercolor left from off, from on 11.3 14.4 | right from on, from off 11.5 14.4 | spreads 49 52
+print left from off, from on 11.7 13.7 | right from on, from off 11.8 13.7 | spreads 50 52
+celtoon left from off, from on 16.5 19.7 | right from on, from off 16.7 19.6 | spreads 63 64
+antique left from off, from on 10.8 13.7 | right from on, from off 10.9 13.7 | spreads 54 57

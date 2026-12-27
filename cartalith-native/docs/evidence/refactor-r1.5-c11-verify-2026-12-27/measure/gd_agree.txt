@@ -1,0 +1,10 @@
+made 5505:600:0:archipelago:1024 V_ON lhc true
+AGREE naturalvibrant off tile covers 447.5625 327.0 31.96875 20.4375 of 256 x 164 export true  margin 115
+AGREE naturalvibrant on tile covers 447.5625 327.0 31.96875 20.4375 of 256 x 164 export true  margin 115
+AGREE blueprint off tile covers 447.5625 327.0 31.96875 20.4375 of 256 x 164 export true  margin 115
+AGREE blueprint on tile covers 447.5625 327.0 31.96875 20.4375 of 256 x 164 export true  margin 115
+AGREE night off tile covers 447.5625 327.0 31.96875 20.4375 of 256 x 164 export true  margin 115
+AGREE night on tile covers 447.5625 327.0 31.96875 20.4375 of 256 x 164 export true  margin 115
+AGREE celtoon off tile covers 447.5625 327.0 31.96875 20.4375 of 256 x 164 export true  margin 115
+AGREE celtoon on tile covers 447.5625 327.0 31.96875 20.4375 of 256 x 164 export true  margin 115
+driver done

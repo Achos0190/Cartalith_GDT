@@ -1,0 +1,40 @@
+# A flows: kind of world, arm
+own 25   -    young flows  126, all  153; climb over 10 m 42, 50 m 20, 100 m 10, 500 m 2, worst 904 m; ends {'Sea': 38, 'Budget': 71, 'Stalled': 17}
+own 25   l    young flows  120, all  150; climb over 10 m 25, 50 m 2, 100 m 0, 500 m 0, worst 97 m; ends {'Sea': 35, 'Budget': 72, 'Stalled': 13}
+     climbs 5501 Strato Vent len 2.792 up 66.9 end Budget
+     climbs 5501 Strato Vent len 2.811 up 97.0 end Budget
+own 25   h    young flows    0, all    0; climb over 10 m 0, 50 m 0, 100 m 0, 500 m 0, worst 0 m; ends {}
+own 25   lhc  young flows   99, all  119; climb over 10 m 21, 50 m 0, 100 m 0, 500 m 0, worst 47 m; ends {'Sea': 23, 'Budget': 63, 'Stalled': 13}
+regions  -    young flows  126, all  153; climb over 10 m 42, 50 m 20, 100 m 10, 500 m 2, worst 904 m; ends {'Sea': 38, 'Budget': 71, 'Stalled': 17}
+regions  l    young flows  118, all  144; climb over 10 m 25, 50 m 2, 100 m 0, 500 m 0, worst 97 m; ends {'Sea': 35, 'Budget': 70, 'Stalled': 13}
+     climbs 5501 Strato Vent len 2.792 up 66.9 end Budget
+     climbs 5501 Strato Vent len 2.811 up 97.0 end Budget
+regions  h    young flows    0, all    0; climb over 10 m 0, 50 m 0, 100 m 0, 500 m 0, worst 0 m; ends {}
+regions  lhc  young flows   97, all  113; climb over 10 m 21, 50 m 0, 100 m 0, 500 m 0, worst 47 m; ends {'Sea': 23, 'Budget': 61, 'Stalled': 13}
+planets  -    young flows    0, all    0; climb over 10 m 0, 50 m 0, 100 m 0, 500 m 0, worst 0 m; ends {}
+planets  l    young flows    2, all    6; climb over 10 m 0, 50 m 0, 100 m 0, 500 m 0, worst 0 m; ends {'Budget': 2}
+planets  h    young flows    0, all    0; climb over 10 m 0, 50 m 0, 100 m 0, 500 m 0, worst 0 m; ends {}
+planets  lhc  young flows    2, all    6; climb over 10 m 0, 50 m 0, 100 m 0, 500 m 0, worst 0 m; ends {'Budget': 2}
+his 17   -    young flows    0, all    0; climb over 10 m 0, 50 m 0, 100 m 0, 500 m 0, worst 0 m; ends {}
+his 17   l    young flows    0, all    0; climb over 10 m 0, 50 m 0, 100 m 0, 500 m 0, worst 0 m; ends {}
+his 17   h    young flows    0, all    0; climb over 10 m 0, 50 m 0, 100 m 0, 500 m 0, worst 0 m; ends {}
+his 17   lhc  young flows    0, all    0; climb over 10 m 0, 50 m 0, 100 m 0, 500 m 0, worst 0 m; ends {}
+
+# A lengths km: kind (source Vent / FissureFed)  n, p50, p90, max, width p50 max (area/length), area max; regions then planets
+regions -    Cinder         FissureFed n   23 len   7.81  12.11  13.28  width  1.00  2.24  area    7.38    26.3
+regions -    Cinder         Vent       n   33 len   2.20   5.08   7.23  width  0.30  0.36  area    0.64     2.6
+regions -    Shield         FissureFed n   14 len   4.49  16.41  19.53  width  1.21  2.37  area    6.38    46.2
+regions -    Shield         Vent       n   29 len  13.09  33.40  45.51  width  1.04  3.28  area   14.05   139.3
+regions -    Strato         Vent       n   27 len   1.95   2.93   4.88  width  0.46  1.01  area    0.81     3.1
+regions lhc  Cinder         FissureFed n   22 len   8.11  11.92  13.23  width  0.97  2.24  area    5.63    26.2
+regions lhc  Cinder         Vent       n   27 len   2.34   4.66   7.08  width  0.30  0.37  area    0.73     2.6
+regions lhc  Shield         FissureFed n   13 len   5.18  16.31  19.39  width  1.72  2.70  area    6.62    45.7
+regions lhc  Shield         Vent       n   27 len  12.70  33.25  45.42  width  1.05  3.30  area   13.23   142.2
+regions lhc  Strato         Vent       n    8 len   2.69   4.66   4.74  width  0.46  0.67  area    1.24     3.2
+planets lhc  Cinder         Vent       n    2 len   2.36   7.75   7.75  width  0.34  0.44  area    0.81     3.4
+
+# A ends: at the sea, how high the ground at the end; flows over lakes; sharp turns; line
+- reach sea 43 classes at the end {'0': 21, '1': 21, '2': 1} depth there p50 max 79.5 1904.5 | flows with a part over a lake 60 over half 40 on 2 worlds | ends in a lake 58 | flows with turns over 90 degrees 0 most 0 | ends at the date line 0 | net/length p50 0.88 p10 0.5
+lhc reach sea 27 classes at the end {'0': 17, '1': 9, '2': 1} depth there p50 max 31.8 1658.8 | flows with a part over a lake 49 over half 36 on 1 worlds | ends in a lake 49 | flows with turns over 90 degrees 9 most 2 | ends at the date line 0 | net/length p50 0.91 p10 0.5
+
+# B heights: E|tag|seed|gw|arch|i|kind|setting|years|r|table h|top|foot|top-foot|xy
