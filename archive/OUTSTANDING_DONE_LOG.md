@@ -773,6 +773,8 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   > - **The tilt dial of the Stylus tester overlaps** (the shell check's e1, PARTIAL: `refactor-r1.5-shell-verify-2026-12-22/README.md`). The fix of the same lane did not close it.
   > - **The waiting list drifts by about two entries at the tablet's first change of form,** then stays put. `right_dock.gd::export_waiting`, `import_waiting`. Same README, section 3.
   > - **The phone's sheet headers are 115 dp high instead of 44** at density 2.8, left and right: `_build_left_dock` and `_build_right_dock` scale them, then `phone_fit` again. With the waiting list open it is right. `refactor-r1.5-fx08c-verify-2026-12-23/README.md`, "The phone's sheet header".
+  > - **Some CARTO and CIVIL categories make their dock 2 to 41 px wider** (`_guitext_probe.gd`, `KNOWN_WIDE`; the same before the text pass): desktop CARTO ▸ Layers, Labels and Icons; tablet CIVIL ▸ Religion (313 to 354 px), CARTO ▸ Colours and one row of Labels.
+  > - **Other plain tick boxes are perhaps hard to see in the dark theme (unchecked).** Bare `CheckBox.new()` sites in `export_dialog.gd`, `travel_library_window.gd` and `label_manager_window.gd`; the Generate question's boxes were drawn by `DccWidgets.tick_box` for this reason.
 
 ## 2026-12-27 (refactor R1.5: small shell batch d and the world rename; joined on `r1.5-one-seed`)
 

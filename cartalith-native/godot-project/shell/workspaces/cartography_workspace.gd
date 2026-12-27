@@ -3231,9 +3231,23 @@ func _build_label_classes(parent: Control) -> void:
 		## whatever the fixed columns leave.
 		name_l.clip_text = true
 		name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		row.add_child(name_l)
 		var spec_l := DccTheme.mono_label(_label_spec_text(cl), "text_dim", DccTheme.FS_MICRO)
-		row.add_child(spec_l)
+		if DccTheme.is_tablet():
+			## In one line the fixed columns and the recipe were 300 units in a row of 269: the name had 1 unit and the
+			## "placed" count lay past the row's end, cut off. The recipe goes under the name.
+			var words := VBoxContainer.new()
+			words.add_theme_constant_override("separation", 0)
+			words.alignment = BoxContainer.ALIGNMENT_CENTER
+			words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			spec_l.clip_text = true
+			spec_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			words.add_child(name_l)
+			words.add_child(spec_l)
+			row.add_child(words)
+		else:
+			row.add_child(name_l)
+			row.add_child(spec_l)
 		## The drawn-count column (`ENV:706`, `width:44px;text-align:right`).
 		var count := DccTheme.mono_label("--", "text_ghost", DccTheme.FS_MICRO)
 		count.custom_minimum_size.x = 44

@@ -4000,9 +4000,11 @@ func _religion_segments(parent: Control) -> void:
 	for spec in [["ADHERENCE", "adherence"], ["DIFFUSION", "diffusion"],
 			["DIVERGENCE", "divergence"]]:
 		var key: String = spec[1]
-		var b := DccWidgets.segment(row, String(spec[0]), func(): _religion_set_view(key))
+		## The desktop's side padding on the tablet too: with the tablet's 16 the three words were 316 units in a column
+		## that has about 283 for them, and the dock grew by 41 (2026-12-27). The chips share the column's width anyway.
+		var b := DccWidgets.segment(row, String(spec[0]), func(): _religion_set_view(key), 8)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		DccWidgets.set_segment_on(b, _religion_view == key)
+		DccWidgets.set_segment_on(b, _religion_view == key, 8)
 
 ## Segment chip handler: stores the pane and refills the Religion body. No-op when unchanged; engine untouched.
 func _religion_set_view(view: String) -> void:
