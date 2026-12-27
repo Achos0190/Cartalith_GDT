@@ -44,7 +44,7 @@ It is one smooth, rising curve: no land cell moves, no cell changes sides, the o
 
 **Colours.** *(Not said here at first.)* The settled sea runs through each look's whole range, as an ordinary map's does. So on island maps whose sea was one flat dark shade the deep sea turns grey in Satellite relief, and lighter with depth in Night, Tanaka relief and Nautical. That is each look's own palette read at the true depth (`refactor-r1.5-volcano-groups-2026-12-27/`, section 12).
 
-**The coast after the later stages:** the step moves none of it (0 cells off the volcanoes when the rivers start). Later stages then add land: 0.3 to 1.1 % more of it than today on eight worlds (0.3 % on 5508 and 5513), 2.3 % on planet 9419. *(Corrected: not "about 0.3 %", and not the rivers filling the sea at their mouths. The land and the sea bed beside it rise as the land is worn away, and over a shallow shelf the same rise lifts more cells out of the water; `refactor-r1.5-volcano-groups-2026-12-27/`, section 10.)*
+**The coast after the later stages:** the step moves none of it (0 cells off the volcanoes when the rivers start). Later stages then add land: 0.3 to 1.1 % more of it than today on seven worlds (0.3 % on 5508 and 5513), 2.3 % on planet 9419. *(Corrected: not "about 0.3 %", and not the rivers filling the sea at their mouths. The land and the sea bed beside it rise as the land is worn away, and over a shallow shelf the same rise lifts more cells out of the water; `refactor-r1.5-volcano-groups-2026-12-27/`, section 10.)*
 
 ## 3. The islands come back
 

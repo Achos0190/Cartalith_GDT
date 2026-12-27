@@ -131,3 +131,12 @@ River cells that climb over 50 m to the next: 4 today, 6 with the limit, 8 with 
 - **Mutants:** 21, one per rule and wire of sections 6 to 8, all red (`tools/mutants_floor.py`, `measure/mutants.txt`).
 - **Harness:** the 42-world run was made just before the record was built in; three worlds run again with the committed code are the same line for line.
 - **App runs** (`tools/app.sh`, the app's own library with the switches from the environment, headless, scratch `APPDATA`, copies of the projects).
+- **After `claude/codebase-refactor` (`189c648bb`) was merged in, with everything off:** every gate has its known value (`measure/gates_off_merged.txt`). GT-world has 1 960 lines: the 1 925 of C-7 the same, 28 for the four switches on seven routes, and 7 new ones, `ws.sea_floor_settled`, false on every route.
+- **Tests on the merged tree:** engine 468, terrain 693, climate 70, civ 1 664, the app's library 1 660, its settings 68, `render_it` 552, none failing. Clippy: nothing on this lane's lines.
+- **Line pins** (`layering.rs`): set to the exact count of the merged tree, each with its reason. The other branch had lowered the pins to its own count, which showed 50 lines of this lane that had fitted under the old ones.
+
+## 14. For the switch-on, and lines for the documents
+
+- `sea_floor_earth` joins `R15_FIXES` with the others; nothing else is needed for old projects (section 7). Limit, floor and crater rule go on together. Lava course and lava style show in existing projects at once.
+- **`STATUS.md`:** "C-11 (one volcano and groups), C-12, C-13, the lava course and the lava of each style are built and checked, all off, waiting for the switch-on (`refactor-r1.5-volcano-groups-2026-12-27/`)."
+- **`OUTSTANDING_WORK.md`, new:** "`carve_network` lets a river's valley cut a neighbour river's cell below that river's next cell; worst on coarse planets (9419: 4 steps over 50 m, the switches make it 8; 245 on 42 worlds)"; "`stream_power_kernel` wears rivers down to the sea bed, not to the sea's surface, on every map"; "the region export's tile, the thumbnails and the sediment read the sea as a share of its height"; "a lava flow does not end at a lake". **Closed once on:** "the sea floor is read at the land's metre scale".
