@@ -526,6 +526,10 @@ pub struct Npr {
     /// Written only when on: the text of a look keys the tiles, which must follow it, and a project or look without it stays the same to the byte.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub lava_course: bool,
+    /// `WorldParams::sea_floor_earth`, a fact of the world too, for [`RenderCtx::sea_depth`]: a look that colours the sea by a share of its height reads that
+    /// share as on an ordinary map. Written only when on, as [`Self::lava_course`].
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub sea_floor: bool,
     /// `state.viz.ink` — pen outlines on curvature×slope landform edges.
     pub ink: f64,
     /// `state.viz.hachure` — downslope hatching, denser on steep ground.
@@ -5669,7 +5673,8 @@ impl<'a> RenderCtx<'a> {
 
     /// Where the smoothed sea floor `hs` sits on the sea's colour ramp, `0` the shore to `1` the abyss: [`sea_color_core`]'s
     /// `depth`. By metres when the look asks for it and the peak altitude is known
-    /// ([`TerrainAppearance::sea_by_metres`]), else the reference's share of sea level's height. The one place the screen,
+    /// ([`TerrainAppearance::sea_by_metres`]), else the reference's share of sea level's height, or of an ordinary map's over a settled
+    /// floor ([`cartalith_terrain::sea_floor::darkest_depth`]). The one place the screen,
     /// the export and the tiles take it from, so they agree.
     fn sea_depth(&self, hs: f64) -> f64 {
         if self.appearance.sea_by_metres
@@ -5677,7 +5682,8 @@ impl<'a> RenderCtx<'a> {
         {
             return sea_ramp_by_metres((self.sea_level - hs) * k);
         }
-        if self.sea_level <= 0.0 { 0.0 } else { clamp01((self.sea_level - hs) / self.sea_level) }
+        let darkest = cartalith_terrain::sea_floor::darkest_depth(self.sea_level, self.appearance.npr.sea_floor);
+        if self.sea_level <= 0.0 { 0.0 } else { clamp01((self.sea_level - hs) / darkest) }
     }
 
     /// [`land_color`]'s canopy-texture input for an output raster whose
@@ -8486,9 +8492,10 @@ fn land_color(appearance: &TerrainAppearance, t: f64, m: f64, slope: f64, r: f64
 
     // The lava of a style that is not Satellite relief, in that style's colours, over its finished ground and ramp: before `biome_sat`, so its
     // chroma is the style's too. The shipped ramp (Ruling IQ item 3) sets the ground's brightness and not its colour, so it does not colour lava.
+    let mut lava = 0.0;
     if appearance.lava_in_style() && let Some(v) = volc {
         let own_ramp = relief.filter(|_| appearance.ramp_relief_only <= 0.0 || !ramp_is_shipped_default(&appearance.ramp));
-        c = volcano_look::style_lava(appearance, &v, c, own_ramp, w.snow, m, tt);
+        (c, lava) = volcano_look::style_lava(appearance, &v, c, own_ramp, w.snow, m, tt);
     }
 
     // Material chroma, before the light touches it. About the mix's own
@@ -8739,6 +8746,10 @@ fn land_color(appearance: &TerrainAppearance, t: f64, m: f64, slope: f64, r: f64
     // `ao * vignette`. See `apply_npr`. Off at every default, and the whole
     // call is skipped rather than entered and no-opped.
     let npr_on = r > 0.0 && npr_any(&appearance.npr);
+    // Tanaka's lines are white or black and stand so close on a volcano that they hid the lava under them; where a quarter or more of the pixel is lava (a labelled
+    // judgement) the line is the plain contour, which darkens and lets the colour through. `tanaka_contour` draws none where the ground has no direction;
+    // nor does a hachure, so a sheet with both keeps its lava free of strokes.
+    let grad = if appearance.npr.tanaka > 0.0 && lava > 0.25 { (0.0, 0.0) } else { grad };
     let l = match river {
         // No river here -- the path every render without a `RiverLayer`
         // takes, JS goldens and exports included, unchanged.

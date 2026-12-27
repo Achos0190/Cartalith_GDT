@@ -1598,6 +1598,16 @@ pub struct WorldParams {
     /// **`false` here**, `true` in `cartalith-godot`'s `params::defaults`, `false` when a save lacks the key. Must never
     /// move a world generated with it off. `DECISIONS.md` §7p.
     pub hypsometry_kq: bool,
+    /// **The sea floor lies as deep as Earth's** (`REFACTOR_PLAN.md` C-13; the owner, 2026-12-27: "Yes, and fix the sea depth too"). One unit of
+    /// height is `peak_m / (1 - sea)` metres, so under an archetype with little land and a high sea level the floor lay 20 to 77 km deep. On, S6b
+    /// brings the floor's mean depth to Earth's 3 682 m and its deepest place to 10 935 m, before the volcanoes are stamped on it
+    /// ([`cartalith_terrain::sea_floor`]). No coast and no land cell moves by it, and a map whose floor is inside those two, every map at the
+    /// ordinary sea level among them, keeps every bit. What reads a depth in units of height and not in metres reads it as on an ordinary map with
+    /// it ([`cartalith_terrain::sea_floor::ordinary_depth`]).
+    ///
+    /// **`false` here and in the app** until the owner has seen its pictures (Ruling LC item 13); no `PARAMS` row yet (`REFACTOR_PLAN.md` D-2).
+    /// Temporary (Ruling LE).
+    pub sea_floor_earth: bool,
     pub map_width_km: f64,
     pub carve_rivers: bool,
     pub river_density: f64,
@@ -2364,6 +2374,7 @@ impl WorldParams {
             hypsometry_il: false,
             hypsometry_ki: false,
             hypsometry_kq: false,
+            sea_floor_earth: false,
             map_width_km: 800.0,
             carve_rivers: true,
             river_density: 1.0,
@@ -4559,22 +4570,23 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // S5, S7, S6: the sea solver, the rock's resistance, then the relief on the belts (`CAUSAL_ORDER_DESIGN.md` CO-9: rock
     // before the relief cut into it). S6 reads the belt's stage 6 column where it reads rock at all (CB-8, C-4), not `resistance_field`, which
     // knows a plate's crust and its age but no bed.
-    let sea = relief::arc_islands_sea(p, belt_env.as_ref(), &field);
+    let mut sea = relief::arc_islands_sea(p, belt_env.as_ref(), &field);
     let resistance_field = relief::resistance(p, window, &base_raw, &age_field, &plate_id, &plates);
     let OrogenRelief { orogen_belt, belt_weight, cb7_rock, uplift_env } =
         relief::orogen_relief(p, oro, &stress, belt_rock.as_ref(), belt_env, &mut field);
+    let held_curve = relief::frame_as_drawn(p, volc_count, &stress, &plate_id, &plates, belt_weight.as_deref(), belt_rock.is_some(), &mut sea, &mut field);
 
     // S8 to S13: volcanoes and craters, then the settled top, sea level and land heights (reference HTML lines 3365-3369).
     crate::progress::advance(crate::progress::VOLCANISM);
     let mut volcanic_field = vec![0f32; p.gw * p.gh];
     let mut impact_field = vec![0f32; p.gw * p.gh];
-    let mut volcano_trace = relief::volcanism(p, volc_count, &stress, &plate_id, &plates, &mut field, &mut volcanic_field);
+    let mut volcano_trace = relief::volcanism(p, &sea, volc_count, &stress, &plate_id, &plates, &mut field, &mut volcanic_field);
     let crater_relief = relief::craters(p, &sea, belt_weight.as_deref(), &mut field, &mut impact_field);
     let raw_land = relief::land_before_ceiling(p, &sea, volcano_trace.as_ref(), belt_weight.as_deref(), crater_relief.as_deref(), &field);
     let (world_top, early_sea) = relief::ceiling(p, &sea, &mut field);
     let sea_level = relief::settle_sea_level(p, &sea, early_sea, &field);
     let (mut land_at_remap, land_curve) =
-        relief::remap_land(p, sea_level, sea.causal_sea, belt_weight, belt_rock.is_some(), &volcanic_field, crater_relief, &mut field);
+        relief::remap_land(p, sea_level, sea.causal_sea, belt_weight, belt_rock.is_some(), &volcanic_field, crater_relief, held_curve, &mut field);
     let (super_site, caldera_floors) = relief::old_volcano_kinds(
         p,
         sea_level,

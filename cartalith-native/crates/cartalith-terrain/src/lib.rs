@@ -34,6 +34,7 @@ pub mod landform;
 pub mod region_edit;
 pub mod region_paint;
 pub mod sculpt;
+pub mod sea_floor;
 pub mod tile_render;
 pub mod vector;
 // Refactor gate GT-trace (REFACTOR_PLAN.md G0-c): the stage-trace printer, compiled only under the `stage-trace`

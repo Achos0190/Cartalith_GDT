@@ -1061,7 +1061,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("infra_tools_bridge.rs", 2447),
     ("journey_bridge.rs", 1290),
     ("junction_census.rs", 96),
-    ("junction_timeline_tests.rs", 148),
+    // 148 + 35: Test-only: a recovery run beside a living crater (C-12).
+    ("junction_timeline_tests.rs", 183),
     ("knowledge_bridge.rs", 971),
     ("knowledge_service.rs", 404),
     // 2771 + 11: R1.5 FX-08a (as `regen_keep.rs`).
@@ -1092,7 +1093,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 3: `mod seam_wiring_tests` and its note (RX-07, RX-08), test-only.
     // + 10: R1.5 SW-1, `port_candidates_move_onto_the_shore` gets a world of its own, test-only.
     // + 17: R1.5 C-8 (REFACTOR_PLAN.md): the rock a civilisation was placed on, on `CivData` and `KeptCiv`, and the one reader of it.
-    ("lib.rs", 8831),
+    // 8831 + 8: R1.5 C-13: the wires of the settled sea floor, and the volcano table the screen draws with as a function a test can call.
+    ("lib.rs", 8839),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1106,7 +1108,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +39: R1.5 SW-1, a world records how its volcanoes were stamped: `LithoSource::of`, and the test that the tiles follow the years.
     // +21: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the tiles.
     // 3915 + 14: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): its tests.
-    ("lod_worker.rs", 3929),
+    // 3929 + 1: R1.5 C-13: the tiles read the settled sea floor.
+    ("lod_worker.rs", 3930),
     ("measure_bridge.rs", 1185),
     // 587 + 2: R1.5 FX-08a (as `regen_keep.rs`).
     // 589 + 59: R1.5 date-line names, one name for the sides of a river or a range (`join_chains`, `share_range_names`)
@@ -1166,7 +1169,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 16858 + 73: R1.5, the pale coast edge (item 47).
     // 16931 + 3: R1.5, the lava course, a fact of the world the flows drawn must read (the owner's lava check, 2026-12-27).
     // 16934 + 26: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): the setting and its two questions.
-    ("render.rs", 16960),
+    // 16960 + 11: R1.5 C-13: the sea's colours over a settled floor (`Npr::sea_floor`), and the plain contour over lava in Tanaka relief.
+    ("render.rs", 16971),
     ("river_delta.rs", 2101),
     ("river_field.rs", 2001),
     ("river_leg_current_census.rs", 1283),
@@ -1182,7 +1186,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 324 + 3: the rules in doubt, for the card (its check, 2026-12-24).
     ("rules_question.rs", 327),
     // + 72: R1.5 C-8 (as `lib.rs`): the panel and the layers read the civilisation's rock, the wildlife cache hashes it, and their tests.
-    ("sample_bridge.rs", 4351),
+    // 4351 + 16: R1.5 C-13: the height view over a settled sea floor.
+    ("sample_bridge.rs", 4367),
     // 1539 + 1: R1.5 FX-08a (as `regen_keep.rs`).
     ("sculpt_bridge.rs", 1540),
     ("sea_live_bridge.rs", 306),
@@ -1212,7 +1217,10 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("vault_bridge.rs", 517),
     ("vault_saf.rs", 167),
     // 1252 + 93: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): `style_lava`, most of it documentation.
-    ("volcano_look.rs", 1345),
+    // 1345 + 41: R1.5: lava made clear in Night, Tanaka relief and the other ramps (the check of 2026-12-27), most of it documentation.
+    ("volcano_look.rs", 1386),
+    // Test-only: the screen's and the direct export's volcano table, private to `lib.rs` (the check of 2026-12-27).
+    ("volcano_wire_tests.rs", 46),
     ("wall_gap_census.rs", 162),
     ("way_census.rs", 1190),
     ("way_drag_window_census.rs", 157),

@@ -40,6 +40,34 @@ fn the_height_limit_reaches_the_world() {
     assert!(after.iter().all(|(h, top)| *h <= top + 1.0), "{after:?}");
 }
 
+/// Protects: a volcano that is lower than drawn changes its own ground and no other. The sea level and the land curve are settled on the whole map, whose highest land is
+/// mostly a volcano, so a limit on heights alone moved every hill of it, and 13 of the 44 towns of 24601 with none of its volcanoes near (the independent check of
+/// 2026-12-27). On an ordinary map, and on a world whose sea level is solved for its share of land: the same level to the bit, and every cell ten cells off the cones too.
+/// MUTATIONS: `relief::frame_as_drawn`'s `q.volc.height_limit = false` left out; its curve as `LandFit::Own`; `sea.settled` not set.
+#[test]
+fn a_lower_volcano_moves_its_own_ground_only() {
+    let mut lower_tops = [0, 0];
+    for (seed, solved) in (1..=6).flat_map(|s| [(s, false), (s, true)]) {
+        let mut p = params(seed, 0.42);
+        (p.hypsometry_earth, p.hypsometry_il, p.hypsometry_ki, p.tect.orogen_relief, p.tect.high_ceiling, p.peak_earth) = (true, true, true, true, true, true);
+        p.volc.lava_bench = false; // a bench lies where a flow reached the sea, off the cone
+        p.world_structure = cartalith_engine::WorldStructureParams { enabled: solved, continentality: 0.05, fragmentation: 1.0, tectonic_energy: 0.9, ocean_depth: 0.8, hotspot_density: 1.0 };
+        let before = generate_terrain(&p);
+        p.volc.height_limit = true;
+        let after = generate_terrain(&p);
+        let cones = before.volcanoes.as_ref().expect("a table");
+        // Ten cells beyond the foot too: a hollow that cones dam is filled to another height.
+        let beside = |i: usize| cones.iter().all(|e| ((i % p.gw) as f64 - e.cx).hypot((i / p.gw) as f64 - e.cy) > e.r + 10.0);
+        let highest = |w: &WorldState| w.field.iter().copied().fold(0.0, f32::max);
+        lower_tops[usize::from(solved)] += usize::from(highest(&before) > highest(&after));
+        assert_eq!(before.sea_level.to_bits(), after.sea_level.to_bits(), "seed {seed}, solved {solved}: the sea level");
+        let (off, moved) = (0..p.gw * p.gh).filter(|&i| beside(i)).fold((0, 0), |(n, m), i| (n + 1, m + usize::from(before.field[i] != after.field[i])));
+        assert!(off > p.gw * p.gh / 8, "premise: {off} cells off every cone");
+        assert_eq!(moved, 0, "seed {seed}, solved {solved}: of {off} cells off the cones");
+    }
+    assert!(lower_tops[0] > 0 && lower_tops[1] > 0, "premise: on some map of each kind the highest land is a volcano, and lower now: {lower_tops:?}");
+}
+
 /// Protects: a lava bench is built where the flow ends that keeps to the ground, so on some world the switch moves one. MUTATION: `p.volc.lava_course` in
 /// `late::lava_benches` as `false`.
 #[test]

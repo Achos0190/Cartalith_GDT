@@ -110,6 +110,8 @@ mod seam_wiring_tests;
 mod rock_column_tests;
 #[cfg(test)]
 mod crater_keep_out_tests;
+#[cfg(test)]
+mod volcano_wire_tests;
 mod campaign_bridge;
 mod civ_military_bridge;
 mod civ_roster_bridge;
@@ -463,6 +465,20 @@ impl WalkingSkeleton {
 enum WorldSource {
     Generated(Box<cartalith_engine::WorldState>),
     Loaded(Box<cartalith_io::SaveData>),
+}
+
+impl WorldSource {
+    /// [`WorldGen::volcano_index`] on the world's shape, which its caller owns: its own function so that a test can ask it without Godot
+    /// (`volcano_wire_tests`).
+    #[allow(clippy::too_many_arguments)] // the world's shape, as `render::volcano_index_for` takes it
+    fn volcano_index(&self, appearance: &TerrainAppearance, field: &[f32], gw: usize, gh: usize, sea_level: f64, map_width_km: f64, world: bool) -> Option<cartalith_terrain::volcano_attr::VolcanoIndex> {
+        match self {
+            WorldSource::Generated(ws) if appearance.reads_volcanoes() => {
+                ws.volcanoes.as_ref().map(|v| render::volcano_index_for(v, field, gw, gh, sea_level, Some(map_width_km), appearance, world.then_some(ws.volcanic_field.as_slice())))
+            }
+            _ => None,
+        }
+    }
 }
 
 /// Phase 2's civilisation layer (`cartalith-civ`, `PHASE2_SCOPE.md`
@@ -5627,6 +5643,21 @@ fn barred_sites(class: &[u8], ws: &cartalith_engine::WorldState, soil: &[f32], g
     let mut class = class.to_vec();
     cartalith_civ::crater_zone::bar_craters(&mut class, volcanoes, soil, &ws.field, ws.sea_level, gw, gh, map_width_km / gw as f64, world);
     Some(class)
+}
+
+/// Where a recovery run may found a hamlet, cell by cell: on land and, with `civ.crater_keep_out` (C-12), off the craters by generation's own rule
+/// ([`barred_sites`]), on soil read the way the civilisation was placed on it ([`CivData::lithology`]).
+///
+/// Its own function so that a test can ask it without Godot: `civ_simulate_timeline` and `junction_timeline_tests` found on the same ground.
+#[allow(clippy::too_many_arguments)] // the world's shape, as `barred_sites` takes it
+fn hamlet_ground(ws: &cartalith_engine::WorldState, civ: &CivData, opts: &cartalith_engine::CivParams, sea: f64, peak_m: f64, gw: usize, gh: usize, map_width_km: f64, world: bool) -> Vec<bool> {
+    let barred = opts.crater_keep_out.then(|| {
+        let slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, world);
+        let soil = cartalith_civ::build_soil_fertility(&civ.lithology(ws, sea, peak_m), &ws.temperature, &ws.rainfall, &slope, &ws.age_field);
+        barred_sites(&civ.water_bodies, ws, &soil, gw, gh, map_width_km, world)
+    });
+    let barred = barred.flatten();
+    ws.field.iter().enumerate().map(|(i, &h)| f64::from(h) >= sea && barred.as_ref().is_none_or(|b| b[i] != cartalith_civ::crater_zone::SITE_BARRED)).collect()
 }
 
 /// The civilisation pass over a finished world: biome, soil, water access, carrying capacity, resource potentials,
@@ -12993,13 +13024,7 @@ impl WorldGen {
     /// lava flows are traced over it when the look draws them
     /// (`render::volcano_index_for`, the constructor every consumer shares).
     pub(crate) fn volcano_index(&self, appearance: &TerrainAppearance, field: &[f32]) -> Option<cartalith_terrain::volcano_attr::VolcanoIndex> {
-        if !appearance.reads_volcanoes() {
-            return None;
-        }
-        match self.source.as_ref()? {
-            WorldSource::Generated(ws) => ws.volcanoes.as_ref().map(|v| render::volcano_index_for(v, field, self.gw.max(0) as usize, self.gh.max(0) as usize, self.sea_level, Some(self.map_width_km), appearance, self.world.then_some(ws.volcanic_field.as_slice()))),
-            WorldSource::Loaded(_) => None,
-        }
+        self.source.as_ref()?.volcano_index(appearance, field, self.gw.max(0) as usize, self.gh.max(0) as usize, self.sea_level, self.map_width_km, self.world)
     }
 
     /// AP-7's *Harmonise to Look* target (Ruling CQ Q4): the material
@@ -13042,6 +13067,7 @@ impl WorldGen {
         let mut npr = self.npr.clone();
         npr.peak_m = self.params.peak_m;
         npr.lava_course = self.params.volc.lava_course;
+        npr.sea_floor = self.params.sea_floor_earth;
         // Three layers, cheapest authority first: the quality tier, then a
         // loaded preset if there is one (CA-08), then the user's own edits
         // (CA-01) and their ramp (CA-02). Each layer only ever writes what it
@@ -26072,6 +26098,7 @@ impl WorldGen {
             gh,
             world: self.world,
             sea_level: self.sea_level,
+            sea_floor: self.params.sea_floor_earth,
             peak_m: self.world_peak_m(),
             map_width_km: self.map_width_km,
             field: &ws.field,
@@ -26491,20 +26518,10 @@ impl WorldGen {
         let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
         let mut next_tid = civ.next_tid;
         let step_scale = (req.step_years.max(1) as f64 / 100.0).min(1.0);
-        let (field, flow) = (&ws.field, &ws.flow_discharge);
-        // C-12: a founded hamlet keeps off the craters by generation's own rule, on soil read the way the civilisation was placed on it.
-        let barred = (found_on && self.params.civ.crater_keep_out)
-            .then(|| {
-                let slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, world_wrap);
-                let lithology = civ.lithology(ws, sea_level, peak_m);
-                let soil = cartalith_civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &slope, &ws.age_field);
-                barred_sites(&civ.water_bodies, ws, &soil, gw, gh, map_width_km, world_wrap)
-            })
-            .flatten();
-        let dry = |x: usize, y: usize| {
-            let i = y * gw + x;
-            field[i] as f64 >= sea_level && barred.as_ref().is_none_or(|b| b[i] != cartalith_civ::crater_zone::SITE_BARRED)
-        };
+        let flow = &ws.flow_discharge;
+        let ground = if found_on { hamlet_ground(ws, civ, &self.params.civ, sea_level, peak_m, gw, gh, map_width_km, world_wrap) } else { Vec::new() };
+        // Asked only by the founding hook, which is not run without `found_on`.
+        let dry = |x: usize, y: usize| ground[y * gw + x];
         let river = |x: usize, y: usize| flow[y * gw + x] as f64 >= flow_thresh;
         // The roster's cultures name each hamlet as generation does (the founder is the nearest larger place's faction).
         let cultures = civ.faction_roster.cultures();

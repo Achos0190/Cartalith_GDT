@@ -1260,6 +1260,7 @@ impl LodSnapshot {
             gw: self.gw,
             gh: self.gh,
             sea: self.sea_level,
+            sea_floor: self.appearance.npr.sea_floor,
             seed: self.seed,
             peak_m: self.peak_m,
             map_width_km: self.map_width_km,

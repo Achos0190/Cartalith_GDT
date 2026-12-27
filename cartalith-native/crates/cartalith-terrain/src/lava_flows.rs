@@ -147,8 +147,8 @@ pub struct TraceInput<'a> {
     /// Metres per normalised height unit, `peak_m / (1 - sea_level)`
     /// (`geology::m_to_norm`'s relation).
     pub m_per_unit: f64,
-    /// A flow keeps to the ground (`VolcanismParams::lava_course`): where its way leads up it looks all round for the way
-    /// down and turns there at once, and ends where its length does, not at the next half cell. `false` walks as before, by control flow.
+    /// A flow keeps to the ground (`VolcanismParams::lava_course`): where its way leads up, at its end or on the way there, it looks all round for
+    /// the way down and turns there at once, and ends where its length does, not at the next half cell. `false` walks as before, by control flow.
     pub course: bool,
 }
 
@@ -311,6 +311,10 @@ const POND_KM: f64 = 1.5;
 /// Where a flow looks for a lower way when the ground ahead rises, radians either side of its heading: up to about 50 degrees, and with
 /// [`TraceInput::course`] all round.
 const LOOK: [f64; 12] = [0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.4, -1.4, 2.0, -2.0, 2.7, -2.7];
+/// With [`TraceInput::course`], at how many places along a step the ground is read, evenly spaced up to its end: a rise between them is seen too. A step is half a
+/// cell, on a planet kilometres, and a ridge one cell wide stands between two low places. Four, an eighth of a cell apart: of 1 095 flows 15 climbed more than
+/// 50 m over a ridge that the end of a step did not show, the worst 262 m; with this one does, 80 m (40 worlds, `refactor-r1.5-sea-depth-2026-12-27/README.md`).
+const LOOK_ALONG: usize = 4;
 /// A flow whose position is within [`STALL_NET_KM`] of where it was
 /// [`STALL_KM`] of path ago is circling in a closed hollow: it has ponded
 /// there and stops. Without this a flow in a basin wandered in loops (the
@@ -487,7 +491,9 @@ fn walk(inp: &TraceInput, w: &Walk, out_branches: &mut Vec<Walk>) -> Option<(Vec
         let h0 = height(inp, x, y);
         // On a planet's grid half a cell is 20 km, longer than most flows: the last step is only as long as what is left.
         let step = if inp.course { STEP_CELLS.min((w.budget_km - s) / kpc) } else { STEP_CELLS };
-        let ahead = |d: (f64, f64)| height(inp, x + d.0 * step, y + d.1 * step);
+        let along = if inp.course { LOOK_ALONG } else { 1 };
+        // The highest ground on a step that way.
+        let ahead = |d: (f64, f64)| (1..=along).map(|k| step * (k as f64 / along as f64)).map(|s| height(inp, x + d.0 * s, y + d.1 * s)).fold(f64::NEG_INFINITY, f64::max);
         let mut best = (nd, ahead(nd));
         if best.1 > h0 + overtop {
             // Uphill ahead: look either side for the lowest way on, as a flow
@@ -1276,5 +1282,38 @@ mod tests {
         assert!(flat.len() >= v.len(), "premise: {} flows on flat ground", flat.len());
         assert_eq!(plain.len(), flat.len(), "a flow that sets out uphill is lost");
         assert!(plain.iter().all(|h| *h <= 10.5), "{plain:.0?}");
+    }
+
+    /// Protects: a flow with `TraceInput::course` sees a rise on its way and not only at a step's end. A plain with a ridge of 200 m along every fourth line of cells,
+    /// one cell wide, on a planet's cells of 40 km, where a flow is one step: read along the flow itself, none stands more than 35 m over the lowest ground it has
+    /// passed (the 10 m it oversteps and what lies between two of the places it reads, 25 m on this slope); without the rule some cross a ridge.
+    /// MUTATIONS: `LOOK_ALONG` as `1`; read along the way with the switch off too.
+    #[test]
+    fn a_flow_sees_a_ridge_on_its_way() {
+        let (gw, gh) = (120usize, 120usize);
+        let m = 4000.0; // metres a unit
+        let field: Vec<f32> = (0..gw * gh).map(|i| if i % gw % 4 == 0 { 0.55 } else { 0.5 }).collect();
+        let v: Vec<PlacedEdifice> = (0..400).map(|k| PlacedEdifice { kind: Some(EdificeKind::Strato), setting: VolcanicSetting::Arc, ..shield(10.0 + 5.1 * (k % 20) as f64, 10.0 + 5.0 * (k / 20) as f64, 20.0) }).collect();
+        let climbs = |course: bool| {
+            let inp = TraceInput { field: &field, gw, gh, sea_level: 0.0, km_per_cell: if course { 40.0 } else { 10.0 }, m_per_unit: m, course };
+            LavaFlows::trace(&v, inp).flows().iter().map(|l| {
+                let (mut low, mut up) = (f64::INFINITY, 0.0f64);
+                for w in l.pts.windows(2) {
+                    for t in 0..=50 {
+                        let (t, of) = (f64::from(t) / 50.0, |a: f32, b: f32, t: f64| f64::from(a) + (f64::from(b) - f64::from(a)) * t);
+                        let h = height(&inp, of(w[0].x, w[1].x, t), of(w[0].y, w[1].y, t)) * m;
+                        low = low.min(h);
+                        up = up.max(h - low);
+                    }
+                }
+                up
+            }).collect::<Vec<f64>>()
+        };
+        let (old, new) = (climbs(false), climbs(true));
+        assert!(old.iter().any(|h| *h > 60.0), "premise: no flow crosses a ridge without the rule");
+        // Without the switch the walk is the one of before: read at the end of a step alone it lays 411 flows here (measured), read on the way 404.
+        assert_eq!(old.len(), 411, "the walk without the switch has changed");
+        assert!(new.len() >= v.len(), "{} flows of {} volcanoes", new.len(), v.len());
+        assert!(new.iter().all(|h| *h <= 35.0), "a flow climbs {:.0} m", new.iter().copied().fold(0.0, f64::max));
     }
 }

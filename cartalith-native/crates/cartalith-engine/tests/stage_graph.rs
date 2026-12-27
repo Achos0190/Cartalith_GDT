@@ -53,7 +53,7 @@ const MODULES: [&str; 6] = ["relief", "substrate", "surface", "carve", "passes",
 
 /// The driver's calls that are not in `src/stages/` but make something a stage reads, with the row name each gets here.
 /// They print no trace row of their own under that name.
-const HELPERS: [(&str, &str); 9] = [
+const HELPERS: [(&str, &str); 10] = [
     ("world_structure_derived", "S1 derived counts"),
     ("rock_context", "S14 rock gate"),
     ("climate_params_for", "S17 climate parameters"),
@@ -61,6 +61,8 @@ const HELPERS: [(&str, &str); 9] = [
     // OG-11c: prints no row, so that the recorded traces stand while its rule is off.
     ("open_sea", "S21b open sea"),
     // C-7: as the open sea. The recorded worlds run on `WorldParams::defaults`, where `volc.young_after_ice` is off.
+    // C-11, C-13: likewise, `volc.height_limit` and `sea_floor_earth` are off there.
+    ("frame_as_drawn", "S6b frame"),
     ("land_before_ceiling", "K9 land before the ceiling"),
     ("ground_under_young", "K10 ground under young"),
     ("young_cones_off", "K7 young cones off"),
