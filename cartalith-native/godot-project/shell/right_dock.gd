@@ -1632,7 +1632,9 @@ func refresh_events() -> void:
 	_build_context_header(_events_head)
 
 ## FX-08c. Opens the waiting list beside the map, or brings it to the front. The rows are read afresh.
-func open_waiting_list() -> void:
+## `front` false opens it behind the tab in view: its WAITING tab appears and nothing on screen is covered (never on a
+## phone, where the list is a sheet with no tabs).
+func open_waiting_list(front := true) -> void:
 	var scroll: Control = app.get("_right_dock_scroll")
 	if scroll == null:
 		return
@@ -1653,7 +1655,8 @@ func open_waiting_list() -> void:
 		_waiting_scroll.scroll_vertical = 0
 	if _tab != TAB_WAITING:
 		_waiting_prev_tab = _tab
-	_tab = TAB_WAITING
+	if front or not _panel_chrome():
+		_tab = TAB_WAITING
 	_fill_waiting()
 	_apply_tab()
 

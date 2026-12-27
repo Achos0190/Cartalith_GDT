@@ -40,7 +40,8 @@ extends Node
 ##      is untouched until the user arranges the panel, which then writes a readable store.
 ## Exit 0 pass, 1 fail, 2 bad argument, watchdog or no world, 3 a leg could not run.
 
-const CONFIG := "user://cartalith_settings.cfg"
+## The file the shell writes: `user://`, or `CARTALITH_CONFIG_PATH` where a run sets one.
+var CONFIG: String = DccSettings.CONFIG_PATH
 ## §3.3's table, "Shown for", as literals: the kinds each module fits, read against the registry.
 const ALL_KEYS := ["history", "economy", "military", "faith", "territory", "city", "here", "routes", "links", "recent"]
 const FIT_SETTLEMENT := ["history", "economy", "military", "city", "here", "routes", "links", "recent"]

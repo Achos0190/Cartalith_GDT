@@ -374,8 +374,9 @@ class SlotCell extends Control:
 		## raises the menu popup and the layers popover on `var(--pan)` with
 		## `var(--bor)`, which is what this now is.
 		##
-		## The bare fill also had a light-theme hole. LIGHT `raised` is #fbfaf7,
-		## byte-identical to LIGHT `panel`, so the preview was an invisible
+		## The bare fill also had a light-theme hole. LIGHT `raised` was #fbfaf7,
+		## byte-identical to LIGHT `panel` (one blue step off it since
+		## 2026-12-27, no visible difference), so the preview was an invisible
 		## rectangle over the library it was being dragged across -- and
 		## `DccTheme.remap()`, which matches on exact RGBA walking the palette in
 		## declaration order, resolves such a control through `panel` on a theme
@@ -428,9 +429,9 @@ class SlotCell extends Control:
 			##
 			## Do not reach for `raised` again to widen it. `DccTheme`'s own
 			## `raised` comment records that the pair is no longer a ramp, and in
-			## LIGHT `raised` is #fbfaf7 -- byte-identical to `panel` -- so
-			## `remap()` resolves a `raised` control through `panel` on a theme
-			## flip and never hands it back.
+			## LIGHT `raised` is #fbfaf8, no visible step off `panel`. (Until
+			## 2026-12-27 the two were one value and a theme flip handed a
+			## `raised` control back as `panel`.)
 			var a := DccTheme.c("sunken")
 			var b := DccTheme.c("panel")
 			var yy := 0.0

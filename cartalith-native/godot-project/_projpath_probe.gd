@@ -195,6 +195,13 @@ func _create_new_world(seed_value: int) -> void:
 	_log("    new-world request seed=%s grid_w=%s phone=%s" % [str(req.get("seed")), str(req.get("grid_w")), app.is_phone()])
 	var btn: Button = nw._phone_create if app.is_phone() else nw.get_ok_button()
 	await _real_click(btn, "Create (%s)" % btn.text)
+	## The regenerate before this left unsaved work, so Create asks about it first; the answer that goes on is pressed, as a
+	## person would. (Asked for below, so a Create that stopped asking is caught too.)
+	await _frames(10)
+	var asked: Array = app.find_children("*", "Button", true, false).filter(func(b): return (b as Button).is_visible_in_tree() and (b as Button).text.nocasecmp_to("Discard and create") == 0)
+	_check(asked.size() == 1, "2. Create over unsaved work asks first")
+	if asked.size() == 1:
+		await _real_click(asked[0], "Discard and create")
 	await _wait_generated()
 
 

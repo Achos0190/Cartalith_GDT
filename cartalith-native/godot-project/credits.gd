@@ -10,8 +10,10 @@ extends AcceptDialog
 ## the port inherits this standing, since it re-implements the same
 ## published methods in Rust. Second section is this port's own layer:
 ## the real crate license audit (`cargo license --all-features
-## --avoid-dev-deps`, refreshed 2026-09-02 against `Cargo.lock`'s 219
-## packages -- see also `cartalith-native/deny.toml`, the standing
+## --avoid-dev-deps`, recounted 2026-12-27: of `Cargo.lock`'s 262 packages 20
+## are this project's own; that command lists 222 of the other 242, the rest
+## being needed only by tests. 214 of the 222 are permissive and 8 are
+## gdext's MPL-2.0 -- see also `cartalith-native/deny.toml`, the standing
 ## `cargo deny` check that `PROVENANCE.md`'s "Licence position" section
 ## requires before Phase 1 is considered done, alongside this screen.
 ##
@@ -41,18 +43,45 @@ func represent_restore(bag: Dictionary) -> void:
 		get_parent()._present_credits(self)
 		await WindowRepresent.restore_scroll(%CreditsText, int(bag["scroll"]))
 
-## Relabels the OK button "Close" and fills the `%CreditsText` rich-text node.
-## The node must exist in the owning scene (`main.tscn`).
+## Relabels the OK button "Close" and fills the `%CreditsText` rich-text node
+## (built by `DccApp._build_credits_dialog`): this program's words as BBCode,
+## then the engine's notices as plain text.
 func _ready() -> void:
 	get_ok_button().text = "Close"
-	%CreditsText.text = _bbcode()
+	var t: RichTextLabel = %CreditsText
+	t.clear()
+	t.append_text(_bbcode())
+	_add_engine_notices(t)
+
+
+## The Godot engine's own licence (MIT: its text must go out with the program)
+## and the copyright notices and licence texts of the third-party parts built
+## into it, asked of the running engine so they match the build shipped. Plain
+## text, never BBCode: licence texts carry square brackets.
+func _add_engine_notices(t: RichTextLabel) -> void:
+	t.append_text("\n\n[b]Godot Engine[/b]\nThis program is built with the Godot Engine, used under this licence:\n\n")
+	t.add_text(Engine.get_license_text())
+	t.append_text("\n[b]Third-party parts of the engine[/b]\n")
+	for part: Dictionary in Engine.get_copyright_info():
+		t.add_text("\n%s\n" % part["name"])
+		for files: Dictionary in part["parts"]:
+			for who: String in files["copyright"]:
+				t.add_text("  Copyright %s\n" % who)
+			t.add_text("  Licence: %s\n" % files["license"])
+	t.append_text("\n[b]Licence texts for those parts[/b]\n")
+	var texts := Engine.get_license_info()
+	for licence: String in texts:
+		t.add_text("\n%s\n\n%s\n" % [licence, texts[licence]])
 
 
 ## The credits body as BBCode: reference attribution, the academic principles
-## the engine implements, and the crate licence audit. Prose only; the figures
-## (219 packages, ~194 of 203 permissive) come from the 2026-09-02 `cargo license`
-## run named in the text and go stale when `Cargo.lock` changes. Must keep the
-## Nortantis disclosure (see the header and `PROVENANCE.md` section 1).
+## the engine implements, and the crate licence audit. Prose only; the date and
+## the figures in the header come from the 2026-12-27 `cargo license` run and go
+## stale when `Cargo.lock` changes. Must keep the Nortantis disclosure (see the
+## header and `PROVENANCE.md` section 1), and the address of gdext's source with
+## the versions built in (MPL-2.0 section 3.2 asks that whoever receives the
+## program be told how to get it; `_credits_probe.gd` holds the versions to
+## `Cargo.lock`).
 func _bbcode() -> String:
 	var s := ""
 	s += "[b]Cartalith Terrain Generator[/b] is a native Rust/Godot port of [i]Cartalith Gen1[/i], a single self-contained HTML/Canvas/WebGL procedural world generator. The original app has zero runtime dependencies -- every solver, renderer and UI control is original code. The algorithms below were [b]studied, not copied[/b]: each is an independent implementation of a published method, and this port carries that same standing forward. Full inline attribution lives in the reference source and in its docs/research/.\n\n"
@@ -80,10 +109,10 @@ func _bbcode() -> String:
 	s += "• Gravity model of migration -- flow proportional to attractiveness / distance^β (Zipf 1946; Ravenstein 1885).\n"
 	s += "• Logistic population growth -- Verhulst (1838) regrowth toward a catchment ceiling.\n\n"
 
-	s += "[b]This port's own dependencies -- crate license audit[/b] (cargo license, 2026-09-02)\n"
-	s += "Unlike the original HTML app, this native port is a Rust/Godot binary and depends on real third-party crates. Their licences were checked in September 2026, and packages added since are listed below when their licence asks for it:\n"
-	s += "• Almost all of them are permissively licensed -- MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, Zlib, ISC, Unlicense, CC0-1.0, MIT-0, or 0BSD, individually or dual/tri-licensed. This covers every core dependency: rayon (CPU parallelism), wgpu/naga (GPU compute), serde/serde_json (save format), zip/flate2/crc32fast (the .zip save format), glam (vector math), and the Android logging path (android_logger, android_log-sys, env_filter).\n"
-	s += "• [b]godot / gdext[/b] (godot, godot-core, godot-ffi, godot-macros, godot-codegen, godot-cell, godot-bindings, gdextension-api) -- [b]MPL-2.0[/b] (Mozilla Public License 2.0), a file-level weak-copyleft license. Used here as an unmodified upstream dependency (the Rust-Godot binding this whole port is built on) -- MPL-2.0's copyleft applies to modifications of MPL-licensed files themselves, not to separate code that merely links against them.\n"
+	s += "[b]This port's own dependencies -- crate license audit[/b] (cargo license, 2026-12-27)\n"
+	s += "Unlike the original HTML app, this native port is a Rust/Godot binary and depends on real third-party crates. Their licences were checked in December 2026. This list sums up the licences and names the less common ones; it does not reproduce each package's own notice text:\n"
+	s += "• Almost all of them are permissively licensed -- MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, Zlib, ISC, Unlicense, CC0-1.0, MIT-0, 0BSD, or Unicode-3.0, individually or dual/tri-licensed. This covers every core dependency: rayon (CPU parallelism), wgpu/naga (GPU compute), serde/serde_json (save format), zip/flate2/crc32fast (the .zip save format), glam (vector math), and the Android logging path (android_logger, android_log-sys, env_filter).\n"
+	s += "• [b]godot / gdext[/b] (godot, godot-core, godot-ffi, godot-macros, godot-codegen, godot-cell, godot-bindings, gdextension-api) -- [b]MPL-2.0[/b] (Mozilla Public License 2.0), a file-level weak-copyleft license. Used here as an unmodified upstream dependency (the Rust-Godot binding this whole port is built on) -- MPL-2.0's copyleft applies to modifications of MPL-licensed files themselves, not to separate code that merely links against them. The source of exactly what is built in (godot 0.5.6, gdextension-api 0.5.1) is at https://github.com/godot-rust/gdext, and the published packages are at https://crates.io/crates/godot/0.5.6 and https://crates.io/crates/gdextension-api/0.5.1.\n"
 	s += "• [b]libbz2-rs-sys[/b] -- the original bzip2 license (Julian Seward), a permissive BSD-style license, pulled in transitively via the zip crate's optional bzip2 support.\n"
 	## Added 2026-10-18 with the JPEG export (EXPORT_SCOPE.md E5), after the
 	## audit above: the IJG licence's one condition is this acknowledgement, in

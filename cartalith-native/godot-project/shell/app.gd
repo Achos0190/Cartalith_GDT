@@ -5561,11 +5561,11 @@ func own_work() -> Array:
 var _waiting_seen := {}
 
 ## Opens the waiting list beside the map (`RightDock.open_waiting_list`): from WORLD ▸ Generate, CIVIL ▸ Settlements, or by itself after a
-## regenerate that left something new without a place.
-func open_waiting_list() -> void:
+## regenerate that left something new without a place. `front` as `RightDock.open_waiting_list` takes it.
+func open_waiting_list(front := true) -> void:
 	for r in bridge.regenerate_unfitted():
 		_waiting_seen[RegenerateCards.seen_key(r)] = true
-	right_dock_ctrl.open_waiting_list()
+	right_dock_ctrl.open_waiting_list(front)
 
 ## One press of "Put it on the map". Returns "" or why not.
 func _put_on_map(id: int) -> String:
@@ -5624,7 +5624,11 @@ func _look_at_waiting(close_if_empty: bool) -> void:
 		return
 	set_status("hint", RegenerateCards.summary(rows), "accent")
 	if rows.any(func(r): return not _waiting_seen.has(RegenerateCards.seen_key(r))):
-		open_waiting_list()
+		## The assistant's "Apply and regenerate" ends in this run: turning to the list would hide its "Undo and regenerate"
+		## offer. While that stands on the Ask tab in view, the list opens behind it; the status line and the WAITING tab say
+		## there is something.
+		var offer: bool = right_dock_ctrl.current_tab() == "ask" and assistant_window != null and assistant_window.offer_standing()
+		open_waiting_list(not offer)
 
 ## Bookmarks name a settlement by its place in the list. While the settlements leave the map or are placed anew, each holds
 ## the settlement's own id instead, as a negative number: no row, so it reads as "gone" with its name, also in a save.
