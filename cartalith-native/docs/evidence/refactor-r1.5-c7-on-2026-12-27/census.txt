@@ -1,0 +1,15 @@
+GT-bench, GT-world 12345 800: 17 volcanoes, 6 of them young; 381684 of 2684928 cells have another height
+GT-bench planet 12345: 27 volcanoes, 3 of them young; 63434 of 2097152 cells have another height
+GT-lod planet 810621: 28 volcanoes, 2 of them young; 80090 of 2097152 cells have another height
+GT-lod region 810621: 24 volcanoes, 11 of them young; 598615 of 2684928 cells have another height
+GT-export, GT-info 810621 at 384: 24 volcanoes, 0 of them young; 0 of 94464 cells have another height
+GT-base 12345 800: 20 volcanoes, 0 of them young; 0 of 94464 cells have another height
+GT-base 12345 40075: 21 volcanoes, 2 of them young; 14112 of 73728 cells have another height
+GT-base 314159 800: 20 volcanoes, 3 of them young; 46012 of 94464 cells have another height
+GT-base 314159 40075: 16 volcanoes, 4 of them young; 38496 of 73728 cells have another height
+GT-base 404 800: 24 volcanoes, 3 of them young; 32198 of 94464 cells have another height
+GT-base 404 40075: 20 volcanoes, 0 of them young; 0 of 73728 cells have another height
+GT-base 707 800: 23 volcanoes, 3 of them young; 31720 of 94464 cells have another height
+GT-base 707 40075: 19 volcanoes, 4 of them young; 31442 of 73728 cells have another height
+GT-base 24601 800: 23 volcanoes, 3 of them young; 38824 of 94464 cells have another height
+GT-base 24601 40075: 20 volcanoes, 0 of them young; 0 of 73728 cells have another height

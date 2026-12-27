@@ -1,0 +1,17 @@
+control: green
+killed      own: laid youngest first [young_cones.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+SURVIVED    own: every cone on the ground before the first [young_cones.rs] by 
+killed      own: the summit crater forgotten [young_cones.rs] by young_cones::tests::what_is_lifted_off_is_what_was_stamped
+SURVIVED    own: the disc one row short in the south [young_cones.rs] by 
+SURVIVED    own: kilometres of a cell by the height [late.rs] by 
+SURVIVED    own: the model without its age law in K7 and K8 [late.rs] by 
+killed      own: the coast of the land without the young cones [tails.rs] by the_drivers_do_nothing_else
+killed      own: a summit at the top of the world counted as the ground [young_cones.rs] by young_cones::tests::the_ends_of_the_scale_stay_on_it
+alone:
+SURVIVED    own: every cone on the ground before the first [young_cones.rs] by 
+alone:
+SURVIVED    own: the disc one row short in the south [young_cones.rs] by 
+alone:
+SURVIVED    own: kilometres of a cell by the height [late.rs] by 
+alone:
+SURVIVED    own: the model without its age law in K7 and K8 [late.rs] by 

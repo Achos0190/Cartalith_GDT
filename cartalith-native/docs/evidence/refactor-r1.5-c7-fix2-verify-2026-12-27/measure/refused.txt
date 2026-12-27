@@ -1,0 +1,690 @@
+W|7106|world|volcanic 800 km 1024x655, 0.78 km a cell, sea 0.844, 57525 m a unit, top 11675 m; stamped 49, late 15 (rule by the table true), supervolcano false; sea level equal true, marks equal true; all finite true, in 0..top true
+W|7106|summit|Strato 6125yr (525,341) r 34.3 = 27 km h 11638 | planned 7562 today 7569 laid 9923 finished 9923 | ratio 1.31 | bare ground there -6275, finished foot -23166 | cells at 1 m 2 of 414
+W|7106|summit|Strato 5002yr (502,366) r 73.5 = 57 km h 33700 | planned 11588 today 11587 laid 11410 finished 11410 | ratio 0.98 | bare ground there -6419, finished foot -34716 | cells at 1 m 2 of 1882
+W|7106|summit|Strato 4419yr (526,343) r 22.6 = 18 km h 5827 | planned 7519 today 7416 laid 9923 finished 9923 | ratio 1.32 | bare ground there -6275, finished foot -16248 | cells at 1 m 1 of 180
+W|7106|summit|Cinder 3574yr (514,352) r 7.1 = 6 km h 4392 | planned 4592 today 4483 laid 7810 finished 7810 | ratio 1.70 | bare ground there -17285, finished foot 5188 | cells at 1 m 0 of 18
+W|7106|summit|Cinder 2086yr (510,343) r 2.7 = 2 km h 1648 | planned 2302 today 2263 laid 3131 finished 3131 | ratio 1.36 | bare ground there -17018, finished foot 2589 | cells at 1 m 0 of 2
+W|7106|summit|Cinder 430yr (507,371) r 6.9 = 5 km h 4282 | planned 11153 today 11175 laid 11248 finished 11248 | ratio 1.01 | bare ground there -13806, finished foot 8210 | cells at 1 m 0 of 18
+W|7106|summit|Cinder 332yr (518,335) r 8.1 = 6 km h 5015 | planned 7066 today 7045 laid 8868 finished 8868 | ratio 1.26 | bare ground there -10352, finished foot -924 | cells at 1 m 0 of 22
+W|7106|summit|Strato 230yr (515,335) r 28.4 = 22 km h 12051 | planned 7562 today 7569 laid 9656 finished 9656 | ratio 1.28 | bare ground there -6967, finished foot -21157 | cells at 1 m 1 of 285
+W|7106|summit|Cinder 218yr (517,341) r 5.3 = 4 km h 3304 | planned 6549 today 6584 laid 9343 finished 9343 | ratio 1.43 | bare ground there -10314, finished foot 7631 | cells at 1 m 0 of 10
+W|7106|summit|Cinder 197yr (549,45) r 6.5 = 5 km h 4043 | planned -20597 today -20632 laid -20582 finished -20582 | ratio 1.00 | bare ground there -22368, finished foot -22858 | cells at 1 m 0 of 14
+W|7106|summit|Cinder 84yr (560,106) r 7.1 = 6 km h 4389 | planned -22995 today -23069 laid -22998 finished -22998 | ratio 1.00 | bare ground there -25305, finished foot -25264 | cells at 1 m 0 of 21
+W|7106|summit|Cinder 36yr (548,273) r 7.5 = 6 km h 4615 | planned -17421 today -17498 laid -17447 finished -17447 | ratio 1.00 | bare ground there -19926, finished foot -24042 | cells at 1 m 0 of 19
+W|7106|summit|Cinder 34yr (544,39) r 5.2 = 4 km h 3239 | planned -22560 today -22649 laid -22575 finished -22575 | ratio 1.00 | bare ground there -24333, finished foot -24595 | cells at 1 m 0 of 10
+W|7106|summit|Cinder 23yr (468,627) r 6.9 = 5 km h 4289 | planned -18092 today -18149 laid -18102 finished -18102 | ratio 1.00 | bare ground there -20310, finished foot -22004 | cells at 1 m 0 of 17
+W|7106|summit|Cinder 21yr (495,533) r 3.6 = 3 km h 2205 | planned -15728 today -15796 laid -15786 finished -15786 | ratio 1.00 | bare ground there -16701, finished foot -18337 | cells at 1 m 0 of 4
+W|7106|plate|off: at 1 m on cones 12 cells (7.3 km2), largest 1 cells (0.6 km2); level patch elsewhere on cones: largest 2 cells (1.2 km2) at 3946 m by (524,342)
+W|7106|plate|on: at 1 m on cones 5 cells (3.1 km2), largest 1 cells (0.6 km2); level patch elsewhere on cones: largest 1 cells (0.6 km2) at 99 m by (518,330)
+W|7106|ground|k7 ground, elsewhere: off by p50 0.00 p99 0.00, most 0.0 m at (1023,654): -42607 for -42607; cells over 1 m 0, over 100 m 0 of 631320
+W|7106|ground|k7 ground, beside: off by p50 0.00 p99 0.00, most 0.0 m at (469,637): -24084 for -24084; cells over 1 m 0, over 100 m 0 of 21721
+W|7106|ground|k7 ground, on cones: off by p50 0.00 p99 0.00, most 0.0 m at (518,363): -22468 for -22468; cells over 1 m 0, over 100 m 0 of 17679
+W|7106|ground|ground before the late stamp, elsewhere: off by p50 0.00 p99 0.12, most 11.8 m at (1014,281): -129 for -117; cells over 1 m 426, over 100 m 0 of 631320
+W|7106|ground|ground before the late stamp, beside: off by p50 0.00 p99 0.07, most 0.3 m at (547,308): -21774 for -21774; cells over 1 m 0, over 100 m 0 of 21721
+W|7106|ground|ground before the late stamp, on cones: off by p50 0.11 p99 65.89, most 350.3 m at (526,342): -14563 for -14913; cells over 1 m 6096, over 100 m 67 of 17679
+W|7106|rule|laid is off the bare thickness by 7119.63 m at most at (508,356); that thickness is off S8's own stamps, outside the craters, by 136 m at most at (509,300)
+W|7106|laying|cells lowered 0, touched off the discs 0; thickness on the outermost ring p50 8 p99 710, most 988 m at Some((470, 632)), bare there 623
+W|7106|fill|cells of cones 17679, filled over 1 m 10640, over 100 m 7726, over 1000 m 2565, most 7120 m
+W|7106|walls|new steps over 200 m the filling makes 62, worst 2138 m (ground 259, bare 884) at (502,354) height 4204; new pits over 50 m 4; steps over 1000 m on cones: today 5476, on 5322
+W|7106|front|all: 345 cells, over 500 m 196, over 1000 m 83; longest 66 cells = 52 km; the same pairs today step p50 222, on p50 531 m
+W|7106|front|on land: 83 cells, over 500 m 74, over 1000 m 58; longest 43 cells = 34 km; the same pairs today step p50 479, on p50 1484 m
+W|7106|frontcell|(502,356) over (501,355): ground -21592 / -21552, bare 1689 / 714, laid 7006 / 4855, finished 7006 / 4855, today 1746 / 768; 70 degrees; Strato 6125yr r34.3 h11638 t0.80, Strato 5002yr r73.5 h33700 t0.14, Strato 4419yr r22.6 h5827 t1.20, Strato 230yr r28.4 h12051 t0.87
+W|7106|frontcell|(503,355) over (502,354): ground -21811 / -21552, bare 795 / 167, laid 6342 / 4204, finished 6342 / 4204, today 677 / 1; 70 degrees; Strato 6125yr r34.3 h11638 t0.76, Strato 5002yr r73.5 h33700 t0.15, Strato 4419yr r22.6 h5827 t1.14, Strato 230yr r28.4 h12051 t0.83
+W|7106|frontcell|(501,354) over (500,353): ground -21318 / -21126, bare 143 / -703, laid 3399 / 1315, finished 3399 / 1315, today 233 / -683; 69 degrees; Strato 6125yr r34.3 h11638 t0.79, Strato 5002yr r73.5 h33700 t0.17, Strato 4419yr r22.6 h5827 t1.20, Strato 230yr r28.4 h12051 t0.83
+W|7106|frontcell|(509,351) over (508,350): ground -20697 / -20606, bare 325 / -646, laid 4824 / 2771, finished 4824 / 2771, today 334 / -591; 69 degrees; Strato 6125yr r34.3 h11638 t0.55, Strato 5002yr r73.5 h33700 t0.23, Strato 4419yr r22.6 h5827 t0.82, Cinder 3574yr r7.1 h4392 t0.75, Strato 230yr r28.4 h12051 t0.61
+W|7106|frontline|straight runs in it, cells: along a row 8, a column 7, the two diagonals 5 and 6; it spans x 500..510 y 347..356: Strato 6125yr r34.3 h11638 t0.59, Strato 5002yr r73.5 h33700 t0.21, Strato 4419yr r22.6 h5827 t0.88, Cinder 3574yr r7.1 h4392 t0.87, Strato 230yr r28.4 h12051 t0.65
+W|7106|newwalls|on: finished land on cones with a step over 500 m, twice today's or more: 38 of 1288
+W|7106|cliff|land cells over a cliff the laying makes 380, all 3396, longest run 162 cells = 127 km; worst (506,352) 4005 over 2078 m, ground -21440 / -21392
+W|7106|newsteps|finished land steps over 500 m, twice today's: in the ground 8, in the thickness 9, in both together 0, in neither 21; worst 2300 m at (530,343), today 877, ground 1832, laid 2300
+W|7106|spike|land on cones over 300 m above all neighbours, no vent by: today 0, on 0, ground before the laying 0, planned 0; worst -
+W|7106|foot|the laying steps up at the foot by p50 7 p99 632, most 988 m at (470,632), cone of 6.9 cells; cones of 5 cells and more: most 988 m; S8's own stamps: most 714 m
+W|7106|notch|land on cones in a valley over 200 m deep: today 289, on 96, planned 302, ground 0; over 500: today 210, on 33, planned 214; over 1000: today 116, on 9, planned 132; on the middle flanks (0.3 to 0.8 of the radius, cones of 8 cells and more), of 683 land cells, over 200: today 172, on 85, planned 176; valleys new against today 48 cells, longest 31 cells = 24 km at Some((514, 351))
+W|7106|terrace|land over 50 m on cones: today 1132, on 1278; of it all but level: today 0, on 0
+W|7106|bays|sea that only the filling makes land 144 cells (88 km2), largest 77 cells (47 km2) at Some((525, 351)); sea in today's map 140
+W|7106|coast|finished land 37548 > 37687; land to sea 2 (off cones 0), sea to land 141 (off cones 0)
+W|7106|rivers|off: cells 2312, dry 0, climbing over 50 m 25: in a lake 20, on cones 11, on cones and no lake 0; most 1645 m; lake cells 503
+W|7106|climb|off: 96 m at (1007,193) height 1551 > 1647, lake false, zone 0; in the ground before the laying 1551 > 1647, before the rivers 1551 > 1647, never 1551 > 1647; 
+W|7106|climb|off: 115 m at (1002,197) height 1600 > 1715, lake false, zone 0; in the ground before the laying 1600 > 1716, before the rivers 1600 > 1716, never 1600 > 1715; 
+W|7106|climb|off: 87 m at (1003,197) height 1513 > 1600, lake false, zone 0; in the ground before the laying 1513 > 1600, before the rivers 1513 > 1600, never 1513 > 1600; 
+W|7106|climb|off: 125 m at (1003,201) height 1604 > 1729, lake false, zone 0; in the ground before the laying 1604 > 1730, before the rivers 1604 > 1730, never 1605 > 1729; 
+W|7106|climb|off: 186 m at (982,206) height 692 > 878, lake false, zone 0; in the ground before the laying 692 > 880, before the rivers 692 > 880, never 692 > 878; 
+W|7106|climb|off: 167 m at (523,338) height 3360 > 3527, lake true, zone 2; in the ground before the laying -15636 > -14625, before the rivers 8564 > 8849, never -7840 > -6820; Strato 6125yr r34.3 h11638 t0.11, Strato 5002yr r73.5 h33700 t0.48, Strato 4419yr r22.6 h5827 t0.26, Cinder 332yr r8.1 h5015 t0.74, Strato 230yr r28.4 h12051 t0.31, Cinder 218yr r5.3 h3304 t1.30
+W|7106|climb|off: 1125 m at (523,340) height 2978 > 4103, lake true, zone 2; in the ground before the laying -14989 > -13887, before the rivers 9358 > 9739, never -6279 > -6633; Strato 6125yr r34.3 h11638 t0.07, Strato 5002yr r73.5 h33700 t0.46, Strato 4419yr r22.6 h5827 t0.19, Cinder 332yr r8.1 h5015 t0.89, Strato 230yr r28.4 h12051 t0.34, Cinder 218yr r5.3 h3304 t1.18
+W|7106|climb|off: 147 m at (527,341) height 1789 > 1935, lake true, zone 2; in the ground before the laying -15228 > -15938, before the rivers 9100 > 8158, never -6652 > -7315; Strato 6125yr r34.3 h11638 t0.06, Strato 5002yr r73.5 h33700 t0.48, Strato 4419yr r22.6 h5827 t0.11, Cinder 332yr r8.1 h5015 t1.36, Strato 230yr r28.4 h12051 t0.48
+W|7106|climb|off: 474 m at (528,341) height 1935 > 2409, lake true, zone 2; in the ground before the laying -15938 > -15643, before the rivers 8158 > 6977, never -7315 > -8550; Strato 6125yr r34.3 h11638 t0.08, Strato 5002yr r73.5 h33700 t0.49, Strato 4419yr r22.6 h5827 t0.13, Cinder 332yr r8.1 h5015 t1.46, Strato 230yr r28.4 h12051 t0.51
+W|7106|climb|off: 765 m at (529,341) height 2409 > 3175, lake true, zone 2; in the ground before the laying -15643 > -14818, before the rivers 6977 > 5797, never -8550 > -10218; Strato 6125yr r34.3 h11638 t0.11, Strato 5002yr r73.5 h33700 t0.50, Strato 4419yr r22.6 h5827 t0.17, Strato 230yr r28.4 h12051 t0.54
+W|7106|climb|off: 656 m at (523,342) height 3291 > 3946, lake true, zone 2; in the ground before the laying -14885 > -13927, before the rivers 9535 > 9848, never -6974 > -6737; Strato 6125yr r34.3 h11638 t0.06, Strato 5002yr r73.5 h33700 t0.43, Strato 4419yr r22.6 h5827 t0.13, Cinder 332yr r8.1 h5015 t1.08, Strato 230yr r28.4 h12051 t0.38, Cinder 218yr r5.3 h3304 t1.18
+W|7106|climb|off: 564 m at (494,368) height 8220 > 8784, lake true, zone 2; in the ground before the laying -13870 > -12437, before the rivers 9758 > 9362, never -10747 > -11118; Strato 6125yr r34.3 h11638 t1.19, Strato 5002yr r73.5 h33700 t0.12, Strato 230yr r28.4 h12051 t1.38
+W|7106|climb|off: 1645 m at (495,368) height 6575 > 8220, lake true, zone 2; in the ground before the laying -15053 > -13870, before the rivers 10105 > 9758, never -9527 > -10747; Strato 6125yr r34.3 h11638 t1.17, Strato 5002yr r73.5 h33700 t0.10, Strato 230yr r28.4 h12051 t1.36
+W|7106|climb|off: 1615 m at (496,368) height 4960 > 6575, lake true, zone 2; in the ground before the laying -15636 > -15053, before the rivers 10406 > 10105, never -8436 > -9527; Strato 6125yr r34.3 h11638 t1.15, Strato 5002yr r73.5 h33700 t0.09, Strato 230yr r28.4 h12051 t1.35
+W|7106|climb|off: 1301 m at (497,368) height 3658 > 4960, lake true, zone 2; in the ground before the laying -15765 > -15636, before the rivers 10656 > 10406, never -7260 > -8436; Strato 6125yr r34.3 h11638 t1.13, Strato 5002yr r73.5 h33700 t0.08, Cinder 430yr r6.9 h4282 t1.46, Strato 230yr r28.4 h12051 t1.33
+W|7106|climb|off: 581 m at (498,368) height 3077 > 3658, lake true, zone 2; in the ground before the laying -15455 > -15765, before the rivers 10858 > 10656, never -6671 > -7260; Strato 6125yr r34.3 h11638 t1.11, Strato 5002yr r73.5 h33700 t0.06, Cinder 430yr r6.9 h4282 t1.32, Strato 230yr r28.4 h12051 t1.31
+W|7106|through|off: rivers that come into a late cone's disc from outside 0, to within 0.6 of its radius 0, within 0.35 0; nearest 9.00 from (0,0) into the cone at (510,378) r 8
+W|7106|rivers|on: cells 2313, dry 0, climbing over 50 m 14: in a lake 9, on cones 0, on cones and no lake 0; most 229 m; lake cells 399
+W|7106|climb|on: 96 m at (1007,193) height 1551 > 1647, lake false, zone 0; in the ground before the laying 1551 > 1647, before the rivers 1551 > 1647, never 1551 > 1647; 
+W|7106|climb|on: 115 m at (1002,197) height 1600 > 1715, lake false, zone 0; in the ground before the laying 1600 > 1716, before the rivers 1600 > 1716, never 1600 > 1715; 
+W|7106|climb|on: 87 m at (1003,197) height 1513 > 1600, lake false, zone 0; in the ground before the laying 1513 > 1600, before the rivers 1513 > 1600, never 1513 > 1600; 
+W|7106|climb|on: 125 m at (1003,201) height 1604 > 1729, lake false, zone 0; in the ground before the laying 1604 > 1730, before the rivers 1604 > 1730, never 1605 > 1729; 
+W|7106|climb|on: 186 m at (982,206) height 692 > 878, lake false, zone 0; in the ground before the laying 692 > 880, before the rivers 692 > 880, never 692 > 878; 
+W|7106|through|on: rivers that come into a late cone's disc from outside 0, to within 0.6 of its radius 0, within 0.35 0; nearest 9.00 from (0,0) into the cone at (510,378) r 8
+W|7106|rivers|never: cells 2313, dry 0, climbing over 50 m 14: in a lake 9, on cones 0, on cones and no lake 0; most 229 m; lake cells 398
+W|7106|climb|never: 96 m at (1007,193) height 1551 > 1647, lake false, zone 0; in the ground before the laying 1551 > 1647, before the rivers 1551 > 1647, never 1551 > 1647; 
+W|7106|climb|never: 115 m at (1002,197) height 1600 > 1715, lake false, zone 0; in the ground before the laying 1600 > 1716, before the rivers 1600 > 1716, never 1600 > 1715; 
+W|7106|climb|never: 87 m at (1003,197) height 1513 > 1600, lake false, zone 0; in the ground before the laying 1513 > 1600, before the rivers 1513 > 1600, never 1513 > 1600; 
+W|7106|climb|never: 125 m at (1003,201) height 1605 > 1729, lake false, zone 0; in the ground before the laying 1604 > 1730, before the rivers 1604 > 1730, never 1605 > 1729; 
+W|7106|climb|never: 186 m at (982,206) height 692 > 878, lake false, zone 0; in the ground before the laying 692 > 880, before the rivers 692 > 880, never 692 > 878; 
+W|7106|through|never: rivers that come into a late cone's disc from outside 0, to within 0.6 of its radius 0, within 0.35 0; nearest 9.00 from (0,0) into the cone at (510,378) r 8
+W|7106|lake|lost: 70 cells at (497,364), kept 0; on cones 70; height off 6245, on 10665; late stamp laid 26065 m on them (middle); dry land in the other map 70
+W|7106|lake|lost: 25 cells at (522,337), kept 0; on cones 25; height off 3020, on 9256; late stamp laid 25183 m on them (middle); dry land in the other map 25
+W|7106|lake|lost: 9 cells at (527,341), kept 0; on cones 9; height off 2409, on 8405; late stamp laid 24096 m on them (middle); dry land in the other map 9
+W|7106|towns|off: 32, people 72027, in water 0, on late cones 1, within 9 km of a late vent 1
+W|7106|conetown|off: (532,343) people 1585 at 281 m, vent 4.8 km off, step to a neighbour 3106 m in 0.78 km; Strato 6125yr r34.3 h11638 t0.21, Strato 5002yr r73.5 h33700 t0.51, Strato 4419yr r22.6 h5827 t0.27, Strato 230yr r28.4 h12051 t0.67
+W|7106|towns|on: 30, people 84105, in water 0, on late cones 0, within 9 km of a late vent 0
+W|7106|largest|elsewhere land: -73 m at (310,235), 1090 > 1017 (never 1017); neighbours 1199 1284 1366 966 1217 860 1017 1179 > 1199 1284 1366 966 1216 860 1017 1179; 
+W|7106|trace|(310,235) off: s8 in 1122, s8 out 1122, remap in 1122, remap out 1122, k7 in 1122, k7 out 1122, ice in 1090, ice out 1090, k8 in 1090, k8 out 1090, hold in 1090, hold out 1090
+W|7106|trace|(310,235) on: s8 in 1122, s8 out 1122, remap in 1122, remap out 1122, k7 in 1122, k7 out 1122, ice in 1090, ice out 1090, k8 in 1090, k8 out 1090, hold in 1090, hold out 1090
+W|7106|trace|(310,235) never: s8 in 1122, s8 out 1122, remap in 1122, remap out 1122, k7 in 1122, k7 out 1122, ice in 1090, ice out 1090, k8 in 1090, k8 out 1090, hold in 1090, hold out 1090
+W|7106|largest|elsewhere sea floor: +172 m at (471,637), -24050 > -23878 (never -23745); neighbours -24050 -24029 -24003 -24050 -23952 -23973 -24038 -23982 > -23878 -23878 -23878 -23878 -23878 -23878 -23878 -23878; 
+W|7106|trace|(471,637) off: s8 in -23968, s8 out -24113, remap in -24113, remap out -24113, k7 in -24149, k7 out -24149, ice in -24060, ice out -24060, k8 in -24060, k8 out -24060, hold in -24050, hold out -24050
+W|7106|trace|(471,637) on: s8 in -23968, s8 out -24113, remap in -24113, remap out -24113, k7 in -24149, k7 out -24149, ice in -24076, ice out -24076, k8 in -24076, k8 out -24076, hold in -23878, hold out -23878
+W|7106|trace|(471,637) never: s8 in -23968, s8 out -24113, remap in -24113, remap out -24113, k7 in -24149, k7 out -24149, ice in -24076, ice out -24076, k8 in -24076, k8 out -24076, hold in -23745, hold out -23745
+W|7106|older|(471,637): Strato 718935yr r78.6 h20759 t0.73 caldera true
+W|7106|largest|elsewhere sea floor: -122 m at (522,37), -30466 > -30589 (never -30589); neighbours -31188 -30600 -30206 -30962 -30160 -30851 -30383 -30093 > -31195 -30608 -30208 -31079 -30196 -30851 -30382 -30093; 
+W|7106|trace|(522,37) off: s8 in -30488, s8 out -30488, remap in -30488, remap out -30488, k7 in -30488, k7 out -30488, ice in -30466, ice out -30466, k8 in -30466, k8 out -30466, hold in -30466, hold out -30466
+W|7106|trace|(522,37) on: s8 in -30488, s8 out -30488, remap in -30488, remap out -30488, k7 in -30488, k7 out -30488, ice in -30589, ice out -30589, k8 in -30589, k8 out -30589, hold in -30589, hold out -30589
+W|7106|trace|(522,37) never: s8 in -30488, s8 out -30488, remap in -30488, remap out -30488, k7 in -30488, k7 out -30488, ice in -30589, ice out -30589, k8 in -30589, k8 out -30589, hold in -30589, hold out -30589
+W|7106|largest|beside sea floor: +175 m at (493,293), -31440 > -31265 (never -31265); neighbours -32023 -31490 -31120 -31855 -30828 -31714 -31335 -30931 > -31953 -31489 -31116 -31839 -30827 -31542 -31290 -30669; Strato 5002yr r73.5 h33700 t1.01
+W|7106|trace|(493,293) off: s8 in -31279, s8 out -31279, remap in -31279, remap out -31279, k7 in -31279, k7 out -31279, ice in -31440, ice out -31440, k8 in -31440, k8 out -31440, hold in -31440, hold out -31440
+W|7106|trace|(493,293) on: s8 in -31279, s8 out -31279, remap in -31279, remap out -31279, k7 in -31279, k7 out -31279, ice in -31265, ice out -31265, k8 in -31265, k8 out -31265, hold in -31265, hold out -31265
+W|7106|trace|(493,293) never: s8 in -31279, s8 out -31279, remap in -31279, remap out -31279, k7 in -31279, k7 out -31279, ice in -31265, ice out -31265, k8 in -31265, k8 out -31265, hold in -31265, hold out -31265
+W|7106|largest|beside sea floor: -142 m at (474,623), -20487 > -20629 (never -20629); neighbours -20351 -20295 -20354 -20351 -20627 -20191 -20944 -21226 > -20293 -20293 -20355 -20144 -20629 -20172 -20780 -21227; Cinder 23yr r6.9 h4289 t1.05
+W|7106|trace|(474,623) off: s8 in -23719, s8 out -20510, remap in -20510, remap out -20510, k7 in -20520, k7 out -20520, ice in -20487, ice out -20487, k8 in -20487, k8 out -20487, hold in -20487, hold out -20487
+W|7106|trace|(474,623) on: s8 in -23719, s8 out -20510, remap in -20510, remap out -20510, k7 in -20520, k7 out -20520, ice in -20629, ice out -20629, k8 in -20629, k8 out -20629, hold in -20629, hold out -20629
+W|7106|trace|(474,623) never: s8 in -23719, s8 out -20510, remap in -20510, remap out -20510, k7 in -20520, k7 out -20520, ice in -20629, ice out -20629, k8 in -20629, k8 out -20629, hold in -20629, hold out -20629
+W|7106|older|(474,623): Strato 718935yr r78.6 h20759 t0.55 caldera true
+W|7106|largest|on cones land: +8108 m at (499,368), 2911 > 11020 (never -7055); neighbours 3620 3480 4321 3077 3494 3059 2904 3381 > 10875 11046 11203 10858 11148 10820 10971 11085; Strato 6125yr r34.3 h11638 t1.09, Strato 5002yr r73.5 h33700 t0.05, Cinder 430yr r6.9 h4282 t1.19, Strato 230yr r28.4 h12051 t1.30
+W|7106|trace|(499,368) off: s8 in -20906, s8 out 22442, remap in 11498, remap out 11498, k7 in 2741, k7 out 2741, ice in 2910, ice out 2911, k8 in 2911, k8 out 2911, hold in 2911, hold out 2911
+W|7106|trace|(499,368) on: s8 in -20906, s8 out 22442, remap in 11498, remap out 11498, k7 in 2741, k7 out -15813, ice in -15765, ice out -15765, k8 in -15765, k8 out 11020, hold in 11020, hold out 11020
+W|7106|trace|(499,368) never: s8 in -20906, s8 out -7055, remap in -7055, remap out -7055, k7 in -15813, k7 out -15813, ice in -15784, ice out -15784, k8 in -15784, k8 out -15784, hold in -15784, hold out -7055
+W|7106|older|(499,368): Strato 688068yr r24.5 h14802 t0.04 caldera true, Strato 509248yr r22.7 h6358 t0.75 caldera true
+W|7106|largest|on cones land: -339 m at (495,362), 7861 > 7523 (never -16491); neighbours 5412 6622 7528 6858 8663 8070 8942 9322 > 5606 6816 7713 6836 8714 7999 8704 9539; Strato 6125yr r34.3 h11638 t1.06, Strato 5002yr r73.5 h33700 t0.12, Strato 230yr r28.4 h12051 t1.19
+W|7106|trace|(495,362) off: s8 in -22136, s8 out 8228, remap in 7716, remap out 7716, k7 in 8070, k7 out 8070, ice in 7868, ice out 7861, k8 in 7861, k8 out 7861, hold in 7861, hold out 7861
+W|7106|trace|(495,362) on: s8 in -22136, s8 out 8228, remap in 7716, remap out 7716, k7 in 8070, k7 out -16064, ice in -16683, ice out -16683, k8 in -16683, k8 out 7523, hold in 7523, hold out 7523
+W|7106|trace|(495,362) never: s8 in -22136, s8 out -16418, remap in -16418, remap out -16418, k7 in -16064, k7 out -16064, ice in -16491, ice out -16491, k8 in -16491, k8 out -16491, hold in -16491, hold out -16491
+W|7106|older|(495,362): Strato 688068yr r24.5 h14802 t0.30 caldera true, Strato 642425yr r33.0 h6087 t0.99 caldera true
+W|7106|largest|on cones sea floor: +4783 m at (519,364), -4847 > -64 (never -22474); neighbours -3906 -4733 -5486 -3987 -5514 -3802 -4690 -5558 > 1042 82 -896 951 -1540 764 -749 -1817; Strato 6125yr r34.3 h11638 t0.69, Strato 5002yr r73.5 h33700 t0.23, Strato 4419yr r22.6 h5827 t0.97, Strato 230yr r28.4 h12051 t1.04
+W|7106|trace|(519,364) off: s8 in -22554, s8 out -4908, remap in -4908, remap out -4908, k7 in -4940, k7 out -4940, ice in -4848, ice out -4847, k8 in -4847, k8 out -4847, hold in -4847, hold out -4847
+W|7106|trace|(519,364) on: s8 in -22554, s8 out -4908, remap in -4908, remap out -4908, k7 in -4940, k7 out -22507, ice in -22459, ice out -22459, k8 in -22459, k8 out -64, hold in -64, hold out -64
+W|7106|trace|(519,364) never: s8 in -22554, s8 out -22474, remap in -22474, remap out -22474, k7 in -22507, k7 out -22507, ice in -22474, ice out -22474, k8 in -22474, k8 out -22474, hold in -22474, hold out -22474
+W|7106|older|(519,364): Strato 688068yr r24.5 h14802 t0.87 caldera true, Strato 509248yr r22.7 h6358 t0.78 caldera true, Strato 642425yr r33.0 h6087 t0.74 caldera true, Strato 12763yr r30.6 h8225 t0.79 caldera true
+W|7106|largest|on cones sea floor: -355 m at (535,344), -6843 > -7198 (never -18119); neighbours -4085 -6403 -8544 -4495 -9361 -5565 -7805 -9956 > -4160 -6532 -8881 -4620 -9399 -5333 -7605 -9965; Strato 6125yr r34.3 h11638 t0.30, Strato 5002yr r73.5 h33700 t0.54, Strato 4419yr r22.6 h5827 t0.41, Strato 230yr r28.4 h12051 t0.78
+W|7106|trace|(535,344) off: s8 in -22464, s8 out -6887, remap in -6887, remap out -6887, k7 in -6927, k7 out -6927, ice in -6843, ice out -6843, k8 in -6843, k8 out -6843, hold in -6843, hold out -6843
+W|7106|trace|(535,344) on: s8 in -22464, s8 out -6887, remap in -6887, remap out -6887, k7 in -6927, k7 out -17970, ice in -18241, ice out -18241, k8 in -18241, k8 out -7198, hold in -7198, hold out -7198
+W|7106|trace|(535,344) never: s8 in -22464, s8 out -17930, remap in -17930, remap out -17930, k7 in -17970, k7 out -17970, ice in -18119, ice out -18119, k8 in -18119, k8 out -18119, hold in -18119, hold out -18119
+W|7106|older|(535,344): Strato 642425yr r33.0 h6087 t0.51 caldera true, Strato 16106yr r14.0 h7857 t0.51 caldera true, Strato 12763yr r30.6 h8225 t0.38 caldera true
+W|9103|world|volcanic 800 km 1024x655, 0.78 km a cell, sea 0.836, 54501 m a unit, top 11634 m; stamped 60, late 18 (rule by the table true), supervolcano false; sea level equal true, marks equal true; all finite true, in 0..top true
+W|9103|summit|Cinder 6608yr (270,569) r 7.1 = 6 km h 4411 | planned -545 today -714 laid -50 finished -50 | ratio 0.09 | bare ground there -16472, finished foot -3176 | cells at 1 m 0 of 16
+W|9103|summit|Cinder 4800yr (501,317) r 4.2 = 3 km h 2645 | planned -14394 today -14449 laid -13585 finished -13585 | ratio 0.94 | bare ground there -15966, finished foot -15607 | cells at 1 m 0 of 7
+W|9103|summit|Cinder 3181yr (389,443) r 2.7 = 2 km h 1707 | planned -17567 today -17530 laid -17527 finished -17527 | ratio 1.00 | bare ground there -18106, finished foot -18192 | cells at 1 m 0 of 2
+W|9103|summit|Strato 3085yr (510,195) r 30.1 = 24 km h 5571 | planned -17700 today -17721 laid -17275 finished -17275 | ratio 0.98 | bare ground there -20621, finished foot -22361 | cells at 1 m 0 of 319
+W|9103|summit|Strato 2443yr (278,576) r 29.9 = 23 km h 8192 | planned 8543 today 8527 laid 8322 finished 8322 | ratio 0.97 | bare ground there -10468, finished foot -11486 | cells at 1 m 0 of 312
+W|9103|summit|Strato 2374yr (423,421) r 29.2 = 23 km h 11364 | planned 2631 today 2496 laid 2781 finished 2781 | ratio 1.06 | bare ground there -617, finished foot -18338 | cells at 1 m 1 of 299
+W|9103|summit|Cinder 2181yr (400,438) r 6.8 = 5 km h 4231 | planned -9987 today -8460 laid -9997 finished -8460 | ratio 0.85 | bare ground there -10412, finished foot -13837 | cells at 1 m 0 of 17
+W|9103|summit|Cinder 1228yr (276,580) r 8.0 = 6 km h 4979 | planned 7253 today 7182 laid 7902 finished 7902 | ratio 1.09 | bare ground there -10468, finished foot 1195 | cells at 1 m 0 of 22
+W|9103|summit|Strato 543yr (308,528) r 13.4 = 11 km h 12699 | planned 5752 today 5461 laid 8648 finished 8648 | ratio 1.50 | bare ground there 3331, finished foot 834 | cells at 1 m 0 of 60
+W|9103|summit|Strato 419yr (265,592) r 63.9 = 50 km h 29545 | planned 11630 today 11454 laid 10233 finished 10233 | ratio 0.88 | bare ground there -10468, finished foot -20646 | cells at 1 m 0 of 1426
+W|9103|summit|Cinder 274yr (421,414) r 4.3 = 3 km h 2694 | planned 209 today 94 laid 208 finished 208 | ratio 0.99 | bare ground there -6300, finished foot -2190 | cells at 1 m 0 of 6
+W|9103|summit|Cinder 200yr (502,326) r 3.3 = 3 km h 2060 | planned -2011 today -2118 laid -2100 finished -2100 | ratio 1.04 | bare ground there -8838, finished foot -5038 | cells at 1 m 0 of 4
+W|9103|summit|Cinder 191yr (347,477) r 5.5 = 4 km h 3409 | planned -2982 today -2934 laid -2884 finished -2884 | ratio 0.97 | bare ground there -4721, finished foot -4398 | cells at 1 m 0 of 10
+W|9103|summit|Strato 52yr (367,458) r 32.3 = 25 km h 8683 | planned 3524 today 3374 laid 3361 finished 3361 | ratio 0.95 | bare ground there -177, finished foot -17358 | cells at 1 m 1 of 364
+W|9103|summit|Cinder 46yr (416,421) r 4.9 = 4 km h 3068 | planned -123 today -217 laid 137 finished 137 | ratio -1.11 | bare ground there -6805, finished foot -1847 | cells at 1 m 0 of 8
+W|9103|summit|Cinder 23yr (487,30) r 3.1 = 2 km h 1949 | planned -23936 today -23973 laid -23938 finished -23938 | ratio 1.00 | bare ground there -24822, finished foot -25114 | cells at 1 m 0 of 4
+W|9103|summit|Cinder 20yr (542,180) r 6.7 = 5 km h 4196 | planned -19543 today -19734 laid -19686 finished -19686 | ratio 1.01 | bare ground there -21890, finished foot -24150 | cells at 1 m 0 of 17
+W|9103|summit|Strato 14yr (497,330) r 18.8 = 15 km h 15504 | planned 4445 today 4043 laid 4385 finished 4385 | ratio 0.99 | bare ground there -4513, finished foot -17202 | cells at 1 m 1 of 123
+W|9103|plate|off: at 1 m on cones 16 cells (9.8 km2), largest 2 cells (1.2 km2); level patch elsewhere on cones: largest 2 cells (1.2 km2) at 1858 m by (357,471)
+W|9103|plate|on: at 1 m on cones 7 cells (4.3 km2), largest 1 cells (0.6 km2); level patch elsewhere on cones: largest 2 cells (1.2 km2) at 3563 m by (319,523)
+W|9103|ground|k7 ground, elsewhere: off by p50 0.00 p99 0.00, most 0.0 m at (1023,654): -24454 for -24454; cells over 1 m 0, over 100 m 0 of 623883
+W|9103|ground|k7 ground, beside: off by p50 0.00 p99 0.00, most 0.0 m at (337,654): -23802 for -23802; cells over 1 m 0, over 100 m 0 of 23324
+W|9103|ground|k7 ground, on cones: off by p50 0.00 p99 0.00, most 0.0 m at (305,527): -4585 for -4585; cells over 1 m 0, over 100 m 0 of 23513
+W|9103|ground|ground before the late stamp, elsewhere: off by p50 0.00 p99 0.83, most 138.9 m at (142,623): -1788 for -1927; cells over 1 m 5528, over 100 m 8 of 623883
+W|9103|ground|ground before the late stamp, beside: off by p50 0.01 p99 2.44, most 16.6 m at (355,488): -6453 for -6469; cells over 1 m 1871, over 100 m 0 of 23324
+W|9103|ground|ground before the late stamp, on cones: off by p50 0.45 p99 50.59, most 261.4 m at (371,465): -8941 for -8680; cells over 1 m 9476, over 100 m 50 of 23513
+W|9103|rule|laid is off the bare thickness by 7277.80 m at most at (284,566); that thickness is off S8's own stamps, outside the craters, by 328 m at most at (283,584)
+W|9103|laying|cells lowered 0, touched off the discs 0; thickness on the outermost ring p50 3 p99 582, most 890 m at Some((343, 478)), bare there 556
+W|9103|fill|cells of cones 23513, filled over 1 m 16218, over 100 m 11569, over 1000 m 2220, most 7278 m
+W|9103|walls|new steps over 200 m the filling makes 128, worst 2001 m (ground 248, bare 979) at (284,565) height -2271; new pits over 50 m 8; steps over 1000 m on cones: today 8528, on 7766
+W|9103|front|all: 749 cells, over 500 m 398, over 1000 m 82; longest 46 cells = 36 km; the same pairs today step p50 159, on p50 526 m
+W|9103|front|on land: 58 cells, over 500 m 37, over 1000 m 16; longest 14 cells = 11 km; the same pairs today step p50 210, on p50 650 m
+W|9103|frontcell|(277,571) over (276,570): ground -16362 / -16608, bare -2274 / -2805, laid 1488 / -86, finished 1488 / -86, today -2219 / -2969; 64 degrees; Cinder 6608yr r7.1 h4411 t0.95, Strato 2443yr r29.9 h8192 t0.16, Cinder 1228yr r8.0 h4979 t1.12, Strato 419yr r63.9 h29545 t0.37
+W|9103|frontcell|(278,571) over (277,570): ground -16498 / -16551, bare -2688 / -3338, laid 1925 / 354, finished 1925 / 354, today -2644 / -3805; 64 degrees; Cinder 6608yr r7.1 h4411 t1.09, Strato 2443yr r29.9 h8192 t0.15, Cinder 1228yr r8.0 h4979 t1.15, Strato 419yr r63.9 h29545 t0.38
+W|9103|frontcell|(279,569) over (278,568): ground -16549 / -16324, bare -4938 / -5391, laid 42 / -1505, finished 42 / -1505, today -4927 / -5839; 63 degrees; Cinder 6608yr r7.1 h4411 t1.21, Strato 2443yr r29.9 h8192 t0.22, Cinder 1228yr r8.0 h4979 t1.42, Strato 419yr r63.9 h29545 t0.41
+W|9103|frontcell|(278,570) over (277,569): ground -16599 / -16307, bare -3779 / -4028, laid 771 / -772, finished 771 / -772, today -3907 / -4482; 63 degrees; Cinder 6608yr r7.1 h4411 t1.07, Strato 2443yr r29.9 h8192 t0.19, Cinder 1228yr r8.0 h4979 t1.27, Strato 419yr r63.9 h29545 t0.39
+W|9103|frontline|straight runs in it, cells: along a row 3, a column 4, the two diagonals 2 and 4; it spans x 276..281 y 569..574: Cinder 6608yr r7.1 h4411 t0.82, Strato 2443yr r29.9 h8192 t0.17, Cinder 1228yr r8.0 h4979 t1.11, Strato 419yr r63.9 h29545 t0.36
+W|9103|newwalls|on: finished land on cones with a step over 500 m, twice today's or more: 49 of 1496
+W|9103|cliff|land cells over a cliff the laying makes 357, all 4013, longest run 82 cells = 64 km; worst (363,460) -1569 over -3451 m, ground -9192 / -9428
+W|9103|newsteps|finished land steps over 500 m, twice today's: in the ground 31, in the thickness 18, in both together 0, in neither 0; worst 3224 m at (305,527), today 21, ground 1098, laid 3224
+W|9103|spike|land on cones over 300 m above all neighbours, no vent by: today 2, on 0, ground before the laying 0, planned 3; worst -
+W|9103|foot|the laying steps up at the foot by p50 2 p99 409, most 890 m at (343,478), cone of 5.5 cells; cones of 5 cells and more: most 890 m; S8's own stamps: most 725 m
+W|9103|notch|land on cones in a valley over 200 m deep: today 202, on 193, planned 220, ground 83; over 500: today 82, on 92, planned 111; over 1000: today 31, on 34, planned 37; on the middle flanks (0.3 to 0.8 of the radius, cones of 8 cells and more), of 785 land cells, over 200: today 125, on 120, planned 137; valleys new against today 53 cells, longest 22 cells = 17 km at Some((309, 523))
+W|9103|terrace|land over 50 m on cones: today 1260, on 1471; of it all but level: today 0, on 0
+W|9103|bays|sea that only the filling makes land 155 cells (95 km2), largest 32 cells (20 km2) at Some((254, 588)); sea in today's map 148
+W|9103|coast|finished land 36151 > 36355; land to sea 1 (off cones 0), sea to land 205 (off cones 0)
+W|9103|rivers|off: cells 2412, dry 0, climbing over 50 m 8: in a lake 6, on cones 0, on cones and no lake 0; most 1134 m; lake cells 34
+W|9103|climb|off: 150 m at (330,506) height 1661 > 1811, lake false, zone 0; in the ground before the laying 1661 > 1812, before the rivers 1661 > 1812, never 1661 > 1811; 
+W|9103|climb|off: 128 m at (664,614) height 1422 > 1550, lake false, zone 0; in the ground before the laying 1609 > 1551, before the rivers 1609 > 1551, never 1422 > 1550; 
+W|9103|through|off: rivers that come into a late cone's disc from outside 1, to within 0.6 of its radius 0, within 0.35 0; nearest 0.99 from (303,515) into the cone at (308,528) r 13
+W|9103|rivers|on: cells 2425, dry 0, climbing over 50 m 8: in a lake 6, on cones 0, on cones and no lake 0; most 1134 m; lake cells 34
+W|9103|climb|on: 150 m at (330,506) height 1661 > 1811, lake false, zone 0; in the ground before the laying 1661 > 1812, before the rivers 1661 > 1812, never 1661 > 1811; 
+W|9103|climb|on: 128 m at (664,614) height 1422 > 1550, lake false, zone 0; in the ground before the laying 1609 > 1551, before the rivers 1609 > 1551, never 1422 > 1550; 
+W|9103|through|on: rivers that come into a late cone's disc from outside 1, to within 0.6 of its radius 0, within 0.35 0; nearest 0.99 from (303,515) into the cone at (308,528) r 13
+W|9103|rivers|never: cells 2416, dry 0, climbing over 50 m 8: in a lake 6, on cones 0, on cones and no lake 0; most 1134 m; lake cells 29
+W|9103|climb|never: 150 m at (330,506) height 1661 > 1811, lake false, zone 0; in the ground before the laying 1661 > 1812, before the rivers 1661 > 1812, never 1661 > 1811; 
+W|9103|climb|never: 128 m at (664,614) height 1422 > 1550, lake false, zone 0; in the ground before the laying 1609 > 1551, before the rivers 1609 > 1551, never 1422 > 1550; 
+W|9103|through|never: rivers that come into a late cone's disc from outside 1, to within 0.6 of its radius 0, within 0.35 0; nearest 0.99 from (303,515) into the cone at (308,528) r 13
+W|9103|towns|off: 26, people 63970, in water 0, on late cones 1, within 9 km of a late vent 0
+W|9103|conetown|off: (298,544) people 116 at 28 m, vent 14.2 km off, step to a neighbour 1302 m in 0.78 km; Strato 2443yr r29.9 h8192 t1.24, Strato 543yr r13.4 h12699 t1.36, Strato 419yr r63.9 h29545 t0.90
+W|9103|towns|on: 25, people 107774, in water 0, on late cones 1, within 9 km of a late vent 0
+W|9103|conetown|on: (296,543) people 120 at 7 m, vent 14.5 km off, step to a neighbour 1714 m in 0.78 km; Strato 2443yr r29.9 h8192 t1.24, Strato 543yr r13.4 h12699 t1.38, Strato 419yr r63.9 h29545 t0.90
+W|9103|largest|elsewhere land: -487 m at (626,619), 2236 > 1749 (never 1748); neighbours 1469 2006 2863 1620 3096 1890 2366 3170 > 1158 1672 2863 1548 3096 1810 2001 3170; 
+W|9103|trace|(626,619) off: s8 in 2967, s8 out 2967, remap in 2967, remap out 2967, k7 in 2967, k7 out 2967, ice in 2589, ice out 2589, k8 in 2589, k8 out 2589, hold in 2589, hold out 2589
+W|9103|trace|(626,619) on: s8 in 2967, s8 out 2967, remap in 2967, remap out 2967, k7 in 2967, k7 out 2967, ice in 2589, ice out 2589, k8 in 2589, k8 out 2589, hold in 2589, hold out 2589
+W|9103|trace|(626,619) never: s8 in 2967, s8 out 2967, remap in 2967, remap out 2967, k7 in 2967, k7 out 2967, ice in 2589, ice out 2589, k8 in 2589, k8 out 2589, hold in 2589, hold out 2589
+W|9103|largest|beside land: +54 m at (321,528), 3297 > 3351 (never 3351); neighbours 4397 3565 3400 4108 2557 3409 2308 1529 > 4480 3575 3406 4101 2565 3416 2250 1526; Strato 543yr r13.4 h12699 t1.00, Strato 419yr r63.9 h29545 t1.32
+W|9103|trace|(321,528) off: s8 in -11335, s8 out 3178, remap in 3178, remap out 3178, k7 in 3629, k7 out 3629, ice in 3297, ice out 3297, k8 in 3297, k8 out 3297, hold in 3297, hold out 3297
+W|9103|trace|(321,528) on: s8 in -11335, s8 out 3178, remap in 3178, remap out 3178, k7 in 3629, k7 out 3629, ice in 3350, ice out 3351, k8 in 3351, k8 out 3351, hold in 3351, hold out 3351
+W|9103|trace|(321,528) never: s8 in -11335, s8 out 3178, remap in 3178, remap out 3178, k7 in 3629, k7 out 3629, ice in 3351, ice out 3351, k8 in 3351, k8 out 3351, hold in 3351, hold out 3351
+W|9103|older|(321,528): Strato 592315yr r78.6 h31977 t0.59 caldera true, Strato 665337yr r33.4 h7496 t0.56 caldera true, Strato 659445yr r68.3 h27953 t0.31 caldera true
+W|9103|largest|beside land: -58 m at (321,529), 2308 > 2250 (never 2250); neighbours 4108 3297 2557 3409 1529 3416 1690 1516 > 4101 3351 2565 3416 1526 3450 1687 1513; Strato 543yr r13.4 h12699 t1.00, Strato 419yr r63.9 h29545 t1.31
+W|9103|trace|(321,529) off: s8 in -11397, s8 out 1059, remap in 1059, remap out 1059, k7 in 2269, k7 out 2269, ice in 2307, ice out 2308, k8 in 2308, k8 out 2308, hold in 2308, hold out 2308
+W|9103|trace|(321,529) on: s8 in -11397, s8 out 1059, remap in 1059, remap out 1059, k7 in 2269, k7 out 2269, ice in 2249, ice out 2250, k8 in 2250, k8 out 2250, hold in 2250, hold out 2250
+W|9103|trace|(321,529) never: s8 in -11397, s8 out 1059, remap in 1059, remap out 1059, k7 in 2269, k7 out 2269, ice in 2249, ice out 2250, k8 in 2250, k8 out 2250, hold in 2250, hold out 2250
+W|9103|older|(321,529): Strato 592315yr r78.6 h31977 t0.60 caldera true, Strato 665337yr r33.4 h7496 t0.56 caldera true, Strato 659445yr r68.3 h27953 t0.31 caldera true
+W|9103|largest|beside sea floor: +470 m at (394,482), -22494 > -22025 (never -22026); neighbours -21221 -21932 -22246 -21550 -22752 -22882 -23173 -23513 > -21223 -21912 -22262 -21551 -22766 -22883 -23174 -23515; Strato 52yr r32.3 h8683 t1.11
+W|9103|trace|(394,482) off: s8 in -22957, s8 out -22059, remap in -22059, remap out -22059, k7 in -22059, k7 out -22059, ice in -22494, ice out -22494, k8 in -22494, k8 out -22494, hold in -22494, hold out -22494
+W|9103|trace|(394,482) on: s8 in -22957, s8 out -22059, remap in -22059, remap out -22059, k7 in -22059, k7 out -22059, ice in -22025, ice out -22025, k8 in -22025, k8 out -22025, hold in -22025, hold out -22025
+W|9103|trace|(394,482) never: s8 in -22957, s8 out -22059, remap in -22059, remap out -22059, k7 in -22059, k7 out -22059, ice in -22026, ice out -22026, k8 in -22026, k8 out -22026, hold in -22026, hold out -22026
+W|9103|older|(394,482): Strato 592315yr r78.6 h31977 t0.65 caldera true
+W|9103|largest|beside sea floor: -291 m at (404,444), -13546 > -13837 (never -13838); neighbours -12964 -13203 -12645 -14212 -13685 -15034 -14606 -14165 > -13156 -13140 -12705 -14393 -13294 -15038 -14492 -13901; Strato 2374yr r29.2 h11364 t1.04, Cinder 2181yr r6.8 h4231 t1.07, Strato 52yr r32.3 h8683 t1.21
+W|9103|trace|(404,444) off: s8 in -20684, s8 out -13949, remap in -13949, remap out -13949, k7 in -13588, k7 out -13588, ice in -13546, ice out -13546, k8 in -13546, k8 out -13546, hold in -13546, hold out -13546
+W|9103|trace|(404,444) on: s8 in -20684, s8 out -13949, remap in -13949, remap out -13949, k7 in -13588, k7 out -13588, ice in -13837, ice out -13837, k8 in -13837, k8 out -13837, hold in -13837, hold out -13837
+W|9103|trace|(404,444) never: s8 in -20684, s8 out -13949, remap in -13949, remap out -13949, k7 in -13588, k7 out -13588, ice in -13838, ice out -13838, k8 in -13838, k8 out -13838, hold in -13838, hold out -13838
+W|9103|older|(404,444): Strato 592315yr r78.6 h31977 t0.95 caldera true, Strato 507008yr r38.3 h14523 t0.91 caldera true, Strato 421251yr r37.2 h15469 t0.28 caldera true
+W|9103|largest|on cones land: +8447 m at (308,528), -153 > 8294 (never -206); neighbours -204 -171 500 -199 829 -183 466 1627 > 6309 7265 7536 7611 8258 8064 8648 8315; Strato 543yr r13.4 h12699 t0.05, Strato 419yr r63.9 h29545 t1.20
+W|9103|trace|(308,528) off: s8 in -11742, s8 out 23424, remap in 11513, remap out 11513, k7 in -539, k7 out -539, ice in -430, ice out -429, k8 in -429, k8 out -429, hold in -429, hold out -153
+W|9103|trace|(308,528) on: s8 in -11742, s8 out 23424, remap in 11513, remap out 11513, k7 in -539, k7 out -1954, ice in -1849, ice out -1848, k8 in -1848, k8 out 8294, hold in 8294, hold out 8294
+W|9103|trace|(308,528) never: s8 in -11742, s8 out 12696, remap in 10098, remap out 10098, k7 in -1954, k7 out -1954, ice in -1848, ice out -1848, k8 in -1848, k8 out -1848, hold in -1848, hold out -206
+W|9103|older|(308,528): Strato 592315yr r78.6 h31977 t0.68 caldera true, Strato 665337yr r33.4 h7496 t0.18 caldera true, Strato 659445yr r68.3 h27953 t0.13 caldera true
+W|9103|largest|on cones land: -1448 m at (264,590), 11454 > 10006 (never -15895); neighbours 10273 10835 11055 10761 11082 11013 10136 9339 > 9223 9627 9871 9578 10000 9785 9542 9163; Strato 2443yr r29.9 h8192 t0.68, Strato 419yr r63.9 h29545 t0.03
+W|9103|trace|(264,590) off: s8 in -17130, s8 out -11405, remap in -11405, remap out -11405, k7 in 11626, k7 out 11626, ice in 11457, ice out 11454, k8 in 11454, k8 out 11454, hold in 11454, hold out 11454
+W|9103|trace|(264,590) on: s8 in -17130, s8 out -11405, remap in -11405, remap out -11405, k7 in 11626, k7 out -15897, ice in -15900, ice out -15900, k8 in -15900, k8 out 10006, hold in 10006, hold out 10006
+W|9103|trace|(264,590) never: s8 in -17130, s8 out -15882, remap in -15882, remap out -15882, k7 in -15897, k7 out -15897, ice in -15895, ice out -15895, k8 in -15895, k8 out -15895, hold in -15895, hold out -15895
+W|9103|older|(264,590): Strato 542484yr r30.8 h5554 t0.47 caldera true
+W|9103|largest|on cones sea floor: +7256 m at (284,566), -8586 > -1331 (never -15992); neighbours -9108 -9383 -9629 -8400 -8826 -7799 -7731 -7992 > -1982 -2271 -3140 -1344 -2279 -762 -1661 -1979; Strato 2443yr r29.9 h8192 t0.37, Strato 419yr r63.9 h29545 t0.50
+W|9103|trace|(284,566) off: s8 in -16311, s8 out -8619, remap in -8619, remap out -8619, k7 in -8651, k7 out -8651, ice in -8587, ice out -8586, k8 in -8586, k8 out -8586, hold in -8586, hold out -8586
+W|9103|trace|(284,566) on: s8 in -16311, s8 out -8619, remap in -8619, remap out -8619, k7 in -8651, k7 out -16233, ice in -16192, ice out -16192, k8 in -16192, k8 out -1331, hold in -1331, hold out -1331
+W|9103|trace|(284,566) never: s8 in -16311, s8 out -16191, remap in -16191, remap out -16191, k7 in -16233, k7 out -16233, ice in -16197, ice out -16197, k8 in -16197, k8 out -16197, hold in -15992, hold out -15992
+W|9103|older|(284,566): Strato 542484yr r30.8 h5554 t0.61 caldera true, Strato 659445yr r68.3 h27953 t0.64 caldera true
+W|9103|largest|on cones sea floor: -388 m at (348,477), -4934 > -5322 (never -6455); neighbours -4674 -4410 -3286 -5579 -4203 -6023 -5453 -5078 > -4761 -4416 -3235 -5675 -4205 -6130 -5431 -4801; Cinder 191yr r5.5 h3409 t0.17, Strato 52yr r32.3 h8683 t0.84
+W|9103|trace|(348,477) off: s8 in -17828, s8 out -5607, remap in -5607, remap out -5607, k7 in -5600, k7 out -5600, ice in -4934, ice out -4934, k8 in -4934, k8 out -4934, hold in -4934, hold out -4934
+W|9103|trace|(348,477) on: s8 in -17828, s8 out -5607, remap in -5607, remap out -5607, k7 in -5600, k7 out -6640, ice in -6448, ice out -6448, k8 in -6448, k8 out -5322, hold in -5322, hold out -5322
+W|9103|trace|(348,477) never: s8 in -17828, s8 out -6647, remap in -6647, remap out -6647, k7 in -6640, k7 out -6640, ice in -6455, ice out -6455, k8 in -6455, k8 out -6455, hold in -6455, hold out -6455
+W|9103|older|(348,477): Strato 592315yr r78.6 h31977 t0.15 caldera true, Strato 510431yr r20.2 h13981 t0.96 caldera true
+W|9109|world|archipelago 500 km 1024x655, 0.49 km a cell, sea 0.730, 33019 m a unit, top 11607 m; stamped 30, late 13 (rule by the table true), supervolcano false; sea level equal true, marks equal true; all finite true, in 0..top true
+W|9109|summit|Cinder 8176yr (534,400) r 2.9 = 1 km h 1124 | planned -4344 today -2791 laid -4098 finished -2791 | ratio 0.64 | bare ground there -5965, finished foot -3788 | cells at 1 m 0 of 3
+W|9109|summit|Strato 6856yr (371,300) r 48.3 = 24 km h 4487 | planned -5277 today -5274 laid -5291 finished -5291 | ratio 1.00 | bare ground there -8192, finished foot -12611 | cells at 1 m 0 of 814
+W|9109|summit|Cinder 4561yr (908,458) r 3.2 = 2 km h 1240 | planned -7614 today -7660 laid -7604 finished -7604 | ratio 1.00 | bare ground there -13398, finished foot -7847 | cells at 1 m 0 of 3
+W|9109|summit|Strato 3065yr (913,461) r 31.4 = 15 km h 8978 | planned -5680 today -4901 laid -5488 finished -4901 | ratio 0.86 | bare ground there -10100, finished foot -17447 | cells at 1 m 0 of 345
+W|9109|summit|Strato 1933yr (1018,358) r 26.2 = 13 km h 9919 | planned 1190 today 1033 laid 1255 finished 1255 | ratio 1.05 | bare ground there -7232, finished foot -10832 | cells at 1 m 1 of 210
+W|9109|summit|Cinder 1100yr (919,455) r 8.4 = 4 km h 3224 | planned -7434 today -5243 laid -7300 finished -5243 | ratio 0.71 | bare ground there -10477, finished foot -8680 | cells at 1 m 0 of 24
+W|9109|summit|Strato 971yr (608,462) r 21.2 = 10 km h 4804 | planned -1296 today -1320 laid -1310 finished -1310 | ratio 1.01 | bare ground there -5143, finished foot -8865 | cells at 1 m 0 of 156
+W|9109|summit|Strato 831yr (518,387) r 51.3 = 25 km h 9438 | planned 3406 today 3349 laid 3518 finished 3518 | ratio 1.03 | bare ground there -253, finished foot -15353 | cells at 1 m 3 of 917
+W|9109|summit|Cinder 474yr (527,395) r 4.1 = 2 km h 1574 | planned -2857 today -238 laid -1200 finished -202 | ratio 0.07 | bare ground there -877, finished foot -228 | cells at 1 m 0 of 6
+W|9109|summit|Cinder 345yr (607,467) r 3.1 = 2 km h 1187 | planned -5390 today -5469 laid -4593 finished -4593 | ratio 0.85 | bare ground there -8399, finished foot -5351 | cells at 1 m 0 of 4
+W|9109|summit|Cinder 182yr (215,31) r 4.7 = 2 km h 1812 | planned -7504 today -7533 laid -7550 finished -7550 | ratio 1.01 | bare ground there -8383, finished foot -8406 | cells at 1 m 0 of 7
+W|9109|summit|Cinder 144yr (505,381) r 6.1 = 3 km h 2367 | planned -2145 today -2240 laid -2175 finished -2175 | ratio 1.01 | bare ground there -8029, finished foot -6034 | cells at 1 m 0 of 13
+W|9109|summit|Cinder 14yr (775,439) r 7.8 = 4 km h 3012 | planned -9692 today -9736 laid -9751 finished -9751 | ratio 1.01 | bare ground there -11051, finished foot -12019 | cells at 1 m 0 of 22
+W|9109|plate|off: at 1 m on cones 25 cells (6.0 km2), largest 8 cells (1.9 km2); level patch elsewhere on cones: largest 2 cells (0.5 km2) at 3 m by (1000,342)
+W|9109|plate|on: at 1 m on cones 23 cells (5.5 km2), largest 15 cells (3.6 km2); level patch elsewhere on cones: largest 3 cells (0.7 km2) at 3 m by (997,343)
+W|9109|ground|k7 ground, elsewhere: off by p50 0.00 p99 0.00, most 0.0 m at (1023,654): -22863 for -22863; cells over 1 m 0, over 100 m 0 of 621996
+W|9109|ground|k7 ground, beside: off by p50 0.00 p99 0.00, most 0.0 m at (922,507): -22993 for -22993; cells over 1 m 0, over 100 m 0 of 26958
+W|9109|ground|k7 ground, on cones: off by p50 0.00 p99 0.00, most 0.0 m at (513,376): -8937 for -8937; cells over 1 m 0, over 100 m 0 of 21766
+W|9109|ground|ground before the late stamp, elsewhere: off by p50 0.00 p99 0.03, most 19.9 m at (944,388): -6977 for -6997; cells over 1 m 93, over 100 m 0 of 621996
+W|9109|ground|ground before the late stamp, beside: off by p50 0.00 p99 0.19, most 24.3 m at (987,349): -1752 for -1776; cells over 1 m 39, over 100 m 0 of 26958
+W|9109|ground|ground before the late stamp, on cones: off by p50 0.00 p99 19.98, most 89.0 m at (524,381): -6988 for -7077; cells over 1 m 2982, over 100 m 0 of 21766
+W|9109|rule|laid is off the bare thickness by 3069.52 m at most at (527,402); that thickness is off S8's own stamps, outside the craters, by 65 m at most at (918,469)
+W|9109|laying|cells lowered 0, touched off the discs 0; thickness on the outermost ring p50 1 p99 335, most 441 m at Some((775, 432)), bare there 221
+W|9109|fill|cells of cones 21766, filled over 1 m 11350, over 100 m 5113, over 1000 m 317, most 3070 m
+W|9109|walls|new steps over 200 m the filling makes 36, worst 1198 m (ground 476, bare 446) at (526,393) height -483; new pits over 50 m 3; steps over 1000 m on cones: today 1461, on 1358
+W|9109|front|all: 161 cells, over 500 m 46, over 1000 m 0; longest 23 cells = 11 km; the same pairs today step p50 131, on p50 407 m
+W|9109|front|on land: 11 cells, over 500 m 6, over 1000 m 0; longest 7 cells = 3 km; the same pairs today step p50 5, on p50 491 m
+W|9109|frontcell|(521,392) over (520,393): ground -7335 / -7159, bare -549 / -582, laid 900 / 89, finished 900 / 89, today -167 / -173; 59 degrees; Strato 831yr r51.3 h9438 t0.12
+W|9109|frontcell|(522,392) over (521,393): ground -8097 / -7939, bare -1531 / -1509, laid 681 / -57, finished 681 / -57, today -211 / -210; 57 degrees; Strato 831yr r51.3 h9438 t0.13, Cinder 474yr r4.1 h1574 t1.37
+W|9109|frontcell|(520,391) over (519,392): ground -5994 / -5980, bare 1338 / 1082, laid 1853 / 1177, finished 1853 / 1177, today 1210 / 957; 54 degrees; Strato 831yr r51.3 h9438 t0.09
+W|9109|frontcell|(523,392) over (522,393): ground -8546 / -8665, bare -2228 / -2418, laid 432 / -240, finished 432 / -136, today -227 / -231; 54 degrees; Strato 831yr r51.3 h9438 t0.14, Cinder 474yr r4.1 h1574 t1.17
+W|9109|frontline|straight runs in it, cells: along a row 3, a column 2, the two diagonals 3 and 2; it spans x 520..523 y 390..392: Strato 831yr r51.3 h9438 t0.11
+W|9109|newwalls|on: finished land on cones with a step over 500 m, twice today's or more: 15 of 467
+W|9109|cliff|land cells over a cliff the laying makes 32, all 1136, longest run 14 cells = 7 km; worst (1011,350) -5242 over -6000 m, ground -9834 / -9801
+W|9109|newsteps|finished land steps over 500 m, twice today's: in the ground 13, in the thickness 2, in both together 0, in neither 0; worst 960 m at (523,392), today 62, ground 1151, laid 960
+W|9109|spike|land on cones over 300 m above all neighbours, no vent by: today 0, on 0, ground before the laying 0, planned 0; worst -
+W|9109|foot|the laying steps up at the foot by p50 0 p99 266, most 441 m at (775,432), cone of 7.8 cells; cones of 5 cells and more: most 441 m; S8's own stamps: most 427 m
+W|9109|notch|land on cones in a valley over 200 m deep: today 17, on 19, planned 17, ground 0; over 500: today 0, on 2, planned 2; over 1000: today 0, on 0, planned 0; on the middle flanks (0.3 to 0.8 of the radius, cones of 8 cells and more), of 114 land cells, over 200: today 0, on 0, planned 0; valleys new against today 8 cells, longest 4 cells = 2 km at Some((527, 386))
+W|9109|terrace|land over 50 m on cones: today 381, on 433; of it all but level: today 15, on 12
+W|9109|bays|sea that only the filling makes land 41 cells (10 km2), largest 17 cells (4 km2) at Some((523, 390)); sea in today's map 38
+W|9109|coast|finished land 102030 > 102068; land to sea 0 (off cones 0), sea to land 38 (off cones 0)
+W|9109|rivers|off: cells 4270, dry 0, climbing over 50 m 0: in a lake 0, on cones 0, on cones and no lake 0; most 0 m; lake cells 588
+W|9109|through|off: rivers that come into a late cone's disc from outside 6, to within 0.6 of its radius 0, within 0.35 0; nearest 0.83 from (1003,336) into the cone at (1018,358) r 26
+W|9109|rivers|on: cells 4283, dry 0, climbing over 50 m 0: in a lake 0, on cones 0, on cones and no lake 0; most 0 m; lake cells 590
+W|9109|through|on: rivers that come into a late cone's disc from outside 5, to within 0.6 of its radius 0, within 0.35 0; nearest 0.94 from (1015,331) into the cone at (1018,358) r 26
+W|9109|rivers|never: cells 4281, dry 0, climbing over 50 m 0: in a lake 0, on cones 0, on cones and no lake 0; most 0 m; lake cells 588
+W|9109|through|never: rivers that come into a late cone's disc from outside 4, to within 0.6 of its radius 0, within 0.35 0; nearest 0.60 from (1015,331) into the cone at (1018,358) r 26
+W|9109|towns|off: 44, people 122233, in water 0, on late cones 1, within 9 km of a late vent 0
+W|9109|conetown|off: (995,345) people 144 at 1 m, vent 12.7 km off, step to a neighbour 2385 m in 0.49 km; Strato 1933yr r26.2 h9919 t1.00
+W|9109|towns|on: 42, people 139687, in water 0, on late cones 1, within 9 km of a late vent 0
+W|9109|conetown|on: (996,344) people 21491 at 3 m, vent 12.6 km off, step to a neighbour 2 m in 0.49 km; Strato 1933yr r26.2 h9919 t0.98
+W|9109|largest|elsewhere land: -75 m at (691,303), 117 > 43 (never 43); neighbours 142 140 165 61 152 1 1 76 > 135 125 152 44 94 1 1 28; 
+W|9109|trace|(691,303) off: s8 in 111, s8 out 111, remap in 111, remap out 111, k7 in 111, k7 out 111, ice in 117, ice out 117, k8 in 117, k8 out 117, hold in 117, hold out 117
+W|9109|trace|(691,303) on: s8 in 111, s8 out 111, remap in 111, remap out 111, k7 in 111, k7 out 111, ice in 117, ice out 117, k8 in 117, k8 out 117, hold in 117, hold out 117
+W|9109|trace|(691,303) never: s8 in 111, s8 out 111, remap in 111, remap out 111, k7 in 111, k7 out 111, ice in 117, ice out 117, k8 in 117, k8 out 117, hold in 117, hold out 117
+W|9109|largest|beside land: +54 m at (997,341), 98 > 152 (never 189); neighbours 193 199 193 89 165 24 50 71 > 191 190 191 86 185 9 29 140; Strato 1933yr r26.2 h9919 t1.02
+W|9109|trace|(997,341) off: s8 in 145, s8 out 145, remap in 145, remap out 145, k7 in 145, k7 out 145, ice in 193, ice out 194, k8 in 194, k8 out 194, hold in 194, hold out 194
+W|9109|trace|(997,341) on: s8 in 145, s8 out 145, remap in 145, remap out 145, k7 in 145, k7 out 145, ice in 194, ice out 194, k8 in 194, k8 out 194, hold in 194, hold out 194
+W|9109|trace|(997,341) never: s8 in 145, s8 out 145, remap in 145, remap out 145, k7 in 145, k7 out 145, ice in 194, ice out 194, k8 in 194, k8 out 194, hold in 194, hold out 194
+W|9109|largest|beside land: -123 m at (993,342), 182 > 59 (never 144); neighbours 197 191 184 188 81 184 119 22 > 196 164 90 161 20 93 21 3; Strato 1933yr r26.2 h9919 t1.12
+W|9109|trace|(993,342) off: s8 in 130, s8 out 130, remap in 130, remap out 130, k7 in 130, k7 out 130, ice in 182, ice out 182, k8 in 182, k8 out 182, hold in 182, hold out 182
+W|9109|trace|(993,342) on: s8 in 130, s8 out 130, remap in 130, remap out 130, k7 in 130, k7 out 130, ice in 181, ice out 181, k8 in 181, k8 out 181, hold in 181, hold out 181
+W|9109|trace|(993,342) never: s8 in 130, s8 out 130, remap in 130, remap out 130, k7 in 130, k7 out 130, ice in 181, ice out 181, k8 in 181, k8 out 181, hold in 181, hold out 181
+W|9109|largest|beside sea floor: +367 m at (783,436), -12386 > -12019 (never -12019); neighbours -11701 -11270 -11003 -12027 -12141 -13685 -13815 -13831 > -11511 -11270 -11003 -12218 -12107 -13684 -13815 -13767; Cinder 14yr r7.8 h3012 t1.14
+W|9109|trace|(783,436) off: s8 in -12050, s8 out -12050, remap in -12050, remap out -12050, k7 in -12050, k7 out -12050, ice in -12386, ice out -12386, k8 in -12386, k8 out -12386, hold in -12386, hold out -12386
+W|9109|trace|(783,436) on: s8 in -12050, s8 out -12050, remap in -12050, remap out -12050, k7 in -12050, k7 out -12050, ice in -12019, ice out -12019, k8 in -12019, k8 out -12019, hold in -12019, hold out -12019
+W|9109|trace|(783,436) never: s8 in -12050, s8 out -12050, remap in -12050, remap out -12050, k7 in -12050, k7 out -12050, ice in -12019, ice out -12019, k8 in -12019, k8 out -12019, hold in -12019, hold out -12019
+W|9109|largest|beside sea floor: -191 m at (782,436), -12027 > -12218 (never -12218); neighbours -11469 -11701 -11270 -12340 -12386 -12589 -13685 -13815 > -11397 -11511 -11270 -11778 -12019 -12477 -13684 -13815; Cinder 14yr r7.8 h3012 t1.02
+W|9109|trace|(782,436) off: s8 in -12057, s8 out -12057, remap in -12057, remap out -12057, k7 in -12057, k7 out -12057, ice in -12027, ice out -12027, k8 in -12027, k8 out -12027, hold in -12027, hold out -12027
+W|9109|trace|(782,436) on: s8 in -12057, s8 out -12057, remap in -12057, remap out -12057, k7 in -12057, k7 out -12057, ice in -12218, ice out -12218, k8 in -12218, k8 out -12218, hold in -12218, hold out -12218
+W|9109|trace|(782,436) never: s8 in -12057, s8 out -12057, remap in -12057, remap out -12057, k7 in -12057, k7 out -12057, ice in -12218, ice out -12218, k8 in -12218, k8 out -12218, hold in -12218, hold out -12218
+W|9109|largest|on cones land: +1557 m at (522,391), -165 > 1392 (never -2777); neighbours 1309 365 30 318 -202 -167 -211 -227 > 2195 1894 1571 1649 1106 900 681 432; Strato 831yr r51.3 h9438 t0.11
+W|9109|trace|(522,391) off: s8 in -12212, s8 out 4094, remap in 4094, remap out 4094, k7 in -419, k7 out -419, ice in -487, ice out -487, k8 in -487, k8 out -487, hold in -487, hold out -165
+W|9109|trace|(522,391) on: s8 in -12212, s8 out 4094, remap in 4094, remap out 4094, k7 in -419, k7 out -7290, ice in -7395, ice out -7395, k8 in -7395, k8 out 1392, hold in 1392, hold out 1392
+W|9109|trace|(522,391) never: s8 in -12212, s8 out -2777, remap in -2777, remap out -2777, k7 in -7290, k7 out -7290, ice in -7344, ice out -7344, k8 in -7344, k8 out -7344, hold in -7344, hold out -2777
+W|9109|older|(522,391): Cinder 615096yr r6.5 h1593 t0.96 caldera false, Strato 65156yr r39.1 h5581 t0.16 caldera true, Strato 28118yr r42.2 h9804 t0.18 caldera true
+W|9109|largest|on cones land: -651 m at (1012,343), 727 > 76 (never 1); neighbours 832 885 958 705 172 -1438 -1694 -1882 > 770 719 823 177 1 -1890 -1844 -2255; Strato 1933yr r26.2 h9919 t0.60
+W|9109|trace|(1012,343) off: s8 in 46, s8 out 1056, remap in 1056, remap out 1056, k7 in 1056, k7 out 1056, ice in 731, ice out 727, k8 in 727, k8 out 727, hold in 727, hold out 727
+W|9109|trace|(1012,343) on: s8 in 46, s8 out 1056, remap in 1056, remap out 1056, k7 in 1056, k7 out 46, ice in -933, ice out -933, k8 in -933, k8 out 76, hold in 76, hold out 76
+W|9109|trace|(1012,343) never: s8 in 46, s8 out 46, remap in 46, remap out 46, k7 in 46, k7 out 46, ice in -934, ice out -934, k8 in -934, k8 out -934, hold in -934, hold out 1
+W|9109|largest|on cones sea floor: +2271 m at (1016,349), -6113 > -3841 (never -9532); neighbours -6409 -6301 -6173 -6329 -5961 -5893 -5597 -5234 > -4405 -4289 -4226 -4155 -3764 -3724 -3530 -3261; Strato 1933yr r26.2 h9919 t0.34
+W|9109|trace|(1016,349) off: s8 in -9578, s8 out -6153, remap in -6153, remap out -6153, k7 in -6153, k7 out -6153, ice in -6113, ice out -6113, k8 in -6113, k8 out -6113, hold in -6113, hold out -6113
+W|9109|trace|(1016,349) on: s8 in -9578, s8 out -6153, remap in -6153, remap out -6153, k7 in -6153, k7 out -9578, ice in -9530, ice out -9530, k8 in -9530, k8 out -3841, hold in -3841, hold out -3841
+W|9109|trace|(1016,349) never: s8 in -9578, s8 out -9578, remap in -9578, remap out -9578, k7 in -9578, k7 out -9578, ice in -9532, ice out -9532, k8 in -9532, k8 out -9532, hold in -9532, hold out -9532
+W|9109|largest|on cones sea floor: -657 m at (998,346), -2142 > -2799 (never -2802); neighbours 1 42 1 -2463 -4654 -4423 -4585 -5942 > 1 1 1 -2191 -3410 -4535 -4948 -5381; Strato 1933yr r26.2 h9919 t0.88
+W|9109|trace|(998,346) off: s8 in -2183, s8 out -2194, remap in -2194, remap out -2194, k7 in -2194, k7 out -2194, ice in -2142, ice out -2142, k8 in -2142, k8 out -2142, hold in -2142, hold out -2142
+W|9109|trace|(998,346) on: s8 in -2183, s8 out -2194, remap in -2194, remap out -2194, k7 in -2194, k7 out -2183, ice in -2799, ice out -2799, k8 in -2799, k8 out -2799, hold in -2799, hold out -2799
+W|9109|trace|(998,346) never: s8 in -2183, s8 out -2183, remap in -2183, remap out -2183, k7 in -2183, k7 out -2183, ice in -2802, ice out -2802, k8 in -2802, k8 out -2802, hold in -2802, hold out -2802
+W|9601|world|volcanic 350 km 1024x655, 0.34 km a cell, sea 0.672, 27370 m a unit, top 11672 m; stamped 53, late 16 (rule by the table true), supervolcano false; sea level equal true, marks equal true; all finite true, in 0..top true
+W|9601|summit|Cinder 9555yr (259,275) r 6.3 = 2 km h 1749 | planned -3615 today -2632 laid -3589 finished -2632 | ratio 0.73 | bare ground there -3480, finished foot -4028 | cells at 1 m 0 of 14
+W|9601|summit|Cinder 3958yr (804,203) r 6.4 = 2 km h 1767 | planned 504 today 277 laid 651 finished 651 | ratio 1.29 | bare ground there -233, finished foot -216 | cells at 1 m 0 of 14
+W|9601|summit|Cinder 2815yr (1020,67) r 8.5 = 3 km h 2361 | planned -7160 today -7179 laid -7075 finished -7075 | ratio 0.99 | bare ground there -8239, finished foot -8507 | cells at 1 m 0 of 25
+W|9601|summit|Cinder 2285yr (797,203) r 9.3 = 3 km h 2581 | planned 1063 today 905 laid 1326 finished 1326 | ratio 1.25 | bare ground there -234, finished foot -207 | cells at 1 m 0 of 30
+W|9601|summit|Strato 1949yr (663,242) r 40.0 = 14 km h 8210 | planned 669 today 601 laid 640 finished 640 | ratio 0.96 | bare ground there -5594, finished foot -8617 | cells at 1 m 0 of 561
+W|9601|summit|Cinder 1704yr (800,207) r 5.5 = 2 km h 1525 | planned 1308 today 1218 laid 1392 finished 1392 | ratio 1.06 | bare ground there -229, finished foot -211 | cells at 1 m 0 of 12
+W|9601|summit|Strato 1606yr (455,237) r 78.6 = 27 km h 6421 | planned 11279 today 11279 laid 10956 finished 10956 | ratio 0.97 | bare ground there 8567, finished foot -9298 | cells at 1 m 0 of 2153
+W|9601|summit|Cinder 682yr (676,237) r 5.5 = 2 km h 1508 | planned -2811 today -2826 laid -2640 finished -2640 | ratio 0.94 | bare ground there -6050, finished foot -4335 | cells at 1 m 0 of 9
+W|9601|summit|Cinder 498yr (954,96) r 6.1 = 2 km h 1683 | planned -4620 today -2962 laid -4629 finished -2962 | ratio 0.64 | bare ground there -3786, finished foot -5508 | cells at 1 m 0 of 14
+W|9601|summit|Cinder 429yr (799,207) r 6.8 = 2 km h 1873 | planned 1308 today 1218 laid 1495 finished 1495 | ratio 1.14 | bare ground there -229, finished foot -216 | cells at 1 m 0 of 15
+W|9601|summit|Cinder 263yr (594,245) r 2.8 = 1 km h 774 | planned -8128 today -8133 laid -8127 finished -8127 | ratio 1.00 | bare ground there -8493, finished foot -8573 | cells at 1 m 0 of 2
+W|9601|summit|Cinder 228yr (744,231) r 4.5 = 2 km h 1236 | planned -4692 today -4709 laid -4661 finished -4661 | ratio 0.99 | bare ground there -5348, finished foot -5148 | cells at 1 m 0 of 8
+W|9601|summit|Strato 162yr (137,308) r 50.9 = 17 km h 2760 | planned 3326 today 3264 laid 3269 finished 3269 | ratio 0.98 | bare ground there 1937, finished foot -8878 | cells at 1 m 0 of 904
+W|9601|summit|Cinder 46yr (664,240) r 3.9 = 1 km h 1079 | planned 417 today 321 laid 424 finished 424 | ratio 1.02 | bare ground there -6774, finished foot -850 | cells at 1 m 0 of 6
+W|9601|summit|Cinder 25yr (1012,71) r 3.7 = 1 km h 1018 | planned -7638 today -7641 laid -7661 finished -7661 | ratio 1.00 | bare ground there -7972, finished foot -8072 | cells at 1 m 0 of 4
+W|9601|summit|Cinder 14yr (797,209) r 3.8 = 1 km h 1044 | planned 310 today 183 laid 514 finished 514 | ratio 1.66 | bare ground there -359, finished foot -175 | cells at 1 m 0 of 4
+W|9601|plate|off: at 1 m on cones 58 cells (6.8 km2), largest 9 cells (1.1 km2); level patch elsewhere on cones: largest 15 cells (1.8 km2) at 3 m by (502,188)
+W|9601|plate|on: at 1 m on cones 38 cells (4.4 km2), largest 8 cells (0.9 km2); level patch elsewhere on cones: largest 4 cells (0.5 km2) at 10318 m by (454,237)
+W|9601|ground|k7 ground, elsewhere: off by p50 0.00 p99 0.00, most 0.0 m at (1023,654): -15472 for -15472; cells over 1 m 0, over 100 m 0 of 595662
+W|9601|ground|k7 ground, beside: off by p50 0.00 p99 0.00, most 0.0 m at (142,384): -11711 for -11711; cells over 1 m 0, over 100 m 0 of 41638
+W|9601|ground|k7 ground, on cones: off by p50 0.00 p99 0.00, most 0.0 m at (133,317): -1342 for -1342; cells over 1 m 0, over 100 m 0 of 33420
+W|9601|ground|ground before the late stamp, elsewhere: off by p50 0.00 p99 0.37, most 26.6 m at (61,326): -815 for -842; cells over 1 m 2174, over 100 m 0 of 595662
+W|9601|ground|ground before the late stamp, beside: off by p50 0.00 p99 3.13, most 50.4 m at (85,325): -1242 for -1292; cells over 1 m 1441, over 100 m 0 of 41638
+W|9601|ground|ground before the late stamp, on cones: off by p50 0.22 p99 24.31, most 203.8 m at (801,202): -2838 for -3041; cells over 1 m 7506, over 100 m 27 of 33420
+W|9601|rule|laid is off the bare thickness by 3849.62 m at most at (459,249); that thickness is off S8's own stamps, outside the craters, by 58 m at most at (652,236)
+W|9601|laying|cells lowered 0, touched off the discs 0; thickness on the outermost ring p50 0 p99 347, most 839 m at Some((795, 211)), bare there 520
+W|9601|fill|cells of cones 33420, filled over 1 m 22059, over 100 m 11408, over 1000 m 1703, most 3850 m
+W|9601|walls|new steps over 200 m the filling makes 120, worst 1201 m (ground 307, bare 414) at (466,247) height 3567; new pits over 50 m 2; steps over 1000 m on cones: today 2169, on 1712
+W|9601|front|all: 641 cells, over 500 m 166, over 1000 m 20; longest 61 cells = 21 km; the same pairs today step p50 89, on p50 375 m
+W|9601|front|on land: 346 cells, over 500 m 114, over 1000 m 20; longest 61 cells = 21 km; the same pairs today step p50 111, on p50 408 m
+W|9601|frontcell|(465,246) over (466,247): ground -1269 / -1455, bare 2679 / 2265, laid 4768 / 3567, finished 4768 / 3567, today 2686 / 2273; 74 degrees; Strato 1606yr r78.6 h6421 t0.17
+W|9601|frontcell|(462,249) over (463,250): ground -2156 / -2261, bare 1741 / 1422, laid 4718 / 3530, finished 4718 / 3530, today 1580 / 1406; 74 degrees; Strato 1606yr r78.6 h6421 t0.18
+W|9601|frontcell|(461,250) over (462,251): ground -1697 / -1480, bare 2145 / 2149, laid 4662 / 3476, finished 4662 / 3476, today 1978 / 2100; 74 degrees; Strato 1606yr r78.6 h6421 t0.18
+W|9601|frontcell|(460,251) over (461,252): ground -1125 / -1045, bare 2637 / 2511, laid 4583 / 3403, finished 4583 / 3380, today 2632 / 2488; 74 degrees; Strato 1606yr r78.6 h6421 t0.19
+W|9601|frontline|straight runs in it, cells: along a row 8, a column 5, the two diagonals 4 and 10; it spans x 454..468 y 245..255: Strato 1606yr r78.6 h6421 t0.16
+W|9601|newwalls|on: finished land on cones with a step over 500 m, twice today's or more: 100 of 10062
+W|9601|cliff|land cells over a cliff the laying makes 1283, all 2822, longest run 204 cells = 70 km; worst (440,231) 7755 over 6660 m, ground 2635 / 2632
+W|9601|newsteps|finished land steps over 500 m, twice today's: in the ground 41, in the thickness 1, in both together 0, in neither 58; worst 1506 m at (475,242), today 699, ground 778, laid 596
+W|9601|spike|land on cones over 300 m above all neighbours, no vent by: today 0, on 0, ground before the laying 0, planned 0; worst -
+W|9601|foot|the laying steps up at the foot by p50 0 p99 285, most 839 m at (795,211), cone of 3.8 cells; cones of 5 cells and more: most 497 m; S8's own stamps: most 559 m
+W|9601|notch|land on cones in a valley over 200 m deep: today 1138, on 461, planned 1164, ground 970; over 500: today 341, on 109, planned 329; over 1000: today 47, on 24, planned 49; on the middle flanks (0.3 to 0.8 of the radius, cones of 8 cells and more), of 6026 land cells, over 200: today 622, on 321, planned 633; valleys new against today 187 cells, longest 13 cells = 4 km at Some((415, 244))
+W|9601|terrace|land over 50 m on cones: today 9368, on 9798; of it all but level: today 0, on 0
+W|9601|bays|sea that only the filling makes land 292 cells (34 km2), largest 49 cells (6 km2) at Some((435, 214)); sea in today's map 257
+W|9601|coast|finished land 33756 > 34068; land to sea 5 (off cones 0), sea to land 317 (off cones 0)
+W|9601|rivers|off: cells 2043, dry 0, climbing over 50 m 18: in a lake 16, on cones 18, on cones and no lake 2; most 322 m; lake cells 495
+W|9601|climb|off: 192 m at (417,243) height 912 > 1104, lake true, zone 2; in the ground before the laying -62 > 8, before the rivers 2393 > 2590, never -90 > -9; Strato 1606yr r78.6 h6421 t0.49
+W|9601|climb|off: 70 m at (418,244) height 1104 > 1174, lake true, zone 2; in the ground before the laying 8 > 187, before the rivers 2590 > 2929, never -9 > 189; Strato 1606yr r78.6 h6421 t0.47
+W|9601|climb|off: 265 m at (419,244) height 1174 > 1439, lake true, zone 2; in the ground before the laying 187 > 460, before the rivers 2929 > 3286, never 189 > 460; Strato 1606yr r78.6 h6421 t0.46
+W|9601|climb|off: 100 m at (422,247) height 1446 > 1546, lake true, zone 2; in the ground before the laying 616 > 547, before the rivers 3596 > 3335, never 616 > 547; Strato 1606yr r78.6 h6421 t0.43
+W|9601|climb|off: 102 m at (421,248) height 1546 > 1648, lake true, zone 2; in the ground before the laying 547 > 622, before the rivers 3335 > 3196, never 547 > 621; Strato 1606yr r78.6 h6421 t0.45
+W|9601|climb|off: 109 m at (424,248) height 1264 > 1374, lake true, zone 2; in the ground before the laying 244 > 185, before the rivers 3415 > 3177, never 245 > 185; Strato 1606yr r78.6 h6421 t0.41
+W|9601|climb|off: 119 m at (423,249) height 1374 > 1493, lake true, zone 2; in the ground before the laying 185 > 274, before the rivers 3177 > 3208, never 185 > 274; Strato 1606yr r78.6 h6421 t0.43
+W|9601|climb|off: 82 m at (420,251) height 1510 > 1592, lake true, zone 2; in the ground before the laying 234 > 271, before the rivers 2691 > 2567, never 233 > 271; Strato 1606yr r78.6 h6421 t0.47
+W|9601|climb|off: 151 m at (421,251) height 1359 > 1510, lake true, zone 2; in the ground before the laying 109 > 234, before the rivers 2713 > 2691, never 109 > 233; Strato 1606yr r78.6 h6421 t0.46
+W|9601|climb|off: 88 m at (424,251) height 1364 > 1451, lake true, zone 2; in the ground before the laying 93 > 134, before the rivers 3072 > 2920, never 80 > 134; Strato 1606yr r78.6 h6421 t0.43
+W|9601|climb|off: 99 m at (427,251) height 1386 > 1485, lake true, zone 2; in the ground before the laying -200 > -37, before the rivers 3206 > 3239, never -135 > -37; Strato 1606yr r78.6 h6421 t0.39
+W|9601|climb|off: 140 m at (418,252) height 1914 > 2055, lake true, zone 2; in the ground before the laying 488 > 682, before the rivers 2652 > 2642, never 487 > 682; Strato 1606yr r78.6 h6421 t0.50
+W|9601|climb|off: 322 m at (419,252) height 1592 > 1914, lake true, zone 2; in the ground before the laying 271 > 488, before the rivers 2567 > 2652, never 271 > 487; Strato 1606yr r78.6 h6421 t0.49
+W|9601|climb|off: 260 m at (420,252) height 1332 > 1592, lake true, zone 2; in the ground before the laying 30 > 271, before the rivers 2464 > 2567, never 13 > 271; Strato 1606yr r78.6 h6421 t0.48
+W|9601|climb|off: 129 m at (421,252) height 1203 > 1332, lake true, zone 2; in the ground before the laying -57 > 30, before the rivers 2495 > 2464, never -70 > 13; Strato 1606yr r78.6 h6421 t0.47
+W|9601|climb|off: 91 m at (417,253) height 2055 > 2146, lake false, zone 2; in the ground before the laying 682 > 921, before the rivers 2642 > 2692, never 682 > 921; Strato 1606yr r78.6 h6421 t0.52
+W|9601|climb|off: 245 m at (443,264) height 805 > 1050, lake false, zone 2; in the ground before the laying -484 > -667, before the rivers 1368 > 1350, never -450 > -668; Strato 1606yr r78.6 h6421 t0.37
+W|9601|climb|off: 64 m at (132,302) height 242 > 306, lake true, zone 2; in the ground before the laying -1151 > -1210, before the rivers 1770 > 1700, never -217 > -217; Strato 162yr r50.9 h2760 t0.15
+W|9601|through|off: rivers that come into a late cone's disc from outside 0, to within 0.6 of its radius 0, within 0.35 0; nearest 9.00 from (0,0) into the cone at (736,221) r 79
+W|9601|rivers|on: cells 2195, dry 0, climbing over 50 m 15: in a lake 14, on cones 15, on cones and no lake 1; most 288 m; lake cells 132
+W|9601|climb|on: 95 m at (422,240) height 4305 > 4401, lake false, zone 2; in the ground before the laying 1117 > 1454, before the rivers 4486 > 4470, never 1117 > 1454; Strato 1606yr r78.6 h6421 t0.42
+W|9601|climb|on: 62 m at (415,243) height 1782 > 1844, lake true, zone 2; in the ground before the laying -355 > -255, before the rivers 1782 > 1844, never -159 > -142; Strato 1606yr r78.6 h6421 t0.51
+W|9601|climb|on: 288 m at (415,244) height 1844 > 2132, lake true, zone 2; in the ground before the laying -255 > -90, before the rivers 1844 > 2132, never -142 > -90; Strato 1606yr r78.6 h6421 t0.51
+W|9601|climb|on: 203 m at (416,244) height 1930 > 2132, lake true, zone 2; in the ground before the laying -347 > -90, before the rivers 1930 > 2132, never -158 > -90; Strato 1606yr r78.6 h6421 t0.50
+W|9601|climb|on: 273 m at (416,245) height 2132 > 2405, lake true, zone 2; in the ground before the laying -90 > 221, before the rivers 2132 > 2405, never -90 > 222; Strato 1606yr r78.6 h6421 t0.50
+W|9601|climb|on: 249 m at (416,246) height 2405 > 2654, lake true, zone 2; in the ground before the laying 221 > 510, before the rivers 2405 > 2654, never 222 > 510; Strato 1606yr r78.6 h6421 t0.50
+W|9601|climb|on: 168 m at (416,247) height 2654 > 2821, lake true, zone 2; in the ground before the laying 510 > 720, before the rivers 2654 > 2821, never 510 > 720; Strato 1606yr r78.6 h6421 t0.51
+W|9601|climb|on: 85 m at (419,252) height 2567 > 2652, lake true, zone 2; in the ground before the laying 271 > 488, before the rivers 2567 > 2652, never 271 > 487; Strato 1606yr r78.6 h6421 t0.49
+W|9601|climb|on: 103 m at (420,252) height 2464 > 2567, lake true, zone 2; in the ground before the laying 30 > 271, before the rivers 2464 > 2567, never 13 > 271; Strato 1606yr r78.6 h6421 t0.48
+W|9601|climb|on: 77 m at (416,253) height 2615 > 2692, lake true, zone 2; in the ground before the laying 767 > 921, before the rivers 2615 > 2692, never 766 > 921; Strato 1606yr r78.6 h6421 t0.53
+W|9601|climb|on: 67 m at (139,319) height 1013 > 1080, lake true, zone 2; in the ground before the laying -1801 > -1764, before the rivers 1013 > 1080, never -231 > -230; Strato 162yr r50.9 h2760 t0.22
+W|9601|climb|on: 137 m at (136,320) height 1182 > 1319, lake true, zone 2; in the ground before the laying -1491 > -1145, before the rivers 1182 > 1319, never -223 > -211; Strato 162yr r50.9 h2760 t0.24
+W|9601|climb|on: 71 m at (137,320) height 1110 > 1182, lake true, zone 2; in the ground before the laying -1571 > -1491, before the rivers 1110 > 1182, never -225 > -223; Strato 162yr r50.9 h2760 t0.24
+W|9601|climb|on: 134 m at (135,321) height 1319 > 1453, lake true, zone 2; in the ground before the laying -1145 > -842, before the rivers 1319 > 1453, never -211 > -198; Strato 162yr r50.9 h2760 t0.26
+W|9601|climb|on: 145 m at (128,324) height 546 > 692, lake true, zone 2; in the ground before the laying -1134 > -822, before the rivers 546 > 692, never -210 > -195; Strato 162yr r50.9 h2760 t0.36
+W|9601|through|on: rivers that come into a late cone's disc from outside 0, to within 0.6 of its radius 0, within 0.35 0; nearest 9.00 from (0,0) into the cone at (736,221) r 79
+W|9601|rivers|never: cells 1932, dry 0, climbing over 50 m 6: in a lake 3, on cones 6, on cones and no lake 3; most 391 m; lake cells 350
+W|9601|climb|never: 73 m at (465,220) height 3966 > 4039, lake false, zone 2; in the ground before the laying 4335 > 4239, before the rivers 7789 > 8217, never 3966 > 4039; Strato 1606yr r78.6 h6421 t0.26
+W|9601|climb|never: 100 m at (427,231) height 619 > 719, lake false, zone 2; in the ground before the laying 618 > 728, before the rivers 4783 > 4642, never 619 > 719; Strato 1606yr r78.6 h6421 t0.36
+W|9601|climb|never: 391 m at (431,240) height 874 > 1265, lake true, zone 2; in the ground before the laying 872 > 1347, before the rivers 5521 > 5377, never 874 > 1265; Strato 1606yr r78.6 h6421 t0.30
+W|9601|climb|never: 154 m at (432,240) height 720 > 874, lake true, zone 2; in the ground before the laying 719 > 872, before the rivers 5637 > 5521, never 720 > 874; Strato 1606yr r78.6 h6421 t0.29
+W|9601|climb|never: 89 m at (433,240) height 631 > 720, lake true, zone 2; in the ground before the laying 630 > 719, before the rivers 5762 > 5637, never 631 > 720; Strato 1606yr r78.6 h6421 t0.28
+W|9601|climb|never: 134 m at (450,248) height 1165 > 1299, lake false, zone 2; in the ground before the laying 1414 > 1402, before the rivers 7612 > 7984, never 1165 > 1299; Strato 1606yr r78.6 h6421 t0.15
+W|9601|through|never: rivers that come into a late cone's disc from outside 0, to within 0.6 of its radius 0, within 0.35 0; nearest 9.00 from (0,0) into the cone at (736,221) r 79
+W|9601|lake|lost: 266 cells at (415,234), kept 65; on cones 266; height off 1592, on 3067; late stamp laid 2680 m on them (middle); dry land in the other map 201
+W|9601|lake|lost: 100 cells at (136,312), kept 31; on cones 100; height off -146, on 1621; late stamp laid 3045 m on them (middle); dry land in the other map 69
+W|9601|lake|lost: 45 cells at (126,303), kept 0; on cones 45; height off 113, on 1410; late stamp laid 2568 m on them (middle); dry land in the other map 45
+W|9601|lake|lost: 45 cells at (126,316), kept 5; on cones 45; height off 33, on 933; late stamp laid 1909 m on them (middle); dry land in the other map 40
+W|9601|lake|lost: 4 cells at (448,207), kept 0; on cones 4; height off 3488, on 5122; late stamp laid 3499 m on them (middle); dry land in the other map 4
+W|9601|lake|new: 6 cells at (454,237), kept 0; on cones 6; height off 10346, on 10318; late stamp laid 4645 m on them (middle); dry land in the other map 6
+W|9601|towns|off: 16, people 100555, in water 0, on late cones 5, within 9 km of a late vent 1
+W|9601|conetown|off: (503,189) people 21315 at 3 m, vent 23.3 km off, step to a neighbour 12 m in 0.34 km; Strato 1606yr r78.6 h6421 t0.87
+W|9601|conetown|off: (439,180) people 178 at 36 m, vent 20.3 km off, step to a neighbour 69 m in 0.34 km; Strato 1606yr r78.6 h6421 t0.76
+W|9601|conetown|off: (410,261) people 15254 at 64 m, vent 17.3 km off, step to a neighbour 518 m in 0.34 km; Strato 1606yr r78.6 h6421 t0.64
+W|9601|conetown|off: (515,235) people 136 at 11 m, vent 20.6 km off, step to a neighbour 74 m in 0.34 km; Strato 1606yr r78.6 h6421 t0.77
+W|9601|conetown|off: (128,297) people 1650 at 626 m, vent 4.8 km off, step to a neighbour 431 m in 0.34 km; Strato 162yr r50.9 h2760 t0.28
+W|9601|towns|on: 17, people 142729, in water 0, on late cones 4, within 9 km of a late vent 1
+W|9601|conetown|on: (505,190) people 20847 at 13 m, vent 23.6 km off, step to a neighbour 29 m in 0.34 km; Strato 1606yr r78.6 h6421 t0.88
+W|9601|conetown|on: (462,168) people 6928 at 7 m, vent 23.8 km off, step to a neighbour 45 m in 0.34 km; Strato 1606yr r78.6 h6421 t0.89
+W|9601|conetown|on: (416,249) people 168 at 2856 m, vent 13.8 km off, step to a neighbour 62 m in 0.34 km; Strato 1606yr r78.6 h6421 t0.51
+W|9601|conetown|on: (153,316) people 1559 at 581 m, vent 6.2 km off, step to a neighbour 522 m in 0.34 km; Strato 162yr r50.9 h2760 t0.35
+W|9601|largest|elsewhere land: -253 m at (16,371), 644 > 390 (never 391); neighbours 1060 890 774 799 443 590 401 312 > 1060 775 623 726 318 469 331 276; 
+W|9601|trace|(16,371) off: s8 in 618, s8 out 618, remap in 618, remap out 618, k7 in 618, k7 out 618, ice in 644, ice out 644, k8 in 644, k8 out 644, hold in 644, hold out 644
+W|9601|trace|(16,371) on: s8 in 618, s8 out 618, remap in 618, remap out 618, k7 in 618, k7 out 618, ice in 644, ice out 644, k8 in 644, k8 out 644, hold in 644, hold out 644
+W|9601|trace|(16,371) never: s8 in 618, s8 out 618, remap in 618, remap out 618, k7 in 618, k7 out 618, ice in 644, ice out 644, k8 in 644, k8 out 644, hold in 644, hold out 644
+W|9601|largest|elsewhere sea floor: +170 m at (814,203), -1171 > -1001 (never -1000); neighbours -597 -908 -925 -681 -1177 -1014 -1248 -1433 > -597 -836 -927 -723 -1179 -870 -1250 -1435; 
+W|9601|trace|(814,203) off: s8 in -6893, s8 out -1073, remap in -1073, remap out -1073, k7 in -984, k7 out -984, ice in -1171, ice out -1171, k8 in -1171, k8 out -1171, hold in -1171, hold out -1171
+W|9601|trace|(814,203) on: s8 in -6893, s8 out -1073, remap in -1073, remap out -1073, k7 in -984, k7 out -984, ice in -1001, ice out -1001, k8 in -1001, k8 out -1001, hold in -1001, hold out -1001
+W|9601|trace|(814,203) never: s8 in -6893, s8 out -1073, remap in -1073, remap out -1073, k7 in -984, k7 out -984, ice in -1000, ice out -1000, k8 in -1000, k8 out -1000, hold in -1000, hold out -1000
+W|9601|older|(814,203): Strato 76519yr r58.3 h5023 t0.28 caldera true, Strato 12678yr r35.7 h2799 t0.26 caldera true, Strato 557063yr r60.4 h3078 t0.34 caldera true, Strato 34055yr r69.7 h7250 t0.14 caldera true, Strato 613440yr r55.1 h4297 t0.77 caldera true
+W|9601|largest|elsewhere sea floor: -64 m at (788,228), -6754 > -6819 (never -6819); neighbours -6349 -6407 -6365 -6650 -6665 -6967 -7045 -7027 > -6349 -6406 -6376 -6648 -6708 -6965 -7086 -7042; 
+W|9601|trace|(788,228) off: s8 in -10724, s8 out -6560, remap in -6560, remap out -6560, k7 in -6554, k7 out -6554, ice in -6754, ice out -6754, k8 in -6754, k8 out -6754, hold in -6754, hold out -6754
+W|9601|trace|(788,228) on: s8 in -10724, s8 out -6560, remap in -6560, remap out -6560, k7 in -6554, k7 out -6554, ice in -6819, ice out -6819, k8 in -6819, k8 out -6819, hold in -6819, hold out -6819
+W|9601|trace|(788,228) never: s8 in -10724, s8 out -6560, remap in -6560, remap out -6560, k7 in -6554, k7 out -6554, ice in -6819, ice out -6819, k8 in -6819, k8 out -6819, hold in -6819, hold out -6819
+W|9601|older|(788,228): Strato 693235yr r78.6 h9232 t0.66 caldera true, Strato 76519yr r58.3 h5023 t0.59 caldera true, Strato 12678yr r35.7 h2799 t0.95 caldera true, Strato 557063yr r60.4 h3078 t0.36 caldera true, Strato 34055yr r69.7 h7250 t0.40 caldera true
+W|9601|largest|beside land: -676 m at (90,335), 1309 > 633 (never 636); neighbours 588 723 1294 702 1550 1129 1162 994 > 519 608 728 503 961 624 1014 982; Strato 162yr r50.9 h2760 t1.06
+W|9601|trace|(90,335) off: s8 in 149, s8 out 1354, remap in 1354, remap out 1354, k7 in 1354, k7 out 1354, ice in 1311, ice out 1309, k8 in 1309, k8 out 1309, hold in 1309, hold out 1309
+W|9601|trace|(90,335) on: s8 in 149, s8 out 1354, remap in 1354, remap out 1354, k7 in 1354, k7 out 1354, ice in 1310, ice out 1309, k8 in 1309, k8 out 1309, hold in 1309, hold out 1309
+W|9601|trace|(90,335) never: s8 in 149, s8 out 1354, remap in 1354, remap out 1354, k7 in 1354, k7 out 1354, ice in 1302, ice out 1300, k8 in 1300, k8 out 1300, hold in 1300, hold out 1300
+W|9601|older|(90,335): Strato 645094yr r78.6 h14380 t0.63 caldera true
+W|9601|largest|beside sea floor: +144 m at (813,204), -1014 > -870 (never -867); neighbours -487 -681 -1171 -545 -1248 -699 -1116 -1382 > -487 -723 -1001 -546 -1250 -696 -1082 -1323; Cinder 3958yr r6.4 h1767 t1.46
+W|9601|trace|(813,204) off: s8 in -6675, s8 out -908, remap in -908, remap out -908, k7 in -847, k7 out -847, ice in -1014, ice out -1014, k8 in -1014, k8 out -1014, hold in -1014, hold out -1014
+W|9601|trace|(813,204) on: s8 in -6675, s8 out -908, remap in -908, remap out -908, k7 in -847, k7 out -847, ice in -870, ice out -870, k8 in -870, k8 out -870, hold in -870, hold out -870
+W|9601|trace|(813,204) never: s8 in -6675, s8 out -908, remap in -908, remap out -908, k7 in -847, k7 out -847, ice in -867, ice out -867, k8 in -867, k8 out -867, hold in -867, hold out -867
+W|9601|older|(813,204): Strato 693235yr r78.6 h9232 t1.00 caldera true, Strato 76519yr r58.3 h5023 t0.27 caldera true, Strato 12678yr r35.7 h2799 t0.25 caldera true, Strato 557063yr r60.4 h3078 t0.32 caldera true, Strato 34055yr r69.7 h7250 t0.12 caldera true, Strato 613440yr r55.1 h4297 t0.79 caldera true
+W|9601|largest|beside sea floor: -84 m at (681,206), -8434 > -8517 (never -8517); neighbours -8541 -8654 -8782 -8291 -8478 -8264 -8330 -8431 > -8568 -8674 -8782 -8325 -8479 -8262 -8330 -8486; Strato 1949yr r40.0 h8210 t1.01
+W|9601|trace|(681,206) off: s8 in -8519, s8 out -8343, remap in -8343, remap out -8343, k7 in -8343, k7 out -8343, ice in -8434, ice out -8434, k8 in -8434, k8 out -8434, hold in -8434, hold out -8434
+W|9601|trace|(681,206) on: s8 in -8519, s8 out -8343, remap in -8343, remap out -8343, k7 in -8343, k7 out -8343, ice in -8517, ice out -8517, k8 in -8517, k8 out -8517, hold in -8517, hold out -8517
+W|9601|trace|(681,206) never: s8 in -8519, s8 out -8343, remap in -8343, remap out -8343, k7 in -8343, k7 out -8343, ice in -8517, ice out -8517, k8 in -8517, k8 out -8517, hold in -8517, hold out -8517
+W|9601|older|(681,206): Strato 693235yr r78.6 h9232 t0.73 caldera true
+W|9601|largest|on cones land: +4064 m at (459,248), 2354 > 6418 (never -1526); neighbours 3653 3464 3380 2545 2197 2359 2223 2102 > 6918 6571 6493 6470 6210 6313 6126 5571; Strato 1606yr r78.6 h6421 t0.15
+W|9601|trace|(459,248) off: s8 in -6460, s8 out 2710, remap in 2710, remap out 2710, k7 in 2771, k7 out 2771, ice in 2687, ice out 2686, k8 in 2686, k8 out 2686, hold in 2686, hold out 2686
+W|9601|trace|(459,248) on: s8 in -6460, s8 out 2710, remap in 2710, remap out 2710, k7 in 2771, k7 out -1498, ice in -1541, ice out -1539, k8 in -1539, k8 out 6418, hold in 6418, hold out 6418
+W|9601|trace|(459,248) never: s8 in -6460, s8 out -1559, remap in -1559, remap out -1559, k7 in -1498, k7 out -1498, ice in -1527, ice out -1526, k8 in -1526, k8 out -1526, hold in -1526, hold out -1526
+W|9601|older|(459,248): Strato 527194yr r78.6 h14538 t0.45 caldera true, Strato 556241yr r56.2 h6700 t0.11 caldera true
+W|9601|largest|on cones land: -1347 m at (468,244), 5657 > 4310 (never 1909); neighbours 8372 8359 8216 5744 5489 3602 3412 3165 > 8518 8399 8258 5202 4980 3692 3334 2824; Strato 1606yr r78.6 h6421 t0.19
+W|9601|trace|(468,244) off: s8 in -2549, s8 out 5891, remap in 5891, remap out 5891, k7 in 5900, k7 out 5900, ice in 5663, ice out 5657, k8 in 5657, k8 out 5657, hold in 5657, hold out 5657
+W|9601|trace|(468,244) on: s8 in -2549, s8 out 5891, remap in 5891, remap out 5891, k7 in 5900, k7 out 2149, ice in 1922, ice out 1917, k8 in 1917, k8 out 5669, hold in 5669, hold out 5669
+W|9601|trace|(468,244) never: s8 in -2549, s8 out 2140, remap in 2140, remap out 2140, k7 in 2149, k7 out 2149, ice in 1914, ice out 1909, k8 in 1909, k8 out 1909, hold in 1909, hold out 1909
+W|9601|older|(468,244): Strato 527194yr r78.6 h14538 t0.56 caldera true, Strato 556241yr r56.2 h6700 t0.23 caldera true
+W|9601|largest|on cones sea floor: +1801 m at (434,216), -1947 > -147 (never -3755); neighbours -2717 -2269 -1386 -2137 -1065 -1499 -1404 -1075 > -1052 -535 421 -407 814 27 471 902; Strato 1606yr r78.6 h6421 t0.38
+W|9601|trace|(434,216) off: s8 in -8499, s8 out -2422, remap in -2422, remap out -2422, k7 in -2000, k7 out -2000, ice in -1949, ice out -1947, k8 in -1947, k8 out -1947, hold in -1947, hold out -1947
+W|9601|trace|(434,216) on: s8 in -8499, s8 out -2422, remap in -2422, remap out -2422, k7 in -2000, k7 out -3804, ice in -3756, ice out -3755, k8 in -3755, k8 out -147, hold in -147, hold out -147
+W|9601|trace|(434,216) never: s8 in -8499, s8 out -4226, remap in -4226, remap out -4226, k7 in -3804, k7 out -3804, ice in -3756, ice out -3755, k8 in -3755, k8 out -3755, hold in -3755, hold out -3755
+W|9601|older|(434,216): Strato 527194yr r78.6 h14538 t0.36 caldera true, Strato 600097yr r34.1 h4942 t0.85 caldera true, Strato 556241yr r56.2 h6700 t0.61 caldera true
+W|9601|largest|on cones sea floor: -373 m at (521,236), -1658 > -2031 (never -2047); neighbours -107 -355 -1280 -1323 -2915 -2891 -3500 -4058 > -367 -385 -1149 -1297 -2773 -2869 -3446 -4059; Strato 1606yr r78.6 h6421 t0.84
+W|9601|trace|(521,236) off: s8 in -1706, s8 out -1687, remap in -1687, remap out -1687, k7 in -1687, k7 out -1687, ice in -1658, ice out -1658, k8 in -1658, k8 out -1658, hold in -1658, hold out -1658
+W|9601|trace|(521,236) on: s8 in -1706, s8 out -1687, remap in -1687, remap out -1687, k7 in -1687, k7 out -1706, ice in -2050, ice out -2050, k8 in -2050, k8 out -2031, hold in -2031, hold out -2031
+W|9601|trace|(521,236) never: s8 in -1706, s8 out -1706, remap in -1706, remap out -1706, k7 in -1706, k7 out -1706, ice in -2047, ice out -2047, k8 in -2047, k8 out -2047, hold in -2047, hold out -2047
+W|9608|world|archipelago 900 km 256x164, 3.52 km a cell, sea 0.702, 29898 m a unit, top 11602 m; stamped 13, late 7 (rule by the table true), supervolcano false; sea level equal true, marks equal true; all finite true, in 0..top true
+W|9608|summit|Strato 9306yr (114,119) r 4.7 = 16 km h 6832 | planned 3651 today 3219 laid 3509 finished 3509 | ratio 0.96 | bare ground there -2918, finished foot -4870 | cells at 1 m 0 of 8
+W|9608|summit|Strato 8305yr (98,51) r 8.0 = 28 km h 4748 | planned 6886 today 6600 laid 6676 finished 6676 | ratio 0.97 | bare ground there 2612, finished foot -417 | cells at 1 m 0 of 22
+W|9608|summit|Strato 1644yr (115,118) r 6.4 = 22 km h 3729 | planned 3651 today 3219 laid 3509 finished 3509 | ratio 0.96 | bare ground there -3781, finished foot -6561 | cells at 1 m 0 of 15
+W|9608|summit|Strato 548yr (124,98) r 6.7 = 23 km h 5560 | planned -4508 today -4585 laid -4456 finished -4456 | ratio 0.99 | bare ground there -8853, finished foot -9469 | cells at 1 m 0 of 16
+W|9608|summit|Strato 34yr (93,19) r 19.7 = 69 km h 13805 | planned 10313 today 10298 laid 10617 finished 10617 | ratio 1.03 | bare ground there 3293, finished foot -5509 | cells at 1 m 0 of 134
+W|9608|summit|Strato 15yr (109,143) r 3.6 = 13 km h 7813 | planned -6514 today -6695 laid -6413 finished -6413 | ratio 0.98 | bare ground there -12017, finished foot -11834 | cells at 1 m 0 of 4
+W|9608|summit|Strato 12yr (93,51) r 5.6 = 20 km h 8771 | planned 10197 today 9933 laid 10171 finished 10171 | ratio 1.00 | bare ground there 4527, finished foot -65 | cells at 1 m 0 of 13
+W|9608|plate|off: at 1 m on cones 15 cells (185.4 km2), largest 2 cells (24.7 km2); level patch elsewhere on cones: largest 2 cells (24.7 km2) at 8282 m by (89,19)
+W|9608|plate|on: at 1 m on cones 10 cells (123.6 km2), largest 2 cells (24.7 km2); level patch elsewhere on cones: largest 3 cells (37.1 km2) at 450 m by (79,32)
+W|9608|ground|k7 ground, elsewhere: off by p50 0.00 p99 0.00, most 0.0 m at (255,163): -9190 for -9190; cells over 1 m 0, over 100 m 0 of 38540
+W|9608|ground|k7 ground, beside: off by p50 0.00 p99 0.00, most 0.0 m at (112,148): -12870 for -12870; cells over 1 m 0, over 100 m 0 of 1691
+W|9608|ground|k7 ground, on cones: off by p50 0.00 p99 0.00, most 0.0 m at (94,18): -1688 for -1688; cells over 1 m 0, over 100 m 0 of 1753
+W|9608|ground|ground before the late stamp, elsewhere: off by p50 0.01 p99 2.33, most 36.4 m at (121,38): -4726 for -4763; cells over 1 m 1298, over 100 m 0 of 38540
+W|9608|ground|ground before the late stamp, beside: off by p50 0.73 p99 27.44, most 56.2 m at (116,23): -340 for -396; cells over 1 m 629, over 100 m 0 of 1691
+W|9608|ground|ground before the late stamp, on cones: off by p50 1.64 p99 71.02, most 204.8 m at (80,17): -570 for -365; cells over 1 m 1167, over 100 m 4 of 1753
+W|9608|rule|laid is off the bare thickness by 2961.77 m at most at (90,15); that thickness is off S8's own stamps, outside the craters, by 64 m at most at (84,3)
+W|9608|laying|cells lowered 0, touched off the discs 0; thickness on the outermost ring p50 5 p99 572, most 751 m at Some((111, 142)), bare there 690
+W|9608|fill|cells of cones 1753, filled over 1 m 941, over 100 m 625, over 1000 m 28, most 2962 m
+W|9608|walls|new steps over 200 m the filling makes 5, worst 592 m (ground 97, bare 289) at (84,6) height -5597; new pits over 50 m 1; steps over 1000 m on cones: today 1048, on 1029
+W|9608|front|all: 44 cells, over 500 m 29, over 1000 m 11; longest 6 cells = 21 km; the same pairs today step p50 266, on p50 531 m
+W|9608|front|on land: 18 cells, over 500 m 16, over 1000 m 9; longest 6 cells = 21 km; the same pairs today step p50 346, on p50 1286 m
+W|9608|frontcell|(90,14) over (90,13): ground -3997 / -4100, bare 1922 / 904, laid 4431 / 2257, finished 4431 / 2257, today 1616 / 796; 32 degrees; Strato 34yr r19.7 h13805 t0.28
+W|9608|frontcell|(89,15) over (88,15): ground -3326 / -3005, bare 2864 / 2419, laid 4703 / 2676, finished 4703 / 2676, today 2667 / 2284; 30 degrees; Strato 34yr r19.7 h13805 t0.27
+W|9608|frontcell|(91,14) over (91,13): ground -2706 / -2548, bare 3634 / 2764, laid 5826 / 3824, finished 5826 / 3824, today 3537 / 2411; 30 degrees; Strato 34yr r19.7 h13805 t0.26
+W|9608|frontcell|(93,13) over (92,12): ground -1548 / -1488, bare 3970 / 3018, laid 5003 / 3018, finished 5003 / 3018, today 3839 / 2795; 29 degrees; Strato 34yr r19.7 h13805 t0.30
+W|9608|frontline|straight runs in it, cells: along a row 3, a column 3, the two diagonals 2 and 2; it spans x 89..91 y 13..15: Strato 34yr r19.7 h13805 t0.27
+W|9608|newwalls|on: finished land on cones with a step over 500 m, twice today's or more: 0 of 631
+W|9608|cliff|land cells over a cliff the laying makes 144, all 381, longest run 40 cells = 141 km; worst (89,15) 4703 over 1136 m, ground -3326 / -3929
+W|9608|newsteps|finished land steps over 500 m, twice today's: in the ground 0, in the thickness 0, in both together 0, in neither 0; worst 0 m at (0,0), today 62, ground 62, laid 62
+W|9608|spike|land on cones over 300 m above all neighbours, no vent by: today 2, on 1, ground before the laying 1, planned 0; worst (91,47) 2999 among 589 2236 -113 1709 -191 2590 2208 1891
+W|9608|foot|the laying steps up at the foot by p50 3 p99 298, most 751 m at (111,142), cone of 3.6 cells; cones of 5 cells and more: most 275 m; S8's own stamps: most 690 m
+W|9608|notch|land on cones in a valley over 200 m deep: today 102, on 73, planned 98, ground 52; over 500: today 54, on 35, planned 57; over 1000: today 20, on 9, planned 19; on the middle flanks (0.3 to 0.8 of the radius, cones of 8 cells and more), of 347 land cells, over 200: today 65, on 47, planned 58; valleys new against today 11 cells, longest 3 cells = 11 km at Some((91, 30))
+W|9608|terrace|land over 50 m on cones: today 591, on 615; of it all but level: today 0, on 0
+W|9608|bays|sea that only the filling makes land 15 cells (185 km2), largest 4 cells (49 km2) at Some((98, 55)); sea in today's map 14
+W|9608|coast|finished land 6420 > 6435; land to sea 0 (off cones 0), sea to land 15 (off cones 0)
+W|9608|rivers|off: cells 1440, dry 0, climbing over 50 m 1: in a lake 0, on cones 1, on cones and no lake 1; most 60 m; lake cells 14
+W|9608|climb|off: 60 m at (75,19) height 195 > 255, lake false, zone 2; in the ground before the laying 364 > 238, before the rivers 406 > 247, never 362 > 237; Strato 34yr r19.7 h13805 t0.89
+W|9608|through|off: rivers that come into a late cone's disc from outside 3, to within 0.6 of its radius 0, within 0.35 0; nearest 0.99 from (113,17) into the cone at (93,19) r 20
+W|9608|rivers|on: cells 1435, dry 0, climbing over 50 m 0: in a lake 0, on cones 0, on cones and no lake 0; most 0 m; lake cells 12
+W|9608|through|on: rivers that come into a late cone's disc from outside 4, to within 0.6 of its radius 0, within 0.35 0; nearest 0.99 from (113,17) into the cone at (93,19) r 20
+W|9608|rivers|never: cells 1415, dry 0, climbing over 50 m 0: in a lake 0, on cones 0, on cones and no lake 0; most 0 m; lake cells 17
+W|9608|through|never: rivers that come into a late cone's disc from outside 4, to within 0.6 of its radius 0, within 0.35 0; nearest 0.99 from (113,17) into the cone at (93,19) r 20
+W|9608|towns|off: 17, people 123738, in water 0, on late cones 1, within 9 km of a late vent 0
+W|9608|conetown|off: (77,19) people 2320 at 437 m, vent 54.7 km off, step to a neighbour 562 m in 3.52 km; Strato 34yr r19.7 h13805 t0.79
+W|9608|towns|on: 19, people 126501, in water 0, on late cones 1, within 9 km of a late vent 0
+W|9608|conetown|on: (73,19) people 1835 at 155 m, vent 68.7 km off, step to a neighbour 1781 m in 3.52 km; Strato 34yr r19.7 h13805 t0.99
+W|9608|largest|elsewhere land: +752 m at (135,34), 1047 > 1799 (never 1803); neighbours 1237 1237 1047 2087 992 2142 1287 878 > 1238 1238 1047 2088 1047 2143 1658 942; 
+W|9608|trace|(135,34) off: s8 in 1866, s8 out 1866, remap in 1866, remap out 1866, k7 in 1866, k7 out 1866, ice in 1798, ice out 1798, k8 in 1798, k8 out 1798, hold in 1239, hold out 1239
+W|9608|trace|(135,34) on: s8 in 1866, s8 out 1866, remap in 1866, remap out 1866, k7 in 1866, k7 out 1866, ice in 1799, ice out 1799, k8 in 1799, k8 out 1799, hold in 1799, hold out 1799
+W|9608|trace|(135,34) never: s8 in 1866, s8 out 1866, remap in 1866, remap out 1866, k7 in 1866, k7 out 1866, ice in 1803, ice out 1803, k8 in 1803, k8 out 1803, hold in 1803, hold out 1803
+W|9608|largest|elsewhere land: -187 m at (122,8), 585 > 398 (never 399); neighbours 528 911 1489 399 877 852 1224 1546 > 527 911 1489 259 876 851 1223 1545; 
+W|9608|trace|(122,8) off: s8 in 541, s8 out 541, remap in 541, remap out 541, k7 in 541, k7 out 541, ice in 586, ice out 586, k8 in 586, k8 out 586, hold in 586, hold out 586
+W|9608|trace|(122,8) on: s8 in 541, s8 out 541, remap in 541, remap out 541, k7 in 541, k7 out 541, ice in 585, ice out 585, k8 in 585, k8 out 585, hold in 585, hold out 585
+W|9608|trace|(122,8) never: s8 in 541, s8 out 541, remap in 541, remap out 541, k7 in 541, k7 out 541, ice in 585, ice out 586, k8 in 586, k8 out 586, hold in 586, hold out 586
+W|9608|largest|elsewhere sea floor: +792 m at (77,48), -5373 > -4581 (never -4581); neighbours -7064 -6784 -6401 -5938 -4789 -4296 -3642 -3146 > -6875 -6484 -5974 -5312 -4046 -3729 -3500 -3047; 
+W|9608|trace|(77,48) off: s8 in -5365, s8 out -5365, remap in -5365, remap out -5365, k7 in -5365, k7 out -5365, ice in -5373, ice out -5373, k8 in -5373, k8 out -5373, hold in -5373, hold out -5373
+W|9608|trace|(77,48) on: s8 in -5365, s8 out -5365, remap in -5365, remap out -5365, k7 in -5365, k7 out -5365, ice in -4581, ice out -4581, k8 in -4581, k8 out -4581, hold in -4581, hold out -4581
+W|9608|trace|(77,48) never: s8 in -5365, s8 out -5365, remap in -5365, remap out -5365, k7 in -5365, k7 out -5365, ice in -4581, ice out -4581, k8 in -4581, k8 out -4581, hold in -4581, hold out -4581
+W|9608|largest|elsewhere sea floor: -656 m at (120,34), -2841 > -3497 (never -3486); neighbours -3386 -2658 -976 -4092 -2065 -5358 -3276 -2924 > -3309 -2658 -954 -3972 -2222 -5191 -3849 -2994; 
+W|9608|trace|(120,34) off: s8 in -3954, s8 out -3954, remap in -3954, remap out -3954, k7 in -3954, k7 out -3954, ice in -2842, ice out -2841, k8 in -2841, k8 out -2841, hold in -2841, hold out -2841
+W|9608|trace|(120,34) on: s8 in -3954, s8 out -3954, remap in -3954, remap out -3954, k7 in -3954, k7 out -3954, ice in -3497, ice out -3497, k8 in -3497, k8 out -3497, hold in -3497, hold out -3497
+W|9608|trace|(120,34) never: s8 in -3954, s8 out -3954, remap in -3954, remap out -3954, k7 in -3954, k7 out -3954, ice in -3486, ice out -3486, k8 in -3486, k8 out -3486, hold in -3486, hold out -3486
+W|9608|largest|beside land: -272 m at (118,13), 328 > 56 (never 57); neighbours 3 335 582 40 905 467 467 1299 > 3 332 580 36 902 463 325 1296; Strato 34yr r19.7 h13805 t1.33
+W|9608|trace|(118,13) off: s8 in 282, s8 out 282, remap in 282, remap out 282, k7 in 282, k7 out 282, ice in 328, ice out 329, k8 in 329, k8 out 329, hold in 329, hold out 329
+W|9608|trace|(118,13) on: s8 in 282, s8 out 282, remap in 282, remap out 282, k7 in 282, k7 out 282, ice in 325, ice out 326, k8 in 326, k8 out 326, hold in 326, hold out 326
+W|9608|trace|(118,13) never: s8 in 282, s8 out 282, remap in 282, remap out 282, k7 in 282, k7 out 282, ice in 326, ice out 326, k8 in 326, k8 out 326, hold in 326, hold out 326
+W|9608|largest|beside sea floor: +1540 m at (89,40), -5880 > -4340 (never -4367); neighbours -5281 -5192 -5250 -6117 -5764 -6230 -5867 -5542 > -4799 -4405 -3783 -5219 -5351 -4961 -5351 -5351; Strato 34yr r19.7 h13805 t1.09
+W|9608|trace|(89,40) off: s8 in -6628, s8 out -5755, remap in -5755, remap out -5755, k7 in -5741, k7 out -5741, ice in -5881, ice out -5880, k8 in -5880, k8 out -5880, hold in -5880, hold out -5880
+W|9608|trace|(89,40) on: s8 in -6628, s8 out -5755, remap in -5755, remap out -5755, k7 in -5741, k7 out -5741, ice in -4340, ice out -4340, k8 in -4340, k8 out -4340, hold in -4340, hold out -4340
+W|9608|trace|(89,40) never: s8 in -6628, s8 out -5755, remap in -5755, remap out -5755, k7 in -5741, k7 out -5741, ice in -4368, ice out -4367, k8 in -4367, k8 out -4367, hold in -4367, hold out -4367
+W|9608|older|(89,40): Strato 12750yr r12.4 h16896 t0.70 caldera true
+W|9608|largest|beside sea floor: -1384 m at (78,38), -4723 > -6107 (never -6108); neighbours -4152 -4880 -4995 -5683 -5458 -6477 -6154 -5327 > -5433 -4858 -4293 -6277 -5833 -6769 -6725 -6616; Strato 34yr r19.7 h13805 t1.22
+W|9608|trace|(78,38) off: s8 in -6275, s8 out -6275, remap in -6275, remap out -6275, k7 in -6275, k7 out -6275, ice in -4723, ice out -4723, k8 in -4723, k8 out -4723, hold in -4723, hold out -4723
+W|9608|trace|(78,38) on: s8 in -6275, s8 out -6275, remap in -6275, remap out -6275, k7 in -6275, k7 out -6275, ice in -6107, ice out -6107, k8 in -6107, k8 out -6107, hold in -6107, hold out -6107
+W|9608|trace|(78,38) never: s8 in -6275, s8 out -6275, remap in -6275, remap out -6275, k7 in -6275, k7 out -6275, ice in -6108, ice out -6108, k8 in -6108, k8 out -6108, hold in -6108, hold out -6108
+W|9608|largest|on cones land: +3242 m at (94,49), 920 > 4162 (never -194); neighbours -224 -242 -239 2525 1933 8384 7213 6622 > 24 -164 -180 3989 3420 9009 8082 6893; Strato 8305yr r8.0 h4748 t0.53, Strato 12yr r5.6 h8771 t0.48
+W|9608|trace|(94,49) off: s8 in -4236, s8 out 9383, remap in 9012, remap out 9012, k7 in 1429, k7 out 1429, ice in 920, ice out 921, k8 in 921, k8 out 921, hold in 921, hold out 921
+W|9608|trace|(94,49) on: s8 in -4236, s8 out 9383, remap in 9012, remap out 9012, k7 in 1429, k7 out -671, ice in -731, ice out -731, k8 in -731, k8 out 4162, hold in 4162, hold out 4162
+W|9608|trace|(94,49) never: s8 in -4236, s8 out 6922, remap in 6912, remap out 6912, k7 in -671, k7 out -671, ice in -733, ice out -733, k8 in -733, k8 out -733, hold in -733, hold out -194
+W|9608|older|(94,49): Strato 519930yr r11.8 h8905 t0.82 caldera true, Strato 12750yr r12.4 h16896 t0.15 caldera true
+W|9608|largest|on cones land: -1186 m at (97,13), 1504 > 317 (never -2438); neighbours 1658 122 -1133 3403 -0 4251 2328 1068 > 1728 188 -662 3525 317 4450 3036 2035; Strato 34yr r19.7 h13805 t0.37
+W|9608|trace|(97,13) off: s8 in -3313, s8 out 1726, remap in 1726, remap out 1726, k7 in 1745, k7 out 1745, ice in 1503, ice out 1504, k8 in 1504, k8 out 1504, hold in 1504, hold out 1504
+W|9608|trace|(97,13) on: s8 in -3313, s8 out 1726, remap in 1726, remap out 1726, k7 in 1745, k7 out -2345, ice in -2453, ice out -2453, k8 in -2453, k8 out 1989, hold in 1989, hold out 1989
+W|9608|trace|(97,13) never: s8 in -3313, s8 out -2363, remap in -2363, remap out -2363, k7 in -2345, k7 out -2345, ice in -2438, ice out -2438, k8 in -2438, k8 out -2438, hold in -2438, hold out -2438
+W|9608|older|(97,13): Strato 603624yr r6.4 h7958 t0.52 caldera true
+W|9608|largest|on cones sea floor: +1315 m at (99,30), -5853 > -4538 (never -6252); neighbours -4169 -4588 -4814 -5363 -5890 -5798 -6310 -6677 > -3396 -3956 -4432 -4071 -5060 -4851 -5545 -5931; Strato 34yr r19.7 h13805 t0.65
+W|9608|trace|(99,30) off: s8 in -6791, s8 out -5912, remap in -5912, remap out -5912, k7 in -5912, k7 out -5912, ice in -5854, ice out -5853, k8 in -5853, k8 out -5853, hold in -5853, hold out -5853
+W|9608|trace|(99,30) on: s8 in -6791, s8 out -5912, remap in -5912, remap out -5912, k7 in -5912, k7 out -6791, ice in -6251, ice out -6250, k8 in -6250, k8 out -4538, hold in -4538, hold out -4538
+W|9608|trace|(99,30) never: s8 in -6791, s8 out -6791, remap in -6791, remap out -6791, k7 in -6791, k7 out -6791, ice in -6252, ice out -6252, k8 in -6252, k8 out -6252, hold in -6252, hold out -6252
+W|9608|largest|on cones sea floor: -1276 m at (100,44), -4545 > -5822 (never -5846); neighbours -4811 -5905 -6909 -3542 -5525 -3220 -3515 -4183 > -5772 -6682 -7532 -4482 -6318 -3169 -4430 -5213; Strato 8305yr r8.0 h4748 t0.96, Strato 34yr r19.7 h13805 t1.33
+W|9608|trace|(100,44) off: s8 in -7812, s8 out -5880, remap in -5880, remap out -5880, k7 in -5875, k7 out -5875, ice in -4546, ice out -4545, k8 in -4545, k8 out -4545, hold in -4545, hold out -4545
+W|9608|trace|(100,44) on: s8 in -7812, s8 out -5880, remap in -5880, remap out -5880, k7 in -5875, k7 out -5887, ice in -5846, ice out -5846, k8 in -5846, k8 out -5822, hold in -5822, hold out -5822
+W|9608|trace|(100,44) never: s8 in -7812, s8 out -5892, remap in -5892, remap out -5892, k7 in -5887, k7 out -5887, ice in -5846, ice out -5846, k8 in -5846, k8 out -5846, hold in -5846, hold out -5846
+W|9608|older|(100,44): Strato 519930yr r11.8 h8905 t0.64 caldera true, Strato 12750yr r12.4 h16896 t0.56 caldera true
+W|9612|world|archipelago 450 km 1024x655, 0.44 km a cell, sea 0.584, 21089 m a unit, top 11392 m; stamped 23, late 6 (rule by the table true), supervolcano false; sea level equal true, marks equal true; all finite true, in 0..top true
+W|9612|summit|Cinder 8637yr (315,339) r 5.7 = 3 km h 1999 | planned -4074 today -4119 laid -4066 finished -4066 | ratio 1.00 | bare ground there -5103, finished foot -5123 | cells at 1 m 0 of 10
+W|9612|summit|Strato 3204yr (709,186) r 78.6 = 35 km h 7181 | planned 8399 today 8379 laid 8245 finished 8245 | ratio 0.98 | bare ground there 2652, finished foot -2670 | cells at 1 m 0 of 2156
+W|9612|summit|Cinder 2263yr (94,352) r 3.4 = 1 km h 1196 | planned 2529 today 2574 laid 2567 finished 2567 | ratio 1.02 | bare ground there 2218, finished foot 2027 | cells at 1 m 0 of 4
+W|9612|summit|Strato 526yr (1022,27) r 78.6 = 35 km h 11314 | planned 9910 today 9910 laid 10200 finished 10200 | ratio 1.03 | bare ground there 3842, finished foot -5884 | cells at 1 m 0 of 1141
+W|9612|summit|Cinder 360yr (699,197) r 4.5 = 2 km h 1582 | planned 2870 today 2389 laid 2534 finished 2464 | ratio 0.86 | bare ground there -2198, finished foot 983 | cells at 1 m 0 of 8
+W|9612|summit|Cinder 102yr (94,358) r 2.5 = 1 km h 808 | planned 1291 today 1196 laid 956 finished 956 | ratio 0.74 | bare ground there 464, finished foot 985 | cells at 1 m 0 of 2
+W|9612|plate|off: at 1 m on cones 55 cells (10.6 km2), largest 11 cells (2.1 km2); level patch elsewhere on cones: largest 8 cells (1.5 km2) at 333 m by (676,137)
+W|9612|plate|on: at 1 m on cones 43 cells (8.3 km2), largest 6 cells (1.2 km2); level patch elsewhere on cones: largest 4 cells (0.8 km2) at 342 m by (663,129)
+W|9612|ground|k7 ground, elsewhere: off by p50 0.00 p99 0.00, most 0.0 m at (1023,654): -10212 for -10212; cells over 1 m 0, over 100 m 0 of 612408
+W|9612|ground|k7 ground, beside: off by p50 0.00 p99 0.00, most 0.0 m at (95,361): -3754 for -3754; cells over 1 m 0, over 100 m 0 of 31657
+W|9612|ground|k7 ground, on cones: off by p50 0.00 p99 0.00, most 0.0 m at (1011,22): 2206 for 2206; cells over 1 m 0, over 100 m 0 of 26655
+W|9612|ground|ground before the late stamp, elsewhere: off by p50 0.00 p99 0.63, most 107.4 m at (653,64): 201 for 94; cells over 1 m 4094, over 100 m 1 of 612408
+W|9612|ground|ground before the late stamp, beside: off by p50 0.00 p99 5.94, most 76.3 m at (923,71): -645 for -721; cells over 1 m 1843, over 100 m 0 of 31657
+W|9612|ground|ground before the late stamp, on cones: off by p50 0.08 p99 9.71, most 47.3 m at (733,180): -3081 for -3129; cells over 1 m 3630, over 100 m 0 of 26655
+W|9612|rule|laid is off the bare thickness by 1084.25 m at most at (992,42); that thickness is off S8's own stamps, outside the craters, by 70 m at most at (958,50)
+W|9612|laying|cells lowered 0, touched off the discs 0; thickness on the outermost ring p50 0 p99 328, most 423 m at Some((312, 342)), bare there 395
+W|9612|fill|cells of cones 26655, filled over 1 m 14739, over 100 m 5984, over 1000 m 8, most 1084 m
+W|9612|walls|new steps over 200 m the filling makes 52, worst 656 m (ground 310, bare 253) at (703,187) height 6402; new pits over 50 m 0; steps over 1000 m on cones: today 988, on 1005
+W|9612|front|all: 56 cells, over 500 m 7, over 1000 m 1; longest 15 cells = 7 km; the same pairs today step p50 87, on p50 290 m
+W|9612|front|on land: 36 cells, over 500 m 7, over 1000 m 1; longest 12 cells = 5 km; the same pairs today step p50 102, on p50 314 m
+W|9612|frontcell|(994,36) over (993,37): ground -856 / -975, bare 2383 / 2027, laid 3096 / 2027, finished 3096 / 2023, today 2646 / 1046; 68 degrees; Strato 526yr r78.6 h11314 t0.38
+W|9612|frontcell|(704,186) over (703,187): ground 634 / 627, bare 6590 / 6338, laid 7058 / 6402, finished 7058 / 6402, today 6618 / 6372; 56 degrees; Strato 3204yr r78.6 h7181 t0.07
+W|9612|frontcell|(703,186) over (702,187): ground 762 / 756, bare 6500 / 6262, laid 6841 / 6262, finished 6841 / 6262, today 6533 / 6270; 53 degrees; Strato 3204yr r78.6 h7181 t0.08
+W|9612|frontcell|(750,167) over (751,167): ground -763 / -765, bare -62 / -120, laid 418 / -120, finished 417 / 1, today 113 / 1; 51 degrees; Strato 3204yr r78.6 h7181 t0.57
+W|9612|frontline|straight runs in it, cells: along a row 6, a column 3, the two diagonals 2 and 3; it spans x 996..1004 y 42..44: Strato 526yr r78.6 h11314 t0.35
+W|9612|newwalls|on: finished land on cones with a step over 500 m, twice today's or more: 27 of 14048
+W|9612|cliff|land cells over a cliff the laying makes 215, all 438, longest run 36 cells = 16 km; worst (994,36) 3096 over 2027 m, ground -856 / -975
+W|9612|newsteps|finished land steps over 500 m, twice today's: in the ground 4, in the thickness 0, in both together 0, in neither 23; worst 1849 m at (990,38), today 911, ground 1388, laid 1265
+W|9612|spike|land on cones over 300 m above all neighbours, no vent by: today 0, on 0, ground before the laying 0, planned 0; worst -
+W|9612|foot|the laying steps up at the foot by p50 0 p99 253, most 423 m at (312,342), cone of 5.7 cells; cones of 5 cells and more: most 423 m; S8's own stamps: most 395 m
+W|9612|notch|land on cones in a valley over 200 m deep: today 308, on 242, planned 201, ground 130; over 500: today 48, on 24, planned 19; over 1000: today 3, on 1, planned 0; on the middle flanks (0.3 to 0.8 of the radius, cones of 8 cells and more), of 7705 land cells, over 200: today 147, on 109, planned 60; valleys new against today 82 cells, longest 23 cells = 10 km at Some((997, 27))
+W|9612|terrace|land over 50 m on cones: today 13852, on 13944; of it all but level: today 209, on 136
+W|9612|bays|sea that only the filling makes land 42 cells (8 km2), largest 29 cells (6 km2) at Some((991, 40)); sea in today's map 33
+W|9612|coast|finished land 101417 > 101446; land to sea 7 (off cones 0), sea to land 36 (off cones 0)
+W|9612|rivers|off: cells 4744, dry 0, climbing over 50 m 5: in a lake 0, on cones 2, on cones and no lake 2; most 199 m; lake cells 1043
+W|9612|climb|off: 199 m at (1013,32) height 4961 > 5160, lake false, zone 2; in the ground before the laying -2179 > -2470, before the rivers 5592 > 5670, never -1461 > -1548; Strato 526yr r78.6 h11314 t0.13
+W|9612|climb|off: 124 m at (1023,49) height 1536 > 1659, lake false, zone 2; in the ground before the laying -3077 > -3083, before the rivers 1662 > 1707, never -3075 > -3078; Strato 526yr r78.6 h11314 t0.28
+W|9612|climb|off: 122 m at (808,130) height 2386 > 2507, lake false, zone 1; in the ground before the laying 2675 > 2511, before the rivers 2675 > 2511, never 2385 > 2507; Strato 3204yr r78.6 h7181 t1.44
+W|9612|climb|off: 52 m at (793,141) height 245 > 297, lake false, zone 1; in the ground before the laying 585 > 300, before the rivers 585 > 300, never 245 > 297; Strato 3204yr r78.6 h7181 t1.21
+W|9612|climb|off: 152 m at (627,225) height 1005 > 1157, lake false, zone 1; in the ground before the laying 1248 > 1222, before the rivers 1248 > 1222, never 1005 > 1157; Strato 3204yr r78.6 h7181 t1.16
+W|9612|through|off: rivers that come into a late cone's disc from outside 0, to within 0.6 of its radius 0, within 0.35 0; nearest 9.00 from (0,0) into the cone at (732,187) r 3
+W|9612|rivers|on: cells 4940, dry 0, climbing over 50 m 5: in a lake 0, on cones 2, on cones and no lake 2; most 152 m; lake cells 1043
+W|9612|climb|on: 99 m at (983,34) height 2492 > 2591, lake false, zone 2; in the ground before the laying 1110 > 968, before the rivers 2740 > 2710, never 1092 > 933; Strato 526yr r78.6 h11314 t0.51
+W|9612|climb|on: 122 m at (808,130) height 2386 > 2507, lake false, zone 1; in the ground before the laying 2675 > 2511, before the rivers 2675 > 2511, never 2385 > 2507; Strato 3204yr r78.6 h7181 t1.44
+W|9612|climb|on: 52 m at (793,141) height 245 > 297, lake false, zone 1; in the ground before the laying 585 > 300, before the rivers 585 > 300, never 245 > 297; Strato 3204yr r78.6 h7181 t1.21
+W|9612|climb|on: 60 m at (652,202) height 1375 > 1435, lake false, zone 2; in the ground before the laying 1509 > 1396, before the rivers 1648 > 1560, never 1505 > 1397; Strato 3204yr r78.6 h7181 t0.76
+W|9612|climb|on: 152 m at (627,225) height 1005 > 1157, lake false, zone 1; in the ground before the laying 1248 > 1222, before the rivers 1248 > 1222, never 1005 > 1157; Strato 3204yr r78.6 h7181 t1.16
+W|9612|through|on: rivers that come into a late cone's disc from outside 0, to within 0.6 of its radius 0, within 0.35 0; nearest 9.00 from (0,0) into the cone at (732,187) r 3
+W|9612|rivers|never: cells 4578, dry 0, climbing over 50 m 4: in a lake 0, on cones 0, on cones and no lake 0; most 152 m; lake cells 1037
+W|9612|climb|never: 122 m at (808,130) height 2385 > 2507, lake false, zone 1; in the ground before the laying 2675 > 2511, before the rivers 2675 > 2511, never 2385 > 2507; Strato 3204yr r78.6 h7181 t1.44
+W|9612|climb|never: 52 m at (793,141) height 245 > 297, lake false, zone 1; in the ground before the laying 585 > 300, before the rivers 585 > 300, never 245 > 297; Strato 3204yr r78.6 h7181 t1.21
+W|9612|climb|never: 74 m at (71,222) height 892 > 966, lake false, zone 0; in the ground before the laying 984 > 969, before the rivers 984 > 969, never 892 > 966; 
+W|9612|climb|never: 152 m at (627,225) height 1005 > 1157, lake false, zone 1; in the ground before the laying 1248 > 1222, before the rivers 1248 > 1222, never 1005 > 1157; Strato 3204yr r78.6 h7181 t1.16
+W|9612|through|never: rivers that come into a late cone's disc from outside 0, to within 0.6 of its radius 0, within 0.35 0; nearest 9.00 from (0,0) into the cone at (732,187) r 3
+W|9612|towns|off: 41, people 158624, in water 0, on late cones 4, within 9 km of a late vent 0
+W|9612|conetown|off: (652,160) people 1745 at 7 m, vent 26.3 km off, step to a neighbour 80 m in 0.44 km; Strato 3204yr r78.6 h7181 t0.80
+W|9612|conetown|off: (978,4) people 157 at 2332 m, vent 21.9 km off, step to a neighbour 88 m in 0.44 km; Strato 526yr r78.6 h11314 t0.63
+W|9612|conetown|off: (777,150) people 125 at 59 m, vent 33.6 km off, step to a neighbour 1074 m in 0.44 km; Strato 3204yr r78.6 h7181 t0.97
+W|9612|conetown|off: (1000,44) people 156 at 85 m, vent 12.3 km off, step to a neighbour 384 m in 0.44 km; Strato 526yr r78.6 h11314 t0.36
+W|9612|towns|on: 41, people 158629, in water 0, on late cones 5, within 9 km of a late vent 0
+W|9612|conetown|on: (649,142) people 2222 at 1 m, vent 32.7 km off, step to a neighbour 252 m in 0.44 km; Strato 3204yr r78.6 h7181 t0.95
+W|9612|conetown|on: (975,4) people 541 at 2314 m, vent 23.1 km off, step to a neighbour 161 m in 0.44 km; Strato 526yr r78.6 h11314 t0.67
+W|9612|conetown|on: (665,213) people 1678 at 264 m, vent 16.6 km off, step to a neighbour 1169 m in 0.44 km; Strato 3204yr r78.6 h7181 t0.66
+W|9612|conetown|on: (766,140) people 120 at 2548 m, vent 32.0 km off, step to a neighbour 11 m in 0.44 km; Strato 3204yr r78.6 h7181 t0.93
+W|9612|conetown|on: (1001,46) people 137 at 112 m, vent 12.6 km off, step to a neighbour 392 m in 0.44 km; Strato 526yr r78.6 h11314 t0.36
+W|9612|largest|elsewhere land: +275 m at (33,218), 105 > 380 (never 379); neighbours 645 431 409 616 105 672 360 105 > 674 424 406 609 55 669 384 55; 
+W|9612|trace|(33,218) off: s8 in 675, s8 out 675, remap in 675, remap out 675, k7 in 675, k7 out 675, ice in 446, ice out 433, k8 in 433, k8 out 433, hold in 431, hold out 431
+W|9612|trace|(33,218) on: s8 in 675, s8 out 675, remap in 675, remap out 675, k7 in 675, k7 out 675, ice in 446, ice out 427, k8 in 427, k8 out 427, hold in 424, hold out 424
+W|9612|trace|(33,218) never: s8 in 675, s8 out 675, remap in 675, remap out 675, k7 in 675, k7 out 675, ice in 448, ice out 429, k8 in 429, k8 out 429, hold in 425, hold out 425
+W|9612|largest|elsewhere land: -231 m at (85,358), 1301 > 1070 (never 1073); neighbours 1540 1671 1346 1033 818 282 503 40 > 1429 1650 1339 1034 805 283 504 48; 
+W|9612|trace|(85,358) off: s8 in -11, s8 out 1535, remap in 1535, remap out 1535, k7 in 1535, k7 out 1535, ice in 1578, ice out 1463, k8 in 1463, k8 out 1463, hold in 1463, hold out 1463
+W|9612|trace|(85,358) on: s8 in -11, s8 out 1535, remap in 1535, remap out 1535, k7 in 1535, k7 out 1535, ice in 1579, ice out 1468, k8 in 1468, k8 out 1468, hold in 1468, hold out 1468
+W|9612|trace|(85,358) never: s8 in -11, s8 out 1535, remap in 1535, remap out 1535, k7 in 1535, k7 out 1535, ice in 1579, ice out 1483, k8 in 1483, k8 out 1483, hold in 1483, hold out 1483
+W|9612|older|(85,358): Shield 632854yr r78.6 h8696 t0.85 caldera false
+W|9612|largest|elsewhere sea floor: +125 m at (593,164), -2963 > -2838 (never -2838); neighbours -1603 -2142 -2766 -2280 -3640 -3089 -3828 -4619 > -1508 -2018 -2620 -2174 -3499 -2989 -3716 -4500; 
+W|9612|trace|(593,164) off: s8 in -3746, s8 out -3746, remap in -3746, remap out -3746, k7 in -3746, k7 out -3746, ice in -2963, ice out -2963, k8 in -2963, k8 out -2963, hold in -2963, hold out -2963
+W|9612|trace|(593,164) on: s8 in -3746, s8 out -3746, remap in -3746, remap out -3746, k7 in -3746, k7 out -3746, ice in -2838, ice out -2838, k8 in -2838, k8 out -2838, hold in -2838, hold out -2838
+W|9612|trace|(593,164) never: s8 in -3746, s8 out -3746, remap in -3746, remap out -3746, k7 in -3746, k7 out -3746, ice in -2838, ice out -2838, k8 in -2838, k8 out -2838, hold in -2838, hold out -2838
+W|9612|largest|elsewhere sea floor: -116 m at (91,361), -2652 > -2768 (never -2769); neighbours -847 -1018 -1602 -2464 -2923 -3865 -4026 -4171 > -845 -1409 -1498 -2463 -2905 -3863 -4024 -4170; 
+W|9612|trace|(91,361) off: s8 in -3419, s8 out -2704, remap in -2704, remap out -2704, k7 in -2704, k7 out -2704, ice in -2668, ice out -2652, k8 in -2652, k8 out -2652, hold in -2652, hold out -2652
+W|9612|trace|(91,361) on: s8 in -3419, s8 out -2704, remap in -2704, remap out -2704, k7 in -2704, k7 out -2704, ice in -2783, ice out -2768, k8 in -2768, k8 out -2768, hold in -2768, hold out -2768
+W|9612|trace|(91,361) never: s8 in -3419, s8 out -2704, remap in -2704, remap out -2704, k7 in -2704, k7 out -2704, ice in -2784, ice out -2769, k8 in -2769, k8 out -2769, hold in -2769, hold out -2769
+W|9612|older|(91,361): Shield 632854yr r78.6 h8696 t0.91 caldera false
+W|9612|largest|beside land: +237 m at (796,136), 1817 > 2054 (never 2054); neighbours 2495 2331 2213 2301 1817 2035 1661 1086 > 2518 2331 2213 2301 1817 2035 1661 1086; Strato 3204yr r78.6 h7181 t1.27
+W|9612|trace|(796,136) off: s8 in 2398, s8 out 2398, remap in 2398, remap out 2398, k7 in 2398, k7 out 2398, ice in 2146, ice out 2087, k8 in 2087, k8 out 2087, hold in 2087, hold out 2087
+W|9612|trace|(796,136) on: s8 in 2398, s8 out 2398, remap in 2398, remap out 2398, k7 in 2398, k7 out 2398, ice in 2146, ice out 2087, k8 in 2087, k8 out 2087, hold in 2087, hold out 2087
+W|9612|trace|(796,136) never: s8 in 2398, s8 out 2398, remap in 2398, remap out 2398, k7 in 2398, k7 out 2398, ice in 2146, ice out 2087, k8 in 2087, k8 out 2087, hold in 2087, hold out 2087
+W|9612|largest|beside land: -413 m at (926,66), 1319 > 907 (never 898); neighbours 2318 1970 1623 1712 907 1041 647 294 > 2142 1958 1253 1712 730 1041 647 294; Strato 526yr r78.6 h11314 t1.32
+W|9612|trace|(926,66) off: s8 in 1615, s8 out 1615, remap in 1615, remap out 1615, k7 in 1615, k7 out 1615, ice in 1433, ice out 1319, k8 in 1319, k8 out 1319, hold in 1319, hold out 1319
+W|9612|trace|(926,66) on: s8 in 1615, s8 out 1615, remap in 1615, remap out 1615, k7 in 1615, k7 out 1615, ice in 1433, ice out 1319, k8 in 1319, k8 out 1319, hold in 1319, hold out 1319
+W|9612|trace|(926,66) never: s8 in 1615, s8 out 1615, remap in 1615, remap out 1615, k7 in 1615, k7 out 1615, ice in 1425, ice out 1311, k8 in 1311, k8 out 1311, hold in 1311, hold out 1311
+W|9612|largest|beside sea floor: +229 m at (603,160), -4773 > -4543 (never -4543); neighbours -3215 -3672 -4114 -4283 -5242 -5397 -5924 -6397 > -3013 -3465 -3910 -4057 -5018 -5169 -5705 -6196; Strato 3204yr r78.6 h7181 t1.39
+W|9612|trace|(603,160) off: s8 in -5530, s8 out -5530, remap in -5530, remap out -5530, k7 in -5530, k7 out -5530, ice in -4773, ice out -4773, k8 in -4773, k8 out -4773, hold in -4773, hold out -4773
+W|9612|trace|(603,160) on: s8 in -5530, s8 out -5530, remap in -5530, remap out -5530, k7 in -5530, k7 out -5530, ice in -4544, ice out -4543, k8 in -4543, k8 out -4543, hold in -4543, hold out -4543
+W|9612|trace|(603,160) never: s8 in -5530, s8 out -5530, remap in -5530, remap out -5530, k7 in -5530, k7 out -5530, ice in -4543, ice out -4543, k8 in -4543, k8 out -4543, hold in -4543, hold out -4543
+W|9612|largest|beside sea floor: -391 m at (91,360), -1018 > -1409 (never -1404); neighbours -81 -184 -540 -847 -1602 -2464 -2652 -2923 > -65 -331 -389 -845 -1498 -2463 -2768 -2905; Cinder 102yr r2.5 h808 t1.48
+W|9612|trace|(91,360) off: s8 in -1922, s8 out -1073, remap in -1073, remap out -1073, k7 in -1073, k7 out -1073, ice in -1034, ice out -1018, k8 in -1018, k8 out -1018, hold in -1018, hold out -1018
+W|9612|trace|(91,360) on: s8 in -1922, s8 out -1073, remap in -1073, remap out -1073, k7 in -1073, k7 out -1073, ice in -1425, ice out -1409, k8 in -1409, k8 out -1409, hold in -1409, hold out -1409
+W|9612|trace|(91,360) never: s8 in -1922, s8 out -1073, remap in -1073, remap out -1073, k7 in -1073, k7 out -1073, ice in -1420, ice out -1404, k8 in -1404, k8 out -1404, hold in -1404, hold out -1404
+W|9612|older|(91,360): Shield 632854yr r78.6 h8696 t0.90 caldera false
+W|9612|largest|on cones land: +1194 m at (989,37), 1079 > 2273 (never 1); neighbours 2452 1870 1116 1835 458 1136 471 168 > 2400 2547 2247 2148 1506 1773 1500 424; Strato 526yr r78.6 h11314 t0.44
+W|9612|trace|(989,37) off: s8 in 4, s8 out 2436, remap in 2436, remap out 2436, k7 in 2430, k7 out 2430, ice in 1806, ice out 1736, k8 in 1736, k8 out 1736, hold in 1736, hold out 1736
+W|9612|trace|(989,37) on: s8 in 4, s8 out 2436, remap in 2436, remap out 2436, k7 in 2430, k7 out 92, ice in -122, ice out -127, k8 in -127, k8 out 2297, hold in 2297, hold out 2297
+W|9612|trace|(989,37) never: s8 in 4, s8 out 98, remap in 98, remap out 98, k7 in 92, k7 out 92, ice in -123, ice out -128, k8 in -128, k8 out -128, hold in -128, hold out 1
+W|9612|older|(989,37): Strato 613595yr r52.2 h2486 t0.62 caldera true
+W|9612|largest|on cones land: -819 m at (663,212), 1260 > 441 (never 945); neighbours 1509 1347 766 1453 426 1216 823 175 > 1460 787 633 1019 356 583 292 254; Strato 3204yr r78.6 h7181 t0.68
+W|9612|trace|(663,212) off: s8 in -20, s8 out 1416, remap in 1416, remap out 1416, k7 in 1405, k7 out 1405, ice in 1319, ice out 1260, k8 in 1260, k8 out 1260, hold in 1260, hold out 1260
+W|9612|trace|(663,212) on: s8 in -20, s8 out 1416, remap in 1416, remap out 1416, k7 in 1405, k7 out 1092, ice in 1002, ice out 945, k8 in 945, k8 out 1258, hold in 1258, hold out 1258
+W|9612|trace|(663,212) never: s8 in -20, s8 out 1110, remap in 1110, remap out 1110, k7 in 1092, k7 out 1092, ice in 1002, ice out 945, k8 in 945, k8 out 945, hold in 945, hold out 945
+W|9612|older|(663,212): Strato 605219yr r29.3 h3501 t0.72 caldera true, Strato 708857yr r49.3 h4216 t0.46 caldera true
+W|9612|largest|on cones sea floor: +1019 m at (991,42), -1122 > -103 (never -3554); neighbours -947 -853 -729 -1239 -1045 -1396 -1310 -1109 > -59 117 267 -273 45 -584 -439 -287; Strato 526yr r78.6 h11314 t0.44
+W|9612|trace|(991,42) off: s8 in -3822, s8 out -1194, remap in -1194, remap out -1194, k7 in -1194, k7 out -1194, ice in -1150, ice out -1122, k8 in -1122, k8 out -1122, hold in -1122, hold out -1122
+W|9612|trace|(991,42) on: s8 in -3822, s8 out -1194, remap in -1194, remap out -1194, k7 in -1194, k7 out -3590, ice in -3562, ice out -3552, k8 in -3552, k8 out -103, hold in -103, hold out -103
+W|9612|trace|(991,42) never: s8 in -3822, s8 out -3590, remap in -3590, remap out -3590, k7 in -3590, k7 out -3590, ice in -3563, ice out -3554, k8 in -3554, k8 out -3554, hold in -3554, hold out -3554
+W|9612|older|(991,42): Strato 613595yr r52.2 h2486 t0.60 caldera true
+W|9612|largest|on cones sea floor: -460 m at (773,154), -157 > -616 (never -665); neighbours 74 -6 -563 -403 -1052 -947 -1713 -2134 > 67 -6 -632 -49 -1059 -974 -1488 -2368; Strato 3204yr r78.6 h7181 t0.90
+W|9612|trace|(773,154) off: s8 in -217, s8 out -161, remap in -161, remap out -161, k7 in -168, k7 out -168, ice in -168, ice out -157, k8 in -157, k8 out -157, hold in -157, hold out -157
+W|9612|trace|(773,154) on: s8 in -217, s8 out -161, remap in -161, remap out -161, k7 in -168, k7 out -217, ice in -676, ice out -665, k8 in -665, k8 out -616, hold in -616, hold out -616
+W|9612|trace|(773,154) never: s8 in -217, s8 out -217, remap in -217, remap out -217, k7 in -217, k7 out -217, ice in -676, ice out -665, k8 in -665, k8 out -665, hold in -665, hold out -665

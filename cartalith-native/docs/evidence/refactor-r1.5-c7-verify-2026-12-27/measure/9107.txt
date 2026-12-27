@@ -1,0 +1,76 @@
+
+running 1 test
+DOMESITE|9107 false 0
+DOMESITE|549.9,462.9|r 12.36 yr 2370|site 547.7,457.6|taken
+DOMESITE|9107 true 0
+DOMESITE|549.9,462.9|r 12.36 yr 2370|site 547.7,457.6|taken
+DOMESITE|9107 true 0
+DOMESITE|549.9,462.9|r 12.36 yr 2370|site 547.7,457.6|taken
+V|9107|supercontinent|same|sea level true, marks true, impact true; twice on: field true, rivers true, rain true, table true
+DOMESITE|9107 false 8
+DOMESITE|549.9,462.9|r 12.36 yr 2370|site 547.7,457.6|taken
+DOMESITE|9107 true 1
+DOMESITE|549.9,462.9|r 12.36 yr 2370|site 547.7,457.6|taken
+DOMESITE|9107 true 16
+DOMESITE|549.9,462.9|r 12.36 yr 2370|site 547.7,457.6|taken
+V|9107|supercontinent|count|1.56 km a cell, sea 0.5959, 18530 m a unit; stamped 6, young 4, held back 4 (same set and order true), supervolcano false; domes 1 > 1, maars 0 > 0
+V|9107|supercontinent|largest|lift off, on cones: +27 m at (550,474), neighbours moved +6..+25; Strato 2370yr r12.4 t0.90; 2455 2851 3234 / 2103 2506 2939 / 1742 2069 2595 > 2462 2857 3243 / 2126 2534 2964 / 1748 2078 2601
+V|9107|supercontinent|largest|lift off, on cones: -4168 m at (550,463), neighbours moved -4081..-3553; Strato 2370yr r12.4 t0.01; 7535 7745 7238 / 7780 7795 7433 / 7428 7577 7123 > 3731 3664 3544 / 3709 3627 3502 / 3778 3683 3571
+V|9107|supercontinent|largest|late stamp, on cones: +4140 m at (550,463), neighbours moved +3506..+4061; Strato 2370yr r12.4 t0.01; 3746 3668 3554 / 3741 3653 3526 / 3792 3689 3565 > 7500 7729 7276 / 7747 7793 7490 / 7298 7502 7097
+V|9107|supercontinent|largest|finished, elsewhere: +125 m at (461,333), neighbours moved -185..+11; ; 4778 4555 4649 / 4705 4430 4430 / 4601 4266 4615 > 4783 4555 4649 / 4712 4555 4430 / 4611 4266 4430
+V|9107|supercontinent|largest|finished, elsewhere: -423 m at (551,357), neighbours moved -0..+0; ; 1304 805 805 / 1009 1009 586 / 1278 795 795 > 1304 805 805 / 1008 586 586 / 1278 795 795
+V|9107|supercontinent|largest|finished, beside: +232 m at (562,457), neighbours moved -4..-1; Strato 2370yr r12.4 t1.09; 2195 1673 1546 / 1909 1673 2050 / 2143 2388 2315 > 2191 1670 1543 / 1905 1905 2047 / 2142 2385 2311
+V|9107|supercontinent|largest|finished, beside: -63 m at (535,471), neighbours moved -17..+155; Strato 2370yr r12.4 t1.37, Cinder 221yr r2.5 t1.35; -1679 -915 104 / -2567 -1922 -1146 / -3319 -2736 -2389 > -1670 -915 258 / -2584 -1985 -1151 / -3334 -2740 -2406
+V|9107|supercontinent|largest|finished, on cones: +398 m at (555,467), neighbours moved -21..+360; Strato 2370yr r12.4 t0.53; 4355 3684 3725 / 3971 3391 3514 / 3536 3234 3361 > 4434 4045 3704 / 4089 3789 3521 / 3758 3508 3341
+V|9107|supercontinent|largest|finished, on cones: -915 m at (547,467), neighbours moved -892..-548; Strato 2370yr r12.4 t0.41; 5423 5827 6048 / 4836 5358 5605 / 4082 4692 5039 > 4553 5031 5452 / 4049 4444 4781 / 3534 3887 4147
+V|9107|supercontinent|single|elsewhere: spikes over 50/200 m 593/33 > 593/33; pits over 50/200 m 2/0 > 2/0; steps over 500/2000 m 16452/8 > 16454/8
+V|9107|supercontinent|worst|new step, elsewhere: 423 > 718 m at (551,357); ; 1304 805 805 / 1009 1009 586 / 1278 795 795 > 1304 805 805 / 1008 586 586 / 1278 795 795
+V|9107|supercontinent|single|beside: spikes over 50/200 m 0/0 > 0/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 251/12 > 246/12
+V|9107|supercontinent|worst|new step, beside: 1210 > 1270 m at (540,471); Strato 2370yr r12.4 t1.03, Cinder 221yr r2.5 t1.04; 1802 1379 1163 / 1006 592 1163 / 42 330 781 > 1856 1410 1165 / 1044 586 1165 / 44 341 778
+V|9107|supercontinent|single|on cones: spikes over 50/200 m 2/1 > 2/1; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 348/4 > 334/4
+V|9107|supercontinent|worst|new step, on cones: 689 > 1089 m at (548,466); Strato 2370yr r12.4 t0.29; 6159 6450 6699 / 5827 6048 6129 / 5358 5605 5636 > 5579 6134 6541 / 5031 5452 5733 / 4444 4781 4990
+V|9107|supercontinent|hold|off: lifted 1772 (on cones 0), over 10 m 340, over 100 m 28, over 1 000 m 0; most 683 m at (561,563): -691 26 27 / -1402 -682 -1 / -1626 -138 33 > finished -691 26 2 / -1402 1 1 / -1626 1 33
+V|9107|supercontinent|hold|on: lifted 1773 (on cones 0), over 10 m 341, over 100 m 28, over 1 000 m 0; most 683 m at (561,563): -691 26 27 / -1402 -682 -1 / -1626 -138 33 > finished -691 26 2 / -1402 1 1 / -1626 1 33
+V|9107|supercontinent|holdwhy|k7 in 16, k7 out 16, k8 in -167, k8 out -167, pits -167, breach -167, kinds -167, hold in -167, hold out 1
+V|9107|supercontinent|cone|Cinder 9811yr (456.1,332.0) r 2.5 = 3.9 km, h 879 m, touching 0; laid 365 of 365 m planned at the top (1.00); finished over its ring 383 > 394 m; lowered cells 0; foot step grew at most 374 m (5126 beside 4623)
+V|9107|supercontinent|cone|Strato 2370yr (549.9,462.9) r 12.4 = 19.3 km, h 5243 m, touching 1; laid 2389 of 2540 m planned at the top (0.94); finished over its ring 4147 > 4048 m; lowered cells 0; foot step grew at most 737 m (1410 beside 2183)
+V|9107|supercontinent|cone|Cinder 221yr (538.0,469.4) r 2.5 = 3.9 km, h 1879 m, touching 1; laid 605 of 605 m planned at the top (1.00); finished over its ring 872 > 889 m; lowered cells 0; foot step grew at most 939 m (1179 beside -1151)
+V|9107|supercontinent|cone|Cinder 177yr (488.1,365.1) r 2.5 = 3.9 km, h 1061 m, touching 0; laid 294 of 294 m planned at the top (1.00); finished over its ring 437 > 400 m; lowered cells 0; foot step grew at most 409 m (4734 beside 4023)
+V|9107|supercontinent|rock|young lava on 320 cells, of them bare 62; floor off by at most 0.00 m; soil on it at most 0.0000
+V|9107|supercontinent|water|off: river cells 22053 (on cones 3), dry 0, climbing over 1 m 70 (over 50 m 0, most 44); lake cells 3108
+V|9107|supercontinent|water|on: river cells 22022 (on cones 0), dry 0, climbing over 1 m 71 (over 50 m 0, most 44); lake cells 3109
+V|9107|supercontinent|coast|land to sea 0 (elsewhere 0), sea to land 0 (elsewhere 0); land 403484
+V|9107|supercontinent|towns|off: 47, in water 0, people 145863; slope of all p50 0.3 p90 0.6 most 3.6 deg
+V|9107|supercontinent|towns|on: 43, in water 0, people 138344; slope of all p50 0.3 p90 0.7 most 2.9 deg
+V|9107|supercontinent|height|a metre drawn is 2.23 m on the map; tallest Strato 5243 m (drawn 2354), r 19.3 km, its foot 2259 m, summit today 7779 m; volcanoes within its disc 0
+V|9107|supercontinent|scoria|under 10 ka, alone on land 2: height to width as stamped 0.14, finished off 0.12, on 0.13 (middles)
+V|9107|supercontinent|scoria|10 to 100 ka, alone on land 1: height to width as stamped 0.13, finished off 0.08, on 0.08 (middles)
+V|9107|supercontinent|scoria|0.1 to 1 Ma, alone on land 1: height to width as stamped 0.04, finished off 0.03, on 0.03 (middles)
+V|9107|supercontinent|ice|off, most cut 10 m, on young cones 10 m
+V|9107|supercontinent|k7error|top of the world 9734 m; planned cells within a tenth of it 0
+V|9107|supercontinent|k7error|planned under half the top: 426 cells, ground off by p1 0 p10 0 p50 0 p90 0 p99 0 m
+V|9107|supercontinent|k7error|half to nine tenths: 114 cells, ground off by p1 -0 p10 0 p50 0 p90 0 p99 0 m
+V|9107|supercontinent|copy|k7 out against never stamped, elsewhere: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (898,654)  24 9 -0 / 15 4 -8 / 15 4 -8 > 24 9 -0 / 15 4 -8 / 15 4 -8
+V|9107|supercontinent|copy|k7 out against never stamped, beside: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (553,481) Strato 2370yr r12.4 t1.49 1875 2092 2386 / 1589 2065 2310 / 1612 1868 2185 > 1875 2092 2386 / 1589 2065 2310 / 1612 1868 2185
+V|9107|supercontinent|copy|k7 out against never stamped, on cones: p1 -0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (548,463) Strato 2370yr r12.4 t0.15 3834 3777 3731 / 3905 3784 3709 / 4002 3880 3778 > 3834 3777 3731 / 3905 3784 3709 / 4002 3880 3778
+V|9107|supercontinent|copy|k8 in against never stamped, elsewhere: p1 -0 p10 -0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -14 m at (343,11)  898 1284 1628 / 1193 1592 1777 / 1470 1684 1875 > 899 1271 1621 / 1184 1578 1770 / 1460 1680 1872
+V|9107|supercontinent|copy|k8 in against never stamped, beside: p1 -3 p10 -1.9 p50 0.02 p90 0.8 p99 1 m, moved over 10 m 0.0000, over 100 m 0.0000; most +6 m at (539,472) Strato 2370yr r12.4 t1.15, Cinder 221yr r2.5 t1.12 313 680 586 / -178 38 342 / -2309 -1590 -170 > 314 680 586 / -179 44 341 / -2309 -1589 -172
+V|9107|supercontinent|copy|k8 in against never stamped, on cones: p1 -4 p10 -2.7 p50 -0.53 p90 0.6 p99 1 m, moved over 10 m 0.0000, over 100 m 0.0000; most +6 m at (537,470) Strato 2370yr r12.4 t1.19, Cinder 221yr r2.5 t0.45 359 748 630 / -1 234 744 / -1151 -146 313 > 359 748 630 / -0 240 744 / -1151 -146 314
+V|9107|supercontinent|copy|k8 in against clean first climate, elsewhere: p1 -0 p10 -0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -14 m at (343,11)  898 1284 1628 / 1193 1592 1777 / 1470 1684 1875 > 899 1271 1621 / 1184 1578 1770 / 1460 1680 1872
+V|9107|supercontinent|copy|k8 in against clean first climate, beside: p1 -3 p10 -1.9 p50 0.02 p90 0.8 p99 1 m, moved over 10 m 0.0000, over 100 m 0.0000; most +6 m at (539,472) Strato 2370yr r12.4 t1.15, Cinder 221yr r2.5 t1.12 313 680 586 / -178 38 342 / -2309 -1590 -170 > 314 680 586 / -179 44 341 / -2309 -1589 -172
+V|9107|supercontinent|copy|k8 in against clean first climate, on cones: p1 -4 p10 -2.7 p50 -0.53 p90 0.6 p99 1 m, moved over 10 m 0.0000, over 100 m 0.0000; most +6 m at (537,470) Strato 2370yr r12.4 t1.19, Cinder 221yr r2.5 t0.45 359 748 630 / -1 234 744 / -1151 -146 313 > 359 748 630 / -0 240 744 / -1151 -146 314
+V|9107|supercontinent|copy|finished against clean first climate, elsewhere: p1 -0 p10 -0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -80 m at (653,463)  796 714 714 / 833 778 691 / 782 716 716 > 796 714 714 / 832 698 698 / 782 716 778
+V|9107|supercontinent|copy|finished against clean first climate, beside: p1 -3 p10 -1.9 p50 0.06 p90 0.8 p99 1 m, moved over 10 m 0.0000, over 100 m 0.0000; most +6 m at (539,472) Strato 2370yr r12.4 t1.15, Cinder 221yr r2.5 t1.12 896 1044 586 / 1 38 342 / -2309 -1590 1 > 896 1044 586 / 1 44 341 / -2309 -1589 1
+V|9107|supercontinent|copy|finished against clean first climate, on cones: p1 -4 p10 -2.0 p50 -0.71 p90 0.3 p99 1 m, moved over 10 m 0.0000, over 100 m 0.0000; most +6 m at (537,470) Strato 2370yr r12.4 t1.19, Cinder 221yr r2.5 t0.45 651 1758 1150 / 258 1173 1433 / -1151 241 896 > 651 1759 1151 / 258 1179 1433 / -1151 242 896
+V|9107|supercontinent|copy|finished against laid on the true ground, elsewhere: p1 -0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -5 m at (892,197)  600 598 598 / 606 605 600 / 606 605 604 > 603 598 598 / 606 600 598 / 606 605 604
+V|9107|supercontinent|copy|finished against laid on the true ground, beside: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -0 m at (563,471) Strato 2370yr r12.4 t1.25 2769 2819 2801 / 2635 2653 2645 / 2489 2522 2538 > 2769 2819 2801 / 2635 2653 2645 / 2489 2522 2538
+V|9107|supercontinent|copy|finished against laid on the true ground, on cones: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (550,464) Strato 2370yr r12.4 t0.09 7747 7793 7490 / 7298 7502 7097 / 6541 6653 6392 > 7747 7793 7490 / 7298 7502 7097 / 6541 6653 6392
+V|9107|supercontinent|ring|k7 out Strato 2370yr (550,463) r 12 h 5243 m: by eighths of the radius -0 0 0 0 0 0 0 0 0 0 0 0
+V|9107|supercontinent|ring|k8 in Strato 2370yr (550,463) r 12 h 5243 m: by eighths of the radius -1 -0 -1 -1 -2 -1 -1 -1 -1 -0 -0 -0
+V|9107|supercontinent|rain|first rain with less without the cones, elsewhere: p1 -0.010 p50 0.000 p99 0.013 of a mean 0.391
+V|9107|supercontinent|rain|first rain with less without the cones, beside: p1 -0.017 p50 0.025 p99 0.112 of a mean 0.351
+V|9107|supercontinent|rain|first rain with less without the cones, on cones: p1 -0.006 p50 0.080 p99 0.170 of a mean 0.326
+test c7v::c7v ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1710 filtered out; finished in 46.19s
+

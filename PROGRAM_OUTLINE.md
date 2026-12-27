@@ -105,9 +105,9 @@ Each switch in `params::defaults` carries a comment naming its ruling.
   (`params::BELT_PIPELINE`: `belt_causal`'s `set_fn` writes all three, `rules_behind` offers them as one group; Ruling
   LA (ap)). The "New mountain ranges (early version)" toggle (Ruling KV) is gone.
 - **The fixes of the refactor, on in the app and hidden** (`params::R15_FIXES`): `gen.causal_tail`, `crater.own_age`,
-  `volc.age_weathering`, `gen.seam_fit`, `gen.largest_sea_open`. They are the exception to the rule for old saves: they are on after
+  `volc.age_weathering`, `gen.seam_fit`, `gen.largest_sea_open`, `gen.geology_cover`, `gen.rebound_lifts_beds`, `gen.collapse_below_sea`,
+  `civ.rock_column`, `gen.relief_reads_rock`, `volc.young_after_ice`. They are the exception to the rule for old saves: they are on after
   opening any project, whatever its save says, and act at the next regenerate; opening never moves the stored land.
-- **Built but off in the app, with no `ParamSpec` row:** `WorldParams::rebound_lifts_beds` and `CivParams::rock_column`.
 - **Built but off in the app** (`params::defaults`): `geology_processes`, `relief_model`, `hypsometry_climate`; `volc.gully_by_kind`
   is documented there as built, not yet switched on.
 - **On in the app:** among them `hypsometry_kq` (Ruling KQ (d); it does not run under `belt_causal`, section 3 step 5),
@@ -255,7 +255,8 @@ The stages, in the order an app world runs them (steps 8 and 9 are `tail_causal`
    (C-5) each volcano is lower, rounder, gullied and filled in **by its own years** (`cartalith_terrain::volcano_age`); a lava dome is at most 300 m high.
    Then `relief::craters` (S9): `cartalith_terrain::auto_crater_count` sets the count and `cartalith_engine::stamp_craters_on` stamps them. With `crater.own_age`
    (C-6b, `cartalith_terrain::crater_age`) a crater starts at the measured depth for its size and wears by its own age and the ground it struck, faster in
-   a mountain belt. On a planet a volcano or crater over the date line is whole. Then `relief::ceiling` (S10): with `tect.orogen_relief`
+   a mountain belt. On a planet a volcano or crater over the date line is whole. With `volc.young_after_ice` (C-7, on in the app since 2026-12-27) `relief::land_before_ceiling` (K9) keeps
+   the land as it stands here, and `relief::ground_under_young` (K10, after S13) makes from it the ground without the volcanoes under 10 000 years. Then `relief::ceiling` (S10): with `tect.orogen_relief`
    `cartalith_terrain::orogen::soft_ceiling_to(v, top)` over the whole field (the cap is `EARTH_CONE_HEADROOM` with `peak_earth`, else
    `HIGH_CEILING_HEADROOM`), then the clamp to 0..1; and `relief::settle_sea_level` (S11), which solves the sea level **once and never again**. The
    volcano-kind switches are listed in `STATUS.md`.

@@ -1354,6 +1354,14 @@ fix (fixes are default behaviour, Ruling LA (ar)). Every other switch keeps the 
   (`WorldParams::relief_reads_rock`). Named with it: the four fifths and the 200 km are textbook densities and a judgement, no source; the largest rise found is 283 m on a region and
   312 m on a planet; where hard rock meets shale new steps one cell wide appear. Evidence: `cartalith-native/docs/evidence/refactor-r1.5-c4-2026-12-23/`, checked twice (`cartalith-native/docs/evidence/refactor-r1.5-c4-verify-2026-12-24/`,
   `cartalith-native/docs/evidence/refactor-r1.5-c4-verify2-2026-12-26/`), switched on in `cartalith-native/docs/evidence/refactor-r1.5-c4-on-2026-12-26/`.
+- 2026-12-27 - **on in the app: the young volcanoes stand on what the ice left** (owner Ruling LC items 11, 35 and 60, CO-2; C-7). The reference and the port
+  stamped every volcano before the rivers and the ice, so a cone of 200 years was cut like a mountain of a million. On, a scoria cone, stratocone or shield under 10 000 years
+  (`volcano_age::FRESH_YEARS`; the last ice went some 11 700 years ago) is off the land while the past wears it, and is laid on what is left: every place under it rises by the cone's thickness
+  there and by nothing more (`cartalith_terrain::young_cones`; ash mantles hill and valley alike, Wright, Smith and Self 1980). It fills no valley. No draw, row, mark or sea level moves.
+  A fix in the sense of SW-1's entry: on in `params::defaults`, off in `WorldParams::defaults`, hidden, in `params::R15_FIXES`, so no golden moves. Key named: `volc.young_after_ice`
+  (`VolcanismParams::young_after_ice`); it acts with `gen.causal_tail`, `geology_model` and `tect.orogen_relief`. Named with it: valleys show through a young cone, the last river pass cuts gorges into fresh
+  cones as it does today, an old caldera no longer cuts a young cone (summits up to 1.5 times the plan), and generating takes up to 3.5 % longer. Evidence: `cartalith-native/docs/evidence/refactor-r1.5-c7-2026-12-26/`, checked and
+  mended twice (`cartalith-native/docs/evidence/refactor-r1.5-c7-fix-2026-12-27/`, `cartalith-native/docs/evidence/refactor-r1.5-c7-fix2-2026-12-27/`), passed by its third check (`cartalith-native/docs/evidence/refactor-r1.5-c7-fix2-verify-2026-12-27/`), switched on in `cartalith-native/docs/evidence/refactor-r1.5-c7-on-2026-12-27/`.
 - **The date line and the open sea are fixes in the sense of SW-1's entry:** on in `params::defaults`, off in `WorldParams::defaults` (JS goldens run wrapped worlds), hidden, and a
   saved world regenerates with them whatever its save says (`params::R15_FIXES`). Evidence of the switch-on:
   `cartalith-native/docs/evidence/refactor-r1.5-seam-on-2026-12-23/`.

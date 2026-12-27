@@ -1,9 +1,60 @@
-//! Stages S21 to S24 and K2 to K4: the repairs and the late volcano forms on the eroded field. In the reference's order all four move it
+//! Stages S21 to S24, K2 to K4, K7 and K8: the young cones taken off and laid down, the repairs and the late volcano forms on the eroded field. In the reference's order all four move it
 //! after the rivers and the climate were computed from it; in the causal one the rivers and the closing climate follow them. See the parent module for the rules these functions keep.
 
-use super::{Causal, Routing};
+use super::{relief::stamped, Causal, Routing, YoungCones, YoungGround};
 use crate::{breach_leaves_deep_sea, Geology, RockContext, WorldParams};
+use cartalith_terrain::{geology::NO_LAYER, young_cones, PlacedEdifice};
 use std::sync::Arc;
+
+/// **K7, the young cones off** (the causal order's own stage; C-7, CO-2; `volc.young_after_ice`): lays bare the ground under the volcanoes younger than the
+/// ice. DERIVES. Returns them for K8; `None` without K10's `ground`, and nothing moves.
+///
+/// - Reads: `ground` (K10's), the volcano table (before any dome or maar is in it), `volcanic_field`, `world_top`.
+/// - Writes: `field`, and the column: where such a cone is the top rock, the older rock under it is at the surface again.
+///
+/// The first stage of the tail: no river, frost, climate or ice of the past may meet a cone that had not erupted. After S14, so the sea level, the
+/// land and the rock column are those of the land with every volcano on it. What the strong rock's relief (S15) took off the planned land it takes off the ground too.
+pub(crate) fn young_cones_off(
+    p: &WorldParams,
+    world_top: f32,
+    ground: Option<&YoungGround>,
+    volcanic_field: &[f32],
+    volcanoes: Option<&Arc<Vec<PlacedEdifice>>>,
+    geology: &mut Geology,
+    field: &mut [f32],
+) -> Option<YoungCones> {
+    let (ground, table) = (ground?, volcanoes?);
+    let mut rock = Vec::new();
+    if let Some(col) = geology.column_mut() {
+        rock = young_cones::caps(table, &ground.rows, volcanic_field, &col.rock_top, &col.rock_sub, &stamped(p, world_top));
+        for &(i, _) in &rock {
+            (col.rock_top[i], col.rock_sub[i], col.contact[i]) = (col.rock_sub[i], NO_LAYER, f32::NAN);
+        }
+    }
+    for &(i, lift) in &ground.lift {
+        field[i] = ((f64::from(field[i]) - lift) as f32).max(0.0);
+    }
+    Some(YoungCones { rows: ground.rows.clone(), rock })
+}
+
+/// **K8, the young cones on** (the causal order's own stage; C-7, CO-2): lays K7's cones on the ground the rivers and the ice have left. ADDS.
+///
+/// - Reads: `young` (by value: this is its last reader; `None`, and nothing moves), the volcano table, `world_top`.
+/// - Writes: `field`, and the column where such a cone is the top rock: its lava on the rock that is there now, from the height the
+///   ground had, bare of soil.
+///
+/// After the last erosion pass and its clamp, before the repairs: the hollows, the sills, the domes and maars, the rivers and the closing climate all
+/// see the cone.
+pub(crate) fn young_cones_on(p: &WorldParams, world_top: f32, young: Option<YoungCones>, volcanoes: Option<&Arc<Vec<PlacedEdifice>>>, geology: &mut Geology, field: &mut [f32]) {
+    let (Some(young), Some(table)) = (young, volcanoes) else { return };
+    let ground: Vec<f32> = young.rock.iter().map(|c| field[c.0]).collect();
+    young_cones::lay_down(field, table, &young.rows, &stamped(p, world_top));
+    if let Some(col) = geology.column_mut() {
+        for (&(i, lava), &g) in young.rock.iter().zip(&ground) {
+            (col.rock_sub[i], col.rock_top[i], col.contact[i], col.regolith[i]) = (col.rock_top[i], lava, g, 0.0);
+        }
+    }
+}
 
 /// **S21, the edifice pit fill** (owner Ruling CO): fills the closed hollows on volcano flanks. DERIVES.
 ///
@@ -420,5 +471,93 @@ mod tests {
     /// A field by its bits, to be counted among others.
     fn bits(f: &[f32]) -> Vec<u32> {
         f.iter().map(|v| v.to_bits()).collect()
+    }
+
+    /// Every volcano rule K7 and K8 read, on a planet of `GW` by `GH` cells whose stamps cross the date line; the switch as given.
+    fn young_params(on: bool) -> WorldParams {
+        let mut p = params((true, true, false));
+        (p.volc.morphometry, p.volc.cinder_grid_law, p.volc.age_weathering, p.volc.young_after_ice) = (true, true, true, on);
+        p
+    }
+
+    /// Protects K7 and K8 as stages (duty three, `CAUSAL_ORDER_DESIGN.md` §3.3), with a young cone over the date line and an old one beside it. Off the land, the ground under the
+    /// young one is level and its older rock lies bare; on it again, over ground the ice has cut, the lava lies on the ground that is there then, exactly as thick as the land rose, without
+    /// soil, on a ridge the ice left as in the hollows beside it. Where the ground stood higher than the planned land, K7 raises it. Land that S15 lowered since the ground was told apart is never taken under 0. The old cone, its rock and every cell outside the disc are never touched, and without K10's ground nothing is.
+    /// MUTATIONS: `wrap` as `false` or `top` as 1 in `stamped`; the rock not taken off, or its contact left; the ground read after the cone; the soil left; `.max(0.0)` left out of K7, or no lift under nothing taken; red.
+    #[test]
+    fn a_young_cones_lava_lies_on_the_ground_the_ice_left() {
+        use cartalith_terrain::geology::{Construction, GeologyColumn, Rock};
+        const TOP: f32 = 1.3;
+        let row = |cx: f64, r: f64, years: f64| PlacedEdifice { setting: VolcanicSetting::Hotspot, cx, cy: 24.0, r, h: 0.6, kind: Some(EdificeKind::Shield), age: 0.0, years: Some(years), crater: None, rift_bearing: None };
+        let table = Arc::new(vec![row(2.0, 18.0, 300.0), row(60.0, 12.0, 90_000.0)]);
+        let away = |e: &PlacedEdifice, i: usize| {
+            let dx = ((i % GW) as f64 - e.cx).abs();
+            dx.min(GW as f64 - dx).hypot((i / GW) as f64 - e.cy) / e.r
+        };
+        let marks: Vec<f32> = (0..GW * GH).map(|i| table.iter().map(|e| 1.0 - away(e, i)).fold(0.0, f64::max) as f32).collect();
+        // The land with both cones, as S8 to S14 leave it: laid on level ground a cone is the planned cone (`young_cones`' own test).
+        let p = young_params(true);
+        let mut planned = vec![0.5f32; GW * GH];
+        young_cones::lay_down(&mut planned, &table, &[0, 1], &young_cones::Stamped { wrap: true, top: f64::from(TOP), ..stamped(&p, TOP) });
+        assert!(planned.iter().any(|v| *v > 1.02), "premise: the world's top squeezes the summit");
+        let lava: Vec<bool> = marks.iter().map(|m| *m > 0.2).collect();
+        let pick = |a: u8, b: u8| lava.iter().map(|l| if *l { a } else { b }).collect::<Vec<u8>>();
+        let column = GeologyColumn {
+            rock_top: pick(Rock::PlateauBasalt as u8, Rock::Granite as u8),
+            rock_sub: pick(Rock::Granite as u8, NO_LAYER),
+            contact: lava.iter().map(|l| if *l { 0.5 } else { f32::NAN }).collect(),
+            regolith: vec![0.01; GW * GH],
+            volcanic_setting: vec![0; GW * GH],
+            construction: Construction::Off,
+            painted: None,
+        };
+        let old = |i: usize| away(&table[1], i) <= 1.0;
+        let late = |i: usize| away(&table[0], i) <= 1.0;
+        // K10's ground is level (its own test tells it from real land), and between the cones one cell of it stood higher than the planned land, as beside a cone that had dammed a hollow, which the levelling then moved.
+        const HIGHER: usize = 24 * GW + 36;
+        let lift = (0..GW * GH).filter(|&i| late(i)).map(|i| (i, f64::from(planned[i]) - 0.5)).chain([(HIGHER, -0.1)]);
+        let ground = YoungGround { rows: vec![0], lift: lift.collect() };
+        let run = |on: bool| {
+            let p = young_params(on);
+            let (mut f, mut geo) = (planned.clone(), Geology::Column(Box::new(column.clone())));
+            let young = young_cones_off(&p, TOP, on.then_some(&ground), &marks, Some(&table), &mut geo, &mut f);
+            (p, f, geo, young)
+        };
+
+        for map in MAPS {
+            assert_eq!(stamped(&params(map), TOP).wrap, map.0 && map.1, "{map:?}: only a planet's stamps go round, and only with its switch");
+        }
+        let (_, f, geo, young) = run(false);
+        assert!(young.is_none() && f == planned && geo.column().expect("rock").rock_top == column.rock_top, "the switch is off");
+
+        let (p, mut f, mut geo, young) = run(true);
+        let bare = geo.column().expect("rock").clone();
+        for i in 0..GW * GH {
+            assert!(if late(i) { (f[i] - 0.5).abs() < 1e-5 } else { f[i] == if i == HIGHER { 0.6 } else { planned[i] } }, "cell {i}: {} on the bare land", f[i]);
+            let (top, sub, nan) = if lava[i] && !late(i) { (Rock::PlateauBasalt as u8, Rock::Granite as u8, false) } else { (Rock::Granite as u8, NO_LAYER, true) };
+            assert_eq!((bare.rock_top[i], bare.rock_sub[i], bare.contact[i].is_nan()), (top, sub, nan), "cell {i}");
+        }
+        let mut low = vec![0.01f32; GW * GH];
+        young_cones_off(&p, TOP, Some(&ground), &marks, Some(&table), &mut Geology::Absent(crate::GeologyAbsent::ModelOff), &mut low);
+        assert!(low.iter().all(|v| *v >= 0.0) && low.contains(&0.0));
+        // The ice takes a tenth off, but leaves one column of the young cone's ground standing high above it.
+        const RIDGE: usize = 6;
+        f.iter_mut().enumerate().for_each(|(i, v)| if i % GW == RIDGE { *v = 1.25 } else { *v -= 0.1 });
+        let ground = f.clone();
+        young_cones_on(&p, TOP, young, Some(&table), &mut geo, &mut f);
+        let c = geo.column().expect("rock");
+        let mut both_sides = [0; 2];
+        for i in 0..GW * GH {
+            if lava[i] && late(i) {
+                assert!(f[i] > ground[i], "cell {i}: no lava");
+                assert_eq!((c.rock_top[i], c.rock_sub[i], c.contact[i], c.regolith[i]), (Rock::PlateauBasalt as u8, Rock::Granite as u8, ground[i], 0.0), "cell {i}");
+                both_sides[usize::from(i % GW > 48)] += 1;
+            } else {
+                assert!(late(i) || f[i] == ground[i], "cell {i} moved");
+                assert_eq!((c.rock_top[i], c.regolith[i]), (bare.rock_top[i], bare.regolith[i]), "cell {i}");
+            }
+        }
+        assert!(f[24 * GW + RIDGE] > 1.25, "the ridge stands in the lava");
+        assert!(both_sides.iter().all(|n| *n > 100) && (0..GW * GH).any(old), "{both_sides:?}: the cone lies over the date line");
     }
 }

@@ -1,0 +1,10 @@
+7106 (502,356) sat off 8.72, on 8.58, on with the valley fill (refused) 9.12
+7106 (502,356) nat off 3.76, on 3.73, on with the valley fill (refused) 3.33
+7106 (502,356), closer sat off 7.62, on 7.59
+7106 (502,356), closer nat off 4.58, on 4.61
+9601 (465,246) sat off 9.60, on 9.65
+9601 (465,246) nat off 8.74, on 8.69
+9701 (560,633) sat off 5.31, on 5.32
+9701 (560,633) nat off 6.44, on 6.19
+9701 (8,133) sat off 7.96, on 10.81
+9701 (8,133) nat off 6.09, on 8.19

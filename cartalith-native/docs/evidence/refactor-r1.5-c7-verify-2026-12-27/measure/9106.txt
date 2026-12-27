@@ -1,0 +1,69 @@
+
+running 1 test
+DOMESITE|9106 false 0
+DOMESITE|427.9,515.8|r 27.23 yr 13671|site 443.7,515.5|taken
+DOMESITE|9106 true 0
+DOMESITE|427.9,515.8|r 27.23 yr 13671|site 443.7,515.5|taken
+DOMESITE|9106 true 0
+DOMESITE|427.9,515.8|r 27.23 yr 13671|site 443.7,515.5|taken
+V|9106|earth|same|sea level true, marks true, impact true; twice on: field true, rivers true, rain true, table true
+DOMESITE|9106 false 8
+DOMESITE|427.9,515.8|r 27.23 yr 13671|site 443.7,515.5|taken
+DOMESITE|9106 true 1
+DOMESITE|427.9,515.8|r 27.23 yr 13671|site 443.7,515.5|taken
+DOMESITE|9106 true 16
+DOMESITE|427.9,515.8|r 27.23 yr 13671|site 443.7,515.5|taken
+V|9106|earth|count|0.98 km a cell, sea 0.6497, 22576 m a unit; stamped 11, young 1, held back 1 (same set and order true), supervolcano false; domes 1 > 1, maars 1 > 1
+V|9106|earth|largest|lift off, on cones: -905 m at (356,246), neighbours moved -818..-71; Cinder 1402yr r2.5 t0.37; 1467 1557 1330 / 1839 1827 1305 / 1456 1328 1026 > 984 879 869 / 1021 922 912 / 1059 965 955
+V|9106|earth|largest|late stamp, on cones: +905 m at (356,246), neighbours moved +71..+818; Cinder 1402yr r2.5 t0.37; 982 892 883 / 1023 936 926 / 1053 979 968 > 1465 1571 1343 / 1841 1840 1319 / 1451 1342 1039
+V|9106|earth|largest|finished, elsewhere: +45 m at (358,242), neighbours moved -1..+24; ; 673 716 946 / 741 796 1064 / 796 796 1102 > 673 740 946 / 752 841 1070 / 795 795 1115
+V|9106|earth|largest|finished, elsewhere: -5 m at (354,250), neighbours moved -17..-0; ; 1255 1149 1052 / 1179 1149 1129 / 1218 1146 1146 > 1255 1144 1035 / 1178 1144 1129 / 1218 1145 1145
+V|9106|earth|largest|finished, beside: +44 m at (356,249), neighbours moved -71..-0; Cinder 1402yr r2.5 t1.49; 1106 1022 1021 / 1052 1022 1060 / 1129 1120 1131 > 1035 1020 1009 / 1035 1066 1059 / 1129 1119 1129
+V|9106|earth|largest|finished, beside: -71 m at (355,248), neighbours moved -17..+52; Cinder 1402yr r2.5 t1.09; 1381 1427 1290 / 1255 1106 1022 / 1149 1052 1022 > 1383 1451 1342 / 1258 1035 1020 / 1144 1035 1066
+V|9106|earth|largest|finished, on cones: +113 m at (356,244), neighbours moved -24..+70; Cinder 1402yr r2.5 t0.58; 952 848 796 / 1495 1316 1006 / 1465 1513 1280 > 928 847 795 / 1565 1429 1043 / 1465 1571 1343
+V|9106|earth|largest|finished, on cones: -24 m at (353,246), neighbours moved -9..+17; Cinder 1402yr r2.5 t1.00; 1301 1373 1768 / 1399 1396 1715 / 1471 1396 1381 > 1294 1364 1785 / 1399 1372 1729 / 1471 1389 1383
+V|9106|earth|single|elsewhere: spikes over 50/200 m 18/0 > 18/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 3853/154 > 3853/154
+V|9106|earth|worst|new step, elsewhere: 123 > 168 m at (357,241); ; 715 606 613 / 715 673 716 / 741 741 796 > 715 606 609 / 715 673 740 / 761 752 841
+V|9106|earth|single|beside: spikes over 50/200 m 0/0 > 0/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 2/0 > 3/0
+V|9106|earth|worst|new step, beside: 520 > 634 m at (357,243); Cinder 1402yr r2.5 t1.13; 741 741 796 / 848 796 796 / 1316 1006 936 > 761 752 841 / 847 795 795 / 1429 1043 930
+V|9106|earth|single|on cones: spikes over 50/200 m 0/0 > 0/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 11/0 > 10/0
+V|9106|earth|worst|new step, on cones: 520 > 634 m at (356,244); Cinder 1402yr r2.5 t0.58; 952 848 796 / 1495 1316 1006 / 1465 1513 1280 > 928 847 795 / 1565 1429 1043 / 1465 1571 1343
+V|9106|earth|hold|off: lifted 2215 (on cones 0), over 10 m 1253, over 100 m 411, over 1 000 m 24; most 3862 m at (393,133): -4211 -296 -2477 / -3528 -3861 111 / -2782 -2730 -2611 > finished -4211 -296 1 / -3528 1 111 / -2782 1 1
+V|9106|earth|hold|on: lifted 2215 (on cones 0), over 10 m 1253, over 100 m 411, over 1 000 m 24; most 3862 m at (393,133): -4211 -296 -2477 / -3528 -3861 111 / -2782 -2730 -2611 > finished -4211 -296 1 / -3528 1 111 / -2782 1 1
+V|9106|earth|holdwhy|k7 in 47, k7 out 47, k8 in -352, k8 out -352, pits -352, breach -352, kinds -352, hold in -352, hold out 1
+V|9106|earth|cone|Cinder 1402yr (355.4,245.3) r 2.5 = 2.4 km, h 1578 m, touching 0; laid 660 of 660 m planned at the top (1.00); finished over its ring 529 > 574 m; lowered cells 0; foot step grew at most 586 m (1785 beside 1192)
+V|9106|earth|rock|young lava on 13 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+V|9106|earth|water|off: river cells 10394 (on cones 1), dry 0, climbing over 1 m 85 (over 50 m 6, most 425); lake cells 10975
+V|9106|earth|water|on: river cells 10394 (on cones 1), dry 0, climbing over 1 m 85 (over 50 m 6, most 425); lake cells 10976
+V|9106|earth|coast|land to sea 0 (elsewhere 0), sea to land 0 (elsewhere 0); land 201687
+V|9106|earth|towns|off: 45, in water 0, people 138459; slope of all p50 0.5 p90 3.6 most 14.0 deg
+V|9106|earth|towns|on: 45, in water 0, people 138459; slope of all p50 0.5 p90 3.6 most 14.0 deg
+V|9106|earth|height|a metre drawn is 2.57 m on the map; tallest Strato 3540 m (drawn 1378), r 26.6 km, its foot 1064 m, summit today 3603 m; volcanoes within its disc 0
+V|9106|earth|scoria|under 10 ka, alone on land 1: height to width as stamped 0.32, finished off 0.15, on 0.16 (middles)
+V|9106|earth|scoria|10 to 100 ka, alone on land 1: height to width as stamped 0.20, finished off 0.10, on 0.10 (middles)
+V|9106|earth|scoria|0.1 to 1 Ma, alone on land 6: height to width as stamped 0.20, finished off 0.15, on 0.15 (middles)
+V|9106|earth|ice|off, most cut 1 m, on young cones 0 m
+V|9106|earth|k7error|top of the world 10282 m; planned cells within a tenth of it 0
+V|9106|earth|k7error|planned under half the top: 20 cells, ground off by p1 0 p10 0 p50 0 p90 0 p99 0 m
+V|9106|earth|copy|k7 out against never stamped, elsewhere: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (810,654)  2 -43 -82 / 20 3 -45 / 20 3 -45 > 2 -43 -82 / 20 3 -45 / 20 3 -45
+V|9106|earth|copy|k7 out against never stamped, beside: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (356,249) Cinder 1402yr r2.5 t1.49 1095 1008 997 / 1103 1053 1047 / 1116 1106 1121 > 1095 1008 997 / 1103 1053 1047 / 1116 1106 1121
+V|9106|earth|copy|k7 out against never stamped, on cones: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (357,247) Cinder 1402yr r2.5 t0.93 922 912 1001 / 965 955 1040 / 1008 997 1076 > 922 912 1001 / 965 955 1040 / 1008 997 1076
+V|9106|earth|copy|k8 in against never stamped, elsewhere: p1 -0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -0 m at (357,228)  1018 994 960 / 979 821 773 / 883 777 616 > 1018 994 960 / 979 821 773 / 883 777 616
+V|9106|earth|copy|k8 in against never stamped, beside: p1 -0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -0 m at (355,249) Cinder 1402yr r2.5 t1.48 1258 1060 1021 / 1145 1036 1066 / 1168 1129 1119 > 1258 1060 1021 / 1145 1036 1066 / 1168 1129 1119
+V|9106|earth|copy|k8 in against never stamped, on cones: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (354,247) Cinder 1402yr r2.5 t0.88 1370 1223 1023 / 1389 1245 1053 / 1372 1258 1060 > 1370 1223 1023 / 1389 1245 1053 / 1372 1258 1060
+V|9106|earth|copy|k8 in against clean first climate, elsewhere: p1 -0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -0 m at (357,228)  1018 994 960 / 979 821 773 / 883 777 616 > 1018 994 960 / 979 821 773 / 883 777 616
+V|9106|earth|copy|k8 in against clean first climate, beside: p1 -0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -0 m at (355,249) Cinder 1402yr r2.5 t1.48 1258 1060 1021 / 1145 1036 1066 / 1168 1129 1119 > 1258 1060 1021 / 1145 1036 1066 / 1168 1129 1119
+V|9106|earth|copy|k8 in against clean first climate, on cones: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (354,247) Cinder 1402yr r2.5 t0.88 1370 1223 1023 / 1389 1245 1053 / 1372 1258 1060 > 1370 1223 1023 / 1389 1245 1053 / 1372 1258 1060
+V|9106|earth|copy|finished against clean first climate, elsewhere: p1 -0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -0 m at (357,228)  1018 994 960 / 979 821 615 / 883 777 615 > 1018 994 960 / 979 821 615 / 883 777 615
+V|9106|earth|copy|finished against clean first climate, beside: p1 -0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -0 m at (355,249) Cinder 1402yr r2.5 t1.48 1258 1035 1020 / 1144 1035 1066 / 1144 1129 1119 > 1258 1035 1020 / 1144 1035 1066 / 1144 1129 1119
+V|9106|earth|copy|finished against clean first climate, on cones: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (355,243) Cinder 1402yr r2.5 t0.94 845 782 761 / 1014 928 847 / 1420 1565 1429 > 845 782 761 / 1014 928 847 / 1420 1565 1429
+V|9106|earth|copy|finished against laid on the true ground, elsewhere: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (810,654)  1 -44 -85 / 18 1 -49 / 18 1 -49 > 1 -44 -85 / 18 1 -49 / 18 1 -49
+V|9106|earth|copy|finished against laid on the true ground, beside: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (356,249) Cinder 1402yr r2.5 t1.49 1035 1020 1009 / 1035 1066 1059 / 1129 1119 1129 > 1035 1020 1009 / 1035 1066 1059 / 1129 1119 1129
+V|9106|earth|copy|finished against laid on the true ground, on cones: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (357,247) Cinder 1402yr r2.5 t0.93 1840 1319 1006 / 1342 1009 1006 / 1020 1009 1078 > 1840 1319 1006 / 1342 1009 1006 / 1020 1009 1078
+V|9106|earth|rain|first rain with less without the cones, elsewhere: p1 0.000 p50 0.000 p99 0.001 of a mean 0.643
+V|9106|earth|rain|first rain with less without the cones, beside: p1 0.000 p50 0.000 p99 0.000 of a mean 1.000
+V|9106|earth|rain|first rain with less without the cones, on cones: p1 0.000 p50 0.000 p99 0.000 of a mean 1.000
+test c7v::c7v ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1710 filtered out; finished in 51.56s
+

@@ -940,6 +940,8 @@ fn app_params_world(seed: i32, km: f64, gw: usize, gh: usize, today: bool) -> Wo
     (p.geology_cover, p.rebound_lifts_beds, p.collapse_below_sea) = (false, false, false);
     // And C-4 (on in the app since 2026-12-26): the replay does not wear the country by its rock.
     p.relief_reads_rock = false;
+    // And C-7 (on in the app since 2026-12-27): it needs `causal_tail`, off above; held off by name so that the replay does not hang on that.
+    p.volc.young_after_ice = false;
     // The orogen relief term (Ruling CU item 1, 2026-10-19) stays OFF here:
     // every GF bar in `GEOLOGY_FIRST_SCOPE.md` was measured on the app's
     // smooth-belt world, and this harness's test-side replay of the pipeline

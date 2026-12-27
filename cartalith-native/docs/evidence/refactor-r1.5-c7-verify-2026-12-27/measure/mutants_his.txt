@@ -1,0 +1,11 @@
+killed      drape: a tenth of the radius [young_cones.rs] by young_cones::tests::a_narrow_valley_is_buried_and_a_wide_hill_is_not
+killed      fill: four thicknesses [young_cones.rs] by young_cones::tests::at_its_edge_a_cone_is_the_ground
+killed      lift: age-blind [young_cones.rs] by young_cones::tests::what_is_lifted_off_is_what_was_stamped
+killed      waits: youngest first [young_cones.rs] by young_cones::tests::the_young_wait_oldest_first_and_what_collapsed_does_not
+killed      lift: from the squeezed summit [young_cones.rs] by young_cones::tests::what_is_lifted_off_is_what_was_stamped
+killed      lay: may lower the ground [young_cones.rs] by young_cones::tests::a_cone_on_level_ground_is_the_cone_that_was_planned, young_cones::tests::at_its_edge_a_cone_is_the_ground
+killed      caps: twice [young_cones.rs] by young_cones::tests::the_caps_are_the_cones_own_cells
+killed      smooth: half the margin [young_cones.rs] by young_cones::tests::the_window_is_wide_enough
+killed      K8: lava on a ridge [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+killed      tail: no site handed over [tails.rs] by young_cones::no_young_cone_stands_in_the_supervolcanos_caldera
+killed      order: laid before the ice [tails.rs] by the_order_rules_hold, the_graph_file_matches_the_source

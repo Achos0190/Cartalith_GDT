@@ -1,0 +1,492 @@
+
+running 1 test
+DOMESITE|9108 false 0
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 688.0,438.9|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 691.5,447.4|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 688.0,455.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 679.5,459.3|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 671.0,455.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 667.5,447.3|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 671.1,438.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 679.6,435.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 877.1,552.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 880.4,551.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 883.7,552.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 885.1,556.0|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 883.7,559.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 880.5,560.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 877.1,559.4|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 875.7,556.1|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 882.5,542.2|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 886.0,551.8|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 881.7,561.1|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 872.0,564.6|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 862.7,560.3|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 859.2,550.6|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 863.6,541.4|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 873.2,537.9|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 709.5,451.7|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 706.3,444.2|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 709.3,436.7|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 716.8,433.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 724.3,436.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 727.5,444.0|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 724.4,451.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 717.0,454.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 862.8,532.4|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 860.6,535.2|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 857.0,535.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 854.2,533.6|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 853.7,530.0|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 855.9,527.2|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 859.4,526.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 862.3,528.8|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 895.7,564.5|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 897.3,563.1|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 899.4,563.2|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 900.9,564.8|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 900.8,566.9|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 899.2,568.3|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 897.1,568.2|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 895.6,566.6|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 797.9,500.5|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 795.7,500.1|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 794.4,498.4|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 794.7,496.2|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 796.5,494.9|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 798.7,495.2|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 800.0,497.0|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 799.6,499.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 102.0,112.3|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 104.9,111.0|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 107.9,112.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 109.2,115.1|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 108.1,118.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 105.1,119.5|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 102.1,118.3|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 100.8,115.4|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 131.9,120.6|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 136.8,115.9|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 143.5,116.0|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 148.3,120.9|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 148.2,127.7|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 143.3,132.4|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 136.5,132.3|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 131.8,127.4|sea at centre
+DOMESITE|9108 true 0
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 688.0,438.9|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 691.5,447.4|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 688.0,455.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 679.5,459.3|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 671.0,455.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 667.5,447.3|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 671.1,438.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 679.6,435.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 877.1,552.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 880.4,551.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 883.7,552.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 885.1,556.0|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 883.7,559.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 880.5,560.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 877.1,559.4|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 875.7,556.1|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 882.5,542.2|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 886.0,551.8|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 881.7,561.1|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 872.0,564.6|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 862.7,560.3|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 859.2,550.6|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 863.6,541.4|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 873.2,537.9|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 709.5,451.7|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 706.3,444.2|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 709.3,436.7|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 716.8,433.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 724.3,436.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 727.5,444.0|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 724.4,451.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 717.0,454.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 862.8,532.4|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 860.6,535.2|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 857.0,535.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 854.2,533.6|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 853.7,530.0|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 855.9,527.2|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 859.4,526.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 862.3,528.8|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 895.7,564.5|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 897.3,563.1|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 899.4,563.2|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 900.9,564.8|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 900.8,566.9|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 899.2,568.3|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 897.1,568.2|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 895.6,566.6|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 797.9,500.5|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 795.7,500.1|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 794.4,498.4|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 794.7,496.2|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 796.5,494.9|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 798.7,495.2|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 800.0,497.0|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 799.6,499.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 102.0,112.3|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 104.9,111.0|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 107.9,112.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 109.2,115.1|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 108.1,118.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 105.1,119.5|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 102.1,118.3|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 100.8,115.4|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 131.9,120.6|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 136.8,115.9|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 143.5,116.0|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 148.3,120.9|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 148.2,127.7|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 143.3,132.4|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 136.5,132.3|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 131.8,127.4|sea at centre
+DOMESITE|9108 true 0
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 688.0,438.9|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 691.5,447.4|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 688.0,455.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 679.5,459.3|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 671.0,455.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 667.5,447.3|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 671.1,438.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 679.6,435.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 877.1,552.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 880.4,551.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 883.7,552.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 885.1,556.0|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 883.7,559.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 880.5,560.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 877.1,559.4|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 875.7,556.1|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 882.5,542.2|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 886.0,551.8|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 881.7,561.1|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 872.0,564.6|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 862.7,560.3|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 859.2,550.6|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 863.6,541.4|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 873.2,537.9|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 709.5,451.7|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 706.3,444.2|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 709.3,436.7|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 716.8,433.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 724.3,436.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 727.5,444.0|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 724.4,451.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 717.0,454.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 862.8,532.4|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 860.6,535.2|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 857.0,535.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 854.2,533.6|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 853.7,530.0|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 855.9,527.2|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 859.4,526.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 862.3,528.8|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 895.7,564.5|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 897.3,563.1|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 899.4,563.2|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 900.9,564.8|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 900.8,566.9|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 899.2,568.3|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 897.1,568.2|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 895.6,566.6|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 797.9,500.5|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 795.7,500.1|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 794.4,498.4|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 794.7,496.2|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 796.5,494.9|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 798.7,495.2|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 800.0,497.0|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 799.6,499.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 102.0,112.3|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 104.9,111.0|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 107.9,112.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 109.2,115.1|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 108.1,118.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 105.1,119.5|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 102.1,118.3|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 100.8,115.4|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 131.9,120.6|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 136.8,115.9|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 143.5,116.0|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 148.3,120.9|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 148.2,127.7|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 143.3,132.4|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 136.5,132.3|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 131.8,127.4|sea at centre
+V|9108|volcanic|same|sea level true, marks true, impact true; twice on: field true, rivers true, rain true, table true
+DOMESITE|9108 false 8
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 688.0,438.9|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 691.5,447.4|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 688.0,455.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 679.5,459.3|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 671.0,455.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 667.5,447.3|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 671.1,438.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 679.6,435.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 877.1,552.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 880.4,551.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 883.7,552.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 885.1,556.0|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 883.7,559.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 880.5,560.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 877.1,559.4|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 875.7,556.1|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 882.5,542.2|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 886.0,551.8|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 881.7,561.1|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 872.0,564.6|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 862.7,560.3|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 859.2,550.6|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 863.6,541.4|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 873.2,537.9|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 709.5,451.7|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 706.3,444.2|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 709.3,436.7|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 716.8,433.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 724.3,436.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 727.5,444.0|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 724.4,451.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 717.0,454.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 862.8,532.4|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 860.6,535.2|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 857.0,535.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 854.2,533.6|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 853.7,530.0|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 855.9,527.2|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 859.4,526.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 862.3,528.8|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 895.7,564.5|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 897.3,563.1|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 899.4,563.2|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 900.9,564.8|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 900.8,566.9|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 899.2,568.3|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 897.1,568.2|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 895.6,566.6|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 797.9,500.5|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 795.7,500.1|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 794.4,498.4|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 794.7,496.2|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 796.5,494.9|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 798.7,495.2|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 800.0,497.0|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 799.6,499.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 102.0,112.3|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 104.9,111.0|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 107.9,112.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 109.2,115.1|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 108.1,118.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 105.1,119.5|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 102.1,118.3|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 100.8,115.4|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 131.9,120.6|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 136.8,115.9|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 143.5,116.0|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 148.3,120.9|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 148.2,127.7|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 143.3,132.4|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 136.5,132.3|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 131.8,127.4|sea at centre
+DOMESITE|9108 true 1
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 688.0,438.9|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 691.5,447.4|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 688.0,455.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 679.5,459.3|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 671.0,455.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 667.5,447.3|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 671.1,438.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 679.6,435.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 877.1,552.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 880.4,551.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 883.7,552.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 885.1,556.0|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 883.7,559.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 880.5,560.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 877.1,559.4|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 875.7,556.1|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 882.5,542.2|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 886.0,551.8|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 881.7,561.1|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 872.0,564.6|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 862.7,560.3|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 859.2,550.6|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 863.6,541.4|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 873.2,537.9|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 709.5,451.7|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 706.3,444.2|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 709.3,436.7|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 716.8,433.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 724.3,436.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 727.5,444.0|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 724.4,451.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 717.0,454.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 862.8,532.4|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 860.6,535.2|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 857.0,535.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 854.2,533.6|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 853.7,530.0|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 855.9,527.2|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 859.4,526.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 862.3,528.8|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 895.7,564.5|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 897.3,563.1|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 899.4,563.2|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 900.9,564.8|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 900.8,566.9|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 899.2,568.3|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 897.1,568.2|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 895.6,566.6|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 797.9,500.5|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 795.7,500.1|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 794.4,498.4|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 794.7,496.2|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 796.5,494.9|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 798.7,495.2|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 800.0,497.0|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 799.6,499.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 102.0,112.3|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 104.9,111.0|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 107.9,112.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 109.2,115.1|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 108.1,118.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 105.1,119.5|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 102.1,118.3|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 100.8,115.4|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 131.9,120.6|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 136.8,115.9|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 143.5,116.0|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 148.3,120.9|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 148.2,127.7|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 143.3,132.4|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 136.5,132.3|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 131.8,127.4|sea at centre
+DOMESITE|9108 true 16
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 688.0,438.9|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 691.5,447.4|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 688.0,455.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 679.5,459.3|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 671.0,455.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 667.5,447.3|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 671.1,438.8|sea at centre
+DOMESITE|679.5,447.3|r 19.65 yr 7764|site 679.6,435.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 877.1,552.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 880.4,551.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 883.7,552.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 885.1,556.0|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 883.7,559.3|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 880.5,560.7|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 877.1,559.4|sea at centre
+DOMESITE|880.4,556.0|r 8.25 yr 589|site 875.7,556.1|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 882.5,542.2|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 886.0,551.8|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 881.7,561.1|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 872.0,564.6|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 862.7,560.3|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 859.2,550.6|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 863.6,541.4|sea at centre
+DOMESITE|872.6,551.2|r 29.07 yr 6165|site 873.2,537.9|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 709.5,451.7|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 706.3,444.2|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 709.3,436.7|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 716.8,433.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 724.3,436.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 727.5,444.0|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 724.4,451.5|sea at centre
+DOMESITE|716.9,444.1|r 19.48 yr 1094|site 717.0,454.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 862.8,532.4|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 860.6,535.2|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 857.0,535.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 854.2,533.6|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 853.7,530.0|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 855.9,527.2|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 859.4,526.7|sea at centre
+DOMESITE|858.2,531.2|r 10.19 yr 100073|site 862.3,528.8|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 895.7,564.5|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 897.3,563.1|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 899.4,563.2|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 900.9,564.8|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 900.8,566.9|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 899.2,568.3|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 897.1,568.2|sea at centre
+DOMESITE|898.2,565.7|r 6.48 yr 3326|site 895.6,566.6|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 797.9,500.5|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 795.7,500.1|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 794.4,498.4|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 794.7,496.2|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 796.5,494.9|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 798.7,495.2|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 800.0,497.0|sea at centre
+DOMESITE|797.2,497.7|r 6.26 yr 41|site 799.6,499.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 102.0,112.3|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 104.9,111.0|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 107.9,112.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 109.2,115.1|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 108.1,118.2|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 105.1,119.5|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 102.1,118.3|sea at centre
+DOMESITE|105.0,115.2|r 7.83 yr 55307|site 100.8,115.4|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 131.9,120.6|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 136.8,115.9|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 143.5,116.0|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 148.3,120.9|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 148.2,127.7|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 143.3,132.4|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 136.5,132.3|sea at centre
+DOMESITE|140.0,124.1|r 18.68 yr 229238|site 131.8,127.4|sea at centre
+V|9108|volcanic|count|2.34 km a cell, sea 0.8488, 59034 m a unit; stamped 15, young 6, held back 6 (same set and order true), supervolcano false; domes 0 > 0, maars 0 > 0
+V|9108|volcanic|largest|lift off, on cones: +100 m at (670,463), neighbours moved -6..+94; Strato 7764yr r19.7 t0.93; -34763 -34683 -34574 / -34986 -34920 -34393 / -35090 -35025 -34693 > -34680 -34640 -34580 / -34909 -34820 -34299 / -35090 -34979 -34617
+V|9108|volcanic|largest|lift off, on cones: -30538 m at (680,446), neighbours moved -30248..-26298; Strato 7764yr r19.7 t0.07; 5176 4397 2579 / 9568 9247 7560 / 10954 10930 9844 > -22700 -23518 -23718 / -20518 -21292 -21495 / -19090 -19319 -19338
+V|9108|volcanic|largest|late stamp, on cones: +29425 m at (680,446), neighbours moved +26177..+29361; Strato 7764yr r19.7 t0.07; -20352 -22310 -23291 / -20004 -20765 -21225 / -19133 -19286 -19509 > 5825 5974 4538 / 8527 8660 6932 / 9989 10075 8007
+V|9108|volcanic|largest|finished, elsewhere: +1944 m at (793,488), neighbours moved -108..+2466; ; -29940 -29948 -29971 / -31434 -32089 -29928 / -32438 -30365 -32669 > -29951 -29923 -29910 / -30323 -30145 -29994 / -30805 -30473 -30203
+V|9108|volcanic|largest|finished, elsewhere: -2329 m at (719,406), neighbours moved -2283..-1139; ; -30574 -30086 -29916 / -31500 -30763 -30215 / -32537 -31730 -30958 > -32857 -32015 -31055 / -33766 -33091 -32195 / -34483 -33993 -33214
+V|9108|volcanic|largest|finished, beside: +2466 m at (794,489), neighbours moved -108..+2013; Strato 41yr r6.3 t1.48; -32089 -29928 -29965 / -30365 -32669 -30847 / -32952 -32485 -30814 > -30145 -29994 -29905 / -30473 -30203 -30006 / -30939 -30557 -30214
+V|9108|volcanic|largest|finished, beside: -587 m at (683,420), neighbours moved -303..-86; Strato 7764yr r19.7 t1.40; -31087 -30959 -30742 / -30881 -30585 -30170 / -30612 -30308 -30224 > -31172 -31262 -30865 / -31082 -31171 -30296 / -30892 -30546 -30316
+V|9108|volcanic|largest|finished, on cones: +3652 m at (681,443), neighbours moved +2310..+3609; Strato 7764yr r19.7 t0.23; -5719 -6107 -7774 / -3489 -4786 -5955 / -205 -1954 -3297 > -3202 -3797 -4918 / -429 -1134 -2589 / 2690 1654 -212
+V|9108|volcanic|largest|finished, on cones: -4948 m at (677,437), neighbours moved -4883..-1227; Strato 7764yr r19.7 t0.54; -11365 -10004 -9757 / -9492 -9264 -10105 / -8738 -9685 -10962 > -14878 -13804 -13872 / -14176 -14212 -13686 / -13621 -12799 -12189
+V|9108|volcanic|single|elsewhere: spikes over 50/200 m 101/2 > 101/2; pits over 50/200 m 23/0 > 23/0; steps over 500/2000 m 3468/638 > 3468/638
+V|9108|volcanic|worst|new step, elsewhere: 180 > 256 m at (524,105); ; 1355 1289 1290 / 1229 1175 1174 / 1100 1108 1128 > 1355 1289 1290 / 1229 1099 1098 / 1099 1099 1098
+V|9108|volcanic|single|beside: spikes over 50/200 m 0/0 > 0/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 0/0 > 0/0
+V|9108|volcanic|single|on cones: spikes over 50/200 m 1/0 > 1/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 48/48 > 48/48
+V|9108|volcanic|worst|new spike, on cones: 0 > 86 m at (680,447); Strato 7764yr r19.7 t0.03; 8840 8407 6721 / 10803 10624 9315 / 10181 10358 9076 > 8527 8660 6932 / 9989 10075 8007 / 9207 9352 7165
+V|9108|volcanic|worst|new step, on cones: 5010 > 7666 m at (684,447); Strato 7764yr r19.7 t0.23; 1654 -634 -3030 / 3893 490 -3299 / 2722 -1145 -4520 > 64 -3453 -6775 / 339 1 -6932 / 1 -4210 -7665
+V|9108|volcanic|hold|off: lifted 600 (on cones 28), over 10 m 529, over 100 m 354, over 1 000 m 115; most 14741 m at (139,124): -12649 -13803 -14714 / -13430 -15019 -13890 / -13249 -14247 -14435 > finished -271 -274 -277 / -273 -277 -275 / -273 -276 -276
+V|9108|volcanic|hold|on: lifted 608 (on cones 36), over 10 m 537, over 100 m 363, over 1 000 m 122; most 14742 m at (139,124): -12649 -13803 -14714 / -13430 -15019 -13890 / -13249 -14247 -14435 > finished -270 -274 -276 / -273 -276 -274 / -272 -275 -275
+V|9108|volcanic|holdwhy|k7 in -4126, k7 out -4715, k8 in -5122, k8 out -4644, pits -4644, breach -4644, kinds -4644, hold in -4644, hold out -2581
+V|9108|volcanic|cone|Strato 7764yr (679.5,447.3) r 19.7 = 46.1 km, h 39043 m, touching 1; laid 18681 of 19770 m planned at the top (0.94); finished over its ring 28458 > 27753 m; lowered cells 0; foot step grew at most 383 m (-33636 beside -34096)
+V|9108|volcanic|cone|Strato 6165yr (872.6,551.2) r 29.1 = 68.1 km, h 26258 m, touching 2; laid 14437 of 14030 m planned at the top (1.03); finished over its ring 11217 > 11644 m; lowered cells 0; foot step grew at most 3160 m (-25626 beside -22128)
+V|9108|volcanic|cone|Strato 3326yr (898.2,565.7) r 6.5 = 15.2 km, h 7431 m, touching 1; laid 4140 of 3875 m planned at the top (1.07); finished over its ring 1746 > 2047 m; lowered cells 0; foot step grew at most 681 m (-26676 beside -25505)
+V|9108|volcanic|cone|Strato 1094yr (716.9,444.1) r 19.5 = 45.6 km, h 21144 m, touching 1; laid 11528 of 10920 m planned at the top (1.06); finished over its ring 7927 > 8679 m; lowered cells 0; foot step grew at most 303 m (-32885 beside -31996)
+V|9108|volcanic|cone|Strato 589yr (880.4,556.0) r 8.3 = 19.3 km, h 8119 m, touching 1; laid 14899 of 14053 m planned at the top (1.06); finished over its ring 4494 > 5436 m; lowered cells 0; foot step grew at most 2614 m (-7609 beside -4868)
+V|9108|volcanic|cone|Strato 41yr (797.2,497.7) r 6.3 = 14.7 km, h 14012 m, touching 0; laid 7425 of 7382 m planned at the top (1.01); finished over its ring 6792 > 6886 m; lowered cells 0; foot step grew at most 387 m (-33941 beside -34339)
+V|9108|volcanic|rock|young lava on 2803 cells, of them bare 30; floor off by at most 0.00 m; soil on it at most 0.0000
+V|9108|volcanic|water|off: river cells 4021 (on cones 0), dry 0, climbing over 1 m 120 (over 50 m 42, most 391); lake cells 1641
+V|9108|volcanic|water|on: river cells 4036 (on cones 0), dry 0, climbing over 1 m 122 (over 50 m 41, most 391); lake cells 1641
+V|9108|volcanic|coast|land to sea 0 (elsewhere 0), sea to land 2 (elsewhere 0); land 35225
+V|9108|volcanic|towns|off: 19, in water 0, people 85670; slope of all p50 2.7 p90 15.2 most 35.3 deg
+V|9108|volcanic|towns|on: 19, in water 0, people 85670; slope of all p50 2.7 p90 15.2 most 35.3 deg
+V|9108|volcanic|height|a metre drawn is 5.95 m on the map; tallest Strato 39043 m (drawn 6560), r 46.1 km, its foot -31691 m, summit today 10803 m; volcanoes within its disc 1
+V|9108|volcanic|ice|off, most cut 63 m, on young cones 20 m
+V|9108|volcanic|k7error|top of the world 11605 m; planned cells within a tenth of it 4
+V|9108|volcanic|k7error|planned under half the top: 5223 cells, ground off by p1 -0 p10 0 p50 0 p90 0 p99 0 m
+V|9108|volcanic|k7error|half to nine tenths: 17 cells, ground off by p1 -0 p10 0 p50 0 p90 0 p99 0 m
+V|9108|volcanic|k7error|over nine tenths: 4 cells, ground off by p1 -0 p10 -0 p50 0 p90 0 p99 0 m
+V|9108|volcanic|copy|k7 out against never stamped, elsewhere: p1 -0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (714,94)  370 284 338 / 335 285 327 / 249 285 317 > 370 284 338 / 335 285 327 / 249 285 317
+V|9108|volcanic|copy|k8 in against never stamped, elsewhere: p1 -0 p10 -0.1 p50 -0.01 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -14 m at (540,123)  567 1034 1287 / -375 40 194 / -3719 -2762 -2003 > 567 1033 1287 / -375 26 195 / -3712 -2761 -2003
+V|9108|volcanic|copy|k8 in against clean first climate, elsewhere: p1 -0 p10 -0.1 p50 -0.01 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -14 m at (540,123)  567 1034 1287 / -375 40 194 / -3719 -2762 -2003 > 567 1033 1287 / -375 26 195 / -3712 -2761 -2003
+V|9108|volcanic|copy|finished against clean first climate, elsewhere: p1 -0 p10 -0.1 p50 -0.01 p90 0.0 p99 0 m, moved over 10 m 0.0001, over 100 m 0.0000; most +54 m at (448,75)  392 305 271 / 340 246 180 / 299 246 184 > 392 305 271 / 343 301 180 / 298 248 184
+V|9108|volcanic|copy|finished against clean first climate, on cones: p1 -39 p10 -30.3 p50 -5.02 p90 2.1 p99 8 m, moved over 10 m 0.3958, over 100 m 0.0000; most -39 m at (679,450) Strato 7764yr r19.7 t0.14 3521 5860 6071 / 1 1098 1313 / -4729 -3506 -3313 > 3487 5832 6045 / 1 1059 1276 / -4775 -3550 -3355
+V|9108|volcanic|copy|finished against laid on the true ground, elsewhere: p1 -0 p10 -0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +54 m at (448,75)  392 305 271 / 340 246 180 / 298 246 184 > 392 305 271 / 343 301 180 / 298 248 184
+V|9108|volcanic|copy|finished against laid on the true ground, on cones: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (681,446) Strato 7764yr r19.7 t0.10 5974 4538 1977 / 8660 6932 3721 / 10075 8007 4396 > 5974 4538 1977 / 8660 6932 3721 / 10075 8007 4396
+V|9108|volcanic|rain|first rain with less without the cones, elsewhere: p1 -0.009 p50 -0.001 p99 0.000 of a mean 0.513
+V|9108|volcanic|rain|first rain with less without the cones, beside: p1 NaN p50 NaN p99 NaN of a mean NaN
+V|9108|volcanic|rain|first rain with less without the cones, on cones: p1 NaN p50 NaN p99 NaN of a mean NaN
+test c7v::c7v ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1710 filtered out; finished in 25.97s
+

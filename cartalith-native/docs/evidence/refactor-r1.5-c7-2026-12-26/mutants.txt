@@ -1,0 +1,56 @@
+control: green
+killed      drape: a tenth of the radius [young_cones.rs] by young_cones::tests::a_narrow_valley_is_buried_and_a_wide_hill_is_not
+killed      drape: three radii [young_cones.rs] by young_cones::tests::the_window_is_wide_enough, young_cones::tests::a_cone_over_the_date_line_is_a_cone_anywhere, young_cones::tests::a_narrow_valley_is_buried_and_a_wide_hill_is_not
+killed      fill: one thickness [young_cones.rs] by young_cones::tests::a_narrow_valley_is_buried_and_a_wide_hill_is_not, young_cones::tests::at_its_edge_a_cone_is_the_ground
+killed      fill: four thicknesses [young_cones.rs] by young_cones::tests::at_its_edge_a_cone_is_the_ground
+killed      lift: age-blind [young_cones.rs] by young_cones::tests::what_is_lifted_off_is_what_was_stamped
+killed      lift: gullies by kind forgotten [young_cones.rs] by young_cones::tests::what_is_lifted_off_is_what_was_stamped
+killed      lift: cut off at the date line [young_cones.rs] by young_cones::tests::a_cone_over_the_date_line_is_a_cone_anywhere, young_cones::tests::what_is_lifted_off_is_what_was_stamped
+killed      waits: 10 000 years itself [young_cones.rs] by young_cones::tests::the_young_wait_oldest_first_and_what_collapsed_does_not
+killed      waits: youngest first [young_cones.rs] by young_cones::tests::the_young_wait_oldest_first_and_what_collapsed_does_not
+killed      waits: a scoria cone the grid lost [young_cones.rs] by young_cones::tests::the_young_wait_oldest_first_and_what_collapsed_does_not
+killed      waits: every scoria cone lost [young_cones.rs] by young_cones::tests::the_young_wait_oldest_first_and_what_collapsed_does_not, young_cones::tests::what_is_lifted_off_is_what_was_stamped
+killed      waits: the collapse ignored [young_cones.rs] by young_cones::tests::the_young_wait_oldest_first_and_what_collapsed_does_not
+killed      waits: the collapse cut at the date line [young_cones.rs] by young_cones::tests::the_young_wait_oldest_first_and_what_collapsed_does_not
+killed      lift: from the squeezed summit [young_cones.rs] by young_cones::tests::what_is_lifted_off_is_what_was_stamped
+killed      lift: not squeezed again [young_cones.rs] by young_cones::tests::the_ends_of_the_scale_stay_on_it, young_cones::tests::what_is_lifted_off_is_what_was_stamped
+killed      lift: under nothing [young_cones.rs] by young_cones::tests::the_ends_of_the_scale_stay_on_it
+killed      lay: on the squeezed ground [young_cones.rs] by young_cones::tests::a_cone_on_level_ground_is_the_cone_that_was_planned
+killed      lay: over the top [young_cones.rs] by young_cones::tests::a_cone_on_level_ground_is_the_cone_that_was_planned
+killed      lay: on the bare ground, not the smoothed [young_cones.rs] by young_cones::tests::a_narrow_valley_is_buried_and_a_wide_hill_is_not, young_cones::tests::at_its_edge_a_cone_is_the_ground
+killed      lay: may lower the ground [young_cones.rs] by young_cones::tests::a_cone_on_level_ground_is_the_cone_that_was_planned, young_cones::tests::at_its_edge_a_cone_is_the_ground
+killed      caps: any lower claim [young_cones.rs] by young_cones::tests::the_caps_are_the_cones_own_cells
+killed      caps: under the threshold [young_cones.rs] by young_cones::tests::the_caps_are_the_cones_own_cells
+killed      caps: any rock [young_cones.rs] by young_cones::tests::the_caps_are_the_cones_own_cells
+killed      caps: with nothing under it [young_cones.rs] by young_cones::tests::the_caps_are_the_cones_own_cells
+killed      caps: twice [young_cones.rs] by young_cones::tests::the_caps_are_the_cones_own_cells
+killed      smooth: the window cut at the date line [young_cones.rs] by young_cones::tests::a_cone_over_the_date_line_is_a_cone_anywhere
+killed      smooth: read cut at the date line [young_cones.rs] by young_cones::tests::a_cone_over_the_date_line_is_a_cone_anywhere
+killed      smooth: half the margin [young_cones.rs] by young_cones::tests::the_window_is_wide_enough
+killed      smooth: no margin for small ones [young_cones.rs] by young_cones::tests::the_window_is_wide_enough
+killed      collapse: the ring without its bites [volcano_kinds.rs] by young_cones::tests::the_young_wait_oldest_first_and_what_collapsed_does_not, young_cones::tests::what_the_collapse_lowered_it_may_have_taken
+killed      collapse: turned the wrong way [volcano_kinds.rs] by young_cones::tests::what_the_collapse_lowered_it_may_have_taken
+killed      collapse: the far side of the planet [volcano_kinds.rs] by young_cones::tests::the_young_wait_oldest_first_and_what_collapsed_does_not, young_cones::tests::what_the_collapse_lowered_it_may_have_taken
+killed      ceiling undone: an infinity at the top [orogen.rs] by young_cones::tests::the_ends_of_the_scale_stay_on_it
+killed      ceiling undone: twice as high [orogen.rs] by young_cones::tests::the_ends_of_the_scale_stay_on_it, young_cones::tests::what_is_lifted_off_is_what_was_stamped, young_cones::tests::a_cone_on_level_ground_is_the_cone_that_was_planned
+killed      ceiling undone: under the knee [orogen.rs] by young_cones::tests::a_narrow_valley_is_buried_and_a_wide_hill_is_not, young_cones::tests::at_its_edge_a_cone_is_the_ground, young_cones::tests::a_cone_on_level_ground_is_the_cone_that_was_planned, young_cones::tests::a_cone_over_the_date_line_is_a_cone_anywhere, young_cones::tests::what_is_lifted_off_is_what_was_stamped
+killed      fresh: a tenth as long [volcano_age.rs] by young_cones::tests::the_young_wait_oldest_first_and_what_collapsed_does_not
+killed      stages: the date line forgotten [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+killed      stages: a region goes round too [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+killed      stages: another top [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+killed      stages: the switch ignored [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+killed      K7: the lava left on the land [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+killed      K7: the contact left [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+killed      K7: the layer under it left [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+killed      K8: lava on a ridge [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+killed      K8: soil on fresh lava [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+killed      K8: the contact at the surface [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+killed      tail: no site handed over [tails.rs] by young_cones::no_young_cone_stands_in_the_supervolcanos_caldera
+killed      tail: never lifted [tails.rs] by young_cones::no_young_cone_stands_in_the_supervolcanos_caldera, young_cones::ice_cuts_the_old_volcanoes_and_not_the_young
+killed      tail: never laid [tails.rs] by young_cones::every_young_volcano_stands_once, young_cones::ice_cuts_the_old_volcanoes_and_not_the_young
+killed      order: lifted after the long past [tails.rs] by the_order_rules_hold, the_stale_values_are_exactly_the_allowed_ones, the_graph_file_matches_the_source
+killed      order: lifted after the climate of the ice [tails.rs] by causal_i4_the_ice_reads_the_climate_of_the_land_it_meets, the_order_rules_hold, the_graph_file_matches_the_source, the_stale_values_are_exactly_the_allowed_ones
+killed      order: laid before the ice [tails.rs] by the_order_rules_hold, the_graph_file_matches_the_source
+killed      order: laid after the repairs [tails.rs] by the_order_rules_hold, the_graph_file_matches_the_source
+killed      order: laid before the clamp [tails.rs] by the_order_rules_hold, the_graph_file_matches_the_source
+killed      order: in the reference tail too [tails.rs] by young_cones::elsewhere_the_switch_does_nothing
