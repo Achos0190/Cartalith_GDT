@@ -1,7 +1,7 @@
-# Volcanoes: the lava check, C-11 (a height limit) and C-12 (towns and craters), 2026-12-27
+# Volcanoes: the lava check, C-11 (a height limit), C-12 (towns and craters) and lava in each style, 2026-12-27
 
-Branch `r1.5-c11`, worktree `C:/cw/c5`, cut from `claude/codebase-refactor` (`8cbe0a3d6`, C-7 on). Three commits, not pushed.
-**Three switches, all off in the engine and in the app, no row in the table of settings (D-2): no map and no picture changes until the owner has seen the sheets.** `volc.lava_course` (A), `volc.height_limit` (B), `civ.crater_keep_out` (C).
+Branch `r1.5-c11`, worktree `C:/cw/c5`, cut from `claude/codebase-refactor` (`8cbe0a3d6`, C-7 on). Four commits, not pushed.
+**Four switches, all off in the engine and in the app, no row in the table of settings (D-2): no map and no picture changes until the owner has seen the sheets.** `volc.lava_course` (A), `volc.height_limit` (B), `civ.crater_keep_out` (C), `TerrainAppearance::lava_style` (D, drawing only).
 
 Measured on 47 finished worlds: the 41 of C-7's second check and six ordinary ones (`tools/c11.rs`, `measure/`). "Ordinary" means Classic, the app's own new map, whose sea level is always 0.42.
 
@@ -13,9 +13,10 @@ Measured on 47 finished worlds: the 41 of C-7's second check and six ordinary on
 |---|---|
 | Heights | `9108`, `7106` (the two you were told of), `123456` (the ordinary map that changes most of six), `7113` (a usual one) |
 | Towns | `9104c`, `9601c`: a living volcano that loses a town (both sides with the height limit on: without it no town of the 47 worlds stands there). `9603c`: a dead volcano with a hamlet in its crater. Towns are ringed |
-| Lava | `24601l` (ordinary map, active scoria cone) and `7107l` (active stratocone) show how lava looks; their flows run downhill today, so off and on are alike. `9301l` (a flow that climbs 190 m today) and `9104l` (one that climbs 1 759 m) show the fix: 0.1 to 0.6 % of the picture, a small change. **Satellite relief only: Natural Vibrant draws no lava at all** (`lava_flows` 0, `volcano_look` 0 in that look; no change made) |
+| Lava | `24601l` (ordinary map, active scoria cone) and `7107l` (active stratocone) show how lava looks; their flows run downhill today, so off and on are alike. `9301l` (a flow that climbs 190 m today) and `9104l` (one that climbs 1 759 m) show the fix: 0.1 to 0.6 % of the picture, a small change. Satellite relief only: today no other style draws lava (section 4) |
+| Lava in each style | `style_naturalvibrant`, `style_satelliterelief`, `style_ink`, `style_watercolor`, `style_print`, `style_atlas`, `style_celtoon`, `style_antique`: the same young volcanoes in each, a stratocone with a molten flow, a shield with flows of 128 to 53 183 years, and a scoria cone with molten fissures |
 
-**To decide:** 1. lava keeps to the ground, on? 2. the height limit, on? It costs the volcanic islands of high-sea maps (section 2). 3. the crater rule, on? 4. The sea floor of such maps lies up to 30 km deep; is that to be looked at (section 2)?
+**To decide:** 1. lava keeps to the ground, on? 2. the height limit, on? It costs the volcanic islands of high-sea maps (section 2). 3. the crater rule, on? 4. The sea floor of such maps lies up to 30 km deep; is that to be looked at (section 2)? 5. lava in every style, on (section 4)?
 
 ## 1. A. Lava
 
@@ -87,25 +88,46 @@ A strict 1 to 1 conversion was not taken: it would lower every volcano of every 
 
 **So the danger was nearly not there:** the 29 settlements on young cones stand on the outer slopes, which stay open; the nearest is 1.6 km from the rim of a scoria cone 1 km in radius, past the half of its slope. The rule moves places on 2 worlds today and on 3 with the height limit. It matters more once volcanoes have real heights. No land moves.
 
-## 4. Checks
+## 4. D. Lava in the style
+
+The owner, 2026-12-27: "The lava colouring should go with the style". **Read as:** the lava of every style in that style's own colours; the volcano's own rock and Satellite relief's lava stay as they are.
+
+**Today no style but Satellite relief draws lava**: a volcano of any age is plain ground there. The app has 18 styles (`STYLE_PRESETS`), each a palette ("look"), sometimes a colour ramp, and Painter settings. So one rule for all of them (`volcano_look::style_lava`), which names no colour of its own:
+
+| Lava | Colour, from the style |
+|---|---|
+| Fresh | its ink (`border_ink`), at three quarters of the lightness Satellite relief gives fresh lava |
+| Old | its own basalt or andesite, lighter with the years |
+| Molten, in a flow or an active crater | its own red desert at twice the chroma; painted as pigment before the light, not a glow over it |
+| Styles whose ramp colours the ground (Atlas, Blueprint, Ink wash) | mixed by the ramp's strength toward the ramp's own colour, darker where lava is dark; molten toward the ramp's lightest colour. A blueprint's lava is blue with light lines |
+
+Where a flow lies, how it overgrows, its rubble, levees and cracks are those of Satellite relief. The light, the paper and the Painter settings then treat lava like the rest of the map.
+**Own means:** Cel / Toon fills with three flat colours. Ink, and toon's keyline, also draw the outline of a flow. The app's Ink is a coloured map with pen lines, so it shows the colours too; a style in ink alone (Ink wash) has tone only. Snow hides an old flow, not a fresh one.
+
+**Told apart** (`measure/styles.txt`; OKLab times 100, about 2 is just visible), before light and paper, in the eight looks tested: fresh, old and molten stand 6 or more from each other and from the style's forest, rock, grass, red desert and snow. The nearest: fresh lava beside the darkest wood, 6.4 in Natural Vibrant; Atlas old lava beside wood, 6.6, and beside a molten flow, 6.7. Under a full ramp (Blueprint, Ink wash) a molten flow has on average the ground's lightness, and its light cracks tell it apart.
+**In the finished pictures** lava changes 2 to 5 % of a close-up by 14 to 66. **Night is the exception, 10 on the two larger frames: there it is faint.** Satellite relief is the same to the bit.
+
+**Screen, tiles and export agree** within one level in Natural Vibrant, Blueprint and Satellite relief (one test for the three). The 3D view drapes the tiles, and no shader holds a copy of these colours. Tiles know the setting (it is in their digest). A look is saved with the new key only when it is on. The four settings of the softer relief lane are not touched.
+
+## 5. Checks
 
 - **All off is C-7 on**, to the bit: 47 of 47 worlds; GT-bench CPU `14dcc0aee843d283/45f30fd714504dc8`, GPU `fa89a9136fcc1ab4/babf422fb7e0c631`, planet `0365cfb0ff33d1c1/bc358b9650623306`; GT-lod `47646743df22f7b0`; GT-export `5b3b227ee250afb5`; GT-info `6744e633f182a2f8`; stage references, `fh_r2` and `g1` green. GT-world: the 1 925 lines stand, 21 new ones (three switches on seven routes).
-- **Tests:** terrain, civ, engine and godot whole: 5 389 passed, 0 failed, 254 ignored (before the 111 m rule went; the lava tests and the gates were run again after it). Clippy: nothing on a line of this lane.
+- **Tests:** terrain, civ, engine and godot whole, with all four in: 5 392 passed, 0 failed, 254 ignored. Clippy: nothing on a line of this lane.
 - **A fault of mine that those tests caught and the gates did not:** `Npr::lava_course` was written into every look, so with the switch off an old project gained a key when saved again. It is now written only when on (it must reach the tile cache key then). All gates were run again after that.
-- **Two line pins raised** (`layering.rs`, `GODOT_FREE_CEILING`), as earlier R1.5 steps did: `render.rs` by 3, and 114 for the new `crater_keep_out_tests.rs`, which needs the private `compute_civilisation`. The pin asks for a step the owner approved: C-12 is one (LC 62); the 3 lines are the lava fix, which is not ruled yet.
-- **Mutants:** one for each rule, constant and wire, all red (`measure/mutants.txt`). **The first run left 7 green**: the tests did not hold the look all round, the 111 m rule and four of the five wires of the crater rule. Three tests were added or rebuilt for them; the code did not change.
-- **Not run:** the full suite, GT-coast, a device. The recovery hamlets' wire has no test of its own (`civ_run_collapse_simulation` needs Godot); it builds its mask with the same function.
+- **Line pins raised** (`layering.rs`, `GODOT_FREE_CEILING`), as earlier R1.5 steps did: for D `render.rs` by 26, `volcano_look.rs` by 93, `lod_worker.rs` by 14 and `export_session.rs` by 1, at the owner's request for it; for A `render.rs` by 3; and 114 for the new `crater_keep_out_tests.rs`, which needs the private `compute_civilisation`. The pin asks for a step the owner approved: C-12 is one (LC 62); A's 3 lines are the lava fix, which is not ruled yet.
+- **Mutants:** one for each rule, constant and wire, all red (`measure/mutants.txt`). **The first run left 7 green**: the tests did not hold the look all round, the 111 m rule and four of the five wires of the crater rule. Three tests were added or rebuilt for them; the code did not change. D's 25 were red at the first run.
+- **Not run:** the full suite, GT-coast, a device. The recovery hamlets' wire has no test of its own (`civ_run_collapse_simulation` needs Godot); it builds its mask with the same function. `WorldGen::volcano_index`, the screen's own table, needs Godot too: that it follows `lava_style` is known from the pictures' run, where the screen's texture changed in every style but Satellite relief.
 
-**How the pictures were made** (for the embossing question; `measure/render_settings.txt` has every value): the app's own library, headless, tiles of `lod_synthesize_tile` stitched as the map does it, 950 x 610 pixels, quality tier "Quality", grid 1 024 cells. Sun at 315 degrees, 40 high, six lights with `multi_sun`; relief exaggeration 3.4, light gain 1.16, directionality 0.62, ambient 0.34; detail bands 0.4, 0.4, 0.2; `zoom_detail_km` 2; occlusion 0.35 (Satellite) and 0.20 (Vibrant); local contrast 0.55. Zoom: 0.93 pixels a cell for the whole map (level 2), 4.6 to 22 for the close-ups (levels 4 to 6). Nothing of the shading was changed.
+**How the pictures were made** (for the embossing question; `measure/render_settings.txt` has every value): the app's own library, headless, tiles of `lod_synthesize_tile` stitched as the map does it, 950 x 610 pixels, quality tier "Quality", grid 1 024 cells. Sun at 315 degrees, 40 high, six lights with `multi_sun`; relief exaggeration 3.4, light gain 1.16, directionality 0.62, ambient 0.34; detail bands 0.4, 0.4, 0.2; `zoom_detail_km` 2; occlusion 0.35 (Satellite) and 0.20 (Vibrant); local contrast 0.55. Zoom: 0.93 pixels a cell for the whole map (level 2), 4.6 to 22 for the close-ups (levels 4 to 6). Nothing of the shading was changed. The style sheets: the same, each style's own Painter and light settings as the app applies them (`tools/styles.py`), 83 pixels a cell (level 8), 6.5 (level 6) on a grid of 2 048, and 28 (level 8).
 
-## 5. Sources
+## 6. Sources
 
 - Lava: UNDRR hazard profiles GH0201 and GH0009 (undrr.org); Lonquimay, repositorio.uchile.cl/handle/2250/146916; Hawaii Data Book 2024, table 5.19.
 - Heights: Mauna Kea, USGS "How big are the Hawaiian volcanoes"; Kilimanjaro and Paricutin as Wikipedia gives them (**no source found says that Paricutin is the highest scoria cone**); arc cones, `VOLCANO_APPEARANCE_RESEARCH.md` section 2.2.
 - Craters: PHIVOLCS danger zones as reported by the Philippine Daily Inquirer (2021) and The Manila Times (2024); ballistics, UNDRR GH0202. Real towns in quiet craters: Pululahua, Cha das Caldeiras.
 
-## 6. Lines for the documents
+## 7. Lines for the documents
 
-- **`STATUS.md`**: "Lava check, C-11 and C-12 (branch `r1.5-c11`, `refactor-r1.5-c11-2026-12-27`): built, all three off, waiting for the owner's look. `volc.lava_course`: 56 > 1 flows climb. `volc.height_limit`: no volcano over its kind's highest, volcanic islands of high-sea maps mostly sink. `civ.crater_keep_out`: no settlement by a living crater."
-- **`REFACTOR_PLAN.md`**, D-2: the three switches; the switch-on of each adds default, row, `NOT_OFFERED`, `EXCLUDED`, `JS_PATHS` and `R15_FIXES`.
-- **`OUTSTANDING_WORK.md`**, new: "the sea floor is read at the land's metre scale: up to 30 km deep where the sea level is over 0.8 (`refactor-r1.5-c11-2026-12-27`, section 2)"; "lava has no thickness: flows are colour only (section 1)". The open question on scoria cones twice as steep as real: with the height limit on none is over 424 m at the rim, but the slope stays, because their width follows the height.
+- **`STATUS.md`**: "Lava check, C-11 and C-12 (branch `r1.5-c11`, `refactor-r1.5-c11-2026-12-27`): built, all three off, waiting for the owner's look. `volc.lava_course`: 56 > 1 flows climb. `volc.height_limit`: no volcano over its kind's highest, volcanic islands of high-sea maps mostly sink. `civ.crater_keep_out`: no settlement by a living crater. `lava_style`: every style draws lava in its own colours; off, waits for the owner's look."
+- **`REFACTOR_PLAN.md`**, D-2: the three generation switches; the switch-on of each adds default, row, `NOT_OFFERED`, `EXCLUDED`, `JS_PATHS` and `R15_FIXES`. `lava_style` is a look's setting: its switch-on is 1.0 in `TerrainAppearance::default`, a row in the table of look settings, and its `skip_serializing_if` taken away in the same step (else a look saved with it off comes back on).
+- **`OUTSTANDING_WORK.md`**, new: "the sea floor is read at the land's metre scale: up to 30 km deep where the sea level is over 0.8 (`refactor-r1.5-c11-2026-12-27`, section 2)"; "lava has no thickness: flows are colour only (section 1)"; "Night shows lava faintly (section 4)". The open question on scoria cones twice as steep as real: with the height limit on none is over 424 m at the rim, but the slope stays, because their width follows the height.

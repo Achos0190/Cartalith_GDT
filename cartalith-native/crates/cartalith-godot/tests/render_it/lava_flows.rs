@@ -384,9 +384,18 @@ fn the_flow_margin_gains_detail_without_moving() {
 #[test]
 fn screen_export_and_tile_agree_on_the_flows() {
     let w = world(0.6);
-    let a = TerrainAppearance { exag: 0.0, ..sat() };
-    let idx = index_for(&w, 20.0, &a);
-    let c = ctx(&w, a.clone(), Some(&idx));
+    // Satellite relief, and the style's own lava (owner, 2026-12-27) in a look with a palette and in one under a ramp.
+    let own = styles().into_iter().filter(|s| ["Natural Vibrant", "Blueprint"].contains(&s.0)).map(|s| s.1);
+    for a in own.chain([sat()]) {
+        // No sheet and no pale coast edge: the screen draws its frame round the whole map, and that edge as wide as the whole map's picture needs.
+        the_three_agree(&w, TerrainAppearance { exag: 0.0, paper_strength: 0.0, border_width_frac: 0.0, coast_edge: 0.0, ..a });
+    }
+}
+
+/// [`screen_export_and_tile_agree_on_the_flows`] for the look `a`.
+fn the_three_agree(w: &World, a: TerrainAppearance) {
+    let idx = index_for(w, 20.0, &a);
+    let c = ctx(w, a.clone(), Some(&idx));
     let bf = BakeFields::new(&c);
     let mut worst: f64 = 0.0;
     for y in 0..GH {
@@ -420,6 +429,9 @@ fn screen_export_and_tile_agree_on_the_flows() {
 fn lava_flows_serialises_only_when_set() {
     for a in [TerrainAppearance::ramp_off(), TerrainAppearance::js_reference(), TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT)] {
         assert!(!serde_json::to_string(&a).unwrap().contains("lava_flows"));
+        // The style's own lava (owner, 2026-12-27), in the same words: off in every look, written only when on.
+        assert!(a.lava_style == 0.0 && !serde_json::to_string(&a).unwrap().contains("lava_style"));
+        assert!(serde_json::to_string(&TerrainAppearance { lava_style: 1.0, ..a }).unwrap().contains("\"lava_style\":1.0"));
     }
     let j = serde_json::to_string(&sat()).unwrap();
     assert!(j.contains("\"lava_flows\":1.0"), "{j}");
@@ -427,6 +439,177 @@ fn lava_flows_serialises_only_when_set() {
     assert!(!old.contains("lava_flows"));
     let back: TerrainAppearance = serde_json::from_str(&old).unwrap();
     assert_eq!(back.lava_flows, 0.0, "an old document must reload without flows");
+}
+
+// ===========================================================================
+// The lava of the other styles (owner, 2026-12-27: "The lava colouring should go with the style")
+// ===========================================================================
+
+/// The app's styles (`STYLE_PRESETS` in `render_workspace.gd`) by what reaches the lava: the look, the ramp and its strength, the pen, the flat fills.
+/// Their paper, grade and Painter filters come later in the drawing and treat lava like the rest.
+fn styles() -> Vec<(&'static str, TerrainAppearance)> {
+    let look = |name: &str| {
+        let mut a = TerrainAppearance { lava_style: 1.0, ..TerrainAppearance::ramp_off().with_look(name) };
+        a.npr.peak_m = PEAK_M;
+        a
+    };
+    let ramped = |name: &str, ramp: &str, k: f64| TerrainAppearance { ramp: render::ElevationRamp::preset(ramp).expect("a shipped ramp"), ramp_strength: k, ..look(name) };
+    let mut ink = look(render::LOOK_VIBRANT);
+    ink.npr.ink = 0.6;
+    vec![
+        ("Natural Vibrant", look(render::LOOK_VIBRANT)),
+        ("Default", look(render::LOOK_TIER)),
+        ("Antique", look(render::LOOK_ANTIQUE)),
+        ("Ink", ink),
+        ("Cel / Toon", TerrainAppearance { toon_strength: 1.0, toon_outline: 0.9, ..look(render::LOOK_VIBRANT) }),
+        ("Atlas", ramped(render::LOOK_VIBRANT, "Atlas", 0.35)),
+        ("Blueprint", ramped(render::LOOK_TIER, "Blueprint", 1.0)),
+        ("Ink wash", ramped(render::LOOK_TIER, "Ink wash", 0.9)),
+    ]
+}
+
+/// What [`volcano_look::style_lava`] lays over `ground` at pixel `k` (of 400, 10 m each) of a basalt flow 900 m wide and `years` old, `inside_km` from its edge.
+fn at(a: &TerrainAppearance, ground: (f64, f64, f64), years: f64, active: bool, snow: f64, inside_km: f64, k: usize) -> [f64; 3] {
+    let p_km = [12.0 + 0.01 * (k % 20) as f64, 5.0 + 0.01 * (k / 20) as f64];
+    let f = volcano_look::FlowSample { flow: 3, log_years: f64::log10(years), active, basaltic: true, cov: 1.0, inside_km, d_km: 0.05, hw_km: 0.45, u: 0.2, p_km, px_km: 0.01, fissure: false };
+    let v = volcano_look::VolcanoPx { edifice: None, flows: volcano_look::FlowPx { layers: [Some(f), None] }, h_m: f64::NAN };
+    let ramp = (a.ramp_strength > 0.0).then(|| a.ramp.sample(0.4)).flatten();
+    // No rain: nothing has overgrown the flow, so the colour is the lava's alone.
+    let c = volcano_look::style_lava(a, &v, ground, ramp, snow, 0.0, 0.5);
+    [c.0, c.1, c.2]
+}
+
+/// The mean of [`at`] over its 400 pixels, so a molten flow is measured with its cracks and its crust.
+fn laid(a: &TerrainAppearance, ground: (f64, f64, f64), years: f64, active: bool, snow: f64, inside_km: f64) -> [f64; 3] {
+    let mut sum = [0.0; 3];
+    for k in 0..400 {
+        for (s, x) in sum.iter_mut().zip(at(a, ground, years, active, snow, inside_km, k)) {
+            *s += x / 400.0;
+        }
+    }
+    sum
+}
+
+/// How far two colours of 0 to 255 stand apart, in OKLab times 100: 2 is about the least an eye sees side by side.
+fn apart(x: [f64; 3], y: [f64; 3]) -> f64 {
+    let lab = |c: [f64; 3]| {
+        let l = c.map(|v| { let v = v / 255.0; if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) } });
+        let m = [0.412_221_470_8 * l[0] + 0.536_332_536_3 * l[1] + 0.051_445_994_9 * l[2], 0.211_903_498_2 * l[0] + 0.680_699_545_1 * l[1] + 0.107_396_956_6 * l[2], 0.088_302_461_9 * l[0] + 0.281_718_837_6 * l[1] + 0.629_978_700_5 * l[2]].map(f64::cbrt);
+        [0.210_454_255_3 * m[0] + 0.793_617_785 * m[1] - 0.004_072_046_8 * m[2], 1.977_998_495_1 * m[0] - 2.428_592_205 * m[1] + 0.450_593_709_9 * m[2], 0.025_904_037_1 * m[0] + 0.782_771_766_2 * m[1] - 0.808_675_766 * m[2]]
+    };
+    let (p, q) = (lab(x), lab(y));
+    100.0 * p.iter().zip(q).map(|(a, b)| (a - b).powi(2)).sum::<f64>().sqrt()
+}
+
+/// Protects: the owner's request of 2026-12-27, "The lava colouring should go with the style". In every style fresh, old and molten lava can be told apart, and
+/// each from the style's own forest, rock, grass, red desert and snow. The colours are the style's: its ink moves the fresh lava alone, its basalt the old,
+/// its red the molten; where a colour ramp takes the ground over, the ramp moves all three, and a blueprint's lava is blue.
+/// MUTATIONS, in `volcano_look::style_lava` and `molten`: `a.border_ink` as a fixed colour; `a.sand_red[2]` as one; `FRESH_DEPTH` as 1.0; `MOLTEN_GLOW` as
+/// `GLOW_LUMA_CAP`; `if let Some(rc) = ramp` never taken; the ramp's lightest stop left out of `molten`.
+#[test]
+fn every_style_has_lava_of_its_own() {
+    let g = (100.0, 120.0, 60.0);
+    for (name, a) in styles() {
+        // Molten lava is the brightest pixel of a moving flow: a crack in its crust.
+        let crack = |a: &TerrainAppearance| (0..400).map(|k| at(a, g, 5.0, true, 0.0, 0.4, k)).max_by(|x, y| (x[0] + x[1] + x[2]).total_cmp(&(y[0] + y[1] + y[2]))).unwrap();
+        let three = |a: &TerrainAppearance| [laid(a, g, 60.0, false, 0.0, 0.4), laid(a, g, 3000.0, false, 0.0, 0.4), crack(a)];
+        let lava = three(&a);
+        let ramp = |c: (f64, f64, f64)| match (a.ramp_strength > 0.0).then(|| a.ramp.sample(0.4)).flatten() {
+            Some(r) => [c.0 + (r.0 - c.0) * a.ramp_strength, c.1 + (r.1 - c.1) * a.ramp_strength, c.2 + (r.2 - c.2) * a.ramp_strength],
+            None => [c.0, c.1, c.2],
+        };
+        for (x, y, what) in [(0, 1, "fresh and old"), (0, 2, "fresh and molten"), (1, 2, "old and molten")] {
+            assert!(apart(lava[x], lava[y]) >= 6.0, "{name}: {what} lava stand {:.1} apart", apart(lava[x], lava[y]));
+        }
+        for (what, c) in [("forest", a.wood_dense[1]), ("rock", a.rock_scree[1]), ("grass", a.grass_temp[1]), ("red desert", a.sand_red[1]), ("snow", a.snow_perm[1])] {
+            for (k, l) in lava.iter().enumerate() {
+                assert!(apart(ramp(c), *l) >= 6.0, "{name}: lava {k} stands {:.1} from its {what}", apart(ramp(c), *l));
+            }
+        }
+        let moved = |b: TerrainAppearance| { let m = three(&b); [0, 1, 2].map(|k| apart(lava[k], m[k]) > 0.5) };
+        let grey = (90.0, 90.0, 90.0);
+        if a.ramp_strength < 0.9 {
+            assert!(moved(TerrainAppearance { border_ink: (30.0, 60.0, 120.0), ..a.clone() })[0], "{name}: its ink must colour fresh lava");
+            assert_eq!(moved(TerrainAppearance { rock_basalt: [grey; 3], ..a.clone() }), [false, true, false], "{name}: its basalt must colour old lava alone");
+            assert_eq!(moved(TerrainAppearance { sand_red: [grey; 3], ..a.clone() }), [false, false, true], "{name}: its red must colour molten lava alone");
+        }
+        if a.ramp_strength > 0.0 {
+            let desert = render::ElevationRamp::preset("Desert").expect("a shipped ramp");
+            assert_eq!(moved(TerrainAppearance { ramp: desert, ..a.clone() })[..2], [true, true], "{name}: its ramp must colour lava");
+        }
+        if name == "Blueprint" {
+            assert!(lava.iter().all(|c| c[2] > c[0] + 10.0), "a blueprint's lava must be blue: {lava:.0?}");
+        }
+    }
+}
+
+/// Protects: what a style does in its own way. Toon fills a flow with flat colours: whatever its rubble, its cracks and its years, a flow is one of three. A pen
+/// style draws the outline of a flow, a style without a pen does not. Snow hides an old flow and not a fresh one.
+/// MUTATIONS, in `volcano_look::style_lava`: `flat` as 0.0; `FLAT_LOG_YEARS` as 5.0; `pen` as 0.0; `a.toon_outline` left out of it; `shows` as 1.0; the
+/// last `mix` as `c`.
+#[test]
+fn a_style_treats_lava_in_its_own_way() {
+    let g = (100.0, 120.0, 60.0);
+    let of = |name: &str| styles().into_iter().find(|s| s.0 == name).expect("a style").1;
+    let mut seen = std::collections::BTreeSet::new();
+    for (years, active) in [(5.0, true), (60.0, false), (400.0, false), (2000.0, false), (9000.0, false)] {
+        for k in 0..400 {
+            seen.insert(at(&of("Cel / Toon"), g, years, active, 0.0, 0.4, k).map(|v| v.round() as i32));
+        }
+    }
+    assert_eq!(seen.len(), 3, "{seen:?}");
+    let dimmed = |name: &str| laid(&of(name), g, 60.0, false, 0.0, 0.0)[1] / laid(&of(name), g, 60.0, false, 0.0, 0.4)[1];
+    // 1 less the pen's 0.8 of the style's 0.6, and of toon's keyline of 0.9.
+    for (name, left) in [("Ink", 0.52), ("Cel / Toon", 0.28), ("Natural Vibrant", 1.0)] {
+        assert!((dimmed(name) - left).abs() < 0.01, "{name}: the line is {:.2} of the flow", dimmed(name));
+    }
+    // Half the strength is half the lava.
+    let half = laid(&TerrainAppearance { lava_style: 0.5, ..of("Natural Vibrant") }, g, 60.0, false, 0.0, 0.4)[0];
+    assert!((half - (g.0 + laid(&of("Natural Vibrant"), g, 60.0, false, 0.0, 0.4)[0]) / 2.0).abs() < 0.01, "{half:.2}");
+    let snow = (240.0, 240.0, 240.0);
+    let on_snow = |years| apart(laid(&of("Natural Vibrant"), snow, years, false, 1.0, 0.4), [240.0; 3]);
+    assert!(on_snow(20.0) > 40.0 && on_snow(3000.0) < 0.5, "{:.1} {:.1}", on_snow(20.0), on_snow(3000.0));
+}
+
+/// Protects: `lava_style` on the drawn map. It changes ground under lava and nothing else, and does nothing to Satellite relief, which keeps its own. An
+/// active crater shows molten lava too, not only a flow. The shipped colour ramp sets the ground's brightness and does not colour lava.
+/// MUTATIONS: `lava_in_style` without `self.volcano_look <= 0.0`; `volc.filter(|_| appearance.volcano_look > 0.0)` in `land_color` as `volc`; the crater's
+/// `heat(ground_pair(..))` as 0.0; the ramp's `.filter(..)` in `land_color` left out; `|| self.appearance.lava_in_style()` in `volcano_at` left out;
+/// `&& !appearance.lava_in_style()` in `volcano_index_for` left out.
+#[test]
+fn a_styles_lava_lies_where_the_lava_is() {
+    let w = world(0.1);
+    let on = |a: &TerrainAppearance| TerrainAppearance { lava_style: 1.0, ..a.clone() };
+    let idx = index_for(&w, 20.0, &sat());
+    assert!(screen(&ctx(&w, on(&sat()), Some(&idx))) == screen(&ctx(&w, sat(), Some(&idx))), "Satellite relief must keep its own lava");
+    for (name, a) in styles() {
+        let idx = index_for(&w, 20.0, &a);
+        let c = ctx(&w, a.clone(), Some(&idx));
+        let (with, without) = (screen(&c), screen(&ctx(&w, TerrainAppearance { lava_style: 0.0, ..a.clone() }, Some(&idx))));
+        let (mut flows, mut crater) = (0, 0);
+        for i in 0..GW * GH {
+            let v = c.volcano_at((i % GW) as f64, (i / GW) as f64, 1.0);
+            let flow = v.is_some_and(|v| v.flows.layers[0].is_some());
+            // The shield's crater: half a km round its middle, more than the vent's own width.
+            let near = v.and_then(|v| v.edifice).is_some_and(|p| p.a.d_km < 1.5);
+            if with[i * 3..i * 3 + 3] != without[i * 3..i * 3 + 3] {
+                assert!(flow || near, "{name}: cell {}, {} changed with no lava on it", i % GW, i / GW);
+                flows += usize::from(flow);
+                crater += usize::from(near && !flow);
+            }
+        }
+        assert!(flows > 50 && crater > 0, "{name}: {flows} cells of flow and {crater} of crater changed");
+    }
+    // The shipped ramp, on and off, over cells that lava covers whole: the ground's brightness moves, the lava stays.
+    let mut a = on(&TerrainAppearance::default().with_look(render::LOOK_VIBRANT));
+    a.npr.peak_m = PEAK_M;
+    assert!(a.ramp_strength > 0.0 && a.ramp_relief_only > 0.0, "premise: the app's own ramp");
+    let idx = index_for(&w, 20.0, &a);
+    let (ramp, plain) = (screen(&ctx(&w, a.clone(), Some(&idx))), screen(&ctx(&w, TerrainAppearance { ramp_strength: 0.0, ..a.clone() }, Some(&idx))));
+    let moved = |x: usize, y: usize| (0..3).map(|k| ramp[(y * GW + x) * 3 + k].abs_diff(plain[(y * GW + x) * 3 + k])).max().unwrap();
+    let covered = flow_cells(&idx, 0.999, 1.5);
+    assert!(covered.len() > 5 && covered.iter().all(|&(x, y, _)| moved(x, y) <= 1), "{} cells; the ramp coloured lava", covered.len());
+    assert!((0..GH).any(|y| moved(5, y) > 3), "premise: the ramp moves the ground");
 }
 
 /// Protects: reproducibility through the app's constructor: the same world

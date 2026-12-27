@@ -31,3 +31,28 @@ crater: the first placement does not ask: red no_pass_founds_a_settlement_beside
 crater: the junctions do not ask: red no_pass_founds_a_settlement_beside_a_living_crater
 crater: the villages do not ask: red no_pass_founds_a_settlement_beside_a_living_crater
 crater: the seeds do not ask: red a_wide_zone_costs_the_world_no_town
+style: fresh lava of one colour: red every_style_has_lava_of_its_own
+style: molten lava of one colour: red every_style_has_lava_of_its_own
+style: molten lava is red sand: red every_style_has_lava_of_its_own
+style: molten lava too weak: red every_style_has_lava_of_its_own
+style: fresh lava too light: red every_style_has_lava_of_its_own
+style: the ramp does not colour it: red every_style_has_lava_of_its_own
+style: the ramp does not colour the molten: red every_style_has_lava_of_its_own
+style: toon fills are shaded: red a_style_treats_lava_in_its_own_way
+style: toon turns old too late: red a_style_treats_lava_in_its_own_way, every_style_has_lava_of_its_own
+style: no pen: red a_style_treats_lava_in_its_own_way
+style: toon's keyline is no pen: red a_style_treats_lava_in_its_own_way
+style: old lava lies on snow: red a_style_treats_lava_in_its_own_way
+style: no lava in the crater: red a_styles_lava_lies_where_the_lava_is
+style: no strength: red a_style_treats_lava_in_its_own_way
+style: Satellite relief gets it too: red a_styles_lava_lies_where_the_lava_is
+style: nobody reads the volcanoes: red a_styles_lava_lies_where_the_lava_is
+style: Satellite's own colours on every style: red a_styles_lava_lies_where_the_lava_is
+style: the pixel has no flows: red a_styles_lava_lies_where_the_lava_is
+style: the table has no flows: red a_styles_lava_lies_where_the_lava_is
+style: the shipped ramp colours it: red a_styles_lava_lies_where_the_lava_is
+style: every old look is written anew: red lava_flows_serialises_only_when_set
+style: the tiles' digest does not know: red the_input_fingerprint_moves_with_every_tile_input_and_not_with_the_key
+style: the tiles have no table: red the_tiles_know_a_volcano_over_the_date_line_as_one
+style: the export has no table: red a_snapshot_knows_the_far_half_of_a_volcano_over_the_line
+style: old lava of one colour: red every_style_has_lava_of_its_own

@@ -253,7 +253,7 @@ pub mod volcano_look;
 /// The world's volcano table indexed for a look (Ruling CW), with Ruling
 /// CZ's lava flows traced over `field` -- the world's own height, the one
 /// water is decided from -- when the look draws them
-/// ([`TerrainAppearance::lava_flows`] `> 0`) and both scales are known (the
+/// ([`TerrainAppearance::lava_flows`] `> 0`, or the style's own lava) and both scales are known (the
 /// map width and `appearance.npr.peak_m`, which `WorldGen` fills from the
 /// world's parameters). The **one** constructor the screen, the direct
 /// export, the export session and the deep-zoom tiles all call, so the four
@@ -261,7 +261,7 @@ pub mod volcano_look;
 /// `volcanic_field` (LC-32: volcanoes over its date line); `None` off one.
 #[allow(clippy::too_many_arguments)] pub fn volcano_index_for(edifices: &[cartalith_terrain::PlacedEdifice], field: &[f32], gw: usize, gh: usize, sea_level: f64, map_width_km: Option<f64>, appearance: &TerrainAppearance, planet: Option<&[f32]>) -> cartalith_terrain::volcano_attr::VolcanoIndex {
     let idx = cartalith_terrain::volcano_attr::VolcanoIndex::round(edifices, gw, gh, |e| planet.is_some_and(|v| cartalith_terrain::volcano_attr::stands_over_the_line(e, v, gw)));
-    if appearance.lava_flows <= 0.0 {
+    if appearance.lava_flows <= 0.0 && !appearance.lava_in_style() {
         return idx;
     }
     let peak = appearance.npr.peak_m;
@@ -2369,6 +2369,13 @@ pub struct TerrainAppearance {
     /// table, the map width and the peak altitude known.
     #[serde(skip_serializing_if = "is_zero_f64")]
     pub lava_flows: f64,
+    /// **The lava goes with the style** (owner, 2026-12-27: "The lava colouring should go with the style"): the strength, `0..=1`, of the lava flows and
+    /// active craters of every style but Satellite relief, in the style's own colours ([`volcano_look::style_lava`]). Without it those styles draw no lava at
+    /// all. Under [`Self::volcano_look`] it does nothing: Satellite relief keeps its own lava.
+    ///
+    /// `0.0`, in every look, until the owner has seen its pictures (Ruling LC item 13); no row in [`TerrainAppearance`]'s table of settings before that.
+    #[serde(skip_serializing_if = "is_zero_f64")]
+    pub lava_style: f64,
     /// **Ruling CI** (owner order, 2026-10-18: after the square mottle, the
     /// forest canopy): the strength of [`canopy_relief`]'s tree-canopy
     /// texture over forest, `0..=1`. Fine light/dark broken-up variation --
@@ -2964,6 +2971,7 @@ impl Default for TerrainAppearance {
             volcano_look: 0.0,
             // Ruling DA's lava flows: Satellite relief only.
             lava_flows: 0.0,
+            lava_style: 0.0,
             // Ruling CI's canopy texture: Satellite relief and (since
             // 2026-10-24) Natural Vibrant; off in the tier's own image.
             canopy_texture: 0.0,
@@ -3312,6 +3320,7 @@ impl TerrainAppearance {
             volcano_look: 0.0,
             // Ruling DA's lava flows: port-only, off by control flow.
             lava_flows: 0.0,
+            lava_style: 0.0,
             // Ruling CI's canopy texture: port-only, off by control flow.
             canopy_texture: 0.0,
             // Unread while the texture is off; `default()`'s value.
@@ -3436,6 +3445,16 @@ impl TerrainAppearance {
             LOOK_SATELLITE => satellite_relief(self.vibrant_base()),
             _ => self,
         }
+    }
+
+    /// Whether this look draws the lava of [`Self::lava_style`]: Satellite relief, or any look with its volcano colours, has its own.
+    pub fn lava_in_style(&self) -> bool {
+        self.lava_style > 0.0 && self.volcano_look <= 0.0
+    }
+
+    /// Whether this look reads the world's volcano table: the one question the screen, the export, the tiles and their fingerprint all ask.
+    pub fn reads_volcanoes(&self) -> bool {
+        self.volcano_look > 0.0 || self.lava_style > 0.0
     }
 
     /// Natural Vibrant as it was from 2026-08-24 to 2026-12-23: its four re-pitched ramps, its light and its canopy, over
@@ -5900,7 +5919,7 @@ impl<'a> RenderCtx<'a> {
     /// ground's broad contours. Not a tile's amplified height: on that the
     /// steps broke into noise at x64 (s314159, 2026-10-25).
     pub fn volcano_at(&self, gx: f64, gy: f64, cells_per_px: f64) -> Option<volcano_look::VolcanoPx> {
-        if self.appearance.volcano_look <= 0.0 {
+        if !self.appearance.reads_volcanoes() {
             return None;
         }
         let index = self.volcanoes?;
@@ -5912,7 +5931,7 @@ impl<'a> RenderCtx<'a> {
         } else {
             f64::NAN
         };
-        volcano_look::sample_px(index, gx, gy, kpc, cells_per_px * kpc, self.appearance.lava_flows > 0.0).map(|v| volcano_look::VolcanoPx { h_m, ..v })
+        volcano_look::sample_px(index, gx, gy, kpc, cells_per_px * kpc, self.appearance.lava_flows > 0.0 || self.appearance.lava_in_style()).map(|v| volcano_look::VolcanoPx { h_m, ..v })
     }
 
     /// Owner Ruling CX item 5: `lake` (a lake pixel's finished colour from
@@ -7981,7 +8000,7 @@ fn land_color(appearance: &TerrainAppearance, t: f64, m: f64, slope: f64, r: f64
     // Ruling DA: the lava flows are laid over that ground inside
     // `ground_px`; a flow off every edifice leaves the category alone
     // unless it covers the pixel's middle (`PxGround::lith`).
-    let vg = volc.map(|v| volcano_look::ground_px(appearance, &v, m, tt, appearance.lava_flows.min(1.0)));
+    let vg = volc.filter(|_| appearance.volcano_look > 0.0).map(|v| volcano_look::ground_px(appearance, &v, m, tt, appearance.lava_flows.min(1.0)));
     let lith = match vg {
         Some(g) => g.lith.or(lith),
         None => lith,
@@ -8463,6 +8482,13 @@ fn land_color(appearance: &TerrainAppearance, t: f64, m: f64, slope: f64, r: f64
             c.1 *= 1.0 - s * 0.95;
             c.2 *= 1.0 - s * 1.05;
         }
+    }
+
+    // The lava of a style that is not Satellite relief, in that style's colours, over its finished ground and ramp: before `biome_sat`, so its
+    // chroma is the style's too. The shipped ramp (Ruling IQ item 3) sets the ground's brightness and not its colour, so it does not colour lava.
+    if appearance.lava_in_style() && let Some(v) = volc {
+        let own_ramp = relief.filter(|_| appearance.ramp_relief_only <= 0.0 || !ramp_is_shipped_default(&appearance.ramp));
+        c = volcano_look::style_lava(appearance, &v, c, own_ramp, w.snow, m, tt);
     }
 
     // Material chroma, before the light touches it. About the mix's own

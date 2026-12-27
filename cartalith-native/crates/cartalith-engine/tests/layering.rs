@@ -1029,7 +1029,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 1: the re-baseline note of `across_date_line` (R1.5 look, second round).
     ("export_raster.rs", 2603),
     // + 16: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the export session.
-    ("export_session.rs", 2128),
+    // 2128 + 1: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): its tests.
+    ("export_session.rs", 2129),
     ("export_stream.rs", 931),
     // +4 and +6: the re-record notes of the dome cap (Ruling LC item 35), comments only. +4 and +6 again: those of the seam
     // fixes and the maths calls (RX-07, RX-08, FX-10b/c; Ruling LC items 32 and 37).
@@ -1104,7 +1105,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // their years, and the test of it. The law itself is in `cartalith_terrain::volcano_age`.
     // +39: R1.5 SW-1, a world records how its volcanoes were stamped: `LithoSource::of`, and the test that the tiles follow the years.
     // +21: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the tiles.
-    ("lod_worker.rs", 3915),
+    // 3915 + 14: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): its tests.
+    ("lod_worker.rs", 3929),
     ("measure_bridge.rs", 1185),
     // 587 + 2: R1.5 FX-08a (as `regen_keep.rs`).
     // 589 + 59: R1.5 date-line names, one name for the sides of a river or a range (`join_chains`, `share_range_names`)
@@ -1163,7 +1165,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 16871 - 13: R1.5, calm plains, held amplitude, mottle fade (item 47).
     // 16858 + 73: R1.5, the pale coast edge (item 47).
     // 16931 + 3: R1.5, the lava course, a fact of the world the flows drawn must read (the owner's lava check, 2026-12-27).
-    ("render.rs", 16934),
+    // 16934 + 26: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): the setting and its two questions.
+    ("render.rs", 16960),
     ("river_delta.rs", 2101),
     ("river_field.rs", 2001),
     ("river_leg_current_census.rs", 1283),
@@ -1208,7 +1211,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("valley_shade.rs", 904),
     ("vault_bridge.rs", 517),
     ("vault_saf.rs", 167),
-    ("volcano_look.rs", 1252),
+    // 1252 + 93: R1.5, the lava of each style (the owner, 2026-12-27: "The lava colouring should go with the style"): `style_lava`, most of it documentation.
+    ("volcano_look.rs", 1345),
     ("wall_gap_census.rs", 162),
     ("way_census.rs", 1190),
     ("way_drag_window_census.rs", 157),

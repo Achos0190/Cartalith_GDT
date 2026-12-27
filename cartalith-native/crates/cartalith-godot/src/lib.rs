@@ -12983,7 +12983,7 @@ impl WorldGen {
 
     /// The world's volcano table, indexed for the renderer (Ruling CW,
     /// VA-1), or `None` -- the volcano colours off -- unless `appearance`
-    /// draws them (`volcano_look > 0`, Satellite relief) and the world has a
+    /// draws them (`TerrainAppearance::reads_volcanoes`) and the world has a
     /// table (a generated world with the geology model on, or a save from
     /// 2026-10-24 on). The screen and the direct export call this; the tiles
     /// and the export session build the same index from
@@ -12993,7 +12993,7 @@ impl WorldGen {
     /// lava flows are traced over it when the look draws them
     /// (`render::volcano_index_for`, the constructor every consumer shares).
     pub(crate) fn volcano_index(&self, appearance: &TerrainAppearance, field: &[f32]) -> Option<cartalith_terrain::volcano_attr::VolcanoIndex> {
-        if appearance.volcano_look <= 0.0 {
+        if !appearance.reads_volcanoes() {
             return None;
         }
         match self.source.as_ref()? {
