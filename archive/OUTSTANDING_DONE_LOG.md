@@ -698,6 +698,12 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
     > - **The words for a project whose rock column is damaged** (2026-12-23, due with C-8's switch-on): its towns' soil, ore and trade are then estimates, and the warning names only the rock readouts. Proposed text: `cartalith-native/docs/evidence/refactor-r1.5-c8-2026-12-23/README.md` section 7.
 - **Answered by the owner** (decisions, not status): the caldera floors' depth of 300 m (item 51); FX-10d may also move a river or a road by a cell (item 52); the sediments go live with the mended arches, in one switch-on with C-8 and C-9, called SW-3 here (item 53); OG-11d's picture "Looks good to me" (item 54).
 
+## 2026-12-27 (refactor: C-7 on, the young volcanoes stand on what the ice left; prepared on branch `r1.5-c7-on`, waits for the owner's yes)
+
+- **Closed when the branch is merged, and not before** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-c7-on-2026-12-27/`; ruling pending the owner). The row stays in `OUTSTANDING_WORK.md` until then, with what is left to do.
+  - the last world change (as it stood on `claude/codebase-refactor` at `ab42eee4d`):
+    > - **The one world change left** (states: `STATUS.md` "Codebase refactor"): **C-7** (`volc.young_after_ice`), last and alone: off and not merged, on `r1.5-c7`. The first build failed its check; the second ended its valley fill in cliffs; the third (`d71db464f`, bare thickness, `refactor-r1.5-c7-fix2-2026-12-27/` on that branch) is being checked. After the check the owner sees its `sheets/` and says on or off. Its branch merges after its own independent check, as the branch that check ran on, and takes the newest records as its "before" (`REFACTOR_PLAN.md` D-1).
+
 ## 2026-12-26 (refactor: C-4 on, the hills outside the mountain belts follow the rock)
 
 - **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-c4-on-2026-12-26/`):

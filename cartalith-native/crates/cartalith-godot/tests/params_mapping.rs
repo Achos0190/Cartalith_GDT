@@ -1866,6 +1866,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.collapse_below_sea = false; // R1.5 C-9, Ruling LC item 51 (SW-2)
     neutral.civ.rock_column = false; // R1.5 C-8, Ruling LC item 7 (SW-2)
     neutral.relief_reads_rock = false; // R1.5 C-4, Ruling LC items 7, 57 and 58 (2026-12-26)
+    neutral.volc.young_after_ice = false; // R1.5 C-7, Ruling LC items 11 and 35, its own ruling pending the owner (2026-12-27)
     neutral.passes.glacial_ela = false; // Ruling IQ item 1 (2026-12-01)
     neutral.geology_karst = false; // Ruling IU item 1 (2026-12-05)
     neutral.geology_carve = false; // Ruling IU item 1 (2026-12-05)
@@ -2299,7 +2300,7 @@ fn every_fix_switch_is_on_whatever_a_save_says() {
 #[test]
 fn an_old_save_regenerates_with_the_fixes() {
     // Named here, not read from `R15_FIXES`: the test must notice a key that falls out of that list.
-    const FIXES: [&str; 10] = ["gen.causal_tail", "crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open", "gen.geology_cover", "gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column", "gen.relief_reads_rock"];
+    const FIXES: [&str; 11] = ["gen.causal_tail", "crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open", "gen.geology_cover", "gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice"];
     let settled = |p: &cartalith_engine::WorldParams| small_world(p.clone(), true);
     // The other two act on worlds of their own: the date line on a planet, the largest sea on a region that holds it whole. That one is
     // the one 400 km region of 40 the check of OG-11 found to move (seed 105887, 90 % land; 8 to 10 cells), at the size it was found at.
@@ -2386,7 +2387,7 @@ fn an_old_save_without_the_causal_belts_regenerates_as_made_and_is_offered_all_t
     // The digests are of the belts' rule alone. R1.5's fixes reach an old save too, by ruling, so its terrain is not bit for bit the old one any more
     // (`params::R15_FIXES`; `an_old_save_regenerates_with_the_fixes`); they are off here, as they were when the digests were recorded.
     let before_fixes = |mut q: cartalith_engine::WorldParams| {
-        (q.causal_tail, q.crater.own_age, q.volc.age_weathering) = (false, false, false);
+        (q.causal_tail, q.crater.own_age, q.volc.age_weathering, q.volc.young_after_ice) = (false, false, false, false);
         (q.geology_cover, q.rebound_lifts_beds, q.collapse_below_sea, q.relief_reads_rock) = (false, false, false, false);
         q
     };

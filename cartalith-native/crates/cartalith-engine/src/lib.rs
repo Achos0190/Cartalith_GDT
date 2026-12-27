@@ -734,7 +734,8 @@ pub struct VolcanismParams {
     /// Acts in the causal order (`causal_tail`) on a world with a volcano table (`geology_model`); inert elsewhere, on the reference's
     /// cone, which has no kind, and without `tect.orogen_relief`, whose hard top cuts summits off for good.
     ///
-    /// **`false` here and in the app** until the owner has seen it (`REFACTOR_PLAN.md` D-2: a field only, no `PARAMS` row). Temporary (Ruling LE).
+    /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (ruling pending the owner), saved ones included at their
+    /// next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
     pub young_after_ice: bool,
 }
 
@@ -2525,7 +2526,7 @@ impl WorldParams {
                 maar_water_sites: false,
                 // C-5: off on the parity path (see the field).
                 age_weathering: false,
-                // C-7: off (see the field).
+                // C-7: off on the parity path (see the field).
                 young_after_ice: false,
             },
             // `physical_model: false` HERE and `true` in the shipped app, on

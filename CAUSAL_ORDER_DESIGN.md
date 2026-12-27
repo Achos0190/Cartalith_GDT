@@ -313,7 +313,13 @@ counts.
 
 - **Nature.** A cone that erupted after the ice left sits **on** the glaciated, river-cut ground: it fills a
   valley floor, it is not cut by the valley, and the river bends round it.
-- **Code today.** Every edifice is stamped at S8, so a 50-year-old cone goes through the light river pass and
+- **As built (C-7; on in the app since 2026-12-27, ruling pending the owner).** Every volcano is still planned and stamped at S8, so the sea level, the ceiling, the land mask and
+  the rock column are those of the land with all of them on it: that is the planning copy of duties 1 to 4. **The ground without the young ones is not that land with them taken off again**, as first built: the ceiling
+  squeezes all summits to nearly one height and cannot be undone. K9 keeps the land before the ceiling, K10 takes the young cones off there and leads the rest through the same ceiling, levelling and old kinds,
+  K7 bares that ground after the rock column is made, and K8 lays the cones down after the ice (`cartalith_terrain::young_cones`). A cone raises the ground under it by its own thickness and by nothing more:
+  **it fills no valley**, unlike the first line above. Two fills were tried and both made faults (`cartalith-native/docs/evidence/refactor-r1.5-c7-fix2-2026-12-27/`). The supervolcano's host and whatever the collapse reaches stay at S8.
+  The target and the change below are the design as it was before the build.
+- **Code before C-7.** Every edifice was stamped at S8, so a 50-year-old cone goes through the light river pass and
   the ice pass like a 3 Myr one `[code]`.
 - **Target.** One planning pass, unchanged, makes every draw and writes the whole table and the whole
   `volcanic_field` mark. The stamps then split on `years`: 10 000 and older at S8 as today; younger in the
@@ -727,7 +733,7 @@ share a measure (lake counts, flank lakes, belt measures).
 | C-4 | The Q-9 relief lane (already ruled): relief outside the drawn belts reads the rock, as built the belt's stage 6 column (section 3.1) | **Opus xhigh** (its own lane) | its own bars; **flag** the moat, lake-loss and BR-6 overlaps |
 | C-5 | Volcano age formula, behind `volc.age_weathering` (CO-1, CO-3, CO-5): `Edifice::new`, `Edifice::add_at`, `stamp_one_volcano`, `reprofile_calderas`, `stamp_supervolcano`, `late_kinds`, and the deep-zoom furrows (`edifice_furrows`, `render::add_tile_furrows`) | **Opus xhigh** (calibration to cited values and image bars) | section 3.2 (with its four duties), 3.4, 3.6 evidence; I-7, I-8 |
 | C-6 | Craters, behind `crater.own_age` (CO-4, CO-10): `stamp_craters`, `crater_degradation_tau`, the `level_land` protect mask | Opus high | section 3.5 and 3.11 evidence; the calibration sheet with sources goes to the owner before a constant is pinned |
-| C-7 | Young volcanoes after the ice, behind `volc.young_after_ice` (CO-2), **only if approved**, last and alone | **Opus xhigh** | section 3.3's five duties; I-6 |
+| C-7 | Young volcanoes after the ice, behind `volc.young_after_ice` (CO-2), **only if approved**, last and alone (as built: section 3.3) | **Opus xhigh** | section 3.3's five duties; I-6 |
 | C-8 | RX-04: civilisation reads the rock column, once the terrain has stopped moving `[review §8]` | as the R1 design sets | its own |
 | C-9 | **Re-record every baseline, once** | Sonnet high | below |
 

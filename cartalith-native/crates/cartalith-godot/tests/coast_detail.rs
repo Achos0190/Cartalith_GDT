@@ -64,6 +64,8 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
     (p.tect.belt_sheets, p.tect.belt_rock) = (arm == "c9", arm == "c9");
     // C-4 (`relief_reads_rock`, on in `params::defaults` since 2026-12-26) off on every arm: `c9` stays the world CB-9 shipped, and its recorded digests stand.
     p.relief_reads_rock = false;
+    // And C-7 (`volc.young_after_ice`, on there since 2026-12-27), for the same reason.
+    p.volc.young_after_ice = false;
     cartalith_engine::resolve_peak(&mut p);
     p
 }
