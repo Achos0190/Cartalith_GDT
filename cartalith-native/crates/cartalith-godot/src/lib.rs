@@ -2655,7 +2655,7 @@ mod forced_lake_tests {
         p.use_gpu = false;
         let ws = cartalith_engine::generate_terrain(&p);
         let run = |forced: Option<&[u8]>| {
-            let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
+            let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
             compute_civilisation(&ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), forced, p.lake_balance, p.lake_inflow_fill)
         };
         let plain = run(None);
@@ -2744,7 +2744,7 @@ mod civ_pipeline_tests {
 
     /// [`civ`] over a world of the test's own.
     fn civ_on(ws: &cartalith_engine::WorldState, p: &cartalith_engine::WorldParams, cultures: &[&str]) -> CivData {
-        let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
+        let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
         compute_civilisation(
             ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, cultures, None, (&o, &w),
             None, p.lake_balance, p.lake_inflow_fill,
@@ -2970,7 +2970,7 @@ mod civ_pipeline_tests {
     /// [`recompute`] with F24's `seed_villages` flag: the keep path with the village pass run over `settlements`.
     fn recompute_seeding(p: &cartalith_engine::WorldParams, from: &CivData, settlements: Vec<NamedSettlement>, seed_villages: bool) -> CivData {
         let ws = &world().0;
-        let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
+        let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
         let keep = super::KeptCiv {
             rock_column: from.rock_column,
             seed_villages,
@@ -3554,7 +3554,7 @@ mod civ_pipeline_tests {
         base: &cartalith_engine::WorldParams,
     ) -> Vec<(i32, usize, f64, f64)> {
         let run = |p: &cartalith_engine::WorldParams| {
-            let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
+            let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
             compute_civilisation(
                 ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w),
                 None, p.lake_balance, p.lake_inflow_fill,
@@ -5246,13 +5246,15 @@ fn remap_after_recovery(
 /// `self.params`, which is not yet the generation this civ layer is being
 /// computed for at either call site — `absorb`'s own comment right above
 /// makes the same point about `sea_level`, which is why that is a separate
-/// explicit parameter here too rather than `p.sea_level`.
+/// explicit parameter here too rather than `p.sea_level`. So is `settled`, the
+/// world's own `sea_floor_settled` and never `p.sea_floor_earth`.
 fn coarse_ocean_wind_fields(
     field: &[f32],
     gw: usize,
     gh: usize,
     world: bool,
     sea_level: f64,
+    settled: bool,
     p: &WorldParams,
 ) -> (cartalith_civ::JpCoarseField, cartalith_civ::JpCoarseField) {
     let ww = gw.min(240);
@@ -5277,6 +5279,7 @@ fn coarse_ocean_wind_fields(
         p.climate.wind_manual,
         p.climate.wind_dir_deg,
         p.climate.press_k,
+        cartalith_climate::shelf_over(sea_level, settled),
     );
     // `currentOceanField()`'s own `maxSpeed` (reference line 5577): the max
     // current SPEED over ocean cells ONLY (`if(!cur.ocean[i]){...continue;}`
@@ -9057,7 +9060,10 @@ impl WorldGen {
     /// `world` is then pinned to the value `absorb()` snapshotted rather than
     /// read from `self.params`: it decides whether the grid wraps in
     /// longitude, so a dial moved after generation must not make a recompute
-    /// describe a different world's *geometry*. The climate dials are
+    /// describe a different world's *geometry*. So is `sea_floor_earth`, to the
+    /// world's own record ([`Self::sea_floor_settled`]): the climate reads the
+    /// depth of the shelf by it, and a region cut out keeps the floor it was cut
+    /// from. The climate dials are
     /// deliberately **not** pinned — re-running climate with the current
     /// rainfall/temperature settings is the point of asking for a recompute.
     fn recompute_params(&self) -> WorldParams {
@@ -9068,7 +9074,14 @@ impl WorldGen {
             self.gh.max(0) as usize,
         );
         p.world = self.world;
+        p.sea_floor_earth = self.sea_floor_settled();
         p
+    }
+
+    /// The standing world's own record that its sea floor lies at Earth's depths (`WorldState::sea_floor_settled`, C-13): `false` for a loaded or a legacy world, which keeps none, and
+    /// for no world. Never `params.sea_floor_earth`, which says how the next world is made.
+    fn sea_floor_settled(&self) -> bool {
+        matches!(&self.source, Some(WorldSource::Generated(ws)) if ws.sea_floor_settled)
     }
 
     /// Marks `stage` changed at `tiles`, then re-runs whatever that
@@ -9391,7 +9404,7 @@ impl WorldGen {
         self.lat_s = p.climate.lat_s;
         self.gpu_stages_used = ws.gpu_stages_used.clone();
         gen_watch::mark("absorb: ocean and wind fields");
-        let (ocean_f, wind_f) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
+        let (ocean_f, wind_f) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
         // `&[]`: a generation seeds a fresh roster (`CivData::faction_roster`),
         // so every faction is at its default culture -- unless the world has a default name style (Ruling FZ),
         // which every faction then speaks (the roster's culture column is set to it just below).
@@ -11771,7 +11784,7 @@ impl WorldGen {
             // phase applied, all from the current suitability field.
             CivRebuild::Replace => None,
         };
-        let (ocean_f, wind_f) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
+        let (ocean_f, wind_f) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
         // Every mode keeps the live roster (`civ_merge`), so its cultures are
         // the ones the result will be read under -- and `Replace` names with
         // them, as the reference's Auto-populate names from the edited
@@ -13067,7 +13080,7 @@ impl WorldGen {
         let mut npr = self.npr.clone();
         npr.peak_m = self.params.peak_m;
         npr.lava_course = self.params.volc.lava_course;
-        npr.sea_floor = self.params.sea_floor_earth;
+        npr.sea_floor = self.sea_floor_settled();
         // Three layers, cheapest authority first: the quality tier, then a
         // loaded preset if there is one (CA-08), then the user's own edits
         // (CA-01) and their ramp (CA-02). Each layer only ever writes what it
@@ -24220,7 +24233,7 @@ impl WorldGen {
         // `journey_bridge.rs`'s own former "honestly absent" bullet) --
         // computed fresh here exactly as the Wind/Ocean-currents debug views
         // compute theirs, per `coarse_ocean_wind_fields`'s own doc comment.
-        let (ocean_f, wind_f) = coarse_ocean_wind_fields(&ws.field, gw, gh, self.world, self.sea_level, &self.params);
+        let (ocean_f, wind_f) = coarse_ocean_wind_fields(&ws.field, gw, gh, self.world, self.sea_level, ws.sea_floor_settled, &self.params);
         let world = cartalith_civ::JpWorld {
             gw,
             gh,
@@ -26098,7 +26111,7 @@ impl WorldGen {
             gh,
             world: self.world,
             sea_level: self.sea_level,
-            sea_floor: self.params.sea_floor_earth,
+            sea_floor: ws.sea_floor_settled,
             peak_m: self.world_peak_m(),
             map_width_km: self.map_width_km,
             field: &ws.field,

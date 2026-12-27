@@ -152,7 +152,7 @@ pub struct InfoSource<'a> {
     pub gw: usize,
     pub gh: usize,
     pub sea: f64,
-    /// `WorldParams::sea_floor_earth` ([`sb::hypso`]).
+    /// `WorldState::sea_floor_settled` ([`sb::hypso`]).
     pub sea_floor: bool,
     pub seed: i32,
     pub peak_m: f64,

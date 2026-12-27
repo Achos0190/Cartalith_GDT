@@ -1094,7 +1094,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 10: R1.5 SW-1, `port_candidates_move_onto_the_shore` gets a world of its own, test-only.
     // + 17: R1.5 C-8 (REFACTOR_PLAN.md): the rock a civilisation was placed on, on `CivData` and `KeptCiv`, and the one reader of it.
     // 8831 + 8: R1.5 C-13: the wires of the settled sea floor, and the volcano table the screen draws with as a function a test can call.
-    ("lib.rs", 8839),
+    // +3: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): the looks and a recompute read it.
+    ("lib.rs", 8842),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1147,7 +1148,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +5: R1.5 SW-2, test-only, a saved world's rock column, which the towns read.
     // +5: R1.5 OG-11d (as `label_bridge/lake.rs`).
     // +39: R1.5 OG-11d (as `label_bridge/lake.rs`).
-    ("project_bridge.rs", 10613),
+    // +25: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): the test that it survives saving and reopening.
+    ("project_bridge.rs", 10638),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
@@ -1187,7 +1189,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("rules_question.rs", 327),
     // + 72: R1.5 C-8 (as `lib.rs`): the panel and the layers read the civilisation's rock, the wildlife cache hashes it, and their tests.
     // 4351 + 16: R1.5 C-13: the height view over a settled sea floor.
-    ("sample_bridge.rs", 4367),
+    // +3: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): the height view, the currents and the tides read it.
+    ("sample_bridge.rs", 4370),
     // 1539 + 1: R1.5 FX-08a (as `regen_keep.rs`).
     ("sculpt_bridge.rs", 1540),
     ("sea_live_bridge.rs", 306),
@@ -1198,7 +1201,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("selection.rs", 390),
     // 516 + 4: R1.5 FX-08a (as `regen_keep.rs`).
     ("story_bridge.rs", 520),
-    ("substrate.rs", 416),
+    // +8: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): its key.
+    ("substrate.rs", 424),
     ("timeline_bridge.rs", 1174),
     // 571 + 7: R1.5 FX-08a, the frozen-town warning.
     ("town_layout_bridge.rs", 578),
@@ -1220,7 +1224,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 1345 + 41: R1.5: lava made clear in Night, Tanaka relief and the other ramps (the check of 2026-12-27), most of it documentation.
     ("volcano_look.rs", 1386),
     // Test-only: the screen's and the direct export's volcano table, private to `lib.rs` (the check of 2026-12-27).
-    ("volcano_wire_tests.rs", 46),
+    // +13: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): the test of who reads it.
+    ("volcano_wire_tests.rs", 59),
     ("wall_gap_census.rs", 162),
     ("way_census.rs", 1190),
     ("way_drag_window_census.rs", 157),
@@ -1230,7 +1235,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 758 + 3: R1.5 FX-08a (as `regen_keep.rs`). + 52: R1.5 C-2, one digest line per parameter (`param_lines`) and its test, asked for by the preparation's review.
     // 813 + 6: R1.5 SW-1, a world records how its volcanoes were stamped: its line.
     // + 3: R1.5 C-8 (as `lib.rs`).
-    ("world_digest.rs", 822),
+    // +6: R1.5 C-13, a world records whether its sea floor was settled (`WorldState::sea_floor_settled`, saved with the substrate): its line.
+    ("world_digest.rs", 828),
     ("world_summary.rs", 129),
     // + 1: R1.5 C-8 (as `lib.rs`).
     ("zero_factions_tests.rs", 370),

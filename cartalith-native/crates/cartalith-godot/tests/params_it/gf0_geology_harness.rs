@@ -2568,6 +2568,7 @@ fn currents(p: &WorldParams, sea: f64, field: &[f32], temp: &mut [f32], rain: &m
             c.wind_dir_deg,
             c.press_k,
             c.current_k,
+            cartalith_climate::shelf_over(sea, p.sea_floor_earth),
         );
     }
 }
@@ -2845,6 +2846,7 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
         geology: cartalith_engine::Geology::Column(Box::new(column)),
         volcanoes,
         volcanoes_aged: p.volc.age_weathering,
+        sea_floor_settled: p.sea_floor_earth,
     }
 }
 
@@ -3360,6 +3362,7 @@ fn fixture_world(z0: Vec<f32>, col: GeologyColumn, sea: f64) -> WorldState {
         geology: cartalith_engine::Geology::Column(Box::new(col)),
         volcanoes: None,
         volcanoes_aged: false,
+        sea_floor_settled: false,
     }
 }
 

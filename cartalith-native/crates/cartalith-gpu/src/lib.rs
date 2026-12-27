@@ -5833,6 +5833,7 @@ mod tests {
             terrain_wind_deflection: false,
             currents: false,
             current_k: 1.0,
+            shelf: cartalith_climate::SHELF,
         };
         (10, 8, field, p)
     }

@@ -1607,6 +1607,8 @@ pub struct WorldParams {
     /// numbers in proportion, Earth's at its default ([`cartalith_terrain::sea_floor::earths_depths`]). What reads a depth in units of height and
     /// not in metres reads it as on an ordinary map with it ([`cartalith_terrain::sea_floor::ordinary_depth`]).
     ///
+    /// It says how the next world is made. How a world at hand was made is [`WorldState::sea_floor_settled`], and whatever reads a sea reads that.
+    ///
     /// **`false` here and in the app** until the owner has seen its pictures (Ruling LC item 13); no `PARAMS` row yet (`REFACTOR_PLAN.md` D-2).
     /// Temporary (Ruling LE).
     pub sea_floor_earth: bool,
@@ -2895,6 +2897,12 @@ pub struct WorldState {
     /// puts the parameter on (its next regenerate ages the volcanoes) while its stored ground stays as it was made.
     /// `false` where there is no table, which nothing then reads.
     pub volcanoes_aged: bool,
+
+    /// Whether the sea floor in [`Self::field`] was brought to Earth's depths when the world was made ([`WorldParams::sea_floor_earth`], C-13). A record of the ground, as
+    /// [`Self::volcanoes_aged`] is, for whatever reads the sea by a share of its height and not in metres (`cartalith_terrain::sea_floor::darkest_depth`, `cartalith_climate::shelf_over`).
+    /// **Never replaced by the live parameter:** an old project opens with the parameter on, over the deep floor it was saved with. Read as settled, that floor is drawn
+    /// in other colours; what puts it right is the project's next generation. `false` for an imported or legacy world, whose floor nobody settled.
+    pub sea_floor_settled: bool,
 }
 
 /// Why a world has no geology column. Each is a reason a reader shows; none
@@ -4704,6 +4712,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         geology,
         volcanoes,
         volcanoes_aged: p.volc.age_weathering,
+        sea_floor_settled: p.sea_floor_earth,
     }
 }
 
@@ -4799,6 +4808,7 @@ pub fn weather_params_for(p: &WorldParams, sea_level: f64) -> WeatherParams {
         terrain_wind_deflection: p.climate.terrain_wind_deflection,
         currents: p.climate.currents,
         current_k: p.climate.current_k,
+        shelf: cartalith_climate::shelf_over(sea_level, p.sea_floor_earth),
     }
 }
 
@@ -4963,6 +4973,7 @@ pub(crate) fn refresh_climate_routed(
             p.climate.wind_dir_deg,
             p.climate.press_k,
             p.climate.current_k,
+            weather_params.shelf,
         );
     }
 }

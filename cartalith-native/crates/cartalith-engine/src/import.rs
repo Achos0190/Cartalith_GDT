@@ -178,6 +178,8 @@ pub fn import_heightmap(bytes: &[u8], base: &WorldParams) -> Result<ImportedWorl
     // climate keeps the parameters' own sea-level base, now and on every later refresh
     // (`climate_base_shift_c` reads this flag through `climate_params_for`).
     params.hypsometry_climate = false;
+    // C-13: nor was its sea floor brought to Earth's depths, whatever the switch says; it is read as it is.
+    params.sea_floor_earth = false;
     let state = infer_tectonics(field, &params);
     Ok(ImportedWorld { params, state, source_size: (img.w, img.h) })
 }
@@ -190,6 +192,11 @@ pub fn import_heightmap(bytes: &[u8], base: &WorldParams) -> Result<ImportedWorl
 /// [`WorldState`] — the reference is explicit that this pass "leaves
 /// `field` untouched", and taking ownership makes that structurally true
 /// rather than a promise.
+///
+/// `p.sea_floor_earth` says what `field` is, not what to do with it: `true` for a
+/// region cut out of a world whose floor was settled (its caller hands over that
+/// world's own record), `false` for an image ([`import_heightmap`] sees to that).
+/// It is recorded, and the plates' crust and the currents' shelf read their depths by it.
 ///
 /// Deterministic: no RNG anywhere in the inversion itself. (The
 /// heterogeneity field below *is* seeded, from `p.tect.seed`, because it is
@@ -211,7 +218,7 @@ pub fn infer_tectonics(field: Vec<f32>, p: &WorldParams) -> WorldState {
     // null after an import (`loadImage` sets them so explicitly), which is
     // what the `None`s are.
     let plate_id = assign_plates(gw, gh, world, &plates, None, None);
-    let base = classify_plate_crust(&field, &plate_id, plates.len(), gw, gh, sea_level);
+    let base = classify_plate_crust(&field, &plate_id, plates.len(), gw, gh, sea_level, cartalith_terrain::sea_floor::darkest_depth(sea_level, p.sea_floor_earth));
     for (pl, &b) in plates.iter_mut().zip(base.iter()) {
         pl.base = b as f64;
     }
@@ -279,6 +286,7 @@ pub fn infer_tectonics(field: Vec<f32>, p: &WorldParams) -> WorldState {
         terrain_wind_deflection: p.climate.terrain_wind_deflection,
         currents: p.climate.currents,
         current_k: p.climate.current_k,
+        shelf: cartalith_climate::shelf_over(sea_level, p.sea_floor_earth),
     };
     // The B-spline up-sample when the app asked for it (Ruling CM,
     // `ClimateInputParams::rain_bspline`); off, the reference's bilinear.
@@ -320,6 +328,7 @@ pub fn infer_tectonics(field: Vec<f32>, p: &WorldParams) -> WorldState {
             p.climate.wind_dir_deg,
             p.climate.press_k,
             p.climate.current_k,
+            weather_params.shelf,
         );
     }
 
@@ -376,6 +385,7 @@ pub fn infer_tectonics(field: Vec<f32>, p: &WorldParams) -> WorldState {
         geology: crate::Geology::Absent(crate::GeologyAbsent::Imported),
         volcanoes: None,
         volcanoes_aged: false,
+        sea_floor_settled: p.sea_floor_earth,
     }
 }
 
@@ -460,6 +470,16 @@ mod tests {
         let out = import_heightmap(&ramp_png(64, 32), &base).expect("valid PNG must import");
         assert!(!out.params.hypsometry_climate);
         assert_eq!(crate::climate_base_shift_c(&out.params), 0.0);
+    }
+
+    /// Protects: an imported picture's sea floor is nobody's settled floor, whatever the live switch says (C-13): the world records `false` and its parameters carry `false`, so
+    /// the looks and the climate read its sea as it is. MUTATION: delete the `params.sea_floor_earth = false` line in `import_heightmap`; red.
+    #[test]
+    fn an_imported_sea_floor_is_not_a_settled_one() {
+        let mut base = WorldParams::defaults(48, 80, 12345);
+        base.sea_floor_earth = true;
+        let out = import_heightmap(&ramp_png(64, 32), &base).expect("valid PNG must import");
+        assert_eq!((out.params.sea_floor_earth, out.state.sea_floor_settled), (false, false));
     }
 
     /// The whole point of the pass: the fields that were zero before it must

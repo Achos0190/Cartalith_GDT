@@ -472,7 +472,7 @@ mod tests {
             world: false, lat_n: 55.0, lat_s: 5.0, pole_temp: -25.0, equator_temp: 30.0, tilt_deg: 23.4, rotation_hours: 24.0,
             lapse_rate: 6.5, sea_level: 0.42, peak_m: 4000.0, wind_manual: false, wind_dir_deg: 0.0, press_k: 0.6,
             ocean_hum: 1.0, evap: 0.12, ocean: 1.0, rain_k: 1.0, rain_dep: 0.35, bulk_evap: true,
-            terrain_wind_deflection: true, currents: false, current_k: 1.0,
+            terrain_wind_deflection: true, currents: false, current_k: 1.0, shelf: crate::SHELF,
         };
         let k = KoppenParams { world: false, lat_n: 55.0, lat_s: 5.0, sea_level: 0.42, max_rain_mm: 3000.0 };
         let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();

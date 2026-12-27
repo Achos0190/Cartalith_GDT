@@ -207,7 +207,7 @@ pub struct FieldRefs<'a> {
     pub gh: usize,
     pub world: bool,
     pub sea_level: f64,
-    /// `WorldParams::sea_floor_earth`: [`hypso`] reads the sea of a settled floor as an ordinary map's.
+    /// `WorldState::sea_floor_settled`: [`hypso`] reads the sea of a settled floor as an ordinary map's, and the currents and tides read its depths in metres.
     pub sea_floor: bool,
     pub peak_m: f64,
     pub map_width_km: f64,
@@ -1056,7 +1056,7 @@ pub fn hsl(h: f64, s: f64, l: f64) -> Rgb {
 
 /// `SEA`/`LAND`/`hypso` (reference HTML lines 8332-8337).
 ///
-/// `sea_floor`: whether the world's floor is settled (`WorldParams::sea_floor_earth`); off, the reference's own arithmetic
+/// `sea_floor`: whether the world's floor is settled (`WorldState::sea_floor_settled`); off, the reference's own arithmetic
 /// ([`cartalith_terrain::sea_floor::darkest_depth`]).
 pub fn hypso(v: f64, sea: f64, sea_floor: bool) -> Rgb {
     // The reference's own `SEA` colours (lines 8332-8337): shallow, mid and deep water.
@@ -1543,6 +1543,7 @@ fn flow_fx_raster(f: &FieldRefs, kind: &str) -> Option<Vec<u8>> {
                 f.wind_manual,
                 f.wind_dir_deg,
                 f.press_k,
+                cartalith_climate::shelf_over(f.sea_level, f.sea_floor),
             );
             // Bilinear on the mask, not nearest — `_windFxOceanAt` samples it
             // with the same `bilC` it samples `u`/`v` with, so a particle on a
@@ -2316,6 +2317,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
                 f.wind_dir_deg,
                 f.press_k,
                 f.current_k,
+                cartalith_climate::shelf_over(sea, f.sea_floor),
             );
             // `ocean_sst_anomaly` already zeroes land cells internally, so
             // the max-abs here matches the reference's own `maxAnom` (which
@@ -2635,7 +2637,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
                 sea,
                 None,
                 &TideParams {
-                    g: f.g, wrap: f.world,
+                    g: f.g, wrap: f.world, unit: cartalith_terrain::sea_floor::ordinary_unit(sea, f.sea_floor),
                     ..TideParams::default()
                 },
             );
@@ -2697,6 +2699,7 @@ pub fn debug_raster_with(f: &FieldRefs, id: &str, biome_cols: &[(u8, u8, u8); 15
                 terrain_wind_deflection: c.terrain_wind_deflection,
                 currents: c.currents,
                 current_k: c.current_k,
+                shelf: cartalith_climate::shelf_over(sea, f.sea_floor),
             };
             let kp = KoppenParams {
                 world: f.world,

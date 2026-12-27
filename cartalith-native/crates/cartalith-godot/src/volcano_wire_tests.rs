@@ -44,3 +44,16 @@ fn the_screen_and_the_direct_export_attach_it() {
         assert!(ask.is_some() && ask < attach, "{name} asks at {ask:?} and attaches at {attach:?}");
     }
 }
+
+/// Protects: the shell draws and reads the sea by the standing world's own record of its floor (`WorldState::sea_floor_settled`, C-13), never by the live switch, which opening a save turns on: with
+/// `Npr::sea_floor` read from it an opened old project changed colour in 12 of 18 styles (the check of 2026-12-27). A `WorldGen` cannot be made without Godot, so this holds the two places on their source
+/// text, and that no other line of the shell reads the switch; `on_v.gd readers` looks at the pictures. MUTATION: either place reading `self.params.sea_floor_earth`; red.
+#[test]
+fn the_shell_reads_the_worlds_own_record_of_its_sea_floor() {
+    let src = include_str!("lib.rs").replace("\r\n", "\n");
+    for line in ["        npr.sea_floor = self.sea_floor_settled();\n", "        p.sea_floor_earth = self.sea_floor_settled();\n"] {
+        assert_eq!(src.matches(line).count(), 1, "{line}");
+    }
+    let code = src.lines().filter(|l| !l.trim_start().starts_with("//") && l.contains("sea_floor_earth"));
+    assert_eq!(code.count(), 1, "another line of the shell reads the switch");
+}

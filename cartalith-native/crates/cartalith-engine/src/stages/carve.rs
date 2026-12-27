@@ -486,6 +486,7 @@ pub(crate) fn postcarve_refresh(
             p.climate.wind_dir_deg,
             p.climate.press_k,
             p.climate.current_k,
+            weather_params.shelf,
         );
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S19h refresh", "flow_discharge" => flow_discharge, "temperature" => temperature, "rainfall" => rainfall);

@@ -403,6 +403,7 @@ fn climate_ctx(p: &WorldParams, world: bool) -> (ClimateParams, WeatherParams, f
         terrain_wind_deflection: p.climate.terrain_wind_deflection,
         currents: p.climate.currents,
         current_k: p.climate.current_k,
+        shelf: cartalith_climate::SHELF,
     };
     (climate_params, weather_params, sea_level)
 }

@@ -338,7 +338,7 @@ fn finish_world(mut p: cartalith_engine::WorldParams) -> (cartalith_engine::Worl
     let (gw, gh) = (p.gw, p.gh);
     cartalith_engine::resolve_peak(&mut p);
     let ws = cartalith_engine::generate_terrain(&p);
-    let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
+    let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
     let civ = crate::compute_civilisation(
         &ws, gw, gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
     );
@@ -1364,7 +1364,7 @@ fn fh_r2_urban_breakdown() {
                 p.civ.river_front = front;
                 cartalith_engine::resolve_peak(&mut p); // as `generate_world_full` (Ruling IC item 8)
                 let ws = cartalith_engine::generate_terrain(&p);
-                let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, GW, gh, p.world, ws.sea_level, &p);
+                let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, GW, gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
                 let civ = crate::compute_civilisation(
                     &ws, GW, gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
                 );

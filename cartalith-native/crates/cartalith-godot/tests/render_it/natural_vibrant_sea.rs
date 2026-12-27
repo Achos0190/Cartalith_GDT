@@ -86,7 +86,7 @@ fn the_same_depth_has_the_same_colour_on_two_worlds() {
     assert!(worst(false) > 5.0, "the control: the share rule gives two colours, {}", worst(false));
 }
 
-/// Protects: a look that colours the sea by a share of its height, not by metres, over a settled floor (C-13, `WorldParams::sea_floor_earth`). Settled, a deep sea fills
+/// Protects: a look that colours the sea by a share of its height, not by metres, over a settled floor (C-13, `WorldState::sea_floor_settled`). Settled, a deep sea fills
 /// little of that height, and the whole of it would be drawn as shallows; so the share is an ordinary map's, and the same water has the same colour at sea level 0.42 and
 /// 0.84. The control is the unsettled floor's rule, under which the high sea stays pale. MUTATIONS: `darkest_depth` in `RenderCtx::sea_depth` as `self.sea_level`; `settled` left out of `darkest_depth`.
 #[test]

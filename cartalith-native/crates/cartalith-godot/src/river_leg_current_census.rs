@@ -149,7 +149,7 @@ fn measure_river_leg_current() {
         );
         let mut jw = jw0;
         jw.road_cells = cartalith_civ::jp_road_cells(&civ.ways, &[], &civ.road_edges, gw);
-        let (ocean, wind) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
+        let (ocean, wind) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
         let (order, recv) = cartalith_civ::fresh_river_channels_with(
             &ws.field,
             &ws.flow_discharge,
@@ -797,7 +797,7 @@ fn measure_current_model_im6() {
             &ws.field, &civ.water_bodies, &ws.temperature, &ws.rainfall, gw, gh, p.world, ws.sea_level, &civ.ways, &civ.settlements,
         );
         jw.road_cells = cartalith_civ::jp_road_cells(&civ.ways, &[], &civ.road_edges, gw);
-        let (ocean, wind) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
+        let (ocean, wind) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
         let (order, recv) = cartalith_civ::fresh_river_channels_with(
             &ws.field, &ws.flow_discharge, gw, gh, ws.sea_level, p.world, p.river_density, p.map_width_km, ws.integrated_drainage,
             cartalith_engine::routing_roughness_of(ws.routing_roughness, gw, gh, p.world).as_ref(),

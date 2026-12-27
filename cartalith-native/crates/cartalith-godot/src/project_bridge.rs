@@ -11360,7 +11360,7 @@ mod substrate_tests {
             // was built on.
             p.civ.river_front = false;
             let ws = cartalith_engine::generate_terrain(&p);
-            let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
+            let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, &p);
             let civ = crate::compute_civilisation(
                 &ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w),
                 None, p.lake_balance, p.lake_inflow_fill,
@@ -11496,7 +11496,7 @@ mod substrate_tests {
             &civ.settlements,
         );
         jw.road_cells = cartalith_civ::jp_road_cells(&civ.ways, &[], &civ.road_edges, GW);
-        let (ocean, wind) = crate::coarse_ocean_wind_fields(&ws.field, GW, GH, p.world, ws.sea_level, p);
+        let (ocean, wind) = crate::coarse_ocean_wind_fields(&ws.field, GW, GH, p.world, ws.sea_level, ws.sea_floor_settled, p);
         // Ruling CD item 1: the river network `jp_world_parts` builds, built
         // the same way, so this mirror stays `jp_compute`'s construction.
         let (river_order, river_recv) = cartalith_civ::fresh_river_channels_with(
@@ -12122,6 +12122,7 @@ mod substrate_tests {
                 integrated_drainage: ws.integrated_drainage,
                 routing_roughness: ws.routing_roughness,
                 basin_routing: ws.basin_routing,
+                sea_floor_settled: false,
                 channels: true,
                 river_intensity: !ws.channels.as_ref().unwrap().intensity.is_empty(),
                 stream_order: true,
@@ -12197,6 +12198,7 @@ mod substrate_tests {
             geology: ws.geology.clone(),
             volcanoes: ws.volcanoes.clone(),
             volcanoes_aged: ws.volcanoes_aged,
+            sea_floor_settled: ws.sea_floor_settled,
         }
     }
 }
@@ -12384,6 +12386,29 @@ mod geology_save_tests {
             // The app's next save of the old project: the live switch is on by now.
             p.volc.age_weathering = true;
             assert_eq!(ages(&reopen(&archive(&p, &again).0).0), aged, "saved again under the live switch");
+        }
+    }
+
+    /// Protects: a reopened world remembers whether its sea floor was settled (C-13, `WorldState::sea_floor_settled`), whatever the live switch says, which opening a save turns on: the looks, the height
+    /// view, the currents and the tides read the sea by that record. An old project so keeps its floor and its colours until it is generated again. Both kinds go through save, reopen, save, reopen under
+    /// the live switch; the unsettled one writes no key, as an archive from before it.
+    /// MUTATIONS: `write_substrate` passing `true`, or leaving the key out; `world_from_project` saying `false`; red.
+    #[test]
+    fn a_reopened_world_remembers_whether_its_sea_floor_was_settled() {
+        for settled in [false, true] {
+            let mut p = crate::params::defaults();
+            (p.gw, p.gh, p.tect.seed, p.use_gpu, p.map_width_km, p.sea_floor_earth) = (GW, GH, 7, false, 4000.0, settled);
+            p.world_structure = cartalith_engine::WorldStructureParams { enabled: true, continentality: 0.05, fragmentation: 1.0, tectonic_energy: 0.9, ocean_depth: 0.8, hotspot_density: 1.0 };
+            let ws = cartalith_engine::generate_terrain(&p);
+            assert_eq!(ws.sea_floor_settled, settled, "as generated");
+            let (again, _, warning, data) = reopen(&archive(&p, &ws).0);
+            assert_eq!((again.sea_floor_settled, warning), (settled, None), "reopened");
+            assert_eq!(data.substrate.get("sea_floor_settled").is_some(), settled, "the key is written only where it is true");
+            // The app's next save of the old project: the live switch is on by now.
+            let live = cartalith_engine::WorldParams { sea_floor_earth: true, ..p.clone() };
+            let last = reopen(&archive(&live, &again).0).0;
+            assert_eq!(last.sea_floor_settled, settled, "saved again under the live switch");
+            assert!(last.field == ws.field, "the ground is the one that was saved");
         }
     }
 

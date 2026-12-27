@@ -116,7 +116,7 @@ pub(crate) fn params_for(s: &Spec, merge: bool) -> cartalith_engine::WorldParams
 /// `compute_civilisation` exactly as a fresh Generate runs it (no kept layer,
 /// default cultures, CPU).
 pub(crate) fn civ_for(ws: &cartalith_engine::WorldState, p: &cartalith_engine::WorldParams) -> CivData {
-    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
+    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, ws.sea_floor_settled, p);
     compute_civilisation(
         ws, p.gw, p.gh, p.world, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], None, (&o, &w),
         None, p.lake_balance, p.lake_inflow_fill,

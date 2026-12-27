@@ -526,7 +526,7 @@ pub struct Npr {
     /// Written only when on: the text of a look keys the tiles, which must follow it, and a project or look without it stays the same to the byte.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub lava_course: bool,
-    /// `WorldParams::sea_floor_earth`, a fact of the world too, for [`RenderCtx::sea_depth`]: a look that colours the sea by a share of its height reads that
+    /// `WorldState::sea_floor_settled`, a fact of the world too, for [`RenderCtx::sea_depth`]: a look that colours the sea by a share of its height reads that
     /// share as on an ordinary map. Written only when on, as [`Self::lava_course`].
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub sea_floor: bool,

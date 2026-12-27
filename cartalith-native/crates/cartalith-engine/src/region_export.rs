@@ -807,6 +807,18 @@ mod tests {
         }
     }
 
+    /// Protects: a region cut out of a world keeps that world's record of its sea floor (C-13): its caller hands over the record in `base.sea_floor_earth`
+    /// (`WorldGen::recompute_params`), and the new world says the same. MUTATION: `infer_tectonics` recording `false`; red.
+    #[test]
+    fn region_as_new_world_keeps_the_record_of_the_sea_floor() {
+        let (p, ws) = parent(64, 48);
+        for settled in [false, true] {
+            let base = crate::WorldParams { sea_floor_earth: settled, ..p.clone() };
+            let (_, cut) = region_as_new_world(&ws.field, 64, 48, &Region { x: 8, y: 6, w: 32, h: 24 }, 96, &base, &amp(ws.sea_level)).expect("above the floor");
+            assert_eq!(cut.sea_floor_settled, settled);
+        }
+    }
+
     /// The re-inferred substrate is real, not all-zero -- lithology, soil
     /// and every resource read `crust_field` and its neighbours.
     #[test]

@@ -42,12 +42,12 @@ struct Look {
 /// The civilisation of `ws` over kept `places`, through the app's own pass (Recompute civilisation's route, which sites
 /// nothing), and the layers whose every input wraps.
 fn look(ws: &cartalith_engine::WorldState, p: &cartalith_engine::WorldParams, places: &[NamedSettlement]) -> Look {
-    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, true, ws.sea_level, p);
+    let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, true, ws.sea_level, ws.sea_floor_settled, p);
     let keep = KeptCiv { rock_column: false, seed_villages: false, settlements: places.to_vec(), next_tid: 1_000, village_tids: Default::default(), way_tids: Default::default() };
     let civ = compute_civilisation(ws, p.gw, p.gh, true, p.map_width_km, p.peak_m, p.river_density, &p.civ, &[], Some(keep), (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
     let base = cartalith_engine::sea_level_base_temps(p);
     let f = sample_bridge::FieldRefs {
-        gw: p.gw, gh: p.gh, world: true, sea_level: ws.sea_level, sea_floor: p.sea_floor_earth, peak_m: p.peak_m, map_width_km: p.map_width_km,
+        gw: p.gw, gh: p.gh, world: true, sea_level: ws.sea_level, sea_floor: ws.sea_floor_settled, peak_m: p.peak_m, map_width_km: p.map_width_km,
         field: &ws.field, temperature: &ws.temperature, rainfall: &ws.rainfall, flow_discharge: &ws.flow_discharge, stream_order: None, channel_recv: None,
         plate_id: &ws.plate_id, boundary_mask: &ws.boundary_mask, boundary_type: &ws.boundary_type, stress_field: &ws.stress_field,
         age_field: &ws.age_field, crust_field: &ws.crust_field, resistance_field: &ws.resistance_field, volcanic_field: &ws.volcanic_field, shear_field: &ws.shear_field,

@@ -43,6 +43,7 @@ fn a_worlds_sea_is_as_deep_as_earths_and_its_coast_stands() {
         let (mean, deepest) = (sea(&b).0 / times, sea(&b).1 / times);
         assert!((3500.0..3700.0).contains(&mean) && (10_000.0..10_950.0).contains(&deepest), "slider {slider}: mean and deepest {:.0?}", sea(&b));
         assert_eq!(was.sea_level, is.sea_level);
+        assert_eq!((was.sea_floor_settled, is.sea_floor_settled), (false, true), "each world records its own floor");
         assert_eq!(a.iter().map(|d| *d > 0.0).collect::<Vec<_>>(), b.iter().map(|d| *d > 0.0).collect::<Vec<_>>(), "slider {slider}: a cell changed sides");
     }
 }
@@ -70,4 +71,22 @@ fn an_ordinary_map_keeps_its_sea() {
     let ordinary = |floor| { let mut p = params(floor, 60); p.world_structure.enabled = false; generate_terrain(&p) };
     let (was, is) = (ordinary(false), ordinary(true));
     assert!(was.field == is.field && was.sea_level == is.sea_level && was.rainfall == is.rainfall);
+}
+
+/// Protects: generation hands the currents and the tides a shelf and a tide in metres of an ordinary map where the floor is settled (0.12 units of height at a sea level of 0.42 are 0.0331 at 0.84). The
+/// mudflats show the tide: they raise the coast by 802 m at most here, and by 2 030 m with the tide in units of height (the reference's tide is as strong on every map; only that it grows with the sea level
+/// is a fault). MUTATIONS: `weather_params_for` handing on `SHELF`; `passes::tidal_flats` leaving `unit` at 1.
+#[test]
+fn the_currents_and_the_tides_read_a_settled_sea_in_metres() {
+    let shelf = |floor| cartalith_engine::weather_params_for(&params(floor, 0), 0.84).shelf;
+    assert_eq!(shelf(false), 0.12);
+    assert!((shelf(true) - 0.0331).abs() < 1e-4, "{}", shelf(true));
+    let mud = |flats| {
+        let mut p = params(true, 0);
+        (p.volc.height_limit, p.passes.tidal_flats) = (false, flats);
+        let w = generate_terrain(&p);
+        depths(&p, &w)
+    };
+    let most = mud(false).iter().zip(mud(true)).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max);
+    assert!((100.0..1200.0).contains(&most), "the mudflats move the coast by {most} m");
 }
