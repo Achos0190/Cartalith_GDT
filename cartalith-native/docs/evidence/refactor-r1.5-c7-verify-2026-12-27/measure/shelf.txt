@@ -1,0 +1,55 @@
+9109: young cones, land 429 > 427 cells, at 1 m 25 > 207 (of these over 100 m with the switch off 165, over 1 000 m 81); largest plate 8 > 152 cells = 2 > 36 km2
+   Strato 1933 yr at (1018,358) r 26.2: over 100 m 238 > 190 cells, highest 1306 > 708 m, at 1 m 19 > 55
+   Strato 831 yr at (518,387) r 51.3: over 100 m 132 > 0 cells, highest 3349 > 1 m, at 1 m 6 > 152
+9103: young cones, land 1292 > 1292 cells, at 1 m 16 > 238 (of these over 100 m with the switch off 213, over 1 000 m 131); largest plate 2 > 126 cells = 1 > 77 km2
+   Cinder 6608 yr at (270,569) r 7.1: over 100 m 29 > 0 cells, highest 5452 > 1 m, at 1 m 2 > 31
+   Strato 2443 yr at (278,576) r 29.9: over 100 m 587 > 476 cells, highest 11454 > 9470 m, at 1 m 4 > 126
+   Strato 2374 yr at (423,421) r 29.2: over 100 m 56 > 17 cells, highest 2496 > 1335 m, at 1 m 2 > 2
+   Cinder 1228 yr at (276,580) r 8.0: over 100 m 182 > 73 cells, highest 8527 > 5392 m, at 1 m 2 > 110
+   Strato 543 yr at (308,528) r 13.4: over 100 m 336 > 371 cells, highest 10971 > 10978 m, at 1 m 1 > 3
+   Strato 419 yr at (265,592) r 63.9: over 100 m 684 > 583 cells, highest 11454 > 9470 m, at 1 m 6 > 127
+   Strato 52 yr at (367,458) r 32.3: over 100 m 142 > 50 cells, highest 3944 > 2034 m, at 1 m 3 > 93
+   Cinder 46 yr at (416,421) r 4.9: over 100 m 21 > 1 cells, highest 2378 > 156 m, at 1 m 1 > 1
+   Strato 14 yr at (497,330) r 18.8: over 100 m 22 > 13 cells, highest 4043 > 2302 m, at 1 m 4 > 13
+7108: young cones, land 1005 > 1014 cells, at 1 m 13 > 32 (of these over 100 m with the switch off 20, over 1 000 m 7); largest plate 7 > 15 cells = 17 > 37 km2
+   Strato 641 yr at (697,143) r 11.4: over 100 m 411 > 411 cells, highest 10208 > 10210 m, at 1 m 0 > 0
+   Strato 216 yr at (563,532) r 17.5: over 100 m 302 > 286 cells, highest 2453 > 1458 m, at 1 m 13 > 32
+   Strato 155 yr at (641,234) r 8.2: over 100 m 211 > 211 cells, highest 10622 > 10544 m, at 1 m 0 > 0
+9101: young cones, land 13559 > 13828 cells, at 1 m 46 > 143 (of these over 100 m with the switch off 86, over 1 000 m 45); largest plate 13 > 73 cells = 2 > 11 km2
+   Strato 3608 yr at (750,369) r 27.1: over 100 m 2320 > 2320 cells, highest 11297 > 11259 m, at 1 m 0 > 0
+   Strato 1213 yr at (625,473) r 78.6: over 100 m 11146 > 11284 cells, highest 11265 > 10866 m, at 1 m 46 > 143
+9102: young cones, land 5849 > 6135 cells, at 1 m 26 > 145 (of these over 100 m with the switch off 112, over 1 000 m 71); largest plate 13 > 71 cells = 8 > 43 km2
+   Cinder 52 yr at (414,338) r 5.6: over 100 m 101 > 101 cells, highest 7573 > 6791 m, at 1 m 0 > 0
+   Cinder 13 yr at (484,201) r 7.3: over 100 m 97 > 76 cells, highest 2770 > 2415 m, at 1 m 1 > 22
+   Strato 13 yr at (377,385) r 62.0: over 100 m 5578 > 5673 cells, highest 11249 > 11249 m, at 1 m 25 > 123
+9104: young cones, land 4143 > 4201 cells, at 1 m 84 > 281 (of these over 100 m with the switch off 168, over 1 000 m 60); largest plate 20 > 110 cells = 7 > 38 km2
+   Strato 6692 yr at (461,647) r 22.0: over 100 m 246 > 228 cells, highest 9145 > 7871 m, at 1 m 3 > 19
+   Cinder 1821 yr at (686,47) r 5.3: over 100 m 54 > 49 cells, highest 2319 > 2272 m, at 1 m 3 > 9
+   Strato 710 yr at (495,406) r 50.4: over 100 m 2271 > 2188 cells, highest 10834 > 7092 m, at 1 m 46 > 178
+   Cinder 171 yr at (489,398) r 6.5: over 100 m 23 > 64 cells, highest 5324 > 4618 m, at 1 m 1 > 0
+   Strato 145 yr at (478,631) r 30.1: over 100 m 1211 > 1179 cells, highest 9145 > 7871 m, at 1 m 17 > 46
+   Cinder 97 yr at (495,401) r 5.0: over 100 m 66 > 78 cells, highest 10486 > 6003 m, at 1 m 1 > 0
+   Cinder 57 yr at (468,652) r 4.8: over 100 m 23 > 19 cells, highest 6616 > 4945 m, at 1 m 1 > 5
+   Strato 49 yr at (498,338) r 40.2: over 100 m 870 > 813 cells, highest 2810 > 2096 m, at 1 m 27 > 82
+   Cinder 12 yr at (491,397) r 4.5: over 100 m 13 > 43 cells, highest 3474 > 4303 m, at 1 m 1 > 0
+7101: young cones, land 15712 > 15797 cells, at 1 m 97 > 231 (of these over 100 m with the switch off 106, over 1 000 m 34); largest plate 31 > 61 cells = 3 > 5 km2
+   Strato 228 yr at (29,468) r 62.6: over 100 m 4557 > 4506 cells, highest 6838 > 4495 m, at 1 m 34 > 112
+   Strato 37 yr at (823,253) r 78.6: over 100 m 10733 > 10687 cells, highest 5503 > 4545 m, at 1 m 63 > 119
+   Cinder 28 yr at (931,233) r 7.7: over 100 m 170 > 173 cells, highest 8433 > 8232 m, at 1 m 0 > 0
+7103: young cones, land 7854 > 8099 cells, at 1 m 37 > 80 (of these over 100 m with the switch off 35, over 1 000 m 9); largest plate 17 > 34 cells = 10 > 21 km2
+   Strato 2765 yr at (895,239) r 61.2: over 100 m 7743 > 7927 cells, highest 11630 > 11628 m, at 1 m 37 > 79
+   Cinder 20 yr at (643,360) r 3.6: over 100 m 40 > 39 cells, highest 1668 > 1632 m, at 1 m 0 > 0
+7106: young cones, land 1149 > 1154 cells, at 1 m 12 > 650 (of these over 100 m with the switch off 636, over 1 000 m 548); largest plate 1 > 445 cells = 1 > 271 km2
+   Strato 6125 yr at (525,341) r 34.3: over 100 m 723 > 284 cells, highest 11587 > 9583 m, at 1 m 7 > 459
+   Strato 5002 yr at (502,366) r 73.5: over 100 m 1126 > 499 cells, highest 11587 > 9583 m, at 1 m 12 > 650
+   Strato 4419 yr at (526,343) r 22.6: over 100 m 494 > 61 cells, highest 7569 > 2910 m, at 1 m 4 > 445
+   Cinder 3574 yr at (514,352) r 7.1: over 100 m 131 > 38 cells, highest 6471 > 2267 m, at 1 m 0 > 95
+   Cinder 430 yr at (507,371) r 6.9: over 100 m 151 > 147 cells, highest 11587 > 9583 m, at 1 m 0 > 4
+   Cinder 332 yr at (518,335) r 8.1: over 100 m 158 > 6 cells, highest 7569 > 470 m, at 1 m 0 > 152
+   Strato 230 yr at (515,335) r 28.4: over 100 m 572 > 142 cells, highest 8696 > 7077 m, at 1 m 6 > 447
+   Cinder 218 yr at (517,341) r 5.3: over 100 m 93 > 6 cells, highest 7569 > 470 m, at 1 m 0 > 87
+7107: young cones, land 1647 > 1699 cells, at 1 m 21 > 72 (of these over 100 m with the switch off 40, over 1 000 m 12); largest plate 7 > 43 cells = 10 > 59 km2
+   Cinder 783 yr at (143,440) r 2.5: over 100 m 21 > 21 cells, highest 5604 > 5562 m, at 1 m 0 > 0
+   Strato 54 yr at (930,302) r 26.0: over 100 m 718 > 752 cells, highest 8492 > 6864 m, at 1 m 8 > 23
+   Strato 43 yr at (207,337) r 20.8: over 100 m 857 > 797 cells, highest 4098 > 3841 m, at 1 m 13 > 49
+   Strato 27 yr at (940,296) r 14.9: over 100 m 425 > 470 cells, highest 8492 > 6864 m, at 1 m 1 > 8
