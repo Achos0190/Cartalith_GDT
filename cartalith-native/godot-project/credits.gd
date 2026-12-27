@@ -43,11 +43,35 @@ func represent_restore(bag: Dictionary) -> void:
 		get_parent()._present_credits(self)
 		await WindowRepresent.restore_scroll(%CreditsText, int(bag["scroll"]))
 
-## Relabels the OK button "Close" and fills the `%CreditsText` rich-text node.
-## The node must exist in the owning scene (`main.tscn`).
+## Relabels the OK button "Close" and fills the `%CreditsText` rich-text node
+## (built by `DccApp._build_credits_dialog`): this program's words as BBCode,
+## then the engine's notices as plain text.
 func _ready() -> void:
 	get_ok_button().text = "Close"
-	%CreditsText.text = _bbcode()
+	var t: RichTextLabel = %CreditsText
+	t.clear()
+	t.append_text(_bbcode())
+	_add_engine_notices(t)
+
+
+## The Godot engine's own licence (MIT: its text must go out with the program)
+## and the copyright notices and licence texts of the third-party parts built
+## into it, asked of the running engine so they match the build shipped. Plain
+## text, never BBCode: licence texts carry square brackets.
+func _add_engine_notices(t: RichTextLabel) -> void:
+	t.append_text("\n\n[b]Godot Engine[/b]\nThis program is built with the Godot Engine, used under this licence:\n\n")
+	t.add_text(Engine.get_license_text())
+	t.append_text("\n[b]Third-party parts of the engine[/b]\n")
+	for part: Dictionary in Engine.get_copyright_info():
+		t.add_text("\n%s\n" % part["name"])
+		for files: Dictionary in part["parts"]:
+			for who: String in files["copyright"]:
+				t.add_text("  Copyright %s\n" % who)
+			t.add_text("  Licence: %s\n" % files["license"])
+	t.append_text("\n[b]Licence texts for those parts[/b]\n")
+	var texts := Engine.get_license_info()
+	for licence: String in texts:
+		t.add_text("\n%s\n\n%s\n" % [licence, texts[licence]])
 
 
 ## The credits body as BBCode: reference attribution, the academic principles
