@@ -3618,6 +3618,8 @@ hand (`cartalith-native/docs/evidence/world-scale-preanalysis-2026-12-27/README.
    isn't possible with life on the fly zooming"*. So the first test's speed result never ends the work: tiles that are good
    but slow are made by the bake option (hidden today, Ruling LC item 42), as something the user starts. Both ways use
    the same tile maker and the same store, so the reader of baked tiles (R7) is needed either way.
+6. **The clean-up gets one step for it** (*"Sure, add the step"*): T2-f splits the terrain generation in two, so that a
+   tile can reuse the first half. It moves no world.
 
 **It amends Ruling IS:** the "ideally 4k-8k" bar is dropped, and no whole world is held at a fine density, so the 16k and
 32k whole-world rows are history. The 16K and 32K image export is another subject and stays. Building still waits for the
