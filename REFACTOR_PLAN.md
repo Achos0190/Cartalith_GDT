@@ -125,6 +125,11 @@ given, it is R0's and will drift. Counts state the command that produced them.
   parked: its seam and ocean rule (OG-11c, Ruling LC item 18).
 - A Rust GUI.
 - Work on the globe (Ruling LD) and spherical plates (Ruling IV): designed with world-scale terrain, after the refactor closes.
+- Zoom tiles (Ruling LF), also after it. **But read `cartalith-native/docs/evidence/world-scale-preanalysis-2026-12-27/README.md`, its part on R2 and R3,
+  before the brief of X1, T3-c, T5, R3-1, R3-2 or R3-3 is written.** Above all: X1 must not delete the tile kernels that have no
+  shipping caller (`tile_erode`, `tile_flow`, `stream_power_kernel_pinned_refreshed`, `stream_power_kernel_rock_refreshed`,
+  `tile_channel_thresh`, `cartalith_engine::elevation`, `zr0_refine.rs`). It also proposes one new identity step, splitting
+  `generate_terrain_inner` into a head and a tail; that step is not in this plan until the owner says so.
 - Device timing, until the owner says (Ruling LC item 6).
 
 ---
