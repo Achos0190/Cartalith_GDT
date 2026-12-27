@@ -1,0 +1,8 @@
+SLIDER 7106 h ocean depth 0.0: sea 39660 mean 20392.0 m deepest 32852.0 m, shallower than 200 m 0.3 %
+SLIDER 7106 h ocean depth 0.3: sea 39645 mean 22684.0 m deepest 36045.0 m, shallower than 200 m 0.3 %
+SLIDER 7106 h ocean depth 0.6: sea 39614 mean 24815.0 m deepest 38988.0 m, shallower than 200 m 0.3 %
+SLIDER 7106 h ocean depth 1.0: sea 39595 mean 27684.0 m deepest 43108.0 m, shallower than 200 m 0.2 %
+SLIDER 7106 lhcf ocean depth 0.0: sea 39499 mean 3647.0 m deepest 5913.0 m, shallower than 200 m 8.5 %
+SLIDER 7106 lhcf ocean depth 0.3: sea 39521 mean 3643.0 m deepest 5834.0 m, shallower than 200 m 8.6 %
+SLIDER 7106 lhcf ocean depth 0.6: sea 39517 mean 3640.0 m deepest 5771.0 m, shallower than 200 m 8.7 %
+SLIDER 7106 lhcf ocean depth 1.0: sea 39508 mean 3639.0 m deepest 5721.0 m, shallower than 200 m 8.7 %

@@ -1,0 +1,8 @@
+Y|5505|archipelago|towns 47|moved by: all 33; (control: today again, held 0); all, landmass maxima held 33; sea depth only 12; rain and temperature only 6; coast only (1100 cells) 11
+Y|5508|rift|towns 45|moved by: all 26; (control: today again, held 0); all, landmass maxima held 26; sea depth only 16; rain and temperature only 7; coast only (852 cells) 4
+Y|5511|earth|towns 42|moved by: all 29; (control: today again, held 0); all, landmass maxima held 29; sea depth only 16; rain and temperature only 4; coast only (799 cells) 8
+Y|5513|supercontinent|towns 45|moved by: all 26; (control: today again, held 0); all, landmass maxima held 26; sea depth only 15; rain and temperature only 4; coast only (1380 cells) 17
+Y|5519|classic|towns 48|moved by: all 6; (control: today again, held 0); all, landmass maxima held 6; sea depth only 0; rain and temperature only 5; coast only (106 cells) 0
+Y|5523|volcanic|towns 18|moved by: all 16; (control: today again, held 0); all, landmass maxima held 16; sea depth only 4; rain and temperature only 3; coast only (208 cells) 7
+Y|7106|volcanic|towns 32|moved by: all 24; (control: today again, held 0); all, landmass maxima held 24; sea depth only 16; rain and temperature only 3; coast only (1594 cells) 12
+Y|123456|classic|towns 46|moved by: all 6; (control: today again, held 0); all, landmass maxima held 6; sea depth only 0; rain and temperature only 4; coast only (591 cells) 0
