@@ -1,0 +1,233 @@
+== quadtree q_d
+PASS  B6 x4: the deepest drawn level rises with the zoom  levels 5..5
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 1.902 vs 2D 1.954
+PASS  B6 x16: the deepest drawn level rises with the zoom  levels 7..7
+PASS  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.872 vs 2D 3.313
+PASS  B6 x64: the deepest drawn level rises with the zoom  levels 9..9
+PASS  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 0.819 vs 2D 1.578
+PASS  B2: skirt shows on at most 0.0010 of pixels (gaps the skirts cover)  0.00000
+PASS  B3: no pop at a selection change (T_i <= 1.5 x neighbours, unreprojected)  0 of 80 change frames
+RESULT checks=51 fail=0
+== quadtree q_t
+PASS  B6 x4: the deepest drawn level rises with the zoom  levels 5..5
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.023 vs 2D 2.074
+PASS  B6 x16: the deepest drawn level rises with the zoom  levels 7..7
+PASS  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.365 vs 2D 2.927
+PASS  B6 x64: the deepest drawn level rises with the zoom  levels 9..9
+PASS  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 0.740 vs 2D 1.517
+PASS  B2: skirt shows on at most 0.0010 of pixels (gaps the skirts cover)  0.00001
+PASS  B3: no pop at a selection change (T_i <= 1.5 x neighbours, unreprojected)  0 of 70 change frames
+FAIL  H: leaving 3D rebuilds 2D's deep-zoom frame byte-identical  759 px differ; 115 tiles before, 115 after
+RESULT checks=51 fail=1
+== quadtree q_p
+PASS  B6 x4: the deepest drawn level rises with the zoom  levels 5..5
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 1.973 vs 2D 2.026
+PASS  B6 x16: the deepest drawn level rises with the zoom  levels 7..7
+PASS  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.392 vs 2D 2.885
+PASS  B6 x64: the deepest drawn level rises with the zoom  levels 9..9
+PASS  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 0.765 vs 2D 1.514
+PASS  B2: skirt shows on at most 0.0010 of pixels (gaps the skirts cover)  0.00001
+PASS  B3: no pop at a selection change (T_i <= 1.5 x neighbours, unreprojected)  0 of 83 change frames
+FAIL  K: the 256 borrowed layers cost no more than §3.12's 136 MB + 10 %  0.0 MB
+RESULT checks=51 fail=1
+== quadtree bq_t
+PASS  B6 x4: the deepest drawn level rises with the zoom  levels 5..5
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.274 vs 2D 2.308
+PASS  B6 x16: the deepest drawn level rises with the zoom  levels 7..7
+PASS  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 4.439 vs 2D 6.255
+PASS  B6 x64: the deepest drawn level rises with the zoom  levels 9..9
+FAIL  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 1.418 vs 2D 3.796
+PASS  B2: skirt shows on at most 0.0010 of pixels (gaps the skirts cover)  0.00008
+PASS  B3: no pop at a selection change (T_i <= 1.5 x neighbours, unreprojected)  0 of 79 change frames
+FAIL  H: leaving 3D rebuilds 2D's deep-zoom frame byte-identical  760 px differ; 115 tiles before, 115 after
+RESULT checks=51 fail=2
+== quadtree bq_p
+PASS  B6 x4: the deepest drawn level rises with the zoom  levels 5..5
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.518 vs 2D 2.558
+PASS  B6 x16: the deepest drawn level rises with the zoom  levels 7..7
+PASS  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 4.467 vs 2D 6.272
+PASS  B6 x64: the deepest drawn level rises with the zoom  levels 9..9
+FAIL  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 1.436 vs 2D 3.624
+PASS  B2: skirt shows on at most 0.0010 of pixels (gaps the skirts cover)  0.00003
+PASS  B3: no pop at a selection change (T_i <= 1.5 x neighbours, unreprojected)  0 of 83 change frames
+FAIL  K: the 256 borrowed layers cost no more than §3.12's 136 MB + 10 %  0.0 MB
+FAIL  F: 3D video memory above 2D's steady state <= the tier's §3.12 figure + 10 %  150.6 MB vs 149.6 MB
+RESULT checks=51 fail=3
+== light l_d
+PASS  R: x4 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.66, bar 1.00, light off 1.59, 130625 px
+PASS  R: x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.16, bar 1.73, light off 7.68, 130625 px
+PASS  R: x64 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.35, bar 0.62, light off 4.12, 130625 px
+PASS  R: top_x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.06, bar 1.74, light off 6.80, 130625 px
+PASS  N: x4 the shoulder is on by default  
+PASS  N: x4 no more than 20 % is near white  near white 0.2 % (plain 1.3), form 0.44 (plain 0.03) in 68 burnt blocks
+PASS  N: x4 ground darker than the knee keeps its bytes  0 of 118670 changed
+PASS  N: x16 the shoulder is on by default  
+PASS  N: x16 no more than 20 % is near white  near white 0.6 % (plain 9.4), form 0.80 (plain 0.03) in 484 burnt blocks
+PASS  N: x16 ground darker than the knee keeps its bytes  0 of 93555 changed
+PASS  N: x64 the shoulder is on by default  
+PASS  N: x64 no more than 20 % is near white  near white 2.9 % (plain 44.3), form 0.46 (plain 0.01) in 3498 burnt blocks
+PASS  N: x64 the plain frame is burnt out here, so the check has something to see  near white 2.9 % (plain 44.3), form 0.46 (plain 0.01) in 3498 burnt blocks
+PASS  N: x64 burnt-out snow shows at least twice as much of its form with the shoulder  near white 2.9 % (plain 44.3), form 0.46 (plain 0.01) in 3498 burnt blocks
+PASS  N: x64 ground darker than the knee keeps its bytes  0 of 27553 changed
+S: meso slope beside node borders (1-2 px) 28.772, inside (4-8 px) 28.664 grey levels; ratio 1.004 over 3923 sides
+L: quality_tier (multi_sun true) over 126880 px: unrelit 21.77, relit 2.45, relit without the rig's model 6.08 mean |dL*| against the re-bake
+L: natural_vibrant (multi_sun true) over 122100 px: unrelit 8.58, relit 1.56, relit without the rig's model 3.15 mean |dL*| against the re-bake
+L: antique_parchment (multi_sun true) over 132326 px: unrelit 20.17, relit 2.29, relit without the rig's model 5.43 mean |dL*| against the re-bake
+L: satellite_relief (multi_sun true) over 135055 px: unrelit 9.52, relit 3.04, relit without the rig's model 6.75 mean |dL*| against the re-bake
+L: natural_vibrant_rig_off (multi_sun false) over 124193 px: unrelit 12.12, relit 1.73, relit without the rig's model 1.73 mean |dL*| against the re-bake
+RESULT checks=115 fail=0
+== light l_t
+PASS  R: x4 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.69, bar 1.00, light off 1.65, 138942 px
+PASS  R: x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.15, bar 1.73, light off 7.60, 138942 px
+PASS  R: x64 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.35, bar 0.62, light off 4.10, 138942 px
+PASS  R: top_x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.06, bar 1.74, light off 6.82, 138939 px
+PASS  N: x4 the shoulder is on by default  
+PASS  N: x4 no more than 20 % is near white  near white 0.2 % (plain 1.3), form 0.48 (plain 0.03) in 75 burnt blocks
+PASS  N: x4 ground darker than the knee keeps its bytes  0 of 126882 changed
+PASS  N: x16 the shoulder is on by default  
+PASS  N: x16 no more than 20 % is near white  near white 0.7 % (plain 9.5), form 0.79 (plain 0.03) in 529 burnt blocks
+PASS  N: x16 ground darker than the knee keeps its bytes  0 of 97771 changed
+PASS  N: x64 the shoulder is on by default  
+PASS  N: x64 no more than 20 % is near white  near white 3.0 % (plain 44.9), form 0.43 (plain 0.02) in 3863 burnt blocks
+PASS  N: x64 the plain frame is burnt out here, so the check has something to see  near white 3.0 % (plain 44.9), form 0.43 (plain 0.02) in 3863 burnt blocks
+PASS  N: x64 burnt-out snow shows at least twice as much of its form with the shoulder  near white 3.0 % (plain 44.9), form 0.43 (plain 0.02) in 3863 burnt blocks
+PASS  N: x64 ground darker than the knee keeps its bytes  0 of 29113 changed
+S: meso slope beside node borders (1-2 px) 29.998, inside (4-8 px) 29.829 grey levels; ratio 1.006 over 3406 sides
+L: quality_tier (multi_sun true) over 135223 px: unrelit 21.96, relit 2.50, relit without the rig's model 5.91 mean |dL*| against the re-bake
+L: natural_vibrant (multi_sun true) over 130512 px: unrelit 8.48, relit 1.57, relit without the rig's model 3.04 mean |dL*| against the re-bake
+L: antique_parchment (multi_sun true) over 141604 px: unrelit 20.22, relit 2.34, relit without the rig's model 5.29 mean |dL*| against the re-bake
+L: satellite_relief (multi_sun true) over 144118 px: unrelit 9.48, relit 3.09, relit without the rig's model 6.69 mean |dL*| against the re-bake
+L: natural_vibrant_rig_off (multi_sun false) over 132694 px: unrelit 11.97, relit 1.74, relit without the rig's model 1.74 mean |dL*| against the re-bake
+RESULT checks=116 fail=0
+== light l_p
+PASS  R: x4 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.29, bar 0.64, light off 1.40, 69420 px
+PASS  R: x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.58, bar 1.99, light off 3.87, 75600 px
+PASS  R: x64 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.77, bar 1.14, light off 7.08, 75600 px
+PASS  R: top_x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.50, bar 2.14, light off 4.66, 75591 px
+PASS  N: x4 the shoulder is on by default  
+PASS  N: x4 no more than 20 % is near white  near white 0.1 % (plain 0.6), form 0.52 (plain 0.05) in 15 burnt blocks
+PASS  N: x4 ground darker than the knee keeps its bytes  0 of 46164 changed
+PASS  N: x16 the shoulder is on by default  
+PASS  N: x16 no more than 20 % is near white  near white 0.4 % (plain 4.4), form 0.65 (plain 0.02) in 155 burnt blocks
+PASS  N: x16 ground darker than the knee keeps its bytes  0 of 68083 changed
+PASS  N: x64 the shoulder is on by default  
+PASS  N: x64 no more than 20 % is near white  near white 1.6 % (plain 28.9), form 0.80 (plain 0.02) in 901 burnt blocks
+PASS  N: x64 the plain frame is burnt out here, so the check has something to see  near white 1.6 % (plain 28.9), form 0.80 (plain 0.02) in 901 burnt blocks
+PASS  N: x64 burnt-out snow shows at least twice as much of its form with the shoulder  near white 1.6 % (plain 28.9), form 0.80 (plain 0.02) in 901 burnt blocks
+PASS  N: x64 ground darker than the knee keeps its bytes  0 of 30253 changed
+S: meso slope beside node borders (1-2 px) 9.650, inside (4-8 px) 10.015 grey levels; ratio 0.964 over 1356 sides
+FAIL  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98)  ratio 0.964, n 1356
+L: quality_tier (multi_sun true) over 59064 px: unrelit 10.34, relit 1.48, relit without the rig's model 4.08 mean |dL*| against the re-bake
+L: natural_vibrant (multi_sun true) over 53127 px: unrelit 5.43, relit 2.05, relit without the rig's model 3.42 mean |dL*| against the re-bake
+L: antique_parchment (multi_sun true) over 68190 px: unrelit 9.39, relit 1.87, relit without the rig's model 3.91 mean |dL*| against the re-bake
+L: satellite_relief (multi_sun true) over 67714 px: unrelit 6.84, relit 3.94, relit without the rig's model 5.84 mean |dL*| against the re-bake
+L: natural_vibrant_rig_off (multi_sun false) over 57383 px: unrelit 6.93, relit 1.97, relit without the rig's model 1.97 mean |dL*| against the re-bake
+RESULT checks=108 fail=1
+== light bl_p
+S: meso slope beside node borders (1-2 px) 35.022, inside (4-8 px) 35.763 grey levels; ratio 0.979 over 1356 sides
+FAIL  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98)  ratio 0.979, n 1356
+RESULT checks=6 fail=1
+== light br_d
+VG: x16 all ground light off 18.71 on 1.73
+VG: top_x16 all ground light off 16.23 on 1.74
+RESULT checks=11 fail=0
+== light br_p
+VG: x16 all ground light off 8.27 on 1.99
+VG: top_x16 all ground light off 11.27 on 2.14
+L: natural_vibrant (multi_sun true) over 68036 px: unrelit 9.55, relit 2.01, relit without the rig's model 4.05 mean |dL*| against the re-bake
+L: natural_vibrant_rig_off (multi_sun false) over 72077 px: unrelit 11.97, relit 2.14, relit without the rig's model 2.14 mean |dL*| against the re-bake
+RESULT checks=18 fail=0
+== light bf_d
+VG: x4 all ground light off 3.69 on 1.00
+VG: x16 all ground light off 18.71 on 1.73
+VG: x64 all ground light off 6.70 on 0.62
+VG: top_x16 all ground light off 16.23 on 1.74
+RESULT checks=17 fail=0
+== light bf_p
+VG: x4 all ground light off 4.03 on 0.64
+VG: x16 all ground light off 8.27 on 1.99
+VG: x64 all ground light off 15.37 on 1.14
+VG: top_x16 all ground light off 11.27 on 2.14
+L: quality_tier (multi_sun true) over 58217 px: unrelit 10.63, relit 1.03, relit without the rig's model 3.64 mean |dL*| against the re-bake
+L: natural_vibrant (multi_sun true) over 68036 px: unrelit 9.55, relit 2.01, relit without the rig's model 4.05 mean |dL*| against the re-bake
+L: antique_parchment (multi_sun true) over 67209 px: unrelit 9.60, relit 1.98, relit without the rig's model 3.68 mean |dL*| against the re-bake
+L: satellite_relief (multi_sun true) over 79869 px: unrelit 11.27, relit 5.43, relit without the rig's model 6.78 mean |dL*| against the re-bake
+L: natural_vibrant_rig_off (multi_sun false) over 72077 px: unrelit 11.97, relit 2.14, relit without the rig's model 2.14 mean |dL*| against the re-bake
+RESULT checks=33 fail=0
+== light m1_d
+FAIL  R: x16 the relit frame was taken at the shader's relight_k (0.70), the same as the sweep's row for it  no sweep row for it
+FAIL  R: x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 2.49, bar 1.73, light off 7.68, 130625 px
+FAIL  R: top_x16 the relit frame was taken at the shader's relight_k (0.70), the same as the sweep's row for it  no sweep row for it
+FAIL  R: top_x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 2.28, bar 1.74, light off 6.80, 130625 px
+RESULT checks=13 fail=4
+== light m1_p
+FAIL  R: x16 the relit frame was taken at the shader's relight_k (0.70), the same as the sweep's row for it  no sweep row for it
+FAIL  R: x16 the relight at least halves the error against a re-bake at that sun  2.75 vs 5.43
+FAIL  R: x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 2.04, bar 1.99, light off 3.87, 75600 px
+FAIL  R: top_x16 the relit frame was taken at the shader's relight_k (0.70), the same as the sweep's row for it  no sweep row for it
+FAIL  R: top_x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 2.24, bar 2.14, light off 4.66, 75591 px
+L: natural_vibrant (multi_sun true) over 53127 px: unrelit 5.43, relit 2.75, relit without the rig's model 2.55 mean |dL*| against the re-bake
+FAIL  L: natural_vibrant the relight at least halves the error against a re-bake  2.75 vs 5.43
+FAIL  L: natural_vibrant with the Painter rig on, modelling it brings the relight closer to the re-bake (by >= 5 %)  2.75 vs 2.55
+L: natural_vibrant_rig_off (multi_sun false) over 57383 px: unrelit 6.93, relit 2.76, relit without the rig's model 2.76 mean |dL*| against the re-bake
+RESULT checks=20 fail=7
+== light m2_p
+L: quality_tier (multi_sun true) over 59064 px: unrelit 10.34, relit 4.20, relit without the rig's model 2.35 mean |dL*| against the re-bake
+FAIL  L: quality_tier with the Painter rig on, modelling it brings the relight closer to the re-bake (by >= 5 %)  4.20 vs 2.35
+L: natural_vibrant (multi_sun true) over 53127 px: unrelit 5.43, relit 3.11, relit without the rig's model 2.51 mean |dL*| against the re-bake
+FAIL  L: natural_vibrant the relight at least halves the error against a re-bake  3.11 vs 5.43
+FAIL  L: natural_vibrant with the Painter rig on, modelling it brings the relight closer to the re-bake (by >= 5 %)  3.11 vs 2.51
+L: antique_parchment (multi_sun true) over 68190 px: unrelit 9.39, relit 4.27, relit without the rig's model 2.72 mean |dL*| against the re-bake
+FAIL  L: antique_parchment with the Painter rig on, modelling it brings the relight closer to the re-bake (by >= 5 %)  4.27 vs 2.72
+L: satellite_relief (multi_sun true) over 67714 px: unrelit 6.84, relit 4.80, relit without the rig's model 4.35 mean |dL*| against the re-bake
+FAIL  L: satellite_relief the relight at least halves the error against a re-bake, or is within 4.50  4.80 vs 6.84
+FAIL  L: satellite_relief with the Painter rig on, modelling it brings the relight closer to the re-bake (by >= 5 %)  4.80 vs 4.35
+L: natural_vibrant_rig_off (multi_sun false) over 57383 px: unrelit 6.93, relit 3.30, relit without the rig's model 3.30 mean |dL*| against the re-bake
+RESULT checks=20 fail=6
+== light nr_d
+PASS  R: x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.45, bar 1.73, light off 7.77, 130625 px
+PASS  R: top_x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.41, bar 1.74, light off 7.01, 130625 px
+RESULT checks=13 fail=0
+== camera pop_wh
+P:    frame 124 T 3.50 = 1.06 x, set changed true, pivot height 7753 -> 7753 m, camera 20882 m away
+P:    frame 134 T 3.70 = 1.04 x, set changed true, pivot height 7753 -> 7753 m, camera 17131 m away
+P:    frame 128 T 3.59 = 1.02 x, set changed true, pivot height 7753 -> 7753 m, camera 19292 m away
+P:    frame 15 T 6.03 = 1.02 x, set changed true, pivot height 7736 -> 7736 m, camera 180799 m away
+P: floor now top pitch 35: pops 0 of 116 changes, mean T 5.899, worst single-frame jump 1.06 x its neighbours, levels to 8
+P:    frame 126 T 4.37 = 1.02 x, set changed true, pivot height 7753 -> 7743 m, camera 20071 m away
+P:    frame 56 T 8.61 = 1.01 x, set changed true, pivot height 7753 -> 7753 m, camera 80277 m away
+P:    frame 101 T 5.60 = 1.01 x, set changed true, pivot height 7753 -> 7753 m, camera 32929 m away
+P:    frame 2 T 6.62 = 1.01 x, set changed false, pivot height 7736 -> 7736 m, camera 233883 m away
+P: floor now top pitch 90: pops 0 of 93 changes, mean T 6.507, worst single-frame jump 1.02 x its neighbours, levels to 9
+POP frame 132 T=14.752 neighbours median 9.407
+P:    frame 132 T 14.75 = 1.60 x, set changed true, pivot height 2891 -> 2436 m, camera 17823 m away
+P:    frame 14 T 7.36 = 1.26 x, set changed true, pivot height 4333 -> 3262 m, camera 184415 m away
+P:    frame 74 T 7.21 = 1.12 x, set changed true, pivot height 3262 -> 2891 m, camera 56206 m away
+P:    frame 50 T 6.32 = 1.01 x, set changed true, pivot height 3262 -> 3262 m, camera 90405 m away
+P: floor now low pitch 35: pops 1 of 120 changes, mean T 6.739, worst single-frame jump 1.60 x its neighbours, levels to 8
+P:    frame 86 T 8.24 = 1.20 x, set changed true, pivot height 2891 -> 2436 m, camera 44318 m away
+P:    frame 20 T 6.54 = 1.18 x, set changed true, pivot height 4333 -> 3262 m, camera 163755 m away
+P:    frame 115 T 9.93 = 1.16 x, set changed true, pivot height 2436 -> 2229 m, camera 24956 m away
+P:    frame 53 T 6.42 = 1.10 x, set changed true, pivot height 3262 -> 2891 m, camera 85190 m away
+P: floor now low pitch 90: pops 0 of 83 changes, mean T 6.741, worst single-frame jump 1.20 x its neighbours, levels to 9
+== camera pop_wb
+P:    frame 98 T 8.78 = 1.04 x, set changed true, pivot height 7732 -> 7732 m, camera 34945 m away
+P:    frame 79 T 13.26 = 1.04 x, set changed false, pivot height 7736 -> 7732 m, camera 50908 m away
+P:    frame 84 T 12.04 = 1.04 x, set changed true, pivot height 7732 -> 7732 m, camera 46109 m away
+P:    frame 68 T 14.80 = 1.04 x, set changed true, pivot height 7736 -> 7736 m, camera 63298 m away
+P: floor now top pitch 35: pops 0 of 114 changes, mean T 8.691, worst single-frame jump 1.04 x its neighbours, levels to 8
+P:    frame 61 T 17.70 = 1.02 x, set changed true, pivot height 7732 -> 7732 m, camera 72709 m away
+P:    frame 138 T 3.07 = 1.02 x, set changed false, pivot height 7724 -> 7724 m, camera 15826 m away
+P:    frame 134 T 3.13 = 1.02 x, set changed true, pivot height 7724 -> 7724 m, camera 17131 m away
+P:    frame 106 T 7.58 = 1.02 x, set changed true, pivot height 7728 -> 7728 m, camera 29825 m away
+P: floor now top pitch 90: pops 0 of 96 changes, mean T 9.608, worst single-frame jump 1.02 x its neighbours, levels to 9
+P:    frame 132 T 17.62 = 1.31 x, set changed false, pivot height 2863 -> 2595 m, camera 17823 m away
+P:    frame 14 T 8.28 = 1.28 x, set changed true, pivot height 4333 -> 3262 m, camera 184415 m away
+P:    frame 74 T 13.07 = 1.15 x, set changed true, pivot height 3262 -> 2863 m, camera 56206 m away
+P:    frame 83 T 12.11 = 1.07 x, set changed true, pivot height 2863 -> 2863 m, camera 47031 m away
+P: floor now low pitch 35: pops 0 of 116 changes, mean T 9.937, worst single-frame jump 1.31 x its neighbours, levels to 8
+P:    frame 115 T 14.91 = 1.18 x, set changed true, pivot height 2595 -> 2285 m, camera 24956 m away
+P:    frame 20 T 7.91 = 1.18 x, set changed true, pivot height 4333 -> 3262 m, camera 163755 m away
+P:    frame 53 T 14.27 = 1.13 x, set changed true, pivot height 3262 -> 2863 m, camera 85190 m away
+P:    frame 86 T 12.21 = 1.10 x, set changed true, pivot height 2863 -> 2595 m, camera 44318 m away
+P: floor now low pitch 90: pops 0 of 81 changes, mean T 10.567, worst single-frame jump 1.18 x its neighbours, levels to 9
