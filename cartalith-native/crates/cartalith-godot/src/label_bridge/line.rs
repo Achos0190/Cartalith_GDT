@@ -52,16 +52,17 @@ impl WorldGen {
             return Array::new();
         }
         let Some((rivers, draws)) = self.river_draws(1) else { return Array::new() };
-        let Some(names) = self.river_style_names(&rivers) else { return Array::new() };
+        let Some(names) = self.river_names_joined(&rivers) else { return Array::new() };
         // The water class's type spec (the CARTO label panel's, else the shipped defaults): a river's name is set
         // like a lake's, in the same keys `labels_render_list` stamps, so the shell draws both one way.
         let t = self.labels.as_ref().map_or(cartalith_civ::labels::LABEL_TYPOGRAPHY_DEFAULTS[LabelClass::Water.index()], |b| b.typography[LabelClass::Water.index()]);
         let (halo_em, tracking_em) = super::generate::class_multipliers(&t);
         let mut out = Array::new();
         let mut rows: Vec<((u32, u32), cartalith_civ::labels::MapLabel)> = Vec::new();
+        let mut joins: Vec<crate::label_bridge::RiverJoin> = Vec::new();
         // Ruling JK (`LABEL_MANAGER_SCOPE.md` 4.1): each named run's course, for the Label manager's faction rule.
         let mut pts: std::collections::BTreeMap<(u32, u32), Vec<(f64, f64)>> = std::collections::BTreeMap::new();
-        for ((r, dr), name) in rivers.iter().zip(draws.iter()).zip(names.iter()) {
+        for ((r, dr), (name, own)) in rivers.iter().zip(draws.iter()).zip(names.iter()) {
             if name.is_empty() || dr.parallel_of.is_some() || dr.widths.is_none() || dr.rp.len() < 2 {
                 continue;
             }
@@ -81,6 +82,9 @@ impl WorldGen {
             lb.color = Some(t.ink.to_string());
             let mut d = VarDictionary::new();
             d.set("key", crate::label_bridge::auto_key(&lb).as_str());
+            if let Some(own) = own {
+                joins.push(((r.head, r.mouth), lb.clone(), own.clone()));
+            }
             rows.push(((r.head, r.mouth), lb));
             pts.insert((r.head, r.mouth), r.pts.clone());
             d.set("name", name.as_str());
@@ -100,6 +104,7 @@ impl WorldGen {
         if let Some(b) = self.labels.as_mut() {
             b.remember_rivers(rows);
             b.river_pts = pts;
+            b.set_river_joins(joins);
         }
         out
     }
@@ -116,7 +121,7 @@ impl WorldGen {
             .iter()
             .map(|(_, base)| {
                 let key = crate::label_bridge::auto_key(base);
-                let (lb, hidden, edited) = match b.overrides.get(&key) {
+                let (lb, hidden, edited) = match b.edit_of(&key) {
                     Some(o) => (&o.label, o.hidden, true),
                     None => (base, false, false),
                 };
