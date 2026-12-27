@@ -294,7 +294,7 @@ fn consolidated_document_is_marked_ordered_and_leaves_out_private() {
     let refs: Vec<&TimelineItem> = all.iter().collect();
     let d = consolidated_document(&refs, "Test world", "2026-11-22", None);
     assert!(is_generated_document(&d.text));
-    assert!(d.text.starts_with("---\ncartalith: generated-timeline\nworld: Test world\ngenerated: 2026-11-22\n"));
+    assert!(d.text.starts_with("---\ncartalith: generated-timeline\nworld: \"Test world\"\ngenerated: 2026-11-22\n"));
     assert!(!d.text.contains("Wardens"), "private note's events are never written");
     assert!(!d.text.contains("Recorded year"), "snapshots are no events");
     let periods_at = d.text.find("@ [3000~3420] Age of Embers").expect("period line");
@@ -376,4 +376,21 @@ fn world_imports_are_entityless_imported_rows() {
     let mixed = build(&ItemSources { note_events: vec![live], imported: doc.events.clone(), ..Default::default() });
     assert_eq!(mixed.len(), 4, "the settlement-0 copy is not the world's");
     assert_eq!(mixed.iter().filter(|i| i.entity == Some((EntityKind::Settlement, 0))).count(), 2);
+}
+
+/// Protects: the front matter's `world:` line stays one valid YAML string whatever the user typed, and the file
+/// is still known as generated. MUTATION: no quotes; backslash not escaped; quote not escaped.
+#[test]
+fn a_typed_world_name_is_quoted_in_the_front_matter() {
+    for (typed, line) in [
+        ("Realm: The #2", r#"world: "Realm: The #2""#),
+        (r#"The "Old" [[North]]"#, r#"world: "The \"Old\" [[North]]""#),
+        (r"A\B\", r#"world: "A\\B\\""#),
+        ("Two\nlines\u{2028}here", r#"world: "Two lines here""#),
+    ] {
+        let d = consolidated_document(&[], typed, "2026-12-27", None);
+        assert_eq!(d.text.lines().nth(2), Some(line), "{typed:?}");
+        assert_eq!(d.text.lines().nth(3), Some("generated: 2026-12-27"), "{typed:?}");
+        assert!(is_generated_document(&d.text), "{typed:?}");
+    }
 }

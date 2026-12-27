@@ -1132,7 +1132,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("popout_close.rs", 7),
     ("print_gamut.rs", 662),
     ("print_gamut_tests.rs", 221),
-    ("print_sheet.rs", 583),
+    // 583 + 20: R1.5 world rename, the print title holds the longest (48-character) name, and its test.
+    ("print_sheet.rs", 603),
     ("progress_bridge.rs", 8),
     // 9976 + 90: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `save_and_reopen_for_tests` (`ReopenedForTests`).
     // 10066 + 461: R1.5 FX-08a (as `regen_keep.rs`).

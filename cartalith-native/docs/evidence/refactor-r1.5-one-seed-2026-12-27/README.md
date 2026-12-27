@@ -140,7 +140,27 @@ ignored 259 binaries 92 wall 576s (workers 3, threads 3/6) doctests 1 passed / 0
 Mutants (`tools/mut_h.py`, `logs/mutants.txt`): 15 of 15 in the unit tests; 4 of 4 through the app: one more place waits, a
 waiting place not reported, a place neither on the map nor waiting (the gate), a road that joins another town (the probe).
 
-## 6. How to run
+## 6. Joined with `r1.5-merge14` at `3f0443974` (the bar refit and the names after their check)
+
+No conflict; one Lake water balance mend and one Names-off mend are left, as in section 4. The pins in `layering.rs` are exact (141,661).
+
+| What, on this tree, with a library built from it | Result |
+|---|---|
+| `layering` | 13 passed |
+| `_regenkeep_probe`, then `regen_keep_gate` | 0; 6 passed |
+| `_newworld_rules_probe` desktop | 0 of 198 |
+| `_rename_world_probe` desktop / tablet / phone | 0 of 73 / 73 / 80 |
+| the same, `--bar`: 1600x900, 1000x700, 880x560; tablet at 100, 150 and 200 % | 0 of 41, 38, 38; 0 of 37, 34, 34 |
+| `_oneseed_probe` (before the join) | 0 |
+| Unit tests of the regenerate, the names, the print sheet, the timelines | 134 and 29 passed |
+| GT-bench, processor | unchanged: `14dcc0aee843d283/45f30fd714504dc8`, 46 towns, 67 roads |
+
+The bar leg is for the desktop and the tablet: a phone has no menu bar, so there it finds no button and is red (22 of 37) by what it
+asks. The phone's own check, the pill with a name of 48 letters, is in the routes above. Log: `logs/join_3f0443974.txt`.
+
+Not run here: the full suite (the independent checker runs it on this commit), a device.
+
+## 7. How to run
 
 `_oneseed_probe.gd` (its header) makes the worlds; `tools/digest.py DIR/*.ctl` prints a digest a field. `tools/run.py` starts one
 Godot with a scratch APPDATA; `tools/rk.sh` runs the keep probe for the gate; `tools/bis.sh` built the suspects;

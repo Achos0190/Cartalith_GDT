@@ -6,6 +6,9 @@ extends Node
 ##   tablet : godot --path . _rename_world_probe.tscn -- --force-touch --vp 1280x800        (with --resolution 1280x800; a density makes it a phone)
 ##   phone  : godot --path . _rename_world_probe.tscn -- --force-touch --vp 1080x2340 --density 2.8125
 ##   `--shots DIR` saves the frame with the pencil and the one with the field open.
+##   `--bar` (desktop and tablet, `--ui-scale F` optional) runs the menu bar leg instead: every button of the bar
+##   inside the window for a short, five generated and a 48-character name, and after a live resize and a live
+##   UI scale change.
 ##
 ## Windowed, from a project copy with its own `config/name` and an empty APPDATA.
 ##
@@ -261,7 +264,9 @@ func _ready() -> void:
 			vp = args[k]
 		elif a == "--density":
 			k += 1
-		elif a != "--force-touch":
+		elif a == "--ui-scale":
+			k += 1   # the shell reads it
+		elif a != "--force-touch" and a != "--bar":
 			print("ABORT: unrecognised argument %s" % a)
 			get_tree().quit(2)
 			return
@@ -288,7 +293,10 @@ func _ready() -> void:
 	_mode = "phone" if DccTheme.is_phone() else ("tablet" if DccTheme.is_tablet() else "desktop")
 	_bridge = _app.bridge
 	print("== %s, viewport %s ==" % [_mode, str(_view.get_visible_rect().size)])
-	await _run()
+	if args.has("--bar"):
+		await _bar()
+	else:
+		await _run()
 	print("RESULT: %s (%d failed, %d checks)" % ["PASS" if _fails == 0 else "FAIL", _fails, _checks])
 	get_tree().quit(0 if _fails == 0 else 1)
 
@@ -463,3 +471,99 @@ func _run() -> void:
 	_app._close_world()
 	await _settle(20)
 	_ok(not _edit().is_visible_in_tree(), "closed: the pencil is gone")
+
+
+## Waits for a world, then the frames the name, the readouts and the fit need.
+func _generate(world_seed: int) -> void:
+	_bridge.generate({"seed": world_seed, "width_km": 2400.0, "grid_w": 128, "grid_h": 96,
+		"archetype": "", "villages": true, "sea_level": 0.45}, true)
+	var t0 := Time.get_ticks_msec()
+	await _settle(2)
+	while bool(_bridge.generating) and Time.get_ticks_msec() - t0 < 240000:
+		await _settle(10)
+	await _settle(30)
+
+
+## Renames without the dialog (the routes are `_run()`'s); the shell is told as `rename_world()` tells it.
+func _set_name(name_text: String) -> void:
+	_ok(bool(_bridge.set_world_name(name_text).get("ok", false)), "the name '%s' is taken" % name_text)
+	_app.set_status("top_world", _app._world_pill_text())
+	await _settle(12)
+
+
+## Every button of the menu bar is inside the window; undo, redo, the pencil and the theme square are shown;
+## the name has at least a few letters' room, and all of its own when nothing had to give way for it.
+func _measure(what: String) -> void:
+	var row: Control = _app._menu_undo_btn.get_parent()
+	var screen := _view.get_visible_rect().grow(0.5)
+	var off := PackedStringArray()
+	var buttons := 0
+	for n in row.find_children("*", "BaseButton", true, false):
+		var c := n as Control
+		if not c.is_visible_in_tree():
+			continue
+		buttons += 1
+		if not screen.encloses(_rect(c)):
+			off.append("'%s' %s" % [(n as Button).text if (n as Button).text != "" else (n as Button).tooltip_text.left(20), str(_rect(c))])
+	var theme_sq := row.get_child(row.get_child_count() - 1) as Control
+	var kept: bool = _edit().is_visible_in_tree() == (bool(_bridge.has_world)) and theme_sq.is_visible_in_tree() \
+		and _app._menu_undo_btn.is_visible_in_tree() and _app._menu_redo_btn.is_visible_in_tree()
+	var l: Label = _app._status_labels["top_world"]
+	var font := l.get_theme_font("font")
+	var natural: float = font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+	var hidden := PackedStringArray()
+	for slot in ["cpu", "gpu", "mem", "res"]:
+		if not (_app._status_labels["top_" + slot] as Control).visible:
+			hidden.append(slot)
+	if not (_app._wordmark_parts[0] as Control).visible:
+		hidden.append("wordmark")
+	print("  MEAS %s: window %s, %d buttons, name %d/%d, hidden %s, theme ends %d" % [what,
+		str(_view.get_visible_rect().size), buttons, int(l.size.x), int(ceilf(natural)), str(hidden),
+		int(_rect(theme_sq).end.x)])
+	_ok(buttons >= 7 and off.is_empty(), "%s: every button on screen %s" % [what, str(off)])
+	_ok(kept, "%s: undo, redo, pencil and theme are shown" % what)
+	_ok(l.size.x >= minf(natural, 40.0), "%s: the name has room (%d)" % [what, int(l.size.x)])
+
+
+func _bar() -> void:
+	for c in _app.find_children("*", "AcceptDialog", true, false):
+		(c as Window).hide()
+	await _settle(10)
+	await _measure("no world")
+	for world_seed in [4242, 24601, 7, 99, 123456789]:
+		await _generate(world_seed)
+		await _measure("generated %d '%s'" % [world_seed, _pill()])
+	await _set_name("Al")
+	await _measure("short name")
+	var shown_short := (_app._status_labels["top_res"] as Control).visible
+	await _set_name("W".repeat(48))
+	await _measure("48 characters")
+	await _shot("bar_long")
+	# -- refit: the window, the UI scale and the name ------------------------------
+	var start := _view.size
+	var units := _view.get_visible_rect().size.x
+	## Narrowed only as far as the layout is for: 880 units on the PC, 640 on the tablet.
+	if units * 0.75 >= (880.0 if _mode == "desktop" else 640.0):
+		await _resize(Vector2i(start.x * 3 / 4, start.y))
+		await _measure("window narrowed live")
+	await _resize(Vector2i(start.x * 2, start.y * 2))
+	await _measure("window widened live")
+	if _mode == "desktop":
+		_ok((_app._status_labels["top_res"] as Control).visible, "wide again, the readouts are back")
+		DccSettings.set_ui_scale(1.5)
+		_app.ui_scale_changed()
+		await _settle(30)
+		await _measure("UI 150 % live")
+	await _resize(start)
+	await _set_name("Al")
+	await _measure("short again")
+	_ok((_app._status_labels["top_res"] as Control).visible == shown_short, "the short name's readouts are as before")
+
+
+## Resizes the hosting viewport and tells the shell, as the root window's `size_changed` would (a SubViewport
+## host raises none), then waits out the shell's resize debounce.
+func _resize(px: Vector2i) -> void:
+	_view.size = px
+	_app._on_window_resized()
+	await get_tree().create_timer(1.0).timeout
+	await _settle(10)
