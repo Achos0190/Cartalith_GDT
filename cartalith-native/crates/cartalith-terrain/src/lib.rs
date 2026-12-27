@@ -14,6 +14,7 @@ pub mod crater_age;
 pub mod volcano_age;
 pub mod volcano_attr;
 pub mod volcano_kinds;
+pub mod volcano_piles;
 pub mod young_cones;
 pub mod lava_flows;
 pub mod rift_trend;
@@ -1460,7 +1461,9 @@ pub enum EdificeModel {
     /// `height_limit` (R1.5 step C-11, owner Ruling LC item 61): no volcano
     /// stands higher than [`height_limit_m`] allows its kind. It only lowers,
     /// before the scoria cone's radius is taken from the height. No draw
-    /// moves. `false` keeps every height, by control flow.
+    /// moves. Where volcanoes overlap they are joined within the same limits
+    /// and not added up ([`volcano_piles`]). `false` keeps every height and
+    /// every sum, by control flow.
     Morphometric { m_per_unit: f64, cinder_grid_law: bool, gully_by_kind: bool, cinder_floor_cull: bool, age_weathering: bool, height_limit: bool },
 }
 
@@ -2043,6 +2046,15 @@ impl Edifice {
         self
     }
 
+    /// How far the crater or caldera lies under its own rim at `t`: [`Self::add_at`] and this together are the edifice filled to its rim. 0 outside the rim.
+    fn hollow_at(&self, t: f64) -> f64 {
+        if t >= self.s.rim {
+            return 0.0;
+        }
+        let q = ((t - self.s.floor) / (self.s.rim - self.s.floor)).clamp(0.0, 1.0);
+        (self.rim_h - self.floor_h) * (1.0 - q * q * (3.0 - 2.0 * q)) * self.worn.map_or(1.0, |w| w.crater)
+    }
+
     /// This edifice's uncollapsed profile at `t`.
     fn cone_at(&self, t: f64) -> f64 {
         let t = match self.worn {
@@ -2065,8 +2077,7 @@ impl Edifice {
     fn worn_at(&self, w: Worn, t: f64, theta: f64, x: f64, y: f64) -> f64 {
         let mut body = volcano_age::soft_min(self.cone_at(t), self.rim_h, w.soft);
         if t < self.s.rim {
-            let q = ((t - self.s.floor) / (self.s.rim - self.s.floor)).clamp(0.0, 1.0);
-            body -= (self.rim_h - self.floor_h) * (1.0 - q * q * (3.0 - 2.0 * q)) * w.crater;
+            body -= self.hollow_at(t);
         }
         let u = (t - self.s.rim) / (1.0 - self.s.rim);
         if u <= 0.0 {
@@ -2828,7 +2839,7 @@ mod edifice_tests {
             let mut volc = vec![0f32; gw * gh];
             let mut rng = Mulberry32::new(7);
             let plan = place_sized_volcano(gw, gh, 800.0, 4000.0, 32.0, 32.0, &mut rng, 0.1, setting, EdificeModel::Morphological);
-            stamp_planned(gw, gh, &mut field, &mut volc, 4000.0, plan.as_slice(), None, false, false);
+            stamp_planned(gw, gh, &mut field, &mut volc, 4000.0, plan.as_slice(), None, false, false, None);
             (field, volc)
         };
         let (arc, arc_v) = stamp(VolcanicSetting::Arc);
@@ -2859,11 +2870,15 @@ mod edifice_tests {
 /// the boundary — a sum just under `1.0` in `f64` can round *up* past
 /// `1.0` in `f32`, or vice versa, and only checking post-rounding catches
 /// the case JS actually clamps.
+///
+/// Returns the edifice, where it has a kind and stands: what [`volcano_piles`]
+/// lays when `field` is `None`.
 #[allow(clippy::too_many_arguments)]
 fn stamp_one_volcano(
     gw: usize,
     gh: usize,
-    field: &mut [f32],
+    // The land it raises. `None` (`EdificeModel::Morphometric::height_limit`): the row and the marks alone.
+    mut field: Option<&mut [f32]>,
     volcanic_field: &mut [f32],
     peak_m: f64,
     cx: f64,
@@ -2883,7 +2898,7 @@ fn stamp_one_volcano(
     aged: bool,
     // LC-32 (`WorldParams::seam_fit`): the disc goes on across a planet's date line. `false` cuts it off at the map's edge.
     wrap: bool,
-) {
+) -> Option<volcano_piles::Cone> {
     // `kind` is `None` for the reference model, whose stamp has no shape; the
     // morphological model's shape is a pure function of the kind, with VA-5's
     // summit crater `(floor, rim, depth)` replacing the table's when given.
@@ -2933,7 +2948,7 @@ fn stamp_one_volcano(
     // renderer's colour, which read the table's geometry
     // (`volcano_attr::VolcanoIndex`), not these rasters.
     if bare {
-        return;
+        return None;
     }
     let caldera = height_m > 1000.0;
     // The morphological model gives *every* edifice a summit depression, so it
@@ -2958,34 +2973,24 @@ fn stamp_one_volcano(
                 continue;
             }
             let t = d / r;
-            let add = match &edifice {
-                None => {
-                    let mut add = h * js_pow(1.0 - t, 1.6 - age * 0.8);
-                    if caldera && t < 0.16 {
-                        add -= h * 0.5 * (1.0 - t / 0.16);
-                    }
-                    add
-                }
-                // `js_atan2`, not `f64::atan2`, for the same reason the rest of
-                // this crate uses it: it is a vendored implementation, so a
-                // seeded world renders identically on every platform rather
-                // than tracking whatever libm the host shipped.
-                Some(e) => e.add_at(t, js_atan2(dy, dx), at as f64, y as f64),
-            };
             let i = y * gw + x;
-            add_rounded(field, i, add);
-            let stored = field[i] as f64;
-            // `soft_top` (H2, app-side; `orogen::soft_ceiling`'s doc): the
-            // caller saturates the top smoothly after every stamp has landed,
-            // so the stamp keeps what it adds above 1 instead of cutting the
-            // summit flat. `false` is the reference's clip, by control flow.
-            field[i] = if stored > 1.0 && !soft_top {
-                1.0
-            } else if stored < 0.0 {
-                0.0
-            } else {
-                field[i]
-            };
+            if let Some(field) = field.as_deref_mut() {
+                let add = match &edifice {
+                    None => {
+                        let mut add = h * js_pow(1.0 - t, 1.6 - age * 0.8);
+                        if caldera && t < 0.16 {
+                            add -= h * 0.5 * (1.0 - t / 0.16);
+                        }
+                        add
+                    }
+                    // `js_atan2`, not `f64::atan2`, for the same reason the rest of
+                    // this crate uses it: it is a vendored implementation, so a
+                    // seeded world renders identically on every platform rather
+                    // than tracking whatever libm the host shipped.
+                    Some(e) => e.add_at(t, js_atan2(dy, dx), at as f64, y as f64),
+                };
+                raise(field, i, add, soft_top);
+            }
             let candidate = (1.0 - t) * (1.0 - age);
             if let (Some(tr), Some(id)) = (trace.as_deref_mut(), trace_id) {
                 // Strictly greater: on a tie the earlier edifice keeps the
@@ -2997,6 +3002,22 @@ fn stamp_one_volcano(
             let vv = candidate.max(volcanic_field[i] as f64);
             volcanic_field[i] = vv as f32;
         }
+    }
+    edifice.zip(kind).map(|(profile, kind)| volcano_piles::Cone { kind, cx, cy, r, profile })
+}
+
+/// Raises cell `i` by `add`, stored and then clipped as [`stamp_one_volcano`] says: at 0, and at 1 without `soft_top`.
+fn raise(field: &mut [f32], i: usize, add: f64, soft_top: bool) {
+    add_rounded(field, i, add);
+    let stored = field[i] as f64;
+    // `soft_top` (H2, app-side; `orogen::soft_ceiling`'s doc): the
+    // caller saturates the top smoothly after every stamp has landed,
+    // so the stamp keeps what it adds above 1 instead of cutting the
+    // summit flat. `false` is the reference's clip, by control flow.
+    if stored > 1.0 && !soft_top {
+        field[i] = 1.0;
+    } else if stored < 0.0 {
+        field[i] = 0.0;
     }
 }
 
@@ -3035,6 +3056,8 @@ struct PlannedVolcano {
 /// Stamps a whole plan, in the order it was planned (R1.5 C-7, FR-1). No draw reads the ground, so planning every edifice first and
 /// stamping them after changes no byte of either the reference's stamps or the app's; the order must stay the plan's, because each
 /// stamp rounds and clips on what the one before it left, and the trace's rows follow it.
+///
+/// With `room` (the height limit) the land is raised once, at the end, by all of them joined ([`volcano_piles`]); the rows and the marks are written as without it.
 #[allow(clippy::too_many_arguments)] // `stamp_one_volcano`'s own, less what the plan holds
 fn stamp_planned(
     gw: usize,
@@ -3046,12 +3069,14 @@ fn stamp_planned(
     mut trace: Option<&mut VolcanoTrace>,
     soft_top: bool,
     wrap: bool,
+    room: Option<volcano_piles::Room>,
 ) {
+    let mut cones = Vec::new();
     for v in plan {
-        stamp_one_volcano(
+        cones.extend(stamp_one_volcano(
             gw,
             gh,
-            field,
+            room.is_none().then_some(&mut *field),
             volcanic_field,
             peak_m,
             v.cx,
@@ -3068,7 +3093,10 @@ fn stamp_planned(
             v.bare,
             v.aged,
             wrap,
-        );
+        ));
+    }
+    if let Some(room) = room {
+        volcano_piles::change(gw, gh, wrap, room, &[], &[], &cones, |i, add, _| raise(field, i, add, soft_top));
     }
 }
 
@@ -3312,7 +3340,7 @@ pub fn stamp_volcanoes_simple_traced(
         let age = rng.next_f64() * volc_age;
         plan.extend(place_sized_volcano(gw, gh, map_width_km, peak_m, cx, cy, &mut rng, age, VolcanicSetting::Unclassified, edifice));
     }
-    stamp_planned(gw, gh, field, volcanic_field, peak_m, &plan, trace, soft_top, wrap);
+    stamp_planned(gw, gh, field, volcanic_field, peak_m, &plan, trace, soft_top, wrap, volcano_piles::Room::of(edifice));
 }
 
 /// `classifyBoundaries()` (reference HTML lines 3508-3512): splits plate
@@ -3730,7 +3758,7 @@ pub fn stamp_volcanoes_provinces_traced(
         );
         remaining -= sub;
     }
-    stamp_planned(gw, gh, field, volcanic_field, peak_m, &plan, trace, soft_top, wrap);
+    stamp_planned(gw, gh, field, volcanic_field, peak_m, &plan, trace, soft_top, wrap, volcano_piles::Room::of(edifice));
 }
 
 /// Characteristic width of each of a crater's four topographic features, as a
@@ -5960,9 +5988,9 @@ mod volcano_trace_tests {
             let mut trace = VolcanoTrace::new(gw * gh);
             let mut t = traced.then_some(&mut trace);
             // A big young edifice, then a small old one overlapping its flank.
-            stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 32.0, 32.0, 10.0, 2000.0, 0.0, None, None,
+            stamp_one_volcano(gw, gh, Some(&mut field), &mut volc, 4000.0, 32.0, 32.0, 10.0, 2000.0, 0.0, None, None,
                 VolcanicSetting::Arc, t.as_deref_mut(), false, None, false, false, false);
-            stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 38.0, 32.0, 4.0, 500.0, 0.9, None, None,
+            stamp_one_volcano(gw, gh, Some(&mut field), &mut volc, 4000.0, 38.0, 32.0, 4.0, 500.0, 0.9, None, None,
                 VolcanicSetting::Hotspot, t.as_deref_mut(), false, None, false, false, false);
             (field, volc, trace)
         };
@@ -5987,7 +6015,7 @@ mod volcano_trace_tests {
         let mut field = vec![0.3f32; gw * gh];
         let mut volc = vec![0f32; gw * gh];
         let mut t2 = VolcanoTrace::new(gw * gh);
-        stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 10.0, 10.0, 4.0, 500.0, 0.5, None, None,
+        stamp_one_volcano(gw, gh, Some(&mut field), &mut volc, 4000.0, 10.0, 10.0, 4.0, 500.0, 0.5, None, None,
             VolcanicSetting::Rift, Some(&mut t2), false, None, false, false, false);
         assert_eq!(t2.winner_at(10 * gw + 10).map(|e| e.setting), Some(VolcanicSetting::Rift));
     }
@@ -6002,7 +6030,7 @@ mod volcano_trace_tests {
         let (gw, gh) = (64usize, 64usize);
         let (mut field, mut volc) = (vec![0.5f32; gw * gh], vec![0f32; gw * gh]);
         let mut t = VolcanoTrace::new(gw * gh);
-        stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 32.0, 32.0, 6.0, 500.0, 0.1,
+        stamp_one_volcano(gw, gh, Some(&mut field), &mut volc, 4000.0, 32.0, 32.0, 6.0, 500.0, 0.1,
             Some(EdificeKind::Cinder), None, VolcanicSetting::Arc, Some(&mut t), false, None, true, false, false);
         assert_eq!(t.edifices.len(), 1, "the row is kept");
         assert_eq!((t.edifices[0].cx, t.edifices[0].r, t.edifices[0].kind), (32.0, 6.0, Some(EdificeKind::Cinder)));
@@ -6029,7 +6057,7 @@ mod orogen_soft_top_tests {
         let run = |soft: bool| {
             let mut field = vec![0.95f32; gw * gh];
             let mut volc = vec![0f32; gw * gh];
-            stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 24.0, 24.0, 10.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, soft, None, false, false, false);
+            stamp_one_volcano(gw, gh, Some(&mut field), &mut volc, 4000.0, 24.0, 24.0, 10.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, soft, None, false, false, false);
             field
         };
         let (clip, soft) = (run(false), run(true));

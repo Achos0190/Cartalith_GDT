@@ -664,7 +664,7 @@ S18 pre-carve discharge [precarve_discharge]
     reads    field, rainfall, routing, sea_level
     makes    flow_discharge
 K7 young cones off [young_cones_off]
-    reads    volcanic_field, volcanoes, world_top, young_ground
+    reads    sea_level, volcanic_field, volcanoes, world_top, young_ground
     makes    young
     rewrites field, geology
   -- only with p.carve_rivers --
@@ -709,7 +709,7 @@ S20h clamp [erode_finish_clamp]
     reads    world_top
     rewrites field
 K8 young cones on [young_cones_on]
-    reads    volcanoes, world_top, young*
+    reads    sea_level, volcanoes, world_top, young*
     rewrites field, geology
 S21 edifice pit fill [edifice_pit_fill]
     reads    volcanic_field

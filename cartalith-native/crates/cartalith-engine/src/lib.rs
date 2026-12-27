@@ -740,7 +740,8 @@ pub struct VolcanismParams {
     /// **A volcano's height has a realistic limit** (`REFACTOR_PLAN.md` C-11; owner Ruling LC item 61): a drawn metre stands for no more metres
     /// than it does at the reference's sea level, however high the sea, and no scoria cone, stratocone or shield stands over the highest of
     /// its kind on Earth (`cartalith_terrain::height_limit_m`). It only lowers. Craters, calderas and a scoria cone's width follow the height;
-    /// the other radii and every draw stay. Acts with `edifice_model` and `morphometry`; inert without them.
+    /// the other radii and every draw stay. **Groups too** (owner, 2026-12-27): volcanoes that overlap are joined and not added up, so together they stay under
+    /// the highest of their kind over the land they stand on (`cartalith_terrain::volcano_piles`). Acts with `edifice_model` and `morphometry`; inert without them.
     ///
     /// **`false` here and in the app** until the owner has seen its pictures (Ruling LC item 13); no `PARAMS` row yet (`REFACTOR_PLAN.md` D-2).
     /// Temporary (Ruling LE).

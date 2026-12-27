@@ -40,6 +40,49 @@ fn the_height_limit_reaches_the_world() {
     assert!(after.iter().all(|(h, top)| *h <= top + 1.0), "{after:?}");
 }
 
+/// Protects the limit of groups (owner, 2026-12-27) through whole worlds, by both placers of volcanoes: with it no cell stands more over the land without volcanoes than 4 900 m where only stratocones and scoria cones
+/// lie on it, nor 10 200 where a shield does, a scoria cone's 424 m apart; without it hundreds do. A classic world, so the land under the volcanoes is that of the world without any.
+/// MUTATIONS: `Room::of(edifice)` in either placer as `None`; red.
+#[test]
+fn overlapping_volcanoes_share_their_limit() {
+    for (seed, provinces) in [(2, true), (4, false)] {
+        let mut p = params(seed, 0.42);
+        (p.volc.provinces, p.volc.count, p.volc.kind_caldera, p.volc.lava_bench, p.tect.orogen_relief, p.tect.high_ceiling) = (provinces, 150, true, false, true, true);
+        let bare = { let mut q = p.clone(); q.volc.count = 0; generate_terrain(&q).field };
+        let mut over = |on: bool| {
+            p.volc.height_limit = on;
+            let w = generate_terrain(&p);
+            let t = w.volcanoes.clone().expect("a table");
+            let m = p.peak_m / (1.0 - w.sea_level);
+            let bar = |i: usize| {
+                let shield = t.iter().any(|e| e.kind == Some(EdificeKind::Shield) && ((i % p.gw) as f64 - e.cx).hypot((i / p.gw) as f64 - e.cy) < e.r);
+                424.0 + if shield { 10_200.0 } else { 4900.0 }
+            };
+            (0..bare.len()).filter(|&i| f64::from(w.field[i] - bare[i]) * m > bar(i)).count()
+        };
+        assert!(over(false) > 100, "premise, seed {seed}: the sums stand over the bar on {} cells", over(false));
+        assert_eq!(over(true), 0, "seed {seed}: cells over the bar");
+    }
+}
+
+/// Protects the two halves of C-7 on a pile: with no river, slope or ice between them, taking the young cones off (K7) and laying them down (K8) leaves the land as S8 to S13 made it, to 30 m, where the sea level is
+/// solved for the world's land and the metres of the limit hang on it. MUTATION: K7 taking them off one by one; red.
+#[test]
+fn the_young_come_off_a_pile_and_go_on_again() {
+    for seed in 1..=4 {
+        let mut p = params(seed, 0.42);
+        (p.volc.height_limit, p.volc.lava_bench, p.tect.orogen_relief, p.tect.high_ceiling) = (true, false, true, true);
+        p.world_structure = cartalith_engine::WorldStructureParams { enabled: true, continentality: 0.05, fragmentation: 1.0, tectonic_energy: 0.9, ocean_depth: 0.8, hotspot_density: 1.0 };
+        let with = generate_terrain(&p);
+        p.volc.young_after_ice = false;
+        let without = generate_terrain(&p);
+        assert!(with.sea_level > 0.6, "premise: a level far from the configured 0.42");
+        let m = p.peak_m / (1.0 - with.sea_level);
+        let off = with.field.iter().zip(without.field.iter()).map(|(a, b)| f64::from((a - b).abs()) * m).fold(0.0, f64::max);
+        assert!(off < 30.0, "seed {seed}: off by {off} m");
+    }
+}
+
 /// Protects: a volcano that is lower than drawn changes its own ground and no other. The sea level and the land curve are settled on the whole map, whose highest land is
 /// mostly a volcano, so a limit on heights alone moved every hill of it, and 13 of the 44 towns of 24601 with none of its volcanoes near (the independent check of
 /// 2026-12-27). On an ordinary map, and on a world whose sea level is solved for its share of land: the same level to the bit, and every cell ten cells off the cones too.

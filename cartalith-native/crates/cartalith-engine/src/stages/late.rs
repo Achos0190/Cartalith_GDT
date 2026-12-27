@@ -9,13 +9,14 @@ use std::sync::Arc;
 /// **K7, the young cones off** (the causal order's own stage; C-7, CO-2; `volc.young_after_ice`): lays bare the ground under the volcanoes younger than the
 /// ice. DERIVES. Returns them for K8; `None` without K10's `ground`, and nothing moves.
 ///
-/// - Reads: `ground` (K10's), the volcano table (before any dome or maar is in it), `volcanic_field`, `world_top`.
+/// - Reads: `ground` (K10's), the volcano table (before any dome or maar is in it), `volcanic_field`, `sea_level`, `world_top`.
 /// - Writes: `field`, and the column: where such a cone is the top rock, the older rock under it is at the surface again.
 ///
 /// The first stage of the tail: no river, frost, climate or ice of the past may meet a cone that had not erupted. After S14, so the sea level, the
 /// land and the rock column are those of the land with every volcano on it. What the strong rock's relief (S15) took off the planned land it takes off the ground too.
 pub(crate) fn young_cones_off(
     p: &WorldParams,
+    sea_level: f64,
     world_top: f32,
     ground: Option<&YoungGround>,
     volcanic_field: &[f32],
@@ -26,7 +27,7 @@ pub(crate) fn young_cones_off(
     let (ground, table) = (ground?, volcanoes?);
     let mut rock = Vec::new();
     if let Some(col) = geology.column_mut() {
-        rock = young_cones::caps(table, &ground.rows, volcanic_field, &col.rock_top, &col.rock_sub, &stamped(p, world_top));
+        rock = young_cones::caps(table, &ground.rows, volcanic_field, &col.rock_top, &col.rock_sub, &stamped(p, sea_level, world_top));
         for &(i, _) in &rock {
             (col.rock_top[i], col.rock_sub[i], col.contact[i]) = (col.rock_sub[i], NO_LAYER, f32::NAN);
         }
@@ -39,19 +40,20 @@ pub(crate) fn young_cones_off(
 
 /// **K8, the young cones on** (the causal order's own stage; C-7, CO-2): lays K7's cones on the ground the rivers and the ice have left. ADDS.
 ///
-/// - Reads: `young` (by value: this is its last reader; `None`, and nothing moves), the volcano table, `world_top`.
+/// - Reads: `young` (by value: this is its last reader; `None`, and nothing moves), the volcano table, `sea_level`, `world_top`.
 /// - Writes: `field`, and the column where such a cone is the top rock: its lava on the rock that is there now, from the height the
 ///   ground had, bare of soil.
 ///
 /// After the last erosion pass and its clamp, before the repairs: the hollows, the sills, the domes and maars, the rivers and the closing climate all
 /// see the cone.
-pub(crate) fn young_cones_on(p: &WorldParams, world_top: f32, young: Option<YoungCones>, volcanoes: Option<&Arc<Vec<PlacedEdifice>>>, geology: &mut Geology, field: &mut [f32]) {
+pub(crate) fn young_cones_on(p: &WorldParams, sea_level: f64, world_top: f32, young: Option<YoungCones>, volcanoes: Option<&Arc<Vec<PlacedEdifice>>>, geology: &mut Geology, field: &mut [f32]) {
     let (Some(young), Some(table)) = (young, volcanoes) else { return };
     let ground: Vec<f32> = young.rock.iter().map(|c| field[c.0]).collect();
-    young_cones::lay_down(field, table, &young.rows, &stamped(p, world_top));
+    young_cones::lay_down(field, table, &young.rows, &stamped(p, sea_level, world_top));
     if let Some(col) = geology.column_mut() {
         for (&(i, lava), &g) in young.rock.iter().zip(&ground) {
-            (col.rock_sub[i], col.rock_top[i], col.contact[i], col.regolith[i]) = (col.rock_top[i], lava, g, 0.0);
+            // The `min`: a crater may have cut into the older volcano, and rock cannot begin over the ground.
+            (col.rock_sub[i], col.rock_top[i], col.contact[i], col.regolith[i]) = (col.rock_top[i], lava, g.min(field[i]), 0.0);
         }
     }
 }
@@ -498,7 +500,7 @@ mod tests {
         // The land with both cones, as S8 to S14 leave it: laid on level ground a cone is the planned cone (`young_cones`' own test).
         let p = young_params(true);
         let mut planned = vec![0.5f32; GW * GH];
-        young_cones::lay_down(&mut planned, &table, &[0, 1], &young_cones::Stamped { wrap: true, top: f64::from(TOP), ..stamped(&p, TOP) });
+        young_cones::lay_down(&mut planned, &table, &[0, 1], &young_cones::Stamped { wrap: true, top: f64::from(TOP), ..stamped(&p, p.sea_level, TOP) });
         assert!(planned.iter().any(|v| *v > 1.02), "premise: the world's top squeezes the summit");
         let lava: Vec<bool> = marks.iter().map(|m| *m > 0.2).collect();
         let pick = |a: u8, b: u8| lava.iter().map(|l| if *l { a } else { b }).collect::<Vec<u8>>();
@@ -520,12 +522,12 @@ mod tests {
         let run = |on: bool| {
             let p = young_params(on);
             let (mut f, mut geo) = (planned.clone(), Geology::Column(Box::new(column.clone())));
-            let young = young_cones_off(&p, TOP, on.then_some(&ground), &marks, Some(&table), &mut geo, &mut f);
+            let young = young_cones_off(&p, p.sea_level, TOP, on.then_some(&ground), &marks, Some(&table), &mut geo, &mut f);
             (p, f, geo, young)
         };
 
         for map in MAPS {
-            assert_eq!(stamped(&params(map), TOP).wrap, map.0 && map.1, "{map:?}: only a planet's stamps go round, and only with its switch");
+            assert_eq!(stamped(&params(map), 0.42, TOP).wrap, map.0 && map.1, "{map:?}: only a planet's stamps go round, and only with its switch");
         }
         let (_, f, geo, young) = run(false);
         assert!(young.is_none() && f == planned && geo.column().expect("rock").rock_top == column.rock_top, "the switch is off");
@@ -538,13 +540,13 @@ mod tests {
             assert_eq!((bare.rock_top[i], bare.rock_sub[i], bare.contact[i].is_nan()), (top, sub, nan), "cell {i}");
         }
         let mut low = vec![0.01f32; GW * GH];
-        young_cones_off(&p, TOP, Some(&ground), &marks, Some(&table), &mut Geology::Absent(crate::GeologyAbsent::ModelOff), &mut low);
+        young_cones_off(&p, p.sea_level, TOP, Some(&ground), &marks, Some(&table), &mut Geology::Absent(crate::GeologyAbsent::ModelOff), &mut low);
         assert!(low.iter().all(|v| *v >= 0.0) && low.contains(&0.0));
         // The ice takes a tenth off, but leaves one column of the young cone's ground standing high above it.
         const RIDGE: usize = 6;
         f.iter_mut().enumerate().for_each(|(i, v)| if i % GW == RIDGE { *v = 1.25 } else { *v -= 0.1 });
         let ground = f.clone();
-        young_cones_on(&p, TOP, young, Some(&table), &mut geo, &mut f);
+        young_cones_on(&p, p.sea_level, TOP, young, Some(&table), &mut geo, &mut f);
         let c = geo.column().expect("rock");
         let mut both_sides = [0; 2];
         for i in 0..GW * GH {
@@ -559,5 +561,27 @@ mod tests {
         }
         assert!(f[24 * GW + RIDGE] > 1.25, "the ridge stands in the lava");
         assert!(both_sides.iter().all(|n| *n > 100) && (0..GW * GH).any(old), "{both_sides:?}: the cone lies over the date line");
+    }
+
+    /// Protects K8 where a young crater cuts into an older cone (`VolcanismParams::height_limit`, `cartalith_terrain::volcano_piles`): the land goes down there, and the young rock begins no higher than the land. MUTATION: `g.min(field[i])` as `g`; red.
+    #[test]
+    fn rock_begins_under_a_crater_that_cuts_an_older_cone() {
+        use cartalith_terrain::geology::{Construction, GeologyColumn, Rock};
+        let mut p = young_params(true);
+        (p.volc.height_limit, p.sea_level, p.peak_m) = (true, 0.5, 5000.0);
+        // A unit is 10 000 m: two stratocones near their limit, the younger with a crater and on the older one's middle.
+        let row = |years: f64, crater| PlacedEdifice { setting: VolcanicSetting::Arc, cx: 48.0, cy: 24.0, r: 20.0, h: 0.48, kind: Some(EdificeKind::Strato), age: 0.0, years: Some(years), crater, rift_bearing: None };
+        let table = Arc::new(vec![row(12_000.0, Some((0.01, 0.02))), row(300.0, Some((0.15, 0.25)))]);
+        let mut f = vec![0.5f32; GW * GH];
+        young_cones::lay_down(&mut f, &table, &[0], &stamped(&p, p.sea_level, 1.3));
+        let ground = f.clone();
+        let (none, soil) = (vec![NO_LAYER; GW * GH], vec![0.0; GW * GH]);
+        let column = GeologyColumn { rock_top: vec![Rock::Andesite as u8; GW * GH], rock_sub: none, contact: vec![f32::NAN; GW * GH], regolith: soil, volcanic_setting: vec![0; GW * GH], construction: Construction::Off, painted: None };
+        let mut geo = Geology::Column(Box::new(column));
+        let young = YoungCones { rows: vec![1], rock: (0..GW * GH).map(|i| (i, Rock::Andesite as u8)).collect() };
+        young_cones_on(&p, p.sea_level, 1.3, Some(young), Some(&table), &mut geo, &mut f);
+        assert!((0..GW * GH).filter(|&i| f[i] < ground[i] - 0.005).count() > 3, "premise: the crater cuts 50 m and more into the older cone");
+        let c = geo.column().expect("rock");
+        assert!((0..GW * GH).all(|i| c.contact[i] == ground[i].min(f[i])));
     }
 }
