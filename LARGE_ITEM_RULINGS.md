@@ -3613,6 +3613,11 @@ hand (`cartalith-native/docs/evidence/world-scale-preanalysis-2026-12-27/README.
 3. **All worlds get tiles**, sculpted, imported and older ones too, with plainer mountains where the app does not know how
    they were formed.
 4. **A plain stays a plain:** it gets valleys, streams and low hills, never mountains the world map does not show.
+5. **Baking is the way out if zooming live is too slow**, verbatim: *"If it isn't feasible at all the bake terrain option
+   could also be used to offer to create the LOD tiles. That way it's an active proces and we won't have discard it if it
+   isn't possible with life on the fly zooming"*. So the first test's speed result never ends the work: tiles that are good
+   but slow are made by the bake option (hidden today, Ruling LC item 42), as something the user starts. Both ways use
+   the same tile maker and the same store, so the reader of baked tiles (R7) is needed either way.
 
 **It amends Ruling IS:** the "ideally 4k-8k" bar is dropped, and no whole world is held at a fine density, so the 16k and
 32k whole-world rows are history. The 16K and 32K image export is another subject and stays. Building still waits for the
