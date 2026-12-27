@@ -677,6 +677,69 @@ fn a_named_region_gets_its_id_back_after_worlds_without_it() {
     assert_eq!(c.places.away, AwayRegions::default(), "nothing is away any more");
 }
 
+/// Protects: a note on province 2 is back on it when its world is, also when the seat's id moved on twice in between: with its
+/// name to the next cell, then with that cell to a town of another name (seed 99, 2026-12-27). Red without
+/// [`PlaceRecord::homes`]. That place comes before a nearer one of the later name, and before an unnamed town that has its cell
+/// by now (seed 78563). And the four ways in which the note must stay detached instead: only the cell or only the name is the
+/// same, the town that has the cell by now is named or edited too, or this one is edited, perhaps made while its id stood for the other.
+#[test]
+fn a_named_town_goes_back_to_where_it_was_first_named() {
+    let note = BTreeSet::from([2]);
+    let world = |towns: Vec<NamedSettlement>| {
+        let seat = |i: usize| Province { id: i as i32 + 1, faction: 1, name: String::new(), capital_settlement_index: i };
+        let mut c = placed(towns, 10);
+        c.province_list = (0..c.settlements.len()).map(seat).collect();
+        c
+    };
+    // `named`: a town that something names as well.
+    let turn = |old: CivData, mut c: CivData, named: Option<u64>| {
+        let old = OldCiv::from(old);
+        c.places.homes.clone_from(&old.places.homes); // as Auto-populate leaves it
+        attach(&old, &mut c, 5.0, None, &|_| true, &old.held_ids(&note).chain(named).collect(), false);
+        hold_regions(&old, &mut c, &note, &BTreeSet::new());
+        c
+    };
+    let next = |old, c| turn(old, c, None);
+    // Bel (2) holds province 2 at (40, 10); then one cell on; then Zed stands there and Bel nowhere.
+    let away = |other: NamedSettlement| {
+        let one = next(world(generated()), world(vec![town(1, "Ard", 10, 10), town(2, "Bel", 41, 10), town(3, "Cor", 70, 10)]));
+        assert_eq!(one.places.homes, [town(2, "Bel", 40, 10)], "nothing names Ard and Cor");
+        next(one, world(vec![town(1, "Ard", 10, 10), town(2, "Zed", 41, 10), other]))
+    };
+    let cor = || town(3, "Cor", 70, 10);
+    let seat = |c: &CivData| c.province_list.iter().find(|p| p.id == 2).map(|p| c.settlements[p.capital_settlement_index].name.clone());
+    assert_eq!(seat(&away(cor())).as_deref(), Some("Zed"), "the rule for a town's id is as it was");
+
+    let back = next(away(cor()), world(generated()));
+    assert_eq!((seat(&back).as_deref(), by_tid(&back, 2).map(|s| s.name.as_str())), (Some("Bel"), Some("Bel")));
+    assert!(back.places.homes.is_empty() && back.places.parked.is_empty(), "it stands there again");
+
+    let stays = |old: CivData, bel: NamedSettlement, why: &str| {
+        let c = next(old, world(vec![town(1, "Ard", 10, 10), bel, cor()]));
+        assert_eq!((seat(&c), by_tid(&c, 2)), (None, None), "{why}");
+        assert_eq!((c.places.homes.len(), c.places.parked.len(), &c.places.away.provinces), (1, 1, &vec![(2, 2)]), "{why}: it waits");
+    };
+    stays(away(cor()), town(2, "Bel", 42, 10), "only the name");
+    stays(away(cor()), town(2, "Dun", 40, 10), "only the cell");
+    let dun = || away(town(3, "Dun", 40, 10));
+    let (mut other, id) = (dun(), dun().settlements[2].tid);
+    let c = next(dun(), world(generated()));
+    assert_eq!((seat(&c).as_deref(), by_tid(&c, id)), (Some("Bel"), None), "the unnamed town that had the cell");
+    let c = turn(dun(), world(generated()), Some(id));
+    assert_eq!((seat(&c), by_tid(&c, id).map(|s| s.name.as_str())), (None, Some("Bel")), "a named one keeps it");
+    other.settlements[2].name = "Kingsport".into();
+    let c = next(other, world(generated()));
+    assert_eq!((seat(&c), by_tid(&c, id).map(|s| s.name.as_str())), (None, Some("Kingsport")), "an edited one keeps it");
+    let c = next(away(cor()), world(vec![town(1, "Ard", 10, 10), town(2, "Bel", 40, 10), town(3, "Zed", 43, 10)]));
+    assert_eq!(seat(&c).as_deref(), Some("Bel"), "not Zed, whom the later name fits");
+    let mut edited = away(cor());
+    edited.settlements[1].name = "Kingsport".into();
+    stays(edited, town(2, "Bel", 40, 10), "an edit");
+
+    // A turned map turns the remembered place with it.
+    assert_eq!(OldCiv::from(away(cor())).with_columns(|x| x + 7).1.homes, [town(2, "Bel", 47, 10)]);
+}
+
 /// Protects: a recompute of the open world (Generate roads, Auto-populate, a border redraw) numbers its regions afresh too.
 /// It must not give an id that is away to another region, must give it to its own one, and must leave a landmass that is still
 /// the same its number when a new island is counted before it.
@@ -718,9 +781,11 @@ fn recompute_and_auto_populate_keep_what_is_away() {
         let mut old = layer(4, 3, 1);
         old.places.seat_order = vec![8, 1, 2, 3];
         old.places.away = away.clone();
+        old.places.homes = vec![town(77, "Bel", 40, 10)];
         let (now, _) = crate::civ_merge(mode, layer(1, 1, 0), old);
         assert_eq!((now.province_list[0].id, now.provinces[0], now.continents[0].id), (province, province, 3));
         assert_eq!(now.places.away, away);
+        assert_eq!(now.places.homes, [town(77, "Bel", 40, 10)]);
     }
 }
 

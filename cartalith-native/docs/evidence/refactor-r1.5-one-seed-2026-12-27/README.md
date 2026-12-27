@@ -110,8 +110,39 @@ lanes; they are lowered to it.
 | GT-bench, planet, GT-lod | unchanged, the values above |
 | `par_test.py` | 7,975 passed, 0 failed, 259 ignored |
 
-## 5. How to run
+## 5. After the independent check (`../refactor-r1.5-one-seed-verify-2026-12-27/`)
+
+**1. Which places wait in the old save is pinned again.** `a_save_from_before_the_record_keeps_its_data` holds the seven by id and
+name (`WAITING_IN_THE_OLD_SAVE`, with the reason and with the changes that brought them), the whole report in its order, every
+old place on the map or in the list, and no waiting place on whose cell a settlement stands.
+
+**2. The probes compare again which towns a road joins,** by the towns' cells and names (`_autopopulate_probe`, `_oneseed_probe`).
+
+**3. Seed 99: the ground was the same as before, so it was a fault. Mended.** Not in `AwayRegions` but in what it leans on, the
+town's id. Town 2 stood at (48,122). At +25 degrees it was found by its name one cell on, at (49,122); at -25 another town
+stood on that cell and took the id 2 by the cell. Back home nothing said any more that (48,122) had been town 2: it got the id 108, and
+province 2 was not known. Now the place where a named town was first named is kept once its id has moved on
+(`PlaceRecord::homes`, `homes` in the save), and the town goes back to it before any other rule. Both the cell and the
+generated name must be the same. It does not when the town that has the cell by now is itself named or edited, nor when it carries an
+edit itself, because that may have been made on the other town: then it waits and is told, as before.
+
+| Away and back | before | after |
+|---|---|---|
+| The check's own probe, six seeds, 36 returns | one note off (seed 99) | none off, none wrong |
+| `_os_walk_probe.gd`: 48 seeds, each through three random climates and sea levels and home; the seat's cell and name, the landmass' shape and the ground's hash compared | not run | 408 of 408 notes right, none wrong, the ground the same 48 of 48 |
+| the same with every second seat renamed first | not run | 406 right, none wrong, 2 wait with their edit |
+
+**A limit that was there before:** a note is filed by the id. One written while the id stands for the other town goes home with it.
+
+**4. The log of the 7,975 is gone** (deleted with the scratch folder). Its first line read: `par_test: OK passed 7975 failed 0
+ignored 259 binaries 92 wall 576s (workers 3, threads 3/6) doctests 1 passed / 0 failed / 2 ignored (19 runs)`.
+
+Mutants (`tools/mut_h.py`, `logs/mutants.txt`): 15 of 15 in the unit tests; 4 of 4 through the app: one more place waits, a
+waiting place not reported, a place neither on the map nor waiting (the gate), a road that joins another town (the probe).
+
+## 6. How to run
 
 `_oneseed_probe.gd` (its header) makes the worlds; `tools/digest.py DIR/*.ctl` prints a digest a field. `tools/run.py` starts one
 Godot with a scratch APPDATA; `tools/rk.sh` runs the keep probe for the gate; `tools/bis.sh` built the suspects;
-`tools/mutants.py apply | run | restore`; `tools/mut_j.py` for the joined tree. The paths in them are this lane's.
+`tools/mutants.py apply | run | restore`; `tools/mut_j.py` for the joined tree, `tools/mut_h.py unit | app` for section 5;
+`tools/_os_walk_probe.gd` goes beside `project.godot`. The paths in them are this lane's.

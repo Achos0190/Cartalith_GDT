@@ -437,6 +437,11 @@ pub(crate) struct PlaceRecord {
     pub given: GivenNames,
     /// See [`AwayRegions`].
     pub away: AwayRegions,
+    /// The towns that something names (`bound` in [`reattach`]) and whose id has moved on from the place it was first named
+    /// at: that place, as the generator made it. A town's id follows its name by a cell and then its cell to another name, so
+    /// after two worlds nothing else says which place the note was written on, and back in the first world the note stayed
+    /// detached (seed 99, 2026-12-27). Holds no town that still stands there. Saved.
+    pub homes: Vec<NamedSettlement>,
     /// The user cleared every road and lane at once, and nothing laid them again since: then another world's are not wanted
     /// either. Set by that button alone; whoever deletes them one by one removed those and no others.
     pub ways_cleared: bool,
@@ -704,7 +709,7 @@ impl PlaceRecord {
     /// Runs `f` on every settlement this record holds.
     pub fn each_settlement(&mut self, mut f: impl FnMut(&mut NamedSettlement)) {
         let held = self.parked.iter_mut().chain(self.placed.iter_mut()).flat_map(|p| p.generated.iter_mut().chain(p.live.iter_mut()));
-        self.generated.iter_mut().flatten().chain(held).for_each(&mut f);
+        self.generated.iter_mut().flatten().chain(held).chain(&mut self.homes).for_each(&mut f);
     }
 
     /// Must be called before a settlement is taken out of `settlements` without the ways and provinces being built again.
@@ -998,6 +1003,11 @@ pub(crate) fn match_places(was: &[&NamedSettlement], now: &[NamedSettlement], ra
     out
 }
 
+/// Whether two generated records are of one place: the very cell and the very name. Neither alone is enough here.
+fn same_place(a: &NamedSettlement, b: &NamedSettlement) -> bool {
+    (a.placement.x, a.placement.y, &a.name) == (b.placement.x, b.placement.y, &b.name)
+}
+
 /// Whether `row` holds anything a person entered, the founding year aside ([`PlaceSet::founded`]).
 fn is_user_row(row: &PlaceExtras) -> bool {
     PlaceExtras { founded: None, ..row.clone() } != PlaceExtras::default()
@@ -1061,6 +1071,9 @@ fn candidates(old: &OldCiv, live: &[NamedSettlement], places: &PlaceRecord) -> (
 /// - A place the **user put down** (absent from the record) is put back at its cell when `stands` says it can stand
 ///   there. It replaces a newly generated settlement on that very cell.
 /// - A world whose settlements the user cleared ([`PlaceRecord::places_cleared`]) gets no generated place at all.
+/// - A place whose id has moved on goes back to where it was first named ([`PlaceRecord::homes`]) when that very place is
+///   here, before any other rule: only a town that is itself named or edited keeps it from it. Not one that carries an
+///   edit: that may have been made on the town its id had moved to.
 /// - Everything else that carries an edit, or that `bound` names (a link, a conflict, a frozen town), is **parked**.
 ///   Places parked by earlier regenerates are tried again.
 ///
@@ -1091,7 +1104,18 @@ pub(crate) fn reattach(
     // An unrecorded world's own places come first and say so; everything else was measured when it was parked.
     let measured = |w: &ParkedPlace| recorded || w.reason != ParkReason::Unrecorded || old_places.parked.iter().any(|q| q.tid == w.tid);
     let refs: Vec<&NamedSettlement> = want.iter().filter_map(|w| w.generated.as_ref()).collect();
-    let hit = match_places(&refs, &civ.settlements, radius, wrap_w);
+    let mut hit = match_places(&refs, &civ.settlements, radius, wrap_w);
+    for (k, w) in want.iter().enumerate() {
+        let Some(home) = old_places.homes.iter().find(|o| o.tid == w.tid && !w.is_edit()) else { continue };
+        let Some(i) = civ.settlements.iter().position(|s| same_place(s, home)) else { continue };
+        // Whoever has it by the cell alone and is known by nothing of the user's gets a new id.
+        match hit.iter().position(|h| *h == Some(i)) {
+            Some(o) if want[o].is_edit() || bound.contains(&want[o].tid) => continue,
+            Some(o) => hit[o] = None,
+            None => {}
+        }
+        hit[k] = Some(i);
+    }
 
     // Ids first: the old one for a matched place, a never-issued one for any other.
     let first_new = old.next_tid.max(1);
@@ -1128,11 +1152,19 @@ pub(crate) fn reattach(
     // What was put back on the map with something of the user's, by its index.
     let mut back: HashMap<usize, ParkedPlace> = HashMap::new();
     civ.places.set.clear();
+    civ.places.homes.clear();
     for (mut w, h) in want.into_iter().zip(hit) {
         let Some(g) = w.generated.clone() else { continue };
         let measured = measured(&w);
         if let Some(l) = w.live.as_ref().filter(|_| measured) {
             w.set = w.set.or(PlaceSet::differing(l, w.extras.as_ref(), &g, years_given));
+        }
+        // Before the edits go on: a place is known by its generated name.
+        if bound.contains(&w.tid) {
+            let home = old_places.homes.iter().find(|o| o.tid == w.tid).unwrap_or(&g);
+            if !same_place(home, h.map_or(&g, |i| &civ.settlements[i])) {
+                civ.places.homes.push(home.clone());
+            }
         }
         let Some(i) = h else {
             if w.placed && w.live.is_some() {

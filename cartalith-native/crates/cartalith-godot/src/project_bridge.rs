@@ -371,6 +371,9 @@ struct SettlementsDoc {
     away_provinces: Vec<(i32, u64)>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     away_landmasses: Vec<(i32, [usize; 5])>,
+    /// [`regen_keep::PlaceRecord::homes`], as [`GeneratedDto::places`]. Omitted when there is none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    homes: Vec<SettlementDto>,
     /// FX-08a: `"claims"`, `"ways"`, `"places"`: what the user cleared as a whole and nothing made again since.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     cleared: Vec<String>,
@@ -2739,6 +2742,7 @@ fn place_record_from_doc(doc: &SettlementsDoc) -> regen_keep::PlaceRecord {
         network: doc.network.as_ref().map(regen_keep::Network::from),
         given: regen_keep::GivenNames { provinces: doc.named_provinces.clone(), continents: doc.named_landmasses.clone() },
         away: regen_keep::AwayRegions { provinces: doc.away_provinces.clone(), continents: doc.away_landmasses.clone() },
+        homes: doc.homes.iter().map(dto_to_settlement).collect(),
         claims_cleared: doc.cleared.iter().any(|c| c == CLEARED_CLAIMS),
         ways_cleared: doc.cleared.iter().any(|c| c == CLEARED_WAYS),
         places_cleared: doc.cleared.iter().any(|c| c == CLEARED_PLACES),
@@ -3128,6 +3132,7 @@ fn civ_documents(civ: &CivData, tools: Option<&crate::civ_tools_bridge::CivTools
         named_landmasses: given.continents,
         away_provinces: civ.places.away.provinces.clone(),
         away_landmasses: civ.places.away.continents.clone(),
+        homes: civ.places.homes.iter().map(|s| settlement_to_dto(s, None, None, false)).collect(),
         cleared: [(civ.places.claims_cleared, CLEARED_CLAIMS), (civ.places.ways_cleared, CLEARED_WAYS), (civ.places.places_cleared, CLEARED_PLACES)]
             .into_iter()
             .filter(|c| c.0)
@@ -8217,7 +8222,7 @@ mod tests {
     }
 
     /// Protects: a waiting place, and one the user put back on the map, come back from the file as they were: the generated
-    /// place, the fields set, the row and the flags (FX-08a).
+    /// place, the fields set, the row and the flags (FX-08a). So does the place a named town was first named at.
     #[test]
     fn waiting_and_put_back_places_round_trip() {
         use regen_keep::{ParkReason, ParkedPlace, PlaceSet};
@@ -8238,11 +8243,13 @@ mod tests {
             assert_eq!(parked_from_dtos(&serde_json::from_str::<Vec<ParkedDto>>(&text).unwrap()), rows);
         }
         let mut civ = crate::civ_timeline_tests::empty_civ(Vec::new(), vec![0; 4]);
+        civ.places.homes = vec![s(5, "Ard")];
         civ.places.placed = vec![ParkedPlace { tid: 6, generated: Some(s(6, "Ard")), live: None, extras: None, village: false, set: Default::default(), placed: true, reason: ParkReason::NoPlace }];
         let mut out = BTreeMap::new();
         civ_documents(&civ, None, &mut out);
         let doc: SettlementsDoc = serde_json::from_str(&out[SLOT_SETTLEMENTS]).unwrap();
         assert_eq!(place_record_from_doc(&doc).placed, civ.places.placed);
+        assert_eq!(place_record_from_doc(&doc).homes, civ.places.homes);
     }
 
     /// Protects: the regions a note waits for come back from the file, so the note also finds its province after a save and a

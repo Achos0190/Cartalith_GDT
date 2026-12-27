@@ -286,12 +286,14 @@ func _settle() -> void:
 ##
 ## Two things are left out because they follow the id, and the hand sequence has other ids: since FX-08a fix 3 (`b657d9006`)
 ## `civ_populate` never deals an id twice, so that a note on a replaced town cannot open on a new one. They are the `tid` of a
-## settlement, of a way and of the towns at its ends (with `ways_generated` of `edit_state_digest`, a hash over them), and the name of a tomb's founder
-## (`founder_name`, a function of the city's id: Ruling IW Q2). Everything else is compared, in order.
+## settlement and of a way (with `ways_generated` of `edit_state_digest`, a hash over them), and the name of a tomb's founder
+## (`founder_name`, a function of the city's id: Ruling IW Q2). Everything else is compared, in order; the towns a road joins
+## by where they stand and what they are called (`_ways`).
 func _digest() -> Dictionary:
 	var d := {}
 	d["settlements"] = _hash(_without(bridge.settlements(), ["tid"]))
-	d["ways"] = _hash(_without(bridge.roads(), ["tid", "town_a", "town_b"]))
+	var ways := _ways()
+	d["ways"] = _hash(ways)
 	d["provinces"] = _hash(bridge.provinces())
 	d["landmarks"] = _hash(bridge.landmarks().map(func(m: Dictionary) -> Variant:
 		var founder := String(m.get("figure", "")) if String(m.get("kind", "")) == "tomb" else ""
@@ -299,7 +301,8 @@ func _digest() -> Dictionary:
 	d["labels"] = _hash(bridge.labels_render_list())
 	d["edit_state"] = _hash(_without([bridge.edit_state_digest()], ["ways_generated"]))
 	d["n_settlements"] = bridge.settlements().size()
-	d["n_ways"] = bridge.roads().size()
+	d["n_ways"] = ways.size()
+	d["n_road_ends"] = ways.reduce(func(n: int, w: Dictionary) -> int: return n + int(w.has("town_a")) + int(w.has("town_b")), 0)
 	d["n_provinces"] = bridge.provinces().size()
 	d["n_landmarks"] = bridge.landmarks().size()
 	d["n_labels"] = bridge.labels_render_list().size()
@@ -308,6 +311,19 @@ func _digest() -> Dictionary:
 
 func _hash(v: Variant) -> String:
 	return var_to_str(v).sha256_text().substr(0, 12)
+
+
+## The ways without their ids, and with the cell and the name of the town at each end instead of that town's id. An id that no
+## town has is written as it is, so that it shows as a difference.
+func _ways() -> Array:
+	var town := {}
+	for s in bridge.settlements():
+		town[int(s["tid"])] = "%d,%d %s" % [int(s["x"]), int(s["y"]), s["name"]]
+	return _without(bridge.roads(), ["tid"]).map(func(w: Dictionary) -> Dictionary:
+		for end in ["town_a", "town_b"]:
+			if w.has(end):
+				w[end] = town.get(int(w[end]), "no town %d" % int(w[end]))
+		return w)
 
 
 ## Copies of `rows` without `keys`.
@@ -398,6 +414,7 @@ func _leg_worlds(legs: PackedStringArray) -> void:
 	_check(hand_all["landmarks"] != terrain["landmarks"] and hand_all["labels"] != terrain["labels"],
 		"positive control: the hand passes moved landmarks and labels (else the comparison is vacuous)")
 	_check(int(hand_all["n_landmarks"]) > 0 and int(hand_all["n_labels"]) > 0, "the hand run produced landmarks and labels")
+	_check(int(hand_all["n_road_ends"]) > 0, "roads meet towns, so which ones is compared (%d ends)" % int(hand_all["n_road_ends"]))
 	if "full" in legs:
 		await _create(true, [])
 		var full := _digest()

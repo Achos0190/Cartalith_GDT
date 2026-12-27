@@ -989,6 +989,7 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             fresh.places.factions = old.places.factions;
             fresh.places.faction_set = old.places.faction_set;
             fresh.places.parked = old.places.parked;
+            fresh.places.homes = old.places.homes;
             (fresh, true)
         }
     }

@@ -159,13 +159,19 @@ func _create(s: int) -> void:
 
 
 ## Saves the open world as `name` and answers what is compared here. Without the ids: Auto-populate deals new ones on purpose.
+## The towns a road joins are compared by cell and name.
 func _world(name: String) -> Dictionary:
 	var g = bridge.world_gen
 	_check(bool(g.project_save_with_documents(out.path_join(name + ".ctl"), g.project_engine_built_documents()).get("ok", false)), "%s is saved" % name)
+	var town := {}
+	for s in bridge.settlements():
+		town[int(s["tid"])] = "%d,%d %s" % [int(s["x"]), int(s["y"]), s["name"]]
 	var plain := func(rows: Array) -> int: return var_to_str(rows.map(func(r: Dictionary) -> Dictionary:
 		var c := r.duplicate()
-		for id in ["tid", "town_a", "town_b"]:
-			c.erase(id)
+		c.erase("tid")
+		for end in ["town_a", "town_b"]:
+			if c.has(end):
+				c[end] = town.get(int(c[end]), "no town %d" % int(c[end]))
 		return c)).hash()
 	var d: Dictionary = bridge.edit_state_digest()
 	return {"ground": d.get("field"), "rock": d.get("column"), "towns_n": bridge.settlements().size(), "towns": plain.call(bridge.settlements()), "roads": plain.call(bridge.roads())}
