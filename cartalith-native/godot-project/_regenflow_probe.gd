@@ -731,6 +731,15 @@ func _ring_free() -> bool:
 	var at: Vector2 = app.viewport.tool_overlay.place_ring
 	return at != Vector2.INF and _free_map().has_point(_rect(app.viewport).position + app.viewport.grid_to_view(at.x, at.y))
 
+## The entry at the waiting list's top as the screen shows it: its index, plus the part of it above the top.
+func _top_row() -> float:
+	var top: float = _rect(app.right_dock_ctrl._waiting_scroll).position.y
+	for c in app.right_dock_ctrl._waiting_col.get_children():
+		var r := _rect(c)
+		if r.end.y > top:
+			return float(c.get_index()) + clampf((top - r.position.y) / maxf(r.size.y, 1.0), 0.0, 1.0)
+	return -1.0
+
 ## Checker's fault 2: a change of form closed the list and could leave its ring on the map.
 func form() -> void:
 	await _waiting_world()
@@ -739,6 +748,7 @@ func form() -> void:
 	await _press(app.right_dock_ctrl._waiting_col.find_children("ShowPlace*", "", true, false)[20], "a row far down")
 	var chosen: String = app.right_dock_ctrl._waiting_chosen
 	app.right_dock_ctrl._waiting_refused[-1] = "a reason that stays"
+	var first := _top_row()
 	for to in [other, home]:
 		var was := DccTheme.is_phone()
 		if _touch:
@@ -750,6 +760,8 @@ func form() -> void:
 		var rd = app.right_dock_ctrl
 		_check("the list is open, far down, its row marked, its ring on the free map, the reasons kept", _list() != null and rd._waiting_chosen == chosen and rd._waiting_scroll.scroll_vertical > 1000 and _ring_free() and rd._waiting_refused.has(-1),
 			[_vp.size, rd.waiting_list_open(), rd._waiting_chosen, rd._waiting_scroll.scroll_vertical if _list() != null else "no list", app.viewport.tool_overlay.place_ring, _free_map(), rd._waiting_refused])
+		# It drifted by two entries at the tablet's first change: the old form was measured already laid out in the new size.
+		_check("the same entry is at the list's top after the change", absf(_top_row() - first) <= 1.0, [first, _top_row()])
 	# Many changes one after another, faster than the shell lays itself out as well: at the same entry in the end.
 	if _touch:
 		var top: Vector2 = app.right_dock_ctrl._waiting_top()
@@ -913,20 +925,17 @@ func planner() -> void:
 func rest() -> void:
 	await _waiting_world()
 	var rd = app.right_dock_ctrl
-	# The phone's header: `phone_tap(44)` high with the list; what it was before it afterwards.
+	# The phone's sheet header: one tap high on a selection and with the list. It was 115 dp at density 2.8, scaled twice.
 	if DccTheme.is_phone():
 		var head: Control = app.right_dock_title.get_parent()
-		rd.close_waiting_list()
-		var tall := Vector2(0, 333)   # not the shell's own, which is the list's too on a phone without scale
-		var was := head.custom_minimum_size
-		head.custom_minimum_size = tall
-		app.open_waiting_list()
-		_check("the header is one tap high with the list", head.custom_minimum_size.y == app.phone_tap(44), head.custom_minimum_size)
-		rd.close_waiting_list()
-		_check("and as it was after it", head.custom_minimum_size == tall, head.custom_minimum_size)
-		head.custom_minimum_size = was
-		app.open_waiting_list()
-		await _frames(10)
+		for listed in [false, true]:
+			if listed:
+				app.open_waiting_list()
+			else:
+				rd.close_waiting_list()
+			await _frames(10)
+			_check("the sheet's header is one tap high%s" % (" with the list" if listed else ""), head.size.y == app.phone_tap(44),
+				[head.size.y, head.get_combined_minimum_size().y, app.phone_tap(44)])
 	# Old refusals.
 	var sea = bridge.param_get("sea_level")
 	bridge.param_set("sea_level", 0.6)

@@ -262,6 +262,7 @@ func _leg_g1() -> void:
 	var stale: Rect2 = _bar().get_global_rect()
 	_ok("g1 the bar does not move when the stale slot appears", clean == stale, "clean %s stale %s button %s" % [clean, stale, btn.size])
 	_ok("g1 the button is inside the bar", stale.encloses(btn.get_global_rect()), "%s in %s" % [btn.get_global_rect(), stale])
+	_in_window("g1 as it opened")
 	_ok("g1 the bar is no taller than its tallest content and border", is_equal_approx(stale.size.y,
 		maxf(btn.size.y + 1.0, 36.0 if _touch else 26.0)), "%s" % stale.size.y)
 	await _shot("g1_stale")
@@ -272,6 +273,7 @@ func _leg_g1() -> void:
 		await _frames(3)
 		var shown: Rect2 = _bar().get_global_rect()
 		var shown_ok := btn.visible
+		_in_window("g1 text size %.2f" % ts)
 		## The slot's empty state through the shell's own writer; the poll would put it back, so it is read inside a second.
 		app.set_status("stale", "", "text_faint")
 		btn.visible = false
@@ -280,6 +282,23 @@ func _leg_g1() -> void:
 		_ok("g1 text size %.2f: same bar with and without the slot" % ts, shown_ok
 			and shown.position.y == hid.position.y and shown.size.y == hid.size.y, "shown %s hidden %s" % [shown, hid])
 	app.refresh_staleness()
+
+
+## The stale sentence does not widen the shell (a tablet at UI scale 125 and 150 % grew to 1 124 of 1 024 units and past
+## it), and a sentence the bar had to cut says the whole of itself in its tooltip. Run with `--ui-scale 1.25` or 1.5 on a
+## tablet to reach the cut.
+func _in_window(at: String) -> void:
+	var vp: float = _vp.get_visible_rect().size.x
+	var cut: PackedStringArray = []
+	var told := true
+	for slot in ["stale", "autosave"]:
+		var l: Label = app._status_labels.get(slot)
+		if l != null and l.is_visible_in_tree() and l.clip_text:
+			cut.append(slot)
+			told = told and l.tooltip_text == l.text
+	_ok("%s: the shell and its status bar are inside the window" % at, app.size.x <= vp + 0.5 and _bar().get_global_rect().end.x <= vp + 0.5,
+		"shell %s bar %s window %.0f wide" % [app.size, _bar().get_global_rect(), vp])
+	_ok("%s: a cut readout has its whole text in the tooltip" % at, told, "cut %s" % [cut])
 
 
 # -- e1 --------------------------------------------------------------------------------------------------------------
@@ -295,6 +314,23 @@ func _inside(c: Control, w: Window) -> bool:
 	return Rect2(Vector2.ZERO, Vector2(w.size)).encloses(c.get_global_rect())
 
 
+## No readout and no button lies under the tilt dial (at 130 % and 150 % text the pen rows and Reset did). Only what
+## the scroller shows counts. A shell without `dial_rect()` draws the dial 168 units in from the tester's corner.
+func _dial_clear(w: Window, t: StylusTester, at: String) -> void:
+	var dial: Rect2 = t.dial_rect() if t.has_method("dial_rect") else Rect2(t.size - Vector2(168, 168), Vector2(96, 96))
+	var scroll := w.find_children("*", "ScrollContainer", true, false)
+	var under: PackedStringArray = []
+	for c in w.find_children("*", "Control", true, false):
+		if (c is Label or c is Button) and (c as Control).is_visible_in_tree():
+			var r: Rect2 = (c as Control).get_global_rect()
+			if not scroll.is_empty():
+				r = r.intersection((scroll[0] as Control).get_global_rect())
+			if r.intersects(dial):
+				under.append("'%s' %s" % [String(c.text).left(24), r])
+	_ok("e1 no readout or button lies under the tilt dial%s" % at, under.is_empty() and dial.size.x >= 60.0
+		and Rect2(Vector2.ZERO, Vector2(w.get_visible_rect().size)).encloses(dial), "dial %s under %s" % [dial, under])
+
+
 func _leg_e1(ts: float) -> void:
 	print("FX12P -- e1 at text size %.2f" % ts)
 	app.menus._on_stylus_choice(app.menus.ID_PREF_TESTER)
@@ -305,6 +341,7 @@ func _leg_e1(ts: float) -> void:
 	_ok("e1 the tester fills its window (it draws, and hears a stroke anywhere)", t.size.x >= w.get_visible_rect().size.x - 1.0
 		and t.size.y >= w.get_visible_rect().size.y - 1.0, "%s in %s" % [t.size, w.get_visible_rect().size])
 	await _shot("e1_open_%d" % roundi(ts * 100.0))
+	_dial_clear(w, t, "")
 	if DccTheme.is_phone():
 		_ok("e1 phone: no scroller, as before", w.find_children("*", "ScrollContainer", true, false).is_empty())
 		w.close_requested.emit()
@@ -340,6 +377,7 @@ func _leg_e1(ts: float) -> void:
 	_ok("e1 wheel: Reset is in the window", _inside(reset, w), str(reset.get_global_rect()))
 	var bottom := sc.scroll_vertical
 	await _shot("e1_scrolled_%d" % roundi(ts * 100.0))
+	_dial_clear(w, t, ", scrolled to the end")
 	await _wheel(left, true, 20)
 	_ok("e1 wheel up returns to the top", sc.scroll_vertical == 0 and (bottom > 0) == big, "bottom was %d" % bottom)
 
@@ -435,15 +473,19 @@ func _leg_e2(ts: float) -> void:
 func _e2_state(w: GenerationRulesWindow, state: String) -> void:
 	var foot: Label = w._status_label
 	var outer: Control = foot.get_parent().get_parent()
-	## Height only: at its own minimum size the window was, and is, narrower than the tables' columns (reported in the README).
+	## Height here, width below. 60 wheel ticks: with the column no wider than the window its text wraps, and at its
+	## minimum size 25 no longer reached the end.
 	_ok("e2 %s: the footer is inside the window" % state, foot.get_global_rect().end.y <= w.size.y and foot.size.y > 1.0 and foot.text.begins_with("Active rules match"),
 		"%s in %s, column %s min %s" % [foot.get_global_rect(), w.size, outer.size, outer.get_combined_minimum_size()])
 	var main: Control = outer.get_child(foot.get_parent().get_index() - 2)
 	_ok("e2 %s: the panes end above the footer" % state, main.get_global_rect().end.y <= foot.get_global_rect().position.y)
 	var o := Vector2(w.position)
-	## Height is what FX-12p fixes. The tables' columns can be wider than the window (always at its minimum size, and at 150 %
-	## text): that was so before, is not this fix's, and is printed rather than checked.
-	print("FX12P info e2 %s: column needs %.0f wide of %d" % [state, outer.get_combined_minimum_size().x, w.size.x])
+	## The column was wider than the window at its minimum size (767 and, at 150 % text, 1 047 of 760 and 980), which cut
+	## Close off the right edge.
+	var closes := w.find_children("*", "Button", true, false).filter(func(b): return b.text == "Close" and b.is_visible_in_tree())
+	_ok("e2 %s: the column is no wider than the window, Close inside it" % state, outer.get_combined_minimum_size().x <= w.size.x
+		and closes.size() == 1 and (closes[0] as Button).get_global_rect().end.x <= w.size.x + 0.5,
+		"column needs %.0f of %d, Close %s" % [outer.get_combined_minimum_size().x, w.size.x, closes.map(func(b): return b.get_global_rect())])
 	var view := Rect2(-4000.0, main.get_global_rect().position.y, 8000.0, minf(main.get_global_rect().end.y, w.size.y) - main.get_global_rect().position.y)
 	for side in ["left", "right"]:
 		var pane: Control = main.get_child(0 if side == "left" else main.get_child_count() - 1)
@@ -451,13 +493,13 @@ func _e2_state(w: GenerationRulesWindow, state: String) -> void:
 		var first: Label = labels[0]
 		var last: Label = labels[labels.size() - 1]
 		var at := o + Vector2(pane.get_global_rect().position.x + 150.0, view.position.y + view.size.y * 0.8)
-		await _wheel(at, false, 25)
+		await _wheel(at, false, 60)
 		var r := last.get_global_rect()
 		_ok("e2 %s: the wheel reaches the %s pane's last line" % [state, side], view.grow(0.5).encloses(r), "%s in %s" % [r, view])
-		await _wheel(at, true, 25)
+		await _wheel(at, true, 60)
 		_ok("e2 %s: and its first" % state, view.grow(0.5).encloses(first.get_global_rect()), "%s in %s" % [first.get_global_rect(), view])
 		if _touch and r != last.get_global_rect():
 			await _finger(at, at - Vector2(0, view.size.y * 0.7), 10)
 			await _finger(at, at - Vector2(0, view.size.y * 0.7), 10)
 			_ok("e2 %s: a finger reaches the %s pane's last line" % [state, side], view.grow(0.5).encloses(last.get_global_rect()), str(last.get_global_rect()))
-			await _wheel(at, true, 25)
+			await _wheel(at, true, 60)

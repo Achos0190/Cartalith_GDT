@@ -6080,13 +6080,14 @@ func _build_left_dock(as_sheet: bool = false) -> Control:
 	## **not** an `ENV` number: the phone canvas draws no dock header at all,
 	## only a bottom sheet with a 20 px grab band over a 38 px control row
 	## (`Cartalith Android.dc.html:177-184`), which is a different chrome.
-	head.custom_minimum_size.y = _ptap(44) if as_sheet \
+	## In units, not px: `phone_fit()` scales the sheet once (`_ptap(44)` here was scaled twice, a 115 dp header).
+	head.custom_minimum_size.y = DccTheme.PHONE_TAP_MIN if as_sheet \
 		else _dock_head_h(DOCK_HEAD_PAD_BOTTOM_LEFT)
 	left_dock_title = DccTheme.header("WORLD", "")
 	head.add_child(left_dock_title)
 	head.add_child(DccTheme.spacer())
 	if as_sheet:
-		head.add_child(_sheet_close_button(func(): _set_sheet_open("left", false)))
+		head.add_child(_dock_sheet_button(func(): _set_sheet_open("left", false)))
 	else:
 		head.add_child(_collapse_button(true))
 	var head_pad := MarginContainer.new()
@@ -6155,14 +6156,15 @@ func _build_right_dock(as_sheet: bool = false) -> Control:
 	## block's padding is `8px var(--pad) 6px` where the left's is
 	## `8px var(--pad) 0`. See `_dock_head_h()`; the two were built to one wrong
 	## number and the difference between them is the half that stayed hidden.
-	head.custom_minimum_size.y = _ptap(44) if as_sheet \
+	## In units, as the left sheet's header.
+	head.custom_minimum_size.y = DccTheme.PHONE_TAP_MIN if as_sheet \
 		else _dock_head_h(DOCK_HEAD_PAD_BOTTOM_RIGHT)
 	if as_sheet:
 		head.add_child(right_dock_title)
 		head.add_child(DccTheme.spacer())
 		## The selection sheet's ☆ (MENU_REORGANISATION_PROPOSAL.md 3.3: "header with ◀ ▶ ☆, no Pin or Follow"). Same size,
 		## flatness and focus rules as the close button beside it; hidden until a bookmarkable subject is shown.
-		right_dock_star = _sheet_close_button(func() -> void:
+		right_dock_star = _dock_sheet_button(func() -> void:
 			var subj: Dictionary = right_dock_star.get_meta("subject", {})
 			if not subj.is_empty():
 				call("toggle_bookmark", subj))
@@ -6172,7 +6174,7 @@ func _build_right_dock(as_sheet: bool = false) -> Control:
 		right_dock_star.accessibility_name = "Bookmark"
 		right_dock_star.visible = false
 		head.add_child(right_dock_star)
-		head.add_child(_sheet_close_button(func(): _set_sheet_open("right", false)))
+		head.add_child(_dock_sheet_button(func(): _set_sheet_open("right", false)))
 	else:
 		head.add_child(_collapse_button(false))
 		head.add_child(right_dock_title)
@@ -6195,6 +6197,13 @@ func _build_right_dock(as_sheet: bool = false) -> Control:
 	scroll.add_child(right_dock_body)
 	col.add_child(scroll)
 	return right_dock
+
+## `_sheet_close_button()` for a dock's sheet header, sized in units: `phone_fit()` walks the docks and scales it to its
+## 44 dp. The other users of the maker are not walked and keep its px.
+func _dock_sheet_button(on_press: Callable) -> Button:
+	var b := _sheet_close_button(on_press)
+	b.custom_minimum_size = Vector2.ONE * DccTheme.PHONE_TAP_MIN
+	return b
 
 ## Godot's default theme draws a rounded, outlined panel behind every
 ## ScrollContainer. §11 is explicit that regions are separated by hairlines
@@ -7696,6 +7705,9 @@ func _build_status_bar() -> Control:
 			inner.add_child(_status_dot)
 			host = inner
 		var l := DccTheme.mono_label("", "text_faint", DccTheme.role_px("fs_status"), 0)
+		if slot in _STATUS_GIVE_SLOTS:
+			l.set_meta(_DccTextSize.NO_COLUMN_META, true)   ## its width is `_fit_status_row()`'s when clipped
+			l.mouse_filter = Control.MOUSE_FILTER_PASS   ## so its tooltip, the whole text, can be hovered
 		_status_labels[slot] = l
 		host.add_child(l)
 		status_row.add_child(cell)
@@ -7751,7 +7763,44 @@ func _build_status_bar() -> Control:
 	## frame is being built, so the `progress` slot's wiring waits a frame --
 	## the same deferral, and for the same reason, as `_relayout_rail_labels()`.
 	call_deferred("_wire_status_progress")
+	## Every change of a slot, of a font or of the button's visibility re-sorts the row; a window narrowed below the row's
+	## own minimum does not, hence `resized` as well.
+	status_row.sort_children.connect(_fit_status_row, CONNECT_DEFERRED)
+	if not resized.is_connected(_fit_status_row):
+		resized.connect(_fit_status_row, CONNECT_DEFERRED)
 	return bar
+
+## The slots whose text gives way when the bar is too narrow: the two sentences. The rest are short, or a button.
+const _STATUS_GIVE_SLOTS: PackedStringArray = ["stale", "autosave"]
+
+## Keeps the status row inside the window: the row is as wide as its readouts, and a container wider than the window
+## widens the whole shell with it (the stale sentence on a tablet at UI scale 125 % and 150 %). While everything fits,
+## the two sentences are left as they were. Otherwise they share what is left, the longer one giving way first, each
+## ellipsised with its whole text in the tooltip. Must never size from the row's or the bar's own width: those are
+## what overflows.
+func _fit_status_row() -> void:
+	if status_row == null or not is_instance_valid(status_row) or not status_row.is_visible_in_tree():
+		return
+	var room := size.x - 2.0 * float(DccTheme.role_px("bar_pad_x")) - status_row.get_combined_minimum_size().x
+	var open: Array = []   ## [natural width, label] of each sentence on show
+	for slot in _STATUS_GIVE_SLOTS:
+		var l: Label = _status_labels.get(slot)
+		if l == null or l.text == "" or not l.is_visible_in_tree():
+			continue
+		var natural := ceilf(l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			l.get_theme_font_size("font_size")).x) + 1.0
+		open.append([natural, l])
+		room += l.get_combined_minimum_size().x   ## `room` is now what the fixed cells leave to these
+	open.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for i in open.size():
+		var l: Label = open[i][1]
+		var width := minf(open[i][0], maxf(floorf(room / float(open.size() - i)), 0.0))
+		var cut: bool = width < open[i][0]
+		room -= width
+		l.clip_text = cut
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if cut else TextServer.OVERRUN_NO_TRIMMING
+		l.custom_minimum_size.x = width if cut else 0.0
+		l.tooltip_text = l.text if cut else ""
 
 ## `pass N / M` while a run is in flight (state 2's fourth slot). Its own three
 ## connections rather than a read off `_vp_stage`: that field is maintained

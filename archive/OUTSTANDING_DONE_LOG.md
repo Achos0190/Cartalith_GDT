@@ -765,6 +765,15 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   > - **A note on a landmass or province that changed shape comes off, and does not come back** when the dial is put back; the waiting list says so. A full fix must remember what each number stood for, match by overlap, keep the old number waiting, and store that in the save (`refactor-r1.5-fx08b-fix-2026-12-22/README.md`, "F5"). When a landmass splits, **the largest part keeps the note**: the coordinator's default, to which the owner did not object, not a ruling. Which part of a split landmass keeps the note is an owner question (default: the largest part; `refactor-r1.5-fx08b-fix-2026-12-22/README.md`).
 - **`newworld_rules`, taken out of the row "Probes red on the tree before the shell batch and after it, not diagnosed"** (it stood there as "10 failing lines, then hangs"): two of the ten were a fault of the app (a click on the form's Lake water balance did not count over a project that has it off), the rest old expectations; it hung on the question about the unsaved world.
 
+## 2026-12-27 (refactor R1.5: small layout faults of the shell, branch `r1.5-gui-small`)
+
+- **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-gui-small-2026-12-27/`):
+  > - **Generation rules' Close button is cut off at 150 % text** on desktop and tablet: the window needs 1 047 units and has 980 (`generation_rules_window.gd`). It was so before FX-12p-e2. At its smallest size it is also 7 (desktop) or 19 (tablet) units too narrow.
+  > - **On the tablet at UI scale 125 % or 150 % with larger text, the stale readout widens the whole shell** (1 024 to 1 124 units at 125 %, 150 % text).
+  > - **The tilt dial of the Stylus tester overlaps** (the shell check's e1, PARTIAL: `refactor-r1.5-shell-verify-2026-12-22/README.md`). The fix of the same lane did not close it.
+  > - **The waiting list drifts by about two entries at the tablet's first change of form,** then stays put. `right_dock.gd::export_waiting`, `import_waiting`. Same README, section 3.
+  > - **The phone's sheet headers are 115 dp high instead of 44** at density 2.8, left and right: `_build_left_dock` and `_build_right_dock` scale them, then `phone_fit` again. With the waiting list open it is right. `refactor-r1.5-fx08c-verify-2026-12-23/README.md`, "The phone's sheet header".
+
 ## 2026-12-27 (refactor R1.5: small shell batch d and the world rename; joined on `r1.5-one-seed`)
 
 - **Closed** (what is built: `STATUS.md` "Codebase refactor"; evidence `cartalith-native/docs/evidence/refactor-r1.5-small-d-2026-12-27/` and `-verify-`):
