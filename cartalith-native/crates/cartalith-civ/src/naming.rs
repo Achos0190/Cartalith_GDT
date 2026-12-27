@@ -257,20 +257,39 @@ pub fn world_name(seed: u32) -> String {
 /// readout and an export's title.
 pub const WORLD_NAME_MAX_CHARS: usize = 48;
 
-/// A world name the user typed (owner, 2026-12-27: the world can be renamed), as it is stored: control
-/// characters (newlines and tabs from a paste among them) removed, then surrounding space trimmed. `Err` is
-/// the sentence the shell shows. It must never turn an unusable text into a name: nothing left is refused,
-/// and a long one is refused rather than cut.
+/// A world name the user typed (owner, 2026-12-27: the world can be renamed), as it is stored: every line
+/// break (tab, newline, U+0085, U+2028, U+2029 among them: a name is one line) turned into a space, other
+/// control characters removed, then surrounding space trimmed. `Err` is the sentence the shell shows. It must
+/// never turn an unusable text into a name: one with nothing visible in it is refused, and a long one is
+/// refused rather than cut. Invisible characters inside a visible name stay: emoji and several scripts are
+/// built with zero-width joiners.
 pub fn clean_world_name(raw: &str) -> Result<String, String> {
-    let kept: String = raw.chars().filter(|c| !c.is_control()).collect();
+    let kept: String = raw
+        .chars()
+        .map(|c| if matches!(c, '\t'..='\r' | '\u{85}' | '\u{2028}' | '\u{2029}') { ' ' } else { c })
+        .filter(|c| !c.is_control())
+        .collect();
     let name = kept.trim();
-    if name.is_empty() {
+    if name.chars().all(draws_nothing) {
         return Err("A world name needs at least one letter or symbol.".to_string());
     }
     if name.chars().count() > WORLD_NAME_MAX_CHARS {
         return Err(format!("A world name can be at most {WORLD_NAME_MAX_CHARS} characters."));
     }
     Ok(name.to_string())
+}
+
+/// Whether `c` draws nothing on its own: space, or one of Unicode's invisible format characters, joiners,
+/// direction marks, variation selectors, tags and blank fillers (the `Default_Ignorable_Code_Point` ranges a
+/// keyboard or a paste can produce, and U+2800, the blank braille cell). For [`clean_world_name`]'s "is there
+/// anything to see"; it must never be used to strip characters out of a name.
+fn draws_nothing(c: char) -> bool {
+    c.is_whitespace()
+        || matches!(c,
+            '\u{ad}' | '\u{34f}' | '\u{61c}' | '\u{115f}' | '\u{1160}' | '\u{17b4}' | '\u{17b5}' | '\u{180b}'..='\u{180f}'
+            | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{2800}' | '\u{3164}'
+            | '\u{fe00}'..='\u{fe0f}' | '\u{feff}' | '\u{ffa0}' | '\u{fff0}'..='\u{fff8}' | '\u{1d173}'..='\u{1d17a}'
+            | '\u{e0000}'..='\u{e0fff}')
 }
 
 /// [`world_name`] in a user name style (Ruling FZ): the same seed derivation and one fresh stream, the stem and
@@ -295,7 +314,18 @@ mod tests {
     #[test]
     fn a_typed_world_name_is_cleaned_or_refused() {
         assert_eq!(clean_world_name("  Eldra\t\n ").unwrap(), "Eldra");
-        assert_eq!(clean_world_name("El\u{7}d\u{85}ra").unwrap(), "Eldra");
+        assert_eq!(clean_world_name("El\u{7}dra").unwrap(), "Eldra");
+        // A line break of any kind becomes a space: the name is one line.
+        for broken in ["El\ndra", "El\u{85}dra", "El\u{2028}dra", "El\u{2029}dra", "\u{2028}El dra\u{2029}"] {
+            assert_eq!(clean_world_name(broken).unwrap(), "El dra", "{broken:?}");
+        }
+        // Nothing visible is no name; joiners inside an emoji or a script stay as typed.
+        for blank in ["\u{200b}\u{200b}", "\u{200d}", "\u{feff} \u{2060}", "\u{2800}\u{3164}", "\u{202e}\u{fe0f}"] {
+            assert!(clean_world_name(blank).unwrap_err().contains("at least one"), "{blank:?}");
+        }
+        for kept in ["\u{1f468}\u{200d}\u{1f469}", "\u{915}\u{94d}\u{200d}\u{937}", "\u{200f}\u{5e2}\u{5d5}"] {
+            assert_eq!(clean_world_name(kept).unwrap(), kept);
+        }
         assert_eq!(clean_world_name("North \u{b7} South").unwrap(), "North \u{b7} South");
         for empty in ["", "   ", "\n\t", " \u{1} \u{2003}"] {
             assert!(clean_world_name(empty).unwrap_err().contains("at least one"), "{empty:?}");
