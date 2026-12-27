@@ -7906,7 +7906,7 @@ pub(crate) fn snow_shoulder(c: Rgb, dim: f64, k: f64, light_max: f64) -> Rgb {
     }
     let room = 1.0 - SNOW_FORM_KNEE;
     let left = 1.0 - clamp01((x - SNOW_FORM_KNEE) / (top - SNOW_FORM_KNEE));
-    let y = SNOW_FORM_KNEE + room * (1.0 - left.powf((top - SNOW_FORM_KNEE) / room));
+    let y = SNOW_FORM_KNEE + room * (1.0 - cartalith_jsmath::js_pow(left, (top - SNOW_FORM_KNEE) / room));
     let s = 1.0 + k * (y / x - 1.0);
     (c.0 * s, c.1 * s, c.2 * s)
 }
