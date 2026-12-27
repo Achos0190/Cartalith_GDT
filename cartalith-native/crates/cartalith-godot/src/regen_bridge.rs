@@ -66,7 +66,7 @@ pub(crate) struct KeptUser {
     snapshots: std::collections::BTreeMap<String, String>,
     foreign: std::collections::BTreeMap<String, Vec<u8>>,
     world_art: std::collections::BTreeMap<String, Vec<u8>>,
-    world_name: Option<String>,
+    world_name: (Option<String>, bool), // and whether the user typed it
     civ: Option<OldCiv>,
     /// [`rk::ground_hash`] of the outgoing height field.
     ground: u64,
@@ -264,7 +264,7 @@ impl WorldGen {
             snapshots: std::mem::take(&mut store.snapshots),
             foreign: std::mem::take(&mut self.carried_foreign),
             world_art: std::mem::take(&mut self.world_art),
-            world_name: self.world_name.clone(),
+            world_name: (self.world_name.clone(), self.world_name_typed),
             civ: self.civ.take().or_else(|| self.turned_civ.take()).map(OldCiv::from),
             ground,
             on_land,
@@ -403,7 +403,8 @@ impl WorldGen {
         self.carried_foreign = std::mem::take(&mut k.foreign);
         self.world_art = std::mem::take(&mut k.world_art);
         // The same seed names the same world, so a name that differs was given by the user.
-        self.world_name = k.world_name.take().or_else(|| self.world_name.take());
+        self.world_name = k.world_name.0.take().or_else(|| self.world_name.take());
+        self.world_name_typed = k.world_name.1;
 
         // An undo that would write the released world's values into this one.
         self.name_styles.undo = None;

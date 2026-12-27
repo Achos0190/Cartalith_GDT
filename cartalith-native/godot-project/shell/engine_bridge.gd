@@ -1222,6 +1222,20 @@ func mark_world_dirty() -> void:
 	if has_world:
 		_set_dirty(true)
 
+## Renames the world (`WorldGen.set_world_name`, which cleans the text and refuses an unusable one): `{ok:true,
+## name}` or `{ok:false, reason}`. Marks the world unsaved only when the name was taken. No undo row, as for a
+## place's name (`civ_edit_settlement`): renaming again is the way back.
+func set_world_name(name_text: String) -> Dictionary:
+	# Mid-generation gate (caller-gate audit 2026-10-12): the worker holds `WorldGen`.
+	if generating:
+		return {"ok": false, "reason": "A world is being generated. Wait until it is done."}
+	if not _has("set_world_name"):
+		return {"ok": false, "reason": "Renaming is not available in this version of Cartalith."}
+	var r: Dictionary = world_gen.set_world_name(name_text)
+	if bool(r.get("ok", false)):
+		mark_world_dirty()
+	return r
+
 # -- Generation ---------------------------------------------------------------
 
 ## `request` carries everything the setup surface decided: seed, extent in km,

@@ -5161,10 +5161,11 @@ static func confirm(host: Node, title: String, text: String, ok_text: String,
 ##
 ## `on_submit` receives the **trimmed** text and runs only when it is not
 ## empty, which is what all three sites already do by hand. Enter in the field
-## commits, which two of the three had and one did not.
+## commits, which two of the three had and one did not. `allow_empty` hands an
+## empty answer on too, for a caller whose engine says why it is refused.
 static func prompt(host: Node, title: String, field_label: String,
 		initial: String, ok_text: String, on_submit: Callable,
-		hint: String = "", width: int = 360) -> Dictionary:
+		hint: String = "", width: int = 360, allow_empty: bool = false) -> Dictionary:
 	var dlg := ConfirmationDialog.new()
 	dlg.title = title
 	var phone := phone_window(dlg, host)
@@ -5194,7 +5195,7 @@ static func prompt(host: Node, title: String, field_label: String,
 		if is_instance_valid(dlg) and not dlg.is_queued_for_deletion():
 			dlg.hide()
 			dlg.queue_free()
-		if typed != "" and on_submit.is_valid():
+		if (typed != "" or allow_empty) and on_submit.is_valid():
 			on_submit.call(typed)
 	dlg.confirmed.connect(submit)
 	## A focused `LineEdit` consumes Enter before the dialog's own default
