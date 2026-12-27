@@ -279,7 +279,7 @@ impl WorldGen {
         let sea = self.sea_level;
         // The user's data by the id it names, gathered before anything is numbered.
         let mut bound = Named { links: &k.links, snapshots: &k.snapshots, decisions: &k.decisions, conflicts: &k.conflicts, towns: &k.towns, events: &k.events.events }.bound();
-        bound.settlements.extend(k.civ.iter().flat_map(OldCiv::held_ids));
+        bound.settlements.extend(k.civ.iter().flat_map(|c| c.held_ids(&bound.provinces)));
 
         // Which hand-placed settlements can stand, asked of the generated ground first: a place on ground the user then
         // sculpted or flooded stood there before, too.
@@ -508,7 +508,7 @@ impl WorldGen {
         self.conflicts = conflicts;
         let store = &self.vault.store;
         let mut bound = Named { links: &store.links, snapshots: &store.snapshots, decisions: &store.timelines, conflicts: &self.conflicts, towns: &self.town_layouts, events: &self.vault.events.events }.bound();
-        bound.settlements.extend(old.held_ids());
+        bound.settlements.extend(old.held_ids(&bound.provinces));
         // That pass has merged the painted borders in; the restore does it itself, over the computed claims.
         if let (Some(civ), Some(t)) = (self.civ.as_mut(), self.civ_tools.as_ref()) {
             civ.territory.clone_from(&t.territory_base);

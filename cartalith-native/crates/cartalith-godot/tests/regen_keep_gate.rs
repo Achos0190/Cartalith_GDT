@@ -282,16 +282,41 @@ fn a_save_without_its_hydrology_keeps_its_data() {
 }
 
 /// Protects point 4: the committed populated fixture was saved before the placement record and before the sculpt log. Its
-/// data comes across unchanged, and the one thing that cannot (the strokes nobody recorded) is reported.
+/// data comes across unchanged, and what cannot is reported, nothing else: the strokes nobody recorded, and each place of
+/// it that finds no room.
+///
+/// Two legs. `plain`: the R1.5 fixes switched off, so the ground is the one it was saved on; every place fits and the report
+/// is exactly the three rows. `old`: as a user gets it. The fixes are on in saved worlds too (owner, Ruling LC item 1), so
+/// the ground moves and places wait. How many do is the world's business, not this test's: it was 0 when the test was
+/// written, 4 after C-2, C-5 and C-6a (`805a023f6`) and 7 after `975861b36`.
 #[test]
 #[ignore = "needs _regenkeep_probe.gd's archives in REGEN_KEEP_OUT"]
 fn a_save_from_before_the_record_keeps_its_data() {
-    let (before, after) = (read("old_before"), read("old_again"));
-    for n in ["annotations/labels.json", "annotations/icons.json", "annotations/pois.json", "entities/town_layouts.json", "appearance_paint.json", "rasters/forced_lakes.u8", "vault.json", "entities/factions.json"] {
-        assert!(before.contains_key(n), "{n} is in the fixture");
-        assert!(before[n] == after[n], "{n}");
+    for leg in ["plain", "old"] {
+        let (before, after) = (read(&format!("{leg}_before")), read(&format!("{leg}_again")));
+        for n in ["annotations/labels.json", "annotations/icons.json", "annotations/pois.json", "entities/town_layouts.json", "appearance_paint.json", "rasters/forced_lakes.u8", "vault.json", "entities/factions.json"] {
+            assert!(before.contains_key(n), "{leg}: {n} is in the fixture");
+            assert!(before[n] == after[n], "{leg}: {n}");
+        }
+        every_named_place_is_somewhere(&before, &after);
+        assert_eq!((&json(&before, "history/timeline.json")["year"], &json(&after, "history/timeline.json")["year"]), (&Value::from(40), &Value::from(40)), "{leg}");
+
+        // Every place is on the map or waits, and each one that waits has its own row. `every_named_place_is_somewhere` holds
+        // the first half by name.
+        let settlements = json(&after, "entities/settlements.json");
+        let waiting: Vec<String> = settlements["parked"].as_array().into_iter().flatten().filter(|p| p["place"].is_object()).map(|p| p["id"].to_string()).collect();
+        assert!(leg == "old" || waiting.is_empty(), "on its own ground every place fits: {waiting:?}");
+        let of_places = |r: &&(String, String)| r.0 == "place";
+        let rows = rows(&format!("{leg}_again"));
+        assert_eq!(sorted(rows.iter().filter(of_places).map(|r| r.1.clone())), sorted(waiting), "{leg}: one row for each place that waits");
+        let rest: Vec<_> = rows.iter().filter(|r| !of_places(r)).cloned().collect();
+        assert_eq!(rest, ["terrain", "removals", "borders"].map(|k| (k.to_string(), String::new())), "{leg}");
     }
-    every_named_place_is_somewhere(&before, &after);
-    assert_eq!((&json(&before, "history/timeline.json")["year"], &json(&after, "history/timeline.json")["year"]), (&Value::from(40), &Value::from(40)));
-    assert_eq!(rows("old_again"), ["terrain", "removals", "borders"].map(|k| (k.to_string(), String::new())));
+}
+
+/// The ids in order, so that two lists of them can be compared whatever order they came in.
+fn sorted(ids: impl IntoIterator<Item = String>) -> Vec<String> {
+    let mut v: Vec<String> = ids.into_iter().collect();
+    v.sort_unstable();
+    v
 }

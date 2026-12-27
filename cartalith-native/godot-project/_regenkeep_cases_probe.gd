@@ -434,7 +434,9 @@ func turndrawn() -> void:
 
 ## Checker's fault F5: a landmass that changes by one cell, or a province with another seat, gets a new number, so what is
 ## filed under the old one opens nothing. The report must not say that the thing is not in this world. It stays in the list,
-## also when the dial goes back (`refactor-r1.5-fx08b-2026-12-22/README.md`, "What a full fix of F5 needs").
+## also when the dial goes back (`refactor-r1.5-fx08b-2026-12-22/README.md`, "What a full fix of F5 needs"). With the
+## refactor's fixes to the ground (`params::R15_FIXES`) a lower peak no longer changes the region's landmass; a higher sea does, and
+## moves towns as well.
 func movednote() -> void:
 	for whole in [false, true]:
 		var g := _whole() if whole else _world()
@@ -445,10 +447,11 @@ func movednote() -> void:
 			_note(g, "province", int(p["id"]))
 		_step("premise: every note opens", _rows(g, "link").is_empty())
 		var peak := float(g.get_params()["peak_m"])
-		_again(g, {"peak_m": peak * 0.98})
+		_again(g, {"peak_m": peak * 0.98} if whole else {"sea_level": 0.44})
 		var kind := "province" if whole else "landmass"
 		var rows := _rows(g, "link").values()
-		_step("a %s changed, and its note is listed" % kind, not rows.is_empty() and rows.all(func(r): return r["reason"] == "the note is kept, but its %s changed or is gone; attach it again" % kind), rows)
+		_step("a %s changed, and its note is listed" % kind, rows.any(func(r): return String(r["reason"]).contains(" its %s changed" % kind)), rows)
+		_step("each note is said to have lost what it was on", rows.all(func(r): return r["reason"] == "the note is kept, but its %s changed or is gone; attach it again" % ("landmass" if String(r["name"]).begins_with("continent") else "province")), rows)
 		_step("none says that this world has no such thing", rows.all(func(r): return not String(r["reason"]).contains("no such")), rows)
 	var t := _world()
 	_vault(t)
@@ -810,9 +813,13 @@ func provinces() -> void:
 			g.civ_territory_commit()
 		else:
 			_again(g)
+		## Another town of the nation may take the seat (it does here with the refactor's fixes to the ground, `params::R15_FIXES`;
+		## without them the province was gone). That is a new province: it gets a number that no note names.
 		var now := _seats(g)
-		_step(how + ": the seat is gone", now.size() == was.size() - 1, [now, was])
-		_step(how + ": every other province keeps its id", now.keys().all(func(id): return was.get(id) == now[id]), [now, was])
+		var gone: int = was.keys()[0]
+		_step(how + ": the seat is gone", not now.values().has(was[gone]) and not now.has(gone), [now, was])
+		_step(how + ": every other province keeps its id", was.keys().all(func(id): return id == gone or now.get(id) == was[id]), [now, was])
+		_step(how + ": a new province has a new id", now.keys().all(func(id): return was.has(id) or id > was.keys().max()), [now, was])
 
 ## Fault 5, a removed faction: it stays removed, and what it would have held is unclaimed.
 func faction() -> void:

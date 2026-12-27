@@ -68,9 +68,9 @@ const LOADED_ON := ["integrate_drainage", "tect.narrow_plate_base_blur"]
 ## `params::defaults`' value of every rule checked, as literals: ON ...
 const APP_ON := ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways", "tect.orogen_relief",
 	"tect.high_ceiling", "passes.glacial", "geology_model", "climate.rain_bspline", "volc.fill_edifice_pits",
-	"volc.morphometry", "volc.kind_dome", "integrate_drainage", "tect.narrow_plate_base_blur"]
-## ... and OFF (the geology processes and their three dependants stay off in the app).
-const APP_OFF := ["geology_processes", "relief_model", "geology_karst", "geology_carve"]
+	"volc.morphometry", "volc.kind_dome", "integrate_drainage", "tect.narrow_plate_base_blur", "geology_karst", "geology_carve"]
+## ... and OFF (karst and the rock-dependent valley width are on without the processes since Ruling IU item 1, 2026-12-05).
+const APP_OFF := ["geology_processes", "relief_model"]
 const SEED := 51203
 
 var app: Node
@@ -84,6 +84,8 @@ var _grid := 160
 var _shots := ""
 var _fail := 0
 var _checks := 0
+## The status hint as the last run left it: Auto-populate writes its own over it a moment later.
+var _hint_after_run := ""
 
 
 func _frames(n: int) -> void:
@@ -135,11 +137,13 @@ func _create() -> void:
 	dlg.seed_input.value = SEED
 	dlg.grid_w_input.value = _grid
 	await _frames(2)
+	bridge._set_dirty(false)   ## Create asks about the unsaved world otherwise, and waits for an answer
 	if dlg._phone_create != null:
 		dlg._phone_create.pressed.emit()
 	else:
 		dlg.get_ok_button().pressed.emit()
 	await bridge.generation_finished
+	_hint_after_run = _hint()
 	await _frames(8)
 
 
@@ -277,8 +281,8 @@ func _ready() -> void:
 	for k in ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways"]:
 		_check(k in bridge.last_new_world_restored, "the bridge reports %s put back (%s)" % [k, str(bridge.last_new_world_restored)])
 	var hint := _hint()
-	_check(hint.contains("made with the current generation rules") and hint.contains("Rough routing") and hint.contains("Lake water balance"),
-		"the status hint names the rules it put back: '%s'" % hint)
+	_check(hint.contains("made with the current generation rules") and hint.contains("Rough routing") and hint.contains(" more differed"),
+		"the status hint names the first of the rules it put back, and how many more: '%s'" % hint)
 
 	_log("-- L2c a heightmap import that fails, over the opened world")
 	_check(await _open_fixture(fixture), "the archive opens for the failing import")
@@ -328,7 +332,7 @@ func _ready() -> void:
 	_expect(APP_OFF, false, "new world")
 	for k in ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways"]:
 		_check(k in bridge.last_new_world_restored, "the bridge reports %s put back (%s)" % [k, str(bridge.last_new_world_restored)])
-	hint = _hint()
+	hint = _hint_after_run
 	_check(hint.contains("made with the current generation rules") and hint.contains("Basin routing"), "the status hint names them: '%s'" % hint)
 
 	_log("-- L5 open it again, untick Lake water balance, Create")

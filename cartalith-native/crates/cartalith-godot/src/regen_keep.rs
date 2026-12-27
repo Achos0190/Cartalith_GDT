@@ -435,6 +435,8 @@ pub(crate) struct PlaceRecord {
     pub network: Option<Network>,
     /// See [`GivenNames`].
     pub given: GivenNames,
+    /// See [`AwayRegions`].
+    pub away: AwayRegions,
     /// The user cleared every road and lane at once, and nothing laid them again since: then another world's are not wanted
     /// either. Set by that button alone; whoever deletes them one by one removed those and no others.
     pub ways_cleared: bool,
@@ -454,6 +456,29 @@ pub(crate) struct GivenNames {
     pub provinces: Vec<(u64, String)>,
     /// The landmass' shape ([`shape`]), the name.
     pub continents: Vec<([usize; 5], String)>,
+}
+
+/// The provinces and landmasses that a note, a map picture, a timeline decision or an imported event names and this world
+/// does not have: each id with what its region is known by. Without it a region that comes back (a dial moved and put back) is
+/// taken for a new one, and the note stays detached from the very province it was written on (2026-12-27; seen since the
+/// ground began to follow the climate, `975861b36`). Saved, so that it also holds over a reopen. Must never name a region
+/// that is in the world.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct AwayRegions {
+    /// The province's id, its seat's settlement id.
+    pub provinces: Vec<(i32, u64)>,
+    /// The landmass' id, its shape ([`shape`]).
+    pub continents: Vec<(i32, [usize; 5])>,
+}
+
+/// The rows of `known` (an id, what its region is known by) that `bound` names and that are not `here`, one an id. The
+/// first row of an id wins, so the outgoing world's own regions come before the ones it was already waiting for.
+fn still_away<T>(known: impl Iterator<Item = (i32, T)>, bound: &BTreeSet<i32>, here: &BTreeSet<i32>) -> Vec<(i32, T)> {
+    let mut rows = BTreeMap::new();
+    for (id, by) in known.filter(|k| bound.contains(&k.0) && !here.contains(&k.0)) {
+        rows.entry(id).or_insert(by);
+    }
+    rows.into_iter().collect()
 }
 
 /// What a landmass is known by: its cell count and bounds. One whose coast moved is another one, for lack of a better key.
@@ -814,11 +839,24 @@ impl OldCiv {
     }
 
     /// The settlement ids that this layer itself names: the towns of the recorded years, the ends of removed roads and
-    /// lanes, and the seats of provinces with a given name. As with a note's town (`BoundIds`), such a place must have its id again when it comes back, edited or not: the
-    /// timeline would otherwise show it as gone and another as new, and a removed road would return with it.
-    pub fn held_ids(&self) -> impl Iterator<Item = u64> + '_ {
+    /// lanes, and the seats of provinces with a given name, or that the user's data names (`bound_provinces`, by id). As with
+    /// a note's town (`BoundIds`), such a place must have its id again when it comes back, edited or not: the timeline would
+    /// otherwise show it as gone and another as new, a removed road would return with it, and a province is known by its
+    /// seat alone.
+    pub fn held_ids<'a>(&'a self, bound_provinces: &'a BTreeSet<i32>) -> impl Iterator<Item = u64> + 'a {
         let ends = self.removed.gone_roads.iter().chain(&self.removed.gone_lanes).flat_map(|r| [r.0, r.1]);
-        ends.chain(recorded_ids(&self.timeline)).chain(self.given.provinces.iter().map(|p| p.0))
+        let seats = self.seats_known().filter(|p| bound_provinces.contains(&p.0)).map(|p| p.1);
+        ends.chain(recorded_ids(&self.timeline)).chain(self.given.provinces.iter().map(|p| p.0)).chain(seats)
+    }
+
+    /// The id and the seat of every province of the outgoing world, then of those it was waiting for ([`AwayRegions`]).
+    fn seats_known(&self) -> impl Iterator<Item = (i32, u64)> + '_ {
+        self.provinces.iter().map(|o| (o.id, o.seat)).chain(self.places.away.provinces.iter().copied())
+    }
+
+    /// The same for landmasses, by shape.
+    fn shapes_known(&self) -> impl Iterator<Item = (i32, [usize; 5])> + '_ {
+        self.continents.iter().map(|o| (o.id, shape(o))).chain(self.places.away.continents.iter().copied())
     }
 
     /// The same, from a layer that stays in use: Auto-populate still needs it to merge from. Copies the recorded years.
@@ -1310,16 +1348,37 @@ fn renumber_provinces(civ: &mut CivData, ids: &BTreeMap<i32, i32>) {
 /// Keeps every province's id through a pass that built `civ`'s provinces again: the one with the same seat as one of
 /// `was` ([`seats`] before the pass) gets its id back, and no other gets an id of `was`. The passes number provinces by
 /// their seat's position, so without this a note on province 3 opens on another one as soon as a city is added, deleted
-/// or changes tier. Changes nothing when the seats are the same ones.
+/// or changes tier. The same for the ids `civ` still waits for ([`AwayRegions`]): their own province gets them back and no
+/// other does. Changes nothing when the seats are the same ones.
 pub(crate) fn keep_province_ids(was: &[OldProvince], civ: &mut CivData) {
-    let rows: Vec<_> = seats(civ).iter().map(|p| (p.id, was.iter().find(|o| o.seat == p.seat).map(|o| o.id))).collect();
-    renumber_provinces(civ, &hold_ids(&rows, &was.iter().map(|o| o.id).collect()));
+    let known: Vec<(i32, u64)> = was.iter().map(|o| (o.id, o.seat)).chain(civ.places.away.provinces.iter().copied()).collect();
+    let rows: Vec<_> = seats(civ).iter().map(|p| (p.id, known.iter().find(|k| k.1 == p.seat).map(|k| k.0))).collect();
+    renumber_provinces(civ, &hold_ids(&rows, &known.iter().map(|k| k.0).collect()));
+    civ.places.away.provinces.retain(|a| !civ.province_list.iter().any(|p| p.id == a.0));
+}
+
+/// The same for landmasses, by shape. One of `was` whose coast the pass moved is known by nothing any more: it keeps the
+/// number the pass gave it, as it always did, unless that number belongs to another landmass that is still the same or away.
+pub(crate) fn keep_landmass_ids(was: &[Continent], civ: &mut CivData) {
+    let here = |s: &[usize; 5]| civ.continents.iter().any(|c| shape(c) == *s);
+    let known: Vec<_> = was.iter().map(|c| (c.id, shape(c))).filter(|k| here(&k.1)).chain(civ.places.away.continents.iter().copied()).collect();
+    let rows: Vec<_> = civ.continents.iter().map(|c| (c.id, known.iter().find(|k| k.1 == shape(c)).map(|k| k.0))).collect();
+    renumber_landmasses(civ, &hold_ids(&rows, &known.iter().map(|k| k.0).collect()));
+    civ.places.away.continents.retain(|a| !civ.continents.iter().any(|c| c.id == a.0));
+}
+
+/// Gives the landmasses of `civ` the ids in `ids` (now, new).
+fn renumber_landmasses(civ: &mut CivData, ids: &BTreeMap<i32, i32>) {
+    for c in &mut civ.continents {
+        c.id = ids.get(&c.id).copied().unwrap_or(c.id);
+    }
 }
 
 /// Carries province and landmass identity across: the ids the user's data names ([`hold_ids`]) and the names. The same
 /// province is the one with the same seat (by `tid`), and keeps its name while the seat keeps its own, because the one
 /// is made from the other; the same landmass is the one with exactly the same cell count and bounds. A landmass whose
-/// coast moved is not guessed at: a note on it is then reported.
+/// coast moved is not guessed at: a note on it is then reported. A named region this world does not have is written down
+/// ([`AwayRegions`]), and the one that comes back after any number of such worlds has its id again.
 pub(crate) fn hold_regions(old: &OldCiv, civ: &mut CivData, bound_provinces: &BTreeSet<i32>, bound_continents: &BTreeSet<i32>) {
     let mut rows = Vec::new();
     for p in &mut civ.province_list {
@@ -1333,7 +1392,7 @@ pub(crate) fn hold_regions(old: &OldCiv, civ: &mut CivData, bound_provinces: &BT
         if let Some((_, name)) = seat.and_then(|s| old.given.provinces.iter().find(|g| g.0 == s.tid)) {
             p.name.clone_from(name);
         }
-        rows.push((p.id, same.map(|o| o.id)));
+        rows.push((p.id, seat.and_then(|s| old.seats_known().find(|k| k.1 == s.tid)).map(|k| k.0)));
     }
     renumber_provinces(civ, &hold_ids(&rows, bound_provinces));
     let mut rows = Vec::new();
@@ -1345,13 +1404,14 @@ pub(crate) fn hold_regions(old: &OldCiv, civ: &mut CivData, bound_provinces: &BT
         if let Some((_, name)) = old.given.continents.iter().find(|g| g.0 == shape(c)) {
             c.name.clone_from(name);
         }
-        rows.push((c.id, same.map(|o| o.id)));
+        rows.push((c.id, old.shapes_known().find(|k| k.1 == shape(c)).map(|k| k.0)));
     }
-    let ids = hold_ids(&rows, bound_continents);
-    for c in &mut civ.continents {
-        c.id = ids.get(&c.id).copied().unwrap_or(c.id);
-    }
+    renumber_landmasses(civ, &hold_ids(&rows, bound_continents));
     civ.places.given.clone_from(&old.given);
+    civ.places.away = AwayRegions {
+        provinces: still_away(old.seats_known(), bound_provinces, &civ.province_list.iter().map(|p| p.id).collect()),
+        continents: still_away(old.shapes_known(), bound_continents, &civ.continents.iter().map(|c| c.id).collect()),
+    };
 }
 
 /// Everything a regenerate of the open world cannot carry: the ground edits of `log`, and, for a civilisation saved

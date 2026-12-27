@@ -1123,7 +1123,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +25: R1.5 SW-2, its four switches' defaults, rows and lists.
     // +8: R1.5 C-4's switch-on, its default, row and lists.
     // +9: R1.5 C-7's, the same.
-    ("params.rs", 2988),
+    // 2988 + 10: R1.5 one seed, `DEVICE_CHOICE`: the GPU choice goes with the rules a new world restarts from.
+    ("params.rs", 2998),
     ("peak_refit_harness.rs", 1089),
     ("poi_bridge.rs", 436),
     // R1.5 shell-small (Ruling LC item 43): the empty namespace struct of a new bridge file; the total stays under its ceiling.
@@ -1140,7 +1141,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +5: R1.5 SW-2, test-only, a saved world's rock column, which the towns read.
     // +5: R1.5 OG-11d (as `label_bridge/lake.rs`).
     // +39: R1.5 OG-11d (as `label_bridge/lake.rs`).
-    ("project_bridge.rs", 10613),
+    // +26: R1.5 one seed, the regions a note waits for, in the settlements document, and their test.
+    ("project_bridge.rs", 10639),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
@@ -1148,10 +1150,12 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): what a same-seed regenerate keeps. Here because its rules read `CivData`, `PlaceExtras`,
     // `FactionRoster` and `SculptEditor`, which are still this crate's; it moves with them (T2-d).
     // 1462 + 2: R1.5 FX-08c (Ruling LC item 40): `Flag::at`, where a waiting settlement stood, so that the list beside the map can show it.
-    ("regen_keep.rs", 1464),
+    // 1464 + 41: R1.5 one seed, `AwayRegions` and the landmasses' ids through a recompute; the ids it keeps are dealt here.
+    ("regen_keep.rs", 1505),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): its unit tests.
     // 758 + 1: R1.5 FX-08c: its check.
-    ("regen_keep_tests.rs", 759),
+    // 759 + 91: R1.5 one seed, their three tests.
+    ("regen_keep_tests.rs", 850),
     // 0 + 329: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
     // +20: R1.5 OG-11d (as `label_bridge/lake.rs`).
     ("regen_turn.rs", 349),

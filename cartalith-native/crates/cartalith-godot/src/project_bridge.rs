@@ -365,6 +365,12 @@ struct SettlementsDoc {
     named_provinces: Vec<(u64, String)>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     named_landmasses: Vec<([usize; 5], String)>,
+    /// The regions a note names and this world does not have ([`regen_keep::AwayRegions`]): `[id, seat]`, and `[id, [cells,
+    /// min x, min y, max x, max y]]`. Omitted when there is none; absent in every archive written before 2026-12-27.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    away_provinces: Vec<(i32, u64)>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    away_landmasses: Vec<(i32, [usize; 5])>,
     /// FX-08a: `"claims"`, `"ways"`, `"places"`: what the user cleared as a whole and nothing made again since.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     cleared: Vec<String>,
@@ -2732,6 +2738,7 @@ fn place_record_from_doc(doc: &SettlementsDoc) -> regen_keep::PlaceRecord {
         seat_order: doc.seat_order.clone(),
         network: doc.network.as_ref().map(regen_keep::Network::from),
         given: regen_keep::GivenNames { provinces: doc.named_provinces.clone(), continents: doc.named_landmasses.clone() },
+        away: regen_keep::AwayRegions { provinces: doc.away_provinces.clone(), continents: doc.away_landmasses.clone() },
         claims_cleared: doc.cleared.iter().any(|c| c == CLEARED_CLAIMS),
         ways_cleared: doc.cleared.iter().any(|c| c == CLEARED_WAYS),
         places_cleared: doc.cleared.iter().any(|c| c == CLEARED_PLACES),
@@ -3119,6 +3126,8 @@ fn civ_documents(civ: &CivData, tools: Option<&crate::civ_tools_bridge::CivTools
         network: civ.places.network.as_ref().map(NetworkDto::from),
         named_provinces: given.provinces,
         named_landmasses: given.continents,
+        away_provinces: civ.places.away.provinces.clone(),
+        away_landmasses: civ.places.away.continents.clone(),
         cleared: [(civ.places.claims_cleared, CLEARED_CLAIMS), (civ.places.ways_cleared, CLEARED_WAYS), (civ.places.places_cleared, CLEARED_PLACES)]
             .into_iter()
             .filter(|c| c.0)
@@ -8233,6 +8242,23 @@ mod tests {
         civ_documents(&civ, None, &mut out);
         let doc: SettlementsDoc = serde_json::from_str(&out[SLOT_SETTLEMENTS]).unwrap();
         assert_eq!(place_record_from_doc(&doc).placed, civ.places.placed);
+    }
+
+    /// Protects: the regions a note waits for come back from the file, so the note also finds its province after a save and a
+    /// reopen in between; and a world that waits for none writes neither member.
+    #[test]
+    fn regions_that_are_away_round_trip() {
+        let mut civ = crate::civ_timeline_tests::empty_civ(Vec::new(), vec![0; 4]);
+        let written = |civ: &CivData| {
+            let mut out = BTreeMap::new();
+            civ_documents(civ, None, &mut out);
+            out.remove(SLOT_SETTLEMENTS).unwrap()
+        };
+        assert!(!written(&civ).contains("away_"));
+        civ.places.away = regen_keep::AwayRegions { provinces: vec![(3, 42)], continents: vec![(1, [900, 2, 3, 40, 50])] };
+        let text = written(&civ);
+        assert!(text.contains("away_provinces") && text.contains("away_landmasses"), "{text}");
+        assert_eq!(place_record_from_doc(&serde_json::from_str(&text).unwrap()).away, civ.places.away);
     }
 
     /// Protects: a recorded year's claims as runs, for faction numbers past a byte too, and a damaged row is cut to the grid.

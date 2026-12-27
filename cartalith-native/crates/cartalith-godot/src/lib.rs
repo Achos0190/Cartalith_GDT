@@ -938,7 +938,6 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
         }
         CivRebuild::Downstream | CivRebuild::Villages => {
             let was_seats = regen_keep::seats(&old);
-            regen_keep::keep_province_ids(&was_seats, &mut fresh);
             // Boundary state with no terrain input: moved across rather
             // than rebuilt, which is the whole difference between this and
             // `generate`.
@@ -955,6 +954,9 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             fresh.places = old.places;
             fresh.places.road_order.clear();
             fresh.places.seat_order.clear();
+            // After the line above: `fresh`'s seats count in its own list, not in the one from before a deletion.
+            regen_keep::keep_province_ids(&was_seats, &mut fresh);
+            regen_keep::keep_landmass_ids(&old.continents, &mut fresh);
             // Laid and computed again, so nothing is removed any more.
             fresh.places.network = Some(regen_keep::Network::of(&fresh.ways, &fresh.sea_routes, &fresh.settlements));
             fresh.places.claims_cleared = false;
@@ -971,7 +973,10 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             // a faction the roster has no row for. `civ_populate`'s own doc
             // states all three consequences.
             regen_keep::shift_ids(&mut fresh, old.next_tid.saturating_sub(1));
-            regen_keep::keep_province_ids(&regen_keep::seats(&old), &mut fresh);
+            let was_seats = regen_keep::seats(&old);
+            fresh.places.away = old.places.away;
+            regen_keep::keep_province_ids(&was_seats, &mut fresh);
+            regen_keep::keep_landmass_ids(&old.continents, &mut fresh);
             let want = fresh.faction_roster.0.len();
             fresh.faction_roster = old.faction_roster;
             // R1: kept with the roster whose `custom:<id>` keys index it.
@@ -7435,7 +7440,8 @@ struct WorldGen {
     /// touch it -- the opened world's values are that world's, not a choice for
     /// the next one, and a choice made before the open still stands -- and a
     /// New World keeps it, so a choice carries to the next world. Cleared by
-    /// `reset_params` only. Session-only, never saved.
+    /// `reset_params` only, which leaves [`params::DEVICE_CHOICE`]. Session-only,
+    /// never saved.
     rules_chosen: Vec<(&'static str, params::Value)>,
     /// `WorldState::gpu_stages_used` from the last generation — which of the
     /// GPU-eligible stages actually ran on GPU (`GPU_LAYER_INTEGRATION_SCOPE.md`
@@ -10116,7 +10122,8 @@ impl WorldGen {
     /// **Gives a new world the current generation rules** (owner Ruling EV,
     /// 2026-11-13): every `params::LOADS_WHEN_ABSENT` rule takes the value
     /// the user chose for it this session ([`Self::rules_chosen`]) or, where
-    /// the user chose nothing, its `params::defaults()` value. So a world
+    /// the user chose nothing, its `params::defaults()` value; so does
+    /// [`params::DEVICE_CHOICE`]. So a world
     /// created after opening an older save (which turns the rules it predates
     /// off) is made by the current rules, while a rule the user turned off by
     /// hand stays off. Returns the keys it changed (empty when the table
@@ -10204,6 +10211,18 @@ impl WorldGen {
         out
     }
 
+    /// Records `on` as the user's choice of the rule `key` for the next new world, whatever the open project holds. For a box of
+    /// the New World form, which shows what Create will use: over a project that has the rule off, unticking it writes the
+    /// project's own value, and [`Self::note_rule_chosen`] takes that for an undo. From `3b080f966` until 2026-12-27 Create
+    /// therefore made the world with the rule on, against the form. Writes no parameter; `false` for a key that is no such rule.
+    #[func]
+    fn choose_new_world_rule(&mut self, key: GString, on: bool) -> bool {
+        let Some(k) = params::new_world_rule_key(&key.to_string()) else { return false };
+        self.rules_chosen.retain(|c| c.0 != k);
+        self.rules_chosen.push((k, params::Value::Bool(on)));
+        true
+    }
+
     /// One civ parameter, written through the same [`params::set`] the
     /// dictionary API uses and marking the same stage — so the four
     /// hand-written civ sugar setters (`set_villages_enabled` and friends,
@@ -10254,8 +10273,12 @@ impl WorldGen {
     fn reset_params(&mut self) {
         self.params = params::defaults();
         // Every rule is the app's again, so no earlier choice is kept over it
-        // (Ruling EV).
-        self.rules_chosen.clear();
+        // (Ruling EV). The device's own choice stays: it is a preference and is on file, so a reset that switched it off
+        // until the next start gave one seed two worlds (2026-12-27).
+        self.rules_chosen.retain(|c| c.0 == params::DEVICE_CHOICE);
+        for &(key, choice) in &self.rules_chosen {
+            params::set(&mut self.params, key, choice);
+        }
         self.mark_param_change(PipelineStage::Hydrology, "reset_params");
         self.mark_param_change(PipelineStage::Climate, "reset_params");
     }

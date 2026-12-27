@@ -514,7 +514,7 @@ fn removed_roads_and_lanes_stay_removed() {
     c.sea_routes.remove(1);
     assert_eq!(removals(&c), 3);
     let old = OldCiv::from(c);
-    assert!(old.held_ids().collect::<HashSet<_>>().is_superset(&HashSet::from([1, 2, 3])));
+    assert!(old.held_ids(&BTreeSet::new()).collect::<HashSet<_>>().is_superset(&HashSet::from([1, 2, 3])));
     assert_eq!(old.way_tids.len(), 3, "a removed road still has its id");
 
     let mut now = laid();
@@ -574,7 +574,7 @@ fn recorded_years_keep_naming_their_towns() {
     old.civ_add_year(100);
     let years = old.timeline.clone();
     let old = OldCiv::from(old);
-    let bound: HashSet<u64> = old.held_ids().collect();
+    let bound: HashSet<u64> = old.held_ids(&BTreeSet::new()).collect();
     let mut away = placed(vec![town(1, "Ard", 10, 10)], 10);
     away.ways.clear();
     attach(&old, &mut away, 5.0, None, &|_| true, &bound, false);
@@ -629,6 +629,99 @@ fn a_given_region_name_waits_for_its_region() {
     // Taken back.
     back.province_list[0].name = "Made".into();
     assert_eq!(GivenNames::in_force(&back), GivenNames::default());
+}
+
+/// A landmass known by `cells` and its first column, for the tests of who gets which id.
+fn mass(id: i32, cells: usize, min_x: usize) -> Continent {
+    Continent { id, name: String::new(), cells, min_x, min_y: 0, max_x: min_x + 9, max_y: 9, cx: 0.0, cy: 0.0, faction: 1 }
+}
+
+/// Protects: a note on a province and on a landmass finds the very same ones again after two worlds without them (a dial
+/// moved, moved further and put back), though every generate numbers from 1; in between nothing else holds their ids. One
+/// nothing names is not remembered. Red without [`AwayRegions`], and without the seat in [`OldCiv::held_ids`].
+#[test]
+fn a_named_region_gets_its_id_back_after_worlds_without_it() {
+    let prov = |id, seat| Province { id, faction: 1, name: String::new(), capital_settlement_index: seat };
+    // Bel holds province 2 and Cor province 3; the note is on 2, and on landmass 1.
+    let home = || {
+        let mut c = placed(generated(), 10);
+        (c.province_list, c.provinces) = (vec![prov(1, 0), prov(2, 1), prov(3, 2)], vec![1, 2, 3, 0]);
+        c.continents = vec![mass(1, 900, 0), mass(2, 90, 40)];
+        c
+    };
+    // Ard alone, and somebody new.
+    let away = || {
+        let mut c = placed(vec![town(1, "Ard", 10, 10), town(2, "Dun", 40, 70)], 10);
+        (c.province_list, c.provinces) = (vec![prov(1, 0), prov(2, 1)], vec![1, 2, 2, 0]);
+        c.continents = vec![mass(1, 800, 0), mass(2, 90, 40)];
+        c
+    };
+    let (note, land) = (BTreeSet::from([2]), BTreeSet::from([1]));
+    let next = |old: CivData, mut c: CivData| {
+        let old = OldCiv::from(old);
+        attach(&old, &mut c, 5.0, None, &|_| true, &old.held_ids(&note).collect(), false);
+        hold_regions(&old, &mut c, &note, &land);
+        c
+    };
+    let mut c = home();
+    for turn in 0..2 {
+        c = next(c, away());
+        assert!(c.province_list.iter().all(|p| p.id != 2) && !c.provinces.contains(&2) && c.continents.iter().all(|m| m.id != 1), "turn {turn}");
+        assert_eq!((&c.places.away.provinces, &c.places.away.continents), (&vec![(2, 2)], &vec![(1, [900, 0, 0, 9, 9])]), "turn {turn}");
+    }
+    let c = next(c, home());
+    let seat = |id| c.province_list.iter().find(|p| p.id == id).map(|p| c.settlements[p.capital_settlement_index].name.as_str());
+    assert_eq!(seat(2), Some("Bel"));
+    assert_eq!(c.provinces[1], 2, "the raster too");
+    assert_eq!(c.continents.iter().find(|m| m.id == 1).map(|m| m.cells), Some(900));
+    assert_eq!(c.places.away, AwayRegions::default(), "nothing is away any more");
+}
+
+/// Protects: a recompute of the open world (Generate roads, Auto-populate, a border redraw) numbers its regions afresh too.
+/// It must not give an id that is away to another region, must give it to its own one, and must leave a landmass that is still
+/// the same its number when a new island is counted before it.
+#[test]
+fn a_recompute_leaves_the_ids_that_are_away_alone() {
+    let prov = |id, seat| Province { id, faction: 1, name: String::new(), capital_settlement_index: seat };
+    let mut c = placed(generated(), 10);
+    c.province_list = vec![prov(1, 0), prov(2, 1), prov(3, 2)];
+    c.provinces = vec![1, 2, 3, 0];
+    c.places.away = AwayRegions { provinces: vec![(1, 77), (3, 2)], continents: vec![(1, [900, 0, 0, 9, 9]), (2, [500, 20, 0, 29, 9])] };
+    // Province 1's own seat (77) is not here; province 3's (Bel, 2) is.
+    keep_province_ids(&[], &mut c);
+    assert_eq!(c.province_list.iter().map(|p| p.id).collect::<Vec<_>>(), vec![4, 3, 5]);
+    assert_eq!(c.provinces, vec![4, 3, 5, 0]);
+    assert_eq!(c.places.away.provinces, vec![(1, 77)]);
+
+    // Landmass 2 is back, 1 is not. `was` had 90 cells at number 5, and one whose coast has moved since at number 6.
+    c.continents = vec![mass(1, 70, 60), mass(2, 90, 40), mass(3, 500, 20)];
+    keep_landmass_ids(&[mass(5, 90, 40), mass(6, 71, 60)], &mut c);
+    assert_eq!(c.continents.iter().map(|m| (m.id, m.cells)).collect::<Vec<_>>(), vec![(6, 70), (5, 90), (2, 500)]);
+    assert_eq!(c.places.away.continents, vec![(1, [900, 0, 0, 9, 9])]);
+}
+
+/// Protects: "Recompute civilisation" and Auto-populate, the two passes that build the open world's whole layer again, both
+/// go through that rule, and the record of what is away survives them for the next regenerate.
+#[test]
+fn recompute_and_auto_populate_keep_what_is_away() {
+    use crate::CivRebuild::{Downstream, Replace};
+    let away = AwayRegions { provinces: vec![(1, 77)], continents: vec![(1, [900, 0, 0, 9, 9])] };
+    // Ard's province is 4 and the landmass 3; both passes number from 1. Auto-populate's Ard is another town, so its province
+    // gets a number nobody had. A town before Ard was deleted since, so the old layer's seats still count in the longer list.
+    for (mode, province) in [(Downstream, 4), (Replace, 5)] {
+        let layer = |id, land, seat| {
+            let mut c = placed(generated(), 10);
+            c.province_list = vec![Province { id, faction: 1, name: String::new(), capital_settlement_index: seat }];
+            (c.provinces, c.continents) = (vec![id; 100], vec![mass(land, 90, 40)]);
+            c
+        };
+        let mut old = layer(4, 3, 1);
+        old.places.seat_order = vec![8, 1, 2, 3];
+        old.places.away = away.clone();
+        let (now, _) = crate::civ_merge(mode, layer(1, 1, 0), old);
+        assert_eq!((now.province_list[0].id, now.provinces[0], now.continents[0].id), (province, province, 3));
+        assert_eq!(now.places.away, away);
+    }
 }
 
 /// Protects: a waiting edit put on the map stands there by hand, survives a world without it, becomes the generated

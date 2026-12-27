@@ -2520,6 +2520,7 @@ func _build_lake_balance(parent: Control) -> void:
 	lake_balance_check = DccWidgets.toggle(parent, "Lake water balance", on,
 		func(v: bool):
 			bridge.param_set("lake_balance", v)
+			bridge.choose_new_world_rule("lake_balance", v)
 			## The box is a session choice now, so the rules notice may lose or gain this row.
 			_refresh_rules_notice(),
 		"On: a lake holds water only where rivers and rain bring more than evaporates, so lakes in dry or hot country shrink or become salt flats. Off: every basin in wet enough land is a full lake. Terrain and rivers do not change, and a saved world keeps its lakes.")

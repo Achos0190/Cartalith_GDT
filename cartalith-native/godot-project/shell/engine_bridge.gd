@@ -904,6 +904,12 @@ func new_world_param(key: String):
 		return param_get(key)
 	return (world_gen.get_new_world_params() as Dictionary).get(key)
 
+## The user's choice of a rule on the New World form, for the next new world (`WorldGen.choose_new_world_rule`). A click there
+## counts also when it is what the open project already has, which `param_set` alone cannot tell from an undo.
+func choose_new_world_rule(key: String, on: bool) -> void:
+	if not generating and _has("choose_new_world_rule"):
+		world_gen.choose_new_world_rule(key, on)
+
 ## Every parameter a **New World would generate with now** (Ruling EV): `WorldGen.get_new_world_params()`,
 ## the live table with the generation rules an opened older save turned off put back to the app's. The
 ## base of the New World preview's request, so the preview draws the world Create will make (verifier
@@ -1253,8 +1259,9 @@ func generate(request: Dictionary, new_world: bool = false) -> void:
 	## budget without asking whether the GPU will be used at all, so with the
 	## toggle off this refused a run that would never have touched the GPU.
 	## `null` (no parameter table on this build) keeps the old always-check.
+	## A new world is asked for its own answer: the open project may have been made on the other path.
 	var vram := {}
-	var gpu_on = param_get("use_gpu")
+	var gpu_on = new_world_param("use_gpu") if new_world or _makes_another_world(request) else param_get("use_gpu")
 	if gpu_on == null or gpu_on == true:
 		vram = gpu_vram_estimate(int(request.get("grid_w", 0)), int(request.get("grid_h", 0)))
 	if String(vram.get("action", "gpu")) == "fail":

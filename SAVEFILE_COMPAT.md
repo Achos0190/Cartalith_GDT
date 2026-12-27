@@ -1498,6 +1498,7 @@ in every older archive; a reader MUST NOT take an absent one for "nothing was ge
 | `network` | `{roads, lanes, gone_roads?, gone_lanes?}`: the ways as the router laid them. A row of `roads` is `[[end, end, ordinal], way id]`; a row of `lanes` is `[[end, end, ordinal], [x, y, x, y, points]]`, the cells of its two ends and its number of points; `gone_roads` and `gone_lanes` hold `[end, end, ordinal]` alone, for ways the user removed that this world would not have anyway. An end is a settlement id, or for a river mouth `2^52 + row * 2^20 + column`. A way in `roads` or `lanes` that is not on the map was removed by the user. |
 | `road_order`, `seat_order` | Settlement ids, only between a deletion and the next recompute: the list that the ends of the roads and the seats of the provinces still count in. |
 | `named_provinces`, `named_landmasses` | The names a rename-all gave: rows `[seat's settlement id, name]` and `[[cells, min x, min y, max x, max y], name]`. |
+| `away_provinces`, `away_landmasses` | The regions that a note, a map picture or a timeline entry names and this world does not have (2026-12-27): rows `[id, seat's settlement id]` and `[id, [cells, min x, min y, max x, max y]]`. A writer MUST NOT give such an id to another region; a region that is known by the same seat or shape gets it back. |
 | `cleared` | Any of `"claims"`, `"ways"`, `"places"`: what the user cleared as a whole. |
 
 **`rock_column`** (boolean, MAY; 2026-12-23): `true` when this civilisation was placed on the world's rock column (§8.4), so its

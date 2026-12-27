@@ -16,6 +16,7 @@ extends SceneTree
 ##   populated.ctl  after `civ_populate_keep` (Auto-populate keeping the edits)
 ##   old_before.ctl / old_again.ctl   the committed populated fixture (a save from before the placement record), opened
 ##                  and re-saved, and the same after a regenerate
+##   plain_before.ctl / plain_again.ctl   the same pair with the R1.5 fixes off, so on the ground the fixture was saved on
 ##   presub_*.ctl, legacy_*.ctl   the same pair for the two older fixtures, which open without their hydrology (`--presub`,
 ##                  `--legacy`): a regenerate is the only way they get it, so it must not cost their data
 ## and `rows.json`: `regenerate_unfitted()` after each run, for the gate.
@@ -29,6 +30,11 @@ extends SceneTree
 ##       --out <dir> --vault <empty dir> --pack <reference_pack.zip> --old <populated_2026-12-21.ctl> \
 ##       --presub <project_pre_substrate_2026-09-24.zip> --legacy <legacy_records_seed24601.zip>
 ## Exit: 0 every step held, 1 a step was refused, 2 bad arguments.
+
+## `params::R15_FIXES`: the fixes that are on in every world, saved ones too, and so move an old project's ground at its next
+## regenerate. One missing here turns the gate's `plain_again` leg red.
+const R15_FIXES := ["gen.causal_tail", "crater.own_age", "volc.age_weathering", "gen.seam_fit", "gen.largest_sea_open", "gen.geology_cover",
+	"gen.rebound_lifts_beds", "gen.collapse_below_sea", "civ.rock_column", "gen.relief_reads_rock", "volc.young_after_ice"]
 
 ## The world: seed, width in km, grid. Small enough to generate in a second or two, large enough for some forty towns.
 const SEED := 24601
@@ -82,7 +88,9 @@ func _init() -> void:
 	zip.close_file()
 	zip.close()
 	var r := WorldGen.new()
-	_step("reopen again.ctl", bool(r.project_open(future).get("ok", false)))
+	var re: Dictionary = r.project_open(future)
+	_step("reopen again.ctl", bool(re.get("ok", false)))
+	_step("a town frozen by today's rules gives no warning on open", not _warns_of_towns(re), re.get("warnings", []))
 	_regenerate(r, "reopened", out)
 
 	# Another climate moves the water, the suitability and so the places; then the dial goes back.
@@ -100,14 +108,25 @@ func _init() -> void:
 	var o := WorldGen.new()
 	var opened: Dictionary = o.project_open(old)
 	_step("open the old fixture", bool(opened.get("ok", false)), opened.get("error", ""))
-	var warned := false
-	for w in opened.get("warnings", []):
-		warned = warned or String(w).contains("frozen town")
-	_step("no false frozen-town warning on open", not warned, opened.get("warnings", []))
+	# Its town was frozen by rules version 30. From version 31 on the warning is true, so what is asked is that it is there
+	# exactly then (until 2026-12-27 this step asked for no warning, and went red with the next rules version).
+	var older := _town_rules(old) != _town_rules(future)
+	_step("the old fixture's frozen town is called older exactly when it is", _town_rules(old) == 30 and _warns_of_towns(opened) == older, opened.get("warnings", []))
 	# A year nobody recorded, so that no year's claims are held and only the cursor itself can carry it across.
 	o.civ_goto_year(40)
 	_save(o, out.path_join("old_before.ctl"))
 	_regenerate(o, "old_again", out)
+	# The same without the R1.5 fixes: the ground is then the one the fixture was saved on, so every place must fit.
+	var p := WorldGen.new()
+	_step("open the old fixture again", bool(p.project_open(old).get("ok", false)))
+	var off := {}
+	for k in R15_FIXES:
+		off[k] = false
+	p.set_params(off)
+	_step("its ground's fixes are off", R15_FIXES.all(func(k: String) -> bool: return p.get_params()[k] == false))
+	p.civ_goto_year(40)
+	_save(p, out.path_join("plain_before.ctl"))
+	_regenerate(p, "plain_again", out)
 	for leg in ["presub", "legacy"]:
 		var e := WorldGen.new()
 		_step("open the %s fixture" % leg, bool(e.project_open(_arg(args, "--" + leg)).get("ok", false)))
@@ -119,6 +138,20 @@ func _init() -> void:
 	f.close()
 	print("regenkeep probe: ", "PASS" if _fails == 0 else "%d FAILURE(S)" % _fails)
 	quit(1 if _fails > 0 else 0)
+
+## Whether an open's report says that a frozen town was drawn by older rules.
+func _warns_of_towns(opened: Dictionary) -> bool:
+	return Array(opened.get("warnings", [])).any(func(w: Variant) -> bool: return String(w).contains("frozen town"))
+
+## The rules version the first frozen town of the project at `path` was laid out by; -1 when there is none to read.
+func _town_rules(path: String) -> int:
+	var z := ZIPReader.new()
+	if z.open(path) != OK:
+		return -1
+	var doc: Variant = JSON.parse_string(z.read_file("entities/town_layouts.json").get_string_from_utf8())
+	z.close()
+	var towns: Array = doc.get("towns", []) if doc is Dictionary else []
+	return int(towns[0]["recipe"]["rules_version"]) if not towns.is_empty() else -1
 
 ## Saves the way the shell's Save does: the engine-built caller documents beside the engine's own.
 func _save(g: WorldGen, path: String) -> void:
