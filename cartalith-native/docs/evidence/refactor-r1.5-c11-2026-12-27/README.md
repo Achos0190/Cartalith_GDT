@@ -61,7 +61,7 @@ A strict 1 to 1 conversion was not taken: it would lower every volcano of every 
 | Stratocone | 4 900 m | Kilimanjaro over its plateau; most 2 000 to 2 500 m | 271 of 401 > 0 | 51.4 > 4.9 km |
 | Shield | 10 200 m | Mauna Kea from the sea floor (USGS) | 16 of 156 > 0 | 55.4 > 10.2 km |
 
-**The bar is met on every world**, but for up to 14 m where the sea level guessed at planning is not the final one. Middle heights: scoria 1 425 > 547 m, stratocone 6 605 > 3 306, shield 3 731 > 1 654.
+**Each volcano by itself meets the bar on every world**, but for up to 14 m where the sea level guessed at planning is not the final one. (Corrected: where cones overlapped they still added up, to 14.7 km above the ring round the foot on world 5510; `refactor-r1.5-volcano-groups-2026-12-27/`.) Middle heights: scoria 1 425 > 547 m, stratocone 6 605 > 3 306, shield 3 731 > 1 654.
 
 **What follows the cone** (`measure/height_rows.txt`): crater and caldera depth, the resurgent dome, the wear of the years, the thickness of volcanic rock and a scoria cone's width are shares of the height, and follow. The radius of stratocones and shields stays, so they become gentler. Lava runs on the finished ground. There is no ash in the model. Domes, maars and the supervolcano have their own sizes; a maar or a dome comes or goes on 8 worlds, because its place depends on water or ground. No draw moves.
 

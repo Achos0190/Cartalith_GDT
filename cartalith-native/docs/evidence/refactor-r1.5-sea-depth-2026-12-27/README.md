@@ -49,7 +49,7 @@ It is one smooth, rising curve: no land cell moves, no cell changes sides, the o
 | the 15 "volcanic" worlds, 598 volcanoes | 186 | 67 | **222** |
 | 7106 / 9103 / 9108 / 9604 | 18 / 21 / 2 / 9 | 1 / 0 / 0 / 1 | 18 / 28 / 8 / 22 |
 
-More than today, with volcanoes of real size (`measure/islands.txt`, by kind). No volcano is over its limit: a stratocone has 4.9 km at most and a shield 10.2, **counted from the settled floor**, because the floor is settled before they are stamped (test `volcanoes_rise_from_the_settled_floor`). About half of all volcanoes stay seamounts, as on Earth. Islands of any sort on the 42 worlds: 840 > 794 > 853.
+More than today, with volcanoes of real size (`measure/islands.txt`, by kind). No volcano is over its limit **by itself**: a stratocone has 4.9 km at most and a shield 10.2, **counted from the settled floor**, because the floor is settled before they are stamped (test `volcanoes_rise_from_the_settled_floor`). *(Corrected: overlapping cones added up, and groups stood up to 14.7 km above the ring round their foot, on world 5510. `refactor-r1.5-volcano-groups-2026-12-27/` limits the groups too.)* About half of all volcanoes stay seamounts, as on Earth. Islands of any sort on the 42 worlds: 840 > 794 > 853.
 
 **A planet keeps fewer:** 9609 5 > 1 > 1, 9610 18 > 12 > 12. Their floor was right already; there it is the limit alone that lowers them.
 

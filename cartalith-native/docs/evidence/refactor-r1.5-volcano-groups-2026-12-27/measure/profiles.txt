@@ -1,0 +1,9 @@
+9601 before: highest 2819 m at 4.0 km, lowest -2131, largest step between two cells 555 m
+9601 today: highest 10829 m at 0.0 km, lowest -3699, largest step between two cells 982 m
+9601 sum: highest 7426 m at 0.9 km, lowest -1059, largest step between two cells 542 m
+9601 pile: highest 6038 m at 1.5 km, lowest -1059, largest step between two cells 547 m
+9104 before: highest 1936 m at 3.4 km, lowest -4316, largest step between two cells 685 m
+9104 today: highest 11026 m at -2.2 km, lowest -17227, largest step between two cells 2675 m
+9104 sum: highest 6796 m at -2.2 km, lowest -4316, largest step between two cells 757 m
+9104 pile: highest 4961 m at 2.2 km, lowest -4316, largest step between two cells 756 m
+written ../sheets/profiles.png (1500, 1180)
