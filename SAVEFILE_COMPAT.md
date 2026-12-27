@@ -728,7 +728,7 @@ the grid every raster is measured against.
 | `world.seed` | integer | MUST | The generation seed. Range: §14.1. |
 | `world.origin` | string | MAY | **How the height field was produced**, and the one member here that is not a generation input. `"gen"` — produced by the generator from the tuple above; `"import"` — inverted from an imported image, so the tuple does *not* determine it; `"region"` — resampled out of another world's marquee, inheriting that world's `seed`. Other values are permitted and §14.3 governs them: an unrecognised origin is carried, not folded into a known one. **Absent is not `"gen"`** — see the reader table below. |
 | `substrate` | object | MAY | Top level, not under `world`. Describes the world-substrate rasters (§8.3) and is what says the set is complete. Written only with them; absent in every archive written before 2026-09-24. |
-| `world.name` | string | MAY | The world's own generated display name (`cartalith_civ::naming::world_name`, seeded from `world.seed` — deterministic, but **carries no parity contract**: this concept does not exist in the reference HTML at all, unlike every other member in this table). A writer with none MUST omit the member rather than invent one — the same discipline `world.origin` already follows. Closes `OUTSTANDING_WORK.md`'s "File ▸ Recent worlds leaves show a filename where the canvas shows the world" row (name half; the seed half closed earlier, 2026-09-13). |
+| `world.name` | string | MAY | The world's display name: the generated one, or one the user typed (§13.1 `cartalith.world_name_typed`). The generated one is (`cartalith_civ::naming::world_name`, seeded from `world.seed` — deterministic, but **carries no parity contract**: this concept does not exist in the reference HTML at all, unlike every other member in this table). A writer with none MUST omit the member rather than invent one — the same discipline `world.origin` already follows. Closes `OUTSTANDING_WORK.md`'s "File ▸ Recent worlds leaves show a filename where the canvas shows the world" row (name half; the seed half closed earlier, 2026-09-13). |
 
 **What a reader does when a MUST member is missing or mistyped.** Each MUST
 above binds the *writer* unconditionally; the reader's obligation differs per
@@ -1510,6 +1510,9 @@ in every older archive; a reader MUST NOT take an absent one for "nothing was ge
 | `network` | `{roads, lanes, gone_roads?, gone_lanes?}`: the ways as the router laid them. A row of `roads` is `[[end, end, ordinal], way id]`; a row of `lanes` is `[[end, end, ordinal], [x, y, x, y, points]]`, the cells of its two ends and its number of points; `gone_roads` and `gone_lanes` hold `[end, end, ordinal]` alone, for ways the user removed that this world would not have anyway. An end is a settlement id, or for a river mouth `2^52 + row * 2^20 + column`. A way in `roads` or `lanes` that is not on the map was removed by the user. |
 | `road_order`, `seat_order` | Settlement ids, only between a deletion and the next recompute: the list that the ends of the roads and the seats of the provinces still count in. |
 | `named_provinces`, `named_landmasses` | The names a rename-all gave: rows `[seat's settlement id, name]` and `[[cells, min x, min y, max x, max y], name]`. |
+| `away_provinces`, `away_landmasses` | The regions that a note, a map picture or a timeline entry names and this world does not have (2026-12-27): rows `[id, seat's settlement id]` and `[id, [cells, min x, min y, max x, max y]]`. A writer MUST NOT give such an id to another region; a region that is known by the same seat or shape gets it back. |
+| `earlier` | Rows as in `generated`'s places, several an id: where a settlement that carries an edit, or that a note, a conflict, a frozen town, a journey or the like names, has stood before, left out for one that has stood in one place (2026-12-27). A writer MUST NOT give its id to a place that is not the same as every one of them and as the last: the same cell, or the same generated name within the planner's stop radius. |
+| `journeys_wait` | The ends of saved journeys whose settlement this world does not have (2026-12-27): rows `[journey id, true for its last point, settlement id]`. Another settlement may stand on that point; the journey does not go to it. |
 | `cleared` | Any of `"claims"`, `"ways"`, `"places"`: what the user cleared as a whole. |
 
 **`rock_column`** (boolean, MAY; 2026-12-23): `true` when this civilisation was placed on the world's rock column (§8.4), so its
@@ -2673,6 +2676,13 @@ A reader MUST read whichever view it understands and MUST preserve the other
 verbatim on write-back (§6.2). A reader that understands neither MUST still
 open the archive: `project.json` alone carries everything needed to *display* a
 world, and `params.json` is only needed to *regenerate* one.
+
+**`cartalith.world_name_typed`** (boolean, MAY; added 2026-12-27) says that
+`project.json`'s `world.name` (§7) was typed by the user. A writer sets it to
+`true` then and omits it otherwise. A reader that offers to rename generated
+names MUST leave a typed world name alone; absent or anything but `true` means
+the name may be a generated one. The flat layout carries it at
+`state.cartalith.world_name_typed`.
 
 **`params.json` does not repeat the grid.** `GW`, `GH`, `sea_level`,
 `map_width_km`, `wrap_x` and `seed` live in `project.json` and only there. The

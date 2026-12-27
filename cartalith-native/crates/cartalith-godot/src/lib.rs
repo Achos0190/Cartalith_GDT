@@ -956,7 +956,6 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
         }
         CivRebuild::Downstream | CivRebuild::Villages => {
             let was_seats = regen_keep::seats(&old);
-            regen_keep::keep_province_ids(&was_seats, &mut fresh);
             // Boundary state with no terrain input: moved across rather
             // than rebuilt, which is the whole difference between this and
             // `generate`.
@@ -973,6 +972,9 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             fresh.places = old.places;
             fresh.places.road_order.clear();
             fresh.places.seat_order.clear();
+            // After the line above: `fresh`'s seats count in its own list, not in the one from before a deletion.
+            regen_keep::keep_province_ids(&was_seats, &mut fresh);
+            regen_keep::keep_landmass_ids(&old.continents, &mut fresh);
             // Laid and computed again, so nothing is removed any more.
             fresh.places.network = Some(regen_keep::Network::of(&fresh.ways, &fresh.sea_routes, &fresh.settlements));
             fresh.places.claims_cleared = false;
@@ -989,7 +991,10 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             // a faction the roster has no row for. `civ_populate`'s own doc
             // states all three consequences.
             regen_keep::shift_ids(&mut fresh, old.next_tid.saturating_sub(1));
-            regen_keep::keep_province_ids(&regen_keep::seats(&old), &mut fresh);
+            let was_seats = regen_keep::seats(&old);
+            fresh.places.away = old.places.away;
+            regen_keep::keep_province_ids(&was_seats, &mut fresh);
+            regen_keep::keep_landmass_ids(&old.continents, &mut fresh);
             let want = fresh.faction_roster.0.len();
             fresh.faction_roster = old.faction_roster;
             // R1: kept with the roster whose `custom:<id>` keys index it.
@@ -1002,6 +1007,8 @@ fn civ_merge(mode: CivRebuild, mut fresh: CivData, mut old: CivData) -> (CivData
             fresh.places.factions = old.places.factions;
             fresh.places.faction_set = old.places.faction_set;
             fresh.places.parked = old.places.parked;
+            fresh.places.earlier = old.places.earlier;
+            fresh.places.awaited = old.places.awaited;
             (fresh, true)
         }
     }
@@ -7489,7 +7496,8 @@ struct WorldGen {
     /// touch it -- the opened world's values are that world's, not a choice for
     /// the next one, and a choice made before the open still stands -- and a
     /// New World keeps it, so a choice carries to the next world. Cleared by
-    /// `reset_params` only. Session-only, never saved.
+    /// `reset_params` only, which leaves [`params::DEVICE_CHOICE`]. Session-only,
+    /// never saved.
     rules_chosen: Vec<(&'static str, params::Value)>,
     /// `WorldState::gpu_stages_used` from the last generation — which of the
     /// GPU-eligible stages actually ran on GPU (`GPU_LAYER_INTEGRATION_SCOPE.md`
@@ -8441,8 +8449,8 @@ struct WorldGen {
     /// [`absorb`]: WorldGen::absorb
     /// [`world_key`]: WorldGen::world_key
     world_origin: Option<String>,
-    /// The current world's own generated display name --
-    /// `OUTSTANDING_WORK.md`'s "`File > Recent worlds` leaves show a
+    /// The current world's display name, generated or typed by the user
+    /// ([`Self::world_name_typed`]) -- `OUTSTANDING_WORK.md`'s "`File > Recent worlds` leaves show a
     /// filename where the canvas shows the world" row, name half.
     ///
     /// **Generated once, from the seed, by [`absorb`]** (`cartalith_civ::
@@ -8466,6 +8474,13 @@ struct WorldGen {
     /// [`world_origin`]: WorldGen::world_origin
     /// [`get_world_name`]: WorldGen::get_world_name
     world_name: Option<String>,
+    /// Whether [`world_name`] was typed by the user (`set_world_name`, `name_style_bridge.rs`) rather than
+    /// generated from the seed. Rename all must never replace a typed one. Saved beside the settings
+    /// (`cartalith_io::WORLD_NAME_TYPED_KEY`); a same-seed regenerate and a region of this world keep it, a new world or an
+    /// import clears it.
+    ///
+    /// [`world_name`]: WorldGen::world_name
+    world_name_typed: bool,
     /// Whether the current `WorldSource::Loaded` world was read from a **flat
     /// legacy `.zip`** (`cartalith_io::ProjectData::legacy` was `Some`) rather
     /// than from a tree project saved without its substrate. Set by
@@ -8799,6 +8814,7 @@ impl IRefCounted for WorldGen {
             // by `absorb()` once a real seed exists, and before that there
             // is no seed to derive one from.
             world_name: None,
+            world_name_typed: false,
             loaded_legacy_zip: false,
             urban_rules: None,
             stretch_choices: std::cell::RefCell::new(std::collections::HashMap::new()),
@@ -9618,6 +9634,7 @@ impl WorldGen {
         // import's `seed` is the caller's own argument, so two imports at
         // the same seed name the same, exactly as two generates do.
         self.world_name = Some(cartalith_civ::naming::world_name(seed as u32));
+        self.world_name_typed = false;
         // SP-2 (Ruling AO): saved journeys are re-snapped onto this world
         // rather than dropped with the rest of the tool state. Last, because
         // routing reads `self.source`, which is only set a few lines up --
@@ -10180,7 +10197,8 @@ impl WorldGen {
     /// **Gives a new world the current generation rules** (owner Ruling EV,
     /// 2026-11-13): every `params::LOADS_WHEN_ABSENT` rule takes the value
     /// the user chose for it this session ([`Self::rules_chosen`]) or, where
-    /// the user chose nothing, its `params::defaults()` value. So a world
+    /// the user chose nothing, its `params::defaults()` value; so does
+    /// [`params::DEVICE_CHOICE`]. So a world
     /// created after opening an older save (which turns the rules it predates
     /// off) is made by the current rules, while a rule the user turned off by
     /// hand stays off. Returns the keys it changed (empty when the table
@@ -10268,6 +10286,18 @@ impl WorldGen {
         out
     }
 
+    /// Records `on` as the user's choice of the rule `key` for the next new world, whatever the open project holds. For a box of
+    /// the New World form, which shows what Create will use: over a project that has the rule off, unticking it writes the
+    /// project's own value, and [`Self::note_rule_chosen`] takes that for an undo. From `3b080f966` until 2026-12-27 Create
+    /// therefore made the world with the rule on, against the form. Writes no parameter; `false` for a key that is no such rule.
+    #[func]
+    fn choose_new_world_rule(&mut self, key: GString, on: bool) -> bool {
+        let Some(k) = params::new_world_rule_key(&key.to_string()) else { return false };
+        self.rules_chosen.retain(|c| c.0 != k);
+        self.rules_chosen.push((k, params::Value::Bool(on)));
+        true
+    }
+
     /// One civ parameter, written through the same [`params::set`] the
     /// dictionary API uses and marking the same stage — so the four
     /// hand-written civ sugar setters (`set_villages_enabled` and friends,
@@ -10318,8 +10348,12 @@ impl WorldGen {
     fn reset_params(&mut self) {
         self.params = params::defaults();
         // Every rule is the app's again, so no earlier choice is kept over it
-        // (Ruling EV).
-        self.rules_chosen.clear();
+        // (Ruling EV). The device's own choice stays: it is a preference and is on file, so a reset that switched it off
+        // until the next start gave one seed two worlds (2026-12-27).
+        self.rules_chosen.retain(|c| c.0 == params::DEVICE_CHOICE);
+        for &(key, choice) in &self.rules_chosen {
+            params::set(&mut self.params, key, choice);
+        }
         self.mark_param_change(PipelineStage::Hydrology, "reset_params");
         self.mark_param_change(PipelineStage::Climate, "reset_params");
     }
@@ -10688,7 +10722,7 @@ impl WorldGen {
         self.seed
     }
 
-    /// The current world's own generated display name, or an empty string
+    /// The current world's display name (generated, or typed: `set_world_name`), or an empty string
     /// before the first world exists or for a world loaded from an archive
     /// written before `project.json`'s `world.name` existed (`world_name`'s
     /// own doc). `set_status("top_world", ...)` and the Recent-worlds/
@@ -12344,6 +12378,7 @@ impl WorldGen {
         // fresh world. A save written before `world.name` existed leaves
         // this `None`, exactly as `world_origin` above does for `origin`.
         self.world_name = save.params.name.clone();
+        self.world_name_typed = cartalith_io::read_name_typed(&save.state);
         // FX-08a: the opened world's own log comes with its sculpt document (`project_open`).
         self.height_log = Default::default();
         self.turned_civ = None;
@@ -12443,6 +12478,7 @@ impl WorldGen {
         let params = self.save_params();
         let mut state = params::save_state(&self.params);
         self.rules_age.write(&self.params, &mut state[params::NATIVE_PARAMS_KEY]);
+        cartalith_io::write_name_typed(&mut state[params::NATIVE_PARAMS_KEY], self.world_name_typed);
 
         let mut buf: Vec<u8> = Vec::new();
         if let Err(e) =

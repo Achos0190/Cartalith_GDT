@@ -1,0 +1,42 @@
+ok   colon        stored='Realm: The Second' yaml='=' reopened=True
+ok   hash         stored='Eldra #2' yaml='=' reopened=True
+ok   hashfirst    stored='# Eldra' yaml='=' reopened=True
+ok   dq           stored='The "Old" World' yaml='=' reopened=True
+ok   sq           stored="'Eldra'" yaml='=' reopened=True
+ok   backslash    stored='C:\\new\\temp \\n \\u0041' yaml='=' reopened=True
+ok   trail_bs     stored='Eldra\\' yaml='=' reopened=True
+ok   brackets     stored='[[Eldra]]' yaml='=' reopened=True
+ok   brace        stored='{a: b}' yaml='=' reopened=True
+ok   amp          stored='&anchor *alias' yaml='=' reopened=True
+ok   pipe         stored='| block' yaml='=' reopened=True
+ok   dashes       stored='--- ...' yaml='=' reopened=True
+ok   bang         stored='!tag Eldra' yaml='=' reopened=True
+ok   percent      stored='%TAG' yaml='=' reopened=True
+ok   at           stored='@Eldra`' yaml='=' reopened=True
+ok   null         stored='null' yaml='=' reopened=True
+ok   bool         stored='yes' yaml='=' reopened=True
+ok   num          stored='0x1F' yaml='=' reopened=True
+ok   u2028        stored='El dra' yaml='=' reopened=True
+ok   u2029        stored='El dra' yaml='=' reopened=True
+ok   nel          stored='El dra' yaml='=' reopened=True
+ok   crlf         stored='El  dra' yaml='=' reopened=True
+ok   tab          stored='El dra' yaml='=' reopened=True
+refused zwsp         kept-old=True
+refused zwj_only     kept-old=True
+refused bom          kept-old=True
+refused braille      kept-old=True
+refused nbsp         kept-old=True
+refused rlo          kept-old=True
+refused softhyphen   kept-old=True
+refused cgj          kept-old=True
+refused tagchar      kept-old=True
+refused mvs          kept-old=True
+BAD  nonchar      stored='El\ufffedra' yaml='PARSE ERROR unacceptable character #xfffe: special characters are not allowed' reopened=True
+ok   annot        stored='\ufff9\ufffb' yaml='=' reopened=True
+ok   family       stored='\U0001f468\u200d\U0001f469\u200d\U0001f467' yaml='=' reopened=True
+ok   family_in    stored='Eldra \U0001f3f3\ufe0f\u200d\U0001f308' yaml='=' reopened=True
+ok   devanagari   stored='\u0915\u094d\u200d\u0937' yaml='=' reopened=True
+ok   zwnj_persian stored='\u0645\u06cc\u200c\u0631' yaml='=' reopened=True
+ok   len48        stored='Abcdefgh Ijklmnop Qrstuvwx Yzabcdef Ghijklmn Opq' yaml='=' reopened=True
+refused len49        kept-old=True
+bad 1

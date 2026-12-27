@@ -66,7 +66,7 @@ pub(crate) struct KeptUser {
     snapshots: std::collections::BTreeMap<String, String>,
     foreign: std::collections::BTreeMap<String, Vec<u8>>,
     world_art: std::collections::BTreeMap<String, Vec<u8>>,
-    world_name: Option<String>,
+    world_name: (Option<String>, bool), // and whether the user typed it
     civ: Option<OldCiv>,
     /// [`rk::ground_hash`] of the outgoing height field.
     ground: u64,
@@ -264,7 +264,7 @@ impl WorldGen {
             snapshots: std::mem::take(&mut store.snapshots),
             foreign: std::mem::take(&mut self.carried_foreign),
             world_art: std::mem::take(&mut self.world_art),
-            world_name: self.world_name.clone(),
+            world_name: (self.world_name.clone(), self.world_name_typed),
             civ: self.civ.take().or_else(|| self.turned_civ.take()).map(OldCiv::from),
             ground,
             on_land,
@@ -279,7 +279,9 @@ impl WorldGen {
         let sea = self.sea_level;
         // The user's data by the id it names, gathered before anything is numbered.
         let mut bound = Named { links: &k.links, snapshots: &k.snapshots, decisions: &k.decisions, conflicts: &k.conflicts, towns: &k.towns, events: &k.events.events }.bound();
-        bound.settlements.extend(k.civ.iter().flat_map(OldCiv::held_ids));
+        bound.settlements.extend(k.civ.iter().flat_map(|c| c.held_ids(&bound.provinces)));
+        let ends = k.civ.as_ref().map(|c| journey_ends(k.infra.as_ref(), c, p.gw, p.world)).unwrap_or_default();
+        bound.settlements.extend(ends.iter().map(|e| e.2));
 
         // Which hand-placed settlements can stand, asked of the generated ground first: a place on ground the user then
         // sculpted or flooded stood there before, too.
@@ -329,6 +331,7 @@ impl WorldGen {
             }
         };
         self.regen_apply_civ(old, roster, p, &stands, &bound, stamps > 0 || lakes, turn);
+        self.note_awaited(ends);
         let (journeys, flags) = self.regen_lay_journeys(k, same_ground);
         Applied { journeys, flags, same_ground, ..Default::default() }
     }
@@ -403,7 +406,8 @@ impl WorldGen {
         self.carried_foreign = std::mem::take(&mut k.foreign);
         self.world_art = std::mem::take(&mut k.world_art);
         // The same seed names the same world, so a name that differs was given by the user.
-        self.world_name = k.world_name.take().or_else(|| self.world_name.take());
+        self.world_name = k.world_name.0.take().or_else(|| self.world_name.take());
+        self.world_name_typed = k.world_name.1;
 
         // An undo that would write the released world's values into this one.
         self.name_styles.undo = None;
@@ -481,6 +485,30 @@ impl WorldGen {
         rk::hold_regions(old, civ, &bound.provinces, &bound.continents);
     }
 
+    /// The ids that the user's data names now, in the open world. Empty of it during a regenerate, which holds that data apart
+    /// ([`KeptUser`]).
+    fn bound_now(&self) -> BoundIds {
+        let store = &self.vault.store;
+        Named { links: &store.links, snapshots: &store.snapshots, decisions: &store.timelines, conflicts: &self.conflicts, towns: &self.town_layouts, events: &self.vault.events.events }.bound()
+    }
+
+    /// The regions off the map that something names, for the save. A pass over the open world writes down every region it
+    /// takes off; nothing can come to name one that is not on the map, so the others need no record, and a regenerate drops
+    /// them too: with them in the file, one that changes nothing would change the save.
+    pub(crate) fn named_regions_away(&self, civ: &crate::CivData) -> rk::AwayRegions {
+        let (bound, mut away) = (self.bound_now(), civ.places.away.clone());
+        away.provinces.retain(|p| bound.provinces.contains(&p.0));
+        away.continents.retain(|c| bound.continents.contains(&c.0));
+        away
+    }
+
+    /// Records which of the journeys' `ends` have no settlement in the world just made ([`rk::PlaceRecord::awaited`]).
+    fn note_awaited(&mut self, mut ends: Vec<rk::JourneyEnd>) {
+        let Some(civ) = self.civ.as_mut() else { return };
+        ends.retain(|e| !civ.settlements.iter().any(|s| s.tid == e.2));
+        civ.places.awaited = ends;
+    }
+
     /// The row that says a belief simulation (`had`) was not carried, when it was not.
     fn belief_lost(&self, had: bool) -> Option<Flag> {
         (had && self.civ.as_ref().is_none_or(|c| c.belief.is_empty())).then(|| Flag {
@@ -506,9 +534,10 @@ impl WorldGen {
             }
         };
         self.conflicts = conflicts;
-        let store = &self.vault.store;
-        let mut bound = Named { links: &store.links, snapshots: &store.snapshots, decisions: &store.timelines, conflicts: &self.conflicts, towns: &self.town_layouts, events: &self.vault.events.events }.bound();
-        bound.settlements.extend(old.held_ids());
+        let mut bound = self.bound_now();
+        bound.settlements.extend(old.held_ids(&bound.provinces));
+        let ends = journey_ends(self.infra.as_ref(), &old, self.gw.max(0) as usize, self.world);
+        bound.settlements.extend(ends.iter().map(|e| e.2));
         // That pass has merged the painted borders in; the restore does it itself, over the computed claims.
         if let (Some(civ), Some(t)) = (self.civ.as_mut(), self.civ_tools.as_ref()) {
             civ.territory.clone_from(&t.territory_base);
@@ -520,6 +549,7 @@ impl WorldGen {
         let had_belief = !old.belief.0.is_empty();
         let roster = Some(rk::merge_roster(&old.roster, &old.places, &self.seeded_roster(&p)));
         self.regen_apply_civ(&old, roster, &p, &stands, &bound, false, None);
+        self.note_awaited(ends);
         if let Some(civ) = self.civ.as_mut() {
             civ.timeline = old.timeline;
             if civ.settlements == old.settlements {
@@ -546,22 +576,33 @@ impl WorldGen {
         infra.ways.clone_from(&kept.ways);
         infra.journeys.clear();
         infra.resnap_report.clear();
-        let old_places = k.civ.as_ref().map_or(&[][..], |c| &c.settlements);
+        let Some(civ) = self.civ.as_ref() else { return (kept.journeys.clone(), Vec::new()) };
         // Ruling AO's key is the id and the name, because a generate re-numbers. Here the ids agree, so the id alone
         // says it is the same place: the old list is given today's names.
-        let now = self.civ.as_ref().map_or(&[][..], |c| &c.settlements);
-        let named: Vec<NamedSettlement> = old_places
-            .iter()
-            .map(|s| NamedSettlement { name: now.iter().find(|n| n.tid == s.tid).map_or(&s.name, |n| &n.name).clone(), ..s.clone() })
-            .collect();
-        let again: Vec<_> = kept.journeys.iter().filter(|j| self.civ.is_some() && !same_ground && !self.route_holds(j, old_places)).cloned().collect();
-        if again.is_empty() {
-            return (kept.journeys.clone(), Vec::new());
+        let today = |s: NamedSettlement| NamedSettlement { name: civ.settlements.iter().find(|n| n.tid == s.tid).map_or(&s.name, |n| &n.name).clone(), ..s };
+        // One batch for all the journeys that wait for no town, and one for each of the others: its places are its own.
+        let mut batches: Vec<(Vec<Journey>, Vec<NamedSettlement>)> = Vec::new();
+        let on_map = k.civ.as_ref().map_or(0, |c| c.settlements.len());
+        for j in kept.journeys.iter().filter(|_| !same_ground) {
+            let places = k.civ.as_ref().map(|c| c.places_of_journey(j.id)).unwrap_or_default();
+            if self.route_holds(j, &places) {
+                continue;
+            }
+            match batches.iter_mut().find(|b| b.1.len() == on_map && places.len() == on_map) {
+                Some(b) => b.0.push(j.clone()),
+                None => batches.push((vec![j.clone()], places)),
+            }
         }
-        self.journey_carry = Some(JourneyCarry { journeys: again, next_id: kept.next_journey_id(), old_places: named, old_dims: (self.gw.max(0) as usize, self.gh.max(0) as usize) });
-        self.resnap_carried_journeys();
-        let Some(infra) = self.infra.as_mut() else { return (kept.journeys.clone(), Vec::new()) };
-        let mut laid: std::collections::HashMap<u64, _> = std::mem::take(&mut infra.journeys).into_iter().map(|j| (j.id, j)).collect();
+        let batches: Vec<_> = batches.into_iter().map(|(j, places)| (j, places.into_iter().map(today).collect())).collect();
+        let (mut laid, mut report) = (std::collections::HashMap::new(), Vec::new());
+        for (journeys, old_places) in batches {
+            self.journey_carry = Some(JourneyCarry { journeys, next_id: kept.next_journey_id(), old_places, old_dims: (self.gw.max(0) as usize, self.gh.max(0) as usize) });
+            self.resnap_carried_journeys();
+            let Some(infra) = self.infra.as_mut() else { break };
+            laid.extend(std::mem::take(&mut infra.journeys).into_iter().map(|j| (j.id, j)));
+            report.append(&mut infra.resnap_report);
+        }
+        report.sort_by_key(|r| r.0);
         let journeys = kept.journeys.iter().map(|j| laid.remove(&j.id).unwrap_or_else(|| j.clone())).collect();
         let row = |(id, name, o): &(u64, String, ResnapOutcome)| {
             let why = match o {
@@ -571,7 +612,7 @@ impl WorldGen {
             };
             Flag::stored("journey", id, name, why)
         };
-        (journeys, infra.resnap_report.iter().map(row).collect())
+        (journeys, report.iter().map(row).collect())
     }
 
     /// Whether journey `j`'s saved route still works in this world: each end is still where its town stands (or was in
@@ -818,6 +859,19 @@ impl Named<'_> {
     }
 }
 
+/// The settlement each end of the saved journeys is at, by Ruling AO's rule, the ones they wait for included. A journey holds
+/// points and no ids, but it is laid again to the town of the same id, so such an id must not pass to another town either.
+fn journey_ends(infra: Option<&crate::infra_tools_bridge::InfraTools>, civ: &OldCiv, gw: usize, world: bool) -> Vec<rk::JourneyEnd> {
+    let mut out = Vec::new();
+    for j in infra.iter().flat_map(|i| &i.journeys) {
+        let places = civ.places_of_journey(j.id);
+        for (last, p) in [(false, j.route.points.first()), (true, j.route.points.last())] {
+            out.extend(p.and_then(|p| cartalith_civ::journey_progress::bind_endpoint(*p, &places, gw, world)).map(|b| (j.id, last, b.0)));
+        }
+    }
+    out
+}
+
 /// Why something that names a thing of `kind` opens nothing. A province is known by its seat and a landmass by its exact
 /// cells, and either gets a new number when that changes by one, so nobody can say that such a thing is gone.
 fn not_there(kind: &str) -> String {
@@ -977,23 +1031,21 @@ impl WorldGen {
     /// What the last [`Self::regenerate_sized`] kept without being able to attach it, and what it could not carry:
     /// `[{kind, id, name, reason, stored, x, y}]`, `id` and `name` left out when there is none; `x`, `y`, the
     /// cell where it stood, only on a `place`. `stored` true is an item that is still saved with the project; false is an
-    /// edit of the ground that is gone. Empty when everything fitted. For a
-    /// project just opened it holds the settlement edits that wait in the file; for any world, the edits of lake
-    /// labels that no label shows, "Center landmasses" included (OG-11d).
+    /// edit of the ground that is gone. Empty when everything fitted. For any world, one just opened or only recomputed too,
+    /// it holds the settlement edits that wait, whatever names something the world does not have (a note above all: one that
+    /// opens nowhere must always be listed), and the edits of lake labels that no label shows, "Center landmasses" included
+    /// (OG-11d).
     ///
     /// Edits of generated labels, landmark names and notes on landmarks join the list only after the next labelling run
     /// and landmark pass, so ask again after those.
     #[func]
     fn regenerate_unfitted(&self) -> Array<VarDictionary> {
-        if !self.regen_report.ran {
-            let mut rows = self.civ.as_ref().map(|c| rk::waiting_rows(&c.places)).unwrap_or_default();
-            rows.extend(self.waiting_lakes());
-            return flag_rows(&rows);
-        }
         let mut rows = self.missing_rows();
         rows.extend(self.regen_report.flags.iter().cloned());
         rows.extend(self.waiting_lakes());
-        rows.extend(self.regen_unmatched_edits());
+        if self.regen_report.ran {
+            rows.extend(self.regen_unmatched_edits());
+        }
         flag_rows(&rows)
     }
 }

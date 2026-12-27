@@ -1,0 +1,30 @@
+# Walks, 20 seeds: 99,78563,9001,5550,60606,1212,8888,27182,16180,40404,77001,123,321,654,987,2468,13579,424243,55555,31
+== osv/n1_home.log
+RESULT vhomes home { "home-continent right": 35, "home-province right": 140, "away-province WRONG": 48, "home-settlement right": 301, "away-settlement WRONG": 96 }
+== osvm/n0_home.log
+RESULT vhomes home { "home-continent right": 35, "home-province right": 138, "home-province off": 2, "away-province off": 2, "away-province WRONG": 46, "home-settlement right": 299, "away-settlement WRONG": 94, "home-settlement off": 2, "away-settlement off": 2 }
+== osv/h2_home.log
+RESULT vhomes home { "home-continent right": 35, "home-province right": 113, "home-settlement right": 236, "home-province off": 2, "home-settlement off": 3 }
+== osv/h3_home.log
+RESULT vhomes home { "home-continent WRONG": 9, "home-province right": 139, "home-settlement right": 311, "home-continent off": 16, "home-continent right": 1 }
+== differences, homes on (<) against homes off (>)
+1c1,2
+<   99 WRONG province:2 written away on Sevjuniana|49,122, now Hurngarngarnhaskcairn|48,122 1 cells apart
+---
+>   99 off province:2 written home on Hurngarngarnhaskcairn|48,122
+>   99 off province:2 written away on Sevjuniana|49,122
+5c6,7
+<   99 WRONG settlement:2 written away on Sevjuniana|49,122, now Hurngarngarnhaskcairn|48,122 1 cells apart
+---
+>   99 off settlement:2 written home on Hurngarngarnhaskcairn|48,122
+>   99 off settlement:2 written away on Sevjuniana|49,122
+86c88,89
+<   654 WRONG province:2 written away on Saesaesilvelrest|159,42, now Crungarnridge|160,40 2 cells apart
+---
+>   654 off province:2 written home on Crungarnridge|160,40
+>   654 off province:2 written away on Saesaesilvelrest|159,42
+88c91,92
+<   654 WRONG settlement:1 written away on Saesaesilvelrest|159,42, now Crungarnridge|160,40 2 cells apart
+---
+>   654 off settlement:1 written home on Crungarnridge|160,40
+>   654 off settlement:1 written away on Saesaesilvelrest|159,42

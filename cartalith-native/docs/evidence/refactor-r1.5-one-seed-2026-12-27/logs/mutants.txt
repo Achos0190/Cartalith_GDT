@@ -1,0 +1,53 @@
+control []
+killed away_not_recorded a_named_region_gets_its_id_back_after_worlds_without_it
+killed seats_without_away a_named_region_gets_its_id_back_after_worlds_without_it
+killed shapes_without_away a_named_region_gets_its_id_back_after_worlds_without_it
+killed seats_not_held a_named_region_gets_its_id_back_after_worlds_without_it
+killed away_province_id_taken a_recompute_leaves_the_ids_that_are_away_alone, recompute_and_auto_populate_keep_what_is_away
+killed away_landmass_id_taken a_recompute_leaves_the_ids_that_are_away_alone
+killed moved_coast_holds_its_id a_recompute_leaves_the_ids_that_are_away_alone
+killed province_back_still_away a_recompute_leaves_the_ids_that_are_away_alone
+killed landmass_back_still_away a_recompute_leaves_the_ids_that_are_away_alone
+killed away_names_unbound a_named_region_gets_its_id_back_after_worlds_without_it
+killed away_names_those_here a_named_region_gets_its_id_back_after_worlds_without_it
+killed recompute_before_the_order_is_cleared recompute_and_auto_populate_keep_what_is_away  (second run: the first mutant repaired itself)
+killed recompute_renumbers_provinces recompute_and_auto_populate_keep_what_is_away
+killed recompute_renumbers_landmasses recompute_and_auto_populate_keep_what_is_away
+killed populate_renumbers_landmasses recompute_and_auto_populate_keep_what_is_away
+killed populate_forgets_away recompute_and_auto_populate_keep_what_is_away
+killed away_not_saved regions_that_are_away_round_trip
+killed away_landmasses_not_saved regions_that_are_away_round_trip
+killed away_not_read regions_that_are_away_round_trip
+killed new_world_on_the_opened_projects_path a_new_world_takes_the_users_gpu_choice_not_the_opened_projects
+killed gpu_choice_not_recorded a_new_world_takes_the_users_gpu_choice_not_the_opened_projects
+21 mutants, 0 survived
+
+Third round (tools/mut_h.py), in the unit tests:
+control []
+killed homes_not_kept ['a_named_town_goes_back_to_where_it_was_first_named']
+killed homes_kept_when_it_stands_there ['a_named_town_goes_back_to_where_it_was_first_named']
+killed an_edited_town_goes_too ['a_named_town_goes_back_to_where_it_was_first_named']
+killed the_cell_alone ['a_named_town_goes_back_to_where_it_was_first_named']
+killed the_name_alone ['a_named_town_goes_back_to_where_it_was_first_named']
+killed takes_an_edited_towns_place ['a_named_town_goes_back_to_where_it_was_first_named']
+killed takes_a_named_towns_place ['a_named_town_goes_back_to_where_it_was_first_named']
+killed an_unnamed_town_keeps_it ['a_named_town_goes_back_to_where_it_was_first_named']
+killed two_towns_with_one_place ['a_named_town_goes_back_to_where_it_was_first_named']
+killed the_later_name_first ['a_named_town_goes_back_to_where_it_was_first_named']
+killed homes_not_turned ['a_named_town_goes_back_to_where_it_was_first_named']
+killed homes_not_cleared ['a_named_town_goes_back_to_where_it_was_first_named']
+killed populate_forgets_homes ['recompute_and_auto_populate_keep_what_is_away']
+killed homes_not_saved ['waiting_and_put_back_places_round_trip']
+killed homes_not_read ['waiting_and_put_back_places_round_trip']
+
+Third round, through the app (keep probe and gate; the last one _autopopulate_probe, desktop):
+  autopopulate control: [] ['[ap] RESULT ap fail=0 skip=0 checks=97']
+  gate: ['test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s']
+control []
+  gate: ['test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s']
+killed one_more_place_waits ['a_save_from_before_the_record_keeps_its_data']
+  gate: ['test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s']
+killed a_waiting_place_is_not_reported ['a_dial_moved_and_put_back_loses_nothing', 'a_save_from_before_the_record_keeps_its_data', 'auto_populate_keeps_the_edits_too']
+  gate: ['test result: FAILED. 2 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s']
+killed a_place_is_neither_here_nor_waiting ['a_dial_moved_and_put_back_loses_nothing', 'a_save_from_before_the_record_keeps_its_data', 'a_save_without_its_hydrology_keeps_its_data', 'auto_populate_keeps_the_edits_too']
+killed a_road_joins_another_town ['[ap]   FAIL all four on equals Generate plus the four passes by hand: differs in ways 80c464bc0c18 != 70074653d45f', '[ap]   FAIL landmarks off by itself equals Generate plus the other three by hand: differs in ways 80c464bc0c18 != 70074653d45f', '[ap]   FAIL names off by itself equals Generate plus the other three by hand: differs in ways 80c464bc0c18 != 70074653d45f']

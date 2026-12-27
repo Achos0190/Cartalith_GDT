@@ -365,6 +365,20 @@ struct SettlementsDoc {
     named_provinces: Vec<(u64, String)>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     named_landmasses: Vec<([usize; 5], String)>,
+    /// The regions a note names and this world does not have ([`regen_keep::AwayRegions`]): `[id, seat]`, and `[id, [cells,
+    /// min x, min y, max x, max y]]`. Omitted when there is none; absent in every archive written before 2026-12-27.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    away_provinces: Vec<(i32, u64)>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    away_landmasses: Vec<(i32, [usize; 5])>,
+    /// [`regen_keep::PlaceRecord::earlier`], as [`GeneratedDto::places`], several rows an id. Omitted when there is none;
+    /// absent in every archive written before 2026-12-27.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    earlier: Vec<SettlementDto>,
+    /// [`regen_keep::PlaceRecord::awaited`]: `[journey, at its last point, settlement]`. Omitted when there is none; absent in
+    /// every archive written before 2026-12-27.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    journeys_wait: Vec<regen_keep::JourneyEnd>,
     /// FX-08a: `"claims"`, `"ways"`, `"places"`: what the user cleared as a whole and nothing made again since.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     cleared: Vec<String>,
@@ -2732,6 +2746,9 @@ fn place_record_from_doc(doc: &SettlementsDoc) -> regen_keep::PlaceRecord {
         seat_order: doc.seat_order.clone(),
         network: doc.network.as_ref().map(regen_keep::Network::from),
         given: regen_keep::GivenNames { provinces: doc.named_provinces.clone(), continents: doc.named_landmasses.clone() },
+        away: regen_keep::AwayRegions { provinces: doc.away_provinces.clone(), continents: doc.away_landmasses.clone() },
+        earlier: doc.earlier.iter().map(dto_to_settlement).collect(),
+        awaited: doc.journeys_wait.clone(),
         claims_cleared: doc.cleared.iter().any(|c| c == CLEARED_CLAIMS),
         ways_cleared: doc.cleared.iter().any(|c| c == CLEARED_WAYS),
         places_cleared: doc.cleared.iter().any(|c| c == CLEARED_PLACES),
@@ -3092,6 +3109,12 @@ pub(crate) fn save_and_reopen_for_tests(p: &cartalith_engine::WorldParams, ws: &
 /// `FactionsDoc` never carries a live value for it, only ever reads one back
 /// (`FactionsDoc::garrison_exposure_scale`'s own doc comment).
 fn civ_documents(civ: &CivData, tools: Option<&crate::civ_tools_bridge::CivTools>, out: &mut BTreeMap<String, String>) {
+    civ_documents_waiting_for(civ, &civ.places.away, tools, out);
+}
+
+/// [`civ_documents`] with the regions to write down as off the map: the project's save leaves out those nothing names
+/// (`WorldGen::named_regions_away`).
+fn civ_documents_waiting_for(civ: &CivData, away: &regen_keep::AwayRegions, tools: Option<&crate::civ_tools_bridge::CivTools>, out: &mut BTreeMap<String, String>) {
     let extras = &civ.place_extras.0;
     let given = regen_keep::GivenNames::in_force(civ);
     let settlements = SettlementsDoc {
@@ -3119,6 +3142,10 @@ fn civ_documents(civ: &CivData, tools: Option<&crate::civ_tools_bridge::CivTools
         network: civ.places.network.as_ref().map(NetworkDto::from),
         named_provinces: given.provinces,
         named_landmasses: given.continents,
+        away_provinces: away.provinces.clone(),
+        away_landmasses: away.continents.clone(),
+        earlier: civ.places.earlier.iter().map(|s| settlement_to_dto(s, None, None, false)).collect(),
+        journeys_wait: civ.places.awaited.clone(),
         cleared: [(civ.places.claims_cleared, CLEARED_CLAIMS), (civ.places.ways_cleared, CLEARED_WAYS), (civ.places.places_cleared, CLEARED_PLACES)]
             .into_iter()
             .filter(|c| c.0)
@@ -4230,11 +4257,12 @@ impl WorldGen {
             write.cartalith_params = obj.remove("cartalith").unwrap_or(serde_json::Value::Null);
         }
         self.rules_age.write(&self.params, &mut write.cartalith_params);
+        cartalith_io::write_name_typed(&mut write.cartalith_params, self.world_name_typed);
         write.reference_params = state;
 
         let mut documents: BTreeMap<String, String> = BTreeMap::new();
         if let Some(civ) = self.civ.as_ref() {
-            civ_documents(civ, self.civ_tools.as_ref(), &mut documents);
+            civ_documents_waiting_for(civ, &self.named_regions_away(civ), self.civ_tools.as_ref(), &mut documents);
             civ_rasters(civ, n, &mut write);
         }
         // Ruling BO: the forced-lake mask, beside the civ rasters but not
@@ -8207,7 +8235,7 @@ mod tests {
     }
 
     /// Protects: a waiting place, and one the user put back on the map, come back from the file as they were: the generated
-    /// place, the fields set, the row and the flags (FX-08a).
+    /// place, the fields set, the row and the flags (FX-08a). So does the place a named town was first named at.
     #[test]
     fn waiting_and_put_back_places_round_trip() {
         use regen_keep::{ParkReason, ParkedPlace, PlaceSet};
@@ -8228,11 +8256,32 @@ mod tests {
             assert_eq!(parked_from_dtos(&serde_json::from_str::<Vec<ParkedDto>>(&text).unwrap()), rows);
         }
         let mut civ = crate::civ_timeline_tests::empty_civ(Vec::new(), vec![0; 4]);
+        civ.places.earlier = vec![s(5, "Ard"), s(5, "Bel")];
+        civ.places.awaited = vec![(3, true, 5)];
         civ.places.placed = vec![ParkedPlace { tid: 6, generated: Some(s(6, "Ard")), live: None, extras: None, village: false, set: Default::default(), placed: true, reason: ParkReason::NoPlace }];
         let mut out = BTreeMap::new();
         civ_documents(&civ, None, &mut out);
         let doc: SettlementsDoc = serde_json::from_str(&out[SLOT_SETTLEMENTS]).unwrap();
         assert_eq!(place_record_from_doc(&doc).placed, civ.places.placed);
+        assert_eq!(place_record_from_doc(&doc).earlier, civ.places.earlier);
+        assert_eq!(place_record_from_doc(&doc).awaited, civ.places.awaited);
+    }
+
+    /// Protects: the regions a note waits for come back from the file, so the note also finds its province after a save and a
+    /// reopen in between; and a world that waits for none writes neither member.
+    #[test]
+    fn regions_that_are_away_round_trip() {
+        let mut civ = crate::civ_timeline_tests::empty_civ(Vec::new(), vec![0; 4]);
+        let written = |civ: &CivData| {
+            let mut out = BTreeMap::new();
+            civ_documents(civ, None, &mut out);
+            out.remove(SLOT_SETTLEMENTS).unwrap()
+        };
+        assert!(!written(&civ).contains("away_"));
+        civ.places.away = regen_keep::AwayRegions { provinces: vec![(3, 42)], continents: vec![(1, [900, 2, 3, 40, 50])] };
+        let text = written(&civ);
+        assert!(text.contains("away_provinces") && text.contains("away_landmasses"), "{text}");
+        assert_eq!(place_record_from_doc(&serde_json::from_str(&text).unwrap()).away, civ.places.away);
     }
 
     /// Protects: a recorded year's claims as runs, for faction numbers past a byte too, and a damaged row is cut to the grid.

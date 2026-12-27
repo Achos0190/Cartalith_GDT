@@ -390,6 +390,27 @@ fn issue_dict(i: &name_style::StyleIssue) -> VarDictionary {
 
 #[godot_api(secondary)]
 impl WorldGen {
+    /// Rename the world (the display name `get_world_name` answers; no file is renamed). The text is cleaned by
+    /// [`cartalith_civ::naming::clean_world_name`]. Returns `{ok:true, name}` with the name as stored, or `{ok:false, reason}` with a
+    /// sentence to show, and then nothing has changed. A name set here is the user's: Rename all leaves it, and
+    /// an undo of an earlier Rename all does not bring the old world name back.
+    #[func]
+    fn set_world_name(&mut self, name: GString) -> VarDictionary {
+        if self.source.is_none() {
+            return vdict! { "ok" => false, "reason" => "There is no world to rename yet." };
+        }
+        let name = match cartalith_civ::naming::clean_world_name(&name.to_string()) {
+            Ok(n) => n,
+            Err(reason) => return vdict! { "ok" => false, "reason" => reason.as_str() },
+        };
+        self.world_name = Some(name.clone());
+        self.world_name_typed = true;
+        if let Some(u) = self.name_styles.undo.as_mut() {
+            u.world_name = None;
+        }
+        vdict! { "ok" => true, "name" => name.as_str() }
+    }
+
     /// Ruling FZ: every section a style may carry, in file order: `[{key, label, templates:[{text, weight}]}]`.
     /// `templates` are the built-in ones the section falls back to. A design table, available before any world.
     #[func]
@@ -537,7 +558,7 @@ impl WorldGen {
 
     /// Ruling FZ item 4, **Rename all**: rename every generated settlement, the provinces named from them and
     /// the continents in the style `key` (a built-in culture, a library style; `""` means the world default), and
-    /// the world's own name; **never a hand-given name**. One step: `ns_rename_undo` puts all of it back, unless a
+    /// the world's own name; **never a hand-given name** (a typed world name among them). One step: `ns_rename_undo` puts all of it back, unless a
     /// renamed place changed again since. `include_unknown` treats the names of a world saved before the record
     /// as generated. Returns `{ok, renamed, kept_hand, kept_unknown, continents, provinces}` or `{ok:false, reason}`.
     #[func]
@@ -556,7 +577,7 @@ impl WorldGen {
             return vdict! { "ok" => false, "reason" => "no world with places is open" };
         };
         let (rep, mut undo) = rename_all(civ, &style, &mut tools.name_rng, include_unknown);
-        if self.seed != 0 || self.world_name.is_some() {
+        if !self.world_name_typed && (self.seed != 0 || self.world_name.is_some()) {
             let new = cartalith_civ::naming::world_name_styled(self.seed as u32, &style);
             undo.world_name = Some((self.world_name.clone(), new.clone()));
             self.world_name = Some(new);

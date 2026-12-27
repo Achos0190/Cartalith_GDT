@@ -966,6 +966,8 @@ func _ready() -> void:
 	## (the classification above, the resize connection below, `_booted`) stays here.
 	_mount_composition()
 	get_tree().root.size_changed.connect(_on_window_resized)
+	## The menu bar is refitted when the shell's width in units changes: a window resize or a UI scale change.
+	resized.connect(_fit_menu_bar, CONNECT_DEFERRED)
 	## MS-1 S3: from here on only a class swap may change `_phone` (see the field).
 	_booted = true
 
@@ -1020,7 +1022,7 @@ func _mount_composition() -> void:
 	_bar_whole_built = not _phone and DccTheme.is_tablet() 		and DccTheme.tablet_bar_whole(float(DccTheme.layout().get("dp", Vector2.ZERO).x))
 	_apply_dock_plan()
 	_apply_dock_plan.call_deferred()
-	_apply_tablet_readouts()
+	_fit_menu_bar.call_deferred()
 	## Deferred, and it has to be: this function runs as `super._ready()` from
 	## `DccApp._ready()`, which only creates `EngineBridge` and `ViewportHost` on
 	## the lines *after* it returns. A deferred call lands after every `_ready()`
@@ -1120,6 +1122,8 @@ func _unmount_composition() -> void:
 	_rail_chevron = null
 	_menu_undo_btn = null
 	_menu_redo_btn = null
+	_world_edit = null
+	_menu_row = null
 	_domain_buttons.clear()
 	_domain_marks.clear()
 	_rail_seps.clear()
@@ -2106,24 +2110,67 @@ func _on_resize_settled() -> void:
 	_apply_unit(_unit_factor())
 	## MS-7: a settled resize or a changed UI scale moves the row's width, so the docking rule is decided again.
 	_apply_dock_plan()
-	_apply_tablet_readouts()
+	_fit_menu_bar.call_deferred()
 
 ## The bar's readout cells' trailing gaps, by `_status_labels` key, so a hidden readout takes its gap with it (MS-7).
 var _readout_gaps: Dictionary = {}
 
-## MS-7: the tablet's menu bar draws the desktop cost readouts (resolution, CPU, GPU, memory) only from
-## `DccTheme.TABLET_READOUTS_DP`; below it they are hidden and the world label stays. A visibility rule, not a remount:
-## the labels keep their text (`set_status` still writes them, `menus.gd`'s memory read and the phone list are unaffected).
-## Off the tablet it shows them all, which is the desktop bar's own state. Idempotent; called wherever the docking rule is.
-func _apply_tablet_readouts() -> void:
+## The menu bar's row and its wordmark (with the wordmark's gap), for `_fit_menu_bar()`. Rebuilt with each bar.
+var _menu_row: HBoxContainer
+var _wordmark_parts: Array[Control] = []
+
+## The narrowest the world name is drawn before anything else gives way: a few letters and the ellipsis. A
+## judgement.
+const WORLD_NAME_MIN_W := 64.0
+
+## Keeps every button of the menu bar on screen at any window width, UI scale and world name, and applies the
+## MS-7 rule that a tablet under `DccTheme.TABLET_READOUTS_DP` draws no cost readouts. The world name takes what
+## room is left (ellipsis when cut, the whole name in its tooltip). A cell with no text (CPU and GPU: nothing
+## writes them today) gives up its blank space as soon as the name would be cut. Only when the name at
+## `WORLD_NAME_MIN_W` still does not fit does anything with something to say leave the bar, least important
+## first: the memory figure, the working resolution, then the wordmark. Menus, undo, redo, the pencil and the
+## theme square never leave. A visibility rule, not a remount: a hidden readout keeps its text (`set_status`
+## still writes it; `menus.gd`'s memory read and the phone list are unaffected). Idempotent: it starts from
+## everything the composition shows, so a wider window brings the parts back. Not for the phone, whose bar is
+## a hidden model.
+func _fit_menu_bar() -> void:
+	if _phone or not is_instance_valid(_menu_row):
+		return
+	var parts := {}
 	var dp_x := float(DccTheme.layout().get("dp", Vector2.ZERO).x)
-	var show := (not DccTheme.is_tablet()) or DccTheme.tablet_readouts_shown(dp_x)
-	for slot in ["res", "cpu", "gpu", "mem"]:
+	var readouts := (not DccTheme.is_tablet()) or DccTheme.tablet_readouts_shown(dp_x)
+	for slot in ["cpu", "gpu", "mem", "res"]:
 		var key: String = "top_" + slot
-		if _status_labels.has(key) and is_instance_valid(_status_labels[key]):
-			(_status_labels[key] as Control).visible = show
-		if _readout_gaps.has(key) and is_instance_valid(_readout_gaps[key]):
-			(_readout_gaps[key] as Control).visible = show
+		parts[slot] = [_status_labels[key], _readout_gaps[key]]
+		for node: Control in parts[slot]:
+			node.visible = readouts
+	parts["wordmark"] = _wordmark_parts
+	for node in _wordmark_parts:
+		node.visible = true
+	var l: Label = _status_labels["top_world"]
+	var font := l.get_theme_font("font")
+	var natural := ceilf(font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		l.get_theme_font_size("font_size")).x) + 1.0
+	var narrow := minf(natural, WORLD_NAME_MIN_W)
+	l.custom_minimum_size.x = narrow
+	l.tooltip_text = "%s\nRename world" % l.text
+	## The row's room is the shell's width less what the bar adds around the row (its margins).
+	var bar: Control = _menu_row.get_parent().get_parent()
+	var room := size.x - (bar.get_combined_minimum_size().x - _menu_row.get_combined_minimum_size().x)
+	if room <= 0.0:
+		return
+	for key in ["cpu", "gpu", "mem", "res"]:
+		if _menu_row.get_combined_minimum_size().x - narrow + natural <= room:
+			break
+		if (parts[key][0] as Label).text == "":
+			for node: Control in parts[key]:
+				node.visible = false
+	for key in ["mem", "res", "wordmark"]:
+		if _menu_row.get_combined_minimum_size().x <= room:
+			break
+		for node: Control in parts[key]:
+			node.visible = false
+	l.custom_minimum_size.x = clampf(room - (_menu_row.get_combined_minimum_size().x - narrow), narrow, natural)
 
 ## MS-7: whether the tablet's menu bar was built whole (the desktop's eight menus, from `TABLET_WHOLE_BAR_DP`).
 ## Written by `_mount_composition()`; compared by `_swap_needed()`.
@@ -2699,6 +2746,9 @@ func _build_menu_bar() -> Control:
 	var wordmark_gap := Control.new()
 	wordmark_gap.custom_minimum_size.x = 12
 	row.add_child(wordmark_gap)
+	_menu_row = row
+	_wordmark_parts = [wordmark, wordmark_gap]
+	row.minimum_size_changed.connect(_fit_menu_bar, CONNECT_DEFERRED)
 
 	menu_bar_row = HBoxContainer.new()
 	menu_bar_row.add_theme_constant_override("separation", 0)
@@ -2762,6 +2812,8 @@ func _build_menu_bar() -> Control:
 		var l := DccTheme.mono_label("", "text_dim", readout_fs, 1)
 		_status_labels["top_" + slot] = l
 		row.add_child(l)
+		if slot == "world":
+			_add_world_rename(row, l)
 		var gap := Control.new()
 		gap.custom_minimum_size.x = 22
 		row.add_child(gap)
@@ -2781,6 +2833,49 @@ func _build_menu_bar() -> Control:
 		+ "it and does not change the dark/light/follow-system mode stored there.")
 	row.add_child(theme_sq)
 	return bar
+
+## The pencil beside the world's name, where one is drawn (the menu bar; on a phone the app bar's pill, which
+## replaces it here because it is built second, as its `top_world` label does). `set_status("top_world", ...)`
+## shows it only while a world is named there. Cleared with the composition.
+var _world_edit: Control
+
+## The menu bar's two routes to Rename world (owner, 2026-12-27: click the name where it is already shown, with
+## a pencil beside it): the pencil, and the name itself. The pencil is one of the bar's `_menu_square`s; its
+## drawing is the Freehand glyph, which is a pencil (`dcc_icons.gd`).
+func _add_world_rename(row: HBoxContainer, label: Label) -> void:
+	var pad := Control.new()
+	pad.custom_minimum_size.x = 6
+	row.add_child(pad)
+	var b := _menu_square("", _request_world_rename)
+	b.icon = DccIcons.get_icon("freehand", 14 if _touch else 12)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.add_theme_color_override("icon_normal_color", DccTheme.c("text_secondary"))
+	b.add_theme_color_override("icon_hover_color", DccTheme.c("text_bright"))
+	b.add_theme_color_override("icon_pressed_color", DccTheme.c("text_bright"))
+	b.tooltip_text = "Rename world"
+	b.accessibility_name = "Rename world"
+	b.visible = false
+	row.add_child(b)
+	_world_edit = b
+	label.mouse_filter = Control.MOUSE_FILTER_STOP
+	label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	label.clip_text = true   # `_fit_menu_bar()` states its width
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.set_meta(_DccTextSize.NO_COLUMN_META, true)
+	label.gui_input.connect(_on_world_name_input.bind(label))
+
+## A click or tap on a place that shows the world's name: acts on the release, and only inside `on`, so a drag
+## that leaves it does nothing.
+func _on_world_name_input(event: InputEvent, on: Control) -> void:
+	var mb := event as InputEventMouseButton
+	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed \
+			and Rect2(Vector2.ZERO, on.size).has_point(mb.position):
+		_request_world_rename()
+
+## `DccApp.rename_world()` is the one rename (it refuses with a reason); a bare `DccShell` has none.
+func _request_world_rename() -> void:
+	if has_method("rename_world"):
+		call("rename_world")
 
 ## `◐` U+25D0. Not added to `DccIcons.SYMBOLS`, which is the shared table and
 ## not this file's to extend; it resolves through the same `SystemFont` fallback
@@ -7722,6 +7817,10 @@ func set_status(slot: String, text: String, token: String = "") -> void:
 	_status_tokens[slot] = token
 	l.text = text
 	l.add_theme_color_override("font_color", DccTheme.c(ink))
+	if slot == "top_world" and is_instance_valid(_world_edit):
+		_world_edit.visible = text != "" and text != "—"
+	if slot.begins_with(_STATUS_TOP_PREFIX):
+		_fit_menu_bar()
 	if slot == "autosave":
 		## `ink`, not `token` -- an omitted argument is now the empty string,
 		## and `DccTheme.c("")` is not a colour. The dot must follow whatever
@@ -8366,8 +8465,23 @@ func _build_phone_app_bar() -> PanelContainer:
 	## `{{worldMeta}}` is `9.5px 'IBM Plex Mono';color:var(--dim)`.
 	var subtitle := DccTheme.mono_label("", "text_faint", _pfont(10), 0)
 	_status_labels["top_world"] = subtitle
+	## A long typed name is cut with an ellipsis here rather than pushing the bar's two buttons off the screen.
+	subtitle.clip_text = true
+	subtitle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title_col.add_child(subtitle)
-	pill.add_child(title_col)
+	## The whole pill renames the world (owner, 2026-12-27), with the pencil that says so at its right end.
+	var pill_row := HBoxContainer.new()
+	pill_row.add_theme_constant_override("separation", _pscale(8))
+	pill_row.add_child(title_col)
+	var pencil := DccIcons.rect("freehand", _pscale(14), "text_dim")
+	pencil.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pencil.visible = false
+	pill_row.add_child(pencil)
+	_world_edit = pencil
+	pill.add_child(pill_row)
+	pill.custom_minimum_size.y = _ptap(DccTheme.PHONE_TAP_MIN)
+	pill.accessibility_name = "Rename world"
+	pill.gui_input.connect(_on_world_name_input.bind(pill))
 	row.add_child(pill)
 
 	## `⌕`. Only if the index it opens actually exists -- see this function's
