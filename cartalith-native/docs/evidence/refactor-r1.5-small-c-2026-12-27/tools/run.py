@@ -7,6 +7,7 @@ ad = S / "ad" / tag
 if os.environ.get("KEEP_AD") is None: shutil.rmtree(ad, ignore_errors=True)
 (ad / "a").mkdir(parents=True, exist_ok=True); (ad / "l").mkdir(exist_ok=True)
 env = dict(os.environ, APPDATA=str(ad / "a"), LOCALAPPDATA=str(ad / "l"), CARTALITH_CONFIG_PATH=str(ad / "s.cfg"), RAYON_NUM_THREADS="3")
+if os.environ.get("NO_CFG"): del env["CARTALITH_CONFIG_PATH"]  # probes that read user://cartalith_settings.cfg itself; APPDATA is still the fresh one
 cmd = [G, "--path", str(S / "godot-project")] + (["--headless"] if headless else []) + ([scene] if scene != "-" else []) + ([] if res == "-" else ["--resolution", res]) + (["--"] + extra if extra else [])
 locked = False
 if not headless:

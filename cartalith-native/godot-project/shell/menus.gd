@@ -1995,8 +1995,8 @@ func _refresh_bookmarks_menu(bp: PopupMenu) -> void:
 	bp.clear()
 	var marks: Array = _host.context_bookmarks
 	if marks.is_empty():
-		bp.add_item("No bookmark in this world", ID_LIST_BOOKMARKS)
-		bp.set_item_disabled(0, true)
+		## A readout, so the greyed row says why it is there (`_menuwire_probe.gd`: no disabled row without a reason).
+		_readout(bp, "No bookmark in this world", BOOKMARK_NONE)
 		return
 	for i in marks.size():
 		var m: Dictionary = marks[i]
