@@ -19,14 +19,15 @@ Frames for the owner: `before_after_tablet200.png`, `before_after_phone.png`, `a
 - The phone window is narrowed again when its content's minimum falls after it is up (`_refit_width`).
 - `_nwlook_probe` legs: `fit` on the 8 forms above 3/0 each, `restack` 11/0, `fold` at tablet 200 % and 800x1280 5/0.
 - Mutants, all red: never stack; no refit; the narrow seed label on the phone only.
-- Already red before this change: `_nwlook_probe --wleg tab` on the touch forms; `_nwcard_probe` "imperial-seat toggle
-  stays hidden".
+- Two checks were already red, both probe faults, both fixed: see section 5.
 
 ## 2. Credits
 
 `credits.gd` gives gdext's source addresses (MPL-2.0) and the recounted dependency licences; `PROVENANCE.md` agrees.
 `_credits_probe` red on the old file (4 pass, 3 fail), 7/0 on desktop, tablet and phone. `cargo deny check licenses` ok.
-Seen, not changed: the Godot engine (MIT) is not credited, and MIT/BSD notice texts are not reproduced.
+Credits also carry the Godot engine's licence and the notices and licence texts of its third-party parts (104 parts, 19
+texts), asked of the running engine; 10/0 on three forms, 4 red on the old file, opens in about 0.3 s on this computer. Seen,
+not changed: the MIT/BSD notice texts of the Rust crates are not reproduced.
 
 ## 3. Palette switch
 
@@ -49,11 +50,18 @@ flip 5/0, collide 54/0, boot 7/0 after.
 | `_claimsabsent` | probe: every faction had one province, so no line was right (Ruling HR) | 54/0 |
 | `_llmundoregen` | probe: bar 200; phone window taller than the monitor; offer hidden after a rebuild | desktop 40/0, tablet 42/0, phone 37/0 |
 
-### One thing for the owner or the assistant lane (app behaviour, not changed)
+## 5. Second pass
 
-"Apply and regenerate" that leaves rows waiting turns the Context panel to **Waiting** (`DccApp._look_at_waiting`), which
-hides the assistant's card and its "Undo and regenerate" offer until the person returns to Ask. The probe's earlier
-"offer is on screen" checks read rectangles only, so they pass on the hidden card.
+**The offer behind the Waiting list (app).** A rebuild that leaves rows waiting turned the Context panel to Waiting and hid
+the assistant's card. While the offer stands on the Ask tab in view, the list now opens behind it; the status line and the
+WAITING tab say so. Not switching was chosen over a second copy of the offer on the Waiting list: less code, one offer.
+`_llmundoregen_probe` now asks that the card is drawn and presses the offer with a real click: desktop 42/0, tablet 44/0,
+phone 37/0; old shell 16 red. `_regenflow_probe` legs waiting, beside, form, rest, words: 133/0 (desktop), so the list still
+opens by itself elsewhere.
+
+**Two checks red before.** `_nwlook --wleg tab` on touch forms: probe fault (number fields take no focus until tapped, so
+there is no Tab order; the leg now holds that). `_nwcard_probe` "imperial-seat toggle stays hidden": probe fault (the phone
+card carries the Generation section since `1e9e72ca6`).
 
 ## Not run
 
@@ -65,6 +73,5 @@ control and for the pop-out probes' window count were not written.
 - Done, to move: the New World tablet-200 % line and the 393-wide phone line; the palette-switch line; `_claimsabsent`;
   `_llmundoregen`; R6; R48; "Older red probes, not diagnosed"; the `credits.gd` half of the two-upkeep-rows line (wgpu
   stays open).
-- To add: the Waiting-tab behaviour above; `_nwlook --wleg tab` on touch forms; `_nwcard_probe`'s imperial-seat line;
-  the engine's MIT credit in `credits.gd`.
+- To add: nothing further.
 - STATUS.md: New World stacks its columns where two do not fit; Credits recounted (262 packages, 20 own).

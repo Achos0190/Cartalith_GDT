@@ -74,6 +74,12 @@ func _who(c: Control) -> String:
 ## order (a new stop or a lost one is a change of that decision) and that `follow_focus` keeps each stop in sight.
 func _w_tab() -> void:
 	var d := await _open()
+	## On the touch forms a number field takes focus only once it is tapped (`DccWidgets.touch_focus_field`, so a swipe
+	## scrolls instead), so there is no Tab order to walk. What is held there is that parking.
+	if DccTheme.is_touch():
+		_ok("a number field takes no focus until it is tapped", d.seed_input.get_line_edit().focus_mode == Control.FOCUS_NONE
+			and d.width_input.get_line_edit().focus_mode == Control.FOCUS_NONE)
+		return
 	var order := []
 	d.seed_input.get_line_edit().grab_focus()
 	await _frames(3)
