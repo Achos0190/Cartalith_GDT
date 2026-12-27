@@ -46,7 +46,7 @@
   BLUETOOTH_CONNECT, 737 entries (v.26.12.24-001's 735 plus `religion_wash.gd`'s two), manifest names equal; the only `ERROR` line is 4.8's harmless `shutdown_adb_on_exit`, and the
   export ended by itself. **Not done:** nothing installed or run on any device; no File > Save click in the exported app, no tablet or phone form of it, the Religions layer's
   picture not looked at; no installer (the v.26.12.09-001 installer is still the one in the folder). Builds are made only when the owner asks.
-- **Tests.** Latest: `par_test.py` on the refactor branch with C-4 on (2026-12-26, `8c8a55665`, merged as `383d4a526`), 7 928 passed, 0 failed, 258 ignored, 92 binaries, doctests 1 passed; at main `926d06b9`, 7 608 / 0 / 232 / 81. Before the suite was pruned: `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
+- **Tests.** Latest: `cargo test --workspace --no-fail-fast -j 3` on the refactor branch at `391a68b49` (2026-12-27), 7 950 passed, 0 failed, 259 ignored, 111 result lines (doctest lines counted). Before it: `par_test.py` with C-4 on (2026-12-26, `8c8a55665`, merged as `383d4a526`), 7 928 passed, 0 failed, 258 ignored, 92 binaries, doctests 1 passed; at main `926d06b9`, 7 608 / 0 / 232 / 81. Before the suite was pruned: `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
   yet (held: no HTML work).
