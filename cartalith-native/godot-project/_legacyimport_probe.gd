@@ -267,12 +267,14 @@ func _ready() -> void:
 				if m.distance_to(fb) < 90.0:
 					near = true
 					break
-			if near:
+			## A name is drawn far wider than 90 px round its anchor (a spaced region name spans hundreds), so a point inside
+			## a drawn name's box is not far from every mark either. `+ 0.5`: a cell's centre, as `_fb` takes it.
+			if near or not ov._drawn_label_rows_at(gx + 0.5, gy + 0.5).is_empty():
 				continue
 			probed += 1
 			if _diff(pair[0], pair[1], fb) <= FLOOR:
 				quiet += 1
-	_check(probed > 0 and quiet == probed, "NEGATIVE CONTROL: points far from every mark show no difference",
+	_check(probed >= 20 and quiet == probed, "NEGATIVE CONTROL: points far from every mark show no difference",
 		"%d of %d quiet" % [quiet, probed])
 
 	## ---- 3. editable, and the world is still `Loaded` ---------------------

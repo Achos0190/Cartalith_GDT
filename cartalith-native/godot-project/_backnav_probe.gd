@@ -147,7 +147,9 @@ func _ready() -> void:
 		print("  prompt class=", prompt.get_class(), " title='", prompt.title,
 			"' size=", prompt.size, " scale=", prompt.content_scale_factor,
 			" borderless=", prompt.borderless, " wrap=", prompt.wrap_controls)
-		_check("is a ConfirmationDialog", prompt is ConfirmationDialog, true)
+		## The question is the shell's own card (`DccWidgets.modal_card`), no longer Godot's `ConfirmationDialog`. What that class
+		## gave, and is held here: it is modal, so nothing behind it can be pressed while the world's fate is open.
+		_check("is a modal dialog", prompt is AcceptDialog and prompt.exclusive, true)
 		var texts: Array[String] = []
 		for b in _buttons(prompt):
 			texts.append((b as Button).text)
@@ -168,14 +170,16 @@ func _ready() -> void:
 		## `content_scale_factor` round-trips through a float32 property.
 		_check("content scale matches the shell's",
 			absf(prompt.content_scale_factor - app.phone_scale()) < 1e-5, true)
-		var dtxt: String = prompt.dialog_text
+		## The card writes its question in labels of its own, not in `dialog_text`.
+		var dtxt := " ".join(_label_texts(prompt))
 		print("  body: ", dtxt.replace("\n", " / "))
 		_check("names the unsaved state", "unsaved changes" in dtxt, true)
 		## Smallest button must clear Android's 48 dp floor once the content
 		## scale is applied -- the recorded "desktop pixels on a phone" class.
 		var smallest := 1e9
 		var widest := 0.0
-		for b in _buttons(prompt):
+		## Those on screen: the card hides `AcceptDialog`'s own OK button, which nobody can press.
+		for b in _buttons(prompt).filter(func(x): return (x as Button).is_visible_in_tree()):
 			print("    btn '", (b as Button).text, "' id=", b.get_instance_id(), " size=", (b as Control).size,
 				" min=", (b as Control).custom_minimum_size,
 				" combined=", (b as Control).get_combined_minimum_size(),
@@ -252,9 +256,10 @@ func _desktop_pass() -> void:
 		texts.sort()
 		print("  title='", dlg.title, "' size=", dlg.size, " wrap=", dlg.wrap_controls,
 			" borderless=", dlg.borderless, " buttons=", texts)
-		_check("title bar kept on desktop", dlg.borderless, false)
+		## The card has no title bar of Godot's; what the bar gave is that the window says what is being asked. Its own header
+		## does, once (the next check's point too: the title is not repeated in the body).
+		_check("the title stands on the card, once", _label_texts(dlg).filter(func(t): return String(t).to_lower() == "close project").size(), 1)
 		_check("wrap_controls kept on desktop", dlg.wrap_controls, true)
-		_check("title not duplicated into the body", "Close project" in String(dlg.dialog_text), false)
 		_check("three answers", texts.size() >= 3, true)
 		_check("Save and close offered", "Save and close" in texts, true)
 		_check("Discard and close offered", "Discard and close" in texts, true)
@@ -467,6 +472,16 @@ func _close() -> void:
 
 ## `get_children(true)`: `AcceptDialog` parents its whole button bar as an
 ## INTERNAL child, so the default walk sees an empty dialog.
+## The text of every label on screen under `node`.
+func _label_texts(node: Node) -> Array:
+	var out: Array = []
+	if node is Label and (node as Label).is_visible_in_tree():
+		out.append((node as Label).text)
+	for c in node.get_children(true):
+		out.append_array(_label_texts(c))
+	return out
+
+
 func _buttons(node: Node) -> Array:
 	var out: Array = []
 	if node is Button:

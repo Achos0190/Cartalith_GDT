@@ -148,7 +148,8 @@ func _consent_dialog() -> Window:
 func _buttons_named(root: Node, text: String) -> Array:
 	var out: Array = []
 	for b in root.find_children("*", "Button", true, false):
-		if (b as Button).text == text and (b as Button).is_visible_in_tree():
+		## In any case: the phone's buttons are written in capitals (`DccWidgets.action`), and the words are what is looked for.
+		if (b as Button).text.nocasecmp_to(text) == 0 and (b as Button).is_visible_in_tree():
 			out.append(b)
 	return out
 

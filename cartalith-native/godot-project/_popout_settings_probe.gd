@@ -29,7 +29,7 @@ extends Node
 ##      visible by an INDEPENDENT oracle (`title_visible_px`), and the decision table of
 ##      `PopoutHost.wants_native()` (every term of the conjunction flipped alone).
 ##   3. THE SESSION: boot, generate, open every listed window, hide it, save, export -- and at
-##      EVERY step `DisplayServer.get_window_list().size() == 1` and no shell window has
+##      EVERY step `_nwin() == 1` and no shell window has
 ##      `force_native` (with the setting off AND with it on; since PW-3 `LIVE_KEYS` holds the seven v1 windows, so with the setting on each
 ##      of them is native while open and the count is 2 exactly then, the six other windows never; tablet and phone never pop out)
 ##   4. (desktop) THE NATIVE BRANCH on a scratch dialog the probe allows through `live`: setting
@@ -59,6 +59,13 @@ var _pure := false
 var _app: Node
 var _bridge
 var _steps: Array = []
+
+
+## The native OS windows. Godot 4.8 on Windows lists `INVALID_WINDOW_ID` (-1) beside the main window from boot, with no
+## scene of ours loaded, so only real ids are counted: a window of the shell's left native still has one and still counts.
+func _nwin() -> int:
+	return Array(DisplayServer.get_window_list()).filter(func(id: int) -> bool: return id != DisplayServer.INVALID_WINDOW_ID).size()
+
 
 
 func _ok(cond: bool, what: String) -> void:
@@ -390,7 +397,7 @@ func _tables() -> void:
 # -- 3 ------------------------------------------------------------------------------------
 
 func _step(label: String, want: int = 1) -> void:
-	var n := DisplayServer.get_window_list().size()
+	var n := _nwin()
 	_steps.append([label, n, want])
 	if n != want:
 		print("  step '%s': window count %d (wanted %d)" % [label, n, want])
@@ -426,7 +433,7 @@ func _session() -> void:
 		## A wrong window count is recorded once and the wait goes on: the old `break` here left the loop at the first look on the
 		## tablet and the phone form, before the world existed, so every later step ran against a world still being made
 		## (checker's finding of 2026-12-23, R48).
-		if not told and DisplayServer.get_window_list().size() != 1:
+		if not told and _nwin() != 1:
 			told = true
 			_step("during generate")
 	_step("generate")
@@ -456,6 +463,8 @@ func _session() -> void:
 			"place_editor_window": w.open_for(0)
 			"city_viewer_window": w.open(0)
 			"vault_window": w.open_overview()
+			## Since PC-6 the assistant's open() is the Context panel's Ask tab on a computer and a tablet; this is its window.
+			"assistant_window": w.open_window()
 			_: w.open()
 		await _settle(5)
 		_ok(w.visible, "%s opened" % name)
@@ -515,7 +524,7 @@ func _native_branch() -> void:
 	_ok(PopoutHost.prepare(e, live) == false and e.force_native == false, "setting off: prepare() leaves the scratch embedded")
 	e.popup_centered()
 	await _settle(4)
-	_ok(e.is_embedded() and DisplayServer.get_window_list().size() == 1, "setting off: embedded, window count 1")
+	_ok(e.is_embedded() and _nwin() == 1, "setting off: embedded, window count 1")
 	_ok(PopoutGeometry.capture(e).is_empty(), "capture() refuses an embedded window (its position is relative to the main window, meaningless on a screen)")
 	e.hide()
 	await _settle(2)
@@ -534,7 +543,7 @@ func _native_branch() -> void:
 	_ok(d.force_native and d.transient and not d.exclusive, "force_native + transient, not exclusive")
 	d.popup_centered()
 	await _settle(6)
-	_ok(not d.is_embedded() and DisplayServer.get_window_list().size() == 2, "a second OS window exists: embedded=%s count=%d" % [str(d.is_embedded()), DisplayServer.get_window_list().size()])
+	_ok(not d.is_embedded() and _nwin() == 2, "a second OS window exists: embedded=%s count=%d" % [str(d.is_embedded()), _nwin()])
 	var usable := DisplayServer.screen_get_usable_rect(0)
 	var scr := Rect2i(DisplayServer.screen_get_position(0), DisplayServer.screen_get_size(0))
 	d.position = Vector2i(200, 150)
@@ -546,7 +555,7 @@ func _native_branch() -> void:
 	var g := DccSettings.popout_geometry(KEY)
 	_ok(g.get("x") == 200 and g.get("y") == 150 and g.get("w") == 520 and g.get("h") == 410, "hiding stored x=200 y=150 w=520 h=410: %s" % str(g))
 	_ok(g.get("sx") == scr.position.x and g.get("sy") == scr.position.y and g.get("sw") == scr.size.x and g.get("sh") == scr.size.y, "and the screen rectangle it was on %s" % str(scr))
-	_ok(DisplayServer.get_window_list().size() == 1, "the OS window is gone after hide (count 1)")
+	_ok(_nwin() == 1, "the OS window is gone after hide (count 1)")
 	d.popup_centered()
 	await _settle(6)
 	_ok(d.position == Vector2i(200, 150) and d.size == Vector2i(520, 410), "the real popup_centered() path restores the stored rectangle: %s %s (centred would differ)" % [str(d.position), str(d.size)])
@@ -570,7 +579,7 @@ func _native_branch() -> void:
 	d.hide()
 	d.queue_free()
 	await _settle(3)
-	_ok(DisplayServer.get_window_list().size() == 1, "no OS window left behind (count 1)")
+	_ok(_nwin() == 1, "no OS window left behind (count 1)")
 
 
 # -- 5 ------------------------------------------------------------------------------------
