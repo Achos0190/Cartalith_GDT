@@ -3,9 +3,12 @@
 Branch `r1.5-c7`, worktree `C:/cw/c5`, code commit `5c1075b03`. Not pushed. It mends the two faults of the independent check (`../refactor-r1.5-c7-verify-2026-12-27/`) in the first build (`../refactor-r1.5-c7-2026-12-26/`).
 **Off everywhere: no map changes until the owner has seen the pictures.** Checked by its builder only; an independent check is still owed.
 
+> **Superseded in part, 2026-12-27.** The second check (`../refactor-r1.5-c7-fix-verify-2026-12-27/`) found that the valley fill of section 1 ends in cliffs, and that some claims below were wrong or too narrow.
+> The fill is gone: a cone now lies as thick as it was planned on any ground (`../refactor-r1.5-c7-fix2-2026-12-27/`, which has the pictures to look at). The wrong claims are corrected where they stand, marked **[corrected]**. The numbers here are those of the build with the fill. The kept ground (fault 2) stands as written.
+
 ## 0. For the owner
 
-**What changes when it goes on.** A volcano younger than 10 000 years is laid on the land after the rivers and the ice of the past have worn it. It stands whole, it buries the narrow valleys under it, and what stood there before (an older peak, an island) only gets higher.
+**What changes when it goes on.** A volcano younger than 10 000 years is laid on the land after the rivers and the ice of the past have worn it. It stands whole, it buries the narrow valleys under it (no longer, see above), and what stood there before (an older peak, an island) only gets higher.
 
 Measured on 27 maps (21 regions, 6 planets; the builder's and the check's seeds), and 3 small planets for the date line. "Before" is the first build.
 
@@ -17,18 +20,18 @@ Measured on 27 maps (21 regions, 6 planets; the builder's and the check's seeds)
 | Islands stay islands | cells of young volcanoes at exactly 1 m: 460 today, **352** with the switch on (before: more on all 10 maps the check listed, 7106 650) | yes |
 | The ground under a young volcano is the true ground | off by **1 m at most** on the whole map, on every world (before: up to kilometres near the top of the world) | yes |
 | No cone lost, none twice | each stands once; lava lies under each | yes |
-| No hole, no wall at the foot | no cell is lowered when a cone is laid | yes |
+| No hole, no wall at the foot | no cell is lowered when a cone is laid | yes at the foot; **[corrected] further up, no: where a valley opens wider than the closing's disc the fill ends in a cliff, on land in 15 of the check's 22 worlds, up to 34 km long and over 1 000 m high (7106)** |
 | No dry river | none, of 316 000 river cells | yes |
-| Rivers climbing over 50 m | 196 today, **189** on; 9102 0 > 0 (before 2); 9101 9 > 12 (section 4) | yes, with that note |
-| No lake cut off | 7106 loses three (104 cells) under the young volcanoes that now lie on them; elsewhere at most 43 cells (9101) | yes, with that note |
+| Rivers climbing over 50 m | 196 today, **189** on; 9102 0 > 0 (before 2); 9101 9 > 12 (**[corrected]** the fill makes them: 8 without it) | yes, with that note |
+| No lake cut off | 7106 loses three (104 cells) under the young volcanoes that now lie on them; elsewhere at most 43 cells (9101) **[corrected] on these maps; on the check's seed 9601 the lakes fall from 495 to 132 cells, 368 without the fill** | yes, with that note |
 | No town in the water | none | yes |
 | Towns on young volcanoes | 12 today, **9** on, most in other places (section 5) | owner's decision, not changed |
 | Nothing breaks at the date line | tests, and planets 9414, 9417 with a young cone over the line: whole on both sides | yes |
 | Processor and graphics card | 3 regions on the card: the same bars, no fault | yes |
-| Time | the four stages take 1 to 47 ms together (5 worlds, middle of three runs; least 1.3, most 48.2; other work was running on the PC). The first build took up to 21 ms: K10 works the ground out once more, up to 36 ms | yes |
+| Time | the four stages take 1 to 47 ms together (5 worlds, middle of three runs; least 1.3, most 48.2; other work was running on the PC) **[corrected] at 1 024 cells; the check found 29 to 83 ms there, 550 ms at 2 048 and 3 173 ms at 4 096, because the closing's window was not clipped to the map**. The first build took up to 21 ms: K10 works the ground out once more, up to 36 ms | yes |
 
-**The largest changes, one cell, in the finished map.** On the volcanoes: +8 447 m (9103) and +8 108 m (7106) on regions, +12 329 m on a small planet (9419); -2 018 m (9105). Before: -11 257 and -7 574 m, which were the flattened summits.
-Away from them, on land: +668 and -583 m (9301) and +377 and -625 m (7108), both with the strongest ice, otherwise at most +331 and -487 m; on a planet of 256 cells -2 419 m, a valley one cell over. On the deep sea floor +1 944 and -2 329 m (9108) and, just beside a cone, -3 839 m (9105): trenches that take another way, as the check found.
+**The largest changes, one cell, in the finished map.** On the volcanoes: +8 447 m (9103) and +8 108 m (7106) on regions, +12 329 m on a small planet (9419) **[corrected] on its sea floor, and the fill makes it (-20 377 m today, -20 040 without the fill, -8 048 with it)**; -2 018 m (9105). **[corrected]** The check's seeds: 9604 +9 615 m, sea floor again and the fill again (-14 996 m today, -14 915 without it, -5 380 with it). Before: -11 257 and -7 574 m, which were the flattened summits.
+Away from them, on land: +668 and -583 m (9301) and +377 and -625 m (7108), both with the strongest ice, otherwise at most +331 and -487 m **[corrected] on these maps; the check's seeds have -909 m (9606), +752 m (9608) and -1 329 m (planet 9610), rivers that take another way**; on a planet of 256 cells -2 419 m, a valley one cell over. On the deep sea floor +1 944 and -2 329 m (9108; **[corrected]** the check's 9604: +4 866 and -4 286 m) and, just beside a cone, -3 839 m (9105): trenches that take another way, as the check found.
 
 **Pictures** (`sheets/`, off beside on; the whole map and two close-ups; drawn by the app's own library, looked at by a script only, `sheets.txt`): 7101, 7102, 7103, 7106, 9109 and the planet 7206, each as `_sat.jpg` (Satellite relief) and `_nat.jpg` (Natural Vibrant). **The three clearest: `7103_sat.jpg`, `7106_nat.jpg`, `9109_nat.jpg`.**
 No frame is empty or black. Clearly different pixels: whole maps 0.0 to 0.2 %; close up 3.7 to 10.0 % on 7103, 1.7 to 10.8 % on 7106, 0.3 to 2.0 % on 9109, under 1 % on the other three.
@@ -36,6 +39,8 @@ No frame is empty or black. Clearly different pixels: whole maps 0.0 to 0.2 %; c
 **For you to decide:** 1. does it go on? 2. the scoria cones, the 34 km volcanoes and the towns on young volcanoes are as they were: separate decisions, untouched here.
 
 ## 1. The two rules
+
+**[corrected] The laying rule below was refused:** nothing in it keeps the fill continuous. The bare thickness, first row of the table, took its place.
 
 **Laying (fault 1).** Every place under a cone gets the cone's whole thickness. A valley gets up to as much again, but never past its lower shoulder. A valley is what is narrower than two thirds of the cone's radius: the ground is *closed* by a disc of a third of the radius (the highest ground in the disc's reach, and of that the lowest;
 Serra 1982, *Image Analysis and Mathematical Morphology*). Slopes, peaks and the foot of a cliff are not valleys to it, so high ground is never planed and never even read as low.
@@ -77,6 +82,8 @@ What stays at 1 m is the coast hold (S24) on low coasts, as today; it is not a f
 
 `pooled.txt` (`tools/pool.py`) has every world, `gpu.txt` the three on the card, `again.txt` two worlds made twice (equal). The 30 worlds were run before the last edits to the code, which change no number: seven of them run again on the committed code give the same lines. The `summit` lines of `worlds.txt` give for every young cone its height planned, today, laid and finished: a summit that ends flat cannot hide in the sums again; `short` and `tall` (`tall.txt`) trace those far from the plan stage by stage.
 
+**[corrected] The fill also turned sea into land**, which was not measured here: 821 cells in the check's 22 worlds (9103 95 km2, 7106 88, 9608 185).
+
 ## 3. Summits that are not where they were planned (`measure/tall.txt`)
 
 - **One is drowned:** 9301 (strongest ice), a scoria cone of 72 years planned at 544 m. The ice cut a fjord 1 039 m deeper through its place; the cone adds 877 m there and ends at -352 m. The coast hold then puts that cell at 1 m, as it does with every fjord cell that was land. Laid on that ground this is right; the 1 m is S24's rule.
@@ -86,7 +93,7 @@ What stays at 1 m is the coast hold (S24) on low coasts, as today; it is not a f
 ## 4. Rivers that climb
 
 Two causes, and both are there with the switch off. **Over a sill:** the course is found on the filled surface, so in a closed hollow the river runs across the lake floor and up to the outlet; of 17 such cells on young cones 16 are in a lake (28 of 28 today). **Cut unevenly:** the carve takes more from one cell than from the next (3 cells on cones; 2 today).
-The smoothing of the first build made new sills; without it 9102 is back at 0. 9101 has 12 against 9: 10 of them (7 today) on the cone of 3 608 years in a mountain belt, whose lava dams the same valley a little higher. On the cones of all maps together 20 against 30. Not a fault of C-7, so nothing was added for it.
+The smoothing of the first build made new sills; without it 9102 is back at 0. 9101 has 12 against 9: 10 of them (7 today) on the cone of 3 608 years in a mountain belt, whose lava dams the same valley a little higher. On the cones of all maps together 20 against 30. **[corrected]** On 9101 it is the valley fill, not the lava alone: without the fill the count is 8, one below today.
 
 ## 5. Towns on young volcanoes (`conetown` lines)
 
@@ -98,6 +105,8 @@ Domes and maars per world: `pooled.txt`.
 New or rewritten: a cone on an older peak, on an island and at the top stands at every cell as high as planned; a valley of 26 cells is buried and one of 27 is not, both ways across, on a slope too; the closing equals its definition worked out on the whole map; the ground equals that of the same world without young volcanoes, levelled or not;
 land levelled on another's curve; and the check's four survivors (stacked cones' ground, the south edge, the cell size, the age law), all red now.
 **On the first build's sources three whole-world tests fail** (`tools/first_build.py`): 1 373 m too low on seed 24601, the ground 12 m off there, and the switch not inert under the hard top. Its rule, as a mutant, fails three unit tests.
+
+**[corrected]** The check's own mutants found three that no test saw (the last claim instead of the largest in `marks_without`; K7 taking off positive lift only; the closing going round the north and south edge).
 
 **93 mutants, one for each new constant and branch and each wrong place in the order: 93 red** on the committed code (`mutants.txt`, `tools/mutants.py`; green control; sources compared after). The first run left 8 alive. One was a parameter that did nothing, now gone. Two sat on a condition written twice, now asked once (`levels_land`).
 Three needed the test of the borrowed levelling curve, one a coarser cell in the ground's test, one an assertion at the very top; all red when run again on their own. The switch of S12 itself is red only against the recorded traces (GT-trace), because `level_land` asks it a second time.
