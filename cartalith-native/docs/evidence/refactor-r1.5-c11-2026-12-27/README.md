@@ -1,6 +1,7 @@
 # Volcanoes: the lava check, C-11 (a height limit), C-12 (towns and craters) and lava in each style, 2026-12-27
 
 Branch `r1.5-c11`, worktree `C:/cw/c5`, cut from `claude/codebase-refactor` (`8cbe0a3d6`, C-7 on). Four commits, not pushed.
+**Corrected after the independent check** (`refactor-r1.5-c11-verify-2026-12-27/`): the sentences marked (corrected) below. What was then mended is in `refactor-r1.5-sea-depth-2026-12-27/README.md`.
 **Four switches, all off in the engine and in the app, no row in the table of settings (D-2): no map and no picture changes until the owner has seen the sheets.** `volc.lava_course` (A), `volc.height_limit` (B), `civ.crater_keep_out` (C), `TerrainAppearance::lava_style` (D, drawing only).
 
 Measured on 47 finished worlds: the 41 of C-7's second check and six ordinary ones (`tools/c11.rs`, `measure/`). "Ordinary" means Classic, the app's own new map, whose sea level is always 0.42.
@@ -16,7 +17,7 @@ Measured on 47 finished worlds: the 41 of C-7's second check and six ordinary on
 | Lava | `24601l` (ordinary map, active scoria cone) and `7107l` (active stratocone) show how lava looks; their flows run downhill today, so off and on are alike. `9301l` (a flow that climbs 190 m today) and `9104l` (one that climbs 1 759 m) show the fix: 0.1 to 0.6 % of the picture, a small change. Satellite relief only: today no other style draws lava (section 4) |
 | Lava in each style | `style_naturalvibrant`, `style_satelliterelief`, `style_ink`, `style_watercolor`, `style_print`, `style_atlas`, `style_celtoon`, `style_antique`: the same young volcanoes in each, a stratocone with a molten flow, a shield with flows of 128 to 53 183 years, and a scoria cone with molten fissures |
 
-**To decide:** 1. lava keeps to the ground, on? 2. the height limit, on? It costs the volcanic islands of high-sea maps (section 2). 3. the crater rule, on? 4. The sea floor of such maps lies up to 30 km deep; is that to be looked at (section 2)? 5. lava in every style, on (section 4)?
+**To decide:** 1. lava keeps to the ground, on? 2. the height limit, on? It costs the volcanic islands of high-sea maps (section 2). 3. the crater rule, on? 4. The sea floor of such maps lies up to 77 km deep (corrected: 30 was said here); is that to be looked at (section 2)? 5. lava in every style, on (section 4)?
 
 ## 1. A. Lava
 
@@ -30,6 +31,7 @@ Measured on 47 finished worlds: the 41 of C-7's second check and six ordinary on
 | The same in km on any map? | **Regions yes, planets no** | Middle stratocone flow 2.9, 3.5, 4.7 km on maps under 700, 1 500, 5 000 km; 1 024 against 2 048 cells: 2.4 and 2.9 km, scoria 2.3 and 2.5. On planets the walk's half cell is up to 20 km: short flows are lost (9 stratocone and scoria flows that end on land; 136 with the fix), others are too long (11.7 km where the rule says 8 at most) |
 | Thickness | **Not in the model** | A flow is a colour, it does not raise the ground (real ones: 3 to 30 m, andesite 20 to 300). Only a new bench at the sea has height, 5 m. Left as it is |
 | Colour and "active" marks | **Right** | They lie on the traced flows. Bare lava on the middle flow: 78 % under 50 years, 21 % under 1 000, none over 1 000. Glow only under 50 years (43 of 43). No flow at all on a dead volcano |
+| Lakes | **Flows run into them** (not said here at first) | A flow stops at the sea only. The checker: 77 of 537 flows lie partly in a lake above the sea today, 40 of 396 with all switches on. Lava is not drawn on water |
 | Date line | **Flows end there** | Known, `OUTSTANDING_WORK.md`; not touched |
 | Tests | **Did not cover it** | `lava_flows::bench_census` runs the app's worlds, so late cones are in it, but it looks at the benches alone (19 of 23 cells lie under a drawn flow, all are still land). No test asked whether a flow runs downhill on a finished world |
 
@@ -39,7 +41,7 @@ Measured on 47 finished worlds: the 41 of C-7's second check and six ordinary on
 
 | | Today | Fixed |
 |---|---|---|
-| Flows of young volcanoes that climb over 50 m | 56 of 535 | **1 of 662** (54 m) |
+| Flows of young volcanoes that climb over 50 m | 56 of 535 | **1 of 662** (54 m) at the points a flow is stored at. Corrected: read along the drawn line, on the checker's 42 worlds, 117 of 537 today and **17 of 617** fixed |
 | The longest stratocone flow (rule: 8 km) | 11.7 km | 7.9 km |
 | Flows drawn, all volcanoes | 807 | 978, the new ones on planets |
 | Land moved | | 2 of 47 worlds, a few cells of lava bench; no town |
@@ -65,9 +67,9 @@ A strict 1 to 1 conversion was not taken: it would lower every volcano of every 
 
 **Side effects.**
 - **Volcanic islands of high-sea maps sink.** Volcanoes that reach over the sea: 504 > 357. Fifteen worlds of the "volcanic" kind: 186 > 67 such volcanoes, 267 > 239 islands of any sort; 7106 18 > 1, 9103 21 > 0, 9601 23 > 3. The land share stays, because the sea level is solved for it: other high ground becomes the land. The island of 9108's picture is gone, those of 7106's close-ups too, and the frames there show open water.
-  Why: the sea floor is read at the land's scale, so it lies up to 30 km deep on these maps (Earth: 11), and no real volcano reaches up from there. That is a second fault, not touched here.
+  Why: the sea floor is read at the land's scale, so it lies up to 77 km deep on these maps (corrected; Earth: 11), and no real volcano reaches up from there. That is a second fault, not touched here.
 - **Ordinary maps** (`measure/height_maps.txt`): 0 to 2.3 % of the land moves by over 50 m, nearly all of it on volcanoes. On five of seven 0 to 2 towns stand elsewhere; on 24601 13 of 44 (8 with no town within 10 km), on 123456 11 of 46 (4). So "barely" holds for five and not quite for two. Of 60 scoria cones on five of these maps 31 stood over the highest (up to 1.55 km at the tip); they are lowered, the rest stay.
-- Towns, 47 worlds: 1 724 > 1 705, people +2.4 %. They follow the changed ground (Ruling LC item 30); places are the same on 5 worlds.
+- Towns, 47 worlds: 1 724 > 1 705, people +2.4 %. Places are the same on 5 worlds. Corrected: on ordinary maps they do not "follow the changed ground". The land's height curve was fitted to the whole map, whose top can be a volcano: a lower volcano changed the curve and so all land (24601: the curve alone moves all 13 towns, the volcanoes alone none). On high-sea maps the solved sea level moved.
 
 ## 3. C. Towns and craters (C-12)
 
@@ -80,7 +82,7 @@ A strict 1 to 1 conversion was not taken: it would lower every volcano of every 
 
 | 47 worlds | Off | On |
 |---|---|---|
-| Today's heights: settlements by a living crater | 0 | 0 |
+| Today's heights: settlements by a living crater (corrected: true of these 47 worlds, not in general; the checker's have one) | 0 | 0 |
 | in a dead crater | 3 | 1, on soil above that world's middle (9603) |
 | With the height limit on: by a living crater | 3 (9104, 9601, 9603) | **0** |
 | in a dead crater | 1 | 0 (its soil is poor) |
@@ -105,7 +107,7 @@ Where a flow lies, how it overgrows, its rubble, levees and cracks are those of 
 **Own means:** Cel / Toon fills with three flat colours. Ink, and toon's keyline, also draw the outline of a flow. The app's Ink is a coloured map with pen lines, so it shows the colours too; a style in ink alone (Ink wash) has tone only. Snow hides an old flow, not a fresh one.
 
 **Told apart** (`measure/styles.txt`; OKLab times 100, about 2 is just visible), before light and paper, in the eight looks tested: fresh, old and molten stand 6 or more from each other and from the style's forest, rock, grass, red desert and snow. The nearest: fresh lava beside the darkest wood, 6.4 in Natural Vibrant; Atlas old lava beside wood, 6.6, and beside a molten flow, 6.7. Under a full ramp (Blueprint, Ink wash) a molten flow has on average the ground's lightness, and its light cracks tell it apart.
-**In the finished pictures** lava changes 2 to 5 % of a close-up by 14 to 66. **Night is the exception, 10 on the two larger frames: there it is faint.** Satellite relief is the same to the bit.
+**In the finished pictures** lava changes 2 to 5 % of a close-up by 14 to 66. **Night is faint, 10 on the two larger frames** (corrected: Tanaka relief is about as faint; it was not looked at). Satellite relief is the same to the bit.
 
 **Screen, tiles and export agree** within one level in Natural Vibrant, Blueprint and Satellite relief (one test for the three). The 3D view drapes the tiles, and no shader holds a copy of these colours. Tiles know the setting (it is in their digest). A look is saved with the new key only when it is on. The four settings of the softer relief lane are not touched.
 
@@ -130,4 +132,4 @@ Where a flow lies, how it overgrows, its rubble, levees and cracks are those of 
 
 - **`STATUS.md`**: "Lava check, C-11 and C-12 (branch `r1.5-c11`, `refactor-r1.5-c11-2026-12-27`): built, all three off, waiting for the owner's look. `volc.lava_course`: 56 > 1 flows climb. `volc.height_limit`: no volcano over its kind's highest, volcanic islands of high-sea maps mostly sink. `civ.crater_keep_out`: no settlement by a living crater. `lava_style`: every style draws lava in its own colours; off, waits for the owner's look."
 - **`REFACTOR_PLAN.md`**, D-2: the three generation switches; the switch-on of each adds default, row, `NOT_OFFERED`, `EXCLUDED`, `JS_PATHS` and `R15_FIXES`. `lava_style` is a look's setting: its switch-on is 1.0 in `TerrainAppearance::default`, a row in the table of look settings, and its `skip_serializing_if` taken away in the same step (else a look saved with it off comes back on).
-- **`OUTSTANDING_WORK.md`**, new: "the sea floor is read at the land's metre scale: up to 30 km deep where the sea level is over 0.8 (`refactor-r1.5-c11-2026-12-27`, section 2)"; "lava has no thickness: flows are colour only (section 1)"; "Night shows lava faintly (section 4)". The open question on scoria cones twice as steep as real: with the height limit on none is over 424 m at the rim, but the slope stays, because their width follows the height.
+- **`OUTSTANDING_WORK.md`**, new: "the sea floor is read at the land's metre scale: up to 77 km deep where the sea level is over 0.8 (`refactor-r1.5-c11-2026-12-27`, section 2)"; "lava has no thickness: flows are colour only (section 1)"; "Night shows lava faintly (section 4)". The open question on scoria cones twice as steep as real: with the height limit on none is over 424 m at the rim, but the slope stays, because their width follows the height.

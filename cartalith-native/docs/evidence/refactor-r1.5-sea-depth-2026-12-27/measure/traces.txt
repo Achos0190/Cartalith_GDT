@@ -1,0 +1,413 @@
+
+running 1 test
+test v11s::trace ... 
+123456 - > h: 420252 far land cells, one unit 9206 m
+before/at light_block              moved 0.0000 p95 0.00000 p999 0.00000 max 0.00000 at 1001,654               rain moved 0.7506 p95 0.00424 p999 0.27469 max 0.38923 at 300,504 | off the cones land new 0 gone 0 of 433548
+before/at velocity_pass            moved 0.6394 p95 0.03978 p999 4.65345 max 33.51133 at 287,492               rain moved 0.7506 p95 0.00424 p999 0.27469 max 0.38923 at 300,504 | off the cones land new 4 gone 3 of 432294
+before/at climate_on_eroded        moved 0.6394 p95 0.03978 p999 4.65345 max 33.51133 at 287,492               rain moved 0.7506 p95 0.00424 p999 0.27469 max 0.38923 at 300,504 | off the cones land new 4 gone 3 of 432294
+before/at glacial_pass             moved 0.6394 p95 0.03978 p999 4.65345 max 33.51133 at 287,492               rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 4 gone 3 of 432294
+before/at coastal                  moved 0.6394 p95 0.03978 p999 4.65345 max 33.51133 at 287,492               rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 4 gone 3 of 432294
+before/at hillslope_pass           moved 0.6394 p95 0.03978 p999 4.65345 max 33.51133 at 287,492               rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 4 gone 3 of 432294
+before/at evolve_cycles            moved 0.6394 p95 0.03978 p999 4.65345 max 33.51133 at 287,492               rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 4 gone 3 of 432294
+before/at sediment_fill            moved 0.6394 p95 0.03978 p999 4.65345 max 33.51133 at 287,492               rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 4 gone 3 of 432294
+before/at tidal_flats              moved 0.6394 p95 0.03978 p999 4.65345 max 33.51133 at 287,492               rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 4 gone 3 of 432294
+before/at erode_finish_clamp       moved 0.6394 p95 0.03978 p999 4.65345 max 33.51133 at 287,492               rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 4 gone 3 of 432294
+before/at young_cones_on           moved 0.6394 p95 0.03978 p999 4.65345 max 33.51133 at 287,492               rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 4 gone 3 of 432294
+before/at edifice_pit_fill         moved 0.6394 p95 0.03978 p999 4.65345 max 33.51133 at 287,492               rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 4 gone 3 of 432294
+before/at late_belt_breach         moved 0.6394 p95 0.03978 p999 4.65345 max 33.51133 at 287,492               rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 4 gone 3 of 432294
+before/at supervolcano_row         moved 0.6395 p95 0.03978 p999 4.34454 max 33.51133 at 287,492               rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 3 gone 3 of 432357
+before/at late_kinds               moved 0.6395 p95 0.03978 p999 4.34454 max 33.51133 at 287,492               rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 3 gone 3 of 432357
+before/at dry_active_craters       moved 0.6395 p95 0.03978 p999 4.34454 max 33.51133 at 287,492               rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 3 gone 3 of 432357
+before/at lava_benches             moved 0.6395 p95 0.03978 p999 4.34454 max 33.51133 at 287,492               rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 3 gone 3 of 432357
+before/at coast_hold               moved 0.6395 p95 0.03978 p999 4.34454 max 33.51133 at 287,492               rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 3 gone 3 of 432357
+before/at carve_lithology          moved 0.6460 p95 0.03978 p999 6.52449 max 425.46304 at 636,433              rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 3 gone 1 of 434039
+before/at closing_refresh          moved 0.6460 p95 0.03978 p999 6.52449 max 425.46304 at 636,433              rain moved 0.7544 p95 0.00432 p999 0.25806 max 0.38117 at 297,498 | off the cones land new 3 gone 1 of 434039
+before/at flood_basalt_row         moved 0.6460 p95 0.03978 p999 6.52449 max 425.46304 at 636,433              rain moved 0.7522 p95 0.00449 p999 0.25632 max 0.38064 at 298,499 | off the cones land new 3 gone 1 of 434039
+before/at end                      moved 0.6460 p95 0.03978 p999 6.52449 max 425.46304 at 636,433              rain moved 0.7522 p95 0.00449 p999 0.25632 max 0.38064 at 298,499 | off the cones land new 3 gone 1 of 434039
+before/at soil                     moved 0.8527 p95 0.00028 p999 0.01584 max 0.12834 at 365,471                rain -
+before/at water access             moved 0.0311 p95 0.00000 p999 0.12848 max 0.32305 at 253,482                rain -
+before/at capacity                 moved 0.8542 p95 0.00022 p999 0.01319 max 0.10558 at 383,421                rain -
+before/at corridors                moved 0.2513 p95 0.00004 p999 0.07165 max 0.95641 at 383,421                rain -
+before/at landmass                 moved 1.0000 p95 0.00017 p999 0.00017 max 0.13197 at 383,421                rain -
+before/at coast reach              moved 0.0312 p95 0.00000 p999 0.00017 max 0.19902 at 383,421                rain -
+before/at river reach              moved 0.0015 p95 0.00000 p999 0.08367 max 0.30000 at 662,454                rain -
+before/at river front              moved 0.0005 p95 0.00000 p999 0.00000 max 0.46667 at 777,17                 rain -
+before/at flood                    moved 0.9988 p95 0.00034 p999 0.02136 max 0.62680 at 777,18                 rain -
+before/at suitability              moved 0.9943 p95 0.00029 p999 0.03616 max 0.44270 at 383,421                rain -
+  gone Hamlet village false at 781,11: 218 km from a cone's foot, worth here 0.8412 there 0.7960, ground here 801.5 there 801.5 m, nearest place in the other world 6.7 km
+  gone Hamlet village false at 644,180: 100 km from a cone's foot, worth here 0.8030 there 0.8030, ground here 681.7 there 681.7 m, nearest place in the other world 43.0 km
+  gone Hamlet village true at 682,225: 55 km from a cone's foot, worth here 0.4982 there 0.4980, ground here 787.5 there 787.5 m, nearest place in the other world 18.9 km
+  gone Hamlet village true at 360,398: 38 km from a cone's foot, worth here 0.0608 there 0.0608, ground here 190.3 there 190.3 m, nearest place in the other world 32.1 km
+  gone Hamlet village true at 550,541: 26 km from a cone's foot, worth here 0.3630 there 0.3630, ground here 1799.1 there 1799.1 m, nearest place in the other world 18.9 km
+  gone Hamlet village true at 886,54: 218 km from a cone's foot, worth here 0.2341 there 0.2341, ground here 899.2 there 899.2 m, nearest place in the other world 12.2 km
+  new  Town village false at 386,479: -5 km from a cone's foot, worth here 0.8264 there 0.0000, ground here 0.5 there -6.2 m, nearest place in the other world 36.4 km
+  new  Hamlet village false at 776,18: 212 km from a cone's foot, worth here 0.8045 there 0.6253, ground here 802.4 there 802.4 m, nearest place in the other world 6.7 km
+  the cells round the start of that step, height m and whether a river runs there: [(698.0, 0), (770.0, 0), (852.0, 1), (681.0, 1), (745.0, 1), (837.0, 0), (680.0, 0), (753.0, 0), (876.0, 0)]
+worst climb 107 m from 288,233 to 289,232; nearest cones [(18.297140581671485, Supervolcano, 59.458114266053336, 631000.0), (166.09077913068492, Shield, 6.73044912815094, 1224.7999227281189), (188.4579732360374, Shield, 6.5394076418876645, 1114775.9122350998)]
+  -: light_block 691>802 velocity_pass 745>852 climate_on_eroded 745>852 glacial_pass 745>852 coastal 745>852 hillslope_pass 745>852 evolve_cycles 745>852 sediment_fill 745>852 tidal_flats 745>852 erode_finish_clamp 745>852 young_cones_on 745>852 edifice_pit_f
+  h: light_block 691>802 velocity_pass 745>852 climate_on_eroded 745>852 glacial_pass 745>852 coastal 745>852 hillslope_pass 745>852 evolve_cycles 745>852 sediment_fill 745>852 tidal_flats 745>852 erode_finish_clamp 745>852 young_cones_on 745>852 edifice_pit_f
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1731 filtered out; finished in 26.90s
+
+
+
+running 1 test
+test v11s::trace ... 
+5516 - > h: 284150 far land cells, one unit 8273 m
+before/at light_block              moved 0.0000 p95 0.00000 p999 0.00000 max 0.00000 at 1023,654               rain moved 0.7107 p95 0.00163 p999 0.00264 max 0.01588 at 480,151 | off the cones land new 0 gone 0 of 291557
+before/at velocity_pass            moved 0.5207 p95 0.00888 p999 0.08482 max 0.89280 at 488,149                rain moved 0.7107 p95 0.00163 p999 0.00264 max 0.01588 at 480,151 | off the cones land new 0 gone 1 of 291156
+before/at climate_on_eroded        moved 0.5207 p95 0.00888 p999 0.08482 max 0.89280 at 488,149                rain moved 0.7107 p95 0.00163 p999 0.00264 max 0.01588 at 480,151 | off the cones land new 0 gone 1 of 291156
+before/at glacial_pass             moved 0.5207 p95 0.00888 p999 0.08482 max 0.89280 at 488,149                rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291156
+before/at coastal                  moved 0.5207 p95 0.00888 p999 0.08630 max 0.89280 at 488,149                rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291157
+before/at hillslope_pass           moved 0.5207 p95 0.00888 p999 0.08630 max 0.89280 at 488,149                rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291157
+before/at evolve_cycles            moved 0.5207 p95 0.00888 p999 0.08630 max 0.89280 at 488,149                rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291157
+before/at sediment_fill            moved 0.5207 p95 0.00888 p999 0.08630 max 0.89280 at 488,149                rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291157
+before/at tidal_flats              moved 0.5207 p95 0.00888 p999 0.08630 max 0.89280 at 488,149                rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291157
+before/at erode_finish_clamp       moved 0.5207 p95 0.00888 p999 0.08630 max 0.89280 at 488,149                rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291157
+before/at young_cones_on           moved 0.5207 p95 0.00888 p999 0.08630 max 0.89280 at 488,149                rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291157
+before/at edifice_pit_fill         moved 0.5207 p95 0.00888 p999 0.08630 max 0.89280 at 488,149                rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291157
+before/at late_belt_breach         moved 0.5207 p95 0.00888 p999 0.08630 max 0.89280 at 488,149                rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291157
+before/at supervolcano_row         moved 0.5204 p95 0.00888 p999 0.08605 max 52.36399 at 474,142               rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291160
+before/at late_kinds               moved 0.5204 p95 0.00888 p999 0.08605 max 52.36399 at 474,142               rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291160
+before/at dry_active_craters       moved 0.5204 p95 0.00888 p999 0.08605 max 52.36399 at 474,142               rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291160
+before/at lava_benches             moved 0.5204 p95 0.00888 p999 0.08605 max 52.36399 at 474,142               rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291160
+before/at coast_hold               moved 0.5204 p95 0.00888 p999 0.08605 max 52.36399 at 474,142               rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291162
+before/at carve_lithology          moved 0.5316 p95 0.00888 p999 0.08531 max 87.58743 at 900,484               rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291903
+before/at closing_refresh          moved 0.5316 p95 0.00888 p999 0.08531 max 87.58743 at 900,484               rain moved 0.7118 p95 0.00200 p999 0.00436 max 0.12095 at 889,454 | off the cones land new 0 gone 1 of 291903
+before/at flood_basalt_row         moved 0.5316 p95 0.00888 p999 0.08531 max 87.58743 at 900,484               rain moved 0.7107 p95 0.00142 p999 0.00813 max 0.12087 at 889,454 | off the cones land new 0 gone 1 of 291903
+before/at end                      moved 0.5316 p95 0.00888 p999 0.08531 max 87.58743 at 900,484               rain moved 0.7107 p95 0.00142 p999 0.00813 max 0.12087 at 889,454 | off the cones land new 0 gone 1 of 291903
+before/at soil                     moved 0.8440 p95 0.00009 p999 0.00030 max 0.00951 at 345,66                 rain -
+before/at water access             moved 0.0049 p95 0.00000 p999 0.03853 max 0.08459 at 676,197                rain -
+before/at capacity                 moved 0.8450 p95 0.00007 p999 0.00035 max 0.00726 at 227,376                rain -
+before/at corridors                moved 0.2182 p95 0.00002 p999 0.00026 max 0.60372 at 474,143                rain -
+before/at landmass                 moved 1.0000 p95 0.00013 p999 0.00013 max 0.87302 at 889,454                rain -
+before/at coast reach              moved 0.0399 p95 0.00000 p999 0.00006 max 0.00023 at 248,87                 rain -
+before/at river reach              moved 0.0001 p95 0.00000 p999 0.00000 max 0.06000 at 52,177                 rain -
+before/at river front              moved 0.0000 p95 0.00000 p999 0.00000 max 0.20000 at 52,177                 rain -
+before/at flood                    moved 0.9993 p95 0.00008 p999 0.00028 max 0.59888 at 889,454                rain -
+before/at suitability              moved 0.9934 p95 0.00004 p999 0.00931 max 0.30568 at 889,454                rain -
+  gone Hamlet village false at 283,182: -23 km from a cone's foot, worth here 0.7499 there 0.7464, ground here 384.7 there 325.3 m, nearest place in the other world 17.2 km
+  gone Hamlet village false at 270,131: 12 km from a cone's foot, worth here 0.4815 there 0.4815, ground here 23.0 there 23.0 m, nearest place in the other world 15.0 km
+  gone Hamlet village true at 436,65: 60 km from a cone's foot, worth here 0.0729 there 0.0729, ground here 709.5 there 709.5 m, nearest place in the other world 18.2 km
+  new  Hamlet village false at 273,150: 2 km from a cone's foot, worth here 0.5835 there 0.5831, ground here 0.8 there 0.8 m, nearest place in the other world 15.0 km
+  new  Hamlet village false at 294,201: -35 km from a cone's foot, worth here 0.6333 there 0.2560, ground here 1268.4 there 1517.1 m, nearest place in the other world 17.2 km
+  new  Hamlet village true at 291,134: 15 km from a cone's foot, worth here 0.0904 there 0.0904, ground here 3446.6 there 3446.6 m, nearest place in the other world 16.6 km
+  new  Hamlet village true at 333,76: 32 km from a cone's foot, worth here 0.2596 there 0.2596, ground here 908.4 there 908.4 m, nearest place in the other world 63.3 km
+  the cells round the start of that step, height m and whether a river runs there: [(653.0, 0), (660.0, 0), (677.0, 1), (650.0, 1), (651.0, 1), (657.0, 0), (651.0, 0), (650.0, 0), (651.0, 0)]
+worst climb 26 m from 413,79 to 414,78; nearest cones [(73.2556505175207, Dome, 1.5, 8999.517230059442), (80.83548887016605, Cinder, 2.5, 528428.8235044737), (86.7918722692334, Cinder, 2.5, 61.45939350406114)]
+  -: light_block 647>646 velocity_pass 651>677 climate_on_eroded 651>677 glacial_pass 651>677 coastal 651>677 hillslope_pass 651>677 evolve_cycles 651>677 sediment_fill 651>677 tidal_flats 651>677 erode_finish_clamp 651>677 young_cones_on 651>677 edifice_pit_f
+  h: light_block 647>646 velocity_pass 651>677 climate_on_eroded 651>677 glacial_pass 651>677 coastal 651>677 hillslope_pass 651>677 evolve_cycles 651>677 sediment_fill 651>677 tidal_flats 651>677 erode_finish_clamp 651>677 young_cones_on 651>677 edifice_pit_f
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1731 filtered out; finished in 20.17s
+
+
+
+running 1 test
+test v11s::trace ... 
+5519 - > h: 404030 far land cells, one unit 10504 m
+before/at light_block              moved 0.0000 p95 0.00000 p999 0.00000 max 0.00000 at 1023,654               rain moved 0.7308 p95 0.00429 p999 0.04080 max 0.06405 at 417,149 | off the cones land new 0 gone 0 of 411611
+before/at velocity_pass            moved 0.5837 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7308 p95 0.00429 p999 0.04080 max 0.06405 at 417,149 | off the cones land new 1 gone 0 of 411026
+before/at climate_on_eroded        moved 0.5837 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7308 p95 0.00429 p999 0.04080 max 0.06405 at 417,149 | off the cones land new 1 gone 0 of 411026
+before/at glacial_pass             moved 0.5837 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411026
+before/at coastal                  moved 0.5837 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411026
+before/at hillslope_pass           moved 0.5837 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411026
+before/at evolve_cycles            moved 0.5837 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411026
+before/at sediment_fill            moved 0.5837 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411026
+before/at tidal_flats              moved 0.5837 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411026
+before/at erode_finish_clamp       moved 0.5837 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411026
+before/at young_cones_on           moved 0.5837 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411026
+before/at edifice_pit_fill         moved 0.5837 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411026
+before/at late_belt_breach         moved 0.5837 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411026
+before/at supervolcano_row         moved 0.5836 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411031
+before/at late_kinds               moved 0.5836 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411031
+before/at dry_active_craters       moved 0.5836 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411031
+before/at lava_benches             moved 0.5836 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411031
+before/at coast_hold               moved 0.5836 p95 0.04070 p999 0.44203 max 13.08811 at 349,542               rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411031
+before/at carve_lithology          moved 0.5915 p95 0.04195 p999 2.29593 max 437.55560 at 361,566              rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411994
+before/at closing_refresh          moved 0.5915 p95 0.04195 p999 2.29593 max 437.55560 at 361,566              rain moved 0.7243 p95 0.00364 p999 0.04045 max 0.09058 at 266,393 | off the cones land new 1 gone 0 of 411994
+before/at flood_basalt_row         moved 0.5915 p95 0.04195 p999 2.29593 max 437.55560 at 361,566              rain moved 0.7303 p95 0.00513 p999 0.04577 max 0.10329 at 266,392 | off the cones land new 1 gone 0 of 411994
+before/at end                      moved 0.5915 p95 0.04195 p999 2.29593 max 437.55560 at 361,566              rain moved 0.7303 p95 0.00513 p999 0.04577 max 0.10329 at 266,392 | off the cones land new 1 gone 0 of 411994
+before/at soil                     moved 0.7961 p95 0.00092 p999 0.01305 max 0.03182 at 293,454                rain -
+before/at water access             moved 0.0372 p95 0.00000 p999 0.22120 max 0.75207 at 359,543                rain -
+before/at capacity                 moved 0.8004 p95 0.00068 p999 0.01300 max 0.02898 at 293,454                rain -
+before/at corridors                moved 0.3042 p95 0.00006 p999 0.25844 max 0.90338 at 306,386                rain -
+before/at landmass                 moved 1.0000 p95 0.00029 p999 0.00029 max 0.00029 at 412,654                rain -
+before/at coast reach              moved 0.0171 p95 0.00000 p999 0.00007 max 0.00602 at 465,357                rain -
+before/at river reach              moved 0.0059 p95 0.00000 p999 0.30000 max 0.40000 at 244,495                rain -
+before/at river front              moved 0.0022 p95 0.00000 p999 0.13333 max 0.40000 at 244,495                rain -
+before/at flood                    moved 0.9994 p95 0.00047 p999 0.06279 max 0.43822 at 251,490                rain -
+before/at suitability              moved 0.9774 p95 0.00102 p999 0.12002 max 0.42512 at 179,547                rain -
+  gone City village false at 296,456: 63 km from a cone's foot, worth here 0.8870 there 0.6943, ground here 1361.8 there 1361.9 m, nearest place in the other world 60.9 km
+  gone Hamlet village false at 238,494: 85 km from a cone's foot, worth here 0.8108 there 0.5369, ground here 1096.2 there 1098.0 m, nearest place in the other world 55.6 km
+  gone Hamlet village true at 359,350: 73 km from a cone's foot, worth here 0.4716 there 0.4713, ground here 969.1 there 969.2 m, nearest place in the other world 4.4 km
+  gone Hamlet village true at 336,24: 229 km from a cone's foot, worth here 0.2330 there 0.2330, ground here 963.6 there 963.6 m, nearest place in the other world 21.6 km
+  gone Hamlet village true at 313,244: 108 km from a cone's foot, worth here 0.1769 there 0.1769, ground here 769.6 there 769.6 m, nearest place in the other world 60.8 km
+  gone Hamlet village true at 105,68: 251 km from a cone's foot, worth here 0.2138 there 0.2138, ground here 538.3 there 538.3 m, nearest place in the other world 4.8 km
+  new  Village village false at 427,480: -16 km from a cone's foot, worth here 0.7988 there 0.2539, ground here 13.2 there 36.7 m, nearest place in the other world 98.0 km
+  new  Hamlet village false at 334,524: 25 km from a cone's foot, worth here 0.7623 there 0.4808, ground here 1511.7 there 1511.5 m, nearest place in the other world 44.8 km
+  new  Hamlet village true at 351,341: 76 km from a cone's foot, worth here 0.2819 there 0.2821, ground here 951.1 there 951.0 m, nearest place in the other world 9.4 km
+  new  Hamlet village true at 355,354: 75 km from a cone's foot, worth here 0.4672 there 0.4674, ground here 985.2 there 985.2 m, nearest place in the other world 4.4 km
+  new  Hamlet village true at 333,570: 39 km from a cone's foot, worth here 0.2497 there 0.2496, ground here 1625.1 there 1625.2 m, nearest place in the other world 15.0 km
+  new  Hamlet village true at 106,62: 255 km from a cone's foot, worth here 0.1998 there 0.1998, ground here 520.0 there 520.0 m, nearest place in the other world 4.8 km
+  the cells round the start of that step, height m and whether a river runs there: [(1.0, 0), (197.0, 1), (338.0, 1), (1.0, 1), (127.0, 1), (358.0, 1), (1.0, 0), (243.0, 0), (473.0, 1)]
+worst climb 70 m from 821,255 to 821,254; nearest cones [(250.69572938457287, Cinder, 2.5, 5070.238631900052), (275.1016263642146, Shield, 13.287351381778716, 531028.7503225115), (277.41020523688155, Cinder, 2.5, 563398.6660884534)]
+  -: light_block 290>263 velocity_pass 227>198 climate_on_eroded 227>198 glacial_pass 227>198 coastal 227>198 hillslope_pass 227>198 evolve_cycles 227>198 sediment_fill 227>198 tidal_flats 227>198 erode_finish_clamp 227>198 young_cones_on 227>198 edifice_pit_f
+  h: light_block 290>263 velocity_pass 227>198 climate_on_eroded 227>198 glacial_pass 227>198 coastal 227>198 hillslope_pass 227>198 evolve_cycles 227>198 sediment_fill 227>198 tidal_flats 227>198 erode_finish_clamp 227>198 young_cones_on 227>198 edifice_pit_f
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1731 filtered out; finished in 21.84s
+
+
+
+running 1 test
+test v11s::trace ... 
+9419 - > h: 1548 far land cells, one unit 81379 m
+before/at light_block              moved 0.0000 p95 0.00000 p999 0.00000 max 0.00000 at 125,127                rain moved 0.7384 p95 0.02694 p999 0.10223 max 0.12416 at 100,27 | off the cones land new 0 gone 0 of 1543
+before/at velocity_pass            moved 0.9994 p95 19.81467 p999 119.42159 max 241.69048 at 78,28             rain moved 0.7384 p95 0.02694 p999 0.10223 max 0.12416 at 100,27 | off the cones land new 0 gone 1 of 1539
+before/at climate_on_eroded        moved 0.9994 p95 19.81467 p999 119.42159 max 241.69048 at 78,28             rain moved 0.7384 p95 0.02694 p999 0.10223 max 0.12416 at 100,27 | off the cones land new 0 gone 1 of 1539
+before/at glacial_pass             moved 0.9994 p95 19.81467 p999 119.42159 max 241.69048 at 78,28             rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 1 of 1539
+before/at coastal                  moved 0.9994 p95 20.03295 p999 121.76928 max 241.34124 at 78,28             rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 1 of 1539
+before/at hillslope_pass           moved 0.9994 p95 20.03295 p999 121.76928 max 241.34124 at 78,28             rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 1 of 1539
+before/at evolve_cycles            moved 0.9994 p95 20.03295 p999 121.76928 max 241.34124 at 78,28             rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 1 of 1539
+before/at sediment_fill            moved 0.9994 p95 20.03295 p999 121.76928 max 241.34124 at 78,28             rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 1 of 1539
+before/at tidal_flats              moved 0.9994 p95 20.03295 p999 121.76928 max 241.34124 at 78,28             rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 1 of 1539
+before/at erode_finish_clamp       moved 0.9994 p95 20.03295 p999 121.76928 max 241.34124 at 78,28             rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 1 of 1539
+before/at young_cones_on           moved 0.9994 p95 20.03295 p999 121.76928 max 241.34124 at 78,28             rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 1 of 1539
+before/at edifice_pit_fill         moved 0.9994 p95 20.03295 p999 121.76928 max 241.34124 at 78,28             rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 1 of 1539
+before/at late_belt_breach         moved 0.9994 p95 20.03295 p999 121.76928 max 241.34124 at 78,28             rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 1 of 1539
+before/at supervolcano_row         moved 0.9955 p95 19.55274 p999 121.78868 max 241.34124 at 78,28             rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 0 of 1541
+before/at late_kinds               moved 0.9955 p95 19.55274 p999 121.78868 max 241.34124 at 78,28             rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 0 of 1541
+before/at dry_active_craters       moved 0.9955 p95 19.55274 p999 121.78868 max 241.34124 at 78,28             rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 0 of 1541
+before/at lava_benches             moved 0.9955 p95 19.55274 p999 121.78868 max 241.34124 at 78,28             rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 0 of 1541
+before/at coast_hold               moved 0.9955 p95 19.55274 p999 121.78868 max 241.34124 at 78,28             rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 0 of 1541
+before/at carve_lithology          moved 0.9709 p95 20.03295 p999 2366.46832 max 4362.85583 at 98,24           rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 0 of 1575
+before/at closing_refresh          moved 0.9709 p95 20.03295 p999 2366.46832 max 4362.85583 at 98,24           rain moved 0.7339 p95 0.02172 p999 0.06844 max 0.24224 at 74,21 | off the cones land new 0 gone 0 of 1575
+before/at flood_basalt_row         moved 0.9709 p95 20.03295 p999 2366.46832 max 4362.85583 at 98,24           rain moved 0.7229 p95 0.03400 p999 0.08935 max 0.10363 at 75,22 | off the cones land new 0 gone 0 of 1575
+before/at end                      moved 0.9709 p95 20.03295 p999 2366.46832 max 4362.85583 at 98,24           rain moved 0.7229 p95 0.03400 p999 0.08935 max 0.10363 at 75,22 | off the cones land new 0 gone 0 of 1575
+before/at soil                     moved 1.0000 p95 0.00003 p999 0.00482 max 0.00993 at 97,24                  rain -
+before/at water access             moved 0.0355 p95 0.00000 p999 0.29781 max 0.29781 at 75,11                  rain -
+before/at capacity                 moved 1.0000 p95 0.00001 p999 0.00359 max 0.00597 at 97,24                  rain -
+before/at corridors                moved 0.1764 p95 0.00068 p999 0.37500 max 0.74527 at 100,8                  rain -
+before/at landmass                 moved 0.2358 p95 0.01684 p999 0.01684 max 0.03325 at 179,18                 rain -
+before/at coast reach              moved 0.5129 p95 0.00046 p999 0.04727 max 0.04727 at 81,22                  rain -
+before/at river reach              moved 0.0045 p95 0.00000 p999 0.03515 max 0.08754 at 79,25                  rain -
+before/at river front              moved 0.0032 p95 0.00000 p999 0.08284 max 0.28284 at 100,12                 rain -
+before/at flood                    moved 1.0000 p95 0.00672 p999 0.10945 max 0.25051 at 98,24                  rain -
+before/at suitability              moved 0.9968 p95 0.01300 p999 0.18845 max 0.21920 at 100,12                 rain -
+  gone Capital village false at 87,25: -14 km from a cone's foot, worth here 0.7229 there 0.7297, ground here 3498.3 there 3394.3 m, nearest place in the other world 52.4 km
+  gone Hamlet village false at 79,29: -2 km from a cone's foot, worth here 0.6985 there 0.6831, ground here 4746.0 there 4937.6 m, nearest place in the other world 52.4 km
+  gone Hamlet village false at 111,12: 301 km from a cone's foot, worth here 0.4614 there 0.4610, ground here 188.1 there 187.8 m, nearest place in the other world 58.6 km
+  gone Hamlet village true at 99,21: 127 km from a cone's foot, worth here 0.2236 there 0.2230, ground here 7432.8 there 7428.3 m, nearest place in the other world 91.5 km
+  gone Hamlet village true at 124,121: 790 km from a cone's foot, worth here 0.7142 there 0.7142, ground here 3929.8 there 3930.6 m, nearest place in the other world 48.3 km
+  new  Capital village false at 83,27: -40 km from a cone's foot, worth here 0.7858 there 0.4999, ground here 3641.7 there 9809.3 m, nearest place in the other world 52.4 km
+  new  Capital village false at 89,14: 114 km from a cone's foot, worth here 0.7684 there 0.7681, ground here 4958.2 there 4963.9 m, nearest place in the other world 131.0 km
+  new  Hamlet village false at 75,33: 56 km from a cone's foot, worth here 0.6949 there 0.6941, ground here 3225.8 there 3242.3 m, nearest place in the other world 66.3 km
+  the cells round the start of that step, height m and whether a river runs there: [(3307.0, 1), (3307.0, 1), (4550.0, 1), (6693.0, 1), (45.0, 1), (45.0, 1), (4216.0, 1), (2944.0, 1), (3365.0, 1)]
+worst climb 2899 m from 80,24 to 80,25; nearest cones [(5.783096963175583, Strato, 5.639518074790637, 45328.571273673086), (5.839609286283959, Cinder, 2.5, 545932.1649961001), (7.26469614255667, Cinder, 2.5, 508199.8528796424)]
+  -: light_block 4182>5112 velocity_pass 3773>3001 climate_on_eroded 3773>3001 glacial_pass 3773>3001 coastal 3752>2965 hillslope_pass 3752>2965 evolve_cycles 3752>2965 sediment_fill 3752>2965 tidal_flats 3752>2965 erode_finish_clamp 3752>2965 young_cones_on 3
+  h: light_block 4182>5112 velocity_pass 3765>2981 climate_on_eroded 3765>2981 glacial_pass 3765>2981 coastal 3744>2946 hillslope_pass 3744>2946 evolve_cycles 3744>2946 sediment_fill 3744>2946 tidal_flats 3744>2946 erode_finish_clamp 3744>2946 young_cones_on 3
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1731 filtered out; finished in 2.42s
+
+
+
+running 1 test
+test v11s::trace ... 
+5508 h > hf: 259303 far land cells, one unit 23351 m
+before/at light_block              moved 0.0054 p95 0.00000 p999 41.52304 max 230.14290 at 335,198             rain moved 0.8688 p95 0.03005 p999 0.24735 max 0.46090 at 506,457 | off the cones land new 0 gone 0 of 262794
+before/at velocity_pass            moved 0.9557 p95 9.70504 p999 94.78036 max 2455.18698 at 363,222            rain moved 0.8688 p95 0.03005 p999 0.24735 max 0.46090 at 506,457 | off the cones land new 1504 gone 8 of 261846
+before/at climate_on_eroded        moved 0.9557 p95 9.70504 p999 94.78036 max 2455.18698 at 363,222            rain moved 0.8688 p95 0.03005 p999 0.24735 max 0.46090 at 506,457 | off the cones land new 1504 gone 8 of 261846
+before/at glacial_pass             moved 0.9557 p95 9.70504 p999 94.78036 max 2455.18698 at 363,222            rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 1504 gone 8 of 261846
+before/at coastal                  moved 0.9557 p95 9.70504 p999 94.78036 max 2455.18698 at 363,222            rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 1504 gone 8 of 261846
+before/at hillslope_pass           moved 0.9557 p95 9.70504 p999 94.78036 max 2455.18698 at 363,222            rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 1504 gone 8 of 261846
+before/at evolve_cycles            moved 0.9557 p95 9.70504 p999 94.78036 max 2455.18698 at 363,222            rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 1504 gone 8 of 261846
+before/at sediment_fill            moved 0.9557 p95 9.70504 p999 94.78036 max 2455.18698 at 363,222            rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 1504 gone 8 of 261846
+before/at tidal_flats              moved 0.9557 p95 9.70504 p999 94.78036 max 2455.18698 at 363,222            rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 1504 gone 8 of 261846
+before/at erode_finish_clamp       moved 0.9557 p95 9.70504 p999 94.78036 max 2455.18698 at 363,222            rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 1504 gone 8 of 261846
+before/at young_cones_on           moved 0.9557 p95 9.70504 p999 94.78036 max 2455.18698 at 363,222            rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 1504 gone 8 of 261846
+before/at edifice_pit_fill         moved 0.9557 p95 9.70504 p999 94.78036 max 2455.18698 at 363,222            rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 1504 gone 8 of 261846
+before/at late_belt_breach         moved 0.9557 p95 9.70504 p999 94.78036 max 2455.18698 at 363,222            rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 1504 gone 8 of 261846
+before/at supervolcano_row         moved 0.9559 p95 9.72731 p999 100.01632 max 2455.18698 at 363,222           rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 1721 gone 8 of 261992
+before/at late_kinds               moved 0.9559 p95 9.72731 p999 100.01632 max 2455.18698 at 363,222           rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 1721 gone 8 of 261992
+before/at dry_active_craters       moved 0.9559 p95 9.72731 p999 100.01632 max 2455.18698 at 363,222           rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 1721 gone 8 of 261992
+before/at lava_benches             moved 0.9559 p95 9.72731 p999 100.01632 max 2455.18698 at 363,222           rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 1721 gone 8 of 261992
+before/at coast_hold               moved 0.9559 p95 9.72731 p999 100.01632 max 2455.18698 at 363,222           rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 1721 gone 8 of 261992
+before/at carve_lithology          moved 0.9545 p95 9.39328 p999 42.77844 max 776.03012 at 177,294             rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 829 gone 7 of 264198
+before/at closing_refresh          moved 0.9545 p95 9.39328 p999 42.77844 max 776.03012 at 177,294             rain moved 0.8672 p95 0.03166 p999 0.26707 max 0.36544 at 310,345 | off the cones land new 829 gone 7 of 264198
+before/at flood_basalt_row         moved 0.9545 p95 9.39328 p999 42.77844 max 776.03012 at 177,294             rain moved 0.8666 p95 0.03574 p999 0.24913 max 0.33089 at 168,600 | off the cones land new 829 gone 7 of 264198
+before/at end                      moved 0.9545 p95 9.39328 p999 42.77844 max 776.03012 at 177,294             rain moved 0.8666 p95 0.03574 p999 0.24913 max 0.33089 at 168,600 | off the cones land new 829 gone 7 of 264198
+before/at soil                     moved 0.9720 p95 0.00817 p999 0.07980 max 0.18904 at 607,497                rain -
+before/at water access             moved 0.1209 p95 0.04433 p999 0.34238 max 0.56922 at 187,294                rain -
+before/at capacity                 moved 0.9721 p95 0.00794 p999 0.06996 max 0.16919 at 608,497                rain -
+before/at corridors                moved 0.4238 p95 0.03360 p999 0.79602 max 0.99994 at 841,7                  rain -
+before/at landmass                 moved 1.0000 p95 0.02116 p999 0.03179 max 0.73660 at 448,611                rain -
+before/at coast reach              moved 0.0953 p95 0.01247 p999 0.11131 max 0.32322 at 990,24                 rain -
+before/at river reach              moved 0.0207 p95 0.00000 p999 0.32000 max 0.70000 at 511,460                rain -
+before/at river front              moved 0.0069 p95 0.00000 p999 0.30000 max 0.70000 at 511,463                rain -
+before/at flood                    moved 0.9994 p95 0.00532 p999 0.28897 max 0.55468 at 318,446                rain -
+before/at suitability              moved 0.9994 p95 0.02790 p999 0.20950 max 0.74903 at 191,195                rain -
+  gone City village false at 599,481: 257 km from a cone's foot, worth here 0.9233 there 0.9345, ground here 1.0 there 1.0 m, nearest place in the other world 5.1 km
+  gone Hamlet village false at 209,593: 123 km from a cone's foot, worth here 0.8563 there 0.8035, ground here 0.0 there 0.0 m, nearest place in the other world 1.2 km
+  gone Hamlet village false at 650,528: 318 km from a cone's foot, worth here 0.8488 there 0.8539, ground here 1.0 there 0.0 m, nearest place in the other world 9.5 km
+  gone Hamlet village false at 364,126: 37 km from a cone's foot, worth here 0.7350 there 0.6586, ground here 336.5 there 337.2 m, nearest place in the other world 5.9 km
+  gone City village false at 34,359: 89 km from a cone's foot, worth here 0.7570 there 0.7612, ground here 19.5 there 18.0 m, nearest place in the other world 0.9 km
+  gone City village false at 621,78: 26 km from a cone's foot, worth here 0.7252 there 0.7176, ground here 4.1 there 3.7 m, nearest place in the other world 3.9 km
+  gone Hamlet village false at 296,508: 89 km from a cone's foot, worth here 0.7982 there 0.7555, ground here 1.9 there 2.9 m, nearest place in the other world 3.5 km
+  gone Hamlet village false at 558,458: 217 km from a cone's foot, worth here 0.5811 there 0.6054, ground here 1.0 there 1.0 m, nearest place in the other world 41.3 km
+  gone Hamlet village false at 449,609: 246 km from a cone's foot, worth here 0.8014 there 0.7823, ground here 3.2 there 3.5 m, nearest place in the other world 2.6 km
+  gone Hamlet village false at 299,555: 127 km from a cone's foot, worth here 0.8010 there 0.7859, ground here 1.0 there 1.0 m, nearest place in the other world 3.2 km
+  gone Hamlet village false at 232,158: 130 km from a cone's foot, worth here 0.7963 there 0.6160, ground here 90.6 there 90.6 m, nearest place in the other world 29.3 km
+  gone Hamlet village false at 363,511: 133 km from a cone's foot, worth here 0.7415 there 0.7595, ground here 1.7 there 1.9 m, nearest place in the other world 19.2 km
+  gone Hamlet village false at 217,98: 166 km from a cone's foot, worth here 0.7888 there 0.7887, ground here 1268.8 there 1268.8 m, nearest place in the other world 40.4 km
+  gone Hamlet village false at 625,154: 89 km from a cone's foot, worth here 0.7761 there 0.7864, ground here 3.5 there 2.3 m, nearest place in the other world 14.5 km
+  gone Hamlet village false at 631,575: 336 km from a cone's foot, worth here 0.6525 there 0.6666, ground here 1.0 there 1.0 m, nearest place in the other world 6.3 km
+  gone Hamlet village false at 839,33: 119 km from a cone's foot, worth here 0.7661 there 0.7657, ground here 19.9 there 19.8 m, nearest place in the other world 14.5 km
+  gone Hamlet village false at 983,80: 251 km from a cone's foot, worth here 0.7384 there 0.7330, ground here 2.9 there 6.4 m, nearest place in the other world 11.2 km
+  gone Hamlet village false at 371,434: 116 km from a cone's foot, worth here 0.7585 there 0.7842, ground here 0.0 there 0.0 m, nearest place in the other world 0.9 km
+  gone Hamlet village false at 915,131: 210 km from a cone's foot, worth here 0.7567 there 0.7439, ground here 1.1 there 0.7 m, nearest place in the other world 12.6 km
+  gone Hamlet village false at 131,521: 47 km from a cone's foot, worth here 0.7229 there 0.7465, ground here 1.0 there 0.3 m, nearest place in the other world 50.2 km
+  gone Hamlet village false at 164,580: 99 km from a cone's foot, worth here 0.7522 there 0.7605, ground here 1.0 there 0.0 m, nearest place in the other world 42.3 km
+  gone Hamlet village true at 225,148: 139 km from a cone's foot, worth here 0.0904 there 0.0903, ground here 584.4 there 584.4 m, nearest place in the other world 27.1 km
+  gone Hamlet village true at 244,113: 139 km from a cone's foot, worth here 0.1522 there 0.1521, ground here 1089.3 there 1089.3 m, nearest place in the other world 15.8 km
+  gone Hamlet village true at 148,515: 41 km from a cone's foot, worth here 0.2666 there 0.2660, ground here 370.5 there 369.9 m, nearest place in the other world 35.0 km
+  gone Hamlet village true at 159,556: 78 km from a cone's foot, worth here 0.6190 there 0.5788, ground here 49.3 there 47.7 m, nearest place in the other world 55.9 km
+  new  City village false at 604,484: 262 km from a cone's foot, worth here 0.5636 there 0.3469, ground here 18.0 there 42.6 m, nearest place in the other world 5.1 km
+  new  Hamlet village false at 511,459: 191 km from a cone's foot, worth here 0.8116 there 0.3601, ground here 8.8 there 15.6 m, nearest place in the other world 41.3 km
+  new  Capital village false at 842,3: 119 km from a cone's foot, worth here 0.8914 there 0.7302, ground here 0.6 there 0.8 m, nearest place in the other world 26.5 km
+  new  Hamlet village false at 825,177: 169 km from a cone's foot, worth here 0.8861 there 0.6699, ground here 0.2 there 9.6 m, nearest place in the other world 51.2 km
+  new  Hamlet village false at 641,522: 309 km from a cone's foot, worth here 0.8238 there 0.8210, ground here 0.0 there 0.0 m, nearest place in the other world 9.5 km
+  new  Village village false at 725,207: 144 km from a cone's foot, worth here 0.8624 there 0.6824, ground here 0.1 there 1.0 m, nearest place in the other world 42.2 km
+  new  Hamlet village false at 210,594: 124 km from a cone's foot, worth here 0.8495 there 0.8373, ground here 0.0 there 0.0 m, nearest place in the other world 1.2 km
+  new  Village village false at 743,53: 44 km from a cone's foot, worth here 0.7083 there 0.5557, ground here 0.0 there 0.0 m, nearest place in the other world 86.2 km
+  new  Village village false at 486,616: 275 km from a cone's foot, worth here 0.7696 there 0.7508, ground here 4.2 there 12.9 m, nearest place in the other world 33.1 km
+  new  City village false at 358,123: 43 km from a cone's foot, worth here 0.8254 there 0.8319, ground here 331.8 there 331.9 m, nearest place in the other world 5.9 km
+  new  Hamlet village false at 34,360: 88 km from a cone's foot, worth here 0.7285 there 0.6659, ground here 1.0 there 1.0 m, nearest place in the other world 0.9 km
+  new  Hamlet village false at 300,508: 91 km from a cone's foot, worth here 0.8212 there 0.7721, ground here 0.0 there 0.0 m, nearest place in the other world 3.5 km
+  new  Hamlet village false at 617,76: 26 km from a cone's foot, worth here 0.7889 there 0.7745, ground here 4.5 there 4.9 m, nearest place in the other world 3.9 km
+  new  Hamlet village false at 629,138: 75 km from a cone's foot, worth here 0.8087 there 0.7481, ground here 1.1 there 0.0 m, nearest place in the other world 14.5 km
+  new  Hamlet village false at 280,582: 143 km from a cone's foot, worth here 0.7989 there 0.7933, ground here 0.0 there 0.0 m, nearest place in the other world 29.0 km
+  new  Hamlet village false at 635,569: 335 km from a cone's foot, worth here 0.7161 there 0.6165, ground here 2.3 there 21.8 m, nearest place in the other world 6.3 km
+  new  Hamlet village false at 357,490: 119 km from a cone's foot, worth here 0.7906 there 0.6561, ground here 0.0 there 0.0 m, nearest place in the other world 19.2 km
+  new  Town village false at 250,130: 126 km from a cone's foot, worth here 0.7893 there 0.7896, ground here 767.5 there 767.6 m, nearest place in the other world 15.8 km
+  new  Hamlet village false at 371,435: 116 km from a cone's foot, worth here 0.7861 there 0.7530, ground here 0.0 there 0.0 m, nearest place in the other world 0.9 km
+  new  Hamlet village false at 909,118: 200 km from a cone's foot, worth here 0.7721 there 0.7531, ground here 1.0 there 1.0 m, nearest place in the other world 12.6 km
+  new  Hamlet village false at 992,71: 257 km from a cone's foot, worth here 0.7648 there 0.0000, ground here 0.7 there -0.1 m, nearest place in the other world 11.2 km
+  new  Hamlet village true at 301,558: 130 km from a cone's foot, worth here 0.5593 there 0.5533, ground here 10.1 there 10.5 m, nearest place in the other world 3.2 km
+  new  Hamlet village true at 590,564: 306 km from a cone's foot, worth here 0.3531 there 0.3535, ground here 531.1 there 530.9 m, nearest place in the other world 37.3 km
+  new  Hamlet village true at 98,360: 90 km from a cone's foot, worth here 0.2459 there 0.2369, ground here 650.9 there 651.0 m, nearest place in the other world 56.3 km
+  new  Hamlet village true at 855,37: 133 km from a cone's foot, worth here 0.2692 there 0.2696, ground here 55.3 there 55.3 m, nearest place in the other world 14.5 km
+  new  Hamlet village true at 452,609: 248 km from a cone's foot, worth here 0.4937 there 0.4937, ground here 27.9 there 31.2 m, nearest place in the other world 2.6 km
+  new  Hamlet village true at 94,250: 183 km from a cone's foot, worth here 0.0998 there 0.0998, ground here 1313.9 there 1313.9 m, nearest place in the other world 15.0 km
+  the cells round the start of that step, height m and whether a river runs there: [(272.0, 1), (286.0, 1), (302.0, 0), (267.0, 1), (261.0, 1), (307.0, 0), (251.0, 0), (255.0, 1), (280.0, 0)]
+worst climb 5 m from 679,44 to 678,44; nearest cones [(26.7962933806695, Dome, 1.5, 580.3969023578101), (43.898866754893255, Cinder, 2.5, 708622.1719931327), (45.900458216482285, Cinder, 2.5, 19571.254231157138)]
+  h: light_block 258>252 velocity_pass 256>252 climate_on_eroded 256>252 glacial_pass 256>252 coastal 256>252 hillslope_pass 256>252 evolve_cycles 256>252 sediment_fill 256>252 tidal_flats 256>252 erode_finish_clamp 256>252 young_cones_on 256>252 edifice_pit_f
+  hf: light_block 258>252 velocity_pass 256>252 climate_on_eroded 256>252 glacial_pass 256>252 coastal 256>252 hillslope_pass 256>252 evolve_cycles 256>252 sediment_fill 256>252 tidal_flats 256>252 erode_finish_clamp 256>252 young_cones_on 256>252 edifice_pit_
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1731 filtered out; finished in 34.33s
+
+
+
+running 1 test
+test v11s::trace ... 
+5513 h > hf: 400526 far land cells, one unit 86152 m
+before/at light_block              moved 0.0018 p95 0.00000 p999 3.48157 max 389.32009 at 296,611              rain moved 0.7953 p95 0.01304 p999 0.33627 max 0.84616 at 564,195 | off the cones land new 0 gone 0 of 400581
+before/at velocity_pass            moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7953 p95 0.01304 p999 0.33627 max 0.84616 at 564,195 | off the cones land new 2779 gone 59 of 399544
+before/at climate_on_eroded        moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7953 p95 0.01304 p999 0.33627 max 0.84616 at 564,195 | off the cones land new 2779 gone 59 of 399544
+before/at glacial_pass             moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 2779 gone 59 of 399544
+before/at coastal                  moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 2779 gone 59 of 399544
+before/at hillslope_pass           moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 2779 gone 59 of 399544
+before/at evolve_cycles            moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 2779 gone 59 of 399544
+before/at sediment_fill            moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 2779 gone 59 of 399544
+before/at tidal_flats              moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 2779 gone 59 of 399544
+before/at erode_finish_clamp       moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 2779 gone 59 of 399544
+before/at young_cones_on           moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 2779 gone 59 of 399544
+before/at edifice_pit_fill         moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 2779 gone 59 of 399544
+before/at late_belt_breach         moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 2779 gone 59 of 399544
+before/at supervolcano_row         moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 2780 gone 59 of 399546
+before/at late_kinds               moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 2780 gone 59 of 399546
+before/at dry_active_craters       moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 2780 gone 59 of 399546
+before/at lava_benches             moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 2780 gone 59 of 399546
+before/at coast_hold               moved 0.7626 p95 3.74346 p999 34.75925 max 361.43155 at 316,600             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 2780 gone 59 of 399546
+before/at carve_lithology          moved 0.7635 p95 3.67157 p999 27.75503 max 172.65629 at 939,429             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 1272 gone 45 of 401306
+before/at closing_refresh          moved 0.7635 p95 3.67157 p999 27.75503 max 172.65629 at 939,429             rain moved 0.7740 p95 0.01757 p999 0.39068 max 0.81200 at 561,195 | off the cones land new 1272 gone 45 of 401306
+before/at flood_basalt_row         moved 0.7635 p95 3.67157 p999 27.75503 max 172.65629 at 939,429             rain moved 0.7740 p95 0.01619 p999 0.39175 max 0.81251 at 561,195 | off the cones land new 1272 gone 45 of 401306
+before/at end                      moved 0.7635 p95 3.67157 p999 27.75503 max 172.65629 at 939,429             rain moved 0.7740 p95 0.01619 p999 0.39175 max 0.81251 at 561,195 | off the cones land new 1272 gone 45 of 401306
+before/at soil                     moved 0.8420 p95 0.00821 p999 0.12731 max 0.23255 at 599,168                rain -
+before/at water access             moved 0.0563 p95 0.01034 p999 0.17590 max 0.61476 at 576,522                rain -
+before/at capacity                 moved 0.8420 p95 0.00777 p999 0.11484 max 0.33564 at 595,196                rain -
+before/at corridors                moved 0.4221 p95 0.00898 p999 0.81791 max 0.99731 at 311,631                rain -
+before/at landmass                 moved 1.0000 p95 0.02224 p999 0.03347 max 0.73425 at 605,601                rain -
+before/at coast reach              moved 0.0637 p95 0.01591 p999 0.30992 max 1.00000 at 215,333                rain -
+before/at river reach              moved 0.0068 p95 0.00000 p999 0.24000 max 0.80478 at 659,150                rain -
+before/at river front              moved 0.0022 p95 0.00000 p999 0.19330 max 1.00000 at 690,177                rain -
+before/at flood                    moved 0.9979 p95 0.00130 p999 0.18007 max 0.64236 at 595,196                rain -
+before/at suitability              moved 0.9987 p95 0.02336 p999 0.21642 max 0.85978 at 224,342                rain -
+  gone Capital village false at 672,157: 161 km from a cone's foot, worth here 0.9629 there 0.9238, ground here 78.4 there 77.5 m, nearest place in the other world 20.5 km
+  gone Hamlet village false at 154,379: 375 km from a cone's foot, worth here 0.9139 there 0.7315, ground here 1.0 there 0.0 m, nearest place in the other world 12.6 km
+  gone Village village false at 596,246: 80 km from a cone's foot, worth here 0.8983 there 0.8979, ground here 25.9 there 24.8 m, nearest place in the other world 10.0 km
+  gone Village village false at 507,97: 18 km from a cone's foot, worth here 0.8940 there 0.8743, ground here 77.7 there 78.0 m, nearest place in the other world 6.3 km
+  gone Hamlet village false at 222,345: 305 km from a cone's foot, worth here 0.8522 there 0.8529, ground here 7.3 there 7.2 m, nearest place in the other world 3.3 km
+  gone Hamlet village false at 51,465: 487 km from a cone's foot, worth here 0.8319 there 0.8039, ground here 1.0 there 1.7 m, nearest place in the other world 2.6 km
+  gone Hamlet village false at 64,360: 483 km from a cone's foot, worth here 0.8783 there 0.8733, ground here 2.7 there 3.5 m, nearest place in the other world 3.7 km
+  gone Hamlet village false at 120,328: 426 km from a cone's foot, worth here 0.8666 there 0.8770, ground here 0.0 there 0.0 m, nearest place in the other world 4.2 km
+  gone Hamlet village false at 622,33: 148 km from a cone's foot, worth here 0.8481 there 0.8595, ground here 9.4 there 8.6 m, nearest place in the other world 36.8 km
+  gone Hamlet village false at 563,195: 27 km from a cone's foot, worth here 0.8597 there 0.7981, ground here 9.1 there 6.6 m, nearest place in the other world 24.5 km
+  gone Capital village false at 457,145: 64 km from a cone's foot, worth here 0.8174 there 0.8319, ground here 3.6 there 2.6 m, nearest place in the other world 45.7 km
+  gone Town village false at 503,633: 107 km from a cone's foot, worth here 0.8499 there 0.8318, ground here 74.2 there 71.5 m, nearest place in the other world 25.6 km
+  gone Hamlet village false at 565,275: 76 km from a cone's foot, worth here 0.8100 there 0.7588, ground here 0.0 there 2.0 m, nearest place in the other world 29.3 km
+  gone Hamlet village false at 282,405: 222 km from a cone's foot, worth here 0.8478 there 0.7102, ground here 0.0 there 0.5 m, nearest place in the other world 9.4 km
+  gone Hamlet village false at 596,113: 83 km from a cone's foot, worth here 0.8390 there 0.8376, ground here 87.4 there 87.2 m, nearest place in the other world 55.1 km
+  gone Hamlet village false at 499,238: 19 km from a cone's foot, worth here 0.6914 there 0.7971, ground here 3.4 there 19.9 m, nearest place in the other world 41.1 km
+  gone Hamlet village false at 932,110: 471 km from a cone's foot, worth here 0.8334 there 0.8323, ground here 832.1 there 832.2 m, nearest place in the other world 142.7 km
+  gone Hamlet village false at 527,54: 66 km from a cone's foot, worth here 0.8313 there 0.7695, ground here 8.6 there 28.9 m, nearest place in the other world 40.0 km
+  gone Hamlet village false at 526,167: 11 km from a cone's foot, worth here 0.7665 there 0.7587, ground here 51.1 there 60.0 m, nearest place in the other world 44.3 km
+  gone Hamlet village false at 711,11: 250 km from a cone's foot, worth here 0.8283 there 0.8276, ground here 628.5 there 628.5 m, nearest place in the other world 85.7 km
+  gone Hamlet village true at 769,214: 269 km from a cone's foot, worth here 0.5929 there 0.5925, ground here 342.6 there 342.6 m, nearest place in the other world 10.8 km
+  gone Hamlet village true at 895,582: 484 km from a cone's foot, worth here 0.7088 there 0.7087, ground here 1299.1 there 1299.1 m, nearest place in the other world 11.8 km
+  gone Hamlet village true at 600,237: 80 km from a cone's foot, worth here 0.6429 there 0.5564, ground here 82.6 there 82.9 m, nearest place in the other world 8.3 km
+  gone Hamlet village true at 172,367: 358 km from a cone's foot, worth here 0.6532 there 0.6844, ground here 34.6 there 45.9 m, nearest place in the other world 25.9 km
+  gone Hamlet village true at 615,113: 106 km from a cone's foot, worth here 0.7508 there 0.7702, ground here 83.7 there 83.5 m, nearest place in the other world 59.0 km
+  gone Hamlet village true at 282,431: 217 km from a cone's foot, worth here 0.2947 there 0.2943, ground here 407.2 there 404.5 m, nearest place in the other world 4.7 km
+  gone Hamlet village true at 791,595: 373 km from a cone's foot, worth here 0.2017 there 0.2014, ground here 1740.3 there 1740.3 m, nearest place in the other world 24.9 km
+  gone Hamlet village true at 112,419: 417 km from a cone's foot, worth here 0.2279 there 0.2293, ground here 356.2 there 356.2 m, nearest place in the other world 54.1 km
+  new  Capital village false at 655,153: 144 km from a cone's foot, worth here 0.9702 there 0.7761, ground here 8.6 there 1.0 m, nearest place in the other world 20.5 km
+  new  Town village false at 638,6: 183 km from a cone's foot, worth here 0.9541 there 0.7875, ground here 2.1 there 0.7 m, nearest place in the other world 36.8 km
+  new  Town village false at 593,238: 73 km from a cone's foot, worth here 0.8448 there 0.7623, ground here 4.1 there 12.7 m, nearest place in the other world 8.3 km
+  new  Capital village false at 224,343: 303 km from a cone's foot, worth here 0.9122 there 0.8876, ground here 0.0 there 0.3 m, nearest place in the other world 3.3 km
+  new  Village village false at 502,95: 23 km from a cone's foot, worth here 0.8932 there 0.6785, ground here 21.9 there 24.1 m, nearest place in the other world 6.3 km
+  new  Hamlet village false at 53,464: 484 km from a cone's foot, worth here 0.8788 there 0.7693, ground here 1.0 there 1.0 m, nearest place in the other world 2.6 km
+  new  Hamlet village false at 61,361: 486 km from a cone's foot, worth here 0.8820 there 0.8543, ground here 1.0 there 1.0 m, nearest place in the other world 3.7 km
+  new  Hamlet village false at 150,369: 383 km from a cone's foot, worth here 0.7359 there 0.7679, ground here 5.1 there 0.0 m, nearest place in the other world 12.6 km
+  new  Hamlet village false at 117,326: 430 km from a cone's foot, worth here 0.8796 there 0.0000, ground here 0.0 there -0.0 m, nearest place in the other world 4.2 km
+  new  Village village false at 583,189: 51 km from a cone's foot, worth here 0.8723 there 0.0000, ground here 0.0 there -4.3 m, nearest place in the other world 24.5 km
+  new  Hamlet village false at 290,405: 213 km from a cone's foot, worth here 0.8646 there 0.8266, ground here 1.2 there 0.0 m, nearest place in the other world 9.4 km
+  new  Hamlet village false at 496,144: 32 km from a cone's foot, worth here 0.8569 there 0.8265, ground here 8.6 there 1.0 m, nearest place in the other world 44.3 km
+  new  Hamlet village false at 470,189: 24 km from a cone's foot, worth here 0.8110 there 0.7716, ground here 5.5 there 0.3 m, nearest place in the other world 53.8 km
+  new  Town village false at 562,320: 78 km from a cone's foot, worth here 0.8506 there 0.8343, ground here 0.0 there 0.0 m, nearest place in the other world 52.9 km
+  new  Hamlet village false at 399,549: 83 km from a cone's foot, worth here 0.8490 there 0.7702, ground here 0.0 there 0.0 m, nearest place in the other world 72.3 km
+  new  Capital village false at 524,639: 123 km from a cone's foot, worth here 0.8474 there 0.8385, ground here 0.0 there 0.0 m, nearest place in the other world 25.6 km
+  new  Hamlet village false at 349,576: 147 km from a cone's foot, worth here 0.6837 there 0.6527, ground here 0.0 there 1.0 m, nearest place in the other world 113.8 km
+  new  Hamlet village false at 580,43: 105 km from a cone's foot, worth here 0.8466 there 0.8152, ground here 1.2 there 1.9 m, nearest place in the other world 50.6 km
+  new  Hamlet village false at 464,236: 44 km from a cone's foot, worth here 0.8307 there 0.7872, ground here 9.0 there 15.8 m, nearest place in the other world 41.1 km
+  new  Hamlet village false at 308,346: 205 km from a cone's foot, worth here 0.8433 there 0.0000, ground here 0.0 there -0.4 m, nearest place in the other world 75.6 km
+  new  Hamlet village true at 723,188: 215 km from a cone's foot, worth here 0.4706 there 0.4715, ground here 210.6 there 210.7 m, nearest place in the other world 12.1 km
+  new  Hamlet village true at 291,423: 208 km from a cone's foot, worth here 0.6805 there 0.6935, ground here 60.4 there 64.6 m, nearest place in the other world 14.1 km
+  new  Hamlet village true at 286,431: 213 km from a cone's foot, worth here 0.3692 there 0.3707, ground here 288.0 there 291.7 m, nearest place in the other world 4.7 km
+  new  Hamlet village true at 585,260: 79 km from a cone's foot, worth here 0.3570 there 0.3570, ground here 431.7 there 432.3 m, nearest place in the other world 20.9 km
+  new  Hamlet village true at 530,88: 28 km from a cone's foot, worth here 0.4039 there 0.4040, ground here 263.3 there 263.5 m, nearest place in the other world 28.9 km
+  new  Hamlet village true at 98,463: 432 km from a cone's foot, worth here 0.2682 there 0.2693, ground here 623.8 there 623.7 m, nearest place in the other world 54.1 km
+  new  Hamlet village true at 597,66: 102 km from a cone's foot, worth here 0.2545 there 0.2551, ground here 177.2 there 177.8 m, nearest place in the other world 48.5 km
+  new  Hamlet village true at 804,567: 377 km from a cone's foot, worth here 0.1832 there 0.1833, ground here 1943.4 there 1943.4 m, nearest place in the other world 14.1 km
+  the cells round the start of that step, height m and whether a river runs there: [(1759.0, 1), (1710.0, 0), (1614.0, 0), (1624.0, 0), (1544.0, 1), (1544.0, 0), (1618.0, 0), (1535.0, 0), (1588.0, 1)]
+worst climb 215 m from 892,481 to 891,480; nearest cones [(407.83616886834693, Shield, 17.868647638956705, 18675.725982900123), (419.21306281749474, Shield, 5.77917856057485, 778387.2672836223), (422.60938252602074, Shield, 3.3149315023422243, 72.0755696648530
+  h: light_block 1497>1733 velocity_pass 1544>1760 climate_on_eroded 1544>1760 glacial_pass 1544>1760 coastal 1544>1760 hillslope_pass 1544>1760 evolve_cycles 1544>1760 sediment_fill 1544>1760 tidal_flats 1544>1760 erode_finish_clamp 1544>1760 young_cones_on 1
+  hf: light_block 1497>1733 velocity_pass 1544>1760 climate_on_eroded 1544>1760 glacial_pass 1544>1760 coastal 1544>1760 hillslope_pass 1544>1760 evolve_cycles 1544>1760 sediment_fill 1544>1760 tidal_flats 1544>1760 erode_finish_clamp 1544>1760 young_cones_on 
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1731 filtered out; finished in 22.09s
+
+
