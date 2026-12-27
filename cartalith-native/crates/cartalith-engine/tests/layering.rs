@@ -1090,7 +1090,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 10: R1.5 SW-1, `port_candidates_move_onto_the_shore` gets a world of its own, test-only.
     // + 17: R1.5 C-8 (REFACTOR_PLAN.md): the rock a civilisation was placed on, on `CivData` and `KeptCiv`, and the one reader of it.
     // 8793 + 2: R1.5 one seed (as `regen_keep.rs`), where a named town has stood, and which journeys wait, through Auto-populate.
-    ("lib.rs", 8795),
+    // + 2: R1.5 test holes (2026-12-27), the `mod seam_wiring_civ_tests` lines.
+    ("lib.rs", 8797),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1193,6 +1194,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("sculpt_bridge.rs", 1540),
     ("sea_live_bridge.rs", 306),
     ("sea_site_census.rs", 677),
+    // Test-only, R1.5 test holes (2026-12-27): the seam wraps `seam_wiring_tests.rs` could not hold (it drives `compute_civilisation`, still this crate's).
+    ("seam_wiring_civ_tests.rs", 102),
     // Test-only: the app passes the seam fixes their `wrap` (RX-07, RX-08).
     // + 25: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line under the Sample panel, and the cone the other two share.
     ("seam_wiring_tests.rs", 137),

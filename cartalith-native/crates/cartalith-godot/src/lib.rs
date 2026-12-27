@@ -108,6 +108,8 @@ mod river_leg_current_census;
 mod seam_wiring_tests;
 #[cfg(test)]
 mod rock_column_tests;
+#[cfg(test)]
+mod seam_wiring_civ_tests;
 mod campaign_bridge;
 mod civ_military_bridge;
 mod civ_roster_bridge;
