@@ -1097,7 +1097,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("llm_models.rs", 50),
     ("llm_stream.rs", 227),
     // 3485 + 14: R1.5, the softer relief (Ruling LC item 65), test-only: two tests measure a stage on the relief from before it.
-    ("lod_bridge.rs", 3499),
+    // 3499 + 49: R1.5, the 3D view keeps half of the added fine relief close up (item 65): 16 of code beside the fade it changes, 33 of test.
+    ("lod_bridge.rs", 3548),
     ("lod_sweep.rs", 927),
     ("lod_tile_bench.rs", 169),
     // +42: R1.5 C-5 (REFACTOR_PLAN.md): the snapshot carries whether the world's volcanoes were aged, its fingerprint reads

@@ -699,26 +699,40 @@ fn colour_tile_heights(
 /// The pyramid level up to which the 3D view keeps the zoom-detail octaves whole (a labelled judgement from the
 /// 2026-11-21 frames: x4 at levels 3..5 read well, x16 at 5..7 was lumpy).
 pub const VIEW3D_DETAIL_FULL_Z: f64 = 4.0;
-/// The level from which the 3D view's relief tiles carry no zoom-detail octaves at all.
-pub const VIEW3D_DETAIL_NONE_Z: f64 = 7.0;
+/// The level from which the 3D view's relief tiles carry their least zoom detail ([`VIEW3D_DETAIL_LEAST`]).
+pub const VIEW3D_DETAIL_LEAST_Z: f64 = 7.0;
+/// **The share of 2D's added relief a deep 3D tile keeps** (2026-12-27; `0` before, nothing left from level 7). Under the
+/// softer relief (Ruling LC item 65) the light alone no longer carries a summit whose added relief is all faded out: at 64
+/// times zoom the 3D view had 0.31 of detail against 2D's 1.58 (`_view3d_quadtree_probe.gd`, B6, bar 0.4 of 2D's). Measured
+/// there: 0.25 gives 0.45, 0.4 gives 0.61, 0.5 gives 0.75, and the bar is 0.63. The bumps are 2D's own at half the height, so
+/// as round as the owner's choice D makes them; the ground gets 19 % rougher than with none, and 64 % with all of them
+/// (`docs/evidence/refactor-r1.5-soft-relief-3d-snow-2026-12-27/`).
+pub const VIEW3D_DETAIL_LEAST: f64 = 0.5;
 
-/// **F20 (owner, 2026-11-21): "turn off the embossing effect at deeper zooms" in the 3D view.** The factor on the
-/// kilometre zoom-detail law's strength for a 3D relief tile at pyramid level `z`: `1` up to
-/// [`VIEW3D_DETAIL_FULL_Z`], smoothly to `0` at [`VIEW3D_DETAIL_NONE_Z`]. Why: the deep tiles' octaves were tuned to be
-/// shaded in 2D; displaced as geometry and shaded into the drape they read as embossed, spiky lumps (the x16 and x64
-/// frames in `docs/evidence/f20-3d-2026-11-21/`). Only the 3D relief tile uses it, so no 2D pixel moves. Must never
-/// leave `[0, 1]` and must never rise with `z` (a level cannot carry more detail than a coarser one).
+/// **F20 (owner, 2026-11-21): "turn off the embossing effect at deeper zooms" in the 3D view.** The share of the
+/// kilometre zoom-detail law's added height that a 3D relief tile at pyramid level `z` carries: `1` up to
+/// [`VIEW3D_DETAIL_FULL_Z`], smoothly down to [`VIEW3D_DETAIL_LEAST`] at [`VIEW3D_DETAIL_LEAST_Z`]. Why: the deep tiles'
+/// octaves were tuned to be shaded in 2D; displaced as geometry at full height and shaded into the drape they read as
+/// embossed, spiky lumps (F20's x16 and x64 frames, `4b90dad85`). Only the 3D relief tile uses it, so no 2D pixel moves.
+/// Must never leave `[0, 1]` and must never rise with `z` (a level cannot carry more detail than a coarser one).
 pub fn view3d_detail_scale(z: i32) -> f64 {
-    let t = ((z as f64 - VIEW3D_DETAIL_FULL_Z) / (VIEW3D_DETAIL_NONE_Z - VIEW3D_DETAIL_FULL_Z)).clamp(0.0, 1.0);
-    1.0 - t * t * (3.0 - 2.0 * t)
+    let t = ((z as f64 - VIEW3D_DETAIL_FULL_Z) / (VIEW3D_DETAIL_LEAST_Z - VIEW3D_DETAIL_FULL_Z)).clamp(0.0, 1.0);
+    1.0 - (1.0 - VIEW3D_DETAIL_LEAST) * t * t * (3.0 - 2.0 * t)
+}
+
+/// The volcano furrows' share for a tile that carries `detail` of the added relief ([`view3d_detail_scale`]): F20's own
+/// curve, `1` at `1` down to none at [`VIEW3D_DETAIL_LEAST`] and below. The furrows still go out in full with depth, because
+/// in 3D they are the "combed, spiky streaks" of that finding; what [`VIEW3D_DETAIL_LEAST`] brings back is round bumps only.
+fn furrow_scale(detail: f64) -> f64 {
+    ((detail - VIEW3D_DETAIL_LEAST) / (1.0 - VIEW3D_DETAIL_LEAST)).clamp(0.0, 1.0)
 }
 
 /// **One plain tile's colour and the relief it was coloured from, from one
 /// synthesis** -- `3D_VIEWPORT_SCOPE.md` §3.1, for the 3D view (3D-2).
 ///
 /// **F20 (owner, 2026-11-21): from level [`VIEW3D_DETAIL_FULL_Z`] the heights, and so the colour shaded from them,
-/// carry progressively fewer zoom-detail octaves ([`view3d_detail_scale`]), none from [`VIEW3D_DETAIL_NONE_Z`], so the
-/// "plain 2D tile" below is exact only up to that level.**
+/// carry progressively less of the added zoom detail ([`view3d_detail_scale`]), half of it from [`VIEW3D_DETAIL_LEAST_Z`], so
+/// the "plain 2D tile" below is exact only up to that level.**
 ///
 /// What it returns: [`TileRelief`], whose `rgba` is the plain 2D tile at
 /// `(z, col, row)` (the same [`tile_heights`] and [`colour_tile_heights`] calls
@@ -916,11 +930,14 @@ fn tile_heights(ctx: &RenderCtx, tf: &TileFields, z: i32, col: i32, row: i32, se
     // its map width (the info tiles and the zoom-ladder harness ask the same
     // function, so they cannot disagree with this tile).
     let mut opts = render::tile_amplify_opts(ctx, seed, zb);
-    // F20 (owner, 2026-11-21): the 3D view's relief tiles fade the kilometre law's octaves out at depth
-    // (`view3d_detail_scale`); every 2D caller passes 1.0, which leaves `opts` untouched by control flow.
+    // F20 (owner, 2026-11-21): the 3D view's relief tiles fade the kilometre law's octaves at depth
+    // (`view3d_detail_scale`); every 2D caller passes 1.0, which leaves `opts` untouched by control flow. Strength and limit
+    // together, so the added height is 2D's times the scale, exactly: every step of the law is a `soft_cap`, which scales with
+    // its cap. The strength alone (until 2026-12-27) hardly fades the steepest ground, which asks for many limits.
     if detail_scale < 1.0 {
         if let Some(km) = opts.km.as_mut() {
             km.strength *= detail_scale;
+            km.cap *= detail_scale;
         }
     }
     // `pyramid_tile` sizes itself with the same `tile_dims` call; taking the
@@ -954,10 +971,10 @@ fn tile_heights(ctx: &RenderCtx, tf: &TileFields, z: i32, col: i32, row: i32, se
     // so the two stay the same function of their own fields. A no-op by
     // control flow unless the look's `edifice_furrows` is above zero and the
     // context carries the world's edifice frame (`render::add_tile_furrows`).
-    render::add_tile_furrows_scaled(ctx, &mut tile, out_w, out_h, pad, tb, detail_scale);
+    render::add_tile_furrows_scaled(ctx, &mut tile, out_w, out_h, pad, tb, furrow_scale(detail_scale));
     let mut water = if render::tile_water_differs(ctx, tf, tb, out_w, out_h, pad) {
         let (ww, wh, mut wt) = pyramid_tile_padded_rough(ctx.water_height(), gw, gh, id, TILE_PX, pad, &opts, rough);
-        render::add_tile_furrows_scaled(ctx, &mut wt, out_w, out_h, pad, tb, detail_scale);
+        render::add_tile_furrows_scaled(ctx, &mut wt, out_w, out_h, pad, tb, furrow_scale(detail_scale));
         ((ww, wh) == (out_w, out_h)).then_some(wt)
     } else {
         None
@@ -1793,8 +1810,9 @@ mod tests {
         assert_eq!(again.rgba, r.rgba);
     }
 
-    /// Protects: owner finding F20: the 3D relief tile's detail fades out with depth. Literal pins on the curve (1 to
-    /// level 4, 0 from level 7, never rising), and over a world whose map width is known (so the kilometre law is
+    /// Protects: owner finding F20 as changed on 2026-12-27: the 3D relief tile's detail fades with depth to half, never to
+    /// nothing. Literal pins on the curve (1 to level 4, 0.5 from level 7, never rising) and on the volcano furrows' (none
+    /// left from level 7), and over a world whose map width is known (so the kilometre law is
     /// on) a level-7 tile built with the 3D scale is strictly smoother -- less summed neighbour step -- than the
     /// same tile at scale 1, while a level-2 tile is identical (the scale is 1 there). Mutating either end level or
     /// the multiplication in `tile_heights` turns it red. Measured on the earlier relief: the hold the look takes since
@@ -1804,9 +1822,10 @@ mod tests {
     fn the_3d_relief_tile_loses_its_zoom_detail_with_depth() {
         assert_eq!(view3d_detail_scale(0), 1.0);
         assert_eq!(view3d_detail_scale(4), 1.0);
-        assert_eq!(view3d_detail_scale(7), 0.0);
-        assert_eq!(view3d_detail_scale(12), 0.0);
-        assert_eq!(view3d_detail_scale(5) + view3d_detail_scale(6), 1.0, "symmetric smoothstep about level 5.5");
+        assert_eq!(view3d_detail_scale(7), 0.5);
+        assert_eq!(view3d_detail_scale(12), 0.5);
+        assert!((view3d_detail_scale(5) + view3d_detail_scale(6) - 1.5).abs() < 1e-12, "symmetric smoothstep about level 5.5");
+        assert_eq!([1.0, 0.75, 0.5, 0.0].map(furrow_scale), [1.0, 0.5, 0.0, 0.0]);
         assert!((0..=12).all(|z| view3d_detail_scale(z + 1) <= view3d_detail_scale(z)), "never rises with depth");
         let (gw, gh) = (128usize, 96usize);
         let w = TestWorld::new(synthetic_field(gw, gh), gw, gh);
@@ -1836,6 +1855,36 @@ mod tests {
         let shallow_a = tile_heights(&c, &tf, 2, 1, 1, 7, z_base(), 0, 1.0).expect("z2");
         let shallow_b = tile_heights(&c, &tf, 2, 1, 1, 7, z_base(), 0, view3d_detail_scale(2)).expect("z2");
         assert_eq!(shallow_a.tile, shallow_b.tile, "level 2 is untouched");
+    }
+
+    /// Protects: the deep 3D tile's bumps are the 2D tile's own at half the height, on steep ground too -- so they are as round
+    /// as the 2D look makes them (`zoom_detail_hold`) and none is cut flat that 2D does not cut. Read as heights: tile at
+    /// scale 0.5 minus tile at 0 is half of tile at 1 minus tile at 0, for every pixel of a level-7 land tile, in the shipped
+    /// look and in the earlier one (no hold, the ground that asks for many limits). The premise asks that the fixture's bumps
+    /// are cut by the limit in the earlier look, or a fade of the strength alone would pass too.
+    /// MUTATION: without `km.cap *= detail_scale` it turns red.
+    #[test]
+    fn a_deep_3d_tile_carries_the_2d_bumps_at_half_height() {
+        let (gw, gh) = (128usize, 96usize);
+        // Four times the fixture's slopes about the sea level, so the ground asks for more than the limit.
+        let steep: Vec<f32> = synthetic_field(gw, gh).iter().map(|h| 0.42 + (h - 0.42) * 4.0).collect();
+        let w = TestWorld::new(steep, gw, gh);
+        for a in [TestWorld::appearance(), TestWorld::earlier_relief()] {
+            let held = a.zoom_detail_hold > 0.0;
+            let pre = render::GridPrecompute::build(&w.field, &w.temp, &w.rain, Some(&w.field), gw, gh, TEST_SEA, false, &a, Some(1200.0));
+            let c = render::RenderCtx::from_precomputed(&w.field, &w.temp, &w.rain, Some(&w.field), gw, gh, TEST_SEA, false, 55.0, 5.0, a, &pre).expect("ctx");
+            let tf = TileFields::new(&c, None);
+            let at = |k: f64| tile_heights(&c, &tf, 7, 80, 50, 7, z_base(), 0, k).expect("tile").tile;
+            let (none, half, full) = (at(0.0), at(0.5), at(1.0));
+            let mut most = 0.0f32;
+            for i in 0..full.len() {
+                let (h, f) = (half[i] - none[i], full[i] - none[i]);
+                assert!((h - 0.5 * f).abs() < 1e-6, "pixel {i}: {h} is not half of {f}");
+                most = most.max(f.abs());
+            }
+            let cap = 0.058f32; // a tenth of the land range above the 0.42 sea (`render::zoom_detail_km_law`)
+            assert!(most > (if held { 0.2 } else { 0.6 }) * cap, "premise: bumps near the limit: {most} of {cap}");
+        }
     }
 
     /// Protects: Ruling CO item 3's wiring -- `tile_heights` runs the volcano
@@ -1883,13 +1932,13 @@ mod tests {
             synthesize_tile_rgba(&c, &w.fields(&c), z, col, row, 7).expect("tile")
         };
         assert_eq!(zero.0, plain0.0, "strength 0 must be the frame-less tile");
-        // F20 (2026-11-21): the 3D relief tile's scale takes the furrows out -- scale 0 is the frame-less height,
+        // F20 (2026-11-21): the 3D relief tile's scale takes the furrows out -- 0.5, its least, is the frame-less height,
         // scale 1 the furrowed one, and they differ (positive control).
         let c_f = w.ctx().with_edifice_frame(&frame, 4000.0);
         let c_p = w.ctx();
         let hs = |c: &RenderCtx, s: f64| tile_heights(c, &w.fields(c), z, col, row, 7, z_base(), 0, s).expect("heights").tile;
         assert_ne!(hs(&c_f, 1.0), hs(&c_f, 0.0), "scale 1 must carry the furrows");
-        assert_eq!(hs(&c_f, 0.0), hs(&c_p, 0.0), "scale 0 must carry none");
+        assert_eq!(hs(&c_f, 0.5), hs(&c_p, 0.5), "the deep 3D tile must carry none");
     }
 
     /// Protects: a context whose field is shorter than `gw * gh` yields `None`, not

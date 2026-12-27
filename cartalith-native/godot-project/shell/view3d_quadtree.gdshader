@@ -112,9 +112,11 @@ uniform float relight_k = 1.0;
 uniform float snow_shoulder = 0.0;
 // Where the shoulder starts, in sRGB brightness; everything darker is
 // untouched. Measured (probe leg N, x4, x16 and x64, two looks, three worlds):
-// the highest of 0.76, 0.80 and 0.84, so the least of the 2D picture changes,
-// and with it no frame is whiter than before the softer relief.
-const float KNEE = 0.84;
+// no frame is whiter than before the softer relief. It was 0.84 until the deep
+// tiles kept half of their added relief (`lod_bridge::VIEW3D_DETAIL_LEAST`,
+// 2026-12-27): bumps that face the sun are the brightest snow there is, and the
+// summit at x64 went from 2 to 13 % near white. 0.76 holds it at 3 %.
+const float KNEE = 0.76;
 // The brightness before the light that a clipped pixel is taken to have.
 // Natural Vibrant's snow is 0.96 to 0.99, but pale rock and sand clip too and
 // Satellite's snow is 0.83. Measured: of 0.85, 0.90, 0.93 and 0.97, 0.90 shows

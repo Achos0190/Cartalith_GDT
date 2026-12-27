@@ -1,0 +1,29 @@
+140 zoom steps of 2 % from 4 to 64 times, two places, 35 and 90 degrees; T = mean change of a colour channel from frame to frame.
+== before the softer relief
+P: top pitch 35: pops 0 of 113 changes, mean T 8.694, worst single-frame jump 1.04 x its neighbours, levels to 8
+P: top pitch 90: pops 0 of 96 changes, mean T 9.608, worst single-frame jump 1.02 x its neighbours, levels to 9
+P: low pitch 35: pops 0 of 115 changes, mean T 9.934, worst single-frame jump 1.31 x its neighbours, levels to 8
+P: low pitch 90: pops 0 of 82 changes, mean T 10.569, worst single-frame jump 1.18 x its neighbours, levels to 9
+== dd5062c32
+P: top pitch 35: pops 0 of 116 changes, mean T 5.247, worst single-frame jump 1.01 x its neighbours, levels to 8
+P: top pitch 90: pops 0 of 94 changes, mean T 5.571, worst single-frame jump 1.02 x its neighbours, levels to 9
+P: low pitch 35: pops 0 of 117 changes, mean T 6.505, worst single-frame jump 1.45 x its neighbours, levels to 8
+P: low pitch 90: pops 0 of 85 changes, mean T 6.390, worst single-frame jump 1.18 x its neighbours, levels to 9
+== now
+P: top pitch 35: pops 0 of 116 changes, mean T 5.901, worst single-frame jump 1.04 x its neighbours, levels to 8
+P: top pitch 90: pops 0 of 94 changes, mean T 6.507, worst single-frame jump 1.02 x its neighbours, levels to 9
+POP frame 132 T=14.469 neighbours median 9.403
+P: low pitch 35: pops 1 of 120 changes, mean T 6.735, worst single-frame jump 1.61 x its neighbours, levels to 8
+P: low pitch 90: pops 0 of 84 changes, mean T 6.741, worst single-frame jump 1.20 x its neighbours, levels to 9
+== now, the slope again, with the height of the camera's pivot
+P:    frame 132 T 14.55 = 1.62 x, set changed false, pivot height 2891 -> 2436 m, camera 17823 m away
+P:    frame 14 T 7.36 = 1.26 x, set changed true, pivot height 4333 -> 3262 m, camera 184415 m away
+P:    frame 74 T 7.21 = 1.12 x, set changed true, pivot height 3262 -> 2891 m, camera 56206 m away
+P:    frame 50 T 6.32 = 1.01 x, set changed true, pivot height 3262 -> 3262 m, camera 90405 m away
+P: low pitch 35: pops 0 of 119 changes, mean T 6.735, worst single-frame jump 1.62 x its neighbours, levels to 8
+POP frame 132 T=14.469 neighbours median 9.403
+P:    frame 132 T 14.47 = 1.61 x, set changed true, pivot height 2891 -> 2436 m, camera 17823 m away
+P:    frame 14 T 7.36 = 1.26 x, set changed true, pivot height 4333 -> 3262 m, camera 184415 m away
+P:    frame 74 T 7.21 = 1.12 x, set changed true, pivot height 3262 -> 2891 m, camera 56206 m away
+P:    frame 71 T 6.27 = 1.02 x, set changed true, pivot height 3262 -> 3262 m, camera 59647 m away
+P: low pitch 35: pops 1 of 120 changes, mean T 6.735, worst single-frame jump 1.61 x its neighbours, levels to 8

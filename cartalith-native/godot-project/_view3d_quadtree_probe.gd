@@ -671,11 +671,11 @@ func _layers_needed() -> int:
 			split[k] = true
 	return 1 + 4 * split.size()
 
-## Mirrors `lod_bridge::view3d_detail_scale` (literals 4 and 7, the smoothstep between): the factor on the 3D relief
+## Mirrors `lod_bridge::view3d_detail_scale` (literals 4 and 7, down to 0.5, the smoothstep between): the factor on the 3D relief
 ## tile's zoom-detail law at pyramid level `z`. A GDScript copy because the function is not a `#[func]`.
 static func _detail_scale(z: int) -> float:
 	var t := clampf((float(z) - 4.0) / 3.0, 0.0, 1.0)
-	return 1.0 - t * t * (3.0 - 2.0 * t)
+	return 1.0 - 0.5 * t * t * (3.0 - 2.0 * t)
 
 ## The map cell drawn at window px `p`. `view_for_3d()`'s `centre` is the cell at the HOST's middle.
 func _cell_at(p: Vector2, expect: Dictionary) -> Vector2:

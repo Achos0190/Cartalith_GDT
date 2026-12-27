@@ -865,13 +865,13 @@ func _leg_n() -> void:
 		if k == 64:
 			_ok("N: x64 the plain frame is burnt out here, so the check has something to see", float(off["white"]) > N_MAX_SHARE, note)
 			_ok("N: x64 burnt-out snow shows at least twice as much of its form with the shoulder", int(off["burnt"]) > 50 and float(on["form"]) >= 2.0 * float(off["form"]), note)
-		## Darker ground is not touched: every pixel under the shoulder's knee (0.84 of 255 = 214) in all channels.
+		## Darker ground is not touched: every pixel under the shoulder's knee (0.76 of 255 = 193) in all channels.
 		var moved := 0
 		var dark := 0
 		for y in range(0, off_img.get_height(), 2):
 			for x in range(0, off_img.get_width(), 2):
 				var a := off_img.get_pixel(x, y)
-				if maxi(a.r8, maxi(a.g8, a.b8)) < 210:
+				if maxi(a.r8, maxi(a.g8, a.b8)) < 190:
 					dark += 1
 					if a != on_img.get_pixel(x, y):
 						moved += 1
