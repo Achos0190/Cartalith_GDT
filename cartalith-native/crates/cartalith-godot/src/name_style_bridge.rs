@@ -21,6 +21,7 @@
 //!   Rename all skips every one unless the caller says `include_unknown`.
 
 use crate::*;
+use crate::label_bridge::Joined;
 use cartalith_civ::name_style::{self, NameStyle};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -225,6 +226,37 @@ pub(crate) fn river_owner(pts: &[(f64, f64)], territory: &[i32], gw: usize, gh: 
         }
     }
     best.map(|(f, _)| f)
+}
+
+/// The name each of `ranges` is shown under, from `own`, the names they have by themselves (in the same order): a side of
+/// a range over the date line takes the naming side's ([`cartalith_civ::labels::RangeFeature::joined`]), so no name is
+/// drawn anew. With them, those sides, for the settling of their edits, each with the name it gave up.
+fn share_range_names(ranges: &[cartalith_civ::labels::RangeFeature], own: Vec<String>) -> (Vec<String>, Vec<Joined>) {
+    let shared = |(r, was): (&cartalith_civ::labels::RangeFeature, &String)| r.joined.map_or(was, |i| &own[i]).clone();
+    let names = ranges.iter().zip(&own).map(shared).collect();
+    let side = |(r, was): (&cartalith_civ::labels::RangeFeature, &String)| {
+        let own = (own[r.joined?] != *was).then(|| was.clone());
+        Some(Joined { class: cartalith_civ::labels::LabelClass::Landmark, at: r.anchor(), own })
+    };
+    let joined = ranges.iter().zip(&own).filter_map(side).collect();
+    (names, joined)
+}
+
+/// A named range and the spine its name follows (grid cells).
+pub(crate) type NamedRange = (cartalith_civ::labels::RangeName, Vec<(f64, f64)>);
+
+/// One name for each river that was cut at the date line: `own` are the names each piece has by itself and `chains` its
+/// [`cartalith_hydrology::River::chain`] (the pieces of one stand together, the mouth's last). With `wrap` every piece of
+/// a cut river takes the mouth piece's name, the one piece every trace of that river has, and is answered with its own
+/// beside it; every other river keeps its name, with `None`. No name is drawn anew, so no other river's changes.
+fn join_chains(own: Vec<String>, chains: &[u32], wrap: bool) -> Vec<(String, Option<String>)> {
+    let mut out = Vec::with_capacity(own.len());
+    for run in chains.chunk_by(|a, b| a == b) {
+        let pieces = &own[out.len()..out.len() + run.len()];
+        let cut = wrap && run.len() > 1;
+        out.extend(pieces.iter().map(|n| if cut { (pieces[run.len() - 1].clone(), Some(n.clone())) } else { (n.clone(), None) }));
+    }
+    out
 }
 
 /// Ruling JI: one name per range, in order, from the `Mountains` section: in the style of `owners[i]`'s culture
@@ -568,6 +600,12 @@ impl WorldGen {
     /// the line labels). Derived, never saved: a save without the switch reads it off and names as before; a river the
     /// user renamed keeps its name through the label override (`LabelBridge::rivers`).
     pub(crate) fn river_style_names(&self, rivers: &[cartalith_hydrology::River]) -> Option<Vec<String>> {
+        Some(self.river_names_joined(rivers)?.into_iter().map(|n| n.0).collect())
+    }
+
+    /// [`Self::river_style_names`], with, for each piece of a river that was cut at the date line, the name it had by
+    /// itself ([`join_chains`]); `None` there for every other river.
+    pub(crate) fn river_names_joined(&self, rivers: &[cartalith_hydrology::River]) -> Option<Vec<(String, Option<String>)>> {
         if !self.params.name_unnamed_kinds {
             return None;
         }
@@ -597,7 +635,8 @@ impl WorldGen {
             .zip(&owners)
             .map(|(r, o)| (o.and_then(|f| styles.get(&f)).unwrap_or(&world), feature_seed(self.seed, r.head as usize, r.mouth as usize), "Rivers"))
             .collect();
-        Some(names_for_each(&items))
+        let chains: Vec<u32> = rivers.iter().map(|r| r.chain).collect();
+        Some(join_chains(names_for_each(&items), &chains, self.lakes_wrap()))
     }
 
     /// Ruling JI (owner, 2026-12-07): the world's major mountain ranges (`cartalith_civ::labels::range_features` over the
@@ -607,14 +646,17 @@ impl WorldGen {
     /// and the range's first and last cell, so it does not depend on how many ranges precede it; names are unique across
     /// the ranges. With each, the line its name follows (grid cells). Empty with `labels_follow_lines` off or without a
     /// generated world. Derived, never saved: a rename lives in the label override store. Never edits anything.
-    pub(crate) fn range_names(&self) -> Vec<(cartalith_civ::labels::RangeName, Vec<(f64, f64)>)> {
+    ///
+    /// The second list is the sides of the ranges over the date line, which share one name (`RangeFeature::joined`), for
+    /// the edits' settling ([`Joined`]).
+    pub(crate) fn range_names(&self) -> (Vec<NamedRange>, Vec<Joined>) {
         if !self.params.labels_follow_lines {
-            return Vec::new();
+            return Default::default();
         }
-        let Some(f) = self.sample_refs() else { return Vec::new() };
-        let ranges = cartalith_civ::labels::range_features(f.field, f.gw, f.gh, f.sea_level, f.peak_m, f.map_width_km);
+        let Some(f) = self.sample_refs() else { return Default::default() };
+        let ranges = cartalith_civ::labels::range_features(f.field, f.gw, f.gh, f.sea_level, f.peak_m, f.map_width_km, self.lakes_wrap());
         if ranges.is_empty() {
-            return Vec::new();
+            return Default::default();
         }
         let gw = f.gw;
         let owners: Vec<Option<i32>> = match self.civ.as_ref() {
@@ -640,15 +682,17 @@ impl WorldGen {
                 });
             }
         }
-        let names = range_style_names(&ranges, &owners, &styles, &world, self.seed);
-        ranges
+        let own = range_style_names(&ranges, &owners, &styles, &world, self.seed);
+        let (names, joined) = share_range_names(&ranges, own);
+        let named = ranges
             .into_iter()
             .zip(names)
             .map(|(r, name)| {
                 let (x, y) = r.anchor();
                 (cartalith_civ::labels::RangeName { name, x, y, cells: r.cells }, r.line.points)
             })
-            .collect()
+            .collect();
+        (named, joined)
     }
 
     /// `landmark key -> style name` for every placed landmark whose kind has a name-style section, when
@@ -695,6 +739,33 @@ impl WorldGen {
 mod tests {
     use super::*;
 
+    /// Protects: a river cut at the date line takes its mouth piece's name on every piece, each piece keeping its own
+    /// name beside it; other rivers keep theirs, so no name is new. On a region nothing changes. MUTATION: taking the
+    /// head piece's name; `wrap` ignored.
+    #[test]
+    fn a_river_cut_at_the_date_line_takes_its_mouth_pieces_name() {
+        let own: Vec<String> = ["a", "b", "c", "d", "e"].map(String::from).to_vec();
+        let chains = [0, 2, 2, 2, 3];
+        let shown = |wrap| join_chains(own.clone(), &chains, wrap);
+        let pair = |n: &str, was: Option<&str>| (n.to_string(), was.map(String::from));
+        assert_eq!(shown(true), [pair("a", None), pair("d", Some("b")), pair("d", Some("c")), pair("d", Some("d")), pair("e", None)]);
+        assert_eq!(shown(false), own.iter().map(|n| pair(n, None)).collect::<Vec<_>>());
+    }
+
+    /// Protects: the sides of a range over the date line are shown under the naming side's name and listed for settling,
+    /// each with the name it gave up (none for the naming side); another range keeps its own and is not listed. MUTATION:
+    /// each side left its own name; `own` filled for the naming side.
+    #[test]
+    fn the_sides_of_a_range_are_shown_under_one_name() {
+        use cartalith_civ::labels::{FollowLine, RangeFeature};
+        let r = |x: f64, joined| RangeFeature { cells: vec![0], line: FollowLine { points: vec![(x, 0.5), (x + 1.0, 0.5)], width: None }, length_km: 200.0, joined };
+        let ranges = [r(0.5, Some(2)), r(3.5, None), r(6.5, Some(2))];
+        let (names, joined) = share_range_names(&ranges, ["a", "b", "c"].map(String::from).to_vec());
+        assert_eq!(names, ["c", "b", "c"]);
+        let got: Vec<_> = joined.iter().map(|j| (j.at, j.own.clone())).collect();
+        assert_eq!(got, [(ranges[0].anchor(), Some("a".to_string())), (ranges[2].anchor(), None)]);
+    }
+
     /// Protects: Ruling JI's naming: range names come from the `Mountains` section's templates; the same ranges, owners
     /// and seed give the same names (determinism per seed); a range's name depends on its own cells, not on the ranges
     /// listed before it; an owned range takes its owner's culture style while an unheld one takes the world's; and the
@@ -703,7 +774,7 @@ mod tests {
     #[test]
     fn range_names_are_deterministic_per_seed_and_in_their_owners_style() {
         use cartalith_civ::labels::{FollowLine, RangeFeature};
-        let r = |a: usize, b: usize| RangeFeature { cells: vec![a, a + 1, b], line: FollowLine { points: vec![(0.5, 0.5), (1.5, 0.5)], width: None }, length_km: 200.0 };
+        let r = |a: usize, b: usize| RangeFeature { cells: vec![a, a + 1, b], line: FollowLine { points: vec![(0.5, 0.5), (1.5, 0.5)], width: None }, length_km: 200.0, joined: None };
         let ranges = vec![r(10, 500), r(2000, 2600), r(9000, 9100)];
         let world = name_style::culture_as_style(name_style::builtin_culture("common").unwrap());
         let desert = name_style::culture_as_style(name_style::builtin_culture("desert").unwrap());

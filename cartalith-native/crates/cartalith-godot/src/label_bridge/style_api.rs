@@ -334,7 +334,9 @@ impl WorldGen {
             let b = s.labels.as_mut().expect("checked above");
             let keys = b.keys_of_kind(k);
             // A lake's lock can be stored under a key of another run (OG-11d), so all of the category go.
-            let old = if k == LabelKind::Lake { b.lake_locks() } else { Vec::new() };
+            let mut old = if k == LabelKind::Lake { b.lake_locks() } else { Vec::new() };
+            // And those kept under a key one of the category had before the two sides of the date line had one name.
+            old.extend(b.old_locks().into_iter().filter(|o| keys.contains(&o.1)).map(|o| o.0));
             b.style.set_lock(k, pts, &[&keys[..], &old].concat());
             b.settle_lakes();
             keys.iter().filter(|key| b.lock_of(key).is_some()).count() as i64

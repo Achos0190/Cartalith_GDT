@@ -732,11 +732,12 @@ impl WorldGen {
         out
     }
 
-    /// The user's edits of lake labels that no label shows (OG-11d). Nothing before a labelling run.
+    /// The user's edits of lake labels that no label shows (OG-11d), and of the other date-line labels settled with them.
+    /// Nothing before a labelling run.
     fn waiting_lakes(&self) -> Vec<Flag> {
         let all = self.labels.iter().flat_map(|l| l.waiting_lake_edits());
         all.map(|(key, name, here)| {
-            let why = if here { "its lake's label has another change of yours here, or was reset" } else { "the lake it names is not on this world" };
+            let why = if here { "its label has another change of yours here, or was reset" } else { "the lake it names is not on this world" };
             Flag::stored("label", key, name, format!("{why}; the change is kept"))
         })
         .collect()

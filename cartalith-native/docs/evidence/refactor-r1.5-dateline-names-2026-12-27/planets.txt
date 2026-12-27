@@ -1,0 +1,20 @@
+DATELINE seed 7919 AtTheLine { ranges_shared: 0, ranges_new: 0, rivers_cut: 5, pieces: 10, moved_km: [184.44645085731221, 16544.762986119702], off_land_before: 0 }
+DATELINE seed 15838 AtTheLine { ranges_shared: 0, ranges_new: 0, rivers_cut: 17, pieces: 38, moved_km: [], off_land_before: 0 }
+DATELINE seed 23757 AtTheLine { ranges_shared: 1, ranges_new: 0, rivers_cut: 25, pieces: 52, moved_km: [540.643347869937], off_land_before: 1 }
+DATELINE seed 31676 AtTheLine { ranges_shared: 0, ranges_new: 0, rivers_cut: 27, pieces: 59, moved_km: [15394.336508125967], off_land_before: 0 }
+DATELINE seed 39595 AtTheLine { ranges_shared: 0, ranges_new: 0, rivers_cut: 26, pieces: 52, moved_km: [6199.944556114081], off_land_before: 0 }
+DATELINE seed 47514 AtTheLine { ranges_shared: 0, ranges_new: 0, rivers_cut: 60, pieces: 123, moved_km: [12666.660658571358], off_land_before: 1 }
+DATELINE seed 55433 AtTheLine { ranges_shared: 0, ranges_new: 0, rivers_cut: 18, pieces: 37, moved_km: [], off_land_before: 0 }
+DATELINE seed 63352 AtTheLine { ranges_shared: 0, ranges_new: 0, rivers_cut: 0, pieces: 0, moved_km: [1086.9410849156786], off_land_before: 1 }
+DATELINE seed 71271 AtTheLine { ranges_shared: 0, ranges_new: 0, rivers_cut: 4, pieces: 9, moved_km: [864.848123184385, 820.3684749232367], off_land_before: 1 }
+DATELINE seed 79190 AtTheLine { ranges_shared: 1, ranges_new: 0, rivers_cut: 42, pieces: 85, moved_km: [1858.2874146538604], off_land_before: 1 }
+DATELINE seed 87109 AtTheLine { ranges_shared: 0, ranges_new: 0, rivers_cut: 24, pieces: 48, moved_km: [], off_land_before: 0 }
+DATELINE seed 95028 AtTheLine { ranges_shared: 0, ranges_new: 0, rivers_cut: 17, pieces: 34, moved_km: [279.222370513137], off_land_before: 1 }
+DATELINE seed 102947 AtTheLine { ranges_shared: 0, ranges_new: 0, rivers_cut: 51, pieces: 105, moved_km: [], off_land_before: 0 }
+DATELINE seed 110866 AtTheLine { ranges_shared: 1, ranges_new: 0, rivers_cut: 30, pieces: 60, moved_km: [], off_land_before: 0 }
+DATELINE seed 118785 AtTheLine { ranges_shared: 1, ranges_new: 0, rivers_cut: 53, pieces: 110, moved_km: [17915.904061689136], off_land_before: 0 }
+DATELINE seed 126704 AtTheLine { ranges_shared: 0, ranges_new: 0, rivers_cut: 50, pieces: 101, moved_km: [], off_land_before: 0 }
+DATELINE seed 134623 AtTheLine { ranges_shared: 1, ranges_new: 0, rivers_cut: 44, pieces: 94, moved_km: [], off_land_before: 0 }
+DATELINE seed 142542 AtTheLine { ranges_shared: 0, ranges_new: 0, rivers_cut: 50, pieces: 101, moved_km: [], off_land_before: 0 }
+DATELINE seed 150461 AtTheLine { ranges_shared: 0, ranges_new: 0, rivers_cut: 46, pieces: 93, moved_km: [], off_land_before: 0 }
+DATELINE seed 158380 AtTheLine { ranges_shared: 1, ranges_new: 0, rivers_cut: 62, pieces: 125, moved_km: [6092.045482715619], off_land_before: 1 }

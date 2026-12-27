@@ -2376,7 +2376,8 @@ flat-layout import does with the reference's spelling.
 Array order is significant — it is draw order.
 
 `joined_lakes` (optional, boolean; added 2026-12-23, R1.5 OG-11d) stands beside `labels`: `true` when the lakes of this
-planet are counted over its date line, so that a lake there is one lake with one name. Generated labels are not saved, but
+planet are counted over its date line, so that a lake there is one lake with one name. Since 2026-12-27 the same flag gives a mountain range and a
+river that cross the line one name each, their edits found the way a lake's are. Generated labels are not saved, but
 their names follow from that count, and `auto_overrides` (the user's edits of them) are keyed `class|generated name|x|y`.
 Written only for a planet and only when `true`; a planet with it writes this document even when it holds nothing else.
 **Absent means the older count**, a lake for each side: a reader MUST keep it, so that the names stay as they were, until the
