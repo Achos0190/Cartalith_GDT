@@ -1,0 +1,127 @@
+
+running 1 test
+DOMESITE|9105 false 0
+DOMESITE|419.0,381.0|r 9.67 yr 18340|site 418.7,375.4|taken
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 712.4,465.0|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 718.8,459.2|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 727.4,459.7|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 733.1,466.1|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 732.6,474.7|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 726.2,480.4|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 717.7,479.9|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 711.9,473.5|sea at centre
+DOMESITE|9105 true 0
+DOMESITE|419.0,381.0|r 9.67 yr 18340|site 418.7,375.4|taken
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 712.4,465.0|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 718.8,459.2|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 727.4,459.7|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 733.1,466.1|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 732.6,474.7|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 726.2,480.4|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 717.7,479.9|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 711.9,473.5|sea at centre
+DOMESITE|9105 true 0
+DOMESITE|419.0,381.0|r 9.67 yr 18340|site 418.7,375.4|taken
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 712.4,465.0|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 718.8,459.2|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 727.4,459.7|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 733.1,466.1|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 732.6,474.7|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 726.2,480.4|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 717.7,479.9|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 711.9,473.5|sea at centre
+V|9105|archipelago|same|sea level true, marks true, impact true; twice on: field true, rivers true, rain true, table true
+DOMESITE|9105 false 8
+DOMESITE|419.0,381.0|r 9.67 yr 18340|site 418.7,375.4|taken
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 712.4,465.0|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 718.8,459.2|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 727.4,459.7|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 733.1,466.1|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 732.6,474.7|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 726.2,480.4|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 717.7,479.9|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 711.9,473.5|sea at centre
+DOMESITE|9105 true 1
+DOMESITE|419.0,381.0|r 9.67 yr 18340|site 418.7,375.4|taken
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 712.4,465.0|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 718.8,459.2|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 727.4,459.7|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 733.1,466.1|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 732.6,474.7|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 726.2,480.4|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 717.7,479.9|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 711.9,473.5|sea at centre
+DOMESITE|9105 true 16
+DOMESITE|419.0,381.0|r 9.67 yr 18340|site 418.7,375.4|taken
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 712.4,465.0|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 718.8,459.2|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 727.4,459.7|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 733.1,466.1|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 732.6,474.7|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 726.2,480.4|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 717.7,479.9|sea at centre
+DOMESITE|722.5,469.8|r 18.60 yr 1714|site 711.9,473.5|sea at centre
+V|9105|archipelago|count|1.17 km a cell, sea 0.6925, 27711 m a unit; stamped 28, young 12, held back 12 (same set and order true), supervolcano false; domes 1 > 1, maars 0 > 0
+V|9105|archipelago|largest|lift off, on cones: +15 m at (729,454), neighbours moved -2..+15; Strato 1714yr r18.6 t0.92; -6390 -6397 -6387 / -6412 -6416 -6396 / -6463 -6452 -6420 > -6378 -6388 -6384 / -6397 -6401 -6383 / -6465 -6448 -6411
+V|9105|archipelago|largest|lift off, on cones: -8830 m at (136,257), neighbours moved -8649..-7909; Cinder 2307yr r2.6 t0.35, Shield 219yr r23.6 t0.21; -7897 -6832 -6147 / -7726 -6572 -6914 / -8016 -6972 -6343 > -15876 -15351 -14796 / -15902 -15403 -14834 / -15925 -15451 -14917
+V|9105|archipelago|largest|late stamp, on cones: +9023 m at (132,259), neighbours moved +8588..+9003; Shield 219yr r23.6 t0.14; -16870 -16898 -16624 / -16880 -16894 -16609 / -16897 -16903 -16613 > -8014 -7936 -7735 / -7877 -7872 -7859 / -8038 -8036 -8025
+V|9105|archipelago|largest|finished, elsewhere: +620 m at (147,297), neighbours moved +325..+619; ; -14505 -13870 -13397 / -14605 -13975 -13500 / -14671 -14052 -13581 > -13924 -13251 -13072 / -14103 -13355 -13101 / -14278 -13474 -13141
+V|9105|archipelago|largest|finished, elsewhere: -740 m at (163,303), neighbours moved -703..-95; ; -11032 -11404 -11594 / -11377 -11069 -11470 / -11683 -11458 -11122 > -11721 -11713 -11690 / -11844 -11810 -11759 / -11961 -11901 -11826
+V|9105|archipelago|largest|finished, beside: +984 m at (127,228), neighbours moved +27..+932; Shield 219yr r23.6 t1.19; -15436 -16332 -16600 / -15850 -16082 -16619 / -16024 -16306 -16478 > -14505 -16264 -16573 / -14963 -15098 -16590 / -15357 -15539 -15642
+V|9105|archipelago|largest|finished, beside: -3839 m at (139,280), neighbours moved -3739..-539; Shield 219yr r23.6 t1.08; -16323 -14855 -12301 / -15418 -12768 -14376 / -13303 -14898 -15702 > -16862 -16458 -15926 / -16974 -16607 -16110 / -17041 -16721 -16265
+V|9105|archipelago|largest|finished, on cones: +1797 m at (722,463), neighbours moved +1399..+1796; Strato 1714yr r18.6 t0.37; -8880 -8796 -8692 / -8708 -8695 -8664 / -8120 -8221 -8287 > -7481 -7345 -7263 / -6922 -6898 -6937 / -6438 -6431 -6491
+V|9105|archipelago|largest|finished, on cones: -2043 m at (143,276), neighbours moved -2560..-121; Shield 219yr r23.6 t0.99; -13405 -12445 -11229 / -12976 -11387 -12159 / -11612 -12708 -13014 > -13733 -13332 -13073 / -14004 -13431 -13099 / -14173 -13554 -13135
+V|9105|archipelago|single|elsewhere: spikes over 50/200 m 44/2 > 44/2; pits over 50/200 m 4/0 > 4/0; steps over 500/2000 m 5449/306 > 5449/306
+V|9105|archipelago|single|beside: spikes over 50/200 m 1/0 > 1/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 60/1 > 63/1
+V|9105|archipelago|worst|new step, beside: 1001 > 1155 m at (1019,600); Cinder 393yr r2.5 t1.12; 3725 3764 3829 / 3970 3812 3812 / 4813 4053 3818 > 3724 3763 3828 / 3957 3763 3793 / 4919 4097 3793
+V|9105|archipelago|single|on cones: spikes over 50/200 m 2/0 > 2/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 57/0 > 56/0
+V|9105|archipelago|worst|new spike, on cones: 115 > 180 m at (821,638); Cinder 885yr r2.5 t0.50; 2118 2974 2374 / 2367 3222 1921 / 2203 3107 2262 > 2133 3035 2363 / 2389 3252 1903 / 2215 3072 2246
+V|9105|archipelago|worst|new step, on cones: 1001 > 1155 m at (1018,601); Cinder 393yr r2.5 t0.57; 4224 3970 3812 / 5298 4813 4053 / 5290 5036 4347 > 4202 3957 3763 / 5397 4919 4097 / 5280 5092 4466
+V|9105|archipelago|hold|off: lifted 858 (on cones 0), over 10 m 735, over 100 m 227, over 1 000 m 6; most 1430 m at (257,364): -6195 -268 463 / -645 -1429 307 / -386 83 83 > finished -6195 1 463 / 1 1 307 / 1 83 83
+V|9105|archipelago|hold|on: lifted 858 (on cones 0), over 10 m 735, over 100 m 227, over 1 000 m 6; most 1430 m at (257,364): -6195 -268 463 / -645 -1429 307 / -386 83 83 > finished -6195 1 463 / 1 1 307 / 1 83 83
+V|9105|archipelago|holdwhy|k7 in 65, k7 out 65, k8 in -283, k8 out -283, pits -283, breach -283, kinds -283, hold in -283, hold out 1
+V|9105|archipelago|cone|Cinder 2307yr (136.9,257.0) r 2.6 = 3.1 km, h 2466 m, touching 1; laid 7454 of 8375 m planned at the top (0.89); finished over its ring 1205 > 142 m; lowered cells 0; foot step grew at most 126 m (-7821 beside -7969)
+V|9105|archipelago|cone|Strato 1714yr (722.5,469.8) r 18.6 = 21.8 km, h 6000 m, touching 0; laid 3379 of 3080 m planned at the top (1.10); finished over its ring 1130 > 1441 m; lowered cells 0; foot step grew at most 5 m (-9019 beside -9281)
+V|9105|archipelago|cone|Cinder 1104yr (617.9,472.7) r 2.5 = 2.9 km, h 959 m, touching 0; laid 346 of 346 m planned at the top (1.00); finished over its ring 419 > 419 m; lowered cells 0; foot step grew at most 496 m (-3672 beside -5022)
+V|9105|archipelago|cone|Cinder 885yr (822.2,637.7) r 2.5 = 2.9 km, h 1280 m, touching 0; laid 552 of 552 m planned at the top (1.00); finished over its ring 722 > 758 m; lowered cells 0; foot step grew at most 580 m (3252 beside 2215)
+V|9105|archipelago|cone|Cinder 393yr (1017.4,602.3) r 2.5 = 2.9 km, h 2340 m, touching 0; laid 976 of 976 m planned at the top (1.00); finished over its ring 1273 > 1335 m; lowered cells 0; foot step grew at most 922 m (5397 beside 4094)
+V|9105|archipelago|cone|Cinder 251yr (958.0,620.5) r 2.5 = 2.9 km, h 1482 m, touching 0; laid 449 of 449 m planned at the top (1.00); finished over its ring 639 > 652 m; lowered cells 0; foot step grew at most 748 m (4283 beside 3525)
+V|9105|archipelago|cone|Shield 219yr (131.3,255.7) r 23.6 = 27.7 km, h 7937 m, touching 1; laid 7953 of 7270 m planned at the top (1.09); finished over its ring 3941 > 4723 m; lowered cells 0; foot step grew at most 530 m (-16737 beside -17323)
+V|9105|archipelago|cone|Cinder 188yr (153.0,337.8) r 2.5 = 2.9 km, h 1966 m, touching 0; laid 767 of 767 m planned at the top (1.00); finished over its ring 912 > 936 m; lowered cells 0; foot step grew at most 879 m (-14048 beside -15334)
+V|9105|archipelago|cone|Cinder 126yr (151.7,171.9) r 2.5 = 2.9 km, h 2026 m, touching 0; laid 722 of 722 m planned at the top (1.00); finished over its ring 140 > 578 m; lowered cells 0; foot step grew at most 918 m (-17646 beside -18633)
+V|9105|archipelago|cone|Cinder 98yr (481.0,441.0) r 2.5 = 2.9 km, h 1673 m, touching 0; laid 464 of 464 m planned at the top (1.00); finished over its ring -174 > -290 m; lowered cells 0; foot step grew at most 636 m (-12192 beside -12834)
+V|9105|archipelago|cone|Cinder 43yr (542.4,462.1) r 2.5 = 2.9 km, h 1611 m, touching 0; laid 504 of 504 m planned at the top (1.00); finished over its ring 564 > 618 m; lowered cells 0; foot step grew at most 772 m (-7528 beside -9129)
+V|9105|archipelago|cone|Cinder 24yr (680.6,456.4) r 3.0 = 3.5 km, h 2761 m, touching 0; laid 1050 of 1050 m planned at the top (1.00); finished over its ring 1056 > 1090 m; lowered cells 0; foot step grew at most 783 m (-4283 beside -5749)
+V|9105|archipelago|rock|young lava on 722 cells, of them bare 126; floor off by at most 0.00 m; soil on it at most 0.0000
+V|9105|archipelago|water|off: river cells 6069 (on cones 0), dry 0, climbing over 1 m 6 (over 50 m 0, most 24); lake cells 5883
+V|9105|archipelago|water|on: river cells 6072 (on cones 0), dry 0, climbing over 1 m 6 (over 50 m 0, most 24); lake cells 5883
+V|9105|archipelago|coast|land to sea 0 (elsewhere 0), sea to land 0 (elsewhere 0); land 101333
+V|9105|archipelago|towns|off: 46, in water 0, people 83759; slope of all p50 1.8 p90 8.3 most 16.4 deg
+V|9105|archipelago|towns|on: 46, in water 0, people 83512; slope of all p50 1.8 p90 8.3 most 16.4 deg
+V|9105|archipelago|height|a metre drawn is 2.93 m on the map; tallest Shield 7937 m (drawn 2712), r 27.7 km, its foot -12774 m, summit today -6033 m; volcanoes within its disc 1
+V|9105|archipelago|scoria|10 to 100 ka, alone on land 1: height to width as stamped 0.19, finished off 0.12, on 0.12 (middles)
+V|9105|archipelago|ice|off, most cut 2 m, on young cones 2 m
+V|9105|archipelago|k7error|top of the world 11079 m; planned cells within a tenth of it 0
+V|9105|archipelago|k7error|planned under half the top: 3023 cells, ground off by p1 -0 p10 0 p50 0 p90 0 p99 0 m
+V|9105|archipelago|copy|k7 out against never stamped, elsewhere: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (1023,654)  3620 3493 3493 / 3472 3432 3432 / 3472 3432 3432 > 3620 3493 3493 / 3472 3432 3432 / 3472 3432 3432
+V|9105|archipelago|copy|k7 out against never stamped, beside: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (823,641) Cinder 885yr r2.5 t1.36 2378 1760 1564 / 2992 2872 2858 / 2365 2612 2675 > 2378 1760 1564 / 2992 2872 2858 / 2365 2612 2675
+V|9105|archipelago|copy|k7 out against never stamped, on cones: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (823,640) Cinder 885yr r2.5 t0.98 1739 1426 1119 / 2378 1760 1564 / 2992 2872 2858 > 1739 1426 1119 / 2378 1760 1564 / 2992 2872 2858
+V|9105|archipelago|copy|k8 in against never stamped, elsewhere: p1 -0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +1 m at (988,607)  2939 2649 3024 / 3096 3006 2930 / 3285 3124 3131 > 2940 2649 3025 / 3096 3006 2930 / 3285 3124 3131
+V|9105|archipelago|copy|k8 in against never stamped, beside: p1 -0 p10 -0.3 p50 0.00 p90 0.2 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -0 m at (819,639) Cinder 885yr r2.5 t1.39 609 1499 2289 / 130 1137 2214 / -209 684 1815 > 609 1499 2289 / 129 1137 2215 / -215 684 1815
+V|9105|archipelago|copy|k8 in against never stamped, on cones: p1 -0 p10 -0.3 p50 -0.00 p90 0.2 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -0 m at (958,620) Cinder 251yr r2.5 t0.20 3143 3289 3416 / 3364 3480 3535 / 3540 3585 3535 > 3143 3288 3416 / 3363 3479 3535 / 3540 3585 3535
+V|9105|archipelago|copy|k8 in against clean first climate, elsewhere: p1 -0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +1 m at (988,607)  2939 2649 3024 / 3096 3006 2930 / 3285 3124 3131 > 2940 2649 3025 / 3096 3006 2930 / 3285 3124 3131
+V|9105|archipelago|copy|k8 in against clean first climate, beside: p1 -0 p10 -0.3 p50 0.00 p90 0.2 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -0 m at (819,639) Cinder 885yr r2.5 t1.39 609 1499 2289 / 130 1137 2214 / -209 684 1815 > 609 1499 2289 / 129 1137 2215 / -215 684 1815
+V|9105|archipelago|copy|k8 in against clean first climate, on cones: p1 -0 p10 -0.3 p50 -0.00 p90 0.2 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -0 m at (958,620) Cinder 251yr r2.5 t0.20 3143 3289 3416 / 3364 3480 3535 / 3540 3585 3535 > 3143 3288 3416 / 3363 3479 3535 / 3540 3585 3535
+V|9105|archipelago|copy|finished against clean first climate, elsewhere: p1 -0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +1 m at (990,604)  2256 2255 2295 / 2347 2795 2633 / 2347 2996 3198 > 2256 2255 2295 / 2347 2796 2633 / 2347 2997 3198
+V|9105|archipelago|copy|finished against clean first climate, beside: p1 -0 p10 -0.3 p50 0.00 p90 0.2 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -0 m at (819,639) Cinder 885yr r2.5 t1.39 609 1499 2389 / 130 1137 2214 / -209 684 1815 > 609 1499 2389 / 129 1137 2215 / -215 684 1815
+V|9105|archipelago|copy|finished against clean first climate, on cones: p1 -0 p10 -0.3 p50 -0.00 p90 0.2 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -0 m at (958,620) Cinder 251yr r2.5 t0.20 3482 3802 3754 / 4112 3930 4284 / 4290 4033 4285 > 3482 3801 3754 / 4111 3930 4283 / 4290 4033 4285
+V|9105|archipelago|copy|finished against laid on the true ground, elsewhere: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (17,74)  118 162 141 / 133 210 188 / 196 215 208 > 118 162 141 / 133 210 188 / 196 215 208
+V|9105|archipelago|copy|finished against laid on the true ground, beside: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (823,641) Cinder 885yr r2.5 t1.36 2340 1788 1523 / 2890 2734 2690 / 2225 2484 2580 > 2340 1788 1523 / 2890 2734 2690 / 2225 2484 2580
+V|9105|archipelago|copy|finished against laid on the true ground, on cones: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (823,640) Cinder 885yr r2.5 t0.98 2246 1776 1202 / 2340 1788 1523 / 2890 2734 2690 > 2246 1776 1202 / 2340 1788 1523 / 2890 2734 2690
+V|9105|archipelago|rain|first rain with less without the cones, elsewhere: p1 -0.001 p50 0.000 p99 0.000 of a mean 0.469
+V|9105|archipelago|rain|first rain with less without the cones, beside: p1 0.000 p50 0.000 p99 0.023 of a mean 0.783
+V|9105|archipelago|rain|first rain with less without the cones, on cones: p1 0.000 p50 0.000 p99 0.024 of a mean 0.783
+test c7v::c7v ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1710 filtered out; finished in 37.08s
+

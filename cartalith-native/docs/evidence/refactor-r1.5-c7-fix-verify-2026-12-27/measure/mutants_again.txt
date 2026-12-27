@@ -1,0 +1,3 @@
+SURVIVED    own: the ground goes on over the north and south edge [young_cones.rs] by 
+SURVIVED    own: the last claim, not the largest [young_cones.rs] by 
+SURVIVED    own: K7 takes off only what is laid higher [late.rs] by 

@@ -579,7 +579,7 @@ fn causal_height(
     // before (`remap_land_heights_on`). Read on the ground alone, the levelling flattened the upland hollows
     // the belt rims (71077345 at 800 km, 2 048 cells: 701 lake cells against 3 823 unlevelled).
     let joined = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
-    level_land(p, &mut ground, sea, None, false, substrate_basin_ref(Some(&joined)), gw, gh, world);
+    level_land(p, &mut ground, sea, None, cartalith_terrain::hypsometry::LandFit::Own { refit_free: false }, substrate_basin_ref(Some(&joined)), gw, gh, world);
     let s3 = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
     // CB-6 (study section 11.10, round 4; Rulings KS, KX and KZ): stage 5 over stage 3, in metres on the join's
     // own scale (`per_m` is `join_envelope`'s): stage 3's own basins filled, then with `tect.belt_folds` the

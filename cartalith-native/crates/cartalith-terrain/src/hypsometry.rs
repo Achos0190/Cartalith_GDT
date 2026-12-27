@@ -247,6 +247,32 @@ pub fn remap_land_heights(field: &mut [f32], sea: f64, peak_m: f64, protect: Opt
 /// As [`remap_land_heights`], and if the reference is not `field.len()` long.
 #[allow(clippy::too_many_arguments)] // as `remap_land_heights`, the reference folded into `basins`.
 pub fn remap_land_heights_on(field: &mut [f32], sea: f64, peak_m: f64, protect: Option<&[f32]>, basins: Option<(BasinGrid, Option<&[f32]>)>, target_m: f64, keep: f64, lift_cap_m: Option<f64>, refit_free: bool) -> f64 {
+    remap_land_heights_as(field, sea, peak_m, protect, basins, target_m, keep, lift_cap_m, LandFit::Own { refit_free }).map_or(1.0, |c| c.gamma)
+}
+
+/// The curve a levelling laid a world's land on: its exponent, and the highest land it was drawn up to, in shares of the range above the sea.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LandCurve {
+    pub gamma: f64,
+    pub top: f64,
+}
+
+/// Which curve [`remap_land_heights_as`] lays the land on.
+#[derive(Clone, Copy, Debug)]
+pub enum LandFit {
+    /// The field's own, fitted as [`remap_land_heights`] says.
+    Own { refit_free: bool },
+    /// The one an earlier levelling gave, `None` where that moved nothing: then this moves nothing either.
+    As(Option<LandCurve>),
+}
+
+/// [`remap_land_heights_on`] (its body), which can also level a field **as another was levelled**: with [`LandFit::As`] nothing is fitted, so land that is the
+/// same in both fields comes out the same to the bit, and only what differs differs. For the ground under the young volcanoes, levelled again without them
+/// (C-7, `cartalith_terrain::young_cones`): a fit of its own would move the whole map. Returns the curve, `None` when no cell moved.
+///
+/// Must never be given a curve of a world with another `sea`: its `top` is read from that sea.
+#[allow(clippy::too_many_arguments)] // as `remap_land_heights_on`.
+pub fn remap_land_heights_as(field: &mut [f32], sea: f64, peak_m: f64, protect: Option<&[f32]>, basins: Option<(BasinGrid, Option<&[f32]>)>, target_m: f64, keep: f64, lift_cap_m: Option<f64>, fit: LandFit) -> Option<LandCurve> {
     if let Some(w) = protect {
         assert_eq!(w.len(), field.len(), "hypsometry: protect weight is not the field's size");
     }
@@ -256,11 +282,14 @@ pub fn remap_land_heights_on(field: &mut [f32], sea: f64, peak_m: f64, protect: 
     }
     let span = (1.0 - sea).max(1e-9);
     let land: Vec<usize> = (0..field.len()).filter(|&i| field[i] as f64 > sea).collect();
-    if land.is_empty() || peak_m <= 0.0 {
-        return 1.0;
+    if land.is_empty() || peak_m <= 0.0 || matches!(fit, LandFit::As(None)) {
+        return None;
     }
     let u = |i: usize| (field[i] as f64 - sea) / span;
-    let top = land.iter().map(|&i| u(i)).fold(0.0, f64::max);
+    let top = match fit {
+        LandFit::As(Some(given)) => given.top,
+        _ => land.iter().map(|&i| u(i)).fold(0.0, f64::max),
+    };
     let own_wt: Vec<f64> = match protect {
         Some(w) => w.iter().map(|&w| (f64::from(w) / f64::from(PROTECT_FULL_AT)).clamp(0.0, 1.0)).collect(),
         None => Vec::new(),
@@ -309,7 +338,7 @@ pub fn remap_land_heights_on(field: &mut [f32], sea: f64, peak_m: f64, protect: 
     };
     let target = target_m / peak_m;
     // Ruling KQ (d): protected land holds the median out of reach, so fit the land the curve can move instead.
-    if refit_free && median_of(&sample, GAMMA_MAX) >= target {
+    if matches!(fit, LandFit::Own { refit_free: true }) && median_of(&sample, GAMMA_MAX) >= target {
         let free: Vec<_> = sample.iter().copied().filter(|&(_, _, w)| w < 1.0).collect();
         // Nothing movable: the curve moves no cell whatever gamma is, so the whole sample stands.
         if !free.is_empty() {
@@ -317,10 +346,11 @@ pub fn remap_land_heights_on(field: &mut [f32], sea: f64, peak_m: f64, protect: 
         }
     }
     let median = |gamma: f64| median_of(&sample, gamma);
-    if median(1.0) <= target {
-        return 1.0;
-    }
-    let gamma = if median(GAMMA_MAX) >= target {
+    let gamma = if let LandFit::As(Some(given)) = fit {
+        given.gamma
+    } else if median(1.0) <= target {
+        return None;
+    } else if median(GAMMA_MAX) >= target {
         GAMMA_MAX
     } else {
         // The remapped median falls monotonically with gamma; 40 halvings of [1, 8] is below 1e-11.
@@ -350,7 +380,7 @@ pub fn remap_land_heights_on(field: &mut [f32], sea: f64, peak_m: f64, protect: 
             field[i] = h;
         }
     }
-    gamma
+    Some(LandCurve { gamma, top })
 }
 
 /// The field's depression-filled surface and each closed basin's shared protection weight, for
@@ -849,6 +879,29 @@ mod tests {
         let ga = remap_land_heights(&mut a, sea, peak, Some(&w), None, 420.5, 0.0, None, false);
         assert!(ga < 8.0, "premise: the median is reachable ({ga})");
         assert_eq!((ga, a), (remap_land_heights(&mut b, sea, peak, Some(&w), None, 420.5, 0.0, None, true), b), "a reachable world moved");
+    }
+
+    /// Protects [`LandFit::As`] (C-7's ground): land levelled as another was comes out as the other did, to the bit, wherever the two were the same, though its own curve would be another, for a lower median and for a
+    /// lower highest peak alike; and as a land that was not levelled it is not levelled. MUTATIONS: `As` with a top or an exponent of its own; `As(None)` fitted as its own; red.
+    #[test]
+    fn land_levelled_as_another_differs_only_where_it_differed() {
+        let (sea, peak) = (0.4, 6000.0);
+        let field: Vec<f32> = (0..400).map(|i| 0.38 + 0.6 * (i as f32 / 400.0)).collect();
+        let level = |f: &[f32], fit| {
+            let mut f = f.to_vec();
+            let curve = remap_land_heights_as(&mut f, sea, peak, None, None, 500.0, 0.0, None, fit);
+            (f, curve)
+        };
+        let own = LandFit::Own { refit_free: false };
+        let (whole, curve) = level(&field, own);
+        assert!(curve.is_some(), "premise: levelled");
+        // A field without the other's higher half: its median and its highest cell are lower.
+        let mut low = field.clone();
+        low[200..].fill(0.45);
+        assert!(level(&low, own).1 != curve, "premise: a curve of its own");
+        assert!(level(&low, LandFit::As(curve)).0[..200] == whole[..200]);
+        assert_eq!(level(&low, LandFit::As(curve)).1, curve);
+        assert!(level(&field, LandFit::As(None)) == (field.clone(), None));
     }
 
     /// A world already at or under the target is not touched (no lifting toward it).

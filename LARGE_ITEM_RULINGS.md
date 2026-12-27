@@ -3554,6 +3554,20 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     hard rock meets shale outside the belts (worst map: the middle step from 1.5 m to 30 m, about 4 degrees; elsewhere up to 9 % of such
     borders).
 
+60. **C-7 goes live** (owner, 2026-12-27: "Yes, go live", on the sheets 7106, 7103, 9601 and the roughest one, 9701, of
+    `refactor-r1.5-c7-fix2-2026-12-27/`): volcanoes younger than 10 000 years stand whole on the land the ice left. Named with the
+    question: new steps up to 2.3 km on 9701, 2 to 4 % more generation time, and existing projects changing only when generated again.
+61. **A volcano's height gets a realistic limit** (owner, 2026-12-27: "Yes, limit it"). Volcanoes came out up to 39 km high on maps with a
+    very high sea level, before C-7 too. A world change: pictures before and after first, and the clean-up waits for it.
+62. **No new town in or right beside a living volcano's crater; a dead volcano's fertile crater may hold one** (owner, 2026-12-27, to the
+    option "Yes, but only the crater": "1, but if a volcano has died and it's crater is fertile it can be inside the crater itself.").
+    The fertile lower slopes stay allowed. A world change: pictures first, and the clean-up waits for it.
+63. **Planet projects saved since 2026-12-23 show the joined names of rivers and ranges over the date line on opening** (owner,
+    2026-12-27: "Yes, leave it"). Names the user typed are kept.
+64. **The user can rename the world** (owner, 2026-12-27: "Maybe somewhere where it's already shown and have a pencil icon next to it to
+    click and edit the name?"). Coordinator's reading: a pencil beside the name in the top bar, and a File row near Save. The project
+    file keeps its own name.
+
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
 The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should

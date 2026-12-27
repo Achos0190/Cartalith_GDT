@@ -1,0 +1,31 @@
+(The closing here was a first form of the shipped one, written for this comparison, so its counts differ from worlds.txt by a cell or a few.)
+Columns: 7101 7103 7106 9101 9102 9104 9109. Off (every rule the same) stands first.
+rivers climbing over 50 m          off          2       0      25       9       0       0       0
+                                   bare         2       0      14       8       0       4       0
+                                   mean1        1       3      14      11       2       4       0
+                                   mean2        1       1      14       9       2       4       0
+                                   close1       1       1      14      12       0       0       0
+                                   close2       1       1      14       9       0       0       0
+cells of young cones at 1 m        off         97      37      12      46      26      84      25
+                                   bare        87      34       7      34      25      66      25
+                                   mean1       84      32       5      34      25      64      25
+                                   mean2       84      32       5      34      25      64      25
+                                   close1      85      26       4      28      22      58      24
+                                   close2      82      24       4      28      20      58      24
+finished summit over the planned one, least
+                                   bare      0.99    0.92    0.97    0.98    0.97    0.92    0.98
+                                   mean1     0.99    0.92    0.97    0.98    0.97    0.92    0.98
+                                   mean2     0.99    0.92    0.97    0.98    0.97    0.92    0.98
+                                   close1    0.99    0.93    0.98    0.98    0.98    0.92    0.99
+                                   close2    0.99    0.93    0.98    0.98    0.99    0.92    0.99
+finished summit over the planned one, most
+                                   bare      1.00    1.02    1.35    0.99    1.02    1.22    0.99
+                                   mean1     1.00    1.07    1.35    0.99    1.02   16.34    0.99
+                                   mean2     1.00    1.07    1.35    0.99    1.02   16.34    0.99
+                                   close1    1.00    1.05    1.55    0.99    1.02    1.22    1.01
+                                   close2    1.00    1.05    1.55    0.99    1.02    1.22    1.01
+bare: the bare thickness, no valley filled
+mean1: hollows by a mean over a third of the radius, filled by one thickness
+mean2: the same, by two
+close1: valleys by a closing with a disc of a third of the radius, filled by one thickness (shipped)
+close2: the same, by two

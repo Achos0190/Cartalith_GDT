@@ -1,0 +1,1377 @@
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:439:9
+    |
+439 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1942:4
+     |
+1942 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2041:4
+     |
+2041 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+   Compiling cartalith-engine v0.1.0 (C:\cw\c5\cartalith-native\crates\cartalith-engine)
+warning: `cartalith-terrain` (lib test) generated 1 warning (1 duplicate)
+warning: unused import: `compute_stress`
+   --> crates\cartalith-engine\src\lib.rs:229:67
+    |
+229 |     apply_world_structure_sea_level, assign_plates, build_plates, compute_stress, compute_warp,
+    |                                                                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:3053:4
+     |
+3053 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:219:5
+    |
+216 | struct TraceRun {
+    |        -------- field in this struct
+...
+219 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+warning: `cartalith-engine` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-engine` to apply 1 suggestion)
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:219:5
+    |
+216 | struct TraceRun {
+    |        -------- field in this struct
+...
+219 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-engine` (lib test) generated 1 warning
+    Finished `test` profile [optimized + debuginfo] target(s) in 18.27s
+     Running unittests src\lib.rs (C:/cw/c4v2-target\debug\deps\cartalith_engine-af864d9b0a1d61b2.exe)
+
+running 299 tests
+test bake::tests::finalize_locks_generation_and_editing_but_never_presentation ... ok
+test bake::tests::importing_something_that_is_not_an_atlas_is_refused_with_a_reason ... ok
+test bake::tests::a_baked_ancestor_covers_its_descendants ... ok
+test center::tests::a_missing_grid_is_not_turned ... ok
+test channel_atlas::tests::an_atlas_of_nothing_is_no_files_rather_than_an_empty_manifest ... ok
+test bake::tests::horizontally_adjacent_tiles_agree_on_their_shared_edge_exactly ... ok
+test bake::tests::no_two_pyramid_tiles_of_a_level_are_the_same_bytes ... ok
+test channel_atlas::tests::atlas_pngs_carry_no_colour_chunk ... ok
+test channel_atlas::tests::chan_enc_matches_the_reference_definition ... ok
+test channel_atlas::tests::pack_then_unpack_round_trips_within_one_byte_level ... ok
+test channel_atlas::tests::resource_groups_follow_the_key_vocabulary ... ok
+test continuous_lod::tests::constants_and_rounding_are_the_recorded_values ... ok
+test channel_atlas::tests::entries_writes_real_pngs_and_a_matching_manifest ... ok
+test channel_atlas::tests::nan_encodes_to_zero_not_to_a_wrapped_byte ... ok
+test continuous_lod::tests::scores_map_to_a_ramp_around_the_promotion_cut ... ok
+test bake::tests::a_stored_chunk_decodes_back_to_the_tile_that_was_baked ... ok
+test continuous_lod::tests::plus_one_tiles_are_asked_for_ahead_of_their_weight ... ok
+test continuous_lod::tests::sampling_is_bilinear_between_texel_centres ... ok
+test bake::tests::a_visual_bake_stores_a_real_png_beside_every_chunk ... ok
+test continuous_lod::tests::no_boost_is_todays_morph ... ok
+test continuous_lod::tests::the_boost_fades_in_over_one_octave_after_entry ... ok
+test continuous_lod::tests::max_over_bounds_the_field_and_tiles_over_uses_it ... ok
+test bake::tests::the_archive_round_trips_through_export_and_import ... ok
+test bake::tests::re_running_a_bake_only_fills_the_gaps ... ok
+test bake::tests::a_depth_two_bake_writes_exactly_twenty_one_chunks ... ok
+test continuous_lod::tests::the_effective_level_is_clamped_to_one_level_of_boost ... ok
+test elevation::tests::a_colour_conformed_edge_draws_the_coarser_levels_pixels ... ok
+test continuous_lod::tests::the_old_and_new_stack_agree_exactly_at_the_boundary ... ok
+test continuous_lod::tests::weights_sum_to_one_and_respect_the_cap ... ok
+test continuous_lod::tests::the_composite_is_continuous_in_the_boost ... ok
+test elevation::tests::colour_conform_refusals_leave_the_tile_untouched ... ok
+test elevation::tests::every_reachable_caller_error_is_a_none_rather_than_a_panic ... ok
+test elevation::tests::a_halo_texel_is_pulled_at_its_own_ground_position ... ok
+test elevation::tests::same_level_neighbour_rects_conform_exactly_as_the_coarse_tile_does ... ok
+test continuous_lod::tests::no_weight_jumps_across_level_boundaries_for_any_boost ... ok
+test elevation::tests::adjacent_tiles_agree_bit_for_bit_on_their_shared_edge ... ok
+test elevation::tests::the_conform_weight_is_a_smoothstep_from_one_at_the_edge_to_zero_at_the_band ... ok
+test elevation::tests::the_colour_blend_uses_the_height_band_and_leaves_the_rest_alone ... ok
+test elevation::tests::the_options_come_from_the_world_state_not_the_parameters ... ok
+test elevation::tests::the_in_place_form_refuses_without_touching_the_tile ... ok
+test elevation::tests::the_band_is_eight_texels_half_way_on_both_axes_of_a_rounded_tile ... ok
+test elevation::tests::the_point_query_and_the_tile_query_are_the_same_field ... ok
+test elevation::tests::the_shared_edge_is_not_merely_a_flat_run ... ok
+test elevation::tests::the_same_chunk_id_always_produces_the_same_bytes ... ok
+test elevation::tests::the_pull_is_half_way_at_half_the_band_and_total_on_the_edge ... ok
+test erode_op::tests::a_mismatched_field_is_refused_untouched ... ok
+test elevation::tests::a_padded_tile_conformed_in_place_has_the_conformed_tile_as_its_core ... ok
+test elevation::tests::the_world_query_is_the_bake_composition_with_the_worlds_own_numbers ... ok
+test erode_op::tests::a_zero_op_changes_nothing ... ok
+test erode_op::tests::a_zero_radius_is_clamped_rather_than_dividing_by_zero ... ok
+test erode_op::tests::a_world_with_rain_couples_at_the_default_climate_k ... ok
+test erode_op::tests::a_world_with_no_rain_falls_back_instead_of_panicking ... ok
+test erode_op::tests::defaults_match_the_reference_state_literal ... ok
+test erode_op::tests::measured_thermal_gpu_vs_cpu ... ignored
+test erode_op::tests::rain_only_bites_when_the_climate_coupling_is_on ... ok
+test erode_op::tests::the_op_erodes_stays_in_range_and_repeats ... ok
+test geo_clock::tests::constructor_clamps_and_refuses_non_finite ... ok
+test geo_clock::tests::effective_counts_follow_the_gate ... ok
+test geo_clock::tests::mantle_law_matches_the_scopes_literals ... ok
+test geo_clock::tests::saturating_response_matches_hand_worked_literals ... ok
+test geo_clock::tests::scaled_counts_follow_the_scope_table ... ok
+test geo_clock::tests::tau_one_and_gate_off_are_todays_counts ... ok
+test geojson::tests::a_custom_religion_name_is_exported_beside_its_base_key ... ok
+test geojson::tests::a_faction_that_owns_nothing_emits_no_feature ... ok
+test geojson::tests::a_one_point_way_is_skipped_rather_than_written_as_a_broken_linestring ... ok
+test geojson::tests::a_poi_and_a_settlement_carry_different_property_sets ... ok
+test geojson::tests::a_province_raster_of_the_wrong_length_is_ignored_entirely ... ok
+test geojson::tests::an_empty_world_still_produces_a_valid_feature_collection ... ok
+test geojson::tests::layers_come_out_in_the_references_own_order ... ok
+test geojson::tests::stringify_escapes_a_name_the_way_json_stringify_would ... ok
+test geojson::tests::stringify_keeps_object_keys_in_insertion_order ... ok
+test geojson::tests::stringify_renders_numbers_the_way_json_stringify_does ... ok
+test gpu_divergence_bench::gpu_divergence_bench ... ignored, a measurement for PERFORMANCE_BENCHMARKS.md §12.6; needs a GPU
+test center::tests::region_mode_is_refused_rather_than_silently_rotated ... ok
+test import::tests::decode_normalises_to_the_full_zero_one_range ... ok
+test import::tests::decode_rejects_non_png_bytes_rather_than_panicking ... ok
+test elevation::tests::a_deep_tile_is_not_a_bilinear_upsample_of_the_coarse_tile ... ok
+test import::tests::a_featureless_heightmap_imports_without_panicking ... ok
+test elevation::tests::same_level_neighbours_still_agree_at_a_coarse_corner ... ok
+test importance::tests::a_flat_plain_has_no_slope_curvature_or_tpi ... ok
+test importance::tests::a_loaded_world_with_empty_boundary_type_reports_those_terms_missing ... ok
+test importance::tests::a_world_without_stream_order_reports_that_term_missing ... ok
+test importance::tests::clipped_length_is_the_length_inside_the_box ... ok
+test importance::tests::feature_order_is_the_documented_order ... ok
+test importance::tests::fitted_weights_are_the_recorded_literals ... ok
+test importance::tests::footprint_cells_follow_the_floor_ceil_convention ... ok
+test importance::tests::importance_is_the_standardised_weighted_sum_over_present_terms ... ok
+test importance::tests::missing_terms_are_skipped_and_an_empty_score_is_none ... ok
+test importance::tests::policy_inputs_count_settlements_and_clip_ways_to_the_footprint ... ok
+test importance::tests::policy_rank_distinguishes_positive_zero_and_absent ... ok
+test importance::tests::synthesis_order_raises_policy_tiles_first_and_never_alters_scores ... ok
+test center::tests::the_receiver_tree_moves_with_the_world_instead_of_being_dropped ... ok
+test importance::tests::tile_bounds_from_the_pyramid_pick_the_right_cells ... ok
+test importance::tests::tile_features_match_hand_counted_values ... ok
+test plates::tests::equals_the_gdscript_at_every_dialog_width ... ok
+test plates::tests::no_width_sits_on_a_rounding_boundary ... ok
+test preview::tests::an_invalid_grid_gives_an_empty_heightmap ... ok
+test preview::tests::an_invalid_grid_gives_an_empty_mask ... ok
+test preview::tests::the_height_encoding_has_literal_values_and_keeps_the_coast_exact ... ok
+test elevation::tests::a_continuous_zoom_keeps_adding_structure_at_every_depth ... ok
+test preview::tests::the_heightmap_agrees_with_the_land_mask_and_is_not_binary ... ok
+test preview::tests::the_mask_has_the_targets_aspect_and_only_zero_or_one ... ok
+test preview::tests::the_mask_reads_the_sea_level ... ok
+test preview::tests::the_preview_params_carry_both_corrections_and_the_gpu_choice ... ok
+test progress::tests::advance_never_moves_the_counter_backward ... ok
+test progress::tests::begin_run_resets_the_stage_and_bumps_the_token ... ok
+test progress::tests::finish_is_distinguishable_from_the_last_real_stage ... ok
+test progress::tests::stage_names_match_the_declared_count ... ok
+test region_export::tests::a_gzipped_tile_unzips_back_to_the_stored_bytes_exactly ... ok
+test region_export::tests::a_one_by_one_export_still_produces_two_entries ... ok
+test preview::tests::an_archetype_reaches_the_preview ... ok
+test region_export::tests::a_visual_export_interleaves_one_png_after_each_bin ... ok
+test region_export::tests::a_zero_column_export_is_rejected - should panic ... ok
+test region_export::tests::every_tile_carries_four_bytes_per_pixel_at_the_chosen_dims ... ok
+test region_export::tests::each_png_is_a_real_png_that_decodes_back_to_the_rendered_pixels ... ok
+test region_export::tests::extract_region_as_world_floors_the_map_width_at_one_kilometre ... ok
+test region_export::tests::extract_region_as_world_does_not_renormalise_the_field ... ok
+test region_export::tests::extract_region_as_world_scales_the_map_width_by_the_selections_share ... ok
+test elevation::tests::a_conformed_tile_is_the_plain_tile_wherever_no_coarser_tile_is_near ... ok
+test region_export::tests::no_two_tile_pngs_are_identical ... ok
+test region_export::tests::gzip_renames_every_tile_and_flips_the_manifests_compression_field ... ok
+test region_export::tests::no_two_tiles_are_the_same_bytes ... ok
+test region_export::tests::one_bin_per_tile_plus_the_index ... ok
+test elevation::tests::a_conformed_tile_refuses_a_coarser_list_that_cannot_be_right ... ok
+test import::tests::import_leaves_no_tectonic_field_dead ... ok
+test elevation::tests::a_conformed_tile_agrees_bit_for_bit_with_its_coarser_neighbour ... ok
+test import::tests::an_imported_world_keeps_the_parameters_climate_base ... ok
+test center::tests::the_geology_column_and_volcano_table_move_with_the_world ... ok
+test region_export::tests::region_as_new_world_refuses_below_the_axis_floor_instead_of_clamping ... ok
+test region_export::tests::the_archive_round_trips_every_entry_byte_for_byte ... ok
+test region_export::tests::the_archive_stores_its_pngs_and_deflates_its_tiles ... ok
+test region_export::tests::the_axis_floor_is_generate_sizeds_own_clamp ... ok
+test region_export::tests::the_manifest_records_the_selection_it_was_given ... ok
+test region_export::tests::the_same_export_zips_to_the_same_bytes_twice ... ok
+test region_export::tests::tiles_are_named_and_ordered_row_major ... ok
+test rock_paint::tests::a_cap_on_a_single_layer_cell_is_skipped_and_counted ... ok
+test rock_paint::tests::a_substrate_without_a_cap_on_a_single_layer_cell_is_skipped ... ok
+test rock_paint::tests::an_illegal_value_refuses_and_writes_nothing ... ok
+test rock_paint::tests::cap_thickness_sets_an_absolute_contact_below_the_bedrock_surface ... ok
+test rock_paint::tests::repainting_the_same_rock_changes_no_rock_byte ... ok
+test rock_paint::tests::substrate_none_makes_the_cell_single_layer_with_a_nan_contact ... ok
+test rock_paint::tests::surface_paint_overwrites_the_top_and_flags_the_cell ... ok
+test rock_paint::tests::the_window_is_padded_and_clipped ... ok
+test sculpt_commit::tests::a_draft_with_no_water_stamps_matches_a_plain_commit_exactly ... ok
+test sculpt_commit::tests::a_hidden_river_neither_carves_nor_locks ... ok
+test sculpt_commit::tests::a_lake_commit_deposits_without_double_carving ... ok
+test sculpt_commit::tests::a_river_commit_carves_and_locks ... ok
+test sculpt_commit::tests::an_earlier_lock_is_reclamped_before_new_carving ... ok
+test sculpt_commit::tests::commit_still_marks_tiles_exactly_once_per_pass ... ok
+test sculpt_commit::tests::from_generated_adopts_an_existing_lock ... ok
+test sculpt_commit::tests::lake_mask_accumulates_across_commits ... ok
+test sculpt_commit::tests::river_and_lake_in_one_pass_both_run ... ok
+test sculpt_commit::tests::without_the_reclamp_the_same_stamp_would_bury_the_channel ... ok
+test slippy_export::tests::a_retina_variant_is_the_same_ground_at_twice_the_pixels ... ok
+test slippy_export::tests::an_xyz_tile_is_the_bakes_tile_at_that_address ... ok
+test slippy_export::tests::every_tile_of_every_level_is_written_once_plus_the_manifest ... ok
+test center::tests::a_second_call_finds_nothing_left_to_do ... ok
+test slippy_export::tests::the_same_export_is_the_same_bytes_twice ... ok
+test slippy_export::tests::wmts_addresses_row_before_column ... ok
+test slippy_export::tests::tms_and_xyz_hold_the_same_bytes_under_flipped_rows ... ok
+test stages::carve::tests::a_valley_goes_over_the_line_on_a_planet_with_the_switch_only ... ok
+test stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left ... ok
+test stages::relief::tests::a_caldera_over_the_date_line_leaves_the_hold_on_both_sides ... ok
+test stages::relief::tests::a_supervolcanos_floor_below_the_sea_leaves_the_hold ... ok
+test stages::late::tests::the_repairs_follow_their_switches ... ok
+test stages::surface::tests::the_sediments_are_worn_on_the_ground_under_the_volcanoes ... ok
+test staleness::tests::a_committed_terrain_edit_makes_the_whole_downstream_chain_stale ... ok
+test center::tests::every_retained_raster_moves_together ... ok
+test import::tests::infer_tectonics_does_not_modify_the_imported_field ... ok
+test stages::relief::tests::the_ground_under_the_young_volcanoes_is_the_ground ... ok
+test import::tests::import_produces_a_complete_world_state ... ok
+test region_export::tests::region_as_new_world_carries_the_parents_wrap_geometry_and_climate_dials ... ok
+test staleness::tests::a_terrain_edit_recomputes_nothing_until_asked ... ok
+test region_export::tests::region_as_new_world_leaves_no_tectonic_field_dead ... ok
+test staleness::tests::a_height_edit_recomputes_hydrology_and_climate_and_leaves_civ_stale ... ok
+test staleness::tests::measured_recompute_stale_vs_a_full_generate ... ignored
+test region_export::tests::region_as_new_world_returns_a_state_at_the_dimensions_it_reports ... ok
+test staleness::tests::running_hydrology_alone_leaves_climate_and_civ_deferred ... ok
+test staleness::tests::stage_ids_match_the_graph_the_builder_produces ... ok
+test staleness::tests::the_owners_erosion_decision_keeps_the_graph_at_four_acyclic_stages ... ok
+test staleness::tests::the_real_edges_are_wired_including_the_direct_ones ... ok
+test elevation::tests::a_world_with_the_causal_belts_conforms_at_every_seam ... ok
+test subdivision::tests::a_lone_promoted_tile_conforms_every_outer_edge ... ok
+test subdivision::tests::a_ridge_is_promoted_and_open_sea_is_not ... ok
+test subdivision::tests::a_selection_without_promotions_conforms_nothing ... ok
+test subdivision::tests::a_tile_must_be_strictly_above_the_floor_to_be_promoted ... ok
+test subdivision::tests::a_tile_without_a_score_is_never_promoted_and_sorts_last ... ok
+test subdivision::tests::an_empty_view_selects_nothing ... ok
+test subdivision::tests::budget_count_is_a_ceiling_percentage ... ok
+test subdivision::tests::centre_distance_order_is_the_nearest_tiles_rule ... ok
+test subdivision::tests::disabled_is_exactly_todays_selection_and_order ... ok
+test subdivision::tests::importance_for_another_view_falls_back_to_todays_selection ... ok
+test subdivision::tests::levels_are_z0_or_one_deeper_and_never_shallower ... ok
+test subdivision::tests::neighbour_rects_are_the_named_neighbours_bounds ... ok
+test region_export::tests::region_as_new_world_preserves_the_land_fraction_of_the_region_it_cut ... ok
+test subdivision::tests::only_the_top_fraction_is_eligible_and_ties_go_to_the_centre ... ok
+test subdivision::tests::neighbouring_tiles_never_differ_by_more_than_one_level ... ok
+test subdivision::tests::policy_ranks_reorder_but_never_promote ... ok
+test subdivision::tests::synthesis_follows_importance_not_distance ... ok
+test subdivision::tests::the_budget_caps_the_promotions ... ok
+test staleness::tests::a_dimension_mismatch_returns_an_empty_report_rather_than_panicking ... ok
+test subdivision::tests::the_edge_between_two_promoted_tiles_is_not_conformed ... ok
+test subdivision::tests::the_map_edge_is_never_conformed_and_the_view_edge_always_is ... ok
+test subdivision::tests::the_neighbour_bit_order_is_the_recorded_literals ... ok
+test subdivision::tests::the_selection_is_deterministic_and_the_order_a_permutation ... ok
+test subdivision::tests::the_shipped_threshold_is_the_recorded_literals ... ok
+test subdivision::tests::the_top_quarter_by_score_is_promoted_one_level ... ok
+test subdivision::tests::tied_scores_are_ordered_by_distance_from_the_centre_across_levels ... ok
+test subdivision::tests::uniform_or_absent_importance_is_exactly_todays_selection_and_order ... ok
+test subdivision::tests::z_cap_forbids_promotion_beyond_it ... ok
+test tests::a_belt_takes_the_island_arc_stamp_off_at_the_front_tier_only ... ok
+test subdivision::tests::the_selection_covers_the_view_exactly_once ... ok
+test tests::a_rebound_lifts_the_beds_with_the_land_when_asked ... ok
+test erode_op::tests::erode_op_use_gpu_moves_thermal_to_the_gpu_and_only_when_asked ... ok
+test region_export::tests::region_as_new_world_is_deterministic ... ok
+test region_export::tests::region_as_new_world_scales_the_map_width_with_the_selections_share ... ok
+test preview::tests::the_preview_at_full_size_predicts_the_finished_world ... ok
+test staleness::tests::a_downstream_only_edit_recomputes_nothing_upstream_of_it ... ok
+test region_export::tests::region_as_new_world_takes_its_sea_level_from_the_amplify_opts ... ok
+test staleness::tests::a_passes_zero_erode_leaves_a_shipped_default_world_bit_identical ... ok
+test tests::belt_causal_anchor_leaves_ruling_kf_gate_alone ... ok
+test tests::belt_causal_ground_loses_the_stamps_under_its_zones ... ok
+test erode_op::tests::gpu_thermal_matches_cpu_thermal_within_measured_tolerance ... ok
+test staleness::tests::a_second_call_with_no_intervening_edit_runs_nothing ... ok
+test staleness::tests::it_recomputes_only_what_it_claims_and_leaves_the_rest_bit_identical ... ok
+test staleness::tests::the_recomputed_values_are_right_not_merely_different ... ok
+test tests::belt_causal_takes_the_planets_unit_anchor ... ok
+test tests::belt_causal_reads_the_ground_at_the_stamped_scale ... ok
+test staleness::tests::erode_undo_erode_recomputes_bit_identical_drainage_and_climate ... ok
+test tests::belt_causal_stands_an_island_chain_on_the_front_tier_arc ... ok
+test tests::a_drawn_belt_reaches_the_rock_column ... ok
+test tests::a_zeroed_gpu_readback_falls_back_to_a_cpu_identical_world ... ok
+test tests::belt_causal_draws_the_front_tier_where_the_gate_is_shut ... ok
+test staleness::tests::refresh_climate_ignores_the_values_it_is_about_to_overwrite ... ok
+test tests::generate_terrain_builds_the_thread_pool ... ok
+test tests::generate_terrain_gpu_and_cpu_paths_share_worldstate_shape ... ok
+test tests::belt_causal_draws_each_margins_own_crest ... ok
+test tests::belt_causal_dissects_its_ground_by_cb8 ... ok
+test tests::generate_terrain_gpu_path_is_deterministic_and_valid ... ok
+test tests::generate_terrain_gpu_path_runs_only_the_device_identical_kernels ... ok
+test tests::generate_terrain_without_carve_matches_pre_carve_shape ... ok
+test tests::erosion_passes_off_leave_generation_bit_identical ... ok
+test tests::generate_terrain_runs_end_to_end ... ok
+test tests::gf3_threshold_stage_off_touches_nothing ... ok
+test tests::gf3_threshold_stage_on_relaxes_and_records_talus_as_regolith ... ok
+test tests::gf3_threshold_stage_wraps_on_world_maps ... ok
+test tests::gf4_rock_context_coastal_reads_rock_and_accounts_debris_as_regolith ... ok
+test tests::gf4_rock_context_glacial_is_the_rock_kernel_strip_and_rebound ... ok
+test tests::cinder_grid_law_reaches_generation_and_reads_the_final_sea ... ok
+test tests::glacial_ela_rows_are_metres_whatever_the_peak ... ok
+test tests::gf7_clock_scales_the_threshold_stage_only_when_on ... ok
+test tests::belt_causal_stage_5_stands_whalebacks_on_the_joined_field ... ok
+test tests::island_cells_are_left_out_of_the_sea_level_solve ... ok
+test tests::measured_generate_terrain_gpu_vs_cpu_timing ... ignored
+test tests::measured_generate_terrain_reuses_the_gpu_device_across_calls ... ignored, wants an uncontended device; run alone with --ignored --test-threads=1 --nocapture
+test tests::measured_stress_gpu_vs_cpu ... ignored
+test tests::narrow_plate_base_blur_moves_the_height_field_and_nothing_upstream ... ok
+test tests::generate_terrain_world_wrap_gpu_plates_wrap_like_the_cpu ... ok
+test tests::plate_base_blur_r_is_v2_57s_on_and_the_references_off ... ok
+test tests::generate_terrain_gpu_path_stress_is_the_cpu_function_of_its_plate_map ... ok
+test tests::generate_terrain_world_structure_shapes_land_fraction ... ok
+test tests::every_streak_switch_reaches_generation ... ok
+test tests::generate_terrain_world_wrap_gpu_output_differs_from_non_world ... ok
+test tests::rx05_the_pattern_is_dormant_unless_all_three_ask ... ok
+test tests::belt_causal_levels_the_ground_before_the_envelope ... ok
+test tests::set_configured_thread_count_clamps_into_the_logical_range ... ok
+test tests::fill_edifice_pits_raises_only_edifice_ground ... ok
+test tests::the_crater_anchor_matches_the_shipped_diffusivity ... ok
+test tests::gpu_stress_matches_cpu_stress_within_measured_tolerance ... ok
+test tests::the_exact_sea_level_is_used_only_under_a_causal_belt ... ok
+test tests::belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach ... ok
+test tests::rebound_lifts_beds_reaches_the_generated_column ... ok
+test tests::cinder_floor_cull_reaches_generation_only_where_the_floor_binds ... ok
+test tests::the_late_breach_leaves_deep_sea_alone_only_under_a_causal_belt ... ok
+test tests::the_mudflats_see_land_across_the_date_line_on_a_planet_only ... ok
+test tests::orogen_relief_is_off_on_the_parity_path_and_bounded_when_on ... ok
+test tests::the_relief_stage_wires_cb8_as_specified ... ok
+test tests::belt_causal_moves_only_belts_drawn_in_zones ... ok
+test tests::gully_by_kind_reaches_generation_only_on_edifices ... ok
+test tests::rift_edifices_record_their_trend_and_nothing_else_does ... ok
+test tests::thread_count_does_not_change_generated_output ... ok
+test tests::ws_tect_editable_derives_once_and_keeps_hand_edits ... ok
+test thread_count_tests::auto_thread_count_is_at_least_the_logical_core_count ... ok
+test thread_count_tests::cpus_allowed_count_reads_the_proc_list ... ok
+test tests::the_substrate_levelling_keeps_the_basins_the_envelope_rims ... ok
+test tests::the_erosion_diffusivity_reaches_craters_only_under_the_physical_model ... ok
+test tests::the_basin_routing_switch_reaches_generation_and_only_with_the_fill ... ok
+test tests::the_tidal_flats_pass_only_raises_submerged_cells_toward_sea_level ... ok
+test tests::belt_folds_move_only_drawn_belts_on_a_fine_grid ... ok
+test tests::the_island_arc_stamp_is_taken_off_in_the_front_tier_world_only ... ok
+test tests::belt_zones_move_only_maps_with_a_planet_frame ... ok
+test tests::precarve_flow_skip_leaves_generation_bit_identical ... ok
+test tests::rain_bspline_reaches_refresh_climate ... ok
+test tests::each_erosion_pass_changes_the_field_on_its_own ... ok
+test tests::volcano_leftovers_switches_reach_generation ... ok
+test tests::the_planet_window_moves_only_world_structure_regions ... ok
+test tests::the_island_cells_stand_over_the_land_share_in_the_generated_world ... ok
+test tests::rx05_uplift_follows_the_belt_envelope ... ok
+test tests::the_higher_ceiling_keeps_the_sea_level_and_lifts_only_summits ... ok
+
+test result: ok. 293 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 35.28s
+
+     Running tests\engine_it\main.rs (C:/cw/c4v2-target\debug\deps\engine_it-ca3d83dfcb171ea6.exe)
+
+running 85 tests
+test bake_real_world::a_real_world_bakes_persists_and_round_trips ... ignored, generates a real world and bakes 85 tiles; run explicitly
+test ef3_tile_erosion::measure_tile_erosion_cost ... ignored, timing harness -- run alone, see the doc comment
+test ef3_tile_erosion::the_ef0_region_lands_on_the_placements_own_fine_cells ... ok
+test golden_parity_bake::build_atlas_manifest_matches_the_reference_byte_for_byte ... ok
+test golden_parity_bake::the_fixture_is_bit_identical_to_the_harnesss ... ok
+test golden_parity_geojson::the_river_layer_matches_the_reference_document_character_for_character ... ok
+test golden_parity_carve::pre_rv1_capture_is_whole_and_not_empty ... ok
+test golden_parity_geojson::export_geojson_matches_the_reference_document_character_for_character ... ok
+test golden_parity_bake::pyramid_tiles_first_six_samples_match_the_reference ... ok
+test golden_parity_bake::atlas_encode_chunk_matches_the_reference ... ok
+test golden_parity_bake::adjacent_tiles_seam_delta_is_exactly_zero ... ok
+test golden_parity_region_export::a_two_by_two_refine_matches_the_reference_entry_for_entry ... ok
+test golden_parity_sculpt_water::a_hidden_river_leaves_the_water_hooks_inert ... ok
+test golden_parity_sculpt_water::a_preexisting_lock_is_reclamped_matching_the_reference ... ok
+test golden_parity_sculpt_water::every_case_produces_a_distinct_field ... ok
+test golden_parity_sculpt_water::lake_only_matches_the_reference ... ok
+test golden_parity_sculpt_water::dense_river_then_lake_matches_the_reference ... ok
+test golden_parity_region_export::the_gzip_path_matches_the_reference_name_for_name ... ok
+test golden_parity_sculpt_water::mountains_then_river_matches_the_reference ... ok
+test golden_parity_sculpt_water::river_only_matches_the_reference ... ok
+test golden_parity_sculpt_water::mountains_then_dense_river_matches_the_reference ... ok
+test golden_parity_bake::pyramid_tile_matches_the_reference ... ok
+test golden_parity_sculpt_water::river_with_a_dense_stroke_matches_the_reference ... ok
+test golden_parity_sculpt_water::river_then_lake_matches_the_reference ... ok
+test golden_parity_sculpt_water::two_rivers_in_one_pass_match_the_reference ... ok
+test golden_parity_region_export::extract_region_as_world_matches_the_reference_plan ... ok
+test golden_parity_carve::generate_terrain_carve_case_1_world_wrap ... ok
+test golden_parity_pipeline::generate_terrain_case_1_world_wrap ... ok
+test golden_parity_carve::generate_terrain_carve_case_0_region ... ok
+test peak_f29::derived_peak_is_deterministic_and_grid_independent_and_responds_to_velocity ... ok
+test peak_f29::earth_fit_anchors_are_literal_and_the_switch_selects_it ... ok
+test peak_f29::law_anchors_are_literal_and_monotone ... ok
+test peak_f29::measure_f29 ... ignored
+test peak_f29::parity_baseline_is_off_and_resolve_is_a_noop_when_off ... ok
+test peak_f29::resolve_writes_the_derived_peak_when_on_and_pins_a_literal_world ... ok
+test peak_f29::sweep_cold_share ... ignored
+test ef3_tile_erosion::two_tiles_agree_with_the_one_tile_that_covers_them ... ok
+test golden_parity_pipeline::generate_terrain_case_0_region ... ok
+test ef3_tile_erosion::the_coarse_inflow_boundary_condition_deepens_the_trunk ... ok
+test non_square_pipeline::the_reference_apps_own_world_aspect ... ok
+test non_square_pipeline::the_reference_apps_own_region_aspect ... ok
+test non_square_pipeline::non_power_of_two_five_to_three ... ok
+test non_square_pipeline::one_to_two_tall ... ok
+test non_square_pipeline::two_to_one_wide ... ok
+test ef3_tile_erosion::tile_erosion_incises_along_a_fixed_drainage_network_only_with_deposition_off ... ok
+test crater_own_age::the_switch_is_off_and_inert_without_the_physical_model ... ok
+test non_square_pipeline::world_structure_archipelago_two_to_one ... ok
+test ef3_tile_erosion::the_whole_composition_is_deterministic ... ok
+test platform_cover::an_arch_shows_its_core_where_the_belt_lifted_it ... ok
+test seam_fit::a_tiny_planet_fits_too ... ok
+test platform_cover::a_world_without_a_rock_column_does_not_change ... ok
+test non_square_pipeline::extremely_wide_shorter_than_its_own_blur_radii ... ok
+test vector_features_real_world::a_real_coastline_closes_its_rings_and_keeps_land_on_the_left ... ok
+test crater_own_age::craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map ... ok
+test platform_cover::the_country_outside_a_belt_wears_and_the_belt_stands ... ok
+test platform_cover::the_bed_the_belts_erosion_met_is_the_bed_the_map_shows ... ok
+test vector_features_real_world::all_three_tracers_are_deterministic_on_a_real_world ... ok
+test vector_features_real_world::fault_line_kinds_are_the_tagged_boundary_types ... ok
+test vector_features_real_world::fault_lines_stay_on_the_boundary_mask ... ok
+test platform_cover::volcanoes_hardly_change_the_rock_of_their_country ... ok
+test vector_features_real_world::ridgelines_run_through_ridge_like_cells_and_never_valley_like_ones ... ok
+test vector_features_real_world::ridgelines_ascend_strictly_on_real_terrain ... ok
+test seam_fit::the_land_fits_at_the_date_line ... ok
+test volcano_ages::calderas_are_cut_as_old_as_their_cones ... ok
+test seam_fit::a_regional_map_does_not_change ... ok
+test volcano_ages::every_volcano_is_as_high_as_its_years_leave_it ... ok
+test volcano_record::the_table_reproduces_volcanic_field_exactly ... ok
+test volcano_record::the_respread_ages_give_arc_and_rift_volcanoes_every_state ... ok
+test platform_cover::sediments_cover_the_continents_and_basement_is_the_exception ... ok
+test volcano_record::recording_the_table_moves_no_generated_byte ... ok
+test seam_fit::a_turned_planet_keeps_its_volcanoes_whole ... ok
+test young_cones::a_young_volcano_ends_as_high_as_it_was_planned ... ok
+test seam_fit::an_imported_planet_fits_and_a_region_does_not_change ... ok
+test young_cones::the_lava_lies_on_the_ground_that_was_there ... ok
+test volcano_ages::late_kinds_cross_a_planets_seam_and_no_regional_maps_edge ... ok
+test young_cones::elsewhere_the_switch_does_nothing ... ok
+test seam_fit::an_arc_volcanos_core_is_one_rock_over_the_line ... ok
+test seam_fit::a_valley_leaves_no_cliff_at_the_line ... ok
+test seam_fit::volcanoes_and_craters_at_the_date_line_are_whole ... ok
+test caldera_sea::a_caldera_that_fell_below_the_sea_stays_there has been running for over 60 seconds
+test young_cones::ice_cuts_the_old_volcanoes_and_not_the_young ... ok
+test caldera_sea::a_caldera_that_fell_below_the_sea_stays_there ... ok
+test seam_fit::a_crater_over_the_line_is_dried_by_the_engine has been running for over 60 seconds
+test seam_fit::every_way_of_making_a_volcano_reaches_over_the_line has been running for over 60 seconds
+test seam_fit::every_way_of_making_a_volcano_reaches_over_the_line ... ok
+test young_cones::every_young_volcano_stands_once ... ok
+test young_cones::no_young_cone_stands_in_the_supervolcanos_caldera ... ok
+test seam_fit::a_crater_over_the_line_is_dried_by_the_engine ... ok
+
+test result: ok. 81 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 67.52s
+
+     Running tests\geology_gf1.rs (C:/cw/c4v2-target\debug\deps\geology_gf1-87f41922170f6ae8.exe)
+
+running 5 tests
+test the_column_is_deterministic ... ok
+test simple_volcanism_path_is_identity_and_marks_unclassified ... ok
+test real_worlds_have_a_live_consistent_column ... ok
+test the_column_does_not_depend_on_erosion_or_climate ... ok
+test geology_stage_leaves_every_other_array_bit_identical ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.02s
+
+     Running tests\geology_gf11.rs (C:/cw/c4v2-target\debug\deps\geology_gf11-75cc42f40d7c49b2.exe)
+
+running 4 tests
+test the_clock_scales_the_budget ... ok
+test a_skipped_construction_is_recorded_and_leaves_the_processes_world ... ok
+test the_stage_runs_and_records_the_structural_surface ... ok
+test the_switch_is_inert_without_the_rock_gate ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.12s
+
+     Running tests\geology_gf2.rs (C:/cw/c4v2-target\debug\deps\geology_gf2-f5b4af2c028c6148.exe)
+
+running 6 tests
+test routed_sediment_becomes_regolith_exactly ... ok
+test the_light_pass_and_the_carve_replay_exactly ... ok
+test at_contrast_zero_the_treatment_terrain_is_the_controls ... ok
+test with_the_switch_off_rock_reads_change_nothing ... ok
+test with_the_switch_on_the_world_changes ... ok
+test the_evolved_column_stays_well_formed ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.62s
+
+     Running tests\geology_gf4.rs (C:/cw/c4v2-target\debug\deps\geology_gf4-17f7689517f5335a.exe)
+
+running 2 tests
+test without_the_coastal_pass_no_carved_river_cell_is_sea ... ok
+test with_the_coastal_pass_on_no_carved_river_cell_is_sea ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+     Running tests\geology_gf5.rs (C:/cw/c4v2-target\debug\deps\geology_gf5-db089b1d40baa473.exe)
+
+running 4 tests
+test the_karst_budget_is_linear_in_age_and_one_when_the_clock_is_off ... ok
+test with_the_processes_on_the_karst_switch_moves_the_world ... ok
+test dissolution_lowers_limestone_and_permeable_rock_loses_channels ... ok
+test with_the_processes_off_the_karst_switch_still_acts_and_without_a_column_changes_nothing ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.34s
+
+     Running tests\geology_gf6.rs (C:/cw/c4v2-target\debug\deps\geology_gf6-655d04ec3f598f20.exe)
+
+running 2 tests
+test with_the_processes_on_valleys_widen_in_weak_rock_and_narrow_in_strong ... ok
+test with_the_processes_off_the_carve_switch_still_acts_and_without_a_column_changes_nothing ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.38s
+
+     Running tests\geology_gf7.rs (C:/cw/c4v2-target\debug\deps\geology_gf7-44985195ef73c3d3.exe)
+
+running 4 tests
+test a_scaled_age_is_deterministic ... ok
+test with_the_processes_on_older_worlds_are_more_eroded ... ok
+test with_the_processes_off_age_changes_nothing ... ok
+test every_clocked_call_site_runs_the_clocks_count ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.54s
+
+     Running tests\gf8_rock_paint.rs (C:/cw/c4v2-target\debug\deps\gf8_rock_paint-1f20f5b3ab2b1cab.exe)
+
+running 5 tests
+test a_world_without_a_column_refuses ... ok
+test with_the_processes_off_the_bake_stands_and_nothing_erodes ... ok
+test a_rock_paint_commit_is_deterministic ... ok
+test b11_painting_the_rock_already_there_moves_nothing ... ok
+test b11_shale_into_granite_lowers_the_patch_locally ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.00s
+
+     Running tests\hypsometry_climate.rs (C:/cw/c4v2-target\debug\deps\hypsometry_climate-0f673656ce9d14e7.exe)
+
+running 1 test
+test lowlands_keep_their_warmth_and_height_still_cools ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+     Running tests\hypsometry_ih.rs (C:/cw/c4v2-target\debug\deps\hypsometry_ih-8fb8eca7fe5b5290.exe)
+
+running 1 test
+test remap_lowers_the_median_and_keeps_the_coast_and_the_crest ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running tests\hypsometry_ii.rs (C:/cw/c4v2-target\debug\deps\hypsometry_ii-a4488851781abee1.exe)
+
+running 1 test
+test basins_kept_skirt_softened_plateaus_held ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+     Running tests\hypsometry_il.rs (C:/cw/c4v2-target\debug\deps\hypsometry_il-eaa82bb346c469c8.exe)
+
+running 1 test
+test gentler_remap_keeps_more_height_and_the_coast ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+     Running tests\hypsometry_ki.rs (C:/cw/c4v2-target\debug\deps\hypsometry_ki-2786e80c9cf10ba1.exe)
+
+running 1 test
+test bounded_lift_lowers_the_uplands_between_ii_and_il ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+
+     Running tests\layering.rs (C:/cw/c4v2-target\debug\deps\layering-966e7943615dbba7.exe)
+
+running 13 tests
+test a_same_line_path_include_is_seen_and_a_comment_is_not ... ok
+test the_reader_refuses_what_it_cannot_classify ... ok
+test the_godot_free_measure_counts_what_it_says ... ok
+test control_is_green ... ok
+test workspace_layering_holds ... ok
+test an_upward_dev_edge_fails_and_a_stale_allowance_fails ... ok
+test leaves_godot_wgpu_and_unranked_crates_are_held ... ok
+test stage_trace_on_by_default_fails_and_off_by_default_passes ... ok
+test an_inherited_workspace_rename_is_resolved_to_its_package ... ok
+test an_upward_normal_edge_fails_in_every_form ... ok
+test godot_free_lines_never_rise ... ok
+test the_ratchets_fail_on_growth_and_on_a_new_include ... ok
+test path_includes_are_the_known_26 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\stage_graph.rs (C:/cw/c4v2-target\debug\deps\stage_graph-cbea7813c06f9acd.exe)
+
+running 14 tests
+test replacing_stages_replace ... ok
+test causal_i3_every_world_ends_in_a_climate_refresh ... ok
+test causal_i4_the_ice_reads_the_climate_of_the_land_it_meets ... ok
+test causal_i10_the_coast_is_held_before_the_rivers ... ok
+test causal_i1_the_carve_is_the_last_field_writer ... ok
+test the_tail_switch_is_read_once ... ok
+test the_drivers_do_nothing_else ... ok
+test the_placements_are_the_listed_ones ... ok
+test the_order_rules_hold ... ok
+test no_stage_is_lost_between_the_orders ... ok
+test the_recorded_worlds_follow_the_graph ... ok
+test the_stale_values_are_exactly_the_allowed_ones ... ok
+test the_graph_file_matches_the_source ... ok
+test the_invariants_of_both_orders_hold ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\stage_reference.rs (C:/cw/c4v2-target\debug\deps\stage_reference-c4d44d4a151c426c.exe)
+
+running 10 tests
+test stage_reference_worlds ... ignored, a refactor gate against this PC's record; run with --ignored
+test stage_reference_worlds_causal ... ignored, a refactor gate against this PC's record; run with --ignored
+test invariants::causal_i2_the_river_floor_is_the_land ... ok
+test invariants::i8_the_volcano_table_keeps_its_order ... ok
+test invariants::i10_no_settled_land_ends_under_the_sea ... ok
+test invariants::causal_i3_the_stored_climate_is_the_lands_own ... ok
+test invariants::no_world_keeps_an_uncomputed_climate ... ok
+test invariants::causal_no_river_bed_is_a_closed_hollow ... ok
+test invariants::causal_a_recompute_after_an_undone_edit_gives_the_generated_climate ... ok
+test invariants::causal_no_river_runs_through_a_maar ... ok
+
+test result: ok. 8 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 15.44s
+
+     Running tests\thread_pool_setter_applies_first.rs (C:/cw/c4v2-target\debug\deps\thread_pool_setter_applies_first-79e974e6eefedb8c.exe)
+
+running 1 test
+test the_first_request_in_a_process_applies_and_a_later_different_one_does_not ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\thread_pool_setter_honesty.rs (C:/cw/c4v2-target\debug\deps\thread_pool_setter_honesty-efce4098b909768f.exe)
+
+running 1 test
+test set_configured_thread_count_does_not_claim_a_pool_it_did_not_build ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\world_structure_orogeny.rs (C:/cw/c4v2-target\debug\deps\world_structure_orogeny-8652fd0bae91f2d9.exe)
+
+running 4 tests
+test the_old_hardcoded_knobs_are_gone ... ok
+test the_archetype_derivation_is_the_references ... ok
+test a_world_without_world_structure_is_untouched ... ok
+test a_world_structure_world_uses_the_derived_knobs ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running unittests src\lib.rs (C:/cw/c4v2-target\debug\deps\cartalith_terrain-75504e1872ceb598.exe)
+
+running 539 tests
+test amplify::tests::clamp_toward_sea_caps_at_exactly_half_the_headroom_and_nothing_else ... ok
+test amplify::tests::a_single_pixel_output_over_a_real_region_is_all_nan_like_the_reference ... ok
+test amplify::tests::a_collapsed_region_samples_one_coarse_point_everywhere ... ok
+test amplify::tests::a_planets_bumps_keep_their_tops_and_a_regions_do_not_move ... ok
+test amplify::tests::every_input_of_the_point_query_moves_its_output ... ok
+test amplify::tests::an_empty_source_is_rejected_rather_than_read_out_of_bounds - should panic ... ok
+test amplify::tests::every_sample_stays_inside_the_unit_range ... ok
+test amplify::tests::output_is_exactly_out_w_times_out_h ... ok
+test amplify::tests::a_tiles_halo_is_its_neighbours_own_texels ... ok
+test amplify::tests::sample_elevation_is_deterministic_and_seam_agreement_is_a_single_value ... ok
+test amplify::tests::the_defaults_are_the_references_own ... ok
+test amplify::tests::the_detail_actually_changes_the_result ... ok
+test amplify::tests::ridged_and_fbm_detail_differ ... ok
+test amplify::tests::adjacent_tiles_agree_exactly_on_their_shared_edge ... ok
+test amplify::tests::the_km_delta_scales_with_relief_roughness_and_fades_at_the_shore ... ok
+test amplify::tests::the_km_law_ships_these_constants ... ok
+test amplify::tests::the_km_shape_is_the_specified_octaves_at_the_anchor ... ok
+test amplify::tests::the_local_relief_is_the_gradient_and_the_curvature ... ok
+test amplify::tests::the_point_query_clamps_outside_the_field_rather_than_panicking ... ok
+test amplify::tests::the_same_km_gets_the_same_octaves_whatever_the_grid ... ok
+test amplify::tests::the_km_branch_keeps_the_sea_level_guard ... ok
+test amplify::tests::the_texel_relief_is_read_from_the_coarse_field ... ok
+test amplify::tests::the_sampler_clamps_rather_than_wrapping_at_every_edge ... ok
+test amplify::tests::the_guard_leaves_a_coastal_band_with_relief_rather_than_a_flat_shelf ... ok
+test amplify::tests::underwater_cells_lose_their_detail ... ok
+test amplify::tests::z_base_for_tile_size_matches_the_references_own_quoted_sizes ... ok
+test amplify::tests::the_texel_correspondence_holds_for_ridged_detail_too ... ok
+test amplify::tests::a_higher_top_keeps_a_summit_above_one ... ok
+test analysis::tests::a_world_map_wraps_the_viewshed_in_x_and_never_in_y ... ok
+test analysis::tests::a_ridge_occludes_the_ground_behind_it_but_not_the_summit_beyond ... ok
+test analysis::tests::a_flat_plain_is_visible_to_the_radius_when_the_planet_is_flat ... ok
+test analysis::tests::aspect_is_nan_on_flat_ground_rather_than_due_north ... ok
+test analysis::tests::aspect_points_downslope ... ok
+test amplify::tests::vertically_adjacent_tiles_agree_too ... ok
+test amplify::tests::zero_detail_amplitude_is_a_pure_upsample ... ok
+test analysis::tests::curvature_is_concave_positive_in_a_bowl ... ok
+test analysis::tests::every_field_survives_a_degenerate_grid ... ok
+test analysis::tests::local_relief_is_the_window_range ... ok
+test analysis::tests::normalise_of_a_constant_field_is_zero_not_a_half ... ok
+test analysis::tests::slope_is_zero_on_flat_ground_and_scales_with_resolution ... ok
+test analysis::tests::observers_accumulate_their_own_weights ... ok
+test amplify::tests::a_padded_tiles_core_is_the_unpadded_tile_bit_for_bit ... ok
+test analysis::tests::ruggedness_separates_rough_from_merely_steep ... ok
+test analysis::tests::the_curvature_term_ends_a_flat_plains_visibility_at_the_horizon ... ok
+test analysis::tests::normalise_spans_zero_to_one_and_zeroes_the_masked_out ... ok
+test analysis::tests::curvature_at_a_larger_scale_suppresses_single_cell_noise ... ok
+test analysis::tests::visibility_survives_the_degenerate_cases ... ok
+test analysis::tests::tpi_multiscale_on_an_all_ocean_world_is_zero_not_a_division_by_nothing ... ok
+test analysis::tests::tpi_is_zero_on_a_plane ... ok
+test analysis::tests::tpi_is_positive_on_a_peak_and_negative_in_a_pit ... ok
+test belt::dissect::tests::a_cell_at_the_sea_level_is_ground ... ok
+test amplify::tests::refine_tile_covers_the_whole_region_across_its_grid ... ok
+test analysis::tests::wrapping_matters_at_the_seam ... ok
+test belt::dissect::tests::a_share_scales_k_and_the_ocean_stands_at_the_sea ... ok
+test analysis::tests::tpi_multiscale_ranks_a_summit_above_a_hillside_above_a_hollow ... ok
+test amplify::tests::sample_elevation_reproduces_the_tile_path_texel_for_texel ... ok
+test amplify::tests::km_octave_plan_is_the_per_texel_sum_bit_for_bit ... ok
+test amplify::tests::the_km_law_is_seam_exact_and_matches_the_point_query ... ok
+test amplify::tests::deep_levels_add_real_structure_rather_than_smoothing_the_coarse_field ... ok
+test amplify::tests::the_km_shape_per_cell_is_width_invariant ... ok
+test belt::dissect::tests::the_fade_falls_from_the_zones_edge_to_nothing_at_twenty_km ... ok
+test belt::dissect::tests::a_block_off_the_ground_takes_its_nearest_free_block_as_scipy_does ... ok
+test amplify::tests::the_km_law_never_moves_the_coast_and_does_move_land ... ok
+test belt::dissect::tests::the_ocean_is_the_water_bodies_ocean ... ok
+test belt::dissect::tests::the_rise_stands_on_the_joins_ground ... ok
+test belt::dissect::tests::the_rock_factor_is_read_at_the_networks_blocks ... ok
+test belt::structure::flank::tests::a_margin_piece_reads_its_arc_and_normal ... ok
+test belt::structure::flank::tests::the_readers_are_numpys ... ok
+test belt::structure::flank::tests::the_tree_finds_the_nearest_margin_cell ... ok
+test belt::structure::tests::a_cells_sediment_is_its_nearest_margins ... ok
+test belt::structure::tests::a_chain_dips_only_at_its_links ... ok
+test amplify::tests::refinement_never_moves_the_coastline_in_either_direction ... ok
+test belt::structure::tests::a_folds_axis_is_numbered_from_one_tip_to_the_other ... ok
+test belt::dissect::tests::an_inland_hollow_is_crossed_at_its_spill ... ok
+test belt::structure::tests::a_plain_that_drains_already_is_not_raised_by_the_lowland_grade ... ok
+test belt::structure::tests::a_sheet_is_a_fold_scaled_twice_in_plan ... ok
+test belt::dissect::tests::a_lakes_spill_falls_as_its_outlet_is_cut ... ok
+test belt::structure::tests::a_forearc_takes_its_prism_by_its_trench_sediment ... ok
+test belt::structure::tests::a_short_whaleback_is_lower ... ok
+test belt::structure::tests::a_whaleback_shorter_than_six_km_is_dropped ... ok
+test belt::structure::tests::a_world_maps_flank_reads_its_margin_across_the_seam ... ok
+test belt::structure::tests::an_axis_turns_into_a_bend_over_forty_km ... ok
+test belt::dissect::tests::the_carving_fades_out_past_the_toe ... ok
+test belt::dissect::tests::it_erodes_the_same_on_one_thread_and_many ... ok
+test belt::structure::tests::axes_are_ordered_lines_in_planet_km ... ok
+test belt::structure::tests::a_sheets_forelimb_is_the_steeper ... ok
+test belt::structure::tests::crests_stand_a_real_spacing_apart ... ok
+test belt::structure::tests::the_bar_readers_read_lines_and_loops ... ok
+test belt::structure::tests::no_fold_under_two_cells_a_spacing ... ok
+test belt::structure::tests::the_draws_are_the_normal_and_the_uniform ... ok
+test belt::structure::tests::the_fill_takes_the_belts_own_basins_and_leaves_lakes_outside ... ok
+test belt::structure::tests::the_nose_is_the_sine_to_the_seven_tenths ... ok
+test belt::structure::tests::the_candidates_draw_round_4s_numbers ... ok
+test belt::structure::tests::the_sheet_ground_is_the_outer_half_of_a_wide_bare_flank ... ok
+test belt::structure::tests::the_spacing_reads_the_salt ... ok
+test belt::structure::tests::the_strike_lies_across_the_fall_of_e ... ok
+test belt::dissect::tests::it_moves_only_its_ground ... ok
+test belt::dissect::tests::the_maps_edge_is_open ... ok
+test belt::structure::tests::the_strike_weighs_the_wedge_and_averages_over_forty_km ... ok
+test belt::structure::tests::a_sheets_lens_is_drawn_out_to_its_edge ... ok
+test belt::structure::tests::the_amplitude_stays_under_its_cap_and_off_the_sea ... ok
+test belt::structure::tests::the_wander_noise_is_smooth_and_varied ... ok
+test belt::structure::tests::the_turn_is_bounded_and_real ... ok
+test belt::structure::tests::folds_stand_only_on_ground_that_folds ... ok
+test belt::dissect::tests::the_maps_edge_takes_its_inward_neighbours_cut ... ok
+test belt::tests::a_cell_reads_its_section_at_its_warped_point ... ok
+test belt::dissect::tests::a_world_maps_hollow_on_the_seam_is_inland ... ok
+test belt::structure::tests::the_synclines_fill_to_a_graded_floor ... ok
+test belt::tests::a_core_cell_the_stamp_sank_is_ground_like_the_land_beside_it ... ok
+test belt::tests::a_continental_arc_runs_on_into_an_island_arc_at_the_front_tier ... ok
+test belt::structure::tests::the_sheets_stand_on_their_ground_beside_the_folds ... ok
+test belt::tests::a_margin_piece_is_measured_by_its_own_cells ... ok
+test belt::tests::a_crest_plunges_at_a_junction_and_where_the_margin_ends ... ok
+test belt::tests::a_section_is_no_wider_than_300_km_or_a_third_of_its_margin ... ok
+test belt::structure::tests::with_the_folds_off_stage_5_is_stage_3_filled ... ok
+test belt::tests::a_margin_reads_its_own_summit_not_the_maps ... ok
+test belt::tests::a_sections_full_width_runs_toe_to_foot ... ok
+test belt::tests::a_shale_fold_verges_and_a_salt_fold_is_a_box ... ok
+test belt::tests::an_arc_rises_from_its_shelf_not_from_the_abyssal_floor ... ok
+test belt::tests::an_island_arc_does_not_read_the_fold_field ... ok
+test belt::tests::a_section_parameter_spreads_without_a_step ... ok
+test belt::tests::a_collision_plunges_out_to_sea_and_an_arc_does_not ... ok
+test belt::dissect::tests::it_carves_only_inside_the_zones_and_fades_out_beyond ... ok
+test belt::tests::salt_and_basement_change_the_section ... ok
+test belt::tests::the_belt_does_not_move_the_coast ... ok
+test belt::tests::the_collision_section_runs_basin_wedge_core_retro ... ok
+test belt::tests::the_column_and_the_convergence_shape_the_section ... ok
+test belt::structure::tests::where_a_fold_and_a_sheet_overlap_the_higher_stands ... ok
+test belt::tests::the_core_rule_does_not_run_on_an_arc ... ok
+test belt::tests::a_causal_belt_records_its_margins_normal ... ok
+test belt::dissect::tests::a_world_map_erodes_the_same_across_its_seam ... ok
+test belt::tests::the_edge_noise_is_in_planet_km_and_varies ... ok
+test belt::tests::the_culmination_has_mean_one_and_no_seam ... ok
+test belt::tests::the_envelope_stands_on_the_levelled_ground ... ok
+test belt::tests::the_envelope_joins_in_metres_and_keeps_the_sea ... ok
+test belt::tests::the_fold_wavelength_is_27_times_the_member ... ok
+test belt::tests::the_crest_gates_edge_is_rough_where_the_island_stands ... ok
+test belt::tests::the_ground_reads_at_the_stamped_scale ... ok
+test belt::tests::the_ground_under_a_belt_loses_its_stamps_and_nothing_else ... ok
+test belt::tests::the_island_noise_is_in_planet_km_and_not_evenly_spaced ... ok
+test belt::tests::the_front_tier_reads_no_convergence_and_draws_no_plateau ... ok
+test belt::tests::the_islands_are_the_arc_cells_raised_over_the_coast ... ok
+test belt::tests::the_island_warp_and_jitter_are_bounded_pure_and_read ... ok
+test belt::tests::the_subduction_section_has_trench_forearc_arc ... ok
+test belt::tests::the_fold_field_has_no_mean_and_fades_below_the_grid ... ok
+test belt::tests::the_kf_gate_reads_margin_length_and_belt_width ... ok
+test blur_tests::box_h_matches_the_division_form ... ok
+test blur_tests::box_v_matches_the_column_at_a_time_form ... ok
+test center::tests::a_zero_half_width_feathers_two_columns_either_side_not_none ... ok
+test center::tests::negative_and_oversized_offsets_reduce_the_same_way_js_does ... ok
+test center::tests::seam_column_is_the_edge_when_nothing_moved ... ok
+test center::tests::shift_by_zero_and_by_a_full_width_are_both_no_ops ... ok
+test belt::structure::tests::thrust_sheets_stand_twice_as_far_apart ... ok
+test belt::tests::an_islands_ends_are_ragged_not_cliffs ... ok
+test belt::tests::the_upper_plate_carries_the_hinterland ... ok
+test belt::tests::the_continent_overrides_an_ocean ... ok
+test belt::structure::tests::the_structure_exports_its_lens_share_and_fill_and_widens_with_the_member ... ok
+test country::tests::a_planets_wear_fades_over_cells ... ok
+test country::tests::a_belt_or_the_sea_takes_no_share_of_the_rise ... ok
+test country::tests::the_running_minimum_is_the_plain_one ... ok
+test country::tests::a_planets_low_ground_is_the_next_cell ... ok
+test crater_age::tests::a_crater_is_as_deep_as_the_rule_says_and_reads_its_own_ground ... ok
+test crater_age::tests::a_young_crater_stays_sharp ... ok
+test country::tests::hills_fade_by_their_rock ... ok
+test crater_age::tests::depth_is_in_metres_at_every_grid_and_no_crater_moves ... ok
+test crater_age::tests::quiet_ground_keeps_craters_and_a_belts_middle_does_not ... ok
+test crater_age::tests::rims_and_belts_are_the_sheets ... ok
+test crater_age::tests::the_levelling_under_a_crater_never_moves_the_coast ... ok
+test crater_age::tests::the_peak_and_the_shock_mark_wear_too ... ok
+test crater_age::tests::the_rule_is_the_sheets_on_its_sixteen_craters ... ok
+test crater_age::tests::the_share_kept_falls_with_age_and_speed_and_rises_with_size ... ok
+test crater_age::tests::each_crater_has_its_own_age ... ok
+test crater_age::tests::the_slider_sets_the_speed_and_never_stops_it ... ok
+test crater_degradation_tests::a_pristine_surface_and_a_degenerate_crater_degrade_nothing ... ok
+test crater_degradation_tests::an_older_surface_is_flatter_but_identically_placed ... ok
+test crater_degradation_tests::degradation_goes_as_the_inverse_square_of_diameter ... ok
+test crater_degradation_tests::doubling_the_surface_age_squares_what_survives ... ok
+test crater_degradation_tests::every_feature_relaxes_on_its_own_length ... ok
+test crater_degradation_tests::the_anchor_is_a_half_life_for_the_smallest_crater ... ok
+test crater_degradation_tests::the_default_diffusivity_reproduces_the_old_anchor ... ok
+test crater_degradation_tests::the_default_map_keeps_most_of_its_crater_relief ... ok
+test crater_degradation_tests::the_erosion_diffusivity_drives_crater_degradation ... ok
+test crater_degradation_tests::the_reference_path_ignores_the_surface_age ... ok
+test blur_tests::gauss_blur_matches_the_old_passes ... ok
+test crater_degradation_tests::the_reference_path_writes_an_undamped_shock_record ... ok
+test crater_degradation_tests::the_shock_aureole_relaxes_four_times_slower_than_the_bowl ... ok
+test crater_degradation_tests::the_shock_record_fades_but_outlives_the_landform ... ok
+test crater_degradation_tests::the_same_age_erases_small_craters_and_spares_large_ones ... ok
+test crater_density_tests::auto_count_is_seed_deterministic_and_seed_varying ... ok
+test crater_density_tests::lambda_is_guarded_and_monotonic ... ok
+test crater_density_tests::map_extent_now_drives_the_population ... ok
+test crater_density_tests::the_diameter_floor_follows_resolution ... ok
+test crater_density_tests::the_physical_model_lands_near_the_references_own_default ... ok
+test country::tests::the_rise_is_a_wide_swell ... ok
+test crater_density_tests::the_poisson_draw_has_the_right_mean_and_real_variance ... ok
+test crater_density_tests::diameters_follow_the_inverse_square_law ... ok
+test edifice_furrows::tests::furrows_close_across_the_seam ... ok
+test belt::dissect::tests::the_erosion_matches_the_python_where_the_flood_ties ... ok
+test edifice_furrows::tests::furrows_are_radial ... ok
+test edifice_furrows::tests::furrows_follow_the_edifices_age ... ok
+test edifice_furrows::tests::relief_uses_the_engines_metres_per_unit ... ok
+test belt::tests::only_an_arc_at_the_front_tier_carries_an_island_arc ... ok
+test edifice_pits::tests::fill_drains_a_flat_toward_its_outlet ... ok
+test edifice_pits::tests::fill_raises_a_pit_to_its_spill_level_only_on_flanks ... ok
+test edifice_furrows::tests::small_cone_furrows_still_run_downslope ... ok
+test edifice_pits::tests::frame_recovers_centres_and_radii ... ok
+test edifice_pits::tests::rebuilt_flank_mask_protects_the_summit ... ok
+test edifice_pits::tests::production_step_fills_flank_pits_and_keeps_the_summit ... ok
+test edifice_pits::tests::the_frame_takes_each_rows_age ... ok
+test edifice_tests::age_rounds_the_profile_but_never_past_a_straight_cone ... ok
+test edifice_furrows::tests::zero_strength_moves_no_texel ... ok
+test edifice_tests::an_old_gully_never_cuts_under_the_plain ... ok
+test edifice_furrows::tests::furrows_fill_only_what_the_grid_could_not_hold ... ok
+test edifice_tests::both_relief_scales_are_live ... ok
+test edifice_tests::caldera_floor_is_flat_and_has_extent ... ok
+test edifice_tests::caldera_rim_is_smooth ... ok
+test edifice_tests::caldera_wall_climbs_from_floor_to_rim ... ok
+test edifice_tests::capped_gullies_begin_below_the_fill_summit_zone ... ok
+test edifice_tests::a_young_edifice_is_as_built ... ok
+test edifice_tests::capped_gullies_meander ... ok
+test edifice_tests::converging_gullies_fade_near_the_summit ... ok
+test edifice_tests::edifice_kind_follows_the_setting ... ok
+test edifice_tests::flank_relief_is_present_and_structured ... ok
+test edifice_tests::flank_relief_vanishes_at_the_rim_and_the_toe ... ok
+test edifice_tests::gullies_are_spaced_by_arc_length ... ok
+test edifice_tests::gullies_by_kind_are_spaced_in_kilometres ... ok
+test edifice_tests::relief_is_decorrelated_by_edifice_centre ... ok
+test edifice_tests::gullies_finer_than_the_grid_fade_out ... ok
+test edifice_tests::setting_changes_what_place_sized_volcano_stamps ... ok
+test edifice_tests::shield_flanks_are_gentler_and_taper ... ok
+test edifice_tests::shield_summit_is_level_and_stratocone_summit_is_not ... ok
+test edifice_tests::stratocone_is_more_concave_than_the_reference_cone ... ok
+test edifice_tests::the_reference_summit_dip_is_a_point_not_a_floor ... ok
+test edifice_tests::the_three_morphologies_are_distinct ... ok
+test fjord::tests::a_zero_mask_carves_nothing ... ok
+test fjord::tests::carving_never_raises_a_cell ... ok
+test fjord::tests::each_of_the_three_constraints_can_zero_the_mask_alone ... ok
+test fjord::tests::the_coast_buffer_default_is_the_max_of_four_and_a_thirtieth_of_the_width ... ok
+test edifice_tests::the_cone_caps_the_gully_depth ... ok
+test country::tests::neither_the_grid_nor_the_date_line_shows ... ok
+test edifice_furrows::tests::ridge_mean_is_the_measured_one ... ok
+test edifice_tests::capped_gullies_leave_no_closed_hollow ... ok
+test foreland::tests::the_attributes_stay_in_range_and_cover_alternates ... ok
+test foreland::tests::the_bed_stack_is_one_per_patch_and_a_function_of_planet_km ... ok
+test foreland::tests::the_bed_stack_has_the_designs_shape ... ok
+test foreland::tests::the_cover_facies_is_the_patchs_and_follows_its_edges ... ok
+test crater_age::tests::the_slider_and_the_diffusivity_reach_the_craters ... ok
+test geology::beds::tests::a_cell_shows_the_bed_at_its_depth_and_the_member_where_its_span_crosses_it ... ok
+test geology::beds::tests::a_cores_gneiss_edge_bows ... ok
+test geology::beds::tests::a_cut_in_metres_deepens_a_cell_by_that_many_kilometres_over_a_thousand ... ok
+test geology::beds::tests::a_stack_is_its_patchs_beds_with_the_member_thickened ... ok
+test geology::beds::tests::each_rock_scales_the_erosion_by_its_kappa ... ok
+test geology::beds::tests::the_depth_rule_puts_a_crest_at_the_members_top_and_a_syncline_over_it ... ok
+test geology::beds::tests::the_span_wraps_across_the_worlds_seam_and_stops_at_a_maps_edge ... ok
+test geology::beds::tests::the_warp_moves_every_rock_lookup_by_up_to_fifty_km ... ok
+test geology::cover::tests::a_basement_cored_arch_shows_its_core_where_the_belt_lifted_it ... ok
+test edifice_tests::an_old_edifice_is_lower_rounder_filled_and_gullied ... ok
+test geology::cover::tests::a_margin_is_as_near_over_the_date_line ... ok
+test geology::cover::tests::old_high_ground_loses_its_cover_and_young_high_ground_keeps_it ... ok
+test geology::cover::tests::the_beds_come_in_one_order_with_the_basement_under_them ... ok
+test crater_age::tests::a_protection_weight_would_turn_a_crater_into_a_hill ... ok
+test geology::beds::tests::about_four_margins_in_ten_carry_a_prism ... ok
+test foreland::tests::a_line_is_cut_into_segments_of_a_few_hundred_km ... ok
+test foreland::tests::salt_covers_about_three_tenths_of_the_planet ... ok
+test foreland::tests::the_column_is_a_function_of_planet_km ... ok
+test country::tests::flat_ground_the_sea_and_the_belts_stand ... ok
+test geology::cover::tests::the_cover_thins_to_nothing_at_a_shield_and_reaches_its_basins ... ok
+test geology::tests::beneath_reports_a_reason_where_there_is_no_unit ... ok
+test geology::tests::derivation_constants_are_pinned ... ok
+test geology::tests::exposure_rule_each_branch ... ok
+test geology::cover::tests::one_planet_point_has_one_cover_on_every_map ... ok
+test geology::tests::a_drawn_belt_gives_cover_in_the_fold_belt_and_gneiss_only_in_the_core ... ok
+test geology::tests::folds_put_the_member_on_the_crests_and_shale_in_the_valleys ... ok
+test geology::tests::hoek_brown_mi_is_marinos_and_hoek_table_2 ... ok
+test geology::tests::labelled_distance_carries_the_nearest_boundary_and_wraps ... ok
+test geology::tests::m_to_norm_uses_the_sea_anchored_scale ... ok
+test geology::tests::rock_indices_round_trip_and_no_layer_is_not_a_rock ... ok
+test geology::tests::rock_table_classes_flags_and_projection ... ok
+test geology::tests::rock_table_values_are_the_scope_values ... ok
+test geology::tests::strength_sits_inside_its_selby_band ... ok
+test foreland::tests::factors_blend_across_patch_edges ... ok
+test hypsometry::tests::a_basin_of_the_reference_keeps_its_depth ... ok
+test hypsometry::tests::a_mostly_protected_world_is_fitted_on_its_free_land ... ok
+test hypsometry::tests::an_envelope_step_at_the_overflow_is_not_counted_twice ... ok
+test hypsometry::tests::basins_keep_their_depth_and_nothing_else_moves ... ok
+test hypsometry::tests::bounded_blend_caps_each_lift_and_keeps_the_rest ... ok
+test hypsometry::tests::keep_share_blends_each_cell_toward_its_own_height ... ok
+test hypsometry::tests::knee_keeps_small_lifts_and_holds_large_ones_under_the_cap ... ok
+test hypsometry::tests::land_levelled_as_another_differs_only_where_it_differed ... ok
+test hypsometry::tests::low_world_is_untouched ... ok
+test hypsometry::tests::remap_keeps_coast_crest_order_and_protected_cells ... ok
+test hypsometry::tests::shipped_cap_is_575_m ... ok
+test hypsometry::tests::skirt_spreads_protection_outward_and_never_lowers_it ... ok
+test geology::tests::a_continent_wears_its_cover_and_a_cut_goes_deeper_into_it ... ok
+test geology::tests::basement_follows_the_nearest_boundary_type ... ok
+test geology::tests::the_bands_cover_is_schist_under_cb7 ... ok
+test infer::tests::classify_plate_crust_signs_split_at_sea_level_with_a_055_floor ... ok
+test infer::tests::classify_plate_crust_treats_an_empty_plate_as_sea_level ... ok
+test infer::tests::heightmap_downsample_averages_rather_than_dropping_pixels ... ok
+test infer::tests::heightmap_grid_h_follows_image_aspect_and_floors_at_80 ... ok
+test infer::tests::heightmap_luma_uses_rec601_weights_not_a_flat_mean ... ok
+test infer::tests::heightmap_upsample_replicates_without_panicking_on_empty_spans ... ok
+test infer::tests::infer_plate_velocities_zeroes_a_plate_with_no_convergent_margin ... ok
+test infer::tests::stamp_volcanic_arcs_is_empty_without_arc_boundaries ... ok
+test infer::tests::stamp_volcanic_arcs_peaks_at_one_on_an_arc_cell ... ok
+test landform::tests::ocean_is_never_classified ... ok
+test landform::tests::first_match_wins_puts_cliff_ahead_of_badlands ... ok
+test geology::tests::structural_lows_take_a_cover_by_latitude ... ok
+test landform::tests::the_no_climate_defaults_cannot_reach_the_climatic_classes ... ok
+test landform::tests::the_palette_and_the_names_agree_on_length ... ok
+test geology::cover::tests::warm_clear_seas_lay_limestone_and_cold_ones_none ... ok
+test geology::cover::tests::the_sea_floor_does_not_reach_into_the_land ... ok
+test lava_flows::tests::flows_run_downhill_into_the_valley_and_to_the_sea ... ok
+test lava_flows::tests::flows_are_a_pure_function_of_the_table_and_the_field ... ok
+test open_sea::tests::the_open_sea_is_the_polar_ones_and_the_largest ... ok
+test orogen::tests::a_canyon_from_north_east_to_south_west_keeps_its_bed ... ok
+test orogen::tests::a_canyon_that_steps_over_corners_keeps_its_bed ... ok
+test lava_flows::tests::hits_report_the_nearest_point_youngest_first ... ok
+test lava_flows::tests::a_recorded_rift_trend_draws_a_fissure_field_along_it ... ok
+test lava_flows::tests::a_young_flow_at_the_sea_builds_a_capped_bench ... ok
+test orogen::tests::breach_caps_the_notch_and_fills_below_the_sea ... ok
+test orogen::tests::breach_notches_a_hollow_instead_of_filling_it ... ok
+test lava_flows::tests::lengths_stay_in_their_bands ... ok
+test lava_flows::tests::the_walk_turns_smoothly_stops_circling_and_starts_on_land ... ok
+test orogen::tests::cos_sin_turns_matches_the_trig_functions ... ok
+test geology::tests::volcanic_overlay_keeps_the_setting ... ok
+test orogen::tests::soft_ceiling_is_identity_below_the_knee_and_saturates_above ... ok
+test orogen::tests::the_causal_breach_fills_a_true_hollow_and_opens_no_inlet ... ok
+test orogen::tests::the_higher_ceiling_keeps_summits_apart_and_leaves_the_knee ... ok
+test geology::tests::a_margins_rock_has_one_width_in_kilometres_and_the_cover_begins_there ... ok
+test orogen::tests::belt_weight_follows_the_uplift_line_and_its_spread ... ok
+test orogen_soft_top_tests::crater_soft_top_keeps_the_ground_it_never_touched ... ok
+test orogen_soft_top_tests::soft_top_keeps_the_summit_the_clip_cuts ... ok
+test planet_window::tests::a_pair_is_measured_by_its_edges_and_ends_at_its_junctions ... ok
+test planet_window::tests::a_region_without_a_planet_lies_at_its_own_latitude ... ok
+test orogen::tests::gully_noise_wraps_and_runs_along_the_slope ... ok
+test planet_window::tests::only_a_region_narrower_than_the_planet_is_a_window ... ok
+test infer::tests::a_wrapped_distance_does_not_depend_on_where_the_map_is_cut ... ok
+test planet_window::tests::resistance_reads_the_cells_crust ... ok
+test planet_window::tests::a_margin_is_typed_by_the_crust_it_crosses ... ok
+test planet_window::tests::the_window_crust_keeps_the_share_and_follows_the_plates ... ok
+test planet_window::tests::the_crust_outline_bends_with_the_margins ... ok
+test region_edit::tests::a_box_plus_paint_still_refuses_the_path_stamps ... ok
+test region_edit::tests::a_box_rasterises_to_its_exact_cell_count_and_clips_to_the_world ... ok
+test planet_window::tests::the_coast_relief_lives_at_the_coast ... ok
+test region_edit::tests::a_constant_raise_moves_exactly_the_region_by_the_stated_metres ... ok
+test region_edit::tests::a_dab_uses_cell_centres_and_an_inclusive_edge ... ok
+test region_edit::tests::a_box_refuses_the_path_stamps_and_carries_the_radial_ones ... ok
+test region_edit::tests::a_hole_is_refused_with_its_reason ... ok
+test region_edit::tests::a_refused_edit_changes_nothing ... ok
+test region_edit::tests::a_stamp_amount_is_the_strongest_change_in_metres ... ok
+test region_edit::tests::a_stroke_reports_length_width_direction_and_a_profile_along_it ... ok
+test region_edit::tests::a_thumbnail_is_bounded_and_dims_the_outside ... ok
+test region_edit::tests::a_stamp_previews_exactly_what_it_applies ... ok
+test region_edit::tests::full_softness_over_a_strip_makes_a_ridge_along_its_middle ... ok
+test region_edit::tests::no_cell_moves_more_than_the_total_cap_whatever_the_operations ... ok
+test region_edit::tests::dabs_are_bounded_and_never_repaired ... ok
+test region_edit::tests::preview_and_apply_are_the_same_function_and_leave_the_outside_alone ... ok
+test region_edit::tests::rings_are_the_literal_cell_edge_outlines ... ok
+test region_edit::tests::no_stamp_changes_a_cell_outside_the_literal_mask ... ok
+test region_edit::tests::run_rows_describe_the_shape_and_admit_when_lossy ... ok
+test region_edit::tests::smoothing_pulls_a_spike_toward_its_neighbours_inside_the_region_only ... ok
+test region_edit::tests::softness_sets_the_ramp_width_as_a_share_of_the_region_depth ... ok
+test region_edit::tests::stats_report_metres_land_fraction_and_slope ... ok
+test region_edit::tests::the_height_scale_is_the_worlds_own_anchoring ... ok
+test region_edit::tests::the_operation_limits_hold_at_their_edges ... ok
+test region_edit::tests::the_path_digest_follows_the_painted_order ... ok
+test region_edit::tests::the_peak_factors_are_what_the_formulas_measure ... ok
+test region_edit::tests::the_piece_cap_is_sixty_four ... ok
+test region_edit::tests::the_radial_centre_is_the_first_deepest_cell ... ok
+test region_edit::tests::the_region_ramp_fades_a_stamp_to_nothing_at_the_mask_edge ... ok
+test region_edit::tests::the_sculpt_clamp_stops_a_raise_at_the_ceiling_and_a_lower_at_zero_and_says_so ... ok
+test region_edit::tests::tiles_touched_lists_every_overlapped_tile ... ok
+test region_edit::tests::write_back_never_writes_outside_the_mask ... ok
+test region_edit::tests::the_cell_limits_hold_at_their_edges ... ok
+test region_paint::tests::no_scale_a_hole_and_a_bad_opacity_are_refused ... ok
+test region_paint::tests::the_ring_is_in_kilometres ... ok
+test region_paint::tests::water_inside_the_region_keeps_its_colour ... ok
+test rift_trend::tests::a_junction_takes_the_spreading_direction_and_no_boundary_none ... ok
+test rift_trend::tests::the_trend_follows_the_boundary_line ... ok
+test rift_trend::tests::the_tuning_is_the_documented_one ... ok
+test region_paint::tests::colour_paint_never_spills_past_a_literal_mask ... ok
+test sculpt::tests::a_different_seed_gives_a_different_result ... ok
+test sculpt::tests::a_one_point_stroke_degenerates_to_radial_distance ... ok
+test sculpt::tests::a_mountains_pressure_ramp_cuts_the_end_delta_to_a_quarter_of_the_start ... ok
+test sculpt::tests::a_stamp_entirely_off_grid_touches_nothing ... ok
+test sculpt::tests::a_radial_feature_uses_the_mean_pressure ... ok
+test sculpt::tests::a_stamp_never_cuts_a_summit_above_one ... ok
+test sculpt::tests::a_zero_length_segment_does_not_divide_by_zero ... ok
+test sculpt::tests::an_unknown_falloff_index_reads_back_as_smooth ... ok
+test sculpt::tests::arclength_grows_along_the_stroke ... ok
+test sculpt::tests::bounds_clip_to_the_grid_and_never_exceed_it ... ok
+test sculpt::tests::bounds_pad_by_radius_feather_and_edge_noise ... ok
+test sculpt::tests::absent_pressure_never_reaches_the_multiplication ... ok
+test sculpt::tests::cliff_raises_one_side_and_lowers_the_other ... ok
+test sculpt::tests::coastline_pulls_terrain_toward_sea_level_from_both_directions ... ok
+test sculpt::tests::discarding_a_sculpt_draft_leaves_the_field_bit_identical ... ok
+test sculpt::tests::every_control_default_is_inside_its_own_range ... ok
+test sculpt::tests::carving_features_lower_the_field_and_building_features_raise_it ... ok
+test orogen::tests::gullies_run_down_the_belt_flanks ... ok
+test sculpt::tests::every_feature_writes_something_inside_its_bounds_and_nothing_outside ... ok
+test orogen::tests::relief_moves_only_belt_land_and_never_floods_it ... ok
+test sculpt::tests::freehand_mode_from_key_round_trips_every_sub_mode ... ok
+test belt::tests::a_head_on_belt_draws_parallel_plunging_folds_at_the_columns_wavelength ... ok
+test sculpt::tests::freehand_smooth_flattens_noise_and_reads_a_stable_snapshot ... ok
+test sculpt::tests::from_key_round_trips_every_feature ... ok
+test sculpt::tests::freehand_raise_and_lower_are_symmetric ... ok
+test sculpt::tests::missing_or_malformed_pressure_is_the_unpressured_result ... ok
+test sculpt::tests::only_freehand_has_sub_modes_and_it_has_eight ... ok
+test sculpt::tests::only_lake_and_volcano_are_radial ... ok
+test sculpt::tests::plateau_never_lowers_existing_terrain ... ok
+test sculpt::tests::plateau_quantizes_its_top_into_the_requested_number_of_terraces ... ok
+test sculpt::tests::pressure_reaches_the_smooth_blur_site ... ok
+test sculpt::tests::pressure_scales_the_delta_by_the_interpolated_value_pinned_literals ... ok
+test sculpt::tests::restamping_a_draft_at_a_new_sea_level_keeps_its_pressure ... ok
+test sculpt::tests::every_falloff_pair_moves_a_stamp_by_more_than_an_8_bit_step ... ok
+test sculpt::tests::ridge_is_immune_to_the_falloff_because_its_own_gaussian_is_narrower ... ok
+test sculpt::tests::sculpt_fbm_stays_in_the_reference_s_signed_range ... ok
+test sculpt::tests::sculpt_stamps_drive_milestone_a_s_pass_buffer_end_to_end ... ok
+test sculpt::tests::sharp_is_a_cube_and_not_merely_steeper_than_the_others ... ok
+test sculpt::tests::signed_distance_flips_across_the_stroke ... ok
+test sculpt::tests::smooth_falloff_is_the_pre_enum_smoothstep_bit_for_bit ... ok
+test sculpt::tests::smoothstep_substitutes_for_a_zero_width_band ... ok
+test orogen::tests::irregular_gullies_break_the_comb_only_where_the_lattice_is_clamped ... ok
+test sculpt::tests::the_eight_presets_name_features_that_exist_and_seed_real_params ... ok
+test sculpt::tests::the_feature_index_really_participates_in_the_seed ... ok
+test sculpt::tests::the_lake_water_only_pass_never_touches_the_height_field ... ok
+test sculpt::tests::the_pressure_table_interpolates_along_arclength ... ok
+test sculpt::tests::the_registry_has_the_reference_s_thirteen_features_in_order ... ok
+test sculpt::tests::river_and_lake_are_the_only_features_that_write_water ... ok
+test sculpt::tests::with_pressure_validates_and_clamps ... ok
+test sculpt::tests::stack_order_matters_for_set_mode_features ... ok
+test sculpt::tests::volcano_sizes_itself_from_volc_radius_not_brush_size ... ok
+test sculpt::tests::zero_octaves_returns_zero_rather_than_nan ... ok
+test sculpt::tests::the_same_stamp_at_the_same_seed_reproduces_exactly ... ok
+test seam_tests::a_crater_is_dried_to_its_own_rim_where_the_ocean_misses_the_poles ... ok
+test seam_tests::a_disc_at_the_date_line_is_whole ... ok
+test seam_tests::a_crater_over_the_date_line_is_dried_whole ... ok
+test seam_tests::a_place_warped_over_the_edge_is_the_place_on_the_other_side ... ok
+test seam_tests::a_volcano_over_the_date_line_is_recovered_as_one ... ok
+test seam_tests::a_disc_keeps_its_own_pattern_over_the_date_line ... ok
+test seam_tests::a_volcano_over_the_date_line_owns_both_halves ... ok
+test seam_tests::an_imported_arc_is_the_same_wherever_the_planet_is_cut ... ok
+test seam_tests::flank_pits_over_the_date_line_are_filled ... ok
+test tests::branch_count_reads_a_full_ring_as_interior ... ok
+test tests::deterministic_for_same_input ... ok
+test tests::exact_sea_level_leaves_exactly_the_promised_share_on_land ... ok
+test tests::none_below_threshold ... ok
+test tests::tag_boundary_types_majority_vote_and_tie_break ... ok
+test tests::thin_mask_all_zero_stays_all_zero ... ok
+test tests::thin_mask_is_idempotent_and_never_grows ... ok
+test tests::thin_mask_leaves_a_straight_1px_line_untouched ... ok
+test tests::trace_boundaries_traces_a_straight_line_end_to_end ... ok
+test tests::trace_boundaries_walks_a_direct_node_edge_from_both_ends ... ok
+test tile_render::tests::a_flat_tile_still_lights_from_the_azimuth ... ok
+test tile_render::tests::a_one_pixel_wide_tile_extrapolates_instead_of_indexing_out_of_range ... ok
+test tile_render::tests::an_all_nan_tile_renders_black_and_opaque_rather_than_panicking ... ok
+test tile_render::tests::exaggeration_changes_the_shading_but_not_the_tint_family ... ok
+test tile_render::tests::hypso_extrapolates_below_the_palette_rather_than_clamping ... ok
+test tile_render::tests::hypso_hits_its_palette_endpoints_exactly ... ok
+test tile_render::tests::hypso_survives_a_degenerate_sea_level_at_either_end ... ok
+test tile_render::tests::render_emits_four_opaque_bytes_per_pixel ... ok
+test tile_render::tests::render_is_not_flat ... ok
+test tile_render::tests::shade_tile_is_exactly_the_multiplier_render_height_tile_rgba_applies ... ok
+test tile_render::tests::shade_tile_reaches_both_bands_and_is_not_flat ... ok
+test tile_render::tests::the_sea_and_land_shade_bands_really_differ ... ok
+test sculpt::tests::falloff_shapes_are_not_reachable_by_hardness ... ok
+test vector::tests::a_coastline_follows_a_known_circle ... ok
+test vector::tests::a_coastline_traces_identically_twice ... ok
+test sculpt::tests::footprint_covers_every_cell_apply_changes_and_is_not_the_bbox ... ok
+test vector::tests::fault_lines_carry_the_type_and_the_pixel_convention ... ok
+test vector::tests::fault_lines_refuse_a_short_buffer_rather_than_indexing_past_it ... ok
+test vector::tests::ridgelines_ascend_strictly_and_end_at_a_local_maximum ... ok
+test vector::tests::a_flat_plain_has_no_ridge_to_trace ... ok
+test vector::tests::a_cone_has_no_ridgeline_and_a_crest_does ... ok
+test volcano_age::tests::an_unknown_age_is_not_guessed ... ok
+test volcano_age::tests::craters_go_before_calderas ... ok
+test orogen::tests::zones_hold_the_gullies_and_the_lift_off_the_fold_belt ... ok
+test volcano_age::tests::maars_silt_up ... ok
+test volcano_age::tests::scoria_cones_follow_woods_ages ... ok
+test volcano_age::tests::the_soft_minimum_only_lowers ... ok
+test volcano_attr::tests::active_youth_spans_the_active_band ... ok
+test volcano_age::tests::young_is_fresh_and_age_only_wears ... ok
+test volcano_attr::tests::basaltic_follows_kind_and_setting ... ok
+test volcano_attr::tests::kind_keys_round_trip_and_unknown_is_refused ... ok
+test volcano_attr::tests::legacy_activity_follows_the_ruling_cw_thresholds ... ok
+test volcano_attr::tests::activity_follows_the_years_or_the_old_draw_rule ... ok
+test vector::tests::ridgelines_trace_identically_twice_and_skip_an_all_ocean_world ... ok
+test volcano_attr::tests::the_winner_is_the_stamps_rule_at_fractional_points ... ok
+test volcano_attr::tests::the_legacy_age_map_is_ten_years_to_three_million ... ok
+test volcano_attr::tests::the_respread_map_puts_500_ka_at_the_knee ... ok
+test volcano_attr::tests::zone_fractions_are_the_stamps_crater ... ok
+test volcano_kinds::tests::a_caldera_floor_gets_a_real_calderas_depth ... ok
+test volcano_kinds::tests::a_dome_on_a_slope_leaves_no_pond_behind_it ... ok
+test volcano_attr::tests::the_index_agrees_with_brute_force ... ok
+test volcano_kinds::tests::a_dome_owns_its_whole_disc_over_its_parent ... ok
+test seam_tests::the_belt_breach_is_the_same_wherever_the_planet_is_cut ... ok
+test volcano_kinds::tests::a_dormant_arc_cone_grows_one_dome_inside_the_cited_aspect ... ok
+test volcano_kinds::tests::a_maar_is_sited_by_water_and_dry_ground_stays_dry ... ok
+test volcano_kinds::tests::a_maar_needs_groundwater_and_level_ground ... ok
+test volcano_kinds::tests::a_maar_needs_only_its_crater_clear_and_never_dams_a_river ... ok
+test volcano_kinds::tests::a_maar_finds_water_across_the_seam ... ok
+test seam_tests::the_age_is_the_same_wherever_the_planet_is_cut ... ok
+test volcano_kinds::tests::an_active_maar_keeps_its_water ... ok
+test volcano_kinds::tests::a_dome_by_the_seam_leaves_no_pond_behind_it ... ok
+test volcano_kinds::tests::a_late_kind_crosses_a_planets_seam ... ok
+test volcano_kinds::tests::calderas_below_the_sea_are_found_inside_their_rims ... ok
+test volcano_kinds::tests::late_kinds_are_weathered_by_their_parent ... ok
+test volcano_kinds::tests::only_old_arc_stratocones_take_a_caldera ... ok
+test volcano_kinds::tests::a_dome_is_at_most_300_m_on_every_grid ... ok
+test volcano_kinds::tests::the_rim_roughness_pulls_in_as_well_as_out ... ok
+test volcano_kinds::tests::an_old_crater_cone_becomes_the_caldera_stamp_with_a_resurgent_dome ... ok
+test volcano_kinds::tests::the_supervolcano_row_replaces_its_parent_as_an_old_quiet_caldera ... ok
+test volcano_trace_tests::a_bare_stamp_records_the_row_only ... ok
+test volcano_trace_tests::trace_keeps_the_max_winner_and_moves_no_output ... ok
+test volcano_kinds::tests::the_flood_basalt_is_a_row_at_the_oldest_continental_hotspot ... ok
+test volcano_kinds::tests::an_old_caldera_is_the_aged_stamps ... ok
+test volcano_kinds::tests::the_supervolcano_sits_on_the_youngest_continental_hotspot ... ok
+test young_cones::tests::a_cone_lies_on_the_cone_before_it ... ok
+test volcano_kinds::tests::a_scalloped_caldera_departs_from_the_ellipse_and_ends_at_the_apron ... ok
+test young_cones::tests::the_caps_are_the_cones_own_cells ... ok
+test young_cones::tests::the_young_wait_oldest_first_and_what_collapsed_does_not ... ok
+test volcano_kinds::tests::a_supervolcanos_rim_is_worn_and_its_filled_depth_is_not_counted_twice ... ok
+test young_cones::tests::the_ends_of_the_scale_stay_on_it ... ok
+test young_cones::tests::a_cone_on_level_ground_is_the_cone_that_was_planned ... ok
+test young_cones::tests::a_cone_lies_as_thick_as_it_was_planned_on_any_ground ... ok
+test young_cones::tests::a_cone_makes_no_cliff ... ok
+test young_cones::tests::what_the_collapse_lowered_it_may_have_taken ... ok
+test young_cones::tests::what_is_lifted_off_is_what_was_stamped ... ok
+test orogen::tests::a_coarse_grid_gets_no_nyquist_gullies_and_a_fine_one_is_unchanged ... ok
+test planet_window::tests::the_window_is_the_same_window_at_any_resolution ... ok
+test belt::tests::only_the_arc_crest_grows_an_edifice ... ok
+test belt::tests::oblique_convergence_turns_the_fold_axes_en_echelon ... ok
+test seam_tests::noise_meets_itself_at_the_date_line ... ok
+test belt::dissect::tests::no_cell_ends_under_the_floor ... ok
+test belt::dissect::tests::the_erosion_matches_the_python_on_a_small_flank ... ok
+test planet_window::tests::an_800_km_window_sees_one_or_two_margins ... ok
+test belt::dissect::tests::it_cuts_as_deep_at_half_the_cell ... ok
+test belt::structure::tests::a_fold_verges_by_what_it_is_detached_on ... ok
+
+test result: ok. 539 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.74s
+
+     Running tests\golden_parity_orogeny.rs (C:/cw/c4v2-target\debug\deps\golden_parity_orogeny-29e108ee62064d4e.exe)
+
+running 5 tests
+test build_orogeny_field_arc_oo ... ok
+test build_orogeny_field_subduction_oc ... ok
+test build_orogeny_field_transform ... ok
+test build_orogeny_field_collision ... ok
+test build_orogeny_field_rift ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\golden_parity_orogeny_v236.rs (C:/cw/c4v2-target\debug\deps\golden_parity_orogeny_v236-121189b296f9c04e.exe)
+
+running 3 tests
+test the_fixtures_separate_the_two_predicates ... ok
+test the_raw_count_tracer_is_still_v210s ... ok
+test the_crossing_number_tracer_is_v271s ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\golden_parity_world_structure.rs (C:/cw/c4v2-target\debug\deps\golden_parity_world_structure-ae101ca20cbf072e.exe)
+
+running 5 tests
+test apply_world_structure_sea_level_case_0_archipelago ... ok
+test apply_world_structure_sea_level_case_1_supercontinent ... ok
+test generate_continentality_field_case_1_world_supercontinent ... ok
+test generate_continentality_field_case_0_region ... ok
+test generate_continentality_field_case_2_archipelago ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\terrain_it\main.rs (C:/cw/c4v2-target\debug\deps\terrain_it-1f08b348175a1cd6.exe)
+
+running 121 tests
+test golden_parity_age::age_field_case_0_scattered ... ok
+test golden_parity::compute_warp_case_3 ... ok
+test golden_parity_age::age_field_case_1_line_plus_isolated ... ok
+test golden_parity_amplify::case5_a_one_pixel_output_is_all_nan_exactly_as_the_reference_computes_it ... ok
+test golden_parity_age::age_field_case_2_no_boundary ... ok
+test golden_parity_amplify::case7_a_fully_degenerate_region_and_output_stays_finite ... ok
+test golden_parity_amplify::case4_a_collapsed_one_cell_region_is_constant_and_finite ... ok
+test golden_parity_amplify::case6_every_option_left_at_its_default ... ok
+test golden_parity_amplify::case3_a_region_hard_against_the_far_edge_exercises_the_clamped_sampler ... ok
+test golden_parity_amplify::case2_the_whole_field_downsampled_with_a_raised_frequency_and_amplitude ... ok
+test golden_parity_amplify::case0_default_fbm_detail ... ok
+test golden_parity::compute_warp_case_1 ... ok
+test golden_parity::compute_warp_case_0 ... ok
+test golden_parity::compute_warp_case_2 ... ok
+test golden_parity_amplify::the_fixture_field_is_bit_identical_to_the_harnesss_own ... ok
+test golden_parity_amplify::the_shared_tile_edge_delta_is_exactly_zero_as_the_harness_measured ... ok
+test golden_parity_amplify::case1_the_same_region_with_ridged_detail_differs ... ok
+test golden_parity_assign::assign_plates_case_0 ... ok
+test golden_parity_amplify::refine_tile_matches_the_reference_tile_for_tile ... ok
+test golden_parity_assign::assign_plates_case_1 ... ok
+test golden_parity_assign::assign_plates_case_2 ... ok
+test golden_parity_assign::assign_plates_case_3 ... ok
+test golden_parity_blur::gauss_blur_case_1 ... ok
+test golden_parity_blur::gauss_blur_case_0 ... ok
+test golden_parity_blur::gauss_blur_case_2 ... ok
+test golden_parity_blur::gauss_blur_case_3 ... ok
+test golden_parity_center::best_empty_column_ties_go_to_the_lowest_column_and_the_geoid_is_read ... ok
+test golden_parity_center::best_empty_column_matches_the_reference_on_a_real_world ... ok
+test golden_parity_center::shift_grid_x_matches_the_reference_for_every_offset_class ... ok
+test golden_parity_center::shift_grid_x_shifts_an_integer_grid_the_same_way ... ok
+test golden_parity_center::the_whole_centering_composition_matches_the_reference_on_a_real_world ... ok
+test golden_parity_flex_hetero_resist::compute_flexure_case_1 ... ok
+test golden_parity_center::feather_seam_x_matches_the_reference_including_the_wrap ... ok
+test golden_parity_flex_hetero_resist::compute_heterogeneity_case_0 ... ok
+test golden_parity_flex_hetero_resist::compute_heterogeneity_case_1 ... ok
+test golden_parity_flex_hetero_resist::compute_flexure_case_0 ... ok
+test golden_parity_flex_hetero_resist::compute_resistance_case_0 ... ok
+test golden_parity_height::compute_height_case_0 ... ok
+test golden_parity_height::compute_height_case_1 ... ok
+test golden_parity_height::compute_height_case_2 ... ok
+test golden_parity_infer::infer_flat_no_arcs ... ok
+test golden_parity_fjord::all_seven_lithology_competences_are_applied ... ok
+test golden_parity_infer::golden_fixtures_reach_every_branch ... ok
+test golden_parity_infer::infer_plateau ... ok
+test golden_parity_infer::infer_margin_wrap ... ok
+test golden_parity_infer::plate_count_floor_is_observable_only_below_five ... ok
+test golden_parity_fjord::build_fjord_mask_matches_the_reference_at_the_defaults ... ok
+test golden_parity_infer::infer_margin ... ok
+test golden_parity_fjord::carve_fjords_matches_the_reference_at_the_defaults ... ok
+test golden_parity_fjord::the_lith_competence_table_matches_the_reference ... ok
+test golden_parity_fjord::the_paleoclimate_band_matches_on_a_second_world_twelve_degrees_colder ... ok
+test golden_parity_plates::build_plates_case_0 ... ok
+test golden_parity_plates::build_plates_case_1 ... ok
+test golden_parity_plates::build_plates_case_2 ... ok
+test golden_parity_plates::build_plates_case_3 ... ok
+test golden_parity_fjord::every_opts_override_is_read ... ok
+test golden_parity_plates::build_plates_case_4 ... ok
+test golden_parity_landform::a_hot_arid_world_matches_the_reference_and_moves_dune_and_badlands ... ok
+test golden_parity_sculpt::basin_matches_the_reference ... ok
+test golden_parity_landform::build_landform_field_matches_the_reference_on_a_real_world ... ok
+test golden_parity_landform::the_palette_matches_the_reference ... ok
+test golden_parity_sculpt::canyon_matches_the_reference ... ok
+test golden_parity_landform::the_no_climate_fallbacks_match_the_reference_and_reach_only_two_classes ... ok
+test golden_parity_landform::a_cold_world_matches_the_reference_and_moves_cirque_and_dune ... ok
+test golden_parity_landform::the_flow_threshold_is_read_rather_than_assumed ... ok
+test golden_parity_sculpt::freehand_cliff_matches_the_reference ... ok
+test golden_parity_sculpt::cliff_matches_the_reference ... ok
+test golden_parity_sculpt::freehand_smooth_matches_the_reference ... ok
+test golden_parity_sculpt::freehand_canyon_matches_the_reference ... ok
+test golden_parity_sculpt::freehand_mesa_matches_the_reference_from_a_single_tap ... ok
+test golden_parity_sculpt::coastline_matches_the_reference ... ok
+test golden_parity_sculpt::freehand_lower_matches_the_reference ... ok
+test golden_parity_sculpt::freehand_volcano_matches_the_reference_from_a_single_tap ... ok
+test golden_parity_sculpt::freehand_raise_matches_the_reference ... ok
+test golden_parity_sculpt::freehand_ridge_matches_the_reference ... ok
+test golden_parity_sculpt::hills_matches_the_reference ... ok
+test golden_parity_sculpt::ridge_matches_the_reference ... ok
+test golden_parity_infer::plate_count_clamp_holds_at_both_ends ... ok
+test golden_parity_sculpt::mountains_matches_the_reference ... ok
+test golden_parity_sculpt::lake_matches_the_reference_including_its_water_surface ... ok
+test golden_parity_stress::compute_stress_case_1 ... ok
+test golden_parity_stress::compute_stress_case_0 ... ok
+test golden_parity_infer::infer_wide_digest_pins_the_radius_divisors ... ok
+test golden_parity_stress::compute_stress_case_2 ... ok
+test golden_parity_tile_render::a_pixel_exactly_at_sea_level_takes_the_land_branch ... ok
+test golden_parity_sculpt::plateau_matches_the_reference ... ok
+test golden_parity_tile_render::hypso_matches_the_reference_across_four_sea_levels ... ok
+test golden_parity_volc_craters::stamp_craters_case_0 ... ok
+test golden_parity_volc_craters::stamp_craters_case_1 ... ok
+test golden_parity_tile_render::render_height_tile_rgba_matches_the_reference_byte_for_byte ... ok
+test golden_parity_sculpt::valley_matches_the_reference ... ok
+test golden_parity_volc_craters::stamp_volcanoes_provinces_is_deterministic ... ok
+test golden_parity_volc_craters::stamp_volcanoes_simple_case_0 ... ok
+test golden_parity_volc_craters::stamp_volcanoes_simple_case_1 ... ok
+test golden_parity_sculpt::river_matches_the_reference_including_its_water_surface ... ok
+test golden_parity_sculpt::the_lake_water_only_dry_run_matches_the_reference ... ok
+test golden_parity_volc_provinces::stamp_volcanoes_provinces_matches_js ... ok
+test golden_parity_zoom_detail::nothing_below_sea_level_is_touched ... ok
+test golden_parity_zoom_detail::the_fixture_is_bit_identical_to_the_harnesss ... ok
+test golden_parity_sculpt::the_alps_preset_reproduces_the_reference_s_own_parameter_seed ... ok
+test golden_parity_zoom_detail::the_write_back_is_unclamped_upward_and_stops_at_half_the_sea_headroom_downward ... ok
+test golden_parity_zoom_detail::the_base_tile_is_bit_identical_before_any_zoom_detail ... ok
+test golden_parity_zoom_detail::a_shallow_level_is_a_byte_identical_no_op_and_a_deep_one_is_not ... ok
+test volcano_edifice::the_default_edifice_model_is_the_reference ... ok
+test golden_parity_sculpt::volcano_matches_the_reference ... ok
+test volcano_edifice::morphological_does_not_move_the_random_stream ... ok
+test volcano_edifice::the_unsuffixed_entry_points_still_stamp_the_reference ... ok
+test volcano_edifice::morphometric_resizes_cinders_and_splits_strato_craters_without_moving_the_stream ... ok
+test volcano_edifice::morphological_is_deterministic ... ok
+test volcano_transform_boundaries::hotspots_place_volcanoes_with_no_boundaries_at_all ... ok
+test volcano_transform_boundaries::a_wholly_transform_margin_is_equivalent_to_no_margin ... ok
+test golden_parity_zoom_detail::the_octave_ceiling_really_binds ... ok
+test golden_parity_zoom_detail::add_zoom_detail_matches_the_reference ... ok
+test volcano_edifice::morphometric_cinder_radius_is_the_cited_aspect_ratio ... ok
+test golden_parity_sculpt::no_two_features_produce_the_same_field_at_the_same_seed ... ok
+test golden_parity_plate_circular_mean::the_partial_fix_is_an_improvement_that_still_leaves_the_site_wrong ... ok
+test volcano_edifice::the_grid_aware_cinder_law_sizes_to_the_kept_height_with_a_floor ... ok
+test volcano_transform_boundaries::exclusion_moves_volcanoes_and_is_deterministic ... ok
+test golden_parity_plate_circular_mean::the_world_wrap_circular_mean_matches_v8_and_rusts_own_libm_does_not ... ok
+test volcano_transform_boundaries::excluding_transform_leaves_both_pools_populated ... ok
+test volcano_transform_boundaries::arc_and_rift_pools_are_polluted_by_transform_cells ... ok
+
+test result: ok. 121 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+   Doc-tests cartalith_engine
+
+running 1 test
+test crates\cartalith-engine\src\staleness.rs - staleness::recompute_stale (line 174) ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+all doctests ran in 0.22s; merged doctests compilation took 0.18s
+   Doc-tests cartalith_terrain
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

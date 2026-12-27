@@ -1,0 +1,12 @@
+old9601 670720 cells; sea level 0.6719611287117004 0.6719611287117004 0.6719611287117004 0.6719611287117004
+  opened and saved, against the old file: 40 of 41 members equal to the byte; other: ['params.json']; gone: none; new: none
+    params.json: cartalith.volc.young_after_ice None > True (1 in all)
+  generated again, switch off, against the old land: 0 of 670720 cells have another height (0.00 %; over 1 m 0.00 %, over 10 m 0.00 %, over 100 m 0.00 %), largest 0 m; towns 16 > 16
+  generated again, switch on, against the old land: 265869 of 670720 cells have another height (39.64 %; over 1 m 5.68 %, over 10 m 1.75 %, over 100 m 0.27 %), largest 1609 m; towns 16 > 17
+  switch on against off: 265869 of 670720 cells have another height (39.64 %; over 1 m 5.68 %, over 10 m 1.75 %, over 100 m 0.27 %), largest 1609 m; towns 16 > 17
+populated_2026-12-21 6144 cells; sea level 0.42 0.42 0.42 0.42
+  opened and saved, against the old file: 50 of 51 members equal to the byte; other: ['params.json']; gone: none; new: none
+    params.json: cartalith.civ.rock_column None > True; cartalith.crater.own_age None > True; cartalith.gen.causal_tail None > True; cartalith.gen.collapse_below_sea None > True; cartalith.gen.geology_cover None > True; cartalith.gen.largest_sea_open None > True; cartalith.gen.rebound_lifts_beds None > True; cartalith.gen.relief_reads_rock None > True; cartalith.gen.seam_fit None > True; cartalith.volc.age_weathering None > True; cartalith.volc.young_after_ice None > True (11 in all)
+  generated again, switch off, against the old land: 6125 of 6144 cells have another height (99.69 %; over 1 m 80.32 %, over 10 m 55.86 %, over 100 m 21.89 %), largest 2234 m; towns 9 > 10
+  generated again, switch on, against the old land: 6125 of 6144 cells have another height (99.69 %; over 1 m 80.32 %, over 10 m 56.20 %, over 100 m 22.09 %), largest 2234 m; towns 9 > 11
+  switch on against off: 2413 of 6144 cells have another height (39.27 %; over 1 m 6.09 %, over 10 m 0.36 %, over 100 m 0.21 %), largest 1699 m; towns 10 > 11

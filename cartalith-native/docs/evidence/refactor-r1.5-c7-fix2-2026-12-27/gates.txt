@@ -1,0 +1,33 @@
+GT-trace references: 5 passed, 0 failed, 0 ignored in 1 binaries
+GT-bench CPU: DIGEST terrain=3656d9253a701518 civ=0d494bae12c38067 settlements=46 ways=67 gpu_stages_used=[]
+GT-bench GPU: DIGEST terrain=92263429a11864e6 civ=28e238d7b30d1603 settlements=45 ways=61 gpu_stages_used=["plate_assignment", "base_field_blur"]
+GT-bench planet: DIGEST terrain=a0e150a7df257a30 civ=009441c1bdcc4e8b settlements=49 ways=73 gpu_stages_used=[]
+GT-lod: digest-of-digests 4207cf25c14503fc
+GT-export: digest-of-digests 5b3b227ee250afb5 over 12 artifacts
+GT-info: digest-of-digests 6744e633f182a2f8 over 96 tiles (levels [3, 5, 7])
+DIFFERS GT-world: 7 lines of 1925
+fh_r2_baseline: 7 passed, 0 failed, 0 ignored in 1 binaries
+g1_baseline: 5 passed, 0 failed, 0 ignored in 1 binaries
+GT-coast: 1 passed, 0 failed, 0 ignored in 1 binaries
+done
+A 218 lines, 11 of the ten keys and the new field; the rest 99490df0ef233baf equal to R0 | WorldParams.volc: VolcanismParams.young_after_ice: false
+E 218 lines, 11 of the ten keys and the new field; the rest 5ec467e2b74c0e2b equal to R0 | WorldParams.volc: VolcanismParams.young_after_ice: false
+N 56 lines, 10 of the ten keys and the new field; the rest 6e52791f9f3f13f9 equal to R0 | 
+K 210 lines, 10 of the ten keys and the new field; the rest 99df3498ad3b4f90 equal to R0 | 
+GT-coast digests: 90 of 90 lines equal to ../refactor-r1.5-merge10-2026-12-23/coast_digests.txt (sorted)
+113a114
+> WDIG|fresh|params.volc.young_after_ice|f26bbf79fca9dc9a
+387a389
+> WDIG|open|params.volc.young_after_ice|f26bbf79fca9dc9a
+661a664
+> WDIG|keep|params.volc.young_after_ice|f26bbf79fca9dc9a
+935a939
+> WDIG|ops.erode|params.volc.young_after_ice|f26bbf79fca9dc9a
+1209a1214
+> WDIG|ops.sculpt|params.volc.young_after_ice|f26bbf79fca9dc9a
+1483a1489
+> WDIG|ops.sea|params.volc.young_after_ice|f26bbf79fca9dc9a
+1757a1764
+> WDIG|ops.recompute|params.volc.young_after_ice|f26bbf79fca9dc9a
+par_test: OK  passed 7946  failed 0  ignored 258  binaries 92  wall 275s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+GT-save (io and app route, the library in a bare project): probe PASS; 5 passed, 0 failed

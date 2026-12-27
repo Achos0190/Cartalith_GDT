@@ -1,0 +1,125 @@
+W|7102|500|rift|CPU|count|planned 18; young 6; after the ice 6 (scoria 5, strato 1, shield 0); young, too small to be on the map 0; young, taken by the collapse 0; supervolcano 0; domes 3 > 3, maars 0 > 0
+W|7102|500|rift|CPU|time|K7 and K8 2.9 ms on one thread's clock
+W|7102|500|rift|CPU|world|sea 0.6263, 23963 m a unit, land 0.405 of the map, middle 864 m, highest 11614 > 11614 m
+W|7102|500|rift|CPU|vent|off: Dome at (601.9,486.1) r 1.5 h 251 m, 271 yr
+W|7102|500|rift|CPU|vent|off: Dome at (524.4,172.0) r 1.5 h 298 m, 34281 yr
+W|7102|500|rift|CPU|vent|off: Dome at (588.3,446.6) r 1.5 h 265 m, 382696 yr
+W|7102|500|rift|CPU|vent|on: Dome at (601.9,486.1) r 1.5 h 251 m, 271 yr
+W|7102|500|rift|CPU|vent|on: Dome at (524.4,172.0) r 1.5 h 298 m, 34281 yr
+W|7102|500|rift|CPU|vent|on: Dome at (588.3,446.6) r 1.5 h 265 m, 382696 yr
+W|7102|500|rift|CPU|change|on the cones: 1571 land cells (0.002 of the map); p1 -1603 p50 -38.6 p99 659, least -1942 most 1381; moved over 1 m 0.944, over 100 m 0.4672
+W|7102|500|rift|CPU|change|beside them: 1732 land cells (0.003 of the map); p1 -1 p50 -0.2 p99 2, least -29 most 63; moved over 1 m 0.045, over 100 m 0.0000
+W|7102|500|rift|CPU|change|elsewhere: 268100 land cells (0.400 of the map); p1 -0 p50 0.0 p99 0, least -16 most 14; moved over 1 m 0.000, over 100 m 0.0000
+W|7102|500|rift|CPU|largest|K7 up: +9 m at (576,516), Strato 271 yr r 29.9 at t 0.92; -6398 -6284 -6202 / -6458 -6345 -6263 / -6515 -6423 -6310 / > -6391 -6278 -6200 / -6452 -6335 -6257 / -6511 -6415 -6303 / 
+W|7102|500|rift|CPU|largest|K7 down: -2161 m at (600,502), Strato 271 yr r 29.9 at t 0.04; 2572 3747 4750 / 2370 3456 4436 / 2285 2830 3675 / > 665 1766 2770 / 328 1295 2278 / 172 860 1705 / 
+W|7102|500|rift|CPU|largest|K8 up: +3026 m at (596,505), Strato 271 yr r 29.9 at t 0.16; -3458 -2841 -1939 / -3627 -3115 -2313 / -3808 -3359 -2634 / > -608 122 675 / -843 -89 443 / -1133 -421 182 / 
+W|7102|500|rift|CPU|largest|finished up: +1486 m at (596,505), Strato 271 yr r 29.9 at t 0.16; -2029 -1259 -195 / -2231 -1575 -629 / -2467 -1886 -1038 / > -608 122 675 / -843 -89 443 / -1133 -421 182 / 
+W|7102|500|rift|CPU|largest|finished down: -1942 m at (602,501), Strato 271 yr r 29.9 at t 0.09; 4752 5514 5777 / 4626 5415 5685 / 4316 5030 5449 / > 2983 3736 4084 / 2997 3473 3860 / 3012 3247 3529 / 
+W|7102|500|rift|CPU|cone|Cinder 5464 yr at (594,484) r 2.5 cells 1.2 km h 722 m; stands 535 > 378 m, on ground that itself stands 294 > 258 m; share kept 1.00; ice cut 6 m into it before, 5 m under it now; deepest notch 0 > 0 m
+W|7102|500|rift|CPU|cone|Cinder 2282 yr at (597,482) r 3.3 cells 1.6 km h 1288 m; stands 881 > 792 m, on ground that itself stands 450 > 437 m; share kept 0.97; ice cut 5 m into it before, 4 m under it now; deepest notch 184 > 3 m
+W|7102|500|rift|CPU|cone|Cinder 996 yr at (594,474) r 2.5 cells 1.2 km h 806 m; stands 524 > 547 m, on ground that itself stands 226 > 179 m; share kept 1.00; ice cut 6 m into it before, 6 m under it now; deepest notch 0 > 0 m
+W|7102|500|rift|CPU|cone|Cinder 485 yr at (672,653) r 3.3 cells 1.6 km h 1263 m; stands 645 > 665 m, on ground that itself stands 98 > 26 m; share kept 1.16; ice cut 0 m into it before, 0 m under it now; deepest notch 398 > 327 m
+W|7102|500|rift|CPU|cone|Strato 271 yr at (600,503) r 29.9 cells 14.6 km h 2412 m; stands 2729 > 2564 m, on ground that itself stands 1782 > 1770 m; share kept 0.94; ice cut 7 m into it before, 5 m under it now; deepest notch 2024 > 1971 m
+W|7102|500|rift|CPU|cone|Cinder 14 yr at (600,479) r 4.5 cells 2.2 km h 1757 m; stands 1436 > 1371 m, on ground that itself stands 647 > 674 m; share kept 1.04; ice cut 5 m into it before, 4 m under it now; deepest notch 0 > 0 m
+W|7102|500|rift|CPU|cones|alone 1; lost 0, doubled 0, share kept p10 1.16 p50 1.16 p90 1.16; cells lowered by K8 0; at the foot: most a step grew 533 m, steps grown by over 50 m 37 (as planned: 396 m, 58)
+W|7102|500|rift|CPU|ice|young cones the ice cut by over 5 m: 3; deepest notch as a share of the cone's height, middle 0.000 > 0.000
+W|7102|500|rift|CPU|ice|old cones the ice cut by over 5 m: 8; deepest notch as a share of the cone's height, middle 0.666 > 0.666
+W|7102|500|rift|CPU|oldcones|clear of the young ones 8; the most a cell of one moved: middle 13 m, 9 of 10 under 13 m, all under 13 m
+W|7102|500|rift|CPU|kept|Cinder on land 3: share of the stamped height, p10 p50 p90: 0.82 0.88 1.12 > 0.70 0.88 1.02
+W|7102|500|rift|CPU|scoria|5 on land, all ages: share of the planned height left today p10 0.84 p50 0.93 p90 1.07
+W|7102|500|rift|CPU|icy|cells the ice cut by over 5 m: 303 (0.0011 of the land), most 22 m
+W|7102|500|rift|CPU|rivers|land cells well up the cones 876; river cells there 0 > 0; the most a cell there sank since the cones stood -352 > 0 m
+W|7102|500|rift|CPU|under|ground under the cones over the ground round them p10 226 p50 450 p90 1782 m; cells under the sea there on cones inland 0
+W|7102|500|rift|CPU|off|rivers 8915 dry 0, on the cones 15; lake cells 982, on the cones 0; land 271382; towns 44 wet 0, on a young cone 0; people 129602
+W|7102|500|rift|CPU|on|rivers 8907 dry 0, on the cones 3; lake cells 984, on the cones 2; land 271403; towns 44 wet 0, on a young cone 0; people 129603
+W|7102|500|rift|CPU|moved|lake cells away from the cones gone 0, come 0; towns in the same cell 44 of 44; coast cells: land to sea 0, sea to land 21
+W|7102|500|rift|CPU|rock|cells of young lava 1523; of them covered by none 389; the lava's floor off the ground it was laid on by at most 0.00 m
+W|7104|800|rift|CPU|count|planned 17; young 8; after the ice 8 (scoria 5, strato 3, shield 0); young, too small to be on the map 0; young, taken by the collapse 0; supervolcano 0; domes 0 > 0, maars 0 > 0
+W|7104|800|rift|CPU|time|K7 and K8 6.6 ms on one thread's clock
+W|7104|800|rift|CPU|world|sea 0.6415, 24540 m a unit, land 0.402 of the map, middle 842 m, highest 6809 > 6809 m
+W|7104|800|rift|CPU|change|on the cones: 18 land cells (0.000 of the map); p1 -27 p50 3.9 p99 97, least -27 most 97; moved over 1 m 0.944, over 100 m 0.0000
+W|7104|800|rift|CPU|change|beside them: 18 land cells (0.000 of the map); p1 -37 p50 0.2 p99 7, least -37 most 7; moved over 1 m 0.667, over 100 m 0.0000
+W|7104|800|rift|CPU|change|elsewhere: 269917 land cells (0.402 of the map); p1 0 p50 0.0 p99 0, least -1 most 2; moved over 1 m 0.000, over 100 m 0.0000
+W|7104|800|rift|CPU|largest|K7 up: +43 m at (568,198), Strato 1095 yr r 28.1 at t 0.90; -7298 -7243 -7174 / -7350 -7288 -7210 / -7383 -7311 -7222 / > -7273 -7211 -7140 / -7313 -7245 -7171 / -7342 -7273 -7196 / 
+W|7104|800|rift|CPU|largest|K7 down: -6306 m at (584,218), Strato 1095 yr r 28.1 at t 0.03; -987 -1179 -1597 / -1523 -1062 -1710 / -1249 -1408 -2025 / > -7007 -7080 -7098 / -7283 -7368 -7441 / -7478 -7587 -7697 / 
+W|7104|800|rift|CPU|largest|K8 up: +6002 m at (583,219), Strato 1095 yr r 28.1 at t 0.03; -7231 -7283 -7374 / -7448 -7497 -7595 / -7604 -7642 -7785 / > -1535 -1888 -1403 / -1696 -1495 -1610 / -2164 -2010 -2170 / 
+W|7104|800|rift|CPU|largest|finished up: +599 m at (588,206), Strato 1095 yr r 28.1 at t 0.47; -6453 -6767 -6905 / -6579 -6753 -6766 / -6362 -6527 -6333 / > -6205 -6347 -6492 / -6009 -6154 -6315 / -5790 -5946 -6126 / 
+W|7104|800|rift|CPU|largest|finished down: -1539 m at (595,135), Strato 51 yr r 31.3 at t 0.23; -3887 -3800 -4369 / -3726 -3669 -4197 / -3866 -3940 -4121 / > -4953 -5290 -5612 / -4883 -5208 -5524 / -4855 -5167 -5476 / 
+W|7104|800|rift|CPU|cone|Cinder 2130 yr at (446,6) r 3.3 cells 2.6 km h 2052 m; stands 1337 > 350 m, on ground that itself stands 77 > 84 m; share kept 1.00; ice cut 0 m into it before, 0 m under it now; deepest notch 0 > 0 m
+W|7104|800|rift|CPU|cone|Cinder 1745 yr at (671,653) r 2.5 cells 2.0 km h 788 m; stands 603 > 621 m, on ground that itself stands 299 > 272 m; share kept 1.04; ice cut 2 m into it before, 1 m under it now; deepest notch 0 > 0 m
+W|7104|800|rift|CPU|cone|Strato 1095 yr at (583,218) r 28.1 cells 22.0 km h 6826 m; stands 4306 > 4108 m, on ground that itself stands 1450 > 1451 m; share kept 1.00; ice cut 0 m into it before, 0 m under it now; deepest notch 661 > 414 m
+W|7104|800|rift|CPU|cone|Cinder 847 yr at (502,61) r 3.4 cells 2.7 km h 2116 m; stands 1692 > 1397 m, on ground that itself stands -5 > -7 m; share kept 1.00; ice cut 0 m into it before, 0 m under it now; deepest notch 100 > 72 m
+W|7104|800|rift|CPU|cone|Cinder 184 yr at (502,62) r 3.9 cells 3.0 km h 2427 m; stands 1725 > 1549 m, on ground that itself stands -6 > -6 m; share kept 1.00; ice cut 0 m into it before, 0 m under it now; deepest notch 132 > 0 m
+W|7104|800|rift|CPU|cone|Cinder 71 yr at (589,213) r 2.5 cells 2.0 km h 966 m; stands 955 > 594 m, on ground that itself stands 501 > 476 m; share kept 1.00; ice cut 0 m into it before, 0 m under it now; deepest notch 0 > 0 m
+W|7104|800|rift|CPU|cone|Strato 51 yr at (588,134) r 31.3 cells 24.5 km h 4978 m; stands 3625 > 3408 m, on ground that itself stands 1542 > 1540 m; share kept 1.00; ice cut 0 m into it before, 0 m under it now; deepest notch 470 > 319 m
+W|7104|800|rift|CPU|cone|Strato 12 yr at (446,2) r 27.0 cells 21.1 km h 4515 m; stands 4000 > 3779 m, on ground that itself stands 1991 > 1991 m; share kept 1.00; ice cut 0 m into it before, 0 m under it now; deepest notch 227 > 159 m
+W|7104|800|rift|CPU|cones|alone 2; lost 0, doubled 0, share kept p10 1.00 p50 1.04 p90 1.04; cells lowered by K8 0; at the foot: most a step grew 737 m, steps grown by over 50 m 93 (as planned: 989 m, 96)
+W|7104|800|rift|CPU|oldcones|clear of the young ones 3; the most a cell of one moved: middle 1 m, 9 of 10 under 1 m, all under 1 m
+W|7104|800|rift|CPU|kept|Cinder on land 1: share of the stamped height, p10 p50 p90: 0.90 0.90 0.90 > 0.96 0.96 0.96
+W|7104|800|rift|CPU|scoria|3 on land, all ages: share of the planned height left today p10 0.94 p50 0.99 p90 1.02
+W|7104|800|rift|CPU|icy|cells the ice cut by over 5 m: 0 (0.0000 of the land), most 4 m
+W|7104|800|rift|CPU|rivers|land cells well up the cones 9; river cells there 0 > 0; the most a cell there sank since the cones stood -105 > 0 m
+W|7104|800|rift|CPU|under|ground under the cones over the ground round them p10 -5 p50 501 p90 1542 m; cells under the sea there on cones inland 0
+W|7104|800|rift|CPU|off|rivers 11736 dry 0, on the cones 0; lake cells 3031, on the cones 0; land 269953; towns 47 wet 0, on a young cone 0; people 169166
+W|7104|800|rift|CPU|on|rivers 11736 dry 0, on the cones 0; lake cells 3031, on the cones 0; land 269953; towns 47 wet 0, on a young cone 0; people 169166
+W|7104|800|rift|CPU|moved|lake cells away from the cones gone 0, come 0; towns in the same cell 47 of 47; coast cells: land to sea 0, sea to land 0
+W|7104|800|rift|CPU|rock|cells of young lava 3959; of them covered by none 274; the lava's floor off the ground it was laid on by at most 0.00 m
+W|7201|40075|earth|CPU|count|planned 12; young 2; after the ice 1 (scoria 0, strato 1, shield 0); young, too small to be on the map 1; young, taken by the collapse 0; supervolcano 0; domes 1 > 0, maars 0 > 0
+W|7201|40075|earth|CPU|time|K7 and K8 0.0 ms on one thread's clock
+W|7201|40075|earth|CPU|world|sea 0.3462, 13434 m a unit, land 0.300 of the map, middle 959 m, highest 9335 > 9335 m
+W|7201|40075|earth|CPU|vent|off: Dome at (927.7,105.2) r 1.5 h 300 m, 124 yr
+W|7201|40075|earth|CPU|dome|gone or moved from (928,105); domes 1 stamped, 10 with no site > 0 stamped, 11 with no site; 7 by 7 cells round it as the siting saw them: #~~~###/~#~#~~#/~~#####/~~####./~~####./~####~./##~###. > #~~~~~#/~#~##~#/~~~##~#/~~####./#~####./~~###~./##~#~#.
+W|7201|40075|earth|CPU|change|on the cones: 13 land cells (0.000 of the map); p1 -285 p50 -43.5 p99 82, least -285 most 82; moved over 1 m 0.846, over 100 m 0.4615
+W|7201|40075|earth|CPU|change|beside them: 16 land cells (0.000 of the map); p1 -225 p50 -1.4 p99 41, least -225 most 41; moved over 1 m 0.938, over 100 m 0.0625
+W|7201|40075|earth|CPU|change|elsewhere: 157315 land cells (0.300 of the map); p1 -0 p50 0.0 p99 0, least -62 most 17; moved over 1 m 0.000, over 100 m 0.0000
+W|7201|40075|earth|CPU|largest|K7 up: +4 m at (928,104), Strato 124 yr r 2.0 at t 0.93; 168 138 87 / 261 136 80 / 1498 298 72 / > 168 138 87 / 172 140 80 / 169 141 72 / 
+W|7201|40075|earth|CPU|largest|K7 down: -1329 m at (927,105), Strato 124 yr r 2.0 at t 0.23; 239 261 136 / 802 1498 298 / 659 1095 252 / > 209 172 140 / 207 169 141 / 207 165 139 / 
+W|7201|40075|earth|CPU|largest|K8 up: +1329 m at (927,105), Strato 124 yr r 2.0 at t 0.23; 215 178 133 / 212 175 127 / 220 178 152 / > 245 267 133 / 807 1504 284 / 672 1109 265 / 
+W|7201|40075|earth|CPU|largest|finished up: +82 m at (926,105), Strato 124 yr r 2.0 at t 0.43; 242 252 435 / 242 725 1616 / 258 599 1223 / > 240 209 267 / 242 807 1504 / 258 672 1109 / 
+W|7201|40075|earth|CPU|largest|finished down: -285 m at (928,105), Strato 124 yr r 2.0 at t 0.65; 435 378 93 / 1616 570 262 / 1223 510 33 / > 267 133 59 / 1504 284 37 / 1109 265 74 / 
+W|7201|40075|earth|CPU|cone|Strato 124 yr at (927,105) r 2.0 cells 78.3 km h 2622 m; stands 1004 > 987 m, on ground that itself stands 17 > 30 m; share kept 1.01; ice cut 0 m into it before, 0 m under it now; deepest notch 0 > 0 m
+W|7201|40075|earth|CPU|cones|alone 1; lost 0, doubled 0, share kept p10 1.01 p50 1.01 p90 1.01; cells lowered by K8 0; at the foot: most a step grew 158 m, steps grown by over 50 m 4 (as planned: 158 m, 4)
+W|7201|40075|earth|CPU|oldcones|clear of the young ones 3; the most a cell of one moved: middle 0 m, 9 of 10 under 0 m, all under 0 m
+W|7201|40075|earth|CPU|kept|Strato on land 1: share of the stamped height, p10 p50 p90: 1.04 1.04 1.04 > 1.02 1.02 1.02
+W|7201|40075|earth|CPU|icy|cells the ice cut by over 5 m: 649 (0.0041 of the land), most 12 m
+W|7201|40075|earth|CPU|rivers|land cells well up the cones 6; river cells there 0 > 0; the most a cell there sank since the cones stood -77 > 0 m
+W|7201|40075|earth|CPU|under|ground under the cones over the ground round them p10 17 p50 17 p90 17 m; cells under the sea there on cones inland 0
+W|7201|40075|earth|CPU|off|rivers 36080 dry 0, on the cones 2; lake cells 1171, on the cones 0; land 157344; towns 47 wet 0, on a young cone 0; people 131125
+W|7201|40075|earth|CPU|on|rivers 36089 dry 0, on the cones 3; lake cells 1171, on the cones 0; land 157344; towns 47 wet 0, on a young cone 0; people 131125
+W|7201|40075|earth|CPU|moved|lake cells away from the cones gone 0, come 0; towns in the same cell 46 of 47; coast cells: land to sea 0, sea to land 0
+W|7201|40075|earth|CPU|rock|cells of young lava 7; of them covered by none 0; the lava's floor off the ground it was laid on by at most 0.00 m
+W|7201|40075|earth|CPU|seam|young cones over the date line 0; the greatest step of the laid height between two columns: over the line 0 m, elsewhere 1171 m
+W|7205|20000|volcanic|CPU|count|planned 58; young 28; after the ice 9 (scoria 0, strato 6, shield 3); young, too small to be on the map 19; young, taken by the collapse 0; supervolcano 0; domes 1 > 0, maars 0 > 0
+W|7205|20000|volcanic|CPU|time|K7 and K8 0.2 ms on one thread's clock
+W|7205|20000|volcanic|CPU|world|sea 0.5479, 19753 m a unit, land 0.050 of the map, middle 979 m, highest 9467 > 9467 m
+W|7205|20000|volcanic|CPU|vent|off: Dome at (224.6,228.6) r 1.5 h 300 m, 4253 yr
+W|7205|20000|volcanic|CPU|dome|gone or moved from (225,229); domes 1 stamped, 49 with no site > 0 stamped, 50 with no site; 7 by 7 cells round it as the siting saw them: ####~##/#~##~##/#~###~#/#~###~#/#~###~#/~~##~~#/~###~#~ > ####~##/#~##~##/#~###~#/#~###~#/#~##~##/~~##~##/~###~##
+W|7205|20000|volcanic|CPU|change|on the cones: 15 land cells (0.000 of the map); p1 -299 p50 -38.2 p99 277, least -299 most 277; moved over 1 m 1.000, over 100 m 0.5333
+W|7205|20000|volcanic|CPU|change|beside them: 17 land cells (0.000 of the map); p1 -575 p50 -0.3 p99 77, least -575 most 77; moved over 1 m 0.765, over 100 m 0.1765
+W|7205|20000|volcanic|CPU|change|elsewhere: 26253 land cells (0.050 of the map); p1 -0 p50 0.0 p99 0, least -4 most 47; moved over 1 m 0.001, over 100 m 0.0000
+W|7205|20000|volcanic|CPU|largest|K7 up: +4 m at (19,280), Strato 16 yr r 2.0 at t 0.95; -894 -2010 -2179 / -1901 -2146 -2256 / -2159 -2243 -2365 / > -1978 -2061 -2179 / -2051 -2143 -2256 / -2159 -2243 -2365 / 
+W|7205|20000|volcanic|CPU|largest|K7 down: -3107 m at (289,386), Strato 6013 yr r 2.0 at t 0.15; -3629 -2880 -2694 / -2978 145 -1057 / -2786 -1480 -1425 / > -3664 -3365 -2954 / -3316 -2962 -2499 / -2890 -2501 -1992 / 
+W|7205|20000|volcanic|CPU|largest|K8 up: +3107 m at (289,386), Strato 6013 yr r 2.0 at t 0.15; -3654 -3354 -2959 / -3305 -2976 -2531 / -2901 -2533 -2032 / > -3618 -2869 -2699 / -2967 131 -1088 / -2797 -1512 -1465 / 
+W|7205|20000|volcanic|CPU|largest|finished up: +277 m at (289,386), Strato 6013 yr r 2.0 at t 0.15; -3621 -2935 -2707 / -2967 -146 -1158 / -2775 -1562 -1444 / > -3618 -2869 -2699 / -2967 131 -1088 / -2797 -1512 -1465 / 
+W|7205|20000|volcanic|CPU|largest|finished down: -575 m at (226,229), Strato 4253 yr r 2.0 at t 1.13; 2261 1682 1533 / 818 1094 1074 / 336 791 758 / > 2219 1577 1611 / 518 518 1121 / 204 815 776 / 
+W|7205|20000|volcanic|CPU|cone|Strato 6013 yr at (289,386) r 2.0 cells 39.1 km h 4806 m; stands 2132 > 2269 m, on ground that itself stands 438 > 412 m; share kept 1.00; ice cut 0 m into it before, 0 m under it now; deepest notch 0 > 0 m
+W|7205|20000|volcanic|CPU|cone|Strato 4253 yr at (224,227) r 2.0 cells 39.1 km h 5345 m; stands 1217 > 1286 m, on ground that itself stands -637 > -625 m; share kept 1.09; ice cut 0 m into it before, 0 m under it now; deepest notch 0 > 0 m
+W|7205|20000|volcanic|CPU|cone|Shield 393 yr at (374,4) r 2.0 cells 39.1 km h 3165 m; stands 2284 > 2385 m, on ground that itself stands 72 > 63 m; share kept 1.00; ice cut 0 m into it before, 0 m under it now; deepest notch 0 > 0 m
+W|7205|20000|volcanic|CPU|cone|Shield 315 yr at (63,254) r 2.0 cells 39.1 km h 3239 m; stands 2843 > 2975 m, on ground that itself stands 35 > 39 m; share kept 1.00; ice cut 0 m into it before, 0 m under it now; deepest notch 0 > 0 m
+W|7205|20000|volcanic|CPU|cone|Strato 202 yr at (277,386) r 2.0 cells 39.1 km h 4607 m; stands 2140 > 2194 m, on ground that itself stands 34 > -18 m; share kept 1.00; ice cut 0 m into it before, 0 m under it now; deepest notch 0 > 0 m
+W|7205|20000|volcanic|CPU|cone|Strato 147 yr at (12,278) r 2.0 cells 39.1 km h 2325 m; stands 1101 > 1206 m, on ground that itself stands 14 > 9 m; share kept 1.00; ice cut 0 m into it before, 0 m under it now; deepest notch 0 > 0 m
+W|7205|20000|volcanic|CPU|cone|Shield 138 yr at (371,6) r 2.0 cells 39.1 km h 2692 m; stands 1671 > 1766 m, on ground that itself stands -189 > -188 m; share kept 1.00; ice cut 0 m into it before, 0 m under it now; deepest notch 0 > 0 m
+W|7205|20000|volcanic|CPU|cone|Strato 47 yr at (11,289) r 2.0 cells 39.1 km h 4966 m; stands 1731 > 1850 m, on ground that itself stands -47 > -49 m; share kept 1.00; ice cut 0 m into it before, 0 m under it now; deepest notch 0 > 0 m
+W|7205|20000|volcanic|CPU|cone|Strato 16 yr at (18,279) r 2.0 cells 39.1 km h 2387 m; stands 1073 > 1140 m, on ground that itself stands 77 > 81 m; share kept 1.00; ice cut 0 m into it before, 0 m under it now; deepest notch 0 > 0 m
+W|7205|20000|volcanic|CPU|cones|alone 7; lost 0, doubled 0, share kept p10 1.00 p50 1.00 p90 1.00; cells lowered by K8 0; at the foot: most a step grew 1796 m, steps grown by over 50 m 68 (as planned: 1796 m, 69)
+W|7205|20000|volcanic|CPU|ice|old cones the ice cut by over 5 m: 1; deepest notch as a share of the cone's height, middle 0.000 > 0.000
+W|7205|20000|volcanic|CPU|oldcones|clear of the young ones 3; the most a cell of one moved: middle 1 m, 9 of 10 under 1 m, all under 1 m
+W|7205|20000|volcanic|CPU|kept|Strato on land 1: share of the stamped height, p10 p50 p90: 1.06 1.06 1.06 > 1.09 1.09 1.09
+W|7205|20000|volcanic|CPU|icy|cells the ice cut by over 5 m: 502 (0.0191 of the land), most 13 m
+W|7205|20000|volcanic|CPU|rivers|land cells well up the cones 6; river cells there 0 > 0; the most a cell there sank since the cones stood -291 > 0 m
+W|7205|20000|volcanic|CPU|under|ground under the cones over the ground round them p10 -189 p50 34 p90 77 m; cells under the sea there on cones inland 0
+W|7205|20000|volcanic|CPU|off|rivers 7994 dry 0, on the cones 3; lake cells 2, on the cones 0; land 26284; towns 22 wet 0, on a young cone 0; people 55424
+W|7205|20000|volcanic|CPU|on|rivers 7992 dry 0, on the cones 4; lake cells 2, on the cones 0; land 26285; towns 22 wet 0, on a young cone 0; people 55424
+W|7205|20000|volcanic|CPU|moved|lake cells away from the cones gone 0, come 0; towns in the same cell 22 of 22; coast cells: land to sea 0, sea to land 1
+W|7205|20000|volcanic|CPU|rock|cells of young lava 46; of them covered by none 0; the lava's floor off the ground it was laid on by at most 0.00 m
+W|7205|20000|volcanic|CPU|seam|young cones over the date line 0; the greatest step of the laid height between two columns: over the line 0 m, elsewhere 2769 m

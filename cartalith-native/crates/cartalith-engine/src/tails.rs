@@ -154,7 +154,8 @@ pub(crate) fn tail_reference(
 /// 11 and 22), with `WorldParams::causal_tail`: each process before the ones that act on its result, the river carve the last to
 /// move the land, the climate closed on the finished land. `stage_graph.txt` gives the reason of every place, line by line.
 ///
-/// Reads and writes as [`tail_reference`]. One order for every world: nothing here runs at another place because the rock
+/// Reads and writes as [`tail_reference`]. The volcanoes younger than the ice are lifted off first and laid down after the last erosion pass
+/// (K7, K8), with `volc.young_after_ice`. One order for every world: nothing here runs at another place because the rock
 /// processes, the ice or the carve is off, and both refreshes always run. What is still older than it could be, by design:
 /// the trace, the water sites and the coastal pass read the climate of the land before the ice (`climate_on_eroded`), because a second weather run
 /// just for them is not worth its time (`CAUSAL_ORDER_DESIGN.md` §4.5).
@@ -167,6 +168,8 @@ pub(crate) fn tail_causal(
 ) {
     // The progress marks stand outside the gate: a world without a carve passes them just the same.
     crate::progress::advance(crate::progress::EROSION);
+    // The volcanoes younger than the ice had not erupted yet (C-7): off the land until it has gone.
+    let young = late::young_cones_off(p, s.world_top, s.young_ground, s.volcanic_field, st.volcanoes.as_ref(), &mut st.geology, &mut st.field);
     // The long past: rivers and slopes wear the land under the first climate.
     if p.carve_rivers {
         carve::light_block(p, s, st);
@@ -226,7 +229,8 @@ pub(crate) fn tail_causal(
     );
     passes::tidal_flats(p, s.sea_level, &mut st.field);
     passes::erode_finish_clamp(p, s.world_top, &mut st.field);
-    // The repairs and the young volcano forms, on ground no erosion will touch again but the rivers.
+    // The young volcanoes and their forms, and the repairs, on ground no erosion will touch again but the rivers.
+    late::young_cones_on(p, s.world_top, young, st.volcanoes.as_ref(), &mut st.geology, &mut st.field);
     late::edifice_pit_fill(p, s.volcanic_field, &mut st.field);
     let open_sea = late::open_sea(p, s.sea_level, &st.field);
     late::late_belt_breach(p, s.sea_level, s.causal_sea, orogen_belt, s.volcanic_field, open_sea.as_deref(), Causal(true), &mut st.field);

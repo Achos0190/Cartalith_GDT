@@ -1,0 +1,123 @@
+
+running 1 test
+DOMESITE|7105 false 0
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 346.9,478.5|summit
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 349.9,474.1|summit
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 355.1,473.2|sea
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 359.5,476.2|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 360.5,481.5|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 357.4,485.8|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 352.2,486.8|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 347.8,483.8|sea at centre
+DOMESITE|342.3,470.8|r 20.15 yr 47|site 335.3,478.4|taken
+DOMESITE|7105 true 0
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 346.9,478.5|sea
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 349.9,474.1|summit
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 355.1,473.2|sea
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 359.5,476.2|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 360.5,481.5|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 357.4,485.8|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 352.2,486.8|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 347.8,483.8|sea at centre
+DOMESITE|342.3,470.8|r 20.15 yr 47|site 335.3,478.4|taken
+DOMESITE|7105 true 0
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 346.9,478.5|sea
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 349.9,474.1|summit
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 355.1,473.2|sea
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 359.5,476.2|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 360.5,481.5|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 357.4,485.8|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 352.2,486.8|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 347.8,483.8|sea at centre
+DOMESITE|342.3,470.8|r 20.15 yr 47|site 335.3,478.4|taken
+V|7105|earth|same|sea level true, marks true, impact true; twice on: field true, rivers true, rain true, table true
+DOMESITE|7105 false 8
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 346.9,478.5|sea
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 349.9,474.1|summit
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 355.1,473.2|sea
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 359.5,476.2|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 360.5,481.5|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 357.4,485.8|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 352.2,486.8|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 347.8,483.8|sea at centre
+DOMESITE|342.3,470.8|r 20.15 yr 47|site 335.3,478.4|taken
+DOMESITE|7105 true 1
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 346.9,478.5|sea
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 349.9,474.1|summit
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 355.1,473.2|sea
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 359.5,476.2|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 360.5,481.5|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 357.4,485.8|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 352.2,486.8|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 347.8,483.8|sea at centre
+DOMESITE|342.3,470.8|r 20.15 yr 47|site 335.3,478.4|taken
+DOMESITE|7105 true 16
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 346.9,478.5|sea
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 349.9,474.1|summit
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 355.1,473.2|sea
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 359.5,476.2|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 360.5,481.5|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 357.4,485.8|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 352.2,486.8|sea at centre
+DOMESITE|353.7,480.0|r 12.84 yr 17221|site 347.8,483.8|sea at centre
+DOMESITE|342.3,470.8|r 20.15 yr 47|site 335.3,478.4|taken
+V|7105|earth|count|0.78 km a cell, sea 0.6199, 23247 m a unit; stamped 12, young 5, held back 5 (same set and order true), supervolcano false; domes 1 > 1, maars 0 > 0
+V|7105|earth|largest|lift off, on cones: +24 m at (346,453), neighbours moved +6..+19; Strato 47yr r20.2 t0.90; 2912 2874 2845 / 2959 2921 2893 / 3021 2981 2947 > 2927 2889 2856 / 2978 2944 2912 / 3027 2997 2963
+V|7105|earth|largest|lift off, on cones: -4101 m at (343,471), neighbours moved -4051..-3427; Strato 47yr r20.2 t0.04; 7197 6955 6372 / 6709 6890 6197 / 6580 6274 5669 > 3146 3014 2854 / 2961 2789 2588 / 2714 2492 2243
+V|7105|earth|largest|late stamp, on cones: +3605 m at (343,471), neighbours moved +3000..+3492; Strato 47yr r20.2 t0.04; 3133 2991 2817 / 2928 2745 2535 / 2662 2433 2184 > 6625 6382 5817 / 6139 6350 5700 / 6049 5806 5279
+V|7105|earth|largest|finished, elsewhere: +117 m at (370,156), neighbours moved +0..+0; ; 392 525 693 / 588 525 709 / 733 714 735 > 392 525 693 / 588 641 710 / 733 714 735
+V|7105|earth|largest|finished, elsewhere: -74 m at (309,470), neighbours moved -0..-0; ; 2741 2899 3069 / 2786 2859 3018 / 2862 2885 3011 > 2741 2899 3068 / 2786 2786 3018 / 2862 2885 3010
+V|7105|earth|largest|finished, beside: +204 m at (690,112), neighbours moved -196..+111; Cinder 85yr r2.5 t1.42; 1231 1248 654 / 1087 543 -192 / 479 -192 -234 > 1260 1252 595 / 1197 747 -185 / 283 -193 -235
+V|7105|earth|largest|finished, beside: -468 m at (333,489), neighbours moved -42..+530; Strato 47yr r20.2 t1.01; 96 1 -1320 / 1 -1107 -2932 / -1980 -3267 -3911 > 54 1 -790 / 1 -1574 -2892 / -1960 -3240 -3918
+V|7105|earth|largest|finished, on cones: +590 m at (358,471), neighbours moved -1047..+133; Strato 47yr r20.2 t0.78; 1 1 -1429 / 1 -2003 -3528 / -1123 -3292 -4250 > 134 1 -2217 / 1 -1413 -3492 / -2169 -3392 -4182
+V|7105|earth|largest|finished, on cones: -1332 m at (347,477), neighbours moved -1314..-529; Strato 47yr r20.2 t0.39; 2227 2096 2023 / 1871 1840 1786 / 1559 1414 1440 > 1699 1221 709 / 969 508 679 / 280 437 605
+V|7105|earth|single|elsewhere: spikes over 50/200 m 8/1 > 8/1; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 3660/551 > 3660/551
+V|7105|earth|worst|new step, elsewhere: 209 > 283 m at (309,470); ; 2741 2899 3069 / 2786 2859 3018 / 2862 2885 3011 > 2741 2899 3068 / 2786 2786 3018 / 2862 2885 3010
+V|7105|earth|single|beside: spikes over 50/200 m 0/0 > 0/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 188/19 > 188/18
+V|7105|earth|worst|new step, beside: 1014 > 1238 m at (689,113); Cinder 85yr r2.5 t1.05; 1493 1087 543 / 1206 479 -192 / 501 -200 -240 > 1521 1197 747 / 1205 283 -193 / 351 -205 -238
+V|7105|earth|single|on cones: spikes over 50/200 m 1/1 > 2/1; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 407/35 > 370/36
+V|7105|earth|worst|new spike, on cones: 0 > 111 m at (351,476); Strato 47yr r20.2 t0.50; 1898 1682 1551 / 1790 1769 589 / 1252 122 -785 > 874 934 919 / 933 1045 113 / 665 1 -1247
+V|7105|earth|worst|new step, on cones: 373 > 1171 m at (348,476); Strato 47yr r20.2 t0.38; 2396 2208 2017 / 2096 2023 1884 / 1840 1786 1712 > 1880 1347 799 / 1221 709 839 / 508 679 822
+V|7105|earth|hold|off: lifted 1762 (on cones 54), over 10 m 1313, over 100 m 774, over 1 000 m 55; most 2748 m at (353,480): -4321 -5414 -6005 / -5554 -6114 -6240 / -6016 -6619 -6536 > finished -2667 -2895 -3370 / -3467 -3366 -3996 / -4294 -4121 -4253
+V|7105|earth|hold|on: lifted 1774 (on cones 65), over 10 m 1325, over 100 m 784, over 1 000 m 57; most 2501 m at (353,480): -3984 -5111 -5781 / -5237 -5866 -6058 / -5760 -6417 -6378 > finished -2667 -2895 -3370 / -3467 -3366 -3996 / -4294 -4121 -4253
+V|7105|earth|holdwhy|k7 in -629, k7 out -650, k8 in -895, k8 out -884, pits -883, breach -883, kinds -883, hold in -883, hold out -535
+V|7105|earth|cone|Cinder 1593yr (694.3,121.6) r 3.5 = 2.8 km, h 2189 m, touching 0; laid 714 of 723 m planned at the top (0.99); finished over its ring 724 > 706 m; lowered cells 0; foot step grew at most 781 m (-7812 beside -8763)
+V|7105|earth|cone|Cinder 258yr (464.4,343.8) r 2.5 = 2.0 km, h 490 m, touching 0; laid 166 of 166 m planned at the top (1.00); finished over its ring 292 > 252 m; lowered cells 0; foot step grew at most 203 m (-57 beside -2338)
+V|7105|earth|cone|Cinder 85yr (686.5,112.3) r 2.5 = 2.0 km, h 1129 m, touching 0; laid 514 of 514 m planned at the top (1.00); finished over its ring 613 > 657 m; lowered cells 0; foot step grew at most 415 m (1847 beside 1430)
+V|7105|earth|cone|Cinder 76yr (500.7,314.0) r 2.5 = 2.0 km, h 497 m, touching 0; laid 175 of 175 m planned at the top (1.00); finished over its ring 82 > 82 m; lowered cells 0; foot step grew at most 210 m (-8062 beside -8426)
+V|7105|earth|cone|Strato 47yr (342.3,470.8) r 20.2 = 15.7 km, h 4548 m, touching 0; laid 1926 of 2316 m planned at the top (0.83); finished over its ring 5934 > 5570 m; lowered cells 0; foot step grew at most 51 m (-7551 beside -7702)
+V|7105|earth|rock|young lava on 759 cells, of them bare 187; floor off by at most 0.00 m; soil on it at most 0.0000
+V|7105|earth|water|off: river cells 7414 (on cones 35), dry 0, climbing over 1 m 4 (over 50 m 0, most 6); lake cells 942
+V|7105|earth|water|on: river cells 7433 (on cones 30), dry 0, climbing over 1 m 4 (over 50 m 0, most 6); lake cells 943
+V|7105|earth|coast|land to sea 0 (elsewhere 0), sea to land 0 (elsewhere 0); land 203741
+V|7105|earth|towns|off: 43, in water 0, people 156616; slope of all p50 1.2 p90 5.8 most 9.4 deg
+V|7105|earth|towns|on: 45, in water 0, people 152648; slope of all p50 1.3 p90 6.5 most 13.2 deg
+V|7105|earth|conetown|on: (338,456) pop 115 height 3063 m slope 6.9 deg; Strato 47yr vent 12.1 km off (t 0.77); the cell 3089 > 3063 m
+V|7105|earth|height|a metre drawn is 2.37 m on the map; tallest Strato 4548 m (drawn 1921), r 15.7 km, its foot -1026 m, summit today 7180 m; volcanoes within its disc 1
+V|7105|earth|scoria|0.1 to 1 Ma, alone on land 1: height to width as stamped 0.19, finished off 0.23, on 0.23 (middles)
+V|7105|earth|ice|off, most cut 4 m, on young cones 4 m
+V|7105|earth|k7error|top of the world 11486 m; planned cells within a tenth of it 0
+V|7105|earth|k7error|planned under half the top: 1331 cells, ground off by p1 0 p10 0 p50 0 p90 0 p99 0 m
+V|7105|earth|k7error|half to nine tenths: 37 cells, ground off by p1 0 p10 0 p50 0 p90 0 p99 0 m
+V|7105|earth|copy|k7 out against never stamped, elsewhere: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (138,654)  352 93 -423 / 221 59 -804 / 221 59 -804 > 352 93 -423 / 221 59 -804 / 221 59 -804
+V|7105|earth|copy|k7 out against never stamped, beside: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (325,494) Strato 47yr r20.2 t1.44 136 70 24 / 47 20 -1053 / -211 -1572 -2789 > 136 70 24 / 47 20 -1053 / -211 -1572 -2789
+V|7105|earth|copy|k7 out against never stamped, on cones: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (341,471) Strato 47yr r20.2 t0.06 3346 3255 3146 / 3225 3105 2961 / 3053 2901 2714 > 3346 3255 3146 / 3225 3105 2961 / 3053 2901 2714
+V|7105|earth|copy|k8 in against never stamped, elsewhere: p1 -0 p10 -0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -10 m at (130,526)  -21 -33 -9 / -46 184 107 / -57 43 442 > -28 -37 -12 / -50 174 100 / -58 37 435
+V|7105|earth|copy|k8 in against never stamped, beside: p1 -1 p10 -0.5 p50 -0.02 p90 1.6 p99 5 m, moved over 10 m 0.0000, over 100 m 0.0000; most +6 m at (319,468) Strato 47yr r20.2 t1.16 3051 3030 3012 / 3193 3191 3146 / 3299 3347 3286 > 3056 3036 3014 / 3198 3197 3148 / 3303 3351 3290
+V|7105|earth|copy|k8 in against never stamped, on cones: p1 -1 p10 -0.3 p50 -0.07 p90 -0.0 p99 2 m, moved over 10 m 0.0000, over 100 m 0.0000; most +3 m at (323,469) Strato 47yr r20.2 t0.96 3182 3288 3409 / 3300 3334 3451 / 3397 3414 3512 > 3186 3291 3411 / 3300 3337 3453 / 3396 3417 3514
+V|7105|earth|copy|k8 in against clean first climate, elsewhere: p1 -0 p10 -0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -10 m at (130,526)  -21 -33 -9 / -46 184 107 / -57 43 442 > -28 -37 -12 / -50 174 100 / -58 37 435
+V|7105|earth|copy|k8 in against clean first climate, beside: p1 -1 p10 -0.5 p50 -0.02 p90 1.6 p99 5 m, moved over 10 m 0.0000, over 100 m 0.0000; most +6 m at (319,468) Strato 47yr r20.2 t1.16 3051 3030 3012 / 3193 3191 3146 / 3299 3347 3286 > 3056 3036 3014 / 3198 3197 3148 / 3303 3351 3290
+V|7105|earth|copy|k8 in against clean first climate, on cones: p1 -1 p10 -0.3 p50 -0.07 p90 -0.0 p99 2 m, moved over 10 m 0.0000, over 100 m 0.0000; most +3 m at (323,469) Strato 47yr r20.2 t0.96 3182 3288 3409 / 3300 3334 3451 / 3397 3414 3512 > 3186 3291 3411 / 3300 3337 3453 / 3396 3417 3514
+V|7105|earth|copy|finished against clean first climate, elsewhere: p1 -0 p10 -0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -12 m at (260,496)  1897 1925 1925 / 1880 1892 1977 / 1876 1953 2085 > 1898 1925 1925 / 1879 1879 1978 / 1876 1953 2086
+V|7105|earth|copy|finished against clean first climate, beside: p1 -1 p10 -0.4 p50 -0.01 p90 1.6 p99 5 m, moved over 10 m 0.0020, over 100 m 0.0000; most +36 m at (327,454) Strato 47yr r20.2 t1.13 2322 2358 2408 / 2428 2358 2427 / 2549 2477 2469 > 2322 2358 2408 / 2427 2394 2394 / 2549 2476 2469
+V|7105|earth|copy|finished against clean first climate, on cones: p1 -1 p10 -0.3 p50 -0.05 p90 0.0 p99 2 m, moved over 10 m 0.0010, over 100 m 0.0000; most -38 m at (327,461) Strato 47yr r20.2 t0.90 2890 2779 2716 / 2940 2825 2787 / 2996 2894 2881 > 2890 2778 2716 / 2941 2787 2787 / 2997 2894 2879
+V|7105|earth|copy|finished against laid on the true ground, elsewhere: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (533,358)  32 -12 18 / 72 30 54 / 105 95 92 > 32 -12 18 / 72 30 54 / 105 95 92
+V|7105|earth|copy|finished against laid on the true ground, beside: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most +0 m at (325,494) Strato 47yr r20.2 t1.44 51 1 1 / 1 1 -1646 / -287 -2140 -3134 > 51 1 1 / 1 1 -1646 / -287 -2140 -3134
+V|7105|earth|copy|finished against laid on the true ground, on cones: p1 0 p10 0.0 p50 0.00 p90 0.0 p99 0 m, moved over 10 m 0.0000, over 100 m 0.0000; most -0 m at (330,474) Strato 47yr r20.2 t0.63 3638 3678 3730 / 3638 3638 3640 / 3705 3669 3640 > 3638 3678 3730 / 3638 3638 3640 / 3705 3669 3640
+V|7105|earth|rain|first rain with less without the cones, elsewhere: p1 -0.075 p50 0.000 p99 0.008 of a mean 0.395
+V|7105|earth|rain|first rain with less without the cones, beside: p1 -0.387 p50 -0.000 p99 0.072 of a mean 0.859
+V|7105|earth|rain|first rain with less without the cones, on cones: p1 -0.241 p50 -0.000 p99 0.039 of a mean 0.938
+test c7v::c7v ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1710 filtered out; finished in 48.42s
+

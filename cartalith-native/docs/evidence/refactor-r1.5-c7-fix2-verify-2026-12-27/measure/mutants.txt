@@ -1,0 +1,15 @@
+control: green
+killed      own: a dip at the foot laid as a hump [young_cones.rs] by young_cones::tests::a_cone_on_level_ground_is_the_cone_that_was_planned, young_cones::tests::a_cone_lies_as_thick_as_it_was_planned_on_any_ground, young_cones::tests::a_cone_makes_no_cliff
+killed      own: the outer tenth of the disc left out [young_cones.rs] by young_cones::tests::what_is_lifted_off_is_what_was_stamped
+killed      own: a cone is no thicker than the ground is high [young_cones.rs] by young_cones::tests::a_cone_lies_as_thick_as_it_was_planned_on_any_ground, young_cones::tests::a_cone_makes_no_cliff
+killed      own: gorges get a tenth less [young_cones.rs] by young_cones::tests::a_cone_lies_as_thick_as_it_was_planned_on_any_ground, young_cones::tests::a_cone_makes_no_cliff
+killed      own: lifted off a hundredth short [young_cones.rs] by young_cones::tests::what_is_lifted_off_is_what_was_stamped
+killed      own: the oldest that waits never laid [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+killed      own: K8 told the ground after the cone [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+killed      own: K8 laid under a top of 1 [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+killed      own: K7 and the lava only where the land drops [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+SURVIVED    own: marks without the date line [young_cones.rs] by 
+killed      own: K10 forgets the calderas, by every test [relief.rs] by stages::relief::tests::the_ground_under_the_young_volcanoes_is_the_ground
+killed      own: the ceiling undone a little early [orogen.rs] by young_cones::tests::a_cone_on_level_ground_is_the_cone_that_was_planned, young_cones::tests::a_cone_makes_no_cliff
+killed      check 2, survivor: the last claim, not the largest [young_cones.rs] by young_cones::tests::what_is_lifted_off_is_what_was_stamped
+killed      check 2, survivor: K7 takes off only what is laid higher [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left

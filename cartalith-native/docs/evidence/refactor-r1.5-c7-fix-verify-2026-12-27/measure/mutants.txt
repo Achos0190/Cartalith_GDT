@@ -1,0 +1,13 @@
+control: green
+SURVIVED    own: the ground goes on over the north and south edge [young_cones.rs] by 
+killed      own: a region goes round in the valleys [young_cones.rs] by young_cones::tests::the_window_is_wide_enough
+killed      own: the fill a tenth less [young_cones.rs] by young_cones::tests::at_its_edge_a_cone_is_the_ground, young_cones::tests::a_narrow_valley_is_buried_and_a_wide_one_is_not
+killed      own: the disc told the column, not its place past the date line [young_cones.rs] by young_cones::tests::what_is_lifted_off_is_what_was_stamped
+SURVIVED    own: the last claim, not the largest [young_cones.rs] by 
+killed      own: a cone of 1 000 years is the youngest that waits [young_cones.rs] by young_cones::tests::the_young_wait_oldest_first_and_what_collapsed_does_not, young_cones::tests::what_is_lifted_off_is_what_was_stamped
+killed      own: K10 without the early sea level [relief.rs] by stages::relief::tests::the_ground_under_the_young_volcanoes_is_the_ground
+killed      own: the ground only where it lies lower [relief.rs] by stages::relief::tests::the_ground_under_the_young_volcanoes_is_the_ground
+killed      own: the collapse by a table without the young ones [relief.rs] by young_cones::no_young_cone_stands_in_the_supervolcanos_caldera
+killed      own: the ground not levelled [relief.rs] by stages::relief::tests::the_ground_under_the_young_volcanoes_is_the_ground
+killed      own: K8 forgets the rock under the lava [late.rs] by stages::late::tests::a_young_cones_lava_lies_on_the_ground_the_ice_left
+SURVIVED    own: K7 takes off only what is laid higher [late.rs] by 

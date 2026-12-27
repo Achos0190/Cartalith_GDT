@@ -130,6 +130,8 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
     (p.tect.belt_sheets, p.tect.belt_rock) = (false, false);
     // C-4's pin (2026-12-26), for the same reason: `params::defaults` has the country's wear by its rock on, and only `+rr` may carry it.
     p.relief_reads_rock = false;
+    // C-7's (2026-12-27): no arm lays the young volcanoes after the ice, so the belts are measured on the land they were measured on.
+    p.volc.young_after_ice = false;
     // CB-3b's ablation (`causal-belts-cb3b-2026-12-15/README.md` section 2): `+nil` turns Ruling IL's keep share off
     // (`hypsometry_il`, and with it Ruling KI's bound, which bounds that share's lift); `+ma` keeps the map's own unit
     // anchor under the causal switch (the peak resolved as with `tect.belt_causal` off), so the planet anchor's share of

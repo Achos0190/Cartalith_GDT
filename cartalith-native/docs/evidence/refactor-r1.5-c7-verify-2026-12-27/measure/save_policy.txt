@@ -1,0 +1,7 @@
+test every_fix_switch_is_on_whatever_a_save_says ... ok
+test c7v_a_saved_world_is_made_again ... ok
+test an_old_save_regenerates_with_the_fixes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 59.15s
+seed 9102: saved, read, made again: equal; without the key and with an explicit off: the new land; the switch moves this world: true
+seed 9110: saved, read, made again: equal; without the key and with an explicit off: the new land; the switch moves this world: true
+seed 9301: saved, read, made again: equal; without the key and with an explicit off: the new land; the switch moves this world: true

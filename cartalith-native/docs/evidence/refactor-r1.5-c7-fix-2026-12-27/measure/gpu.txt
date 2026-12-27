@@ -1,0 +1,193 @@
+V|7101|earth|same|sea level true, marks true, impact true
+V|7101|earth|count|0.29 km a cell, sea 0.6730, 27232 m a unit; stamped 11, young 5, held back 5 (same set and order true), supervolcano false; domes 4 > 4, maars 0 > 0
+V|7101|earth|largest|lift off, on cones: +40 m at (34,524), neighbours moved +23..+39; Strato 228yr r62.6 t0.90; -12300 -12341 -12344 / -12391 -12423 -12434 / -12469 -12488 -12502 > -12263 -12307 -12321 / -12352 -12383 -12402 / -12430 -12450 -12468
+V|7101|earth|largest|lift off, on cones: -6133 m at (27,468), neighbours moved -6106..-5622; Strato 228yr r62.6 t0.03; 6356 6531 6081 / 6253 6451 5897 / 6097 6278 6177 > 495 426 371 / 375 318 274 / 281 236 201
+V|7101|earth|largest|late stamp, on cones: +6183 m at (29,470), neighbours moved +5728..+6021; Strato 228yr r62.6 t0.04; 244 215 186 / 187 29 60 / 141 -260 -413 > 6220 5943 6139 / 6202 6213 6082 / 5919 5558 5368
+V|7101|earth|largest|finished, elsewhere: +169 m at (507,27), neighbours moved +0..+160; ; 351 142 50 / 350 134 40 / 347 151 42 > 351 302 159 / 350 303 133 / 347 299 142
+V|7101|earth|largest|finished, elsewhere: -159 m at (202,66), neighbours moved -140..-28; ; 189 119 45 / 301 244 188 / 371 326 272 > 99 42 17 / 165 85 49 / 333 249 175
+V|7101|earth|largest|finished, beside: +266 m at (931,211), neighbours moved -0..+253; Strato 37yr r78.6 t1.48; 3974 3911 4001 / 4409 4272 4330 / 4908 4839 4783 > 4158 4045 4254 / 4611 4537 4498 / 4908 4839 4783
+V|7101|earth|largest|finished, beside: -293 m at (939,234), neighbours moved -284..+109; Strato 37yr r78.6 t1.50, Cinder 28yr r7.7 t1.11; 3225 3120 2847 / 2610 2929 2041 / 1630 1040 1223 > 3229 3086 2935 / 2588 2636 2150 / 1671 1062 938
+V|7101|earth|largest|finished, on cones: +1935 m at (41,467), neighbours moved +159..+824; Strato 228yr r62.6 t0.19; 3626 2706 2180 / 3554 1134 744 / 2323 607 354 > 3999 3406 2362 / 3751 3069 1124 / 2555 1431 513
+V|7101|earth|largest|finished, on cones: -1325 m at (933,236), neighbours moved -261..+414; Strato 37yr r78.6 t1.42, Cinder 28yr r7.7 t0.53; 3934 3428 2721 / 3267 2861 1269 / 1727 1085 373 > 4026 3296 2793 / 3681 1537 1007 / 1926 845 478
+V|7101|earth|single|elsewhere: spikes over 50/200 m 18/4 > 18/4; pits over 50/200 m 4/0 > 4/0; steps over 500/2000 m 2709/232 > 2709/232
+V|7101|earth|worst|new step, elsewhere: 107 > 244 m at (200,67); ; 375 340 301 / 442 409 371 / 501 468 430 > 375 276 165 / 442 409 333 / 501 468 430
+V|7101|earth|single|beside: spikes over 50/200 m 2/0 > 2/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 1151/123 > 1139/122
+V|7101|earth|worst|new step, beside: 628 > 863 m at (929,210); Strato 37yr r78.6 t1.46; 4495 4052 3859 / 4727 4487 3974 / 4821 4925 4409 > 4494 4167 3859 / 4727 4722 4158 / 4821 4925 4611
+V|7101|earth|single|on cones: spikes over 50/200 m 3/0 > 3/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 1135/176 > 1129/200
+V|7101|earth|worst|new spike, on cones: 0 > 47 m at (28,466); Strato 228yr r62.6 t0.03; 6576 6622 6601 / 6548 6609 6438 / 6522 6135 5980 > 6578 6625 6610 / 6584 6671 6511 / 6573 6123 5968
+V|7101|earth|worst|new step, on cones: 1073 > 2490 m at (932,235); Strato 37yr r78.6 t1.41, Cinder 28yr r7.7 t0.35; 4285 4199 3859 / 4130 3934 3428 / 3682 3267 2861 > 4216 4119 4084 / 4228 4026 3296 / 3749 3681 1537
+V|7101|earth|hold|off: lifted 1931 (on cones 213), over 10 m 1830, over 100 m 1382, over 1 000 m 623; most 5629 m at (521,317): -4340 -4123 -4080 / -6135 -6016 -5947 / -7262 -7190 -7143 > finished -267 -265 -264 / -551 -388 -341 / -1967 -1853 -1826
+V|7101|earth|hold|on: lifted 1918 (on cones 202), over 10 m 1825, over 100 m 1373, over 1 000 m 622; most 5629 m at (521,317): -4340 -4123 -4080 / -6135 -6016 -5947 / -7262 -7190 -7143 > finished -267 -265 -264 / -551 -388 -341 / -1967 -1853 -1826
+V|7101|earth|holdwhy|k7 in -4307, k7 out -4352, k8 in -4448, k8 out -4402, pits -4402, breach -4402, kinds -4402, hold in -4402, hold out -3117
+V|7101|earth|cone|Cinder 8448yr (282.0,371.4) r 3.2 = 0.9 km, h 751 m, touching 1; laid 309 of 309 m planned at the top (1.00); finished over its ring 772 > 772 m; lowered cells 0; foot step grew at most 283 m (-5291 beside -6033)
+V|7101|earth|cone|Cinder 5638yr (281.2,365.2) r 5.3 = 1.6 km, h 1242 m, touching 1; laid 502 of 484 m planned at the top (1.04); finished over its ring 1382 > 1382 m; lowered cells 0; foot step grew at most 261 m (-4864 beside -5528)
+V|7101|earth|cone|Strato 228yr (29.0,467.7) r 62.6 = 18.3 km, h 6687 m, touching 0; laid 3486 of 3435 m planned at the top (1.01); finished over its ring 8123 > 8172 m; lowered cells 0; foot step grew at most 16 m (-12019 beside -12068)
+V|7101|earth|cone|Strato 37yr (822.7,252.9) r 78.6 = 23.0 km, h 3510 m, touching 0; laid 1926 of 1793 m planned at the top (1.07); finished over its ring 5030 > 5169 m; lowered cells 0; foot step grew at most 7 m (944 beside 810)
+V|7101|earth|cone|Cinder 28yr (930.6,232.7) r 7.7 = 2.3 km, h 1792 m, touching 0; laid 706 of 693 m planned at the top (1.02); finished over its ring 1483 > 1482 m; lowered cells 0; foot step grew at most 355 m (1226 beside -583)
+V|7101|earth|plate|off: cells at 1 m 97 (of them over 100 m with the switch off 0), largest 31 cells = 2.7 km2
+V|7101|earth|plate|on: cells at 1 m 86 (of them over 100 m with the switch off 2), largest 15 cells = 1.3 km2
+V|7101|earth|summit|Cinder 8448yr (282,371) r 3.2 h 751 m: planned -5543, today -2945, ground before it -5976, laid -5579, finished -2945 m
+V|7101|earth|summit|Cinder 5638yr (281,365) r 5.3 h 1242 m: planned -3987, today -1606, ground before it -4638, laid -3980, finished -1606 m
+V|7101|earth|summit|Strato 228yr (29,468) r 62.6 h 6687 m: planned 6800, today 6838, ground before it 2509, laid 6800, finished 6800 m
+V|7101|earth|summit|Strato 37yr (823,253) r 78.6 h 3510 m: planned 5480, today 5503, ground before it 3495, laid 5486, finished 5486 m
+V|7101|earth|summit|Cinder 28yr (931,233) r 7.7 h 1792 m: planned 7204, today 7045, ground before it 6149, laid 7132, finished 7132 m
+V|7101|earth|summits|planned over 100 m: 3; at or under 1 m now 0; finished over planned: least 0.99 p10 0.99 p50 1.00 most 1.00; under 0.5: 0
+V|7101|earth|valley|Strato r 63 h 6687 m (29,468): the deepest twentieth of its flank lies in a valley 351 m deep on the ground, 144 m on the cone, today 264 m
+V|7101|earth|valley|Strato r 79 h 3510 m (823,253): the deepest twentieth of its flank lies in a valley 464 m deep on the ground, 300 m on the cone, today 478 m
+V|7101|earth|rock|young lava on 18736 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+V|7101|earth|water|off: river cells 8512 (on cones 742), dry 0, climbing over 1 m 99 (over 50 m 2, most 68); lake cells 2923
+V|7101|earth|climb|off: over 50 m 2: out of a hollow 0 on cones, 0 elsewhere; cut 1 on cones, 1 elsewhere
+V|7101|earth|climbs|off: +68 m at (24,438), cut; Strato 228yr r62.6 t0.48; ground before the cone 907/921, before the rivers 2218/2216, dry
+V|7101|earth|water|on: river cells 8592 (on cones 802), dry 0, climbing over 1 m 100 (over 50 m 2, most 66); lake cells 2924
+V|7101|earth|climb|on: over 50 m 2: out of a hollow 0 on cones, 0 elsewhere; cut 1 on cones, 1 elsewhere
+V|7101|earth|climbs|on: +66 m at (24,438), cut; Strato 228yr r62.6 t0.48; ground before the cone 907/921, before the rivers 2303/2287, dry
+V|7101|earth|coast|land to sea 0 (elsewhere 0), sea to land 2 (elsewhere 0); land 202818
+V|7101|earth|ms|[0.2576, 35.1008, 0.62090003, 9.5976] (K9, K10, K7, K8)
+V|7101|earth|ice|off, most cut 18 m, on young cones 18 m
+V|9104|volcanic|same|sea level true, marks true, impact true
+V|9104|volcanic|count|0.59 km a cell, sea 0.7293, 33161 m a unit; stamped 55, young 23, held back 23 (same set and order true), supervolcano false; domes 4 > 4, maars 0 > 0
+V|9104|volcanic|largest|lift off, on cones: +43 m at (449,401), neighbours moved +34..+42; Strato 710yr r50.4 t0.92; -14802 -14756 -14757 / -14830 -14772 -14740 / -14833 -14764 -14716 > -14763 -14714 -14721 / -14791 -14729 -14706 / -14798 -14725 -14682
+V|9104|volcanic|largest|lift off, on cones: -9305 m at (492,399), neighbours moved -9261..-7658; Strato 710yr r50.4 t0.14, Cinder 171yr r6.5 t0.43, Cinder 97yr r5.0 t0.74, Cinder 12yr r4.5 t0.51; -1666 231 857 / -376 832 1428 / 89 817 1681 > -9323 -8792 -7694 / -9196 -8473 -7545 / -9021 -8444 -7522
+V|9104|volcanic|largest|late stamp, on cones: +9599 m at (494,407), neighbours moved +8405..+9517; Strato 710yr r50.4 t0.04, Cinder 97yr r5.0 t1.12; -4302 -2789 -450 / -4892 -3591 -1132 / -5467 -3657 -1086 > 4175 5990 7955 / 3951 6008 8385 / 3645 5609 8051
+V|9104|volcanic|largest|finished, elsewhere: +164 m at (489,482), neighbours moved -53..+95; ; -10574 -10633 -10387 / -11383 -11535 -11144 / -12028 -12079 -11832 > -10572 -10558 -10439 / -11363 -11371 -11145 / -11933 -12080 -11763
+V|9104|volcanic|largest|finished, elsewhere: -117 m at (171,43), neighbours moved -115..+95; ; -14191 -13674 -13330 / -14372 -14036 -13742 / -14764 -14299 -14130 > -14156 -13635 -13445 / -14278 -14153 -13742 / -14765 -14298 -14166
+V|9104|volcanic|largest|finished, beside: +216 m at (491,481), neighbours moved -53..+152; Strato 710yr r50.4 t1.50; -9881 -9472 -8967 / -10387 -10297 -9669 / -11144 -10881 -10270 > -9878 -9472 -8967 / -10439 -10081 -9664 / -11145 -10728 -10243
+V|9104|volcanic|largest|finished, beside: -214 m at (172,39), neighbours moved -142..+106; Cinder 19yr r2.9 t1.07; -12695 -12199 -11757 / -12990 -12230 -11963 / -13331 -12806 -12079 > -12637 -12136 -11899 / -13007 -12444 -12061 / -13331 -12845 -11973
+V|9104|volcanic|largest|finished, on cones: +3110 m at (497,409), neighbours moved +2304..+3055; Strato 710yr r50.4 t0.08; 6722 7666 8523 / 6740 7501 8321 / 6817 7653 8473 > 9634 10721 10950 / 9386 10611 10881 / 9122 10484 10796
+V|9104|volcanic|largest|finished, on cones: -1128 m at (513,419), neighbours moved -275..+879; Strato 710yr r50.4 t0.45; 3649 3102 1869 / 2913 2810 1220 / 2414 804 -449 > 3374 3079 2033 / 3374 1682 1485 / 2944 1682 -410
+V|9104|volcanic|single|elsewhere: spikes over 50/200 m 5/2 > 5/2; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 2245/128 > 2245/128
+V|9104|volcanic|single|beside: spikes over 50/200 m 0/0 > 0/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 91/19 > 90/19
+V|9104|volcanic|worst|new step, beside: 503 > 574 m at (691,49); Cinder 1821yr r5.3 t1.05; 752 565 536 / 342 249 219 / 1 54 1 > 816 551 554 / 365 241 241 / 1 1 1
+V|9104|volcanic|single|on cones: spikes over 50/200 m 5/1 > 3/0; pits over 50/200 m 2/0 > 1/0; steps over 500/2000 m 1814/437 > 1651/453
+V|9104|volcanic|worst|new spike, on cones: 0 > 42 m at (687,45); Cinder 1821yr r5.3 t0.49; 2160 2319 2308 / 2192 2291 2255 / 1448 2033 2079 > 2131 2257 2244 / 2243 2300 2210 / 1468 2113 2097
+V|9104|volcanic|worst|new step, on cones: 2469 > 4078 m at (512,421); Strato 710yr r50.4 t0.46; 2414 2414 804 / 2472 3 1 / 1195 156 -2155 > 3405 2944 1682 / 2960 1707 1 / 1709 588 -2371
+V|9104|volcanic|hold|off: lifted 2979 (on cones 1518), over 10 m 2860, over 100 m 2193, over 1 000 m 1355; most 8165 m at (359,76): -8819 -8382 -7916 / -9055 -8665 -8046 / -9341 -8892 -8322 > finished -862 -309 -283 / -1071 -499 -283 / -1363 -799 -285
+V|9104|volcanic|hold|on: lifted 2941 (on cones 1480), over 10 m 2823, over 100 m 2156, over 1 000 m 1316; most 7372 m at (358,73): -7348 -7339 -7168 / -7845 -7653 -7454 / -7772 -7593 -7368 > finished -279 -279 -278 / -715 -281 -280 / -1132 -630 -280
+V|9104|volcanic|holdwhy|k7 in -5599, k7 out -6533, k8 in -6564, k8 out -5367, pits -5367, breach -5367, kinds -5367, hold in -5367, hold out -3100
+V|9104|volcanic|cone|Strato 6692yr (461.1,647.3) r 22.0 = 12.9 km, h 8317 m, touching 2; laid 4637 of 4479 m planned at the top (1.04); finished over its ring 1322 > 1388 m; lowered cells 0; foot step grew at most 682 m (-7533 beside -8631)
+V|9104|volcanic|cone|Cinder 6432yr (510.1,259.5) r 6.2 = 3.6 km, h 2884 m, touching 1; laid 5313 of 4795 m planned at the top (1.11); finished over its ring 1454 > 1728 m; lowered cells 0; foot step grew at most 696 m (-6622 beside -7338)
+V|9104|volcanic|cone|Cinder 3957yr (159.6,12.3) r 4.8 = 2.8 km, h 2230 m, touching 1; laid 1027 of 914 m planned at the top (1.12); finished over its ring 59 > 195 m; lowered cells 0; foot step grew at most 843 m (-10467 beside -11521)
+V|9104|volcanic|cone|Cinder 2869yr (498.0,477.0) r 2.5 = 1.5 km, h 696 m, touching 0; laid 193 of 193 m planned at the top (1.00); finished over its ring 900 > 902 m; lowered cells 0; foot step grew at most 285 m (-6435 beside -7643)
+V|9104|volcanic|cone|Strato 1883yr (494.7,258.9) r 49.9 = 29.3 km, h 9774 m, touching 3; laid 5149 of 5060 m planned at the top (1.02); finished over its ring 5972 > 6055 m; lowered cells 0; foot step grew at most 64 m (-9871 beside -9714)
+V|9104|volcanic|cone|Cinder 1821yr (685.7,47.2) r 5.3 = 3.1 km, h 2482 m, touching 0; laid 988 of 988 m planned at the top (1.00); finished over its ring 3164 > 3160 m; lowered cells 0; foot step grew at most 453 m (-4025 beside -6396)
+V|9104|volcanic|cone|Cinder 1707yr (164.8,13.4) r 4.2 = 2.5 km, h 1985 m, touching 1; laid 837 of 806 m planned at the top (1.04); finished over its ring -21 > -0 m; lowered cells 0; foot step grew at most 675 m (-8917 beside -9728)
+V|9104|volcanic|cone|Cinder 1643yr (372.6,72.6) r 5.3 = 3.1 km, h 2484 m, touching 1; laid 2363 of 2080 m planned at the top (1.14); finished over its ring 1348 > 1348 m; lowered cells 0; foot step grew at most 737 m (-8070 beside -8948)
+V|9104|volcanic|cone|Strato 710yr (495.0,405.6) r 50.4 = 29.5 km, h 9420 m, touching 6; laid 4891 of 4628 m planned at the top (1.06); finished over its ring 13677 > 13886 m; lowered cells 0; foot step grew at most 277 m (-11099 beside -10247)
+V|9104|volcanic|cone|Cinder 242yr (504.6,249.2) r 2.8 = 1.6 km, h 1293 m, touching 1; laid 4964 of 4546 m planned at the top (1.09); finished over its ring 294 > 487 m; lowered cells 0; foot step grew at most 667 m (-9426 beside -10160)
+V|9104|volcanic|cone|Cinder 171yr (489.4,398.0) r 6.5 = 3.8 km, h 3034 m, touching 3; laid 7990 of 7521 m planned at the top (1.06); finished over its ring 125 > 241 m; lowered cells 0; foot step grew at most 925 m (-6399 beside -7630)
+V|9104|volcanic|cone|Strato 145yr (477.5,630.6) r 30.1 = 17.6 km, h 4543 m, touching 2; laid 2466 of 2345 m planned at the top (1.05); finished over its ring 9315 > 9380 m; lowered cells 0; foot step grew at most 824 m (-10529 beside -11947)
+V|9104|volcanic|cone|Cinder 101yr (490.4,435.7) r 2.5 = 1.5 km, h 820 m, touching 1; laid 1245 of 1245 m planned at the top (1.00); finished over its ring -1372 > -1393 m; lowered cells 0; foot step grew at most 433 m (-8253 beside -10360)
+V|9104|volcanic|cone|Cinder 97yr (494.7,401.5) r 5.0 = 2.9 km, h 2323 m, touching 3; laid 8568 of 8329 m planned at the top (1.03); finished over its ring 646 > 557 m; lowered cells 0; foot step grew at most 1394 m (884 beside -1363)
+V|9104|volcanic|cone|Cinder 67yr (264.2,64.8) r 4.0 = 2.3 km, h 1863 m, touching 0; laid 732 of 732 m planned at the top (1.00); finished over its ring 1165 > 1169 m; lowered cells 0; foot step grew at most 574 m (-10583 beside -11206)
+V|9104|volcanic|cone|Cinder 57yr (467.8,652.1) r 4.8 = 2.8 km, h 2254 m, touching 2; laid 3318 of 3295 m planned at the top (1.01); finished over its ring -812 > -750 m; lowered cells 0; foot step grew at most 893 m (-6598 beside -5661)
+V|9104|volcanic|cone|Strato 49yr (498.4,338.1) r 40.2 = 23.5 km, h 3363 m, touching 2; laid 2006 of 1727 m planned at the top (1.16); finished over its ring 78 > 279 m; lowered cells 0; foot step grew at most 464 m (1193 beside -649)
+V|9104|volcanic|cone|Cinder 45yr (498.9,523.7) r 5.0 = 2.9 km, h 2349 m, touching 0; laid 930 of 930 m planned at the top (1.00); finished over its ring 1728 > 1729 m; lowered cells 0; foot step grew at most 484 m (-12738 beside -14175)
+V|9104|volcanic|cone|Cinder 27yr (502.6,386.8) r 2.5 = 1.5 km, h 903 m, touching 1; laid 3033 of 2986 m planned at the top (1.02); finished over its ring 926 > 523 m; lowered cells 0; foot step grew at most 641 m (5134 beside 4480)
+V|9104|volcanic|cone|Cinder 19yr (175.0,39.9) r 2.9 = 1.7 km, h 1354 m, touching 0; laid 609 of 600 m planned at the top (1.01); finished over its ring 740 > 719 m; lowered cells 0; foot step grew at most 576 m (-11378 beside -11958)
+V|9104|volcanic|cone|Cinder 17yr (490.1,466.1) r 6.9 = 4.0 km, h 3222 m, touching 0; laid 1376 of 1340 m planned at the top (1.03); finished over its ring 964 > 1011 m; lowered cells 0; foot step grew at most 686 m (-10404 beside -11516)
+V|9104|volcanic|cone|Cinder 12yr (490.8,397.0) r 4.5 = 2.6 km, h 2110 m, touching 3; laid 8146 of 7737 m planned at the top (1.05); finished over its ring 141 > 362 m; lowered cells 0; foot step grew at most 1483 m (-3861 beside -5738)
+V|9104|volcanic|cone|Strato 10yr (363.7,76.1) r 25.7 = 15.1 km, h 3584 m, touching 1; laid 2858 of 1899 m planned at the top (1.50); finished over its ring 7624 > 7625 m; lowered cells 0; foot step grew at most 16 m (-9766 beside -9981)
+V|9104|volcanic|plate|off: cells at 1 m 84 (of them over 100 m with the switch off 0), largest 20 cells = 6.9 km2
+V|9104|volcanic|plate|on: cells at 1 m 56 (of them over 100 m with the switch off 1), largest 10 cells = 3.4 km2
+V|9104|volcanic|summit|Strato 6692yr (461,647) r 22.0 h 8317 m: planned -749, today -512, ground before it -4763, laid -690, finished -512 m
+V|9104|volcanic|summit|Cinder 6432yr (510,259) r 6.2 h 2884 m: planned -4766, today -4800, ground before it -10228, laid -4612, finished -4612 m
+V|9104|volcanic|summit|Cinder 3957yr (160,12) r 4.8 h 2230 m: planned -8931, today -9023, ground before it -10216, laid -8917, finished -8917 m
+V|9104|volcanic|summit|Cinder 2869yr (498,477) r 2.5 h 696 m: planned -6589, today -5673, ground before it -6851, laid -6658, finished -5673 m
+V|9104|volcanic|summit|Strato 1883yr (495,259) r 49.9 h 9774 m: planned -3918, today -3918, ground before it -9847, laid -3967, finished -3967 m
+V|9104|volcanic|summit|Cinder 1821yr (686,47) r 5.3 h 2482 m: planned 2119, today 2033, ground before it 757, laid 2113, finished 2113 m
+V|9104|volcanic|summit|Cinder 1707yr (165,13) r 4.2 h 1985 m: planned -7808, today -7861, ground before it -8755, laid -7783, finished -7783 m
+V|9104|volcanic|summit|Cinder 1643yr (373,73) r 5.3 h 2484 m: planned -4131, today -257, ground before it -6571, laid -4139, finished -256 m
+V|9104|volcanic|summit|Strato 710yr (495,406) r 50.4 h 9420 m: planned 10834, today 10834, ground before it 7256, laid 11030, finished 11030 m
+V|9104|volcanic|summit|Cinder 242yr (505,249) r 2.8 h 1293 m: planned -8780, today -8869, ground before it -13580, laid -8234, finished -8234 m
+V|9104|volcanic|summit|Cinder 171yr (489,398) r 6.5 h 3034 m: planned -376, today -147, ground before it -9145, laid 76, finished 76 m
+V|9104|volcanic|summit|Strato 145yr (478,631) r 30.1 h 4543 m: planned 8952, today 8971, ground before it 7703, laid 9030, finished 9030 m
+V|9104|volcanic|summit|Cinder 101yr (490,436) r 2.5 h 820 m: planned -5995, today -5998, ground before it -7227, laid -5994, finished -5994 m
+V|9104|volcanic|summit|Cinder 97yr (495,401) r 5.0 h 2323 m: planned 8233, today 7917, ground before it 269, laid 8744, finished 8744 m
+V|9104|volcanic|summit|Cinder 67yr (264,65) r 4.0 h 1863 m: planned -10362, today -10385, ground before it -11254, laid -10372, finished -10372 m
+V|9104|volcanic|summit|Cinder 57yr (468,652) r 4.8 h 2254 m: planned 1790, today 1120, ground before it -1889, laid 1655, finished 1655 m
+V|9104|volcanic|summit|Strato 49yr (498,338) r 40.2 h 3363 m: planned -6110, today -6111, ground before it -8345, laid -5790, finished -5790 m
+V|9104|volcanic|summit|Cinder 45yr (499,524) r 5.0 h 2349 m: planned -10505, today -10532, ground before it -11656, laid -10508, finished -10508 m
+V|9104|volcanic|summit|Cinder 27yr (503,387) r 2.5 h 903 m: planned 5282, today 5274, ground before it 2211, laid 5297, finished 5297 m
+V|9104|volcanic|summit|Cinder 19yr (175,40) r 2.9 h 1354 m: planned -11067, today -11083, ground before it -11777, laid -11095, finished -11095 m
+V|9104|volcanic|summit|Cinder 17yr (490,466) r 6.9 h 3222 m: planned -7040, today -7139, ground before it -8715, laid -7080, finished -7080 m
+V|9104|volcanic|summit|Cinder 12yr (491,397) r 4.5 h 2110 m: planned 231, today 81, ground before it -8740, laid 283, finished 283 m
+V|9104|volcanic|summit|Strato 10yr (364,76) r 25.7 h 3584 m: planned -3438, today -248, ground before it -5138, laid -3538, finished -249 m
+V|9104|volcanic|summits|planned over 100 m: 7; at or under 1 m now 0; finished over planned: least 0.92 p10 1.00 p50 1.01 most 1.22; under 0.5: 0
+V|9104|volcanic|valley|Strato r 22 h 8317 m (461,647): the deepest twentieth of its flank lies in a valley 379 m deep on the ground, 626 m on the cone, today 627 m
+V|9104|volcanic|valley|Strato r 50 h 9774 m (495,259): the deepest twentieth of its flank lies in a valley 259 m deep on the ground, 377 m on the cone, today 439 m
+V|9104|volcanic|valley|Strato r 50 h 9420 m (495,406): the deepest twentieth of its flank lies in a valley 608 m deep on the ground, 440 m on the cone, today 686 m
+V|9104|volcanic|valley|Strato r 30 h 4543 m (478,631): the deepest twentieth of its flank lies in a valley 425 m deep on the ground, 221 m on the cone, today 408 m
+V|9104|volcanic|valley|Strato r 40 h 3363 m (498,338): the deepest twentieth of its flank lies in a valley 867 m deep on the ground, 1364 m on the cone, today 1629 m
+V|9104|volcanic|valley|Strato r 26 h 3584 m (364,76): the deepest twentieth of its flank lies in a valley 2372 m deep on the ground, 1334 m on the cone, today 250 m
+V|9104|volcanic|rock|young lava on 14666 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+V|9104|volcanic|water|off: river cells 1923 (on cones 262), dry 0, climbing over 1 m 10 (over 50 m 0, most 49); lake cells 479
+V|9104|volcanic|climb|off: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+V|9104|volcanic|water|on: river cells 1903 (on cones 251), dry 0, climbing over 1 m 10 (over 50 m 0, most 46); lake cells 476
+V|9104|volcanic|climb|on: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+V|9104|volcanic|coast|land to sea 0 (elsewhere 0), sea to land 6 (elsewhere 0); land 33642
+V|9104|volcanic|ms|[0.2768, 34.5092, 0.4615, 10.6046] (K9, K10, K7, K8)
+V|9104|volcanic|ice|off, most cut 14 m, on young cones 14 m
+V|9109|archipelago|same|sea level true, marks true, impact true
+V|9109|archipelago|count|0.49 km a cell, sea 0.7296, 33019 m a unit; stamped 30, young 13, held back 13 (same set and order true), supervolcano false; domes 1 > 1, maars 0 > 0
+V|9109|archipelago|largest|lift off, on cones: +57 m at (563,383), neighbours moved +29..+55; Strato 831yr r51.3 t0.88; -11294 -11337 -11276 / -11198 -11250 -11257 / -11185 -11232 -11215 > -11265 -11287 -11227 / -11163 -11193 -11202 / -11153 -11179 -11164
+V|9109|archipelago|largest|lift off, on cones: -8724 m at (1019,358), neighbours moved -8712..-7592; Strato 1933yr r26.2 t0.05; -214 312 224 / 43 1073 648 / 1190 822 145 > -8389 -8249 -7546 / -7918 -7651 -7212 / -7523 -7457 -7447
+V|9109|archipelago|largest|late stamp, on cones: +9306 m at (1019,357), neighbours moved +7855..+9095; Strato 1933yr r26.2 t0.06; -8355 -8251 -7744 / -8324 -8214 -7617 / -7924 -7707 -7266 > 740 490 112 / 633 1092 504 / 419 1255 593
+V|9109|archipelago|largest|finished, elsewhere: +35 m at (500,299), neighbours moved -0..+1; ; -18567 -18588 -18555 / -18331 -18358 -18381 / -18179 -18214 -18250 > -18567 -18588 -18555 / -18331 -18324 -18380 / -18179 -18214 -18250
+V|9109|archipelago|largest|finished, elsewhere: -75 m at (691,303), neighbours moved -58..+0; ; 142 140 165 / 61 117 152 / 1 1 76 > 135 125 152 / 44 43 94 / 1 1 28
+V|9109|archipelago|largest|finished, beside: +367 m at (783,436), neighbours moved -191..+189; Cinder 14yr r7.8 t1.14; -11701 -11270 -11003 / -12027 -12386 -12141 / -13685 -13815 -13831 > -11511 -11270 -11003 / -12218 -12019 -12107 / -13684 -13815 -13767
+V|9109|archipelago|largest|finished, beside: -191 m at (782,436), neighbours moved +0..+562; Cinder 14yr r7.8 t1.02; -11469 -11701 -11270 / -12340 -12027 -12386 / -12589 -13685 -13815 > -11397 -11511 -11270 / -11778 -12218 -12019 / -12477 -13684 -13815
+V|9109|archipelago|largest|finished, on cones: +2271 m at (1016,349), neighbours moved +1947..+2197; Strato 1933yr r26.2 t0.34; -6409 -6301 -6173 / -6329 -6113 -5961 / -5893 -5597 -5234 > -4405 -4289 -4226 / -4155 -3841 -3764 / -3724 -3530 -3261
+V|9109|archipelago|largest|finished, on cones: -657 m at (998,346), neighbours moved -363..+1244; Strato 1933yr r26.2 t0.88; 1 42 1 / -2463 -2142 -4654 / -4423 -4585 -5942 > 1 1 1 / -2191 -2799 -3410 / -4535 -4948 -5381
+V|9109|archipelago|single|elsewhere: spikes over 50/200 m 8/4 > 8/4; pits over 50/200 m 3/3 > 3/3; steps over 500/2000 m 3907/258 > 3906/258
+V|9109|archipelago|worst|new step, elsewhere: 48 > 109 m at (692,302); ; 155 165 182 / 140 165 188 / 117 152 184 > 155 165 182 / 125 152 188 / 43 94 184
+V|9109|archipelago|single|beside: spikes over 50/200 m 0/0 > 0/0; pits over 50/200 m 0/0 > 0/0; steps over 500/2000 m 151/44 > 147/44
+V|9109|archipelago|worst|new step, beside: 16 > 137 m at (992,341); Strato 1933yr r26.2 t1.17; 213 207 202 / 204 197 191 / 199 188 182 > 212 206 198 / 203 196 164 / 198 161 59
+V|9109|archipelago|single|on cones: spikes over 50/200 m 2/0 > 5/1; pits over 50/200 m 0/0 > 1/0; steps over 500/2000 m 240/24 > 264/22
+V|9109|archipelago|worst|new spike, on cones: 0 > 240 m at (1017,357); Strato 1933yr r26.2 t0.04; -447 -310 -191 / 170 192 -180 / 374 392 63 > -68 499 740 / 407 980 633 / 520 547 419
+V|9109|archipelago|worst|new pit, on cones: 0 > 128 m at (1018,358); Strato 1933yr r26.2 t0.01; 192 -180 230 / 392 63 946 / 730 1033 667 > 980 633 1092 / 547 419 1255 / 879 1170 810
+V|9109|archipelago|worst|new step, on cones: 64 > 1036 m at (522,393); Strato 831yr r51.3 t0.14, Cinder 474yr r4.1 t1.27; -167 -211 -227 / -210 -231 -240 / -231 -242 -246 > 900 681 432 / -57 -136 -163 / -190 -197 -203
+V|9109|archipelago|hold|off: lifted 2857 (on cones 691), over 10 m 2704, over 100 m 2040, over 1 000 m 1230; most 6948 m at (325,206): -8282 -7858 -7381 / -7967 -7633 -7282 / -7780 -7486 -7241 > finished -1358 -1026 -609 / -1049 -685 -357 / -918 -612 -325
+V|9109|archipelago|hold|on: lifted 2812 (on cones 647), over 10 m 2657, over 100 m 2002, over 1 000 m 1115; most 6948 m at (325,206): -8282 -7858 -7381 / -7967 -7633 -7282 / -7780 -7486 -7241 > finished -1358 -1026 -609 / -1049 -685 -357 / -918 -612 -325
+V|9109|archipelago|holdwhy|k7 in -5651, k7 out -6683, k8 in -6752, k8 out -5497, pits -5497, breach -5497, kinds -5497, hold in -5497, hold out -3433
+V|9109|archipelago|cone|Cinder 8176yr (534.2,399.8) r 2.9 = 1.4 km, h 1124 m, touching 1; laid 3598 of 2952 m planned at the top (1.22); finished over its ring 221 > 209 m; lowered cells 0; foot step grew at most 600 m (-4141 beside -5453)
+V|9109|archipelago|cone|Strato 6856yr (370.6,300.2) r 48.3 = 23.6 km, h 4487 m, touching 0; laid 2429 of 2301 m planned at the top (1.06); finished over its ring 5224 > 5352 m; lowered cells 0; foot step grew at most 12 m (-10312 beside -10584)
+V|9109|archipelago|cone|Cinder 4561yr (908.1,457.6) r 3.2 = 1.6 km, h 1240 m, touching 2; laid 5987 of 5920 m planned at the top (1.01); finished over its ring 631 > 635 m; lowered cells 0; foot step grew at most 766 m (-8831 beside -9732)
+V|9109|archipelago|cone|Strato 3065yr (912.9,460.8) r 31.4 = 15.3 km, h 8978 m, touching 2; laid 5082 of 4925 m planned at the top (1.03); finished over its ring 6976 > 7067 m; lowered cells 0; foot step grew at most 42 m (-18447 beside -18645)
+V|9109|archipelago|cone|Strato 1933yr (1017.8,357.7) r 26.2 = 12.8 km, h 9919 m, touching 0; laid 5667 of 5259 m planned at the top (1.08); finished over its ring 3058 > 3509 m; lowered cells 0; foot step grew at most 63 m (-12922 beside -13056)
+V|9109|archipelago|cone|Cinder 1100yr (919.3,455.1) r 8.4 = 4.1 km, h 3224 m, touching 2; laid 5644 of 5141 m planned at the top (1.10); finished over its ring 2645 > 2635 m; lowered cells 0; foot step grew at most 1032 m (-5488 beside -6703)
+V|9109|archipelago|cone|Strato 971yr (607.9,461.9) r 21.2 = 10.4 km, h 4804 m, touching 1; laid 2716 of 2524 m planned at the top (1.08); finished over its ring 4367 > 4573 m; lowered cells 0; foot step grew at most 24 m (-7838 beside -7905)
+V|9109|archipelago|cone|Strato 831yr (518.0,386.7) r 51.3 = 25.0 km, h 9438 m, touching 3; laid 5381 of 4913 m planned at the top (1.10); finished over its ring 12223 > 12382 m; lowered cells 0; foot step grew at most 38 m (-16036 beside -16244)
+V|9109|archipelago|cone|Cinder 474yr (526.8,394.8) r 4.1 = 2.0 km, h 1574 m, touching 1; laid 6574 of 5320 m planned at the top (1.24); finished over its ring 21 > -96 m; lowered cells 0; foot step grew at most 576 m (-1097 beside -460)
+V|9109|archipelago|cone|Cinder 345yr (607.0,467.1) r 3.1 = 1.5 km, h 1187 m, touching 1; laid 3503 of 2926 m planned at the top (1.20); finished over its ring 318 > 716 m; lowered cells 0; foot step grew at most 1040 m (-6758 beside -7930)
+V|9109|archipelago|cone|Cinder 182yr (214.6,30.8) r 4.7 = 2.3 km, h 1812 m, touching 0; laid 698 of 698 m planned at the top (1.00); finished over its ring 113 > 115 m; lowered cells 0; foot step grew at most 427 m (-8732 beside -9415)
+V|9109|archipelago|cone|Cinder 144yr (505.4,381.0) r 6.1 = 3.0 km, h 2367 m, touching 1; laid 5184 of 5096 m planned at the top (1.02); finished over its ring 1533 > 1378 m; lowered cells 0; foot step grew at most 718 m (-5670 beside -6433)
+V|9109|archipelago|cone|Cinder 14yr (774.6,439.0) r 7.8 = 3.8 km, h 3012 m, touching 0; laid 1222 of 1195 m planned at the top (1.02); finished over its ring 1424 > 1388 m; lowered cells 0; foot step grew at most 387 m (-13834 beside -14298)
+V|9109|archipelago|plate|off: cells at 1 m 25 (of them over 100 m with the switch off 0), largest 8 cells = 1.9 km2
+V|9109|archipelago|plate|on: cells at 1 m 23 (of them over 100 m with the switch off 1), largest 15 cells = 3.6 km2
+V|9109|archipelago|summit|Cinder 8176yr (534,400) r 2.9 h 1124 m: planned -4344, today -2791, ground before it -7277, laid -4098, finished -2791 m
+V|9109|archipelago|summit|Strato 6856yr (371,300) r 48.3 h 4487 m: planned -5277, today -5274, ground before it -8048, laid -5291, finished -5291 m
+V|9109|archipelago|summit|Cinder 4561yr (908,458) r 3.2 h 1240 m: planned -7500, today -7578, ground before it -13398, laid -7480, finished -7480 m
+V|9109|archipelago|summit|Strato 3065yr (913,461) r 31.4 h 8978 m: planned -5680, today -4901, ground before it -10728, laid -5488, finished -4901 m
+V|9109|archipelago|summit|Strato 1933yr (1018,358) r 26.2 h 9919 m: planned 1190, today 1033, ground before it -7257, laid 1255, finished 1255 m
+V|9109|archipelago|summit|Cinder 1100yr (919,455) r 8.4 h 3224 m: planned -7434, today -5243, ground before it -13017, laid -7240, finished -5243 m
+V|9109|archipelago|summit|Strato 971yr (608,462) r 21.2 h 4804 m: planned -1296, today -1320, ground before it -5143, laid -1310, finished -1310 m
+V|9109|archipelago|summit|Strato 831yr (518,387) r 51.3 h 9438 m: planned 3406, today 3349, ground before it -2695, laid 3518, finished 3518 m
+V|9109|archipelago|summit|Cinder 474yr (527,395) r 4.1 h 1574 m: planned -2399, today -231, ground before it -7906, laid -1200, finished -202 m
+V|9109|archipelago|summit|Cinder 345yr (607,467) r 3.1 h 1187 m: planned -4640, today -4755, ground before it -8031, laid -4213, finished -4213 m
+V|9109|archipelago|summit|Cinder 182yr (215,31) r 4.7 h 1812 m: planned -7504, today -7533, ground before it -8383, laid -7550, finished -7550 m
+V|9109|archipelago|summit|Cinder 144yr (505,381) r 6.1 h 2367 m: planned -2145, today -2240, ground before it -8034, laid -2175, finished -2175 m
+V|9109|archipelago|summit|Cinder 14yr (775,439) r 7.8 h 3012 m: planned -9047, today -9099, ground before it -10779, laid -9141, finished -9141 m
+V|9109|archipelago|summits|planned over 100 m: 2; at or under 1 m now 0; finished over planned: least 1.03 p10 1.03 p50 1.05 most 1.05; under 0.5: 0
+V|9109|archipelago|valley|Strato r 48 h 4487 m (371,300): the deepest twentieth of its flank lies in a valley 604 m deep on the ground, 289 m on the cone, today 505 m
+V|9109|archipelago|valley|Strato r 31 h 8978 m (913,461): the deepest twentieth of its flank lies in a valley 393 m deep on the ground, 477 m on the cone, today 446 m
+V|9109|archipelago|valley|Strato r 26 h 9919 m (1018,358): the deepest twentieth of its flank lies in a valley 1362 m deep on the ground, 3727 m on the cone, today 4550 m
+V|9109|archipelago|valley|Strato r 21 h 4804 m (608,462): the deepest twentieth of its flank lies in a valley 494 m deep on the ground, 159 m on the cone, today 248 m
+V|9109|archipelago|valley|Strato r 51 h 9438 m (518,387): the deepest twentieth of its flank lies in a valley 738 m deep on the ground, 236 m on the cone, today 327 m
+V|9109|archipelago|rock|young lava on 10827 cells, of them bare 0; floor off by at most 0.00 m; soil on it at most 0.0000
+V|9109|archipelago|water|off: river cells 4268 (on cones 27), dry 0, climbing over 1 m 23 (over 50 m 0, most 15); lake cells 589
+V|9109|archipelago|climb|off: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+V|9109|archipelago|water|on: river cells 4281 (on cones 21), dry 0, climbing over 1 m 23 (over 50 m 0, most 15); lake cells 591
+V|9109|archipelago|climb|on: over 50 m 0: out of a hollow 0 on cones, 0 elsewhere; cut 0 on cones, 0 elsewhere
+V|9109|archipelago|coast|land to sea 0 (elsewhere 0), sea to land 38 (elsewhere 0); land 102029
+V|9109|archipelago|ms|[0.2459, 28.6949, 0.32270002, 8.0757] (K9, K10, K7, K8)
+V|9109|archipelago|ice|off, most cut 31 m, on young cones 6 m

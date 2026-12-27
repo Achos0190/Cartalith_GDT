@@ -1,0 +1,62 @@
+7106 volcanic 800 km 1024x655, 0.78 km a cell | late 15 of 49 | summits 9: 0.97..1.35, drowned 0 | 1 m cells 12 > 7 (fill -), largest 0.6 > 0.6 km2, level patch 1.2 > 0.6 km2 | k7 off 0.0 m | laid off the thickness 0.01 m, step grew 0.01 m, fronts 0 (fill -) | new steps over 500 m 9 of 1146: ground 5, flank 4, else 0 | steps over 1 km 5476 > 5336 | valleys over 500 m 210 > 83 | sea to land 1, land to sea 4, past the thickness 0 (fill -) | dry 0 > 0, climb 25 > 14 (fill -) | lakes 503 > 408 (fill -) | towns 32 > 32, wet 0 > 0, on cones 1 > 1, by a vent 1 > 1
+9103 volcanic 800 km 1024x655, 0.78 km a cell | late 18 of 60 | summits 8: 0.83..1.50, drowned 0 | 1 m cells 16 > 11 (fill -), largest 1.2 > 1.2 km2, level patch 1.2 > 1.2 km2 | k7 off 0.0 m | laid off the thickness 0.00 m, step grew 0.01 m, fronts 0 (fill -) | new steps over 500 m 35 of 1344: ground 19, flank 16, else 0 | steps over 1 km 8528 > 8516 | valleys over 500 m 82 > 113 | sea to land 57, land to sea 5, past the thickness 0 (fill -) | dry 0 > 0, climb 8 > 8 (fill -) | lakes 34 > 34 (fill -) | towns 26 > 25, wet 0 > 0, on cones 1 > 1, by a vent 0 > 0
+9601 volcanic 350 km 1024x655, 0.34 km a cell | late 16 of 53 | summits 9: 0.96..1.08, drowned 0 | 1 m cells 58 > 52 (fill -), largest 1.1 > 0.9 km2, level patch 1.8 > 0.2 km2 | k7 off 0.0 m | laid off the thickness 0.00 m, step grew 0.00 m, fronts 0 (fill -) | new steps over 500 m 31 of 9784: ground 29, flank 0, else 2 | steps over 1 km 2169 > 2174 | valleys over 500 m 341 > 399 | sea to land 59, land to sea 25, past the thickness 0 (fill -) | dry 0 > 0, climb 18 > 15 (fill -) | lakes 496 > 368 (fill -) | towns 16 > 17, wet 0 > 0, on cones 5 > 5, by a vent 1 > 1
+median summit ratio 1.003
+worlds: 3
+stamped: 162
+late: 49
+summits over 100 m: 26
+within 5 %: 15
+over a tenth lower: 1
+over a fifth higher: 6
+today over a tenth lower: 6
+drowned: 0
+at 1 m off: 86
+at 1 m on: 70
+k7 off by at most, m: 0
+lowered: 0
+touched off discs: 0
+laid off the thickness by at most, m: 0.01
+cells laid over 1 m off the thickness: 0
+a step grew more than the thickness by at most, m: 0.01
+pairs over 1 m: 0
+front cells on land (the check's measure): 0
+new land steps over 500 m: 75
+land cells of cones: 12274
+of them in the ground: 53
+of them the cone's flank: 20
+of them neither: 2
+steps over 1000 m today: 16173
+steps over 1000 m on: 16026
+valleys over 200 m today: 1629
+valleys over 200 m on: 1646
+over 500 today: 633
+over 500 on: 595
+over 1000 today: 194
+over 1000 on: 133
+all but level today: 0
+all but level on: 0
+sea to land by more than the thickness: 0
+land to sea: 34
+sea to land: 117
+sea to land off cones: 0
+rivers off: 6767
+dry off: 0
+climb off: 51
+climb on cones off: 29
+rivers on: 6839
+dry on: 0
+climb on: 37
+climb on cones on: 15
+lake cells off: 1033
+lake cells on: 810
+towns off: 74
+people off: 236554
+wet off: 0
+on cones off: 7
+by a vent off: 2
+towns on: 74
+people on: 301922
+wet on: 0
+on cones on: 7
+by a vent on: 2
