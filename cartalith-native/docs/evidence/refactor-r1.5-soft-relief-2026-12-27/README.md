@@ -1,6 +1,6 @@
 # Softer relief: why the shading looks hard, and three softer looks (2026-12-27)
 
-Branch `r1.5-soft-relief`, from `8cbe0a3d6`. Render only; **every setting is off, so nothing changes until the owner chooses.** The owner, 2026-12-27: *"the embossing still seems quite hard on the images you've sent before"*.
+Branch `r1.5-soft-relief`, from `8cbe0a3d6`. Render only; **every setting is off, so nothing changes until the owner chooses.** **He chose D the same day (Ruling LC item 65); it is on since `../refactor-r1.5-soft-relief-on-2026-12-27/`, and what follows describes the state before that.** The owner, 2026-12-27: *"the embossing still seems quite hard on the images you've sent before"*.
 
 ## For the owner
 
