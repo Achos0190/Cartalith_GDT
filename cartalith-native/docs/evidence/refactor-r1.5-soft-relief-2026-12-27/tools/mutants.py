@@ -3,7 +3,7 @@ import subprocess, sys
 root = sys.argv[1]; R, A = 'crates/cartalith-godot/src/render.rs', 'crates/cartalith-terrain/src/amplify.rs'
 TILE = ['-p', 'cartalith-godot', '--test', 'render_it', 'tile_shade_exag']; LAW = ['-p', 'cartalith-terrain', '--lib', 'amplify']
 Q = [x for k in ('inherits="release"', 'lto=false', 'codegen-units=16') for x in ('--config', 'profile.quick.' + k)] + ['--profile', 'quick', '-j', '3', '-q']
-M = [('middle band not divided', R, 'ex / (ms as f64).powf(k)', 'ex', TILE), ('the hold not handed on', R, 'ask_caps: hold,', 'ask_caps: 0.0,', TILE),
+M = [('middle band not divided', R, 'ex / cartalith_jsmath::js_pow(ms as f64, k)', 'ex', TILE), ('the hold not handed on', R, 'ask_caps: hold,', 'ask_caps: 0.0,', TILE),
      ('on as shipped: light', R, 'tile_meso_match: 0.0,\n            // RV-4: the smooth', 'tile_meso_match: 1.0,\n            // RV-4: the smooth', TILE),
      ('on as shipped: hold', R, 'zoom_detail_km: 2.0,\n            zoom_detail_hold: 0.0', 'zoom_detail_km: 2.0,\n            zoom_detail_hold: 2.0', TILE),
      ('steep ground not held', A, 'amp = soft_cap(amp, km.ask_caps * km.cap);', 'amp *= 1.0;', LAW), ('the lattice along the grid', A, '{ j as f64 + 1.5 }', '{ j as f64 + 1.0 }', LAW),

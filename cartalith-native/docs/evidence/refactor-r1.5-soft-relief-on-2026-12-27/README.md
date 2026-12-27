@@ -36,6 +36,8 @@ The land is the same in all of them. A project stores the look's name and only w
 
 Three picture tests have one row re-recorded each (Natural Vibrant in `layer_stack.rs` and `cel_toon.rs`, Satellite relief in `export_raster.rs`); their Quality tier, Antique and reference rows did not move. Two tests in `lod_bridge.rs` measure one tile stage and now do so on the earlier relief: under the new one the ratio at zoom 8 is 0.9947 against a bar of 0.995, and the 3D fade has little left to take (9.40 to 8.78). `tools/mutants.py`: all six mutants red.
 
+**One fault of the first commit, found by the full suite and mended:** `tile_meso_exag` called the platform's `powf`, which `std_maths_ban.rs` forbids; it now calls `cartalith_jsmath::js_pow`. The three picture digests above are the same with either.
+
 ## The 3D view (`logs/view3d.txt`, desktop form, window)
 
 The unlit drape is the 2D tile, so the two agree.

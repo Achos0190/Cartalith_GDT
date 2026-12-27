@@ -14448,7 +14448,7 @@ pub fn tile_shade_exag(exag: f64, bounds_w: f64, w: usize) -> f64 {
 /// slope per pixel, as `shadeFactor2`'s own "/s" does on the main map (v2.10, 7684). `k = 0` returns `ex` by the branch, the
 /// reference's undivided tile. Must be given the `ms` the stencil really uses.
 pub(crate) fn tile_meso_exag(ex: f64, ms: usize, k: f64) -> f64 {
-    if k > 0.0 { ex / (ms as f64).powf(k) } else { ex }
+    if k > 0.0 { ex / cartalith_jsmath::js_pow(ms as f64, k) } else { ex }
 }
 
 /// `renderBiomeTileRGBA(tile, W, H, bounds)` (reference HTML 11668-11779) —
