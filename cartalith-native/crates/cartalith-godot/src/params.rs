@@ -2601,9 +2601,16 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("civ.founding_year", Value::Bool(false)),
 ];
 
+/// The user's choice for this device (Preferences, GPU acceleration), which a New World takes like a rule although it is no
+/// row of [`LOADS_WHEN_ABSENT`]. The GPU makes another world of the same seed, and until Ruling HP (2026-11-23) it was the PC's
+/// default, so every project made there before then holds `true`. A project keeps its own when it is generated again
+/// (`DECISIONS.md`, Ruling HP's entry). Without this it was left in the table for the next New World too, which then made
+/// another world than the same seed did before the project was opened (measured 2026-12-27, `_oneseed_probe.gd`).
+pub const DEVICE_CHOICE: &str = "use_gpu";
+
 /// Whether `key` is one of [`LOADS_WHEN_ABSENT`]'s **generation rules** (its
-/// boolean rows), the switches a New World puts back to [`defaults`]
-/// (Ruling EV). `false` for every setting and every unknown key.
+/// boolean rows) or [`DEVICE_CHOICE`], the switches a New World puts back to the
+/// user's choice or [`defaults`] (Ruling EV). `false` for every setting and every unknown key.
 pub fn is_new_world_rule(key: &str) -> bool {
     new_world_rule_key(key).is_some()
 }
@@ -2611,7 +2618,8 @@ pub fn is_new_world_rule(key: &str) -> bool {
 /// The table's own `&'static str` for a [`is_new_world_rule`] key, so a
 /// caller can record it without allocating; `None` for anything else.
 pub fn new_world_rule_key(key: &str) -> Option<&'static str> {
-    LOADS_WHEN_ABSENT.iter().find(|&&(k, v)| k == key && matches!(v, Value::Bool(_))).map(|&(k, _)| k)
+    let rule = LOADS_WHEN_ABSENT.iter().find(|&&(k, v)| k == key && matches!(v, Value::Bool(_))).map(|&(k, _)| k);
+    rule.or((key == DEVICE_CHOICE).then_some(DEVICE_CHOICE))
 }
 
 /// The numeric rows of [`LOADS_WHEN_ABSENT`] that are generation rules, not settings (Ruling HY).
@@ -2634,8 +2642,9 @@ pub const NUMERIC_RULES: &[&str] = &["civ.border_friction"];
 /// save, present or absent, is never taken as the user's choice for the next
 /// world (an older save carries an explicit `false` for a rule that was simply
 /// off by default when it was written: the fixture
-/// `project_pre_substrate_2026-09-24.zip`'s `passes.glacial`). Settings (the
-/// numeric rows, and every parameter outside the table) are never touched: a
+/// `project_pre_substrate_2026-09-24.zip`'s `passes.glacial`). [`DEVICE_CHOICE`]
+/// goes the same way. Settings (the numeric rows, and every other parameter
+/// outside the table) are never touched: a
 /// New World carries the world on screen's settings by design
 /// (`new_world_dialog.gd`'s `_sync_from_engine`).
 ///
@@ -2647,8 +2656,9 @@ pub fn restore_new_world_rules(p: &mut WorldParams, chosen: &dyn Fn(&str) -> Opt
     let app = defaults();
     // Compared after the loop, not per write: `tect.belt_causal`'s `set_fn` also writes `tect.belt_sheets` and
     // `tect.belt_rock` (Ruling LA (ap)), and a key written that way is still a rule this restore changed.
-    let before: Vec<Option<Value>> = LOADS_WHEN_ABSENT.iter().map(|&(k, _)| get(p, k)).collect();
-    for &(key, absent) in LOADS_WHEN_ABSENT {
+    let keys = || LOADS_WHEN_ABSENT.iter().map(|&(k, _)| k).chain([DEVICE_CHOICE]);
+    let before: Vec<Option<Value>> = keys().map(|k| get(p, k)).collect();
+    for &(key, absent) in LOADS_WHEN_ABSENT.iter().chain(&[(DEVICE_CHOICE, Value::Bool(false))]) {
         // Ruling HY (2026-11-24): a numeric row that is a generation RULE (a §7p
         // switch with a strength, `civ.border_friction`) restarts from the app's value
         // like the on/off rules; the numeric rows that are user SETTINGS (`geo.age`,
@@ -2661,7 +2671,7 @@ pub fn restore_new_world_rules(p: &mut WorldParams, chosen: &dyn Fn(&str) -> Opt
             set(p, key, want);
         }
     }
-    LOADS_WHEN_ABSENT.iter().zip(before).filter(|&(&(k, _), b)| get(p, k) != b).map(|(&(k, _), _)| k).collect()
+    keys().zip(before).filter(|&(k, b)| get(p, k) != b).map(|(k, _)| k).collect()
 }
 
 /// **The generation rules a save predates** (Ruling JF): every rule row of

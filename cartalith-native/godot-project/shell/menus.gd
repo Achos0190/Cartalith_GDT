@@ -17,6 +17,7 @@ const ID_NEW_WORLD := 10  ## File ▸ New world… (Ctrl+N).
 const ID_OPEN_PROJECT := 11  ## File ▸ Open project… (Ctrl+O).
 const ID_SAVE := 12  ## File ▸ Save project (Ctrl+S).
 const ID_SAVE_AS := 13  ## File ▸ Save as… (Ctrl+Shift+S).
+const ID_RENAME_WORLD := 743  ## File ▸ Rename world… (owner, 2026-12-27): `app.gd::rename_world()`.
 ## `14` was the one free id in §2.1's block; Autosave is a checkbox item, not
 ## an action, so it toggles `DccSettings.autosave_enabled()` and re-arms the
 ## shell's clock rather than doing anything itself.
@@ -1166,6 +1167,8 @@ func _file(p: PopupMenu) -> void:
 	var save_idx := p.item_count - 1
 	_live(p, "Save as…", ID_SAVE_AS, KEY_MASK_CTRL | KEY_MASK_SHIFT | KEY_S)
 	var save_as_idx := p.item_count - 1
+	_live(p, "Rename world…", ID_RENAME_WORLD)
+	var rename_idx := p.item_count - 1
 	p.add_check_item("Autosave", ID_AUTOSAVE)
 	var autosave_idx := p.item_count - 1
 	## Its tooltip carries the live interval and is therefore set in
@@ -1271,7 +1274,10 @@ func _file(p: PopupMenu) -> void:
 		p.set_item_disabled(revert_idx, _host.current_project_path == "")
 		p.set_item_tooltip(revert_idx,
 			"" if _host.current_project_path != "" else "This world has never been saved.")
-		p.set_item_disabled(close_idx, not has_world))
+		p.set_item_disabled(close_idx, not has_world)
+		p.set_item_disabled(rename_idx, not has_world or _bridge.generating)
+		p.set_item_tooltip(rename_idx, "No world to rename yet." if not has_world
+			else ("A world is being generated. Wait until it is done." if _bridge.generating else "")))
 	p.id_pressed.connect(_on_file)
 
 ## What the `Autosave interval` row prints beside its own label -- the same
@@ -1442,6 +1448,7 @@ func _on_file(id: int) -> void:
 		ID_OPEN_PROJECT: _host.open_project_picker()
 		ID_SAVE: _host.save_project()
 		ID_SAVE_AS: _host.save_project_as()
+		ID_RENAME_WORLD: _host.rename_world()
 		ID_AUTOSAVE:
 			DccSettings.set_autosave_enabled(not DccSettings.autosave_enabled())
 			_host.apply_autosave_setting()

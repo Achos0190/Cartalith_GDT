@@ -1,0 +1,7 @@
+HEAD 704d5ef5b  start 2026-12-27 15:35:44
+
+warning: `cartalith-godot` (lib) generated 30 warnings (run `cargo fix --lib -p cartalith-godot` to apply 1 suggestion)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 0.23s
+-rwxr-xr-x 2 Vincent 197121 45649920 15:16:59 C:/cw/exitc-target/debug/cartalith_godot.dll
+par_test: OK  passed 7978  failed 0  ignored 259  binaries 92  wall 553s  (workers 3, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+exit 0  end 2026-12-27 15:44:57

@@ -370,7 +370,9 @@ func setup(b: EngineBridge, h: ViewportHost) -> void:
 		close.focus_mode = Control.FOCUS_NONE
 		close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		close.pressed.connect(func(): hide())
-		foot.add_child(close)
+		## Under the scroller, not at the end of what it scrolls: there it lay 2 700 px down the list, so on opening no way
+		## out was on the screen (2026-12-27, `_phoneclose_probe.gd`: Window ▸ Layers, a tap on Close did nothing).
+		outer.add_child(close)
 		_close_row = close
 
 	## **Rewritten by CA-09.** This used to say those layers "live in Cartography

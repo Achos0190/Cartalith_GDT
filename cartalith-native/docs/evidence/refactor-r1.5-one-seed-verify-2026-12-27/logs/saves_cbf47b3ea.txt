@@ -1,0 +1,81 @@
+# saves (_v_compat.gd). old = written by the 704d5ef5b library
+  seed 99 old away: { "right": 0, "other_name": 3, "wrong": 2, "detached": 16, "unlisted": 0 } | file 957707 B, settlements.json 29452 B; towns 14, parked 12, earlier 0, homes 5, journeys_wait 0
+  seed 654 old away: { "right": 0, "other_name": 5, "wrong": 2, "detached": 16, "unlisted": 0 } | file 975505 B, settlements.json 27245 B; towns 13, parked 10, earlier 0, homes 5, journeys_wait 0
+  seed 100003 old away: { "right": 0, "other_name": 0, "wrong": 0, "detached": 23, "unlisted": 0 } | file 956768 B, settlements.json 32538 B; towns 14, parked 15, earlier 0, homes 4, journeys_wait 0
+  seed 100019 old away: { "right": 2, "other_name": 0, "wrong": 0, "detached": 19, "unlisted": 0 } | file 1035538 B, settlements.json 33763 B; towns 17, parked 14, earlier 0, homes 2, journeys_wait 0
+## head library
+  seed 99 opened away: { "right": 0, "other_name": 3, "wrong": 2, "detached": 16, "unlisted": 0 }
+  seed 99 same dial again: { "right": 0, "other_name": 3, "wrong": 2, "detached": 16, "unlisted": 0 }
+  seed 99 home: { "right": 19, "other_name": 0, "wrong": 0, "detached": 2, "unlisted": 0 }
+  seed 99 home reopened: { "right": 19, "other_name": 0, "wrong": 0, "detached": 2, "unlisted": 0 } | file 949965 B, settlements.json 20811 B; towns 15, parked 1, earlier 4, homes 0, journeys_wait 0
+  seed 654 opened away: { "right": 0, "other_name": 5, "wrong": 2, "detached": 16, "unlisted": 0 }
+  seed 654 same dial again: { "right": 0, "other_name": 5, "wrong": 2, "detached": 16, "unlisted": 0 }
+  seed 654 home: { "right": 21, "other_name": 0, "wrong": 0, "detached": 2, "unlisted": 0 }
+  seed 654 home reopened: { "right": 21, "other_name": 0, "wrong": 0, "detached": 2, "unlisted": 0 } | file 974566 B, settlements.json 20597 B; towns 15, parked 1, earlier 4, homes 0, journeys_wait 0
+  seed 100003 opened away: { "right": 0, "other_name": 0, "wrong": 0, "detached": 23, "unlisted": 0 }
+  seed 100003 same dial again: { "right": 0, "other_name": 0, "wrong": 0, "detached": 23, "unlisted": 0 }
+  seed 100003 home: { "right": 23, "other_name": 0, "wrong": 0, "detached": 0, "unlisted": 0 }
+  seed 100003 home reopened: { "right": 23, "other_name": 0, "wrong": 0, "detached": 0, "unlisted": 0 } | file 987474 B, settlements.json 19469 B; towns 15, parked 0, earlier 4, homes 0, journeys_wait 0
+  seed 100019 opened away: { "right": 2, "other_name": 0, "wrong": 0, "detached": 19, "unlisted": 0 }
+  seed 100019 same dial again: { "right": 2, "other_name": 0, "wrong": 0, "detached": 19, "unlisted": 0 }
+  seed 100019 home: { "right": 21, "other_name": 0, "wrong": 0, "detached": 0, "unlisted": 0 }
+  seed 100019 home reopened: { "right": 21, "other_name": 0, "wrong": 0, "detached": 0, "unlisted": 0 } | file 1034576 B, settlements.json 18167 B; towns 15, parked 0, earlier 2, homes 0, journeys_wait 0
+  populated_2026-12-21: open true, towns 9 -> generate true -> 11, reopen true -> 11 | file 225830 B, settlements.json 19943 B; towns 11, parked 7, earlier 2, homes 0, journeys_wait 0
+  project_pre_substrate_2026-09-24: open true, towns 8 -> generate true -> 8, reopen true -> 8 | file 215043 B, settlements.json 14029 B; towns 8, parked 6, earlier 4, homes 0, journeys_wait 0
+  legacy_records_seed24601: open true, towns 22 -> generate true -> 29, reopen true -> 29 | file 191899 B, settlements.json 28138 B; towns 29, parked 0, earlier 0, homes 0, journeys_wait 0
+## 704d5ef5b library going home from the same files
+  seed 99 home: { "right": 21, "other_name": 0, "wrong": 0, "detached": 0, "unlisted": 0 }
+  seed 99 home reopened: { "right": 21, "other_name": 0, "wrong": 0, "detached": 0, "unlisted": 0 } | file 950058 B, settlements.json 18711 B; towns 15, parked 0, earlier 0, homes 0, journeys_wait 0
+  seed 654 home: { "right": 23, "other_name": 0, "wrong": 0, "detached": 0, "unlisted": 0 }
+  seed 654 home reopened: { "right": 23, "other_name": 0, "wrong": 0, "detached": 0, "unlisted": 0 } | file 973781 B, settlements.json 18486 B; towns 15, parked 0, earlier 0, homes 0, journeys_wait 0
+  seed 100003 home: { "right": 23, "other_name": 0, "wrong": 0, "detached": 0, "unlisted": 0 }
+  seed 100003 home reopened: { "right": 23, "other_name": 0, "wrong": 0, "detached": 0, "unlisted": 0 } | file 987322 B, settlements.json 18322 B; towns 15, parked 0, earlier 0, homes 0, journeys_wait 0
+  seed 100019 home: { "right": 21, "other_name": 0, "wrong": 0, "detached": 0, "unlisted": 0 }
+  seed 100019 home reopened: { "right": 21, "other_name": 0, "wrong": 0, "detached": 0, "unlisted": 0 } | file 1034501 B, settlements.json 17595 B; towns 15, parked 0, earlier 0, homes 0, journeys_wait 0
+## no dial change (head, then 704d5ef5b)
+  stable seed 99: 15 towns, changes ["populate towns", "populate provinces/landmasses", "regen towns", "regen provinces/landmasses", "save towns", "save provinces/landmasses", "regen towns", "regen provinces/landmasses"], notes { "right": 0, "other_name": 0, "wrong": 0, "detached": 21, "unlisted": 0 } | file 950032 B, settlements.json 18955 B; towns 15, parked 0, earlier 0, homes 0, journeys_wait 0
+  stable seed 654: 15 towns, changes ["populate towns", "populate provinces/landmasses", "regen towns", "regen provinces/landmasses", "save towns", "save provinces/landmasses", "regen towns", "regen provinces/landmasses"], notes { "right": 0, "other_name": 0, "wrong": 0, "detached": 23, "unlisted": 0 } | file 973834 B, settlements.json 18784 B; towns 15, parked 0, earlier 0, homes 0, journeys_wait 0
+  stable seed 100003: 15 towns, changes ["populate towns", "populate provinces/landmasses", "regen towns", "regen provinces/landmasses", "save towns", "save provinces/landmasses", "regen towns", "regen provinces/landmasses"], notes { "right": 0, "other_name": 0, "wrong": 0, "detached": 23, "unlisted": 0 } | file 987369 B, settlements.json 18619 B; towns 15, parked 0, earlier 0, homes 0, journeys_wait 0
+  stable seed 100019: 15 towns, changes ["populate towns", "populate provinces/landmasses", "regen towns", "regen provinces/landmasses", "save towns", "save provinces/landmasses", "regen towns", "regen provinces/landmasses"], notes { "right": 0, "other_name": 0, "wrong": 0, "detached": 21, "unlisted": 0 } | file 1034540 B, settlements.json 17829 B; towns 15, parked 0, earlier 0, homes 0, journeys_wait 0
+  stable seed 100043: 15 towns, changes ["populate towns", "populate provinces/landmasses", "regen towns", "regen provinces/landmasses", "save towns", "save provinces/landmasses", "regen towns", "regen provinces/landmasses"], notes { "right": 0, "other_name": 0, "wrong": 0, "detached": 22, "unlisted": 0 } | file 906818 B, settlements.json 18626 B; towns 15, parked 0, earlier 0, homes 0, journeys_wait 0
+  stable seed 99: 15 towns, changes ["populate towns", "populate provinces/landmasses", "regen towns", "regen provinces/landmasses", "save towns", "save provinces/landmasses", "regen towns", "regen provinces/landmasses"], notes { "right": 0, "other_name": 0, "wrong": 0, "detached": 21, "unlisted": 0 } | file 949979 B, settlements.json 18748 B; towns 15, parked 0, earlier 0, homes 0, journeys_wait 0
+  stable seed 654: 15 towns, changes ["populate towns", "populate provinces/landmasses", "regen towns", "regen provinces/landmasses", "save towns", "save provinces/landmasses", "regen towns", "regen provinces/landmasses"], notes { "right": 0, "other_name": 0, "wrong": 0, "detached": 23, "unlisted": 0 } | file 973766 B, settlements.json 18516 B; towns 15, parked 0, earlier 0, homes 0, journeys_wait 0
+  stable seed 100003: 15 towns, changes ["populate towns", "populate provinces/landmasses", "regen towns", "regen provinces/landmasses", "save towns", "save provinces/landmasses", "regen towns", "regen provinces/landmasses"], notes { "right": 0, "other_name": 0, "wrong": 0, "detached": 23, "unlisted": 0 } | file 987303 B, settlements.json 18352 B; towns 15, parked 0, earlier 0, homes 0, journeys_wait 0
+  stable seed 100019: 15 towns, changes ["populate towns", "populate provinces/landmasses", "regen towns", "regen provinces/landmasses", "save towns", "save provinces/landmasses", "regen towns", "regen provinces/landmasses"], notes { "right": 0, "other_name": 0, "wrong": 0, "detached": 21, "unlisted": 0 } | file 1034486 B, settlements.json 17622 B; towns 15, parked 0, earlier 0, homes 0, journeys_wait 0
+  stable seed 100043: 15 towns, changes ["populate towns", "populate provinces/landmasses", "regen towns", "regen provinces/landmasses", "save towns", "save provinces/landmasses", "regen towns", "regen provinces/landmasses"], notes { "right": 0, "other_name": 0, "wrong": 0, "detached": 22, "unlisted": 0 } | file 906757 B, settlements.json 18390 B; towns 15, parked 0, earlier 0, homes 0, journeys_wait 0
+## growth over 40 dial changes
+  seed 99 start: file 950052 B, settlements.json 18689 B; towns 15, parked 0, earlier 0, homes 0, journeys_wait 0
+  seed 99 after 10 changes: file 962101 B, settlements.json 38182 B; towns 15, parked 12, earlier 30, homes 0, journeys_wait 0
+  seed 99 after 20 changes: file 948055 B, settlements.json 38734 B; towns 15, parked 13, earlier 30, homes 0, journeys_wait 0
+  seed 99 after 30 changes: file 947041 B, settlements.json 33112 B; towns 14, parked 8, earlier 30, homes 0, journeys_wait 0
+  seed 99 after 40 changes: file 942102 B, settlements.json 41165 B; towns 19, parked 10, earlier 30, homes 0, journeys_wait 0
+  seed 99 looks { "right": 116, "other_name": 276, "wrong": 0, "detached": 448, "unlisted": 0 }
+  seed 99 home: { "right": 21, "other_name": 0, "wrong": 0, "detached": 0, "unlisted": 0 } | file 950822 B, settlements.json 27054 B; towns 15, parked 0, earlier 30, homes 0, journeys_wait 0
+  seed 99 rows per town: most 2, towns with rows 15
+  seed 654 start: file 973769 B, settlements.json 18464 B; towns 15, parked 0, earlier 0, homes 0, journeys_wait 0
+  seed 654 after 10 changes: file 957304 B, settlements.json 35769 B; towns 14, parked 11, earlier 28, homes 0, journeys_wait 0
+  seed 654 after 20 changes: file 979351 B, settlements.json 35911 B; towns 14, parked 12, earlier 28, homes 0, journeys_wait 0
+  seed 654 after 30 changes: file 983069 B, settlements.json 36344 B; towns 14, parked 12, earlier 28, homes 0, journeys_wait 0
+  seed 654 after 40 changes: file 956541 B, settlements.json 34310 B; towns 13, parked 10, earlier 31, homes 0, journeys_wait 0
+  seed 654 looks { "right": 310, "other_name": 185, "wrong": 0, "detached": 425, "unlisted": 0 }
+  seed 654 home: { "right": 23, "other_name": 0, "wrong": 0, "detached": 0, "unlisted": 0 } | file 974470 B, settlements.json 27090 B; towns 15, parked 0, earlier 31, homes 0, journeys_wait 0
+  seed 654 rows per town: most 3, towns with rows 15
+## Chronos imported events
+  chronos seed 99: 15 events imported
+  chronos seed 654: 15 events imported
+  chronos seed 100003: 15 events imported
+  chronos seed 100019: 15 events imported
+  chronos seed 100043: 15 events imported
+  chronos seed 100057: 18 events imported
+  chronos { "looks": 372, "right": 108, "other_name": 46, "wrong": 0, "detached": 218, "unlisted": 0 }
+## same-name towns
+RESULT dups gw 256: towns 311, same-name pairs 0, inside 3.0 cells 0, closest 1000000000.0 cells
+RESULT dups gw 1024: towns 192, same-name pairs 0, inside 11.4 cells 0, closest 1000000000.0 cells
+## turned map, five journeys (_v_turnj.gd), head and 704d5ef5b
+RESULT turnj { "journeys": 30, "stub": 0, "wrong end": 0 }
+RESULT turnj { "journeys": 30, "stub": 0, "wrong end": 0 }
+## seed 200003 turned, journeys 2 and 3 at home: head, then 704d5ef5b on the same save
+  home journey 2 'j home1 22' route (235.5, 59.5)..(235.0, 59.0) n=3 [(235.5, 59.5), (235.0, 59.0), (235.0, 59.0)] brk <null>
+  home journey 3 'j home2 23' route (19.5, 118.5)..(19.0, 118.0) n=3 [(19.5, 118.5), (19.0, 118.0), (19.0, 118.0)] brk <null>
+  home journey 2 'j home1 22' route (235.5, 59.5)..(235.0, 59.0) n=3
+  home journey 3 'j home2 23' route (251.0, 49.0)..(19.0, 118.0) n=26

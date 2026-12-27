@@ -230,12 +230,17 @@ func _generate_by(start: Callable) -> void:
 	await _frames(8)
 
 
+## The world is the one asked for. Without this the cases compared worlds of the dialog's random first seed for weeks.
+func _check_world(want: int) -> void:
+	_check(bridge.world_gen.get_seed() == want and bridge.world_gen.get_width() == _grid,
+		"the world is seed %d, %d cells wide (got %d, %d)" % [want, _grid, bridge.world_gen.get_seed(), bridge.world_gen.get_width()])
+
+
 func _case(label: String, archetype: String, plates: int) -> void:
 	_log("case %s" % label)
+	## No `apply()`: it reads the box's old text back over a value written by code (`_autopopulate_probe.gd`, 2026-12-27).
 	dlg.seed_input.value = SEED
-	dlg.seed_input.apply()
 	dlg.grid_w_input.value = _grid
-	dlg.grid_w_input.apply()
 	await _frames(2)
 	var idx := 0
 	if archetype != "":
@@ -248,6 +253,7 @@ func _case(label: String, archetype: String, plates: int) -> void:
 		dlg._refresh_plates()
 	await _frames(2)
 	await _create()
+	_check_world(SEED)
 	# 1. the engine took what the dialog set
 	var snap: Dictionary = bridge.param_snapshot()
 	if archetype == "":
@@ -300,9 +306,7 @@ func _labels_leg() -> void:
 	dlg.archetype_input.select(0)
 	dlg._on_archetype_selected(0)
 	dlg.seed_input.value = _label_seed
-	dlg.seed_input.apply()
 	dlg.grid_w_input.value = _grid
-	dlg.grid_w_input.apply()
 	await _frames(2)
 	var carto: Node
 	for w in app.get("_workspaces"):
@@ -313,6 +317,7 @@ func _labels_leg() -> void:
 		return
 	for i in 3:
 		await _create()
+		_check_world(_label_seed)
 		var at_create := var_to_str(bridge.labels_render_list()).sha256_text().substr(0, 10)
 		var n_create: int = bridge.labels_render_list().size()
 		var ppc: float = app.viewport.label_px_per_cell()

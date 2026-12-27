@@ -47,7 +47,7 @@ pub const MARGIN_MM: f64 = 10.0;
 const PT_PER_MM: f64 = 72.0 / 25.4;
 
 /// The title block's width, mm: title, date line, scale line and bar. Fits a
-/// 40-character world name at 12 pt (labelled judgement from Helvetica's mean
+/// 40-character world name at 12 pt (a longer one is set smaller) (labelled judgement from Helvetica's mean
 /// advance, about 0.55 em).
 const TITLE_W_MM: f64 = 88.0;
 /// The title block's height, mm: four lines and the bar.
@@ -338,7 +338,11 @@ pub fn build(jpeg: &[u8], sheet: &Sheet) -> Result<SheetOut, String> {
     // Title block, from the band's top down.
     let top = base + band_h;
     let x0 = MARGIN_MM;
-    text(&mut c, b"F2", 12.0, x0, top - 5.0, &fit(sheet.title, 40));
+    // The whole of the longest world name fits: past the 40 characters the block was sized for at 12 pt, the
+    // size comes down in proportion (10 pt at 48), so the line is no wider than 40 characters were.
+    let title_max = cartalith_civ::naming::WORLD_NAME_MAX_CHARS;
+    let title = fit(sheet.title, title_max);
+    text(&mut c, b"F2", 12.0 * 40.0 / title.chars().count().max(40) as f32, x0, top - 5.0, &title);
     text(&mut c, b"F1", 8.0, x0, top - 10.0, &fit(sheet.subtitle, 60));
     let scale_line = format!(
         "Scale 1 : {}{}  ({:.0} dpi)",
@@ -516,6 +520,22 @@ mod tests {
         for want in ["(Eldmark Reach)", "(Scale 1 : ", "km)", "(Temperate forest)", "(Desert)", "(Ice)", "(Biomes)"] {
             assert!(text.contains(want), "content stream lacks {want}");
         }
+    }
+
+    /// Protects: a world name at its longest (48 characters) is printed whole, smaller instead of cut.
+    #[test]
+    fn the_longest_world_name_is_printed_whole() {
+        let lg = legend();
+        let name = "Abcdefgh Ijklmnop Qrstuvwx Yzabcdef Ghijklmn Opq";
+        assert_eq!(name.len(), 48);
+        let mut s = sheet(page_mm("a4", true).unwrap(), &lg);
+        s.title = name;
+        let out = build(&jpeg(400, 250), &s).unwrap();
+        let doc = lopdf::Document::load_mem(&out.pdf).expect("lopdf parses the sheet");
+        let content = doc.get_page_content(*doc.get_pages().values().next().unwrap());
+        let text = String::from_utf8_lossy(&content);
+        assert!(text.contains(&format!("({name})")), "the title is cut");
+        assert!(text.contains("/F2 10 Tf"), "the title is not set smaller");
     }
 
     /// Protects: the scale's arithmetic, against an independent figure: a 4 000 km

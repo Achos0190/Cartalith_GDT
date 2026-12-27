@@ -59,18 +59,22 @@ extends Node
 
 const FIXTURE := "res://../crates/cartalith-godot/tests/fixtures/project_pre_substrate_2026-09-24.zip"
 ## The rules the fixture's `params.json` does not carry (so they load OFF), plus `passes.glacial`, which it carries as an
-## explicit `false`. Read off the archive with Python on 2026-11-13; typed here as literals.
+## explicit `false`. Read off the archive with Python on 2026-11-13; typed here as literals. `geology_karst` and
+## `geology_carve` came later (7b091d22d) and the archive carries neither.
 const LOADED_OFF := ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways", "tect.orogen_relief",
 	"tect.high_ceiling", "passes.glacial", "geology_model", "climate.rain_bspline", "volc.fill_edifice_pits",
-	"volc.morphometry", "volc.kind_dome"]
+	"volc.morphometry", "volc.kind_dome",
+	"geology_karst", "geology_carve"]
 ## The two rules the fixture carries as `true`.
 const LOADED_ON := ["integrate_drainage", "tect.narrow_plate_base_blur"]
 ## `params::defaults`' value of every rule checked, as literals: ON ...
 const APP_ON := ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways", "tect.orogen_relief",
 	"tect.high_ceiling", "passes.glacial", "geology_model", "climate.rain_bspline", "volc.fill_edifice_pits",
-	"volc.morphometry", "volc.kind_dome", "integrate_drainage", "tect.narrow_plate_base_blur"]
-## ... and OFF (the geology processes and their three dependants stay off in the app).
-const APP_OFF := ["geology_processes", "relief_model", "geology_karst", "geology_carve"]
+	"volc.morphometry", "volc.kind_dome", "integrate_drainage", "tect.narrow_plate_base_blur",
+	## On in new worlds since Ruling IU item 1 (2026-12-05, 7b091d22d), with the geology processes still off.
+	"geology_karst", "geology_carve"]
+## ... and OFF (the geology processes and the relief model stay off in the app).
+const APP_OFF := ["geology_processes", "relief_model"]
 const SEED := 51203
 
 var app: Node
@@ -84,6 +88,8 @@ var _grid := 160
 var _shots := ""
 var _fail := 0
 var _checks := 0
+## The status hint as the last run left it, before Auto-populate adds its own words to it a moment later.
+var _hint_after_run := ""
 
 
 func _frames(n: int) -> void:
@@ -135,12 +141,38 @@ func _create() -> void:
 	dlg.seed_input.value = SEED
 	dlg.grid_w_input.value = _grid
 	await _frames(2)
+	## Create over a world with unsaved changes asks first (1e9e72ca6, 2026-11-23), and every world here is left unsaved by the
+	## run before it: unanswered, the second Create after an open never ran (this probe hung at L6). Answer the card as a user
+	## who wants the new world does; `asks` is read before the press, so a missing or uninvited card fails.
+	var asks: bool = bridge.unsaved_work()
+	var done := {"v": false}
+	## Connected last, so the shell's own handler has written its hint by then.
+	bridge.generation_finished.connect(func(_ok: bool):
+		_hint_after_run = _hint()
+		done["v"] = true, CONNECT_ONE_SHOT)
 	if dlg._phone_create != null:
 		dlg._phone_create.pressed.emit()
 	else:
 		dlg.get_ok_button().pressed.emit()
-	await bridge.generation_finished
+	await _frames(2)
+	var discard := _discard_button()
+	_check((discard != null) == asks, "Create asks first exactly when the open world has unsaved changes (unsaved=%s, card=%s)" % [asks, discard != null])
+	if discard != null:
+		discard.pressed.emit()
+	while not done["v"]:
+		await get_tree().process_frame
 	await _frames(8)
+
+
+## The shell's card with a visible, enabled "Discard and create" button, or null (as `_newworld_sync_probe.gd` finds it).
+func _discard_button() -> Button:
+	for w in app.find_children("*", "AcceptDialog", true, false):
+		if w == dlg or not (w as Window).visible:
+			continue
+		for b in w.find_children("*", "Button", true, false):
+			if (b as Button).text.to_lower() == "discard and create" and (b as Button).is_visible_in_tree() and not (b as Button).disabled:
+				return b
+	return null
 
 
 func _open_fixture(path: String) -> bool:
@@ -206,7 +238,7 @@ func _ready() -> void:
 	_tag = _arg("--tag", "nwrules")
 	for a in OS.get_cmdline_user_args():
 		var s := String(a)
-		if s.begins_with("--") and not (s in ["--force-touch", "--vp", "--tag", "--grid", "--shots"]):
+		if s.begins_with("--") and not (s in ["--force-touch", "--density", "--vp", "--tag", "--grid", "--shots"]):
 			_log("ABORT unknown flag %s" % s)
 			get_tree().quit(2)
 			return
@@ -277,7 +309,9 @@ func _ready() -> void:
 	for k in ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways"]:
 		_check(k in bridge.last_new_world_restored, "the bridge reports %s put back (%s)" % [k, str(bridge.last_new_world_restored)])
 	var hint := _hint()
-	_check(hint.contains("made with the current generation rules") and hint.contains("Rough routing") and hint.contains("Lake water balance"),
+	## The hint names the first three and counts the rest. `ws_tect_editable` (c046e401b, 2026-11-22) is now the second of
+	## them, so Lake water balance is counted rather than named; the loop above asserts it was put back.
+	_check(hint.contains("made with the current generation rules (Rough routing") and hint.contains("Plates and drift editable under World Structure, Basin routing") and hint.contains(" more differed"),
 		"the status hint names the rules it put back: '%s'" % hint)
 
 	_log("-- L2c a heightmap import that fails, over the opened world")
@@ -328,8 +362,8 @@ func _ready() -> void:
 	_expect(APP_OFF, false, "new world")
 	for k in ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways"]:
 		_check(k in bridge.last_new_world_restored, "the bridge reports %s put back (%s)" % [k, str(bridge.last_new_world_restored)])
-	hint = _hint()
-	_check(hint.contains("made with the current generation rules") and hint.contains("Basin routing"), "the status hint names them: '%s'" % hint)
+	for h in [_hint_after_run, _hint()]:
+		_check(h.contains("made with the current generation rules") and h.contains("Basin routing"), "the status hint names them, as the run ends and after Auto-populate: '%s'" % h)
 
 	_log("-- L5 open it again, untick Lake water balance, Create")
 	_check(await _open_fixture(fixture), "the archive opens again")
@@ -343,8 +377,22 @@ func _ready() -> void:
 		dlg.lake_balance_check.button_pressed = false
 		await _frames(2)
 	_check(bridge.param_get("lake_balance") == false, "the untick reached the engine")
+	_check(_notice().contains("Rough routing on") and not _notice().contains("Lake water balance"), "the notice no longer promises the balance: '%s'" % _notice())
+	## A window built again for another form, and a phone or tablet turned round, show what the user set.
+	await app._remount_composition(null)
+	await _frames(40)
+	dlg = app.new_world_dialog
+	_check(dlg.visible and dlg.lake_balance_check != null and not dlg.lake_balance_check.button_pressed, "the box stays OFF when the window is built again")
+	_check(_notice().contains("Rough routing on") and not _notice().contains("Lake water balance"), "and so does the notice: '%s'" % _notice())
+	if "--force-touch" in OS.get_cmdline_user_args():
+		for turn in 2:
+			_vp.size = Vector2i(_vp.size.y, _vp.size.x)
+			await _frames(40)
+			dlg = app.new_world_dialog
+			_check(dlg.visible and not dlg.lake_balance_check.button_pressed, "the box stays OFF on a screen turned to %s" % _vp.size)
 	await _create()
 	_expect(["lake_balance"], false, "the user's choice")
+	_check("rough_routing" in bridge.last_new_world_restored and not "lake_balance" in bridge.last_new_world_restored, "the hint's list has the rules put back, not the balance: %s" % str(bridge.last_new_world_restored))
 	_expect(["rough_routing", "basin_routing", "civ.merge_ways", "volc.kind_dome", "passes.glacial"], true, "the other rules")
 
 	_log("-- L6 another New World, nothing opened between")

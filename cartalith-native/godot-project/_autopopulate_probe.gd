@@ -4,7 +4,8 @@ extends Node
 ## Protects the bar the milestone is defined by: *a new world with all four passes on equals Generate plus the
 ## four passes run by hand.* It builds the same seed several ways and compares per-component digests of what the
 ## passes write (settlements, ways, landmarks, the generated and hand-placed labels, provinces, plus the engine's
-## own `edit_state_digest`), so a difference names the pass that caused it.
+## own `edit_state_digest`), so a difference names the pass that caused it. Ids are compared by meaning, not by number
+## (`_digest`): Auto-populate deals new ones on purpose.
 ##
 ## Legs (each prints OK/FAIL rows; a leg that could not measure prints SKIP and fails the run, never passes):
 ##   plan   `AutoPopulate.plan` against literal lists (the order, Routes dropped without Settlements, master off).
@@ -76,7 +77,7 @@ func _ready() -> void:
 	_tag = _arg("--tag", "ap")
 	for a in OS.get_cmdline_user_args():
 		var s := String(a)
-		if s.begins_with("--") and not (s in ["--force-touch", "--vp", "--tag", "--grid", "--legs"]):
+		if s.begins_with("--") and not (s in ["--force-touch", "--density", "--vp", "--tag", "--grid", "--legs"]):
 			_log("ABORT unknown flag %s" % s)
 			get_tree().quit(2)
 			return
@@ -248,10 +249,10 @@ func _create(master: bool, off: Array) -> void:
 	for k in ["settlements", "routes", "landmarks", "names"]:
 		_cb(k).button_pressed = not (k in off)
 	await _frames(2)
+	## No `apply()` here: it reads the box's old text back over the value written by code, so until 2026-12-27 every run of
+	## this probe built the dialog's random first seed at 2 048 cells. The check below holds the world to what was asked.
 	dlg.seed_input.value = SEED
-	dlg.seed_input.apply()
 	dlg.grid_w_input.value = _grid
-	dlg.grid_w_input.apply()
 	await _frames(2)
 	var planned: Array = dlg.auto_populate_plan()
 	var finished := {"v": false}
@@ -268,24 +269,70 @@ func _create(master: bool, off: Array) -> void:
 		await get_tree().process_frame
 		guard += 1
 	await _frames(6)
+	_check(bridge.world_gen.get_seed() == SEED and bridge.world_gen.get_width() == _grid,
+		"the world is the one asked for: seed %d, %d cells wide" % [bridge.world_gen.get_seed(), bridge.world_gen.get_width()])
 	_check(planned.is_empty() or finished["v"], "Create with %s finished its passes" % str(planned))
+	await _settle()
+
+
+## A label run may still be waiting for the markers' table: lets it land, so that one that must not come is seen.
+func _settle() -> void:
+	while not bridge.market_table_ready():
+		await get_tree().process_frame
+	await get_tree().create_timer(0.2).timeout
 
 
 ## Everything the four passes write, as one short hash per component. A component is `"-"` only when the engine gave nothing.
+##
+## Two things are left out because they follow the id, and the hand sequence has other ids: since FX-08a fix 3 (`b657d9006`)
+## `civ_populate` never deals an id twice, so that a note on a replaced town cannot open on a new one. They are the `tid` of a
+## settlement and of a way (with `ways_generated` of `edit_state_digest`, a hash over them), and the name of a tomb's founder
+## (`founder_name`, a function of the city's id: Ruling IW Q2). Everything else is compared, in order; the towns a road joins
+## by where they stand and what they are called (`_ways`).
 func _digest() -> Dictionary:
 	var d := {}
-	d["settlements"] = var_to_str(bridge.settlements()).sha256_text().substr(0, 12)
-	d["ways"] = var_to_str(bridge.roads()).sha256_text().substr(0, 12)
-	d["provinces"] = var_to_str(bridge.provinces()).sha256_text().substr(0, 12)
-	d["landmarks"] = var_to_str(bridge.landmarks()).sha256_text().substr(0, 12)
-	d["labels"] = var_to_str(bridge.labels_render_list()).sha256_text().substr(0, 12)
-	d["edit_state"] = var_to_str(bridge.edit_state_digest()).sha256_text().substr(0, 12)
+	d["settlements"] = _hash(_without(bridge.settlements(), ["tid"]))
+	var ways := _ways()
+	d["ways"] = _hash(ways)
+	d["provinces"] = _hash(bridge.provinces())
+	d["landmarks"] = _hash(bridge.landmarks().map(func(m: Dictionary) -> Variant:
+		var founder := String(m.get("figure", "")) if String(m.get("kind", "")) == "tomb" else ""
+		return m if founder == "" else str_to_var(var_to_str(m).replace(founder, "<founder>"))))
+	d["labels"] = _hash(bridge.labels_render_list())
+	d["edit_state"] = _hash(_without([bridge.edit_state_digest()], ["ways_generated"]))
 	d["n_settlements"] = bridge.settlements().size()
-	d["n_ways"] = bridge.roads().size()
+	d["n_ways"] = ways.size()
+	d["n_road_ends"] = ways.reduce(func(n: int, w: Dictionary) -> int: return n + int(w.has("town_a")) + int(w.has("town_b")), 0)
 	d["n_provinces"] = bridge.provinces().size()
 	d["n_landmarks"] = bridge.landmarks().size()
 	d["n_labels"] = bridge.labels_render_list().size()
 	return d
+
+
+func _hash(v: Variant) -> String:
+	return var_to_str(v).sha256_text().substr(0, 12)
+
+
+## The ways without their ids, and with the cell and the name of the town at each end instead of that town's id. An id that no
+## town has is written as it is, so that it shows as a difference.
+func _ways() -> Array:
+	var town := {}
+	for s in bridge.settlements():
+		town[int(s["tid"])] = "%d,%d %s" % [int(s["x"]), int(s["y"]), s["name"]]
+	return _without(bridge.roads(), ["tid"]).map(func(w: Dictionary) -> Dictionary:
+		for end in ["town_a", "town_b"]:
+			if w.has(end):
+				w[end] = town.get(int(w[end]), "no town %d" % int(w[end]))
+		return w)
+
+
+## Copies of `rows` without `keys`.
+func _without(rows: Array, keys: Array) -> Array:
+	return rows.map(func(r: Dictionary) -> Dictionary:
+		var c := r.duplicate()
+		for k in keys:
+			c.erase(k)
+		return c)
 
 
 func _same(a: Dictionary, b: Dictionary, what: String) -> void:
@@ -367,6 +414,7 @@ func _leg_worlds(legs: PackedStringArray) -> void:
 	_check(hand_all["landmarks"] != terrain["landmarks"] and hand_all["labels"] != terrain["labels"],
 		"positive control: the hand passes moved landmarks and labels (else the comparison is vacuous)")
 	_check(int(hand_all["n_landmarks"]) > 0 and int(hand_all["n_labels"]) > 0, "the hand run produced landmarks and labels")
+	_check(int(hand_all["n_road_ends"]) > 0, "roads meet towns, so which ones is compared (%d ends)" % int(hand_all["n_road_ends"]))
 	if "full" in legs:
 		await _create(true, [])
 		var full := _digest()
@@ -403,3 +451,11 @@ func _leg_worlds(legs: PackedStringArray) -> void:
 			if k == "names":
 				_check(int(auto_without["n_labels"]) == 0, "names off: no generated labels (%d)" % int(auto_without["n_labels"]))
 				_check(auto_without["labels"] == terrain["labels"], "names off: the generated labels are the terrain-only ones (none)")
+				## The two in the order that went wrong now and then: the run waits for the table while the switch clears.
+				var carto: Node = _ws("CartographyWorkspace")
+				bridge.civ_populate()
+				_check(not bridge.market_table_ready(), "premise: the markers' table is not built yet")
+				carto._regenerate_labels_when_ready()
+				carto.clear_generated_labels()
+				await _settle()
+				_check(bridge.labels_render_list().is_empty(), "names off: a label run that was waiting does not come (%d labels)" % bridge.labels_render_list().size())

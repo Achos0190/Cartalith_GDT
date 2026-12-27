@@ -181,7 +181,8 @@ fn every_kind_is_in_the_edited_world() {
     assert!(json(&m, "entities/landmarks.json")["user_names"].as_object().is_some_and(|o| o.values().any(|v| v == "Old Smoky")));
     assert!(m.contains_key("entities/belief.json"), "a faith simulation");
     let world = &json(&m, "project.json")["world"];
-    assert!(world["name"].as_str().is_some_and(|n| !n.is_empty()), "the renamed world: {world}");
+    assert_eq!(world["name"], "Eldra", "the renamed world");
+    assert_eq!(json(&m, "params.json")["cartalith"]["world_name_typed"], true, "and that the user typed it");
 }
 
 /// Protects point 1, the whole keep set at once: with no parameter changed, a regenerate gives back the archive it
@@ -210,7 +211,7 @@ fn a_regenerate_with_nothing_changed_gives_back_every_member() {
 #[test]
 #[ignore = "needs _regenkeep_probe.gd's archives in REGEN_KEEP_OUT"]
 fn a_dial_moved_and_put_back_loses_nothing() {
-    let (before, away, back) = (read("before"), read("away"), read("back"));
+    let (before, away) = (read("before"), read("away"));
     let user_only = ["annotations/labels.json", "annotations/icons.json", "annotations/pois.json", "entities/town_layouts.json", "appearance_paint.json", "rasters/forced_lakes.u8", "drafts/paint.json", "drafts/sculpt.json", "entities/conflicts.json", "vault.json", "entities/factions.json", "entities/religions.json", "history/timeline.json"];
     for n in user_only {
         assert!(before.contains_key(n), "{n} is in the edited world");
@@ -218,15 +219,27 @@ fn a_dial_moved_and_put_back_loses_nothing() {
     }
     assert_eq!(json(&before, "entities/ways.json")["manual"], json(&away, "entities/ways.json")["manual"]);
     assert_eq!(json(&before, "project.json")["world"]["name"], json(&away, "project.json")["world"]["name"]);
+    assert_eq!(json(&away, "params.json")["cartalith"]["world_name_typed"], true);
+    let waits = &json(&away, "entities/settlements.json")["away_provinces"];
+    assert!(waits.as_array().is_some_and(|w| !w.is_empty()), "premise: a province with a note waits, in the save: {waits}");
 
     assert!(nothing_is_lost(&before, &away, &rows("away")) > 0, "premise: this climate moves places, so some edits wait");
 
+    // In the open world, and from the save made while the dial was away.
+    for run in ["back", "back_reopened"] {
+        everything_is_back(&before, run);
+    }
+}
+
+/// `run`, made after the dial was put back, equals `before` but for what the time away may leave.
+fn everything_is_back(before: &Members, run: &str) {
+    let back = read(run);
     // Ids drawn while away are never drawn again, so the counter is allowed to have moved on.
-    let mut differ = differing(&before, &back);
+    let mut differ = differing(before, &back);
     // A faith simulation run over other places is not this world's, so it was dropped while away, and reported.
     assert!(rows("away").contains(&("belief".into(), String::new())));
     differ.retain(|n| !["entities/settlements.json", "entities/ways.json", "entities/belief.json"].contains(&n.as_str()));
-    assert_eq!(differ, Vec::<String>::new(), "back");
+    assert_eq!(differ, Vec::<String>::new(), "{run}");
     // A road that was not there while the dial was away is a new road when it returns, with a new id. Everything else
     // about it is the same.
     let roads_without_ids = |m: &Members| {
@@ -234,18 +247,25 @@ fn a_dial_moved_and_put_back_loses_nothing() {
         d["roads"].as_array_mut().unwrap().iter_mut().for_each(|r| drop(r.as_object_mut().unwrap().remove("id")));
         d
     };
-    assert_eq!(roads_without_ids(&before), roads_without_ids(&back));
+    assert_eq!(roads_without_ids(before), roads_without_ids(&back), "{run}");
+    // Where each named town has stood is what the time away must leave: a note written there, on the same id, has to come
+    // off when a later world gives that id's town another place. It names towns of the user's, and nothing else.
+    let stood = json(&back, "entities/settlements.json")["earlier"].clone();
+    let ids = |v: &Value| -> BTreeSet<u64> { v.as_array().into_iter().flatten().filter_map(|p| p["id"].as_u64()).collect() };
+    let mine = ids(&json(before, "entities/settlements.json")["settlements"]);
+    assert!(!ids(&stood).is_empty() && ids(&stood).is_subset(&mine), "{run}: {stood}");
     let without_counter = |m: &Members| {
         let mut d = json(m, "entities/settlements.json");
         d.as_object_mut().unwrap().remove("next_id");
+        d.as_object_mut().unwrap().remove("earlier");
         // `[identity, id]`: the new ids just named.
         for r in d["network"]["roads"].as_array_mut().unwrap() {
             r.as_array_mut().unwrap().pop();
         }
         d
     };
-    assert_eq!(without_counter(&before), without_counter(&back));
-    assert_eq!(rows("back"), Vec::new());
+    assert_eq!(without_counter(before), without_counter(&back), "{run}");
+    assert_eq!(rows(run), Vec::new(), "{run}");
 }
 
 /// Without a record of the placement nothing proves which names are the user's, so every settlement of `before` must be
@@ -282,16 +302,52 @@ fn a_save_without_its_hydrology_keeps_its_data() {
 }
 
 /// Protects point 4: the committed populated fixture was saved before the placement record and before the sculpt log. Its
-/// data comes across unchanged, and the one thing that cannot (the strokes nobody recorded) is reported.
+/// data comes across unchanged, and what cannot is reported, nothing else: the strokes nobody recorded, and each place of
+/// it that finds no room.
+///
+/// Two legs. `plain`: the R1.5 fixes switched off, so the ground is the one it was saved on; every place fits and the report
+/// is exactly the three rows. `old`: as a user gets it. The fixes are on in saved worlds too (owner, Ruling LC item 1), so
+/// the ground moves, the settlements are placed elsewhere on it, and [`WAITING_IN_THE_OLD_SAVE`] wait, no other.
 #[test]
 #[ignore = "needs _regenkeep_probe.gd's archives in REGEN_KEEP_OUT"]
 fn a_save_from_before_the_record_keeps_its_data() {
-    let (before, after) = (read("old_before"), read("old_again"));
-    for n in ["annotations/labels.json", "annotations/icons.json", "annotations/pois.json", "entities/town_layouts.json", "appearance_paint.json", "rasters/forced_lakes.u8", "vault.json", "entities/factions.json"] {
-        assert!(before.contains_key(n), "{n} is in the fixture");
-        assert!(before[n] == after[n], "{n}");
+    for leg in ["plain", "old"] {
+        let (before, after) = (read(&format!("{leg}_before")), read(&format!("{leg}_again")));
+        for n in ["annotations/labels.json", "annotations/icons.json", "annotations/pois.json", "entities/town_layouts.json", "appearance_paint.json", "rasters/forced_lakes.u8", "vault.json", "entities/factions.json"] {
+            assert!(before.contains_key(n), "{leg}: {n} is in the fixture");
+            assert!(before[n] == after[n], "{leg}: {n}");
+        }
+        every_named_place_is_somewhere(&before, &after);
+        assert_eq!((&json(&before, "history/timeline.json")["year"], &json(&after, "history/timeline.json")["year"]), (&Value::from(40), &Value::from(40)), "{leg}");
+
+        // Every place is on the map or waits (`every_named_place_is_somewhere`, by id and name); which ones wait is pinned;
+        // and the report is one row for each of them and the three others, in this order, nothing else.
+        let want: &[(u64, &str)] = if leg == "old" { &WAITING_IN_THE_OLD_SAVE } else { &[] };
+        let settlements = json(&after, "entities/settlements.json");
+        let parked: Vec<&Value> = settlements["parked"].as_array().into_iter().flatten().collect();
+        assert_eq!(parked.iter().map(|p| (p["id"].as_u64().unwrap(), p["place"]["name"].as_str().unwrap())).collect::<Vec<_>>(), want, "{leg}: the places that wait");
+        let places = want.iter().map(|w| ("place".to_string(), w.0.to_string()));
+        let rest = ["terrain", "removals", "borders"].map(|k| (k.to_string(), String::new()));
+        assert_eq!(rows(&format!("{leg}_again")), places.chain(rest).collect::<Vec<_>>(), "{leg}: the report");
+
+        // Each of them waits with cause: the new world has nothing on its cell.
+        let cell = |v: &Value| (v["x"].as_u64().unwrap(), v["y"].as_u64().unwrap());
+        let taken: Vec<_> = settlements["settlements"].as_array().unwrap().iter().map(cell).collect();
+        assert!(parked.iter().all(|p| !taken.contains(&cell(&p["place"]))), "{leg}: a place waits though a settlement stands on its cell");
     }
-    every_named_place_is_somewhere(&before, &after);
-    assert_eq!((&json(&before, "history/timeline.json")["year"], &json(&after, "history/timeline.json")["year"]), (&Value::from(40), &Value::from(40)));
-    assert_eq!(rows("old_again"), ["terrain", "removals", "borders"].map(|k| (k.to_string(), String::new())));
 }
+
+/// The settlements of the 2026-12-21 fixture that the world it regenerates to today has no place for, by id: seven of its
+/// nine. The two others stand where they were (Arcjunjunlucforum) or one cell away under the same name (Ushirsrest). None
+/// waited when the fixture was made, four after the new order of the causal stages (C-2, C-5 and C-6a, `805a023f6`), these seven
+/// since the sediments, the lifted beds and towns that read the world's own rock (`975861b36`). **A change that moves the ground may change this list; then say here which change did,
+/// after looking at the new world. A change that moves no ground must not**: that is a place the regenerate lost its hold of.
+const WAITING_IN_THE_OLD_SAVE: [(u64, &str); 7] = [
+    (3, "Florbrynflorulavale"),
+    (4, "Grimkarcairn"),
+    (5, "Taela'elorashade"),
+    (6, "Dagrdagrkrunstokward"),
+    (7, "Vannyornnordskerry"),
+    (8, "Octcoriana"),
+    (9, "Saeilyylrest"),
+];

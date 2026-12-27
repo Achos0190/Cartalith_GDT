@@ -978,7 +978,7 @@ fn measure_godot_free() -> BTreeMap<String, usize> {
 }
 
 /// The pinned ceilings: Godot-free lines per file of `cartalith-godot/src`, measured by [`godot_free_lines`] at
-/// the tree this test landed on. **Measurements, not targets**: they only come down, as steps T1 to T5 move the
+/// the tree this test landed on; the seven that had fallen since were lowered to the count of 2026-12-27. **Measurements, not targets**: they only come down, as steps T1 to T5 move the
 /// code out (`REFACTOR_PLAN.md` §4.1's non-"godot" rows). A file not listed has a ceiling of zero, so a new
 /// Godot-free file fails until its lines are justified here by an owner-approved step. Regenerate with
 /// `LAYERING_PRINT=1 cargo test -p cartalith-engine --test layering godot_free_lines_never_rise -- --nocapture`.
@@ -1003,7 +1003,7 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("chronos_bridge.rs", 123),
     ("city_state_bridge.rs", 418),
     ("city_state_bridge/tests.rs", 222),
-    ("civ_military_bridge.rs", 712),
+    ("civ_military_bridge.rs", 706),
     ("civ_religion_bridge.rs", 279),
     ("civ_roster_bridge.rs", 1488),
     ("civ_tools_bridge.rs", 997),
@@ -1053,7 +1053,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("icon_bridge/brush.rs", 5),
     ("icon_bridge/generate.rs", 151),
     ("icon_bridge/pick.rs", 2),
-    ("info_tile.rs", 540),
+    // 536 + 3: R1.5, the softer relief's `zoom_detail_hold` handed on, so the info tile shades the bumps the map draws.
+    ("info_tile.rs", 539),
+    // 91 + 1: R1.5, the same.
     ("info_tile_digest.rs", 92),
     // 2439 + 8: R1.5 FX-08a (as `regen_keep.rs`).
     ("infra_tools_bridge.rs", 2447),
@@ -1090,7 +1092,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 3: `mod seam_wiring_tests` and its note (RX-07, RX-08), test-only.
     // + 10: R1.5 SW-1, `port_candidates_move_onto_the_shore` gets a world of its own, test-only.
     // + 17: R1.5 C-8 (REFACTOR_PLAN.md): the rock a civilisation was placed on, on `CivData` and `KeptCiv`, and the one reader of it.
-    ("lib.rs", 8831),
+    // 8793 + 2: R1.5 one seed (as `regen_keep.rs`), where a named town has stood, and which journeys wait, through Auto-populate.
+    ("lib.rs", 8795),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1105,8 +1108,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // their years, and the test of it. The law itself is in `cartalith_terrain::volcano_age`.
     // +39: R1.5 SW-1, a world records how its volcanoes were stamped: `LithoSource::of`, and the test that the tiles follow the years.
     // +21: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the tiles.
+    // 3914 + 1: R1.5, the same.
     ("lod_worker.rs", 3915),
-    ("measure_bridge.rs", 1185),
+    ("measure_bridge.rs", 1176),
     // 587 + 2: R1.5 FX-08a (as `regen_keep.rs`).
     // 589 + 59: R1.5 date-line names, one name for the sides of a river or a range (`join_chains`, `share_range_names`)
     // and their tests; they stand beside the naming they share.
@@ -1126,14 +1130,16 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +25: R1.5 SW-2, its four switches' defaults, rows and lists.
     // +8: R1.5 C-4's switch-on, its default, row and lists.
     // +9: R1.5 C-7's, the same.
-    ("params.rs", 2988),
+    // 2988 + 10: R1.5 one seed, `DEVICE_CHOICE`: the GPU choice goes with the rules a new world restarts from.
+    ("params.rs", 2998),
     ("peak_refit_harness.rs", 1089),
     ("poi_bridge.rs", 436),
     // R1.5 shell-small (Ruling LC item 43): the empty namespace struct of a new bridge file; the total stays under its ceiling.
     ("popout_close.rs", 7),
     ("print_gamut.rs", 662),
     ("print_gamut_tests.rs", 221),
-    ("print_sheet.rs", 583),
+    // 583 + 20: R1.5 world rename, the print title holds the longest (48-character) name, and its test.
+    ("print_sheet.rs", 603),
     ("progress_bridge.rs", 8),
     // 9976 + 90: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `save_and_reopen_for_tests` (`ReopenedForTests`).
     // 10066 + 461: R1.5 FX-08a (as `regen_keep.rs`).
@@ -1143,19 +1149,28 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +5: R1.5 SW-2, test-only, a saved world's rock column, which the towns read.
     // +5: R1.5 OG-11d (as `label_bridge/lake.rs`).
     // +39: R1.5 OG-11d (as `label_bridge/lake.rs`).
+    // +26: R1.5 one seed, the regions a note waits for, in the settlements document, and their test.
+    // +22: R1.5 one seed, where a named town has stood, and which journeys wait, in the same document, and their check; of the regions
+    // that are away only those something names.
     // 10613 + 31: R1.5, the softer relief (Ruling LC item 65), test-only: a saved project and a saved look under it.
-    ("project_bridge.rs", 10644),
+    ("project_bridge.rs", 10692),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
-    ("regen_bridge.rs", 185),
+    // 185 + 13: R1.5 one seed, `journey_ends`: the towns that the saved journeys name.
+    ("regen_bridge.rs", 198),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): what a same-seed regenerate keeps. Here because its rules read `CivData`, `PlaceExtras`,
     // `FactionRoster` and `SculptEditor`, which are still this crate's; it moves with them (T2-d).
     // 1462 + 2: R1.5 FX-08c (Ruling LC item 40): `Flag::at`, where a waiting settlement stood, so that the list beside the map can show it.
-    ("regen_keep.rs", 1464),
+    // 1464 + 41: R1.5 one seed, `AwayRegions` and the landmasses' ids through a recompute; the ids it keeps are dealt here.
+    // 1505 + 96: R1.5 one seed, an id never passes to another town, province or landmass (`match_places`, `PlaceRecord::earlier`,
+    // `keep_landmass_ids`).
+    ("regen_keep.rs", 1601),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): its unit tests.
     // 758 + 1: R1.5 FX-08c: its check.
-    ("regen_keep_tests.rs", 759),
+    // 759 + 91: R1.5 one seed, their three tests.
+    // 850 + 129: R1.5 one seed, the tests of that.
+    ("regen_keep_tests.rs", 979),
     // 0 + 329: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
     // +20: R1.5 OG-11d (as `label_bridge/lake.rs`).
     ("regen_turn.rs", 349),

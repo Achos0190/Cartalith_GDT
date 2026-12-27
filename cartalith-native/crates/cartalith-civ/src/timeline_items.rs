@@ -515,7 +515,7 @@ pub fn consolidated_document(items: &[&TimelineItem], world: &str, date: &str, v
             Err(_) => skipped.push(i.title.clone()),
         }
     }
-    let world = world.replace(['\n', '\r'], " ");
+    let world = yaml_quoted(world);
     let mut text = format!(
         "---\n{GENERATED_MARKER}\nworld: {world}\ngenerated: {date}\ndo-not-edit: regenerated each time it is opened; copy any block into your own note to keep it\n---\n\n# Consolidated timeline\n\n```chronos\n"
     );
@@ -534,6 +534,23 @@ pub fn consolidated_document(items: &[&TimelineItem], world: &str, date: &str, v
     }
     text.push_str("```\n");
     ChronosExport { text, written, skipped }
+}
+
+/// `s` as a YAML double-quoted scalar, for the front matter's one user-typed value (the world's name): a
+/// bare `Realm: The #2`, `[[x]]` or a leading quote is otherwise broken or other YAML. Backslashes and quotes
+/// are escaped; characters YAML does not allow (`naming::unprintable`; an older project's name can hold one) and line
+/// separators become spaces, so the value stays on its line and the file can be read.
+fn yaml_quoted(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '\\' | '"' => out.extend(['\\', c]),
+            c if crate::naming::unprintable(c) || matches!(c, '\u{2028}' | '\u{2029}' | '\u{feff}') => out.push(' '),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
 }
 
 /// Tests of the consolidated timeline, in `timeline_items/tests.rs`.

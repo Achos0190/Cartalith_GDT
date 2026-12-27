@@ -435,6 +435,16 @@ pub(crate) struct PlaceRecord {
     pub network: Option<Network>,
     /// See [`GivenNames`].
     pub given: GivenNames,
+    /// See [`AwayRegions`].
+    pub away: AwayRegions,
+    /// Where the towns that carry an edit, or that something names (`bound` in [`reattach`]), have stood before: every such
+    /// place as the generator made it, under the town's id; none for one that has stood in one place. A town's id is given only to a
+    /// place that is the same as **every** place it has had ([`match_places`]). Without that a note written while a dial was
+    /// away opened back home on a neighbour of another name (seeds 99 and 654, 2026-12-27). Saved.
+    pub earlier: Vec<NamedSettlement>,
+    /// The ends of saved journeys whose settlement this world does not have: the journey's id, whether it is the last end, and
+    /// the settlement's id. A journey holds points and no ids, and another town may stand on that point by now. Saved.
+    pub awaited: Vec<JourneyEnd>,
     /// The user cleared every road and lane at once, and nothing laid them again since: then another world's are not wanted
     /// either. Set by that button alone; whoever deletes them one by one removed those and no others.
     pub ways_cleared: bool,
@@ -446,6 +456,9 @@ pub(crate) struct PlaceRecord {
     pub places_cleared: bool,
 }
 
+/// A row of [`PlaceRecord::awaited`].
+pub(crate) type JourneyEnd = (u64, bool, u64);
+
 /// The names Rename all gave to provinces and landmasses, each with what it was given to. A regenerate names both afresh, so
 /// without this a name whose landmass changed its coast was gone without a word.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -454,6 +467,30 @@ pub(crate) struct GivenNames {
     pub provinces: Vec<(u64, String)>,
     /// The landmass' shape ([`shape`]), the name.
     pub continents: Vec<([usize; 5], String)>,
+}
+
+/// The provinces and landmasses that a note, a map picture, a timeline decision or an imported event names and this world
+/// does not have: each id with what its region is known by. Without it a region that comes back (a dial moved and put back) is
+/// taken for a new one, and the note stays detached from the very province it was written on (2026-12-27; seen since the
+/// ground began to follow the climate, `975861b36`). A pass over the open world, which does not know what is named, adds every
+/// region it took off the map ([`keep_province_ids`]); the next regenerate drops those nothing names, and a save leaves them
+/// out. Saved, so that it also holds over a reopen. Must never name a region that is in the world.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct AwayRegions {
+    /// The province's id, its seat's settlement id.
+    pub provinces: Vec<(i32, u64)>,
+    /// The landmass' id, its shape ([`shape`]).
+    pub continents: Vec<(i32, [usize; 5])>,
+}
+
+/// The rows of `known` (an id, what its region is known by) that `bound` names and that are not `here`, one an id. The
+/// first row of an id wins, so the outgoing world's own regions come before the ones it was already waiting for.
+fn still_away<T>(known: impl Iterator<Item = (i32, T)>, bound: &BTreeSet<i32>, here: &BTreeSet<i32>) -> Vec<(i32, T)> {
+    let mut rows = BTreeMap::new();
+    for (id, by) in known.filter(|k| bound.contains(&k.0) && !here.contains(&k.0)) {
+        rows.entry(id).or_insert(by);
+    }
+    rows.into_iter().collect()
 }
 
 /// What a landmass is known by: its cell count and bounds. One whose coast moved is another one, for lack of a better key.
@@ -679,7 +716,7 @@ impl PlaceRecord {
     /// Runs `f` on every settlement this record holds.
     pub fn each_settlement(&mut self, mut f: impl FnMut(&mut NamedSettlement)) {
         let held = self.parked.iter_mut().chain(self.placed.iter_mut()).flat_map(|p| p.generated.iter_mut().chain(p.live.iter_mut()));
-        self.generated.iter_mut().flatten().chain(held).for_each(&mut f);
+        self.generated.iter_mut().flatten().chain(held).chain(&mut self.earlier).for_each(&mut f);
     }
 
     /// Must be called before a settlement is taken out of `settlements` without the ways and provinces being built again.
@@ -814,11 +851,32 @@ impl OldCiv {
     }
 
     /// The settlement ids that this layer itself names: the towns of the recorded years, the ends of removed roads and
-    /// lanes, and the seats of provinces with a given name. As with a note's town (`BoundIds`), such a place must have its id again when it comes back, edited or not: the
-    /// timeline would otherwise show it as gone and another as new, and a removed road would return with it.
-    pub fn held_ids(&self) -> impl Iterator<Item = u64> + '_ {
+    /// lanes, and the seats of provinces with a given name, or that the user's data names (`bound_provinces`, by id). As with
+    /// a note's town (`BoundIds`), such a place must have its id again when it comes back, edited or not: the timeline would
+    /// otherwise show it as gone and another as new, a removed road would return with it, and a province is known by its
+    /// seat alone.
+    pub fn held_ids<'a>(&'a self, bound_provinces: &'a BTreeSet<i32>) -> impl Iterator<Item = u64> + 'a {
         let ends = self.removed.gone_roads.iter().chain(&self.removed.gone_lanes).flat_map(|r| [r.0, r.1]);
-        ends.chain(recorded_ids(&self.timeline)).chain(self.given.provinces.iter().map(|p| p.0))
+        let seats = self.seats_known().filter(|p| bound_provinces.contains(&p.0)).map(|p| p.1);
+        ends.chain(recorded_ids(&self.timeline)).chain(self.given.provinces.iter().map(|p| p.0)).chain(seats)
+    }
+
+    /// The settlements that journey `id`'s ends are looked for among: the ones it waits for ([`PlaceRecord::awaited`]), where
+    /// they stood, then those on the map. The first of two on one spot is taken (`journey_progress::bind_endpoint`), so a
+    /// town that stands there by now is not mistaken for the one the journey goes to.
+    pub fn places_of_journey(&self, id: u64) -> Vec<NamedSettlement> {
+        let waits = |q: &&ParkedPlace| self.places.awaited.iter().any(|e| (e.0, e.2) == (id, q.tid));
+        self.places.parked.iter().filter(waits).filter_map(|q| q.live.as_ref()).chain(&self.settlements).cloned().collect()
+    }
+
+    /// The id and the seat of every province of the outgoing world, then of those it was waiting for ([`AwayRegions`]).
+    fn seats_known(&self) -> impl Iterator<Item = (i32, u64)> + '_ {
+        self.provinces.iter().map(|o| (o.id, o.seat)).chain(self.places.away.provinces.iter().copied())
+    }
+
+    /// The same for landmasses, by shape.
+    fn shapes_known(&self) -> impl Iterator<Item = (i32, [usize; 5])> + '_ {
+        self.continents.iter().map(|o| (o.id, shape(o))).chain(self.places.away.continents.iter().copied())
     }
 
     /// The same, from a layer that stays in use: Auto-populate still needs it to merge from. Copies the recorded years.
@@ -918,43 +976,69 @@ pub(crate) fn merge_roster(old: &FactionRoster, made: &PlaceRecord, fresh: &Fact
     out
 }
 
-/// For each of `was` (generated records), the index in `now` of the same generated place, or `None`.
+/// An old town that looks for itself in a new world.
+pub(crate) struct Seek<'a> {
+    /// Every place its id has stood at, as the generator made it, the last one first ([`PlaceRecord::earlier`]).
+    pub stood: Vec<&'a NamedSettlement>,
+    /// It carries an edit, or something names it. Such a one is served before the others.
+    pub named: bool,
+}
+
+/// The cell a settlement stands on.
+fn cell(s: &NamedSettlement) -> (usize, usize) {
+    (s.placement.x, s.placement.y)
+}
+
+/// Whether two generated records are the very same: cell and name.
+fn identical(a: &NamedSettlement, b: &NamedSettlement) -> bool {
+    cell(a) == cell(b) && a.name == b.name
+}
+
+/// For each of `was`, the index in `now` of the same generated place, or `None`.
 ///
-/// 1. The same cell.
-/// 2. Otherwise the same **generated** name within `radius` cells: the place moved a little. The radius is the Journey
-///    Planner's stop radius and the name is its key, the rule Ruling AO already uses for which town a journey ends at
-///    (`journey_progress::bind_endpoint`). A name alone would not do: names are dealt in placement order, so after a
-///    change upstream the same name can turn up across the map.
+/// Two places are the same when they have the same cell, or the same **generated** name within `radius` cells: the place
+/// moved a little. The radius is the Journey Planner's stop radius and the name is its key, the rule Ruling AO already uses
+/// for which town a journey ends at (`journey_progress::bind_endpoint`). A name alone would not do: names are dealt in
+/// placement order, so after a change upstream the same name can turn up across the map.
 ///
-/// Every exact match is made before any near one, and no place of `now` is given out twice.
-pub(crate) fn match_places(was: &[&NamedSettlement], now: &[NamedSettlement], radius: f64, wrap_w: Option<usize>) -> Vec<Option<usize>> {
-    let by_cell: HashMap<(usize, usize), usize> = now.iter().enumerate().rev().map(|(i, s)| ((s.placement.x, s.placement.y), i)).collect();
+/// A chain of such steps leads anywhere (first the name to the next cell, then that cell to another name), so what is found
+/// must be the same as **every** place in [`Seek::stood`], not only as the last. Then whatever was written on the id, in any
+/// of those worlds, still stands on the place it was written on; a town that fits only some of them is another one.
+///
+/// Cell and name together come first, then the cell, then the name nearby, and no place of `now` is given out twice.
+pub(crate) fn match_places(was: &[Seek], now: &[NamedSettlement], radius: f64, wrap_w: Option<usize>) -> Vec<Option<usize>> {
+    let by_cell: HashMap<(usize, usize), usize> = now.iter().enumerate().rev().map(|(i, s)| (cell(s), i)).collect();
+    // The square of the distance to a place of the same name, when that is close enough.
+    let moved = |a: &NamedSettlement, b: &NamedSettlement| {
+        let mut dx = (a.placement.x as f64 - b.placement.x as f64).abs();
+        if let Some(gw) = wrap_w {
+            dx = dx.min(gw as f64 - dx);
+        }
+        let dy = a.placement.y as f64 - b.placement.y as f64;
+        Some(dx * dx + dy * dy).filter(|d2| a.name == b.name && *d2 < radius * radius)
+    };
     let mut taken = vec![false; now.len()];
-    let mut out: Vec<Option<usize>> = was
-        .iter()
-        .map(|w| {
-            let i = *by_cell.get(&(w.placement.x, w.placement.y))?;
-            (!std::mem::replace(&mut taken[i], true)).then_some(i)
-        })
-        .collect();
-    for (w, slot) in was.iter().zip(out.iter_mut()).filter(|(_, s)| s.is_none()) {
-        let near = now
-            .iter()
-            .enumerate()
-            .filter(|&(i, s)| !taken[i] && s.name == w.name)
-            .map(|(i, s)| {
-                let mut dx = (s.placement.x as f64 - w.placement.x as f64).abs();
-                if let Some(gw) = wrap_w {
-                    dx = dx.min(gw as f64 - dx);
+    let mut out = vec![None; was.len()];
+    for step in 0..3 {
+        for named in [true, false] {
+            for (w, slot) in was.iter().zip(&mut out).filter(|(w, _)| w.named == named) {
+                if slot.is_some() {
+                    continue;
                 }
-                let dy = s.placement.y as f64 - w.placement.y as f64;
-                (i, dx * dx + dy * dy)
-            })
-            .filter(|&(_, d2)| d2 < radius * radius)
-            .min_by(|a, b| a.1.total_cmp(&b.1));
-        if let Some((i, _)) = near {
-            taken[i] = true;
-            *slot = Some(i);
+                let fits = |i: usize, taken: &[bool]| !taken[i] && w.stood.iter().all(|p| cell(p) == cell(&now[i]) || moved(p, &now[i]).is_some());
+                let at = |p: &NamedSettlement| match step {
+                    0 => by_cell.get(&cell(p)).copied().filter(|&i| identical(p, &now[i]) && fits(i, &taken)),
+                    1 => by_cell.get(&cell(p)).copied().filter(|&i| fits(i, &taken)),
+                    _ => {
+                        let near = now.iter().enumerate().filter_map(|(i, s)| Some((i, moved(p, s)?))).filter(|n| fits(n.0, &taken));
+                        near.min_by(|a, b| a.1.total_cmp(&b.1)).map(|n| n.0)
+                    }
+                };
+                *slot = w.stood.iter().find_map(|p| at(p));
+                if let Some(i) = *slot {
+                    taken[i] = true;
+                }
+            }
         }
     }
     out
@@ -1023,6 +1107,8 @@ fn candidates(old: &OldCiv, live: &[NamedSettlement], places: &PlaceRecord) -> (
 /// - A place the **user put down** (absent from the record) is put back at its cell when `stands` says it can stand
 ///   there. It replaces a newly generated settlement on that very cell.
 /// - A world whose settlements the user cleared ([`PlaceRecord::places_cleared`]) gets no generated place at all.
+/// - What is the user's stays on the place it was made on: an id that carries an edit, or that `bound` names, is never
+///   given to another town ([`match_places`], [`PlaceRecord::earlier`]). The town that is there gets an id of its own.
 /// - Everything else that carries an edit, or that `bound` names (a link, a conflict, a frozen town), is **parked**.
 ///   Places parked by earlier regenerates are tried again.
 ///
@@ -1052,8 +1138,36 @@ pub(crate) fn reattach(
     let (want, by_hand) = candidates(old, old_live, old_places);
     // An unrecorded world's own places come first and say so; everything else was measured when it was parked.
     let measured = |w: &ParkedPlace| recorded || w.reason != ParkReason::Unrecorded || old_places.parked.iter().any(|q| q.tid == w.tid);
-    let refs: Vec<&NamedSettlement> = want.iter().filter_map(|w| w.generated.as_ref()).collect();
-    let hit = match_places(&refs, &civ.settlements, radius, wrap_w);
+    let mut earlier: HashMap<u64, Vec<&NamedSettlement>> = HashMap::new();
+    for p in &old_places.earlier {
+        earlier.entry(p.tid).or_default().push(p);
+    }
+    let seeks: Vec<Seek> = want
+        .iter()
+        .map(|w| {
+            let named = w.is_edit() || bound.contains(&w.tid);
+            // Nothing is on an unnamed one yet, so where it stood before does not matter.
+            let before = earlier.get(&w.tid).filter(|_| named).into_iter().flatten().copied();
+            Seek { stood: w.generated.iter().chain(before).collect(), named }
+        })
+        .collect();
+    let hit = match_places(&seeks, &civ.settlements, radius, wrap_w);
+    // Where each named one has stood, for the world after this. Two names on one cell already bind it to that cell.
+    let mut stood: Vec<NamedSettlement> = Vec::new();
+    for ((w, s), h) in want.iter().zip(&seeks).zip(&hit).filter(|((_, s), _)| s.named && !old_places.places_cleared) {
+        let first = stood.len();
+        for p in &s.stood {
+            let of = &stood[first..];
+            if !of.iter().any(|o| identical(o, p)) && of.iter().filter(|o| cell(o) == cell(p)).count() < 2 {
+                stood.push(NamedSettlement { tid: w.tid, ..(*p).clone() });
+            }
+        }
+        // One that has only ever stood where it is: that place is on record without this.
+        let here = h.map_or(s.stood[0], |i| &civ.settlements[i]);
+        if stood.len() == first + 1 && identical(&stood[first], here) {
+            stood.pop();
+        }
+    }
 
     // Ids first: the old one for a matched place, a never-issued one for any other.
     let first_new = old.next_tid.max(1);
@@ -1090,6 +1204,7 @@ pub(crate) fn reattach(
     // What was put back on the map with something of the user's, by its index.
     let mut back: HashMap<usize, ParkedPlace> = HashMap::new();
     civ.places.set.clear();
+    civ.places.earlier = stood;
     for (mut w, h) in want.into_iter().zip(hit) {
         let Some(g) = w.generated.clone() else { continue };
         let measured = measured(&w);
@@ -1310,16 +1425,56 @@ fn renumber_provinces(civ: &mut CivData, ids: &BTreeMap<i32, i32>) {
 /// Keeps every province's id through a pass that built `civ`'s provinces again: the one with the same seat as one of
 /// `was` ([`seats`] before the pass) gets its id back, and no other gets an id of `was`. The passes number provinces by
 /// their seat's position, so without this a note on province 3 opens on another one as soon as a city is added, deleted
-/// or changes tier. Changes nothing when the seats are the same ones.
+/// or changes tier. The same for the ids `civ` still waits for ([`AwayRegions`]): their own province gets them back and no
+/// other does. One the pass took off the map waits from now on too, or the pass after this one would deal its number to
+/// another. Changes nothing when the seats are the same ones.
 pub(crate) fn keep_province_ids(was: &[OldProvince], civ: &mut CivData) {
-    let rows: Vec<_> = seats(civ).iter().map(|p| (p.id, was.iter().find(|o| o.seat == p.seat).map(|o| o.id))).collect();
-    renumber_provinces(civ, &hold_ids(&rows, &was.iter().map(|o| o.id).collect()));
+    let known: Vec<(i32, u64)> = was.iter().map(|o| (o.id, o.seat)).chain(civ.places.away.provinces.iter().copied()).collect();
+    let rows: Vec<_> = seats(civ).iter().map(|p| (p.id, known.iter().find(|k| k.1 == p.seat).map(|k| k.0))).collect();
+    let ids = known.iter().map(|k| k.0).collect();
+    renumber_provinces(civ, &hold_ids(&rows, &ids));
+    civ.places.away.provinces = still_away(known.into_iter(), &ids, &civ.province_list.iter().map(|p| p.id).collect());
+}
+
+/// Whether `b` can be the landmass `a` after an edit of the open world's ground: no bound moved by more than a quarter of
+/// `a`'s longer side, and the cell count by no more than a quarter. The quarter is a judgement, and wide on purpose: a wrong
+/// answer is kept out by asking for the only such pair ([`keep_landmass_ids`]), not by this.
+fn alike(a: &[usize; 5], b: &[usize; 5]) -> bool {
+    let side = (a[3] - a[1]).max(a[4] - a[2]) + 1;
+    a[0].abs_diff(b[0]) * 4 <= a[0] && (1..5).all(|i| a[i].abs_diff(b[i]) * 4 <= side)
+}
+
+/// The same for landmasses, by shape. One of `was` whose coast the pass moved (a sculpted shore) is still the same when
+/// exactly one landmass of the new layer is [`alike`] and that one is like no other of `was`. Otherwise nobody can say which
+/// it is: its number then waits with its old shape and no other landmass gets it, so a note on it comes off and is reported
+/// (`WorldGen::regenerate_unfitted`) and never opens on another one.
+pub(crate) fn keep_landmass_ids(was: &[Continent], civ: &mut CivData) {
+    let (old, new): (Vec<_>, Vec<_>) = (was.iter().map(shape).collect(), civ.continents.iter().map(shape).collect());
+    let now = |s: &[usize; 5]| {
+        let mut like = new.iter().filter(|n| alike(s, n));
+        // One that did not change is alike to itself, so this never passes its number to another.
+        let one = like.next().filter(|n| like.next().is_none() && old.iter().filter(|o| alike(o, n)).count() == 1);
+        one.copied().unwrap_or(*s)
+    };
+    let known: Vec<_> = was.iter().map(|c| (c.id, now(&shape(c)))).chain(civ.places.away.continents.iter().copied()).collect();
+    let rows: Vec<_> = civ.continents.iter().map(|c| (c.id, known.iter().find(|k| k.1 == shape(c)).map(|k| k.0))).collect();
+    let ids = known.iter().map(|k| k.0).collect();
+    renumber_landmasses(civ, &hold_ids(&rows, &ids));
+    civ.places.away.continents = still_away(known.into_iter(), &ids, &civ.continents.iter().map(|c| c.id).collect());
+}
+
+/// Gives the landmasses of `civ` the ids in `ids` (now, new).
+fn renumber_landmasses(civ: &mut CivData, ids: &BTreeMap<i32, i32>) {
+    for c in &mut civ.continents {
+        c.id = ids.get(&c.id).copied().unwrap_or(c.id);
+    }
 }
 
 /// Carries province and landmass identity across: the ids the user's data names ([`hold_ids`]) and the names. The same
 /// province is the one with the same seat (by `tid`), and keeps its name while the seat keeps its own, because the one
 /// is made from the other; the same landmass is the one with exactly the same cell count and bounds. A landmass whose
-/// coast moved is not guessed at: a note on it is then reported.
+/// coast moved is not guessed at: a note on it is then reported. A named region this world does not have is written down
+/// ([`AwayRegions`]), and the one that comes back after any number of such worlds has its id again.
 pub(crate) fn hold_regions(old: &OldCiv, civ: &mut CivData, bound_provinces: &BTreeSet<i32>, bound_continents: &BTreeSet<i32>) {
     let mut rows = Vec::new();
     for p in &mut civ.province_list {
@@ -1333,7 +1488,7 @@ pub(crate) fn hold_regions(old: &OldCiv, civ: &mut CivData, bound_provinces: &BT
         if let Some((_, name)) = seat.and_then(|s| old.given.provinces.iter().find(|g| g.0 == s.tid)) {
             p.name.clone_from(name);
         }
-        rows.push((p.id, same.map(|o| o.id)));
+        rows.push((p.id, seat.and_then(|s| old.seats_known().find(|k| k.1 == s.tid)).map(|k| k.0)));
     }
     renumber_provinces(civ, &hold_ids(&rows, bound_provinces));
     let mut rows = Vec::new();
@@ -1345,13 +1500,14 @@ pub(crate) fn hold_regions(old: &OldCiv, civ: &mut CivData, bound_provinces: &BT
         if let Some((_, name)) = old.given.continents.iter().find(|g| g.0 == shape(c)) {
             c.name.clone_from(name);
         }
-        rows.push((c.id, same.map(|o| o.id)));
+        rows.push((c.id, old.shapes_known().find(|k| k.1 == shape(c)).map(|k| k.0)));
     }
-    let ids = hold_ids(&rows, bound_continents);
-    for c in &mut civ.continents {
-        c.id = ids.get(&c.id).copied().unwrap_or(c.id);
-    }
+    renumber_landmasses(civ, &hold_ids(&rows, bound_continents));
     civ.places.given.clone_from(&old.given);
+    civ.places.away = AwayRegions {
+        provinces: still_away(old.seats_known(), bound_provinces, &civ.province_list.iter().map(|p| p.id).collect()),
+        continents: still_away(old.shapes_known(), bound_continents, &civ.continents.iter().map(|c| c.id).collect()),
+    };
 }
 
 /// Everything a regenerate of the open world cannot carry: the ground edits of `log`, and, for a civilisation saved
