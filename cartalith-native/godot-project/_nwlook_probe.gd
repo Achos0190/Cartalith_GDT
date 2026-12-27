@@ -1,7 +1,7 @@
 extends "res://_window_margin_verify_probe.gd"
 ## How New world looks and behaves (owner, 2026-12-24: numbers near-white on a pale field, the seed below the fold at a UI scale of
 ## 125 or 150 %, Tab from Width jumping to Factions, texts cut off). Windowed, scratch APPDATA, window lock:
-##   --path . --resolution WxH res://_nwlook_probe.tscn -- --wleg fit|fold|tab|texts|ink|restack [--ui 1.5] [--light 1] [--shots <dir>] [--force-touch]
+##   --path . --resolution WxH res://_nwlook_probe.tscn -- --wleg fit|fold|tab|texts|ink|restack|shrink|shrinkall [--ui 1.5] [--light 1] [--shots <dir>] [--force-touch]
 ##   (restack: a window that changes size after opening, from `--resolution` to `--to`; run at 1180x720 --ui 1.5 --force-touch.)
 ## `RESULT` line = the result; no `RESULT` line = no result. The legs are asserted by literal values and by what the window shows.
 
@@ -380,6 +380,82 @@ func _w_fit() -> void:
 			print("FIT extent %d more %s: %s" % [st[0], st[1], " ; ".join(found).substr(0, 700)])
 		await _shot("fit_%d_%d" % [st[0], int(st[1])])
 	_ok("every field of New world is inside the window and reads in full", bad == 0, "%d of %d states" % [bad, states.size()])
+
+
+## **A main window that changes size with the dialog open** (2026-12-27): the dialog is fitted again without being reopened, and
+## what the user typed (not committed) and ticked stays. It failed on a shrink: the dialog was fitted only as it opened.
+## `--resolution` is the first size, `--to WxH` the second; the window goes there and back.
+func _w_shrink() -> void:
+	var d := await _open()
+	var first := get_window().size
+	var p := _arg("--to", "1000x700").split("x")
+	var box: LineEdit = d.seed_input.get_line_edit()
+	var at: Vector2 = box.get_global_rect().position + box.get_global_rect().size * Vector2(0.3, 0.5)
+	await _click(get_window().get_final_transform() * (at * d.content_scale_factor + Vector2(d.position)))
+	await _frames(4)
+	_ok("CONTROL: the click put the keys in the seed box", d.gui_get_focus_owner() == box)
+	var a := InputEventKey.new()
+	a.keycode = KEY_A
+	a.ctrl_pressed = true
+	a.pressed = true
+	get_window().push_input(a)
+	await _frames(2)
+	for ch in "123456789":
+		for down in [true, false]:
+			var k := InputEventKey.new()
+			k.keycode = KEY_0 + int(ch)
+			k.unicode = ch.unicode_at(0) if down else 0
+			k.pressed = down
+			get_window().push_input(k)
+			await _frames(1)
+	_ok("CONTROL: the seed is typed and not committed", box.text == "123456789" and int(d.seed_input.value) != 123456789, "%s / %d" % [box.text, int(d.seed_input.value)])
+	d.villages_check.button_pressed = not d.villages_check.button_pressed
+	var ticked: bool = d.villages_check.button_pressed
+	var step := 0
+	for sz in [Vector2i(int(p[0]), int(p[1])), first]:
+		get_window().size = sz
+		await _frames(30)
+		d = _dlg()
+		step += 1
+		var found := await _within(d)
+		var win := Rect2(Vector2.ZERO, Vector2(d.size) / d.content_scale_factor)
+		var create: Control = d._phone_create if d._phone else d.get_ok_button()
+		print("MEAS shrink %d main %s window %s at %s create %s" % [step, sz, d.size, d.position, create.get_global_rect()])
+		_ok("step %d: the dialog is still open and every control is inside it and the screen" % step, d.visible and found.is_empty(), " ; ".join(found).substr(0, 500))
+		_ok("step %d: Create is inside the window" % step, create.is_visible_in_tree() and win.grow(1).encloses(create.get_global_rect()), "%s in %s" % [create.get_global_rect(), win.size])
+		_ok("step %d: the typed seed is still there" % step, d.seed_input.get_line_edit().text == "123456789" and int(d.request().get("seed")) == 123456789, "'%s' / %s" % [d.seed_input.get_line_edit().text, d.request().get("seed")])
+		_ok("step %d: the ticked box keeps its tick" % step, d.villages_check.button_pressed == ticked)
+		await _shot("shrink%d" % step)
+
+
+## Every dialog of the census, open while the main window shrinks to `--to`, stays on the screen (the one hook is
+## `app.gd::_fit_open_dialogs`, not New World's own). Desktop and tablet; a phone window is the screen.
+func _w_shrinkall() -> void:
+	var first := get_window().size
+	var p := _arg("--to", "900x640").split("x")
+	var c := _census()
+	var n := 0
+	var off := PackedStringArray()
+	for name_ in c:
+		var before := _shown()
+		(c[name_] as Callable).call()
+		await _frames(12)
+		var w := _new_one(before)
+		if w == null or not w.visible or not w is AcceptDialog:
+			if w != null: await _put_away(w)
+			continue
+		n += 1
+		get_window().size = Vector2i(int(p[0]), int(p[1]))
+		await _frames(20)
+		if is_instance_valid(w) and w.visible:
+			for f in _faults(w):
+				if f.begins_with("off the screen"): off.append("%s [%s] %s" % [name_, w.title, f])
+		get_window().size = first
+		await _frames(12)
+		if is_instance_valid(w): await _put_away(w)
+	for f in off: print("OFF ", f)
+	_ok("CONTROL: dialogs were looked at", n >= 15, str(n))
+	_ok("no open dialog is left partly off a shrunk screen", off.is_empty(), "%d of %d" % [off.size(), n])
 
 
 ## A main window that changes size between openings: two columns, one where two do not fit, two again (2026-12-27,

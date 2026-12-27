@@ -8393,8 +8393,8 @@ struct WorldGen {
     /// [`absorb`]: WorldGen::absorb
     /// [`world_key`]: WorldGen::world_key
     world_origin: Option<String>,
-    /// The current world's own generated display name --
-    /// `OUTSTANDING_WORK.md`'s "`File > Recent worlds` leaves show a
+    /// The current world's display name, generated or typed by the user
+    /// ([`Self::world_name_typed`]) -- `OUTSTANDING_WORK.md`'s "`File > Recent worlds` leaves show a
     /// filename where the canvas shows the world" row, name half.
     ///
     /// **Generated once, from the seed, by [`absorb`]** (`cartalith_civ::
@@ -8418,6 +8418,13 @@ struct WorldGen {
     /// [`world_origin`]: WorldGen::world_origin
     /// [`get_world_name`]: WorldGen::get_world_name
     world_name: Option<String>,
+    /// Whether [`world_name`] was typed by the user (`set_world_name`, `name_style_bridge.rs`) rather than
+    /// generated from the seed. Rename all must never replace a typed one. Saved beside the settings
+    /// (`cartalith_io::WORLD_NAME_TYPED_KEY`); a same-seed regenerate and a region of this world keep it, a new world or an
+    /// import clears it.
+    ///
+    /// [`world_name`]: WorldGen::world_name
+    world_name_typed: bool,
     /// Whether the current `WorldSource::Loaded` world was read from a **flat
     /// legacy `.zip`** (`cartalith_io::ProjectData::legacy` was `Some`) rather
     /// than from a tree project saved without its substrate. Set by
@@ -8751,6 +8758,7 @@ impl IRefCounted for WorldGen {
             // by `absorb()` once a real seed exists, and before that there
             // is no seed to derive one from.
             world_name: None,
+            world_name_typed: false,
             loaded_legacy_zip: false,
             urban_rules: None,
             stretch_choices: std::cell::RefCell::new(std::collections::HashMap::new()),
@@ -9560,6 +9568,7 @@ impl WorldGen {
         // import's `seed` is the caller's own argument, so two imports at
         // the same seed name the same, exactly as two generates do.
         self.world_name = Some(cartalith_civ::naming::world_name(seed as u32));
+        self.world_name_typed = false;
         // SP-2 (Ruling AO): saved journeys are re-snapped onto this world
         // rather than dropped with the rest of the tool state. Last, because
         // routing reads `self.source`, which is only set a few lines up --
@@ -10647,7 +10656,7 @@ impl WorldGen {
         self.seed
     }
 
-    /// The current world's own generated display name, or an empty string
+    /// The current world's display name (generated, or typed: `set_world_name`), or an empty string
     /// before the first world exists or for a world loaded from an archive
     /// written before `project.json`'s `world.name` existed (`world_name`'s
     /// own doc). `set_status("top_world", ...)` and the Recent-worlds/
@@ -12303,6 +12312,7 @@ impl WorldGen {
         // fresh world. A save written before `world.name` existed leaves
         // this `None`, exactly as `world_origin` above does for `origin`.
         self.world_name = save.params.name.clone();
+        self.world_name_typed = cartalith_io::read_name_typed(&save.state);
         // FX-08a: the opened world's own log comes with its sculpt document (`project_open`).
         self.height_log = Default::default();
         self.turned_civ = None;
@@ -12402,6 +12412,7 @@ impl WorldGen {
         let params = self.save_params();
         let mut state = params::save_state(&self.params);
         self.rules_age.write(&self.params, &mut state[params::NATIVE_PARAMS_KEY]);
+        cartalith_io::write_name_typed(&mut state[params::NATIVE_PARAMS_KEY], self.world_name_typed);
 
         let mut buf: Vec<u8> = Vec::new();
         if let Err(e) =

@@ -1120,6 +1120,7 @@ func _unmount_composition() -> void:
 	_rail_chevron = null
 	_menu_undo_btn = null
 	_menu_redo_btn = null
+	_world_edit = null
 	_domain_buttons.clear()
 	_domain_marks.clear()
 	_rail_seps.clear()
@@ -2762,6 +2763,8 @@ func _build_menu_bar() -> Control:
 		var l := DccTheme.mono_label("", "text_dim", readout_fs, 1)
 		_status_labels["top_" + slot] = l
 		row.add_child(l)
+		if slot == "world":
+			_add_world_rename(row, l)
 		var gap := Control.new()
 		gap.custom_minimum_size.x = 22
 		row.add_child(gap)
@@ -2781,6 +2784,65 @@ func _build_menu_bar() -> Control:
 		+ "it and does not change the dark/light/follow-system mode stored there.")
 	row.add_child(theme_sq)
 	return bar
+
+## The pencil beside the world's name, where one is drawn (the menu bar; on a phone the app bar's pill, which
+## replaces it here because it is built second, as its `top_world` label does). `set_status("top_world", ...)`
+## shows it only while a world is named there. Cleared with the composition.
+var _world_edit: Control
+
+## The widest the menu bar draws the world's name, in the bar's units; a longer one is cut with an ellipsis. A
+## judgement: every generated "name · seed" fits, and a typed 48-character one pushed the tablet's last
+## button off a 1280-wide screen (measured by `_rename_world_probe.gd`).
+const WORLD_NAME_BAR_W := 320.0
+
+## The menu bar's two routes to Rename world (owner, 2026-12-27: click the name where it is already shown, with
+## a pencil beside it): the pencil, and the name itself. The pencil is one of the bar's `_menu_square`s; its
+## drawing is the Freehand glyph, which is a pencil (`dcc_icons.gd`).
+func _add_world_rename(row: HBoxContainer, label: Label) -> void:
+	var pad := Control.new()
+	pad.custom_minimum_size.x = 6
+	row.add_child(pad)
+	var b := _menu_square("", _request_world_rename)
+	b.icon = DccIcons.get_icon("freehand", 14 if _touch else 12)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.add_theme_color_override("icon_normal_color", DccTheme.c("text_secondary"))
+	b.add_theme_color_override("icon_hover_color", DccTheme.c("text_bright"))
+	b.add_theme_color_override("icon_pressed_color", DccTheme.c("text_bright"))
+	b.tooltip_text = "Rename world"
+	b.accessibility_name = "Rename world"
+	b.visible = false
+	row.add_child(b)
+	_world_edit = b
+	label.mouse_filter = Control.MOUSE_FILTER_STOP
+	label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	label.clip_text = true   # `_fit_world_name()` states its width
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.set_meta(_DccTextSize.NO_COLUMN_META, true)
+	label.gui_input.connect(_on_world_name_input.bind(label))
+
+## Gives the menu bar's world name its own width up to [constant WORLD_NAME_BAR_W] (a clipped label has none
+## of its own), and the whole text as its tooltip. The phone's app-bar subtitle is not sized here: it fills
+## its column.
+func _fit_world_name(l: Label) -> void:
+	if l.get_parent() != _world_edit.get_parent():
+		return
+	var font := l.get_theme_font("font")
+	var w := font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+	l.custom_minimum_size.x = minf(ceilf(w) + 1.0, WORLD_NAME_BAR_W)
+	l.tooltip_text = "%s\nRename world" % l.text
+
+## A click or tap on a place that shows the world's name: acts on the release, and only inside `on`, so a drag
+## that leaves it does nothing.
+func _on_world_name_input(event: InputEvent, on: Control) -> void:
+	var mb := event as InputEventMouseButton
+	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed \
+			and Rect2(Vector2.ZERO, on.size).has_point(mb.position):
+		_request_world_rename()
+
+## `DccApp.rename_world()` is the one rename (it refuses with a reason); a bare `DccShell` has none.
+func _request_world_rename() -> void:
+	if has_method("rename_world"):
+		call("rename_world")
 
 ## `◐` U+25D0. Not added to `DccIcons.SYMBOLS`, which is the shared table and
 ## not this file's to extend; it resolves through the same `SystemFont` fallback
@@ -7722,6 +7784,9 @@ func set_status(slot: String, text: String, token: String = "") -> void:
 	_status_tokens[slot] = token
 	l.text = text
 	l.add_theme_color_override("font_color", DccTheme.c(ink))
+	if slot == "top_world" and is_instance_valid(_world_edit):
+		_world_edit.visible = text != "" and text != "—"
+		_fit_world_name(l)
 	if slot == "autosave":
 		## `ink`, not `token` -- an omitted argument is now the empty string,
 		## and `DccTheme.c("")` is not a colour. The dot must follow whatever
@@ -8366,8 +8431,23 @@ func _build_phone_app_bar() -> PanelContainer:
 	## `{{worldMeta}}` is `9.5px 'IBM Plex Mono';color:var(--dim)`.
 	var subtitle := DccTheme.mono_label("", "text_faint", _pfont(10), 0)
 	_status_labels["top_world"] = subtitle
+	## A long typed name is cut with an ellipsis here rather than pushing the bar's two buttons off the screen.
+	subtitle.clip_text = true
+	subtitle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title_col.add_child(subtitle)
-	pill.add_child(title_col)
+	## The whole pill renames the world (owner, 2026-12-27), with the pencil that says so at its right end.
+	var pill_row := HBoxContainer.new()
+	pill_row.add_theme_constant_override("separation", _pscale(8))
+	pill_row.add_child(title_col)
+	var pencil := DccIcons.rect("freehand", _pscale(14), "text_dim")
+	pencil.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pencil.visible = false
+	pill_row.add_child(pencil)
+	_world_edit = pencil
+	pill.add_child(pill_row)
+	pill.custom_minimum_size.y = _ptap(DccTheme.PHONE_TAP_MIN)
+	pill.accessibility_name = "Rename world"
+	pill.gui_input.connect(_on_world_name_input.bind(pill))
 	row.add_child(pill)
 
 	## `⌕`. Only if the index it opens actually exists -- see this function's

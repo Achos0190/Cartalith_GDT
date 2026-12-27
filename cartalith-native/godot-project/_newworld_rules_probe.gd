@@ -59,17 +59,21 @@ extends Node
 
 const FIXTURE := "res://../crates/cartalith-godot/tests/fixtures/project_pre_substrate_2026-09-24.zip"
 ## The rules the fixture's `params.json` does not carry (so they load OFF), plus `passes.glacial`, which it carries as an
-## explicit `false`. Read off the archive with Python on 2026-11-13; typed here as literals.
+## explicit `false`. Read off the archive with Python on 2026-11-13; typed here as literals. `geology_karst` and
+## `geology_carve` came later (7b091d22d) and the archive carries neither.
 const LOADED_OFF := ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways", "tect.orogen_relief",
 	"tect.high_ceiling", "passes.glacial", "geology_model", "climate.rain_bspline", "volc.fill_edifice_pits",
-	"volc.morphometry", "volc.kind_dome"]
+	"volc.morphometry", "volc.kind_dome",
+	"geology_karst", "geology_carve"]
 ## The two rules the fixture carries as `true`.
 const LOADED_ON := ["integrate_drainage", "tect.narrow_plate_base_blur"]
 ## `params::defaults`' value of every rule checked, as literals: ON ...
 const APP_ON := ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways", "tect.orogen_relief",
 	"tect.high_ceiling", "passes.glacial", "geology_model", "climate.rain_bspline", "volc.fill_edifice_pits",
-	"volc.morphometry", "volc.kind_dome", "integrate_drainage", "tect.narrow_plate_base_blur", "geology_karst", "geology_carve"]
-## ... and OFF (karst and the rock-dependent valley width are on without the processes since Ruling IU item 1, 2026-12-05).
+	"volc.morphometry", "volc.kind_dome", "integrate_drainage", "tect.narrow_plate_base_blur",
+	## On in new worlds since Ruling IU item 1 (2026-12-05, 7b091d22d), with the geology processes still off.
+	"geology_karst", "geology_carve"]
+## ... and OFF (the geology processes and the relief model stay off in the app).
 const APP_OFF := ["geology_processes", "relief_model"]
 const SEED := 51203
 
@@ -84,7 +88,7 @@ var _grid := 160
 var _shots := ""
 var _fail := 0
 var _checks := 0
-## The status hint as the last run left it: Auto-populate writes its own over it a moment later.
+## The status hint as the last run left it, before Auto-populate adds its own words to it a moment later.
 var _hint_after_run := ""
 
 
@@ -137,14 +141,38 @@ func _create() -> void:
 	dlg.seed_input.value = SEED
 	dlg.grid_w_input.value = _grid
 	await _frames(2)
-	bridge._set_dirty(false)   ## Create asks about the unsaved world otherwise, and waits for an answer
+	## Create over a world with unsaved changes asks first (1e9e72ca6, 2026-11-23), and every world here is left unsaved by the
+	## run before it: unanswered, the second Create after an open never ran (this probe hung at L6). Answer the card as a user
+	## who wants the new world does; `asks` is read before the press, so a missing or uninvited card fails.
+	var asks: bool = bridge.unsaved_work()
+	var done := {"v": false}
+	## Connected last, so the shell's own handler has written its hint by then.
+	bridge.generation_finished.connect(func(_ok: bool):
+		_hint_after_run = _hint()
+		done["v"] = true, CONNECT_ONE_SHOT)
 	if dlg._phone_create != null:
 		dlg._phone_create.pressed.emit()
 	else:
 		dlg.get_ok_button().pressed.emit()
-	await bridge.generation_finished
-	_hint_after_run = _hint()
+	await _frames(2)
+	var discard := _discard_button()
+	_check((discard != null) == asks, "Create asks first exactly when the open world has unsaved changes (unsaved=%s, card=%s)" % [asks, discard != null])
+	if discard != null:
+		discard.pressed.emit()
+	while not done["v"]:
+		await get_tree().process_frame
 	await _frames(8)
+
+
+## The shell's card with a visible, enabled "Discard and create" button, or null (as `_newworld_sync_probe.gd` finds it).
+func _discard_button() -> Button:
+	for w in app.find_children("*", "AcceptDialog", true, false):
+		if w == dlg or not (w as Window).visible:
+			continue
+		for b in w.find_children("*", "Button", true, false):
+			if (b as Button).text.to_lower() == "discard and create" and (b as Button).is_visible_in_tree() and not (b as Button).disabled:
+				return b
+	return null
 
 
 func _open_fixture(path: String) -> bool:
@@ -281,8 +309,10 @@ func _ready() -> void:
 	for k in ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways"]:
 		_check(k in bridge.last_new_world_restored, "the bridge reports %s put back (%s)" % [k, str(bridge.last_new_world_restored)])
 	var hint := _hint()
-	_check(hint.contains("made with the current generation rules") and hint.contains("Rough routing") and hint.contains(" more differed"),
-		"the status hint names the first of the rules it put back, and how many more: '%s'" % hint)
+	## The hint names the first three and counts the rest. `ws_tect_editable` (c046e401b, 2026-11-22) is now the second of
+	## them, so Lake water balance is counted rather than named; the loop above asserts it was put back.
+	_check(hint.contains("made with the current generation rules (Rough routing") and hint.contains("Plates and drift editable under World Structure, Basin routing") and hint.contains(" more differed"),
+		"the status hint names the rules it put back: '%s'" % hint)
 
 	_log("-- L2c a heightmap import that fails, over the opened world")
 	_check(await _open_fixture(fixture), "the archive opens for the failing import")
@@ -332,8 +362,8 @@ func _ready() -> void:
 	_expect(APP_OFF, false, "new world")
 	for k in ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways"]:
 		_check(k in bridge.last_new_world_restored, "the bridge reports %s put back (%s)" % [k, str(bridge.last_new_world_restored)])
-	hint = _hint_after_run
-	_check(hint.contains("made with the current generation rules") and hint.contains("Basin routing"), "the status hint names them: '%s'" % hint)
+	for h in [_hint_after_run, _hint()]:
+		_check(h.contains("made with the current generation rules") and h.contains("Basin routing"), "the status hint names them, as the run ends and after Auto-populate: '%s'" % h)
 
 	_log("-- L5 open it again, untick Lake water balance, Create")
 	_check(await _open_fixture(fixture), "the archive opens again")

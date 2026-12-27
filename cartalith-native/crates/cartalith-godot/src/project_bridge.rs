@@ -4239,6 +4239,7 @@ impl WorldGen {
             write.cartalith_params = obj.remove("cartalith").unwrap_or(serde_json::Value::Null);
         }
         self.rules_age.write(&self.params, &mut write.cartalith_params);
+        cartalith_io::write_name_typed(&mut write.cartalith_params, self.world_name_typed);
         write.reference_params = state;
 
         let mut documents: BTreeMap<String, String> = BTreeMap::new();

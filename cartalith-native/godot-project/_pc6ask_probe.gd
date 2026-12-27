@@ -197,6 +197,14 @@ func _screen_of(cell: Vector2) -> Vector2:
 	return (ov as Control).get_global_transform() * ov._cell_to_screen(cell, ov._displayed_rect())
 
 
+## Where settlement `i`'s marker is DRAWN, which is where a press picks it. Not its cell: since Ruling HG (4e273cb24,
+## 2026-11-23, `civ.bank_sites`) a river town's marker stands on the bank, up to some 20 px from the cell, and a press on the
+## empty cell picks nothing (seven checks of this probe sat red on it).
+func _settle_screen(i: int) -> Vector2:
+	var ov = _app.viewport.overlay
+	return (ov as Control).get_global_transform() * ov._settle_pos(ov._settlements[i], ov._displayed_rect())
+
+
 ## Named settlements whose marker is inside the map view, as indices.
 func _visible_settlements() -> Array:
 	## Where a press reaches the map (`_on_map()`): inside the map's own host rect, which ends at both docks (the
@@ -208,7 +216,7 @@ func _visible_settlements() -> Array:
 		var s: Dictionary = all[i]
 		if String(s.get("name", "")).strip_edges() == "":
 			continue
-		if _on_map(_screen_of(Vector2(float(s.get("x", 0)), float(s.get("y", 0))))):
+		if _on_map(_settle_screen(i)):
 			out.append(i)
 	## Largest first: a village's marker is not drawn at every zoom, and a click on an undrawn one lands
 	## on whatever is under it (measured: a river, which the panel then shows).
@@ -235,9 +243,15 @@ func _on_map(p: Vector2) -> bool:
 
 
 func _click_settlement(i: int) -> void:
-	var s: Dictionary = _bridge.settlements()[i]
-	await _click_at(_screen_of(Vector2(float(s.get("x", 0)), float(s.get("y", 0)))))
+	await _click_at(_settle_screen(i))
 	await _settle(4)
+	## The click opens the marker's card (CL-3; click-through since 5baac436), a popup that covers the next press: on the
+	## tablet it took the year chip's (four checks red). Escape closes it and keeps the selection, as
+	## `_pc4context_probe.gd::_close_card()` does (2e9fd4db5).
+	var card = _app.context_broker.card if _app.context_broker != null else null
+	if card != null and is_instance_valid(card) and card.visible:
+		await _key(KEY_ESCAPE)
+		_ok(not card.visible, "Escape closes the marker card the click opened")
 
 
 func _name_of(i: int) -> String:
@@ -481,7 +495,7 @@ func _leg_desktop() -> void:
 	_ok(rnode.visible and _dock().current_tab() == "ask" and _win.is_open(), "Ctrl+J shows the hidden panel on Ask")
 	_ok(snap.call() == s0, "closing and reopening the panel keeps everything (%s)" % str(snap.call()))
 	await _click_settlement(b)
-	_ok(_app.selection == {"kind": "settlement", "id": b} and _dock().current_tab() == "ask", "a real map click on %s selects it and the Ask tab stays (selection %s, tab %s, at %s)" % [_name_of(b), str(_app.selection), _dock().current_tab(), str(_screen_of(Vector2(float(_bridge.settlements()[b].get("x", 0)), float(_bridge.settlements()[b].get("y", 0)))))])
+	_ok(_app.selection == {"kind": "settlement", "id": b} and _dock().current_tab() == "ask", "a real map click on %s selects it and the Ask tab stays (selection %s, tab %s, at %s)" % [_name_of(b), str(_app.selection), _dock().current_tab(), str(_settle_screen(b))])
 	_ok(snap.call() == s0, "reselecting keeps everything (%s)" % str(snap.call()))
 	var story := _menu("Story")
 	var si := story.get_item_index(DccMenus.ID_STORY_ASSISTANT) if story != null else -1

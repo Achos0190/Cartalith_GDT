@@ -356,11 +356,13 @@ func _leg_card() -> void:
 	for want in ["Grid", "Extent", "Cell size", "Aspect"]:
 		_check(_find_label(want) != null, "derived readout row `%s`" % want)
 
-	## And the four that were deliberately NOT lifted. `is_visible_in_tree()`
+	## And the three that were deliberately NOT lifted. `is_visible_in_tree()`
 	## is the claim, because they are all still built (`request()` and
-	## `_derived_grid_h()` read three of them).
+	## `_derived_grid_h()` read them). Village seeding was the fourth until
+	## 0362e9464 (owner report 2026-11-13) put it on the first screen of every form.
+	_check(dlg.villages_check != null and dlg.villages_check.is_visible_in_tree(), "Village seeding is on the phone's card")
 	for pair in [["grid_w_input", "Grid columns"], ["aspect_input", "Aspect (control)"],
-			["grid_h_input", "Grid rows"], ["villages_check", "Village seeding"]]:
+			["grid_h_input", "Grid rows"]]:
 		var ctl: Control = dlg.get(String(pair[0]))
 		_check(ctl != null and not ctl.is_visible_in_tree(),
 			"%s stays hidden on the phone" % String(pair[1]))
@@ -505,8 +507,10 @@ func _leg_gestures() -> void:
 	for e in app._workspace_panels["world"].categories:
 		if String((e as Dictionary).get("title", "")) == "Planet":
 			var pb: Control = (e as Dictionary).get("body") as Control
+			## The entry's own header button: on a phone it sits in a row with the control count (`DccWidgets.category`,
+			## 5600c60ca), so the wrapper's first child is not the button.
 			if pb != null and not pb.is_visible_in_tree():
-				(pb.get_parent().get_child(0) as Button).pressed.emit()
+				((e as Dictionary).get("button") as Button).pressed.emit()
 	await _frames(6)
 	var ws: Node = app._workspace_panels.get("world")
 	var slider := _first_slider(scroll)
@@ -572,6 +576,13 @@ func _leg_gestures() -> void:
 	## move half of the claim is made on the second drag, over a sheet that is
 	## already stale and therefore repaints in place.
 	for pass_i in 2:
+		## The first write regenerates the world (live since efaadcc51), and while the engine works the busy overlay takes
+		## every event (cc8085538, owner 2026-10-11), so a drag sent then is swallowed by design.
+		var waited := 0
+		while (app.bridge.generating or app.busy_overlay.visible) and waited < 1200:
+			await get_tree().create_timer(0.25).timeout
+			waited += 1
+		_check(not app.bridge.generating and not app.busy_overlay.visible, "pass %d: the engine is idle before the drag" % pass_i)
 		slider = _first_slider(scroll)
 		if slider == null:
 			_check(false, "the slider is gone after pass %d" % pass_i)

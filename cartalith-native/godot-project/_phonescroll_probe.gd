@@ -410,7 +410,10 @@ func _safe_start(s: Scroller, p: Vector2) -> Vector2:
 	for dx in [0.0, 60.0, -60.0, 120.0, -120.0, 30.0, -30.0]:
 		var q := p + Vector2(dx, 0.0)
 		var h := _hit(s.win, q)
-		if h == null or not (h is Slider or h is ScrollBar or h is SpinBox or h is LineEdit or h is TextEdit or h.get_class() == "SpinBoxLineEdit"):
+		## The scroller itself is safe: when `s` is a `TextEdit`, moving off it put the stroke in the margin beside it, which
+		## scrolls nothing (Generation info, 8 of 12 strokes). A point with nothing under it is off the window, not safe: a
+		## start moved to x = 394 on a 393 screen scrolled nothing (Journey planner).
+		if h != null and (h == s.node or not (h is Slider or h is ScrollBar or h is SpinBox or h is LineEdit or h is TextEdit or h.get_class() == "SpinBoxLineEdit")):
 			return q
 	return p
 
@@ -606,7 +609,10 @@ func _surfaces() -> Array:
 	## find covered by an opaque page (right sheet, search, MORE) and report as unscrollable: the same state the old loop
 	## ended in (CARTOGRAPHY on a tool row), reached by the MAP tab.
 	out.append(["phone tab MAP after the domain sheets", func(): a._pick_phone_tab("map"); a.set_phone_detent("half")])
-	out.append(["right sheet", func(): a.phone_show_right_sheet()])
+	## MAP drops to its peek first, which hides its own scroller: since 2026-11-13 (fe94da0c7) the MAP sheet has a body that
+	## overflows (`dcc_shell.gd::_refresh_phone_map_row`), and left at half it lay wholly under the right sheet, search and
+	## MORE, where no finger reaches it (seven checks red for it). Its own drags are the "phone tab MAP" surfaces above.
+	out.append(["right sheet", func(): a.set_phone_detent("peek"); a.phone_show_right_sheet()])
 	out.append(["search results", func(): a.open_find_on_map(); a._phone_search_field.text = "a"; a._refresh_phone_search()])
 	out.append(["MORE root", func(): a._phone_menu.open()])
 	for id in a._phone_menu.SCREEN_TITLES.keys():

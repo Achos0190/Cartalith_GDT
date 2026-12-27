@@ -177,8 +177,25 @@ func _ensure_open() -> void:
 func _create_and_wait() -> void:
 	var finished := {"v": false}
 	dlg.auto_populate_finished.connect(func(_r): finished["v"] = true, CONNECT_ONE_SHOT)
+	## Create over a world with unsaved changes asks first (1e9e72ca6, 2026-11-23), and every world here is left unsaved by the
+	## run before it: unanswered, the second Create never ran and this probe hung. Answer as a user who wants the new world
+	## does; `asks` is read before the press, so a missing or uninvited card fails.
+	var asks: bool = bridge.unsaved_work()
+	var done := {"v": false}
+	bridge.generation_finished.connect(func(_ok: bool): done["v"] = true, CONNECT_ONE_SHOT)
 	dlg.get_ok_button().pressed.emit()
-	await bridge.generation_finished
+	await _frames(2)
+	var discard: Button = null
+	for w in app.find_children("*", "AcceptDialog", true, false):
+		if w != dlg and (w as Window).visible:
+			for b in w.find_children("*", "Button", true, false):
+				if (b as Button).text.to_lower() == "discard and create" and (b as Button).is_visible_in_tree():
+					discard = b
+	_check((discard != null) == asks, "Create asks first exactly when the open world has unsaved changes (unsaved=%s, card=%s)" % [asks, discard != null])
+	if discard != null:
+		discard.pressed.emit()
+	while not done["v"]:
+		await get_tree().process_frame
 	var guard := 0
 	while not finished["v"] and guard < 4000:
 		await get_tree().process_frame

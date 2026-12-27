@@ -78,6 +78,9 @@ func _run(app: Node, tag: String) -> void:
 	var on_form := {
 		"map-width preset": d.size_preset_input,
 		"archetype": d.archetype_input,
+		## On the first screen of every form since 0362e9464 (owner report 2026-11-13: the village settings "seem to have
+		## gone missing"); it used to be folded under More options.
+		"villages toggle": d.villages_check,
 	}
 	for k in on_form:
 		_ck(tag, "%s reachable on every density" % k, _shown(on_form[k]),
@@ -88,7 +91,6 @@ func _run(app: Node, tag: String) -> void:
 		"extent dropdown": d.extent_input,
 		"grid columns": d.grid_w_input,
 		"grid rows": d.grid_h_input,
-		"villages toggle": d.villages_check,
 	}
 	for k in folded:
 		_ck(tag, "%s hidden by default" % k, not _shown(folded[k]),
@@ -96,7 +98,7 @@ func _run(app: Node, tag: String) -> void:
 	if not phone:
 		d.set_more_open(true)
 		await _frames(3)
-		for k in ["grid columns", "grid rows", "villages toggle"]:
+		for k in ["grid columns", "grid rows"]:
 			_ck(tag, "%s reachable once More options opens" % k, _shown(folded[k]),
 				"shown=%s" % _shown(folded[k]))
 		_ck(tag, "extent dropdown still hidden once More options opens",

@@ -288,6 +288,25 @@ fn write_f32_entries<W: Write>(sink: &mut W, values: &[f32]) -> std::io::Result<
 
 /// Unit tests for [`write_save`]/[`params_json`]'s reference-format entries
 /// and its `origin`/`name` provenance members.
+/// The key, in `params.json`'s `cartalith` block (the flat layout's `state.cartalith`), that says the saved
+/// `world.name` ([`SaveParams::name`]) was typed by the user. Written only when `true`, so an older file, or
+/// one whose name is the generated one, has no key; a build that does not know it skips it (parameter keys
+/// are read by name). `SAVEFILE_COMPAT.md` section 13.1.
+pub const WORLD_NAME_TYPED_KEY: &str = "world_name_typed";
+
+/// Puts [`WORLD_NAME_TYPED_KEY`] into a save's `cartalith` block when the name was typed. Writes nothing for
+/// a generated name, and nothing when the block is not an object.
+pub fn write_name_typed(block: &mut serde_json::Value, typed: bool) {
+    if let (true, Some(o)) = (typed, block.as_object_mut()) {
+        o.insert(WORLD_NAME_TYPED_KEY.to_string(), true.into());
+    }
+}
+
+/// Whether a save's `state` object says its world name was typed. Absent, or anything but `true`, is `false`.
+pub fn read_name_typed(state: &serde_json::Value) -> bool {
+    state["cartalith"][WORLD_NAME_TYPED_KEY].as_bool() == Some(true)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -453,6 +472,34 @@ mod tests {
             let back = crate::load_save(Cursor::new(&buf)).expect("read back");
             assert_eq!(back.params.name.as_deref(), name, "world name did not survive");
         }
+    }
+
+    /// Protects: a typed name and its record survive both save layouts, and a generated name writes no key, so
+    /// a file from before the key is read as generated. MUTATION: `write_name_typed` writing nothing, or
+    /// `read_name_typed` reading the wrong block.
+    #[test]
+    fn a_typed_world_name_survives_both_save_layouts() {
+        for typed in [true, false] {
+            let name = if typed { "North \u{b7} South" } else { "The Vharen Reach" };
+            let (mut params, fields) = sample(4, 4);
+            params.name = Some(name.to_string());
+            let mut state = serde_json::json!({ "cartalith": { "use_gpu": false } });
+            write_name_typed(&mut state["cartalith"], typed);
+            assert_eq!(state["cartalith"].get(WORLD_NAME_TYPED_KEY).is_some(), typed);
+
+            let mut flat = Vec::new();
+            write_save(Cursor::new(&mut flat), &SaveWrite { params: &params, state: state.clone(), fields: &fields }).expect("flat");
+            let back = load_save(Cursor::new(&flat)).expect("flat read");
+            assert_eq!((back.params.name.as_deref(), read_name_typed(&back.state)), (Some(name), typed), "flat");
+
+            let mut write = crate::ProjectWrite::new(&params, &fields);
+            write.cartalith_params = state["cartalith"].clone();
+            let mut tree = Vec::new();
+            crate::write_project(Cursor::new(&mut tree), &write).expect("tree");
+            let back = crate::read_project(Cursor::new(&tree)).expect("tree read");
+            assert_eq!((back.save.params.name.as_deref(), read_name_typed(&back.save.state)), (Some(name), typed), "tree");
+        }
+        assert!(!read_name_typed(&serde_json::json!({ "cartalith": {} })), "an older file says nothing");
     }
 
     /// Protects: the six keys this writer owns (GW, GH, state.world, state.seaLevel,

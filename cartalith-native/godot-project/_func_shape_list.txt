@@ -728,6 +728,7 @@ WorldGen	ns_style_csv	&self	1	exclude	takes arguments (no fixed argument table a
 WorldGen	ns_world_state	&self	0	call	no-argument readout (body read; callees traced two hops)
 WorldGen	ns_set_world_default	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	ns_assign_faction	&mut self	2	exclude	takes arguments (no fixed argument table at G0-e2)
+WorldGen	set_world_name	&mut self	1	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	ns_rename_all	&mut self	2	exclude	takes arguments (no fixed argument table at G0-e2)
 WorldGen	ns_rename_undo	&mut self	0	exclude	&mut self: may change state
 WorldGen	ns_can_undo_rename	&self	0	call	no-argument readout (body read; callees traced two hops)
