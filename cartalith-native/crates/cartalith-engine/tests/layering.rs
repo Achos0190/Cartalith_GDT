@@ -978,7 +978,7 @@ fn measure_godot_free() -> BTreeMap<String, usize> {
 }
 
 /// The pinned ceilings: Godot-free lines per file of `cartalith-godot/src`, measured by [`godot_free_lines`] at
-/// the tree this test landed on. **Measurements, not targets**: they only come down, as steps T1 to T5 move the
+/// the tree this test landed on; the seven that had fallen since were lowered to the count of 2026-12-27. **Measurements, not targets**: they only come down, as steps T1 to T5 move the
 /// code out (`REFACTOR_PLAN.md` §4.1's non-"godot" rows). A file not listed has a ceiling of zero, so a new
 /// Godot-free file fails until its lines are justified here by an owner-approved step. Regenerate with
 /// `LAYERING_PRINT=1 cargo test -p cartalith-engine --test layering godot_free_lines_never_rise -- --nocapture`.
@@ -1003,7 +1003,7 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("chronos_bridge.rs", 123),
     ("city_state_bridge.rs", 418),
     ("city_state_bridge/tests.rs", 222),
-    ("civ_military_bridge.rs", 712),
+    ("civ_military_bridge.rs", 706),
     ("civ_religion_bridge.rs", 279),
     ("civ_roster_bridge.rs", 1488),
     ("civ_tools_bridge.rs", 997),
@@ -1052,8 +1052,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("icon_bridge/brush.rs", 5),
     ("icon_bridge/generate.rs", 151),
     ("icon_bridge/pick.rs", 2),
-    ("info_tile.rs", 540),
-    ("info_tile_digest.rs", 92),
+    ("info_tile.rs", 536),
+    ("info_tile_digest.rs", 91),
     // 2439 + 8: R1.5 FX-08a (as `regen_keep.rs`).
     ("infra_tools_bridge.rs", 2447),
     ("journey_bridge.rs", 1290),
@@ -1089,7 +1089,7 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 3: `mod seam_wiring_tests` and its note (RX-07, RX-08), test-only.
     // + 10: R1.5 SW-1, `port_candidates_move_onto_the_shore` gets a world of its own, test-only.
     // + 17: R1.5 C-8 (REFACTOR_PLAN.md): the rock a civilisation was placed on, on `CivData` and `KeptCiv`, and the one reader of it.
-    ("lib.rs", 8831),
+    ("lib.rs", 8793),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1102,8 +1102,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // their years, and the test of it. The law itself is in `cartalith_terrain::volcano_age`.
     // +39: R1.5 SW-1, a world records how its volcanoes were stamped: `LithoSource::of`, and the test that the tiles follow the years.
     // +21: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the tiles.
-    ("lod_worker.rs", 3915),
-    ("measure_bridge.rs", 1185),
+    ("lod_worker.rs", 3914),
+    ("measure_bridge.rs", 1176),
     // 587 + 2: R1.5 FX-08a (as `regen_keep.rs`).
     // 589 + 59: R1.5 date-line names, one name for the sides of a river or a range (`join_chains`, `share_range_names`)
     // and their tests; they stand beside the naming they share.
@@ -1164,7 +1164,7 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 16811 + 60: R1.5, its sea by metres (item 47).
     // 16871 - 13: R1.5, calm plains, held amplitude, mottle fade (item 47).
     // 16858 + 73: R1.5, the pale coast edge (item 47).
-    ("render.rs", 16931),
+    ("render.rs", 16930),
     ("river_delta.rs", 2101),
     ("river_field.rs", 2001),
     ("river_leg_current_census.rs", 1283),

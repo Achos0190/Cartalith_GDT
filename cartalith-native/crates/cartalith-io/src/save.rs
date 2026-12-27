@@ -286,8 +286,6 @@ fn write_f32_entries<W: Write>(sink: &mut W, values: &[f32]) -> std::io::Result<
     Ok(())
 }
 
-/// Unit tests for [`write_save`]/[`params_json`]'s reference-format entries
-/// and its `origin`/`name` provenance members.
 /// The key, in `params.json`'s `cartalith` block (the flat layout's `state.cartalith`), that says the saved
 /// `world.name` ([`SaveParams::name`]) was typed by the user. Written only when `true`, so an older file, or
 /// one whose name is the generated one, has no key; a build that does not know it skips it (parameter keys
@@ -307,6 +305,8 @@ pub fn read_name_typed(state: &serde_json::Value) -> bool {
     state["cartalith"][WORLD_NAME_TYPED_KEY].as_bool() == Some(true)
 }
 
+/// Unit tests for [`write_save`]/[`params_json`]'s reference-format entries
+/// and its `origin`/`name` provenance members.
 #[cfg(test)]
 mod tests {
     use super::*;

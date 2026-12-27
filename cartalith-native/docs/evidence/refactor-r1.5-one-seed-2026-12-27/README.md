@@ -77,11 +77,41 @@ can swap numbers at a recompute; a picked journey with a point its mode never co
 | GT-bench, GT-bench planet, GT-lod | unchanged: `14dcc0aee843d283/45f30fd714504dc8`, `0365cfb0ff33d1c1/bc358b9650623306`, `47646743df22f7b0` |
 | `par_test.py` | 7,973 passed, 0 failed, 259 ignored |
 
-Not run: a device; a map of 2 048 cells through all routes; `_newworld_rules_probe` on the tablet and phone forms,
-`_autopopulate_probe` on the phone.
+Not run: a device; a map of 2 048 cells through all routes. The tablet and phone forms of the rules probe and the phone form of
+the Auto-populate probe came with the join (section 4).
 
-## 4. How to run
+## 4. Joined with `r1.5-merge14` (small shell batch d, the world rename)
+
+Both lanes had mended the same two faults. One mend of each is left:
+
+- **Lake water balance:** the one here, `WorldGen::choose_new_world_rule`. Batch d's way (`_lake_choice` in the form, sent as
+  `request["lake_balance"]` and written in `EngineBridge.generate`) is out. What it also covered needs no code of its own: a
+  window built again for another form reads the choice from the engine, and the notice and the hint are lists of what differs, which
+  the balance then does not. `_newworld_rules_probe` now asks for all three, and turns the screen round on the tablet and phone.
+- **Names off:** batch d's. It ends the waiting run too, and also reads the label sizes again, which that run would have done.
+
+The typed world name and the regions that wait live in two members of the save and do not meet in the code. The keep probe now
+types a name, and has a leg that saves while the dial is away, opens that save and puts the dial back; the gate holds it to
+the world before, as it does the leg without a save.
+
+The four pins raised here fit the joined tree. Seven others in `layering.rs` were 60 lines above the count since before both
+lanes; they are lowered to it.
+
+| What, on the joined tree | Result |
+|---|---|
+| `_newworld_rules_probe` desktop / tablet / phone | 0 of 198 / 200 / 200 |
+| `_autopopulate_probe` desktop / tablet / phone | 0 of 96 / 0 of 101 / 0 of 101 |
+| `_newworld_sync_probe` desktop / tablet / phone | 0 of 133 each |
+| `_rename_world_probe` desktop / tablet / phone; `_worldname_probe` | 0 of 73 / 73 / 80; pass |
+| `_nwlook_probe` shrink desktop / tablet / phone; `_newworld_items_probe` | 0 of 12 each; 0 of 70 |
+| `_oneseed_probe`, GPU off / on; `_regenkeep_cases_probe` | 0 / 0; 0 |
+| `_regenkeep_probe` and `regen_keep_gate`; `_resavefix_probe` and `resave_gate` | 0 and 6 passed; 0 and 1 passed |
+| Mutants (`tools/mut_j.py`; the form's call) | 2 of 2 killed, control green; the call out, on the tablet: 11 of 200 red, each new check among them |
+| GT-bench, planet, GT-lod | unchanged, the values above |
+| `par_test.py` | 7,975 passed, 0 failed, 259 ignored |
+
+## 5. How to run
 
 `_oneseed_probe.gd` (its header) makes the worlds; `tools/digest.py DIR/*.ctl` prints a digest a field. `tools/run.py` starts one
 Godot with a scratch APPDATA; `tools/rk.sh` runs the keep probe for the gate; `tools/bis.sh` built the suspects;
-`tools/mutants.py apply | run | restore`. The paths in them are this lane's.
+`tools/mutants.py apply | run | restore`; `tools/mut_j.py` for the joined tree. The paths in them are this lane's.

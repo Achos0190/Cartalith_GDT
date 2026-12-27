@@ -181,7 +181,8 @@ fn every_kind_is_in_the_edited_world() {
     assert!(json(&m, "entities/landmarks.json")["user_names"].as_object().is_some_and(|o| o.values().any(|v| v == "Old Smoky")));
     assert!(m.contains_key("entities/belief.json"), "a faith simulation");
     let world = &json(&m, "project.json")["world"];
-    assert!(world["name"].as_str().is_some_and(|n| !n.is_empty()), "the renamed world: {world}");
+    assert_eq!(world["name"], "Eldra", "the renamed world");
+    assert_eq!(json(&m, "params.json")["cartalith"]["world_name_typed"], true, "and that the user typed it");
 }
 
 /// Protects point 1, the whole keep set at once: with no parameter changed, a regenerate gives back the archive it
@@ -210,7 +211,7 @@ fn a_regenerate_with_nothing_changed_gives_back_every_member() {
 #[test]
 #[ignore = "needs _regenkeep_probe.gd's archives in REGEN_KEEP_OUT"]
 fn a_dial_moved_and_put_back_loses_nothing() {
-    let (before, away, back) = (read("before"), read("away"), read("back"));
+    let (before, away) = (read("before"), read("away"));
     let user_only = ["annotations/labels.json", "annotations/icons.json", "annotations/pois.json", "entities/town_layouts.json", "appearance_paint.json", "rasters/forced_lakes.u8", "drafts/paint.json", "drafts/sculpt.json", "entities/conflicts.json", "vault.json", "entities/factions.json", "entities/religions.json", "history/timeline.json"];
     for n in user_only {
         assert!(before.contains_key(n), "{n} is in the edited world");
@@ -218,15 +219,27 @@ fn a_dial_moved_and_put_back_loses_nothing() {
     }
     assert_eq!(json(&before, "entities/ways.json")["manual"], json(&away, "entities/ways.json")["manual"]);
     assert_eq!(json(&before, "project.json")["world"]["name"], json(&away, "project.json")["world"]["name"]);
+    assert_eq!(json(&away, "params.json")["cartalith"]["world_name_typed"], true);
+    let waits = &json(&away, "entities/settlements.json")["away_provinces"];
+    assert!(waits.as_array().is_some_and(|w| !w.is_empty()), "premise: a province with a note waits, in the save: {waits}");
 
     assert!(nothing_is_lost(&before, &away, &rows("away")) > 0, "premise: this climate moves places, so some edits wait");
 
+    // In the open world, and from the save made while the dial was away.
+    for run in ["back", "back_reopened"] {
+        everything_is_back(&before, run);
+    }
+}
+
+/// `run`, made after the dial was put back, equals `before` but for what the time away may leave.
+fn everything_is_back(before: &Members, run: &str) {
+    let back = read(run);
     // Ids drawn while away are never drawn again, so the counter is allowed to have moved on.
-    let mut differ = differing(&before, &back);
+    let mut differ = differing(before, &back);
     // A faith simulation run over other places is not this world's, so it was dropped while away, and reported.
     assert!(rows("away").contains(&("belief".into(), String::new())));
     differ.retain(|n| !["entities/settlements.json", "entities/ways.json", "entities/belief.json"].contains(&n.as_str()));
-    assert_eq!(differ, Vec::<String>::new(), "back");
+    assert_eq!(differ, Vec::<String>::new(), "{run}");
     // A road that was not there while the dial was away is a new road when it returns, with a new id. Everything else
     // about it is the same.
     let roads_without_ids = |m: &Members| {
@@ -234,7 +247,7 @@ fn a_dial_moved_and_put_back_loses_nothing() {
         d["roads"].as_array_mut().unwrap().iter_mut().for_each(|r| drop(r.as_object_mut().unwrap().remove("id")));
         d
     };
-    assert_eq!(roads_without_ids(&before), roads_without_ids(&back));
+    assert_eq!(roads_without_ids(before), roads_without_ids(&back), "{run}");
     let without_counter = |m: &Members| {
         let mut d = json(m, "entities/settlements.json");
         d.as_object_mut().unwrap().remove("next_id");
@@ -244,8 +257,8 @@ fn a_dial_moved_and_put_back_loses_nothing() {
         }
         d
     };
-    assert_eq!(without_counter(&before), without_counter(&back));
-    assert_eq!(rows("back"), Vec::new());
+    assert_eq!(without_counter(before), without_counter(&back), "{run}");
+    assert_eq!(rows(run), Vec::new(), "{run}");
 }
 
 /// Without a record of the placement nothing proves which names are the user's, so every settlement of `before` must be

@@ -238,7 +238,7 @@ func _ready() -> void:
 	_tag = _arg("--tag", "nwrules")
 	for a in OS.get_cmdline_user_args():
 		var s := String(a)
-		if s.begins_with("--") and not (s in ["--force-touch", "--vp", "--tag", "--grid", "--shots"]):
+		if s.begins_with("--") and not (s in ["--force-touch", "--density", "--vp", "--tag", "--grid", "--shots"]):
 			_log("ABORT unknown flag %s" % s)
 			get_tree().quit(2)
 			return
@@ -377,8 +377,22 @@ func _ready() -> void:
 		dlg.lake_balance_check.button_pressed = false
 		await _frames(2)
 	_check(bridge.param_get("lake_balance") == false, "the untick reached the engine")
+	_check(_notice().contains("Rough routing on") and not _notice().contains("Lake water balance"), "the notice no longer promises the balance: '%s'" % _notice())
+	## A window built again for another form, and a phone or tablet turned round, show what the user set.
+	await app._remount_composition(null)
+	await _frames(40)
+	dlg = app.new_world_dialog
+	_check(dlg.visible and dlg.lake_balance_check != null and not dlg.lake_balance_check.button_pressed, "the box stays OFF when the window is built again")
+	_check(_notice().contains("Rough routing on") and not _notice().contains("Lake water balance"), "and so does the notice: '%s'" % _notice())
+	if "--force-touch" in OS.get_cmdline_user_args():
+		for turn in 2:
+			_vp.size = Vector2i(_vp.size.y, _vp.size.x)
+			await _frames(40)
+			dlg = app.new_world_dialog
+			_check(dlg.visible and not dlg.lake_balance_check.button_pressed, "the box stays OFF on a screen turned to %s" % _vp.size)
 	await _create()
 	_expect(["lake_balance"], false, "the user's choice")
+	_check("rough_routing" in bridge.last_new_world_restored and not "lake_balance" in bridge.last_new_world_restored, "the hint's list has the rules put back, not the balance: %s" % str(bridge.last_new_world_restored))
 	_expect(["rough_routing", "basin_routing", "civ.merge_ways", "volc.kind_dome", "passes.glacial"], true, "the other rules")
 
 	_log("-- L6 another New World, nothing opened between")

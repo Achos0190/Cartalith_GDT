@@ -13,6 +13,7 @@ extends SceneTree
 ##                  (save, reopen, regenerate, save)
 ##   away.ctl       regenerated with another climate (settlements move; edits are parked)
 ##   back.ctl       regenerated with the climate put back
+##   back_reopened.ctl   the same, but `away.ctl` opened in a fresh `WorldGen` first: what waits must come through the save
 ##   populated.ctl  after `civ_populate_keep` (Auto-populate keeping the edits)
 ##   old_before.ctl / old_again.ctl   the committed populated fixture (a save from before the placement record), opened
 ##                  and re-saved, and the same after a regenerate
@@ -99,6 +100,12 @@ func _init() -> void:
 	_regenerate(g, "away", out)
 	g.set_params({"climate.lat_n": lat})
 	_regenerate(g, "back", out)
+	var b := WorldGen.new()
+	_step("open away.ctl", bool(b.project_open(out.path_join("away.ctl")).get("ok", false)))
+	b.set_params({"climate.lat_n": lat})
+	_regenerate(b, "back_reopened", out)
+	for w: WorldGen in [g, r, b]:
+		_step("the typed world name is kept", w.get_world_name() == "Eldra", w.get_world_name())
 
 	var pop: Dictionary = g.civ_populate_keep()
 	_step("civ_populate_keep", bool(pop.get("ok", false)) and int(pop["settlements"]) == g.get_settlements().size(), pop)
@@ -214,6 +221,7 @@ func _build(g: WorldGen, vault: String, pack: String) -> void:
 	var towns: Array = g.get_settlements()
 	if not _step("the world has at least ten settlements", towns.size() >= 10, towns.size()):
 		return
+	_step("the world is renamed", bool(g.set_world_name("Eldra").get("ok", false)))
 
 	# --- The ground: a mountain stroke, a river and a lake, three commits; the lake forced into the water.
 	var a := Vector2(float(towns[0]["x"]), float(towns[0]["y"]))

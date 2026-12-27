@@ -77,7 +77,7 @@ func _ready() -> void:
 	_tag = _arg("--tag", "ap")
 	for a in OS.get_cmdline_user_args():
 		var s := String(a)
-		if s.begins_with("--") and not (s in ["--force-touch", "--vp", "--tag", "--grid", "--legs"]):
+		if s.begins_with("--") and not (s in ["--force-touch", "--density", "--vp", "--tag", "--grid", "--legs"]):
 			_log("ABORT unknown flag %s" % s)
 			get_tree().quit(2)
 			return

@@ -341,10 +341,6 @@ var biome_k_check: CheckBox
 ## Re-read on every open by `_sync_from_engine()` from the value Create will use (Ruling EV), so it
 ## can never show on while the engine would make the world with it off.
 var lake_balance_check: CheckBox
-## The Lake water balance box as the user moved it since this window last read the engine, `null` when they have not.
-## Create sends it (`generate_checked`) because the box's own write does not always count as a choice; see
-## `EngineBridge.generate`.
-var _lake_choice = null
 ## The line naming the generation rules Create will change from the open world's (Ruling EV,
 ## `_refresh_rules_notice`); hidden when it changes none. Built in `_build()` on every form.
 var rules_notice_label: Label
@@ -2612,7 +2608,6 @@ func _build_lake_balance(parent: Control) -> void:
 	var on := bool(live if live != null else row.get("default", false))
 	lake_balance_check = DccWidgets.toggle(parent, "Lake water balance", on,
 		func(v: bool):
-			_lake_choice = v
 			bridge.param_set("lake_balance", v)
 			bridge.choose_new_world_rule("lake_balance", v)
 			## The box is a session choice now, so the rules notice may lose or gain this row.
@@ -3102,8 +3097,6 @@ func generate_checked(on_cancel: Callable = Callable(), new_world: bool = false,
 			host.set_status("hint", EngineBridge.GENERATE_LOCK_TIP, "accent")
 		return
 	var r := generate_request()
-	if new_world and _lake_choice != null:
-		r["lake_balance"] = _lake_choice
 	confirm_phone_memory_then(int(r["grid_w"]), int(r["grid_h"]),
 		func():
 			if not before.is_valid():
@@ -3320,7 +3313,6 @@ func _sync_from_engine() -> void:
 	## opening a save from before Ruling ET it read on while the engine held it
 	## off and Create made the world with it off. `null` (no table yet) leaves it.
 	if lake_balance_check != null:
-		_lake_choice = null
 		var lb = bridge.new_world_param("lake_balance")
 		if lb != null:
 			lake_balance_check.set_pressed_no_signal(bool(lb))
@@ -3359,9 +3351,6 @@ func _refresh_rules_notice() -> void:
 	if rules_notice_label == null or bridge == null:
 		return
 	var keys: PackedStringArray = bridge.new_world_rule_changes()
-	## Unticked over a world that already has it off: Create leaves it off, so the notice does not promise it on.
-	if _lake_choice != null and bridge.param_get("lake_balance") == _lake_choice and "lake_balance" in keys:
-		keys.remove_at(keys.find("lake_balance"))
 	if keys.is_empty():
 		rules_notice_label.visible = false
 		rules_notice_label.text = ""
@@ -3460,7 +3449,6 @@ func represent_capture() -> Dictionary:
 		## The boxes that live only here until Create (`request()` reads the controls' own fields); the rest of the form's
 		## choices are pushed to the engine as they are made, so the new dialog reads them back.
 		"villages": _villages, "metropolis": _metropolis, "biome_k": _biome_k, "recovery": _recovery_phase,
-		"lake": _lake_choice,
 		"scroll": WindowRepresent.scroll_value(_rep_scroll_node()),
 	}
 
@@ -3504,10 +3492,6 @@ func represent_restore(bag: Dictionary) -> void:
 		biome_k_check.set_pressed_no_signal(_biome_k)
 	if recovery_input != null and _recovery_phase < recovery_input.item_count:
 		recovery_input.select(_recovery_phase)
-	if bag.get("lake") != null and lake_balance_check != null:
-		_lake_choice = bool(bag["lake"])
-		lake_balance_check.set_pressed_no_signal(_lake_choice)
-		_refresh_rules_notice()
 	_refresh_dimensions()
 	_restoring = false
 	_history_push_pending = bool(bag["push_pending"])
