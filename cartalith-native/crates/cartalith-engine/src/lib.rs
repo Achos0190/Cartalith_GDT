@@ -1286,6 +1286,14 @@ pub struct CivParams {
     /// **Off here** (D-2), **on in every world of the app since SW-2** (2026-12-23), saved ones included when they are populated again
     /// (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`).
     pub rock_column: bool,
+    /// **No new settlement in or right beside the crater of a living volcano; a dead one's crater may hold one where its soil is good**
+    /// (`REFACTOR_PLAN.md` C-12; owner Ruling LC item 62, `cartalith_civ::crater_zone`). Read by every pass that places a settlement: the first
+    /// placement, the junction hamlets, the villages, and the hamlets a recovery run founds. Never moves or removes a settlement that stands, and
+    /// never asks one the user puts down. Needs the volcano table.
+    ///
+    /// **`false` here and in the app** until the owner has seen its pictures (Ruling LC item 13); no `PARAMS` row yet (`REFACTOR_PLAN.md` D-2).
+    /// Temporary (Ruling LE).
+    pub crater_keep_out: bool,
     /// Owner Ruling FK item 2 (2026-11-16, `LARGE_ITEM_RULINGS.md`): a town is
     /// a port candidate (`civ_is_coastal`'s badge, which the shore nudge and
     /// `harbour_box` then read) only with the ocean within about 4 km
@@ -2647,6 +2655,8 @@ impl WorldParams {
                 map_crossings: false,
                 // C-8: the reference has no rock column.
                 rock_column: false,
+                // C-12: off, waiting for the owner's eye (see the field).
+                crater_keep_out: false,
                 // Ruling FK item 2: the reference badges ports within its own radius.
                 port_reach: false,
                 // F33: the reference names a merged stage for the survivor's biome.

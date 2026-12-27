@@ -1015,6 +1015,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 1: R1.5 C-8 (as `lib.rs`).
     ("conflict_bridge.rs", 271),
     ("context_pick_bridge.rs", 1811),
+    // Test-only: C-12's wiring through `compute_civilisation`, private to `lib.rs` (Ruling LC item 62).
+    ("crater_keep_out_tests.rs", 114),
     ("device_stage_bench.rs", 351),
     ("ef9_bridge.rs", 236),
     // 410 + 13: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `erode_with_recompute_for_tests`.

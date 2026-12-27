@@ -108,6 +108,8 @@ mod river_leg_current_census;
 mod seam_wiring_tests;
 #[cfg(test)]
 mod rock_column_tests;
+#[cfg(test)]
+mod crater_keep_out_tests;
 mod campaign_bridge;
 mod civ_military_bridge;
 mod civ_roster_bridge;
@@ -5618,6 +5620,15 @@ pub(crate) fn harbour_badge(
     radius_badge && cartalith_civ::urban_adapter::um_box_has_sea(field, water_bodies, gw, gh, sea_level, map_width_km, x as f64, y as f64)
 }
 
+/// `class`, the world's water classes, with the cells barred that the craters of its volcanoes close to a new settlement
+/// (`cartalith_civ::crater_zone`, `civ.crater_keep_out`); `None` without a volcano table. For generation and the timeline, so that both ask one rule.
+fn barred_sites(class: &[u8], ws: &cartalith_engine::WorldState, soil: &[f32], gw: usize, gh: usize, map_width_km: f64, world: bool) -> Option<Vec<u8>> {
+    let volcanoes = ws.volcanoes.as_deref()?;
+    let mut class = class.to_vec();
+    cartalith_civ::crater_zone::bar_craters(&mut class, volcanoes, soil, &ws.field, ws.sea_level, gw, gh, map_width_km / gw as f64, world);
+    Some(class)
+}
+
 /// The civilisation pass over a finished world: biome, soil, water access, carrying capacity, resource potentials,
 /// settlement suitability, placement, roads, provinces and naming, in the order the body below runs them, returned as one [`CivData`].
 ///
@@ -5869,6 +5880,15 @@ fn compute_civilisation(
     let mut suit = cartalith_civ::build_settlement_suitability(
         &soil, &water_access, &carrying_cap, &ws.field, &soil_slope, gw, gh, sea_level, Some(&ctx),
     );
+    // C-12 (`civ.crater_keep_out`): the water classes as the passes that place a settlement read them, with the cells beside a living
+    // crater barred, and no suitability there for a seed to stand on. Off: the world's own classes, by control flow.
+    let barred = opts.crater_keep_out.then(|| barred_sites(&wb.classification, ws, &soil, gw, gh, map_width_km, world)).flatten();
+    if let Some(b) = &barred {
+        for (s, _) in suit.iter_mut().zip(b).filter(|(_, c)| **c == cartalith_civ::crater_zone::SITE_BARRED) {
+            *s = 0.0;
+        }
+    }
+    let site_class: &[u8] = barred.as_deref().unwrap_or(&wb.classification);
     // SG-02: which kept settlements are road-network nodes, as indices back
     // into the kept list. Villages are excluded (see `CivData::village_tids`),
     // so this is not the identity map and `topology`'s edge endpoints have to
@@ -5911,7 +5931,7 @@ fn compute_civilisation(
             // `river_constraint` is `None` with `civ.river_front` off: the
             // reference's placement by control flow.
             let mut placed = cartalith_civ::place_settlements_on_rivers(
-                &seeds, &suit, &ws.field, &wb.classification, &wb.fill_level, gw, gh, sea_level, world, opts.factions.max(0),
+                &seeds, &suit, &ws.field, site_class, &wb.fill_level, gw, gh, sea_level, world, opts.factions.max(0),
                 &flood, &ws.flow_discharge, flow_thresh, map_width_km, want, river_constraint,
                 // Ruling FI items 1 and 3: port candidates nudged to the shore.
                 opts.port_shore,
@@ -6138,7 +6158,7 @@ fn compute_civilisation(
     // Off: control flow skips it.
     if opts.junction_settlements && !keeping {
         let ways0 = consolidate(&topology, &settlements, &ws.field, &wb.classification, gw, gh, map_width_km);
-        let (field, class, flow) = (&ws.field, &wb.classification, &ws.flow_discharge);
+        let (field, class, flow) = (&ws.field, site_class, &ws.flow_discharge);
         let dry = |x: usize, y: usize| field[y * gw + x] as f64 >= sea_level && class[y * gw + x] == 0;
         let river = |x: usize, y: usize| flow[y * gw + x] as f64 >= flow_thresh;
         let jw = cartalith_civ::junction::JunctionWorld { gw, gh, map_width_km, dry: &dry, river: &river, cultures: faction_cultures };
@@ -6170,7 +6190,7 @@ fn compute_civilisation(
             &mut rng,
             &suit,
             &ws.field,
-            &wb.classification,
+            site_class,
             &wb.fill_level,
             gw,
             gh,
@@ -26439,6 +26459,7 @@ impl WorldGen {
         let sea_level = self.sea_level;
         let world_wrap = self.world;
         let map_width_km = self.map_width_km;
+        let peak_m = self.world_peak_m();
 
         let (pairs, mut rejected_vec) = sim_dict_to_pairs(&request);
         let (req, more_rejected) = timeline_bridge::collapse_sim_request_from_pairs(&pairs);
@@ -26471,7 +26492,19 @@ impl WorldGen {
         let mut next_tid = civ.next_tid;
         let step_scale = (req.step_years.max(1) as f64 / 100.0).min(1.0);
         let (field, flow) = (&ws.field, &ws.flow_discharge);
-        let dry = |x: usize, y: usize| field[y * gw + x] as f64 >= sea_level;
+        // C-12: a founded hamlet keeps off the craters by generation's own rule, on soil read the way the civilisation was placed on it.
+        let barred = (found_on && self.params.civ.crater_keep_out)
+            .then(|| {
+                let slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, world_wrap);
+                let lithology = civ.lithology(ws, sea_level, peak_m);
+                let soil = cartalith_civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &slope, &ws.age_field);
+                barred_sites(&civ.water_bodies, ws, &soil, gw, gh, map_width_km, world_wrap)
+            })
+            .flatten();
+        let dry = |x: usize, y: usize| {
+            let i = y * gw + x;
+            field[i] as f64 >= sea_level && barred.as_ref().is_none_or(|b| b[i] != cartalith_civ::crater_zone::SITE_BARRED)
+        };
         let river = |x: usize, y: usize| flow[y * gw + x] as f64 >= flow_thresh;
         // The roster's cultures name each hamlet as generation does (the founder is the nearest larger place's faction).
         let cultures = civ.faction_roster.cultures();

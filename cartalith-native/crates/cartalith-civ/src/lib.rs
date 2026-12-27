@@ -164,6 +164,9 @@ pub mod way_join;
 /// Owner finding F27 / Ruling GL (2026-11-22): a settlement founded where roads converge, more
 /// likely near a river and between larger settlements. Port-only; behind `civ.junction_settlements`.
 pub mod junction;
+/// Owner Ruling LC item 62 (2026-12-27, R1.5 step C-12): no new settlement in or right beside a living volcano's crater. Port-only; behind
+/// `civ.crater_keep_out`.
+pub mod crater_zone;
 /// Owner Ruling EU item 3 (2026-11-12): river stretches offered per stretch,
 /// each with a recommended hull, and accepted stretches spliced into the plan as
 /// river legs. Port-only; a plan with no legs is unchanged. See the module doc.
