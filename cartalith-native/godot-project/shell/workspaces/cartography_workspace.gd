@@ -3717,6 +3717,11 @@ func _apply_role_defaults_to_labels() -> void:
 ## the shell runs the labelling pass on every `generation_finished`, so a Create with Names off had labels anyway.
 ## Not an edit: the next `generation_finished` or Generate labels press runs the pass again, exactly as for any world.
 func clear_generated_labels() -> void:
+	## The `generation_finished` run may still be waiting for the markers' table (`_regenerate_labels_when_ready`, since
+	## 5ba227bc8) and put the labels back a moment later: end its wait, and do the one other thing it would have done
+	## (2026-12-27, `_newworld_items_probe.gd`: Names off, 36 generated labels).
+	_label_wait_token += 1
+	_reload_label_class_specs()
 	if not bridge.labels_clear_generated():
 		return
 	_label_class_counts.clear()

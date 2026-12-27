@@ -1,0 +1,14 @@
+Fourth round: the last line of each run. base = library of 440e9eac6 (its engine code is 704d5ef5b's), n2 and n3 = this round's (n3: the save writes only named regions).
+w48_base: RESULT notes walk { "checked": 38925, "on": 19393, "off": 19532, "WRONG": 171, "unlisted": 5333, "ghost": 0, "home off": 4, "FAIL": 0 } bad=5508
+w48_n3: RESULT notes walk { "checked": 38925, "on": 19231, "off": 19694, "WRONG": 0, "unlisted": 0, "ghost": 0, "home off": 0, "FAIL": 0 } bad=0
+journey3: RESULT journey fails=0 checks=18
+walkf: RESULT walk { "right": 408, "waits": 0, "WRONG": 0, "ground": 0 } fail=0
+walkfe: RESULT walk { "right": 408, "waits": 0, "WRONG": 0, "ground": 0 } fail=0
+v20d_base: RESULT vhomes home { "home-continent right": 35, "home-province right": 140, "away-province WRONG": 48, "home-settlement right": 301, "away-settlement WRONG": 96 }
+v20d_n2: RESULT vhomes home { "home-continent right": 35, "home-province right": 140, "away-province WRONG": 46, "home-settlement right": 301, "away-settlement WRONG": 94 }
+autop: [desk] RESULT desk fail=0 skip=0 checks=97
+flow: FLOW RESULT 560 checks, 0 failed (desktop)
+bar_desk: RESULT: PASS (0 failed, 41 checks)
+bar_phone: RESULT: SKIPPED (--bar measures the menu bar, and the phone has none; its app bar is checked by the run without --bar)
+ren_desk: RESULT: PASS (0 failed, 73 checks)
+v20d, lines with a note on another cell: base 4, n2 0

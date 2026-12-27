@@ -40,7 +40,7 @@ pub use project::{
     PROJECT_FORMAT_VERSION, PROJECT_MANIFEST, RASTER_SLOTS, SHUFFLED_INFIX, SUBSTRATE_MEMBER, SUBSTRATE_RASTERS,
 };
 pub use repair::{damaged_rasters, read_project_repaired, repair_grid, GridRepair};
-pub use save::{params_json, write_save, SaveError, SaveWrite, SAVE_VERSION};
+pub use save::{params_json, read_name_typed, write_name_typed, write_save, SaveError, SaveWrite, SAVE_VERSION, WORLD_NAME_TYPED_KEY};
 pub use tiles::{
     build_tile_manifest, js_num, json_string, manifest_json, pack_height16, unpack_height16, CoarseBounds, TileManifest,
     TileManifestOpts, TileRecord,
@@ -90,7 +90,9 @@ pub struct SaveParams {
     /// a filename where the canvas shows the world" row. Carries no parity
     /// contract — this concept does not exist in the reference at all
     /// (`cartalith_civ::naming::world_name`'s own doc) — and is generated
-    /// once, from the seed, when a world is created, not re-derived here.
+    /// once, from the seed, when a world is created, not re-derived here. The
+    /// user may type another (`cartalith-godot`'s `set_world_name`); this type
+    /// carries whichever it is.
     ///
     /// **`None` means the archive did not say, and nothing else** — the same
     /// shape as `origin` immediately above, for the same reason: every

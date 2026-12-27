@@ -1,0 +1,9 @@
+== none: test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s 
+== journeys_wait: test a_dial_moved_and_put_back_loses_nothing ... FAILED test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s 
+== extra_member: test a_dial_moved_and_put_back_loses_nothing ... FAILED test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s 
+== renamed: test a_dial_moved_and_put_back_loses_nothing ... FAILED test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s 
+== new_key: test a_dial_moved_and_put_back_loses_nothing ... FAILED test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s 
+== earlier_stranger: test a_dial_moved_and_put_back_loses_nothing ... FAILED test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s 
+== no_earlier: test a_dial_moved_and_put_back_loses_nothing ... FAILED test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s 
+== earlier_wrong_cell: test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s 
+== earlier_flood: test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s 

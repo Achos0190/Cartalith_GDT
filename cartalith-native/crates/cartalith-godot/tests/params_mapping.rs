@@ -1599,6 +1599,31 @@ fn use_gpu_round_trips_through_a_save_and_defaults_off() {
     }
 }
 
+/// Protects: the other half of Ruling HP, "one seed gives one world": a New World is made on the path the user chose for this
+/// device, or on the processor when they chose nothing, never on the path of the project that was open before it. The GPU was
+/// the PC's default until 2026-11-23, so any project from before then would otherwise pass it on.
+/// MUTATION: `restore_new_world_rules` without `DEVICE_CHOICE`; red.
+#[test]
+fn a_new_world_takes_the_users_gpu_choice_not_the_opened_projects() {
+    let opened = |gpu: bool| {
+        let mut saved = params::defaults();
+        saved.use_gpu = gpu;
+        let mut p = params::defaults();
+        params::apply_saved_state(&mut p, &params::save_state(&saved));
+        p
+    };
+    let chosen = |on: bool| move |k: &str| (k == "use_gpu").then_some(Value::Bool(on));
+    let mut p = opened(true);
+    assert_eq!(params::restore_new_world_rules(&mut p, &|_| None), ["use_gpu"], "and says so, for the notice and the undo");
+    assert!(!p.use_gpu, "nothing chosen: the processor");
+    let mut p = opened(false);
+    params::restore_new_world_rules(&mut p, &chosen(true));
+    assert!(p.use_gpu, "chosen on, though the project was made without");
+    let mut p = opened(true);
+    assert!(params::restore_new_world_rules(&mut p, &chosen(true)).is_empty(), "nothing to change");
+    assert!(params::is_new_world_rule("use_gpu"), "so a toggle is recorded and a failed run is undone");
+}
+
 // ===========================================================================
 // SG-03: the per-parameter -> stage invalidation table
 // ===========================================================================

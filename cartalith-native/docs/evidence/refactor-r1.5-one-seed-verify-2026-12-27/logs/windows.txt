@@ -1,0 +1,95 @@
+== d1000
+== desktop (1000.0, 700.0) ==
+  MEAS len 0: 12 buttons, name 133 px, rightmost 986 of 1000
+  MEAS len 2: 12 buttons, name 56 px, rightmost 986 of 1000
+  MEAS len 13: 12 buttons, name 133 px, rightmost 986 of 1000
+  MEAS len 48: 12 buttons, name 133 px, rightmost 986 of 1000
+  MEAS len 48: 12 buttons, name 133 px, rightmost 986 of 1000
+  MEAS len 48: 12 buttons, name 133 px, rightmost 986 of 1000
+  MEAS len 24: 12 buttons, name 133 px, rightmost 986 of 1000
+  MEAS len 2: 12 buttons, name 56 px, rightmost 986 of 1000
+RESULT desktop vbar fail=0 checks=129
+== d880
+== desktop (880.0, 560.0) ==
+  MEAS len 0: 12 buttons, name 76 px, rightmost 866 of 880
+  MEAS len 2: 12 buttons, name 56 px, rightmost 866 of 880
+  MEAS len 13: 12 buttons, name 76 px, rightmost 866 of 880
+  MEAS len 48: 12 buttons, name 76 px, rightmost 866 of 880
+  MEAS len 48: 12 buttons, name 76 px, rightmost 866 of 880
+  MEAS len 48: 12 buttons, name 76 px, rightmost 866 of 880
+  MEAS len 24: 12 buttons, name 76 px, rightmost 866 of 880
+  MEAS len 2: 12 buttons, name 56 px, rightmost 866 of 880
+RESULT desktop vbar fail=0 checks=129
+== d1600
+== desktop (1600.0, 900.0) ==
+  MEAS len 0: 12 buttons, name 175 px, rightmost 1586 of 1600
+  MEAS len 2: 12 buttons, name 56 px, rightmost 1586 of 1600
+  MEAS len 13: 12 buttons, name 133 px, rightmost 1586 of 1600
+  MEAS len 48: 12 buttons, name 378 px, rightmost 1586 of 1600
+  MEAS len 48: 12 buttons, name 378 px, rightmost 1586 of 1600
+  MEAS len 48: 12 buttons, name 570 px, rightmost 1586 of 1600
+  MEAS len 24: 12 buttons, name 396 px, rightmost 1586 of 1600
+  MEAS len 2: 12 buttons, name 56 px, rightmost 1586 of 1600
+RESULT desktop vbar fail=0 checks=129
+== t100
+== tablet (1280.0, 800.0) ==
+  MEAS len 0: 12 buttons, name 206 px, rightmost 1266 of 1280
+  MEAS len 2: 12 buttons, name 66 px, rightmost 1266 of 1280
+  MEAS len 13: 12 buttons, name 156 px, rightmost 1266 of 1280
+  MEAS len 48: 12 buttons, name 403 px, rightmost 1266 of 1280
+  MEAS len 48: 12 buttons, name 403 px, rightmost 1266 of 1280
+  MEAS len 48: 12 buttons, name 403 px, rightmost 1266 of 1280
+  MEAS len 24: 12 buttons, name 403 px, rightmost 1266 of 1280
+  MEAS len 2: 12 buttons, name 66 px, rightmost 1266 of 1280
+RESULT tablet vbar fail=0 checks=129
+== t150
+== tablet (853.0, 533.0) ==
+  MEAS len 0: 9 buttons, name 206 px, rightmost 839 of 853
+  MEAS len 2: 9 buttons, name 66 px, rightmost 839 of 853
+  MEAS len 13: 9 buttons, name 156 px, rightmost 839 of 853
+  MEAS len 48: 9 buttons, name 237 px, rightmost 839 of 853
+  MEAS len 48: 9 buttons, name 237 px, rightmost 839 of 853
+  MEAS len 48: 9 buttons, name 237 px, rightmost 839 of 853
+  MEAS len 24: 9 buttons, name 237 px, rightmost 839 of 853
+  MEAS len 2: 9 buttons, name 66 px, rightmost 839 of 853
+RESULT tablet vbar fail=0 checks=105
+== t200
+== tablet (640.0, 400.0) ==
+  MEAS len 0: 9 buttons, name 117 px, rightmost 626 of 640
+  MEAS len 2: 9 buttons, name 66 px, rightmost 626 of 640
+  MEAS len 13: 9 buttons, name 117 px, rightmost 626 of 640
+  MEAS len 48: 9 buttons, name 117 px, rightmost 626 of 640
+  MEAS len 48: 9 buttons, name 117 px, rightmost 626 of 640
+  MEAS len 48: 9 buttons, name 117 px, rightmost 626 of 640
+  MEAS len 24: 9 buttons, name 117 px, rightmost 626 of 640
+  MEAS len 2: 9 buttons, name 66 px, rightmost 626 of 640
+RESULT tablet vbar fail=0 checks=105
+== ph
+== phone (1080.0, 2340.0) ==
+  MEAS len 0: 2 buttons, name 624 px, rightmost 1054 of 1080
+  MEAS len 2: 2 buttons, name 624 px, rightmost 1054 of 1080
+  MEAS len 13: 2 buttons, name 624 px, rightmost 1054 of 1080
+  MEAS len 48: 2 buttons, name 624 px, rightmost 1054 of 1080
+  MEAS len 48: 2 buttons, name 624 px, rightmost 1054 of 1080
+  MEAS len 48: 2 buttons, name 624 px, rightmost 1054 of 1080
+  MEAS len 24: 2 buttons, name 624 px, rightmost 1054 of 1080
+  MEAS len 2: 2 buttons, name 624 px, rightmost 1054 of 1080
+RESULT phone vbar fail=0 checks=49
+== ph340
+== phone (956.0, 2030.0) ==
+  MEAS len 0: 2 buttons, name 553 px, rightmost 933 of 956
+  MEAS len 2: 2 buttons, name 553 px, rightmost 933 of 956
+  MEAS len 13: 2 buttons, name 553 px, rightmost 933 of 956
+  MEAS len 48: 2 buttons, name 553 px, rightmost 933 of 956
+  MEAS len 48: 2 buttons, name 553 px, rightmost 933 of 956
+  MEAS len 48: 2 buttons, name 553 px, rightmost 933 of 956
+  MEAS len 24: 2 buttons, name 553 px, rightmost 933 of 956
+  MEAS len 2: 2 buttons, name 553 px, rightmost 933 of 956
+RESULT phone vbar fail=0 checks=49
+== builder's --bar leg on a phone
+== phone, viewport (1080.0, 2340.0) ==
+RESULT: FAIL (22 failed, 37 checks)
+== gate mutants
+[desk] RESULT desk fail=0 skip=0 checks=18
+[desk]   FAIL all four on equals Generate plus the four passes by hand: differs in ways 80c464bc0c18 != 5aa1d4a51778
+[desk] RESULT desk fail=1 skip=0 checks=18

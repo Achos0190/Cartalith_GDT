@@ -1,0 +1,5 @@
+HEAD cbf47b3ea  start 2026-12-27 18:15:26
+    Finished `dev` profile [optimized + debuginfo] target(s) in 1m 17s
+-rwxr-xr-x 2 45714944 18:16:44 C:/cw/exitc-target/debug/cartalith_godot.dll
+par_test: OK  passed 7979  failed 0  ignored 259  binaries 92  wall 244s  (workers 3, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+exit 0  end 2026-12-27 18:20:49

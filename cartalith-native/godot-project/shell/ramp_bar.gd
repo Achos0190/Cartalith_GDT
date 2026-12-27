@@ -15,6 +15,10 @@ extends Control
 ##     that offset, and keep dragging it if the button stays down;
 ##   - double-click a handle: open the milestone-A OK/Cancel colour popup.
 ##
+## A finger on a bar inside a scrolling sheet does nothing until it has moved: mostly vertical scrolls the sheet (from a
+## handle too, so a scroll never deletes or adds a stop), mostly sideways is the drag above, and a tap is a click
+## (`_finger`).
+##
 ## The bar writes the ENGINE ramp itself (`bridge.set_color_ramp`) and then tells
 ## its host through `on_edited(stops, selected, final)` so the host can repaint
 ## its own copies and re-render the map. `final` is false for live ticks and
@@ -97,6 +101,13 @@ var _edit_idx := -1
 ## while off the bar.
 var _drag_label := ""
 var _drag_off := 0.0     ## offset of the dragged stop, for the label position
+## The finger gesture `_finger` is arbitrating: which events own it (0 none, 1 screen events, 2 the mouse events Godot
+## emulates from them), and the verdict (0 not decided, 1 a stop gesture, -1 a scroll of the sheet).
+var _touch := 0
+var _verdict := 0
+var _press_at := Vector2.ZERO   ## where the finger landed, local to the bar
+var _press_double := false
+var _press_scroll := 0          ## the sheet's scroll then
 
 ## Configure the bar and give it its first stops. `host_bridge` needs
 ## `color_ramp()`/`set_color_ramp()`. Call once, before adding to the tree.
@@ -202,21 +213,92 @@ func _hit(px: float) -> int:
 			best = i
 	return best
 
+## A press at local `x`: a double one on a handle opens its colour, a handle starts its drag, the empty bar adds a stop.
+func _press(x: float, double: bool) -> void:
+	var h := _hit(x)
+	if h >= 0:
+		if double:
+			selected = h
+			_open_colour(h)
+		else:
+			_begin_drag(h)
+	elif _stops.size() < MAX_STOPS:
+		_add_at(clampf(x / maxf(size.x, 1.0), 0.0, 1.0))
+
+## **A finger on the bar inside a scrolling sheet: the first movement decides** (2026-12-27, `_vsd_ramp_probe.gd`: a swipe
+## meant to scroll that started on a handle deleted the stop, and one from the empty bar did not scroll). Nothing is
+## touched until the finger has travelled the scroller's dead zone; then mostly vertical scrolls the sheet, and mostly
+## sideways is the gesture the mouse has, including dragging well clear of the bar to delete (on the Adjust stack's
+## gradient map that is the only delete there is; the elevation ramp also has `x` and `Delete` buttons). Screen events and
+## the mouse events Godot emulates from them are the same finger, so whichever arrives first owns it. A real mouse, a
+## touch emulated from one, and a bar with no scroller above are left to `_gui_input`. Returns whether the event was taken.
+func _finger(event: InputEvent) -> bool:
+	var emulated := event.device == InputEvent.DEVICE_ID_EMULATION
+	var family := 0
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		family = 0 if emulated else 1
+	elif event is InputEventMouse and emulated:
+		family = 2
+	if family == 0:
+		return false
+	var sc := DccWidgets.vertical_scroller_above(self)
+	if sc == null:
+		return false
+	var press := false
+	var release := false
+	var double := false
+	if event is InputEventScreenTouch:
+		press = event.pressed
+		release = not press
+		double = event.double_tap
+	elif event is InputEventMouseButton:
+		if event.button_index != MOUSE_BUTTON_LEFT:
+			return false
+		press = event.pressed
+		release = not press
+		double = event.double_click
+	accept_event()
+	if _touch != 0 and family != _touch:
+		return true   ## the twin of the gesture in progress
+	var at: Vector2 = event.position
+	if press:
+		_touch = family
+		_verdict = 0
+		_press_at = at
+		_press_double = double
+		_press_scroll = sc.scroll_vertical
+		return true
+	if _touch == 0:
+		return true
+	## The finger's travel: the bar slides with the sheet it scrolls, so the scroll since the press is taken back out.
+	var travel := at - _press_at - Vector2(0, sc.scroll_vertical - _press_scroll)
+	if not release:
+		if _verdict == 0:
+			if maxf(absf(travel.x), absf(travel.y)) < maxf(8.0, float(sc.scroll_deadzone)):
+				return true
+			_verdict = -1 if absf(travel.y) > absf(travel.x) else 1
+			if _verdict > 0:
+				_press(_press_at.x, false)
+		if _verdict < 0:
+			sc.scroll_vertical = _press_scroll - int(round(travel.y))
+		elif _drag >= 0:
+			_drag_to(at)
+		return true
+	if _verdict == 0:
+		_press(_press_at.x, _press_double)   ## a tap
+	_end_drag()
+	_touch = 0
+	return true
+
 ## Pointer handling: press selects / starts a drag / adds; double-click opens the
-## colour popup; motion drags; release commits. Consumes what it uses.
+## colour popup; motion drags; release commits. Consumes what it uses. A finger inside
+## a scroller goes through `_finger` first.
 func _gui_input(event: InputEvent) -> void:
+	if _finger(event):
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			var h := _hit(event.position.x)
-			if h >= 0:
-				if event.double_click:
-					selected = h
-					_open_colour(h)
-					accept_event()
-					return
-				_begin_drag(h)
-			elif _stops.size() < MAX_STOPS:
-				_add_at(clampf(event.position.x / maxf(size.x, 1.0), 0.0, 1.0))
+			_press(event.position.x, event.double_click)
 			accept_event()
 		else:
 			_end_drag()
