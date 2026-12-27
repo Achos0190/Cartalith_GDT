@@ -54,6 +54,9 @@ ranges and rivers on older projects too is possible, since no name is drawn anew
   new planet: shared names, rename, undo and redo, save and reopen, reset. `tools/probe_mutants.py` kills the wiring
   only Godot reaches.
 
+- `layering.rs`: the Godot-free ceilings of `label_bridge.rs` (+10), `label_bridge/lake.rs` (+400, two thirds of them
+  tests) and `name_style_bridge.rs` (+59) are raised with reasons; the first full run failed on exactly these two checks.
+
 ## 4. Before and after
 
 Twenty planets of 2048 x 1024 at the app's settings, seeds `k x 7919`, `k` 1..20 (`measure_names_at_the_date_line`).
