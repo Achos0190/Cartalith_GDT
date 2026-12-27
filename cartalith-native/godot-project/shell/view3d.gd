@@ -766,6 +766,19 @@ func set_debug_levels(mode: int) -> void:
 		_terrain.set_debug(mode if mode >= 7 and mode <= 10 else 0)
 	_refresh()
 
+## The quadtree tiers' picker, made on first use and again for a new quadtree.
+func _quad_picker() -> View3DPick:
+	if _picker == null or _picker_q != _quad:
+		_picker = View3DPick.new(_quad)
+		_picker_q = _quad
+	return _picker
+
+## The ground as the quadtree's last frame drew it at world (`x`, `z`) metres, where the camera's pivot stands
+## (`View3DCamera.clamp_to_ground`). NAN before the first frame and where no drawn node covers the point; the caller then
+## takes the bound, never a made-up height.
+func _drawn_ground(x: float, z: float) -> float:
+	return NAN if int(_quad.pose_serial) == 0 or _quad.drawn.is_empty() else _quad_picker().height_at(x, z)
+
 ## The surface the camera clamps against: the quadtree's or Basic's.
 func _surface_bound(x: float, z: float) -> float:
 	return _quad.surface_bound(x, z) if uses_quadtree() and _quad != null else _terrain.surface_bound(x, z)
@@ -996,7 +1009,7 @@ func _process_quad(delta: float) -> void:
 		else:
 			frame_world()
 	_vcam.step(delta)
-	last_clamp_steps = _vcam.clamp_to_ground(_surface_bound)
+	last_clamp_steps = _vcam.clamp_to_ground(_surface_bound, _drawn_ground)
 	var pos := _vcam.position()
 	var hag: float = float(pos[1]) - _quad.surface_bound(pos[0], pos[2])
 	last_hag = hag
@@ -1280,11 +1293,8 @@ func pick(local: Vector2) -> Dictionary:
 	if uses_quadtree():
 		if _quad == null or int(_quad.pose_serial) == 0:
 			return {}
-		if _picker == null or _picker_q != _quad:
-			_picker = View3DPick.new(_quad)
-			_picker_q = _quad
 		var c: Array = _quad.last_cam
-		hit = _picker.pick([float(c[0]) + o_rel.x, float(c[1]) + o_rel.y, float(c[2]) + o_rel.z], d)
+		hit = _quad_picker().pick([float(c[0]) + o_rel.x, float(c[1]) + o_rel.y, float(c[2]) + o_rel.z], d)
 		if hit.is_empty():
 			return {}
 		cell = _quad.cell_m()
@@ -1396,9 +1406,8 @@ func _draw_marks() -> void:
 	var ring: Vector2 = m.get("ring", Vector2.INF)
 	if pts.is_empty() and ring == Vector2.INF:
 		return
-	if uses_quadtree() and (_picker == null or _picker_q != _quad):
-		_picker = View3DPick.new(_quad)
-		_picker_q = _quad
+	if uses_quadtree():
+		_quad_picker()
 	var ink := DccTheme.c("accent")
 	var screen := PackedVector2Array()
 	for p in pts:

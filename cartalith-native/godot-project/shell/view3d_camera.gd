@@ -77,6 +77,11 @@ var world_w_m := 0.0
 var world_h_m := 0.0
 var cell_m := 0.0
 
+## The least change of the ground under the pivot that moves it, metres. A labelled judgement: far under a pixel at the
+## deepest zoom (a pixel is metres of ground there), and enough to stop the pivot and the level blend from nudging each other
+## for ever, which would keep a still view redrawing.
+const PIVOT_STILL_M := 0.01
+
 ## The pivot on the ground (x east, z south) and the ground height under it.
 var pivot_x := 0.0
 var pivot_z := 0.0
@@ -278,11 +283,25 @@ func far_for(pos: Array) -> float:
 ## **Bar B4: the camera never below the drawn ground.** `surface` is a
 ## `Callable(x_m: float, z_m: float) -> float` answering an upper bound of the
 ## displayed surface's height near that point (`view3d_terrain.gd`'s
-## `surface_bound()`), and `pivot_ground` the same for the pivot. Raises the
-## pitch first (the orbit stays about its pivot), then backs the camera off.
-## Returns how many corrective steps it took (0 = already clear).
-func clamp_to_ground(surface: Callable) -> int:
-	pivot_y = float(surface.call(pivot_x, pivot_z))
+## `surface_bound()`). Raises the pitch first (the orbit stays about its
+## pivot), then backs the camera off. Returns how many corrective steps it took
+## (0 = already clear).
+##
+## The pivot stands on `pivot_ground`, the same kind of `Callable` answering the
+## height of the ground **as drawn** there, or on `surface` where that is not
+## given or answers NAN. It must not be the bound where the drawn height is
+## known: the bound is the highest vertex near the point over three tile levels,
+## so it falls in one step when the coarsest of the three makes way, and the
+## whole view fell with it (268 m on a steep slope before the softer relief of
+## 2026-12-27, 455 m after it; Ruling LC item 65). The drawn ground blends from
+## level to level, so a pivot on it moves smoothly.
+func clamp_to_ground(surface: Callable, pivot_ground := Callable()) -> int:
+	var py := float(pivot_ground.call(pivot_x, pivot_z)) if pivot_ground.is_valid() else NAN
+	if is_nan(py):
+		py = float(surface.call(pivot_x, pivot_z))
+	## The drawn ground depends on the camera's own place by the level blend; under this step a still view stays still.
+	if absf(py - pivot_y) >= PIVOT_STILL_M:
+		pivot_y = py
 	if debug_no_clamp:
 		return 0
 	var steps := 0

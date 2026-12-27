@@ -1026,7 +1026,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 5: the look census prints every row before it stops (Ruling LC item 47).
     // + 1: the re-baseline note of `across_date_line` (R1.5 look, second round).
     // 2603 + 4: R1.5, the softer relief (Ruling LC item 65), test-only: the note at a re-recorded row of the census.
-    ("export_raster.rs", 2607),
+    // 2607 + 4: R1.5, the softer relief mended, test-only: the note at the same row, whose look has steep snow's setting now.
+    ("export_raster.rs", 2611),
     // + 16: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the export session.
     ("export_session.rs", 2128),
     ("export_stream.rs", 931),
@@ -1181,7 +1182,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 16858 + 73: R1.5, the pale coast edge (item 47).
     // 16931 + 47: R1.5, the softer relief's two settings (`tile_meso_match`, `zoom_detail_hold`), off.
     // 16978 + 13: R1.5, that relief on in Natural Vibrant and Satellite relief (item 65).
-    ("render.rs", 16991),
+    // 16991 + 97: R1.5, the softer relief mended (Ruling LC item 65): steep snow keeps its form (`snow_form`), with its test.
+    ("render.rs", 17088),
     ("river_delta.rs", 2101),
     ("river_field.rs", 2001),
     ("river_leg_current_census.rs", 1283),

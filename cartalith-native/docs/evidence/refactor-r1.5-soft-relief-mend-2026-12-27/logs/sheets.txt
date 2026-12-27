@@ -1,0 +1,12 @@
+steep_snow nat 4 near white % [3.4, 3.4, 1.0] mended against D: moved % 12.4 max 37
+steep_snow nat 16 near white % [18.1, 20.2, 5.1] mended against D: moved % 65.1 max 38
+steep_snow nat 64 near white % [35.5, 58.7, 11.0] mended against D: moved % 83.7 max 37
+steep_snow sat 4 near white % [0.0, 0.0, 0.0] mended against D: moved % 0.0 max 0
+steep_snow sat 16 near white % [0.0, 0.0, 0.0] mended against D: moved % 0.0 max 0
+steep_snow sat 64 near white % [0.0, 0.1, 0.1] mended against D: moved % 0.0 max 0
+steepest_ground nat 4 near white % [0.1, 0.0, 0.0] mended against D: moved % 1.2 max 31
+steepest_ground nat 16 near white % [1.4, 0.3, 0.2] mended against D: moved % 7.8 max 32
+steepest_ground nat 64 near white % [4.3, 2.0, 1.9] mended against D: moved % 4.7 max 1
+steepest_ground sat 4 near white % [0.0, 0.0, 0.0] mended against D: moved % 0.0 max 0
+steepest_ground sat 16 near white % [0.0, 0.0, 0.0] mended against D: moved % 0.0 max 0
+steepest_ground sat 64 near white % [0.0, 0.0, 0.0] mended against D: moved % 0.0 max 0

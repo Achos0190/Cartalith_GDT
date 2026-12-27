@@ -596,7 +596,10 @@ fn every_tunable_is_load_bearing() {
     // `zoom_detail_km`'s reason: tile stages, the second of them inside the kilometre law. Their proofs are in
     // `tests/render_it/tile_shade_exag.rs` (`a_matched_middle_band_stands_no_higher_than_the_maps`,
     // `the_look_can_hold_steep_ground_under_the_detail_limit`).
-    const EXEMPT: [&str; 39] = [
+    // `snow_form` (2026-12-27) is the fortieth: it needs the real slope, for `snow_cell_spread`'s reason. Its proof is
+    // `render::planet_look_tests::steep_snow_keeps_its_form_and_nothing_else_moves`.
+    const EXEMPT: [&str; 40] = [
+        "snow_form",
         "tile_meso_match",
         "zoom_detail_hold",
         "coast_edge",

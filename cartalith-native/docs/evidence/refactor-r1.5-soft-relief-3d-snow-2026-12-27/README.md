@@ -1,6 +1,6 @@
 # The softer relief in the 3D view: snow, light and fine relief mended (2026-12-27)
 
-Branch `r1.5-soft-relief`, after `83f7b65ad`. Only the 3D view's drawing changes (Standard and Full tier).
+Branch `r1.5-soft-relief`, after `83f7b65ad`. Only the 3D view's drawing changes (Standard and Full tier). Steep snow in 2D, the camera and leg S were mended later: `../refactor-r1.5-soft-relief-mend-2026-12-27/`.
 Two rounds: sections 1 and 2 are `dd5062c32`, section 3 came after it. Sheet: `sheets/summit_3d_four_steps.jpg` (before the softer relief,
 with it, snow mended, fine relief mended). Where a figure of section 1 or 2 changed in the second round, section 3 says so.
 
@@ -37,10 +37,10 @@ Mean L* error over all ground, desktop, at 4 / 16 / 64 times and 16 times from a
 | | light off | light on |
 |---|---|---|
 | before the softer relief | 3.69 / 18.71 / 6.70 / 16.23 | 1.00 / 1.73 / 0.62 / 1.74 |
-| now | 1.61 / 7.61 / 1.82 / 6.57 | 0.66 / 1.05 / 0.08 / 0.96 |
+| now (corrected after the check: with the second round of section 3) | 1.59 / 7.68 / 4.12 / 6.80 | 0.66 / 1.16 / 0.35 / 1.06 |
 
 The halving rule stays and is green. Beside it stands an absolute bar: no worse than the "before" row (`R_ABS_MAX`; the phone has its own,
-measured the same way: 0.64 / 1.99 / 1.14 / 2.14, now 0.29 / 1.55 / 0.57 / 1.50). One rule was widened: on the phone, Satellite relief may
+measured the same way: 0.64 / 1.99 / 1.14 / 2.14, now 0.29 / 1.58 / 0.77 / 1.50). One rule was widened: on the phone, Satellite relief may
 instead be within 4.50 L*, its value before; it is at about 4.0 of 6.9, so it no longer halves.
 Quality tier's light on the phone is 1.4 L* off, 1.0 before: snow that was white under both suns now shows its form, and so its error.
 
@@ -70,16 +70,16 @@ not cut. Volcano furrows still fade out in full. Bumps facing the sun are the br
 | Detail, 64 times (old snow curve) | 0.31 | 0.45 | 0.61 | **0.75** | 0.97 |
 | Ground roughness, level 7, m | 4.69 | 4.94 | not read | **5.60** | 7.08 (all of it: 7.70) |
 
-**Result.** Detail at 4 / 16 / 64 times: desktop 1.90 / 2.87 / **0.82**, tablet and phone at 64 times 0.8.
+**Result.** Detail at 4 / 16 / 64 times: desktop 1.90 / 2.87 / **0.82**, at 64 times tablet 0.74, phone 0.77.
 - No maze: over 36 frames (`logs/three_worlds.txt`, last column) every frame is smoother than before the softer relief (summit at 64 times 0.73
   for 1.51, Satellite 1.91 for 2.35). Pixels far darker than their surroundings, Satellite summit at 64 times: 0.2 %, as in D (1.1 % before).
 - No frame is whiter than before the softer relief: summit 0.2 / 0.6 / 2.9 %, Satellite at 64 times 1.5 %.
 - Light on, L* off at 4 / 16 / 64 times and from above: desktop 0.66 / 1.16 / 0.35 / 1.06, phone 0.29 / 1.58 / 0.77 / 1.50, all inside the bars.
 - No holes between levels, skirts at most 0.001 % of pixels on the phone and none on the desktop.
 - Camera from 4 to 64 times, two places, two angles (`logs/camera_move.txt`): the picture changes less from frame to frame than before (5.9 to 6.7
-  for 8.7 to 10.6). **One jump stays, and it is the camera's, in every build:** over the steep slope it drops 455 m in one frame when the
+  for 8.7 to 10.6). **One jump stayed, and it was the camera's, in every build** (268 m before the softer relief, 455 m with it; mended since, `../refactor-r1.5-soft-relief-mend-2026-12-27/`): over the steep slope it dropped in one frame when the
   coarser ground below it leaves the count (`View3DQuadtree.surface_bound`, which sets the pivot's height). 1.6 times its neighbours' change now, 1.3 before,
-  because the frames around it are calmer. Two smaller drops on the way do the same (1.26 and 1.12). Open line in `OUTSTANDING_WORK.md`.
+  because the frames around it are calmer. Two smaller drops on the way do the same (1.26 and 1.12). 
   Apart from them no frame of that move passes 1.02; on the three other moves the most is 1.20 (1.18 before).
 - Cost: at 4 times zoom the 3D snow is a little further from the 2D map (0.46 L* in the mean, 0.28 before), because of the snow curve.
 

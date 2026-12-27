@@ -21,7 +21,8 @@ extends Node
 ##   change T_i of every frame on which the drawn set changed is <= 1.5 x the
 ##   median of the ten frames around it. **Not** LOD-D0's depth-reprojected
 ##   T_i: the camera moves slowly enough that unreprojected frames differ
-##   little, and that is said wherever this number is quoted.
+##   little, and that is said wherever this number is quoted. Then a dolly from x4 to x64 at the steepest low slope: the
+##   height the camera turns about never steps by more than `PIVOT_STEP_MAX_M` in a frame.
 ## - **E. B4, the ground clamp,** on the quadtree's surface: a low orbit past
 ##   the highest ground, every frame above an independent bilinear sample of
 ##   the drawn node's vertex grid.
@@ -898,6 +899,44 @@ func _leg_d() -> void:
 			print("POP frame %d T=%.3f neighbours median %.3f" % [i, ts[i], med])
 	_ok("B3: no pop at a selection change (T_i <= 1.5 x neighbours, unreprojected)", pops == 0, "%d of %d change frames" % [pops, events])
 	_ok("B3: the dolly changed the selection", events >= 3, "%d change frames" % events)
+	## The camera's own part of a pop: where the ground is steep, the height it turns about must follow the drawn ground.
+	_aim(_steep_low_cell(), _fit_span / 4.0, 35.0)
+	await _settle()
+	var last := c.pivot_y
+	var step := 0.0
+	for i in 140:
+		c.zoom(1.02)
+		await _frames(2)
+		step = maxf(step, absf(c.pivot_y - last))
+		last = c.pivot_y
+	_ok("B3: on a steep slope the camera's aim never drops (at most %.0f m in one step of 2 %%)" % PIVOT_STEP_MAX_M, step <= PIVOT_STEP_MAX_M, "%.1f m" % step)
+
+## The most the ground under the camera's aim may move in one step of leg D's second dolly, metres. A labelled judgement
+## between the two measurements it separates (2026-12-27, seed 483920, desktop): under 10 m on every form with the aim on the drawn
+## ground, 1 070 m with it on `surface_bound` (455 m on a like move, 268 m before the softer relief). MUTANT: `clamp_to_ground(_surface_bound)` in `view3d.gd`.
+const PIVOT_STEP_MAX_M := 40.0
+
+## The steepest ground among the low land (5 to 35 % of the way from the sea to the highest point), in map cells, read off the
+## level-0 relief: where a step in the aim's height shows most, because the ground falls away on one side.
+func _steep_low_cell() -> Vector2:
+	var img: Image = _q()._ref_img
+	var hi := 0.0
+	for y in range(0, img.get_height(), 2):
+		for x in range(0, img.get_width(), 2):
+			hi = maxf(hi, img.get_pixel(x, y).r)
+	var sea: float = _q()._sea
+	var best := -1.0
+	var at := Vector2i.ZERO
+	for y in range(8, img.get_height() - 8, 2):
+		for x in range(8, img.get_width() - 8, 2):
+			var h := img.get_pixel(x, y).r
+			if h < sea + 0.05 * (hi - sea) or h > sea + 0.35 * (hi - sea):
+				continue
+			var g := Vector2(img.get_pixel(x + 3, y).r - img.get_pixel(x - 3, y).r, img.get_pixel(x, y + 3).r - img.get_pixel(x, y - 3).r).length()
+			if g > best:
+				best = g
+				at = Vector2i(x, y)
+	return Vector2(at.x / float(img.get_width() - 1) * (_grid.x - 1), at.y / float(img.get_height() - 1) * (_grid.y - 1))
 
 ## An independent sample of the drawn surface under (x_m, z_m): bilinear in
 ## the deepest drawn node's vertex grid (not `surface_bound()`'s maximum).

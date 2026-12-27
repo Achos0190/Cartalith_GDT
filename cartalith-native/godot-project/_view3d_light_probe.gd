@@ -41,7 +41,7 @@ extends Node
 ## - **S. The tile-edge stencil rescale (3D-4 (e)).** `normal_at` rescales a one-sided stencil at a tile edge to its full
 ##   span. B7 cannot see a missing rescale (both tiles lose the same slope), so this leg draws coarser levels (a texel
 ##   about 4 px) and compares the meso slope (debug mode 11) in the `S_NEAR` px beside each node border with the slope
-##   `S_FAR` px in: a missing rescale flattens the near band. Bar: near / far >= `S_RATIO_MIN`. Since 2026-12-15 (B7) the
+##   `S_FAR` px in: a missing rescale flattens the near band. Bar: near / far >= `S_RATIO_MIN` times the same ground's one level coarser. Since 2026-12-15 (B7) the
 ##   shading heights carry the meso reach of halo (`hgt_pad`), so the stencil is no longer one-sided at a tile edge and the
 ##   rescale is not reached; the leg now guards that the edge band keeps its slope with the halo read.
 ## - **K. §2.5's 3D detail.** `Preferences ▸ 3D detail` rows Standard, High and Ultra (through the popup's own
@@ -1017,7 +1017,11 @@ func _leg_f() -> void:
 	_ok("F: top-down, the fog is off and the frame is byte-identical with and without it", not env.fog_enabled and int(dt["max"]) == 0, "max %d" % dt["max"])
 	_leg_done("f")
 
-## Leg S's bar: the meso slope's mean within `S_NEAR` px of a node border over its mean `S_FAR` px in. The tile-edge
+## Leg S's bar: the meso slope's mean within `S_NEAR` px of a node border over its mean `S_FAR` px in, over the same
+## figure for the same ground drawn one level coarser, where that border is the inside of a tile. Without that control the
+## leg read the ground: on a phone the summit's own slope falls 4 to 5 % toward the borders, so the leg stood at 0.979, and at
+## 0.964 with the softer relief of 2026-12-27, whose smaller slopes no longer saturate the scale and weigh the two places
+## anew (`tile_meso_match` alone 0.968; `exag` and `zoom_detail_hold` hardly count). The tile-edge
 ## rescale keeps it near 1 (a one-sided stencil read at its full span); without it the slope beside the border is the
 ## one-sided difference read as if it spanned the full stencil, so it falls. A labelled judgement set between the two
 ## measurements it separates (printed by every run: the
@@ -1029,7 +1033,8 @@ const S_LEVEL_SCALE := 0.25
 ## Leg S's bands in screen px from a node border, and how far it walks. Chosen from the printed profile, not from the
 ## stencil's reach: the mutant's slope is 6 % low at 1 px and back to the code's by 4-5 px (about one texel at 0.25),
 ## and both profiles drift by about 3 % between 10 and 30 px with the ground itself, so the far band sits just past the
-## dip rather than deep inside the node. Measured 2026-12-13, desktop: code 1.007, mutant 0.957.
+## dip rather than deep inside the node. Measured 2026-12-27 against the control: code 1.017 desktop, 1.019 tablet, 1.004
+## phone; mutant 0.933 desktop, 0.907 phone.
 const S_NEAR := [1, 2]
 const S_FAR := [4, 8]
 const S_REACH := 30
@@ -1038,14 +1043,18 @@ func _leg_s() -> void:
 	var q = _q()
 	var near_s := 0.0
 	var far_s := 0.0
+	var near_g := 0.0
+	var far_g := 0.0
 	var n := 0
 	var prof := PackedFloat64Array()
 	prof.resize(S_REACH + 1)
 	## Coarser levels than the view would choose (the level choice scaled as for a view a quarter the size), so a tile
 	## texel spans about 4 screen px and the band the rescale acts on is wide enough to sample.
 	v._shot_scale = S_LEVEL_SCALE
-	for pose in ["summit", "coast"]:
-		_aim_top(_peak if pose == "summit" else _coast_cell(), _fit_span / 16)
+	## The flank, 16 cells west of the summit, is the steepest of the three: without it a phone's small frame holds so little
+	## slope that the mutant reads 0.988 there.
+	for pose in ["summit", "coast", "flank"]:
+		_aim_top(_coast_cell() if pose == "coast" else (_peak if pose == "summit" else _peak - Vector2(16.0, 0.0)), _fit_span / 16)
 		await _settle()
 		## Debug mode 11 writes the meso normal's horizontal length (`normal_at` at reach `ms`, this level only, no blend
 		## with the parent) as a plain grey. An earlier version read the relight factor (mode 5) instead: the factor
@@ -1057,6 +1066,16 @@ func _leg_s() -> void:
 		q.debug_levels = 6
 		await _frames(6)
 		var m := await _shot3d("")
+		## The control: the same ground one level coarser, where half of these borders are the inside of a tile.
+		v._shot_scale = S_LEVEL_SCALE * 0.5
+		q.debug_levels = 11
+		await _settle()
+		await _frames(6)
+		var g2 := await _shot3d("")
+		q.debug_levels = 6
+		await _frames(6)
+		var m2 := await _shot3d("")
+		v._shot_scale = S_LEVEL_SCALE
 		q.debug_levels = 0
 		await _frames(4)
 		var w := m.get_width()
@@ -1086,33 +1105,42 @@ func _leg_s() -> void:
 						var ok := true
 						var ns := 0.0
 						var fs := 0.0
+						var ng := 0.0
+						var fg := 0.0
 						var row := PackedFloat64Array()
 						row.resize(S_REACH + 1)
 						for t in range(1, S_REACH + 1):
 							var p: Vector2i = o + d * t
-							if p.x < 0 or p.y < 0 or p.x >= w or p.y >= h or bad.call(p.x, p.y):
+							if p.x < 0 or p.y < 0 or p.x >= w or p.y >= h or bad.call(p.x, p.y) or (t <= S_FAR[1] and m2.get_pixel(p.x, p.y).b8 > 240):
 								ok = false
 								break
 							var dv: float = dev.call(p.x, p.y)
+							var dg := g2.get_pixel(p.x, p.y).r * 255.0
 							row[t] = dv
 							if t >= S_NEAR[0] and t <= S_NEAR[1]:
 								ns += dv / float(S_NEAR[1] - S_NEAR[0] + 1)
+								ng += dg / float(S_NEAR[1] - S_NEAR[0] + 1)
 							elif t >= S_FAR[0] and t <= S_FAR[1]:
 								fs += dv / float(S_FAR[1] - S_FAR[0] + 1)
+								fg += dg / float(S_FAR[1] - S_FAR[0] + 1)
 						if ok:
 							near_s += ns
 							far_s += fs
+							near_g += ng
+							far_g += fg
 							n += 1
 							for t in range(1, S_REACH + 1):
 								prof[t] += row[t]
 	v._shot_scale = 1.0
-	var ratio := near_s / maxf(far_s, 1e-6)
+	var raw := near_s / maxf(far_s, 1e-6)
+	var ground := near_g / maxf(far_g, 1e-6)
+	var ratio := raw / maxf(ground, 1e-6)
 	var pr := PackedStringArray()
 	for t in range(1, S_REACH + 1):
 		pr.append("%.2f" % (prof[t] / maxf(n, 1)))
 	print("S: meso slope (grey) by px from the border 1..%d: %s" % [S_REACH, ", ".join(pr)])
-	print("S: meso slope beside node borders (%d-%d px) %.3f, inside (%d-%d px) %.3f grey levels; ratio %.3f over %d sides" % [S_NEAR[0], S_NEAR[1], near_s / maxf(n, 1), S_FAR[0], S_FAR[1], far_s / maxf(n, 1), ratio, n])
-	_ok("S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= %.2f)" % S_RATIO_MIN, n >= 200 and ratio >= S_RATIO_MIN, "ratio %.3f, n %d" % [ratio, n])
+	print("S: meso slope beside node borders (%d-%d px) %.3f, inside (%d-%d px) %.3f grey levels; ratio %.3f, the ground's own %.3f, over %d sides" % [S_NEAR[0], S_NEAR[1], near_s / maxf(n, 1), S_FAR[0], S_FAR[1], far_s / maxf(n, 1), raw, ground, n])
+	_ok("S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= %.2f of the same ground's without an edge)" % S_RATIO_MIN, n >= 200 and ratio >= S_RATIO_MIN, "ratio %.3f, n %d" % [ratio, n])
 	_leg_done("s")
 
 static func mag_at(m: Image, p: Vector2i) -> bool:

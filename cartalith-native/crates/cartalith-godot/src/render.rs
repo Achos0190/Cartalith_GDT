@@ -1638,6 +1638,19 @@ pub struct TerrainAppearance {
     #[serde(skip_serializing_if = "is_zero_f64")]
     pub tile_meso_match: f64,
 
+    /// **Steep snow keeps its form** (2026-12-27, the check of the softer relief, Ruling LC item 65), `0..=1`: how far sunlit
+    /// snow on steep ground is rolled off below white ([`snow_shoulder`], [`snow_form_gate`]).
+    ///
+    /// Why: under the softer relief fewer snow slopes lie in the shade, and the sunlit ones are brighter than white. At 64 times
+    /// over the steepest snow of seed 90017 (300 km) 59 % of the picture was one white, against 36 % before, so the closest
+    /// view had the least detail. With it 11 % is.
+    ///
+    /// `1.0` in Natural Vibrant and Satellite relief (which sheds its steep snow, so nothing there moves). `0.0`, every other
+    /// look and [`Self::js_reference`], is the light as it was, by control flow. The map, the tiles and the export share it.
+    /// Must never reach ground without snow, nor a map without a scale (no real slope is known there).
+    #[serde(skip_serializing_if = "is_zero_f64")]
+    pub snow_form: f64,
+
     /// **RV-4: a smooth, sub-cell shoreline** (owner, 2026-09-27: coasts and
     /// lake shores were *"pixel-stepped"*; `ELEVATION_FIELD_ARCHITECTURE_RESEARCH.md`'s
     /// bar, no square artefacts at any zoom). When `true`:
@@ -2881,6 +2894,7 @@ impl Default for TerrainAppearance {
             // in the shipped look. `js_reference()` pins `false`.
             tile_shade_exag_scaled: true,
             tile_meso_match: 0.0,
+            snow_form: 0.0,
             // RV-4: the smooth shoreline, on in the shipped look.
             // `js_reference()` pins `false`.
             smooth_shores: true,
@@ -3381,6 +3395,7 @@ impl TerrainAppearance {
             tile_shade_exag_scaled: false,
             // Pinned here too: the tile golden is the reference's undivided meso gradient.
             tile_meso_match: 0.0,
+            snow_form: 0.0,
             // RV-4's smooth shoreline is a port-only drawing: the reference
             // cuts its tile lake band by bilinear membership (`fq > 0.35`,
             // 11717-11740) and its map draws whole cells, and the tile golden
@@ -3528,6 +3543,8 @@ impl TerrainAppearance {
             // exaggeration of 2.4 for the reference's 3.4. Set here and not in `default()`: the owner chose for
             // these two looks, so Quality tier and Antique Parchment keep the earlier relief.
             tile_meso_match: 1.0,
+            // Not one of the owner's three values: it mends what they did to steep snow, and moves nothing else.
+            snow_form: 1.0,
             zoom_detail_hold: 2.0,
             exag: 2.4,
             ..self
@@ -3832,6 +3849,8 @@ tunables! {
     "detail_scale_strength" => detail_scale_strength, 0.0,   1.0,  "Scale-aware detail";
     // -- Not a reference row: 0 is the reference's tile, 1 divides the middle band's gradient as the main map does --
     "tile_meso_match"       => tile_meso_match,       0.0,   1.0,  "Even relief on zooming";
+    // -- Not a reference row: 0 leaves sunlit steep snow pure white, 1 rolls it off below white --
+    "snow_form"             => snow_form,             0.0,   1.0,  "Form in steep snow";
     // -- Not a reference row (Ruling CI item 1): the deep-zoom detail keyed
     //    to kilometres; `0.0` is the reference's per-cell schedule exactly.
     //    `4.0` is a labelled judgement: twice the shipped `2.0` --
@@ -7851,6 +7870,47 @@ pub(crate) fn land_tone(c: Rgb, k: f64) -> Rgb {
     (c.0 * s, c.1 * s, c.2 * s)
 }
 
+/// Real ground slope in degrees over which steep snow comes under [`snow_shoulder`]: none at 30, all at 45. **A labelled
+/// judgement**: 30 is where avalanche ground begins, so what a reader calls gentle snow stays the white the owner saw in the
+/// sheets of 2026-12-27. Measured on those sheets and on the steepest snow of seed 90017 at 64 times: from 15 to 30 degrees
+/// 31 % of the coast mountain's sheet moved by over 3 levels, from 30 to 45 under 3 %, and from 45 to 60 a fifth of the
+/// steepest view was still pure white (11 % with 30 to 45, 59 % without the curve).
+const SNOW_FORM_DEG: (f64, f64) = (30.0, 45.0);
+
+/// Where [`snow_shoulder`] starts, as a share of full brightness; darker snow keeps its colour exactly. The 3D view's own
+/// `KNEE` (`view3d_quadtree.gdshader`). Measured there and here: 0.90 leaves half the form 0.76 does (seed 90017, 64 times).
+const SNOW_FORM_KNEE: f64 = 0.76;
+
+/// Snow's brightness before the light, for the brightest point of [`snow_shoulder`]: Natural Vibrant's `snow_perm` is 0.96 to
+/// 0.99 at its middle and end.
+const SNOW_FORM_ALBEDO: f64 = 0.96;
+
+/// How far a snow pixel on ground `deg` degrees steep comes under [`snow_shoulder`], `0..=1`. A pure function of the
+/// material's slope (the grid's under the kilometre law), so a slope does not change its tone as the view zooms in.
+pub(crate) fn snow_form_gate(deg: f64) -> f64 {
+    smoothstep(SNOW_FORM_DEG.0, SNOW_FORM_DEG.1, deg)
+}
+
+/// [`TerrainAppearance::snow_form`]'s curve: a lit snow colour `c` rolled off below white, by the share `k`.
+///
+/// Snow is so bright that the light drives it past 255 on every slope that faces the sun, and all of those slopes then draw
+/// as one white. The brightest channel, after the occlusion and vignette still to come (`dim`), keeps its value to
+/// [`SNOW_FORM_KNEE`] and then rises, slope 1 at first, to white at the most light this look can give (`light_max`): the 3D
+/// view's `shoulder`. All three channels take one factor, so the hue stays. Monotone in the brightness; a brighter slope never
+/// draws darker. Must never be given anything but snow: pale sand and rock clip too, and the owner chose those as they are.
+pub(crate) fn snow_shoulder(c: Rgb, dim: f64, k: f64, light_max: f64) -> Rgb {
+    let x = c.0.max(c.1).max(c.2) * dim / 255.0;
+    let top = SNOW_FORM_ALBEDO * light_max;
+    if x <= SNOW_FORM_KNEE || top <= 1.0 {
+        return c;
+    }
+    let room = 1.0 - SNOW_FORM_KNEE;
+    let left = 1.0 - clamp01((x - SNOW_FORM_KNEE) / (top - SNOW_FORM_KNEE));
+    let y = SNOW_FORM_KNEE + room * (1.0 - left.powf((top - SNOW_FORM_KNEE) / room));
+    let s = 1.0 + k * (y / x - 1.0);
+    (c.0 * s, c.1 * s, c.2 * s)
+}
+
 /// The land light curve's value on **flat ground** -- the pivot of
 /// [`TerrainAppearance::land_relief_contrast`] (Ruling CU, 2026-10-19).
 ///
@@ -8694,6 +8754,16 @@ fn land_color(appearance: &TerrainAppearance, t: f64, m: f64, slope: f64, r: f64
     // branch.
     if appearance.land_tone_contrast > 0.0 {
         l = land_tone(l, appearance.land_tone_contrast);
+    }
+
+    // Steep snow keeps its form instead of burning out to one white: see [`TerrainAppearance::snow_form`]. After the light and
+    // the tone pass, on the brightness the occlusion will leave, because that is what the last clip sees; before the paint
+    // tint and the Painter styles. Ground without snow, gentle snow and a map without a scale skip it by control flow.
+    if appearance.snow_form > 0.0 && w.snow > 0.0 {
+        let k = appearance.snow_form.min(1.0) * w.snow * slope_deg.map_or(0.0, snow_form_gate);
+        if k > 0.0 {
+            l = snow_shoulder(l, ao * vig, k, appearance.relief_ambient + appearance.relief_gain);
+        }
     }
 
     // The paint brush's Biome/Terrain tint (7897-7901) — the reference's own
@@ -16814,6 +16884,33 @@ mod planet_look_tests {
     /// The four reference lattice frequencies at gw 2048, cycles per cell.
     fn lattice_freqs() -> [f64; 4] {
         [0.06, 96.0 / 2048.0, 44.0 / 2048.0, 150.0 / 2048.0]
+    }
+
+    /// Protects: steep sunlit snow keeps its form (`snow_form`, 2026-12-27) and nothing else moves. Snow on a 50-degree slope,
+    /// lit at four strengths: without the setting all four draw past white, with it they stay apart by a level or more, in
+    /// order, the brightest at white. Gentle snow (20 degrees), steep warm ground and a map without a scale keep every bit.
+    /// MUTATION: `SNOW_FORM_DEG` (30, 45) -> (60, 80) turns the first part red; the gate's `slope_deg` -> `Some(50.0)` the
+    /// second (gentle snow).
+    #[test]
+    fn steep_snow_keeps_its_form_and_nothing_else_moves() {
+        let on = TerrainAppearance::default().with_look(LOOK_VIBRANT);
+        let off = TerrainAppearance { snow_form: 0.0, ..on.clone() };
+        assert_eq!((on.snow_form, TerrainAppearance::default().snow_form, TerrainAppearance::js_reference().snow_form), (1.0, 0.0, 0.0));
+        // Light `sh` on ground at `t` degrees C, `deg` steep (`None`: the map has no scale).
+        let px = |a: &TerrainAppearance, t: f64, deg: Option<f64>, sh: f64| {
+            let k = deg.map(|d| d.to_radians().tan() / 0.02);
+            land_color(a, t, 0.5, 0.02, 0.5, 0.0, 0.0, 0.0, sh, sh, 1.0, 1.0, 1.0, 0.0, None, (0.0, 0.0), 128.0, 128.0, 256, 256, None, PaintOverride::default(), GroundTiles::default(), 0.0, None, (0.0, 0.0), None, k, None, None, None, None)
+        };
+        let lit = [0.88, 0.92, 0.96, 1.0];
+        let burnt = lit.map(|s| px(&off, -20.0, Some(50.0), s).0);
+        assert!(burnt.iter().all(|&v| v >= 255.0), "premise: every one of them burns out: {burnt:?}");
+        let v = lit.map(|s| px(&on, -20.0, Some(50.0), s).0);
+        assert!(v.windows(2).all(|w| w[1] > w[0] + 1.0) && v[0] < 250.0 && v[3] < 256.0, "{v:?}");
+        for s in [0.2, 0.7, 1.0] {
+            for (t, deg) in [(-20.0, Some(20.0)), (15.0, Some(50.0)), (-20.0, None)] {
+                assert_eq!(px(&on, t, deg, s), px(&off, t, deg, s), "{t} degrees, slope {deg:?}, light {s}");
+            }
+        }
     }
 
     /// Protects: a map no coarser than the anchor is not touched, by control flow -- every lattice returns the

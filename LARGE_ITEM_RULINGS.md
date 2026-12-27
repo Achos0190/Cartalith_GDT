@@ -3574,6 +3574,8 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     up (**this changes what item 47 gave them**); on one very steep map 16 times zoom shows less detail than 4 times; only the drawing changes,
     not the land; and it applies to existing projects too. A relief value the user set himself stays. Styles built on the two looks follow, as
     in item 48; the Quality tier and Antique Parchment looks, which were not on the sheets, keep the earlier relief.
+    *Correction to what he was told (2026-12-27, after the independent check):* "on one very steep map" was too narrow. At the steepest place of
+    nearly every world 16 times looks calmer than 4 times; that was so before in 9 of 13 (6 of 13 in Satellite relief) and is so now in 12 (11).
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 

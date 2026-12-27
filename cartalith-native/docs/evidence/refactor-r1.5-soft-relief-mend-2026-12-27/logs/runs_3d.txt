@@ -1,0 +1,42 @@
+== mutant pivot
+q5_m.log exit 1
+FAIL  B3: on a steep slope the camera's aim never drops (at most 40 m in one step of 2 %)  1070.2 m
+RESULT checks=11 fail=1
+== quad
+q5_d.log exit 0
+RESULT checks=52 fail=0
+q5_t.log exit 1
+FAIL  H: leaving 3D rebuilds 2D's deep-zoom frame byte-identical  759 px differ; 115 tiles before, 115 after
+RESULT checks=52 fail=1
+q5_p.log exit 1
+FAIL  K: the 256 borrowed layers cost no more than §3.12's 136 MB + 10 %  0.0 MB
+RESULT checks=52 fail=1
+== terrain
+q5_b.log exit 1
+FAIL  D: control: without the clamp the path comes closer to the ground than the clamp's floor  unclamped min margin 581.7 m against the floor 468.8 m; {"below":0,"clamped":0,"frames":180,"min_clamped_hag":1e99999,"min_margin":581.720097571058,"sky_frames":0}
+FAIL  D: the clamp acted on the path  0 frames clamped
+RESULT checks=51 fail=2
+== light
+l5_d.log exit 0
+RESULT checks=115 fail=0
+l5_t.log exit 0
+RESULT checks=116 fail=0
+l5_p.log exit 0
+RESULT checks=108 fail=0
+== edge mutant
+s6_d.log exit 1
+FAIL  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98 of the same ground's without an edge)  ratio 0.933, n 3343
+RESULT checks=6 fail=1
+s6_p.log exit 1
+FAIL  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98 of the same ground's without an edge)  ratio 0.907, n 2311
+RESULT checks=6 fail=1
+== terrain with the old camera
+q6_b.log exit 1
+FAIL  D: control: without the clamp the path comes closer to the ground than the clamp's floor  unclamped min margin 581.7 m against the floor 468.8 m; {"below":0,"clamped":0,"frames":180,"min_clamped_hag":1e99999,"min_margin":581.720097571058,"sky_frames":0}
+FAIL  D: the clamp acted on the path  0 frames clamped
+RESULT checks=51 fail=2
+S: meso slope beside node borders (1-2 px) 23.989, inside (4-8 px) 23.661 grey levels; ratio 1.014, the ground's own 0.997, over 3343 sides
+S: meso slope beside node borders (1-2 px) 26.749, inside (4-8 px) 26.323 grey levels; ratio 1.016, the ground's own 0.997, over 3012 sides
+S: meso slope beside node borders (1-2 px) 13.451, inside (4-8 px) 13.570 grey levels; ratio 0.991, the ground's own 0.988, over 2311 sides
+S: meso slope beside node borders (1-2 px) 21.966, inside (4-8 px) 23.593 grey levels; ratio 0.931, the ground's own 0.998, over 3343 sides
+S: meso slope beside node borders (1-2 px) 11.965, inside (4-8 px) 13.353 grey levels; ratio 0.896, the ground's own 0.987, over 2311 sides

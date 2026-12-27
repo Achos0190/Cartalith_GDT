@@ -106,8 +106,8 @@ uniform float relight_k = 1.0;
 // pure white: 58 % of the x64 frame of the highest summit, 18 % before it. For
 // a bright land pixel the shader puts back what the clip took, from the map
 // sun's own light, and rolls everything above `KNEE` off below white, so snow
-// keeps its form. The 3D view only: the 2D tiles and the exports keep their
-// bytes. 0 (the default) draws the tile as it is; `view3d_quadtree.gd` sets 1
+// keeps its form. The 2D tiles and the exports roll off snow on steep ground
+// only (`render.rs::snow_shoulder`, the same curve). 0 (the default) draws the tile as it is; `view3d_quadtree.gd` sets 1
 // where the look's light is known and the tile was drawn with it.
 uniform float snow_shoulder = 0.0;
 // Where the shoulder starts, in sRGB brightness; everything darker is
