@@ -124,3 +124,51 @@ The builder's `--bar` leg on a phone: 22 of 37 red, confirmed. It should skip wi
 Colon, `#`, quotes, backslashes, brackets and other YAML marks read back from the front matter with PyYAML, and survive a
 reopen. U+2028, U+2029, U+0085 become a space; invisible-only names are refused and the old name stays; emoji with joiners,
 Devanagari and Persian joiners are kept. Edge: a name holding U+FFFE is accepted and the front matter is then not valid YAML.
+
+# Third check, at `cbf47b3ea` (2026-12-27, after the repair `29ee10e65`)
+
+**PASS with notes.** Walk probe `tools/_v_walk2.gd` (its own identity rule: same cell, or same or user-given name nearer than
+max(3, grid width / 90) cells); `tools/batch.sh TAG SEEDS [--turn]` runs it. Logs: `walk2_`, `saves_`, `gates_`,
+`gate_mutants_`, `suite_cbf47b3ea.txt`.
+
+| What | Result |
+|---|---|
+| Full suite, `-j 3` | 7,979 passed, 0 failed, 259 ignored, 92 binaries; doctests 1 / 0 / 2 |
+| GT-bench processor; planet; lod; export; info | `14dcc0aee843d283/45f30fd714504dc8`; `0365cfb0ff33d1c1/bc358b9650623306`; `47646743df22f7b0`; `5b3b227ee250afb5`; `6744e633f182a2f8`: all as at `704d5ef5b` |
+| `regen_keep_gate` / `resave_gate`, `--ignored` | 6 passed (`gate_mutants_`, row `none`) / 1 passed (`resave_cbf47b3ea.txt`) |
+| Seeds 99, 654 and 20 new, 3 rounds of 2 changes and home, a save and a new engine between | 21,543 note looks: **0 wrong, 0 unlisted**, 0 deleted notes back; conflicts and frozen towns 0 wrong |
+| 6 new seeds, wrapped world, Center landmasses among the changes | 5,637 note looks: 0 wrong, 0 unlisted; 4 journey-end looks moved (below) |
+| Imported Chronos events, 6 seeds | 372 looks: 0 wrong, 0 unlisted |
+
+**Home notes off at home: 49 of 386.** 9 towns the user deleted, 40 after Auto-populate, which gives every town a new id
+(the same at `704d5ef5b`; also with no dial change at all). Without Auto-populate 7 off, all deleted; dial changes only: 0 off.
+
+**Same cell, another name (item 2).** About one attached town or province note in five, seen in a changed world, stands on a town
+with another generated name (1,309 of 5,949). It is the same spot, so by the port's rule the same place. The waiting list says
+nothing (0 of 1,309). The town's note list shows the file name only; the note panel's "Attached to" line shows the old name.
+The `704d5ef5b` library does the same.
+
+**Same name nearby (item 3).** Strictly closer than max(3, grid width / 90) cells: about 9 km on an 800 km map, about 440 km on a
+40,000 km world. Two towns of one name in one world: none in 311 towns at 256 cells and 192 at 1024. The generator does not
+forbid it.
+
+**Gate (item 4).** Red for: an added `journeys_wait`, an extra field, a renamed town, a `homes` key, `earlier` naming a
+stranger, `earlier` gone. **Green** for: `earlier` rows with another cell and name, and every row 50 times over. So of
+`earlier` only its presence and its ids are held.
+
+**Journeys (item 5).** No end followed to another town on a plain map. On one of six turned seeds (200003) two routes came home
+as 3-point stubs with both ends on one town, listed until reopen as "1 unreachable leg"; the `704d5ef5b` library does the
+same to journey 2 on the same save (it keeps journey 3, whose town it no longer finds). A five-journey turned case
+(`_v_turnj.gd`) did not reproduce it: 30 journeys clean, both libraries. Journey rows are not listed after a reopen, as before.
+
+**Lost against `704d5ef5b`.** Dial-only walks on 8 seeds detach about as many notes (597 town notes against 599 at home). A project
+*saved* by `704d5ef5b` while away: its `homes` is not read, so 2 of its notes (seeds 99, 654) stay off at home where that
+build put them back; and notes it had already put on another town stay so while away. That build never shipped.
+
+**Saves (item 6).** The 2026-12-21, pre-substrate and legacy fixtures open, regenerate, save and reopen. `settlements.json`
+18.7 kB, 27 kB at home after 40 dial changes (file about 950 kB), 30 `earlier` rows for 15 towns, at most 3 a town.
+
+**Item 7.** Older than the branch: `926d06b9`'s own comment says `civ_delete_settlement` leaves the stored seat index stale, and
+`get_provinces` hands it on there too.
+
+**Not run:** a device, windowed forms, the builder's probes, a product-code mutant.
