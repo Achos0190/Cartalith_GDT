@@ -13021,6 +13021,7 @@ impl WorldGen {
     pub(crate) fn appearance_rebased(&self, look: Option<&str>, preset: Option<&TerrainAppearance>) -> TerrainAppearance {
         let mut npr = self.npr.clone();
         npr.peak_m = self.params.peak_m;
+        npr.lava_course = self.params.volc.lava_course;
         // Three layers, cheapest authority first: the quality tier, then a
         // loaded preset if there is one (CA-08), then the user's own edits
         // (CA-01) and their ramp (CA-02). Each layer only ever writes what it

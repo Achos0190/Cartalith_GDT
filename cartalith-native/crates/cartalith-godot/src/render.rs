@@ -267,7 +267,7 @@ pub mod volcano_look;
     let peak = appearance.npr.peak_m;
     let denom = 1.0 - sea_level;
     match map_width_km {
-        Some(km) if km.is_finite() && km > 0.0 && gw > 0 && peak.is_finite() && peak > 0.0 && denom > 1e-9 && field.len() >= gw * gh => idx.with_lava_flows(cartalith_terrain::lava_flows::TraceInput { field, gw, gh, sea_level, km_per_cell: km / gw as f64, m_per_unit: peak / denom }),
+        Some(km) if km.is_finite() && km > 0.0 && gw > 0 && peak.is_finite() && peak > 0.0 && denom > 1e-9 && field.len() >= gw * gh => idx.with_lava_flows(cartalith_terrain::lava_flows::TraceInput { field, gw, gh, sea_level, km_per_cell: km / gw as f64, m_per_unit: peak / denom, course: appearance.npr.lava_course }),
         _ => idx,
     }
 }
@@ -522,6 +522,10 @@ pub struct Npr {
     /// `state.peakM`, needed only to turn [`Self::contour_m`] into a fraction
     /// of relief. `0` falls back to the reference's own `||4000`.
     pub peak_m: f64,
+    /// `VolcanismParams::lava_course`, a fact of the world like [`Self::peak_m`], for [`volcano_index_for`]: the lava flows keep to the ground.
+    /// Written only when on: the text of a look keys the tiles, which must follow it, and a project or look without it stays the same to the byte.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub lava_course: bool,
     /// `state.viz.ink` — pen outlines on curvature×slope landform edges.
     pub ink: f64,
     /// `state.viz.hachure` — downslope hatching, denser on steep ground.

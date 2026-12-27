@@ -1160,7 +1160,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 16811 + 60: R1.5, its sea by metres (item 47).
     // 16871 - 13: R1.5, calm plains, held amplitude, mottle fade (item 47).
     // 16858 + 73: R1.5, the pale coast edge (item 47).
-    ("render.rs", 16931),
+    // 16931 + 3: R1.5, the lava course, a fact of the world the flows drawn must read (the owner's lava check, 2026-12-27).
+    ("render.rs", 16934),
     ("river_delta.rs", 2101),
     ("river_field.rs", 2001),
     ("river_leg_current_census.rs", 1283),

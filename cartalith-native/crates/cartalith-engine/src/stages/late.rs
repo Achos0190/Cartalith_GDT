@@ -285,7 +285,7 @@ pub(crate) fn lava_benches(p: &WorldParams, sea_level: f64, volcanoes: Option<&A
         && let Some(v) = volcanoes
     {
         let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
-        cartalith_terrain::lava_flows::lava_benches(v, field, gw, gh, sea_level, p.map_width_km / gw as f64, m_per_unit);
+        cartalith_terrain::lava_flows::lava_benches(v, field, gw, gh, sea_level, p.map_width_km / gw as f64, m_per_unit, p.volc.lava_course);
     }
     // The table too, though this only reads it: the row then equals the old S23 row, value for value.
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S23e lava benches", "field" => field, "volcanoes" => format!("{volcanoes:?}"));

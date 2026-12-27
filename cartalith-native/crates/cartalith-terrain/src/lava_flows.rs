@@ -147,6 +147,9 @@ pub struct TraceInput<'a> {
     /// Metres per normalised height unit, `peak_m / (1 - sea_level)`
     /// (`geology::m_to_norm`'s relation).
     pub m_per_unit: f64,
+    /// A flow keeps to the ground (`VolcanismParams::lava_course`): where its way leads up it looks all round for the way
+    /// down and turns there at once, and ends where its length does, not at the next half cell. `false` walks as before, by control flow.
+    pub course: bool,
 }
 
 /// One point on a traced flow's centre line.
@@ -305,6 +308,9 @@ const OVERTOP_M: f64 = 10.0;
 /// A flow that has climbed or stalled this far (km, along its path) without
 /// finding lower ground has ponded and stops. Judgement.
 const POND_KM: f64 = 1.5;
+/// Where a flow looks for a lower way when the ground ahead rises, radians either side of its heading: up to about 50 degrees, and with
+/// [`TraceInput::course`] all round.
+const LOOK: [f64; 12] = [0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.4, -1.4, 2.0, -2.0, 2.7, -2.7];
 /// A flow whose position is within [`STALL_NET_KM`] of where it was
 /// [`STALL_KM`] of path ago is circling in a closed hollow: it has ponded
 /// there and stops. Without this a flow in a basin wandered in loops (the
@@ -479,31 +485,36 @@ fn walk(inp: &TraceInput, w: &Walk, out_branches: &mut Vec<Walk>) -> Option<(Vec
         let mut nd = normalise((dir.0 * (1.0 - 0.7 * follow) + down.0 * (0.2 + 0.7 * follow), dir.1 * (1.0 - 0.7 * follow) + down.1 * (0.2 + 0.7 * follow))).unwrap_or(dir);
         nd = rotate(nd, wander * 0.12);
         let h0 = height(inp, x, y);
-        let mut best = (nd, height(inp, x + nd.0 * STEP_CELLS, y + nd.1 * STEP_CELLS));
+        // On a planet's grid half a cell is 20 km, longer than most flows: the last step is only as long as what is left.
+        let step = if inp.course { STEP_CELLS.min((w.budget_km - s) / kpc) } else { STEP_CELLS };
+        let ahead = |d: (f64, f64)| height(inp, x + d.0 * step, y + d.1 * step);
+        let mut best = (nd, ahead(nd));
         if best.1 > h0 + overtop {
             // Uphill ahead: look either side for the lowest way on, as a flow
             // is deflected along an obstacle's foot.
-            for a in [0.3f64, -0.3, 0.6, -0.6, 0.9, -0.9] {
+            for &a in &LOOK[..if inp.course { LOOK.len() } else { 6 }] {
                 let d = rotate(nd, a);
-                let h = height(inp, x + d.0 * STEP_CELLS, y + d.1 * STEP_CELLS);
+                let h = ahead(d);
                 if h < best.1 {
                     best = (d, h);
                 }
             }
         }
         if best.1 > h0 + overtop {
-            pond += step_km;
+            pond += step * kpc;
             if pond > POND_KM {
                 end = FlowEnd::Ponded;
                 break;
             }
         } else {
-            pond = (pond - step_km).max(0.0);
+            pond = (pond - step * kpc).max(0.0);
         }
-        dir = turn_toward(dir, best.0, MAX_TURN);
-        x += dir.0 * STEP_CELLS;
-        y += dir.1 * STEP_CELLS;
-        s += step_km;
+        let turned = turn_toward(dir, best.0, MAX_TURN);
+        // The turn has a limit because lava has inertia, but none carries it up a slope: there it takes the way down at once.
+        dir = if inp.course && ahead(turned) > h0 + overtop { best.0 } else { turned };
+        x += dir.0 * step;
+        y += dir.1 * step;
+        s += step * kpc;
         if x < 0.0 || y < 0.0 || x > (inp.gw - 1) as f64 || y > (inp.gh - 1) as f64 {
             end = FlowEnd::Edge;
             break;
@@ -530,7 +541,7 @@ fn walk(inp: &TraceInput, w: &Walk, out_branches: &mut Vec<Walk>) -> Option<(Vec
             }
         }
         let at_sea = height(inp, x, y) < inp.sea_level;
-        if at_sea || i % KEEP_EVERY == KEEP_EVERY - 1 {
+        if at_sea || i % KEEP_EVERY == KEEP_EVERY - 1 || (inp.course && i + 1 == max_steps) {
             pts.push(FlowPoint { x: x as f32, y: y as f32, s_km: (w.s0_km + s) as f32, hw_km: hw as f32 });
         }
         if at_sea {
@@ -682,14 +693,15 @@ pub struct BenchReport {
 /// What it must never do: lower any cell, touch a cell at or above the sea,
 /// or add land on a map whose cell is larger than the cap (no bench is
 /// rounded up to a cell).
-pub fn lava_benches(edifices: &[PlacedEdifice], field: &mut [f32], gw: usize, gh: usize, sea_level: f64, km_per_cell: f64, m_per_unit: f64) -> BenchReport {
+#[allow(clippy::too_many_arguments)] // `TraceInput`'s facts, one by one, because the field is written here
+pub fn lava_benches(edifices: &[PlacedEdifice], field: &mut [f32], gw: usize, gh: usize, sea_level: f64, km_per_cell: f64, m_per_unit: f64, course: bool) -> BenchReport {
     let mut rep = BenchReport::default();
     let cell_km2 = km_per_cell * km_per_cell;
     let max_cells = if cell_km2 > 0.0 && cell_km2.is_finite() { (BENCH_MAX_KM2 / cell_km2).floor() as usize } else { 0 };
     if max_cells == 0 || !(m_per_unit.is_finite() && m_per_unit > 0.0) || field.len() < gw * gh {
         return rep;
     }
-    let fl = LavaFlows::trace(edifices, TraceInput { field, gw, gh, sea_level, km_per_cell, m_per_unit });
+    let fl = LavaFlows::trace(edifices, TraceInput { field, gw, gh, sea_level, km_per_cell, m_per_unit, course });
     let top = sea_level + BENCH_HEIGHT_M / m_per_unit;
     let a_max = (BENCH_MAX_DEPTH_M + BENCH_HEIGHT_M) / m_per_unit;
     // The lobe's reach, cells: a disc of the cap's area has radius
@@ -972,7 +984,7 @@ mod tests {
         let f0 = plane_with_valley(gw, gh);
         let t = [shield(100.0, 34.0, 20.0)];
         let mut f = f0.clone();
-        let r = lava_benches(&t, &mut f, gw, gh, 0.43, 0.5, 1000.0);
+        let r = lava_benches(&t, &mut f, gw, gh, 0.43, 0.5, 1000.0, false);
         assert!(r.benches >= 1, "{r:?}");
         assert!(r.largest <= 6, "{r:?}");
         // Where the cap binds: land falling east to a coast at x = 110 and a
@@ -985,7 +997,7 @@ mod tests {
             })
             .collect();
         let mut c = flat.clone();
-        let rc = lava_benches(&[shield(95.0, 40.0, 20.0)], &mut c, gw, gh, 0.43, 0.5, 1000.0);
+        let rc = lava_benches(&[shield(95.0, 40.0, 20.0)], &mut c, gw, gh, 0.43, 0.5, 1000.0, false);
         assert!(rc.benches >= 1 && rc.largest == 6, "{rc:?}");
         let mut new_land = 0;
         for (i, (a, b)) in f0.iter().zip(f.iter()).enumerate() {
@@ -1001,12 +1013,12 @@ mod tests {
         }
         assert_eq!(new_land, r.cells);
         let mut g = f0.clone();
-        assert_eq!(lava_benches(&t, &mut g, gw, gh, 0.43, 0.5, 1000.0), r);
+        assert_eq!(lava_benches(&t, &mut g, gw, gh, 0.43, 0.5, 1000.0, false), r);
         assert_eq!(g, f);
         let mut h = f0.clone();
-        assert_eq!(lava_benches(&[shield(100.0, 34.0, 2000.0)], &mut h, gw, gh, 0.43, 0.5, 1000.0).cells, 0);
+        assert_eq!(lava_benches(&[shield(100.0, 34.0, 2000.0)], &mut h, gw, gh, 0.43, 0.5, 1000.0, false).cells, 0);
         let mut k = f0.clone();
-        assert_eq!(lava_benches(&t, &mut k, gw, gh, 0.43, 1.5, 1000.0), BenchReport::default());
+        assert_eq!(lava_benches(&t, &mut k, gw, gh, 0.43, 1.5, 1000.0, false), BenchReport::default());
         assert_eq!(k, f0);
         assert_eq!((BENCH_MAX_KM2, BENCH_MAX_YEARS, BENCH_MAX_DEPTH_M, BENCH_HEIGHT_M), (1.5, 1000.0, 50.0, 5.0));
     }
@@ -1024,7 +1036,7 @@ mod tests {
     fn a_recorded_rift_trend_draws_a_fissure_field_along_it() {
         let (gw, gh) = (160usize, 80usize);
         let f = plane_with_valley(gw, gh);
-        let inp = TraceInput { field: &f, gw, gh, sea_level: 0.43, km_per_cell: 0.5, m_per_unit: 4000.0 };
+        let inp = TraceInput { field: &f, gw, gh, sea_level: 0.43, km_per_cell: 0.5, m_per_unit: 4000.0, course: false };
         let b = 1.1f64;
         let mut e = shield(60.0, 30.0, 20.0);
         e.setting = VolcanicSetting::Rift;
@@ -1069,7 +1081,7 @@ mod tests {
         let (gw, gh) = (160usize, 80usize);
         let f = plane_with_valley(gw, gh);
         // Sea at the east: the plane falls to 0.4 at x = gw.
-        let inp = TraceInput { field: &f, gw, gh, sea_level: 0.43, km_per_cell: 0.5, m_per_unit: 4000.0 };
+        let inp = TraceInput { field: &f, gw, gh, sea_level: 0.43, km_per_cell: 0.5, m_per_unit: 4000.0, course: false };
         let fl = LavaFlows::trace(&[shield(100.0, 34.0, 20.0)], inp);
         assert!(fl.flows().len() >= 6, "{} flows", fl.flows().len());
         let h = |p: &FlowPoint| height(&inp, p.x as f64, p.y as f64);
@@ -1100,7 +1112,7 @@ mod tests {
     fn flows_are_a_pure_function_of_the_table_and_the_field() {
         let (gw, gh) = (160usize, 80usize);
         let f = plane_with_valley(gw, gh);
-        let inp = TraceInput { field: &f, gw, gh, sea_level: 0.43, km_per_cell: 0.5, m_per_unit: 4000.0 };
+        let inp = TraceInput { field: &f, gw, gh, sea_level: 0.43, km_per_cell: 0.5, m_per_unit: 4000.0, course: false };
         let t = [shield(100.0, 34.0, 20.0)];
         let (a, b) = (LavaFlows::trace(&t, inp), LavaFlows::trace(&t, inp));
         assert_eq!(a.flows(), b.flows());
@@ -1128,7 +1140,7 @@ mod tests {
                 f[y * gw + x] = (0.95 - 0.5 * x as f64 / gw as f64) as f32;
             }
         }
-        let inp = TraceInput { field: &f, gw, gh, sea_level: 0.2, km_per_cell: 0.25, m_per_unit: 4000.0 };
+        let inp = TraceInput { field: &f, gw, gh, sea_level: 0.2, km_per_cell: 0.25, m_per_unit: 4000.0, course: false };
         let fl = LavaFlows::trace(&[shield(20.0, 50.0, 20.0)], inp);
         let mains: Vec<&LavaFlow> = fl.flows().iter().filter(|l| l.pts[0].s_km == 0.0).collect();
         assert!(!mains.is_empty());
@@ -1156,7 +1168,7 @@ mod tests {
     fn the_walk_turns_smoothly_stops_circling_and_starts_on_land() {
         let (gw, gh) = (160usize, 80usize);
         let f = plane_with_valley(gw, gh);
-        let inp = TraceInput { field: &f, gw, gh, sea_level: 0.43, km_per_cell: 0.5, m_per_unit: 4000.0 };
+        let inp = TraceInput { field: &f, gw, gh, sea_level: 0.43, km_per_cell: 0.5, m_per_unit: 4000.0, course: false };
         let fl = LavaFlows::trace(&[shield(100.0, 34.0, 20.0)], inp);
         for l in fl.flows() {
             for w in l.pts.windows(3) {
@@ -1168,7 +1180,7 @@ mod tests {
         // The plateau: flat at 0.9, its edge far beyond any flow.
         let (pw, ph) = (400usize, 400usize);
         let flat = vec![0.9f32; pw * ph];
-        let pin = TraceInput { field: &flat, gw: pw, gh: ph, sea_level: 0.2, km_per_cell: 0.5, m_per_unit: 4000.0 };
+        let pin = TraceInput { field: &flat, gw: pw, gh: ph, sea_level: 0.2, km_per_cell: 0.5, m_per_unit: 4000.0, course: false };
         let mut big = shield(200.0, 200.0, 20.0);
         big.r = 10.0;
         let pf = LavaFlows::trace(&[big], pin);
@@ -1196,7 +1208,7 @@ mod tests {
     fn hits_report_the_nearest_point_youngest_first() {
         let (gw, gh) = (160usize, 80usize);
         let f = plane_with_valley(gw, gh);
-        let inp = TraceInput { field: &f, gw, gh, sea_level: 0.43, km_per_cell: 0.5, m_per_unit: 4000.0 };
+        let inp = TraceInput { field: &f, gw, gh, sea_level: 0.43, km_per_cell: 0.5, m_per_unit: 4000.0, course: false };
         let fl = LavaFlows::trace(&[shield(100.0, 34.0, 20.0)], inp);
         let l0 = &fl.flows()[0];
         let p = l0.pts[l0.pts.len() / 2];
@@ -1206,5 +1218,63 @@ mod tests {
             assert!(fl.flows()[w[0].flow].years <= fl.flows()[w[1].flow].years);
         }
         assert!(fl.hits_at(150.0, 5.0).is_empty() || fl.flows().iter().any(|l| l.pts.iter().any(|q| (q.x as f64 - 150.0).abs() < 6.0 && (q.y as f64 - 5.0).abs() < 6.0)));
+    }
+
+    /// Protects: `TraceInput::course` (the owner's lava check of 2026-12-27). On a hillside of 22 degrees a volcano sends flows every way. Without the
+    /// rule some climb the hill (the premise, and the fault: over 200 m); with it none stands more than the 10 m a flow oversteps
+    /// over the lowest ground it has passed, and every flow is still there. On the wide cells of a planet an andesite flow is drawn, and is
+    /// no longer than its 8 km.
+    /// MUTATIONS: `{ best.0 } else { turned }` as `{ turned } else { turned }`; the last step's length as `STEP_CELLS`; the last point's
+    /// `inp.course && i + 1` as `false && i + 1`.
+    #[test]
+    fn a_flow_keeps_to_the_ground_and_to_its_length() {
+        let (gw, gh) = (120usize, 120usize);
+        let hill: Vec<f32> = (0..gw * gh).map(|i| 0.5 + 0.05 * (i % gw) as f32).collect();
+        let v: Vec<PlacedEdifice> = (0..8).map(|k| PlacedEdifice { kind: Some(EdificeKind::Strato), setting: VolcanicSetting::Arc, ..shield(60.0, 20.0 + 10.0 * k as f64, 20.0) }).collect();
+        let walk = |km: f64, course: bool| LavaFlows::trace(&v, TraceInput { field: &hill, gw, gh, sea_level: 0.0, km_per_cell: km, m_per_unit: 4000.0, course });
+        let climb = |l: &LavaFlow| {
+            let mut low = f64::INFINITY;
+            l.pts.iter().map(|p| { let h = f64::from(p.x) * 200.0; low = low.min(h); h - low }).fold(0.0, f64::max)
+        };
+        let (off, on) = (walk(0.5, false), walk(0.5, true));
+        assert!(off.flows().iter().any(|l| climb(l) > 200.0), "premise: no flow climbs the hill without the rule");
+        assert_eq!(on.flows().len(), off.flows().len());
+        for l in on.flows() {
+            assert!(climb(l) <= 10.0, "a flow climbs {:.0} m", climb(l));
+            assert!(l.len_km > 1.0, "a flow stopped after {} km", l.len_km);
+        }
+        // Without it a flow there is too long, or, when it is over within one step, not drawn at all.
+        assert!(walk(10.0, false).flows().iter().any(|l| l.len_km > 8.0), "premise: whole half cells make a flow too long");
+        assert!(walk(40.0, false).is_empty(), "premise: a flow of one step is lost");
+        for km in [10.0, 40.0] {
+            let f = walk(km, true);
+            assert!(f.flows().len() >= v.len(), "{} flows at {km} km a cell", f.flows().len());
+            for l in f.flows() {
+                let drawn: f64 = l.pts.windows(2).map(|w| f64::from(w[1].x - w[0].x).hypot(f64::from(w[1].y - w[0].y)) * km).sum();
+                assert!(l.len_km <= 8.0 && drawn <= l.len_km + 0.01, "an andesite flow of {} km, drawn over {drawn:.1} km", l.len_km);
+            }
+        }
+    }
+
+    /// Protects: a flow with `TraceInput::course` looks all round for the way down. On a plain that rises 8 m a kilometre and a planet's cells of 40 km,
+    /// where a flow is one step, every flow is drawn that flat ground would draw, and none ends over 10 m (what a flow oversteps) above its vent: one that
+    /// sets out uphill and looks 50 degrees to each side only finds no way and is lost.
+    /// MUTATION: `LOOK.len()` as `6`.
+    #[test]
+    fn a_flow_that_sets_out_uphill_turns_back() {
+        let (gw, gh) = (120usize, 120usize);
+        let m = 4000.0; // metres a unit
+        let v: Vec<PlacedEdifice> = (0..100).map(|k| PlacedEdifice { kind: Some(EdificeKind::Strato), setting: VolcanicSetting::Arc, ..shield(10.0 + 10.0 * (k % 10) as f64, 10.0 + 10.0 * (k / 10) as f64, 20.0) }).collect();
+        // How far each flow's highest point stands over its vent, metres, on ground that rises `rise` metres a kilometre to the east.
+        let climbs = |rise: f64| {
+            let field: Vec<f32> = (0..gw * gh).map(|i| 0.5 + (rise * 40.0 / m * (i % gw) as f64) as f32).collect();
+            let inp = TraceInput { field: &field, gw, gh, sea_level: 0.0, km_per_cell: 40.0, m_per_unit: m, course: true };
+            let at = |p: &FlowPoint| height(&inp, f64::from(p.x), f64::from(p.y)) * m;
+            LavaFlows::trace(&v, inp).flows().iter().map(|l| l.pts.iter().map(at).fold(f64::MIN, f64::max) - at(&l.pts[0])).collect::<Vec<f64>>()
+        };
+        let (flat, plain) = (climbs(0.0), climbs(8.0));
+        assert!(flat.len() >= v.len(), "premise: {} flows on flat ground", flat.len());
+        assert_eq!(plain.len(), flat.len(), "a flow that sets out uphill is lost");
+        assert!(plain.iter().all(|h| *h <= 10.5), "{plain:.0?}");
     }
 }

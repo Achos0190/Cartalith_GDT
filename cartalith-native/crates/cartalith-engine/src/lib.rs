@@ -737,6 +737,14 @@ pub struct VolcanismParams {
     /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (owner Ruling LC item 60), saved ones included at their
     /// next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
     pub young_after_ice: bool,
+    /// **A lava flow keeps to the ground** (the owner's lava check of 2026-12-27; `cartalith_terrain::lava_flows::TraceInput::course`): where its
+    /// way leads up it looks all round for the way down and turns there at once, and it is no longer than its length on a planet's coarse grid. Read
+    /// by [`Self::lava_bench`]'s trace and, through the look (`Npr::lava_course`), by every drawing of the flows, so the bench stays where the
+    /// drawn flow meets the sea.
+    ///
+    /// **`false` here and in the app**: it moves drawn flows and a bench now and then, so it waits for the owner's eye; no `PARAMS` row yet
+    /// (`REFACTOR_PLAN.md` D-2). Temporary (Ruling LE).
+    pub lava_course: bool,
 }
 
 /// `state.crater` (reference HTML line 2267).
@@ -2528,6 +2536,8 @@ impl WorldParams {
                 age_weathering: false,
                 // C-7: off on the parity path (see the field).
                 young_after_ice: false,
+                // The lava check of 2026-12-27: off, waiting for the owner's eye (see the field).
+                lava_course: false,
             },
             // `physical_model: false` HERE and `true` in the shipped app, on
             // purpose. `WorldParams::defaults` is what ~28 golden suites mean

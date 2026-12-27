@@ -182,10 +182,32 @@ fn lava_flows_are_satellite_relief_only() {
     for (name, a) in &looks {
         let mut a = a.clone();
         a.npr.peak_m = PEAK_M;
-        let traced = VolcanoIndex::new(&[shield(20.0)], GW, GH).with_lava_flows(TraceInput { field: &w.field, gw: GW, gh: GH, sea_level: SEA, km_per_cell: MAP_KM / GW as f64, m_per_unit: PEAK_M / (1.0 - SEA) });
+        let traced = VolcanoIndex::new(&[shield(20.0)], GW, GH).with_lava_flows(TraceInput { field: &w.field, gw: GW, gh: GH, sea_level: SEA, km_per_cell: MAP_KM / GW as f64, m_per_unit: PEAK_M / (1.0 - SEA), course: false });
         assert!(screen(&ctx(&w, a.clone(), Some(&traced))) == screen(&ctx(&w, a, Some(&plain))), "{name}: flows moved bytes");
     }
     assert!(screen(&ctx(&w, sat(), Some(&idx_on))) != screen(&ctx(&w, sat(), Some(&plain))), "positive control: the flows must reach Satellite relief");
+}
+
+/// Protects: the look hands on the world's `volc.lava_course` (`Npr::lava_course`): the flows drawn are the ones that keep to the ground exactly when the
+/// world says so, as the benches are. MUTATION: `course: appearance.npr.lava_course` in `volcano_index_for` as `false`.
+#[test]
+fn the_flows_drawn_take_the_course_the_world_says() {
+    // A slope of 0.6 a map and a ridge across it: both courses run, and part at the ridge.
+    let mut w = world(0.6);
+    for (i, h) in w.field.iter_mut().enumerate() {
+        *h += 0.03 * (-((i % GW) as f32 - GW as f32 * 0.5).powi(2) / 40.0).exp();
+    }
+    let traced = |course: bool| {
+        cartalith_terrain::lava_flows::LavaFlows::trace(&[shield(20.0)], TraceInput { field: &w.field, gw: GW, gh: GH, sea_level: SEA, km_per_cell: MAP_KM / GW as f64, m_per_unit: PEAK_M / (1.0 - SEA), course })
+    };
+    assert!(traced(false).flows() != traced(true).flows(), "premise: the two courses differ here");
+    for course in [false, true] {
+        let mut a = sat();
+        a.npr.lava_course = course;
+        assert!(index_for(&w, 20.0, &a).lava_flows().expect("flows").flows() == traced(course).flows(), "course {course}: another flow is drawn");
+        // The text of a look is the key of the tile cache: on must be in it, off must leave every old text as it was.
+        assert_eq!(serde_json::to_string(&a).expect("a look serializes").contains("lava_course"), course, "course {course}: the tiles would not know");
+    }
 }
 
 /// Protects: "terrain-following": flows reach well beyond the edifice (at
@@ -1186,12 +1208,12 @@ fn bench_census() {
         };
         let kpc = p.map_width_km / gw as f64;
         // The candidates: flows on the bench-less field that reach the sea, and those young enough.
-        let fl0 = cartalith_terrain::lava_flows::LavaFlows::trace(off.volcanoes.as_deref().map_or(&[][..], |v| v.as_slice()), TraceInput { field: &off.field, gw, gh, sea_level: sea, km_per_cell: kpc, m_per_unit: p.peak_m / (1.0 - sea) });
+        let fl0 = cartalith_terrain::lava_flows::LavaFlows::trace(off.volcanoes.as_deref().map_or(&[][..], |v| v.as_slice()), TraceInput { field: &off.field, gw, gh, sea_level: sea, km_per_cell: kpc, m_per_unit: p.peak_m / (1.0 - sea), course: false });
         let to_sea = fl0.flows().iter().filter(|l| l.reached_sea).count();
         let young = fl0.flows().iter().filter(|l| l.reached_sea && l.years < cartalith_terrain::lava_flows::BENCH_MAX_YEARS).count();
         println!("   flows to the sea {to_sea}, of them under {} years {young}", cartalith_terrain::lava_flows::BENCH_MAX_YEARS);
         let mut f2 = off.field.as_ref().clone();
-        let rep = cartalith_terrain::lava_flows::lava_benches(off.volcanoes.as_deref().map_or(&[][..], |v| v.as_slice()), &mut f2, gw, gh, sea, kpc, m_per_unit);
+        let rep = cartalith_terrain::lava_flows::lava_benches(off.volcanoes.as_deref().map_or(&[][..], |v| v.as_slice()), &mut f2, gw, gh, sea, kpc, m_per_unit, false);
         let bad = off.field.iter().zip(f2.iter()).filter(|(a, b)| a.to_bits() != b.to_bits() && !((**a as f64) < sea && b > a)).count();
         assert_eq!(bad, 0, "{}: a bench lowered a cell or moved land", w.tag);
         built += rep.benches;
