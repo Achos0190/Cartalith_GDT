@@ -1499,7 +1499,8 @@ in every older archive; a reader MUST NOT take an absent one for "nothing was ge
 | `road_order`, `seat_order` | Settlement ids, only between a deletion and the next recompute: the list that the ends of the roads and the seats of the provinces still count in. |
 | `named_provinces`, `named_landmasses` | The names a rename-all gave: rows `[seat's settlement id, name]` and `[[cells, min x, min y, max x, max y], name]`. |
 | `away_provinces`, `away_landmasses` | The regions that a note, a map picture or a timeline entry names and this world does not have (2026-12-27): rows `[id, seat's settlement id]` and `[id, [cells, min x, min y, max x, max y]]`. A writer MUST NOT give such an id to another region; a region that is known by the same seat or shape gets it back. |
-| `homes` | Rows as in `generated`'s places, for the settlements that a note or the like names and whose id has moved on to another place (2026-12-27): the place each was first named at. A regenerate that makes that very place again, same cell and same generated name, gives it the id. |
+| `earlier` | Rows as in `generated`'s places, several an id: where a settlement that carries an edit, or that a note, a conflict, a frozen town, a journey or the like names, has stood before, left out for one that has stood in one place (2026-12-27). A writer MUST NOT give its id to a place that is not the same as every one of them and as the last: the same cell, or the same generated name within the planner's stop radius. |
+| `journeys_wait` | The ends of saved journeys whose settlement this world does not have (2026-12-27): rows `[journey id, true for its last point, settlement id]`. Another settlement may stand on that point; the journey does not go to it. |
 | `cleared` | Any of `"claims"`, `"ways"`, `"places"`: what the user cleared as a whole. |
 
 **`rock_column`** (boolean, MAY; 2026-12-23): `true` when this civilisation was placed on the world's rock column (§8.4), so its

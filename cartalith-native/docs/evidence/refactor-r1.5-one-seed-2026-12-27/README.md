@@ -122,7 +122,7 @@ old place on the map or in the list, and no waiting place on whose cell a settle
 town's id. Town 2 stood at (48,122). At +25 degrees it was found by its name one cell on, at (49,122); at -25 another town
 stood on that cell and took the id 2 by the cell. Back home nothing said any more that (48,122) had been town 2: it got the id 108, and
 province 2 was not known. Now the place where a named town was first named is kept once its id has moved on
-(`PlaceRecord::homes`, `homes` in the save), and the town goes back to it before any other rule. Both the cell and the
+(`PlaceRecord::homes`, `homes` in the save; replaced in section 7), and the town goes back to it before any other rule. Both the cell and the
 generated name must be the same. It does not when the town that has the cell by now is itself named or edited, nor when it carries an
 edit itself, because that may have been made on the other town: then it waits and is told, as before.
 
@@ -132,7 +132,8 @@ edit itself, because that may have been made on the other town: then it waits an
 | `_os_walk_probe.gd`: 48 seeds, each through three random climates and sea levels and home; the seat's cell and name, the landmass' shape and the ground's hash compared | not run | 408 of 408 notes right, none wrong, the ground the same 48 of 48 |
 | the same with every second seat renamed first | not run | 406 right, none wrong, 2 wait with their edit |
 
-**A limit that was there before:** a note is filed by the id. One written while the id stands for the other town goes home with it.
+**What this got wrong** (found by the final check; mended in section 7): a note is filed by the id, so one written while the id
+stood for the other town went home with it, onto a town it was not written on. Before this mend that note was detached and listed.
 
 **4. The log of the 7,975 is gone** (deleted with the scratch folder). Its first line read: `par_test: OK passed 7975 failed 0
 ignored 259 binaries 92 wall 576s (workers 3, threads 3/6) doctests 1 passed / 0 failed / 2 ignored (19 runs)`.
@@ -160,9 +161,76 @@ asks. The phone's own check, the pill with a name of 48 letters, is in the route
 
 Not run here: the full suite (the independent checker runs it on this commit), a device.
 
-## 7. How to run
+## 7. A note never opens on another place (after the final check)
+
+**The fault.** The final check wrote notes while the dial was away. On seeds 99 and 654 a town's id stood for another town by then, and
+back home the note written on that one opened on the first: 1 and 2 cells off, another name, not listed. Section 5's mend did that.
+
+**The cause, and the mend at the root: one id is never dealt to two towns.** Two places are the same when they have the same cell, or the same
+generated name within the planner's stop radius. A chain of such steps leads anywhere: (48,122) "Hurngarn...", its name on (49,122),
+then that cell under the name "Sevjuniana". So a town that carries an edit, or that something names, now keeps **every** place it has stood at
+(`PlaceRecord::earlier`, `earlier` in the save; `homes` is gone, it never shipped), and its id goes only to a place that is the same as each of
+them (`regen_keep::match_places`). Any other town gets an id of its own, and so do its province and the notes on both. The first one waits, its
+notes detached and listed, and is found again at home by cell and name. A record with every note was not needed: whatever was
+written on the id, in any of those worlds, still stands on the place it was written on. Unnamed towns are matched as before.
+
+Whether it could go wrong in this way, kind by kind:
+
+| Filed by | Kind | Could it? |
+|---|---|---|
+| the town's id | notes, map pictures, timeline decisions, imported events, conflicts, frozen town layouts and the pins in them, the user's edits, recorded years, removed roads | **yes, all**; closed by the one rule |
+| the seat's town id | provinces: all of the same, their given names, conflicts on a province | **yes**, through the seat; closed by the same rule |
+| the province's number | the same, after a recompute | **yes**: a province that a recompute, Auto-populate or a border redraw took off the map was forgotten, and the pass after it could give its number away. It waits now (`keep_province_ids`) |
+| the landmass' number | notes, pictures, timeline entries | not at a regenerate (known by its exact shape). **Yes at a recompute**: two whose shores were both sculpted could swap numbers (an open row, closed). A moved shore is recognised when only one pair is alike (a quarter in cells and in each bound, a judgement); otherwise the number waits (`keep_landmass_ids`) |
+| points | journeys | **yes, though no id is in them:** a route is laid again to the town of the same id, so it followed the id to the other town, and one whose town was away was taken for the town now on that cell. Its ends count as naming their towns now, and an end that waits is on record (`PlaceRecord::awaited`, `journeys_wait` in the save) |
+| points or their own words | map pins, points of interest, icons, hand-drawn routes and ways; label edits (kind, name, cell) | no |
+
+**A detached note is always listed.** The waiting list left notes out until a regenerate had run in the session: after a reopen, or a recompute
+alone, a detached note was nowhere to be seen. It lists them always now (`regenerate_unfitted`).
+
+**Two things that the gate found in this round's first form.** `regen_keep_gate` had two reds. A recompute wrote down every region it took
+off, a regenerate only those that something names, so a regenerate that changed nothing changed the save. Nothing can come to name a region that is
+not on the map, so the save writes only the named ones (`WorldGen::named_regions_away`). The other was the gate's own expectation: after a dial
+moved and put back, the save now holds `earlier`, which is the record this mend rests on. The gate still compares everything else, and
+asks of `earlier` that it is there and names only towns of the user's world.
+
+| Check | Before (`704d5ef5b`) | Now |
+|---|---|---|
+| The final check's own probe, seeds 99 and 654 | 4 notes on another town or province | none |
+| the same on 20 seeds, notes that open on another cell | 4 | 0 |
+| `_os_notes_walk_probe.gd`: 48 seeds, up to five worlds each; notes written, edited and deleted in every one, towns renamed and deleted, recompute or Auto-populate in between, a province's seat deleted twice in a row, a save and a new engine before each | 171 wrong, 5,333 detached and not listed, 4 home notes off, of 38,925 looks | 0, 0 and 0 of 38,925 |
+| `_os_journey_probe.gd`: seed 99, a journey to that town | 4 of 18 red | 0 |
+| Seed walk of section 5, plain / with every second seat renamed | 408 right / 406 right, 2 wait | 408 right / 408 right |
+
+"The same place" is the rule above, so a note stays when its town's cell has another generated name in the next world. The final check's
+probe prints those as "WRONG ... 0 cells apart" (94 and 46 lines on its 20 seeds, as many as before); they are the town on that very cell.
+The cost: a town that something names is held to more places the more worlds it goes through, so a note comes off sooner when a dial is moved far
+and often. It is listed, and it is back when the world is.
+
+**Small ones.** U+FFFE and U+FFFF, the two characters beside the control characters that YAML forbids, are taken out of a typed world name, and an
+older name that holds one is written with a space (`naming::unprintable`). `_rename_world_probe -- --bar` on a phone says why it skips, exit 0.
+
+| What, on this tree, with a library built from it | Result |
+|---|---|
+| `_regenkeep_probe`, then `regen_keep_gate` | 0; 6 passed |
+| `_resavefix_probe`, then `resave_gate` | 0; 1 passed |
+| `_regenkeep_cases_probe` | 0 reds |
+| `layering` | 13 passed; the pins are exact (141,818) |
+| All tests of `cartalith-civ` and `cartalith-godot` | 4,260 passed, 0 failed, 241 ignored |
+| GT-bench, processor; planet | unchanged: `14dcc0aee843d283/45f30fd714504dc8`; `0365cfb0ff33d1c1/bc358b9650623306` |
+| `_regenflow_probe`, desktop | 0 of 560 |
+| `_autopopulate_probe`, desktop | 0 of 97 |
+| `_rename_world_probe`, desktop; the same with `--bar`; `--bar` on the phone | 0 of 73; 0 of 41; SKIPPED with the reason, exit 0 |
+
+Mutants (`tools/mut_r.py`, `logs/mutants_round4.txt`, on the final sources): 29 of 29 in the unit tests, 10 of 10 through the app (the walk with 12 seeds,
+the journey probe, the keep gate).
+
+The runs' last lines: `logs/runs_round4.txt`. Not run: the full suite (the coordinator runs it at the merge), a device, the phone and tablet forms but for `--bar`.
+
+## 8. How to run
 
 `_oneseed_probe.gd` (its header) makes the worlds; `tools/digest.py DIR/*.ctl` prints a digest a field. `tools/run.py` starts one
 Godot with a scratch APPDATA; `tools/rk.sh` runs the keep probe for the gate; `tools/bis.sh` built the suspects;
-`tools/mutants.py apply | run | restore`; `tools/mut_j.py` for the joined tree, `tools/mut_h.py unit | app` for section 5;
-`tools/_os_walk_probe.gd` goes beside `project.godot`. The paths in them are this lane's.
+`tools/mutants.py apply | run | restore`; `tools/mut_j.py` for the joined tree, `tools/mut_h.py unit | app` for section 5 (of the form that section 7
+replaced, so it no longer applies);
+`tools/mut_r.py unit | app` for section 7; `tools/_os_*_probe.gd` go beside `project.godot`. The paths in them are this lane's.

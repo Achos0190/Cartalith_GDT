@@ -379,7 +379,8 @@ fn world_imports_are_entityless_imported_rows() {
 }
 
 /// Protects: the front matter's `world:` line stays one valid YAML string whatever the user typed, and the file
-/// is still known as generated. MUTATION: no quotes; backslash not escaped; quote not escaped.
+/// is still known as generated; a character YAML does not allow (an older project's name can hold one) is no part of it.
+/// MUTATION: no quotes; backslash not escaped; quote not escaped; U+FFFE passed on.
 #[test]
 fn a_typed_world_name_is_quoted_in_the_front_matter() {
     for (typed, line) in [
@@ -387,6 +388,7 @@ fn a_typed_world_name_is_quoted_in_the_front_matter() {
         (r#"The "Old" [[North]]"#, r#"world: "The \"Old\" [[North]]""#),
         (r"A\B\", r#"world: "A\\B\\""#),
         ("Two\nlines\u{2028}here", r#"world: "Two lines here""#),
+        ("No\u{fffe}such\u{ffff}text\u{85}here", r#"world: "No such text here""#),
     ] {
         let d = consolidated_document(&[], typed, "2026-12-27", None);
         assert_eq!(d.text.lines().nth(2), Some(line), "{typed:?}");

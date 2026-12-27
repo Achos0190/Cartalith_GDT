@@ -538,13 +538,14 @@ pub fn consolidated_document(items: &[&TimelineItem], world: &str, date: &str, v
 
 /// `s` as a YAML double-quoted scalar, for the front matter's one user-typed value (the world's name): a
 /// bare `Realm: The #2`, `[[x]]` or a leading quote is otherwise broken or other YAML. Backslashes and quotes
-/// are escaped; control characters and line separators become spaces, so the value stays on its line.
+/// are escaped; characters YAML does not allow (`naming::unprintable`; an older project's name can hold one) and line
+/// separators become spaces, so the value stays on its line and the file can be read.
 fn yaml_quoted(s: &str) -> String {
     let mut out = String::from("\"");
     for c in s.chars() {
         match c {
             '\\' | '"' => out.extend(['\\', c]),
-            c if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}' | '\u{feff}') => out.push(' '),
+            c if crate::naming::unprintable(c) || matches!(c, '\u{2028}' | '\u{2029}' | '\u{feff}') => out.push(' '),
             c => out.push(c),
         }
     }

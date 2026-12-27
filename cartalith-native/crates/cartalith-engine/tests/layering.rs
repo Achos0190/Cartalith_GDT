@@ -1089,8 +1089,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 3: `mod seam_wiring_tests` and its note (RX-07, RX-08), test-only.
     // + 10: R1.5 SW-1, `port_candidates_move_onto_the_shore` gets a world of its own, test-only.
     // + 17: R1.5 C-8 (REFACTOR_PLAN.md): the rock a civilisation was placed on, on `CivData` and `KeptCiv`, and the one reader of it.
-    // 8793 + 1: R1.5 one seed (as `regen_keep.rs`), `homes` through Auto-populate.
-    ("lib.rs", 8794),
+    // 8793 + 2: R1.5 one seed (as `regen_keep.rs`), where a named town has stood, and which journeys wait, through Auto-populate.
+    ("lib.rs", 8795),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1144,23 +1144,26 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +5: R1.5 OG-11d (as `label_bridge/lake.rs`).
     // +39: R1.5 OG-11d (as `label_bridge/lake.rs`).
     // +26: R1.5 one seed, the regions a note waits for, in the settlements document, and their test.
-    // +7: R1.5 one seed, where a named town was first named, in the same document, and its check.
-    ("project_bridge.rs", 10646),
+    // +22: R1.5 one seed, where a named town has stood, and which journeys wait, in the same document, and their check; of the regions
+    // that are away only those something names.
+    ("project_bridge.rs", 10661),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
-    ("regen_bridge.rs", 185),
+    // 185 + 13: R1.5 one seed, `journey_ends`: the towns that the saved journeys name.
+    ("regen_bridge.rs", 198),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): what a same-seed regenerate keeps. Here because its rules read `CivData`, `PlaceExtras`,
     // `FactionRoster` and `SculptEditor`, which are still this crate's; it moves with them (T2-d).
     // 1462 + 2: R1.5 FX-08c (Ruling LC item 40): `Flag::at`, where a waiting settlement stood, so that the list beside the map can show it.
     // 1464 + 41: R1.5 one seed, `AwayRegions` and the landmasses' ids through a recompute; the ids it keeps are dealt here.
-    // 1505 + 32: R1.5 one seed, `PlaceRecord::homes`: a named town back at the very place it was first named has its id again.
-    ("regen_keep.rs", 1537),
+    // 1505 + 96: R1.5 one seed, an id never passes to another town, province or landmass (`match_places`, `PlaceRecord::earlier`,
+    // `keep_landmass_ids`).
+    ("regen_keep.rs", 1601),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): its unit tests.
     // 758 + 1: R1.5 FX-08c: its check.
     // 759 + 91: R1.5 one seed, their three tests.
-    // 850 + 65: R1.5 one seed, `homes`' test.
-    ("regen_keep_tests.rs", 915),
+    // 850 + 129: R1.5 one seed, the tests of that.
+    ("regen_keep_tests.rs", 979),
     // 0 + 329: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
     // +20: R1.5 OG-11d (as `label_bridge/lake.rs`).
     ("regen_turn.rs", 349),

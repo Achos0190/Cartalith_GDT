@@ -8,7 +8,7 @@ extends Node
 ##   `--shots DIR` saves the frame with the pencil and the one with the field open.
 ##   `--bar` (desktop and tablet, `--ui-scale F` optional) runs the menu bar leg instead: every button of the bar
 ##   inside the window for a short, five generated and a 48-character name, and after a live resize and a live
-##   UI scale change.
+##   UI scale change. Skipped on a phone, which has no menu bar.
 ##
 ## Windowed, from a project copy with its own `config/name` and an empty APPDATA.
 ##
@@ -293,6 +293,10 @@ func _ready() -> void:
 	_mode = "phone" if DccTheme.is_phone() else ("tablet" if DccTheme.is_tablet() else "desktop")
 	_bridge = _app.bridge
 	print("== %s, viewport %s ==" % [_mode, str(_view.get_visible_rect().size)])
+	if args.has("--bar") and _mode == "phone":
+		print("RESULT: SKIPPED (--bar measures the menu bar, and the phone has none; its app bar is checked by the run without --bar)")
+		get_tree().quit(0)
+		return
 	if args.has("--bar"):
 		await _bar()
 	else:

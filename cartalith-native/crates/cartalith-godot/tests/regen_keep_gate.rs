@@ -248,9 +248,16 @@ fn everything_is_back(before: &Members, run: &str) {
         d
     };
     assert_eq!(roads_without_ids(before), roads_without_ids(&back), "{run}");
+    // Where each named town has stood is what the time away must leave: a note written there, on the same id, has to come
+    // off when a later world gives that id's town another place. It names towns of the user's, and nothing else.
+    let stood = json(&back, "entities/settlements.json")["earlier"].clone();
+    let ids = |v: &Value| -> BTreeSet<u64> { v.as_array().into_iter().flatten().filter_map(|p| p["id"].as_u64()).collect() };
+    let mine = ids(&json(before, "entities/settlements.json")["settlements"]);
+    assert!(!ids(&stood).is_empty() && ids(&stood).is_subset(&mine), "{run}: {stood}");
     let without_counter = |m: &Members| {
         let mut d = json(m, "entities/settlements.json");
         d.as_object_mut().unwrap().remove("next_id");
+        d.as_object_mut().unwrap().remove("earlier");
         // `[identity, id]`: the new ids just named.
         for r in d["network"]["roads"].as_array_mut().unwrap() {
             r.as_array_mut().unwrap().pop();

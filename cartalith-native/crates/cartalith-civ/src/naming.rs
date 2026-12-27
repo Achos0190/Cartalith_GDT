@@ -258,8 +258,8 @@ pub fn world_name(seed: u32) -> String {
 pub const WORLD_NAME_MAX_CHARS: usize = 48;
 
 /// A world name the user typed (owner, 2026-12-27: the world can be renamed), as it is stored: every line
-/// break (tab, newline, U+0085, U+2028, U+2029 among them: a name is one line) turned into a space, other
-/// control characters removed, then surrounding space trimmed. `Err` is the sentence the shell shows. It must
+/// break (tab, newline, U+0085, U+2028, U+2029 among them: a name is one line) turned into a space, every
+/// other character that no text file may hold removed ([`unprintable`]), then surrounding space trimmed. `Err` is the sentence the shell shows. It must
 /// never turn an unusable text into a name: one with nothing visible in it is refused, and a long one is
 /// refused rather than cut. Invisible characters inside a visible name stay: emoji and several scripts are
 /// built with zero-width joiners.
@@ -267,7 +267,7 @@ pub fn clean_world_name(raw: &str) -> Result<String, String> {
     let kept: String = raw
         .chars()
         .map(|c| if matches!(c, '\t'..='\r' | '\u{85}' | '\u{2028}' | '\u{2029}') { ' ' } else { c })
-        .filter(|c| !c.is_control())
+        .filter(|&c| !unprintable(c))
         .collect();
     let name = kept.trim();
     if name.chars().all(draws_nothing) {
@@ -277,6 +277,14 @@ pub fn clean_world_name(raw: &str) -> Result<String, String> {
         return Err(format!("A world name can be at most {WORLD_NAME_MAX_CHARS} characters."));
     }
     Ok(name.to_string())
+}
+
+/// Whether `c` is none of the characters a YAML file may hold (YAML 1.2.2, production 1, `c-printable`): the
+/// control characters, U+FFFE and U+FFFF. One of them in a name makes the exported timeline's front matter
+/// unreadable. Tab, line feed, carriage return and U+0085, which YAML allows, count as control characters
+/// here: a name never holds one.
+pub(crate) fn unprintable(c: char) -> bool {
+    c.is_control() || matches!(c, '\u{fffe}' | '\u{ffff}')
 }
 
 /// Whether `c` draws nothing on its own: space, or one of Unicode's invisible format characters, joiners,
@@ -307,20 +315,24 @@ pub fn world_name_styled(seed: u32, style: &crate::name_style::NameStyle) -> Str
 mod tests {
     use super::*;
 
-    /// Protects: what a typed world name is stored as. Space around it and control characters go; nothing
+    /// Protects: what a typed world name is stored as. Space around it, control characters, U+FFFE and U+FFFF go; nothing
     /// left is refused; the limit counts characters, not bytes, and refuses rather than cuts; the status
     /// line's own separator is an ordinary part of a name. MUTATION: no trim; `len()` for the count; cutting
     /// instead of refusing.
     #[test]
     fn a_typed_world_name_is_cleaned_or_refused() {
         assert_eq!(clean_world_name("  Eldra\t\n ").unwrap(), "Eldra");
-        assert_eq!(clean_world_name("El\u{7}dra").unwrap(), "Eldra");
+        for never in ['\u{7}', '\u{7f}', '\u{9f}', '\u{fffe}', '\u{ffff}'] {
+            assert_eq!(clean_world_name(&format!("El{never}dra{never}")).unwrap(), "Eldra", "{never:?}");
+        }
+        // The last characters YAML allows on either side of the two, and the first beyond.
+        assert_eq!(clean_world_name("a\u{d7ff}\u{e000}\u{fffd}\u{10000}").unwrap(), "a\u{d7ff}\u{e000}\u{fffd}\u{10000}");
         // A line break of any kind becomes a space: the name is one line.
         for broken in ["El\ndra", "El\u{85}dra", "El\u{2028}dra", "El\u{2029}dra", "\u{2028}El dra\u{2029}"] {
             assert_eq!(clean_world_name(broken).unwrap(), "El dra", "{broken:?}");
         }
         // Nothing visible is no name; joiners inside an emoji or a script stay as typed.
-        for blank in ["\u{200b}\u{200b}", "\u{200d}", "\u{feff} \u{2060}", "\u{2800}\u{3164}", "\u{202e}\u{fe0f}"] {
+        for blank in ["\u{fffe}\u{ffff}", "\u{200b}\u{200b}", "\u{200d}", "\u{feff} \u{2060}", "\u{2800}\u{3164}", "\u{202e}\u{fe0f}"] {
             assert!(clean_world_name(blank).unwrap_err().contains("at least one"), "{blank:?}");
         }
         for kept in ["\u{1f468}\u{200d}\u{1f469}", "\u{915}\u{94d}\u{200d}\u{937}", "\u{200f}\u{5e2}\u{5d5}"] {
