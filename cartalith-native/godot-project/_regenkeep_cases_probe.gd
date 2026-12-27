@@ -14,7 +14,7 @@ extends SceneTree
 const SEED := 24601
 const KM := 800.0
 ## Every case, in the order they run.
-const CASES := ["die", "together", "turnnotes", "turnstyles", "turndrawn", "movednote", "centre", "bare", "turnremoved", "turnfaction", "turnundo", "lost", "populate", "coincide", "removals", "onebyone", "provinces", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions"]
+const CASES := ["die", "together", "turnnotes", "turnstyles", "turndrawn", "movednote", "centre", "bare", "turnremoved", "turnfaction", "turnundo", "lost", "populate", "coincide", "removals", "onebyone", "provinces", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions", "seats"]
 
 ## Failed checks so far.
 var _fails := 0
@@ -784,6 +784,58 @@ func removals() -> void:
 		_again(w)
 		var n := int(w.civ_clear_territory()["cleared_cells"])
 		_step("and only the borders painted since are claimed", n > 0 and n < 200, n)
+
+# ------------------------------------------------------------------------------------- seats after a deletion ---
+
+## Every province reads its own seat, or none: what `get_provinces`, a province note's figures, its map snapshot and the
+## region labels answer, against `seat` (province id to the seat's settlement id, taken before anything was deleted).
+func _seats_read(g: WorldGen, seat: Dictionary, when: String) -> void:
+	var towns := _towns(g)
+	var rows: Array = g.get_settlements()
+	# Every candidate drawn: the overlap cull would hide most province names.
+	g.labels_generate({"cull": {"on": false}})
+	var labels: Array = g.labels_render_list().filter(func(l): return l["class"] == "region")
+	var wrong := {"provinces": [], "figures": [], "snapshot": [], "labels": []}
+	for p in g.get_provinces():
+		var id := int(p["id"])
+		var town: Dictionary = towns.get(seat[id], {})
+		var i := int(p.get("capital_settlement_index", -1))
+		if (i >= 0) != (not town.is_empty()) or (i >= 0 and int(rows[i]["tid"]) != seat[id]):
+			wrong["provinces"].append([p["name"], i])
+		var at: String = "" if town.is_empty() else "%d, %d" % [town["x"], town["y"]]
+		var told := String(g.vault_entity_values("province", id).get("coordinates", ""))
+		if told != at:
+			wrong["figures"].append([p["name"], told, at])
+		var shot: Dictionary = g.vault_snapshot("province", id, "local", "", 64)
+		if bool(shot.get("ok", false)) == town.is_empty():
+			wrong["snapshot"].append([p["name"], shot.get("error", "rendered")])
+		## A label stands within a few cells of its seat (Ruling HM puts it on the bank the town stands on).
+		var mine := labels.filter(func(l): return l["text"] == p["name"])
+		if mine.size() != (0 if town.is_empty() else 1) or mine.any(func(l): return Vector2(l["x"], l["y"]).distance_to(Vector2(town["x"], town["y"])) > 3.0):
+			wrong["labels"].append([p["name"], mine.map(func(l): return [l["x"], l["y"]]), at])
+	_step(when + ": every province names its own seat, or none", wrong["provinces"].is_empty(), wrong["provinces"])
+	_step(when + ": its note's place is the seat's", wrong["figures"].is_empty(), wrong["figures"])
+	_step(when + ": a map of it is centred only when it has a seat", wrong["snapshot"].is_empty(), wrong["snapshot"])
+	_step(when + ": its name stands at its seat", wrong["labels"].is_empty(), wrong["labels"])
+
+## Between a deletion and the next recompute the stored seats count in the list from before it. No reader may name the
+## town one place further on; a deleted seat is no seat.
+func seats() -> void:
+	var g := _world()
+	_vault(g)
+	var seat := _seats(g)
+	var first: int = g.get_provinces()[0]["capital_settlement_index"]
+	var taken: Array = g.get_provinces().map(func(p): return int(p["capital_settlement_index"]))
+	var other := 0
+	while taken.has(other):
+		other += 1
+	_step("premise: a town that is no seat stands before a seat", other < taken.max(), [other, taken])
+	_seats_read(g, seat, "as made")
+	g.civ_delete_settlement(other)
+	_seats_read(g, seat, "another town deleted")
+	g.civ_delete_settlement(first - 1 if other < first else first)
+	_step("premise: a seat is gone", not _towns(g).has(seat[int(g.get_provinces()[0]["id"])]))
+	_seats_read(g, seat, "a seat deleted too")
 
 ## Each province's id and the settlement that is its seat.
 func _seats(g: WorldGen) -> Dictionary:

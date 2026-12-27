@@ -977,3 +977,33 @@ fn an_older_save_says_that_removals_come_back() {
     assert!(kinds(&p).is_empty());
     assert!(lost_rows(&HeightLog::default(), None).is_empty(), "no settlement layer, nothing to say");
 }
+
+/// Protects: between a deletion and the next recompute a province's seat is found by the town it was, not by its stored
+/// number, which counts one place too far; a deleted seat is no seat, never its neighbour; and the region labels, which
+/// take the whole list, stand only on real seats. MUTATION: `seat_now` answering the stored number.
+#[test]
+fn after_a_deletion_a_province_finds_its_own_seat_or_none() {
+    let mut towns = generated();
+    towns.push(town(4, "Dun", 90, 10));
+    let mut c = placed(towns, 5);
+    // Seats: Ard (0), Cor (2) and Dun (3). Bel (1) is no seat.
+    c.province_list = [(1, 0), (2, 2), (3, 3)].map(|(id, i)| Province { id, faction: 1, name: format!("P{id}"), capital_settlement_index: i }).to_vec();
+    let delete = |c: &mut CivData, i: usize| {
+        c.places.before_delete(&c.settlements);
+        crate::civ_roster_bridge::delete_settlement(&mut c.settlements, i).expect("a town");
+    };
+    let names = |c: &CivData| c.province_list.iter().map(|p| seat_now(&c.settlements, &c.places.seat_order, p).map(|i| c.settlements[i].name.clone())).collect::<Vec<_>>();
+    let shown = |c: &CivData| seated_provinces(c).iter().map(|p| (p.id, c.settlements[p.capital_settlement_index].name.clone())).collect::<Vec<_>>();
+    let some = |n: &str| Some(n.to_string());
+    assert_eq!(names(&c), [some("Ard"), some("Cor"), some("Dun")]);
+    delete(&mut c, 1);
+    assert_eq!(names(&c), [some("Ard"), some("Cor"), some("Dun")], "a town that was no seat");
+    delete(&mut c, 0);
+    assert_eq!(names(&c), [None, some("Cor"), some("Dun")], "a seat");
+    assert_eq!(shown(&c), [(2, "Cor".to_string()), (3, "Dun".to_string())]);
+    // A number past the list it counts in is no seat either.
+    c.province_list[0].capital_settlement_index = 9;
+    assert_eq!(names(&c)[0], None);
+    c.places.seat_order.clear();
+    assert_eq!(names(&c)[0], None, "nor in a list that was never deleted from");
+}
