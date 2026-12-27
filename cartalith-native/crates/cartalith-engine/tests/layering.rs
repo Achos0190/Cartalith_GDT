@@ -1025,7 +1025,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // + 2: R1.5 C-8 (as `lib.rs`).
     // + 5: the look census prints every row before it stops (Ruling LC item 47).
     // + 1: the re-baseline note of `across_date_line` (R1.5 look, second round).
-    ("export_raster.rs", 2603),
+    // 2603 + 4: R1.5, the softer relief (Ruling LC item 65), test-only: the note at a re-recorded row of the census.
+    ("export_raster.rs", 2607),
     // + 16: OG-11b (REFACTOR_PLAN.md): test-only, a volcano over the date line in the export session.
     ("export_session.rs", 2128),
     ("export_stream.rs", 931),
@@ -1095,7 +1096,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("llm_keystore_android.rs", 158),
     ("llm_models.rs", 50),
     ("llm_stream.rs", 227),
-    ("lod_bridge.rs", 3485),
+    // 3485 + 14: R1.5, the softer relief (Ruling LC item 65), test-only: two tests measure a stage on the relief from before it.
+    ("lod_bridge.rs", 3499),
     ("lod_sweep.rs", 927),
     ("lod_tile_bench.rs", 169),
     // +42: R1.5 C-5 (REFACTOR_PLAN.md): the snapshot carries whether the world's volcanoes were aged, its fingerprint reads
@@ -1140,7 +1142,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +5: R1.5 SW-2, test-only, a saved world's rock column, which the towns read.
     // +5: R1.5 OG-11d (as `label_bridge/lake.rs`).
     // +39: R1.5 OG-11d (as `label_bridge/lake.rs`).
-    ("project_bridge.rs", 10613),
+    // 10613 + 31: R1.5, the softer relief (Ruling LC item 65), test-only: a saved project and a saved look under it.
+    ("project_bridge.rs", 10644),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
@@ -1161,7 +1164,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 16871 - 13: R1.5, calm plains, held amplitude, mottle fade (item 47).
     // 16858 + 73: R1.5, the pale coast edge (item 47).
     // 16931 + 47: R1.5, the softer relief's two settings (`tile_meso_match`, `zoom_detail_hold`), off.
-    ("render.rs", 16978),
+    // 16978 + 13: R1.5, that relief on in Natural Vibrant and Satellite relief (item 65).
+    ("render.rs", 16991),
     ("river_delta.rs", 2101),
     ("river_field.rs", 2001),
     ("river_leg_current_census.rs", 1283),

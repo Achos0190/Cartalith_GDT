@@ -257,7 +257,8 @@ fn default_js_reference_and_the_looks_are_bit_identical_to_the_pre_toon_tree() {
         ("js_reference", TerrainAppearance::js_reference(), 0x5599_a657_c30e_4029, 0x6c8d_5b5b_8c05_f0ba, 0x730d_4ccc_05c5_da94),
         // The rich palette (Ruling LC item 46, 2026-12-23): was screen `0x29c4_c4be_839d_1357`, bake `0x34d9_0109_ac59_1971`, tile `0xa419_cd5d_9c93_6eab`.
         // The sea by metres (Ruling LC item 47, 2026-12-23): its tint rule: was screen `0x29e2_f060_7a13_cc9e`, bake `0xf941_ebe9_86e1_0332`, tile `0x73ff_10ef_d1ec_4805`.
-        ("Natural Vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 0xf48e_a4d2_e268_eed5, 0xb49f_7c13_b7f1_51a9, 0x4acc_916b_a5d0_a968),
+        // The softer relief (Ruling LC item 65, 2026-12-27): `exag` 2.4, and on the tile the matched middle band and the held steep ground: was screen `0xf48e_a4d2_e268_eed5`, bake `0xb49f_7c13_b7f1_51a9`, tile `0x4acc_916b_a5d0_a968`.
+        ("Natural Vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 0x8a6c_3cab_2e9d_ac10, 0x7b77_b8e2_47f5_4750, 0x82c2_3f20_7346_c4d4),
         ("Antique Parchment", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE), 0xe905_d071_78fd_da01, 0xf193_f4a9_ac77_5da7, 0x589c_b8e3_93b4_0173),
     ];
     for (name, a, ..) in &pinned {

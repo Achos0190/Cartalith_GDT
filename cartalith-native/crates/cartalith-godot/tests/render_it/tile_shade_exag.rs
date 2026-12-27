@@ -279,13 +279,13 @@ fn a_matched_middle_band_stands_no_higher_than_the_maps() {
         assert!(is - 1.0 < 0.6 * (was - 1.0), "two fifths or more of the extra relief should be gone ({was:.3} -> {is:.3})");
         assert!(is > 0.9, "the matched tile should still carry the map's relief ({is:.3})");
     }
-    assert_eq!((TerrainAppearance::default().tile_meso_match, TerrainAppearance::js_reference().tile_meso_match), (0.0, 0.0), "off as shipped");
+    assert_eq!((TerrainAppearance::default().tile_meso_match, TerrainAppearance::js_reference().tile_meso_match), (0.0, 0.0), "off in the tier and the reference");
     let level = vec![0.7f32; N * N];
     assert_eq!(tile_luma(&level, &t, &r, base, b, 65), tile_luma(&level, &t, &r, matched, b, 65), "level ground moved");
 }
 
 /// Protects: `zoom_detail_hold` reaches the tiles' kilometre law as its `ask_caps` and nothing else of it (owner, 2026-12-27):
-/// at `0.0`, the shipped value, the law is the one without the setting; it leaves a planet's own hold alone; and strength 0
+/// at `0.0`, the value of every look but Natural Vibrant and Satellite relief, the law is the one without the setting; it leaves a planet's own hold alone; and strength 0
 /// stays the reference schedule, with no law to hold. MUTATION: `ask_caps: hold` -> `ask_caps: 0.0` turns it red.
 #[test]
 fn the_look_can_hold_steep_ground_under_the_detail_limit() {

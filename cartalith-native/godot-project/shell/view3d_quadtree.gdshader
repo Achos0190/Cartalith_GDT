@@ -102,6 +102,8 @@ uniform float l_contrast = 0.0;
 // at 255 (snow), and the bake mixes toward a grey and a crest tone, so a
 // shadowed pixel holds less of its light than the curve says.
 uniform float relight_k = 0.4;
+// Checked again 2026-12-27 under the softer relief (Ruling LC item 65), leg R's sweep: 0.4 is still the best at x4, x16 and
+// top-down x16; at x64 over the highest snow 0.25 would be (1.39 for 2.29).
 // Re-fitted 2026-12-13 (3D-4 (c)), when the Painter rig was modelled: 0.25 was fitted on a fresh session, where the rig
 // is ON, while the relight still modelled one sun, so it compensated for the wrong light curve. With the light the 2D
 // tile really used, leg L's sweep (every look, oblique x16, sun moved to the opposite side; k 1 / .75 / .5 / .45 / .4 /

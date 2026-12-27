@@ -1317,13 +1317,14 @@ static func set_marker_style(v: String) -> void:
 ## full span -- the per-world slider (`render_workspace.gd`'s `exag`) is where
 ## a value between them is chosen.
 const RELIEF_EXAG_CHOICES: Array[float] = [1.0, 2.0, 4.0]
-## `render.rs`'s own `exag: 3.4`, which is what an install renders with when
-## this key has never been written. **Not one of the rungs**, deliberately: a
+## `render.rs`'s own `exag` in Natural Vibrant, the look a new world opens in (and in Satellite relief): 2.4 since
+## 2026-12-27 (Ruling LC item 65), 3.4 before and still in the Quality tier and Antique looks. It is what an install
+## renders with when this key has never been written. **Not one of the rungs**, deliberately: a
 ## default that silently rounded itself onto the nearest rung would change the
 ## shipped render the moment this preference existed, which is the opposite of
 ## what a default is for. Unset therefore reads as "the engine's", and the
 ## Graphics submenu says so on its own parent row.
-const RELIEF_EXAG_ENGINE_DEFAULT := 3.4
+const RELIEF_EXAG_ENGINE_DEFAULT := 2.4
 
 ## Whether the user has stored a relief-exaggeration default, so "unset" (the
 ## engine's own value) can be told from a chosen rung.
@@ -1345,7 +1346,7 @@ static func set_relief_exaggeration_default(v: float) -> void:
 	_cfg.set_value(_SEC_GRAPHICS, "exag", clampf(v, 0.0, 12.0))
 	_save()
 
-## Erases the key rather than writing 3.4 over it, for `reset_lighting_defaults
+## Erases the key rather than writing the default over it, for `reset_lighting_defaults
 ## ()`'s reason: a stored copy of a default is a default that cannot move.
 static func clear_relief_exaggeration_default() -> void:
 	_ensure_loaded()

@@ -757,3 +757,7 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
     > - **R6** (S) Recount the dependency licences in Credits (262 packages, 20 own). `credits.gd`, `Cargo.lock`, `PROVENANCE.md`.
     > - **R48** (S) `_popout_settings_probe` is red on all three forms: the operating-system window count is 2 from the boot on where it wants 1 (desktop 10 reds, tablet 2, phone 1). `docs/evidence/refactor-r1.5-small-b-2026-12-24/README.md` section 3.
     > - **Two small upkeep rows from the same audit:** wgpu 30.0.0 to 30.0.2 (fixes a use-after-free on a lost device, says its changelog; re-run the GPU tests); `credits.gd` names gdext and MPL-2.0 but gives no address where its source can be had.
+
+- **Closed** (evidence `cartalith-native/docs/evidence/refactor-r1.5-soft-relief-2026-12-27/` and `-on-2026-12-27/`):
+  - answered by the owner (Ruling LC item 65, "D: softest") and switched on; its independent check and merge are still to come (as the row stood):
+    > - **Which softer relief?** (2026-12-27, branch `r1.5-soft-relief`, not merged): A today, B, C (recommended) or D, one answer for each look if wanted; sheets in `cartalith-native/docs/evidence/refactor-r1.5-soft-relief-2026-12-27/sheets/`. What is left after the answer: set the values in the looks (`render.rs`, `TerrainAppearance`), re-base GT-lod (and GT-export for D), an independent check.

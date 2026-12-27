@@ -77,7 +77,7 @@ signal context_asked(req: Dictionary)
 signal hovered(gx: float, gy: float, valid: bool)
 
 ## **Ruling CT (owner, 2026-10-19):** the 3D view's vertical exaggeration
-## defaults to true scale, 1.0x, not 2D's 3.4x relief default, which draws
+## defaults to true scale, 1.0x, not 2D's relief default of the time, 3.4x, which draws
 ## needles (`3D_VIEWPORT_SCOPE.md` §8.3, captures 07-08). 3D-2's mesh opens at
 ## `DccSettings.view3d_exaggeration()`, which is this value until the user sets
 ## one (Ruling EB item 5); the live slider that sets it is its own backlog row.

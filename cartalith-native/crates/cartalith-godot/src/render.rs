@@ -1436,8 +1436,9 @@ pub struct TerrainAppearance {
     /// display (`paint_bridge::swatch_color_with` covers those; see its own
     /// doc for why they are a separate, still-constant-defaulting path).
     pub biome_cols: [(u8, u8, u8); 15],
-    /// `state.exag`'s literal default (reference HTML line 2260) — this
-    /// port has no exposure/UI for it, fixed at the JS default.
+    /// Relief exaggeration of the shading, never of the heights. `state.exag`'s literal default, 3.4 (reference HTML line
+    /// 2260), in `default()` and [`Self::js_reference`]; 2.4 in Natural Vibrant and Satellite relief since 2026-12-27
+    /// (Ruling LC item 65). The slider is CARTO, Relief & light, Map view.
     pub exag: f64,
     /// `state.sunAz`'s literal default (reference HTML line 2260).
     pub sun_az_deg: f64,
@@ -1574,8 +1575,9 @@ pub struct TerrainAppearance {
     /// smoothly under this many limits, as a planet's already is under four (Ruling LC item 47), so a bump keeps its shape.
     /// Lower is softer; gentle ground, which asks less than a limit, hardly moves.
     ///
-    /// `KmZoomDetail::ask_caps`, which also turns the noise off the grid's own axes. `0.0` is the
-    /// law exactly as it was, in every look and in [`Self::js_reference`] (which has no kilometre law at all). A tile stage
+    /// `KmZoomDetail::ask_caps`, which also turns the noise off the grid's own axes. `2.0` in Natural Vibrant and Satellite
+    /// relief since 2026-12-27 (Ruling LC item 65); at one limit x64 would show no more than x4. `0.0` is the law exactly as it
+    /// was, in every other look and in [`Self::js_reference`] (which has no kilometre law at all). A tile stage
     /// only, through [`zoom_detail_km_law`]: the terrain tiles, the info views over them and the 3D view's relief share it; the
     /// main map, the export and the world's own heights never read it. Must never add height: it only lowers an amplitude.
     #[serde(skip_serializing_if = "is_zero_f64")]
@@ -1627,7 +1629,8 @@ pub struct TerrainAppearance {
     /// Why: without the division a zoomed tile's middle band stands four times too steep (`ms` is 4 on a 256-pixel tile) and
     /// its far slopes go black. It is the reference's own slip, kept as the tile section's departure 2.
     ///
-    /// `0.0` is the tile exactly as it was, by control flow, in every look and in [`Self::js_reference`]. A tile stage only:
+    /// `1.0` in Natural Vibrant and Satellite relief since 2026-12-27 (Ruling LC item 65). `0.0`, every other look and
+    /// [`Self::js_reference`], is the tile exactly as it was, by control flow. A tile stage only:
     /// the main map and the export already divide, which is why it moves neither. Must never move flat ground (it has no
     /// gradient to divide) and must never reach a material. Mirrored by the 3D view's relight (`view3d_quadtree.gdshader`,
     /// `meso_match`). It does not take over the map's several lights: they add a fifth to the effect and would need a second
@@ -3467,7 +3470,7 @@ impl TerrainAppearance {
     }
 
     /// Natural Vibrant as it was from 2026-08-24 to 2026-12-23: its four re-pitched ramps, its light and its canopy, over
-    /// the tier. Two looks are built on it: Natural Vibrant lays [`rich_palette`] over it, and Satellite relief
+    /// the tier; and since 2026-12-27 the softer relief both looks share (Ruling LC item 65). Two looks are built on it: Natural Vibrant lays [`rich_palette`] over it, and Satellite relief
     /// ([`satellite_relief`]) reads the ramps it does not set itself from here, so it keeps its land colours (Ruling LC
     /// item 46). **Must never take a new colour**: that would move Satellite relief; a new Natural Vibrant colour goes in
     /// `rich_palette`.
@@ -3519,6 +3522,14 @@ impl TerrainAppearance {
             // darker crowns.
             canopy_texture: 0.8,
             canopy_coarse_km: 1.0,
+            // --- 6. Softer relief (Ruling LC item 65, owner 2026-12-27: "D: softest"; the numbers of variant D in
+            // `docs/evidence/refactor-r1.5-soft-relief-2026-12-27/README.md`). The tile's middle band divided by its
+            // step in full; steep ground held under two limits (at one, x64 fell to about x4's detail); and an
+            // exaggeration of 2.4 for the reference's 3.4. Set here and not in `default()`: the owner chose for
+            // these two looks, so Quality tier and Antique Parchment keep the earlier relief.
+            tile_meso_match: 1.0,
+            zoom_detail_hold: 2.0,
+            exag: 2.4,
             ..self
         }
     }
@@ -3740,7 +3751,9 @@ fn satellite_relief(base: TerrainAppearance) -> TerrainAppearance {
         // the brighter snow ramps first tried; with the shipped below-white
         // snow, 113.5 at fit and 135.6 at x64).
         land_relief_contrast: 0.3,
-        land_tone_contrast: 0.5,
+        // **0.25 since 2026-12-27** (Ruling LC item 65, the owner's
+        // "D: softest"): half of it, so the look is paler than that match.
+        land_tone_contrast: 0.25,
         curve_shade: 0.5,
         ao_strength: 0.35,
         crest_strength: 0.25,

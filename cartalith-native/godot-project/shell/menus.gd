@@ -5253,16 +5253,17 @@ func _build_relief_exag_menu(p: PopupMenu) -> void:
 		_exag_popup.add_radio_check_item("%dx" % int(DccSettings.RELIEF_EXAG_CHOICES[i]),
 			ID_GFX_EXAG_FIRST + i)
 	_exag_popup.add_separator()
-	## The engine's own 3.4 is deliberately **not** a rung -- see
+	## The engine's own value is deliberately **not** a rung -- see
 	## `DccSettings.RELIEF_EXAG_ENGINE_DEFAULT`. This row is how a user gets
-	## back to it, and it erases the key rather than storing 3.4, so a later
+	## back to it, and it erases the key rather than storing the number, so a later
 	## change to the engine's default still reaches anyone who has reset. Same
 	## reasoning as `Reset to the reference rig` one submenu up.
 	_exag_popup.add_item("Use the app's own %.1fx" % DccSettings.RELIEF_EXAG_ENGINE_DEFAULT,
 		ID_GFX_EXAG_ENGINE)
-	## The renderer's own built-in exaggeration (`render.rs`) is 3.4.
+	## The number is the default look's (`RELIEF_EXAG_ENGINE_DEFAULT`); a map style with its own relief keeps it,
+	## because the erased key overrides nothing.
 	_exag_popup.set_item_tooltip(_exag_popup.item_count - 1,
-		"The standard, 3.4x.")
+		"The standard, %.1fx. A map style that sets its own keeps it." % DccSettings.RELIEF_EXAG_ENGINE_DEFAULT)
 	_exag_popup.id_pressed.connect(_on_relief_exag)
 	_exag_popup.about_to_popup.connect(_refresh_relief_exag_menu)
 	## Refreshed at build time as well as on `about_to_popup`, matching the
@@ -5283,13 +5284,13 @@ func _build_relief_exag_menu(p: PopupMenu) -> void:
 	_refresh_relief_exag_menu()
 
 ## Ticks Preferences ▸ relief exaggeration default: a rung is checked only when a value
-## was actually stored and equals it, so the engine's off-ladder 3.4 default reports no
+## was actually stored and equals it, so the engine's off-ladder default reports no
 ## choice rather than the nearest rung.
 func _refresh_relief_exag_menu() -> void:
 	if _exag_popup == null:
 		return
 	## Nothing checked when the key has never been written: the stored value is
-	## then the engine's 3.4, which is not on the ladder, and rounding it onto a
+	## then the engine's own, which is not on the ladder, and rounding it onto a
 	## rung would report a choice the user did not make. Same rule the autosave
 	## interval submenu states for its own off-ladder default.
 	var chosen := DccSettings.has_relief_exaggeration_default()
@@ -6000,7 +6001,7 @@ func _build_lighting_menu(p: PopupMenu) -> void:
 		ID_LIGHT_NUM_FIRST, "relief_lights",
 		"Number of light directions, spread evenly from the sun. More directions show ridges that run parallel to the sun.")
 	_lighting_popup.add_separator()
-	## Named the way `Relief exaggeration`'s own `Use the engine's own 3.4x` is
+	## Named the way `Relief exaggeration`'s own `Use the app's own` row is
 	## named, and for the same reason: it erases the stored keys rather than
 	## writing values over them, so a later change to the engine's own rig
 	## still reaches anyone who has reset.

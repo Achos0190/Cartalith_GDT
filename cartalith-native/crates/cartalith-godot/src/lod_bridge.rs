@@ -1707,6 +1707,12 @@ mod tests {
             render::TerrainAppearance::default().with_look(render::LOOK_VIBRANT)
         }
 
+        /// [`Self::appearance`] with the relief it had before Ruling LC item 65 (2026-12-27), for the tests that measure one
+        /// tile stage by how much it moves: the softer relief is a stage of its own that lowers what they measure.
+        fn earlier_relief() -> render::TerrainAppearance {
+            render::TerrainAppearance { zoom_detail_hold: 0.0, tile_meso_match: 0.0, exag: 3.4, ..Self::appearance() }
+        }
+
         /// A `RenderCtx` over this world's own arrays and precompute. `55.0` / `5.0` are
         /// the north and south latitude bounds in degrees and `false` means not a
         /// global map (fixture judgement, not reference-derived).
@@ -1791,7 +1797,9 @@ mod tests {
     /// level 4, 0 from level 7, never rising), and over a world whose map width is known (so the kilometre law is
     /// on) a level-7 tile built with the 3D scale is strictly smoother -- less summed neighbour step -- than the
     /// same tile at scale 1, while a level-2 tile is identical (the scale is 1 there). Mutating either end level or
-    /// the multiplication in `tile_heights` turns it red.
+    /// the multiplication in `tile_heights` turns it red. Measured on the earlier relief: the hold the look takes since
+    /// 2026-12-27 (Ruling LC item 65) has already lowered this fixture's full tile, by most of what the fade takes; with it
+    /// the faded tile is still the smoother one, which is asked too.
     #[test]
     fn the_3d_relief_tile_loses_its_zoom_detail_with_depth() {
         assert_eq!(view3d_detail_scale(0), 1.0);
@@ -1804,7 +1812,10 @@ mod tests {
         let w = TestWorld::new(synthetic_field(gw, gh), gw, gh);
         let a = TestWorld::appearance();
         let pre = render::GridPrecompute::build(&w.field, &w.temp, &w.rain, Some(&w.field), gw, gh, TEST_SEA, false, &a, Some(1200.0));
-        let c = render::RenderCtx::from_precomputed(&w.field, &w.temp, &w.rain, Some(&w.field), gw, gh, TEST_SEA, false, 55.0, 5.0, TestWorld::appearance(), &pre).expect("ctx");
+        let ctx = |a: render::TerrainAppearance| {
+            render::RenderCtx::from_precomputed(&w.field, &w.temp, &w.rain, Some(&w.field), gw, gh, TEST_SEA, false, 55.0, 5.0, a, &pre).expect("ctx")
+        };
+        let c = ctx(TestWorld::earlier_relief());
         let tf = TileFields::new(&c, None);
         let roughness = |t: &TileHeights| -> f64 {
             let pw = t.w + 2 * t.pad;
@@ -1820,6 +1831,8 @@ mod tests {
         let full = tile_heights(&c, &tf, z, col, row, 7, z_base(), 0, 1.0).expect("full");
         let fade = tile_heights(&c, &tf, z, col, row, 7, z_base(), 0, view3d_detail_scale(z)).expect("faded");
         assert!(roughness(&full) > 0.0 && roughness(&fade) < roughness(&full) * 0.8, "level 7 must be smoother: {} vs {}", roughness(&fade), roughness(&full));
+        let (now, shipped) = (ctx(TestWorld::appearance()), |c: &RenderCtx, k| roughness(&tile_heights(c, &TileFields::new(c, None), z, col, row, 7, z_base(), 0, k).expect("shipped")));
+        assert!(shipped(&now, view3d_detail_scale(z)) < shipped(&now, 1.0) && shipped(&now, 1.0) < roughness(&full), "the shipped look: held, and faded on top of it");
         let shallow_a = tile_heights(&c, &tf, 2, 1, 1, 7, z_base(), 0, 1.0).expect("z2");
         let shallow_b = tile_heights(&c, &tf, 2, 1, 1, 7, z_base(), 0, view3d_detail_scale(2)).expect("z2");
         assert_eq!(shallow_a.tile, shallow_b.tile, "level 2 is untouched");
@@ -3201,7 +3214,8 @@ mod tests {
         let measure = |k: f64, crest: f64| -> Vec<(f64, i32, f64)> {
             // `lake_depth_tone` 0: this test measures LOD-D5's detail per pixel, and the lake tone by depth (RR-5, 2026-11-12) is a
             // separate render-only term that moves lake pixels differently at different rungs; held off so the 0.5 % bar reads the stages it names.
-            let a = render::TerrainAppearance { detail_scale_strength: k, crest_strength: crest, lake_depth_tone: 0.0, ..TestWorld::appearance() };
+            // The earlier relief for the same reason (Ruling LC item 65): with the softer one the ratio at zoom 8 reads 0.9947.
+            let a = render::TerrainAppearance { detail_scale_strength: k, crest_strength: crest, lake_depth_tone: 0.0, ..TestWorld::earlier_relief() };
             let field = relief_field(gw, gh);
             let mut temp = vec![0f32; gw * gh];
             let mut rain = vec![0f32; gw * gh];

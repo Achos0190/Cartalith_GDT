@@ -11145,6 +11145,37 @@ mod biome_cols_tests {
         assert_eq!(w2["ramp_strength"], 0.55);
     }
 
+    /// Protects: Ruling LC item 65 on opening. A project stores only what its user changed, so a real one saved before the
+    /// softer relief takes it on opening and keeps its own sun; a relief the user set stays theirs, also when it is the old
+    /// default 3.4. A saved look file holds every value without saying who set it, so it stays as it was saved, the
+    /// missing keys reading as off. MUTATION: writing 2.4 over a stored 3.4, or `default()` holding the new values, turns it red.
+    #[test]
+    fn a_project_from_before_the_softer_relief_takes_it_and_a_relief_the_user_set_stays() {
+        use crate::render::{LOOK_VIBRANT, QualityTier, TerrainAppearance};
+        // `WorldGen::appearance_rebased`'s own order: the tier, the look, then the stored overrides.
+        let opened = |text: &str| {
+            let doc: AppearanceDoc = serde_json::from_str(text).expect("the document parses");
+            let mut a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(&doc.look);
+            for (k, v) in &doc.overrides {
+                assert!(a.set_tunable(k, *v), "{k}");
+            }
+            (a.exag, a.tile_meso_match, a.zoom_detail_hold, a.sun_az_deg)
+        };
+        assert_eq!(opened(APPEARANCE_BEFORE_BIOME_COLS), (2.4, 1.0, 2.0, 300.0));
+        for own in [3.4, 5.0] {
+            let with = APPEARANCE_BEFORE_BIOME_COLS.replace("\"sun_az_deg\"", &format!("\"exag\": {own:.1},\n    \"sun_az_deg\""));
+            assert_eq!(opened(&with), (own, 1.0, 2.0, 300.0), "the user's own relief");
+        }
+        let new = TerrainAppearance::default().with_look(LOOK_VIBRANT);
+        let old = TerrainAppearance { exag: 3.4, tile_meso_match: 0.0, zoom_detail_hold: 0.0, ..new.clone() };
+        for (look, want) in [(&old, (3.4, 0.0, 0.0)), (&new, (2.4, 1.0, 2.0))] {
+            let file = crate::export_options::appearance_preset_document("mine", look, None).to_string();
+            assert_eq!(file.contains("zoom_detail_hold"), want.2 > 0.0, "premise: an old look file has no such key");
+            let a = crate::export_options::parse_appearance_preset(&file).expect("reads back");
+            assert_eq!((a.exag, a.tile_meso_match, a.zoom_detail_hold), want, "a saved look is drawn as it was saved");
+        }
+    }
+
     /// Protects: An edited class survives the writer and the reader, and the table on
     /// disk is the literal colours, in class order.
     #[test]

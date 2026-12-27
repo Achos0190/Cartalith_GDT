@@ -3567,6 +3567,13 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
 64. **The user can rename the world** (owner, 2026-12-27: "Maybe somewhere where it's already shown and have a pencil icon next to it to
     click and edit the name?"). Coordinator's reading: a pencil beside the name in the top bar, and a File row near Save. The project
     file keeps its own name.
+65. **The softest relief shading is the default** (owner, 2026-12-27: "D: softest", on the sheets A to D of
+    `refactor-r1.5-soft-relief-2026-12-27/`; asked after his "the embossing still seems quite hard"). In Natural Vibrant and Satellite relief:
+    `tile_meso_match` 1, `zoom_detail_hold` 2, `exag` 2.4, and `land_tone_contrast` 0.25 in Satellite relief. Named with the question: a weaker
+    light everywhere, so the whole map and the exports get flatter too; Satellite relief gets paler; mountains on a planet look less rugged close
+    up (**this changes what item 47 gave them**); on one very steep map 16 times zoom shows less detail than 4 times; only the drawing changes,
+    not the land; and it applies to existing projects too. A relief value the user set himself stays. Styles built on the two looks follow, as
+    in item 48; the Quality tier and Antique Parchment looks, which were not on the sheets, keep the earlier relief.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
