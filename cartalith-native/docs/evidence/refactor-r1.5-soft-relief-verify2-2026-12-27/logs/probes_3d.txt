@@ -1,0 +1,32 @@
+== quadtree probe, desktop, deep bumps off
+PASS  B6 x4: the deepest drawn level rises with the zoom  levels 5..5
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 1.901 vs 2D 1.954
+PASS  B6 x16: the deepest drawn level rises with the zoom  levels 7..7
+PASS  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.675 vs 2D 3.313
+PASS  B6 x64: the deepest drawn level rises with the zoom  levels 9..9
+FAIL  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 0.358 vs 2D 1.578
+PASS  B3: no pop at a selection change (T_i <= 1.5 x neighbours, unreprojected)  0 of 81 change frames
+PASS  B3: the dolly changed the selection  81 change frames
+PASS  B3: on a steep slope the camera's aim never drops (at most 40 m in one step of 2 %)  20.0 m
+PASS  B4: no frame below the drawn surface (quadtree, 4x, 8° pitch)  0 below, min margin 509.6 m
+RESULT checks=52 fail=1
+== light probe --full, desktop, deep bumps off
+RESULT checks=115 fail=0
+== leg S with faults
+=== mutant none form d
+PASS  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98 of the same ground's without an edge)  ratio 1.017, n 3343
+=== mutant none form p
+PASS  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98 of the same ground's without an edge)  ratio 1.004, n 2311
+=== mutant flat10 form d
+FAIL  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98 of the same ground's without an edge)  ratio 0.973, n 3343
+=== mutant flat10 form p
+FAIL  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98 of the same ground's without an edge)  ratio 0.975, n 2311
+=== mutant flat05 form d
+PASS  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98 of the same ground's without an edge)  ratio 0.995, n 3343
+=== mutant flat05 form p
+PASS  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98 of the same ground's without an edge)  ratio 0.989, n 2311
+=== mutant steep10 form d
+PASS  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98 of the same ground's without an edge)  ratio 1.059, n 3343
+=== mutant steep10 form p
+PASS  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98 of the same ground's without an edge)  ratio 1.033, n 2311
+restored True

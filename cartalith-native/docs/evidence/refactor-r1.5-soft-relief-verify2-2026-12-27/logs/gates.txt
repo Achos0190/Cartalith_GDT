@@ -1,0 +1,7 @@
+== gates
+digest-of-digests 10126c6758f89c33
+digest-of-digests 82f074e56500130f over 12 artifacts
+digest-of-digests 6a1dcb2133c099f2 over 96 tiles (levels [3, 5, 7])
+terrain=14dcc0aee843d283 civ=45f30fd714504dc8 settlements=46 ways=67 gpu_stages_used=[]
+== tests (cartalith-godot, -terrain, -engine)
+3738 passed 0 failed 221 ignored 47 binaries
