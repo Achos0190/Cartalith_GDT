@@ -1,0 +1,29 @@
+arm lhcf
+Cinder  571 cones; over 735 m: own 0, stands 44, clean 18, pile 297 ; stands over it and no other cone on its summit 14; highest stands 2257, pile 5644, own 735
+Strato  412 cones; over 4900 m: own 0, stands 59, clean 58, pile 0 ; stands over it and no other cone on its summit 14; highest stands 11685, pile 4848, own 4900
+Shield  218 cones; over 10200 m: own 0, stands 0, clean 0, pile 0 ; stands over it and no other cone on its summit 0; highest stands 10178, pile 9689, own 10200
+per world, stratocones and shields that stand over their limit / of; highest pile
+5501 9 / 18 4848 m
+5502 2 / 13 4499 m
+5503 1 / 21 4204 m
+5504 1 / 19 4521 m
+5505 5 / 9 4640 m
+5507 3 / 5 4826 m
+5508 2 / 2 4532 m
+5510 5 / 5 4756 m
+5511 3 / 4 4605 m
+5514 1 / 7 5245 m
+5517 1 / 3 3177 m
+5518 1 / 5 4918 m
+5519 2 / 6 4585 m
+5523 1 / 29 5874 m
+9601 6 / 18 4797 m
+9604 1 / 30 4495 m
+9607 1 / 21 8176 m
+9103 2 / 21 4303 m
+7106 1 / 16 4724 m
+9419 1 / 36 9689 m
+9104 7 / 18 4285 m
+24601 2 / 6 4290 m
+123456 1 / 9 3851 m
+
