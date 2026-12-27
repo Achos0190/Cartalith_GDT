@@ -45,6 +45,7 @@ The unlit drape is the 2D tile, so the two agree.
 - **The ground is not flattened.** Against the same look with the hold off, summits, spread and fine relief are equal in four of six poses and within 8 % in the other two, where the drawn set of tiles differs too (`tools/view3d_light_probe_scratch.diff`, leg H, six poses).
 - **On ordinary slopes** the picture's roughness goes from 4.0 to 1.8 at 16 times zoom and from 3.2 to 2.2 at 64.
 - **On the highest summit's snow** at 64 times it goes from 1.63 to 0.08: 58 % of that frame is white or nearly (18 % before), because the weaker relief no longer shades it. The light does it, not the ground.
+- **The snow above and the red checks below were mended the same day**, and the explanation of the checks was wrong: see `../refactor-r1.5-soft-relief-3d-snow-2026-12-27/README.md`.
 - **Red: 2 of 48 checks of `_view3d_light_probe.gd --full`** (leg R, x4 and x64; both green with the earlier relief). Turning the 3D light must halve the error against a re-bake. The error left is about the same (1.8 for 1.4 L* at x4, 2.3 for 1.2 at x64); the one to halve is smaller (3.6 for 6.9, 3.5 for 11.5). No single value turns it red, only the three together. The relight's strength, 0.4, is still the best at three of the four poses. The bar was left as it is.
 
 ## Not run

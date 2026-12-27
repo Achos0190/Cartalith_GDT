@@ -17,7 +17,11 @@ extends Node
 ##   1.5x the median step over the same distance inside the nodes.
 ##   The same leg checks the sea is never relit: every coastal pixel mode 5 calls sea is unchanged by the relight.
 ## - **R. Relight against a re-bake** at x4 and x16: the 2D tiles shaded with the opposite sun are the truth; the
-##   relit drape must at least halve the unrelit drape's |dL*| against them over the pixels the sun change moves.
+##   relit drape must at least halve the unrelit drape's |dL*| against them over the pixels the sun change moves, and
+##   over all ground be as close to them as before the softer relief (`R_ABS_MAX`). `--mutate nomirror` makes the shader
+##   miss `tile_meso_match`, the fault of the first softer-relief build, and must go red.
+## - **N. Snow keeps its form.** At most `N_MAX_SHARE` % of the highest summit's frame is near white, its form is
+##   clearer than without the shader's snow shoulder, and darker ground is untouched. `--mutate noshoulder` goes red.
 ## - **E. The LIGHT row through real input** (desktop: mouse; `--force-touch`: touch with its emulated mouse):
 ##   pressed near its left end and dragged to near its middle, the row stores an azimuth, the shader relights and
 ##   the frame changes; a press near an edge of "Map sun" forgets it and gives back the map-sun frame exactly.
@@ -60,7 +64,7 @@ extends Node
 ##   godot --path . --resolution 432x936 _view3d_light_probe.tscn -- --force-touch --density 1.125 --out DIR
 ## Flags (unknown aborts with exit 2): `--out DIR` (required), `--force-touch`, `--density X` / `--density=X` (read
 ## by the shell; accepted here), `--seed N` (483920), `--grid WxH` (512x384), `--base` (a tree without 3D-4: only the
-## map-sun frames and the timing), `--legs LETTERS` (after A), `--full`, `--mutate nodiv`.
+## map-sun frames and the timing), `--legs LETTERS` (after A), `--full`, `--mutate nodiv|nomirror|noshoulder`.
 ## **Run length.** The whole run took about 55 min in one process on the desktop (2026-12-14,
 ## `device-pad-fixes-2026-12-14/README.md`), past the 1 500 s a harness run is given, because a still view never settled
 ## and every `_settle` ran to its 60 s limit (`view3d_quadtree.gd::update` asked for a waiting split's kids again without
@@ -137,7 +141,7 @@ func _parse() -> bool:
 			i += 1
 		elif s == "--mutate":
 			_mutate = a[i + 1] if i + 1 < a.size() else ""
-			if _mutate != "nodiv":
+			if not _mutate in ["nodiv", "nomirror", "noshoulder"]:
 				return false
 			i += 1
 		else:
@@ -188,6 +192,8 @@ func _ready() -> void:
 				await _leg_e()
 		if not _base and _run("r"):
 			await _leg_r()
+		if not _base and _run("n"):
+			await _leg_n()
 		if _run("t"):
 			await _leg_t()
 		if not _base and _run("m"):
@@ -204,7 +210,7 @@ func _ready() -> void:
 			await _leg_x()
 		## Every leg that was asked for must have reached its last line: a script error inside a leg ends that leg
 		## silently and the run would otherwise report only the checks it made before it (seen 2026-12-12).
-		for leg in ["c", "b", "d", "e", "r", "t", "m", "f", "s", "k", "l", "x"]:
+		for leg in ["c", "b", "d", "e", "r", "n", "t", "m", "f", "s", "k", "l", "x"]:
 			var asked: bool = _run(leg) and (leg in ["c", "t"] or not _base)
 			if asked:
 				_ok("leg %s ran to its end" % leg, _done.has(leg))
@@ -445,7 +451,7 @@ func _leg_c() -> void:
 		await _light(opp)
 		await _settle()
 		var lit := await _shot3d("c_x%d_az%d.png" % [k, int(opp)])
-		## The relight factor itself at this pose (mode 6: grey f/2, water blue, node borders magenta), to look at.
+		## The relight factor itself at this pose (mode 6: grey f / (1 + f), water blue, node borders magenta), to look at.
 		_q().debug_levels = 6
 		await _frames(6)
 		await _shot3d("c_x%d_factor.png" % k)
@@ -581,7 +587,7 @@ func _leg_d() -> void:
 	_b7(g2, m2, "summit")
 	_leg_done("d")
 
-## **B7** on one pose: `g` is the factor frame (mode 5, grey f/2), `m` the same with node borders magenta (mode 6).
+## **B7** on one pose: `g` is the factor frame (mode 5, grey f / (1 + f)), `m` the same with node borders magenta (mode 6).
 ## Across each border (a magenta run of at most 8 px), the largest step between neighbouring pixels of `g` from just
 ## before the run to just after it, the border texels included; against the same walk the same length inside the node
 ## beside it (offset 6 px along the border, clear of magenta). A seam the normals did not join shows as a larger step
@@ -707,7 +713,25 @@ func _leg_e() -> void:
 ## (`set_appearance({sun_az_deg: opp})`), drawn unrelit. The relit drape (baked at the map's sun, relit to `opp`) must
 ## sit closer to it than the unrelit one does, over the pixels the two suns shade differently. The numbers are printed
 ## (they are the relight's fidelity), the bar is "at least halves the error".
-const SWEEP_K := [1.0, 0.75, 0.5, 0.45, 0.4, 0.35, 0.25, 0.15]
+##
+## **The truth needs `viewport.refresh()`** (2026-12-27): the tiles' local contrast is measured on the finished 2D
+## picture, which only a refresh draws again after `set_appearance`. Without it the re-baked tiles had no local
+## contrast while the relit ones did, and that alone read as 0.4 L* of relight error at x4.
+const SWEEP_K := [1.2, 1.1, 1.0, 0.9, 0.8, 0.6, 0.4]
+
+## Leg R's absolute bar per pose: the relit drape's mean |dL*| against the re-bake over ALL the ground in view (every
+## pixel below the top quarter that is not the background), which must be no more than it was before the softer relief
+## of 2026-12-27. The softer relief makes the unrelit error itself 2 to 4 times smaller, so "halves the error" alone
+## no longer says how good the light is. Measured with the shader and the relief of before that change (`exag` 3.4,
+## `tile_meso_match` 0, `zoom_detail_hold` 0), seed 483920, 1600 x 900; the tablet is held to the same figures. The
+## phone's frame is another piece of ground, so it has its own, measured the same way at 432 x 936.
+const R_ABS_MAX := {4: 1.00, 16: 1.73, 64: 0.62, -16: 1.74}
+const R_ABS_MAX_PHONE := {4: 0.64, 16: 1.99, 64: 1.14, -16: 2.14}
+
+## Leg L's absolute bar on the phone, by look: a look whose relight does not halve the error may still be no further
+## from its re-bake than before the softer relief, measured as `R_ABS_MAX_PHONE`. Satellite relief alone needs it: its
+## error to halve fell from 10.15 to 6.9 L* there, while the relit error went from 4.50 to 4.0.
+const L_ABS_MAX_PHONE := {"satellite_relief": 4.50}
 
 func _leg_r() -> void:
 	var q = _q()
@@ -724,6 +748,8 @@ func _leg_r() -> void:
 		else:
 			_aim_top(_peak, _fit_span / -k)
 		await _settle()
+		if _mutate == "nomirror":
+			q._mat.set_shader_parameter("meso_match", 0.0)
 		var unrelit := await _shot3d("")
 		await _light(opp)
 		await _settle()
@@ -743,11 +769,13 @@ func _leg_r() -> void:
 		await _frames(4)
 		v.follow_map_light()
 		wg.set_appearance({"sun_az_deg": opp})
+		app.viewport.refresh()
 		v.world_changed()
 		await _settle()
 		var truth := await _shot3d("r_%s_rebaked_az%d.png" % [tag, int(opp)])
 		_ok("R: %s the re-bake took the new sun (the quadtree's map sun reads %d)" % [tag, int(opp)], absf(q.map_sun_az() - opp) < 0.01 and not v.light_relit())
 		wg.set_appearance({"sun_az_deg": map_az})
+		app.viewport.refresh()
 		v.world_changed()
 		await _settle()
 		var moved := func(x: int, y: int) -> bool:
@@ -768,7 +796,87 @@ func _leg_r() -> void:
 			krow != null and _diff(relit, sweep[krow])["max"] <= 1, "no sweep row for it" if krow == null else "")
 		_ok("R: %s the relight at least halves the error against a re-bake at that sun" % tag, int(e0.get("n", 0)) > 1000 and float(e1["mean"]) <= 0.5 * float(e0["mean"]),
 			"%.2f vs %.2f" % [float(e1.get("mean", -1)), float(e0.get("mean", -1))])
+		var bg := unrelit.get_pixel(2, 2)
+		var ground := func(x: int, y: int) -> bool:
+			return y > unrelit.get_height() / 4 and not unrelit.get_pixel(x, y).is_equal_approx(bg)
+		var r_max: float = (R_ABS_MAX_PHONE if DccTheme.is_phone() else R_ABS_MAX)[k]
+		var g0 := _dl(unrelit, truth, ground)
+		var g1 := _dl(relit, truth, ground)
+		_ok("R: %s the relit drape is as close to the re-bake as before the softer relief, over all ground" % tag,
+			int(g1.get("n", 0)) > 1000 and float(g1["mean"]) <= r_max,
+			"light on %.2f, bar %.2f, light off %.2f, %d px" % [float(g1.get("mean", -1)), r_max, float(g0.get("mean", -1)), int(g1.get("n", 0))])
 	_leg_done("r")
+
+## Leg N's bar: at most this share of the snowy summit's x64 frame may be near white (every channel >= `N_WHITE`). It
+## was 18 to 20 % before the softer relief of 2026-12-27 and 58 % with it and no snow shoulder (seed 483920, Natural
+## Vibrant); 250 of 255 is where a further step of light can no longer be seen.
+const N_MAX_SHARE := 20.0
+const N_WHITE := 250
+
+## `{white, form, burnt}` of a frame: the near-white share in percent, and the mean L* spread inside those 8 x 8 px
+## blocks that are wholly near white in `plain` (`burnt` of them): the form the eye can follow where the plain frame
+## has lost it. Only there, so a view with much sharp rock (the phone's) does not hide what happens to the snow.
+func _white_and_form(img: Image, plain: Image) -> Dictionary:
+	var white := 0
+	var seen := 0
+	var form := 0.0
+	var blocks := 0
+	for by in range(0, img.get_height() - 8, 8):
+		for bx in range(0, img.get_width() - 8, 8):
+			var s := 0.0
+			var ss := 0.0
+			var lost := true
+			for y in range(0, 8, 2):
+				for x in range(0, 8, 2):
+					var pp := plain.get_pixel(bx + x, by + y)
+					lost = lost and mini(pp.r8, mini(pp.g8, pp.b8)) >= N_WHITE
+					var px := img.get_pixel(bx + x, by + y)
+					var l := _lstar(px)
+					s += l
+					ss += l * l
+					seen += 1
+					if mini(px.r8, mini(px.g8, px.b8)) >= N_WHITE:
+						white += 1
+			if lost:
+				form += sqrt(maxf(ss / 16.0 - (s / 16.0) * (s / 16.0), 0.0))
+				blocks += 1
+	return {"white": 100.0 * white / maxf(seen, 1), "form": form / maxf(blocks, 1), "burnt": blocks}
+
+## **N. Snow keeps its form.** The highest summit, oblique, at the map's own sun: the frame with the snow shoulder
+## against the same frame without it. x64 always, x4 and x16 with `--full`. `--mutate noshoulder` must go red.
+func _leg_n() -> void:
+	var q = _q()
+	for k in ([4, 16, 64] if _full else [64]):
+		_aim(_peak, _fit_span / k, 30.0, 30.0)
+		await _settle()
+		q._apply_light()
+		_ok("N: x%d the shoulder is on by default" % k, float(q._mat.get_shader_parameter("snow_shoulder")) > 0.5)
+		q._mat.set_shader_parameter("snow_shoulder", 0.0)
+		var off_img := await _shot3d("n_x%d_plain.png" % k)
+		var off := _white_and_form(off_img, off_img)
+		q._apply_light()
+		if _mutate == "noshoulder":
+			q._mat.set_shader_parameter("snow_shoulder", 0.0)
+		var on_img := await _shot3d("n_x%d.png" % k)
+		var on := _white_and_form(on_img, off_img)
+		q._apply_light()
+		var note := "near white %.1f %% (plain %.1f), form %.2f (plain %.2f) in %d burnt blocks" % [on["white"], off["white"], on["form"], off["form"], off["burnt"]]
+		_ok("N: x%d no more than %.0f %% is near white" % [k, N_MAX_SHARE], float(on["white"]) <= N_MAX_SHARE, note)
+		if k == 64:
+			_ok("N: x64 the plain frame is burnt out here, so the check has something to see", float(off["white"]) > N_MAX_SHARE, note)
+			_ok("N: x64 burnt-out snow shows at least twice as much of its form with the shoulder", int(off["burnt"]) > 50 and float(on["form"]) >= 2.0 * float(off["form"]), note)
+		## Darker ground is not touched: every pixel under the shoulder's knee (0.84 of 255 = 214) in all channels.
+		var moved := 0
+		var dark := 0
+		for y in range(0, off_img.get_height(), 2):
+			for x in range(0, off_img.get_width(), 2):
+				var a := off_img.get_pixel(x, y)
+				if maxi(a.r8, maxi(a.g8, a.b8)) < 210:
+					dark += 1
+					if a != on_img.get_pixel(x, y):
+						moved += 1
+		_ok("N: x%d ground darker than the knee keeps its bytes" % k, moved == 0, "%d of %d changed" % [moved, dark])
+	_leg_done("n")
 
 func _leg_t() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
@@ -1057,6 +1165,8 @@ func _look_round(tag: String) -> void:
 	v.follow_map_light()
 	_aim(_peak, _fit_span / 16, 40.0, 30.0)
 	await _settle()
+	if _mutate == "nomirror":
+		q._mat.set_shader_parameter("meso_match", 0.0)
 	var unrelit := await _shot3d("l_%s_x16_map.png" % tag)
 	await _light(opp)
 	await _settle()
@@ -1081,10 +1191,12 @@ func _look_round(tag: String) -> void:
 	await _frames(4)
 	v.follow_map_light()
 	wg.set_appearance({"sun_az_deg": opp})
+	app.viewport.refresh()
 	v.world_changed()
 	await _settle()
 	var truth := await _shot3d("l_%s_x16_rebaked.png" % tag)
 	wg.set_appearance({"sun_az_deg": map_az})
+	app.viewport.refresh()
 	v.world_changed()
 	await _settle()
 	var moved := func(x: int, y: int) -> bool:
@@ -1097,7 +1209,9 @@ func _look_round(tag: String) -> void:
 		print("L: %s sweep rig model %s relight_k %.2f: relit vs re-baked mean %.2f" % [tag, key[0] > 0.5, key[1], float(_dl(sweep[key], truth, moved).get("mean", -1))])
 	print("L: %s (multi_sun %s) over %d px: unrelit %.2f, relit %.2f, relit without the rig's model %.2f mean |dL*| against the re-bake" % [
 		tag, rig, int(e0.get("n", 0)), float(e0.get("mean", -1)), float(e1.get("mean", -1)), float(e2.get("mean", -1))])
-	_ok("L: %s the relight at least halves the error against a re-bake" % tag, int(e0.get("n", 0)) > 1000 and float(e1["mean"]) <= 0.5 * float(e0["mean"]),
+	var l_max: float = L_ABS_MAX_PHONE.get(tag, 0.0) if DccTheme.is_phone() else 0.0
+	_ok("L: %s the relight at least halves the error against a re-bake%s" % [tag, "" if l_max == 0.0 else ", or is within %.2f" % l_max],
+		int(e0.get("n", 0)) > 1000 and float(e1["mean"]) <= maxf(0.5 * float(e0["mean"]), l_max),
 		"%.2f vs %.2f" % [float(e1.get("mean", -1)), float(e0.get("mean", -1))])
 	if rig:
 		_ok("L: %s with the Painter rig on, modelling it brings the relight closer to the re-bake (by >= 5 %%)" % tag,

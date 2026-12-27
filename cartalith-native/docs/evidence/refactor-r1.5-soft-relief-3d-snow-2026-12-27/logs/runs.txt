@@ -1,0 +1,168 @@
+== full_d
+PASS  R: x4 the relight at least halves the error against a re-bake at that sun  1.26 vs 3.98
+PASS  R: x4 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.66, bar 1.00, light off 1.61, 130625 px
+PASS  R: x16 the relight at least halves the error against a re-bake at that sun  1.27 vs 8.73
+PASS  R: x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.05, bar 1.73, light off 7.61, 130625 px
+PASS  R: x64 the relight at least halves the error against a re-bake at that sun  0.16 vs 2.43
+PASS  R: x64 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.08, bar 0.62, light off 1.82, 130625 px
+PASS  R: top_x16 the relight at least halves the error against a re-bake at that sun  1.25 vs 7.80
+PASS  R: top_x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.96, bar 1.74, light off 6.57, 130619 px
+PASS  N: x4 no more than 20 % is near white  near white 0.6 % (plain 1.3), form 0.35 (plain 0.03) in 68 burnt blocks
+PASS  N: x16 no more than 20 % is near white  near white 2.7 % (plain 9.2), form 0.55 (plain 0.03) in 497 burnt blocks
+PASS  N: x64 no more than 20 % is near white  near white 2.3 % (plain 57.8), form 0.21 (plain 0.02) in 4675 burnt blocks
+PASS  N: x64 the plain frame is burnt out here, so the check has something to see  near white 2.3 % (plain 57.8), form 0.21 (plain 0.02) in 4675 burnt blocks
+PASS  N: x64 burnt-out snow shows at least twice as much of its form with the shoulder  near white 2.3 % (plain 57.8), form 0.21 (plain 0.02) in 4675 burnt blocks
+FRAME unrelit median=4.557 min=4.091 max=7.055 p95=6.729 ms
+FRAME relit median=4.575 min=3.852 max=47.735 p95=6.705 ms
+PASS  L: quality_tier the relight at least halves the error against a re-bake  2.19 vs 20.83
+PASS  L: natural_vibrant the relight at least halves the error against a re-bake  1.46 vs 8.56
+PASS  L: antique_parchment the relight at least halves the error against a re-bake  2.10 vs 19.00
+PASS  L: satellite_relief the relight at least halves the error against a re-bake  2.91 vs 9.37
+PASS  L: natural_vibrant_rig_off the relight at least halves the error against a re-bake  1.61 vs 12.15
+RESULT checks=115 fail=0
+== full_t
+PASS  R: x4 the relight at least halves the error against a re-bake at that sun  1.30 vs 3.99
+PASS  R: x4 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.69, bar 1.00, light off 1.67, 138942 px
+PASS  R: x16 the relight at least halves the error against a re-bake at that sun  1.27 vs 8.55
+PASS  R: x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.04, bar 1.73, light off 7.47, 138942 px
+PASS  R: x64 the relight at least halves the error against a re-bake at that sun  0.16 vs 2.42
+PASS  R: x64 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.07, bar 0.62, light off 1.81, 138942 px
+PASS  R: top_x16 the relight at least halves the error against a re-bake at that sun  1.21 vs 7.62
+PASS  R: top_x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.94, bar 1.74, light off 6.43, 138941 px
+PASS  N: x4 no more than 20 % is near white  near white 0.6 % (plain 1.3), form 0.38 (plain 0.03) in 75 burnt blocks
+PASS  N: x16 no more than 20 % is near white  near white 2.7 % (plain 9.4), form 0.53 (plain 0.03) in 539 burnt blocks
+PASS  N: x64 no more than 20 % is near white  near white 2.2 % (plain 58.2), form 0.20 (plain 0.02) in 5109 burnt blocks
+PASS  N: x64 the plain frame is burnt out here, so the check has something to see  near white 2.2 % (plain 58.2), form 0.20 (plain 0.02) in 5109 burnt blocks
+PASS  N: x64 burnt-out snow shows at least twice as much of its form with the shoulder  near white 2.2 % (plain 58.2), form 0.20 (plain 0.02) in 5109 burnt blocks
+FRAME unrelit median=2.616 min=2.488 max=4.662 p95=2.924 ms
+FRAME relit median=2.639 min=2.475 max=4.637 p95=2.833 ms
+PASS  L: quality_tier the relight at least halves the error against a re-bake  2.24 vs 20.83
+PASS  L: natural_vibrant the relight at least halves the error against a re-bake  1.47 vs 8.38
+PASS  L: antique_parchment the relight at least halves the error against a re-bake  2.15 vs 18.88
+PASS  L: satellite_relief the relight at least halves the error against a re-bake  2.95 vs 9.26
+PASS  L: natural_vibrant_rig_off the relight at least halves the error against a re-bake  1.61 vs 11.89
+RESULT checks=116 fail=0
+== full_p
+PASS  R: x4 the relight at least halves the error against a re-bake at that sun  0.64 vs 3.78
+PASS  R: x4 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.29, bar 0.64, light off 1.42, 69420 px
+PASS  R: x16 the relight at least halves the error against a re-bake at that sun  2.04 vs 5.48
+PASS  R: x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.55, bar 1.99, light off 3.88, 75600 px
+PASS  R: x64 the relight at least halves the error against a re-bake at that sun  0.97 vs 6.36
+PASS  R: x64 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.57, bar 1.14, light off 5.50, 75600 px
+PASS  R: top_x16 the relight at least halves the error against a re-bake at that sun  1.82 vs 5.51
+PASS  R: top_x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.50, bar 2.14, light off 4.67, 75593 px
+PASS  N: x4 no more than 20 % is near white  near white 0.3 % (plain 0.6), form 0.39 (plain 0.05) in 15 burnt blocks
+PASS  N: x16 no more than 20 % is near white  near white 1.8 % (plain 4.4), form 0.51 (plain 0.02) in 156 burnt blocks
+PASS  N: x64 no more than 20 % is near white  near white 3.5 % (plain 34.6), form 0.32 (plain 0.02) in 1484 burnt blocks
+PASS  N: x64 the plain frame is burnt out here, so the check has something to see  near white 3.5 % (plain 34.6), form 0.32 (plain 0.02) in 1484 burnt blocks
+PASS  N: x64 burnt-out snow shows at least twice as much of its form with the shoulder  near white 3.5 % (plain 34.6), form 0.32 (plain 0.02) in 1484 burnt blocks
+FRAME unrelit median=1.951 min=1.847 max=3.272 p95=2.099 ms
+FRAME relit median=1.907 min=1.829 max=3.381 p95=2.051 ms
+FAIL  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98)  ratio 0.964, n 1356
+PASS  L: quality_tier the relight at least halves the error against a re-bake  1.43 vs 10.52
+PASS  L: natural_vibrant the relight at least halves the error against a re-bake  2.04 vs 5.48
+PASS  L: antique_parchment the relight at least halves the error against a re-bake  1.85 vs 9.46
+PASS  L: satellite_relief the relight at least halves the error against a re-bake, or is within 4.50  3.96 vs 6.85
+PASS  L: natural_vibrant_rig_off the relight at least halves the error against a re-bake  1.96 vs 7.06
+RESULT checks=108 fail=1
+== fd_nomirror
+FAIL  R: x4 the relight at least halves the error against a re-bake at that sun  3.13 vs 3.99
+FAIL  R: x4 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.40, bar 1.00, light off 1.63, 130625 px
+PASS  R: x16 the relight at least halves the error against a re-bake at that sun  3.87 vs 8.61
+FAIL  R: x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 3.47, bar 1.73, light off 7.71, 130625 px
+PASS  R: x64 the relight at least halves the error against a re-bake at that sun  1.05 vs 2.75
+FAIL  R: x64 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.84, bar 0.62, light off 2.48, 130625 px
+FAIL  R: top_x16 the relight at least halves the error against a re-bake at that sun  4.93 vs 7.60
+FAIL  R: top_x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 3.92, bar 1.74, light off 6.70, 130606 px
+PASS  L: quality_tier the relight at least halves the error against a re-bake  2.19 vs 20.83
+PASS  L: natural_vibrant the relight at least halves the error against a re-bake  3.82 vs 8.47
+PASS  L: antique_parchment the relight at least halves the error against a re-bake  2.10 vs 19.00
+FAIL  L: satellite_relief the relight at least halves the error against a re-bake  10.50 vs 9.34
+PASS  L: natural_vibrant_rig_off the relight at least halves the error against a re-bake  4.93 vs 12.14
+RESULT checks=37 fail=7
+== fp_nomirror
+FAIL  R: x4 the relight at least halves the error against a re-bake at that sun  3.39 vs 3.80
+FAIL  R: x4 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.43, bar 0.64, light off 1.44, 69420 px
+FAIL  R: x16 the relight at least halves the error against a re-bake at that sun  4.18 vs 5.47
+FAIL  R: x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 3.17, bar 1.99, light off 3.93, 75600 px
+PASS  R: x64 the relight at least halves the error against a re-bake at that sun  1.49 vs 6.11
+PASS  R: x64 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.78, bar 1.14, light off 5.86, 75600 px
+FAIL  R: top_x16 the relight at least halves the error against a re-bake at that sun  4.14 vs 5.50
+FAIL  R: top_x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 3.70, bar 2.14, light off 4.74, 75593 px
+PASS  L: quality_tier the relight at least halves the error against a re-bake  1.43 vs 10.52
+FAIL  L: natural_vibrant the relight at least halves the error against a re-bake  4.18 vs 5.47
+PASS  L: antique_parchment the relight at least halves the error against a re-bake  1.85 vs 9.46
+FAIL  L: satellite_relief the relight at least halves the error against a re-bake, or is within 4.50  7.41 vs 6.85
+FAIL  L: natural_vibrant_rig_off the relight at least halves the error against a re-bake  4.76 vs 7.06
+RESULT checks=37 fail=9
+== fd_noshoulder
+PASS  N: x4 no more than 20 % is near white  near white 1.3 % (plain 1.3), form 0.03 (plain 0.03) in 68 burnt blocks
+PASS  N: x16 no more than 20 % is near white  near white 9.2 % (plain 9.2), form 0.03 (plain 0.03) in 497 burnt blocks
+FAIL  N: x64 no more than 20 % is near white  near white 57.8 % (plain 57.8), form 0.02 (plain 0.02) in 4675 burnt blocks
+PASS  N: x64 the plain frame is burnt out here, so the check has something to see  near white 57.8 % (plain 57.8), form 0.02 (plain 0.02) in 4675 burnt blocks
+FAIL  N: x64 burnt-out snow shows at least twice as much of its form with the shoulder  near white 57.8 % (plain 57.8), form 0.02 (plain 0.02) in 4675 burnt blocks
+RESULT checks=16 fail=2
+== fd_nodiv
+FAIL  B: no double shading -- the relight at the map's own sun gives the baked drape back (max <= 2, mean < 0.2)  max 105 mean 17.595
+RESULT checks=7 fail=1
+== r_ear0
+R: x4 ground 130625 px: light off 3.69 p99 34.84, light on 1.00 p99 9.11
+PASS  R: x4 the relight at least halves the error against a re-bake at that sun  1.46 vs 6.80
+R: x16 ground 130625 px: light off 18.71 p99 45.03, light on 1.73 p99 12.44
+PASS  R: x16 the relight at least halves the error against a re-bake at that sun  1.78 vs 19.57
+R: x64 ground 130625 px: light off 6.70 p99 29.73, light on 0.62 p99 11.20
+PASS  R: x64 the relight at least halves the error against a re-bake at that sun  1.22 vs 10.97
+R: top_x16 ground 130606 px: light off 16.23 p99 44.21, light on 1.74 p99 10.09
+PASS  R: top_x16 the relight at least halves the error against a re-bake at that sun  2.37 vs 18.92
+RESULT checks=17 fail=0
+== pb_earlier
+PASS  R: x4 the relight at least halves the error against a re-bake at that sun  0.96 vs 6.66
+PASS  R: x4 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.64, bar 1.00, light off 4.03, 69420 px
+PASS  R: x16 the relight at least halves the error against a re-bake at that sun  2.01 vs 9.55
+FAIL  R: x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.99, bar 1.73, light off 8.27, 75600 px
+PASS  R: x64 the relight at least halves the error against a re-bake at that sun  1.45 vs 17.94
+FAIL  R: x64 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.14, bar 0.62, light off 15.37, 75592 px
+PASS  R: top_x16 the relight at least halves the error against a re-bake at that sun  2.16 vs 11.95
+FAIL  R: top_x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 2.14, bar 1.74, light off 11.27, 75587 px
+FAIL  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98)  ratio 0.979, n 1356
+PASS  L: quality_tier the relight at least halves the error against a re-bake  1.03 vs 10.63
+PASS  L: natural_vibrant the relight at least halves the error against a re-bake  2.01 vs 9.55
+PASS  L: antique_parchment the relight at least halves the error against a re-bake  1.98 vs 9.60
+PASS  L: satellite_relief the relight at least halves the error against a re-bake  4.50 vs 10.15
+PASS  L: natural_vibrant_rig_off the relight at least halves the error against a re-bake  2.14 vs 11.97
+RESULT checks=39 fail=4
+== pb_off
+PASS  R: x4 the relight at least halves the error against a re-bake at that sun  0.66 vs 3.82
+PASS  R: x4 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.32, bar 1.00, light off 1.40, 69420 px
+PASS  R: x16 the relight at least halves the error against a re-bake at that sun  2.10 vs 5.70
+PASS  R: x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.62, bar 1.73, light off 3.73, 75600 px
+PASS  R: x64 the relight at least halves the error against a re-bake at that sun  1.19 vs 9.39
+PASS  R: x64 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 0.61, bar 0.62, light off 4.32, 75600 px
+PASS  R: top_x16 the relight at least halves the error against a re-bake at that sun  1.92 vs 5.82
+FAIL  R: top_x16 the relit drape is as close to the re-bake as before the softer relief, over all ground  light on 1.74, bar 1.74, light off 4.41, 75593 px
+FAIL  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98)  ratio 0.964, n 1356
+PASS  L: quality_tier the relight at least halves the error against a re-bake  1.03 vs 10.63
+PASS  L: natural_vibrant the relight at least halves the error against a re-bake  2.10 vs 5.70
+PASS  L: antique_parchment the relight at least halves the error against a re-bake  1.98 vs 9.60
+FAIL  L: satellite_relief the relight at least halves the error against a re-bake  4.05 vs 6.91
+PASS  L: natural_vibrant_rig_off the relight at least halves the error against a re-bake  2.10 vs 7.43
+RESULT checks=39 fail=3
+== quad_new
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 1.913 vs 2D 1.954
+PASS  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.819 vs 2D 3.313
+FAIL  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 0.307 vs 2D 1.578
+RESULT checks=51 fail=1
+== quad_ear
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.285 vs 2D 2.340
+PASS  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 4.648 vs 2D 5.994
+PASS  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 1.663 vs 2D 3.885
+RESULT checks=20 fail=0
+== quad_old
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 1.923 vs 2D 1.954
+PASS  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.875 vs 2D 3.313
+FAIL  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 0.091 vs 2D 1.578
+RESULT checks=51 fail=1
+CLICK popup found true
+CLICK rung row 1 '2x' tip '' pressed true stored true value 2.00 checked true
+CLICK standard row 4 'Use the app's own 2.4x' tip 'The standard, 2.4x. A map style that sets its own keeps it.' pressed true stored false value 2.40 checked false
+CLICK RESULT fail=0

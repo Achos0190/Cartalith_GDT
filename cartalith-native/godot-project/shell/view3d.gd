@@ -459,7 +459,7 @@ func set_height(v: float) -> void:
 ## light"; `3D_VIEWPORT_SCOPE.md` §3.4): under HEIGHT on the PC and the tablet,
 ## the 3D sun's azimuth, 0..360 in steps of 5. It opens at the map's own sun
 ## (the look's `sun_az_deg`, the light the 2D tiles were shaded with), where the
-## drape is the 2D picture exactly; moving it relights the drape for the new
+## drape is the 2D picture (its snow kept below white, the shader's snow shoulder); moving it relights the drape for the new
 ## azimuth (`View3DQuadtree.set_light_az`) and remembers it per install
 ## (`DccSettings.set_view3d_light_az`); "Map sun" forgets it, so the 3D sun
 ## follows the map again. Standard and Full only: Basic draws the map's own

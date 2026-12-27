@@ -449,6 +449,16 @@ func _read_map_light() -> void:
 	_mat.set_shader_parameter("band_scale_k", float(a["detail_scale_strength"]))
 	_apply_light()
 
+## Whether the tiles hold the hillshade as the shader models it: the layer visible, at full opacity, multiplied. False
+## when the engine cannot say, or for any other arrangement of the stack: the drape then stays the 2D picture.
+func _hillshade_drawn() -> bool:
+	if _wg == null or not _wg.has_method("get_layer_stack"):
+		return false
+	for row: Dictionary in _wg.get_layer_stack():
+		if String(row.get("id", "")) == "hillshade":
+			return bool(row.get("visible", false)) and float(row.get("opacity", 0.0)) >= 1.0 and String(row.get("blend", "")) == "Multiply"
+	return false
+
 ## A unit sun vector in the 2D tile's frame (x east, y south, z up) for an azimuth and elevation in degrees:
 ## `render_biome_tile_rgba_water`'s `(cos alt sin az, -cos alt cos az, sin alt)`.
 static func sun_vector(az_deg: float, alt_deg: float) -> Vector3:
@@ -479,7 +489,8 @@ func map_sun_known() -> bool:
 func map_sun_az() -> float:
 	return _map_az
 
-## Whether the drape is being relit (a 3D sun that is not the map's). False draws the 2D tiles exactly.
+## Whether the drape is being relit (a 3D sun that is not the map's). False draws the 2D tiles, their snow through the
+## shader's snow shoulder.
 func relit() -> bool:
 	return _map_sun_known and _light_set and absf(angle_difference(deg_to_rad(_light_az), deg_to_rad(_map_az))) > 1e-4
 
@@ -487,6 +498,8 @@ func relit() -> bool:
 func _apply_light() -> void:
 	if _mat == null:
 		return
+	## The shader's snow shoulder undoes the 2D light's clip, so it needs that light known and in the tile.
+	_mat.set_shader_parameter("snow_shoulder", 1.0 if _map_sun_known and _hillshade_drawn() else 0.0)
 	var on := relit()
 	_mat.set_shader_parameter("relight", 1.0 if on else 0.0)
 	if _map_sun_known:

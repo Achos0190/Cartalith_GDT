@@ -41,7 +41,8 @@
 //   shading heights `hgt` (the heights its colour was lit from, rock-styled
 //   under the kilometre law, `render::shading_tile`). With the 3D sun at the
 //   map's sun (the default) the factor is 1 and the branch is not taken at all (`relight` =
-//   0), so the drape is the 2D picture exactly (bar B1). Only the azimuth
+//   0), so the drape is the 2D picture exactly (bar B1), except land brighter than `KNEE`
+//   (snow): the snow shoulder below draws that a little darker, so that it keeps its form. Only the azimuth
 //   moves (`View3D`'s LIGHT row, `DCC_SHELL_SPEC.md` §2.5). Water (the 2D
 //   test's sea and lakes, layer `wtr`) is never relit. The Painter rig
 //   (`npr.multi_sun`, ON in a fresh session: `lib.rs::session_npr`) replaces
@@ -92,23 +93,38 @@ uniform float l_amb = 0.34;
 uniform float l_gain = 1.16;
 uniform float l_contrast = 0.0;
 // The relight's strength: the factor is (light(sun_3d) / light(sun_map))^k.
-// Measured, not derived: `_view3d_light_probe.gd` leg R swept k against a
-// re-bake of the 2D tiles at the new sun (2026-12-12, seed world, sun moved
-// 315 -> 135, mean |dL*| over the pixels the sun moves): k 1.0 gave 7.78,
-// 13.52 and 4.81 at x4, x16 and x64, against 6.21, 17.93 and 12.95 for not
-// relighting at all; k 0.25 gave 2.38, 3.52 and 0.92, the best of {1, .75,
-// .5, .35, .25, .15} at every zoom. The full ratio
-// overshoots because the baked colour is not albedo x light alone: it clips
-// at 255 (snow), and the bake mixes toward a grey and a crest tone, so a
-// shadowed pixel holds less of its light than the curve says.
-uniform float relight_k = 0.4;
-// Checked again 2026-12-27 under the softer relief (Ruling LC item 65), leg R's sweep: 0.4 is still the best at x4, x16 and
-// top-down x16; at x64 over the highest snow 0.25 would be (1.39 for 2.29).
-// Re-fitted 2026-12-13 (3D-4 (c)), when the Painter rig was modelled: 0.25 was fitted on a fresh session, where the rig
-// is ON, while the relight still modelled one sun, so it compensated for the wrong light curve. With the light the 2D
-// tile really used, leg L's sweep (every look, oblique x16, sun moved to the opposite side; k 1 / .75 / .5 / .45 / .4 /
-// .35 / .25 / .15) puts the minimum between 0.35 and 0.5 with the rig on (modelled) and with it off (one sun), in every
-// look; 0.4 is that measurement (STATUS "3D-4's remainder", which carries the numbers).
+// 1 is the 2D light's own ratio and not a fitted number. Until 2026-12-27 it
+// was 0.4, fitted against a re-bake: the factor was then applied through
+// `linear_to_srgb` and back, on a renderer that already works in sRGB (below),
+// and that round trip raises it to the power 2.4 (0.4 x 2.4 = 0.96). Leg R of
+// `_view3d_light_probe.gd` sweeps it: with the space right the best value is
+// 1.0 to 1.1 at x4, x16 and x64.
+uniform float relight_k = 1.0;
+// **The snow shoulder** (2026-12-27). 2D multiplies snow (0.96 to 0.99 of white)
+// by a light of up to `l_amb + l_gain` and clips at 255, so since the softer
+// relief (Ruling LC item 65) nearly every snow slope that is not in shadow is
+// pure white: 58 % of the x64 frame of the highest summit, 18 % before it. For
+// a bright land pixel the shader puts back what the clip took, from the map
+// sun's own light, and rolls everything above `KNEE` off below white, so snow
+// keeps its form. The 3D view only: the 2D tiles and the exports keep their
+// bytes. 0 (the default) draws the tile as it is; `view3d_quadtree.gd` sets 1
+// where the look's light is known and the tile was drawn with it.
+uniform float snow_shoulder = 0.0;
+// Where the shoulder starts, in sRGB brightness; everything darker is
+// untouched. Measured (probe leg N, x4, x16 and x64, two looks, three worlds):
+// the highest of 0.76, 0.80 and 0.84, so the least of the 2D picture changes,
+// and with it no frame is whiter than before the softer relief.
+const float KNEE = 0.84;
+// The brightness before the light that a clipped pixel is taken to have.
+// Natural Vibrant's snow is 0.96 to 0.99, but pale rock and sand clip too and
+// Satellite's snow is 0.83. Measured: of 0.85, 0.90, 0.93 and 0.97, 0.90 shows
+// the most form in burnt-out snow, and relights every look closer to a re-bake
+// than 0.97 does (probe legs N and L).
+const float SNOW_ALBEDO = 0.90;
+// From this brightness to 1 a pixel is taken as clipped more and more, so the
+// put-back light starts smoothly. A judgement: in the first trials 0.85, 0.93
+// and 0.97 differed by under 0.4 L* in the mean at x64.
+const float CLIP_FROM = 0.93;
 // The Painter rig (`npr.multi_sun`): 1 when the world draws with it, 0 when not
 // (`View3DQuadtree._read_map_light` reads `WorldGen.get_npr`). The rig's two
 // lights for each sun (`multi_sun_from_normal`: the sun's azimuth at a fixed
@@ -151,7 +167,7 @@ uniform float drape_bias = -0.5;
 // paints skirt fragments pure green (the probe's measure of how much skirt
 // shows, which is how much gap the skirts cover); 4 multiplies the colour by
 // the 3D light outright (3D-4's leg M measurement of a shade-free drape); 5
-// writes the relight factor as grey f / 2 and the pixels it calls water pure
+// writes the relight factor as grey f / (1 + f) and the pixels it calls water pure
 // blue (bar B7's seam measurement; the probe's sea mask), and 6 the same with
 // node borders magenta (where B7 looks for the seams). **3D-5's picking truth** (bar B8,
 // `tools/view3d_pick_drive.gd`): 7, 8 and 9 write the fragment's WORLD x, z and y as a 24-bit
@@ -387,6 +403,19 @@ vec3 enc24(float v) {
 	return vec3(r, g, b) / 255.0;
 }
 
+// The snow shoulder's curve: the unclipped brightness `x` to a displayed one.
+// The identity up to `KNEE`, then a rise that starts with slope 1 and reaches
+// white, flat, at the brightest lit snow this look can make. Monotone, so a
+// brighter slope never draws darker.
+float shoulder(float x) {
+	float top = SNOW_ALBEDO * (l_amb + l_gain);
+	if (x <= KNEE || top <= 1.0) {
+		return x;
+	}
+	float p = (top - KNEE) / (1.0 - KNEE);
+	return KNEE + (1.0 - KNEE) * (1.0 - pow(1.0 - clamp((x - KNEE) / (top - KNEE), 0.0, 1.0), p));
+}
+
 void fragment() {
 	vec4 inst = v_inst;
 	float k = mod(inst.w, 16.0);
@@ -412,7 +441,12 @@ void fragment() {
 	float relit_f = 1.0;
 	float slope_dbg = 0.0;
 	bool sea_px = false;
-	if (relight > 0.5 || debug_levels >= 4) {
+	// 2D multiplies the sRGB bytes (`land_color`'s `c * light`), so the light is applied to sRGB values. The
+	// Compatibility renderer (every form of this app) hands `col` over in sRGB and shows ALBEDO as it is; only a
+	// renderer that works in linear needs the conversion.
+	vec3 cs = OUTPUT_IS_SRGB ? c : linear_to_srgb(c);
+	float cy = dot(cs, vec3(0.2126, 0.7152, 0.0722)); // Rec. 709 luma
+	if (relight > 0.5 || debug_levels >= 4 || (snow_shoulder > 0.5 && cy > KNEE)) {
 		vec2 tj = up(v_u, m, bits);
 		ivec2 tx = ivec2(clamp(floor(tj * (col_px - 1.0) + 0.5), vec2(0.0), col_px - 1.0));
 		sea_px = texelFetch(wtr, ivec3(tx, int(layer_of(inst, m))), 0).r > 0.5 / 255.0;
@@ -435,12 +469,14 @@ void fragment() {
 				l3 = mix(light_of(pM, pm, bp, sun_3d, ms_3d_a, ms_3d_b), l3, ww);
 				l2 = mix(light_of(pM, pm, bp, sun_map, ms_map_a, ms_map_b), l2, ww);
 			}
-			float f = debug_levels == 4 ? l3 : pow(l3 / l2, relight_k);
+			float f = debug_levels == 4 ? l3 : (relight > 0.5 || debug_levels > 4 ? pow(l3 / l2, relight_k) : 1.0);
 			relit_f = f;
-			// 2D multiplies the sRGB bytes (`land_color`'s `c * light`); `col`
-			// is `source_color`, read here in linear, so the factor is applied
-			// in sRGB and converted back.
-			c = srgb_to_linear(linear_to_srgb(c) * f);
+			// The relight acts on the unclipped brightness, then the shoulder; the colour is scaled, so its hue stays.
+			if (snow_shoulder > 0.5 && debug_levels != 4) {
+				float x = cy + smoothstep(CLIP_FROM, 1.0, cy) * max(SNOW_ALBEDO * l2 - 1.0, 0.0);
+				f = shoulder(x * f) / max(cy, 1e-4);
+			}
+			c = OUTPUT_IS_SRGB ? cs * f : srgb_to_linear(cs * f);
 		}
 	}
 	if (debug_levels == 1) {
@@ -455,7 +491,7 @@ void fragment() {
 		c = sea_px ? vec3(0.0, 0.0, 1.0) : vec3(slope_dbg);
 	} else if (debug_levels == 5 || debug_levels == 6) {
 		vec2 e = min(v_u, 1.0 - v_u);
-		c = (debug_levels == 6 && min(e.x, e.y) < 0.004) ? vec3(1.0, 0.0, 1.0) : (sea_px ? vec3(0.0, 0.0, 1.0) : srgb_to_linear(vec3(relit_f * 0.5)));
+		c = (debug_levels == 6 && min(e.x, e.y) < 0.004) ? vec3(1.0, 0.0, 1.0) : (sea_px ? vec3(0.0, 0.0, 1.0) : vec3(relit_f / (1.0 + relit_f)));
 	}
 	if (debug_levels >= 7 && debug_levels <= 10) {
 		if (debug_levels == 7) {

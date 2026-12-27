@@ -963,7 +963,11 @@ drape is the 2D picture exactly; water (the 2D water classes, a new per-tile
 layer) is never relit. `k` = 0.25 was fitted against a re-bake of the 2D tiles
 at the new sun (leg R), at x4, x16 and x64; **re-fitted to 0.4 on 2026-12-13**,
 when the Painter rig (`npr.multi_sun`, on in a fresh session) was modelled: 0.25
-had compensated for the unmodelled rig. The same change added depth fog toward a
+had compensated for the unmodelled rig. **Since 2026-12-27 `k` is 1**, the light's own
+ratio: 0.4 had made up for a colour-space round trip (a power of 2.4) that the
+Compatibility renderer does not need. From the same day the drape at the map's sun
+differs from the 2D picture in one thing: land brighter than 0.84 of white (snow) is
+rolled off below white (`snow_shoulder`), so it keeps its form. The same change added depth fog toward a
 haze (off top-down and in orthographic views) and §2.5's detail; the Full-tier
 shadow is still research only (STATUS "3D-4's remainder and 3D-5's leftovers"). "One `DirectionalLight3D`" and
 "its own cache key" therefore do not exist. Basic stays map-shaded, as §3.4
