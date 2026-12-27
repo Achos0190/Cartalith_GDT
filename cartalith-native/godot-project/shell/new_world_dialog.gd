@@ -133,14 +133,22 @@ const PHONE_CHIP_RADIUS := 14   ## §6.7's extent chips.
 ## where the one-column card was ~200 dp tall and the 4-line disclaimer filled
 ## it). §6.7 draws only a portrait card, so these are labelled judgements, not
 ## artboard numbers. `PHONE_LAND_MIN_DP`: the content width, in dp, from which
-## the card goes two-column -- 700 dp holds a 316 dp preview column, a 16 dp gap
-## and a right column no narrower than the 328 dp portrait form; a portrait
-## handset is 360-430 dp, so nothing portrait can reach it.
-const PHONE_LAND_MIN_DP := 700
+## the card goes two-column -- measured 2026-12-27: the two-column window needs
+## 724 dp (card 684: 316 preview + 16 gap + 318 form and its bar + 32 padding + 2
+## border; plus 20 scroller and 20 dialog margin). At 700 a tablet at a UI scale
+## of 150 %, 1230-1260 wide (classed phone), lay 3 to 19 px over its window. A
+## portrait handset is 360-430 dp, so nothing portrait can reach it.
+const PHONE_LAND_MIN_DP := 724
 const PHONE_CARD_MAX_W_LAND := 760   ## 316 + 16 + 396 right column + the card's 32 dp padding.
 const PHONE_LAND_LEFT_W := 316       ## `PREVIEW_DISPLAY_W_PHONE` 296 + the frame's 2x6 margin + an 8 dp scroll bar.
 const PHONE_LAND_STAGE_H := 150      ## Stage height (dp) in landscape: a 234x150 map at the mask's 320:205 shape, so the preview column fits the ~250 dp a rotated card leaves.
 const PHONE_LAND_PAD_V := 8          ## Card padding top and bottom in landscape (portrait: 18 / 16, §6.7).
+## **Narrow phone.** Under this window width, in dp, the card's form does not fit at §6.7's padding and the 108 label column
+## of the Plates row, and Create went off the side (measured 2026-12-27, `_nwlook_probe.gd` leg fit: content 392 in 340).
+## There the card's side padding drops to `PHONE_NARROW_PAD` (portrait only), "Plates" takes its own width, and "Seed" goes
+## above its box. 380 = the full form 278 + its 28 bar + 32 padding + 2 border + 40 outside the card. Mainstream handsets are 412 dp.
+const PHONE_NARROW_DP := 380
+const PHONE_NARROW_PAD := 4   ## Labelled judgement: at 4 the seed row (242) still fits a 320 dp window; 8 would not.
 
 ## §6.7's action row, read off `design/Cartalith-Android-2026-09-07.dc.html`
 ## (the `modalOpen` block) rather than taken from a summary:
@@ -279,7 +287,10 @@ const HISTORY_SLOTS := 4
 ## Phone: four across the 296 dp card. Both are above the 44 dp touch floor
 ## on both axes (the phone one is floored there anyway).
 const THUMB_SIZE_DESKTOP := Vector2(154, 116)
-const THUMB_SIZE_PHONE := Vector2(68, 64)  ## History thumbnail size on a phone, four across the 296 dp card; no source found for the 68 x 64 pair (the comment above states only the 44 dp touch floor).
+## History thumbnail least size on a phone: the 44 dp touch floor wide, so that the four tiles never decide the card's width
+## (at the 68 they had, the strip's 290 put Create outside a 340-wide phone). They share the row equally, so on a 360 card
+## they are as wide as before. The 64 high has no source.
+const THUMB_SIZE_PHONE := Vector2(DccTheme.PHONE_TAP_MIN, 64)
 ## `tect.plates`' own range in `params.rs` `PARAMS` (`Kind::Int`, 4 to 40). Used
 ## only when the running build publishes no `param_info("tect.plates")`.
 const PLATES_MIN_FALLBACK := 4
@@ -495,6 +506,12 @@ var _plates_manual := false
 var _plates_value := 14
 ## The Plates row's minus button.
 var _plates_minus: Button
+## Phone only: the Plates row's label and the indent of the line under it, which `_fit_phone_card()` narrows on a narrow phone.
+var _plates_label: Control
+var _plates_indent: Control
+## Phone only: the seed row's label and its row; `_fit_phone_card()` puts the label above the row on a narrow phone.
+var _seed_label: Control
+var _seed_row: Control
 ## The Plates row's plus button.
 var _plates_plus: Button
 ## The Plates row's number readout.
@@ -671,7 +688,12 @@ func setup(b: EngineBridge) -> void:
 	## engine getters every time the dialog is about to be shown, so a
 	## reopened dialog offers to re-Create with the settings the world on
 	## screen was actually generated with, not silently reset ones.
-	about_to_popup.connect(_sync_from_engine)
+	## Not while it is already open: a phone re-presents its open windows (`phone_window()`'s relay: a resize, a rotation, the
+	## keyboard coming up) with another `popup()`, and re-reading then threw away every box the user had just ticked, which
+	## lives only in its control until Create (2026-12-27, `_nwlook_probe.gd` leg shrink).
+	about_to_popup.connect(func() -> void:
+		if not visible:
+			_sync_from_engine())
 	## `1.0`, not `phone_scale()`: `phone_present()` applies the scale once as
 	## the window's `content_scale_factor`, and applying it again here would
 	## square it. The form is built once, so one pass is enough.
@@ -801,6 +823,9 @@ func _build(body: VBoxContainer, left: VBoxContainer) -> void:
 		var seed_label := seed_input.get_parent().get_child(0) as Control
 		if seed_label != null:
 			seed_label.custom_minimum_size.x = PHONE_SEED_LABEL_W
+		if _phone:
+			_seed_label = seed_label
+			_seed_row = seed_input.get_parent() as Control
 	_build_history(seed_parent)
 
 	## -- Extent. The dropdown is kept (three functions read
@@ -1905,7 +1930,8 @@ func _build_plates_row(parent: VBoxContainer) -> void:
 	## made this the card's widest row and pushed §6.7's card to 364 dp past its
 	## 360 dp cap (measured, `_nwprev_probe.gd` leg `v`).
 	if _phone:
-		(row.get_child(0) as Control).custom_minimum_size.x = PHONE_ROW_LABEL_W
+		_plates_label = row.get_child(0)
+		_plates_label.custom_minimum_size.x = PHONE_ROW_LABEL_W
 	_plates_minus = _plates_button(row, "-", "nw_plates_minus", -1)
 	_plates_readout = DccTheme.mono_label("—", "accent", DccTheme.FS_READOUT)
 	_plates_readout.name = "nw_plates_value"
@@ -1918,6 +1944,7 @@ func _build_plates_row(parent: VBoxContainer) -> void:
 	var indent := Control.new()
 	indent.custom_minimum_size.x = (PHONE_ROW_LABEL_W if _phone else DccWidgets.ROW_LABEL_W) + 8
 	src.add_child(indent)
+	_plates_indent = indent
 	_plates_source = DccTheme.mono_label("", "text_faint", DccTheme.FS_TINY)
 	_plates_source.name = "nw_plates_source"
 	## Wraps: "from archetype (read-only)" with the indent beside it made the right column 22 px wider than the window holds, so
@@ -2218,6 +2245,19 @@ func _fit_phone_card() -> void:
 	var dp_h := int(host.get_viewport_rect().size.y / scale)
 	var land := dp >= PHONE_LAND_MIN_DP and dp > dp_h
 	_apply_phone_landscape(land)
+	var narrow := dp < PHONE_NARROW_DP
+	if _card_pad != null:
+		for side in ["margin_left", "margin_right"]:
+			_card_pad.add_theme_constant_override(side, PHONE_NARROW_PAD if narrow else 16)
+	## Beside it the box was 40 units on a 340 phone and the longest seed needs 60.
+	if _seed_label != null and (_seed_label.get_parent() == _seed_row) == narrow:
+		_seed_label.get_parent().remove_child(_seed_label)
+		var into: Node = _seed_row.get_parent() if narrow else _seed_row
+		into.add_child(_seed_label)
+		into.move_child(_seed_label, _seed_row.get_index() if narrow else 0)
+	if _plates_label != null:
+		_plates_label.custom_minimum_size.x = 0 if narrow else PHONE_ROW_LABEL_W
+		_plates_indent.custom_minimum_size.x = _plates_label.get_combined_minimum_size().x + 8
 	_card.custom_minimum_size.x = float(
 		clampi(dp - 2 * PHONE_CARD_INSET, PHONE_CARD_MIN_W,
 			PHONE_CARD_MAX_W_LAND if land else PHONE_CARD_MAX_W))
@@ -2703,6 +2743,10 @@ func _build_derived_panel(parent: Control) -> void:
 	for key in ["Grid", "Extent", "Cell size", "Aspect"]:
 		grid.add_child(DccTheme.label(key, "text_faint", DccTheme.FS_TINY))
 		var v := DccTheme.label("—", "accent", DccTheme.FS_SMALL)
+		## Phone: a long value wraps rather than widening the card (at 320 wide it pushed the window 11 over).
+		if _phone:
+			v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(v)
 		_derived_labels[key] = v
 	parent.add_child(panel)
@@ -3039,6 +3083,10 @@ func _on_created_world(ok: bool, populate: Array) -> void:
 			ran.append(String((row as Dictionary)["pass"]))
 	if app.has_method("set_status"):
 		var msg := ("Auto-populated: %s." % ", ".join(ran)) if not ran.is_empty() else "Auto-populate ran nothing: terrain only."
+		## Not over Ruling EV's words for the rules this Create put back: since 56347c7f2 every Create ends here, and the line
+		## replaced them two frames after they appeared (2026-12-27, `_newworld_rules_probe.gd` leg L4).
+		if app.has_method("rules_restored_note") and app.rules_restored_note() != "":
+			msg += " · " + app.rules_restored_note()
 		app.set_status("hint", msg, "text")
 	auto_populate_finished.emit(rows)
 
@@ -3348,6 +3396,9 @@ func represent_capture() -> Dictionary:
 		"history": _history.duplicate(), "push_pending": _history_push_pending,
 		"more": _more_body != null and _more_body.visible,
 		"ap_master": _ap_master, "ap_on": _ap_on.duplicate(),
+		## The boxes that live only here until Create (`request()` reads the controls' own fields); the rest of the form's
+		## choices are pushed to the engine as they are made, so the new dialog reads them back.
+		"villages": _villages, "metropolis": _metropolis, "biome_k": _biome_k, "recovery": _recovery_phase,
 		"scroll": WindowRepresent.scroll_value(_rep_scroll_node()),
 	}
 
@@ -3379,6 +3430,18 @@ func represent_restore(bag: Dictionary) -> void:
 	for key in AutoPopulate.ORDER:
 		_ap_on[key] = bool((bag.get("ap_on", {}) as Dictionary).get(key, AutoPopulate.DEFAULT_ON))
 	_refresh_auto_populate()
+	_villages = bool(bag.get("villages", _villages))
+	_metropolis = bool(bag.get("metropolis", _metropolis))
+	_biome_k = bool(bag.get("biome_k", _biome_k))
+	_recovery_phase = int(bag.get("recovery", _recovery_phase))
+	if villages_check != null:
+		villages_check.set_pressed_no_signal(_villages)
+	if metropolis_check != null:
+		metropolis_check.set_pressed_no_signal(_metropolis)
+	if biome_k_check != null:
+		biome_k_check.set_pressed_no_signal(_biome_k)
+	if recovery_input != null and _recovery_phase < recovery_input.item_count:
+		recovery_input.select(_recovery_phase)
 	_refresh_dimensions()
 	_restoring = false
 	_history_push_pending = bool(bag["push_pending"])

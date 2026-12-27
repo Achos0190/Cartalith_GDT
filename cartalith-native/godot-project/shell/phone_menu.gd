@@ -2508,12 +2508,14 @@ func _switch(on: bool) -> Control:
 	knob.add_theme_stylebox_override("panel",
 		DccTheme.flat(DccTheme.c("bg") if on else DccTheme.c("text_dim"), _ps(9)))
 
+	## Ignored like the rest of the pill: a `Control` stops a touch drag by default, so a scroll that started on this
+	## 18 dp gap did not move the menu (2026-12-27, `_phonescroll_probe.gd`, MENU ▸ Window).
+	var gap := DccTheme.spacer()
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(knob)
+	line.add_child(gap)
 	if on:
-		line.add_child(DccTheme.spacer())
-		line.add_child(knob)
-	else:
-		line.add_child(knob)
-		line.add_child(DccTheme.spacer())
+		line.move_child(gap, 0)
 	return track
 
 ## One `menus.gd` submenu label is written `"Asset pack ▸"`, carrying the

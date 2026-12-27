@@ -1937,6 +1937,37 @@ func _fit_dialog(w: Window) -> void:
 	w.size = w.size.min(avail)
 	w.position = Vector2i((vp.x - w.size.x) / 2, title + (avail.y - w.size.y) / 2)
 
+## The status hint's words for the generation rules the last run put back (`EngineBridge.last_new_world_restored`), `""` when
+## it put none back. A function because Create's auto-populate line is written to the same hint two frames later and has to
+## carry it (`new_world_dialog.gd::_on_created_world`).
+func rules_restored_note() -> String:
+	var keys: PackedStringArray = bridge.last_new_world_restored
+	if keys.is_empty():
+		return ""
+	## At most three names on the one-line hint; a world from a much older build can differ in twenty (the New World notice
+	## lists them all before Create).
+	var names := PackedStringArray()
+	for i in mini(3, keys.size()):
+		names.append(bridge.rule_label(keys[i]))
+	var more := (" and %d more" % (keys.size() - 3)) if keys.size() > 3 else ""
+	return "made with the current generation rules (%s%s differed in the world open before)" % [", ".join(names), more]
+
+
+## The main window changed size with dialogs open: each is fitted again, as `_fit_dialog()` does on opening, and pulled back
+## on the screen (2026-12-27: `_nwlook_probe.gd` leg shrinkall found 41 of 69 left partly off a shrunk window, New World among
+## them, until reopened). Only the window's rect is written, so what was typed in it stays. It does not grow a shrunk dialog
+## back, and leaves the phone (its windows are the screen) and native pop-out windows alone.
+func _fit_open_dialogs() -> void:
+	if is_phone():
+		return
+	for w: Window in get_tree().root.find_children("*", "AcceptDialog", true, false):
+		if not w.visible or not w.is_embedded():
+			continue
+		_fit_dialog(w)
+		var title := Vector2i(0, 0 if w.borderless else w.get_theme_constant("title_height"))
+		var room := Vector2i(w.get_parent().get_viewport().get_visible_rect().size)
+		w.position = w.position.clamp(title, (room - w.size).max(title))
+
 ## Builds the application: calls `DccShell._ready()` first, then creates the
 ## bridge, menus, viewport, workspaces and dialogs and wires every signal between
 ## them. Order matters throughout (bridge before viewport, workspaces before
@@ -1967,6 +1998,8 @@ func _ready() -> void:
 	undo_groups.app = self
 	year_history.app = self
 	get_tree().node_added.connect(_watch_dialog)
+	## Deferred: the shell's own `_on_window_resized` lays out (and on touch re-classifies) first.
+	get_tree().root.size_changed.connect(_fit_open_dialogs, CONNECT_DEFERRED)
 	## The text fields the frame built before the hook was connected (the IME frame watch, `_draw_through_ime`).
 	for cls in ["LineEdit", "TextEdit"]:
 		for f in get_tree().root.find_children("*", cls, true, false):
@@ -3069,15 +3102,7 @@ func _wire_status() -> void:
 		## build's (New World, an import, a generate at another seed) says which, rather than
 		## leaving the only trace on the console. Empty after a failed run, which puts them back.
 		if ok and not bridge.last_new_world_restored.is_empty():
-			## At most three names on the one-line hint; a world from a much older build can differ in
-			## twenty (the New World notice lists them all before Create).
-			var keys: PackedStringArray = bridge.last_new_world_restored
-			var names := PackedStringArray()
-			for i in mini(3, keys.size()):
-				names.append(bridge.rule_label(keys[i]))
-			var more := (" and %d more" % (keys.size() - 3)) if keys.size() > 3 else ""
-			set_status("hint", "%s · made with the current generation rules (%s%s differed in the world open before)"
-				% [bridge.last_summary, ", ".join(names), more], "text_ghost")
+			set_status("hint", "%s · %s" % [bridge.last_summary, rules_restored_note()], "text_ghost")
 		## The labels/overlays adjustment stack SURVIVES a generate, as the engine's Terrain and
 		## Water stacks do (they reset only on a project open or close, `load_save` /
 		## `close_world`). It was cleared here until 2026-10-12 (ET-C4), which made the three
