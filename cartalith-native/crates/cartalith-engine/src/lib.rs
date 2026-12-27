@@ -734,7 +734,7 @@ pub struct VolcanismParams {
     /// Acts in the causal order (`causal_tail`) on a world with a volcano table (`geology_model`); inert elsewhere, on the reference's
     /// cone, which has no kind, and without `tect.orogen_relief`, whose hard top cuts summits off for good.
     ///
-    /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (ruling pending the owner), saved ones included at their
+    /// **`false` here** (the goldens' baseline), **`true` in every world of the app** (owner Ruling LC item 60), saved ones included at their
     /// next regenerate (`params::R15_FIXES`, `DECISIONS.md` §7p). Hidden (`params::NOT_OFFERED`). Temporary (Ruling LE).
     pub young_after_ice: bool,
 }

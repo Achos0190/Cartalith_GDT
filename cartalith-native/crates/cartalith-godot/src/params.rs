@@ -551,7 +551,7 @@ pub fn defaults() -> WorldParams {
     // cross a planet's seam (`VolcanismParams::age_weathering`). Off in `WorldParams::defaults`; a fix, so on for saved worlds too
     // (`R15_FIXES`). Not a user control (`NOT_OFFERED`).
     p.volc.age_weathering = true;
-    // R1.5 C-7 (owner Ruling LC items 11 and 35; its own ruling pending the owner): a scoria cone, stratocone or shield under 10 000 years old is laid
+    // R1.5 C-7 (owner Ruling LC items 11, 35 and 60): a scoria cone, stratocone or shield under 10 000 years old is laid
     // on what the rivers and the ice left (`VolcanismParams::young_after_ice`). A fix, as above.
     p.volc.young_after_ice = true;
     // Owner Ruling EU item 1 (2026-11-12, `LARGE_ITEM_RULINGS.md`): the road

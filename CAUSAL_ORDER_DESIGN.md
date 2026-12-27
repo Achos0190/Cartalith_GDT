@@ -313,7 +313,7 @@ counts.
 
 - **Nature.** A cone that erupted after the ice left sits **on** the glaciated, river-cut ground: it fills a
   valley floor, it is not cut by the valley, and the river bends round it.
-- **As built (C-7; on in the app since 2026-12-27, ruling pending the owner).** Every volcano is still planned and stamped at S8, so the sea level, the ceiling, the land mask and
+- **As built (C-7; on in the app since 2026-12-27, Ruling LC item 60).** Every volcano is still planned and stamped at S8, so the sea level, the ceiling, the land mask and
   the rock column are those of the land with all of them on it: that is the planning copy of duties 1 to 4. **The ground without the young ones is not that land with them taken off again**, as first built: the ceiling
   squeezes all summits to nearly one height and cannot be undone. K9 keeps the land before the ceiling, K10 takes the young cones off there and leads the rest through the same ceiling, levelling and old kinds,
   K7 bares that ground after the rock column is made, and K8 lays the cones down after the ice (`cartalith_terrain::young_cones`). A cone raises the ground under it by its own thickness and by nothing more:

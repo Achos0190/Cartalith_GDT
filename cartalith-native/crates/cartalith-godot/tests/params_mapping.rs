@@ -1866,7 +1866,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.collapse_below_sea = false; // R1.5 C-9, Ruling LC item 51 (SW-2)
     neutral.civ.rock_column = false; // R1.5 C-8, Ruling LC item 7 (SW-2)
     neutral.relief_reads_rock = false; // R1.5 C-4, Ruling LC items 7, 57 and 58 (2026-12-26)
-    neutral.volc.young_after_ice = false; // R1.5 C-7, Ruling LC items 11 and 35, its own ruling pending the owner (2026-12-27)
+    neutral.volc.young_after_ice = false; // R1.5 C-7, Ruling LC items 11, 35 and 60 (2026-12-27)
     neutral.passes.glacial_ela = false; // Ruling IQ item 1 (2026-12-01)
     neutral.geology_karst = false; // Ruling IU item 1 (2026-12-05)
     neutral.geology_carve = false; // Ruling IU item 1 (2026-12-05)
