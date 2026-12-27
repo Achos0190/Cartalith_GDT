@@ -310,6 +310,16 @@ A 200 km view at 76 m needs the tiles under it at L4 and one chain of ancestors,
 | Done once, kept | `AtlasStore` with `evict_to` (coldest, then deepest first); the key holds `field_digest` (`bake_bridge.rs`) | nothing reads the store at draw time (R7, open); no rules version (`generation_rules_version` is in no Rust file) |
 | Budget per device | `budget_for_tier` | deepest real level per device |
 
+**When one level hands over to the next** (added by the coordinator after the owner's question of 2026-12-27; a proposal, `[inferred]`).
+Section 1's rule, "the first level at least as fine as the screen", switches when a cell is 1 screen pixel wide. The next level then has 16
+cells under every pixel, about 130 tiles of 512 for a 1 920-pixel view. Proposed instead: the tiles of the next level are made from 1.5 pixels
+a cell, and the picture fades from 1.5 to 2 pixels a cell as the zoom moves, not on a clock. That is a quarter of the tiles at the switch.
+On a 1 920-pixel view of a planet the fade then runs over these view widths: 19.6 to 4.9 km cells 25 000 to 18 800 km; to 1.2 km 6 300 to
+4 700 km; to 306 m 1 570 to 1 170 km; to 76 m 390 to 290 km. A 200 km view is always wholly at 76 m. A level that is not ready keeps its
+parent on screen and fades in when all its tiles in view are there. The viewer already has such a zoom-driven fade for its picture tiles
+(`viewport_host.gd`, `_refresh_lod_blend`; `lod_tile.gdshader`, `morph`). WS-M1 adds one look at it: pairs of frames at 1.5, 1.75 and 2 pixels
+a cell, for a river that shows twice in the fade and for blur.
+
 ### 6.4 Speed-ups
 
 | Speed-up | Expected gain `[inferred]` unless cited | Result | Risk |
