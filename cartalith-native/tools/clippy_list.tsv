@@ -107,9 +107,9 @@
 2	clippy::too_many_arguments	this function has too many arguments (10/7)
 30	clippy::too_many_arguments	this function has too many arguments (8/7)
 10	clippy::too_many_arguments	this function has too many arguments (9/7)
-129	clippy::type_complexity	very complex type used. Consider factoring parts into `type` definitions
+128	clippy::type_complexity	very complex type used. Consider factoring parts into `type` definitions
 16	clippy::unnecessary_cast	casting to the same type is unnecessary (`f64` -> `f64`)
-5	clippy::unnecessary_cast	casting to the same type is unnecessary (`i32` -> `i32`)
+1	clippy::unnecessary_cast	casting to the same type is unnecessary (`i32` -> `i32`)
 9	clippy::unnecessary_cast	casting to the same type is unnecessary (`usize` -> `usize`)
 1	clippy::unnecessary_lazy_evaluations	unnecessary closure used to substitute value for `Option::None`
 5	clippy::unnecessary_lazy_evaluations	unnecessary closure used with `bool::then`
