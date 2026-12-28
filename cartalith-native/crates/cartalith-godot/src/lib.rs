@@ -112,6 +112,8 @@ mod rock_column_tests;
 mod crater_keep_out_tests;
 #[cfg(test)]
 mod volcano_wire_tests;
+#[cfg(test)]
+mod seam_wiring_civ_tests;
 mod campaign_bridge;
 mod civ_military_bridge;
 mod civ_roster_bridge;
@@ -16213,20 +16215,26 @@ impl WorldGen {
     /// doc comment for how a province id maps back to a cell), `faction`
     /// (int, `1..=6`), `name` (String), `capital_settlement_index` (int,
     /// index into `get_settlements()`'s own array -- the seed settlement
-    /// this province was subdivided from). Empty under the same conditions
-    /// as `get_settlements()`/`get_roads()`.
+    /// this province was subdivided from). **That key is absent when the seat
+    /// was deleted** since the provinces were built: read it with a default no
+    /// index can be. The stored number is never handed on as it stands
+    /// ([`regen_keep::seat_now`]). Empty under the same conditions as
+    /// `get_settlements()`/`get_roads()`.
     #[func]
     fn get_provinces(&self) -> Array<VarDictionary> {
         let Some(civ) = self.civ.as_ref() else { return Array::new() };
         civ.province_list
             .iter()
             .map(|p| {
-                dict! {
+                let mut d = dict! {
                     "id" => p.id,
                     "faction" => p.faction,
                     "name" => p.name.as_str(),
-                    "capital_settlement_index" => p.capital_settlement_index as i64,
+                };
+                if let Some(i) = regen_keep::seat_now(&civ.settlements, &civ.places.seat_order, p) {
+                    d.set("capital_settlement_index", i as i64);
                 }
+                d
             })
             .collect()
     }

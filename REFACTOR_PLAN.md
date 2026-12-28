@@ -125,6 +125,11 @@ given, it is R0's and will drift. Counts state the command that produced them.
   parked: its seam and ocean rule (OG-11c, Ruling LC item 18).
 - A Rust GUI.
 - Work on the globe (Ruling LD) and spherical plates (Ruling IV): designed with world-scale terrain, after the refactor closes.
+- Zoom tiles (Ruling LF), also after it. **But read `cartalith-native/docs/evidence/world-scale-preanalysis-2026-12-27/README.md`, its part on R2 and R3,
+  before the brief of X1, T3-c, T5, R3-1, R3-2 or R3-3 is written.** Above all: X1 must not delete the tile kernels that have no
+  shipping caller (`tile_erode`, `tile_flow`, `stream_power_kernel_pinned_refreshed`, `stream_power_kernel_rock_refreshed`,
+  `tile_channel_thresh`, `cartalith_engine::elevation`, `zr0_refine.rs`). The new step it proposes, splitting
+  `generate_terrain_inner` into a head and a tail, is T2-f in §3.5 (owner, 2026-12-27).
 - Device timing, until the owner says (Ruling LC item 6).
 
 ---
@@ -508,7 +513,7 @@ there is the off branch. `geology_model` goes with them (see the RR-5 row).
 P-1 to P-3 and RR-1 to RR-3 move nothing. RR-4 changes only tests and records. RR-5 removes code but no app world may move. Each rolls back by
 revert.
 
-### 3.5 R2: structural families (29 rows, 3 of them withdrawn)
+### 3.5 R2: structural families (30 rows, 3 of them withdrawn)
 
 Every R2 step is identity. R2's gate is the RR record. Every R2 step moves nothing and rolls back by revert.
 
@@ -521,7 +526,7 @@ Documentation, builds by recipe and read-only counts stay on Sonnet.
 **Models, changed 2026-12-23** (owner, in chat: "no need to fire up opus for simple tasks"; not a ruling). The Model column reads builder / verifier. A step that only moves code and is proved by P-1's script has a **Sonnet builder**: T2-a, T2-c, T2-d, T3-a, T3-b, T3-c and T3-d (and T1, T7, T9, T3-f, which already had one). P-1, T4, T5-a to T5-e, T5-2 and every step that is not a pure move have an **Opus builder**: T2-b, T3-0, H1, T6, and X1, M1 and S1, which merge duplicates or delete code and are not moves. **Only builders were changed; verifiers stand as written** (T2-c, T2-d and T3-b to T3-d keep an Opus verifier although their proof is the script; the owner may lower them). Borderline, left as moves: T9 (test files between crates) and T3-f (`#[path]` includes). A step that fails its gate twice still goes to Opus xhigh.
 
 **Order** (PREP §3 as PREP-F corrects it; the table is not in this order): T7-a; T1 with T1-b, then T9, one lane, because both
-edit `layering.rs`; S1-a1. X1, T3-0, T2-b. H1, T2-a. T3-a. T2-c, then T2-d; beside them T3-b, then T3-c. T3-d after T2-d, then
+edit `layering.rs`; S1-a1. X1, T3-0, T2-b, T2-f. H1, T2-a. T3-a. T2-c, then T2-d; beside them T3-b, then T3-c. T3-d after T2-d, then
 T3-f. S1-a2. FR-2. T5-a, T5-b, T5-c, T5-e, T5-d, **then T4**. T6. M1 (its asset sites after T5-e, the others any time after
 T2-c). T5-2 last, as a step of its own.
 
@@ -533,6 +538,7 @@ T2-c). T5-2 last, as a step of its own.
 | T7 | **T7-a**, two commits: the whole `mod tests` to `src/tests.rs`, so that no test changes its name; then the journey planner (`jp_fatigue` to `jp_auto_stage_picks`) to `src/journey.rs`. About 20 000 of 31 875 lines. No further split unless a block is closed. The move mends the doc comments that name `cartalith-civ/src/lib.rs`. Merged only when no open branch has edits in that file. D-9 binds it | `cartalith-civ/src/lib.rs` | Sonnet high / Sonnet high | GT-bench civ; GT-base |
 | T2-a | Water wrapper: `sea_live_bridge::water_bodies_at` with `water_bodies_floored_balanced` to `cartalith_civ::water`. Identity (L-01). L-05, L-06 and L-07 are OG-11a and are never folded in here After FX-10e | §4.2 | Sonnet high / Opus high | GT-world |
 | T2-b | `gen_watch` hook (D-7, §4.2) | `compute_civilisation`'s 14 marks | Opus high / Opus high | a desktop test with a capturing `log` logger: `record.module_path() == Some("cartalith_godot::gen_watch")`, target `cartalith-gen`, the 14 marks in order |
+| T2-f | **New (owner, 2026-12-27, Ruling LF item 6).** Split `generate_terrain_inner` into a head (S1 to S18) and the tail, so that a zoom tile can later get its hand-down record by running the head again, with no change to the save. The head returns what S6, S12, S14 and K10 take by value today (`belt_env`, `belt_weight`, `cover`, `land_curve`, `caldera_floors`, and `held_curve` once the sea depth is in). A flag keeps them; with it off, as every caller has it now, each is dropped where it is dropped today, so peak memory stays the same. Read the stage list again first: the volcano and sea depth switch-on changes S6b. `cartalith-native/docs/evidence/world-scale-preanalysis-2026-12-27/README.md` §4, R-3 | `cartalith_engine::generate_terrain_inner`, `stages/`, `tails.rs` | Opus xhigh / Opus high | GT-world; `stage_graph.rs` unchanged; peak memory and GT-time equal; one test that a head run with the flag on gives the same fields as the world's own run |
 | T2-c | `CivData`: widen visibility in place (identity commit), then move it with its **four** impl blocks (the fourth is in `urban_bridge.rs`), `KeptCiv`, `CivRebuild`, `CivRebuilt`, `SettlementExplanation`, `civ_roster_bridge`, `custom_religion_name` and `faction_rgb_default`, **and the civ half of `regen_keep.rs`** (`PlaceRecord` is a field type of `CivData`). The one Godot-typed line of the block in `lib.rs` is cut out first | §4.2 | Sonnet high / Opus high | GT-world (`CivData` fields by four routes) |
 | T2-d | The civ driver and its Godot-free helpers, and the Godot-free part of `civ_military_bridge`; D-9 binds it Without the seven functions that take `CivTools` (`civ_rebase_territory_paint`, `civ_commit_territory_paint`, `civ_reset_territory_paint`, `civ_clear_places_state`, `civ_year_loaded`, `civ_polity_move_plan`, `civ_polity_move_apply`): T5-b. With `GARRISON_EXPOSURE_SCALE_MIN` and `_MAX` | §4.1 `lib.rs` sub-table | Sonnet high / Opus high | GT-bench civ; GT-base |
 | T2-e | **Withdrawn (owner, Ruling LC item 50).** The civ harnesses stay in `cartalith-godot` and call the moved code; `GODOT_FREE_CEILING` exempts them by name | — | — | — |
@@ -594,10 +600,10 @@ and twelve whose type is in a glue file. Where §4 says that a method or "sessio
   - block C: 24;
   - block D: 33 (OG-2 and OG-3 counted separately; FX-10e new in pass 9, SW-3 new in pass 10).
 - RR: 8 steps (P-1, P-2 and P-3 new in pass 9).
-- R2: 29 rows, 26 steps (T5-2 new; T2-e, T3-e and T5-f withdrawn; FR-2 included).
+- R2: 30 rows, 27 steps (T2-f added 2026-12-27; T5-2 new; T2-e, T3-e and T5-f withdrawn; FR-2 included).
 - R3: 3 steps.
 - R4: 4 steps (FR-3 included).
-- **Total 141 rows, 137 to do or done** (FX-05, T2-e, T3-e and T5-f withdrawn). **The rule:** a step is a table row in §3.1 to §3.7 that is not an
+- **Total 142 rows, 138 to do or done** (FX-05, T2-e, T3-e and T5-f withdrawn). **The rule:** a step is a table row in §3.1 to §3.7 that is not an
   owner-gate row (OG-2, OG-3, "OG-3 answer") and not withdrawn. Whether each is done is in `STATUS.md`, not here; the count of
   merged, built and open steps is in `STATUS.md`'s refactor entry, counted with this rule.
 

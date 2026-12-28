@@ -3694,12 +3694,15 @@ fn civ_from_project(data: &cartalith_io::ProjectData, n: usize, warnings: &mut V
         .parse(SLOT_PROVINCES)
         .and_then(|r| r.ok())
         .unwrap_or_default();
+    // FX-08a: saved between a deletion and the next recompute, the seats count in `seat_order`, which is longer than the
+    // list; bounded by the list, the province seated on the last town would be dropped here.
+    let seats_count = if places.seat_order.is_empty() { settlements.len() } else { places.seat_order.len() };
     let province_list: Vec<cartalith_civ::Province> = provinces_doc
         .provinces
         .iter()
         // §9.4: an index that points nowhere costs the province, not the
         // project.
-        .filter(|p| p.capital_settlement_index < settlements.len())
+        .filter(|p| p.capital_settlement_index < seats_count)
         .map(|p| cartalith_civ::Province {
             id: p.id,
             faction: p.faction,
@@ -6710,6 +6713,22 @@ mod tests {
             .expect("read_project should succeed");
         assert!(data.warnings.is_empty(), "{:?}", data.warnings);
         civ_from_project(&data, n, &mut Vec::new()).expect("a civ layer that was written must come back")
+    }
+
+    /// Protects: a save made between a deletion and the next recompute keeps the province seated on the last town. Its
+    /// stored number counts in the longer list from before the deletion, so bounded by the live list it was dropped.
+    /// MUTATION: `seats_count` as `settlements.len()`.
+    #[test]
+    fn a_province_of_the_last_town_is_not_lost_by_a_save_after_a_deletion() {
+        let mut civ = sample_civ();
+        civ.province_list[0].capital_settlement_index = 1;
+        civ.places.before_delete(&civ.settlements);
+        civ.settlements.remove(0);
+        civ.trade_balances.remove(0);
+        civ.ways.clear();
+        let back = round_trip(&civ, 4, 3);
+        let seats: Vec<Option<u64>> = back.province_list.iter().map(|p| crate::regen_keep::seat_now(&back.settlements, &back.places.seat_order, p).map(|i| back.settlements[i].tid)).collect();
+        assert_eq!(seats, [Some(8)]);
     }
 
     /// [`round_trip`] with a chosen `civ.garrison_exposure_scale`, returning

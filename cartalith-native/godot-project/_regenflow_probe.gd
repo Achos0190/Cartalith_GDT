@@ -28,6 +28,8 @@ extends Node
 ##   begun     a road, a conflict and a journey that are begun and not finished: kept by Generate, turned with the map
 ##   words     what the assistant says about a rebuild
 ##   old       an older project says what it cannot know; a save without a usable height shows the engine's reason
+##   told      three FX-08b rules no other leg held: a picked stop takes its town's new row, a begun conflict stays on the
+##             world it was clicked on, and the Generate lock is told after a project opens
 ##
 ##   Godot --path <project copy> _regenflow_probe.tscn -- --vp 1600x900 --out <dir> --fixtures <crates dir> [--legs a,b]
 ##         [--damaged <file>] [--force-touch] [--density D] [--shots-only]
@@ -40,7 +42,7 @@ const Finger := preload("res://_finger_helper.gd")
 const Cards := preload("res://shell/regenerate_cards.gd")
 const SEED := 24601
 const KM := 800.0
-const LEGS := ["same", "ask", "waiting", "beside", "marks", "turned", "form", "small", "threed", "planner", "rest", "picture", "making", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old"]
+const LEGS := ["same", "ask", "waiting", "beside", "marks", "turned", "form", "small", "threed", "planner", "rest", "picture", "making", "fail", "center", "other", "unsaid", "shape", "begun", "words", "old", "told"]
 
 var app: Node
 var bridge: EngineBridge
@@ -1328,6 +1330,50 @@ func begun() -> void:
 		_check("%s: a project opens after the turn" % tool, await app.open_project_busy(_out.path_join("begun_other.ctl")))
 		await _idle()
 		_check("%s: and it keeps none of the stops picked before the turn" % tool, app.journey_planner_view.picked_stop_count() == 0, app.journey_planner_view.picked_stop_count())
+
+## The checker's "Other mutants" (`docs/evidence/refactor-r1.5-fx08b-fix-verify-2026-12-22`): three rules the app keeps
+## that every earlier leg passed without.
+func told() -> void:
+	var civ = app._civ_workspace()
+	# A picked stop holds its town's row in the list; a run that keeps the user's work must give it the new one.
+	await _new_world({"world": true}, 128)
+	await _pick_stop(3)
+	var picked := _stop()
+	bridge.civ_delete_settlement(0)
+	await _press(await _generate_button(), "Generate world")
+	if _card("Regenerate this world?") != null:
+		await _press(_button(_card("Regenerate this world?"), "Regenerate"), "Regenerate")
+	await _idle()
+	var row := bridge.settlements().find_custom(func(t): return t["name"] == picked[0])
+	_check("premise: the picked town has another row now", row >= 0 and row != 3, [picked, row])
+	_check("the stop names its town in the new list", _stop().size() == 4 and _stop()[3] == picked[0], [picked, _stop()])
+	app.right_dock_ctrl.close_waiting_list()
+	# Points clicked on a world are that world's. A turn of the same world, never regenerated, keeps them.
+	await _new_world({"world": true}, 128)
+	app.arm_tool("conflict")
+	await _frames()
+	civ._conflict_click(60.0, 40.0)
+	civ._conflict_click(70.0, 44.0)
+	await _frames(2)
+	_check("premise: a conflict is begun on a new world", civ._conflict_points.size() == 2)
+	var seen := [0]
+	bridge.world_turned.connect(func(o): seen[0] = o, CONNECT_ONE_SHOT)
+	app._do_center_landmasses()
+	await _idle()
+	await _press(_button(_card("The map is centered"), "Later"), "Later")
+	_check("premise: the map turned", seen[0] != 0)
+	_check("the conflict begun on it is still there", civ._conflict_points.size() == 2, civ._conflict_points)
+	app.arm_tool("inspect")
+	# The form takes an opened world's seed and size after `world_loaded`; the lock is read again only if it says so.
+	await _new_world()
+	await _everything()
+	_save("told")
+	await _new_world({}, 100)
+	await _generate_button()
+	_check("a sculpted project opens", await app.open_project_busy(_out.path_join("told.ctl")))
+	await _idle()
+	_check("it is not locked against itself", not bridge.generate_locked())
+	_check("and its Generate button was told", not ww._gen_btn.disabled)
 
 ## Checker's fault F4: the assistant said that hand edits are asked about and dropped.
 func words() -> void:

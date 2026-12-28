@@ -5,6 +5,11 @@ region looks right. It consolidates the findings, what was built, what was measu
 and design direction, the costs, and the next steps. It **defines and explains; it does not track** -- status is
 `cartalith-native/docs/STATUS.md`'s, and the backlog rows are in `OUTSTANDING_WORK.md` under queue item 7.
 
+**Read first: `cartalith-native/docs/evidence/world-scale-preanalysis-2026-12-27/README.md`** (2026-12-27).
+It checks §14 to §16 against the causal generation order, replaces §15.4's stage table, and holds the first test's brief.
+The owner's goal and answers are Ruling LF. Everything here that sizes a whole 16k or 32k grid is history: §5 direction
+item 1, §6's 16k and 32k rows, §7, §11 items 1, 2 and 4, §11a, and §14.1's "4k-8k".
+
 **Since 2026-12-05 (Ruling IS) the working design is §14, reviewed in §15.** Sections 1-13 stay as the record of how
 the plan got there; where §14 and an earlier section disagree, §14 wins.
 

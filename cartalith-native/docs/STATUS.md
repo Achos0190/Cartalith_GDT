@@ -1315,6 +1315,7 @@ On branch `claude/codebase-refactor`, from main `926d06b9`; not on `main`. The l
 - **Regenerate keeps the user's own work** (`regenerate_sized`, `regen_keep.rs`): places, borders, roads, labels, icons, notes, journeys, names. What finds no room waits in a list
   **beside the map** (tab WAITING, `right_dock.gd::open_waiting_list`; the lower sheet on a phone), and a row shows its place on the map. What cannot be kept is named before the run.
   "Center landmasses" turns every mark and the forced lakes at once.
+- **After a settlement is deleted, a province names its own seat, or none, until the recompute** (2026-12-27): every bridge that read `Province::capital_settlement_index` goes through `regen_keep::seat_now`, and a save made in that window keeps every province. The same lane closed holes in the test net; `carve_fjords` on a planet is still held by nothing (`refactor-r1.5-test-holes-2026-12-27/README.md`).
 - **A save with damaged heights, temperature or rainfall opens repaired** and says how many cells (`cartalith_io::repair`; `SAVEFILE_COMPAT.md` §6.4b).
 - **Closing:** the app no longer crashes while it closes (Windows; `on_stage_init` pins the library), and the title bar's x always gets an answer, over any dialog and during a run
   (`shell/modal_gate.gd`, `app.gd::_ask_exit_while_busy`). The x of a popped-out window whose own question is open is that question's Cancel (`popout_close.rs`, Windows). Pictures imported just

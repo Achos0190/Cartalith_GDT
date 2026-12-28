@@ -739,6 +739,33 @@ fn indexed(settlements: &[NamedSettlement], order: &[u64]) -> Option<Vec<NamedSe
     })
 }
 
+/// Where province `p`'s seat stands in `settlements` now, or `None` when the seat was deleted.
+///
+/// Why: deleting a settlement shifts every later index down and builds no province again, so until the next recompute
+/// `p.capital_settlement_index` counts in the list from before the deletion ([`PlaceRecord::seat_order`], `seat_order`
+/// here). Every reader that wants the town, not the stored number, asks this.
+///
+/// Never answer with another town: a deleted seat is `None`, and so is an index past the list it counts in.
+pub(crate) fn seat_now(settlements: &[NamedSettlement], seat_order: &[u64], p: &cartalith_civ::Province) -> Option<usize> {
+    let i = p.capital_settlement_index;
+    if seat_order.is_empty() {
+        return (i < settlements.len()).then_some(i);
+    }
+    let tid = *seat_order.get(i)?;
+    settlements.iter().position(|s| s.tid == tid)
+}
+
+/// `c`'s provinces as their seats stand now ([`seat_now`]): the rows with the index moved into the live list, and without
+/// the ones whose seat was deleted. For a reader that takes the whole list, as the region labels do. Never stored: the
+/// stored rows keep counting in `seat_order` until the next recompute.
+pub(crate) fn seated_provinces(c: &CivData) -> Vec<cartalith_civ::Province> {
+    let row = |p: &cartalith_civ::Province| {
+        let i = seat_now(&c.settlements, &c.places.seat_order, p)?;
+        Some(cartalith_civ::Province { capital_settlement_index: i, ..p.clone() })
+    };
+    c.province_list.iter().filter_map(row).collect()
+}
+
 /// The ids of `c`'s roads by what they join, right also after a settlement was deleted ([`PlaceRecord::road_order`]).
 pub(crate) fn road_ids(c: &CivData) -> HashMap<WayIdentity, u64> {
     let list = indexed(&c.settlements, &c.places.road_order);
