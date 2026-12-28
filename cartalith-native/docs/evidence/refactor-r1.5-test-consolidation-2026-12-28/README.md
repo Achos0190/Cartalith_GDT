@@ -36,7 +36,7 @@ other branches change, and most of the rest check different rules with similar w
   `site::tests::golden_data_is_not_vacuous` compares `x.min(y)` with `x.min(y)` (`cartalith-urban/src/site/tests.rs`).
 - **Gates called by their own name:** `coast_detail`, `resave_gate`, `switch_dump`, `regen_keep_gate`, `no_platform_maths`, `layering`, `stage_graph`,
   `stage_reference`, the digests, `damaged_saves`, `library_pin_condition`, `gui_text_words`, `planner_audit_*`, `thread_pool_setter_*` (the last need a process of their own).
-- **The files of `r1.5-volcano-groups`** (section 6 lists what a second round would do there).
+- **The files of `r1.5-volcano-groups`** in round one; round two took them (section 8).
 
 ## 4. What was done
 
@@ -82,15 +82,11 @@ same tests go red each time. A seventh, `p.hypsometry_il &&` dropped before Ruli
 
 ## 6. What waits
 
-- **For `r1.5-volcano-groups`** (its files are in `off_limits.txt`): `volcano_appearance.rs` into `render_it` (61 second runs, a program of 33 s compile
-  and link, two includes); `rules_it` into `engine_it` (one program); the near twins in `cartalith-civ/src/lib.rs` (at most 33 tests), `cartalith-godot/src/lib.rs`
-  and `cartalith-gpu/src/lib.rs` (6 each), `label_bridge.rs` (5), `project_bridge.rs` (4) and seven more files (10): **63 at most, by the census; about
-  a third of the pairs read so far were one rule.** Four comments still name old paths there (`cartalith-civ/src/lib.rs`, `cartalith-engine/src/lib.rs`).
-- **For the file split (T1, T3, T4, T5):** the second runs that are left (124 without `volcano_appearance`'s). `cartalith-godot` is a `cdylib` only, so an integration test
+- **For the file split (T1, T3, T4, T5):** the second runs that are left, about 124. `cartalith-godot` is a `cdylib` only, so an integration test
   cannot use it as a crate; the modules must move to a library first.
 - **For RR-4:** 126 near twins among the goldens and `params_mapping.rs`'s table (section 3).
 
-## 7. After
+## 7. After round one
 
 `a0f126b0d`, with `claude/codebase-refactor` as of `0d1ac39ba` merged in. Clean build and one full run, as in section 1 (`programs_after.tsv`, `build_after.tsv`).
 
@@ -111,3 +107,29 @@ the 174 small tests saves no time that can be measured; it saves reading.
 
 The gate harnesses run under their own names: `coast_detail`, `resave_gate`, `switch_dump`, `regen_keep_gate`, `damaged_saves`, `params_mapping`, `volcano_appearance`,
 `no_platform_maths`, `layering`, `stage_graph`, `stage_reference`, `multi_gpu`, and the digests `world_digest` and `info_tile_digest` in the `cartalith-godot` lib.
+
+## 8. Round two
+
+On `r1.5-volcano-groups` as of `fd91b2c98`, merged in, so the files of `off_limits.txt` were free.
+
+| | What | Count |
+|---|---|---|
+| merge | every test the switch-on changed or added stands here with its new body (`tools/names2.py`: names and bodies by script, 152 of them) | none missing, none different |
+| f, a | `volcano_appearance.rs` is a module of `render_it` (its 61 second runs go), the files of `rules_it` are modules of `engine_it` | 2 programs, 2 `#[path]` includes (20 to 18) |
+| b | near twins that are one rule: 18 groups in `cartalith-civ`, 5 in `cartalith-godot`, 2 in `cartalith-gpu` | 73 tests to 25 |
+
+Source: 8 012 tests on `fd91b2c98`, 7 893 after the merge, **7 845** now. The rest of the near twins in those files were read and are different rules
+(`assign_territory`, `place_resource_context`, `pick_species`, the lake fallback of `build_water_bodies`, the tile and band refusals of `export_session`, the
+drainage flag of `project_bridge`, `thin_mask`), or goldens (RR-4).
+
+**Mutants:** 72, runs 21 to 26 of `mutants_old.tsv` and `mutants_new.tsv`. Every one of the 73 old tests went red under at least one; the merged tests
+caught all 72. Two merged tests are stronger than what they replace:
+- `trade_balance_...`: the old "missing key" test gave the key as 0.0 and so never left it out. A row does now (mutant 27, new side only).
+- `gpu_warp_matches_cpu_reference_plain_and_wrapped`: the tiling check compared column 0 with column 512 of a grid 512 wide, behind an `if` that was never
+  true. The wrapped case is 520 wide now. `tools/tile_mut.py` moves the period in the shader and in its twin alike: only that check goes red (`tile_mut.txt`).
+
+**One world per run, `engine_it`:** 798 worlds are made, 710 of them different; the repeats cost 21 of 248 s and half of them are determinism
+tests. Nothing more to share there.
+
+**Run so far:** each merged test before its commit, all of `engine_it` (132 passed, 4 ignored) after the move, and `layering` (13). **Not yet:** the full suite,
+the ledger of this round (`ledger.tsv` and the `after` files are round one's; `round2_plan.tsv` has the new names) and the gates. They follow once, after the crater-lake mend.

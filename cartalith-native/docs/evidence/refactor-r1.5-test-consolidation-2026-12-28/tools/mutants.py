@@ -238,11 +238,123 @@ r='tile_bounds_none_without_a_world_or_outside_the_level_grid'
 m(11,'godot','lod_bridge.rs','if gw < 2 || gh < 2 || !(0..=MAX_LEVEL).contains(&z) || col < 0 || row < 0 {\n        return None;\n    }\n    let n = pyramid_dims(z).cols;','if !(0..=MAX_LEVEL).contains(&z) || col < 0 || row < 0 {\n        return None;\n    }\n    let n = pyramid_dims(z).cols;',r)
 m(12,'godot','lod_bridge.rs','    if col as u32 >= n || row as u32 >= n {\n        return None;\n    }\n    Some(pyramid_tile_bounds(','    if col as u32 >= n || row as u32 > n {\n        return None;\n    }\n    Some(pyramid_tile_bounds(',r)
 
+# ---- round two (runs from 21; '++' runs only these)
+r='trade_balance_exports_a_surplus_and_imports_a_consumed_shortage'
+m(21,'civ','lib.rs','            if mine > 0.05 {\n                out.exports.push(k);','            if mine > 0.02 {\n                out.exports.push(k);',r)
+m(22,'civ','lib.rs','if ratio > 1.35 && mine > 0.02 {','if ratio > 1.35 {',r)
+m(23,'civ','lib.rs','if ratio > 1.35 && mine > 0.02 {','if ratio > 2.5 && mine > 0.02 {',r)
+m(24,'civ','lib.rs','ratio < 0.65 && CIV_CONSUMED_RESOURCES.contains(&k)','ratio < 0.65',r)
+m(25,'civ','lib.rs','ratio < 0.65 && CIV_CONSUMED_RESOURCES.contains(&k)','ratio > 0.0 && ratio < 0.65 && CIV_CONSUMED_RESOURCES.contains(&k)',r)
+m(27,'civ','lib.rs','        let mine = *mean.get(k).unwrap_or(&0.0);\n        let world','        let Some(&mine) = mean.get(k) else { continue };\n        let world',r)   # the old test only named this case
+r='culture_terrain_fit_gives_no_verdict_without_a_terrain_key'
+m(21,'civ','lib.rs','.find(|&&(c, _)| c == culture_key)?','.find(|&&(c, _)| c == culture_key).unwrap_or(&CIV_CULTURE_TERRAIN_KEY[0])',r)
+r='culture_terrain_fit_judges_the_share_against_the_world_mean'
+m(22,'civ','lib.rs','let verdict = if ratio >= 1.15 {','let verdict = if ratio >= 2.5 {',r)
+m(23,'civ','lib.rs','} else if ratio <= 0.85 {','} else if ratio <= 0.05 {',r)
+m(24,'civ','lib.rs','let verdict = if ratio >= 1.15 {','let verdict = if ratio >= 0.9 {',r)
+m(25,'civ','lib.rs','    } else if value > 0.0 {\n        2.0\n    } else {\n        1.0','    } else if value > 0.0 {\n        1.0\n    } else {\n        2.0',r)
+r='catchment_radius_cells_rounds_and_is_at_least_one'
+m(21,'civ','lib.rs','raw.round().max(1.0) as usize','raw.round() as usize',r)
+m(22,'civ','lib.rs','raw.round().max(1.0) as usize','raw.floor().max(1.0) as usize',r)
+r='build_lithology_tests_crust_then_volcanism_then_basement'
+m(21,'civ','lib.rs','*o = 1; // oceanic crust -> basalt','*o = 2; // oceanic crust -> basalt',r)
+m(22,'civ','lib.rs','let volc_th = 0.35;','let volc_th = 0.95;',r)
+r='build_water_bodies_every_component_on_the_boundary_is_ocean'
+m(22,'civ','lib.rs','    if world {\n        // Ruling T (2026-09-21)','    if true {\n        // Ruling T (2026-09-21)',r)
+m(24,'civ','lib.rs','out[i] = if is_ocean_comp[lab[i] as usize] { 1 } else { 2 };','out[i] = if is_ocean_comp[lab[i] as usize] { 2 } else { 1 };',r)
+r='build_water_bodies_a_wrapped_map_goes_by_size_and_a_bounded_one_by_its_edge'
+m(23,'civ','lib.rs','    if world {\n        // Ruling T (2026-09-21)','    if false {\n        // Ruling T (2026-09-21)',r)
+m(26,'civ','lib.rs','    if world {\n        // Ruling T (2026-09-21)','    if true {\n        // Ruling T (2026-09-21)',r)
+r='apply_force_lake_floods_exactly_the_masked_cells'
+m(21,'civ','lib.rs','        if f != 0 {\n            *c = 2;','        if f != 0 && *c != 1 {\n            *c = 2;',r)
+m(22,'civ','lib.rs','        if f != 0 {\n            *c = 2;','        {\n            let _ = f;\n            *c = 2;',r)
+r='classify_biome_reads_the_temperature_band_then_its_moisture_thresholds'
+m(21,'civ','lib.rs','    if t < -7.0 {\n        return BIOME_ICE;','    if t < -12.0 {\n        return BIOME_ICE;',r)
+m(22,'civ','lib.rs','        if m < 0.60 {\n            return BIOME_CONIFER;','        if m < 0.95 {\n            return BIOME_CONIFER;',r)
+m(23,'civ','lib.rs','        if m < 0.28 {\n            return BIOME_SHRUB;','        if m < 0.15 {\n            return BIOME_SHRUB;',r)
+m(24,'civ','lib.rs','    if m < 0.30 {\n        return BIOME_SAVANNA;','    if m < 0.15 {\n        return BIOME_SAVANNA;',r)
+r='label_land_components_joins_sides_and_never_corners'
+A='    /// Four-connected neighbour x offsets (+x, -x, then the two vertical steps, which have dx 0); pairs with `DY4`.\n    const DX4: [isize; 4] = '
+m(21,'civ','lib.rs',"fn label_land_components(\n    field: &[f32],\n    gw: usize,\n    gh: usize,\n    sea: f64,\n    world: bool,\n) -> Vec<i32> {\n    let n = gw * gh;\n    let mut comp = vec![-1i32; n];\n    let mut n_comp: i32 = 0;\n    let mut stack: Vec<usize> = Vec::new();\n"+A+"[1, -1, 0, 0];","fn label_land_components(\n    field: &[f32],\n    gw: usize,\n    gh: usize,\n    sea: f64,\n    world: bool,\n) -> Vec<i32> {\n    let n = gw * gh;\n    let mut comp = vec![-1i32; n];\n    let mut n_comp: i32 = 0;\n    let mut stack: Vec<usize> = Vec::new();\n"+A+"[0, 0, 0, 0];",r)
+m(22,'civ','lib.rs',"fn label_land_components(\n    field: &[f32],\n    gw: usize,\n    gh: usize,\n    sea: f64,\n    world: bool,\n) -> Vec<i32> {\n    let n = gw * gh;\n    let mut comp = vec![-1i32; n];\n    let mut n_comp: i32 = 0;\n    let mut stack: Vec<usize> = Vec::new();\n"+A+"[1, -1, 0, 0];","fn label_land_components(\n    field: &[f32],\n    gw: usize,\n    gh: usize,\n    sea: f64,\n    world: bool,\n) -> Vec<i32> {\n    let n = gw * gh;\n    let mut comp = vec![-1i32; n];\n    let mut n_comp: i32 = 0;\n    let mut stack: Vec<usize> = Vec::new();\n"+A+"[1, -1, 1, -1];",r)
+r='civ_snap_land_keeps_a_dry_site_and_moves_a_wet_one_to_the_nearest_dry_ring'
+m(21,'civ','lib.rs','    if dry(x as isize, y as isize) {\n        return Some((x, y));\n    }\n    for r in 1..=max_r {\n        for dy in -r..=r {\n            for dx in -r..=r {\n                if dx.abs().max(dy.abs()) != r {\n                    continue;\n                }\n                let xx = x as isize + dx;\n                let yy = y as isize + dy;\n                if dry(xx, yy) {\n                    return Some(','    for r in 1..=max_r {\n        for dy in -r..=r {\n            for dx in -r..=r {\n                if dx.abs().max(dy.abs()) != r {\n                    continue;\n                }\n                let xx = x as isize + dx;\n                let yy = y as isize + dy;\n                if dry(xx, yy) {\n                    return Some(',r)
+m(22,'civ','lib.rs','                if dry(xx, yy) {\n                    return Some((xx as usize, yy as usize));\n                }\n            }\n        }\n    }\n    None\n}\n\n/// `_civSnapToWaterEdge`','                if dry(xx, yy) {\n                    return Some((yy as usize, xx as usize));\n                }\n            }\n        }\n    }\n    None\n}\n\n/// `_civSnapToWaterEdge`',r)
+r='civ_snap_to_water_edge_picks_the_references_edge_cell_without_a_suitability'
+m(21,'civ','lib.rs','    if on_edge(x0 as isize, y0 as isize) {\n        return None;\n    }\n\n    let mut best: Option<(usize, usize)> = None;','    let mut best: Option<(usize, usize)> = None;',r)
+m(22,'civ','lib.rs','if d < best_d - 0.5 || ((d - best_d).abs() <= 0.5 && sv > best_s) {\n                best = Some((xx as usize, yy as usize));','if d < best_d - 1.0 || ((d - best_d).abs() <= 0.5 && sv > best_s) {\n                best = Some((xx as usize, yy as usize));',r)
+m(23,'civ','lib.rs','if d < best_d - 0.5 || ((d - best_d).abs() <= 0.5 && sv > best_s) {\n                best = Some((xx as usize, yy as usize));','if d < best_d {\n                best = Some((xx as usize, yy as usize));',r)
+r='civ_snap_to_water_edge_moves_only_within_the_suitability_tolerance'
+m(24,'civ','lib.rs','if there < here * tolerance {','if there < here * tolerance * 0.5 {',r)
+m(25,'civ','lib.rs','if there < here * tolerance {','if there < here {',r)
+r='village_accept_prob_is_the_better_of_its_road_and_its_site'
+m(21,'civ','lib.rs','    road_prob.max(suit_prob)\n','    road_prob\n',r)
+m(22,'civ','lib.rs','    road_prob.max(suit_prob)\n','    let _ = road_prob;\n    suit_prob\n',r)
+m(23,'civ','lib.rs','((suit_score - suit_lo) / (suit_hi - suit_lo)).clamp(0.0, 1.0);\n    road_prob','((suit_score - suit_lo) / (suit_hi - suit_lo)).clamp(0.1, 1.0);\n    road_prob',r)
+m(24,'civ','lib.rs','let road_prob = js_exp(-road_dist / road_falloff);\n    let suit_prob','let road_prob = 1.0 - js_exp(-road_dist / road_falloff);\n    let suit_prob',r)
+r='jp_season_at_walks_the_calendar_forward_only'
+m(21,'civ','lib.rs','JP_SEASON_ORDER[(i0 + steps) % 4]','JP_SEASON_ORDER[(i0 + steps) % 3]',r)
+m(22,'civ','lib.rs','(day_offset.max(0.0) / JP_SEASON_DAYS).floor() as usize;\n    JP_SEASON_ORDER','(day_offset / JP_SEASON_DAYS).floor().abs() as usize;\n    JP_SEASON_ORDER',r)
+m(23,'civ','lib.rs','.position(|&s| s == start_season) else {\n        return start_season;','.position(|&s| s == start_season) else {\n        return "Spring";',r)
+r='jp_rest_days_follow_the_cadence_and_the_length_of_the_trip'
+m(21,'civ','lib.rs','basis: "no travel days".to_string()','basis: "none".to_string()',r)
+m(22,'civ','lib.rs','            "Standard — 1 in 5" => 5,','            "Standard — 1 in 5" => 4,',r)
+m(23,'civ','lib.rs','            "None — press on" => 0,','            "None — press on" => 7,',r)
+m(24,'civ','lib.rs','const JP_REST_MIN_TRIP_DAYS: f64 = 6.0;','const JP_REST_MIN_TRIP_DAYS: f64 = 5.0;',r)
+m(25,'civ','lib.rs','let every = if animal_paced && travel_days > 20.0 {','let every = if travel_days > 20.0 {',r)
+r='jp_seasonal_closure_needs_winter_the_switch_a_pass_and_a_mountain_biome'
+B='    if !seasonal_closures_enabled || season != "Winter" {\n        return None;\n    }\n    if !JP_WINTER_CLOSED_TERRAIN.contains(&terrain) || '
+m(21,'civ','lib.rs','const JP_WINTER_CLOSED_TERRAIN: [&str; 2] = ["Mountain Pass"','const JP_WINTER_CLOSED_TERRAIN: [&str; 2] = ["Mountain Path"',r)
+m(22,'civ','lib.rs',B,B.replace('!seasonal_closures_enabled || ',''),r)
+m(23,'civ','lib.rs',B,B.replace(' || season != "Winter"',''),r)
+m(24,'civ','lib.rs',B,B[:-3]+'&& ',r)
+r='jp_sea_closure_needs_winter_the_switch_and_open_water'
+B='    if !seasonal_closures_enabled || season != "Winter" {\n        return None;\n    }\n    if !JP_WINTER_CLOSED_WATER.contains(&terrain) {'
+m(21,'civ','lib.rs','const JP_WINTER_CLOSED_WATER: [&str; 2] = ["Open Sea"','const JP_WINTER_CLOSED_WATER: [&str; 2] = ["Open Water"',r)
+m(22,'civ','lib.rs',B,B.replace('!seasonal_closures_enabled || ',''),r)
+m(23,'civ','lib.rs',B,B.replace(' || season != "Winter"',''),r)
+m(24,'civ','lib.rs',B,B.replace('if !JP_WINTER_CLOSED_WATER.contains(&terrain) {','if false && !JP_WINTER_CLOSED_WATER.contains(&terrain) {'),r)
+r='a_delete_at_or_before_the_selection_clears_it_and_one_after_keeps_it'
+m(21,'godot','label_bridge.rs','        self.selection.retain_after_remove(index);\n        if primary_disturbed {','        if false && primary_disturbed {',r)
+m(22,'godot','label_bridge.rs','.is_some_and(|sel| sel >= index);\n        self.labels.remove(index);','.is_some_and(|sel| sel > index + 5);\n        self.labels.remove(index);',r)
+m(23,'godot','label_bridge.rs','.is_some_and(|sel| sel >= index);\n        self.labels.remove(index);','.is_some();\n        self.labels.remove(index);',r)
+r='removing_the_active_year_moves_the_cursor_to_the_earliest_left'
+C='let next_year = self.timeline.first().map(|s| s.year).unwrap_or(0);\n            return self.civ_goto_year(next_year);'
+m(21,'godot','lib.rs',C,C.replace('first()','last()'),r)
+m(22,'godot','lib.rs',C,C.replace('unwrap_or(0)','unwrap_or(7)'),r)
+m(23,'godot','lib.rs','civ_timeline_remove(&mut self.timeline, year) {\n            return false;','civ_timeline_remove(&mut self.timeline, year) {\n            self.timeline.clear();\n            return false;',r)
+r='a_chains_sinuosity_is_one_when_straight_and_above_when_bent'
+m(21,'godot','measure_bridge.rs','{ total_km / straight } else { 1.0 }','{ total_km_3d * 1.001 / straight } else { 1.0 }',r)
+m(22,'godot','measure_bridge.rs','{ total_km / straight } else { 1.0 }','{ straight / total_km } else { 1.0 }',r)
+m(23,'godot','measure_bridge.rs','if straight > 0.0 { total_km / straight } else { 1.0 }','{ total_km / straight }',r)
+m(24,'godot','measure_bridge.rs','return ChainRelief { sinuosity: 1.0, ..ChainRelief::default() };','return ChainRelief::default();',r)
+r='an_area_splits_into_the_water_and_the_land_under_it'
+m(21,'godot','measure_bridge.rs','out.land_km2 = out.projected_km2 - out.water_km2;','out.land_km2 = out.projected_km2;',r)
+m(22,'godot','measure_bridge.rs','out.water_km2 = out.projected_km2 * water_frac;','out.water_km2 = out.projected_km2 * f64::max(water_frac, 0.1);',r)
+r='a_short_substrate_field_reads_as_absent_and_touches_no_other'
+m(21,'godot','sample_bridge.rs','stress: f.stress_field.get(i).map(|&v| v as f64),','stress: Some(f.stress_field.get(i).copied().unwrap_or(0.0) as f64),',r)
+m(22,'godot','sample_bridge.rs','resistance: f.resistance_field.get(i).map(|&v| v as f64),','resistance: Some(f.resistance_field.get(i).copied().unwrap_or(0.0) as f64),',r)
+m(23,'godot','sample_bridge.rs','drainage: f.flow_discharge.get(i).map(|&v| v as f64),','drainage: f.flow_discharge.get(i).filter(|_| i < f.stress_field.len()).map(|&v| v as f64),',r)
+r='gpu_warp_matches_cpu_reference_plain_and_wrapped'
+m(21,'gpu','lib.rs','let qx = cartalith_noise::gpu_fbm(xf, yf, seed + 17);','let qx = cartalith_noise::gpu_fbm(xf, yf, seed + 18);',r)
+m(22,'gpu','lib.rs','let qx = cartalith_noise::gpu_pfbm(xf, yf, seed + 17, 3);','let qx = cartalith_noise::gpu_pfbm(xf, yf, seed + 17, 4);',r)
+r='gpu_heterogeneity_matches_cpu_reference_plain_and_wrapped'
+m(21,'gpu','lib.rs','cartalith_noise::gpu_fbm(wx * scale, wy * scale, hetero_seed)\n            };\n            let low_n = raw - 0.5;','cartalith_noise::gpu_fbm(wx * scale, wy * scale, hetero_seed + 1)\n            };\n            let low_n = raw - 0.5;',r)
+m(22,'gpu','lib.rs','cartalith_noise::gpu_pfbm(wx * scale, wy * scale, hetero_seed, p_x)\n            } else {\n                cartalith_noise::gpu_fbm(wx * scale, wy * scale, hetero_seed)\n            };\n            let low_n = raw - 0.5;','cartalith_noise::gpu_pfbm(wx * scale, wy * scale, hetero_seed, p_x + 1)\n            } else {\n                cartalith_noise::gpu_fbm(wx * scale, wy * scale, hetero_seed)\n            };\n            let low_n = raw - 0.5;',r)
+
 led={}
 for l in open('C:/cw/t8run/ledger_plan.tsv',encoding='utf8'):
     f,o,nf,n,_=l.rstrip('\n').split('\t'); led.setdefault(n,[]).append(o)
+for x in M:
+    t=open(R+x[2],encoding='utf8',newline='').read().replace('\r\n','\n')
+    if t.count(x[3])!=1: print('COUNT',t.count(x[3]),x[0],x[5],x[3][:90])
+if sys.argv[1]=='check': sys.exit()
 mode=sys.argv[1]; only=[x for x in sys.argv[2:] if not x.startswith('+')]
-if any(x.startswith('+') for x in sys.argv): M=[x for x in M if x[0]>=11]   # '+': only the late runs
+n=[int(x[1:]) for x in sys.argv if x[0]=='=']
+only=[x for x in only if x[0]!='=']
+if n: M=[x for x in M if x[0] in n]
+elif '++' in sys.argv: M=[x for x in M if x[0]>=21]
+elif any(x.startswith('+') for x in sys.argv): M=[x for x in M if x[0]>=11]   # '+': only the late runs
 env=dict(os.environ,CARGO_TARGET_DIR='C:/cw/t8-target')
 def cargo(crate,names):
     p=subprocess.run(['cargo','test','-j','3','-p',f'cartalith-{crate}','--lib','--']+names,cwd='C:/cw/t8/cartalith-native',env=env,capture_output=True,text=True,encoding='utf8',errors='replace')

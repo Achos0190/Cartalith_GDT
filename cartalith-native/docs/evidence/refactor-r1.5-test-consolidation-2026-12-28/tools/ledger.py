@@ -12,12 +12,12 @@ def put(k,h,cat,why): rows.append((cat,k[0],k[1],h[0] if h else '-',h[1] if h el
 # f: files that became modules
 for c,old,c2,nw,_ in tsv('ledger_moves.tsv'):
     f,t=old.split('::',1); host,_r=nw.split('::',1)
-    if f=='volcano_appearance': continue
+    if host=='rules_it': host='engine_it'      # round two moved that program's modules on
     k=(f'{c}__{f}',t); h=(f'{c}__{host}',nw.split('::',1)[1]); assert k in B,k
     put(k,h,'f moved','the file is a module of '+host)
 # a: the second runs of cartalith-godot's render tests
 for k in sorted(left):
-    if k[0] in('cartalith-godot__ki_frames','cartalith-godot__mrb_belts') and k[1].startswith('render::'):
+    if k[0] in('cartalith-godot__ki_frames','cartalith-godot__mrb_belts','cartalith-godot__volcano_appearance') and k[1].startswith('render::'):
         h=('cartalith-godot__render_it',k[1]); assert h in A,h; put(k,h,'a second run','still runs in render_it and in the lib')
 # b, c, d: merges and removals
 for f,o,nf,n,why in tsv('ledger_rows.tsv')+tsv('ledger_removed.tsv'):
@@ -35,7 +35,7 @@ for f,o,nf,n,why in tsv('ledger_rows.tsv')+tsv('ledger_removed.tsv'):
         else: np=nf.split('/',1)[1][:-3].split('/'); h=(k[0],'::'.join(np[2:]+[n]))
         put(k,h,'b merged' if f==nf else 'c/d removed',why)
 for k in sorted(left):
-    if k[1]=='path_includes_are_the_known_26': put(k,(k[0],'path_includes_are_the_known_20'),'renamed','six includes fewer')
+    if k[1]=='path_includes_are_the_known_26': put(k,(k[0],'path_includes_are_the_known_18'),'renamed','eight includes fewer')
 bad=[r for r in rows if r[3]!='-' and (r[3],r[4]) not in A]
 added=sorted(new-home)
 open(sys.argv[3],'w',encoding='utf8',newline='\n').write('category\told_program\told_name\tnew_program\tnew_name\treason\n'+''.join('\t'.join(r)+'\n' for r in sorted(rows)))
