@@ -60,6 +60,8 @@ its bar is 0.4 of the 2D map's 1.58, so 0.63.
   steep light had drawn a structure out of ground that is smooth there.
 - **The snow: half of what was left**, 0.18 for 0.36 with the snow tone mended.
 
+**Undone the same day by the owner** (Ruling LC item 66, `../refactor-r1.5-soft-relief-bumps-off-2026-12-27/`); what follows is as it was.
+
 **Mend.** From level 7 a 3D tile now keeps half of the added relief (`lod_bridge::VIEW3D_DETAIL_LEAST`), where it kept none. Bumps are the 2D
 map's own at half the height, exactly (test `a_deep_3d_tile_carries_the_2d_bumps_at_half_height`), so none is cut flat that the 2D map does
 not cut. Volcano furrows still fade out in full. Bumps facing the sun are the brightest snow, so the snow curve now starts at 0.76 of white

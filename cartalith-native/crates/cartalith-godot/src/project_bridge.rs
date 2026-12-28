@@ -11225,6 +11225,34 @@ mod biome_cols_tests {
         }
     }
 
+    /// Protects: the form in steep snow (`snow_form`, Ruling LC item 65) in what a user has saved. A look file without the key
+    /// was saved before it and loads 0, so it is drawn as it was; a project saved before it takes its look's own 1.0, as it
+    /// takes the softer relief; and a value the user chose comes back from both. MUTATION: `default()` holding 1.0, or the key
+    /// left out of the look file, turns it red.
+    #[test]
+    fn steep_snow_keeps_its_form_as_a_look_or_a_project_saved_it() {
+        use crate::export_options::{appearance_preset_document, parse_appearance_preset};
+        use crate::render::{LOOK_VIBRANT, QualityTier, TerrainAppearance};
+        let look = TerrainAppearance::for_tier(QualityTier::Quality).with_look(LOOK_VIBRANT);
+        for (saved, has_key) in [(0.0, false), (0.4, true), (1.0, true)] {
+            let file = appearance_preset_document("mine", &TerrainAppearance { snow_form: saved, ..look.clone() }, None).to_string();
+            assert_eq!(file.contains("snow_form"), has_key, "0 is the look file of before the key");
+            assert_eq!(parse_appearance_preset(&file).expect("reads back").snow_form, saved);
+        }
+        let opened = |text: &str| {
+            let doc: AppearanceDoc = serde_json::from_str(text).expect("the document parses");
+            let mut a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(&doc.look);
+            for (k, v) in &doc.overrides {
+                assert!(a.set_tunable(k, *v), "{k}");
+            }
+            a.snow_form
+        };
+        assert_eq!(opened(APPEARANCE_BEFORE_BIOME_COLS), 1.0, "a project from before takes its look's value");
+        let mut doc: AppearanceDoc = serde_json::from_str(APPEARANCE_BEFORE_BIOME_COLS).expect("the document parses");
+        doc.overrides.insert("snow_form".into(), 0.4);
+        assert_eq!(opened(&serde_json::to_string(&doc).expect("serialises")), 0.4, "the user's own value");
+    }
+
     /// Protects: An edited class survives the writer and the reader, and the table on
     /// disk is the literal colours, in class order.
     #[test]

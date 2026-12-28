@@ -3576,6 +3576,11 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     in item 48; the Quality tier and Antique Parchment looks, which were not on the sheets, keep the earlier relief.
     *Correction to what he was told (2026-12-27, after the independent check):* "on one very steep map" was too narrow. At the steepest place of
     nearly every world 16 times looks calmer than 4 times; that was so before in 9 of 13 (6 of 13 in Satellite relief) and is so now in 12 (11).
+66. **No added bumps close up in the 3D view** (owner, 2026-12-27: "3D up close: No, turn them off", asked whether the deep 3D view may
+    keep half of the map's added fine relief). It confirms his finding F20 of 2026-11-21 ("3D view: turn off the embossing at deeper zooms
+    (spiky, unnatural)"), which stood in no ruling and which the softer relief of item 65 had narrowed to half for a day. They fade out from
+    tile level 4 and are gone from level 7. The 2D map and the exports keep them. What it costs, so that no check asks for it back: a snowy
+    summit at 64 times zoom shows hardly any fine detail in 3D.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 

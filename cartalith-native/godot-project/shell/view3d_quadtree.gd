@@ -952,8 +952,8 @@ func _write(out: Array, cam: Array, f_px: float, ortho_ppc: float) -> bool:
 	pose_serial += 1
 	return sig != [drawn_count, level_min, level_max]
 
-## **An upper bound of the drawn surface's height near `(x_m, z_m)`**, metres
-## (the camera's ground clamp, bar B4): the deepest drawn node over the point
+## **An upper bound of the drawn surface's height near `(x_m, z_m)`**, metres (bar B4; the camera asks it only where no
+## drawn node covers the point, `View3D._ground_at`): the deepest drawn node over the point
 ## draws a mix of its own and its two parents' vertex grids, so the bound is
 ## the highest vertex of those three grids within two vertex steps of it. Where no drawn node covers the point
 ## (outside the view), the deepest resident tile chain answers instead.

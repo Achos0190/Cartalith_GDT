@@ -773,15 +773,12 @@ func _quad_picker() -> View3DPick:
 		_picker_q = _quad
 	return _picker
 
-## The ground as the quadtree's last frame drew it at world (`x`, `z`) metres, where the camera's pivot stands
-## (`View3DCamera.clamp_to_ground`). NAN before the first frame and where no drawn node covers the point; the caller then
-## takes the bound, never a made-up height.
-func _drawn_ground(x: float, z: float) -> float:
-	return NAN if int(_quad.pose_serial) == 0 or _quad.drawn.is_empty() else _quad_picker().height_at(x, z)
-
-## The surface the camera clamps against: the quadtree's or Basic's.
-func _surface_bound(x: float, z: float) -> float:
-	return _quad.surface_bound(x, z) if uses_quadtree() and _quad != null else _terrain.surface_bound(x, z)
+## The quadtree tiers' ground at world (`x`, `z`) metres for the camera (`View3DCamera.clamp_to_ground`): as the last frame
+## drew it, or the bound (`View3DQuadtree.surface_bound`) before the first frame and where no drawn node covers the point.
+## The bound alone must not be used where the ground is drawn: over a deep valley it is thousands of metres above it.
+func _ground_at(x: float, z: float) -> float:
+	var y := NAN if int(_quad.pose_serial) == 0 or _quad.drawn.is_empty() else _quad_picker().height_at(x, z)
+	return _quad.surface_bound(x, z) if is_nan(y) else y
 
 ## The fog state `_sync_fog` last set the background for: -1 none yet, 0 off, 1 on.
 var _fog_state := -1
@@ -1009,9 +1006,9 @@ func _process_quad(delta: float) -> void:
 		else:
 			frame_world()
 	_vcam.step(delta)
-	last_clamp_steps = _vcam.clamp_to_ground(_surface_bound, _drawn_ground)
+	last_clamp_steps = _vcam.clamp_to_ground(_ground_at)
 	var pos := _vcam.position()
-	var hag: float = float(pos[1]) - _quad.surface_bound(pos[0], pos[2])
+	var hag: float = float(pos[1]) - _ground_at(pos[0], pos[2])
 	last_hag = hag
 	_cam.rotation = _vcam.rotation()
 	_cam.projection = Camera3D.PROJECTION_ORTHOGONAL if _vcam.ortho else Camera3D.PROJECTION_PERSPECTIVE

@@ -1102,7 +1102,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("llm_stream.rs", 227),
     // 3485 + 14: R1.5, the softer relief (Ruling LC item 65), test-only: two tests measure a stage on the relief from before it.
     // 3499 + 49: R1.5, the 3D view keeps half of the added fine relief close up (item 65): 16 of code beside the fade it changes, 33 of test.
-    ("lod_bridge.rs", 3548),
+    // 3548 - 10: the added fine relief is off again close up in 3D (Ruling LC item 66): the half and its furrow curve are gone.
+    ("lod_bridge.rs", 3538),
     ("lod_sweep.rs", 927),
     ("lod_tile_bench.rs", 169),
     // +42: R1.5 C-5 (REFACTOR_PLAN.md): the snapshot carries whether the world's volcanoes were aged, its fingerprint reads
@@ -1154,7 +1155,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // +22: R1.5 one seed, where a named town has stood, and which journeys wait, in the same document, and their check; of the regions
     // that are away only those something names.
     // 10613 + 31: R1.5, the softer relief (Ruling LC item 65), test-only: a saved project and a saved look under it.
-    ("project_bridge.rs", 10692),
+    // 10692 + 28: one test, what a saved look and a saved project do with the form in steep snow (Ruling LC item 65).
+    ("project_bridge.rs", 10720),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
     // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.

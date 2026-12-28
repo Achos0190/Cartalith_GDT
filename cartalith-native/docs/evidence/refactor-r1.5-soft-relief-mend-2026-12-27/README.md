@@ -18,7 +18,8 @@ Now sunlit snow on ground of 30 degrees and more (all of it from 45) is rolled o
   they move, 32 at most; its detail stays (2.40, 2.39). *Mountain close up, Natural Vibrant:* 53.0 % move, 19.7 % by more than 3, 4.6 in the mean, 38 at most.
   **Its detail falls from 0.90 to 0.82**: its snow is bright but was hardly burnt out, so there the curve only costs.
 - **Styles** (18, whole map, 16 and 64 times, export): Natural Vibrant, Ink, Watercolor, Print, Atlas and Cel / Toon change; the other 12 are byte-equal, Satellite relief too (it sheds steep snow).
-- Land without snow, gentle snow and a map without a scale keep every bit, by control flow.
+- **The gain in detail is this seed's.** The second check measured two more worlds at 64 times: seed 424242 near white 17.1 / 16.3 / 0.0 % (before D, D, mended), detail 8.66 / 2.00 / 1.29; seed 58213 18.8 / 26.8 / 13.0 % and 7.90 / 2.70 / 2.20. The white goes everywhere, the detail falls slightly there.
+- The curve leaves land without snow, gentle snow and a map without a scale alone, by control flow. **The drawn picture does not keep every byte there** (corrected after the second check): the local contrast carries the snow's change to its neighbours, up to 28 % of the other pixels of a snowy frame, by 7 of 255 at most.
 - Beaten: from 15 degrees (4.7 % white, but 31 % of the coast mountain moves by more than 3), from 45 to 60 (21 % white), a later start of the curve, 0.84 or 0.90 (detail 0.68 or 0.43).
 - In 3D such snow passes both curves. The second costs 2 % of its range of tones and at most 0.04 of brightness (worked out from the two formulas; the test worlds of the 3D view hold no such slope, and their frames are equal).
 - Named faults: `SNOW_FORM_DEG` (60, 80) and a gate that ignores the slope each turn `steep_snow_keeps_its_form_and_nothing_else_moves` red.
@@ -65,7 +66,7 @@ ground drawn without that edge reads 0.957, with it 0.953. It now divides by tha
 
 Owner finding of 2026-11-21, his words: "3D view: turn off the embossing at deeper zooms (spiky, unnatural)." Built the next day for 3D only (`4b90dad85`): the added bumps and the volcano furrows faded out from level 4 to level 7. It is not in
 `LARGE_ITEM_RULINGS.md`. Since `b86d91941` a deep 3D tile keeps **half** of the (now round) bumps; the furrows still go out in full. Without that half the summit at 64 times has 0.31 of detail, with it 0.82 (bar 0.63); the ground is 5.6 m rough, for 4.7 m without and 7.7 m with all.
-Only the owner can say whether that is what he wants; the question is in `OUTSTANDING_WORK.md`.
+**Answered the same day: "No, turn them off"** (Ruling LC item 66). The half is gone again: `../refactor-r1.5-soft-relief-bumps-off-2026-12-27/`.
 
 ## 6. Runs (`logs/`)
 
