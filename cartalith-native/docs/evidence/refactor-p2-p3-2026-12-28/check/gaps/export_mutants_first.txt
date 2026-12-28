@@ -1,0 +1,14 @@
+control                              exit 0 g=f6dac009c2e44602 y=0ef0dc37d036bde2 p=fb343df8d21a5e29 l=cc9cbd4d43d24963 moved [] needs [] ok
+lava                                 exit 0 g=4a2e7be32ca78927 y=54955d3d01a88d6a p=fb343df8d21a5e29 l=3d1a0b2e3ded2d2e moved [gyl] needs [y] ok
+acid tint                            exit 0 g=e34b6ad98711c40e y=cd2a2781d7da6a90 p=fb343df8d21a5e29 l=91ef5a82e61938d9 moved [gyl] needs [yl] ok
+lake colour                          exit 0 g=90e7336c7e67437d y=a4b5718905c51f8f p=c8dd3a4ef30deddb l=c47d8f8e0f980f56 moved [gypl] needs [g] ok
+floor lake (Ruling CC area floor)    exit 0 g=cc2f5014c4cd1696 y=f2f42ffbd0c15035 p=a1fe229cd4d0371a l=c5b3c793b4cdc003 moved [gypl] needs [g] ok
+painted river                        exit 0 g=78c649f28ea835b1 y=22878f70d2661f67 p=d96017c0f26f9f8b l=89e40478a64f8f59 moved [gypl] needs [gypl] ok
+valley shade (the fill)              exit 0 g=bb5ea3441a1af898 y=442356b5725dc314 p=5122d30ddb359cf3 l=a91e50eb24511122 moved [gypl] needs [gyl] ok
+valley re-cut (no shipped look)      exit 0 g=f6dac009c2e44602 y=0ef0dc37d036bde2 p=fb343df8d21a5e29 l=cc9cbd4d43d24963 moved [] needs [] ok
+multi-sun                            exit 0 g=f9e1492265c7972e y=0943d2d2805a3d99 p=f047a5865a66dc8b l=6eef85179c05a4f7 moved [gypl] needs [gyl] ok
+coast edge                           exit 0 g=2496fe3ba5c03a9e y=098ee6674dc676f5 p=d8c050fee9d013e3 l=cc9cbd4d43d24963 moved [gyp] needs [g] ok
+tile local contrast                  exit 0 g=f6dac009c2e44602 y=0ef0dc37d036bde2 p=fb343df8d21a5e29 l=14c320a35ae8cbfa moved [l] needs [l] ok
+delta fans (their reach)             exit 0 g=d0ba4531fa4e2663 y=0ef0dc37d036bde2 p=fb343df8d21a5e29 l=cc9cbd4d43d24963 moved [g] needs [gypl] NOT AS NAMED
+planet latitude                      exit 0 g=f6dac009c2e44602 y=0ef0dc37d036bde2 p=fb343df8d21a5e29 l=3a273a59e5ba7459 moved [l] needs [p] NOT AS NAMED
+exit 1

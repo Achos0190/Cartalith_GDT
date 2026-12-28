@@ -133,6 +133,7 @@ fn nothing_else_chooses_a_civilisations_rock() {
         ("export_digest.rs", [1, 0, 0]),  // a gate's own drawing of the map
         ("export_raster.rs", [1, 1, 0]),  // the drawn map, exported; the data maps, by the civilisation's own flag
         ("export_session.rs", [3, 0, 0]), // the drawn map, and two tests of it
+        ("gate_world.rs", [1, 0, 0]),     // the gates' copy of the screen's grid raster (GT-lod)
         ("lib.rs", [2, 2, 0]),            // the drawn map; Carve fjords, which asks how hard the coast is. The driver; `CivData::lithology`
         ("lod_worker.rs", [1, 0, 0]),     // the drawn map's tiles
         ("rock_column_tests.rs", [1, 1, 1]), // the chooser only as text, in the test below

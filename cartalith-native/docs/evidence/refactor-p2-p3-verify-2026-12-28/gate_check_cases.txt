@@ -1,0 +1,47 @@
+== each gate's record: (gate lines, passed tests)
+  par     (0, 7608)  refactor-r0-2026-12-21\baseline\1_par_test.log
+  layer   (0, 2881)  refactor-p2-p3-2026-12-28\crate_tests.log
+  coast   (90, 1)  refactor-r0-2026-12-21\baseline\3_coast_run1.log
+  bench   (1, 1)  refactor-p2-p3-2026-12-28\bench.log
+  time    (5, 1)  refactor-r0-2026-12-21\baseline\4_stage_bench_A.log
+  base    (7135, 5)  refactor-r0-2026-12-21\baseline\5_g1_baseline.log
+  switch  (660, 1)  refactor-r0-2026-12-21\baseline\6_switch_dump_raw.log
+  world   (1960, 0)  refactor-r1.5-volcano-golive-2026-12-27\world_lines.txt
+  save    (79, 4)  refactor-p2-p3-2026-12-28\save.log
+  lod     (15, 3)  refactor-p2-p3-2026-12-28\lod.log
+  export  (26, 1)  refactor-p2-p3-2026-12-28\export_1.log
+  info    (194, 1)  refactor-p2-p3-2026-12-28\info_1.log
+  trace: no saved log found by name
+== status per case (0 = passes gate_check, 1 = red, 2 = record refused)
+  par     itself=0  empty=1  first half=0  no summary=1  0 tests=1  FAILED test line, summaries ok=0  FAILED summary=1
+  layer   itself=0  empty=1  first half=1  no summary=1  0 tests=1  FAILED test line, summaries ok=0  FAILED summary=1
+  coast   itself=0  empty=1  first half=1  no summary=1  0 tests=1  FAILED test line, summaries ok=0  FAILED summary=1
+  bench   itself=0  empty=1  first half=1  no summary=1  0 tests=1  FAILED test line, summaries ok=0  FAILED summary=1
+  time    itself=0  empty=1  first half=1  no summary=1  0 tests=1  FAILED test line, summaries ok=0  FAILED summary=1
+  base    itself=0  empty=1  first half=1  no summary=1  0 tests=1  FAILED test line, summaries ok=0  FAILED summary=1
+  switch  itself=0  empty=1  first half=1  no summary=1  0 tests=1  FAILED test line, summaries ok=0  FAILED summary=1
+  world   itself=0  empty=1  first half=1  no summary=1  0 tests=1  FAILED test line, summaries ok=0  FAILED summary=1
+  save    itself=0  empty=1  first half=1  no summary=1  0 tests=1  FAILED test line, summaries ok=0  FAILED summary=1
+  lod     itself=0  empty=1  first half=1  no summary=1  0 tests=1  FAILED test line, summaries ok=0  FAILED summary=1
+  export  itself=0  empty=1  first half=1  no summary=1  0 tests=1  FAILED test line, summaries ok=0  FAILED summary=1
+  info    itself=0  empty=1  first half=1  no summary=1  0 tests=1  FAILED test line, summaries ok=0  FAILED summary=1
+== another gate's log given as the run (row = gate, listed = logs it accepts)
+  par     accepts: []
+  layer   accepts: ['par']
+  coast   accepts: []
+  bench   accepts: ['time']
+  time    accepts: ['bench']
+  base    accepts: []
+  switch  accepts: []
+  world   accepts: []
+  save    accepts: []
+  lod     accepts: []
+  export  accepts: []
+  info    accepts: []
+== an older run's log as the run (old values, same shape)
+  export: before_export.log -> (1, 'gate_check export: FAIL  13 lines of the gate, the record has 26')
+  info: before_info.log -> (1, 'gate_check info: FAIL  97 lines of the gate, the record has 194')
+== one test binary gone without a summary line (crash), new tests elsewhere make up the count
+  par: 0
+  layer: 0
+  trace: 0

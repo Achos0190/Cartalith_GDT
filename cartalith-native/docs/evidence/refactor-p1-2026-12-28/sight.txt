@@ -1,0 +1,71 @@
+names with a workspace meaning 141728, outside 190888, unknown 306 in 69 spellings
+1	(macro) R
+1	(macro) f()
+8	(macro) ident()
+1	(macro) inline()
+1	(macro) literal()
+2	?cartalith-civ::belief
+1	?cartalith-civ::landmark::refined_view
+1	?cartalith-civ::urban_adapter
+1	?cartalith-terrain::analysis
+11	?cartalith-terrain::belt::zone
+1	?cartalith-terrain::btype
+1	?cartalith-terrain::edifice_pits
+1	?cartalith-terrain::geology::setting_code
+1	?cartalith-terrain::orogen
+2	?cartalith-terrain::volcano_attr
+3	?cartalith-urban::rules::ParcelPatch
+2	?cartalith-urban::rules::ParcelPatch::default
+1	?cartalith-urban::rules::SettlementPatch
+1	?cartalith-urban::rules::SettlementPatch::default
+2	?cartalith-urban::rules::StreetPatch
+2	?cartalith-urban::rules::StreetPatch::default
+1	?super
+1	Additive
+1	AncestorVeneration
+1	Animism
+1	Birth
+16	C
+2	Civic
+1	Congregational
+1	Dualism
+1	Exclusive
+1	ExclusiveLeaning
+1	Fill()
+1	GetCurrentThread()
+1	GetThreadTimes()
+1	Henotheism
+1	HierarchicalClergy
+1	Household
+1	Initiatory
+78	Item
+1	Merge()
+5	MetaPatch
+1	Mixed
+1	Monastic
+1	Monotheism
+1	NonTheistic
+6	ParcelPatch
+1	Place
+1	Polytheism
+1	Portable
+1	RulerCult
+1	S
+5	SettlementPatch
+1	Specialist
+9	StreetPatch
+11	T
+1	TemplePriesthood
+1	Universal
+10	V
+1	W
+9	class()
+4	doc()
+2	format_args!
+60	godot_api()
+1	inline()
+2	link()
+3	opt()
+4	short()
+4	take_calls()
+GREEN

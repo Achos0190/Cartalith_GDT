@@ -1,0 +1,10 @@
+control                              exit 0 b068ddb301d8e8a7 aff8e4ee53fe0682 (30 artifacts) unchanged
+lava                                 exit 0 40d7425748931aac 5582a73602d253a4 (30 artifacts) MOVED
+acid tint                            exit 0 c394f9c873e9b9c0 4890238fd101419d (30 artifacts) MOVED
+lake colour                          exit 0 a35926c33677a5ea 723c425168953120 (30 artifacts) MOVED
+floor lake (Ruling CC area floor)    exit 0 a41e31e90bb20f18 470125b0120de0ef (30 artifacts) MOVED
+painted river                        exit 0 09f68b054369aae1 ddc3b31ce47e36fe (30 artifacts) MOVED
+valley shade (the fill)              exit 0 827dc6ddea983167 c671d12f9c77daf1 (30 artifacts) MOVED
+valley re-cut (no shipped look)      exit 0 b068ddb301d8e8a7 aff8e4ee53fe0682 (30 artifacts) unchanged
+multi-sun                            exit 0 c48e45ca95132b55 337d99202abb167a (30 artifacts) MOVED
+coast edge                           exit 0 297f94b8b7dd5c4d 5d9977ed485ef8e6 (30 artifacts) MOVED

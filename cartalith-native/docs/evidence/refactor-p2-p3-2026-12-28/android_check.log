@@ -1,0 +1,514 @@
+    Building arm64-v8a (aarch64-linux-android)
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.47
+    Checking cfg-if v1.0.4
+   Compiling libc v0.2.189
+   Compiling autocfg v1.5.1
+   Compiling libm v0.2.16
+   Compiling syn v2.0.119
+   Compiling syn v3.0.3
+   Compiling num-traits v0.2.19
+    Checking log v0.4.33
+   Compiling pkg-config v0.3.33
+    Checking foldhash v0.2.0
+    Checking bitflags v2.13.1
+    Checking typenum v1.20.1
+   Compiling getrandom v0.4.3
+   Compiling cfg_aliases v0.2.2
+    Checking equivalent v1.0.2
+   Compiling serde_core v1.0.230
+    Checking hybrid-array v0.4.14
+    Checking hashbrown v0.17.1
+   Compiling bytemuck_derive v1.12.0
+    Checking simd-adler32 v0.3.10
+    Checking once_cell v1.21.4
+   Compiling godot-bindings v0.5.6
+   Compiling crc32fast v1.5.0
+    Checking indexmap v2.14.0
+   Compiling zeroize_derive v1.5.0
+    Checking bytemuck v1.25.2
+   Compiling gdextension-api v0.5.1
+   Compiling thiserror v2.0.20
+   Compiling serde v1.0.230
+    Checking zeroize v1.9.0
+    Checking crypto-common v0.2.2
+   Compiling thiserror-impl v2.0.20
+   Compiling serde_derive v1.0.230
+    Checking adler2 v2.0.1
+   Compiling zerocopy v0.8.56
+    Checking miniz_oxide v0.8.9
+   Compiling jobserver v0.1.35
+   Compiling zerocopy-derive v0.8.56
+    Checking libloading v0.8.9
+   Compiling find-msvc-tools v0.1.10
+   Compiling crossbeam-utils v0.8.22
+    Checking cmov v0.5.4
+    Checking zlib-rs v0.6.7
+   Compiling shlex v2.0.1
+   Compiling cc v1.4.2
+    Checking flate2 v1.1.9
+    Checking ctutils v0.4.9
+    Checking block-buffer v0.12.1
+    Checking cartalith-jsmath v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-jsmath)
+    Checking const-oid v0.10.2
+   Compiling crossbeam-epoch v0.9.20
+    Checking rustc-hash v1.1.0
+    Checking naga-types v30.0.0
+    Checking digest v0.11.3
+   Compiling jni-sys-macros v0.4.1
+   Compiling zstd-sys v2.1.3+zstd.1.5.7
+   Compiling naga v30.0.0
+   Compiling zmij v1.0.23
+   Compiling crossbeam-deque v0.8.7
+   Compiling jni-sys v0.3.1
+    Checking memchr v2.8.3
+    Checking unicode-width v0.2.2
+    Checking half v2.7.1
+   Compiling ash v0.38.0+1.3.281
+   Compiling rustversion v1.0.23
+   Compiling parking_lot_core v0.9.12
+    Checking bit-vec v0.9.1
+    Checking bit-set v0.10.0
+    Checking codespan-reporting v0.13.1
+    Checking jni-sys v0.4.1
+   Compiling godot-codegen v0.5.6
+    Checking spirv v0.4.0+sdk-1.4.341.0
+   Compiling wayland-sys v0.31.11
+    Checking cpufeatures v0.3.0
+   Compiling rayon-core v1.13.0
+   Compiling nanoserde-derive v0.2.1
+    Checking itoa v1.0.18
+    Checking raw-window-handle v0.6.2
+    Checking static_assertions v1.1.0
+    Checking allocator-api2 v0.2.21
+    Checking scopeguard v1.2.0
+    Checking smallvec v1.15.2
+   Compiling khronos-egl v6.0.0
+    Checking arrayvec v0.7.8
+   Compiling serde_json v1.0.157
+    Checking lock_api v0.4.14
+   Compiling nanoserde v0.2.1
+    Checking hashbrown v0.16.1
+    Checking wgpu-types v30.0.0
+    Checking dlib v0.5.3
+    Checking fdeflate v0.3.7
+   Compiling wgpu-hal v30.0.0
+    Checking cartalith-noise v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-noise)
+    Checking presser v0.3.1
+   Compiling heck v0.5.0
+    Checking weezl v0.1.12
+    Checking pxfm v0.1.30
+   Compiling zstd-safe v8.3.0
+    Checking color_quant v1.1.0
+    Checking gif v0.14.2
+    Checking moxcms v0.8.1
+    Checking gpu-allocator v0.28.0
+    Checking png v0.18.1
+    Checking wgpu-naga-bridge v30.0.0
+   Compiling constant_time_eq v0.6.2
+    Checking ndk-sys v0.6.0+11769913
+    Checking parking_lot v0.12.5
+    Checking cartalith-spatial v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-spatial)
+    Checking inout v0.2.2
+    Checking ordered-float v5.3.0
+    Checking android_system_properties v0.1.6
+    Checking byteorder-lite v0.1.0
+    Checking renderdoc-sys v1.1.0
+    Checking either v1.17.0
+    Checking glow v0.17.0
+    Checking profiling v1.0.18
+    Checking cartalith-rng v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-rng)
+    Checking rayon v1.12.0
+    Checking image v0.25.10
+    Checking cipher v0.5.2
+    Checking sha2 v0.11.0
+    Checking hmac v0.13.0
+    Checking tracing-core v0.1.36
+   Compiling wgpu-core v30.0.0
+    Checking deranged v0.5.8
+   Compiling litrs v1.0.0
+    Checking time-core v0.1.9
+    Checking powerfmt v0.2.0
+    Checking libbz2-rs-sys v0.2.5
+    Checking cpubits v0.1.1
+    Checking bumpalo v3.20.3
+    Checking num-conv v0.2.2
+    Checking bzip2 v0.6.1
+    Checking time v0.3.55
+    Checking zopfli v0.8.3
+    Checking aes v0.9.2
+   Compiling document-features v0.2.12
+    Checking lzma-rust2 v0.25.0
+    Checking wgpu-core-deps-windows-linux-android v30.0.0
+    Checking pbkdf2 v0.13.0
+    Checking zstd v0.14.4
+    Checking cartalith-terrain v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-terrain)
+    Checking sha1 v0.11.0
+   Compiling wgpu v30.0.0
+    Checking typed-path v0.13.0
+    Checking deflate64 v0.1.12
+    Checking ppmd-rust v1.6.0
+    Checking zip v9.9.0
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:451:9
+    |
+451 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+   Compiling godot-ffi v0.5.6
+    Checking pin-project-lite v0.2.19
+    Checking tracing v0.1.44
+    Checking cartalith-vault v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-vault)
+   Compiling godot-core v0.5.6
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:218:21
+    |
+218 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+300 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+   Compiling godot-macros v0.5.6
+warning: `cartalith-vault` (lib) generated 1 warning
+    Checking pollster v1.0.1
+    Checking lazy_static v1.5.1
+    Checking sharded-slab v0.1.7
+    Checking cartalith-assets v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-assets)
+    Checking cartalith-gpu v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-gpu)
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1942:4
+     |
+1942 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2041:4
+     |
+2041 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+    Checking cartalith-io v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-io)
+    Checking cartalith-erosion v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-erosion)
+    Checking cartalith-hydrology v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-hydrology)
+    Checking cartalith-climate v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-climate)
+   Compiling venial v0.6.1
+    Checking thread_local v1.1.10
+    Checking glam v0.32.1
+    Checking godot-cell v0.5.6
+    Checking tracing-subscriber v0.3.23
+    Checking cartalith-engine v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-engine)
+warning: unused import: `compute_stress`
+   --> crates\cartalith-engine\src\lib.rs:237:67
+    |
+237 |     apply_world_structure_sea_level, assign_plates, build_plates, compute_stress, compute_warp,
+    |                                                                   ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:219:5
+    |
+216 | struct TraceRun {
+    |        -------- field in this struct
+...
+219 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-engine` (lib) generated 2 warnings (run `cargo fix --lib -p cartalith-engine` to apply 1 suggestion)
+    Checking tracing-log v0.2.0
+    Checking cartalith-urban v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-urban)
+    Checking env_filter v0.1.4
+    Checking android_log-sys v0.3.2
+    Checking quick-error v2.0.1
+    Checking ryu v1.0.23
+    Checking pdf-writer v0.15.0
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:162:9
+    |
+162 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+    Checking tiff v0.11.3
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+    Checking cartalith-civ v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-civ)
+    Checking android_logger v0.15.1
+    Checking cartalith-trace v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-trace)
+    Checking cartalith-knowledge v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-knowledge)
+    Checking cartalith-llm v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-llm)
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:396:9
+    |
+396 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+    Checking jpeg-encoder v0.7.1
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8334:9
+     |
+8334 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:373:18
+    |
+373 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+    Checking godot v0.5.6
+    Checking cartalith-godot v0.1.0 (C:\cw\t8\cartalith-native\crates\cartalith-godot)
+warning: unused import: `render::apply_forced_lakes`
+    --> crates\cartalith-godot\src\lib.rs:8860:16
+     |
+8860 | pub(crate) use render::apply_forced_lakes;
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `dir` is never used
+   --> crates\cartalith-godot\src\asset_store.rs:184:12
+    |
+167 | impl LibraryStore {
+    | ----------------- method in this implementation
+...
+184 |     pub fn dir(&self) -> &Path {
+    |            ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `level_for_zoom` is never used
+   --> crates\cartalith-godot\src\lod_bridge.rs:332:8
+    |
+332 | pub fn level_for_zoom(px_per_cell: f64, gw: usize) -> i32 {
+    |        ^^^^^^^^^^^^^^
+
+warning: function `synthesize_tile_rgba_rivers` is never used
+   --> crates\cartalith-godot\src\lod_bridge.rs:533:8
+    |
+533 | pub fn synthesize_tile_rgba_rivers(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `synthesize_pyramid_masks` is never used
+    --> crates\cartalith-godot\src\lod_bridge.rs:1286:8
+     |
+1286 | pub fn synthesize_pyramid_masks(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `render_pyramid_masks` is never used
+    --> crates\cartalith-godot\src\lod_worker.rs:1318:12
+     |
+ 918 | impl LodSnapshot {
+     | ---------------- method in this implementation
+...
+1318 |     pub fn render_pyramid_masks(
+     |            ^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `preview_full` and `preview_patch` are never used
+    --> crates\cartalith-godot\src\paint_bridge.rs:1182:12
+     |
+ 482 | impl PaintEditor {
+     | ---------------- methods in this implementation
+...
+1182 |     pub fn preview_full(&self, gw: usize, gh: usize) -> Option<Vec<u8>> {
+     |            ^^^^^^^^^^^^
+...
+1241 |     pub fn preview_patch(&self, gw: usize, gh: usize) -> Option<PreviewPatch> {
+     |            ^^^^^^^^^^^^^
+
+warning: function `is_new_world_rule` is never used
+    --> crates\cartalith-godot\src\params.rs:2642:8
+     |
+2642 | pub fn is_new_world_rule(key: &str) -> bool {
+     |        ^^^^^^^^^^^^^^^^^
+
+warning: associated function `ramp_off` is never used
+    --> crates\cartalith-godot\src\render.rs:3265:12
+     |
+3194 | impl TerrainAppearance {
+     | ---------------------- associated function in this implementation
+...
+3265 |     pub fn ramp_off() -> Self {
+     |            ^^^^^^^^
+
+warning: function `grain_lattice` is never used
+    --> crates\cartalith-godot\src\render.rs:7223:15
+     |
+7223 | pub(crate) fn grain_lattice(f: f64, gs: GrainScale) -> (f64, f64) {
+     |               ^^^^^^^^^^^^^
+
+warning: function `land_grain` is never used
+    --> crates\cartalith-godot\src\render.rs:7368:15
+     |
+7368 | pub(crate) fn land_grain(a: &TerrainAppearance, x: f64, y: f64, gw: usize, grain: Option<GrainScale>) -> (f64, f64, f64) {
+     |               ^^^^^^^^^^
+
+warning: method `pixel` is never used
+     --> crates\cartalith-godot\src\render.rs:11448:12
+      |
+11373 | impl BakeFields {
+      | --------------- method in this implementation
+...
+11448 |     pub fn pixel(&self, ctx: &RenderCtx, gx: f64, gy: f64) -> (f64, f64, f64) {
+      |            ^^^^^
+
+warning: field `repainted` is never read
+     --> crates\cartalith-godot\src\render.rs:12471:9
+      |
+12470 | pub struct RiverPost {
+      |            --------- field in this struct
+12471 |     pub repainted: usize,
+      |         ^^^^^^^^^
+
+warning: function `add_tile_furrows` is never used
+     --> crates\cartalith-godot\src\render.rs:13903:8
+      |
+13903 | pub fn add_tile_furrows(ctx: &RenderCtx, data: &mut [f32], w: usize, h: usize, pad: usize, bounds: TileBounds) {
+      |        ^^^^^^^^^^^^^^^^
+
+warning: function `shore_margins` is never used
+     --> crates\cartalith-godot\src\render.rs:15501:8
+      |
+15501 | pub fn shore_margins(field: &[f32], class: &[u8], fill: &[f32], rain: &[f32], gw: usize, gh: usize, sea_level: f64, world: bool, ...
+      |        ^^^^^^^^^^^^^
+
+warning: function `shore_depth` is never used
+     --> crates\cartalith-godot\src\render.rs:15609:8
+      |
+15609 | pub fn shore_depth(field: &[f32], class: &[u8], fill: &[f32], rain: &[f32], gw: usize, gh: usize, sea_level: f64, world: bool, x:...
+      |        ^^^^^^^^^^^
+
+warning: function `shore_depth_forced` is never used
+     --> crates\cartalith-godot\src\render.rs:15924:8
+      |
+15924 | pub fn shore_depth_forced(field: &[f32], class: &[u8], fill: &[f32], rain: &[f32], forced: Option<&[u8]>, gw: usize, gh: usize, s...
+      |        ^^^^^^^^^^^^^^^^^^
+
+warning: constant `VOLUME_ALPHA_HEAD` is never used
+   --> crates\cartalith-godot\src\river_realism.rs:135:11
+    |
+135 | pub const VOLUME_ALPHA_HEAD: f32 = 0.65;
+    |           ^^^^^^^^^^^^^^^^^
+
+warning: constant `HEAD_GATE_LO_Z` is never used
+   --> crates\cartalith-godot\src\river_realism.rs:222:11
+    |
+222 | pub const HEAD_GATE_LO_Z: f32 = 1.0;
+    |           ^^^^^^^^^^^^^^
+
+warning: constant `HEAD_GATE_HI_Z` is never used
+   --> crates\cartalith-godot\src\river_realism.rs:225:11
+    |
+225 | pub const HEAD_GATE_HI_Z: f32 = 4.0;
+    |           ^^^^^^^^^^^^^^
+
+warning: fields `gw` and `gh` are never read
+   --> crates\cartalith-godot\src\river_field.rs:599:5
+    |
+596 | pub struct PaintSource {
+    |            ----------- fields in this struct
+...
+599 |     gw: usize,
+    |     ^^
+600 |     gh: usize,
+    |     ^^
+
+warning: function `ref_fit_ppc` is never used
+    --> crates\cartalith-godot\src\river_stroke.rs:1339:8
+     |
+1339 | pub fn ref_fit_ppc(gw: usize, gh: usize) -> f32 {
+     |        ^^^^^^^^^^^
+
+warning: function `legend` is never used
+    --> crates\cartalith-godot\src\sample_bridge.rs:1137:8
+     |
+1137 | pub fn legend(id: &str) -> Vec<(u8, u8, u8, String)> {
+     |        ^^^^^^
+
+warning: function `current_step` is never used
+   --> crates\cartalith-godot\src\gen_watch.rs:173:8
+    |
+173 | pub fn current_step() -> Option<&'static str> {
+    |        ^^^^^^^^^^^^
+
+warning: function `stall_reports` is never used
+   --> crates\cartalith-godot\src\gen_watch.rs:178:8
+    |
+178 | pub fn stall_reports() -> u64 {
+    |        ^^^^^^^^^^^^^
+
+warning: function `run_collapse_simulation` is never used
+   --> crates\cartalith-godot\src\timeline_bridge.rs:335:8
+    |
+335 | pub fn run_collapse_simulation(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `is_empty` is never used
+   --> crates\cartalith-godot\src\undo.rs:150:12
+    |
+132 | impl ColumnSnapshot {
+    | ------------------- method in this implementation
+...
+150 |     pub fn is_empty(&self) -> bool {
+    |            ^^^^^^^^
+
+warning: method `restore` is never used
+   --> crates\cartalith-godot\src\undo.rs:293:12
+    |
+246 | impl HeightUndo {
+    | --------------- method in this implementation
+...
+293 |     pub fn restore(&mut self, field: &mut [f32]) -> Option<String> {
+    |            ^^^^^^^
+
+warning: methods `rows` and `steps_to_revert_to` are never used
+   --> crates\cartalith-godot\src\undo.rs:911:12
+    |
+830 | impl HistoryLedger {
+    | ------------------ methods in this implementation
+...
+911 |     pub fn rows(&self, height_depth: usize) -> Vec<(&LedgerEntry, bool)> {
+    |            ^^^^
+...
+945 |     pub fn steps_to_revert_to(&self, seq: u64, height_depth: usize) -> Option<usize> {
+    |            ^^^^^^^^^^^^^^^^^^
+
+warning: method `drawn_box` is never used
+    --> crates\cartalith-godot\src\urban_bridge.rs:1147:8
+     |
+1019 | impl WorldGen {
+     | ------------- method in this implementation
+...
+1147 |     fn drawn_box(&self, ctx: &urban_adapter::UrbanContext, rules: Option<&urban_adapter::Rules>) -> (f64, f64) {
+     |        ^^^^^^^^^
+
+warning: `cartalith-godot` (lib) generated 30 warnings (run `cargo fix --lib -p cartalith-godot` to apply 1 suggestion)
+    Finished `dev` profile [optimized + debuginfo] target(s) in 1m 07s
+exit 0

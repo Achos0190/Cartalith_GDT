@@ -1,0 +1,8 @@
+== as written
+gate_check selftest: 97 of 97 cases
+== mutant: shorter output passes (exit 1)
+gate_check selftest: 77 of 97 cases
+== mutant: empty run passes (exit 1)
+gate_check selftest: 87 of 97 cases
+== mutant: fewer tests pass (exit 1)
+gate_check selftest: 86 of 97 cases

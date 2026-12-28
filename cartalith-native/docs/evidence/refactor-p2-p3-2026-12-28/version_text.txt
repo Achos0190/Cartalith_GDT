@@ -1,0 +1,28 @@
+Every version text the app writes, by tools/version_text.gd, headless, one scratch project copy and APPDATA a run.
+
+== parent library
+VER geojson ["Cartalith Gen1", "cartalith-native 0.1.0"]
+VER channel true [["index.json", ["0.1.0"]]]
+VER tiles true  [["index.json", ["0.1.0"]]]
+VER bake true  baked 5
+VER atlas_zip [["World/atlas.json", ["0.1.0"]]]
+VER save true [["project.json", ["cartalith-native 0.1.0"]]]
+
+== step library
+VER geojson ["Cartalith Gen1", "cartalith-native 0.1.0"]
+VER channel true [["index.json", ["0.1.0"]]]
+VER tiles true  [["index.json", ["0.1.0"]]]
+VER bake true  baked 5
+VER atlas_zip [["World/atlas.json", ["0.1.0"]]]
+VER save true [["project.json", ["cartalith-native 0.1.0"]]]
+
+== mutant: APP_VERSION = "0.1.0-mutant" (the save's generator is cartalith-io's own and must not move)
+VER geojson ["Cartalith Gen1", "cartalith-native 0.1.0-mutant"]
+VER channel true [["index.json", ["0.1.0-mutant"]]]
+VER tiles true  [["index.json", ["0.1.0-mutant"]]]
+VER bake true  baked 5
+VER atlas_zip [["World/atlas.json", ["0.1.0-mutant"]]]
+VER save true [["project.json", ["cartalith-native 0.1.0"]]]
+
+== the baked tile record (site five: store/<key>/meta.json, "ver"; the atlas zip above carries the same store)
+parent "0.1.0"   step "0.1.0"   mutant "0.1.0-mutant"

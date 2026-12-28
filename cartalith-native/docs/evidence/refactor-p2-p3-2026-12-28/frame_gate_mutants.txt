@@ -1,0 +1,10 @@
+== mutant: the same library passes (exit 1)
+OK  pc1roster: 'RESULT: PASS (0 failed, 7 checks)' becomes '(4 failed, 7 checks)': rc=1 (want 1) contains 'NEW FAIL LINE'
+BAD --rust-step with one library for both: rc=0 (want 1) contains 'SAME DLL'
+67 checks, 1 bad -> FAIL
+== mutant: --rust-step is ignored (exit 1)
+OK  pc1roster: 'RESULT: PASS (0 failed, 7 checks)' becomes '(4 failed, 7 checks)': rc=1 (want 1) contains 'NEW FAIL LINE'
+BAD --rust-step with one library for both: rc=0 (want 1) contains 'SAME DLL'
+BAD --rust-step, the run names no library: rc=0 (want 1) contains 'NO DLL HASH'
+BAD --rust-step, neither names a library: rc=0 (want 1) contains 'NO DLL HASH'
+67 checks, 3 bad -> FAIL

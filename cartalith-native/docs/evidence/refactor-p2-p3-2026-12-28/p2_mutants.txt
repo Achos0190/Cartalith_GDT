@@ -1,0 +1,41 @@
+== no_volcanoes (exit 101)
+  EXPORT digest-of-digests 26f69b7f243167da over 12 artifacts
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 2.95s
+  thread 'export_digest::export_digest' (12576) panicked at crates\cartalith-godot\src\export_digest.rs:289:5:
+  assertion `left != right` failed: no lava reaches a pixel
+  error: test failed, to rerun pass `-p cartalith-godot --lib`
+== no_facts (exit 101)
+  EXPORT digest-of-digests 1c440e4e0ddfb73f over 12 artifacts
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 3.05s
+  thread 'export_digest::export_digest' (1652) panicked at crates\cartalith-godot\src\export_digest.rs:290:5:
+  assertion `left != right` failed: no lava reaches a pixel
+  error: test failed, to rerun pass `-p cartalith-godot --lib`
+== bare_lakes (exit 0)
+  EXPORT digest-of-digests 8ffc5ae21bc097ab over 12 artifacts
+  EXPORT digest-of-digests b30967264b10df8c over 12 artifacts (young volcano world)
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 4.47s
+== forced_lake (exit 0)
+  EXPORT digest-of-digests 9316fc56f15b3185 over 12 artifacts
+  EXPORT digest-of-digests 9351beeb15fb9c2a over 12 artifacts (young volcano world)
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 4.57s
+== all_old (exit 101)
+  EXPORT digest-of-digests fcdba7ad9409088f over 12 artifacts
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 2.92s
+  thread 'export_digest::export_digest' (15884) panicked at crates\cartalith-godot\src\export_digest.rs:290:5:
+  assertion `left != right` failed: no lava reaches a pixel
+  error: test failed, to rerun pass `-p cartalith-godot --lib`
+== premise_seed (exit 101)
+  EXPORT digest-of-digests b3f946c6e31d7eb8 over 12 artifacts
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 2.54s
+  thread 'export_digest::export_digest' (8248) panicked at crates\cartalith-godot\src\export_digest.rs:280:5:
+  no young stratovolcano or shield: the world no longer covers the young cones
+  error: test failed, to rerun pass `-p cartalith-godot --lib`
+restored:  2 files changed, 155 insertions(+), 54 deletions(-)
+== appended: all_old again, keeping the old vibrant look's summit scale (the first all_old above dropped it too)
+== all_old (exit 101)
+  EXPORT digest-of-digests 82f074e56500130f over 12 artifacts
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1711 filtered out; finished in 4.07s
+  thread 'export_digest::export_digest' (20336) panicked at crates\cartalith-godot\src\export_digest.rs:292:5:
+  assertion `left != right` failed: no lava reaches a pixel
+  error: test failed, to rerun pass `-p cartalith-godot --lib`
+restored:  2 files changed, 155 insertions(+), 54 deletions(-)

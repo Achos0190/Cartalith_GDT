@@ -1,0 +1,6 @@
+RED  an old library passes: run_probe selftest: 6 of 9 cases
+RED  a copy's new file time counts: run_probe selftest: 8 of 9 cases
+RED  a test file counts as library source: run_probe.py: REFUSED: C:\Users\Vincent\AppData\Local\Temp\tmp0chbkq9n\proj\a.dll was linked Mon Dec 28 11:56:50 2026, before C:\Users\Vincent\AppData\Local\Temp\tmp0chbkq9n\src\crates\c\tests\it.rs w
+RED  hashed before the lock: run_probe selftest: 7 of 9 cases
+RED  no hash after the run: run_probe selftest: 8 of 9 cases
+unmutated: exit 0: run_probe selftest: 9 of 9 cases

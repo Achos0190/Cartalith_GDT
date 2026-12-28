@@ -1,0 +1,14 @@
+mutant	result	first reason
+a changed constant	red, right reason	NOT LISTED  edited cartalith-civ/src/journey.rs::jp_fatigue 1 difference
+a swapped operator	red, right reason	NOT LISTED  edited cartalith-civ/src/journey.rs::jp_fatigue 1 difference
+a dropped #[cfg]	red, right reason	NOT LISTED  cfg cfg(test) => -
+a name that means another item (climate's slope_at, same signature)	red, right reason	NOT LISTED  meaning slope_at() cartalith-civ/src/lib.rs::slope_at => cartalith-climate/src/windthrow.rs::slope_at x2
+a lost #[ignore]	red, right reason	NOT LISTED  edited cartalith-civ/src/labels.rs::tests::cull_timing_probe 1 difference
+variants in another order	red, right reason	NOT LISTED  edited cartalith-civ/src/journey.rs::JpUpstream 1 difference
+a dropped #[derive] entry	red, right reason	NOT LISTED  edited cartalith-civ/src/journey.rs::JpUpstream 1 difference
+the import above an unmoved item	red, right reason	NOT LISTED  meaning js_log() cartalith-jsmath/src/libm.rs::js_log => cartalith-jsmath/src/libm.rs::js_log10 x3
+one digit in a file the move does not touch	red, right reason	NOT LISTED  edited cartalith-civ/src/river_class.rs::REACH_KM 1 difference
+a module that is no longer compiled	red, right reason	RED  no longer compiled by any program: cartalith-civ/src/river_port.rs::moddoc
+the build profile	red, right reason	NOT LISTED  file cartalith-native/Cargo.toml
+params.rs: a default	red, right reason	NOT LISTED  edited cartalith-engine/src/params.rs::defaults 1 difference
+params.rs compiled twice into one test program	red, right reason	STALE LIST ENTRY  home cartalith-native/crates/cartalith-engine/src/params.rs - cartalith-native/crates/cartalith-godot/tests/coast_detail.rs

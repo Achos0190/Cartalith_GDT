@@ -1,0 +1,45 @@
+added moddoc cartalith-render/src/lib.rs::moddoc
+deleted moddoc cartalith-godot/tests/params_it/main.rs::river_realism::moddoc
+deleted moddoc cartalith-godot/tests/params_it/main.rs::river_straight::moddoc
+deleted moddoc cartalith-godot/tests/render_it/main.rs::pack::moddoc
+deleted moddoc cartalith-godot/tests/render_it/main.rs::render::moddoc
+file cartalith-native/Cargo.lock
+file cartalith-native/crates/cartalith-godot/Cargo.toml
+file cartalith-native/crates/cartalith-render/Cargo.toml
+glob cartalith-render - godot::prelude
+glob cartalith-render - rayon::prelude
+glob cartalith-render::print_gamut::tests super
+glob cartalith-render::render rayon::prelude
+glob cartalith-render::render::adjust::tests super
+glob cartalith-render::render::climate_ecotone_tests super
+glob cartalith-render::render::planet_look_tests super
+glob cartalith-render::render::shore_tests super
+glob cartalith-render::render::valley_split_tests super
+glob cartalith-render::render::volcano_look::tests super
+glob cartalith-render::river_realism::tests super
+glob cartalith-render::river_straight::tests super
+home cartalith-native/crates/cartalith-render/src/adjust.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+home cartalith-native/crates/cartalith-render/src/colour_import.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+home cartalith-native/crates/cartalith-render/src/pack.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+home cartalith-native/crates/cartalith-render/src/render.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+home cartalith-native/crates/cartalith-render/src/river_realism.rs - cartalith-native/crates/cartalith-godot/tests/params_it/main.rs
+home cartalith-native/crates/cartalith-render/src/river_straight.rs - cartalith-native/crates/cartalith-godot/tests/params_it/main.rs
+home cartalith-native/crates/cartalith-render/src/volcano_look.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+name Item -> unknown
+name LAKE_DEPTH -> cartalith-civ/src/lib.rs::LAKE_DEPTH
+name NYQ_PX -> cartalith-spatial/src/colour_paint/material.rs::NYQ_PX
+name Rgb -> cartalith-render/src/render.rs::Rgb
+name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies
+name cell_km -> cartalith-spatial/src/measure.rs::cell_km
+name decode_png -> cartalith-assets/src/raster.rs::decode_png
+name fbm -> cartalith-noise/src/lib.rs::fbm
+name hash -> cartalith-noise/src/lib.rs::hash
+name lerp -> cartalith-render/src/render.rs::lerp
+name luma -> cartalith-render/src/render.rs::luma
+name measure -> cartalith-spatial/src/measure.rs::measure
+name mix -> cartalith-render/src/render.rs::mix
+name smoothstep -> cartalith-jsmath/src/lib.rs::smoothstep
+place cartalith-render/src/river_realism.rs::tests::the_shader_mirrors_the_realism_law include_str!(../../../godot-project/shell/map_shore.gdshader)
+static cartalith-render/src/print_gamut.rs::engine
+static cartalith-render/src/render.rs::ramp_is_shipped_default
+visibility cartalith-render/src/render.rs::BlendMode::apply

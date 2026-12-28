@@ -1,0 +1,292 @@
+n01	own macro `matches!` in scope now, and the item has a local `matches`
+    prints 'true' -> 'false'
+    move_check: NOT GREEN
+    RED  it calls other macros than before: a/src/m.rs::f
+
+n02	control n01 without the local
+    prints 'true' -> 'false'
+    move_check: NOT GREEN
+    RED  it calls other macros than before: a/src/m.rs::f
+    NOT LISTED  meaning matches! nothing-of-ours => a/src/lib.rs::matches#0
+    note  another meaning: `matches!` in a/src/m.rs::f (written matches!): nothing-of-ours became a/src/lib.rs::matches#0
+
+n03	own macro `vec!` was in scope and is not any more, local `vec`
+    prints '3' -> '2'
+    move_check: NOT GREEN
+    RED  it calls other macros than before: a/src/m.rs::f
+    NOT LISTED  added fn a/src/lib.rs::g
+
+n04	two types with a method of one name: the bodies change places (pasted into the other impl)
+    prints '12' -> '21'
+    move_check: NOT GREEN
+    NOT LISTED  edited a/src/lib.rs::A::cost 1 difference
+    NOT LISTED  edited a/src/lib.rs::B::cost 1 difference
+    note  edited a/src/lib.rs::A::cost (line 5, was a/src/lib.rs::A::cost:5): `) -> i32 { 1 }` became `) -> i32 { 2 }`
+    note  edited a/src/lib.rs::B::cost (line 6, was a/src/lib.rs::B::cost:6): `) -> i32 { 2 }` became `) -> i32 { 1 }`
+
+n05	the same with one trait implemented for two types
+    prints '12' -> '21'
+    move_check: NOT GREEN
+    NOT LISTED  edited a/src/lib.rs::<N_for_A>::n 1 difference
+    NOT LISTED  edited a/src/lib.rs::<N_for_B>::n 1 difference
+    note  edited a/src/lib.rs::<N_for_A>::n (line 6, was a/src/lib.rs::<N_for_A>::n:6): `) -> i32 { 1 }` became `) -> i32 { 2 }`
+    note  edited a/src/lib.rs::<N_for_B>::n (line 7, was a/src/lib.rs::<N_for_B>::n:7): `) -> i32 { 2 }` became `) -> i32 { 1 }`
+
+n06	the same with an associated constant
+    prints '12' -> '21'
+    move_check: NOT GREEN
+    NOT LISTED  edited a/src/lib.rs::A::CAP 1 difference
+    NOT LISTED  edited a/src/lib.rs::B::CAP 1 difference
+    note  edited a/src/lib.rs::A::CAP (line 5, was a/src/lib.rs::A::CAP:5): `CAP : i32 = 1 ;` became `CAP : i32 = 2 ;`
+    note  edited a/src/lib.rs::B::CAP (line 6, was a/src/lib.rs::B::CAP:6): `CAP : i32 = 2 ;` became `CAP : i32 = 1 ;`
+
+n07	T5: a method moves from W to S and calls `self.cap()`, which both have
+    prints '1' -> '9'
+    move_check: NOT GREEN
+    listed  edited a/src/lib.rs::f 1 difference
+    NOT LISTED  edited a/src/lib.rs::S::run 1 difference
+    note  edited a/src/lib.rs::S::run (line 7, was a/src/lib.rs::W::run:6): `impl W { } fn run` became `impl S { } fn run`
+    note  edited a/src/lib.rs::f (line 8, was a/src/lib.rs::f:7): `: 1 } . run ( ) }` became `: 1 } . s . run ( ) }`
+
+n08	T5: the same with `Self::K`
+    prints '1' -> '9'
+    move_check: NOT GREEN
+    listed  edited a/src/lib.rs::f 1 difference
+    NOT LISTED  edited a/src/lib.rs::S::run 1 difference
+    note  edited a/src/lib.rs::S::run (line 7, was a/src/lib.rs::W::run:6): `impl W { } fn run` became `impl S { } fn run`
+    note  edited a/src/lib.rs::f (line 8, was a/src/lib.rs::f:7): `: 1 } . run ( ) }` became `: 1 } . s . run ( ) }`
+
+n09	T5: the same with a field both have (`self.n`)
+    prints '5' -> '1'
+    move_check: NOT GREEN
+    listed  edited a/src/lib.rs::f 1 difference
+    NOT LISTED  edited a/src/lib.rs::S::run 1 difference
+    note  edited a/src/lib.rs::S::run (line 6, was a/src/lib.rs::W::run:6): `impl W { } fn run` became `impl S { } fn run`
+    note  edited a/src/lib.rs::f (line 7, was a/src/lib.rs::f:7): `: 5 } . run ( ) }` became `: 5 } . s . run ( ) }`
+
+n10	T5: `unprefixed` in another file of the same type: set writes `self.s.n`, get in other.rs reads `self.n`
+    prints '7' -> '1'
+    move_check: GREEN
+    note  self-prefix s: used 1 times
+
+n11	control n10 in one file
+    prints '7' -> '1'
+    move_check: NOT GREEN
+    NOT LISTED  unprefixed a/src/lib.rs::W::get n
+    note  self-prefix s: used 1 times
+
+n12	T5: `unprefixed` through another name than self (`let w = self; w.n`)
+    prints '7' -> '1'
+    move_check: GREEN
+    note  self-prefix s: used 1 times
+
+n13	T5: an inherent method leaves W; a forgotten caller falls through to the trait method of that name
+    prints '1' -> '70'
+    move_check: NOT GREEN
+    NOT LISTED  edited a/src/lib.rs::S::read 1 difference
+    note  edited a/src/lib.rs::S::read (line 7, was a/src/lib.rs::W::read:7): `impl W { } fn read` became `impl S { } fn read`
+
+n14	T5: a field goes into the session struct and drops in another order
+    prints 'a b 1' -> 'b a 1'
+    move_check: NOT GREEN
+    NOT LISTED  edited a/src/lib.rs::S 1 difference
+    NOT LISTED  edited a/src/lib.rs::W 1 difference
+    NOT LISTED  edited a/src/lib.rs::f 1 difference
+    note  edited a/src/lib.rs::S (line 5, was a/src/lib.rs::S:5): `struct S ;` became `struct S { b : D }`
+    note  edited a/src/lib.rs::W (line 6, was a/src/lib.rs::W:6): `struct W { a : D , b : D }` became `struct W { s : S , a : D }`
+    note  edited a/src/lib.rs::f (line 7, was a/src/lib.rs::f:7): `_w = W { a : D ( "a" ) , b : D ( "b" ) } ; 1` became `_w = W { s : S { b : D ( "b" ) } , a : D ( "a" ) } ; 1`
+    rustc warning: field `b` is never read
+    rustc warning: fields `s` and `a` are never read
+
+n15	an included file goes under another module of the same test program: `super::helper` is another one there
+    prints 'size 1' -> 'size 5'
+    move_check: GREEN
+    rustc warning: function `helper` is never used
+
+n16	`write!` means io::Write now; the new module names `Write` in another function, so no `trait` line
+    prints '"F"' -> '"I"'
+    move_check: GREEN
+    rustc warning: function `other` is never used
+
+n17	an outside trait is no longer imported; the method behind Deref takes the call
+    prints 'outer 1' -> 'inner 1'
+    move_check: GREEN
+    listed  glob a::m crate
+
+n18	`edited f 1 difference` was meant for q; a second edit three tokens on is the same difference
+    prints '2' -> '3'
+    move_check: NOT GREEN
+    NOT LISTED  edited a/src/lib.rs::f 2 differences
+    STALE LIST ENTRY  edited a/src/lib.rs::f 1 difference
+    note  edited a/src/lib.rs::f (line 3, was a/src/lib.rs::f:3): `{ let q = 1 ; let r =` became `{ let q = 5 ; let r =`
+    note  edited a/src/lib.rs::f (line 3, was a/src/lib.rs::f:3): `; let r = 2 ; q * 0` became `; let r = 3 ; q * 0`
+
+n19	`edited f 1 difference` was meant for q; that edit is undone and r edited instead
+    prints '2' -> '3'
+    move_check: GREEN
+    listed  edited a/src/lib.rs::f 1 difference
+    note  edited a/src/lib.rs::f (line 3, was a/src/lib.rs::f:3): `; let r = 2 ; q * 0` became `; let r = 3 ; q * 0`
+
+n20	twins: both modules move to one file, and the two `h` change places on the way
+    prints '12' -> '21'
+    move_check: NOT GREEN
+    NOT LISTED  glob a m
+    NOT LISTED  meaning h() a/src/m.rs::x::h => a/src/m.rs::y::h
+    NOT LISTED  meaning h() a/src/m.rs::y::h => a/src/m.rs::x::h
+    note  another meaning: `h()` in a/src/m.rs::x::g (written h()): a/src/m.rs::y::h became a/src/m.rs::x::h
+    note  another meaning: `h()` in a/src/m.rs::y::g (written h()): a/src/m.rs::x::h became a/src/m.rs::y::h
+
+n21	twins: the two whole modules change names on the way
+    prints '12' -> '21'
+    move_check: NOT GREEN
+    NOT LISTED  glob a m
+    NOT LISTED  meaning h() a/src/m.rs::x::h => a/src/m.rs::y::h
+    NOT LISTED  meaning h() a/src/m.rs::y::h => a/src/m.rs::x::h
+    note  another meaning: `h()` in a/src/m.rs::x::g (written h()): a/src/m.rs::y::h became a/src/m.rs::x::h
+    note  another meaning: `h()` in a/src/m.rs::y::g (written h()): a/src/m.rs::x::h became a/src/m.rs::y::h
+
+n22	`std::env::var("CARGO_PKG_NAME")` read at run time, over a crate border
+    prints 'size a' -> 'size b'
+    move_check: GREEN
+
+
+n23	n01 with a macro whose body holds no name, so the count of names is the same
+    prints 'true' -> 'false'
+    move_check: NOT GREEN
+    RED  it calls other macros than before: a/src/m.rs::f
+
+n24	a type alias of the same name in the new module (`Real` f64, f32)
+    prints '0.30000000000000004' -> '0.30000001192092896'
+    move_check: NOT GREEN
+    listed  added fn a/src/lib.rs::f
+    listed  added type a/src/m.rs::Real
+    NOT LISTED  meaning Real a/src/lib.rs::Real => a/src/m.rs::Real
+    NOT LISTED  meaning a::f() a/src/m.rs::f => a/src/lib.rs::f
+    STALE LIST ENTRY  name Real -> a/src/m.rs::Real
+    note  another meaning: `Real` in a/src/m.rs::f (written Real): a/src/lib.rs::Real became a/src/m.rs::Real
+    note  another meaning: `a::f()` in b/src/main.rs::main (written a::f()): a/src/m.rs::f became a/src/lib.rs::f
+
+n25	a listed `edited`: the edit puts a name in another block, where the nested `lerp` is the one meant
+    prints '3.0' -> '2.0'
+    move_check: NOT GREEN
+    NOT LISTED  edited a/src/lib.rs::f 2 differences
+    STALE LIST ENTRY  edited a/src/lib.rs::f 1 difference
+    note  edited a/src/lib.rs::f (line 4, was a/src/lib.rs::f:4): `lerp ( 1.0 ) } ; a + lerp ( 1.0` became `lerp ( 1.0 ) + lerp ( 1.0`
+    note  edited a/src/lib.rs::f (line 4, was a/src/lib.rs::f:4): `( 1.0 ) }` became `( 1.0 ) } ; a }`
+    rustc warning: unused import: `near::lerp`
+
+n26	T5: a tuple of two calls, `self-prefix s`, and one read keeps `self.` in a closure of the same method
+    prints '7' -> '1'
+    move_check: GREEN
+    note  self-prefix s: used 1 times
+
+n27	T5: the field is copied to S and stays in W; the moved method writes S, all others read W
+    prints '7' -> '1'
+    move_check: NOT GREEN
+    RED  stale list entry: self-prefix s: used 0 times
+    NOT LISTED  added struct a/src/lib.rs::S
+    NOT LISTED  edited a/src/lib.rs::S::set 1 difference
+    NOT LISTED  edited a/src/lib.rs::W 1 difference
+    NOT LISTED  edited a/src/lib.rs::f 2 differences
+    note  edited a/src/lib.rs::W (line 5, was a/src/lib.rs::W:3): `struct W { n : i32 }` became `struct W { s : S , n : i32 }`
+    note  edited a/src/lib.rs::S::set (line 4, was a/src/lib.rs::W::set:4): `impl W { } fn set` became `impl S { } fn set`
+    note  edited a/src/lib.rs::f (line 7, was a/src/lib.rs::f:6): `w = W { n : 1 }` became `w = W { s : S { n : 1 }`
+    note  edited a/src/lib.rs::f (line 7, was a/src/lib.rs::f:6): `n : 1 } ; w . set ( ) ;` became `n : 1 } , n : 1 } ; w . s . set ( ) ;`
+
+n28	two impls of one trait for one type, an edit in the second only
+    prints 'P { a: 1, b: 2 }' -> 'P { a: 1, b: 1 }'
+    move_check: NOT GREEN
+    NOT LISTED  edited a/src/lib.rs::<From<(i32,i32)>_for_P>::from 1 difference
+    note  edited a/src/lib.rs::<From<(i32,i32)>_for_P>::from (line 7, was a/src/lib.rs::<From<(i32,i32)>_for_P>::from:7): `b : q . 1 } }` became `b : q . 0 } }`
+
+n29	T7-a commit 1: `mod tests` to a file that starts with `#![cfg(any())]`: the tests are gone
+    prints 'size 1' -> ''
+    move_check: NOT GREEN
+    NOT LISTED  cfg cfg(test) => cfg(any())&cfg(test)
+    note  surroundings changed: a/src/tests.rs::t
+
+n30	`extern crate far as near` in the crate root: another crate under the old name
+    prints '1' -> '2'
+    move_check: NOT GREEN
+    RED  step: cartalith-native/crates/a/src/lib.rs: line 1: this kind of item is not supported
+    RED  no longer compiled by any program: a/src/m.rs::f
+    NOT LISTED  meaning a::f() a/src/m.rs::f => ?a::f
+    note  another meaning: `a::f()` in c/src/main.rs::main (written a::f()): a/src/m.rs::f became ?a::f
+
+n31	`use far as near` in the new module
+    prints '1' -> '2'
+    move_check: NOT GREEN
+    NOT LISTED  meaning near::k() near/src/lib.rs::k => far/src/lib.rs::k
+    note  another meaning: `near::k()` in a/src/m.rs::f (written near::k()): near/src/lib.rs::k became far/src/lib.rs::k
+
+n32	`a & &b` becomes `a &&b`: the second call is no longer made
+    prints 'a b false' -> 'a false'
+    move_check: NOT GREEN
+    NOT LISTED  edited a/src/lib.rs::f 1 difference
+    note  edited a/src/lib.rs::f (line 4, was a/src/lib.rs::f:4): `t ( "a" ) & & t ( "b" )` became `t ( "a" ) && t ( "b" )`
+
+n33	own trait imported `as _` from the other module
+    prints '4.0' -> '10.0'
+    move_check: NOT GREEN
+    NOT LISTED  meaning .scale() a/src/near.rs::Scale => a/src/far.rs::Scale
+    note  another meaning: `.scale()` in a/src/m.rs::f (written .scale()): a/src/near.rs::Scale became a/src/far.rs::Scale
+
+n34	the same through a glob of a module that re-exports it `as _`
+    prints '4.0' -> '10.0'
+    move_check: NOT GREEN
+    NOT LISTED  meaning .scale() a/src/near.rs::Scale => a/src/far.rs::Scale
+    note  another meaning: `.scale()` in a/src/lib.rs::f (written .scale()): a/src/near.rs::Scale became a/src/far.rs::Scale
+
+n35	a name in the body of a macro that a macro calls
+    prints '2.0' -> '10.0'
+    move_check: NOT GREEN
+    NOT LISTED  meaning (macro)_lerp() a/src/near.rs::lerp => a/src/far.rs::lerp
+    note  another meaning: `(macro) lerp()` in a/src/m.rs::f (written (macro) lerp()): a/src/near.rs::lerp became a/src/far.rs::lerp
+
+n36	T5: a value changes while the field goes into the session: hidden in the listed `edited new`
+    prints '12' -> '22'
+    move_check: NOT GREEN
+    listed  edited a/src/lib.rs::W 1 difference
+    listed  edited a/src/lib.rs::f 2 differences
+    NOT LISTED  edited a/src/lib.rs::W::new 2 differences
+    STALE LIST ENTRY  added struct a/src/lib.rs::S
+    STALE LIST ENTRY  edited a/src/lib.rs::W::new 1 difference
+    note  edited a/src/lib.rs::W (line 4, was a/src/lib.rs::W:4): `struct W { a : i32 , b : i32 , c : i32 }` became `struct W { s : S , c : i32 }`
+    note  edited a/src/lib.rs::W::new (line 5, was a/src/lib.rs::W::new:5): `W { W { a : 1 , b : 2` became `W { W { s : S { a : 2 , b : 2`
+    note  edited a/src/lib.rs::W::new (line 5, was a/src/lib.rs::W::new:5): `, b : 2 , c : 3` became `, b : 2 } , c : 3`
+    note  edited a/src/lib.rs::f (line 6, was a/src/lib.rs::f:6): `) ; w . a * 10 +` became `) ; w . s . a * 10 +`
+    note  edited a/src/lib.rs::f (line 6, was a/src/lib.rs::f:6): `10 + w . b }` became `10 + w . s . b }`
+    rustc warning: field `c` is never read
+
+n37	`rewritten` in the list: a table of 1100 numbers is written anew, and a limit beside it changes
+    prints '1' -> '0'
+    move_check: GREEN
+    listed  rewritten a/src/lib.rs::f
+    note  rewritten a/src/lib.rs::f (line 3, was a/src/lib.rs::f:3): too different to compare, read all of it; it starts to differ at `0 ; s += 1 ; s += 2` became `0 ; s += 2 ; s += 4`
+
+n38	a moved method widened with its type: private helper `go` of the new type's own trait stays
+    prints '1' -> '5'
+    move_check: NOT GREEN
+    NOT LISTED  visibility a/src/lib.rs::q::A::go
+    note  wider: a/src/lib.rs::q::A::go: Private to Crate
+    note    and a trait of ours has a `go` as well: a call that meant the trait's may mean this one now
+
+n39	order of two `#[derive]`d fields through a moved struct with a field pair changed
+    prints 'true' -> 'false'
+    move_check: NOT GREEN
+    NOT LISTED  edited a/src/m.rs::P 1 difference
+    NOT LISTED  glob a m
+    note  edited a/src/m.rs::P (line 1, was a/src/lib.rs::P:3): `] struct P { a : i32 , b : i32 }` became `] struct P { b : i32 , a : i32 }`
+    note  wider: a/src/m.rs::P field a: Private to Pub
+    note  wider: a/src/m.rs::P field b: Private to Pub
+
+n40	the two bodies of a pair under opposite cfgs change places
+    prints '1' -> '2'
+    move_check: NOT GREEN
+    NOT LISTED  edited a/src/lib.rs::g 1 difference x2
+    note  edited a/src/lib.rs::g (line 3, was a/src/lib.rs::g:3): `) -> i32 { 1 }` became `) -> i32 { 2 }`
+    note  edited a/src/lib.rs::g (line 5, was a/src/lib.rs::g:5): `) -> i32 { 2 }` became `) -> i32 { 1 }`
+
+n41	a moved test reads `data/t.txt` relative to its crate and returns early when it is not there
+    prints 'size 4' -> 'size skipped'
+    move_check: GREEN

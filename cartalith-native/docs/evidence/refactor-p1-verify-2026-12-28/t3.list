@@ -1,0 +1,89 @@
+added moddoc cartalith-render/src/lib.rs::moddoc
+deleted moddoc cartalith-godot/tests/params_it/main.rs::river_realism::moddoc
+deleted moddoc cartalith-godot/tests/params_it/main.rs::river_straight::moddoc
+deleted moddoc cartalith-godot/tests/render_it/main.rs::pack::moddoc
+deleted moddoc cartalith-godot/tests/render_it/main.rs::render::moddoc
+file cartalith-native/Cargo.lock
+file cartalith-native/crates/cartalith-godot/Cargo.toml
+file cartalith-native/crates/cartalith-render/Cargo.toml
+glob cartalith-render::print_gamut::tests super
+glob cartalith-render::render rayon::prelude
+glob cartalith-render::render::adjust::tests super
+glob cartalith-render::render::climate_ecotone_tests super
+glob cartalith-render::render::planet_look_tests super
+glob cartalith-render::render::shore_tests super
+glob cartalith-render::render::valley_split_tests super
+glob cartalith-render::render::volcano_look::tests super
+glob cartalith-render::river_realism::tests super
+glob cartalith-render::river_straight::tests super
+home cartalith-native/crates/cartalith-render/src/adjust.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+home cartalith-native/crates/cartalith-render/src/colour_import.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+home cartalith-native/crates/cartalith-render/src/pack.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+home cartalith-native/crates/cartalith-render/src/render.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+home cartalith-native/crates/cartalith-render/src/river_realism.rs - cartalith-native/crates/cartalith-godot/tests/params_it/main.rs
+home cartalith-native/crates/cartalith-render/src/river_straight.rs - cartalith-native/crates/cartalith-godot/tests/params_it/main.rs
+home cartalith-native/crates/cartalith-render/src/volcano_look.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+name CRUST -> cartalith-render/src/volcano_look.rs::CRUST
+name CombStats -> cartalith-render/src/river_straight.rs::CombStats
+name D65 -> cartalith-render/src/colour_import.rs::D65
+name GH -> cartalith-render/src/render.rs::valley_split_tests::GH
+name GW -> cartalith-render/src/render.rs::valley_split_tests::GW
+name Item -> unknown
+name LAKE_DEPTH -> cartalith-civ/src/lib.rs::LAKE_DEPTH
+name MAX_ENTRIES -> cartalith-render/src/adjust.rs::MAX_ENTRIES
+name NYQ_PX -> cartalith-render/src/volcano_look.rs::NYQ_PX
+name NYQ_PX -> cartalith-spatial/src/colour_paint/material.rs::NYQ_PX
+name PNG_SIGNATURE -> cartalith-render/src/colour_import.rs::PNG_SIGNATURE
+name RAIN_MM_FULL -> cartalith-render/src/volcano_look.rs::RAIN_MM_FULL
+name ROT -> cartalith-render/src/volcano_look.rs::ROT
+name Resolution -> cartalith-render/src/colour_import.rs::Resolution
+name Rgb -> cartalith-render/src/adjust.rs::Rgb
+name Rgb -> cartalith-render/src/render.rs::Rgb
+name SL -> cartalith-render/src/render.rs::shore_tests::SL
+name SL -> cartalith-render/src/render.rs::valley_split_tests::SL
+name bilinear -> cartalith-render/src/render.rs::shore_tests::bilinear
+name bits -> cartalith-render/src/render.rs::shore_tests::bits
+name bits -> cartalith-render/src/render.rs::valley_split_tests::bits
+name bowl -> cartalith-render/src/render.rs::shore_tests::bowl
+name box_h -> cartalith-render/src/render.rs::box_h
+name box_v -> cartalith-render/src/render.rs::box_v
+name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies
+name cell_km -> cartalith-spatial/src/measure.rs::cell_km
+name clamp01 -> cartalith-render/src/render.rs::clamp01
+name close -> cartalith-render/src/adjust.rs::tests::close
+name cover -> cartalith-render/src/volcano_look.rs::cover
+name crossing -> cartalith-render/src/render.rs::shore_tests::crossing
+name ctx -> cartalith-render/src/render.rs::valley_split_tests::ctx
+name decode_png -> cartalith-assets/src/raster.rs::decode_png
+name default_true -> cartalith-render/src/adjust.rs::default_true
+name dist -> cartalith-render/src/render.rs::climate_ecotone_tests::dist
+name err -> cartalith-render/src/adjust.rs::err
+name fbm -> cartalith-noise/src/lib.rs::fbm
+name flow_px -> cartalith-render/src/volcano_look.rs::flow_px
+name gate -> cartalith-render/src/river_realism.rs::gate
+name ground -> cartalith-render/src/volcano_look.rs::ground
+name hash -> cartalith-noise/src/lib.rs::hash
+name hsl -> cartalith-render/src/adjust.rs::tests::hsl
+name in_range -> cartalith-render/src/adjust.rs::in_range
+name lerp -> cartalith-render/src/render.rs::lerp
+name luma -> cartalith-render/src/render.rs::luma
+name measure -> cartalith-spatial/src/measure.rs::measure
+name mix -> cartalith-render/src/render.rs::mix
+name oetf -> cartalith-render/src/adjust.rs::oetf
+name oetf -> cartalith-render/src/print_gamut_tests.rs::oetf
+name off -> cartalith-render/src/render.rs::climate_ecotone_tests::off
+name one -> cartalith-render/src/render.rs::one
+name resolve -> cartalith-render/src/colour_import.rs::resolve
+name same_bits -> cartalith-render/src/adjust.rs::tests::same_bits
+name sample_arr -> cartalith-render/src/render.rs::sample_arr
+name slope_at -> cartalith-render/src/pack.rs::slope_at
+name smoothstep -> cartalith-jsmath/src/lib.rs::smoothstep
+name srgb_eotf -> cartalith-render/src/print_gamut.rs::srgb_eotf
+name srgb_eotf -> cartalith-render/src/render.rs::srgb_eotf
+name srgb_oetf -> cartalith-render/src/colour_import.rs::srgb_oetf
+name srgb_oetf -> cartalith-render/src/render.rs::srgb_oetf
+name stack -> cartalith-render/src/adjust.rs::tests::stack
+name worlds -> cartalith-render/src/render.rs::valley_split_tests::worlds
+place cartalith-render/src/river_realism.rs::tests::the_shader_mirrors_the_realism_law include_str!(../../../godot-project/shell/map_shore.gdshader)
+static cartalith-render/src/print_gamut.rs::engine
+static cartalith-render/src/render.rs::ramp_is_shipped_default

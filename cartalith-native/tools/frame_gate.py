@@ -35,8 +35,14 @@ WHAT IT MUST NEVER DO
       skipped by name (`GATES_NOTHING`) and listed as skipped.
     * Write anywhere except `--report`, `--diff-out` and (`mkmask`) `--out`.
 
+    `--rust-step` (P-3): the step changes Rust, so REF is the parent's run and RUN the step's, and each cell's two result files
+    (`logs/<probe>_<form>[_<tag>].json`, `run_probe.py`) must name the library they loaded, with DIFFERENT `dll_sha256`, and
+    the same one before and after that run.  The same hash is red: the two runs loaded one build and would agree whatever
+    the step did.  A different hash proves nothing by itself (identical source relinks to another hash): that a run's
+    library is of its source is `run_probe.py`'s check, which refuses one older than the source and records the commit.
+
 USAGE
-    python -I tools/frame_gate.py --ref REF --run RUN [--masks DIR] [--probe P ...] [--form F ...]
+    python -I tools/frame_gate.py --ref REF --run RUN [--masks DIR] [--probe P ...] [--form F ...] [--rust-step]
                                   [--ref-tag T --run-tag T] [--self-pairs] [--report FILE] [--diff-out DIR]
     python -I tools/frame_gate.py mkmask --out DIR --probe P --form F [--pixels-only] [--dilate 1 --thin-rows 24 --pad-y 2 --pad-x 24] FRAMEDIR FRAMEDIR [...]
     The run is expected to be a complete run of every cell in the reference (use --probe/--form to narrow both); a probe that was
@@ -377,6 +383,28 @@ def compare_dirs(probe, form, rd, nd, rl, nl, maskdir, diff_out=None, check_logs
     return res
 
 
+def dll_hash(root, probe, form, tag):
+    """The `dll_sha256` `run_probe.py` recorded for one run, or None: no result file, one from before it recorded it, or a
+    run during which the library changed (its hash then names no run)."""
+    try:
+        r = json.loads((root / "logs" / f"{probe}_{form}{tag}.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    before = r.get("dll_sha256")
+    return before if r.get("dll_sha256_after", before) == before else None
+
+
+def rust_step_fails(ref_root, ref_tag, run_root, run_tag, probe, form):
+    """`--rust-step`'s failures for one cell (empty = pass): both runs name their library and the two differ.  A missing hash
+    fails; it must never be read as "differs"."""
+    a, b = dll_hash(ref_root, probe, form, ref_tag), dll_hash(run_root, probe, form, run_tag)
+    if not a or not b:
+        return [f"NO DLL HASH (ref {a and a[:12]}, run {b and b[:12]}): a Rust step needs both runs to name the library they loaded"]
+    if a == b:
+        return [f"SAME DLL {a[:12]} in the reference and the run: the run did not load the step's build"]
+    return []
+
+
 def cmd_compare(a):
     """The default command: pick the cells (every cell of `--ref`, or R0's own pairs with `--self-pairs`), compare each with
     `compare_cell`, print one row per cell and the failures under it.  Returns 0 pass, 1 a cell failed, 2 refused (an empty or
@@ -422,6 +450,8 @@ def cmd_compare(a):
     diff_out = pathlib.Path(a.diff_out) if a.diff_out else None
     for probe, form, rt, nt in jobs:
         results.append(compare_cell(probe, form, ref, rt, run, nt, maskdir, diff_out))
+        if a.rust_step:
+            results[-1]["fails"] += rust_step_fails(ref, rt, run, nt, probe, form)
     tot_frames = sum(r["byte"] + r["masked"] for r in results)
     tot_lines = sum(r["ok_lines"] + r["fail_lines"] for r in results)
     print(f"{'cell':<26}{'byte':>5}{'masked':>7}{'excl':>5}{'in-mask px':>11}{'info px':>9}{'ok lines':>9}{'fail lines':>11}  verdict")
@@ -610,6 +640,7 @@ def main(argv):
     p.add_argument("--ref-tag", default=None, help="reference folder suffix; default: the untagged run, else `_a` (R0's viewerframe)")
     p.add_argument("--run-tag", default="")
     p.add_argument("--self-pairs", action="store_true")
+    p.add_argument("--rust-step", action="store_true", help="the reference and the run must have loaded different libraries")
     p.add_argument("--report")
     p.add_argument("--diff-out")
     return cmd_compare(p.parse_args(argv))

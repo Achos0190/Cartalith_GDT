@@ -245,6 +245,29 @@ def main():
         Image.open(f).convert("RGBA").save(f, optimize=True, compress_level=1)
     check("byte mode: identical pixels, different encoding", "viewerframe", reencode, 1, "pixels equal, ENCODING differs")
     check("byte mode: one pixel differs", "viewerframe", lambda d, l: edit_pixel(frames_of(d, "*.png")[0], 3, 3), 1, "PIXELS DIFFER", absent="ENCODING differs")
+    # --- P-3: `--rust-step`, two copies of one cell so the frames and lines agree and only the library hashes decide ---
+    for name, ref_sha, run_sha, extra, want_rc, want_text in [
+            ("no hash and no --rust-step (control)", None, None, [], 0, "-> PASS"),
+            ("--rust-step with two different libraries (control)", "a" * 64, "b" * 64, ["--rust-step"], 0, "-> PASS"),
+            ("--rust-step with one library for both", "a" * 64, "a" * 64, ["--rust-step"], 1, "SAME DLL"),
+            ("--rust-step, the run names no library", "a" * 64, None, ["--rust-step"], 1, "NO DLL HASH"),
+            ("--rust-step, neither names a library", None, None, ["--rust-step"], 1, "NO DLL HASH"),
+            ("--rust-step, the run's library changed under it", "a" * 64, "b" * 64 + '", "dll_sha256_after": "c', ["--rust-step"], 1, "NO DLL HASH")]:
+        two = [pathlib.Path(tempfile.mkdtemp(prefix="fg_rust_")) for _ in range(2)]
+        try:
+            for d, sha in zip(two, (ref_sha, run_sha)):
+                copy_run(ref, d, "pc1roster")
+                if sha:
+                    (d / "logs" / "pc1roster_desktop.json").write_text('{"dll_sha256": "%s"}' % sha)
+            rc, text = gate(two[0], two[1], masks, "pc1roster", extra)
+        finally:
+            for d in two:
+                shutil.rmtree(d, ignore_errors=True)
+        ok = rc == want_rc and want_text in text
+        results.append(ok)
+        print(f"{'OK ' if ok else 'BAD'} {name}: rc={rc} (want {want_rc}) contains {want_text!r}")
+        if not ok:
+            print(text)
     # --- refusals ---
     empty = pathlib.Path(tempfile.mkdtemp(prefix="fg_empty_"))
     try:

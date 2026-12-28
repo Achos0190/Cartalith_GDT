@@ -1,0 +1,16 @@
+probe: exportdialog
+form: desktop
+verdict: PASS
+exit: 0
+wall_s: 18.3
+frames: 5
+script_errors: 0
+commit: f7538c288380aecf4bc2d1bad3e1d8a32e358410
+dirty: 0
+dll_sha256: 0aa72a3c44cda8843f5907113c6e5d885d69f64bdba6f4f60d53190e69b80345
+dll_sha256_after: 0aa72a3c44cda8843f5907113c6e5d885d69f64bdba6f4f60d53190e69b80345
+dll_built: 1798459633.0
+
+source file touched after the build, `exportdialog desktop`: REFUSED (linked 13:07:13, source written 13:16:19), exit 1
+line appended to a source file after the build, `savereopen headless`: REFUSED, exit 1
+the same edit with a time older than the library: runs, PASS, "f7538c288+1 changed", exit 0
