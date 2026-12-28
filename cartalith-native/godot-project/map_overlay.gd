@@ -5711,6 +5711,26 @@ func _plate_scissor_rect(rect: Rect2) -> Rect2:
 ## (`_plateframe_probe.gd`, check 10) is what sees a pin cut.
 const PLATE_PIN_ALLOWANCE_K := 1.25
 
+## The plate scissor (Plate frame follow-ups item 1, 2026-12-20). Ruling LA (a) moved the frame outside the map and
+## dropped the old inner-neatline scissor with it, after which edge town names and province labels ran across the frame
+## and off the plate. One scissor rect at the plate's OUTER edge (`_plate_scissor_rect`: `_plate_clip_rect` plus a
+## pin-head allowance at the top): names may sit on the frame band, nothing draws past it. It clips the layer items too:
+## a canvas item's clip bounds its children (`RendererCanvasCull` hands a clipping parent down as their clip owner).
+## **Not on an export copy**: the export writes the frame in Rust around the map's pixels (`render::PlateFrame`), and its
+## image edge is the plate's.
+##
+## Laid from two places. `_draw()`, because `Control` re-sets the item's custom rect and clip from its own rect on every
+## `NOTIFICATION_DRAW`, which fires just before it. And `view_changed()`, because the top allowance is sized from the pin
+## head, which is a number of screen pixels and so a different number of local px at every zoom: until 2026-12-28 only
+## `_draw()` laid it, a camera zoom does not run `_draw()`, and after zooming out a pin near the top edge lost the top of
+## its head. Must never `draw_*`.
+func _lay_plate_scissor() -> void:
+	var plate := _plate_scissor_rect(_displayed_rect())
+	if plate.has_area() and not _export_mode:
+		var ci := get_canvas_item()
+		RenderingServer.canvas_item_set_custom_rect(ci, true, plate)
+		RenderingServer.canvas_item_set_clip(ci, true)
+
 ## Edge labels cut mid-word (OUTSTANDING, verifier 2026-12-20 on `35308b4c`): `box`, a name's footprint in this control's
 ## local px, moved the least distance that puts all of it inside the plate (`_plate_clip_rect`) less `PLATE_NUDGE_PAD_PX`
 ## screen px of room for the halo -- the way `_draw_card` keeps a card on the screen. Returns `box` itself when it already
@@ -6374,21 +6394,7 @@ func _seed_label_boxes(rect: Rect2) -> Array[Rect2]:
 ## Must never `draw_*` on this control itself: the layer items are this item's
 ## children, so anything drawn here would sit UNDER every layer.
 func _draw() -> void:
-	var rect := _displayed_rect()
-	## The plate scissor (Plate frame follow-ups item 1, 2026-12-20). Ruling LA (a) moved the frame outside the map and
-	## dropped the old inner-neatline scissor with it, after which edge town names and province labels ran across the
-	## frame and off the plate. One scissor rect at the plate's OUTER edge (`_plate_scissor_rect`: `_plate_clip_rect` plus a pin-head allowance at the top): names may sit on the
-	## frame band, nothing draws past it. `Control` re-sets custom rect and clip from its own rect on every
-	## `NOTIFICATION_DRAW`, which fires just before `_draw()`, so this lasts until the next content draw; a camera move
-	## does not come here and need not, since the rect is in this control's local space, which the camera carries. It
-	## clips the layer items too: a canvas item's clip bounds its children (`RendererCanvasCull` hands a clipping parent
-	## down as their clip owner). **Not on an export copy**: the export writes the frame in Rust around the map's pixels
-	## (`render::PlateFrame`), and its image edge is the plate's.
-	var plate := _plate_scissor_rect(rect)
-	if plate.has_area() and not _export_mode:
-		var ci := get_canvas_item()
-		RenderingServer.canvas_item_set_custom_rect(ci, true, plate)
-		RenderingServer.canvas_item_set_clip(ci, true)
+	_lay_plate_scissor()
 	_content_gen += 1
 	## A content change re-lists the glyph pre-warm from the new labels
 	## (`_warm_step`); what was queued for the old ones is dropped.
@@ -6678,8 +6684,9 @@ func _ensure_layer_nodes() -> void:
 
 
 ## A camera move: pan, zoom, reset, `move_view_to`. `ViewportHost._update_lod()`
-## and `set_camera_zoom()` call this instead of `queue_redraw()`. Redraws the
-## per-move layers and rebuilds only the cached layers the move made stale.
+## and `set_camera_zoom()` call this instead of `queue_redraw()`. Re-lays the
+## plate scissor, redraws the per-move layers and rebuilds only the cached
+## layers the move made stale.
 ## Must never be used for a content change -- it would leave the cached layers
 ## showing the old content (see `_draw()`).
 ##
@@ -6687,6 +6694,7 @@ func _ensure_layer_nodes() -> void:
 ## background build takes off its budget for this frame (`_pump_builds`).
 func view_changed() -> void:
 	var t0 := Time.get_ticks_usec()
+	_lay_plate_scissor()   ## its pin-head allowance follows the zoom
 	_refresh_layers(false)
 	_frame_used_us += float(Time.get_ticks_usec() - t0)
 

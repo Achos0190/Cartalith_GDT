@@ -177,3 +177,29 @@ painted 3.37 and 12.97. Product mutants in a copy of `map_overlay.gd::_rebuild_f
 
 The line art bars were not turned red by these mutants: what shows them is the figure before the angle correction
 (1.18 px on the tablet). `_plateframe_probe` is unchanged.
+
+# Second follow-up, gui-small6: a pin near the top edge keeps its head at every zoom (2026-12-28)
+
+The scissor block of `map_overlay.gd::_draw` is now `_lay_plate_scissor()`, called from `_draw` and from
+`view_changed` (custom rect and clip). The comment that said a camera move need not come there is replaced.
+
+- **What else depends on that rect:** nothing. `_lay_plate_scissor` is the only reader of `_plate_scissor_rect`. `_into_plate`'s 3 px of halo room is
+  screen-sized too, but it is worked out inside the layer draws, which rebuild on a zoom.
+- **Feature icons:** their own item keeps its clip at the map's rect, which lies inside the plate scissor at every
+  zoom, so the intersection is unchanged (`_packclip_probe`).
+- **Zooming in**, the old pin layer stays on screen for the frames its rebuild takes, now under the new, smaller
+  allowance; a first-row head can be cut for those frames. Not measured.
+
+| `_zoomcost_probe` 1600 x 1000, vsync off | old | new |
+|---|---|---|
+| pan at x16, median frame (ms) | 2.50, 2.56, 2.63 | 2.59, 2.61 |
+| zoom notch call, median (ms) | 0.86, 0.84, 0.85 | 0.86, 0.84 |
+
+The call itself, timed 20 000 times in a copy of the plate probe: about 2 us.
+
+`_plateframe_probe`: desktop 1600 x 900 (64 checks), tablet 1280 x 800 touch (63), phone 1080 x 2340 at 2.8125 (63),
+0 failed. Mutant (the call removed from `view_changed`, tablet): the first-row pin check fails, 64 of 76 px of
+ink. The timing lines must stay out of the graded run: they lay the scissor themselves, and the first pass, which
+had them in, passed the mutant.
+
+On the desktop, once each: `_zoomhud` 36 of 36 (headless), `_packclip` 33 of 33, `_viewkeep` 68 of 68.
