@@ -11,7 +11,8 @@ extends "res://tools/sixt_fix_drive.gd"
 ##   detail   (3)     `Preferences > 3D detail`: the page header names the value just picked;
 ##   mapsheet (4)     the phone's MAP sheet fills its sheet (no blank tool-options strip under the body), the undo chip stays
 ##                    off the app bar's title with the sheet full, and the MAP tab leaves the domain tab where it was;
-##   civil    (5)     the CIVIL sheet's Journeys door does not overlap the dock row under it;
+##   civil    (5)     the CIVIL sheet's Journeys door does not overlap the dock row under it; since 2026-12-28 the door is
+##                    that list's first row and scrolls with it;
 ##   planner  (6)     the first journey-planner open after a generate, timed and split into its steps;
 ##   light    (7)     the 3D LIGHT row's track is wide enough to hit, and the phone has "Map sun".
 ##
@@ -663,20 +664,20 @@ func _phase_civil(ctx) -> void:
 			worst_name = "%s %s" % [c.name, str(DriveCtx.rect_of(c))]
 	ctx.log("METRIC door %s; largest overlap with another visible control %.0f px2: %s" % [str(dr), worst, worst_name])
 	_check(ctx, "(5) nothing else in the CIVIL sheet is drawn under the Journeys door (largest overlap %.0f px2)" % worst, worst < 40.0, worst_name)
-	var scroll: Control = app._left_dock_scroll
+	## The door is the list's first row (owner, 2026-12-28: it scrolls with the categories instead of standing above them).
+	var scroll: ScrollContainer = app._left_dock_scroll
 	var sr := DriveCtx.rect_of(scroll)
-	_check(ctx, "(5) the dock's scroller starts below the door (door end %.0f, scroller start %.0f)" % [dr.end.y, sr.position.y], sr.position.y >= dr.end.y - 1.0)
+	_check(ctx, "(5) the door is inside the dock's scroller, whole, at the top of the list (door %s, scroller %s)" % [str(dr), str(sr)], scroll.is_ancestor_of(door) and sr.encloses(dr))
 	var dpx: float = float(app._density()["value"]) if bool(app._density()["known"]) else 2.8125
 	var sheet_w: float = DriveCtx.rect_of(app._phone_dom_host).size.x
 	_check(ctx, "(5) the door is inset from both sheet edges like the palette above it (at least 8 dp; left %.0f, right %.0f px)" % [dr.position.x, sheet_w - dr.end.x], dr.position.x >= 8.0 * dpx and sheet_w - dr.end.x >= 8.0 * dpx, "left %.0f right %.0f" % [dr.position.x, sheet_w - dr.end.x])
-	_check(ctx, "(5) a gap of at least 3 dp separates the door from the scroller (gap %.0f px)" % (sr.position.y - dr.end.y), sr.position.y - dr.end.y >= 3.0 * dpx, "%.0f px" % (sr.position.y - dr.end.y))
-	# A dock scrolled up by a few rows: the first row is cut by the scroller's top edge, which must stay below the door.
-	app._left_dock_scroll.scroll_vertical = 60
+	_check(ctx, "(5) a gap of at least 3 dp separates the door from the list's top edge (gap %.0f px)" % (dr.position.y - sr.position.y), dr.position.y - sr.position.y >= 3.0 * dpx, "%.0f px" % (dr.position.y - sr.position.y))
+	scroll.scroll_vertical = 60
 	await ctx.wait(0.5)
 	await ctx.capture("civil_scrolled")
-	var sr2 := DriveCtx.rect_of(app._left_dock_scroll)
-	_check(ctx, "(5) with the dock scrolled the scroller still starts below the door (door end %.0f, scroller start %.0f)" % [DriveCtx.rect_of(door).end.y, sr2.position.y], sr2.position.y >= DriveCtx.rect_of(door).end.y - 1.0)
-	app._left_dock_scroll.scroll_vertical = 0
+	var moved := dr.position.y - DriveCtx.rect_of(door).position.y
+	_check(ctx, "(5) with the list scrolled the door moves up with it (%.0f px for %d px of scroll)" % [moved, scroll.scroll_vertical], scroll.scroll_vertical > 0 and absf(moved - float(scroll.scroll_vertical)) <= 1.0)
+	scroll.scroll_vertical = 0
 	var pal: Control = app.get("_phone_tool_palette")
 	if pal != null and pal.is_visible_in_tree():
 		_check(ctx, "(5) the door starts below the tool palette", dr.position.y >= DriveCtx.rect_of(pal).end.y - 1.0, "%s vs %s" % [str(dr), str(DriveCtx.rect_of(pal))])

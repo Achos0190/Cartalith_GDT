@@ -431,7 +431,7 @@ func set_domain_tools(domain: String, entries: Array) -> void:
 		_sync_phone_tool_palette()
 
 ## Ruling FL item 1 (MS-3), the phone's half of the palette: a row of the ACTIVE domain's tools at the TOP of the
-## domain sheet (`_phone_dom_host`, ahead of the Journeys row and the dock's mode switch). The cells are
+## domain sheet (`_phone_dom_host`, ahead of the dock's mode switch and scroller). The cells are
 ## `DccWidgets.tool_palette_flow()`'s, built from `_strip_entries()` -- the registry and the SCULPT-only gating the
 ## desktop palette bar reads -- so there is one definition of a domain's tools and no second chip strip: the dock's
 ## section headers stay the only chips. Rebuilt on every domain or mode change and whenever a workspace re-registers
