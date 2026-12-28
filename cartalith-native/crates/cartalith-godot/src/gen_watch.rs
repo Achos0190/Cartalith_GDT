@@ -189,9 +189,9 @@ mod tests {
     static ONE_RUN: Mutex<()> = Mutex::new(());
 
     thread_local! {
-        /// The log records of this thread as (module path, target, text) while its test listens, else `None`. Per thread, because other
+        /// The log records of this thread as [module path, target, text] while its test listens, else `None`. Per thread, because other
         /// tests run `compute_civilisation`, and so log its steps, at the same time.
-        static HEARD: RefCell<Option<Vec<(Option<String>, String, String)>>> = const { RefCell::new(None) };
+        static HEARD: RefCell<Option<Vec<[String; 3]>>> = const { RefCell::new(None) };
     }
 
     /// The test program's one logger: a process takes one, and `install_logger` runs only under Godot.
@@ -207,7 +207,7 @@ mod tests {
         fn log(&self, r: &log::Record) {
             let _ = HEARD.try_with(|h| {
                 if let Some(h) = h.borrow_mut().as_mut() {
-                    h.push((r.module_path().map(str::to_string), r.target().to_string(), r.args().to_string()));
+                    h.push([r.module_path().unwrap_or("no module path").to_string(), r.target().to_string(), r.args().to_string()]);
                 }
             });
         }
@@ -252,8 +252,8 @@ mod tests {
         let heard = HEARD.take().expect("set above");
         let steps: Vec<&str> = heard
             .iter()
-            .map(|(module, target, line)| {
-                assert_eq!((module.as_deref(), target.as_str()), (Some("cartalith_godot::gen_watch"), "cartalith-gen"), "{line}");
+            .map(|[module, target, line]| {
+                assert_eq!((module.as_str(), target.as_str()), ("cartalith_godot::gen_watch", "cartalith-gen"), "{line}");
                 // `[generate +0.1 s] <this step> (previous step '<the last one>' took 0.0 s)`
                 let step = line.split_once(" s] ").and_then(|(_, l)| l.rsplit_once(" (previous step '"));
                 step.unwrap_or_else(|| panic!("not a line of this thread's run: {line}")).0
