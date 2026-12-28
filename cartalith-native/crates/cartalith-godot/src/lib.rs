@@ -14980,7 +14980,7 @@ impl WorldGen {
     /// points at [`WAY_RENDER_STEP_CELLS`] -- `cartalith_civ::
     /// civ_catmull_rom_sample`, the one definition, not a second smoothing
     /// pass. Nothing upstream moves: `Way::pts` (and therefore `km`, the
-    /// network metrics, and `urban_adapter::um_primary_paths`, which reads
+    /// network metrics, and `urban_adapter::um_primary_paths_reach`, which reads
     /// the ways directly) is untouched and every road golden-parity test
     /// still asserts against it. The reference's own precedent for treating
     /// a grid-quantised road coordinate as too coarse *once LOD zoom exists*

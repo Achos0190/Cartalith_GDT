@@ -844,19 +844,6 @@ pub fn civ_join_dijkstra_segs_joined(ctx: &RouteContext, wps: &[(f64, f64)], mod
     JoinedRoute { path: JoinedPath { pts, brks, km, unreachable_legs }, legs, spans }
 }
 
-/// The share of `pts` (by index) inside a spliced span: what the planner's
-/// commit status reports as "on the way". `None` for an empty route.
-pub fn spliced_share(pts_len: usize, spans: &[WayRideSpan]) -> Option<f64> {
-    if pts_len == 0 {
-        return None;
-    }
-    let mut on: HashSet<usize> = HashSet::new();
-    for s in spans {
-        on.extend(s.i0..=s.i1.min(pts_len - 1));
-    }
-    Some(on.len() as f64 / pts_len as f64)
-}
-
 /// Tests of the way-join routing helpers. Test code only.
 #[cfg(test)]
 mod tests {

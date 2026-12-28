@@ -1257,7 +1257,7 @@ impl WorldGen {
     ///   integrals.
     /// - `"settlements"` — one row per settlement: `index` (into the live
     ///   `get_settlements()`), `tid`, `name`, `faction`, `kind`, `pop`,
-    ///   `wall_spec` (one of `cartalith_civ::military::WALL_SPECS`),
+    ///   `wall_spec` (`none`, `ditch`, `palisade` or `stone`),
     ///   `walled`, `defensibility` (0-1), and the MM-6 keys
     ///   ([`garrison_keys`]) when the settlement has a garrison — absent, not
     ///   `0`, when it has none (`MILITARY_MANPOWER_SCOPE.md` §5.6).

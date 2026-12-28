@@ -299,23 +299,6 @@ impl AtlasStore {
         Ok(Some(AtlasChunk { id, w: 0, h: 0, rg16, png }))
     }
 
-    /// Byte length of a stored chunk's `rg16`, without reading it.
-    /// `Ok(None)` if not baked.
-    ///
-    /// **Nothing calls this.** Cache sizing goes through [`Self::key_bytes`],
-    /// which stats *both* files of the pair and is what [`Self::world_bytes`]
-    /// and eviction actually use; this one covers the `.bin` alone.
-    /// `UNWIRED_FUNCTIONS.md` registers it as the superseded half of that
-    /// pair. Corrected 2026-09-01, where this said it was "used to size the
-    /// status readout".
-    pub fn chunk_len(&self, wk: &str, ts: usize, id: ChunkId) -> io::Result<Option<u64>> {
-        match fs::metadata(self.chunk_stem(wk, ts, id).with_extension("bin")) {
-            Ok(m) => Ok(Some(m.len())),
-            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
-            Err(e) => Err(e),
-        }
-    }
-
     /// `atlasDelete(key)` (reference line 10733).
     pub fn delete(&self, wk: &str, ts: usize, id: ChunkId) -> io::Result<()> {
         let stem = self.chunk_stem(wk, ts, id);
@@ -416,9 +399,8 @@ impl AtlasStore {
         Ok(total)
     }
 
-    /// One chunk's on-disk cost, both files. Metadata only — the point of
-    /// [`Self::chunk_len`] applied to the pair, so sizing the cache never
-    /// reads a byte of it.
+    /// One chunk's on-disk cost, both files. Metadata only, so sizing the
+    /// cache never reads a byte of it.
     fn key_bytes(&self, wk: &str, k: AtlasKey) -> u64 {
         let stem = self.chunk_stem(wk, k.ts, k.id);
         ["bin", "png"]

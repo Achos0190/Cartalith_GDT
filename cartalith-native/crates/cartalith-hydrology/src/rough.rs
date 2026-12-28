@@ -125,11 +125,6 @@ impl Roughness {
         }
         Roughness { noise, k: if k.is_finite() { k } else { ROUGH_STRENGTH } }
     }
-
-    /// The noise at cell `i` (for tests and the measurement).
-    pub fn noise_at(&self, i: usize) -> f32 {
-        self.noise[i]
-    }
 }
 
 /// **The rough receiver of cell `i`** over `field` (the routing surface), or
