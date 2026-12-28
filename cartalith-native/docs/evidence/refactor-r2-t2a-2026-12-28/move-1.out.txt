@@ -1,0 +1,22 @@
+note  edited cartalith-civ/src/water.rs::water_bodies_at (line 192, was cartalith-godot/src/sea_live_bridge.rs::water_bodies_at:64): `balance : Option < crate::render::LakeBalanceInputs > , ) ->` became `balance : Option < LakeBalanceInputs > , ) ->`
+note  edited cartalith-civ/src/water.rs::water_bodies_at (line 192, was cartalith-godot/src/sea_live_bridge.rs::water_bodies_at:64): `) -> cartalith_civ::WaterBodies { crate::render::water_bodies_floored_balanced ( field , rainfall` became `) -> crate::WaterBodies { water_bodies_floored_balanced ( field , rainfall`
+note  comment lines new: 0
+note  map cartalith_civ => crate: used 12 times
+note  moved 9: cartalith-native/crates/cartalith-godot/src/render.rs  -> cartalith-native/crates/cartalith-civ/src/water.rs 
+note  moved 1: cartalith-native/crates/cartalith-godot/src/sea_live_bridge.rs  -> cartalith-native/crates/cartalith-civ/src/water.rs 
+note  items: 28290 before, 28291 after; 28289 with equal tokens (10 moved), 1 edited (NOT proven by this tool)
+note  4 files changed, 0 of them .md (not judged)
+note  named as text: 5bb239b06:cartalith-native/crates/cartalith-engine/tests/layering.rs:725:    ("cartalith-godot/tests/render_it/main.rs", "cartalith-godot/src/render.rs"),
+note  named as text: 5bb239b06:cartalith-native/crates/cartalith-jsmath/tests/std_maths_ban.rs:69:    ("cartalith-godot/src/render.rs", &[
+note  named as text: 5bb239b06:cartalith-native/crates/cartalith-terrain/src/sculpt.rs:1250:    /// (`WorldGen::set_sea_level_live`, `cartalith-godot/src/sea_live_bridge.rs`),
+note  named as text: 5bb239b06:cartalith-native/godot-project/shell/engine_bridge.gd:4589:## (`cartalith-godot/src/sea_live_bridge.rs`), which says what it re-derives,
+note  named as text: 5bb239b06:cartalith-native/godot-project/shell/overlay_adjust.gd:112:## `crates/cartalith-godot/src/render.rs::SRGB_TO_P3` (derived there from the sRGB and P3
+listed  added moddoc cartalith-civ/src/water.rs::moddoc
+listed  edited cartalith-civ/src/water.rs::water_bodies_at 2 differences fe69bc1b
+listed  glob cartalith-civ::water - godot::prelude
+listed  glob cartalith-civ::water - rayon::prelude
+listed  home cartalith-native/crates/cartalith-civ/src/water.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs
+listed  mod + cartalith-civ::water Pub
+listed  name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies
+listed  wider cartalith-civ/src/water.rs::water_bodies_at: Crate to Pub
+GREEN

@@ -1,0 +1,2 @@
+# T2-a: the public surface, 1b477f52b against the step. The app crate has no public Rust item, so nothing goes; civ gains the module.
+new cartalith_civ::water # the water classification, read by cartalith-godot

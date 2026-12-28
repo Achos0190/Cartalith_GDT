@@ -1,0 +1,16 @@
+# T2-a, the edits (34e08d9a2): prose, four allow(dead_code), two ceilings. Parent 5bb239b06.
+comment-gone 9e30bc40  # the same comment: `keep_maar_lakes` stands in civ now
+doc cartalith-civ/src/lake_balance.rs::moddoc  # prose: where the function stands
+doc cartalith-civ/src/lib.rs::WaterBodies  # prose: where the function stands
+doc cartalith-civ/src/water.rs::LakeBalanceInputs  # prose: where the function stands
+doc cartalith-civ/src/water.rs::apply_forced_lakes  # prose: where the function stands
+doc cartalith-civ/src/water.rs::lakes_rain_gated  # prose: where the function stands
+doc cartalith-civ/src/water.rs::water_bodies_at  # prose: where the function stands
+doc cartalith-civ/src/water.rs::water_bodies_floored  # prose: where the function stands
+doc cartalith-civ/src/water.rs::water_bodies_floored_balanced  # prose: where the function stands
+doc cartalith-engine/src/lib.rs::WorldParams  # prose: where the function stands
+edited cartalith-civ/src/water.rs::apply_forced_lakes 1 difference 1f5d084b  # read: `dead_code` left the allow; a public function of a library does not need it
+edited cartalith-civ/src/water.rs::water_bodies_floored 1 difference 2f2cace6  # read: `dead_code` left the allow; a public function of a library does not need it
+edited cartalith-civ/src/water.rs::water_bodies_floored_balanced 1 difference 093cf006  # read: `dead_code` left the allow; a public function of a library does not need it
+edited cartalith-civ/src/water.rs::water_bodies_floored_keep 1 difference 4c387bac  # read: `dead_code` left the allow; a public function of a library does not need it
+edited cartalith-engine/tests/layering.rs::GODOT_FREE_CEILING 2 differences d6b9ffe1  # read: two ceilings lowered by what the move took out

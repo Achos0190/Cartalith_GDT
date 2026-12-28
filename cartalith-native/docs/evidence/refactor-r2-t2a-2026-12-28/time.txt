@@ -1,0 +1,18 @@
+GT-time of T2-a: parent = 1b477f52b, step = 34e08d9a2.
+world40k (2048 x 1024, planet), release test program, 5 generations a program, three rounds in turning order; control = the parent's file, copied. Machine shared.
+  parent  1: median   9292 ms [9002..9362], processor  200.8 s, peak 539 MiB, terrain=94f1d385f5e84499 civ=d2e3de4f7ce48f94
+  parent  2: median   9131 ms [9106..9242], processor  204.0 s, peak 539 MiB, terrain=94f1d385f5e84499 civ=d2e3de4f7ce48f94
+  parent  3: median   9149 ms [8848..9284], processor  205.1 s, peak 529 MiB, terrain=94f1d385f5e84499 civ=d2e3de4f7ce48f94
+  step    1: median   9750 ms [9540..9816], processor  204.5 s, peak 540 MiB, terrain=94f1d385f5e84499 civ=d2e3de4f7ce48f94
+  step    2: median   9208 ms [8801..9428], processor  198.4 s, peak 533 MiB, terrain=94f1d385f5e84499 civ=d2e3de4f7ce48f94
+  step    3: median   9560 ms [9325..9675], processor  203.3 s, peak 539 MiB, terrain=94f1d385f5e84499 civ=d2e3de4f7ce48f94
+  control 1: median   9785 ms [9696..9852], processor  208.0 s, peak 541 MiB, terrain=94f1d385f5e84499 civ=d2e3de4f7ce48f94
+  control 2: median   9776 ms [9713..9899], processor  206.2 s, peak 540 MiB, terrain=94f1d385f5e84499 civ=d2e3de4f7ce48f94
+  control 3: median   9167 ms [8922..9328], processor  204.8 s, peak 531 MiB, terrain=94f1d385f5e84499 civ=d2e3de4f7ce48f94
+  median of the 15 runs, ms: parent 9148.6, step 9539.8 (+4.3 %), control 9747.4 (+6.5 %)
+  fastest of the 15 runs, ms: parent 8848.0, step 8801.3 (-0.5 %), control 8921.8 (+0.8 %)
+  processor time, median of the 3 programs, s: parent 204.0, step 203.3 (-0.3 %), control 206.2 (+1.1 %)
+  stage Erosion, median of 15: parent 1254 ms, step 1306 (+4.2 %), control 1366 (+8.9 %)
+  stage Hydrology, median of 15: parent 236 ms, step 242 (+2.2 %), control 256 (+8.1 %)
+  stage terrain total, median of 15: parent 5672 ms, step 5910 (+4.2 %), control 6080 (+7.2 %)
+  stage civilisation, median of 15: parent 3477 ms, step 3649 (+5.0 %), control 3638 (+4.6 %)

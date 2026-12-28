@@ -1,0 +1,10 @@
+# T2-a, the move (5bb239b06): the water classification of cartalith-godot to cartalith_civ::water. Parent 1b477f52b.
+map cartalith_civ => crate                        # the block stands in that crate now
+added moddoc cartalith-civ/src/water.rs::moddoc  # the new file's two lines
+edited cartalith-civ/src/water.rs::water_bodies_at 2 differences fe69bc1b  # read: `crate::render::` went before two names that stand beside it now
+glob cartalith-civ::water - godot::prelude  # sea_live_bridge.rs had it for its #[func]s; the one function that came uses no name of it
+glob cartalith-civ::water - rayon::prelude  # render.rs had it for its pixel loops; the water block has no parallel loop
+home cartalith-native/crates/cartalith-civ/src/water.rs - cartalith-native/crates/cartalith-godot/tests/render_it/main.rs  # that program compiles render.rs itself; it reads the block from civ now
+mod + cartalith-civ::water Pub  # the app crate reads it
+name build_water_bodies -> cartalith-civ/src/lib.rs::build_water_bodies  # read: the call was `cartalith_civ::`, is `crate::` in civ: the same one; the other is a test's copy
+wider cartalith-civ/src/water.rs::water_bodies_at: Crate to Pub  # cartalith-godot calls it through sea_live_bridge's `use`

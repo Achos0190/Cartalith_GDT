@@ -1,0 +1,25 @@
+mutant 1, each lake rule reads the other's share: crates/cartalith-civ/src/water.rs
+  if b.inflow_fill { crate::lake_balance::RUNOFF_SHARE_FILL } else { crate::lake_balance::RUNOFF_SHARE }
+  became if b.inflow_fill { crate::lake_balance::RUNOFF_SHARE } else { crate::lake_balance::RUNOFF_SHARE_FILL }
+  cargo test -p cartalith-godot --test render_it lake  -> exit 101
+    FAILED balanced_lake_shore::the_balance_makes_a_two_column_lake_in_the_dry_bowl
+    FAILED balanced_lake_shore::a_balanced_lake_in_dry_country_is_contoured_by_its_depth
+    FAILED lake_balance_generation::production_funnel_equals_the_shared_balance
+    test result: FAILED. 35 passed; 3 failed; 2 ignored; 0 measured; 592 filtered out; finished in 25.71s
+    error: test failed, to rerun pass `-p cartalith-godot --test render_it`
+  cargo test -p cartalith-godot --lib -- lake playa maar  -> exit 0
+    test result: ok. 41 passed; 0 failed; 2 ignored; 0 measured; 1670 filtered out; finished in 7.86s
+  restored, the same bytes
+mutant 2, the maar lakes are kept against the finished map, not the flood's: crates/cartalith-civ/src/water.rs
+  keep_maar_lakes(&mut wb.classification, b, v, gw, gh);
+  became let c = wb.classification.clone();
+        let _ = b;
+        keep_maar_lakes(&mut wb.classification, &c, v, gw, gh);
+  cargo test -p cartalith-godot --test render_it lake  -> exit 101
+    FAILED sdf_river_and_biome::a_kept_maar_lake_gets_a_biome_band_at_its_edge
+    FAILED volcano_appearance::a_maar_lake_stands_under_the_lake_area_floor
+    test result: FAILED. 36 passed; 2 failed; 2 ignored; 0 measured; 592 filtered out; finished in 31.21s
+    error: test failed, to rerun pass `-p cartalith-godot --test render_it`
+  cargo test -p cartalith-godot --lib -- lake playa maar  -> exit 0
+    test result: ok. 41 passed; 0 failed; 2 ignored; 0 measured; 1670 filtered out; finished in 21.20s
+  restored, the same bytes
