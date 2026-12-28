@@ -47,7 +47,7 @@ pub fn bar_craters(class: &mut [u8], volcanoes: &[PlacedEdifice], soil: &[f32], 
         for y in ((e.cy - reach).ceil().max(0.0) as usize)..=((e.cy + reach).floor().min(gh as f64 - 1.0) as usize) {
             for at in (e.cx - reach).ceil() as i64..=(e.cx + reach).floor() as i64 {
                 let x = if wrap { at.rem_euclid(gw as i64) } else { at };
-                if x < 0 || x >= gw as i64 || (at as f64 - e.cx).hypot(y as f64 - e.cy) > reach {
+                if x < 0 || x >= gw as i64 || cartalith_jsmath::js_hypot(at as f64 - e.cx, y as f64 - e.cy) > reach {
                     continue;
                 }
                 let i = y * gw + x as usize;
