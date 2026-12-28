@@ -349,6 +349,10 @@ func _ready() -> void:
 	_build_card()
 	_refresh()
 
+## The status card was laid out or moved, so `card_rect()` answers anew. Before the card's first layout its rect is not the
+## card's (a wrapped label reports its height for no width), so whoever asked then must ask again (the waiting list).
+signal card_rect_changed
+
 ## The status card: title, the tier disclosure, the terrain line
 ## (`_terrain_line()`) and four actions. Built once; `_refresh()` rewrites its text.
 func _build_card() -> void:
@@ -363,6 +367,7 @@ func _build_card() -> void:
 	sb.content_margin_bottom = CARD_PAD * _unit
 	_card.add_theme_stylebox_override("panel", sb)
 	_card.mouse_filter = Control.MOUSE_FILTER_STOP
+	_card.item_rect_changed.connect(card_rect_changed.emit)
 	add_child(_card)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", int(CARD_GAP * _unit))

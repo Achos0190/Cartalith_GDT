@@ -103,3 +103,26 @@ run. Whether `regenflow_shots phone` was ever green before was not looked up.
   under a floating button. 153 s, 169 checks, 1 red (the 3D rows, mended in the next commit).
 - **Added:** `plateframe` (desktop, phone), `packclip`, `viewkeep`, `view3d_quadtree` (desktop). 24 to 51 s each, the
   quadtree 190 s. All green twice; pass against pass under masks from the same two runs: 0 cells failed.
+
+## The 3D rows on the phone, mended (the second commit)
+
+The cause was timing, not room: `right_dock.gd` asked whether a row could be pressed when 3D was switched on, before the
+3D view's card had been laid out, and nothing asked again. `view3d.gd` now says when the card is laid out or moved
+(`card_rect_changed`) and the dock reads the list again. `regenflow_shots phone`: 169 checks and 1 red before, 180 and 0
+after. The 3D leg alone on desktop, tablet and phone 393 x 852: the same lines before and after (20, 22 and 5 checks).
+Mutant: without the card's connection in `view3d.gd`, the run is red on the same line as before.
+
+## Plan for the recording (on the merged tree)
+
+- **Two full passes, no cell left out:** 40 cells, about 54 minutes of window time a pass, so about 108 minutes.
+  `regenflow` is 24 of the 54 and holds the window lock 8 minutes a cell.
+- **A control pass C of the quick cells with screenshots** (15 cells, about 8 minutes; `commands.md`), about 116 in all.
+  `regenflow`, `regenflow_shots phone`, `factionhub`, `view3d_quadtree`, `viewerframe` and `newproj` keep masks from two
+  runs (or need none); they stay gated, and a red there later is settled by running that cell again. A cell is proved for
+  pixel gating only by 4 held-out runs (`INFO_CELLS`); this plan does not prove that for any cell.
+- **The dry passes as extra mask runs, only where the picture is the same:** for each cell, gate the dry run against pass
+  A under masks made from A and B; add the dry run's folder to that cell's masks only if it passes. The merged tree has
+  three GUI changes since the dry passes, so some cells will not.
+- **If two hours must be cut:** the only second pass that adds no pixel evidence is that of the cells without
+  screenshots (`savereopen`, `func_shape`, `civilcensus`, `vault`, `pc1roster`, `fgui2_walk`, `newworld_sync`,
+  `viewkeep`), about 10 minutes. It is kept in the plan: it is what proves their check lines are stable.

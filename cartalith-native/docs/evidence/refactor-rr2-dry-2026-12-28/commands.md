@@ -23,13 +23,15 @@ cp $CARGO_TARGET_DIR/debug/cartalith_godot.dll $COPY/target/debug/
 mkdir -p C:/cw/rr2/impdata
 for n in 1 2; do APPDATA=C:/cw/rr2/impdata LOCALAPPDATA=C:/cw/rr2/impdata $GODOT --headless --path $COPY/godot-project --import; done
 
-# 3. Two full passes (about 65 minutes each, lock waits not counted).
+# 3. Two full passes (40 cells, about 54 minutes of window time each, lock waits not counted).
 sh $EV/record.sh A
 sh $EV/record.sh B
 
 # 4. New masks from A and B (the lane-d masks are not reused), then the control pass C against A.
 python -I $EV/masks_from_runs.py $OUT/masks $OUT/A $OUT/B
-sh $EV/record.sh C
+sh $EV/record.sh C "declutter desktop" "declutter tablet" "declutter phone" "exportdialog desktop" \
+  "exportdialog tablet" "exportdialog phone" "llmpanel desktop" "llmpanel tablet" "llmpanel phone" "townpins desktop" \
+  "ctxphone phone" "lmglyph desktop" "plateframe desktop" "plateframe phone" "packclip desktop"   # about 8 minutes
 python -I $TREE/cartalith-native/tools/frame_gate.py --ref $OUT/A --run $OUT/C --ref-tag "" --masks $OUT/masks --report $OUT/A_C.json
 
 # 5. Leave-one-out for the cells that leaked (add a pass D of those cells only: sh $EV/record.sh D "declutter phone" ...).
