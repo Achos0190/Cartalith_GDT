@@ -3,8 +3,6 @@
 R2 step T2-f (`REFACTOR_PLAN.md` §3.5; owner Ruling LF item 6; the request is R-3 in `world-scale-preanalysis-2026-12-27/README.md` §4).
 Branch `r2-t2f`, commit `644394b97` on `0c5eb1691` (`f0333335e` after it changes a comment of the test only), worktree `C:/cw/fx08c`. No behaviour changes.
 
-**Open: the time gate is not settled.** Its first run hit the brief's stop on the terrain's median. See "Time".
-
 ## What it is
 
 `generate_terrain_inner(p, force_precarve_flow, keep, tail) -> (WorldState, Option<HandDown>)`. `generate_terrain` picks the tail, by the line that stood in the
@@ -74,26 +72,39 @@ Equal within the spread; one kept field of a planet would be 8 MiB. What a head 
 
 ## Time
 
-GT-time (`world40k`, five generations a process), parent against step, release programs built in the same folder. **Three pairs** (`time.txt`), the machine at 10 to 19 % before:
+**Passed, on a quiet machine** (`quiet.txt`, `quiet.jsonl`, `tools/quiet.py`). GT-time (`world40k`, five generations a process), release programs built in the same folder, five rounds of parent, step and a
+byte-identical copy of the parent, the order changed every round. `C:/cw/.quiet_wanted` stood from 21:48:31 to 22:05:31; no compiler, Godot or test program was seen before or after any run, and others used 1.1 to 8.3 % of
+the processor. The bar, set beforehand: a stop is more than 3 % slower in the median and more than the copy's own difference.
 
-| | parent, median [min..max] | step | |
+| Median of 25 [min..max] | parent `0c5eb1691` | step `644394b97` | copy of the parent |
 |---|---|---|---|
-| terrain | 5,807 ms [5,498..7,812] | 6,042 [5,525..6,421] | **+4.05 %** |
-| terrain and civilisation | 9,380 ms [8,945..11,992] | 9,649 [8,978..10,351] | +2.87 % |
-| processor time of the process | 202.7 s | 202.5 s | -0.10 % |
+| terrain | 4,627 ms [4,570..4,837] | 4,622 [4,575..5,247], **-0.11 %** | 4,650 [4,568..5,676], +0.49 % |
+| terrain and civilisation | 7,788 ms [7,601..8,002] | 7,756 [7,570..8,533], **-0.40 %** | 7,789 [7,619..9,097], +0.02 % |
+| processor time, median of 5 | 191.6 s | 191.5 s, -0.05 % | 194.5 s, +1.51 % |
 
-**The terrain's median is over the 3 % that the brief calls a stop.** To learn whether it is real, a second run was laid down before it was started and is given whole (`time2.txt`, `tools/ab3.py`): six
-rounds of three programs, the third a byte-identical copy of the parent. The machine was busier (32 to 57 % before, other lanes compiling):
+**Before that it was not passed.** With two lanes beside, the terrain's median read +4.05 % (three pairs, `time.txt`; both together +2.87 %, processor time -0.10 %) and +3.95 % (six rounds, `time2.txt`, `tools/ab3.py`; +1.19 %,
++0.59 %), over the 3 % that the brief calls a stop. The copy of the parent read +3.19 % and +4.74 % in the same six rounds: a loaded machine cannot tell 3 % by the clock.
 
-| | step against parent | the copy against the parent it is a copy of |
-|---|---|---|
-| terrain, median of 30 | **+3.95 %** | +3.19 % |
-| terrain and civilisation | +1.19 % | +4.74 % |
-| processor time, median of 6 | +0.59 % | +1.12 % |
+## The planet's 2.3 s since G0-k (asked with the quiet slot)
 
-**What this says, and what it does not.** The clock on this machine, with two lanes beside, cannot tell 3 %: two equal programs differ by as much. Processor time, which `MISTAKES.md` asks for on a busy PC, shows no
-cost beyond that spread. But the terrain's median was above 3 % both times, so by the letter the gate is not passed, and I did not go on until a run fitted. **Owed:** the same three pairs on a
-quiet machine, or the coordinator's word that processor time decides.
+RR-1 read 8,520 to 8,905 ms where G0-k's record of 2026-12-21 was 6,362. In the same slot, three rounds of today's parent against the program of that record: lane B's commit `6fd2a9f7e`, built anew with today's
+compiler; it makes the recorded world (`terrain=4e8658818fc66499`).
+
+| Median of 15, ms | record, 2026-12-21 (median of 5) | the same commit today | today's parent | today's parent less the old program |
+|---|---|---|---|---|
+| Tectonics | 2,056 | 2,049 | 2,642 | **+593** |
+| Volcanism and impacts | 559 | 563 | 618 | +55 |
+| Erosion, Hydrology, Climate together | 1,244 | 1,229 | 1,338 | +109 |
+| terrain | 3,862 | 3,844 | 4,616 | **+772** |
+| civilisation | 2,500 | 2,771 | 3,160 | **+389** |
+| both | 6,362 | 6,586 | 7,767 | **+1,181** |
+
+- **About 1.2 s of it is the program**, 0.8 s in the terrain and 0.4 s in the civilisation; processor time says the same (164.3 against 193.5 s). The two make different worlds (55 towns and 83 ways then, 49 and 73 now).
+- **About 0.2 s is the same program being slower today than on 2026-12-21**, all of it in the civilisation; the terrain takes what it took. Why was not looked for.
+- **The rest of RR-1's figures, 0.8 to 1.1 s, was most likely the other lanes' programs beside it.** That is a subtraction, not a measurement: RR-1's own program was not run again.
+- **Erosion and Climate must be read together.** Alone they say +702 and -608 ms, because the causal order (R1.5) moved work from under the one mark to under the other.
+- **Where the 0.6 s of Tectonics probably is:** S6b (`relief::frame_as_drawn`, new with the volcanoes' height and the sea's depth) stands under that mark and makes the volcanoes, the craters, the sea level and the land's curve once more on a
+  copy; the volcano stage itself takes 618 ms. Not measured apart. It is a lead for R3.
 
 ## Not run
 
