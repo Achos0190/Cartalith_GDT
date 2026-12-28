@@ -1,0 +1,111 @@
+F|61000 classic 300 km|today|flows 30, into a lake 3, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61000 classic 300 km|on|flows 30, into a lake 3, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61037 classic 500 km|today|flows 25, into a lake 1, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61037 classic 500 km|on|flows 26, into a lake 1, out of it again for a cell or more 1, 0.6 km of lava beyond a lake, 0.6 km the longest
+F|61074 classic 800 km|today|flows 73, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61074 classic 800 km|on|flows 73, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61111 classic 800 km|today|flows 24, into a lake 2, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61111 classic 800 km|on|flows 23, into a lake 3, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61148 classic 1200 km|today|flows 22, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61148 classic 1200 km|on|flows 22, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61185 classic 2000 km|today|flows 28, into a lake 1, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61185 classic 2000 km|on|flows 28, into a lake 2, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61222 classic 3000 km|today|flows 27, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61222 classic 3000 km|on|flows 32, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61259 classic 300 km|today|flows 27, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61259 classic 300 km|on|flows 27, into a lake 1, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61296 classic 500 km|today|flows 66, into a lake 2, out of it again for a cell or more 1, 0.5 km of lava beyond a lake, 0.5 km the longest
+F|61296 classic 500 km|on|flows 64, into a lake 1, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61333 classic 800 km|today|flows 21, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61333 classic 800 km|on|flows 20, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61370 classic 800 km|today|flows 14, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61370 classic 800 km|on|flows 13, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61407 classic 1200 km|today|flows 66, into a lake 1, out of it again for a cell or more 1, 5.1 km of lava beyond a lake, 5.1 km the longest
+F|61407 classic 1200 km|on|flows 64, into a lake 4, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61444 classic 2000 km|today|flows 30, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61444 classic 2000 km|on|flows 30, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61481 classic 3000 km|today|flows 14, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|61481 classic 3000 km|on|flows 15, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62000 volcanic 250 km|today|flows 21, into a lake 4, out of it again for a cell or more 3, 4.3 km of lava beyond a lake, 2.6 km the longest
+F|62000 volcanic 250 km|on|flows 17, into a lake 2, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62041 volcanic 400 km|today|flows 28, into a lake 14, out of it again for a cell or more 1, 0.9 km of lava beyond a lake, 0.9 km the longest
+F|62041 volcanic 400 km|on|flows 25, into a lake 11, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62082 volcanic 600 km|today|flows 21, into a lake 1, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62082 volcanic 600 km|on|flows 26, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62123 volcanic 800 km|today|flows 32, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62123 volcanic 800 km|on|flows 28, into a lake 2, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62164 volcanic 1000 km|today|flows 8, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62164 volcanic 1000 km|on|flows 12, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62205 volcanic 1500 km|today|flows 19, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62205 volcanic 1500 km|on|flows 26, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62246 volcanic 2500 km|today|flows 14, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62246 volcanic 2500 km|on|flows 14, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62287 volcanic 250 km|today|flows 39, into a lake 6, out of it again for a cell or more 1, 1.7 km of lava beyond a lake, 1.7 km the longest
+F|62287 volcanic 250 km|on|flows 32, into a lake 10, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62328 volcanic 400 km|today|flows 44, into a lake 3, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62328 volcanic 400 km|on|flows 56, into a lake 4, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62369 volcanic 600 km|today|flows 34, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62369 volcanic 600 km|on|flows 35, into a lake 3, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62410 volcanic 800 km|today|flows 0, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62410 volcanic 800 km|on|flows 0, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62451 volcanic 1000 km|today|flows 39, into a lake 2, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62451 volcanic 1000 km|on|flows 38, into a lake 2, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62492 volcanic 1500 km|today|flows 21, into a lake 7, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62492 volcanic 1500 km|on|flows 14, into a lake 2, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62533 volcanic 2500 km|today|flows 8, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|62533 volcanic 2500 km|on|flows 10, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63000 archipelago 500 km|today|flows 1, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63000 archipelago 500 km|on|flows 1, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63043 rift 800 km|today|flows 2, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63043 rift 800 km|on|flows 2, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63086 earth 1400 km|today|flows 12, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63086 earth 1400 km|on|flows 12, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63129 supercontinent 500 km|today|flows 3, into a lake 2, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63129 supercontinent 500 km|on|flows 4, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63172 archipelago 800 km|today|flows 15, into a lake 5, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63172 archipelago 800 km|on|flows 14, into a lake 7, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63215 rift 1400 km|today|flows 15, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63215 rift 1400 km|on|flows 16, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63258 earth 500 km|today|flows 3, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63258 earth 500 km|on|flows 3, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63301 supercontinent 800 km|today|flows 6, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63301 supercontinent 800 km|on|flows 7, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63344 archipelago 1400 km|today|flows 6, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63344 archipelago 1400 km|on|flows 10, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63387 rift 500 km|today|flows 11, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|63387 rift 500 km|on|flows 13, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|64000 volcanic 40075 km|today|flows 11, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|64000 volcanic 40075 km|on|flows 5, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|64047 volcanic 20000 km|today|flows 1, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|64047 volcanic 20000 km|on|flows 21, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|64094 earth 10000 km|today|flows 4, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|64094 earth 10000 km|on|flows 7, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|64141 earth 5000 km|today|flows 0, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|64141 earth 5000 km|on|flows 0, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|64188 classic 40075 km|today|flows 16, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|64188 classic 40075 km|on|flows 21, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|64235 classic 20000 km|today|flows 0, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|64235 classic 20000 km|on|flows 22, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|64282 archipelago 10000 km|today|flows 6, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|64282 archipelago 10000 km|on|flows 14, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|64329 archipelago 5000 km|today|flows 42, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|64329 archipelago 5000 km|on|flows 33, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|65000 volcanic 800 km|today|flows 40, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|65000 volcanic 800 km|on|flows 38, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|65053 archipelago 800 km|today|flows 16, into a lake 4, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|65053 archipelago 800 km|on|flows 17, into a lake 4, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|65106 volcanic 800 km|today|flows 2, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|65106 volcanic 800 km|on|flows 4, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|65159 archipelago 800 km|today|flows 18, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+F|65159 archipelago 800 km|on|flows 31, into a lake 0, out of it again for a cell or more 0, 0.0 km of lava beyond a lake, 0.0 km the longest
+FS|flows | on|1095
+FS|flows | today|1025
+FS|into a lake | on|62
+FS|into a lake | today|58
+FS|km beyond a lake | on|0.6474386937090368
+FS|km beyond a lake | today|12.617609516128
+FS|out again | on|1
+FS|out again | today|7
+FS|worlds with one | on|1
+FS|worlds with one | today|5
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1750 filtered out; finished in 520.19s

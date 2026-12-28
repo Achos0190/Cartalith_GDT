@@ -1,0 +1,9 @@
+D|62041 volcanic 400 km|today|lake cells in living craters: by the ground alone 0 (0 under the sea level), on the map as the app draws it 0 (0 under)|cells lifted 177
+D|62041 volcanic 400 km|on|lake cells in living craters: by the ground alone 14 (14 under the sea level), on the map as the app draws it 14 (14 under)|cells lifted 2
+DV|62041|on|volcano 7 Strato 30 years, radius 60.4 cells (23.6 km), rim 1.81 cells, at 257,161|14 lake cells in its crater, ground -183 to -39 m, before the step -401 to -42 m|the lake is 192 cells|the summit's highest cell 2070 m
+D|62041 volcanic 400 km|on, closed pools under the sea too|lake cells in living craters: by the ground alone 0 (0 under the sea level), on the map as the app draws it 0 (0 under)|cells lifted 16
+D|62328 volcanic 400 km|today|lake cells in living craters: by the ground alone 0 (0 under the sea level), on the map as the app draws it 0 (0 under)|cells lifted 23
+D|62328 volcanic 400 km|on|lake cells in living craters: by the ground alone 2 (2 under the sea level), on the map as the app draws it 2 (2 under)|cells lifted 2
+DV|62328|on|volcano 20 Cinder 32 years, radius 2.5 cells (1.0 km), rim 0.95 cells, at 325,378|1 lake cells in its crater, ground -151 to -151 m, before the step -207 to -207 m|the lake is 522 cells|the summit's highest cell 35 m
+DV|62328|on|volcano 27 Cinder 44 years, radius 2.5 cells (1.0 km), rim 0.95 cells, at 330,374|1 lake cells in its crater, ground -176 to -176 m, before the step -292 to -292 m|the lake is 522 cells|the summit's highest cell 86 m
+D|62328 volcanic 400 km|on, closed pools under the sea too|lake cells in living craters: by the ground alone 0 (0 under the sea level), on the map as the app draws it 0 (0 under)|cells lifted 4

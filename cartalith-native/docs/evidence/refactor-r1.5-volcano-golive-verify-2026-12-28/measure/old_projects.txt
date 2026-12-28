@@ -1,0 +1,64 @@
+61074
+   head: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 56 of 74 the same, most of a whole map 0.42 %, of any picture 0.42 % (Antique), 18 styles
+   nolava: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 74 of 74 the same, most of a whole map 0.00 %, of any picture 0.00 % (), 0 styles
+   recompute: 0 members differ, the land the same, sea floor recorded None, settlements (and beside a living crater) (42, 0) then (42, 0)
+   again: 20 members differ, the land MOVED, sea floor recorded True, settlements (and beside a living crater) (42, 0) then (43, 0)
+   generated again against a new world of the same settings: members that differ (['entities/settlements.json', 'entities/ways.json'], [])
+61259
+   head: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 56 of 74 the same, most of a whole map 0.44 %, of any picture 0.44 % (Antique), 18 styles
+   nolava: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 74 of 74 the same, most of a whole map 0.00 %, of any picture 0.00 % (), 0 styles
+   recompute: 0 members differ, the land the same, sea floor recorded None, settlements (and beside a living crater) (40, 0) then (40, 0)
+   again: 24 members differ, the land MOVED, sea floor recorded True, settlements (and beside a living crater) (40, 0) then (42, 0)
+   generated again against a new world of the same settings: members that differ (['entities/settlements.json', 'entities/ways.json'], [])
+62041
+   head: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 38 of 74 the same, most of a whole map 0.01 %, of any picture 0.12 % (Antique tile 2), 18 styles
+   nolava: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 74 of 74 the same, most of a whole map 0.00 %, of any picture 0.00 % (), 0 styles
+   recompute: 0 members differ, the land the same, sea floor recorded None, settlements (and beside a living crater) (17, 0) then (17, 0)
+   again: 24 members differ, the land MOVED, sea floor recorded True, settlements (and beside a living crater) (17, 0) then (30, 0)
+   generated again against a new world of the same settings: members that differ (['entities/settlements.json', 'entities/ways.json'], [])
+62205
+   head: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 58 of 74 the same, most of a whole map 0.00 %, of any picture 0.00 % (Antique), 16 styles
+   nolava: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 74 of 74 the same, most of a whole map 0.00 %, of any picture 0.00 % (), 0 styles
+   recompute: 0 members differ, the land the same, sea floor recorded None, settlements (and beside a living crater) (23, 0) then (23, 0)
+   again: 24 members differ, the land MOVED, sea floor recorded True, settlements (and beside a living crater) (23, 0) then (27, 0)
+   generated again against a new world of the same settings: members that differ (['entities/settlements.json', 'entities/ways.json'], [])
+63000
+   head: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 58 of 74 the same, most of a whole map 0.00 %, of any picture 0.00 % (Antique), 16 styles
+   nolava: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 74 of 74 the same, most of a whole map 0.00 %, of any picture 0.00 % (), 0 styles
+   recompute: 0 members differ, the land the same, sea floor recorded None, settlements (and beside a living crater) (40, 0) then (40, 0)
+   again: 24 members differ, the land MOVED, sea floor recorded True, settlements (and beside a living crater) (40, 0) then (38, 0)
+   generated again against a new world of the same settings: members that differ (['entities/settlements.json', 'entities/ways.json'], [])
+63043
+   head: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 57 of 74 the same, most of a whole map 0.02 %, of any picture 0.02 % (Antique), 17 styles
+   nolava: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 74 of 74 the same, most of a whole map 0.00 %, of any picture 0.00 % (), 0 styles
+   recompute: 0 members differ, the land the same, sea floor recorded None, settlements (and beside a living crater) (43, 0) then (43, 0)
+   again: 20 members differ, the land MOVED, sea floor recorded True, settlements (and beside a living crater) (43, 0) then (43, 0)
+   generated again against a new world of the same settings: members that differ (['entities/settlements.json', 'entities/ways.json'], [])
+63086
+   head: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 56 of 74 the same, most of a whole map 0.01 %, of any picture 0.01 % (Antique), 18 styles
+   nolava: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 74 of 74 the same, most of a whole map 0.00 %, of any picture 0.00 % (), 0 styles
+   recompute: 0 members differ, the land the same, sea floor recorded None, settlements (and beside a living crater) (47, 0) then (47, 0)
+   again: 20 members differ, the land MOVED, sea floor recorded True, settlements (and beside a living crater) (47, 0) then (51, 0)
+   generated again against a new world of the same settings: members that differ (['entities/settlements.json', 'entities/ways.json'], [])
+64000
+   head: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 74 of 74 the same, most of a whole map 0.00 %, of any picture 0.00 % (), 0 styles
+   nolava: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 74 of 74 the same, most of a whole map 0.00 %, of any picture 0.00 % (), 0 styles
+   recompute: 0 members differ, the land the same, sea floor recorded None, settlements (and beside a living crater) (19, 0) then (19, 0)
+   again: 20 members differ, the land MOVED, sea floor recorded True, settlements (and beside a living crater) (19, 0) then (18, 0)
+   generated again against a new world of the same settings: members that differ (['entities/settlements.json', 'entities/ways.json'], [])
+populated_2026-12-21
+   head: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 56 of 74 the same, most of a whole map 0.86 %, of any picture 0.86 % (Antique), 18 styles
+   nolava: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 74 of 74 the same, most of a whole map 0.00 %, of any picture 0.00 % (), 0 styles
+   recompute: 2 members differ, the land the same, sea floor recorded None, settlements (and beside a living crater) (9, 0) then (9, 0)
+   again: 24 members differ, the land MOVED, sea floor recorded True, settlements (and beside a living crater) (9, 0) then (11, 0)
+project_384cap_512x328_2026-09-28
+   head: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 74 of 74 the same, most of a whole map 0.00 %, of any picture 0.00 % (), 0 styles
+   nolava: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 74 of 74 the same, most of a whole map 0.00 %, of any picture 0.00 % (), 0 styles
+   recompute: 0 members differ, the land the same, sea floor recorded None, settlements (and beside a living crater) (240, 0) then (240, 0)
+   again: 30 members differ, the land MOVED, sea floor recorded True, settlements (and beside a living crater) (240, 0) then (40, 0)
+project_pre_substrate_2026-09-24
+   head: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 74 of 74 the same, most of a whole map 0.00 %, of any picture 0.00 % (), 0 styles
+   nolava: members that differ ['params.json'], settings ['civ.crater_keep_out', 'gen.sea_floor_earth', 'volc.height_limit', 'volc.lava_course']; pictures 74 of 74 the same, most of a whole map 0.00 %, of any picture 0.00 % (), 0 styles
+   recompute: 0 members differ, the land the same, sea floor recorded None, settlements (and beside a living crater) (8, 0) then (8, 0)
+   again: 28 members differ, the land MOVED, sea floor recorded True, settlements (and beside a living crater) (8, 0) then (8, 0)
+{'head': {'archives_equal_but_params': 11, 'pictures_equal': 657, 'pictures': 814, 'projects_with_a_changed_picture': 8}, 'nolava': {'archives_equal_but_params': 11, 'pictures_equal': 814, 'pictures': 814, 'projects_with_a_changed_picture': 0}}
