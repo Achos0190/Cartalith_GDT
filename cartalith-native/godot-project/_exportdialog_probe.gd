@@ -50,6 +50,7 @@ extends Node
 ## screenshot and `RESULT: PASS|FAIL (<n> failed)`. It writes a real 2048 export to disk (section 5). Exit 0 when no
 ## check failed, 1 otherwise or when the menu row or the dialog is missing, 2 from the watchdog (`WATCHDOG: the probe did
 ## not finish`).
+const Kit := preload("res://_probe_kit.gd")
 
 var _fails := 0
 
@@ -247,6 +248,7 @@ func _ready() -> void:
 	_ok(d.export_refusal() == "", "2048 with a destination: Export enabled")
 	await get_tree().create_timer(0.5).timeout
 	var shot := "user://_exportdialog_%s.png" % mode
+	await Kit.steady(app)
 	get_viewport().get_texture().get_image().save_png(shot)
 	print("SHOT %s" % ProjectSettings.globalize_path(shot))
 
@@ -305,6 +307,7 @@ func _ready() -> void:
 	_ok(ow != null and is_instance_valid(ow) and ow.visible, "an existing destination opens the replace prompt")
 	_ok(not bool(d.get("_running")), "nothing runs while the prompt is open")
 	var oshot := "user://_exportdialog_overwrite_%s.png" % mode
+	await Kit.steady(app)
 	get_viewport().get_texture().get_image().save_png(oshot)
 	print("SHOT %s" % ProjectSettings.globalize_path(oshot))
 	if ow != null and is_instance_valid(ow):
@@ -350,6 +353,7 @@ func _ready() -> void:
 	_ok(bridge.world_gen.get_look() == look_before, "the live map's look is unchanged (%s)" % look_before)
 	await get_tree().create_timer(0.4).timeout
 	var lshot := "user://_exportdialog_look_%s.png" % mode
+	await Kit.steady(app)
 	get_viewport().get_texture().get_image().save_png(lshot)
 	print("SHOT %s" % ProjectSettings.globalize_path(lshot))
 
@@ -380,6 +384,7 @@ func _ready() -> void:
 	sizes.select(i2048)
 	await get_tree().create_timer(0.4).timeout
 	var jshot := "user://_exportdialog_jpeg_%s.png" % mode
+	await Kit.steady(app)
 	get_viewport().get_texture().get_image().save_png(jshot)
 	print("SHOT %s" % ProjectSettings.globalize_path(jshot))
 	var jsizes := {}

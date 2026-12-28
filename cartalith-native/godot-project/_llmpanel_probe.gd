@@ -38,6 +38,7 @@ extends Node
 ##  10. LEAKS: the key is absent from the note, the settings file, every label in the window and
 ##      `godot.log`.
 ## Result: `RESULT: PASS|FAIL (<n> failed)`. Exit 0 pass, 1 fail, 2 bad argument or watchdog.
+const Kit := preload("res://_probe_kit.gd")
 
 const SECRET := "sk-PROBE-SECRET-0123456789wxyz"
 const ENV_VAR := "CART_LLM_PROBE_KEYVAR"
@@ -82,6 +83,7 @@ func _shot(tag: String) -> void:
 	if _shots == "":
 		return
 	await _settle(3)
+	await Kit.steady(_app)
 	## Shots numbered 10 and up belong to LLM-4 (counter, cap, retry); the rest are LLM-3's.
 	var path := _shots.path_join("llm%s_%s_%s.png" % ["4" if int(tag.get_slice("_", 0)) >= 10 else "3", _mode, tag])
 	get_viewport().get_texture().get_image().save_png(path)

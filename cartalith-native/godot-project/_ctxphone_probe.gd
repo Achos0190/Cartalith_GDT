@@ -62,6 +62,7 @@ extends Node
 ## ABORT: ... ###` and exits 2. Prints `PASS|FAIL  <what>  got= want=` rows and tagged state lines (`FIXTURE`, `S`, `H`,
 ## `D`, `R`, `SEL`, `PW`, `PC`, `FR` ...), and `### CTXPHONE GREEN|RED <passed>/<total> checks passed ###`. Saves
 ## `ctxphone_<tag>.png` captures. Exit 0 on GREEN, 1 on RED.
+const Kit := preload("res://_probe_kit.gd")
 
 const SEED := 552017
 
@@ -111,6 +112,7 @@ func _shot(tag: String) -> void:
 	if dir == "":
 		return
 	await _peek_settled("shot %s" % tag)
+	await Kit.steady(app)
 	await RenderingServer.frame_post_draw
 	var img: Image = _vp.get_texture().get_image()
 	img.save_png(dir.path_join("ctxphone_%s.png" % tag))
