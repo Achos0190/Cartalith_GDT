@@ -92,7 +92,7 @@ run under `app.gd::busy_run` with `shell/busy_overlay.gd`. `shell/command_index.
 ### 2.3 Two boundaries: the golden baseline and the shipped app
 
 `DECISIONS.md` §7p: a deliberate change is a switch that is **off in `cartalith_engine::WorldParams::defaults`** (the
-golden baseline, so JS goldens never move) and **on in `cartalith_godot::params::defaults`** (new worlds in the app).
+golden baseline, so JS goldens never move) and **on in `cartalith_engine::params::defaults`** (new worlds in the app).
 Each switch in `params::defaults` carries a comment naming its ruling.
 
 - **Hidden switches.** `params::NOT_OFFERED` lists a subset of the keys with no GUI control (for example `peak_earth`,
@@ -473,7 +473,7 @@ below follow that grouping, then the Vault, the assistant, export and saves, and
   not `app.gd::_run_pipeline` (the tool options' RUN button); owner ruling 9. That `_regenerate_live` prompts before
   discarding hand-authored work comes from comments only: **UNVERIFIED**.
 - **New World preview.** `cartalith_engine::preview::preview_params` shares `tectonic_substrate`.
-- **Parameters.** `cartalith_godot::params::ParamSpec` (`GENERATION_PARAMETERS.md`).
+- **Parameters.** `cartalith_engine::params::ParamSpec` (`GENERATION_PARAMETERS.md`).
 - **Rock paint and local re-erosion.** `cartalith_engine::rock_paint` (section 3).
 - **Sculpt, import, centre, fjords, paint, icons, measure, undo, finalize and bake, timeline years.** Section 3.3.
 

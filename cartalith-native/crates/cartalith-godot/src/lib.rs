@@ -5653,6 +5653,33 @@ fn hamlet_ground(ws: &cartalith_engine::WorldState, civ: &CivData, opts: &cartal
     ws.field.iter().enumerate().map(|(i, &h)| f64::from(h) >= sea && barred.as_ref().is_none_or(|b| b[i] != cartalith_civ::crater_zone::SITE_BARRED)).collect()
 }
 
+/// [`compute_civilisation_with`], its steps named in the log through [`gen_watch::mark`]: what generation, every re-run and the tests call.
+///
+/// Why a wrapper: on a device a line's logcat tag is the module its `log!` stands in, and the owner greps for this crate's
+/// (`REFACTOR_PLAN.md` D-7), so the body may leave this crate (step T2-d) and the log call may not. Must only hand its arguments on.
+#[allow(clippy::too_many_arguments)] // the pass's own
+fn compute_civilisation(
+    ws: &cartalith_engine::WorldState,
+    gw: usize,
+    gh: usize,
+    world: bool,
+    map_width_km: f64,
+    peak_m: f64,
+    river_density: f64,
+    opts: &cartalith_engine::CivParams,
+    faction_cultures: &[&str],
+    keep: Option<KeptCiv>,
+    ocean_wind: (&cartalith_civ::JpCoarseField, &cartalith_civ::JpCoarseField),
+    forced_lakes: Option<&[u8]>,
+    lake_balance: bool,
+    lake_inflow_fill: bool,
+) -> CivData {
+    compute_civilisation_with(
+        &gen_watch::mark, ws, gw, gh, world, map_width_km, peak_m, river_density, opts, faction_cultures, keep, ocean_wind, forced_lakes,
+        lake_balance, lake_inflow_fill,
+    )
+}
+
 /// The civilisation pass over a finished world: biome, soil, water access, carrying capacity, resource potentials,
 /// settlement suitability, placement, roads, provinces and naming, in the order the body below runs them, returned as one [`CivData`].
 ///
@@ -5665,7 +5692,10 @@ fn hamlet_ground(ws: &cartalith_engine::WorldState, civ: &CivData, opts: &cartal
 /// civilisations), and runs on the CPU whatever `use_gpu` says (Ruling EZ item 3, noted at the resource potentials). The
 /// early `drop`s below are memory only: a release must follow the value's last reader, never precede it.
 #[allow(clippy::too_many_arguments)] // one parameter per fact read, so that a test can hand over each
-fn compute_civilisation(
+fn compute_civilisation_with(
+    // Told each of the fourteen steps as it begins, in order and on the calling thread, for the log and its watchdog. A hook, so that
+    // nothing here logs (`REFACTOR_PLAN.md` D-7); nothing computed here may depend on it.
+    mark: &dyn Fn(&'static str),
     ws: &cartalith_engine::WorldState,
     gw: usize,
     gh: usize,
@@ -5705,7 +5735,7 @@ fn compute_civilisation(
     // reason (read only with `lake_balance`).
     lake_inflow_fill: bool,
 ) -> CivData {
-    gen_watch::mark("civ: water bodies, biome, soil, carrying capacity");
+    mark("civ: water bodies, biome, soil, carrying capacity");
     let keeping = keep.is_some();
     // The reference's `wantCounts`. Only the auto-populate path reads it: the
     // SG-02 keep path places nothing.
@@ -5757,7 +5787,7 @@ fn compute_civilisation(
     // `SNAP_GPU=0 SNAP_CIV_GPU=1`: civ digest `ffb0fad0` against `92a11160`;
     // `PERFORMANCE_BENCHMARKS.md` §12.8) and were not faster end to end on
     // either. The kernels stay in `cartalith-gpu` with their own tests.
-    gen_watch::mark("civ: resource potentials");
+    mark("civ: resource potentials");
     let mut resources = cartalith_civ::build_resource_potentials(
         &lithology,
         Some(&ws.boundary_type),
@@ -5793,7 +5823,7 @@ fn compute_civilisation(
     // steady-state after `compute_civilisation()` returns is unaffected,
     // only this function's own transient peak grows by that bounded amount.
 
-    gen_watch::mark("civ: corridors, landmass, coast reach, flood");
+    mark("civ: corridors, landmass, coast reach, flood");
     let raw_slope = cartalith_civ::build_raw_slope_field(&ws.field, gw, gh, world);
     let corridors = cartalith_civ::build_route_corridors(&ws.field, &raw_slope, Some(&ws.flow_discharge), gw, gh, sea_level, world, flow_thresh);
     let landmass = cartalith_civ::build_landmass_quality(&ws.field, Some(&carrying_cap), gw, gh, sea_level, world);
@@ -5818,7 +5848,7 @@ fn compute_civilisation(
     // (`WorldState::stream_order` traced along `channels`), traced only when a
     // switch below reads it, so the reference boundary allocates nothing for
     // it. `None` for a world without that network (a loaded save).
-    gen_watch::mark("civ: river network and river terms");
+    mark("civ: river network and river terms");
     let map_net = if opts.river_front || opts.map_rivers || opts.site_map_terms { map_river_network(ws, gw, gh) } else { None };
     // One network, two products: `river_order` for the road network's
     // crossing costs and the settlement diagnostics below, `river_polys` for
@@ -5900,7 +5930,7 @@ fn compute_civilisation(
     // `soil_slope` above IS that answer, bit for bit.
     // CPU whatever `use_gpu` says (Ruling EZ item 3; see the resource
     // potentials above).
-    gen_watch::mark("civ: settlement suitability");
+    mark("civ: settlement suitability");
     let mut suit = cartalith_civ::build_settlement_suitability(
         &soil, &water_access, &carrying_cap, &ws.field, &soil_slope, gw, gh, sea_level, Some(&ctx),
     );
@@ -6011,7 +6041,7 @@ fn compute_civilisation(
     // metropolis pass below is skipped there. Fixed counts take one pass too,
     // the reference's own `if(wantCounts) break` (v2.11 26107): re-tiering by
     // centrality would undo the counts the user asked for.
-    gen_watch::mark("civ: settlement placement and road network (civ_iterative_network_with)");
+    mark("civ: settlement placement and road network (civ_iterative_network_with)");
     let passes = if keeping || want.is_some() { 1 } else { cartalith_civ::CIV_AUTO_WORLD_PASSES };
     // Ruling FI item 2 (`civ.map_crossings`): every crossing of a river the
     // pricing network draws is charged; off, the reference's flow gate.
@@ -6116,7 +6146,7 @@ fn compute_civilisation(
     // Still needed below by `assign_territory` (independent of which road
     // algorithm produced `roads` above -- territory's own Dijkstra runs
     // over this same real terrain-cost field directly, per capital).
-    gen_watch::mark("civ: travel cost, names, settlements");
+    mark("civ: travel cost, names, settlements");
     let cost = cartalith_civ::build_travel_cost(&ws.field, gw, gh, sea_level, world);
 
     // Reference `_civIterativeAutoWorld`: placement-naming and village
@@ -6264,7 +6294,7 @@ fn compute_civilisation(
     // the old indices (`remap_after_recovery`). With recovery at its default
     // (`Stable`, a strict no-op) `settlements` is the same list at both
     // points, so the default path is unchanged.
-    gen_watch::mark("civ: consolidate ways");
+    mark("civ: consolidate ways");
     let mut ways = consolidate(&topology, &settlements, &ws.field, &wb.classification, gw, gh, map_width_km);
     // Where the network's ways end and the village connectors begin, for the
     // recovery remap below.
@@ -6400,7 +6430,7 @@ fn compute_civilisation(
     // territory, so it runs here, right after `settlements` (not after
     // `territory` below, which it doesn't need). Real 15-key vocabulary,
     // hence run before `resources`' six extra fields are freed just below.
-    gen_watch::mark("civ: trade balances");
+    mark("civ: trade balances");
     let world_mean_resources = cartalith_civ::civ_world_mean_resources(&resources, &ws.field, sea_level);
     let trade_balances: Vec<cartalith_civ::TradeBalance> = settlements
         .iter()
@@ -6428,7 +6458,7 @@ fn compute_civilisation(
     resources.sulfur = Vec::new();
     resources.alum = Vec::new();
     // The panel's `coast_dist_cells` -- see where it used to be built, above.
-    gen_watch::mark("civ: coast distance, settlement explanations");
+    mark("civ: coast distance, settlement explanations");
     let coast_sdf = cartalith_civ::build_coast_sdf(&ws.field, gw, gh, sea_level);
     // The same context the suitability grid was built from (the macro above).
     let ctx = suitability_ctx!();
@@ -6494,7 +6524,7 @@ fn compute_civilisation(
     // At 0 it is `assign_territory` after the drop, exactly as before. Above 0
     // it runs before the drop below because it reads the river, biome
     // and corridor rasters.
-    gen_watch::mark("civ: territory");
+    mark("civ: territory");
     let terrain_territory = (opts.border_friction > 0.0).then(|| {
         let t = cartalith_civ::border_terrain::BorderTerrain {
             field: &ws.field,
@@ -6536,7 +6566,7 @@ fn compute_civilisation(
     // (`civ_rebase_territory_paint`), so a province never crosses a painted
     // border and a world with no paint keeps exactly these. Above strength 0
     // (Ruling HR) they were grown with the territory above.
-    gen_watch::mark("civ: provinces");
+    mark("civ: provinces");
     let (provinces, province_list) =
         terrain_provinces.unwrap_or_else(|| cartalith_civ::civ_generate_provinces(&settlements, &territory, gw, gh));
     // Addressable landmasses (`MARKDOWN_VAULT_SCOPE.md` milestone 0). Free:
@@ -6549,7 +6579,7 @@ fn compute_civilisation(
     // about what a continent is: a two-cell rock is not something a user
     // wants a note attached to, and an archipelago world legitimately has no
     // large landmass at all and correctly reports none.
-    gen_watch::mark("civ: continents, ports, sea routes");
+    mark("civ: continents, ports, sea routes");
     let continents = cartalith_civ::civ_continents_with_cultures(
         &landmass, gw, gh, CONTINENT_MIN_CELLS, Some(&territory), faction_cultures);
 
@@ -6663,7 +6693,7 @@ fn compute_civilisation(
     // computed here (not in `timeline_bridge.rs`) because `carrying_cap`/`water_access`/
     // `biome` are already-live locals of THIS function -- exactly the reasoning
     // `water_bodies` above already documents for its own retention past this point.
-    gen_watch::mark("civ: agrarian density, place extras, assembly");
+    mark("civ: agrarian density, place extras, assembly");
     let dens = cartalith_civ::timeline::civ_current_agrarian_density(
         &carrying_cap, &water_access, Some(&biome), &ws.rainfall, &ws.field, sea_level,
     );

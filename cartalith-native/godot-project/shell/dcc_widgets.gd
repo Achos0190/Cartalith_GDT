@@ -1990,24 +1990,6 @@ static func note(parent: Control, text: String) -> Label:
 	parent.add_child(l)
 	return l
 
-## The mark a stage carries when something upstream changed. Non-destructive by
-## default: editing a stage marks everything downstream stale rather than
-## silently invalidating it.
-##
-## **No caller** (checked repo-wide 2026-09-01), on exactly the terms
-## `stage_category()` above states for itself: this is the mark that row
-## type carries, v3 replaced the numbered ten-stage list it belonged to, and
-## the two are dead together rather than separately. Staleness is disclosed
-## today by the status bar's own `stale` slot (`app.gd`'s
-## `refresh_staleness()`), which is a different presentation of the same
-## fact and does not use this. Same expiry as its row type: if nothing has
-## claimed either by the time WORLD is next reworked, delete both then.
-static func stale_mark(parent: Control) -> Label:
-	var l := DccTheme.label("stale", "stale", DccTheme.FS_TINY)
-	l.visible = false
-	parent.add_child(l)
-	return l
-
 # ---------------------------------------------------------------------------
 # The design canvas's *window* vocabulary
 #

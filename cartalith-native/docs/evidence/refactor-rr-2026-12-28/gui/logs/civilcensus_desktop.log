@@ -1,0 +1,75 @@
+ERROR: Couldn't open directory at path "C:/cw/rr_scratch/civilcensus_desktop/appdata/Godot/app_userdata/Cartalith gate/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1062)
+       [3] _refresh (res://shell/open_project_dialog.gd:1023)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5833)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2998)
+  ok   density is DESKTOP (pointer)   is_touch=false
+  ok   before generation there is no world yet
+  ok   before any world: Populate's two buttons exist once each, disabled   n=2 [Clear places & routes disabled=true; Auto-populate world disabled=true]
+  ok   a world was generated   seed=77021 grid=256x192 2114 ms
+  ok   CIVIL is the active domain
+  ok   the CIVIL dock is on screen
+  ok   over the world: Populate's two buttons were rebuilt, enabled   n=2 [Clear places & routes disabled=false; Auto-populate world disabled=false]
+  ok   the CIVIL dock builds at least one category   n=13
+  ok   the dock builds Ruling L's thirteen, in the tree's order   got=[Populate | Settlements | Landmarks | Routes & ways | Travel | Factions | Territories | Relationships | Military | Culture | Religion | Economy | Timeline]
+  ok   entering CIVIL opens its floor, Populate, and nothing else   open=[Populate]
+  ok   entering CIVIL leaves the rail at its seeded node, landmarks (HEAD's entry mode; closing the gap to Populate's owner is plan C1, the owner's)   mode=landmarks owner_of_open=factions
+  ok   ...and the rail foot reads LANDMARKS   foot=[LANDMARKS]
+  ok   [01] Populate opens
+  ok   [01] Populate has content   records=9 visible=9 interactive=5 disabled=1
+  ok   [02] Settlements opens
+  ok   [02] Settlements has content   records=918 visible=49 interactive=247 disabled=0
+  ok   [03] Landmarks opens
+  ok   [03] Landmarks has content   records=513 visible=154 interactive=180 disabled=0
+  ok   [04] Routes & ways opens
+  ok   [04] Routes & ways has content   records=25 visible=25 interactive=17 disabled=0
+  ok   [04] Routes & ways's › SEA LANES heading and rows draw at the § inset   heading_x=14 rows_x=14 section_x=14 (§ WHERE THE STYLE LIVES)
+  ok   [05] Travel opens
+  ok   [05] Travel has content   records=10 visible=10 interactive=4 disabled=0
+  ok   [05] Travel asks for no more width than its Journey planning notes (190 + 14 + 12 = 216, HEAD's)   body_min=216
+  ok   [06] Factions opens
+  ok   [06] Factions has content   records=12 visible=12 interactive=9 disabled=0
+  ok   [07] Territories opens
+  ok   [07] Territories has content   records=22 visible=13 interactive=15 disabled=0
+  ok   [08] Relationships opens
+  ok   [08] Relationships has content   records=18 visible=18 interactive=16 disabled=0
+  ok   [09] Military opens
+  ok   [09] Military has content   records=290 visible=52 interactive=250 disabled=0
+  ok   [10] Culture opens
+  ok   [10] Culture has content   records=11 visible=11 interactive=8 disabled=0
+  ok   [11] Religion opens
+  ok   [11] Religion has content   records=5 visible=5 interactive=4 disabled=0
+  ok   [12] Economy opens
+  ok   [12] Economy has content   records=24 visible=11 interactive=3 disabled=0
+  ok   [12] Economy's › BY FACTION heading and rows draw at the § inset   heading_x=14 rows_x=14 section_x=14 (§ TRADE FLOWS)
+  ok   [13] Timeline opens
+  ok   [13] Timeline has content   records=32 visible=17 interactive=13 disabled=0
+  ok   [13] Timeline's › SIMULATE COLLAPSE / RECOVERY heading and rows draw at the § inset   heading_x=14 rows_x=14 section_x=14 (§ FILTERS)
+  ok   placed x1: Populate | POPULATE |  | Button "Auto-populate world"   got=1
+  ok   placed x1: Populate | POPULATE |  | Button "Clear places & routes"   got=1
+  ok   placed x1: Populate |  |  | Button "Placement model → File ▸ New world…"   got=1
+  ok   placed x1: * | * | * | Button "Auto-populate world"   got=1
+  ok   placed x1: Settlements |  |  | Label "§ DIAGNOSTICS"   got=1
+  ok   placed x1: * | * | * | Label "§ DIAGNOSTICS"   got=1
+  ok   placed x1: Settlements |  |  | Label "§ COASTAL SETTLEMENTS"   got=1
+  ok   placed x1: Routes & ways |  |  | Label "§ NETWORK"   got=1
+  ok   placed x1: * | * | * | Label "§ NETWORK"   got=1
+  ok   placed x1: Routes & ways | NETWORK |  | Button "Generate roads"   got=1
+  ok   placed x1: Routes & ways | NETWORK |  | Button "Clear ways & journeys"   got=1
+  ok   placed x1: Routes & ways |  |  | Button "› SEA LANES"   got=1
+  ok   placed x1: Travel | JOURNEY PLANNING |  | Button "› ROUTES"   got=1
+  ok   placed x1: Economy |  |  | Label "§ TRADE BALANCE"   got=1
+  ok   placed x1: Economy |  |  | Label "§ TRADE FLOWS"   got=1
+  ok   placed x1: Economy | TRADE FLOWS |  | Button "Match trade flows"   got=1
+  ok   placed x0: * | * | * | Label "§ FLOWS"   got=0
+  ok   placed x1: Economy |  |  | Button "› BY FACTION"   got=1
+  ok   placed x1: Culture | PROFILES |  | Button "Which faction has which culture → Factions ▸ Identity"   got=1
+  ok   placed x1: Timeline |  |  | Button "› SIMULATE COLLAPSE / RECOVERY"   got=1
+  ok   placed x1: Timeline |  | SIMULATE COLLAPSE / RECOVERY | Button "Simulate"   got=1
+  ok   no SCRIPT ERROR anywhere in the run   script_errors=0
+  ok   census written to C:\cw\rr_ref\gui\frames\civilcensus\desktop\census.tsv

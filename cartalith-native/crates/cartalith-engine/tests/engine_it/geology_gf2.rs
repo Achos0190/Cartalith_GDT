@@ -43,7 +43,7 @@ const GW: usize = 256;
 /// This suite's fixed grid height, paired with [`GW`].
 const GH: usize = 164;
 
-/// The app boundary's divergences (`cartalith-godot`'s `params::defaults`),
+/// The app boundary's divergences (the app's `params::defaults`),
 /// which this crate cannot import -- the same list `geology_gf1.rs` keeps.
 fn app_params(seed: i32) -> WorldParams {
     let mut p = WorldParams::defaults(GW, GH, seed);

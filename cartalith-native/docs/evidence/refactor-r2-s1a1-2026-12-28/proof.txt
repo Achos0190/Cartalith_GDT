@@ -1,0 +1,142 @@
+R2 step S1-a1, the proof (2026-12-28). Parent 6b98b6683. One library for both sides (no Rust changed), built from this tree,
+sha256 4158bc69b94b3504. Two project copies that differ in the 19 touched scripts and nothing else.
+
+1. SEARCH, on the parent: python -I search.py 6b98b6683
+   "In code" leaves out the definition. The three comments are mended by the step; tile_at in cel_toon.rs is a local of a Rust test.
+   No piece in the second list builds a function name: they are dictionary keys (_id, _text, in_), a settings key (pressure_ + kind)
+   and a file name (tile_ + view).
+
+   revision 6b98b6683: 123 lines hold one of the names
+   fan_lifts: 0 in code, 6 in documents
+   _entity_fields: 0 in code, 4 in documents
+   _simplify: 0 in code, 7 in documents
+   all_roots: 0 in code, 4 in documents
+   pressure_mapping_text: 0 in code, 3 in documents
+   stale_mark: 1 in code, 6 in documents
+       cartalith-native/godot-project/shell/workspaces/civilization_workspace.gd:4944: ## Written as visible prose rather than through `DccWidgets.stale_mark()`.
+   selected_id: 0 in code, 3 in documents
+   insert_note_link: 0 in code, 3 in documents
+   _not_built: 1 in code, 4 in documents
+       cartalith-native/godot-project/shell/workspaces/cartography_workspace.gd:4129: ## (`_set_clear_state`'s disabled button, `Workspace._not_built`'s note), so
+   set_selected_label: 0 in code, 4 in documents
+   get_overlay_adjust: 0 in code, 3 in documents
+   current_layer: 0 in code, 3 in documents
+   message_tier: 1 in code, 3 in documents
+       cartalith-native/godot-project/shell/busy_overlay.gd:143: ## The tier of the current message entry ("cat" until `pick_entry` returns one); exposed by `message_tier()`.
+   solid_extent: 0 in code, 3 in documents
+   engine_kind: 0 in code, 3 in documents
+   in_submenu: 0 in code, 3 in documents
+   tile_at: 2 in code, 3 in documents
+       cartalith-native/crates/cartalith-godot/tests/render_it/cel_toon.rs:625: let tile_at = |a: &TerrainAppearance| {
+       cartalith-native/crates/cartalith-godot/tests/render_it/cel_toon.rs:635: let (t0, t1) = (tile_at(&TerrainAppearance::ramp_off()), tile_at(&on));
+   device_name: 0 in code, 3 in documents
+   peek_grab_rect: 0 in code, 3 in documents
+   note_dirty: 0 in code, 3 in documents
+   node_cap: 0 in code, 4 in documents
+   patch_triangles: 0 in code, 4 in documents
+
+   pieces a name could be built from:
+     in_submenu from "in_": cartalith-native/godot-project/_bankcensus_probe.gd:121: c["in_" + z] += int(r["in_" + z])
+     in_submenu from "in_": cartalith-native/godot-project/_bankcensus_probe.gd:122: c["cell_" + z] += int(r["in_" + z] and r["cell_" + z])
+     pressure_mapping_text from "_text": cartalith-native/godot-project/_ms9_probe.gd:395: var i := _item(p, id, String(row["_text"]))
+     pressure_mapping_text from "_text": cartalith-native/godot-project/_ms9_probe.gd:433: var i := _item(p, id, String(row["_text"]))
+     pressure_mapping_text from "_text": cartalith-native/godot-project/_ms9_probe.gd:617: var ix := _item(p, id, String(victim["_text"]))
+     pressure_mapping_text from "_text": cartalith-native/godot-project/shell/command_index.gd:586: "_text": text,
+     pressure_mapping_text from "_text": cartalith-native/godot-project/shell/command_index.gd:810: var want_text := String(row.get("_text", ""))
+     pressure_mapping_text from "pressure_": cartalith-native/godot-project/shell/dcc_settings.gd:955: var v := String(_cfg.get_value(_SEC_STYLUS, "pressure_" + kind, PRESSURE_DEFAULTS[kind]))
+     pressure_mapping_text from "pressure_": cartalith-native/godot-project/shell/dcc_settings.gd:963: _cfg.set_value(_SEC_STYLUS, "pressure_" + kind, mode)
+     tile_at from "tile_": cartalith-native/godot-project/_infotiles_probe.gd:412: _save(t, "tile_" + view)
+   (36 more lines: selected_id from "_id", the key of a menu row)
+
+2. PARSE CHECK, inside the running project so that the autoload resolves: the 19 touched scripts and shell/app.gd
+   step: files=20 bad=0, no error line
+   mutant, a removed function still called in its own file (colour_paint_tool.gd calls _simplify): bad=1
+     Parse Error: Function "_simplify()" not found in base self.
+   mutant, a removed function still called from another file (app.gd calls DccSettings.all_roots()): bad=1
+     Parse Error: Static function "all_roots()" not found in base "DccSettings".
+   both put back: files=20 bad=0
+
+3. TESTS THAT READ THE SHELL'S SOURCE
+   cartalith-llm llm_it ac1_static_sources: 2 passed, 0 failed, 1 ignored (it rewrites the list)
+   cartalith-godot gui_text_words: 3 passed, 0 failed
+   cartalith-godot params_it, filter ac2: 27 passed, 0 failed, 1 ignored
+
+4. SCREENS: tools/frame_gate.py, parent against step, 12 cells
+   Masks: the trial masks of the recording's rehearsal (two runs of a near tree), not made from these runs.
+
+   cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+   ctxphone phone                0     22    0       3107        3      131          0  PASS
+         i info: ctxphone_fr_roster.png: 3 px outside the mask, bbox x201..201 y1095..1106 (frame 1080x2340)
+   declutter desktop             2      2    1        288        0       70          0  PASS
+   declutter tablet              2      2    1        258        0       70          0  PASS
+   declutter phone               2      2    1        394        0       70          0  PASS
+   fgui2_walk desktop            0      0    0          0        0        3          0  PASS
+   fgui2_walk tablet             0      0    0          0        0        3          0  PASS
+   fgui2_walk phone              0      0    0          0        0        3          0  PASS
+   llmpanel desktop              0     12    0      32297        0      106          0  PASS
+   llmpanel tablet               0     12    0      38091    19718      115          0  PASS
+         i info: llm3_tablet_2_ready.png: 1782 px outside the mask, bbox x399..638 y78..89 (frame 1280x800)
+         i info: llm3_tablet_3_streaming.png: 1782 px outside the mask, bbox x399..638 y78..89 (frame 1280x800)
+         i info: llm3_tablet_4_reply.png: 1782 px outside the mask, bbox x399..638 y78..89 (frame 1280x800)
+         i info: llm3_tablet_5_saved.png: 1782 px outside the mask, bbox x399..638 y78..89 (frame 1280x800)
+         i info: llm3_tablet_6_conflict.png: 1782 px outside the mask, bbox x399..638 y78..89 (frame 1280x800)
+         i info: llm3_tablet_7_stopped.png: 1898 px outside the mask, bbox x399..647 y78..464 (frame 1280x800)
+         i info: llm3_tablet_8_note_task.png: 1782 px outside the mask, bbox x399..638 y78..89 (frame 1280x800)
+         i info: llm3_tablet_9_layout.png: 1782 px outside the mask, bbox x399..638 y78..89 (frame 1280x800)
+         i info: llm4_tablet_10_counter.png: 1782 px outside the mask, bbox x399..638 y78..89 (frame 1280x800)
+         i info: llm4_tablet_11_cap_reached.png: 1782 px outside the mask, bbox x399..638 y78..89 (frame 1280x800)
+         i info: llm4_tablet_12_retry.png: 1782 px outside the mask, bbox x399..638 y78..89 (frame 1280x800)
+   llmpanel phone                0     12    0       3682       64      112          0  PASS
+         i info: llm3_phone_1_off.png: 64 px outside the mask, bbox x105..131 y302..307 (frame 393x852)
+   vault desktop                 0      0    0          0        0       57          0  PASS
+   view3d_quadtree desktop       0     57   21      12450        0       75          0  FAIL
+         - a_entry.png: 845 px differ OUTSIDE the mask, bbox x481..647 y185..197 (frame 1600x900)
+         - c_path_00.png: 90635 px differ OUTSIDE the mask, bbox x0..229 y120..697 (frame 950x733)
+         - c_path_12.png: 9062 px differ OUTSIDE the mask, bbox x111..450 y513..692 (frame 950x733)
+         - c_path_24.png: 11534 px differ OUTSIDE the mask, bbox x500..949 y675..732 (frame 950x733)
+   12 cells, 127 frames and saves compared, 815 reference check lines, 1 cell(s) failed -> FAIL
+
+   llmpanel and ctxphone are INFO cells. The tablet's line wraps by the width of the mock server's random port; two recordings of the
+   parent's shell by the RR-2 lane differ in the same line (1,798 px). ctxphone's 3 px are 1 of 255, and the step equals both of those
+   recordings there. llm3_phone_1_off differs by 138 px between them.
+
+   view3d_quadtree is the one red cell; its frames print times and catch tiles in flight. Its 75 check lines are equal, and the 53
+   other frames pass. A second pair (step first) is red too, on clock text and the same path frames.
+   - a_entry.png prints a measured time: "3.8 ms per frame" against "3.9 ms per frame".
+   - b_2d_*, h_2d_*, k_docks_open (second pair only, 142 px): the generation times in the WORLD dock, "1.75s" against "1.79s".
+   - c_path_NN.png is taken two frames after each camera step, in real time (the probe's own comment), so it shows the tiles that have
+     landed by then. The pictures by run, equal letters for equal pixels outside the masks; RR-2's passes and "dry" are recordings of
+     the shell without the step:
+
+     runs: parent, parent b, step, step b, RR-2 pass A, RR-2 pass B, dry 1, dry 2
+       a_entry.png: ABBCDAEE
+       b_2d_b6_x16.png: AAABBACC
+       b_2d_b6_x64.png: AAABBACC
+       b_2d_bare_x16_slope.png: AAABBACC
+       b_2d_bare_x16_summit.png: AAABBACC
+       b_2d_bare_x64_slope.png: AAABBACC
+       b_2d_bare_x64_summit.png: AAABBACC
+       b_2d_x16.png: AAABBACC
+       b_2d_x16_slope.png: AAABBACC
+       b_2d_x64.png: AAABBACC
+       b_2d_x64_slope.png: AAABBACC
+       c_path_00.png: AABAAABB
+       c_path_12.png: AABBAAAA
+       c_path_24.png: ABBCBBBB
+       h_2d_after.png: AAABBACC
+       h_2d_before.png: AAABBACC
+       k_docks_open.png: AAABBACC
+     57 frames, 40 the same in all 8 runs
+     c_path_12 was B in both runs of the step and A in the six others, so the leg was run alone, the sides in turn. Its picture by the
+     first letters of the pixel hash (A is 0ff0, B is c1ca):
+       step    7 runs: 0ff0 x5, c1ca x2
+       parent  8 runs: 0ff0 x6, 2559 x1, c1ca x1
+     Both sides show both pictures: tile arrival, not the step.
+
+5. HEADLESS, printed lines only, parent against step
+   _mdedit_probe: 58 checks, 0 failed, every line equal. _penlink_probe: 84 checks, 0 failed, every line equal but the build id.
+
+6. NOT RUN
+   The full Rust suite (no Rust changed). The other cells of run_probe.py (regenflow, factionhub, plateframe and more). The windowed
+   probes of the colour paint tool, the info tiles, the adjust panel, the desktop's context card and the busy overlay: those scripts
+   rest on the search, the parse check and the windows fgui2_walk opens.

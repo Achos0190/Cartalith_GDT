@@ -1,5 +1,5 @@
 //! GF-6's switch-off identity check for the landmark pass: app worlds
-//! (`cartalith-godot`'s `params::defaults()`, `geology_karst` off, so no
+//! (`cartalith-engine`'s `params::defaults()`, `geology_karst` off, so no
 //! `KarstView`) through the full default landmark pass.
 //!
 //! Recorded in `GEOLOGY_FIRST_SCOPE.md` §7. **The cave half** (`bfadd3fb`)

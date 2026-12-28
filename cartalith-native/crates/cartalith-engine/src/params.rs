@@ -133,7 +133,7 @@ pub struct ParamSpec {
 /// recorded in `DECISIONS.md` or `LARGE_ITEM_RULINGS.md` turns on here, not
 /// there, so it reaches every generated world without deleting the parity
 /// baseline underneath it. The flags are enumerated, not counted, by
-/// `tests/params_mapping.rs::exactly_the_ruled_divergences_ship_at_the_app_boundary`
+/// `cartalith-godot/tests/params_mapping.rs::exactly_the_ruled_divergences_ship_at_the_app_boundary`
 /// (a count written here went stale at thirteen); each is independently
 /// revertible by deleting its own line.
 ///
@@ -1571,7 +1571,7 @@ pub const PARAMS: &[ParamSpec] = &[
     //
     // These are the first rows in this table `generate_terrain` does not read
     // (see `crate::CivParams`); their consumer is
-    // `compute_civilisation`, and the five `civ_*` `#[func]`s in `lib.rs` are
+    // `compute_civilisation`, and the five `civ_*` `#[func]`s in `cartalith-godot`'s `lib.rs` are
     // what re-run it without re-generating terrain. Every default is the
     // reference's own, so the civ layer a default world gets is unchanged.
     //

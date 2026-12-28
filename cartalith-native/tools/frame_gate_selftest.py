@@ -13,6 +13,7 @@ USAGE
 import argparse
 import contextlib
 import io
+import json
 import pathlib
 import shutil
 import sys
@@ -146,9 +147,43 @@ def synthetic(results):
             ("viewkeep", "  ok   control: changed (0.905 of pixels)", "  ok   control: changed (0.971 of pixels)", 0),
             ("view3d_quadtree", "PASS  B3: no pop  0 of 83 frames", "PASS  B3: no pop  0 of 85 frames", 0),
             ("view3d_quadtree", "PASS  B3: no pop  0 of 83 frames", "PASS  B3: another check  0 of 83 frames", 1),
-            ("declutter", "  ok   control: changed (0.905 of pixels)", "  ok   control: changed (0.971 of pixels)", 1)]:
+            ("declutter", "  ok   control: changed (0.905 of pixels)", "  ok   control: changed (0.971 of pixels)", 1),
+            ("plateframe", "  PASS  control: at x4 the overlay draws ink inside the plate (7315 px)",
+             "  PASS  control: at x4 the overlay draws ink inside the plate (39547 px)", 0),
+            ("plateframe", "  PASS  control: at x1.6 the overlay draws ink inside the plate (30185 px)",
+             "  PASS  control: at x1.6 the overlay draws ink inside the plate (9 px)", 1)]:
         cell(f"{probe}: {one.strip()!r} against {two.strip()!r}", probe, [one], [two], want_rc=want_rc,
              want="OK LINE MISSING" if want_rc else None)
+    # A mask folder's own list of INFO cells replaces the built-in one: the pixel that fails here is only reported when the
+    # folder names the cell, and a built-in INFO cell the folder does not name gates again.
+    for name, probe, form, listed, want_rc, want in [
+            ("a cell the folder lists only reports its pixels", "declutter", "desktop", {"declutter desktop": "why-x"}, 0, "why-x"),
+            ("the same cell, not listed, fails", "declutter", "desktop", {}, 1, "OUTSIDE the mask"),
+            ("a built-in INFO cell the folder does not list gates", "declutter", "phone", {}, 1, "OUTSIDE the mask"),
+            ("with no list the built-in INFO cell only reports", "declutter", "phone", None, 0, "1 px outside the mask")]:
+        roots = [pathlib.Path(tempfile.mkdtemp(prefix="fg_info_")) for _ in range(3)]
+        try:
+            for k, root in enumerate(roots[:2]):
+                (root / "frames" / probe / form).mkdir(parents=True)
+                (root / "logs").mkdir()
+                (root / "logs" / f"{probe}_{form}.log").write_text("ok   a\n", encoding="utf-8")
+                Image.new("RGB", (8, 8), (10 + 40 * k, 0, 0)).save(root / "frames" / probe / form / "f.png")
+            mask = np.ones((8, 8), np.uint8) * 255
+            mask[0, 0] = 0  # one pixel is compared
+            Image.fromarray(mask, "L").convert("1").save(roots[2] / f"{probe}__{form}__8x8.png")
+            if listed is not None:
+                (roots[2] / "info_cells.json").write_text(json.dumps(listed), encoding="utf-8")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = g.main(["--ref", str(roots[0]), "--run", str(roots[1]), "--probe", probe, "--masks", str(roots[2])])
+        finally:
+            for root in roots:
+                shutil.rmtree(root, ignore_errors=True)
+        ok = rc == want_rc and want in buf.getvalue()
+        results.append(ok)
+        print(f"{'OK ' if ok else 'BAD'} {name}: rc={rc} (want {want_rc}) contains {want!r}")
+        if not ok:
+            print(buf.getvalue())
     for line, kind in [(named, "ok"), ("FAIL no SCRIPT ERROR anywhere", "fail"), ("SCRIPT ERROR: Parse Error: x", "fail"),
                        ("RESULT: PASS (4 failed, 7 checks)", "fail"),
                        ("[newworld_sync]   OK   first", "ok"), ("[INFO] ok then", None)]:

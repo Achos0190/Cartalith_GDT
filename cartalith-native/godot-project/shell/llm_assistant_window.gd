@@ -1068,23 +1068,6 @@ func _fill_notes() -> void:
 # Context
 # ---------------------------------------------------------------------------
 
-## The entity's recorded fields as `key: value` lines, from the Vault's own export values.
-func _entity_fields() -> String:
-	if _place.is_empty():
-		return ""
-	var vals: Dictionary = bridge.vault_entity_values("settlement", int(_place["tid"]))
-	var lines: PackedStringArray = PackedStringArray()
-	var keys: Array = vals.keys()
-	keys.sort()
-	for k in keys:
-		var v = vals[k]
-		if typeof(v) in [TYPE_STRING, TYPE_INT, TYPE_FLOAT, TYPE_BOOL]:
-			var s := String(v).strip_edges()
-			if s != "":
-				lines.append("%s: %s" % [k, s])
-	return "\n".join(lines)
-
-
 ## Timeline events for the place: its recorded ownership periods (the Timeline's own data)
 ## then the dated events its attached notes record. One per line; empty when there are none.
 func _entity_events() -> String:

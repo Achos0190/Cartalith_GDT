@@ -207,7 +207,7 @@ fn sat_cap(t: f64) -> f64 {
 ///
 /// **Who picks which (owner Ruling CM, 2026-10-18).** The shipped app runs
 /// [`CoarseUpsample::CubicBSpline`] (`cartalith_engine::ClimateInputParams::
-/// rain_bspline`, on in `cartalith-godot`'s `params::defaults()`); the parity
+/// rain_bspline`, on in `cartalith-engine`'s `params::defaults()`); the parity
 /// baseline (`WorldParams::defaults`, `js_reference`) and every JS golden run
 /// [`CoarseUpsample::Bilinear`].
 ///

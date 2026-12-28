@@ -1,0 +1,29 @@
+# T1 and T9, the mend after the check: 236f15495 to 570e55720. No item outside a test is edited; the rest is prose.
+added const cartalith-engine/tests/stage_graph.rs::TABLE_LINES  # the table's own lines, pinned
+added fn cartalith-godot/tests/params_mapping.rs::reference_grid_h_keeps_at_least_four_rows  # a new guard, with its mutant in the README
+added fn cartalith-godot/tests/params_mapping.rs::with_call_args_refuses_a_width_below_zero  # a new guard, with its mutant in the README
+added fn cartalith-gpu/tests/multi_gpu.rs::the_integrated_card_prints_its_name  # a new guard, with its mutant in the README
+comment-gone 61f43929  # reworded in `params.rs`: whose `lib.rs`
+comment-gone d10c83ff  # reworded in the engine's `lib.rs`: the app's `params::defaults()`
+comment-gone fdcc2786  # reworded in `geology_gf1.rs`: the app's `params::defaults`
+doc cartalith-civ/src/urban_adapter.rs::UrbanWorld  # prose: the table is the engine's
+doc cartalith-civ/tests/civ_it/gf6_identity_hashes.rs::moddoc  # prose: the table is the engine's
+doc cartalith-climate/src/lib.rs::CoarseUpsample  # prose: the table is the engine's
+doc cartalith-engine/src/lib.rs::CivParams  # prose: the table is the engine's
+doc cartalith-engine/src/lib.rs::ErosionPassParams  # prose: the table is the engine's
+doc cartalith-engine/src/lib.rs::TectonicParams  # prose: the table is the engine's
+doc cartalith-engine/src/lib.rs::WorldParams  # prose: the table is the engine's
+doc cartalith-engine/src/lib.rs::tests::app_flag_window  # why its values are restated: a changed default does not move this world
+doc cartalith-engine/src/params.rs::defaults  # the crate of `tests/params_mapping.rs`
+doc cartalith-engine/tests/engine_it/geology_gf11.rs::app_params  # prose: the table is the engine's
+doc cartalith-engine/tests/engine_it/geology_gf2.rs::app_params  # prose: the table is the engine's
+doc cartalith-engine/tests/engine_it/geology_gf5.rs::app_params  # prose: the table is the engine's
+doc cartalith-engine/tests/engine_it/geology_gf6.rs::app_params  # prose: the table is the engine's
+doc cartalith-engine/tests/engine_it/geology_gf7.rs::app_params  # prose: the table is the engine's
+doc cartalith-engine/tests/engine_it/volcano_record.rs::params  # prose: the table is the engine's
+doc cartalith-engine/tests/integrated_gpu_8192.rs::moddoc  # which test holds the printed name
+doc cartalith-engine/tests/stage_graph.rs::the_tail_switch_is_read_once  # what it pins, and its mutants
+doc cartalith-io/src/lib.rs::SaveData  # prose: the table is the engine's
+edited cartalith-engine/tests/integrated_gpu_8192.rs::a_full_8192_generation_on_the_integrated_gpu_completes_or_falls_back 3 differences 53cbf6a1  # the skip's wording, and red on an integrated card under another name
+edited cartalith-engine/tests/stage_graph.rs::the_tail_switch_is_read_once 6 differences 4de95970  # pins the table's lines instead of skipping the file
+file cartalith-native/docs/evidence/refactor-rr-2026-12-28/records/names.list  # the note that names the three new tests

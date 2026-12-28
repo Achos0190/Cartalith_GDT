@@ -1,0 +1,144 @@
+ERROR: Couldn't open directory at path "C:/cw/rr_scratch/newworld_sync_tablet/appdata/Godot/app_userdata/Cartalith gate/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:963)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:993)
+       [2] _refresh_world_grid (res://shell/open_project_dialog.gd:1155)
+       [3] _refresh (res://shell/open_project_dialog.gd:1021)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5833)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2998)
+[newworld_sync]   OK   positive control: a panel showing 14 is NOT judged equal to 23
+[newworld_sync]   OK   the world is seed 777, 192 cells wide (got 777, 192)
+[newworld_sync]   OK   engine tect.plates == 6 (got 6)
+[newworld_sync]   OK   Classic leaves steering off, so the plate count is honoured
+[newworld_sync]   OK   dock Plates control shows 6 (shows 6.0)
+[newworld_sync]   OK   dock shows steering off
+[newworld_sync]   OK   dock Generate with no edits reproduces the world ({ "map": "8005e51ba0f46a3e", "water": "321f56bf8bf82c96" } vs { "map": "8005e51ba0f46a3e", "water": "321f56bf8bf82c96" })
+[newworld_sync]   OK   dock Generate with no edits leaves every engine parameter as it was
+[newworld_sync]   OK   Create over a world with unsaved changes asks first, and only then (unsaved=true, card=true)
+[newworld_sync]   OK   the world is seed 777, 192 cells wide (got 777, 192)
+[newworld_sync]   OK   engine tect.plates == 23 (got 23)
+[newworld_sync]   OK   Classic leaves steering off, so the plate count is honoured
+[newworld_sync]   OK   dock Plates control shows 23 (shows 23.0)
+[newworld_sync]   OK   dock shows steering off
+[newworld_sync]   OK   dock Generate with no edits reproduces the world ({ "map": "7bebd0ba84508ce5", "water": "e82d58600486fd7e" } vs { "map": "7bebd0ba84508ce5", "water": "e82d58600486fd7e" })
+[newworld_sync]   OK   dock Generate with no edits leaves every engine parameter as it was
+[newworld_sync]   OK   Create over a world with unsaved changes asks first, and only then (unsaved=true, card=true)
+[newworld_sync]   OK   the world is seed 777, 192 cells wide (got 777, 192)
+[newworld_sync]   OK   engine tect.plates == 38 (got 38)
+[newworld_sync]   OK   Classic leaves steering off, so the plate count is honoured
+[newworld_sync]   OK   dock Plates control shows 38 (shows 38.0)
+[newworld_sync]   OK   dock shows steering off
+[newworld_sync]   OK   dock Generate with no edits reproduces the world ({ "map": "12541ccb098d3a59", "water": "a10142a1c4461fb8" } vs { "map": "12541ccb098d3a59", "water": "a10142a1c4461fb8" })
+[newworld_sync]   OK   dock Generate with no edits leaves every engine parameter as it was
+[newworld_sync]   OK   the dialog lists 5 archetypes (the literal table has 5)
+[newworld_sync]   OK   Create over a world with unsaved changes asks first, and only then (unsaved=true, card=true)
+[newworld_sync]   OK   the world is seed 777, 192 cells wide (got 777, 192)
+[newworld_sync]   OK   earth: steering on
+[newworld_sync]   OK   earth: engine world_structure.continentality == 0.3 (got 0.3)
+[newworld_sync]   OK   earth: engine world_structure.fragmentation == 0.5 (got 0.5)
+[newworld_sync]   OK   earth: engine world_structure.tectonic_energy == 0.6 (got 0.6)
+[newworld_sync]   OK   earth: engine world_structure.ocean_depth == 0.6 (got 0.6)
+[newworld_sync]   OK   earth: engine world_structure.hotspot_density == 0.2 (got 0.2)
+[newworld_sync]   OK   earth: dock shows steering on
+[newworld_sync]   OK   earth: dock world_structure.continentality shows 0.3 (shows 0.3)
+[newworld_sync]   OK   earth: dock world_structure.fragmentation shows 0.5 (shows 0.5)
+[newworld_sync]   OK   earth: dock world_structure.tectonic_energy shows 0.6 (shows 0.6)
+[newworld_sync]   OK   earth: dock world_structure.ocean_depth shows 0.6 (shows 0.6)
+[newworld_sync]   OK   earth: dock world_structure.hotspot_density shows 0.2 (shows 0.2)
+[newworld_sync]   OK   dock Generate with no edits reproduces the world ({ "map": "b517aac1ed8b49a8", "water": "4c1e163436c77602" } vs { "map": "b517aac1ed8b49a8", "water": "4c1e163436c77602" })
+[newworld_sync]   OK   dock Generate with no edits leaves every engine parameter as it was
+[newworld_sync]   OK   earth: the dock starts away from the user's 0.77 (shows 0.3), so setting it is a real change
+[newworld_sync]   OK   earth: the user's continentality 0.77 survives a dock Generate (engine 0.77)
+[newworld_sync]   OK   earth: the dock still shows the user's 0.77 (shows 0.77)
+[newworld_sync]   OK   earth: the world generated with the user's continentality differs from the preset's world
+[newworld_sync]   OK   Create over a world with unsaved changes asks first, and only then (unsaved=true, card=true)
+[newworld_sync]   OK   the world is seed 777, 192 cells wide (got 777, 192)
+[newworld_sync]   OK   supercontinent: steering on
+[newworld_sync]   OK   supercontinent: engine world_structure.continentality == 0.6 (got 0.6)
+[newworld_sync]   OK   supercontinent: engine world_structure.fragmentation == 0.1 (got 0.1)
+[newworld_sync]   OK   supercontinent: engine world_structure.tectonic_energy == 0.5 (got 0.5)
+[newworld_sync]   OK   supercontinent: engine world_structure.ocean_depth == 0.7 (got 0.7)
+[newworld_sync]   OK   supercontinent: engine world_structure.hotspot_density == 0.1 (got 0.1)
+[newworld_sync]   OK   supercontinent: dock shows steering on
+[newworld_sync]   OK   supercontinent: dock world_structure.continentality shows 0.6 (shows 0.6)
+[newworld_sync]   OK   supercontinent: dock world_structure.fragmentation shows 0.1 (shows 0.1)
+[newworld_sync]   OK   supercontinent: dock world_structure.tectonic_energy shows 0.5 (shows 0.5)
+[newworld_sync]   OK   supercontinent: dock world_structure.ocean_depth shows 0.7 (shows 0.7)
+[newworld_sync]   OK   supercontinent: dock world_structure.hotspot_density shows 0.1 (shows 0.1)
+[newworld_sync]   OK   dock Generate with no edits reproduces the world ({ "map": "00fe8e8f4921531a", "water": "1420976cf88866fb" } vs { "map": "00fe8e8f4921531a", "water": "1420976cf88866fb" })
+[newworld_sync]   OK   dock Generate with no edits leaves every engine parameter as it was
+[newworld_sync]   OK   supercontinent: the dock starts away from the user's 0.77 (shows 0.6), so setting it is a real change
+[newworld_sync]   OK   supercontinent: the user's continentality 0.77 survives a dock Generate (engine 0.77)
+[newworld_sync]   OK   supercontinent: the dock still shows the user's 0.77 (shows 0.77)
+[newworld_sync]   OK   supercontinent: the world generated with the user's continentality differs from the preset's world
+[newworld_sync]   OK   Create over a world with unsaved changes asks first, and only then (unsaved=true, card=true)
+[newworld_sync]   OK   the world is seed 777, 192 cells wide (got 777, 192)
+[newworld_sync]   OK   archipelago: steering on
+[newworld_sync]   OK   archipelago: engine world_structure.continentality == 0.15 (got 0.15)
+[newworld_sync]   OK   archipelago: engine world_structure.fragmentation == 0.9 (got 0.9)
+[newworld_sync]   OK   archipelago: engine world_structure.tectonic_energy == 0.8 (got 0.8)
+[newworld_sync]   OK   archipelago: engine world_structure.ocean_depth == 0.3 (got 0.3)
+[newworld_sync]   OK   archipelago: engine world_structure.hotspot_density == 0.5 (got 0.5)
+[newworld_sync]   OK   archipelago: dock shows steering on
+[newworld_sync]   OK   archipelago: dock world_structure.continentality shows 0.15 (shows 0.15)
+[newworld_sync]   OK   archipelago: dock world_structure.fragmentation shows 0.9 (shows 0.9)
+[newworld_sync]   OK   archipelago: dock world_structure.tectonic_energy shows 0.8 (shows 0.8)
+[newworld_sync]   OK   archipelago: dock world_structure.ocean_depth shows 0.3 (shows 0.3)
+[newworld_sync]   OK   archipelago: dock world_structure.hotspot_density shows 0.5 (shows 0.5)
+[newworld_sync]   OK   dock Generate with no edits reproduces the world ({ "map": "3a348b9b5ae27c3e", "water": "6df4af134b6ee6f1" } vs { "map": "3a348b9b5ae27c3e", "water": "6df4af134b6ee6f1" })
+[newworld_sync]   OK   dock Generate with no edits leaves every engine parameter as it was
+[newworld_sync]   OK   archipelago: the dock starts away from the user's 0.77 (shows 0.15), so setting it is a real change
+[newworld_sync]   OK   archipelago: the user's continentality 0.77 survives a dock Generate (engine 0.77)
+[newworld_sync]   OK   archipelago: the dock still shows the user's 0.77 (shows 0.77)
+[newworld_sync]   OK   archipelago: the world generated with the user's continentality differs from the preset's world
+[newworld_sync]   OK   Create over a world with unsaved changes asks first, and only then (unsaved=true, card=true)
+[newworld_sync]   OK   the world is seed 777, 192 cells wide (got 777, 192)
+[newworld_sync]   OK   volcanic: steering on
+[newworld_sync]   OK   volcanic: engine world_structure.continentality == 0.05 (got 0.05)
+[newworld_sync]   OK   volcanic: engine world_structure.fragmentation == 1.0 (got 1.0)
+[newworld_sync]   OK   volcanic: engine world_structure.tectonic_energy == 0.9 (got 0.9)
+[newworld_sync]   OK   volcanic: engine world_structure.ocean_depth == 0.8 (got 0.8)
+[newworld_sync]   OK   volcanic: engine world_structure.hotspot_density == 1.0 (got 1.0)
+[newworld_sync]   OK   volcanic: dock shows steering on
+[newworld_sync]   OK   volcanic: dock world_structure.continentality shows 0.05 (shows 0.05)
+[newworld_sync]   OK   volcanic: dock world_structure.fragmentation shows 1.0 (shows 1.0)
+[newworld_sync]   OK   volcanic: dock world_structure.tectonic_energy shows 0.9 (shows 0.9)
+[newworld_sync]   OK   volcanic: dock world_structure.ocean_depth shows 0.8 (shows 0.8)
+[newworld_sync]   OK   volcanic: dock world_structure.hotspot_density shows 1.0 (shows 1.0)
+[newworld_sync]   OK   dock Generate with no edits reproduces the world ({ "map": "96d91e4a3b4f5d34", "water": "349b9aa2369ee153" } vs { "map": "96d91e4a3b4f5d34", "water": "349b9aa2369ee153" })
+[newworld_sync]   OK   dock Generate with no edits leaves every engine parameter as it was
+[newworld_sync]   OK   volcanic: the dock starts away from the user's 0.77 (shows 0.05), so setting it is a real change
+[newworld_sync]   OK   volcanic: the user's continentality 0.77 survives a dock Generate (engine 0.77)
+[newworld_sync]   OK   volcanic: the dock still shows the user's 0.77 (shows 0.77)
+[newworld_sync]   OK   volcanic: the world generated with the user's continentality differs from the preset's world
+[newworld_sync]   OK   Create over a world with unsaved changes asks first, and only then (unsaved=true, card=true)
+[newworld_sync]   OK   the world is seed 777, 192 cells wide (got 777, 192)
+[newworld_sync]   OK   rift: steering on
+[newworld_sync]   OK   rift: engine world_structure.continentality == 0.4 (got 0.4)
+[newworld_sync]   OK   rift: engine world_structure.fragmentation == 0.35 (got 0.35)
+[newworld_sync]   OK   rift: engine world_structure.tectonic_energy == 0.75 (got 0.75)
+[newworld_sync]   OK   rift: engine world_structure.ocean_depth == 0.55 (got 0.55)
+[newworld_sync]   OK   rift: engine world_structure.hotspot_density == 0.3 (got 0.3)
+[newworld_sync]   OK   rift: dock shows steering on
+[newworld_sync]   OK   rift: dock world_structure.continentality shows 0.4 (shows 0.4)
+[newworld_sync]   OK   rift: dock world_structure.fragmentation shows 0.35 (shows 0.35)
+[newworld_sync]   OK   rift: dock world_structure.tectonic_energy shows 0.75 (shows 0.75)
+[newworld_sync]   OK   rift: dock world_structure.ocean_depth shows 0.55 (shows 0.55)
+[newworld_sync]   OK   rift: dock world_structure.hotspot_density shows 0.3 (shows 0.3)
+[newworld_sync]   OK   dock Generate with no edits reproduces the world ({ "map": "f63d7039c19cc8b0", "water": "1da1f9407dde5e0f" } vs { "map": "f63d7039c19cc8b0", "water": "1da1f9407dde5e0f" })
+[newworld_sync]   OK   dock Generate with no edits leaves every engine parameter as it was
+[newworld_sync]   OK   rift: the dock starts away from the user's 0.77 (shows 0.4), so setting it is a real change
+[newworld_sync]   OK   rift: the user's continentality 0.77 survives a dock Generate (engine 0.77)
+[newworld_sync]   OK   rift: the dock still shows the user's 0.77 (shows 0.77)
+[newworld_sync]   OK   rift: the world generated with the user's continentality differs from the preset's world
+[newworld_sync]   OK   Create over a world with unsaved changes asks first, and only then (unsaved=true, card=true)
+[newworld_sync]   OK   the world is seed 777, 192 cells wide (got 777, 192)
+[newworld_sync]   OK   engine tect.plates == 23 (got 23)
+[newworld_sync]   OK   Classic leaves steering off, so the plate count is honoured
+[newworld_sync]   OK   dock Plates control shows 23 (shows 23.0)
+[newworld_sync]   OK   dock shows steering off
+[newworld_sync]   OK   dock Generate with no edits reproduces the world ({ "map": "7157dd390b0fa5ed", "water": "565a0e630795f6cf" } vs { "map": "7157dd390b0fa5ed", "water": "565a0e630795f6cf" })
+[newworld_sync]   OK   dock Generate with no edits leaves every engine parameter as it was
+[newworld_sync] RESULT newworld_sync fail=0 checks=133

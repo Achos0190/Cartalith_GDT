@@ -243,7 +243,7 @@ must map onto `shell/dcc_widgets.gd`'s factories:
 disclosure levels) · `slider` (with a separate on-release for expensive writes)
 · `toggle` · `choice` (dropdown) · `number` · `chip` · `segment` (segmented
 control) · `action` (button) · `tool_button` · `tools_block` · `tool_strip` ·
-`note` (prose) · `stale_mark` · `box` · `well` (input) · `text_button` · `band`
+`note` (prose) · `box` · `well` (input) · `text_button` · `band`
 · `pad` · the modal family (`modal_card`, `modal_prose`, `modal_stat`,
 `modal_list`, `modal_actions`, `modal_button`, `confirm`, `prompt` and
 siblings) · plus touch and phone variants `touch_slider`, `phone_pill`,

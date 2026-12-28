@@ -24,7 +24,7 @@ const GW: usize = 256;
 /// The test world's height in cells: a judgement, as [`GW`]; source not recorded.
 const GH: usize = 164;
 
-/// The app boundary's volcano-relevant divergences (`cartalith-godot`'s
+/// The app boundary's volcano-relevant divergences (the app's
 /// `params::defaults`, which this crate cannot import), plus the geology
 /// model the app runs with.
 fn params(seed: i32, geology: bool) -> WorldParams {
