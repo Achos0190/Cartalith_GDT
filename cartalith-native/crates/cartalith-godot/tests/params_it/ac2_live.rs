@@ -111,7 +111,7 @@ fn dechunk(mut b: &[u8]) -> Result<Vec<u8>, String> {
 }
 
 /// One POST; returns (status, body).
-fn post(addr: &str, path: &str, body: &[u8]) -> (u16, Vec<u8>) {
+pub(super) fn post(addr: &str, path: &str, body: &[u8]) -> (u16, Vec<u8>) {
     let mut s = TcpStream::connect(addr).expect("LM Studio is not listening; start it with `lms server start --port 1234`");
     s.set_read_timeout(Some(Duration::from_secs(240))).unwrap();
     let head = format!("POST {path} HTTP/1.1\r\nHost: {addr}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());

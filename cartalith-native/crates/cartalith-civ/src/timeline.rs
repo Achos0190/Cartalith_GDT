@@ -3235,34 +3235,6 @@ mod tests {
         assert_eq!(civ_tier_for_population(30000.0), SettlementKind::Capital);
     }
 
-    /// Protects: was `tier_for_population_caps_at_capital_where_the_reference_would_say_
-    /// metropolis`, and asserted `Capital` on both rows. Those two numbers
-    /// were never reference-derived -- they pinned this port's *own*
-    /// documented divergence (the `TIMELINE_SCOPE.md` §9 cap), on the
-    /// explicit condition that they would be revisited once
-    /// `_civSelectMetropolises` was ported. It now is, so both rows read the
-    /// reference's real answer instead. Extracted, not hand-edited:
-    /// `tests/civ_it/golden_parity_metropolis_recovery.rs`'s own
-    /// `tier_for_population_matches_the_full_six_tier_reference_table` covers
-    /// all thirteen boundary samples straight out of the harness.
-    #[test]
-    fn tier_for_population_reaches_metropolis_above_its_own_floor() {
-        // Protects: the metropolis tier starts at 150 000 (inclusive) and just below it is
-        // capital, now that `_civSelectMetropolises` is ported.
-        assert_eq!(
-            civ_tier_for_population(149_999.999),
-            SettlementKind::Capital
-        );
-        assert_eq!(
-            civ_tier_for_population(150_000.0),
-            SettlementKind::Metropolis
-        );
-        assert_eq!(
-            civ_tier_for_population(5_000_000.0),
-            SettlementKind::Metropolis
-        );
-    }
-
     /// Protects: `Stable` has no fraction band and the named phases carry their reference
     /// bands and display names.
     #[test]
