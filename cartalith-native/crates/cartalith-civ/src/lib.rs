@@ -482,7 +482,7 @@ pub struct WaterBodies {
     /// flood with Ruling CC's floor) and dry land under the lake water balance
     /// -- the floor of a basin the balance emptied. **Empty means "no playa
     /// information"** (the balance is off, or this value was not built by
-    /// `render::water_bodies_floored_balanced`), never "no playa": a consumer
+    /// [`water::water_bodies_floored_balanced`]), never "no playa": a consumer
     /// length-checks before reading. Render and trade read it; it never moves
     /// `classification`, so every lake consumer keeps its meaning.
     pub playa: Vec<u8>,

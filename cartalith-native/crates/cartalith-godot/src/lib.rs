@@ -8888,8 +8888,8 @@ fn sample_biome_word(class: u8, temperature_c: f64, precipitation: f64) -> &'sta
     sample_bridge::biome_name(code)
 }
 
-/// Ruling BO's forced-lake post-pass, defined in `render.rs` (so the
-/// integration tests that compile that file on its own see it too) and
+/// Ruling BO's forced-lake post-pass, `cartalith_civ::water`'s, through
+/// `render.rs`, which the integration tests compile on its own;
 /// re-exported here for the drawn map, the sculpt preview, the PNG export and
 /// `compute_civilisation`.
 pub(crate) use render::apply_forced_lakes;

@@ -65,7 +65,7 @@ const ALLOWED: &[(&str, &[&str], &str)] = &[
     ("cartalith-llm/src/grounding.rs", &["check"], "talk only: whether a number in an answer is a rounded one"),
     ("cartalith-llm/src/place_facts.rs", &["bearing", "distance_km", "sample_points", "select_neighbours", "survey", "river_distance_km", "landmarks"], "talk only: distances and directions the assistant reads out about a place"),
     // The app.
-    // Function by function, so that a new one that decides something (as `keep_maar_lakes` does, on the helpers) is seen.
+    // Function by function, so that a new one that decides something (as `keep_maar_lakes` did, in civ since T2-a) is seen.
     ("cartalith-godot/src/render.rs", &[
         "build_svf", "build_sun_shadow", "build_hydro_wetness", "build_crest", "build_lights", "multi_sun_from_normal", "sea_shade_from",
         "canopy_scale", "slope_at", "vignette_at", "shade", "vignette_at_f", "litho_microtexture", "geo_exposure", "apply_ice_cover",

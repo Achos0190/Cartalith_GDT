@@ -1,8 +1,8 @@
 //! The one water classification that every map path draws and the civilisation layer reads: the flood
 //! ([`crate::build_water_bodies`]), then the lake water balance, the lake floor, the maar lakes and the forced lakes, in that order.
 
-/// **Whether the rain test decided a world's lakes**, for
-/// [`shore_field_forced_with`] and its siblings: `true` unless Ruling ET's
+/// **Whether the rain test decided a world's lakes**, for the renderer's
+/// `shore_field_forced_with` and its siblings: `true` unless Ruling ET's
 /// water balance classified them, which it does exactly when the classification
 /// was built with [`LakeBalanceInputs`] (`balance` here is that same value,
 /// [`LakeBalanceInputs::when`] of the world's `lake_balance` and flow field). One
@@ -13,7 +13,7 @@ pub fn lakes_rain_gated(balance: Option<LakeBalanceInputs>) -> bool {
 }
 
 /// Ruling BO's post-pass on a drawn classification: every cell `forced`
-/// marks becomes a lake (`2`) -- `cartalith_civ::apply_force_lake`, the
+/// marks becomes a lake (`2`) -- [`crate::apply_force_lake`], the
 /// reference's `forceLake`, which is its whole body.
 ///
 /// A plain function so the drawn map, the sculpt preview, the PNG export, the
@@ -24,7 +24,6 @@ pub fn lakes_rain_gated(balance: Option<LakeBalanceInputs>) -> bool {
 /// short-mask tolerance would otherwise force the wrong cells. `None` is a
 /// no-op, which is what keeps every world without a forced lake -- and every
 /// golden -- byte-identical.
-#[allow(dead_code)]
 pub fn apply_forced_lakes(classification: &mut [u8], forced: Option<&[u8]>) {
     if let Some(m) = forced
         && m.len() == classification.len()
@@ -35,14 +34,14 @@ pub fn apply_forced_lakes(classification: &mut [u8], forced: Option<&[u8]>) {
 
 /// **The one classification every map path draws and the civ layer reads**:
 /// `build_water_bodies`, then Ruling CC's lake basin-area floor
-/// ([`cartalith_civ::apply_lake_area_floor`] at
-/// [`cartalith_civ::lake_area_floor_cells`] for this grid), then Ruling BO's
+/// ([`crate::apply_lake_area_floor`] at
+/// [`crate::lake_area_floor_cells`] for this grid), then Ruling BO's
 /// forced lakes ([`apply_forced_lakes`]). Floor before force, so a painted
-/// lake is never removed (`cartalith_civ`'s
+/// lake is never removed (this crate's test
 /// `lake_area_floor_then_force_keeps_every_forced_cell`).
 ///
-/// Every production `build_water_bodies` call in this crate goes through
-/// here (`sea_live_bridge::water_bodies_at` is this function), so the base
+/// Every production `build_water_bodies` call of `cartalith-godot` goes through
+/// here ([`water_bodies_at`] is this function), so the base
 /// map, the LOD tiles, the biome band, exports, the atlas, route inputs and
 /// the civ layer cannot disagree about which ponds the floor removed. A
 /// caller that applies its mask later (`TileFields::with_forced_lakes`)
@@ -62,19 +61,19 @@ pub fn apply_forced_lakes(classification: &mut [u8], forced: Option<&[u8]>) {
 /// is a lake again after the floor ([`keep_maar_lakes`]). `None`, or a table
 /// with no maar, is exactly the floor as before. A caller with the world's
 /// table passes it, so every drawn path keeps the same maar lakes.
-#[allow(clippy::too_many_arguments, dead_code)]
+#[allow(clippy::too_many_arguments)]
 pub fn water_bodies_floored(field: &[f32], rainfall: &[f32], gw: usize, gh: usize, sea: f64, world: bool, forced: Option<&[u8]>) -> crate::WaterBodies {
     water_bodies_floored_keep(field, rainfall, gw, gh, sea, world, forced, None)
 }
 
 /// [`water_bodies_floored`] with the maar exemption's table (`keep`).
-#[allow(clippy::too_many_arguments, dead_code)]
+#[allow(clippy::too_many_arguments)]
 pub fn water_bodies_floored_keep(field: &[f32], rainfall: &[f32], gw: usize, gh: usize, sea: f64, world: bool, forced: Option<&[u8]>, keep: Option<&[cartalith_terrain::PlacedEdifice]>) -> crate::WaterBodies {
     water_bodies_floored_balanced(field, rainfall, gw, gh, sea, world, forced, keep, None)
 }
 
-/// **Ruling ET: the fields the lake water balance reads** (`cartalith_civ::
-/// lake_balance`): the world's routed discharge and its temperature, both
+/// **Ruling ET: the fields the lake water balance reads**
+/// ([`crate::lake_balance`]): the world's routed discharge and its temperature, both
 /// `gw * gh` long, and which rule fills a pool the inflow cannot fill (Ruling
 /// JN). Carried only when the world's `lake_balance` is on and the world has a
 /// flow field -- a loaded `.zip` save has none, and then the lakes stay as the
@@ -97,14 +96,14 @@ impl<'a> LakeBalanceInputs<'a> {
 }
 
 /// [`water_bodies_floored_keep`] with Ruling ET's water balance: the one body
-/// every production classification runs. The balance (`cartalith_civ::
-/// apply_lake_balance`) runs straight after the flood and **before** Ruling
+/// every production classification runs. The balance
+/// ([`crate::lake_balance::apply_lake_balance`]) runs straight after the flood and **before** Ruling
 /// CC's floor, the maar exemption and the forced lakes, so those see the
 /// balanced water. The maar exemption's `before` is the flood's own
 /// classification, so a crater lake the balance would dry still stands (a
 /// maar is groundwater-fed, Ruling DJ item 2). `balance: None` is exactly
 /// [`water_bodies_floored_keep`] as before.
-#[allow(clippy::too_many_arguments, dead_code)]
+#[allow(clippy::too_many_arguments)]
 pub fn water_bodies_floored_balanced(field: &[f32], rainfall: &[f32], gw: usize, gh: usize, sea: f64, world: bool, forced: Option<&[u8]>, keep: Option<&[cartalith_terrain::PlacedEdifice]>, balance: Option<LakeBalanceInputs>) -> crate::WaterBodies {
     let mut wb = crate::build_water_bodies(field, gw, gh, sea, world, Some(rainfall));
     // Only a table holding a maar pays for the clone below; `keep_maar_lakes`
@@ -191,7 +190,7 @@ pub fn keep_maar_lakes(class: &mut [u8], before: &[u8], edifices: &[cartalith_te
 
 /// `buildWaterBodies` at `sea` over `field`/`rainfall`, then Ruling CC's lake
 /// basin-area floor, with Ruling BO's forced lakes applied last (the
-/// reference's own order) -- [`crate::render::water_bodies_floored`], the
+/// reference's own order) -- [`water_bodies_floored`], the
 /// body every map path shares.
 ///
 /// The **one** body behind both the drawn map
@@ -199,10 +198,10 @@ pub fn keep_maar_lakes(class: &mut [u8], before: &[u8], edifices: &[cartalith_te
 /// (`compute_civilisation`), so a live sea move that copies the drawn
 /// classification into `CivData::water_bodies` holds exactly what a civ
 /// recompute at that level would build. A mask of the wrong length forces
-/// nothing (`render::apply_forced_lakes`). Pure; never mutates its inputs.
+/// nothing ([`apply_forced_lakes`]). Pure; never mutates its inputs.
 ///
 /// `keep` is the world's volcano table (owner Ruling DJ item 2): a maar's
-/// lake stands under the floor (`render::water_bodies_floored_keep`).
+/// lake stands under the floor ([`water_bodies_floored_keep`]).
 #[allow(clippy::too_many_arguments)]
 pub fn water_bodies_at(
     field: &[f32],

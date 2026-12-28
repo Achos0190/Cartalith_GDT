@@ -1166,7 +1166,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 16978 + 13: R1.5, that relief on in Natural Vibrant and Satellite relief (item 65).
     // 16991 + 97: R1.5, the softer relief mended (Ruling LC item 65): steep snow keeps its form (`snow_form`), with its test.
     // +2: R1.5, the volcano and sea switch-on (2026-12-27): the lava of every style on, and its doc.
-    ("render.rs", 17131),
+    // 17131 - 181: T2-a (2026-12-28), the water classification to `cartalith_civ::water`.
+    ("render.rs", 16950),
     ("river_delta.rs", 2101),
     ("river_field.rs", 2001),
     ("river_leg_current_census.rs", 1283),
@@ -1187,7 +1188,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("sample_bridge.rs", 4370),
     // 1539 + 1: R1.5 FX-08a (as `regen_keep.rs`).
     ("sculpt_bridge.rs", 1540),
-    ("sea_live_bridge.rs", 306),
+    // 306 - 28: T2-a, `water_bodies_at` with it.
+    ("sea_live_bridge.rs", 278),
     ("sea_site_census.rs", 677),
     // Test-only, R1.5 test holes (2026-12-27): the seam wraps `seam_wiring_tests.rs` could not hold (it drives `compute_civilisation`, still this crate's).
     ("seam_wiring_civ_tests.rs", 102),

@@ -2093,7 +2093,7 @@ pub struct WorldParams {
     /// classification**, not the field: terrain, flow and channels are
     /// unchanged and no engine stage reads this flag; it is read where the
     /// classification is built
-    /// (`cartalith_godot::render::water_bodies_floored_keep`).
+    /// (`cartalith_civ::water::water_bodies_floored_balanced`).
     ///
     /// **`false` here and `true` in the shipped app** (`DECISIONS.md` section
     /// 7p): every golden and every world before the ruling classifies lakes by
