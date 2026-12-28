@@ -900,3 +900,5 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 
 - **Closed** (no row had been filed; evidence `cartalith-native/docs/evidence/refactor-rr2-dry-2026-12-28/`):
     > - **GT-func's list was one `#[func]` short:** `b67cbadeb` added `choose_new_world_rule` without its row in `_func_shape_list.txt`, so `run_probe.py func_shape` was red. Row added; the run without it is the mutant.
+- **Closed** (the tools; evidence README, "The tools, mended after the dry run"). The row read:
+    > - **RR-2's recording needs the gate tools mended first** (S, tooling; dry run 2026-12-28, same README, "Must change first"): `frame_gate.py` compares `regenflow`'s saved `.ctl` files byte for byte (five cells always fail); `_VERDICT` misses `[newworld_sync]` lines (133 per form gate nothing) and `GATES_NOTHING` still holds that probe; `run_probe.py::PROBES["regenflow_shots"]` runs legs that cannot pass at density 2.8125.

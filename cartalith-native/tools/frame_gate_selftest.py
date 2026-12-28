@@ -17,6 +17,7 @@ import pathlib
 import shutil
 import sys
 import tempfile
+import zipfile
 
 import numpy as np
 from PIL import Image
@@ -84,6 +85,78 @@ def edit_log(path, fn):
     path.write_text("\n".join(fn(lines)) + "\n", encoding="utf-8")
 
 
+def write_save(path, members, minute=0, level=6):
+    """A stand-in `.ctl` project: a zip of `members` [(name, bytes)], each stamped `minute` and deflated at `level`."""
+    with zipfile.ZipFile(path, "w") as z:
+        for name, data in members:
+            z.writestr(zipfile.ZipInfo(name, (2026, 1, 1, 0, minute, 0)), data, zipfile.ZIP_DEFLATED, level)
+
+
+def synthetic(results):
+    """RR-2's three gate faults, on a made-up cell so they need no R0 run.  What each protects: a saved project is compared
+    by GT-save's rule and said to be; `newworld_sync`'s `[tag]` check lines gate; an `ok` line that names a fault is OK."""
+    body = [("a.json", b'{"k":1}' * 200), ("r.f32", bytes(range(256)) * 40)]
+    tagged = ["[newworld_sync]   OK   first", "[newworld_sync]   OK   second"]
+    named = "  ok   no SCRIPT ERROR anywhere in the run   script_errors=0"
+
+    def cell(name, probe, ref_lines, run_lines, ref_save=None, run_save=None, want_rc=0, want=None):
+        """Lay out one (probe, desktop) cell in two temp roots, gate it, and record whether rc and the text are as expected."""
+        roots = [pathlib.Path(tempfile.mkdtemp(prefix="fg_syn_")) for _ in range(2)]
+        try:
+            for root, lines, save in zip(roots, (ref_lines, run_lines), (ref_save, run_save)):
+                (root / "frames" / probe / "desktop").mkdir(parents=True)
+                (root / "logs").mkdir()
+                (root / "logs" / f"{probe}_desktop.log").write_text("\n".join(lines) + "\n", encoding="utf-8")
+                if save:
+                    save(root / "frames" / probe / "desktop" / "w.ctl")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = g.main(["--ref", str(roots[0]), "--run", str(roots[1]), "--probe", probe])
+        finally:
+            for root in roots:
+                shutil.rmtree(root, ignore_errors=True)
+        ok = rc == want_rc and (want is None or want in buf.getvalue())
+        results.append(ok)
+        print(f"{'OK ' if ok else 'BAD'} {name}: rc={rc} (want {want_rc}) {'contains ' + repr(want) if want else ''}")
+        if not ok:
+            print(buf.getvalue())
+
+    def save(members=body, **kw):
+        return lambda p: write_save(p, members, **kw)
+
+    flow = ["FLOW ok   a thing"]
+    for name, run_save, want_rc, want in [
+            ("saves written at different times are one save", save(minute=7), 0, "1 save(s) compared member by member"),
+            ("a save with one byte of one member changed", save([body[0], ("r.f32", b"\x01" + body[1][1][1:])]), 1, "1 member(s) differ: r.f32"),
+            ("a save with the same content compressed otherwise", save(level=1), 1, "member(s) differ"),
+            ("a save one member short", save(body[:1]), 1, "members or their order differ"),
+            ("a save with its members in another order", save(body[::-1]), 1, "members or their order differ"),
+            ("a save that is no archive", lambda p: p.write_bytes(b"not a zip"), 1, "not a readable save")]:
+        cell(name, "regenflow", flow, flow, save(), run_save, want_rc, want)
+    cell("two saves with no member do not pass", "regenflow", flow, flow, save([]), save([], minute=3), 1, "has no member")
+    cell("newworld_sync: equal runs pass with their lines counted", "newworld_sync", tagged, tagged, want="        2          0  PASS")
+    cell("newworld_sync: a dropped [tag] OK line", "newworld_sync", tagged, tagged[:1], want_rc=1, want="OK LINE MISSING")
+    cell("newworld_sync: a [tag] FAIL line", "newworld_sync", tagged, tagged + ["[newworld_sync]   FAIL third"], want_rc=1, want="NEW FAIL LINE")
+    cell("an ok line naming SCRIPT ERROR, dropped, is a missing OK line", "regenflow", flow + [named], flow, want_rc=1, want="OK LINE MISSING")
+    # A run's own scratch folder, at any depth, and the two probes' varying readings; a number elsewhere still gates.
+    gone = "ERROR: Couldn't open directory at path \"C:/cw/%s/appdata/Godot/app_userdata/P q/Worlds\"."
+    cell("scratch folders of different depth are one error line", "regenflow", flow + [gone % "a/regenflow_desktop"],
+         flow + [gone % "b/c/pass2/regenflow_desktop"])
+    for probe, one, two, want_rc in [
+            ("viewkeep", "  ok   control: changed (0.905 of pixels)", "  ok   control: changed (0.971 of pixels)", 0),
+            ("view3d_quadtree", "PASS  B3: no pop  0 of 83 frames", "PASS  B3: no pop  0 of 85 frames", 0),
+            ("view3d_quadtree", "PASS  B3: no pop  0 of 83 frames", "PASS  B3: another check  0 of 83 frames", 1),
+            ("declutter", "  ok   control: changed (0.905 of pixels)", "  ok   control: changed (0.971 of pixels)", 1)]:
+        cell(f"{probe}: {one.strip()!r} against {two.strip()!r}", probe, [one], [two], want_rc=want_rc,
+             want="OK LINE MISSING" if want_rc else None)
+    for line, kind in [(named, "ok"), ("FAIL no SCRIPT ERROR anywhere", "fail"), ("SCRIPT ERROR: Parse Error: x", "fail"),
+                       ("RESULT: PASS (4 failed, 7 checks)", "fail"),
+                       ("[newworld_sync]   OK   first", "ok"), ("[INFO] ok then", None)]:
+        ok = g.classify(line) == kind
+        results.append(ok)
+        print(f"{'OK ' if ok else 'BAD'} classify {line!r} is {kind}: got {g.classify(line)}")
+
+
 def main():
     """Run every mutant and control; print one OK/BAD line each; return 1 if any behaved otherwise than listed."""
     ap = argparse.ArgumentParser()
@@ -92,6 +165,7 @@ def main():
     a = ap.parse_args()
     ref, masks = pathlib.Path(a.ref), pathlib.Path(a.masks)
     results = []
+    synthetic(results)
 
     def check(name, key, mutate, want_rc, want_text, masks_dir=masks, extra=None, absent=None):
         """Copy the cell, apply `mutate(frames_dir, log_path)`, gate it, and record whether rc and text are as expected

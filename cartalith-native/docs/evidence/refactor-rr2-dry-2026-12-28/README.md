@@ -85,3 +85,21 @@ time.
 
 No device; no Rust test (no Rust changed); `.gd`: only a probe's list changed. The trial masks were not judged on a third
 run. Whether `regenflow_shots phone` was ever green before was not looked up.
+
+## The tools, mended after the dry run (2026-12-28, branch `rr2-dry`, on `74e6ea24d`)
+
+- **Saves** (`.ctl`) are compared by GT-save's rule, member by member, and the count is printed. The two dry passes' 50
+  saves are equal in every member; only the zip headers' clock differed.
+- **`newworld_sync` gates:** `[tag]` lines are read (134 OK lines a form) and no probe is skipped by name.
+- **A line that begins `ok` is OK**, whatever it names.
+- **Two more causes of a false red, found by running the new probes twice:** a scratch folder deeper than
+  `C:/cw/<a>/<b>` made every engine `ERROR:` path "new"; `viewkeep`'s style-change control and nine lines of the 3D
+  quadtree probe print readings that differ between two runs of one build (`frame_gate.py::_VOLATILE`; the quadtree's
+  `PASS` lines are compared by name, its `FAIL` lines whole).
+- `frame_gate_selftest.py`: 90 cases, 0 bad; 16 bad on the gate as it was. Mutants: a member change not seen (2 bad), a
+  save with no member accepted (1), the `[tag]` prefix dropped (4), the `ok` rule dropped (2), the scratch rule dropped
+  (1), the varying readings not replaced (2).
+- **`regenflow_shots`:** desktop dropped; the phone runs the eight legs that take frames; the town is no longer put down
+  under a floating button. 153 s, 169 checks, 1 red (the 3D rows, mended in the next commit).
+- **Added:** `plateframe` (desktop, phone), `packclip`, `viewkeep`, `view3d_quadtree` (desktop). 24 to 51 s each, the
+  quadtree 190 s. All green twice; pass against pass under masks from the same two runs: 0 cells failed.
