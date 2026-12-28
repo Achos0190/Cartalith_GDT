@@ -36,7 +36,7 @@
 //! `#[ignore]`d: it generates up to nine 2048 x 1311 worlds.
 //!
 //! ```text
-//! MR_OUT=<dir> MR_TAG=_base cargo test -p cartalith-godot --test mountain_relief -- --ignored --nocapture
+//! MR_OUT=<dir> MR_TAG=_base cargo test -p cartalith-godot --test params_it mountain_relief:: -- --ignored --nocapture
 //! ```
 //!
 //! Environment: `MR_WORLDS` (tag prefixes), `MR_GW`/`MR_GH`, `MR_OUT`,
@@ -46,9 +46,7 @@
 //! Protects: nothing by itself (a measurement harness, `#[ignore]`d); it
 //! asserts only that each world has land and a non-empty top decile.
 
-#[path = "../src/params.rs"]
-#[allow(dead_code)]
-mod params;
+use crate::params;
 
 /// One world of the investigation's nine (§1, "Worlds").
 struct WorldSpec {

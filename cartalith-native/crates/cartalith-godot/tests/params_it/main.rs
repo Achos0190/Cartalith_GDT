@@ -7,7 +7,8 @@
 //! `--test <file> -- --ignored` is now `--test params_it <file>:: -- --ignored`. The two files whose
 //! name equals a `src` module they include (`param_catalogue`, `world_summary`) are declared here as `<name>_tests`,
 //! because a crate cannot hold two modules called `param_catalogue`; their tests are `param_catalogue_tests::...`.
-//! Left separate: `params_mapping.rs` and `mrb_belts.rs` (the belt lane edits them), `mountain_relief.rs`, `coast_detail.rs`.
+//! Left separate: `params_mapping.rs` (a guard of the HTML path: `REFACTOR_PLAN.md` RR-4 decides it) and `coast_detail.rs` (a gate
+//! called by its own name).
 
 /// `params.rs`, compiled once here and shared by the modules below (they `use crate::params;`).
 #[path = "../../src/params.rs"]
@@ -81,3 +82,6 @@ mod save_compression_measure;
 mod save_round_trip;
 #[path = "world_summary.rs"]
 mod world_summary_tests;
+
+// Files of their own until 2026-12-28 (the test consolidation; other lanes were editing them when the rest moved in).
+mod mountain_relief;

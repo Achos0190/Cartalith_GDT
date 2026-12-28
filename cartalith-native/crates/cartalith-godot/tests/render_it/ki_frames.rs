@@ -20,16 +20,11 @@
 //! cell of the `before` arm's largest lake. Files `<km>_s<seed>_<arm>_<view>.png` under `KI_FRAME_OUT`. A `KIF` line
 //! per arm prints the land share, frozen land share, lake cells and river polylines.
 //!
-//! Run: `KI_FRAME_OUT=<dir> cargo test --release -p cartalith-godot --test ki_frames -- --ignored --nocapture`.
+//! Run: `KI_FRAME_OUT=<dir> cargo test --release -p cartalith-godot --test render_it ki_frames:: -- --ignored --nocapture`.
 //! Must never assert a number.
 
-#[path = "../src/render.rs"]
-#[allow(dead_code)]
-mod render;
-/// The product's parameter table, included by path so the harness generates the app's own default worlds.
-#[path = "../src/params.rs"]
-#[allow(dead_code)]
-mod params;
+use crate::render;
+use crate::params;
 
 use std::collections::HashMap;
 
@@ -37,7 +32,7 @@ use cartalith_engine::bake::pyramid_tile_padded;
 use cartalith_engine::{WorldParams, WorldState};
 use cartalith_spatial::pyramid::{pyramid_dims, pyramid_level_for_zoom, pyramid_tile_bounds, ChunkId};
 use cartalith_spatial::{tile_dims, Region};
-use render::{GridPrecompute, QualityTier, RenderCtx, TerrainAppearance, TileBounds, TileFields, LOOK_SATELLITE};
+use crate::render::{GridPrecompute, QualityTier, RenderCtx, TerrainAppearance, TileBounds, TileFields, LOOK_SATELLITE};
 
 /// The app's tile edge in pixels (`lod_bridge::TILE_PX`, restated as `mrb_belts.rs` does).
 const TILE_PX: usize = 256;

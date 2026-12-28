@@ -76,7 +76,7 @@ pub const CAP_CLASS_M: f64 = 10.0;
 /// `tect.blur_r`-scaled width; stream power's implicit update reaches up a
 /// receiver chain but stops at the window's pinned ring. 16 cells is twice
 /// the hillslope reach. The ring step this leaves is measured by
-/// `tests/gf8_rock_paint.rs` (`b11_shale_into_granite_*`) against §5's B11
+/// `tests/rules_it/gf8_rock_paint.rs` (`b11_shale_into_granite_*`) against §5's B11
 /// bar (under 2 % of `W`'s relief) and printed on every run.
 pub const REERODE_PAD_CELLS: usize = 16;
 
@@ -606,7 +606,7 @@ pub fn commit(
 /// Unit tests for [`bake`] and [`Window::padded`] on literal fixtures: the
 /// per-cell rules of §4.13 step 2, the refusal-writes-nothing rule and the
 /// absent-stays-absent rule. The re-erosion is tested on generated worlds in
-/// `tests/gf8_rock_paint.rs`.
+/// `tests/rules_it/gf8_rock_paint.rs`.
 #[cfg(test)]
 mod tests {
     use super::*;

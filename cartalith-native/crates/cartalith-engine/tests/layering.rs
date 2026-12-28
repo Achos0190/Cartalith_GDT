@@ -29,7 +29,7 @@
 //!
 //! **Rules pending**, reported by [`workspace_layering_holds`] and not enforced: **7** (only `cartalith-render`
 //! depends on the export codecs, from T3) and **8** (no test target `#[path]`-includes another target's source,
-//! from T2). Rule 8's present state is held by [`path_includes_are_the_known_26`], which pins today's 26 includes
+//! from T2). Rule 8's present state is held by [`path_includes_are_the_known_18`], which pins today's 18 includes
 //! (`REFACTOR_PLAN.md` §4.4) so none is added and each is removed as its step lands.
 //!
 //! **The ratchet** ([`godot_free_lines_never_rise`]): Godot-free lines inside `cartalith-godot/src` may only fall
@@ -576,7 +576,7 @@ fn workspace_layering_holds() {
     let codec_users: BTreeSet<String> =
         parsed.iter().flat_map(|(c, m)| m.deps.iter().filter(|d| CODECS.contains(&d.pkg.as_str())).map(move |d| format!("{c}:{}", d.pkg))).collect();
     println!("PENDING rule 7 (T3): export codecs depended on outside cartalith-render: {codec_users:?}");
-    // Pending rule 8 is reported by `path_includes_are_the_known_26`.
+    // Pending rule 8 is reported by `path_includes_are_the_known_18`.
 }
 
 // ---------------------------------------------------------------------------
@@ -728,9 +728,10 @@ fn the_reader_refuses_what_it_cannot_classify() {
 // Rule 8 (pending): the `#[path]` includes test targets make of another file's source
 // ---------------------------------------------------------------------------
 
-/// The 26 `#[path = ".../src/..."]` includes the test targets make today, as `(including file, included file)`
+/// The 18 `#[path = ".../src/..."]` includes the test targets make today, as `(including file, included file)`
 /// relative to `crates/` (`REFACTOR_PLAN.md` §4.4; `grep -rn '#\[path *= *"[^"]*src/' crates/*/tests`). **This list
-/// may only shrink**: T1 removes the ten `params.rs` ones, T3-a and T5 the rest as the modules move. Each entry
+/// may only shrink**: T1 removes the five `params.rs` ones, T3-a and T5 the rest as the modules move (26 until 2026-12-28,
+/// when `ki_frames`, `mrb_belts`, `volcano_appearance` and the two `mountain_relief` files became modules). Each entry
 /// must still exist, so the test is red when a step removes an include without removing its line here, and
 /// red when an include is added.
 ///
@@ -739,13 +740,7 @@ fn the_reader_refuses_what_it_cannot_classify() {
 /// own-crate include that stays is `cartalith-gpu`'s `timing_harness` (its `src/` file, not another crate's).
 const KNOWN_PATH_INCLUDES: &[(&str, &str)] = &[
     ("cartalith-civ/tests/civ_it/main.rs", "cartalith-godot/src/params.rs"),
-    ("cartalith-civ/tests/mountain_relief_civ.rs", "cartalith-godot/src/params.rs"),
     ("cartalith-godot/tests/coast_detail.rs", "cartalith-godot/src/params.rs"),
-    ("cartalith-godot/tests/ki_frames.rs", "cartalith-godot/src/render.rs"),
-    ("cartalith-godot/tests/ki_frames.rs", "cartalith-godot/src/params.rs"),
-    ("cartalith-godot/tests/mountain_relief.rs", "cartalith-godot/src/params.rs"),
-    ("cartalith-godot/tests/mrb_belts.rs", "cartalith-godot/src/render.rs"),
-    ("cartalith-godot/tests/mrb_belts.rs", "cartalith-godot/src/params.rs"),
     ("cartalith-godot/tests/params_it/main.rs", "cartalith-godot/src/params.rs"),
     ("cartalith-godot/tests/params_it/main.rs", "cartalith-godot/src/param_catalogue.rs"),
     ("cartalith-godot/tests/params_it/main.rs", "cartalith-godot/src/knowledge_service.rs"),
@@ -761,8 +756,6 @@ const KNOWN_PATH_INCLUDES: &[(&str, &str)] = &[
     ("cartalith-godot/tests/render_it/main.rs", "cartalith-godot/src/export_options.rs"),
     ("cartalith-godot/tests/render_it/main.rs", "cartalith-godot/src/params.rs"),
     ("cartalith-godot/tests/render_it/main.rs", "cartalith-godot/src/paint_bridge.rs"),
-    ("cartalith-godot/tests/volcano_appearance.rs", "cartalith-godot/src/render.rs"),
-    ("cartalith-godot/tests/volcano_appearance.rs", "cartalith-godot/src/params.rs"),
     ("cartalith-gpu/tests/multi_gpu.rs", "cartalith-gpu/src/timing_harness.rs"),
 ];
 
@@ -869,7 +862,7 @@ fn include_diff(seen: &BTreeSet<(String, String)>, known: &BTreeSet<(String, Str
 
 /// Protects: rule 8's reader (verifier finding, 2026-12-21). An include on the same line as another attribute,
 /// two on one line, and one with spacing variants are each found; a comment that names the attribute, a trailing
-/// comment and a value without `src/` are not. A same-line include added to a real-shaped test file is a 27th the
+/// comment and a value without `src/` are not. A same-line include added to a real-shaped test file is a 19th the
 /// pin rejects, through [`includes_in`]'s own path (not just the set arithmetic).
 #[test]
 fn a_same_line_path_include_is_seen_and_a_comment_is_not() {
@@ -877,7 +870,7 @@ fn a_same_line_path_include_is_seen_and_a_comment_is_not() {
     assert_eq!(path_attrs_in("#[path=\"../src/a.rs\"] mod a; #[ path = \"../../src/b.rs\" ] mod b;"), vec!["../src/a.rs", "../../src/b.rs"]);
     assert_eq!(path_attrs_in("    #[path = \"../../../cartalith-godot/src/params.rs\"]\nmod params;"), vec!["../../../cartalith-godot/src/params.rs"]);
     assert!(path_attrs_in("//! names #[path = \"../src/lib.rs\"] in prose\nlet x = 1; // #[path = \"../src/lib.rs\"]\n#[path = \"helpers/mod.rs\"] mod h;").is_empty());
-    // End to end: the 26 plus one same-line include is a 27th.
+    // End to end: the 18 plus one same-line include is a 19th.
     let crates = workspace_root().join("crates");
     let file = crates.join("cartalith-godot/tests/params_mapping.rs");
     let known: BTreeSet<(String, String)> = KNOWN_PATH_INCLUDES.iter().map(|&(a, b)| (a.to_string(), b.to_string())).collect();
@@ -887,16 +880,16 @@ fn a_same_line_path_include_is_seen_and_a_comment_is_not() {
     assert_eq!((added, stale.len()), (vec![("cartalith-godot/tests/params_mapping.rs".to_string(), "cartalith-godot/src/lib.rs".to_string())], 0));
 }
 
-/// Protects: rule 8's pending state. The test targets include exactly the 26 known source files in all three
+/// Protects: rule 8's pending state. The test targets include exactly the 18 known source files in all three
 /// forms (and cross-crate), none new and none stale; every included file exists; the count is printed as the
 /// number the steps lower. Includes from the R2-0 gate-harness tests ([`GATE_HARNESS_TESTS`]) are allowed and listed.
 #[test]
-fn path_includes_are_the_known_26() {
+fn path_includes_are_the_known_18() {
     let found = scan_path_includes();
     let (harness, rest): (Vec<_>, Vec<_>) = found.into_iter().partition(|(f, _)| GATE_HARNESS_TESTS.contains(&f.as_str()));
     let known: BTreeSet<(String, String)> = KNOWN_PATH_INCLUDES.iter().map(|&(a, b)| (a.to_string(), b.to_string())).collect();
     let seen: BTreeSet<(String, String)> = rest.iter().cloned().collect();
-    assert_eq!(known.len(), 26, "KNOWN_PATH_INCLUDES must list the 26 of REFACTOR_PLAN.md §4.4 until a step removes some");
+    assert_eq!(known.len(), 18, "KNOWN_PATH_INCLUDES must list the 18 of REFACTOR_PLAN.md §4.4 until a step removes some");
     let (added, stale) = include_diff(&seen, &known);
     assert!(added.is_empty(), "new `#[path]` includes of another target's source (rule 8; none may be added): {added:?}");
     assert!(stale.is_empty(), "includes listed in KNOWN_PATH_INCLUDES that no longer exist: delete these lines (the list only shrinks): {stale:?}");

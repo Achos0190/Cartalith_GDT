@@ -885,7 +885,7 @@ pub struct DijkstraPath {
 /// commit-cost change (2026-11-29) `civ_join_dijkstra_segs` builds it once per
 /// join instead: the grid (terrain, way discounts, settlement gravity) depends
 /// on `ctx` and `mode` only, so every leg's rebuild was the same array, and the
-/// result is unchanged to the bit (pinned by `tests/route_leg_window.rs`).
+/// result is unchanged to the bit (pinned by `tests/civ_it/route_leg_window.rs`).
 pub fn civ_dijkstra_path(ctx: &RouteContext, sx: f64, sy: f64, ex: f64, ey: f64, mode: RouteMode) -> DijkstraPath {
     civ_dijkstra_path_guided(ctx, sx, sy, ex, ey, mode, None)
 }
@@ -1042,7 +1042,7 @@ pub fn civ_dijkstra_path_guided(
 /// **oracle** for the windowed, early-stopping search: the whole-map cost grid
 /// (guide applied to every cell), a whole-map `road_dijkstra` run to exhaustion,
 /// and the trace. Not for the app (it costs about 24 ms a leg at 2048 x 1312);
-/// the census tests (`tests/route_leg_window.rs` and `cartalith-godot`'s
+/// the census tests (`tests/civ_it/route_leg_window.rs` and `cartalith-godot`'s
 /// `way_drag_window_census`) compare every leg against it. Must never be changed
 /// to share [`civ_route_leg`]'s shortcuts, or it stops being an oracle.
 #[doc(hidden)]
@@ -1301,7 +1301,7 @@ fn civ_route_trace_at(
     // between them, so the pen lifts instead of drawing a line straight across
     // the whole map while the km above measures the short way round. A port
     // divergence (Ruling CF item 4, DECISIONS.md 7p; the reference returns
-    // `brks: []`). Found 2026-10-12 by `tests/route_km_on_map.rs`: on a 2048 x
+    // `brks: []`). Found 2026-10-12 by `tests/civ_it/route_km_on_map.rs`: on a 2048 x
     // 24 wrapped map, (0, 23) -> (2047, 23) drew 2047 cells for 12 km.
     let brks = if ctx.world && adx > ctx.gw as f64 / 2.0 { vec![1] } else { Vec::new() };
     DijkstraPath { pts: vec![fp[0], fp[1]], brks, km, reachable }

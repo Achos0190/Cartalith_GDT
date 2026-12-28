@@ -103,7 +103,7 @@ fn c6_lakes(class: &[u8], gw: usize, gh: usize, world: bool) -> (usize, Vec<u32>
 /// lake stands in it, and whether a carved river runs through its middle. `C6_GW` sets the grid (2048), `C6_AGE` the "Crater age" slider, `C6_MYR` the surface age.
 ///
 /// Asserts bar 6 (no crater moved, came or went, and the sea level did not either beyond the solve's own reading of the heights). Run:
-/// `cargo test --release -p cartalith-godot --test volcano_appearance c6b_crater_census -- --ignored --nocapture`.
+/// `cargo test --release -p cartalith-godot --test render_it c6b_crater_census -- --ignored --nocapture`.
 #[test]
 #[ignore = "generates 60 worlds; run explicitly with --release"]
 fn c6b_crater_census() {
@@ -233,7 +233,7 @@ fn c6b_probe() {
 /// `C6_SLIDER` the three arms are the switch on with the slider at 0, 0.5 and 1 instead. Writes PNG crops and `frames.tsv`;
 /// `tools/sheets.py` of the evidence folder lays them out. `write_png` refuses an empty frame.
 ///
-/// Run: `C6_OUT=<dir> C6_WORLDS=<tags> cargo test --release -p cartalith-godot --test volcano_appearance c6b_crater_frames --
+/// Run: `C6_OUT=<dir> C6_WORLDS=<tags> cargo test --release -p cartalith-godot --test render_it c6b_crater_frames --
 /// --ignored --nocapture`.
 #[test]
 #[ignore = "generates worlds and renders frames; run explicitly with --release"]

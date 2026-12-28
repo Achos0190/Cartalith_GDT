@@ -8,7 +8,7 @@ extends RefCounted
 ## (3) it is routed, not the straight raster: more than 40 points over a drag of 60+ control points. Logs the commit time
 ## (release to the way being present) and the engine's relaxed / unreachable leg counts. Frame: `long_drag`.
 ## Equality with the old whole-map router is not checked here: `cargo test` proves it per leg
-## (`tests/route_leg_window.rs`, `way_drag_window_census`); this proves the shell still reaches and commits it.
+## (`tests/civ_it/route_leg_window.rs`, `way_drag_window_census`); this proves the shell still reaches and commits it.
 var _fails := 0
 var app: Node
 var bridge

@@ -894,24 +894,22 @@ Module dependencies read at R0 (`use crate::…` and `crate::` paths):
 
 ### 4.4 `#[path]` includes from test targets (FU-07)
 
-There are 26 includes in 11 test files. Command: `grep -rn '#\[path *= *"[^"]*src/' --include=*.rs crates/*/tests`.
+There are 18 includes in 6 test files (26 in 11 until 2026-12-28, when five files became modules of the shared test programs). Command: `grep -rn '#\[path *= *"[^"]*src/' --include=*.rs crates/*/tests`.
 
 | File | Includes |
 |---|---|
 | `cartalith-civ/tests/civ_it/main.rs` | `../../../cartalith-godot/src/params.rs` (cross-crate) |
-| `cartalith-civ/tests/mountain_relief_civ.rs` | `../../cartalith-godot/src/params.rs` (cross-crate) |
-| `cartalith-godot/tests/coast_detail.rs`, `mountain_relief.rs`, `params_mapping.rs` | `../src/params.rs` |
-| `cartalith-godot/tests/ki_frames.rs`, `mrb_belts.rs`, `volcano_appearance.rs` | `../src/render.rs`, `../src/params.rs` |
+| `cartalith-godot/tests/coast_detail.rs`, `params_mapping.rs` | `../src/params.rs` |
 | `cartalith-godot/tests/params_it/main.rs` | `params`, `param_catalogue`, `knowledge_service`, `world_summary`, `substrate`, `geology_save`, `river_straight`, `river_realism` |
 | `cartalith-godot/tests/render_it/main.rs` | `render`, `pack`, `export_stream`, `export_options`, `params`, `paint_bridge` |
 | `cartalith-gpu/tests/multi_gpu.rs` | `../src/timing_harness.rs` (own crate; stays) |
 
-- T1 rewrites every `params` include as a dependency on `cartalith_engine::params`, in the same commit, including the two civ tests.
+- T1 rewrites every `params` include as a dependency on `cartalith_engine::params`, in the same commit, including the civ one.
 - T3-a, T3-b, T4 and T5 rewrite the rest as their modules move: `paint_bridge` at T5-c; `param_catalogue`, `knowledge_service` and
   `world_summary` at T5-e; `substrate` and `geology_save` at T4. T3-f removes the double homes that T1 and T3
   make needless; the rest go with those steps.
 - G0-j's rule matches all three path forms.
-- **Twelve test files include `params.rs`:** ten of the 26, plus `switch_dump.rs` and `cartalith-civ/tests/no_platform_maths.rs` (gate harnesses). T1 takes the 26 known includes to 16, and `known.len() == 26` in `layering.rs` changes with it.
+- **Seven test files include `params.rs`:** five of the 18, plus `switch_dump.rs` and `cartalith-civ/tests/no_platform_maths.rs` (gate harnesses). T1 takes the 18 known includes to 13, and `known.len() == 18` in `layering.rs` changes with it.
 
 ### 4.5 FX-08 completed: regenerate keeps all user-made data (Ruling LC items 3 and 10)
 

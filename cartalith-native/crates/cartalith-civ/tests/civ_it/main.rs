@@ -2,7 +2,7 @@
 //!
 //! Why: each file used to be its own binary, so an edit to the library relinked and recompiled every one of them, and each paid a fixed link cost. Each file is now a module (`tests/civ_it/<file>.rs`); the test code and every assertion are unchanged, and a test is addressed as `cargo test -p cartalith-civ --test civ_it <file>::<test>`.
 //!
-//! Left out on purpose: the river-current and hull-table files and `mountain_relief_civ` (the river-current and mountain-belt lanes edit them).
+//! Left out on purpose: `no_platform_maths` (a gate called by its own name; it replaces the C library's maths for its whole process).
 //!
 //! Must never: set a process-wide value (environment variable, working directory, the global rayon pool) in one module; the modules share this process and run on parallel threads. None does (checked with grep for `set_var`, `set_current_dir`, `build_global`).
 
@@ -62,3 +62,18 @@ mod integrated_drainage;
 mod iterative_network;
 mod landmark_timing;
 mod volcano_cx_bars;
+
+// Files of their own until 2026-12-28 (the test consolidation; other lanes were editing them when the rest moved in).
+mod f33_dominant_stage_biome;
+mod mountain_relief_civ;
+mod route_km_on_map;
+mod route_leg_window;
+mod route_points_in_bounds;
+mod ruling_cd_batch1;
+mod ruling_cd_rivers;
+mod ruling_cd_slope;
+mod ruling_eu_river_legs;
+mod ruling_im_river_current;
+mod ruling_ip_hull_table;
+mod ruling_ki_river_reading;
+mod zero_length_route;

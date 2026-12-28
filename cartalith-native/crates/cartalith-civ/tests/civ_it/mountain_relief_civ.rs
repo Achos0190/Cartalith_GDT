@@ -15,15 +15,14 @@
 //!   `off` settlement and the median distance to the nearest one;
 //! - **landmarks** -- the full default pass, placed count per kind.
 //!
-//! `cargo test -j 2 -p cartalith-civ --test mountain_relief_civ -- --ignored --nocapture`
+//! `cargo test -j 2 -p cartalith-civ --test civ_it mountain_relief_civ:: -- --ignored --nocapture`
 //! (`MRC_WORLDS` filters by tag prefix.)
 //!
 //! Protects: nothing by itself (a measurement, `#[ignore]`d); it asserts only
 //! that each world has river cells to walk and settlements to compare.
 #![allow(dead_code)]
 
-#[path = "../../cartalith-godot/src/params.rs"]
-mod params;
+use crate::params;
 
 use cartalith_civ::landmark::{self, LandmarkInputs, LandmarkSettings};
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};
